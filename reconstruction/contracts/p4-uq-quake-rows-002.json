@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "34584be21481cc475a1cc7bc111d406b382b5c7c",
-    "sha256": "245d092c3494bceab4cf3d1a655b7584340862a9882bae718540188cdf42b1bf",
+    "sha256": "ead855af0bb836add52182451f7d69b70620d73e9c6518778b2d2d66de134afe",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -51,7 +51,7 @@
         "provisional": "A",
         "status": "確定（作者の裁定 2026-11-27 17:29、判断カード 5 巡目の問い T）",
         "ruling": "A",
-        "reason": "判断カード 5 巡目の問い T の ★案 1。作者の言葉は「問いTの長周期階級については出すようにして、階級別に色を分けるようにしてください。」。色の値は作者の裁定 2026-11-27 17:43「確かめについてはどちらもOKです！」で DS-QROW-38 に写した。階級の値は電文どおり（VXSE62 の MaxLgInt は 0〜4）。0・over・不明の札は C0 の未決（台帳 L-119）で、U-Q では決めない。経路は P4-UQR2-D-LONG-PATH"
+        "reason": "判断カード 5 巡目の問い T の ★案 1。作者の言葉は「問いTの長周期階級については出すようにして、階級別に色を分けるようにしてください。」。色の値は作者の裁定 2026-11-27 17:43「確かめについてはどちらもOKです！」で DS-QROW-38 に写した。階級の値は電文どおり（VXSE62 の MaxLgInt は 0〜4）。0・over・不明の札は C0 で決める（台帳 L-119）。U-Q では決めない。経路は P4-UQR2-D-LONG-PATH"
       },
       {
         "id": "P4-UQR2-D-FAR-FIELD",
@@ -64,7 +64,7 @@
         "F": "Intensity が無い",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.5。気象庁の解説資料（repo 外、~/research/fleq-jma-premises/sources/manual/地震火山関連_解説資料.txt:157〜:158）「震源・震度に関する情報において、近地地震の場合には“震源・震度情報”、遠地地震の場合には“遠地地震に関する情報”と記載する。」で、A は定義そのもの。誤りの組: B は中国東北部・朝鮮半島北部などの深い地震で国内に震度が出た「震源・震度情報」の報を遠地にしうる（corpus に実物は無い）。C は四国沖・日本海北部・千島列島など国内の震度が出る地震を遠地にする。D は気象庁が自分で決めた国外の震源（Source が付かない）を国内にし、parser が Source を読まない。E は 0215・0203 だけの遠地の報（test/fixtures/32-35_01_03_100514_VXSE53.xml は 0203）を国内にする。F は VXSE52 だけ・VXSE61 だけの国内の地震を遠地にする。corpus の遠地の発表は 32-35_01_03_100514_VXSE53 の 1 本（Head/Title「遠地地震に関する情報」・Control/Title は国内と同じ「震源・震度に関する情報」）、国内の VXSE53 の Head/Title は 10 本とも「震源・震度情報」。研究用のサンプル（repo 外）の遠地の発表 10 本も全部「遠地地震に関する情報」。作者の札の字「遠地」が気象庁の題の字と同じ"
       },
@@ -76,7 +76,7 @@
         "C": "active な VXSE53 の寄与のどれか 1 つでも遠地の題なら true",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.6。同じ EventID に「遠地地震に関する情報」と「震源・震度情報」の両方が来る例は、corpus にもサンプルにも無い（下調べ a で確かめられなかった）。起こるかを気象庁の資料で確かめられていないので、依頼の指示どおり作者には聞かず統合担当が決める。A は後の報の題（気象庁の後の判断）に従う。取消の寄与の題は \"\" で newest の対象外（active だけ）なので、取消では印を作らない。一部取消で active な VXSE53 が無くなった行は false に戻る。B・C は国内に震度が出た後も「遠地」の札が残る"
       },
@@ -87,7 +87,7 @@
         "B": "候補の報の寄与が active なら 1 件と数える",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.7。段階の門（seismic-unit.ts:456）を外すと、今は門が止めている取消の報（寄与の intensity が null）が数えられうる。全取消の後は facts の発生時刻が null で、:470 の判定は報の時刻で今日と読むので、門が要る。A は行の :473〜:474 と同じ側（visible）で止め、一部取消で発生日が今日へ動いた地震も行と一緒に数える。B はその地震を行に出して件数に入れない。引く側（:441、allCancelled(after)）と足す側（visible(after)）は同時に真にならないので、同じ受信で両方は走らない。段階を候補の報の MaxInt でなく facts から取るのは、発生日の訂正で今日へ移って初めて数える報が VXSE52（震度を持たない）でも、先に受けた VXSE53 の震度を拾うため（ヘルツ r0 の P2-1、表 §3.3 の 19）。一部取消で残った VXSE51 の震度も同じ材料から拾う（契約適合 r0 の P3）。r1 は facts を新しく数える所だけに使い、先に −1 で数えた地震が後の受信で facts の震度 4 を拾わなかった（ヘルツ r1 の P2-2、表 §3.3 の 20）。r2 は判定を通った採用のたびに（r5 からは counted にある EventID の採用でも、D-MOVED=C）、組の段階・候補・facts の最大を取る 1 本の規則にした（守る条件 I3）。候補を残すので、遅れて着いた古い VXSE51 の高い震度で上がる今の振る舞いも変わらない"
       },
@@ -99,7 +99,7 @@
         "C": "段階を持たない組を別の配列に持つ",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.8。A は今の比べの形のまま動く: :447 の「外した段階が最大以上」は −1 で真にならず、:448 の数え直しは −1 から始めて 0 未満なら null、:459 の raised は −1 から既知の段階へ上げる。最大震度は既知の段階だけから作る。1 組の byte は ＋1（`[\"\",-1]` は `[\"\",9]` より 1 字長い）で、3 区分 × 2048 組で ＋6,144。組の byte は pairBytes（seismic-unit.ts:136）が JSON.stringify で数えるので −1 の組も実の byte で数える。ただし :463 の段階の書き換えは withPairs(…, null, null) で、組の byte が変わらない前提で前の和をそのまま使う。−1 から既知の段階へ上げると組が 1 byte 短くなるので、外す組と足す組を withPairs に渡し、区切りの数は新旧の配列の長さ（commas）の差から求める。今の式（:426〜:427）は足す・外すの各々で前の長さから区切りを数えるので、長さ 1 の配列で組を書き換えると和が 1 byte ずれる（ヘルツ r0 の P2-3、AC02 (3)）。B は型・decode・比べに null の枝が増え 1 組 ＋3。C は索引・byte の数え・decode が 2 本になる"
       },
@@ -110,7 +110,7 @@
         "B": "live の報は seismic-unit.ts:470 と同じ式。recovery の報は発生時刻（factsOf(after).originTimeRaw）だけで判定し、無ければ数えない（ReportDateTime へ代えない、P3-REC-AC12 の字）",
         "recommended": "B",
         "provisional": "B",
-        "status": "起草案（統合担当の決め 2026-11-29。r0 の推奨 A を、起草の後の読みで B に改めた。発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。r0 の推奨 A を起草の後の読みで B に改めた。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "B",
         "reason": "表 §2.9。「ReportDateTime へ代えない」は P3-REC-AC12（p3-recovery.json:1120）が作者の裁定 2 件（2026-10-29 朝、Q-REC-PRECHECK-6）の (1) に書く字で、判断カード 10 巡目の推奨の理由にも「取り直しの報の数え方（10 月 29 日の裁定「発生時刻が今日のときだけ数える」）とも同じ形になる」と書いて作者に出した。A は作者の裁定の受入場面 P3-REC-T22 (a)（07:00 に取り直しで TargetDateTime の無い VXSE51〔報の時刻 00:00:30〕、続けて前日 23:59 発生の VXSE53）を件数 0 から 1 に変える。B ではその場面は件数 0 のまま。B で残る食い違いは、recovery で受けた発生時刻の無い報だけの地震が、行に出て件数に入らないこと（行の :470 は報の時刻で代える）。corpus の実物（合成でない）にこの形は無い: VXSE51 は 10 本とも TargetDateTime を持ち、取消でない VXSE52・VXSE53・VXSE61 で OriginTime の無いのは合成の synthetic_phase4a_VXSE53_special だけ（起草の子が 2026-11-29 に数えた）。live は :470 と同じ式なので、live では件数と行が食い違わない。AC12 の「live は P3-C7-DAILY-BASIS=B の受信日のまま」は後の裁定（10 巡目の B）で改まる"
       },
@@ -134,7 +134,7 @@
         "C": "時計が verified でない間は、今日の発生の報で新しい日の履歴を別に持つ（保存の形が変わる）",
         "recommended": "B",
         "provisional": "B",
-        "status": "起草案（統合担当の決め 2026-11-29: r2 で 002 から外し、B〔移さない〕にした。発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。r2 で 002 から外し B〔移さない〕にした。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "B",
         "reason": "表 §2.16。r1 は A を置いたが、移す処理が D-DAY-READ=B を迂回し、前の日の件数を今日にも数える反例が出た（ヘルツ r1 の P2-1）。今日かを決める所を件数の判定と行の判定の 2 つに戻すため、統合担当の決めで外した。前提の確かめ（起草の子、src は main 34584be2 と同じ行）: :436 は verified でない受信で前の日の履歴を使い続け、その間 :460 は live の新しい地震を日を見ずに数え、:471 は now の日で今日に起きた地震の行を前の日の履歴に入れる。確かめた時計の切替えは、verified の受信なら :436 で空の新しい日の履歴から始め、verified の期限なら :1231 で EMPTY_HISTORY にするので、今日に起きた地震の件数と行は今も切替えで消える。002 が悪くした欠けではない。この欠けは変えない（AC03 (6)）。unit へ渡す根拠は contentBasis（host.ts:178、締切の印を反映しない生の状態、host.ts:130〜:134。composition-root.ts:499 が要求に載せる）で、起動から 30 秒は awaiting、その後は接続のときに受ける接続先の時刻との確かめ（host.ts:137〜:146、ずれ ±5 秒）が合った時から verified、合うまでは unverified。後の確かめが合わなければ verified から戻りうる。締切の印（host.ts:132）は通知の側の wallBasis（host.ts:177）だけに効き、unit の側には効かない。だから verified でない間は、次の確かめ（再接続など）が合うまで続く"
       },
@@ -145,7 +145,7 @@
         "B": "counted を索引だけで足し引きできる形（保存の形を Map の写しにする等）に作り直す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め 2026-11-29、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.17（ヘルツ r0 の P2-4）。r0 の AC07 の「全走査は最大取消のときだけ」は事実と違い、:462 の [...pairs, 組] と :463 の map も受信 1 回で最大 2,048 組を写す。上限は組の数で決まり、受信の数や state の全体では増えない（AGENTS.md の「上限のある処理」）。002 で変わるのは、震度の分からない地震の最初の受信でも足す写しが走ること。B は保存の形と byte の数え方が変わる。実装の後に、counted が 2,048 組の当日履歴で、新しい地震（段階 −1）・段階の引上げ・全取消の受信 1 回の時間と、2,047 組から 2,048 組になる受信とその次の受信（:421 の索引の作り直し）の時間を量って成果物に書く（AC07 (5)、ヘルツ r1 の P3）"
       },
@@ -156,7 +156,7 @@
         "B": "直さず、変えない欠けとして名指しし、I3・I4 の例外に足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め 2026-11-29: :453〜:474 の行の中で書けるので直す。発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。:453〜:474 の行の中で書けるので直す。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.18（ヘルツ r2 の P2、main にもある）。起草の子が 2026-11-29 に main と同じ src で一時の試験を走らせた（終わった後に消した）: 今日発生の VXSE53 の全体・府県・地域の MaxInt を (a) 空白 32 個＋「5-」にすると、件数 1・counted [[id,5]] で数えるが、最大震度と行の maxInt は 32 字に切られた空白 32 個で既知の段階でない（I4 が崩れる）。(b)「4」＋空白 31 個＋「x」にすると、今は件数 0（段階の門）で、行の maxInt は「4」＋空白 31 個で既知の 4 になる（002 の後は組 −1 と行の 4 で I3 が崩れる）。全角の空白（U+3000）でも同じ。出どころは、段階を読む値が切る前（候補の MaxInt）と切った後（行・最大震度）の 2 つあること。A は :410・:414 の関数を変えず、:453〜:474 の行の中で knownStage(boundIntensity(…)) と読むだけで書ける（:410 は p4-notice-text-sound.json:501 が引くが、行は変えない）。A の後は (a) が件数 1・組 −1・最大震度 null、(b) が件数 1・組 4・最大震度 4 で、行の maxInt と組の段階が同じ値から出る。実の電文に出ない形なので統合担当の決め"
       },
@@ -167,7 +167,7 @@
         "B": "unit の当日の行（SeismicRecentQuake）に階級の欄を持たせ、VXSE62 の採用から当日履歴へ書く",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.11。A は seismic-unit.ts の保存と VXSE62 の採用（:969 は当日履歴を変えない）を変えず、行の作り直しは projectQuake が変化のある公開のたびに built を捨てる（display-wire.ts:480）ので、VXSE62 が地震の報より先でも後でも次の公開の行に階級が出る。欠け: VXSE62 の記録が容量で退去されたか記憶から外れると行の階級が null に戻る（今日の行は 24 時間以内なので保持の 36 時間では消えない）。B は経路が 1 本増え、VXSE62 が先に着いた場合の扱いと予算・decode が要る"
       },
@@ -178,7 +178,7 @@
         "B": "見出しを外す（型・script・試験 4 本・p4-display-wire-tables.md:63 を動かす）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.12。行に階級が出ると今日の地震の階級は行で見える。見出しにしか出ないのは前の日に起きて 36 時間以内の長周期と、9 行に入らない地震の長周期。画面（reconstruction/src/display/screen/）は earthquake の wire をまだ読んでいないので、どちらでも画面の直しは無い。A は直しが 0 行で、見出しを画面でどう使うかは C0 で決める（Q-UQR2-C0-OPEN の C0-Q7）"
       },
@@ -189,7 +189,7 @@
         "B": "v10 を読んで overseas を false にする移行を作る",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.13。001 の P4-UQR-D-RESTORE=A・前例 P4-DW-AC16 と同じ（版上げ、移行を作らない）。新築は未稼働で、P5 の前は保存の初期化を許す（作者の裁定 2026-10-20）。B は v10 の遠地の行を国内と読む"
       },
@@ -200,7 +200,7 @@
         "B": "283_209 を数え直す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.14・§4。001 の P4-UQR-D-BUDGET=A と同じ形で、283_209 を引く契約と :63・:69 の «» を動かさない。起草の計算: RECENT_GROWTH 88,992 → 89,451、MEMORY_GROWTH ＋6,603（＋459 と ＋6,144）"
       },
@@ -211,24 +211,31 @@
         "B": "wire を p4-display-wire-v4 に上げる／旧の view で overseas と −1 の組を切る",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の決め、発注前の点検で確定する）",
+        "status": "確定（統合担当の決め 2026-11-29。レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後）",
         "ruling": "A",
         "reason": "表 §2.15・§6。001 の P4-UQR-D-VERSION=A・D-LEGACY=A と同じ。行を読む描画（C0）はまだ無く、client の外形の確かめは行の欄の増えで弾かない。旧の U-Q の view の増えの上界は 27 行 × 17 ＋ 3 × 2048 × 1 ＝ 6,603 byte。旧の経路は T0 で消え、端末は daily を読まない。B は旧のためだけに投影の処理を足す"
       }
     ],
     "questionResolutions": [
       {
+        "id": "Q-UQR2-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-11-29、起草の子が worktree ~/dev/fleq-uq2 の main 1c0ffada〔r6〕で行った。数えた script は .uq2work/ の cites.py と r7.py、git に入らない）",
+        "closed": "(1) decisionBranches は 18 本: 作者 5（D-OVERSEAS=A・D-COUNT=A・D-DAY=B・D-LONG=A・D-MOVED=C）、統合担当 13。統合担当の 13 本（D-FAR-FIELD・D-FAR-MIXED・D-COUNT-GATE・D-PAIR・D-DAY-READ・D-CARRY・D-COUNTED-COST・D-BOUNDED-STAGE・D-LONG-PATH・D-LONG-HEADLINE・D-RESTORE・D-BUDGET・D-WIRE-SHAPE）は全部推奨どおりの案で確定にした。根拠は レビュー〔ヘルツ Astra high thread 01a2263a の r3 GO・r5 条件付き GO、契約適合の r3 GO・r5 条件付き GO〕と dot のモデル検査〔mailbox #15、反例 0〕の後。推奨と違う形で確定した分岐は無い（作者の D-OVERSEAS は統合担当の推奨 B と違う A、D-MOVED は r4 までの推奨 A と違う C を作者が選んだ） (2) 点検の語（起草案・承認待ち・未裁定・確認待ち・未決・要判断・未確認）を契約の JSON と表で grep した。残るのは本項の語の一覧と、artifactRequirements の「最初の作業」の点検の字だけ。unresolvedQuestions は空。open の questionResolution は Q-UQR2-C0-OPEN（C0 の起草で問う物で、本契約の発注と実装を止めない）だけ (3) 行の読み直し: 起草の基点 34584be2 から 1c0ffada までの commit は本契約の 2 file だけで、reconstruction/src・reconstruction/test・test/fixtures・reconstruction/tools の差は 0（git diff --stat）。本契約が引く行は番号も中身も起草のときのまま。check-contract は本契約の «» を全部照らして PASS、表の «» も 67 本とも今の行と一致 (4) 変えてよい行を «» で引く他の契約（1c0ffada で数え直し、cites.py）: 001（P4-UQ-QUAKE-ROWS-001）の JSON と表が引く seismic-unit.ts の :36・:59・:460・:470・:471・:474・:479・:1599、display-wire.ts の :490・:491・:501・:544、型の :77・:158、max の script の :86、owner-runtime.ts:84、試験の seismic-unit.test.ts:35・seismic-capacity.test.ts:419・display-wire.test.ts:73・:506。001 の外は seismic-unit.ts:453（p3-unit-q-capacity.json:438）・:464（p3-seismic-reserve-close.json:205）、owner-runtime.ts:84（p3-unit-q-capacity.json:476）、display-wire.ts:544（p4-display-capacity.json:408）の 4 本。表 §8.2 の一覧と同じで、配送の commit で統合担当が付け直す。:63・:69・:436・:480・:481・:1231・:1617 は変えない (5) 数え直しの項目: 型の最大（U-Q 78,089・組 A短 203,479・newPath.sum 400,087・seismicRecent の growth 89,451）と器・予約（26,615,124・3,518,132）は起草の計算のままで、実装の後に script と build で量る（AC06・artifactRequirements）。M5 の 1 MiB を越える公開の数は配送の前に統合担当が Mac mini で数える（AC06 (3)）。受信 1 回の時間は実装の後に量る（AC07 (5)） (6) baseOid を 1c0ffada（r6 が main に入った commit、CI success）にした",
+        "remaining": ""
+      },
+      {
         "id": "Q-UQR2-RULINGS",
         "status": "closed",
         "source": "判断カード 2026-11-27-P4-C0-今日の地震の行の字.md（repo 外）の 2 巡目・5 巡目・10 巡目の裁定と、台帳 2026-11-29-C0-裁定の写しの台帳.md（repo 外）の L-113〜L-115",
-        "closed": "作者の裁定は 5 つ: P4-UQR2-D-OVERSEAS（2026-11-27 16:11「Hは国内と海外の地震の判別をつけるようにして「遠地」」）、P4-UQR2-D-COUNT（17:29「問いR,S,Uは推奨でお願いします。」）、P4-UQR2-D-LONG（17:29「問いTの長周期階級については出すようにして、階級別に色を分けるようにしてください。」）、P4-UQR2-D-DAY（2026-11-29 15:50「判断事項について、どちらも推奨でお願いします！」、10 巡目の ★B）、P4-UQR2-D-MOVED の C（2026-11-29 17:50「2番については修正をお願いします。」、判断カードの「U-Q の改訂の 4 点」の ②）。ほかの decisionBranches は統合担当の案（起草の子が置いた案）で、status は起草案",
-        "remaining": "統合担当の分岐 13 件は発注前の点検で確定する（baseOid の割当の前に「起草案」が 0 件であること）"
+        "closed": "作者の裁定は 5 つ: P4-UQR2-D-OVERSEAS（2026-11-27 16:11「Hは国内と海外の地震の判別をつけるようにして「遠地」」）、P4-UQR2-D-COUNT（17:29「問いR,S,Uは推奨でお願いします。」）、P4-UQR2-D-LONG（17:29「問いTの長周期階級については出すようにして、階級別に色を分けるようにしてください。」）、P4-UQR2-D-DAY（2026-11-29 15:50「判断事項について、どちらも推奨でお願いします！」、10 巡目の ★B）、P4-UQR2-D-MOVED の C（2026-11-29 17:50「2番については修正をお願いします。」、判断カードの「U-Q の改訂の 4 点」の ②）。ほかの decisionBranches は統合担当の案（起草の子が置いた案）で、2026-11-29 の発注前点検で確定した（Q-UQR2-PRECHECK）",
+        "remaining": ""
       },
       {
         "id": "Q-UQR2-R0-REVIEW",
         "status": "closed",
         "source": "r0（c65621ad）へのレビュー 2 本: 契約適合（Opus の子）と品質（ヘルツ Astra high、新規 read-only の thread 01a2263a）",
-        "closed": "契約適合は条件付き GO（P2 1・P3 3。§8.1 の漏れ、一部取消の段階 −1、試験の重なり）、品質は NO-GO（P2: 発生日の訂正と全取消、未確認の時計で今日の地震が消える、counted の byte の 1 byte、計算量、旧の /events の増え、T01 の場面 13 の震度。P3: T03 の別の EventID・区分と取消の後）。統合担当の決め 2 件（D-DAY-READ を B に、counted の O(n) を許す）とともに r1 で当てた（表 §12）。ただし復元の「組と行の対応」は、件数が組の数以上であることだけを確かめ、取消の行と組の対応は確かめない（AC05 (3) の理由。unit 自身の作る state を拒みうる）",
+        "closed": "契約適合は条件付き GO（P2 1・P3 3。§8.1 の漏れ、一部取消の段階 −1、試験の重なり）、品質は NO-GO（P2: 発生日の訂正と全取消、時計を確かめる前に受けた今日の地震が消える、counted の byte の 1 byte、計算量、旧の /events の増え、T01 の場面 13 の震度。P3: T03 の別の EventID・区分と取消の後）。統合担当の決め 2 件（D-DAY-READ を B に、counted の O(n) を許す）とともに r1 で当てた（表 §12）。ただし復元の「組と行の対応」は、件数が組の数以上であることだけを確かめ、取消の行と組の対応は確かめない（AC05 (3) の理由。unit 自身の作る state を拒みうる）",
         "remaining": ""
       },
       {
@@ -304,7 +311,7 @@
     "contractId": "P4-UQ-QUAKE-ROWS-002",
     "mode": "implementation",
     "objective": "今日の地震の材料を改める（C0 の今日の地震のカードの材料、台帳 L-113〜L-115）。U-Q の当日の行と wire の行に海外の地震の報の印を持たせ（作者の裁定 H）、件数を取消を除いた今日の地震の数に改めて震度の分からない地震も数え（作者の裁定 R）、件数と最大震度も行と同じく地震が起きた日で数え（作者の裁定 2026-11-29 15:50、P3-C7-DAILY-BASIS=B を改める）、wire の行に同じ地震の長周期地震動の階級を載せる（作者の裁定 T）。札の字と形は決めない（C0、Q-UQR2-C0-OPEN）。設計の表は reconstruction/contracts/p4-uq-quake-rows-002-tables.md",
-    "baseOid": "unassigned",
+    "baseOid": "1c0ffadae6db3642dbaf9b126f400cab7e88484a",
     "cleanTreeRequired": true,
     "readPaths": [
       "reconstruction/src/units/seismic/seismic-unit.ts",
