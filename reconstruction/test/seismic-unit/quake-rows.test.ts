@@ -132,5 +132,9 @@ describe("P4-UQ-QUAKE-ROWS-001", () => {
     const movedHa: SeismicUnitState = { ...s52.state, daily: { ...s52.state.daily, normal: { ...s52.state.daily.normal,
       recent: [{ ...s52.state.daily.normal.recent[0], depth: haDepth! }] } } };
     expect(await rowOf(movedHa, s52.displayChanges)).toMatchObject({ depthBound: "lower", depth: { v: "-700000" } });
+    // 範囲語の後ろに字が続く description は range と断定しない（契約境界）
+    const tail = receive(emptyState(), decodeFixture("synthetic_phase5a_depth_600km_or_more", (xml) => xml.replace("深さ６００ｋｍ以上", "深さは７００ｋｍ以上かどうか不明").replace("-600000", "-700000")),
+      clock(reportMs(fixtureXml("synthetic_phase5a_depth_600km_or_more")) + 30_000));
+    expect(tail.state.earthquakes[0].contributions[0].hypocenter?.depthKm).toMatchObject({ kind: "number", raw: "-700000" });
   });
 });

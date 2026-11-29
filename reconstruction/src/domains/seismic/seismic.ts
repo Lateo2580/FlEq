@@ -162,7 +162,7 @@ function hypocenterOf(earthquake: XmlElement, values: Values): SeismicHypocenter
     : number(parsed[3], -Number(parsed[3]) / 1000);
   let depthConflict = false;
   // description の「深さ６００ｋｍ以上」は下限 range。数値と食い違えば数値を採る（旧築と同じ）。
-  const bound = /深さ\s*は?\s*(\d+)\s*km\s*(以上|未満|以下)/.exec((coordinate == null ? "" : attribute(coordinate, "description") ?? "").normalize("NFKC"));
+  const bound = /深さ\s*は?\s*(\d+)\s*km\s*(以上|未満|以下)\s*$/.exec((coordinate == null ? "" : attribute(coordinate, "description") ?? "").normalize("NFKC"));
   if (bound != null && depthKm.kind === "number") {
     if (depthKm.value === Number(bound[1])) depthKm = { kind: "range", bound: bound[2] === "以上" ? "lower" : "upper",
       value: depthKm.value, raw: depthKm.raw };
