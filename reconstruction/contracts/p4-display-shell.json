@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "2edffc55ceb19ec3e80cf7023ae6a552ce2f2822842a7a23d68fe31150b9742a",
+    "sha256": "89a101f4427507f6700a9c29ec5f555a373c5e11512375a8870b035d21c74964",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -545,7 +545,7 @@
           "docs/specs/reconstruction-display-design.md:695 «e13e5446b36bf35f»",
           "reconstruction/contracts/p4-order-plan.md:114 «c38868f9bf244f45»",
           "docs/specs/reconstruction-display-design.md:704 «148f9683fb6d4cf8»",
-          "docs/specs/reconstruction-display-design.md:706 «32a5d8ec1074d939»",
+          "docs/specs/reconstruction-display-design.md:706 «58294e7c0d16a6f2»",
           "docs/specs/reconstruction-display-design.md:709 «4458c7a23a81d028»",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
