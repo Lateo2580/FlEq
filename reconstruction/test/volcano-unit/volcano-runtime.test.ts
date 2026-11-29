@@ -258,7 +258,7 @@ describe("P3-UNIT-V-001 U-V through the composition root", () => {
     await startHarness(five, "c9-five", now, false);
     await report(five, "37_01_01_240613_VXSE43", now, "VXSE43");
     await report(five, "32-39_11_02_250206_VTSE41", tick(1), "VTSE41");
-    await report(five, "32-35_04_04_240613_VXSE53", tick(1), "VXSE53");
+    await report(five, "telegram-foundation/phase7_5_VXSE53_20260728162718_99e82c812e72", { wallTimeMs: Date.parse("2026-07-28T16:30:00+09:00"), monotonicMs: 2 }, "VXSE53"); // P4-UQR2-D-DAY: 発生日が今日の報でないと U-Q の保存の許しが出ない
     await report(five, "selected_xml/80_01_01_240821_VYSE60", tick(1), "VYSE60");
     await report(five, ALERT, tick(1));
     const grants = (["U-E", "U-T", "U-Q", "U-N", "U-V"] as const).map((unit) => five.root.checkpoint.grantOf(unit));

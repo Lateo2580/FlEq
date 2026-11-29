@@ -468,10 +468,10 @@ function nextHistory(history: SeismicDailyHistory, candidate: EarthquakeCandidat
     }
   }
   // recent は event の発生日（無ければ報の ReportDateTime）が今日のときだけ、発生の新しい順に 9 行（P4-UQR-AC01）。全取消の印だけは日の判定の外で付ける（AC03 (3)）。
-  if (isToday(origin) || allCancelled(after)) {
+  if (isToday(origin) || (before == null || !allCancelled(before)) && allCancelled(after)) {
     const found = next.recent.find((item) => item.eventId === candidate.eventId);
     const active = visible(after);
-    if (active || found != null) {
+    if (active || found != null && !found.cancelled) { // B8: 取消済みの行は作り直さない（daily の参照を替えず、保存の世代を進めない）
       const row: SeismicRecentQuake = active || found == null ? { eventId: candidate.eventId,
         originTimeRaw: boundTime(view.originTimeRaw), reportDateTimeRaw: boundTime(candidate.source.reportDateTimeRaw),
         hypocenterName: view.hypocenter?.name == null ? null : cut(view.hypocenter.name, 64),
