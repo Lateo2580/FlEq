@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "3266004c491fe232b8e376a57035c591ec86ce524a2d386ddac4a3dacc9b0d9d",
+    "sha256": "93bb5be3e986a8829b4940799044ff097ad653152c263fa1a0b9239a1fac8f42",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -385,7 +385,7 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:481 «4550283ee0f91bf6»",
           "reconstruction/src/view-projector/display-wire.ts:501 «015b54c047b5fe26»",
           "docs/specs/reconstruction-display-design.md:300 «24baa1a2806b4277»",
-          "docs/specs/reconstruction-display-design.md:693 «086c1168de7b30e1»"
+          "docs/specs/reconstruction-display-design.md:693 «eaaaabdb902b0891»"
         ]
       },
       {
@@ -399,8 +399,8 @@
           "reconstruction/contracts/p3-seismic-unit.types.ts:71 «995cfff0e0259959»",
           "reconstruction/contracts/p3-seismic-unit.types.ts:158 «07bfe59a02d70b05»",
           "reconstruction/src/view-projector/display-wire.ts:491 «06bc13e6ab8c1e38»",
-          "docs/specs/reconstruction-display-design.md:414 «268e52137679aba8»",
-          "docs/specs/reconstruction-display-design.md:304 «63b49230db87d968»"
+          "docs/specs/reconstruction-display-design.md:414 «40d874f33c9769ef»",
+          "docs/specs/reconstruction-display-design.md:304 «c16cb0a686d6ad92»"
         ]
       },
       {

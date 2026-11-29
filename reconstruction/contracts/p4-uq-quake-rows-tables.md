@@ -1,7 +1,7 @@
 # P4-UQ-QUAKE-ROWS-001 の設計の表 r4（今日の地震の材料を新しい経路に足す）
 
 - 起草: 2026-11-26 17:33（date の値。起草の子 r0）。基点 e5e65ac5cc817815eef1d69203a3d56f3dfc0225（branch draft/p4-uq-quake-rows）。行番号と anchor はこの HEAD の値。r1（2026-11-26 夜）は r0（9ff3cade）へのヘルツ（品質、NO-GO: P1 1・P2 6）と契約適合の子（条件付き GO: P2 2・P3 6）の指摘を統合担当がまとめた直し 11 件を当てた（対応は §11）。r3（2026-11-26 18:20）で統合担当の分岐 10 件を A で確定し、r4（2026-11-26 18:38 の後）で作者が D-EDGE に A と答えた。実装と配送は次のセッション（作者の指示）で、baseOid は割り当てていない。
-- 範囲の元: 計画 reconstruction/contracts/p4-order-plan.md:124 «9e5c2e60c4b40877»（C0 の依存の字）・reconstruction/contracts/p4-order-plan.md:192 «faa5d3700dd6dbcb»（Wave 2 の直列）・reconstruction/contracts/p4-order-plan.md:223 «6869c9a26915589c»（display-wire.ts の直列）・reconstruction/contracts/p4-order-plan.md:225 «0e33a4895d9472de»（seismic-unit.ts の直列）。
+- 範囲の元: 計画 reconstruction/contracts/p4-order-plan.md:124 «bcaa7f1516e527bb»（C0 の依存の字）・reconstruction/contracts/p4-order-plan.md:192 «faa5d3700dd6dbcb»（Wave 2 の直列）・reconstruction/contracts/p4-order-plan.md:223 «6869c9a26915589c»（display-wire.ts の直列）・reconstruction/contracts/p4-order-plan.md:225 «0e33a4895d9472de»（seismic-unit.ts の直列）。
 - 作者の裁定は 3 つ（9 行を選ぶ母集団 P4-UQR-D-EDGE は 作者の裁定 2026-11-26 18:38「「9行の端で訂正」についてはAでお願いします。」、§2.10）: A17（区分ごとに 9 行）と B4（発生の新しい順、上限の行を残すときも同じ順）。2026-11-26 15:06 の発言「作業お疲れ様です。地震・対応表ともに判断事項は全て推奨で進めてください！」を、判断カード `2026-11-26-P4-今日の地震の行の数と並び.md`（repo 外）の末尾「裁定」が A17・B4 の推奨と読んだ。ほかの決めは decisionBranches の統合担当の案（起草の子が置いた案）で、10 件とも 2026-11-26 18:20 に統合担当が A で確定した（作者の字ではない）。
 - 範囲外: コードから札の字への対応と、深さの字（「以上」「未満」・欠け・読めない座標）。どちらも画面が変わる未裁定の問いなので §7 に C0（P4-STANDBY-CARDS-001、未起草）への問いとして書く。
 
@@ -66,7 +66,7 @@
 | B 最大 8 個（数を持たない） | `tsunamiCodes` だけ。9 個目からと形の外れた字は黙って落ちる | ＋73 |
 | C Code の字を 1 本のまま（32 字で切る） | `tsunamiCode: string \| null` | ＋209 |
 
-- 無いと何が壊れるか: コードが wire に無いと、C0 は札（DS-QROW-07・08、docs/specs/reconstruction-display-design.md:303 «c475f3e514d6d25e»・docs/specs/reconstruction-display-design.md:304 «63b49230db87d968»）を評価の文の字から推すしかない（DS-OPEN-12、docs/specs/reconstruction-display-design.md:414 «268e52137679aba8»）。
+- 無いと何が壊れるか: コードが wire に無いと、C0 は札（DS-QROW-07・08、docs/specs/reconstruction-display-design.md:303 «5d52da871b008644»・docs/specs/reconstruction-display-design.md:304 «c16cb0a686d6ad92»）を評価の文の字から推すしかない（DS-OPEN-12、docs/specs/reconstruction-display-design.md:414 «40d874f33c9769ef»）。
 - A の根拠: fixture の実物は 1 報に 1〜2 個（`0215 0241`・`0211 0241`、c0-prep の数え。repo 外）。受理（seismic.ts:188）は件数も字の形も見ないので、保存の上限と decode の確かめが要る。数を持つので、落とした字があったことが画面の側に残る。
 - 保存の byte は decode が各コードを `^\d{4}$` と確かめる前提で 1 字 1 byte。
 
