@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "93bb5be3e986a8829b4940799044ff097ad653152c263fa1a0b9239a1fac8f42",
+    "sha256": "5b0e8f150022ad535342396c1373b60c5211bbee5bf6a9780012c88f7ab26be5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -51,7 +51,7 @@
         "provisional": "A",
         "status": "確定（統合担当の決め 2026-11-26 18:20、レビュー 2 本〔適合 Opus GO、品質 ヘルツ Astra high thread 01a2170c 条件付き GO → r2 で閉じた〕の後）",
         "ruling": "A",
-        "reason": "表 §2.1。A は鍵が行の欄だけで決まり、復元の後も同じ順で、判定と鍵が食い違わず、保存の欄が増えない。発生時刻の無い行は採用した報の時刻の位置へ動く（表 §3 の 5'）。r0 の A は判定だけ 40 字で切る前の字を使い、40 字を超える読める OriginTime の報が判定を通るのに保存の欄が null で報の時刻で並んだ（ヘルツ P2）。r1 の A（C）は判定を鍵の字にそろえたが、40 字を超える前の日の発生時刻の報が報の時刻で判定を通り、発生不明の今日の行を作り直した（ヘルツ P2、表 §3 の 14'）。A の後は、40 字を超える発生時刻の報は今日の判定を通さず、行を作らず、ある行も触らない（件数は :460 の今の規則のまま、表 §3 の 14''）。test/fixtures の OriginTime は最長 25 字で、この形は無い"
+        "reason": "表 §2.1。A は鍵が行の欄だけで決まり、復元の後も同じ順で、判定と鍵が食い違わず、保存の欄が増えない。発生時刻の無い行は採用した報の時刻の位置へ動く（表 §3 の 5'）。r0 の A は判定だけ 40 字で切る前の字を使い、40 字を超える読める OriginTime の報が判定を通るのに保存の欄が null で報の時刻で並んだ（ヘルツ P2）。r1 の A（C）は判定を鍵の字にそろえたが、40 字を超える前の日の発生時刻の報が報の時刻で判定を通り、発生不明の今日の行を作り直した（ヘルツ P2、表 §3 の 14'）。A の後は、40 字を超える発生時刻の報は今日の判定を通さず、行を作らず、ある行も触らない（件数は :460 の今の規則のまま、表 §3 の 14''）。test/fixtures の OriginTime は最長 25 字で、この形は無い（P4-UQ-QUAKE-ROWS-002 で件数も :470 の判定にそろえた。14'' は live も recovery も件数 0）"
       },
       {
         "id": "P4-UQR-D-TIE",
@@ -328,7 +328,7 @@
         "target": "U-Q の当日履歴の行（SeismicDailyHistory.recent）",
         "limit": 9,
         "unit": "行（区分ごと）",
-        "scope": "発生の新しい順（鍵は P4-UQR-D-KEY、同時刻は P4-UQR-D-TIE）に並べた先頭の 9 行（選ぶ母集団は持っている行と今回の行で、外した地震の行は戻さない。P4-UQR-D-EDGE=A、作者の裁定 2026-11-26 18:38）。10 番目以降に並ぶ地震は持たない（入らず、新しい行を押し出さない）。取消の行も 1 行に数える。日の切替えで空へ戻す規則と件数・最大震度・counted（2048 組）は変えない",
+        "scope": "発生の新しい順（鍵は P4-UQR-D-KEY、同時刻は P4-UQR-D-TIE）に並べた先頭の 9 行（選ぶ母集団は持っている行と今回の行で、外した地震の行は戻さない。P4-UQR-D-EDGE=A、作者の裁定 2026-11-26 18:38）。10 番目以降に並ぶ地震は持たない（入らず、新しい行を押し出さない）。取消の行も 1 行に数える。日の切替えで空へ戻す規則と件数・最大震度・counted（2048 組）は変えない（件数・最大震度・counted は P4-UQ-QUAKE-ROWS-002 で改めた: 発生日で数え、震度の分からない地震も 1 件）",
         "source": "作者の裁定 A17・B4、表 §3"
       }
     ],
@@ -367,23 +367,23 @@
       "深さの字（「以上」「未満」「以下」・欠け・読めない座標・ごく浅い・700km 以上、C0-Q3）と km への換算",
       "9 行の外の地震の見せ方（C0-Q4）とカードのページ送り（DS-OPEN-65、C0）",
       "発生時刻が後から付いて前の日になった地震の行を外すこと（今は seismic-unit.ts:471 の条件で行を触らない、表 §3 の 14）",
-      "受理（seismic.ts）の固定付加文・深さの読み方、件数・最大震度・counted の規則、日の切替え",
+      "受理（seismic.ts）の固定付加文・深さの読み方、件数・最大震度・counted の規則、日の切替え（P4-UQ-QUAKE-ROWS-002 で件数・最大震度・counted の規則を改めた）",
       "旧の経路 /events の要約の規則と計量の式、端末の表示、T0",
       "旧築（src/）"
     ],
     "acceptanceChecks": [
       {
         "id": "P4-UQR-AC01",
-        "requirement": "行の数と並び（作者の裁定 A17・B4、P4-UQR-D-KEY・D-TIE）。(1) RECENT_LIMIT を 9 にする（区分ごとに数える形は変えない） (2) 並びの鍵は行の欄から Date.parse(originTimeRaw ?? reportDateTimeRaw)（両方 null か読めなければ最も古い扱い）、鍵の降順、同じ値は EventID の字（UTF-16 の順）の降順。:470 は、発生時刻が無ければ報の時刻で判定し、発生時刻が 40 字を超えれば今日の判定を通さない（行を作らず、ある行も触らない）。件数・最大震度・counted の :460 の判定（recovery は生の発生時刻）は変えない（表 §3 の 14''） (3) 行を作ったら（:471 の今日の判定と :474 の条件は今のまま）、その EventID の行を除いた行に作った行を足して (2) で並べ、先頭の 9 行を残す。作った行が 10 番目以降に並び、その EventID の行が前に無かったときは、recent の配列を前と同じ object のまま残す。取消は採用の後に active な寄与が残るかで分ける。全取消は今どおり、行があれば前の行に cancelled: true を付けて位置を変えず（:480）、行が無ければ作らない。一部取消は active の受信と同じで、採用の後の公開事実から行を作り直し、鍵も採用の後の facts から作る（行の外の地震が入る・行の中の地震が動くことがある、表 §3 の 11'・12'） (4) 表 §3 の 1〜14（5'・5''・11'・12'・14'・14'' を含む）の列で、行の並びが表のとおりになる。行の中の地震の訂正は、発生時刻が同じなら位置を変えず、発生時刻が変われば新しい鍵の位置へ動く。9 行の外の地震は、訂正で鍵が 9 行の内に入るときだけ入る (5) 並べる所は seismic-unit.ts の 1 か所だけ。display-wire.ts:501 は並べ直さず、通常・訓練・試験の順に繋ぐ (6) 件数・最大震度・counted・日の切替えの規則は変えない",
+        "requirement": "行の数と並び（作者の裁定 A17・B4、P4-UQR-D-KEY・D-TIE）。(1) RECENT_LIMIT を 9 にする（区分ごとに数える形は変えない） (2) 並びの鍵は行の欄から Date.parse(originTimeRaw ?? reportDateTimeRaw)（両方 null か読めなければ最も古い扱い）、鍵の降順、同じ値は EventID の字（UTF-16 の順）の降順。:470 は、発生時刻が無ければ報の時刻で判定し、発生時刻が 40 字を超えれば今日の判定を通さない（行を作らず、ある行も触らない）。件数・最大震度・counted の :460 の判定（recovery は生の発生時刻）は変えない（表 §3 の 14''） (3) 行を作ったら（:471 の今日の判定と :474 の条件は今のまま）、その EventID の行を除いた行に作った行を足して (2) で並べ、先頭の 9 行を残す。作った行が 10 番目以降に並び、その EventID の行が前に無かったときは、recent の配列を前と同じ object のまま残す。取消は採用の後に active な寄与が残るかで分ける。全取消は今どおり、行があれば前の行に cancelled: true を付けて位置を変えず（:480）、行が無ければ作らない。一部取消は active の受信と同じで、採用の後の公開事実から行を作り直し、鍵も採用の後の facts から作る（行の外の地震が入る・行の中の地震が動くことがある、表 §3 の 11'・12'） (4) 表 §3 の 1〜14（5'・5''・11'・12'・14'・14'' を含む）の列で、行の並びが表のとおりになる。行の中の地震の訂正は、発生時刻が同じなら位置を変えず、発生時刻が変われば新しい鍵の位置へ動く。9 行の外の地震は、訂正で鍵が 9 行の内に入るときだけ入る (5) 並べる所は seismic-unit.ts の 1 か所だけ。display-wire.ts:501 は並べ直さず、通常・訓練・試験の順に繋ぐ (6) 件数・最大震度・counted・日の切替えの規則は変えない（(2)(6) の件数・最大震度の規則と、(3) の全取消は P4-UQ-QUAKE-ROWS-002 で改めた: 件数も発生日で数え、全取消の印は日の判定によらず取消でない行に付ける）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts:54 «87d4b6ed6bf60bc8»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:470 «7e268fabb9c7fef6»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:471 «bd30394a2ae65b0a»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:474 «65852459dc546d19»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:470 «225de80509cab14d»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:471 «3897f43a12a9d90c»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:474 «10ec744f346109dc»",
           "reconstruction/src/units/seismic/seismic-unit.ts:476 «ae5d7bf973b11c83»",
           "reconstruction/src/units/seismic/seismic-unit.ts:480 «df648bb04657372d»",
           "reconstruction/src/units/seismic/seismic-unit.ts:481 «4550283ee0f91bf6»",
-          "reconstruction/src/view-projector/display-wire.ts:501 «015b54c047b5fe26»",
+          "reconstruction/src/view-projector/display-wire.ts:501 «eb38d1c0e94f1e18»",
           "docs/specs/reconstruction-display-design.md:300 «24baa1a2806b4277»",
           "docs/specs/reconstruction-display-design.md:693 «eaaaabdb902b0891»"
         ]
@@ -394,10 +394,10 @@
         "evidenceRefs": [
           "reconstruction/src/domains/seismic/seismic.ts:188 «ad38c48131d2f23d»",
           "reconstruction/src/units/seismic/seismic-unit.ts:246 «142e88a6b31d85cb»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:479 «e077e294e50e3991»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:479 «e4a336a91427df0c»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1599 «77eaff8782af9472»",
           "reconstruction/contracts/p3-seismic-unit.types.ts:71 «995cfff0e0259959»",
-          "reconstruction/contracts/p3-seismic-unit.types.ts:158 «07bfe59a02d70b05»",
+          "reconstruction/contracts/p3-seismic-unit.types.ts:158 «93ef9ba0d065b7dc»",
           "reconstruction/src/view-projector/display-wire.ts:491 «06bc13e6ab8c1e38»",
           "docs/specs/reconstruction-display-design.md:414 «40d874f33c9769ef»",
           "docs/specs/reconstruction-display-design.md:304 «c16cb0a686d6ad92»"
@@ -409,32 +409,32 @@
         "evidenceRefs": [
           "reconstruction/src/domains/seismic/seismic.ts:167 «a8792c11809bf6f1»",
           "reconstruction/src/units/seismic/seismic-unit.ts:411 «3b9428840ba7f607»",
-          "reconstruction/src/view-projector/display-wire.ts:490 «a785cc27e564faf5»",
-          "reconstruction/contracts/p4-display-wire.types.ts:77 «defe13a9fe21009f»"
+          "reconstruction/src/view-projector/display-wire.ts:490 «9c8019e9aa959f2c»",
+          "reconstruction/contracts/p4-display-wire.types.ts:77 «8adfaac075f93c76»"
         ]
       },
       {
         "id": "P4-UQR-AC04",
         "requirement": "保存の版と予算（P4-UQR-D-RESTORE・D-BUDGET、P3-MIG-AC02 (2)、前例 P4-DW-AC16）。(1) schemaVersion を p3-seismic-unit-v10 にする（seismic-unit.ts:36、型の :180・:192・:256、owner-runtime.ts:84、試験の 4 か所〔seismic-fixture.ts:17・display-wire-fixture.ts:27・shared-runtime.test.ts:74・seismic-capacity.test.ts:49〕）。一覧に足さず、旧い形を読む移行を作らない (2) :58〜:59 の行の中で RECENT_GROWTH を、OPERATIONS.length × RECENT_LIMIT ×（足した欄〔B0 の 5 欄と tsunamiCodes 4 個・omittedTsunamiCodes の上限いっぱい、1 字 6 byte〕の sizeOf − 1 ＋ 元の欄の上限いっぱいの 1 行〔eventId 40・発生時刻と報の時刻 40 字・震源名 64 字・M の値 32 字・震度は fromTo の 32 字×2・cancelled〕の sizeOf ＋ 1）− OPERATIONS.length × 5 × 1,206 にする。値は 88,992（表 §4）。283_209 と :63・:69 の字は変えない。引く 5×1,206 の出どころ（283_209 の中の P3-C7 の当日の行）を 1 行のコメントで書く (3) v10 の decode（:1614〜:1616・:1618〜:1620 の行の中、:1617 は変えない）は、区分ごとに行が RECENT_LIMIT 以下・AC01 (2) の鍵の降順（同じ鍵は EventID の降順）・EventID の一意を確かめ、外れたら invalid (4) 区分ごとに 9 行・新しい欄の上限いっぱいの当日履歴は encode→JSON→decode で行の順まで同じ state になり（表 §3 の 16）、v9 の保存は invalid (5) 試験の写し seismic-unit.test.ts:35・seismic-capacity.test.ts:23 の MEMORY_GROWTH と seismic-capacity.test.ts:419 の期待の 3 * 5 * 1_572 を 88,992 に、同時最大状態の当日履歴（seismic-unit.test.ts:1160・seismic-capacity.test.ts:699）を 9 行と新しい欄の上限いっぱいで EventID の降順に組む。seismic-unit.test.ts:572 は別の EventID の 10 行にする。ほかに上界の数で期待が動く既存の試験があれば、変える前に試験名・旧の期待・理由を報告して止める",
         "evidenceRefs": [
-          "reconstruction/src/units/seismic/seismic-unit.ts:36 «51ecd1c5f96ca6f0»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:59 «a8e95aa09933eaa4»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:36 «d041f4104d2ee8bd»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:59 «d7a80864b605adda»",
           "reconstruction/src/units/seismic/seismic-unit.ts:63 «8cb830971ba4bd10»",
           "reconstruction/src/units/seismic/seismic-unit.ts:69 «ebda797d76ae3016»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1617 «4d5976ed5fdb24ce»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1313 «f91fce8a083f2983»",
-          "reconstruction/src/runtime/owner-runtime.ts:84 «3c3c41505a94be91»",
-          "reconstruction/contracts/p4-display-wire.json:684 «c3bc6ea8b5eba5b9»",
+          "reconstruction/src/runtime/owner-runtime.ts:84 «db74c3e8393be8e5»",
+          "reconstruction/contracts/p4-display-wire.json:684 «842672aec9ad9da2»",
           "reconstruction/contracts/p3-migration.json:505 «077db6528529a918»",
-          "reconstruction/test/seismic-unit/seismic-capacity.test.ts:419 «d092aadd207fa947»"
+          "reconstruction/test/seismic-unit/seismic-capacity.test.ts:419 «d216f0098713eb65»"
         ]
       },
       {
         "id": "P4-UQR-AC05",
         "requirement": "wire の上限と型の最大（P4-UQR-D-WIRE-CAP・D-VERSION）。(1) display-wire.ts:501 は変えない（区分ごとに 9 行、最大 27 行。別の上限を置かない） (2) p4-display-wire-max.mjs の地震の行に tsunamiCodes（\"9999\" を 4 個）・omittedTsunamiCodes（最大の安全整数）・depthBound（widest(null, \"lower\", \"upper\")）を足し、rows を 27 に、seismicRecent を { perRow, baseRow, rows: 27, reservedRows: 15, reservedRow: 1206, growth }（perRow は足した欄 7 つの 1 行 1,656、baseRow は元の欄の 1 行 2,310、growth ＝ 27 ×（perRow ＋ baseRow）− 15 × 1,206 ＝ 88,992）にする。出力は U-Q 77,279・組 A短 202,669（余り 59,475）・newPath.sum 399,277 (3) display-wire.ts:544 の NEW_PATH_FIXED_BOUND を 399_277 にする（display-capacity.test.ts:287 が script の newPath.sum と同じかを見る。下回ると 9 分野の和の近道が 1 MiB 越えを見落とす） (4) display-wire.test.ts の型の最大の試験（:68〜:73）を 27 行と新しい 3 欄で組み、期待は script と同じ数のまま。P4-DW-T12（:476〜:507）は script の新しい seismicRecent の形と足した欄 7 つで照らす (5) wire の schemaVersion は p4-display-wire-v3 のまま",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:544 «d4fe00fb27a44051»",
-          "reconstruction/contracts/p4-display-wire-max.mjs:86 «995fe0eafc930f41»",
+          "reconstruction/src/view-projector/display-wire.ts:544 «b99b21287fc7fc2b»",
+          "reconstruction/contracts/p4-display-wire-max.mjs:86 «ab2ad7a7a2b471d6»",
           "reconstruction/contracts/p4-display-wire-max.mjs:94 «9cef2a2ab5183426»",
           "reconstruction/contracts/p4-display-wire-max.mjs:163 «4e1f3f645452ef37»",
           "reconstruction/test/display-wire/display-capacity.test.ts:287 «37af89515f8417f4»",
@@ -447,10 +447,10 @@
         "id": "P4-UQR-AC06",
         "requirement": "容量（表 §5）。(1) 起草の数: 保護 3 分野（組 A短）202,669 で 262,144 以下、新しい経路の上界 399,277。量り直した M5 の導いた組は 1,789 公開で 1 MiB を越え、要約は 1,789 公開とも U-F 1 つ、収まらない公開 0（表 §5.2、統合担当が 2026-11-26 に量った） (2) 全体 1 MiB の要約の順（P4-DC-D-SUMMARY-ORDER=B）・分野の予算 65,536・要約の形は変えない。保護 3 分野は要約にならない (3) 実装の後の script の newPath.sum が 399,277 と違えば、配送の前に統合担当が Mac mini で、量り直した M5 の行に実装の後の上界を足して数え直し、1 MiB を越えた公開の数と要約になる分野と収まらない公開の数を配送の記録に書く。要約になる分野が U-F のほかに出るか、収まらない公開が 1 つでもあれば配送しない",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-display-capacity-tables.md:65 «53a13115de77f355»",
+          "reconstruction/contracts/p4-display-capacity-tables.md:65 «d7933acd5d4a0bb5»",
           "reconstruction/contracts/p4-display-capacity-tables.md:64 «6f98719edc1cbf61»",
-          "reconstruction/contracts/p4-display-capacity-tables.md:28 «99e57bf7dc60d5f0»",
-          "reconstruction/contracts/p4-display-wire-tables.md:99 «95c47df4b3ffc1ed»"
+          "reconstruction/contracts/p4-display-capacity-tables.md:28 «2751e84413599061»",
+          "reconstruction/contracts/p4-display-wire-tables.md:99 «af2e61f927c965b3»"
         ]
       },
       {
@@ -459,7 +459,7 @@
         "evidenceRefs": [
           "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
           "reconstruction/src/units/seismic/seismic-unit.ts:481 «4550283ee0f91bf6»",
-          "reconstruction/src/view-projector/display-wire.ts:501 «015b54c047b5fe26»"
+          "reconstruction/src/view-projector/display-wire.ts:501 «eb38d1c0e94f1e18»"
         ]
       },
       {
@@ -469,7 +469,7 @@
           "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
           "reconstruction/test/seismic-unit/seismic-unit.test.ts:342 «e867d95cc47a2ee9»",
           "reconstruction/test/seismic-unit/seismic-unit.test.ts:572 «d29ee92328213940»",
-          "reconstruction/test/seismic-unit/seismic-unit.test.ts:35 «29192f3da3fbb80f»"
+          "reconstruction/test/seismic-unit/seismic-unit.test.ts:35 «069e97d06a0cb1ea»"
         ]
       },
       {
@@ -490,7 +490,7 @@
           "P4-UQR-AC01",
           "P4-UQR-AC07"
         ],
-        "behavior": "受入条件（並び）。表 §3 の 1〜14（5'・5''・11'・12'・14'・14'' を含む）の列を、seismic-fixture.ts の vxse53（通常の区分、発生時刻は origin、OriginTime の無い報は vxse53 の字から <OriginTime> の要素を外した字、訂正・取消は infoType）と、5'' の震度速報は 32-35_01_01_260824_VXSE51 の EventID・ReportDateTime・TargetDateTime を replaceTag で替えた字と、receive で、報の時刻を時計にして 2026-11-26（JST）に流す。各段の daily.normal.recent の EventID の列が表のとおり。7・9・11 の段では recent の配列が前の段と同じ object。5' では D の行の鍵が後の報の時刻で上に残り、5'' では H が VXSE53 の後に OriginTime の位置へ動き、6 では受けた順を逆にしても同じ列。12 の全取消の行は cancelled が true で位置が変わらない。11' では H が 10:31 の位置で入り Q1 が外れ、12' では Q5 が cancelled false のまま 09:40 の位置へ動く。14 と 14' では 2 つ目の報（14' は OriginTime が 2026-11-25T23:59:00.0000000000000000+09:00 の 42 字）の後も G の行の中身と位置が変わらない。14'' は空の state に 14' の 2 つ目の報だけを受け、通常の受信なら件数 1・行 0、recovery なら件数 0・行 0"
+        "behavior": "受入条件（並び）。表 §3 の 1〜14（5'・5''・11'・12'・14'・14'' を含む）の列を、seismic-fixture.ts の vxse53（通常の区分、発生時刻は origin、OriginTime の無い報は vxse53 の字から <OriginTime> の要素を外した字、訂正・取消は infoType）と、5'' の震度速報は 32-35_01_01_260824_VXSE51 の EventID・ReportDateTime・TargetDateTime を replaceTag で替えた字と、receive で、報の時刻を時計にして 2026-11-26（JST）に流す。各段の daily.normal.recent の EventID の列が表のとおり。7・9・11 の段では recent の配列が前の段と同じ object。5' では D の行の鍵が後の報の時刻で上に残り、5'' では H が VXSE53 の後に OriginTime の位置へ動き、6 では受けた順を逆にしても同じ列。12 の全取消の行は cancelled が true で位置が変わらない。11' では H が 10:31 の位置で入り Q1 が外れ、12' では Q5 が cancelled false のまま 09:40 の位置へ動く。14 と 14' では 2 つ目の報（14' は OriginTime が 2026-11-25T23:59:00.0000000000000000+09:00 の 42 字）の後も G の行の中身と位置が変わらない。14'' は空の state に 14' の 2 つ目の報だけを受け、通常の受信なら件数 1・行 0、recovery なら件数 0・行 0（P4-UQ-QUAKE-ROWS-002 の後は 14'' の通常の受信も件数 0）"
       },
       {
         "testId": "P4-UQR-T02",

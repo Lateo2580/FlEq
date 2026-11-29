@@ -11,9 +11,9 @@
 ## 0. 結論
 
 - 遠地の印: unit の当日の行に `overseas`（boolean）を足す。行を作る報の時点で、active な VXSE53 の寄与のうち最も新しいものの題（Head/Title）が「遠地地震に関する情報」なら true。wire の行にそのまま写す。
-- 件数: reconstruction/src/units/seismic/seismic-unit.ts:456 «913b9a057bae3d9c» の段階の門を外し、震度の分からない地震（遠地・VXSE52 だけ・VXSE61 だけ・震度が range や不明の報）も 1 件と数える。counted の組は段階 −1 で持つ。最大震度は今どおり既知の段階だけから作る。
-- 日の基準: 件数・最大震度・counted の足す側は、発生日の判定が今日のときだけ。引上げは判定が今日のとき、または EventID が counted にあるとき（D-MOVED=C、作者の裁定 2026-11-29 17:50）。live は行と同じ判定（reconstruction/src/units/seismic/seismic-unit.ts:470 «7e268fabb9c7fef6»）、recovery は発生時刻だけ（ReportDateTime へ代えない、P3-REC-AC12）。23:58 に起きて 00:01 に着いた地震は、今日の件数にも最大震度にも入らない。全取消は日の判定によらず引き、行に取消の印を付ける。組の段階は、判定を通った採用と counted にある EventID の採用のたびに、組の段階・候補の報・採用の後の facts の最大にする。確かめた時計の日の切替えは今どおり（時計が verified でない間に受けた今日の地震は消える、変えない欠け）。
-- 長周期: wire の行の組み立て（reconstruction/src/view-projector/display-wire.ts:483 «5d5ac8358c099cf4»）で、同じ区分・同じ EventID の VXSE62 の記録の `maxLg` を行に写す。unit の保存と VXSE62 の採用は変えない。wire の長周期の見出し（2 件）は残す。
+- 件数: reconstruction/src/units/seismic/seismic-unit.ts:456 «e716533c04a783fd» の段階の門を外し、震度の分からない地震（遠地・VXSE52 だけ・VXSE61 だけ・震度が range や不明の報）も 1 件と数える。counted の組は段階 −1 で持つ。最大震度は今どおり既知の段階だけから作る。
+- 日の基準: 件数・最大震度・counted の足す側は、発生日の判定が今日のときだけ。引上げは判定が今日のとき、または EventID が counted にあるとき（D-MOVED=C、作者の裁定 2026-11-29 17:50）。live は行と同じ判定（reconstruction/src/units/seismic/seismic-unit.ts:470 «225de80509cab14d»）、recovery は発生時刻だけ（ReportDateTime へ代えない、P3-REC-AC12）。23:58 に起きて 00:01 に着いた地震は、今日の件数にも最大震度にも入らない。全取消は日の判定によらず引き、行に取消の印を付ける。組の段階は、判定を通った採用と counted にある EventID の採用のたびに、組の段階・候補の報・採用の後の facts の最大にする。確かめた時計の日の切替えは今どおり（時計が verified でない間に受けた今日の地震は消える、変えない欠け）。
+- 長周期: wire の行の組み立て（reconstruction/src/view-projector/display-wire.ts:483 «bf5587968bb56c32»）で、同じ区分・同じ EventID の VXSE62 の記録の `maxLg` を行に写す。unit の保存と VXSE62 の採用は変えない。wire の長周期の見出し（2 件）は残す。
 - 保存: 行の欄と counted の組の形が変わるので、保存の版を v10 から v11 に上げる（v10 は読まない）。
 - 容量（起草の計算）: U-Q の型の最大 78,089 byte、保護 3 分野（組 A短）203,479 byte で 262,144 に余り 58,665、新しい経路の上界 400,087。M5 の 1 MiB を越える公開の数は配送の前に量り直す（§5）。
 
@@ -42,20 +42,20 @@
 | 取消の寄与の題 | reconstruction/src/domains/seismic/seismic.ts:261 «ba3e9170bc90d855» | 取消の寄与の題は `""` | 変えない。取消では印を作らず前の行の値を保つ |
 | 最も新しい寄与 | reconstruction/src/units/seismic/seismic-unit.ts:223 «5e9d500857712327» | `newest(event, order, has)` は active で ReportDateTime が最も新しい寄与（同時刻は order の先） | 変えない。印は `newest(after, ["VXSE53"], () => true)` の題で決める（§2.6） |
 | 引く側 | reconstruction/src/units/seismic/seismic-unit.ts:441 «35436d8036d3fedb»・reconstruction/src/units/seismic/seismic-unit.ts:451 «700aafad63127529» | 採用の後の寄与が全部取消で、counted にある地震なら件数 −1、最大震度を数え直す | 変えない（日を見ない）。−1 の組は最大震度の数え直しに効かない |
-| 段階の門 | reconstruction/src/units/seismic/seismic-unit.ts:453 «bff83e12b1de22ae»・reconstruction/src/units/seismic/seismic-unit.ts:456 «913b9a057bae3d9c» | 報の全体 MaxInt が既知の段階のときだけ、受信日に数える | 門を外す（§2.2・§2.7・§2.8）。:453 のコメントを改める |
-| recovery の門 | reconstruction/src/units/seismic/seismic-unit.ts:460 «b5eb2510fce4e2a6» | counted に無い地震は、live なら数え、recovery なら生の発生時刻が今日のときだけ数える | 外して、live は :470 の判定、recovery は発生時刻だけの判定にする（§2.3・§2.9） |
-| 足す | reconstruction/src/units/seismic/seismic-unit.ts:464 «bfc8ca42cf4483d1» | 件数 +1、最大震度は既知の段階の高い方。段階は候補の報の MaxInt | 段階 −1 の組を足せる形にし、段階は採用の後の facts の intensity（reconstruction/src/units/seismic/seismic-unit.ts:244 «5f6ab7ab0f7f962b»）から取る（§2.7） |
-| counted の byte の和 | reconstruction/src/units/seismic/seismic-unit.ts:426 «8342ff3832dfddf1» | 足す・外すの各々で前の配列の長さから区切りを数える。書き換え（:463）は和をそのまま使う | 区切りの差を新旧の配列の長さから求め、書き換えでも外す組と足す組を渡す（§2.8） |
-| 今日の判定 | reconstruction/src/units/seismic/seismic-unit.ts:470 «7e268fabb9c7fef6»・reconstruction/src/units/seismic/seismic-unit.ts:471 «bd30394a2ae65b0a» | 発生時刻（無ければ報の時刻）。40 字を超えるか時差を明示した ISO の形でなければ通さない。行だけが使う | 件数・最大震度・counted も同じ判定を使う。式は 1 か所に書く |
-| 行を作る所 | reconstruction/src/units/seismic/seismic-unit.ts:479 «e077e294e50e3991»・reconstruction/src/units/seismic/seismic-unit.ts:480 «df648bb04657372d» | active なら採用の後の facts から作り直す。全取消は前の行に cancelled: true | 作り直す側で `overseas` を作る。全取消の側は前の行の値を保つ（:480 の行の中を変えない）。全取消の印は日の判定の外で付ける（:471〜:474 の行の中、§3.3 の 19） |
-| 行と組の復元 | reconstruction/src/units/seismic/seismic-unit.ts:1599 «77eaff8782af9472»・reconstruction/src/units/seismic/seismic-unit.ts:1608 «a86242926336a2a0» | 行の欄ごとの確かめ。組の段階は 0 以上 10 未満の整数 | `overseas` が boolean か、段階が −1 以上 10 未満の整数か、件数が組の数以上かを確かめる（履歴の確かめは :1616・:1618〜:1619 の行の中） |
-| 保存の版と予算 | reconstruction/src/units/seismic/seismic-unit.ts:36 «51ecd1c5f96ca6f0»・reconstruction/src/units/seismic/seismic-unit.ts:59 «a8e95aa09933eaa4» | p3-seismic-unit-v10。RECENT_GROWTH 88,992、MEMORY_GROWTH の組の項は `["",9]` | v11。:59 の行の中で RECENT_GROWTH に `overseas` を、組の項を `["",-1]` に（§4） |
+| 段階の門 | reconstruction/src/units/seismic/seismic-unit.ts:453 «26b7a54e23b6609e»・reconstruction/src/units/seismic/seismic-unit.ts:456 «e716533c04a783fd» | 報の全体 MaxInt が既知の段階のときだけ、受信日に数える | 門を外す（§2.2・§2.7・§2.8）。:453 のコメントを改める |
+| recovery の門 | reconstruction/src/units/seismic/seismic-unit.ts:460 «f64a65a29e275a36» | counted に無い地震は、live なら数え、recovery なら生の発生時刻が今日のときだけ数える | 外して、live は :470 の判定、recovery は発生時刻だけの判定にする（§2.3・§2.9） |
+| 足す | reconstruction/src/units/seismic/seismic-unit.ts:464 «3ff1da2e6c71fe59» | 件数 +1、最大震度は既知の段階の高い方。段階は候補の報の MaxInt | 段階 −1 の組を足せる形にし、段階は採用の後の facts の intensity（reconstruction/src/units/seismic/seismic-unit.ts:244 «5f6ab7ab0f7f962b»）から取る（§2.7） |
+| counted の byte の和 | reconstruction/src/units/seismic/seismic-unit.ts:426 «641ae9eed39ab0c4» | 足す・外すの各々で前の配列の長さから区切りを数える。書き換え（:463）は和をそのまま使う | 区切りの差を新旧の配列の長さから求め、書き換えでも外す組と足す組を渡す（§2.8） |
+| 今日の判定 | reconstruction/src/units/seismic/seismic-unit.ts:470 «225de80509cab14d»・reconstruction/src/units/seismic/seismic-unit.ts:471 «3897f43a12a9d90c» | 発生時刻（無ければ報の時刻）。40 字を超えるか時差を明示した ISO の形でなければ通さない。行だけが使う | 件数・最大震度・counted も同じ判定を使う。式は 1 か所に書く |
+| 行を作る所 | reconstruction/src/units/seismic/seismic-unit.ts:479 «e4a336a91427df0c»・reconstruction/src/units/seismic/seismic-unit.ts:480 «df648bb04657372d» | active なら採用の後の facts から作り直す。全取消は前の行に cancelled: true | 作り直す側で `overseas` を作る。全取消の側は前の行の値を保つ（:480 の行の中を変えない）。全取消の印は日の判定の外で付ける（:471〜:474 の行の中、§3.3 の 19） |
+| 行と組の復元 | reconstruction/src/units/seismic/seismic-unit.ts:1599 «77eaff8782af9472»・reconstruction/src/units/seismic/seismic-unit.ts:1608 «f045c0cb40db8f72» | 行の欄ごとの確かめ。組の段階は 0 以上 10 未満の整数 | `overseas` が boolean か、段階が −1 以上 10 未満の整数か、件数が組の数以上かを確かめる（履歴の確かめは :1616・:1618〜:1619 の行の中） |
+| 保存の版と予算 | reconstruction/src/units/seismic/seismic-unit.ts:36 «d041f4104d2ee8bd»・reconstruction/src/units/seismic/seismic-unit.ts:59 «d7a80864b605adda» | p3-seismic-unit-v10。RECENT_GROWTH 88,992、MEMORY_GROWTH の組の項は `["",9]` | v11。:59 の行の中で RECENT_GROWTH に `overseas` を、組の項を `["",-1]` に（§4） |
 | 長周期の採用 | reconstruction/src/units/seismic/seismic-unit.ts:969 «5d5ed2c6407483a9» | VXSE62 の採用は当日履歴を変えない | 変えない |
 | 長周期の投影 | reconstruction/src/view-projector/display-wire.ts:471 «1b64fd1fbf79f9a1»・reconstruction/src/view-projector/display-wire.ts:82 «b3151170bf08ab16» | VXSE62 の記録を `${operation}/VXSE62/${eventId}` の鍵で `projection.longs` に持つ。`wire.maxLg` は 0〜4、over 10、不明 −1、表外 −2、欠けは null | 変えない。行がこの entry を引く |
-| wire の行 | reconstruction/src/view-projector/display-wire.ts:483 «5d5ac8358c099cf4»・reconstruction/src/view-projector/display-wire.ts:490 «a785cc27e564faf5»・reconstruction/src/view-projector/display-wire.ts:491 «06bc13e6ab8c1e38»・reconstruction/src/view-projector/display-wire.ts:501 «015b54c047b5fe26» | 行の欄の写しと event の印。長周期は行に無い | `overseas` と `maxLg` を足す。:501 の呼び出しで長周期の entry を渡す |
+| wire の行 | reconstruction/src/view-projector/display-wire.ts:483 «bf5587968bb56c32»・reconstruction/src/view-projector/display-wire.ts:490 «9c8019e9aa959f2c»・reconstruction/src/view-projector/display-wire.ts:491 «06bc13e6ab8c1e38»・reconstruction/src/view-projector/display-wire.ts:501 «eb38d1c0e94f1e18» | 行の欄の写しと event の印。長周期は行に無い | `overseas` と `maxLg` を足す。:501 の呼び出しで長周期の entry を渡す |
 | wire の長周期の見出し | reconstruction/src/view-projector/display-wire.ts:505 «5cec378faf7c69df» | 通常が先・新しい順に 2 件と、外した件数 | 変えない（§2.12） |
-| 新しい経路の上界 | reconstruction/src/view-projector/display-wire.ts:544 «d4fe00fb27a44051» | 399_277 | 400_087（§5） |
-| 型 | reconstruction/contracts/p3-seismic-unit.types.ts:158 «07bfe59a02d70b05»・reconstruction/contracts/p4-display-wire.types.ts:78 «50dbf77c099f2393» | SeismicRecentQuake・EarthquakeRowWire | 行の中で欄を足す |
+| 新しい経路の上界 | reconstruction/src/view-projector/display-wire.ts:544 «b99b21287fc7fc2b» | 399_277 | 400_087（§5） |
+| 型 | reconstruction/contracts/p3-seismic-unit.types.ts:158 «93ef9ba0d065b7dc»・reconstruction/contracts/p4-display-wire.types.ts:78 «50dbf77c099f2393» | SeismicRecentQuake・EarthquakeRowWire | 行の中で欄を足す |
 
 - 0 時の切替え（reconstruction/src/units/seismic/seismic-unit.ts:1231 «6cdd96a1162334fe»、verified の期限だけ）と verified の受信の切替え（reconstruction/src/units/seismic/seismic-unit.ts:436 «e7310a321d102451»）は、件数・最大震度・counted・行を一度に空にする。本契約は変えない（§2.16）。:436 は reconstruction/contracts/p3-expiry-form.json:514 «5ebb67506205138a»、:1231 は reconstruction/contracts/p3-seismic-reserve-close.json:178 «6688320957ecad56» が引く。
 - 時計が verified でない受信（:436）は前の日の履歴を使い続け、判定の today は now の日になる。その間に今日に起きた地震は前の日の履歴に数えられ、行に入る（今もそう）。確かめた時計の切替えで消える（今もそう、変えない欠け、§2.16・§3.3 の 15'）。
@@ -135,7 +135,7 @@
 
 - 最大震度は今どおり既知の段階だけから作る（−1 は最大震度に効かない）。
 - 2048 組を越えた日は組を足さずに件数だけ足す（今どおり）。−1 の組も 1 組と数える。
-- byte の数え: `pairBytes`（reconstruction/src/units/seismic/seismic-unit.ts:136 «c5df81a1ddf09161»）は JSON.stringify で数えるので、−1 の組も実の byte になる。ただし段階の書き換え（reconstruction/src/units/seismic/seismic-unit.ts:463 «a30b227e7b7c7ee7»）は `withPairs(…, null, null)` で、組の byte が変わらない前提で前の和を使う。−1 から既知の段階へ上げると組が 1 byte 短くなるので、外す組と足す組を `withPairs` に渡して和（sumCache）を実の byte に合わせる。区切りの数は新旧の配列の長さの差（`commas(next.length) - commas(previous.length)`）で求める。今の式（:426〜:427）は足す・外すの各々で前の長さから区切りを数えるので、長さ 1 の配列で組を書き換えると和が 1 byte 多くなる（ヘルツ r0 の P2-3）。:425〜:427 の行の中で直す。行の byte（`historyBytes`、:140）は行ごとに JSON.stringify で数えるので、`overseas` の分も実の byte になる。
+- byte の数え: `pairBytes`（reconstruction/src/units/seismic/seismic-unit.ts:136 «c5df81a1ddf09161»）は JSON.stringify で数えるので、−1 の組も実の byte になる。ただし段階の書き換え（reconstruction/src/units/seismic/seismic-unit.ts:463 «633a51b2e2696d1c»）は `withPairs(…, null, null)` で、組の byte が変わらない前提で前の和を使う。−1 から既知の段階へ上げると組が 1 byte 短くなるので、外す組と足す組を `withPairs` に渡して和（sumCache）を実の byte に合わせる。区切りの数は新旧の配列の長さの差（`commas(next.length) - commas(previous.length)`）で求める。今の式（:426〜:427）は足す・外すの各々で前の長さから区切りを数えるので、長さ 1 の配列で組を書き換えると和が 1 byte 多くなる（ヘルツ r0 の P2-3）。:425〜:427 の行の中で直す。行の byte（`historyBytes`、:140）は行ごとに JSON.stringify で数えるので、`overseas` の分も実の byte になる。
 
 ### 2.9 件数の日の判定の字（D-DAY-READ、統合担当の決め 2026-11-29 で B）
 
@@ -144,7 +144,7 @@
 | A live も recovery も :470 と同じ式（発生時刻、無ければ報の時刻、40 字を超えるか時差を明示した ISO の形でなければ通さない） | 件数と行が同じ値を読む | 作者の裁定の受入場面 P3-REC-T22 (a) の件数が 0 から 1 に変わる（下の箇条） |
 | ★B live は :470 と同じ式、recovery は発生時刻（`factsOf(after).originTimeRaw`）だけで、無ければ数えない | recovery では ReportDateTime へ代えない（P3-REC-AC12 の字） | recovery で受けた発生時刻の無い報だけの地震は、行に出て件数に入らない（行の :470 は報の時刻で代える） |
 
-- r0 は A を推奨し「代えないは統合担当の字」と書いたが、統合担当が 2026-11-29 に B へ改めた。「ReportDateTime へ代えない」は P3-REC-AC12（reconstruction/contracts/p3-recovery.json:1120 «b3e67387a30f5582»）が「作者の裁定 2 件」の (1) に書く字で、判断カード 10 巡目の推奨の理由にも「取り直しの報の数え方（10 月 29 日の裁定「発生時刻が今日のときだけ数える」）とも同じ形になる」と書いて作者に出した。
+- r0 は A を推奨し「代えないは統合担当の字」と書いたが、統合担当が 2026-11-29 に B へ改めた。「ReportDateTime へ代えない」は P3-REC-AC12（reconstruction/contracts/p3-recovery.json:1120 «e390c52374827cb9»）が「作者の裁定 2 件」の (1) に書く字で、判断カード 10 巡目の推奨の理由にも「取り直しの報の数え方（10 月 29 日の裁定「発生時刻が今日のときだけ数える」）とも同じ形になる」と書いて作者に出した。
 - P3-REC-T22 (a) は、07:00 に取り直しで TargetDateTime の無い VXSE51（報の時刻 00:00:30）を受け、続けて同じ地震の前日 23:59 発生の VXSE53 を受ける場面で、件数 0 が作者の「数えない」の受入。A では VXSE51 が報の時刻で今日に数えられ、§2.10 の A で件数 1 が残る。B では件数 0 のまま。
 - B で残る食い違い（行に出て件数に入らない）は、recovery で受けた発生時刻の無い報だけの地震に限る。corpus の実物（合成でない）にこの形は無い: VXSE51 は 10 本とも TargetDateTime を持ち、取消でない VXSE52・VXSE53・VXSE61 で OriginTime の無いのは合成の synthetic_phase4a_VXSE53_special だけ（起草の子が 2026-11-29 に数えた）。live は :470 と同じ式なので、live では件数と行が食い違わない。
 - AC12 の「live は P3-C7-DAILY-BASIS=B の受信日のまま」は、後の裁定（10 巡目の B）で改まる。
@@ -208,7 +208,7 @@ A wire の schemaVersion は p4-display-wire-v3 のまま、旧の /events の U
 
 A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 の数え直し、:462 の写し、:463 の map。今のコードにもある形）を、組の上限 2,048 で抑えた O(n) として許す。B counted を索引だけで足し引きできる形に作り直す（保存の形と byte の数え方が変わる）。
 
-- r0 の「全走査は最大取消のときだけ」は事実と違った（ヘルツ r0 の P2-4）。reconstruction/src/units/seismic/seismic-unit.ts:462 «002f2ece79152b38» の `[...pairs, 組]` と :463 の map も受信 1 回で最大 2,048 組を写す。
+- r0 の「全走査は最大取消のときだけ」は事実と違った（ヘルツ r0 の P2-4）。reconstruction/src/units/seismic/seismic-unit.ts:462 «7574ba9409251192» の `[...pairs, 組]` と :463 の map も受信 1 回で最大 2,048 組を写す。
 - 1 回の受信で走るのは、足す（写し 1 回）・引上げ（map 1 回）・引く（filter 1 回と、外した段階が最大以上のときの数え直し 1 回）のどれか 1 つと、配列が替わった次の受信での索引の作り直し 1 回（reconstruction/src/units/seismic/seismic-unit.ts:421 «7c8d01d42b3807ed»、2,048 組の Map）。上限は組の数で決まり、受信の数や state の全体では増えない。
 - 002 が新しく足す全走査は無い。増えるのは、震度の分からない地震の最初の受信でも足す写しが走ること。
 - 測る条件: 実装の後に、counted が 2,048 組の当日履歴で、新しい地震（段階 −1）・段階の引上げ・全取消の受信 1 回の時間と、2,047 組から 2,048 組になる受信とその次の受信（:421 の索引の作り直し）の時間を手元の build で量り、成果物に書く（ヘルツ r1 の P3）。
@@ -266,7 +266,7 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | B4 | visible | 通らない | 通らない | 無い | 変えない | 変えない | 触らない |
 | B4' | visible | 通らない | 通らない | ある | 件数そのまま（組を足さない・外さない） | S ＝ max(組の段階, 候補の段階, facts の段階)。組より高ければ書き換え、最大を上げる（D-MOVED=C、作者の裁定 2026-11-29 17:50） | 触らない |
 | B5 | visible | 通らない | 通る（E2） | どちらでも | 変えない | 組があれば B4' と同じに上げる。無ければ変えない | 作り直す（組が無ければ組の無い行になる） |
-| B6 | allCancelled（前は allCancelled でない） | — | — | ある | 組を外し件数 −1 | 外した段階が最大以上なら組から数え直す（2,048 組を越えた日は下げない、:447） | 行があれば日の判定によらず cancelled: true（位置は変えない）。無ければ作らない |
+| B6 | allCancelled（前は allCancelled でない） | — | — | ある | 組を外し件数 −1 | 外した段階が最大以上なら組から数え直す（2,048 組を越えた日は下げない、:447） | 取消でない行があれば日の判定によらず cancelled: true（位置は変えない、:474 の !found.cancelled）。無ければ作らない |
 | B7 | allCancelled（前は allCancelled でない） | — | — | 無い | 変えない | 変えない | B6 と同じ |
 | B8 | allCancelled（前も allCancelled） | — | — | — | 変えない | 変えない | 変えない（行は既に cancelled） |
 | B9 | visible でも allCancelled でもない | — | どちらでも | どちらでも | 変えない | 変えない | R が通り行があれば cancelled: true（今の :474・:480）。組は残る（守らない物） |
@@ -293,7 +293,7 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | 6 | 今日の VXSE52 だけ → 同じ地震の VXSE53（震度 4） | B1 → B3（候補） | 0 → 1／4 | 1／null／−1 → 1／4／4 | T01 |
 | 7 | 今日の VXSE61 だけ | B1 | 0／行 1 | 1／null／−1／行 1 | T01（場面 20 の 1 段目の前に別の EventID で流す） |
 | 8 | 5 の後に全取消 | B6 | 0／行 1（取消） | 0／null／[]／行 cancelled（overseas true） | T03 |
-| 9 | 空の state に取消の報だけ（32-39_05_12_100915_VXSE53） | B7（行も無い） | 0／0 | 0／0 | T01 |
+| 9 | 空の state に取消の報だけ（32-39_05_12_100915_VXSE53） | B7（行も無い） | 0／0 | 0／0 | 流さない（統合担当の決め 2026-11-29。場面 15 の段〔verified でない受信・前の日の地震、B4〕とは受ける報も行も違う。§3.2 の同じ行 B7 は場面 17 で照らす） |
 | 10 | 前の日の地震の訂正の VXSE53 が新しい日に着く | B4 | ＋1 | ＋0 | T01 |
 | 11 | 01:00 に数えた地震（震度 3）の発生時刻が 01:10 の訂正で前の日 23:50 に、01:20 の取り直しの訂正で震度 5弱 | B1 → B4' → B4' | 1／3（01:20 で 5弱） | 1／5弱／[[id,5]]、行は最初の中身（震度 3）のまま（D-MOVED=C） | T01 |
 | 12 | recovery で今日発生の VXSE52 だけ | B1 | 0／行 1 | 1／null／−1／行 1 | T01 |
@@ -338,12 +338,21 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | 本契約 | 78,089 | 203,479 | 58,665 | 400,087 | perRow 1,673・growth 89,451 |
 
 - wire の 1 行が 30 byte 増える（`,"overseas":false` 17、`,"maxLg":null` 13。27 行で 810）。
-- `NEW_PATH_FIXED_BOUND`（reconstruction/src/view-projector/display-wire.ts:544 «d4fe00fb27a44051»）を 400_087 にする。display-capacity.test.ts が script の newPath.sum と同じかを見るので、script と一緒に変える。
+- `NEW_PATH_FIXED_BOUND`（reconstruction/src/view-projector/display-wire.ts:544 «b99b21287fc7fc2b»）を 400_087 にする。display-capacity.test.ts が script の newPath.sum と同じかを見るので、script と一緒に変える。
 - 本契約は 9 分野（語彙の分野）の byte を変えないので、B1 の 9 分野の和は数え直さない。和に足す上界（`NEW_PATH_FIXED_BOUND`）だけが 810 増える。
 
 ### 5.2 M5 の 1 MiB を越える公開
 
 本 r0 では量っていない。上界が 399,277 から 400,087 に 810 増えるので、配送の前に統合担当が Mac mini で、量り直した M5 の行（001 の Q-UQR-CAPACITY と同じ入力）に実装の後の上界を足して数え直す。止める条件は 001 と同じ（要約になる分野が U-F のほかに出るか、収まらない公開が 1 つでもあれば配送しない）。
+
+配送で統合担当が量った（2026-11-29 18:5x、Mac mini、量り直した M5 の 9,244 公開、式は B1 の表 §2.2）。上界 399,277 で 001 の数を再現したうえで:
+
+| 上界 | 1 MiB を越えた公開 | 要約になる分野（作者裁定 B） | 最悪の公開（06-26 07:40:59） | 要約の後 | 収まらない |
+|---|---|---|---|---|---|
+| 399,277（001） | 1,789 | U-F だけ | 1,155,300 | 969,056 | 0 |
+| 400,087（本契約） | 1,796 | U-F だけ | 1,156,110 | 969,866 | 0 |
+
+- どの公開でも U-F の byte − 3,882 − 越えた量 ≥ 78,710 で、U-F 1 つで入る。止める条件に当たらない。p4-display-capacity-tables.md の :13・:65 に当てた。
 
 ## 6. 旧の経路（D-WIRE-SHAPE=A）
 
@@ -415,6 +424,10 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | seismic-unit.test.ts・seismic-capacity.test.ts（同時最大状態） | :1159〜:1161・:698〜:700 | 組の段階 9、行に `overseas` が無い | 組を −1、行に `overseas: false`（§4） |
 | display-wire.test.ts（型の最大） | :68〜:75 | 行の欄は今の型 | `overseas: false`・`maxLg: null` を足す（期待は script と同じ数のまま） |
 | display-wire.test.ts（P4-DW-T12） | :482〜:507 | 足した欄 7 つで seismicRecent を照らす | 8 つ（`overseas` を足す） |
+| seismic-unit.test.ts（P3-C7-T11） | :815 | 前の日の発生の報の件数 | 0（D-DAY。範囲の外の試験、統合担当の裁定 2026-11-29） |
+| seismic-unit.test.ts（P3-FINAL-T01） | :889 | earthquakes の保存の世代の差 | 0（発生日が今日でない報は当日履歴を動かさない、D-DAY。同上） |
+| seismic-runtime.test.ts（P3-C7-T10）・nankai-runtime.test.ts（P3-C8-T09）・volcano-runtime.test.ts（P3-C9-T10） | :282・:257・:261 | 前の日の発生の U-Q の報 | 今日の発生の phase7_5_VXSE53_20260728162718 に替え時計を合わせる（unit ごとの保存の許しを守るため、D-DAY。同上） |
+| seismic-capacity.test.ts（P3-SRC-T02） | :736 | 件数 MAX_SAFE_INTEGER | MAX_SAFE_INTEGER − 4（一部取消が件数を足し安全な整数を越えないため、D-COUNT。同上） |
 | 版の字 | seismic-fixture.ts:17・display-wire-fixture.ts:27・shared-runtime.test.ts:74・seismic-capacity.test.ts:49・seismic-unit.test.ts:543・:905 | p3-seismic-unit-v10 | v11（字の長さは同じ） |
 
 - seismic-expiry-view.test.ts の :46（unverified の期限で当日履歴を同じ object のまま保つ）と :107（保留の記録の取消で件数 0）は変わらない見込み（unverified では切り替えず、取消は allCancelled で引く）。
@@ -431,7 +444,7 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | reconstruction/contracts/p4-display-wire.types.ts | :77〜:78 の行の中 | :81 |
 | reconstruction/contracts/p4-display-wire-max.mjs | :86・:160 の行の中 | :163 |
 | reconstruction/src/runtime/owner-runtime.ts | :84 の版の字だけ | |
-| 試験 | §9 の行と、新しい file reconstruction/test/seismic-unit/quake-rows-002.test.ts | 既存の試験の file の行の数（seismic-capacity.test.ts は :691 まで） |
+| 試験 | §9 の行（範囲の外の 6 本を含む）と、新しい file reconstruction/test/seismic-unit/quake-rows-002.test.ts | 既存の試験の file の行の数（seismic-capacity.test.ts は :691 まで） |
 
 - seismic-unit.ts の :59 より上で行を足すと :63 以降の 180 本余りの «» がずれ、:453〜:481 の中で行を足すと :490 以降がずれる（下調べ e）。001 と同じく既にある行の中へ書く。
 - 件数の判定の式は 1 か所に書く。:470 の `const origin` を :453〜:469 の行の中へ移し、:470 の行に別の文を置く形でもよい（行の数を変えない）。
@@ -474,7 +487,8 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | r4（b421209f） | — | — |
 | r5（b6204bd3） | 条件付き GO（新しい I1〜I5 の違反なし） | 条件付き GO |
 | r6（1c0ffada、main に入った・CI success） | — | — |
-| r7（発注前点検） | — | — |
+| r7（7c231e92、発注前点検） | — | — |
+| 実装（4632e575 → 9c3c6c0d → 試験の直し） | 条件付き GO（thread 01a2269a） | GO |
 
 ### 12.2 r1 → r2
 
@@ -522,3 +536,13 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | 点検 | 結果 |
 |---|---|
 | 統合担当の分岐 13 本を確定、点検の語の grep、他の契約が引く行の数え直し、数え直しの項目の状態、baseOid 1c0ffada | JSON の Q-UQR2-PRECHECK（推奨と違う形で確定した分岐は無い。src・試験の差は起草の基点から 0） |
+
+### 12.8 配送（統合担当、2026-11-29）
+
+| 当てた所 | 中身 |
+|---|---|
+| allowedPaths・§9 | 範囲の外の試験 6 本（統合担当の裁定、D-DAY・D-COUNT） |
+| AC03 (3)・§3.2 の B6 | 「行があれば」を「取消でない行があれば」に（:474 とそろえる） |
+| §3.3 の 9 | 試験の欄を「流さない」に（統合担当の決め、B7 は場面 17 で照らす） |
+| §5.2・p4-display-capacity-tables.md の :13・:65・Q-UQR2-DELIVERY (6) | M5 の数え直し（統合担当、1,796 公開・U-F だけ・収まらない 0） |
+| JSON の Q-UQR2-DELIVERY | レビュー・量った数・範囲の外の試験・原文の改訂・«» の付け直し |

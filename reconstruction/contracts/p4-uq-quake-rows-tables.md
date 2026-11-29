@@ -1,7 +1,7 @@
 # P4-UQ-QUAKE-ROWS-001 の設計の表 r4（今日の地震の材料を新しい経路に足す）
 
 - 起草: 2026-11-26 17:33（date の値。起草の子 r0）。基点 e5e65ac5cc817815eef1d69203a3d56f3dfc0225（branch draft/p4-uq-quake-rows）。行番号と anchor はこの HEAD の値。r1（2026-11-26 夜）は r0（9ff3cade）へのヘルツ（品質、NO-GO: P1 1・P2 6）と契約適合の子（条件付き GO: P2 2・P3 6）の指摘を統合担当がまとめた直し 11 件を当てた（対応は §11）。r3（2026-11-26 18:20）で統合担当の分岐 10 件を A で確定し、r4（2026-11-26 18:38 の後）で作者が D-EDGE に A と答えた。実装と配送は次のセッション（作者の指示）で、baseOid は割り当てていない。
-- 範囲の元: 計画 reconstruction/contracts/p4-order-plan.md:124 «10d94784f80147cc»（C0 の依存の字）・reconstruction/contracts/p4-order-plan.md:192 «faa5d3700dd6dbcb»（Wave 2 の直列）・reconstruction/contracts/p4-order-plan.md:223 «6869c9a26915589c»（display-wire.ts の直列）・reconstruction/contracts/p4-order-plan.md:225 «0e33a4895d9472de»（seismic-unit.ts の直列）。
+- 範囲の元: 計画 reconstruction/contracts/p4-order-plan.md:124 «2a82c6a21349fed2»（C0 の依存の字）・reconstruction/contracts/p4-order-plan.md:192 «faa5d3700dd6dbcb»（Wave 2 の直列）・reconstruction/contracts/p4-order-plan.md:223 «0fd6a279875ae6f7»（display-wire.ts の直列）・reconstruction/contracts/p4-order-plan.md:225 «34f2b2cb9a8e548c»（seismic-unit.ts の直列）。
 - 作者の裁定は 3 つ（9 行を選ぶ母集団 P4-UQR-D-EDGE は 作者の裁定 2026-11-26 18:38「「9行の端で訂正」についてはAでお願いします。」、§2.10）: A17（区分ごとに 9 行）と B4（発生の新しい順、上限の行を残すときも同じ順）。2026-11-26 15:06 の発言「作業お疲れ様です。地震・対応表ともに判断事項は全て推奨で進めてください！」を、判断カード `2026-11-26-P4-今日の地震の行の数と並び.md`（repo 外）の末尾「裁定」が A17・B4 の推奨と読んだ。ほかの決めは decisionBranches の統合担当の案（起草の子が置いた案）で、10 件とも 2026-11-26 18:20 に統合担当が A で確定した（作者の字ではない）。
 - 範囲外: コードから札の字への対応と、深さの字（「以上」「未満」・欠け・読めない座標）。どちらも画面が変わる未裁定の問いなので §7 に C0（P4-STANDBY-CARDS-001、未起草）への問いとして書く。
 
@@ -18,20 +18,20 @@
 | 読む所 | file:行 | 今の振る舞い | 本契約で変わるか |
 |---|---|---|---|
 | 行の上限 | reconstruction/src/units/seismic/seismic-unit.ts:54 «87d4b6ed6bf60bc8» | `RECENT_LIMIT = 5`（配送の後は 9） | 9 にする（行の中） |
-| 今日の判定 | reconstruction/src/units/seismic/seismic-unit.ts:470 «7e268fabb9c7fef6»・reconstruction/src/units/seismic/seismic-unit.ts:471 «bd30394a2ae65b0a» | 発生時刻（無ければ報の ReportDateTime）が受信日と同じときだけ行に入れる。読めなければ入れない（配送の後は、40 字を超えるか時差を明示した ISO の形〔`ISO_TIME`、:416〕でない発生時刻〔無ければ報の時刻〕の報は今日の判定を通さない。Q-UQR-ISO-TIME） | :470 で、40 字を超える発生時刻の報は今日の判定を通さない（行を作らず、ある行も触らない。D-KEY=A。判定と並びの鍵を同じ字にそろえる） |
+| 今日の判定 | reconstruction/src/units/seismic/seismic-unit.ts:470 «225de80509cab14d»・reconstruction/src/units/seismic/seismic-unit.ts:471 «3897f43a12a9d90c» | 発生時刻（無ければ報の ReportDateTime）が受信日と同じときだけ行に入れる。読めなければ入れない（配送の後は、40 字を超えるか時差を明示した ISO の形〔`ISO_TIME`、:416〕でない発生時刻〔無ければ報の時刻〕の報は今日の判定を通さない。Q-UQR-ISO-TIME） | :470 で、40 字を超える発生時刻の報は今日の判定を通さない（行を作らず、ある行も触らない。D-KEY=A。判定と並びの鍵を同じ字にそろえる） |
 | 行の時刻の欄 | reconstruction/src/units/seismic/seismic-unit.ts:416 «f7e5ee84d9bd6925»・reconstruction/src/units/seismic/seismic-unit.ts:476 «ae5d7bf973b11c83» | 発生時刻・報の時刻は 40 字を超えると null。報の時刻は行を作り直した報（最後に採った報）の値 | 変えない。並びの鍵はこの 2 つの欄から作る（§2.1）。報の時刻は受理が 25 字以内に限る（seismic.ts:58・:66）ので null にならない |
-| 行を作る所 | reconstruction/src/units/seismic/seismic-unit.ts:479 «e077e294e50e3991» | 津波は評価の文だけ（VXSE52・VXSE53 の文、VXSE51 は null）、128 字で切る（配送の後はコードの組 `tsunamiCodes`・`omittedTsunamiCodes` も入れる） | 同じ所でコードの組を足す（§2.3） |
+| 行を作る所 | reconstruction/src/units/seismic/seismic-unit.ts:479 «e4a336a91427df0c» | 津波は評価の文だけ（VXSE52・VXSE53 の文、VXSE51 は null）、128 字で切る（配送の後はコードの組 `tsunamiCodes`・`omittedTsunamiCodes` も入れる） | 同じ所でコードの組を足す（§2.3） |
 | 行を入れて切る所 | reconstruction/src/units/seismic/seismic-unit.ts:481 «4550283ee0f91bf6» | 作った行を先頭へ入れ、先頭の 5 行を残す（最後に受けた順。配送の後は発生の新しい順に並べて先頭の 9 行） | 並べ直して先頭の 9 行を残す（§3） |
 | 公開事実の津波の欄 | reconstruction/src/units/seismic/seismic-unit.ts:246 «142e88a6b31d85cb»・reconstruction/src/units/seismic/seismic-unit.ts:250 «7ecce1cc8e4edafa» | VXSE53・VXSE52 の新しい方、どちらも無ければ VXSE51 の寄与の固定付加文（コードの組と文） | 変えない。コードの組はこの寄与から取る |
 | 固定付加文の受理 | reconstruction/src/domains/seismic/seismic.ts:188 «ad38c48131d2f23d» | Code の字を空白で割った全部の字。件数・字の形の上限は無い | 変えない。行に写すときに上限を当てる（§2.3） |
 | 深さの受理 | reconstruction/src/domains/seismic/seismic.ts:165 «98d0ec818bf2681f»・reconstruction/src/domains/seismic/seismic.ts:167 «a8792c11809bf6f1» | description の「深さ N km 以上」は range lower、「未満」「以下」は range upper（2 つを区別しない）。数と食い違えば number のまま（depthConflict） | 変えない |
 | 行の復元 | reconstruction/src/units/seismic/seismic-unit.ts:1599 «77eaff8782af9472»・reconstruction/src/units/seismic/seismic-unit.ts:1617 «4d5976ed5fdb24ce» | 欄ごとに字の長さと形を確かめる。行の数は `RECENT_LIMIT` まで（配送の後は新しい 2 欄・行の並び・EventID の一意も確かめる） | 新しい欄と、行の並び・EventID の一意を確かめる（§2.6）。:1617 は他の契約が引くので変えず、:1614〜:1616・:1618〜:1620 の行の中に置く |
-| 保存の版 | reconstruction/src/units/seismic/seismic-unit.ts:36 «51ecd1c5f96ca6f0» | p3-seismic-unit-v9（配送の後は v10） | v10（§2.6） |
-| 保存の予算 | reconstruction/src/units/seismic/seismic-unit.ts:59 «a8e95aa09933eaa4»・reconstruction/src/units/seismic/seismic-unit.ts:63 «8cb830971ba4bd10»・reconstruction/src/units/seismic/seismic-unit.ts:69 «ebda797d76ae3016» | 当日の行に足した欄（B0）の増え `RECENT_GROWTH` が `MEMORY_GROWTH` を通って `GENERATION_LIMIT`・`RESERVE_BYTES` に入る。元の 5 行の欄は `283_209` の中（1 行 1,206 byte、1 字 3 byte。配送の後は `RECENT_GROWTH` が 27 行の全欄を 1 字 6 byte で数えて 15×1,206 を引く、88,992） | :58〜:59 の行の中だけを変える（§4）。:63・:69 は変えない |
-| wire の行 | reconstruction/src/view-projector/display-wire.ts:490 «a785cc27e564faf5»・reconstruction/src/view-projector/display-wire.ts:491 «06bc13e6ab8c1e38» | 深さは生の字だけ（`valueText(rawOf(row.depth), null)`）、津波は文だけ（配送の後は `depthBound`・`tsunamiCodes`・`omittedTsunamiCodes` も載る） | `depthBound`・`tsunamiCodes`・`omittedTsunamiCodes` を足す |
-| wire の行の列 | reconstruction/src/view-projector/display-wire.ts:501 «015b54c047b5fe26» | 通常・訓練・試験の順に各区分の recent を繋ぐ。上限の定数は無い（15 は `RECENT_LIMIT`×3 から出る。配送の後は 27） | 変えない（最大 27 行になる） |
-| 新しい経路の上界 | reconstruction/src/view-projector/display-wire.ts:544 «d4fe00fb27a44051» | `NEW_PATH_FIXED_BOUND = 377_434`（9 分野の和がこれと合わせて 1 MiB に届かない間は全体を数えない近道。配送の後は `399_277`） | 399,277 にする（§5.1）。下回ると近道が 1 MiB 越えを見落とす |
-| 型 | reconstruction/contracts/p3-seismic-unit.types.ts:158 «07bfe59a02d70b05»・reconstruction/contracts/p4-display-wire.types.ts:77 «defe13a9fe21009f» | SeismicRecentQuake・EarthquakeRowWire | 行の中で欄を足す |
+| 保存の版 | reconstruction/src/units/seismic/seismic-unit.ts:36 «d041f4104d2ee8bd» | p3-seismic-unit-v9（配送の後は v10） | v10（§2.6） |
+| 保存の予算 | reconstruction/src/units/seismic/seismic-unit.ts:59 «d7a80864b605adda»・reconstruction/src/units/seismic/seismic-unit.ts:63 «8cb830971ba4bd10»・reconstruction/src/units/seismic/seismic-unit.ts:69 «ebda797d76ae3016» | 当日の行に足した欄（B0）の増え `RECENT_GROWTH` が `MEMORY_GROWTH` を通って `GENERATION_LIMIT`・`RESERVE_BYTES` に入る。元の 5 行の欄は `283_209` の中（1 行 1,206 byte、1 字 3 byte。配送の後は `RECENT_GROWTH` が 27 行の全欄を 1 字 6 byte で数えて 15×1,206 を引く、88,992） | :58〜:59 の行の中だけを変える（§4）。:63・:69 は変えない |
+| wire の行 | reconstruction/src/view-projector/display-wire.ts:490 «9c8019e9aa959f2c»・reconstruction/src/view-projector/display-wire.ts:491 «06bc13e6ab8c1e38» | 深さは生の字だけ（`valueText(rawOf(row.depth), null)`）、津波は文だけ（配送の後は `depthBound`・`tsunamiCodes`・`omittedTsunamiCodes` も載る） | `depthBound`・`tsunamiCodes`・`omittedTsunamiCodes` を足す |
+| wire の行の列 | reconstruction/src/view-projector/display-wire.ts:501 «eb38d1c0e94f1e18» | 通常・訓練・試験の順に各区分の recent を繋ぐ。上限の定数は無い（15 は `RECENT_LIMIT`×3 から出る。配送の後は 27） | 変えない（最大 27 行になる） |
+| 新しい経路の上界 | reconstruction/src/view-projector/display-wire.ts:544 «b99b21287fc7fc2b» | `NEW_PATH_FIXED_BOUND = 377_434`（9 分野の和がこれと合わせて 1 MiB に届かない間は全体を数えない近道。配送の後は `399_277`） | 399,277 にする（§5.1）。下回ると近道が 1 MiB 越えを見落とす |
+| 型 | reconstruction/contracts/p3-seismic-unit.types.ts:158 «93ef9ba0d065b7dc»・reconstruction/contracts/p4-display-wire.types.ts:77 «8adfaac075f93c76» | SeismicRecentQuake・EarthquakeRowWire | 行の中で欄を足す |
 | 旧の経路の view | reconstruction/src/view-projector/view-projector.ts:463 «8c56caf1e30c6a7c» | U-Q の view の daily（recent を含む）を full の固定の部分として数える | 旧の /events の行の数と欄は D-LEGACY で決める（§6）。並びはどちらの案でも発生の新しい順 |
 
 - `daily.recent` を読む所は、reconstruction/src の grep（`\.recent\b`・`recent\[`）で seismic-unit.ts のほかに display-wire.ts:501 だけ。reconstruction/src/cli・reconstruction/src/terminal に `daily` を読む行は無い（grep）。端末の画面は変わらない。
@@ -42,9 +42,9 @@
 
 | 案 | 中身 | 起きること |
 |---|---|---|
-| A 行の保存した欄から作り、40 字を超える発生時刻の報は今日の判定を通さない（推奨） | 鍵は `Date.parse(originTimeRaw ?? reportDateTimeRaw)`（行の欄、読めない値は最も古い扱い）。:470 は、発生時刻が無ければ報の時刻で判定し、発生時刻が 40 字を超えれば読めないものとして判定を通さない（行を作らず、ある行も触らない）。だから行の発生時刻の欄は :416 で null にならず、鍵と判定が同じ字になる | 鍵が行の欄だけで決まるので、復元の後も同じ順。発生時刻の無い行は、採用した報の時刻の位置へ動く（続報のたびに動く）。40 字を超える発生時刻の報は、今日の地震でも行に出ない（件数は :460 の今の規則のまま、表 §3 の 14''）。test/fixtures の OriginTime は最長 25 字で、この形は無い |
+| A 行の保存した欄から作り、40 字を超える発生時刻の報は今日の判定を通さない（推奨） | 鍵は `Date.parse(originTimeRaw ?? reportDateTimeRaw)`（行の欄、読めない値は最も古い扱い）。:470 は、発生時刻が無ければ報の時刻で判定し、発生時刻が 40 字を超えれば読めないものとして判定を通さない（行を作らず、ある行も触らない）。だから行の発生時刻の欄は :416 で null にならず、鍵と判定が同じ字になる | 鍵が行の欄だけで決まるので、復元の後も同じ順。発生時刻の無い行は、採用した報の時刻の位置へ動く（続報のたびに動く）。40 字を超える発生時刻の報は、今日の地震でも行に出ない（件数は :460 の今の規則のまま、表 §3 の 14''）。test/fixtures の OriginTime は最長 25 字で、この形は無い（件数は P4-UQ-QUAKE-ROWS-002 で :470 の判定にそろえた） |
 | B 行に並びの鍵の数を保存する | 行を作るときの `origin`（:470 の値、40 字で切る前の字の ms）を新しい欄に持つ | 保存の欄がもう 1 つ増え、予算の式と decode の確かめも増える。40 字を超える発生時刻でも今日の判定と同じ値で並ぶ |
-| C 40 字を超える発生時刻を無いものとして報の時刻で判定する（r1 の A） | :470 を `boundTime(view.originTimeRaw) ?? 報の時刻` に | 前の日の発生時刻を 40 字超で書いた報が、報の時刻で今日の判定を通り、発生不明の今日の行を更新する（ヘルツ P2、表 §3 の 14'）。recovery で空の state に受けると、件数は :460 が生の発生時刻で前の日と判定して 0、行は 1 になる |
+| C 40 字を超える発生時刻を無いものとして報の時刻で判定する（r1 の A） | :470 を `boundTime(view.originTimeRaw) ?? 報の時刻` に | 前の日の発生時刻を 40 字超で書いた報が、報の時刻で今日の判定を通り、発生不明の今日の行を更新する（ヘルツ P2、表 §3 の 14'）。recovery で空の state に受けると、件数は :460 が生の発生時刻で前の日と判定して 0、行は 1 になる（件数は P4-UQ-QUAKE-ROWS-002 で :470 の判定にそろえた） |
 
 - 無いと何が壊れるか: 鍵が決まらないと B4 の「発生の新しい順」を unit が作れない。
 - r0 の A は鍵だけを行の欄から作り、判定は 40 字で切る前の字のままだった。40 字を超える読める OriginTime の報は判定を通るのに保存の欄が null になり、報の時刻で並んで崩れる（ヘルツ P2）。r1 は判定を鍵の字にそろえたが（C）、40 字を超える前の日の発生時刻で行を作り直した（ヘルツ P2）。r2 は 40 字を超える発生時刻の報を判定から外した。
@@ -90,7 +90,7 @@
 
 | 案 | 中身 | 起きること |
 |---|---|---|
-| A v10 に上げ、v9 は読まない。v10 の decode は区分ごとに行が 9 以下・鍵の降順（§2.2 の同時刻の順）・EventID の一意を確かめ、外れたら invalid（推奨） | 前例 P4-DW-AC16（reconstruction/contracts/p4-display-wire.json:684 «c3bc6ea8b5eba5b9»）と同じ。v9 の slot は一覧に無い版として unknownSchema で読まれ、その run で U-Q は保存しない（P3-MIG-AC01）。配送で、開発機の新築の U-Q-A.json・U-Q-B.json のうち v10 でない slot を作者の了承を得て消す（P3-MIG-AC02 (2)）。Pi は旧築なので消さない | v9 の 5 行（最後に受けた順）は読まれない。新築は未稼働で、P5 の前は保存の初期化を許す（作者の裁定 2026-10-20）。並びが崩れた・EventID が重なった保存を読むと、表示の行が規則の外になり、:481 の「その EventID の行を除く」が重なった行を両方消すので、境界で拒む。試験が手で組む当日履歴（seismic-capacity.test.ts:699・seismic-unit.test.ts:1160 は読めない字の発生時刻〔同じ鍵〕の行を EventID の昇順に並べる）は EventID の降順に組み直す |
+| A v10 に上げ、v9 は読まない。v10 の decode は区分ごとに行が 9 以下・鍵の降順（§2.2 の同時刻の順）・EventID の一意を確かめ、外れたら invalid（推奨） | 前例 P4-DW-AC16（reconstruction/contracts/p4-display-wire.json:684 «842672aec9ad9da2»）と同じ。v9 の slot は一覧に無い版として unknownSchema で読まれ、その run で U-Q は保存しない（P3-MIG-AC01）。配送で、開発機の新築の U-Q-A.json・U-Q-B.json のうち v10 でない slot を作者の了承を得て消す（P3-MIG-AC02 (2)）。Pi は旧築なので消さない | v9 の 5 行（最後に受けた順）は読まれない。新築は未稼働で、P5 の前は保存の初期化を許す（作者の裁定 2026-10-20）。並びが崩れた・EventID が重なった保存を読むと、表示の行が規則の外になり、:481 の「その EventID の行を除く」が重なった行を両方消すので、境界で拒む。試験が手で組む当日履歴（seismic-capacity.test.ts:699・seismic-unit.test.ts:1160 は読めない字の発生時刻〔同じ鍵〕の行を EventID の昇順に並べる）は EventID の降順に組み直す |
 | B v10 で decode は並びを確かめない | 保存は受けるたびに並べ直した列だけが書かれる | r0 の推奨。崩れた保存を読むと次の受信まで規則の外の並びが出る（ヘルツ P2） |
 | C v9 を読んで並べ直す（移行） | v9 の行に新しい欄の空の値を足して並べ直す | 旧い形を読む移行を作る（AC16 は作らなかった）。新しい欄の値は v9 から作れない |
 
@@ -120,7 +120,7 @@ A `p4-display-wire-v3` のまま（推奨）。行を読む描画（C0）はま�
 
 ## 3. 並びの条文（受けた報の列 → 行の並び）
 
-規則: 受信で行を作ったら（今日の判定 :471 を通り、active か既に行がある地震、:474）、「その EventID の行を除いた行」に作った行を足し、§2.1 の鍵の降順・§2.2 の同時刻の順で並べ、先頭の 9 行を残す。作った行が 10 番目以降に並び、その EventID の行が前に無かったときは、recent の配列を前と同じ object のまま残す（入らなかった地震で recent を作り替えない）。取消は、採用の後に active な寄与が残るかで分ける。全取消（active な寄与が無い）は今どおり、行があれば `{ ...前の行, cancelled: true }`（:480、鍵が変わらないので位置も変わらない）、行が無ければ作らない（:474）。一部取消（ほかの family の寄与が active のまま）は active の受信と同じで、採用の後の公開事実から行を作り直し、鍵も採用の後の facts から作る（位置が動きうる）。件数・最大震度・counted の規則は変えない。
+規則: 受信で行を作ったら（今日の判定 :471 を通り、active か既に行がある地震、:474）、「その EventID の行を除いた行」に作った行を足し、§2.1 の鍵の降順・§2.2 の同時刻の順で並べ、先頭の 9 行を残す。作った行が 10 番目以降に並び、その EventID の行が前に無かったときは、recent の配列を前と同じ object のまま残す（入らなかった地震で recent を作り替えない）。取消は、採用の後に active な寄与が残るかで分ける。全取消（active な寄与が無い）は今どおり、行があれば `{ ...前の行, cancelled: true }`（:480、鍵が変わらないので位置も変わらない）、行が無ければ作らない（:474）。一部取消（ほかの family の寄与が active のまま）は active の受信と同じで、採用の後の公開事実から行を作り直し、鍵も採用の後の facts から作る（位置が動きうる）。件数・最大震度・counted の規則は変えない。（件数・最大震度・counted の規則と、全取消の印を日の判定の外で付ける形は P4-UQ-QUAKE-ROWS-002 で改めた）
 
 場面はどれも 2026-11-26（JST）の通常の区分、時刻は発生時刻。行の列は上から。
 
@@ -143,9 +143,9 @@ A `p4-display-wire-v3` のまま（推奨）。行を読む描画（C0）はま�
 | 12 | 7 の後に、Q5 の全取消 | Q9〜Q6・Q5（取消）・Q4〜Q1 | 全取消の行は位置を変えず、9 行の 1 つを占めたまま残る（DS-QROW-09） |
 | 12' | 7 の後に、Q5 の VXSE51（TargetDateTime 09:40）を受け、Q5 の VXSE53 だけを取消 | Q5・Q9〜Q6・Q4〜Q1（Q5 は取消でない） | 一部取消。行の中の地震でも、採用の後の facts で作り直すので鍵が 05:00 から 09:40 に動く |
 | 13 | 7 の後に、Q9 の訂正で発生時刻が 00:10 に | Q8〜Q1・Q9（Q0 は戻らない） | 外した地震の行を unit は持たないので、鍵が古い側へ動くと、間の 00:30 の Q0 は行に無いまま（D-EDGE=A、作者の裁定 2026-11-26 18:38 で確定） |
-| 14 | 00:01 着の OriginTime の無い G の報（報の時刻 00:01）→ G の報（OriginTime は前の日の 23:59、40 字以下、00:02 着） | G（鍵 00:01、中身は最初の報のまま） | 2 つ目の報は今日の判定（:471）を通らないので行を触らない。今のまま（本契約で変えない、outOfScope） |
+| 14 | 00:01 着の OriginTime の無い G の報（報の時刻 00:01）→ G の報（OriginTime は前の日の 23:59、40 字以下、00:02 着） | G（鍵 00:01、中身は最初の報のまま） | 2 つ目の報は今日の判定（:471）を通らないので行を触らない。今のまま（本契約で変えない、outOfScope）（P4-UQ-QUAKE-ROWS-002 の後も行は触らない。件数は残し、震度が上がれば組と最大を上げる） |
 | 14' | 14 と同じで、2 つ目の報の OriginTime が `2026-11-25T23:59:00.0000000000000000+09:00`（42 字、読める）か、40 字を超える読めない長い字 | G（鍵 00:01、中身は最初の報のまま） | 40 字を超える発生時刻の報は今日の判定を通さない（D-KEY=A）。C なら発生時刻の欄が null で報の時刻 00:02 で判定を通り、G の鍵と中身が更新される |
-| 14'' | 空の state に、14' の 2 つ目の報だけを受ける（通常の受信と、取り直し〔recovery〕の 2 通り） | 行は 0。件数は、通常の受信なら 1（受信日に数える）、recovery なら 0 | 行は D-KEY=A で作らない。件数は :460（reconstruction/src/units/seismic/seismic-unit.ts:460 «b5eb2510fce4e2a6»）の今の規則のまま変えない: 通常の受信は受信日に数え、recovery は生の発生時刻で今日の地震だけを数える（V8 の Date.parse は 42 字の字も読み、前の日と判定する） |
+| 14'' | 空の state に、14' の 2 つ目の報だけを受ける（通常の受信と、取り直し〔recovery〕の 2 通り） | 行は 0。件数は、通常の受信なら 1（受信日に数える）、recovery なら 0 | 行は D-KEY=A で作らない。件数は :460（reconstruction/src/units/seismic/seismic-unit.ts:460 «f64a65a29e275a36»）の今の規則のまま変えない: 通常の受信は受信日に数え、recovery は生の発生時刻で今日の地震だけを数える（V8 の Date.parse は 42 字の字も読み、前の日と判定する）（P4-UQ-QUAKE-ROWS-002 の後は通常の受信も件数 0） |
 | 15a | v9 の slot だけ（A・B のどちらも v9、または v9 と空） | checkpoint は unavailable（unknownSchema）を返し、その run は U-Q を保存しない | 一覧に無い版（reconstruction/src/checkpoint/checkpoint.ts:177 «b0d70fcd0041aaef»・reconstruction/src/checkpoint/checkpoint.ts:186 «9c82ce3abff6a475»）。行は読まれない |
 | 15b | v10 と v9 の slot が並ぶ | v10 の slot から復元し、その run は保存しない（checkpointRestoreRejected の unknownSchema） | 同じ :177 の枝 |
 | 15c | 作者の了承で開発機の v9 の slot を消した後（A・B とも無い） | empty（初期の state）から始まり、保存する | reconstruction/src/checkpoint/checkpoint.ts:173 «564a91036c15104a» |
@@ -194,7 +194,7 @@ A `p4-display-wire-v3` のまま（推奨）。行を読む描画（C0）はま�
 | 377,434（今） | 1,610 | U-F だけ | 1,133,457 | 947,213 | 0 | — |
 | 399,277（本契約） | 1,789 | U-F だけ（1,789 公開とも U-F 1 つ） | 1,155,300 | 969,056 | 0 | U-F・U-M・U-R・U-W |
 
-- 377,434 の行は容量の表 reconstruction/contracts/p4-display-capacity-tables.md:65 «53a13115de77f355» の 1,610 公開・1,133,457 と一致する。
+- 377,434 の行は容量の表 reconstruction/contracts/p4-display-capacity-tables.md:65 «d7933acd5d4a0bb5» の 1,610 公開・1,133,457 と一致する。
 - 2 つ目の U-M に届かず、収まらない公開は 0。保護 3 分野は要約にならない（H37）。本契約の 9 行は上界 399,277 の中に入っている。
 - 判断カード §5 の 1,789（今の欄で 9 行、子 a17count の推計）と同じ数になった。
 - 記録: r0・r1 の起草の子の推計（`.tmp-uq/m5.py`、量り直す前の `.tmp-s0/m2-M5.json` の全部の公開に U-W を一律に ＋40,696・＋40,732・＋49,186 を足した値）は 1,911・1,918・2,124 公開だった。量り直しの値で置き換えた。
@@ -226,7 +226,7 @@ A `p4-display-wire-v3` のまま（推奨）。行を読む描画（C0）はま�
 | C0-Q1 | コードから札への対応。DS-QROW-07・08 の表に無い 0203（「この地震による津波の心配はありません。」）と 0241（「この地震について、緊急地震速報を発表しています。」）の扱い。1 報に 2 つ（`0211 0241`・`0215 0241`）来たときにどれで札を決めるか。固定付加文の無い VXSE53・VXSE52 の行の札（VXSE51 だけの文の無い行は DS-QROW-08 で「調査中」） | `tsunamiCodes`（電文の順）・`tsunami`（評価の文、VXSE51 は null）・`hypo`。受理は Earthquake の無い VXSE53 も受ける（seismic.ts:267 の VXSE53 の枝）ので、`hypo` が null でも VXSE51 だけの行とは限らず、wire の材料では「文の無い震度速報」を判別できない |
 | C0-Q2 | 落としたコード（`omittedTsunamiCodes` が 1 以上）の見せ方 | `omittedTsunamiCodes` |
 | C0-Q3 | 深さの字。「以上」（lower）の字、「未満」「以下」（受理が同じ upper に畳むので wire で区別できない）の字、深さの欠け（`depth` が null）、読めない座標（`depth.v` に座標の全体の生の字が入る）、0 の「ごく浅い」、700km 以上の書き方 | `depth.v`（座標の 3 つ目の生の字、m）・`depthBound`。depthConflict の報（数と description が食い違う）は bound が無い |
-| C0-Q4 | 9 行の外の地震の見せ方（例「ほか 3 件」）。判断カードの A17 の推奨の理由の 3 つ目で「C0 の見本の図で別に聞く」とした | 区分ごとの `daily[].count`（全体の震度が既知の段階の地震の数。取消の行と、震度の分からない地震は数えない）と、行の数 |
+| C0-Q4 | 9 行の外の地震の見せ方（例「ほか 3 件」）。判断カードの A17 の推奨の理由の 3 つ目で「C0 の見本の図で別に聞く」とした | 区分ごとの `daily[].count`（全体の震度が既知の段階の地震の数。取消の行と、震度の分からない地震は数えない）と、行の数（P4-UQ-QUAKE-ROWS-002 の後は取消の行だけを数えない。震度の分からない地震も 1 件） |
 
 ## 8. ほかの契約・計画・spec の字で、改める必要がある所（改めていない。配送で統合担当が当てる）
 

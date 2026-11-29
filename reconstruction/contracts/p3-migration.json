@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "152ba7fb4d12aa22fb750a4b1e3fa90906571abf",
-    "sha256": "8752158496cb5329e97728ec658fab3e7516324e98e53eb45032e84083781b47",
+    "sha256": "4f18deefd3e8f0c93c577d515dccce1e7ab8b2c2c0542e6091d320a74a793c4b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -231,7 +231,7 @@
         "id": "Q-MIG-UNIT-MAP",
         "status": "closed",
         "source": "起草での読み（2026-10-30）: standby-persistence.ts の PersistedStandbyStateV1・PersistedTelegramFoundationV2、daily-quake-counter.ts の DailyQuakePersistedV1、各 unit の persisted 型、version.ts の HEAD_THEN_CONTROL、unit-coverage.ts の coverageTable（契約適合レビューの P2-1 で足した）",
-        "closed": "旧の欄と移す先の unit（欄の名前の水準）: U-W ← telegramFoundation.vpws50（state・gateEntries）。U-F ← weatherWarningForecasts・weatherWarningForecastGateMetadata。U-T ← telegramFoundation.tsunami（keyedActive・legacyActive・observations・gateEntries）。U-Q ← quakeHost・longPeriod と補助の daily-quake-v1.json・quake-display-v1.json・quake-extreme-v1.json。U-N ← nankaiTrough。U-V ← telegramFoundation.volcano（state・active・gateEntries・repairState）と volcanoAlertGateMetadata・volcanoAshfallGateMetadata・volcanoRepairState。U-L ← telegramFoundation.vpww56。U-R ← telegramFoundation.floodForecast・floods。U-B ← briefingCritical。U-M ← tornado・heat。U-Y ← typhoons・typhoonProbabilities・typhoonProbabilityGateMetadata。seen（PersistedSeenEntry）と standbyDomains.gateEntries は各 unit の版の材料として該当する unit で読む。weatherAlerts（v1 形）は vpws50 の表示の写しで、vpws50 が authoritative のときは読まない。新築の当日地震履歴の日の基準（P3-C7-DAILY-BASIS=B、受信時刻の JST 暦日）は旧築の dayKey と同じ。unit ごとの 16.2.5 の側（正本は version.ts の HEAD_THEN_CONTROL、P3-VM-D-TABLE=A。ready の type は unit-coverage.ts の coverageTable）: Head→Control は U-W（VPWS50・VPWW55・57〜61・VPNO50）・U-F（VPWP50）・U-L（VPWW56）。Control だけは U-T・U-V・U-N・U-Q・U-R・U-Y。両方が混ざるのは U-B（VPBS50 は Head→Control、VPOA50 は Control だけ）と U-M（VPZJ51・VPCJ51・VPFJ51・VMCJ53〜55 は Head→Control、ほかは Control だけ）で、側は記録の family で決まる。移した記録の reportDateTimeRaw が比べに効くのは Head→Control の側だけで、Control だけの側では時刻の空な controlDateTimeRaw のため、時刻の読める報が常に newer になる（Q-MIG-H27 の (1)）が、M の間は ReportDateTime の下限で M より古い報を捨てる（P3-MIG-D-MARK-CLEAR）。family か subject を決められない記録は uninterpretable（P3-MIG-D-REPORTREF）",
+        "closed": "旧の欄と移す先の unit（欄の名前の水準）: U-W ← telegramFoundation.vpws50（state・gateEntries）。U-F ← weatherWarningForecasts・weatherWarningForecastGateMetadata。U-T ← telegramFoundation.tsunami（keyedActive・legacyActive・observations・gateEntries）。U-Q ← quakeHost・longPeriod と補助の daily-quake-v1.json・quake-display-v1.json・quake-extreme-v1.json。U-N ← nankaiTrough。U-V ← telegramFoundation.volcano（state・active・gateEntries・repairState）と volcanoAlertGateMetadata・volcanoAshfallGateMetadata・volcanoRepairState。U-L ← telegramFoundation.vpww56。U-R ← telegramFoundation.floodForecast・floods。U-B ← briefingCritical。U-M ← tornado・heat。U-Y ← typhoons・typhoonProbabilities・typhoonProbabilityGateMetadata。seen（PersistedSeenEntry）と standbyDomains.gateEntries は各 unit の版の材料として該当する unit で読む。weatherAlerts（v1 形）は vpws50 の表示の写しで、vpws50 が authoritative のときは読まない。新築の当日地震履歴の日の基準（P3-C7-DAILY-BASIS=B、受信時刻の JST 暦日）は旧築の dayKey と同じ。unit ごとの 16.2.5 の側（正本は version.ts の HEAD_THEN_CONTROL、P3-VM-D-TABLE=A。ready の type は unit-coverage.ts の coverageTable）: Head→Control は U-W（VPWS50・VPWW55・57〜61・VPNO50）・U-F（VPWP50）・U-L（VPWW56）。Control だけは U-T・U-V・U-N・U-Q・U-R・U-Y。両方が混ざるのは U-B（VPBS50 は Head→Control、VPOA50 は Control だけ）と U-M（VPZJ51・VPCJ51・VPFJ51・VMCJ53〜55 は Head→Control、ほかは Control だけ）で、側は記録の family で決まる。移した記録の reportDateTimeRaw が比べに効くのは Head→Control の側だけで、Control だけの側では時刻の空な controlDateTimeRaw のため、時刻の読める報が常に newer になる（Q-MIG-H27 の (1)）が、M の間は ReportDateTime の下限で M より古い報を捨てる（P3-MIG-D-MARK-CLEAR）。family か subject を決められない記録は uninterpretable（P3-MIG-D-REPORTREF）（件数・最大震度は P4-UQ-QUAKE-ROWS-002 で発生日に改めた）",
         "remaining": "1 欄ずつの対応は発注 2〜4 の成果物（Q-MIG-FIELD-TABLE）。U-Q の当日履歴の counted の段階は Q-MIG-UQ-DAILY-STAGE",
         "reason": "発注の割り方と AC09〜AC11 の範囲"
       },
@@ -946,7 +946,7 @@
         ],
         "resolveBy": "発注 3 の発注前点検",
         "requiredEvidence": [
-          "旧の countedEventIds は EventID だけで段階を持たない（daily-quake-counter.ts の DailyQuakePersistedV1）。新の counted は [EventID, 段階] で、取消のときの最大震度の数え直しと引上げで段階を読む（seismic-unit.ts の当日履歴の更新）。移すときの段階の決め方（recentQuakes の maxInt から作れる分と、作れない分）と、それで取消の後の当日の最大震度の出方が変わるか",
+          "旧の countedEventIds は EventID だけで段階を持たない（daily-quake-counter.ts の DailyQuakePersistedV1）。新の counted は [EventID, 段階] で、取消のときの最大震度の数え直しと引上げで段階を読む（seismic-unit.ts の当日履歴の更新）。移すときの段階の決め方（recentQuakes の maxInt から作れる分と、作れない分）と、それで取消の後の当日の最大震度の出方が変わるか。P4-UQ-QUAKE-ROWS-002 で組に段階 −1（震度の分からない地震）が入り、件数・最大震度の日が発生日になった。旧の countedEventIds から移す件数と段階の意味が変わる",
           "出方が変わるなら作者の判断カードにする"
         ]
       },

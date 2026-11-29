@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "c37635fd55c892265151385639618142bcddcb0fa1b3bead6dd38f2ea1d64139",
+    "sha256": "cf4219ab8b974236bf18560282162b304f2f90cce8b913caba7eacb880b8845e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -361,7 +361,7 @@
           "docs/specs/reconstruction-p0-contracts.md:3062 «78dec9004c9496aa»",
           "reconstruction/src/units/seismic/seismic-unit.ts:69 «ebda797d76ae3016»",
           "reconstruction/src/units/seismic/seismic-unit.ts:669 «4550121a84059a8f»",
-          "reconstruction/contracts/p3-seismic-unit.json:298 «fe843e506b18c741»"
+          "reconstruction/contracts/p3-seismic-unit.json:298 «48a3d3db676cece7»"
         ]
       },
       {
@@ -434,8 +434,8 @@
           "docs/specs/reconstruction-p0-contracts.md:3045 «c6d2c2b60f7ef757»",
           "reconstruction/contracts/p3-persist-premises.md:268 «552fb20e493cab11»",
           "reconstruction/contracts/p3-seismic-unit.json:40 «5d8e8b6985ec454b»",
-          "reconstruction/contracts/p3-seismic-unit.json:95 «c419416bf6380b24»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:453 «bff83e12b1de22ae»",
+          "reconstruction/contracts/p3-seismic-unit.json:95 «8d80b8a16c90951d»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:453 «26b7a54e23b6609e»",
           "src/engine/messages/daily-quake-counter.ts:60 «946667da9de79247»",
           "reconstruction/src/view-projector/view-projector.ts:324 «f8ade7bb60c20f4e»"
         ]
@@ -473,7 +473,7 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:1669 «71786c518c236331»",
           "reconstruction/contracts/p3-seismic-unit.json:304 «22e37753670cc27f»",
           "reconstruction/contracts/p3-seismic-unit.json:305 «315274711ddfb35f»",
-          "reconstruction/src/runtime/owner-runtime.ts:84 «3c3c41505a94be91»"
+          "reconstruction/src/runtime/owner-runtime.ts:84 «db74c3e8393be8e5»"
         ]
       },
       {
