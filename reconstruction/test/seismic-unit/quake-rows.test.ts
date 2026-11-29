@@ -124,5 +124,13 @@ describe("P4-UQ-QUAKE-ROWS-001", () => {
     const moved: SeismicUnitState = { ...s52.state, daily: { ...s52.state.daily, normal: { ...s52.state.daily.normal,
       recent: [{ ...s52.state.daily.normal.recent[0], depth: depth! }] } } };
     expect(await rowOf(moved, s52.displayChanges)).toMatchObject({ depthBound: "lower", depth: { v: "-600000" } });
+    // 気象庁の解説資料の形「深さは７００ｋｍ以上」（座標 -700000）も下限 range（受入条件 (a)）
+    const ha = receive(emptyState(), decodeFixture("synthetic_phase5a_depth_600km_or_more", (xml) => xml.replace("深さ６００ｋｍ以上", "深さは７００ｋｍ以上").replace("-600000", "-700000")),
+      clock(reportMs(fixtureXml("synthetic_phase5a_depth_600km_or_more")) + 30_000));
+    const haDepth = ha.state.earthquakes[0].contributions[0].hypocenter?.depthKm;
+    expect(haDepth).toMatchObject({ kind: "range", bound: "lower", raw: "-700000" });
+    const movedHa: SeismicUnitState = { ...s52.state, daily: { ...s52.state.daily, normal: { ...s52.state.daily.normal,
+      recent: [{ ...s52.state.daily.normal.recent[0], depth: haDepth! }] } } };
+    expect(await rowOf(movedHa, s52.displayChanges)).toMatchObject({ depthBound: "lower", depth: { v: "-700000" } });
   });
 });
