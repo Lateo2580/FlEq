@@ -1,8 +1,9 @@
-# P4-UQ-QUAKE-ROWS-002 の設計の表 r2（遠地の印・件数の数え方と日・長周期の階級）
+# P4-UQ-QUAKE-ROWS-002 の設計の表 r3（遠地の印・件数の数え方と日・長周期の階級）
 
 - 起草: 2026-11-29 16:19（date の値。起草の子 r0）。基点 34584be21481cc475a1cc7bc111d406b382b5c7c（branch draft/p4-uq-002）。行番号と anchor はこの HEAD の値（r0 の commit c65621ad は契約の 2 file だけなので、src と試験の行は同じ）。baseOid は割り当てていない。
 - r1: r0 へのレビュー 2 本（契約適合 条件付き GO、ヘルツ Astra high thread 01a2263a NO-GO）の指摘と、統合担当の決め 2 件（D-DAY-READ を B に、counted の O(n) を許す）を当てた（対応は §12）。
 - r2: r1（e720de5b）へのレビュー（契約適合 GO、ヘルツ NO-GO）の後、守る条件（§0.1）と組み合わせの表（§3）を先に書き、D-CARRY を外し、段階の規則を 1 本にした（統合担当の指示。対応は §12）。
+- r3: r2（9281a88d）へのヘルツの見直し（P2 1・P3 2）を当てた。P2 は main の src で走らせて確かめてから直した（§2.18、対応は §12.3）。
 - 入力: 下調べ `2026-11-29-UQ-改訂の下調べ.md`（repo 外、節 a〜e と b2）、判断カード `2026-11-27-P4-C0-今日の地震の行の字.md`（repo 外）の 2 巡目（問い H）・5 巡目（問い R・S・T）・10 巡目（日の基準）、台帳 `2026-11-29-C0-裁定の写しの台帳.md`（repo 外）の L-113〜L-115、表示設計 spec r5 の DS-QROW-26・27・35・37・38。
 - 作者の裁定は 4 つ（§2.1〜§2.4）。ほかの決めは decisionBranches の統合担当の案で、status は「起草案」（発注前の点検で確定する）。
 - 範囲外: 札の字と形（「遠地」の札の形、「長周期 階級N」の札、階級 0・over・不明の札）。どれも C0 の領分で、§7 に書く。
@@ -20,12 +21,14 @@
 
 当日履歴（区分ごと）について、受信・取消・日の切替え・復元のどの後も次が成り立つ。条文はこれを守る形で書き、試験は各段の後にこれを照らす。
 
+保証の範囲（統合担当の決め 2026-11-29、dot のモデル検査から）: unit が到達できる state（空の履歴から受信・取消・期限で作った state）と、それを v11 の encoder が書いた保存を復元した state に限る。任意の decode に通る保存（手で組んだ物）では I2・I3・I4 は復元 1 回で破れうる（AC05 (3) の decode は件数と組の数のほかに行・組・段階・最大を突き合わせない。今のコードも同じ）。復元で確かめるのは I5 だけ。
+
 | # | 条件 | 支える条文 | 例外（名指し） |
 |---|---|---|---|
 | I1 | 組を足す・段階を上げるのは、件数の日の判定（§3.1 の J）を通り、採用の後の event が visible な採用だけ。行の作り直し・全取消の印・日の切替え・復元は組を足さず、段階を上げず、組を移さない。組を外すのは全取消（allCancelled）と日の切替え（全部）だけ | AC02 (1)(4)、AC03 (1)(2) | — |
 | I2 | 取消でない行の EventID は counted にある | AC02 (1)、AC03 (1)（J が通れば行の判定 R も通る） | E1 ＝ 2,049 件目から（組を持たない）。E2 ＝ recovery で採用の後の facts に発生時刻の無い受信で作った・作り直した行（R は報の時刻で代え、J は代えない） |
-| I3 | 取消でない行の maxInt が既知の段階なら、同じ地震の組の段階はそれ以上 | AC02 (1)（S は行の maxInt と同じ facts の段階を含み、判定を通るたびに取る） | E1・E2 |
-| I4 | 最大震度の既知の段階 ＝ 組の段階の最大（組が無いか全部 −1 なら null） | AC02 (1)(2)(4) | 2,048 組を越えた日（最大は下げない、reconstruction/src/units/seismic/seismic-unit.ts:447 «eeaaa39eb4c4c532»） |
+| I3 | 取消でない行の maxInt が既知の段階なら、同じ地震の組の段階はそれ以上 | AC02 (1)（S は行の maxInt と同じ facts の段階を含み、判定を通るたびに取る）、AC02 (9)（どちらも切った後の値から読む） | E1・E2 |
+| I4 | 最大震度の既知の段階 ＝ 組の段階の最大（組が無いか全部 −1 なら null） | AC02 (1)(2)(4)(9) | 2,048 組を越えた日（最大は下げない、reconstruction/src/units/seismic/seismic-unit.ts:447 «eeaaa39eb4c4c532»） |
 | I5 | 件数 ≥ 組の数 | AC02 (1)(4)、AC05 (3)（復元で確かめる） | — |
 
 - 守らない物（名指し）: 取消の行と組が並ぶこと（期限切れと取消の寄与の混ざり、§3.2 の B9。復元でも確かめない、AC05 (3)）。時計が verified でない間に受けた今日の地震が、確かめた時計の切替えで消えること（§3.2 の B10、§2.16）。
@@ -197,7 +200,7 @@ A wire の schemaVersion は p4-display-wire-v3 のまま、旧の /events の U
 
 - 前提の確かめ（起草の子、2026-11-29。src は main 34584be2 と同じ行）: :436 は verified でない受信で前の日の履歴を使い続ける。その間、:460 は live の新しい地震を日を見ずに数え、:471 は now の日（:435）で今日に起きた地震の行を前の日の履歴に入れる。確かめた時計の切替えは、verified の受信なら :436 で空の新しい日の履歴から始め、verified の期限なら :1231 で EMPTY_HISTORY にする。だから今日に起きた地震の件数と行は、今も切替えで消える。002 が悪くした欠けではない。
 - この欠けは変えない（AC03 (6)）。落ちる物: 時計が verified でない間に受けた、今日に起きた地震の件数・組・最大震度・行。002 の後は、保つ間の件数は今日に起きた地震だけになる（今は live の新しい地震を日を見ずに数える）。保つ間が日をまたげば、前の日の履歴に何日分も数える（今もそう）。
-- verified でない間の長さ: 起動から 30 秒は awaiting（reconstruction/src/host/host.ts:126 «acb3c63cc9c303fc» の CLOCK_WAIT_MS、reconstruction/src/host/host.ts:133 «c974d51b9612a8f2»）。その間に接続先の時刻との確かめ（reconstruction/src/host/host.ts:145 «62959be7725cda10»、ずれ ±5 秒）が合えば verified。合わないまま 30 秒を過ぎると締切の印が立ち（reconstruction/src/host/host.ts:132 «56ba5f05aee26874»、一度立てたら下ろさない）、その run の間 unit へ渡す根拠はずっと unverified（reconstruction/src/host/host.ts:177 «9befb93275c9ab3e»）。だから verified でない間は、起動の確かめが 30 秒に間に合わなかった run の終わりまで続きうる。
+- verified でない間の長さ: unit へ渡す根拠は contentBasis（reconstruction/src/host/host.ts:178 «d6a9bbdba7adac6a»、締切の印を反映しない生の状態、reconstruction/src/host/host.ts:130 «f45693862d044177»〜:134。reconstruction/src/runtime/composition-root.ts:499 «3224ac866c2cf7a7» が要求に載せる）。起動から 30 秒（:126 の CLOCK_WAIT_MS）は awaiting、その後は接続のときに受ける接続先の時刻との確かめ（reconstruction/src/host/host.ts:137 «c415604000d7f763»〜:146、ずれ ±5 秒）が合った時から verified、合うまでは unverified。後の確かめが合わなければ verified から戻りうる。締切の印（reconstruction/src/host/host.ts:132 «56ba5f05aee26874»）は通知の側の wallBasis（:177）だけに効き、unit の側には効かない。だから verified でない間は、次の確かめ（再接続など）が合うまで続く。r2 の「締切の印でその run の終わりまで」は誤りだった（ヘルツ r2 の P3）。
 - 前の日の履歴を保つ規則（P3-EF-AC04）も、:436・:1231 の行も変えない。
 
 ### 2.17 counted の写しの計算量（D-COUNTED-COST、統合担当の決め 2026-11-29）
@@ -208,6 +211,26 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 - 1 回の受信で走るのは、足す（写し 1 回）・引上げ（map 1 回）・引く（filter 1 回と、外した段階が最大以上のときの数え直し 1 回）のどれか 1 つと、配列が替わった次の受信での索引の作り直し 1 回（reconstruction/src/units/seismic/seismic-unit.ts:421 «7c8d01d42b3807ed»、2,048 組の Map）。上限は組の数で決まり、受信の数や state の全体では増えない。
 - 002 が新しく足す全走査は無い。増えるのは、震度の分からない地震の最初の受信でも足す写しが走ること。
 - 測る条件: 実装の後に、counted が 2,048 組の当日履歴で、新しい地震（段階 −1）・段階の引上げ・全取消の受信 1 回の時間と、2,047 組から 2,048 組になる受信とその次の受信（:421 の索引の作り直し）の時間を手元の build で量り、成果物に書く（ヘルツ r1 の P3）。
+
+### 2.18 段階を読む値（D-BOUNDED-STAGE、統合担当の決め 2026-11-29 で A）
+
+| 案 | 中身 | 起きること |
+|---|---|---|
+| ★A 既知か未知かと段階は、保存する形（32 字で切った後）の値から読む | 候補の段階は knownStage(boundIntensity(候補の全体 MaxInt))、facts の段階も同じ。最大震度に写す値は同じ boundValue の値、行の maxInt は今どおり boundIntensity(facts) | 段階を読む値が 1 本になり、I3・I4 が 32 字の境界でも崩れない |
+| B 直さず、変えない欠けに名指し（I3・I4 の例外に足す） | — | 実の電文に出ない形だけで I3・I4 が崩れたまま |
+
+- main の src での確かめ（起草の子 2026-11-29、worktree の一時の試験を tsc 3 本の後に vitest で走らせ、走らせた後に消した。vitest の exit 0）: vxse53 の全体・府県・地域の MaxInt を替えた今日の地震を空の U-Q に受けた。
+
+| MaxInt | 件数 | counted | 最大震度 | 行の maxInt |
+|---|---|---|---|---|
+| (a) 空白 32 個＋「5-」 | 1 | [[id, 5]] | 空白 32 個（text、既知でない） | 空白 32 個 |
+| (b)「4」＋空白 31 個＋「x」 | 0 | [] | null | 「4」＋空白 31 個（既知の 4） |
+| (a) の空白を全角（U+3000）に | 1 | [[id, 5]] | 全角の空白 32 個 | 同じ |
+| (b) の空白を全角に | 0 | [] | null | 「4」＋全角の空白 31 個 |
+
+- (a) は採用の時に切る前の字で段階 5 と読み、最大震度は reconstruction/src/units/seismic/seismic-unit.ts:410 «62720b11a8c3c644» の boundValue が 32 字に切って空白だけになる（I4 が崩れる）。(b) は切る前は表に無い字で、行は 32 字に切って既知の 4 になる（002 の後は組 −1 と行の 4 で I3 が崩れる）。出どころは段階を読む値が切る前と切った後の 2 つあること。
+- A は :410・reconstruction/src/units/seismic/seismic-unit.ts:414 «bc1f62e0cfa913d5» の関数を変えず、:453〜:474 の行の中で呼ぶだけで書ける（今の「変えてよい行」の中）。:410 は reconstruction/contracts/p4-notice-text-sound.json:501 が引くが、行は変えない。
+- A の後は (a) 件数 1・組 −1・最大震度 null、(b) 件数 1・組 4・最大震度 4（§3.3 の 21）。
 
 ## 3. 件数と日の組み合わせ（受けた報 × 今の状態 → 組・段階・最大震度・行）
 
@@ -230,6 +253,7 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 - 「今日」は :435 の today（受信の時計の JST 暦日）。時計が verified でない受信では、履歴は前の日のまま（:436）で today は now の日（§3.2 の B10）。
 - 発生時刻は採用の後の facts（originOf）の値で、訂正・一部取消で動いた後の値。報の種類から採用の後の event へ: 新規・続報（active な報）と一部取消（ほかの family が active）は visible。全取消は allCancelled。期限切れの寄与と取消の寄与の混ざり（記録が期限切れになった後の取消）はどちらでもない。全取消の後は facts の発生時刻が無いが、B6〜B8 は J・R を使わない。
 - J が通れば R も通る。J が通らず R が通るのは E2 だけ。
+- 日の切替えは期限の入力（:1231）で当てる形に頼る（AC03 (9)）。通常の owner は U-Q の受信の前に期限を回収する（reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»〜:484、U-Q は reconstruction/src/units/seismic/seismic-unit.ts:1687 «973323028dc564f5» で reclaimDeadlineBeforeReceive が true。reconstruction/src/runtime/owner-runtime.ts:322 «5dea0b14358b6e3d» の applyDeadlines、日の期限は reconstruction/src/units/seismic/seismic-unit.ts:200 «03e44fb47cee65d5»）。U-Q を単体で使い、期限を入れずに verified の受信で日をまたぐと、daily に書き込みの無い受信（B4 など）は reconstruction/src/units/seismic/seismic-unit.ts:485 «4a2ce1d49fe6f286»（next === base なら元の history）で前の日の履歴を返す。:485 は変えない（統合担当の決め、dot のモデル検査から）。
 
 ### 3.2 動きの表
 
@@ -242,13 +266,14 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | B5 | visible | 通らない | 通る（E2） | どちらでも | 変えない | 変えない | 作り直す（組の無い行・組の段階を上げない行になる） |
 | B6 | allCancelled（前は allCancelled でない） | — | — | ある | 組を外し件数 −1 | 外した段階が最大以上なら組から数え直す（2,048 組を越えた日は下げない、:447） | 行があれば日の判定によらず cancelled: true（位置は変えない）。無ければ作らない |
 | B7 | allCancelled（前は allCancelled でない） | — | — | 無い | 変えない | 変えない | B6 と同じ |
-| B8 | allCancelled（前も allCancelled） | — | — | — | 変えない（同じ取消の受け直しは版の比べで落ちる） | 変えない | 変えない |
+| B8 | allCancelled（前も allCancelled） | — | — | — | 変えない | 変えない | 変えない（行は既に cancelled） |
 | B9 | visible でも allCancelled でもない | — | どちらでも | どちらでも | 変えない | 変えない | R が通り行があれば cancelled: true（今の :474・:480）。組は残る（守らない物） |
 | B10 | 時計が verified でない間に前の日の履歴を保ち、後で確かめた時計で日を切り替える | — | — | — | 履歴を空にする（:436・:1231）。保つ間に受けた今日の地震の分も消える（変えない欠け、§2.16） | 同左 | 同左 |
 
-- 候補の段階は報の全体 MaxInt の既知の段階、facts の段階は採用の後の facts の intensity の全体 MaxInt の既知の段階。fromTo・range・unknown・欠けは −1。
+- 候補の段階は報の全体 MaxInt を、facts の段階は採用の後の facts の intensity の全体 MaxInt を、どちらも 32 字で切った後（boundIntensity）の既知の段階で読む（§2.18）。fromTo・range・unknown・欠けは −1。
 - 最大震度の値は、その段階を出した材料（候補か facts。同じ段階なら候補）の値を boundValue で写す（今の :464 の形）。
 - 空きの確かめ: 3.1 の 9 行 × 報の種類（visible・allCancelled・混ざり）× 今の組（無い 2,047 以下・無い 2,048・ある）× 行の有無 × 時計（verified・保つ間）の組は、どれも B1〜B10 のどれかに入る。行の有無は B1〜B5 では「作り直す・触らない」の対象が無いだけで、件数の側の動きを変えない。時計が保つ間は today が now の日になるだけで、B1〜B9 の動きは同じ（切替えの時が B10）。
+- B8 に届くのは、全取消の後に Control/DateTime か ReportDateTime が新しい取消を受けたとき（同じ版の受け直しは duplicate で落ちるが、新しい取消は採用される。reconstruction/src/contracts-revision/version.ts:36 «102f4b39b3c1b0be»・reconstruction/src/contracts-revision/version.ts:100 «e45d1a5741339eca»、reconstruction/src/units/seismic/seismic-unit.ts:857 «ca5b13d448917d11» の stepVersion と、その次の行の older・duplicate の枝）。r2 の「版の比べで必ず落ちる」は誤りだった（ヘルツ r2 の P3）。
 - 同じ受信で B6（引く）と B1〜B3（足す）は両方は走らない（allCancelled なら active な寄与は無い）。
 - 件数と行の数が違うのは、取消の行がある日（B6・B7）、10 件以上の日、E1、E2 だけ。
 - 計算量: 地震は counted の索引（WeakMap、:418〜:423）で引く。counted の写し・map・filter は組の上限 2,048 で抑えた O(n) を受信 1 回にどれか 1 つと、索引の作り直し 1 回（§2.17）。遠地の印は寄与（最大 4 family）を見るだけ。
@@ -279,7 +304,10 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | 19 | ヘルツ r0 の列: 00:01 recovery の VXSE53（前日 23:55 発生・震度 4・報の時刻 23:57）→ 00:02 live の VXSE52（今日 00:00 発生）→ 00:03 その VXSE52 の取消 → 00:04 recovery の VXSE53 の取消（前日 23:58 発表）→ 同じ日に v11 で保存・復元 | B4 → B1（facts の段階 4）→ B4 → B6 → 復元 | 0 → 0／行 1 → 0 → 0（行は取消の印が付かないまま） | 0 → 1／4／[[id,4]]／行 1 → 同じ → 0／null／[]／行 cancelled → 同じ daily | T01 |
 | 20 | ヘルツ r1 の列: 00:01 live の VXSE52（今日 00:00 発生）→ 00:02 recovery の VXSE53（前日 23:55 発生・震度 4、報の時刻 00:02）→ 00:03 live の VXSE61（今日 00:00 発生、報の時刻 00:03） | B1（S −1）→ B4（facts の発生時刻が前の日）→ B3（facts の段階 4） | 0／行 1 → 0／行 1 → 0／行 1（行の maxInt 4） | 1／null／[[id,−1]] → 同じ → 1／4／[[id,4]]、行の maxInt 4 | T01 |
 
-- B8 は版の比べで落ち、B9 は守らない物で今の振る舞い、B10 は変えない欠けなので、T01 では流さない。
+| 21 | 32 字の境界: 今日の VXSE53 の全体の MaxInt が (a) 空白 32 個＋「5-」、(b)「4」＋空白 31 個＋「x」 | B1 | (a) 1／空白 32 個（既知でない）／[[id,5]]／行も空白、(b) 0／null／[]／行の maxInt「4」＋空白 31 個（既知の 4）（main で走らせた記録、§2.18） | (a) 1／null／[[id,−1]]、(b) 1／4／[[id,4]]、行の maxInt は今と同じ | T01 |
+| 22 | 今日の VXSE53 の全取消 → Control/DateTime が新しい同じ取消 | B6 → B8 | 0／行 cancelled → 採用されて変わらない | 同じ | T01 |
+
+- B9 は守らない物で今の振る舞い、B10 は変えない欠けなので、T01 では流さない。
 
 ## 4. 保存の予算（D-BUDGET=A、数は起草の計算）
 
@@ -437,7 +465,9 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 |---|---|---|
 | r0（c65621ad） | NO-GO（P2 6・P3 1、thread 01a2263a） | 条件付き GO（P2 1・P3 3） |
 | r1（e720de5b） | NO-GO（P2 2・P3 1） | GO（P3 3） |
-| r2 | — | — |
+| r2（9281a88d） | 見直し: r1 の指摘は ADDRESSED、002 が悪くした列は無い。新しく P2 1・P3 2 | — |
+| dot のモデル検査（r2 に当てた） | 到達した状態で E1・E2・B9・B10 を除き I1〜I5 の反例 0（33,736,678 列・4,961,575 遷移）。明確にする所 2 つ（保証の範囲、日の切替えの順序） | — |
+| r3 | — | — |
 
 ### 12.2 r1 → r2
 
@@ -450,3 +480,13 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | D-RESTORE の字（契約適合 P3） | JSON の D-RESTORE の A |
 | AC12 の 2 つ目の改まる条項（契約適合 P3） | Q-UQR2-N1-SOURCE、§8.1 の p3-recovery.json の行、AC03 (8) |
 | r0 の契約適合の結論（契約適合 P3） | 12.1 の版の表 |
+
+### 12.3 r2 → r3
+
+| 指摘（出どころ） | 当てた所 |
+|---|---|
+| 段階を読む値が切る前と後の 2 つ（ヘルツ r2 の P2、main にもある） | main の src で走らせて確かめた（§2.18 の表）。:453〜:474 の中で書けるので直した: §2.18（D-BOUNDED-STAGE=A）、AC02 (9)、§0.1 の I3・I4、§3.2 の後の箇条、§3.3 の 21、T01 の 21 |
+| B8 の除外の理由（ヘルツ r2 の P3） | §3.2 の B8 の行と後の箇条、§3.3 の 22、T01 の 22（B8 も流す） |
+| 時計の締切の読み（ヘルツ r2 の P3） | §2.16 の箇条、JSON の D-CARRY の reason と AC03 (6)（contentBasis は後の確かめで verified になる） |
+| dot のモデル検査（mailbox #15）: 任意の decode に通る保存で I2・I3・I4 が破れる | §0.1 の保証の範囲、AC09・AC05 (3)、Q-UQR2-DOT-CHECK |
+| dot のモデル検査: verified の受信で書き込みが無いと :485 が前の日を返す | §3.1 の後の箇条、AC03 (9)（owner の順序に頼る、:485 は変えない）、T01 の日をまたぐ段 |
