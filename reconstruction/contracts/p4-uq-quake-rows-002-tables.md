@@ -1,4 +1,4 @@
-# P4-UQ-QUAKE-ROWS-002 の設計の表 r5（遠地の印・件数の数え方と日・長周期の階級）
+# P4-UQ-QUAKE-ROWS-002 の設計の表 r6（遠地の印・件数の数え方と日・長周期の階級）
 
 - 起草: 2026-11-29 16:19（date の値。起草の子 r0）。基点 34584be21481cc475a1cc7bc111d406b382b5c7c（branch draft/p4-uq-002）。行番号と anchor はこの HEAD の値（r0 の commit c65621ad は契約の 2 file だけなので、src と試験の行は同じ）。baseOid は割り当てていない。
 - r1: r0 へのレビュー 2 本（契約適合 条件付き GO、ヘルツ Astra high thread 01a2263a NO-GO）の指摘と、統合担当の決め 2 件（D-DAY-READ を B に、counted の O(n) を許す）を当てた（対応は §12）。
@@ -12,7 +12,7 @@
 
 - 遠地の印: unit の当日の行に `overseas`（boolean）を足す。行を作る報の時点で、active な VXSE53 の寄与のうち最も新しいものの題（Head/Title）が「遠地地震に関する情報」なら true。wire の行にそのまま写す。
 - 件数: reconstruction/src/units/seismic/seismic-unit.ts:456 «913b9a057bae3d9c» の段階の門を外し、震度の分からない地震（遠地・VXSE52 だけ・VXSE61 だけ・震度が range や不明の報）も 1 件と数える。counted の組は段階 −1 で持つ。最大震度は今どおり既知の段階だけから作る。
-- 日の基準: 件数・最大震度・counted の足す側と引上げを、発生日の判定が今日のときだけにする。live は行と同じ判定（reconstruction/src/units/seismic/seismic-unit.ts:470 «7e268fabb9c7fef6»）、recovery は発生時刻だけ（ReportDateTime へ代えない、P3-REC-AC12）。23:58 に起きて 00:01 に着いた地震は、今日の件数にも最大震度にも入らない。全取消は日の判定によらず引き、行に取消の印を付ける。組の段階は、判定を通った採用のたびに、組の段階・候補の報・採用の後の facts の最大にする。確かめた時計の日の切替えは今どおり（時計が verified でない間に受けた今日の地震は消える、変えない欠け）。
+- 日の基準: 件数・最大震度・counted の足す側は、発生日の判定が今日のときだけ。引上げは判定が今日のとき、または EventID が counted にあるとき（D-MOVED=C、作者の裁定 2026-11-29 17:50）。live は行と同じ判定（reconstruction/src/units/seismic/seismic-unit.ts:470 «7e268fabb9c7fef6»）、recovery は発生時刻だけ（ReportDateTime へ代えない、P3-REC-AC12）。23:58 に起きて 00:01 に着いた地震は、今日の件数にも最大震度にも入らない。全取消は日の判定によらず引き、行に取消の印を付ける。組の段階は、判定を通った採用と counted にある EventID の採用のたびに、組の段階・候補の報・採用の後の facts の最大にする。確かめた時計の日の切替えは今どおり（時計が verified でない間に受けた今日の地震は消える、変えない欠け）。
 - 長周期: wire の行の組み立て（reconstruction/src/view-projector/display-wire.ts:483 «5d5ac8358c099cf4»）で、同じ区分・同じ EventID の VXSE62 の記録の `maxLg` を行に写す。unit の保存と VXSE62 の採用は変えない。wire の長周期の見出し（2 件）は残す。
 - 保存: 行の欄と counted の組の形が変わるので、保存の版を v10 から v11 に上げる（v10 は読まない）。
 - 容量（起草の計算）: U-Q の型の最大 78,089 byte、保護 3 分野（組 A短）203,479 byte で 262,144 に余り 58,665、新しい経路の上界 400,087。M5 の 1 MiB を越える公開の数は配送の前に量り直す（§5）。
@@ -123,7 +123,7 @@
 
 - 門を外すと、今は段階の門が止めている取消の報（寄与の intensity が null）が数えられうる。全取消の後は `factsOf(after).originTimeRaw` が null で、:470 の判定は報の時刻で今日と読む。A はここで止める。
 - 足す側と引く側は同じ受信で両方は走らない: 引く側は `allCancelled(after)`（reconstruction/src/units/seismic/seismic-unit.ts:101 «c65875e2c4e4f9b9»、寄与が全部 cancelled）、足す側は `visible(after)`（active な寄与が 1 つ以上）で、両方は同時に真にならない。
-- 組の段階の規則は 1 本: 件数の日の判定を通った採用で visible なら、S ＝ max(組の段階〔無ければ −1〕, 候補の報の全体 MaxInt の既知の段階, 採用の後の facts の intensity〔`factsOf(after).intensity`、reconstruction/src/units/seismic/seismic-unit.ts:244 «5f6ab7ab0f7f962b»、VXSE53・VXSE51 の新しい方、行の maxInt と同じ材料〕の全体 MaxInt の既知の段階)。組が無ければ [id, S] を足し、あれば S が高いときだけ書き換える（I3）。r1 は facts を新しく数える所だけに使い、先に −1 で数えた地震が後の受信で facts の震度 4 を拾わなかった（ヘルツ r1 の P2-2、§3.3 の 20）。候補も残すので、遅れて着いた古い VXSE51 の高い震度で上がる今の振る舞いは変わらない。最大震度の値は S を出した材料（同じ段階なら候補）を boundValue で写す。
+- 組の段階の規則は 1 本: 件数の日の判定を通った採用か、EventID が counted にある採用（D-MOVED=C）で visible なら、S ＝ max(組の段階〔無ければ −1〕, 候補の報の全体 MaxInt の既知の段階, 採用の後の facts の intensity〔`factsOf(after).intensity`、reconstruction/src/units/seismic/seismic-unit.ts:244 «5f6ab7ab0f7f962b»、VXSE53・VXSE51 の新しい方、行の maxInt と同じ材料〕の全体 MaxInt の既知の段階)。組が無ければ [id, S] を足し、あれば S が高いときだけ書き換える（I3）。r1 は facts を新しく数える所だけに使い、先に −1 で数えた地震が後の受信で facts の震度 4 を拾わなかった（ヘルツ r1 の P2-2、§3.3 の 20）。候補も残すので、遅れて着いた古い VXSE51 の高い震度で上がる今の振る舞いは変わらない。最大震度の値は S を出した材料（同じ段階なら候補）を boundValue で写す。
 
 ### 2.8 震度の分からない地震の counted の組（D-PAIR、統合担当の案）
 
@@ -472,7 +472,8 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | dot のモデル検査（r2 に当てた） | 到達した状態で E1・E2・B9・B10 を除き I1〜I5 の反例 0（33,736,678 列・4,961,575 遷移）。明確にする所 2 つ（保証の範囲、日の切替えの順序） | — |
 | r3（2eb5639f） | GO（新規 0） | GO（P3 4） |
 | r4（b421209f） | — | — |
-| r5 | — | — |
+| r5（b6204bd3） | 条件付き GO（新しい I1〜I5 の違反なし） | 条件付き GO |
+| r6 | — | — |
 
 ### 12.2 r1 → r2
 
@@ -507,3 +508,10 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | 指摘（出どころ） | 当てた所 |
 |---|---|
 | 作者の裁定 2026-11-29 17:50「2番については修正をお願いします。」（判断カードの「U-Q の改訂の 4 点」の ②） | §2.10 と JSON の D-MOVED を C に（作者）、AC02 (1)、AC03 (5)(8)、§0.1 と AC09 の I1、§3.2 の B4'・B5、§3.3 の 11・19・20 と T01、Q-UQR2-N1-SOURCE と §8.1（AC12 の段の条項は改めない）、Q-UQR2-RULINGS |
+
+### 12.6 r5 → r6
+
+| 指摘（出どころ） | 当てた所 |
+|---|---|
+| 「引上げは判定が今日のときだけ」の古い字（契約適合 r5、ヘルツ r5） | AC03 (1)、P4-UQR2-RET-01 の scope、表 §0 の日の基準、§2.7 の段階の規則、D-COUNT-GATE の reason |
+| live の報でも上げる読みの帰属（契約適合 r5） | JSON の D-MOVED の reason |
