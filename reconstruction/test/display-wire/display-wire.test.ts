@@ -66,7 +66,7 @@ describe("P4-DW-T01 contractBoundary: the protected three fit 262,144 bytes", ()
       composites: [{ forecast: Array.from({ length: tsunamiAreas }, () => ["100", "majorWarning"] as const), observed: Array.from({ length: tsunamiAreas }, () => ["100", x(WIRE_LIMITS.height)] as const) }],
       closed: Array.from({ length: 3 }, () => ({ items: Array.from({ length: WIRE_COUNTS.closed }, () => closed), omitted: MS })) };
     const quakeRow: EarthquakeRowWire = { eventId: x(WIRE_LIMITS.eventId), operation: "training", origin: x(WIRE_LIMITS.time), reportTime: x(WIRE_LIMITS.time),
-      hypo: cut(WIRE_LIMITS.hypocenter), mag: value(), depth: value(), depthBound: "upper", maxInt: null, cancelled: false, tsunami: cut(WIRE_LIMITS.tsunamiEval),
+      hypo: cut(WIRE_LIMITS.hypocenter), mag: value(), depth: value(), depthBound: "upper", maxInt: null, cancelled: false, overseas: false, maxLg: null, tsunami: cut(WIRE_LIMITS.tsunamiEval),
       strongest: Array.from({ length: 8 }, () => "99999999"), omittedStrongest: MS, tsunamiCodes: Array.from({ length: 4 }, () => "9999"), omittedTsunamiCodes: MS, marks, unknownAreas: MS, ref: { id: x(64), rev: x(64) } };
     const longPeriod: LongPeriodWire = { eventId: x(WIRE_LIMITS.eventId), operation: "training", reportTime: x(WIRE_LIMITS.time), maxLg: null, marks, unknownAreas: MS, ref };
     // 今日の地震は区分ごとに 9 行（U-Q の recent の上限、P4-UQR-D-ROWS=A）で 27 行。
@@ -497,9 +497,9 @@ describe("P4-DW-T12 contractBoundary: the U-Q save version", () => {
     expect(over((row) => ({ ...row, depth: { kind: "text", value: "a", raw: "a".repeat(33) } }))).toBe("invalid");
     expect(over((row) => ({ ...row, omittedStrongest: -1 }))).toBe("invalid");
     expect(roundTrip({ ...encoded, schemaVersion: "p3-seismic-unit-v8" }).kind).toBe("invalid");
-    // 増え分は 1 字 6 byte で数えた 7 欄の上限いっぱい（script の seismicRecent）と同じ。
+    // 増え分は 1 字 6 byte で数えた 8 欄の上限いっぱい（script の seismicRecent）と同じ。
     const row = state.daily.training.recent[0];
-    const { depth, magnitudeDescription, tsunamiComment, strongest, omittedStrongest, tsunamiCodes, omittedTsunamiCodes, ...rest } = row;
+    const { depth, magnitudeDescription, tsunamiComment, strongest, omittedStrongest, tsunamiCodes, omittedTsunamiCodes, overseas, ...rest } = row;
     const added = Buffer.byteLength(JSON.stringify(row)) - Buffer.byteLength(JSON.stringify(rest));
     const script: unknown = JSON.parse(execFileSync(process.execPath, ["reconstruction/contracts/p4-display-wire-max.mjs"], { encoding: "utf8" }));
     const recent = typeof script === "object" && script != null && "seismicRecent" in script ? script.seismicRecent : null;

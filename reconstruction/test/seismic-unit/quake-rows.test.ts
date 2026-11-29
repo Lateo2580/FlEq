@@ -71,7 +71,7 @@ describe("P4-UQ-QUAKE-ROWS-001", () => {
       expect(take(g, quake(G, t("00:02"), origin, 2)).daily.normal.recent).toEqual(g.daily.normal.recent);
     const late = quake(G, t("00:02"), long, 2);
     const normal = take(emptyState(), late).daily.normal, recovery = take(emptyState(), late, "recovery").daily.normal;
-    expect([normal.count, normal.recent.length, recovery.count, recovery.recent.length]).toEqual([1, 0, 0, 0]); // 14''
+    expect([normal.count, normal.recent.length, recovery.count, recovery.recent.length]).toEqual([0, 0, 0, 0]); // 14'' P4-UQR2-D-DAY: live も発生日で数える
     // AC01 (2): 今日の時刻でも 40 字を超える発生時刻は今日の判定を通さない（通すと行の発生時刻が null になり報の時刻で並ぶ）。
     expect(take(emptyState(), quake(G, t("00:02"), "2026-11-26T00:01:00.0000000000000000+09:00")).daily.normal.recent).toEqual([]);
     // 時差の無い発生時刻は機械のタイムゾーンで読まれるので、今日の時刻でも判定を通さない（並びと復元が process に依らない）。
@@ -82,7 +82,7 @@ describe("P4-UQ-QUAKE-ROWS-001", () => {
   it("P4-UQR-T02 contractBoundary / AC02・AC04: v10 round trip at the limits and refusals", () => {
     const row = (index: number): SeismicRecentQuake => ({ eventId: `2026112600000${index}`, originTimeRaw: t(`0${index}:00`), reportDateTimeRaw: t(`0${index}:01`),
       hypocenterName: "合成震央", magnitude: { kind: "missing" }, maxInt: { kind: "missing" }, cancelled: false, depth: { kind: "missing" }, magnitudeDescription: null,
-      tsunamiComment: null, strongest: [], omittedStrongest: 0, tsunamiCodes: ["9999", "9999", "9999", "9999"], omittedTsunamiCodes: Number.MAX_SAFE_INTEGER });
+      tsunamiComment: null, strongest: [], omittedStrongest: 0, tsunamiCodes: ["9999", "9999", "9999", "9999"], omittedTsunamiCodes: Number.MAX_SAFE_INTEGER, overseas: false });
     const rows = (...indexes: number[]) => indexes.map(row);
     const history = { dayKey: "2026-11-26", count: 9, maxInt: null, counted: [], recent: rows(8, 7, 6, 5, 4, 3, 2, 1, 0) };
     const state: SeismicUnitState = { ...emptyState(), daily: { normal: history, training: history, test: history } };

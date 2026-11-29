@@ -279,7 +279,7 @@ describe("P3-UNIT-Q-001 U-Q through the composition root", () => {
     await startHarness(three, "c7-three", now, false);
     await report(three, "37_01_01_240613_VXSE43", now, "VXSE43");
     await report(three, "32-39_11_02_250206_VTSE41", tick(1), "VTSE41");
-    await report(three, "32-35_04_04_240613_VXSE53", tick(1));
+    await report(three, S53A, { wallTimeMs: Date.parse("2026-07-28T16:30:00+09:00"), monotonicMs: 2 }); // P4-UQR2-D-DAY: 発生日が今日の報でないと当日履歴が動かず U-Q の保存が要らない
     const grants = (["U-E", "U-T", "U-Q"] as const).map((unit) => three.root.checkpoint.grantOf(unit));
     expect(grants.map((grant) => grant?.mode)).toEqual(["save", "save", "save"]);
     expect(new Set(grants.map((grant) => grant?.grantId)).size).toBe(3);

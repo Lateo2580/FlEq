@@ -480,14 +480,14 @@ function projectQuake(projection: QuakeProjection | null, view: RuntimeViews["U-
   state.built = null;
   return state;
 }
-function quakeRow(row: SeismicRecentQuake, operation: Operation, event: QuakeEntry | undefined): EarthquakeRowWire {
+function quakeRow(row: SeismicRecentQuake, operation: Operation, event: QuakeEntry | undefined, long: LongEntry | undefined): EarthquakeRowWire {
   const subject = `${operation}/earthquake/${row.eventId}`;
   // 最も強い地域のコードも区域の規則を通す（既知の細分区域だけ、既知でないものは件数、P4-DW-AC02）。
   const strongest = row.strongest.filter((code) => SUBAREA_SET.has(code));
   return {
     eventId: row.eventId, operation, origin: bounded(row.originTimeRaw, WIRE_LIMITS.time), reportTime: bounded(row.reportDateTimeRaw, WIRE_LIMITS.time),
     hypo: cutOrNull(row.hypocenterName, WIRE_LIMITS.hypocenter), mag: valueText(rawOf(row.magnitude), row.magnitudeDescription),
-    depth: valueText(rawOf(row.depth), null), depthBound: row.depth.kind === "range" ? row.depth.bound : null, maxInt: intensityLevel(row.maxInt), cancelled: row.cancelled,
+    depth: valueText(rawOf(row.depth), null), depthBound: row.depth.kind === "range" ? row.depth.bound : null, maxInt: intensityLevel(row.maxInt), cancelled: row.cancelled, overseas: row.overseas, maxLg: long?.wire.maxLg ?? null, // P4-UQR2-D-LONG-PATH: 同じ区分・同じ EventID の VXSE62 の階級
     tsunami: cutOrNull(row.tsunamiComment, WIRE_LIMITS.tsunamiEval), strongest, omittedStrongest: row.omittedStrongest, tsunamiCodes: row.tsunamiCodes, omittedTsunamiCodes: row.omittedTsunamiCodes,
     // event があればその既知でない区域の件数（地域の要素を含む）、無ければ最も強い地域のうち既知でないコードの数。
     marks: event?.marks ?? [], unknownAreas: event?.unknownAreas ?? row.strongest.length - strongest.length,
@@ -498,7 +498,7 @@ function quakeRow(row: SeismicRecentQuake, operation: Operation, event: QuakeEnt
 function quakeWire(projection: QuakeProjection, view: SeismicUnitView): EarthquakeWire {
   if (projection.built != null) return projection.built;
   projection.built = {
-    rows: OPERATIONS.flatMap((operation) => view.daily[operation].recent.map((row) => quakeRow(row, operation, projection.events.get(`${operation}/earthquake/${row.eventId}`)))),
+    rows: OPERATIONS.flatMap((operation) => view.daily[operation].recent.map((row) => quakeRow(row, operation, projection.events.get(`${operation}/earthquake/${row.eventId}`), projection.longs.get(`${operation}/VXSE62/${row.eventId}`)))),
     daily: OPERATIONS.map((operation) => ({ operation, count: view.daily[operation].count,
       maxInt: view.daily[operation].maxInt == null ? null : level(view.daily[operation].maxInt) })),
     composites: [{ areas: projection.paints, unknownAreas: projection.unknown }],
@@ -541,7 +541,7 @@ const runtimeUnit = (value: string): UnitId | undefined => UNIT_IDS.find((unit) 
 const SNAPSHOT_BYTES = 1_048_576, DOMAIN_BUDGET = 65_536;
 // 保護 3 分野・通知・共通部の上界の和（p4-display-wire-max.mjs の newPath.sum、表 §4.1）。9 分野の full の和がこれと合わせて 1 MiB に届かない間は、
 // 全体を数えなくても要約にならないと決まる。届きうるときだけ全体を数える（稀な分岐。共通部と保護 3 分野の直列化は全公開の中で 1 回）。
-const NEW_PATH_FIXED_BOUND = 399_277;
+const NEW_PATH_FIXED_BOUND = 400_087;
 const VOCAB_KEYS = ["weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"] as const;
 type VocabKey = typeof VOCAB_KEYS[number];
 const VOCAB_UNIT: Readonly<Record<VocabKey, VocabUnit>> = { weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N", volcano: "U-V", landslide: "U-L",

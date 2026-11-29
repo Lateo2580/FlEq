@@ -33,7 +33,7 @@ import type { RawPlan } from "../unreadable";
 
 // P3-UNIT-Q-001（C7、I-U-Q）: U-Q の意味・当日履歴・通知・容量・codec・射影。
 
-const SCHEMA = "p3-seismic-unit-v10" as const;
+const SCHEMA = "p3-seismic-unit-v11" as const;
 const OPERATIONS = ["normal", "training", "test"] as const;
 // P3-C7-CAPACITY=A・P3-C7-RES-01・RET-01〜05。
 const EVENT_LIMIT = 1024, LONG_PERIOD_LIMIT = 256;
@@ -56,7 +56,7 @@ const RECENT_LIMIT = 9, COUNTED_LIMIT = 2048;
 // 1 文字 3 byte）、当日の数えた組の段階（`["id",9]` は `"id"` より 4 byte 多い）、記憶にも残る守りの欄（from は有限な数の JSON の最長 25 文字）。
 const SUMMARY_BYTES = sizeOf(`,"cancelledSummary":${JSON.stringify({ hypocenterName: "あ".repeat(64), originTimeRaw: "あ".repeat(40) })}`);
 const GUARD_BYTES = sizeOf(`,"guard":${JSON.stringify({ from: -0.0000012345678901234567, on: 3 })}`); // P4-DW-AC16 (3)・P4-UQR-AC04 (2): 当日の行（区分ごとに 9 行）の全欄の上限いっぱいを、復元の境界と同じ字の長さの単位で 1 字 6 byte（escape の最悪）に数え、283_209 の中にある P3-C7 の当日の行（5 行×3 区分、1 行 1,206 byte）を引く
-const RECENT_GROWTH = OPERATIONS.length * RECENT_LIMIT * (sizeOf(JSON.stringify({ depth: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, magnitudeDescription: "\u0001".repeat(32), tsunamiComment: "\u0001".repeat(128), strongest: Array.from({ length: 8 }, () => "99999999"), omittedStrongest: Number.MAX_SAFE_INTEGER, tsunamiCodes: Array.from({ length: 4 }, () => "9999"), omittedTsunamiCodes: Number.MAX_SAFE_INTEGER })) - 1 + sizeOf(JSON.stringify({ eventId: "E".repeat(40), originTimeRaw: "\u0001".repeat(40), reportDateTimeRaw: "\u0001".repeat(40), hypocenterName: "\u0001".repeat(64), magnitude: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, maxInt: { kind: "fromTo", from: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, to: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) } }, cancelled: false })) + 1) - OPERATIONS.length * 5 * 1_206; const MEMORY_GROWTH = EVENT_LIMIT * SUMMARY_BYTES + OPERATIONS.length * COUNTED_LIMIT * (sizeOf('["",9]') - sizeOf('""'))
+const RECENT_GROWTH = OPERATIONS.length * RECENT_LIMIT * (sizeOf(JSON.stringify({ depth: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, magnitudeDescription: "\u0001".repeat(32), tsunamiComment: "\u0001".repeat(128), strongest: Array.from({ length: 8 }, () => "99999999"), omittedStrongest: Number.MAX_SAFE_INTEGER, tsunamiCodes: Array.from({ length: 4 }, () => "9999"), omittedTsunamiCodes: Number.MAX_SAFE_INTEGER, overseas: false })) - 1 + sizeOf(JSON.stringify({ eventId: "E".repeat(40), originTimeRaw: "\u0001".repeat(40), reportDateTimeRaw: "\u0001".repeat(40), hypocenterName: "\u0001".repeat(64), magnitude: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, maxInt: { kind: "fromTo", from: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, to: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) } }, cancelled: false })) + 1) - OPERATIONS.length * 5 * 1_206; const MEMORY_GROWTH = EVENT_LIMIT * SUMMARY_BYTES + OPERATIONS.length * COUNTED_LIMIT * (sizeOf('["",-1]') - sizeOf('""'))
   + (EVENT_LIMIT + LONG_PERIOD_LIMIT) * GUARD_BYTES + RECENT_GROWTH;
 // 4 MiB に、同時最大状態の Control/DateTime と印の分（121,513）と強震保持の増え分を足す。Q-QC-DECIDED (1): 退去できない記録の増えと同じ分だけ広げる。
 // P3-UM-RES-09: 読めない所の印（寄与 1024×4 と長周期 256 の全部）・原文の予算・カードの分も足す。P3-SEV-RES-01: 全部の記録に付く保留の印の分も足す。
@@ -423,8 +423,8 @@ function countedIndex(values: Counted): ReadonlyMap<string, number> {
 }
 // 付け替えた配列の byte を前の配列の byte から数える。
 function withPairs(next: Counted, previous: Counted, added: Counted[number] | null, removed: Counted[number] | null): Counted {
-  sumCache.set(next, countedBytes(previous) + (added == null ? 0 : pairBytes(added) + (previous.length === 0 ? 0 : 1))
-    - (removed == null ? 0 : pairBytes(removed) + (previous.length === 1 ? 0 : 1)));
+  sumCache.set(next, countedBytes(previous) + (added == null ? 0 : pairBytes(added)) - (removed == null ? 0 : pairBytes(removed))
+    + commas(next.length) - commas(previous.length)); // D-PAIR: 区切りは新旧の長さの差で数える（長さ 1 の配列での書き換えで 1 byte ずれない）
   return next;
 }
 const stageText = (stage: number): MaterialValue => ({ kind: "text", value: STAGE_LABEL[stage], raw: STAGE_LABEL[stage] });
@@ -450,25 +450,25 @@ function nextHistory(history: SeismicDailyHistory, candidate: EarthquakeCandidat
     }
     next = { ...base, count: base.count - 1, maxInt, counted: pairs };
   }
-  // 件数・最大震度は報の全体 MaxInt が既知の段階のときだけ、受信日に数える。
-  const maxInt = candidate.contribution.intensity?.maxInt;
-  const stage = maxInt == null ? null : knownStage(maxInt);
-  if (maxInt != null && maxInt.kind !== "fromTo" && stage != null) {
-    const found = countedIndex(base.counted).get(candidate.eventId);
-    const higher = base.maxInt == null || stage > (knownStage(base.maxInt) ?? -1);
-    const raised = found != null && stage > base.counted[found][1];
-    if (found == null ? candidate.source.origin !== "recovery" || ((at) => Number.isFinite(at) && dayKeyOf(at) === today)(Date.parse(factsOf(after).originTimeRaw ?? "")) : higher || raised) { // Q-REC-PRECHECK-6 N1: 取り直しで新しく数えるのは発生時刻（recent と同じ、ReportDateTime へ代えない）が今日の地震だけ
+  // D-COUNT-GATE・D-DAY・D-MOVED=C: 採用の後の event が visible で、件数の日の判定（live は行と同じ式、recovery は発生時刻だけで ReportDateTime へ代えない、D-DAY-READ=B）を通るか EventID が counted にあるときだけ、数える・段階を上げる。
+  // 段階は 32 字で切った後の値から読み（D-BOUNDED-STAGE）、組の段階・候補・facts の最大を 1 本の規則 S にする（AC09 の I3・I4）。
+  const view = factsOf(after), readDay = (text: string) => text.length > 40 || !ISO_TIME.test(text) ? Number.NaN : Date.parse(text), isToday = (at: number) => Number.isFinite(at) && dayKeyOf(at) === today;
+  const origin = readDay(view.originTimeRaw ?? candidate.source.reportDateTimeRaw); // P4-UQR-D-KEY=A: 40 字を超える・時差の無い時刻は行の鍵と食い違うので、今日の判定を通さない
+  const read = (value: SeismicIntensityValue | undefined): readonly [number, MaterialValue | null] => {
+    const bound = value == null ? null : boundIntensity(value), known = bound == null ? null : knownStage(bound);
+    return bound == null || bound.kind === "fromTo" || known == null ? [-1, null] : [known, bound]; };
+  const [candidateStage, candidateValue] = read(candidate.contribution.intensity?.maxInt), [factsStage, factsValue] = read(view.intensity?.maxInt), slot = countedIndex(base.counted).get(candidate.eventId);
+  if (visible(after) && (slot != null || isToday(candidate.source.origin === "recovery" ? readDay(view.originTimeRaw ?? "") : origin))) {
+    const known = slot == null ? -1 : base.counted[slot][1], top = Math.max(candidateStage, factsStage), stage = Math.max(known, top), higher = top > (base.maxInt == null ? -1 : knownStage(base.maxInt) ?? -1);
+    if (slot == null || higher || stage > known) {
       let pairs = base.counted;
-      if (found == null && pairs.length < COUNTED_LIMIT) pairs = withPairs([...pairs, [candidate.eventId, stage]], pairs, [candidate.eventId, stage], null);
-      else if (raised) pairs = withPairs(pairs.map((pair, index) => index === found ? [candidate.eventId, stage] as const : pair), pairs, null, null);
-      next = { ...base, count: found == null ? base.count + 1 : base.count, maxInt: higher ? boundValue(maxInt) : base.maxInt, counted: pairs };
+      if (slot == null && pairs.length < COUNTED_LIMIT) pairs = withPairs([...pairs, [candidate.eventId, stage]], pairs, [candidate.eventId, stage], null);
+      else if (slot != null && stage > known) pairs = withPairs(pairs.map((pair, index) => index === slot ? [candidate.eventId, stage] as const : pair), pairs, [candidate.eventId, stage], pairs[slot]);
+      next = { ...base, count: slot == null ? base.count + 1 : base.count, maxInt: higher ? (candidateStage >= factsStage ? candidateValue : factsValue) : base.maxInt, counted: pairs };
     }
   }
-  // recent は event の発生日（無ければ報の ReportDateTime）が受信日と同じときだけ、発生の新しい順に 9 行（P4-UQR-AC01）。
-  const view = factsOf(after);
-  // 発生時刻の文字列は報のまま（日付として読めなければ recent に入れない）。
-  const origin = ((text: string) => text.length > 40 || !ISO_TIME.test(text) ? Number.NaN : Date.parse(text))(view.originTimeRaw ?? candidate.source.reportDateTimeRaw); // P4-UQR-D-KEY=A: 40 字を超える・時差の無い時刻は行の鍵と食い違うので、今日の判定を通さない
-  if (Number.isFinite(origin) && dayKeyOf(origin) === today) {
+  // recent は event の発生日（無ければ報の ReportDateTime）が今日のときだけ、発生の新しい順に 9 行（P4-UQR-AC01）。全取消の印だけは日の判定の外で付ける（AC03 (3)）。
+  if (isToday(origin) || allCancelled(after)) {
     const found = next.recent.find((item) => item.eventId === candidate.eventId);
     const active = visible(after);
     if (active || found != null) {
@@ -476,7 +476,7 @@ function nextHistory(history: SeismicDailyHistory, candidate: EarthquakeCandidat
         originTimeRaw: boundTime(view.originTimeRaw), reportDateTimeRaw: boundTime(candidate.source.reportDateTimeRaw),
         hypocenterName: view.hypocenter?.name == null ? null : cut(view.hypocenter.name, 64),
         magnitude: boundValue(view.hypocenter?.magnitude ?? { kind: "missing" }), depth: boundValue(view.hypocenter?.depthKm ?? { kind: "missing" }), magnitudeDescription: view.hypocenter?.magnitudeDescription == null ? null : cut(view.hypocenter.magnitudeDescription, 32),
-        maxInt: boundIntensity(view.intensity?.maxInt ?? { kind: "missing" }), tsunamiComment: view.tsunamiCommentFamily == null || view.tsunamiCommentFamily === "VXSE51" || view.tsunamiComment?.text == null ? null : cut(view.tsunamiComment.text, 128), ...((codes: readonly string[]) => ({ strongest: codes.slice(0, 8), omittedStrongest: Math.max(0, codes.length - 8) }))(view.sources.length === 0 || view.sources.some((item) => item.family !== "VXSE51") || view.intensity == null || view.intensity.maxInt.kind === "fromTo" ? [] : view.intensity.items.flatMap((item) => item.level === "area" && item.code != null && /^\d{1,8}$/.test(item.code) && item.maxInt.kind !== "fromTo" && view.intensity != null && view.intensity.maxInt.kind !== "fromTo" && knownStage(item.maxInt) != null && knownStage(item.maxInt) === knownStage(view.intensity.maxInt) ? [item.code] : [])), ...((codes: readonly string[]) => ((kept: readonly string[]) => ({ tsunamiCodes: kept, omittedTsunamiCodes: codes.length - kept.length }))(codes.filter((code) => /^\d{4}$/.test(code)).slice(0, 4)))(view.tsunamiComment?.codes ?? []), cancelled: !active } // P4-UQR-AC02 (2): 公開事実の寄与の固定付加文のコード（4 桁の数字を 4 個まで、残りは件数）。P4-DW-AC09: 震度速報だけの行の最も強い地域のコード（8 個まで、残りは件数）
+        maxInt: boundIntensity(view.intensity?.maxInt ?? { kind: "missing" }), tsunamiComment: view.tsunamiCommentFamily == null || view.tsunamiCommentFamily === "VXSE51" || view.tsunamiComment?.text == null ? null : cut(view.tsunamiComment.text, 128), ...((codes: readonly string[]) => ({ strongest: codes.slice(0, 8), omittedStrongest: Math.max(0, codes.length - 8) }))(view.sources.length === 0 || view.sources.some((item) => item.family !== "VXSE51") || view.intensity == null || view.intensity.maxInt.kind === "fromTo" ? [] : view.intensity.items.flatMap((item) => item.level === "area" && item.code != null && /^\d{1,8}$/.test(item.code) && item.maxInt.kind !== "fromTo" && view.intensity != null && view.intensity.maxInt.kind !== "fromTo" && knownStage(item.maxInt) != null && knownStage(item.maxInt) === knownStage(view.intensity.maxInt) ? [item.code] : [])), ...((codes: readonly string[]) => ((kept: readonly string[]) => ({ tsunamiCodes: kept, omittedTsunamiCodes: codes.length - kept.length }))(codes.filter((code) => /^\d{4}$/.test(code)).slice(0, 4)))(view.tsunamiComment?.codes ?? []), overseas: newest(after, ["VXSE53"], () => true)?.title === "遠地地震に関する情報", cancelled: !active } // P4-UQR-AC02 (2): 公開事実の寄与の固定付加文のコード（4 桁の数字を 4 個まで、残りは件数）。P4-DW-AC09: 震度速報だけの行の最も強い地域のコード（8 個まで、残りは件数）
         : { ...found, cancelled: true };
       const sorted = [row, ...next.recent.filter((item) => item.eventId !== candidate.eventId)].sort(byRecent).slice(0, RECENT_LIMIT); if (found != null || sorted.includes(row)) next = { ...next, recent: sorted }; // P4-UQR-AC01 (3): 9 行に入らなかった新しい地震では当日履歴を作り替えない
     }
@@ -1338,7 +1338,7 @@ function receive(state: SeismicUnitState, input: Extract<SeismicInput, { kind: "
   const { candidate } = parsed;
   // P3-REC-AC12（C16 発注 4a）・P3-C7-N2: origin=recovery は候補の作成のときだけ owner から届く。意味を当てて intent を作らず（P3-REC-D-UNIT-ENTRANCE=A、
   // U-Q は H27 でも鳴らさない＝P3-REC-D-N2-RAISE=A。live と同じに作った intent は admit・refuse が外し、live なら置き換える古い pending だけを外す）、版が決まらなければ印を置かずに noChange で返す（owner がその結果を held にする、P3-REC-AC05 の (a)）。
-  // 当日の件数（Q-REC-PRECHECK-6 の N1、作者の裁定 2026-10-29 朝「数えない」）: 取り直しの報は counted に無い地震を発生時刻が今日のときだけ数え、一度数えたものは引かない（nextHistory。live は受信日のまま）。
+  // 当日の件数（Q-REC-PRECHECK-6 の N1、作者の裁定 2026-10-29 朝「数えない」）: 取り直しの報は counted に無い地震を発生時刻が今日のときだけ数え、一度数えたものは引かない（nextHistory。live は P4-UQR2-D-DAY で発生日の判定に改めた）。
   const basis = input.basis ?? "verified";
   const result = candidate.kind === "earthquake" ? receiveEarthquake(state, candidate, input.clock, basis) : receiveLongPeriod(state, candidate, input.clock, basis);
   // P3-QC-AC09: §13 の 4 か所の WARN を受けた報の結果に添える。
@@ -1595,17 +1595,17 @@ function recent(value: unknown): SeismicRecentQuake | null {
   const magnitude = materialValue(row?.magnitude), maxInt = intensityValue(row?.maxInt), depth = materialValue(row?.depth), listed: unknown = row?.strongest, listedCodes: unknown = row?.tsunamiCodes; // P4-DW-AC16 (2)・P4-UQR-AC02 (3): 足した欄も項目ごとに確かめる
   const strongest = Array.isArray(listed) && listed.length <= 8 ? listed.flatMap((code: unknown) => typeof code === "string" && /^\d{1,8}$/.test(code) ? [code] : []) : null; const tsunamiCodes = Array.isArray(listedCodes) && listedCodes.length <= 4 ? listedCodes.flatMap((code: unknown) => typeof code === "string" && /^\d{4}$/.test(code) ? [code] : []) : null; if (row == null || magnitude == null || maxInt == null || !isText(row.eventId) || !validEventId(row.eventId)
     || !textOrNull(row.originTimeRaw) || !textOrNull(row.reportDateTimeRaw) || !textOrNull(row.hypocenterName)
-    || typeof row.cancelled !== "boolean" || (row.originTimeRaw?.length ?? 0) > 40 || (row.reportDateTimeRaw?.length ?? 0) > 40
+    || typeof row.cancelled !== "boolean" || typeof row.overseas !== "boolean" || (row.originTimeRaw?.length ?? 0) > 40 || (row.reportDateTimeRaw?.length ?? 0) > 40
     || (row.hypocenterName?.length ?? 0) > 64 || !boundedValue(magnitude) || depth == null || !boundedValue(depth) || !textOrNull(row.magnitudeDescription) || (row.magnitudeDescription?.length ?? 0) > 32 || !textOrNull(row.tsunamiComment) || (row.tsunamiComment?.length ?? 0) > 128 || strongest == null || !Array.isArray(listed) || strongest.length !== listed.length || typeof row.omittedStrongest !== "number" || !Number.isSafeInteger(row.omittedStrongest) || row.omittedStrongest < 0 || tsunamiCodes == null || !Array.isArray(listedCodes) || tsunamiCodes.length !== listedCodes.length || typeof row.omittedTsunamiCodes !== "number" || !Number.isSafeInteger(row.omittedTsunamiCodes) || row.omittedTsunamiCodes < 0
     || !(maxInt.kind === "fromTo" ? boundedValue(maxInt.from) && boundedValue(maxInt.to) : boundedValue(maxInt))) return null;
   return { eventId: row.eventId, originTimeRaw: row.originTimeRaw, reportDateTimeRaw: row.reportDateTimeRaw,
-    hypocenterName: row.hypocenterName, magnitude, depth, magnitudeDescription: row.magnitudeDescription, maxInt, tsunamiComment: row.tsunamiComment, strongest, omittedStrongest: row.omittedStrongest, tsunamiCodes, omittedTsunamiCodes: row.omittedTsunamiCodes, cancelled: row.cancelled };
+    hypocenterName: row.hypocenterName, magnitude, depth, magnitudeDescription: row.magnitudeDescription, maxInt, tsunamiComment: row.tsunamiComment, strongest, omittedStrongest: row.omittedStrongest, tsunamiCodes, omittedTsunamiCodes: row.omittedTsunamiCodes, overseas: row.overseas, cancelled: row.cancelled };
 }
 // [EventID, 段階]。段階は I-U-Q.intensityScale の rank（0〜9 の整数、P3-QC-D-DAILY-MAX=A）。
 function pair(value: unknown): Counted[number] | null {
   if (!Array.isArray(value) || value.length !== 2) return null;
   const [eventId, stage]: readonly unknown[] = value;
-  return isText(eventId) && validEventId(eventId) && typeof stage === "number" && Number.isInteger(stage) && stage >= 0 && stage < STAGE_LABEL.length
+  return isText(eventId) && validEventId(eventId) && typeof stage === "number" && Number.isInteger(stage) && stage >= -1 && stage < STAGE_LABEL.length
     ? [eventId, stage] : null;
 }
 function history(value: unknown): SeismicDailyHistory | null {
@@ -1615,7 +1615,7 @@ function history(value: unknown): SeismicDailyHistory | null {
   const maxInt = row?.maxInt === null ? null : materialValue(row?.maxInt);
   if (row == null || pairs == null || rows == null || (row.maxInt !== null && (maxInt == null || !boundedValue(maxInt)))
     || !Number.isSafeInteger(row.count) || Number(row.count) < 0 || rows.length > RECENT_LIMIT || pairs.length > COUNTED_LIMIT
-    || !unique(pairs.map(([eventId]) => eventId)) || !unique(rows.map((item) => item.eventId)) || rows.some((item, at) => at > 0 && byRecent(rows[at - 1], item) >= 0) || !(row.dayKey === null || isText(row.dayKey) && /^\d{4}-\d{2}-\d{2}$/.test(row.dayKey)
+    || Number(row.count) < pairs.length || !unique(pairs.map(([eventId]) => eventId)) || !unique(rows.map((item) => item.eventId)) || rows.some((item, at) => at > 0 && byRecent(rows[at - 1], item) >= 0) || !(row.dayKey === null || isText(row.dayKey) && /^\d{4}-\d{2}-\d{2}$/.test(row.dayKey)
       && Number.isFinite(nextMidnight(row.dayKey)))) return null;
   return { dayKey: row.dayKey, count: Number(row.count), maxInt, counted: pairs, recent: rows };
 }
