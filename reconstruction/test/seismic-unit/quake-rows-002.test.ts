@@ -137,7 +137,9 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
     const id22 = "20261127120300";
     const first = feed(emptyState(), vxse53({ eventId: id22, at: D27("12:03"), origin: D27("12:02"), maxInt: "4" }));
     const cancelled = feed(first, vxse53({ eventId: id22, at: D27("12:05"), origin: D27("12:02"), serial: 2, infoType: "取消" }));
-    const again = feed(cancelled, vxse53({ eventId: id22, at: D27("12:06"), origin: D27("12:02"), serial: 3, infoType: "取消" }));
+    const againStep = receive(cancelled, decodeXml(vxse53({ eventId: id22, at: D27("12:06"), origin: D27("12:02"), serial: 3, infoType: "取消" }), "VXSE53"), clock(tick("12:06")));
+    const again = againStep.state;
+    expect(againStep.decisions.map((item) => item.decision)).toEqual(["changed"]); // 新しい取消は採用される
     expect(shape(cancelled)).toMatchObject({ count: 0, max: null, counted: [], rows: [[id22, true, false, 4]] });
     expect(shape(again)).toEqual(shape(cancelled));
     holds(again);
@@ -149,13 +151,17 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
       material: decodeXml(vxse53({ eventId: "20261126235800", at: D27("00:01"), origin: D26("23:58"), maxInt: "4" }), "VXSE53") }).state;
     expect(shape(unverified)).toEqual(shape(kept));
     holds(unverified);
-    // ヘルツの列: 報時刻が昨日 23:59:58・発生が今日 00:00:00 の報 → 同じ報時刻・ID の全取消 → 6 時間を過ぎた後の取消の再送でも、保存の世代と daily は動かない。
-    const idH = "20261127000000", sent = (state: SeismicUnitState, xml: string, ms: number) => receive(state, decodeXml(xml, "VXSE53"), clock(ms));
-    const h1 = sent(emptyState(), vxse53({ eventId: idH, at: "2026-11-26T23:59:58+09:00", origin: D27("00:00") }), Date.parse("2026-11-27T00:00:00+09:00")).state;
+    // ヘルツの列: 今日 23:59:59 に、報時刻が昨日 23:59:58（24 時間保持を既に過ぎている）・発生が今日 00:00:00 の報を受ける → 同じ報時刻・ID の全取消 → その再送。
+    // event は残らず（採用と同じ reduce で回収）、取消済みの行は再送で作り直されないので daily は同じ参照・保存の世代は進まない。
+    const idH = "20261127000000", edge = Date.parse("2026-11-27T23:59:59+09:00");
+    const sent = (state: SeismicUnitState, xml: string) => receive(state, decodeXml(xml, "VXSE53"), clock(edge));
+    const h1 = sent(emptyState(), vxse53({ eventId: idH, at: "2026-11-26T23:59:58+09:00", origin: D27("00:00") })).state;
+    expect(shape(h1)).toMatchObject({ count: 1, max: 4, rows: [[idH, false, false, 4]] });
     const cancelH = vxse53({ eventId: idH, at: "2026-11-26T23:59:58+09:00", origin: D27("00:00"), serial: 2, infoType: "取消" });
-    const h2 = sent(h1, cancelH, Date.parse("2026-11-27T00:00:01+09:00")).state, h3 = sent(h2, cancelH, Date.parse("2026-11-27T06:00:02+09:00"));
-    expect([h3.decisions[0]?.decision, h3.state.persistence.currentGeneration]).toEqual(["unchanged", h2.persistence.currentGeneration]);
-        expect(h3.state.daily.normal).toBe(h2.daily.normal);
+    const h2 = sent(h1, cancelH).state, h3 = sent(h2, cancelH);
+    expect(h2.earthquakes).toEqual([]);
+    expect(shape(h2)).toMatchObject({ count: 0, counted: [], rows: [[idH, true, false, 4]] });
+    expect([h3.state.daily.normal === h2.daily.normal, h3.state.persistence.currentGeneration]).toEqual([true, h2.persistence.currentGeneration]);
     holds(h2);
   }, 120_000);
 
@@ -195,9 +201,11 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
           controlDateTimeRaw: D27("13:00"), serialRaw: "1", infoTypeRaw: "発表" } }] });
     const target = decodeXml(vxse53({ eventId: "20261127130000", at: D27("13:00"), origin: D27("12:59"), maxInt: "3" }), "VXSE53");
     const outcome = (state: SeismicUnitState, deficit: number) => {
-      const roomy = receive({ ...state, earthquakes: [...state.earthquakes, pad(0)] }, target, clock(ms)).state;
-      const step = receive({ ...state, earthquakes: [...state.earthquakes, pad(limit + deficit - generation(roomy))] }, target, clock(ms));
-      return [step.decisions[0]?.decision, step.diagnostics.map((item) => item.reason)];
+      // 退去できる記録を入力から外し（守りの立つ pad だけを置く）、容量の拒否が byte の和だけで決まるようにする。
+      const bare = { ...state, earthquakes: [], intents: [] };
+      const roomy = receive({ ...bare, earthquakes: [pad(0)] }, target, clock(ms)).state;
+      const step = receive({ ...bare, earthquakes: [pad(limit + deficit - generation(roomy))] }, target, clock(ms));
+      return [step.decisions[0]?.decision, step.diagnostics.map((item) => item.reason), step.state.earthquakes.map((item) => item.eventId)];
     };
     for (const ids of [["20261127120000"], ["20261127120000", "20261127120100"]]) {
       let raised = emptyState();
@@ -210,7 +218,8 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
       const inside = [outcome(raised, 0), outcome(back.state, 0)], outside = [outcome(raised, 1), outcome(back.state, 1)];
       expect(inside[0]).toEqual(inside[1]);
       expect(outside[0]).toEqual(outside[1]);
-      expect(inside[0]).not.toEqual(outside[0]);
+      expect(inside[0]).toEqual(["changed", [], ["PAD", "20261127130000"]]); // 上限ちょうどは採用
+      expect(outside[0]).toEqual(["capacityExceeded", ["capacityRejected"], ["PAD"]]); // 1 byte 超えは容量の拒否（退去できる記録は無い）
     }
   }, 60_000);
 
