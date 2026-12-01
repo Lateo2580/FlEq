@@ -265,7 +265,7 @@ async function startDisplayServer(options: DisplayServerOptions) {
       if (urgent) return sendWire(snapshot);
       wireHeld = snapshot;
       wireHoldTimer ??= setTimeout(flushWire, 1_000).unref();
-    },
+    }, settleWire: (stopByMs?: number): Promise<void> => settleWireClients(wireClients, stopByMs), // P4-DCF-AC02: 閉じる前に送信が待ちの客の drain を期限まで待つ（host の closeServer が flushWire の後に待つ）
     flushWire, wireClientCount: () => wireClients.size, // flushWire は保留があれば公開し、無ければ何もしない（停止の完了の root が呼ぶ、P4-DC-AC04 (1)）
   };
 }
@@ -414,4 +414,27 @@ function serveWireDetail(detail: DetailPort, request: Pick<IncomingMessage, "url
     if (Buffer.byteLength(text) > WIRE_DETAIL_BYTES) return sendJson(response, 503, JSON.stringify({ streamId: parsed.streamId, kind: "error", reason: "responseTooLarge", revision: null }));
     sendJson(response, DETAIL_STATUS[answer.kind === "ok" ? "ok" : answer.reason], text);
   });
+}
+// P4-DCF-AC02・AC03・DLV-01: 閉じる前の待ち。呼ばれた時に blocked の客だけを、drain の後に blocked でなくなるか切れるまで待つ（期限は 2,000ms と stopByMs の早い方）。
+// 客は切らない（切るのは close と遅い客の timer）。最後に setImmediate を 1 回待つのは、書いた直後の同じ同期の処理の destroy で詰まっていない客にも届かないため。
+const SETTLE_MS = 2_000;
+async function settleWireClients(clients: ReadonlySet<WireClient>, stopByMs = Infinity): Promise<void> {
+  const blocked = [...clients].filter((client) => client.blocked);
+  // 偽の時計は小数の遅れを切り捨てるので切り上げる（serveDetail の期限と同じ）。待つ客が無いか期限が過ぎていれば timer を張らない。
+  const delay = Math.min(SETTLE_MS, Math.ceil(stopByMs - performance.now()));
+  if (blocked.length > 0 && delay > 0) await new Promise<void>((done) => {
+    let left = blocked.length;
+    const detach: (() => void)[] = [];
+    const finish = () => { clearTimeout(timer); for (const off of detach) off(); done(); };
+    const timer = setTimeout(finish, delay);
+    for (const client of blocked) {
+      const off = () => { client.response.off("drain", drained).off("close", gone); };
+      const gone = () => { off(); if (--left === 0) finish(); };
+      // openWire の drain の処理より後に登録するので、ここでは待ちの書き込みが済んでいる。また false なら次の drain まで待つ。
+      const drained = () => { if (!client.blocked) gone(); };
+      client.response.on("drain", drained).on("close", gone);
+      detach.push(off);
+    }
+  });
+  await new Promise<void>((done) => setImmediate(done));
 }

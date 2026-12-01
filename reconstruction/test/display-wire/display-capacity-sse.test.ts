@@ -317,3 +317,89 @@ describe("P4-DC-T05 contractBoundary: slow clients", () => {
     } finally { await t.close(); }
   });
 });
+
+// P4-DISPLAY-CLOSE-FLUSH-001 の T02（受入条件 P4-DCF-AC02、表 §1 の S4）・T03（契約境界 P4-DCF-AC03、表 §3）。閉じる前の settleWire。
+// http-sse が読む時計（node:perf_hooks の performance）を T03 で差し替える。import は既存の行を動かさないため describe の前に置く（宣言は巻き上がる）。
+import { performance } from "node:perf_hooks";
+describe("P4-DCF-T02・T03: settleWire before the close", () => {
+  it("P4-DCF-T02 (P4-DCF-AC02): a reading client receives the small snapshot that waited behind a 2 MB one", async () => {
+    const snapshot = await snapshots();
+    const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER });
+    // 本物の write の結果を記録するだけ（2 MB の write はどの OS の既定の highWaterMark でも false を返し、次の 1 通は待ちに入る）。
+    const results: boolean[] = [], write = ServerResponse.prototype.write;
+    vi.spyOn(ServerResponse.prototype, "write").mockImplementation(function (this: ServerResponse, ...args: Parameters<ServerResponse["write"]>) { const ok = write.apply(this, args); results.push(ok); return ok; });
+    let shut = false;
+    try {
+      const stream = await connect(server.port);
+      let text = "";
+      stream.setEncoding("utf8");
+      stream.on("data", (chunk: string) => { text += chunk; });
+      const closed = new Promise((done) => stream.on("close", done));
+      server.publishWire({ ...snapshot(1), streamId: "x".repeat(2_000_000) }, true);
+      server.publishWire(snapshot(2), true);
+      expect(results).toEqual([false]);
+      await server.settleWire();
+      await server.close();
+      shut = true;
+      await closed;
+      expect([...text.matchAll(/^id: (\d+)$/gm)].map((match) => Number(match[1]))).toEqual([1, 2]);
+    } finally {
+      if (!shut) await server.close();
+    }
+  });
+
+  it("P4-DCF-T03 (P4-DCF-AC03): waits for blocked clients until 2,000 ms or stopByMs, not past a passed limit, and ends early on their drain", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { opened, controlled, ids } = recordWrites();
+    const snapshot = await snapshots();
+    const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER });
+    const streams = [await connect(server.port), await connect(server.port)];
+    await turns(() => opened.length === 2);
+    const [slow, other] = opened;
+    // 偽の時計と同じだけ進める。
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const advance = (ms: number) => { vi.advanceTimersByTime(ms); now += ms; };
+    let ended = false, seen: number[] = [];
+    const settle = (stopByMs?: number) => { ended = false; void server.settleWire(stopByMs).then(() => { ended = true; seen = ids(slow); }); };
+    const still = async () => { for (let index = 0; index < 20; index++) await new Promise((resolve) => setImmediate(resolve)); return ended; };
+    try {
+      // (e) どの客も blocked でなければ、timer を張らず時計を進めずに終わる。
+      let timers = vi.getTimerCount();
+      settle();
+      await turns(() => ended);
+      expect([ended, vi.getTimerCount()]).toEqual([true, timers]);
+      controlled.add(slow);
+      server.publishWire(snapshot(1), true);
+      server.publishWire(snapshot(2), true);
+      // (a) 期限は 2,000ms。客は切らず、ほかの客は公開の版を書かれている。
+      settle();
+      advance(1_999);
+      expect(await still()).toBe(false);
+      advance(1);
+      await turns(() => ended);
+      expect([ended, slow.destroyed, ids(slow), ids(other)]).toEqual([true, false, [1], [1, 2]]);
+      // (b) stopByMs が 2,000ms より近ければ stopByMs まで。
+      settle(now + 500);
+      advance(499);
+      expect(await still()).toBe(false);
+      advance(1);
+      await turns(() => ended);
+      expect(ended).toBe(true);
+      // (d) 過ぎた stopByMs では timer を張らず時計を進めずに終わる。
+      timers = vi.getTimerCount();
+      settle(now - 1);
+      await turns(() => ended);
+      expect([ended, vi.getTimerCount()]).toEqual([true, timers]);
+      // (c) drain の後に blocked でなくなれば、期限の前に終わる。終わる前に待ちの版が書かれている。
+      settle();
+      controlled.delete(slow);
+      slow.emit("drain");
+      await turns(() => ended);
+      expect([ended, seen, slow.destroyed]).toEqual([true, [1, 2], false]);
+    } finally {
+      for (const stream of streams) stream.destroy();
+      await server.close();
+    }
+  });
+});

@@ -88,7 +88,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     if (config.observe == null) return;
     try { config.observe(observation); } catch { /* observer failure is the runner's to detect */ }
   };
-  let latestWire: DisplayWireSnapshot | null = null; // P4-DS-RET-02: 表示を閉じている間も持ち、開き直しで送る
+  let latestWire: DisplayWireSnapshot | null = null, stopBy = Infinity; // P4-DS-RET-02: 表示を閉じている間も持ち、開き直しで送る。stopBy は P4-DCF-D-STOP-CAP の停止の全体の上限（closeServer は起動の失敗から startRuntime の途中にも呼ばれるので、ここで宣言する）
   let server: Awaited<ReturnType<typeof startDisplayServer>> | null = null, latestSnapshot: DisplaySnapshot | null = null, latestWorker: DisplayWorkerView = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null }; const displayOptions = (port: number): Parameters<typeof startDisplayServer>[0] => ({
     host: config.displayBind ?? "127.0.0.1", port,
     worker: latestWorker,
@@ -514,7 +514,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     // The stop request is the origin of the overall shutdown limit; the cleanup runs beside shutdownRuntime, not before it.
     const requested = clock();
     walking.abort();
-    const requestedReal = performance.now();
+    const requestedReal = performance.now(); stopBy = requestedReal + STOP_LIMIT_MS; // P4-DCF-D-STOP-CAP: 停止の要求の後の表示の閉じる待ちは停止の全体の上限を越えない
     clearInterval(tickTimer);
     if (reconnectTimer != null) clearTimeout(reconnectTimer);
     process.off("SIGINT", stop);
@@ -603,7 +603,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     } };
   }
   // P3-CLI-AC16 (5): http-sse の close() は SSE の client だけを切る。keep-alive や読みかけの普通の接続も切らないと close が終わらない。
-  function closeServer(open: Awaited<ReturnType<typeof startDisplayServer>>): Promise<void> { open.flushWire();
+  async function closeServer(open: Awaited<ReturnType<typeof startDisplayServer>>): Promise<void> { open.flushWire(); await open.settleWire(Math.min(stopBy, root?.workerCloseByRealMs ?? Infinity)); // P4-DCF-AC01・AC03 (2): 送信が待ちの客の drain を待ってから切る。root は起動の失敗では未設定で、その時は worker の終了段も始まっていない
     const closing = open.close();
     open.server.closeAllConnections();
     return closing;

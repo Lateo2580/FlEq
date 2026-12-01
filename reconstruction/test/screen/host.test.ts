@@ -125,10 +125,11 @@ function request(port: number, path: string): Promise<{ status: number; body: st
 }
 
 type Received = { at: number; sequence: number; data: Record<string, unknown> };
-function listen(port: number): { events: Received[]; closed: () => boolean; destroy: () => void } {
+function listen(port: number): { events: Received[]; connected: () => boolean; closed: () => boolean; destroy: () => void } {
   const events: Received[] = [];
-  let closed = false, buffer = "";
+  let connected = false, closed = false, buffer = "";
   const call = get({ host: "127.0.0.1", port, path: "/api/display/wire/events", agent: false }, (response) => {
+    connected = true; // 応答の header を受けた（サーバーの客の組に入った後）
     response.setEncoding("utf8");
     response.on("data", (chunk: string) => {
       buffer += chunk;
@@ -143,7 +144,7 @@ function listen(port: number): { events: Received[]; closed: () => boolean; dest
   });
   call.on("error", () => { closed = true; });
   cleanups.push(() => { call.destroy(); });
-  return { events, closed: () => closed, destroy: () => call.destroy() };
+  return { events, connected: () => connected, closed: () => closed, destroy: () => call.destroy() };
 }
 // 次の公開を待つ。held は保留される通常の版（最初の 1 つ）、urgent は急ぎの版
 // content は、VPWS50 の気象の中身（内容版が 0 から進んだ版）を持つ公開だけを待つ
@@ -203,7 +204,7 @@ describe("P4-DS-T09 host の配線", () => {
     expect(second.events[0].sequence).toBeGreaterThanOrEqual(urgent.sequence);
   }, 60_000);
 
-  // サーバーが書いた版と、response を壊した時を順に記録する（client に届く前。書いた直後の destroy で届かないことは契約の残存）
+  // サーバーが書いた版と、response を壊した時を順に記録する（client に届く前。客が受けたかは listen の側で見る、P4-DCF-T01）
   function recordServerWrites() {
     const log: { kind: "write" | "destroy"; sequence: number; weather: string }[] = [];
     const write = ServerResponse.prototype.write, destroy = ServerResponse.prototype.destroy;
@@ -220,10 +221,11 @@ describe("P4-DS-T09 host の配線", () => {
     return log;
   }
 
-  it("(d) closeDisplay・停止・停止の完了の前の例外のどれでも、close の前に保留の分を含む 1 通が書かれる", async () => {
+  it("(d) P4-DCF-T01（P4-DCF-AC01）: closeDisplay・停止・停止の完了の前の例外のどれでも、close の前に保留の分を含む 1 通が書かれ、客は切断までにその最後の 1 通を受ける", async () => {
     for (const how of ["closeDisplay", "stop", "stopThrows"] as const) {
       const { host, sockets, port } = await boot();
       const wire = listen(port);
+      await until(wire.connected);
       const log = recordServerWrites();
       const start = wireCalls.list.length;
       sendHeld(sockets);
@@ -240,6 +242,9 @@ describe("P4-DS-T09 host の配線", () => {
       const lastWritten = log.slice(0, destroyed).filter((item) => item.kind === "write").at(-1);
       expect(Number(lastWritten?.weather), how).toBeGreaterThanOrEqual(Number(held.weather));
       expect(Number(held.weather), how).toBeGreaterThan(0);
+      // 客が切断までに受けた最後の完全な snapshot が、destroy の前にサーバーが最後に書いた版（P4-DCF-AC01）
+      await until(wire.closed);
+      expect(wire.events.at(-1)?.sequence, how).toBe(lastWritten?.sequence);
       vi.restoreAllMocks();
       while (cleanups.length > 0) await cleanups.pop()?.();
     }
