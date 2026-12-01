@@ -1,7 +1,8 @@
-# P4-DISPLAY-SHELL-002 の設計の表 r1（S0 の状態の改訂: 右の列を上げた状態・一部でもずらす）
+# P4-DISPLAY-SHELL-002 の設計の表 r2（S0 の状態の改訂: 右の列を上げた状態・一部でもずらす）
 
 - 起草: 2026-12-01 17:54（date の値。起草の子 r0）。基点 ef9839e20848ab92149a593c8c8b9db3bf131c8f（branch draft/p4-s0-002、main と同じ）。行番号と anchor はこの HEAD の値（r0 の commit 1c4c6da3 は契約の 2 file だけなので、src と試験の行は同じ）。baseOid は割り当てない（unassigned）。
-- r1: 2026-12-01 18:34。r0（1c4c6da3）へのレビュー 2 本（ヘルツ NO-GO、契約適合 条件付き GO）の指摘と統合担当の決め 3 件（FALLEN-COLUMN を作者の分岐に、NEW-RIGHT の推奨を C に、作者に出す分岐の reason の頭に場面）を当てた（対応は §12）。
+- r1: 2026-12-01 18:34。r0（1c4c6da3）へのレビュー 2 本（ヘルツ NO-GO、契約適合 条件付き GO）の指摘と統合担当の決め 3 件（2026-12-01 18:2x、r1 の起草の依頼。FALLEN-COLUMN を作者の分岐に、NEW-RIGHT の推奨を C に、作者に出す分岐の reason の頭に場面）を当てた（対応は §12）。
+- r2: 2026-12-01 18:52（r1 は e997801e）。レビュー 2 本（ヘルツ 条件付き GO・r0 の P2 4 件 ADDRESSED・新しい P1/P2 0、契約適合 条件付き GO・P2 1・P3 4）と、ヘルツが証拠不足に置いた列（§2.10）を当てた（対応は §12.2）。
 - 入力: 下調べ `2026-11-29-S0-改訂の下調べ.md`（repo 外、main 34584be2 で読んだ物。34584be2..ef9839e2 の差は reconstruction/contracts/p4-display-shell-tables.md の 1 行〔§12 の 18 の «»〕と spec の 3 行〔:729・:730・:740。§16 の中の「DS の中の不揃い」の項〕で、本契約の引く行に掛からない）、`2026-11-29-C0-S0の意味が変わる行.md`・`2026-11-29-C0-裁定の写しの台帳.md`（L-25・L-29〜L-33・L-40・L-111・L-112）・判断カード `2026-11-27-P4-C0-今日の地震の行の字.md`（どれも repo 外。「カード:n」はこの判断カードの n 行目）、表示設計 spec r5（docs/specs/reconstruction-display-design.md）の DS-LAYER-05〜07・09・13・15・17〜23・30・31・38・41〜44、DS-CLOCK-08。
 - 改める元: P4-DISPLAY-SHELL-001（以下 001。reconstruction/contracts/p4-display-shell.json・-tables.md・.types.ts）。001 の file は本契約で変えない（p4-shell-types.json が 001 の JSON の :575 と 001 の表の :455 を引く）。001 の字の改め方は §2.8 と §7。
 - 記号: 〔作〕は判断カードの「」の作者の字で裏の取れる所（「推奨で」の返事は問いの ★ に書いてあった字までを裏付ける）。〔統決〕は統合担当の決め、〔統読〕は統合担当の読み、〔起案〕は起草の子が置いた案（発注前点検で統合担当が確定する）。
@@ -11,7 +12,7 @@
 - 持ち方（P4-DS2-D-HOLD=甲、〔統決〕）: `ShellState` を `{ open; raised; rightRaised; eew }` にする。`raised` は左の列の上がったカードの id の組（今の形と同じく 1 枚ずつ）、`rightRaised` は右の列のカードを全部上げているか。
 - 押したとき: 右の列の暗いカード（ずれて出た所を含む）を押すと `rightRaised` を真にする。右の列の下がった緊急地震速報のカード（A〜C）を押すと偽にする。左の列は今のまま（暗いカードを押すと id を足し、下がった D〜F を押すとその under の id を外す。D〜F を押したときに右の列も戻すかは作者の未決 P4-DS2-D-FALLEN-COLUMN、仮は A＝戻さない）。
 - 描くとき: screenFrame は、今のページの左の列のカードのうち `raised` にある id と、`rightRaised` が真なら今のページの右の列のカードの id を全部、placeLayers に渡す。ページが送られても `rightRaised` は変わらないので、次のページの右の列のカードも全部上がる（DS-LAYER-42）。
-- 戻すとき: sync で緊急地震速報のカードの組が変われば、`raised` を空にし `rightRaised` を偽にし閉じる（DS-LAYER-21・42、D3）。組が同じでも、右の列のカード（slot の無い右の列のカード）が 0 枚になった sync で `rightRaised` を偽にする（P4-DS2-D-NEW-RIGHT の推奨 C、〔統決〕。作者の未決で、仮は C。sync に真偽 `rightCards` を 1 つ足す）。
+- 戻すとき: sync で緊急地震速報のカードの組が変われば、`raised` を空にし `rightRaised` を偽にし閉じる（DS-LAYER-21・42、D3）。組が同じでも、右の列のカード（slot の無い右の列のカード）が 0 枚になった sync で `rightRaised` を偽にする（P4-DS2-D-NEW-RIGHT の推奨 C、統合担当の決め 2026-12-01 18:2x、r1 の起草の依頼。作者の未決で、仮は C）。そのため sync に真偽 `rightCards` を足し、ShellState にも「最後に見た右の列のカードがあるか」`rightCards` を持ち、有無が変わった sync で新しい shell を返す（P4-DS2-D-EMPTY-SYNC=A の仮、〔起案〕。旧い frame への押下を止める）。
 - 列の知り方（P4-DS2-D-COLUMN-OF=A、〔起案〕）: `ShellPlacement` と `ShellDrawCard` に `column` を足す。型の行は今の行の中で足し、p4-shell-types.json の引く行（types.ts:74・frame.ts:120 ほか）の字を変えない。付け直しは 0。
 - 一部でもずらす（〔作〕2026-11-27 18:21・18:48）: placeLayers の列のカードは「元の矩形が覆い E と面で重なればずらす（shifted）」、「ずれていて上がっていなければ暗くする（dimmed）」に分ける。全体が入るかを見ない（今の layout.ts:60 の `covered` の条件を外す）。上がったカードは暗くしない（001 の AC06 (5) のまま）。
 - DS-LAYER-19 の式（下がった緊急地震速報のカードを、上がったカードの和に全体が入ればずらす）は残す（P4-DS2-D-L19-CODE=A、〔起案〕）。一部でもずらす形では当たらない（§0.1 の I6、§2.3 の算術）。
@@ -25,12 +26,12 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | # | 条件 | 支える条文 | 例外（名指し） |
 |---|---|---|---|
 | I1 | `raised` に入るのは、開いていない間に、今の state で組んだ frame の上で押した、暗い左の列のカードの id だけ。外れるのは、その id を under に持つ下がった左の列の緊急地震速報のカード（D〜F）を押したときと、組の変わる sync だけ | AC03 (2)(3)、AC04 | — |
-| I2 | `rightRaised` が真になるのは、開いていない間に、今の state で組んだ frame の上で暗い右の列のカードを押したときだけ。偽になるのは、下がった右の列の緊急地震速報のカード（A〜C）を押したとき、組の変わる sync、右の列のカードが 0 枚の sync（C）だけ（D〜F の押下で戻すかは P4-DS2-D-FALLEN-COLUMN、仮は戻さない）。ページの番号の変化・組が同じで右の列のカードがある sync・開く・閉じるでは変わらない | AC03 (2)(4)、AC04、DS-LAYER-41・42 | — |
+| I2 | `rightRaised` が真になるのは、開いていない間に、今の state で組んだ frame の上で暗い右の列のカードを押したときだけ。偽になるのは、下がった右の列の緊急地震速報のカード（A〜C）を押したとき、組の変わる sync、右の列のカードの有無が真から偽に変わる sync（NEW-RIGHT の仮 C）だけ（D〜F の押下で戻すかは P4-DS2-D-FALLEN-COLUMN、仮は戻さない）。ページの番号の変化・組と右の列のカードの有無が同じ sync・開く・閉じるでは変わらない | AC03 (2)(4)、AC04、DS-LAYER-41・42 | — |
 | I3 | 描く frame で、`rightRaised` が真で緊急地震速報のカードが 1 件以上なら、今のページの右の列のカードは全部最上層にあり、暗くない。偽なら右の列のカードは 1 枚も上がっていない | AC05 (1)、AC06 (3) | 緊急地震速報 0 件では `rightRaised` は真にならない（I2 の押せる暗いカードが無い。0 件へ減るのは組の変わる sync） |
 | I4 | 描く frame で、左の列のカードが上がっているのは、その id が `raised` にあり、今のページにあり、緊急地震速報の場所に面で重なるときだけ（D2、S4 の左の列の分） | AC05 (1)、AC06 (3) | — |
 | I5 | 下がった緊急地震速報のカードは状態に持たず、毎回、上がったカードの矩形と面で重なる場所から導く。下がったカードの under は 1 つの列のカードの id だけ（左の列のカードと場所の x は 40〜676、右の列は 1244〜1880 で、列をまたいで重ならない） | AC06 (2)(4)、001 の AC16 (2) | — |
 | I6 | 列のカードの位置は覆い E だけで決まり、上がっているかに依らない（ずれる ⇔ 元の矩形が覆い E と面で重なる）。上がっていない列のカードは、暗い ⇔ ずれている。上がったカードは暗くなく、ずれている（上がるカードは場所と面で重なり、場所は覆い E に入る）。下がった緊急地震速報のカードは 96px ずれない（DS-LAYER-19 の式は残すが、上がったカードは必ずずれているので、場所の端の 96px〔左 40〜136・右 1784〜1880〕を覆うカードが無い） | AC06 (1)(2)、DS-LAYER-20・31・30・19、spec:706「上がったカードは暗くしない」 | 001 の入力の条件（AC06 (10)）を破る入力。答えは定めない |
-| I7 | reduceShell は変えないとき同じ object を返す。press は frame.shell が今の state と同じ object のときだけ効く（R2） | AC03 (1)、001 の AC07 (0) | — |
+| I7 | reduceShell は変えないとき同じ object を返す。sync は、組か右の列のカードの有無（`rightCards`）か開いた状態が変わるときだけ新しい object を返す（EMPTY-SYNC の仮 A）。press は frame.shell が今の state と同じ object のときだけ効く（R2） | AC03 (1)、AC04、001 の AC07 (0) | — |
 
 - 守らない物（名指し）: 上がった右の列のカードの間（17px）に下がった緊急地震速報のカードが見えること（DS-LAYER-43、範囲の外。§3 の #11）。6 件の時計が左 620px・年月日つきのままであること（DS-CLOCK-08、範囲の外。§3 の #13・#14）。`raised` に今の snapshot に無いカードの id が残ること（S4、状態から消すのは S1・E0。費用は P4-DS2-RES-01 の r）。
 
@@ -38,7 +39,7 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 
 | 読む所 | file:行 | 今の振る舞い | 本契約で変わるか |
 |---|---|---|---|
-| ShellState | reconstruction/contracts/p4-display-shell.types.ts:51 «9fa799f775283c5b» | `{ open; raised; eew }`。:49 のコメント「raised は上がったカードの id（DS-LAYER-06・15）」 | :51 の行の中で `rightRaised: boolean` を足す。:49〜:50 のコメントを行の中で改める（raised は左の列だけ） |
+| ShellState | reconstruction/contracts/p4-display-shell.types.ts:51 «9fa799f775283c5b» | `{ open; raised; eew }`。:49 のコメント「raised は上がったカードの id（DS-LAYER-06・15）」 | :51 の行の中で `rightRaised: boolean` と `rightCards: boolean`（最後に見た右の列のカードがあるか、EMPTY-SYNC の仮 A）を足す。:49〜:50 のコメントを行の中で改める（raised は左の列だけ） |
 | ShellPlacement | reconstruction/contracts/p4-display-shell.types.ts:44 «c871966444ee320b» | column の欄が無い | :44 の行の中で `column: ShellColumn` を足す（:43 のコメントも行の中で） |
 | ShellDrawCard | reconstruction/contracts/p4-display-shell.types.ts:74 «e27ccad13c2858dc»・:75 | column の欄が無い。:74 は p4-shell-types.json が引く | :75（`mark` の行）の中で `column: ShellColumn` を足す。:74 の字は変えない |
 | ShellEvent の sync | reconstruction/contracts/p4-display-shell.types.ts:53・:54 | `{ kind: "sync"; eew; openable }` | :54 の行の中で `rightCards: boolean` を足す（:53 のコメントも行の中で。P4-DS2-D-NEW-RIGHT=C の仮） |
@@ -48,13 +49,13 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | 下がったカードのずらし | reconstruction/src/display/screen/layout.ts:72 «60506f7e3d46d3ed» | 上がったカードの和に全体が入ればずらす（DS-LAYER-19） | 変えない（P4-DS2-D-L19-CODE=A）。当たらない |
 | cover | reconstruction/src/display/screen/layout.ts:87 | 最上層の矩形と、最上層の緊急地震速報の場所どうしの間 | 変えない（DS-LAYER-43 は範囲の外） |
 | 置いた物の列 | reconstruction/src/display/screen/layout.ts:73・:79〜:85 | ShellPlacement に列を入れていない | 列のカードと上がったカードは card.column、緊急地震速報の場所（最上層も下がったものも）は slot.column、開いたカードは "left"（001 の AC06 (10) の入力の条件） |
-| sync | reconstruction/src/display/screen/layout.ts:277〜:278 | 組が違えば `{ open: false, raised: [], eew }`。組が同じで開いていて openable が偽なら閉じる | 組が違えば `rightRaised: false` も入れる。組が同じで `rightRaised` が真で `rightCards` が偽なら `rightRaised` を偽にする（新しい object。開いていて openable が偽なら同じ 1 回で閉じる） |
+| sync | reconstruction/src/display/screen/layout.ts:277〜:278 | 組が違えば `{ open: false, raised: [], eew }`。組が同じで開いていて openable が偽なら閉じる | 組が違えば `{ open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew }`。組が同じで `rightCards` が state と違えば、`rightCards` を替え、真から偽なら `rightRaised` も偽にした新しい object（開いていて openable が偽なら同じ 1 回で閉じる）（§2.6・§2.10） |
 | 下がったカードを押す | reconstruction/src/display/screen/layout.ts:289〜:291 | under の id を raised から外す（`target.under.includes` を raised の各 id で引く、O(r×\|under\|)） | 相手の column が "right" なら `rightRaised` を偽、"left" なら under を 1 度 Set にして raised から外す（O(r＋\|under\|)）（§2.4） |
 | 暗いカードを押す | reconstruction/src/display/screen/layout.ts:293 | その id を raised に足す（`includes` で O(r)） | 相手の column が "right" なら `rightRaised` を真、"left" なら今のまま |
 | sync の材料 | reconstruction/src/display/screen/frame.ts:34〜:37（:36） | 緊急地震速報のカードの id の組と、opened のあるカードがあるか | :36 の行の中で `rightCards: cards.some((card) => card.slot == null && card.column === "right")` を足す |
 | 今のページで絞る | reconstruction/src/display/screen/frame.ts:99〜:102 | `shell.raised` のうち今のページの列のカードにある id（S4） | 左の列のカードにある `raised` の id と、`rightRaised` なら右の列のカードの id 全部（:99・:102 の行の中） |
 | 描く 1 枚 | reconstruction/src/display/screen/frame.ts:120 «fbf09f62b14f5ba6»・:121 | placement から ShellDrawCard を作る。:120 は p4-shell-types.json が引く | :121 の行の中で `column: placement.column` を足す。:120 の字は変えない |
-| 初めの状態 | reconstruction/src/display/screen/main.ts:59 | `{ open: false, raised: [], eew: [] }` | 行の中で `rightRaised: false` を足す。:61 以降の行はずらさない |
+| 初めの状態 | reconstruction/src/display/screen/main.ts:59 | `{ open: false, raised: [], eew: [] }` | 行の中で `rightRaised: false, rightCards: false` を足す。:61 以降の行はずらさない |
 | sync を当てる所 | reconstruction/src/display/screen/main.ts:190・:260 | 描く前と snapshot を採るたび（合流しない）に shellSync を当てる | 変えない。0 枚の snapshot も合流せずに sync を受ける |
 | 押下の経路 | reconstruction/src/display/screen/main.ts:239〜:243 | reduceShell を呼ぶだけ | 変えない（smoke.mjs:54 の正規表現の差し替えが当たる字のまま） |
 | 右の列の割り | reconstruction/src/display/screen/layout.ts:257 «830b82167655bbee»〜:263 | 2 ページ以上の右の列で 1 枚だけのページは、そのカードを列いっぱい（40〜1040）にする | 変えない。§2.5 の例はこの割りで計算した |
@@ -99,7 +100,7 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 
 - 費用は §2.9。
 
-### 2.4 下がった D〜F を押したときに右の列も戻すか（P4-DS2-D-FALLEN-COLUMN、作者・未決。統合担当の決め 2026-12-01 で作者の分岐にした）
+### 2.4 下がった D〜F を押したときに右の列も戻すか（P4-DS2-D-FALLEN-COLUMN、作者・未決。統合担当の決め 2026-12-01 18:2x、r1 の起草の依頼で作者の分岐にした）
 
 場面: 10:00 に緊急地震速報 5 件（A・B・C は右の列、D・E は左の列）。10:01 に右の列の警報のカードを押すと、右の列のカードが全部上がり A・B が下がる。10:02 に左の列の津波のカードを押すと、津波のカードが上がり D・E が下がる。10:03 に D を読もうとして下がった D を押す。
 
@@ -127,21 +128,22 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 - A なら実装は §0 のまま（足す物は無い）。B なら placeLayers に「右の列が上がっている」の入力を足す改訂になる。
 - r0 の例（1 ページ目の警報のカード 40〜583）は今の割りでは出ない: そのページに右の列のカードが 1 枚だけなら layout.ts:257〜:263 で 40〜1040 に伸び、A・B・C が全部下がるので A と B を見分けられない（ヘルツの r0 の指摘）。
 
-### 2.6 右の列が上がっている間に右の列のカードが替わるとき（P4-DS2-D-NEW-RIGHT、作者・未決。推奨は C〔統合担当の決め 2026-12-01〕）
+### 2.6 右の列が上がっている間に右の列のカードが替わるとき（P4-DS2-D-NEW-RIGHT、作者・未決。推奨は C〔統合担当の決め 2026-12-01 18:2x、r1 の起草の依頼〕）
 
-場面 2（A と C を分ける場面。先に読む）: 10:00 に緊急地震速報 1 件（A、右の列の全部 40〜1040）と警報のカード 1 枚。10:01 に警報のカードを押すと、警報のカードが上がり A が下がる。10:03 に警報が全部解除されて右の列のカードが 0 枚になり、A は最上層へ戻る（重なる上がったカードが無い）。10:06 に同じ A が出ている間に新しい警報が届く。緊急地震速報のカードがいつまで出ているか（寿命、DS-OPEN-45）は E0 で決まっていないので、場面 2 の時間は仮の数。
-場面 1（A・C と B を分ける場面）: 10:01 の後、10:02 に同じ A が出ている間に別の府県の警報のカードが届き、右の列に 2 枚目が並ぶ。
+場面（時刻の順）: 10:00 に緊急地震速報 1 件（A、右の列の全部 40〜1040）と警報のカード 1 枚。10:01 に警報のカードを押すと、警報のカードが上がり A が下がる。10:02 に同じ A が出ている間に別の府県の警報のカードが届き、右の列に 2 枚目が並ぶ。10:03 に警報が全部解除されて右の列のカードが 0 枚になり、A は最上層へ戻る（重なる上がったカードが無い）。10:06 に同じ A が出ている間に新しい警報が届く。緊急地震速報のカードがいつまで出ているか（寿命、DS-OPEN-45）は E0 で決まっていないので、時間は仮の数。
 
-| 案 | 10:02・10:06 の画面 | 判断 |
-|---|---|---|
-| A | 10:02 は 2 枚目も上がった形で出る（A は下がったまま）。10:06 は新しい警報のカードが上がった形で出て、押していないのに A が下がる（右端の 96px だけになる。印も震度も入らない、DS-OPEN-69） | 採らない。DS-LAYER-42 の「戻るのは緊急地震速報のカードの組が変わるか、下がった緊急地震速報のカードを押したとき」の字のまま。上がった状態の長さは緊急地震速報の組の長さで上限がある |
-| B | 右の列のカードの組が替わったら（増えた・減った・入れ替わった）右の列を戻す。10:02 に 1 枚目も戻り、2 枚とも暗くずれて A の後ろに出る。10:06 も暗くずれて出る | 採らない。sync に右の列のカードの id の組を足し、状態に前の組を持つ |
-| ★C | 右の列のカードが 0 枚になったら戻す。10:02 は A と同じ（2 枚目も上がる）。10:06 は暗くずれて A の後ろに出る（A は最上層のまま） | 推奨（統合担当の決め 2026-12-01）。sync に「右の列のカードがあるか」の真偽を 1 つ足す |
+| 案 | 10:02 の画面 | 10:06 の画面 | 判断 |
+|---|---|---|---|
+| A | 2 枚目も上がった形で出る（A は下がったまま） | 新しい警報のカードが上がった形で出て、押していないのに A が下がる（右端の 96px だけになる。印も震度も入らない、DS-OPEN-69） | 採らない。DS-LAYER-42 の「戻るのは緊急地震速報のカードの組が変わるか、下がった緊急地震速報のカードを押したとき」の字のまま。上がった状態の長さは緊急地震速報の組の長さで上限がある |
+| B | 右の列のカードの組が替わったので右の列を戻し、2 枚とも暗くずれて A の後ろに出る（A は最上層） | 新しい警報のカードは暗くずれて A の後ろに出る（A は最上層のまま） | 採らない。sync に右の列のカードの id の組を足し、状態に前の組を持つ |
+| ★C | A と同じ（2 枚目も上がる） | 新しい警報のカードは暗くずれて A の後ろに出る（A は最上層のまま） | 推奨（統合担当の決め 2026-12-01 18:2x、r1 の起草の依頼）。sync に「右の列のカードがあるか」の真偽を 1 つ足す |
 
-- C の理由: A では右の列が 0 枚になった後に届いた警報のカードで、押していないのに緊急地震速報のカードが下がる（場面 2。ヘルツも成立を確かめた）。DS-LAYER-21 の理由（spec:707「無いと、新しく届いた緊急地震速報のカードが、前の操作で上げたカードや開いたカードの後ろに出る」）と同じ向きで、押していない間に緊急地震速報のカードを後ろへ回さない。
-- 反対側の材料: DS-LAYER-42 の字（作者の裁定 2026-11-28 11:02、★ はカード:573）は戻る条件を 2 つだけ書く。C はそこに 3 つ目を足すので、作者の字の改訂になる。統合担当が添えた理由「押した人は警報のページを続けて読みたいはず」（カード:582、〔統読〕）は、0 枚になった後には当たらない（読んでいたページが無い）。緊急地震速報のカードの寿命（DS-OPEN-45）が決まると、場面 2 が起きる長さが変わる。
-- C の形: (1) ShellEvent の sync に `rightCards: boolean`（集め方は screenFrame と同じ collect で、slot の無い右の列のカードが 1 枚以上あるか。frame.ts:36 の行の中）。(2) reduceShell の sync: 組が違えば今までどおり全部を戻す。組が同じで `rightRaised` が真で `rightCards` が偽なら、`rightRaised: false` の新しい object を返す（開いていて openable が偽なら同じ 1 回で閉じる）。真から偽にするだけで、偽から真にはしない。(3) 時点: main.ts は snapshot を採るたび（合流しない、main.ts:260）と描く前（main.ts:190）に sync を当てるので、0 枚の snapshot を採った時点で新しい shell になる。そこから次に描くまでの押下は、描いてある frame の shell が今の state と違うので R2 で効かない。
-- ヘルツが証拠不足に置いた列の答え（§3 の #19）: frame F（右の列 W が上がっている、`rightRaised` 真）を描いた後、(i) 0 枚の snapshot を採る → sync で `rightRaised` 偽の新しい shell S′ (ii) 描く前に F の上の W の所を押す → F.shell が S′ と違うので変えない (iii) 次に描く前に別の警報のカード X の snapshot を採る → 組は同じで `rightCards` 真、`rightRaised` は偽のまま（C は真にしない） (iv) 描くと X は暗く、ずれて A の後ろ。(i) より前に押していれば、F.shell が今の state と同じなので押下は効く（`rightRaised` は既に真なので同じ object）。
+- 10:02 の列で A・C と B が分かれ、10:06 の列で A と B・C が分かれる。
+- C の理由: A では右の列が 0 枚になった後に届いた警報のカードで、押していないのに緊急地震速報のカードが下がる（10:06。ヘルツ thread 01a230e4、2026-12-01 18:24 の r0 のレビュー で成立を確かめた）。DS-LAYER-21 の理由（spec:707「無いと、新しく届いた緊急地震速報のカードが、前の操作で上げたカードや開いたカードの後ろに出る」）と同じ向きで、押していない間に緊急地震速報のカードを後ろへ回さない。
+- 反対側の材料: DS-LAYER-42 の字（作者の裁定 2026-11-28 11:02、★ はカード:573）は戻る条件を 2 つだけ書く。C はそこに 3 つ目を足すので、作者の字の改訂になる（spec を改める行は §7.2 の 1）。統合担当が添えた理由「押した人は警報のページを続けて読みたいはず」（カード:582、〔統読〕）は、0 枚になった後には当たらない（読んでいたページが無い）。緊急地震速報のカードの寿命（DS-OPEN-45）が決まると、10:03〜10:06 の列が起きる長さが変わる。
+- C の形（EMPTY-SYNC=A の仮で書く。§2.10）: (1) ShellEvent の sync に `rightCards: boolean`（集め方は screenFrame と同じ collect で、slot の無い右の列のカードが 1 枚以上あるか。frame.ts:36 の行の中）。(2) ShellState に `rightCards`（最後に見た右の列のカードがあるか）を持つ。(3) reduceShell の sync: 組が違えば全部を戻す（`rightCards` は event の値）。組が同じで `rightCards` が state と違えば、`rightCards` を替え、真から偽のときは `rightRaised` も偽にした新しい object を返す（開いていて openable が偽なら同じ 1 回で閉じる）。偽から真では `rightRaised` を真にしない。どちらも同じなら同じ object。(4) 時点: main.ts は snapshot を採るたび（合流しない、main.ts:260）と描く前（main.ts:190）に sync を当てるので、0 枚の snapshot を採った時点で新しい shell になる。そこから次に描くまでの押下は、描いてある frame の shell が今の state と違うので R2 で効かない。
+- §3 の #19（ヘルツが r0 で証拠不足に置いた列、右の列が上がっている時）: frame F（右の列 W が上がっている、`rightRaised` 真）を描いた後、(i) 0 枚の snapshot を採る → sync で `rightRaised`・`rightCards` が偽の新しい shell S′ (ii) 描く前に F の上の W の所を押す → F.shell が S′ と違うので変えない (iii) 次に描く前に別の警報のカード X の snapshot を採る → `rightCards` が真の新しい shell、`rightRaised` は偽のまま (iv) 描くと X は暗く、ずれて A の後ろ。(i) より前に押していれば、F.shell が今の state と同じなので押下は効く（`rightRaised` は既に真なので同じ object）。
+- §3 の #20（ヘルツが r1 で証拠不足に置いた列、右の列が上がっていない時）は §2.10。
 
 ### 2.7 条文が無いが、今の決めの範囲で書ける所
 
@@ -164,11 +166,25 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 ### 2.9 費用（JSON の P4-DS2-RES-01）
 
 - 変数: n は今のページの列のカードの数（K 以下、001 の P4-DS-D-CARD-BOUND）。r は `state.raised` の長さ。|under| は押した下がったカードの under の長さ（n 以下）。
-- 描く 1 回（screenFrame）: 左の列のカードの id の Set を 1 回作り（O(n)）、`raised` を 1 回なめ（O(r)）、`rightRaised` なら右の列のカードを 1 回なめる（O(n)）。placeLayers に渡す raised は n 以下。合わせて O(n＋r)。placeLayers は 001 の P4-DS-RES-01 のまま（列のカードの照合から covered が外れて面の重なりだけになる）。
-- 押す 1 回（reduceShell）: 相手の探しは frame の cards（O(n)）。暗い左の列のカードは `raised` の重なりの確かめで O(r)。下がった左の列のカードは under を 1 度 Set にして `raised` を 1 回なめる（O(r＋|under|)。今の :290 の `target.under.includes` を各 id で引く形〔O(r×|under|)〕を改める）。右の列は真偽を替えるだけ（O(1)）。sync は組の比べ（6 まで）と真偽で O(1)、shellSync の `rightCards` は集めたカードを 1 回なめる（O(n)）。
+- 描く 1 回（screenFrame）のうち placeLayers に渡す raised の組み立て: 左の列のカードの id の Set を 1 回作り（O(n)）、`raised` を 1 回なめ（O(r)）、`rightRaised` なら右の列のカードを 1 回なめる（O(n)）。placeLayers に渡す raised は n 以下。この部分が O(n＋r)。screenFrame のほかの部分（集め・割り・placeLayers）は 001 の P4-DS-RES-01・RES-02 のまま（placeLayers は列のカードの照合から covered が外れて面の重なりだけになる）。
+- 押す 1 回（reduceShell）: 相手の探しは frame の cards（O(n)）。暗い左の列のカードは `raised` の重なりの確かめで O(r)。下がった左の列のカードは under を 1 度 Set にして `raised` を 1 回なめる（O(r＋|under|)。今の :290 の `target.under.includes` を各 id で引く形〔O(r×|under|)〕を改める）。右の列は真偽を替えるだけ（O(1)）。sync は組の比べ（6 まで）と真偽で O(1)。
+- shellSync 1 回: 全ページのカードを集めてなめる（今のページに限らない）。m を集めたカードの数（登録の max の和 K 以下、001 の P4-DS-D-CARD-BOUND）として O(m)。`rightCards` は同じなめ方に 1 つ条件を足すだけで、001 の shellSync（O(m)）の上限を変えない。
 - r の上限: r が増えるのは、開いていない間に、`raised` に無い id の暗い左の列のカードを人が押したときだけで、1 回の押下で 1 つまで。自動で増える列は無い（sync・ページの番号・snapshot は増やさない）。空になるのは組の変わる sync だけで、下がった D〜F の押下は under の id だけを外す。今の snapshot に無いカードの id も残る（S4、状態から消すのは S1・E0）。よって同じ緊急地震速報の組のまま、左の列のカードが替わるたびに押すと r は増え続け、上限は「その組の間に押した、違う id の左の列のカードの数」。組の長さは緊急地震速報のカードの寿命（DS-OPEN-45、E0 で未決）で決まる。上限の数は本契約では置かない（人の押下の数）。
 
-## 3. 組み合わせの表（下調べ §5 の 18 行と、r1 で足した #19。期待は本契約の後）
+### 2.10 右の列のカードの有無が変わった sync で新しい shell を返すか（P4-DS2-D-EMPTY-SYNC、〔起案〕。NEW-RIGHT=C のときだけ要る）
+
+場面（ヘルツが r1 で証拠不足に置いた列）: 10:00 に緊急地震速報 A と右の列の暗い警報のカード W を描いた frame F（`rightRaised` 偽、開いていない）。10:01 に同じ組のまま警報が全部解除された snapshot を採る（右の列 0 枚）。描く前に、画面に残っている F の W のずれて出た所を押す。描く前に新しい警報のカード X の snapshot を採る。
+
+| 案 | 形 | 10:01 の後の画面 | 判断 |
+|---|---|---|---|
+| ★A | ShellState に `rightCards`（最後に見た右の列のカードがあるか）を持ち、sync の `rightCards` が違えば新しい shell を返す（真から偽なら `rightRaised` も偽） | 0 枚の sync で新しい shell になり、F の上の押下は R2 で効かない。X は暗くずれて A の後ろに出る | 推奨。無いと、画面にもう無いカードの押下が、後から届いたカードを上げる |
+| B | r1 の形（`rightRaised` が真のときだけ偽にした新しい shell、ほかは同じ shell） | 0 枚の sync は `rightRaised` が偽なので同じ shell。F の上の W の押下は R2 を通り `rightRaised` が真になり、X が上がって出て A が下がる（押した W はもう無い） | 採らない |
+| C | 状態に持たず、`rightCards` が偽の sync では毎回新しい shell を返す | A と同じ | 採らない。右の列のカードが無い日（平常の日）は描くたび・snapshot ごとに新しい shell になり、I7（変えないときは同じ object）を破る |
+
+- A の費用: ShellState に真偽 1 つ。偽から真の sync でも新しい shell になるので、警報のカードが新しく届いた snapshot から次に描くまでの旧い frame への押下も効かない（その frame には右の列のカードが無い。左の列のカードの押下も次の描画まで効かない。組が変わる sync と同じ扱い）。
+- A で守る条件と表 §3 を照らし直した（〔起案〕の確かめ）: I1（raised は sync の有無の変化で変えない）、I3・I4・I5・I6（描く値は shell の `rightCards` を読まない）は変わらない。I2 は「有無が真から偽に変わる sync」と書いた。I7 は「有無が変わる sync でも新しい object」と書いた。表 §3 で答えが変わるのは #20 だけ（B なら X が上がる）。#4・#19 は B と同じ答え、#18 は組の変わる sync が先に全部を戻すので同じ。#15 は render が同じ now で sync と screenFrame を作るので同じ。
+
+## 3. 組み合わせの表（下調べ §5 の 18 行と、r1 で足した #19、r2 で足した #20。期待は本契約の後）
 
 「範囲の外」は §6 の物で、期待は今の配置のまま。「試験」は testMapping。
 
@@ -177,7 +193,7 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | 1 | 右の列を上げた後、S1 がページを送る | `rightRaised` は真のまま。新しいページの右の列のカードが全部上がる（1 ページ目に無かった W2 も上がる） | DS-LAYER-42〔作〕 | T03 (b) |
 | 2 | 1 の後、下がる緊急地震速報のカードの組が押さずに変わる（§2.5 の例: 1 ページ目は A・B、2 ページ目は A・B・C） | ページごとに上がったカードと重なる場所から決め直す（1 ページ目の C は最上層、2 ページ目の C は under が W2 で下がる） | P4-DS2-D-FALL-ON-PAGE（未決、推奨 A） | T03 (a)(b) |
 | 3 | 本文の無い形のカード（特別警報の小さいカード）が全ページに出る日に右の列を上げてページ送り | 全ページで、そのカードとほかの右の列のカードが全部上がる | DS-LAYER-42〔作〕 | T03 (a)(b)（S） |
-| 4 | 右の列が上がっている間に右の列のカードが入れ替わる・増える・0 枚になる（緊急地震速報の組は同じ） | 入れ替わる・増える（1 枚以上残る）: `rightRaised` は真のまま、新しいカードも上がって出る。0 枚の sync: `rightRaised` を偽にし、後から届いたカードは暗くずれて出る | P4-DS2-D-NEW-RIGHT（未決、推奨 C） | T02 (d) |
+| 4 | 右の列が上がっている間に右の列のカードが入れ替わる・増える・0 枚になる（緊急地震速報の組は同じ） | 入れ替わる・増える（1 枚以上残る）: `rightRaised` は真のまま、新しいカードも上がって出る（同じ shell）。0 枚の sync: `rightRaised`・`rightCards` を偽にした新しい shell、後から届いたカードは暗くずれて出る | P4-DS2-D-NEW-RIGHT（未決、推奨 C）、P4-DS2-D-EMPTY-SYNC（〔起案〕A） | T02 (d) |
 | 5 | ページが替わった後、描く前の押下 | 描いてある frame の矩形で相手を決める。右の列なら `rightRaised` が真になり新しいページに効く。左の列で足した id は新しいページに無ければ上がらない | P4-DS2-D-STALE-PAGE-PRESS〔統決〕の範囲 | — （今の R2 の試験〔001 の T12 (e)〕のまま） |
 | 6 | 左で津波を上げ、右も上げた後に、下がった D を押す／下がった A を押す | D: `raised` から津波だけを外し、`rightRaised` は真のまま（FALLEN-COLUMN の仮 A）。A: `rightRaised` を偽にし、`raised` は変えない | DS-LAYER-41〔作〕、P4-DS2-D-FALLEN-COLUMN（未決、推奨 A） | T02 (b) |
 | 7 | 右の列のカード 2 枚（1 枚目は A・B、2 枚目は C だけに重なる）を上げ、A を押す | 2 枚とも中間の層へ戻り、A・B・C が最上層へ戻る | DS-LAYER-41〔作〕 | T02 (b) |
@@ -192,7 +208,8 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | 16 | 一部だけ覆われた左の列のカード（4 件の時の今日の地震 315.5〜362 が D と重なる）を押して上げる | (136, …) へずれた位置のまま上がり、暗くない（DS-LAYER-18）。下がった D は x 40〜136 が見え、押せる | DS-LAYER-31・18〔作〕 | T01 |
 | 17 | 開いたカードに一部だけ覆われたカードを押す | そのカードは (136, …) へずれて暗い。押すと閉じるだけ | DS-LAYER-30〔作〕・09 | T01（位置）、001 の Q6・Q7（閉じる） |
 | 18 | {A} → {A,B} → {A} が描く前に届き、その間に右の列の押下 | 最初の変化で `raised` が空・`rightRaised` が偽になり、押下は R2 で効かない | 001 の AC16 (4)・AC07 (0) | T02 (c) |
-| 19 | 右の列が上がっている frame F を描いた後、0 枚の snapshot、描く前に F の上の旧いカードを押す、次に描く前に別のカード X の snapshot（§2.6 の (i)〜(iv)） | 0 枚の sync で `rightRaised` 偽の新しい shell。押下は R2 で効かない。X の sync では偽のまま。描くと X は暗くずれて出る | P4-DS2-D-NEW-RIGHT（未決、推奨 C）、001 の AC07 (0) | T02 (d) |
+| 19 | 右の列が上がっている frame F を描いた後、0 枚の snapshot、描く前に F の上の旧いカードを押す、次に描く前に別のカード X の snapshot（§2.6） | 0 枚の sync で `rightRaised` 偽の新しい shell。押下は R2 で効かない。X の sync では `rightCards` 真の新しい shell で `rightRaised` は偽のまま。描くと X は暗くずれて出る | P4-DS2-D-NEW-RIGHT（未決、推奨 C）、001 の AC07 (0) | T02 (d) |
+| 20 | 右の列が上がっていない frame F（A と暗い W）を描いた後、同じ組で 0 枚の snapshot、描く前に F の W のずれて出た所を押す、次に描く前に X の snapshot（§2.10） | 0 枚の sync で `rightCards` 偽の新しい shell。押下は R2 で効かず `rightRaised` は偽のまま。X は暗くずれて出る | P4-DS2-D-EMPTY-SYNC（〔起案〕A）、001 の AC07 (0) | T02 (d) |
 
 - 足した組（下調べに無かった組）: 右の列が上がっている間に右の列の暗いカードを押す組は作れない（I3 で右の列に暗いカードが無い）。答えは「変えない（同じ object）」と書く（AC03 (4)）。右の列の下がったカードを `rightRaised` が偽の時に押す組も作れない（I5 で右の列の下がったカードは右の列のカードが上がっている時だけ）。答えは「変えない」。
 
@@ -204,8 +221,8 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | 開いていない | press・下がった緊急地震速報のカードで column が "left"（D〜F） | `raised` から under の id を外す（under は 1 度 Set にする）。`rightRaised` は変えない（FALLEN-COLUMN の仮 A。B なら偽にもする） | 外し方の費用だけ |
 | 開いていない | press・暗い列のカードで column が "right"（ずれて出た所を含む） | `rightRaised` を真（真なら変えない） | 001 は id を raised に足す |
 | 開いていない | press・暗い列のカードで column が "left"（openable を含む） | `raised` に id を足す | 同じ |
-| どちらでも | sync・組が違う | `{ open: false, raised: [], rightRaised: false, eew }` | `rightRaised: false` が加わる |
-| どちらでも | sync・組が同じで `rightRaised` が真、`rightCards` が偽 | `rightRaised` を偽にした新しい object（開いていて openable が偽なら同じ 1 回で閉じる） | 新しい行（NEW-RIGHT の仮 C） |
+| どちらでも | sync・組が違う | `{ open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew }` | `rightRaised: false` と `rightCards` が加わる |
+| どちらでも | sync・組が同じで `rightCards` が state と違う | `rightCards` を替えた新しい object。真から偽なら `rightRaised` も偽（開いていて openable が偽なら同じ 1 回で閉じる） | 新しい行（NEW-RIGHT の仮 C、EMPTY-SYNC の仮 A） |
 | ほか | 001 の表 §5.2 のまま | — | — |
 
 ## 5. 最初に閉じたこと（下調べの「確かめられなかったこと」）
@@ -267,9 +284,9 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 
 ### 7.2 そのほか
 
-1. 表示設計 spec: 変えない（r5 の字のまま。DS-LAYER-19 の「条文は残す」も変えない）。
+1. 表示設計 spec: 推奨どおりの裁定でも変える行がある。裁定ごとに改める行（字は起草の子が開いて確かめた。配送で統合担当が行の中に書き足す）: NEW-RIGHT=C なら spec:779（DS-LAYER-42「戻るのは緊急地震速報のカードの組が変わるか、下がった緊急地震速報のカードを押したとき」に「右の列のカードが 0 枚になったとき」を足す）と spec:637（DS-LAYER-06 の「右の列は、ページが送られても上がったまま」に同じ条件を足す）。NEW-RIGHT=B なら同じ 2 行に「右の列のカードの組が替わったとき」。FALLEN-COLUMN=A なら spec:778（DS-LAYER-41「下がった緊急地震速報のカードを押すと、上がっていた右の列のカードが全部戻る」を右の列の下がったカード〔A〜C〕に限る字）と、同じ字を持つ spec:637（「下がった緊急地震速報のカードを押すと全部戻る」）。FALL-ON-PAGE=B なら spec:661（DS-LAYER-15「そのカードに重なっていた緊急地震速報のカードは、何枚でも全部、中間の層へ下がって暗くなる」に、右の列が上がっている間は重なるかに依らず A〜C を下げる字）。FALLEN-COLUMN=B・FALL-ON-PAGE=A・NEW-RIGHT=A は spec を変えない。DS-LAYER-19 の「条文は残す」は変えない。spec の行を改めたときの «» の付け直しは §7.3。
 2. X0（P4-PERSONA-WALK-TOOLS-003）の起草・実装: screenFrame に渡す ShellState は `{ open: false, raised: [], rightRaised: false, eew: [] }`。
-3. 作者の裁定が推奨と違えば: FALLEN-COLUMN=B は AC03 (2) と表 §4 の D〜F の行、FALL-ON-PAGE=B は AC05 (3) と placeLayers の入力、NEW-RIGHT=A は sync の `rightCards` と AC04 (2) を外し、NEW-RIGHT=B は sync に右の列のカードの id の組と状態に前の組を足す改訂になる。
+3. 作者の裁定が推奨と違えば（契約・実装・試験の側）: FALLEN-COLUMN=B は AC03 (2)・表 §4 の D〜F の行・I2、試験は T02 (b) の (60, 100) の期待（rightRaised も偽）。FALL-ON-PAGE=B は AC05 (3)・placeLayers の入力、試験は T03 (a)（1 ページ目の C も下がる）と (b)。NEW-RIGHT=A は sync の `rightCards`・ShellState の `rightCards`・AC02 (1)(3)・AC04 (2)・I2・I7・P4-DS2-D-EMPTY-SYNC を外し、試験は T02 (d) を外し、表 §8 の「sync の作り」「shellSync の期待」の 2 行と ShellState の字の `rightCards` を戻し、allowedPaths の types.ts:53・:54 と frame.ts:36 を外す。NEW-RIGHT=B は sync に右の列のカードの id の組と状態に前の組を足す改訂で、T02 (d) の期待（10:02 で戻る）と表 §8 の 2 行を改める。
 
 ### 7.3 «» の付け直し（配送の commit、統合担当）
 
@@ -279,6 +296,7 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
   - 計画:124 を引く «»: reconstruction/contracts/p4-uq-quake-rows-tables.md の :4 と reconstruction/contracts/p4-display-shell-tables.md の :488（どちらも表で、check-contract は照らさない。`git grep "p4-order-plan.md:124 «"` で 2 本。この 2 行は計画:124 の付け直しで字が変わるので、ここでは «» を付けない）。
   - 001 の表 :322（S4）を引く «»: 本契約の表 §2.7（照らさない。`git grep "p4-display-shell-tables.md:322 «"` で本契約の 1 本だけ）。
   - 001 の JSON の :575 は p4-shell-types.json:332 が、001 の表の :455 は p4-shell-types.json:372 が引くので、§7.1 の書き足しは :575・:455 の行に当てず、行を足さない。
+- §7.2 の 1 で spec の行を改めたときに付け直す «»（`git grep` で数えた）: spec:637 は 001 の JSON :557・:678（照らす）・001 の表 :141・:142・:282・:321・本契約の JSON の AC01・AC03 の evidenceRefs。spec:661 は 001 の JSON :565・:679（照らす）・001 の表 :142・:283・本契約の JSON の AC01・AC03・AC05。spec:778 は本契約の JSON の AC01〜AC03・AC05・AC07。spec:779 は本契約の JSON の AC01・AC02・AC04・AC05・AC07。どれも 001 の JSON の :575 は引かない。
 - 本契約の JSON は 001 の表の行も計画の行も引かない（evidenceRefs は spec・本契約の表・p4-shell-types.json の file だけ）。
 
 ## 8. 既存の試験で期待が変わる所（実装の前に分かっているもの）
@@ -294,14 +312,14 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | 001 T11 L11 の戻し | layers.test.ts:103〜:112 | `raised: ["warn"]` の状態で下がった A を押すと `raised` が空 | `rightRaised: true` の状態で押すと `rightRaised` が偽。placeLayers に渡す raised は ["warn"] のまま | 右の列は `rightRaised` で持つ | ◆ |
 | 001 T04 Q2 | reconstruction/test/screen/layers.test.ts:150 «e385ad696f69536c» | `{ ...state, raised: ["warn"] }` | `{ ...state, rightRaised: true }` | 右の列の暗いカード。DS-LAYER-41 | ◆ |
 | ST-T02 (カ) | reconstruction/test/screen/shell-types.test.ts:137 «46c59ef73e6d9660» | `raised: ["R"]`（右の列のカード）で slot の E が下がる | `rightRaised: true`（`raised: []`）で E が下がる。:138 の期待は同じ | `raised` は左の列の id だけで、右の列の id は screenFrame が渡さない | ◆ |
-| 001 T12 (a) | layers.test.ts:181・:185 | `{ open: false, raised: [], eew: ["A", "B"] }` | `rightRaised: false` が加わる。:181 の base は `rightRaised: true` にし、組の変わる sync で偽になることを見る | DS-LAYER-21・42 | ○ |
-| sync の作り | layers.test.ts:182 | `{ kind: "sync", eew, openable }` | `rightCards` を足す（既定は真。T02 (d) で偽を渡す） | 型の欄（NEW-RIGHT の仮 C） | ○ |
+| 001 T12 (a) | layers.test.ts:181・:185 | `{ open: false, raised: [], eew: ["A", "B"] }` | `rightRaised: false, rightCards: true` が加わる（:182 の既定）。:181 の base は `rightRaised: true, rightCards: true` にし、組の変わる sync で `rightRaised` が偽になることを見る | DS-LAYER-21・42 | ○ |
+| sync の作り | layers.test.ts:182 | `{ kind: "sync", eew, openable }` | `rightCards` を足す（既定は真。T12 の state の literal も `rightCards: true` にして、組の同じ sync が同じ object を返す期待〔:186・:188〕を保つ。T02 (d) で偽を渡す） | 型の欄（NEW-RIGHT の仮 C、EMPTY-SYNC の仮 A） | ○ |
 | shellSync の期待 | reconstruction/test/screen/frame.test.ts:75・:76・:80・:85 | `{ kind: "sync", eew, openable }` を toEqual | `rightCards: false` を足す（どの入力も右の列のカードが slot のカードだけか、unsupported） | 型の欄（NEW-RIGHT の仮 C） | ○ |
-| ShellState の字 | layers.test.ts:11・:104・:155・:162・:192・:198、frame.test.ts:15・:71、shell-types.test.ts:23・:128 | `{ open; raised; eew }` | `rightRaised: false` を足す（:104 は ◆ の行で `true`） | 型の欄 | ○ |
+| ShellState の字 | layers.test.ts:11・:104・:155・:162・:192・:198、frame.test.ts:15・:71、shell-types.test.ts:23・:128 | `{ open; raised; eew }` | `rightRaised: false` と `rightCards`（T12 の :181・:192・:198 は true、ほかは false）を足す（:104 は ◆ の行で `rightRaised: true`） | 型の欄 | ○ |
 
 - 期待の意味が変わる it は 7 本（◇ 4・◆ 3）。形だけの所は上の ○ の行。
 - 確かめた方法: layout.ts を esbuild で束ねた写しの :60 だけを `shifted = dimmed` に替えた使い捨ての file（.s0v2work/layout-r1.mjs、実装ではない）で、L5・L6・L7・L9・L12・L13 と T02 (b)・T03 (d) の placeLayers を走らせた（.s0v2work/verify-r1.mjs）。上の表の矩形・dimmed・shifted・under と、T02 (b) の (1850, 100)→A（under r1）・(60, 100)→D（under tsunami）、A を押した後の r1・r2 が中間の層で A・B・C が最上層、T03 (d) の H が (136, 40) で最上層・D が下がる、が全部同じだった。reduceShell の新しい分岐と試験そのものは、実装が無いので走らせていない（本契約の範囲は起草）。
-- 期待が変わらない所（確かめた）: L1〜L4・L11・L12・L14、Q1・Q3〜Q9（Q4・Q5 は L12 の設定した地域と津波が前から全体を覆われていてずれていた、Q7 の (700, 300) はずれた設定した地域〔136〜676〕の外）、T12 の (b)〜(e)、001 T06（:121 の shellSync は toMatchObject）・T10（smoke の T10-c1 は右の列のカード 1 枚なので、id で上げても全部上げても同じ。sync の欄は main.js の中で作られ smoke は見ない）、clockRect（範囲の外）。
+- 期待が変わらない所（確かめた）: L1〜L4・L11・L12・L14、Q1・Q3〜Q9（Q4・Q5 は L12 の設定した地域と津波が前から全体を覆われていてずれていた、Q7 の (700, 300) はずれた設定した地域〔136〜676〕の外）、T12 の (b)〜(e)、001 T06（:125 の shellSync は toMatchObject）・T10（smoke の T10-c1 は右の列のカード 1 枚なので、id で上げても全部上げても同じ。sync の欄は main.js の中で作られ smoke は見ない）、clockRect（範囲の外）。
 - L12（layers.test.ts:117）は上がった津波を dimmed 偽・shifted 真で見る。本契約の分け方（§2.3）と同じで変わらない。
 - screen-fixture.ts:16 の frameOf は placement を展開するので、`column` は試験の変更なしに ShellDrawCard へ入る。shell-types.test.ts と host.test.ts に cards や placement の object 全体を toEqual で比べる所は無い（grep）。
 
@@ -323,7 +341,8 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 |---|---|
 | ShellState の `rightRaised` | 右の列の上がった状態をページ送りの後も保てず、次のページの右の列のカードが中間の層へ戻る（DS-LAYER-42）。本文の無い形のカードだけが上がったままになる |
 | ShellPlacement・ShellDrawCard の `column` | reduceShell が押した相手の列を知れず、DS-LAYER-41 の右と左の違いを書けない（§2.2） |
-| ShellEvent の sync の `rightCards`（NEW-RIGHT=C の仮） | 右の列が 0 枚になった後に届いた警報のカードが上がった形で出て、押していないのに緊急地震速報のカードが下がる（§2.6 の場面 2） |
+| ShellEvent の sync の `rightCards`（NEW-RIGHT=C の仮） | 右の列が 0 枚になった後に届いた警報のカードが上がった形で出て、押していないのに緊急地震速報のカードが下がる（§2.6 の 10:06） |
+| ShellState の `rightCards`（EMPTY-SYNC=A の仮） | 0 枚の sync で shell が替わらず、画面にもう無いカードの押下が R2 を通り、後から届いたカードを上げる（§2.10、表 §3 の #20） |
 
 - 足さない物: ページの事象（ShellEvent）、下がったカードの組の状態、右の列のカードの組の状態（NEW-RIGHT=B のときだけ要る）、名前の箱の型。
 
@@ -356,3 +375,16 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | r0 の §5 の 2 の頭（下調べの 2 の答えの 1 文目）が字の置き換えで消えていた（r1 で見つけた） | 戻した |
 | §7.1 に sync の字が無かった（r1 の相談役の点検） | 001 の表 :101・:291・:299・:417、JSON :676 の (4)・:735 の (k) を足した |
 | §8 の数が手の算術だけだった（r1 の相談役の点検） | 使い捨ての写しで走らせて確かめた（§8 の末尾） |
+
+### 12.2 r1 → r2
+
+| 指摘（出どころ） | 対応 |
+|---|---|
+| §7.2 の 1 が「spec は変えない」なのに C は DS-LAYER-42 に 3 つ目の条件を足す（契約適合 P2） | §7.2 の 1 に裁定ごとに改める spec の行（:637・:661・:778・:779）を書き、§7.3 に付け直す «»、artifactRequirements の配送の手順に入れた |
+| shellSync の費用を今のページの n で書いていた（契約適合 P3・ヘルツ P3） | 全カードの m（K 以下）で O(m)。O(n＋r) は raised の組み立ての部分と書いた（§2.9、RES-01） |
+| publicFunctions の「形は変えない」（契約適合 P3） | sync の形が変わる口と書いた |
+| Q-DS2-AUTHOR の blocks の漏れ（契約適合 P3） | 仮の裁定に掛かる AC・I・試験・表 §8 の行・allowedPaths を全部入れ、§7.2 の 3 に試験の側の改めを挙げた |
+| NEW-RIGHT の reason の時刻の順と B の 10:06（契約適合 P3） | 時刻の順に並べ、表を 10:02 と 10:06 の 2 列にした |
+| 表 §8 の frame.test.ts の :121（契約適合 P3） | :125 に直した |
+| 右の列が上がっていない時の 0 枚の sync と旧い frame への押下（ヘルツの証拠不足） | P4-DS2-D-EMPTY-SYNC（〔起案〕、推奨 A）を足し、#20 を表 §3 に足した。A で I1〜I7 と表 §3 のほかの行を照らし直した（§2.10） |
+| 出どころの字（統合担当） | ヘルツの確かめに thread 01a230e4、統合担当の決め 2 件に「2026-12-01 18:2x、r1 の起草の依頼」 |
