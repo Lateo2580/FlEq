@@ -49,7 +49,7 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | ShellLayerInput | reconstruction/contracts/p4-display-shell.types.ts:42 | placeLayers の raised は id の組 | 変えない（ページの事象も足さない） |
 | ずらしと暗さ | reconstruction/src/display/screen/layout.ts:59〜:60 «7c7ab5c0182eecc4»（:60） | `dimmed = 覆い E と面で重なる`、`shifted = dimmed && covered(card.rect, cover)`（全体が入るときだけ）。上がったカードは :81 で dimmed を偽にして最上層へ | `shifted = 覆い E と面で重なる`、中間の層に残るカードの `dimmed = shifted`、上がったカードは `dimmed: false`（:81 のまま）（§2.3） |
 | 上がったカード | reconstruction/src/display/screen/layout.ts:66 | raised の id で、緊急地震速報の場所に面で重なるもの（D2） | 変えない（右の列では D2 は起きない、§2.1 の算術） |
-| 下がったカードのずらし | reconstruction/src/display/screen/layout.ts:74 «60506f7e3d46d3ed» | 上がったカードの和に全体が入ればずらす（DS-LAYER-19） | 変えない（P4-DS2-D-L19-CODE=A）。当たらない |
+| 下がったカードのずらし | reconstruction/src/display/screen/layout.ts:73 «60506f7e3d46d3ed» | 上がったカードの和に全体が入ればずらす（DS-LAYER-19） | 変えない（P4-DS2-D-L19-CODE=A）。当たらない |
 | 下がるカード | reconstruction/src/display/screen/layout.ts:69〜:75 | 緊急地震速報の場所のうち上がったカードと面で重なるもの。under は重なる上がったカード | 右の列の場所（A〜C）は、上がったカードに右の列のカードがあれば全部下げ、under は右の列の上がったカードの id 全部。左の列の場所は今のまま（§2.5、P4-DS2-D-RIGHT-FALL=A） |
 | cover | reconstruction/src/display/screen/layout.ts:87 | 最上層の矩形と、最上層の緊急地震速報の場所どうしの間 | 変えない（DS-LAYER-43 は範囲の外） |
 | 置いた物の列 | reconstruction/src/display/screen/layout.ts:73・:79〜:85 | ShellPlacement に列を入れていない | 列のカードと上がったカードは card.column、緊急地震速報の場所（最上層も下がったものも）は slot.column、開いたカードは "left"（001 の AC06 (10) の入力の条件） |
@@ -62,8 +62,8 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | 初めの状態 | reconstruction/src/display/screen/main.ts:59 | `{ open: false, raised: [], eew: [] }` | 行の中で `rightRaised: false, rightCards: false` を足す。:61 以降の行はずらさない |
 | sync を当てる所 | reconstruction/src/display/screen/main.ts:190・:260 | 描く前と snapshot を採るたび（合流しない）に shellSync を当てる | 変えない。0 枚の snapshot も合流せずに sync を受ける |
 | 押下の経路 | reconstruction/src/display/screen/main.ts:239〜:243 | reduceShell を呼ぶだけ | 変えない（smoke.mjs:54 の正規表現の差し替えが当たる字のまま） |
-| 右の列の割り | reconstruction/src/display/screen/layout.ts:259 «830b82167655bbee»〜:265 | 2 ページ以上の右の列で 1 枚だけのページは、そのカードを列いっぱい（40〜1040）にする | 変えない。§2.5 の例はこの割りで計算した |
-| 本文の無い形 | reconstruction/src/display/screen/layout.ts:125 «8a8a24e479f66f8b» | 全ページに同じ id で出る | 変えない。右の列が上がっている間は全ページで上がる（§3 の #3） |
+| 右の列の割り | reconstruction/src/display/screen/layout.ts:258 «830b82167655bbee»〜:264 | 2 ページ以上の右の列で 1 枚だけのページは、そのカードを列いっぱい（40〜1040）にする | 変えない。§2.5 の例はこの割りで計算した |
+| 本文の無い形 | reconstruction/src/display/screen/layout.ts:124 «8a8a24e479f66f8b» | 全ページに同じ id で出る | 変えない。右の列が上がっている間は全ページで上がる（§3 の #3） |
 
 - layout.ts を «» で引く契約は 0 件（`git grep` で reconstruction/contracts と docs/specs を見た）。layout.ts の中は行の数を変えてよい。表の layout.ts の «» は起草の時の行の字で、JSON は引かない。
 

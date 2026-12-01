@@ -64,7 +64,6 @@ function placeLayers(input: ShellLayerInput): ShellLayerResult {
   // 上がったカード: raised の id で、緊急地震速報の場所に面で重なるもの。重ならない id は上がっていない扱い（D2）
   const raisedIds = new Set(input.raised);
   const raised = placed.filter((item) => raisedIds.has(item.card.id) && eewRects.some((q) => overlaps(item.rect, q)));
-  const raisedRects = raised.map((item) => item.rect);
   // 下がった緊急地震速報のカード: 上がったカードの矩形と面で重なるものは何枚でも全部（DS-LAYER-15）。
   // 右の列のカードが上がっている間は、右の列の場所を重なるかに依らず全部下げ、under は右の列の上がったカード全部（P4-DS2-D-FALL-ON-PAGE=B、P4-DS2-D-RIGHT-FALL）
   const raisedRight = raised.filter((item) => item.card.column === "right");
