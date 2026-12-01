@@ -34,7 +34,10 @@ function recordWrites() {
   vi.spyOn(ServerResponse.prototype, "write").mockImplementation(function (this: ServerResponse, ...args: Parameters<ServerResponse["write"]>) {
     const [chunk] = args;
     if (typeof chunk === "string") written.set(this, [...written.get(this) ?? [], chunk]);
-    return controlled.has(this) ? false : write.apply(this, args);
+    if (controlled.has(this)) return false;
+    // 本物の write は呼ぶが結果は true にする（Windows の既定の highWaterMark 16 KiB で false を返し、試験の意図と別の blocked が立つため）。
+    write.apply(this, args);
+    return true;
   });
   // 書いた snapshot の id（heartbeat は数えない）。
   const ids = (response: ServerResponse) => (written.get(response) ?? []).flatMap((text) => /^event: snapshot\nid: (\d+)\n/.exec(text)?.[1] ?? []).map(Number);
