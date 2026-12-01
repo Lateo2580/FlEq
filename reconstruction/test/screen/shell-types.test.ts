@@ -20,7 +20,7 @@ const UNITS = { eew: "U-E", tsunami: "U-T", earthquake: "U-Q", weatherCurrent: "
 const live: ShellClientState = acceptSnapshot({ snapshot: null, unsupported: false, changed: [], detail: null }, JSON.stringify({ schemaVersion: "p4-display-wire-v3",
   streamId: "a", sequence: 1, semanticRevision: "s", current: Object.fromEntries(Object.entries(UNITS).map(([key, unit]) => [key, { unit, contentRevision: "r0" }])) }));
 const assets = (name: string): Readonly<Record<string, unknown>> => JSON.parse(readFileSync(join(__dirname, "../../assets/gis", name), "utf8"));
-const IDLE: ShellState = { open: false, raised: [], eew: [] };
+const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [] };
 const input = (extra: Partial<ShellFrameInput> = {}): ShellFrameInput =>
   ({ state: live, nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, ...extra });
 // source が呼ばれるたびに今の list を返す（snapshot ごとに替わるカードを表す）
@@ -125,7 +125,7 @@ describe("P4-ST-T02 screenFrame の行の id・束・token・inner", () => {
   it("(カ) 開いたカードは inner の番号のページ、閉じていれば列の割り、下がった slot のカードも inner から選べばキーを持つ", () => {
     const quake = card("Q", "left", { mayHide: true, inner: pages("q", 2), forms: [form(90, rows(2))], opened: { rect: rect(40, 145, 540, 717), rows: [row(50, "open")] } });
     list = [quake];
-    const opened = screenFrame(input({ shell: { open: true, raised: [], eew: [] }, innerPage: { Q: 1 } }));
+    const opened = screenFrame(input({ shell: { open: true, raised: [], rightRaised: false, rightCards: false, eew: [] }, innerPage: { Q: 1 } }));
     expect(find(opened, "Q")).toMatchObject({ layer: "top", rect: rect(40, 145, 540, 717) });
     expect(find(opened, "Q")?.rows.map((r) => textOf(r))).toEqual(["q2"]);
     expect(opened.innerPageCount.Q).toBe(2);
@@ -134,7 +134,7 @@ describe("P4-ST-T02 screenFrame の行の id・束・token・inner", () => {
     expect(Object.hasOwn(closed.innerPageCount, "Q")).toBe(false);
 
     list = [card("R", "right", { forms: [form(90, rows(3))] }), card("E", "right", { slot: 0, inner: pages("p", 2), forms: [form(100, [])] })];
-    const lowered = screenFrame(input({ shell: { open: false, raised: ["R"], eew: ["E"] } }));
+    const lowered = screenFrame(input({ shell: { open: false, raised: [], rightRaised: true, rightCards: true, eew: ["E"] } }));
     expect(find(lowered, "E")).toMatchObject({ layer: "middle", under: ["R"] });
     expect(find(lowered, "E")?.rows.map((r) => textOf(r))).toEqual(["p1"]);
     expect(lowered.innerPageCount.E).toBe(2);

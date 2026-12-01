@@ -56,7 +56,7 @@ function readViewport(): void {
 
 // ---- 状態 ----
 let client: ShellClientState = { snapshot: null, unsupported: false, changed: [], detail: null };
-let shell: ShellState = { open: false, raised: [], eew: [] };
+let shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [] };
 // ページの番号を替えるのは S1（自動のページ送り）。S0 は 0 のまま
 const page: Record<ShellColumn, number> = { left: 0, right: 0 };
 // カードの中のページの番号（カードの id → 番号）を替えるのも S1。今は空で、全部のカードが 1 ページ目（P4-ST-AC04 (1)）

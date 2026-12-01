@@ -5,14 +5,14 @@ import type { ShellCard, ShellCardEntry, ShellClientState, ShellDetail, ShellFra
 import { screenFrame, shellSync } from "../../src/display/screen/frame";
 import { clockText, formatJst } from "../../src/display/screen/time";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
-
+import { reduceShell } from "../../src/display/screen/layout";
 const registry = vi.hoisted(() => ({ list: [] as ShellCardEntry[] }));
 vi.mock("../../src/display/screen/cards", () => ({ get CARD_SOURCES() { return registry.list; } }));
 
 // 要約の形（delivery summary）の分野の包みを持つ snapshot
 const snapshot = { schemaVersion: "p4-display-wire-v3", streamId: "a", sequence: 1, current: { weatherCurrent: { unit: "U-W", contentRevision: "r", delivery: "summary", items: [] } } } as unknown as DisplayWireSnapshot;
 const live: ShellClientState = { snapshot, unsupported: false, changed: [], detail: null };
-const IDLE: ShellState = { open: false, raised: [], eew: [] };
+const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [] };
 const NOW = Date.UTC(2026, 10, 25, 12, 34);
 const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, ...extra });
 const use = (...sources: ShellCardEntry[]) => { registry.list = sources; };
@@ -68,21 +68,21 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     const slots = Array.from({ length: 7 }, (_, i) => card(`e${i}`, "right", { slot: i, forms: [form(100, [])] }));
     const quake = card("quake", "left", { mayHide: true, forms: [form(90, rows(2))], opened: { rect: rect(40, 145, 540, 717), rows: [row(50, "open")] } });
     use(cards(slots.slice(0, 2), 2), cards([quake]));
-    const frame = screenFrame(input(live, { shell: { open: true, raised: [], eew: ["e0", "e1"] } }));
+    const frame = screenFrame(input(live, { shell: { open: true, raised: [], rightRaised: false, rightCards: false, eew: ["e0", "e1"] } }));
     expect(frame.cards.map((item) => item.id)).toEqual(["quake", "e0", "e1"]);
     expect(frame.cards[0]).toMatchObject({ layer: "top", rect: rect(40, 145, 540, 717), openable: true });
     expect(find(frame, "e1")).toMatchObject({ layer: "top", rect: rect(1340, 548, 540, 492) });
-    expect(shellSync(live, NOW)).toEqual({ kind: "sync", eew: ["e0", "e1"], openable: true });
-    expect(shellSync({ ...live, unsupported: true }, NOW)).toEqual({ kind: "sync", eew: [], openable: false });
+    expect(shellSync(live, NOW)).toEqual({ kind: "sync", eew: ["e0", "e1"], openable: true, rightCards: false });
+    expect(shellSync({ ...live, unsupported: true }, NOW)).toEqual({ kind: "sync", eew: [], openable: false, rightCards: false });
 
     // 集める順が slot の逆でも slot の順に並べ、6 までしか数えない
     use(cards([...slots].reverse(), 7));
-    expect(shellSync(live, NOW)).toEqual({ kind: "sync", eew: ["e0", "e1", "e2", "e3", "e4", "e5"], openable: false });
+    expect(shellSync(live, NOW)).toEqual({ kind: "sync", eew: ["e0", "e1", "e2", "e3", "e4", "e5"], openable: false, rightCards: false });
     // max を越えた分は、slot のカードも opened のあるカードも使わない
     const extra = [card("a", "right", { slot: 0, forms: [form(100, [])] }), card("b", "right", { slot: 1, forms: [form(100, [])] }),
       card("c", "left", { slot: 2, forms: [form(100, [])], opened: { rect: rect(40, 145, 540, 717), rows: [] } })];
     use(cards(extra, 2));
-    expect(shellSync(live, NOW)).toEqual({ kind: "sync", eew: ["a", "b"], openable: false });
+    expect(shellSync(live, NOW)).toEqual({ kind: "sync", eew: ["a", "b"], openable: false, rightCards: false });
     use(cards(slots.slice(0, 2), 2), cards([quake]));
 
     use(cards(slots, 7));
@@ -152,5 +152,42 @@ describe("P4-DS-T07 formatJst・clockText", () => {
         expect(clockText(Date.UTC(2026, 0, 4, 15, 5))).toBe("2026/01/05 (Mon) 00:05");
       }
     } finally { if (original == null) delete process.env.TZ; else process.env.TZ = original; }
+  });
+});
+
+// P4-DS2-T03 受入条件（P4-DS2-AC05・AC02・AC01）: 右の列の上がった状態はページが送られても保ち、上がっている間は右の列の緊急地震速報のカードを全部下げる。左の列は raised の id。
+describe("P4-DS2-T03 screenFrame の右の列の上がった状態とページ", () => {
+  const slot = (id: string, i: number) => card(id, "right", { slot: i, forms: [form(100, [])] });
+  const S = card("S", "right", { place: 0, take: 0, forms: [form(90, [])] });
+  const W1 = card("W1", "right", { place: 1, take: 1, forms: [form(90, [row(200)])] });
+  const W2 = card("W2", "right", { place: 2, take: 2, forms: [form(90, [row(650)])] });
+  const at = (frame: ReturnType<typeof screenFrame>, layer: "top" | "middle") => frame.cards.filter((item) => item.layer === layer).map((item) => item.id);
+
+  it("(a)〜(d) 右の列のずれて出た所を押すと今のページの右の列が全部上がり A〜C が全部下がり、ページを送っても上がったまま、左の列は raised の id だけ", () => {
+    use(cards([slot("A", 0), slot("B", 1), slot("C", 2), S, W1, W2]));
+    const idle: ShellState = { ...IDLE, rightCards: true, eew: ["A", "B", "C"] };
+    const first = screenFrame(input(live, { shell: idle }));
+    expect([find(first, "S")?.rect, find(first, "W1")?.rect]).toEqual([rect(1244, 40, 540, 90), rect(1244, 147, 540, 335.5)]);
+    const up = reduceShell(idle, { kind: "press", frame: first, x: 1260, y: 300 });
+    expect(up).toEqual({ ...idle, rightRaised: true });
+
+    const page1 = screenFrame(input(live, { shell: up }));
+    expect(at(page1, "top")).toEqual(["S", "W1"]);
+    for (const id of ["S", "W1"]) expect(find(page1, id)).toMatchObject({ dimmed: false, column: "right" });
+    for (const id of ["A", "B", "C"]) expect(find(page1, id)).toMatchObject({ layer: "middle", under: ["S", "W1"] });
+
+    const page2 = screenFrame(input(live, { shell: up, page: { left: 0, right: 1 } }));
+    expect(find(page2, "W2")?.rect).toEqual(rect(1244, 147, 540, 785.5));
+    expect(at(page2, "top")).toEqual(["S", "W2"]);
+    for (const id of ["A", "B", "C"]) expect(find(page2, id)).toMatchObject({ layer: "middle", under: ["S", "W2"] });
+
+    expect(at(screenFrame(input(live, { shell: { ...idle, raised: ["S", "W1"] } })), "top")).toEqual(["A", "B", "C"]);
+
+    const H = card("H", "left", { forms: [form(90, [])] });
+    use(cards([slot("A", 0), slot("B", 1), slot("C", 2), slot("D", 3), S, H]));
+    const left = screenFrame(input(live, { shell: { ...idle, raised: ["H"], eew: ["A", "B", "C", "D"] } }));
+    expect(find(left, "H")).toMatchObject({ layer: "top", rect: rect(136, 40, 540, 90), dimmed: false, column: "left" });
+    expect(find(left, "D")).toMatchObject({ layer: "middle", under: ["H"] });
+    expect(find(left, "S")).toMatchObject({ layer: "middle", dimmed: true });
   });
 });

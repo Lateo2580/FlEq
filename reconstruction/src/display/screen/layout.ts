@@ -55,34 +55,36 @@ function placeLayers(input: ShellLayerInput): ShellLayerResult {
   const eewRects = eew.map((slot) => slot.rect);
   // 覆い E: 緊急地震速報のカード全部（最上層も下がったものも）の場所とその間、開いたカード（D1、DS-LAYER-20）
   const cover = [...eewRects, ...gapsBetween(eewRects), ...(open == null ? [] : [open.rect])];
+  // 一部でも覆い E と面で重なればずらす（DS-LAYER-31・30）。位置は上がっているかに依らず、暗くするのは上がっていないものだけ（P4-DS2-AC06 (1)）
   const placedOf = (card: ShellMiddle) => {
-    const dimmed = cover.some((q) => overlaps(card.rect, q));
-    const shifted = dimmed && covered(card.rect, cover);
-    return { dimmed, shifted, rect: shifted ? shiftOf(card.column, card.rect) : card.rect };
+    const shifted = cover.some((q) => overlaps(card.rect, q));
+    return { shifted, rect: shifted ? shiftOf(card.column, card.rect) : card.rect };
   };
   const placed = middle.map((card) => ({ card, ...placedOf(card) }));
   // 上がったカード: raised の id で、緊急地震速報の場所に面で重なるもの。重ならない id は上がっていない扱い（D2）
   const raisedIds = new Set(input.raised);
   const raised = placed.filter((item) => raisedIds.has(item.card.id) && eewRects.some((q) => overlaps(item.rect, q)));
   const raisedRects = raised.map((item) => item.rect);
-  // 下がった緊急地震速報のカード: 上がったカードの矩形と面で重なるものは何枚でも全部（DS-LAYER-15）
+  // 下がった緊急地震速報のカード: 上がったカードの矩形と面で重なるものは何枚でも全部（DS-LAYER-15）。
+  // 右の列のカードが上がっている間は、右の列の場所を重なるかに依らず全部下げ、under は右の列の上がったカード全部（P4-DS2-D-FALL-ON-PAGE=B、P4-DS2-D-RIGHT-FALL）
+  const raisedRight = raised.filter((item) => item.card.column === "right");
   const fallen = eew.flatMap((slot) => {
-    const under = raised.filter((item) => overlaps(slot.rect, item.rect));
+    const under = slot.column === "right" && raisedRight.length > 0 ? raisedRight : raised.filter((item) => overlaps(slot.rect, item.rect));
     if (under.length === 0) return [];
     const shifted = covered(slot.rect, under.map((item) => item.rect));
-    const out: ShellPlacement = { id: slot.id, layer: "middle", rect: shifted ? shiftOf(slot.column, slot.rect) : slot.rect, dimmed: true, shifted, under: under.map((item) => item.card.id) };
+    const out: ShellPlacement = { id: slot.id, layer: "middle", rect: shifted ? shiftOf(slot.column, slot.rect) : slot.rect, dimmed: true, shifted, under: under.map((item) => item.card.id), column: slot.column };
     return [out];
   });
   const fallenIds = new Set(fallen.map((item) => item.id));
   const topEew = eew.filter((slot) => !fallenIds.has(slot.id));
   const top: ShellPlacement[] = [
-    ...(open == null ? [] : [{ id: open.id, layer: "top" as const, rect: open.rect, dimmed: false, shifted: false, under: [] }]),
-    ...topEew.map((slot) => ({ id: slot.id, layer: "top" as const, rect: slot.rect, dimmed: false, shifted: false, under: [] })),
-    ...raised.map((item) => ({ id: item.card.id, layer: "top" as const, rect: item.rect, dimmed: false, shifted: item.shifted, under: [] })),
+    ...(open == null ? [] : [{ id: open.id, layer: "top" as const, rect: open.rect, dimmed: false, shifted: false, under: [], column: "left" as const }]),
+    ...topEew.map((slot) => ({ id: slot.id, layer: "top" as const, rect: slot.rect, dimmed: false, shifted: false, under: [], column: slot.column })),
+    ...raised.map((item) => ({ id: item.card.id, layer: "top" as const, rect: item.rect, dimmed: false, shifted: item.shifted, under: [], column: item.card.column })),
   ];
   const raisedSet = new Set(raised.map((item) => item.card.id));
   const columnCards: ShellPlacement[] = placed.filter((item) => !raisedSet.has(item.card.id))
-    .map((item) => ({ id: item.card.id, layer: "middle" as const, rect: item.rect, dimmed: item.dimmed, shifted: item.shifted, under: [] }));
+    .map((item) => ({ id: item.card.id, layer: "middle" as const, rect: item.rect, dimmed: item.shifted, shifted: item.shifted, under: [], column: item.card.column }));
   const topRects = topEew.map((slot) => slot.rect);
   return { top, middle: [...columnCards, ...fallen], cover: [...top.map((item) => item.rect), ...gapsBetween(topRects)] };
 }
@@ -274,8 +276,11 @@ const sameIds = (a: readonly string[], b: readonly string[]): boolean => a.lengt
 
 function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   if (event.kind === "sync") {
-    if (!sameIds(event.eew, state.eew)) return { open: false, raised: [], eew: event.eew };
-    return state.open && !event.openable ? { ...state, open: false } : state;
+    if (!sameIds(event.eew, state.eew)) return { open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew: event.eew };
+    const open = state.open && event.openable;
+    if (event.rightCards === state.rightCards) return open === state.open ? state : { ...state, open };
+    // 右の列のカードの有無が変われば新しい shell にして旧い frame への押下を止め、0 枚になれば右の列を戻す（P4-DS2-D-NEW-RIGHT=C、P4-DS2-D-EMPTY-SYNC=A）
+    return { ...state, open, rightCards: event.rightCards, rightRaised: event.rightCards && state.rightRaised };
   }
   // 描いた frame を組んだ時の状態と違えば効かない（R2、表 §5.2 の 1 行目）
   if (event.frame.shell !== state) return state;
@@ -286,10 +291,14 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   const target = cards.find((card) => card.layer === "top" && hit(card))
     ?? [...cards].reverse().find((card) => card.layer === "middle" && hit(card) && !cover.some((q) => contains(q, event.x, event.y)));
   if (target == null || target.layer === "top") return state;
+  // 右の列は列ごと上げ下げし、左の列は押した 1 枚（DS-LAYER-41）。下がったカードは押した場所の列だけを戻す（P4-DS2-D-FALLEN-COLUMN=A）
   if (target.under.length > 0) {
-    const raised = state.raised.filter((id) => !target.under.includes(id));
+    if (target.column === "right") return state.rightRaised ? { ...state, rightRaised: false } : state;
+    const under = new Set(target.under);
+    const raised = state.raised.filter((id) => !under.has(id));
     return raised.length === state.raised.length ? state : { ...state, raised };
   }
+  if (target.dimmed && target.column === "right") return state.rightRaised ? state : { ...state, rightRaised: true };
   if (target.dimmed) return state.raised.includes(target.id) ? state : { ...state, raised: [...state.raised, target.id] };
   if (target.openable && state.eew.length <= 3) return { ...state, open: true };
   return state;

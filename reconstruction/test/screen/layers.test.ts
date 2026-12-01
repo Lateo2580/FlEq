@@ -8,7 +8,7 @@ const eewOf = (ids: readonly string[]): ShellMiddle[] => {
   const slots = eewSlots(ids.length);
   return ids.map((id, i) => middle(id, slots[i].x < 1000 ? "left" : "right", slots[i]));
 };
-const NONE: ShellState = { open: false, raised: [], eew: [] };
+const NONE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [] };
 const home = middle("home", "left", rect(40, 40, 540, 258.5));
 const warn = middle("warn", "right", rect(1340, 40, 540, 543));
 const find = (result: ReturnType<typeof placeLayers>, id: string) => [...result.top, ...result.middle].find((item) => item.id === id);
@@ -62,50 +62,50 @@ describe("P4-DS-T02 eewSlots・clockRect・placeLayers L1〜L9", () => {
     expect(shape(l4)).toEqual({ ...topSlots(["A", "B", "C"]), warn: ["middle", true, true, rect(1244, 40, 540, 543)] });
   });
 
-  it("L5・L6: 4 件で設定した地域はずれ、一部だけ覆われた今日の地震・津波は暗いだけ", () => {
+  it("L5・L6: 4 件で設定した地域はずれ、一部だけ覆われた今日の地震・津波も暗くずれる", () => {
     const four = eewOf(["A", "B", "C", "D"]);
     const l5 = place({ eew: four, middle: [home, quake5, warn] });
     expect(l5.cover).toEqual([A, B, C, D, gapAB, gapBC]);
     expect(shape(l5)).toEqual({ ...topSlots(["A", "B", "C", "D"]), home: ["middle", true, true, rect(136, 40, 540, 258.5)],
-      quake: ["middle", true, false, quake5.rect], warn: ["middle", true, true, rect(1244, 40, 540, 543)] });
+      quake: ["middle", true, true, rect(136, 315.5, 540, 300)], warn: ["middle", true, true, rect(1244, 40, 540, 543)] });
     const l6 = place({ eew: four, middle: [home, tsunami] });
     expect(l6.cover).toEqual([A, B, C, D, gapAB, gapBC]);
-    expect(shape(l6)).toEqual({ ...topSlots(["A", "B", "C", "D"]), home: ["middle", true, true, rect(136, 40, 540, 258.5)], tsunami: ["middle", true, false, tsunami.rect] });
+    expect(shape(l6)).toEqual({ ...topSlots(["A", "B", "C", "D"]), home: ["middle", true, true, rect(136, 40, 540, 258.5)], tsunami: ["middle", true, true, rect(136, 315.5, 540, 322)] });
   });
 
-  it("L7: 5 件で cover に左の間 362〜379 も入り、設定した地域と津波はずれ、今日の地震は暗いだけ", () => {
+  it("L7: 5 件で cover に左の間 362〜379 も入り、設定した地域と津波はずれ、一部だけ覆われた今日の地震も暗くずれる", () => {
     const late = middle("quake", "left", rect(40, 654.5, 540, 288.5));
     const l7 = place({ eew: eewOf(["A", "B", "C", "D", "E"]), middle: [home, tsunami, late] });
     expect(l7.cover).toEqual([A, B, C, D, E, gapAB, gapBC, gapDE]);
     expect(shape(l7)).toEqual({ ...topSlots(["A", "B", "C", "D", "E"]), home: ["middle", true, true, rect(136, 40, 540, 258.5)],
-      tsunami: ["middle", true, true, rect(136, 315.5, 540, 322)], quake: ["middle", true, false, late.rect] });
+      tsunami: ["middle", true, true, rect(136, 315.5, 540, 322)], quake: ["middle", true, true, rect(136, 654.5, 540, 288.5)] });
   });
 
-  it("L9: 開いたカードは先頭の最上層で cover は開いたカードの矩形、重なった津波はずれ、設定した地域は暗いだけ", () => {
+  it("L9: 開いたカードは先頭の最上層で cover は開いたカードの矩形、重なった津波と、一部だけ重なった設定した地域は暗くずれる", () => {
     const open = rect(40, 145, 540, 717);
     const l9 = place({ open: { id: "open", rect: open }, middle: [home, tsunami] });
     expect(l9.cover).toEqual([open]);
-    expect(shape(l9)).toEqual({ open: ["top", false, false, open], home: ["middle", true, false, home.rect], tsunami: ["middle", true, true, rect(136, 315.5, 540, 322)] });
+    expect(shape(l9)).toEqual({ open: ["top", false, false, open], home: ["middle", true, true, rect(136, 40, 540, 258.5)], tsunami: ["middle", true, true, rect(136, 315.5, 540, 322)] });
     expect(l9.top[0].id).toBe("open");
   });
 });
 
 // T11 受入条件（P4-DS-AC16・AC06）: 上がったカードがある場面 L11〜L14 と、下がったカードを押して戻す動き。
 describe("P4-DS-T11 placeLayers L11〜L14", () => {
-  it("L11: 警報を上げると A・B は下がって暗く、ずれない。C は最上層のまま", () => {
+  it("L11: 警報を上げると、重ならない C も含めて A・B・C が全部下がって暗く、ずれない（FALL-ON-PAGE=B）", () => {
     const result = place({ eew: eewOf(["A", "B", "C"]), raised: ["warn"], middle: [warn] });
-    expect(result.top.map((item) => item.id)).toEqual(["C", "warn"]);
+    expect(result.top.map((item) => item.id)).toEqual(["warn"]);
     expect(find(result, "warn")).toMatchObject({ layer: "top", dimmed: false, rect: rect(1244, 40, 540, 543) });
-    expect(result.middle.map((item) => item.id)).toEqual(["A", "B"]);
-    for (const id of ["A", "B"]) expect(find(result, id)).toMatchObject({ layer: "middle", dimmed: true, shifted: false, under: ["warn"] });
+    expect(result.middle.map((item) => item.id)).toEqual(["A", "B", "C"]);
+    for (const id of ["A", "B", "C"]) expect(find(result, id)).toMatchObject({ layer: "middle", dimmed: true, shifted: false, under: ["warn"] });
   });
 
-  it("L11 の下がった A を押すと、A・B が最上層に戻り、警報は中間の層の (1244, …) に残る", () => {
-    const raised: ShellState = { open: false, raised: ["warn"], eew: ["A", "B", "C"] };
+  it("L11 の下がった A を押すと、右の列が戻って A・B・C が最上層に戻り、警報は中間の層の (1244, …) に残る", () => {
+    const raised: ShellState = { open: false, raised: [], rightRaised: true, rightCards: false, eew: ["A", "B", "C"] };
     const input = { eew: eewOf(["A", "B", "C"]), middle: [warn] };
     const frame = frameOf(raised, place({ ...input, raised: ["warn"] }));
     const next = reduceShell(raised, { kind: "press", frame, x: 1850, y: 100 });
-    expect(next.raised).toEqual([]);
+    expect(next).toEqual({ ...raised, rightRaised: false });
     const back = place({ ...input, raised: next.raised });
     expect(back.top.map((item) => item.id)).toEqual(["A", "B", "C"]);
     expect(find(back, "warn")).toMatchObject({ layer: "middle", dimmed: true, rect: rect(1244, 40, 540, 543) });
@@ -120,12 +120,12 @@ describe("P4-DS-T11 placeLayers L11〜L14", () => {
     expect(result.middle.map((item) => item.id)).toEqual(["home", "D", "E"]);
   });
 
-  it("L13: 今日の地震を上げると、全体が覆われた E は 96px ずれ、D は暗いだけ（文 4）", () => {
+  it("L13: 今日の地震を上げると (136, …) へずれて上がり、下がった D・E はどちらもずれない（DS-LAYER-19 は当たらない）", () => {
     const quake = middle("quake", "left", rect(40, 315.5, 540, 464.5));
     const result = place({ eew: eewOf(["A", "B", "C", "D", "E"]), raised: ["quake"], middle: [quake] });
-    expect(find(result, "quake")).toMatchObject({ layer: "top", dimmed: false, shifted: false, rect: rect(40, 315.5, 540, 464.5), under: [] });
+    expect(find(result, "quake")).toMatchObject({ layer: "top", dimmed: false, shifted: true, rect: rect(136, 315.5, 540, 464.5), under: [] });
     expect(find(result, "D")).toMatchObject({ layer: "middle", dimmed: true, shifted: false, under: ["quake"] });
-    expect(find(result, "E")).toMatchObject({ layer: "middle", dimmed: true, shifted: true, under: ["quake"], rect: rect(136, 379, 540, 322) });
+    expect(find(result, "E")).toMatchObject({ layer: "middle", dimmed: true, shifted: false, under: ["quake"], rect: rect(40, 379, 540, 322) });
   });
 
   it("L14: 緊急地震速報に重ならない上がったカードは、上がっていない扱い（D2）", () => {
@@ -147,19 +147,19 @@ describe("P4-DS-T04 reduceShell の press Q1〜Q9", () => {
     const state: ShellState = { ...NONE, eew: ["A", "B", "C"] };
     const frame = l4(state);
     expect(press(state, frame, 1500, 370)).toBe(state);
-    expect(press(state, frame, 1260, 300)).toEqual({ ...state, raised: ["warn"] });
+    expect(press(state, frame, 1260, 300)).toEqual({ ...state, rightRaised: true });
     expect(press(state, frame, 1500, 300)).toBe(state);
   });
 
   it("Q4・Q5: 下がった D は under を外し、暗い設定した地域は上がる", () => {
-    const state: ShellState = { open: false, raised: ["tsunami"], eew: ["A", "B", "C", "D", "E"] };
+    const state: ShellState = { open: false, raised: ["tsunami"], rightRaised: false, rightCards: false, eew: ["A", "B", "C", "D", "E"] };
     const frame = l12(state);
     expect(press(state, frame, 60, 100).raised).toEqual([]);
     expect(press(state, frame, 600, 100).raised).toEqual(["tsunami", "home"]);
   });
 
   it("Q6・Q7: 開いたカードの中は変えず、外は閉じる", () => {
-    const state: ShellState = { open: true, raised: [], eew: [] };
+    const state: ShellState = { open: true, raised: [], rightRaised: false, rightCards: false, eew: [] };
     const frame = frameOf(state, place({ open: { id: "open", rect: rect(40, 145, 540, 717) }, middle: [home, tsunami] }));
     expect(press(state, frame, 300, 500)).toBe(state);
     expect(press(state, frame, 700, 300)).toEqual({ ...state, open: false });
@@ -178,27 +178,69 @@ describe("P4-DS-T04 reduceShell の press Q1〜Q9", () => {
 
 // T12 受入条件（D3・DS-LAYER-22）: sync と、状態が変わった後の旧い frame への押下。
 describe("P4-DS-T12 sync", () => {
-  const base: ShellState = { open: true, raised: ["x"], eew: ["A"] };
-  const sync = (state: ShellState, eew: string[], openable = true) => reduceShell(state, { kind: "sync", eew, openable });
+  const base: ShellState = { open: true, raised: ["x"], rightRaised: true, rightCards: true, eew: ["A"] };
+  const sync = (state: ShellState, eew: string[], openable = true, rightCards = true) => reduceShell(state, { kind: "sync", eew, openable, rightCards });
 
   it("組が増えると raised を空にして閉じ、同じ組（並びだけ違う組を含む）は変えない", () => {
-    expect(sync(base, ["A", "B"])).toEqual({ open: false, raised: [], eew: ["A", "B"] });
+    expect(sync(base, ["A", "B"])).toEqual({ open: false, raised: [], rightRaised: false, rightCards: true, eew: ["A", "B"] });
     expect(sync(base, ["A"])).toBe(base);
     const two: ShellState = { ...base, eew: ["A", "B"] };
     expect(sync(two, ["B", "A"])).toBe(two);
   });
 
   it("描く前に {A,B}・{A} と届いても raised は空、組が同じで openable が偽なら閉じる", () => {
-    const state: ShellState = { open: false, raised: ["x"], eew: ["A"] };
+    const state: ShellState = { open: false, raised: ["x"], rightRaised: false, rightCards: true, eew: ["A"] };
     expect(sync(sync(state, ["A", "B"]), ["A"]).raised).toEqual([]);
     expect(sync(base, ["A"], false)).toEqual({ ...base, open: false });
   });
 
   it("状態が変わった後は、旧い frame への押下は効かない", () => {
-    const state: ShellState = { open: false, raised: ["x"], eew: ["A"] };
+    const state: ShellState = { open: false, raised: ["x"], rightRaised: false, rightCards: true, eew: ["A"] };
     const old = frameOf(state, place({ eew: eewOf(["A"]), middle: [warn] }));
     const changed = sync(state, ["A", "B"]);
     expect(reduceShell(changed, { kind: "press", frame: old, x: 1260, y: 300 })).toBe(changed);
     expect(sync(changed, ["A"]).raised).toEqual([]);
+  });
+});
+
+// P4-DS2-T02 受入条件（P4-DS2-AC03・AC04・AC01）: 右の列は列ごと上げ下げし、左の列の下がったカードでは右の列を戻さない。右の列のカードの有無が変わる sync。
+describe("P4-DS2-T02 reduceShell の列ごとの上げ下げと sync", () => {
+  const press = (shell: ShellState, frame: ShellFrame, x: number, y: number) => reduceShell(shell, { kind: "press", frame, x, y });
+  const sync = (state: ShellState, rightCards: boolean) => reduceShell(state, { kind: "sync", eew: state.eew, openable: true, rightCards });
+
+  it("(b) 右の列が上がると A・B・C が全部下がり under は右の列の上がったカード全部、A・C は右の列だけ、D は左の列だけを戻す（#6・#7）", () => {
+    const tsunami = middle("tsunami", "left", rect(40, 315.5, 540, 322));
+    const r1 = middle("r1", "right", rect(1340, 40, 540, 543)), r2 = middle("r2", "right", rect(1340, 740, 540, 250));
+    const input = { eew: eewOf(["A", "B", "C", "D", "E"]), middle: [home, tsunami, r1, r2] };
+    const state: ShellState = { open: false, raised: ["tsunami"], rightRaised: true, rightCards: true, eew: ["A", "B", "C", "D", "E"] };
+    const result = place({ ...input, raised: ["tsunami", "r1", "r2"] });
+    for (const id of ["A", "B", "C"]) expect(find(result, id)).toMatchObject({ layer: "middle", under: ["r1", "r2"], column: "right" });
+    for (const id of ["D", "E"]) expect(find(result, id)).toMatchObject({ layer: "middle", under: ["tsunami"], column: "left" });
+    const frame = frameOf(state, result);
+    const lowered = press(state, frame, 1850, 100);
+    expect(lowered).toEqual({ ...state, rightRaised: false });
+    const back = place({ ...input, raised: lowered.raised });
+    expect(back.top.map((item) => item.id)).toEqual(["A", "B", "C", "tsunami"]);
+    for (const id of ["r1", "r2"]) expect(find(back, id)).toMatchObject({ layer: "middle", dimmed: true });
+    expect(press(state, frame, 60, 100)).toEqual({ ...state, raised: [] });
+    expect(press(state, frame, 1850, 1000)).toEqual({ ...state, rightRaised: false });
+  });
+
+  it("(d) 組が同じで右の列のカードの有無が変わる sync は新しい shell を返し、0 枚なら右の列を戻し、旧い frame への押下は効かない（#4・#19・#20）", () => {
+    const one = { eew: eewOf(["A"]), middle: [warn] };
+    const up: ShellState = { open: false, raised: [], rightRaised: true, rightCards: true, eew: ["A"] };
+    const upFrame = frameOf(up, place({ ...one, raised: ["warn"] }));
+    expect(sync(up, true)).toBe(up);
+    const emptied = sync(up, false);
+    expect(emptied).toEqual({ ...up, rightRaised: false, rightCards: false });
+    expect(press(emptied, upFrame, 1260, 300)).toBe(emptied);
+    expect(sync(emptied, true)).toEqual({ ...up, rightRaised: false });
+
+    const idle: ShellState = { ...up, rightRaised: false };
+    const idleFrame = frameOf(idle, place(one));
+    expect(press(idle, idleFrame, 1260, 300)).toEqual(up);
+    const gone = sync(idle, false);
+    expect(gone).toEqual({ ...idle, rightCards: false });
+    expect(press(gone, idleFrame, 1260, 300)).toBe(gone);
   });
 });

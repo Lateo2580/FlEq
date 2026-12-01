@@ -33,7 +33,7 @@ const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
 
 function shellSync(state: ShellClientState, nowMs: number): ShellEvent {
   const { cards } = collect(state, nowMs);
-  return { kind: "sync", eew: slotCards(cards).map((card) => card.id), openable: cards.some((card) => card.opened != null) };
+  return { kind: "sync", eew: slotCards(cards).map((card) => card.id), openable: cards.some((card) => card.opened != null), rightCards: cards.some((card) => card.slot == null && card.column === "right") };
 }
 
 // ---- 割りの使い回し（AC08 (12)）: 列ごとに最後の 1 組。入力の全部が同じなら前の結果を返す。比べは行と字と束の数に比例 ----
@@ -96,10 +96,10 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     }
   }
 
-  const raisedIds = new Set(middle.map((card) => card.id));
+  const leftIds = new Set(middle.filter((card) => card.column === "left").map((card) => card.id)); // 左の列は今のページにある raised の id だけ（S4）、右の列は rightRaised なら今のページの全部（DS-LAYER-42）
   const layers = placeLayers({
     eew, open: opener?.opened == null ? null : { id: opener.id, rect: opener.opened.rect },
-    raised: shell.raised.filter((id) => raisedIds.has(id)), middle,
+    raised: [...shell.raised.filter((id) => leftIds.has(id)), ...(shell.rightRaised ? middle.filter((card) => card.column === "right").map((card) => card.id) : [])], middle,
   });
   const byId = new Map(cards.map((card) => [card.id, card] as const));
   const innerPageCount: [string, number][] = [];
@@ -118,7 +118,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
         : placement.id === opener?.id && opener?.opened != null ? opener.opened.rows
           : card?.forms[0] == null ? [] : [...card.forms[0].head, ...card.forms[0].body];
     return { id: placement.id, layer: placement.layer, rect: placement.rect, dimmed: placement.dimmed, shifted: placement.shifted,
-      openable: card?.opened != null, under: placement.under, rows, mark: slice?.mark ?? null, token: card?.token ?? null };
+      openable: card?.opened != null, under: placement.under, rows, mark: slice?.mark ?? null, token: card?.token ?? null, column: placement.column };
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const status = [...(state.unsupported ? [STATUS_UNSUPPORTED] : []), ...(state.detail?.status === "failed" ? [STATUS_DETAIL_FAILED] : [])];

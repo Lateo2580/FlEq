@@ -40,18 +40,18 @@ export type ShellTop = Readonly<{ id: string; rect: ShellRect }>;
 export type ShellMiddle = Readonly<{ id: string; column: ShellColumn; rect: ShellRect }>;
 // eew は緊急地震速報のカードの場所（場所の番号の順）、open は開いたカード（左の列の x の中で、緊急地震速報の場所と上がったカードに重ならない、DS-LAYER-23）、raised は上がったカードの id、middle は列のカードの割りの位置。
 export type ShellLayerInput = Readonly<{ eew: readonly ShellMiddle[]; open: ShellTop | null; raised: readonly string[]; middle: readonly ShellMiddle[] }>;
-// dimmed は暗い、shifted は中央寄りへ 96px ずらした（rect はずらした後）。under は下がった緊急地震速報のカードに重なる上がったカードの id（ほかは空）。
-export type ShellPlacement = Readonly<{ id: string; layer: "top" | "middle"; rect: ShellRect; dimmed: boolean; shifted: boolean; under: readonly string[] }>;
+// dimmed は暗い、shifted は中央寄りへ 96px ずらした（rect はずらした後）。under は下がった緊急地震速報のカードを下げた上がったカードの id（ほかは空）。column は押した相手の列を reduceShell が知るための列（開いたカードは "left"、P4-DS2-D-COLUMN-OF）。
+export type ShellPlacement = Readonly<{ id: string; layer: "top" | "middle"; rect: ShellRect; dimmed: boolean; shifted: boolean; under: readonly string[]; column: ShellColumn }>;
 // top は前から奥、middle は奥から手前（列のカード、その手前に下がった緊急地震速報のカード）の描く順。
 // cover は最上層のカードの矩形と、宣言値で上下に隣り合う最上層の緊急地震速報の場所の間（17px・16px）で、中間の層はこの中を描かない。
 export type ShellLayerResult = Readonly<{ top: readonly ShellPlacement[]; middle: readonly ShellPlacement[]; cover: readonly ShellRect[] }>;
 
-// 押したことで変わる状態。raised は上がったカードの id（DS-LAYER-06・15）、eew は最後に見た緊急地震速報のカードの id の組（DS-LAYER-21）。
-// 下がった緊急地震速報のカードは raised から導く（上がったカードに重なるもの）。
-export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; eew: readonly string[] }>;
+// 押したことで変わる状態。raised は左の列の上がったカードの id（DS-LAYER-06・15）、rightRaised は右の列のカードを全部上げているか（ページが送られても保つ、DS-LAYER-41・42）、rightCards は最後に見た右の列のカードがあるか（P4-DS2-D-EMPTY-SYNC）、eew は最後に見た緊急地震速報のカードの id の組（DS-LAYER-21）。
+// 下がった緊急地震速報のカードは状態に持たず導く（左の列の場所は上がったカードに重なるもの、右の列の場所は右の列が上がっていれば全部、P4-DS2-D-FALL-ON-PAGE）。
+export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[] }>;
 // reduceShell の事象。press はその時の frame と押した点（1920×1080 の座標。相手は点に描かれた一番手前の面）。
-// sync は snapshot を採るたびと描く前に当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列）と、開けるカードがあるか（shellSync が screenFrame と同じ集め方で作る）。
-export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }> | Readonly<{ kind: "sync"; eew: readonly string[]; openable: boolean }>;
+// sync は snapshot を採るたびと描く前に当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列）と、開けるカードがあるか、slot の無い右の列のカードがあるか（P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。
+export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }> | Readonly<{ kind: "sync"; eew: readonly string[]; openable: boolean; rightCards: boolean }>;
 
 export type ShellDomainKey = keyof DisplayWireSnapshot["current"];
 // 開いている詳細 1 件（D02）。refetch は対象分野の内容版か stream が変わったか、対象分野の unit が新しい snapshot に無いか、応答が 409 versionChanged だった。
@@ -67,12 +67,12 @@ export type ShellClientState = Readonly<{ snapshot: DisplayWireSnapshot | null; 
 export type ShellMapPaint = Readonly<{ layer: ShellAreaLayer; code: string; token: string }>;
 export type ShellMapMark = Readonly<{ id: string; lat: number; lon: number; token: string }>;
 // 描く 1 枚。frame の cards は最上層（前から奥、開いたカードは先頭）、続けて中間の層（奥から手前）の順。openable は押して開けるカード。
-// under は下がった緊急地震速報のカードだけが持つ、そのカードに重なる上がったカードの id（ほかは空）。
+// under は下がった緊急地震速報のカードだけが持つ、そのカードを下げた上がったカードの id（ほかは空）。column は placement の列（P4-DS2-D-COLUMN-OF）。
 // mark はそのカードに描くページの表示（text は「2/4」の字、dots は点を描くか、at は見出しの行か、カードの下端の最後の行か。DS-PAGE-11・14、DS-QROW-21）。
 export type ShellDrawMark = Readonly<{ text: string; page: number; pages: number; dots: boolean; at: "head" | "last" }>;
 export type ShellDrawCard = Readonly<{
   id: string; layer: "top" | "middle"; rect: ShellRect; dimmed: boolean; shifted: boolean; openable: boolean; under: readonly string[]; rows: readonly ShellRow[]; token: string | null;
-  mark: ShellDrawMark | null;
+  mark: ShellDrawMark | null; column: ShellColumn;
 }>;
 export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState }>;
 // DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は札の字の並び（unsupported の札、詳細が failed の札の順。AC10 (3)）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
