@@ -3,6 +3,7 @@
 - 起草: 2026-12-01 22:41（date の値。起草の子 r0）。基点 a5a32d40196b65cdcfc6c5e9dbfe659e9aff72cc（main と同じ）。行番号と anchor はこの HEAD の値。baseOid は割り当てない（unassigned）。
 - r1: 2026-12-01 23:04。r0（951449ce、契約の 2 file だけなので src と試験の行は a5a32d40 と同じ）へのレビュー 2 本（ヘルツ 条件付き GO、契約適合 条件付き GO）を当てた（対応は §11）。判断カードの行は親がカードに裁定の行を足した後の番号（r0 から +2）。
 - r2: 2026-12-01 23:13。r1（ff9d45f0）へのレビュー（契約適合 GO、ヘルツ thread 01a231e0 条件付き GO の P2 1・P3 1）を当てた（対応は §11）。
+- 発注前点検（2026-12-01 23:1x）: 統合担当の起草案 4 本（LIMIT・STOP-CAP・PLACE・PATHS）を推奨どおりの案 A で確定した（レビュー〔ヘルツ Astra high thread 01a231e0 の r2 GO、契約適合の r1 GO〕の後、JSON の Q-DCF-PRECHECK）。baseOid は 6bc51a1e58e3bc293d649391bf46b4df1390e731（r2 が main に入った commit。a5a32d40 からの差は本契約の 2 file だけで、src と試験の行は同じ）。下の〔起案〕は確定した 4 本の出どころの印として残す。
 - 改める元: P4-DISPLAY-CAPACITY-001（以下 B1）の AC04 (7) の残存と、P4-DISPLAY-SHELL-001（以下 S0）の AC02 (6) の残存の字。どちらの file も本契約では変えない（配送で統合担当が当てる、§6）。
 - 材料: 判断カード `2026-12-01-表示を止めるときの最後の1通.md`（repo 外。「カード:n」はその n 行目）。子 close-probe の実走（Mac の loopback、補助の script は repo の外の final-msg.cjs・big-final.cjs・big-final2.cjs・hwm.cjs・tick.cjs。起草の子は script を読んだが走らせていない）。
 - 記号: 〔作〕は作者の「」の字で裏の取れる所、〔起案〕は起草の子が置いた案（発注前点検で統合担当が確定する）。

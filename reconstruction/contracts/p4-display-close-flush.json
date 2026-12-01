@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a5a32d40196b65cdcfc6c5e9dbfe659e9aff72cc",
-    "sha256": "c2e9121075314aa1f952d1ad7ee37ff47d5df756ae3f927d4eda132bcd5937db",
+    "sha256": "ee7cf5275cee8f0f13a0f062a828733d9775f3bc9d56b379379545fa3af5732e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -27,8 +27,8 @@
         "C": "4,000ms",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（発注前点検で統合担当が確定する）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-01 23:1x の発注前点検。レビュー〔ヘルツ Astra high thread 01a231e0 の r2 GO、契約適合の r1 GO〕の後）",
+        "ruling": "A",
         "reason": "表 §2.2。上の制約: 遅い客を切る SLOW_CLIENT_MS 5,000ms（http-sse.ts:24。カード:55 の §3 の字、推奨の字の外）より短く、REPL の command の期限 COMMAND_DEADLINE_MS 5,000ms（repl.ts:14）の中で display close が答えられ、停止では worker の終了段の期限（段の開始から 5 秒、shared-runtime.ts:187、spec:889 の終了処理 5 秒）も越えない（P4-DCF-D-STOP-CAP）。下の制約: 読み続けている客の待ちは子の実走で 0.1〜2.0ms（Mac の loopback）。Pi は測っていない。A はカード:34 の例。B は Pi の余りを半分にする。C は REPL の 5 秒の期限に近い"
       },
       {
@@ -39,8 +39,8 @@
         "C": "停止の上限を置かない（いつも 2,000ms）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（発注前点検で統合担当が確定する）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-01 23:1x の発注前点検。レビュー〔ヘルツ Astra high thread 01a231e0 の r2 GO、契約適合の r1 GO〕の後）",
+        "ruling": "A",
         "reason": "表 §2.3。停止の finally の close には期限が 2 つ掛かる。(1) 停止の全体 30 秒（host.ts:32 の STOP_LIMIT_MS、spec:889。カード:55〔§3 の字、推奨の字の外〕と統合担当の起草の依頼も同じ制約を書いた） (2) worker の終了段の期限: shared-runtime.ts:187 が段の開始＋5 秒と全体の期限の早い方にし、composition-root.ts:1715 がそれを実時間の workerCloseBy にする。host.ts:532 の until（root.workerCloseByRealMs ?? requestedReal + STOP_LIMIT_MS）はこの段の期限。段の中の要約の保存（composition-root.ts:1741）だけで段の 5 秒を使い切れる（review-regressions.test.ts:680〜:686）。その後に :1786・:992 で完了の版を公開し、host.ts:534 で until まで owner を待ち、:536 で閉じる。r0 の上限（停止の要求＋30 秒だけ）では、使い切った段にさらに最大 2 秒を足す。r1 の A（:532 で stopBy を短くする形）では、既に始まった settle の期限は短くならない（r1 へのヘルツ thread 01a231e0 の場面: 段の期限 t=5・全体 t=30。t=4.8 に接続した客の最初の write が false で blocked〔http-sse.ts:355・:328〜:331、切断の予定 t=9.8〕。t=4.9 に並行の closeDisplay が :633〜:638・:606 を通り、stopBy=30 で settle の期限は t=6.9。t=5 に保存が期限切れで :532 が stopBy を 5 にしても、:536 は queueDisplay〔:612〜:616〕で先の close を待つので、停止は t=6.9 まで待つ）。r2 は closeServer が settle を始める時点で root?.workerCloseByRealMs を読む。その時点で段が始まっていれば段の期限が入る。settle を始めた後（時刻 s）に段が始まる（時刻 g＞s）なら、段の期限は min(g＋5 秒, 全体の期限) で、g＋5 秒は settle の期限（s＋2 秒以下）より後なので、効きうるのは全体の期限だけで、それは stopBy が持つ。よって始める時点の 1 回の読みで足りる。:532 の until は workerCloseByRealMs ?? requestedReal + STOP_LIMIT_MS で、前の項は settle の始めに読む値と同じ、後の項は stopBy と同じなので、r1 の :532 の Math.min は外した（無くても壊れるものが無い）。root は :103 で let 宣言、:174（:155 の try の中）で代入するので、:174 の前に起動が失敗して :201 に来ると未設定。その時は段も始まっていないので root?. で読み、無ければ Infinity（理由を 1 行のコメントに）。A は付け直しが 1 本（:606 を引く S0 の表 :343）で、停止の要求の後の全部の閉じ方（停止の間の REPL の closeDisplay を含む）に全体の上限が掛かる。:532 はどの契約の «» も引かない。宣言を :91 に置くのは、closeServer が :201（起動の失敗）から startRuntime の途中に呼ばれ、:209 より後の let を読むと TDZ で投げるため（:589 の P3-CLI-D-O2-HOST-LINES と同じ制約。:91 はどの契約の «» も引かない）。B は全体の上限が呼ぶ所に見えるが、:536 を引く 3 本（B1 の JSON :359、S0 の JSON :423、S0 の表 :346）を付け直し、S0 の AC02 (7) の「:92・:95・:96・:179・:526・:536・:629 は変えない」に注記が要り、停止の間の REPL の closeDisplay には掛からない。C は段の期限も全体の期限も越えうる"
       },
       {
@@ -50,8 +50,8 @@
         "B": "http-sse の close()（:258〜:262）の中で待つ",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（発注前点検で統合担当が確定する）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-01 23:1x の発注前点検。レビュー〔ヘルツ Astra high thread 01a231e0 の r2 GO、契約適合の r1 GO〕の後）",
+        "ruling": "A",
         "reason": "表 §2.4。客の組（wireClients）と blocked は http-sse の中にしか無い。B では closeServer が close() を呼んだ直後に同じ同期の処理で closeAllConnections（:608）を呼ぶので、close の中の待ちの前に socket が切れる。順を入れ替えるには :607・:608 を変えるが、2 行は p3-replay-watch.json が引く。試験が直接呼ぶ server.close()（display-capacity-sse.test.ts の T04・T05）の意味も変わる"
       },
       {
@@ -61,8 +61,8 @@
         "B": "停止の finally の close だけに当てる",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（発注前点検で統合担当が確定する）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-01 23:1x の発注前点検。レビュー〔ヘルツ Astra high thread 01a231e0 の r2 GO、契約適合の r1 GO〕の後）",
+        "ruling": "A",
         "reason": "表 §2.5。REPL の closeDisplay と起動の失敗の保留の 1 通も、flushWire の書き込みの直後に同じ同期の処理で切られて届かない（カード:74）。A はその 1 通も届く。B は closeServer に旗が要る。:625 は publishWire の前なので書かれた客は無く、待ちは 0 で setImmediate の 1 回だけ"
       }
     ],
@@ -72,6 +72,13 @@
         "status": "closed",
         "source": "作者の言葉「判断事項については、推奨で進めてください。」（2026-12-01 22:2x）、判断カード 2026-12-01-表示を止めるときの最後の1通.md〔repo 外〕:10（裁定の行）・:5（status 裁定済み）",
         "closed": "推奨 B（P4-DCF-D-FLUSH）。カードの §6（停止を接続が切れたこと自体から画面に出す）はバックログ「接続と新しさの見え方」の範囲で、本契約の外（カード:86）",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DCF-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-01 23:1x。起草の子が worktree ~/dev/fleq-closeflush の 6bc51a1e〔r2〕で行った。数えた script は .cfwork/ の anchors.py・pre.py・anchor.mjs、git に入らない）",
+        "closed": "(1) decisionBranches は 5 本: 作者 1（P4-DCF-D-FLUSH=B、作者の言葉 2026-12-01 22:2x、判断カード:10）、統合担当 4。統合担当の起草案 4 本（LIMIT・STOP-CAP・PLACE・PATHS）は全部推奨どおりの案 A で確定にした。根拠はレビュー〔ヘルツ Astra high thread 01a231e0 の r2 GO、契約適合の r1 GO〕の後。status が「起草案」の分岐は 0 本。unresolvedQuestions は空 (2) 行の読み直し: 起草の基点 a5a32d40 から 6bc51a1e までの commit は本契約の 2 file だけ（951449ce・ff9d45f0・6bc51a1e）で、本契約が引く src・試験・spec・他の契約の行は起草のときのまま。本契約の JSON と表の «» 39 本を 6bc51a1e の行で照らし、全部が引いた行だけに一致した。check-contract は本契約の evidenceRefs を全部照らして PASS (3) allowedPaths の file（host.ts・http-sse.ts・screen/host.test.ts・display-capacity-sse.test.ts）と readPaths の file は全部ある (4) 本契約の実装が変える行を «» で引く他の契約を git grep で数えた: host.ts:606 を p4-display-shell-tables.md:343 が引く 1 本（表 §6.2、配送で付け直す）だけ。host.ts:91・:517 と、http-sse.ts の settleWire の欄を置く :268・:270 と、関数を足す :417 の後を引く契約は 0 本。STOP-CAP=A なので :536・:532 は変えず、:536 を引く 3 本は付け直さない (5) 点検で src と他の契約の行は足していないので、ずれる «» は無い (6) baseOid を 6bc51a1e（r2 が main に入った commit）にした",
         "remaining": ""
       },
       {
@@ -91,7 +98,7 @@
     "contractId": "P4-DISPLAY-CLOSE-FLUSH-001",
     "mode": "implementation",
     "objective": "P4-DISPLAY-CAPACITY-001 の AC04 (7) の残存（停止の最後の snapshot が close までに詰まった客へ届かないことはありうる）を狭める改訂。host の closeServer は flushWire の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（blocked）だけを drain するか切れるまで期限つきで待ち、その後に setImmediate を 1 回待つ（ここまでが判断カードの推奨 B で、作者の言葉 2026-12-01 22:2x で採った）。期限の値 2,000ms と、停止を始めた後の上限（停止の要求から STOP_LIMIT_MS と worker の終了段の期限の早い方）は統合担当の起草案（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）。読み続けている客には最後の 1 通が届き、受信の止まった客だけ期限まで待つ。画面の見た目は変わらない。設計の表は reconstruction/contracts/p4-display-close-flush-tables.md",
-    "baseOid": "unassigned",
+    "baseOid": "6bc51a1e58e3bc293d649391bf46b4df1390e731",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -382,7 +389,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches の 5 件を読む。作者の 1 本（P4-DCF-D-FLUSH=B）は 2026-12-01 22:2x に確定。baseOid の割当の前に、起草案 4 件（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP・P4-DCF-D-PLACE・P4-DCF-D-PATHS）が確定していること",
+      "最初の作業: decisionBranches の 5 件を読む。作者の 1 本（P4-DCF-D-FLUSH=B）は 2026-12-01 22:2x に確定。baseOid の割当の前に、起草案 4 件（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP・P4-DCF-D-PLACE・P4-DCF-D-PATHS）が確定していること。2026-12-01 23:1x の発注前点検で推奨どおりの案 A で確定した、Q-DCF-PRECHECK",
       "最小実装: 足す物は表 §9 の 3 つ（http-sse の settleWire と期限の定数、終わりの setImmediate、host の stopBy〔STOP-CAP=A〕）だけ。ほかに helper・設定・抽象を足さない",
       "最小テスト: testMapping の 3 本のほかに足さない（T01 は既存の it への期待の足し算、T02・T03 は新しい describe の it 2 本）。各テストの対応（受入条件）を 1 行で書く",
       "«»: 表 §7 の行の範囲だけを変える。check-contract の結果を付ける（FAIL が出たら引く契約と行を列挙する）",
