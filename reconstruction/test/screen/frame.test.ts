@@ -165,7 +165,8 @@ describe("P4-DS2-T03 screenFrame の右の列の上がった状態とページ",
 
   it("(a)〜(d) 右の列のずれて出た所を押すと今のページの右の列が全部上がり A〜C が全部下がり、ページを送っても上がったまま、左の列は raised の id だけ", () => {
     use(cards([slot("A", 0), slot("B", 1), slot("C", 2), S, W1, W2]));
-    const idle: ShellState = { ...IDLE, rightCards: true, eew: ["A", "B", "C"] };
+    const idle = reduceShell(IDLE, shellSync(live, NOW));
+    expect(idle).toEqual({ ...IDLE, rightCards: true, eew: ["A", "B", "C"] });
     const first = screenFrame(input(live, { shell: idle }));
     expect([find(first, "S")?.rect, find(first, "W1")?.rect]).toEqual([rect(1244, 40, 540, 90), rect(1244, 147, 540, 335.5)]);
     const up = reduceShell(idle, { kind: "press", frame: first, x: 1260, y: 300 });

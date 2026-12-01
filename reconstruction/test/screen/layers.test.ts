@@ -101,7 +101,7 @@ describe("P4-DS-T11 placeLayers L11〜L14", () => {
   });
 
   it("L11 の下がった A を押すと、右の列が戻って A・B・C が最上層に戻り、警報は中間の層の (1244, …) に残る", () => {
-    const raised: ShellState = { open: false, raised: [], rightRaised: true, rightCards: false, eew: ["A", "B", "C"] };
+    const raised: ShellState = { open: false, raised: [], rightRaised: true, rightCards: true, eew: ["A", "B", "C"] };
     const input = { eew: eewOf(["A", "B", "C"]), middle: [warn] };
     const frame = frameOf(raised, place({ ...input, raised: ["warn"] }));
     const next = reduceShell(raised, { kind: "press", frame, x: 1850, y: 100 });
@@ -144,7 +144,7 @@ describe("P4-DS-T04 reduceShell の press Q1〜Q9", () => {
   const l12 = (shell: ShellState) => frameOf(shell, place({ eew: eewOf(["A", "B", "C", "D", "E"]), raised: shell.raised, middle: [home, tsunami] }));
 
   it("Q1〜Q3: 間は地図で変えない、ずれて出た所は上がる、最上層のカードは変えない", () => {
-    const state: ShellState = { ...NONE, eew: ["A", "B", "C"] };
+    const state: ShellState = { ...NONE, rightCards: true, eew: ["A", "B", "C"] };
     const frame = l4(state);
     expect(press(state, frame, 1500, 370)).toBe(state);
     expect(press(state, frame, 1260, 300)).toEqual({ ...state, rightRaised: true });
