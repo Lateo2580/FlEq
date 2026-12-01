@@ -119,7 +119,7 @@ U-W の府県の行の [層, Code] の集合の差は、統合担当の決め 3 
 - 射影は毎 step 走り、snapshot は state の累積なので、待たない公開と timer の公開はどれも保留の分を含む（下の (b)(d)）。
 - sequence: 射影ごとに 1 つ進むので、保留で置き換わった snapshot の番号は client に届かない（番号は増えるだけで、飛ぶ）。client ごとの待ちの置き換え（spec:1387）と同じ扱い。`t.wires`（composition root の出力）を見る試験の「+1」は変わらない。
 - 無いと壊れる振る舞い: 内容の変わる step と共通部だけの step のたびに最大 1 MiB の直列化と書き込みが走る（台帳 54。N3 で 1 分 413 回、M5 で 1 秒の byte の和 26 MB）。
-- 残存: 停止の最後の snapshot が close までに詰まった客へ届かないことはありうる（close は client を切る）。
+- 残存: 表示を閉じるとき（host の closeServer）は、送信が待ちの客の drain を期限（2,000ms。停止を始めた後は停止の要求から 30,000ms と worker の終了段の期限の早い方まで）まで待ち、setImmediate を 1 回待ってから切るので、停止の最後の snapshot が届かないのは、期限か既存の 5 秒の切断までに drain しない客、最後の write が true を返したまま受信の止まった客、待つ間につないだ客だけ（残存。Pi〔Linux〕では走らせていない。P4-DISPLAY-CLOSE-FLUSH-001 で狭めた）。
 
 ### 4.4 保留の受入のイベント列
 

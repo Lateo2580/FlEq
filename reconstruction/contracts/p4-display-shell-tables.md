@@ -340,11 +340,11 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | :91（空の行） | — | `let latestWire: DisplayWireSnapshot \| null = null;` を置く | 表示の包みが読む変数は startRuntime より前に宣言する（reconstruction/src/host/host.ts:589 «7f172fccc2943a05»） |
 | reconstruction/src/host/host.ts:98 «f34663b3d66bc193» | displayOptions の onSerialize と detail | 行の中に wireAssets（htmlPath `reconstruction/src/display/screen/index.html`、moduleDirectory `reconstruction/dist/screen/src/display/screen`）を足す | http-sse は wireAssets があるときだけ /display を出す（reconstruction/src/http-sse/http-sse.ts:151 «e01014c2d3332698»、reconstruction/src/http-sse/http-sse.ts:198 «2983faaca6303652»） |
 | reconstruction/src/host/host.ts:180 «98e51eb62bd5aee7» | root へ渡す display の object の後半 | 行の中に publishWire（latestWire を置き換え、`server?.publishWire(snapshot, urgent)`）と flushWire（`server?.flushWire()`）を足す | root は display の publishWire?・flushWire? を呼ぶ（reconstruction/src/runtime/composition-root.ts:143 «85f8cd15e6437efe»、reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»）。今の host は渡していない（reconstruction/src/host/host.ts:179 «03be71ad623bc519»） |
-| reconstruction/src/host/host.ts:606 «b3aaf3c065c688c5» | closeServer の始まり | 行の中の `{` の後に `open.flushWire();` を足す（close の前に保留を、詰まっていない client に書く） | closeServer は停止の finally の closeDisplay（:536）、並行した closeDisplay（:633〜:640）、開く途中の停止（:625）、起動の失敗（:201）の全部の close の入口。http-sse の close は保留の timer を消して client を destroy する（reconstruction/src/http-sse/http-sse.ts:259 «2f21ef90938f67c1»・:260）ので、ここで flush しないと停止の完了の前の例外と並行した closeDisplay で保留が消える（ヘルツの指摘 6） |
+| reconstruction/src/host/host.ts:606 «5a39ddf9bd9f31cd» | closeServer の始まり | 行の中の `{` の後に `open.flushWire();` を足す（close の前に保留を、詰まっていない client に書く。P4-DISPLAY-CLOSE-FLUSH-001 で、flush の後に settleWire（待ちの客の drain を期限まで、setImmediate 1 回）を待つ形に改めた） | closeServer は停止の finally の closeDisplay（:536）、並行した closeDisplay（:633〜:640）、開く途中の停止（:625）、起動の失敗（:201）の全部の close の入口。http-sse の close は保留の timer を消して client を destroy する（reconstruction/src/http-sse/http-sse.ts:259 «2f21ef90938f67c1»・:260）ので、ここで flush しないと停止の完了の前の例外と並行した closeDisplay で保留が消える（ヘルツの指摘 6） |
 | reconstruction/src/host/host.ts:628 «1d458f7ec37e58f7» | 開き直しで worker の値を渡す | 行の中に `if (latestWire != null) opened.publishWire(latestWire, true);` を足す | openWire はつないだ客に最後に公開した 1 通だけを書く（reconstruction/src/http-sse/http-sse.ts:355 «37aaf4e51c213ced»）。urgent を偽にすると最大 1 秒は何も届かない |
 
 - 変えない行: reconstruction/src/host/host.ts:92 «e96e8b3876848ef5»、reconstruction/src/host/host.ts:95 «371bcde3a6b33955»、reconstruction/src/host/host.ts:96 «3eba4c9225f4762a»（`/` の chrome-eew、切替は T0）、reconstruction/src/host/host.ts:526 «e74d6a66c5815e63»、reconstruction/src/host/host.ts:536 «6a1da25a695ded94»、reconstruction/src/host/host.ts:629 «f08b37f228105594»。
-- 停止の close の前の flush: 正常な停止では、root の停止の完了の project が projected なら急ぎの完全な版を公開し、unchanged なら flushWire を呼ぶ（reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»、P4-DC-AC04 (1)）。それは `root.shutdownRuntime`（:526）の中で `closeDisplay`（:536）より前に起きる。r1 は closeServer（:606）でも close の前に flushWire を呼ぶので、停止の完了の前の例外（finally から closeDisplay）と、停止を待つ間の closeDisplay でも、その時の保留が、詰まっていない client に書かれてから close する。残る場合: close の後に root が作った版は届かない（server が null。latestWire に残り、開き直しで送る。停止中は開き直せない）。書き込みが詰まっている客（前の write が false を返し drain を待つ客）には保留は書かれず、その客の待ちに置かれるまでで、close の destroy で届かない（P4-DC-AC04 (7) の残存。統合担当の決め 2026-11-25 21:3x、r10-items.md の #12）。最後の write が false を返した客には、書いた直後の destroy で届かないことがある（P4-DC-AC04 (7) と同じ）。
+- 停止の close の前の flush: 正常な停止では、root の停止の完了の project が projected なら急ぎの完全な版を公開し、unchanged なら flushWire を呼ぶ（reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»、P4-DC-AC04 (1)）。それは `root.shutdownRuntime`（:526）の中で `closeDisplay`（:536）より前に起きる。r1 は closeServer（:606）でも close の前に flushWire を呼ぶので、停止の完了の前の例外（finally から closeDisplay）と、停止を待つ間の closeDisplay でも、その時の保留が、詰まっていない client に書かれてから close する。残る場合: close の後に root が作った版は届かない（server が null。latestWire に残り、開き直しで送る。停止中は開き直せない）。書き込みが詰まっている客（前の write が false を返し drain を待つ客）には保留はその客の待ちに置かれ、closeServer は期限（2,000ms。停止を始めた後は停止の要求から 30,000ms と worker の終了段の期限の早い方まで）か既存の 5 秒の切断までその客の drain を待ってから切る。それまでに drain しない客と、最後の write が true を返したまま受信の止まった客と、待つ間につないだ客には届かないことがある（届くことを保証しない。P4-DC-AC04 (7) の残存。統合担当の決め 2026-11-25 21:3x、r10-items.md の #12。P4-DISPLAY-CLOSE-FLUSH-001 で狭めた）。
 - urgent は root が決めた値（`wire.urgent || stopped`）をそのまま server に渡す。
 - 新しい画面の path は `/display`（reconstruction/src/http-sse/http-sse.ts:321 «4e7f7f00392b2039»）。E0 発注 2 の EEW の runner はここへ向ける（reconstruction/contracts/p4-order-plan.md:91 «16c59b4b17071c38»）。
 
@@ -420,7 +420,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | 登録の max（K）と frame の diagnostics | 列のカードの数が限られず、組み直しの費用が受信ごとに列のカードの数の 2 乗になる（ヘルツの指摘 8）。越えた分を黙って落とすと、source の実装の誤りが画面の欠けとしてだけ残る |
 | ShellRow の token | 見出しの行と行の区切りの形（DS-CSS-02）を行の class で付けられず、main.ts が行の字や位置から形を決めることになる |
 | ShellDrawCard の mark | paginateColumn のページの表示が画面へ届く道が無い（ヘルツの指摘 16） |
-| host の closeServer の flushWire | 停止の完了の前の例外や並行した closeDisplay で保留が消える（ヘルツの指摘 6） |
+| host の closeServer の flushWire | 停止の完了の前の例外や並行した closeDisplay で保留が消える（ヘルツの指摘 6）。書いた直後の destroy と詰まった客の分は P4-DISPLAY-CLOSE-FLUSH-001 の settleWire |
 | ShellState（開いているか・raised・eew。P4-DISPLAY-SHELL-002 で改めた: rightRaised・rightCards を足し、ShellPlacement・ShellDrawCard に column）と ShellDrawCard の under | 下がった緊急地震速報のカードを押したときに、どの上がったカードを戻すかが決まらない（文 2）。下がったカードそのものを状態に持つと、緊急地震速報の増減のたびに状態を直す処理が要る |
 | screenFrame | X0 の発注 3 が DOM を読むか依存を足す形になる（Q-PWT3-ROWS-FN の「無ければ」） |
 | cards.ts の CARD_SOURCES | 各カードの契約が frame.ts を書き換え、直列になる（計画:227 の「1 行の登録だけ」） |
@@ -619,7 +619,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | #9 | schemaVersion が字でない・無い（AC03 (2)、§2.3、§11） |
 | #10 | 詳細の分野の unit が無いときも refetch（AC03 (5)、T05、§2.3、型のコメント） |
 | #11 | 詳細の取得・failed への変換・log は最初に詳細を開くカードの契約（AC03 (5)、outOfScope、§2.3、§11、§12 の 18、型のコメント） |
-| #12 | closeServer の flush が書くのは詰まっていない client まで（AC02 (6)、§6） |
+| #12 | closeServer の flush が書くのは詰まっていない client まで（AC02 (6)、§6）（P4-DISPLAY-CLOSE-FLUSH-001 で期限まで待つ形に改めた） |
 | #13 | 暦に無い日付・24 時は「時刻不明」（AC09 (3)、T07、§2.5） |
 | #14 | mark の名前と直近 64 版（AC12 (1)(3)、P4-DS-RET-03、§8） |
 | #15 | 行の token とカードの線 2px（AC08 (12)、AC09 (1)、AC13 (3)、§2.1、§2.4、§9） |

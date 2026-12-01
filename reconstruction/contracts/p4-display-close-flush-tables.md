@@ -4,6 +4,7 @@
 - r1: 2026-12-01 23:04。r0（951449ce、契約の 2 file だけなので src と試験の行は a5a32d40 と同じ）へのレビュー 2 本（ヘルツ 条件付き GO、契約適合 条件付き GO）を当てた（対応は §11）。判断カードの行は親がカードに裁定の行を足した後の番号（r0 から +2）。
 - r2: 2026-12-01 23:13。r1（ff9d45f0）へのレビュー（契約適合 GO、ヘルツ thread 01a231e0 条件付き GO の P2 1・P3 1）を当てた（対応は §11）。
 - 発注前点検（2026-12-01 23:1x）: 統合担当の起草案 4 本（LIMIT・STOP-CAP・PLACE・PATHS）を推奨どおりの案 A で確定した（レビュー〔ヘルツ Astra high thread 01a231e0 の r2 GO、契約適合の r1 GO〕の後、JSON の Q-DCF-PRECHECK）。baseOid は 6bc51a1e58e3bc293d649391bf46b4df1390e731（r2 が main に入った commit。a5a32d40 からの差は本契約の 2 file だけで、src と試験の行は同じ）。下の〔起案〕は確定した 4 本の出どころの印として残す。
+- 配送（2026-12-01、実装 a368c382・試験の精度 1a4d9c07 の上）: 表 §6.1 の原文改訂を当て、§6.2 の host.ts:606 の «» を実装の後の字に付け直した（JSON の Q-DCF-DELIVERY）。«» の無い host.ts・http-sse.ts・試験の行番号は起草の基点（a5a32d40）の行で、実装の後の行ではない（http-sse.ts は :417 の後に行が足された）。
 - 改める元: P4-DISPLAY-CAPACITY-001（以下 B1）の AC04 (7) の残存と、P4-DISPLAY-SHELL-001（以下 S0）の AC02 (6) の残存の字。どちらの file も本契約では変えない（配送で統合担当が当てる、§6）。
 - 材料: 判断カード `2026-12-01-表示を止めるときの最後の1通.md`（repo 外。「カード:n」はその n 行目）。子 close-probe の実走（Mac の loopback、補助の script は repo の外の final-msg.cjs・big-final.cjs・big-final2.cjs・hwm.cjs・tick.cjs。起草の子は script を読んだが走らせていない）。
 - 記号: 〔作〕は作者の「」の字で裏の取れる所、〔起案〕は起草の子が置いた案（発注前点検で統合担当が確定する）。
@@ -134,7 +135,7 @@ closeServer の呼び手は 4 つ: 起動の失敗（host.ts:201）、開く途�
 | reconstruction/contracts/p4-display-capacity-tables.md:122（§4.3 の残存） | 「残存: 停止の最後の snapshot が close までに詰まった客へ届かないことはありうる（close は client を切る）。」 | 「残存」に続けて新 (7) と同じ中身に改める |
 | reconstruction/contracts/p4-display-shell.json:196（実装のレビューの #12） | 「#12 closeServer の flush が書くのは詰まっていない client まで（AC02 (6)、§6）。」 | #12 の句の末尾に「（P4-DISPLAY-CLOSE-FLUSH-001 で、待ちの客の drain を期限まで待つ形に改めた）」 |
 | reconstruction/contracts/p4-display-shell.json:211（Q-DS-DELIVERY の remaining） | 「詰まっている客には保留が届かない（AC02 (6)）」 | 末尾に「（P4-DISPLAY-CLOSE-FLUSH-001 で、期限までに drain する客には届く形に改めた）」 |
-| reconstruction/contracts/p4-display-shell.json:416（AC02 (6) の「保証しない場合（残存）」） | 「書き込みが詰まっている客（前の write が false を返し drain を待つ客）には保留は書かれず、その客の待ちに置かれるまでで、close の destroy で届かない（P4-DC-AC04 (7) の残存。統合担当の決め 2026-11-25 21:3x、r10-items.md の #12）。最後の write が false を返した客には、書いた直後の destroy で届かないことがある（P4-DC-AC04 (7) と同じ）」 | 「書き込みが詰まっている客（前の write が false を返し drain を待つ客）には保留はその客の待ちに置かれ、closeServer は期限（2,000ms。停止を始めた後は停止の要求から 30,000ms と worker の終了段の期限の早い方まで）か既存の 5 秒の切断までその客の drain を待ってから切る。それまでに drain しない客と、最後の write が true を返したまま受信の止まった客と、待つ間につないだ客には届かない（P4-DC-AC04 (7) の残存。統合担当の決め 2026-11-25 21:3x、r10-items.md の #12。P4-DISPLAY-CLOSE-FLUSH-001 で狭めた）」。同じ行の (7) は STOP-CAP=A なら改めない（:536 を変えず、(7) の「:92・:95・:96・:179・:526・:536・:629 は変えない」はそのまま成り立つ）。B なら (7) の末尾に「（:536 は P4-DISPLAY-CLOSE-FLUSH-001 で行の中を改めた）」 |
+| reconstruction/contracts/p4-display-shell.json:416（AC02 (6) の「保証しない場合（残存）」） | 「書き込みが詰まっている客（前の write が false を返し drain を待つ客）には保留は書かれず、その客の待ちに置かれるまでで、close の destroy で届かない（P4-DC-AC04 (7) の残存。統合担当の決め 2026-11-25 21:3x、r10-items.md の #12）。最後の write が false を返した客には、書いた直後の destroy で届かないことがある（P4-DC-AC04 (7) と同じ）」 | 「書き込みが詰まっている客（前の write が false を返し drain を待つ客）には保留はその客の待ちに置かれ、closeServer は期限（2,000ms。停止を始めた後は停止の要求から 30,000ms と worker の終了段の期限の早い方まで）か既存の 5 秒の切断までその客の drain を待ってから切る。それまでに drain しない客と、最後の write が true を返したまま受信の止まった客と、待つ間につないだ客には届かないことがある（届くことを保証しない。P4-DC-AC04 (7) の残存。統合担当の決め 2026-11-25 21:3x、r10-items.md の #12。P4-DISPLAY-CLOSE-FLUSH-001 で狭めた）」。同じ行の (7) は STOP-CAP=A なら改めない（:536 を変えず、(7) の「:92・:95・:96・:179・:526・:536・:629 は変えない」はそのまま成り立つ）。B なら (7) の末尾に「（:536 は P4-DISPLAY-CLOSE-FLUSH-001 で行の中を改めた）」 |
 | reconstruction/contracts/p4-display-shell.json:762（P4-DS-T09 の behavior） | 「(d) 停止で、close の前に最後に書かれた 1 通が保留の分を含む（…）」 | 入れる。(d) の句の末尾に「（P4-DISPLAY-CLOSE-FLUSH-001 の T01 で、客が切断までに受けた最後の 1 通が close の前に最後に書かれた版と同じことを足した）」。同じ it に期待を足すので、S0 の T09 の behavior の字を今の試験と揃える |
 | reconstruction/contracts/p4-display-shell-tables.md:343（§6 の :606 の行） | 「close の前に保留を、詰まっていない client に書く」 | 末尾に「P4-DISPLAY-CLOSE-FLUSH-001 で、flush の後に settleWire（待ちの客の drain を期限まで、setImmediate 1 回）を待つ形に改めた」 |
 | reconstruction/contracts/p4-display-shell-tables.md:347（§6 の停止の close の前の flush） | 「書き込みが詰まっている客（…）には保留は書かれず、…close の destroy で届かない（…）。最後の write が false を返した客には、書いた直後の destroy で届かないことがある」 | :416 の案と同じ字に改める |
@@ -149,7 +150,7 @@ closeServer の呼び手は 4 つ: 起動の失敗（host.ts:201）、開く途�
 
 | 変える行 | 引いている所 | 案 |
 |---|---|---|
-| reconstruction/src/host/host.ts:606 «b3aaf3c065c688c5» | reconstruction/contracts/p4-display-shell-tables.md:343 | A・B・C とも |
+| reconstruction/src/host/host.ts:606 «5a39ddf9bd9f31cd» | reconstruction/contracts/p4-display-shell-tables.md:343 | A・B・C とも |
 | reconstruction/src/host/host.ts:536 «6a1da25a695ded94» | reconstruction/contracts/p4-display-capacity.json:359、reconstruction/contracts/p4-display-shell.json:423、reconstruction/contracts/p4-display-shell-tables.md:346 | B のときだけ |
 
 - host.ts の :91・:517・:633・:638 と http-sse.ts の :268・:270 はどの契約の «» も引かない（:268・:270 は同じ字の行が 3 つあり引けない）。

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a5a32d40196b65cdcfc6c5e9dbfe659e9aff72cc",
-    "sha256": "ee7cf5275cee8f0f13a0f062a828733d9775f3bc9d56b379379545fa3af5732e",
+    "sha256": "5cc7719a969bcb21cc5bfba6d976ee8098cb070b73c06527a077a8150ef23bff",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -67,6 +67,13 @@
       }
     ],
     "questionResolutions": [
+      {
+        "id": "Q-DCF-DELIVERY",
+        "status": "closed",
+        "source": "統合担当の配送（2026-12-01、作者が配送まで許した後。impl/p4-close-flush の a368c382〔実装、親 45f0fe90〕・1a4d9c07〔試験の精度〕の上で、配送の commit の準備は起草の子が worktree ~/dev/fleq-closeflush-impl で行った。改訂と付け直しの script は .implwork/ の dlv.py・dlv2.py・allanchors.py、git に入らない）",
+        "closed": "(1) レビュー: 契約は r0 にヘルツ（Astra high）と契約適合が条件付き GO、r1 に契約適合 GO・ヘルツ（thread 01a231e0）条件付き GO、r2 にヘルツ（同じ thread）GO、発注前点検 45f0fe90（Q-DCF-PRECHECK）。実装 a368c382 は契約適合 GO、ヘルツ（新規 thread 01a23206）は条件付き GO で、その P2・P3 を当てた 1a4d9c07 で GO。配送の commit の字はヘルツ（同じ thread）の条件付き GO の P2（S0 の「届かない」を「届かないことがある」に）と P3（この記録）を当てた。ヘルツの P2・P3（T02 は空行まで届いた snapshot の data を JSON で読み sequence を確かめる、T03 の (c) は 1 回目の drain でまた詰まれば待ちが終わらないことを確かめる）は 1a4d9c07 で当てた (2) Mac mini のゲート: a368c382 で 13 段緑（tsc 4 本・vitest・shuffle・checker 3 本・build・npm test）。1a4d9c07 でも 13 段緑、同じ木で smoke.mjs（実 Chrome）40 Pass・0 Fail (3) 原文の改訂（表 §6.1、行を足さない書き足し）: B1 の JSON :116・:352（AC04 (7) を新 (7) に）・:588、B1 の表 :122、S0 の JSON :196・:211・:416（AC02 (6) の残存。(7) は STOP-CAP=A で :536 を変えないので改めない）・:762（T09 の (d)）、S0 の表 :343・:347・:423・:622。S0 の表 :346 は STOP-CAP=B のときだけなので当てていない (4) «» の付け直し（表 §6.2）: host.ts:606 は実装で行の中の字が変わった（行の番号は同じ）ので、引く 2 本（p4-display-shell-tables.md:343、本契約の表 §6.2）を «5a39ddf9bd9f31cd» にした。reconstruction/contracts と docs/specs の «» 9,746 本を 1a4d9c07 の行で照らし、全部が引いた行だけに一致した（allanchors.py）。host.ts の :91・:517 と http-sse.ts の :268（settleWire の欄）・:417 の後（settleWireClients）を引く契約は 0 本で、ほかに付け直しは無い (5) sha256 を取り直した: B1 の JSON・S0 の JSON・本契約の JSON",
+        "remaining": "CI の run の結果は配送の後に統合担当が足す"
+      },
       {
         "id": "Q-DCF-AUTHOR",
         "status": "closed",
