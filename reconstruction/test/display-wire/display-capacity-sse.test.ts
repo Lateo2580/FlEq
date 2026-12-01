@@ -342,7 +342,9 @@ describe("P4-DCF-T02・T03: settleWire before the close", () => {
       await server.close();
       shut = true;
       await closed;
-      expect([...text.matchAll(/^id: (\d+)$/gm)].map((match) => Number(match[1]))).toEqual([1, 2]);
+      // 空行まで届いた snapshot の event だけを数え、画面と同じく data を JSON として読む（screen/host.test.ts の listen と同じ読み方）。
+      const received = text.split("\n\n").slice(0, -1).flatMap((block) => { const data = /^data: (.*)$/m.exec(block)?.[1]; return data != null && /^event: snapshot$/m.test(block) ? [JSON.parse(data).sequence] : []; });
+      expect(received).toEqual([1, 2]);
     } finally {
       if (!shut) await server.close();
     }
@@ -391,8 +393,10 @@ describe("P4-DCF-T02・T03: settleWire before the close", () => {
       settle(now - 1);
       await turns(() => ended);
       expect([ended, vi.getTimerCount()]).toEqual([true, timers]);
-      // (c) drain の後に blocked でなくなれば、期限の前に終わる。終わる前に待ちの版が書かれている。
+      // (c) drain の後に待ちを書いてまた blocked なら待ち続け、次の drain で blocked でなくなれば期限の前に終わる。終わる前に待ちの版が書かれている。
       settle();
+      slow.emit("drain");
+      expect(await still()).toBe(false);
       controlled.delete(slow);
       slow.emit("drain");
       await turns(() => ended);
