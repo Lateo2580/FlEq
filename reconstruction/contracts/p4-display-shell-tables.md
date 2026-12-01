@@ -1,7 +1,7 @@
 # P4-DISPLAY-SHELL-001 の設計の表 r11（S0: 新しい画面の骨組み）
 
 - 起草日: 2026-11-24（起草の子 r0。1 回目は base `7ead43004a48a98292ae10eb6cb7ad7293c16085`、2 回目は 1 回目の commit `ded0cd79da3b6ecf33cd45f5589a796e05eb2d2c` の上で、作者の裁定 2026-11-24 20:46・20:54 を当てた。3 回目は同じ木の上で、統合担当の決め D1〜D4〔2026-11-24 21:2x〕を当てた。r1 は r0〔457f0cda〕へのヘルツ〔Astra high、read-only〕の独立レビュー〔NO-GO、指摘 13 件〕と統合担当の決め〔2026-11-24 21:4x、根 A〜F〕を当てた。対応は §14。r2 は r1〔80b07fd4〕へのヘルツの再確認〔NO-GO、残り 8・14〜17〕と統合担当の決め〔2026-11-24 22:0x、R1〜R5〕を当てた。対応は §15。r3 は r2〔915ca317〕へのヘルツの 3 巡目〔NO-GO、指摘 18〕と契約適合レビュー〔条件付き GO、P2 2・P3 11〕と、作者の裁定 2026-11-25 07:0x〔分岐 4 つを A〕を当てた。対応は §16。r4 は r3〔04ad088b〕へのヘルツの 4 巡目〔NO-GO、18 の直し残りと 19〕を当て、同じ決まりを書いた場所と、型の欄の作る所・読む所・試験を数え直した。対応は §17。r5 は r4〔7c743b51〕の同じ決まりの場所の突き合わせ〔食い違い 10 件・古い字 5 か所〕と統合担当の決め 2026-11-25 07:2x を当てた。対応は §18。r6 は r5〔2a785dcc〕へのヘルツの 5 巡目〔指摘 20〕と、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）と、spec の字の直しを当てた。対応は §19。r7 は発注前点検の Q-DS-COLUMN-FLOW の細部 a〜f と P7 を統合担当の決め 2026-11-25 19:07 で写した。対応は §20。r8 はヘルツの指摘 21・22 と spec §0 の DS 版 41。対応は §21。r9 はヘルツの指摘 23。対応は §22。r10 は実装〔826b2afb・9e240899・8b6f18d4〕とそのレビューで出た字。対応は §23。r11 は Q-DS-FORM-FIT への作者の裁定 2026-11-26 06:45。対応は §24）。
-- 範囲の真実源: 計画の S0 の行 reconstruction/contracts/p4-order-plan.md:114 «c38868f9bf244f45» と、表示設計 spec r4（`docs/specs/reconstruction-display-design.md`、以下 DS spec）の §4・§13〜§15。
+- 範囲の真実源: 計画の S0 の行 reconstruction/contracts/p4-order-plan.md:114 «66e56e095fa5593d» と、表示設計 spec r4（`docs/specs/reconstruction-display-design.md`、以下 DS spec）の §4・§13〜§15。
 - 計画と spec は書き換えない。DS spec は 2 回目に限り、統合担当の指示で §15 の 11 行を行の中で改め、末尾に DS-LAYER-18・19 と DS-OPEN-75 の 3 行を足した（705 行）。3 回目は末尾に DS-LAYER-20・21 の 2 行を、r1 は DS-LAYER-22、r2 は DS-LAYER-23 の 1 行ずつを足した（709 行）。r3 は行を足さず、:7・:586・:611・:640・:660・:662・:676・:690・:706・:707・:709 の出どころの字を行の中で直した。ほかに改める所は §12 に置き、統合担当が配送で当てる。
 - 出どころの書き分け: 「作者の裁定」は作業ノート（repo 外）の S0 の準備の記録にある作者の言葉の「」の字で裏が取れる所だけに書く。spec が「統合担当の決め」「統合担当の読み」と書く所はそのまま写す。本起草で決めた所は「起草の読み」と書き、統合担当が 2026-11-25 07:05 に今の字のまま確定した 8 件は「統合担当の決め（07:05 確定）」と書く（§10）。
 - 1 回目は押して層を入れ替える動きを書かなかった。2 回目に作者の答え（20:46・20:54）で §5.2 を起草し、Q-DS-SWAP・Q-DS-SECOND-GROUP を閉じた。
@@ -12,7 +12,7 @@
 - 描く値は純粋な関数 `screenFrame` が返し、DOM はその値だけを描く（§2.4）。X0 の Q-PWT3-ROWS-FN の関数はこれ。
 - 配置は宣言値（§1）とカードが宣言した行の高さだけで計算し、DOM を測らない（§2.2・§4）。
 - 3 つの層と覆い・暗くする・96px のずらしは `placeLayers` が返す（§3）。どの入力の組でも答えを返し、最上層の中の前後は入力で受ける。
-- 押して層を入れ替える動きは、状態を「開いているか」「上がったカードの id の組」「最後に見た緊急地震速報のカードの組」にし、下がった緊急地震速報のカードはそこから導く（§5.2）。カードの位置は上がっているかどうかに依らない（D1、DS-LAYER-20）。
+- 押して層を入れ替える動きは、状態を「開いているか」「上がったカードの id の組」「最後に見た緊急地震速報のカードの組」にし、下がった緊急地震速報のカードはそこから導く（§5.2）。カードの位置は上がっているかどうかに依らない（D1、DS-LAYER-20）。（P4-DISPLAY-SHELL-002 で改めた: 状態は「開いているか」「左の列の上がったカードの id の組」「右の列を全部上げているか」「最後に見た右の列のカードがあるか」「最後に見た緊急地震速報のカードの組」。002 の表 §0）
 - 決めていない所は無い（unresolvedQuestions は 0。実装の 3 巡目のレビューの後に開いた Q-DS-FORM-FIT は、作者の裁定 2026-11-26 06:45「判断についてはA(判断カードでのAダッシュ)で進めてください。」で閉じた）。発注の時に決めていない所は無かった（Q-DS-COLUMN-FLOW は統合担当 2026-11-25 19:30 に表 §4.5 で閉じた）。発注は baseOid の割り当ての後。Q-DS-STATUS-WORDS は作者の裁定 2026-11-25 19:09で閉じた。P4-DS-D-READINGS は作者の裁定 2026-11-25 18:50 で A。MODULE-PATH・REPAGE-CAP・CARD-BOUND は統合担当が A で確定、OPEN-WHILE-EEW・SECOND-GROUP・CLOCK-SIX・FONT は作者の裁定 2026-11-25 07:0x で A。
 
 ## 1. 凍結する値（tokens.ts）
@@ -96,9 +96,9 @@
   - カード: `cards.ts` の `CARD_SOURCES`（ShellCardEntry〔source と max〕の配列）を順に呼んで集める。S0 の登録は 0 本。各カードの契約が 1 行ずつ足す（reconstruction/contracts/p4-order-plan.md:227 «bf70d2880e7bbf80»）。
   - 中間の層: 列ごとに `paginateColumn` の結果のうち、ページの番号のページ。番号がページの数以上なら最後のページ（自動の送りと番号の引継ぎは S1）。
   - 最上層: slot のあるカードを slot の小さい順に並べ、その順で `eewSlots`（枚数、6 まで）の場所に置く。7 枚目からは置かない（7 件目は E0、DS-LAYOUT-07）。置いたカードの id を frame の eew に返す。開いているときは opened のあるカードの opened を open として placeLayers に渡す。上がったカードと下げる緊急地震速報のカードは placeLayers が決める（§3.1・§5.2）。
-  - 層: 緊急地震速報の場所・開いたカード・raised（今のページの列のカードにある id だけ）・列のカードを `placeLayers` に渡し、cards（ShellDrawCard の列。最上層を前から奥、続けて中間の層を奥から手前）と cover を返す。開いたカードは frame の cards の先頭に置く。開いたカードは左の列にしか無く、開いている間は左の列に緊急地震速報のカードが無い（DS-LAYER-23）ので、最上層のほかのカードと面で重ならず、前後を決めない（DS-OPEN-46 は S1・E0）。
+  - 層: 緊急地震速報の場所・開いたカード・raised（今のページの列のカードにある id だけ。P4-DISPLAY-SHELL-002 で改めた: 左の列のカードにある raised の id と、rightRaised なら今のページの右の列のカードの id 全部）・列のカードを `placeLayers` に渡し、cards（ShellDrawCard の列。最上層を前から奥、続けて中間の層を奥から手前）と cover を返す。開いたカードは frame の cards の先頭に置く。開いたカードは左の列にしか無く、開いている間は左の列に緊急地震速報のカードが無い（DS-LAYER-23）ので、最上層のほかのカードと面で重ならず、前後を決めない（DS-OPEN-46 は S1・E0）。
   - 集め方（screenFrame と shellSync が同じく使う。AC08 (3)(5)）: snapshot が無いか unsupported ならカード無し。ほかは CARD_SOURCES を順に呼び、各 entry の返したカードを前から max 枚だけ使う。
-  - `shellSync(state, nowMs)`: 上の集め方で集めたカードから、slot のカードの id（slot の順、6 まで）と、opened のあるカードがあるかを sync の事象にして返す（frame の組み立てはしない）。
+  - `shellSync(state, nowMs)`: 上の集め方で集めたカードから、slot のカードの id（slot の順、6 まで）と、opened のあるカードがあるかを sync の事象にして返す（frame の組み立てはしない）。（P4-DISPLAY-SHELL-002 で改めた: slot の無い右の列のカードがあるか〔rightCards〕も返す）
   - frame の shell には組んだ時の ShellState をそのまま入れる（R2）。
   - CARD_SOURCES は ShellCardEntry（source と max）の配列。max は source の作りで決まる数（例: 区分ごとのカードは区分の数）。source が max を越えて返したときは前から max 枚だけを使い、診断を 1 件残す（frame の diagnostics に reason "cardSourceOverMax"・登録の番号・返した枚数・max を入れ、main.ts が console へ出す。黙って落とさない）。列のカードの数の上限 K は、その列に置かれうる entry の max の和（P4-DS-D-CARD-BOUND=A、統合担当の決め 2026-11-24 22:0x）。
   - 割りは、paginateColumn の入力（列と、その列の ShellCard の欄: id・place・take・slot・mayHide・forms の head と body の各行の id・height・token・texts〔kind と、字の text と token、束の token と中の字〕・continuation・maxPages・minBodyRows・opened。カードの token と inner は割りに効かないので比べず、描く時に最新のカードから読む、P4-SHELL-TYPES-001 の AC02）が、その列で最後に割った時と同じなら前の結果を使う。純粋な関数の結果の使い回しで、frame.ts は列ごとに最後の 1 組（入力と結果）を覚える。比べは行・束・字の要素の数に比例（P4-SHELL-TYPES-001 の AC02 (5)）。同じ入力なら同じ結果なので、覚えても答えは変わらない（ヘルツの指摘 18）。metadata だけの snapshot、ページを送るだけの frame、時計だけの更新では入力が同じなので組み直さない（R3）。
@@ -137,10 +137,10 @@
 | 1 | 層は 3 つ。最下層は地図、中間の層は列のカードと下がった緊急地震速報のカード、最上層は緊急地震速報のカードと押して開いたカードと押して上がったカード。列を問わない | docs/specs/reconstruction-display-design.md:632 «9cbaeef73e20db9b»、docs/specs/reconstruction-display-design.md:635 «191de465a690f18a» | 作者の案 2026-11-23 21:2x、裁定 21:44、訂正 21:51（「上位レイヤーに配置するのはユーザー操作のカードと緊急性・速報性の高いカードが対象ですので、左列に限定されないこともあります。」） |
 | 2 | 列のカードの割りの位置を押し下げない | docs/specs/reconstruction-display-design.md:633 «ddf642c59a7fbb9c» | 作者の裁定 21:44（「問1は覆う形で進め」） |
 | 3 | 間: 宣言値で上下に隣り合う緊急地震速報の場所の間（3 件のとき 362〜379・701〜718 の 17px、2 件のとき 532〜548 の 16px）。宣言値に無い並びの間は数えない | docs/specs/reconstruction-display-design.md:659 «c6d908156ef0354e» | 作者の裁定 19:12（「問いについて「数える」ようにしてください。」）。16・17px は DS-LAYER-13 の字（17px 以下に広げない、根 C） |
-| 4 | 列のカード（上がったカードを含む）は「覆い E」で決める。覆い E は緊急地震速報のカード全部（最上層のものも下がったものも）の場所の矩形とその間（3）と開いたカードの矩形。覆い E と面が重なれば暗くし（上がったカードは暗くしない）、全体が入れば左の列は右へ・右の列は左へ 96px ずらす。上げても下げても列のカードは横に動かない | docs/specs/reconstruction-display-design.md:636 «13fd9c134999074e»、docs/specs/reconstruction-display-design.md:642 «fc9dd1ae05c44115»、docs/specs/reconstruction-display-design.md:638 «2f14f286e151a573»、docs/specs/reconstruction-display-design.md:660 «26c07d5af5f69309»、docs/specs/reconstruction-display-design.md:692 «0bfc84c49a8e8ac5»、docs/specs/reconstruction-display-design.md:663 «ec6937338fe0c13d»、docs/specs/reconstruction-display-design.md:706 «58294e7c0d16a6f2» | 作者の裁定 21:44（「暗くなったカードをクリックすると」「中間層のカード全体が最上層に覆われてしまったときは、中間層のカードをやや中央寄りにずらしてクリックできるようにしましょう。」）、量 21:59、間を数える 19:12、開いたカード 19:49。向きを列で書いたことは統合担当の決め（表 §10）。覆い E を緊急地震速報のカード全部で取ること（D1 は統合担当の決め 2026-11-24 21:2x で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS））。一部だけ重なるカードも暗くするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）。根拠は DS-LAYER-11 の表と、2026-11-23 21:44 の裁定の時の見比べのページ版 6 の問い 1 の箇条「覆う形では、少しでも重なったカードを暗くした。津波のカードは 14% しか覆われていないのに、全体が暗くなり見出しも隠れる。5 件では 95% が覆われる。」（統合担当の字、作業ノート）。作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS） |
-| 5 | 上がったカードは raised の id で列のカードにあり、緊急地震速報の場所に面で重なるもの。4 の位置のまま最上層に置く（DS-LAYER-18 は 4 の帰結）。重ならない id は上がっていない扱い（D2） | docs/specs/reconstruction-display-design.md:637 «cb947e765b90a3a3»、docs/specs/reconstruction-display-design.md:703 «88888be2cccf0649»、docs/specs/reconstruction-display-design.md:706 «58294e7c0d16a6f2» | 作者の裁定 21:44・20:46。D2 は統合担当の決め（表 §10） |
-| 6 | 緊急地震速報の場所のうち上がったカードの矩形と面で重なるものは、何枚でも全部中間の層へ下げて暗くする。under は重なる上がったカードの id | docs/specs/reconstruction-display-design.md:661 «f97b03e144dd521e»、docs/specs/reconstruction-display-design.md:637 «cb947e765b90a3a3» | 文 1（作者が 20:54 に受けた） |
-| 7 | 下がった緊急地震速報のカードは、上がったカードの矩形の和に全体が入れば中央寄りへ 96px ずらす（列のカードと同じく、左の列は右へ、右の列は左へ。列は場所の列）。最上層の緊急地震速報のカードはずらさず、暗くしない（開いたカードとも上がったカードとも重ならない） | docs/specs/reconstruction-display-design.md:704 «148f9683fb6d4cf8»、docs/specs/reconstruction-display-design.md:709 «4458c7a23a81d028» | 文 4（作者が 20:54 に受けた）、DS-LAYER-23（統合担当の決め 2026-11-24 22:0x。DS-LAYER-22 の 1 文目の「開いたカード」の所を改めた） |
+| 4 | 列のカード（上がったカードを含む）は「覆い E」で決める。覆い E は緊急地震速報のカード全部（最上層のものも下がったものも）の場所の矩形とその間（3）と開いたカードの矩形。覆い E と面が重なれば暗くし（上がったカードは暗くしない）、全体が入れば左の列は右へ・右の列は左へ 96px ずらす。上げても下げても列のカードは横に動かない | docs/specs/reconstruction-display-design.md:636 «13fd9c134999074e»、docs/specs/reconstruction-display-design.md:642 «fc9dd1ae05c44115»、docs/specs/reconstruction-display-design.md:638 «2f14f286e151a573»、docs/specs/reconstruction-display-design.md:660 «26c07d5af5f69309»、docs/specs/reconstruction-display-design.md:692 «0bfc84c49a8e8ac5»、docs/specs/reconstruction-display-design.md:663 «ec6937338fe0c13d»、docs/specs/reconstruction-display-design.md:706 «58294e7c0d16a6f2» | 作者の裁定 21:44（「暗くなったカードをクリックすると」「中間層のカード全体が最上層に覆われてしまったときは、中間層のカードをやや中央寄りにずらしてクリックできるようにしましょう。」）、量 21:59、間を数える 19:12、開いたカード 19:49。向きを列で書いたことは統合担当の決め（表 §10）。覆い E を緊急地震速報のカード全部で取ること（D1 は統合担当の決め 2026-11-24 21:2x で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS））。一部だけ重なるカードも暗くするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）。根拠は DS-LAYER-11 の表と、2026-11-23 21:44 の裁定の時の見比べのページ版 6 の問い 1 の箇条「覆う形では、少しでも重なったカードを暗くした。津波のカードは 14% しか覆われていないのに、全体が暗くなり見出しも隠れる。5 件では 95% が覆われる。」（統合担当の字、作業ノート）。作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。P4-DISPLAY-SHELL-002 で改めた: 一部でも覆われたら 96px ずらし〔作者の裁定 2026-11-27 18:21〕、上がっていない列のカードを暗くする（002 の AC06 (1)） |
+| 5 | 上がったカードは raised の id で列のカードにあり、緊急地震速報の場所に面で重なるもの。4 の位置のまま最上層に置く（DS-LAYER-18 は 4 の帰結）。重ならない id は上がっていない扱い（D2） | docs/specs/reconstruction-display-design.md:637 «449c9384a2e2538c»、docs/specs/reconstruction-display-design.md:703 «88888be2cccf0649»、docs/specs/reconstruction-display-design.md:706 «58294e7c0d16a6f2» | 作者の裁定 21:44・20:46。D2 は統合担当の決め（表 §10）。P4-DISPLAY-SHELL-002 で改めた: 右の列は rightRaised が真なら今のページのカードが全部上がる（002 の AC05 (1)） |
+| 6 | 緊急地震速報の場所のうち上がったカードの矩形と面で重なるものは、何枚でも全部中間の層へ下げて暗くする。under は重なる上がったカードの id | docs/specs/reconstruction-display-design.md:661 «890970c82227774c»、docs/specs/reconstruction-display-design.md:637 «449c9384a2e2538c» | 文 1（作者が 20:54 に受けた） |
+| 7 | 下がった緊急地震速報のカードは、上がったカードの矩形の和に全体が入れば中央寄りへ 96px ずらす（列のカードと同じく、左の列は右へ、右の列は左へ。列は場所の列）。最上層の緊急地震速報のカードはずらさず、暗くしない（開いたカードとも上がったカードとも重ならない） | docs/specs/reconstruction-display-design.md:704 «148f9683fb6d4cf8»、docs/specs/reconstruction-display-design.md:709 «4458c7a23a81d028» | 文 4（作者が 20:54 に受けた）、DS-LAYER-23（統合担当の決め 2026-11-24 22:0x。DS-LAYER-22 の 1 文目の「開いたカード」の所を改めた）。P4-DISPLAY-SHELL-002 で改めた: 式は残すが一部でもずらす形では当たらない。右の列が上がっている間は A〜C を全部下げる（002 の表 §2.3・§2.5） |
 | 8 | 描く順: 最上層は 開いたカード（frame の先頭）・緊急地震速報のカード・上がったカード。これらは面で重ならないので前後は描きに効かない。中間の層は奥から 列のカード → 下がった緊急地震速報のカード | docs/specs/reconstruction-display-design.md:706 «58294e7c0d16a6f2»、docs/specs/reconstruction-display-design.md:709 «4458c7a23a81d028» | 下がったカードが手前（D1）は統合担当の決め 2026-11-24 21:2x で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。開いたカードがほかと重ならないのは DS-LAYER-23 |
 | 9 | cover（中間の層を描かない範囲）は、最上層のカードの矩形と、上下に隣り合う最上層の緊急地震速報の場所の間（3）。下がったカードの間は入らない | docs/specs/reconstruction-display-design.md:659 «c6d908156ef0354e» | 19:12 の字「最上層のカードが縦に続く範囲」 |
 | 10 | 96px の押せる所の中身は凍結しない。r1 はずらしたカードをそのまま描く | docs/specs/reconstruction-display-design.md:695 «e13e5446b36bf35f» | 未決（C0・T0・E0） |
@@ -159,13 +159,13 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | L2 | 1 件 (1340, 40, 540, 1000) | 右の警報 (1340, 40, 540, 543) | 右の警報は暗くし、(1244, 40, 540, 543) へずらす（DS-LAYER-11 の場面 04） |
 | L3 | 2 件 (1340, 40, 540, 492)・(1340, 548, 540, 492) | 右の警報 (1340, 40, 540, 543) | cover に間 (1340, 532, 540, 16) が入る。右の警報は暗くし、(1244, 40, …) へずらす（DS-LAYER-14 の 2 件） |
 | L4 | 3 件 右の列 40・379・718 | 右の警報 (1340, 40, 540, 543) | cover に間 362〜379 と 701〜718 が入る。右の警報はずらす（場面 05、間を数えないと 96.9%） |
-| L5 | 4 件（3 件 右、D (40, 40, 540, 322)） | 設定した地域 (40, 40, 540, 258.5)、今日の地震 (40, 315.5, 540, 300)、右の警報 (1340, 40, 540, 543) | 設定した地域は暗くし (136, 40, …) へずらす。今日の地震は暗くするだけ（315.5〜362 が重なる）。右の警報はずらす（場面 06） |
-| L6 | 津波＋4 件（D だけ左） | 設定した地域、津波 (40, 315.5, 540, 322) | 設定した地域はずらす。津波は暗くするだけ（場面 16） |
-| L7 | 津波＋5 件（D・E 左） | 設定した地域、津波 (40, 315.5, 540, 322)、今日の地震 (40, 654.5, 540, 288.5) | cover に間 362〜379 が入る。設定した地域と津波はずらす。今日の地震は暗くするだけ（654.5〜701 が重なる、場面 17） |
-| L9 | 開いたカード (40, 145, 540, 717) | 設定した地域 (40, 40, 540, 258.5)、津波 (40, 315.5, 540, 322) | 設定した地域は暗くするだけ、津波は (136, 315.5, …) へずらす（DS-LAYER-17、場面 24。開いたカードの矩形は DS-OPEN-65 の案の数を入力に使った） |
-| L11（場面 22k） | 3 件（右の列 A 40〜362・B 379〜701・C 718〜1040）。raised: 右の警報 | 右の警報 (1340, 40, 540, 543) | 右の警報は覆い E に全体が入るので (1244, 40, 540, 543) で、最上層・暗くない。A・B は警報の矩形と重なるので中間の層へ下がり、暗く、ずれない（x 1784〜1880 が手前のカードの外）。under はどちらも警報の id。C は最上層のまま |
+| L5 | 4 件（3 件 右、D (40, 40, 540, 322)） | 設定した地域 (40, 40, 540, 258.5)、今日の地震 (40, 315.5, 540, 300)、右の警報 (1340, 40, 540, 543) | 設定した地域は暗くし (136, 40, …) へずらす。今日の地震は暗くするだけ（315.5〜362 が重なる。P4-DISPLAY-SHELL-002 で改めた: 暗く (136, 315.5, …) へずらす）。右の警報はずらす（場面 06） |
+| L6 | 津波＋4 件（D だけ左） | 設定した地域、津波 (40, 315.5, 540, 322) | 設定した地域はずらす。津波は暗くするだけ（場面 16。P4-DISPLAY-SHELL-002 で改めた: 暗く (136, 315.5, …) へずらす） |
+| L7 | 津波＋5 件（D・E 左） | 設定した地域、津波 (40, 315.5, 540, 322)、今日の地震 (40, 654.5, 540, 288.5) | cover に間 362〜379 が入る。設定した地域と津波はずらす。今日の地震は暗くするだけ（654.5〜701 が重なる、場面 17。P4-DISPLAY-SHELL-002 で改めた: 暗く (136, 654.5, …) へずらす） |
+| L9 | 開いたカード (40, 145, 540, 717) | 設定した地域 (40, 40, 540, 258.5)、津波 (40, 315.5, 540, 322) | 設定した地域は暗くするだけ（P4-DISPLAY-SHELL-002 で改めた: 暗く (136, 40, …) へずらす）、津波は (136, 315.5, …) へずらす（DS-LAYER-17、場面 24。開いたカードの矩形は DS-OPEN-65 の案の数を入力に使った） |
+| L11（場面 22k） | 3 件（右の列 A 40〜362・B 379〜701・C 718〜1040）。raised: 右の警報 | 右の警報 (1340, 40, 540, 543) | 右の警報は覆い E に全体が入るので (1244, 40, 540, 543) で、最上層・暗くない。A・B は警報の矩形と重なるので中間の層へ下がり、暗く、ずれない（x 1784〜1880 が手前のカードの外）。under はどちらも警報の id。C は最上層のまま（P4-DISPLAY-SHELL-002 で改めた: 右の列が上がっている間は C も下がり、under は警報の id） |
 | L12（場面 23k） | 津波＋5 件（左の列 D 40〜362・E 379〜701）。raised: 津波 | 設定した地域 (40, 40, 540, 258.5)、津波 (40, 315.5, 540, 322) | 津波は (136, 315.5, 540, 322) で最上層・暗くない。D・E は下がって暗く、ずれない（x 40〜136 が手前のカードの外）。設定した地域は覆い E（D・E と間）に全体が入るので、D が下がっても (136, 40, …) のまま暗い。中間の層の描く順は 設定した地域 → D・E |
-| L13（文 4） | 5 件（左の列 D・E）。raised: 今日の地震 | 今日の地震 (40, 315.5, 540, 464.5) | 今日の地震は覆い E（40〜701）に全体が入らないので (40, 315.5, …) のまま最上層。D は 315.5〜362 だけが重なり暗く、ずれない。E（379〜701）は上がった今日の地震（315.5〜780）に全体が入るので暗く、(136, 379, 540, 322) へずれる（DS-LAYER-19）。今日の地震を押す動き自体は DS-OPEN-75（決まるまでは入れ替え） |
+| L13（文 4） | 5 件（左の列 D・E）。raised: 今日の地震 | 今日の地震 (40, 315.5, 540, 464.5) | 今日の地震は覆い E（40〜701）に全体が入らないので (40, 315.5, …) のまま最上層。D は 315.5〜362 だけが重なり暗く、ずれない。E（379〜701）は上がった今日の地震（315.5〜780）に全体が入るので暗く、(136, 379, 540, 322) へずれる（DS-LAYER-19）。（P4-DISPLAY-SHELL-002 で改めた: 今日の地震は (136, 315.5, …) へずれて上がり、D・E はどちらもずれない）今日の地震を押す動き自体は DS-OPEN-75（決まるまでは入れ替え） |
 | L14（D2） | 4 件（左の列 D 40〜362）。raised: 今日の地震 | 今日の地震 (40, 700, 540, 200) | 今日の地震は D に重ならないので上がっていない扱い。中間の層で暗くなく、D は最上層のまま |
 
 - L11・L12 の数は作業ノートの 20:50 の行（図 sp-22k・23k を見た記録）と、統合担当が図 sp-23k を目で見た記録（設定した地域は x 136 のまま暗く、下がった D がその手前）と同じ。L13 は作業ノートの 20:46 の例を算術で確かめた。
@@ -279,31 +279,31 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 |---|---|---|---|
 | どちらでも | press・frame.shell が今の state と同じ object でない（snapshot を受けて状態が変わった後、次に描く前の押下） | 変えない | docs/specs/reconstruction-display-design.md:709 «4458c7a23a81d028»（DS-LAYER-23、R2。ヘルツの指摘 15） |
 | 開いていない | press・最上層のカード（上がったカード・最上層の緊急地震速報） | 変えない | 統合担当の決め（作業ノートの 2026-11-24 20:3x の表） |
-| 開いていない | press・下がった緊急地震速報のカード（under が空でない） | raised から under の id を外す | docs/specs/reconstruction-display-design.md:637 «cb947e765b90a3a3»（DS-LAYER-06 の後半、文 2） |
-| 開いていない | press・暗い列のカード（ずれて出た所を含む） | raised に id を足す | docs/specs/reconstruction-display-design.md:661 «f97b03e144dd521e»（DS-LAYER-15、文 1） |
-| 開いていない | press・暗い列のカードで openable（緊急地震速報に覆われた今日の地震） | 暗いカードと同じく raised に足す | docs/specs/reconstruction-display-design.md:705 «71b0045df6757fc6»（DS-OPEN-75、S1・E0）。決まるまでの動き |
+| 開いていない | press・下がった緊急地震速報のカード（under が空でない） | raised から under の id を外す（P4-DISPLAY-SHELL-002 で改めた: 右の列の下がったカードは rightRaised を偽、左の列は under の id を外し右の列は変えない〔作者の裁定 2026-12-01 18:5x の FALLEN-COLUMN=A〕） | docs/specs/reconstruction-display-design.md:637 «449c9384a2e2538c»（DS-LAYER-06 の後半、文 2） |
+| 開いていない | press・暗い列のカード（ずれて出た所を含む） | raised に id を足す（P4-DISPLAY-SHELL-002 で改めた: 右の列のカードは rightRaised を真） | docs/specs/reconstruction-display-design.md:661 «890970c82227774c»（DS-LAYER-15、文 1） |
+| 開いていない | press・暗い列のカードで openable（緊急地震速報に覆われた今日の地震） | 暗いカードと同じく raised に足す（P4-DISPLAY-SHELL-002 で改めた: 左の列の分） | docs/specs/reconstruction-display-design.md:705 «71b0045df6757fc6»（DS-OPEN-75、S1・E0）。決まるまでの動き |
 | 開いていない | press・暗くない openable（今日の地震のカード）で、state.eew が 3 件以下（左の列に緊急地震速報のカードが無い） | 開く（全部の行が最上層に開く） | docs/specs/reconstruction-display-design.md:639 «31e6d44280c15fd3»。作者の裁定 21:44 の問い 2（「問2は推奨で進めていただきたい」） |
 | 開いていない | press・暗くない openable で、state.eew が 4 件以上（左の列に緊急地震速報のカードがある） | 変えない | docs/specs/reconstruction-display-design.md:709 «4458c7a23a81d028»（DS-LAYER-23、R1。P4-DS-D-OPEN-WHILE-EEW=A、作者の裁定 2026-11-25 07:0x） |
 | 開いていない | press・暗くない、openable でない列のカード／地図 | 変えない | 統合担当の決め（同じ表） |
 | 開いている | press・点が開いたカードの中 | 変えない | 統合担当の決め（同じ表）。もう一度押して閉じる形は docs/specs/reconstruction-display-design.md:696 «21cb36f9e91d3678»（C0） |
-| 開いている | press・ほかの全部 | 閉じる。raised は変えない | docs/specs/reconstruction-display-design.md:640 «6e617713b20e2822»。前半は作者の言葉 21:44「カード外部分をクリックしたときに展開を解除するようにしてください。」、後半（暗いカードの上を押しても閉じる）は統合担当の読み。ずれて出た所は docs/specs/reconstruction-display-design.md:663 «ec6937338fe0c13d»（版 10 の箇条で統合担当の決め。作者の 2026-11-24 19:49 の「」は「ずらすようにしてください。」だけ）。後半とずれて出た所は作者の裁定 2026-11-25 07:0x（「判断事項については、全て推奨で進めてください。」）（P4-DS-D-SECOND-GROUP=A）で凍結 |
-| どちらでも | sync・eew の組が state.eew の組と違う（event が増えた・減った・入れ替わった） | raised を空、閉じる、eew を新しい組に | docs/specs/reconstruction-display-design.md:707 «d5532af5eeb3647d»（DS-LAYER-21、D3） |
-| 開いている | sync・組が同じで openable が偽（今日の地震のカードが無い） | 閉じる | docs/specs/reconstruction-display-design.md:708 «d098a45b3e060ae8»（DS-LAYER-22、根 A の 3） |
+| 開いている | press・ほかの全部 | 閉じる。raised は変えない（P4-DISPLAY-SHELL-002 で改めた: rightRaised も変えない） | docs/specs/reconstruction-display-design.md:640 «6e617713b20e2822»。前半は作者の言葉 21:44「カード外部分をクリックしたときに展開を解除するようにしてください。」、後半（暗いカードの上を押しても閉じる）は統合担当の読み。ずれて出た所は docs/specs/reconstruction-display-design.md:663 «ec6937338fe0c13d»（版 10 の箇条で統合担当の決め。作者の 2026-11-24 19:49 の「」は「ずらすようにしてください。」だけ）。後半とずれて出た所は作者の裁定 2026-11-25 07:0x（「判断事項については、全て推奨で進めてください。」）（P4-DS-D-SECOND-GROUP=A）で凍結 |
+| どちらでも | sync・eew の組が state.eew の組と違う（event が増えた・減った・入れ替わった） | raised を空、閉じる、eew を新しい組に（P4-DISPLAY-SHELL-002 で改めた: rightRaised を偽、rightCards は sync の値） | docs/specs/reconstruction-display-design.md:707 «d5532af5eeb3647d»（DS-LAYER-21、D3） |
+| 開いている | sync・組が同じで openable が偽（今日の地震のカードが無い） | 閉じる（P4-DISPLAY-SHELL-002 で改めた: 組が同じで右の列のカードの有無が変われば rightCards を替えた新しい object、真から偽なら rightRaised も偽〔NEW-RIGHT=C、EMPTY-SYNC=A〕） | docs/specs/reconstruction-display-design.md:708 «d098a45b3e060ae8»（DS-LAYER-22、根 A の 3） |
 | どちらでも | sync・ほか（同じ event の続報、並びだけの違いを含む） | 変えない | 同上 |
 
-- main.ts は snapshot を採るたびに sync を当て（合流しない）、描く前にも同じ nowMs で当てる。{A} → {A, B} → {A} が描く前に届いても、最初の変化で raised が空になる（ヘルツの指摘 4、根 A の 4）。その間の押下は、描いてある frame の shell が今の state と違うので何も変えない（R2）。
+- main.ts は snapshot を採るたびに sync を当て（合流しない）、描く前にも同じ nowMs で当てる。{A} → {A, B} → {A} が描く前に届いても、最初の変化で raised が空になる（ヘルツの指摘 4、根 A の 4）。その間の押下は、描いてある frame の shell が今の state と違うので何も変えない（R2）。（P4-DISPLAY-SHELL-002 で改めた: rightRaised も偽になる）
 - 左の列に緊急地震速報のカードがあるかは、sync の eew の件数（slot の順で 4 件目からが左の列）から reducer が知る。開いた矩形を reducer に渡さない。
 - 開いている間も自動のページ送りを止めない（DS-LAYER-08 の「自動のページ送りは残す」。送るのは S1）。開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は S1 が決める（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
 - 津波の札を押して報を流し直す機能は作らない（docs/specs/reconstruction-display-design.md:658 «aa1e855dc2e8b752»、docs/specs/reconstruction-display-design.md:531 «da5a159a2642244d»。作者の裁定 13:52、13:51 の「流し直しを外してください。」）。
 - D3 が働くには、E0 が slot のカードの id を event ごとに 1 つにする（続報で id を変えない）。§12 の 11。
-- sync の組の比べは id の組の等しさで、費用は id の数（6 まで）。
+- sync の組の比べは id の組の等しさで、費用は id の数（6 まで）。（P4-DISPLAY-SHELL-002 で改めた: 右の列のカードの有無の比べは O(1)）
 
 ### 5.3 T04 の点の組（frame は §3.2 の placeLayers の結果から試験の中で組む）
 
 | # | frame | 点 | 相手 | 結果 |
 |---|---|---|---|---|
 | Q1 | L4（右の警報は (1244, 40, …) で暗い）、開いていない | (1500, 370) | 地図（A と B の間 362〜379 は cover） | 変えない（ヘルツの指摘 2） |
-| Q2 | 同じ | (1260, 300) | 暗い列のカード（ずれて出た 1244〜1340） | raised に警報 |
+| Q2 | 同じ | (1260, 300) | 暗い列のカード（ずれて出た 1244〜1340） | raised に警報（P4-DISPLAY-SHELL-002 で改めた: rightRaised を真） |
 | Q3 | 同じ | (1500, 300) | 最上層の A | 変えない |
 | Q4 | L12（raised: 津波） | (60, 100) | 下がった D（設定した地域は 136 から右） | raised から津波を外す |
 | Q5 | 同じ | (600, 100) | 暗い設定した地域（D は 580 まで） | raised に設定した地域を足す |
@@ -316,11 +316,11 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 
 | # | 決まり | 出どころ |
 |---|---|---|
-| S1 | 状態は「開いているか」「上がったカードの id の組（raised）」「最後に見た緊急地震速報のカードの id の組（eew）」だけ。左の列に緊急地震速報のカードがあるかは eew の件数から導く | D1（統合担当の決め 2026-11-24 21:2x、作者の裁定 2026-11-25 18:50 で A、P4-DS-D-READINGS）、D3（統合担当の決め・読み（作者の裁定 2026-11-25 07:0x（「判断事項については、全て推奨で進めてください。」）、P4-DS-D-SECOND-GROUP=A で凍結））、DS-LAYER-23 |
+| S1 | 状態は「開いているか」「上がったカードの id の組（raised）」「最後に見た緊急地震速報のカードの id の組（eew）」だけ（P4-DISPLAY-SHELL-002 で改めた: raised は左の列、ほかに rightRaised・rightCards）。左の列に緊急地震速報のカードがあるかは eew の件数から導く | D1（統合担当の決め 2026-11-24 21:2x、作者の裁定 2026-11-25 18:50 で A、P4-DS-D-READINGS）、D3（統合担当の決め・読み（作者の裁定 2026-11-25 07:0x（「判断事項については、全て推奨で進めてください。」）、P4-DS-D-SECOND-GROUP=A で凍結））、DS-LAYER-23 |
 | S2 | 上がったカードの層と位置と下がるカードとずらしは placeLayers が決める（§3.1） | docs/specs/reconstruction-display-design.md:706 «58294e7c0d16a6f2»（DS-LAYER-20） |
-| S3 | 下がったカードを押すと under の id を raised から外す。外した後に重なる上がったカードが無くなった緊急地震速報のカードは最上層へ戻り、上がっていたカードは中間の層の同じ位置へ戻る（押す前の重なりに戻る） | docs/specs/reconstruction-display-design.md:637 «cb947e765b90a3a3»（文 2） |
-| S4 | raised の id が今のページの列のカードに無いときは無視する（状態から消すのは S1・E0） | 統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定） |
-| S5 | sync は snapshot を採るたびと描く前に当てる。組が変わったら raised を空にし閉じる。今日の地震のカードが無くなったら閉じる | docs/specs/reconstruction-display-design.md:707 «d5532af5eeb3647d»、docs/specs/reconstruction-display-design.md:708 «d098a45b3e060ae8»（D3、根 A の 3・4） |
+| S3 | 下がったカードを押すと under の id を raised から外す。外した後に重なる上がったカードが無くなった緊急地震速報のカードは最上層へ戻り、上がっていたカードは中間の層の同じ位置へ戻る（押す前の重なりに戻る）（P4-DISPLAY-SHELL-002 で改めた: 右の列の下がったカードは rightRaised を偽にして右の列を全部戻す） | docs/specs/reconstruction-display-design.md:637 «449c9384a2e2538c»（文 2） |
+| S4 | raised の id が今のページの列のカードに無いときは無視する（状態から消すのは S1・E0。P4-DISPLAY-SHELL-002 で改めた: 左の列に限る。右の列は rightRaised で今のページのカード全部） | 統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定） |
+| S5 | sync は snapshot を採るたびと描く前に当てる。組が変わったら raised を空にし閉じる。今日の地震のカードが無くなったら閉じる（P4-DISPLAY-SHELL-002 で改めた: 組が変わったら rightRaised も偽、右の列のカードが 0 枚になったら rightRaised を偽〔NEW-RIGHT=C〕） | docs/specs/reconstruction-display-design.md:707 «d5532af5eeb3647d»、docs/specs/reconstruction-display-design.md:708 «d098a45b3e060ae8»（D3、根 A の 3・4） |
 | S6 | 押下は描いた frame とその shell の組に当てる。shell が今の state と同じ object でなければ変えない（reduceShell は変えないとき同じ object を返す） | docs/specs/reconstruction-display-design.md:709 «4458c7a23a81d028»（DS-LAYER-23、R2） |
 
 ### 5.5 閉じた所と、後の契約へ送る所
@@ -414,14 +414,14 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | paginateColumn | 配置が DOM の計測に戻る（計画:114 の「無いと壊れる」、台帳 40） |
 | forms・mayHide | 今日の地震の形の順（DS-QROW-18）を S0 の割りの外で決めることになり、C0 が S0 の file を変える |
 | reduceShell | 押したときの動きと、緊急地震速報の組が変わったときの戻し（D3）が DOM の handler の中にあり、試験できない。押した点の相手を DOM の重なりに任せると、間を押したときの相手が決まらない（ヘルツの指摘 2） |
-| shellSync | snapshot を採るたびに緊急地震速報の組と開けるカードを見る所が無いと、描く前の合流で D3 の変化を落とす（ヘルツの指摘 4）か、無くなった今日の地震の開いた状態が残る（指摘 3） |
+| shellSync | snapshot を採るたびに緊急地震速報の組と開けるカードを見る所が無いと、描く前の合流で D3 の変化を落とす（ヘルツの指摘 4）か、無くなった今日の地震の開いた状態が残る（指摘 3）。P4-DISPLAY-SHELL-002 で改めた: 右の列のカードがあるかを見る所が無いと、0 枚の後に届いたカードが上がって出る（002 の表 §10） |
 | detailRequested と ShellDetail の streamId | 遅れて届いた旧い stream の応答を採る（ヘルツの指摘 11） |
 | frame の shell（R2） | 状態が変わった後、まだ描いてある旧い frame を押すと、閉じたはずの開いたカードの外で入れ替えが起きる（ヘルツの指摘 15） |
 | 登録の max（K）と frame の diagnostics | 列のカードの数が限られず、組み直しの費用が受信ごとに列のカードの数の 2 乗になる（ヘルツの指摘 8）。越えた分を黙って落とすと、source の実装の誤りが画面の欠けとしてだけ残る |
 | ShellRow の token | 見出しの行と行の区切りの形（DS-CSS-02）を行の class で付けられず、main.ts が行の字や位置から形を決めることになる |
 | ShellDrawCard の mark | paginateColumn のページの表示が画面へ届く道が無い（ヘルツの指摘 16） |
 | host の closeServer の flushWire | 停止の完了の前の例外や並行した closeDisplay で保留が消える（ヘルツの指摘 6） |
-| ShellState（開いているか・raised・eew）と ShellDrawCard の under | 下がった緊急地震速報のカードを押したときに、どの上がったカードを戻すかが決まらない（文 2）。下がったカードそのものを状態に持つと、緊急地震速報の増減のたびに状態を直す処理が要る |
+| ShellState（開いているか・raised・eew。P4-DISPLAY-SHELL-002 で改めた: rightRaised・rightCards を足し、ShellPlacement・ShellDrawCard に column）と ShellDrawCard の under | 下がった緊急地震速報のカードを押したときに、どの上がったカードを戻すかが決まらない（文 2）。下がったカードそのものを状態に持つと、緊急地震速報の増減のたびに状態を直す処理が要る |
 | screenFrame | X0 の発注 3 が DOM を読むか依存を足す形になる（Q-PWT3-ROWS-FN の「無ければ」） |
 | cards.ts の CARD_SOURCES | 各カードの契約が frame.ts を書き換え、直列になる（計画:227 の「1 行の登録だけ」） |
 | 破棄の表（main.ts） | 再接続とページの切替で listener が増える（R52、reconstruction/contracts/p4-order-plan.md:71 «a4785e44d38a663e»） |
@@ -468,7 +468,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 
 2026-11-26 の配送で当てた物と当てなかった物は JSON の questionResolutions の Q-DS-DELIVERY・Q-DS-SPEC-REVISION。
 
-1. 計画:114 の S0 の行（reconstruction/contracts/p4-order-plan.md:114 «c38868f9bf244f45»）: 「1 つ目の群」に、凍結に入れた統合担当の決め・読み（§10）を足す。「2 つ目の群」の字を改める: DS-LAYER-06 の後半・15 と DS-OPEN-63 は 2026-11-24 20:54 の作者の確認つきで凍結へ移った（文 1・2・4）、DS-LAYER-18（20:46）・19 も凍結、DS-LAYER-09 の後半・16・21 と DS-OPEN-62 の形は作者の裁定 2026-11-25 07:0x（P4-DS-D-SECOND-GROUP=A）、DS-LAYER-23 の開かない所は同じ裁定（P4-DS-D-OPEN-WHILE-EEW=A）、DS-LAYER-20・22・23 の残りは統合担当の決め、D1 と見た目の 3 つは作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。凍結しないのは DS-LAYER-10・11、DS-OPEN-62 の値・65・67、DS-OPEN-75（S1・E0）。S0 の行を配送済みにする。
+1. 計画:114 の S0 の行（reconstruction/contracts/p4-order-plan.md:114 «66e56e095fa5593d»）: 「1 つ目の群」に、凍結に入れた統合担当の決め・読み（§10）を足す。「2 つ目の群」の字を改める: DS-LAYER-06 の後半・15 と DS-OPEN-63 は 2026-11-24 20:54 の作者の確認つきで凍結へ移った（文 1・2・4）、DS-LAYER-18（20:46）・19 も凍結、DS-LAYER-09 の後半・16・21 と DS-OPEN-62 の形は作者の裁定 2026-11-25 07:0x（P4-DS-D-SECOND-GROUP=A）、DS-LAYER-23 の開かない所は同じ裁定（P4-DS-D-OPEN-WHILE-EEW=A）、DS-LAYER-20・22・23 の残りは統合担当の決め、D1 と見た目の 3 つは作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。凍結しないのは DS-LAYER-10・11、DS-OPEN-62 の値・65・67、DS-OPEN-75（S1・E0）。S0 の行を配送済みにする。
 2. 計画:227（reconstruction/contracts/p4-order-plan.md:227 «bf70d2880e7bbf80»）: P4-DS-D-MODULE-PATH=A を確定したら、directory の名前を `screen` に、「自分の部品の directory」を「`reconstruction/src/display/screen/` の自分の部品の file と cards.ts の 1 行」に改める。
 3. 計画:91（reconstruction/contracts/p4-order-plan.md:91 «16c59b4b17071c38»）: 新しい画面の path が `/display` であることを書く。
 4. 計画 §4.6 の「S0 の凍結時」の行: reconstruction/contracts/p4-order-plan.md:383 «d032ca260ac4d42b»（spec:167・:2959・:2961・:1688 を P4-PLAN-D-SCREEN の結果へ、Pi のブラウザの資源を予算に〔R52〕）、reconstruction/contracts/p4-order-plan.md:389 «f0d422374901263a»（spec:1845・:1847 に DS-LAYER-10 の例外）、reconstruction/contracts/p4-order-plan.md:394 «83949472d1d9ef02»（spec:1597〜:1624 の列の割当を D-TSUNAMI-COLUMN=C の結果へ）。改め方は計画の字のとおり。B1 の Q-DC-SPEC-REVISION と同じく spec の本文を変えずに本契約を真実源とする形もある（統合担当が決める）。〔本文を置き換えない形に決めた（統合担当の決め、Q-DS-SPEC-REVISION）〕
@@ -485,7 +485,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 15. D-AC05（spec:1842）: 押して上げたカードが緊急地震速報のカード（大カードを含む）の手前に出る形を、作者の裁定（2026-11-23 21:44・21:51、2026-11-24 20:54）による例外として書く（ユーザーが押した間だけ、組が変われば戻る、DS-LAYER-21）。下端の補正とページの操作を隠さないは C0（DS-OPEN-65）。〔本文を置き換えない形に決めた（統合担当の決め、Q-DS-SPEC-REVISION）〕
 16. 計画:114 の群の分け方: DS-LAYER-03 の 40・379・718px は DS-LAYOUT-05〜06 から来ると書く。DS-OPEN-64 は 2 つ目の群から統合担当の決め（2026-11-24 22:0x）へ移したと書く。
 17. §12 の 1・2・3・7・9・18 が書き換える行を引く本契約の «» 9 本（計画 :114 が 3 本、:227 が 2 本、:91、:124〔この節の 18〕、p4-persona-walk-tools3.json:323、p0-contracts:1855）を、書き換えの後に付け直す。〔配送で付け直した数は Q-DS-DELIVERY の (3)〕
-18. 計画の C0 の行（reconstruction/contracts/p4-order-plan.md:124 «2a82c6a21349fed2»）: 詳細の取得と、200・409 以外の応答を failed に変える所と、log（reason "detailFailed"）は、最初に詳細を開くカードの契約（C0・C1）が main.ts に足す、の受けを書く（統合担当の決め 2026-11-25 21:3x、r10-items.md の #11）。
+18. 計画の C0 の行（reconstruction/contracts/p4-order-plan.md:124 «47a9e18e96564209»）: 詳細の取得と、200・409 以外の応答を failed に変える所と、log（reason "detailFailed"）は、最初に詳細を開くカードの契約（C0・C1）が main.ts に足す、の受けを書く（統合担当の決め 2026-11-25 21:3x、r10-items.md の #11）。
 19. S1 の起草: 開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は S1 が決める（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
 20. 各カードの契約（C0・T0 ほか）: 形を選ぶカード（形が 2 つ以上・null でない maxPages・2 以上の minBodyRows・mayHide）は左の列の take がいちばん後ろの 1 枚（今日の地震）だけ（AC05 (7)(h)）。ほかに要る契約は、その契約で (h) と形の選び（layout.ts の choose）を広げる。津波の小さい形（docs/specs/reconstruction-display-design.md:540 «032bc9d035afefb1» が T0 へ送った字）は、津波が先に高さを取るので今の順では使われず、T0 が扱いを決める。本文のある形の minBodyRows は 1 以上（(i)）。計画の C0・T0 の行に配送で書く。
 
