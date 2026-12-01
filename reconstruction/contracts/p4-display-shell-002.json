@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ef9839e20848ab92149a593c8c8b9db3bf131c8f",
-    "sha256": "8f107362b15c53b3f3051e6bdb60dc25a9326f1cb8e377d47fe00be9a46199ba",
+    "sha256": "2b303e38fa3f0cb58cc35e7bd9bdc04635177140c80dde1a00507aa4aa5aa87e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -149,7 +149,7 @@
         "status": "closed",
         "source": "下調べ 2026-11-29-S0-改訂の下調べ.md（repo 外）の「確かめられなかったこと」",
         "closed": "表 §5。(1) 001 の questionResolutions 17 件のうち 10 件は全文を読み、Q-DS-SWAP・Q-DS-SECOND-GROUP・Q-DS-SWAP-HOLES を除く 14 件を raised・S4・D1〜D3・ずら・上が・下が・上げ・ページ送り・page・DS-LAYER の番号で引いた。Q-DS-SWAP・Q-DS-SWAP-HOLES のほかに状態に掛かるのは Q-DS-SECOND-GROUP（D3）・Q-DS-R1-REVIEW の 2（押した点の相手、間は地図）・Q-DS-R2-REVIEW の 15（旧い frame への押下）・Q-DS-R3-REVIEW（D1・READINGS）・Q-DS-R10 の #17（ページの番号を外から替える公開物を置かない）で、どれも本契約で改まらない (2) 左の列に同じ種類のカードが 2 枚並ぶ形は、spec の字（DS-LAYOUT-25）は 3 種を 1 枚ずつ書くが、cards.ts の登録は 0 本で T0・C0 が起草されていないので「無い」とは確かめられない。甲では左の列は id ごとに持つので、並んでも状態の答えは変わらない (3) ShellFrameInput・screenFrame・reduceShell の呼び手は reconstruction/tools に 0 件。src は frame.ts・layout.ts・main.ts、試験は test/screen の 4 file と smoke.mjs（:54〜:55 の差し替えの字は変えない）。X0（p4-persona-walk-tools3.json:155）は使う口に挙げるが呼び手はまだ無い",
-        "remaining": "X0 が screenFrame を呼ぶときは ShellState に rightRaised: false を入れる（表 §7.2 の 2）"
+        "remaining": "X0 が screenFrame を呼ぶときは ShellState に rightRaised: false と rightCards: false を入れる（表 §7.2 の 2）"
       },
       {
         "id": "Q-DS2-CITES",
@@ -200,7 +200,7 @@
       "reconstruction/vitest.config.ts"
     ],
     "allowedPaths": [
-      "reconstruction/contracts/p4-display-shell.types.ts（表 §9。行の中だけ: :43・:44 の ShellPlacement の column とコメント、:49〜:51 の ShellState の rightRaised とコメント、:53・:54 の ShellEvent の sync の rightCards とコメント、:70・:75 の ShellDrawCard の column とコメント。行を足さない。p4-shell-types.json が引く :12・:15・:25・:67・:72・:74・:77・:83 の字を変えない）",
+      "reconstruction/contracts/p4-display-shell.types.ts（表 §9。行の中だけ: :43・:44 の ShellPlacement の column とコメント、:49〜:51 の ShellState の rightRaised・rightCards とコメント、:53・:54 の ShellEvent の sync の rightCards とコメント、:70・:75 の ShellDrawCard の column とコメント。行を足さない。p4-shell-types.json が引く :12・:15・:25・:67・:72・:74・:77・:83 の字を変えない）",
       "reconstruction/src/display/screen/layout.ts（placeLayers の column と :59〜:60 のずらしと暗さと :69〜:75 の下がるカード〔P4-DS2-D-RIGHT-FALL=A〕、reduceShell。行の数は変えてよい。:72 の式と export の一覧は変えない）",
       "reconstruction/src/display/screen/frame.ts（:36・:99・:102・:121 の行の中だけ。行を足さない。p4-shell-types.json が引く :49・:52・:86・:104・:116・:120・:134 の字を変えない）",
       "reconstruction/src/display/screen/main.ts（:59 の行の中だけ。smoke.mjs:54〜:55 が差し替える字を変えない）",
@@ -233,7 +233,7 @@
       "reconstruction/contracts/p4-display-shell.types.ts#ShellFrameInput"
     ],
     "publicFunctions": [
-      "変える口（引数の形は変えない。ShellState・ShellPlacement・ShellDrawCard・ShellEvent の sync の形は変わる）: layout.ts の placeLayers(input: ShellLayerInput): ShellLayerResult（置いた物に column、列のカードのずらし）・reduceShell(state: ShellState, event: ShellEvent): ShellState（列ごとの上げ下げ、sync の rightRaised）、frame.ts の screenFrame(input: ShellFrameInput): ShellFrame（placeLayers に渡す raised、ShellDrawCard の column）・shellSync(state, nowMs): ShellEvent（返す sync の形が変わり rightCards が加わる。NEW-RIGHT=C の仮）。引数の形と export の一覧は 001 のまま（末尾の export { … }、P1-T04）。paginateColumn・eewSlots・clockRect は変えない"
+      "変える口（引数の形は変えない。ShellState・ShellPlacement・ShellDrawCard・ShellEvent の sync の形は変わる）: layout.ts の placeLayers(input: ShellLayerInput): ShellLayerResult（置いた物に column、列のカードのずらし）・reduceShell(state: ShellState, event: ShellEvent): ShellState（列ごとの上げ下げ、sync の rightRaised）、frame.ts の screenFrame(input: ShellFrameInput): ShellFrame（placeLayers に渡す raised、ShellDrawCard の column）・shellSync(state, nowMs): ShellEvent（返す sync の形が変わり rightCards が加わる。NEW-RIGHT=C、作者の裁定 2026-12-01 18:5x）。引数の形と export の一覧は 001 のまま（末尾の export { … }、P1-T04）。paginateColumn・eewSlots・clockRect は変えない"
     ],
     "allowedDependencies": [
       "既存の依存だけ"
@@ -254,9 +254,9 @@
       {
         "id": "P4-DS2-RES-01",
         "target": "screenFrame が placeLayers に渡す raised の組み立て、reduceShell の 1 回、shellSync の 1 回",
-        "limit": "raised の組み立ては O(n＋r)、押す 1 回は O(n＋r)（下がった左の列のカードは O(r＋|under|)）、sync は O(1)、shellSync は O(m)",
+        "limit": "raised の組み立ては O(n＋r)、押す 1 回は O(n＋r)（下がった左の列のカードは O(r＋|under|)）、sync は O(1)、shellSync に足す rightCards の走査は O(m)（shellSync のほかの部分は 001 のまま）",
         "unit": "回",
-        "scope": "n は今のページの列のカードの数（K 以下）、r は state.raised の長さ、|under| は押した下がったカードの under の長さ、m は shellSync が集めた全ページのカードの数（登録の max の和 K 以下）。raised の組み立て: 左の列のカードの id の Set を 1 回作り、raised を 1 回なめ、rightRaised なら右の列のカードを 1 回なめる。screenFrame のほかの部分（集め・割り・placeLayers）は 001 の P4-DS-RES-01・RES-02 のまま（placeLayers は列のカードの照合から covered が外れる）。押す: 相手の探し O(n)、暗い左の列のカードは raised の重なりの確かめ O(r)、下がった左の列のカードは under を 1 度 Set にして raised を 1 回なめる（今の :290 の O(r×|under|) を改める）。shellSync: rightCards は 001 の shellSync と同じなめ方に条件を 1 つ足すだけ。r の上限: r が増えるのは開いていない間に raised に無い id の暗い左の列のカードを人が押したときだけで、1 回の押下で 1 つまで。自動で増える列は無い。空になるのは組の変わる sync だけで、今の snapshot に無いカードの id も残る（S4）。よって上限は同じ緊急地震速報の組の間に押した違う id の左の列のカードの数で、組の長さは DS-OPEN-45（E0、未決）で決まる。数の上限は置かない",
+        "scope": "n は今のページの列のカードの数（K 以下）、r は state.raised の長さ、|under| は押した下がったカードの under の長さ、m は shellSync が集めた全ページのカードの数（登録の max の和 K 以下）。raised の組み立て: 左の列のカードの id の Set を 1 回作り、raised を 1 回なめ、rightRaised なら右の列のカードを 1 回なめる。screenFrame のほかの部分（集め・割り・placeLayers）は 001 の P4-DS-RES-01・RES-02 のまま（placeLayers は列のカードの照合から covered が外れる）。押す: 相手の探し O(n)、暗い左の列のカードは raised の重なりの確かめ O(r)、下がった左の列のカードは under を 1 度 Set にして raised を 1 回なめる（今の :290 の O(r×|under|) を改める）。shellSync: source の実行（frame.ts:24）と slot のカードの並べ替え（frame.ts:32、対象は各 source を max で切った後のカード）は 001 の今のコードの費用で、001 の RES に字が無く、本契約は変えない。本契約が増やすのは rightCards の走査 1 回 O(m) だけ。r の上限: r が増えるのは開いていない間に raised に無い id の暗い左の列のカードを人が押したときだけで、1 回の押下で 1 つまで。自動で増える列は無い。空になるのは組の変わる sync だけで、今の snapshot に無いカードの id も残る（S4）。よって上限は同じ緊急地震速報の組の間に押した違う id の左の列のカードの数で、組の長さは DS-OPEN-45（E0、未決）で決まる。数の上限は置かない",
         "source": "表 §2.9"
       }
     ],
