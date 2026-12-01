@@ -1,0 +1,459 @@
+{
+  "meta": {
+    "draftedFromOid": "f4070cf6ddcba2f8c368be001b1fbd7a380dc39a",
+    "sha256": "5f9dceeaa89e4ee12c2484dd46b5e65b8b2ab60787847a71d5d7e6a3b2b6cb7a",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-UBS-D-WHOLE",
+        "kind": "作者",
+        "A": "短時間大雪の報も記録雨と同じく EventID の全体で扱う。線状降水帯は 10-21 の裁定どおり親番ごと",
+        "B": "VPBS50 は全部 EventID の全体で扱う（枝番の報はどれも別の記録。線状降水帯直前予測も報ごとになり、10-21 の裁定を選び直す）",
+        "C": "今のまま（短時間大雪は親番ごと。同じ親番の次の報が前の報の記録を差し替える）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の言葉 2026-12-02 07:1x。判断カード:10 に記録）",
+        "ruling": "A（作者の言葉〔作〕「Bの配送に進み、W-02については推奨でお願いします。」（2026-12-02 07:1x）。判断カード 2026-12-01-W02-枝番の報が親番の記録を置き換える.md〔repo 外〕:10 の裁定の行と :5 の status「裁定済み（2026-12-02 07:1x、推奨 A）」。〔作〕が裏付けるのは推奨の字のカード:38 の A の行まで。判定の置き場所（カード:42〜:47）と、本契約の他の分岐（D-MIXED・D-PLACE・D-SCHEMA・D-FIXTURE・D-NAME・D-CANCEL）は統合担当の起草案）",
+        "reason": "場面（カード:25〜:29。字は公式サンプルの原文 ~/research/fleq-jma-premises/sources/samples/85(82)_02_05_250630_VPBS50.xml・85(82)_02_06_250630_VPBS50.xml で起草の子が確かめた）: 2024-01-24 10:28 の福井地方気象台の短時間大雪の報（EventID JPNC240004_20240124102800、Serial 11、美浜町新庄 6 時間に 30 センチ）の記録は 12:28 まで画面へ渡る。12:23 の報（JPNC240004_20240124122300、Serial 12、高浜町山中 30 センチ）で、今のコードは同じ subject normal/VPBS50/JPNC240004 の記録を差し替え、美浜町新庄の観測は 12:28 より 5 分早く消える。気象庁の解説資料（manual/気象解説情報形式_解説資料.txt:138〜:145、:2197〜:2199）は、枝番の付いた報を親番の情報も別の枝番の情報も更新しない単独・単発の情報として扱う。判断 2（p3-order-plan.md:540）の根拠「枝番の付いた報は単独・単発の情報」「報ごとに地点が違う」は短時間大雪にも当たる"
+      },
+      {
+        "id": "P4-UBS-D-MIXED",
+        "kind": "統合担当",
+        "A": "情報タグの item が 1 件以上で、全部の item の種別が recordRain か shortSnow の報を EventID の全体にする（記録雨と短時間大雪が 1 通に混ざる報も全体）",
+        "B": "全部が recordRain の報か、全部が shortSnow の報だけを全体にする（記録雨と短時間大雪が混ざる報は親番のまま）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-02 07:2x 起草）",
+        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "reason": "カード:38 と :44 の字は「全部が記録雨か短時間大雪なら全体」で、A はその字のとおり 1 つの式になる。2 つの種別はどちらも報ごとに地点が違う観測の報で、判断 2 の根拠が同じく当たる。違いが出るのは合成の fixture synthetic_VPBS50_multi（短時間大雪と記録的短時間大雨の 2 item、EventID JPOD240001_202401240613）だけで、実配信と公式サンプルに混ざる報は見つかっていない（起草の子が test/fixtures の VPBS50 23 本の Condition を数えた）。A では既存の試験 P3-EF-T06 の期待 1 つ（expiry-form.test.ts:173 の 3 つ目の subject を normal/VPBS50/JPOD240001 から normal/VPBS50/JPOD240001_202401240613 へ）と :170 のコメントが変わる（AGENTS.md の「既存テストの期待値を変える前に理由を報告」に当たるので、本契約に理由を書いた）。B は既存の期待を変えないが、式が 2 つの every の or になる。通知の段はどちらでも warning（AC05 (2)）"
+      },
+      {
+        "id": "P4-UBS-D-PLACE",
+        "kind": "統合担当",
+        "A": "報ごとにする判定を briefing.ts に関数 1 つ（例 perReport、parseBriefing の後に置き末尾の export の一覧に足す）で置き、briefing.ts:235（受理の系列）と briefing-unit.ts:260（訂正で引き継いだ印）・:824（読み戻しの印の確かめ）の 3 か所が使う。briefing-unit.ts:78 の allRecordRain は :504（通知の段）のためだけに残す",
+        "B": "3 か所にそれぞれ式を書く（関数を足さない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-02 07:2x 起草）",
+        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "reason": "3 か所は同じ判定でなければならない。:260 だけ広げて :824 を広げないと、訂正で印の付いた短時間大雪の active の記録を読み戻しが拒み、U-B の保存が丸ごと invalid になって再起動で全部の記録を失う（AC03）。:824 だけ広げて :260 を広げないと、印が付かず、取消が記録の無い取消になる。A は無いと何が壊れるか: 3 か所の式がずれても型もコンパイラも止めない。briefing-unit.ts は briefing.ts から import している（briefing-unit.ts:15）ので逆向きの import は作らない。P1-T04（p1-parser-boundary.test.ts:110）は export function・export const の形だけを数えるので、末尾の export の一覧に足す形は数えに入らない。:78 と :504 は p3-weather-notice.json:701・:703 が «» で引き、P3-WN-AC09 (2) が「短時間大雪を 1 つでも含む報は warning」と決めているので触らない"
+      },
+      {
+        "id": "P4-UBS-D-SCHEMA",
+        "kind": "統合担当",
+        "A": "保存の版（p3-briefing-unit-v7、briefing-unit.ts:29）を上げない",
+        "B": "版を v8 に上げ、配送の手順に開発機の U-B の保存を消すことを書く（P3-MIG-D-LIST-AFTER=A、作者裁定 2026-10-20「P5 の前は初期化してよい」の範囲）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-02 07:2x 起草）",
+        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "reason": "保存の形（欄・型）は変わらない。変わるのは短時間大雪の記録の subject と series の字だけで、読み戻しは series が EventID の全体か「_」より前のどちらも受ける（briefing-unit.ts:821）。広げた :824 は今の保存が持てる印（全部記録雨の active）の上位の集合を受けるので、今の保存は全部読める。今の保存にある親番の短時間大雪の記録は、新しい報が EventID の全体で別の記録になる（reportAt は EventID の全体が一致する記録だけを引く、briefing-unit.ts の reportAt）ので、置き換えられずに自分の期限で消える（残存は AC04 (b)）。B は版の字を引く試験（briefing-fixture.ts の emptyState ほか）と保存の初期化の手順を足すだけで、守るものが増えない"
+      },
+      {
+        "id": "P4-UBS-D-FIXTURE",
+        "kind": "統合担当",
+        "A": "発注前点検で、気象庁の公式サンプルの福井の 2 本（85(82)_02_05_250630_VPBS50.xml〔10:28〕と 85(82)_02_06_250630_VPBS50.xml〔12:23〕）を test/fixtures に全 bytes そのままで置き、manifest に足す（手順は artifactRequirements の「fixture の足し方」）",
+        "B": "fixture を足さず、試験の中で 82_01_03_241031_VPBS50（彦根の短時間大雪の公式サンプル）の EventID・時刻・Serial・観測を書き換えて 2 報を作る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-02 07:2x 起草）",
+        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "reason": "A は判断カードの場面の報そのもので試験を組める。同じ列の VPFJ51 の 3 本（85(82)_02_01・_04・_07）は既に repo にある。代償は manifest の digest が変わり全契約の manifestSha256 を取り直すことで、前例は a5973f96（P4-TSUNAMI-MULTI-EVENT-001 の発注前に公式サンプル 4 本を足した）。B は manifest を変えないが、試験の 2 報は作った字になる。起草の子が控えの 2 本の sha256 を取った: 02_05 は db8817c7c74c30be4efbe8a6f9830a0861bec0f84328a6b4f5853109aae0ef79（2,236 byte）、02_06 は 7e3ac4b0152a803735f9a3e1d89a1b948efb257eba80c7c82d1d00c68c4baa63（2,236 byte）。気象庁の zip（jmaxml_20260917_Samples.zip）の同名の file と一致するかは起草の子は確かめていない（Q-UBS-FIXTURES）"
+      },
+      {
+        "id": "P4-UBS-D-NAME",
+        "kind": "統合担当",
+        "A": "P4-UB-SNOW-BRANCH-001（file p4-ub-snow-branch.json）",
+        "B": "P3-UNIT-B-002（file p3-briefing-unit-002.json。前例 P3-UNIT-L-002・P3-UNIT-V-002）",
+        "C": "P3-SNOW-BRANCH-001（file p3-snow-branch.json。前例 P3-RAIN-RECOVERY-CANCEL-001）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-02 07:2x 起草）",
+        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "reason": "P4 の間に配送済みの P3 の unit を直した契約は P4- の名前で、unit の字を頭に置く形がある（P4-UW-RECOVERY-CUT-001・P4-UW-AREA-KIND-001・P4-UQ-QUAKE-ROWS-001、P4-TSUNAMI-MULTI-EVENT-001）。p4-order-plan.md の §2.3「配送済みの契約を変える仕事」の表は、変える P3 の契約と運ぶ P4 の契約を行ごとに並べる。C は 2026-11-13（P3 の間）の前例。B・C を採るなら contractId・file 名・本契約の id の頭（P4-UBS-）を替える"
+      },
+      {
+        "id": "P4-UBS-D-CANCEL",
+        "kind": "統合担当",
+        "A": "短時間大雪の報の取消も記録雨と同じく EventID の全体で当て、その報の記録を取り消す（D-WHOLE=A からそのまま出る形。コードに分岐を足さない）",
+        "B": "短時間大雪の報の取消は今どおり記録の無い取消にする（取消の候補だけ親番へ当てる分岐を足す）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-02 07:2x 起草）",
+        "ruling": "未定（発注前点検で統合担当が確定する。画面の出る・出ないが変わるので、作者に見せるかは統合担当が決める）",
+        "reason": "取消は今も EventID の全体で当てる（briefing.ts:72）。今のコードでは短時間大雪の記録が親番の subject にあり印が無いので、取消は記録に届かず記録の無い取消になる（briefing-unit.ts:567、H19 で鳴らない）。取り消された報のカードは自分の期限まで画面に残る。A では記録が EventID の全体の subject にあるので取消が届き、カードが消え、取消の通知（段 cancel）が鳴る（記録雨と同じ、P3-NL-AC09 (1)）。気象庁の運用指針は取消を「独立した情報単位全体を取り消す」とする（jma-2013-xml-guide.txt:441〜:442、P3-EF-AC09 の Q-EF-JMA の引用）。カードは取消に触れていない（カード:49〜:54 は通知、:56〜:61 は C の影響だけ）ので、作者の裁定の字の外。B は取り消された報を出し続ける分岐を足す"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-UBS-AUTHOR",
+        "status": "closed",
+        "source": "作者の言葉〔作〕「Bの配送に進み、W-02については推奨でお願いします。」（2026-12-02 07:1x）、判断カード 2026-12-01-W02-枝番の報が親番の記録を置き換える.md〔repo 外〕:10（裁定の行）・:5（status）",
+        "closed": "推奨 A（P4-UBS-D-WHOLE）。カードの §6（B、VPBS50 を全部 EventID の全体で扱い、親番を取る所と訂正で引き継ぐ所を消す案）は採らない。U-M の短命の解説 6 型が親番で系列を切ること（local-bulletins.ts、カード:111〜:113）は本契約の外",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBS-READ",
+        "status": "closed",
+        "source": "起草の子が f4070cf6 の木で実物を開いた（2026-12-02 07:2x）",
+        "closed": "(1) 判定の置き場: briefing.ts:235 が series を決め（:72 の whole は VPOA50 と取消）、同じ「全部記録雨」の式が briefing-unit.ts:78 の allRecordRain にあり、:260（訂正で引き継いだ印）・:504（通知の段）・:824（読み戻しの印の確かめ）が使う。カードの :503・:823 は今の HEAD では :504・:824（:503 は :504 の 1 行前の条件の行） (2) 差し替えの処理: receiveCandidate は同じ subject の記録の位置を引き（:461）、新しい記録で差し替える（:492）。新しい記録の観測は新しい報の観測だけ（:274） (3) 取消の当て方: retarget（:561〜:570）は EventID の全体の記録が無ければ、親番の subject にあって EventID の全体が一致する記録を、印のあるときだけ取消の当て先にする（:567） (4) 読み戻し: :821 は series が EventID の全体か「_」より前のどちらも受け、:823〜:824 は印のある active の記録の items が全部記録雨であることを求める (5) 画面: 表示の語彙は series・eventId を事実の欄に載せる（display-vocab.ts の briefing.current）。今の画面（reconstruction/src/display/screen）にカードの登録は 0 本（cards.ts の CARD_SOURCES が空）で、briefing の字は client.ts の分野の key の 1 か所だけ（git grep -i briefing）。事実の欄 facts を読む所も無い（git grep facts は chrome-eew の EEW・津波の eventId の 2 か所だけ）。気象解説のカードが series・eventId を描くかは、そのカードの契約が決める。端末: prompt の行は U-B では作らない（prompt-current.ts の U-B は空）、待ちの表は VPOA50 だけ（output.ts の P3-TL10）、紫の色は EventID が K の VPBS50 だけ（terminal/material.ts の U-B の行） (6) 通知の transition（activated・updated）は配送・音・端末の字を分けない（reconstruction/src の terminal・display・view-projector・notification-delivery・cli・host で intent の transition を読む所は U-E の取消・解放と端末の held・aliased だけ）",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBS-TESTS",
+        "status": "closed",
+        "source": "起草の子の grep（2026-12-02 07:2x、f4070cf6）",
+        "closed": "(1) briefing-unit.test.ts は fixture の EventID の「_」以降を取ってから送る（:18〜:21 の asSeries）ので、この file の試験は系列の判定の広げに影響されず、本契約の試験もこの file には置かない (2) 枝番の違う短時間大雪の 2 報を同じ親番に当てる試験は無い (3) EventID の全体のまま短時間大雪の subject を見る既存の試験は P3-EF-T06 の :171〜:173（synthetic_VPBS50_multi、D-MIXED=A で期待が変わる）だけ (4) synthetic_VPBS50_multi を送るほかの試験（unreadable-compare.test.ts の chainB・:210、unreadable-mark.test.ts:128）は EventID を替えずに同じ報の版を送るので、subject の字が変わっても同じ記録に当たる（subject の字を見る期待は無い。走らせていない） (5) sequences.json は 82_01_03・synthetic_VPBS50_multi・synthetic_VPBS50_cancel を使わず、O02:44（synthetic_VPBS50_empty、item は unknown）と O03 の Y・H の線状降水帯は親番のまま (6) 全 fixture を流す試験（display-vocab.test.ts の P4-DV-T05、display-wire-detail.test.ts、final-gate）は彦根の JPOD240001_202401240613 の 6 本の U-B の記録の並びが変わる。件数の下限と「切れない・欠けない」を見るだけで、走らせていない。briefing-corpus.test.ts の E13 は fixture ごとに空の state で受けるので並びの影響は無い",
+        "remaining": "実装の木で全試験を回して確かめる（requiredCommands）"
+      },
+      {
+        "id": "Q-UBS-BASEOID",
+        "status": "closed",
+        "source": "起草（2026-12-02）",
+        "closed": "起草は unassigned にし、発注前点検（D-FIXTURE を当てた後）の commit を統合担当が付ける",
+        "remaining": "発注の時の baseOid（統合担当）"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。subject の頭の運用区分は今どおりで、報ごとにする判定は運用区分を見ない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-UB-SNOW-BRANCH-001",
+    "mode": "implementation",
+    "objective": "気象防災速報（VPBS50）の短時間大雪の報を、記録的短時間大雨と同じく EventID の全体を系列（subject）にする（判断カード W-02 の推奨 A、作者の言葉 2026-12-02 07:1x）。判定は情報タグの item が 1 件以上で全部の種別が短時間大雪か記録雨の報（統合担当の起草案 P4-UBS-D-MIXED）。場面: 2024-01-24 10:28 に福井地方気象台の短時間大雪の報（EventID JPNC240004_20240124102800、美浜町新庄で 6 時間に 30 センチ）を受け、記録は 12:28 まで画面へ渡る。12:23 に同じ親番の報（JPNC240004_20240124122300、高浜町山中で 30 センチ）を受ける。今のコードは 12:23 の報で 10:28 の記録を差し替え、美浜町新庄の観測は 12:28 より 5 分早く消える。直した後は 12:23〜12:28 に 2 件が画面へ渡り、12:28 に美浜町新庄の記録が自分の期限で消える。線状降水帯の報、種別の混ざる報（短時間大雪と線状降水帯など）、種別の読めない報は今どおり親番。通知の段（短時間大雪は warning）・表示の期限・件数の上限・保存の形と版・電文の字は変えない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-ub-snow-branch.json",
+      "reconstruction/contracts/p3-briefing-unit.json",
+      "reconstruction/contracts/p3-briefing-unit.types.ts",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p3-weather-notice.json",
+      "reconstruction/src/domains/briefing/briefing.ts",
+      "reconstruction/src/units/briefing/briefing-unit.ts",
+      "reconstruction/test/briefing-unit/briefing-fixture.ts",
+      "reconstruction/test/briefing-unit/briefing-unit.test.ts",
+      "reconstruction/test/expiry-form/expiry-form.test.ts",
+      "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/domains/briefing/briefing.ts（AC08。:27・:71・:234 のコメントと :235 の行の中、:243 の空行の後に判定の関数を 1 つ〔理由の 1 行のコメントを含め 2 行まで〕、:244 の export の一覧に名前を足す。:243 より前に行を足さない）",
+      "reconstruction/src/units/briefing/briefing-unit.ts（AC08。行の中の書き換えだけで行の数を変えない。変えてよいのは :15（import に名前を足す）、:77（コメント）、:259（コメント）、:260、:558〜:560（コメント）、:822（コメント）、:824 だけ。:78・:503・:504 は変えない）",
+      "reconstruction/contracts/p3-briefing-unit.types.ts（:24 と :83 のコメントの行の中だけ。「全部記録雨」を「全部が記録雨か短時間大雪」に合わせる。型は変えない）",
+      "reconstruction/test/briefing-unit/snow-branch.test.ts（新設。P4-UBS-T01〜T04）",
+      "reconstruction/test/expiry-form/expiry-form.test.ts（:170 のコメントと :173 の期待の 3 つ目の subject の行の中だけ。D-MIXED=A のとき。B なら変えない）",
+      "統合担当だけ（発注前点検）: D-FIXTURE=A の fixture の足し方（artifactRequirements）。統合担当だけ（配送の commit）: AC09 の原文の改訂と «» の付け直し、書き換えた契約の sha256 の取り直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-ub-snow-branch.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M17"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-UNIT-B-001",
+      "P3-EXPIRY-FORM-001",
+      "P3-WEATHER-NOTICE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-briefing-unit.types.ts#BriefingReportCurrent"
+    ],
+    "publicFunctions": [
+      "briefing.ts の末尾の export の一覧に判定の関数を 1 つ足す（P4-UBS-D-PLACE=A。引数は readonly BriefingItem[]、戻りは boolean。export function・export const の形にしない）。parseBriefing・reduceBriefingUnit・briefingUnitCodec・toBriefingView の形と、型（p3-briefing-unit.types.ts）は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__82_01_03_241031_VPBS50",
+      "test__fixtures__synthetic_VPBS50_multi",
+      "test__fixtures__VPBS50_YJPNB202608270448",
+      "test__fixtures__synthetic_VPBS50_KJPTK_cancel"
+    ],
+    "sequenceIds": [
+      "O02",
+      "O03"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-UBS-RES-01",
+        "target": "報ごとにする判定（briefing.ts:235 は受けた報 1 通に 1 回、briefing-unit.ts:260 は nextOf の呼び出しごとで受理 1 回に 1〜2 回〔容量の退去の後に組み直すとき 2 回〕、:824 は読み戻しの記録 1 件に 1 回）",
+        "limit": "O(i)",
+        "unit": "回",
+        "scope": "i は報の情報タグの item の数（LIMITS.items 4 以下、briefing.ts:20。読み戻しも同じ上限、itemsRecord）。state の全体の走査・直列化は足さない。件数の上限 256（briefing-unit.ts:31）と保存 1 世代の上限（GENERATION_LIMIT）は変えない",
+        "source": "AGENTS.md の受信経路の計算量、AC07"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（U-B の保存の形・版・codec は変えない。短時間大雪の記録の subject と series の字が EventID の全体になるだけ、P4-UBS-D-SCHEMA=A）"
+    ],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "線状降水帯の報を報ごとにすること（10-21 の作者裁定〔判断 2〕のまま、カードの案 B）。p3-expiry-form.json の Q-EF-JMA の食い違いの記録は残る",
+      "通知の段（P3-WN-AC09。短時間大雪と、記録雨と短時間大雪の混ざる報は warning のまま）と通知の分野（notification-gate.ts）",
+      "表示の期限（2 時間・3 時間）・記憶の期限・件数の上限 256・保存 1 世代の上限（GENERATION_LIMIT）",
+      "U-M の短命の解説 6 型の親番の系列（local-bulletins.ts、カード:111〜:113）",
+      "画面・端末・表示の語彙の字（series の事実の値は変わるが、今の画面と端末は描かない、Q-UBS-READ (5)）",
+      "spec と他の契約の文（AC09、統合担当が配送で当てる）、p3-order-plan.md:540（判断 2 の記録。p3-expiry-form.json:592 が «» で引くので改めない）",
+      "旧築（src/）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-UBS-AC01",
+        "requirement": "目的の場面（P4-UBS-D-WHOLE=A〔作〕、カード:25〜:29）: 10:28:00 に 85(82)_02_05（EventID JPNC240004_20240124102800、Serial 11、観測は美浜町新庄の 6 時間の降雪深さ 30 cm）を受けると、U-B の記録は subject normal/VPBS50/JPNC240004_20240124102800 の active で、retainUntil は 12:28:00（元報の ReportDateTime＋2 時間、briefing-unit.ts:35）。12:23:00 に 85(82)_02_06（JPNC240004_20240124122300、Serial 12、高浜町山中 30 cm）を受けると、新しい記録 normal/VPBS50/JPNC240004_20240124122300（retainUntil 14:23:00）が足され、10:28 の記録は同じ値のまま残る（観測は美浜町新庄、retainUntil 12:28:00）。12:23:00〜12:27:59.999 の view には 2 件が載り、12:28:00 の期限処理（verified）で 10:28 の記録が view から外れ、12:23 の記録だけが残る。12:23 の受理で作る通知は desktop と sound に 1 件ずつで、段は warning、transition は activated（新しい記録の発表。今のコードは同じ記録の更新で updated）。各記録の題・Headline・観測・区域は自分の報の値で、字の作り方は変えない。今のコード: 12:23 の報は subject normal/VPBS50/JPNC240004 の記録の位置を引き（briefing-unit.ts:461）、その記録を差し替える（:492）。新しい記録の観測は新しい報の観測だけ（:274）なので、12:23 に美浜町新庄の観測が消え、view は 1 件。無いと: 同じ親番の短時間大雪の報が 2 時間の内に続くと、前の地点の観測が自分の期限より早く画面へ渡らなくなる",
+        "evidenceRefs": [
+          "reconstruction/src/domains/briefing/briefing.ts:70 «38fe9c4936c460da»",
+          "reconstruction/src/domains/briefing/briefing.ts:73 «6e550e7f0c08b046»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:35 «bd685834780fe4ac»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:461 «e0c825df85e073cc»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:492 «3a494e872069f1b7»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:274 «93fb3274ad714e8f»",
+          "reconstruction/contracts/p3-order-plan.md:540 «e669fad8909b31a4»"
+        ]
+      },
+      {
+        "id": "P4-UBS-AC02",
+        "requirement": "判定（P4-UBS-D-MIXED・P4-UBS-D-PLACE）: (1) VPBS50 の系列は、:72 の whole（VPOA50 と取消）か、情報タグの item が 1 件以上で全部の item の種別が recordRain か shortSnow（D-MIXED=A。B なら全部 recordRain か全部 shortSnow）なら EventID の全体、ほかは「_」より前（briefing.ts:235 の行の中） (2) 親番のまま: items が空の報、linearRainObserved・linearRainPredicted・unknown の item を 1 つでも含む報（短時間大雪と線状降水帯、短時間大雪と読めない Condition が混ざる報を含む） (3) 種別は情報タグの Condition の表（briefing.ts:13 の KINDS、P3-C12-KINDS=A）だけで決め、EventID の頭の字（K など）では見分けない (4) 判定は briefing.ts に 1 つ置き、briefing.ts:235・briefing-unit.ts:260・:824 の 3 か所が同じ関数を使う（D-PLACE=A）。briefing-unit.ts:78 の allRecordRain は :504 の通知の段のためだけに残す。:77 のコメントを「通知の段で記録雨だけの報を normal にする判定（P3-WN-AC09）」の向きに改める。無いと: (1) が無いと AC01 が直らない。(4) が無いと 3 か所の式がずれても型が止めない（AC03 の無いと）",
+        "evidenceRefs": [
+          "reconstruction/src/domains/briefing/briefing.ts:13 «89dff4ada9ad9e8c»",
+          "reconstruction/src/domains/briefing/briefing.ts:72 «ecda9005e1b051ee»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:78 «cf3eb36ff2e0f215»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:15 «84264e938cb917f4»",
+          "reconstruction/contracts/p3-weather-notice.json:122 «8fc486675aa620ba»",
+          "reconstruction/test/expiry-form/expiry-form.test.ts"
+        ]
+      },
+      {
+        "id": "P4-UBS-AC03",
+        "requirement": "訂正で引き継いだ印と読み戻し（:260 と :824 を一緒に広げる）: 線状降水帯直前の報（VPBS50_YJPNB202608270448、EventID YJPNB202608270448_202608270448、subject は親番の normal/VPBS50/YJPNB202608270448）を受けた後に、同じ EventID の訂正（InfoType 訂正、Control/DateTime を 1 分後、情報タグの Condition を短時間大雪）を受けると、retarget（briefing-unit.ts:564〜:570）が親番の記録を当て先にし、記録は親番の subject のまま items が shortSnow になり、印 inherited が付く（:260 の行の中で判定を AC02 (4) の関数にする）。その state を codec で encode して decode すると restored で、記録は同じ値（:824 の行の中で同じ関数にする）。そのあと同じ EventID の全体の取消を受けると、取消は印のある親番の記録に当たり（:567）、記録は cancelled、取消の通知を desktop と sound に 1 件ずつ作る。記録雨の同じ処理（P3-EF-T06 の :211〜:216、expiry-form.test.ts）と同じ形。今のコード: 印が付かず（allRecordRain が偽）、取消は記録の無い取消で、親番の記録は active のまま鳴らない。無いと: :260 だけを広げると、印のある短時間大雪の active の記録を :824 が拒み（null）、U-B の保存の payload が丸ごと invalid（briefing-unit.ts の persisted）で、再起動で U-B の全部の記録を失う。:824 だけを広げると印が付かず、訂正した短時間大雪の報の取消が記録に届かない",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:564 «ca90ca0e894224a2»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:567 «fb4601b1ddeb4d83»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:821 «c8fcf6ab11f152f4»",
+          "reconstruction/contracts/p3-briefing-unit.types.ts:84 «9d9c8c5d2601b377»",
+          "reconstruction/test/expiry-form/expiry-form.test.ts:184 «62934aa552ae97cf»",
+          "reconstruction/test/expiry-form/expiry-form.test.ts:211 «65f6e8c672beb845»"
+        ]
+      },
+      {
+        "id": "P4-UBS-AC04",
+        "requirement": "取消と訂正の場合の一覧（D-WHOLE=A が短時間大雪の記録に起こすこと。1 行ずつ閉じたか残存かを書く）: (a) 短時間大雪の枝番の報の取消（P4-UBS-D-CANCEL=A）: 取消は今も EventID の全体で当たる（briefing.ts:72）。直した後はその報の記録が EventID の全体の subject にあるので、取消はその記録だけを cancelled にし、記録が見えていたので取消の通知（段 cancel、P3-NL-AC09 (1)）を作る。同じ親番のほかの報の記録は残る。今のコードは記録の無い取消（:567 で印が無いので親番へ当てない）で鳴らず、取り消された報のカードが自分の期限まで画面に残る。閉じる（T04） (b) 本契約の前の保存にある親番の短時間大雪の記録（印なし）: 版を上げない（D-SCHEMA=A）ので読み戻せる。新しい報は EventID の全体で別の記録になり、親番の記録は差し替えられず自分の期限（元報＋2 時間、記憶は最長 9 時間、briefing-unit.ts:37）で消える。その記録の報の取消は今どおり記録の無い取消。残存（開発機の保存だけ、最長 9 時間） (c) 線状降水帯の系列の記録の、最後の報の EventID の全体の取消は、今どおり系列へ当たらず記録の無い取消で鳴らない（H19。P3-EF-T06 の :217〜:223 がそのまま通る）。閉じる (d) 短時間大雪の記録（EventID の全体の subject）を線状降水帯へ直す訂正は、retarget の :564 が EventID の全体の記録を当て先にし、記録を 2 件にしない（記録雨と同じ処理）。閉じる（コードの読み。試験は足さない） (e) 種別の混ざる報・unknown・items の空の報の当て方は今どおり。閉じる (f) 同じ親番の後の報（12:23）が来た後に、前の枝番の報（10:28）の訂正が来る: 直した後は訂正が自分の EventID の全体の記録に当たり、その記録だけを直す。今のコードは親番の記録（12:23 の版を持つ）と版を比べ、ReportDateTime の古い訂正は stale で捨てる（version.ts の older の扱い。読み、走らせていない）。閉じる（試験は足さない） (g) 枝番の無い短時間大雪の報（EventID に「_」が無い）: EventID の全体と親番が同じ字なので subject は今と同じで、印も付かない（:260 の series !== eventId が偽）。閉じる",
+        "evidenceRefs": [
+          "reconstruction/src/domains/briefing/briefing.ts:72 «ecda9005e1b051ee»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:567 «fb4601b1ddeb4d83»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:564 «ca90ca0e894224a2»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:37 «df0c8f03d7c1358e»",
+          "reconstruction/test/expiry-form/expiry-form.test.ts:219 «4e67447cc50b74f8»",
+          "reconstruction/test/expiry-form/expiry-form.test.ts:222 «4354430bf38c961d»"
+        ]
+      },
+      {
+        "id": "P4-UBS-AC05",
+        "requirement": "変えないもの: (1) 線状降水帯は親番ごと（10-21 の作者裁定、判断 2）。P3-EF-T06（expiry-form.test.ts:164）は :170 のコメントと :173 の期待（D-MIXED=A のとき）のほかに変えずに通り、sequences の O02:44（item が unknown の彦根の報、subject normal/VPBS50/JPOD240001）と O03 の Y・H の期待も変わらない (2) 通知の段: briefing-unit.ts:78 の allRecordRain と :503・:504 は変えない。短時間大雪だけの報と、記録雨と短時間大雪の混ざる報は warning のまま（P3-WN-AC09 (2)、P3-WN-D-VPBS50=A） (3) 表示の期限（:35）・記憶の期限（:37）・件数の上限 256（:31）・保存の版（:29） (4) 電文の本質・値・意味を変えない（気象庁の留意事項 §3）: 記録の題・Headline・観測・区域・EventID・Serial は受けた報の値のまま。変わるのは記録の数と、記録ごとの期限が自分の報の時刻で決まること (5) 画面と端末の字: 今の画面（reconstruction/src/display/screen）と端末は subject・series の字を描かない（Q-UBS-READ (5)）。表示の語彙の事実の欄 series の値は短時間大雪の記録で EventID の全体になる (6) VPOA50 と、記録雨の alias・相関待ち（P3-C12-ALIAS・P3-C12-VPOA）は変えない。無いと: (2) が無いと短時間大雪の通知が普通の音に下がる（P3-WN-AC09 の決めを外れる）",
+        "evidenceRefs": [
+          "reconstruction/test/expiry-form/expiry-form.test.ts:164 «ebdf72d830d5692b»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:78 «cf3eb36ff2e0f215»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:503 «c4001093f7d24beb»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:504 «c51497e929d45438»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:31 «a17c2482de520b10»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:29 «0abeed739956efbe»",
+          "reconstruction/contracts/p3-weather-notice.json:122 «8fc486675aa620ba»",
+          "reconstruction/contracts/p3-briefing-unit.json:11 «dfc687985b849797»"
+        ]
+      },
+      {
+        "id": "P4-UBS-AC06",
+        "requirement": "保存（P4-UBS-D-SCHEMA=A）: 版 p3-briefing-unit-v7（briefing-unit.ts:29）と codec（:888 ほか）の形を変えない。読み戻しは series が EventID の全体か「_」より前のどちらも受ける（:821）ので、本契約の前の保存（親番の短時間大雪の記録）も後の保存（EventID の全体の記録、印のある短時間大雪の記録）も restored になる。旧い版の一覧は持たない（P3-MIG-D-LIST-AFTER=A）。D-SCHEMA=B を採るなら、版を上げ、配送の手順に開発機の U-B の保存を消すことを書き、版の字を引く試験（briefing-fixture.ts の emptyState ほか）を改める。無いと: 版を上げずに :824 を広げ忘れると AC03 の無いとの形で保存を失う（AC03 の試験が止める）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:29 «0abeed739956efbe»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:888 «71786c518c236331»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:821 «c8fcf6ab11f152f4»",
+          "reconstruction/contracts/p3-migration.json:94 «4bd99d77269ea680»"
+        ]
+      },
+      {
+        "id": "P4-UBS-AC07",
+        "requirement": "計算量（P4-UBS-RES-01）: 判定は item の数に比例（4 以下）で、受けた報 1 通に :235 の 1 回と :260 の 1〜2 回（容量の退去の後に nextOf を組み直すとき 2 回）、読み戻しの記録 1 件に :824 の 1 回。state の全体の走査・直列化・新しい索引は足さない。短時間大雪の報が報ごとの記録になって増える記録の数は、件数の上限 256 と退去の順（P3-C12-CAPACITY=A）の中に収まる（公式サンプルの福井の 4 通は 03:51・06:09・10:28・12:23 で、2 時間の内に重なるのは 10:28 と 12:23 の 1 組）",
+        "evidenceRefs": [
+          "reconstruction/src/domains/briefing/briefing.ts:20 «98b645910aa93bd5»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:31 «a17c2482de520b10»",
+          "reconstruction/contracts/p3-persist-premises.md:501 «d365f25841c1b3ef»"
+        ]
+      },
+      {
+        "id": "P4-UBS-AC08",
+        "requirement": "行の決まり: (1) briefing-unit.ts は行の数を変えない。中身を変えてよいのは :15・:77・:259・:260・:558〜:560・:822・:824 だけ（:558〜:560 と :259・:822 はコメントの「記録雨」を「記録雨・短時間大雪」に合わせる書き換え）。:78・:503・:504 は変えない（p3-weather-notice.json:701・:703 と p3-terminal-rain-evict.json:191 が «» で引く） (2) briefing.ts は :243 より前に行を足さない（:67・:68・:70・:73・:77 を p3-cli-repl.json:1143・:1144、p3-expiry-form.json:594・:595・:656、p3-terminal-rain-evict.json:210 が «» で引く）。:27・:71・:234 のコメントと :235 は行の中、判定の関数は :243 の空行の後に置く（parseBriefing より後でも、parseBriefing が呼ばれるのは module の評価の後なので使える。function の宣言なら位置によらない）、:244 の export の一覧に名前を足す (3) 発注前点検の数（2026-12-02 起草、git grep -n で «» の付いた引用を数えた）: briefing-unit.ts の «» は :78・:503・:504 の 3 本が本契約の変えない行を引き、本契約が変える行を引く «» は 0 本。briefing.ts の «» は 6 本で全部 :77 以前。p3-briefing-unit.types.ts の行を引く «» は 0 本 (4) check-contract で、ほかの契約の «» が全部 PASS する。無いと: 行を足すと «» と地の文の行番号がずれる",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:78 «cf3eb36ff2e0f215»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:503 «c4001093f7d24beb»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:504 «c51497e929d45438»",
+          "reconstruction/src/domains/briefing/briefing.ts:70 «38fe9c4936c460da»",
+          "reconstruction/src/domains/briefing/briefing.ts:73 «6e550e7f0c08b046»"
+        ]
+      },
+      {
+        "id": "P4-UBS-AC09",
+        "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の中の書き足しで、行の数は変えない）: (1) reconstruction/contracts/p3-briefing-unit.json:17（P3-C12-SUBJECTS の ruling）の末尾の「（P3-EXPIRY-FORM-001 の P3-EF-AC09）」の後に「。2026-12-02 の作者裁定（判断カード W-02 の推奨 A）で短時間大雪の VPBS50 も C に替えた（判定は情報タグの item が全部 shortSnow か recordRain、統合担当の P4-UBS-D-MIXED。P4-UB-SNOW-BRANCH-001）」を足す (2) reconstruction/contracts/p3-expiry-form.json:590（P3-EF-AC09）の「線状降水帯（Y・H）とほかの VPBS50（記録雨とほかの種別が混ざる報を含む）は今どおり系列ごと」（file の中に 1 か所）を「線状降水帯（Y・H）とほかの VPBS50（記録雨・短時間大雪とほかの種別が混ざる報を含む）は今どおり系列ごと。2026-12-02 の作者裁定（判断カード W-02 の推奨 A）で短時間大雪の VPBS50 も報ごとにした（判定は情報タグの item が全部 shortSnow か recordRain、統合担当の P4-UBS-D-MIXED。P4-UB-SNOW-BRANCH-001）」に替える (3) reconstruction/contracts/p3-briefing-unit.json:384（I-U-B.decode）の「activeなら情報タグが全部記録雨（P3-EF-AC09・Q-EF-IMPL-1）」（file の中に 1 か所）を「activeなら情報タグが全部記録雨か短時間大雪（P3-EF-AC09・Q-EF-IMPL-1・P4-UB-SNOW-BRANCH-001）」に替える (4) reconstruction/contracts/p3-expiry-form.json:429（persistedFields）の「inherited?: true（訂正で記録雨から系列の subject に引き継いだ記録だけ、Q-EF-IMPL-1）」（file の中に 1 か所）を「inherited?: true（訂正で記録雨・短時間大雪から系列の subject に引き継いだ記録だけ、Q-EF-IMPL-1。短時間大雪は P4-UB-SNOW-BRANCH-001）」に替える (5) p4-order-plan.md の §2.3 の表に P3-UNIT-B-001 の行を足すかは配送で統合担当が決める（足すなら後ろの行を «» で引く契約を数えてから）。(1)〜(4) の行を «» で引く契約は 0 本（2026-12-02 起草の grep）。改めない行（本契約の後も字のとおり）: p3-briefing-unit.json:103（記録雨の取消が系列の記録に当たるのは inherited の記録だけ）・:318（全部記録雨は normal）、p3-weather-notice.json:122・:699（通知の段）。p3-expiry-form.json:178・:663 は発注と配送で行ったことの記録なので改めない。改めた契約の meta.sha256 を取り直す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-briefing-unit.json",
+          "reconstruction/contracts/p3-expiry-form.json",
+          "reconstruction/contracts/p4-order-plan.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-UBS-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-UBS-AC01",
+          "P4-UBS-AC05"
+        ],
+        "behavior": "受入（AC01 の場面）と通知の段（AC05 (2)）。新設の reconstruction/test/briefing-unit/snow-branch.test.ts に置く。briefing-fixture.ts の send（EventID を替えない。briefing-unit.test.ts の asSeries を通さない）で、空の state に 85(82)_02_05_250630_VPBS50 を 10:28:00 に、続けて 85(82)_02_06_250630_VPBS50 を 12:23:00 に送る（D-FIXTURE=A。B なら 82_01_03_241031_VPBS50 を eventId・retime・serial と Body の観測の置き換えで 2 報にする）。確かめ: (a) 12:23 の後の currents の subject が [normal/VPBS50/JPNC240004_20240124102800, normal/VPBS50/JPNC240004_20240124122300] で両方 active、10:28 の記録の retainUntil は 12:28:00 のままで観測の地点名は美浜町新庄 (b) 12:23 の受理の intents の channel・段・transition が desktop:warning:activated と sound:warning:activated (c) tick を 12:27:59.999 にすると toBriefingView の currents が 2 件、12:28:00 にすると 12:23 の記録の 1 件。今のコードで (a)(b)(c) は落ちる見込み（subject が normal/VPBS50/JPNC240004 の 1 件、transition updated、view 1 件）。段 warning だけは今も緑（:504 を広げてしまう直し方を止める）"
+      },
+      {
+        "testId": "P4-UBS-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-UBS-AC02"
+        ],
+        "behavior": "判定の境界（AC02 (1)(2)）。T01 と同じ file。82_01_03_241031_VPBS50（EventID JPOD240001_202401240613、情報タグは短時間大雪 1 item）を send で送り、briefing-fixture.ts の tags で情報タグを替えた報も送る。decisions[0].subject が: 短時間大雪 1 item（そのまま）は normal/VPBS50/JPOD240001_202401240613、短時間大雪と線状降水帯発生の 2 item は normal/VPBS50/JPOD240001、短時間大雪と表に無い Condition（unknown）の 2 item は normal/VPBS50/JPOD240001。記録雨と短時間大雪の混ざる報は P3-EF-T06 の :173（D-MIXED=A で期待を改める）が見るので、ここでは足さない。今のコードで 1 つ目は落ちる見込み（normal/VPBS50/JPOD240001）"
+      },
+      {
+        "testId": "P4-UBS-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-UBS-AC03",
+          "P4-UBS-AC06"
+        ],
+        "behavior": "訂正で引き継いだ印と読み戻し（AC03）。T01 と同じ file。P3-EF-T06 の linear・corrected（expiry-form.test.ts:183〜:186）と同じ送り方で、VPBS50_YJPNB202608270448 を送り、同じ EventID の訂正（InfoType 訂正、Control/DateTime を 19:49:41Z、Condition の線状降水帯直前を短時間大雪に）を送る。確かめ: (a) currents は normal/VPBS50/YJPNB202608270448 の 1 件で、items の種別が [shortSnow]、inherited が true (b) briefingUnitCodec.decode(JSON の往復をした encode) が restored で、currents が (a) の state と同じ (c) P3-EF-T06 の branchCancel（:219〜:221）と同じ形の取消（EventID YJPNB202608270448_202608270448）を送ると、その記録が cancelled で、intents の transition が [cancelled, cancelled]。今のコードで (a) の inherited と (c) は落ちる見込み（印なし、記録の無い取消で active のまま、intents 空）。:260 だけを直して :824 を直さないと (b) が invalid で落ちる（実装者が 1 回確かめて成果物に書く）"
+      },
+      {
+        "testId": "P4-UBS-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-UBS-AC04"
+        ],
+        "behavior": "枝番の報の取消（AC04 (a)、P4-UBS-D-CANCEL=A）。T01 と同じ file。T01 と同じく 10:28 と 12:23 の 2 報を送った state に、85(82)_02_06 を InfoType 取消・Serial 13・Control/DateTime 2024-01-24T03:25:00Z にした取消（ReportDateTime は 12:23 のまま）を 12:25:00 に送る。確かめ: normal/VPBS50/JPNC240004_20240124122300 の記録が cancelled、normal/VPBS50/JPNC240004_20240124102800 は active のまま、intents が desktop:cancel:cancelled と sound:cancel:cancelled。今のコードで落ちる見込み（取消は記録の無い取消、親番の記録は active のまま、intents 空）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（D-FIXTURE=A なら発注前点検で 2 本を足した後の数）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O02・O03 の参照（本契約は sequences を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。本契約の evidenceRefs は実装で変えない行だけを引くので、実装の後も FAIL は出ない見込み"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（全 fixture を流す試験で彦根の JPOD240001 の 6 本の U-B の記録の並びが変わる、Q-UBS-TESTS (6)。P3-EF-T06 の :173 のほかに期待を変える要が出たら、変える前に止めて報告する）"
+      },
+      {
+        "command": "npm run test:shuffle -- --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "briefing-fixture.ts の module の連番（inputId）を新しい file も使うので、順を変えても緑か（AGENTS.md）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: decisionBranches の 7 件を読む。作者の 1 本（P4-UBS-D-WHOLE=A）は 2026-12-02 07:1x に確定。baseOid の割当の前に、起草案 6 件（D-MIXED・D-PLACE・D-SCHEMA・D-FIXTURE・D-NAME・D-CANCEL）が確定していること",
+      "最小実装: 足す仕組みは判定の関数 1 つだけ（無いと: briefing.ts:235 と briefing-unit.ts:260・:824 の 3 か所の式がずれ、ずれると保存を失うか取消が届かない、AC03）。helper・定数・型・設定・保存の欄は足さない",
+      "最小テスト: testMapping の 4 本（T01 受入、T02〜T04 契約境界）のほかに足さない。既存の試験の期待は P3-EF-T06 の :173（D-MIXED=A）のほかに変えない。変える要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
+      "受信経路の計算量（AGENTS.md）: 判定は item の数に比例（4 以下）。state の全体の走査・直列化を足さない（P4-UBS-RES-01）",
+      "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
+      "fixture の足し方（統合担当、発注前点検。D-FIXTURE=A のとき。前例 a5973f96）: (1) ~/research/fleq-jma-premises/sources/samples/ の 85(82)_02_05_250630_VPBS50.xml と 85(82)_02_06_250630_VPBS50.xml を、気象庁の jmaxml_20260917_Samples.zip の同名の file と全 bytes が一致することを確かめてから test/fixtures/ に写す（控えの sha256 は D-FIXTURE の reason） (2) manifest.json に 2 行を足す。形は同じ列の 85(82)_02_01_250630_VPFJ51 の行と同じ（acquisition.kind jmaPublished、locator は zip の #file 名、modification byteIdentical、transport の headType VPBS50、classification telegram.weather、documentTimes の reportDateTimeRaw と targetDateTimeRaw は 2024-01-24T10:28:00+09:00 と 2024-01-24T12:23:00+09:00、sourceStrength confirmedOriginal、distribution publicApproved）。manifest の meta.sha256 を取り直す (3) check-manifest.mjs の件数（fixture 327→329、XML 306→308、manifest 327→329、unique fixtureId 327→329、PASS の行の 306）、reconstruction/tools/corpus/README.md の件数の 2 か所、p1-parser-boundary.test.ts の P1-T01 の 306→308・305→307（3 か所）、p1-parser-boundary.json の fixtureIds に 2 本を足す (4) sequences.json の meta.manifestSha256 と meta.sha256、全契約の manifestSha256・sequencesSha256・meta.sha256 を取り直す (5) 本契約の fixtureIds に test__fixtures__85(82)_02_05_250630_VPBS50 と test__fixtures__85(82)_02_06_250630_VPBS50 を足す (6) check-manifest・check-sequences・check-contract と root の build・test、reconstruction のゲートを回す。全 fixture をなめる試験で件数を固定しているのは P1-T01 だけ（2026-12-02 起草の grep。display-vocab.test.ts の P4-DV-T05 は下限 50）",
+      "旧築（src/）と sequences.json を変えない。fixture と manifest は統合担当の発注前点検だけが変える",
+      "残存として成果物に書く: (1) 本契約の前の保存にある親番の短時間大雪の記録は、最長 9 時間、今の当て方（取消は記録の無い取消）のまま残る（AC04 (b)、開発機だけ） (2) 線状降水帯の報は親番で 1 件にまとまり、気象庁の解説資料との食い違いは線状降水帯で残る（Q-EF-JMA、カード:61） (3) 表示の語彙の事実の欄 series の値は短時間大雪の記録で EventID の全体になる（今の画面は描かない。気象解説のカードの契約が描くかを決める）",
+      "配送の手順（統合担当）: (1) AC09 の原文の改訂 (1)〜(4) (2) 改めた契約の meta.sha256 の取り直し (3) 本契約の evidenceRefs は実装で変えない行だけを引くので付け直しは無い見込み。check-contract で確かめる"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-UBS-FIXTURES",
+        "owner": "integrator",
+        "blocks": [
+          "P4-UBS-T01",
+          "P4-UBS-T04"
+        ],
+        "resolveBy": "発注前点検（baseOid の割当の前）",
+        "requiredEvidence": [
+          "P4-UBS-D-FIXTURE の確定（A なら artifactRequirements の「fixture の足し方」を当てた commit と、2 本が気象庁の zip の同名の file と全 bytes 一致した照合の記録。B なら T01・T04 の behavior の B の作り方で足りること）"
+        ]
+      }
+    ]
+  }
+}
