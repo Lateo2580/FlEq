@@ -17,7 +17,7 @@ import { linkedRuntimeCalls, linkedUnitCodecs, nodeCheckpointFileSystem } from "
 import type { ShutdownHooks } from "../../src/runtime/composition-root";
 import { applyNotificationResult } from "../../src/notification-delivery/notification-delivery";
 import { at, eewEnvelope } from "../notification-delivery/delivery-fixture";
-import { envelope, harnessedRoot, idleChannels, park, seeded, startHarness, submit, unitBodies } from "../execution-split/owner-harness";
+import { envelope, harnessedRoot as ownedRoot, idleChannels, park, seeded, startHarness, submit, unitBodies } from "../execution-split/owner-harness";
 import type { Harness } from "../execution-split/owner-harness";
 
 // TEST-PATH (2): the publisher with its in-process owners; the probe result is dispatched after startup.
@@ -29,8 +29,8 @@ async function startProbed(h: Harness, clock: ClockReading,
 }
 const eew = (h: Harness, clock: ClockReading) => submit(h, eewEnvelope("t11", clock));
 
-const paths: string[] = [];
-afterEach(async () => { for (const path of paths.splice(0)) await fs.rm(path, { recursive: true, force: true }); });
+const paths: string[] = [], roots: Harness["root"][] = [], harnessedRoot = (...args: Parameters<typeof ownedRoot>) => { const h = ownedRoot(...args); roots.push(h.root); return h; };
+afterEach(async () => { for (const root of roots.splice(0)) await root.diagnostics.flush(); for (const path of paths.splice(0)) await fs.rm(path, { recursive: true, force: true }); }); // 診断の sink の書き出しを待ってから消す（settle() は sink を待たず、rm と競うと ENOTEMPTY になる）
 
 async function settings() {
   const path = await fs.mkdtemp(join(tmpdir(), "fleq-a3-t11-"));

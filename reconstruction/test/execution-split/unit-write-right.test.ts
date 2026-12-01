@@ -273,7 +273,7 @@ describe("P3-UNIT-WRITE-RIGHT-001 (TEST-PATH (2))", () => {
     const seeds = seeded(calls.units);
     let now = at(0);
     const h = harnessedRoot(config(), linkedUnitCodecs, { clock: () => now, notificationAdapter: recordingNotificationAdapter(),
-      runtimeCalls: { ...calls, units: seeds.units } });
+      runtimeCalls: { ...calls, units: seeds.units } }); roots.push(h.root);
     await startHarness(h, "uwr", now, false);
     await seeds.weather(h, { ...initialUnits["U-W"], intents: [notice("w-desktop", "desktop", now.wallTimeMs)] }, null, now);
     const from = h.delivered.length;
@@ -337,7 +337,7 @@ describe("P3-UNIT-WRITE-RIGHT-001 (TEST-PATH (2))", () => {
     const files = gatedFiles();
     let now = at(0);
     const h = harnessedRoot(config(), linkedUnitCodecs, { clock: () => now, notificationAdapter: recordingNotificationAdapter(),
-      runtimeCalls: { ...calls, units: seeds.units }, checkpointFileSystem: files.system });
+      runtimeCalls: { ...calls, units: seeds.units }, checkpointFileSystem: files.system }); roots.push(h.root);
     await startHarness(h, "uwr", now, false);
     const release = files.hold("U-W");
     await seeds.weather(h, { ...initialUnits["U-W"], intents: [notice("w-desktop", "desktop", now.wallTimeMs)] }, null, now);
@@ -512,7 +512,7 @@ describe("P3-UNIT-WRITE-RIGHT-001 (TEST-PATH (2))", () => {
       const now = at(0);
       const h = harnessedRoot(config(), linkedUnitCodecs, { clock: () => now, notificationAdapter: recordingNotificationAdapter(),
         runtimeCalls: { units: slow }, owners: { measured, sharedNow: () => performance.now() },
-        ...(measured ? { measure: (o: P2HostObservation) => { observed.push(o); } } : {}) });
+        ...(measured ? { measure: (o: P2HostObservation) => { observed.push(o); } } : {}) }); roots.push(h.root);
       await startHarness(h, "uwr", now, false);
       await submit(h, envelope("uwr", "VPWS50", "vpws50", vpws50, now, 1));
       const done = h.delivered.flatMap(({ reply }) => reply.kind === "inputDone" ? [reply] : []);
