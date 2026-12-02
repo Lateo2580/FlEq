@@ -1,0 +1,379 @@
+{
+  "meta": {
+    "draftedFromOid": "86e242bab2ab6b4bf850951e7444559939f26f26",
+    "sha256": "7495464d557bb9a5d962fa83fe96ff8de200d545dbd7d61f2344626fa8875ffa",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-DS3-D-GAP-SHOW",
+        "kind": "作者",
+        "A": "上がったカードの幅だけ、間の 17px を地図にする（下がったカードを見せない）",
+        "B": "切らない。間にも下がったカードが見え、押すと上げたカードが戻る（11-28 の AP の後半を取り下げる）",
+        "C": "列の端まで、間の 17px を地図にする",
+        "recommended": "A",
+        "provisional": "B",
+        "status": "確定（作者の裁定 2026-12-02 20:03「Bでお願いします。正直に言ってしまえば、これは機能の問題ではなく見た目の問題です。」）",
+        "ruling": "B",
+        "reason": "問いのページ https://claude.ai/artifact/CGW4mnrpLg7qdW3SAdhMsW を 2026-12-02 20:00 に 3 つの形（★A カードの幅だけ地図／B 切らない／C 列の端まで地図。A・B・C は帯の選択肢に付けた記号で、ページの表の形の名前には付けていない）に出し直した。その前の 19:5x に作者の発言「上がったカードの間についてですが、最上層カードの間隙だけ中間層カードが切れてしまっているのはちょっと不自然ですね・・・」。作者の裁定 2026-12-02 20:03「Bでお願いします。正直に言ってしまえば、これは機能の問題ではなく見た目の問題です。」。B の字（切らない・間にも下がったカードが見える・押すと上げたカードが戻る・11-28 の AP の後半を取り下げる）は帯の選択肢の字で、作者の裁定に入る。ページ（20:00 の版）は問いを 1 つにし、右の列・左の列に同じ 3 つの形を並べた。左の列の節のページの字は「11-28 の字は「右の列で」と書いてあり、左の列は決まっていない。推奨は、右の列と同じ形にすること。」。帯の選択肢の最後の行の字は「左の列は右の列と同じ形にするのが推奨。違う形にするならそう言ってもらう」。作者は列を分けていないので両方の列に当たる〔統合担当の読み。根拠はページの問いが 1 つで、両方の列に同じ 3 つの形を並べたこと〕。出どころはバックログ（~/Obsidian/Liebe/Artifacts/FlEq/FlEq-やりたいことリスト.md、repo 外）の項目「上がった 2 枚のカードの間の 17px」の下の作者の裁定（2026-12-02 20:03）。統合担当の読み（作者の字に無い所）: 「B」は帯の選択肢の B を指す。統合担当の決め: 上がったカードの間はコードを変えない（layout.ts:88 の cover は今も上がったカードの間を入れない）、試験の形、配送の直し方。緊急地震速報のカードの間は P4-DS3-D-EEW-GAP-SHOW。場面: 10:00 に緊急地震速報 3 件。10:01 に右の列の S（40〜130）と W1（147〜482.5）が上がり（x 1244〜1784）、A〜C が下がる。間 y 130〜147 には下がった A（明るさ 0.45）が見え、10:02 にそこを押すと右の列が全部戻る。表 §2.1"
+      },
+      {
+        "id": "P4-DS3-D-EEW-GAP-SHOW",
+        "kind": "作者",
+        "A": "切らない・押すとそのカードが上がる",
+        "B": "切らないが押しても何も起きない",
+        "C": "今のまま切る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の裁定 2026-12-02 20:19「切らない形をお願いします。私が利用者側だとすると、切る形は表示上の不具合と思ってしまいます。」）。押した結果は作者の裁定 2026-12-02 21:04「図があって答えられる3つについてはすべて推奨で、003は配送まですべて進めていいですよ。」（統合担当が 20:48 に出した問い 1 の ★「間から見えている奥のカードを押したのと同じにする（右の列は列ごと上がる、左の列は押した 1 枚が上がる）」を受けた）",
+        "ruling": "A",
+        "reason": "作者の問い（2026-12-02 20:0x）を受け、見比べのページ https://claude.ai/artifact/WYNMRYxcreLNHBmeMXtRcE を 20:17 に出した。表は 2 列で「切る（今の形。11-24 19:12 の決まり）」と「切らない（層に置いたまま）」。「切らない」の列の「間を押すと」の欄の字は 「製品の今の式のまま切り抜きだけ外すと、奥の列のカードに当たる。そのカードの見えている 96px を押したときと同じで、右の列は列ごと上がり（緊急地震速報の A〜C が下がる）、左の列は押した 1 枚が上がる」。帯の選択肢は ★A 切らない・押すとそのカードが上がる／B 切らないが押しても何も起きない／C 今のまま切る。作者の裁定 2026-12-02 20:19「切らない形をお願いします。私が利用者側だとすると、切る形は表示上の不具合と思ってしまいます。」。出どころはバックログ（同上）の項目「緊急地震速報のカードの間の切り抜き」の下の作者の裁定（2026-12-02 20:19）。統合担当の読み（作者の字に無い所）: 「切らない形」はページの表の列「切らない（層に置いたまま）」で、帯の A。押した結果は、統合担当が 20:48 に問い 1 として作者へ確かめを出し、作者の裁定 2026-12-02 21:04「図があって答えられる3つについてはすべて推奨で、003は配送まですべて進めていいですよ。」（統合担当が 20:48 に出した問い 1 の ★「間から見えている奥のカードを押したのと同じにする（右の列は列ごと上がる、左の列は押した 1 枚が上がる）」を受けた）で確定した。出どころはバックログの同じ項目の 21:04 の行。11-24 19:12 の作者の裁定（DS-LAYER-13 の 1 文目、「問いについて「数える」ようにしてください。」）は、この 20:19 の言葉で取り下げた。統合担当がコードで確かめた事実: 2026-11-27 18:21 に列のカードをずらす判定が「一部でも重なれば」になった（layout.ts:60）ので、切り抜きとずらす判定は今はつながっていない。統合担当の決め: 本契約に入れる、layout.ts の gapsBetween を消す、既存の試験の期待を改める、配送で spec と 001・002 の字を改める。場面: 10:00 に緊急地震速報 3 件（A 40〜362・B 379〜701・C 718〜1040、x 1340〜1880）。右の列の警報のカード (1340, 40, 540, 543) は暗く (1244, 40, 540, 543) にずれる。A と B の間 y 362〜379 の x 1340〜1784 に警報のカードが明るさ 0.45 で見え、x 1784〜1880 は地図。10:01 にそこを押すと右の列が上がり、A〜C が下がる。表 §2.3"
+      },
+      {
+        "id": "P4-DS3-D-CLOCK-TEXT",
+        "kind": "統合担当",
+        "A": "frame.ts の時計の字は、置いた緊急地震速報が 6 件なら formatJstTime(nowMs, \"minute\")、ほかは今の clockText(nowMs)。time.ts を変えない",
+        "B": "clockText に「時刻だけ」の引数を足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-02 19:26）。画面は案で変わらない",
+        "ruling": "A",
+        "reason": "表 §2.2。time.ts の formatJstTime（P4-SHELL-TYPES-001 が置いた）は「HH:MM」と、読めない値の「時刻不明」を既に返す。p4-shell-types.json が time.ts:33 を引くので time.ts は変えない形がよい。画面は案で変わらない"
+      },
+      {
+        "id": "P4-DS3-D-DATE-HIDE",
+        "kind": "統合担当",
+        "A": "index.html の style に #clock-date:empty { display: none; } を 1 つ足す",
+        "B": "main.ts の時計の字を入れる所で clock-date の hidden を切り替える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-02 19:26）。画面は案で変わらない",
+        "ruling": "A",
+        "reason": "表 §2.2。main.ts は字を年月日（slice(0, -5)）と時分（slice(-5)）に分けるだけで、「21:34」なら年月日は空になる。#clock は flex で間 18px なので、空の要素が残ると時刻の字が箱の中心から 9px 右へ寄る（無いと何が壊れるか）。CSS 1 つで main.ts を変えない。画面は案で変わらない"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-DS3-SOURCE-CHECKS",
+        "status": "closed",
+        "source": "統合担当の起草の依頼（2026-12-02）の「起草の前に原文で確かめること」(a)〜(d)。起草の子が main 86e242ba の worktree ~/dev/fleq-s0v3 で原文を開いた",
+        "closed": "表 §1。(a) 〔r0 の記録〕spec:780・:659 の 17px の決まりは 2026-12-01 の裁定（FALL-ON-PAGE=B・NEW-RIGHT=C・FALLEN-COLUMN=A）の後も成り立った。r0 は上がったカードの間を押した結果を「何も変えない」と書いたが、r3（作者の裁定 2026-12-02 20:03「B…」）で DS-LAYER-43 を取り下げ、今の答えは「下がった緊急地震速報のカードに当たり、上げたカードが戻る」（AC01 (2)）。r4（作者の裁定 2026-12-02 20:19「切…」）で緊急地震速報のカードの間も切らない（AC01 (1)）。右の列のカードの枚数ごとの場面は表 §1.1 (b) 002 の JSON :286 と 002 の表 :256 が暗さ 0.45 の出どころに引く DS-CSS-18（spec:667）は fx-quake-line の CSS の決まりで、0.45 は末尾の「bundle.css に入れていない」の記録に出るだけ。決めた行は DS-LAYER-33（spec:767）と DS-OPEN-62（spec:690）。配送で 2 行に書き足す（表 §7.1） (c) 6 件の時計の数は spec:815 に全部ある（箱の中心 x 960・左 853・幅 214・上 960・高さ 80・左右の余白 14、字と面と枠は今の時計のまま＝時分 56px・700、上の内側 6px、spec:392）。原文に無い数は無い。余白 14 は図の道具の書体で測った字の幅から出た数（判断カード:526）で、CSS の値にしない (d) 期待を変える試験は、r2 の時計の layers.test.ts:26・:28 と frame.test.ts:91 に、r4 の間の layers.test.ts の 11 行と smoke.mjs の C1 の 7 行を足した所（表 §1.4）",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DS3-RULINGS",
+        "status": "closed",
+        "source": "判断カード 2026-11-27-P4-C0-今日の地震の行の字.md（repo 外。「カード:n」はその n 行目）の :419〜:422・:491・:513〜:515・:525〜:537、spec:780・:815・:767",
+        "closed": "作者の字で裏の取れる所: (1) DS-CLOCK-08 の形（作者の裁定 2026-11-28 09:56「AMについてですが、この場合は年月日をなくし、時刻表示だけにして下部中央に表示するようにしましょう。」カード:514、10:12「AQはこれで大丈夫です！」カード:536。確かめ AQ の ★ はカード:525） (2) 暗さ 0.45（作者の裁定 2026-11-27 18:40「暗いカードの明るさは0.45でお願いします。」カード:422、2026-11-28 10:12「暗さについては0.45で問題ありません。」カード:537） (3) DS-LAYER-43（統合担当の決めを作者が 2026-11-28 09:56 に受けた「APはその形で合っています。」カード:515。決めの字はカード:491）。統合担当の決め: 6 件の時計の数（中心 960・幅 214・余白 14、カード:526。作者は 10:12 の「AQはこれで大丈夫です！」で受けた）。(4) 上がったカードの間（作者の裁定 2026-12-02 20:03「Bでお願いします。正直に言ってしまえば、これは機能の問題ではなく見た目の問題です。」。B の字は帯の選択肢の字「切らない。間にも下がったカードが見え、押すと上げたカードが戻る（11-28 の AP の後半を取り下げる）」）。DS-LAYER-43 は 2026-11-28 09:56 に作者が受けた AP の後半で、この裁定で取り下げた。統合担当の決め（2026-12-02 19:26）: CLOCK-TEXT・DATE-HIDE は A。(5) 緊急地震速報のカードの間（作者の裁定 2026-12-02 20:19「切らない形をお願いします。私が利用者側だとすると、切る形は表示上の不具合と思ってしまいます。」。帯の A の字「切らない・押すとそのカードが上がる」。押した結果は (6)）。DS-LAYER-13 の 1 文目（作者の裁定 2026-11-24 19:12）はこの言葉で取り下げた。20:03 と 20:19 の「」の出どころはバックログの 2 つの項目（P4-DS3-D-GAP-SHOW・P4-DS3-D-EEW-GAP-SHOW の reason）。(6) 作者の裁定 2026-12-02 21:04「図があって答えられる3つについてはすべて推奨で、003は配送まですべて進めていいですよ。」（統合担当が 20:48 に出した問い 1 の ★「間から見えている奥のカードを押したのと同じにする（右の列は列ごと上がる、左の列は押した 1 枚が上がる）」を受けた）。同じ言葉で 003 を配送まで進める許しが出た（条件は統合担当が 20:48 に書いた 3 つ: ヘルツと契約適合のレビューが GO、Mac mini のゲートが緑、CI が緑）。出どころはバックログの項目「緊急地震速報のカードの間の切り抜き」の 21:04 の行",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DS3-CITES",
+        "status": "closed",
+        "source": "起草の子が .s0v3work/cites.py・cites-r4.py（git grep で reconstruction/contracts と docs/specs の行の引きを数えた。git に入らない）を 86e242ba で回した（2026-12-02）",
+        "closed": "表 §7.3。r4 の実装で番号がずれる行を «» で引くのは、layout.ts（:40〜:49 と :87 を消し、:50〜:86 は −10、:88 から後は −11）の :60・:73・:124・:258 を引く 002 の表 :50・:52・:65・:66 の 4 本と、layers.test.ts（:40 を消す）の :117・:150 を引く 002 の表 :96・:340 の 2 本（どれも checker は照らさない。:50 の «7c7ab5c0182eecc4» は 86e242ba で既に合わない）。本契約の JSON は layout.ts・layers.test.ts・smoke.mjs・main.ts・型の行を «» で引かない（実装で字か番号が変わるため。行の引きは表に置く）。p4-shell-types.json が引く tokens.ts :40・:41、frame.ts の 7 本、main.ts の 7 本、型の 8 本、time.ts :33、frame.test.ts :6・:17、smoke.mjs :24 は、実装が行の中だけを変えるか、引かれた行より後を変えるので、ずれない。配送の字の改め（表 §7.1・§7.2）で引き直す «» は、spec:659 を引く 6 本（001 の JSON :535 と本契約の JSON の AC01 は照らす。001 の表 :54・:139・:145 と本契約の表 §1.1）、spec:706 を引く 8 本（002 の JSON :302・:363 と 001 の JSON :548 は照らす。001 の表 :140・:141・:144・:320、本契約の表 §7.2 の 3）、spec:708 を引く 6 本（002 の JSON :338 と 001 の JSON :569 は照らす。001 の表 :273・:291・:323、本契約の表 §7.2 の 4）、spec:780 を引く 4 本（002 の JSON :373・:382 と本契約の JSON の AC01 は照らす。本契約の表 §1.1）、計画 :114 を引く 5 本（001 の JSON :466・:546・:564 は照らす。001 の表 :4・:471）、002 の JSON :286・002 の表 :256 を引く本契約の表 §1.2 の 2 本。spec:642 を引く 3 本（001 の JSON :534 は照らす。001 の表 :140、本契約の表 §7.2 の 5）、spec:660 を引く 3 本（001 の JSON :536 は照らす。001 の表 :140、本契約の表 §7.2 の 6）。§7.1 で行の中に書き足す 001 の JSON :359・:526・:555・:713、001 の JSON :126、001 の表 :139・:140・:145・:149・:160・:161・:164・:166・:167・:273・:305、002 の JSON :380、002 の表 :54 を «» で引く契約は 0 本",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DS3-GAP",
+        "status": "closed",
+        "source": "問いのページ https://claude.ai/artifact/CGW4mnrpLg7qdW3SAdhMsW（2026-12-02 19:52 に出し、20:00 に 3 つの形に出し直した）",
+        "closed": "作者の裁定 2026-12-02 20:03「Bでお願いします。正直に言ってしまえば、これは機能の問題ではなく見た目の問題です。」。B は帯の選択肢の B（統合担当の読み）。P4-DS3-D-GAP-SHOW=B。消した物（r3（2026-12-02 20:05）: 作者の裁定 2026-12-02 20:03「B…」で P4-DS3-D-GAP-WIDTH・P4-DS3-D-GAP-COLUMN を P4-DS3-D-GAP-SHOW の 1 本にまとめて B で閉じた。上がったカードの間を cover に足さないので、間の見つけ方を選ぶ P4-DS3-D-GAP-MATCH と費用の P4-DS3-RES-01 は要らなくなり消した。layout.ts の cover・types.ts の cover のコメントは変えない）。r4（2026-12-02 20:34）: 作者の裁定 2026-12-02 20:19「切…」で P4-DS3-D-EEW-GAP-SHOW を足して A で閉じた（押した結果は r6 で 作者の裁定 2026-12-02 21:04（20:48 の問い 1 の ★））。layout.ts の gapsBetween を消し、cover は最上層のカードの矩形だけ、型 :46 と main.ts:138 のコメントを改める。r3（b1c02588）で publicTypes から外した ShellLayerResult（型 :46 のコメントが付く型）は、型の :46 を改めるので publicTypes に戻した",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DS3-EEW-GAP",
+        "status": "closed",
+        "source": "統合担当の依頼（2026-12-02 r4）の「:57 の覆い E から間を外しても、ずらす判定は変わらないことを確かめる」。起草の子が layout.ts を 86e242ba で開いた",
+        "closed": "成り立つ。:57 の覆い E（cover）を読むのは :60 の `cover.some((q) => overlaps(card.rect, q))` だけ（:66 の上がったカード・:71〜:73 の下がったカードは eewRects と上がったカードの矩形を読む）。間の矩形は :45 で上の場所 a の x・幅と、a の下端から次の場所の上端までの高さ（16・17px）で作る。列のカードが間と面で重なり、上下の場所 a・b のどちらとも重ならないには、カードの上端と下端が間の中に入る（高さが間以下）ことが要る。列のカードの高さの下限の出どころは 001 の AC06 (10)（p4-display-shell.json:526「列のカードの高さは間（16・17px）より大きい（最小は折りたたみの見出し 90px）」）と 001 の表 :147（§3.1 の 11）で、契約の入力の条件。コードは下限を確かめない。002 の表 :140 も同じ算術（間は 16・17px で最小 90px より小さい）。この確かめは 001 の入力の条件の中で成り立つ（型の上では head と body が空の高さ 0 のカードや 17px のカードも作れ〔types.ts:15・:19〕、そのときは新旧でずらす答えが違う。今の製品に出す経路は無い〔cards.ts:5 の CARD_SOURCES は 0 件〕。仕組みは足さない。ヘルツの指摘、r4 のレビュー）。開いたカードは覆い E に残る。L2〜L7・L9 の shape の期待は変わらない（表 §1.4）",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DS3-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-02 21:11、作者が配送まで進めることを許した 21:04 の後。起草の子が worktree ~/dev/fleq-s0v3 の e224aaa5〔r6 の字の直し〕で行った。倣った点検は P4-DISPLAY-SHELL-002 の 2bb69f05〔baseOid は点検の直前の内容の commit〕。数えた script は .s0v3work/ の precheck-cites.py と check-md-anchors.py、git に入らない）",
+        "closed": "(1) decisionBranches は 4 本で全部確定: GAP-SHOW=B（作者の裁定 2026-12-02 20:03）、EEW-GAP-SHOW=A（作者の裁定 2026-12-02 20:19、押した結果は 21:04）、CLOCK-TEXT=A・DATE-HIDE=A（統合担当の決め 2026-12-02 19:26）。unresolvedQuestions は空 (2) 点検の語（起草案・承認待ち・未裁定・確認待ち・未決・要判断・未確認・問い中）を契約の JSON と表で grep して 0 件（本項の語の一覧を除く） (3) 行の読み直し: origin/main と main は 86e242ba のまま（2026-12-02 21:11、fetch はしない）。86e242ba は本 branch の祖先（git merge-base --is-ancestor）。86e242ba から e224aaa5 までの差は本契約の 2 file だけで、reconstruction/src・reconstruction/test・docs の差は 0。本契約と表が引く行は番号も中身も起草のときのまま。check-contract は本契約の «» を全部照らして PASS、表の «» も全部今の行と一致（外れ 0） (4) 本契約の実装で中身か番号が変わる行（layout.ts の :37 と :40 から後、layers.test.ts の :26・:28 と :40 から後、smoke.mjs の :208 から後、main.ts:138、types.ts:46、frame.test.ts:91、tokens.ts の :11・:18・:19、frame.ts の :9・:126、index.html）を «» で引く他の契約を e224aaa5 で数え直した: 002 の表の 6 本（:50〔layout.ts:59〜:60、«7c7ab5c0182eecc4» は 86e242ba で既に合わない〕・:52〔layout.ts:73〕・:65〔layout.ts:258〕・:66〔layout.ts:124〕・:96〔layers.test.ts:117〕・:340〔layers.test.ts:150〕）だけで、表 §7.3 の 4 本と 2 本に一致。:50 のほかの 5 本は今の行の字と一致。p4-shell-types.json が引く行は変えない行だけ (5) 配送で直す原文の行（表 §7.1・§7.2・§7.3 の spec :642・:659・:660・:706・:708・:780、001・002 の JSON と表の行）は、本契約の表の «» と check-contract で今の木の字と一致 (6) baseOid は e224aaa5（r6 の字の直しの commit、点検の直前。002 の 2bb69f05 が dc64f16c を入れた形に倣った）",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DS3-DELIVERY",
+        "status": "closed",
+        "source": "統合担当の配送（2026-12-03。draft/p4-s0-003 の c8eea492〔実装〕・d03cfce8〔002 の表の «» の付け直し〕の上で、準備は子が行った。script は .s0v3work/deliv/、git に入らない）",
+        "closed": "(1) 作者の裁定と配送の許し（表 §7.2 の後の「配送の許し」）: 作者の裁定 2026-12-02 21:04「図があって答えられる3つについてはすべて推奨で、003は配送まですべて進めていいですよ。」。条件は統合担当が 20:48 に書いた 3 つ（ヘルツと契約適合のレビューが GO、Mac mini のゲートが緑、CI が緑）。出どころはバックログの項目「緊急地震速報のカードの間の切り抜き」の 21:04 の行。通らなければ配送せずに止めて報告する (2) 原文の改訂（表 §7.1 と §7.2 の 1〜6。行の中の書き足しと書き換えで、行の数は変えない）: 001 の JSON :126・:359・:464・:526・:555・:713・:735、001 の表 :40・:59・:107・:139・:140・:145・:149・:160・:161・:164・:166・:167・:273・:305、002 の JSON :284・:285・:286・:369・:380、002 の表 :23・:39・:54・:217・:219・:220・:253・:254・:256、計画 :114・:134、spec（docs/specs/reconstruction-display-design.md）の :642・:659・:660・:706・:708・:780。001 の JSON :526 の (10)、表 §7.1 の後の「記録として直さない物」と「今も成り立つ物」、001 の JSON :575 と 001 の表 :455 には当てていない。計画 :114 の配送の commit は同じ行の前例〔実装 c0953dc1〕に倣って〔実装 c8eea492〕と書いた (3) «» の付け直し（表 §7.3 の後半。中身の変わった行の sha を今の字へ替え、行の番号は変わらない）: spec :659 を引く 6 本（001 の JSON :535、本契約の JSON の AC01、001 の表 :54・:139・:145、本契約の表 §1.1）、spec :706 を引く 8 本（002 の JSON :302・:363、001 の JSON :548、001 の表 :140・:141・:144・:320、本契約の表 §7.2 の 3）、spec :708 を引く 6 本（002 の JSON :338、001 の JSON :569、001 の表 :273・:291・:323、本契約の表 §7.2 の 4）、spec :642 を引く 3 本（001 の JSON :534、001 の表 :140、本契約の表 §7.2 の 5）、spec :660 を引く 3 本（001 の JSON :536、001 の表 :140、本契約の表 §7.2 の 6）、spec :780 を引く 4 本（002 の JSON :373・:382、本契約の JSON の AC01、本契約の表 §1.1）、計画 :114 を引く 5 本（001 の JSON :466・:546・:564、001 の表 :4・:471）、002 の JSON :286 と 002 の表 :256 を引く本契約の表 §1.2 の 2 本。合わせて 37 本で表 §7.3 の数と一致し、どれも付け直す前の字が改める前の行の字と一致した。sha256 を取り直した JSON: 001・002・本契約。本契約の表の layout.ts・layers.test.ts などを引く «» は 86e242ba の行の記録のまま（表 §7.3 の後の箇条） (4) レビューとゲート: ヘルツ（Astra xhigh、新規 thread 01a2373e、read-only）が実装 c8eea492 に GO（P1・P2 なし。P3 1 件: smoke.mjs の T04 は右の列が上がっている間に切り抜きが古いまま残る回帰を見逃す。戻すクリックの前に elementsFromPoint(1830, 100) で中間の層の「緊急 0」を確かめれば塞げる。後でよい重さなのでバックログへ積んだ）。契約適合（Opus の子）が GO（AC の小項目 16 を全部確かめた。P3 1 件: T01 (iii) の右の列の組は契約の「6 行」に対して実装が 7 行〔2 つの expect が同じ frame を使うので frame を変数 pairFrame に置いた〕。expect の数・入力・期待・位置は契約どおりで、ここより後の行を «» で引く契約は無い。ここに 7 行と書き残す）。Mac mini のゲート（d03cfce8）は 13 段のうち rec-vitest が 1 回 rc 1（display-wire の P4-DCF-T02 が [1] と [1, 2] の不一致。本契約の差分の file を import しない試験）、shuffle は rc 0、その file だけを 6 回回して rc 0、全体を同じ並列数でもう 1 回回して rc 0（1940 件）。負荷で時間に左右される試験と読み、本契約では直さずバックログへ積んだ（統合担当の読み）",
+        "remaining": "CI の run の結果と、配送の commit のゲートの結果は統合担当が足す"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。画面の骨組みは運用区分を見ない（001・002 のまま）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-DISPLAY-SHELL-003",
+    "mode": "implementation",
+    "objective": "S0（P4-DISPLAY-SHELL-001・002）の配置と見た目の改訂。(1) 最上層のカードの間を切らない。緊急地震速報のカードの間（3 件で 17px、2 件で 16px。DS-LAYER-13 の 1 文目、作者の裁定 2026-11-24 19:12）を cover から外し、間から中間の層の奥のカードが見え、押すとそのカードを押した結果になる（作者の裁定 2026-12-02 20:19「切らない形をお願いします。私が利用者側だとすると、切る形は表示上の不具合と思ってしまいます。」、P4-DS3-D-EEW-GAP-SHOW=A。押した結果は 作者の裁定 2026-12-02 21:04（20:48 の問い 1 の ★））。押して上げた 2 枚の間 17px（DS-LAYER-43。2026-11-28 09:56 に作者が受けた AP の後半）も切らないまま（作者の裁定 2026-12-02 20:03「Bでお願いします。正直に言ってしまえば、これは機能の問題ではなく見た目の問題です。」、P4-DS3-D-GAP-SHOW=B）。layout.ts の gapsBetween を消し、cover は最上層のカードの矩形だけにする（統合担当の決め） (2) 緊急地震速報が 6 件の間は、時計を年月日なしの時と分だけにして下の中央に出す（DS-CLOCK-08。年月日をなくして下の中央に出すことは作者の裁定 2026-11-28 09:56。箱の数 (853, 960, 214, 80) と左右の余白 14 は統合担当の決めで、作者が 2026-11-28 10:12 に受けた） (3) 暗いカード（列の暗いカードと下がった緊急地震速報のカード）の明るさを 0.45 にする（DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12）。状態・事象・型の形は変えない。設計の表は reconstruction/contracts/p4-display-shell-003-tables.md",
+    "baseOid": "e224aaa5720940e16d4149285b245111aca626c2",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-display-shell-003.json",
+      "reconstruction/contracts/p4-display-shell-003-tables.md",
+      "reconstruction/contracts/p4-display-shell-002.json",
+      "reconstruction/contracts/p4-display-shell-002-tables.md",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-tables.md",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-shell-types.json",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/src/display/screen/**",
+      "reconstruction/test/screen/**",
+      "reconstruction/tsconfig.json",
+      "reconstruction/tsconfig.test.json",
+      "reconstruction/vitest.config.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/tokens.ts（表 §4。:11 の clock に sixX 853 と sixW 214、:18 のコメント、:19 の dim 0.45。行の中だけ。p4-shell-types.json が引く :40・:41 の字を変えない）",
+      "reconstruction/src/display/screen/layout.ts（表 §4。clockRect の :37 の行の中。gapsBetween とそのコメントと後ろの空行〔:40〜:49〕を消す。:56 のコメントから「とその間」を外し、:57 の覆い E から gapsBetween(eewRects) を外す〔行の中〕。:87 の topRects を消し、:88 の cover を top の矩形だけにする〔行の中〕。:60・placeLayers のほかの行・reduceShell・export の一覧は変えない。002 の表が引く :60・:73・:124・:258 はずれる〔表 §7.3、配送で付け直す〕）",
+      "reconstruction/src/display/screen/frame.ts（:9 の import と :126 の時計の字の行の中だけ。行を足さない。p4-shell-types.json が引く :49・:52・:86・:104・:116・:120・:134 の字を変えない）",
+      "reconstruction/src/display/screen/main.ts（:138 のコメントの行の中だけ。「中間の層は cover（最上層のカードとその間）の中を描かず、地図を見せる（AC06 (9)）」を「中間の層は cover（最上層のカードの矩形）の中を描かない（AC06 (9)）」に〔cover は最上層のカードの下だけで、地図は見えない〕。p4-shell-types.json が引く 7 本の字と番号を変えない）",
+      "reconstruction/src/display/screen/index.html（#clock-date の空のときの決まり 1 つ。P4-DS3-D-DATE-HIDE）",
+      "reconstruction/contracts/p4-display-shell.types.ts（:46 の cover のコメントの行の中だけ。「最上層のカードの矩形で、中間の層はこの中を描かない」に。型の形と、p4-shell-types.json・002 の表が引く行の字と番号を変えない）",
+      "reconstruction/test/screen/layers.test.ts（表 §1.4 の行: :26・:28 の行の中、:40 を消す、:50・:55・:59・:61・:68・:72・:76・:79・:146・:149 の行の中、Q1 の it の :151 の後に (c) の 1 行と (a) の左の 2 行、002 の T02 の it「(b) 右の列が上がると…」〔:211〜:227〕の :226 の後に T01 の 6 行。002 の表が引く :117・:150 は :40 を消して 1 つずれる〔表 §7.3〕）",
+      "reconstruction/test/screen/frame.test.ts（:91 の行の中だけ。p4-shell-types.json:397・:398 が引く :6・:17 の字と番号を変えない）",
+      "reconstruction/test/screen/smoke.mjs（表 §1.4・§4: C1〔:208〜:224〕の :208・:211 の行の中、:212 の後に T03 の 1 行、:214〜:216 の 3 行を消す、:219 の名前、:224 の行の中。T04 の最後の check〔:245〕と (f) の見出しのコメント〔:247〕の間に T02。(f) の行〔:247〜〕は変えない。:24 より前に行を足さない。:54〜:55 の差し替えの字を変えない）",
+      "統合担当だけ（配送の commit）: 表 §7.1 の原文の改訂（001 の JSON と表、002 の JSON と表、計画 :114・:134。行の中に書き足し、行を足さない。001 の JSON :575 と 001 の表 :455 に当てない）と §7.2 の spec の字（:642・:659・:660・:706・:708・:780）、表 §7.3 の «» の付け直し、本契約の JSON（AC01 の evidenceRefs の spec:659・:780 の付け直しと meta.sha256 の取り直し）と表（«» の付け直し）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-display-shell-003.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D04",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-SHELL-TYPES-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellLayerResult"
+    ],
+    "publicFunctions": [
+      "変える口（引数と返す型の形は変えない）: layout.ts の clockRect(count: number): ShellRect（6 件で (853, 960, 214, 80)）、placeLayers(input: ShellLayerInput): ShellLayerResult（cover が最上層のカードの矩形だけになる。top・middle の答えは変わらない）、frame.ts の screenFrame(input: ShellFrameInput): ShellFrame（6 件の時計の字。cover は placeLayers のまま渡す）。export の一覧は 001 のまま（末尾の export { … }、P1-T04。gapsBetween は export していない）。reduceShell・shellSync・eewSlots・paginateColumn・clockText・formatJstTime は変えない（reduceShell は frame.cover を読むので、間の点の答えは (1) のとおり変わる）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__15_18_01_250630_VPWS50"
+    ],
+    "sequenceIds": [
+      "O11"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "名前の箱（DS-LAYER-32〜40。上がったカードに箱を出さない、同じ字の箱をまとめるを含む）。箱の字は C0 のカードの型が入るまで無いので 003 では受けない。持ち手は未定",
+      "DS-LAYER-11 の表の撮り直し（図の回）",
+      "カードの層の倍率（DS-SCALE-01〜03。6 件の時計の縮めた後の置き場 DS-SCALE-02 を含む）。受ける契約は未定。本契約の数は倍率 1.0 の数",
+      "DS の見本（bundle.css・preview.html の 0.45 と 6 件の時計。repo の外）",
+      "開いたカードの一式（DS-LAYER-24〜29）、hover（DS-LAYER-44）、DS-OPEN-45・46・75（001・002 のまま）",
+      "状態（ShellState）・事象（ShellEvent）・reduceShell・shellSync の形と式（002 のまま）。reduceShell が間の点で返す答えは、frame の cover が変わるので AC01 (1) のとおり変わる",
+      "spec・計画・001・002 の本文の編集（統合担当、表 §7）",
+      "旧築（src/）と test/fixtures",
+      "DS の README:235・:236・:337（DS-LAYER-13・14・43 の字）の取り下げの直し。親が別の子に直させる"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-DS3-AC01",
+        "requirement": "最上層のカードの間を切らない（表 §1.1・§2.1・§2.3）: (1) 緊急地震速報のカードの間（3 件で 17px、2 件で 16px）は cover に入れない。間から中間の層の奥のカード（ずれた暗い列のカード）が見える（作者の裁定 2026-12-02 20:19「切らない形をお願いします。私が利用者側だとすると、切る形は表示上の不具合と思ってしまいます。」、帯の A）。開いていないとき、間の点を押すと、奥のカードに当たった点で、そのカードを押した結果になる: ずれた暗い右の列のカードなら rightRaised を真にし（右の列が上がり A〜C が下がる）、ずれた暗い左の列のカードなら raised にその id を足す（押した結果は作者の裁定 2026-12-02 21:04「図があって答えられる3つについてはすべて推奨で、003は配送まですべて進めていいですよ。」（統合担当が 20:48 に出した問い 1 の ★「間から見えている奥のカードを押したのと同じにする（右の列は列ごと上がる、左の列は押した 1 枚が上がる）」を受けた））。placeLayers の cover は最上層のカードの矩形だけで、layout.ts の gapsBetween を消す（統合担当の決め） (2) 押して上げた 2 枚のカードの間 17px は今のまま cover に入れない。間には下がった緊急地震速報のカード（中間の層、明るさ 0.45）が見え、開いていないとき、奥のカードに当たった点でそのカードを押した結果になる: 002 の AC03 のとおり、右の列は rightRaised を偽にし、左の列はそのカードの under の id を raised から外す。下がったカードは上がったカードより 96px 外側に残る（layout.ts:73・:74。上がったカードの和に全体が入らないのでずれない）ので、間のうち右の列の x 1244〜1340、左の列の x 580〜676 は奥に下がったカードが無く、(3) のとおり何も変えない（作者の裁定 2026-12-02 20:03「Bでお願いします。正直に言ってしまえば、これは機能の問題ではなく見た目の問題です。」、帯の B「押すと上げたカードが戻る」） (3) 開いていないとき、間の点の奥にカードが無ければ地図で、状態を変えない（今の reduceShell の答えのまま。例: (2) の右の列の場面〔表 §1.1〕の (1300, 138) は、上がった 2 枚の x 1244〜1784 の中だが、下がった A の左端 x 1340 の外。緊急地震速報 3 件の場面〔表 §3 の 25〕の A と B の間の (1830, 370) は、ずれた警報 x 1244〜1784 の外で、奥にカードが無い） (4) 001 の AC06 (10) の入力の条件（列のカードの高さは間より大きい、最小は折りたたみの見出し 90px）の中で、列のカードを暗くする・ずらす判定は、覆い E から間を外しても変わらない（Q-DS3-EEW-GAP。型の上では高さ 17px 以下のカードも作れ、そのときは答えが変わるが、今の製品にそのカードを出す経路は無い〔cards.ts:5 の CARD_SOURCES は 0 件〕。仕組みは足さない）。開いたカードは覆い E と cover に残る (5) 今日の地震のカードを開いている間は、間を押しても奥のカードに当たらない。開いている間の押下の決まり（001・002 のまま、layout.ts:288）が先で、開いたカードの外を押すと open だけを偽にし、rightRaised と raised は保つ（例: 3 件・右の列に警報・左の列に今日の地震だけ。(300, 200) を押して open が真 → (1500, 370) を押しても (1830, 370) を押しても open が偽になり、rightRaised は偽のまま。ヘルツの指摘、r4 のレビュー）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:659 «a889d5015693e80e»",
+          "docs/specs/reconstruction-display-design.md:780 «bf726bef5db8707d»",
+          "reconstruction/contracts/p4-display-shell-003-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DS3-AC02",
+        "requirement": "6 件の時計（clockRect・screenFrame・index.html、表 §1.3・§2.2）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (853, 960, 214, 80)。値は tokens.ts の LAYOUT.clock（sixX 853・sixW 214）から読む (2) frame の時計の字は、置いた緊急地震速報のカードが 6 件なら formatJstTime(nowMs, \"minute\")（例「21:34」）、ほかは clockText(nowMs)（年月日つき、今のまま）（P4-DS3-D-CLOCK-TEXT=A） (3) DOM: 年月日の要素が空のときは表示しない（P4-DS3-D-DATE-HIDE=A）。1920×1080 で 6 件のとき、#clock は左 853px・上 960px・幅 214px・高さ 80px、時刻の字の矩形の中心の x は 960 との差 1px 未満。時分の字 56px・700、上の内側 6px、面・線は今の時計のまま (4) 左右の余白 14px は CSS に置かない（中央寄せの結果）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:815 «f484d7286c457822»",
+          "docs/specs/reconstruction-display-design.md:214 «234bda589bfbf559»",
+          "docs/specs/reconstruction-display-design.md:368 «9dca9624d0a539d6»",
+          "docs/specs/reconstruction-display-design.md:369 «daaf0dfa2cf13bf3»",
+          "docs/specs/reconstruction-display-design.md:370 «22bfa68293621f12»",
+          "docs/specs/reconstruction-display-design.md:392 «bd0db81ed66aea73»",
+          "reconstruction/contracts/p4-display-shell-003-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DS3-AC03",
+        "requirement": "暗さ（tokens.ts、表 §0）: (1) LAYOUT.dim は 0.45。main.ts が起動の時に --dim へ入れ、index.html の .card.dim が filter: brightness(var(--dim)) で使う（今の経路のまま） (2) 暗い列のカード（ずれていて上がっていない）と下がった緊急地震速報のカードは、どちらも dimmed で、計算した filter が brightness(0.45) (3) 面は不透明のまま（不透明度で透かさない、DS-OPEN-62 の形）。名前の箱は範囲の外",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:767 «8550c4de1306b5d3»",
+          "docs/specs/reconstruction-display-design.md:690 «6934626f31d553c6»",
+          "reconstruction/contracts/p4-display-shell-003-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DS3-AC04",
+        "requirement": "範囲と既存の試験: (1) 既存の試験の期待は表 §1.4 の行のほかに変えない。変える要が出たら止めて報告する (2) 表 §4 の範囲の外の行を変えず、p4-shell-types.json が引く行の字と番号を変えない。002 の表が引く layout.ts・layers.test.ts の行がずれるのは表 §7.3 の 6 本だけ (3) time.ts・reduceShell・shellSync を変えない。main.ts は :138、型は :46 のコメントの行の中だけ（型の形は変えない） (4) outOfScope の物は今のまま",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:815 «f484d7286c457822»",
+          "reconstruction/contracts/p4-display-shell-003-tables.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-DS3-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DS3-AC01"
+        ],
+        "behavior": "受入条件（AC01）。(a)(b)(c) は AC01 の (1)(2)(3) にあたる（(a) 緊急地震速報のカードの間、(b) 押して上げたカードの間、(c) 奥にカードの無い点）。足す expect は 5 つ（(a) の左 1・(b) 2・(c) 2）で、ほかは既存の期待の改め。(i) 既存の期待（表 §1.4）: layers.test.ts:40 の gapAB・gapBC・gapDE を消し、cover の期待から間を外す（:55 は eewSlots(2)、:61 は [A, B, C]、:68・:72 は [A, B, C, D]、:79 は [A, B, C, D, E]）。it の名前（:50・:59・:76）から「cover に間…が入る」を外す。Q1（:146 の it、:149）は、L4 の frame（緊急地震速報 3 件、右の列の warn (1340, 40, 540, 543) が (1244, 40, 540, 543) にずれて暗い）で A と B の間の点 (1500, 370) を押すと { ...state, rightRaised: true } に改める（奥の warn に当たる。(a) の右）。it の名前は「Q1〜Q3: 間の点は奥の暗いカードに当たって上がる、ずれて出た所は上がる、最上層のカードは変えない」。(ii) Q1 の it の :151 の後に、(c) の 1 つ: 同じ L4 の frame で A と B の間の点 (1830, 370) を押すと toBe(state)（warn は x 1244〜1784 にずれ、x 1784〜1880 の奥にカードが無い。表 §3 の 25）。続けて (a) の左: const left: ShellState = { ...NONE, eew: [\"A\", \"B\", \"C\", \"D\", \"E\"] } と、l12(left)（home・tsunami。raised は left.raised で []）で D と E の間の点 (300, 370) を押すと { ...left, raised: [\"tsunami\"] }（奥のずれた tsunami (136, 315.5, 540, 322) に当たる）。(iii) 002 の T02 の it「(b) 右の列が上がると…」（:211〜:227）の :226 の後（終わりの `});` の前）: (右の列) const pair: ShellState = { open: false, raised: [], rightRaised: true, rightCards: true, eew: [\"A\", \"B\", \"C\"] }、s1 = middle(\"s1\", \"right\", rect(1340, 40, 540, 90))・w1 = middle(\"w1\", \"right\", rect(1340, 147, 540, 335.5))、frame は frameOf(pair, place({ eew: eewOf([\"A\", \"B\", \"C\"]), raised: [\"s1\", \"w1\"], middle: [s1, w1] }))。上がった 2 枚の間の点 (1500, 138) を押すと { ...pair, rightRaised: false }（(b)）、(1300, 138) を押すと toBe(pair)（(c)。上がったカードの間で、奥にカードが無い。表 §3 の 002 の #11）。(左の列) const both: ShellState = { ...state, raised: [\"home\", \"tsunami\"] }、frame は frameOf(both, place({ ...input, raised: [\"home\", \"tsunami\", \"r1\", \"r2\"] }))。上がった home と tsunami の間の点 (300, 305) を押すと { ...both, raised: [] }（rightRaised は真のまま。(b)）。press は frame.shell が渡す state と同じ object のときだけ効く（layout.ts:285）ので、各組で state を 1 つだけ作り、frameOf と press の両方に渡す。raised の id は文字列の配列で書く。期待値は起草の子が layout.ts の式を手でたどった値（表 §1.1・§1.4）で、走らせていない"
+      },
+      {
+        "testId": "P4-DS3-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DS3-AC02"
+        ],
+        "behavior": "受入条件（6 件の時計）。既存の期待を改める: layers.test.ts:26・:28 の clockRect(6) を (853, 960, 214, 80) に、it の名前を「… 6 件で下の中央（853、幅 214）」に。frame.test.ts:91 を seven.clock が { rect: (853, 960, 214, 80), text: 「21:34」 } に（NOW は日本時間 21:34）。DOM の形は vitest から見えないので smoke.mjs に 1 場面足す（T04 の最後の check〔:245〕と (f) の見出しのコメント〔:247〕の間）: stream「smoke」の sequence 44 で slot 6 枚の snapshot（snapshot(44, [「一」], 6)）を出す（client の acceptSnapshot は同じ stream で sequence が前の 43 より大きい版を採る。C1 の 40 と T04 の 41〜43 の間には整数が無いので T04 の後に置く）。until で painted の印 fleq:s0:painted:smoke:44（smoke.mjs:196 と同じ形）を待ち、until の返り値を check に渡す（until は時間切れで false を返すだけなので、捨てると待ちの失敗が素通りする。check に渡せば smoke の終了コードが 1 になる）。続けて 1 つの check で、#clock の style が left 853px・top 960px・width 214px・height 80px、#clock-time の字が「HH:MM」の形（/^\\d{2}:\\d{2}$/）、#clock-date の字が空で計算した display が none、#clock-time の矩形の中心の x が 960 との差 1px 未満（1920×1080）。最後に sequence 45 で slot 0 の snapshot（snapshot(45, [「一」])）を出し、until で painted の印 smoke:45・#clock の style の left が 40px・#clock-date の字が空でなく計算した display が none でない、を待ち、その返り値も check に渡す（(f) の snapshot(50) の直後の測り〔smoke.mjs:248〜:250〕が 853 を読まないため）。場面は足さない。(f) の行は変えない"
+      },
+      {
+        "testId": "P4-DS3-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DS3-AC03"
+        ],
+        "behavior": "受入条件（暗さ）。値は CSS の変数を通って効くので vitest では見ず、smoke.mjs の C1 の場面に 1 行足す: :212 の check の後、:213 の click の前（右の列のカード 1 枚が暗く中間の層にある時。click の後は右の列が上がり、そのカードは暗くない）に、#cards-middle の .card.dim の計算した filter が brightness(0.45)。tokens.ts の値を写すだけの vitest は足さない"
+      },
+      {
+        "testId": "P4-DS3-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DS3-AC01"
+        ],
+        "behavior": "受入条件（AC01 (1) の DOM）。smoke.mjs の C1（:208〜:224、seq 40、slot 3 枚と右の列のカード 1 枚〔40〜630〕）を改める（表 §1.4。直す行は 7: 行の中を改める 4〔:208・:211・:219・:224〕、消す 3〔:214〜:216〕）: :211 を「T10-c1 間の点に中間の層のカードが見え、カードの面の中には見えない」に（elementsFromPoint(1500, 370) に #cards-middle の .card があり、elementsFromPoint(1500, 200) に無い。切り抜きがまるごと効かないときに落ちる）。:213 の click(1500, 370) で右の列が上がることを :219 の check（名前を「T10-c1 間を押すと右の列が上がる」に。式は今のまま）で見る。:214 の sleep・:215 の「間を押しても状態が変わらない」・:216 の click(1260, 300) を消す（check は 1 つ減る）。:224 を「T10-c1 戻した後の間に中間の層のカードがまたある」に（式は :211 と同じ。:223 が見る親の要素は古い切り抜きが残っていても正しいので、切り抜きの付け直しはこの行で見る）。ずれて出た 96px を押す答えは layers.test.ts の Q1（:150）が見る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O11 の参照"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。p4-shell-types.json が引く screen のコードと試験の行の字が変わっていないこと（表 §7.3）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "screen の DOM の型検査と dist"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/screen/",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/",
+        "stage": "implementation",
+        "purpose": "触る所の試験"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（P1-T04 の export の数え）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/screen/",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/",
+        "stage": "implementation",
+        "purpose": "frame.ts の module の割りの使い回しと CARD_SOURCES の差し替えを使う試験を順を変えて回す（AGENTS.md）"
+      },
+      {
+        "command": "node reconstruction/test/screen/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "001 の T10 と本契約の T02・T03・T04（実 Chrome）。統合担当が開発機で走らせる（子の sandbox は listen できない）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: decisionBranches の 4 件（全部確定）と表 §2 を読む。baseOid は 2026-12-02 の発注前点検で e224aaa5 を割り当てた（Q-DS3-PRECHECK）。git rev-parse HEAD が baseOid と一致することを確かめてから始める",
+      "最小実装: 足す物は表 §8 の 2 つ（LAYOUT.clock の sixW、#clock-date の空のときの決まり）だけ。消す物は layout.ts の gapsBetween と topRects。reduceShell・shellSync を変えない。helper・設定・抽象・状態・事象・型の欄を足さない。時計の字の新しい関数を作らない",
+      "最小テスト: testMapping の 4 本のほかに足さない（新しい expect は T01 の 5 つと T02・T03 の smoke の check だけ。ほかは表 §1.4 の既存の期待の改め）。各テストの対応（受入条件）を 1 行で書く",
+      "«»: 表 §4・§7.3 の範囲だけを変える。check-contract の結果を付ける（FAIL が出たら引く契約と行を列挙する）。002 の表の 6 本（表 §7.3）がずれるのは配送で付け直す",
+      "既存の試験の期待は表 §1.4 の行のほかに変えない。変える要が出たら止めて報告する",
+      "旧築（src/）と test/fixtures と sequences.json と manifest を変えない",
+      "配送の手順（統合担当）: (1) 表 §7.1 の原文改訂（行の中。001 の JSON :575 と 001 の表 :455 に当てない）と §7.2 の spec:642・:659・:660・:706・:708・:780 の字 (2) 表 §7.3 の付け直し（layout.ts を引く 002 の表 :50・:52・:65・:66、layers.test.ts を引く 002 の表 :96・:340、spec:642・:659・:660・:706・:708・:780・計画 :114・002 の JSON :286・002 の表 :256 を引く «»）と、001・002・本契約の JSON の sha256 の取り直し (3) smoke.mjs を開発機で走らせ T10・T02・T03・T04 が通ること (4) Pi の画面で 6 件の時計の「HH:MM」が 214px の箱の中に収まるかを見る（表 §1.3、書体の幅は測っていない）",
+      "配送の許し: 作者の裁定 2026-12-02 21:04「図があって答えられる3つについてはすべて推奨で、003は配送まですべて進めていいですよ。」。条件は統合担当が 20:48 に書いた 3 つ（ヘルツと契約適合のレビューが GO、Mac mini のゲートが緑、CI が緑）。出どころはバックログの項目「緊急地震速報のカードの間の切り抜き」の 21:04 の行。通らなければ配送せずに止めて報告する（20:48 に統合担当が書いた条件の続き）"
+    ],
+    "unresolvedQuestions": []
+  }
+}

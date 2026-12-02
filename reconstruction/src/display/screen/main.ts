@@ -135,7 +135,7 @@ function markNode(card: ShellDrawCard): HTMLElement | null {
   return node;
 }
 
-// 中間の層は cover（最上層のカードとその間）の中を描かず、地図を見せる（AC06 (9)）。layout は読まず、frame の矩形から切り抜きの字を作る
+// 中間の層は cover（最上層のカードの矩形）の中を描かない（AC06 (9)）。layout は読まず、frame の矩形から切り抜きの字を作る
 function clipMiddle(cover: readonly ShellRect[]): void {
   const hole = (r: ShellRect) => `M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}Z`;
   const key = cover.length === 0 ? "none" : `path(evenodd, "M0 0H${LAYOUT.screen.w}V${LAYOUT.screen.h}H0Z ${cover.map(hole).join(" ")}")`;

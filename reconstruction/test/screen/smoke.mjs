@@ -205,23 +205,21 @@ async function run() {
     return Math.abs(rows[0].top - c.top) < 0.5 && Math.abs(rows.at(-1).bottom - c.bottom) < 0.5; })()`), "row top/bottom = card");
   check("T10-c5 時計の字の大きさと上の内側", await probe(`(() => { const s = (id) => getComputedStyle(document.getElementById(id)); return s("clock-date").fontSize === "30px" && s("clock-time").fontSize === "56px" && s("clock").paddingTop === "6px"; })()`), "30/56/6");
 
-  // C1: 中間の層のカードは cover の中に描かない。slot のカード 3 枚（右の列）と右の列のカード 1 枚。間 362〜379 の点は地図で、押しても状態が変わらない
+  // C1: 中間の層のカードは cover の中に描かない。slot のカード 3 枚（右の列）と右の列のカード 1 枚。間 362〜379 の点には中間の層のカードが見え、押すと右の列が上がる（P4-DS3-AC01 (1)）
   server.publishWire(snapshot(40, ["一", "二", "三", "四", "五"], 3), true); // 高さ 590（40〜630）で間 362〜379 にかかる
   await until(`document.querySelectorAll("#cards-top .card").length === 3`);
-  check("T10-c1 間の点は中間の層のカードでなく地図", await evaluate(`!document.elementsFromPoint(1500, 370).some((node) => node.closest(".card"))`), "elementsFromPoint (1500, 370)");
+  check("T10-c1 間の点に中間の層のカードが見え、カードの面の中には見えない", await evaluate(`document.elementsFromPoint(1500, 370).some((node) => node.closest("#cards-middle .card")) && !document.elementsFromPoint(1500, 200).some((node) => node.closest("#cards-middle .card"))`), "elementsFromPoint (1500, 370)・(1500, 200)");
   check("T10-c1 カードの面の点にはカードがある", await evaluate(`!!document.elementFromPoint(1500, 200)?.closest("#cards-top .card")`), "elementFromPoint (1500, 200)");
+  check("P4-DS3-T03 暗いカードの明るさは 0.45", await probe(`getComputedStyle(document.querySelector("#cards-middle .card.dim")).filter === "brightness(0.45)"`), "filter");
   await click(1500, 370);
-  await sleep(200);
-  check("T10-c1 間を押しても状態が変わらない", await evaluate(`document.querySelectorAll("#cards-top .card").length === 3 && document.querySelectorAll("#cards-middle .card.dim").length === 1`), "top 3");
-  await click(1260, 300);
   // 製品に属性を足さず、カードは見出しの字で見分ける（試験用の登録の右の列のカードは「見出し」、緊急は「緊急 N」）
   const parentOf = (text) => `[...document.querySelectorAll(".card")].find((c) => c.textContent.startsWith(${JSON.stringify(text)}))?.parentElement.id`;
-  check("T10-c1 ずれて出た所を押すと上がる", await until(`document.querySelectorAll("#cards-top .card").length !== 3`, 3000), "raised");
+  check("T10-c1 間を押すと右の列が上がる", await until(`document.querySelectorAll("#cards-top .card").length !== 3`, 3000), "raised");
   check("T10-c1 上げたカードの親は最上層", (await evaluate(parentOf("見出し"))) === "cards-top", "#cards-top");
   check("T10-c1 下がった緊急地震速報のカードの親は中間の層", (await evaluate(parentOf("緊急 0"))) === "cards-middle", "#cards-middle");
   await click(1830, 100);
   check("T10-c1 下がったカードを押すと戻る", await until(`(${parentOf("見出し")}) === "cards-middle" && (${parentOf("緊急 0")}) === "cards-top"`, 3000), "戻した後の親");
-  check("T10-c1 戻した後に間の点がまた地図になる", await evaluate(`!document.elementsFromPoint(1500, 370).some((node) => node.closest(".card"))`), "elementsFromPoint (1500, 370)");
+  check("T10-c1 戻した後の間に中間の層のカードがまたある", await evaluate(`document.elementsFromPoint(1500, 370).some((node) => node.closest("#cards-middle .card")) && !document.elementsFromPoint(1500, 200).some((node) => node.closest("#cards-middle .card"))`), "elementsFromPoint (1500, 370)・(1500, 200)");
 
   // T04（P4-ST-AC03）: 束の中の字の差し替え、鍵の衝突、束とカードの token の class
   const t04Snapshot = (sequence, groups, collide) => ({ ...snapshot(sequence, []), smokeT04: { groups, collide } });
@@ -243,6 +241,16 @@ async function run() {
   check("T04 字 1 個 a\\u0002\\u0001b と字 2 個 a・b で描いた span が替わる", JSON.stringify(one) === JSON.stringify(["a\u0002\u0001b"]) && JSON.stringify(two) === JSON.stringify(["a", "b"]), JSON.stringify({ one, two }));
   check("T04 束の token は表の値だけ、表に無い物は class なし", await evaluate(`(() => { const [ink, bogus] = ${groupCard}.querySelectorAll(".row:nth-child(2) > span"); return ink.className === "t-ink" && bogus.className === ""; })()`), "group class");
   check("T04 カードの token は表の値だけ、表に無い物は class なし", await evaluate(`${groupCard}.className === "card t-ink" && [...document.querySelectorAll(".card")].find((c) => c.textContent.startsWith("札"))?.className === "card"`), "card class");
+  // P4-DS3-T02: 緊急地震速報 6 件の時計は下の中央 (853, 960, 214, 80) に時と分だけ、年月日の要素は表示しない。45 で 0 件へ戻し、(f) が 853 を読まないようにする
+  server.publishWire(snapshot(44, ["一"], 6), true);
+  check("P4-DS3-T02 6 件の版が描かれる", await until(`performance.getEntriesByName("fleq:s0:painted:smoke:44", "mark").length === 1`), "painted smoke:44");
+  check("P4-DS3-T02 6 件の時計は下の中央に時と分だけ", await probe(`(() => { const c = document.getElementById("clock"), d = document.getElementById("clock-date"), t = document.getElementById("clock-time");
+    const r = t.getBoundingClientRect();
+    return c.style.left === "853px" && c.style.top === "960px" && c.style.width === "214px" && c.style.height === "80px" && /^\\d{2}:\\d{2}$/.test(t.textContent)
+      && d.textContent === "" && getComputedStyle(d).display === "none" && Math.abs(r.left + r.width / 2 - 960) < 1; })()`), "clock (853, 960, 214, 80)");
+  server.publishWire(snapshot(45, ["一"]), true);
+  check("P4-DS3-T02 0 件へ戻ると時計は左 40 で年月日つき", await until(`performance.getEntriesByName("fleq:s0:painted:smoke:45", "mark").length === 1 && document.getElementById("clock").style.left === "40px"
+    && document.getElementById("clock-date").textContent !== "" && getComputedStyle(document.getElementById("clock-date")).display !== "none"`), "clock (40, 960)");
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る
   server.publishWire(snapshot(50, ["一"]), true);

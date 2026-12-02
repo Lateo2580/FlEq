@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ef9839e20848ab92149a593c8c8b9db3bf131c8f",
-    "sha256": "3b86ae9e8a18d32fd7c80d688344d5238459e998800eef13932a3b652a9e9740",
+    "sha256": "53697967caac2fa4c4a3d25a4eb05d1f258c24ebcc9afe6b3ca4bb295e1388a9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -281,9 +281,9 @@
       "ShellState（開いているか・左の列の上がったカードの id の組 raised・右の列のカードを全部上げているか rightRaised・最後に見た右の列のカードがあるか rightCards・最後に見た緊急地震速報のカードの id の組 eew）"
     ],
     "outOfScope": [
-      "DS-LAYER-43（右の列で 2 枚が上がったとき、間の 17px に地図を見せる）。cover は今のまま（最上層の矩形と最上層の緊急地震速報の場所どうしの間）",
-      "DS-CLOCK-08 の 6 件の時計の矩形と字。clockRect(6) は (620, 960, 540, 80)、clockText は年月日つきのまま（P4-DS-D-CLOCK-SIX の改まりは記録だけ）",
-      "名前の箱（DS-LAYER-32〜38、同じ字の箱をまとめる、上がったカードに箱を出さない）、暗さ 0.45（DS-OPEN-62・DS-CSS-18）、DS-LAYER-11 の表の取り直し。図と測りの回",
+      "DS-LAYER-43（右の列で 2 枚が上がったとき、間の 17px に地図を見せる）。cover は今のまま（最上層の矩形と最上層の緊急地震速報の場所どうしの間）。作者の裁定 2026-12-02 20:03 で取り下げた。cover は P4-DISPLAY-SHELL-003 で最上層の矩形だけになった（場所どうしの間は 2026-12-02 20:19 に取り下げ）",
+      "DS-CLOCK-08 の 6 件の時計の矩形と字。clockRect(6) は (620, 960, 540, 80)、clockText は年月日つきのまま（P4-DS-D-CLOCK-SIX の改まりは記録だけ）。P4-DISPLAY-SHELL-003 が受けた",
+      "名前の箱（DS-LAYER-32〜38、同じ字の箱をまとめる、上がったカードに箱を出さない）、暗さ 0.45（DS-LAYER-33〔spec:767〕・DS-OPEN-62。DS-CSS-18 は bundle.css に値が無いことの記録。P4-DISPLAY-SHELL-003 が受けた）、DS-LAYER-11 の表の取り直し。図と測りの回",
       "開いたカードの一式（DS-LAYER-24〜29、C0 発注 2・S1 発注 2）、hover（DS-LAYER-44、S1）",
       "DS-OPEN-45・46・75（S1・E0）。決まるまでは 001 のまま",
       "ページの番号を替える仕組みと時間（S1）。本契約は frame が読むページの番号の変化に対する答えだけを書く",
@@ -299,7 +299,7 @@
           "docs/specs/reconstruction-display-design.md:779 «c2dd15a1bc72803d»",
           "docs/specs/reconstruction-display-design.md:637 «449c9384a2e2538c»",
           "docs/specs/reconstruction-display-design.md:661 «890970c82227774c»",
-          "docs/specs/reconstruction-display-design.md:706 «58294e7c0d16a6f2»",
+          "docs/specs/reconstruction-display-design.md:706 «9e32f6dfdfb76579»",
           "docs/specs/reconstruction-display-design.md:707 «d5532af5eeb3647d»",
           "docs/specs/reconstruction-display-design.md:709 «4458c7a23a81d028»",
           "docs/specs/reconstruction-display-design.md:765 «2ddd143e37a2e9ee»",
@@ -335,7 +335,7 @@
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:707 «d5532af5eeb3647d»",
           "docs/specs/reconstruction-display-design.md:779 «c2dd15a1bc72803d»",
-          "docs/specs/reconstruction-display-design.md:708 «d098a45b3e060ae8»",
+          "docs/specs/reconstruction-display-design.md:708 «aefbb66cb7b43ea3»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
@@ -360,26 +360,26 @@
           "docs/specs/reconstruction-display-design.md:663 «ec6937338fe0c13d»",
           "docs/specs/reconstruction-display-design.md:703 «88888be2cccf0649»",
           "docs/specs/reconstruction-display-design.md:704 «148f9683fb6d4cf8»",
-          "docs/specs/reconstruction-display-design.md:706 «58294e7c0d16a6f2»",
+          "docs/specs/reconstruction-display-design.md:706 «9e32f6dfdfb76579»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
       {
         "id": "P4-DS2-AC07",
-        "requirement": "組み合わせ（表 §3 の 20 行）: 各行の期待を満たす。#1〜#3・#6・#7 は FALL-ON-PAGE=B、#4・#19 は NEW-RIGHT=C、#6 は FALLEN-COLUMN=A（作者の裁定 2026-12-01 18:5x）。#2 の形の細部はP4-DS2-D-RIGHT-FALL=A。#20 は起草案 P4-DS2-D-EMPTY-SYNC=A。#5・#12 は統合担当の決めの範囲（P4-DS2-D-STALE-PAGE-PRESS・P4-DS2-D-LEFT-PAGE）。範囲の外の #11（間の 17px）と #13・#14 の時計は今の配置のまま",
+        "requirement": "組み合わせ（表 §3 の 20 行）: 各行の期待を満たす。#1〜#3・#6・#7 は FALL-ON-PAGE=B、#4・#19 は NEW-RIGHT=C、#6 は FALLEN-COLUMN=A（作者の裁定 2026-12-01 18:5x）。#2 の形の細部はP4-DS2-D-RIGHT-FALL=A。#20 は起草案 P4-DS2-D-EMPTY-SYNC=A。#5・#12 は統合担当の決めの範囲（P4-DS2-D-STALE-PAGE-PRESS・P4-DS2-D-LEFT-PAGE）。範囲の外の #11（間の 17px）と #13・#14 の時計は今の配置のまま〔#11 は DS-LAYER-43 の取り下げで今の答えが決まりになった、#13・#14 は P4-DISPLAY-SHELL-003 で改めた〕",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:778 «2f883d9b45311cf4»",
           "docs/specs/reconstruction-display-design.md:779 «c2dd15a1bc72803d»",
-          "docs/specs/reconstruction-display-design.md:780 «3be5f641f444b034»",
+          "docs/specs/reconstruction-display-design.md:780 «bf726bef5db8707d»",
           "docs/specs/reconstruction-display-design.md:815 «f484d7286c457822»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
       {
         "id": "P4-DS2-AC08",
-        "requirement": "範囲の外と既存の試験: (1) outOfScope の物は今の配置のまま（cover に上がったカードの間を入れない、clockRect(6) は (620, 960, 540, 80)、clockText は年月日つき） (2) 既存の試験の期待は表 §8 の所のほかに変えない。変える要が出たら止めて報告する (3) 表 §9 の範囲の外の行を変えない",
+        "requirement": "範囲の外と既存の試験: (1) outOfScope の物は今の配置のまま（cover に上がったカードの間を入れない、clockRect(6) は (620, 960, 540, 80)、clockText は年月日つき）〔上がったカードの間は今のまま決まりになり（DS-LAYER-43 の取り下げ）、cover は P4-DISPLAY-SHELL-003 で最上層のカードの矩形だけになった。時計は P4-DISPLAY-SHELL-003 で改めた〕 (2) 既存の試験の期待は表 §8 の所のほかに変えない。変える要が出たら止めて報告する (3) 表 §9 の範囲の外の行を変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:780 «3be5f641f444b034»",
+          "docs/specs/reconstruction-display-design.md:780 «bf726bef5db8707d»",
           "docs/specs/reconstruction-display-design.md:815 «f484d7286c457822»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]

@@ -8,15 +8,15 @@ const LAYOUT = {
   gap: 17,
   left: { x: 40, w: 540, top: 40, usable: 903 },
   right: { x: 1340, w: 540, top: 40, h: 1000 },
-  clock: { w: 540, h: 80, x: 40, y: 960, sixX: 620 },
+  clock: { w: 540, h: 80, x: 40, y: 960, sixX: 853, sixW: 214 },
   status: { centerX: 960, top: 40 },
   // ページの表示の行（右の列はこの 2 つの和をそのカードの高さに数える。表 §4.4 の c）
   pageMarkRow: 37.5,
   pageMarkGap: 8,
   dots: { on: 16, off: 12, line: 2, gap: 12 },
   shift: 96,
-  // 暗くする値は案（P4-DS-AC04 (2)、DS-OPEN-62 は C0 で決める）。明るさを下げ、面は不透明のまま
-  dim: 0.6,
+  // 暗くする値（DS-LAYER-33、P4-DS3-AC03）。明るさを下げ、面は不透明のまま
+  dim: 0.45,
   eew: { one: { h: 1000 }, two: { h: 492, gap: 16 }, small: { h: 322, tops: [40, 379, 718] } },
   card: { border: 2, radius: 4, text: 30, headText: 40, divider: 2 },
   // DS の間の値（DS-SIZE-10〜12）。行の左右の内側 s5、見出しの行の間 s4、行の区切りの下の内側 s3、状態の札の内側 s3

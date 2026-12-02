@@ -34,17 +34,7 @@ function eewSlots(count: number): readonly ShellRect[] {
 
 function clockRect(count: number): ShellRect {
   const { clock } = LAYOUT;
-  return rect(count >= 6 ? clock.sixX : clock.x, clock.y, clock.w, clock.h);
-}
-
-// 上下に隣り合う場所の間（宣言値 LAYOUT.eew.two.gap・LAYOUT.gap だけ。宣言値に無い並びは数えない、DS-LAYER-13）
-function gapsBetween(slots: readonly ShellRect[]): ShellRect[] {
-  const out: ShellRect[] = [];
-  for (const a of slots) for (const b of slots) {
-    const gap = b.y - (a.y + a.h);
-    if (a.x === b.x && a.w === b.w && (gap === LAYOUT.eew.two.gap || gap === LAYOUT.gap)) out.push(rect(a.x, a.y + a.h, a.w, gap));
-  }
-  return out;
+  return count >= 6 ? rect(clock.sixX, clock.y, clock.sixW, clock.h) : rect(clock.x, clock.y, clock.w, clock.h);
 }
 
 const shiftOf = (column: ShellColumn, r: ShellRect): ShellRect => rect(column === "left" ? r.x + LAYOUT.shift : r.x - LAYOUT.shift, r.y, r.w, r.h);
@@ -53,8 +43,8 @@ const shiftOf = (column: ShellColumn, r: ShellRect): ShellRect => rect(column ==
 function placeLayers(input: ShellLayerInput): ShellLayerResult {
   const { eew, open, middle } = input;
   const eewRects = eew.map((slot) => slot.rect);
-  // 覆い E: 緊急地震速報のカード全部（最上層も下がったものも）の場所とその間、開いたカード（D1、DS-LAYER-20）
-  const cover = [...eewRects, ...gapsBetween(eewRects), ...(open == null ? [] : [open.rect])];
+  // 覆い E: 緊急地震速報のカード全部（最上層も下がったものも）の場所、開いたカード（D1、DS-LAYER-20）
+  const cover = [...eewRects, ...(open == null ? [] : [open.rect])];
   // 一部でも覆い E と面で重なればずらす（DS-LAYER-31・30）。位置は上がっているかに依らず、暗くするのは上がっていないものだけ（P4-DS2-AC06 (1)）
   const placedOf = (card: ShellMiddle) => {
     const shifted = cover.some((q) => overlaps(card.rect, q));
@@ -84,8 +74,7 @@ function placeLayers(input: ShellLayerInput): ShellLayerResult {
   const raisedSet = new Set(raised.map((item) => item.card.id));
   const columnCards: ShellPlacement[] = placed.filter((item) => !raisedSet.has(item.card.id))
     .map((item) => ({ id: item.card.id, layer: "middle" as const, rect: item.rect, dimmed: item.shifted, shifted: item.shifted, under: [], column: item.card.column }));
-  const topRects = topEew.map((slot) => slot.rect);
-  return { top, middle: [...columnCards, ...fallen], cover: [...top.map((item) => item.rect), ...gapsBetween(topRects)] };
+  return { top, middle: [...columnCards, ...fallen], cover: top.map((item) => item.rect) };
 }
 
 // ---- 列の割り（表 §4）----
