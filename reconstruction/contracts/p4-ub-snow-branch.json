@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e7a7e9f056f7087befe1cdbe4defcb9a249cef69",
-    "sha256": "0c35c905d671b9ecb40ad24fbeedc159d608125f791fb18c93358280440735df",
+    "sha256": "2ed0f270e8be30fe4f4b91b3de415fbdde2fbdc4cf5ad60cf0213c80865cfc89",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -39,7 +39,7 @@
         "recommended": "A",
         "provisional": "A",
         "status": "確定（作者が選択肢 A を選んだ、2026-12-02 08:1x）",
-        "ruling": "A。統合担当が書いた選択肢から作者が A「報ごとの場所へ移す」を選んだ。問いの字は「線状降水帯の報を訂正で記録雨か短時間大雪へ直したとき、記録を報ごとの場所へ移す形（A）にしてよい？ …記録雨の今の動きも変わる。」。出どころは判断カード §7〔repo 外〕:120",
+        "ruling": "A。統合担当が書いた選択肢から作者が A「報ごとの場所へ移す」を選んだ。問いの字は「線状降水帯の報を訂正で記録雨か短時間大雪へ直したとき、記録を報ごとの場所へ移す形（A）にしてよい？ …記録雨の今の動きも変わる。」（「…」は判断カード §7 と同じ略。作者に見せた問いの全文はチャットにだけある）。出どころは判断カード §7〔repo 外〕:120",
         "reason": "ヘルツ（thread 01a233c1）の r0 の P1 の列は、今のコードの記録雨で起きる（表 §3、起草の子が走らせた）。B は取消の無い再送と、記録雨へ直した記録が次の線状の報で早く消えることを止めない。A の形と全部の出口は表 §1 の N5"
       },
       {
@@ -51,7 +51,7 @@
         "provisional": "A",
         "status": "確定（作者が選択肢 A を選んだ、2026-12-02 08:1x）",
         "ruling": "A。統合担当が書いた選択肢から作者が A「報ごとの場所のまま」を選んだ。問いの字は「記録雨か短時間大雪の報を訂正で線状降水帯の発生へ直したとき、その記録をどこに置く？」。出どころは判断カード §7〔repo 外〕:121",
-        "reason": "A は今の retarget（:564、全体の記録があれば全体を当て先にする）のまま。後に同じ親番の線状の報が来ると親番に別に入り、同じ親番の線状降水帯のカードが自分の期限まで 2 枚並ぶ（表 §1 の N7）。聞いた形の B は、親番に新しい報が先にあると訂正が古い版として捨てられ、元の記録が全体に残る（ヘルツ r1 の確かめ、カード:121）"
+        "reason": "A は今の retarget（:564、全体の記録があれば全体を当て先にする）のまま。後に同じ親番の線状の報が来ると親番に別に入り、同じ親番の線状降水帯のカードが自分の期限まで 2 枚並ぶ（表 §1 の N6）。聞いた形の B は、親番に新しい報が先にあると訂正が古い版として捨てられ、元の記録が全体に残る（ヘルツ r1 の確かめ、カード:121）"
       },
       {
         "id": "P4-UBS-D-MIXED",
@@ -90,7 +90,7 @@
         "id": "P4-UBS-D-SCHEMA",
         "kind": "統合担当",
         "A": "保存の版（p3-briefing-unit-v7）を上げない",
-        "B": "版を p3-briefing-unit-v8 に上げる。版の字は 8 か所（briefing-unit.ts:29、owner-runtime.ts:91、p3-briefing-unit.types.ts:119・:128・:171、briefing-fixture.ts:15・shared-runtime.test.ts:81・layout10.test.ts:359）。配送の手順に、開発機の新築の stateDirectory の U-B-A.json・U-B-B.json を消すことを書く（P3-MIG-AC02 (2)、作者裁定 2026-10-20「P5 の前は初期化してよい」の範囲、p3-migration.json:94）",
+        "B": "版を p3-briefing-unit-v8 に上げる。版の字は 8 か所（briefing-unit.ts:29、owner-runtime.ts:91、p3-briefing-unit.types.ts:119・:128・:171、briefing-fixture.ts:15・shared-runtime.test.ts:81・layout10.test.ts:359）。配送の手順に、開発機の U-B の slot のうち schemaVersion が v8 でないものを、新築を止めている間に作者の了承を得て消すことを書く（AC06 (4)、P3-MIG-AC02 (2)、作者裁定 2026-10-20「P5 の前は初期化してよい」の範囲、p3-migration.json:94）",
         "recommended": "B",
         "provisional": "B",
         "status": "起草案（統合担当、2026-12-02 08:4x r2）",
@@ -148,6 +148,13 @@
         "remaining": ""
       },
       {
+        "id": "Q-UBS-REVIEW-R2",
+        "status": "closed",
+        "source": "r2（bd451677）へのヘルツ（thread 01a233c1）の NO-GO（P2 3、P3 1）と契約適合の GO（P3 6）。r3（2026-12-02 09:1x）で当てた",
+        "closed": "ヘルツ P2-1（awaiting では移す先が見える）: 表 §0 の G6 と AC03 (4) で [全体 null→A] を出す形にし、時計の 3 状態を表 §3 と T03 に入れた。写しで 3 状態とも確かめた。P2-2（移す元が期限切れの記憶なら変えない）: G6 の先行の規則と T03 の列。P2-3（57 マスで閉じていない）: 表の前に共通の規則 G1〜G5（分類は受信時のタグで保存した中身は違いうる、通知と差分の条件、版の比べと held〔取消の held の列を足した〕、容量、空の状態への訂正は updated）を置き、マスを 45 に組み直した。C2・C3 の duplicate・stale・held は「起きない」。P3（起動の説明）: AC06 (3)(4)。契約適合 P3: 表の基点の字、AC06 (4) と配送の手順の slot の消し方（P3-UNIT-V-002 と P3-MIG-AC02 の字）、AC09 の改めない行（p3-briefing-unit.json:389、p3-expiry-form.json:193・:640）、残存 (2) の p4-display-vocab-tables.md:432、D-MOVE の問いの略",
+        "remaining": ""
+      },
+      {
         "id": "Q-UBS-INHERIT-ZERO",
         "status": "closed",
         "source": "下調べ 1（2026-12-02 08:2x）。作業ツリーの CoW の写し .w02work/full（git に入らない）",
@@ -164,7 +171,7 @@
       {
         "id": "Q-UBS-TESTS",
         "status": "closed",
-        "source": "起草の子の grep と、写し .w02work/full に本契約の形の見本の patch（.w02work/r2-sample.patch、347 行）を当てた試し（2026-12-02 08:3x〜08:4x）",
+        "source": "起草の子の grep と、写し .w02work/full に本契約の形の見本の patch（.w02work/r3-sample.patch、347 行）を当てた試し（2026-12-02 08:3x〜08:4x）",
         "closed": "命令: cp -cR で作業ツリーを .w02work/full に写し、見本の patch を当て、./node_modules/.bin/tsc を 4 本（reconstruction/tsconfig.json・tsconfig.test.json・src/display/chrome-eew・src/display/screen）→ ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2（177 file・1,931 試験の緑）→ 同じ命令に --sequence.shuffle（緑）。期待を変えたのは artifactRequirements の「期待が変わる既存の試験」だけ。列の値は .w02work/probe/resend.test.ts の 7 本（表 §4）。briefing-unit.test.ts は fixture の EventID の「_」以降を取ってから送る（:18〜:21 の asSeries）ので、本契約の試験は置かない。新しい試験 T01〜T04 は写しに入れていない（列の値は probe で確かめた）",
         "remaining": "実装の木で全試験を回して確かめる（requiredCommands）"
       },
@@ -323,7 +330,7 @@
       },
       {
         "id": "P4-UBS-AC03",
-        "requirement": "受理の全部の出口（表 reconstruction/contracts/p4-ub-snow-branch-tables.md の §1・§2 の 57 マス）を、表のとおりに振る舞う。表から外れる振る舞いは発注の後に見つかったら止めて報告する。要点: (1) 移す（表 §1 の N5、D-MOVE=A）: 取消でない雨雪の報で、全体の記録が無く、親番に E の記録があるとき、版の比べ・通知の判定・通知の印の引き継ぎは親番の記録と行い、採ったら新しい記録を全体に置き親番の記録を同じ受理で外す。差分は [親番 B→null replaced] と [全体 null→A] の 2 つ（1 つの組にまとめると、表示の変化の鍵が全体になり、親番のカードが外れたことが表示へ届かない）。親番の pending は外す。手元の記録の未確認の印（unconfirmed）は ReportRef の subject を全体に書き換えて引き継ぐ (2) 採らないとき（duplicate・stale・held）は state を変えない。held の印は親番の記録に置き、ReportRef の subject を親番にする（読み戻しは ReportRef の subject が記録の subject と違うと payload を丸ごと拒む） (3) 取消（表 §2）: 全体に記録があれば当たり（C1）、無ければ記録の無い取消（C2・C3）。親番へは当てない（印を消すので、取消の当て先の条件 :567 の印の分は無くなる） (4) 期限切れで先に返る出口（:421〜:430）で移すとき（N5）: 親番と全体の pending を外し（:423 の行の中）、差分は [親番 B→null expired]（:430 の行の中）。全体に期限切れの記憶を置く（verified で記憶の期限も過ぎていれば置かない）。鳴らさない (5) 通常の流れの変化（表 §3）: ① 発生 P_a ② 記録雨か短時間大雪へ訂正 ④ 同じ親番の発生 P_b で、今は ② の記録が ④ で上書きされ view 1 件、④ の通知は updated。後は ② が全体、④ が親番で view 2 件が各期限まで残り、④ の通知は activated（題・本文・段・channel は同じ）。② の待ちが残る間に ④ が来ると、今は ④ が ② を置き換えるが、後は両方が配られる。再送と取消の列: ③ の再送は duplicate、② の再送は取消の後は stale・取消の無い列では duplicate で鳴らない（今のコードの記録雨では 2 件目の cancelled、新しい active と通知が増える。表 §3） (6) 移す元を引く関数は :556 の空行の後、retarget の前に置く。retarget は線状の報で全体の記録があるときに全体を当て先にする道（:564〜:565、D-FORWARD=A）だけを残す。無いと: 親番の次の報が訂正した報の記録や取消の版を上書きし、同じ報の再送が別のカードになって鳴る",
+        "requirement": "受理の全部の出口（表 reconstruction/contracts/p4-ub-snow-branch-tables.md の §0 の共通の規則 G1〜G6 と、§1・§2 の 45 マス）を、表のとおりに振る舞う。表から外れる振る舞いは発注の後に見つかったら止めて報告する。要点: (1) 移す（表 §1 の N5、D-MOVE=A）: 取消でない雨雪の報で、全体の記録が無く、親番に E の記録があるとき、版の比べ・通知の判定・通知の印の引き継ぎは親番の記録と行い、採ったら新しい記録を全体に置き親番の記録を同じ受理で外す。差分は [親番 B→null replaced] と [全体 null→A] の 2 つ（1 つの組にまとめると、表示の変化の鍵が全体になり、親番のカードが外れたことが表示へ届かない）。親番の pending は外す。手元の記録の未確認の印（unconfirmed）は ReportRef の subject を全体に書き換えて引き継ぐ (2) 採らないとき（duplicate・stale・held）は state を変えない。held の印は親番の記録に置き、ReportRef の subject を親番にする（読み戻しは ReportRef の subject が記録の subject と違うと payload を丸ごと拒む） (3) 取消（表 §2）: 全体に記録があれば当たり（C1）、無ければ記録の無い取消（C2・C3）。親番へは当てない（印を消すので、取消の当て先の条件 :567 の印の分は無くなる） (4) 期限切れで先に返る出口（:421〜:430、表 §0 の G6）で移すとき（N5）: 移す元の親番の記録が見えなければ stale で state を変えない（:422。期限切れの記憶なら移さない）。見えれば親番と全体の pending を外し（:423 の行の中）、差分は [親番 B→null expired] と、移す先が見えるときは [全体 null→A]（:430 の行の中）。移す先は時計の 3 状態で変わる（:95〜:96）: verified は期限切れの記憶（見えない。記憶の期限も過ぎていれば置かない）、awaiting は active（見える）、unverified は保留の印 expiryPending つきの active（見えない）。鳴らさない。表の共通の規則（§0 の G1〜G6: 分類は受信時のタグ、通知と差分の条件、版の比べと held、容量、期限切れ）は今の処理のままで、マスはその上の差だけを書く (5) 通常の流れの変化（表 §3）: ① 発生 P_a ② 記録雨か短時間大雪へ訂正 ④ 同じ親番の発生 P_b で、今は ② の記録が ④ で上書きされ view 1 件、④ の通知は updated。後は ② が全体、④ が親番で view 2 件が各期限まで残り、④ の通知は activated（題・本文・段・channel は同じ）。② の待ちが残る間に ④ が来ると、今は ④ が ② を置き換えるが、後は両方が配られる。再送と取消の列: ③ の再送は duplicate、② の再送は取消の後は stale・取消の無い列では duplicate で鳴らない（今のコードの記録雨では 2 件目の cancelled、新しい active と通知が増える。表 §3） (6) 移す元を引く関数は :556 の空行の後、retarget の前に置く。retarget は線状の報で全体の記録があるときに全体を当て先にする道（:564〜:565、D-FORWARD=A）だけを残す。無いと: 親番の次の報が訂正した報の記録や取消の版を上書きし、同じ報の再送が別のカードになって鳴る",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:421 «a9466abd0ddd7d16»",
           "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
@@ -336,7 +343,7 @@
       },
       {
         "id": "P4-UBS-AC04",
-        "requirement": "取消・訂正・次の報の場合の一覧（表に載らない時間の幅と保存の境）: (a) 短時間大雪の枝番の報の取消（D-CANCEL=A）: その報の記録だけを cancelled にし、取消の通知（段 cancel）を作る。同じ親番のほかの報の記録は残る（表 §2 の C1、T04） (b) 本契約の前の保存: 版が違うので読まれず、U-B は空で始まる（AC06）。前の保存の印つきの記録から始まる列は起きない (c) 線状降水帯の系列の記録の、最後の報の EventID の全体の取消は、今どおり記録の無い取消で鳴らない（H19、表 §2 の C2。P3-EF-T06 の :217〜:223 がそのまま通る） (d) 全体の側の種別の記録を線状降水帯へ直す訂正（D-FORWARD=A）: 記録は全体のまま中身が線状になる。後に同じ親番の線状の報が来ると親番に別に入り、同じ親番の線状降水帯のカードが自分の期限まで 2 枚並ぶ。その全体の記録への取消は当たってカードが消える（表 §1 の N7、P3-EF-T06 の :224〜:234 を改めた形） (e) 同じ親番の後の報（12:23）が来た後の、前の枝番の報（10:28）の訂正は自分の全体の記録に当たる（表 §1 の N6）。今のコードは親番の記録（12:23 の版）と比べて stale で捨てる (f) 枝番の無い報（EventID に「_」が無い）は全体と親番が同じ字なので、移すことも起きない。無いと: (d) を書かないと、同じ親番に線状のカードが 2 枚並ぶことが誤りに見える",
+        "requirement": "取消・訂正・次の報の場合の一覧（表に載らない時間の幅と保存の境）: (a) 短時間大雪の枝番の報の取消（D-CANCEL=A）: その報の記録だけを cancelled にし、取消の通知（段 cancel）を作る。同じ親番のほかの報の記録は残る（表 §2 の C1、T04） (b) 本契約の前の保存: 版が違うので読まれず、U-B は空で始まる（AC06）。前の保存の印つきの記録から始まる列は起きない (c) 線状降水帯の系列の記録の、最後の報の EventID の全体の取消は、今どおり記録の無い取消で鳴らない（H19、表 §2 の C2。P3-EF-T06 の :217〜:223 がそのまま通る） (d) 全体の側の種別の記録を線状降水帯へ直す訂正（D-FORWARD=A）: 記録は全体のまま中身が線状になる。後に同じ親番の線状の報が来ると親番に別に入り、同じ親番の線状降水帯のカードが自分の期限まで 2 枚並ぶ。その全体の記録への取消は当たってカードが消える（表 §1 の N6、P3-EF-T06 の :224〜:234 を改めた形） (e) 同じ親番の後の報（12:23）が来た後の、前の枝番の報（10:28）の訂正は自分の全体の記録に当たる（表 §1 の N6）。今のコードは親番の記録（12:23 の版）と比べて stale で捨てる (f) 枝番の無い報（EventID に「_」が無い）は全体と親番が同じ字なので、移すことも起きない。無いと: (d) を書かないと、同じ親番に線状のカードが 2 枚並ぶことが誤りに見える",
         "evidenceRefs": [
           "reconstruction/src/domains/briefing/briefing.ts:72 «ecda9005e1b051ee»",
           "reconstruction/test/expiry-form/expiry-form.test.ts:219 «4e67447cc50b74f8»",
@@ -360,7 +367,7 @@
       },
       {
         "id": "P4-UBS-AC06",
-        "requirement": "保存（D-SCHEMA=B・D-INHERIT=B）: (1) 版を p3-briefing-unit-v8 にする。版の字は 8 か所（briefing-unit.ts:29、owner-runtime.ts:91、p3-briefing-unit.types.ts:119・:128・:171、briefing-fixture.ts:15、shared-runtime.test.ts:81、layout10.test.ts:359）。版の字を引く «» は本契約のほかに 0 本（2026-12-02 08:3x の git grep）。p3-hold-mark-units.json:172 の「p3-briefing-unit-v7」は過去の記録なので改めない (2) 欄 inherited を消す: Base の欄（:49・:67・:76）、作る所（:259〜:262）、読み戻しで欄 inherited を持つ行は拒む（:821〜:826）、型の欄（types.ts:84） (3) 前の版の保存: 版の一覧に無いので unknownSchema（checkpoint.ts:463）、U-B はその run で保存しない unit になり（:178）、checkpointRestoreRejected（ERROR）を 1 件残し（:488）、空で始まる（:188〜:190）。画面・端末・通知には出ない（Q-UBS-SCHEMA-BOOT） (4) 配送の手順（統合担当、P3-MIG-AC02 (2)）: 作者の了承を得て、開発機の新築の stateDirectory の U-B-A.json・U-B-B.json を消す（作者裁定 2026-10-20「P5 の前は初期化してよい」、p3-migration.json:94。Pi は旧築なので消さない）。消さないと毎回の起動で U-B の保存が止まる。無いと: 印を消した後に前の保存の印つきの記録を読み、移す前提（親番に雨雪の中身が無い）が崩れる",
+        "requirement": "保存（D-SCHEMA=B・D-INHERIT=B）: (1) 版を p3-briefing-unit-v8 にする。版の字は 8 か所（briefing-unit.ts:29、owner-runtime.ts:91、p3-briefing-unit.types.ts:119・:128・:171、briefing-fixture.ts:15、shared-runtime.test.ts:81、layout10.test.ts:359）。版の字を引く «» は本契約のほかに 0 本（2026-12-02 08:3x の git grep）。p3-hold-mark-units.json:172 の「p3-briefing-unit-v7」は過去の記録なので改めない (2) 欄 inherited を消す: Base の欄（:49・:67・:76）、作る所（:259〜:262）、読み戻しで欄 inherited を持つ行は拒む（:821〜:826）、型の欄（types.ts:84） (3) 前の版の保存: v7 の slot は版の一覧に無いので unknownSchema（checkpoint.ts:463）。どちらかの slot が unknownSchema なら U-B はその run で保存しない unit になる（:177〜:178）。両方が v7 なら checkpointRestoreRejected（ERROR）を 1 件残し空で始まる（:188〜:190）。v7 と v8 が混ざれば v8 を復元し、保存は止めたまま（:178・:197〜:199）。画面・端末・通知には出ない（Q-UBS-SCHEMA-BOOT） (4) 配送の手順（統合担当）: 開発機の新築の stateDirectory（Mac mini の ~/Library/Application Support/fleq-next/state/ ほか）の U-B-A.json・U-B-B.json のうち、slot の schemaVersion が p3-briefing-unit-v8 でないものを、統合担当が作者の了承を得て、新築を止めている間（v8 の最初の起動の前）に消す。今の版の slot は消さない。Pi は旧築なので消さない。起動の後に消しても、その run の保存の停止は解けない（前例 P3-UNIT-V-002 の配送の手順、P3-MIG-AC02 (1)(2)）。作者裁定 2026-10-20「P5 の前は初期化してよい」（p3-migration.json:94）の範囲。消さないと毎回の起動で U-B の保存が止まる。無いと: 印を消した後に前の保存の印つきの記録を読み、移す前提（雨雪に分類した報の記録は全体にあり、印は無い）が崩れる",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/checkpoint.ts:463 «6dc91675bd17df4e»",
           "reconstruction/src/checkpoint/checkpoint.ts:178 «46ff3b1af5af6d7b»",
@@ -392,7 +399,7 @@
       },
       {
         "id": "P4-UBS-AC09",
-        "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の中の書き換えで、行の数は変えない。改めた契約の meta.sha256 を取り直す）: (1) reconstruction/contracts/p3-briefing-unit.json:17（P3-C12-SUBJECTS の ruling）の末尾の「（P3-EXPIRY-FORM-001 の P3-EF-AC09）」の後に「。2026-12-02 の作者裁定（判断カード W-02 の推奨 A）で短時間大雪の VPBS50 も C に替えた（判定は採った情報タグの item が全部 shortSnow か recordRain、統合担当の P4-UBS-D-MIXED。P4-UB-SNOW-BRANCH-001）」を足す (2) reconstruction/contracts/p3-expiry-form.json:590（P3-EF-AC09）の「線状降水帯（Y・H）とほかの VPBS50（記録雨とほかの種別が混ざる報を含む）は今どおり系列ごと」を「線状降水帯（Y・H）とほかの VPBS50（記録雨・短時間大雪とほかの種別が混ざる報を含む）は今どおり系列ごと。2026-12-02 の作者裁定（判断カード W-02 の推奨 A）で短時間大雪の VPBS50 も報ごとにした（P4-UB-SNOW-BRANCH-001）」に、同じ行の「訂正は、同じ運用区分に同じ EventID の記録があればその記録の subject を引き継ぎ（訂正で情報タグの組が替わっても subject を替えない。無いと: 訂正で記録雨が系列へ、または系列が報ごとへ移り、元の記録が残って 2 枚になる）、」を「訂正は、同じ運用区分に同じ EventID の記録があればその記録を直し（記録は 1 件のまま。無いと: 元の記録が残って 2 枚になる）、訂正で記録雨・短時間大雪の種別になった報は親番の記録を EventID の全体の subject へ移し、記録雨・短時間大雪から線状降水帯などへ直した報は全体の subject のまま直す（作者が選んだ P4-UBS-D-MOVE=A・P4-UBS-D-FORWARD=A、P4-UB-SNOW-BRANCH-001）。」に替える（どちらの字も file の中に 1 か所） (3) reconstruction/contracts/p3-expiry-form.json:783（P3-EF-T06 の behavior）の「記録雨とほかの種別の item が混ざる synthetic_VPBS50_multi は系列のまま」を「記録雨と短時間大雪の item が混ざる synthetic_VPBS50_multi は報ごと（P4-UB-SNOW-BRANCH-001 の P4-UBS-D-MIXED=A）」に替える (4) reconstruction/contracts/p3-expiry-form.json:429（persistedFields）の「・inherited?: true（訂正で記録雨から系列の subject に引き継いだ記録だけ、Q-EF-IMPL-1）」の後に「（P4-UB-SNOW-BRANCH-001 で欄を消した）」を足す (5) reconstruction/contracts/p3-briefing-unit.json:384（I-U-B.decode）の「inheritedはVPBS50の系列のsubject〔eventIdと違うseries〕の記録だけがtrueで持て、activeなら情報タグが全部記録雨（P3-EF-AC09・Q-EF-IMPL-1）」を「欄 inherited を持つ記録は拒む（P4-UB-SNOW-BRANCH-001 で印を消した）」に替える (6) p4-order-plan.md の §2.3 の表に P3-UNIT-B-001 の行を足すかは配送で統合担当が決める。(1)〜(5) の行を «» で引く契約は 0 本（2026-12-02 08:4x の git grep）。改めない行（過去の記録か、本契約の後も字のとおり）: p3-briefing-unit.json:103（「記録雨の取消が系列の記録に当たるのは inherited の記録だけ」。印の付いた記録が無くなるので、取消が系列の記録に当たることは無く、字のとおり。sequences.json の basisRefs 14 本が «» で引くので、改めると sequences の digest と全契約の sequencesSha256 の取り直しになる）・:318、p3-weather-notice.json:122・:699、p3-expiry-form.json:106・:406・:178・:663、p3-persist-premises.md:501、p3-order-plan.md:540、p3-hold-mark-units.json:172",
+        "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の中の書き換えで、行の数は変えない。改めた契約の meta.sha256 を取り直す）: (1) reconstruction/contracts/p3-briefing-unit.json:17（P3-C12-SUBJECTS の ruling）の末尾の「（P3-EXPIRY-FORM-001 の P3-EF-AC09）」の後に「。2026-12-02 の作者裁定（判断カード W-02 の推奨 A）で短時間大雪の VPBS50 も C に替えた（判定は採った情報タグの item が全部 shortSnow か recordRain、統合担当の P4-UBS-D-MIXED。P4-UB-SNOW-BRANCH-001）」を足す (2) reconstruction/contracts/p3-expiry-form.json:590（P3-EF-AC09）の「線状降水帯（Y・H）とほかの VPBS50（記録雨とほかの種別が混ざる報を含む）は今どおり系列ごと」を「線状降水帯（Y・H）とほかの VPBS50（記録雨・短時間大雪とほかの種別が混ざる報を含む）は今どおり系列ごと。2026-12-02 の作者裁定（判断カード W-02 の推奨 A）で短時間大雪の VPBS50 も報ごとにした（P4-UB-SNOW-BRANCH-001）」に、同じ行の「訂正は、同じ運用区分に同じ EventID の記録があればその記録の subject を引き継ぎ（訂正で情報タグの組が替わっても subject を替えない。無いと: 訂正で記録雨が系列へ、または系列が報ごとへ移り、元の記録が残って 2 枚になる）、」を「訂正は、同じ運用区分に同じ EventID の記録があればその記録を直し（記録は 1 件のまま。無いと: 元の記録が残って 2 枚になる）、訂正で記録雨・短時間大雪の種別になった報は親番の記録を EventID の全体の subject へ移し、記録雨・短時間大雪から線状降水帯などへ直した報は全体の subject のまま直す（作者が選んだ P4-UBS-D-MOVE=A・P4-UBS-D-FORWARD=A、P4-UB-SNOW-BRANCH-001）。」に替える（どちらの字も file の中に 1 か所） (3) reconstruction/contracts/p3-expiry-form.json:783（P3-EF-T06 の behavior）の「記録雨とほかの種別の item が混ざる synthetic_VPBS50_multi は系列のまま」を「記録雨と短時間大雪の item が混ざる synthetic_VPBS50_multi は報ごと（P4-UB-SNOW-BRANCH-001 の P4-UBS-D-MIXED=A）」に替える (4) reconstruction/contracts/p3-expiry-form.json:429（persistedFields）の「・inherited?: true（訂正で記録雨から系列の subject に引き継いだ記録だけ、Q-EF-IMPL-1）」の後に「（P4-UB-SNOW-BRANCH-001 で欄を消した）」を足す (5) reconstruction/contracts/p3-briefing-unit.json:384（I-U-B.decode）の「inheritedはVPBS50の系列のsubject〔eventIdと違うseries〕の記録だけがtrueで持て、activeなら情報タグが全部記録雨（P3-EF-AC09・Q-EF-IMPL-1）」を「欄 inherited を持つ記録は拒む（P4-UB-SNOW-BRANCH-001 で印を消した）」に替える (6) p4-order-plan.md の §2.3 の表に P3-UNIT-B-001 の行を足すかは配送で統合担当が決める。(1)〜(5) の行を «» で引く契約は 0 本（2026-12-02 08:4x の git grep）。改めない行（過去の記録か、本契約の後も字のとおり）: p3-briefing-unit.json:103（「記録雨の取消が系列の記録に当たるのは inherited の記録だけ」。印の付いた記録が無くなるので、取消が系列の記録に当たることは無く、字のとおり。sequences.json の basisRefs 14 本が «» で引くので、改めると sequences の digest と全契約の sequencesSha256 の取り直しになる）・:318・:389（静的上界の「引き継いだ印 256×17」の記録）、p3-weather-notice.json:122・:699、p3-expiry-form.json:106・:406・:178・:193・:640・:663（:193・:640 は eventId・inherited を足した過去の記録）、p3-persist-premises.md:501、p3-order-plan.md:540、p3-hold-mark-units.json:172",
         "evidenceRefs": [
           "reconstruction/contracts/p3-briefing-unit.json",
           "reconstruction/contracts/p3-expiry-form.json",
@@ -426,7 +433,7 @@
           "P4-UBS-AC03",
           "P4-UBS-AC06"
         ],
-        "behavior": "表 §1 の N5・N6・N2 と §2 の C1 を通る列（AC03、表 §3、ヘルツ thread 01a233c1）。T01 と同じ file。記録雨と短時間大雪の 2 つで同じ列を回す（it を種別で 2 つ）。VPBS50_HJPNB202608270308 を送り（①）、同じ報を InfoType 訂正・Control/DateTime 2026-08-26T18:09:35Z・Condition を種別に替えて送る（②）。② の state を codec で encode→JSON の往復→decode し restored を確かめ、その state に InfoType 取消・Control/DateTime 18:10:35Z の取消（③）。③ の state に ③ を再送（③'）、③ の state に EventID HJPNB202608270308_202608270318・時刻 03:18・Serial 2 の報（④）、④ の state に ② を再送（⑤）。別の列で ①②④⑤（取消なし）。確かめは振る舞いで書く: ② の後の currents は全体の subject の 1 件で、displayChanges に親番の removal replaced と全体の before null がある。③ の後は全体が cancelled で intents の transition が [cancelled, cancelled]。③' は unchanged duplicate で currents の数が変わらない。④ の後は親番に active が増え（intents は activated）、全体は cancelled のまま。⑤ は unchanged stale で intents が空、view 1 件。取消の無い列の ⑤ は unchanged duplicate、view 2 件。期限切れの出口（表 §3 の最後の列、VPBS50_YJPNB202608270448 の予測→06:57 の同じ予測の訂正→06:58 の短時間大雪への訂正）: 06:58 の後に currents は全体の expired の 1 件、displayChanges は親番の removal expired だけ、state の intents は空。今のコードで落ちる見込み（記録雨: ② の記録が親番、③' で 2 件目の cancelled、⑤ で新しい active と通知。短時間大雪: ③ が記録の無い取消。期限切れの列は全体へ移らない）"
+        "behavior": "表 §1 の N5・N6・N2 と §2 の C1 を通る列（AC03、表 §3、ヘルツ thread 01a233c1）。T01 と同じ file。記録雨と短時間大雪の 2 つで同じ列を回す（it を種別で 2 つ）。VPBS50_HJPNB202608270308 を送り（①）、同じ報を InfoType 訂正・Control/DateTime 2026-08-26T18:09:35Z・Condition を種別に替えて送る（②）。② の state を codec で encode→JSON の往復→decode し restored を確かめ、その state に InfoType 取消・Control/DateTime 18:10:35Z の取消（③）。③ の state に ③ を再送（③'）、③ の state に EventID HJPNB202608270308_202608270318・時刻 03:18・Serial 2 の報（④）、④ の state に ② を再送（⑤）。別の列で ①②④⑤（取消なし）。確かめは振る舞いで書く: ② の後の currents は全体の subject の 1 件で、displayChanges に親番の removal replaced と全体の before null がある。③ の後は全体が cancelled で intents の transition が [cancelled, cancelled]。③' は unchanged duplicate で currents の数が変わらない。④ の後は親番に active が増え（intents は activated）、全体は cancelled のまま。⑤ は unchanged stale で intents が空、view 1 件。取消の無い列の ⑤ は unchanged duplicate、view 2 件。期限切れの出口（表 §3 の後ろの 2 列）: VPBS50_YJPNB202608270448 の予測を 06:58:00 に受理し、06:58:01 に同じ報を InfoType 訂正・Control/DateTime 2026-08-26T21:58:00Z・Condition 短時間大雪で受理する列を、受理の basis を verified・awaiting・unverified の 3 つで回す（reduceBriefingUnit に basis を渡す）。どれも currents は全体の 1 件、親番の pending は無く、displayChanges に親番の removal expired がある。verified は全体が expired で view 0 件、awaiting は全体が active で view 1 件・displayChanges に全体の before null もある、unverified は全体が expiryPending つきの active で view 0 件。別の列で、予測を 04:48:30 に受理し、07:49 の期限処理（tick）の後に 07:50 に同じ報の短時間大雪の訂正を受けると、unchanged stale で state は変わらない（親番の期限切れの記憶が残る）。今のコードで落ちる見込み（記録雨: ② の記録が親番、③' で 2 件目の cancelled、⑤ で新しい active と通知。短時間大雪: ③ が記録の無い取消。期限切れの列は全体へ移らない）"
       },
       {
         "testId": "P4-UBS-T04",
@@ -518,8 +525,8 @@
       "受信経路の計算量（AGENTS.md）: 判定は item の数に比例（4 以下）、移す元を引くのは索引の引き 2 回（P4-UBS-RES-01）",
       "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
       "旧築（src/）・test/fixtures・manifest・sequences.json を変えない",
-      "残存として成果物に書く: (1) 線状降水帯の報は親番で 1 件にまとまり、気象庁の解説資料との食い違いは線状降水帯で残る（Q-EF-JMA、カード:61） (2) 表示の語彙の事実 series の値は全体の記録で EventID の全体になり、事実 inherited はいつも null（欄の撤去は次に表示の版を上げる契約） (3) カードが同じ報とみなす単位（p4-order-plan.md:125 の C1）でまとめるかは C1 が決める (4) 同じ親番に線状降水帯のカードが 2 枚並ぶことがある（AC04 (d)、D-FORWARD=A） (5) ② の待ちと ④ の通知が両方配られることがある（表 §3） (6) briefing-unit.test.ts:386・:801 の静的上界の試験は印の 256×17 byte を足したまま（印を消した後は上界が 4,352 byte 大きく見積もる側で、写しで緑。p3-briefing-unit.json:389 の上界の記録と同じ数なので変えない）",
-      "配送の手順（統合担当）: (1) AC09 の原文の改訂 (1)〜(5) (2) AC08 (3) の 6 本の «» の付け直し (3) 改めた契約の meta.sha256 の取り直し (4) 作者の了承を得て開発機の新築の U-B-A.json・U-B-B.json を消す（AC06 (4)） (5) 事実 inherited の欄の撤去と、版を上げた記録をバックログに 1 行"
+      "残存として成果物に書く: (1) 線状降水帯の報は親番で 1 件にまとまり、気象庁の解説資料との食い違いは線状降水帯で残る（Q-EF-JMA、カード:61） (2) 表示の語彙の事実 series の値は全体の記録で EventID の全体になり、事実 inherited は VPBS50 でもいつも null（p4-display-vocab-tables.md:432 は「U-B の VPOA50 の inherited: null」だけを書く。欄の撤去は次に表示の版を上げる契約） (3) カードが同じ報とみなす単位（p4-order-plan.md:125 の C1）でまとめるかは C1 が決める (4) 同じ親番に線状降水帯のカードが 2 枚並ぶことがある（AC04 (d)、D-FORWARD=A） (5) ② の待ちと ④ の通知が両方配られることがある（表 §3） (6) briefing-unit.test.ts:386・:801 の静的上界の試験は印の 256×17 byte を足したまま（印を消した後は上界が 4,352 byte 大きく見積もる側で、写しで緑。p3-briefing-unit.json:389 の上界の記録と同じ数なので変えない）",
+      "配送の手順（統合担当）: (1) AC09 の原文の改訂 (1)〜(5) (2) AC08 (3) の 6 本の «» の付け直し (3) 改めた契約の meta.sha256 の取り直し (4) 開発機の新築の stateDirectory（Mac mini の ~/Library/Application Support/fleq-next/state/ ほか）の U-B-A.json・U-B-B.json のうち、slot の schemaVersion が p3-briefing-unit-v8 でないものを、統合担当が作者の了承を得て、新築を止めている間（v8 の最初の起動の前）に消す。今の版の slot は消さない。Pi は旧築なので消さない。起動の後に消しても、その run の保存の停止は解けない（前例 P3-UNIT-V-002 の配送の手順、P3-MIG-AC02 (1)(2)）（AC06 (4)） (5) 事実 inherited の欄の撤去と、版を上げた記録をバックログに 1 行"
     ],
     "unresolvedQuestions": []
   }
