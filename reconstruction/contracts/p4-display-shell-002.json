@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ef9839e20848ab92149a593c8c8b9db3bf131c8f",
-    "sha256": "53697967caac2fa4c4a3d25a4eb05d1f258c24ebcc9afe6b3ca4bb295e1388a9",
+    "sha256": "648bb47a3a498327a725fa2a1286856788bd7248a7c0e6c303f4b928251ea82b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -335,7 +335,7 @@
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:707 «d5532af5eeb3647d»",
           "docs/specs/reconstruction-display-design.md:779 «c2dd15a1bc72803d»",
-          "docs/specs/reconstruction-display-design.md:708 «aefbb66cb7b43ea3»",
+          "docs/specs/reconstruction-display-design.md:708 «5b61834b642eef4e»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
@@ -370,7 +370,7 @@
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:778 «2f883d9b45311cf4»",
           "docs/specs/reconstruction-display-design.md:779 «c2dd15a1bc72803d»",
-          "docs/specs/reconstruction-display-design.md:780 «bf726bef5db8707d»",
+          "docs/specs/reconstruction-display-design.md:780 «307e7909b3be28fd»",
           "docs/specs/reconstruction-display-design.md:815 «f484d7286c457822»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
@@ -379,7 +379,7 @@
         "id": "P4-DS2-AC08",
         "requirement": "範囲の外と既存の試験: (1) outOfScope の物は今の配置のまま（cover に上がったカードの間を入れない、clockRect(6) は (620, 960, 540, 80)、clockText は年月日つき）〔上がったカードの間は今のまま決まりになり（DS-LAYER-43 の取り下げ）、cover は P4-DISPLAY-SHELL-003 で最上層のカードの矩形だけになった。時計は P4-DISPLAY-SHELL-003 で改めた〕 (2) 既存の試験の期待は表 §8 の所のほかに変えない。変える要が出たら止めて報告する (3) 表 §9 の範囲の外の行を変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:780 «bf726bef5db8707d»",
+          "docs/specs/reconstruction-display-design.md:780 «307e7909b3be28fd»",
           "docs/specs/reconstruction-display-design.md:815 «f484d7286c457822»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
