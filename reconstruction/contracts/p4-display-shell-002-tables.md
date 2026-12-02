@@ -47,9 +47,9 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | ShellDrawCard | reconstruction/contracts/p4-display-shell.types.ts:74 «e27ccad13c2858dc»・:75 | column の欄が無い。:74 は p4-shell-types.json が引く | :75（`mark` の行）の中で `column: ShellColumn` を足す。:74 の字は変えない |
 | ShellEvent の sync | reconstruction/contracts/p4-display-shell.types.ts:53・:54 | `{ kind: "sync"; eew; openable }` | :54 の行の中で `rightCards: boolean` を足す（:53 のコメントも行の中で。P4-DS2-D-NEW-RIGHT=C） |
 | ShellLayerInput | reconstruction/contracts/p4-display-shell.types.ts:42 | placeLayers の raised は id の組 | 変えない（ページの事象も足さない） |
-| ずらしと暗さ | reconstruction/src/display/screen/layout.ts:59〜:60 «7c7ab5c0182eecc4»（:60） | `dimmed = 覆い E と面で重なる`、`shifted = dimmed && covered(card.rect, cover)`（全体が入るときだけ）。上がったカードは :81 で dimmed を偽にして最上層へ | `shifted = 覆い E と面で重なる`、中間の層に残るカードの `dimmed = shifted`、上がったカードは `dimmed: false`（:81 のまま）（§2.3） |
+| ずらしと暗さ | reconstruction/src/display/screen/layout.ts:49〜:50 «bfb8303cd487a5c7»（:50） | `dimmed = 覆い E と面で重なる`、`shifted = dimmed && covered(card.rect, cover)`（全体が入るときだけ）。上がったカードは :81 で dimmed を偽にして最上層へ | `shifted = 覆い E と面で重なる`、中間の層に残るカードの `dimmed = shifted`、上がったカードは `dimmed: false`（:81 のまま）（§2.3） |
 | 上がったカード | reconstruction/src/display/screen/layout.ts:66 | raised の id で、緊急地震速報の場所に面で重なるもの（D2） | 変えない（右の列では D2 は起きない、§2.1 の算術） |
-| 下がったカードのずらし | reconstruction/src/display/screen/layout.ts:73 «60506f7e3d46d3ed» | 上がったカードの和に全体が入ればずらす（DS-LAYER-19） | 変えない（P4-DS2-D-L19-CODE=A）。当たらない |
+| 下がったカードのずらし | reconstruction/src/display/screen/layout.ts:63 «60506f7e3d46d3ed» | 上がったカードの和に全体が入ればずらす（DS-LAYER-19） | 変えない（P4-DS2-D-L19-CODE=A）。当たらない |
 | 下がるカード | reconstruction/src/display/screen/layout.ts:69〜:75 | 緊急地震速報の場所のうち上がったカードと面で重なるもの。under は重なる上がったカード | 右の列の場所（A〜C）は、上がったカードに右の列のカードがあれば全部下げ、under は右の列の上がったカードの id 全部。左の列の場所は今のまま（§2.5、P4-DS2-D-RIGHT-FALL=A） |
 | cover | reconstruction/src/display/screen/layout.ts:87 | 最上層の矩形と、最上層の緊急地震速報の場所どうしの間 | 変えない（DS-LAYER-43 は範囲の外） |
 | 置いた物の列 | reconstruction/src/display/screen/layout.ts:73・:79〜:85 | ShellPlacement に列を入れていない | 列のカードと上がったカードは card.column、緊急地震速報の場所（最上層も下がったものも）は slot.column、開いたカードは "left"（001 の AC06 (10) の入力の条件） |
@@ -62,8 +62,8 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | 初めの状態 | reconstruction/src/display/screen/main.ts:59 | `{ open: false, raised: [], eew: [] }` | 行の中で `rightRaised: false, rightCards: false` を足す。:61 以降の行はずらさない |
 | sync を当てる所 | reconstruction/src/display/screen/main.ts:190・:260 | 描く前と snapshot を採るたび（合流しない）に shellSync を当てる | 変えない。0 枚の snapshot も合流せずに sync を受ける |
 | 押下の経路 | reconstruction/src/display/screen/main.ts:239〜:243 | reduceShell を呼ぶだけ | 変えない（smoke.mjs:54 の正規表現の差し替えが当たる字のまま） |
-| 右の列の割り | reconstruction/src/display/screen/layout.ts:258 «830b82167655bbee»〜:264 | 2 ページ以上の右の列で 1 枚だけのページは、そのカードを列いっぱい（40〜1040）にする | 変えない。§2.5 の例はこの割りで計算した |
-| 本文の無い形 | reconstruction/src/display/screen/layout.ts:124 «8a8a24e479f66f8b» | 全ページに同じ id で出る | 変えない。右の列が上がっている間は全ページで上がる（§3 の #3） |
+| 右の列の割り | reconstruction/src/display/screen/layout.ts:247 «830b82167655bbee»〜:253 | 2 ページ以上の右の列で 1 枚だけのページは、そのカードを列いっぱい（40〜1040）にする | 変えない。§2.5 の例はこの割りで計算した |
+| 本文の無い形 | reconstruction/src/display/screen/layout.ts:113 «8a8a24e479f66f8b» | 全ページに同じ id で出る | 変えない。右の列が上がっている間は全ページで上がる（§3 の #3） |
 
 - layout.ts を «» で引く契約は 0 件（`git grep` で reconstruction/contracts と docs/specs を見た）。layout.ts の中は行の数を変えてよい。表の layout.ts の «» は起草の時の行の字で、JSON は引かない。
 
@@ -93,7 +93,7 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 ### 2.3 一部でもずらす（〔作〕）と DS-LAYER-19 の式（P4-DS2-D-L19-CODE、〔起案〕）
 
 - 作者の字: 2026-11-27 18:21「確かめADは、 **横に** ずれたカード＝押せるという前提があるため、 **縦に** ずれたカード＝押せるかわからないという判断になりそうです。　そのため一部だけ隠れていてもずらしてください。」（カード:364）。開いたカードに覆われる列のカード（DS-LAYER-30）は 18:48「確かめについてはどちらも推奨でOKです。」で、問い AK の ★「同じ形（一部でもずらす・暗いまま名前の箱。押すと開いたカードが閉じてそのカードが見える）を当てる」（カード:444・:454）。名前の箱は範囲の外。
-- ずらすと暗くするの分け方: ずらす（shifted）は「元の矩形が覆い E と面で重なる」で、上がっているかに依らない（DS-LAYER-20「カードの位置は、上がっているかどうかに依らない」、DS-LAYER-18）。暗くする（dimmed）は「ずれていて、上がっていない」（spec:706「上がったカードは暗くしない」、001 の AC06 (5) の「（上がったカードは暗くしない）」）。上がったカードは dimmed 偽・shifted 真（001 の試験 reconstruction/test/screen/layers.test.ts:117 «bacdc84745e432f5» の津波と同じ）。
+- ずらすと暗くするの分け方: ずらす（shifted）は「元の矩形が覆い E と面で重なる」で、上がっているかに依らない（DS-LAYER-20「カードの位置は、上がっているかどうかに依らない」、DS-LAYER-18）。暗くする（dimmed）は「ずれていて、上がっていない」（spec:706「上がったカードは暗くしない」、001 の AC06 (5) の「（上がったカードは暗くしない）」）。上がったカードは dimmed 偽・shifted 真（001 の試験 reconstruction/test/screen/layers.test.ts:116 «bacdc84745e432f5» の津波と同じ）。
 - 下がった緊急地震速報のカードを一部でずらすかは裁定の外で、DS-LAYER-19 の「全体」のまま（〔統読〕、spec:765・:706）。
 - 当たらないこと（〔統読〕、算術）: 上がるカードは緊急地震速報の場所と面で重なる（layout.ts:66）ので覆い E と重なり、ずれている。ずれた左の列のカードの x は 136〜676 で、左の場所 40〜580 の x 40〜136 を覆わない。ずれた右の列のカードの x は 1244〜1784 で、右の場所 1340〜1880 の x 1784〜1880 を覆わない。列をまたいでは重ならない。開いたカードは下がったカードのずらしの和に入らない（layout.ts:72 は under の矩形だけ）。よって上がったカードの和に場所の全体が入る組は無い。spec:704 の「撮った 6 場面と x の算術では出ていない」と同じ結論。
 
@@ -337,7 +337,7 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | 001 T11 L13 | layers.test.ts:123〜:129 | 今日の地震は (40, 315.5) で上がり、E は (136, 379) へずれる | 今日の地震は (136, 315.5, 540, 464.5)・shifted 真・dimmed 偽で上がる。D・E は under が今日の地震で、どちらもずれない（E は (40, 379, 540, 322)） | DS-LAYER-31・18。DS-LAYER-19 は当たらない（§2.3）。it の名前の「全体が覆われた E は 96px ずれ」も改める | ◇ |
 | 001 T11 L11 | reconstruction/test/screen/layers.test.ts:95〜:101 | 警報を上げると A・B が下がり C は最上層（`top` は ["C", "warn"]、`middle` は ["A", "B"]） | `top` は ["warn"]、`middle` は ["A", "B", "C"]、3 枚とも under は ["warn"]・暗い・ずれない。it の名前の「C は最上層のまま」も改める | FALL-ON-PAGE=B（右の列が上がっている間は A〜C を全部下げる）。.s0v2work/verify-r3.mjs で確かめた | ◆ |
 | 001 T11 L11 の戻し | layers.test.ts:103〜:112 | `raised: ["warn"]` の状態で下がった A を押すと `raised` が空 | `rightRaised: true` の状態で押すと `rightRaised` が偽。placeLayers に渡す raised は ["warn"] のまま | 右の列は `rightRaised` で持つ | ◆ |
-| 001 T04 Q2 | reconstruction/test/screen/layers.test.ts:150 «d4feab90567aeafa» | `{ ...state, raised: ["warn"] }` | `{ ...state, rightRaised: true }` | 右の列の暗いカード。DS-LAYER-41 | ◆ |
+| 001 T04 Q2 | reconstruction/test/screen/layers.test.ts:149 «d4feab90567aeafa» | `{ ...state, raised: ["warn"] }` | `{ ...state, rightRaised: true }` | 右の列の暗いカード。DS-LAYER-41 | ◆ |
 | ST-T02 (カ) | reconstruction/test/screen/shell-types.test.ts:137 «fdb2f8bb6632eece» | `raised: ["R"]`（右の列のカード）で slot の E が下がる | `rightRaised: true`（`raised: []`）で E が下がる。:138 の期待は同じ | `raised` は左の列の id だけで、右の列の id は screenFrame が渡さない | ◆ |
 | 001 T12 (a) | layers.test.ts:181・:185 | `{ open: false, raised: [], eew: ["A", "B"] }` | `rightRaised: false, rightCards: true` が加わる（:182 の既定）。:181 の base は `rightRaised: true, rightCards: true` にし、組の変わる sync で `rightRaised` が偽になることを見る | DS-LAYER-21・42 | ○ |
 | sync の作り | layers.test.ts:182 | `{ kind: "sync", eew, openable }` | `rightCards` を足す（既定は真。T12 の state の literal も `rightCards: true` にして、組の同じ sync が同じ object を返す期待〔:186・:188〕を保つ。T02 (d) で偽を渡す） | 型の欄（NEW-RIGHT=C、EMPTY-SYNC=A） | ○ |
