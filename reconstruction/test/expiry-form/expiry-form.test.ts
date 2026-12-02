@@ -167,10 +167,10 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
     expect(state.currents.map((item) => [item.subject, item.effective])).toEqual([
       [OA_SUBJECT, "aliased"], ["normal/VPOA50/JPTK202608221709_202608221717", "aliased"],
       [K_SUBJECT, "active"], ["normal/VPBS50/KJPTK202608221709_202608221717", "active"]]);
-    // 線状降水帯は系列ごと、K で始まらない記録雨も報ごと、記録雨とほかの種別が混ざる報は系列のまま。
+    // 線状降水帯は系列ごと、K で始まらない記録雨も報ごと、記録雨と短時間大雪の混ざる報も報ごと（P4-UBS-D-MIXED=A）。
     const subjects = ["VPBS50_YJPNB202608270448", "82_01_02_250630_VPBS50", "synthetic_VPBS50_multi"].map((name) =>
       B.send(B.emptyState(), name).decisions[0].subject);
-    expect(subjects).toEqual(["normal/VPBS50/YJPNB202608270448", "normal/VPBS50/JPSB202307131329_202307131329", "normal/VPBS50/JPOD240001"]);
+    expect(subjects).toEqual(["normal/VPBS50/YJPNB202608270448", "normal/VPBS50/JPSB202307131329_202307131329", "normal/VPBS50/JPOD240001_202401240613"]);
     // 記録雨の報の記録が記憶の期限を過ぎて無い状態で、同じ EventID の取消は同じ親番の系列の記録を取り消さず、鳴らない。
     const series = B.send(B.emptyState(), "VPBS50_YJPNB202608270448", (xml) => xml.replace(/<EventID>[^<]*<\/EventID>/,
       "<EventID>KJPTK202608221709_202608221709</EventID>").replace(/<ReportDateTime>[^<]*</, "<ReportDateTime>2026-08-22T17:09:00+09:00<"), B0).state;
@@ -179,13 +179,13 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
       "<EventID>KJPTK202608221709_202608221717</EventID>"), B0 + 60_000);
     expect([cancel.decisions[0].subject, cancel.state.currents.find((item) => item.subject === "normal/VPBS50/KJPTK202608221709")?.effective,
       cancel.intents]).toEqual(["normal/VPBS50/KJPTK202608221709_202608221717", "active", []]);
-    // 実不具合（契約適合レビュー）: 系列の報を全部記録雨へ直す訂正は系列の記録を引き継ぎ、記録を 2 件にしない。
+    // 実不具合（契約適合レビュー）: 系列の報を全部記録雨へ直す訂正は記録を EventID の全体の subject へ移し（P4-UBS-D-MOVE=A）、記録を 2 件にしない。
     const linear = B.send(B.emptyState(), "VPBS50_YJPNB202608270448").state;
     const corrected = B.send(linear, "VPBS50_YJPNB202608270448", (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")
       .replace("<DateTime>2026-08-26T19:48:41Z</DateTime>", "<DateTime>2026-08-26T19:49:41Z</DateTime>")
       .replace("<Condition>線状降水帯直前</Condition>", "<Condition>記録雨</Condition>"));
     expect([corrected.state.currents.map((item) => [item.subject, item.effective]), [...new Set(corrected.intents.map((item) => item.subject))]])
-      .toEqual([[["normal/VPBS50/YJPNB202608270448", "active"]], ["normal/VPBS50/YJPNB202608270448"]]);
+      .toEqual([[["normal/VPBS50/YJPNB202608270448_202608270448", "active"]], ["normal/VPBS50/YJPNB202608270448_202608270448"]]);
     // 実不具合（品質レビュー）: 系列の報を全部記録雨へ直す訂正と対応の VPOA50 は、どちらの到着順でも EventID の全体で結ばれ、VPOA50 は
     // 解放されず鳴らない。訂正の ReportDateTime を Z で書いた形と、VPOA50 の発表時刻が 1 分違う形でも同じ（時刻は比べない）。
     const linearK = (xml: string) => xml.replace("<Condition>記録雨</Condition>", "<Condition>線状降水帯直前</Condition>");
@@ -196,7 +196,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
     const minuteLater = (xml: string) => xml.replace("<ReportDateTime>2026-08-22T17:09:00+09:00</ReportDateTime>",
       "<ReportDateTime>2026-08-22T17:10:00+09:00</ReportDateTime>");
     const seriesK = B.send(B.emptyState(), K1, linearK, B0 + 1_000).state;
-    const SERIES_K = "normal/VPBS50/KJPTK202608221709";
+    const SERIES_K = "normal/VPBS50/KJPTK202608221709_202608221709";
     for (const [fix, oa] of [[fixK, undefined], [zulu, undefined], [fixK, minuteLater]] as const) {
       for (const state of [B.send(B.send(seriesK, OA, oa, B0 + 2_000).state, K1, fix, B0 + 3_000).state,
         B.send(B.send(seriesK, K1, fix, B0 + 2_000).state, OA, oa, B0 + 3_000).state]) {
@@ -207,13 +207,13 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
           later.state.intents.filter((item) => item.subject === OA_SUBJECT)]).toEqual([2, ["recordRain"], "aliased", [], []]);
       }
     }
-    // 実不具合: EventID の全体で当たる取消は、系列の subject に引き継いだ記録にも当たる（記録の無い取消にならない）。
+    // 実不具合: EventID の全体で当たる取消は、訂正で全体の subject へ移した記録に当たる（記録の無い取消にならない、VPBS50 の記録は 1 件）。
     const inherited = B.send(B.send(seriesK, K1, fixK, B0 + 2_000).state, OA, undefined, B0 + 3_000).state;
     const cancelK = B.send(inherited, "synthetic_VPBS50_KJPTK_cancel", (xml) => xml.replace(/<EventID>[^<]*<\/EventID>/,
       "<EventID>KJPTK202608221709_202608221709</EventID>"), B0 + 20 * 60_000);
     expect([cancelK.decisions[0].subject, cancelK.state.currents.find((item) => item.subject === SERIES_K)?.effective,
-      cancelK.state.currents.some((item) => item.subject === K_SUBJECT), cancelK.intents.map((item) => item.transition)])
-      .toEqual([SERIES_K, "cancelled", false, ["cancelled", "cancelled"]]);
+      cancelK.state.currents.filter((item) => item.headType === "VPBS50").length, cancelK.intents.map((item) => item.transition)])
+      .toEqual([SERIES_K, "cancelled", 1, ["cancelled", "cancelled"]]);
     // 実不具合（契約適合レビュー）: 線状降水帯の系列の記録は、最後の報の EventID の全体の取消でも系列へ当たらず、記録の無い取消で鳴らない（H19）。
     const yjpnb = B.send(B.emptyState(), "VPBS50_YJPNB202608270448").state;
     const branchCancel = B.send(yjpnb, "synthetic_VPBS50_KJPTK_cancel", (xml) => xml.replace(/<EventID>[^<]*<\/EventID>/,
@@ -221,17 +221,17 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
       .replaceAll("2026-08-22T17:27:00+09:00", "2026-08-27T04:48:00+09:00"), at("2026-08-27T05:00:00+09:00"));
     expect([branchCancel.state.currents.find((item) => item.subject === "normal/VPBS50/YJPNB202608270448")?.effective, branchCancel.intents])
       .toEqual(["active", []]);
-    // 契約境界: 引き継いだ印は訂正で付き、系列の報の上書きで外れ、外れた後の取消は系列の記録に当たらない。
+    // 契約境界（P4-UBS-D-FORWARD=A）: 全体の記録を線状降水帯へ直す訂正は全体の subject のまま直し、取消はその記録に当たって鳴る。
     const relinear = B.send(inherited, K1, (xml) => linearK(fixK(xml)).replace("<DateTime>2026-08-22T08:10:31Z</DateTime>",
       "<DateTime>2026-08-22T08:11:31Z</DateTime>"), B0 + 4_000).state;
-    const markOf = (state: BriefingUnitState) => {
+    const kindsOf = (state: BriefingUnitState) => {
       const record = state.currents.find((item) => item.subject === SERIES_K);
-      return record?.headType === "VPBS50" ? record.inherited ?? false : null;
+      return record?.headType === "VPBS50" && record.effective === "active" ? record.items.map((item) => item.kind) : record?.effective ?? null;
     };
     const relinearCancel = B.send(relinear, "synthetic_VPBS50_KJPTK_cancel", (xml) => xml.replace(/<EventID>[^<]*<\/EventID>/,
       "<EventID>KJPTK202608221709_202608221709</EventID>"), B0 + 20 * 60_000);
-    expect([markOf(inherited), markOf(relinear), relinearCancel.state.currents.find((item) => item.subject === SERIES_K)?.effective,
-      relinearCancel.intents]).toEqual([true, false, "active", []]);
+    expect([kindsOf(inherited), kindsOf(relinear), relinearCancel.state.currents.find((item) => item.subject === SERIES_K)?.effective,
+      relinearCancel.intents.map((item) => item.transition)]).toEqual([["recordRain"], ["linearRainPredicted"], "cancelled", ["cancelled", "cancelled"]]);
   });
 
   // contractBoundary: P3-EF-T07（AC05・AC10・AC14 (20)）。
@@ -248,7 +248,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
     const row = (json(briefingUnitCodec.encode(briefing)) as { currents: Record<string, unknown>[] }).currents[0];
     const held = (json(briefingUnitCodec.encode(B.send(B.emptyState(), OA).state)) as { currents: Record<string, unknown>[] }).currents[0];
     const { eventId: _eventId, ...withoutEventId } = row;
-    // 引き継いだ印は系列の subject の記録だけが true で持てる（全体の subject の記録・false は invalid）。
+    // 印 inherited は無い（P4-UBS-D-INHERIT=B）。欄を持つ行は invalid。
     const linear = B.send(B.emptyState(), K1, (xml) => xml.replace("<Condition>記録雨</Condition>", "<Condition>線状降水帯直前</Condition>"), B0 + 1_000).state;
     const taken = B.send(linear, K1, (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")
       .replace("<DateTime>2026-08-22T08:09:31Z</DateTime>", "<DateTime>2026-08-22T08:10:31Z</DateTime>"), B0 + 2_000).state;
@@ -257,7 +257,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
       takenRow, { ...takenRow, inherited: false }, { ...row, inherited: true }]
       .map((item) => briefingUnitCodec.decode(json({ ...briefingUnitCodec.encode(briefing), currents: [item] })).kind))
       .toEqual(["restored", "invalid", "invalid", "restored", "invalid", "restored", "invalid", "invalid"]);
-    expect(takenRow.inherited).toBe(true);
+    expect("inherited" in takenRow).toBe(false);
     // 等式の外の記憶、表示の期限を持たない記録の保留の印は unavailable（invalid）。
     const payload = json(landslideUnitCodec.encode(memory)) as { currents: Record<string, unknown>[] };
     const pendingPayload = json(landslideUnitCodec.encode(landslide)) as { currents: Record<string, unknown>[] };

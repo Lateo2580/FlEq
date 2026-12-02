@@ -234,7 +234,7 @@ function vocabItem(source: VocabSource, ids: Ids, detail: boolean): VocabItem {
       const report = v.headType === "VPBS50" ? v : null, record = v.headType === "VPOA50" ? v : null;
       const item: VocabItemOf<"briefing.current"> = { ...head(ids, v, v.title, cut), k: source.k,
         facts: [...sourceFacts(v.source, cut), f("series", v.series), f("retainUntil", v.retainUntil), f("headType", v.headType), f("eventId", report?.eventId ?? null),
-          f("inherited", report == null ? null : report.inherited === true), f("effective", v.effective), f("editorialOffice", v.editorialOffice), f("truncated", v.truncated)],
+          f("inherited", null), f("effective", v.effective), f("editorialOffice", v.editorialOffice), f("truncated", v.truncated)],
         lists: [...(report?.items ?? []).map((entry) => list<"items", never, "kind" | "condition">("items", entry.areas.map((area) => [area.code, area.name]),
           { facts: [f("kind", entry.kind), f("condition", entry.condition)] })),
         ...report == null ? [] : [list<"observations", "part" | "label" | "value" | "unit" | "approximation" | "time">("observations", report.observations.map((entry) =>

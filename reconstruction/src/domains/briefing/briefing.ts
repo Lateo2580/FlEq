@@ -24,7 +24,7 @@ const validCode = (value: string): boolean => /^\d{1,8}$/.test(value);
 // headline は改行だけを許し、ほかの制御文字と孤立したサロゲートを拒む（I-U-B.bounds）。
 const validHeadline = (value: string): boolean => !/[\u0000-\u0009\u000b\u000c\u000e-\u001f\u007f]/.test(value) && !loneSurrogate(value);
 const validUnit = (value: string): boolean => value.length <= BOUNDS.unit && !/[\u0000-\u001f\u007f]/.test(value) && !loneSurrogate(value);
-// 系列は EventID の最初の「_」より前か、記録的短時間大雨では EventID の全体（P3-C12-SUBJECTS=A・P3-EF-AC09 (1)）。先頭は「_」でない。
+// 系列は EventID の最初の「_」より前か、記録的短時間大雨と短時間大雪では EventID の全体（P3-C12-SUBJECTS=A・P3-EF-AC09 (1)・P4-UBS-D-WHOLE=A）。先頭は「_」でない。
 const validSeries = (value: string): boolean => /^[\x21-\x5e\x60-\x7e][\x21-\x7e]{0,39}$/.test(value);
 
 // ---- XML の読み取り（decode-material/xml-read.ts に集約、P3-XML-READERS-001） ----
@@ -68,7 +68,7 @@ function parseBriefing(material: DecodedMaterial): ParseResult {
   if (eventIds.length !== 1 || eventId == null || !validEventId(eventId) || eventId.startsWith("_") || headType == null)
     return reject("identityInvalid");
   const prefix = eventId.split("_")[0];
-  // P3-EF-AC09 (1): VPOA50 は報ごと（EventID の全体）。VPBS50 の取消は情報タグを読まないので全体で当て、記録雨の記録が無ければ記録の無い取消になる。
+  // P3-EF-AC09 (1): VPOA50 は報ごと（EventID の全体）。VPBS50 の取消は情報タグを読まないので全体で当て、記録雨・短時間大雪の記録が無ければ記録の無い取消になる。
   const whole = headType === "VPOA50" || infoRankOf(material.infoTypeRaw) === 3;
   const subject = `${material.operation}/${headType}/${whole ? eventId : prefix}`;
   // P3-EF-AC13 (5): Serial の欠け・形の外は空にして受ける（新旧に Serial を使わない、K7）。
@@ -231,8 +231,8 @@ function parseBriefing(material: DecodedMaterial): ParseResult {
   }
   if (missing) return reject("requiredStructureMissing", subject);
   if (invalid || infoRank == null || title == null) return reject("requiredStructureInvalid", subject);
-  // 情報タグの item が 1 件以上で全部記録雨の VPBS50 も報ごと（EventID の頭の「K」では見分けない）。
-  const series = whole || items.length !== 0 && items.every((item) => item.kind === "recordRain") ? eventId : prefix;
+  // 採った情報タグの item が 1 件以上で全部記録雨か短時間大雪の VPBS50 も報ごと（P4-UBS-D-MIXED=A。EventID の頭の字では見分けない）。
+  const series = whole || items.length !== 0 && items.every((item) => item.kind === "recordRain" || item.kind === "shortSnow") ? eventId : prefix;
   const adopted = `${material.operation}/${headType}/${series}`;
   return { kind: "accepted", diagnostics: [...warnings.values()].map(diagnostic), candidate: { operation: material.operation, headType, series, eventId, subject: adopted,
     source: { inputId: material.inputId, origin: material.origin, operation: material.operation, family: headType, subject: adopted,

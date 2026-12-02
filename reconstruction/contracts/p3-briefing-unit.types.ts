@@ -21,7 +21,7 @@ import type {
 
 // P3-UNIT-B-001 (C12, I-U-B). 府県気象防災速報（M17、VPBS50）と記録的短時間大雨情報（VPOA50）。
 // 系列（EventID の最初の「_」より前、P3-C12-SUBJECTS=A、作者裁定）ごとの current（D）だけを持つ。記録的短時間大雨（VPOA50 と、情報タグが
-// 全部記録雨の VPBS50）は報ごとで、系列の欄に EventID の全体を持つ（P3-EF-AC09 (1)）。VPOA50 は対応する VPBS50 と alias で結ぶ（P3-C12-ALIAS・P3-EF-AC09 (2)）。
+// 全部記録雨の VPBS50）と短時間大雪（情報タグが全部記録雨か短時間大雪の VPBS50、P4-UB-SNOW-BRANCH-001）は報ごとで、系列の欄に EventID の全体を持つ（P3-EF-AC09 (1)）。VPOA50 は対応する VPBS50 と alias で結ぶ（P3-C12-ALIAS・P3-EF-AC09 (2)）。
 
 // 情報タグの Condition を NFKC で引く表（P3-C12-KINDS）。表に無い Condition と Condition の無い Kind は unknown（fail-bright）。
 export type BriefingKind = "linearRainObserved" | "linearRainPredicted" | "recordRain" | "shortSnow" | "unknown";
@@ -80,8 +80,8 @@ export type BriefingUnreadableSite = "serial" | "editorialOffice" | "condition" 
 // replaced は予測の区域が全部発生に除かれた記録（P3-C12-REPLACE=B: 発生の記録がある間、時刻の前後によらず除く）。事実を持たず、view に載せず、通知しない。
 // eventId はいま持っている報の EventID の全体（採用・続報・訂正・取消で書き換える）。series はその全体か「_」より前。対応報（VPOA50）との結びと、
 // 系列の subject に引き継いだ記録への訂正・取消は、この欄で引く（P3-EF-AC09 (1)(2)）。
-// inherited は訂正（全部記録雨）で系列の subject の記録を引き継いだ印。系列の報の上書き・取消で外れ、印のある記録にだけ取消が系列の subject で当たる。
-export type BriefingReportCurrent = BriefingCommon & Readonly<{ headType: "VPBS50"; eventId: string; inherited?: true }> & (
+// 訂正で記録雨・短時間大雪になった報は記録ごと EventID の全体の subject へ移す（P4-UBS-D-MOVE=A）ので、系列の記録を引き継ぐ印は持たない（P4-UBS-D-INHERIT=B）。
+export type BriefingReportCurrent = BriefingCommon & Readonly<{ headType: "VPBS50"; eventId: string }> & (
   | (BriefingText & Readonly<{
       effective: "active";
       items: readonly BriefingItem[];
@@ -116,7 +116,7 @@ export type BriefingNotificationPayload = Readonly<{
 export type BriefingIntent = NotificationIntent & Readonly<{ payload: BriefingNotificationPayload }>;
 
 export type BriefingUnitState = Readonly<{
-  schemaVersion: "p3-briefing-unit-v7";
+  schemaVersion: "p3-briefing-unit-v8";
   contentRevision: number;
   currents: readonly BriefingCurrent[];
   // Pending only (P3-NL-AC05): a terminal intent leaves and its result stays in the series' notice mark.
@@ -125,7 +125,7 @@ export type BriefingUnitState = Readonly<{
 }>;
 
 export type PersistedBriefingUnit = Readonly<{
-  schemaVersion: "p3-briefing-unit-v7";
+  schemaVersion: "p3-briefing-unit-v8";
   currents: readonly BriefingCurrent[];
   intents: readonly BriefingIntent[];
 }>;
@@ -168,5 +168,5 @@ export type BriefingUnitStep = Readonly<{
 }>;
 
 export type BriefingUnitCodec = UnitCodec<BriefingUnitState, PersistedBriefingUnit> & Readonly<{
-  schemaVersion: "p3-briefing-unit-v7";
+  schemaVersion: "p3-briefing-unit-v8";
 }>;
