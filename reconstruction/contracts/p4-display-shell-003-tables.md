@@ -25,7 +25,7 @@
 
 ### 1.1 最上層のカードの間（r0 の (a)、r3・r4 の取り下げ）
 
-- r0 の確かめ〔r0 の記録〕: DS-LAYER-43（docs/specs/reconstruction-display-design.md:780 «bf726bef5db8707d»）と DS-LAYER-13 の 2 文目（docs/specs/reconstruction-display-design.md:659 «a889d5015693e80e»）の「右の列で 2 枚が上がったとき、カードの間の 17px に下がった緊急地震速報のカードを見せず、地図を見せる」は、2026-12-01 の裁定（FALL-ON-PAGE=B・NEW-RIGHT=C・FALLEN-COLUMN=A）と食い違わなかった。
+- r0 の確かめ〔r0 の記録〕: DS-LAYER-43（docs/specs/reconstruction-display-design.md:780 «bf726bef5db8707d»）と DS-LAYER-13 の 2 文目（docs/specs/reconstruction-display-design.md:659 «d9004225937059c0»）の「右の列で 2 枚が上がったとき、カードの間の 17px に下がった緊急地震速報のカードを見せず、地図を見せる」は、2026-12-01 の裁定（FALL-ON-PAGE=B・NEW-RIGHT=C・FALLEN-COLUMN=A）と食い違わなかった。
 - r3: DS-LAYER-43 と spec:659 の 2 文目は作者の裁定 2026-12-02 20:03「Bでお願いします。正直に言ってしまえば、これは機能の問題ではなく見た目の問題です。」で取り下げた（帯の B）。作者は 19:5x に「上がったカードの間についてですが、最上層カードの間隙だけ中間層カードが切れてしまっているのはちょっと不自然ですね・・・」と書いた。
 - r4: spec:659 の 1 文目（緊急地震速報のカードの間も中間の層を隠し、地図を見せる。作者の裁定 2026-11-24 19:12）は作者の裁定 2026-12-02 20:19「切らない形をお願いします。私が利用者側だとすると、切る形は表示上の不具合と思ってしまいます。」で取り下げた。
 - 今のコード（layout.ts を開いて確かめた）:

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "34584be21481cc475a1cc7bc111d406b382b5c7c",
-    "sha256": "7d9a26bac89280158f2373a5e2534d8be5c77d059b43cc0b4c2b089c08c731f5",
+    "sha256": "fe275b276fb5354113080b8eef8729756952ee218163dc56000234b40da6a66b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -477,7 +477,7 @@
           "reconstruction/contracts/p4-display-wire.types.ts:78 «50dbf77c099f2393»",
           "test/fixtures/32-35_01_03_100514_VXSE53.xml:11 «dbf100d57941cfda»",
           "test/fixtures/32-35_01_03_100514_VXSE53.xml:4 «77a3719f38178b04»",
-          "docs/specs/reconstruction-display-design.md:730 «13f958835fb41366»"
+          "docs/specs/reconstruction-display-design.md:730 «a388433d057f118c»"
         ]
       },
       {
