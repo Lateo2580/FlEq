@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8da5dd733843bdf3f6d19af73307bd64ada1ae19",
-    "sha256": "5c7faabaf3834437b28f309c904fae3c53d0b607a6b9a76667cf72c83874fa6d",
+    "sha256": "a4495b1c7cb5e9e2b941e57782237e71fd275ca91dd952564be9ae07af7d4e3f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -362,7 +362,7 @@
           "reconstruction/src/units/briefing/briefing-unit.ts:478 «302ebec755e0209b»",
           "reconstruction/src/units/briefing/briefing-unit.ts:538 «3c915558c3eb15ad»",
           "reconstruction/src/units/briefing/briefing-unit.ts:365 «9cf672a4298629da»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:596 «da0ed3f167a5cdf9»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:598 «da0ed3f167a5cdf9»",
           "reconstruction/src/terminal/material.ts:381 «2be327932f009c34»"
         ]
       },
