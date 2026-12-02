@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e7a7e9f056f7087befe1cdbe4defcb9a249cef69",
-    "sha256": "3524f800943061d59436b1677b0d7da2d4caf7f09ac4749da6219accb62714a4",
+    "sha256": "540f4cf2900c5ad57bc3f60fcbc1d564727c833252fc470fffacb98c901fa850",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -180,7 +180,7 @@
         "status": "closed",
         "source": "統合担当の配送（2026-12-02。impl/w02-snow-series の 63208c50〔実装〕・019a98ec〔«» の付け直し〕・994c68ff〔通知 ID の直し〕の上で、配送の commit の下ごしらえは起草の子が worktree ~/dev/fleq-w02-impl で行った。script は .implwork/w02r-deliv/ の deliver.py・selfref2.py・selfhash.py、git に入らない）",
         "closed": "(1) レビュー: 契約はヘルツ（Astra high、thread 01a233c1）が r0 NO-GO〔P1〕→ r1 NO-GO〔P1・P2〕→ r2 NO-GO〔P2 3〕→ r3 NO-GO〔P2 2、字の直し〕→ r4 GO、契約適合が r4 GO。作者の裁定は W-02 の A（2026-12-02 07:1x）と、判断カード §7 の 3 つ（D-CANCEL・D-MOVE・D-FORWARD の A）。発注前点検 6955b50e（Q-UBS-PRECHECK、baseOid e67f0beb）。実装 63208c50 は契約適合 GO、ヘルツ（新規 thread 01a234e1）は初めの判定が NO-GO（P1: 通知 ID）で、994c68ff で直して条件付き GO、配送の commit 6506779b に条件付き GO（P2: p3-expiry-form.json:590 の旧い規則の 2 句と、この経緯の字）。その P2 1 件（通知 ID の第 3 要素の説明）は Q-UBS-IMPL-1 と原文の改訂 (6) で当てた (2) ゲート: 019a98ec で Mac mini の 13 段が緑。最後の commit のゲートは remaining (3) 既存の欠けとして本契約では直さず、バックログに積んだもの: dot のモデル検査（agent-mailbox #16、r3 の字）の I1・I9・I12、ヘルツ 01a234e1 の P2 2 件（枝番の無い短時間大雪の報の上書き、C2 で VPOA50 の非表示が外れる）。どれも改訂の前のコードでも再現する (4) 原文の改訂（行の中の書き換え、行を足さない）: AC09 (1) p3-briefing-unit.json:17、(2) p3-expiry-form.json:590 の 2 か所、(3) p3-expiry-form.json:783、(4) p3-expiry-form.json:429、(5) p3-briefing-unit.json:384、(6) p3-notice-ledger.json:431（P3-NL-AC01 (1) の系列の欄、Q-UBS-IMPL-1）。AC09 の (7) p4-order-plan.md の §2.3 の行は改めない（§2.3 に P3-UNIT-B-001 の行が無く、行を足すと :184 より後を引く «» 51 本がずれる。§9 は 2026-11-18 までの配送の記録で、その後の P4 契約〔P4-DISPLAY-CLOSE-FLUSH-001 など〕も載せていない。本契約の配送の記録はこの Q-UBS-DELIVERY が持つ）。配送の commit 6506779b の後に、p3-expiry-form.json:590 の旧い規則の 2 句（訂正の当て先を決める句と、取消の当て先を記録雨に限る句）を、今の規則の字に改めた（ヘルツ 01a234e1 の P2）。改訂した行を «» で引く契約は 0 本（sequences.json を含む git grep） (5) «» の付け直し: 019a98ec で 5 本（p3-hold-mark-units.json の :714→:716、p3-terminal-layout10.json の :596→:598、p3-weather-notice.json の :597→:599、p3-version-material.json の :744→:746、p3-terminal-rain-evict.json の :430 は行の中身が変わったので字の sha を取り直し）。:916 を引く p3-rain-recovery-cancel.json は差し引き 0 でずれない。notice-mark.ts:39 と briefing-unit.ts:313 を引く «» は 0 本 (6) sha256 を取り直した: p3-briefing-unit.json・p3-expiry-form.json・p3-notice-ledger.json・本契約の JSON",
-        "remaining": "CI の run の結果、配送の commit のゲートの最後の結果、開発機の U-B の slot の削除の結果（作者の了承の後、新築を止めている間に、AC06 (4)）は統合担当が足す"
+        "remaining": "無し（2026-12-02 13:4x、統合担当が足した）: Mac mini のゲートは配送の commit aa4dbd56 で 13 段緑。main が 9f043e1c に進んでいたので rebase せず（baseOid e67f0beb を履歴に残すため）merge commit 0481d6f9 で main へ入れ、CI run 46811748228 success・16 job。開発機の U-B の slot: 作者の答え（2026-12-02 13:2x、AskUserQuestion）「別名で退避する (Recommended)」で、Mac mini の stateDirectory の U-B-A.json・U-B-B.json（どちらも p3-briefing-unit-v7、350・478 byte）を、新築が動いていないことを確かめて U-B-A.json.v7.bak・U-B-B.json.v7.bak へ名前を変えた（消していない、戻せる）。MacBook には新築の保存が無かった。Pi は旧築なので触っていない"
       },
       {
         "id": "Q-UBS-INHERIT-ZERO",
