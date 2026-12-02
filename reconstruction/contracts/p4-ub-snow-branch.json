@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e7a7e9f056f7087befe1cdbe4defcb9a249cef69",
-    "sha256": "27e96a2330871ed97460c0309713c34d26bf36ff07dc9ea24b32470644170f3d",
+    "sha256": "8d747ae4ca4040ea0cfa603cd4b08b849f767fdeae070b294a5f872c792da6b0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -374,7 +374,7 @@
       },
       {
         "id": "P4-UBS-AC06",
-        "requirement": "保存（D-SCHEMA=B・D-INHERIT=B）: (1) 版を p3-briefing-unit-v8 にする。版の字は 8 か所（briefing-unit.ts:29、owner-runtime.ts:91、p3-briefing-unit.types.ts:119・:128・:171、briefing-fixture.ts:15、shared-runtime.test.ts:81、layout10.test.ts:359）。版の字を引く «» は本契約のほかに 0 本（2026-12-02 08:3x の git grep）。p3-hold-mark-units.json:172 の「p3-briefing-unit-v7」は過去の記録なので改めない (2) 欄 inherited を消す: Base の欄（:49・:67・:76）、作る所（:259〜:262）、読み戻しで欄 inherited を持つ行は拒む（:821〜:826）、型の欄（types.ts:84） (3) 前の版の保存: v7 の slot は版の一覧に無いので unknownSchema（checkpoint.ts:463）。どちらかの slot が unknownSchema なら U-B はその run で保存しない unit になる（:177〜:178）。両方が v7 なら checkpointRestoreRejected（ERROR）を 1 件残し空で始まる（:188〜:190）。v7 と v8 が混ざれば v8 を復元し、保存は止めたまま（:178・:197〜:199）。画面・端末・通知には出ない（Q-UBS-SCHEMA-BOOT） (4) 配送の手順（統合担当）: 開発機の新築の stateDirectory（Mac mini の ~/Library/Application Support/fleq-next/state/ ほか）の U-B-A.json・U-B-B.json のうち、slot の schemaVersion が p3-briefing-unit-v8 でないものを、統合担当が作者の了承を得て、新築を止めている間（v8 の最初の起動の前）に消す。今の版の slot は消さない。Pi は旧築なので消さない。起動の後に消しても、その run の保存の停止は解けない（前例 P3-UNIT-V-002 の配送の手順、P3-MIG-AC02 (1)(2)）。作者裁定 2026-10-20「P5 の前は初期化してよい」（p3-migration.json:94）の範囲。消さないと毎回の起動で U-B の保存が止まる。無いと: 印を消した後に前の保存の印つきの記録を読み、移す前提（雨雪に分類した報の記録は全体にあり、印は無い）が崩れる",
+        "requirement": "保存（D-SCHEMA=B・D-INHERIT=B）: (1) 版を p3-briefing-unit-v8 にする。版の字は 8 か所（briefing-unit.ts:29、owner-runtime.ts:91、p3-briefing-unit.types.ts:119・:128・:171、briefing-fixture.ts:15、shared-runtime.test.ts:81、layout10.test.ts:359）。版の字を引く «» は本契約のほかに 0 本（2026-12-02 08:3x の git grep）。p3-hold-mark-units.json:172 の「p3-briefing-unit-v7」は過去の記録なので改めない (2) 欄 inherited を消す: Base の欄（:49・:67・:76）、作る所（:259〜:262）、読み戻しで欄 inherited を持つ行は拒む（:821〜:826）、型の欄（types.ts:84） (3) 前の版の保存: v7 の slot は版の一覧に無いので unknownSchema（checkpoint.ts:463）。どちらかの slot が unknownSchema なら U-B はその run で保存しない unit になる（:177〜:178）。両方が v7 なら checkpointRestoreRejected（ERROR）を 1 件残し空で始まる（:188〜:190）。v7 と v8 が混ざれば v8 を復元し、保存は止めたまま（:178・:197〜:199）で、このときも :178 で checkpointRestoreRejected（ERROR、:485〜:488）を 1 件残す。画面・端末・通知には出ない（Q-UBS-SCHEMA-BOOT） (4) 配送の手順（統合担当）: 開発機の新築の stateDirectory（Mac mini の ~/Library/Application Support/fleq-next/state/ ほか）の U-B-A.json・U-B-B.json のうち、slot の schemaVersion が p3-briefing-unit-v8 でないものを、統合担当が作者の了承を得て、新築を止めている間（v8 の最初の起動の前）に消す。今の版の slot は消さない。Pi は旧築なので消さない。起動の後に消しても、その run の保存の停止は解けない（前例 P3-UNIT-V-002 の配送の手順、P3-MIG-AC02 (1)(2)）。作者裁定 2026-10-20「P5 の前は初期化してよい」（p3-migration.json:94）の範囲。消さないと毎回の起動で U-B の保存が止まる。無いと: 印を消した後に前の保存の印つきの記録を読み、移す前提（雨雪に分類した報の記録は全体にあり、印は無い）が崩れる",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/checkpoint.ts:463 «6dc91675bd17df4e»",
           "reconstruction/src/checkpoint/checkpoint.ts:178 «46ff3b1af5af6d7b»",
