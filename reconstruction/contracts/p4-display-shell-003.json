@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "86e242bab2ab6b4bf850951e7444559939f26f26",
-    "sha256": "97f3aec896de463fdad4249a1097e3b56a55a4c019885c1664f15c929220e15a",
+    "sha256": "effbf23a09d67e9afba4685df61e084240f366bb53952c2537d08a7521dbfd2e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -89,6 +89,13 @@
         "source": "統合担当の依頼（2026-12-02 r4）の「:57 の覆い E から間を外しても、ずらす判定は変わらないことを確かめる」。起草の子が layout.ts を 86e242ba で開いた",
         "closed": "成り立つ。:57 の覆い E（cover）を読むのは :60 の `cover.some((q) => overlaps(card.rect, q))` だけ（:66 の上がったカード・:71〜:73 の下がったカードは eewRects と上がったカードの矩形を読む）。間の矩形は :45 で上の場所 a の x・幅と、a の下端から次の場所の上端までの高さ（16・17px）で作る。列のカードが間と面で重なり、上下の場所 a・b のどちらとも重ならないには、カードの上端と下端が間の中に入る（高さが間以下）ことが要る。列のカードの高さの下限の出どころは 001 の AC06 (10)（p4-display-shell.json:526「列のカードの高さは間（16・17px）より大きい（最小は折りたたみの見出し 90px）」）と 001 の表 :147（§3.1 の 11）で、契約の入力の条件。コードは下限を確かめない。002 の表 :140 も同じ算術（間は 16・17px で最小 90px より小さい）。この確かめは 001 の入力の条件の中で成り立つ（型の上では head と body が空の高さ 0 のカードや 17px のカードも作れ〔types.ts:15・:19〕、そのときは新旧でずらす答えが違う。今の製品に出す経路は無い〔cards.ts:5 の CARD_SOURCES は 0 件〕。仕組みは足さない。ヘルツの指摘、r4 のレビュー）。開いたカードは覆い E に残る。L2〜L7・L9 の shape の期待は変わらない（表 §1.4）",
         "remaining": ""
+      },
+      {
+        "id": "Q-DS3-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-02 21:11、作者が配送まで進めることを許した 21:04 の後。起草の子が worktree ~/dev/fleq-s0v3 の e224aaa5〔r6 の字の直し〕で行った。倣った点検は P4-DISPLAY-SHELL-002 の 2bb69f05〔baseOid は点検の直前の内容の commit〕。数えた script は .s0v3work/ の precheck-cites.py と check-md-anchors.py、git に入らない）",
+        "closed": "(1) decisionBranches は 4 本で全部確定: GAP-SHOW=B（作者の裁定 2026-12-02 20:03）、EEW-GAP-SHOW=A（作者の裁定 2026-12-02 20:19、押した結果は 21:04）、CLOCK-TEXT=A・DATE-HIDE=A（統合担当の決め 2026-12-02 19:26）。unresolvedQuestions は空 (2) 点検の語（起草案・承認待ち・未裁定・確認待ち・未決・要判断・未確認・問い中）を契約の JSON と表で grep して 0 件（本項の語の一覧を除く） (3) 行の読み直し: origin/main と main は 86e242ba のまま（2026-12-02 21:11、fetch はしない）。86e242ba は本 branch の祖先（git merge-base --is-ancestor）。86e242ba から e224aaa5 までの差は本契約の 2 file だけで、reconstruction/src・reconstruction/test・docs の差は 0。本契約と表が引く行は番号も中身も起草のときのまま。check-contract は本契約の «» を全部照らして PASS、表の «» も全部今の行と一致（外れ 0） (4) 本契約の実装で中身か番号が変わる行（layout.ts の :37 と :40 から後、layers.test.ts の :26・:28 と :40 から後、smoke.mjs の :208 から後、main.ts:138、types.ts:46、frame.test.ts:91、tokens.ts の :11・:18・:19、frame.ts の :9・:126、index.html）を «» で引く他の契約を e224aaa5 で数え直した: 002 の表の 6 本（:50〔layout.ts:59〜:60、«7c7ab5c0182eecc4» は 86e242ba で既に合わない〕・:52〔layout.ts:73〕・:65〔layout.ts:258〕・:66〔layout.ts:124〕・:96〔layers.test.ts:117〕・:340〔layers.test.ts:150〕）だけで、表 §7.3 の 4 本と 2 本に一致。:50 のほかの 5 本は今の行の字と一致。p4-shell-types.json が引く行は変えない行だけ (5) 配送で直す原文の行（表 §7.1・§7.2・§7.3 の spec :642・:659・:660・:706・:708・:780、001・002 の JSON と表の行）は、本契約の表の «» と check-contract で今の木の字と一致 (6) baseOid は e224aaa5（r6 の字の直しの commit、点検の直前。002 の 2bb69f05 が dc64f16c を入れた形に倣った）",
+        "remaining": ""
       }
     ],
     "operationContract": {
@@ -100,7 +107,7 @@
     "contractId": "P4-DISPLAY-SHELL-003",
     "mode": "implementation",
     "objective": "S0（P4-DISPLAY-SHELL-001・002）の配置と見た目の改訂。(1) 最上層のカードの間を切らない。緊急地震速報のカードの間（3 件で 17px、2 件で 16px。DS-LAYER-13 の 1 文目、作者の裁定 2026-11-24 19:12）を cover から外し、間から中間の層の奥のカードが見え、押すとそのカードを押した結果になる（作者の裁定 2026-12-02 20:19「切らない形をお願いします。私が利用者側だとすると、切る形は表示上の不具合と思ってしまいます。」、P4-DS3-D-EEW-GAP-SHOW=A。押した結果は 作者の裁定 2026-12-02 21:04（20:48 の問い 1 の ★））。押して上げた 2 枚の間 17px（DS-LAYER-43。2026-11-28 09:56 に作者が受けた AP の後半）も切らないまま（作者の裁定 2026-12-02 20:03「Bでお願いします。正直に言ってしまえば、これは機能の問題ではなく見た目の問題です。」、P4-DS3-D-GAP-SHOW=B）。layout.ts の gapsBetween を消し、cover は最上層のカードの矩形だけにする（統合担当の決め） (2) 緊急地震速報が 6 件の間は、時計を年月日なしの時と分だけにして下の中央に出す（DS-CLOCK-08。年月日をなくして下の中央に出すことは作者の裁定 2026-11-28 09:56。箱の数 (853, 960, 214, 80) と左右の余白 14 は統合担当の決めで、作者が 2026-11-28 10:12 に受けた） (3) 暗いカード（列の暗いカードと下がった緊急地震速報のカード）の明るさを 0.45 にする（DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12）。状態・事象・型の形は変えない。設計の表は reconstruction/contracts/p4-display-shell-003-tables.md",
-    "baseOid": "unassigned",
+    "baseOid": "e224aaa5720940e16d4149285b245111aca626c2",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -351,7 +358,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches の 4 件（全部確定）と表 §2 を読む。baseOid は統合担当が発注前点検で割り当てる",
+      "最初の作業: decisionBranches の 4 件（全部確定）と表 §2 を読む。baseOid は 2026-12-02 の発注前点検で e224aaa5 を割り当てた（Q-DS3-PRECHECK）。git rev-parse HEAD が baseOid と一致することを確かめてから始める",
       "最小実装: 足す物は表 §8 の 2 つ（LAYOUT.clock の sixW、#clock-date の空のときの決まり）だけ。消す物は layout.ts の gapsBetween と topRects。reduceShell・shellSync を変えない。helper・設定・抽象・状態・事象・型の欄を足さない。時計の字の新しい関数を作らない",
       "最小テスト: testMapping の 4 本のほかに足さない（新しい expect は T01 の 5 つと T02・T03 の smoke の check だけ。ほかは表 §1.4 の既存の期待の改め）。各テストの対応（受入条件）を 1 行で書く",
       "«»: 表 §4・§7.3 の範囲だけを変える。check-contract の結果を付ける（FAIL が出たら引く契約と行を列挙する）。002 の表の 6 本（表 §7.3）がずれるのは配送で付け直す",
