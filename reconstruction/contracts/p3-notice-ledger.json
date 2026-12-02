@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "923d2a6e1db588f171b6da980f9b10958c5a64a2",
-    "sha256": "4f068f3d554065cf94d6e73bafeea248c604bad0c71754152d6a2767ad81d9c9",
+    "sha256": "d3b2329f622f0b0d5a201bce23c9641c1c7a117873610eceb653ab8cfa6937f8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -428,7 +428,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-NL-AC01",
-        "requirement": "【発注 1】ID と照合の鍵（spec:939、設計メモ §2.4）: (1) intent の ID を JSON.stringify([unit, subject, 系列, 版の鍵, 遷移, channel]) にする（U-T の観測と U-M の竜巻の目撃（鍵 SIGHTED、P3-EXPIRY-FORM-001 の Q-EF-SIGHTING）だけ末尾に fragment の鍵、AC03）。系列は K7 の未確認の印の置き場所の名前で、U-V の海上（marineUnconfirmed の系列）だけ \"marine\"、ほかは空文字（U-Q は subject が family を持つ）。版の鍵は K7 の versionKey(source)（P3-VM-AC02。EEW は Serial を含む）。保存の世代番号を ID から外す（tsunami-unit.ts:153・eew.ts:608 ほか 9 unit の intentsFor と U-T・U-Q の失敗警報）。区分（operation）は subject に入っている (2) 照合: unit は intent を作る前に、その系列の印（AC02）に同じ版の鍵と同じ種類があれば作らない。種類は遷移を 3 つにまとめたもの: 報（activated・updated・released）・取消（cancelled）・期限（expired）。channel は問わない。報の 3 つをまとめるのは、同じ版の報が再起動・取り直しの前後で activated と updated に分かれうるため（無いと: 再起動の後に受け直した同じ報が別の ID になって鳴る）。取消を分けるのは、同じ時刻の取消が発表に勝つ（K7、作者裁定 2026-10-21 昼）ので取消が元の報と同じ版の鍵を持ちうるため。期限を分けるのは U-R の期限の通知が元の報の版から出るため (3) 照合は origin（live・recovery・replay）によらず同じ (4) 失敗警報（P3-CC-D-FAILNOTICE、U-T・U-Q）の ID は JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel]) にし、段階の照合は AC02 の (6) の失敗の印で行う (5) 版の鍵が同じで中身の違う報は K7 が採らない（未確認の印、P3-VM-AC04）ので、照合で中身を比べない",
+        "requirement": "【発注 1】ID と照合の鍵（spec:939、設計メモ §2.4）: (1) intent の ID を JSON.stringify([unit, subject, 系列, 版の鍵, 遷移, channel]) にする（U-T の観測と U-M の竜巻の目撃（鍵 SIGHTED、P3-EXPIRY-FORM-001 の Q-EF-SIGHTING）だけ末尾に fragment の鍵、AC03）。系列は通知の識別を補う欄で、U-V の海上（marineUnconfirmed の系列）は \"marine\"、U-B の VPBS50 は記録の EventID の全体（同じ親番で同じ版の時刻の別枝の報を区別する、P4-UB-SNOW-BRANCH-001 の Q-UBS-IMPL-1）、ほかは空文字（U-Q は subject が family を持つ）。照合（(2)）は記録の通知の印（AC02）で行い、ID の系列の欄は使わない。未確認の印（K7）と通知の印の置き場所は記録で、系列の欄とは別。版の鍵は K7 の versionKey(source)（P3-VM-AC02。EEW は Serial を含む）。保存の世代番号を ID から外す（tsunami-unit.ts:153・eew.ts:608 ほか 9 unit の intentsFor と U-T・U-Q の失敗警報）。区分（operation）は subject に入っている (2) 照合: unit は intent を作る前に、その系列の印（AC02）に同じ版の鍵と同じ種類があれば作らない。種類は遷移を 3 つにまとめたもの: 報（activated・updated・released）・取消（cancelled）・期限（expired）。channel は問わない。報の 3 つをまとめるのは、同じ版の報が再起動・取り直しの前後で activated と updated に分かれうるため（無いと: 再起動の後に受け直した同じ報が別の ID になって鳴る）。取消を分けるのは、同じ時刻の取消が発表に勝つ（K7、作者裁定 2026-10-21 昼）ので取消が元の報と同じ版の鍵を持ちうるため。期限を分けるのは U-R の期限の通知が元の報の版から出るため (3) 照合は origin（live・recovery・replay）によらず同じ (4) 失敗警報（P3-CC-D-FAILNOTICE、U-T・U-Q）の ID は JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel]) にし、段階の照合は AC02 の (6) の失敗の印で行う (5) 版の鍵が同じで中身の違う報は K7 が採らない（未確認の印、P3-VM-AC04）ので、照合で中身を比べない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md:939 «32900f157e487ce5»",
           "reconstruction/contracts/p3-persist-premises.md:128 «f1d4b5d6501fb72c»",

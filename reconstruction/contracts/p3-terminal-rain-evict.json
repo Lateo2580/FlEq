@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1c1a582dba34cd24019767561bb741bc3ef2786b",
-    "sha256": "96b4c41765e998646a0e1724c34de2246daf85726ceabc43e55d806c4ca717bc",
+    "sha256": "63624fe4ca76bb62b7378917b8f975d294be6defd9b367a798ce78cbe7e4fd20",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -200,7 +200,7 @@
           "reconstruction/src/terminal/output.ts:606 «9681fdbaf14e810f»",
           "reconstruction/src/terminal/output.ts:676 «1efcca7a47fc5697»",
           "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:430 «110c7a437ef3f15f»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:430 «b587c0d4dc91b403»",
           "reconstruction/src/terminal/output.ts:590 «54f2348cc3d31d82»",
           "reconstruction/src/terminal/material.ts:40 «57ba2c6087207b3d»",
           "reconstruction/src/decode-material/decode-material.ts:365 «01e9c87cb03feddb»",

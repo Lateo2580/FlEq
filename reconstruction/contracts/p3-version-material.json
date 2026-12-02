@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "8eaae2561a130a8216d8dd7173e19efdbbe671f5f39a314dfcb5423f7c831ac7",
+    "sha256": "3dea4a10bdfb7876dccc94bcb222e9d2950db900909998e7d54fdb8e2388057e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -423,7 +423,7 @@
           "reconstruction/src/units/volcano/volcano-unit.ts:1407 «a9edac1936c9c251»",
           "reconstruction/src/units/landslide/landslide-unit.ts:539 «5e595b3cb9e6ca03»",
           "reconstruction/src/units/flood/flood-unit.ts:607 «5e595b3cb9e6ca03»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:744 «5e595b3cb9e6ca03»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:746 «5e595b3cb9e6ca03»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:759 «2399ef065255702a»",
           "reconstruction/src/units/typhoon/typhoon-unit.ts:672 «2399ef065255702a»",
           "reconstruction/src/units/weather-current/weather-current-unit.ts:156 «72311d7f29152c1b»",

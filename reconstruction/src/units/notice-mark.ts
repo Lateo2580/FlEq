@@ -36,7 +36,7 @@ function noticeKind(transition: NotificationIntent["transition"]): NoticeKind {
   return transition === "cancelled" ? "cancel" : transition === "expired" ? "expiry" : "report";
 }
 
-// P3-NL-AC01 (1): 世代番号を含まない ID。series は U-V の海上だけ "marine"、fragment は U-T の観測だけ。
+// P3-NL-AC01 (1): 世代番号を含まない ID。series は通知の識別を補う欄で、U-V の海上は "marine"、U-B の VPBS50 は EventID の全体（P4-UB-SNOW-BRANCH-001）、ほかは空文字。照合（noticed）は記録の通知の印で行い series を使わない（未確認の印・通知の印の置き場所とは別）。fragment は U-T の観測だけ。
 function noticeId(unit: UnitId, subject: string, series: string, ref: VersionRef, transition: NotificationIntent["transition"],
   channel: NotificationIntent["channel"], fragment?: string): string {
   return JSON.stringify([unit, subject, series, versionKey(ref), transition, channel, ...fragment == null ? [] : [fragment]]);
