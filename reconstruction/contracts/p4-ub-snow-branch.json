@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e7a7e9f056f7087befe1cdbe4defcb9a249cef69",
-    "sha256": "8d747ae4ca4040ea0cfa603cd4b08b849f767fdeae070b294a5f872c792da6b0",
+    "sha256": "c79388b0998fd7e0d31da7e4edc88928a685ae242519344ab22e4c51d940fd3f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -60,8 +60,8 @@
         "B": "採った items が全部 recordRain か、全部 shortSnow の報だけを全体にする",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-02 08:4x r2）",
-        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "status": "確定（統合担当の決め、2026-12-02 12:3x の発注前点検。レビュー〔ヘルツ Astra high thread 01a233c1 の r4 GO、契約適合の r4 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-02 12:3x の発注前点検で推奨どおり、Q-UBS-PRECHECK）",
         "reason": "カード:38 の字は「全部が記録雨か短時間大雪なら全体」で、A はその字のとおり 1 つの式。「全部」は採った後の items で数える（今の記録雨の判定 briefing.ts:235 と同じ）。例: [短時間大雪×4, 表に無い Condition] は 5 件目を落として全体。[短時間大雪, 区域の無い線状降水帯直前] は予測の item を除いて全体。違いが出る報は合成の synthetic_VPBS50_multi だけで、実配信と公式サンプルに混ざる報は見つかっていない（test/fixtures の VPBS50 23 本の Condition を数えた）。A では P3-EF-T06 の :173 と :170 が変わる。通知の段はどちらでも warning"
       },
       {
@@ -71,8 +71,8 @@
         "B": "判定を briefing.ts に関数 1 つで置く",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-02 08:4x r2）",
-        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "status": "確定（統合担当の決め、2026-12-02 12:3x の発注前点検。レビュー〔ヘルツ Astra high thread 01a233c1 の r4 GO、契約適合の r4 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-02 12:3x の発注前点検で推奨どおり、Q-UBS-PRECHECK）",
         "reason": "印を消す（D-INHERIT=B）ので、判定を使うのは :235 の 1 か所だけ。:78 と :504 は p3-weather-notice.json:701・:703 が «» で引き、P3-WN-AC09 (2) が「短時間大雪を 1 つでも含む報は warning」と決めているので触らない"
       },
       {
@@ -82,8 +82,8 @@
         "B": "印 inherited をこの契約で消す（作る所 briefing-unit.ts:259〜:262、Base の欄 :49・:67・:76、取消の当て先の条件 :567、読み戻しの確かめ :822〜:826、型 BriefingReportCurrent の欄、p3-expiry-form.json:429 の字）。表示の語彙の事実 inherited は値を null にして欄は残す（P4-UBS-D-WIREFACT）",
         "recommended": "B",
         "provisional": "B",
-        "status": "起草案（統合担当、2026-12-02 08:4x r2。統合担当の方針「下調べ 1 が 0 なら版を上げて印を消す」）",
-        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "status": "確定（統合担当の決め、2026-12-02 12:3x の発注前点検。レビュー〔ヘルツ Astra high thread 01a233c1 の r4 GO、契約適合の r4 GO〕の後）",
+        "ruling": "B（統合担当の決め、2026-12-02 12:3x の発注前点検で推奨どおり、Q-UBS-PRECHECK）",
         "reason": "下調べ 1（Q-UBS-INHERIT-ZERO）: D-MOVE の後に印が真になる経路は、試験でも実コードでも 0。印を作る式は、取消でなく系列が EventID の全体と違い items が全部記録雨の報で真になるが、全体の側の種別の報は親番へ当てず移す（N5）ので系列が全体と違うことが無い。取消は items を読まない。印が残るのは前の保存の記録だけで、それは版を上げると読まれない（D-SCHEMA=B）。A では、印つきの前の保存から始まる列（r1 の P1 の起点、ヘルツ r1 の C:298 (b)）が残る"
       },
       {
@@ -93,8 +93,8 @@
         "B": "版を p3-briefing-unit-v8 に上げる。版の字は 8 か所（briefing-unit.ts:29、owner-runtime.ts:91、p3-briefing-unit.types.ts:119・:128・:171、briefing-fixture.ts:15・shared-runtime.test.ts:81・layout10.test.ts:359）。配送の手順に、開発機の U-B の slot のうち schemaVersion が v8 でないものを、新築を止めている間に作者の了承を得て消すことを書く（AC06 (4)、P3-MIG-AC02 (2)、作者裁定 2026-10-20「P5 の前は初期化してよい」の範囲、p3-migration.json:94）",
         "recommended": "B",
         "provisional": "B",
-        "status": "起草案（統合担当、2026-12-02 08:4x r2）",
-        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "status": "確定（統合担当の決め、2026-12-02 12:3x の発注前点検。レビュー〔ヘルツ Astra high thread 01a233c1 の r4 GO、契約適合の r4 GO〕の後）",
+        "ruling": "B（統合担当の決め、2026-12-02 12:3x の発注前点検で推奨どおり、Q-UBS-PRECHECK）",
         "reason": "印を消すと前の保存の印つきの記録の意味が変わるので、前の保存を読まない。下調べ 2（Q-UBS-SCHEMA-BOOT）: 版の違う slot は unknownSchema で、U-B はその run で保存を止め空で始まる。画面・端末・通知には何も出ず、診断の ERROR が 1 件残る。消さないと毎回の起動で保存が止まるので、配送で消す。版の字 v7→v8 は同じ長さなので、保存の byte の上限の式は変わらない。下調べ 3: 版の字を引く «» は本契約のほかに 0 本、p3-hold-mark-units.json:172 の字は過去の記録で改めない"
       },
       {
@@ -104,8 +104,8 @@
         "B": "欄を消し、表示の版を上げる（p4-display-wire.types.ts:215、display-wire.ts の VERSION、client.ts の WIRE_VERSION）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-02 08:4x r2）",
-        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "status": "確定（統合担当の決め、2026-12-02 12:3x の発注前点検。レビュー〔ヘルツ Astra high thread 01a233c1 の r4 GO、契約適合の r4 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-02 12:3x の発注前点検で推奨どおり、Q-UBS-PRECHECK）",
         "reason": "P4-DISPLAY-WIRE-001 は表示の形を変える契約が表示の版を上げる形を取る（p4-display-wire.json:189 ほか）。欄を消すと表示の形が変わる。今の画面は事実の欄を読まない（cards.ts の登録は 0 本）。A は表示の形を変えずに済む。欄の撤去は次に表示の版を上げる契約に送る（統合担当がバックログに 1 行）"
       },
       {
@@ -115,8 +115,8 @@
         "B": "fixture を足さず、試験の中で既存の 82_01_03_241031_VPBS50（彦根の短時間大雪の公式サンプル）の EventID の枝・時刻・Serial・観測の地点を書き換えて 2 報を作る。福井は場面の背景",
         "recommended": "B",
         "provisional": "B",
-        "status": "起草案（統合担当、2026-12-02 08:0x r1）",
-        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "status": "確定（統合担当の決め、2026-12-02 12:3x の発注前点検。レビュー〔ヘルツ Astra high thread 01a233c1 の r4 GO、契約適合の r4 GO〕の後）",
+        "ruling": "B（統合担当の決め、2026-12-02 12:3x の発注前点検で推奨どおり、Q-UBS-PRECHECK）",
         "reason": "合否は地点ごとの記録の保持・期限・取消で書けるので、福井の字は要らない。B は manifest を変えず、全契約の manifestSha256 の取り直しが要らない"
       },
       {
@@ -127,8 +127,8 @@
         "C": "P3-SNOW-BRANCH-001（file p3-snow-branch.json）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-02 07:2x 起草）",
-        "ruling": "未定（発注前点検で統合担当が確定する）",
+        "status": "確定（統合担当の決め、2026-12-02 12:3x の発注前点検。レビュー〔ヘルツ Astra high thread 01a233c1 の r4 GO、契約適合の r4 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-02 12:3x の発注前点検で推奨どおり、Q-UBS-PRECHECK）",
         "reason": "P4 の間に配送済みの P3 の unit を直した契約は P4- の名前で、unit の字を頭に置く形がある（P4-UW-RECOVERY-CUT-001・P4-UW-AREA-KIND-001・P4-UQ-QUAKE-ROWS-001）"
       }
     ],
@@ -162,6 +162,13 @@
         "remaining": ""
       },
       {
+        "id": "Q-UBS-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-02 12:3x。起草の子が worktree ~/dev/fleq-w02 の e67f0beb で行った。数えた script は .w02work/ の selfref2.py・anchor.py、git に入らない）",
+        "closed": "(1) decisionBranches は 11 本: 作者 4（D-WHOLE=A は作者の言葉 2026-12-02 07:1x、D-CANCEL・D-MOVE・D-FORWARD=A は作者が統合担当の選択肢から選んだもの、判断カード:10 と §7 の :119〜:121）、統合担当 7。統合担当の起草案 7 本は全部推奨どおりに確定した（D-MIXED=A・D-PLACE=A・D-INHERIT=B・D-SCHEMA=B・D-WIREFACT=A・D-FIXTURE=B・D-NAME=A）。根拠はレビュー〔ヘルツ Astra high thread 01a233c1 の r4 GO、契約適合の r4 GO〕の後。status が「起草案」の分岐は 0 本。unresolvedQuestions は空 (2) 行の読み直し: 本契約が引く src・試験の行の字は、r1 の commit e7a7e9f0 から e67f0beb までに変わっていない（git diff e7a7e9f0 e67f0beb -- reconstruction/src reconstruction/test test docs reconstruction/tools が空。この間の commit は本契約の 2 file だけ）。check-contract は本契約の evidenceRefs の «» を全部照らして PASS (3) allowedPaths の file は全部ある（新設の reconstruction/test/briefing-unit/snow-branch.test.ts を除く）。readPaths の file も全部ある (4) 本契約の実装が変える行を «» で引く他の契約は 6 本で AC08 (3) のとおり（p3-terminal-rain-evict.json:203 が :430、p3-terminal-layout10.json:365 が :596、p3-weather-notice.json:704 が :597、p3-hold-mark-units.json:201 が :714、p3-version-material.json:426 が :744、p3-rain-recovery-cancel.json:198 が :916）。briefing.ts:235・types.ts・owner-runtime.ts:91・display-vocab.ts:237・試験の行・AC09 で改める契約の行（p3-briefing-unit.json:17・:384、p3-expiry-form.json:429・:590・:783）を引く «» は 0 本（sequences.json を含む git grep） (5) 本契約の «» が本契約の変えてよい行を引く自己参照は 0 本 (6) 点検で src と他の契約の行は足していないので、ずれる «» は無い (7) baseOid を e67f0beb（AC06 (3) の字を当てた commit）にした",
+        "remaining": "dot のモデル検査（agent-mailbox #16）は r3（c967a828）の字で走っている。結果が来たら、崩れた列と条文のあいまいな所を別の改訂で当てる（統合担当）"
+      },
+      {
         "id": "Q-UBS-INHERIT-ZERO",
         "status": "closed",
         "source": "下調べ 1（2026-12-02 08:2x）。作業ツリーの CoW の写し .w02work/full（git に入らない）",
@@ -186,8 +193,8 @@
         "id": "Q-UBS-BASEOID",
         "status": "closed",
         "source": "起草（2026-12-02）",
-        "closed": "起草は unassigned にし、発注前点検の commit を統合担当が付ける",
-        "remaining": "発注の時の baseOid（統合担当）"
+        "closed": "起草は unassigned にし、2026-12-02 12:3x の発注前点検で e67f0beb5047ed2c1554233bff35f26cd273bbc1（AC06 (3) の字を当てた commit）を付けた（Q-UBS-PRECHECK）",
+        "remaining": ""
       }
     ],
     "operationContract": {
@@ -199,7 +206,7 @@
     "contractId": "P4-UB-SNOW-BRANCH-001",
     "mode": "implementation",
     "objective": "気象防災速報（VPBS50）の短時間大雪の報を、記録的短時間大雨と同じく EventID の全体を系列（subject）にする（判断カード W-02 の推奨 A、作者の言葉 2026-12-02 07:1x）。場面: 10:28 に短時間大雪の報（枝 _1028、地点 A で 6 時間に 30 センチ）を受け、記録は 12:28 まで画面へ渡る。12:23 に同じ親番の報（枝 _1223、地点 B）を受ける。今のコードは 12:23 の報で 10:28 の記録を差し替え、地点 A の観測は 12:28 より 5 分早く消える。直した後は 12:23〜12:28 に 2 件が画面へ渡り、12:28 に地点 A の記録が自分の期限で消える。あわせて、作者が選んだ 3 つを入れる: 短時間大雪の報の取消はカードを消して鳴らす（D-CANCEL）、訂正で記録雨か短時間大雪になった報は記録を全体の subject へ移す（D-MOVE）、記録雨か短時間大雪から線状降水帯へ直した報は全体のまま（D-FORWARD）。移すので印 inherited は要らなくなり、消して保存の版を v8 に上げる（統合担当の起草案）。受理の全部の出口は表 reconstruction/contracts/p4-ub-snow-branch-tables.md。線状降水帯の報、種別の混ざる報、種別の読めない報は今どおり親番。通知の段（短時間大雪は warning）・表示の期限・件数の上限・表示の形・電文の字は変えない",
-    "baseOid": "unassigned",
+    "baseOid": "e67f0beb5047ed2c1554233bff35f26cd273bbc1",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -525,7 +532,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches の 11 件と表 reconstruction/contracts/p4-ub-snow-branch-tables.md を読む。作者の 4 本（D-WHOLE・D-CANCEL・D-MOVE・D-FORWARD）は確定。baseOid の割当の前に、起草案 7 件（D-MIXED・D-PLACE・D-INHERIT・D-SCHEMA・D-WIREFACT・D-FIXTURE・D-NAME）が確定していること",
+      "最初の作業: decisionBranches の 11 件と表 reconstruction/contracts/p4-ub-snow-branch-tables.md を読む。作者の 4 本（D-WHOLE・D-CANCEL・D-MOVE・D-FORWARD）は確定。baseOid の割当の前に、起草案 7 件（D-MIXED・D-PLACE・D-INHERIT・D-SCHEMA・D-WIREFACT・D-FIXTURE・D-NAME）が確定していること。2026-12-02 12:3x の発注前点検で推奨どおりに確定した（D-MIXED=A・D-PLACE=A・D-INHERIT=B・D-SCHEMA=B・D-WIREFACT=A・D-FIXTURE=B・D-NAME=A）、Q-UBS-PRECHECK",
       "最小実装: 足す仕組みは、移す元の記録を引く関数 1 つと receiveCandidate の引数 1 つだけ（無いと: 訂正で雨雪になった報の記録が親番に残り、親番の次の報が上書きし、同じ報の再送が別のカードになって鳴る、AC03）。印 inherited を消す（足す前に引く）。判定は :235 の行の中。helper・定数・型・設定・export は足さない",
       "最小テスト: testMapping の 4 本（T01 受入、T02〜T04 契約境界）のほかに足さない。各テストの対応（受入条件）を 1 行で書く",
       "期待が変わる既存の試験（起草の子が写しで確かめた値、Q-UBS-TESTS）: expiry-form.test.ts の P3-EF-T06 の :173 の 3 つ目の subject を normal/VPBS50/JPOD240001_202401240613 に（D-MIXED=A）、:188 の 2 つの subject を normal/VPBS50/YJPNB202608270448_202608270448 に、:199 の SERIES_K を normal/VPBS50/KJPTK202608221709_202608221709 に（訂正で直した記録は全体に移る、D-MOVE）、:216 の 3 つ目を「VPBS50 の記録が 1 件」（VPOA50 の記録もあり currents の全体は 2 件）の確かめに、:224〜:234 の印の列を「全体の記録を線状降水帯へ直す訂正は全体のまま〔items の種別が linearRainPredicted〕で、取消はその記録に当たり〔cancelled、通知 2 件〕」の確かめに（D-FORWARD=A。理由: 印を消したので、印の付け外しを見る確かめは成り立たない）、P3-EF-T07 の :251 のコメントと :260 を「欄 inherited を持たない、持つ行は invalid」に（理由: 印を消した。前の保存の印つきの行を読む確かめは、版を上げて前の保存を読まないので要らない）。:170・:182・:210 のコメントを合わせる。ほかに期待を変える要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
