@@ -88,7 +88,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     use(cards(slots, 7));
     const seven = screenFrame(input(live));
     expect(seven.eew).toHaveLength(6);
-    expect(seven.clock.rect).toEqual(rect(620, 960, 540, 80));
+    expect(seven.clock).toEqual({ rect: rect(853, 960, 214, 80), text: "21:34" });
   });
 
   it("(g) 2 ページ以上の右の列は一番下のカードの mark（last）、左の列は今日の地震の mark（head、点なし）に入る", () => {

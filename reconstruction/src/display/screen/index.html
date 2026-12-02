@@ -37,6 +37,8 @@
     padding-top: var(--clock-text-pad-top); white-space: nowrap; z-index: 3; background: var(--c-surface); border: var(--card-border) solid var(--c-surface-edge);
     border-radius: var(--card-radius); color: var(--c-ink-clock); }
   #clock-date { font-size: var(--clock-text-date); font-weight: 400; }
+  /* 緊急地震速報が 6 件の間は年月日が空になる。空の要素に flex の間が残ると時刻が中心から右へ寄る（P4-DS3-D-DATE-HIDE） */
+  #clock-date:empty { display: none; }
   #clock-time { font-size: var(--clock-text-time); font-weight: 700; line-height: 1; }
   /* 状態の札の置き場: 上端の中央。出すものがあるときだけ main.ts が置く（H01・H02）。字は根の大きさ */
   #status { position: absolute; left: var(--status-center-x); top: var(--status-top); transform: translateX(-50%); z-index: 3;

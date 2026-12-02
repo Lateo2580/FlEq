@@ -43,7 +43,7 @@ export type ShellLayerInput = Readonly<{ eew: readonly ShellMiddle[]; open: Shel
 // dimmed は暗い、shifted は中央寄りへ 96px ずらした（rect はずらした後）。under は下がった緊急地震速報のカードを下げた上がったカードの id（ほかは空）。column は押した相手の列を reduceShell が知るための列（開いたカードは "left"、P4-DS2-D-COLUMN-OF）。
 export type ShellPlacement = Readonly<{ id: string; layer: "top" | "middle"; rect: ShellRect; dimmed: boolean; shifted: boolean; under: readonly string[]; column: ShellColumn }>;
 // top は前から奥、middle は奥から手前（列のカード、その手前に下がった緊急地震速報のカード）の描く順。
-// cover は最上層のカードの矩形と、宣言値で上下に隣り合う最上層の緊急地震速報の場所の間（17px・16px）で、中間の層はこの中を描かない。
+// cover は最上層のカードの矩形で、中間の層はこの中を描かない。
 export type ShellLayerResult = Readonly<{ top: readonly ShellPlacement[]; middle: readonly ShellPlacement[]; cover: readonly ShellRect[] }>;
 
 // 押したことで変わる状態。raised は左の列の上がったカードの id（DS-LAYER-06・15）、rightRaised は右の列のカードを全部上げているか（ページが送られても保つ、DS-LAYER-41・42）、rightCards は最後に見た右の列のカードがあるか（P4-DS2-D-EMPTY-SYNC）、eew は最後に見た緊急地震速報のカードの id の組（DS-LAYER-21）。
