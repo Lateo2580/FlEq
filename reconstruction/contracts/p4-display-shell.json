@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "84d332c52a57f0115e0707c5faa932eee9a53db754c8c71b5f28bb719febe07b",
+    "sha256": "a85dca7cfbbef0f05b7dd500bcb2856a62e3ead827fab3884b065755a4e01adc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -532,8 +532,8 @@
           "docs/specs/reconstruction-display-design.md:636 «13fd9c134999074e»",
           "docs/specs/reconstruction-display-design.md:638 «2f14f286e151a573»",
           "docs/specs/reconstruction-display-design.md:642 «f96e79263cc26118»",
-          "docs/specs/reconstruction-display-design.md:659 «01254c92047f7b89»",
-          "docs/specs/reconstruction-display-design.md:660 «f56c4c811f3ce032»",
+          "docs/specs/reconstruction-display-design.md:659 «a889d5015693e80e»",
+          "docs/specs/reconstruction-display-design.md:660 «111bc5b2582b5592»",
           "docs/specs/reconstruction-display-design.md:663 «ec6937338fe0c13d»",
           "docs/specs/reconstruction-display-design.md:195 «432da6df72399f46»",
           "docs/specs/reconstruction-display-design.md:196 «b906c023cbf567fd»",
