@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import type { JsonValue, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import type { BriefingUnitState, BriefingUnitStep } from "../../contracts/p3-briefing-unit.types";
+import type { DiagnosticFileSystem } from "../../src/checkpoint/persistent-diagnostic-sink";
+import { linkedUnitCodecs } from "../../src/runtime/composition-root";
 import { briefingUnitCodec, reduceBriefingUnit, toBriefingView } from "../../src/units/briefing/briefing-unit";
+import { envelope, harnessedRoot, manualAdapter, startHarness, submit } from "../execution-split/owner-harness";
+import { MemoryFiles } from "../terminal/prompt-fixture";
 import * as B from "./briefing-fixture";
 
-// P4-UB-SNOW-BRANCH-001 の試験（T01〜T04）。報は公式サンプルの fixture を試験の中で書き換えて作る（P4-UBS-D-FIXTURE=B）。
+// P4-UB-SNOW-BRANCH-001 の試験（T01〜T05）。報は公式サンプルの fixture を試験の中で書き換えて作る（P4-UBS-D-FIXTURE=B）。
 
 const at = (raw: string) => Date.parse(raw);
 const SNOW = "82_01_03_241031_VPBS50", H = "VPBS50_HJPNB202608270308", Y = "VPBS50_YJPNB202608270448";
@@ -106,7 +110,7 @@ describe("P4-UB-SNOW-BRANCH-001 short snow reports are one subject per report", 
     expect([outcome(late), late.state.currents]).toEqual([["stale"], memory.currents]);
   });
 
-  it("P4-UBS-T03 contractBoundary / AC03 (1): a move at 256 records evicts nothing, and an invisible parent only adds the whole subject", () => {
+  it("P4-UBS-T03 contractBoundary / AC03 (1): a move at 256 records evicts nothing", () => {
     let full = receiveY(B.emptyState(), (xml) => xml, at("2026-08-27T04:48:30+09:00")).state;
     for (let index = 0; index < 255; index += 1) {
       full = B.send(full, SNOW, pipe(B.eventId(`JPOD${100_000 + index}_202608270448`), B.retime("2026-08-27T04:48:00+09:00")), at("2026-08-27T04:49:00+09:00")).state;
@@ -114,6 +118,9 @@ describe("P4-UB-SNOW-BRANCH-001 short snow reports are one subject per report", 
     const moved = receiveY(full, toSnow("2026-08-26T19:50:41Z"), at("2026-08-27T04:51:00+09:00"));
     expect([moved.state.currents.length, moved.diagnostics.some((item) => item.reason === "briefingCapacityEvicted"),
       moved.state.currents.filter((item) => item.subject.startsWith(Y_PARENT)).map((item) => item.subject)]).toEqual([256, false, [Y_WHOLE]]);
+  });
+
+  it("P4-UBS-T03 contractBoundary / AC03 (1): a move from an invisible parent only adds the whole subject", () => {
     // 区域の発生（別の親番）の後の同じ区域の予測は replaced で見えず、それを雪へ直すと差分は全体の追加の 1 つだけ（表 §0 の G3）。
     const area = (value: string) => B.tags([{ condition: value, areas: [{ code: "170020" }] }]);
     const observed = receiveY(B.emptyState(), pipe(area("線状降水帯発生"), B.eventId("HJPNA202608270448_202608270448")), at("2026-08-27T04:48:30+09:00"));
@@ -127,5 +134,55 @@ describe("P4-UB-SNOW-BRANCH-001 short snow reports are one subject per report", 
     const cancelled = B.send(twoReports().state, SNOW, pipe(R1223, B.serial("13"), (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>"),
       B.control("2024-01-24T03:25:00Z")), at("2024-01-24T12:25:00+09:00"));
     expect([records(cancelled.state), notices(cancelled)]).toEqual([[[S1028, "active"], [S1223, "cancelled"]], ["desktop:cancel:cancelled", "sound:cancel:cancelled"]]);
+  });
+
+  // contractBoundary: P4-UBS-T05（ヘルツ thread 01a234e1 の P1）。配送の結果は、試行を始めた報の通知だけを終わらせる。
+  it("P4-UBS-T05 contractBoundary / AC03: a later branch with the same version times gets its own notice id, and the old attempt's stop does not end it", async () => {
+    class MemoryDiagnostics implements DiagnosticFileSystem {
+      readonly lines = new Map<string, string>();
+      async mkdir(): Promise<void> {}
+      async appendFile(path: string, data: string): Promise<void> { this.lines.set(path, (this.lines.get(path) ?? "") + data); }
+      async readLastByte(path: string): Promise<number | null> { return Buffer.from(this.lines.get(path) ?? "").at(-1) ?? null; }
+      async writeFile(path: string, data: string): Promise<void> { this.lines.set(path, data); }
+      async rename(from: string, to: string): Promise<void> { this.lines.set(to, this.lines.get(from) ?? ""); this.lines.delete(from); }
+      async readFile(path: string): Promise<string> { return this.lines.get(path) ?? ""; }
+      async files(): Promise<readonly { name: string; size: number; mtimeMs: number }[]> { return []; }
+      async unlink(path: string): Promise<void> { this.lines.delete(path); }
+    }
+    const start = at("2026-08-27T03:09:40+09:00");
+    let ms = 1;
+    const now = () => ({ wallTimeMs: start + ms, monotonicMs: ms });
+    const manual = manualAdapter();
+    // 保存と診断は memory に置く（作者の設定と状態の dir に書かない）。
+    const h = harnessedRoot({ appName: "fleq-p3", stateDirectory: "snow-branch-state", legacyAppName: "fleq", legacyStateDirectory: "snow-branch-legacy",
+      diagnosticDirectory: "snow-branch-diagnostics" }, linkedUnitCodecs, { clock: now, checkpointFileSystem: new MemoryFiles(),
+      diagnosticFileSystem: new MemoryDiagnostics(), notificationAdapter: manual.adapter });
+    await startHarness(h, "snow-branch", now());
+    let sequence = 0;
+    const send = (transform: (xml: string) => string) => {
+      ms += 1;
+      return submit(h, envelope("snow-branch", "VPBS50", `snow-branch#${++sequence}`, Buffer.from(transform(B.fixtureXml(H))), now(), sequence));
+    };
+    // ① 線状の P_a（親番 P）で desktop・sound の試行が始まる ② P_a を雪へ訂正して全体へ移し、親番の待ちが外れる
+    // ③ 停止の返信の前に、Head・Control の時刻が同じ別枝の P_b が空いた親番で採られる。
+    await send(B.eventId("P_a"));
+    ms += 100;
+    h.root.tick(now());
+    await h.settle();
+    const started = manual.runs.filter((run) => run.attempt.subject === "normal/VPBS50/P");
+    await send(pipe(B.eventId("P_a"), correct("短時間大雪")));
+    await send(pipe(B.eventId("P_b"), B.serial("2")));
+    const branch = () => h.unit("U-B").intents.filter((item) => item.source.serialRaw === "2");
+    const ids = branch().map((item) => item.id);
+    expect([started.map((run) => run.attempt.channel).sort(), ids.length, ids.some((id) => started.some((run) => run.attempt.intentId === id))])
+      .toEqual([["desktop", "sound"], 2, false]);
+    // ④ P_a の停止の返信は P_b の通知を終わらせない。
+    for (const run of started) {
+      ms += 1;
+      run.finish({ kind: "aborted", stopped: true, reason: "superseded", attemptId: run.attempt.attemptId, intentId: run.attempt.intentId,
+        channel: run.attempt.channel, completedAt: now() });
+      await h.settle();
+    }
+    expect([branch().map((item) => item.id).sort(), branch().map((item) => item.disposition)]).toEqual([[...ids].sort(), ["pending", "pending"]]);
   });
 });

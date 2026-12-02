@@ -310,7 +310,7 @@ function intentsFor(source: Readonly<{ subject: string; operation: Operation; so
   if (noticed(mark, version, noticeKind(transition))) return [];
   // P3-C12-TRAINING=A: training/test は desktop だけ。
   const channels = source.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
-  return channels.map((channel) => ({ id: noticeId("U-B", source.subject, "", source.source, transition, channel), unit: "U-B",
+  return channels.map((channel) => ({ id: noticeId("U-B", source.subject, source.source.family === "VPBS50" && "eventId" in source && typeof source.eventId === "string" ? source.eventId : "", source.source, transition, channel), unit: "U-B", // 同じ親番で同じ版の時刻の別枝の報が同じ ID にならないよう、VPBS50 は系列の欄に EventID の全体を置く（P4-UBS-T05）
     subject: source.subject, operation: source.operation, source: source.source, transition, channel, payload, createdAt: now,
     expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
     ...freshState("U-B", source.operation) }));
