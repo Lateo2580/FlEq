@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "9369ddac25db9907a31d6a2959d7d10fc96f8007dc87ca9c8a2b6bd4499deb9c",
+    "sha256": "07a9ff2a8173c8c56e22dcfad1b16a45effcb8b322ba722fe53e05b2b4b57712",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -36,8 +36,8 @@
         "B": "replaced のまま（001 の N5 の移すことと同じ理由）",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（起草、2026-12-03）",
-        "ruling": "A（統合担当の起草）",
+        "status": "確定（統合担当の決め、2026-12-03 12:5x の発注前点検。レビュー〔ヘルツ Astra high thread 01a239d1 の r3 条件付き GO、契約適合の r3 条件付き GO、条件は r4 の 0b9214c1 で当てた〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-03 12:5x の発注前点検で推奨どおり、Q-UBS2-PRECHECK）",
         "reason": "表示の変化の理由は配信の消えた一覧（p4-display-wire.types.ts:255〜:257 の DisplayRemovalItem の reason）に載る。D-SELF=A の「それまで取消を受けたカードの表示は今の消す形のまま」の今の形は C1 で、C1 は取消で外れた記録の理由を cancelled にする（:522 の 1 項目目、candidate.cancelled ? \"cancelled\"）。B では取り消したカードが置き換わったと配られる。無いと: 線状降水帯の報の取消だけ、消えた理由が replaced になる"
       },
       {
@@ -47,8 +47,8 @@
         "B": "取消の intent を A7 の順より先に残す（取消だけを容量の外し方の例外にする）",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（起草、2026-12-03）",
-        "ruling": "A（統合担当の起草）",
+        "status": "確定（統合担当の決め、2026-12-03 12:5x の発注前点検。レビュー〔ヘルツ Astra high thread 01a239d1 の r3 条件付き GO、契約適合の r3 条件付き GO、条件は r4 の 0b9214c1 で当てた〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-03 12:5x の発注前点検で推奨どおり、Q-UBS2-PRECHECK）",
         "reason": "落ちる条件は、期限の過ぎていない U-B の pending が byte の上限の近くまで溜まっていること（通常の入口は受信の前に期限の過ぎた pending を外す、owner-runtime.ts:483〜:484・briefing-unit.ts:603）で、取消に限らず U-B の全部の通知に同じ規則が当たる（Q-NOTICE.capacity、spec §6.4 の A7 の順）。実配信の日ごとの同時の最大は 4 subject（P3-C12-EVICT-AFTER、p3-briefing-unit.json:403）。B は取消だけの例外を A7 に足すことになり、ほかの unit の A7 と形が分かれる。無いと（A を書かないと）: 列 4 の desktop の欠けが本契約の不具合に見える"
       }
     ],
@@ -121,7 +121,7 @@
         "status": "open",
         "source": "本契約の配送（統合担当）",
         "closed": "",
-        "remaining": "AC08 の原文の改訂 (1)〜(4)・(6)・(7) と «» の付け直し 1 本、改めた契約の meta.sha256 の取り直し。配送の後にここへ commit と結果を書く。バックログへ「VPOA50 の対応の候補 2 つ（counterpartOf と aliasOf を揃える）」の 1 行を足す（残存 (9)）"
+        "remaining": "AC08 の原文の改訂 (1)〜(4)・(6)・(7) と «» の付け直し 1 本、改めた契約の meta.sha256 の取り直し、開発機の新築の U-B の slot を中身を見てから消す（配送の手順 (7)、作者 2026-12-03 12:55）。配送の後にここへ commit と結果を書く"
       },
       {
         "id": "Q-UBS2-PLACE",
@@ -132,10 +132,10 @@
       },
       {
         "id": "Q-UBS2-RESIDUAL-APPROVAL",
-        "status": "open",
-        "source": "本契約の残存（artifactRequirements の「残存として成果物に書く」(1)〜(9)）の作者の承認（統合担当〔親〕の運用: 残存の承認は契約がまとまった後に原文の場所つきで見せる、判断カード 2026-12-03-線状降水帯の取消の記録の置き場.md〔repo 外〕:56）",
-        "closed": "",
-        "remaining": "新しく承認が要るのは (2)・(5)・(7)・(9)。(1)・(6) は 2026-12-03 の作者の裁定の結果（D-PLACE=A、D-SELF=A）、(3)・(4)・(8) は既存の承認の範囲（(3) p3-briefing-unit.json:447 の (10)、(4) p3-expiry-form.json:893 の (17)、(8) p3-briefing-unit.json:445 の (8)）。統合担当が作者に、(2)・(5)・(7)・(9) を原文の場所（本契約の AC と表 §2 の列）つきで見せ、承認か直すかの答えをここへ書く。答えの前に baseOid を割り当てない"
+        "status": "closed",
+        "source": "作者の言葉 2026-12-03 12:55〔作〕「すべて推奨でお願いします。」（判断カード 2026-12-03-UB-C2-残存の承認.md〔repo 外〕の末尾の「作者の答え（2026-12-03 12:55）」の節〔:73〜:75〕）。問いは統合担当〔親〕が残存 (2)・(5)・(7)・(9) を推奨つきで出したもの",
+        "closed": "(2) 枝番の無い EventID の族: 承認 (5) 前の保存の I1 の 2 件: 残存にせず、配送で開発機の新築の U-B の slot を消す（配送の手順 (7)） (7) 通知の容量: 承認 (9) VPOA50 の対応の候補 2 つ: 承認。直しはバックログへ（統合担当〔親〕が追記済み、題「U-B の VPOA50 の結び付き先の候補が 2 つのとき…」）。(1)・(6) は 2026-12-03 の作者の裁定の結果（D-PLACE=A、D-SELF=A）、(3)・(4)・(8) は既存の承認の範囲（(3) p3-briefing-unit.json:447 の (10)、(4) p3-expiry-form.json:893 の (17)、(8) p3-briefing-unit.json:445 の (8)）",
+        "remaining": ""
       },
       {
         "id": "Q-UBS2-R1-REVIEW",
@@ -150,6 +150,13 @@
         "source": "r2 のレビュー: ヘルツ thread 01a239d1（条件付き GO、r1 の 8 件は閉）と統合担当〔親〕の決め（2026-12-03 12:3x）",
         "closed": "(1) D-TWIN を外した。理由（統合担当）: (a) D-TWIN の後も、VPOA50 の続報で counterpartOf が cancelled の K 付きの記録を返して held になり、期限処理で released になってカード 2 枚・通知 2 件になる（ヘルツ r2 の新 P2）。直すには counterpartOf の検索まで変えることになり、起草の子に渡した基準（もう一方を引くだけで済むなら直す）の外 (b) 作者裁定 P3-C12-COUNTERPART-CANCEL=B の字（p3-briefing-unit.json:113）を狭める (c) 配送済みの C1（記録雨の取消）の動きまで変える。対応の候補が 2 つある場面は残存 (9) に書き、直しは別の題としてバックログへ送る (2) 「verified なら除く」を「expired の記憶にし、記憶の期限も過ぎていて verified のときだけ除く」に直した（AC04、表 §1 の C2。写しで 17:09 の報を 19:10 に取り消し、VPOA50 が 02:09 までの expired の記憶になった） (3) 枝番の無い EventID の取消で対応の VPOA50 が aliased のまま隠れることを残存 (2) の②に補記した（写しで確かめた）",
         "remaining": ""
+      },
+      {
+        "id": "Q-UBS2-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-03 12:5x。起草の子が worktree ~/dev/fleq-ub-c2 の 0b9214c1 で行った。数えた script は .ubc2work/ の precheck.py、git に入らない）",
+        "closed": "(1) decisionBranches は 4 本: 作者 2（D-SELF=A は作者の言葉 2026-12-03 10:58、D-PLACE=A は 11:50）、統合担当 2（D-REMOVAL=A・D-NOTICE-CAP=A を推奨どおり確定。レビュー〔ヘルツ Astra high thread 01a239d1 の r3 条件付き GO、契約適合の r3 条件付き GO、条件は r4 の 0b9214c1 で当てた〕の後）。status が「起草案」の分岐は 0 本。unresolvedQuestions は空。開いた questionResolutions は Q-UBS2-DELIVERY だけ (2) 行の読み直し: 本契約が引く src・試験の行の字は、起草の基点 a488476a から 0b9214c1 までに変わっていない（git diff a488476a 0b9214c1 -- reconstruction/src reconstruction/test test docs reconstruction/tools が空。この間の commit は本契約の 2 file だけ）。check-contract は本契約の evidenceRefs の «» を全部照らして PASS (3) allowedPaths の file（4 本）と readPaths の file は全部ある (4) 本契約の実装が変える行を «» で引く他の契約は 1 本で AC07 (3) のとおり（p4-ub-snow-branch.json が expiry-form.test.ts:222 を引く）。briefing-unit.ts の :522・:558〜:562、briefing.ts:71、snow-branch.test.ts、expiry-form.test.ts の :217・:223 を引く «» は 0 本。:522 より後を引く他の契約の «» は 8 本で AC07 (4) のとおり（:538 が p3-rain-recovery-cancel・p3-terminal-layout10・p3-terminal-rain-evict の 3 本、:598 p3-terminal-layout10、:599 p3-weather-notice、:716 p3-hold-mark-units、:746 p3-version-material、:916 p3-rain-recovery-cancel。行を足し引きしないのでずれない）。AC08 で改める行（p3-expiry-form.json:590・:893、p4-ub-snow-branch.json:362・:375・:385・:431、p4-ub-snow-branch-tables.md:38・:39・:41）を «» で引くものは 0 本（字で触れるだけの所は本契約と 001 にある）。sequences.json を含めて数えた (5) 本契約の «» が本契約の変えてよい行を引く自己参照は 0 本 (6) 点検で src と他の契約の行は足していないので、ずれる «» は無い (7) baseOid を 0b9214c1318701d11c70f771877bfc4043300c98（r4 の commit 0b9214c1。統合担当〔親〕の指定は a488476a〔起草の基点で、12:5x の origin/main と同じ〕だったが、check-contract は baseOid に本契約の file があることを求める〔check-contract.mjs:97 の git cat-file -e〕ので、001 の前例〔baseOid e67f0beb、r4 の字を当てた commit〕と同じく本契約の最後の字の commit にした。0b9214c1 の src・試験・docs・tools は a488476a と同じ〔(2)〕）",
+        "remaining": ""
       }
     ],
     "operationContract": {
@@ -161,7 +168,7 @@
     "contractId": "P4-UB-SNOW-BRANCH-002",
     "mode": "implementation",
     "objective": "線状降水帯の報そのものの取消（EventID の全体が同じ取消）を、親番にあるその報の記録に当てて鳴らす（作者の答え 2026-12-03 10:58、P4-UBS2-D-SELF=A）。001 の表 §2 の C2「記録の無い取消（親番は変えない、鳴らさない）」を、親番の記録を全体へ移して取り消す形に改める（P4-UBS2-D-PLACE=A、作者の裁定 2026-12-03 11:50）。EventID の全体が違う取消は今どおり当てない（P3-EF-AC09 (1) の「無いと」。枝番の無い EventID の例外は AC01）。これで dot の I1・I9 とヘルツの P2-b が消える。取消の後のカードの見せ方は変えない（今の消す形）。設計の表は reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
-    "baseOid": "unassigned",
+    "baseOid": "0b9214c1318701d11c70f771877bfc4043300c98",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -487,14 +494,14 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches の 4 件と表 reconstruction/contracts/p4-ub-snow-branch-002-tables.md を読む。D-SELF=A は確定。baseOid の割当の前に、D-REMOVAL・D-NOTICE-CAP（統合担当の起草）が確定し、Q-UBS2-RESIDUAL-APPROVAL が閉じていること（D-PLACE は作者の裁定 2026-12-03 11:50 で確定）",
+      "最初の作業: decisionBranches の 4 件と表 reconstruction/contracts/p4-ub-snow-branch-002-tables.md を読む。D-SELF=A は確定。D-PLACE は作者の裁定 2026-12-03 11:50、D-REMOVAL・D-NOTICE-CAP は統合担当の発注前点検（2026-12-03 12:5x、Q-UBS2-PRECHECK）で確定。残存の承認は Q-UBS2-RESIDUAL-APPROVAL（作者 2026-12-03 12:55）",
       "最小実装: 足す仕組みは無い。movedFrom（:561〜:564）の条件から取消を外し、:522 の移す元の外れの理由を取消のときだけ cancelled にする（無いと: 線状降水帯の報そのものの取消が記録に当たらない〔AC01〕、取り消したカードが置き換わったと配られる〔D-REMOVAL〕）。helper・定数・型・設定・export は足さない",
       "最小テスト: testMapping の 4 本（T01・T03・T04 は実不具合の再発防止、T02 は契約の境界）のほかに足さない。既存の試験で期待を変えるのは Q-UBS2-TESTS の P3-EF-T06 の :217〜:223 だけ。各テストの対応を 1 行で書く",
       "受信経路の計算量（AGENTS.md）: 取消 1 通に Map の引きが移す元の 3 回（P4-UBS2-RES-01）",
       "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
       "旧築（src/）・test/fixtures・manifest・sequences.json を変えない",
-      "残存として成果物に書く: (1) 取消の後に、取り消した報より古い別の枝の線状降水帯の報が遅れて届くと、空いた親番に入って鳴る（D-PLACE=A、作者の裁定 2026-12-03 11:50。問いは判断カード 2026-12-03-線状降水帯の取消の記録の置き場.md〔repo 外〕:26〜:31 がこの場面を書き、答えは :58〜:60。表 §2 の列 3。001 の N5 の後と同じ） (2) 枝番の無い EventID の報で全体の subject が親番と同じ字になる族（Q-UBS2-P2A、今の main と同じ）: ① ヘルツの P2-a: 枝番の無い短時間大雪の報が、同じ字の親番の線状降水帯の記録を上書きする（表 §2 の列 11） ② ヘルツ r1 の P1: 枝番の無い EventID P の取消が、親番 P にある P_a の記録を C1 として取り消し、cancel を鳴らす（表 §2 の列 13、AC01 の例外）。P_a と結んだ aliased の VPOA50 があれば、aliasOf は P から VPOA50 を引けないので aliased のまま隠れ、記録雨のカードも出ない（17:09:01 線状の K 付きの報 KJPTK202608221709_202608221709 → 17:09:02 VPOA50 JPTK202608221709_202608221709〔aliased〕→ 17:29 枝番の無い KJPTK202608221709 の取消で、カード 0 枚。VPOA50 は自分の記憶の期限 20:09 まで隠れたまま。写しで確かめた） (3) C3 の取消でも aliased の VPOA50 は released になり差分が出る（AC04。P3-C12-COUNTERPART-CANCEL=B〔p3-briefing-unit.json:113〕と、作者承認済みの P3-C12 の残存 (10)〔:447、承認 :436〕の範囲） (4) 親番が別の枝の報で上書きされた後の取消（C3）の後の訂正は、別の報のカードとして並ぶ（Q-UBS2-17、表 §2 の列 10。p3-expiry-form.json:893 の (17)、2026-10-25 の作者の決定の範囲） (5) 本契約の前に保存した state に dot の I1 の 2 件（親番の active と全体の取消の記憶）が残っていれば、その後の同じ報の取消は全体の記憶に当たって C1 になり、親番の記録は自分の期限（ReportDateTime＋3 時間）までカードとして残り、取消は鳴らない（表 §1 の下の段落）。本契約は保存の形も版も変えないので、p3-order-plan.md:498〜:501 の作者裁定（保存の形を変える契約では開発用の保存を初期化してよい）は覆わない。別の道: 001 の D-SCHEMA の B（p4-ub-snow-branch.json:93）と AC06（:399）と同じく、作者の了承を得て、新築を止めている間に開発機の U-B の slot を消す手順を配送に足せば、この残存は消える (6) 取消の後のカードの見せ方は今の消す形のまま（outOfScope） (7) 期限の過ぎていない通知の pending が、取消の 2 件を足すと 128 件か予約込み 131,072 byte の上限を越えるとき、取消の通知は A7 の順（期限→生成時刻→ID）の後ろから落ちる: 期限の遅い desktop（180 秒）が先に落ち、なお越えれば sound（60 秒）も落ちる。落ちた分は知らせず（カードは消える）、診断 notificationCapacityEvicted が出る（AC03 (2)、D-NOTICE-CAP=A。U-B のほかの通知と同じ規則） (8) 取消の記憶が容量で先に退去した後に届く、取消より古い版はカードに戻る（AC02、P3-C12-EVICT-AFTER の (a)、p3-briefing-unit.json:403。作者承認済みの P3-C12 の残存 (8)〔:445、承認 :436〕の範囲） (9) VPOA50 の対応の候補が K 付きと K 無しの 2 つあるとき、片方の取消で VPOA50 が released になり、もう一方のカードと並ぶ（今の main と同じ。表 §2 の列 12・14）。場面: 17:09:01 K 付きの報 KJ_a（KJPTK202608221709_202608221709）→ 17:09:02 VPOA50 J_a（counterpartOf が K 付きを先に引き KJ_a と結んで aliased）→ 17:09:03 K 無しの報 J_a（JPTK202608221709_202608221709）でカード 2 枚（KJ_a・J_a）→ 17:29 J_a の取消（ヘルツ r1 の列。線状なら C2）で VPOA50 が released、カード 2 枚（KJ_a・VPOA50）。記録雨のまま 17:29 に KJ_a を取り消す列（ヘルツ r2 の列、C1）でも VPOA50 が released でカード 2 枚（VPOA50・J_a）、17:30 の VPOA50 の訂正（Control 08:30Z）は released の続報で updated の通知 2 件、17:31 の期限処理では変わらない。直すのは別の題（counterpartOf と aliasOf を候補 2 つに揃える）としてバックログへ送る",
-      "配送の手順（統合担当）: (1) AC08 の原文の改訂 (1)〜(4)・(6)・(7) (2) AC07 (3) の «» 1 本の付け直し (3) 改めた契約の meta.sha256 の取り直し (4) バックログの P4 の節に「取消の後のカードの見せ方（全種類のカード、Fable の親）」を 1 行足す（D-SELF=A） (5) 次に dot に頼むときの I9・I12 の字の案（Q-UBS2-I9・Q-UBS2-I12）をバックログの dot の項に写す (6) バックログに「VPOA50 の対応の候補 2 つ（counterpartOf と aliasOf を揃える）」を 1 行足す（残存 (9)）"
+      "残存として成果物に書く: (1) 取消の後に、取り消した報より古い別の枝の線状降水帯の報が遅れて届くと、空いた親番に入って鳴る（D-PLACE=A、作者の裁定 2026-12-03 11:50。問いは判断カード 2026-12-03-線状降水帯の取消の記録の置き場.md〔repo 外〕:26〜:31 がこの場面を書き、答えは :58〜:60。表 §2 の列 3。001 の N5 の後と同じ） (2) 〔作者承認 2026-12-03 12:55〕枝番の無い EventID の報で全体の subject が親番と同じ字になる族（Q-UBS2-P2A、今の main と同じ）: ① ヘルツの P2-a: 枝番の無い短時間大雪の報が、同じ字の親番の線状降水帯の記録を上書きする（表 §2 の列 11） ② ヘルツ r1 の P1: 枝番の無い EventID P の取消が、親番 P にある P_a の記録を C1 として取り消し、cancel を鳴らす（表 §2 の列 13、AC01 の例外）。P_a と結んだ aliased の VPOA50 があれば、aliasOf は P から VPOA50 を引けないので aliased のまま隠れ、記録雨のカードも出ない（17:09:01 線状の K 付きの報 KJPTK202608221709_202608221709 → 17:09:02 VPOA50 JPTK202608221709_202608221709〔aliased〕→ 17:29 枝番の無い KJPTK202608221709 の取消で、カード 0 枚。VPOA50 は自分の記憶の期限 20:09 まで隠れたまま。写しで確かめた） (3) C3 の取消でも aliased の VPOA50 は released になり差分が出る（AC04。P3-C12-COUNTERPART-CANCEL=B〔p3-briefing-unit.json:113〕と、作者承認済みの P3-C12 の残存 (10)〔:447、承認 :436〕の範囲） (4) 親番が別の枝の報で上書きされた後の取消（C3）の後の訂正は、別の報のカードとして並ぶ（Q-UBS2-17、表 §2 の列 10。p3-expiry-form.json:893 の (17)、2026-10-25 の作者の決定の範囲） (5) 〔配送で消す、作者 2026-12-03 12:55〕本契約の前に保存した state に dot の I1 の 2 件（親番の active と全体の取消の記憶）が残っていれば、その報の取消は鳴らずカードが期限まで残る。残存にせず、配送の手順 (7) で開発機の新築の U-B の slot を消す（Q-UBS2-RESIDUAL-APPROVAL） (6) 取消の後のカードの見せ方は今の消す形のまま（outOfScope） (7) 〔作者承認 2026-12-03 12:55〕期限の過ぎていない通知の pending が、取消の 2 件を足すと 128 件か予約込み 131,072 byte の上限を越えるとき、取消の通知は A7 の順（期限→生成時刻→ID）の後ろから落ちる: 期限の遅い desktop（180 秒）が先に落ち、なお越えれば sound（60 秒）も落ちる。落ちた分は知らせず（カードは消える）、診断 notificationCapacityEvicted が出る（AC03 (2)、D-NOTICE-CAP=A。U-B のほかの通知と同じ規則） (8) 取消の記憶が容量で先に退去した後に届く、取消より古い版はカードに戻る（AC02、P3-C12-EVICT-AFTER の (a)、p3-briefing-unit.json:403。作者承認済みの P3-C12 の残存 (8)〔:445、承認 :436〕の範囲） (9) 〔作者承認 2026-12-03 12:55〕VPOA50 の対応の候補が K 付きと K 無しの 2 つあるとき、片方の取消で VPOA50 が released になり、もう一方のカードと並ぶ（今の main と同じ。表 §2 の列 12・14）。場面: 17:09:01 K 付きの報 KJ_a（KJPTK202608221709_202608221709）→ 17:09:02 VPOA50 J_a（counterpartOf が K 付きを先に引き KJ_a と結んで aliased）→ 17:09:03 K 無しの報 J_a（JPTK202608221709_202608221709）でカード 2 枚（KJ_a・J_a）→ 17:29 J_a の取消（ヘルツ r1 の列。線状なら C2）で VPOA50 が released、カード 2 枚（KJ_a・VPOA50）。記録雨のまま 17:29 に KJ_a を取り消す列（ヘルツ r2 の列、C1）でも VPOA50 が released でカード 2 枚（VPOA50・J_a）、17:30 の VPOA50 の訂正（Control 08:30Z）は released の続報で updated の通知 2 件、17:31 の期限処理では変わらない。直すのは別の題（counterpartOf と aliasOf を候補 2 つに揃える）としてバックログへ送る",
+      "配送の手順（統合担当）: (1) AC08 の原文の改訂 (1)〜(4)・(6)・(7) (2) AC07 (3) の «» 1 本の付け直し (3) 改めた契約の meta.sha256 の取り直し (4) バックログの P4 の節に「取消の後のカードの見せ方（全種類のカード、Fable の親）」を 1 行足す（D-SELF=A） (5) 次に dot に頼むときの I9・I12 の字の案（Q-UBS2-I9・Q-UBS2-I12）をバックログの dot の項に写す (6) バックログの「U-B の VPOA50 の結び付き先の候補が 2 つのとき…」（統合担当〔親〕が 2026-12-03 12:5x に追記済み、残存 (9)）があることを確かめる (7) 開発機の新築の stateDirectory（Mac mini の ~/Library/Application Support/fleq-next/state/ ほか、MacBook に新築の保存があればそこも）の U-B-A.json・U-B-B.json を、統合担当が新築を止めている間（本契約の実装の最初の起動の前）に、中身（schemaVersion、currents の件数、同じ EventID の全体の記録が親番と全体の両方にある組の有無）を見てから消す。001 の配送では作者の答えで別名（.v7.bak）へ名前を変えて退避した（p4-ub-snow-branch.json の Q-UBS-DELIVERY）ので、同じく別名（.pre-ubs2.bak）で退避してよい。Pi は旧築なので触らない。旧築の保存も触らない（作者 2026-12-03 12:55、残存 (5)）。無いと: 前の保存に dot の I1 の 2 件が残っていれば、その報の取消が鳴らずカードが期限まで残る"
     ],
     "unresolvedQuestions": []
   }

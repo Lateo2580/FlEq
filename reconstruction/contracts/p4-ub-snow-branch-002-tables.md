@@ -4,6 +4,7 @@
 - r2: 2026-12-03 12:1x、r1 のレビュー（ヘルツ thread 01a239d1 の品質、契約適合）を当てた。§1 の C2・C3 の差分と held の条件、§2 の列 8・9 と列 12・13、§2 の下の reducer 直呼びの段落、§3 の probe4・probe5 と試験の見本。
 - r3: 2026-12-03 12:4x、r2 のレビュー（ヘルツ thread 01a239d1）と統合担当〔親〕の決め（12:3x）を当てた。D-TWIN を外し（C1 は 001 のまま）、列 12・14・15 を今の main と同じ動き（本契約では直さない、残存 (9)）として残した。§1 の C2 の「verified なら除く」を expired の記憶の形に直した。
 - r4: 2026-12-03 12:4x、r3 のレビュー（ヘルツの P2、契約適合）を当てた。§1 の C2 の VPOA50 の期限切れの形を時計の根拠ごとに書いた。残存の出どころと分け方は契約の Q-UBS2-RESIDUAL-APPROVAL。
+- 発注前点検: 2026-12-03 12:5x、baseOid 0b9214c1（src・試験は a488476a と同じ。check-contract が baseOid に本契約の file を求めるため）。残存 (2)・(7)・(9) は作者承認、(5) は配送で開発機の U-B の slot を消す（作者 12:55、契約の Q-UBS2-RESIDUAL-APPROVAL）。
 - 記号と共通の規則: 001 の表（reconstruction/contracts/p4-ub-snow-branch-tables.md）の §0 の記号と G1〜G6 をそのまま使う。全体 = `${operation}/VPBS50/${EventID の全体}`、親番 = `${operation}/VPBS50/${「_」より前}`、E = 届いた取消の EventID の全体、R = 親番にある記録。
 - 変えるのは 001 の表 §2 の C2 の行と、C3 の行の差分の字だけ。§0 の G1〜G6 と §1 の N1〜N6 は変えない。
 - 取消は今も情報タグを読まず、subject はいつも全体（briefing.ts:72）。変わるのは、全体に記録が無いときに親番の R を比べる元にするかどうか（移す元を引く関数 movedFrom の briefing-unit.ts:562 の条件から `candidate.cancelled ||` を外す）。
