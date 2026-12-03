@@ -327,10 +327,18 @@ describe("P4-DCF-T02・T03: settleWire before the close", () => {
     const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER });
     // 本物の write の結果を記録するだけ（2 MB の write はどの OS の既定の highWaterMark でも false を返し、次の 1 通は待ちに入る）。
     const results: boolean[] = [], write = ServerResponse.prototype.write;
-    vi.spyOn(ServerResponse.prototype, "write").mockImplementation(function (this: ServerResponse, ...args: Parameters<ServerResponse["write"]>) { const ok = write.apply(this, args); results.push(ok); return ok; });
+    // 落ちたときに、版 2 がサーバーの Node の中で捨てられたか（callback が error 付き・writableLength が残る）、OS には渡り客の Node で捨てられたか（bytesRead と text の長さの差）を分けるための観測。期待は変えない。
+    const seen: { response?: ServerResponse; secondCallback?: string; writableLengthAtClose?: number } = {};
+    vi.spyOn(ServerResponse.prototype, "write").mockImplementation(function (this: ServerResponse, ...args: Parameters<ServerResponse["write"]>) {
+      seen.response = this;
+      const second = typeof args[0] === "string" && args[0].startsWith("event: snapshot\nid: 2\n");
+      const ok = second ? write.call(this, args[0], "utf8", (error: Error | null | undefined) => { seen.secondCallback = error == null ? "ok" : String(error); }) : write.apply(this, args);
+      results.push(ok); return ok;
+    });
     let shut = false;
     try {
       const stream = await connect(server.port);
+      const socket = stream.socket;
       let text = "";
       stream.setEncoding("utf8");
       stream.on("data", (chunk: string) => { text += chunk; });
@@ -339,12 +347,14 @@ describe("P4-DCF-T02・T03: settleWire before the close", () => {
       server.publishWire(snapshot(2), true);
       expect(results).toEqual([false]);
       await server.settleWire();
+      seen.writableLengthAtClose = seen.response?.writableLength;
       await server.close();
       shut = true;
       await closed;
       // 空行まで届いた snapshot の event だけを数え、画面と同じく data を JSON として読む（screen/host.test.ts の listen と同じ読み方）。
       const received = text.split("\n\n").slice(0, -1).flatMap((block) => { const data = /^data: (.*)$/m.exec(block)?.[1]; return data != null && /^event: snapshot$/m.test(block) ? [JSON.parse(data).sequence] : []; });
-      expect(received).toEqual([1, 2]);
+      const observed = { secondCallback: seen.secondCallback ?? "not called", writableLengthAtClose: seen.writableLengthAtClose, clientBytesRead: socket.bytesRead, clientTextBytes: Buffer.byteLength(text) };
+      expect(received, JSON.stringify(observed)).toEqual([1, 2]);
     } finally {
       if (!shut) await server.close();
     }
