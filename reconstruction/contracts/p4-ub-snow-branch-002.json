@@ -1,0 +1,447 @@
+{
+  "meta": {
+    "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
+    "sha256": "875a6db9d9c0f7f001be8efd164dfbb7c2ebbfcdc1bdba3eb120b7c147a6edee",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-UBS2-D-SELF",
+        "kind": "作者",
+        "A": "分ける: 線状降水帯の報そのものの取消を記録に当てて鳴らす側は U-B の契約（本契約）で今進め、取消の後のカードの見せ方は全種類のカードの問いとして Fable の親で図から決める。それまで取消を受けたカードの表示は今の消す形のまま（統合担当〔親〕が 10:5x の答えを受けて書いた選択肢の字）",
+        "B": "今のまま（判断カード 2026-12-03-線状降水帯の報の取消.md〔repo 外〕:35 の A。取消は線状降水帯の記録に当たらず、カードは自分の期限まで残り、鳴らない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の言葉 2026-12-03 10:58）",
+        "ruling": "A。作者の言葉は 2 つ。10:5x〔作〕「取り消し直後にカードを消すと何が取り消されたかわからなくなってしまうので、取り消し報受信後の振る舞いを変えた方がいいかもしれません。」（判断カード 2026-12-03-線状降水帯の報の取消.md〔repo 外〕:55。カードの推奨 B〔その報そのものの取消ならカードを消して取消を鳴らす、:32〕への答え）。10:58〔作〕「Aで進めてください。」（統合担当が 10:5x の答えを受けて書いた選択肢 A「分ける」を選んだ。10:58 の字は統合担当〔親〕の依頼文からの写しで、判断カードにはまだ記録が無い。カードへの記録は親に頼む）。〔作〕が裏付けるのは「分ける」を選んだことまで。記録の当て方（P4-UBS2-D-PLACE・P4-UBS2-D-REMOVAL）、表の字、残存の扱いは統合担当の起草",
+        "reason": "作者の決まり H19（docs/specs/reconstruction-p0-contracts.md:3046「元の報を通知したものは、その取消も通知する。全分野の決まりとする。」）と、短時間大雪の取消の裁定 P4-UBS-D-CANCEL=A（p4-ub-snow-branch.json:23）の向きに揃える。気象庁の運用指針は取消を情報単位の全体について取り消すものとする（fleq-vault-archive の jma-docs-20261020/guide/jmaxml_guide_20130412.txt:441〜:442〔repo 外〕）。取消は取り消す報と同じ EventID で届く。実配信の VPBS50 の取消は 0 本（p3-briefing-unit.json:117）"
+      },
+      {
+        "id": "P4-UBS2-D-PLACE",
+        "kind": "作者",
+        "A": "取消の記憶を報ごとの場所（全体の subject）に置き、親番の記録を同じ受理で外す（001 の表 N5 の移すことを取消にも使う。movedFrom の :562 の条件から取消を外すだけ）",
+        "B": "取消を親番の記録へ当て直し（retarget で subject を親番にする）、取消の記憶を親番に置く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（作者の裁定待ち。統合担当〔親〕へ返す。画面の差は受信の順が入れ替わった列でだけ出る）",
+        "ruling": "未裁定。作者への問いの案:「線状降水帯の報そのものの取消が届いたとき、取り消した記録を報ごとの場所に置く形（A）にしてよい？ A では、取消の後に、取り消した報より古い別の枝番の線状降水帯の報が遅れて届くと、その報のカードが出て鳴る（今、雨雪へ直した報を全体へ移した後に、Head の古い別の枝番の報が届くときと同じ動き）。B（線状降水帯の場所に置く）では、その報は捨てられるが、取消の後に同じ場所の新しい枝番の報が届き、その後で取り消した報の古い訂正が遅れて届くと、取り消したカードが戻って鳴る。」",
+        "reason": "場面（表 §2 の列 2・3、起草の子が写しで 3 つの形を走らせた値）。列 2: 04:48:30 線状降水帯直前 Y_a（EventID YJPNB202608270448_202608270448）→ 05:00 Y_a の取消 → 05:00:30 同じ親番の Y_b（Head 05:00）→ 05:01 Y_a の訂正（Control/DateTime 19:50:00Z、取消より古い版）。A は 05:01 の訂正を全体の取消の記憶と比べて stale で捨てる。B は 05:00:30 の Y_b が親番の取消の記憶を上書きするので、05:01 の訂正に比べる元が無く採られ、取り消した Y_a のカードが戻って鳴る（取り消した報が戻らないこと〔dot の I2〕を破る）。列 3: 05:00 の取消の後、05:00:30 に Head 04:30 の別の枝の報が初めて届く。A は空いた親番に入れて activated で鳴る。B は親番の取消の記憶（Head 04:48）より古いので stale。A の列 3 の動きは、今の main で Y_a を雨雪へ直して全体へ移した後（001 の N5）に、同じ Head 04:30 の別の枝の報が届く列と同じ（写しで確かめた）。どちらの列も、先に届いた報より古い報が後から届くときだけ起きる。推奨の理由: B は取り消した報そのものを画面に戻す。A は取り消されていない別の報を出すだけで、001 で作者が選んだ移すこと（P4-UBS-D-MOVE=A）の後と同じ動きになる"
+      },
+      {
+        "id": "P4-UBS2-D-REMOVAL",
+        "kind": "統合担当",
+        "A": "取消で親番の記録を外すときの表示の変化の理由（removal）を cancelled にする（C1 の取消と同じ。:522 の行の中で、移す元の外れを取消のときだけ cancelled にする）",
+        "B": "replaced のまま（001 の N5 の移すことと同じ理由）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（起草、2026-12-03）",
+        "ruling": "A（統合担当の起草）",
+        "reason": "表示の変化の理由は配信の消えた一覧（p4-display-wire.types.ts:255〜:257 の DisplayRemovalItem の reason）に載る。D-SELF=A の「それまで取消を受けたカードの表示は今の消す形のまま」の今の形は C1 で、C1 は取消で外れた記録の理由を cancelled にする（:522 の 1 項目目、candidate.cancelled ? \"cancelled\"）。B では取り消したカードが置き換わったと配られる。無いと: 線状降水帯の報の取消だけ、消えた理由が replaced になる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-UBS2-AUTHOR",
+        "status": "closed",
+        "source": "作者の言葉 2 つ（10:5x〔作〕「取り消し直後にカードを消すと何が取り消されたかわからなくなってしまうので、取り消し報受信後の振る舞いを変えた方がいいかもしれません。」、10:58〔作〕「Aで進めてください。」）。判断カード 2026-12-03-線状降水帯の報の取消.md〔repo 外〕:55",
+        "closed": "P4-UBS2-D-SELF=A。取消の後のカードの見せ方は本契約の外（outOfScope、バックログの P4 の節へ）",
+        "remaining": "P4-UBS2-D-PLACE は作者の裁定待ち（起草案 A）"
+      },
+      {
+        "id": "Q-UBS2-I1",
+        "status": "closed",
+        "source": "dot のモデル検査（agent-mailbox bc2fdb82、requests/fleq/2026-12-02-ub-snow-branch-model-check/result/report.md:42〜:56〔repo 外〕）の I1（cancelSplit）と、:56 の「別途決める」4 つ",
+        "closed": "表 §2 の列 1。取消が親番の R を移して全体を cancelled にするので、親番と全体に同じ EventID の記録が同時に居る組が作られない。4 つのうち残っていた 2 つ: (1) 引き継ぐ通知の証拠: 比べる元が R なので :413 で R の通知の印が全体の記憶へ移り、後の訂正は全体の記憶から引き継ぐ（001 の N5 と同じ経路） (2) N6 の線状の側: 取消の後の線状のままの訂正は retarget（:570）が全体の取消の記憶を当て先にし、記憶と比べる（取消より新しければ全体に 1 枚で採り updated、古ければ stale。表 §3 の 2 つ目の確かめで走らせた。今の main では新しい訂正で 2 枚）。親番に同じ EventID の記録が残らないので 2 枚にならない。比べる元と期限切れの出口は C2 の行の stale・期限切れの欄",
+        "remaining": "本契約の前に保存した state に I1 の 2 件が残っていれば、全体を見つけて C1 になり、親番の記録は自分の期限まで残る（表 §1 の下の段落。新築は未稼働）"
+      },
+      {
+        "id": "Q-UBS2-I9",
+        "status": "closed",
+        "source": "dot の I9（capacityC2、report.md:58〜:70〔repo 外〕）と、I9 の字（request.md:58〔repo 外〕「線状の系列の記録は、全体に記録の無い EventID の全体の取消では取り消されず、鳴らない（AC04 (c)、表 C2、H19）」）",
+        "closed": "比べる元 R があるので :437 の found == null に当たらず、退去しない（表 §2 の列 4、T03）。I9 の字は D-SELF=A で逆になる。次に dot に頼むときの字の案: 「線状の系列の記録は、EventID の全体が違う取消では取り消されず鳴らない。EventID の全体が同じ取消では、その記録が全体へ移って取り消され、通知の証拠があれば鳴る」。I9 の出どころの P4-UBS-AC04 (c) は配送で改める（AC08 (2)）",
+        "remaining": "C3（当てる記録が無い取消）は今どおり G5 で退去しうる（記録の無い取消の記憶を置くため。P3-C12-CAPACITY=A の字どおり）"
+      },
+      {
+        "id": "Q-UBS2-P2B",
+        "status": "closed",
+        "source": "ヘルツ thread 01a234e1 の P2-b（C2 の取消で aliased の VPOA50 が見える形に戻る）",
+        "closed": "C2 では R が cancelled になってから :482〜:490 が VPOA50 を released にするので、P3-C12-COUNTERPART-CANCEL=B の「対応するVPBS50の系列が取消でcancelledになったら」（p3-briefing-unit.json:113）の字どおりになる（表 §2 の列 5、T04）。COUNTERPART-CANCEL の字は改めない",
+        "remaining": "C3: 対応の記録が退去か別の枝の上書きで先に消えた後の取消でも、aliased の VPOA50 は released になり差分 [VPOA50 null→released] が出る（表 §2 の列 6）。P3-C12-EVICT-AFTER の (c)（p3-briefing-unit.json:403「続報か対応報の取消が来るまで aliased」）の字どおりで、今の main と同じ。001 の表 C3 の「差分なし」は改める（AC08 (1)）"
+      },
+      {
+        "id": "Q-UBS2-I12",
+        "status": "closed",
+        "source": "dot の I12（missingControl、report.md:72〜:80〔repo 外〕、読みの分かれ「I12 の主語を版判定の duplicate に限定する」）",
+        "closed": "コードは変えない。I12 の約束は、版の比べ（version.ts の stepVersion）が duplicate と分けた受信に限る。比べる時刻を欠く報の 2 通目は P3-VM-D-MISSING=A（作者裁定 2026-10-20 夕、p3-version-material.json:43）の A の (1)「手元の版があれば…その系列に未確認の印（AC04）を付けて WARN 診断を出す」と、:39 の末尾「時刻の読めない報どうしは (1) と同じ」のとおり held（version.ts:102）。2 通目の表示の差分は P3-HMU-AC01（p3-hold-mark-units.json:190、印も表示差分に積む）から出る。本契約の後、Control/DateTime の空の取消が線状の R に届くと C2 の held の欄になる（表 §2 の列 9。1 通目で印・WARN・印の差分、再送は stale で差分なし）",
+        "remaining": "次に dot に頼むときの I12 の字の案: 「版の比べが duplicate と分けた受信は、記録・通知・差分を変えない」"
+      },
+      {
+        "id": "Q-UBS2-P2A",
+        "status": "closed",
+        "source": "ヘルツ thread 01a234e1 の P2-a（枝番の無い短時間大雪の報が、親番の線状降水帯の記録を上書きする）",
+        "closed": "本契約では直さず残存にする（artifactRequirements の残存 (2)）。場面（表 §2 の列 11、写しで確かめた）: 04:48:30 線状降水帯直前 YJPNB202608270448_202608270448 のカード（親番 normal/VPBS50/YJPNB202608270448、期限 07:48）→ 05:10:30 EventID が「YJPNB202608270448」で枝番の無い短時間大雪の報。雪の報の subject は EventID の全体で、親番と同じ字になり（briefing.ts:70・:235）、線状降水帯のカードが期限の前に雪のカードに替わる（updated で鳴る）。理由: 枝番の無い VPBS50 は、公式サンプル 10 本（fleq-vault-archive の jma-docs-20261020/samples/samples.zip〔repo 外〕）と repo の fixture 23 本のどれにも無い。実配信の線状降水帯の EventID は H・Y で始まり、短時間大雪の報の EventID がその親番そのものになる例は無い。ただし規定（jma-docs-20261020 の head_control_list.txt:159 の EventID の欄、:202 の ※９〔repo 外〕）は枝番を必須にしていない。直すには subject の字を変える要があり、保存の版（v8、briefing-unit.ts:29）と通知 ID（:313）にまで届くので、本契約の C2 の直しより重い",
+        "remaining": "枝番の無い VPBS50 を実配信か資料で見つけたら、バックログに戻す"
+      },
+      {
+        "id": "Q-UBS2-17",
+        "status": "closed",
+        "source": "P3-EXPIRY-FORM-001 の残存リスク (17)（p3-expiry-form.json:893、2026-10-25 作者の決定〔1 回だけ直し、NO-GO なら残存リスクで配送〕による、Q-EF-IMPL-1）",
+        "closed": "(17) の場面（枝番つきの取消が全体に記憶を作り、親番の同じ報の記録が残ったまま、後の訂正で 2 枚）は、取消が親番の R を移して取り消すので起きない（表 §2 の列 1）。(17) の字は配送で「解消」と日付を付けて残す（AC08 (2)）",
+        "remaining": "親番が別の枝の報で上書きされた後の取消（C3）の後に、取り消した報の新しい訂正が届くと、全体の訂正と親番の別の報のカードが 2 枚並ぶ（表 §2 の列 10）。どちらも別の報のカードで、001 の残存 (4)（同じ親番に線状降水帯のカードが 2 枚並ぶ）と同じ形"
+      },
+      {
+        "id": "Q-UBS2-TESTS",
+        "status": "closed",
+        "source": "起草の子が写しで全 reconstruction の vitest を A の形で走らせた結果（表 §3）",
+        "closed": "期待が変わる既存の試験は P3-EF-T06（expiry-form.test.ts:164）の :217〜:223 の 1 か所だけ: :217 のコメントを契約境界の字に、:222・:223 の期待を [[全体 normal/VPBS50/YJPNB202608270448_202608270448 が cancelled]、transition が [cancelled, cancelled]] に（旧の期待は [親番が active, intents が空]）。理由: D-SELF=A でその報そのものの取消が記録に当たって鳴るようにした（H19）。:219 の行は変えない。ほかに期待を変える試験は無い（178 file・1,944 試験の緑）。snow-branch.test.ts の :90〜:94 の 3 つの定義を describe の外の file の上へ移すのは期待の変更ではない（新しい describe から使う）",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBS2-DELIVERY",
+        "status": "open",
+        "source": "本契約の配送（統合担当）",
+        "closed": "",
+        "remaining": "AC08 の原文の改訂 (1)〜(4) と «» の付け直し 1 本、改めた契約の meta.sha256 の取り直し。配送の後にここへ commit と結果を書く"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。取消を移して当てることは同じ運用区分の中だけ（subject の頭に運用区分を含む）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-UB-SNOW-BRANCH-002",
+    "mode": "implementation",
+    "objective": "線状降水帯の報そのものの取消（EventID の全体が同じ取消）を、親番にあるその報の記録に当てて鳴らす（作者の答え 2026-12-03 10:58、P4-UBS2-D-SELF=A）。001 の表 §2 の C2「記録の無い取消（親番は変えない、鳴らさない）」を、親番の記録を全体へ移して取り消す形に改める（P4-UBS2-D-PLACE=A の起草案）。EventID の全体が違う取消は今どおり当てない（P3-EF-AC09 (1) の「無いと」）。これで dot の I1・I9 とヘルツの P2-b が消える。取消の後のカードの見せ方は変えない（今の消す形）。設計の表は reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
+      "reconstruction/contracts/p4-ub-snow-branch.json",
+      "reconstruction/contracts/p4-ub-snow-branch-tables.md",
+      "reconstruction/contracts/p3-briefing-unit.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p3-version-material.json",
+      "reconstruction/contracts/p3-hold-mark-units.json",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/src/domains/briefing/briefing.ts",
+      "reconstruction/src/units/briefing/briefing-unit.ts",
+      "reconstruction/src/contracts-revision/version.ts",
+      "reconstruction/test/briefing-unit/briefing-fixture.ts",
+      "reconstruction/test/briefing-unit/snow-branch.test.ts",
+      "reconstruction/test/expiry-form/expiry-form.test.ts",
+      "test/fixtures/VPBS50_YJPNB202608270448.xml",
+      "test/fixtures/82_01_03_241031_VPBS50.xml",
+      "test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221709.xml",
+      "test/fixtures/phase6b_VPOA50_JPTK202608221709_202608221709.xml",
+      "test/fixtures/synthetic_VPBS50_KJPTK_cancel.xml"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/units/briefing/briefing-unit.ts（AC07 (1)。行を足し引きしない。変えてよいのは :522 の行の中〔移す元の外れの理由、D-REMOVAL=A〕、:558〜:560 のコメントの行の中、:562 の行の中〔条件から candidate.cancelled || を外す〕だけ）",
+      "reconstruction/src/domains/briefing/briefing.ts（:71 のコメントの行の中だけ）",
+      "reconstruction/test/expiry-form/expiry-form.test.ts（:217・:222・:223 の行の中だけ。:219 は変えない）",
+      "reconstruction/test/briefing-unit/snow-branch.test.ts（:90〜:94 の定義を file の上〔:37 の describe の前〕へ移すことと、file の末尾に describe を 1 つ足すこと）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-ub-snow-branch-002.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M17"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-UB-SNOW-BRANCH-001",
+      "P3-UNIT-B-001",
+      "P3-EXPIRY-FORM-001",
+      "P3-VERSION-MATERIAL-001",
+      "P3-NOTICE-LEDGER-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-briefing-unit.types.ts#BriefingReportCurrent"
+    ],
+    "publicFunctions": [
+      "export を足さない。型・関数の形（parseBriefing・reduceBriefingUnit・briefingUnitCodec・toBriefingView）は変えない。BriefingReportCurrent は変えない（保存の形の確かめのために挙げる）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__VPBS50_YJPNB202608270448",
+      "test__fixtures__82_01_03_241031_VPBS50",
+      "test__fixtures__phase6b_VPBS50_KJPTK202608221709_202608221709",
+      "test__fixtures__phase6b_VPOA50_JPTK202608221709_202608221709",
+      "test__fixtures__synthetic_VPBS50_KJPTK_cancel"
+    ],
+    "sequenceIds": [
+      "O03"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-UBS2-RES-01",
+        "target": "取消の移す元を引くこと（受けた取消 1 通に 1 回）",
+        "limit": "O(1)",
+        "unit": "回",
+        "scope": "movedFrom の reportAt で subject の索引（indexOf の Map）を 2 回引く（:177〜:179）だけで、001 の P4-UBS-RES-01（p4-ub-snow-branch.json:307）の移す元を引くことと同じ。state の全体の走査・直列化・新しい索引は足さない。件数の上限 256（:31）は変えない",
+        "source": "AGENTS.md の受信経路の計算量、AC06"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-B"
+    ],
+    "persistedFields": [
+      "変えない。保存の版は p3-briefing-unit-v8 のまま、記録の欄も変えない。取消の記憶は全体の subject に置き、欄 eventId は series と同じ字で、読み戻しの条件（:823）に入る"
+    ],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "取消の後のカードの見せ方（取消を受けたカードをすぐ消すか、取り消したことを見せるか）。全部の種類のカードに関わる見た目の問いとして、バックログの P4 の節へ（Fable の親、P4-UBS2-D-SELF=A）。本契約では今の消す形のまま",
+      "ヘルツの P2-a（枝番の無い短時間大雪の報が親番の線状の記録を上書きする）の直し。残存にする（Q-UBS2-P2A）",
+      "dot の I12 のコードの直し（Q-UBS2-I12）。version.ts を変えない",
+      "P3-C12-COUNTERPART-CANCEL（p3-briefing-unit.json:111〜:118、作者裁定）の字。改めない",
+      "旧築（src/）・test/fixtures・reconstruction/tools/corpus の manifest と sequences.json",
+      "他の契約の原文の改訂（AC08）は実装でなく統合担当が配送の commit で当てる"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-UBS2-AC01",
+        "requirement": "取消の表（表 §1）の C2: 全体に記録が無く、親番の記録 R の EventID の全体が取消の EventID の全体と同じとき、取消は R を比べる元にし（:394）、採ったら全体に cancelled の記憶を置き R を同じ受理で外す（:462）。通知の印は R から引き継ぐ（:413）。pending は親番と全体の分を外す（:462・:463）。通知は 001 の表 §0 の G2（R が見えていたか通知の証拠があれば desktop と sound の cancel、:501。H19）。表示の変化は R が見えていれば [親番 R→null] の 1 つで理由は cancelled（P4-UBS2-D-REMOVAL=A）。EventID の全体が違う取消は当てない（C3、reportAt の :179 で EventID の全体を比べる）。変えるコードは movedFrom の :562 の条件から candidate.cancelled || を外すことと、:522 の移す元の外れの理由だけ（取消は :554 で retarget と movedFrom の両方を通り、取消の subject はいつも全体なので retarget は取消を変えない、briefing.ts:72・:570）。無いと: 線状降水帯の報そのものの取消が届いてもカードが自分の期限まで残り鳴らない（H19 と食い違う）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:394 «d725aaed0ab0bdd4»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:413 «518493dbb41482c6»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:462 «dd67b8c690520908»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:463 «f4996dfdda78898c»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:501 «d3cc0724f88442a5»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:179 «ad1b4595ee0ac180»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:554 «9ee2a42174cdfe0a»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:563 «ce464ba89c900997»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:570 «805ffae83fa54ea2»",
+          "reconstruction/src/domains/briefing/briefing.ts:72 «ecda9005e1b051ee»",
+          "docs/specs/reconstruction-p0-contracts.md:3046 «d827c421cada4e9c»",
+          "reconstruction/test/expiry-form/expiry-form.test.ts:219 «4e67447cc50b74f8»",
+          "reconstruction/contracts/p4-ub-snow-branch-002-tables.md"
+        ]
+      },
+      {
+        "id": "P4-UBS2-AC02",
+        "requirement": "取消の記憶の置き場（P4-UBS2-D-PLACE=A の起草案、表 §2 の列 2・3）: 記憶は全体に置き、親番に置かない。取消の後に同じ親番へ別の枝の報が入っても、取り消した報の取消より古い版は全体の記憶と比べて stale で、カードに戻らず鳴らない（T02）。取消の後に届く、取り消した報より古い別の枝の報は空いた親番に入る（001 の N5 の移すことの後と同じ）。作者の裁定が B になったら、発注の前に本契約を改める",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:563 «ce464ba89c900997»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
+          "reconstruction/contracts/p4-ub-snow-branch-002-tables.md"
+        ]
+      },
+      {
+        "id": "P4-UBS2-AC03",
+        "requirement": "容量（001 の表 §0 の G5）: C2 は比べる元 R があるので :437 の found == null に当たらず退去しない。R を外して全体に記憶を置くので件数は変わらない（256 件で取消を受けても 256 件、診断 briefingCapacityEvicted なし、T03）。C3 は今どおり G5（記録の無い取消の記憶を置くために退去しうる）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:437 «fe71893e5f20d9c7»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:31 «a17c2482de520b10»",
+          "reconstruction/contracts/p4-ub-snow-branch-002-tables.md"
+        ]
+      },
+      {
+        "id": "P4-UBS2-AC04",
+        "requirement": "対応の VPOA50（P3-C12-COUNTERPART-CANCEL=B、p3-briefing-unit.json:113・:116）: C2 では R が cancelled になった同じ受理で、R と結んだ aliased の VPOA50 を :482〜:490 が無音の released にする（:486。カードは VPOA50 の 1 枚、T04）。C3（対応の記録が退去か別の枝の上書きで先に消えた後の取消）でも aliased の VPOA50 は released になり、差分 [VPOA50 null→released] が出る（P3-C12-EVICT-AFTER の (c)、p3-briefing-unit.json:403。今の main と同じで、コードは変えない）。001 の表 C3 の「差分なし」は改める（AC08 (1)）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:486 «6502c2b9a4974dd4»",
+          "reconstruction/contracts/p3-briefing-unit.json:113 «62ef2d2a24d12b5f»",
+          "reconstruction/contracts/p3-briefing-unit.json:116 «066db27dcfbdece1»",
+          "reconstruction/contracts/p3-briefing-unit.json:403 «a035cf42d33fff2b»",
+          "reconstruction/contracts/p4-ub-snow-branch-002-tables.md"
+        ]
+      },
+      {
+        "id": "P4-UBS2-AC05",
+        "requirement": "C2 のほかの出口（表 §1 の C2 の行）: (1) R より古い版の取消は stale で state を変えない (2) 比べる時刻を欠く取消（Control/DateTime が空）は held で、R に未確認の印を置き（印の ReportRef の subject は親番、:407）、WARN requiredStructureMissing と印の差分を出す（P3-VM-D-MISSING=A の (1)、p3-version-material.json:39・:43、version.ts:102。差分は P3-HMU-AC01、p3-hold-mark-units.json:190）。同じ取消の再送は stale で差分なし。取り直しは noChange (3) 取消の記憶の期限（取消の報の ReportDateTime＋3 時間）を過ぎて届いた取消は 001 の N5 の G6 と同じ: R が見えなければ stale（:422）、見えれば R と pending を外し差分 [親番 R→null expired]、鳴らさない（:421） (4) dot の I12 の約束は、版の比べが duplicate と分けた受信に限る（Q-UBS2-I12、コードは変えない） (5) 取消の後の訂正: 取消より新しい雨雪の訂正は全体の記憶と比べて採り（カード 1 枚、T01）、線状のままの訂正は retarget（:570）で全体の記憶へ当たる（Q-UBS2-I1）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:421 «a9466abd0ddd7d16»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
+          "reconstruction/src/contracts-revision/version.ts:102 «286ade55e599c93b»",
+          "reconstruction/contracts/p3-version-material.json:39 «d45c29d09553b34f»",
+          "reconstruction/contracts/p3-version-material.json:43 «21c713483353060f»",
+          "reconstruction/contracts/p3-hold-mark-units.json:190 «48aff5e1d9e03849»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:570 «805ffae83fa54ea2»",
+          "reconstruction/contracts/p4-ub-snow-branch-002-tables.md"
+        ]
+      },
+      {
+        "id": "P4-UBS2-AC06",
+        "requirement": "変えないもの: (1) 保存の形と版（p3-briefing-unit-v8、欄は変えない。取消の記憶の eventId は series と同じで、読み戻しの :823 に入る） (2) 通知 ID の形（:313。P3-NL-AC01 (1)、p3-notice-ledger.json:431）: 取消の intent の ID は [U-B, 全体の subject, 系列の欄 = 取消の EventID の全体, 版の鍵, cancelled, channel] で、C1 の取消と同じ形。系列の欄は R の EventID の全体と同じ字。照合（P3-NL-AC01 (2)）は記録の通知の印で行い、R の印（報の種類）と取消の種類は別なので、取消の通知は抑えられない (3) 計算量（P4-UBS2-RES-01）: 移す元を引くのは索引の引き 2 回で、001 の P4-UBS-AC07（p4-ub-snow-branch.json:411）と同じ。全体の走査・直列化は足さない (4) 取消の当て先の決め方の残り（P3-EF-AC09 (1)）: 全体に記録があれば全体（C1）、EventID の全体が違う記録しか無ければ当てない（C3） (5) 電文の本質・値・意味を変えない（気象庁の留意事項 §3）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:823 «c8fcf6ab11f152f4»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:313 «8de14b35af416bd2»",
+          "reconstruction/contracts/p3-notice-ledger.json:431 «f445bb8081647e0c»",
+          "reconstruction/contracts/p4-ub-snow-branch.json:307 «9b772b5b21f739d4»",
+          "reconstruction/contracts/p4-ub-snow-branch.json:411 «58aad4ad678378c1»",
+          "reconstruction/contracts/p3-expiry-form.json:589 «850d624bd632da01»"
+        ]
+      },
+      {
+        "id": "P4-UBS2-AC07",
+        "requirement": "行の決まり: (1) briefing-unit.ts は行を足し引きしない。変えてよいのは :522（移す元の外れの理由を、取消のときだけ cancelled にする。D-REMOVAL=A）、:558〜:560（movedFrom のコメント。取消も移す元を引くこと、D-PLACE の ID）、:562（条件から candidate.cancelled || を外す）の行の中だけ。briefing.ts は :71 のコメントの行の中だけ（「記録雨・短時間大雪の記録が無ければ記録の無い取消になる」を、親番に同じ EventID の全体の記録があれば全体へ移して当てる字に）。expiry-form.test.ts は :217・:222・:223 の行の中だけ（:219 は変えない）。snow-branch.test.ts は :90〜:94 の定義を :37 の describe の前へ移し、file の末尾に describe を 1 つ足す (2) 本契約の «» は、実装が変える行を引かない（:522・:558〜:562、briefing.ts:71、expiry-form.test.ts:217・:222・:223 を引く «» は 0 本） (3) 他の契約の «» で実装の後に付け直すもの: p4-ub-snow-branch.json:379 の expiry-form.test.ts:222 の 1 本（行の中身が変わる）。briefing-unit.ts の :522・:558〜:562 と briefing.ts:71 と snow-branch.test.ts を引く «» は contracts/*.json と sequences.json に 0 本（2026-12-03 午前の grep。expiry-form.test.ts の :217〜:229 を引く «» は sequences.json に 0 本）。行を足し引きしないので、ほかの «» はずれない (4) check-contract で (3) のほかの «» が全部 PASS する。無いと: 行を足すと :522 より後を引く他の契約の «»（:598・:599・:716・:746・:916 の 5 本）がずれる",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:563 «ce464ba89c900997»",
+          "reconstruction/test/expiry-form/expiry-form.test.ts:219 «4e67447cc50b74f8»",
+          "reconstruction/contracts/p4-ub-snow-branch.json"
+        ]
+      },
+      {
+        "id": "P4-UBS2-AC08",
+        "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の中の書き換えで、行の数は変えない。改めた契約の meta.sha256 を取り直す。どの字も file の中に 1 か所、2026-12-03 午前に数えた。改める行〔p3-expiry-form.json:590・:893、p4-ub-snow-branch.json:362・:375・:385〕を引く «» は contracts/*.json と sequences.json に 0 本）: (1) reconstruction/contracts/p4-ub-snow-branch-tables.md の C2 の行の「| **記録の無い取消**（H19）。全体に cancelled の記憶を置き、親番は変えない。鳴らさない。差分なし（印が無いので親番へは当てない）」を「| **P4-UB-SNOW-BRANCH-002 で改めた**（2026-12-03。新しい形は p4-ub-snow-branch-002-tables.md の C2）。改める前: 記録の無い取消（H19）。全体に cancelled の記憶を置き、親番は変えない。鳴らさない。差分なし」に替え、C3 の行の「鳴らさない。差分なし。容量は G5」を「鳴らさない。差分は p4-ub-snow-branch-002-tables.md の C3（結んだ aliased の VPOA50 が released になる差分が出うる）。容量は G5」に替える (2) reconstruction/contracts/p4-ub-snow-branch.json: AC03 (3)（:362）の「親番へは当てない（印を消すので、取消の当て先の条件 :567 の印の分は無くなる）」の後に「。2026-12-03 に P4-UB-SNOW-BRANCH-002 で C2 を改め、親番の記録の EventID の全体が取消と同じなら全体へ移して当てる」を足す。AC04 (c)（:375）の「(c) 線状降水帯の系列の記録の、最後の報の EventID の全体の取消は、今どおり記録の無い取消で鳴らない（H19、表 §2 の C2。P3-EF-T06 の :217〜:223 がそのまま通る）」を「(c) 線状降水帯の系列の記録の、最後の報の EventID の全体の取消は、P4-UB-SNOW-BRANCH-002 で記録を全体へ移して当て、鳴らす（H19、2026-12-03 の作者の答え。P3-EF-T06 の :217〜:223 を改めた）」に替える。AC05 (1)（:385）の「P3-EF-T06（expiry-form.test.ts:164）の線状降水帯の行（:171 の YJPNB、:217〜:223 の H19）も変わらない」を「P3-EF-T06（expiry-form.test.ts:164）の線状降水帯の行（:171 の YJPNB）も変わらない（:217〜:223 は P4-UB-SNOW-BRANCH-002 で改めた）」に替える。:379 の «» を付け直す（AC07 (3)） (3) reconstruction/contracts/p3-expiry-form.json:590（P3-EF-AC09 (1)）の「無いとき、EventID に「_」（枝番）がある取消は系列へ当てず、今の「記録の無い取消」として扱う（H19 で鳴らない。枝番の情報は親番の情報を更新しない、manual/気象解説情報形式_解説資料.txt:137〜:145。無いと: 記憶の期限を過ぎて消えた記録雨の報の取消が、同じ親番の線状降水帯などの系列の記録を取り消す）」を「無いとき、同じ運用区分の親番の subject に EventID の全体が同じ VPBS50 の記録（その報そのものの記録）があれば、その記録を同じ受理で全体の subject へ移して取り消す（鳴らすかは H19。2026-12-03 の作者の答え、P4-UB-SNOW-BRANCH-002。無いと: 線状降水帯の報そのものの取消が届かず、カードが自分の期限まで残り鳴らない）。どちらにも無いとき、EventID に「_」（枝番）がある取消は系列へ当てず、今の「記録の無い取消」として扱う（H19 で鳴らない。枝番の情報は親番の情報を更新しない、manual/気象解説情報形式_解説資料.txt:137〜:145。無いと: 記憶の期限を過ぎて消えた記録雨の報の取消が、同じ親番の線状降水帯などの系列の記録〔EventID の全体が違う記録〕を取り消す）」に替える (4) reconstruction/contracts/p3-expiry-form.json:893 の残存リスクの「(17) 記録雨の記録の無い取消」を「(17) 〔解消 2026-12-03、P4-UB-SNOW-BRANCH-002: 取消は親番の同じ EventID の記録を全体へ移して取り消すので、取消の後の新しい訂正はカード 1 枚になる。親番が別の EventID の報で上書きされた後の取消〔表 C3〕の後の訂正は、別の報のカードとして並ぶ〔P4-UB-SNOW-BRANCH-001 の残存 (4) と同じ形〕〕記録雨の記録の無い取消」に替える (5) 改めない字: reconstruction/contracts/p3-briefing-unit.json:103（P3-C12-ALIAS の A）の末尾の「記録雨の取消が系列の記録に当たるのは inherited の記録だけ」は 001 の後から古い字だが改めない（sequences.json が :103 を «» で 14 本引き、字を替えると sequences の sha256 が変わって全契約の sequencesSha256 に届く。今の当て方は本契約の AC01 と P3-EF-AC09 (1) が書く）。p3-expiry-form.json:783（P3-EF-T06 の behavior）は EventID の全体が違う取消（expiry-form.test.ts:176〜:181）を書くので今のまま正しい。P3-C12-COUNTERPART-CANCEL（p3-briefing-unit.json:111〜:118）は作者裁定の字で、本契約の後は字どおりに動く。p3-rain-recovery-cancel.json:60 の「自分の記録の無い取消」は端末の処理の行のことで U-B の当て先と別",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-ub-snow-branch-tables.md",
+          "reconstruction/contracts/p4-ub-snow-branch.json",
+          "reconstruction/contracts/p3-expiry-form.json",
+          "reconstruction/contracts/p3-briefing-unit.json",
+          "reconstruction/contracts/p3-expiry-form.json:589 «850d624bd632da01»"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-UBS2-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-UBS2-AC01",
+          "P4-UBS2-AC05"
+        ],
+        "behavior": "実不具合の再発防止（dot の I1、cancelSplit）。snow-branch.test.ts の末尾の新しい describe。receiveY（:93〜:94 を file の上へ移したもの）で VPBS50_YJPNB202608270448 を 04:48:30 に受け、05:00 に同じ報を InfoType 取消・Control/DateTime 2026-08-26T19:58:00Z にした取消、05:01 に toSnow(\"2026-08-26T20:00:00Z\") の訂正。確かめ: 取消の後の currents が [[Y_WHOLE, cancelled]]、displayChanges が [[Y_PARENT, before, cancelled]]、intents が desktop:cancel:cancelled と sound:cancel:cancelled、訂正の後の currents が [[Y_WHOLE, active]] で view が [Y_WHOLE]。今の main で落ちる（写しで確かめた）"
+      },
+      {
+        "testId": "P4-UBS2-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-UBS2-AC02"
+        ],
+        "behavior": "契約の境界（P4-UBS2-D-PLACE=A、表 §2 の列 2）。T01 と同じ describe。T01 の取消の後に、05:00:30 に EventID YJPNB202608270448_202608270500・retime 05:00 の報、05:01 に toSnow(\"2026-08-26T19:50:00Z\")（取消より古い版）の訂正。確かめ: 最後の decisions が stale、intents が空、view が [Y_PARENT]。今の main でも緑で、B（親番に置く形）で落ちる"
+      },
+      {
+        "testId": "P4-UBS2-T03",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-UBS2-AC03"
+        ],
+        "behavior": "実不具合の再発防止（dot の I9、capacityC2）。T01 と同じ describe。04:48:30 の Y_a に、001 の T03（:113 の it）と同じ形で 82_01_03_241031_VPBS50 の 255 件（EventID JPOD100000_202608270448 から）を足して 256 件にし、05:00 に Y_a の取消。確かめ: currents が 256 件、診断に briefingCapacityEvicted が無い、Y_PARENT で始まる記録が [[Y_WHOLE, cancelled]]。今の main で落ちる"
+      },
+      {
+        "testId": "P4-UBS2-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-UBS2-AC04"
+        ],
+        "behavior": "実不具合の再発防止（ヘルツ 01a234e1 の P2-b）。T01 と同じ describe。phase6b_VPBS50_KJPTK202608221709_202608221709 を Condition 線状降水帯直前に替えて 17:09:01 に、phase6b_VPOA50_JPTK202608221709_202608221709 を 17:09:02 に受け（VPOA50 は aliased）、17:29 に K の報を InfoType 取消・Control/DateTime 2026-08-22T08:20:00Z にした取消。確かめ: currents が [[normal/VPOA50/JPTK202608221709_202608221709, released], [normal/VPBS50/KJPTK202608221709_202608221709, cancelled]]、view が VPOA50 の 1 件、intents が desktop:cancel:cancelled と sound:cancel:cancelled。今の main で落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O03 の参照（本契約は sequences を変えない。写しで briefing-corpus の試験が緑）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。実装の後に FAIL になるのは AC07 (3) の 1 本だけの見込み（統合担当が配送で付け直す）。ほかの FAIL は列挙して報告する"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査（snow-branch.test.ts の定義を file の上へ移すので）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験。Q-UBS2-TESTS のほかに期待を変える要が出たら、変える前に止めて報告する"
+      },
+      {
+        "command": "npm run test:shuffle -- --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "briefing-fixture.ts の module の連番（inputId）を新しい試験も使うので、順を変えても緑か（AGENTS.md）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: decisionBranches の 3 件と表 reconstruction/contracts/p4-ub-snow-branch-002-tables.md を読む。D-SELF=A は確定。baseOid の割当の前に、D-PLACE（作者の裁定待ちの起草案）と D-REMOVAL（統合担当の起草）が確定していること",
+      "最小実装: 足す仕組みは無い。movedFrom（:561〜:564）の条件から取消を外し、:522 の移す元の外れの理由を取消のときだけ cancelled にする（無いと: 線状降水帯の報そのものの取消が記録に当たらない〔AC01〕、取り消したカードが置き換わったと配られる〔D-REMOVAL〕）。helper・定数・型・設定・export は足さない",
+      "最小テスト: testMapping の 4 本（T01・T03・T04 は実不具合の再発防止、T02 は契約の境界）のほかに足さない。既存の試験で期待を変えるのは Q-UBS2-TESTS の P3-EF-T06 の :217〜:223 だけ。各テストの対応を 1 行で書く",
+      "受信経路の計算量（AGENTS.md）: 取消 1 通に索引の引き 2 回（P4-UBS2-RES-01）",
+      "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
+      "旧築（src/）・test/fixtures・manifest・sequences.json を変えない",
+      "残存として成果物に書く: (1) 取消の後に、取り消した報より古い別の枝の線状降水帯の報が遅れて届くと、空いた親番に入って鳴る（D-PLACE=A、表 §2 の列 3。001 の N5 の後と同じ） (2) ヘルツの P2-a: 枝番の無い短時間大雪の報が、同じ字の親番の線状降水帯の記録を上書きする（Q-UBS2-P2A、表 §2 の列 11） (3) C3 の取消でも aliased の VPOA50 は released になり差分が出る（AC04、P3-C12-EVICT-AFTER の (c)） (4) 親番が別の枝の報で上書きされた後の取消（C3）の後の訂正は、別の報のカードとして並ぶ（Q-UBS2-17、表 §2 の列 10） (5) 本契約の前に保存した state に dot の I1 の 2 件が残っていれば、親番の記録は自分の期限まで残る（新築は未稼働） (6) 取消の後のカードの見せ方は今の消す形のまま（outOfScope）",
+      "配送の手順（統合担当）: (1) AC08 の原文の改訂 (1)〜(4) (2) AC07 (3) の «» 1 本の付け直し (3) 改めた契約の meta.sha256 の取り直し (4) バックログの P4 の節に「取消の後のカードの見せ方（全種類のカード、Fable の親）」を 1 行足す（D-SELF=A） (5) 次に dot に頼むときの I9・I12 の字の案（Q-UBS2-I9・Q-UBS2-I12）をバックログの dot の項に写す"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-UBS2-PLACE",
+        "owner": "user",
+        "blocks": [
+          "P4-UBS2-AC02",
+          "baseOid の割当"
+        ],
+        "resolveBy": "発注前点検の前（作者の裁定）",
+        "requiredEvidence": [
+          "P4-UBS2-D-PLACE の ruling に書いた問いの案への作者の答え"
+        ]
+      }
+    ]
+  }
+}

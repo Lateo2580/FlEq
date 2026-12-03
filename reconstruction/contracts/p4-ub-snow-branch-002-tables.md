@@ -1,0 +1,44 @@
+# P4-UB-SNOW-BRANCH-002 の設計の表 r1（取消の表 §2 の C2 を改める）
+
+- 起草: 2026-12-03 11:2x。基点 a488476adc647a269c7359bbbace0654ccb83565（main）。行番号はこの HEAD の値。briefing-unit.ts の行は P4-UB-SNOW-BRANCH-001 の配送の後の行で、001 の表（起草の基点 e7a7e9f0 の行）とは :547 より後で 2 行ずれる。
+- 記号と共通の規則: 001 の表（reconstruction/contracts/p4-ub-snow-branch-tables.md）の §0 の記号と G1〜G6 をそのまま使う。全体 = `${operation}/VPBS50/${EventID の全体}`、親番 = `${operation}/VPBS50/${「_」より前}`、E = 届いた取消の EventID の全体、R = 親番にある記録。
+- 変えるのは 001 の表 §2 の C2 の行と、C3 の行の差分の字だけ。§0 の G1〜G6 と §1 の N1〜N6 は変えない。
+- 取消は今も情報タグを読まず、subject はいつも全体（briefing.ts:72）。変わるのは、全体に記録が無いときに親番の R を比べる元にするかどうか（移す元を引く関数 movedFrom の briefing-unit.ts:562 の条件から `candidate.cancelled ||` を外す）。
+
+## 1. 取消（001 の表 §2 を置き換える）
+
+| 行 | E の記録の居場所 | 取消の当て | duplicate（再送） | stale（古い版の取消） | held（G4） | 期限切れで先に返る |
+|---|---|---|---|---|---|---|
+| C1 | 全体（取消の記憶を含む） | 001 のまま。**記録のある取消**。全体の記録を cancelled にする。通知は G2（前の記録が見えていたか通知の証拠があれば鳴る）。差分は見えていた記録の削除 cancelled | state を変えない | state を変えない | 全体の記録と本文と pending を保ち、未確認の印とその差分を足す。取り直しなら noChange（G4） | 001 のまま（G6） |
+| C2 | 全体に無く、親番に R があり、R の EventID の全体が E | **移して当てる**（P4-UBS2-D-PLACE=A の起草案）。比べ・通知の判定・通知の印の引き継ぎは R と行う（:394・:413。001 の N5 と同じ）。採ったら全体に cancelled の記憶を置き、R を同じ受理で外す（:462）。pending は親番と全体の分を外す（:462・:463）。通知は G2（R が見えていたか、R の印に通知の証拠があれば鳴る、:501。H19）。差分は R が見えていれば [親番 R→null cancelled] の 1 つ（P4-UBS2-D-REMOVAL=A、:522 の行の中）。件数は変わらない（G5。比べる元があるので :437 で退去しない）。R と結んだ aliased の VPOA50 は :482〜:490 で無音の released になる（R は cancelled なので P3-C12-COUNTERPART-CANCEL=B の字どおり） | 起きない（R は取消でないので、同じ時刻なら取消が勝って採る。version.ts:96〜:97） | state を変えない（R が取消より新しい訂正のとき。R は親番に残る） | R と本文と pending を保ち、R に未確認の印を置く（印の ReportRef の subject は親番、:407）。WARN requiredStructureMissing と印の差分 [親番 R→R']（P3-HMU-AC01）。取り直しなら noChange（G4）。比べる時刻を欠く取消（Control/DateTime が空）はここ（P3-VM-D-MISSING=A の (1)「手元の版があれば…印を付けて WARN」） | 001 の N5 と同じ G6: R が見えなければ stale で state を変えない（:422）。見えれば R と親番・全体の pending を外し、差分は [親番 R→null expired]。鳴らさない。全体の記憶は verified なら置かない（記憶の期限も過ぎている）、awaiting・unverified なら見えない記憶を置く（:425〜:427） |
+| C3 | どこにも無い（親番に別の EventID の記録 F があってもよい） | **記録の無い取消**。全体に記憶を置く。鳴らさない。F には当てない（P3-EF-AC09 (1) の「無いと」）。差分: E と結んだ aliased の VPOA50 が残っていれば :482〜:490 で無音の released にし、[VPOA50 null→released] の 1 つが出る（対応の記録が退去か別の枝の上書きで先に消えた場合。P3-C12-EVICT-AFTER の (c)「続報か対応報の取消が来るまで aliased」の字どおりで、今の main と同じ）。無ければ差分なし。容量は G5 | 起きない（再送は C1） | 起きない | 起きない | stale（:422） |
+
+マスは 3 行×5 列＝15。「起きない」は 4（C2 の duplicate、C3 の duplicate・stale・held）。001 の表で「起きない」だった C2 の stale と held は、比べる元 R があるので起きる。空いたマスは無い。
+
+全体と親番の両方に E の記録があるとき（001 の配送の後に保存した state に、dot の I1 の 2 件〔親番の active と全体の取消の記憶〕が残っている場合）は、:563 の recordAt が全体を見つけて C1 になり、親番の記録は自分の期限まで残る。本契約の後の受信ではこの組は作られない（§2 の列 1）。
+
+## 2. 列（今の main と本契約の後）
+
+時刻は受理の時刻。Y_a = VPBS50_YJPNB202608270448（線状降水帯直前、EventID YJPNB202608270448_202608270448、Head 04:48、Control/DateTime 19:48:41Z、期限 07:48）。版の時刻 c は Control/DateTime。
+
+| 列 | 今の main（a488476a） | 本契約の後（A） | 親番に置く形（D-PLACE の B） |
+|---|---|---|---|
+| 1 dot の I1（cancelSplit）: 04:48:30 Y_a → 05:00 Y_a の取消（c 19:58:00Z）→ 05:01 Y_a を短時間大雪へ訂正（c 20:00:00Z） | 取消は記録の無い取消で、親番の Y_a は active のまま、鳴らない。訂正で全体に active ができ、カード 2 枚 | 取消で親番が外れ全体が cancelled、desktop と sound の cancel が鳴る、差分 [親番 Y_a→null cancelled]。訂正は全体の記憶と比べて採り、カード 1 枚（全体） | 取消で親番が cancelled。訂正は movedFrom で親番の記憶を移し、カード 1 枚 |
+| 2 取消の後に別の枝: 列 1 の取消の後、05:00:30 Y_b（EventID …_202608270500、Head 05:00）→ 05:01 Y_a の訂正（c 19:50:00Z、取消より古い） | Y_b は親番の Y_a と比べて採る（中身が Y_a と同じ写しなので鳴らない）。Y_a の訂正は全体の記憶と比べて stale | Y_b は空いた親番に入り activated で鳴る。Y_a の訂正は全体の記憶と比べて stale | Y_b が親番の取消の記憶を上書きする。Y_a の訂正は比べる元が無く採られ、取り消した Y_a のカードが全体に戻って鳴る（カード 2 枚） |
+| 3 取消の後に古い別の枝: 列 1 の取消の後、05:00:30 に Head 04:30 の別の枝が初めて届く | 親番の Y_a（Head 04:48）より古いので stale | 空いた親番に入り、activated で鳴る（今の main で Y_a を雨雪へ直して全体へ移した後に、同じ Head 04:30 の別の枝が届く列と同じ動き） | 親番の取消の記憶（Head 04:48）より古いので stale |
+| 4 dot の I9（capacityC2）: Y_a と別の 255 件で 256 件 → 05:00 Y_a の取消 | 比べる元が無いので 1 件を退去する（診断 briefingCapacityEvicted） | 比べる元が R なので退去しない。256 件のまま | 同じく退去しない |
+| 5 ヘルツの P2-b: K1（EventID KJPTK202608221709_202608221709）を線状降水帯直前に替えて 17:09:01 → 17:09:02 VPOA50 JPTK202608221709_202608221709（aliased）→ 17:29 K1 の取消 | 親番の K の記録は active のまま、VPOA50 が released になりカード 2 枚。鳴らない | K の記録は全体の cancelled になり、VPOA50 が released でカード 1 枚。cancel が鳴る | K の記録は親番の cancelled、カード 1 枚 |
+| 6 C3 の残り: 列 5 の VPOA50 の後、17:15 の別の枝（…_202608221715）が親番を上書き → 17:29 K1 の取消 | VPOA50 が released、差分 [VPOA50 null→released]、鳴らない | 同じ（C3） | 同じ |
+| 7 別の EventID の取消（P3-EF-T06 の expiry-form.test.ts:176〜:181 の形）: 親番の K 系列の記録（…_1709）→ EventID …_1717 の取消 | 当たらず鳴らない | 同じ（C3） | 同じ |
+| 8 遅れた取消: 04:48:30 Y_a → 07:59 Y_a の取消（取消の記憶の期限 07:48 を過ぎている） | 比べる元が無く stale。Y_a は次の期限処理まで残る | G6: Y_a を外し差分 [親番 Y_a→null expired]、鳴らない、記憶は置かない（verified） | 同じ形 |
+| 9 Control/DateTime の空の取消: 04:48:30 Y_a → 05:00 Y_a の取消（Control/DateTime が空）→ 05:00:10 同じ取消の再送 | 1 通目で全体に記憶ができ、親番の Y_a は active のまま。再送は stale | 1 通目は held: 親番の Y_a に未確認の印、WARN requiredStructureMissing、印の差分。再送は stale で差分なし | 走らせていない |
+| 10 残存リスク (17) の残り: 04:48:30 Y_a → 05:00:30 Y_b が親番を上書き → 05:01 Y_a の取消（C3）→ 05:02 Y_a の訂正（c 20:00:00Z、短時間大雪か線状のまま） | — | 訂正は全体の記憶と比べて採り、全体に Y_a、親番に Y_b でカード 2 枚。どちらも別の報（001 の残存 (4) と同じ形） | — |
+| 11 残存 P2-a: 04:48:30 Y_a → 05:10:30 EventID が「YJPNB202608270448」（枝番なし）の短時間大雪 | 雪の報の subject が親番と同じ字になり、Y_a を上書き。カード 1 枚、updated で鳴る | 同じ（本契約では直さない） | 同じ |
+
+## 3. 確かめた方法（git に入らない）
+
+- 写し: 作業ツリーを `cp -cR` で `.ubc2work/full`（.git を除く）に写し、briefing-unit.ts の :562 から `candidate.cancelled ||` を外し、:522 の移す元の外れの理由を取消のとき cancelled にした形（A）と、retarget で取消を親番の記録へ当て直す形（B）と、今の main の 3 つを用意した。
+- §2 の列は、写しに置いた `ubc2-probe.test.ts`（試験 1 本、各段の decisions・currents・view・intents・displayChanges・診断を console に出す）を `./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 <file>`（XDG_CONFIG_HOME は写しの中）で走らせた値。列 1〜8 は 3 つの形、列 9・11 は A と main、列 10 は A だけ。
+- §1 の C2 の stale（R が取消より新しい訂正）・期限切れ（verified・awaiting・unverified の 3 つ）・held の取り直し（noChange）と、C2 の後の線状のままの訂正（取消より新しければ全体に 1 枚で updated、古ければ stale。今の main では新しい訂正で 2 枚）は、写しの `ubc2-probe2.test.ts` を A と main で走らせた値。
+- 走らせていないのは、R が見えず、通知の証拠（印の evidence が unattempted でない）だけで鳴る場合。:501 の条件を C1 と共有するという読み。
+- 試験の見本: 写しの A に testMapping の T01〜T04 の見本と P3-EF-T06 の :217・:222・:223 の改めを当て、`tsc`（reconstruction/tsconfig.json・tsconfig.test.json）が rc 0、全 reconstruction の vitest（`--maxWorkers=2`）が 178 file・1,944 試験の緑。見本の T01・T03・T04 と改めた P3-EF-T06 は今の main で落ち、T02 は今の main でも緑（B の形で落ちることは列 2 の値）。A の形で既存の試験の期待が変わったのは P3-EF-T06 の :222〜:223 の 1 か所だけ。
