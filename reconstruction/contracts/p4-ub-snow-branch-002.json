@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "f5dfd8d2fa1d0cec35eab0352940f02c9ab396693e37b001aa36292a4bac2015",
+    "sha256": "61c7e0fd64c7114158df09e27ce8cd0e716553c7f2a092b572b088cb0a8821d2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -118,9 +118,9 @@
       },
       {
         "id": "Q-UBS2-DELIVERY",
-        "status": "open",
+        "status": "closed",
         "source": "本契約の配送（統合担当）",
-        "closed": "",
+        "closed": "配送 2026-12-03 13:2x（統合担当〔親〕、作者 13:11「どちらもAで進めてください。」の merge・push の許し）: branch impl/ub-c2-cancel を main へ merge 3af8cd568a5f52f9c167c9157bf3f86163bbabc2（--no-ff、1cf6732c 実装・d237f692 001 の :379 の «» の付け直し・3790d1e0 AC08 の原文の改訂 (1)〜(4)・(6)・(7)・a6f75519 残存 (10) と実装のレビューの記録）。配送の手順 (1)〜(3) は 3790d1e0・d237f692 で当てた。(4) バックログの「取消を受けた後のカードの見え方」は 10:5x に足してある。(5) I9・I12 の字の案はバックログの完了の項（U-B の既存の欠け 3 件）に写した。(6) バックログの候補 2 つの項はあり、残存 (10) の逆向きを書き足した。(7) 開発機の新築の保存: MacBook に ~/Library/Application Support/fleq-next/state は無く、Mac mini の同じ dir には 001 の配送で退避した U-B-A.json.v7.bak・U-B-B.json.v7.bak（schemaVersion p3-briefing-unit-v7）だけで U-B-A.json・U-B-B.json は無く、新築のプロセスも動いていなかったので、消す物は無かった（退避の file は新築が読まないので触らない）。ゲート（Mac mini、rec-gate.sh 13 段）は d237f692 と merge 3af8cd56 で全部 rc 0。CI run 47034629971（3af8cd56）success。",
         "remaining": "AC08 の原文の改訂 (1)〜(4)・(6)・(7) と «» の付け直し 1 本、改めた契約の meta.sha256 の取り直し、開発機の新築の U-B の slot を中身を見てから消す（配送の手順 (7)、作者 2026-12-03 12:55）。配送の後にここへ commit と結果を書く"
       },
       {
