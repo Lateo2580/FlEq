@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "e1a9e9cf57b77cad178dc6345419152d8cdbd63aecb7a0de6ab31d095fa684e3",
+    "sha256": "9369ddac25db9907a31d6a2959d7d10fc96f8007dc87ca9c8a2b6bd4499deb9c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -135,7 +135,7 @@
         "status": "open",
         "source": "本契約の残存（artifactRequirements の「残存として成果物に書く」(1)〜(9)）の作者の承認（統合担当〔親〕の運用: 残存の承認は契約がまとまった後に原文の場所つきで見せる、判断カード 2026-12-03-線状降水帯の取消の記録の置き場.md〔repo 外〕:56）",
         "closed": "",
-        "remaining": "統合担当が作者に、残存ごとに原文の場所（本契約の AC と表 §2 の列）つきで見せ、承認か直すかの答えをここへ書く。答えの前に baseOid を割り当てない"
+        "remaining": "新しく承認が要るのは (2)・(5)・(7)・(9)。(1)・(6) は 2026-12-03 の作者の裁定の結果（D-PLACE=A、D-SELF=A）、(3)・(4)・(8) は既存の承認の範囲（(3) p3-briefing-unit.json:447 の (10)、(4) p3-expiry-form.json:893 の (17)、(8) p3-briefing-unit.json:445 の (8)）。統合担当が作者に、(2)・(5)・(7)・(9) を原文の場所（本契約の AC と表 §2 の列）つきで見せ、承認か直すかの答えをここへ書く。答えの前に baseOid を割り当てない"
       },
       {
         "id": "Q-UBS2-R1-REVIEW",
@@ -314,7 +314,7 @@
       },
       {
         "id": "P4-UBS2-AC04",
-        "requirement": "対応の VPOA50（P3-C12-COUNTERPART-CANCEL=B、p3-briefing-unit.json:113・:116）: C2 では R が cancelled になった同じ受理で、R と結んだ aliased の VPOA50 を :482〜:490 が無音の released にする（:486。カードは VPOA50 の 1 枚、T04）。VPOA50 自身の retainUntil（released の 2 時間）を過ぎていれば、released にせず expired の記憶にして再表示しない。その記憶の期限も過ぎていて verified のときだけ除く（:488〜:489。写しで 17:09 の報と VPOA50 を 19:10 に取り消し、VPOA50 は 02:09 までの expired の記憶になった）。対応の候補が K 付きと K 無しの 2 つある場面は今の main と同じで、本契約では直さない（残存 (9)、表 §2 の列 12・14）。C3（対応の記録が退去か別の枝の上書きで先に消えた後の取消）でも aliased の VPOA50 は released になり、差分 [VPOA50 null→released] が出る（P3-C12-EVICT-AFTER の (c)、p3-briefing-unit.json:403。今の main と同じで、コードは変えない）。001 の表 C3 の「差分なし」は改める（AC08 (1)）",
+        "requirement": "対応の VPOA50（P3-C12-COUNTERPART-CANCEL=B、p3-briefing-unit.json:113・:116）: C2 では R が cancelled になった同じ受理で、R と結んだ aliased の VPOA50 を :482〜:490 が無音の released にする（:486。カードは VPOA50 の 1 枚、T04）。VPOA50 自身の retainUntil（released の 2 時間）を過ぎていたときの形は時計の根拠で分かれる（lapsed、:94〜:97 と :488〜:489）: verified なら released にせず expired の記憶にして再表示せず、その記憶の期限も過ぎていれば除く（写しで 17:09 の報と VPOA50 を 19:10 に取り消し、VPOA50 は翌 02:09 までの expired の記憶になった）。unverified なら released に保留の印（expiryPending）を付けて見せない。awaiting なら released のまま見える。対応の候補が K 付きと K 無しの 2 つある場面は今の main と同じで、本契約では直さない（残存 (9)、表 §2 の列 12・14）。C3（対応の記録が退去か別の枝の上書きで先に消えた後の取消）でも aliased の VPOA50 は released になり、差分 [VPOA50 null→released] が出る（P3-C12-EVICT-AFTER の (c)、p3-briefing-unit.json:403。今の main と同じで、コードは変えない）。001 の表 C3 の「差分なし」は改める（AC08 (1)）",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:486 «6502c2b9a4974dd4»",
           "reconstruction/contracts/p3-briefing-unit.json:113 «62ef2d2a24d12b5f»",
@@ -322,7 +322,8 @@
           "reconstruction/contracts/p3-briefing-unit.json:403 «a035cf42d33fff2b»",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
           "reconstruction/src/units/briefing/briefing-unit.ts:183 «712f0c21376133af»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:489 «1320300bdc07ca6c»"
+          "reconstruction/src/units/briefing/briefing-unit.ts:489 «1320300bdc07ca6c»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:94 «670d5da67e8cfcfd»"
         ]
       },
       {
@@ -492,7 +493,7 @@
       "受信経路の計算量（AGENTS.md）: 取消 1 通に Map の引きが移す元の 3 回（P4-UBS2-RES-01）",
       "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
       "旧築（src/）・test/fixtures・manifest・sequences.json を変えない",
-      "残存として成果物に書く: (1) 取消の後に、取り消した報より古い別の枝の線状降水帯の報が遅れて届くと、空いた親番に入って鳴る（D-PLACE=A、表 §2 の列 3。001 の N5 の後と同じ） (2) 枝番の無い EventID の報で全体の subject が親番と同じ字になる族（Q-UBS2-P2A、今の main と同じ）: ① ヘルツの P2-a: 枝番の無い短時間大雪の報が、同じ字の親番の線状降水帯の記録を上書きする（表 §2 の列 11） ② ヘルツ r1 の P1: 枝番の無い EventID P の取消が、親番 P にある P_a の記録を C1 として取り消し、cancel を鳴らす（表 §2 の列 13、AC01 の例外）。P_a と結んだ aliased の VPOA50 があれば、aliasOf は P から VPOA50 を引けないので aliased のまま隠れ、記録雨のカードも出ない（17:09:01 線状の K 付きの報 KJPTK202608221709_202608221709 → 17:09:02 VPOA50 JPTK202608221709_202608221709〔aliased〕→ 17:29 枝番の無い KJPTK202608221709 の取消で、カード 0 枚。VPOA50 は自分の記憶の期限 20:09 まで隠れたまま。写しで確かめた） (3) C3 の取消でも aliased の VPOA50 は released になり差分が出る（AC04、P3-C12-EVICT-AFTER の (c)） (4) 親番が別の枝の報で上書きされた後の取消（C3）の後の訂正は、別の報のカードとして並ぶ（Q-UBS2-17、表 §2 の列 10） (5) 本契約の前に保存した state に dot の I1 の 2 件が残っていれば、親番の記録は自分の期限まで残る（新築は未稼働） (6) 取消の後のカードの見せ方は今の消す形のまま（outOfScope） (7) 通知の pending が 131,072 byte の近くまで溜まっているとき、取消の desktop の通知が先に落ちる（AC03 (2)、D-NOTICE-CAP=A。U-B のほかの通知と同じ規則） (8) 取消の記憶が容量で先に退去した後に届く、取消より古い版はカードに戻る（AC02、P3-C12-EVICT-AFTER の (a)、p3-briefing-unit.json:403。既存の保証の境界のまま） (9) VPOA50 の対応の候補が K 付きと K 無しの 2 つあるとき、片方の取消で VPOA50 が released になり、もう一方のカードと並ぶ（今の main と同じ。表 §2 の列 12・14）。場面: 17:09:01 K 付きの報 KJ_a（KJPTK202608221709_202608221709）→ 17:09:02 VPOA50 J_a（counterpartOf が K 付きを先に引き KJ_a と結んで aliased）→ 17:09:03 K 無しの報 J_a（JPTK202608221709_202608221709）でカード 2 枚（KJ_a・J_a）→ 17:29 J_a の取消（ヘルツ r1 の列。線状なら C2）で VPOA50 が released、カード 2 枚（KJ_a・VPOA50）。記録雨のまま 17:29 に KJ_a を取り消す列（ヘルツ r2 の列、C1）でも VPOA50 が released でカード 2 枚（VPOA50・J_a）、17:30 の VPOA50 の訂正（Control 08:30Z）は released の続報で updated の通知 2 件、17:31 の期限処理では変わらない。直すのは別の題（counterpartOf と aliasOf を候補 2 つに揃える）としてバックログへ送る",
+      "残存として成果物に書く: (1) 取消の後に、取り消した報より古い別の枝の線状降水帯の報が遅れて届くと、空いた親番に入って鳴る（D-PLACE=A、作者の裁定 2026-12-03 11:50。問いは判断カード 2026-12-03-線状降水帯の取消の記録の置き場.md〔repo 外〕:26〜:31 がこの場面を書き、答えは :58〜:60。表 §2 の列 3。001 の N5 の後と同じ） (2) 枝番の無い EventID の報で全体の subject が親番と同じ字になる族（Q-UBS2-P2A、今の main と同じ）: ① ヘルツの P2-a: 枝番の無い短時間大雪の報が、同じ字の親番の線状降水帯の記録を上書きする（表 §2 の列 11） ② ヘルツ r1 の P1: 枝番の無い EventID P の取消が、親番 P にある P_a の記録を C1 として取り消し、cancel を鳴らす（表 §2 の列 13、AC01 の例外）。P_a と結んだ aliased の VPOA50 があれば、aliasOf は P から VPOA50 を引けないので aliased のまま隠れ、記録雨のカードも出ない（17:09:01 線状の K 付きの報 KJPTK202608221709_202608221709 → 17:09:02 VPOA50 JPTK202608221709_202608221709〔aliased〕→ 17:29 枝番の無い KJPTK202608221709 の取消で、カード 0 枚。VPOA50 は自分の記憶の期限 20:09 まで隠れたまま。写しで確かめた） (3) C3 の取消でも aliased の VPOA50 は released になり差分が出る（AC04。P3-C12-COUNTERPART-CANCEL=B〔p3-briefing-unit.json:113〕と、作者承認済みの P3-C12 の残存 (10)〔:447、承認 :436〕の範囲） (4) 親番が別の枝の報で上書きされた後の取消（C3）の後の訂正は、別の報のカードとして並ぶ（Q-UBS2-17、表 §2 の列 10。p3-expiry-form.json:893 の (17)、2026-10-25 の作者の決定の範囲） (5) 本契約の前に保存した state に dot の I1 の 2 件（親番の active と全体の取消の記憶）が残っていれば、その後の同じ報の取消は全体の記憶に当たって C1 になり、親番の記録は自分の期限（ReportDateTime＋3 時間）までカードとして残り、取消は鳴らない（表 §1 の下の段落）。本契約は保存の形も版も変えないので、p3-order-plan.md:498〜:501 の作者裁定（保存の形を変える契約では開発用の保存を初期化してよい）は覆わない。別の道: 001 の D-SCHEMA の B（p4-ub-snow-branch.json:93）と AC06（:399）と同じく、作者の了承を得て、新築を止めている間に開発機の U-B の slot を消す手順を配送に足せば、この残存は消える (6) 取消の後のカードの見せ方は今の消す形のまま（outOfScope） (7) 期限の過ぎていない通知の pending が、取消の 2 件を足すと 128 件か予約込み 131,072 byte の上限を越えるとき、取消の通知は A7 の順（期限→生成時刻→ID）の後ろから落ちる: 期限の遅い desktop（180 秒）が先に落ち、なお越えれば sound（60 秒）も落ちる。落ちた分は知らせず（カードは消える）、診断 notificationCapacityEvicted が出る（AC03 (2)、D-NOTICE-CAP=A。U-B のほかの通知と同じ規則） (8) 取消の記憶が容量で先に退去した後に届く、取消より古い版はカードに戻る（AC02、P3-C12-EVICT-AFTER の (a)、p3-briefing-unit.json:403。作者承認済みの P3-C12 の残存 (8)〔:445、承認 :436〕の範囲） (9) VPOA50 の対応の候補が K 付きと K 無しの 2 つあるとき、片方の取消で VPOA50 が released になり、もう一方のカードと並ぶ（今の main と同じ。表 §2 の列 12・14）。場面: 17:09:01 K 付きの報 KJ_a（KJPTK202608221709_202608221709）→ 17:09:02 VPOA50 J_a（counterpartOf が K 付きを先に引き KJ_a と結んで aliased）→ 17:09:03 K 無しの報 J_a（JPTK202608221709_202608221709）でカード 2 枚（KJ_a・J_a）→ 17:29 J_a の取消（ヘルツ r1 の列。線状なら C2）で VPOA50 が released、カード 2 枚（KJ_a・VPOA50）。記録雨のまま 17:29 に KJ_a を取り消す列（ヘルツ r2 の列、C1）でも VPOA50 が released でカード 2 枚（VPOA50・J_a）、17:30 の VPOA50 の訂正（Control 08:30Z）は released の続報で updated の通知 2 件、17:31 の期限処理では変わらない。直すのは別の題（counterpartOf と aliasOf を候補 2 つに揃える）としてバックログへ送る",
       "配送の手順（統合担当）: (1) AC08 の原文の改訂 (1)〜(4)・(6)・(7) (2) AC07 (3) の «» 1 本の付け直し (3) 改めた契約の meta.sha256 の取り直し (4) バックログの P4 の節に「取消の後のカードの見せ方（全種類のカード、Fable の親）」を 1 行足す（D-SELF=A） (5) 次に dot に頼むときの I9・I12 の字の案（Q-UBS2-I9・Q-UBS2-I12）をバックログの dot の項に写す (6) バックログに「VPOA50 の対応の候補 2 つ（counterpartOf と aliasOf を揃える）」を 1 行足す（残存 (9)）"
     ],
     "unresolvedQuestions": []
