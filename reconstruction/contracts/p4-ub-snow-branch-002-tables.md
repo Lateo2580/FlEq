@@ -25,7 +25,9 @@
 |---|---|---|---|
 | 1 dot の I1（cancelSplit）: 04:48:30 Y_a → 05:00 Y_a の取消（c 19:58:00Z）→ 05:01 Y_a を短時間大雪へ訂正（c 20:00:00Z） | 取消は記録の無い取消で、親番の Y_a は active のまま、鳴らない。訂正で全体に active ができ、カード 2 枚 | 取消で親番が外れ全体が cancelled、desktop と sound の cancel が鳴る、差分 [親番 Y_a→null cancelled]。訂正は全体の記憶と比べて採り、カード 1 枚（全体） | 取消で親番が cancelled。訂正は movedFrom で親番の記憶を移し、カード 1 枚 |
 | 2 取消の後に別の枝: 列 1 の取消の後、05:00:30 Y_b（EventID …_202608270500、Head 05:00）→ 05:01 Y_a の訂正（c 19:50:00Z、取消より古い） | Y_b は親番の Y_a と比べて採る（中身が Y_a と同じ写しなので鳴らない）。Y_a の訂正は全体の記憶と比べて stale | Y_b は空いた親番に入り activated で鳴る。Y_a の訂正は全体の記憶と比べて stale | Y_b が親番の取消の記憶を上書きする。Y_a の訂正は比べる元が無く採られ、取り消した Y_a のカードが全体に戻って鳴る（カード 2 枚） |
+| 2 の基準（順どおり）: 04:48:30 Y_a → 04:50:30 Y_a の短時間大雪への訂正（c 19:50:00Z）→ 05:00 Y_a の取消（c 19:58:00Z）→ 05:00:30 Y_b | 3 つの形とも同じ。訂正で全体へ移り（updated）、取消は全体に当たり（cancel）、Y_b は親番に入る（activated）。最後の画面は Y_b（05:00）の 1 枚 | 同じ | 同じ |
 | 3 取消の後に古い別の枝: 列 1 の取消の後、05:00:30 に Head 04:30 の別の枝が初めて届く | 親番の Y_a（Head 04:48）より古いので stale | 空いた親番に入り、activated で鳴る（今の main で Y_a を雨雪へ直して全体へ移した後に、同じ Head 04:30 の別の枝が届く列と同じ動き） | 親番の取消の記憶（Head 04:48）より古いので stale |
+| 3 の基準（順どおり）: 04:30:30 Head 04:30 の別の枝 → 04:48:30 Y_a（親番を上書き、鳴らない）→ 05:00 Y_a の取消 | 取消は当たらず、最後の画面は Y_a（04:48）の 1 枚。取消は鳴らない | 取消で Y_a が外れ cancel が鳴る。最後の画面は 0 枚 | A と同じ。0 枚 |
 | 4 dot の I9（capacityC2）: Y_a と別の 255 件で 256 件 → 05:00 Y_a の取消 | 比べる元が無いので 1 件を退去する（診断 briefingCapacityEvicted） | 比べる元が R なので退去しない。256 件のまま | 同じく退去しない |
 | 5 ヘルツの P2-b: K1（EventID KJPTK202608221709_202608221709）を線状降水帯直前に替えて 17:09:01 → 17:09:02 VPOA50 JPTK202608221709_202608221709（aliased）→ 17:29 K1 の取消 | 親番の K の記録は active のまま、VPOA50 が released になりカード 2 枚。鳴らない | K の記録は全体の cancelled になり、VPOA50 が released でカード 1 枚。cancel が鳴る | K の記録は親番の cancelled、カード 1 枚 |
 | 6 C3 の残り: 列 5 の VPOA50 の後、17:15 の別の枝（…_202608221715）が親番を上書き → 17:29 K1 の取消 | VPOA50 が released、差分 [VPOA50 null→released]、鳴らない | 同じ（C3） | 同じ |
@@ -35,10 +37,19 @@
 | 10 残存リスク (17) の残り: 04:48:30 Y_a → 05:00:30 Y_b が親番を上書き → 05:01 Y_a の取消（C3）→ 05:02 Y_a の訂正（c 20:00:00Z、短時間大雪か線状のまま） | — | 訂正は全体の記憶と比べて採り、全体に Y_a、親番に Y_b でカード 2 枚。どちらも別の報（001 の残存 (4) と同じ形） | — |
 | 11 残存 P2-a: 04:48:30 Y_a → 05:10:30 EventID が「YJPNB202608270448」（枝番なし）の短時間大雪 | 雪の報の subject が親番と同じ字になり、Y_a を上書き。カード 1 枚、updated で鳴る | 同じ（本契約では直さない） | 同じ |
 
+基準との比べ（列 2・3 の後から届いた側の最後の画面を、同じ電文を順どおりに受けた基準と比べる。どれも写しで走らせた値）:
+
+- A（全体に置く）: 列 2 は基準と同じ（Y_b の 1 枚）。列 3 は基準と違う（基準は 0 枚、後から届くと Head 04:30 の別の枝のカード 1 枚が出て activated で鳴る。出るのは取り消されていない別の報）。
+- B（親番に置く）: 列 2 は基準と違う（基準は Y_b の 1 枚、後から届くと取り消した Y_a のカードが戻り 2 枚、updated で鳴る）。列 3 は基準と同じ（0 枚）。
+- 今の main: 列 2 は最後の画面が基準と同じ 1 枚だが、取消が鳴らない。列 3 は基準（順どおりでも取消が当たらず Y_a の 1 枚）と同じ。
+
+列 9 の印の見え方: 印は配信の欄に載る（display-wire.ts:94 と display-vocab.ts:69 が記録の unconfirmed から mark「unconfirmed」を作る）が、今の Chrome の画面（reconstruction/src/display/screen）と端末（reconstruction/src/terminal）には unconfirmed も「未確認」の印の字も無く（2026-12-03 の grep。terminal の「未確認」は tips-data.ts:1728 の地震の豆知識の文だけ）、画面にはまだ出ない。バックログの 11-08 の記録（「Chrome と端末は unconfirmed を読まない」）と同じ。
+
 ## 3. 確かめた方法（git に入らない）
 
 - 写し: 作業ツリーを `cp -cR` で `.ubc2work/full`（.git を除く）に写し、briefing-unit.ts の :562 から `candidate.cancelled ||` を外し、:522 の移す元の外れの理由を取消のとき cancelled にした形（A）と、retarget で取消を親番の記録へ当て直す形（B）と、今の main の 3 つを用意した。
 - §2 の列は、写しに置いた `ubc2-probe.test.ts`（試験 1 本、各段の decisions・currents・view・intents・displayChanges・診断を console に出す）を `./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 <file>`（XDG_CONFIG_HOME は写しの中）で走らせた値。列 1〜8 は 3 つの形、列 9・11 は A と main、列 10 は A だけ。
 - §1 の C2 の stale（R が取消より新しい訂正）・期限切れ（verified・awaiting・unverified の 3 つ）・held の取り直し（noChange）と、C2 の後の線状のままの訂正（取消より新しければ全体に 1 枚で updated、古ければ stale。今の main では新しい訂正で 2 枚）は、写しの `ubc2-probe2.test.ts` を A と main で走らせた値。
-- 走らせていないのは、R が見えず、通知の証拠（印の evidence が unattempted でない）だけで鳴る場合。:501 の条件を C1 と共有するという読み。
+- R が見えず通知の証拠だけで鳴る場合（§1 の C2）は、写しの `ubc2-probe3.test.ts` で、区域 170020 の予測 Y_a を受けて配送済み（intentUpdate の delivered、印の evidence が possible）にし、別の親番の同じ区域の発生で Y_a を replaced（見えない）にしてから Y_a の取消を送った。A で desktop と sound の cancel が鳴り、差分は無い。配送していない（unattempted）同じ列は鳴らない。今の main はどちらも鳴らない。
+- 列 2・3 の基準の列と比べ、列 4 の通知の容量（P4-UBS2-AC03 (2)）も同じ `ubc2-probe3.test.ts` を A・B・main で走らせた値。
 - 試験の見本: 写しの A に testMapping の T01〜T04 の見本と P3-EF-T06 の :217・:222・:223 の改めを当て、`tsc`（reconstruction/tsconfig.json・tsconfig.test.json）が rc 0、全 reconstruction の vitest（`--maxWorkers=2`）が 178 file・1,944 試験の緑。見本の T01・T03・T04 と改めた P3-EF-T06 は今の main で落ち、T02 は今の main でも緑（B の形で落ちることは列 2 の値）。A の形で既存の試験の期待が変わったのは P3-EF-T06 の :222〜:223 の 1 か所だけ。

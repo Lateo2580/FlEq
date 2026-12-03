@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "875a6db9d9c0f7f001be8efd164dfbb7c2ebbfcdc1bdba3eb120b7c147a6edee",
+    "sha256": "a75d9bfa4e072110fb1a2a51dff9b8ae640a5b2cc925b5ae57bf53646cd2ed29",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -26,8 +26,8 @@
         "recommended": "A",
         "provisional": "A",
         "status": "起草案（作者の裁定待ち。統合担当〔親〕へ返す。画面の差は受信の順が入れ替わった列でだけ出る）",
-        "ruling": "未裁定。作者への問いの案:「線状降水帯の報そのものの取消が届いたとき、取り消した記録を報ごとの場所に置く形（A）にしてよい？ A では、取消の後に、取り消した報より古い別の枝番の線状降水帯の報が遅れて届くと、その報のカードが出て鳴る（今、雨雪へ直した報を全体へ移した後に、Head の古い別の枝番の報が届くときと同じ動き）。B（線状降水帯の場所に置く）では、その報は捨てられるが、取消の後に同じ場所の新しい枝番の報が届き、その後で取り消した報の古い訂正が遅れて届くと、取り消したカードが戻って鳴る。」",
-        "reason": "場面（表 §2 の列 2・3、起草の子が写しで 3 つの形を走らせた値）。列 2: 04:48:30 線状降水帯直前 Y_a（EventID YJPNB202608270448_202608270448）→ 05:00 Y_a の取消 → 05:00:30 同じ親番の Y_b（Head 05:00）→ 05:01 Y_a の訂正（Control/DateTime 19:50:00Z、取消より古い版）。A は 05:01 の訂正を全体の取消の記憶と比べて stale で捨てる。B は 05:00:30 の Y_b が親番の取消の記憶を上書きするので、05:01 の訂正に比べる元が無く採られ、取り消した Y_a のカードが戻って鳴る（取り消した報が戻らないこと〔dot の I2〕を破る）。列 3: 05:00 の取消の後、05:00:30 に Head 04:30 の別の枝の報が初めて届く。A は空いた親番に入れて activated で鳴る。B は親番の取消の記憶（Head 04:48）より古いので stale。A の列 3 の動きは、今の main で Y_a を雨雪へ直して全体へ移した後（001 の N5）に、同じ Head 04:30 の別の枝の報が届く列と同じ（写しで確かめた）。どちらの列も、先に届いた報より古い報が後から届くときだけ起きる。推奨の理由: B は取り消した報そのものを画面に戻す。A は取り消されていない別の報を出すだけで、001 で作者が選んだ移すこと（P4-UBS-D-MOVE=A）の後と同じ動きになる"
+        "ruling": "未裁定。作者への問いの案:「線状降水帯の報そのものの取消が届いたとき、取り消した記録を報ごとの場所に置く形（A）にしてよい？ 比べの基準は、同じ電文が順どおりに届いたときの画面。A では、取消の後に、取り消した報より古い別の枝番の線状降水帯の報が遅れて届くと、その報のカードが出て鳴る（順どおりなら、その報は取り消した報に置き換わっていて、取消の後は 0 枚）。B（線状降水帯の場所に置く）では、取消の後に同じ場所の新しい枝番の報が届き、その後で取り消した報の古い訂正が遅れて届くと、取り消したカードが戻って鳴る（順どおりなら、新しい枝番の報の 1 枚）。どちらも、先に届くはずの電文が後から届くときだけ起きる。」",
+        "reason": "場面と基準（表 §2 の列 2・3 と、それぞれの基準の列。起草の子が写しで A・B・今の main の 3 つの形を走らせた値）。列 2: 04:48:30 線状降水帯直前 Y_a（EventID YJPNB202608270448_202608270448）→ 05:00 Y_a の取消 → 05:00:30 同じ親番の Y_b（Head 05:00）→ 05:01 Y_a の訂正（Control/DateTime 19:50:00Z、取消より古い版）。基準（訂正 → 取消 → Y_b の順）の最後の画面は Y_b の 1 枚。A は 05:01 の訂正を全体の取消の記憶と比べて stale で捨て、Y_b の 1 枚で基準と同じ。B は 05:00:30 の Y_b が親番の取消の記憶を上書きするので、05:01 の訂正に比べる元が無く採られ、取り消した Y_a のカードが戻って 2 枚になり鳴る（基準と違う。取り消した報が戻らないこと〔dot の I2〕を破る）。列 3: 05:00 の取消の後、05:00:30 に Head 04:30 の別の枝の報が初めて届く。基準（04:30 の報 → Y_a → 取消の順）では 04:30 の報は Y_a に置き換わり、取消の後は 0 枚。A は 04:30 の報を空いた親番に入れて 1 枚になり activated で鳴る（基準と違う）。B は親番の取消の記憶（Head 04:48）より古いので stale で 0 枚（基準と同じ）。写しで今の main を走らせた値では、Y_a を雨雪へ直して全体へ移した後（001 の N5）に同じ Head 04:30 の別の枝の報が届く列でも、その報が親番に入って鳴った（作者がこの動きを選んだという意味ではない）。推奨の理由: 基準と違うときに画面に出るものが、B は取り消した報そのもので、A は取り消されていない別の報"
       },
       {
         "id": "P4-UBS2-D-REMOVAL",
@@ -39,6 +39,17 @@
         "status": "統合担当の決め（起草、2026-12-03）",
         "ruling": "A（統合担当の起草）",
         "reason": "表示の変化の理由は配信の消えた一覧（p4-display-wire.types.ts:255〜:257 の DisplayRemovalItem の reason）に載る。D-SELF=A の「それまで取消を受けたカードの表示は今の消す形のまま」の今の形は C1 で、C1 は取消で外れた記録の理由を cancelled にする（:522 の 1 項目目、candidate.cancelled ? \"cancelled\"）。B では取り消したカードが置き換わったと配られる。無いと: 線状降水帯の報の取消だけ、消えた理由が replaced になる"
+      },
+      {
+        "id": "P4-UBS2-D-NOTICE-CAP",
+        "kind": "統合担当",
+        "A": "直さない。取消の intent も U-B のほかの intent と同じく、通知の容量（pending 128 件・131,072 byte）を越えたら A7 の選択順の後ろから外す",
+        "B": "取消の intent を A7 の順より先に残す（取消だけを容量の外し方の例外にする）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（起草、2026-12-03）",
+        "ruling": "A（統合担当の起草）",
+        "reason": "落ちる条件は、期限の過ぎていない U-B の pending が byte の上限の近くまで溜まっていることで、取消に限らず U-B の全部の通知に同じ規則が当たる（Q-NOTICE.capacity、spec §6.4 の A7 の順）。実配信の日ごとの同時の最大は 4 subject（P3-C12-EVICT-AFTER、p3-briefing-unit.json:403）。B は取消だけの例外を A7 に足すことになり、ほかの unit の A7 と形が分かれる。無いと（A を書かないと）: 列 4 の desktop の欠けが本契約の不具合に見える"
       }
     ],
     "questionResolutions": [
@@ -90,6 +101,13 @@
         "source": "P3-EXPIRY-FORM-001 の残存リスク (17)（p3-expiry-form.json:893、2026-10-25 作者の決定〔1 回だけ直し、NO-GO なら残存リスクで配送〕による、Q-EF-IMPL-1）",
         "closed": "(17) の場面（枝番つきの取消が全体に記憶を作り、親番の同じ報の記録が残ったまま、後の訂正で 2 枚）は、取消が親番の R を移して取り消すので起きない（表 §2 の列 1）。(17) の字は配送で「解消」と日付を付けて残す（AC08 (2)）",
         "remaining": "親番が別の枝の報で上書きされた後の取消（C3）の後に、取り消した報の新しい訂正が届くと、全体の訂正と親番の別の報のカードが 2 枚並ぶ（表 §2 の列 10）。どちらも別の報のカードで、001 の残存 (4)（同じ親番に線状降水帯のカードが 2 枚並ぶ）と同じ形"
+      },
+      {
+        "id": "Q-UBS2-REVIEW-PREP",
+        "status": "closed",
+        "source": "統合担当〔親〕の依頼 2026-12-03（確かめていない所を空にする、D-PLACE の基準、列 9 の見え方）",
+        "closed": "(1) R が見えず通知の証拠だけで鳴る場合は写しで走らせ、A で鳴った（表 §3） (2) 列 4 の desktop の欠けは通知の容量（AC03 (2)、D-NOTICE-CAP=A） (3) D-PLACE の問いと reason に、順どおりの基準の列と比べを足した（表 §2） (4) 列 9 の印は、今の Chrome の画面と端末が unconfirmed を読まないので画面に出ない（2026-12-03 の grep）",
+        "remaining": ""
       },
       {
         "id": "Q-UBS2-TESTS",
@@ -237,7 +255,7 @@
       },
       {
         "id": "P4-UBS2-AC02",
-        "requirement": "取消の記憶の置き場（P4-UBS2-D-PLACE=A の起草案、表 §2 の列 2・3）: 記憶は全体に置き、親番に置かない。取消の後に同じ親番へ別の枝の報が入っても、取り消した報の取消より古い版は全体の記憶と比べて stale で、カードに戻らず鳴らない（T02）。取消の後に届く、取り消した報より古い別の枝の報は空いた親番に入る（001 の N5 の移すことの後と同じ）。作者の裁定が B になったら、発注の前に本契約を改める",
+        "requirement": "取消の記憶の置き場（P4-UBS2-D-PLACE=A の起草案、表 §2 の列 2・3 と基準の列）: 記憶は全体に置き、親番に置かない。基準（同じ電文を順どおりに受けたときの最後の画面）と比べて、列 2 は同じ、列 3 は違う（表 §2 の下の比べ）。取消の後に同じ親番へ別の枝の報が入っても、取り消した報の取消より古い版は全体の記憶と比べて stale で、カードに戻らず鳴らない（T02）。取消の後に届く、取り消した報より古い別の枝の報は空いた親番に入る（001 の N5 の移すことの後と同じ）。作者の裁定が B になったら、発注の前に本契約を改める",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:563 «ce464ba89c900997»",
           "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
@@ -246,10 +264,15 @@
       },
       {
         "id": "P4-UBS2-AC03",
-        "requirement": "容量（001 の表 §0 の G5）: C2 は比べる元 R があるので :437 の found == null に当たらず退去しない。R を外して全体に記憶を置くので件数は変わらない（256 件で取消を受けても 256 件、診断 briefingCapacityEvicted なし、T03）。C3 は今どおり G5（記録の無い取消の記憶を置くために退去しうる）",
+        "requirement": "(1) 記録の容量（001 の表 §0 の G5）: C2 は比べる元 R があるので :437 の found == null に当たらず退去しない。R を外して全体に記憶を置くので件数は変わらない（256 件で取消を受けても 256 件、診断 briefingCapacityEvicted なし、T03）。C3 は今どおり G5（記録の無い取消の記憶を置くために退去しうる） (2) 通知の容量（P3-C12 の Q-NOTICE.capacity、p3-briefing-unit.json:327）: 取消の 2 つの intent（desktop の期限 180 秒、sound の期限 60 秒、:38）も、ほかの U-B の intent と同じく pending 128 件・131,072 byte（:33）の中で受ける。越えると A7 の選択順（期限→生成時刻→ID、:329）の後ろから外す（:345）ので、期限の一番遅い取消の desktop が先に落ち、なお越えれば sound も落ちる。落ちた分は診断 notificationCapacityEvicted。列 4 の写しでは 04:49 から 05:00 の間に期限処理を当てておらず、期限の過ぎた pending 107 件が byte の上限に効いて desktop だけが落ちた（sound は受けた）。05:00 の前に期限処理を当てると pending は 0 件になり、両方を受けた。直さない（P4-UBS2-D-NOTICE-CAP=A）",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:437 «fe71893e5f20d9c7»",
           "reconstruction/src/units/briefing/briefing-unit.ts:31 «a17c2482de520b10»",
+          "reconstruction/contracts/p3-briefing-unit.json:327 «c91ad3524e4d13f1»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:33 «e03057af8e6a011b»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:38 «25e9f619037a5045»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:329 «08f98511e99b6c36»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:345 «3ca3fb68716f5fad»",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md"
         ]
       },
@@ -266,7 +289,7 @@
       },
       {
         "id": "P4-UBS2-AC05",
-        "requirement": "C2 のほかの出口（表 §1 の C2 の行）: (1) R より古い版の取消は stale で state を変えない (2) 比べる時刻を欠く取消（Control/DateTime が空）は held で、R に未確認の印を置き（印の ReportRef の subject は親番、:407）、WARN requiredStructureMissing と印の差分を出す（P3-VM-D-MISSING=A の (1)、p3-version-material.json:39・:43、version.ts:102。差分は P3-HMU-AC01、p3-hold-mark-units.json:190）。同じ取消の再送は stale で差分なし。取り直しは noChange (3) 取消の記憶の期限（取消の報の ReportDateTime＋3 時間）を過ぎて届いた取消は 001 の N5 の G6 と同じ: R が見えなければ stale（:422）、見えれば R と pending を外し差分 [親番 R→null expired]、鳴らさない（:421） (4) dot の I12 の約束は、版の比べが duplicate と分けた受信に限る（Q-UBS2-I12、コードは変えない） (5) 取消の後の訂正: 取消より新しい雨雪の訂正は全体の記憶と比べて採り（カード 1 枚、T01）、線状のままの訂正は retarget（:570）で全体の記憶へ当たる（Q-UBS2-I1）",
+        "requirement": "C2 のほかの出口（表 §1 の C2 の行）: (1) R より古い版の取消は stale で state を変えない (2) 比べる時刻を欠く取消（Control/DateTime が空）は held で、R に未確認の印を置き（印の ReportRef の subject は親番、:407）、WARN requiredStructureMissing と印の差分を出す（P3-VM-D-MISSING=A の (1)、p3-version-material.json:39・:43、version.ts:102。差分は P3-HMU-AC01、p3-hold-mark-units.json:190）。同じ取消の再送は stale で差分なし。取り直しは noChange。印は配信の欄に載る（display-wire.ts:94・display-vocab.ts:69）が、今の Chrome の画面と端末は unconfirmed を読まないので、画面にはまだ出ない（表 §2 の下の段落） (3) 取消の記憶の期限（取消の報の ReportDateTime＋3 時間）を過ぎて届いた取消は 001 の N5 の G6 と同じ: R が見えなければ stale（:422）、見えれば R と pending を外し差分 [親番 R→null expired]、鳴らさない（:421） (4) dot の I12 の約束は、版の比べが duplicate と分けた受信に限る（Q-UBS2-I12、コードは変えない） (5) 取消の後の訂正: 取消より新しい雨雪の訂正は全体の記憶と比べて採り（カード 1 枚、T01）、線状のままの訂正は retarget（:570）で全体の記憶へ当たる（Q-UBS2-I1）",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:421 «a9466abd0ddd7d16»",
           "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
@@ -420,13 +443,13 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches の 3 件と表 reconstruction/contracts/p4-ub-snow-branch-002-tables.md を読む。D-SELF=A は確定。baseOid の割当の前に、D-PLACE（作者の裁定待ちの起草案）と D-REMOVAL（統合担当の起草）が確定していること",
+      "最初の作業: decisionBranches の 4 件と表 reconstruction/contracts/p4-ub-snow-branch-002-tables.md を読む。D-SELF=A は確定。baseOid の割当の前に、D-PLACE（作者の裁定待ちの起草案）と D-REMOVAL・D-NOTICE-CAP（統合担当の起草）が確定していること",
       "最小実装: 足す仕組みは無い。movedFrom（:561〜:564）の条件から取消を外し、:522 の移す元の外れの理由を取消のときだけ cancelled にする（無いと: 線状降水帯の報そのものの取消が記録に当たらない〔AC01〕、取り消したカードが置き換わったと配られる〔D-REMOVAL〕）。helper・定数・型・設定・export は足さない",
       "最小テスト: testMapping の 4 本（T01・T03・T04 は実不具合の再発防止、T02 は契約の境界）のほかに足さない。既存の試験で期待を変えるのは Q-UBS2-TESTS の P3-EF-T06 の :217〜:223 だけ。各テストの対応を 1 行で書く",
       "受信経路の計算量（AGENTS.md）: 取消 1 通に索引の引き 2 回（P4-UBS2-RES-01）",
       "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
       "旧築（src/）・test/fixtures・manifest・sequences.json を変えない",
-      "残存として成果物に書く: (1) 取消の後に、取り消した報より古い別の枝の線状降水帯の報が遅れて届くと、空いた親番に入って鳴る（D-PLACE=A、表 §2 の列 3。001 の N5 の後と同じ） (2) ヘルツの P2-a: 枝番の無い短時間大雪の報が、同じ字の親番の線状降水帯の記録を上書きする（Q-UBS2-P2A、表 §2 の列 11） (3) C3 の取消でも aliased の VPOA50 は released になり差分が出る（AC04、P3-C12-EVICT-AFTER の (c)） (4) 親番が別の枝の報で上書きされた後の取消（C3）の後の訂正は、別の報のカードとして並ぶ（Q-UBS2-17、表 §2 の列 10） (5) 本契約の前に保存した state に dot の I1 の 2 件が残っていれば、親番の記録は自分の期限まで残る（新築は未稼働） (6) 取消の後のカードの見せ方は今の消す形のまま（outOfScope）",
+      "残存として成果物に書く: (1) 取消の後に、取り消した報より古い別の枝の線状降水帯の報が遅れて届くと、空いた親番に入って鳴る（D-PLACE=A、表 §2 の列 3。001 の N5 の後と同じ） (2) ヘルツの P2-a: 枝番の無い短時間大雪の報が、同じ字の親番の線状降水帯の記録を上書きする（Q-UBS2-P2A、表 §2 の列 11） (3) C3 の取消でも aliased の VPOA50 は released になり差分が出る（AC04、P3-C12-EVICT-AFTER の (c)） (4) 親番が別の枝の報で上書きされた後の取消（C3）の後の訂正は、別の報のカードとして並ぶ（Q-UBS2-17、表 §2 の列 10） (5) 本契約の前に保存した state に dot の I1 の 2 件が残っていれば、親番の記録は自分の期限まで残る（新築は未稼働） (6) 取消の後のカードの見せ方は今の消す形のまま（outOfScope） (7) 通知の pending が 131,072 byte の近くまで溜まっているとき、取消の desktop の通知が先に落ちる（AC03 (2)、D-NOTICE-CAP=A。U-B のほかの通知と同じ規則）",
       "配送の手順（統合担当）: (1) AC08 の原文の改訂 (1)〜(4) (2) AC07 (3) の «» 1 本の付け直し (3) 改めた契約の meta.sha256 の取り直し (4) バックログの P4 の節に「取消の後のカードの見せ方（全種類のカード、Fable の親）」を 1 行足す（D-SELF=A） (5) 次に dot に頼むときの I9・I12 の字の案（Q-UBS2-I9・Q-UBS2-I12）をバックログの dot の項に写す"
     ],
     "unresolvedQuestions": [
