@@ -68,7 +68,7 @@ function parseBriefing(material: DecodedMaterial): ParseResult {
   if (eventIds.length !== 1 || eventId == null || !validEventId(eventId) || eventId.startsWith("_") || headType == null)
     return reject("identityInvalid");
   const prefix = eventId.split("_")[0];
-  // P3-EF-AC09 (1): VPOA50 は報ごと（EventID の全体）。VPBS50 の取消は情報タグを読まないので全体で当て、記録雨・短時間大雪の記録が無ければ記録の無い取消になる。
+  // P3-EF-AC09 (1): VPOA50 は報ごと（EventID の全体）。VPBS50 の取消は情報タグを読まないので全体で当て、全体に記録が無く親番に EventID の全体が同じ記録があれば、それを全体へ移して当てる（P4-UBS2-D-PLACE=A）。
   const whole = headType === "VPOA50" || infoRankOf(material.infoTypeRaw) === 3;
   const subject = `${material.operation}/${headType}/${whole ? eventId : prefix}`;
   // P3-EF-AC13 (5): Serial の欠け・形の外は空にして受ける（新旧に Serial を使わない、K7）。
