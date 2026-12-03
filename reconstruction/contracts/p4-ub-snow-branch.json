@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e7a7e9f056f7087befe1cdbe4defcb9a249cef69",
-    "sha256": "540f4cf2900c5ad57bc3f60fcbc1d564727c833252fc470fffacb98c901fa850",
+    "sha256": "48bdb1c5e4b1abc7f73ba28f819fe0f7a276b210809f54d403413ed5f5238fb9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -376,7 +376,7 @@
         "evidenceRefs": [
           "reconstruction/src/domains/briefing/briefing.ts:72 «ecda9005e1b051ee»",
           "reconstruction/test/expiry-form/expiry-form.test.ts:219 «4e67447cc50b74f8»",
-          "reconstruction/test/expiry-form/expiry-form.test.ts:222 «4354430bf38c961d»",
+          "reconstruction/test/expiry-form/expiry-form.test.ts:222 «6420e07cdcf91150»",
           "reconstruction/contracts/p4-ub-snow-branch-tables.md"
         ]
       },
