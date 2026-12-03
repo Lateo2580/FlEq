@@ -33,6 +33,11 @@ function twoReports(): BriefingUnitStep {
   const first = B.send(B.emptyState(), SNOW, R1028, at("2024-01-24T10:28:00+09:00"));
   return B.send(first.state, SNOW, R1223, at("2024-01-24T12:23:00+09:00"));
 }
+const Y_PARENT = "normal/VPBS50/YJPNB202608270448", Y_WHOLE = "normal/VPBS50/YJPNB202608270448_202608270448";
+const toSnow = (time: string) => (xml: string) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")
+  .replace("<DateTime>2026-08-26T19:48:41Z</DateTime>", `<DateTime>${time}</DateTime>`).replace("<Condition>線状降水帯直前</Condition>", "<Condition>短時間大雪</Condition>");
+const receiveY = (state: BriefingUnitState, transform: (xml: string) => string, now: number, basis: WallBasis = "verified") =>
+  reduceBriefingUnit(state, { kind: "receive", material: B.decodeFixture(Y, transform), clock: B.clock(now), basis });
 
 describe("P4-UB-SNOW-BRANCH-001 short snow reports are one subject per report", () => {
   // acceptance: P4-UBS-T01（AC01・AC05 (2)）。
@@ -87,11 +92,6 @@ describe("P4-UB-SNOW-BRANCH-001 short snow reports are one subject per report", 
     });
   }
 
-  const Y_PARENT = "normal/VPBS50/YJPNB202608270448", Y_WHOLE = "normal/VPBS50/YJPNB202608270448_202608270448";
-  const toSnow = (time: string) => (xml: string) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")
-    .replace("<DateTime>2026-08-26T19:48:41Z</DateTime>", `<DateTime>${time}</DateTime>`).replace("<Condition>線状降水帯直前</Condition>", "<Condition>短時間大雪</Condition>");
-  const receiveY = (state: BriefingUnitState, transform: (xml: string) => string, now: number, basis: WallBasis = "verified") =>
-    reduceBriefingUnit(state, { kind: "receive", material: B.decodeFixture(Y, transform), clock: B.clock(now), basis });
   it("P4-UBS-T03 contractBoundary / AC03 (4): a late move withdraws the parent and its pending, and the moved record follows the clock basis", () => {
     const seen = (["verified", "awaiting", "unverified"] as const).map((basis) => {
       const first = receiveY(B.emptyState(), (xml) => xml, at("2026-08-27T06:58:00+09:00"), basis);
@@ -184,5 +184,51 @@ describe("P4-UB-SNOW-BRANCH-001 short snow reports are one subject per report", 
       await h.settle();
     }
     expect([branch().map((item) => item.id).sort(), branch().map((item) => item.disposition)]).toEqual([[...ids].sort(), ["pending", "pending"]]);
+  });
+});
+
+describe("P4-UB-SNOW-BRANCH-002 a cancel of the report itself reaches its record in the parent subject", () => {
+  const K1 = "phase6b_VPBS50_KJPTK202608221709_202608221709", OA = "phase6b_VPOA50_JPTK202608221709_202608221709";
+  const cancelY = (control: string) => pipe((xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>"), B.control(control));
+  const first = () => receiveY(B.emptyState(), (xml) => xml, at("2026-08-27T04:48:30+09:00"));
+  // regression: P4-UBS2-T01（dot の I1、cancelSplit）。
+  it("P4-UBS2-T01 regression / AC01: the cancel moves the parent record to the whole subject, and a newer correction keeps one card", () => {
+    const cancelled = receiveY(first().state, cancelY("2026-08-26T19:58:00Z"), at("2026-08-27T05:00:00+09:00"));
+    const fixed = receiveY(cancelled.state, toSnow("2026-08-26T20:00:00Z"), at("2026-08-27T05:01:00+09:00"));
+    const pending = cancelled.state.intents.map((item) => [item.subject, item.transition, item.channel, (JSON.parse(item.id) as string[])[2]]);
+    expect([records(cancelled.state), changes(cancelled), notices(cancelled), pending, records(fixed.state), shownSubjects(fixed.state)]).toEqual([
+      [[Y_WHOLE, "cancelled"]], [[Y_PARENT, "before", "cancelled"]], ["desktop:cancel:cancelled", "sound:cancel:cancelled"],
+      [[Y_WHOLE, "cancelled", "desktop", "YJPNB202608270448_202608270448"], [Y_WHOLE, "cancelled", "sound", "YJPNB202608270448_202608270448"]],
+      [[Y_WHOLE, "active"]], [Y_WHOLE]]);
+  });
+  // contractBoundary: P4-UBS2-T02（P4-UBS2-D-PLACE=A）。
+  it("P4-UBS2-T02 contractBoundary / AC02: after another branch fills the parent, a correction older than the cancel stays stale", () => {
+    const cancelled = receiveY(first().state, cancelY("2026-08-26T19:58:00Z"), at("2026-08-27T05:00:00+09:00"));
+    const other = receiveY(cancelled.state, pipe(B.eventId("YJPNB202608270448_202608270500"), B.retime("2026-08-27T05:00:00+09:00")), at("2026-08-27T05:00:30+09:00"));
+    const late = receiveY(other.state, toSnow("2026-08-26T19:50:00Z"), at("2026-08-27T05:01:00+09:00"));
+    expect([outcome(late), late.intents, shownSubjects(late.state), late.state.currents.flatMap((item) => item.subject === Y_PARENT && "eventId" in item ? [item.eventId] : [])])
+      .toEqual([["stale"], [], [Y_PARENT], ["YJPNB202608270448_202608270500"]]);
+  });
+  // regression: P4-UBS2-T03（dot の I9、capacityC2）。
+  it("P4-UBS2-T03 regression / AC03: at 256 records the cancel evicts nothing", () => {
+    let full = first().state;
+    for (let index = 0; index < 255; index += 1) {
+      full = B.send(full, SNOW, pipe(B.eventId(`JPOD${100_000 + index}_202608270448`), B.retime("2026-08-27T04:48:00+09:00")), at("2026-08-27T04:49:00+09:00")).state;
+    }
+    const cancelled = receiveY(full, cancelY("2026-08-26T19:58:00Z"), at("2026-08-27T05:00:00+09:00"));
+    expect([cancelled.state.currents.length, cancelled.diagnostics.some((item) => item.reason === "briefingCapacityEvicted"),
+      records(cancelled.state).filter(([subject]) => subject.startsWith(Y_PARENT))]).toEqual([256, false, [[Y_WHOLE, "cancelled"]]]);
+  });
+  // regression: P4-UBS2-T04（ヘルツ 01a234e1 の P2-b）。
+  it("P4-UBS2-T04 regression / AC04: the cancel of a linear K report cancels it before the aliased VPOA50 is released", () => {
+    const linear = B.send(B.emptyState(), K1, (xml) => xml.replace("<Condition>記録雨</Condition>", "<Condition>線状降水帯直前</Condition>"), at("2026-08-22T17:09:01+09:00"));
+    const aliased = B.send(linear.state, OA, undefined, at("2026-08-22T17:09:02+09:00"));
+    const cancelled = B.send(aliased.state, K1, cancelY("2026-08-22T08:20:00Z"), at("2026-08-22T17:29:00+09:00"));
+    expect([records(aliased.state), shownSubjects(aliased.state), records(cancelled.state), shownSubjects(cancelled.state), changes(cancelled), notices(cancelled)]).toEqual([
+      [["normal/VPBS50/KJPTK202608221709", "active"], ["normal/VPOA50/JPTK202608221709_202608221709", "aliased"]], ["normal/VPBS50/KJPTK202608221709"],
+      [["normal/VPOA50/JPTK202608221709_202608221709", "released"], ["normal/VPBS50/KJPTK202608221709_202608221709", "cancelled"]],
+      ["normal/VPOA50/JPTK202608221709_202608221709"],
+      [["normal/VPBS50/KJPTK202608221709", "before", "cancelled"], ["normal/VPOA50/JPTK202608221709_202608221709", null, "after"]],
+      ["desktop:cancel:cancelled", "sound:cancel:cancelled"]]);
   });
 });

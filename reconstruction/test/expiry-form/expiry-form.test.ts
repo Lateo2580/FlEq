@@ -214,13 +214,13 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
     expect([cancelK.decisions[0].subject, cancelK.state.currents.find((item) => item.subject === SERIES_K)?.effective,
       cancelK.state.currents.filter((item) => item.headType === "VPBS50").length, cancelK.intents.map((item) => item.transition)])
       .toEqual([SERIES_K, "cancelled", 1, ["cancelled", "cancelled"]]);
-    // 実不具合（契約適合レビュー）: 線状降水帯の系列の記録は、最後の報の EventID の全体の取消でも系列へ当たらず、記録の無い取消で鳴らない（H19）。
+    // 契約境界（P4-UBS2-D-PLACE=A、002 の表 C2）: 線状降水帯の系列の記録は、その報の EventID の全体の取消で全体の subject へ移って取り消され、取消を鳴らす（H19）。
     const yjpnb = B.send(B.emptyState(), "VPBS50_YJPNB202608270448").state;
     const branchCancel = B.send(yjpnb, "synthetic_VPBS50_KJPTK_cancel", (xml) => xml.replace(/<EventID>[^<]*<\/EventID>/,
       "<EventID>YJPNB202608270448_202608270448</EventID>").replace("<DateTime>2026-08-22T08:29:46Z</DateTime>", "<DateTime>2026-08-26T19:58:00Z</DateTime>")
       .replaceAll("2026-08-22T17:27:00+09:00", "2026-08-27T04:48:00+09:00"), at("2026-08-27T05:00:00+09:00"));
-    expect([branchCancel.state.currents.find((item) => item.subject === "normal/VPBS50/YJPNB202608270448")?.effective, branchCancel.intents])
-      .toEqual(["active", []]);
+    expect([branchCancel.state.currents.map((item) => [item.subject, item.effective]), branchCancel.intents.map((item) => item.transition)])
+      .toEqual([[["normal/VPBS50/YJPNB202608270448_202608270448", "cancelled"]], ["cancelled", "cancelled"]]);
     // 契約境界（P4-UBS-D-FORWARD=A）: 全体の記録を線状降水帯へ直す訂正は全体の subject のまま直し、取消はその記録に当たって鳴る。
     const relinear = B.send(inherited, K1, (xml) => linearK(fixK(xml)).replace("<DateTime>2026-08-22T08:10:31Z</DateTime>",
       "<DateTime>2026-08-22T08:11:31Z</DateTime>"), B0 + 4_000).state;

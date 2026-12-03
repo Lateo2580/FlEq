@@ -519,7 +519,7 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
   // 自分の記録は印を足した後の state の記録（表示の変化の after を state に揃える）。
   const ownAfter = settled === currents ? next : settled[indexOf(settled).subjects.get(subject) ?? -1] ?? next;
   const settle = (value: BriefingCurrent | null) => value == null ? null : after.get(value) ?? value;
-  const touched: Change[] = [[from == null ? existing : null, ownAfter, candidate.cancelled ? "cancelled" : ownAfter.effective === "replaced" || ownAfter.effective === "aliased" ? "replaced" : undefined], ...[...edits].filter(([at]) => at !== own).map(([at, value]): Change => [values[at], settle(value), "replaced"])]; // ほかの記録の作用で外れるのは置換・alias だけ（表 §1.2 の U-B）
+  const touched: Change[] = [[from == null ? existing : null, ownAfter, candidate.cancelled ? "cancelled" : ownAfter.effective === "replaced" || ownAfter.effective === "aliased" ? "replaced" : undefined], ...[...edits].filter(([at]) => at !== own).map(([at, value]): Change => [values[at], settle(value), candidate.cancelled && at === from?.at ? "cancelled" : "replaced"])]; // ほかの記録の作用で外れるのは置換・alias と、取消で移す元の記録（取り消したカードを置換と配らない、P4-UBS2-D-REMOVAL=A。表 §1.2 の U-B）
   const editedValues = new Set(edits.values());
   const stripped: Change[] = [...after].filter(([item]) => item.subject !== subject && !editedValues.has(item));
   const shownChange = ([before, value]: Change) => visible(before) !== visible(value) || visible(before) && changed(before, value).length !== 0;
@@ -555,11 +555,11 @@ function receive(state: BriefingUnitState, input: Extract<BriefingInput, { kind:
     parsed.diagnostics);
 }
 
-// P4-UBS-D-MOVE=A（表 N5）: 取消でない雨雪の報（記録雨・短時間大雪、系列が EventID の全体）で、全体の記録が無く、親番に同じ EventID の
-// 全体の記録があれば、その記録を移す元にする（無いと親番の次の報が訂正した報の記録を上書きし、同じ報の再送が別のカードになって鳴る）。
-// 全体の記録が無いので、reportAt が返すのは親番の記録だけ。取消は親番へ当てない（H19、表 §2 の C2）。
+// P4-UBS-D-MOVE=A（表 N5）・P4-UBS2-D-PLACE=A（002 の表 C2）: 雨雪の報（記録雨・短時間大雪）と取消（どちらも系列が EventID の全体）で、全体の記録が無く、親番に同じ EventID の
+// 全体の記録があれば、その記録を移す元にする（無いと親番の次の報が訂正した報の記録を上書きし、同じ報の再送が別のカードになって鳴る。取消では報そのものの取消が記録に当たらず鳴らない、H19）。
+// 全体の記録が無いので、reportAt が返すのは親番の記録だけ。取消の記憶は全体に置き、親番の記録は同じ受理で外す。
 function movedFrom(candidate: BriefingCandidate, values: readonly BriefingCurrent[]): ReturnType<typeof recordAt> {
-  if (candidate.headType !== "VPBS50" || candidate.cancelled || candidate.series !== candidate.eventId) return null;
+  if (candidate.headType !== "VPBS50" || candidate.series !== candidate.eventId) return null;
   return recordAt(values, candidate.subject) == null ? reportAt(values, candidate.operation, candidate.eventId) : null;
 }
 // P3-EF-AC09 (1)・P4-UBS-D-FORWARD=A: 訂正で情報タグの組が替わっても記録を 2 枚にしない（無いと元の記録が残って 2 枚になる）。親番の報は、
