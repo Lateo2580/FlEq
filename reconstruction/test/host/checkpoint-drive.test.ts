@@ -80,7 +80,12 @@ async function unsavedRoot(ids: number, checkpointFileSystem = nodeCheckpointFil
 // for 1,000 IDs. Since X4 the only correlation is the one a grant builds from the owner's ledger: it does no per-ID search.
 it("P2-A10-T06 regression / AC12: building a 1,000-ID save correlation does no per-ID array search", async () => {
   const ids = 1_000;
-  const { h, root } = await unsavedRoot(ids);
+  // U-W は入力ごとにすぐ保存するので、open を失敗させないと 1,000 世代が保存済みになり、測る tick が相関を作らない（実 fsync 1,000 回で CI 13.7 秒）。
+  const files = nodeCheckpointFileSystem(), open = { fail: true };
+  const { h, root, now } = await unsavedRoot(ids, { ...files, async open(path) { if (open.fail) throw new Error("injected open failure"); return files.open(path); } });
+  expect(root.state.mirror["U-W"].persistence.savedGeneration ?? 0).toBe(0);
+  open.fail = false;
+  now.monotonicMs = root.checkpoint.retryAfter("U-W")!;
   // Counts the built-in array searches only; a hand-written nested loop would not show here.
   const searches = (["includes", "indexOf", "lastIndexOf", "find", "findIndex"] as const)
     .map((name) => vi.spyOn(Array.prototype, name));
