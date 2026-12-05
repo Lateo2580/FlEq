@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "34584be21481cc475a1cc7bc111d406b382b5c7c",
-    "sha256": "fe275b276fb5354113080b8eef8729756952ee218163dc56000234b40da6a66b",
+    "sha256": "571292dc188efe3ee59a3f3ec4e620adbbf54e1df800037d0445e3b0aa247633",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -477,7 +477,7 @@
           "reconstruction/contracts/p4-display-wire.types.ts:78 «50dbf77c099f2393»",
           "test/fixtures/32-35_01_03_100514_VXSE53.xml:11 «dbf100d57941cfda»",
           "test/fixtures/32-35_01_03_100514_VXSE53.xml:4 «77a3719f38178b04»",
-          "docs/specs/reconstruction-display-design.md:730 «a388433d057f118c»"
+          "docs/specs/reconstruction-display-design.md:730 «2a88e51e5aaf9b1e»"
         ]
       },
       {
@@ -498,8 +498,8 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:464 «3ff1da2e6c71fe59»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1608 «f045c0cb40db8f72»",
           "test/fixtures/32-39_05_12_100915_VXSE53.xml:15 «ebacc8bbf4214cf0»",
-          "docs/specs/reconstruction-display-design.md:729 «667f8aaa15e97dda»",
-          "docs/specs/reconstruction-display-design.md:738 «987407d687072115»",
+          "docs/specs/reconstruction-display-design.md:729 «94174239b35b1ea2»",
+          "docs/specs/reconstruction-display-design.md:738 «73103b5f5d62172b»",
           "docs/specs/reconstruction-p0-contracts.md:3045 «c6d2c2b60f7ef757»",
           "reconstruction/src/units/seismic/seismic-unit.ts:410 «62720b11a8c3c644»",
           "reconstruction/src/units/seismic/seismic-unit.ts:414 «bc1f62e0cfa913d5»"
@@ -552,8 +552,8 @@
           "reconstruction/src/view-projector/display-wire.ts:505 «5cec378faf7c69df»",
           "reconstruction/contracts/p4-display-wire.types.ts:81 «7a189a5c1e0cc411»",
           "reconstruction/src/domains/seismic/seismic.ts:46 «1910cdb7fc0519c9»",
-          "docs/specs/reconstruction-display-design.md:740 «7d2e1b5c5b845644»",
-          "docs/specs/reconstruction-display-design.md:741 «1799a2e78f2c5633»"
+          "docs/specs/reconstruction-display-design.md:740 «cb03fff552f054f5»",
+          "docs/specs/reconstruction-display-design.md:741 «e427035fef200b0a»"
         ]
       },
       {

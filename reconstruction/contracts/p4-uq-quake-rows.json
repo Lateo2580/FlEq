@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "5b0e8f150022ad535342396c1373b60c5211bbee5bf6a9780012c88f7ab26be5",
+    "sha256": "42814881e3a58d44510540180b807079b12c7aab7258a12c73e88caa4989dcab",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -385,7 +385,7 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:481 «4550283ee0f91bf6»",
           "reconstruction/src/view-projector/display-wire.ts:501 «eb38d1c0e94f1e18»",
           "docs/specs/reconstruction-display-design.md:300 «24baa1a2806b4277»",
-          "docs/specs/reconstruction-display-design.md:693 «eaaaabdb902b0891»"
+          "docs/specs/reconstruction-display-design.md:693 «2e26203978b4ae14»"
         ]
       },
       {
