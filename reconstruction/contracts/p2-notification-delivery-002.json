@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "c7b721040d751f0009a04e32a7bbd59e46949c524f4f853294f9f1e1ec778500",
+    "sha256": "78e23fa1340e981e6ef74d0addfd2b6465d04eefb02ca94a9f073c295874cade",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -23,12 +23,12 @@
         "kind": "統合担当",
         "A": "B の timer を張る所を、lower の確かめ（real-backend.test.ts:199〜:205）の後、A の受理（:206 の await accept(row.reports[0])）の直前へ移す。遅れの式は今と同じ max(0, M0＋offsetMs − 今の monotonic)（:192）で、offsetMs は 10 のまま（:37）。今の製品では張る時に M0＋10 を過ぎているので遅れは 0 になり、B の受理は A の受理が始まった後になる。下調べ（2026-12-07 01:4x、偽の backend、10 回）では A の受理 M0＋18〜29 ms、B の受理は A の 6〜11 ms 後。この 6〜11 ms は観測の値で、条文の値ではない",
         "B": "A の受理（await accept(A)）が終わってから 10 ms 後に B を受理する",
-        "C": "B を M0＋10 ms のまま残し、lower の spawn を tick の dispatch の中に戻す（製品の変更。P3-NL-AC06 の『adapter は owner が予約を採った返事の後に起動する』を覆す）",
+        "C": "B を M0＋10 ms のまま残し、lower の spawn を tick の dispatch の中に戻す（製品の変更。C3a〔P3-EXECUTION-SPLIT-001、271db561〕で入った、adapter は owner が予約を採った返事の後に起動する順〔composition-root.ts:1281 のコメント〕を覆す）",
         "recommended": "A",
         "provisional": "A",
         "status": "起草案（統合担当、2026-12-07）",
         "ruling": "未（統合担当が起草レビューの後に決める）",
-        "reason": "今の製品では lower の adapter は owner が予約を採った返事の後に起動する（composition-root.ts:1281〜:1283、P3-NL-AC06、271db561 2026-10-06）。tick から lower の spawn まで約 20〜25 ms かかり（下調べ）、本物の Mac の記録でも往復の後の版の AC07 T2（2026-11-14、Mac mini、reconstruction/test/final-gate/evidence/ac07-t2-macos.detail.json）で lower の spawn は M0＋28.0 ms・28.9 ms。この間に B（M0＋10 ms）が来ると上位の群が選ばれ、lower の予約は捨てられる（:1264・:1277）。このため 001 の C2 の『offset=0ms の同一 dispatch で lower2件を spawn した直後、close を採用する前に A を受理。offset=10ms で B を受理』（p2-notification-delivery.json:172）の 2 つは今の製品では両方は満たせない。往復の前の版の記録（c2-macos.detail.json〔2026-09-23、bd08bb33〕の lower の spawn は M0＋4.4・5.4 ms、c2-macos-r31-observed.detail.json は 7.1・8.1 ms）では B より前に lower が spawn していた。A は下調べで 10 回とも pass した形。B の案は 1 回も走らせていない（A の受理の settle を待つので B が A の spawn の後になり、同群の順と R32 の判定は変わらない見込みだが、確かめていない）。C は製品の順を変える別の仕事で、本契約の範囲の外。C2 が確かめる同群の順（A→B）・A の受理の時に lower 2 件が close 未観測・R32 の判定は A でも残る"
+        "reason": "今の製品では lower の adapter は owner が予約を採った返事の後に起動する（composition-root.ts:1281〜:1283。この順は C3a〔P3-EXECUTION-SPLIT-001〕の 271db561〔2026-10-06〕で入った。:1282 の P3-NL-AC06 (1) は予約が lastAttempt started を owner に採らせる決まり）。tick から lower の spawn まで約 20〜25 ms かかり（下調べ）、本物の Mac の記録でも往復の後の版の AC07 T2（2026-11-14、Mac mini、reconstruction/test/final-gate/evidence/ac07-t2-macos.detail.json）で lower の spawn は M0＋28.0 ms・28.9 ms。この間に B（M0＋10 ms）が来ると上位の群が選ばれ、lower の予約は試行のある側の :1277 で捨てられる（:1265〜:1266 のコメントの『上位群・別の intent の選択は下の attempt のある側で捨てる』）。このため 001 の C2 の『offset=0ms の同一 dispatch で lower2件を spawn した直後、close を採用する前に A を受理。offset=10ms で B を受理』（p2-notification-delivery.json:172）の 2 つは今の製品では両方は満たせない。往復の前の版の記録（c2-macos.detail.json〔2026-09-23、bd08bb33〕の lower の spawn は M0＋4.4・5.4 ms、c2-macos-r31-observed.detail.json は 7.1・8.1 ms）では B より前に lower が spawn していた。A は下調べで 10 回とも pass した形。B の案は 1 回も走らせていない（A の受理の settle を待つので B が A の spawn の後になり、同群の順と R32 の判定は変わらない見込みだが、確かめていない）。C は製品の順を変える別の仕事で、本契約の範囲の外。C2 が確かめる同群の順（A→B）・A の受理の時に lower 2 件が close 未観測・R32 の判定は A でも残る"
       },
       {
         "id": "P2-ND2-D-GUARD",
@@ -55,7 +55,7 @@
       {
         "id": "P2-ND2-D-FAKE",
         "kind": "統合担当",
-        "A": "偽の backend は repo に足さない。実装担当は使い捨ての写しの木（作業の木を reconstruction/.dr-tmp/ の中へ cp -c・cp -cR で写した木）の写しの real-backend.test.ts の vi.mock（:23〜:26）の中で /usr/bin/osascript を sleep 0.08、/usr/bin/afplay を sleep 1.6 に替えて、FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos -t 'C2 macOS' を走らせる（P3-FINAL-GATE-001 の発注 2b の確かめと同じ形、p3-final-gate.json:1086）",
+        "A": "偽の backend は repo に足さない。実装担当は使い捨ての写しの木（作業の木を reconstruction/.dr-tmp/ の中へ cp -c・cp -cR で写した木）の中で、/usr/bin/osascript を sleep 0.08、/usr/bin/afplay を sleep 1.6 に替えて（替える所は AC05）、FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos -t 'C2 macOS' を走らせる（P3-FINAL-GATE-001 の発注 2b の確かめと同じ形、p3-final-gate.json:1086）",
         "B": "real-backend.test.ts に env の門（例 FLEQ_A7_C2_FAKE=1）で偽の backend に替える口を足す",
         "C": "B の口を既定のゲート（CI を含む）で毎回走らせる",
         "recommended": "A",
@@ -81,7 +81,7 @@
         "id": "Q-ND2-SURVEY",
         "status": "closed",
         "source": "下調べ（2026-12-07 01:4x、別の子、main 7ab3a007。偽の backend は setupFiles で osascript を sleep 0.08、afplay を sleep 1.6 に替えた。FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos、-t C2）。本契約の起草の子は走らせていない",
-        "closed": "(1) 今の main で 10 回中 10 回 blocked（lower real close not confirmed）。B の受理 M0＋8〜14 ms、A の受理 M0＋26〜58 ms。最初に spawn されるのは毎回 B の U-E の試行（M0＋25〜48 ms）で、U-W:lower-*:1 は 10 回とも spawn されない。lowerAttemptIdsAtA に毎回 B の U-E の 2 件 (2) 取り違えの経路: :191 の B の timer が :197 の settle の間に発火し、:199 で running の channel を unit を見ずに拾い、B の U-E の試行を lower として扱い、:77 の判定が blocked (3) lower がそもそも起動しない経路: composition-root.ts:1281〜:1283 で adapter は owner が予約を採った返事の後に起動する。その間に B が来ると上位の群が選ばれ、lower の予約は捨てられる（:1264・:1277） (4) 直し方の結果: P2-ND2-D-BTIME の A で 10/10 pass（A の受理 M0＋18〜29 ms、B は A の 6〜11 ms 後、lower 2 件は U-W で停止 6〜11 ms）。P2-ND2-D-GUARD の A だけでは理由が『required lower handles were not spawned…』に正しくなるだけ。P2-ND2-D-BTIME の A と P2-ND2-D-INTENTS の A を合わせて 5/5 pass (5) 走らせると evidence/c2-macos.detail.json が上書きされる（試験の副作用、:105〜:106 の save）",
+        "closed": "(1) 今の main で 10 回中 10 回 blocked（lower real close not confirmed）。B の受理 M0＋8〜14 ms、A の受理 M0＋26〜58 ms。最初に spawn されるのは毎回 B の U-E の試行（M0＋25〜48 ms）で、U-W:lower-*:1 は 10 回とも spawn されない。lowerAttemptIdsAtA に毎回 B の U-E の 2 件 (2) 取り違えの経路: :191 の B の timer が :197 の settle の間に発火し、:199 で running の channel を unit を見ずに拾い、B の U-E の試行を lower として扱い、:77 の判定が blocked (3) lower がそもそも起動しない経路: composition-root.ts:1281〜:1283 で adapter は owner が予約を採った返事の後に起動する。その間に B が来ると上位の群が選ばれ、lower の予約は捨てられる（下調べの番号は :1264。起草の照らしでは、上位群の選択で捨てるのは試行のある側の :1277） (4) 直し方の結果: P2-ND2-D-BTIME の A で 10/10 pass（A の受理 M0＋18〜29 ms、B は A の 6〜11 ms 後、lower 2 件は U-W で停止 6〜11 ms）。P2-ND2-D-GUARD の A だけでは理由が『required lower handles were not spawned…』に正しくなるだけ。P2-ND2-D-BTIME の A と P2-ND2-D-INTENTS の A を合わせて 5/5 pass (5) 走らせると evidence/c2-macos.detail.json が上書きされる（試験の副作用、:105〜:106 の save）",
         "remaining": "本契約の実装担当が写しの木で同じ確かめを繰り返す（AC05）。本物の Mac・Pi での取り直しは AC06 の (4)",
         "reason": "起草の前提の事実（統合担当の決めの根拠）"
       },
@@ -141,6 +141,7 @@
     "integrationContractIds": [],
     "dependsOnContractIds": [
       "P2-NOTIFICATION-DELIVERY-001",
+      "P3-EXECUTION-SPLIT-001",
       "P3-NOTICE-LEDGER-001",
       "P3-FINAL-GATE-001"
     ],
@@ -232,7 +233,7 @@
       },
       {
         "id": "P2-ND2-AC05",
-        "requirement": "偽の backend での確かめ（P2-ND2-D-FAKE の A、実装担当）: 作業の木を reconstruction/.dr-tmp/ の中へ cp -c・cp -cR で写した使い捨ての木で、写しの real-backend.test.ts の vi.mock（:23〜:26）の中の spawn を、executable が /usr/bin/osascript なら sleep 0.08、/usr/bin/afplay なら sleep 1.6 を起こす形に替え（ほかの executable は今のまま）、FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos で -t 'C2 macOS' を走らせる（macOS の機械で。写しの木の外の evidence は書かない）。(1) 直した後: 5 回走らせて 5 回とも rc 0、写しの c2-macos.detail.json が status pass、lowerAttemptIdsAtA が U-W:lower-desktop:1 と U-W:lower-sound:1、generation の marker で A の clock ＜ B の clock。各回の A・B の受理と lower の spawn の M0 からの ms を成果物に書く (2) 歯の確かめ: 同じ写しで B の timer の loop を元の位置（:190〜:192）に戻すと、blocked で reason が『required lower handles were not spawned and close-unobserved at A』になる（AC02 の後。直す前の main では『lower real close not confirmed』、Q-ND2-SURVEY） (3) 写しの木は終わったら消す。写しでない木の evidence は変えない（AC04 の (4)）",
+        "requirement": "偽の backend での確かめ（P2-ND2-D-FAKE の A、実装担当）: 作業の木を reconstruction/.dr-tmp/ の中へ cp -c・cp -cR で写した使い捨ての木で、spawn の executable が /usr/bin/osascript なら sleep 0.08、/usr/bin/afplay なら sleep 1.6 を起こす形に替え（ほかの executable は今のまま）、FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos で -t 'C2 macOS' を走らせる（macOS の機械で。写しの木の外の evidence は書かない）。替え方は、写しの real-backend.test.ts の vi.mock（:23〜:26）の中で替える形（発注 2b の確かめの形、sleep 2 で走った）か、写しの木だけの vitest の setupFiles で替える形（下調べの形、この値で走った）のどちらでもよい。発注 2b の形にこの値を当てた組は起草の時点で走らせていない。(1) 直した後: 5 回走らせて 5 回とも rc 0、写しの c2-macos.detail.json が status pass、lowerAttemptIdsAtA が U-W:lower-desktop:1 と U-W:lower-sound:1、generation の marker で A の clock ＜ B の clock。各回の A・B の受理と lower の spawn の M0 からの ms を成果物に書く (2) 歯の確かめ: 同じ写しで B の timer の loop を元の位置（:190〜:192）に戻すと、blocked で reason が『required lower handles were not spawned and close-unobserved at A』になる（AC02 の後。直す前の main では『lower real close not confirmed』、Q-ND2-SURVEY） (3) 写しの木は終わったら消す。写しでない木の evidence は変えない（AC04 の (4)）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-final-gate.json:1086 «e8a5107d31ad54ea»",
           "reconstruction/contracts/p2-notification-delivery.json:187 «28745a33a169ff7c»"
@@ -240,7 +241,7 @@
       },
       {
         "id": "P2-ND2-AC06",
-        "requirement": "配送（統合担当）: (0) baseOid を付け、本契約の sha256 を取り直す (1) 原文の改訂（行を足さない。実装担当は他の契約の本文を編集しない）: p2-notification-delivery.json の P2-A7-E21-LOAD-v1 の C2 の offsets（:172）の『offset=0msの同一dispatchでlower2件をspawnした直後、closeを採用する前にAを受理。offset=10msでBを受理。』を、『offset=0ms の tick で lower2件の予約を出し、owner の採用の返事の後に spawn した後（P3-NL-AC06）、close を採用する前に A を受理。B は A の受理の直前に timer を張り、offset=10ms と今の時刻の遅い方で受理する（今の製品では A の受理の後。competition〔:160〕の B の offset=10ms は C2 ではこの順で読む。P2-NOTIFICATION-DELIVERY-002 の P2-ND2-D-BTIME）』の意味に改める。:158 と :160 は C1・R33 と共有するので改めない (2) p3-final-gate.json の P3-FG-T05 の behavior（:995）の『M0 の同じ dispatch で lower の 2 件を spawn した直後』を、owner の採用の返事の後に spawn した後、の意味に改める（T2 の試験の動きは変わらない。同じ行の『C2 の判定は変えない』『照合は T2 の行だけ』は本契約の後も成り立つ。judgeCompetition と (5) の照合を変えないため） (3) 改訂で中身の変わる :172・:995 を引く «»（本契約の AC01・AC06 の分を含む。他の契約で :172 を «» で引くものは起草の時点で 0。:995 は p3-heat-sound-normal.json:183・p4-persona-walk-tools.json:395・:455 の 3 本が引くので付け直す）と、本契約が引く real-backend.test.ts の行のうち実装で中身か位置の変わった行の «» を付け直し、改訂した契約の sha256 を取り直す (4) 本物の取り直し（P2-ND2-D-RECORD）: 作者の在席の時に macOS の C2 を Mac mini で 1 回（p2-notification-delivery.json:187 の command。Terminal.app から起こし、FLEQ_C22_AC07 を unset する）、Pi の C2 を次の Pi の窓で 1 回走らせ、c2-<os>.json・c2-<os>.detail.json を往復の後の版の記録に書き換えて commit する。lower の spawn・A・B の受理の M0 からの ms を記録に残す。blocked・fail なら書き換えた記録のまま理由を作者に報告し、成功に数えない (5) やりたいことリストの該当の項を完了へ送る",
+        "requirement": "配送（統合担当）: (0) baseOid を付け、本契約の sha256 を取り直す (1) 原文の改訂（行を足さない。実装担当は他の契約の本文を編集しない）: p2-notification-delivery.json の P2-A7-E21-LOAD-v1 の C2 の offsets（:172）の『offset=0msの同一dispatchでlower2件をspawnした直後、closeを採用する前にAを受理。offset=10msでBを受理。』を、『offset=0ms の tick で lower2件の予約を出し、owner の採用の返事の後に spawn した後（P3-EXECUTION-SPLIT-001 の後の順）、close を採用する前に A を受理。B は A の受理の直前に timer を張り、offset=10ms と今の時刻の遅い方で受理する（今の製品では A の受理の後。competition〔:160〕の B の offset=10ms は C2 ではこの順で読む。P2-NOTIFICATION-DELIVERY-002 の P2-ND2-D-BTIME）』の意味に改める。:158 と :160 は C1・R33 と共有するので改めない (2) p3-final-gate.json の P3-FG-T05 の behavior（:995）の『M0 の同じ dispatch で lower の 2 件を spawn した直後』を、owner の採用の返事の後に spawn した後、の意味に改める（T2 の試験の動きは変わらない。同じ行の『C2 の判定は変えない』『照合は T2 の行だけ』は本契約の後も成り立つ。judgeCompetition と (5) の照合を変えないため） (3) 改訂で中身の変わる :172・:995 を引く «»（本契約の AC01・AC06 の分を含む。他の契約で :172 を «» で引くものは起草の時点で 0。:995 は p3-heat-sound-normal.json:183・p4-persona-walk-tools.json:395・:455 の 3 本が引くので付け直す）と、本契約が引く real-backend.test.ts の行のうち実装で中身か位置の変わった行の «» を付け直し、改訂した契約の sha256 を取り直す (4) 本物の取り直し（P2-ND2-D-RECORD）: 作者の在席の時に macOS の C2 を Mac mini で 1 回（p2-notification-delivery.json:187 の command。Terminal.app から起こし、FLEQ_C22_AC07 を unset する）、Pi の C2 を次の Pi の窓で 1 回走らせ、c2-<os>.json・c2-<os>.detail.json を往復の後の版の記録に書き換えて commit する。lower の spawn・A・B の受理の M0 からの ms を記録に残す。blocked・fail なら書き換えた記録のまま理由を作者に報告し、成功に数えない (5) やりたいことリストの該当の項を完了へ送る",
         "evidenceRefs": [
           "reconstruction/contracts/p2-notification-delivery.json:172 «2316f7a608adc254»",
           "reconstruction/contracts/p2-notification-delivery.json:160 «8902da40a9d38e28»",
