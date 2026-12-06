@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "178a0147a63af3bdd8bc3537c88f29b9543d341350eae1ab146c0f5289016146",
+    "sha256": "d7bb900a1ac8172e7e34d415d317c13a3e29d1c3474465f478fa75d769220630",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -139,6 +139,13 @@
         "source": "統合担当の発注前点検（2026-12-07、e845c046）",
         "closed": "(1) decisionBranches は 8 本。作者の 2 本（D-WHOLE=B・D-PARENT-CANCEL=A）は裁定済み。統合担当の 6 本（D-JUDGE=A・D-SCHEMA=A・D-FIXTURE=A・D-TESTFILE=B・D-TEXT174=A・D-NAME=A）を推奨どおりに確定し、status が「起草案」の分岐は 0 本 (2) レビュー: ヘルツ thread 01a24d8d と契約適合の子は 2 巡目 GO。2 巡目の P3 は e845c046 で当てた (3) «»: check-contract で本契約の «» は全部 PASS（e845c046 の木）。実装と配送が変える行（local-bulletins.ts:41・:133、local-bulletins-unit.ts:757、local-bulletins-unit.test.ts:280・:286、p3-local-bulletins-unit.json:178・:179・:346・:405・:1297、p3-local-bulletins-unit.types.ts:90）を «» で引く行は reconstruction/contracts・sequences.json・docs で 0 本（git grep。«» つきの参照は local-bulletins.ts 21・local-bulletins-unit.ts 47・local-bulletins-unit.test.ts 3〔:630・:637・:827〕・p3-local-bulletins-unit.json 167・types.ts 0 で、どれも変える行の外）。試験の file を :921 より後の行番号で引く参照は 0 本 (4) baseOid は e845c04691f7b3b6bce316d424e92d975dca2578（2 巡目の P3 を当てた commit）",
         "remaining": ""
+      },
+      {
+        "id": "Q-UMB-DELIVERED",
+        "status": "closed",
+        "source": "配送（2026-12-07、統合担当）",
+        "closed": "main ae6e3d01（作業の branch draft/um-branch を main f8bbbff1 に merge --no-ff した commit。発注前点検 d207cbc4・実装 01c6c3d1・原文の改訂 5f84a396〔«» の付け直し 0 本〕・試験の直し 9492fa65）。Mac mini の reconstruction ゲート 13 段緑、契約適合の子 GO（指摘 0）、ヘルツ thread 01a24db4 GO（P3 3 件を 9492fa65 で当てた）、CI run 47718303160 success。戻し方は git revert -m 1 ae6e3d01",
+        "remaining": "配送の手順 (3) の Mac mini の新築の U-M の保存の slot（U-M-A.json・U-M-B.json、2026-11-30 の開発用）を消すのは未実施。削除なので作者の操作に残した（ハンドオフ 2026-12-07-fleq-absent-run-handoff.md）。消すまで Mac mini で新築を起こさない"
       }
     ],
     "operationContract": {
