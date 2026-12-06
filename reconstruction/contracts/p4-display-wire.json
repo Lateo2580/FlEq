@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "dc805187ce91949a66f62c9deaf60096b988bc20",
-  "sha256": "56add6155b44179ac89ced49a56ecbd4943fa232271222ec97f14e5a59ecce9a",
+  "sha256": "9b9adf4b4a77f3e1af64aef1f101faedab82c3652b0f6d0926bd4b16af609beb",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
   "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -566,9 +566,9 @@
    },
    {
     "id": "P4-DW-AC03",
-    "requirement": "型の上限・文字列の上限・有限のコード（表 §1.2・§1.3、P4-DW-D-STRING-SOURCE・P4-DW-D-CONDITION-CODE）: 件数の上限と、超えた分の画面と残す順を表 §1.2 のとおりにする（EEW のカード 6 枚・津波の EventID 3 件〔P4-DW-D-TSUNAMI-COUNT=A〕・コードなし予報区 8 行・閉じた観測の印は区分ごとに 4 件・今日の地震は区分ごとに 9 行〔P4-UQ-QUAKE-ROWS-001 の P4-UQR-RET-01〕・長周期の見出し 2 件）。EEW 6 枚・長周期・市区町村の塗りは板待ちの仮の数（E0-1・長周期・M0-1）で、後の契約が数を変えたら AC04 の試験で数え直す。EEW のカード 6 枚は運用区分をまたいで数え、6 枚とも最終報の前のとき、通常の報は訓練・試験のカードより先に入る（spec:1636、P4-DW-D-SEVENTH-OPERATION=A。外した報は件数だけ）。どの訓練・試験のカードを外すか（仮に出た順の最も古いもの）と、7 件目が訓練・試験の報か 6 枚とも通常の報のとき（仮に合成〔通常の報だけ〕と件数）は仮の規則で、E0-1 の板で決め直す。最終報の出たカードと入れ替える規則（DS-LAYOUT-07）と、外した訓練・試験の報が後でカードへ戻るか・外れたカードの札の字は E0 が置く（E0-1 の板）。文字列の上限は escape 後の JSON の byte（引用符を除く、runtime-diagnostic.ts の boundedString と同じ単位）で、切るときは字の境で切り欄ごとに cut: true を付ける。WarningComment は 2,048 byte（P4-DW-D-TSUNAMI-COMMENT=A）、読めない報のカードの題 96 byte・見出し 384 byte で、どちらも {text, cut}（P4-DW-D-CARD-TEXT=A、保存の 1,536 byte は変えない）。段・区分・Condition・到達の状況は有限のコードで、表外の値は −2 か unknown と印（H51）。詳細の参照 ref は id 64・rev 64 の hex で、日次行の ref の rev は event があるときだけ（表 §5.6）",
+    "requirement": "型の上限・文字列の上限・有限のコード（表 §1.2・§1.3、P4-DW-D-STRING-SOURCE・P4-DW-D-CONDITION-CODE）: 件数の上限と、超えた分の画面と残す順を表 §1.2 のとおりにする（EEW のカード 6 枚・津波の EventID 3 件〔P4-DW-D-TSUNAMI-COUNT=A〕・コードなし予報区 8 行・閉じた観測の印は区分ごとに 4 件・今日の地震は区分ごとに 9 行〔P4-UQ-QUAKE-ROWS-001 の P4-UQR-RET-01〕・長周期の見出し 2 件）。EEW 6 枚・長周期・市区町村の塗りは板待ちの仮の数（E0-1・長周期・M0-1）で、後の契約が数を変えたら AC04 の試験で数え直す。EEW のカード 6 枚は運用区分をまたいで数え、6 枚とも最終報の前のとき、通常の報は訓練・試験のカードより先に入る（spec:1636、P4-DW-D-SEVENTH-OPERATION=A。外した報は件数だけ）。どの訓練・試験のカードを外すか（仮に出た順の最も古いもの）と、7 件目が訓練・試験の報か 6 枚とも通常の報のとき（仮に合成〔通常の報だけ〕と件数）は仮の規則で、E0-1 の板で決め直す（この値は spec r7 の行の写し。r8 で改め、P4-EEW-DISPLAY-001 で受ける）。最終報の出たカードと入れ替える規則（DS-LAYOUT-07）と、外した訓練・試験の報が後でカードへ戻るか・外れたカードの札の字は E0 が置く（E0-1 の板）。文字列の上限は escape 後の JSON の byte（引用符を除く、runtime-diagnostic.ts の boundedString と同じ単位）で、切るときは字の境で切り欄ごとに cut: true を付ける。WarningComment は 2,048 byte（P4-DW-D-TSUNAMI-COMMENT=A）、読めない報のカードの題 96 byte・見出し 384 byte で、どちらも {text, cut}（P4-DW-D-CARD-TEXT=A、保存の 1,536 byte は変えない）。段・区分・Condition・到達の状況は有限のコードで、表外の値は −2 か unknown と印（H51）。詳細の参照 ref は id 64・rev 64 の hex で、日次行の ref の rev は event があるときだけ（表 §5.6）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:50 «7e6e919f32912313»",
+     "reconstruction/contracts/p4-display-wire-tables.md:50 «514d52e98c04393c»",
      "reconstruction/contracts/p4-display-wire-tables.md:54 «60bac92522eec114»",
      "reconstruction/contracts/p4-display-wire-tables.md:58 «70a8c970c9c65b5c»",
      "reconstruction/contracts/p4-display-wire-tables.md:60 «fbb3d5bc22c34c7a»",
@@ -643,10 +643,10 @@
    },
    {
     "id": "P4-DW-AC10",
-    "requirement": "合成 1 枚と札の字: 合成は運用区分ごとに分け（spec:1636）、P4-DW-D-OPERATION=A で通常だけを塗る。段は塗りの値（To が数か字ならその値、To が over か欠けなら From。DS-EEW-09 の「札の色は下の値」）、既知の段が 1 つも無い区域だけ −1（「不明」で、塗りなしと分ける）。最大の段を持っていた地震の取消・期限切れ・退去で、その地震の区域だけを引き直す。札の字 A〜F と出ているカードは projector の state（保存しない）で、出た順・空いたら次の字へ・F の次は空いている一番前・0 枚で A から（DS-LAYOUT-06・08・10・11）。6 枚は区分をまたいで数え、6 枚とも最終報の前の 7 件目は AC03 の仮の規則（P4-DW-D-SEVENTH-OPERATION=A）。最終報の出たカードと入れ替える規則（DS-LAYOUT-07）は E0 が置く（P4-DW-D-LETTER）。2 件のときの上位 2 行は projector が作る",
+    "requirement": "合成 1 枚と札の字: 合成は運用区分ごとに分け（spec:1636）、P4-DW-D-OPERATION=A で通常だけを塗る。段は塗りの値（To が数か字ならその値、To が over か欠けなら From。DS-EEW-09 の「札の色は下の値」）、既知の段が 1 つも無い区域だけ −1（「不明」で、塗りなしと分ける）。最大の段を持っていた地震の取消・期限切れ・退去で、その地震の区域だけを引き直す。札の字 A〜F と出ているカードは projector の state（保存しない）で、出た順・空いたら次の字へ・F の次は空いている一番前・0 枚で A から（DS-LAYOUT-06・08・10・11）。6 枚は区分をまたいで数え、6 枚とも最終報の前の 7 件目は AC03 の仮の規則（P4-DW-D-SEVENTH-OPERATION=A）。最終報の出たカードと入れ替える規則（DS-LAYOUT-07）は E0 が置く（P4-DW-D-LETTER）。2 件のときの上位 2 行は projector が作る（この値は spec r7 の行の写し。r8 で改め、P4-EEW-DISPLAY-001 で受ける）",
     "evidenceRefs": [
      "reconstruction/contracts/p4-display-wire-tables.md:44 «c9fe666f2decb66a»",
-     "docs/specs/reconstruction-display-design.md:196 «2bf06b3027d996fb»",
+     "docs/specs/reconstruction-display-design.md:196 «5186e7040dae37d6»",
      "docs/specs/reconstruction-display-design.md:198 «a6cb3fc5b7f4d176»",
      "docs/specs/reconstruction-display-design.md:200 «f89aadbd3cd958f9»",
      "docs/specs/reconstruction-display-design.md:201 «c167d55fb34a64d2»",

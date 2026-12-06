@@ -311,7 +311,7 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 - DS-LAYER-19 の「条文は残す」（spec:704）・DS-LAYER-20（spec:706）は変えない（§2.5 の D2 の関係）。spec の行を改めたときの «» の付け直しは §7.3。
 2. X0（P4-PERSONA-WALK-TOOLS-003）の起草・実装: screenFrame に渡す ShellState は `{ open: false, raised: [], rightRaised: false, rightCards: false, eew: [] }`（`rightCards` は EMPTY-SYNC=Aで足した欄）。
 3. 作者の裁定（2026-12-01 18:5x）で FALL-ON-PAGE は推奨と違う B になったので、本契約の AC05 (3)・AC06 (5)・I3・I5・表 §3・§8・T02 (b)・T03 (a)(b) を B の形で書いた（r3）。NEW-RIGHT=C・FALLEN-COLUMN=A は推奨どおりで、書いてあった形のまま確定した。
-4. E0（P4-EEW-DISPLAY-001）へ送る材料: FALL-ON-PAGE=B（作者の裁定 2026-12-01 18:5x）で、上がったカードと重ならないまま下がった緊急地震速報のカード（§2.5 の例の 1 ページ目の C、x 1340〜1880・y 718〜1040）は、右端の 96px だけでなくカードの全部が暗く見える。DS-OPEN-69（docs/specs/reconstruction-display-design.md:697 «6928cafc9dde36ae»）は「右の列で下がった A・B の右端 96px に出るのは『第4報』などと発表の時刻の末尾で、印と震度の札は出ない」を前提に書いている。全部が見える下がったカードに何を見せるかは、E0 が見え方（DS-OPEN-69）を決める材料として受ける。本契約は描き方を変えない（下がったカードは今の形で暗く描く）。
+4. E0（P4-EEW-DISPLAY-001）へ送る材料: FALL-ON-PAGE=B（作者の裁定 2026-12-01 18:5x）で、上がったカードと重ならないまま下がった緊急地震速報のカード（§2.5 の例の 1 ページ目の C、x 1340〜1880・y 718〜1040）は、右端の 96px だけでなくカードの全部が暗く見える。DS-OPEN-69（docs/specs/reconstruction-display-design.md:697 «d80a928085af7743»）は「右の列で下がった A・B の右端 96px に出るのは『第4報』などと発表の時刻の末尾で、印と震度の札は出ない」を前提に書いている。全部が見える下がったカードに何を見せるかは、E0 が見え方（DS-OPEN-69）を決める材料として受ける。本契約は描き方を変えない（下がったカードは今の形で暗く描く）。
 
 ### 7.3 «» の付け直し（配送の commit、統合担当）
 

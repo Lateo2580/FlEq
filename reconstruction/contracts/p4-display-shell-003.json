@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "86e242bab2ab6b4bf850951e7444559939f26f26",
-    "sha256": "639bd4935dce0720cef43dfd6201ad3870a948b803d6afe5ee705842e914c730",
+    "sha256": "30bf169432de0132a9fb10e3ec81b5029e984b77a70ebf0770951a0df6878bcc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -59,7 +59,7 @@
         "id": "Q-DS3-SOURCE-CHECKS",
         "status": "closed",
         "source": "統合担当の起草の依頼（2026-12-02）の「起草の前に原文で確かめること」(a)〜(d)。起草の子が main 86e242ba の worktree ~/dev/fleq-s0v3 で原文を開いた",
-        "closed": "表 §1。(a) 〔r0 の記録〕spec:780・:659 の 17px の決まりは 2026-12-01 の裁定（FALL-ON-PAGE=B・NEW-RIGHT=C・FALLEN-COLUMN=A）の後も成り立った。r0 は上がったカードの間を押した結果を「何も変えない」と書いたが、r3（作者の裁定 2026-12-02 20:03「B…」）で DS-LAYER-43 を取り下げ、今の答えは「下がった緊急地震速報のカードに当たり、上げたカードが戻る」（AC01 (2)）。r4（作者の裁定 2026-12-02 20:19「切…」）で緊急地震速報のカードの間も切らない（AC01 (1)）。右の列のカードの枚数ごとの場面は表 §1.1 (b) 002 の JSON :286 と 002 の表 :256 が暗さ 0.45 の出どころに引く DS-CSS-18（spec:667）は fx-quake-line の CSS の決まりで、0.45 は末尾の「bundle.css に入れていない」の記録に出るだけ。決めた行は DS-LAYER-33（spec:767）と DS-OPEN-62（spec:690）。配送で 2 行に書き足す（表 §7.1） (c) 6 件の時計の数は spec:815 に全部ある（箱の中心 x 960・左 853・幅 214・上 960・高さ 80・左右の余白 14、字と面と枠は今の時計のまま＝時分 56px・700、上の内側 6px、spec:392）（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）。原文に無い数は無い。余白 14 は図の道具の書体で測った字の幅から出た数（判断カード:526）で、CSS の値にしない (d) 期待を変える試験は、r2 の時計の layers.test.ts:26・:28 と frame.test.ts:91 に、r4 の間の layers.test.ts の 11 行と smoke.mjs の C1 の 7 行を足した所（表 §1.4）",
+        "closed": "表 §1。(a) 〔r0 の記録〕spec:780・:659 の 17px の決まりは 2026-12-01 の裁定（FALL-ON-PAGE=B・NEW-RIGHT=C・FALLEN-COLUMN=A）の後も成り立った。r0 は上がったカードの間を押した結果を「何も変えない」と書いたが、r3（作者の裁定 2026-12-02 20:03「B…」）で DS-LAYER-43 を取り下げ、今の答えは「下がった緊急地震速報のカードに当たり、上げたカードが戻る」（AC01 (2)）。r4（作者の裁定 2026-12-02 20:19「切…」）で緊急地震速報のカードの間も切らない（AC01 (1)）。右の列のカードの枚数ごとの場面は表 §1.1 (b) 002 の JSON :286 と 002 の表 :256 が暗さ 0.45 の出どころに引く DS-CSS-18（spec:667）は fx-quake-line の CSS の決まりで、0.45 は末尾の「bundle.css に入れていない」の記録に出るだけ。決めた行は DS-LAYER-33（spec:767）と DS-OPEN-62（spec:690）。配送で 2 行に書き足す（表 §7.1） (c) 6 件の時計の数は spec:815 に全部ある（箱の中心 x 960・左 853・幅 214・上 960・高さ 80・左右の余白 14、字と面と枠は今の時計のまま＝時分 56px・700、上の内側 6px、spec:392）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）。原文に無い数は無い。余白 14 は図の道具の書体で測った字の幅から出た数（判断カード:526）で、CSS の値にしない (d) 期待を変える試験は、r2 の時計の layers.test.ts:26・:28 と frame.test.ts:91 に、r4 の間の layers.test.ts の 11 行と smoke.mjs の C1 の 7 行を足した所（表 §1.4）",
         "remaining": ""
       },
       {
@@ -214,14 +214,14 @@
       },
       {
         "id": "P4-DS3-AC02",
-        "requirement": "6 件の時計（clockRect・screenFrame・index.html、表 §1.3・§2.2）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (853, 960, 214, 80)。値は tokens.ts の LAYOUT.clock（sixX 853・sixW 214）から読む (2) frame の時計の字は、置いた緊急地震速報のカードが 6 件なら formatJstTime(nowMs, \"minute\")（例「21:34」）、ほかは clockText(nowMs)（年月日つき、今のまま）（P4-DS3-D-CLOCK-TEXT=A） (3) DOM: 年月日の要素が空のときは表示しない（P4-DS3-D-DATE-HIDE=A）。1920×1080 で 6 件のとき、#clock は左 853px・上 960px・幅 214px・高さ 80px、時刻の字の矩形の中心の x は 960 との差 1px 未満。時分の字 56px・700、上の内側 6px、面・線は今の時計のまま (4) 左右の余白 14px は CSS に置かない（中央寄せの結果）（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "6 件の時計（clockRect・screenFrame・index.html、表 §1.3・§2.2）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (853, 960, 214, 80)。値は tokens.ts の LAYOUT.clock（sixX 853・sixW 214）から読む (2) frame の時計の字は、置いた緊急地震速報のカードが 6 件なら formatJstTime(nowMs, \"minute\")（例「21:34」）、ほかは clockText(nowMs)（年月日つき、今のまま）（P4-DS3-D-CLOCK-TEXT=A） (3) DOM: 年月日の要素が空のときは表示しない（P4-DS3-D-DATE-HIDE=A）。1920×1080 で 6 件のとき、#clock は左 853px・上 960px・幅 214px・高さ 80px、時刻の字の矩形の中心の x は 960 との差 1px 未満。時分の字 56px・700、上の内側 6px、面・線は今の時計のまま (4) 左右の余白 14px は CSS に置かない（中央寄せの結果）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:815 «5e67b45da6457596»",
-          "docs/specs/reconstruction-display-design.md:214 «6617c3c588a17336»",
-          "docs/specs/reconstruction-display-design.md:368 «76a7d00d39535247»",
-          "docs/specs/reconstruction-display-design.md:369 «b738b5855826f778»",
-          "docs/specs/reconstruction-display-design.md:370 «321708ca49252dcf»",
-          "docs/specs/reconstruction-display-design.md:392 «ef6afd13ba1bb65c»",
+          "docs/specs/reconstruction-display-design.md:815 «eacd5c23c3f9ffa2»",
+          "docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»",
+          "docs/specs/reconstruction-display-design.md:368 «83f8f98b29d9c0e8»",
+          "docs/specs/reconstruction-display-design.md:369 «3fdaccc244fafa73»",
+          "docs/specs/reconstruction-display-design.md:370 «b351875ddd3fc4bf»",
+          "docs/specs/reconstruction-display-design.md:392 «55e88ecce269bbfd»",
           "reconstruction/contracts/p4-display-shell-003-tables.md"
         ]
       },
@@ -236,9 +236,9 @@
       },
       {
         "id": "P4-DS3-AC04",
-        "requirement": "範囲と既存の試験: (1) 既存の試験の期待は表 §1.4 の行のほかに変えない。変える要が出たら止めて報告する (2) 表 §4 の範囲の外の行を変えず、p4-shell-types.json が引く行の字と番号を変えない。002 の表が引く layout.ts・layers.test.ts の行がずれるのは表 §7.3 の 6 本だけ (3) time.ts・reduceShell・shellSync を変えない。main.ts は :138、型は :46 のコメントの行の中だけ（型の形は変えない） (4) outOfScope の物は今のまま（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "範囲と既存の試験: (1) 既存の試験の期待は表 §1.4 の行のほかに変えない。変える要が出たら止めて報告する (2) 表 §4 の範囲の外の行を変えず、p4-shell-types.json が引く行の字と番号を変えない。002 の表が引く layout.ts・layers.test.ts の行がずれるのは表 §7.3 の 6 本だけ (3) time.ts・reduceShell・shellSync を変えない。main.ts は :138、型は :46 のコメントの行の中だけ（型の形は変えない） (4) outOfScope の物は今のまま（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:815 «5e67b45da6457596»",
+          "docs/specs/reconstruction-display-design.md:815 «eacd5c23c3f9ffa2»",
           "reconstruction/contracts/p4-display-shell-003-tables.md"
         ]
       }

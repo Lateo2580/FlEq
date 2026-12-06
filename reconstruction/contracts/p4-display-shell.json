@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "4cccff99d2147013ec7b1b1b1650838537af55f697a3c7bbcab150c3fe94f348",
+    "sha256": "4ab6faf60b0e2cd66579113ed94c75fb67bf37591089b48cb3ba13e934ffbe74",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -461,7 +461,7 @@
       },
       {
         "id": "P4-DS-AC04",
-        "requirement": "配置の宣言値（D04、表 §1）: (1) 配置の値は tokens.ts の LAYOUT だけに置き、layout.ts・frame.ts・main.ts はそこから読む。値は表 §1.1 のとおり（画面 1920×1080、画面の縁 40、左の列 x 40・幅 540・使える高さ 903、右の列 x 1340・幅 540・高さ 1000、上端はどちらも 40、カードの間 17、時計 540×80 を左 40・上 960、状態の印の横の中心 960・上端 40、ずらす量 96、ページの表示の行 PAGE_MARK_ROW 37.5〔字 30px × 行の高さ 1.25、DS の bundle.css の値〕とその上の間 PAGE_MARK_GAP 8〔統合担当の決め 2026-11-25 19:12〕、space の s3 12・s4 16・s5 24、card の border 2・radius 4・text 30・headText 40・divider 2、clockText の date 30・time 56・gap 18・padTop 6、dots の on 16・off 12・line 2・gap 12〔統合担当の決め 2026-11-25 21:5x、r10-items.md の #18〕）。色は COLORS に DS-TOKEN-01〜37 の名前と値をそのまま置く (2) 覆われたカードを暗くする形は、明るさを下げてカードの面は不透明のまま（CSS の不透明度で透かさない。作者の 2026-11-23 21:2x の案の字「影のように明るさを下げる」と DS-MAP-22 の「面は不透明」から統合担当が決めた）。値は案 0.6〔P4-DISPLAY-SHELL-003 で 0.45。DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12〕を tokens.ts に置き、凍結しない（DS-OPEN-62、C0 で決める） (3) clockRect(count) の count はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）で、0〜5 件で左 40・上 960、6 件で左 620・上 960〔P4-DISPLAY-SHELL-003 で (853, 960, 214, 80)、字は年月日なしの時と分だけ（例「21:34」）。DS-CLOCK-08〕（DS-LAYOUT-18、P4-DS-D-CLOCK-SIX=A、作者の裁定 2026-11-25 07:0x） (4) 配置は宣言値と、カードが宣言した行の高さだけで計算し、描いた後の DOM の大きさに依らない（DS-FIT-02、D-AC06）。割りは snapshot と宣言値だけで決まる（台帳 37） (5) 1920×1080 でない画面は全体を min（幅÷1920、高さ÷1080）倍に縮める（DS-SCREEN-01〜03・05）（P4-DISPLAY-SHELL-003 で改めた: (2) の値と (3) の 6 件の時計）（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "配置の宣言値（D04、表 §1）: (1) 配置の値は tokens.ts の LAYOUT だけに置き、layout.ts・frame.ts・main.ts はそこから読む。値は表 §1.1 のとおり（画面 1920×1080、画面の縁 40、左の列 x 40・幅 540・使える高さ 903、右の列 x 1340・幅 540・高さ 1000、上端はどちらも 40、カードの間 17、時計 540×80 を左 40・上 960、状態の印の横の中心 960・上端 40、ずらす量 96、ページの表示の行 PAGE_MARK_ROW 37.5〔字 30px × 行の高さ 1.25、DS の bundle.css の値〕とその上の間 PAGE_MARK_GAP 8〔統合担当の決め 2026-11-25 19:12〕、space の s3 12・s4 16・s5 24、card の border 2・radius 4・text 30・headText 40・divider 2、clockText の date 30・time 56・gap 18・padTop 6、dots の on 16・off 12・line 2・gap 12〔統合担当の決め 2026-11-25 21:5x、r10-items.md の #18〕）。色は COLORS に DS-TOKEN-01〜37 の名前と値をそのまま置く (2) 覆われたカードを暗くする形は、明るさを下げてカードの面は不透明のまま（CSS の不透明度で透かさない。作者の 2026-11-23 21:2x の案の字「影のように明るさを下げる」と DS-MAP-22 の「面は不透明」から統合担当が決めた）。値は案 0.6〔P4-DISPLAY-SHELL-003 で 0.45。DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12〕を tokens.ts に置き、凍結しない（DS-OPEN-62、C0 で決める） (3) clockRect(count) の count はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）で、0〜5 件で左 40・上 960、6 件で左 620・上 960〔P4-DISPLAY-SHELL-003 で (853, 960, 214, 80)、字は年月日なしの時と分だけ（例「21:34」）。DS-CLOCK-08〕（DS-LAYOUT-18、P4-DS-D-CLOCK-SIX=A、作者の裁定 2026-11-25 07:0x） (4) 配置は宣言値と、カードが宣言した行の高さだけで計算し、描いた後の DOM の大きさに依らない（DS-FIT-02、D-AC06）。割りは snapshot と宣言値だけで決まる（台帳 37） (5) 1920×1080 でない画面は全体を min（幅÷1920、高さ÷1080）倍に縮める（DS-SCREEN-01〜03・05）（P4-DISPLAY-SHELL-003 で改めた: (2) の値と (3) の 6 件の時計）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md:114 «3a21064ddf6ce258»",
           "docs/specs/reconstruction-display-design.md:170 «acb8d52f2074614c»",
@@ -475,9 +475,9 @@
           "docs/specs/reconstruction-display-design.md:611 «79adc070b2aaf74d»",
           "docs/specs/reconstruction-display-design.md:529 «1170c634008f8429»",
           "docs/specs/reconstruction-display-design.md:638 «7d80b4b0c557dcae»",
-          "docs/specs/reconstruction-display-design.md:190 «4c7dad923f9251ef»",
-          "docs/specs/reconstruction-display-design.md:214 «6617c3c588a17336»",
-          "docs/specs/reconstruction-display-design.md:676 «2c54848f1e8bb77e»",
+          "docs/specs/reconstruction-display-design.md:190 «c3205231294c7546»",
+          "docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»",
+          "docs/specs/reconstruction-display-design.md:676 «71777675aab38e97»",
           "docs/specs/reconstruction-display-design.md:690 «6a10ed07675b8003»",
           "docs/specs/reconstruction-display-design.md:527 «2c20d961ceccf4ae»",
           "docs/specs/reconstruction-display-design.md:107 «e411e95be207a058»",
@@ -514,7 +514,7 @@
           "docs/specs/reconstruction-p0-contracts.md:424 «5d718fcf24c130e3»",
           "docs/specs/reconstruction-p0-contracts.md:1843 «8c834f0f834d4714»",
           "reconstruction/contracts/p4-order-plan.md:808 «0554f4ef9e115079»",
-          "docs/specs/reconstruction-display-design.md:541 «06a12953588323e3»",
+          "docs/specs/reconstruction-display-design.md:541 «a606d105c0a908a1»",
           "docs/specs/reconstruction-display-design.md:622 «68f624da5a52aaa4»",
           "docs/specs/reconstruction-display-design.md:381 «3dbd7da628040ff3»",
           "docs/specs/reconstruction-display-design.md:667 «0212e65083631790»",
@@ -523,22 +523,22 @@
       },
       {
         "id": "P4-DS-AC06",
-        "requirement": "レイヤー（eewSlots・placeLayers、表 §3）: (1) 層は 3 つ（開いたカードの組み合わせは DS-LAYER-23 で限る）。最下層は地図、中間の層は列のカードと下がった緊急地震速報のカード、最上層は緊急地震速報のカード（slot のあるカード）と押して開いたカードと押して上がったカード。列を問わない（DS-LAYER-01・04、作者の裁定 21:44・訂正 21:51） (2) eewSlots(count)（1〜6）は、1 件は右の列の (1340, 40, 540, 1000)、2 件は右の列の 540×492 を上端 40・548、3〜6 件は 540×322 を上端 40・379・718 で 1〜3 番目は右の列・4〜6 番目は左の列（DS-LAYOUT-05・06、DS-LAYER-03、DS-EEW-02、DS-EEWS-02）。札の字の割当と空いた後（DS-LAYOUT-07〜11）は E0 (3) 列のカードの割りの位置を押し下げない（DS-LAYER-02、作者の裁定 21:44） (4) 間は宣言値で上下に隣り合う緊急地震速報の場所の間（3 件のとき 17px、2 件のとき 16px。DS-LAYER-13、作者の裁定 19:12）。宣言値に無い並びの間は数えない〔作者の裁定 2026-12-02 20:19 で取り下げた。間は cover に入れない。覆い E から間を外すのは統合担当の決め（P4-DISPLAY-SHELL-003）〕 (5) 列のカード（上がったカードを含む）は覆い E（緊急地震速報のカード全部〔最上層のものも下がったものも〕の場所と (4) の間と開いたカードの矩形〔P4-DISPLAY-SHELL-003 で場所と開いたカードの矩形に改めた〕）で決める: 面が重なれば暗くし（上がったカードは暗くしない）、全体が入れば左の列は右へ・右の列は左へ 96px ずらす。上げても下げても列のカードは横に動かない（DS-LAYER-05・07・14・17・20。作者の裁定 2026-11-23 21:44・21:59、2026-11-24 19:12・19:49。向きは統合担当の決め（表 §10）。覆い E を緊急地震速報のカード全部で取ること〔D1〕は統合担当の決め 2026-11-24 21:2x で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。一部だけ重なるカードも暗くするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。根拠は DS-LAYER-11 の表と、2026-11-23 21:44 の裁定の時の見比べのページ版 6 の問い 1 の箇条「覆う形では、少しでも重なったカードを暗くした。津波のカードは 14% しか覆われていないのに、全体が暗くなり見出しも隠れる。5 件では 95% が覆われる。」〔統合担当の字、作業ノート〕） (6) 上がったカードは raised の id で列のカードにあり、緊急地震速報の場所に面で重なるもの。(5) の位置のまま最上層に置く（DS-LAYER-18 は (5) の帰結）。重ならない id は上がっていない扱い（D2、統合担当の決め（表 §10）） (7) 緊急地震速報の場所のうち上がったカードの矩形と面で重なるものは、何枚でも全部中間の層へ下げて暗くし、under に重なる上がったカードの id を入れる（DS-LAYER-15、文 1）。下がった緊急地震速報のカードは、上がったカードの矩形の和に全体が入れば中央寄りへ 96px ずらす（列のカードと同じく、左の列は右へ、右の列は左へ。列は場所の列。DS-LAYER-19、文 4）。最上層の緊急地震速報のカードはずらさず暗くしない（開いたカードとも上がったカードとも重ならない。DS-LAYER-23 で DS-LAYER-22 の 1 文目の「開いたカード」の所を改めた、統合担当の決め 2026-11-24 22:0x）。最上層の緊急地震速報のカードは宣言値の場所から動かないので、(9) の間は宣言値のままで描いた形と合う〔(9) の間は P4-DISPLAY-SHELL-003 で外した〕 (8) 描く順は、最上層は 開いたカード（frame の先頭）・緊急地震速報のカード・上がったカードで、これらは面で重ならない（DS-LAYER-23）。中間の層は奥から 列のカード → 下がった緊急地震速報のカード（D1 は統合担当の決め 2026-11-24 21:2x で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS））。DS-OPEN-46 は S1・E0 (9) cover は最上層のカードの矩形と、上下に隣り合う最上層の緊急地震速報の場所の間で、中間の層はこの中を描かず地図が見える（DS-LAYER-13）〔P4-DISPLAY-SHELL-003 で改めた: cover は最上層のカードの矩形で、中間の層はこの中を描かない。間から奥のカードが見える〕 (10) 入力の条件: 列のカードの高さは間（16・17px）より大きい（最小は折りたたみの見出し 90px）。開いたカードの矩形は左の列の x（40〜580）の中にある。open があるとき、緊急地震速報の場所は 3 件以下（左の列に無い。DS-LAYER-23）。間だけに入るカードの答えは定めない。96px の押せる所の中身は凍結しない（DS-OPEN-67） (11) 費用は P4-DS-RES-01（今のページの列のカードの数 n に対して O(n log n)）（P4-DISPLAY-SHELL-002 で改めた: (5) は全体が入るかを見ず、覆い E と面が重なれば 96px ずらし、上がっていない列のカードを暗くする。(6) の raised は左の列の id で、右の列は rightRaised なら今のページのカード全部。(7) 右の列が上がっている間は右の列の場所 A〜C を全部下げ、under は右の列の上がったカード全部。DS-LAYER-19 の式は当たらない。作者の裁定 2026-11-27 18:21・2026-12-01 18:5x、002 の AC06）",
+        "requirement": "レイヤー（eewSlots・placeLayers、表 §3）: (1) 層は 3 つ（開いたカードの組み合わせは DS-LAYER-23 で限る）。最下層は地図、中間の層は列のカードと下がった緊急地震速報のカード、最上層は緊急地震速報のカード（slot のあるカード）と押して開いたカードと押して上がったカード。列を問わない（DS-LAYER-01・04、作者の裁定 21:44・訂正 21:51） (2) eewSlots(count)（1〜6）は、1 件は右の列の (1340, 40, 540, 1000)、2 件は右の列の 540×492 を上端 40・548、3〜6 件は 540×322 を上端 40・379・718 で 1〜3 番目は右の列・4〜6 番目は左の列（DS-LAYOUT-05・06、DS-LAYER-03、DS-EEW-02、DS-EEWS-02）。札の字の割当と空いた後（DS-LAYOUT-07〜11）は E0 (3) 列のカードの割りの位置を押し下げない（DS-LAYER-02、作者の裁定 21:44） (4) 間は宣言値で上下に隣り合う緊急地震速報の場所の間（3 件のとき 17px、2 件のとき 16px。DS-LAYER-13、作者の裁定 19:12）。宣言値に無い並びの間は数えない〔作者の裁定 2026-12-02 20:19 で取り下げた。間は cover に入れない。覆い E から間を外すのは統合担当の決め（P4-DISPLAY-SHELL-003）〕 (5) 列のカード（上がったカードを含む）は覆い E（緊急地震速報のカード全部〔最上層のものも下がったものも〕の場所と (4) の間と開いたカードの矩形〔P4-DISPLAY-SHELL-003 で場所と開いたカードの矩形に改めた〕）で決める: 面が重なれば暗くし（上がったカードは暗くしない）、全体が入れば左の列は右へ・右の列は左へ 96px ずらす。上げても下げても列のカードは横に動かない（DS-LAYER-05・07・14・17・20。作者の裁定 2026-11-23 21:44・21:59、2026-11-24 19:12・19:49。向きは統合担当の決め（表 §10）。覆い E を緊急地震速報のカード全部で取ること〔D1〕は統合担当の決め 2026-11-24 21:2x で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。一部だけ重なるカードも暗くするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。根拠は DS-LAYER-11 の表と、2026-11-23 21:44 の裁定の時の見比べのページ版 6 の問い 1 の箇条「覆う形では、少しでも重なったカードを暗くした。津波のカードは 14% しか覆われていないのに、全体が暗くなり見出しも隠れる。5 件では 95% が覆われる。」〔統合担当の字、作業ノート〕） (6) 上がったカードは raised の id で列のカードにあり、緊急地震速報の場所に面で重なるもの。(5) の位置のまま最上層に置く（DS-LAYER-18 は (5) の帰結）。重ならない id は上がっていない扱い（D2、統合担当の決め（表 §10）） (7) 緊急地震速報の場所のうち上がったカードの矩形と面で重なるものは、何枚でも全部中間の層へ下げて暗くし、under に重なる上がったカードの id を入れる（DS-LAYER-15、文 1）。下がった緊急地震速報のカードは、上がったカードの矩形の和に全体が入れば中央寄りへ 96px ずらす（列のカードと同じく、左の列は右へ、右の列は左へ。列は場所の列。DS-LAYER-19、文 4）。最上層の緊急地震速報のカードはずらさず暗くしない（開いたカードとも上がったカードとも重ならない。DS-LAYER-23 で DS-LAYER-22 の 1 文目の「開いたカード」の所を改めた、統合担当の決め 2026-11-24 22:0x）。最上層の緊急地震速報のカードは宣言値の場所から動かないので、(9) の間は宣言値のままで描いた形と合う〔(9) の間は P4-DISPLAY-SHELL-003 で外した〕 (8) 描く順は、最上層は 開いたカード（frame の先頭）・緊急地震速報のカード・上がったカードで、これらは面で重ならない（DS-LAYER-23）。中間の層は奥から 列のカード → 下がった緊急地震速報のカード（D1 は統合担当の決め 2026-11-24 21:2x で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS））。DS-OPEN-46 は S1・E0 (9) cover は最上層のカードの矩形と、上下に隣り合う最上層の緊急地震速報の場所の間で、中間の層はこの中を描かず地図が見える（DS-LAYER-13）〔P4-DISPLAY-SHELL-003 で改めた: cover は最上層のカードの矩形で、中間の層はこの中を描かない。間から奥のカードが見える〕 (10) 入力の条件: 列のカードの高さは間（16・17px）より大きい（最小は折りたたみの見出し 90px）。開いたカードの矩形は左の列の x（40〜580）の中にある。open があるとき、緊急地震速報の場所は 3 件以下（左の列に無い。DS-LAYER-23）。間だけに入るカードの答えは定めない。96px の押せる所の中身は凍結しない（DS-OPEN-67） (11) 費用は P4-DS-RES-01（今のページの列のカードの数 n に対して O(n log n)）（P4-DISPLAY-SHELL-002 で改めた: (5) は全体が入るかを見ず、覆い E と面が重なれば 96px ずらし、上がっていない列のカードを暗くする。(6) の raised は左の列の id で、右の列は rightRaised なら今のページのカード全部。(7) 右の列が上がっている間は右の列の場所 A〜C を全部下げ、under は右の列の上がったカード全部。DS-LAYER-19 の式は当たらない。作者の裁定 2026-11-27 18:21・2026-12-01 18:5x、002 の AC06）（この値は spec r7 の行の写し。r8 で改め、P4-EEW-DISPLAY-001 で受ける）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:632 «d641d51133848b38»",
           "docs/specs/reconstruction-display-design.md:633 «f428e3984d5c3594»",
           "docs/specs/reconstruction-display-design.md:634 «f288cf4306f95206»",
           "docs/specs/reconstruction-display-design.md:635 «ad0cecf40992d7ab»",
-          "docs/specs/reconstruction-display-design.md:636 «f821bf5db4ac2707»",
+          "docs/specs/reconstruction-display-design.md:636 «27273a361c575daa»",
           "docs/specs/reconstruction-display-design.md:638 «7d80b4b0c557dcae»",
           "docs/specs/reconstruction-display-design.md:642 «f96e79263cc26118»",
           "docs/specs/reconstruction-display-design.md:659 «3e91a83fc4f3b671»",
           "docs/specs/reconstruction-display-design.md:660 «738cd1fb453db2f9»",
           "docs/specs/reconstruction-display-design.md:663 «13c1b4e4783953f6»",
-          "docs/specs/reconstruction-display-design.md:195 «dd783b24a7d7d853»",
-          "docs/specs/reconstruction-display-design.md:196 «2bf06b3027d996fb»",
+          "docs/specs/reconstruction-display-design.md:195 «c089194bb97a7b36»",
+          "docs/specs/reconstruction-display-design.md:196 «5186e7040dae37d6»",
           "docs/specs/reconstruction-display-design.md:332 «5cf0165fb7db320e»",
-          "docs/specs/reconstruction-display-design.md:351 «0e63447e946639f1»",
+          "docs/specs/reconstruction-display-design.md:351 «39b482e12afb1295»",
           "docs/specs/reconstruction-display-design.md:674 «747bc80971577252»",
           "docs/specs/reconstruction-display-design.md:691 «a2b3a5cc8faa3840»",
           "docs/specs/reconstruction-display-design.md:692 «8e25ac59fa800970»",
@@ -587,14 +587,14 @@
       },
       {
         "id": "P4-DS-AC09",
-        "requirement": "字と時刻（P2-A9-AC08・AC10 の後継、表 §2.5）: (1) wire の字は text node（textContent か createTextNode）でだけ入れる。screen/** で innerHTML・outerHTML・insertAdjacentHTML・document.write・DOMParser・createContextualFragment・setHTMLUnsafe・on* の属性の字の組み立てと、wire の値からの class 名・属性名・style の字の組み立てを使わない（静的検査で 0 件）。ShellText の token と行（ShellRow）の token と、束（ShellGroup）とカード（ShellCard）の token は tokens.ts の固定表で class へ写し（束の字も text node でだけ入れる、P4-SHELL-TYPES-001 の AC03）、表に無い token には class を付けない。S0 は canvas を使わない。地図を canvas に描く契約（M0）が「wire の字を canvas に描かない」（P2-A9-AC08）を持つ (2) 実 Chrome の smoke で、同じ構造・同じ件数の frame の字だけを <img src=x onerror=…>・<script>・&lt;・改行を含む値に替え、要素の数が変わらず、新しく実行される要素が 0 で、字面が一致する (3) formatJst(value)（P4-SHELL-TYPES-001 で frame.ts から screen/time.ts へ移した）は epoch ms の数か、Z か ±hh:mm の時差を持つ ISO 8601 の字を受け、epoch ms に 32,400,000 を足して Date の getUTC* で読む固定の計算で YYYY/MM/DD HH:mm:ss（0 埋め・24 時間制・時差の字なし）を返す。Intl と端末の時差に依らない。null・時差の無い字・暦に無い日付・24 時・解釈できない値は「時刻不明」を返し（暦に無い日付と 24 時は統合担当の決め 2026-11-25 21:3x、r10-items.md の #13）、別の時刻で補わない（時差の無い字を「時刻不明」にするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）） (4) clockText(epochMs)（time.ts）は同じ計算で「YYYY/MM/DD (曜) HH:mm」、曜は英語の 3 文字（DS-CLOCK-01・04）。時計の時刻はブラウザの時計 (5) snapshot.generatedAt は画面に出さない（P2-A9-AC10）（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "字と時刻（P2-A9-AC08・AC10 の後継、表 §2.5）: (1) wire の字は text node（textContent か createTextNode）でだけ入れる。screen/** で innerHTML・outerHTML・insertAdjacentHTML・document.write・DOMParser・createContextualFragment・setHTMLUnsafe・on* の属性の字の組み立てと、wire の値からの class 名・属性名・style の字の組み立てを使わない（静的検査で 0 件）。ShellText の token と行（ShellRow）の token と、束（ShellGroup）とカード（ShellCard）の token は tokens.ts の固定表で class へ写し（束の字も text node でだけ入れる、P4-SHELL-TYPES-001 の AC03）、表に無い token には class を付けない。S0 は canvas を使わない。地図を canvas に描く契約（M0）が「wire の字を canvas に描かない」（P2-A9-AC08）を持つ (2) 実 Chrome の smoke で、同じ構造・同じ件数の frame の字だけを <img src=x onerror=…>・<script>・&lt;・改行を含む値に替え、要素の数が変わらず、新しく実行される要素が 0 で、字面が一致する (3) formatJst(value)（P4-SHELL-TYPES-001 で frame.ts から screen/time.ts へ移した）は epoch ms の数か、Z か ±hh:mm の時差を持つ ISO 8601 の字を受け、epoch ms に 32,400,000 を足して Date の getUTC* で読む固定の計算で YYYY/MM/DD HH:mm:ss（0 埋め・24 時間制・時差の字なし）を返す。Intl と端末の時差に依らない。null・時差の無い字・暦に無い日付・24 時・解釈できない値は「時刻不明」を返し（暦に無い日付と 24 時は統合担当の決め 2026-11-25 21:3x、r10-items.md の #13）、別の時刻で補わない（時差の無い字を「時刻不明」にするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）） (4) clockText(epochMs)（time.ts）は同じ計算で「YYYY/MM/DD (曜) HH:mm」、曜は英語の 3 文字（DS-CLOCK-01・04）。時計の時刻はブラウザの時計 (5) snapshot.generatedAt は画面に出さない（P2-A9-AC10）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
           "reconstruction/contracts/p2-chrome-eew.json:477 «886068cfc48e425c»",
           "reconstruction/contracts/p2-chrome-eew.json:502 «f17c6fe9984131d4»",
           "reconstruction/contracts/p4-order-plan.md:843 «1ee5518e6a46df88»",
           "reconstruction/contracts/p4-order-plan.md:845 «736d8a8ff8ed6fa3»",
-          "docs/specs/reconstruction-display-design.md:367 «0f0ffc82095555dd»",
-          "docs/specs/reconstruction-display-design.md:370 «321708ca49252dcf»",
+          "docs/specs/reconstruction-display-design.md:367 «7c8fd5d436b5682d»",
+          "docs/specs/reconstruction-display-design.md:370 «b351875ddd3fc4bf»",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -614,13 +614,13 @@
       },
       {
         "id": "P4-DS-AC11",
-        "requirement": "破棄経路と資源（R52、D-AC06、台帳 40、表 §2.6）: (1) main.ts の購読（EventSource、addEventListener、setTimeout・setInterval、requestAnimationFrame）は 1 つの破棄の表に登録して張り、張り直すときは先に同じ表から外す。EventSource の再接続はブラウザの自動の再接続に任せ、listener を張り足さない。observer（ResizeObserver・MutationObserver・IntersectionObserver・PerformanceObserver）は使わない（画面の大きさは window の resize で受ける） (2) 実 Chrome の smoke で、server を落として戻す再接続と、ページの番号の切替をそれぞれ繰り返した後の listener・timer・EventSource の数が最初と同じ（回数は smoke に書く） (3) layout を読む API（getBoundingClientRect・getClientRects・offsetTop/Left/Width/Height/Parent・clientTop/Left/Width/Height・scrollTop/Left/Width/Height・getComputedStyle）を screen/** で使わない（静的検査で 0 件）。画面の大きさ（DS-SCREEN-02 の倍率）は起動の時と window の resize の handler でだけ innerWidth・innerHeight を読み、更新の処理と時計の更新では読まない (4) 測るための mount、描かないページの mount、詳細の候補の全部の mount をしない（D-AC06） (5) 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "破棄経路と資源（R52、D-AC06、台帳 40、表 §2.6）: (1) main.ts の購読（EventSource、addEventListener、setTimeout・setInterval、requestAnimationFrame）は 1 つの破棄の表に登録して張り、張り直すときは先に同じ表から外す。EventSource の再接続はブラウザの自動の再接続に任せ、listener を張り足さない。observer（ResizeObserver・MutationObserver・IntersectionObserver・PerformanceObserver）は使わない（画面の大きさは window の resize で受ける） (2) 実 Chrome の smoke で、server を落として戻す再接続と、ページの番号の切替をそれぞれ繰り返した後の listener・timer・EventSource の数が最初と同じ（回数は smoke に書く） (3) layout を読む API（getBoundingClientRect・getClientRects・offsetTop/Left/Width/Height/Parent・clientTop/Left/Width/Height・scrollTop/Left/Width/Height・getComputedStyle）を screen/** で使わない（静的検査で 0 件）。画面の大きさ（DS-SCREEN-02 の倍率）は起動の時と window の resize の handler でだけ innerWidth・innerHeight を読み、更新の処理と時計の更新では読まない (4) 測るための mount、描かないページの mount、詳細の候補の全部の mount をしない（D-AC06） (5) 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md:71 «a4785e44d38a663e»",
           "reconstruction/contracts/p4-order-plan.md:810 «4cbd5857a1d99e06»",
           "docs/specs/reconstruction-p0-contracts.md:1843 «8c834f0f834d4714»",
           "docs/specs/reconstruction-display-design.md:227 «6efaf7236fcfe135»",
-          "docs/specs/reconstruction-display-design.md:367 «0f0ffc82095555dd»",
+          "docs/specs/reconstruction-display-design.md:367 «7c8fd5d436b5682d»",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -635,15 +635,15 @@
       },
       {
         "id": "P4-DS-AC13",
-        "requirement": "D-AC05・D-AC18 の S0 分（表 §1・§3）: (1) 最上層のカードが出入りしても列の割りの矩形は変わらない（AC06 (3)。描く矩形は覆いで 96px ずれる、AC06 (5)） (2) 時計の矩形は 1〜5 件の緊急地震速報の場所と重ならず、6 件では clockRect が F の場所の外へ動かす（AC04 (3)。件数はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6））。開いたカードと時計の関係は DS-OPEN-65 と一緒に C0 (3) カードの枠（DS-CSS-02: 面 surface、線 2px の surface-edge、角 radius-card 4px で中を切る、行の区切り 2px の divider、見出しの行。見出しの行と行の区切りの class は ShellRow の token を tokens.ts の固定表で引いて付ける。カードの線 2px は高さに含め、中身の矩形を縮めない〔時計の線は DS-CSS-12 の border のまま〕。統合担当の決め 2026-11-25 21:3x・22:0x、r10-items.md の #15）と画面の根（DS-CSS-01）と時計の札（DS-CSS-12・DS-CLOCK-03）の CSS を S0 が index.html の style に 1 つずつ置き、各カードはその class を使う。縦のリボンを作らない (4) D-AC05 の S0 分は (1)(2)。下端の補正とページの操作を隠さないの 2 つは C0（DS-OPEN-65、開いたカードの下端とページの表示）へ送る (5) 押して上げたカードが緊急地震速報のカード（大カードを含む）の手前に出る形は、作者の裁定（2026-11-23 21:44・21:51、2026-11-24 20:54）による D-AC05「緊急大カードを隠さない」の例外。ユーザーが押した間だけで、緊急地震速報のカードの組が変われば戻る（DS-LAYER-21）。spec:1842 の本文は置き換えず、この条を真実源とする（Q-DS-SPEC-REVISION）（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "D-AC05・D-AC18 の S0 分（表 §1・§3）: (1) 最上層のカードが出入りしても列の割りの矩形は変わらない（AC06 (3)。描く矩形は覆いで 96px ずれる、AC06 (5)） (2) 時計の矩形は 1〜5 件の緊急地震速報の場所と重ならず、6 件では clockRect が F の場所の外へ動かす（AC04 (3)。件数はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6））。開いたカードと時計の関係は DS-OPEN-65 と一緒に C0 (3) カードの枠（DS-CSS-02: 面 surface、線 2px の surface-edge、角 radius-card 4px で中を切る、行の区切り 2px の divider、見出しの行。見出しの行と行の区切りの class は ShellRow の token を tokens.ts の固定表で引いて付ける。カードの線 2px は高さに含め、中身の矩形を縮めない〔時計の線は DS-CSS-12 の border のまま〕。統合担当の決め 2026-11-25 21:3x・22:0x、r10-items.md の #15）と画面の根（DS-CSS-01）と時計の札（DS-CSS-12・DS-CLOCK-03）の CSS を S0 が index.html の style に 1 つずつ置き、各カードはその class を使う。縦のリボンを作らない (4) D-AC05 の S0 分は (1)(2)。下端の補正とページの操作を隠さないの 2 つは C0（DS-OPEN-65、開いたカードの下端とページの表示）へ送る (5) 押して上げたカードが緊急地震速報のカード（大カードを含む）の手前に出る形は、作者の裁定（2026-11-23 21:44・21:51、2026-11-24 20:54）による D-AC05「緊急大カードを隠さない」の例外。ユーザーが押した間だけで、緊急地震速報のカードの組が変われば戻る（DS-LAYER-21）。spec:1842 の本文は置き換えず、この条を真実源とする（Q-DS-SPEC-REVISION）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md:1842 «bb8fc66481fec539»",
           "docs/specs/reconstruction-p0-contracts.md:1855 «28217bd0fdd3a039»",
           "docs/specs/reconstruction-display-design.md:381 «3dbd7da628040ff3»",
           "docs/specs/reconstruction-display-design.md:382 «657b231cb36d34af»",
-          "docs/specs/reconstruction-display-design.md:392 «ef6afd13ba1bb65c»",
-          "docs/specs/reconstruction-display-design.md:369 «b738b5855826f778»",
-          "docs/specs/reconstruction-display-design.md:214 «6617c3c588a17336»",
+          "docs/specs/reconstruction-display-design.md:392 «55e88ecce269bbfd»",
+          "docs/specs/reconstruction-display-design.md:369 «3fdaccc244fafa73»",
+          "docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
