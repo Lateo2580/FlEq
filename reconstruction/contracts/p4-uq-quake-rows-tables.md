@@ -66,7 +66,7 @@
 | B 最大 8 個（数を持たない） | `tsunamiCodes` だけ。9 個目からと形の外れた字は黙って落ちる | ＋73 |
 | C Code の字を 1 本のまま（32 字で切る） | `tsunamiCode: string \| null` | ＋209 |
 
-- 無いと何が壊れるか: コードが wire に無いと、C0 は札（DS-QROW-07・08、docs/specs/reconstruction-display-design.md:303 «5d52da871b008644»・docs/specs/reconstruction-display-design.md:304 «c16cb0a686d6ad92»）を評価の文の字から推すしかない（DS-OPEN-12、docs/specs/reconstruction-display-design.md:414 «40d874f33c9769ef»）。
+- 無いと何が壊れるか: コードが wire に無いと、C0 は札（DS-QROW-07・08、docs/specs/reconstruction-display-design.md:303 «5d52da871b008644»・docs/specs/reconstruction-display-design.md:304 «c16cb0a686d6ad92»）を評価の文の字から推すしかない（DS-OPEN-12、docs/specs/reconstruction-display-design.md:414 «0aebc8798c14fb63»）。
 - A の根拠: fixture の実物は 1 報に 1〜2 個（`0215 0241`・`0211 0241`、c0-prep の数え。repo 外）。受理（seismic.ts:188）は件数も字の形も見ないので、保存の上限と decode の確かめが要る。数を持つので、落とした字があったことが画面の側に残る。
 - 保存の byte は decode が各コードを `^\d{4}$` と確かめる前提で 1 字 1 byte。
 

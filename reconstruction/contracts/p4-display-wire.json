@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "dc805187ce91949a66f62c9deaf60096b988bc20",
-  "sha256": "3a4c41d32b4c35bf70c90a6d10589d9013dde83f050d364c5d2546332c118c36",
+  "sha256": "56add6155b44179ac89ced49a56ecbd4943fa232271222ec97f14e5a59ecce9a",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
   "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -646,11 +646,11 @@
     "requirement": "合成 1 枚と札の字: 合成は運用区分ごとに分け（spec:1636）、P4-DW-D-OPERATION=A で通常だけを塗る。段は塗りの値（To が数か字ならその値、To が over か欠けなら From。DS-EEW-09 の「札の色は下の値」）、既知の段が 1 つも無い区域だけ −1（「不明」で、塗りなしと分ける）。最大の段を持っていた地震の取消・期限切れ・退去で、その地震の区域だけを引き直す。札の字 A〜F と出ているカードは projector の state（保存しない）で、出た順・空いたら次の字へ・F の次は空いている一番前・0 枚で A から（DS-LAYOUT-06・08・10・11）。6 枚は区分をまたいで数え、6 枚とも最終報の前の 7 件目は AC03 の仮の規則（P4-DW-D-SEVENTH-OPERATION=A）。最終報の出たカードと入れ替える規則（DS-LAYOUT-07）は E0 が置く（P4-DW-D-LETTER）。2 件のときの上位 2 行は projector が作る",
     "evidenceRefs": [
      "reconstruction/contracts/p4-display-wire-tables.md:44 «c9fe666f2decb66a»",
-     "docs/specs/reconstruction-display-design.md:196 «361870246f96c8b6»",
-     "docs/specs/reconstruction-display-design.md:198 «52fada04d0c188cb»",
-     "docs/specs/reconstruction-display-design.md:200 «5b211f61e44c5187»",
-     "docs/specs/reconstruction-display-design.md:201 «7e204e25f413dcff»",
-     "docs/specs/reconstruction-display-design.md:339 «4274b7e58896e6d3»",
+     "docs/specs/reconstruction-display-design.md:196 «2bf06b3027d996fb»",
+     "docs/specs/reconstruction-display-design.md:198 «a6cb3fc5b7f4d176»",
+     "docs/specs/reconstruction-display-design.md:200 «f89aadbd3cd958f9»",
+     "docs/specs/reconstruction-display-design.md:201 «c167d55fb34a64d2»",
+     "docs/specs/reconstruction-display-design.md:339 «e5f6eeacfdcee45d»",
      "docs/specs/reconstruction-p0-contracts.md:1636 «7170a9ceee817ac1»"
     ]
    },

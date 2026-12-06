@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "86e242bab2ab6b4bf850951e7444559939f26f26",
-    "sha256": "558dec836396ea87a3880c3ecb4f784c0f7e42b94c92ad19c78709607474eb2f",
+    "sha256": "639bd4935dce0720cef43dfd6201ad3870a948b803d6afe5ee705842e914c730",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -207,8 +207,8 @@
         "id": "P4-DS3-AC01",
         "requirement": "最上層のカードの間を切らない（表 §1.1・§2.1・§2.3）: (1) 緊急地震速報のカードの間（3 件で 17px、2 件で 16px）は cover に入れない。間から中間の層の奥のカード（ずれた暗い列のカード）が見える（作者の裁定 2026-12-02 20:19「切らない形をお願いします。私が利用者側だとすると、切る形は表示上の不具合と思ってしまいます。」、帯の A）。開いていないとき、間の点を押すと、奥のカードに当たった点で、そのカードを押した結果になる: ずれた暗い右の列のカードなら rightRaised を真にし（右の列が上がり A〜C が下がる）、ずれた暗い左の列のカードなら raised にその id を足す（押した結果は作者の裁定 2026-12-02 21:04「図があって答えられる3つについてはすべて推奨で、003は配送まですべて進めていいですよ。」（統合担当が 20:48 に出した問い 1 の ★「間から見えている奥のカードを押したのと同じにする（右の列は列ごと上がる、左の列は押した 1 枚が上がる）」を受けた））。placeLayers の cover は最上層のカードの矩形だけで、layout.ts の gapsBetween を消す（統合担当の決め） (2) 押して上げた 2 枚のカードの間 17px は今のまま cover に入れない。間には下がった緊急地震速報のカード（中間の層、明るさ 0.45）が見え、開いていないとき、奥のカードに当たった点でそのカードを押した結果になる: 002 の AC03 のとおり、右の列は rightRaised を偽にし、左の列はそのカードの under の id を raised から外す。下がったカードは上がったカードより 96px 外側に残る（layout.ts:73・:74。上がったカードの和に全体が入らないのでずれない）ので、間のうち右の列の x 1244〜1340、左の列の x 580〜676 は奥に下がったカードが無く、(3) のとおり何も変えない（作者の裁定 2026-12-02 20:03「Bでお願いします。正直に言ってしまえば、これは機能の問題ではなく見た目の問題です。」、帯の B「押すと上げたカードが戻る」） (3) 開いていないとき、間の点の奥にカードが無ければ地図で、状態を変えない（今の reduceShell の答えのまま。例: (2) の右の列の場面〔表 §1.1〕の (1300, 138) は、上がった 2 枚の x 1244〜1784 の中だが、下がった A の左端 x 1340 の外。緊急地震速報 3 件の場面〔表 §3 の 25〕の A と B の間の (1830, 370) は、ずれた警報 x 1244〜1784 の外で、奥にカードが無い） (4) 001 の AC06 (10) の入力の条件（列のカードの高さは間より大きい、最小は折りたたみの見出し 90px）の中で、列のカードを暗くする・ずらす判定は、覆い E から間を外しても変わらない（Q-DS3-EEW-GAP。型の上では高さ 17px 以下のカードも作れ、そのときは答えが変わるが、今の製品にそのカードを出す経路は無い〔cards.ts:5 の CARD_SOURCES は 0 件〕。仕組みは足さない）。開いたカードは覆い E と cover に残る (5) 今日の地震のカードを開いている間は、間を押しても奥のカードに当たらない。開いている間の押下の決まり（001・002 のまま、layout.ts:288）が先で、開いたカードの外を押すと open だけを偽にし、rightRaised と raised は保つ（例: 3 件・右の列に警報・左の列に今日の地震だけ。(300, 200) を押して open が真 → (1500, 370) を押しても (1830, 370) を押しても open が偽になり、rightRaised は偽のまま。ヘルツの指摘、r4 のレビュー）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:659 «dc2982ff23c69f76»",
-          "docs/specs/reconstruction-display-design.md:780 «5cae6cf37c228518»",
+          "docs/specs/reconstruction-display-design.md:659 «3e91a83fc4f3b671»",
+          "docs/specs/reconstruction-display-design.md:780 «3eedadd41919c28e»",
           "reconstruction/contracts/p4-display-shell-003-tables.md"
         ]
       },
@@ -216,8 +216,8 @@
         "id": "P4-DS3-AC02",
         "requirement": "6 件の時計（clockRect・screenFrame・index.html、表 §1.3・§2.2）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (853, 960, 214, 80)。値は tokens.ts の LAYOUT.clock（sixX 853・sixW 214）から読む (2) frame の時計の字は、置いた緊急地震速報のカードが 6 件なら formatJstTime(nowMs, \"minute\")（例「21:34」）、ほかは clockText(nowMs)（年月日つき、今のまま）（P4-DS3-D-CLOCK-TEXT=A） (3) DOM: 年月日の要素が空のときは表示しない（P4-DS3-D-DATE-HIDE=A）。1920×1080 で 6 件のとき、#clock は左 853px・上 960px・幅 214px・高さ 80px、時刻の字の矩形の中心の x は 960 との差 1px 未満。時分の字 56px・700、上の内側 6px、面・線は今の時計のまま (4) 左右の余白 14px は CSS に置かない（中央寄せの結果）（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:815 «0627ed5e125533eb»",
-          "docs/specs/reconstruction-display-design.md:214 «adce4fea3389cd57»",
+          "docs/specs/reconstruction-display-design.md:815 «5e67b45da6457596»",
+          "docs/specs/reconstruction-display-design.md:214 «6617c3c588a17336»",
           "docs/specs/reconstruction-display-design.md:368 «76a7d00d39535247»",
           "docs/specs/reconstruction-display-design.md:369 «b738b5855826f778»",
           "docs/specs/reconstruction-display-design.md:370 «321708ca49252dcf»",
@@ -229,8 +229,8 @@
         "id": "P4-DS3-AC03",
         "requirement": "暗さ（tokens.ts、表 §0）: (1) LAYOUT.dim は 0.45。main.ts が起動の時に --dim へ入れ、index.html の .card.dim が filter: brightness(var(--dim)) で使う（今の経路のまま） (2) 暗い列のカード（ずれていて上がっていない）と下がった緊急地震速報のカードは、どちらも dimmed で、計算した filter が brightness(0.45) (3) 面は不透明のまま（不透明度で透かさない、DS-OPEN-62 の形）。名前の箱は範囲の外",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:767 «84a108058f527425»",
-          "docs/specs/reconstruction-display-design.md:690 «7462483a0ef18d28»",
+          "docs/specs/reconstruction-display-design.md:767 «40bf60e325fb6935»",
+          "docs/specs/reconstruction-display-design.md:690 «6a10ed07675b8003»",
           "reconstruction/contracts/p4-display-shell-003-tables.md"
         ]
       },
@@ -238,7 +238,7 @@
         "id": "P4-DS3-AC04",
         "requirement": "範囲と既存の試験: (1) 既存の試験の期待は表 §1.4 の行のほかに変えない。変える要が出たら止めて報告する (2) 表 §4 の範囲の外の行を変えず、p4-shell-types.json が引く行の字と番号を変えない。002 の表が引く layout.ts・layers.test.ts の行がずれるのは表 §7.3 の 6 本だけ (3) time.ts・reduceShell・shellSync を変えない。main.ts は :138、型は :46 のコメントの行の中だけ（型の形は変えない） (4) outOfScope の物は今のまま（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:815 «0627ed5e125533eb»",
+          "docs/specs/reconstruction-display-design.md:815 «5e67b45da6457596»",
           "reconstruction/contracts/p4-display-shell-003-tables.md"
         ]
       }

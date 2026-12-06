@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ef9839e20848ab92149a593c8c8b9db3bf131c8f",
-    "sha256": "31f729338812b55d62f906808d94ec65d31eb43a4e5aa4cf6e7254b84979a211",
+    "sha256": "bad843c9e646072936d3e19ac28c87c2496e775a39a613892d8e095f064a534f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -295,15 +295,15 @@
         "id": "P4-DS2-AC01",
         "requirement": "守る条件（表 §0.1 の I1〜I7）: press・sync・ページの番号の変化・snapshot の変化のどの後も成り立つ。I1 raised に入るのは開いていない間に今の state の frame で押した暗い左の列のカードの id だけで、外れるのは下がった左の列の緊急地震速報のカードの押下と組の変わる sync だけ。I2 rightRaised が真になるのは開いていない間に今の state の frame で暗い右の列のカードを押したときだけで、偽になるのは下がった右の列の緊急地震速報のカードの押下・組の変わる sync・右の列のカードの有無が真から偽に変わる sync（NEW-RIGHT=C）だけ（D〜F の押下では戻さない、FALLEN-COLUMN=A。ページの番号の変化・組と右の列のカードの有無が同じ sync・開く・閉じるでは変わらない）。I3 rightRaised が真で緊急地震速報が 1 件以上なら今のページの右の列のカードは全部最上層で暗くなく、右の列の緊急地震速報のカード A〜C は全部下がる（FALL-ON-PAGE=B）。偽なら右の列のカードは 1 枚も上がらない。I4 左の列のカードが上がるのは id が raised にあり今のページにあり場所に面で重なるときだけ。I5 下がったカードは状態に持たず毎回導く（左の列の場所は重なる上がったカード、右の列の場所は右の列のカードが上がっていれば全部）。under は 1 つの列のカードの id だけ（A〜C は右の列の上がったカード全部）。I6 列のカードの位置は覆い E だけで決まり（ずれる ⇔ 元の矩形が覆い E と面で重なる）、上がっていない列のカードは暗い ⇔ ずれている、上がったカードは暗くなくずれている、下がった緊急地震速報のカードはずれない。I7 変えないときは同じ object を返し、sync は組か右の列のカードの有無か開いた状態が変わるときだけ新しい object を返す（EMPTY-SYNC=A）。press は frame.shell が今の state と同じ object のときだけ効く",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:778 «ec8c9339ec373a34»",
-          "docs/specs/reconstruction-display-design.md:779 «0266c0e9d0f7a36f»",
-          "docs/specs/reconstruction-display-design.md:637 «b81f2c935f550a21»",
-          "docs/specs/reconstruction-display-design.md:661 «437d2d397907ed14»",
-          "docs/specs/reconstruction-display-design.md:706 «24759be10c7fa37c»",
-          "docs/specs/reconstruction-display-design.md:707 «862155516a5ba67c»",
-          "docs/specs/reconstruction-display-design.md:709 «f6340421501ed2ab»",
-          "docs/specs/reconstruction-display-design.md:765 «329ec9db71d3da2b»",
-          "docs/specs/reconstruction-display-design.md:704 «b356c93fd849d78e»",
+          "docs/specs/reconstruction-display-design.md:778 «68c25b9861add1c7»",
+          "docs/specs/reconstruction-display-design.md:779 «4207d2e241f63c8e»",
+          "docs/specs/reconstruction-display-design.md:637 «60c9b01bf9c821e8»",
+          "docs/specs/reconstruction-display-design.md:661 «03197661bf0cd678»",
+          "docs/specs/reconstruction-display-design.md:706 «e869d0c8d23f5515»",
+          "docs/specs/reconstruction-display-design.md:707 «686a483e3374a127»",
+          "docs/specs/reconstruction-display-design.md:709 «796275746b12c3d5»",
+          "docs/specs/reconstruction-display-design.md:765 «8155fdbd47d63535»",
+          "docs/specs/reconstruction-display-design.md:704 «d72dbef114a2172a»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
@@ -311,8 +311,8 @@
         "id": "P4-DS2-AC02",
         "requirement": "型（表 §1・§9、P4-DS2-D-HOLD=甲、P4-DS2-D-COLUMN-OF=A）: (1) ShellState は { open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[] }。raised は左の列の上がったカードの id の組、rightRaised は右の列のカードを全部上げているか、rightCards は最後に見た右の列のカードがあるか（P4-DS2-D-EMPTY-SYNC=A） (2) ShellPlacement と ShellDrawCard に column: ShellColumn。placeLayers は列のカードと上がったカードに入力の column、緊急地震速報の場所（最上層も下がったものも）に入力の場所の column、開いたカードに \"left\"（001 の AC06 (10) の入力の条件）を入れ、screenFrame は placement の column を ShellDrawCard へ写す (3) ShellEvent の sync に rightCards: boolean を足す（P4-DS2-D-NEW-RIGHT=C、作者の裁定 2026-12-01 18:5x）。shellSync は screenFrame と同じ集め方（001 の AC08 (3)）で、slot の無い右の列のカードが 1 枚以上あるかを入れる。ShellLayerInput・ShellFrameInput の形は変えず、ページの事象を足さない（placeLayers の raised は id の組のまま） (4) 型と frame.ts・main.ts は表 §9 の行の中で変え、行を足さない。p4-shell-types.json が «» で引く行の字を変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:778 «ec8c9339ec373a34»",
-          "docs/specs/reconstruction-display-design.md:779 «0266c0e9d0f7a36f»",
+          "docs/specs/reconstruction-display-design.md:778 «68c25b9861add1c7»",
+          "docs/specs/reconstruction-display-design.md:779 «4207d2e241f63c8e»",
           "reconstruction/contracts/p4-display-shell-002-tables.md",
           "reconstruction/contracts/p4-shell-types.json"
         ]
@@ -321,11 +321,11 @@
         "id": "P4-DS2-AC03",
         "requirement": "押したとき（reduceShell、表 §4）: (1) 001 の AC07 (0)(1)(2)(5)(7)(8) は変えない (2) 開いていないとき、相手が下がった緊急地震速報のカードで column が \"right\"（A〜C）なら rightRaised を偽にする（偽なら同じ object。DS-LAYER-41、作者の裁定 2026-11-28 09:56。FALL-ON-PAGE=B で下がった、重ならない A〜C も同じ）。\"left\"（D〜F）なら under を 1 度 Set にして、その id を raised から外し、rightRaised は変えない（P4-DS2-D-FALLEN-COLUMN=A、作者の裁定 2026-12-01 18:5x） (3) 開いていないとき、相手が暗い列のカード（ずれて出た所を含む。暗い openable も同じ）で column が \"left\" なら raised に id を足す（001 の AC07 (4) のまま） (4) column が \"right\" なら rightRaised を真にする（真なら同じ object。DS-LAYER-41） (5) 開いているときは、点が開いたカードの中なら変えず、ほかの全部は閉じるだけで raised・rightRaised を変えない（DS-LAYER-09、001 の AC07 (6)） (6) ページが替わった後、描く前の押下は描いてある frame の矩形で相手を決める（P4-DS2-D-STALE-PAGE-PRESS=A） (7) 費用は P4-DS2-RES-01",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:778 «ec8c9339ec373a34»",
-          "docs/specs/reconstruction-display-design.md:637 «b81f2c935f550a21»",
-          "docs/specs/reconstruction-display-design.md:661 «437d2d397907ed14»",
-          "docs/specs/reconstruction-display-design.md:640 «eda7a8a4eeed6826»",
-          "docs/specs/reconstruction-display-design.md:709 «f6340421501ed2ab»",
+          "docs/specs/reconstruction-display-design.md:778 «68c25b9861add1c7»",
+          "docs/specs/reconstruction-display-design.md:637 «60c9b01bf9c821e8»",
+          "docs/specs/reconstruction-display-design.md:661 «03197661bf0cd678»",
+          "docs/specs/reconstruction-display-design.md:640 «eac1f517e6972253»",
+          "docs/specs/reconstruction-display-design.md:709 «796275746b12c3d5»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
@@ -333,9 +333,9 @@
         "id": "P4-DS2-AC04",
         "requirement": "sync（表 §4・§2.6・§2.10）: (1) eew の組が state.eew の組と違えば { open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew: 新しい組 }（DS-LAYER-21・42、D3） (2) 組が同じで event.rightCards が state.rightCards と違えば、rightCards を替えた新しい object を返し、真から偽のときは rightRaised も偽にする（P4-DS2-D-NEW-RIGHT=C、作者の裁定 2026-12-01 18:5x。P4-DS2-D-EMPTY-SYNC=A）。偽から真では rightRaised を真にしない。main.ts は snapshot を採るたび（合流しない）と描く前に sync を当てるので、右の列のカードの有無が変わる snapshot を採った時点で新しい shell になり、次に描くまでの旧い frame への押下は R2 で効かない（表 §3 の #19・#20）。(3) 組が同じで開いていて openable が偽なら閉じる（001 の AC07 (10) のまま。(2) と同じ sync で当たれば 1 つの新しい object） (4) ほかは同じ object を返す",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:707 «862155516a5ba67c»",
-          "docs/specs/reconstruction-display-design.md:779 «0266c0e9d0f7a36f»",
-          "docs/specs/reconstruction-display-design.md:708 «83971f596754d7c9»",
+          "docs/specs/reconstruction-display-design.md:707 «686a483e3374a127»",
+          "docs/specs/reconstruction-display-design.md:779 «4207d2e241f63c8e»",
+          "docs/specs/reconstruction-display-design.md:708 «3d64318e9dab29b0»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
@@ -343,9 +343,9 @@
         "id": "P4-DS2-AC05",
         "requirement": "描く値（screenFrame、表 §1・§3）: (1) placeLayers に渡す raised は、今のページの左の列のカードの id のうち shell.raised にあるものと、shell.rightRaised が真なら今のページの右の列のカードの id の全部。shell.raised にある右の列の id は渡さない（S4 は左の列に限る、P4-DS2-D-LEFT-PAGE=A。右の列は DS-LAYER-42） (2) ページの番号が変わっても shell は変わらず、新しいページの右の列のカード（本文の無い形のカードと、前のページに無かった id を含む）が全部上がる（DS-LAYER-42、作者の裁定 2026-11-28 11:02） (3) 下がる緊急地震速報のカードは frame ごとに導き、右の列が上がっている間は右の列の A〜C を重なるかに依らず全部下げる（P4-DS2-D-FALL-ON-PAGE=B、作者の裁定 2026-12-01 18:5x。表 §2.5 の例で 1 ページ目から A・B・C が全部下がる） (4) 001 の AC16 (3)(4) は変えない (5) 費用は P4-DS2-RES-01",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:779 «0266c0e9d0f7a36f»",
-          "docs/specs/reconstruction-display-design.md:778 «ec8c9339ec373a34»",
-          "docs/specs/reconstruction-display-design.md:661 «437d2d397907ed14»",
+          "docs/specs/reconstruction-display-design.md:779 «4207d2e241f63c8e»",
+          "docs/specs/reconstruction-display-design.md:778 «68c25b9861add1c7»",
+          "docs/specs/reconstruction-display-design.md:661 «03197661bf0cd678»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
@@ -353,14 +353,14 @@
         "id": "P4-DS2-AC06",
         "requirement": "一部でもずらす（placeLayers、表 §2.3）: (1) 列のカード（上がったカードを含む）は、元の矩形が覆い E（001 の AC06 (5) の字のまま）と面で重なれば、左の列は右へ・右の列は左へ 96px ずらす（shifted）。全体が入るかを見ない（DS-LAYER-31、作者の裁定 2026-11-27 18:21。開いたカードの覆いは DS-LAYER-30、作者の裁定 2026-11-27 18:48）。ずれていて上がっていないカードを暗くする（dimmed）。上がったカードは暗くしない（001 の AC06 (5) のまま、spec:706）。001 の AC06 (5) の「全体が入れば」を改める (2) 下がった緊急地震速報のカードは、上がったカードの矩形の和に全体が入ればずらす式を残す（DS-LAYER-19、spec:704 の統合担当の決め 2026-11-29、P4-DS2-D-L19-CODE=A）。(1) の後は上がったカードは必ずずれているので当たらない (3) 上がったカード（D2 を含む）・下がるカード・cover・描く順は 001 の AC06 (6)〜(9) のまま。上がったカードの位置は (1) のずれた位置（DS-LAYER-18） (4) 費用は 001 の P4-DS-RES-01 のまま (5) 右の列の場所（A〜C）: 上がったカード（D2 の後）に右の列のカードが 1 枚でもあれば、A〜C を全部中間の層へ下げて暗くし、under は右の列の上がったカードの id 全部（重なるかに依らない）。左の列の場所（D〜F）は 001 の AC06 (7) のまま（P4-DS2-D-FALL-ON-PAGE=B、作者の裁定 2026-12-01 18:5x。形は P4-DS2-D-RIGHT-FALL=A。spec:661 の改めは表 §7.2 の 1）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:765 «329ec9db71d3da2b»",
-          "docs/specs/reconstruction-display-design.md:752 «b85a623bd8df2b5a»",
-          "docs/specs/reconstruction-display-design.md:636 «e07a4e20b0566cfe»",
-          "docs/specs/reconstruction-display-design.md:638 «e88608fd2a454ac4»",
-          "docs/specs/reconstruction-display-design.md:663 «960ab7b97e20504b»",
-          "docs/specs/reconstruction-display-design.md:703 «d8012c93ba2a1d1d»",
-          "docs/specs/reconstruction-display-design.md:704 «b356c93fd849d78e»",
-          "docs/specs/reconstruction-display-design.md:706 «24759be10c7fa37c»",
+          "docs/specs/reconstruction-display-design.md:765 «8155fdbd47d63535»",
+          "docs/specs/reconstruction-display-design.md:752 «ee63251bd00d5ef4»",
+          "docs/specs/reconstruction-display-design.md:636 «f821bf5db4ac2707»",
+          "docs/specs/reconstruction-display-design.md:638 «7d80b4b0c557dcae»",
+          "docs/specs/reconstruction-display-design.md:663 «13c1b4e4783953f6»",
+          "docs/specs/reconstruction-display-design.md:703 «99223aa2a42b0b5c»",
+          "docs/specs/reconstruction-display-design.md:704 «d72dbef114a2172a»",
+          "docs/specs/reconstruction-display-design.md:706 «e869d0c8d23f5515»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
@@ -368,10 +368,10 @@
         "id": "P4-DS2-AC07",
         "requirement": "組み合わせ（表 §3 の 20 行）: 各行の期待を満たす。#1〜#3・#6・#7 は FALL-ON-PAGE=B、#4・#19 は NEW-RIGHT=C、#6 は FALLEN-COLUMN=A（作者の裁定 2026-12-01 18:5x）。#2 の形の細部はP4-DS2-D-RIGHT-FALL=A。#20 は起草案 P4-DS2-D-EMPTY-SYNC=A。#5・#12 は統合担当の決めの範囲（P4-DS2-D-STALE-PAGE-PRESS・P4-DS2-D-LEFT-PAGE）。範囲の外の #11（間の 17px）と #13・#14 の時計は今の配置のまま〔#11 は DS-LAYER-43 の取り下げで今の答えが決まりになった、#13・#14 は P4-DISPLAY-SHELL-003 で改めた〕（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:778 «ec8c9339ec373a34»",
-          "docs/specs/reconstruction-display-design.md:779 «0266c0e9d0f7a36f»",
-          "docs/specs/reconstruction-display-design.md:780 «5cae6cf37c228518»",
-          "docs/specs/reconstruction-display-design.md:815 «0627ed5e125533eb»",
+          "docs/specs/reconstruction-display-design.md:778 «68c25b9861add1c7»",
+          "docs/specs/reconstruction-display-design.md:779 «4207d2e241f63c8e»",
+          "docs/specs/reconstruction-display-design.md:780 «3eedadd41919c28e»",
+          "docs/specs/reconstruction-display-design.md:815 «5e67b45da6457596»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       },
@@ -379,8 +379,8 @@
         "id": "P4-DS2-AC08",
         "requirement": "範囲の外と既存の試験: (1) outOfScope の物は今の配置のまま（cover に上がったカードの間を入れない、clockRect(6) は (620, 960, 540, 80)、clockText は年月日つき）〔上がったカードの間は今のまま決まりになり（DS-LAYER-43 の取り下げ）、cover は P4-DISPLAY-SHELL-003 で最上層のカードの矩形だけになった。時計は P4-DISPLAY-SHELL-003 で改めた〕 (2) 既存の試験の期待は表 §8 の所のほかに変えない。変える要が出たら止めて報告する (3) 表 §9 の範囲の外の行を変えない（この値は spec r6 の行の写し。r7 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:780 «5cae6cf37c228518»",
-          "docs/specs/reconstruction-display-design.md:815 «0627ed5e125533eb»",
+          "docs/specs/reconstruction-display-design.md:780 «3eedadd41919c28e»",
+          "docs/specs/reconstruction-display-design.md:815 «5e67b45da6457596»",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
         ]
       }

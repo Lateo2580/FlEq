@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a9dde7edc28e84a52816f87603c87075c5f0d971",
-    "sha256": "5e407e6b64924fd012bce8bf1f6286820151b99be4eba65ae790a57f9875192f",
+    "sha256": "71fc74001aa56cce84a492b18f04f8bfc3b795ff48e1fb80d8b26d8a35be9461",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -213,8 +213,8 @@
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md:3093 «c5ea3cce6918fb43»",
           "docs/specs/reconstruction-p0-contracts.md:3094 «825ec0860a56166e»",
-          "docs/specs/reconstruction-display-design.md:551 «069f9ab7caf59ea3»",
-          "docs/specs/reconstruction-display-design.md:601 «12223630dd167155»",
+          "docs/specs/reconstruction-display-design.md:551 «f1292ea8b3d66299»",
+          "docs/specs/reconstruction-display-design.md:601 «5456e7012acaf1c3»",
           "reconstruction/contracts/p4-gis-city-map-tables.md:67 «d6b4a895a3ff580c»",
           "reconstruction/contracts/p4-gis-city-map-tables.md:68 «e38aab3842c23953»",
           "reconstruction/contracts/p4-gis-city-map-tables.md:69 «8c2339856e804b88»",
