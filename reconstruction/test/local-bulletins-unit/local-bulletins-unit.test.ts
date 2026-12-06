@@ -277,13 +277,13 @@ describe("P3-UNIT-M-001 U-M reducer", () => {
       const found = send(emptyState(), name).state.transient[0];
       expect([name, found.family, found.subject, found.effective === "active" ? [found.areas.length, found.tags] : null], name).toEqual([name, family, subject, [areas, tags]]);
     }
-    // VPFJ51 の Serial 6→10→13 は同じ記録の置き換え（題名の変わる続報は題名を置き換える）。接尾「_yyyymmddhhmm」の有無をまたいだ Serial の続き。
+    // VPFJ51 の Serial 6→10→13 は同じ記録の置き換え（題名の変わる続報は題名を置き換える）。接尾「_yyyymmddhhmm」の付いた報と付かない報は別の記録（P4-UM-BRANCH-001）。
     let chain = send(emptyState(), "85(82)_02_01_250630_VPFJ51").state;
     for (const name of ["85(82)_02_04_260326_VPFJ51", "85(82)_02_07_260326_VPFJ51"]) chain = send(chain, name, undefined, ms("2024-01-24T16:49:00+09:00")).state;
     expect(chain.transient.map((item) => [item.subject, item.source.serialRaw])).toEqual([["normal/VPFJ51/JPNC240004", "13"]]);
     const suffixed = send(emptyState(), "85_01_01_250630_VPFJ51", compose(eventId("FJPGA260001_202601011200"), serial("7")));
     const plain = send(suffixed.state, "85_01_01_250630_VPFJ51", compose(eventId("FJPGA260001"), serial("8"), at("2023-09-07T17:30:00+09:00")), ms("2023-09-07T17:30:00+09:00"));
-    expect(plain.state.transient.map((item) => [item.subject, item.source.serialRaw])).toEqual([["normal/VPFJ51/FJPGA260001", "8"]]);
+    expect(plain.state.transient.map((item) => [item.subject, item.source.serialRaw])).toEqual([["normal/VPFJ51/FJPGA260001_202601011200", "7"], ["normal/VPFJ51/FJPGA260001", "8"]]);
     // VPAW51 の 72_01〜08 を同じ state に同じ時刻で流すと、全部が別の記録（食い違いで捨てない）。
     let early = emptyState();
     for (let index = 1; index <= 8; index++) early = send(early, `72_0${index}_01_190327_VPAW51`).state;
@@ -918,4 +918,82 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-M removals are evicted, expired (also c
     [[TOKYO, "cancelled", null]],
     [[TOKYO, "ended", null]],
   ]);
+});
+
+// P4-UM-BRANCH-001: weatherExplanation の 6 型は EventID の全体が subject で、枝番の報は親番の記録と別の記録（P4-UMB-D-WHOLE=B）。
+describe("P4-UM-BRANCH-001 U-M branch reports", () => {
+  const VPFJ51 = "85_01_01_250630_VPFJ51", PARENT = "normal/VPFJ51/JPTK230120";
+  const BRANCH_A = `${PARENT}_202309071001`, BRANCH_B = `${PARENT}_202309071002`;
+  // 表 §1.1 の並びを 20 秒の間隔で送る（通知の期限 sound 60 秒の内、P4-UMB-AC01）。
+  const report = (id: string, time: string, number: string) => compose(eventId(id), at(time), serial(number));
+  const parent = () => send(emptyState(), VPFJ51, report("JPTK230120", "2023-09-07T10:00:00+09:00", "7"));
+  const branchA = (state: LocalBulletinsUnitState) => send(state, VPFJ51, report("JPTK230120_202309071001", "2023-09-07T10:00:20+09:00", "8"));
+  const branchB = (state: LocalBulletinsUnitState) => send(state, VPFJ51, report("JPTK230120_202309071002", "2023-09-07T10:00:40+09:00", "9"));
+  const threeRecords = () => branchB(branchA(parent().state).state).state;
+  // 取消の Control/DateTime は retime の後に 10:00:50 へ替え、受信の時計も 10:00:50 にする。
+  const cancel = (state: LocalBulletinsUnitState, id: string, time: string) =>
+    send(state, VPFJ51, compose(eventId(id), at(time), infoType("取消"), control("2023-09-07T10:00:50+09:00")), ms("2023-09-07T10:00:50+09:00"));
+  const effectives = (state: LocalBulletinsUnitState) => [PARENT, BRANCH_A, BRANCH_B].map((subject) => recordOf(state, subject)?.effective);
+  const pending = (state: LocalBulletinsUnitState) => state.intents.map((item) => `${item.subject} ${item.channel} ${item.transition}`).sort();
+  const roundTrip = (state: LocalBulletinsUnitState) => localBulletinsUnitCodec.decode(JSON.parse(JSON.stringify(localBulletinsUnitCodec.encode(state))));
+
+  it("P4-UMB-T01 acceptance / P4-UMB-AC01: a branch report after the parent is its own record and keeps the parent's pending notices", () => {
+    const step = branchA(parent().state);
+    expect(step.state.transient.map((item) => [item.subject, item.effective, item.effective === "active" ? item.visibleUntil : null])).toEqual([
+      [PARENT, "active", ms("2023-09-07T13:00:00+09:00")], [BRANCH_A, "active", ms("2023-09-07T13:00:20+09:00")]]);
+    expect(step.intents.map((item) => [item.channel, item.transition])).toEqual([["desktop", "activated"], ["sound", "activated"]]);
+    expect(step.state.intents.map((item) => `${item.subject} ${item.channel}`).sort()).toEqual(
+      [`${PARENT} desktop`, `${PARENT} sound`, `${BRANCH_A} desktop`, `${BRANCH_A} sound`].sort());
+  });
+
+  it("P4-UMB-T02 acceptance / P4-UMB-AC01: two branch reports of one parent are separate records", () => {
+    const withA = branchA(parent().state).state;
+    const withB = branchB(withA).state;
+    expect(withB.transient.map((item) => [item.subject, item.effective])).toEqual([[PARENT, "active"], [BRANCH_A, "active"], [BRANCH_B, "active"]]);
+    expect(recordOf(withB, BRANCH_A)).toEqual(recordOf(withA, BRANCH_A));
+  });
+
+  it("P4-UMB-T03 acceptance / P4-UMB-AC02 (1): a branch cancel reaches only that branch's record and pending", () => {
+    const step = cancel(threeRecords(), "JPTK230120_202309071002", "2023-09-07T10:00:40+09:00");
+    expect(effectives(step.state)).toEqual(["active", "active", "cancelled"]);
+    expect(step.intents.map((item) => [item.channel, item.transition])).toEqual([["desktop", "cancelled"], ["sound", "cancelled"]]);
+    expect(pending(step.state)).toEqual([`${PARENT} desktop activated`, `${PARENT} sound activated`, `${BRANCH_A} desktop activated`,
+      `${BRANCH_A} sound activated`, `${BRANCH_B} desktop cancelled`, `${BRANCH_B} sound cancelled`].sort());
+  });
+
+  it("P4-UMB-T04 contractBoundary / P4-UMB-AC02 (2): a parent cancel reaches only the parent's record (P4-UMB-D-PARENT-CANCEL=A)", () => {
+    const step = cancel(threeRecords(), "JPTK230120", "2023-09-07T10:00:00+09:00");
+    expect(effectives(step.state)).toEqual(["cancelled", "active", "active"]);
+  });
+
+  it("P4-UMB-T05 contractBoundary / P4-UMB-AC03 (4)・AC04 (3): only the six weatherExplanation types keep the suffix, and each round trips", () => {
+    const whole = ["83_01_01_250630_VPZJ51", "84_01_01_260129_VPCJ51", "85_01_01_250630_VPFJ51", "87_01_01_250630_VMCJ53", "88_01_01_250630_VMCJ54",
+      "89_01_01_250630_VMCJ55"];
+    const series = ["32-35_09_01_191111_VXSE56", "32-35_03_01_100514_VXSE60", "selected_xml/42_01_01_100514_VZSE40", "29_01_01_140129_VPZI50",
+      "30_01_01_100915_VPCI50"];
+    for (const name of [...whole, ...series]) {
+      const original = /<EventID>([^<]*)<\/EventID>/.exec(fixtureXml(name))?.[1];
+      const expected = `normal/${name.slice(-6)}/${original}${whole.includes(name) ? "_202501010000" : ""}`;
+      const received = send(emptyState(), name, eventId(`${original}_202501010000`)).state;
+      const decoded = roundTrip(received);
+      const back = decoded.kind === "restored" ? decoded.state.transient[0] : null;
+      expect([name, received.transient[0]?.subject, decoded.kind, back?.subject, back?.source.subject]).toEqual([name, expected, "restored", expected, expected]);
+    }
+  });
+
+  it("P4-UMB-T06 contractBoundary / P4-UMB-AC04 (2)・(4): saved branch records read back, and other types still refuse the underscore", () => {
+    const before = threeRecords();
+    const decoded = roundTrip(before);
+    expect(decoded.kind).toBe("restored");
+    const restored = decoded.kind === "restored" ? decoded.state : emptyState();
+    expect(restored.transient.map((item) => [item.subject, item.effective])).toEqual([[PARENT, "evidence"], [BRANCH_A, "evidence"], [BRANCH_B, "evidence"]]);
+    expect(restored.intents.map((item) => item.subject).sort()).toEqual(before.intents.map((item) => item.subject).sort());
+    expect(branchA(restored).decisions[0]).toMatchObject({ decision: "unchanged", reason: "duplicate" });
+    // 対象外の型（VXSE56）の保存の subject に接尾を足すと decode が断る（全部の transient を validEventId に緩める実装を落とす）。
+    const seismic = localBulletinsUnitCodec.encode(send(emptyState(), "32-35_09_01_191111_VXSE56").state);
+    const first = seismic.transient[0];
+    const payload = (subject: string) => JSON.parse(JSON.stringify({ ...seismic, intents: [], transient: [{ ...first, subject, source: { ...first.source, subject } }] }));
+    expect(localBulletinsUnitCodec.decode(payload(first.subject)).kind).toBe("restored");
+    expect(localBulletinsUnitCodec.decode(payload(`${first.subject}_202501010000`)).kind).toBe("invalid");
+  });
 });
