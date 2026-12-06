@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "291a8bb3c30f69d8673faa7786df62e1d43c6c6ab380e65e1ce8b54efb2f6e06",
+    "sha256": "a12dc13af897a15d37bfc78a771ad948773bbc7e2d22f76e19b69a87d7fd22ef",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -26,8 +26,8 @@
         "B": "6 型の headType の一覧を新しい定数で置き、:133 と :757 で引く",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "起草案（統合担当）。発注前点検で確定する",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24d8d・契約適合の子）。Q-UMB-BASEOID",
         "reason": "family の表（local-bulletins.ts:25〜:27）で weatherExplanation に入る型は 6 型だけで、解説資料が対象にする 8 型のうち U-M が受ける型と一致する（VPBS50・VPBS51 は U-B）。A は一覧を二重に持たない。B は表に型を足すときに一覧の足し忘れが起きうる。無いと: 判定が無ければ 6 型を選べない"
       },
       {
@@ -48,8 +48,8 @@
         "B": "版を上げ、前の版の保存を読まない（開発機の U-M の slot を配送で消す）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "起草案（統合担当）。発注前点検で確定する",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24d8d・契約適合の子）。Q-UMB-BASEOID",
         "reason": "保存の形（欄）は変わらない。前の版の保存の 6 型の subject は「_」を含まず、改訂の後の読み戻しでも同じ形で通る（validEventId は validSeries の受ける字を全部受ける、local-bulletins.ts:42・:43）。ただし改訂の前の実装が保存した記録は、改訂の後の意味と食い違う。イベント列: (1) 改訂の前の実装で枝番の報 P_b を受信する → 親番 P の subject の記録（中身は P_b、通知済みの印は P の記録に付く）として保存される (2) 改訂の後の実装で復元する → P の記録は evidence（encode は active を evidence として書く、local-bulletins-unit.ts:909、P3-C13-TRANSIENT-EVIDENCE）。ReportDateTime＋36 時間で除かれる (3a) P_b の見える期限の内に同じ P_b が live でもう一度届く（再送）→ subject は P_b で記録が無く、P の通知済みの印から引けないので、もう一度 active の記録と新しい通知を作りうる。取り直し（recovery）で届いたときは記録だけを作り、通知の intent は残さない（local-bulletins-unit.ts:490） (3b) 復元の直後に P_b の取消が先に届く → 取消は P_b の subject に当たり、旧 P の記録には効かない (3c) 旧 P の subject の pending の intent は、P_b の取消で撤回されない（withdrawn は P_b の subject だけ、local-bulletins-unit.ts:444） (3d) 旧 P の cancelled の記録は cancelled のまま残り、その記録より古い ReportDateTime の親番だけの報は stale になる。それでも版を上げない（A）: 扱いは 2026-10-20 の作者裁定（p3-order-plan.md:501「作者裁定: 新築が使われ始める前（P5 の並走検収より前）は、新築の保存の形を変える契約で、開発用の保存を移さずに初期化してよい。」）に乗せ、配送の手順で統合担当が開発機の U-M の保存の slot（U-M-A.json・U-M-B.json）を、新築を止めている間（改訂の後の最初の起動の前）に消す（P4-UB-SNOW-BRANCH-001 の P4-UBS-AC06 と同じ）。本契約は保存の欄を変えないので、裁定の「保存の形を変える契約」に当たるとするのは統合担当の読み（subject の意味が変わる）。新築は Pi で動いていない。B は版の字を変える所（版の字 1 か所と試験の版の字）が増えるが、slot を消すことは A と同じで、A に比べて防ぐものが無い"
       },
       {
@@ -59,8 +59,8 @@
         "B": "実配信の採取の枝番の報（FJPGA260001・ZJPTK260001 ほか）を test/fixtures に置き manifest に足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "起草案（統合担当）。発注前点検で確定する",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24d8d・契約適合の子）。Q-UMB-BASEOID",
         "reason": "合否は記録の数・subject・期限・取消の当たり先で書けるので、採取の字は要らない。A は manifest を変えず、全契約の manifestSha256 の取り直しが要らない"
       },
       {
@@ -70,9 +70,9 @@
         "B": "足す試験 6 本（T01〜T06）は既存の local-bulletins-unit.test.ts の末尾（今の最後の行 :921 の後）に、最上位の describe を 1 つ足して置く。:1〜:921 の行は足し引きしない（:280 と :286 の行の中だけを改める）。import の行も足さず、:1〜:16 の import にある名前だけを使う",
         "recommended": "B",
         "provisional": "B",
-        "status": "起草案",
-        "ruling": "起草案（統合担当）。発注前点検で確定する",
-        "reason": "配送の patch は allowed_paths に限った git diff --binary --no-ext-diff で、未追跡の新しい file は入らない（allowedGitCommands に git add は無い）。A は試験の file が patch から落ちる。local-bulletins-unit.test.ts は :110〜:827 の 12 行（:280 より後は :414〜:827 の 10 行）を他の契約が «» で引く（p3-notice-ledger.json・p3-version-material.json・p3-heat-sound-normal.json・p3-recovery.json・p3-host-followup.json・p3-final-gate.json）。B は末尾の :921 の後にだけ足すので、それらの行も、ほかの行の番号も動かない（2026-12-07 の grep で、この file を引く行番号の最大は :827）"
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "B。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24d8d・契約適合の子）。Q-UMB-BASEOID",
+        "reason": "配送の patch は allowed_paths に限った git diff --binary --no-ext-diff で、未追跡の新しい file は入らない（allowedGitCommands に git add は無い）。A は試験の file が patch から落ちる。local-bulletins-unit.test.ts は :110〜:827 の 12 行（:280 より後は :414〜:827 の 10 行）を他の契約が行番号で引く（うち «» つきは :630・:637・:827 の 3 本）（p3-notice-ledger.json・p3-version-material.json・p3-heat-sound-normal.json・p3-recovery.json・p3-host-followup.json・p3-final-gate.json）。B は末尾の :921 の後にだけ足すので、それらの行も、ほかの行の番号も動かない（2026-12-07 の grep で、この file を引く行番号の最大は :827）"
       },
       {
         "id": "P4-UMB-D-TEXT174",
@@ -81,8 +81,8 @@
         "B": ":174 の字を改め、sequences.json の digest と全契約の sequencesSha256 を取り直す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "起草案（統合担当）。発注前点検で確定する",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24d8d・契約適合の子）。Q-UMB-BASEOID",
         "reason": "sequences.json の basisRefs 4 本（:1945・:2031・:26551・:26728）が p3-local-bulletins-unit.json:174 を «06058662d337c5dd» で引く。改めると sequences の digest が変わり、全契約の sequencesSha256 の取り直しになる。前例: P4-UB-SNOW-BRANCH-001 の AC09 は sequences の «» が引く p3-briefing-unit.json:103 を改めなかった。:178 の ruling に読み方を書く前例は同じ契約の P3-C13-HEAT-SPECIAL の ruling（P3-HEAT-SOUND-NORMAL-001 の後の読み方）"
       },
       {
@@ -92,8 +92,8 @@
         "B": "P3-UNIT-M-002（file p3-local-bulletins-unit-002.json）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "起草案（統合担当）。発注前点検で確定する",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24d8d・契約適合の子）。Q-UMB-BASEOID",
         "reason": "P4 の間に配送済みの P3 の unit を直した契約は P4- の名前で unit の字を頭に置く（P4-UB-SNOW-BRANCH-001・P4-UW-AREA-KIND-001・P4-UQ-QUAKE-ROWS-001）。P4-UM- の ID と file は 2026-12-07 07:3x の git grep で 0 件"
       }
     ],
@@ -135,10 +135,10 @@
       },
       {
         "id": "Q-UMB-BASEOID",
-        "status": "open",
-        "source": "起草（2026-12-07）",
-        "closed": "",
-        "remaining": "起草は unassigned。統合担当の起草案 6 件（D-JUDGE・D-SCHEMA・D-FIXTURE・D-TESTFILE・D-TEXT174・D-NAME）が発注前点検で確定してから baseOid を付ける（作者の 2 件 D-WHOLE=B・D-PARENT-CANCEL=A は確定）"
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-07、e845c046）",
+        "closed": "(1) decisionBranches は 8 本。作者の 2 本（D-WHOLE=B・D-PARENT-CANCEL=A）は裁定済み。統合担当の 6 本（D-JUDGE=A・D-SCHEMA=A・D-FIXTURE=A・D-TESTFILE=B・D-TEXT174=A・D-NAME=A）を推奨どおりに確定し、status が「起草案」の分岐は 0 本 (2) レビュー: ヘルツ thread 01a24d8d と契約適合の子は 2 巡目 GO。2 巡目の P3 は e845c046 で当てた (3) «»: check-contract で本契約の «» は全部 PASS（e845c046 の木）。実装と配送が変える行（local-bulletins.ts:41・:133、local-bulletins-unit.ts:757、local-bulletins-unit.test.ts:280・:286、p3-local-bulletins-unit.json:178・:179・:346・:405・:1297、p3-local-bulletins-unit.types.ts:90）を «» で引く行は reconstruction/contracts・sequences.json・docs で 0 本（git grep。«» つきの参照は local-bulletins.ts 21・local-bulletins-unit.ts 47・local-bulletins-unit.test.ts 3〔:630・:637・:827〕・p3-local-bulletins-unit.json 167・types.ts 0 で、どれも変える行の外）。試験の file を :921 より後の行番号で引く参照は 0 本 (4) baseOid は e845c04691f7b3b6bce316d424e92d975dca2578（2 巡目の P3 を当てた commit）",
+        "remaining": ""
       }
     ],
     "operationContract": {
@@ -150,7 +150,7 @@
     "contractId": "P4-UM-BRANCH-001",
     "mode": "implementation",
     "objective": "U-M の短命の解説 6 型（VPZJ51・VPCJ51・VPFJ51・VMCJ53・VMCJ54・VMCJ55）は EventID の全体を subject にし、枝番の報（EventID に「_」以降の接尾がある報）を親番の記録と別の記録にする（作者の言葉 2026-12-07 07:0x の um-branch の B、気象庁の気象解説情報形式の解説資料 :2197〜:2199 どおり）。場面: 10:00 に親番 JPTK230120 の報、10:20 と 10:40 に同じ親番の別の枝番の報が届く。今のコードは 10:20・10:40 の報で同じ記録を差し替え、10:40 の時点で記録は 1 件。11:00 に 10:40 の枝番の報の取消が届くと、親番の記録が見えなくなる。直した後は 10:40 の時点で記録が 3 件（見える期限 13:00・13:20・13:40）、11:00 の取消は 10:40 の記録だけに効く。あわせて、保存の読み戻しが 6 型の subject の「_」を受けるようにする（無いと枝番の報の記録を持つ世代の保存が読めず、両方の slot がそうなら U-M は unavailable）。ほかの transient 5 型（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）と VPAW51・竜巻・熱中症の subject、取消の効く範囲の規則（P3-C13-CANCEL-SCOPE=A）、表示の期限・記憶の期限・件数の上限、保存の版、表示の形、電文の字は変えない。試験は同じ並びを 20 秒の間隔で送る（通知の期限 sound 60 秒の内、AC01）。場面と影響の全部は表 reconstruction/contracts/p4-um-branch-tables.md。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "e845c04691f7b3b6bce316d424e92d975dca2578",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -355,7 +355,7 @@
       },
       {
         "id": "P4-UMB-AC07",
-        "requirement": "行の決まり: (1) local-bulletins.ts と local-bulletins-unit.ts は行を足し引きしない。変えてよいのは local-bulletins.ts の :41・:133 と local-bulletins-unit.ts の :757 の行の中だけ (2) 既存の local-bulletins-unit.test.ts は :280 と :286 の行の中を改め、T01〜T06 は末尾（今の最後の行 :921 の後）にだけ足す。:1〜:921 の行は足し引きしない（:110〜:827 の 12 行を他の契約が «» で引く、P4-UMB-D-TESTFILE=B）。新しい試験の file は作らない（未追跡の file は配送の patch に入らない） (3) 変える行を «» で引く他の契約・sequences は 0 本（Q-UMB-ANCHORS、2026-12-07 07:2x の git grep）。実装の後に check-contract の FAIL が出たら列挙して報告する（見込みは 0 本） (4) 本契約の «» は、実装と配送が変える行を引かない。無いと: 行を足すと他の契約の «» と地の文の行番号がずれる",
+        "requirement": "行の決まり: (1) local-bulletins.ts と local-bulletins-unit.ts は行を足し引きしない。変えてよいのは local-bulletins.ts の :41・:133 と local-bulletins-unit.ts の :757 の行の中だけ (2) 既存の local-bulletins-unit.test.ts は :280 と :286 の行の中を改め、T01〜T06 は末尾（今の最後の行 :921 の後）にだけ足す。:1〜:921 の行は足し引きしない（:110〜:827 の 12 行を他の契約が行番号で引き、うち 3 本は «»、P4-UMB-D-TESTFILE=B）。新しい試験の file は作らない（未追跡の file は配送の patch に入らない） (3) 変える行を «» で引く他の契約・sequences は 0 本（Q-UMB-ANCHORS、2026-12-07 07:2x の git grep）。実装の後に check-contract の FAIL が出たら列挙して報告する（見込みは 0 本） (4) 本契約の «» は、実装と配送が変える行を引かない。無いと: 行を足すと他の契約の «» と地の文の行番号がずれる",
         "evidenceRefs": [
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:134 «8b3d116ffe127cb9»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:755 «d7e1f8a077015683»"
