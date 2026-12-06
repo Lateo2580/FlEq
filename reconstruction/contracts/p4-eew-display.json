@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "a57e0fd5ee3d0eba70f59de3849aaa81148741040972e6d8473d838b2b6df34f",
+    "sha256": "b038cba8a51da377370cd406e11789965a26a39e6d62987aec6d7e5c4977cdcf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -89,7 +89,7 @@
         "provisional": "—（作者の字で決まった）",
         "status": "確定（作者の裁定 2026-12-07 07:06「e0-1a-text のうち2はA、7はB、他は推奨で進めてください。」（判断カード 2026-12-07-E0-1a-字で聞く問い.md:16、採った案の字は :18〜:28 の表〔リーベの字〕））",
         "ruling": "B",
-        "reason": "表 §2 の S7、§4.1 の R5。DS 版 51 README:271「小さいカードの並びは出た順で固定」と作者 2026-12-06 06:32「右の列が空になったときだけ左の列のカードを右へ移す形としてください。」（DS 版 51 RULINGS:822、判断カード :253。spec:196）の例外になるので、条文は「訓練・試験のカードを、右の列の中だけで通常のカードの後ろへ回す」に絞る（判断カード :32）。細部は P4-EEW-D-TRAINING-SCOPE（未決）"
+        "reason": "表 §2 の S7、§4.1 の R5。DS 版 51 README:271「小さいカードの並びは出た順で固定」と作者 2026-12-06 06:32「右の列が空になったときだけ左の列のカードを右へ移す形としてください。」（DS 版 51 RULINGS:822、判断カード :253。spec:196）の例外になるので、条文は「訓練・試験のカードを、右の列の中だけで通常のカードの後ろへ回す」に絞る（判断カード :32）。細部は P4-EEW-D-TRAINING-SCOPE（裁定済み、作者 08:00 の問い 1 の A）"
       },
       {
         "id": "P4-EEW-D-TRAINING-SEVENTH",
@@ -122,9 +122,9 @@
         "B": "数えない（今日の地震の行と同じく、通常の後ろに置き件数に数えない形）",
         "C": "なし",
         "recommended": "A（今の P4-DW-D-SEVENTH-OPERATION=A のまま、統合担当の推奨）",
-        "provisional": "A",
-        "status": "作者 08:00 の字で推奨を仮に採った。図で確かめる（作者 2026-12-07 08:00「判断を要する事項については、すべて推奨で進めてください。」（判断カード 2026-12-07-E0-1a-起草で出た問い.md:13）。図を作者に見せていないので発注を止める条件から外さない）",
-        "ruling": "仮 A（図で確かめるまで発注を止める）",
+        "provisional": "なし",
+        "status": "未決（図で確かめる・作者の答え待ち。作者 08:00 の字のカードに載っている問いは 1・2 だけなので、この分岐には当てない）",
+        "ruling": "未",
         "reason": "D5 の後半（spec:948 DS-OPEN-90）。止める条文: AC04 の R4（形を決める数）と AC05 の 6 枚の数え・件数の箱（omitted）・P4-EEW-D-TRAINING-SEVENTH の前提。B なら問い 8 を聞き直す"
       },
       {
@@ -158,9 +158,9 @@
         "B": "—",
         "C": "—",
         "recommended": "D17a: 同じ地震の前の報と比べ、震度の階級が上がったとき（幅のある予想は上の値で比べる。prep-1206/e0-d-sort.md:48）。D17b: 左の列も同じに戻す（prep-1206/e0-d-sort.md:145 の ★A）",
-        "provisional": "D17a・D17b とも上の案",
-        "status": "作者 08:00 の字で推奨を仮に採った。図で確かめる（作者 2026-12-07 08:00「判断を要する事項については、すべて推奨で進めてください。」（判断カード 2026-12-07-E0-1a-起草で出た問い.md:13）。図を作者に見せていないので発注を止める条件から外さない）",
-        "ruling": "仮（D17a・D17b）",
+        "provisional": "なし",
+        "status": "未決（図で確かめる・作者の答え待ち。作者 08:00 の字のカードに載っている問いは 1・2 だけなので、この分岐には当てない）",
+        "ruling": "未",
         "reason": "2026-12-06 18:29 の作者の返事（ページ L の問い 1 の案エ）の細部。止める条文: 本契約には無い（下げたカードを戻すのは発注 1b の層）。1a の wire に重さの比べの値を足すかは、答えの後に 1b で決める"
       },
       {
@@ -170,9 +170,9 @@
         "B": "—",
         "C": "—",
         "recommended": "地図は塗らない（tokens に int-0 が無い、prep-1206/e0-d-sort.md の D9）。一覧の行の札の形は推奨なし",
-        "provisional": "地図の分のみ",
-        "status": "作者 08:00 の字で推奨を仮に採った。図で確かめる（作者 2026-12-07 08:00「判断を要する事項については、すべて推奨で進めてください。」（判断カード 2026-12-07-E0-1a-起草で出た問い.md:13）。図を作者に見せていないので発注を止める条件から外さない）。一覧の札の形は推奨が無いので未決",
-        "ruling": "仮（地図の分のみ）",
+        "provisional": "なし",
+        "status": "未決（図で確かめる・作者の答え待ち。作者 08:00 の字のカードに載っている問いは 1・2 だけなので、この分岐には当てない）",
+        "ruling": "未",
         "reason": "止める条文: 本契約には無い（wire の行は今の level の値を運ぶ。札の形は 1b、塗りは発注 2）"
       },
       {
@@ -183,7 +183,7 @@
         "C": "—",
         "recommended": "—（図の問い）",
         "provisional": "—（図の問い）",
-        "status": "未決（推奨が無いので、作者 08:00 の字で採る案が無い。図で聞く）",
+        "status": "未決（推奨が無い。図で確かめる・作者の答え待ち）",
         "ruling": "未",
         "reason": "止める条文: AC04 の R3 は段の番号だけを決め、画素の位置は 1b。答えが「段の番号も変える」なら R3 を改める"
       },
@@ -195,7 +195,7 @@
         "C": "—",
         "recommended": "—（図の問い）",
         "provisional": "—（図の問い）",
-        "status": "未決（推奨が無いので、作者 08:00 の字で採る案が無い。図で聞く）",
+        "status": "未決（推奨が無い。図で確かめる・作者の答え待ち）",
         "ruling": "未",
         "reason": "止める条文: 本契約には無い（発注 1b と C0 の層）"
       },
@@ -382,14 +382,26 @@
       {
         "id": "P4-EEW-D-CROSS-FAMILY-SOUND",
         "kind": "統合担当",
-        "A": "別の family（VXSE43・VXSE45）の取消の音は今の規則のまま（43→45 の順なら 2 本目も鳴り、45→43 の順なら VXSE45 を受けていたので 2 本目の VXSE43 は鳴らない、eew.ts:617 の eligibleNotice）",
-        "B": "どちらの順でも 2 本目を鳴らす（eligibleNotice の取消の例外を足す）",
-        "C": "なし",
-        "recommended": "A",
-        "provisional": "A",
+        "A": "今のまま（VXSE45 の報を一度でも採った EventID では、VXSE43 の取消は順によらず鳴らない。eew.ts:617・:697）",
+        "B": "取消には eew.ts:617 の VXSE45 の抑止を当てない（式の先頭に取消なら真を足す、行の数は変えない）",
+        "C": "取消は EventID で 1 回だけ（もう片方の family の記録に取消の通知があれば鳴らさない。同じ family の発表時刻を改めた取消は鳴る）",
+        "recommended": "B",
+        "provisional": "B",
         "status": "起草案",
         "ruling": "未（起草案。統合担当が発注前点検で確定する）",
-        "reason": "表 §2 の S3b。07:06 の問い 2 の場面は同じ family で、採った案の字は「今のまま」（判断カード 07:06 の :21・:93）。A はその字に合い、通知の規則を変えない（ヘルツ thread 01a24d92 の P1 の逆順の場面）"
+        "reason": "表 §9.3 の場面 1〜9。A は場面 5・6・9 で取消の音が一度も鳴らない（45 を採った地震に 43 の取消だけが届く場面は今のコードでも起きる）。K8 の基準「鳴らないより、二重に鳴るほうがまし」（判断カード K8 でリーベが出し、作者が 2026-10-22 に「推奨通りで進めてください。」で受けた。判断カード 07:06 の :99・:107）で A を外す。B と C はどの場面でも 1 回は鳴り、B は :617 の式に 1 つ足すだけ。07:06 の問い 2 の採った案の字「2 本目の取消でも鳴る」にも B が合う。eew.ts:617 は他の契約が «» で引く行なので、配送で付け直す（表 §6）"
+      },
+      {
+        "id": "P4-EEW-D-CARD-STATE",
+        "kind": "統合担当",
+        "A": "採った報の事実は U-E の current に持つ（非保存の採用の番号 adoptedSeq と取消の cancel の欄）。EventID の中の整合は U-E が採用の箇所で保つ: 取消は EventID に current があれば取消の family に current を作る、終端の報は同じ EventID の別の family の current を消す、終端でない報は別の family の終端の current を消す。段・札・形と U-Q で閉じた印は wire の今の記憶（EewProjection）に持ち、閉じた印は勝ち手の entry と一緒に消える",
+        "B": "U-E に EventID ごとの非保存の配列 cards を新しく持ち、新しい種類の表示差分で wire へ渡す",
+        "C": "EventID ごとの印（EewNoticeMark）に載せる",
+        "recommended": "A（D の CANCEL-SPLIT の範囲を狭める案は、取り消した地震の予測が画面に残るので作者に聞く案。推奨にしない）",
+        "provisional": "A",
+        "status": "起草案",
+        "ruling": "未（起草案。表 §9 をヘルツに見せてから AC を書き直す）",
+        "reason": "表 §9.1。印は保存される（eew-unit.ts:288、p2-eew-unit.types.ts:126〜:130）ので C は RESTART=A と食い違い、schema の移行が要り、24 時間残り（eew.ts:703）、採らない取消でも書き換わる（:517〜:535）。U-E は U-Q を受けない（p2-eew-unit.types.ts:138〜:144）ので、閉じた印は U-E に持てない。U-E の表示差分は subject ごとで null→null を出さない（eew-unit.ts:308）ので、B は表示差分の形を変える。A は held の印だけの差分（eew.ts:493）で番号を進めず（2 巡目の P1-2）、current の無い family の取消にも差分を出し（P1-1）、元の時刻を勝ち手から写し（P2-4）、閉じた印が終端の current の寿命で消える（P2-6）。番号は表示差分を出した受理ごとに進む contentRevision（eew-unit.ts:314・:323）から取る。corpus に再起動を挟まず 43 と 45 を両方受ける区間は 0 本で、sequences の期待は変わらない見込み"
       },
       {
         "id": "P4-EEW-D-CARD-WINNER",
@@ -399,7 +411,7 @@
         "C": "なし",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
+        "status": "3 巡目で P4-EEW-D-CARD-STATE に置き換える（表 §9.1。AC を書き直す時にこの分岐を消す）",
         "ruling": "未（起草案。統合担当が発注前点検で確定する）",
         "reason": "表 §4.3。報時刻で選ぶと、09:00 の VXSE43・09:02 の VXSE45 の後に報時刻 09:01 の VXSE43 の取消を 09:03 に受けたとき、取消でなく VXSE45 の予測を出し続ける（ヘルツ thread 01a24d92 の P1）。A は 07:06 の問い 1 の A（取消の後の新しい報で戻す、取り消された予測は引き継がない）と CANCEL-SPLIT=A に合う"
       },
@@ -435,7 +447,7 @@
         "C": "なし",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
+        "status": "3 巡目で P4-EEW-D-CARD-STATE に置き換える（表 §9.1。AC を書き直す時にこの分岐を消す）",
         "ruling": "未（起草案。統合担当が発注前点検で確定する）",
         "reason": "表 §2 の S5、§4.3。spec:206・:207 は「来たら消す」と書き、戻す字は無い（ヘルツ thread 01a24d92 の P2）"
       },
@@ -490,7 +502,7 @@
         "id": "Q-EEW-0800-RULING",
         "status": "closed",
         "source": "作者 2026-12-07 08:00「判断を要する事項については、すべて推奨で進めてください。」（判断カード 2026-12-07-E0-1a-起草で出た問い.md:13）",
-        "closed": "P4-EEW-D-TRAINING-SCOPE を A、P4-EEW-D-FINAL-VICTIM を A にした。図を見せていない TRAINING-COUNT・FIGURE-D17・D9 は推奨を仮に採り、図で確かめるまで発注を止める。FIGURE-D12・D18A は推奨が無く未決",
+        "closed": "P4-EEW-D-TRAINING-SCOPE を A、P4-EEW-D-FINAL-VICTIM を A にした（08:00 の字のカードの問い 1・2）。図の問い（TRAINING-COUNT・FIGURE-D17・D9・D12・D18A）には当てず、図で確かめる・作者の答え待ちのまま",
         "remaining": "図の問い（Fable の親）"
       },
       {
@@ -499,6 +511,13 @@
         "source": "94bcc945 のレビュー: ヘルツ thread 01a24d92（NO-GO、P1 5・P2 9・P3 1）と契約適合の子（NO-GO）",
         "closed": "指摘を全部当てた（表 §0 の r2 の行、§2〜§8）。直し方で画面・音が変わる所は統合担当の起草案（CROSS-FAMILY-SOUND・CARD-WINNER・CANCEL-CONTENT・LATE-FINAL・UQ-CLOSED-LATCH・R5-FIRST・TALLY）",
         "remaining": "起草案の確定は発注前点検"
+      },
+      {
+        "id": "Q-EEW-REVIEW-R2",
+        "status": "open",
+        "source": "c0842486 のレビュー: ヘルツ thread 01a24d92（NO-GO、P1 2・P2 4）と契約適合の子（条件付き GO、P2 1・P3 4）",
+        "closed": "S3b の字、図の問いの帰属、TRAINING-ROW の理由、待ちの順の読みの 1 行を直した。カードの状態は表 §9 と P4-EEW-D-CARD-STATE に組み直した",
+        "remaining": "AC01・AC03・AC05 と testMapping の字は 2 巡目のまま（CARD-WINNER・UQ-CLOSED-LATCH の字が残る）。表 §9 の照合の後に書き直す"
       }
     ],
     "operationContract": {
@@ -714,7 +733,7 @@
           "reconstruction/contracts/p4-eew-display-tables.md:62 «1f65eeb0804009c4»",
           "reconstruction/contracts/p4-eew-display-tables.md:66 «7f87d73826454100»",
           "reconstruction/contracts/p4-eew-display-tables.md:40 «18d85eb4c1d52259»",
-          "reconstruction/contracts/p4-eew-display-tables.md:41 «689dcaf866fdba94»",
+          "reconstruction/contracts/p4-eew-display-tables.md:41 «cfb9629ba9e92433»",
           "reconstruction/contracts/p4-eew-display-tables.md:43 «5ee867a798e9bb3d»"
         ]
       },
@@ -743,7 +762,7 @@
           "reconstruction/src/view-projector/display-wire.ts:227 «b529444d9e0ea812»",
           "reconstruction/src/view-projector/display-wire.ts:244 «bd003b3952ac96bd»",
           "reconstruction/src/view-projector/display-wire.ts:458 «a8b2ddf5fbec79ef»",
-          "reconstruction/contracts/p4-eew-display-tables.md:105 «d05a81d6350c6878»",
+          "reconstruction/contracts/p4-eew-display-tables.md:106 «d05a81d6350c6878»",
           "reconstruction/contracts/p4-eew-display-tables.md:44 «6acc33c0726f9f9b»"
         ]
       },
@@ -802,7 +821,7 @@
           "AGENTS.md:24 «c1288cfa5b0d16dc»",
           "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:26 «2c223bbb66635b53»",
-          "reconstruction/contracts/p4-eew-display-tables.md:114 «de5a269480f3863c»"
+          "reconstruction/contracts/p4-eew-display-tables.md:116 «de5a269480f3863c»"
         ]
       }
     ],
@@ -981,7 +1000,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: meta.decisionBranches と unresolvedQuestions を読む。status が「起草案」の統合担当の分岐、「未決」か「仮」の作者の分岐、unresolvedQuestions（Q-EEW-LATER-RULINGS・Q-EEW-TRAINING-COUNT・図の問い・Q-EEW-INTEGRATOR-DRAFTS）が残っていたら着手せず blocked で返す。baseOid が unassigned なら着手しない",
+      "最初の作業: meta.decisionBranches と unresolvedQuestions を読む。status が「起草案」の統合担当の分岐、「未決」の作者の分岐、unresolvedQuestions（Q-EEW-LATER-RULINGS・Q-EEW-TRAINING-COUNT・図の問い・Q-EEW-INTEGRATOR-DRAFTS）が残っていたら着手せず blocked で返す。baseOid が unassigned なら着手しない",
       "最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
       "受信経路の計算量: AC07 の比例の形を、試験の出力か数え方の 1 行で書く",
       "check-contract の FAIL の一覧: 行を足した・字を変えた file を引く契約と行を全部書く（表 §6）。付け直しは統合担当",
@@ -996,7 +1015,7 @@
           "P4-EEW-AC04 (2)",
           "P4-EEW-AC05 の 6 枚の数えと omitted"
         ],
-        "resolveBy": "発注前点検の前。作者 08:00 の字で推奨 A を仮に採った。図（Fable の親）で確かめる",
+        "resolveBy": "発注前点検の前。図（Fable の親）で確かめる・作者の答え待ち",
         "requiredEvidence": [
           "P4-EEW-D-TRAINING-COUNT の作者の字",
           "B なら問い 8 の聞き直し"
@@ -1034,7 +1053,7 @@
         "blocks": [
           "発注 1b・発注 2・C0 の条文"
         ],
-        "resolveBy": "発注 1b の起草の前。D17a・D9 の地図の分は作者 08:00 の字で推奨を仮に採った。図で確かめる",
+        "resolveBy": "発注 1b の起草の前。図で確かめる・作者の答え待ち",
         "requiredEvidence": [
           "P4-EEW-D-FIGURE-D17・D9・D18A の作者の字"
         ]
