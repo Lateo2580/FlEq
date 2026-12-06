@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "c2558e583857971e303f674fcf7cde74bbc95183aa5aeeb32f30581e68e39892",
+    "sha256": "5719178d4aff3da00d8e6f05655eb00c2b9b98ba34af4288607f44817b92a616",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -32,25 +32,25 @@
       },
       {
         "id": "P4-UMB-D-PARENT-CANCEL",
-        "kind": "統合担当",
+        "kind": "作者",
         "A": "取消はその報の subject だけに効く（P3-C13-CANCEL-SCOPE=A のまま）。親番だけの報の取消は親番の記録だけを cancelled にし、同じ親番の枝番の報の記録には効かない。枝番の報の取消はその枝番の記録だけに効く",
-        "B": "親番だけの報の取消は、同じ親番の枝番の報の記録も全部 cancelled にする（取消を系列の全体へ広げる）",
+        "B": "親番だけの報の取消は、同じ親番の枝番の報の記録も全部 cancelled にする（取消を系列の全体へ広げる）。B が選ばれたら、AC02 (2)・T04・allowedPaths（local-bulletins-unit.ts の取消の当て先の行）を作り直し、B の取消の通知の形と取消 1 通ごとの走査の上限を条文に足してからレビューに戻す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "起草案（統合担当）。作者の裁定 B〔作〕は枝番の報を別の記録にすることまでで、親番の取消が枝番の記録に効くかは述べていない。発注前点検で確定する。統合担当が作者に聞くかを決める（下の reason の気象庁の資料の向きを参照）",
+        "status": "未決",
+        "ruling": "未（作者に聞いている。判断カード 2026-12-07-U-M-親番の取消の範囲.md）。作者の裁定 B〔作〕（P4-UMB-D-WHOLE）は枝番の報を別の記録にすることまでで、親番の取消が枝番の記録に効くかは述べていない。回答が来るまで AC02 (2)・T04 は provisional の A で書く（unresolvedQuestions の Q-UMB-PARENT-CANCEL）",
         "reason": "A は今の CANCEL-SCOPE=A（p3-local-bulletins-unit.json:192）と、解説資料 :2197〜:2199 の「単独・単発の情報」の読みに合う。U-B の P4-UB-SNOW-BRANCH-001 も、親番だけの報の取消は親番の subject だけに当たる（briefing.ts:72、取消はいつも EventID の全体で当てる）。向きの違う字: 構造的欠陥台帳 :858（repo 外）が写す気象庁の XML の Q&A（jma-xml-qanda.md:91）は「取消は一連の情報全体」とする。起草の子は Q&A の原文を開いていない。B は取消の後も見えたままの枝番の記録を消すが、取消 1 通ごとに weatherExplanation の記録（256 件以下）の線形の走査が 1 回要る（退去の evictOne と同じ程度）。画面への違い: 今の新しいディスプレイは U-M のカードを描かない（cards.ts:5 の登録が 0 本）。端末は取消の報を 1 回出すだけで A・B で同じ。通知は A では取消の subject の記録が見えていたときに 1 組（local-bulletins-unit.ts:478）。B の通知の形は決めていない。違いが出るのは記録と、表示の wire の item と snapshot の集計。採取の 6 型の InfoType は、契約 p3-local-bulletins-unit.json:179 が「全部発表」、判断カード:157 が重複を除かない数で訂正 4 通（VPFJ51 3・VPZJ51 1）と書き、取消の数はどちらにも無い（起草の子は採取を開いていない）。U-M のカードを作る契約で、この違いが画面に出るようになったら選び直す"
       },
       {
         "id": "P4-UMB-D-SCHEMA",
         "kind": "統合担当",
-        "A": "保存の版 p3-local-bulletins-unit-v7 を上げない。読み戻し（subjectParts）が 6 型の subject に「_」を受けるようにするだけ",
+        "A": "保存の版 p3-local-bulletins-unit-v7 を上げない。読み戻し（subjectParts）が 6 型の subject に「_」を受けるようにするだけ。開発機の U-M の slot は配送で消す",
         "B": "版を上げ、前の版の保存を読まない（開発機の U-M の slot を配送で消す）",
         "recommended": "A",
         "provisional": "A",
         "status": "起草案",
         "ruling": "起草案（統合担当）。発注前点検で確定する",
-        "reason": "保存の形（欄）は変わらない。前の版の保存の 6 型の subject は「_」を含まず、改訂の後の読み戻しでも同じ形で通る（validEventId は validSeries の受ける字を全部受ける、local-bulletins.ts:42・:43）。移る間の影響: 前の保存に、枝番の報から作った親番の subject の記録があると、それは読み戻しで evidence（見えない記録、encode は active を evidence として書く、types.ts の P3-C13-TRANSIENT-EVIDENCE）で、ReportDateTime＋36 時間で除かれる。その間に同じ親番だけの報で、その記録より古い ReportDateTime の報が届くと stale になる（改訂の前と同じ動き）。画面・通知には出ない。新築は Pi で動いていない。B は版の字 1 か所と試験の版の字を変え、配送で slot を消す手順が要るが、防ぐものが無い"
+        "reason": "保存の形（欄）は変わらない。前の版の保存の 6 型の subject は「_」を含まず、改訂の後の読み戻しでも同じ形で通る（validEventId は validSeries の受ける字を全部受ける、local-bulletins.ts:42・:43）。ただし改訂の前の実装が保存した記録は、改訂の後の意味と食い違う。イベント列: (1) 改訂の前の実装で枝番の報 P_b を受信する → 親番 P の subject の記録（中身は P_b、通知済みの印は P の記録に付く）として保存される (2) 改訂の後の実装で復元する → P の記録は evidence（encode は active を evidence として書く、local-bulletins-unit.ts:909、P3-C13-TRANSIENT-EVIDENCE）。ReportDateTime＋36 時間で除かれる (3a) P_b の見える期限の内に同じ P_b が live でもう一度届く（再送）→ subject は P_b で記録が無く、P の通知済みの印から引けないので、もう一度 active の記録と新しい通知を作りうる。取り直し（recovery）で届いたときは記録だけを作り、通知の intent は残さない（local-bulletins-unit.ts:490） (3b) 復元の直後に P_b の取消が先に届く → 取消は P_b の subject に当たり、旧 P の記録には効かない (3c) 旧 P の subject の pending の intent は、P_b の取消で撤回されない（withdrawn は P_b の subject だけ、local-bulletins-unit.ts:444） (3d) 旧 P の cancelled の記録は cancelled のまま残り、その記録より古い ReportDateTime の親番だけの報は stale になる。それでも版を上げない（A）: 扱いは 2026-10-20 の作者裁定（p3-order-plan.md:501「作者裁定: 新築が使われ始める前（P5 の並走検収より前）は、新築の保存の形を変える契約で、開発用の保存を移さずに初期化してよい。」）に乗せ、配送の手順で統合担当が開発機の U-M の保存の slot（U-M-A.json・U-M-B.json）を、新築を止めている間（改訂の後の最初の起動の前）に消す（P4-UB-SNOW-BRANCH-001 の P4-UBS-AC06 と同じ）。本契約は保存の欄を変えないので、裁定の「保存の形を変える契約」に当たるとするのは統合担当の読み（subject の意味が変わる）。新築は Pi で動いていない。B は版の字を変える所（版の字 1 か所と試験の版の字）が増えるが、slot を消すことは A と同じで、A に比べて防ぐものが無い"
       },
       {
         "id": "P4-UMB-D-FIXTURE",
@@ -67,12 +67,12 @@
         "id": "P4-UMB-D-TESTFILE",
         "kind": "統合担当",
         "A": "足す試験は新しい file reconstruction/test/local-bulletins-unit/um-branch.test.ts に置く。既存の local-bulletins-unit.test.ts は :280 と :286 の行の中だけを改める",
-        "B": "既存の local-bulletins-unit.test.ts に it を足す",
-        "recommended": "A",
-        "provisional": "A",
+        "B": "足す試験 6 本（T01〜T06）は既存の local-bulletins-unit.test.ts の末尾（今の最後の行 :921 の後）に、最上位の describe を 1 つ足して置く。:1〜:921 の行は足し引きしない（:280 と :286 の行の中だけを改める）。import の行も足さず、:1〜:16 の import にある名前だけを使う",
+        "recommended": "B",
+        "provisional": "B",
         "status": "起草案",
         "ruling": "起草案（統合担当）。発注前点検で確定する",
-        "reason": "local-bulletins-unit.test.ts は :110〜:827 の 12 行（:280 より後は :414〜:827 の 10 行）を他の契約が «» で引く（p3-notice-ledger.json・p3-version-material.json・p3-heat-sound-normal.json・p3-recovery.json・p3-host-followup.json・p3-final-gate.json）。B は行を足してそれらをずらす。A は U-B の P4-UB-SNOW-BRANCH-001 が snow-branch.test.ts を新設した形と同じ"
+        "reason": "配送の patch は allowed_paths に限った git diff --binary --no-ext-diff で、未追跡の新しい file は入らない（allowedGitCommands に git add は無い）。A は試験の file が patch から落ちる。local-bulletins-unit.test.ts は :110〜:827 の 12 行（:280 より後は :414〜:827 の 10 行）を他の契約が «» で引く（p3-notice-ledger.json・p3-version-material.json・p3-heat-sound-normal.json・p3-recovery.json・p3-host-followup.json・p3-final-gate.json）。B は末尾の :921 の後にだけ足すので、それらの行も、ほかの行の番号も動かない（2026-12-07 の grep で、この file を引く行番号の最大は :827）"
       },
       {
         "id": "P4-UMB-D-TEXT174",
@@ -109,14 +109,14 @@
         "id": "Q-UMB-READ",
         "status": "closed",
         "source": "起草の子のコードの読み（2026-12-07 07:1x〜07:3x、HEAD 7ab3a007）。判断カードの「まとめと画面の描画は読んでいない」（カード:120）を読んで埋めた",
-        "closed": "表 reconstruction/contracts/p4-um-branch-tables.md §2。要点: (1) 変える所は 2 か所: subject を作る local-bulletins.ts:133 と、保存の読み戻しの local-bulletins-unit.ts:757（subjectParts が transient の「_」を含む subject を validSeries で拒む。:133 だけを変えると、枝番の報の記録か pending を持つ保存の読み戻しが失敗し、U-M の復元が全部 unavailable になる） (2) 受信（receiveWith）は subject で動くので変えない。通知 ID は subject を含む（:249）ので枝番の報は別の ID になり、前の報の未配送の通知を置き換えない（:258 の admit は同じ subject・channel だけを置き換える） (3) 新しいディスプレイは U-M のカードを描かない（cards.ts:5）。表示の wire の item は記録ごとで id は subject から（display-wire.ts:597・:601）。snapshot の集計は記録ごとに active を数え、transient を重大度に数えない（view-projector.ts:420）。画面の client は分野の contentRevision だけを読む（client.ts:37） (4) 起動時のまとめは dmdata の一覧の頭を数え、記録を数えない（recovery.ts:500、format.ts:848）。取り直しの本文の選び方は一覧の頭の EventID の全体を鍵にしていて（recovery.ts:201・:223）、改訂の後に U-M の subject と同じ字になる (5) 端末の受信の行は unit が採った報だけを 1 回出す（material.ts:381）ので、変わるのは遅れて届いた古い枝番の報が出るようになることだけ (6) 静的な byte の上界は transient の subject を VPAW51 の最長の形で数え（local-bulletins-unit.ts:47）、EventID の全体と系列は同じ 64 単位の上限（local-bulletins.ts:42・:43）なので変わらない (7) 通知の分野の設定（cli/notification-gate.ts:23〜:30）は subject の 2 つ目（型の字）で分野を引くので変わらない (8) 通知の期限は desktop 180 秒・sound 60 秒（local-bulletins-unit.ts:57）。期限処理（:594）が過ぎた intent を外す",
+        "closed": "表 reconstruction/contracts/p4-um-branch-tables.md §2。要点: (1) 変える所は 2 か所: subject を作る local-bulletins.ts:133 と、保存の読み戻しの local-bulletins-unit.ts:757（subjectParts が transient の「_」を含む subject を validSeries で拒む。:133 だけを変えると、枝番の報の記録か pending を持つ世代の slot の decode が invalid になり〔:912〕、もう一方の slot に読める世代があればそちらから戻り、両方とも読めないときだけ U-M は unavailable〔checkpoint.ts:186・:480〕） (2) 受信（receiveWith）は subject で動くので変えない。通知 ID は subject を含む（:249）ので枝番の報は別の ID になり、前の報の未配送の通知を置き換えない（:258 の admit は同じ subject・channel だけを置き換える） (3) 新しいディスプレイは U-M のカードを描かない（cards.ts:5）。表示の wire の item は記録ごとで id は subject から（display-wire.ts:597・:601）。snapshot の集計は記録ごとに active を数え、transient を重大度に数えない（view-projector.ts:420）。画面の client は分野の contentRevision だけを読む（client.ts:37） (4) 起動時のまとめは dmdata の一覧の頭を数え、記録を数えない（recovery.ts:500、format.ts:848）。取り直しの本文の選び方は一覧の頭の EventID の全体を鍵にしていて（recovery.ts:201・:223）、改訂の後に U-M の subject と同じ字になる (5) 端末の受信の行は unit が採った報だけを 1 回出す（material.ts:381）ので、変わるのは遅れて届いた古い枝番の報が出るようになることだけ (6) 静的な byte の上界は transient の subject を VPAW51 の最長の形で数え（local-bulletins-unit.ts:47）、EventID の全体と系列は同じ 64 単位の上限（local-bulletins.ts:42・:43）なので変わらない (7) 通知の分野の設定（cli/notification-gate.ts:23〜:30）は subject の 2 つ目（型の字）で分野を引くので変わらない (8) 通知の期限は desktop 180 秒・sound 60 秒（local-bulletins-unit.ts:57）。期限処理（:594）が過ぎた intent を外す",
         "remaining": "読んでいない所: 原文の予算（fitRawBudget、local-bulletins-unit.ts:501）の中で記録が増えたときに外れる原文の実際の数（静的な上界は件数の上限で決まり変わらない）。6 型の 36 時間あたりの親番の系列の数（採取の数はカードに無い。足される記録は採取で 36 通、うち 34 通が 2026-06-02〜03）"
       },
       {
         "id": "Q-UMB-ANCHORS",
         "status": "closed",
         "source": "起草の子の git grep（2026-12-07 07:2x、HEAD 7ab3a007。reconstruction/contracts・reconstruction/tools/corpus/sequences.json・docs）",
-        "closed": "(1) 実装が変える行（local-bulletins.ts:41・:133、local-bulletins-unit.ts:757、local-bulletins-unit.test.ts:280・:286）を «» で引く契約は 0 本。local-bulletins.ts を引くのは :25・:31・:44・:127・:128・:134・:140・:202・:231・:267・:284、local-bulletins-unit.ts を引くのは :56・:156・:172・:178・:309・:341・:344・:348・:351・:363・:410・:419・:424・:426・:442・:709・:759 で、行を足さないので動かない (2) 配送で改める行（p3-local-bulletins-unit.json:178・:179・:405・:1297、p3-local-bulletins-unit.types.ts:90）を «» で引く契約・sequences は 0 本 (3) 改めない行: p3-local-bulletins-unit.json:174（sequences の basisRefs 4 本）・:192（同 8 本、CANCEL-SCOPE は変えない） (4) 本契約の «» は、実装と配送が変える行を引かない（自己参照 0 本）",
+        "closed": "(1) 実装が変える行（local-bulletins.ts:41・:133、local-bulletins-unit.ts:757、local-bulletins-unit.test.ts:280・:286）を «» で引く契約は 0 本。local-bulletins.ts を引くのは :25・:31・:44・:127・:128・:134・:140・:202・:231・:267・:284、local-bulletins-unit.ts を引くのは :56・:156・:172・:178・:309・:341・:344・:348・:351・:363・:410・:419・:424・:426・:442・:709・:759 で、行を足さないので動かない (2) 配送で改める行（p3-local-bulletins-unit.json:178・:179・:346・:405・:1297、p3-local-bulletins-unit.types.ts:90）を «» で引く契約・sequences は 0 本（:346 は 2026-12-07 の grep で追記） (3) 改めない行: p3-local-bulletins-unit.json:174（sequences の basisRefs 4 本）・:192（同 8 本、CANCEL-SCOPE は変えない） (4) 本契約の «» は、実装と配送が変える行を引かない（自己参照 0 本）",
         "remaining": ""
       },
       {
@@ -131,7 +131,7 @@
         "status": "open",
         "source": "起草（2026-12-07）",
         "closed": "",
-        "remaining": "起草は unassigned。統合担当が発注前点検で、起草案 7 本（D-JUDGE・D-PARENT-CANCEL・D-SCHEMA・D-FIXTURE・D-TESTFILE・D-TEXT174・D-NAME）を確定してから baseOid を付ける"
+        "remaining": "起草は unassigned。統合担当の起草案 6 件（D-JUDGE・D-SCHEMA・D-FIXTURE・D-TESTFILE・D-TEXT174・D-NAME）が発注前点検で確定し、作者の 1 件（D-PARENT-CANCEL、Q-UMB-PARENT-CANCEL）が確定してから baseOid を付ける"
       }
     ],
     "operationContract": {
@@ -142,7 +142,7 @@
   "contract": {
     "contractId": "P4-UM-BRANCH-001",
     "mode": "implementation",
-    "objective": "U-M の短命の解説 6 型（VPZJ51・VPCJ51・VPFJ51・VMCJ53・VMCJ54・VMCJ55）は EventID の全体を subject にし、枝番の報（EventID に「_」以降の接尾がある報）を親番の記録と別の記録にする（作者の言葉 2026-12-07 07:0x の um-branch の B、気象庁の気象解説情報形式の解説資料 :2197〜:2199 どおり）。場面: 10:00 に親番 JPTK230120 の報、10:20 と 10:40 に同じ親番の別の枝番の報が届く。今のコードは 10:20・10:40 の報で同じ記録を差し替え、10:40 の時点で記録は 1 件。11:00 に 10:40 の枝番の報の取消が届くと、親番の記録が見えなくなる。直した後は 10:40 の時点で記録が 3 件（見える期限 13:00・13:20・13:40）、11:00 の取消は 10:40 の記録だけに効く。あわせて、保存の読み戻しが 6 型の subject の「_」を受けるようにする（無いと枝番の報の記録を持つ保存で U-M の復元が落ちる）。ほかの transient 5 型（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）と VPAW51・竜巻・熱中症の subject、取消の効く範囲の規則（P3-C13-CANCEL-SCOPE=A）、表示の期限・記憶の期限・件数の上限、保存の版、表示の形、電文の字は変えない。場面と影響の全部は表 reconstruction/contracts/p4-um-branch-tables.md。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
+    "objective": "U-M の短命の解説 6 型（VPZJ51・VPCJ51・VPFJ51・VMCJ53・VMCJ54・VMCJ55）は EventID の全体を subject にし、枝番の報（EventID に「_」以降の接尾がある報）を親番の記録と別の記録にする（作者の言葉 2026-12-07 07:0x の um-branch の B、気象庁の気象解説情報形式の解説資料 :2197〜:2199 どおり）。場面: 10:00 に親番 JPTK230120 の報、10:20 と 10:40 に同じ親番の別の枝番の報が届く。今のコードは 10:20・10:40 の報で同じ記録を差し替え、10:40 の時点で記録は 1 件。11:00 に 10:40 の枝番の報の取消が届くと、親番の記録が見えなくなる。直した後は 10:40 の時点で記録が 3 件（見える期限 13:00・13:20・13:40）、11:00 の取消は 10:40 の記録だけに効く。あわせて、保存の読み戻しが 6 型の subject の「_」を受けるようにする（無いと枝番の報の記録を持つ世代の保存が読めず、両方の slot がそうなら U-M は unavailable）。ほかの transient 5 型（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）と VPAW51・竜巻・熱中症の subject、取消の効く範囲の規則（P3-C13-CANCEL-SCOPE=A）、表示の期限・記憶の期限・件数の上限、保存の版、表示の形、電文の字は変えない。試験は同じ並びを 20 秒の間隔で送る（通知の期限 sound 60 秒の内、AC01）。場面と影響の全部は表 reconstruction/contracts/p4-um-branch-tables.md。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -164,15 +164,15 @@
       "test/fixtures/89_01_01_250630_VMCJ55.xml",
       "test/fixtures/32-35_09_01_191111_VXSE56.xml",
       "test/fixtures/32-35_03_01_100514_VXSE60.xml",
+      "test/fixtures/selected_xml/42_01_01_100514_VZSE40.xml",
       "test/fixtures/29_01_01_140129_VPZI50.xml",
       "test/fixtures/30_01_01_100915_VPCI50.xml"
     ],
     "allowedPaths": [
       "reconstruction/src/domains/local-bulletins/local-bulletins.ts（:133 の series の式と :41 のコメントの行の中だけ。行を足さない。P4-UMB-AC03）",
       "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts（:757 の subjectParts の transient の返しの行の中だけ。行を足さない。P4-UMB-AC04）",
-      "reconstruction/test/local-bulletins-unit/um-branch.test.ts（新設。P4-UMB-T01〜T06）",
-      "reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts（artifactRequirements の「期待が変わる既存の試験」の :280 と :286 の行の中だけ。行を足さない）",
-      "統合担当だけ（配送の commit）: P4-UMB-AC08 の原文の改訂（p3-local-bulletins-unit.json:178・:179・:405・:1297、p3-local-bulletins-unit.types.ts:90 の行の中）と、改めた契約の meta.sha256 の取り直し"
+      "reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts（artifactRequirements の「期待が変わる既存の試験」の :280 と :286 の行の中と、末尾〔今の最後の行 :921 の後〕に足す最上位の describe 1 つ〔P4-UMB-T01〜T06、P4-UMB-D-TESTFILE=B〕。:1〜:921 の行は足し引きしない。新しい file は作らない）",
+      "統合担当だけ（配送の commit）: P4-UMB-AC08 の原文の改訂（p3-local-bulletins-unit.json:178・:179・:346・:405・:1297、p3-local-bulletins-unit.types.ts:90 の行の中）と、改めた契約の meta.sha256 の取り直し、開発機の U-M の保存の slot を消す（artifactRequirements の配送の手順 (3)、P4-UMB-D-SCHEMA）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -210,6 +210,7 @@
       "test__fixtures__89_01_01_250630_VMCJ55",
       "test__fixtures__32-35_09_01_191111_VXSE56",
       "test__fixtures__32-35_03_01_100514_VXSE60",
+      "test__fixtures__selected_xml__42_01_01_100514_VZSE40",
       "test__fixtures__29_01_01_140129_VPZI50",
       "test__fixtures__30_01_01_100915_VPCI50"
     ],
@@ -246,28 +247,31 @@
       "表示の期限 3 時間・記憶の期限 36 時間・件数の上限 256・保存 1 世代の上限・保存の版",
       "表示の形と表示の版（p4-display-wire-v3）・画面のカード（U-M のカードは登録 0 本）",
       "同じ地域の線状降水帯の予測と発生の報が別の記録として並ぶこと（表 §1.2 の 01:21）。予測を発生で消す処理は本契約では作らない",
-      "U-B（VPBS50・VPOA50）の系列。線状降水帯は親番のまま（10-21 の作者裁定）",
+      "U-B（VPBS50・VPOA50）の系列。線状降水帯は親番のまま（p3-briefing-unit.json:17 の P3-C12-SUBJECTS の ruling に「線状降水帯は A のまま（P3-EXPIRY-FORM-001 の P3-EF-AC09）」と記録されている）",
       "取り直し（recovery.ts:201 の bodyKey は既に EventID の全体）と起動時のまとめ（一覧の頭を数える）",
       "旧築（src/）・test/fixtures・manifest・sequences.json"
     ],
     "acceptanceChecks": [
       {
         "id": "P4-UMB-AC01",
-        "requirement": "目的の場面（P4-UMB-D-WHOLE=B〔作〕、表 §1.1、P4-UMB-D-FIXTURE=A）: 85_01_01_250630_VPFJ51 の ReportDateTime・Control/DateTime を 2023-09-07T10:00:00+09:00 にした親番 JPTK230120（Serial 7）を 10:00 に空の state へ送り、EventID を JPTK230120_202309071020・時刻 10:20・Serial 8 にした報を 10:20 に送ると、U-M の transient の記録は subject normal/VPFJ51/JPTK230120（visibleUntil 13:00）と normal/VPFJ51/JPTK230120_202309071020（visibleUntil 13:20）の 2 件で両方 active。10:00 の記録は 10:20 の受理の前と同じ値。10:20 の受理の intents は desktop と sound の 2 件で transition は activated（前の記録が無いので見出し・区域・tags が同じでも作る、local-bulletins-unit.ts:482 の !was）。前の報の未配送の通知を置き換えない（admit は同じ subject・channel の pending だけを置き換える、local-bulletins-unit.ts:258）が、これが効くのは通知の期限（desktop 180 秒・sound 60 秒、:57）の内に次の報が届いたときだけ（AC05 (4)）。続けて EventID を JPTK230120_202309071040・時刻 10:40・Serial 9 にした報を 10:40 に送ると、記録は 3 件で、10:20 の記録は 10:40 の受理の前と同じ値（visibleUntil 13:20）。今のコード: 10:20・10:40 の報は親番の subject の記録を引き（local-bulletins-unit.ts:402）、差し替える（:462）ので記録は 1 件。無いと: 枝番の報が届くたびに、親番の見通しと前の枝番の速報が自分の期限より早く見えなくなる",
+        "requirement": "目的の場面を 20 秒の間隔で送る（P4-UMB-D-WHOLE=B〔作〕、表 §1.1、P4-UMB-D-FIXTURE=A。間隔は通知の期限 desktop 180 秒・sound 60 秒〔local-bulletins-unit.ts:57〕の内に寄せる。受信は intent の期限処理をしない〔intent を期限で外すのは deadline の処理だけ、:594・:604〕が、実機で起こりうる間隔で確かめるため）: 85_01_01_250630_VPFJ51 の ReportDateTime・Control/DateTime を 2023-09-07T10:00:00+09:00 にした親番 JPTK230120（Serial 7）を 10:00:00 に空の state へ送り、EventID を JPTK230120_202309071001・時刻 10:00:20・Serial 8 にした報（枝番 a）を 10:00:20 に送ると、U-M の transient の記録は subject normal/VPFJ51/JPTK230120（visibleUntil 13:00:00）と normal/VPFJ51/JPTK230120_202309071001（visibleUntil 13:00:20）の 2 件で両方 active。10:00:00 の記録は 10:00:20 の受理の前と同じ値。10:00:20 の受理の intents は desktop と sound の 2 件で transition は activated（前の記録が無いので見出し・区域・tags が同じでも作る、local-bulletins-unit.ts:482 の !was・:485）。受理の後の state.intents は [subject, channel] が 親番の desktop・sound と枝番 a の desktop・sound の 4 件で、10:00:00 の報の未配送の通知は残る（admit は同じ subject・channel の pending だけを置き換える、:262）。続けて EventID を JPTK230120_202309071002・時刻 10:00:40・Serial 9 にした報（枝番 b）を 10:00:40 に送ると、記録は 3 件で、枝番 a の記録は 10:00:40 の受理の前と同じ値（visibleUntil 13:00:20）。接尾の字は形だけで、時刻とは照らさない（実配信の _202606030041 も ReportDateTime 00:40、表 §1.2）。今のコード: 枝番の報は親番の subject の記録を引き（local-bulletins-unit.ts:402）、差し替える（:462）ので記録は 1 件。見出し・区域・tags が同じなので通知を作らず、state.intents は親番の 2 件のまま。無いと: 枝番の報が届くたびに、親番の見通しと前の枝番の速報が自分の期限より早く見えなくなる",
         "evidenceRefs": [
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:134 «8b3d116ffe127cb9»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:57 «25e9f619037a5045»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:402 «adfd9bbdf0bbbfd5»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:462 «e68dd1cb48e498c6»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:221 «0365c60cb8087874»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:482 «a656c2a8588ab9a4»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:485 «6c2c15d2000080b2»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:249 «b5121b5dfceb99bd»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:262 «262dfafef312b7d5»",
           "docs/specs/reconstruction-p0-contracts.md:521 «da7c6c2fe5cc2e4e»",
           "reconstruction/contracts/p4-um-branch-tables.md"
         ]
       },
       {
         "id": "P4-UMB-AC02",
-        "requirement": "取消（P3-C13-CANCEL-SCOPE=A のまま、P4-UMB-D-PARENT-CANCEL=A、表 §3）: (1) AC01 の 10:40 の state に、10:40 の枝番の報（EventID JPTK230120_202309071040、ReportDateTime 10:40）を InfoType 取消・Control/DateTime 2023-09-07T11:00:00+09:00 にした報を 11:00 に送ると、normal/VPFJ51/JPTK230120_202309071040 だけが cancelled になり、親番と 10:20 の記録は active のまま。intents は desktop と sound の 2 件で transition は cancelled（取消の subject の記録が見えていた、local-bulletins-unit.ts:478）。pending を撤回するのは取消の subject だけ（withdrawn、:444） (2) 同じ 10:40 の state に、親番 JPTK230120（ReportDateTime 10:00）を InfoType 取消・Control/DateTime 11:00 にした報を 11:00 に送ると、親番の記録だけが cancelled になり、10:20 と 10:40 の記録は active のまま (3) 取消より古い同じ EventID の報は stale（同じ subject の中だけ、今どおり）。今のコード: (1) の取消は親番の subject に当たり、記録 1 件が cancelled で、見えている枝番の速報は残らない。無いと: 1 つの枝番の報の取消で、同じ親番のほかの報が全部見えなくなる",
+        "requirement": "取消（P3-C13-CANCEL-SCOPE=A のまま。P4-UMB-D-PARENT-CANCEL は作者の回答待ちで provisional の A、表 §3）: (1) AC01 の 10:00:40 の state に、枝番 b の報（EventID JPTK230120_202309071002、ReportDateTime 10:00:40）を InfoType 取消・Control/DateTime 2023-09-07T10:00:50+09:00 にした報を 10:00:50 に送ると、normal/VPFJ51/JPTK230120_202309071002 だけが cancelled になり、親番と枝番 a の記録は active のまま。受理の intents は desktop と sound の 2 件で transition は cancelled（取消の subject の記録が見えていた、local-bulletins-unit.ts:478）。pending を撤回するのは取消の subject だけ（withdrawn、:444）で、受理の後の state.intents は [subject, channel, transition] が 親番の desktop・sound（activated）、枝番 a の desktop・sound（activated）、枝番 b の desktop・sound（cancelled）の 6 件（枝番 b の activated の 2 件は外れる） (2) 同じ 10:00:40 の state に、親番 JPTK230120（ReportDateTime 10:00:00）を InfoType 取消・Control/DateTime 10:00:50 にした報を 10:00:50 に送ると、親番の記録だけが cancelled になり、枝番 a と枝番 b の記録は active のまま（provisional の A。作者の回答が B なら (2) と T04 を作り直す） (3) 取消より古い同じ EventID の報は stale（同じ subject の中だけ、今どおり）。今のコード: (1) の取消は親番の subject に当たり、記録 1 件が cancelled で、見えている枝番の速報は残らない。無いと: 1 つの枝番の報の取消で、同じ親番のほかの報が全部見えなくなる",
         "evidenceRefs": [
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:386 «a713c09b0aae9efb»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:444 «4071751c4f594d2e»",
@@ -278,7 +282,7 @@
       },
       {
         "id": "P4-UMB-AC03",
-        "requirement": "判定（P4-UMB-D-JUDGE=A）: (1) local-bulletins.ts:133 の行の中で、transient のうち family が weatherExplanation の型（FAMILY_OF、local-bulletins.ts:25〜:27）は series を EventID の全体にする。ほかの transient（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）は今どおり最初の「_」より前、熱中症は今どおり全体 (2) :41 のコメントを、系列は 6 型が EventID の全体、ほかの transient が最初の「_」より前と書く字に、行の中で改める (3) EventID の確かめ（:131 の validEventId、「_」で始まる EventID は identityInvalid）は変えない (4) 6 型の代表の公式サンプル各 1 本の EventID に「_202501010000」を足した報の subject は `normal/${headType}/${元の EventID}_202501010000`。VXSE56・VXSE60・VPZI50・VPCI50 の公式サンプル各 1 本に同じ接尾を足した報の subject は今どおり `normal/${headType}/${元の EventID}`。無いと: 6 型を選べず、ほかの型の系列まで変わる",
+        "requirement": "判定（P4-UMB-D-JUDGE=A）: (1) local-bulletins.ts:133 の行の中で、transient のうち family が weatherExplanation の型（FAMILY_OF、local-bulletins.ts:25〜:27）は series を EventID の全体にする。ほかの transient（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）は今どおり最初の「_」より前、熱中症は今どおり全体 (2) :41 のコメントを、系列は 6 型が EventID の全体、ほかの transient が最初の「_」より前と書く字に、行の中で改める (3) EventID の確かめ（:131 の validEventId、「_」で始まる EventID は identityInvalid）は変えない (4) 6 型の代表の公式サンプル各 1 本の EventID に「_202501010000」を足した報の subject は `normal/${headType}/${元の EventID}_202501010000`。受信で今のままの 5 型（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）の公式サンプル各 1 本（VZSE40 は P3-C13-T04 の代表と同じ selected_xml/42_01_01_100514_VZSE40）に同じ接尾を足した報の subject は今どおり `normal/${headType}/${元の EventID}`。無いと: 6 型を選べず、ほかの型の系列まで変わる",
         "evidenceRefs": [
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:25 «aea36a2bad7fb179»",
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:27 «8fb5ce460429a3a8»",
@@ -289,24 +293,37 @@
       },
       {
         "id": "P4-UMB-AC04",
-        "requirement": "保存の読み戻し（P4-UMB-D-SCHEMA=A）: (1) local-bulletins-unit.ts:757 の行の中で、subjectParts は family が weatherExplanation の型の subject の残りを validEventId（local-bulletins.ts:43）で、ほかの transient を今どおり validSeries で確かめる。記録の subject と intent の subject（I-U-M.subjects の形）の両方がこの関数を通る (2) AC01 の 10:40 の state（枝番の報の記録 2 件と、その pending の intent）を encode → JSON の往復 → decode すると restored で、transient の subject は 3 件とも同じ字（active は evidence になる、P3-C13-TRANSIENT-EVIDENCE）、intents の subject も同じ。restored の state に 10:20 の枝番の報を同じ時刻で送ると duplicate (3) 版の字 p3-local-bulletins-unit-v7 は変えない。前の版の保存（6 型の subject に「_」が無い）は今どおり読める (4) 静的な byte の上界（local-bulletins-unit.ts:47 の MARK_GROWTH ほか）は変えない。transient の subject は VPAW51 の最長の形で数えていて、EventID の全体は系列と同じ 64 単位の上限（local-bulletins.ts:43）。今のコード: :757 は 6 型でも「_」を含む subject を拒み、読み戻しは unavailable で U-M の復元が全部落ちる。無いと: :133 だけを直すと、枝番の報を 1 通受けた後の再起動で U-M の記録が全部読めなくなる",
+        "requirement": "保存の読み戻し（P4-UMB-D-SCHEMA=A）: (1) local-bulletins-unit.ts:757 の行の中で、subjectParts は family が weatherExplanation の型の subject の残りを validEventId（local-bulletins.ts:43）で、ほかの transient を今どおり validSeries で確かめる。記録の subject と intent の subject（I-U-M.subjects の形）の両方がこの関数を通り、記録の source.subject は subject と同じ字でなければ拒まれる（:761） (2) AC01 の 10:00:40 の state（枝番の報の記録 2 件と、その pending の intent）を encode → JSON の往復 → decode すると restored で、transient の subject は 3 件とも同じ字（active は evidence になる、P3-C13-TRANSIENT-EVIDENCE）、intents の subject も同じ。restored の state に枝番 a の報を同じ時刻で送ると duplicate (3) 6 型それぞれで、枝番の報を受けた state が encode → JSON の往復 → decode で restored になり、記録の subject と source.subject が同じ字で戻る。受信で今のままの 5 型（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）は、接尾つきの報を受けても subject が親番なので今どおり往復する (4) 対象外の型（例 VXSE56）の保存の記録の subject と source.subject の両方に「_202501010000」を足した payload は、decode が invalid（:757 の validSeries が「_」を拒む） (5) 版の字 p3-local-bulletins-unit-v7 は変えない。前の版の保存（6 型の subject に「_」が無い）は今どおり読める。改訂の前の実装が保存した記録の扱いは P4-UMB-D-SCHEMA の reason のイベント列のとおりで、開発機の U-M の slot は配送で消す (6) 静的な byte の上界（local-bulletins-unit.ts:47 の MARK_GROWTH ほか）は変えない。transient の subject は VPAW51 の最長の形で数えていて、EventID の全体は系列と同じ 64 単位の上限（local-bulletins.ts:43）。今のコード: :757 は 6 型でも「_」を含む subject を拒み、その世代の slot の decode は invalid（:912）。もう一方の slot に読める世代があればそちらから戻り（checkpoint.ts:480・:481 で invalid の slot は候補から外れ、:197 で残りの最新の世代を選ぶ）、両方とも読めないときだけ unavailable（checkpoint.ts:186）。無いと: :133 だけを直すと、枝番の報を受けた後の世代の保存が読めず、再起動で古い世代に戻るか、両方の slot がそうなら U-M は unavailable になる",
         "evidenceRefs": [
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:739 «759356a2407b06a5»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:755 «d7e1f8a077015683»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:761 «74621fba45dc67c7»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:909 «283f973e82c5330c»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:912 «c213f472bf1608d9»",
+          "reconstruction/src/checkpoint/checkpoint.ts:186 «9c82ce3abff6a475»",
+          "reconstruction/src/checkpoint/checkpoint.ts:197 «8cb7a21761e99aaa»",
+          "reconstruction/src/checkpoint/checkpoint.ts:481 «58affb1ef56e7cfe»",
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:42 «9bbfc68f62be789a»",
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:43 «719bbe8991ef4d51»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:47 «e0a8bfd453fd462a»"
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:47 «e0a8bfd453fd462a»",
+          "reconstruction/contracts/p3-order-plan.md:501 «3b4f6a0bcd7043d2»"
         ]
       },
       {
         "id": "P4-UMB-AC05",
-        "requirement": "出る所ごとの影響（表 §2。実装はしない、成果物の残存に書く）: (1) 画面: 新しいディスプレイは U-M のカードを描かない（cards.ts:5 の登録 0 本）ので変わらない (2) 表示の wire: 枝番の報の記録ごとに item が増える（id は sha256([unit, operation, subject])、display-wire.ts:597・:601）。描く所は今は無い (3) snapshot の集計: 記録ごとに active を数える（view-projector.ts:421）ので数が増え、transient は重大度に数えない（:420）ので重大度は変わらない (4) 通知: 枝番の報は前の記録が無いので見える期限の内ならいつも activated で作る（今は前の記録と見出し・区域・tags が違うときだけ updated）。前の報の未配送の通知を置き換えない（通知の期限 desktop 180 秒・sound 60 秒〔local-bulletins-unit.ts:57〕の内に次の報が届いたときだけ違いが出る） (5) 遅れて届いた古い枝番の報（表 §1.1 の 10:50）: 今は stale で捨てる。後は自分の記録として採り、見える期限の内なら通知を作り、端末に 1 回出る（material.ts:381） (6) 変わらない: 起動時のまとめ（一覧の頭を数える、recovery.ts:500）、取り直しの本文の選び方（recovery.ts:201・:223 は既に EventID の全体）、通知の分野の設定、電文の字（題・見出し・区域・tags・EventID・Serial は受けた報の値のまま。気象庁の留意事項 §3）。無いと: 画面の今の 0 枚と、通知と端末の違いを区別できない",
+        "requirement": "出る所ごとの影響（表 §2。実装はしない、成果物の残存に書く）: (1) 画面: 新しいディスプレイは U-M のカードを描かない（cards.ts:5 の登録 0 本）ので変わらない (2) 表示の wire: item は見える記録ごとに 1 件（view は見える記録だけを載せる、local-bulletins-unit.ts:721。id は sha256([unit, operation, subject])、display-wire.ts:597・:601）で、枝番の報の記録の分だけ増える。これは U-M が full で配送されるときだけで、見える期限を過ぎた記録と取消の記録は item から消え、snapshot の全体が 1,048,576 byte を越えて U-M の包みが summary になれば items の 3 行だけを送り、個別の item（wire.items）を送らない（display-wire.ts:776〜:779・:784）。描く所は今は無い (3) snapshot の集計: 記録ごとに active を数える（view-projector.ts:421）ので数が増え、transient は重大度に数えない（:420）ので重大度は変わらない (4) 通知: 未見の枝番の、見える期限の内の、訂正でない報は activated で作る（前の記録が無い、local-bulletins-unit.ts:482 の !was・:485。今は前の記録と見出し・区域・tags が違うときだけ updated）。訂正の初報は updated（:485 の correction || was）、同じ版の再送は duplicate で通知なし（:424）、取り直し（recovery）で採った枝番の報は配送の intent を残さない（:490）。前の報の未配送の通知は置き換えない（admit は同じ subject・channel だけを置き換える、:262。違いが出るのは通知の期限 desktop 180 秒・sound 60 秒〔:57〕の内に次の報が届いたときだけ） (5) 遅れて届いた古い枝番の報（表 §1.1 の 10:50）: 今は stale で捨てる。後は自分の記録として採り、見える期限の内なら通知を作り、端末に 1 回出る（material.ts:381） (6) 変わらない: 起動時のまとめ（一覧の頭を数える、recovery.ts:500）、取り直しの本文の選び方（recovery.ts:201・:223 は既に EventID の全体）、通知の分野の設定、電文の字（題・見出し・区域・tags・EventID・Serial は受けた報の値のまま。気象庁の留意事項 §3）。無いと: 画面の今の 0 枚と、通知と端末の違いを区別できない",
         "evidenceRefs": [
           "reconstruction/src/display/screen/cards.ts:5 «7d833957d2a56b5c»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:721 «ae4c346c0d003327»",
           "reconstruction/src/view-projector/display-wire.ts:597 «f424dbd5cc47f1ef»",
           "reconstruction/src/view-projector/display-wire.ts:601 «2264bc82c367b160»",
+          "reconstruction/src/view-projector/display-wire.ts:779 «746208ff204c4d7f»",
+          "reconstruction/src/view-projector/display-wire.ts:784 «d90946afaeda0e57»",
           "reconstruction/src/view-projector/view-projector.ts:420 «74dab6c6a2c77f36»",
           "reconstruction/src/view-projector/view-projector.ts:421 «d9db38c83ac1b2d1»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:424 «a97fbb338a0767bc»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:485 «6c2c15d2000080b2»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:490 «513906a578eeada9»",
           "reconstruction/src/display/screen/client.ts:37 «82ea136026fc6390»",
           "reconstruction/src/terminal/material.ts:381 «2be327932f009c34»",
           "reconstruction/src/recovery/recovery.ts:201 «6be278cd3569095e»",
@@ -317,17 +334,19 @@
       },
       {
         "id": "P4-UMB-AC06",
-        "requirement": "件数と計算量（P4-UMB-RES-01）: 判定は family の表の引き 1 回で、受信に走査・直列化・索引を足さない。枝番の報で増える記録は weatherExplanation の件数の上限 256（local-bulletins.ts:30）と記憶の期限 36 時間の中に入り、上限に当たれば今の退去の順（evictOne、local-bulletins-unit.ts:155: retainUntil を過ぎた記録 → 見えない記録 → training/test の見える記録 → normal の見える記録、各 ReportDateTime の古い順）で退去する。採取（10 本の tar、採取日 10 日）の 6 型は重複を除いて VPFJ51 525・VPCJ51 133・VPZJ51 39・VMCJ55 4・VMCJ54 1・VMCJ53 0 通（計 702 通）で、うち枝番の報は 36 通（VPFJ51 22・VPZJ51 9・VPCJ51 5）、34 通が 2026-06-02〜03（判断カード:151〜:153・:225〜:234）。6 型の 36 時間あたりの記録の総数は採取の数がカードに無く、本契約では数えていない。無いと: 記録の増え方が上限に効くかを書かないと、退去が起きるかを判断できない",
+        "requirement": "件数と計算量（P4-UMB-RES-01）: 判定は family の表の引き 1 回で、受信に走査・直列化・索引を足さない。枝番の報で増える記録は weatherExplanation の件数の上限 256（local-bulletins.ts:30。枠は family ごとで、運用区分をまたいで数える）と記憶の期限 36 時間の中に入り、上限に当たれば今の退去の順（evictOne、local-bulletins-unit.ts:155: retainUntil を過ぎた記録 → 見えない記録 → training/test の見える記録 → normal の見える記録、各 ReportDateTime の古い順）で退去する。ただし受ける報が training/test なら normal の記録は候補にしない（:159）ので、normal の 256 件で満杯のときに training の枝番の報が来ると、受けた記録自身を退去する。満杯のときに届いた、見える期限を過ぎた未見の枝番の報（subject に記録が無い）は、記録を作らず stale で、退去を起こさない（:441・:442）。採取（10 本の tar、採取日 10 日）の 6 型は重複を除いて VPFJ51 525・VPCJ51 133・VPZJ51 39・VMCJ55 4・VMCJ54 1・VMCJ53 0 通（計 702 通）で、うち枝番の報は 36 通（VPFJ51 22・VPZJ51 9・VPCJ51 5）、34 通が 2026-06-02〜03（判断カード:151〜:153・:225〜:234）。6 型の 36 時間あたりの記録の総数は採取の数がカードに無く、本契約では数えていない。無いと: 記録の増え方が上限に効くかを書かないと、退去が起きるかを判断できない",
         "evidenceRefs": [
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:30 «5448d70d91184a14»",
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:31 «7bb740ba02fdda43»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:155 «4ca9e687c7eb61db»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:441 «e433e17e6048446f»"
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:159 «68845836f092ba69»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:441 «e433e17e6048446f»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:442 «13b521a7211cc37a»"
         ]
       },
       {
         "id": "P4-UMB-AC07",
-        "requirement": "行の決まり: (1) local-bulletins.ts と local-bulletins-unit.ts は行を足し引きしない。変えてよいのは local-bulletins.ts の :41・:133 と local-bulletins-unit.ts の :757 の行の中だけ (2) 既存の local-bulletins-unit.test.ts は :280 と :286 の行の中だけ。行を足さない（:280 より後の :414〜:827 の 10 行を他の契約が «» で引く、P4-UMB-D-TESTFILE） (3) 変える行を «» で引く他の契約・sequences は 0 本（Q-UMB-ANCHORS、2026-12-07 07:2x の git grep）。実装の後に check-contract の FAIL が出たら列挙して報告する（見込みは 0 本） (4) 本契約の «» は、実装と配送が変える行を引かない。無いと: 行を足すと他の契約の «» と地の文の行番号がずれる",
+        "requirement": "行の決まり: (1) local-bulletins.ts と local-bulletins-unit.ts は行を足し引きしない。変えてよいのは local-bulletins.ts の :41・:133 と local-bulletins-unit.ts の :757 の行の中だけ (2) 既存の local-bulletins-unit.test.ts は :280 と :286 の行の中を改め、T01〜T06 は末尾（今の最後の行 :921 の後）にだけ足す。:1〜:921 の行は足し引きしない（:110〜:827 の 12 行を他の契約が «» で引く、P4-UMB-D-TESTFILE=B）。新しい試験の file は作らない（未追跡の file は配送の patch に入らない） (3) 変える行を «» で引く他の契約・sequences は 0 本（Q-UMB-ANCHORS、2026-12-07 07:2x の git grep）。実装の後に check-contract の FAIL が出たら列挙して報告する（見込みは 0 本） (4) 本契約の «» は、実装と配送が変える行を引かない。無いと: 行を足すと他の契約の «» と地の文の行番号がずれる",
         "evidenceRefs": [
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:134 «8b3d116ffe127cb9»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:755 «d7e1f8a077015683»"
@@ -335,7 +354,7 @@
       },
       {
         "id": "P4-UMB-AC08",
-        "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の中の書き換えで、行の数は変えない。改めた契約の meta.sha256 を取り直す。P4-UMB-D-TEXT174=A）: (1) reconstruction/contracts/p3-local-bulletins-unit.json:178（P3-C13-TRANSIENT-FAMILIES の ruling）の末尾に「。2026-12-07 の作者裁定（判断カード U-M の枝番の B）で、weatherExplanation の 6 型（VPZJ51・VPCJ51・VPFJ51・VMCJ53・VMCJ54・VMCJ55）は series を EventID の全体にした（P4-UM-BRANCH-001）。:174 の A の「seriesはHead/EventIDのtrimの最初の「_」より前」は、6 型ではこの句で読む（:174 は sequences.json の «» が引くので改めない）」を足す (2) 同じ分岐の :179（reason）の末尾の「比較はK1の順（時刻が先）なので、接尾の有無をまたいでも版は戻らない」の後に「。2026-12-07: 気象解説情報形式の解説資料（:138〜:145・:2197〜:2199）は枝番の報を単独・単発の情報とし、採取の枝番の報 36 通も全部 1 回きりの速報だったので、6 型は P4-UM-BRANCH-001 で EventID の全体にした。Serial が接尾をまたいで続くのは解説資料 :156 どおり」を足す (3) :405（identityRevision）の「（seriesはEventIDの最初の「_」より前）」を「（seriesはweatherExplanationの6型がEventIDの全体、ほかはEventIDの最初の「_」より前。P4-UM-BRANCH-001）」に替える (4) :1297（P3-C13-T04 の behavior）の「EventIDの「_yyyymmddhhmm」の接尾の有無をまたいだSerialの続き（FJPGA260001の形を試験内で作る）が同じ記録で」を「EventIDの「_yyyymmddhhmm」の接尾つきの報と接尾なしの報（FJPGA260001の形を試験内で作る）が別の記録で（P4-UM-BRANCH-001）」に替える (5) reconstruction/contracts/p3-local-bulletins-unit.types.ts:90 の「`${operation}/${headType}/${EventID の最初の「_」より前}`（接尾の有無をまたいで Serial が続くため）」を「weatherExplanation の 6 型が `${operation}/${headType}/${EventID の全体}`（枝番の報は単独の情報、P4-UM-BRANCH-001）、ほかの型が `${operation}/${headType}/${EventID の最初の「_」より前}`」に替える。(1)〜(5) の字は、どれも file の中に 1 か所（2026-12-07 07:2x の grep）。(1)〜(5) の行を «» で引く契約・sequences は 0 本。改めない行（字のとおりか、過去の記録）: p3-local-bulletins-unit.json:174（sequences の basisRefs 4 本が引く）・:192（CANCEL-SCOPE、同 8 本）・:1102（P3-C13-AC04 の「EventIDごと」は改訂の後も字のとおり）、p3-expiry-form.json:36（Q-EF-JMA の (9) は VPOA50・VPBS50 の照合の記録。6 型は改訂の後に解説資料と食い違わない）、docs/specs/reconstruction-p0-contracts.md:521（「当該情報subjectの表示・取消」は字のとおり）、p4-ub-snow-branch.json:328（U-B の配送の時点の outOfScope の記録）。repo の外の記録（構造的欠陥台帳 :853〜:858 の U-M の行、バックログの項目）は統合担当が配送の後に改める",
+        "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の中の書き換えで、行の数は変えない。改めた契約の meta.sha256 を取り直す。P4-UMB-D-TEXT174=A）: (1) reconstruction/contracts/p3-local-bulletins-unit.json:178（P3-C13-TRANSIENT-FAMILIES の ruling）の末尾に「。2026-12-07 の作者裁定（判断カード U-M の枝番の B）で、weatherExplanation の 6 型（VPZJ51・VPCJ51・VPFJ51・VMCJ53・VMCJ54・VMCJ55）は series を EventID の全体にした（P4-UM-BRANCH-001）。:174 の A の「seriesはHead/EventIDのtrimの最初の「_」より前」は、6 型ではこの句で読む（:174 は sequences.json の «» が引くので改めない）」を足す (2) 同じ分岐の :179（reason）の末尾の「比較はK1の順（時刻が先）なので、接尾の有無をまたいでも版は戻らない」の後に「。2026-12-07: 気象解説情報形式の解説資料（:138〜:145・:2197〜:2199）は枝番の報を単独・単発の情報とし、採取の枝番の報 36 通も全部 1 回きりの速報だったので、6 型は P4-UM-BRANCH-001 で EventID の全体にした。Serial が接尾をまたいで続くのは解説資料 :156 どおり」を足す (3) :405（identityRevision）の「（seriesはEventIDの最初の「_」より前）」を「（seriesはweatherExplanationの6型がEventIDの全体、ほかはEventIDの最初の「_」より前。P4-UM-BRANCH-001）」に替える (4) :1297（P3-C13-T04 の behavior）の「EventIDの「_yyyymmddhhmm」の接尾の有無をまたいだSerialの続き（FJPGA260001の形を試験内で作る）が同じ記録で」を「EventIDの「_yyyymmddhhmm」の接尾つきの報と接尾なしの報（FJPGA260001の形を試験内で作る）が別の記録で（P4-UM-BRANCH-001）」に替える (5) reconstruction/contracts/p3-local-bulletins-unit.types.ts:90 の「subject は EventID のある型が `${operation}/${headType}/${EventID の最初の「_」より前}`（接尾の有無をまたいで Serial が続くため）」（行頭の「// 」の直後から）を「subject は weatherExplanation の 6 型が `${operation}/${headType}/${EventID の全体}`（枝番の報は単独の情報、P4-UM-BRANCH-001）、EventID のあるほかの型が `${operation}/${headType}/${EventID の最初の「_」より前}`」に替える。改めた後の行の全文は「// subject は weatherExplanation の 6 型が `${operation}/${headType}/${EventID の全体}`（枝番の報は単独の情報、P4-UM-BRANCH-001）、EventID のあるほかの型が `${operation}/${headType}/${EventID の最初の「_」より前}`、VPAW51 は `${operation}/VPAW51/${TargetArea の code}/${Head/Title}`（P3-C13-VPAW51-SUBJECT=A）。」 (6) reconstruction/contracts/p3-local-bulletins-unit.json:346（Q-ENUM の identity）の「（系列は最初の「_」より前、P3-C13-TRANSIENT-FAMILIES）」を「（系列はweatherExplanationの6型がEventIDの全体、ほかは最初の「_」より前。P3-C13-TRANSIENT-FAMILIES・P4-UM-BRANCH-001）」に替える。(1)〜(6) の字は、どれも file の中に 1 か所（(1)〜(4) は 2026-12-07 07:2x の grep、(5) の行頭を含む字と (6) は同日の grep -cF で 1）。(1)〜(6) の行を «» で引く契約・sequences は 0 本（:346 は同日の grep で 0 件）。改めない行（字のとおりか、過去の記録）: p3-local-bulletins-unit.json:174（sequences の basisRefs 4 本が引く）・:192（CANCEL-SCOPE、同 8 本）・:1102（P3-C13-AC04 の「EventIDごと」は改訂の後も字のとおり）、p3-expiry-form.json:36（Q-EF-JMA の (9) は VPOA50・VPBS50 の照合の記録。6 型は改訂の後に解説資料と食い違わない）、docs/specs/reconstruction-p0-contracts.md:521（「当該情報subjectの表示・取消」は字のとおり）、p4-ub-snow-branch.json:328（U-B の配送の時点の outOfScope の記録）。repo の外の記録（構造的欠陥台帳 :853〜:858 の U-M の行、バックログの項目）は統合担当が配送の後に改める",
         "evidenceRefs": [
           "reconstruction/contracts/p3-local-bulletins-unit.json",
           "reconstruction/contracts/p3-local-bulletins-unit.types.ts",
@@ -351,7 +370,7 @@
         "referenceIds": [
           "P4-UMB-AC01"
         ],
-        "behavior": "親番の報の後の枝番の報が別の記録になる（AC01 の 10:00 → 10:20）。新設の reconstruction/test/local-bulletins-unit/um-branch.test.ts に置く。local-bulletins-fixture.ts の send・compose・eventId・serial・retime で 85_01_01_250630_VPFJ51 から親番 JPTK230120（10:00、Serial 7）と枝番 JPTK230120_202309071020（10:20、Serial 8）を作り、空の state に報の時刻で送る。確かめ: (a) 10:20 の後の transient の [subject, effective, visibleUntil] が [normal/VPFJ51/JPTK230120, active, 13:00] と [normal/VPFJ51/JPTK230120_202309071020, active, 13:20] (b) 10:20 の受理の intents の [channel, transition] が [desktop, activated]・[sound, activated]。今のコードで (a)(b) は落ちる見込み（10:20 の報は 10:00 と見出し・区域・tags が同じなので、今は通知を作らない）"
+        "behavior": "親番の報の後の枝番の報が別の記録になり、親番の未配送の通知が残る（AC01 の 10:00:00 → 10:00:20）。既存の local-bulletins-unit.test.ts の末尾（:921 の後）に足す最上位の describe に置く（P4-UMB-D-TESTFILE=B）。:1〜:16 の import にある send・compose・eventId・serial・retime で 85_01_01_250630_VPFJ51 から親番 JPTK230120（10:00:00、Serial 7）と枝番 a JPTK230120_202309071001（10:00:20、Serial 8）を作り、空の state に報の時刻で送る（間隔 20 秒は通知の期限 sound 60 秒の内）。確かめ: (a) 10:00:20 の後の transient の [subject, effective, visibleUntil] が [normal/VPFJ51/JPTK230120, active, 13:00:00] と [normal/VPFJ51/JPTK230120_202309071001, active, 13:00:20] (b) 10:00:20 の受理の step.intents の [channel, transition] が [desktop, activated]・[sound, activated] (c) 10:00:20 の受理の後の state.intents の [subject, channel] が、並びを問わず 親番の desktop・sound と枝番 a の desktop・sound の 4 件（返り値の step.intents ではなく state に残る pending で、別の subject の未配送を残すことを確かめる）。今のコードで (a)(b)(c) は落ちる見込み（10:00:20 の報は 10:00:00 と見出し・区域・tags が同じなので、今は通知を作らず、state.intents は親番の 2 件）"
       },
       {
         "testId": "P4-UMB-T02",
@@ -359,7 +378,7 @@
         "referenceIds": [
           "P4-UMB-AC01"
         ],
-        "behavior": "別の枝番の報どうしが別の記録になる（AC01 の 10:20 → 10:40）。T01 と同じ file。T01 の 10:20 の state に枝番 JPTK230120_202309071040（10:40、Serial 9）を送る。確かめ: transient の subject が 3 件（親番・_202309071020・_202309071040）で全部 active、10:20 の記録は 10:40 の受理の前と同じ値（toEqual）。今のコードで落ちる見込み"
+        "behavior": "別の枝番の報どうしが別の記録になる（AC01 の 10:00:20 → 10:00:40）。T01 と同じ describe。T01 の 10:00:20 の state に枝番 b JPTK230120_202309071002（10:00:40、Serial 9）を送る。確かめ: transient の subject が 3 件（親番・_202309071001・_202309071002）で全部 active、枝番 a の記録は 10:00:40 の受理の前と同じ値（toEqual）。今のコードで落ちる見込み"
       },
       {
         "testId": "P4-UMB-T03",
@@ -367,7 +386,7 @@
         "referenceIds": [
           "P4-UMB-AC02"
         ],
-        "behavior": "枝番の報の取消がその枝番の記録だけに効く（AC02 (1)）。T01 と同じ file。T02 の 10:40 の state に、枝番 JPTK230120_202309071040 の報を infoType 取消・ReportDateTime 10:40・Control/DateTime 2023-09-07T11:00:00+09:00 にした報を 11:00 に送る。確かめ: [subject, effective] が 親番 active・_202309071020 active・_202309071040 cancelled、intents の [channel, transition] が [desktop, cancelled]・[sound, cancelled]。今のコードで落ちる見込み"
+        "behavior": "枝番の報の取消がその枝番の記録と pending だけに効く（AC02 (1)）。T01 と同じ describe。T02 の 10:00:40 の state に、枝番 b の報を infoType 取消・ReportDateTime 10:00:40・Control/DateTime 2023-09-07T10:00:50+09:00 にした報を 10:00:50 に送る（親番の sound の通知の期限 10:01:00 の内）。確かめ: (a) [subject, effective] が 親番 active・_202309071001 active・_202309071002 cancelled (b) 受理の step.intents の [channel, transition] が [desktop, cancelled]・[sound, cancelled] (c) 受理の後の state.intents の [subject, channel, transition] が、並びを問わず 親番の desktop・sound（activated）、枝番 a の desktop・sound（activated）、枝番 b の desktop・sound（cancelled）の 6 件。今のコードで落ちる見込み"
       },
       {
         "testId": "P4-UMB-T04",
@@ -375,15 +394,16 @@
         "referenceIds": [
           "P4-UMB-AC02"
         ],
-        "behavior": "親番だけの報の取消は親番の記録だけに効く（AC02 (2)、P4-UMB-D-PARENT-CANCEL=A）。T01 と同じ file。T02 の 10:40 の state に、親番 JPTK230120 の報を infoType 取消・ReportDateTime 10:00・Control/DateTime 11:00 にした報を 11:00 に送る。確かめ: 親番が cancelled、_202309071020 と _202309071040 は active。今のコードでは枝番の記録が無いので落ちる見込み"
+        "behavior": "親番だけの報の取消は親番の記録だけに効く（AC02 (2)。P4-UMB-D-PARENT-CANCEL は作者の回答待ちで provisional の A、回答が B なら作り直す）。T01 と同じ describe。T02 の 10:00:40 の state に、親番 JPTK230120 の報を infoType 取消・ReportDateTime 10:00:00・Control/DateTime 10:00:50 にした報を 10:00:50 に送る。確かめ: 親番が cancelled、_202309071001 と _202309071002 は active。今のコードでは枝番の記録が無いので落ちる見込み"
       },
       {
         "testId": "P4-UMB-T05",
         "purpose": "contractBoundary",
         "referenceIds": [
-          "P4-UMB-AC03"
+          "P4-UMB-AC03",
+          "P4-UMB-AC04"
         ],
-        "behavior": "型の境（AC03 (4)）。T01 と同じ file。各例を emptyState() から 1 通ずつ送る（受信の時計は報の時刻）。83_01_01_250630_VPZJ51・84_01_01_260129_VPCJ51・85_01_01_250630_VPFJ51・87_01_01_250630_VMCJ53・88_01_01_250630_VMCJ54・89_01_01_250630_VMCJ55 の EventID の後ろに「_202501010000」を足した報の subject が `normal/${headType}/${元の EventID}_202501010000`。32-35_09_01_191111_VXSE56・32-35_03_01_100514_VXSE60・29_01_01_140129_VPZI50・30_01_01_100915_VPCI50 に同じ接尾を足した報の subject が `normal/${headType}/${元の EventID}`。元の EventID は fixture の字を試験の中で読む。今のコードで 6 型の側は落ちる見込み、ほかの 4 型の側は今も緑"
+        "behavior": "型の境と、型ごとの保存の往復（AC03 (4)・AC04 (3)）。T01 と同じ describe。各例を emptyState() から 1 通ずつ送る（受信の時計は報の時刻）。6 型（83_01_01_250630_VPZJ51・84_01_01_260129_VPCJ51・85_01_01_250630_VPFJ51・87_01_01_250630_VMCJ53・88_01_01_250630_VMCJ54・89_01_01_250630_VMCJ55）の EventID の後ろに「_202501010000」を足した報の subject が `normal/${headType}/${元の EventID}_202501010000`。受信で今のままの 5 型（32-35_09_01_191111_VXSE56・32-35_03_01_100514_VXSE60・selected_xml/42_01_01_100514_VZSE40・29_01_01_140129_VPZI50・30_01_01_100915_VPCI50）に同じ接尾を足した報の subject が `normal/${headType}/${元の EventID}`。11 型それぞれで、受けた state を localBulletinsUnitCodec.encode → JSON.parse(JSON.stringify(…)) → decode すると kind が restored で、transient[0] の subject と source.subject が受信の後と同じ字。元の EventID は fixture の字を試験の中で読む。6 型を 1 つずつ確かめるので、6 型の一部（例 VPFJ51 だけ）を直す実装は、直さなかった型の subject か往復で落ちる。今のコードで 6 型の側は落ちる見込み、5 型の側は今も緑"
       },
       {
         "testId": "P4-UMB-T06",
@@ -391,7 +411,7 @@
         "referenceIds": [
           "P4-UMB-AC04"
         ],
-        "behavior": "枝番の報の記録を持つ保存の読み戻し（AC04 (2)）。T01 と同じ file。T02 の 10:40 の state（pending の intent を含む）を localBulletinsUnitCodec.encode → JSON.parse(JSON.stringify(…)) → decode し、kind が restored、transient の [subject, effective] が 3 件とも evidence で subject は同じ字、intents の subject の組が encode の前と同じ。restored の state に T01 の 10:20 の枝番の報を 10:20 の時計で送ると decision が unchanged/duplicate。:757 を直す前は decode が invalid で落ちる見込み"
+        "behavior": "枝番の報の記録を持つ保存の読み戻しと、対象外の型の「_」の拒否（AC04 (2)・(4)）。T01 と同じ describe。(a) T02 の 10:00:40 の state（pending の intent を含む）を localBulletinsUnitCodec.encode → JSON.parse(JSON.stringify(…)) → decode し、kind が restored、transient の [subject, effective] が 3 件とも evidence で subject は同じ字、intents の subject の組が encode の前と同じ。restored の state に T01 の枝番 a の報を 10:00:20 の時計で送ると decision が unchanged/duplicate (b) 32-35_09_01_191111_VXSE56 を emptyState() に送った state を encode → JSON の往復にし、intents を空の配列にした payload の decode が restored なことを確かめてから、同じ payload の transient[0] の subject と source.subject の両方の末尾に「_202501010000」を足すと decode の kind が invalid。(b) は全部の transient の型を validEventId に緩める実装を落とす（T05 は 6 型の一部だけを直す実装を落とす）。:757 を直す前は (a) の decode が invalid で落ちる見込み、(b) は今も緑"
       }
     ],
     "requiredCommands": [
@@ -456,7 +476,7 @@
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "local-bulletins-fixture.ts の module の連番を新しい file も使うので、順を変えても緑か（AGENTS.md）"
+        "purpose": "local-bulletins-fixture.ts の module の連番を、末尾に足す describe も使うので、順を変えても緑か（AGENTS.md）"
       },
       {
         "command": "git diff --check -- <allowed_paths>",
@@ -468,16 +488,31 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches の 8 件と表 reconstruction/contracts/p4-um-branch-tables.md を読む。作者の 1 本（D-WHOLE=B）は確定。baseOid の割当の前に、起草案 7 件（D-JUDGE・D-PARENT-CANCEL・D-SCHEMA・D-FIXTURE・D-TESTFILE・D-TEXT174・D-NAME）が確定していること",
-      "最小実装（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。変えるのは local-bulletins.ts:133 の式（無いと: 6 型の枝番の報が親番の記録を差し替える、AC01）と local-bulletins-unit.ts:757 の形の確かめ（無いと: 枝番の報の記録を持つ保存で U-M の復元が落ちる、AC04）と :41 のコメントだけ。helper・定数・型・設定・export は足さない",
-      "最小テスト（AGENTS.md §コーディング規約）: テストは受入条件・契約境界・実不具合・corpus 履歴に限る。testMapping の 6 本（T01〜T03 受入、T04〜T06 契約境界）のほかに足さない。追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
+      "最初の作業: decisionBranches の 8 件と表 reconstruction/contracts/p4-um-branch-tables.md を読む。作者の分岐 2 件のうち D-WHOLE=B は確定、D-PARENT-CANCEL は回答待ち（provisional の A）。baseOid の割当の前に、統合担当の起草案 6 件（D-JUDGE・D-SCHEMA・D-FIXTURE・D-TESTFILE・D-TEXT174・D-NAME）と作者の 1 件（D-PARENT-CANCEL）が確定していること",
+      "最小実装（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。変えるのは local-bulletins.ts:133 の式（無いと: 6 型の枝番の報が親番の記録を差し替える、AC01）と local-bulletins-unit.ts:757 の形の確かめ（無いと: 枝番の報の記録を持つ世代の保存が読めず、両方の slot がそうなら U-M は unavailable、AC04）と :41 のコメントだけ。helper・定数・型・設定・export は足さない",
+      "最小テスト（AGENTS.md §コーディング規約）: テストは受入条件・契約境界・実不具合・corpus 履歴に限る。testMapping の 6 本（T01〜T03 受入、T04〜T06 契約境界）のほかに足さない。6 本は既存の local-bulletins-unit.test.ts の末尾（:921 の後）に置き、新しい file を作らない（P4-UMB-D-TESTFILE=B）。追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
       "期待が変わる既存の試験（P3-C13-T04、local-bulletins-unit.test.ts）: :286 の期待を [[\"normal/VPFJ51/FJPGA260001_202601011200\", \"7\"], [\"normal/VPFJ51/FJPGA260001\", \"8\"]] に（理由: 枝番の報と親番だけの報は別の記録になる、P4-UMB-D-WHOLE=B。:284・:285 の送り方は変えない。新しい記録は slice の末尾に足す〔local-bulletins-unit.ts:462〕ので並びは枝番・親番）。:280 のコメントの「接尾「_yyyymmddhhmm」の有無をまたいだ Serial の続き。」を「接尾「_yyyymmddhhmm」の付いた報と付かない報は別の記録（P4-UM-BRANCH-001）。」に。この it は対応が受入条件（P3-C13-AC04）のまま。ほかに期待を変える要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
       "受信経路の計算量（AGENTS.md）: 判定は family の表の引き 1 回（P4-UMB-RES-01）",
       "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
       "旧築（src/）・test/fixtures・manifest・sequences.json を変えない",
-      "残存として成果物に書く: (1) 同じ地域の線状降水帯の予測と発生の報が別の記録として並ぶ（表 §1.2 の 01:21、作者がまだ見ていない場面） (2) 遅れて届いた古い枝番の報が採られ、通知を作り端末に出る（AC05 (5)） (3) 枝番の報の通知はいつも activated で、前の報の未配送の通知を置き換えない（AC05 (4)） (4) 親番だけの報の取消は枝番の報の記録に効かない（D-PARENT-CANCEL=A。気象庁の XML の Q&A の「取消は一連の情報全体」とは向きが違う） (5) 表示の wire の item と snapshot の集計の数が増える（今の画面は描かない、AC05 (2)(3)） (6) 前の保存に枝番の報から作った親番の記録があれば、36 時間の間は evidence として残る（D-SCHEMA=A）",
-      "配送の手順（統合担当）: (1) AC08 の原文の改訂 (1)〜(5) (2) 改めた契約の meta.sha256 の取り直し（p3-local-bulletins-unit.json と本契約） (3) repo の外の記録（構造的欠陥台帳の U-M の行、バックログの項目）を改める"
+      "残存として成果物に書く: (1) 同じ地域の線状降水帯の予測と発生の報が別の記録として並ぶ（表 §1.2 の 01:21、作者がまだ見ていない場面） (2) 遅れて届いた古い枝番の報が採られ、通知を作り端末に出る（AC05 (5)） (3) 未見の枝番の、見える期限の内の、訂正でない報の通知は activated で、前の報の未配送の通知を置き換えない（訂正の初報は updated、同じ版の再送は通知なし、取り直しで採った枝番の報は配送の intent を残さない。AC05 (4)） (4) 親番だけの報の取消は枝番の報の記録に効かない（D-PARENT-CANCEL の provisional の A。作者の回答待ち。気象庁の XML の Q&A の「取消は一連の情報全体」とは向きが違う） (5) 表示の wire の item（見える記録の full 配送のときだけ）と snapshot の集計の数が増える（今の画面は描かない、AC05 (2)(3)） (6) 改訂の前の実装が保存した、枝番の報から作った親番の記録は、改訂の後に意味が食い違う（同じ枝番の報の再送で通知をもう一度作りうる、枝番の報の取消が効かない。D-SCHEMA の reason のイベント列）。配送で開発機の U-M の slot を消して初期化する（D-SCHEMA=A、2026-10-20 の作者裁定 p3-order-plan.md:501 の範囲とする統合担当の読み）",
+      "配送の手順（統合担当）: (1) AC08 の原文の改訂 (1)〜(6) (2) 改めた契約の meta.sha256 の取り直し（p3-local-bulletins-unit.json と本契約） (3) 開発機の新築の stateDirectory（Mac mini の ~/Library/Application Support/fleq-next/state/ ほか）の U-M-A.json・U-M-B.json を、統合担当が作者の了承を得て、新築を止めている間（改訂の後の最初の起動の前）に消す（P4-UB-SNOW-BRANCH-001 の P4-UBS-AC06 と同じ。版を上げないので、消さないと改訂の前の実装が保存した記録を読み戻す、D-SCHEMA の reason）。Pi は旧築なので消さない (4) repo の外の記録（構造的欠陥台帳の U-M の行、バックログの項目）を改める"
     ],
-    "unresolvedQuestions": []
+    "unresolvedQuestions": [
+      {
+        "id": "Q-UMB-PARENT-CANCEL",
+        "owner": "user",
+        "blocks": [
+          "P4-UMB-D-PARENT-CANCEL の確定（回答待ち）",
+          "P4-UMB-AC02 (2) と P4-UMB-T04 の期待",
+          "実装の範囲（B なら取消の当て先の行が allowedPaths に加わる）",
+          "baseOid の割当（Q-UMB-BASEOID）"
+        ],
+        "resolveBy": "発注前点検の前（作者の回答。判断カード 2026-12-07-U-M-親番の取消の範囲.md）",
+        "requiredEvidence": [
+          "作者の回答の原文と時刻。B なら AC02 (2)・T04・allowedPaths を作り直した改訂"
+        ]
+      }
+    ]
   }
 }
