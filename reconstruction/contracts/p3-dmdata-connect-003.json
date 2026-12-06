@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "f9d35315ad2b4c3097d559133e3f62e4b06d362a6859faa59f9379c311b9ec9f",
+    "sha256": "569e48351156c383a3d75d68b82e9378fde79da1e3ceb92e6be46d8103556036",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -292,7 +292,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-DC3-AC01",
-        "requirement": "上限の読み（P3-DC3-D-SOURCE=A・P3-DC3-D-NULL-LIMIT=A）: (1) cli.ts の contractedClassifications（:187）の戻りを Readonly<{ classifications: string[]; connectionLimit: number | null }> | null にする。classifications は今の valid（:193〜:198 の読み。形の不正な項目で null を返す P3-NC-AC02 (7) も今のまま）。connectionLimit は isValid が true の項目の connectionCounts の和で、isValid が true の項目のどれかの connectionCounts が Number.isSafeInteger で 0 以上でなければ null（connectionCounts が無い・読めないことで一覧全体を失敗にしない。区分を外す仕事は今のまま）。和は :193 の行の末尾に並べる let に持ち、:196 の行の中身で足し、:198 で返す。:194（形の確かめ、P3-DMDATA-NO-CONTRACT-001 が引く）は変えない (2) 起動（:343〜:354）: :345 の contracted は :344 の block の中の const で :354 から読めないので、:343 の行の末尾に let connectionLimit: number | null = null を並べ、:348〜:349 の行の中身（一覧が null でないとき）で contracted.connectionLimit を代入し、:354 で null でなければ host に渡す dmdata に connectionLimit を足す。null なら足さない。有効な区分が 0 件なら今どおり :350 の Refusal で host を起こさない（表 L8a）。有効な区分があり和が 0 なら connectionLimit 0 を渡す（0 を読めないと取り違えない。表 L8b）。端末の 2 行（:347）と区分の外し方（:349〜:350）は今のまま (3) init（runInit、:230〜:233）は classifications だけを読み、出す字を変えない (4) p3-dmdata-connect.types.ts の DmdataSubscription に connectionLimit?: number（省略は上限を読めなかった）を :15 の行の末尾に並べる（行を足さない。:24 を P3-DMDATA-NO-CONTRACT-001 が引く） (5) FLEQ_WS_URL の起動（偽の dmdata、一覧を取らない）は今のまま (6) 上限は起動の 1 回で読み、自動・手動の繋ぎ直しでは読み直さない。動いている間に契約を変えたら、新築を起こし直すまで古い値で数える（表 L14・L15、残存リスク (2)）",
+        "requirement": "上限の読み（P3-DC3-D-SOURCE=A・P3-DC3-D-NULL-LIMIT=A）: (1) cli.ts の contractedClassifications（:187）の戻りを Readonly<{ classifications: string[]; connectionLimit: number | null }> | null にする。classifications は今の valid（:193〜:198 の読み。形の不正な項目で null を返す P3-NC-AC02 (7) も今のまま）。connectionLimit は isValid が true の項目の connectionCounts の和で、isValid が true の項目のどれかの connectionCounts が Number.isSafeInteger で 0 以上でなければ null（connectionCounts が無い・読めないことで一覧全体を失敗にしない。区分を外す仕事は今のまま）。和は :193 の行の末尾に並べる let に持ち、:196 の行の中身で足し、:198 で返す。:194（形の確かめ、P3-DMDATA-NO-CONTRACT-001 が引く）は変えない (2) 起動（:343〜:354）: :345 の contracted は :344 の block の中の const で :354 から読めないので、:343 の行の末尾に let connectionLimit: number | null = null を並べ、:348〜:349 の行の中身（一覧が null でないとき）で contracted.connectionLimit を代入し、:354 で null でなければ host に渡す dmdata に connectionLimit を足す。null なら足さない。設定の区分と有効な区分の共通部分が空なら今どおり :350 の Refusal で host を起こさない（cli.ts:349・:350。有効な区分が 0 件のときを含む。表 L8a）。共通部分があり、isValid が true の項目の connectionCounts の和が 0 なら connectionLimit 0 を渡す（0 を読めないと取り違えない。表 L8b）。端末の 2 行（:347）と区分の外し方（:349〜:350）は今のまま (3) init（runInit、:230〜:233）は classifications だけを読み、出す字を変えない (4) p3-dmdata-connect.types.ts の DmdataSubscription に connectionLimit?: number（省略は上限を読めなかった）を :15 の行の末尾に並べる（行を足さない。:24 を P3-DMDATA-NO-CONTRACT-001 が引く） (5) FLEQ_WS_URL の起動（偽の dmdata、一覧を取らない）は今のまま (6) 上限は起動の 1 回で読み、自動・手動の繋ぎ直しでは読み直さない。動いている間に契約を変えたら、新築を起こし直すまで古い値で数える（表 L14・L15、残存リスク (2)）",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts:187 «73019f2eb1d207f7»",
           "reconstruction/src/cli/cli.ts:193 «79887df7cb47ce05»",
@@ -311,7 +311,7 @@
           "reconstruction/contracts/p3-dmdata-no-contract.json:80 «a74bd79042d2c4e7»",
           "src/types.ts:513 «2004f8f6c9fd91d2»",
           "reconstruction/src/host/host.ts:649 «0233faeeb2eae147»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:23 «fe0f3d20f6b98a29»",
+          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:23 «0a36359da520974a»",
           "reconstruction/contracts/p3-dmdata-connect-003-tables.md:30 «d64ac799c58e2ddc»"
         ]
       },
