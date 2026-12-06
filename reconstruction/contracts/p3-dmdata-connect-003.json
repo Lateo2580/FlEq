@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "569e48351156c383a3d75d68b82e9378fde79da1e3ceb92e6be46d8103556036",
+    "sha256": "70da6cfc0375d96d61cae2276868e3bcee63233525aa708c78684b6fcba78e7e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,8 +14,8 @@
         "B": "P3-DMDATA-CONNECT-002 に【発注 2】を足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の確定待ち、2026-12-07 起草）",
-        "ruling": "起草案（統合担当の確定待ち）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24daf・契約適合の子）。Q-DC3-BASEOID",
         "reason": "P3-DC2-D-FORM と同じ理由。002 は配送済み（baseOid e0c341cd、Q-DC2-DELIVERY）で、配送済みの baseOid と記録に unassigned の条文を混ぜない"
       },
       {
@@ -25,8 +25,8 @@
         "B": "host が試行ごとに GET /v2/contract を一覧 2 本と並べて呼ぶ",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の確定待ち、2026-12-07 起草）",
-        "ruling": "起草案（統合担当の確定待ち）。上限を契約の一覧から読むこと自体は 2026-10-11 08:09 の統合担当の記録（会話の記録 04e3009b の 2026-10-10T23:09:18Z。進捗ノート §3 の 2026-10-11 朝の行とバックログの「再構成 C2 の改訂」の項はこれを写したもの） の決め",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24daf・契約適合の子）。Q-DC3-BASEOID。上限を契約の一覧から読むこと自体は 2026-10-11 08:09 の統合担当の記録（会話の記録 04e3009b の 2026-10-10T23:09:18Z。進捗ノート §3 の 2026-10-11 朝の行とバックログの「再構成 C2 の改訂」の項はこれを写したもの） の決め",
         "reason": "A は REST の数を変えない（P3-DC2-RES-01 の『1 試行に一覧 2 本・start 1 本』のまま）。B は 1 試行に 1 本増え、120 秒の段で回線が切れている間に 1 日 2,160 本（今は 1,440 本）。B では、キーに contract.list の権限が無いと答えが 401・403 になりうる（V1）。今の refusal（dmdata-rest.ts:81）は 401・403 を authRejected にして繋ぎ直しを止めるので、今繋がっている利用者が繋がらなくなる。A はその場合も今の P3-NC-D-LIST-FAIL（設定の区分のまま繋ぐ）に入り、上限は P3-DC3-D-NULL-LIMIT の 4 になるだけ。A の欠け: (1) 動いている途中に契約を足しても、上限は起動のときの値のまま。自動の繋ぎ直しも手動の reconnect()（host.ts:649 は timer を止めて試行を始めるだけ）も読み直さないので、新築を起こし直すまで少ない側で数える（表 L14。起こし直しが要るのは、動いている間に契約の区分か追加オプションを変えたとき） (2) 契約を減らしたとき、一覧が 403 のとき、connectionCounts が整数でないときは、古い値か 4 で数え、実の枠を越えて POST しうる（表 L15）。V5（2026-12-07）では上限を越えた POST は 409 で断られ、既にある接続は 15 秒切られなかった（1 回の観測）"
       },
       {
@@ -49,8 +49,8 @@
         "C": "上限を読めないときは繋がない",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の確定待ち、2026-12-07 起草）",
-        "ruling": "起草案（統合担当の確定待ち）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24daf・契約適合の子）。Q-DC3-BASEOID",
         "reason": "A は読めないときの振る舞いを今と同じにする（今繋がっている人の振る舞いが変わらない）。B は旧築の分を守る手元の数えが消える。C は P3-NC-D-LIST-FAIL（一覧の失敗でも設定の区分のまま繋ぐ、P3-DMDATA-NO-CONTRACT-001 の統合担当の決め）と食い違い、権限の無いキーで繋がらなくなる。spec:2119 は socket の一覧の失敗（所有・容量が判断できないなら開始しない）を指し、上限の 4 は spec:2111 の前提の字。A はその前提を、契約の一覧から上限を読めないときだけ残す。A の欠け: 実の枠が 4 より少ない人では、実の枠を越えて POST しうる（表 L15。V5（2026-12-07）では上限を越えた POST は 409 で断られ、既にある接続は 15 秒切られなかった（1 回の観測））"
       },
       {
@@ -72,8 +72,8 @@
         "B": "nextToken を辿って全部の頁を読む",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の確定待ち、2026-12-07 起草）",
-        "ruling": "2026-10-11 08:09 の統合担当の記録（会話の記録 04e3009b の 2026-10-10T23:09:18Z。進捗ノート §3 の 2026-10-11 朝の行とバックログの「再構成 C2 の改訂」の項はこれを写したもの） の決め（一覧に limit=100）。起草案（統合担当の確定待ち）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24daf・契約適合の子）。Q-DC3-BASEOID。2026-10-11 08:09 の統合担当の記録（会話の記録 04e3009b の 2026-10-10T23:09:18Z。進捗ノート §3 の 2026-10-11 朝の行とバックログの「再構成 C2 の改訂」の項はこれを写したもの） の決め（一覧に limit=100）",
         "reason": "今は limit を付けず、既定の 20 件（文書の字は 2026-10-11 の調べの引用）を越えると nextToken で一覧が失敗し、POST を送れない（dmdata-rest.ts:97）。A は 100 件まで広げる 1 か所の直し。open は上限（契約の区分の数）を越えないので、100 件に届くのは期限切れの waiting が残り続けるときだけ。V3（2026-12-07）で、期限切れの waiting は一覧に残り、作って 33〜38 分で消えた。積もる場面（統合担当の読み）: REST は通り WS がすぐ失敗する障害の間は、試行ごとに POST が waiting を 1 本作り、次の試行の DELETE は 404 で消せない（V4）。P3-DC2-AC01 の待ちの式では最初の 38 分で 28 本ほど作り、手動の reconnect と他のプロセスの分でさらに増えるので、100 件に届かないとは言えない。届けば open が 0 本でも waiting の一覧の nextToken で一覧の失敗になり POST しない（表 L12、残存リスク (7)）。頁送り（B）は見送り A のまま（確定は発注前点検）"
       },
       {
@@ -83,8 +83,8 @@
         "B": "refusal（3 本の呼び出しが共有する）で 409 を分ける",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の確定待ち、2026-12-07 起草）",
-        "ruling": "2026-10-11 08:09 の統合担当の記録（会話の記録 04e3009b の 2026-10-10T23:09:18Z。進捗ノート §3 の 2026-10-11 朝の行とバックログの「再構成 C2 の改訂」の項はこれを写したもの） の決め（409 を dmdataConnectionCapacityExceeded へ）。起草案（統合担当の確定待ち）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24daf・契約適合の子）。Q-DC3-BASEOID。2026-10-11 08:09 の統合担当の記録（会話の記録 04e3009b の 2026-10-10T23:09:18Z。進捗ノート §3 の 2026-10-11 朝の行とバックログの「再構成 C2 の改訂」の項はこれを写したもの） の決め（409 を dmdataConnectionCapacityExceeded へ）",
         "reason": "文書の字（2026-10-11 の調べの引用）は socket.start の『409 | The maximum number of simultaneous connections is full.』で、一覧・DELETE の 409 は書かれていない。今は 409 が一般の失敗（WARN dmdataSocketStartFailed、lastFailure dmdata）になり、容量の不足と区別されない。診断の語と DmdataConnectFailure の値は既にある capacity を使い、足さない。今の 409 は failed なので、Retry-After があれば待ちに使う（P3-DC2-AC01。Retry-After: 90 なら 90 秒）。A は capacity にして Retry-After を読まず、式の待ち（初回 5 秒）にする（表 §3 の p3-dmdata-connect-002.json :255 を改める）。V5（2026-12-07）の 409 は Retry-After 無しで、待ちは式で決まり Retry-After に頼らない（T02 の Retry-After: 90 の点は、Retry-After を読む実装を落とすために残す）"
       },
       {
@@ -94,8 +94,8 @@
         "B": "error frame の形だけで読む",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の確定待ち、2026-12-07 起草）",
-        "ruling": "2026-10-11 08:09 の統合担当の記録（会話の記録 04e3009b の 2026-10-10T23:09:18Z。進捗ノート §3 の 2026-10-11 朝の行とバックログの「再構成 C2 の改訂」の項はこれを写したもの） の決め（4409 を dmdataConnectionCapacityExceeded へ）。読む所を 2 つにするのは起草案（統合担当の確定待ち）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24daf・契約適合の子）。Q-DC3-BASEOID。2026-10-11 08:09 の統合担当の記録（会話の記録 04e3009b の 2026-10-10T23:09:18Z。進捗ノート §3 の 2026-10-11 朝の行とバックログの「再構成 C2 の改訂」の項はこれを写したもの） の決め（4409 を dmdataConnectionCapacityExceeded へ）",
         "reason": "文書の字（2026-10-11 の調べの引用）は『4409 | WebSocket開始時、接続できる接続数に達している場合』で、error frame か close code か、open の前か後かは書かれていない（V6）。読めないまま 1 つに絞ると、届いた形が違えば容量の断りが network に化ける。2 つ読んでも 1 つの WS に WARN は 1 行（印で重ねない。ws は 1 つ目の terminate の後も、同じ受信の中の残りの frame を close の前に message として渡す。表 §1.1 の probe で、1 回の write の 2 つは 20 回中 20 回、error frame と close frame 4409 の組は close の code 4409 が 20 回中 20 回）。V6 の後に読む所を絞るのは任意。V6（2026-12-07）: 実接続の 4409 は未観測（上限を越えた POST は 409 で ticket が出ず、WS を開けない）。公式の説明 https://dmdata.jp/docs/reference/api/v2/websocket のエラーコード表の行は上の文書の字と同じ（統合担当の依頼の字で、本 commit では頁を開いていない）。実接続で見た error frame は open の DELETE の 4808 の 1 つで、top-level の code・string の error・close: true の形（{ type: 'error', error: 'Closed by user.', code: 4808, close: true }、close の code も 4808、V4）。2 つのプロセスが同じ数秒に POST すると、dmdata は waiting を数えないので両方が ticket を得て（記録の D3: 作って 3〜11 秒の waiting 2 本がある所で POST 200）、上限を越えるのは後から WS を開く時になる（表 L9）。そこで届くのが 4409 かは実接続で未観測で、証拠不足のまま A の中身は変えない"
       },
       {
@@ -117,8 +117,8 @@
         "B": "実装を先に出し、確かめの結果で直す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当の確定待ち、2026-12-07 起草）",
-        "ruling": "起草案（統合担当の確定待ち）。統合担当の依頼の字『確かめの前に実装の発注を出さない』に沿う",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検、レビュー 2 巡 GO: ヘルツ thread 01a24daf・契約適合の子）。Q-DC3-BASEOID。統合担当の依頼の字『確かめの前に実装の発注を出さない』に沿う",
         "reason": "上限の読み方（V1）が外れると、新築が繋がるべき時に繋がらない（表 L8b・L15）。確かめで条文が変わりうる所は表 §2 の右の列。ヘルツ thread 01a24c15 の 3 巡目の P2（T03 (e2) の close の code）は指摘の直し方どおり当てた。当てた後の確かめは実装の発注前点検で、ヘルツに見せる。2026-12-07: P3-DC3-D-LIVE-PLACE の裁定（07:06）→ 確かめ（07:35〜07:43 と 08:15:09〜08:15:29）→ P3-DC3-D-LEGACY の裁定（08:00）→ 結果の当て（Q-DC3-LIVE-RESULTS）まで済んだ。次は発注前点検"
       }
     ],
@@ -162,6 +162,14 @@
         "closed": "V1: GET /contract は契約していない区分も isValid false で返し、全部の項目に整数の connectionCounts が付く（区分は 1、追加オプション websocket.plus2・websocket.plus5 は 2・5、どちらも isValid false）。isValid true は 4 区分で各 1、合計 4。cli.ts:194 の形の確かめは全部の項目を通す。改めた条文: なし（AC01 の和は 4）。V2: start は末尾 Z のミリ秒つき、Date は IMF-fixdate。waiting の start は作成の時刻、open の start は WS の open の時刻。改めた条文: WAITING-AGE の reason の「V2 で確かめる」を結果に（AC02 は変えない）。V3: 作って 300 秒を過ぎた waiting も status waiting・end null で一覧に残る。07:35 に作った 9124164・9124165 は 08:08:53 の見張りまで残り、08:13:53 には消えていた（作ってから 33〜38 分）。改めた条文: WAITING-AGE と PAGE の reason（PAGE は A のまま）、残存リスク (3)・(7)。V4: waiting への DELETE は 404「Socket ID not found.」で一覧に残る。open への DELETE は 204 で、その WS に error frame 4808「Closed by user.」と close 4808。client が 1000 で閉じた接続への DELETE も 404 で、一覧から消えていた（2 つの窓）。改めた条文: AC02 に waiting と閉じた接続の 404 の後の扱いを書き足した（DELETE の成功の定義は今のまま 404 を含む、dmdata-rest.ts:113）、表 §3 の p3-dmdata-connect.json :246 の改めに足した。V5: 繋いだ 4 本＋waiting 2 本の所で POST は 409「The maximum number of simultaneous connections is full.」（Retry-After 無し、socket は増えない）。繋がっている 4 本は 15 秒切られなかった（1 回の観測）。繋いだ 3 本＋waiting 2 本では通った。改めた条文: D-SOURCE・D-NULL-LIMIT・D-409 の reason、AC03、AC07 (4)、AC09 の末尾、残存リスク (1)・(3)・(4)・(5)、表 §1 の止める者。既にある 4 本（自分の fleq-probe）は切られなかった（窓の中に他の端末の socket は無かった）ので、AC・試験・allowedPaths は変えない。V6: 409 で ticket が出ないので WS を開けず、4409 は未観測。改めた条文: D-4409 の reason、T03 の末尾に 1 行（T03 の 4409 は試験の偽の server の列）。V7: open の DELETE の 204 の 1 ms 後に送った POST が 1.9 秒後に 200（DELETE の WS の close より前に送った）。改めた条文: outOfScope の反映の待ち（足さない）、表 L3、残存リスク (4)。V8: limit=100 の有無で答えの形は同じ、nextToken 無し。改めた条文: なし。Q-NC-PARTIAL: 契約していない区分（telegram.forecast）を含む申し込みは 402「No contract. [telegram.forecast]」で socket は増えない。改めた条文: 表 §3 の p3-dmdata-no-contract.json :470 の改め（配送で Q-NC-PARTIAL に写して閉じる）。窓の記録: 窓の前の両方の一覧は 0 本（07:35:16）。B の『復旧できなかった場合』の形で閉じた。waiting 9124164・9124165 が DELETE 404 で残ったまま旧築を起こし（07:42:59）、旧築 fleq-rpi500 は 07:43:02 に open で繋ぎ直した。作者への報告は判断カード 2026-12-07-003-旧築と上限の数え方.md。2 回目の窓: 旧築を止め open 0・waiting 0 から、繋いだ G1〜G4 は 4 本とも POST 200、5 本目の POST は 409「The maximum number of simultaneous connections is full.」（Retry-After 無し）、4 本は 10 秒後も切られなかった。窓の完了の形で閉じた（4 本を閉じ、DELETE は 404、両方の一覧で 0 本、08:15:29 に旧築を起こした）。上限と waiting: 2026-12-07 の 2 つの窓で、上限は 4 本（isValid true の connectionCounts の合計）、waiting は作って間もないものも期限切れのものも上限に数えられないと決まった（Q-DC3-LIVE-RESULTS）。1 回目の窓の D3（open 2〔推定〕＋作って 11 秒・3 秒の waiting 2 で 200）・D4（open 3＋waiting 2 で 200）・E（open 4＋waiting 2 で 409）・F（open 3〔推定。応答を待つ間に D1 の close 4808 が届いた〕＋waiting 2 で 200）と 2 回目の窓の G5（open 4＋waiting 0 で 409）が合うのはこの形だけ。改めた条文: P3-DC3-D-WAITING-AGE の推奨を C（waiting を数えない）に、P3-DC3-RES-01 の scope、AC09 の RES-03 の status、残存リスク (3)・(6)・(7)、表 §1 の L1・L3・L12、表 §3 の :246・:255・:484・:564、表 §4",
         "remaining": "なし（上限と waiting の扱いは 2 回目の窓で決まった）。未観測: V6 の 4409、V1 の基本の枠・contract.list の権限の無いキーの答え・有効な追加オプションの項目。区分の数の違う契約での上限は作者の今の契約（4 区分）でしか確かめていない",
         "reason": "unresolvedQuestions の Q-DC3-LIVE-RESULTS を、観測ごとに改めた条文と改めなかった条文を添えて閉じた。結果の読みは統合担当の読みで、作者の裁定は P3-DC3-D-LEGACY・P3-DC3-D-LIVE-PLACE の 2 本だけ"
+      },
+      {
+        "id": "Q-DC3-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-07、074b7392 の木）",
+        "closed": "(1) decisionBranches は 10 本。作者の 2 本（P3-DC3-D-LIVE-PLACE=B〔07:06〕・P3-DC3-D-LEGACY=A〔08:00〕）は裁定済み、P3-DC3-D-WAITING-AGE=C は 2026-12-07 に統合担当が確定。統合担当の起草案 7 本（D-FORM・D-SOURCE・D-NULL-LIMIT・D-PAGE・D-409・D-4409・D-ORDER）を推奨の A で確定し、status が「起草案」の分岐は 0 本 (2) 7 本の前提を後の裁定（LIVE-PLACE=B・LEGACY=A・WAITING-AGE=C）と 2 回の窓の結果に照らした: FORM は 002 が配送済みのまま（変わらない）。SOURCE は V1 で connectionCounts が全部の項目に整数で付き、2 回目の窓で上限 4＝isValid が true の項目の和と合った。REST の数（1 試行に一覧 2 本・start 1 本）は WAITING-AGE=C が waiting の一覧の取得を残すので変わらない。NULL-LIMIT は今の 4 のまま（読めない場合は窓で起きていない、4 が大きすぎる側と小さすぎる側は表 L15 と残存リスク (5)）。PAGE は waiting の一覧を C でも取るので limit=100 の役目は残る（積もり方は表 L12・残存リスク (7)）。409 は V5・G5 で Retry-After 無し。4409 は実接続で未観測のまま（証拠不足、A の中身は変えない。C で上限を越えるのが WS を開く時になる場面〔表 L9〕はむしろ 4409 を読む理由になる）。ORDER は LIVE-PLACE の裁定 → 確かめ → LEGACY の裁定 → 当て直し → 発注前点検の順に済んだ。どれも前提は変わっていない (3) レビュー: ヘルツ thread 01a24daf と契約適合の子は 0174a093 に 2 巡目 GO。2 巡目の P3 は 074b7392 で当てた (4) «»: check-contract で本契約の «» は全部 PASS（074b7392 の木）。実装が変える行（host.ts の :29・:30・:217・:307・:384・:388・:411・:418、dmdata-rest.ts の :19・:20・:92・:126、cli.ts の :187・:193・:196・:198・:230〜:233・:343〜:354、p3-dmdata-connect.types.ts の :15、host.test.ts の :515・:516・:555・:556・:661・:672・:1591、dmdata-rest.test.ts の :65）を «» で引く他の契約・docs/specs・sequences.json の行は 9 本: host.ts:384 ← p3-dmdata-connect-002.json:306、:388 ← p3-dmdata-no-contract.json:258、:418 ← p3-dmdata-connect-002.json:263・:337・p3-dmdata-endpoint.json:187・p3-dmdata-no-contract.json:288、cli.ts:187 ← p3-dmdata-no-contract.json:268、:354 ← p3-dmdata-no-contract.json:270、cli.ts:346 ← p3-diag-exit-flush.json:186。:346 は変えないので、実装の後に割れるのは 8 本で AC08 (3) の列挙と一致。配送で AC09 が改める行を «» で引く他の行は 7 本（spec :2111・:2113 ← p3-dmdata-connect.json:334・:335、p3-dmdata-connect.json:320 ← p3-clock-check.json:362、:332 ← p3-dmdata-connect-002.json:385、:368 ← p3-lifetime-and-eew-gate.json:437、:443 ← p3-dmdata-connect-002.json:387、:484 ← p3-dmdata-connect-002.json:388）で AC08 (5) の 7 本と一致 (5) baseOid を 074b7392c00ac425b923a2abd90432c3f34ec572（2 巡目の P3 を当てた commit）にした",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P4-UM-BRANCH-001 の Q-UMB-BASEOID）"
       }
     ],
     "operationContract": {
@@ -173,7 +181,7 @@
     "contractId": "P3-DMDATA-CONNECT-003",
     "mode": "implementation",
     "objective": "新築の dmdata の接続（P3-DMDATA-CONNECT-001、C2）の容量の確かめを、dmdata の文書の決まりに合わせて改める（残存リスク H2、バックログ『再構成 C2 の改訂: dmdata の接続の枠を契約の一覧から読み、期限切れの waiting を数えない』）。(1) 上限を固定の 4 本から、起動の契約の一覧で isValid が true の項目の connectionCounts の和にする（読めなければ今の 4） (2) waiting は数えない（dmdata は waiting を上限に数えない、2026-12-07 の 2 つの窓。P3-DC3-D-WAITING-AGE=C） (3) socket の一覧に limit=100 を付ける (4) socket start の 409 と WS の 4409 を容量の不足（dmdataConnectionCapacityExceeded、lastFailure capacity）として扱う。旧築と枠を分け合う数え方は P3-DC3-D-LEGACY=A（旧築の分を取り置かない）、実接続の確かめの場所は P3-DC3-D-LIVE-PLACE=B（本番のアカウント、旧築を止めた窓）で、どちらも作者の裁定（2026-12-07）。確かめ（表 §2 の V1〜V8）は 2026-12-07 07:35〜07:43 と 08:15:09〜08:15:29 の 2 回の窓で行い、結果は Q-DC3-LIVE-RESULTS と表 §4（P3-DC3-D-ORDER）。画面・端末の字・診断の語・永続 schema は変えない",
-    "baseOid": "unassigned",
+    "baseOid": "074b7392c00ac425b923a2abd90432c3f34ec572",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
