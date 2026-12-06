@@ -1,0 +1,355 @@
+{
+  "meta": {
+    "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
+    "sha256": "c7b721040d751f0009a04e32a7bbd59e46949c524f4f853294f9f1e1ec778500",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P2-ND2-D-FORM",
+        "kind": "統合担当",
+        "A": "新しい契約 P2-NOTIFICATION-DELIVERY-002 を立てる。配送済みの P2-NOTIFICATION-DELIVERY-001 の条文（P2-A7-E21-LOAD-v1 の C2 の offsets ほか）は書き換えず、本契約の AC06 に列挙して、本契約の配送の commit で統合担当が改訂する",
+        "B": "P2-NOTIFICATION-DELIVERY-001 の条文を直接改める",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-07）",
+        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "reason": "001 は配送済み（baseOid fb322f4d）。配送済みの契約を新しい契約で改める前例（P3-DMDATA-CONNECT-002 の P3-DC2-D-FORM）に合わせ、配送済みの baseOid と記録に unassigned の条文を混ぜない"
+      },
+      {
+        "id": "P2-ND2-D-BTIME",
+        "kind": "統合担当",
+        "A": "B の timer を張る所を、lower の確かめ（real-backend.test.ts:199〜:205）の後、A の受理（:206 の await accept(row.reports[0])）の直前へ移す。遅れの式は今と同じ max(0, M0＋offsetMs − 今の monotonic)（:192）で、offsetMs は 10 のまま（:37）。今の製品では張る時に M0＋10 を過ぎているので遅れは 0 になり、B の受理は A の受理が始まった後になる。下調べ（2026-12-07 01:4x、偽の backend、10 回）では A の受理 M0＋18〜29 ms、B の受理は A の 6〜11 ms 後。この 6〜11 ms は観測の値で、条文の値ではない",
+        "B": "A の受理（await accept(A)）が終わってから 10 ms 後に B を受理する",
+        "C": "B を M0＋10 ms のまま残し、lower の spawn を tick の dispatch の中に戻す（製品の変更。P3-NL-AC06 の『adapter は owner が予約を採った返事の後に起動する』を覆す）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-07）",
+        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "reason": "今の製品では lower の adapter は owner が予約を採った返事の後に起動する（composition-root.ts:1281〜:1283、P3-NL-AC06、271db561 2026-10-06）。tick から lower の spawn まで約 20〜25 ms かかり（下調べ）、本物の Mac の記録でも往復の後の版の AC07 T2（2026-11-14、Mac mini、reconstruction/test/final-gate/evidence/ac07-t2-macos.detail.json）で lower の spawn は M0＋28.0 ms・28.9 ms。この間に B（M0＋10 ms）が来ると上位の群が選ばれ、lower の予約は捨てられる（:1264・:1277）。このため 001 の C2 の『offset=0ms の同一 dispatch で lower2件を spawn した直後、close を採用する前に A を受理。offset=10ms で B を受理』（p2-notification-delivery.json:172）の 2 つは今の製品では両方は満たせない。往復の前の版の記録（c2-macos.detail.json〔2026-09-23、bd08bb33〕の lower の spawn は M0＋4.4・5.4 ms、c2-macos-r31-observed.detail.json は 7.1・8.1 ms）では B より前に lower が spawn していた。A は下調べで 10 回とも pass した形。B の案は 1 回も走らせていない（A の受理の settle を待つので B が A の spawn の後になり、同群の順と R32 の判定は変わらない見込みだが、確かめていない）。C は製品の順を変える別の仕事で、本契約の範囲の外。C2 が確かめる同群の順（A→B）・A の受理の時に lower 2 件が close 未観測・R32 の判定は A でも残る"
+      },
+      {
+        "id": "P2-ND2-D-GUARD",
+        "kind": "統合担当",
+        "A": "lower の確かめ（real-backend.test.ts:200 の competing）に、running の channel の試行の unit が U-W であることを足す（value.attempt.unit === \"U-W\"）",
+        "B": "足さない（P2-ND2-D-BTIME の A だけで今の取り違えは起きない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-07）",
+        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "reason": "今の :199〜:204 は running の channel を unit を見ずに lower として拾う。今の main の下調べでは :197 の settle の間に B の timer が発火し、B の U-E の試行を lower として拾って lowerAttemptIdsAtA に入れ、:77 の判定が『lower real close not confirmed』で blocked になった（10 回とも）。本当の原因は『lower が A の時に spawn されていない』で、A を足すと理由が :203 の『required lower handles were not spawned and close-unobserved at A』に正しくなる（下調べの候補 1）。製品の時刻が今後また変わったときに、理由の取り違えで調べ直す時間を省く。1 行の中の条件 1 つで、行は足さない"
+      },
+      {
+        "id": "P2-ND2-D-INTENTS",
+        "kind": "統合担当",
+        "A": "real-backend.test.ts:179〜:182 の row.ownerAdoption の分岐を外し、C2 の行も T2 の行と同じく、受理の inputDone の pendingIntents（受理の時の写し）から intent を拾う。row.ownerAdoption は T05 の (5)（:223〜:232、owner の採用の照合）を当てるかだけに使い、T2 の行だけ true のまま",
+        "B": "分岐を残す（C2 は owner の配列 h.unit(row.unit).intents から拾う）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-07）",
+        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "reason": "submit() の settle の間に先に終わった intent は owner の配列から外れる（:178 のコメント、c235db43 で T05 に入れた直し『配り終わりが早いと正しい run が blocked になる』）。A では B の受理が A の受理の settle と重なる時間が増え、A の desktop の試行（osascript）が A の settle の中で終わる場面が起こりうる（確かめていない）。下調べでは P2-ND2-D-BTIME の A だけで 10 回 pass、A と本分岐の A を合わせて 5 回 pass で、本分岐は pass に必須ではない。2 つの行の読み方を 1 つにして分岐を 1 つ減らす"
+      },
+      {
+        "id": "P2-ND2-D-FAKE",
+        "kind": "統合担当",
+        "A": "偽の backend は repo に足さない。実装担当は使い捨ての写しの木（作業の木を reconstruction/.dr-tmp/ の中へ cp -c・cp -cR で写した木）の写しの real-backend.test.ts の vi.mock（:23〜:26）の中で /usr/bin/osascript を sleep 0.08、/usr/bin/afplay を sleep 1.6 に替えて、FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos -t 'C2 macOS' を走らせる（P3-FINAL-GATE-001 の発注 2b の確かめと同じ形、p3-final-gate.json:1086）",
+        "B": "real-backend.test.ts に env の門（例 FLEQ_A7_C2_FAKE=1）で偽の backend に替える口を足す",
+        "C": "B の口を既定のゲート（CI を含む）で毎回走らせる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-07）",
+        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "reason": "C2 の役目は本物の backend の close と spawn の時刻を測ること（P2-A7-E21-LOAD-v1）で、偽の backend の pass はその代わりにならない。B は試験の file に測りの外の仕組みを足し、C は ms の順に頼る試験を CI（ubuntu、並列）に毎回載せる。一方で、今回の食い違いは 271db561（2026-10-06）から約 2 か月気づかれなかった（C2 は作者の在席の時にしか走らない）。この残りは artifactRequirements の残存リスクに書く"
+      },
+      {
+        "id": "P2-ND2-D-RECORD",
+        "kind": "統合担当",
+        "A": "配送の後、作者の在席の時に、macOS の C2 を Mac mini で 1 回走らせ（p2-notification-delivery.json:187 の command、Terminal.app から起こす。P3-FINAL-GATE-001 の AC07 の macOS の本番と同じ起こし方）、c2-macos.json・c2-macos.detail.json を往復の後の版の記録に書き換える。Linux Raspberry Pi の C2 も次の Pi の窓（作者の在席の時）で走らせ、c2-linux-rpi.json・c2-linux-rpi.detail.json を書き換える",
+        "B": "macOS だけ取り直し、Pi の C2 は往復の前の記録（2026-09-23）のまま残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-07）",
+        "ruling": "未（統合担当が起草レビューの後に決める。走らせる時刻は作者の在席に合わせる）",
+        "reason": "C2 の記録は OS ごとに別にとる（p2-notification-delivery.json の osBackend）。今ある c2-macos.detail.json・c2-linux-rpi.detail.json はどちらも 2026-09-23（bd08bb33）の版で、lower の spawn が M0＋4〜8 ms の往復の前の版。c2-macos-r31-observed.detail.json は T01 regression（real-backend.test.ts:284・:307〜:310）が数を固定する記録なので書き換えない。本物の backend は音と通知を出すので作者の在席の時に限る"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-ND2-SURVEY",
+        "status": "closed",
+        "source": "下調べ（2026-12-07 01:4x、別の子、main 7ab3a007。偽の backend は setupFiles で osascript を sleep 0.08、afplay を sleep 1.6 に替えた。FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos、-t C2）。本契約の起草の子は走らせていない",
+        "closed": "(1) 今の main で 10 回中 10 回 blocked（lower real close not confirmed）。B の受理 M0＋8〜14 ms、A の受理 M0＋26〜58 ms。最初に spawn されるのは毎回 B の U-E の試行（M0＋25〜48 ms）で、U-W:lower-*:1 は 10 回とも spawn されない。lowerAttemptIdsAtA に毎回 B の U-E の 2 件 (2) 取り違えの経路: :191 の B の timer が :197 の settle の間に発火し、:199 で running の channel を unit を見ずに拾い、B の U-E の試行を lower として扱い、:77 の判定が blocked (3) lower がそもそも起動しない経路: composition-root.ts:1281〜:1283 で adapter は owner が予約を採った返事の後に起動する。その間に B が来ると上位の群が選ばれ、lower の予約は捨てられる（:1264・:1277） (4) 直し方の結果: P2-ND2-D-BTIME の A で 10/10 pass（A の受理 M0＋18〜29 ms、B は A の 6〜11 ms 後、lower 2 件は U-W で停止 6〜11 ms）。P2-ND2-D-GUARD の A だけでは理由が『required lower handles were not spawned…』に正しくなるだけ。P2-ND2-D-BTIME の A と P2-ND2-D-INTENTS の A を合わせて 5/5 pass (5) 走らせると evidence/c2-macos.detail.json が上書きされる（試験の副作用、:105〜:106 の save）",
+        "remaining": "本契約の実装担当が写しの木で同じ確かめを繰り返す（AC05）。本物の Mac・Pi での取り直しは AC06 の (4)",
+        "reason": "起草の前提の事実（統合担当の決めの根拠）"
+      },
+      {
+        "id": "Q-ND2-BASEOID",
+        "status": "closed",
+        "source": "起草（2026-12-07）",
+        "closed": "check-contract.mjs は baseOid の木に契約の file があるかを確かめるので、起草は unassigned にし、発注の時に統合担当が契約を入れた commit を付ける",
+        "remaining": "なし（baseOid は AC06 の (0) で統合担当が付ける）"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない（試験の順を直すだけ。製品は変えない）"
+    }
+  },
+  "contract": {
+    "contractId": "P2-NOTIFICATION-DELIVERY-002",
+    "mode": "implementation",
+    "objective": "P2-A7 の C2（P2-NOTIFICATION-DELIVERY-001 の P2-A7-E21-LOAD-v1、real-backend.test.ts の measure）が、今の製品では成り立たない順（B を M0＋10 ms に受理し、かつ lower の spawn の直後に A を受理する）を前提にしていて、偽の backend の下調べで 10 回とも blocked になる。試験だけを直す: (1) B の受理を A の受理の後に置く（P2-ND2-D-BTIME） (2) lower の確かめで試行の unit が U-W であることを見る（P2-ND2-D-GUARD） (3) intent を受理の時の写しから拾う（P2-ND2-D-INTENTS）。製品（reconstruction/src）は変えない。本物の Mac・Pi での取り直しは配送の後、作者の在席の時（P2-ND2-D-RECORD）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p2-notification-delivery-002.json",
+      "reconstruction/contracts/p2-notification-delivery.json",
+      "reconstruction/contracts/p2-notification-delivery.types.ts",
+      "reconstruction/contracts/p3-final-gate.json",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/contracts/p3-heat-sound-normal.json",
+      "reconstruction/test/notification-delivery/real-backend.test.ts",
+      "reconstruction/test/notification-delivery/delivery-fixture.ts",
+      "reconstruction/test/notification-delivery/r32-latency.cjs",
+      "reconstruction/test/notification-delivery/evidence/",
+      "reconstruction/test/final-gate/evidence/ac07-t2-macos.detail.json",
+      "reconstruction/test/execution-split/owner-harness.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/notification-delivery/adapter.ts",
+      "reconstruction/vitest.config.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/test/notification-delivery/real-backend.test.ts（次だけ: B の timer の loop〔:190〜:192〕を A の受理〔:206〕の直前へ移すこととそのコメント〔AC01〕、:200 の competing に unit の条件を 1 つ足すこと〔AC02〕、:178〜:182 の intent の拾い方と :31 のコメント〔AC03〕。行の決まりは AC04）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p2-notification-delivery-002.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git diff --quiet -- reconstruction/src reconstruction/test/notification-delivery/evidence",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B09"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-NOTIFICATION-DELIVERY-001",
+      "P3-NOTICE-LEDGER-001",
+      "P3-FINAL-GATE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-notification-delivery.types.ts#NotificationAttempt"
+    ],
+    "publicFunctions": [
+      "口は変えない（試験の file の中の measure・judgeCompetition の signature と、it の名前 3 本〔C2〕と 3 本〔AC07〕・T01 regression を変えない）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない。新しい file・helper を足さない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_01_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O07",
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし"
+    ],
+    "nonPersistedFields": [
+      "なし（製品を変えない）"
+    ],
+    "outOfScope": [
+      "reconstruction/src の変更（lower の spawn を tick の dispatch に戻す形は P2-ND2-D-BTIME の C で、本契約の範囲の外）",
+      "judgeCompetition（real-backend.test.ts:50〜:91）の判定と返り値の項目、T01 regression（:281〜:317）、c2-macos-r31-observed.detail.json・c2-macos-r32-reassessment.json",
+      "T2 の行（AC07、P3-FG-T05）の動き。T2 は B を持たないので B の timer の移動は効かず、intent の拾い方は今と同じ受理の時の写しのまま",
+      "C1（制御 adapter）と R33、P2-A7-E21-LOAD-v1 の clock（:158）と competition（:160）の条文。どちらも C1 と共有するので改めない",
+      "偽の backend を repo に足すこと（P2-ND2-D-FAKE の A）",
+      "実装担当が写しでない木で門（FLEQ_A7_C2）を開けて走らせること（音と通知が出る。本物の取り直しは統合担当の AC06 の (4)）",
+      "旧築（src/）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P2-ND2-AC01",
+        "requirement": "B の時刻（P2-ND2-D-BTIME）: B 以降の報の timer の loop（:190〜:192）を、A の timer の callback の中の lower の確かめ（:199〜:205）の後、A の受理（:206 の await accept(row.reports[0])）の直前へ移す。遅れの式（max(0, foreground.monotonicMs＋report.offsetMs − clock().monotonicMs)、:192）と offsetMs（:37 の 10）は変えない。timer は今と同じく timers の配列に積み、finally（:258）で取り消す。:190 のコメント『B's timer is registered against M0+10 BEFORE A/lower, never after close or A spawn.』は、新しい順（B の timer は lower の確かめの後、A の受理の前に張る。理由は lower の spawn が owner の採用の返事の後で、M0＋10 ms の B が lower の予約を捨てさせるため、P2-ND2-D-BTIME）に書き直す。lower の確かめが通らずに resolve した時（:203）は B の timer を張らない。A の受理が B の受理より先に始まる（generation の marker の clock で A ＜ B）",
+        "evidenceRefs": [
+          "reconstruction/test/notification-delivery/real-backend.test.ts:190 «154a9af08de00eb2»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:191 «a79dfce78241fb27»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:192 «1db80419d7251adb»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:205 «0e1807705a80ddae»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:206 «ad3b5ed50a76fcf0»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:37 «35c8859d62c91bf4»",
+          "reconstruction/src/runtime/composition-root.ts:1281 «064f38fc06be1d45»",
+          "reconstruction/src/runtime/composition-root.ts:1283 «6e34a5ad16045c1a»",
+          "reconstruction/src/runtime/composition-root.ts:1277 «5e5b4c4e810fe788»",
+          "reconstruction/contracts/p2-notification-delivery.json:172 «2316f7a608adc254»"
+        ]
+      },
+      {
+        "id": "P2-ND2-AC02",
+        "requirement": "lower の確かめ（P2-ND2-D-GUARD）: :200 の competing の条件に、各 running の channel の試行の unit が U-W であること（value.attempt.unit === \"U-W\"）を足す。:199 の lower の拾い方、:203 の failure の文言、:204 の lowerAttemptIds への積み方は変えない。U-W でない running があれば competing は false で、failure は :203 の文言になる",
+        "evidenceRefs": [
+          "reconstruction/test/notification-delivery/real-backend.test.ts:199 «429e73b2da10d8d0»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:200 «76e85f9ac1b735f5»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:203 «00d2ec044c92de51»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:77 «d87d4d4b3e87ec0c»"
+        ]
+      },
+      {
+        "id": "P2-ND2-AC03",
+        "requirement": "intent の拾い方（P2-ND2-D-INTENTS）: :179〜:182 の row.ownerAdoption の三項の分岐を外し、どの行も受理の inputDone の pendingIntents（受理の時の写し）から、row.unit の delta の intent のうち source.inputId が報の inputId のものを拾う（今の :179〜:181 の式）。:178 のコメントは T05 に限らない形に直す。row.ownerAdoption の型と値（C2 は false、T2 は true）と、T05 の (5) の照合（:223〜:232）は変えない。:31 のコメントの『ownerAdoption は T05 の行だけ true（受理の写しから intent を拾い、(5) を当てる）』は、受理の写しから拾うのはどの行も同じで、ownerAdoption は (5) を当てるかだけを選ぶ、の意味に同じ 1 行の中で直す。intent が 2 件でなければ :183 の failure のまま",
+        "evidenceRefs": [
+          "reconstruction/test/notification-delivery/real-backend.test.ts:178 «bb1bba09ab8bb9c7»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:179 «29b18a8879fff32f»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:182 «1441f51f189d4128»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:31 «245bd922b2d89e84»"
+        ]
+      },
+      {
+        "id": "P2-ND2-AC04",
+        "requirement": "行の決まり: (1) :1〜:40 の行の数を変えない（:31 は同じ行の中で直す）。p3-heat-sound-normal.json:192 が real-backend.test.ts:40 を «» で引く (2) 行を足す・消すのは AC01〜AC03 の分だけ（loop の移動、AC03 で三項を外して要らなくなる行）。:41 より後ろの行を «» で引く他の契約は起草の時点で 0。本契約の «» の付け直しは統合担当が配送で行う（AC06 の (3)） (3) judgeCompetition（:50〜:91）・T01 regression（:281〜:317）・it の 6 本の名前と門（:268〜:279）・t2 の行（:41〜:47）は変えない (4) 全 reconstruction の vitest の後に git diff --quiet -- reconstruction/src reconstruction/test/notification-delivery/evidence が rc 0（T01 regression は c2-macos-r32-reassessment.json を毎回書き直すので、判定が変われば差分に出る。p3-final-gate.json:1086 の発注 2b の (2) と同じ確かめ）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-heat-sound-normal.json:192 «85c7a9ebfc8ee7d4»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:40 «4e3e020a6c3a6d64»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:268 «2c89da471b00da90»",
+          "reconstruction/test/notification-delivery/real-backend.test.ts:284 «70d9955fbebff995»"
+        ]
+      },
+      {
+        "id": "P2-ND2-AC05",
+        "requirement": "偽の backend での確かめ（P2-ND2-D-FAKE の A、実装担当）: 作業の木を reconstruction/.dr-tmp/ の中へ cp -c・cp -cR で写した使い捨ての木で、写しの real-backend.test.ts の vi.mock（:23〜:26）の中の spawn を、executable が /usr/bin/osascript なら sleep 0.08、/usr/bin/afplay なら sleep 1.6 を起こす形に替え（ほかの executable は今のまま）、FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos で -t 'C2 macOS' を走らせる（macOS の機械で。写しの木の外の evidence は書かない）。(1) 直した後: 5 回走らせて 5 回とも rc 0、写しの c2-macos.detail.json が status pass、lowerAttemptIdsAtA が U-W:lower-desktop:1 と U-W:lower-sound:1、generation の marker で A の clock ＜ B の clock。各回の A・B の受理と lower の spawn の M0 からの ms を成果物に書く (2) 歯の確かめ: 同じ写しで B の timer の loop を元の位置（:190〜:192）に戻すと、blocked で reason が『required lower handles were not spawned and close-unobserved at A』になる（AC02 の後。直す前の main では『lower real close not confirmed』、Q-ND2-SURVEY） (3) 写しの木は終わったら消す。写しでない木の evidence は変えない（AC04 の (4)）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-final-gate.json:1086 «e8a5107d31ad54ea»",
+          "reconstruction/contracts/p2-notification-delivery.json:187 «28745a33a169ff7c»"
+        ]
+      },
+      {
+        "id": "P2-ND2-AC06",
+        "requirement": "配送（統合担当）: (0) baseOid を付け、本契約の sha256 を取り直す (1) 原文の改訂（行を足さない。実装担当は他の契約の本文を編集しない）: p2-notification-delivery.json の P2-A7-E21-LOAD-v1 の C2 の offsets（:172）の『offset=0msの同一dispatchでlower2件をspawnした直後、closeを採用する前にAを受理。offset=10msでBを受理。』を、『offset=0ms の tick で lower2件の予約を出し、owner の採用の返事の後に spawn した後（P3-NL-AC06）、close を採用する前に A を受理。B は A の受理の直前に timer を張り、offset=10ms と今の時刻の遅い方で受理する（今の製品では A の受理の後。competition〔:160〕の B の offset=10ms は C2 ではこの順で読む。P2-NOTIFICATION-DELIVERY-002 の P2-ND2-D-BTIME）』の意味に改める。:158 と :160 は C1・R33 と共有するので改めない (2) p3-final-gate.json の P3-FG-T05 の behavior（:995）の『M0 の同じ dispatch で lower の 2 件を spawn した直後』を、owner の採用の返事の後に spawn した後、の意味に改める（T2 の試験の動きは変わらない。同じ行の『C2 の判定は変えない』『照合は T2 の行だけ』は本契約の後も成り立つ。judgeCompetition と (5) の照合を変えないため） (3) 改訂で中身の変わる :172・:995 を引く «»（本契約の AC01・AC06 の分を含む。他の契約で :172 を «» で引くものは起草の時点で 0。:995 は p3-heat-sound-normal.json:183・p4-persona-walk-tools.json:395・:455 の 3 本が引くので付け直す）と、本契約が引く real-backend.test.ts の行のうち実装で中身か位置の変わった行の «» を付け直し、改訂した契約の sha256 を取り直す (4) 本物の取り直し（P2-ND2-D-RECORD）: 作者の在席の時に macOS の C2 を Mac mini で 1 回（p2-notification-delivery.json:187 の command。Terminal.app から起こし、FLEQ_C22_AC07 を unset する）、Pi の C2 を次の Pi の窓で 1 回走らせ、c2-<os>.json・c2-<os>.detail.json を往復の後の版の記録に書き換えて commit する。lower の spawn・A・B の受理の M0 からの ms を記録に残す。blocked・fail なら書き換えた記録のまま理由を作者に報告し、成功に数えない (5) やりたいことリストの該当の項を完了へ送る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-notification-delivery.json:172 «2316f7a608adc254»",
+          "reconstruction/contracts/p2-notification-delivery.json:160 «8902da40a9d38e28»",
+          "reconstruction/contracts/p2-notification-delivery.json:174 «8df2a50d5ff44f7c»",
+          "reconstruction/contracts/p3-final-gate.json:995 «a2c608eadb3ca5b6»",
+          "reconstruction/contracts/p3-tsunami-unit.json:285 «ab98a86c803463f5»"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P2-ND2-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P2-ND2-AC01",
+          "P2-ND2-AC02",
+          "P2-ND2-AC03",
+          "P2-ND2-AC05"
+        ],
+        "behavior": "実不具合の再発防止（今の main の C2 が 10 回とも blocked、Q-ND2-SURVEY）。既存の it『C2 macOS real backend』（real-backend.test.ts:268）を直す。新しい it は足さない。門（FLEQ_A7_C2）の下でだけ走り、既定のゲートと CI では今と同じく skip（skip は Pass に数えない）。偽の backend の写しの木で、B は A の受理の後に受理され、lowerAttemptIdsAtA が U-W の lower 2 件で、status pass。B の timer を元の位置に戻すと、理由が『required lower handles were not spawned and close-unobserved at A』の blocked になる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequences の検査（本契約は変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約の検査。実装の後に FAIL になるのは、他の契約の «» では 0 件（real-backend.test.ts を «» で引く他の契約は p3-heat-sound-normal.json:192 の :40 だけで、AC04 の (1) で動かない）。本契約が引く real-backend.test.ts の行のうち、実装が中身を変えた行（:31・:178・:179・:182・:190・:200）と、loop の移動で位置の変わる行（:191・:192・:199・:203・:205・:206）は FAIL になりうる（配送で統合担当が付け直す、AC06 の (3)）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型検査、dist の生成（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "real-backend.test.ts の型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の reconstruction ゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の reconstruction ゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（C2 と AC07 の 6 本は skip、T01 regression は今と同じく通る）"
+      },
+      {
+        "command": "git diff --quiet -- reconstruction/src reconstruction/test/notification-delivery/evidence",
+        "cwd": ".",
+        "target": "reconstruction/src, reconstruction/test/notification-delivery/evidence",
+        "stage": "implementation",
+        "purpose": "AC04 の (4)。全 vitest の後に rc 0 であること"
+      },
+      {
+        "command": "FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts reconstruction/test/notification-delivery/real-backend.test.ts -t 'C2 macOS'",
+        "cwd": "reconstruction/.dr-tmp/<写しの木>",
+        "target": "写しの木の real-backend.test.ts（偽の backend）",
+        "stage": "implementation",
+        "purpose": "AC05 の (1)（5 回）と (2)。写しでない木では走らせない"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "足した仕組みごとに『無いと何が壊れるか』を 1 行: B の timer の移動（AC01、今の製品で C2 が毎回 blocked）、unit の条件（AC02、時刻が変わると B の試行を lower と取り違え、理由が本当の原因と違う）、intent の拾い方（AC03、settle の間に終わった intent が外れて 2 件にならない場面が残る）。新しい helper・型・file は作らない",
+      "追加・変更した試験ごとに対応を 1 行（P2-ND2-T01 は実不具合の再発防止）。既存の試験の期待（judgeCompetition・T01 regression の数）は変えない。変える必要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
+      "AC05 の各回の数（A・B の受理と lower の spawn の M0 からの ms、status、lowerAttemptIdsAtA）と、歯の確かめの reason",
+      "残存リスク: (1) C2 は本物の backend を門の下でだけ走らせるので、製品の時刻の変化（今回は 271db561、2026-10-06）で順が崩れても、作者の在席の時の実走まで気づけない（P2-ND2-D-FAKE の A を選んだ結果。B・C は採らない） (2) B の受理の時刻は A の受理の後になり、M0＋10 ms の固定ではない。同群の順と R32 の判定は今と同じだが、記録の scheduledOffsetMs（10）と実際の受理の時刻は離れる (3) 本物の Mac・Pi での記録は、配送の後の AC06 の (4) まで往復の前の版（2026-09-23）のまま",
+      "旧築（src/）を変えない。変えないので旧築の build と test は要らない"
+    ],
+    "unresolvedQuestions": []
+  }
+}
