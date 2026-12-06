@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "6c57004dbfce98e19c7c04d922dba6a0f45b1447bba4c0638979e4a793bb80b8",
+    "sha256": "14def9bcc13a6464bd664e67bbf05c1a3788c4f6b54a328b2aa6f9c93661a309",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,8 +14,8 @@
         "B": "P2-NOTIFICATION-DELIVERY-001 の条文を直接改める",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-07）",
-        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検。起草レビュー〔ヘルツ Astra high thread 01a24c46 の 2 巡目 GO・発注前点検 GO、契約適合の子 1 巡目 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-07 の発注前点検で推奨どおり、Q-ND2-PRECHECK）",
         "reason": "001 は配送済み（baseOid fb322f4d）。配送済みの契約を新しい契約で改める前例（P3-DMDATA-CONNECT-002 の P3-DC2-D-FORM）に合わせ、配送済みの baseOid と記録に unassigned の条文を混ぜない"
       },
       {
@@ -26,8 +26,8 @@
         "C": "B を M0＋10 ms のまま残し、lower の spawn を tick の dispatch の中に戻す（製品の変更。C3a〔P3-EXECUTION-SPLIT-001、271db561〕で入った、adapter は owner が予約を採った返事の後に起動する順〔composition-root.ts:1281 のコメント〕を覆す）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-07）",
-        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検。起草レビュー〔ヘルツ Astra high thread 01a24c46 の 2 巡目 GO・発注前点検 GO、契約適合の子 1 巡目 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-07 の発注前点検で推奨どおり、Q-ND2-PRECHECK）",
         "reason": "今の製品では lower の adapter は owner が予約を採った返事の後に起動する（composition-root.ts:1281〜:1283。この順は C3a〔P3-EXECUTION-SPLIT-001〕の 271db561〔2026-10-06〕で入った。:1282 の P3-NL-AC06 (1) は予約が lastAttempt started を owner に採らせる決まり）。tick から lower の spawn まで約 20〜25 ms かかり（下調べ）、本物の Mac の記録でも往復の後の版の AC07 T2（2026-11-14、Mac mini、reconstruction/test/final-gate/evidence/ac07-t2-macos.detail.json）で lower の spawn は M0＋28.0 ms・28.9 ms。この間に B（M0＋10 ms）が来ると上位の群が選ばれ、lower の予約は試行のある側の :1277 で捨てられる（:1265〜:1266 のコメントの『上位群・別の intent の選択は下の attempt のある側で捨てる』）。このため 001 の C2 の『offset=0ms の同一 dispatch で lower2件を spawn した直後、close を採用する前に A を受理。offset=10ms で B を受理』（p2-notification-delivery.json:172）の 2 つは今の製品では両方は満たせない。往復の前の版の記録（c2-macos.detail.json〔2026-09-23、bd08bb33〕の lower の spawn は M0＋4.4・5.4 ms、c2-macos-r31-observed.detail.json は 7.1・8.1 ms）では B より前に lower が spawn していた。A は下調べで 10 回とも pass した形。B の案は 1 回も走らせていない（A の受理の settle を待つので B が A の spawn の後になり、同群の順と R32 の判定は変わらない見込みだが、確かめていない）。C は製品の順を変える別の仕事で、本契約の範囲の外。C2 が確かめる同群の順（A→B）・A の受理の時に lower 2 件が close 未観測・R32 の判定は A でも残る"
       },
       {
@@ -37,8 +37,8 @@
         "B": "足さない（P2-ND2-D-BTIME の A だけで今の取り違えは起きない）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-07）",
-        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検。起草レビュー〔ヘルツ Astra high thread 01a24c46 の 2 巡目 GO・発注前点検 GO、契約適合の子 1 巡目 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-07 の発注前点検で推奨どおり、Q-ND2-PRECHECK）",
         "reason": "今の :199〜:204 は running の channel を unit を見ずに lower として拾う。今の main の下調べでは :197 の settle の間に B の timer が発火し、B の U-E の試行を lower として拾って lowerAttemptIdsAtA に入れ、:77 の判定が『lower real close not confirmed』で blocked になった（10 回とも）。本当の原因は『lower が A の時に spawn されていない』で、A を足すと理由が :203 の『required lower handles were not spawned and close-unobserved at A』に正しくなる（下調べの候補 1）。製品の時刻が今後また変わったときに、理由の取り違えで調べ直す時間を省く。1 行の中の条件 1 つで、行は足さない"
       },
       {
@@ -48,8 +48,8 @@
         "B": "分岐を残す（C2 は owner の配列 h.unit(row.unit).intents から拾う）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-07）",
-        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検。起草レビュー〔ヘルツ Astra high thread 01a24c46 の 2 巡目 GO・発注前点検 GO、契約適合の子 1 巡目 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-07 の発注前点検で推奨どおり、Q-ND2-PRECHECK）",
         "reason": "submit() の settle の間に先に終わった intent は owner の配列から外れる（:178 のコメント、c235db43 で T05 に入れた直し『配り終わりが早いと正しい run が blocked になる』）。A では B の受理が A の受理の settle と重なる時間が増え、A の desktop の試行（osascript）が A の settle の中で終わる場面が起こりうる（起草の時点で確かめていない。AC05 の (3) で、A の desktop の終わりを owner が採った後に読む対照を写しの木で確かめる）。下調べでは P2-ND2-D-BTIME の A だけで 10 回 pass、A と本分岐の A を合わせて 5 回 pass で、本分岐は pass に必須ではない。2 つの行の読み方を 1 つにして分岐を 1 つ減らす"
       },
       {
@@ -60,8 +60,8 @@
         "C": "B の口を既定のゲート（CI を含む）で毎回走らせる",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-07）",
-        "ruling": "未（統合担当が起草レビューの後に決める）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検。起草レビュー〔ヘルツ Astra high thread 01a24c46 の 2 巡目 GO・発注前点検 GO、契約適合の子 1 巡目 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-07 の発注前点検で推奨どおり、Q-ND2-PRECHECK）",
         "reason": "C2 の役目は本物の backend の close と spawn の時刻を測ること（P2-A7-E21-LOAD-v1）で、偽の backend の pass はその代わりにならない。B は試験の file に測りの外の仕組みを足し、C は ms の順に頼る試験を CI（ubuntu、並列）に毎回載せる。一方で、今回の食い違いは 271db561（2026-10-06）から約 2 か月気づかれなかった（C2 は作者の在席の時にしか走らない）。この残りは artifactRequirements の残存リスクに書く"
       },
       {
@@ -71,12 +71,19 @@
         "B": "macOS だけ取り直し、Pi の C2 は往復の前の記録（2026-09-23）のまま残す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-07）",
-        "ruling": "未（統合担当が起草レビューの後に決める。走らせる時刻は作者の在席に合わせる）",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検。起草レビュー〔ヘルツ Astra high thread 01a24c46 の 2 巡目 GO・発注前点検 GO、契約適合の子 1 巡目 GO〕の後）",
+        "ruling": "A（統合担当の決め、2026-12-07 の発注前点検で推奨どおり、Q-ND2-PRECHECK。走らせる時刻は作者が後で決める〔作者 2026-12-07 07:06「2つの作業については、002の実行時刻についてはまた後で考えます。」〕）",
         "reason": "C2 の記録は OS ごとに別にとる（p2-notification-delivery.json の osBackend）。今ある c2-macos.detail.json・c2-linux-rpi.detail.json はどちらも 2026-09-23（bd08bb33）の版で、lower の spawn が M0＋4〜8 ms の往復の前の版。c2-macos-r31-observed.detail.json は T01 regression（real-backend.test.ts:284・:307〜:310）が数を固定する記録なので書き換えない。本物の backend は音と通知を出すので作者の在席の時に限る"
       }
     ],
     "questionResolutions": [
+      {
+        "id": "Q-ND2-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-07、f476d97e）",
+        "closed": "(1) decisionBranches は 6 本で全部 kind 統合担当（D-FORM・D-BTIME・D-GUARD・D-INTENTS・D-FAKE・D-RECORD）。推奨どおり A で確定し、status が「起草案」の分岐は 0 本 (2) レビュー: ヘルツ Astra high thread 01a24c46 は 2 巡目 GO（P3 1 を f476d97e で当てた）、f476d97e の発注前点検で GO（新しい指摘 0、6 本を A で確定して困る理由なし） (3) baseOid は f476d97e（この契約の最後の起草の commit）。D-RECORD の取り直し〔音と通知が出る〕は配送の後で、時刻は作者が後で決める（作者 2026-12-07 07:06「2つの作業については、002の実行時刻についてはまた後で考えます。」）。配送の受入は取り直しを待たない",
+        "remaining": ""
+      },
       {
         "id": "Q-ND2-SURVEY",
         "status": "closed",
@@ -110,7 +117,7 @@
     "contractId": "P2-NOTIFICATION-DELIVERY-002",
     "mode": "implementation",
     "objective": "P2-A7 の C2（P2-NOTIFICATION-DELIVERY-001 の P2-A7-E21-LOAD-v1、real-backend.test.ts の measure）が、今の製品では成り立たない順（B を M0＋10 ms に受理し、かつ lower の spawn の直後に A を受理する）を前提にしていて、偽の backend の下調べで 10 回とも blocked になる。試験だけを直す: (1) B の受理を A の受理の後に置く（P2-ND2-D-BTIME） (2) lower の確かめで試行の unit が U-W であることを見る（P2-ND2-D-GUARD） (3) intent を受理の時の写しから拾う（P2-ND2-D-INTENTS）。製品（reconstruction/src）は変えない。本物の Mac・Pi での取り直しは配送の後、作者の在席の時（P2-ND2-D-RECORD）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "f476d97e7f92fe644b6465e57eb6b73a016f8f3d",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
