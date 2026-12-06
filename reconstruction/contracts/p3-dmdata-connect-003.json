@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "f7f0bd28b9b6cc4868fd8d23ca847cd6c9dd541d69730d8bb95a06c7c0857f45",
+    "sha256": "04a9c98d5f7c7c6a56615dd211bff8dfc72e00118d2035e5c3b9ecf95c748d03",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -118,7 +118,7 @@
         "provisional": "A",
         "status": "起草案（統合担当の確定待ち、2026-12-07 起草）",
         "ruling": "起草案（統合担当の確定待ち）。統合担当の依頼の字『確かめの前に実装の発注を出さない』に沿う",
-        "reason": "上限の読み方（V1）と経過の起点（V2）が外れると、新築が繋がるべき時に繋がらない（表 L8b・L11・L15）。確かめで条文が変わりうる所は表 §2 の右の列"
+        "reason": "上限の読み方（V1）と経過の起点（V2）が外れると、新築が繋がるべき時に繋がらない（表 L8b・L11・L15）。確かめで条文が変わりうる所は表 §2 の右の列。ヘルツ thread 01a24c15 の 3 巡目の P2（T03 (e2) の close の code）は指摘の直し方どおり当てた。当てた後の確かめは実装の発注前点検で、ヘルツに見せる"
       }
     ],
     "questionResolutions": [
@@ -463,7 +463,7 @@
           "P3-DC3-AC05",
           "P3-DC3-AC06"
         ],
-        "behavior": "host.test.ts の末尾に 1 つの it: 入口ごとに 1 点で、status().lastFailure が capacity になり WARN dmdataConnectionCapacityExceeded が 1 行（dmdataErrorFrame は出ない）、timer で次の試行が 1 回始まる: (a) start の mock が { kind: 'capacity' } (b) open の後の error frame { type: 'error', error: { message, code: 4409 }, close: true } (c) open の後の error frame { type: 'error', error: '…', code: 4409 } (d) open の後に error frame が無く close code 4409 で閉じる (e) 同じ WS に 4409 が 2 回届く列（印の守りの確かめ）。it の中で WebSocketServer を立て、connection の request の socket（req.socket、公開の API）に、ws の Sender.frame（ws の公開の export）で作った frame を連結した Buffer を 1 回だけ write する（ws.send を 2 回では 2 つ目が届かない回がある、表 §1.1）。server は最初の接続にだけ送る。(e1) 4409 の error frame 2 つ（top-level の code と error.code の形を 1 つずつ）(e2) 4409 の error frame と close frame（code 4409）。合否: (i) observe の controlFrame の error が (e1) で 2 件、(e2) で 1 件。:308 の emit は印に依らず error frame ごとに走るので、(e1) の 2 件は 2 つ目が onFrame に届いたことを示す。2 件に届かなければ試験の失敗とする（届かないまま WARN 1 行で通ると、守りの無い実装も合格する）。(e2) の close の code が 4409 で届くことは表 §1.1 の probe で確かめ、試験では見ない (ii) 次の試行が 1 回（5,000 ms 進めて rest.list の呼び出しが 2 本増え、その後増えない） (iii) 数え方: (i) と (ii) を待ってから await host.stop() し、その後に診断の file を読んで、reason dmdataConnectionCapacityExceeded の行が 1 行で count を持たない（expectBare）、dmdataErrorFrame の行が 0。理由: :307 の WARN は :308 の emit より前に同期で sink の列に入るので、(i) を待てば 2 行目があるなら列に入っている。stop は shutdownRuntime の persistShutdownSummary の中で sink の flush を待つ。flush の既知の穴（呼んだ後に列へ入った行の書き終わりを待たない、バックログ 2026-11-26）は、stop の後に WARN が列に入らないので当たらない。sink は同じ理由の 2 行目を count 付きの行に畳むことがある（persistent-diagnostic-sink.ts の enqueueDiagnostic）ので、行の数と count の無さの両方を見る (f) (a) の後、繋ぎ直しの待ちの 4,999 ms では一覧の要求が増えず、5,000 ms で 1 回の試行（一覧 2 本）が始まる（早すぎる試行を落とす）。4409 でない error frame（code 4808）と open の前の拒否は今どおり dmdataErrorFrame・network"
+        "behavior": "host.test.ts の末尾に 1 つの it: 入口ごとに 1 点で、status().lastFailure が capacity になり WARN dmdataConnectionCapacityExceeded が 1 行（dmdataErrorFrame は出ない）、timer で次の試行が 1 回始まる: (a) start の mock が { kind: 'capacity' } (b) open の後の error frame { type: 'error', error: { message, code: 4409 }, close: true } (c) open の後の error frame { type: 'error', error: '…', code: 4409 } (d) open の後に error frame が無く close code 4409 で閉じる (e) 同じ WS に 4409 が 2 回届く列（印の守りの確かめ）。it の中で WebSocketServer を立て、connection の request の socket（req.socket、公開の API）に、ws の Sender.frame（ws の公開の export）で作った frame を連結した Buffer を 1 回だけ write する（ws.send を 2 回では 2 つ目が届かない回がある、表 §1.1）。server は最初の接続にだけ送る。(e1) 4409 の error frame 2 つ（top-level の code と error.code の形を 1 つずつ）(e2) 4409 の error frame と close frame（code 4409）。合否: (i) observe の controlFrame の error が (e1) で 2 件、(e2) で 1 件。:308 の emit は印に依らず error frame ごとに走るので、(e1) の 2 件は 2 つ目が onFrame に届いたことを示す。2 件に届かなければ試験の失敗とする（届かないまま WARN 1 行で通ると、守りの無い実装も合格する）。(e2) は、host が開いた client の WS の close の code が 4409 であることも必須にする（4409 でなければ試験の失敗。1 回の write でも TCP の受信の単位は保証されず、error frame だけが先に処理されて terminate の後に close frame が読まれないと code は 1006 になり、その列では close の側の守りの無い実装も合格する。表 §1.1 の probe の 20 回は試験の実行での到達を保証しない）。読み方の例: it の中で、この file の ws の WebSocket（:1784 の mock の class。host もこれを使う）の prototype の emit を vi.spyOn し、'close' の第 1 引数を記録して、後片づけで戻す (ii) 次の試行が 1 回（5,000 ms 進めて rest.list の呼び出しが 2 本増え、その後増えない） (iii) 数え方: (i) と (ii) を待ってから await host.stop() し、その後に診断の file を読んで、reason dmdataConnectionCapacityExceeded の行が 1 行で count を持たない（expectBare）、dmdataErrorFrame の行が 0。理由: :307 の WARN は :308 の emit より前に同期で sink の列に入るので、(i) を待てば 2 行目があるなら列に入っている。stop は shutdownRuntime の persistShutdownSummary の中で sink の flush を待つ。flush の既知の穴（呼んだ後に列へ入った行の書き終わりを待たない、バックログ 2026-11-26）は、stop の後に WARN が列に入らないので当たらない。sink は同じ理由の 2 行目を count 付きの行に畳むことがある（persistent-diagnostic-sink.ts の enqueueDiagnostic）ので、行の数と count の無さの両方を見る (f) (a) の後、繋ぎ直しの待ちの 4,999 ms では一覧の要求が増えず、5,000 ms で 1 回の試行（一覧 2 本）が始まる（早すぎる試行を落とす）。4409 でない error frame（code 4808）と open の前の拒否は今どおり dmdataErrorFrame・network"
       },
       {
         "testId": "P3-DC3-T04",
