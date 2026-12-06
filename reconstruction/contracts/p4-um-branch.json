@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "5719178d4aff3da00d8e6f05655eb00c2b9b98ba34af4288607f44817b92a616",
+    "sha256": "17ca404f284050800e63f652fe9b52ab5f96f821a75fd70ca42fece3dc26879d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -34,11 +34,11 @@
         "id": "P4-UMB-D-PARENT-CANCEL",
         "kind": "作者",
         "A": "取消はその報の subject だけに効く（P3-C13-CANCEL-SCOPE=A のまま）。親番だけの報の取消は親番の記録だけを cancelled にし、同じ親番の枝番の報の記録には効かない。枝番の報の取消はその枝番の記録だけに効く",
-        "B": "親番だけの報の取消は、同じ親番の枝番の報の記録も全部 cancelled にする（取消を系列の全体へ広げる）。B が選ばれたら、AC02 (2)・T04・allowedPaths（local-bulletins-unit.ts の取消の当て先の行）を作り直し、B の取消の通知の形と取消 1 通ごとの走査の上限を条文に足してからレビューに戻す",
+        "B": "親番だけの報の取消は、同じ親番の枝番の報の記録も全部 cancelled にする（取消を系列の全体へ広げる）",
         "recommended": "A",
         "provisional": "A",
-        "status": "未決",
-        "ruling": "未（作者に聞いている。判断カード 2026-12-07-U-M-親番の取消の範囲.md）。作者の裁定 B〔作〕（P4-UMB-D-WHOLE）は枝番の報を別の記録にすることまでで、親番の取消が枝番の記録に効くかは述べていない。回答が来るまで AC02 (2)・T04 は provisional の A で書く（unresolvedQuestions の Q-UMB-PARENT-CANCEL）",
+        "status": "裁定済み",
+        "ruling": "作者 2026-12-07 08:00「判断を要する事項については、すべて推奨で進めてください。」で推奨 A（判断カード 2026-12-07-U-M-親番の取消の範囲.md）。questionResolutions の Q-UMB-PARENT-CANCEL",
         "reason": "A は今の CANCEL-SCOPE=A（p3-local-bulletins-unit.json:192）と、解説資料 :2197〜:2199 の「単独・単発の情報」の読みに合う。U-B の P4-UB-SNOW-BRANCH-001 も、親番だけの報の取消は親番の subject だけに当たる（briefing.ts:72、取消はいつも EventID の全体で当てる）。向きの違う字: 構造的欠陥台帳 :858（repo 外）が写す気象庁の XML の Q&A（jma-xml-qanda.md:91）は「取消は一連の情報全体」とする。起草の子は Q&A の原文を開いていない。B は取消の後も見えたままの枝番の記録を消すが、取消 1 通ごとに weatherExplanation の記録（256 件以下）の線形の走査が 1 回要る（退去の evictOne と同じ程度）。画面への違い: 今の新しいディスプレイは U-M のカードを描かない（cards.ts:5 の登録が 0 本）。端末は取消の報を 1 回出すだけで A・B で同じ。通知は A では取消の subject の記録が見えていたときに 1 組（local-bulletins-unit.ts:478）。B の通知の形は決めていない。違いが出るのは記録と、表示の wire の item と snapshot の集計。採取の 6 型の InfoType は、契約 p3-local-bulletins-unit.json:179 が「全部発表」、判断カード:157 が重複を除かない数で訂正 4 通（VPFJ51 3・VPZJ51 1）と書き、取消の数はどちらにも無い（起草の子は採取を開いていない）。U-M のカードを作る契約で、この違いが画面に出るようになったら選び直す"
       },
       {
@@ -127,11 +127,18 @@
         "remaining": "実装の木で全試験を回して確かめる（requiredCommands）"
       },
       {
+        "id": "Q-UMB-PARENT-CANCEL",
+        "status": "closed",
+        "source": "作者の言葉「判断を要する事項については、すべて推奨で進めてください。」（2026-12-07 08:00、判断カード 2026-12-07-U-M-親番の取消の範囲.md）",
+        "closed": "P4-UMB-D-PARENT-CANCEL=A（推奨どおり）。親番だけの報の取消は親番の記録だけに効き、AC02 (2) と T04 はこの形で確定",
+        "remaining": ""
+      },
+      {
         "id": "Q-UMB-BASEOID",
         "status": "open",
         "source": "起草（2026-12-07）",
         "closed": "",
-        "remaining": "起草は unassigned。統合担当の起草案 6 件（D-JUDGE・D-SCHEMA・D-FIXTURE・D-TESTFILE・D-TEXT174・D-NAME）が発注前点検で確定し、作者の 1 件（D-PARENT-CANCEL、Q-UMB-PARENT-CANCEL）が確定してから baseOid を付ける"
+        "remaining": "起草は unassigned。統合担当の起草案 6 件（D-JUDGE・D-SCHEMA・D-FIXTURE・D-TESTFILE・D-TEXT174・D-NAME）が発注前点検で確定してから baseOid を付ける（作者の 2 件 D-WHOLE=B・D-PARENT-CANCEL=A は確定）"
       }
     ],
     "operationContract": {
@@ -271,7 +278,7 @@
       },
       {
         "id": "P4-UMB-AC02",
-        "requirement": "取消（P3-C13-CANCEL-SCOPE=A のまま。P4-UMB-D-PARENT-CANCEL は作者の回答待ちで provisional の A、表 §3）: (1) AC01 の 10:00:40 の state に、枝番 b の報（EventID JPTK230120_202309071002、ReportDateTime 10:00:40）を InfoType 取消・Control/DateTime 2023-09-07T10:00:50+09:00 にした報を 10:00:50 に送ると、normal/VPFJ51/JPTK230120_202309071002 だけが cancelled になり、親番と枝番 a の記録は active のまま。受理の intents は desktop と sound の 2 件で transition は cancelled（取消の subject の記録が見えていた、local-bulletins-unit.ts:478）。pending を撤回するのは取消の subject だけ（withdrawn、:444）で、受理の後の state.intents は [subject, channel, transition] が 親番の desktop・sound（activated）、枝番 a の desktop・sound（activated）、枝番 b の desktop・sound（cancelled）の 6 件（枝番 b の activated の 2 件は外れる） (2) 同じ 10:00:40 の state に、親番 JPTK230120（ReportDateTime 10:00:00）を InfoType 取消・Control/DateTime 10:00:50 にした報を 10:00:50 に送ると、親番の記録だけが cancelled になり、枝番 a と枝番 b の記録は active のまま（provisional の A。作者の回答が B なら (2) と T04 を作り直す） (3) 取消より古い同じ EventID の報は stale（同じ subject の中だけ、今どおり）。今のコード: (1) の取消は親番の subject に当たり、記録 1 件が cancelled で、見えている枝番の速報は残らない。無いと: 1 つの枝番の報の取消で、同じ親番のほかの報が全部見えなくなる",
+        "requirement": "取消（P3-C13-CANCEL-SCOPE=A のまま。P4-UMB-D-PARENT-CANCEL=A、表 §3）: (1) AC01 の 10:00:40 の state に、枝番 b の報（EventID JPTK230120_202309071002、ReportDateTime 10:00:40）を InfoType 取消・Control/DateTime 2023-09-07T10:00:50+09:00 にした報を 10:00:50 に送ると、normal/VPFJ51/JPTK230120_202309071002 だけが cancelled になり、親番と枝番 a の記録は active のまま。受理の intents は desktop と sound の 2 件で transition は cancelled（取消の subject の記録が見えていた、local-bulletins-unit.ts:478）。pending を撤回するのは取消の subject だけ（withdrawn、:444）で、受理の後の state.intents は [subject, channel, transition] が 親番の desktop・sound（activated）、枝番 a の desktop・sound（activated）、枝番 b の desktop・sound（cancelled）の 6 件（枝番 b の activated の 2 件は外れる） (2) 同じ 10:00:40 の state に、親番 JPTK230120（ReportDateTime 10:00:00）を InfoType 取消・Control/DateTime 10:00:50 にした報を 10:00:50 に送ると、親番の記録だけが cancelled になり、枝番 a と枝番 b の記録は active のまま(3) 取消より古い同じ EventID の報は stale（同じ subject の中だけ、今どおり）。今のコード: (1) の取消は親番の subject に当たり、記録 1 件が cancelled で、見えている枝番の速報は残らない。無いと: 1 つの枝番の報の取消で、同じ親番のほかの報が全部見えなくなる",
         "evidenceRefs": [
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:386 «a713c09b0aae9efb»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:444 «4071751c4f594d2e»",
@@ -394,7 +401,7 @@
         "referenceIds": [
           "P4-UMB-AC02"
         ],
-        "behavior": "親番だけの報の取消は親番の記録だけに効く（AC02 (2)。P4-UMB-D-PARENT-CANCEL は作者の回答待ちで provisional の A、回答が B なら作り直す）。T01 と同じ describe。T02 の 10:00:40 の state に、親番 JPTK230120 の報を infoType 取消・ReportDateTime 10:00:00・Control/DateTime 10:00:50 にした報を 10:00:50 に送る。確かめ: 親番が cancelled、_202309071001 と _202309071002 は active。今のコードでは枝番の記録が無いので落ちる見込み"
+        "behavior": "親番だけの報の取消は親番の記録だけに効く（AC02 (2)、P4-UMB-D-PARENT-CANCEL=A）。T01 と同じ describe。T02 の 10:00:40 の state に、親番 JPTK230120 の報を infoType 取消・ReportDateTime 10:00:00・Control/DateTime 10:00:50 にした報を 10:00:50 に送る。確かめ: 親番が cancelled、_202309071001 と _202309071002 は active。今のコードでは枝番の記録が無いので落ちる見込み"
       },
       {
         "testId": "P4-UMB-T05",
@@ -488,31 +495,16 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches の 8 件と表 reconstruction/contracts/p4-um-branch-tables.md を読む。作者の分岐 2 件のうち D-WHOLE=B は確定、D-PARENT-CANCEL は回答待ち（provisional の A）。baseOid の割当の前に、統合担当の起草案 6 件（D-JUDGE・D-SCHEMA・D-FIXTURE・D-TESTFILE・D-TEXT174・D-NAME）と作者の 1 件（D-PARENT-CANCEL）が確定していること",
+      "最初の作業: decisionBranches の 8 件と表 reconstruction/contracts/p4-um-branch-tables.md を読む。作者の分岐 2 件（D-WHOLE=B・D-PARENT-CANCEL=A）は確定。baseOid の割当の前に、統合担当の起草案 6 件（D-JUDGE・D-SCHEMA・D-FIXTURE・D-TESTFILE・D-TEXT174・D-NAME）が確定していること",
       "最小実装（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。変えるのは local-bulletins.ts:133 の式（無いと: 6 型の枝番の報が親番の記録を差し替える、AC01）と local-bulletins-unit.ts:757 の形の確かめ（無いと: 枝番の報の記録を持つ世代の保存が読めず、両方の slot がそうなら U-M は unavailable、AC04）と :41 のコメントだけ。helper・定数・型・設定・export は足さない",
       "最小テスト（AGENTS.md §コーディング規約）: テストは受入条件・契約境界・実不具合・corpus 履歴に限る。testMapping の 6 本（T01〜T03 受入、T04〜T06 契約境界）のほかに足さない。6 本は既存の local-bulletins-unit.test.ts の末尾（:921 の後）に置き、新しい file を作らない（P4-UMB-D-TESTFILE=B）。追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
       "期待が変わる既存の試験（P3-C13-T04、local-bulletins-unit.test.ts）: :286 の期待を [[\"normal/VPFJ51/FJPGA260001_202601011200\", \"7\"], [\"normal/VPFJ51/FJPGA260001\", \"8\"]] に（理由: 枝番の報と親番だけの報は別の記録になる、P4-UMB-D-WHOLE=B。:284・:285 の送り方は変えない。新しい記録は slice の末尾に足す〔local-bulletins-unit.ts:462〕ので並びは枝番・親番）。:280 のコメントの「接尾「_yyyymmddhhmm」の有無をまたいだ Serial の続き。」を「接尾「_yyyymmddhhmm」の付いた報と付かない報は別の記録（P4-UM-BRANCH-001）。」に。この it は対応が受入条件（P3-C13-AC04）のまま。ほかに期待を変える要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
       "受信経路の計算量（AGENTS.md）: 判定は family の表の引き 1 回（P4-UMB-RES-01）",
       "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
       "旧築（src/）・test/fixtures・manifest・sequences.json を変えない",
-      "残存として成果物に書く: (1) 同じ地域の線状降水帯の予測と発生の報が別の記録として並ぶ（表 §1.2 の 01:21、作者がまだ見ていない場面） (2) 遅れて届いた古い枝番の報が採られ、通知を作り端末に出る（AC05 (5)） (3) 未見の枝番の、見える期限の内の、訂正でない報の通知は activated で、前の報の未配送の通知を置き換えない（訂正の初報は updated、同じ版の再送は通知なし、取り直しで採った枝番の報は配送の intent を残さない。AC05 (4)） (4) 親番だけの報の取消は枝番の報の記録に効かない（D-PARENT-CANCEL の provisional の A。作者の回答待ち。気象庁の XML の Q&A の「取消は一連の情報全体」とは向きが違う） (5) 表示の wire の item（見える記録の full 配送のときだけ）と snapshot の集計の数が増える（今の画面は描かない、AC05 (2)(3)） (6) 改訂の前の実装が保存した、枝番の報から作った親番の記録は、改訂の後に意味が食い違う（同じ枝番の報の再送で通知をもう一度作りうる、枝番の報の取消が効かない。D-SCHEMA の reason のイベント列）。配送で開発機の U-M の slot を消して初期化する（D-SCHEMA=A、2026-10-20 の作者裁定 p3-order-plan.md:501 の範囲とする統合担当の読み）",
+      "残存として成果物に書く: (1) 同じ地域の線状降水帯の予測と発生の報が別の記録として並ぶ（表 §1.2 の 01:21、作者がまだ見ていない場面） (2) 遅れて届いた古い枝番の報が採られ、通知を作り端末に出る（AC05 (5)） (3) 未見の枝番の、見える期限の内の、訂正でない報の通知は activated で、前の報の未配送の通知を置き換えない（訂正の初報は updated、同じ版の再送は通知なし、取り直しで採った枝番の報は配送の intent を残さない。AC05 (4)） (4) 親番だけの報の取消は枝番の報の記録に効かない（D-PARENT-CANCEL=A、作者 2026-12-07 08:00。気象庁の XML の Q&A の「取消は一連の情報全体」とは向きが違う） (5) 表示の wire の item（見える記録の full 配送のときだけ）と snapshot の集計の数が増える（今の画面は描かない、AC05 (2)(3)） (6) 改訂の前の実装が保存した、枝番の報から作った親番の記録は、改訂の後に意味が食い違う（同じ枝番の報の再送で通知をもう一度作りうる、枝番の報の取消が効かない。D-SCHEMA の reason のイベント列）。配送で開発機の U-M の slot を消して初期化する（D-SCHEMA=A、2026-10-20 の作者裁定 p3-order-plan.md:501 の範囲とする統合担当の読み）",
       "配送の手順（統合担当）: (1) AC08 の原文の改訂 (1)〜(6) (2) 改めた契約の meta.sha256 の取り直し（p3-local-bulletins-unit.json と本契約） (3) 開発機の新築の stateDirectory（Mac mini の ~/Library/Application Support/fleq-next/state/ ほか）の U-M-A.json・U-M-B.json を、統合担当が作者の了承を得て、新築を止めている間（改訂の後の最初の起動の前）に消す（P4-UB-SNOW-BRANCH-001 の P4-UBS-AC06 と同じ。版を上げないので、消さないと改訂の前の実装が保存した記録を読み戻す、D-SCHEMA の reason）。Pi は旧築なので消さない (4) repo の外の記録（構造的欠陥台帳の U-M の行、バックログの項目）を改める"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-UMB-PARENT-CANCEL",
-        "owner": "user",
-        "blocks": [
-          "P4-UMB-D-PARENT-CANCEL の確定（回答待ち）",
-          "P4-UMB-AC02 (2) と P4-UMB-T04 の期待",
-          "実装の範囲（B なら取消の当て先の行が allowedPaths に加わる）",
-          "baseOid の割当（Q-UMB-BASEOID）"
-        ],
-        "resolveBy": "発注前点検の前（作者の回答。判断カード 2026-12-07-U-M-親番の取消の範囲.md）",
-        "requiredEvidence": [
-          "作者の回答の原文と時刻。B なら AC02 (2)・T04・allowedPaths を作り直した改訂"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
