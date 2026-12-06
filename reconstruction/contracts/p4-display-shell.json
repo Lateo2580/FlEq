@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "4ab6faf60b0e2cd66579113ed94c75fb67bf37591089b48cb3ba13e934ffbe74",
+    "sha256": "0c2879bc2925db713c4f9eb4061abd9db659a3997832e489f50b286ddfa61c0d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -463,7 +463,7 @@
         "id": "P4-DS-AC04",
         "requirement": "配置の宣言値（D04、表 §1）: (1) 配置の値は tokens.ts の LAYOUT だけに置き、layout.ts・frame.ts・main.ts はそこから読む。値は表 §1.1 のとおり（画面 1920×1080、画面の縁 40、左の列 x 40・幅 540・使える高さ 903、右の列 x 1340・幅 540・高さ 1000、上端はどちらも 40、カードの間 17、時計 540×80 を左 40・上 960、状態の印の横の中心 960・上端 40、ずらす量 96、ページの表示の行 PAGE_MARK_ROW 37.5〔字 30px × 行の高さ 1.25、DS の bundle.css の値〕とその上の間 PAGE_MARK_GAP 8〔統合担当の決め 2026-11-25 19:12〕、space の s3 12・s4 16・s5 24、card の border 2・radius 4・text 30・headText 40・divider 2、clockText の date 30・time 56・gap 18・padTop 6、dots の on 16・off 12・line 2・gap 12〔統合担当の決め 2026-11-25 21:5x、r10-items.md の #18〕）。色は COLORS に DS-TOKEN-01〜37 の名前と値をそのまま置く (2) 覆われたカードを暗くする形は、明るさを下げてカードの面は不透明のまま（CSS の不透明度で透かさない。作者の 2026-11-23 21:2x の案の字「影のように明るさを下げる」と DS-MAP-22 の「面は不透明」から統合担当が決めた）。値は案 0.6〔P4-DISPLAY-SHELL-003 で 0.45。DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12〕を tokens.ts に置き、凍結しない（DS-OPEN-62、C0 で決める） (3) clockRect(count) の count はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）で、0〜5 件で左 40・上 960、6 件で左 620・上 960〔P4-DISPLAY-SHELL-003 で (853, 960, 214, 80)、字は年月日なしの時と分だけ（例「21:34」）。DS-CLOCK-08〕（DS-LAYOUT-18、P4-DS-D-CLOCK-SIX=A、作者の裁定 2026-11-25 07:0x） (4) 配置は宣言値と、カードが宣言した行の高さだけで計算し、描いた後の DOM の大きさに依らない（DS-FIT-02、D-AC06）。割りは snapshot と宣言値だけで決まる（台帳 37） (5) 1920×1080 でない画面は全体を min（幅÷1920、高さ÷1080）倍に縮める（DS-SCREEN-01〜03・05）（P4-DISPLAY-SHELL-003 で改めた: (2) の値と (3) の 6 件の時計）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:114 «3a21064ddf6ce258»",
+          "reconstruction/contracts/p4-order-plan.md:114 «e86d876790d26ea5»",
           "docs/specs/reconstruction-display-design.md:170 «acb8d52f2074614c»",
           "docs/specs/reconstruction-display-design.md:171 «69f213fe9a7a29fb»",
           "docs/specs/reconstruction-display-design.md:172 «2db40e9f8df8087a»",
@@ -543,7 +543,7 @@
           "docs/specs/reconstruction-display-design.md:691 «a2b3a5cc8faa3840»",
           "docs/specs/reconstruction-display-design.md:692 «8e25ac59fa800970»",
           "docs/specs/reconstruction-display-design.md:695 «01c65f735fb3a9fb»",
-          "reconstruction/contracts/p4-order-plan.md:114 «3a21064ddf6ce258»",
+          "reconstruction/contracts/p4-order-plan.md:114 «e86d876790d26ea5»",
           "docs/specs/reconstruction-display-design.md:704 «d72dbef114a2172a»",
           "docs/specs/reconstruction-display-design.md:706 «e869d0c8d23f5515»",
           "docs/specs/reconstruction-display-design.md:709 «796275746b12c3d5»",
@@ -561,7 +561,7 @@
           "docs/specs/reconstruction-display-design.md:663 «13c1b4e4783953f6»",
           "docs/specs/reconstruction-display-design.md:531 «abc435e01262f910»",
           "docs/specs/reconstruction-display-design.md:696 «bc8f6ad78356b51f»",
-          "reconstruction/contracts/p4-order-plan.md:114 «3a21064ddf6ce258»",
+          "reconstruction/contracts/p4-order-plan.md:114 «e86d876790d26ea5»",
           "docs/specs/reconstruction-display-design.md:661 «03197661bf0cd678»",
           "docs/specs/reconstruction-display-design.md:703 «99223aa2a42b0b5c»",
           "docs/specs/reconstruction-display-design.md:705 «a21dc29b44431b28»",

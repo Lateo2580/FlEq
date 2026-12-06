@@ -1,0 +1,577 @@
+{
+  "meta": {
+    "draftedFromOid": "910780e530dcacd5b5cc842e0f5b9d0513b6fad7",
+    "sha256": "0a9a9eba876cc7bfa5ac008a08b1e2f19a836ff301960c35a2efdba796c26fe4",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-DS4-D-NO-WEEKDAY",
+        "kind": "作者",
+        "A": "時計の曜日を外す（例「2026/11/12 06:58 30」）",
+        "B": "曜日を残す（例「2026/11/12 (Thu) 06:58 30」）",
+        "C": "なし",
+        "recommended": "—（作者の字で決まった。問いの推奨は本契約に写していない）",
+        "provisional": "—（作者の字で決まった。問いの推奨は本契約に写していない）",
+        "status": "確定（作者の裁定 2026-12-05 17:25「時計の秒についてですが、曜日を外してください。」）",
+        "ruling": "A",
+        "reason": "作者の裁定 2026-12-05 17:25「時計の秒についてですが、曜日を外してください。」。spec:367・:370 は版 47 の字に改め済み。time.ts:5 の WEEKDAYS は使わなくなる（行の中でコメントに置き換える。表 §4）"
+      },
+      {
+        "id": "P4-DS4-D-SEC-FORM",
+        "kind": "作者",
+        "A": "秒の前にコロンを置く（例「06:58:30」、6 件の箱 274px）",
+        "B": "秒の前にコロンを置かず、時分との間を空けて分ける（例「06:58 30」、6 件の箱 272px）",
+        "C": "なし",
+        "recommended": "—（作者の字で決まった。問いの推奨は本契約に写していない）",
+        "provisional": "—（作者の字で決まった。問いの推奨は本契約に写していない）",
+        "status": "確定（作者の裁定 2026-12-05 19:00「確かめ1はB、2と3は推奨で進めてください。」の確かめ 1）",
+        "ruling": "B",
+        "reason": "作者の裁定 2026-12-05 19:00「確かめ1はB、2と3は推奨で進めてください。」の確かめ 1。A と B を実寸で並べた図を見て選んだ（spec:826）。秒を足し、字の大きさを時・分の半分にしたのは作者の言葉 2026-12-05 17:1x「時計に秒表示（秒は時・分の半分の文字サイズ）を追加することは可能でしょうか？」（spec:826 の写し）。28px を 30px の決まり（DS-TYPE-03）の例外にすることは統合担当の決め（spec:151）。間の 8px（space-2）は統合担当の決め（spec:826）"
+      },
+      {
+        "id": "P4-DS4-D-SIX-TIME-ONLY",
+        "kind": "作者（形）・統合担当（数）",
+        "A": "左の列の緊急地震速報のカードが 3 枚で、かつ F が時計に重なる表示スケール（6 段では 100% だけ）の間は、年月日なしの時刻だけ（時分と秒）を下の中央の箱 (824, 960, 272, 80) に出す（x 824〜1096、中心 x 960）。本契約が条文にするのは表示スケール 100% の場合だけで、今の S0 では置いた緊急地震速報のカードが 6 件のとき（P4-DS4-D-SIX-CONDITION）",
+        "B": "なし",
+        "C": "なし",
+        "recommended": "—（形は作者の字で決まった。数〔272px〕は統合担当の決め。問いの推奨は本契約に写していない）",
+        "provisional": "—（形は作者の字で決まった。数〔272px〕は統合担当の決め。問いの推奨は本契約に写していない）",
+        "status": "確定（形は作者の字で決まった: 作者の裁定 2026-11-28 09:56「年月日をなくし、時刻表示だけにして下部中央に表示するようにしましょう。」。数〔272px・中心 x 960〕は統合担当の決め、spec:815・:826）",
+        "ruling": "A",
+        "reason": "形は作者の裁定 2026-11-28 09:56「年月日をなくし、時刻表示だけにして下部中央に表示するようにしましょう。」（10:12「AQはこれで大丈夫です！」で数の図を受けた。spec:815）。272px は統合担当の決めで、秒の形 B のいちばん広い字「23:59 59」の 239.77px（間の 8px を含む。箱の無い形の 2026-12-05 の Mac の実測）＋余白 28＋枠 4 の切り上げ（spec:368）。作者は 19:00 の確かめ 1 で、この数で描いた形 B の図を見て B を選んだ（spec:826）。作者が 11-28 に受けた幅は秒なしの 214px（spec:815）。数字を 1 字ずつ同じ幅の箱に置く形（P4-DS4-D-DIGIT-SHIFT）では、どの時刻も組の幅が同じ（算術 239.77px、Mac の実測 239.75px、spec:881）で、272px の出どころは変わらない。条件の字は spec r8 で「緊急地震速報が 6 件の間」から「左の列が 3 枚で、かつ F が時計に重なる表示スケール（6 段では 100% だけ）」に読み替えられた（spec:815・:890 の DS-LAYOUT-28。読み替えの字は統合担当の字、spec:890）。本契約は値を spec の行から引き、新しく作らない"
+      },
+      {
+        "id": "P4-DS4-D-TICK-PATH",
+        "kind": "統合担当",
+        "A": "毎秒の tick は 1 つの Date.now() から年月日・時分・秒を作り、書く前に今 DOM にある年月日・時分と比べる。同じなら秒（と時分）だけを書き、年月日か時分が違えば年月日・時分・秒を一緒に書いて requestFrame() で全体を描き直す。snapshot・押下・ページの切替の描き直しは今のまま。字は time.ts の clockText を main.ts が import して作る",
+        "B": "毎秒 render() 全体（armClock の間隔だけ 1 秒にする）",
+        "C": "frame.ts から時計の字の関数を export し、main.ts が呼ぶ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-05）",
+        "ruling": "A",
+        "reason": "計画:71 の R52（時計の更新で手動の layout 計測 0）と、毎秒の全カードの書き直しを避けるため（B は毎秒 collect が CARD_SOURCES の全部を 2 回呼び〔frame.ts:18〜:29〕、drawCards が全部のカードの className・left・top・width・height・zIndex を書く〔main.ts:170〜:176〕）。A は main.ts に time.js の import を 1 つ足すだけで、frame.ts の export（P4-ST-AC05 (3)「export は screenFrame と shellSync」）を変えない。字の決まりは clockText の 1 か所で、screenFrame も同じ関数を使う。001 AC08 (2)「main.ts は screenFrame が返した値だけを描く」との折り合いは本契約の AC03 (7) に書き、001 の JSON :575 は p4-shell-types.json:332 が引くので字を当てない。選ばなかった形: C は P4-ST-AC05 (3) を改める。main.ts の中で字を組む形は字の決まりが 2 か所になる"
+      },
+      {
+        "id": "P4-DS4-D-CLOCK-PARTS",
+        "kind": "統合担当",
+        "A": "ShellFrame の clock を { rect, date, time, sec } にし、clockText(epochMs, timeOnly) が { date, time, sec } を返す",
+        "B": "字は 1 本の string のまま、main.ts で切る",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-05）",
+        "ruling": "A",
+        "reason": "main.ts:197 の `text.slice(0, -5)`・`text.slice(-5)` は末尾 5 字を時分と決め打ちしていて、秒が入ると切り方が変わる。分けた値なら DOM は値を入れるだけ（001 AC08 (2)）。003 の P4-DS3-D-CLOCK-TEXT の B「clockText に「時刻だけ」の引数を足す」の形になる。003 が A を選んだ理由（p4-shell-types.json が time.ts:33 を引く）は、time.ts:5 を行の中で置き換えて :33 をずらさないので保つ。型の変更は p4-display-shell.types.ts:81 の行の中"
+      },
+      {
+        "id": "P4-DS4-D-SEC-SPAN",
+        "kind": "統合担当",
+        "A": "秒の span を時分の要素 #clock-time の中、時分の数字の箱 4 つとコロンの後ろに置き、中に秒の数字の箱 2 つを入れる。class は fx-clock-sec（main.ts が引く id は clock-sec）",
+        "B": "秒の span を #clock-time の兄弟に置く",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-05）",
+        "ruling": "A",
+        "reason": "DS 版 51 の Clock/preview.html:3〜:7 の組み方（`<span class=\"fx-clock-time\"><span class=\"fx-d\">0</span><span class=\"fx-d\">6</span>:<span class=\"fx-d\">5</span><span class=\"fx-d\">8</span><span class=\"fx-clock-sec\"><span class=\"fx-d\">3</span><span class=\"fx-d\">0</span></span></span>`、repo の外）。r5 までは版 47 の組み方（時分は #clock-time の text node）で、r6 で数字の箱（P4-DS4-D-DIGIT-SHIFT）に合わせた。B は #clock の flex の間 18px（index.html:36）が時分と秒の間に入り、8px にならない。A では #clock-time に textContent を書くと秒の span が消えるので、時分は箱に書く（AC02）"
+      },
+      {
+        "id": "P4-DS4-D-DIGIT-SHIFT",
+        "kind": "作者",
+        "A": "DS のまま中央寄せ（数字の幅で字の組が左右に動くのを受ける）",
+        "B": "字の組の幅を固定する。形は、数字を 1 字ずつ同じ幅の箱 .fx-d（inline-block・幅 1ch・字は箱の中央）に置く形（形 1）で、年月日・時分・秒の数字に当てる。コロンと「/」は箱に入れない。「時刻不明」は箱に入れない〔統合担当の決め、spec:881〕",
+        "C": "左寄せにする",
+        "recommended": "—（作者の字で決まった。問いの推奨は本契約に写していない）",
+        "provisional": "—（作者の字で決まった。問いの推奨は本契約に写していない）",
+        "status": "確定（作者の裁定 2026-12-06 05:34「時計の文字移動については、Bでお願いします。」・06:17「問1は形1、問2は年月日も当てる形にしましょう。」）",
+        "ruling": "B",
+        "reason": "作者の裁定 2026-12-06 05:34「時計の文字移動については、Bでお願いします。」・06:17「問1は形1、問2は年月日も当てる形にしましょう。」。A〜C の字と、06:17 の問いの選択肢の字（問い 1 の「形 1　数字を 1 字ずつ同じ幅に置く」、問い 2 の「年月日の数字にも当てる」）は統合担当の字。問い 2 の ★ は「時刻だけに当てる」で、作者は ★ でない側を選んだ（spec:880）。問い 1 の形 2（数字だけ幅のそろった書体に替える）は選ばれなかった。r5 までの ruling は A（統合担当の決め 2026-12-05）で、作者の答えを受けて r6 で B に改めた。箱の幅は 1ch（BIZ UDPGothic の「0」の送り幅で、いちばん広い数字の幅と同じ）、字は箱の中央、コロンと「/」は箱の外（spec:370・:880、DS-CSS-25〔spec:926、bundle.css:182〜:183〕）。「時刻不明」は箱に入れず今の形のまま中央に出す（統合担当の決め、spec:881）。#clock の中央寄せ（index.html:36、DS の bundle.css:88）は残り、組の幅が時刻と日付によらず一定なので組の位置も動かない（spec:880）。箱の無い形では 1 秒でいちばん大きく 3.64px（00:00 59 → 00:01 00）、日付の変わり目で 3.89px（2026/09/30 → 10/01）動いていた（spec:881 の Mac の実測）"
+      },
+      {
+        "id": "P4-DS4-D-THROTTLE",
+        "kind": "統合担当",
+        "A": "隠れたタブ・timer の間引きは条文にしない。受入は「tick は毎回 Date.now() から字を作り、間引きで秒が飛んでも次の tick で正しい字になる」だけ",
+        "B": "visibilitychange で tick を止め、見えたら張り直す",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-05）",
+        "ruling": "A",
+        "reason": "Chromium の間引きの挙動は確かめていない（事実集めの「確かめていない所」）。tick が前の字や回数を使わなければ、間引きの後の最初の tick で字は正しい。B は listener と状態を足す（AGENTS.md の最小実装）"
+      },
+      {
+        "id": "P4-DS4-D-SIX-272",
+        "kind": "統合担当",
+        "A": "6 件の箱 272px を本契約で受け、表示スケールの 100% のほかの段は範囲の外にする",
+        "B": "6 件の箱は 214px のまま、表示スケールの契約と一緒に受ける",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-05）",
+        "ruling": "A",
+        "reason": "秒を足すと 214px の箱に「23:59 59」（239.77px）が入らない（spec:815）。r5 で範囲の外にした倍率との食い違い（DS-GAP-12）は spec r8 で解消した（spec:865。DS-SCALE-02〔spec:722〕に 2026-12-04 18:55 の問い 4 が写り、F が時計に重ならない表示スケールでは時計を動かさない）。100% のほかの段（DS-SCALE-04・05、spec:885・:886）は今の S0 に無く、受ける契約は未定。本契約の数は表示スケール 100%（倍率 1.0）"
+      },
+      {
+        "id": "P4-DS4-D-R52-CHECK",
+        "kind": "統合担当",
+        "A": "R52 は smoke.mjs の既存の数える包み（layout を読む API の呼び 0、timer の数）で見る。PM の契約へは送らない",
+        "B": "PM（P4-DISPLAY-MEASURE-001）に毎秒の時計の測りを足す",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-05）",
+        "ruling": "A",
+        "reason": "T10-c の layout を読む API の呼び 0 は :161 の __resetLayout から測るので、60 回を超える毎秒の tick と分の境目を含む。PM の数える物は増やさない。毎秒の tick が render しないことの観測（AC03）の形は P4-DS4-D-FRAME-COUNT"
+      },
+      {
+        "id": "P4-DS4-D-FRAME-COUNT",
+        "kind": "統合担当",
+        "A": "smoke.mjs が差し替える main.js の render() の入口に、試験用の数 window.__renders を足す（:54〜:57 の差し替えの並びに 1 つ）。同じ分の間の tick で増分 0、時分か年月日が変わる tick で増分 1 を見る（T03）。製品の側に計器は足さない",
+        "B": "数える物を足さず、AC03 (2)(3) は実装のレビューだけで見る",
+        "C": "smoke の数える包みに requestAnimationFrame の呼びの数を足す（r0 の形。render() を rAF を通さず直に呼ぶ実装が見えない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（2026-12-05 23:12。起草の子の案 2026-12-05 23:01 を採った）。r1（2026-12-05 ヘルツの品質レビューの P2）で数える先を rAF の呼びから render() の入口に替えた",
+        "ruling": "A",
+        "reason": "統合担当の決め P4-DS4-D-R52-CHECK の「数える物が増えない形」は PM の数える物を指す（統合担当が 23:12 に A を採った）。r0 の C（rAF の呼びの数）は、通常の秒で render() を直に呼び分の境目だけ rAF を通す実装でも T03・T10-c が通る（ヘルツの指摘）。A は smoke の差し替え（patch は字が当たらなければ throw する、smoke.mjs:50〜:52）で render() の入口を数えるので、呼び方に依らない。製品は変えない"
+      },
+      {
+        "id": "P4-DS4-D-TOKEN-NAMES",
+        "kind": "統合担当",
+        "A": "tokens.ts の名前を DS の token 名に合わせる: space.s2 8（DS の space-2。既存の s3〜s5 と同じ形）、clockText.sec 28（DS に token が無いので class .fx-clock-sec の名から）、clock.sixX 824・sixW 272（既存の名のまま値だけ）",
+        "B": "新しい名前を付ける",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-05）",
+        "ruling": "A",
+        "reason": "cssVariables（main.ts:38〜:48）が --space-s2・--clock-text-sec を作り、index.html は変数だけを使う（static.test.ts:34〜:39 は px の字を直に書くことを許さない）"
+      },
+      {
+        "id": "P4-DS4-D-SIX-PAD",
+        "kind": "統合担当",
+        "A": "6 件の箱の左右の内側 14px を CSS に置かない（003 の AC02 (4) のまま、中央寄せの結果で左右 14.1px 余る〔算術。DS の見本の 272px の箱では、時分の先頭の左端は箱の左端から 16.13px で時刻によらず同じ。DS 版 51 の Clock README:24 の Mac の実測〕）",
+        "B": "DS の .fx-clock.is-time のとおり padding 14px を CSS に置く（tokens に値を 1 つ足す）",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（2026-12-05 23:12。起草の子の案 2026-12-05 23:01 を採った）",
+        "ruling": "A",
+        "reason": "時刻の組は数字の箱でどの時刻も同じ幅（算術 239.77px、Mac の実測 239.75px、spec:881）で、内側 240px（B）でも 268px（A）でも中央に置かれ、画面は同じ（表 §1.3）。A は token と CSS を足さない（AGENTS.md の最小実装）。spec:854 の padding 14px は DS の見本の形"
+      },
+      {
+        "id": "P4-DS4-D-DATE-EMPTY",
+        "kind": "統合担当",
+        "A": "年月日が空のとき、main.ts が #clock-date の子を全部外し、index.html:41 の #clock-date:empty をそのまま効かせる",
+        "B": "index.html:41 を別の決まりに替える",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-06 夜）",
+        "ruling": "A",
+        "reason": "年月日も数字の箱に置く（P4-DS4-D-DIGIT-SHIFT）と、空の箱が 1 つでも残る間は :empty が効かない（:empty は子の要素も数える）。効かないと空の #clock-date に flex の間 18px が残り、時刻が中心から右へ寄る（003 の P4-DS3-D-DATE-HIDE）。A は index.html の :36〜:42 を変えない決まりと両立する"
+      },
+      {
+        "id": "P4-DS4-D-DIGIT-DOM",
+        "kind": "統合担当",
+        "A": "数字の箱の DOM は main.ts が作る。作り直すのは形（字の並びのうち数字を同じ字に置き換えた形）が変わる時だけ: 起動、「時刻不明」との切り替え、時刻だけの形との切り替え。毎秒は、今の箱と字の違う箱の text node の字だけを書き換える（件数に依らず最大 6 つ。年月日が変わる tick は最大 14）",
+        "B": "箱を index.html:53 に静的に置く",
+        "C": "字が変わるたびに箱を作り直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-06 夜）",
+        "ruling": "A",
+        "reason": "年月日が空の形・「時刻不明」・時刻だけの形の切り替えで、箱を外して戻す処理はどの形でも要る。B はそれに加えて index.html の箱の数を年月日・時分・秒の字の形と二重に持つ。C は毎秒 6 つの要素を作り直す。main.ts の行の置き方（:1〜:60 の行の数を変えない、p4-shell-types.json が引く行をずらさない）は表 §4"
+      },
+      {
+        "id": "P4-DS4-D-TIME-COMPARE",
+        "kind": "統合担当",
+        "A": "毎秒の tick の時分の比べは、#clock-time の子のうち #clock-sec を除いた子の字を連ねた字（字のある形では時分の箱 4 つとコロンの「HH:MM」、「時刻不明」の形では「時刻不明」）で行う。新しい状態は足さない",
+        "B": "最後に書いた時分を変数に覚えて比べる",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-06 夜）",
+        "ruling": "A",
+        "reason": "#clock-time の textContent は秒の字も含むので、そのままでは毎秒違う字になる。「時刻不明」の形では時分の箱が無いので、箱だけを読むと空の字になり、「時刻不明」の tick が毎秒食い違って毎秒 requestFrame を呼ぶ。#clock-sec を除いた子の字なら両方の形で clockText の time と同じ字になる。B は前の tick を覚える状態を足す（P4-DS4-D-THROTTLE、artifactRequirements の「毎秒の tick のための状態を足さない」）"
+      },
+      {
+        "id": "P4-DS4-D-NUMBERS",
+        "kind": "統合担当",
+        "A": "時計の幅の数は、算術（BIZ UDPGothic の hmtx の幅から: 時刻の組 239.77px・年月日 212.34px・540px の時計の組 470.11px）と Mac の実測（DS 版 51 の Clock README:24: 239.75px・212.25px・470.00px）を並べて書く。Pi では測っていない（配送の (4) で Pi の Chromium で 1ch と 272px の箱の余りを測る）",
+        "B": "算術だけを書く",
+        "C": "Mac の実測だけを書く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-06 夜）",
+        "ruling": "A",
+        "reason": "spec:815 の 239.77px は箱の無い形の「23:59 59」の Mac の実測、spec:881 の 239.75px は箱つきの Mac の実測、事実集め（clock-digit-b-facts.md §1、repo の外）の値は hmtx からの算術で、出どころが 3 つある。どれも Pi では測っていない（spec:881、DS-OPEN-95〔spec:953〕）"
+      },
+      {
+        "id": "P4-DS4-D-SIX-CONDITION",
+        "kind": "統合担当",
+        "A": "時計を下の中央の時刻だけの形にする条件は spec r8 の字「左の列が 3 枚で、かつ F が時計に重なる表示スケール（6 段では 100% だけ）」に合わせ、本契約は表示スケール 100% の場合だけを条文にする。今の S0 で左の列の緊急地震速報のカードが 3 枚になるのは置いたカードが 6 件のときだけなので、frame.ts:126 の条件（置いた件数が EEW_LIMIT 以上）は変えない。取消のカードを左の列の 3 枚に数えるかは本契約で凍結しない",
+        "B": "「緊急地震速報が 6 件の間」のまま書く",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-06 夜）",
+        "ruling": "A",
+        "reason": "spec r8 の :190・:214・:367〜:370・:815・:890（DS-LAYOUT-28）。今の S0 は件数で場所を割り直す: layout.ts の eewSlots は件数を 6 で切り、3〜6 件では 4 番目から左の列に置くので、左の列が 3 枚になるのは 6 件のときだけ（表 §1.3）。列の中だけで詰める形（DS-LAYOUT-28）が入ると、6 件より少ない間も左の列が 3 枚のまま残るので成り立たない。そのときは列の置き方を改める契約（E0〔P4-EEW-DISPLAY-001、計画:122〕の見込み。起草の子の読み）が時計の条件も改める。取消のカードを 3 枚に数えるかは E0 の未決。100% のほかの段は今の S0 に無い（範囲の外）。main.ts の scale（窓の大きさに合わせて画面全体を縮める倍率、main.ts:51〜:55。T10-f の 960×540 で 0.5）は表示スケールの設定とは別の物で、本契約の「100%」は表示スケールの設定の値を指す"
+      },
+      {
+        "id": "P4-DS4-D-TEST-ADD",
+        "kind": "統合担当",
+        "A": "事実の一覧の試験の候補のうち 1・2・4 を採る: (1) 数字の「1」が入れ替わる段で組の位置と幅が動かない（T03 の (e2)） (2) 6 件の箱で「23:59 59」と「11:11 11」の時分の先頭の左端が同じ（T04） (4) 箱の数と「/」「:」が箱の外（T03 の (a)・T04）。新しい check は足さず、既存の check に入れる",
+        "B": "足さない",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-06 夜）",
+        "ruling": "A",
+        "reason": "今の T03 の段（06→07・29→33・12/05→12/06）は「1」の数が変わらず、箱が無くても組の幅が変わらないので、動かないことの照らしにならない。候補 3（.fx-d の計算した幅がそろう）は 2 で足りる。候補 5（6 件の間の年月日）は今の smoke.mjs:249〜:253 の照らしが箱の残りで落ちるので効く。候補 6（「時刻不明」の DOM）は NaN を置くと張り直しの待ちも NaN になり tick が間を置かず回るなど扱いが割れるので採らない"
+      },
+      {
+        "id": "P4-DS4-D-TIME-ONLY-READ",
+        "kind": "統合担当",
+        "A": "毎秒の tick が時刻だけの形かを決めるのは、最後に描いた frame の clock の矩形の幅が tokens.ts の LAYOUT.clock.sixW と等しいか",
+        "B": "最後に描いた frame の eew の件数が 6 以上か",
+        "C": "最後に描いた frame の clock の date が空か",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-06 夜）",
+        "ruling": "A",
+        "reason": "時刻だけの形にするかを決めるのは frame.ts の clockRect の 1 か所だけになり、main.ts は clockRect が選んだ幅を読むだけ。B は frame.ts の EEW_LIMIT の 6 を main.ts に 2 か所目として持つ（frame.ts の export は screenFrame と shellSync のままなので import できない）。spec r8 の条件が「左の列が 3 枚」に広がっても A なら main.ts は変わらない。C は 0 件で時刻が読めない間も date が空なので、時刻が戻った最初の tick が時刻だけの形と読んで年月日を書かず、次の rAF まで年月日が欠ける（r6 の 1 巡目のヘルツの P2）"
+      },
+      {
+        "id": "P4-DS4-D-C1-STALE",
+        "kind": "統合担当",
+        "A": "smoke.mjs の C1 で、戻すクリック（:220）の前に、点 (1830, 100) の elementsFromPoint に中間の層の「緊急 0」のカードがあることを確かめる check を 1 つ足す（AC05・T05）",
+        "B": "足さない",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-06 夜）",
+        "ruling": "A",
+        "reason": "バックログの項目「S0 の smoke の T04 が、右の列が上がっている間の切り抜きの古さを見逃す」（ヘルツ thread 01a2373e の P3）。今の :219 は「緊急 0」の親の id だけを見るので、切り抜きが古いままで点 (1830, 100) にカードが見えていなくても通る。時計の改訂と同じ smoke.mjs を変えるので本契約に入れる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-DS4-SOURCE-CHECKS",
+        "status": "closed",
+        "source": "統合担当の起草の依頼（2026-12-05）。事実集め ~/research/fleq-display-design/p4design-canvas/prep-1205/clock-contract-facts.md（repo の外、7820715c の行）を、起草の子が 40912e50 の worktree で開き直した",
+        "closed": "表 §1。(a) spec r7 は時計の行（:151・:174・:190・:214・:367〜:373・:392・:410・:815・:826・:854・:859・:865）を DS 版 47 の字に改め済みで、本契約で spec の字を改める所は無い（表 §7.2） (b) 7820715c から 40912e50 の差は 13 file（spec 1・契約 12）で、screen/** と test/screen/** は同じ。事実集めのコードと試験の行番号はそのまま使える。r1 の基点 8ccf2795 と 40912e50 の差は 8 file（spec 1・契約 5・新築の試験 2〔test/host・test/terminal〕）で、screen/** と test/screen/** は同じ (c) 6 件の箱の数は spec:815・:368 に全部ある（中心 x 960・x 824〜1096・上 960・高さ 80・左右の余白 14、いちばん広い字 239.77px）。本契約は新しい数を作らない (d) 期待を変える試験の行は表 §1.4 のとおり（layers.test.ts :26・:28、frame.test.ts :27・:91・:146・:152、screen-fixture.ts :17、smoke.mjs :180〜:182・:206・:244・:247・:249・:250）。ShellFrame の clock と clockText を使う所は screen の frame.ts・main.ts・time.ts と試験の frame.test.ts・screen-fixture.ts だけ（reconstruction/src・test で ShellFrame の型か screen の time・frame を import する 12 file を grep）。r6（2026-12-06）: 基点を spec r8 の 910780e5 にした。8ccf2795 と 910780e5 で screen/** と test/screen/** は同じ（git diff --stat が空）なので、コードと試験の行番号はそのまま使える。spec r8 は時計の行を DS 版 51 の字に改め、数字の箱を §18 の DS-CLOCK-10・11（:880・:881）と DS-CSS-25（:926）に足した（表 §1.1・§7.2）",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DS4-ANCHORS",
+        "status": "closed",
+        "source": "起草の依頼の「行を足したら他の契約の «» がずれないか」",
+        "closed": "表 §7.3。本契約の実装は p4-shell-types.json が引く行をずらさない形にした（time.ts:5 を行の中で置き換え、main.ts の :10・:36 の空行を使い、行を足すのは :191 より後と smoke.mjs の :24 より後と index.html だけ）。計画:114 に本契約の 1 句を書き足したので、001 の JSON :466・:546・:564 と 001 の表 :4・:471 の «3a21064ddf6ce258» を «129dd1e54830cec4» に付け直し、001 の JSON の sha256 を取り直した（起草の変更）。r6 で計画:114 の句を「〔秒つき・曜日なし・6 件の箱 272px・数字を 1 字ずつ同じ幅の箱に置く形〕は 2026-12-05 に起草、2026-12-06 に改めた」に改めたので、同じ 5 本の付け直しを統合担当が行う（表 §7.3）",
+        "remaining": ""
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。画面の骨組みは運用区分を見ない（001・002 のまま）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-DISPLAY-SHELL-004",
+    "mode": "implementation",
+    "objective": "S0（P4-DISPLAY-SHELL-001〜003）の時計の改訂。(1) 曜日を外す（作者の裁定 2026-12-05 17:25「時計の秒についてですが、曜日を外してください。」） (2) 秒を足す。形は秒の前にコロンを置かず、時分との間を 8px 空けて 28px の太字（例「2026/11/12 06:58 30」。作者の裁定 2026-12-05 19:00「確かめ1はB、2と3は推奨で進めてください。」の確かめ 1 の B。秒の大きさを時・分の半分にすることは作者の言葉 2026-12-05 17:1x「時計に秒表示（秒は時・分の半分の文字サイズ）を追加することは可能でしょうか？」（spec:826 の写し）。28px を 30px の決まりの例外にすることと 8px は統合担当の決め） (3) 時刻だけの時計（左の列が 3 枚で、かつ F が時計に重なる表示スケールの間、spec:815。本契約は表示スケール 100% だけで、今の S0 では緊急地震速報が 6 件のとき）の箱を (824, 960, 272, 80) にする（形は作者の裁定 2026-11-28 09:56「年月日をなくし、時刻表示だけにして下部中央に表示するようにしましょう。」、272px は統合担当の決め。spec:815） (4) 毎秒の書き換えは時計の字（年月日・時分・秒の数字の箱）だけにし、全体の描き直しは年月日か時分が変わった tick と snapshot・押下・ページの切替のときだけにする（統合担当の決め。計画:71 の R52） (5) 時計の字は clockText(epochMs, timeOnly) の { date, time, sec } で渡す（統合担当の決め） (6) 年月日・時分・秒の数字を 1 字ずつ同じ幅の箱 .fx-d（幅 1ch・字は中央）に置き、秒が変わっても日付が変わっても数字が横に動かない形にする。コロンと「/」と「時刻不明」は箱に入れない（字の幅を固定する B・形 1・年月日にも当てる、を選んだのは作者の裁定 2026-12-06 05:34「時計の文字移動については、Bでお願いします。」・06:17「問1は形1、問2は年月日も当てる形にしましょう。」。選ばれた案の中身「数字を 1 字ずつ同じ幅に置く」「年月日の数字にも当てる」は統合担当の字で、.fx-d・1ch・コロンと「/」を箱の外に置くことは DS の書き方〔spec:880・:926〕。「時刻不明」を箱に入れないのは統合担当の決め、spec:881） (7) 試験の側だけで、smoke の C1 に右の列が上がっている間の切り抜きの確かめを 1 つ足す（統合担当の決め P4-DS4-D-C1-STALE）。状態・事象の形は変えない。設計の表は reconstruction/contracts/p4-display-shell-004-tables.md",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-display-shell-004.json",
+      "reconstruction/contracts/p4-display-shell-004-tables.md",
+      "reconstruction/contracts/p4-display-shell-003.json",
+      "reconstruction/contracts/p4-display-shell-003-tables.md",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-tables.md",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-shell-types.json",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/src/display/screen/**",
+      "reconstruction/test/screen/**",
+      "reconstruction/tsconfig.json",
+      "reconstruction/tsconfig.test.json",
+      "reconstruction/vitest.config.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/time.ts（表 §4。:5 の WEEKDAYS の行は行の中で時計の字の決まりのコメント 1 行に置き換え、行を消さない。:44〜:48 の clockText は行の数を変えてよい。p4-shell-types.json が引く :33 の字と番号、formatJst・formatJstTime・readJst・jst・isCalendar、末尾の export の名前を変えない）",
+      "reconstruction/src/display/screen/frame.ts（:9 の import と :126 の時計の行の中だけ。行を足さない。p4-shell-types.json が引く :49・:52・:86・:104・:116・:120・:134 の字を変えない）",
+      "reconstruction/src/display/screen/main.ts（表 §4。:10 の空行に time.js の import、:36 の空行に #clock-sec を取る 1 行。:194〜:197 の時計の字と :228〜:232 の armClock は :191 より後なので行を足してよく、数字の箱を作る・書き換える関数も :191 より後に置く（P4-DS4-D-DIGIT-DOM）。p4-shell-types.json が引く :61・:87・:90・:94・:162・:171・:191 の字と番号、:1〜:60 の行の数、smoke.mjs:54〜:57 が差し替える字〔:61 の page、:66 の MARK_KEEP、:241 の press の reduceShell の呼び、末尾の boot();〕を変えない）",
+      "reconstruction/src/display/screen/tokens.ts（:11 の sixX・sixW、:23 の space に s2、:24 の clockText に sec。行の中だけ。p4-shell-types.json が引く :40・:41 を変えない）",
+      "reconstruction/src/display/screen/index.html（:53 の行の中に秒の span。:42 の後に .fx-clock-sec と .fx-d の決まりと、それぞれの上のコメントを足す。:36〜:42 の時計の決まり〔:41 の #clock-date:empty を含む〕は変えない）",
+      "reconstruction/contracts/p4-display-shell.types.ts（:81 の ShellFrame の clock の行の中だけ。ほかの型と、p4-shell-types.json・002 の表が引く行の字と番号を変えない）",
+      "reconstruction/test/screen/frame.test.ts（:27・:91・:146・:152 の行の中と、:152 の後に T01 の 2 行。p4-shell-types.json が引く :6・:17 の字と番号を変えない）",
+      "reconstruction/test/screen/layers.test.ts（:26・:28 の行の中だけ）",
+      "reconstruction/test/screen/screen-fixture.ts（:17 の clock の行の中だけ。p4-shell-types.json が引く :6 を変えない）",
+      "reconstruction/test/screen/smoke.mjs（表 §4: 数える包み :108〜:134 の setTimeout・clearTimeout の包みと Date.now の包み、:57 の後に render の patch と __calls の patch（main.js の clipMiddle・drawCards・drawStatus の入口と、写しの frame.js の screenFrame・shellSync、layout.js の reduceShell の入口。写しの module だけに当て、製品は変えない）、:179 と :180 の間に T03 の (ii)(iii)（(b) の DOM の変更の記録〔MutationObserver〕を含む）、:180〜:182 の T10-c、:206、:219 と :220 の間に T05 の check 1 つ、:244・:247・:249・:250（:247 の check の前に T04 の 6 件の 2 つの時刻の手順）、(f) の press の check の後に T03 の (v)。:24 より後なら行を足してよい。p4-shell-types.json が引く :24 より前に行を足さない。:54〜:57 の差し替えの字を変えない）",
+      "統合担当だけ（配送の commit）: 表 §7.1 の原文の改訂（001 の JSON と表〔:35・:112 を含む〕、003 の JSON〔:41・:172・:217・:261〕、計画 :114・:134。行の中に書き足し、行を足さない。001 の JSON :575 に当てない。spec r7 が足し r8 が改めた「r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける」の句 23 か所は表 §7.1 の振り分けのとおり）、表 §7.3 の計画 :114 の 5 本の付け直し、本契約の meta.sha256 の取り直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-display-shell-004.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D04",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-DISPLAY-SHELL-003",
+      "P4-SHELL-TYPES-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame"
+    ],
+    "publicFunctions": [
+      "変える口: time.ts の clockText(epochMs: number, timeOnly: boolean): Readonly<{ date: string; time: string; sec: string }>（AC01）、frame.ts の screenFrame(input: ShellFrameInput): ShellFrame（clock が { rect, date, time, sec }）。clockRect(count: number): ShellRect は形を変えず、6 件の値が tokens.ts から (824, 960, 272, 80) になる。export の一覧は 001 のまま（末尾の export { … }、P1-T04）。formatJst・formatJstTime・reduceShell・shellSync・placeLayers・paginateColumn・eewSlots は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__15_18_01_250630_VPWS50"
+    ],
+    "sequenceIds": [
+      "O11"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "表示スケールの 100% のほかの段（カードの層の倍率 DS-SCALE-01〜05）。F が時計に重なるかでの時計の置き場（重ならない段では左下に年月日つきのまま、DS-SCALE-02・DS-CLOCK-08）と、縮めた後の置き場。DS-GAP-12 は spec r8 で解消した（spec:865）。本契約の数は表示スケール 100%（倍率 1.0）の数。受ける契約は未定（P4-DS4-D-SIX-272）",
+      "左の列の緊急地震速報のカードの数え方の改め: 列の中だけで詰める形と右の列が 0 枚のときに列を移す形（DS-LAYOUT-28）、取消のカードを左の列の 3 枚に数えるか、時計の上の件数の箱（DS-LAYOUT-31・DS-CSS-26）。本契約は今の S0 の置き方（6 件のときだけ左の列が 3 枚）の上で時計の条件を書く（P4-DS4-D-SIX-CONDITION）。列の置き方を改める契約で時計の条件も改める（E0〔P4-EEW-DISPLAY-001、計画:122〕の見込み。起草の子の読み）",
+      "地図の震度の凡例（DS-MAP-34、上 980・高さ 60・左右の列の間の中央）と 6 件の間の時刻だけの時計の重なり（凡例と残した震度分布の表示を今の案の置き場に置いた場面の実測で、横 102px・縦 60px。DS-OPEN-87、docs/specs/reconstruction-display-design.md:945 «6f01806534d2bb0d»。6 件の間に凡例を出すかは未決）。緊急地震速報の予測震度の塗りには凡例を出さず（DS-MAP-04、作者の裁定 2026-12-05 20:27 の問い 2 の ★）、緊急地震速報が来たときは分布と凡例を消す（DS-MAP-36）ので、6 件が出た時点では凡例は無い〔起読〕。6 件の間に今日の地震のカードを押して分布を出す場面は残り、凡例の置き場は地図（M0）の契約が受ける",
+      "隠れたタブ・timer の間引きの扱い（visibilitychange など。P4-DS4-D-THROTTLE）",
+      "DS の見本と tokens.json の古い字（clock の sample「23:15」、space-2 の usage。repo の外）",
+      "R52 の予算の数と Pi の 72 時間の並走（計画 §4.4、P4-DISPLAY-MEASURE-001）。本契約は数える物を PM へ送らない",
+      "時計未確認（P3-CK）の扱い。画面の時計の字はブラウザの時計のまま（001 AC09 (4)）。P3-CK-D-UNVERIFIED-EEW（host 側の EEW の扱い）は計画:122 の E0 が受ける",
+      "状態（ShellState）・事象（ShellEvent）・reduceShell・shellSync・placeLayers・paginateColumn の形と式",
+      "001・003・計画の本文の編集（統合担当、表 §7）",
+      "旧築（src/）と test/fixtures"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-DS4-AC01",
+        "requirement": "時計の字（time.ts・frame.ts・型、表 §1.2）: (1) clockText(epochMs: number, timeOnly: boolean) は Readonly<{ date: string; time: string; sec: string }> を返す。date は「YYYY/MM/DD」（timeOnly が真なら空の字）、time は「HH:MM」、sec は「SS」（0 埋め・24 時間制）。曜日は出さない（作者の裁定 2026-12-05 17:25「時計の秒についてですが、曜日を外してください。」）。秒の前のコロンは字に持たない（作者の裁定 2026-12-05 19:00「確かめ1はB、2と3は推奨で進めてください。」の確かめ 1 の B） (2) 日本時間は今と同じ計算（epoch ms に 32,400,000 を足して getUTC* で読む。Intl と端末の時差に依らない。P2-A9-AC10 の整形を保つ）。読めない値は { date: 「」, time: 「時刻不明」, sec: 「」 }（001 AC14 の「時刻不明」）。読めないのは、epochMs そのものか、それに 32,400,000 を足した値のどちらかが Date で表せないとき（NaN・Infinity・±8,640,000,000,000,000 ms の外。今の jst は足した後だけを確かめるので、-8,640,000,000,000,001 は足した後に Date で表せて字になる。clockText では足す前も確かめる）。日本時間の年が 0000〜9999 の外のときも読めない（年の箱は 4 つで、pad(年, 4) は 10000 年で 5 字になる。読めるのは JST 0000-01-01 00:00:00.000〔epoch -62,167,251,600,000〕から JST 9999-12-31 23:59:59.999〔epoch 253,402,268,399,999〕まで。どちらの外も Date では表せる） (3) ShellFrame の clock は { rect, date, time, sec }（p4-display-shell.types.ts:81 の行の中）。screenFrame の clock は clockText(nowMs, 時刻だけの形か) の 3 つと clockRect の矩形。時刻だけの形かは、左の列の緊急地震速報のカードが 3 枚で、かつ表示スケールが 100% のときで、今の S0 では置いた緊急地震速報のカードが 6 件か（frame.ts:126 の条件のまま。P4-DS4-D-SIX-CONDITION） (4) formatJst・formatJstTime（P4-ST-AC05）と time.ts の export の名前は変えない。time.ts の WEEKDAYS は使わない",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:367 «7c8fd5d436b5682d»",
+          "docs/specs/reconstruction-display-design.md:370 «b351875ddd3fc4bf»",
+          "docs/specs/reconstruction-display-design.md:373 «f851ab6e0b36458a»",
+          "docs/specs/reconstruction-display-design.md:190 «c3205231294c7546»",
+          "docs/specs/reconstruction-display-design.md:890 «db0fd7495564f914»",
+          "reconstruction/contracts/p4-display-shell-004-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DS4-AC02",
+        "requirement": "時計の DOM と CSS（形 B と数字の箱、表 §1.2・§2 の D-SEC-SPAN・D-DIGIT-SHIFT・D-DIGIT-DOM・D-DATE-EMPTY）: (1) index.html の #clock-time は秒の span `<span id=\"clock-sec\" class=\"fx-clock-sec\">` を 1 つ持つ（:53 の行の中）。数字の箱は main.ts が作る: 字の数字 1 字ごとに `<span class=\"fx-d\">`（中は数字 1 字の text node）を 1 つ置き、数字でない字（「/」「:」と「時刻不明」）は箱の外の text node にする。年月日と時刻の字があるとき、#clock-date の子は箱 4 つ・「/」・箱 2 つ・「/」・箱 2 つ（「YYYY/MM/DD」）、#clock-time の子は箱 2 つ・「:」・箱 2 つ・#clock-sec の順（「HH:MM」と秒）、#clock-sec の子は箱 2 つ（「SS」）。年月日が空のとき（時刻だけの形と「時刻不明」）、#clock-date は子を持たない（index.html:41 の :empty が効く。D-DATE-EMPTY）。「時刻不明」は箱に入れない（統合担当の決め、spec:881）: #clock-time の子は「時刻不明」の text node 1 つだけにし、#clock-sec を外す〔起読: 空の #clock-sec が残ると左の間 8px の分だけ字が中心から 4px 左へ寄り、spec:881 の「今の形のまま中央に出す」にならない〕。箱を作り直すのは形が変わる時だけで、毎秒は字の違う箱の text node の字だけを書く（D-DIGIT-DOM）。main.ts は #clock-date・#clock-time・#clock-sec の textContent に書かない（書くと中の箱と秒の span が消える） (2) CSS `.fx-clock-sec` は字 28px（tokens の clockText.sec → --clock-text-sec）、左の間 8px（tokens の space.s2 → --space-s2）。太さ 700・色 ink-clock・行の高さは #clock-time から受け、字の下端は inline の baseline で時分とそろう（spec:826・:859）。CSS `.fx-d` は display inline-block・幅 1ch・text-align center（DS-CSS-25、spec:926・:880）。1ch は字の大きさに従うので token を足さない（static.test.ts の「数字＋px」の禁止に当たらない） (3) 1920×1080 の 0〜5 件で、#clock-date は 30px、#clock-time は 56px、#clock-sec は 28px・左の margin 8px、#clock の上の内側 6px（年月日・時分の決まりは今のまま） (4) 画面に出る字は年月日・時分・秒の数字と「/」「:」と「時刻不明」だけ（001 AC14）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:826 «71ef8e045ffd9576»",
+          "docs/specs/reconstruction-display-design.md:859 «5af6bfc9a10663c7»",
+          "docs/specs/reconstruction-display-design.md:369 «3fdaccc244fafa73»",
+          "docs/specs/reconstruction-display-design.md:151 «dd81d38fc947f4c7»",
+          "docs/specs/reconstruction-display-design.md:392 «55e88ecce269bbfd»",
+          "docs/specs/reconstruction-display-design.md:880 «11bd6c0ca3eaecc0»",
+          "docs/specs/reconstruction-display-design.md:881 «abf43e52bb9841c5»",
+          "docs/specs/reconstruction-display-design.md:926 «5ca8fff4c2471bb0»",
+          "reconstruction/contracts/p4-display-shell-004-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DS4-AC03",
+        "requirement": "毎秒の書き換え（main.ts、表 §3、D-TICK-PATH）: (1) timer は 1 本。tick は最初に、発火した自分の登録を破棄の表から外し（今の armClock の drop() と同じ）、その後で 1000 − r + 20 ms 後へ張り直す。r は Date.now() を 1000 で割った余りを 0〜999 にそろえた値で、((now % 1000) + 1000) % 1000（JS の % は負の数で負の余りを返すので、1970 年より前の時刻では待ちが 1000ms を越えて秒の境目を 1 つ飛ばす。例: now −1,500 で 1,520ms になり −980 の発火を飛ばす。そろえると 520ms）。Date.now() は有限の値として扱い、試験で置く __now も有限の値に限る（秒の境目の 20ms 後。毎回 Date.now() から測るので遅れは溜まらない。例: 06:58:29.780 に張り直す待ちは 240ms）。張った timer は破棄の表に登録し、pagehide の teardown で外れる（001 AC11 (1)）。発火済みの登録が破棄の表に残らない (2) tick は 1 つの Date.now() から clockText(その値, 最後に描いた frame の clock の矩形の幅が LAYOUT.clock.sixW と等しいか) の date・time・sec を作る（P4-DS4-D-TIME-ONLY-READ。時刻だけの形にするかを決めるのは frame.ts の clockRect の 1 か所だけで、main.ts は選ばれた幅を読む。件数の 6 を main.ts に持たない。frame の clock の date が空かでは決めない: 0 件で時刻が読めない間も date は空なので、時刻が戻った最初の tick が時刻だけの形と読んで年月日を書かず、次の rAF まで年月日が欠ける）。frame が無い間（起動の最初の render の前）は書かない。書く前に、date を今の #clock-date の字（textContent。箱と「/」を連ねた字）と、time を今の時分の字（#clock-time の子のうち #clock-sec を除いた子の字を連ねた字。字のある形では時分の箱 4 つとコロン、「時刻不明」の形では「時刻不明」。P4-DS4-D-TIME-COMPARE）と比べる。比べる字は DOM から読み、前の tick の字を覚える状態は足さない (3) どちらも同じなら、時分と秒の箱のうち字の違う箱の text node だけを書く（件数に依らず最大 6 つ）。screenFrame・shellSync・reduceShell・clipMiddle・drawCards・drawStatus・render を呼ばず、requestAnimationFrame を呼ばない (4) date か time が違えば（分の境目、日付の変わり目、間引きや端末の休止で秒・分・日を飛ばした後の tick を含む）、年月日・時分・秒の箱に date・time・sec を一緒に書き（字の違う箱だけで最大 14 つ。形が変わる時は AC02 (1) のとおり作り直す）、そのうえで requestFrame() を呼んで今までどおり全体を描き直す（例: 12/05 07:10:12 に止まり 12/06 07:10:40 に戻った tick は、時分が同じでも年月日が違うので年月日を書いて描き直す。23:59:59 → 00:00:00 の tick は、次の rAF を待たずにその tick で年月日を翌日の字にする）。snapshot・押下・ページの切替の描き直しは今のまま (5) tick は前の tick の字・回数・時刻を使わず毎回 Date.now() から字を作る。間引きで callback が遅れても、表示はその callback を実行した時の秒になる。visibilitychange など可視性の扱いと、前の tick を覚える状態は足さない（D-THROTTLE） (6) R52: tick は layout を読む API を呼ばない（001 AC11 (3)・P4-DS-RES-03 の 0 回のまま）。再接続とページの切替の後の listener・timer・EventSource の数は最初と同じ（001 AC11 (2)、timer は 1 本） (7) 001 AC08 (2)「main.ts は screenFrame が返した値だけを描く」の例外: 毎秒の tick の時計の字は、main.ts が time.ts から import した clockText の値を描く（screenFrame と同じ関数なので字の決まりは 1 か所）。ほかに main.ts が描く値は今までどおり screenFrame の値だけ。frame.ts の export は screenFrame と shellSync のまま（P4-ST-AC05 (3)）。001 の JSON :575 には字を当てない（p4-shell-types.json:332 が引く）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-order-plan.md:71 «a4785e44d38a663e»",
+          "docs/specs/reconstruction-display-design.md:373 «f851ab6e0b36458a»",
+          "reconstruction/contracts/p4-display-shell-004-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DS4-AC04",
+        "requirement": "時刻だけの時計（tokens.ts・clockRect・DOM、表 §1.3。条件は左の列の緊急地震速報のカードが 3 枚で表示スケール 100%、今の S0 では置いた 6 件のとき。P4-DS4-D-SIX-CONDITION）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (824, 960, 272, 80)。値は tokens.ts の LAYOUT.clock（sixX 824・sixW 272）から読む（layout.ts は変えない） (2) 6 件の frame の clock は date が空、time が「HH:MM」、sec が「SS」（時刻が読めないときは AC01 (2) の { date: 「」, time: 「時刻不明」, sec: 「」 }。毎秒の tick が時刻だけの形と読むのは clock の矩形の幅が sixW のときで、date が空かでは読まない。AC03 (2)） (3) DOM: 1920×1080 の 6 件で、#clock の style は left 824px・top 960px・width 272px・height 80px。#clock-date は子を持たず表示しない（003 の P4-DS3-D-DATE-HIDE と本契約の D-DATE-EMPTY。箱が 1 つでも残ると :empty が効かない）。#clock-time の子は箱 2 つ・「:」の text node・箱 2 つ・#clock-sec の順（時分の箱の字は「HH:MM」の数字）、#clock-sec の子は箱 2 つ（字は「SS」）。#clock-time の矩形の中心の x は 960 との差 1px 未満。時刻によらず、時分の先頭の箱の左端は同じ位置（「23:59 59」と「11:11 11」で差 0.5px 未満）で、#clock-time の幅は 268px（272 − 枠 2×2）以下 (4) 左右の内側 14px は CSS に置かない（003 AC02 (4) のまま。D-SIX-PAD） (5) 表示スケール 100%（倍率 1.0）の数（ほかの段は範囲の外）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:815 «eacd5c23c3f9ffa2»",
+          "docs/specs/reconstruction-display-design.md:881 «abf43e52bb9841c5»",
+          "docs/specs/reconstruction-display-design.md:368 «83f8f98b29d9c0e8»",
+          "docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»",
+          "docs/specs/reconstruction-display-design.md:854 «004f8a3edb13b6b7»",
+          "reconstruction/contracts/p4-display-shell-004-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DS4-AC05",
+        "requirement": "右の列が上がっている間の中間の層（試験の側だけ。製品は変えない。P4-DS4-D-C1-STALE）: smoke の C1 で右の列を上げた後、戻すクリックの前に、点 (1830, 100) の document.elementsFromPoint に #cards-middle の「緊急 0」のカードがある（下がった緊急地震速報のカードが、その点で見えていて押せる。003 の P4-DS3-AC01）。今の :219 の親の id の照らしは残す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-shell-003.json",
+          "reconstruction/contracts/p4-display-shell-004-tables.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-DS4-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DS4-AC01"
+        ],
+        "behavior": "受入条件（AC01）。既存の期待を改める（表 §1.4）: frame.test.ts:27 の 001 T06 (a) を clock: { rect: rect(40, 960, 540, 80), date: 「2026/11/25」, time: 「21:34」, sec: 「00」 } に（NOW は日本時間 21:34:00）。frame.test.ts:146 の 001 T07 の it の名前を「process.env.TZ を替えても結果は変わらず、時計の年月日・時分・秒の 0 埋めが出る」に、:152 を clockText(Date.UTC(2026, 0, 4, 15, 5, 7), false) が toEqual({ date: 「2026/01/05」, time: 「00:05」, sec: 「07」 })（3 つの時差の下で同じ。日付の繰り上がりと 0 埋め）に。screen-fixture.ts:17 の作り物を date・time・sec の空の字に（型の追従で、期待ではない）。同じ it の :152 の後に 2 行: clockText(-8_640_000_000_000_001, false) が toEqual({ date: 「」, time: 「時刻不明」, sec: 「」 })（足す前が Date の範囲の外で、足した後は範囲の中に入る値。AC01 (2)）。年の境目の 1 行: clockText(-62_167_251_600_000, false) が { date: 「0000/01/01」, time: 「00:00」, sec: 「00」 }、その 1ms 前が「時刻不明」の 3 つ、clockText(253_402_268_399_999, false) が { date: 「9999/12/31」, time: 「23:59」, sec: 「59」 }、その 1ms 後が「時刻不明」の 3 つ（AC01 (2) の年 0000〜9999）。新しい it は足さない"
+      },
+      {
+        "testId": "P4-DS4-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DS4-AC02"
+        ],
+        "behavior": "受入条件（AC02、実 Chrome）。smoke.mjs:206 の T10-c5 の 1 つの check に、#clock-sec の計算した fontSize が 28px と marginLeft が 8px を足す（行の中）。DOM の形（数字の箱、「/」「:」が箱の外、#clock-sec の置き場）は 0〜5 件を T03 の (a) の check、6 件を T04 の check で見る。新しい check は足さない"
+      },
+      {
+        "testId": "P4-DS4-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DS4-AC03"
+        ],
+        "behavior": "受入条件（AC03、実 Chrome、表 §4 の T03 の手順）。数えの決まり（(ii)〜(iv) の __renders の増分を数える区間の始めと終わりに当てる）: 同じ evaluate の中で __count().frames === 0（smoke.mjs:132、予約された rAF が残っていない）を確かめてから、時計の字と __renders を一緒に取る。0 でなければ until で 2 秒まで待って取り直す。増分はその区間の始めと終わりに取った __renders の差。(i) 計器（製品は変えない）: smoke.mjs の差し替え（:54〜:57 の並び）に、main.js の `function render() {` の入口で window.__renders を 1 つ足す patch を 1 つ足す。数える包み（:108〜:134）の setTimeout の包みで、最後に張った timer の待ちの ms と、それを今すぐ実行する関数（元の clearTimeout で外し、timers から消して callback を呼ぶ）を window.__lastTimeout に置く。clearTimeout の包みで、生きていない（発火済みか外し済みの）id を外す呼びを window.__staleClears に数える。Date.now を、window.__now が数ならその値を返す形に包む（数でなければ元の Date.now）。同じ形で、main.js の clipMiddle・drawCards・drawStatus の入口と、写しの frame.js の screenFrame・shellSync、layout.js の reduceShell の入口で window.__calls[名前] を 1 足す patch を足す（写しの module だけ。字が当たらなければ throw する）。T10-b は listeners・timers・sources だけを比べるので答えは変わらない。(ii) 実時間: :179 の T10-b の後に、until で Date.now() % 60000 が 1000 以上 50000 未満になるのを待ち（返り値を check に渡す）、数えの決まりで始めを取り、100ms ごとに 35 回、時分の字（AC03 (2) と同じ取り方: #clock-time の子のうち #clock-sec を除いた子の字）と #clock-sec の字を読み、数えの決まりで終わりを取る。1 つの check で、秒の字が 3 通り以上・時分の字が 1 通り・__renders の増分 0・__count().timers が 1。(iii) 固定の時刻（(a) の前に数えの決まりで始めを取る。各段は __now を置いて __lastTimeout を実行し、数えの決まりでその段の終わり〔次の段の始め〕を取ってから字と増分を見る。固定の待ち時間は置かない。各段で __count().timers が 1）: (a) 2026-12-05 06:58:29.780 JST → 字「2026/12/05」「06:58」「29」、新しい __lastTimeout の待ちが 240ms。同じ check で DOM の形（AC02 (1)、D-TEST-ADD の候補 4）: #clock-date の子が箱 4 つ・「/」・箱 2 つ・「/」・箱 2 つ、#clock-time の子が箱 2 つ・「:」・箱 2 つ・#clock-sec、#clock-sec の子が箱 2 つ。各箱は class fx-d の span で、子は数字 1 字の text node 1 つ。「/」「:」は text node（DOM を読むだけで、layout を読む API は呼ばない） (b) 06:58:33.050（callback を 3 秒あまり遅らせた形）→ 秒「33」、時分「06:58」、__renders の増分 0。(a) の終わりを取った後に #screen へ MutationObserver（subtree・childList・attributes・characterData）を張り、(b) の終わりで集めて外す（callback は受けた記録を window の配列に足していき、終わりの evaluate で takeRecords() の分をその配列に合わせてから disconnect() する。evaluate の後の microtask で記録が callback へ渡ると observer の中の列は空になるので、takeRecords() だけでは 0 件になる）: 集めた記録は秒の箱の text node の characterData だけで、数は値の変わった箱の数（29 → 33 で 2）と同じ。childList と attributes の記録は 0（同じ形の箱を作り直す実装と、カードや状態の札を書き直す実装が落ちる）。__calls の screenFrame・shellSync・reduceShell・clipMiddle・drawCards・drawStatus の増分も 0（render を通らずに呼ぶ実装が落ちる） (c) 07:58:33.050（時分の末尾 2 桁が同じ）→ 時分「07:58」、__renders の増分 1 (d) 2026-12-06 07:58:40.000（日付だけ違う）→ 年月日「2026/12/06」、__renders の増分 1 (e) 2026-12-06 23:59:59.900 の後に 2026-12-07 00:00:00.020 → 実行した直後（同じ evaluate の中、rAF の前）に年月日「2026/12/07」・時分「00:00」・秒「00」を見て、その後に数えの決まりで終わりを取る (e2) 数字の「1」が入れ替わる段（D-TEST-ADD の候補 1）: 2026-09-30 23:59:59.900 → 2026-10-01 00:00:00.020 → 2026-10-01 00:01:00.020 を順に置いて実行し（各段は数えの決まりで終わりを取り、__renders の増分はどの段も 1）、各段の終わりの後に probe（smoke.mjs:99、__quiet の中）で #clock-date の矩形の幅と、#clock-time の先頭の箱の矩形の左端を、その時に出ている年月日・時分・秒の字と一緒に読む。3 つの段で、読んだ字が置いた時刻の字（「2026/09/30」「23:59」「59」→「2026/10/01」「00:00」「00」→「2026/10/01」「00:01」「00」）と一致し、幅の差と左端の差がどちらも 0.5px 未満（年月日の「1」が 0 個 → 2 個、時分の「1」が 0 個 → 1 個になる段。箱が無いと 3.89px・3.64px 動く、spec:881）。tick の実行（__lastTimeout）は evaluate で行い、矩形の読みだけを probe に分ける（tick ごと probe に入れると、tick が layout を読んでも T10-c の 0 回が通ってしまう） (e3) 「時刻不明」から戻る段: __now を JST 10000-01-01 00:00:00.000（epoch 253,402,268,400,000。Date で表せるが年が 9999 の外）に置いて実行し、数えの決まりで終わりを取る。#clock-date は子を持たず、#clock-time の子は「時刻不明」の text node 1 つ。次に __now を 2026-12-07 00:00:30.020 JST に置いて実行し、実行した直後（同じ evaluate の中、rAF の前）に年月日「2026/12/07」・時分「00:00」・秒「30」が出ていることを見てから、数えの決まりで終わりを取る（0 件の時計は矩形の幅が 540 で sixW と違うので、時刻だけの形と読まない。AC03 (2)・D-TIME-ONLY-READ）。__renders の増分はどちらの段も 1 (e4) 1970 年より前: __now を −1,500 に置いて実行 → 新しい __lastTimeout の待ちが 520ms（AC03 (1) の余りのそろえ）。数えの決まりで終わりを取る (f) __now を消して実行 → 実時間の字に戻る（数えの決まりの待ちに「時計の年月日・時分が読んだ時の実時間の字と一致し、秒が 2 桁」を足して 2 秒まで待つ。戻した時の描き直しが済んでから T10-c へ進む。分の境目の描き直しと重なりうるので __renders の増分は見ない）。(b)〜(f)（(e2)〜(e4) を含む）を 1 つの check に、(a) を 1 つの check にまとめる。(iv) T10-c（:180〜:182）の見る先を時分の字（(ii) と同じ取り方）に改める。数えの決まりで始めの時分と __renders を取り、65 秒まで until で待つ条件を「時分が始めと違う・__renders の増分がちょうど 1・__count().frames === 0」の 3 つを同じ evaluate で見る形にする（分の境目で全体を 1 回描き直した）。1 つの check で見る。名前は「T10-c 分の変わり目で時分の字が変わり、全体を 1 回描き直す」。:183〜:184 の layout を読む API の呼び 0（R52）はそのまま通る。(v) smoke の最後（(f) の press の check の後）に、__staleClears を 0 に戻し、window へ pagehide を dispatch して、__count().timers が 0、__staleClears が 0（teardown が外した timer は未発火の 1 本だけで、発火済みの登録が残っていない）を 1 つの check で見る（AC03 (1)）"
+      },
+      {
+        "testId": "P4-DS4-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DS4-AC04"
+        ],
+        "behavior": "受入条件（AC04）。既存の期待を改める（表 §1.4）: layers.test.ts:26 の it の名前を「clockRect は 0〜5 件で左 40、6 件で下の中央（824、幅 272）」に、:28 を rect(824, 960, 272, 80) に。frame.test.ts:91 の 001 T06 (l) を seven.clock が { rect: rect(824, 960, 272, 80), date: 「」, time: 「21:34」, sec: 「00」 } に。smoke.mjs の 003 T02（:244〜:250）の 853・214 を 824・272 に、:249 の #clock-time の textContent の照らしを「#clock-time の子が箱 2 つ・「:」の text node・箱 2 つ・id clock-sec・class fx-clock-sec の span の順で、時分の箱とコロンを連ねた字が /^\\d{2}:\\d{2}$/、#clock-sec の子が箱 2 つで字が /^\\d{2}$/、#clock-date の childNodes が 0」に（各箱は class fx-d の span。:250 の textContent が空・display none の照らしは残す。:244 のコメントと :247 の名前と :250 の detail の数も行の中で改める）。6 件の 2 つの時刻（D-TEST-ADD の候補 2）: :246 の 6 件の版が描かれた後、:247 の check の前に、__now を 2026-12-06 23:59:59.500 JST に置いて __lastTimeout を実行し、数えの決まりの待ち（__count().frames === 0）の後に probe で #clock-time の先頭の箱の矩形の左端と #clock-time の矩形の幅を、その時に出ている時分・秒の字と一緒に読む。__now を 2026-12-06 11:11:11.500 に置いて同じく読む。__now を消して __lastTimeout を実行し、時計の時分が実時間の字に戻り frames が 0 になるまで 2 秒まで待つ（:251 の 45 の版の前に戻す）。:247 の check に、読んだ字が「23:59」「59」と「11:11」「11」に一致し（同じ時刻を 2 回測っても通る形を落とす）、2 つの時刻で左端の差が 0.5px 未満・幅がどちらも 268 以下を足す。中心の x の 1px 未満（実時間で読む）と、:252〜:253 の 0 件へ戻る確かめはそのまま。新しい check は足さない"
+      },
+      {
+        "testId": "P4-DS4-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DS4-AC05"
+        ],
+        "behavior": "受入条件（AC05、実 Chrome）。smoke.mjs の C1 の :219（下がった「緊急 0」の親が #cards-middle）と :220（戻すクリック）の間に check を 1 つ足す: 名前「T10-c1 右の列が上がっている間、下がった緊急地震速報のカードが押す点に見える」、evaluate で document.elementsFromPoint(1830, 100) のどれかが closest(\"#cards-middle .card\") で、そのカードの字が「緊急 0」で始まる。elementsFromPoint は数える包み（smoke.mjs:123〜:131）の外で、T10-c の数え（:161〜:184）の後なので probe は要らない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O11 の参照"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。p4-shell-types.json が引く screen のコードと試験の行の字と番号が変わっていないこと（表 §7.3）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "screen の DOM の型検査と dist"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/screen/",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/",
+        "stage": "implementation",
+        "purpose": "触る所の試験"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（P1-T04 の export の数え）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/screen/",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/",
+        "stage": "implementation",
+        "purpose": "frame.ts の module の割りの使い回しと CARD_SOURCES の差し替えを使う試験を順を変えて回す（AGENTS.md）"
+      },
+      {
+        "command": "node reconstruction/test/screen/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "001 の T10 と本契約の T02〜T05（実 Chrome。T03 と T10-c で 70 秒ほど待つ）。統合担当が開発機で走らせる（子の sandbox は listen できない）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: decisionBranches の 21 件（全部確定。P4-DS4-D-SIX-PAD・P4-DS4-D-FRAME-COUNT は統合担当の決め 2026-12-05 23:12、P4-DS4-D-DIGIT-SHIFT は作者の裁定 2026-12-06 05:34・06:17、P4-DS4-D-DATE-EMPTY・DIGIT-DOM・TIME-COMPARE・NUMBERS・SIX-CONDITION・TEST-ADD・C1-STALE・TIME-ONLY-READ の 8 件は統合担当の決め 2026-12-06 夜）と表 §2・§3・§4 を読む。baseOid は統合担当が発注前点検で割り当てる。git rev-parse HEAD が baseOid と一致することを確かめてから始める",
+      "最小実装: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。製品に足す物は表 §8 の 4 つ（clockText の timeOnly、#clock-sec の span と .fx-clock-sec、数字の箱と .fx-d〔main.ts が作り、字の違う箱だけを書き換える〕、tokens の space.s2・clockText.sec）だけ。毎秒の tick のための状態（年月日・時分の比べは今の DOM の箱の字で行う）・2 本目の timer・visibilitychange の listener・helper（AC02 (1) の数字の箱を作る・書き換える main.ts の関数は除く。P4-DS4-D-DIGIT-DOM）・設定・抽象・計器を製品に足さない。reduceShell・shellSync・layout.ts を変えない",
+      "最小テスト: テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに対応するかを成果物に 1 行で書く。testMapping の 5 本のほかに足さない（新しい check は T03 の (ii)・(iii) の 2 つ・(v) と T10-c の改めと T05 の 1 つ、新しい expect は T01 の 2 行〔範囲の外の 1 つと年の境目の 4 つ〕だけ。数字の箱の照らし〔T03 の (a)・(e2)、T04 の 6 件の 2 つの時刻〕は既存の check の中に入れる。ほかは表 §1.4 の既存の期待の改め）",
+      "既存の試験の期待は表 §1.4 の行のほかに変えない。変える要が出たら止めて報告する",
+      "«»: 表 §4・§7.3 の範囲だけを変え、p4-shell-types.json が引く行（time.ts:33、main.ts の 7 本、frame.ts の 7 本、tokens.ts:40・:41、types.ts、frame.test.ts:6・:17、screen-fixture.ts:6、smoke.mjs:24）の字と番号をずらさない。check-contract の結果を付ける（FAIL が出たら引く契約と行を列挙する）。行がずれる形にした場合は止めて報告する（reanchor-target.py は別の dir の同じ名の file を引く p3 の契約の行で止まる）",
+      "旧築（src/）と test/fixtures と sequences.json と manifest を変えない",
+      "配送の手順（統合担当）: (1) 表 §7.1 の原文改訂（行の中。001 の JSON :575 に当てない） (2) 計画 :114 の書き足しと、001 の JSON :466・:546・:564・001 の表 :4・:471 の «» の付け直し、001・003 と本契約の JSON の sha256 の取り直し (3) smoke.mjs を開発機で走らせ T10・003 の T02・本契約の T02〜T05 が通ること (4) Pi の画面で、6 件の時計の「HH:MM SS」が 272px の箱の中に、0〜5 件の年月日つきの時計が 540px の箱の中に収まるか、秒が毎秒替わるときと日付が変わるときに数字が横に動かないかを見る。Pi の Chromium で 1ch（Mac の実測は 56px で 42.55px・28px で 21.27px）と 272px の箱の左右の余り（Mac の実測 0.13px、DS の内側 14px を置いた箱で）を測る（Pi では測っていない、spec:881・DS-OPEN-95。1ch は書体が読めないときは代わりの書体の「0」の幅になる。表 §1.3）",
+      "配送の許し: 起草の時点で作者の字を受け取っていない（統合担当が発注前点検で書き足す）"
+    ],
+    "unresolvedQuestions": []
+  }
+}
