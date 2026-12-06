@@ -1,7 +1,7 @@
 # P4-UM-BRANCH-001 の場面と影響の表 r1（下書き）
 
 - 起草: 2026-12-07 07:3x。基点 7ab3a007e795f796fd5c824d94e5bfd60c6aab8c（main）。行番号はこの HEAD の値。
-- r1: 2026-12-07 08:09、品質レビューと契約適合レビューの指摘を当てた（通知の条件、wire の item の条件、退去の条件、保存の移り方、取消の範囲は作者の回答待ち）。
+- r1: 2026-12-07 08:09、品質レビューと契約適合レビューの指摘を当てた（通知の条件、wire の item の条件、退去の条件、保存の移り方。親番の取消の範囲は作者の裁定 A〔2026-12-07 08:00〕）。
 - 記号: 6 型 = VPZJ51・VPCJ51・VPFJ51・VMCJ53・VMCJ54・VMCJ55（family が weatherExplanation の型、local-bulletins.ts:25〜:27 の FAMILY_OF）。親番 = EventID の最初の「_」より前。枝番の報 = EventID に「_」以降の接尾がある報。全体 = EventID の全体。subject は `${operation}/${headType}/${…}`。
 - 気象庁の気象解説情報形式の解説資料の字は、判断カード `2026-12-07-U-M-枝番の下調べ.md`（repo 外）の写し。原文（manual/気象解説情報形式_解説資料.txt）は repo の外にあり、起草の子は開いていない。カードの起草の子が原文と照らして一致を確かめている（カード:137〜:143）。
 
@@ -15,7 +15,7 @@ VPFJ51 の公式サンプル 85_01_01_250630_VPFJ51 の EventID・時刻・Seria
 | 時刻 | 届いた報 | 今（subject は親番） | 改訂の後（subject は全体） |
 |---|---|---|---|
 | 10:00 | 親番 `JPTK230120`、Serial 7 | 記録 `normal/VPFJ51/JPTK230120` を作る。見える期限 13:00。通知 2 件（desktop・sound、activated） | 同じ |
-| 10:20 | 枝番 `JPTK230120_202309071020`、Serial 8 | 10:00 の記録を 10:20 の報の記録に差し替える（local-bulletins-unit.ts:462）。見える期限 13:20。10:00 の見出しは見えなくなる。見出し・区域・tags のどれかが変われば通知 2 件（updated）。10:00 の報の未配送の通知があれば、同じ subject・channel なので置き換わる（:258 の admit。通知の期限 desktop 180 秒・sound 60 秒〔:57〕の内に届いたときだけ） | 新しい記録 `normal/VPFJ51/JPTK230120_202309071020` を作る。見える期限 13:20。10:00 の記録はそのまま（期限 13:00）。通知 2 件（activated、前の記録が無いので見出しが同じでも作る、:482）。10:00 の報の未配送の通知は置き換えない（通知の期限の内なら、pending は親番の 2 件と合わせて 4 件） |
+| 10:20 | 枝番 `JPTK230120_202309071020`、Serial 8 | 10:00 の記録を 10:20 の報の記録に差し替える（local-bulletins-unit.ts:462）。見える期限 13:20。10:00 の見出しは見えなくなる。題名を含む通知の対象の事実（:196 の FACTS）が変われば通知 2 件（updated）。10:00 の報の未配送の通知があれば、同じ subject・channel なので置き換わる（:258 の admit。通知の期限 desktop 180 秒・sound 60 秒〔:57〕の内に届いたときだけ） | 新しい記録 `normal/VPFJ51/JPTK230120_202309071020` を作る。見える期限 13:20。10:00 の記録はそのまま（期限 13:00）。通知 2 件（activated、前の記録が無いので見出しが同じでも作る、:482）。10:00 の報の未配送の通知は置き換えない（通知の期限の内なら、pending は親番の 2 件と合わせて 4 件） |
 | 10:40 | 枝番 `JPTK230120_202309071040`、Serial 9 | 10:20 の記録を差し替える。記録は 1 件 | 記録が 3 件（親番・10:20・10:40）。見える期限は 13:00・13:20・13:40 |
 | 10:50 | 枝番 `JPTK230120_202309070950`（ReportDateTime 09:50、遅れて届いた） | 親番の記録（10:40 の版）より古いので stale で捨てる。端末にも出ない | 自分の subject に記録が無いので採る。見える期限 12:50。通知 2 件（activated）。端末に 1 回出る |
 | 11:00 | 10:40 の枝番の報の取消（Control/DateTime 11:00） | 親番の記録が cancelled（見えない記憶）。カードの元の記録は 0 件。取消の通知 2 件 | `…_202309071040` の記録だけが cancelled。親番と 10:20（と 10:50 の例の 09:50）の記録は自分の期限まで見える。取消の通知 2 件 |
@@ -39,10 +39,10 @@ VPFJ51 の公式サンプル 85_01_01_250630_VPFJ51 の EventID・時刻・Seria
 |---|---|---|---|
 | U-M の記録 | 同じ親番の報は 1 件の記録を差し替え合う | 親番だけの報の記録と、枝番の報ごとの記録が別に並ぶ。各記録は自分の報の ReportDateTime＋3 時間まで見え、＋36 時間で除く | local-bulletins.ts:133・:134、local-bulletins-unit.ts:221・:402・:462 |
 | 版の比べ | 親番の記録と比べ、古い枝番の報は stale | 同じ EventID の報どうしだけで比べる。別の枝番・親番より古い枝番の報も採る（§1.1 の 10:50） | local-bulletins-unit.ts:419〜:424 |
-| 通知 | 枝番の報は前の記録と見出し・区域・tags のどれかが違うときだけ、updated で作る。同じ subject の未配送の通知を置き換える | 未見の枝番の、見える期限の内の、訂正でない報は activated で作る（新しい subject で前の記録が無い）。訂正の初報は updated（:485 の `correction \|\| was`）、同じ版の再送は duplicate で通知なし（:424）、取り直し（recovery）で採った枝番の報は配送の intent を残さない（:490）。通知 ID は subject を含む（:249 の noticeId）ので親番と別の ID。前の報の未配送の通知を置き換えない（admit は同じ subject・channel だけ、:262。違いが出るのは通知の期限 desktop 180 秒・sound 60 秒〔:57〕の内に次の報が届いたときだけ） | local-bulletins-unit.ts:249・:258・:262・:424・:482・:485・:490 |
+| 通知 | 枝番の報は前の記録と比べて、題名を含む通知の対象の事実（local-bulletins-unit.ts:196 の FACTS）が変わったときだけ、updated で作る。同じ subject の未配送の通知を置き換える | 未見の枝番の、見える期限の内の、訂正でない報は activated で作る（新しい subject で前の記録が無い）。訂正の初報は updated（:485 の `correction \|\| was`）、同じ版の再送は duplicate で通知なし（:424）、取り直し（recovery）で採った枝番の報は配送の intent を残さない（:490）。通知 ID は subject を含む（:249 の noticeId）ので親番と別の ID。前の報の未配送の通知を置き換えない（admit は同じ subject・channel だけ、:262。違いが出るのは通知の期限 desktop 180 秒・sound 60 秒〔:57〕の内に次の報が届いたときだけ） | local-bulletins-unit.ts:249・:258・:262・:424・:482・:485・:490 |
 | 取消 | 枝番の報の取消も親番だけの報の取消も、親番の記録に効く | 取消の subject の記録だけに効く（§3） | local-bulletins-unit.ts:386・:444、p3-local-bulletins-unit.json:192 |
 | 新しいディスプレイの画面 | U-M のカードは 0 枚 | 0 枚のまま。カードの登録が 0 本（cards.ts:5）。spec r8 に U-M の気象解説のカードは無い（判断カード:245） | reconstruction/src/display/screen/cards.ts:5 |
-| 表示の wire の item | 見える記録ごとに 1 件（id は sha256([unit, operation, subject])）。U-M が full で配送されるときだけ | 枝番の報の見える記録ごとに item が増える。見える期限を過ぎた記録と取消の記録は item から消える（view は見える記録だけ）。snapshot の全体が 1,048,576 byte を越えて U-M の包みが summary になれば items の 3 行だけを送り、個別の item（wire.items）を送らない。今それを描く所は無い（client.ts は分野の contentRevision だけを読む） | local-bulletins-unit.ts:721、display-wire.ts:597・:601・:776〜:779・:784、client.ts:37 |
+| 表示の wire の item | 見える記録ごとに 1 件（id は sha256([unit, operation, subject])）。U-M が full で配送されるときだけ | 枝番の報の見える記録ごとに item が増える。見える期限を過ぎた記録と取消の記録は item から消える（view は見える記録だけ）。snapshot の全体が 1,048,576 byte を越え、U-M の包みが 65,536 byte を越えていて、U-M の包みが summary になれば（display-wire.ts:866〜:877） items の 3 行だけを送り、個別の item（wire.items）を送らない。今それを描く所は無い（client.ts は分野の contentRevision だけを読む） | local-bulletins-unit.ts:721、display-wire.ts:597・:601・:776〜:779・:784、client.ts:37 |
 | snapshot の分野の集計 | 記録ごとに active を 1 つ数える。transient は重大度に数えない | 数える記録が増える。重大度は変わらない（transient は none） | view-projector.ts:420・:421 |
 | 端末の受信の行 | unit が採った報だけを 1 回出す | 同じ。違いは遅れて届いた古い枝番の報（今は stale で出ない、後は採られて出る） | material.ts:381 |
 | 起動時のまとめ（止まっていた間の報の件数） | dmdata の一覧の頭を数える | 変わらない（記録ではなく一覧の頭を数える） | recovery.ts:500、format.ts:848 |
