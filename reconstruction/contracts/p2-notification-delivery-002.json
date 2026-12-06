@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "b74808bf9a397da344b65140dc9c8526e83ffb00d7f56dfc3ddcc4ff8eb1a46e",
+    "sha256": "fa6464b9b62cbceb584101e0d29868ecb69e4fa75c4578583b920e1e5f56028d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -106,6 +106,13 @@
         "source": "起草（2026-12-07）",
         "closed": "check-contract.mjs は baseOid の木に契約の file があるかを確かめるので、起草は unassigned にし、発注の時に統合担当が契約を入れた commit を付ける",
         "remaining": "なし（baseOid は AC06 の (0) で統合担当が付ける）"
+      },
+      {
+        "id": "Q-ND2-DELIVERED",
+        "status": "closed",
+        "source": "配送（2026-12-07、統合担当）",
+        "closed": "main 527d83c3（作業の branch を main 26f585ea に merge --no-ff した commit。発注前点検 9bcb4b25・実装 511dcbf4・原文の改訂と «» 7c3ae16c・レビューの条件 cde6471f）。Mac mini の reconstruction ゲート 13 段緑、契約適合の子 GO、ヘルツ thread 01a24d83 GO（1 巡目 条件付き GO の P2 1・P3 1 を AC06 (4) と AC07 の字で当てた）、CI run 47713189071 success。戻し方は git revert -m 1 527d83c3",
+        "remaining": "AC06 (4): Mac mini と Pi での C2 の取り直し（音と通知が出るので、時刻は作者が決める。作者 2026-12-07 07:06「2つの作業については、002の実行時刻についてはまた後で考えます。」）"
       }
     ],
     "operationContract": {
