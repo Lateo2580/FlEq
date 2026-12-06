@@ -28,7 +28,7 @@ const enabled = process.env.FLEQ_A7_C2 === "1";
 const target = process.env.FLEQ_A7_C2_OS;
 const evidenceDir = "reconstruction/test/notification-delivery/evidence";
 // 緊急の担い手の行（P3-FG-T05）: spawn の計測と判定を C2 と T2 で 1 つに保つため、違いはここだけに置く。reports は受理の順で、
-// 2 本目以降の EventID の先行は 1 つ前の報（同群の先行、R32）。ownerAdoption は T05 の行だけ true（受理の写しから intent を拾い、(5) を当てる）。
+// 2 本目以降の EventID の先行は 1 つ前の報（同群の先行、R32）。intent はどの行も受理の写しから拾い、ownerAdoption は (5) を当てるかだけを選ぶ（T05 の行だけ true）。
 type Emergency = Readonly<{ label: string; unit: RuntimeUnitId; group: NotificationPriorityGroup; intentKind: string;
   reports: readonly Readonly<{ inputId: string; eventId: string; offsetMs: number; envelope: (now: ClockReading) => MailboxEnvelope }>[];
   file: (os: "macos" | "linux-rpi") => string; evidenceKind: string; piDesktopIntents: number; ownerAdoption: boolean }>;
@@ -175,11 +175,10 @@ async function measure(os: "macos" | "linux-rpi", row: Emergency = c2) {
     const accept = async (report: Emergency["reports"][number]) => {
       const now = clock();
       await submit(h, report.envelope(now));
-      // T05: submit() の settle の間に先に終わった intent は owner の配列から外れるので、受理の inputDone の pendingIntents（受理の時の写し）から拾う。
-      const intents = row.ownerAdoption ? h.delivered.flatMap(({ reply }) => reply.kind === "inputDone" && reply.settlement.inputId === report.inputId
+      // submit() の settle の間に先に終わった intent は owner の配列から外れるので、どの行も受理の inputDone の pendingIntents（受理の時の写し）から拾う（P2-ND2-D-INTENTS）。
+      const intents = h.delivered.flatMap(({ reply }) => reply.kind === "inputDone" && reply.settlement.inputId === report.inputId
         ? reply.output.units.flatMap(delta => delta.unit === row.unit ? delta.pendingIntents ?? [] : []) : [])
-        .filter(item => item.source.inputId === report.inputId)
-        : h.unit(row.unit).intents.filter(item => item.source.inputId === report.inputId);
+        .filter(item => item.source.inputId === report.inputId);
       if (intents.length !== 2) failure = `${report.inputId} did not produce two ${row.intentKind} intents`;
       for (const intent of intents) generatedAt.set(intent.id, now.monotonicMs);
       accepted.push(...intents);
@@ -187,22 +186,22 @@ async function measure(os: "macos" | "linux-rpi", row: Emergency = c2) {
         createdAtMonotonicMs: now.monotonicMs, intentIds: intents.map(item => item.id) });
     };
     await new Promise<void>((resolve, reject) => {
-      // B's timer is registered against M0+10 BEFORE A/lower, never after close or A spawn.
-      for (const report of row.reports.slice(1)) timers.push(setTimeout(() => { accept(report).catch(reject); },
-        Math.max(0, foreground.monotonicMs + report.offsetMs - clock().monotonicMs)));
       timers.push(setTimeout(() => {
         (async () => {
           foregroundStarted = true;
           h.root.tick(clock());
           await h.settle();
-          // Background reservation/spawn must have completed in this dispatch.
+          // lower の 2 件は owner が予約を採った後に spawn 済みで、A を入れる時に close は未観測（spawn は tick の dispatch の中ではない、P2-ND2-D-BTIME）。
           const lower = Object.values(h.root.state.notificationChannels).filter(value => value.kind === "running");
-          const competing = lower.length === backendChannels.length && lower.every(value => value.kind === "running"
+          const competing = lower.length === backendChannels.length && lower.every(value => value.kind === "running" && value.attempt.unit === "U-W"
             && spawnAt.has(value.attempt.attemptId) && !closeAt.has(value.attempt.attemptId));
           record.lowerCloseUnobservedAtA = competing;
           if (!competing) { failure = "required lower handles were not spawned and close-unobserved at A"; resolve(); return; }
           for (const channel of lower) if (channel.kind === "running") lowerAttemptIds.add(channel.attempt.attemptId);
           record.lowerAttemptIdsAtA = [...lowerAttemptIds];
+          // B の timer は lower の確かめの後、A の受理の前に張る。lower の spawn は owner の採用の返事の後なので、M0+10 の B が先に着くと lower の予約が捨てられる（P2-ND2-D-BTIME）。
+          for (const report of row.reports.slice(1)) timers.push(setTimeout(() => { accept(report).catch(reject); },
+            Math.max(0, foreground.monotonicMs + report.offsetMs - clock().monotonicMs)));
           await accept(row.reports[0]);
         })().catch(reject);
       }, Math.max(0, foreground.monotonicMs - clock().monotonicMs)));
@@ -219,6 +218,17 @@ async function measure(os: "macos" | "linux-rpi", row: Emergency = c2) {
     record.results = results;
     if (failure != null) blocked(failure);
     Object.assign(record, judgeCompetition(results, generatedAt, spawnAt, closeAt, abortAt, lowerAttemptIds, backendChannels, row));
+    if (row.reports.length > 1) {
+      // AC07（P2-ND2）: R32 は同じ channel の先行の待ちを除くだけなので、A の close の後に着いた B も pass になる。競合（:160）が成り立ったかを clock の値で見る。
+      const bInputAt = (markers.find(item => item.kind === "generation" && item.event === row.reports[1].inputId)?.clock as ClockReading | undefined)?.monotonicMs ?? null;
+      const competitionClocks = backendChannels.map(channel => {
+        const a = results.find(item => item.attempt.unit === row.unit && item.attempt.channel === channel && item.attempt.subject.endsWith(row.reports[0].eventId));
+        return { channel, bInputAt, aCloseAt: a == null ? null : closeAt.get(a.attempt.attemptId) ?? null }; });
+      record.competitionClocks = competitionClocks;
+      // judgeCompetition が先に blocked を返した時はその理由を残す。
+      const late = competitionClocks.find(item => item.bInputAt == null || item.aCloseAt == null || !(item.bInputAt < item.aCloseAt));
+      if (late != null && record.status !== "blocked") blocked(`B did not arrive while A was running on ${late.channel}`);
+    }
     if (record.status === "blocked") blocked(String(record.reason));
     if (row.ownerAdoption) {
       // T05 (5): adapter の delivered だけを成功にしない。期限で製品が expired にした結果は、owner に採られた delivered の終端の更新が欠けて落ちる。

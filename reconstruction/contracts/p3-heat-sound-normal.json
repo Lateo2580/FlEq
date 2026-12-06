@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1fb23e5a79e63206b893973f11d81af33f8fee3d",
-    "sha256": "9bd08badc0d1ac5651c26ad552a9d8d3f7c39b74e9d4edc41209cd0e4c1f179b",
+    "sha256": "30c35f380027de77d5a11d6a3482bfacb81a7ab30859cf12fc33f7a8004c7bfd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -180,7 +180,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-final-gate.json:911 «e3c066c6a3f4c09b»",
           "reconstruction/contracts/p3-final-gate.json:953 «44dc0121e170ec11»",
-          "reconstruction/contracts/p3-final-gate.json:995 «a2c608eadb3ca5b6»"
+          "reconstruction/contracts/p3-final-gate.json:995 «2ae9f1b8559255ea»"
         ]
       },
       {

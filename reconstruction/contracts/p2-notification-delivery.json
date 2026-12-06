@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "f1f354503ceb8946464bc7c142df294d905cd5c10144b91e0fef0e4147087479",
+    "sha256": "3ba1afe59b1987835104961ad18153a50097f55af74d342b0494e800bfe9e713",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -169,7 +169,7 @@
           {
             "id": "C2",
             "evidenceKind": "人工競合・実backend計測",
-            "offsets": "offset=0msの同一dispatchでlower2件をspawnした直後、closeを採用する前にAを受理。offset=10msでBを受理。",
+            "offsets": "offset=0ms の tick で lower2件の予約を出し、owner の採用の返事の後に spawn した後（P3-EXECUTION-SPLIT-001 の後の順）、close を採用する前に A を受理。B は A の受理の直前に timer を張り、offset=10ms と今の時刻の遅い方で受理する（今の製品では A の受理の後。competition〔:160〕の B の offset=10ms は C2 ではこの順で読む。P2-NOTIFICATION-DELIVERY-002 の P2-ND2-D-BTIME）。A が着いた時に走っている lower を上位の群の A が止め、B は同じ群の順を測る（B が停止を起こす因果は C2 の列では示さない。各 channel で B の入力が A の close より前、P2-NOTIFICATION-DELIVERY-002 の AC07）。",
             "initialState": "backgroundどおり4 pending、A受理時lowerの両handleはclose未観測。事前に完了したrunを停止競合の証拠に数えない。",
             "completion": "C1の停止/完了遅延は注入せず実closeを計測する。生成→初回spawnとabort要求→closeを別markerで記録し、生成からの総時間<=1000msを判定する。停止猶予1秒の宣言だけではPass不可。R32（2026-09-23 ご主人裁定）: 同じchannelで同群の先行緊急試行（Bに対するA）が実行中の間の待ちは1秒条件から除く。除いた待ち時間は記録する。その後続は先行試行のclose観測から初回spawnまで<=100ms（暫定）で判定する。下位試行の停止待ち・保存・queue・dispatchは従来どおり1秒に含める。根拠: 1秒条件は通常backlogへの埋没を防ぐ目標で（仕様§6.4）、macOS afplayは0.68秒のWAVでもspawnからcloseまで約1.6秒かかり、channel一件実行と同群順序の下では後続の1秒が原理的に成立しない（2026-09-23 実測）。下位の停止後に同じintentが再試行されても、停止確認は最初のabort対象試行だけで判定する。"
           },
