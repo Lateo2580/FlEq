@@ -10,7 +10,7 @@ r2（2026-12-07）: 94bcc945 のレビュー 2 本（ヘルツ thread 01a24d92 �
 - 本契約が新しく写す作者の裁定は 2 つ。判断カードは repo の外（`~/Obsidian/Liebe/Artifacts/FlEq/判断カード/`）なので evidenceRefs には入れない。
   - 作者 2026-12-07 07:06「e0-1a-text のうち2はA、7はB、他は推奨で進めてください。」（`2026-12-07-E0-1a-字で聞く問い.md`:16。採った案の字は :18〜:28 の表〔リーベの字〕、「起草で当てること」:30〜:33 はリーベの読み）
   - 作者 2026-12-07 08:00「判断を要する事項については、すべて推奨で進めてください。」（`2026-12-07-E0-1a-起草で出た問い.md`:13。問い 1 は P4-EEW-D-TRAINING-SCOPE の ★A〔:26〕、問い 2 は最終報のカードの読みの ★A〔:41〕）
-- spec・DS・契約に記録済みの作者の裁定も、その記録の file:行で引いて使う: 2026-12-06 06:29（spec:890・:892）、06:32（spec:196、判断カード 07:06 の :253 に字）、12:44 の問い 4（spec:892 の待ちの順）、2026-10-10 の P3-LIFE-D-SKEW=A（`p3-lifetime-and-eew-gate.json`）、2026-10-20 の P3-CK-D-UNVERIFIED-EEW=A（`p3-clock-check.json`）、2026-11-15 ほか spec の DS-LAYOUT の行。
+- spec・契約に記録済みの作者の裁定も、その記録の file:行で引いて使う: 2026-12-06 06:29（spec:890・:892）、06:32（spec:196、判断カード 07:06 の :253 に字）、12:44 の問い 4（spec:892 の待ちの順）、P3-LIFE-D-SKEW の「作者裁定（2026-10-10）: A」（`p3-lifetime-and-eew-gate.json` の decisionBranches）、P3-CK-D-UNVERIFIED-EEW の「作者裁定（2026-10-20 夕）: A」（`p3-clock-check.json` の decisionBranches）。
 - 2026-12-06 16:01・18:29・18:49 の作者の返事は、見本のページの控え（`~/research/fleq-display-design/p4design-canvas/prep-1206/x1-pending.md`・`lm-pending.md`、repo の外）にある。判断カードにも spec r8 にも無い（spec r8 §0 が「版 51 の後の作者の裁定は書いていない」と書く）。本契約はこれらの中身を R3・R4 の「統合担当の読み」としてだけ使い、照合を発注の前の条件にする（Q-EEW-LATER-RULINGS）。
 - 作者 08:00 の字は、図を見せていない問い（D5 の後半・D9・D12・D17・D18a）では「推奨を仮に採った。図で確かめる」と書き、発注を止める条件から外さない。
 - ほかは「統合担当の決め」か「統合担当の読み」。
@@ -66,7 +66,7 @@ base は受けた時の basis が verified なら今の `eew.ts`:539 の min(報
 | 期限（終端の current） | 消す | — | 理由は取消なら cancelled、最終報なら ended | 足さない（今の取消・最終報の受理の時と同じ数） |
 | 期限（生きている current） | 消す | — | 理由 expired（今のとおり） | 今のとおり |
 
-view の current・activeCount・subjects には終端の current を入れない（旧の画面 chrome-eew と要約の件数を今のまま保つ。P4-EEW-D-TERMINAL-CURRENT）。同じ理由で、`view-projector.ts` の eewTally は終端の current の差分で byte を 0 にする（:186 の終端の判定を :185 の byte の加算より前へ置く 2 行の入れ替え。行の数を変えない。P4-EEW-D-TALLY）。今は（:181〜:186 と :640〜:651 を開いて確かめた）終端の判定の前に current と subjects の byte を足すので、view から外した終端の current の byte が予算に残り、最初の射影で view と食い違う（`view-projector.ts`:649）。
+view の current・activeCount・subjects には終端の current を入れない（旧の画面 chrome-eew と要約の件数を今のまま保つ。P4-EEW-D-TERMINAL-CURRENT）。同じ理由で、`view-projector.ts` の eewTally は終端の current の差分で byte を 0 にする（:186 の終端の判定を :185 の byte の加算より前へ置く 2 行の入れ替え。行の数を変えない。P4-EEW-D-TALLY）。今は終端の判定の前に current と subjects の byte を足す（:181〜:186）。今の current は `eew.ts`:465 で常に terminal false なので :186 の分岐は通らず、入れ替えは今の動きを変えない。本契約で終端の current ができると、入れ替えないままでは view から外した終端の current の byte が予算に残り、最初の射影で view の実測と食い違う（`view-projector.ts`:649）。eewTally が表示差分のどの値を受けるか（:792 の呼び出しの先）は開いていない。
 
 ## §4 カードの段と 7 件目
 
@@ -119,7 +119,7 @@ S0 の `eewSlots(count)` は件数から矩形を返す形で、列ごとの空�
 | `test/display-wire/display-wire.test.ts`:184〜:188 | 7 件目の訓練は件数だけ（仮の規則） | 07:06 の問い 8 の C で待ちに入る（件数の数は同じでありうる。コメントを改める） |
 | `test/display-wire/display-wire.test.ts`:233〜:247 | 取消で空いた段に待ちの 7 が入る | 取消のカードが段を埋めたまま。7 は 10 分後か 7 件目の段 1 で入る |
 | `test/eew-unit/eew-unit.test.ts`:397・:413・:610・:616・:1282 | 最終報・取消の直後に `state.current` が空（:616 は VXSE45 の current が無い） | 終端の current は残り、view からは外れる。行の中で「終端でない current が無い」の期待へ改める（行を足さない） |
-| `test/eew-unit/eew-unit.test.ts`:1916〜:1921 | 受理の時点の消える理由が cancelled・ended | 受理の時点では消えず、終端の current の期限で cancelled・ended |
+| `test/eew-unit/eew-unit.test.ts`:1914〜:1921 | 受理の時点の消える理由が cancelled・ended | 受理の時点では消えず、終端の current の期限で cancelled・ended |
 | `test/final-gate/oracle.test.ts`:149 | U-E の gate（retainUntil を持つ記録）だけを inactive と読む | 終端の current（terminal true）も同じ式（source の InfoType が取消なら cancelled、ほかは released）で読む。取消の current の source は取消の報なので、O01:5〜:7 の期待 inactive・cancelled と revision は変えない |
 | `test/display-wire/removal-loss.test.ts`:126〜:128 | 取消の時点の差分が expired・cancelled | 取消の時点は expired・shown。cancelled は 10 分後 |
 
@@ -137,11 +137,13 @@ S0 の `eewSlots(count)` は件数から矩形を返す形で、列ごとの空�
 | `src/view-projector/display-wire.ts`（:155〜） | 23 か所: :227・:244・:300・:471・:483・:490・:491・:501・:505・:541・:544・:567・:599・:692・:697・:703・:830・:866・:871・:875・:899・:934・:997 | p4-display-capacity・p4-display-vocab・p4-removal-loss・p4-ub-snow-branch-002・p4-uq-quake-rows・p4-uq-quake-rows-002・p4-uw-area-kind |
 | `contracts/p4-display-wire.types.ts`（:39〜） | 10 か所: :53・:77・:78・:81・:99・:100・:101・:145・:193・:248 | p4-display-capacity・p4-display-shell・p4-display-vocab・p4-uq-quake-rows・p4-uq-quake-rows-002・p4-uw-area-kind |
 | `contracts/p4-display-wire-max.mjs`（:38〜） | 6 か所: :86・:94・:112・:152・:160・:163 | p4-display-vocab・p4-display-wire・p4-uq-quake-rows・p4-uq-quake-rows-002 |
-| `src/view-projector/view-projector.ts`（:185〜:186 の行の中だけ） | 行を足さないのでずれない。:185・:186 を引く契約は無い | — |
-| `test/eew-unit/eew-unit.test.ts`（:397 ほかの行の中と末尾） | 行の中の書き換えと末尾の追加だけなのでずれない（:1488 までの 14 か所） | p3-eew-facts ほか 7 契約 |
+| `src/view-projector/view-projector.ts`（:185〜:186 の 2 行の入れ替えだけ） | 行を足さないのでずれない。:185・:186 を引く他の契約は無い | — |
+| `src/view-projector/display-vocab.ts`（:24 の行の末尾に `cancelText: 192,` を足すだけ） | 行を足さないのでずれない。:24 を引く契約は無い（:22 は p4-tsunami-multi-event が引く。:22 の字は変えない） | — |
+| `contracts/p4-display-wire-max.mjs`（:17 の行の末尾に `cancelText: 192,` を足す） | :17 を引く契約は無い | — |
+| `test/eew-unit/eew-unit.test.ts`（:397 ほかの行の中と末尾） | 行の中の書き換えと末尾の追加だけなのでずれない（:1488 までの 14 か所） | p3-eew-facts ほか 6 契約 |
 | `test/display-wire/display-wire.test.ts`（:139〜） | 2 か所: :502・:506（:139〜:248 の行の数が変わるとずれる） | p4-uq-quake-rows・p4-uq-quake-rows-002 |
 | `test/final-gate/oracle.test.ts`（:149 の行の中だけ） | 行を足さない。:149 は p3-weather-other-office が引くので «» が外れる | p3-weather-other-office |
-| 本契約 `p4-eew-display.json` | `eew.ts`:380・:462・:539・:540・:596・:602、`eew-unit.ts`:273、`display-wire.ts`:195・:221・:227・:244・:251・:252・:283・:458・:544、`p4-display-wire-max.mjs`:38、`oracle.test.ts`:149 | 実装で字の変わる行を引く。配送で本契約の «» も付け直す |
+| 本契約 `p4-eew-display.json` | `eew.ts`:380・:462・:539・:540・:596・:602、`eew-unit.ts`:273、`display-wire.ts`:195・:221・:227・:244・:251・:252・:283・:458・:544、`p4-display-wire-max.mjs`:38、`view-projector.ts`:186（入れ替えで :185 へ）、`oracle.test.ts`:149 | 実装で字の変わる行・動く行を引く。配送で本契約の «» も付け直す |
 
 `seismic-unit.ts` は変える見込みが無い（P4-EEW-D-SEISMIC-PATH）。変えるなら :244 より後の 123 か所がずれる。
 統合担当は配送の commit で、字の変わらない行の «» を `reanchor-target.py` で中身から付け直し、字の変わった行は引いている条文が今も成り立つかを 1 行ずつ見て付け直し、各契約の meta.sha256 を取り直す。数は配送の前に `check-contract.mjs` の FAIL の一覧で数え直す。
@@ -164,7 +166,7 @@ S0 の `eewSlots(count)` は件数から矩形を返す形で、列ごとの空�
 | 12 | P0 spec（docs/specs/reconstruction-p0-contracts.md）:3047（H20）、計画:393 | 最終報の後の閉じ方 | 同じ運用区分・同じ EventID の震度速報か地震情報で閉じ、来なければ最終報から 2 分（計画:393 の「E0 の凍結時」） |
 | 13 | P0 spec:1582（§8.7.1）、計画:392 | 揺れの到達時間をカードに載せない | 計画:392 の形（E0 の凍結時）。本契約は字を変えない、統合担当が配送で当てる |
 | 14 | `p4-display-wire.json` の P4-DW-D-SEVENTH-OPERATION・FREED-SLOT・NO-RETURN（仮） | 仮の規則 | 本契約の §4.2 で決めたと書く |
-| 15 | `p4-display-wire-tables.md` §1.2（EEW のカードの header の欄） | header の欄の一覧 | cancel と slot の欄、取消のカードで空・null にする欄（§3）、字の上限（cancelText 192 byte）を足す |
+| 15 | `p4-display-wire-tables.md` §1.2（カードの見出しの欄の一覧）・§1.3（文字列の上限） | 見出しの欄の一覧と字の上限 | cancel と slot の欄、取消のカードで空・null にする欄（§3）、字の上限（cancelText 192 byte）を足す |
 | 16 | `p3-lifetime-and-eew-gate.json` の P3-LIFE-SEM-01・P3-LIFE-RET-01（base＝min の式、P3-LIFE-D-SKEW=A） | base＝min(検証済み ReportDateTime, 採用時の clock.wallTimeMs) | 例外を足す: 受けた時の basis が verified でない receive の base は受けた時刻（P4-EEW-D-UNVERIFIED-LIFE）。最終報 2 分・取消 10 分も同じ base |
 | 17 | spec r9 の新しい行 | 2026-12-06 16:01（問い 1 案ア・問い 2 案イ）・18:29（ページ L の問い 1〜3）・18:49（問い 1〜3）の答え | spec r8 §0 が書いていない答えを、照合の子が原文と照らしてから書く（Q-EEW-LATER-RULINGS。本契約は R3・R4 だけ統合担当の読みとして使う） |
 | 18 | 図 `pages/kunren-1206/` | 訓練のカードを届いた順で描いた図 | 07:06 の問い 7 の B の形で描き直す（Fable の親、判断カード 07:06 の :32） |

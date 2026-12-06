@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "6ad4885c5fbff52f94f71a52f307131727cda2ae5ba88b23cefbe2d5cd235ce3",
+    "sha256": "a57e0fd5ee3d0eba70f59de3849aaa81148741040972e6d8473d838b2b6df34f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -101,7 +101,7 @@
         "provisional": "—（作者の字で決まった）",
         "status": "確定（作者の裁定 2026-12-07 07:06「e0-1a-text のうち2はA、7はB、他は推奨で進めてください。」（判断カード 2026-12-07-E0-1a-字で聞く問い.md:16、採った案の字は :18〜:28 の表〔リーベの字〕））",
         "ruling": "C",
-        "reason": "表 §2 の S8、§4.2 の段 6。P4-DW-D-SEVENTH-OPERATION=A（訓練を 6 枚に数える）のままでの答え。D5 の後半の答えで数え方が替われば聞き直す（判断カード :33）。待ちは通常を先に出す（判断カード :312 のリーベの決め）。外した訓練は戻さない（display-wire.ts:249 のまま）"
+        "reason": "表 §2 の S8、§4.2 の段 0。P4-DW-D-SEVENTH-OPERATION=A（訓練を 6 枚に数える）のままでの答え。D5 の後半の答えで数え方が替われば聞き直す（判断カード :33）。待ちは通常を先に出す（判断カード :312 のリーベの決め）。外した訓練は戻さない（display-wire.ts:249 のまま）"
       },
       {
         "id": "P4-EEW-D-RESTART",
@@ -157,10 +157,10 @@
         "A": "（図の問い）D17a: 重くなった続報の比べる相手。D17b: 左の列の続報が重くなったとき下げたカードを戻すか",
         "B": "—",
         "C": "—",
-        "recommended": "D17a: 同じ地震の前の報と比べ、震度の階級が上がったとき（幅のある予想は上の値で比べる。prep-1206/e0-d-sort.md の D17a の案）。D17b: 推奨なし",
-        "provisional": "D17a のみ上の案",
-        "status": "作者 08:00 の字で推奨を仮に採った。図で確かめる（作者 2026-12-07 08:00「判断を要する事項については、すべて推奨で進めてください。」（判断カード 2026-12-07-E0-1a-起草で出た問い.md:13）。図を作者に見せていないので発注を止める条件から外さない）。D17b は推奨が無いので未決",
-        "ruling": "仮（D17a のみ）",
+        "recommended": "D17a: 同じ地震の前の報と比べ、震度の階級が上がったとき（幅のある予想は上の値で比べる。prep-1206/e0-d-sort.md:48）。D17b: 左の列も同じに戻す（prep-1206/e0-d-sort.md:145 の ★A）",
+        "provisional": "D17a・D17b とも上の案",
+        "status": "作者 08:00 の字で推奨を仮に採った。図で確かめる（作者 2026-12-07 08:00「判断を要する事項については、すべて推奨で進めてください。」（判断カード 2026-12-07-E0-1a-起草で出た問い.md:13）。図を作者に見せていないので発注を止める条件から外さない）",
+        "ruling": "仮（D17a・D17b）",
         "reason": "2026-12-06 18:29 の作者の返事（ページ L の問い 1 の案エ）の細部。止める条文: 本契約には無い（下げたカードを戻すのは発注 1b の層）。1a の wire に重さの比べの値を足すかは、答えの後に 1b で決める"
       },
       {
@@ -334,14 +334,14 @@
       {
         "id": "P4-EEW-D-CANCEL-TEXT",
         "kind": "統合担当",
-        "A": "取消の電文の字は Headline の字、空なら Body の字。空白の整形だけで字を変えない。WIRE_LIMITS に cancelText 192 を足し、今の cutText（JSON の escape 後の UTF-8 byte）で切って cut の印を付ける（場所の文 place の 192 byte と同じ単位）",
+        "A": "取消の電文の字は Headline の字、空なら Body の字。空白の整形だけで字を変えない。display-vocab.ts の WIRE_LIMITS（:24 の行の末尾）に cancelText 192 を足し、今の cutText（JSON の escape 後の UTF-8 byte）で切って cut の印を付ける（場所の文 place の 192 byte と同じ単位）",
         "B": "Head/Title の字（通知と同じ）",
         "C": "なし",
         "recommended": "A",
         "provisional": "A",
         "status": "起草案",
         "ruling": "未（起草案。統合担当が発注前点検で確定する）",
-        "reason": "spec:903（DS-EEWS-17 の統合担当の字）。電文の本質・値・意味を変えない（P4-DW-AC09 の場所の文と同じ扱い）。単位は今の cutText の byte（ヘルツの読み: cutText(…,128) は escape 後 128 byte で切る）。予報の取消の本文「先ほどの、緊急地震速報（地震動予報）を取り消します。」は 26 字で 78 byte。AC06 の上界はこの 192 byte で数える"
+        "reason": "spec:903（DS-EEWS-17 の統合担当の字）。電文の本質・値・意味を変えない（P4-DW-AC09 の場所の文と同じ扱い）。単位は今の cutText の byte（display-vocab.ts:27〜:30 を開いて確かめた。place は :22 で 192）。予報の取消の本文「先ほどの、緊急地震速報（地震動予報）を取り消します。」は 26 字で 78 byte。AC06 の上界はこの 192 byte で数える"
       },
       {
         "id": "P4-EEW-D-SCOPE-1C",
@@ -549,13 +549,14 @@
       "reconstruction/contracts/p2-eew-unit.types.ts（:47〜:49 の EewCurrent の欄の行の中か :49 の後に cancel を足す。:37 は変えない。理由: AC01 (2) の取消の欄）",
       "reconstruction/src/view-projector/display-wire.ts（:155〜:285 の EEW の射影と wire、:440〜:482 の U-Q の射影から EventID の source を引く所、:544 の NEW_PATH_FIXED_BOUND、projectEew を呼ぶ :816 の行。計画:122 の file）",
       "reconstruction/contracts/p4-display-wire.types.ts（:39〜:45 の EewCardHeader に cancel と slot を足す。:53 は変えない。理由: AC03・AC04 の wire の欄）",
-      "reconstruction/contracts/p4-display-wire-max.mjs（:38〜:46 の eewHeader。:86 より後の引かれた行は変えない。理由: AC06）",
+      "reconstruction/contracts/p4-display-wire-max.mjs（:17 の LIMIT の行の末尾に cancelText 192、:38〜:46 の eewHeader。:86 より後の引かれた行は変えない。理由: AC06）",
       "reconstruction/src/units/seismic/seismic-unit.ts（:240〜:260、event の source を出す所だけ。計画:122 の file。変える見込みは無い、P4-EEW-D-SEISMIC-PATH）",
       "reconstruction/test/eew-unit/eew-unit.test.ts（:397・:413・:610・:616・:1282 の行の中〔表 §5〕、:1914〜:1921 の期待、file の最後に P4-EEW-T01・T02 を足す。:1488 より前に行を足さない）",
       "reconstruction/test/display-wire/display-wire.test.ts（:139〜:190・:223〜:248 の期待と P4-DW-T01 の header、file の最後に P4-EEW-T03〜T05 を足す。:21・:70・:73 の行の字を変えない）",
       "reconstruction/test/display-wire/removal-loss.test.ts（:115〜:129 の期待）",
       "reconstruction/test/final-gate/oracle.test.ts（:145〜:149 の U-E の読みの行の中。行を足さない）",
       "reconstruction/src/view-projector/view-projector.ts（:185〜:186 の 2 行の順の入れ替えだけ。行を足さない。理由: AC01 (6) の eewTally、P4-EEW-D-TALLY）",
+      "reconstruction/src/view-projector/display-vocab.ts（:24 の WIRE_LIMITS の行の末尾に cancelText: 192 を足すだけ。行を足さない、:22 の字は変えない。理由: AC06 の取消の電文の字の上限、P4-EEW-D-CANCEL-TEXT）",
       "統合担当だけ（配送の commit）: 表 §6 の他の契約と本契約の «» の付け直しと meta.sha256、表 §7 の原文の改訂。実装担当は触らない"
     ],
     "allowedGitCommands": [
@@ -785,11 +786,13 @@
       },
       {
         "id": "P4-EEW-AC06",
-        "requirement": "wire の大きさと版: display-wire.ts の WIRE_LIMITS に cancelText 192（JSON の escape 後の UTF-8 byte、今の cutText）を足す。p4-display-wire-max.mjs の eewHeader に cancel（at は今の時刻の上限、text は 192 byte いっぱいの escape の後の最長、form は small）と slot（column は right）を足して数え直し、display-wire.ts の NEW_PATH_FIXED_BOUND を script の出力の newPath の値にし、型の最大の試験（display-wire.test.ts の P4-DW-T01）が 262,144 以下で通る。版は p4-display-wire-v3 のまま（P4-EEW-D-WIRE-VERSION）。script の出力の前と後の数を成果物に書く",
+        "requirement": "wire の大きさと版: display-vocab.ts の WIRE_LIMITS に cancelText 192（JSON の escape 後の UTF-8 byte、今の cutText）を足し、p4-display-wire-max.mjs の LIMIT にも同じ値を足す。p4-display-wire-max.mjs の eewHeader に cancel（at は今の時刻の上限、text は 192 byte いっぱいの escape の後の最長、form は small）と slot（column は right）を足して数え直し、display-wire.ts の NEW_PATH_FIXED_BOUND を script の出力の newPath の値にし、型の最大の試験（display-wire.test.ts の P4-DW-T01）が 262,144 以下で通る。版は p4-display-wire-v3 のまま（P4-EEW-D-WIRE-VERSION）。script の出力の前と後の数を成果物に書く",
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-wire.ts:544 «b99b21287fc7fc2b»",
           "reconstruction/contracts/p4-display-wire-max.mjs:38 «39281b8c2193933c»",
-          "reconstruction/contracts/p4-display-wire.types.ts:100 «97acae2a45f702ce»"
+          "reconstruction/contracts/p4-display-wire.types.ts:100 «97acae2a45f702ce»",
+          "reconstruction/src/view-projector/display-vocab.ts:22 «1bcf7c6615a2f960»",
+          "reconstruction/src/view-projector/display-vocab.ts:29 «1aa70d397fa595ec»"
         ]
       },
       {
