@@ -754,7 +754,7 @@ function subjectParts(subject: string): SubjectParts | null {
     const split = rest.indexOf("/");
     return split < 0 || !validCode(rest.slice(0, split)) || !validKeyTitle(rest.slice(split + 1)) ? null : { operation, slice: "transient", headType, family };
   }
-  return validSeries(rest) ? { operation, slice: "transient", headType, family } : null;
+  return (family === "weatherExplanation" ? validEventId(rest) : validSeries(rest)) ? { operation, slice: "transient", headType, family } : null;
 }
 function reportRef(value: unknown, subject: string, parts: SubjectParts): ReportRef | null {
   const ref = readReportRef(value);

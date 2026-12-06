@@ -38,7 +38,7 @@ const LAYER_SET: readonly TornadoAreaLayer[] = ["announcement", "primary", "muni
 const SIGHTED_MARK = "【目撃情報あり】";
 
 const validOffice = (value: string): boolean => value.length <= BOUNDS.office && validName(value);
-// 系列は EventID の最初の「_」より前（P3-C13-TRANSIENT-FAMILIES=A）。
+// 系列は weatherExplanation の 6 型が EventID の全体（枝番の報は単独の情報、P4-UM-BRANCH-001）、ほかの transient が EventID の最初の「_」より前（P3-C13-TRANSIENT-FAMILIES=A）。
 const validSeries = (value: string): boolean => value.length <= BOUNDS.eventId && !value.includes("_") && validName(value);
 const validEventId = (value: string): boolean => value.length <= BOUNDS.eventId && !value.startsWith("_") && validName(value);
 const validKeyTitle = (value: string): boolean => value.length <= BOUNDS.title && validName(value);
@@ -130,7 +130,7 @@ function parseLocalBulletins(material: DecodedMaterial): ParseResult {
     if (eventId.state === "missing") return reject("identityMissing");
     if (eventId.state === "invalid" || eventId.state === "ok" && !validEventId(eventId.value)) return reject("identityInvalid");
     if (eventId.state === "ok") {
-      series = transientType == null ? eventId.value : eventId.value.split("_")[0];
+      series = transientType == null || FAMILY_OF[transientType] === "weatherExplanation" ? eventId.value : eventId.value.split("_")[0];
       subject = `${operation}/${headType}/${series}`;
     }
   }

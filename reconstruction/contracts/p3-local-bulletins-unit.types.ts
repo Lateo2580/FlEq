@@ -87,7 +87,7 @@ export type TransientFamily = "seismicText" | "earlyWeather" | "climateInfo" | "
 
 export type TransientArea = Readonly<{ code: string; name: string }>;
 
-// subject は EventID のある型が `${operation}/${headType}/${EventID の最初の「_」より前}`（接尾の有無をまたいで Serial が続くため）、VPAW51 は `${operation}/VPAW51/${TargetArea の code}/${Head/Title}`（P3-C13-VPAW51-SUBJECT=A）。
+// subject は weatherExplanation の 6 型が `${operation}/${headType}/${EventID の全体}`（枝番の報は単独の情報、P4-UM-BRANCH-001）、EventID のあるほかの型が `${operation}/${headType}/${EventID の最初の「_」より前}`、VPAW51 は `${operation}/VPAW51/${TargetArea の code}/${Head/Title}`（P3-C13-VPAW51-SUBJECT=A）。
 // active の事実は保存しない（spec:482 の「早期天候・気候・解説の永続 current」は作らない）。保存するのは evidence（受理の証拠だけ）と
 // cancelled で、encode は active を evidence として書く（P3-C13-TRANSIENT-EVIDENCE）。visibleUntil の到来で evidence になる。
 export type TransientCurrent = Common & Readonly<{ family: TransientFamily }> & (
