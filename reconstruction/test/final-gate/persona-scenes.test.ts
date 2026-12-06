@@ -566,7 +566,7 @@ describe("P4-PERSONA-WALK-TOOLS-001 order 2", () => {
     expect([factsOf(state, rows, 500), factsOf(state, rows, 500, false)]).toEqual([[{ subject, shown: true, until: 90_000, retainUntil: 90_000 }],
       [{ subject, shown: false, until: 90_000, retainUntil: 90_000 }]]);
     // capture の経路: U-E・U-T・U-Q を要約にする筋書き（P3-DC-T09 の組み立てに EEW と通常の津波 512 件を足す。実装レビュー r1 の再現）の場面で、
-    // 要約の分野の事実は subject が残り shown が全部 false。
+    // 要約の分野の事実は subject が残り shown が全部 false。この試験は実際の snapshot で三分野の要約と facts を確かめるだけなので、全 unit の checkpoint の保存を省いて CI の時間を削る。
     const t0 = jst("2026-06-26T00:00:00"), synthetic = synthesize("N1", 1, { t0Ms: t0 }), body = (item: Frame | undefined) => Buffer.from(item?.body ?? []).toString("utf8");
     const quake = body(synthetic.filter((item) => item.headType === "VXSE53").reduce((a, b) => b.body.byteLength > a.body.byteLength ? b : a));
     const forecast = body(synthetic.find((item) => item.headType === "VTSE41")).replace(/<Comments>[\s\S]*?<\/Comments>/, "");
@@ -579,7 +579,7 @@ describe("P4-PERSONA-WALK-TOOLS-001 order 2", () => {
     frame(t0 + 7 * MINUTE, "VXSE45", swap(eew, 20)), frame(t0 + 7 * MINUTE, "VTSE41", small(t0 + 7 * MINUTE, "20260626200000").replace("<Status>通常</Status>", "<Status>訓練</Status>"))]
       .sort((a, b) => a.atMs - b.atMs);
     const scenes: SceneCapture[] = [];
-    await runStage1(ready("P4-PWT-T04a", inputs, t0, t0 + 8 * MINUTE), { scenes: { times: [t0 + 7 * MINUTE], write: (scene) => scenes.push(scene) } });
+    await runStage1(ready("P4-PWT-T04a", inputs, t0, t0 + 8 * MINUTE), { prepare: async (h) => { for (const unit of runtimeUnits) h.root.checkpoint.stopSaving(unit); }, scenes: { times: [t0 + 7 * MINUTE], write: (scene) => scenes.push(scene) } });
     const summarized = Object.entries(scenes[0]?.screen?.current ?? {}).filter(([, domain]) => domain.delivery === "summary").map(([key]) => key);
     const facts = ["U-E", "U-T", "U-Q"].map((unit) => scenes[0]?.facts[unit] ?? []);
     expect([summarized, facts.map((list) => list.length > 0 && list.every((item) => !item.shown))]).toEqual([["eew", "tsunami", "earthquake"], [true, true, true]]);
