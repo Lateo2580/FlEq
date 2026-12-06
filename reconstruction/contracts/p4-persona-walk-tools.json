@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "912e951aae9835dd0bf2f44a7424e3fe920481e9",
-    "sha256": "b69a0e7c52bd40aeed5f12c1464850d6c4ac9be260d1c6e9c8e02abcecce91b5",
+    "sha256": "797736fa4455f7fda1af323f2bbd5b234f69f3264e945203135a8ae4d444444a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -392,7 +392,7 @@
           "reconstruction/src/runtime/shared-runtime.ts:220 «abf0a52943848907»",
           "reconstruction/src/runtime/composition-root.ts:2323 «ae07006c387e9d07»",
           "reconstruction/src/recovery/recovery.ts:183 «dd6dac877ebbc725»",
-          "reconstruction/contracts/p3-final-gate.json:995 «a2c608eadb3ca5b6»",
+          "reconstruction/contracts/p3-final-gate.json:995 «2ae9f1b8559255ea»",
           "reconstruction/src/runtime/composition-root.ts:2388 «d5afc2e5857ff8f6»",
           "reconstruction/src/runtime/composition-root.ts:2392 «fdccef28f957d724»"
         ]
@@ -452,7 +452,7 @@
           "reconstruction/test/disaster/runner.ts:592 «6c53688a822b368b»",
           "reconstruction/test/disaster/synth.ts:596 «7acc42be842d68fc»",
           "reconstruction/contracts/p3-final-gate.json:911 «e3c066c6a3f4c09b»",
-          "reconstruction/contracts/p3-final-gate.json:995 «a2c608eadb3ca5b6»",
+          "reconstruction/contracts/p3-final-gate.json:995 «2ae9f1b8559255ea»",
           "reconstruction/contracts/p3-disaster-capacity.json:57 «7b2074451152d8b3»",
           "reconstruction/contracts/p3-disaster-capacity.json:63 «cdaad6bc890d490c»"
         ]
