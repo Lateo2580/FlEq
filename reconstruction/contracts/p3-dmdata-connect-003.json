@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "871747c365aeecba6c47da37cddeaa852c7eb9d27b0e8393640e90d78b259083",
+    "sha256": "f7f0bd28b9b6cc4868fd8d23ca847cd6c9dd541d69730d8bb95a06c7c0857f45",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -174,7 +174,7 @@
     "allowedPaths": [
       "reconstruction/src/host/host.ts（AC02・AC05・AC06 の行の中身と、module の末尾〔:685 の後〕への code を読む関数 1 つだけ。行の決まりは AC08）",
       "reconstruction/src/host/dmdata-rest.ts（DmdataSocket の start、SocketStartResult の capacity、一覧の path、start の 409 の行の中身だけ。行の数を変えない。AC04・AC05）",
-      "reconstruction/src/cli/cli.ts（contractedClassifications の :187・:193・:196・:198 と、その 2 つの呼び手の :230〜:233・:343〜:354 の行の中身だけ。:194 は変えない。行の数を変えない。AC01・AC08）",
+      "reconstruction/src/cli/cli.ts（contractedClassifications の :187・:193・:196・:198 と、その 2 つの呼び手の :230〜:233・:343〜:354 の行の中身だけ。:194・:346 は変えない。行の数を変えない。AC01・AC08）",
       "reconstruction/contracts/p3-dmdata-connect.types.ts（:15 の行の末尾に connectionLimit?: number を並べるだけ。AC01 (4)）",
       "reconstruction/test/host/host.test.ts（:411 の socketOf に start: null を足すことと、末尾への T01・T03 の追加だけ）",
       "reconstruction/test/host/dmdata-rest.test.ts（:60・:65 の期待の改めと、末尾への T02 の追加だけ）",
@@ -381,7 +381,7 @@
       },
       {
         "id": "P3-DC3-AC08",
-        "requirement": "行の決まり: (1) host.ts は行を足すのを module の末尾（:685 の後）だけにし、ほかは行の中身だけを書き換える。中身を変える行は :29・:30（コメントと既定の 4）、:217（印の let）、:307（4409 の WARN）、:384（上限と数え）、:388（capacity）、:411（close の listener）、:418（印の読み）の見込み。:413 は変えない (2) dmdata-rest.ts と cli.ts と p3-dmdata-connect.types.ts は行の数を変えない（cli.ts は :187・:193・:196・:198・:230〜:233・:343〜:354 の中身、types.ts は :15 の中身）。cli.ts の :194（P3-DMDATA-NO-CONTRACT-001 が引く形の確かめ）は変えない。:343 の行の末尾に connectionLimit の let を並べる（:343 を引く他の契約の «» は 0） (3) 実装の後に割れる他の契約の «»（2026-12-07 に reconstruction/contracts/ と docs/specs/ を数えた）: host.ts の :384（P3-DMDATA-CONNECT-002）、:388（P3-DMDATA-NO-CONTRACT-001）、:418（002 2 件・P3-DMDATA-ENDPOINT-001・NO-CONTRACT）、cli.ts の :187・:354（NO-CONTRACT）。cli.ts の :194 は変えないので割れない。dmdata-rest.ts で中身を変える行（:13・:19・:20・:92・:101〜:104・:126）と types.ts:15 を引く他の契約の «» は 0。配送で統合担当が付け直す。ほかの FAIL は想定外として報告する (4) 試験は各 file の末尾に it を足す。既存の試験の期待を変えてよいのは AC10 の所だけ (5) 配送で AC09 の原文を改めると、その行を引く他の契約の «» 6 本（表 §3 の末尾、例 p3-dmdata-connect-002.json:385 → p3-dmdata-connect.json:332）も割れる。配送で統合担当が付け直す",
+        "requirement": "行の決まり: (1) host.ts は行を足すのを module の末尾（:685 の後）だけにし、ほかは行の中身だけを書き換える。中身を変える行は :29・:30（コメントと既定の 4）、:217（印の let）、:307（4409 の WARN）、:384（上限と数え）、:388（capacity）、:411（close の listener）、:418（印の読み）の見込み。:413 は変えない (2) dmdata-rest.ts と cli.ts と p3-dmdata-connect.types.ts は行の数を変えない（cli.ts は :187・:193・:196・:198・:230〜:233・:343〜:354 の中身、types.ts は :15 の中身）。cli.ts の :194（P3-DMDATA-NO-CONTRACT-001 が引く形の確かめ）は変えない。:343 の行の末尾に connectionLimit の let を並べる（:343 を引く他の契約の «» は 0） (3) 実装の後に割れる他の契約の «»（2026-12-07 に reconstruction/contracts/ と docs/specs/ を数えた）: host.ts の :384（P3-DMDATA-CONNECT-002）、:388（P3-DMDATA-NO-CONTRACT-001）、:418（002 2 件・P3-DMDATA-ENDPOINT-001・NO-CONTRACT）、cli.ts の :187・:354（NO-CONTRACT）。cli.ts の :194 は変えないので割れない。cli.ts の :346（一覧を待つ間の終了の要求で host を起こさない行、P3-DIAG-EXIT-FLUSH-001 の p3-diag-exit-flush.json:186 が引く）も編集してよい :343〜:354 の中にあるが変えないので割れない。dmdata-rest.ts で中身を変える行（:13・:19・:20・:92・:101〜:104・:126）と types.ts:15 を引く他の契約の «» は 0。配送で統合担当が付け直す。ほかの FAIL は想定外として報告する (4) 試験は各 file の末尾に it を足す。既存の試験の期待を変えてよいのは AC10 の所だけ (5) 配送で AC09 の原文を改めると、その行を引く他の契約の «» 6 本（表 §3 の末尾、例 p3-dmdata-connect-002.json:385 → p3-dmdata-connect.json:332）も割れる。配送で統合担当が付け直す",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts:384 «4496984067609dbc»",
           "reconstruction/src/host/host.ts:388 «1df33a7f7e37cc0e»",
@@ -391,7 +391,9 @@
           "reconstruction/contracts/p3-dmdata-endpoint.json:19 «6540ebd2638291ad»",
           "reconstruction/src/cli/cli.ts:194 «bd615a491b264560»",
           "reconstruction/src/cli/cli.ts:343 «d0e18a9d0283604a»",
-          "reconstruction/contracts/p3-dmdata-connect-002.json:385 «d544db6fc2674388»"
+          "reconstruction/contracts/p3-dmdata-connect-002.json:385 «d544db6fc2674388»",
+          "reconstruction/src/cli/cli.ts:346 «44706cc6af2d9f60»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:186 «1a77579bf80aab46»"
         ]
       },
       {
