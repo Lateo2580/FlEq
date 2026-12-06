@@ -930,15 +930,17 @@ describe("P4-UM-BRANCH-001 U-M branch reports", () => {
   const branchA = (state: LocalBulletinsUnitState) => send(state, VPFJ51, report("JPTK230120_202309071001", "2023-09-07T10:00:20+09:00", "8"));
   const branchB = (state: LocalBulletinsUnitState) => send(state, VPFJ51, report("JPTK230120_202309071002", "2023-09-07T10:00:40+09:00", "9"));
   const threeRecords = () => branchB(branchA(parent().state).state).state;
-  // 取消の Control/DateTime は retime の後に 10:00:50 へ替え、受信の時計も 10:00:50 にする。
-  const cancel = (state: LocalBulletinsUnitState, id: string, time: string) =>
-    send(state, VPFJ51, compose(eventId(id), at(time), infoType("取消"), control("2023-09-07T10:00:50+09:00")), ms("2023-09-07T10:00:50+09:00"));
+  // 取消は取り消す報の EventID・ReportDateTime・Serial を引き継ぎ、Control/DateTime は retime の後に 10:00:50 へ替え、受信の時計も 10:00:50 にする。
+  const cancel = (state: LocalBulletinsUnitState, id: string, time: string, number: string) =>
+    send(state, VPFJ51, compose(report(id, time, number), infoType("取消"), control("2023-09-07T10:00:50+09:00")), ms("2023-09-07T10:00:50+09:00"));
   const effectives = (state: LocalBulletinsUnitState) => [PARENT, BRANCH_A, BRANCH_B].map((subject) => recordOf(state, subject)?.effective);
   const pending = (state: LocalBulletinsUnitState) => state.intents.map((item) => `${item.subject} ${item.channel} ${item.transition}`).sort();
   const roundTrip = (state: LocalBulletinsUnitState) => localBulletinsUnitCodec.decode(JSON.parse(JSON.stringify(localBulletinsUnitCodec.encode(state))));
 
   it("P4-UMB-T01 acceptance / P4-UMB-AC01: a branch report after the parent is its own record and keeps the parent's pending notices", () => {
-    const step = branchA(parent().state);
+    const first = parent().state;
+    const step = branchA(first);
+    expect(recordOf(step.state, PARENT)).toEqual(recordOf(first, PARENT));
     expect(step.state.transient.map((item) => [item.subject, item.effective, item.effective === "active" ? item.visibleUntil : null])).toEqual([
       [PARENT, "active", ms("2023-09-07T13:00:00+09:00")], [BRANCH_A, "active", ms("2023-09-07T13:00:20+09:00")]]);
     expect(step.intents.map((item) => [item.channel, item.transition])).toEqual([["desktop", "activated"], ["sound", "activated"]]);
@@ -954,7 +956,7 @@ describe("P4-UM-BRANCH-001 U-M branch reports", () => {
   });
 
   it("P4-UMB-T03 acceptance / P4-UMB-AC02 (1): a branch cancel reaches only that branch's record and pending", () => {
-    const step = cancel(threeRecords(), "JPTK230120_202309071002", "2023-09-07T10:00:40+09:00");
+    const step = cancel(threeRecords(), "JPTK230120_202309071002", "2023-09-07T10:00:40+09:00", "9");
     expect(effectives(step.state)).toEqual(["active", "active", "cancelled"]);
     expect(step.intents.map((item) => [item.channel, item.transition])).toEqual([["desktop", "cancelled"], ["sound", "cancelled"]]);
     expect(pending(step.state)).toEqual([`${PARENT} desktop activated`, `${PARENT} sound activated`, `${BRANCH_A} desktop activated`,
@@ -962,8 +964,15 @@ describe("P4-UM-BRANCH-001 U-M branch reports", () => {
   });
 
   it("P4-UMB-T04 contractBoundary / P4-UMB-AC02 (2): a parent cancel reaches only the parent's record (P4-UMB-D-PARENT-CANCEL=A)", () => {
-    const step = cancel(threeRecords(), "JPTK230120", "2023-09-07T10:00:00+09:00");
+    const step = cancel(threeRecords(), "JPTK230120", "2023-09-07T10:00:00+09:00", "7");
     expect(effectives(step.state)).toEqual(["cancelled", "active", "active"]);
+    // 取消より古い枝番の記録（09:59:40、10:00:45 に遅れて届く）にも効かない。この 6 型は ReportDateTime を先に比べるので、取消を同じ親番の
+    // 全部の記録へ当てて各記録の版と比べる実装は、この記録を cancelled にする（上の場面の枝番 a・b は取消より新しく、見分けられない）。
+    const OLDER = `${PARENT}_202309070959`;
+    const withOlder = send(threeRecords(), VPFJ51, report("JPTK230120_202309070959", "2023-09-07T09:59:40+09:00", "6"), ms("2023-09-07T10:00:45+09:00")).state;
+    expect(recordOf(withOlder, OLDER)?.effective).toBe("active");
+    const olderCancel = cancel(withOlder, "JPTK230120", "2023-09-07T10:00:00+09:00", "7");
+    expect([...effectives(olderCancel.state), recordOf(olderCancel.state, OLDER)?.effective]).toEqual(["cancelled", "active", "active", "active"]);
   });
 
   it("P4-UMB-T05 contractBoundary / P4-UMB-AC03 (4)・AC04 (3): only the six weatherExplanation types keep the suffix, and each round trips", () => {
