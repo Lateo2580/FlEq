@@ -3,6 +3,7 @@
 契約の本文は `p3-dmdata-connect-003.json`。
 この file は、条文どおりに実装したときの列のたどり（§1）、実接続で確かめること（§2）、配送で統合担当が改める原文（§3）を表にしたもの。
 条文は推奨の案（P3-DC3-D-SOURCE=A・P3-DC3-D-LEGACY=A ほか）で書いている。
+統合担当の起草案の 8 本は、V1〜V8 の後に統合担当が確定する。
 
 ## 1. 自分でたどった列（起草 2026-12-07、1 巡目のレビューで改め）
 
@@ -15,8 +16,8 @@
 | L1 | 21:00:00 POST を送った後に答えが無い（結果不明）。dmdata に waiting の W（start 21:00:00、id は受け取っていない）が残りうる | 21:00:05 の試行（n=1）は一覧の Date 21:00:05 で W の経過 5 秒なので数える。数え＋1 が上限を越えれば容量で断り、10・20・40・60 秒の待ちへ。Date − start が 300 秒を越えた後の試行では W を数えずに POST | ならない。W の ticket は誰も持っていない（結果不明の答えを読んでいない）ので W は open にならない | W が 300 秒の後も dmdata の枠を使うなら、手元は 1 本少なく数える | 文書の字では POST の 409（未観測、V5）。枠を使うかは V3 |
 | L2 | 21:00:00.000 GET status=open（S は waiting）→ 21:00:00.050 S が open に移る → GET status=waiting（S は無い） | S を数えない。逆向き（両方の一覧に出る）は 1 本多く数えて容量で断り、次の試行で数え直す | ならない | 1 本少ない・多い | 少ない側は文書の字では 409（未観測、V5）。多い側は次の試行 |
 | L3 | 21:00:00 一覧に自分の前の id 21 がある → DELETE が成功 → 同じ試行で POST | id 21 を数えから外して POST（今の C2 と同じ順、本契約は変えない）。DELETE の成功は dmdata の数えに反映し終えたことを示さない | ならない（id 21 は閉じた） | dmdata が DELETE をまだ数えていなければ 1 本少ない | 文書の字では 409。旧築 `src/dmdata/rest-client.ts:661` は「他デバイスが切断される」と書く（どちらも未観測、V5・V7） |
-| L4 | 21:00:00 POST が通る（ownSocketId=40）→ WS が open → error frame の code 4409 → 同じ受信の中でもう 1 つ 4409 の error frame → close | 1 つ目で WARN dmdataConnectionCapacityExceeded を 1 行、印にその WS を覚え、terminate は今のまま。2 つ目は close の前に onFrame に届きうる（ws の terminate は TCP の socket を壊すだけで、受け取り済みの frame は receiver が後から message として渡しうる。host.ts:410 の socket === ws はまだ真）が、印がその WS なので WARN を書かない（emit と terminate は今のまま）。close で dispatchLost（start が来ていないので lostConnections は増えない）、lastFailure は capacity、timer を 1 本（scheduleReconnect の「timer があれば張らない」）。次の試行で 40 が一覧にあれば DELETE、無ければ忘れる | ならない。close の後に reconnect() が来ても timer を止めて試行を 1 本始めるだけ（P3-DC2-AC05 (c)） | なし | — |
-| L5 | 21:00:00 POST が通り WS が open → error frame は無く、close frame の code 4409 で閉じる | :411 の行に並べた close の listener が、停止中でなく socket === ws で印がその WS でないときだけ印を立て WARN を 1 行、:418 が lastFailure を capacity にする。timer を 1 本。open の前の拒否は ws が close の code を 1006 にする（ws の _closeCode の既定。close frame の code は open の後の receiver だけが書く）ので、今どおり network（V6 で handshake の答えを見る） | ならない | open の前の拒否は capacity と見分けない | — |
+| L4 | 21:00:00 POST が通る（ownSocketId=40）→ WS が open → error frame の code 4409 → 同じ受信の中でもう 1 つ 4409 の error frame → close | 1 つ目で WARN dmdataConnectionCapacityExceeded を 1 行、印にその WS を覚え、terminate は今のまま。2 つ目は close の前に onFrame に届く（§1.1 の probe: 1 回の write で届いた 2 つは 20 回中 20 回とも 2 つ目も message になった。host.ts:410 の socket === ws はまだ真）が、印がその WS なので WARN を書かない（emit と terminate は今のまま）。close で dispatchLost（start が来ていないので lostConnections は増えない）、lastFailure は capacity、timer を 1 本（scheduleReconnect の「timer があれば張らない」）。次の試行で 40 が一覧にあれば DELETE、無ければ忘れる | ならない。close の後に reconnect() が来ても timer を止めて試行を 1 本始めるだけ（P3-DC2-AC05 (c)） | なし | — |
+| L5 | 21:00:00 POST が通り WS が open → error frame は無く、close frame の code 4409 で閉じる | error frame の 4409 と close frame の 4409 が同じ受信で届いたときは、terminate の後でも close の code は 4409（§1.1 の probe で 20 回中 20 回）で、印がその WS なので close の側も WARN を書かない。error frame が無いときは、:411 の行に並べた close の listener が、停止中でなく socket === ws で印がその WS でないときだけ印を立て WARN を 1 行、:418 が lastFailure を capacity にする。timer を 1 本。open の前の拒否は ws が close の code を 1006 にする（ws の _closeCode の既定。close frame の code は open の後の receiver だけが書く）ので、今どおり network（V6 で handshake の答えを見る） | ならない | open の前の拒否は capacity と見分けない | — |
 | L6 | stop() が試行の途中に来る | 上限は起動の 1 回の契約の一覧（cli.ts）で読むので、host の試行に新しい await は無い。一覧の await の後の停止の確かめ（host.ts:370）は今のまま。cli の一覧を待つ間の終了の要求は P3-NC-AC02 (5) のまま host を起こさない | ならない | なし | — |
 | L7 | 契約 2 区分（上限 2）。旧築が 1 本、ほかの端末が 1 本 open。21:00:00 に新築を起こす | 2＋1 > 2 なので容量で断る。POST は送らず、5・10・20・40 秒、60 秒×10、その後 120 秒で試行を続ける（1 試行に一覧 2 本）。どれかが閉じれば次の試行で繋がる | ならない | なし | — |
 | L8a | 契約の一覧に有効な区分が 0 件（items が空か isValid が全部 false） | cli.ts:349・:350 で「有効な契約区分がありません。…」の Refusal、host を起こさず終了 code 1（P3-NC-AC02 (3) のまま）。timer は 0 本 | ならない | なし | — |
@@ -29,6 +30,18 @@
 | L14 | 上限 1（契約 1 区分）、ほかの端末が 1 本 open。21:00:00 に新築を起こす → 21:10:00 に作者が契約を足して枠が 2 になる | P3-DC3-D-SOURCE=A: 上限は起動の 1 回で読んだ 1 のまま。自動の繋ぎ直しも、手動の reconnect()（host.ts:649 で timer を止めて試行を始めるだけ）も、1＋1 > 1 で断り続ける。新築を起こし直すと 2 で読み直して繋がる | ならない | 少なく数える（繋げるのに繋がない） | — |
 | L15 | 上限 1（実の枠）、ほかの端末が 1 本 open。起動の契約の一覧が 403 か、connectionCounts が整数でない | P3-DC3-D-NULL-LIMIT=A: 上限を 4 で数え、1＋1 ≤ 4 で POST する | ならない | 多く数える（実の枠を越えて POST） | 文書の字では 409（未観測）。旧築のコメントのとおりなら、ほかの端末が切られる（V5） |
 
+### 1.1 ws の probe（2026-12-07、loopback、repo の ws 8.19.0、Node 26.12.1）
+
+client（ws の WebSocket）は 1 個目の message の handler の中で terminate() を呼び、close までに届いた message の数を数えた。server は ws の WebSocketServer で、connection の時に送る。各 20 回。
+
+| server の送り方 | 結果 |
+|---|---|
+| 4409 の error frame 2 つを ws の Sender.frame で作り、連結した Buffer を connection の request の socket（req.socket）に 1 回 write | 2 個が 20 回 |
+| ws.send を await なしで 2 回 | 1 個が 7〜12 回、2 個が 8〜13 回（2 回走らせた） |
+| 4409 の error frame と close frame（code 4409）を連結して 1 回 write | message 1 個・close の code 4409 が 20 回 |
+
+送り方で結果が変わるので、P3-DC3-T03 (e) は 1 回の write で送る。
+
 ## 2. 実接続で確かめること（P3-DC3-D-LIVE-PLACE の後、発注の前）
 
 確かめる順（P3-DC3-D-LIVE-PLACE の推奨 B）:
@@ -37,7 +50,8 @@ socket を作る試し（V2 の waiting の start、V3〜V7）は、旧築を止
 一覧を読んだ後に作者の別の端末が繋ぐ競合は、両方の一覧を読んでも防げない。窓の間は作者の別の端末を起こさない。
 上限に届いているアカウントで socket を作ると、旧築 `src/dmdata/rest-client.ts:661` の書く場面（他の端末の切断）になりうる。
 POST の答えと WS の届き方は別々に記録する。409 で ticket が得られず V6 に届かないなら、V6 は「未観測」と残す。
-窓を閉じる条件: 旧築を起こす前に、自分の試しの socket を全部 DELETE し、open と waiting の両方の一覧で自分の試しの socket が 0 本になったのを確かめる。消えないもの（V3・V4 の結果しだい）が残っても旧築は起こし（受信を止めたままにしない）、残った本数と、旧築が繋がったか（Pi の旧築の接続の表示）を作者に報告する。
+窓を閉じる条件: 旧築を起こす前に、自分の試しの socket を全部 DELETE し、open と waiting の両方の一覧で自分の試しの socket が 0 本になったのを確かめる。消えないもの（V3・V4 の結果しだい）が残っても旧築は起こす（受信を止めたままにしない）。
+窓の記録は 2 つに分ける。窓の完了（全部 DELETE し、両方の一覧で自分の試しの socket が 0 本、旧築を起こした時刻）と、復旧できなかった場合（残った本数と id、旧築を起こした時刻、旧築が繋ぎ直せたか〔Pi の旧築の接続の表示と一覧の open〕）。復旧できなかった場合は作者に報告する。
 V5・V7 で他の端末の socket が切られたら、その結果を添えて作者に P3-DC3-D-LEGACY を聞き、AC・試験・allowedPaths を合わせてから発注する（P3-DC3-D-ORDER）。
 
 文書の字は 2026-10-11 の調べ（子 dmdata-socket-research、公式の文書の原本の HTML、docs の lastUpdate 2026/10/8）の引用だけで、repo の中には無い。
