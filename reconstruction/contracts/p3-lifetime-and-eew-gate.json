@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "bf95b8a365fdc82ff297e0dc91fa79a2a7ea7815",
-    "sha256": "e1ae3cb9e5efd7038a91ef0b1188a7b82cf62428f7e705275bdd6ce186fb4ab3",
+    "sha256": "8a69e582183cde76dfe65e33fd97adac87d566507ff5a6ef97d72a1890dcfa5a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -434,7 +434,7 @@
           "reconstruction/src/host/host.ts:228 «2b486aba370f5fa1»",
           "reconstruction/src/host/host.ts:52 «d550290865b3dfa7»",
           "src/types.ts:576 «0ce12d8cfc86ded5»",
-          "reconstruction/contracts/p3-dmdata-connect.json:368 «86f8fbca391f7688»",
+          "reconstruction/contracts/p3-dmdata-connect.json:368 «833c08385b420406»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:50 «a9f7c76b22c3a12f»"
         ]
       }
