@@ -1,0 +1,296 @@
+{
+ "meta": {
+  "draftedFromOid": "7b94bfb192ee83b81c8eb7f9be9c1ec4989ae230",
+  "sha256": "a6b324c59e8984ac0047fa6dd2f6bdb87d23fc61023b187814b910d128402859",
+  "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+  "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+  "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+  "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+  "decisionBranches": [
+   {
+    "id": "P4-PWT5-D-FORM",
+    "kind": "統合担当",
+    "A": "新しい契約 P4-PERSONA-WALK-TOOLS-005 を立て、P4-PERSONA-WALK-TOOLS-004 の配送の後の木に積む（baseOid は 004 の配送の後に割り当てる）",
+    "B": "P4-PERSONA-WALK-TOOLS-004 に発注を足す",
+    "recommended": "A",
+    "provisional": "A",
+    "status": "起草案（統合担当）",
+    "ruling": "",
+    "reason": "004 は R2 の釜石の最大波の直しで、起草 r2 のままレビュー中。004 の AC01 (3) は「N1・N2・R2S の全報は byte で同じ」と書き、本契約は R2S の最後の報を変えるので、同じ発注に入れると 004 の受入条件を書き直すことになる。002 の配送済みの条文を書き換えない形（P4-PWT4-D-FORM と同じ）も同じ"
+   },
+   {
+    "id": "P4-PWT5-D-RULE",
+    "kind": "統合担当",
+    "question": "R2S の全解除の報に、前が津波予報の区域の行（津波注意報解除 60・LastKind 津波予報 71）が 15 行載るのを、どう直すか",
+    "A": "synth.ts :912 の R2S の put41 に、R2 の全解除（:932）と同じ絞り込み（区分が forecast の行を除いてから release）を書く。行は足さない",
+    "B": "R2 と R2S の全解除で共有する helper を足し、:912 と :932 から呼ぶ",
+    "C": "直さない（R2S は期限の試験と山の測定にだけ使う筋書きなので、60/71 の行を残す）",
+    "recommended": "A",
+    "provisional": "A",
+    "status": "起草案（統合担当）",
+    "ruling": "",
+    "reason": "A は 1 行の中身だけの直しで、R2 と同じ規則（P4-PWT2-AC03 (4)⑤）を R2S に当てる。B は helper の定義の行が増え、他の契約が «» で引く synth.ts の :936・:942・:972・:974・:1003 がずれる。絞り込みは 1 式で、2 か所に同じ式を書く重複のほうが小さい。C は公開の型にも corpus の実電文にも無い 60/71 の組（Q-PWT5-DRAFT-FACTS (3)）を合成の電文に残し、002 の AC03 の「公開の型にある形だけを作る」に反する"
+   },
+   {
+    "id": "P4-PWT5-D-TEST",
+    "kind": "統合担当",
+    "question": "どの試験で見るか",
+    "A": "配送済みの P4-PWT2-T04 の (4)⑤ の確かめ（persona-scenes.test.ts の forecastRows の 3 行）を広げる。数えるのを Kind 71 だけから「Kind か LastKind が 71」に改め、期待の配列に R2S の全解除の 0 を 1 つ足す。既存の期待の値（[true, 0] の 2 つ）は変えない",
+    "B": "disaster.test.ts の P3-DC-T02（R2S の受入）に新しい期待を足す",
+    "recommended": "A",
+    "provisional": "A",
+    "status": "起草案（統合担当）",
+    "ruling": "",
+    "reason": "全解除に津波予報の行が無いことは T04 の (4)⑤ が既に見る 1 つの振る舞いで、B は同じ振る舞いに 2 つ目の確かめを作る（AGENTS.md の最小テスト）。今の forecastRows は Kind の code だけを数えるので、60/71 の行（Kind 60）は数えられない。T04 の behavior の字（p4-persona-walk-tools2.json の T04）は「LastKind が津波予報の解除の行も無い」と書くが、試験はそれを見ていない（Q-PWT5-DRAFT-FACTS (5)）。数える式を改めるのはこの穴を塞ぐため"
+   }
+  ],
+  "questionResolutions": [
+   {
+    "id": "Q-PWT5-DRAFT-FACTS",
+    "status": "closed",
+    "source": "起草（2026-12-08 0 時台、7b94bfb1 の木 ~/dev/fleq-r2s、node v26.12.1）。使い捨ての試験 2 本と script は作業ツリーの未追跡の場所に置き、確かめた後に消した。synth.ts と persona-scenes.test.ts は一時に書き換えて試験を回し、cp で元に戻して git diff が空であることを確かめた。バックログの項目「R2S の全解除の報に津波予報の解除の行が残る（歩きの道具）」",
+    "closed": "(1) 再現: synthesize(\"R2S\", 1) の synth:R2:VTSE41（1 通、2011-03-12T18:46:00+09:00）の Forecast の行は 51 で、Kind/LastKind の組は 50/52 が 6、50/51 が 7、60/62 が 23、60/71 が 15。60/71 の区域は 120・230・340・350・360・510・521・560・570・590・601・701・712・730・740（32-39_11_11 で 71 の区域）。題名「津波予報」、見出し「大津波警報・津波警報・津波注意報を解除しました。」、WarningComment の code 0107、本文 15,061 byte (2) R2 の全解除（3/13 17:58）は 51 行がすべて 60/62 で 71 の行は 0（:932 の絞り込み）。違いは R2S の :912 が絞り込みを持たず、区分が forecast の行も release して「津波注意報解除 60・LastKind 津波予報（若干の海面変動）71」にすること（:435・:436） (3) 公開の型と corpus の実電文の全解除: 38-39_02_01（EventID 20151114055157、62 が 3 区域・71 が 7 区域）の後の 38-39_02_04（EventID に同じ 20151114055157 を含む、見出し「津波注意報を解除しました。」）は 60/62 の 3 行だけで、71 だった 7 区域（610・712・730・740・760・770・800）の行が無い。32-39_13_07 は 60/62 の 5 行だけ。corpus の dmdata の受信 rest/telegram-body-vtse41-real.xml（2026-07-28、sourceStrength unconfirmed、前の報は corpus に無い）は 60/62 の 1 行。fixture の VTSE41 の全 16 本（Forecast を持たない取消の 38-39_03_01 と synthetic_VTSE41_cancel を含めて開いた）に 60/71 の組は 0。全解除に前が津波予報の区域の行を載せないのは、同じ地震の 2 報の組（38-39_02_01→02_04）が示す形と合う (4) 写しで AC01 の直しを当てると、R2S の全解除は 36 行（50/52 が 6、50/51 が 7、60/62 が 23）、60/71 は 0、題名・見出し・WarningComment は同じ、本文は 11,314 byte。R2 の全解除は同じ（51 行 60/62、14,791 byte） (5) T04 の (4)⑤（persona-scenes.test.ts の forecastRows の 3 行、7b94bfb1 で :893〜:895）は Kind の code が 71 の行だけを数え、LastKind 71 の行を数えない。AC02 の形に広げた確かめは、元の synth.ts で [true, 0, 15] になって落ち、AC01 の直しを当てると通る（persona-scenes.test.ts は 18 passed・1 skipped） (6) runStage1 で R2S を元と直しの両方で回した: status Pass、山（全 unit の保存の byte の合計の最大）は 23,519 byte・2011-03-11T15:12 JST で同じ（全解除の 3/12 18:46 より前）、U-T の limits（bytes 26,112・forecasts 1・observations と stations の各値と時点）は同じ、期待 4 件は ok。digest は f5331b91… から 16bbf593… に変わる。reconstruction/test/disaster/disaster.test.ts は直しの写しで 12 passed・2 skipped (7) R2S を使う所: disaster.test.ts の P3-DC-T02（期限の格子で観測が expired）、pi-measure-blocked.test.ts の P3-PMB-T01（山）、pi-measure の 1 段目（山）。ペルソナ歩きは R2S を歩かない（persona-scenes.test.ts と p4-persona-walk-tools3.json に R2S は 0 件、003 の AC02 (4) が歩くのは W1 の 3 日・N1・N2・R2）。前の R2S の digest f5331b91 を記録した所は repo に 0 件（git grep） (8) «» の重なり: 本契約が変える synth.ts の :911・:912 と、近くの :900〜:933 を引く契約は 0。004 は synth.ts の :475〜:525 の 6 行の中身だけを変えて行を足さないので、:911・:912 は動かない。004 は persona-scenes.test.ts の :856〜:870 に行を足してよい（004 の allowedPaths）ので、T04 の (4)⑤ の 3 行は 004 の配送で下へずれうる。004 の AC04 は p4-persona-walk-tools2.json の :273・:332 の中身を書き換える。p4-persona-walk-tools2.json を «» で引くのは 004 だけ（:51・:273・:332。reconstruction と docs を git grep）で、本契約の AC04 (1)(2) が :273・:332 の中身をもう一度変えると 004 の «» が外れる（AC04 (5)）。persona-scenes.test.ts の :870 より後を «» で引く契約は 0。未配送の 003 は persona-scenes.test.ts の中の削除と末尾の describe の追加を持つ（003 の allowedPaths）ので、本契約は persona-scenes.test.ts を行で引かない。003 は synth.ts を変えない (9) 003 の AC02 (4)（p4-persona-walk-tools3.json）が歩くのは W1 の 3 日・N1・N2・R2 で、R2S は入らない",
+    "remaining": "既存の試験は persona-scenes.test.ts と disaster.test.ts の 2 file だけを写しで回した。全 reconstruction 試験と shuffle は実装の後のゲートで回す。004 の配送の後の木での行の位置は、本契約の発注前点検で確かめる"
+   }
+  ],
+  "operationContract": {
+   "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+   "rule": "運用区分の扱いを変えない。本契約は検証の道具（reconstruction/test の下の合成器と試験）だけを直し、受信・判定・通知・保存・描画の製品の挙動を変えない"
+  }
+ },
+ "contract": {
+  "contractId": "P4-PERSONA-WALK-TOOLS-005",
+  "mode": "implementation",
+  "objective": "災害の日の runner の小さい筋書き R2S（2011-03-11 の津波の 28 時間後の全解除）の合成の VTSE41 に、前が津波予報の区域の行（津波注意報解除 60・LastKind 津波予報 71）が 15 行載る。R2 の全解除と同じく、全部の解除の報には前が津波予報の区域の行を載せない（P4-PWT2-AC03 (4)⑤ の規則を R2S にも当てる）。配送済みの P4-PWT2-T04 の (4)⑤ の確かめを、LastKind 71 の行と R2S の全解除まで広げる。製品のコードは変えない",
+  "baseOid": "unassigned",
+  "cleanTreeRequired": true,
+  "readPaths": [
+   "AGENTS.md",
+   "reconstruction/contracts/p4-persona-walk-tools5.json",
+   "reconstruction/contracts/p4-persona-walk-tools4.json",
+   "reconstruction/contracts/p4-persona-walk-tools3.json",
+   "reconstruction/contracts/p4-persona-walk-tools2.json",
+   "reconstruction/test/disaster/synth.ts",
+   "reconstruction/test/disaster/scenario.ts",
+   "reconstruction/test/disaster/disaster.test.ts",
+   "reconstruction/test/final-gate/persona-scenes.test.ts",
+   "test/fixtures/**"
+  ],
+  "allowedPaths": [
+   "reconstruction/test/disaster/synth.ts（:911 の R2S のコメントと :912 の R2S の put41 の 2 行の中身だけ。行を足さず消さない。AC01）",
+   "reconstruction/test/final-gate/persona-scenes.test.ts（P4-PWT2-T04 の (4)⑤ のコメント・forecastRows・その expect の 3 行の中身だけ。7b94bfb1 では :893〜:895 で、004・003 の配送でずれうるので中身で探す。行を足さず消さない。AC02）"
+  ],
+  "allowedGitCommands": [
+   "git status --porcelain",
+   "git rev-parse HEAD",
+   "git cat-file -e <oid>:reconstruction/contracts/p4-persona-walk-tools5.json",
+   "git diff --binary --no-ext-diff -- <allowed_paths>",
+   "git diff --check -- <allowed_paths>",
+   "git show <required-path-or-object>",
+   "git ls-files <required-path>"
+  ],
+  "moduleIds": [
+   "B02",
+   "B12"
+  ],
+  "integrationContractIds": [],
+  "dependsOnContractIds": [
+   "P4-PERSONA-WALK-TOOLS-004",
+   "P4-PERSONA-WALK-TOOLS-002",
+   "P3-DISASTER-CAPACITY-001"
+  ],
+  "publicTypes": [
+   "reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiForecastArea"
+  ],
+  "publicFunctions": [
+   "使う口（変えない）: synthesize（synth.ts）、readScenario（scenario.ts）、runStage1（runner.ts）",
+   "変える口: なし（synth.ts の export、reconstruction/src の export・型・関数は足さない・変えない）"
+  ],
+  "allowedDependencies": [
+   "既存の依存だけ。package.json・package-lock.json を変えない"
+  ],
+  "fixtureIds": [
+   "test__fixtures__32-39_11_11_250206_VTSE41",
+   "test__fixtures__32-39_13_07_250206_VTSE41",
+   "test__fixtures__38-39_02_01_250206_VTSE41",
+   "test__fixtures__38-39_02_04_250206_VTSE41",
+   "test__fixtures__rest__telegram-body-vtse41-real"
+  ],
+  "sequenceIds": [
+   "O09"
+  ],
+  "expectedDecisions": [],
+  "expectationEvidence": [],
+  "semanticDeadlines": [],
+  "deliveryDeadlines": [],
+  "retentionLimits": [],
+  "resourceLimits": [],
+  "workDeadline": null,
+  "persistenceUnits": [],
+  "persistedFields": [
+   "なし（製品の保存を変えない）"
+  ],
+  "nonPersistedFields": [
+   "なし"
+  ],
+  "outOfScope": [
+   "reconstruction/src（製品の読み・表示は変えない）",
+   "R2・N1・N2 の合成の報（R2 の全解除は既に :932 で同じ規則。N 系は津波予報の区分を持たない、P4-PWT2-AC03 (4)⑤）",
+   "R2S の全解除の 50/52（6 行）・50/51（7 行）の組。公開の型の全解除は 60/62 だけで、警報解除 50 に LastKind 52・51 を書く公開の型は無い（synthetic_VTSE41_e01_released は LastKind を持たない）。R2S は引き下げを経ずに 28 時間後に全部を解除する筋書きなので、この組は R2S の筋書きの形から来る。直すなら筋書き（引き下げの報を足す）を変える別の契約にする",
+   "R2S の報の件数・時刻・headType（変えない）",
+   "実電文の値の書き換え（公開サンプルはそのまま流す）"
+  ],
+  "acceptanceChecks": [
+   {
+    "id": "P4-PWT5-AC01",
+    "requirement": "R2S の全解除の行（P4-PWT5-D-RULE=A〔起草案〕）: (1) synth.ts の R2S の put41（:912）を、R2 の全解除（:932）と同じく、区分が forecast の行を除いてから release した行で組む（[...listed.values()].filter((row) => row.grade !== \"forecast\").map(release)）。:911 のコメントに、R2 の全解除と同じ規則で前が津波予報の区域の行を載せないこと（P4-PWT2-AC03 (4)⑤）を書き足す (2) R2S の synth:R2:VTSE41 の Forecast は 36 行（50/52 が 6、50/51 が 7、60/62 が 23）になり、Kind か LastKind が 71 の行は 0。題名「津波予報」、見出し「大津波警報・津波警報・津波注意報を解除しました。」、WarningComment（code 0107）は変わらない（Q-PWT5-DRAFT-FACTS (1)(4)） (3) 変わる報は R2S の synth:R2:VTSE41 の 1 通だけ（15,061 → 11,314 byte）。R2S の公開サンプルの 7 通、R2・N1・N2 の全報は byte で同じ (4) 行の決まり: synth.ts は :911・:912 の 2 行の中身だけを書き換え、行を足さず消さない（他の契約が synth.ts の :936・:942・:972・:974・:1003 を «» で引く）。無いと壊れる振る舞い: R2S の全解除が、公開の型にも corpus の実電文にも無い「津波注意報解除 60・LastKind 津波予報 71」の組を 15 行流し、002 の AC03 の「公開の型にある形だけを作る」と (4)⑤ の規則が R2 と R2S で食い違う",
+    "evidenceRefs": [
+     "reconstruction/test/disaster/synth.ts:406 «743a42643b08e605»",
+     "reconstruction/test/disaster/synth.ts:426 «768d58c003713bd6»",
+     "reconstruction/test/disaster/synth.ts:435 «9ffb6b05958dd929»",
+     "reconstruction/test/disaster/synth.ts:436 «a6bbdb488022564d»",
+     "reconstruction/test/disaster/synth.ts:911 «b72551579e7c317a»",
+     "reconstruction/test/disaster/synth.ts:912 «92473541026de059»",
+     "reconstruction/test/disaster/synth.ts:931 «a059e08d743f9732»",
+     "reconstruction/test/disaster/synth.ts:932 «95eca28d9a8c1eb6»",
+     "test/fixtures/38-39_02_01_250206_VTSE41.xml:14 «cc46a59565376c1e»",
+     "test/fixtures/38-39_02_01_250206_VTSE41.xml:118 «8351333c70f33338»",
+     "test/fixtures/38-39_02_04_250206_VTSE41.xml:14 «75b906567663c10b»",
+     "test/fixtures/38-39_02_04_250206_VTSE41.xml:20 «7ec9ff9721703baf»",
+     "test/fixtures/38-39_02_04_250206_VTSE41.xml:66 «1f6b22c26344f78d»",
+     "test/fixtures/32-39_13_07_250206_VTSE41.xml:99 «b73f6308d439beea»",
+     "test/fixtures/rest/telegram-body-vtse41-real.xml:34 «7ae0918516519368»",
+     "reconstruction/contracts/p4-persona-walk-tools2.json"
+    ]
+   },
+   {
+    "id": "P4-PWT5-AC02",
+    "requirement": "確かめ（P4-PWT5-D-TEST=A〔起草案〕）。persona-scenes.test.ts の P4-PWT2-T04 の (4)⑤ の 3 行（コメント・forecastRows・expect。7b94bfb1 では :893〜:895）を次に改める: (1) forecastRows は、報の中の Kind か LastKind の code が 71 の要素を数える（今は kinds の Kind の code だけを数え、60/71 の行を数えない。Q-PWT5-DRAFT-FACTS (5)） (2) expect の配列に、synthesize(\"R2S\", 1) の synth:R2:VTSE41（1 通）の forecastRows を 3 つ目に足し、期待を [true, 0, 0] にする。前の 2 つ（R2 の 3/12 20:20 が 0 より多い・R2 の 3/13 17:58 が 0）の期待の値は変えない (3) 直す前の synth.ts では [true, 0, 15] で落ちる（起草で写しに当てて確かめた） (4) コメントを、R2 と R2S の全解除に Kind 71 の行も LastKind 71 の行も無いことを見る字に改める",
+    "evidenceRefs": [
+     "reconstruction/test/final-gate/persona-scenes.test.ts",
+     "reconstruction/test/disaster/scenario.ts:173 «122a487c890c0ae4»"
+    ]
+   },
+   {
+    "id": "P4-PWT5-AC03",
+    "requirement": "変わらないもの: (1) R2S の報の件数・時刻・headType と、scenario.ts の R2S の期待例 4 件（期限の格子で VTSE51・VTSE52 が expired） (2) runStage1 の R2S の山（23,519 byte・2011-03-11T15:12 JST）と U-T の limits の値と時点（山も limits の最大も全解除より前。Q-PWT5-DRAFT-FACTS (6)）。起草で回したのは runStage1 の R2S と disaster.test.ts で、P3-PMB-T01（pi-measure-blocked.test.ts）は実装の後のゲートで回す。peak.json は digest を載せるので、その欄は (4) のとおり変わる。p4-display-capacity-tables.md の R2・R2S・N1・N2 の行の最大は N2 の値で、R2S の全解除は小さくなるだけなので変わらない (3) P4-PWT-T06 の (atMs, headType) の hash と r2End の期待（R2 だけを見る）は変わらない (4) R2S の digest（scenario.ts の digestOf）は全解除の本文が変わるので変わる（f5331b91… → 16bbf593…）。前の R2S の digest を記録した所は repo に無く、AC09 の formal の run とペルソナ歩きは R2S を流さない（Q-PWT5-DRAFT-FACTS (7)）ので、取り直す run は無い",
+    "evidenceRefs": [
+     "reconstruction/test/disaster/disaster.test.ts:100 «2a68a4c3c8dd0217»",
+     "reconstruction/test/disaster/runner.ts:449 «e47e618be152df2f»",
+     "reconstruction/contracts/p4-display-capacity-tables.md:61 «fb92750e4f64140d»",
+     "reconstruction/contracts/p4-persona-walk-tools3.json"
+    ]
+   },
+   {
+    "id": "P4-PWT5-AC04",
+    "requirement": "配送で統合担当が当てる原文の改訂と «»（実装担当は他の契約の本文を編集しない）: (1) p4-persona-walk-tools2.json の P4-PWT2-AC03 の (4)⑤ の「載せない形ではこの期待は変わらない」の直後に「R2S（28 時間後の全解除）にも同じ規則を当てる（P4-PERSONA-WALK-TOOLS-005）。」を書き足す (2) 同じ file の P4-PWT2-T04 の behavior の「3/13 17:58 の VTSE41 に Kind 71 の行も LastKind が津波予報の解除の行も無い」の直後に「（R2S の全解除の VTSE41 も同じ。P4-PERSONA-WALK-TOOLS-005 の AC02）」を書き足す (3) (1)(2) の行は 004 の AC04 も中身を書き換える行（7b94bfb1 では :273・:332）なので、004 の改訂を当てた後の字に、行を足さず消さずに書き足し、p4-persona-walk-tools2.json の meta.sha256 を取り直す。本契約は 004・003 の配送で中身か行の位置が変わる所（p4-persona-walk-tools2.json の 2 行、persona-scenes.test.ts、p4-persona-walk-tools4.json）を «» で引かない。004・003 の配送で本契約の «» が外れないため (4) 本契約の evidenceRefs の synth.ts の :911・:912 は実装で字が変わるので、配送の木で中身を読んでから付け直す (5) (1)(2) の書き足しで、004 の evidenceRefs の p4-persona-walk-tools2.json の :273・:332 の «»（004 の AC02・AC04）が外れる。同じ commit で、統合担当が改めた後の 2 行の中身から 004 の «» を付け直し、p4-persona-walk-tools4.json の meta.sha256 を取り直す（reanchor-target.py は行がずれた «» だけを追い、中身が変わった行は追わない） (6) (4)(5) のほかの契約の synth.ts・persona-scenes.test.ts・p4-persona-walk-tools2.json の «» は動かない想定で、check-contract.mjs の FAIL が (4)(5) の外に出たら止める",
+    "evidenceRefs": [
+     "reconstruction/contracts/p4-persona-walk-tools2.json",
+     "reconstruction/contracts/p4-persona-walk-tools4.json"
+    ]
+   },
+   {
+    "id": "P4-PWT5-AC05",
+    "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 仕組みは足さない（新しい関数・型・設定・export を作らない。:912 の式に絞り込みを 1 つ足すだけ） (2) 新しい it は足さない。P4-PWT2-T04 の (4)⑤ の確かめを広げる（P4-PWT5-D-TEST=A〔起草案〕）",
+    "evidenceRefs": [
+     "AGENTS.md",
+     "reconstruction/test/disaster/synth.ts:912 «92473541026de059»"
+    ]
+   }
+  ],
+  "testMapping": [
+   {
+    "testId": "P4-PWT5-T01",
+    "purpose": "acceptance",
+    "referenceIds": [
+     "P4-PWT5-AC01",
+     "P4-PWT5-AC02"
+    ],
+    "behavior": "受入条件（AC01 (2)。R2S の全解除に、32-39_11_11 で津波予報だった 15 区域の行が無い。形の根拠は公開の型 38-39_02_01→38-39_02_04 で、試験はその fixture を読まない）。新しい it は足さず、persona-scenes.test.ts の P4-PWT2-T04 の (4)⑤ を AC02 のとおり広げる: Kind か LastKind が 71 の要素を数え、R2 の 3/12 20:20・R2 の 3/13 17:58・R2S の全解除で [true, 0, 0]。直す前の synth.ts では R2S が 15 で落ちる"
+   }
+  ],
+  "requiredCommands": [
+   {
+    "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+    "cwd": ".",
+    "target": "reconstruction/tsconfig.json",
+    "stage": "implementation",
+    "purpose": "src と契約の型検査と dist の生成（vitest より先）"
+   },
+   {
+    "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+    "cwd": ".",
+    "target": "reconstruction/tsconfig.test.json",
+    "stage": "implementation",
+    "purpose": "synth.ts と persona-scenes.test.ts の型検査"
+   },
+   {
+    "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+    "cwd": ".",
+    "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+    "stage": "implementation",
+    "purpose": "reconstruction の型検査の一式"
+   },
+   {
+    "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+    "cwd": ".",
+    "target": "reconstruction/src/display/screen/tsconfig.json",
+    "stage": "implementation",
+    "purpose": "reconstruction の型検査の一式"
+   },
+   {
+    "command": "XDG_CONFIG_HOME=<一時 dir> ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+    "cwd": ".",
+    "target": "reconstruction/test/",
+    "stage": "implementation",
+    "purpose": "全 reconstruction 試験（P4-PWT2-T04、P4-PWT-T06、P3-DC-T02、P3-PMB-T01、scenario.ts の期待例）"
+   },
+   {
+    "command": "XDG_CONFIG_HOME=<一時 dir> ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/final-gate/persona-scenes.test.ts reconstruction/test/disaster/disaster.test.ts",
+    "cwd": ".",
+    "target": "reconstruction/test/final-gate/・reconstruction/test/disaster/",
+    "stage": "implementation",
+    "purpose": "順序を変えても緑（synth.ts は module の cache を持つ）"
+   },
+   {
+    "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+    "cwd": ".",
+    "target": "reconstruction/tools/corpus/manifest.json",
+    "stage": "contract",
+    "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+   },
+   {
+    "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+    "cwd": ".",
+    "target": "reconstruction/tools/corpus/sequences.json",
+    "stage": "contract",
+    "purpose": "sequences の検査（本契約は変えない）"
+   },
+   {
+    "command": "node reconstruction/contracts/check-contract.mjs",
+    "cwd": ".",
+    "target": "reconstruction/contracts/*.json",
+    "stage": "contract",
+    "purpose": "全契約。実装の後に FAIL になってよいのは本契約の evidenceRefs の synth.ts :911・:912 だけ（配送で付け直す、AC04 (4)）。配送で AC04 (1)(2) を当てた後は、004 の p4-persona-walk-tools2.json :273・:332 の «» も外れ、同じ commit で付け直す（AC04 (5)）。それ以外の FAIL は想定外として報告する"
+   },
+   {
+    "command": "git diff --check -- <allowed_paths>",
+    "cwd": ".",
+    "target": "allowedPaths",
+    "stage": "implementation",
+    "purpose": "空白の誤り"
+   }
+  ],
+  "artifactRequirements": [
+   "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+   "足した仕組みは無い（AC05 (1)）ことの確認",
+   "変更した試験ごとに対応を 1 行（P4-PWT2-T04 の (4)⑤ の広げた確かめは受入条件〔P4-PWT5-T01〕）。既存の期待の値は変えない。直す前の synth.ts で広げた確かめが [true, 0, 15] で落ちることを、写しで確かめて報告する",
+   "git diff --stat で、synth.ts と persona-scenes.test.ts の行の数が変わらないこと",
+   "synthesize の出力を直す前の synth.ts と比べ、変わった報が R2S の synth:R2:VTSE41 の 1 通だけで、R2・N1・N2（t0 は 2026-06-26T00:00:00+09:00）の全報が byte で同じことを報告する（AC01 (3)）",
+   "runStage1 の R2S の山と U-T の limits が直す前と同じことを報告する（AC03 (2)）",
+   "試験は設定を隔離する（XDG_CONFIG_HOME を一時の dir へ）",
+   "残存リスク: R2S の全解除の 50/52・50/51 の組は公開の型に無いまま（outOfScope、R2S の筋書きの形から来る）"
+  ],
+  "unresolvedQuestions": []
+ }
+}
