@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "9fcb51c5a072b7719f146f4b4c2506830d21ddb3833e076e16a82e3d76c6835e",
+    "sha256": "6126cb6a5bd4148a9a185213d782e522837929c6b36ab66609019b5025da9ec4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -81,8 +81,8 @@
         "B": "今の結果を完全に保つ。終了の要求の後でも、今その時期・その signal で出ていた認証の失敗の字と code 1、止まっていた間の情報の帯、再取得の失敗の行を出す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（作者に聞く）",
-        "ruling": "",
+        "status": "裁定済み（2026-12-08 07:13、作者）",
+        "ruling": "作者裁定A（2026-12-08 07:13、ご主人「Aでお願いします。」、判断カード 2026-12-07-起動中の停止の後に出る行.md）、推奨どおり",
         "reason": "この分岐は「終了の要求の後に、停止で中断・省略した処理の結果を出すか」の族全体（ヘルツ r0 の P2・r1 の残り、契約適合の子の P2）。今と変わる場面: (a) 認証: API キーを無効にされた Pi で、21:00:01.000 に最初の試行の socket の一覧（host.ts:368）を待つ間に ssh が切れて SIGHUP が届き、21:00:01.200 に一覧が 401 を返す。今は CLI が印を付けるだけで、一覧の断り（dmdata-rest.ts:81）が :372・:364 で authRejected になり、:581〜:583 の reject → cli.ts:364 の「dmdata の認証に失敗しました。APIキーを確かめてください」で code 1。A では SIGHUP の時に stop() が走り、:370 が断りより先に \"stopped\" を返し、:585〜:587 → cli.ts:367・:378 で停止の要約の code（正常なら 0）になり、字は出ない。時期 (ii)（startRuntime の間）の要求では 3 つの signal とも、今は一覧が 401 を返して同じ字と code 1、A は REST を送らないので断りも来ない (b) 止まっていた間の情報の帯: telegram.earthquake・eew.forecast を購読する Pi で、21:00:00.900 に startRuntime が終わり、:564 の起動の辿り（GET /telegram）と最初の試行が始まる。21:00:01.100 に SIGHUP が届き、21:00:02.000 に辿りが終わる。今は :570 の確かめを通って :571 の showRecoveryDigest が digest を作り、端末の出力（output.ts:643〜:645）が終了の前に帯「FlEq が止まっていた間に出た情報（7 日前まで）」（format.ts:859）と分野ごとの件数を出す（全部 0 件なら出さない）。A では SIGHUP の時に walking が abort され（:516）、:570 で公開しないので帯は出ない。時期 (ii) の要求では A は辿りを始めない（:560） (c) 再取得の失敗: (b) と同じ起動で、辿りの GET /telegram が 400 を返す（recovery.ts:100 の要求）。今は帯の中に「再取得に失敗しました」（format.ts:865）が出る。A では (b) と同じく出ない。どれも今の (iii) で SIGINT・SIGTERM を受けたとき（host の once が stop() を呼ぶ）と同じ終わり方で、新しい行は出ない。推奨 A の理由: 利用者は終了を頼んでいて、認証の失敗は次に起こしたときに出る。止まっていた間の情報は次の起動の辿りがもう一度数える。B は今の結果を完全に保つ場合の説明で、そのためには (ii) で止めた後に一覧と辿りの REST を送る必要があり、本契約の目的（止めた後に REST を出さない）と逆になる。(iii) の SIGHUP だけで保つには、辿りの abort と :570 の公開の止めを SIGHUP のときだけ外し、:370・:387 の確かめの前に断りを読む形にし、要求の signal の種類を host へ渡して SIGINT・SIGTERM の今の動きと分ける必要があり、条文と試験が増える。B の一部だけを取る別の案として「送信済みの要求の 401・403 を、3 つの signal とも停止より先に読む（:370・:387 の確かめの前に authRejected を返す）」なら、新しい REST も signal の種類も要らない。ただし (iii) の SIGINT・SIGTERM の今の終わり方（字なし）を認証の失敗の字に変え、(ii) の認証の失敗と (b)(c) の帯は今と同じく出ない。provisional は今の字を保つ側が原則だが、完全に保つ実装は目的と逆で重さも大きいので、推奨側 A を provisional にした"
       }
     ],
