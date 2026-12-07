@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
+    "sha256": "30230c9aa1e2169bb3d7b568bd28addac230b8055d14704761793a893a10a823",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-UMQ-D-FORM",
+        "kind": "統合担当",
+        "A": "新しい契約 P4-UM-QUERY-001 を立てる。配送済みの P4-QUAKE-COMMENTARY-TEXT-001 の条文は書き換えず、要る改訂は本契約の AC02 に列挙して、本契約の配送の commit で統合担当が当てる",
+        "B": "P4-QUAKE-COMMENTARY-TEXT-001 に【発注 2】を足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "reason": "P3-NC2-D-FORM と同じ理由。P4-QUAKE-COMMENTARY-TEXT-001 は配送済み（baseOid 8229589f、実装 c4c6768f・直し ebe4e67a、2026-12-07 19:39 に main へ。バックログの P4-QCT の項）で、配送済みの baseOid と記録に unassigned の条文を混ぜない"
+      },
+      {
+        "id": "P4-UMQ-D-FIX",
+        "kind": "統合担当",
+        "A": "組ごとに復号を試し、名前か値が復号できない組はその組だけを飛ばす（P4-UMQ-D-HASH の「#」の扱いと合わせて AC01）",
+        "B": "直さない。記録して閉じる（本文を引く client はまだ無く、手で作った URL だけで起きる）",
+        "C": "名前か値が復号できない組が 1 つでもあれば 400 にする（今の id の後ろの「&a%zz=1」と、id の前の「x=%E0&」の 200 も 400 になる）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "reason": "P3-BT-AC01 (2) が挙げる 400 の条件（欄の欠け・重複、streamId・part・id・revision の形、URL の長さ）に、id 以外の引数の名前は無い。U-V・U-N の経路は同じ要求に引数の順に依らず 200 を返す（起草の実走、Q-UMQ-PROBE (2)）のに、U-M だけが id の前に名前の復号できない組があると 400 になり、同じ組を id の後ろに置けば 200 になる。B はこの順の依存を残す。C は P3-BT-AC01 (2) に無い 400 の条件を足し、U-M の答えを U-V・U-N の答えと違えたうえ、今 200 の要求を 400 に変える。A は :298 の行の中の式だけで済む"
+      },
+      {
+        "id": "P4-UMQ-D-HASH",
+        "kind": "統合担当",
+        "A": "request.url を最初の「#」の前で切ってから、「?」の後ろを「&」で分ける（url.split(\"#\")[0] に当たる処理）",
+        "B": "「#」を含む要求は 400 にする",
+        "C": "URL を解析し直した search（new URL(url, \"http://localhost\").search）から組を取る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "reason": "Node の server は「#」より後ろも request.url に入れ、URLSearchParams は「#」より後ろを読まない（Q-UMQ-PROBE (4)）。組ごとに飛ばすだけで切らないと、不正な UTF-8 の id の組を飛ばした後に「#」より後ろの id の組が一致し、置換文字の入った id が owner に届く（Q-UMQ-PROBE (3)）。B は今 200 の「#frag」付きの要求を 400 に変え、P3-BT-AC01 (2) に無い条件を足す。A と C は本物の server で 15 本とも同じ答え（Q-UMQ-PROBE (5)）で、書く量も同じ。C は URLSearchParams と同じ範囲を作りで保つが、detailQuery（:280）で解析した URL を同じ要求の中でもう 1 回解析する。A は文字列を切るだけで、request.url と URLSearchParams の範囲のずれが「#」だけという前提に立つ（起草で確かめたのは「#」と、Node が TAB・LF・DEL を断ること）。依頼の下調べで当てた形が A なので A を推す。前提を置きたくなければ C"
+      },
+      {
+        "id": "P4-UMQ-D-RULE-HOME",
+        "kind": "統合担当",
+        "A": "配送の commit で、P4-QCT-AC05 の (2) に U-M の id の厳密な照合が本契約の AC01 にあることを 1 句書き足す（AC02 (3)）",
+        "B": "P4-QCT-AC05 は改めず、厳密な照合の決まりは本契約の AC01 にだけ置く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "reason": "U-M の id を元のクエリの厳密な復号でも照らす決まりは、直しの commit ebe4e67a（ヘルツのレビューの P2-1 を当てた）で足したもので、今はどの契約の条文にも無い（p4-quake-commentary-text.json に「厳密」「置換文字」「不正な UTF-8」「decodeURIComponent」は 0 件、「復号」は T03 の behavior の 1 件だけ）。あるのはコードのコメント（:298）と試験（bulletin-text-api.test.ts の :354〜:364）だけ。A なら U-M の経路の条文から決まりを辿れる。p4-quake-commentary-text.json の行を «» で引く契約は 0 本で、:448 の付け直しで sha256 はどのみち取り直すので、A で増える手間は 1 句だけ"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-UMQ-PROBE",
+        "status": "closed",
+        "source": "2026-12-07 夜の起草（最後の実走は date で 22:34）、272c6374 の木、Node v26.12.1。tsc で作った reconstruction/dist の http-sse.js（今の形）と、その写しの strictQuery の式だけを A（組ごとの try ＋最初の「#」の前で切る）・C（URL の search から組を取る）・組ごとの try だけ（切らない）に替えた 3 つの写しを、どれも本物の startDisplayServer として起こし、偽の detail を渡して http.get で要求を送った（写しと script は消した）。指摘の出どころはヘルツ thread 01a24f4d（qct の直しの再レビュー、2026-12-07 16:21 JST の GO）の P3「後でよい・確信度 高」で、原文は開いていない。字は依頼文と、バックログ FlEq-やりたいことリスト.md の :331「後でよい P3（http-sse.ts:298 の引数名の順序依存）」からの写し",
+        "closed": "(1) 今の dist（U-M の path、id は normal%2FVXSE56%2F20200512162800、ほかの欄は正しい）の 12 本: id の前に「%ZZ=x&」「%E0%A4%A=1&」「a%zz&」を置くと 400 {\"kind\":\"error\",\"reason\":\"invalidRequest\",\"revision\":null} で偽の detail に渡らない。飾りの無い要求、id の前の「x=%E0&」（値だけ不正）、id の後ろの「&a%zz=1」、末尾の「#frag」は 200。id が a%E3%81・a%ED%A0%80・a%FF なら 400、a%EF%BF%BDb なら 200。id を normal%2FVXSE56%2Fa%FF にして revision の後ろに「#&id=normal%2FVXSE56%2Fa%EF%BF%BD」を置くと 400。strictQuery は 1 つの try の中で some を回すので、id より前の組の名前の decodeURIComponent が URIError を投げると全体が false になる。値だけ不正な組は名前が「id」と一致しないので、&& の右の値の復号まで進まない (2) U-V・U-N の path（id は normal%2FVYSE50%2Fabc）: どちらも id の前の「%ZZ=x&」「%E0%A4%A=1&」「a%zz&」「x=%E0&」が 200 で、id は normal/VYSE50/abc のまま渡る（strictQuery を通らない） (3) 組ごとの try だけの写し（「#」で切らない）: (1) の最後の要求が 200 になり、偽の detail に id normal/VXSE56/a\\ufffd が渡った (4) Node の http server は request.url に「#」より後ろを入れる（別の最小の server に http.get で /a?b=1#&id=x を送ると、request.url はそのまま来た）。request-target に TAB・LF・DEL を入れた要求は Node が 400 Bad Request で断り、handler に来ない (5) A の写し: (1) の 12 本のうち、id の前の 3 種の不正な名前が 200 に変わり、偽の detail に normal/VXSE56/20200512162800 が渡る。ほかの 9 本は今の dist と同じ答え。(2) の U-V・U-N の要求も同じく 200。C の写しも 15 本すべて A と同じ答え",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-UMQ-REFS",
+        "status": "closed",
+        "source": "2026-12-07 の起草（272c6374 の木。reconstruction/contracts・docs/specs を git grep）",
+        "closed": "(1) http-sse.ts:298 を «» で引くのは p4-quake-commentary-text.json:448（P4-QCT-AC05）の 1 本で、本契約が足すと 2 本。:297 と :311 も同じ AC05 が引く（:447・:449）。:299 より後の行を引く «» は :311 から :413 まで 24 本あるので、行の数は変えない (2) strictQuery を呼ぶのは :311 の 1 か所（git grep で 2 行、定義の :298 と :311） (3) p4-quake-commentary-text.json の行を «» で引く契約は 0 本（:54 の「p3-local-bulletins-unit.json:67」は地の文） (4) bulletin-text-api.test.ts の行を «» で引く契約は 0 本（p3-owner-stop-notice.json:119 の地の文は execution-split.test.ts）。file は 497 行で、末尾に describe を足しても既存の行は動かない (5) http-sse.ts:280 の行は :42 と同じ中身で «» が一意にならないので、本契約は :277 と :281 を引く",
+        "remaining": "なし"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。id の頭の運用区分（normal・training・test）の形は QUAKE_TEXT_SUBJECT のままで、照合は運用区分に依らない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-UM-QUERY-001",
+    "mode": "implementation",
+    "objective": "U-M の本文の経路（/api/display/domains/U-M/detail）で、id より前に名前の復号できない引数（例「%ZZ=x」）があっても、正しい要求を 200 で owner へ渡す（今は 400 invalidRequest）。U-V・U-N の経路と同じく、答えが引数の並びに依らなくなる。不正な UTF-8 の id を 400 で止める守り（ebe4e67a）は弱めず、「#」より後ろに置いた引数でその守りを越えられないようにする。画面の見た目は変わらない（本文を引く client はまだ無い）",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p4-um-query.json",
+      "reconstruction/contracts/p4-quake-commentary-text.json",
+      "reconstruction/contracts/p3-bulletin-text-api.json",
+      "reconstruction/contracts/p3-bulletin-text-api.types.ts",
+      "reconstruction/src/http-sse/http-sse.ts",
+      "reconstruction/test/bulletin-text/bulletin-text-api.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/http-sse/http-sse.ts（:298 の行の中の strictQuery の式と、その行の末尾のコメントだけ。BULLETIN_SUBJECT と QUAKE_TEXT_SUBJECT の字は変えない。行を足さず消さない。:311 を含むほかの行は 1 byte も変えない。AC01）",
+      "reconstruction/test/bulletin-text/bulletin-text-api.test.ts（file の末尾への T01〜T03 の追加だけ。既存の行は変えない）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-um-query.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B11"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-BULLETIN-TEXT-API-001",
+      "P4-QUAKE-COMMENTARY-TEXT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-bulletin-text-api.types.ts#BulletinTextRequest"
+    ],
+    "publicFunctions": [
+      "口は変えない（startDisplayServer の options、U-M の本文の経路の要求と答えの形のまま）。strictQuery は module の中の関数で、引数と戻りの型を変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。新しい npm 依存は足さず、package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__74_02_04_200512_VXSE56"
+    ],
+    "sequenceIds": [
+      "O11"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "U-V・U-N の本文の経路（strictQuery を通らない。答えは 1 byte も変えない）",
+      "parseBulletinText（:311）、detailQuery（:277〜:282）、serveDetail、経路の分け、bulletinRevision、誤りの本文、状態 code、期限、数え",
+      "U-F・U-W の詳細の経路（parseDetail・parseWeatherDetail）",
+      "本文を引く client（P4-QUAKE-COMMENTARY-TEXT-001 の outOfScope のまま。新しい画面は SSE しか開かない）",
+      "画面の見た目・通知・端末の出力（どれも変わらない）",
+      "旧築（src/）・test/fixtures・manifest・sequences.json・spec の本文"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-UMQ-AC01",
+        "requirement": "U-M の本文の経路の id の照合（strictQuery、http-sse.ts:298。呼ぶのは parseBulletinText の :311 の U-M の分岐の 1 か所。P4-UMQ-D-FIX=A・P4-UMQ-D-HASH=A）: (1) 照らす組は URLSearchParams が読むのと同じ範囲にする: request.url の最初の「#」の前までを取り（「#」が無ければ全部）、その中の最初の「?」の後ろを「&」で分けた各組。「#」より後ろの組は照らさない (2) 各組の名前と値を、組ごとに「+」を空白に替えてから decodeURIComponent で復号する。名前か値のどちらかが復号できない組は、その組だけを飛ばして次の組へ進む（今は 1 つの try が全体を false にする） (3) 名前が「id」に、値が URLSearchParams の id（parseBulletinText が one(\"id\") で取った値）に一致する組が 1 つでもあれば通す。無ければ今どおり 400 invalidRequest で owner へ渡さない (4) 守りは弱めない: 不正な UTF-8 の id（a%E3%81・a%ED%A0%80・a%FF。URLSearchParams が置換文字に変える）は 400 で owner へ渡さず、正しく符号化した置換文字の id（normal/VXSE56/a\\ufffdb）は 200 で渡る。P4-QCT-T03 (b) の期待（bulletin-text-api.test.ts の :354〜:364）は変えない (5) 答えの表（U-M の path、id は normal%2FVXSE56%2F20200512162800、ほかの欄は正しい。Q-UMQ-PROBE）: id の前に「%E0%A4%A=1&」「a%zz&」「%ZZ=x&」→ 今 400、直した後は 200 で owner に渡る id は normal/VXSE56/20200512162800。id の前に「x=%E0&」→ 今も後も 200。id の後ろに「&a%zz=1」→ 今も後も 200。id を normal%2FVXSE56%2Fa%FF にして revision の後ろに「#&id=normal%2FVXSE56%2Fa%EF%BF%BD」→ 今も後も 400 で owner に渡らない（(2) だけで (1) を欠くと 200 になり、id normal/VXSE56/a\\ufffd が owner に届く）。正しい要求の末尾に「#frag」→ 今も後も 200 (6) 計算量: 1 要求に組の数に比例する走査 1 回（request.url は :278 で 1,024 byte まで）。全件×全件の走査はしない (7) 形: :298 の行の中の strictQuery の式と行末のコメントだけを変え、行の数を変えない（:299 より後の行を «» で引く契約がある、Q-UMQ-REFS (1)）。:311 は 1 byte も変えない。U-V・U-N は strictQuery を通らないので答えが変わらない (8) 行末のコメントは「なぜ」の字に改める: 組ごとに飛ばすのは名前の復号できない未知の引数で答えが変わらないため、「#」で切るのは URLSearchParams が読まない組で照らさないため",
+        "evidenceRefs": [
+          "reconstruction/src/http-sse/http-sse.ts:298 «87551fe9cb6df678»",
+          "reconstruction/src/http-sse/http-sse.ts:311 «4a64131ec1010c97»",
+          "reconstruction/src/http-sse/http-sse.ts:297 «50fac03ac091b199»",
+          "reconstruction/src/http-sse/http-sse.ts:277 «0d21dfd466370606»",
+          "reconstruction/src/http-sse/http-sse.ts:281 «b2219eadc9f3d6dc»",
+          "reconstruction/test/bulletin-text/bulletin-text-api.test.ts:339 «f0033b8a8c73255e»",
+          "reconstruction/test/bulletin-text/bulletin-text-api.test.ts:355 «ee855b60fe4d1aad»",
+          "reconstruction/test/bulletin-text/bulletin-text-api.test.ts:356 «4ddfdf24d0150b46»",
+          "reconstruction/test/bulletin-text/bulletin-text-api.test.ts:362 «761882da1ec7a46c»",
+          "reconstruction/contracts/p3-bulletin-text-api.json:311 «03e7b1ae2dcc35dd»",
+          "reconstruction/contracts/p4-quake-commentary-text.json"
+        ]
+      },
+      {
+        "id": "P4-UMQ-AC02",
+        "requirement": "配送で統合担当が当てる改訂と «» の付け直し（実装担当は契約の file を編集しない）: (1) 実装の後の check-contract の FAIL は、:298 の行の中身が変わることによる 2 本だけの想定: p4-quake-commentary-text.json:448（P4-QCT-AC05 の evidenceRefs の「reconstruction/src/http-sse/http-sse.ts:298 «87551fe9cb6df678»」）と、本契約の P4-UMQ-AC01 の同じ ref（本契約で :298 を引くのは AC01 だけ）。ほかの FAIL は想定外として実装担当が報告する (2) この 2 本は行の中身が変わるので、reanchor-target.py（行の番号を付け直す道具で、中身の変わった行の «» は直せない）でなく手で、新しい :298 の中身の «» に替える（行の番号は :298 のまま） (3) P4-UMQ-D-RULE-HOME=A: p4-quake-commentary-text.json の P4-QCT-AC05 の requirement の (2) の「:296 のコメントは U-M も読める字に行の中で改める。」の後に「U-M の id は元のクエリを組ごとに厳密に復号して URLSearchParams の値と照らす（不正な UTF-8 の id を 400 にする守り。直しの commit ebe4e67a で足し、照らす範囲と組の飛ばし方は P4-UM-QUERY-001 の P4-UMQ-AC01）。」を書き足す。行の中の書き換えで行を足さない。p4-quake-commentary-text.json の行を «» で引く契約は 0 本なので、付け直しは無い（Q-UMQ-REFS (3)） (4) 改めた 2 つの契約（p4-quake-commentary-text.json と本契約）の meta.sha256 を取り直す (5) 改めない行と理由: p3-bulletin-text-api.json の P3-BT-AC01（:311）。(2) の 400 の条件と (3) の「id と revision は URLSearchParams が復号した後の値で確かめる」は本契約の後も合う（本契約は U-M の経路にだけ照合を 1 つ重ねる。照らす値は URLSearchParams の値のまま）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-bulletin-text-api.json:311 «03e7b1ae2dcc35dd»",
+          "reconstruction/contracts/p4-quake-commentary-text.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-UMQ-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-UMQ-AC01"
+        ],
+        "behavior": "実不具合の再発防止（ヘルツ thread 01a24f4d の P3、2026-12-07）。bulletin-text-api.test.ts の末尾に新しい describe を置き、P4-QCT-T03 (b)（:339〜:365）の形で、fake と server（:80〜:88）で startDisplayServer に偽の detail を渡す。U-M の path で、正しい streamId・part・id（QUAKE_ID を encodeURIComponent した字）・revision の前に「%ZZ=x&」「%E0%A4%A=1&」「a%zz&」の組を 1 つずつ置いた 3 本の要求が、どれも 200 で、偽の detail に { streamId, detail: { unit: \"U-M\", part: \"text\", id: QUAKE_ID, revision } } が 3 回渡る（今の木では 3 本とも 400 で落ちる）"
+      },
+      {
+        "testId": "P4-UMQ-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-UMQ-AC01"
+        ],
+        "behavior": "契約の境界（AC01 (1)）。T01 と同じ形で: (a) id を normal%2FVXSE56%2Fa%FF にし、revision の後ろに「#&id=normal%2FVXSE56%2Fa%EF%BF%BD」を置いた要求は 400 {\"kind\":\"error\",\"reason\":\"invalidRequest\",\"revision\":null} で、偽の detail に渡らない (b) 正しい要求の末尾に「#frag」を置いた要求は 200 で渡る。(a) は組ごとに飛ばすだけで「#」で切らない実装を落とし（Q-UMQ-PROBE (3) で 200）、(b) は「#」を含む要求を断る実装（P4-UMQ-D-HASH の B）を落とす。どちらも今の木では通る（本物の server で確かめた、Q-UMQ-PROBE (1)。Node の http.get は path の「#」より後ろも送る、(4)）"
+      },
+      {
+        "testId": "P4-UMQ-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-UMQ-AC01"
+        ],
+        "behavior": "契約の境界（AC01 (2)）。T01 と同じ形で、id の前に値だけが復号できない組「x=%E0&」を置いた要求は 200 で、偽の detail に id QUAKE_ID が渡る。不正な組が 1 つでもあれば断る実装（P4-UMQ-D-FIX の C）を落とす。今の木でも通る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash の検査（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequences の検査（本契約は変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約の検査。実装の後に FAIL になるのは AC02 (1) の 2 本だけの想定で、配送で統合担当が付け直す。ほかの FAIL は想定外として報告する"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と型の検査、dist の生成（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "新築の試験の全件（bulletin-text-api.test.ts の P3-BT・P4-QCT の試験を含む）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      },
+      {
+        "command": "npm run build && npm test",
+        "cwd": ".",
+        "target": "旧築",
+        "stage": "implementation",
+        "purpose": "旧築の build と test（AGENTS.md の完了条件。旧築は変えない）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "足した仕組みごとに「無いと何が壊れるか」を 1 行（組ごとの try、最初の「#」の前で切ること）",
+      "追加した試験ごとに対応（実不具合・契約の境界）を 1 行。T02 と T03 は今の木でも通るので、AC01 の (1) か (2) を外した実装で落ちることを確かめて書く",
+      "既存の試験の期待は変えない。変える必要が出たら止めて報告する",
+      "http-sse.ts の行の数が 1 行も変わっていないこと（git diff の hunk が :298 の 1 行だけ）と、check-contract の FAIL の一覧（AC02 (1) の 2 本と一致すること）"
+    ],
+    "unresolvedQuestions": []
+  }
+}
