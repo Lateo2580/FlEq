@@ -512,8 +512,8 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const server = await localServer();
     const dirs = await directories();
-    // Another process with the same appName, another app, and a waiting socket: counted, never closed.
-    const others = [socketOf(7, subscription.appName), socketOf(8, "other-app")];
+    // 同じ appName のほかのプロセスと、ほかの app の 2 本は数え、waiting の 1 本は数えない（P3-DC3-AC02）。どれも閉じない。
+    const others = [socketOf(7, subscription.appName), socketOf(8, "other-app"), socketOf(10, "third-app")];
     let own: DmdataSocket[] = [];
     let nextId = 21;
     rest.list = async (status) => ({ kind: "ok", sockets: status === "open" ? [...others, ...own] : [socketOf(9, null, "waiting")], date: null });
@@ -552,8 +552,8 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
       list: async (status) => status === "open" ? { kind: "failed", answered: false, retryAfterMs: null } : { kind: "ok", sockets: [], date: null } },
     { name: "the waiting list fails", reason: "dmdataSocketListFailed",
       list: async (status) => status === "waiting" ? { kind: "failed", answered: false, retryAfterMs: null } : { kind: "ok", sockets: [], date: null } },
-    { name: "four waiting sockets fill the capacity", reason: "dmdataConnectionCapacityExceeded",
-      list: listing([], [1, 2, 3, 4].map((id) => socketOf(id, "other-app", "waiting"))) },
+    { name: "four open sockets of another app fill the capacity", reason: "dmdataConnectionCapacityExceeded",
+      list: listing([1, 2, 3, 4].map((id) => socketOf(id, "other-app"))) },
     { name: "the start fails", reason: "dmdataSocketStartFailed", list: listing([]), start: failed },
   ];
   it.each(failures)("P3-C2-T02: when $name: one WARN, no reject, reconnecting, then the next attempts 5 s and 10 s apart (P3-DC2-AC01)", async ({ reason, list, start }) => {
@@ -658,7 +658,7 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
     await until(async () => (await snapshot(host.displayPort)).connection.state === "reconnecting");
     expectBare(await firstLine(dirs.diagnosticDirectory, "dmdataSocketStartUncertain"), "WARN");
     expect((await hostLines(dirs.diagnosticDirectory)).filter((line) => line.reason === "dmdataSocketStartUncertain")).toHaveLength(1);
-    // The uncertain POST may have left a waiting socket with this appName: counted, never taken as the own one.
+    // 結果不明の POST が残したかもしれないこの appName の waiting は、数えず（P3-DC3-AC02）、自分のものとも取らない。
     const leftover = socketOf(61, subscription.appName, "waiting");
     rest.list = listing([socketOf(7, "a"), socketOf(8, "b")], [leftover]);
     rest.start = failed;
@@ -669,7 +669,7 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
     vi.advanceTimersByTime(1);
     await until(() => rest.calls.length === 6);
     expect(rest.calls.slice(3)).toEqual(["list:open", "list:waiting", "start"]);
-    rest.list = listing([socketOf(7, "a"), socketOf(8, "b"), socketOf(9, "c")], [leftover]);
+    rest.list = listing([socketOf(7, "a"), socketOf(8, "b"), socketOf(9, "c"), socketOf(10, "d")], [leftover]);
     await turn();
     vi.advanceTimersByTime(60_000);
     await firstLine(dirs.diagnosticDirectory, "dmdataConnectionCapacityExceeded");
@@ -1588,7 +1588,7 @@ describe("P3-DMDATA-CONNECT-002 繋ぎ直しの待ち・繋がらない理由・
     rest.list = async () => ({ kind: "failed", answered: true, retryAfterMs: null });
     await nextAttemptAfter(5_000);
     expect(reason()).toBe("dmdata");
-    rest.list = listing([], [1, 2, 3, 4].map((id) => socketOf(id, "other-app", "waiting")));
+    rest.list = listing([1, 2, 3, 4].map((id) => socketOf(id, "other-app")));
     await nextAttemptAfter(10_000);
     expect(reason()).toBe("capacity");
     rest.list = listing([]);
@@ -2237,5 +2237,119 @@ describe("P4-TET2-T02 start の区分の制御の字", () => {
     const text = createRenderer(0).render({ columns: 80, dropped: 0, units: [{ kind: "notice",
       notice: { kind: "session", socketId: 1, classifications: host.status().classifications ?? [], missing: [], testMode: "no" }, prompt: null }] });
     expect(text.split("\n").filter((line) => line.startsWith("受信区分: "))).toEqual(["受信区分: eew.forecast, x [2J    y"]);
+  });
+});
+
+// P3-DMDATA-CONNECT-003: 上限は契約の一覧から読んだ connectionLimit（無ければ 4）、数えは open だけ、start の 409 と WS の 4409 は容量の不足。
+describe("P3-DMDATA-CONNECT-003 上限と数え・start の 409・WS の 4409", () => {
+  // 時計の確かめの問い合わせは一覧の open だけを呼ぶので、試行は waiting の一覧で数える（P3-DMDATA-CONNECT-002 の試験と同じ）。
+  const attempts = () => rest.calls.filter((call) => call === "list:waiting").length;
+  const startLimited = async (connectionLimit: number, dirs: Awaited<ReturnType<typeof directories>>) => {
+    const host = await startP2Host({ dmdata: { ...subscription, connectionLimit }, ...dirs, displayPort: 0, clock, observe: null });
+    cleanups.push(() => host.stop().then(() => {}, () => {}));
+    return host;
+  };
+  // 最初の接続にだけ、手で組んだ frame を連結して 1 回で write する（ws.send を 2 回では 2 つ目が届かない回がある、表 §1.1）。
+  const rawServer = async (frames: readonly Buffer[]): Promise<string> => {
+    const wss = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+    await new Promise((done) => wss.once("listening", done));
+    let sent = false;
+    wss.on("connection", (ws, request) => {
+      ws.on("error", () => {});
+      if (!sent && frames.length > 0) { sent = true; request.socket.write(Buffer.concat(frames)); }
+    });
+    cleanups.push(() => new Promise<void>((done) => { for (const ws of wss.clients) ws.terminate(); wss.close(() => done()); }));
+    const address = wss.address();
+    return `ws://127.0.0.1:${address == null || typeof address === "string" ? 0 : address.port}/`;
+  };
+  // mask なし・125 byte 以下の 1 frame（0x80 | opcode、長さ、本文）。
+  const frame = (opcode: number, payload: Buffer) => Buffer.concat([Buffer.from([0x80 | opcode, payload.length]), payload]);
+  const text = (value: unknown) => frame(0x1, Buffer.from(JSON.stringify(value)));
+  const close4409 = frame(0x8, Buffer.from([4409 >> 8, 4409 & 0xff]));
+
+  it("P3-DC3-T01 acceptance / AC02・AC03: 上限 0 は 4 と取り違えず、上限 2 ではほかの app の open 2 本で断り、open 1 本と waiting 3 本なら start し、waiting だけに残る自分の id を DELETE する", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const zero = await directories();
+    rest.list = listing([]);
+    rest.start = failed;
+    const none = await startLimited(0, zero);
+    expectBare(await firstLine(zero.diagnosticDirectory, "dmdataConnectionCapacityExceeded"), "WARN");
+    await none.stop();
+    expect(rest.calls).toEqual(["list:open", "list:waiting"]);
+    rest.calls.length = 0;
+    const server = await localServer();
+    const dirs = await directories();
+    const other = (id: number, status?: string) => socketOf(id, "other-app", status);
+    rest.list = listing([other(1), other(2)]);
+    const host = await startLimited(2, dirs);
+    expectBare(await firstLine(dirs.diagnosticDirectory, "dmdataConnectionCapacityExceeded"), "WARN");
+    expect(rest.calls).toEqual(["list:open", "list:waiting"]);
+    rest.list = listing([other(1)], [other(2, "waiting"), other(3, "waiting"), other(4, "waiting")]);
+    rest.start = opened(server.url, 31);
+    rest.close = async () => ({ kind: "ok" });
+    await turn();
+    vi.advanceTimersByTime(5_000);
+    await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1 && host.status().connection === "connected");
+    expect(rest.calls.slice(2)).toEqual(["list:open", "list:waiting", "start"]);
+    // 自分の id 31 が waiting の一覧だけに残る。次の試行で DELETE してから start する（DELETE の 404 は dmdata-rest が ok にする）。
+    rest.list = listing([], [socketOf(31, subscription.appName, "waiting")]);
+    rest.start = failed;
+    server.sockets[0].terminate();
+    await until(() => host.status().connection === "disconnected");
+    await turn();
+    vi.advanceTimersByTime(10_000);
+    await until(() => rest.calls.length === 9);
+    expect(rest.calls.slice(5)).toEqual(["list:open", "list:waiting", "delete:31", "start"]);
+  });
+
+  it("P3-DC3-T03 contractBoundary / AC05・AC06: start の 409 と WS の 4409 の入口ごとに lastFailure は capacity、WARN は 1 行で dmdataErrorFrame は無く、次の試行は 5 秒後に 1 回", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { WebSocket: Client } = await import("ws");
+    const nobody = await freePort();
+    const fullError = text({ type: "error", error: "full", code: 4409 });
+    const cases: { name: string; start?: () => Promise<SocketStartResult>; frames?: readonly Buffer[]; lastFailure: "capacity" | "network"; controlErrors: number; capacityLines: number; errorFrameLines: number }[] = [
+      { name: "(a) start の 409", start: async () => ({ kind: "capacity" }), lastFailure: "capacity", controlErrors: 0, capacityLines: 1, errorFrameLines: 0 },
+      { name: "(b) error.code の 4409", frames: [text({ type: "error", error: { message: "full", code: 4409 }, close: true })], lastFailure: "capacity", controlErrors: 1, capacityLines: 1, errorFrameLines: 0 },
+      { name: "(c) top-level の code の 4409", frames: [fullError], lastFailure: "capacity", controlErrors: 1, capacityLines: 1, errorFrameLines: 0 },
+      { name: "(d) close code 4409", frames: [close4409], lastFailure: "capacity", controlErrors: 0, capacityLines: 1, errorFrameLines: 0 },
+      // (e1) の 2 件は 2 つ目の error frame が onFrame に届いたことを示す（controlFrame の emit は印に依らない）。
+      { name: "(e1) 4409 の error frame 2 つ", frames: [fullError, text({ type: "error", error: { message: "full", code: 4409 } })], lastFailure: "capacity", controlErrors: 2, capacityLines: 1, errorFrameLines: 0 },
+      { name: "(e2) 4409 の error frame と close frame", frames: [fullError, close4409], lastFailure: "capacity", controlErrors: 1, capacityLines: 1, errorFrameLines: 0 },
+      { name: "4808 の error frame", frames: [text({ type: "error", error: "Closed by user.", code: 4808, close: true })], lastFailure: "network", controlErrors: 1, capacityLines: 0, errorFrameLines: 1 },
+      { name: "open の前の拒否", start: opened(`ws://127.0.0.1:${nobody}/`, 91), lastFailure: "network", controlErrors: 0, capacityLines: 0, errorFrameLines: 0 },
+    ];
+    for (const item of cases) {
+      const dirs = await directories();
+      const observations: P2HostObservation[] = [];
+      // (e2) は host の WS の close の code を記録する（server の側の WS は mock の class でないので入らない）。
+      const emits = item.name.startsWith("(e2)") ? vi.spyOn(Client.prototype, "emit") : null;
+      if (emits != null) cleanups.push(() => emits.mockRestore());
+      rest.list = listing([]);
+      rest.close = async () => ({ kind: "ok" });
+      rest.start = item.start ?? opened(await rawServer(item.frames ?? []), 95);
+      const host = await startDmdata(dirs, observations);
+      const controlErrors = () => observations.filter((o) => o.kind === "controlFrame" && o.frameType === "error").length;
+      await until(() => host.status().lastFailure === item.lastFailure && controlErrors() === item.controlErrors);
+      if (emits != null) {
+        await until(() => emits.mock.calls.some(([event]) => event === "close"));
+        expect(emits.mock.calls.filter(([event]) => event === "close").map(([, code]) => code), item.name).toEqual([4409]);
+      }
+      rest.start = failed;
+      const before = attempts();
+      await turn();
+      vi.advanceTimersByTime(4_999);
+      await turn();
+      expect(attempts(), item.name).toBe(before);
+      vi.advanceTimersByTime(1);
+      await until(() => attempts() === before + 1);
+      for (let index = 0; index < 5; index += 1) await turn();
+      expect([attempts(), controlErrors()], item.name).toEqual([before + 1, item.controlErrors]);
+      await host.stop();
+      emits?.mockRestore();
+      const lines = await hostLines(dirs.diagnosticDirectory);
+      const capacity = lines.filter((line) => line.reason === "dmdataConnectionCapacityExceeded");
+      expect([capacity.length, lines.filter((line) => line.reason === "dmdataErrorFrame").length], item.name).toEqual([item.capacityLines, item.errorFrameLines]);
+      for (const line of capacity) expectBare(line, "WARN");
+    }
   });
 });

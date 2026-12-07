@@ -62,7 +62,7 @@ describe("P3-C2-T08 dmdata REST boundary (AC01, AC08)", () => {
     answer(200, json({ status: "ok", items: [] }), "end", { date: "Wed, 21 Oct 2026 00:00:01 GMT" });
     expect(await listSockets(API_KEY, "open")).toEqual({ kind: "ok", sockets: [], date: "Wed, 21 Oct 2026 00:00:01 GMT" });
     const [{ options }] = exchanges();
-    expect(options).toMatchObject({ hostname: "api.dmdata.jp", port: 443, method: "GET", path: "/v2/socket?status=waiting" });
+    expect(options).toMatchObject({ hostname: "api.dmdata.jp", port: 443, method: "GET", path: "/v2/socket?status=waiting&limit=100" });
     expect(options.headers).toMatchObject({ Authorization: `Basic ${Buffer.from(`${API_KEY}:`).toString("base64")}` });
     const results: unknown[] = [];
     for (const [status, body, expected] of [
@@ -184,4 +184,19 @@ it("P3-NC-T01: 402 は startSocket でも listSockets でも noContract", async 
   answer(402, json({ status: "error", error: { message: "No contract.", code: 402 } }), "end", { "retry-after": "7" });
   expect(await startSocket(subscription)).toEqual({ kind: "noContract" });
   expect(await listSockets(API_KEY, "open")).toEqual({ kind: "noContract" });
+});
+
+// P3-DC3-T02 contractBoundary (P3-DC3-AC04・AC05): 一覧は limit=100、start の 409 だけが capacity（Retry-After を読まない）。一覧・DELETE の 409 は failed のまま。
+it("P3-DC3-T02: 一覧の path は limit=100、start の 409 は Retry-After があっても capacity だけ、410 と一覧・DELETE の 409 は failed", async () => {
+  answer(200, json({ status: "ok", items: [listed] }));
+  expect(await listSockets(API_KEY, "open")).toEqual({ kind: "ok", sockets: [{ id: 5, appName: "fleq", status: "open", classifications: ["eew.forecast"] }], date: null });
+  expect(exchanges()[0].options).toMatchObject({ method: "GET", path: "/v2/socket?status=open&limit=100" });
+  const full = json({ status: "error", error: { message: "The maximum number of simultaneous connections is full.", code: 409 } });
+  answer(409, full, "end", { "retry-after": "90" });
+  expect(await startSocket(subscription)).toEqual({ kind: "capacity" });
+  answer(410, json({ status: "error" }));
+  expect((await startSocket(subscription)).kind).toBe("failed");
+  answer(409, full);
+  expect((await listSockets(API_KEY, "open")).kind).toBe("failed");
+  expect((await closeSocket(API_KEY, 12)).kind).toBe("failed");
 });
