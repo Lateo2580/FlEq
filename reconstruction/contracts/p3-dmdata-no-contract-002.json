@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "3d2472e15ee0cb2a9797a4d0842332e90a3c63e07f168f210ec56814fab45416",
+    "sha256": "dfffc9e4a0fd2f44c9ca2af8dbaadddbed115c385f2241b92b02060da6499f93",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -173,7 +173,7 @@
     "contractId": "P3-DMDATA-NO-CONTRACT-002",
     "mode": "implementation",
     "objective": "dmdata の契約の一部を外した後、新築は繋ぎ直しのたびに起動の時の区分のまま socket.start を送り、dmdata はその申し込みを丸ごと 402（No contract.）で断るので、契約の残っている区分（緊急地震速報など）も受信できないまま試行を続ける（2026-12-07 07:35 の本番の確かめ、P3-DMDATA-NO-CONTRACT-001 の Q-NC-PARTIAL）。起動の時に契約の一覧が失敗して設定の区分のまま申し込んだときも同じになる。作者の裁定 P3-NC2-D-402=A「一覧を読み直して絞る」（2026-12-07 12:5x）で、一覧・DELETE・socket.start のどれかが 402 を返したら、その試行の中で契約の一覧（GET /contract）を読み直し、申し込む区分を契約のあるものに絞り直して 1 回だけ申し込み直す（P3-NC2-D-WHEN=B、2026-12-07 14:16）。全部の区分の契約が無ければ今の動き（試し続け、端末の文も今のまま）。絞って繋がった確立では、外した区分の未契約の行を端末に 1 回だけ出す（P3-NC2-D-NOTICE=B）。あわせて、配送で P3-DMDATA-NO-CONTRACT-001 の Q-NC-PARTIAL を閉じ、P3-DMDATA-CONNECT-003 の P3-DC3-RES-01 の status を配送済みの P3-C2-RES-03 に揃える",
-    "baseOid": "f13a154fbc633c3515d3fd795e9ae701bfdee747",
+    "baseOid": "1cee9a99cae58bab36208060e4da172d9e81eb68",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
