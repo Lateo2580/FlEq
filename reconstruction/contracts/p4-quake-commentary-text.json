@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "fda127cdb07a5266b612325e30b91571267cbc1f70c0f07b9d3dc45525e67436",
+    "sha256": "3a75198112ac361d0131d67c90682f194d0a3053955af9bdaadb34c9ffe0326e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,10 +14,22 @@
         "B": "A に加えて、VXSE60 の地震回数の表を行として読む（Item の type・StartTime・EndTime・Number・FeltNumber）",
         "C": "旧築と同じく Body/Text だけを読む",
         "recommended": "A",
-        "provisional": "A",
-        "status": "起草案（作者に聞く）",
-        "ruling": "",
+        "provisional": "B",
+        "status": "裁定済み（作者、2026-12-07 12:4x）",
+        "ruling": "作者 2026-12-07 12:4x「上に加えて回数の表」で B（推奨の A とは別の側。判断カード 2026-12-07-地震の解説の本文で読む欄.md の B）。カードの記録では、表の見た目は C1 の見本の図で決め、この契約では行の型・上限・表の形を決める。r4 で、行の型と読みは P4-QCT-AC01 (6)、行の上限と溢れたときの順は P4-QCT-D-COUNT-ROWS、見た目を C1 へ送ることは outOfScope に書いた",
         "reason": "画面で読める中身が変わるので作者に聞く。corpus の 12 通の本文の要素（起草の子が XML を数えた。前後の空白を除いた字数）: VXSE56 の発表 7 通は Body/Text だけで 1,138〜2,524 字、VZSE40 の発表 1 通は Body/Text の 369 字、VXSE60 の発表 1 通（32-35_03_01）は Body/Text が無く、EarthquakeCount（期間 5 つの回数の表）と NextAdvisory 33 字と FreeFormComment 120 字。取消 3 通は本文を読まない（local-bulletins.ts の取消は Body を読まない）。旧築は Body/Text だけを読んで出す（telegram-parser.ts の parseSeismicTextTelegram の bodyText、seismic-text-formatter.ts の本文の段）ので、VXSE60 の発表では見出しのほかに何も出ていなかった。A は VXSE60 の自由文と次回予定を読めるようにし、要る仕組みは字の欄 2 つだけ。B は回数の行の型・件数と長さの上限・画面の表の形（C1）が要り、本契約が大きくなる。C は VXSE60 の発表で本文が空のまま。A でも、回数は自由文に書かれていなければ画面で読めない"
+      },
+      {
+        "id": "P4-QCT-D-COUNT-ROWS",
+        "kind": "統合担当",
+        "A": "回数の表の行は 1 報で 32 行まで。Item が 32 を越える報では、type の字が「１時間地震回数」でない行（corpus の 1 通では「地震回数」「累積地震回数」、type が読めない行もここに入る）を文書の順に先に取り、残りの枠に「１時間地震回数」の行を文書の後ろの側から取る。取った行は文書の順に並べ、落とした行があれば見出しの truncated を true にする。「１時間地震回数」でない行だけで 32 を越える報は、それらの文書の前から 32 行を取り、1 時間の行は全部落とす",
+        "B": "32 行まで。Item を文書の順に先頭から 32 行取り、落とした行があれば truncated を true にする",
+        "C": "行の上限を置かず、全部の Item を行にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案",
+        "ruling": "",
+        "reason": "上限の根拠: 気象庁の XML の決まり（jmx_seis.xsd の type.EarthquakeCount）は Item を maxOccurs unbounded とし、決まりからは上限が出ない（Q-QCT-COUNT-SCHEMA）。corpus で回数の表を持つ報は 32-35_03_01 の 1 通だけで、Item 5 つ（type は「地震回数」1・「１時間地震回数」3・「累積地震回数」1 の 3 種）。32 は、1 時間ごとの行 24 行（1 日分）と、それ以外の行を数行持てる数として統合担当が置いた値で、気象庁の発表の間隔と 1 報の行の数は確かめていない。32 行で 1 応答の最悪は 49,571 byte、state の最悪の増分は 2,228,224 byte（P4-QCT-RES-01・RES-03）。場面（corpus に無い、作った場面）: 2008-08-26 18:00 発表の VXSE60 に「地震回数」1 行・「１時間地震回数」40 行（8/25 01:00〜8/26 17:00、文書の順に時刻が進む。corpus の 1 通の 3 行も時刻の順に並ぶ）・「累積地震回数」1 行の計 42 行が載る。A は「地震回数」と「累積地震回数」と、1 時間の行の後ろの 30 行（8/25 11:00〜8/26 17:00）を残し、古い 10 行（8/25 01:00〜11:00）を落として truncated を立てる。B は「地震回数」と 1 時間の行の前の 31 行（8/25 01:00〜8/26 08:00）を残し、新しい 9 行（8/26 08:00〜17:00）と累積の合計の行を落とす（corpus の 1 通でも「累積地震回数」は最後の Item）。C は 1 応答が 65,536 byte（§7.10）に収まる保証が無くなり、応答の切り詰めか計量のコードが要る。A の代償: type の字「１時間地震回数」は corpus の 1 通で見た字で、気象庁の type の値の一覧は確かめていない（xsd は xs:string）。違う字の 1 時間の行は「１時間地震回数」でない行として先に取られる。落とした行の数は wire に載せず、見出しの truncated だけで読む（P4-QCT-AC08 (3) の、応答に切り詰めの欄を足さない決めのまま）。32 を越える報が無ければ A・B・C で画面は同じ。越えたときの画面の行が変わる選択なので、作者に見せるかは親が決める"
       },
       {
         "id": "P4-QCT-D-PERSIST",
@@ -28,7 +40,7 @@
         "provisional": "A",
         "status": "起草案",
         "ruling": "",
-        "reason": "短命の解説の active の事実は今も保存しない（P3-C13-TRANSIENT-EVIDENCE=A。記録では作者裁定 A、2026-10-12 朝、p3-local-bulletins-unit.json:67 の ruling の行。保存は受理の証拠だけで、encode は active を evidence として書く）。A では見出しと本文が同時に消えるので、見出しだけ画面に残って本文が読めない時が無い。P3-BT-D-BODY の ruling の行（p3-bulletin-text-api.json:19）の記録「再起動の後は読めない形でよい」にも合う。この行で作者の字として「」に入っているのは「問い 1〜5 は全部推奨どおり」だけで、「再起動の後は読めない形でよい」は同じ行の統合担当の記録。場面: 16:28 に VXSE56 を受けて 16:40 に再起動すると、復元の後の U-M に 16:28 の記録は evidence として戻り、view に見出しが無く、本文の要求（古い streamId）は versionChanged で revision null。見える期限 3 時間（ReportDateTime から、local-bulletins.ts の VISIBLE_TRANSIENT）を過ぎて届いた報は、今も記録を evidence として採るだけなので本文を持たない。B は TRANSIENT-EVIDENCE=A を覆すので作者の裁定が要り、保存 1 世代の上限（P3-C13-RES-01、15,691,423 byte）を 256 件×3 欄の最悪 8,650,752 byte（3 欄が JSON で 6 byte の字）広げ、版の移行と復元の試験が要る。A の代償: 再起動を挟むと、3 時間の内の解説も本文ごと読めなくなる"
+        "reason": "短命の解説の active の事実は今も保存しない（P3-C13-TRANSIENT-EVIDENCE=A。記録では作者裁定 A、2026-10-12 朝、p3-local-bulletins-unit.json:67 の ruling の行。保存は受理の証拠だけで、encode は active を evidence として書く）。A では見出しと本文が同時に消えるので、見出しだけ画面に残って本文が読めない時が無い。P3-BT-D-BODY の ruling の行（p3-bulletin-text-api.json:19）の記録「再起動の後は読めない形でよい」にも合う。この行で作者の字として「」に入っているのは「問い 1〜5 は全部推奨どおり」だけで、「再起動の後は読めない形でよい」は同じ行の統合担当の記録。場面: 16:28 に VXSE56 を受けて 16:40 に再起動すると、復元の後の U-M に 16:28 の記録は evidence として戻り、view に見出しが無く、本文の要求（古い streamId）は versionChanged で revision null。見える期限 3 時間（ReportDateTime から、local-bulletins.ts の VISIBLE_TRANSIENT）を過ぎて届いた報は、今も記録を evidence として採るだけなので本文を持たない。B は TRANSIENT-EVIDENCE=A を覆すので作者の裁定が要り、保存 1 世代の上限（P3-C13-RES-01、15,691,423 byte）を 256 件×3 欄の最悪 8,650,752 byte（3 欄が JSON で 6 byte の字。r4 で足した回数の表の行は含まない数で、含めると更に増える）広げ、版の移行と復元の試験が要る。A の代償: 再起動を挟むと、3 時間の内の解説も本文ごと読めなくなる"
       },
       {
         "id": "P4-QCT-D-ROUTE",
@@ -44,7 +56,7 @@
       {
         "id": "P4-QCT-D-RESPONSE",
         "kind": "統合担当",
-        "A": "BulletinTextResponse に U-M の ok の形を 1 つ足す（U-V・U-N の ok の欄に comment: string | null を足した形）。U-V・U-N の ok の形は変えない",
+        "A": "BulletinTextResponse に U-M の ok の形を 1 つ足す（U-V・U-N の ok の欄に comment: string | null と回数の表の行 counts を足した形）。U-V・U-N の ok の形は変えない",
         "B": "全部の本文の ok に comment を足し、U-V・U-N は常に null にする",
         "recommended": "A",
         "provisional": "A",
@@ -55,7 +67,7 @@
       {
         "id": "P4-QCT-D-FACTS",
         "kind": "統合担当",
-        "A": "本文の 3 欄は公開事実の比べ（local-bulletins-unit.ts の FACTS）に入れない。同じ版の判定・changedFields・通知を作るかの判定は今のまま",
+        "A": "本文の 4 欄（text・nextAdvisory・comment と回数の表の行 counts）は公開事実の比べ（local-bulletins-unit.ts の FACTS）に入れない。同じ版の判定・changedFields・通知を作るかの判定は今のまま",
         "B": "FACTS に足し、同じ版で本文だけ違う報を版の食い違い（held と印）にし、本文だけ違う新しい版で通知を作る",
         "recommended": "A",
         "provisional": "A",
@@ -107,6 +119,20 @@
         "source": "p4-order-plan.md:177 の「要約の分野に subject が無いときの最初の要求の参照も要る（§7.10 の上限 spec:1272〜:1278 の内側で）」と、起草の子のコードの読み",
         "closed": "新しい索引を足さない。P4-DISPLAY-VOCAB-001 の後、U-M は part=index（新しい経路、owner-runtime.ts の vocabIndex）で全部の項目を項目の形のまま返す。本契約が短命の地震の解説の項目に ref を足すと、索引の項目にも同じ ref が載るので、U-M が要約に落ちて snapshot に subject が無い間も、画面は索引の 1 ページから本文の要求を作れる（AC04）。索引の 1 応答は 65,536 byte の内側で、入らない項目は次のページへ繰り越す（P4-DV-D-INDEX-PAGING=A）ので、ref の分（1 件で最大 396 byte）が増えても §7.10 の上限の内側。U-M が要約になるのは snapshot の全体が 1,048,576 byte を越えたときだけで、そのときは包みが 65,536 を越えた分野を U-F の次に要約にする（display-wire.ts の :871・:875 の今の規則）。U-M の包みは W1 の 06-26 で 86,618 byte、M5 で 172,453 byte（p4-display-capacity-tables.md:31）で 65,536 を越えるので、全体が越えた公開では要約になりうる",
         "remaining": ""
+      },
+      {
+        "id": "Q-QCT-AUTHOR-FIELDS",
+        "status": "closed",
+        "source": "作者の裁定（2026-12-07 12:4x、判断カード 2026-12-07-地震の解説の本文で読む欄.md）",
+        "closed": "P4-QCT-D-BODY-FIELDS は B（作者の字は「上に加えて回数の表」だけ）。r4 で AC01・AC02・AC05・AC07・AC08・RES-01〜03・RES-06・T01・T03・T05 を回数の行で改め、行の上限と溢れたときの順を P4-QCT-D-COUNT-ROWS に置いた",
+        "remaining": ""
+      },
+      {
+        "id": "Q-QCT-COUNT-SCHEMA",
+        "status": "closed",
+        "source": "corpus の VXSE60 の写し 2 通（test/fixtures/32-35_03_01_100514_VXSE60.xml・32-35_10_02_220510_VXSE60.xml、repo の test/fixtures と reconstruction の VXSE60 はこの 2 通だけ）と、気象庁の XML の決まり https://xml.kishou.go.jp/jmaxml1/body/seismology1/jmx_seis.xsd（2026-12-07 に curl で原文 25,616 字を取り、type.EarthquakeCount・type.CountData の complexType と Body の EarthquakeCount の element の行を読んだ。repo には xsd が無い）",
+        "closed": "(1) corpus: 回数の表を持つのは 32-35_03_01 の 1 通（Body/EarthquakeCount が 1 個、Item 5 つ、:24〜:55）。Item の type の属性（小文字の type）は「地震回数」1・「１時間地震回数」3・「累積地震回数」1 の 3 種。どの Item も子は StartTime・EndTime・Number・FeltNumber の 4 つで、時刻は +09:00 の形、Number は 1587・35・35・47・1704、FeltNumber は 1・0・0・0・1。取消の 32-35_10_02 は Body/Text だけで回数の表を持たない（取消は本文を読まない）。VXSE56・VZSE40 の写しに EarthquakeCount は無い (2) xsd: Body の EarthquakeCount は 0〜1 個。Item は 1〜unbounded 個。Item の子は StartTime（xs:dateTime）・EndTime（xs:dateTime）・Number（xs:int）・FeltNumber（xs:int）が各 1 個で必須、Condition（xs:string）が 0〜1 個。type の属性は xs:string で required。xsd に type の値の一覧は無い (3) 本契約での扱い: 行は corpus にある 5 つ（type・StartTime・EndTime・Number・FeltNumber）を電文の字のまま持つ。xs:int・xs:dateTime の形には狭めず、長さと validName だけを確かめる（P4-QCT-AC01 (6)）。Condition は corpus に無いので読まない（outOfScope）。Item の数の上限は xsd から出ないので P4-QCT-D-COUNT-ROWS で置く",
+        "remaining": "確かめていない所: (1) 気象庁の type の値の一覧（解説資料）と、実の VXSE60 の 1 報の Item の数（P4-QCT-D-COUNT-ROWS の reason に書いた） (2) Condition に何が書かれるか（例えば回数が数えられない時の注記か）と、Number・FeltNumber に特別な値（数えられない時の印の値など）があるか。字のまま運ぶので値は変わらないが、Condition を読まないと行の回数が注記なしで読まれうる"
       }
     ],
     "operationContract": {
@@ -117,7 +143,7 @@
   "contract": {
     "contractId": "P4-QUAKE-COMMENTARY-TEXT-001",
     "mode": "implementation",
-    "objective": "地震の解説（VXSE56・VXSE60・VZSE40、U-M の短命の解説の seismicText）の本文を、新しいディスプレイの画面のプログラムが読めるようにする（記録では作者裁定 B（2026-11-08 夜。出どころは p4-order-plan.md:177 の行と、その行が引くバックログ:296〔repo 外、本起草では読んでいない〕））。場面: 16:28 に VXSE56（74_02_04、subject normal/VXSE56/20200512162800）が届く。今の U-M は本文を読まず、見出しだけが snapshot に載り、本文 2,460 字はどこからも読めない。直した後は、U-M の項目の ref（id は subject、rev は source の三つ組）で GET /api/display/domains/U-M/detail を送ると、本文が 2 秒の内に返る。U-M が要約に落ちている間も、part=index の項目に同じ ref が載る。19:28（見える期限 3 時間）の期限の処理の後は、見出しと一緒に本文も読めなくなる（時計の状態ごとの分かれは P4-QCT-AC06 (3)）。本文は保存しない（P4-QCT-D-PERSIST=A）。変えるのは、U-M の本文の読み（local-bulletins.ts）・active の記録の本文と view からの除外（local-bulletins-unit.ts）・項目の ref（display-vocab.ts）・本文の API の U-M の分（p3-bulletin-text-api.types.ts・http-sse.ts・owner-runtime.ts）。U-V・U-N の本文の API の答えは 1 byte も変えない。画面での出し方は C1 が決める（outOfScope）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
+    "objective": "地震の解説（VXSE56・VXSE60・VZSE40、U-M の短命の解説の seismicText）の本文を、新しいディスプレイの画面のプログラムが読めるようにする（記録では作者裁定 B（2026-11-08 夜。出どころは p4-order-plan.md:177 の行と、その行が引くバックログ:296〔repo 外、本起草では読んでいない〕））。場面: 16:28 に VXSE56（74_02_04、subject normal/VXSE56/20200512162800）が届く。今の U-M は本文を読まず、見出しだけが snapshot に載り、本文 2,460 字はどこからも読めない。直した後は、U-M の項目の ref（id は subject、rev は source の三つ組）で GET /api/display/domains/U-M/detail を送ると、本文が 2 秒の内に返る。VXSE60（32-35_03_01）では Body/Text が無く、次回の発表予定 33 字と自由文 120 字と、地震回数の表の 5 行（type・開始と終わりの時刻・回数・有感の回数、電文の字のまま）が返る（作者裁定 P4-QCT-D-BODY-FIELDS=B）。U-M が要約に落ちている間も、part=index の項目に同じ ref が載る。19:28（見える期限 3 時間）の期限の処理の後は、見出しと一緒に本文も読めなくなる（時計の状態ごとの分かれは P4-QCT-AC06 (3)）。本文は保存しない（P4-QCT-D-PERSIST=A）。変えるのは、U-M の本文の読み（local-bulletins.ts）・active の記録の本文と view からの除外（local-bulletins-unit.ts）・項目の ref（display-vocab.ts）・本文の API の U-M の分（p3-bulletin-text-api.types.ts・http-sse.ts・owner-runtime.ts）。U-V・U-N の本文の API の答えは 1 byte も変えない。画面での出し方は C1 が決める（outOfScope）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -137,6 +163,7 @@
       "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
       "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
       "reconstruction/src/decode-material/xml-read.ts",
+      "reconstruction/src/domains/flood/flood.ts",
       "reconstruction/src/runtime/owner-runtime.ts",
       "reconstruction/src/http-sse/http-sse.ts",
       "reconstruction/src/view-projector/display-vocab.ts",
@@ -171,10 +198,10 @@
       "reconstruction/test/uf-public/uf-detail-root.test.ts"
     ],
     "allowedPaths": [
-      "reconstruction/src/domains/local-bulletins/local-bulletins.ts（:7・:16・:73・:352 の行の中と、:284 より後で :352 より前への本文の読みの行の追加だけ。P4-QCT-AC01・AC09 (1)）",
+      "reconstruction/src/domains/local-bulletins/local-bulletins.ts（:7・:16・:17・:73・:352 の行の中と、:284 より後で :352 より前への本文と回数の表の読みの行の追加だけ。P4-QCT-AC01・AC09 (1)）",
       "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts（:220・:388・:309・:726 の行の中と、現在の EOF の後への関数と WeakMap の追加だけ。P4-QCT-AC02・AC03・AC09 (1)）",
-      "reconstruction/contracts/p3-local-bulletins-unit.types.ts（TransientCurrent の active の body と LocalBulletinsUnitView の transient の要素の型だけ）",
-      "reconstruction/contracts/p3-bulletin-text-api.types.ts（:3 と :7 の行の中と、:11 の後への U-M の ok の形の 1 行だけ。:5 より前に行を足さない。P4-QCT-AC05 (1)）",
+      "reconstruction/contracts/p3-local-bulletins-unit.types.ts（TransientCurrent の active の body と LocalBulletinsUnitView の transient の要素の型と、回数の表の行の型 EarthquakeCountRow の追加だけ。P4-QCT-AC01 (6)・AC02 (1)）",
+      "reconstruction/contracts/p3-bulletin-text-api.types.ts（:3・:7・:9 の行の中と、:11 の後への U-M の ok の形の 1 行だけ。:5 より前に行を足さない。P4-QCT-AC05 (1)）",
       "reconstruction/src/http-sse/http-sse.ts（:296・:297・:298・:311 の行の中だけ。P4-QCT-AC05 (2)）",
       "reconstruction/src/runtime/owner-runtime.ts（:739・:937 の行の中と、現在の EOF の後への新しい関数だけ）",
       "reconstruction/src/view-projector/display-vocab.ts（:266 の行の中だけ）",
@@ -182,7 +209,7 @@
       "reconstruction/test/bulletin-text/bulletin-text-api.test.ts（現在の EOF の後に足す T03〜T05 と、import の行の追加だけ）",
       "reconstruction/test/display-wire/display-vocab.test.ts（:400 の行の中だけ、P4-QCT-AC10 (1)）",
       "reconstruction/test/display-wire/display-wire-detail.test.ts（:96・:99 の行の中だけ、P4-QCT-AC10 (2)）",
-      "統合担当だけ: 発注前点検の commit で P4-QCT-D-ORDER の計画の 2 行（p4-order-plan.md:223・:230）と、:223 を引く 2 つの表の anchor。配送の commit で P4-QCT-AC09 (3) の一覧の anchor の付け直し（p3-hold-mark-units.json と本契約）と P4-QCT-AC10 (4) の原文の改訂（p4-order-plan.md:177、p4-display-vocab-tables.md:263・:264、p4-display-wire.types.ts:186）とそれを引く anchor の付け直し（p4-display-vocab.json と本契約）。改めた契約の meta.sha256 の取り直し"
+      "統合担当だけ: 発注前点検の commit で P4-QCT-D-ORDER の計画の 2 行（p4-order-plan.md:223・:230）と、:223 を引く 2 つの表の anchor。配送の commit で P4-QCT-AC09 (3) の一覧の anchor の付け直し（p3-hold-mark-units.json と本契約）と P4-QCT-AC10 (4) の原文の改訂（p4-order-plan.md:177、p4-display-vocab-tables.md:263・:264、p4-display-wire.types.ts:186）とそれを引く anchor の付け直し（p4-display-vocab.json と本契約）。改めた契約の meta.sha256 の取り直し。配送の commit で publicTypes に reconstruction/contracts/p3-local-bulletins-unit.types.ts#EarthquakeCountRow を足す（check-contract は publicTypes の型が在ることを確かめるので、実装の前の起草では載せられない）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -247,23 +274,23 @@
         "target": "本文の 1 応答（HTTP の本文、wrapper 込み）",
         "limit": 65536,
         "unit": "UTF-8 JSON bytes",
-        "scope": "最悪 34,328 byte（起草の子が JSON.stringify と同じ規則で数えた）: text 4,096・nextAdvisory 512・comment 1,024 の UTF-16 単位が全部 JSON で 6 byte の字のとき 33,792、streamId 64、id（training/VXSE56/ と 3 byte の字 64 単位）、revision（inputId 64・reportDateTimeRaw 40・controlDateTimeRaw 40 の JSON 配列の字、記号の escape を含む）と欄の名前。漢字だけの本文なら 17,432。U-M の active は復元しないので、revision の字は受信の検査（validInputId・validReportDateTime・controlDateTimeOf）を通った ASCII だけ。上限の内側に常に入るので、切り詰めと計量のコードを足さない",
+        "scope": "最悪 49,571 byte。内訳: (i) 回数の表の行を除いた分が最悪 34,328 byte（r3 で起草の子が JSON.stringify と同じ規則で数えた）: text 4,096・nextAdvisory 512・comment 1,024 の UTF-16 単位が全部 JSON で 6 byte の字のとき 33,792、streamId 64、id（training/VXSE56/ と 3 byte の字 64 単位）、revision（inputId 64・reportDateTimeRaw 40・controlDateTimeRaw 40 の JSON 配列の字、記号の escape を含む）と欄の名前 (ii) 回数の表の欄（「,\"counts\":」と配列）が最悪 15,243 byte（r4 で JSON.stringify で数えた）: 32 行（P4-QCT-D-COUNT-ROWS）×1 行 475 byte と区切り。1 行は type 24・startTime 40・endTime 40・number 16・feltNumber 16 の単位が全部 3 byte の字のとき（どの欄も validName を通った字だけを持つので、制御文字と孤立サロゲートの 6 byte の escape は出ず、1 単位は最大 3 byte。P4-QCT-AC01 (6)）。corpus の 32-35_03_01 の 5 行は配列で 703 byte。本文が漢字だけで回数の表が最悪なら 32,675、回数の表が空（VXSE56・VZSE40）なら (i) に「,\"counts\":[]」の 12 byte を足した分。U-M の active は復元しないので、revision の字は受信の検査（validInputId・validReportDateTime・controlDateTimeOf）を通った ASCII だけ。上限の内側に常に入るので、切り詰めと計量のコードを足さない",
         "source": "docs/specs/reconstruction-p0-contracts.md §7.10（応答 byte）"
       },
       {
         "id": "P4-QCT-RES-02",
         "target": "本文の欄の長さ",
-        "limit": "text 4,096・nextAdvisory 512・comment 1,024",
-        "unit": "UTF-16 code units",
-        "scope": "local-bulletins.ts の BOUNDS。corpus の最大は 2,524・33・120 字。U-V の解説の text 4,096・nextAdvisory 512 と同じ値で、comment は U-V の VolcanoPrevention の 1,024 と同じ値",
+        "limit": "text 4,096・nextAdvisory 512・comment 1,024。回数の表は 1 報 32 行、1 行の欄は type 24・startTime 40・endTime 40・number 16・feltNumber 16",
+        "unit": "UTF-16 code units（行は rows）",
+        "scope": "local-bulletins.ts の BOUNDS（字の長さ）と LIMITS（行の数）。corpus の最大は 2,524・33・120 字。U-V の解説の text 4,096・nextAdvisory 512 と同じ値で、comment は U-V の VolcanoPrevention の 1,024 と同じ値。回数の表の corpus の最大は 5 行（32-35_03_01 の 1 通）、欄の最大は type 7・時刻 25・number 4・feltNumber 1 単位。32 行の根拠は P4-QCT-D-COUNT-ROWS。type 24 は区域名と同じ BOUNDS.name、時刻 40 は ReportDateTime の raw の上限（flood.ts の LIMITS.reportDateTime）と同じ値、16 は xs:int の最長の字（符号つき 11 字）に余りを持たせた値",
         "source": "P4-QCT-AC01"
       },
       {
         "id": "P4-QCT-RES-03",
         "target": "state の中の本文の量（seismicText の active の記録の body）",
-        "limit": 2883584,
+        "limit": 5111808,
         "unit": "bytes（V8 の文字列で 1 単位 2 byte）",
-        "scope": "seismicText の件数の上限 256（local-bulletins.ts の TRANSIENT_LIMIT、運用区分をまたいで数える）×（4,096＋512＋1,024）単位×2 byte。時計が verified のときの見える期限の処理で evidence になった記録は本文を持たない。unverified の間に期限が来た expiryPending の印の記録は本文を持ったままだが、件数の上限の内側（P4-QCT-AC06 (3)）。保存しない（P4-QCT-D-PERSIST=A）。deferred の worker の heap の実測は P5 の Pi の測定に入る",
+        "scope": "seismicText の件数の上限 256（local-bulletins.ts の TRANSIENT_LIMIT、運用区分をまたいで数える）×{（4,096＋512＋1,024）＋32 行×（24＋40＋40＋16＋16）}単位×2 byte。字の欄の分 2,883,584 と回数の表の分 2,228,224 の和で、行の object の V8 の付加は数えない。時計が verified のときの見える期限の処理で evidence になった記録は本文を持たない。unverified の間に期限が来た expiryPending の印の記録は本文を持ったままだが、件数の上限の内側（P4-QCT-AC06 (3)）。保存しない（P4-QCT-D-PERSIST=A）。deferred の worker の heap の実測は P5 の Pi の測定に入る",
         "source": "P4-QCT-AC02"
       },
       {
@@ -287,7 +314,7 @@
         "target": "受け付けた詳細の要求・owner へ送り済みの詳細・期限",
         "limit": "8 件・1 件・2,000 ms",
         "unit": "requests・outstanding・ms",
-        "scope": "P3-BT-RES-02〜04 のまま、U-F・U-W・U-V・U-N の要求と合算する。本文の応答だけなら main の保持は 8×34,328 byte 以下で §7.10 の 512 KiB の内側",
+        "scope": "P3-BT-RES-02〜04 のまま、U-F・U-W・U-V・U-N の要求と合算する。本文の応答だけなら main の保持は 8×49,571＝396,568 byte 以下で §7.10 の 512 KiB の内側",
         "source": "docs/specs/reconstruction-p0-contracts.md §7.10"
       }
     ],
@@ -299,13 +326,14 @@
       "U-M の保存の欄と版（p3-local-bulletins-unit-v7）は変えない（P4-QCT-D-PERSIST=A）"
     ],
     "nonPersistedFields": [
-      "短命の地震の解説の active の記録の body（text・nextAdvisory・comment）。run の中だけで持つ",
+      "短命の地震の解説の active の記録の body（text・nextAdvisory・comment・counts）。run の中だけで持つ",
       "本文の応答（owner の state を読むだけで、main にも client ごとにも持たない）"
     ],
     "outOfScope": [
       "画面での本文の出し方（報の到着時に自動で出すか押して出すか、字の大きさ、配置、行の折り返し、整形）。C1 が決める（p4-order-plan.md:177 の「C1 が描く」）",
       "client の動き（同時の取得は 1 件、再試行、409 の後に次の snapshot を待つこと）。§7.10 と §8.1 に従って描く契約で作る",
-      "VXSE60 の地震回数の表（P4-QCT-D-BODY-FIELDS=A の場合）と VXSE56 の Naming（命名）",
+      "回数の表の見た目（画面での出し方・字・配置・列の並びと見出し・時刻と回数の整形・落とした行の示し方）。表の見た目は C1 の見本の図で決める（判断カード 2026-12-07-地震の解説の本文で読む欄.md の記録）。本契約は wire に載せる形（EarthquakeCountRow の型と行の選び方）まで",
+      "回数の表の Item の Condition（xsd では 0〜1 個の xs:string、corpus に無い）と VXSE56 の Naming（命名）",
       "seismicText でない短命の解説（早期天候・気候・気象解説の 9 型）の本文",
       "本文の保存（P4-QCT-D-PERSIST=A）",
       "通知の字と音（N0）・端末の出力（本文を端末に出さない）",
@@ -315,7 +343,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-QCT-AC01",
-        "requirement": "本文の読み（P4-QCT-D-BODY-FIELDS=A の場合。reconstruction/src/domains/local-bulletins/local-bulletins.ts）: (1) family が seismicText の型（VXSE56・VXSE60・VZSE40、FAMILY_OF）の取消でない報だけ、Body の Text・NextAdvisory・Comments/FreeFormComment を xml-read.ts の text（最初の 1 個の要素の scalar、前後の空白を除く。子要素を持てば null）と blank（空は null）で読む。U-V・U-N の本文の読み（volcano.ts・nankai.ts の text と blank）と同じ規則で、2 個目以降の要素は読まない (2) 上限は UTF-16 の単位で text 4,096・nextAdvisory 512・comment 1,024（BOUNDS に足す、:16 の行の中）。越えた分は今の bound（cut で切って truncated を立てる）で切る。corpus の最大は Text 2,524 字・NextAdvisory 33 字・FreeFormComment 120 字で、切れない (3) 読んだ 3 欄は候補の body（{ text, nextAdvisory, comment }、3 欄とも string | null）に置く。seismicText でない型と取消の候補の body は null (4) 読めない要素（子要素を持つ）で報を断らず、印も WARN も足さない（読めない本文は null で、見出しは今どおり出る） (5) 行の決まり: :16（BOUNDS）・:73（TransientCandidate）・:7（xml-read の import に text と blank を足す）・:352（transient の finish に body を渡す）は行の中だけ。本文を読む行は :284 より後で :352 より前に足してよい（:284 は p3-unreadable-mark.json が引く。:285 から :352 までを引く他の契約の «» は 0）。本文の切り詰め（bound）は :352 の shared() の評価より前に済ませる（shared() がその時点の truncated を読むので、後で切ると見出しの truncated が立たない。:309 のコメントの熱中症の地域名と同じ理由）",
+        "requirement": "本文の読み（作者裁定 P4-QCT-D-BODY-FIELDS=B。reconstruction/src/domains/local-bulletins/local-bulletins.ts）: (1) family が seismicText の型（VXSE56・VXSE60・VZSE40、FAMILY_OF）の取消でない報だけ、Body の Text・NextAdvisory・Comments/FreeFormComment と回数の表（Body/EarthquakeCount、(6)）を読む。3 つの字の欄は xml-read.ts の text（最初の 1 個の要素の scalar、前後の空白を除く。子要素を持てば null）と blank（空は null）で読む。U-V・U-N の本文の読み（volcano.ts・nankai.ts の text と blank）と同じ規則で、2 個目以降の要素は読まない (2) 上限は UTF-16 の単位で text 4,096・nextAdvisory 512・comment 1,024（BOUNDS に足す、:16 の行の中）。越えた分は今の bound（cut で切って truncated を立てる）で切る。corpus の最大は Text 2,524 字・NextAdvisory 33 字・FreeFormComment 120 字で、切れない (3) 読んだ 4 欄は候補の body（{ text, nextAdvisory, comment, counts }。3 つの字の欄は string | null、counts は readonly EarthquakeCountRow[]）に置く。seismicText でない型と取消の候補の body は null (4) 読めない要素（子要素を持つ）で報を断らず、印も WARN も足さない（読めない本文は null で、見出しは今どおり出る）。回数の表も同じで、読めない所は (6) の null か空の配列になる (5) 行の決まり: :16（BOUNDS）・:17（LIMITS に行の数を足す）・:73（TransientCandidate）・:7（xml-read の import に text と blank を足す。attribute は既に import 済み）・:352（transient の finish に body を渡す）は行の中だけ。本文と回数の表を読む行は :284 より後で :352 より前に足してよい（:284 は p3-unreadable-mark.json が引く。:285 から :352 までを引く他の契約の «» は 0）。本文の切り詰め（bound）は :352 の shared() の評価より前に済ませる（shared() がその時点の truncated を読むので、後で切ると見出しの truncated が立たない。:309 のコメントの熱中症の地域名と同じ理由）。回数の表の切り詰めと行の選び方も同じく :352 より前に済ませる (6) 回数の表（Q-QCT-COUNT-SCHEMA の corpus と xsd の読みから起こした）: (a) 行の型は p3-local-bulletins-unit.types.ts に足す EarthquakeCountRow = Readonly<{ type: string | null; startTime: string | null; endTime: string | null; number: string | null; feltNumber: string | null }>。欄は Item の type の属性・StartTime・EndTime・Number・FeltNumber に 1 つずつ対応し、値は電文の字のまま（前後の空白だけ除く）。時刻を ms や別の書式に、回数を数に変えない。Condition は読まない（outOfScope） (b) 読み: Body の最初の 1 個の EarthquakeCount の子の Item を文書の順に読む（2 個目以降の EarthquakeCount は読まない）。type は xml-read.ts の attribute で、ほかの 4 欄は text と blank で読む（(1) と同じ規則で、子要素を持つ要素・無い要素・空は null）。読めた字が flood.ts の validName を通らない（制御文字か孤立サロゲートを含む）欄は null。xs:int・xs:dateTime の形には狭めない（corpus は 1 通だけで、値の形を 1 通から決めない） (c) 長さ: type は 24 単位（BOUNDS.name）を越えた分を今の bound で切って truncated を立てる。startTime・endTime は 40 単位、number・feltNumber は 16 単位を越えたら、切らずにその欄を null にして truncated を立てる（時刻と回数を途中で切ると別の値に読めるので、値を出さない側に倒す） (d) 行の数: Item ごとに 1 行を作り、欄が全部 null の Item も行に残す（黙って捨てない）。32 行（:17 の LIMITS に足す）を越える報は P4-QCT-D-COUNT-ROWS の順で 32 行を選び、truncated を立てる。行の選び方は Item の数に比例する 1 回の走査で済ませる (e) EarthquakeCount が無い報（corpus の VXSE56・VZSE40 の全部）と Item が 0 個の報の counts は空の配列。seismicText の body の counts は常に配列で、null にしない (f) corpus の 32-35_03_01 では counts は 5 行で、1 行目は { type: \"地震回数\", startTime: \"2008-08-24T15:00:00+09:00\", endTime: \"2008-08-25T09:00:00+09:00\", number: \"1587\", feltNumber: \"1\" }、5 行目は { type: \"累積地震回数\", startTime: \"2008-08-24T15:00:00+09:00\", endTime: \"2008-08-25T12:00:00+09:00\", number: \"1704\", feltNumber: \"1\" }。どの欄も切れない",
         "evidenceRefs": [
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:16 «6ffa320cb01ea740»",
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:25 «aea36a2bad7fb179»",
@@ -325,12 +353,15 @@
           "reconstruction/src/decode-material/xml-read.ts:27 «0ab6b82610123833»",
           "reconstruction/src/domains/volcano/volcano.ts:428 «0cb3b0e6e6f76850»",
           "test/fixtures/32-35_03_01_100514_VXSE60.xml:56 «0632deb4f15533ad»",
+          "test/fixtures/32-35_03_01_100514_VXSE60.xml:25 «fa92ed3583b71aa0»",
+          "test/fixtures/32-35_03_01_100514_VXSE60.xml:49 «4363b39465f109bc»",
+          "reconstruction/src/domains/flood/flood.ts:40 «2c0f023d3ef65265»",
           "src/dmdata/telegram-parser.ts:1151 «82a20e6aca0d237b»"
         ]
       },
       {
         "id": "P4-QCT-AC02",
-        "requirement": "state（P4-QCT-D-PERSIST=A・P4-QCT-D-FACTS=A。reconstruction/src/units/local-bulletins/local-bulletins-unit.ts・reconstruction/contracts/p3-local-bulletins-unit.types.ts）: (1) TransientCurrent の active に body: Readonly<{ text: string | null; nextAdvisory: string | null; comment: string | null }> | null を足す。family が seismicText の active だけ object、ほかの family の active は null（型の注記に書く）。evidence と cancelled は今どおり body を持たない。family と body の組を型で縛らない理由: 記録を作る :221 は family を候補の値（FAMILY_OF の引き当て）のまま広げるので、組を型にすると :221 に family ごとの分岐が要るが、:221 は p4-um-branch.json が引き、行の中も変えない (2) 本文は transientLane の build（:388 の行の中）で候補から active の記録へ移す。:221 の中身は変えず、:220 の transientActive の引数で渡す（例: text の引数に body を含めて :221 の ...text で載せる） (3) 本文が記録から消える時: 取消（cancelled）、見える期限の後に届いた報（evidence、late）、時計が verified のときの見える期限の処理（expire で evidence）、記憶の期限の回収、容量の退去。どれも今の処理のままで、作り直した記録（transientMemory は baseOf で組む）は body を持たない。時計が unverified の間に見える期限が来た記録は expiryPending の印だけが付き（:565 の { ...item, expiryPending: true }）、view から外れても本文は state に残る。verified になった後の回収（:571 の expire）で evidence になって消える。awaiting の間は期限の処理を見送る（:589）ので、見出しも本文も残る（P4-QCT-AC06 (3)） (4) 保存しない: encode は今どおり active を evidence として書く（:909、evidenceOf は baseOf で作り直すので body が入らない）。保存の欄・版 p3-local-bulletins-unit-v7・codec の decode・保存 1 世代の上限（P3-C13-RES-01）は変えない。restore の後に本文を持つ記録は無い (5) 本文の 3 欄を FACTS（公開事実の比べ）に入れない。同じ版の判定・changedFields・outcome の facts（factsOf は欄を名で選ぶので body は入らない）・通知を作るかの判定（noticeChange）は今のまま (6) 件数・表示の期限 3 時間・記憶の期限 36 時間・退去の順は変えない",
+        "requirement": "state（P4-QCT-D-PERSIST=A・P4-QCT-D-FACTS=A。reconstruction/src/units/local-bulletins/local-bulletins-unit.ts・reconstruction/contracts/p3-local-bulletins-unit.types.ts）: (1) TransientCurrent の active に body: Readonly<{ text: string | null; nextAdvisory: string | null; comment: string | null; counts: readonly EarthquakeCountRow[] }> | null を足す（EarthquakeCountRow は P4-QCT-AC01 (6) (a)）。family が seismicText の active だけ object、ほかの family の active は null（型の注記に書く）。evidence と cancelled は今どおり body を持たない。family と body の組を型で縛らない理由: 記録を作る :221 は family を候補の値（FAMILY_OF の引き当て）のまま広げるので、組を型にすると :221 に family ごとの分岐が要るが、:221 は p4-um-branch.json が引き、行の中も変えない (2) 本文は transientLane の build（:388 の行の中）で候補から active の記録へ移す。:221 の中身は変えず、:220 の transientActive の引数で渡す（例: text の引数に body を含めて :221 の ...text で載せる） (3) 本文が記録から消える時: 取消（cancelled）、見える期限の後に届いた報（evidence、late）、時計が verified のときの見える期限の処理（expire で evidence）、記憶の期限の回収、容量の退去。どれも今の処理のままで、作り直した記録（transientMemory は baseOf で組む）は body を持たない。時計が unverified の間に見える期限が来た記録は expiryPending の印だけが付き（:565 の { ...item, expiryPending: true }）、view から外れても本文は state に残る。verified になった後の回収（:571 の expire）で evidence になって消える。awaiting の間は期限の処理を見送る（:589）ので、見出しも本文も残る（P4-QCT-AC06 (3)） (4) 保存しない: encode は今どおり active を evidence として書く（:909、evidenceOf は baseOf で作り直すので body が入らない）。保存の欄・版 p3-local-bulletins-unit-v7・codec の decode・保存 1 世代の上限（P3-C13-RES-01）は変えない。restore の後に本文を持つ記録は無い (5) 本文の 4 欄（回数の表の counts を含む）を FACTS（公開事実の比べ）に入れない。同じ版の判定・changedFields・outcome の facts（factsOf は欄を名で選ぶので body は入らない）・通知を作るかの判定（noticeChange）は今のまま (6) 件数・表示の期限 3 時間・記憶の期限 36 時間・退去の順は変えない",
         "evidenceRefs": [
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:220 «3933e17727a92603»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:221 «0365c60cb8087874»",
@@ -377,7 +408,7 @@
       },
       {
         "id": "P4-QCT-AC05",
-        "requirement": "本文の API（P4-QCT-D-ROUTE=A・P4-QCT-D-RESPONSE=A）: (1) 型（p3-bulletin-text-api.types.ts）: BulletinTextRequest の unit を \"U-V\" | \"U-N\" | \"U-M\" にする（:7 の行の中）。BulletinTextResponse に U-M の ok の形 { kind: \"ok\"; part: \"text\"; id; revision; text: string | null; nextAdvisory: string | null; comment: string | null } を :11 の後の新しい行に足す（:5 は p4-user-words.json が引くので、:5 より前に行を足さない）。:3 のコメント（「火山の解説と南海トラフの情報の本文」）は地震の解説も読める字に行の中で改める (2) http-sse.ts: BULLETIN_TEXT_UNITS（:297）に [\"/api/display/domains/U-M/detail\", \"U-M\"] を足す。新しい 3 型を受けるのは U-M の path だけにする: :298 の行の中に U-M の subject の形 (normal|training|test)/(VXSE56|VXSE60|VZSE40)/<series> を足し（series は local-bulletins.ts の validSeries と同じ字の規則: 1〜64 の UTF-16 の単位、「_」と U+0000〜U+001F・U+007F と孤立サロゲートを含まない）、parseBulletinText の :311 の行の中で、unit が U-M なら U-M の形だけで、U-V・U-N なら今の 7 型の形のまま確かめる。U-V・U-N の path に新しい 3 型の subject を送ると今どおり 400 で root に届かず（共通の形に足すと受付に数えられ、owner の 409 か root の 429 に答えが変わる）、U-M の path に今の 7 型の subject を送ると 400。U-V と U-N の path の間の型の組は今どおり読み取りでは見ない（違えば owner に記録が無く versionChanged）。:296 のコメントは U-M も読める字に行の中で改める。serveDetail・経路の分け（:208）・bulletinRevision・誤りの本文・状態 code・期限・数えは変えない (3) owner-runtime.ts: detailOwner の :739 の行の中で unit が U-M の要求を新しい関数へ渡す。新しい関数は現在の EOF の後に置き、bulletinText（U-V・U-N）は変えない (4) 新しい関数の答え: state に U-M が無ければ unavailable。transient から subject が id と同じ記録を 1 回の線形の探索で探し、無い・family が seismicText でない・effective が active でない・expiryPending が true のときは versionChanged で revision null。source の 3 つの欄を JSON.stringify した revision が要求と違えば versionChanged に今の revision。一致すれば ok で、id は subject、revision は今の revision、text・nextAdvisory・comment は記録の body の字のまま。state も期限も動かさない (5) 答えを ok にする記録は view に見出しが載る記録と同じ（P3-BT-D-VISIBLE=A と同じ条件） (6) 受け付け 8 件・owner への 1 件・受付から 2,000 ms は U-F・U-W・U-V・U-N の要求と合算する（P3-BT-D-LINE=A のまま）。U-M は deferred の place なので（root は要求の unit から place を選ぶ）、deferred に入力か期限の返信待ちがある間は送らず（composition-root.ts の sendDetail）、2,000 ms を過ぎれば timeout。送り控えは T03 (c) が実の root で照らす。期限を過ぎた要求の timeout は place に依らない root の処理（:1903）で、既存の uf-detail-root.test.ts:167 の it が照らすので、本契約では試験を足さない",
+        "requirement": "本文の API（P4-QCT-D-ROUTE=A・P4-QCT-D-RESPONSE=A）: (1) 型（p3-bulletin-text-api.types.ts）: BulletinTextRequest の unit を \"U-V\" | \"U-N\" | \"U-M\" にする（:7 の行の中）。BulletinTextResponse に U-M の ok の形 { kind: \"ok\"; part: \"text\"; id; revision; text: string | null; nextAdvisory: string | null; comment: string | null; counts: readonly import(\"./p3-local-bulletins-unit.types\").EarthquakeCountRow[] } を :11 の後の新しい行に足す（:5 は p4-user-words.json が引くので、:5 より前に行を足さない。:1 の import に足すと :5 より前の行が増えるので、行の中の import 型で引く。同じ形は p3-execution-split.types.ts の detail の行にある）。:3 のコメント（「火山の解説と南海トラフの情報の本文」）は地震の解説も読める字に、:9 のコメント（「text と nextAdvisory は state の字のまま」）は comment と counts も state の字のままと読める字に、行の中で改める (2) http-sse.ts: BULLETIN_TEXT_UNITS（:297）に [\"/api/display/domains/U-M/detail\", \"U-M\"] を足す。新しい 3 型を受けるのは U-M の path だけにする: :298 の行の中に U-M の subject の形 (normal|training|test)/(VXSE56|VXSE60|VZSE40)/<series> を足し（series は local-bulletins.ts の validSeries と同じ字の規則: 1〜64 の UTF-16 の単位、「_」と U+0000〜U+001F・U+007F と孤立サロゲートを含まない）、parseBulletinText の :311 の行の中で、unit が U-M なら U-M の形だけで、U-V・U-N なら今の 7 型の形のまま確かめる。U-V・U-N の path に新しい 3 型の subject を送ると今どおり 400 で root に届かず（共通の形に足すと受付に数えられ、owner の 409 か root の 429 に答えが変わる）、U-M の path に今の 7 型の subject を送ると 400。U-V と U-N の path の間の型の組は今どおり読み取りでは見ない（違えば owner に記録が無く versionChanged）。:296 のコメントは U-M も読める字に行の中で改める。serveDetail・経路の分け（:208）・bulletinRevision・誤りの本文・状態 code・期限・数えは変えない (3) owner-runtime.ts: detailOwner の :739 の行の中で unit が U-M の要求を新しい関数へ渡す。新しい関数は現在の EOF の後に置き、bulletinText（U-V・U-N）は変えない (4) 新しい関数の答え: state に U-M が無ければ unavailable。transient から subject が id と同じ記録を 1 回の線形の探索で探し、無い・family が seismicText でない・effective が active でない・expiryPending が true のときは versionChanged で revision null。source の 3 つの欄を JSON.stringify した revision が要求と違えば versionChanged に今の revision。一致すれば ok で、id は subject、revision は今の revision、text・nextAdvisory・comment と counts（行の順と欄の字）は記録の body のまま。state も期限も動かさない (5) 答えを ok にする記録は view に見出しが載る記録と同じ（P3-BT-D-VISIBLE=A と同じ条件） (6) 受け付け 8 件・owner への 1 件・受付から 2,000 ms は U-F・U-W・U-V・U-N の要求と合算する（P3-BT-D-LINE=A のまま）。U-M は deferred の place なので（root は要求の unit から place を選ぶ）、deferred に入力か期限の返信待ちがある間は送らず（composition-root.ts の sendDetail）、2,000 ms を過ぎれば timeout。送り控えは T03 (c) が実の root で照らす。期限を過ぎた要求の timeout は place に依らない root の処理（:1903）で、既存の uf-detail-root.test.ts:167 の it が照らすので、本契約では試験を足さない",
         "evidenceRefs": [
           "reconstruction/contracts/p3-bulletin-text-api.types.ts:7 «2f2dc40f29a1ed23»",
           "reconstruction/src/http-sse/http-sse.ts:297 «278375d79c49fc77»",
@@ -414,7 +445,7 @@
       },
       {
         "id": "P4-QCT-AC07",
-        "requirement": "容量と計算量（AGENTS.md の受信経路の計算量・最小実装）: (1) 受信 1 回で足す仕事は、その報の 3 つの要素の読みと字の長さの確かめだけ（要素の字の長さに比例）。state の走査・直列化・byte の計量を足さない (2) 本文の要求 1 件で owner が行うのは transient（最大 768 件、family ごとの上限の和）の線形の探索 1 回と revision の 3 つの短い字の JSON.stringify だけ。owner の中で本文を含む JSON.stringify と byte の計量をしない (3) 要求 1 件が境界を越える直列化は 3 回まで（main から owner への要求の clone、owner から main への返信の clone、http-sse.ts の serveDetail の JSON.stringify 1 回、P3-BT-AC05 (2) と同じ） (4) 数は resourceLimits の P4-QCT-RES-01〜05。1 応答は常に 65,536 byte の内側なので、切り詰めと計量のコードを足さない",
+        "requirement": "容量と計算量（AGENTS.md の受信経路の計算量・最小実装）: (1) 受信 1 回で足す仕事は、その報の 3 つの要素と回数の表の Item の読み、字の長さの確かめ、行の選び方（P4-QCT-D-COUNT-ROWS、Item の数に比例する 1 回の走査）だけ（報の大きさに比例）。state の走査・直列化・byte の計量を足さない (2) 本文の要求 1 件で owner が行うのは transient（最大 768 件、family ごとの上限の和）の線形の探索 1 回と revision の 3 つの短い字の JSON.stringify だけ。owner の中で本文を含む JSON.stringify と byte の計量をしない (3) 要求 1 件が境界を越える直列化は 3 回まで（main から owner への要求の clone、owner から main への返信の clone、http-sse.ts の serveDetail の JSON.stringify 1 回、P3-BT-AC05 (2) と同じ） (4) 数は resourceLimits の P4-QCT-RES-01〜05。回数の表を 32 行に選んだ後の 1 応答は最悪 49,571 byte で常に 65,536 byte の内側なので、応答の側に切り詰めと計量のコードを足さない",
         "evidenceRefs": [
           "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:24 «c1288cfa5b0d16dc»",
@@ -425,7 +456,7 @@
       },
       {
         "id": "P4-QCT-AC08",
-        "requirement": "電文の字（記録では作者裁定「電文の本質・値・意味を変えない」。P3-BT-AC04 の requirement の字で、本契約はその AC と同じ規則に従う）: (1) 応答の text・nextAdvisory・comment は state の字のまま返す。trim、空白の整形、改行の置き換え、句点での分割、禁則をしない。整形は画面の側（C1）で、気象庁の留意事項 §3 の線の内側で行う (2) state の字は parser が読んだ字のままで、要素の値の前後の空白（全角の空白 U+3000 を含む。xml-read.ts の scalar の trim）だけが除かれている。74_02_04 の Body/Text は先頭の全角の空白 6 字が除かれ、途中の全角の空白と改行は残る (3) 上限を越えた分は parser が切り、見出しの truncated が true になる。応答に切り詰めの欄を足さない",
+        "requirement": "電文の字（記録では作者裁定「電文の本質・値・意味を変えない」。P3-BT-AC04 の requirement の字で、本契約はその AC と同じ規則に従う）: (1) 応答の text・nextAdvisory・comment と counts の各欄は state の字のまま返す。回数の表の時刻と回数も変換しない（書式や桁の区切りは画面の側）。trim、空白の整形、改行の置き換え、句点での分割、禁則をしない。整形は画面の側（C1）で、気象庁の留意事項 §3 の線の内側で行う (2) state の字は parser が読んだ字のままで、要素の値の前後の空白（全角の空白 U+3000 を含む。xml-read.ts の scalar の trim）だけが除かれている。74_02_04 の Body/Text は先頭の全角の空白 6 字が除かれ、途中の全角の空白と改行は残る (3) 上限を越えた分は parser が切り、見出しの truncated が true になる。回数の表で落とした行・null にした時刻と回数の欄も同じく truncated で読む（P4-QCT-AC01 (6) (c)(d)）。応答に切り詰めの欄を足さない",
         "evidenceRefs": [
           "reconstruction/src/decode-material/xml-read.ts:17 «8f9c19620dcf6dce»",
           "src/ui/seismic-text-formatter.ts:115 «fc10f26d8542b9b6»",
@@ -434,7 +465,7 @@
       },
       {
         "id": "P4-QCT-AC09",
-        "requirement": "行の決まりと実装の後の check-contract（P3-BT-AC06 (5)・P3-DMDATA-CONNECT-003 の AC08 の形）。行の数は 2026-12-07 に reconstruction/contracts/ と docs/specs/ の «» を数えた: (1) 行を足し引きしてよいのは、local-bulletins.ts の :284 より後で :352 より前、local-bulletins-unit.ts と owner-runtime.ts の現在の EOF の後、p3-bulletin-text-api.types.ts の :11 の後（:5 より前に足さない）、p3-local-bulletins-unit.types.ts（«» で引かれていない）、2 つの試験の file の現在の EOF の後（P4-QCT-D-TESTFILE=A）と bulletin-text-api.test.ts の import の行（この file を引く «» は 0）だけ。local-bulletins-unit.test.ts は :630・:637（p3-heat-sound-normal.json）と :827（p3-host-followup.json）が «» で引かれているので、import の変更は既存の import の行の中だけ（T01・T02 は今の import の reduceLocalBulletinsUnit・toLocalBulletinsView・localBulletinsUnitCodec と local-bulletins-fixture の helper で書ける見込み）。ほかの変更は行の中だけで、中身を変えるのは allowedPaths に挙げた行（local-bulletins.ts の :7・:16・:73・:352、local-bulletins-unit.ts の :220・:388・:309・:726、http-sse.ts の :296・:297・:298・:311、owner-runtime.ts の :739・:937、display-vocab.ts の :266、p3-bulletin-text-api.types.ts の :3・:7、display-vocab.test.ts の :400、display-wire-detail.test.ts の :96・:99）。local-bulletins-unit.ts の :221 は p4-um-branch.json が引くので変えない (2) 実装の後に check-contract が FAIL にする契約は 2 本の見込み: p3-hold-mark-units.json（:244 が local-bulletins-unit.ts の :309 を引く）と本契約。本契約の FAIL は、実装が中身を変える行か行を足して位置がずれる行を引く本契約自身の «» 16 本で、AC ごとに: AC01 の local-bulletins.ts の :16・:352（:352 は中身も位置も変わる）、AC02 の local-bulletins-unit.ts の :220・:388、AC03 の local-bulletins-unit.ts の :726・:309 と owner-runtime.ts の :937、AC04 の display-vocab.ts の :266、AC05 の p3-bulletin-text-api.types.ts の :7 と http-sse.ts の :297・:298・:311 と owner-runtime.ts の :739、AC10 の display-vocab.test.ts の :400 と display-wire-detail.test.ts の :96・:99。check-contract は契約ごとに最初の 1 件しか出さないので、実装者は上の一覧で照らす。ほかの契約の FAIL は想定外として報告する。実装では付け直さない (3) 配送で統合担当が付け直す anchor（新しい行の中身の sha256 を取り、改めた契約の meta.sha256 を取り直す）: (2) の 2 本の全部と、P4-QCT-AC10 (4) の原文の改訂で中身が変わる行を引く «»: p4-order-plan.md:177（本契約の AC10）、p4-display-vocab-tables.md:264（p4-display-vocab.json:457 と本契約の AC10）、p4-display-wire.types.ts:186（本契約の AC10）。p4-display-vocab-tables.md:263 を引く «» は 0。発注前点検の commit で統合担当が付け直す anchor（P4-QCT-D-ORDER）: p4-order-plan.md:223 を引く p4-uw-area-kind-tables.md:69 と p4-uq-quake-rows-tables.md:4。:230 を引く «» は 0。付け直した行を «» で引く所は 0（2 段目の付け直しは無い） (4) src に新しい export を足さない。試験は parseLocalBulletins・reduceLocalBulletinsUnit・toLocalBulletinsView・detailOwner・startDisplayServer・requestDetail を通す",
+        "requirement": "行の決まりと実装の後の check-contract（P3-BT-AC06 (5)・P3-DMDATA-CONNECT-003 の AC08 の形）。行の数は 2026-12-07 に reconstruction/contracts/ と docs/specs/ の «» を数えた: (1) 行を足し引きしてよいのは、local-bulletins.ts の :284 より後で :352 より前、local-bulletins-unit.ts と owner-runtime.ts の現在の EOF の後、p3-bulletin-text-api.types.ts の :11 の後（:5 より前に足さない）、p3-local-bulletins-unit.types.ts（«» で引かれていない）、2 つの試験の file の現在の EOF の後（P4-QCT-D-TESTFILE=A）と bulletin-text-api.test.ts の import の行（この file を引く «» は 0）だけ。local-bulletins-unit.test.ts は :630・:637（p3-heat-sound-normal.json）と :827（p3-host-followup.json）が «» で引かれているので、import の変更は既存の import の行の中だけ（T01・T02 は今の import の reduceLocalBulletinsUnit・toLocalBulletinsView・localBulletinsUnitCodec と local-bulletins-fixture の helper で書ける見込み）。ほかの変更は行の中だけで、中身を変えるのは allowedPaths に挙げた行（local-bulletins.ts の :7・:16・:17・:73・:352、local-bulletins-unit.ts の :220・:388・:309・:726、http-sse.ts の :296・:297・:298・:311、owner-runtime.ts の :739・:937、display-vocab.ts の :266、p3-bulletin-text-api.types.ts の :3・:7・:9、display-vocab.test.ts の :400、display-wire-detail.test.ts の :96・:99）。local-bulletins-unit.ts の :221 は p4-um-branch.json が引くので変えない (2) 実装の後に check-contract が FAIL にする契約は 2 本の見込み: p3-hold-mark-units.json（:244 が local-bulletins-unit.ts の :309 を引く）と本契約。本契約の FAIL は、実装が中身を変える行か行を足して位置がずれる行を引く本契約自身の «» 16 本で、AC ごとに: AC01 の local-bulletins.ts の :16・:352（:352 は中身も位置も変わる）、AC02 の local-bulletins-unit.ts の :220・:388、AC03 の local-bulletins-unit.ts の :726・:309 と owner-runtime.ts の :937、AC04 の display-vocab.ts の :266、AC05 の p3-bulletin-text-api.types.ts の :7 と http-sse.ts の :297・:298・:311 と owner-runtime.ts の :739、AC10 の display-vocab.test.ts の :400 と display-wire-detail.test.ts の :96・:99。check-contract は契約ごとに最初の 1 件しか出さないので、実装者は上の一覧で照らす。ほかの契約の FAIL は想定外として報告する。実装では付け直さない (3) 配送で統合担当が付け直す anchor（新しい行の中身の sha256 を取り、改めた契約の meta.sha256 を取り直す）: (2) の 2 本の全部と、P4-QCT-AC10 (4) の原文の改訂で中身が変わる行を引く «»: p4-order-plan.md:177（本契約の AC10）、p4-display-vocab-tables.md:264（p4-display-vocab.json:457 と本契約の AC10）、p4-display-wire.types.ts:186（本契約の AC10）。p4-display-vocab-tables.md:263 を引く «» は 0。発注前点検の commit で統合担当が付け直す anchor（P4-QCT-D-ORDER）: p4-order-plan.md:223 を引く p4-uw-area-kind-tables.md:69 と p4-uq-quake-rows-tables.md:4。:230 を引く «» は 0。付け直した行を «» で引く所は 0（2 段目の付け直しは無い） (4) src に新しい export を足さない。試験は parseLocalBulletins・reduceLocalBulletinsUnit・toLocalBulletinsView・detailOwner・startDisplayServer・requestDetail を通す",
         "evidenceRefs": [
           "reconstruction/contracts/p3-bulletin-text-api.types.ts:5 «53f51fdeffd25c3a»"
         ]
@@ -461,7 +492,7 @@
           "P4-QCT-AC02",
           "P4-QCT-AC08"
         ],
-        "behavior": "受入条件。reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts の末尾に置く。corpus を reduceLocalBulletinsUnit に通し、active の記録の body を確かめる: 74_02_04 VXSE56 の text が XML の Body/Text の前後の空白を除いた字と同じ（2,460 字、途中の全角の空白と改行が残る）で nextAdvisory・comment は null、32-35_03_01 VXSE60 は text が null・nextAdvisory 33 字・comment 120 字（電文の字のまま）、42_01_01 VZSE40 は text 369 字。取消 3 通（32-35_09_02 VXSE56・32-35_10_02 VXSE60・42_03_01 VZSE40）は cancelled で body を持たない。seismicText でない短命の解説（83_01_01 VPZJ51）の body は null。encode の JSON に本文の字が出ない"
+        "behavior": "受入条件。reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts の末尾に置く。corpus を reduceLocalBulletinsUnit に通し、active の記録の body を確かめる: 74_02_04 VXSE56 の text が XML の Body/Text の前後の空白を除いた字と同じ（2,460 字、途中の全角の空白と改行が残る）で nextAdvisory・comment は null・counts は空の配列、32-35_03_01 VXSE60 は text が null・nextAdvisory 33 字・comment 120 字（電文の字のまま）・counts が XML の Item 5 つと同じ順と字の 5 行（P4-QCT-AC01 (6) (f)、type・時刻・回数を変換しない。truncated は false。corpus 履歴を兼ねる）、42_01_01 VZSE40 は text 369 字・counts は空の配列。取消 3 通（32-35_09_02 VXSE56・32-35_10_02 VXSE60・42_03_01 VZSE40）は cancelled で body を持たない。seismicText でない短命の解説（83_01_01 VPZJ51）の body は null。encode の JSON に本文の字が出ない"
       },
       {
         "testId": "P4-QCT-T02",
@@ -478,7 +509,7 @@
           "P4-QCT-AC04",
           "P4-QCT-AC05"
         ],
-        "behavior": "受入条件。reconstruction/test/bulletin-text/bulletin-text-api.test.ts の末尾に置く。(a) 74_02_04 を受けた owner の state で、U-M の part=index の項目の ref が part text・id normal/VXSE56/20200512162800・rev が source の三つ組で、その ref で detailOwner（unit U-M）が ok と本文を返す (b) startDisplayServer に偽の detail を渡し、/api/display/domains/U-M/detail に URL の符号化をした subject と revision が復号されて unit U-M で渡る。U-M の path で「_」を含む series、65 単位の series、seismicText でない型（VPZJ51）、今の 7 型（VYSE50 など）の subject は 400 で渡らない。U-V と U-N の path に VXSE56 の subject を送ると今どおり 400 で detail に渡らない（P4-QCT-AC05 (2) の、U-V・U-N の答えを変えない境界） (c) 実の root（owner-harness の harnessedRoot、P3-BT-T04 の :224 の it と同じ形）で 74_02_04 を受け、U-M の view の transient の要素の subject と source の三つ組で requestDetail（unit U-M）を送ると、deferred に入力の返信待ちがある間は deferred へ送らず、返信の後に 1 件送って ok と本文が返る（P4-QCT-AC05 (6)）"
+        "behavior": "受入条件。reconstruction/test/bulletin-text/bulletin-text-api.test.ts の末尾に置く。(a) 74_02_04 を受けた owner の state で、U-M の part=index の項目の ref が part text・id normal/VXSE56/20200512162800・rev が source の三つ組で、その ref で detailOwner（unit U-M）が ok と本文を返す（counts は空の配列。5 行の counts が state から ok の答えまで字のまま届くことは、32-35_03_01 を受けた state で同じ detailOwner の要求 1 件で照らす） (b) startDisplayServer に偽の detail を渡し、/api/display/domains/U-M/detail に URL の符号化をした subject と revision が復号されて unit U-M で渡る。U-M の path で「_」を含む series、65 単位の series、seismicText でない型（VPZJ51）、今の 7 型（VYSE50 など）の subject は 400 で渡らない。U-V と U-N の path に VXSE56 の subject を送ると今どおり 400 で detail に渡らない（P4-QCT-AC05 (2) の、U-V・U-N の答えを変えない境界） (c) 実の root（owner-harness の harnessedRoot、P3-BT-T04 の :224 の it と同じ形）で 74_02_04 を受け、U-M の view の transient の要素の subject と source の三つ組で requestDetail（unit U-M）を送ると、deferred に入力の返信待ちがある間は deferred へ送らず、返信の後に 1 件送って ok と本文が返る（P4-QCT-AC05 (6)）"
       },
       {
         "testId": "P4-QCT-T04",
@@ -495,7 +526,7 @@
           "P4-QCT-AC01",
           "P4-QCT-AC07"
         ],
-        "behavior": "契約境界。T03 と同じ file。Body/Text を 4,097 字（漢字と「\"」「\\」と改行を混ぜる）にした VXSE56 は 4,096 字で切れて truncated が true。text 4,096・nextAdvisory 512・comment 1,024 字、64 単位の series、64 字の streamId の応答が 65,536 byte 以下で、JSON.parse の後の字が state と同じ"
+        "behavior": "契約境界。T03 と同じ file。(a) Body/Text を 4,097 字（漢字と「\"」「\\」と改行を混ぜる）にした VXSE56 は 4,096 字で切れて truncated が true (b) 回数の表の行の上限と順（P4-QCT-D-COUNT-ROWS・P4-QCT-AC01 (6)）: 32-35_03_01 の EarthquakeCount を「地震回数」1・「１時間地震回数」40・「累積地震回数」1 の 42 Item に書き換えた VXSE60 は、counts が「地震回数」・1 時間の行の文書の後ろの 30 行・「累積地震回数」の 32 行を文書の順に持ち、truncated が true。32 行に収まる報（書き換えない 32-35_03_01 の 5 Item）の 1 つの Item の Number を 17 字にすると、その行の number だけが null で行は 5 行のまま残り truncated が true（行の溢れの truncated と混ざらない報で照らす） (c) text 4,096・nextAdvisory 512・comment 1,024 字、回数の表 32 行で各欄が上限の長さ（type 24・時刻 40・回数 16 単位の 3 byte の字）、64 単位の series、64 字の streamId の応答が 65,536 byte 以下で、JSON.parse の後の字と行が state と同じ"
       }
     ],
     "requiredCommands": [
@@ -572,26 +603,13 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches の 7 件を読む。baseOid の割当の前に、作者の分岐 P4-QCT-D-BODY-FIELDS が裁定済みで、統合担当の起草案 6 件が確定していること",
-      "足した仕組みごとに「無いと何が壊れるか」を 1 行（本文の 3 欄の読み、active の body、view・表示の変化から外す関数と WeakMap、項目の ref、http-sse.ts の U-M の経路と形〔:297・:298・:311〕、owner-runtime.ts の新しい関数〔本文の答えと、wireElements の body を外す形〕）",
+      "最初の作業: decisionBranches の 8 件を読む。baseOid の割当の前に、作者の分岐 P4-QCT-D-BODY-FIELDS が裁定済み（B）で、統合担当の起草案 7 件（P4-QCT-D-COUNT-ROWS を含む）が確定していること",
+      "足した仕組みごとに「無いと何が壊れるか」を 1 行（本文の 3 欄の読み、回数の表の行の読みと 32 行の選び方〔EarthquakeCountRow と LIMITS の行の数〕、active の body、view・表示の変化から外す関数と WeakMap、項目の ref、http-sse.ts の U-M の経路と形〔:297・:298・:311〕、owner-runtime.ts の新しい関数〔本文の答えと、wireElements の body を外す形〕）",
       "追加・変更した試験ごとに対応（受入条件・契約境界）を 1 行。変えた既存の試験は P4-QCT-AC10 の 2 本（行の中だけで、ok の期待は変えない）だけで、ほかに出たら変える前に報告する",
       "check-contract の FAIL の一覧（P4-QCT-AC09 (2) の 2 本と一致すること。本契約の FAIL は 1 件しか出ないので、同じ (2) の «» 16 本のほかに割れた本契約の «» が無いことを、実装者が行の中身と照らして書く）",
-      "残存リスク: (1) 同じ版（Control/DateTime が同じ）で InfoType と公開事実が同じで本文だけ違う 2 通は先着の本文が残る（P4-QCT-D-FACTS=A） (2) series が 3 byte の字で、36 字の streamId でほかの欄が最悪なら 58 単位以上、64 字の streamId なら 54 単位以上のとき、要求の URL が 1,024 byte を越えて開けない（http-sse.ts:278 が長さで 400 を返すので、越えた要求は通らない。実の形〔inputId が input-1〕では 64 単位でも 791 byte、input-10 なら 792 byte、P4-QCT-RES-05） (3) deferred の place に入力が続く間は本文の要求が送られず、2 秒で timeout しうる (4) 再起動を挟むと 3 時間の内の解説も見出しと本文ごと読めない（P4-QCT-D-PERSIST=A） (5) 時計が unverified の間に見える期限が来た記録は、見出しが消えた後も本文を state に持つ（要求には答えない、P4-QCT-AC06 (3)）"
+      "残存リスク: (1) 同じ版（Control/DateTime が同じ）で InfoType と公開事実が同じで本文だけ違う 2 通は先着の本文が残る（P4-QCT-D-FACTS=A） (2) series が 3 byte の字で、36 字の streamId でほかの欄が最悪なら 58 単位以上、64 字の streamId なら 54 単位以上のとき、要求の URL が 1,024 byte を越えて開けない（http-sse.ts:278 が長さで 400 を返すので、越えた要求は通らない。実の形〔inputId が input-1〕では 64 単位でも 791 byte、input-10 なら 792 byte、P4-QCT-RES-05） (3) deferred の place に入力が続く間は本文の要求が送られず、2 秒で timeout しうる (4) 再起動を挟むと 3 時間の内の解説も見出しと本文ごと読めない（P4-QCT-D-PERSIST=A） (5) 時計が unverified の間に見える期限が来た記録は、見出しが消えた後も本文を state に持つ（要求には答えない、P4-QCT-AC06 (3)） (6) 回数の表が 32 行を越える報では、「１時間地震回数」の文書の前の側の行が落ち、落とした行の数は画面で読めない（truncated だけ、P4-QCT-D-COUNT-ROWS）。1 時間の行の type が「１時間地震回数」と違う字なら、その行は先に取られる (7) 回数の表の Item の Condition は読まない（outOfScope）"
     ],
     "unresolvedQuestions": [
-      {
-        "id": "Q-QCT-AUTHOR-FIELDS",
-        "owner": "user",
-        "blocks": [
-          "baseOid の割当",
-          "P4-QCT-AC01",
-          "P4-QCT-AC05"
-        ],
-        "resolveBy": "発注前点検の前",
-        "requiredEvidence": [
-          "P4-QCT-D-BODY-FIELDS の作者の答え（A・B・C）。B なら AC01・AC05・RES-01・試験を回数の行で改める"
-        ]
-      },
       {
         "id": "Q-QCT-CAPACITY-M5",
         "owner": "integrator",
