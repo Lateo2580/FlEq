@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "4813c72551d6eabc3dce4780960194c7d5ea50990bf27857e074135c87dd30ab",
+    "sha256": "9c95baaebee591347ce53f773e44130f0464a7858da8f667ef2ffde59ba2bdf0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -170,6 +170,14 @@
         "closed": "(1) decisionBranches は 10 本。作者の 2 本（P3-DC3-D-LIVE-PLACE=B〔07:06〕・P3-DC3-D-LEGACY=A〔08:00〕）は裁定済み、P3-DC3-D-WAITING-AGE=C は 2026-12-07 に統合担当が確定。統合担当の起草案 7 本（D-FORM・D-SOURCE・D-NULL-LIMIT・D-PAGE・D-409・D-4409・D-ORDER）を推奨の A で確定し、status が「起草案」の分岐は 0 本 (2) 7 本の前提を後の裁定（LIVE-PLACE=B・LEGACY=A・WAITING-AGE=C）と 2 回の窓の結果に照らした: FORM は 002 が配送済みのまま（変わらない）。SOURCE は V1 で connectionCounts が全部の項目に整数で付き、2 回目の窓で上限 4＝isValid が true の項目の和と合った。REST の数（1 試行に一覧 2 本・start 1 本）は WAITING-AGE=C が waiting の一覧の取得を残すので変わらない。NULL-LIMIT は今の 4 のまま（読めない場合は窓で起きていない、4 が大きすぎる側と小さすぎる側は表 L15 と残存リスク (5)）。PAGE は waiting の一覧を C でも取るので limit=100 の役目は残る（積もり方は表 L12・残存リスク (7)）。409 は V5・G5 で Retry-After 無し。4409 は実接続で未観測のまま（証拠不足、A の中身は変えない。C で上限を越えるのが WS を開く時になる場面〔表 L9〕はむしろ 4409 を読む理由になる）。ORDER は LIVE-PLACE の裁定 → 確かめ → LEGACY の裁定 → 当て直し → 発注前点検の順に済んだ。どれも前提は変わっていない (3) レビュー: ヘルツ thread 01a24daf と契約適合の子は 0174a093 に 2 巡目 GO。2 巡目の P3 は 074b7392 で当てた (4) «»: check-contract で本契約の «» は全部 PASS（074b7392 の木）。実装が変える行（host.ts の :29・:30・:217・:307・:384・:388・:411・:418、dmdata-rest.ts の :19・:20・:92・:126、cli.ts の :187・:193・:196・:198・:230〜:233・:343〜:354、p3-dmdata-connect.types.ts の :15、host.test.ts の :515・:516・:555・:556・:661・:672・:1591、dmdata-rest.test.ts の :65）を «» で引く他の契約・docs/specs・sequences.json の行は 9 本: host.ts:384 ← p3-dmdata-connect-002.json:306、:388 ← p3-dmdata-no-contract.json:258、:418 ← p3-dmdata-connect-002.json:263・:337・p3-dmdata-endpoint.json:187・p3-dmdata-no-contract.json:288、cli.ts:187 ← p3-dmdata-no-contract.json:268、:354 ← p3-dmdata-no-contract.json:270、cli.ts:346 ← p3-diag-exit-flush.json:186。:346 は変えないので、実装の後に割れるのは 8 本で AC08 (3) の列挙と一致。配送で AC09 が改める行を «» で引く他の行は 7 本（spec :2111・:2113 ← p3-dmdata-connect.json:334・:335、p3-dmdata-connect.json:320 ← p3-clock-check.json:362、:332 ← p3-dmdata-connect-002.json:385、:368 ← p3-lifetime-and-eew-gate.json:437、:443 ← p3-dmdata-connect-002.json:387、:484 ← p3-dmdata-connect-002.json:388）で AC08 (5) の 7 本と一致 (5) baseOid を 074b7392c00ac425b923a2abd90432c3f34ec572（2 巡目の P3 を当てた commit）にした",
         "remaining": "",
         "reason": "発注前点検の記録（手本は P4-UM-BRANCH-001 の Q-UMB-BASEOID）"
+      },
+      {
+        "id": "Q-DC3-DELIVERED",
+        "status": "closed",
+        "source": "配送（2026-12-07、統合担当）",
+        "closed": "main 6ee11719（作業の branch work/dc3-impl を main a222cfbf に merge --no-ff した commit。発注前点検 37979829・実装 ba15022e・試験の直し 4e60d6d4・原文の改訂と «» 5a72be5b）。Mac mini の reconstruction ゲート 13 段緑（実装だけの ba15022e は check-contract を除く 12 段緑、割れは AC08 (3) の見込みどおり）、契約適合の子 GO（P3 1）、ヘルツ thread 01a24dd7 GO（P3 2 を 4e60d6d4 で当てた: T03 の open の前の拒否を接続ごとに HTTP 400 を返す server に、T04 に有効な websocket.plus2）、CI run 47723022965 success。戻し方は git revert -m 1 6ee11719。契約の字との違い 1 つ: T03 (ii) は「rest.list の呼び出しが 2 本増える」の代わりに list:waiting の 1 本で試行を数えた（1 回の試行は open と waiting の一覧を同じ Promise.all で取り、時計の確かめが list:open だけを実時間で足すため。P3-DMDATA-CONNECT-002 の試験と同じ形。落としたい 3 つの誤りはどれも落ちる）",
+        "remaining": "(1) Q-NC-PARTIAL（p3-dmdata-no-contract.json）は requiredEvidence の字を表 §3 のとおり改めたが閉じていない。閉じるには questionResolutions へ移すことになり、no-contract の :143 より後の行がずれて範囲の外の «»（p4-user-words.json ほか）が割れるので、次に no-contract を触る契約で閉じる。402 の後の動きは判断カード 2026-12-07-契約を一部外した後の繋ぎ直し.md（作者の答え待ち）。(2) 4409 は実接続で未観測のまま（T03 の 4409 は試験の偽の server の列）",
+        "reason": "配送の記録（手本は P2-NOTIFICATION-DELIVERY-002 の Q-ND2-DELIVERED）"
       }
     ],
     "operationContract": {
