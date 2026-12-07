@@ -17,7 +17,7 @@ type SocketListResult = Readonly<{ kind: "ok"; sockets: readonly DmdataSocket[];
 type SocketCloseResult = Readonly<{ kind: "ok" }> | RestRefusal;
 // uncertain: the POST was handed over but whether a socket was created cannot be told (P3-C2-START-UNCERTAIN).
 type SocketStartResult = Readonly<{ kind: "ok"; id: number; url: string; protocol: readonly string[] }>
-  | RestRefusal | Readonly<{ kind: "uncertain" }>;
+  | RestRefusal | Readonly<{ kind: "uncertain" }> | Readonly<{ kind: "capacity" }>; // capacity: 409 の同時接続の上限（P3-DC3-AC05。Retry-After は読まない）
 
 // notSent: failed before the request was handed to the OS. lost: handed over, but no complete answer.
 // bytes は受けたままの本文（本文の呼び出しは text を往復させず parser の fatal な UTF-8 の検査へ渡す、P3-REC-AC01）。
@@ -89,7 +89,7 @@ function parse(text: string): unknown {
 
 /** GET /socket?status=<status>, projected to id, appName, status and classifications. */
 async function listSockets(apiKey: string, status: "open" | "waiting", signal?: AbortSignal): Promise<SocketListResult> {
-  const answer = await exchange("GET", `/socket?status=${status}`, apiKey, signal);
+  const answer = await exchange("GET", `/socket?status=${status}&limit=100`, apiKey, signal); // P3-DC3-AC04: 既定の 20 件では期限切れの waiting で nextToken が付きうる
   if (answer.kind !== "answered") return refusal(answer);
   if (!success(answer.status)) return refusal(answer);
   const body = parse(answer.text);
@@ -123,7 +123,7 @@ async function startSocket(subscription: DmdataSubscription, signal?: AbortSigna
     test: subscription.testMode ?? "no", appName: subscription.appName, formatMode: "raw" });
   if (answer.kind === "notSent") return refusal(answer);
   if (answer.kind === "lost" || answer.kind === "tooLarge") return { kind: "uncertain" };
-  if (!success(answer.status)) return refusal(answer);
+  if (!success(answer.status)) return answer.status === 409 ? { kind: "capacity" } : refusal(answer); // P3-DC3-AC05: 409 は start だけが容量の不足（一覧・DELETE の 409 は refusal のまま）
   const body = parse(answer.text);
   const websocket = isRecord(body) && body.status === "ok" ? body.websocket : undefined;
   if (!isRecord(websocket)) return { kind: "uncertain" };

@@ -12,7 +12,7 @@ export type DmdataSubscription = Readonly<{
   appName: string;
   // 1 件以上・重複なし（host の起動時に検査）。socket start の body へこの順で渡す。
   classifications: readonly DmdataClassification[];
-  testMode?: DmdataTestMode;
+  testMode?: DmdataTestMode; connectionLimit?: number; // P3-DC3-AC01 (4): 契約の一覧で読んだ接続の上限。省略は読めなかった（host は 4 で数える、P3-DC3-D-NULL-LIMIT）
 }>;
 
 // P3-CLI-REPL-001（C18）の --test と設定の testMode。socket start の test にそのまま渡す（P3-CLI-D-TEST）。

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "87fc5ed341ed3e7a735e0382533a56610f33636a",
-    "sha256": "5dc2d4634d20109b54a98e292d14ba87e4ed5bb4825941d55ac2e8c7eff13555",
+    "sha256": "e15200a66cce46b7b3ae56abcbbca10c310e6d9ab1b5bd774b9746ccb6764be2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -72,7 +72,7 @@
       },
       {
         "id": "P3-C2-START-UNCERTAIN",
-        "A": "POST /socketの結果を3つに分ける。成功（2xxで形の正しい応答）、失敗（要求を送る前の失敗、または全文を読めた非2xx）、不明（要求の送信後に作成の有無を判定できない終わり方、RES-05）。不明ならWARN dmdataSocketStartUncertain（count・durationMsなし）を1行入れて試行を失敗にし、P3-DC2-D-BACKOFF の待ちの後の通常の試行へ進む（P3-C2-UNCERTAIN-RECEIVE）。idを受け取っていないsocketは、appName・区分・作成時刻が一致しても自分のものとして採用せず、DELETEもしない。次のPOSTは通常の容量確認（openとwaitingの合計+1が4以内、AC02(3)）だけで判断する。不明について新しい状態を持たない",
+        "A": "POST /socketの結果を3つに分ける。成功（2xxで形の正しい応答）、失敗（要求を送る前の失敗、または全文を読めた非2xx）、不明（要求の送信後に作成の有無を判定できない終わり方、RES-05）。不明ならWARN dmdataSocketStartUncertain（count・durationMsなし）を1行入れて試行を失敗にし、P3-DC2-D-BACKOFF の待ちの後の通常の試行へ進む（P3-C2-UNCERTAIN-RECEIVE）。idを受け取っていないsocketは、appName・区分・作成時刻が一致しても自分のものとして採用せず、DELETEもしない。次のPOSTは通常の容量確認（P3-DMDATA-CONNECT-003 の P3-DC3-AC02 の上限と数え。結果不明の後も 4 で固定しない）だけで判断する。不明について新しい状態を持たない",
         "B": "一覧から同じappName・同じ区分・直近のsocketを候補として自分のidに採用してDELETEし、候補0件が60秒続いたら不明を解く",
         "recommended": "A",
         "provisional": "A",
@@ -122,7 +122,7 @@
   "contract": {
     "contractId": "P3-DMDATA-CONNECT-001",
     "mode": "implementation",
-    "objective": "R63の引受先として、本物のdmdataへ接続する最小のlive起動入口（API キー・appName・購読区分を受け、REST socket startで得たURLとsubprotocolでstartP2Hostを起動）を製品hostへ足し、spec§10.1の起動前の接続条件（使用本数の確認・4本以内・一覧取得失敗で開始しない・自分のsocketだけを閉じる・旧築と異なるappName）、接続1本（R57）、接続ごとのsocket startと自分の前のsocketの片付け、WSの生存監視とhandshake期限（台帳58）、start frameの記録（台帳58）、接続回復でdataを待たずconnectedへ戻すこと（台帳59、確認状態は戻さない）を閉じる。frame受信後はP2の共通入口（T0→ingress→mailbox→decode）をそのまま使い、T0より前でdecode・normalizeをしない。実dmdataへの接続の検証は作者が決めた時刻に統合担当が行う手順として固定し、実装者・レビュー子は実接続しない。",
+    "objective": "R63の引受先として、本物のdmdataへ接続する最小のlive起動入口（API キー・appName・購読区分を受け、REST socket startで得たURLとsubprotocolでstartP2Hostを起動）を製品hostへ足し、spec§10.1の起動前の接続条件（使用本数の確認・上限以内（P3-DMDATA-CONNECT-003）・一覧取得失敗で開始しない・自分のsocketだけを閉じる・旧築と異なるappName）、接続1本（R57）、接続ごとのsocket startと自分の前のsocketの片付け、WSの生存監視とhandshake期限（台帳58）、start frameの記録（台帳58）、接続回復でdataを待たずconnectedへ戻すこと（台帳59、確認状態は戻さない）を閉じる。frame受信後はP2の共通入口（T0→ingress→mailbox→decode）をそのまま使い、T0より前でdecode・normalizeをしない。実dmdataへの接続の検証は作者が決めた時刻に統合担当が行う手順として固定し、実装者・レビュー子は実接続しない。",
     "baseOid": "03da1d39734867eacffb97040766f8ac47d18f87",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -243,16 +243,16 @@
         "target": "dmdata sockets this process holds an id for",
         "limit": 1,
         "unit": "socket id returned to this process by a successful POST and not yet confirmed closed",
-        "scope": "保証は3つ。(i) 4本の上限を超えない（RES-03の容量確認）。(ii) idを受け取っていないsocketを自分のものとして採用も閉じもしない。(iii) idを持つ自分のsocketは常に1つ以下。試行の最初の一覧で自分の前のidがopenかwaitingに残っていれば、そのDELETEが成功（HTTP 2xx。204の本文なしを含む。本文があればstatus=ok。またはHTTP 404）するまで次のsocket startをしない。一覧に無ければidを忘れて進む。POSTの結果不明で作られたかもしれないsocketは(iii)の数に入らず、接続せずに残る（P3-C2-START-UNCERTAIN、作者裁定P3-C2-UNCERTAIN-RECEIVE）",
+        "scope": "保証は3つ。(i) 上限（P3-DMDATA-CONNECT-003 の P3-DC3-AC02）を超えない（RES-03の容量確認）。(ii) idを受け取っていないsocketを自分のものとして採用も閉じもしない。(iii) idを持つ自分のsocketは常に1つ以下。試行の最初の一覧で自分の前のidがopenかwaitingに残っていれば、そのDELETEが成功（HTTP 2xx。204の本文なしを含む。本文があればstatus=ok。またはHTTP 404）するまで次のsocket startをしない。waitingへのDELETEは404で一覧に残り（dmdataはwaitingを枠に数えない）、既に閉じた接続へのDELETEも404で一覧から消えている（どちらも成功と同じ扱い。P3-DMDATA-CONNECT-003 の V4、2026-12-07 の 2 つの窓）。一覧に無ければidを忘れて進む。POSTの結果不明で作られたかもしれないsocketは(iii)の数に入らず、接続せずに残る（P3-C2-START-UNCERTAIN、作者裁定P3-C2-UNCERTAIN-RECEIVE）",
         "source": "R57、spec:2113、spec:2118、作者裁定2026-10-01"
       },
       {
         "id": "P3-C2-RES-03",
-        "target": "open and waiting dmdata sockets of all appNames including the one to start",
-        "limit": 4,
+        "target": "open dmdata sockets of all appNames including the one to start (waiting sockets are listed but not counted, P3-DC3-D-WAITING-AGE=C)",
+        "limit": "P3-DMDATA-CONNECT-003 の上限（P3-DC3-AC02。契約の一覧で isValid が true の項目の connectionCounts の和、読めなければ 4）",
         "unit": "sockets",
-        "status": "provisional",
-        "scope": "試行の最初にstatus=openとstatus=waitingを別々に取った一覧（AC02(1)）の合計から、この試行でDELETEに成功した自分のidを除いた件数に+1して4を超えるならstartしない。waitingを数えるのは安全側の暫定（Q-C2-DMDATA-BEHAVIOR）",
+        "status": "frozen（上限の読み方 P3-DC3-D-SOURCE・P3-DC3-D-NULL-LIMIT は 2026-12-07 の発注前点検で A に確定、P3-DMDATA-CONNECT-003）",
+        "scope": "試行の最初にstatus=openとstatus=waitingを別々に取った一覧（AC02(1)）のうちopenの件数から、この試行でDELETEに成功した自分のidを除いた件数に+1して上限（P3-DMDATA-CONNECT-003 の P3-DC3-AC02）を超えるならstartしない。waitingは一覧を取るが数えない（P3-DC3-D-WAITING-AGE=C。dmdataはwaitingを上限に数えない、2026-12-07 の 2 つの窓）",
         "source": "spec:2111、spec:2113"
       },
       {
@@ -317,7 +317,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-C2-AC01",
-        "requirement": "live起動入口（P3-C2-ENTRY）: startP2Host({ dmdata, ... })は、表示server・composition rootの起動より前にDmdataSubscriptionを検査する（classificationsは1件以上・重複なし・DmdataClassificationの5区分のどれか。apiKeyは空でない）。appNameはcomposition rootのAppConfig.appNameへそのまま渡し、既存validateAppConfig（legacyAppName=\"fleq\"）で空と\"fleq\"を拒否する（検査を複製しない）。{ wsUrl }のときは従来どおりappName=\"fleq-p2\"。新しいreconstruction/src/host/dmdata-rest.tsに、dmdata REST v2（https://api.dmdata.jp/v2）のsocket一覧（GET /socket?status=<status>。呼び手はopenとwaitingを別々に取る）・socket start（POST /socket）・socket close（DELETE /socket/{id}）の3関数だけを置く。GET /socket?status=openを、時計が確かめられない間だけP3-CLOCK-CHECK-001の確かめに使う（起動の30秒に最大1回、以後10分に最大1回。応答のDateだけを読み、一覧の結果に応答のDateヘッダ〔無ければnull〕を添える）。一覧の応答に続き（nextToken等の次ページ）があれば、数え漏れを避けるためその一覧を失敗として扱う。DELETEの成功はHTTP 2xx（204の本文なしを含み、本文があればstatus=ok）またはHTTP 404。HTTP 401・403は他の失敗と区別して呼び手へ返す（P3-C2-RETRY）。認証はBasic（apiKey＋\":\"のbase64、旧築rest-client.ts:27）。socket startのbodyはclassifications・test=\"no\"・appName・formatMode=\"raw\"（旧築:528〜:532）。応答は境界で検査し、一覧はid（有限の整数）・appName（string|null）・status・classificationsだけへ射影して返し、ticket・ipAddressを持ち出さない。socket startの結果は成功・失敗・結果不明の3つで返す（結果不明はRES-05の条件）。socket startはwebsocket.id（有限の整数）・websocket.url（wss:の文字列）・websocket.protocol（string配列）を必須とし、WSはnew WebSocket(url, protocol, { handshakeTimeout })で開く（旧築ws-client.ts:373のsubprotocol）。新しい依存は足さない（node:httpsとws）",
+        "requirement": "live起動入口（P3-C2-ENTRY）: startP2Host({ dmdata, ... })は、表示server・composition rootの起動より前にDmdataSubscriptionを検査する（classificationsは1件以上・重複なし・DmdataClassificationの5区分のどれか。apiKeyは空でない）。appNameはcomposition rootのAppConfig.appNameへそのまま渡し、既存validateAppConfig（legacyAppName=\"fleq\"）で空と\"fleq\"を拒否する（検査を複製しない）。{ wsUrl }のときは従来どおりappName=\"fleq-p2\"。新しいreconstruction/src/host/dmdata-rest.tsに、dmdata REST v2（https://api.dmdata.jp/v2）のsocket一覧（GET /socket?status=<status>。呼び手はopenとwaitingを別々に取る）・socket start（POST /socket）・socket close（DELETE /socket/{id}）の3関数だけを置く。GET /socket?status=openを、時計が確かめられない間だけP3-CLOCK-CHECK-001の確かめに使う（起動の30秒に最大1回、以後10分に最大1回。応答のDateだけを読み、一覧の結果に応答のDateヘッダ〔無ければnull〕を添える）。一覧の応答に続き（nextToken等の次ページ）があれば、数え漏れを避けるためその一覧を失敗として扱う。DELETEの成功はHTTP 2xx（204の本文なしを含み、本文があればstatus=ok）またはHTTP 404。HTTP 401・403は他の失敗と区別して呼び手へ返す（P3-C2-RETRY）。認証はBasic（apiKey＋\":\"のbase64、旧築rest-client.ts:27）。socket startのbodyはclassifications・test=\"no\"・appName・formatMode=\"raw\"（旧築:528〜:532）。応答は境界で検査し、一覧はid（有限の整数）・appName（string|null）・status・classificationsだけへ射影して返し、ticket・ipAddressを持ち出さない。socket startの結果は成功・失敗・結果不明・容量の不足（409、P3-DMDATA-CONNECT-003 の P3-DC3-AC05）の4つで返す（結果不明はRES-05の条件）。socket startはwebsocket.id（有限の整数）・websocket.url（wss:の文字列）・websocket.protocol（string配列）を必須とし、WSはnew WebSocket(url, protocol, { handshakeTimeout })で開く（旧築ws-client.ts:373のsubprotocol）。新しい依存は足さない（node:httpsとws）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md:59 «eba31a5256e845b8»",
           "reconstruction/contracts/p3-order-plan.md:66 «64cfc2aa4b39c8ad»",
@@ -329,10 +329,10 @@
       },
       {
         "id": "P3-C2-AC02",
-        "requirement": "起動前の接続条件（spec§10.1）: 接続の各試行は次の順で行い、どこかで失敗したらWSを開かない。(1) socket一覧をstatus=openとstatus=waitingで別々に取る。どちらかが失敗なら試行を失敗にする（WARN dmdataSocketListFailed。所有・容量を判断できないので開始しない）。(2) 自分の前のsocket idがあり、(1)の一覧に残っていればDELETEする。成功（RES-02）で自分のidを忘れ、失敗なら試行を失敗にする（WARN dmdataSocketCloseFailed）。一覧に無ければDELETEせずにidを忘れる。(3) appNameを問わず(1)のopenとwaitingの合計から(2)で消した自分のidを除いて数え、+1が4を超えるなら試行を失敗にする（WARN dmdataConnectionCapacityExceeded）。(4) socket startし、返ったwebsocket.idを自分のsocketとして覚える。失敗なら試行を失敗にする（WARN dmdataSocketStartFailed）。結果不明ならWARN dmdataSocketStartUncertainを1行入れて試行を失敗にする（P3-DC2-D-BACKOFF の待ちの後の試行へ。idを受け取っていないsocketは採用もDELETEもしない、P3-C2-START-UNCERTAIN）。同じappNameの残留socketも含め、自分のid以外は数えるだけでDELETEしない（P3-C2-OWNERSHIP）。どの段でもRESTが401・403を返したらERROR dmdataAuthRejectedを1行入れて再試行を止める。{ dmdata }の初回の試行でstartP2Hostをrejectするのは、続けても直らない2つだけ（DmdataSubscription・appNameの不正はRESTの前に検出、RESTの401・403）。それ以外の初回の失敗（一覧の失敗・容量超過・startの失敗・結果不明・handshake失敗・WSのclose）はrejectせずにstartP2Hostを返し、connectionLost（acceptedThroughSequence=-1）を流してreconnectingを表示し、P3-DC2-D-BACKOFF の待ちで試行を続ける。{ wsUrl }は既存どおり初回接続の失敗でreject（P2-A10-AC12、AC10）。rejectするときは開いた資源と自分のsocketを閉じてから返す（既存のstop経路）。再接続の試行の失敗は、(1)〜(4)の失敗でも、WSの切断・handshake失敗でも、P3-DC2-D-BACKOFF の待ちの後に次の試行（RES-06）",
+        "requirement": "起動前の接続条件（spec§10.1）: 接続の各試行は次の順で行い、どこかで失敗したらWSを開かない。(1) socket一覧をstatus=openとstatus=waitingで別々に取る。どちらかが失敗なら試行を失敗にする（WARN dmdataSocketListFailed。所有・容量を判断できないので開始しない）。(2) 自分の前のsocket idがあり、(1)の一覧に残っていればDELETEする。成功（RES-02）で自分のidを忘れ、失敗なら試行を失敗にする（WARN dmdataSocketCloseFailed）。一覧に無ければDELETEせずにidを忘れる。(3) P3-DMDATA-CONNECT-003 の P3-DC3-AC02 の上限と数え（appNameを問わず(1)のopenの件数から(2)で消した自分のidを除いて数え、waitingは数えない）で、+1が上限を超えるなら試行を失敗にする（WARN dmdataConnectionCapacityExceeded）。(4) socket startし、返ったwebsocket.idを自分のsocketとして覚える。失敗なら試行を失敗にする（WARN dmdataSocketStartFailed）。結果不明ならWARN dmdataSocketStartUncertainを1行入れて試行を失敗にする（P3-DC2-D-BACKOFF の待ちの後の試行へ。idを受け取っていないsocketは採用もDELETEもしない、P3-C2-START-UNCERTAIN）。同じappNameの残留socketも含め、自分のid以外は数えるだけでDELETEしない（P3-C2-OWNERSHIP）。どの段でもRESTが401・403を返したらERROR dmdataAuthRejectedを1行入れて再試行を止める。{ dmdata }の初回の試行でstartP2Hostをrejectするのは、続けても直らない2つだけ（DmdataSubscription・appNameの不正はRESTの前に検出、RESTの401・403）。それ以外の初回の失敗（一覧の失敗・容量超過・startの失敗・結果不明・handshake失敗・WSのclose）はrejectせずにstartP2Hostを返し、connectionLost（acceptedThroughSequence=-1）を流してreconnectingを表示し、P3-DC2-D-BACKOFF の待ちで試行を続ける。{ wsUrl }は既存どおり初回接続の失敗でreject（P2-A10-AC12、AC10）。rejectするときは開いた資源と自分のsocketを閉じてから返す（既存のstop経路）。再接続の試行の失敗は、(1)〜(4)の失敗でも、WSの切断・handshake失敗でも、P3-DC2-D-BACKOFF の待ちの後に次の試行（RES-06）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2111 «c1a7611e07d5279a»",
-          "docs/specs/reconstruction-p0-contracts.md:2113 «01b773cf48eb52f8»",
+          "docs/specs/reconstruction-p0-contracts.md:2111 «3e1054b7e559720a»",
+          "docs/specs/reconstruction-p0-contracts.md:2113 «ea15bfae89f8c0f6»",
           "docs/specs/reconstruction-p0-contracts.md:2115 «29e0fc94d0ee226f»",
           "docs/specs/reconstruction-p0-contracts.md:2116 «9140257ae06ad486»",
           "docs/specs/reconstruction-p0-contracts.md:2118 «75691bd1958ca8f7»",
@@ -365,7 +365,7 @@
       },
       {
         "id": "P3-C2-AC05",
-        "requirement": "start frameの記録（台帳58、P3-C2-START-RECORD）: 制御frameの既存の小frame経路（host.tsのpeek、16 KiB以下）で、type=startかつsocketIdが有限の整数かつclassificationsがstring配列のものを形の正しいstartとし、INFO dmdataSocketStarted（component=host、count=socketId）を1行入れる。{ dmdata }のときは、要求した購読区分のうちstartのclassificationsに無いものが1つ以上あればWARN dmdataSubscriptionNarrowed（countなし）を入れる。形の正しくないstartは既存の未知制御frameと同じenvelopeInvalidの診断で捨て、接続回復にしない。errorフレームはWARN dmdataErrorFrame（countなし）を入れてから既存どおりterminateする（errorフレームのclose flagを見て切り分けるかは実接続の観測後に決める、Q-C2-DMDATA-BEHAVIOR）。足す診断reasonはdmdataSocketStarted・dmdataSubscriptionNarrowed・dmdataSocketListFailed・dmdataConnectionCapacityExceeded・dmdataSocketStartFailed・dmdataSocketStartUncertain・dmdataSocketCloseFailed・dmdataAuthRejected・dmdataErrorFrame・connectionLivenessExpiredの10個だけで、p2-shared-runtime.types.tsのInfrastructureDiagnosticReasonとpersistent-diagnostic-sink.tsの実行時reason一覧（diagnosticReasons）の両方へ足す。WARN・ERRORの診断にはcountもdurationMsも入れない（sinkはcountを反復件数に使い、値の違う行を別の失敗として数える）。実接続検証の証拠用に、制御frame（start・ping・error）の受信をconfig.observeへ{ kind: \"controlFrame\" }で出す（P3-C2-START-RECORD。p2-eew-e01.types.tsのP2HostObservationへこの1種類だけを足す。本番のobserveはnull）",
+        "requirement": "start frameの記録（台帳58、P3-C2-START-RECORD）: 制御frameの既存の小frame経路（host.tsのpeek、16 KiB以下）で、type=startかつsocketIdが有限の整数かつclassificationsがstring配列のものを形の正しいstartとし、INFO dmdataSocketStarted（component=host、count=socketId）を1行入れる。{ dmdata }のときは、要求した購読区分のうちstartのclassificationsに無いものが1つ以上あればWARN dmdataSubscriptionNarrowed（countなし）を入れる。形の正しくないstartは既存の未知制御frameと同じenvelopeInvalidの診断で捨て、接続回復にしない。errorフレームはWARN dmdataErrorFrame（countなし）を入れてから既存どおりterminateする（code 4409 のerrorフレームはdmdataErrorFrameを書かずWARN dmdataConnectionCapacityExceededを入れる例外がある、P3-DMDATA-CONNECT-003 の P3-DC3-AC06。errorフレームのclose flagを見て切り分けるかは実接続の観測後に決める、Q-C2-DMDATA-BEHAVIOR）。足す診断reasonはdmdataSocketStarted・dmdataSubscriptionNarrowed・dmdataSocketListFailed・dmdataConnectionCapacityExceeded・dmdataSocketStartFailed・dmdataSocketStartUncertain・dmdataSocketCloseFailed・dmdataAuthRejected・dmdataErrorFrame・connectionLivenessExpiredの10個だけで、p2-shared-runtime.types.tsのInfrastructureDiagnosticReasonとpersistent-diagnostic-sink.tsの実行時reason一覧（diagnosticReasons）の両方へ足す。WARN・ERRORの診断にはcountもdurationMsも入れない（sinkはcountを反復件数に使い、値の違う行を別の失敗として数える）。実接続検証の証拠用に、制御frame（start・ping・error）の受信をconfig.observeへ{ kind: \"controlFrame\" }で出す（P3-C2-START-RECORD。p2-eew-e01.types.tsのP2HostObservationへこの1種類だけを足す。本番のobserveはnull）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md:132 «4c136796d2617b7a»",
           "docs/specs/reconstruction-p0-contracts.md:1211 «1db51524eccef065»",
@@ -440,7 +440,7 @@
           "P3-C2-AC02",
           "P3-C2-AC03"
         ],
-        "behavior": "mockの一覧はstatusの問合せごとに別の答えを返す（open用とwaiting用）。一覧に同じappNameの他人のsocketと別appNameのsocketがあっても、DELETEは自分のidにしか行かない。openの一覧の失敗、waitingの一覧の失敗、openとwaitingの合計が4件（waiting側だけに件数がある場合を含む）、startの失敗、一覧に残る前の自分のsocketのDELETE失敗では、それぞれ該当WARNを入れてWSを開かない。初回でもrejectせずstartP2Hostが返り、snapshotがreconnectingで、5秒後に次の試行が起き、続けて失敗すればその10秒後に次の試行が起きる（P3-DC2-D-BACKOFF の待ち。再接続も同じ式で、WSのcloseからの再接続で一覧に残る前の自分のsocketのDELETEが失敗した後は10秒後）。初回の401・403と不正なDmdataSubscriptionだけがrejectする。401・403ではERROR dmdataAuthRejectedが1行で、以後の試行が起きない（初回の試行ならstartP2Hostがrejectする）。WSのcloseからの再接続で、一覧に前の自分のidが残っていればそのDELETEが新しいstartより先に来て、消したidは容量に数えない。一覧に無ければDELETEせずにstartへ進む。startの応答待ちの間にstop()すると、WSを開かず返ったidをDELETEする。stop()で自分のsocketがDELETEされ、開いているWSは常に1本以下"
+        "behavior": "mockの一覧はstatusの問合せごとに別の答えを返す（open用とwaiting用）。一覧に同じappNameの他人のsocketと別appNameのsocketがあっても、DELETEは自分のidにしか行かない。openの一覧の失敗、waitingの一覧の失敗、openの合計が4件（P3-DMDATA-CONNECT-003 の P3-DC3-AC02 の上限と数え。mockはconnectionLimitを省くので上限は4）、startの失敗、一覧に残る前の自分のsocketのDELETE失敗では、それぞれ該当WARNを入れてWSを開かない。初回でもrejectせずstartP2Hostが返り、snapshotがreconnectingで、5秒後に次の試行が起き、続けて失敗すればその10秒後に次の試行が起きる（P3-DC2-D-BACKOFF の待ち。再接続も同じ式で、WSのcloseからの再接続で一覧に残る前の自分のsocketのDELETEが失敗した後は10秒後）。初回の401・403と不正なDmdataSubscriptionだけがrejectする。401・403ではERROR dmdataAuthRejectedが1行で、以後の試行が起きない（初回の試行ならstartP2Hostがrejectする）。WSのcloseからの再接続で、一覧に前の自分のidが残っていればそのDELETEが新しいstartより先に来て、消したidは容量に数えない。一覧に無ければDELETEせずにstartへ進む。startの応答待ちの間にstop()すると、WSを開かず返ったidをDELETEする。stop()で自分のsocketがDELETEされ、開いているWSは常に1本以下"
       },
       {
         "testId": "P3-C2-T03",
@@ -481,7 +481,7 @@
           "P3-C2-AC02",
           "P3-C2-AC03"
         ],
-        "behavior": "mockのstartが結果不明を返すと、WARN dmdataSocketStartUncertainが1行（count・durationMsなし）入り、WSを開かない。初回の試行で結果不明でもstartP2Hostはrejectせずに返り、snapshotがreconnectingになり、5秒後に次の試行が起きる（P3-DC2-D-BACKOFF の待ち）。次の試行は5秒後で、一覧（openとwaiting）の合計+1が4以内ならPOSTし、4を超えるならdmdataConnectionCapacityExceededでPOSTしない（結果不明の後でも容量確認だけで判断する）。一覧に同じappName・同じ区分・直近の作成時刻のwaiting socket（idを受け取っていないもの）があっても、試行・stop()のどちらでもDELETEせず自分のidとして扱わない。別に、同じappNameの他プロセスのopen socketが一覧にあり続ける条件で、再接続・stop()を通じて一度もDELETEされない"
+        "behavior": "mockのstartが結果不明を返すと、WARN dmdataSocketStartUncertainが1行（count・durationMsなし）入り、WSを開かない。初回の試行で結果不明でもstartP2Hostはrejectせずに返り、snapshotがreconnectingになり、5秒後に次の試行が起きる（P3-DC2-D-BACKOFF の待ち）。次の試行は5秒後で、openの合計+1がP3-DMDATA-CONNECT-003 の P3-DC3-AC02 の上限（mockはconnectionLimitを省くので4）以内ならPOSTし、上限を超えるならdmdataConnectionCapacityExceededでPOSTしない（結果不明の後でも容量確認だけで判断する）。一覧に同じappName・同じ区分・直近の作成時刻のwaiting socket（idを受け取っていないもの）があっても、試行・stop()のどちらでもDELETEせず自分のidとして扱わない。別に、同じappNameの他プロセスのopen socketが一覧にあり続ける条件で、再接続・stop()を通じて一度もDELETEされない"
       },
       {
         "testId": "P3-C2-T08",
@@ -490,7 +490,7 @@
           "P3-C2-AC01",
           "P3-C2-AC08"
         ],
-        "behavior": "dmdata-rest.tsだけを対象に、node:httpsのrequestをvi.mockで差し替えた応答で境界を確かめる（hostは使わない）。Authorization headerがBasic（apiKey＋\":\"のbase64）。一覧の射影がid・appName・status・classificationsだけでticket・ipAddressを含まない、次ページ付きの一覧は失敗。DELETEの204（本文なし）・200 status=ok・404が成功で、200 status=errorと500が失敗。401・403が認証拒否として区別される。startの2xxで形の正しい応答が成功、形の読める非2xxが失敗、送信後のtimeout（15秒、fake timer）・応答の途中切れ・2xxで形の不正な応答・1 MiBを超える2xxの本文が結果不明。一覧・DELETEでは1 MiBを超える本文が失敗。どの結果の例外文にもapiKey・ticketが現れない"
+        "behavior": "dmdata-rest.tsだけを対象に、node:httpsのrequestをvi.mockで差し替えた応答で境界を確かめる（hostは使わない）。Authorization headerがBasic（apiKey＋\":\"のbase64）。一覧の射影がid・appName・status・classificationsだけでticket・ipAddressを含まない、次ページ付きの一覧は失敗。DELETEの204（本文なし）・200 status=ok・404が成功で、200 status=errorと500が失敗。401・403が認証拒否として区別される。startの2xxで形の正しい応答が成功、形の読める非2xxが失敗（startの409は容量の不足、P3-DMDATA-CONNECT-003 の P3-DC3-T02）、送信後のtimeout（15秒、fake timer）・応答の途中切れ・2xxで形の不正な応答・1 MiBを超える2xxの本文が結果不明。一覧・DELETEでは1 MiBを超える本文が失敗。どの結果の例外文にもapiKey・ticketが現れない"
       },
       {
         "testId": "P3-C2-T09",
@@ -561,7 +561,7 @@
       "試験からapi.dmdata.jpへ通信しない。host試験ではdmdata-rest.tsをmockし、mockされていない呼出しが起きたら試験を失敗させる。dmdata-rest.ts自身の境界試験（T08）だけはdmdata-rest.tsを本物のまま使い、node:httpsのrequestをmockする",
       "検証script reconstruction/test/host/dmdata-live-check.mjsはdist（reconstruction/dist/）のstartP2Hostとdmdata-rest.tsの一覧関数をimportし、AC09(2)の(a)〜(d)の証拠を取るだけで、APIキーは環境変数DMDATA_API_KEYからだけ読み、設定JSONにキーの欄を置かない。DMDATA_API_KEYが無ければ通信を一切せずに非0で終了する。結果は設定JSONのoutputPathへ射影済み（秘密値なし）で書く。実行するのは作者だけで、作者の端末・agentの外で行う。実装者はscriptを書くが実行しない（AC09）",
       "C0（P3-UNIT-TABLE-001）への依存は計画§3.1どおりdependsOnContractIdsに入れた（C0の契約JSONの合流後に追加）。composition-root.tsと診断reasonの型はC0の配送後の版を土台にする",
-      "残存リスク（仕組みは足さない。成果物の残存リスクにも書く）: 作者裁定P3-C2-UNCERTAIN-RECEIVE=Aでは、idを受け取っていないwaitingのsocketが4本の枠を埋めうる。その間は容量拒否が続き、dmdataがそれらを失効させるまでEEWの受信が再開しない。失効の有無と時間（Q-C2-DMDATA-BEHAVIOR）が未確認の間、回復までの時間は保証しない",
+      "残存リスク（仕組みは足さない。成果物の残存リスクにも書く）: 作者裁定P3-C2-UNCERTAIN-RECEIVE=Aでは、idを受け取っていないwaitingのsocketが一覧に残りうる。waitingは作って33〜38分で一覧から消え、dmdataはwaitingを枠に数えない（2026-12-07 の 2 つの窓、P3-DMDATA-CONNECT-003 の Q-DC3-LIVE-RESULTS）。P3-DMDATA-CONNECT-003 の P3-DC3-D-WAITING-AGE=C でwaitingを数えない",
       "AC09の実接続検証の記録reconstruction/test/host/evidence/dmdata-live-<YYYYMMDD>.jsonは、作者が渡したoutputPathのファイルと診断ファイルから統合担当が書く。各項目のPass／Fail／未確認と使った証拠（射影済みsocket一覧、controlFrameの時刻、/snapshotのconnection・sequence、該当する診断行）、未確認の項目に関係する暫定値を持ち、秘密値と電文の中身を含まない"
     ],
     "unresolvedQuestions": [

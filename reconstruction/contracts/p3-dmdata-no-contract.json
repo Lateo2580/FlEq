@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "5f3095d7e324384b93ee126181d6d8cbac9cb9dc",
-    "sha256": "df8469c1bb8efcbad61779896a34f4092b4dcde0a229bc8a03e6bd0851b03da6",
+    "sha256": "c91952338cc2033ffe16094247a4962dc0cb754ce38121fef116bc996e893b2a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -77,7 +77,7 @@
       {
         "id": "P3-NC-D-LIST-FAIL",
         "kind": "統合担当",
-        "A": "旧築と同じく、起動時の契約の一覧が失敗したら（答えが来ない、2xx でない、本文が読めない、項目の形が不正〔AC02 (7)〕。cli.ts の contractedClassifications が null を返すとき）、設定の区分のまま host を起こし、端末に 2 行「契約状況の確認に失敗しました」「指定された区分のまま接続を試みます」を出す。旧築の 1 行目の「: <例外の文>」は付けない（contractedClassifications は答えの本文も例外も返さない。init の [3/5] と同じ、P3-CLI-AC07）",
+        "A": "旧築と同じく、起動時の契約の一覧が失敗したら（答えが来ない、2xx でない、本文が読めない、項目の形が不正〔AC02 (7)〕。cli.ts の contractedClassifications が null を返すとき。戻りの形は P3-DMDATA-CONNECT-003 で { classifications, connectionLimit } になった。null の意味は変えない）、設定の区分のまま host を起こし、端末に 2 行「契約状況の確認に失敗しました」「指定された区分のまま接続を試みます」を出す。旧築の 1 行目の「: <例外の文>」は付けない（contractedClassifications は答えの本文も例外も返さない。init の [3/5] と同じ、P3-CLI-AC07）",
         "B": "起動を断る（終了 code 1）",
         "recommended": "A",
         "provisional": "A",
@@ -250,24 +250,24 @@
     "acceptanceChecks": [
       {
         "id": "P3-NC-AC01",
-        "requirement": "REST の境界（P3-NC-D-REST-402）: dmdata の文書 https://dmdata.jp/docs/reference/api/v2/socket.start.html のエラー表の「402 No contract. 有効な契約がない」を分ける。(1) dmdata-rest.ts の RestRefusal（:15）に { kind: \"noContract\" } を足し、refusal（:81）は、答えが answered で HTTP status が 401 か 403 なら今の authRejected、402 なら noContract、ほかは今の failed（answered・retryAfterMs も今のまま）を返す。listSockets・closeSocket・startSocket の 3 本がこの refusal を通るので、どれで 402 が来ても noContract (2) 402 の答えの本文・Retry-After は読まない（noContract は retryAfterMs を持たない。待ちは P3-DC2-AC01 の式） (3) host.ts の一覧の判定（:372）は、2 本のどちらかが authRejected なら authRejected、そうでなくどちらかが noContract なら noContract、ほかは今の failed の順で refused に渡す。DELETE（:381）と start（:388）は kind をそのまま渡す (4) host の refused（:363・:366）は noContract を { kind: \"retryLater\", failure: \"noContract\", retryAfterMs: null } にし、今の WARN（start なら dmdataSocketStartFailed、一覧なら dmdataSocketListFailed）を 1 行書く。一覧の片方が noContract、もう片方が Retry-After 付きの failed でも、:366 の hinted（failed の答えの Retry-After の大きい方）は使わず null にする（Retry-After はもう片方の一覧の答えで、待っても契約が無いことは直らない。待ちは P3-DC2-AC01 の式）",
+        "requirement": "REST の境界（P3-NC-D-REST-402）: dmdata の文書 https://dmdata.jp/docs/reference/api/v2/socket.start.html のエラー表の「402 No contract. 有効な契約がない」を分ける。(1) dmdata-rest.ts の RestRefusal（:15）に { kind: \"noContract\" } を足し、refusal（:81）は、答えが answered で HTTP status が 401 か 403 なら今の authRejected、402 なら noContract、ほかは今の failed（answered・retryAfterMs も今のまま）を返す。listSockets・closeSocket・startSocket の 3 本がこの refusal を通るので、どれで 402 が来ても noContract（startSocket だけは refusal の前に 409 を容量の不足に分ける。一覧・DELETE の 409 は failed のまま。P3-DMDATA-CONNECT-003 の P3-DC3-AC05） (2) 402 の答えの本文・Retry-After は読まない（noContract は retryAfterMs を持たない。待ちは P3-DC2-AC01 の式） (3) host.ts の一覧の判定（:372）は、2 本のどちらかが authRejected なら authRejected、そうでなくどちらかが noContract なら noContract、ほかは今の failed の順で refused に渡す。DELETE（:381）と start（:388）は kind をそのまま渡す (4) host の refused（:363・:366）は noContract を { kind: \"retryLater\", failure: \"noContract\", retryAfterMs: null } にし、今の WARN（start なら dmdataSocketStartFailed、一覧なら dmdataSocketListFailed）を 1 行書く。一覧の片方が noContract、もう片方が Retry-After 付きの failed でも、:366 の hinted（failed の答えの Retry-After の大きい方）は使わず null にする（Retry-After はもう片方の一覧の答えで、待っても契約が無いことは直らない。待ちは P3-DC2-AC01 の式）",
         "evidenceRefs": [
           "reconstruction/src/host/dmdata-rest.ts:15 «eebe2e6a549e8499»",
           "reconstruction/src/host/dmdata-rest.ts:81 «d62c6e6692600344»",
           "reconstruction/src/host/host.ts:372 «123d3a1c2706782c»",
-          "reconstruction/src/host/host.ts:388 «1df33a7f7e37cc0e»",
+          "reconstruction/src/host/host.ts:388 «4a4b829071b1f4c1»",
           "reconstruction/src/host/host.ts:366 «3ca67678bb8158a8»"
         ]
       },
       {
         "id": "P3-NC-AC02",
-        "requirement": "起動の時点で契約の無い区分を申し込まない（P3-NC-D-STARTUP-REFUSE=C、作者の裁定）。どれも FLEQ_WS_URL が空でない起動（npm run watch の子。watch.mjs の設定には classifications が無い、reconstruction/cli/watch.mjs:318）では行わない（偽の dmdata には区分を申し込まない。cli.ts の startup の区分の扱いと同じ判定） (1) 区分の断り: 区分が引数（-c）にも設定ファイルにも無ければ、:298 の pick の直後に Refusal「受信区分が設定されていません。fleq init で設定してください」を投げる（標準エラーに 1 行、終了 code 1。末尾に「。」を付けないのは隣の断り〔appName の断り、cli.ts の Refusal〕と同じ）。設定ファイルの読み・鍵と appName の断りの後、debug の行と移行の書き込みの前で、dmdata にも host にも何も送らない。:304 の既定は 5 区分（CLASSIFICATIONS）でなくなる（FLEQ_WS_URL の起動の区分は使わないので空でよい）。場面: 09:00:00 に、fleq init をせずに鍵と接続名だけを fleq config set で入れた人が、区分を付けずに fleq を起こす。標準エラーに「受信区分が設定されていません。fleq init で設定してください」の 1 行が出て、終了 code 1 で終わる。dmdata には何も送らない。今までの fleq の設定から移した人も、旧築の設定に classifications が無ければ同じく断られる（旧築は 5 区分を契約の一覧で絞って繋いだ） (2) 契約の一覧: 端末の出力を作った後（起動の帯が先に出る）、startP2Host の前に、cli.ts の contractedClassifications（init の [3/5] と同じ GET /contract 1 回、:187）を呼び、設定の区分（引数＞設定ファイル）のうち一覧に有効で載っているものだけを、設定の順のまま host の dmdata.classifications に渡す（:342）。外した区分は P3-NC-D-SKIP-NOTICE=A のとおり、端末の startup.classifications に外す前の区分を今のまま渡して、最初の確立の未契約の行で出す（cli.ts:326 は変えない） (3) 0 件の断り: 外した後が 0 件なら、host を起こさずに Refusal「有効な契約区分がありません。dmdata.jp で区分を契約してください。」（P3-NC-D-STARTUP-TEXT=A、旧築 src/engine/cli/cli-run.ts:80）を投げ、終了 code 1。Refusal は終了の listener を外し端末の列を閉じる try の中で投げる（帯の後に標準エラーの 1 行が出る。try の外で投げると端末の列が閉じない） (4) 一覧の失敗: contractedClassifications が null なら、P3-NC-D-LIST-FAIL=A のとおり端末に「契約状況の確認に失敗しました」「指定された区分のまま接続を試みます」の 2 行を出し、設定の区分のまま host を起こす (5) 問い合わせの間の Ctrl+C: 契約の一覧を待っている間に終了の要求（SIGINT ほか、onSignal）が来たら、答えの後に host を起こさずに終了 code 0 で終える（無いと: 終了を頼んだ後に dmdata の接続を始め、最長で REST の 15 秒＋接続の試行だけ終わりが遅れる） (6) 鍵の字を標準出力・標準エラーに出さない。API キーと接続名の断り（:291〜:296）、debug の行、移行の書き込み、終了の listener、host の起動の順は今のまま (7) 一覧の形の確かめ（init と起動で同じ helper）: contractedClassifications は、2xx の本文の items の項目が 1 つでも、null でない object で classification が文字列、isValid が真偽値、の形でなければ null（一覧の失敗、(4) に進む）を返す。正しい形の項目だけなら今のとおり isValid が true の classification を返し、正しい形で 0 件（items が空、または isValid が全部 false）のときだけ [] を返す（(3) で断る）。無いと: {\"items\":[null]} のような確かめられない一覧で、契約が無いと断じて終了 1 になる。:194〜:197 の 4 行の中身で書き、行の数を変えない（後ろの :298 ほかの «» をずらさない）",
+        "requirement": "起動の時点で契約の無い区分を申し込まない（P3-NC-D-STARTUP-REFUSE=C、作者の裁定）。どれも FLEQ_WS_URL が空でない起動（npm run watch の子。watch.mjs の設定には classifications が無い、reconstruction/cli/watch.mjs:318）では行わない（偽の dmdata には区分を申し込まない。cli.ts の startup の区分の扱いと同じ判定） (1) 区分の断り: 区分が引数（-c）にも設定ファイルにも無ければ、:298 の pick の直後に Refusal「受信区分が設定されていません。fleq init で設定してください」を投げる（標準エラーに 1 行、終了 code 1。末尾に「。」を付けないのは隣の断り〔appName の断り、cli.ts の Refusal〕と同じ）。設定ファイルの読み・鍵と appName の断りの後、debug の行と移行の書き込みの前で、dmdata にも host にも何も送らない。:304 の既定は 5 区分（CLASSIFICATIONS）でなくなる（FLEQ_WS_URL の起動の区分は使わないので空でよい）。場面: 09:00:00 に、fleq init をせずに鍵と接続名だけを fleq config set で入れた人が、区分を付けずに fleq を起こす。標準エラーに「受信区分が設定されていません。fleq init で設定してください」の 1 行が出て、終了 code 1 で終わる。dmdata には何も送らない。今までの fleq の設定から移した人も、旧築の設定に classifications が無ければ同じく断られる（旧築は 5 区分を契約の一覧で絞って繋いだ） (2) 契約の一覧: 端末の出力を作った後（起動の帯が先に出る）、startP2Host の前に、cli.ts の contractedClassifications（init の [3/5] と同じ GET /contract 1 回、:187）を呼び、設定の区分（引数＞設定ファイル）のうち一覧に有効で載っているものだけを、設定の順のまま host の dmdata.classifications に渡す（:342）。外した区分は P3-NC-D-SKIP-NOTICE=A のとおり、端末の startup.classifications に外す前の区分を今のまま渡して、最初の確立の未契約の行で出す（cli.ts:326 は変えない） (3) 0 件の断り: 外した後が 0 件なら、host を起こさずに Refusal「有効な契約区分がありません。dmdata.jp で区分を契約してください。」（P3-NC-D-STARTUP-TEXT=A、旧築 src/engine/cli/cli-run.ts:80）を投げ、終了 code 1。Refusal は終了の listener を外し端末の列を閉じる try の中で投げる（帯の後に標準エラーの 1 行が出る。try の外で投げると端末の列が閉じない） (4) 一覧の失敗: contractedClassifications が null なら、P3-NC-D-LIST-FAIL=A のとおり端末に「契約状況の確認に失敗しました」「指定された区分のまま接続を試みます」の 2 行を出し、設定の区分のまま host を起こす (5) 問い合わせの間の Ctrl+C: 契約の一覧を待っている間に終了の要求（SIGINT ほか、onSignal）が来たら、答えの後に host を起こさずに終了 code 0 で終える（無いと: 終了を頼んだ後に dmdata の接続を始め、最長で REST の 15 秒＋接続の試行だけ終わりが遅れる） (6) 鍵の字を標準出力・標準エラーに出さない。API キーと接続名の断り（:291〜:296）、debug の行、移行の書き込み、終了の listener、host の起動の順は今のまま (7) 一覧の形の確かめ（init と起動で同じ helper）: contractedClassifications は、2xx の本文の items の項目が 1 つでも、null でない object で classification が文字列、isValid が真偽値、の形でなければ null（一覧の失敗、(4) に進む）を返す。正しい形の項目だけなら今のとおり isValid が true の classification を返し、正しい形で 0 件（items が空、または isValid が全部 false）のときだけ [] を返す（(3) で断る）。無いと: {\"items\":[null]} のような確かめられない一覧で、契約が無いと断じて終了 1 になる。:194〜:197 の 4 行の中身で書き、行の数を変えない（後ろの :298 ほかの «» をずらさない） (8) 戻りの改め（P3-DMDATA-CONNECT-003）: contractedClassifications の戻りは { classifications, connectionLimit } | null になった。(2)〜(4) の区分は classifications、(7) の [] は classifications が空、null は今のまま。(3) の起動を拒む条件は設定の区分と有効な区分の共通部分が空のとき（cli.ts:349・:350）。(7) の形の確かめは今のまま",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts:298 «7b71c5089bd9e2b7»",
           "reconstruction/src/cli/cli.ts:304 «d912fd0446522ae7»",
-          "reconstruction/src/cli/cli.ts:187 «73019f2eb1d207f7»",
+          "reconstruction/src/cli/cli.ts:187 «ab1f877ec244dd37»",
           "reconstruction/src/cli/cli.ts:326 «98aa13ecc149fe49»",
-          "reconstruction/src/cli/cli.ts:354 «50619ac50a9cc3bb»",
+          "reconstruction/src/cli/cli.ts:354 «1c1c376eb719db3d»",
           "reconstruction/src/terminal/output.ts:395 «d8d3a650b9e35ea3»",
           "reconstruction/src/terminal/format.ts:911 «1bb65f57e524c4f2»",
           "reconstruction/cli/watch.mjs:318 «7b4b0a91805fa29d»",
@@ -285,7 +285,7 @@
           "reconstruction/contracts/p3-dmdata-connect.types.ts:24 «e4d4d825e9e90dca»",
           "reconstruction/src/terminal/format.ts:812 «eaaa9074375c6393»",
           "reconstruction/src/terminal/format.ts:817 «da7ff02b2780f3d2»",
-          "reconstruction/src/host/host.ts:418 «1bdbd2fc0594394f»",
+          "reconstruction/src/host/host.ts:418 «8d7b258aeef861d4»",
           "reconstruction/src/terminal/output.ts:403 «92bb7c565c6e5b2b»",
           "reconstruction/src/terminal/format.ts:811 «e416b1b6ab4e03af»",
           "reconstruction/src/host/host.ts:581 «55fd8425a0e9b014»",
@@ -467,7 +467,7 @@
         ],
         "resolveBy": "配送の前（Mac mini で新築を動かして確かめるときに、作者の鍵で 1 本）。作者の裁定 C で起動時の場面は無くなったので、発注前点検の条件にはしない",
         "requiredEvidence": [
-          "作者の鍵で socket.start を 1 本だけ送って確かめる。手順: (1) GET https://api.dmdata.jp/v2/contract で、items[].isValid が false の区分を 1 つ選ぶ（作者が 5 区分を全部契約していれば、5 区分の外の契約していない区分でよい） (2) GET /socket?status=open と waiting で、接続の上限（4）に 1 本の余りがあることを確かめる（Pi の旧築が同じ鍵で繋いでいる） (3) POST /socket に classifications＝[契約している区分 1 つ, (1) の区分]、test＝no、appName＝旧築・新築と重ならない名前（例 fleq-probe）、formatMode＝raw を送る (4) 返事の HTTP status と本文の error.code を記録し、2xx なら 最上位の classifications（src/types.ts の SocketStartResponse:536）を記録して、WebSocket は開かずに DELETE /socket/{id} で閉じる",
+          "作者の鍵で socket.start を 1 本だけ送って確かめる。手順: (1) GET https://api.dmdata.jp/v2/contract で、items[].isValid が false の区分を 1 つ選ぶ（作者が 5 区分を全部契約していれば、5 区分の外の契約していない区分でよい） (2) GET /socket?status=open と waiting で、接続の上限（契約の一覧の合計、P3-DMDATA-CONNECT-003）に 1 本の余りがあることを確かめる（Pi の旧築が同じ鍵で繋いでいる） (3) POST /socket に classifications＝[契約している区分 1 つ, (1) の区分]、test＝no、appName＝旧築・新築と重ならない名前（例 fleq-probe）、formatMode＝raw を送る (4) 返事の HTTP status と本文の error.code を記録し、2xx なら 最上位の classifications（src/types.ts の SocketStartResponse:536）を記録して、WebSocket は開かずに DELETE /socket/{id} で閉じる",
           "記録: 402 が返ったか、2xx で契約の無い区分を外した classifications が返ったか（(1) の isValid の値と一緒に）"
         ]
       }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "447bea9c4d4ffe0f13ce87520d3eb38964f4dd4b",
-    "sha256": "a4f9835d16491f10ddec15c12d2e8aa356b46af5e165978adce9bc1fb0fb456c",
+    "sha256": "0f97a353c22d1d1e3eb4557bf600a6ed5a437da0148159022f6809f4339fa584",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -252,7 +252,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-DC2-AC01",
-        "requirement": "繋ぎ直しの待ち（P3-DC2-D-BACKOFF、H26）: { dmdata } の待ちは、n＝繋ぎ直しの数（P3-DC2-D-COUNT、timer を張る時に増やした後の値。表示の failedAttempts とは AC02 の (2') だけが違う）として、n ≤ 14 なら min(5_000 × 2^(n−1), 60_000) ms、n ≥ 15 なら 120_000 ms（n＝1 で 5 秒、2 で 10 秒、3 で 20 秒、4 で 40 秒、5〜14 で 60 秒（60 秒の待ちが 10 回）、15 以上で 120 秒。切断（か起動の最初の試行の失敗）から、繋ぎ直しの n 回目の試行（起動の最初の試行は数えない。起動から通しで数えると n＋1 回目）までの時間は、n＝1 で 5 秒後、2 で 15 秒後、3 で 35 秒後、4 で 75 秒後、5 で 135 秒後、14 で 675 秒後（11 分 15 秒）、15 で 795 秒後、16 で 915 秒後。境目は n＝14 の 60 秒と n＝15 の 120 秒。n が 0 に戻ると〔P3-DC2-D-RESET〕5 秒から数え直す）。その試行の REST の失敗の答えに retryAfterMs があれば、その値を下限 5 秒・上限 2,147,483,647 ms（Node の setTimeout が受ける最大、約 24.8 日）に収めて使う（一覧 2 本の両方にあれば大きい方。recovery.ts:243 と同じく上書きで、式との大きい方は取らない）。下限は、Retry-After: 0〜4 で一覧を連打しないため（前例は recovery.ts:245 の GAP_MS の下限）。上限は、Node の setTimeout が 2^31−1 ms を越える値を 1 ms にして即時に発火するため（dmdata-rest.ts:137 は 9 桁の秒まで読む）。前例の recovery の lane は大きい値を丸めず、その間は待つ（recovery.ts:243・:245）ので、ここも約 24.8 日までは丸めず従う。timer は 1 本のまま分けず、n はふつうに 1 つ増える。負の値と秒でない形は dmdata-rest.ts:137 が null にするので、式の値になる。WS の段の失敗と、Retry-After の無い REST の失敗は式の値。今の 2 つの定数（RECONNECT_MS 5 秒・REST_RETRY_MS 60 秒、:23・:25）は、式の始まり 5 秒・倍々の上限 60 秒・60 秒を使う回数 10・その後の 120 秒に置き換える（定数の行の中身を変える。行は足さず、1 行に並べてよい）。open の後の close（:418 の scheduleReconnect(RECONNECT_MS)）も同じ式を通す。{ wsUrl } は固定 5 秒のまま（P2-A10-HOST、P3-C2-AC10 の eew-e01 の試験の期待を変えない）。401・403 では timer を張らない（今のまま）。過負荷の後の繋ぎ直し（:258〜:263 の resumeIfDrained の startConnect）は今のまま timer を通らない。初回の { dmdata } の失敗（:585〜:587）は今と同じく reject せずに dispatchLost と同じ式の待ちに入る（n＝1 で 5 秒。今は REST の段なら 60 秒）",
+        "requirement": "繋ぎ直しの待ち（P3-DC2-D-BACKOFF、H26）: { dmdata } の待ちは、n＝繋ぎ直しの数（P3-DC2-D-COUNT、timer を張る時に増やした後の値。表示の failedAttempts とは AC02 の (2') だけが違う）として、n ≤ 14 なら min(5_000 × 2^(n−1), 60_000) ms、n ≥ 15 なら 120_000 ms（n＝1 で 5 秒、2 で 10 秒、3 で 20 秒、4 で 40 秒、5〜14 で 60 秒（60 秒の待ちが 10 回）、15 以上で 120 秒。切断（か起動の最初の試行の失敗）から、繋ぎ直しの n 回目の試行（起動の最初の試行は数えない。起動から通しで数えると n＋1 回目）までの時間は、n＝1 で 5 秒後、2 で 15 秒後、3 で 35 秒後、4 で 75 秒後、5 で 135 秒後、14 で 675 秒後（11 分 15 秒）、15 で 795 秒後、16 で 915 秒後。境目は n＝14 の 60 秒と n＝15 の 120 秒。n が 0 に戻ると〔P3-DC2-D-RESET〕5 秒から数え直す）。その試行の REST の失敗の答えに retryAfterMs があれば、その値を下限 5 秒・上限 2,147,483,647 ms（Node の setTimeout が受ける最大、約 24.8 日）に収めて使う（一覧 2 本の両方にあれば大きい方。recovery.ts:243 と同じく上書きで、式との大きい方は取らない）。start の 409 は容量の不足（P3-DMDATA-CONNECT-003 の P3-DC3-AC05）で、Retry-After を読まず式の待ち（初回 5 秒）にする。下限は、Retry-After: 0〜4 で一覧を連打しないため（前例は recovery.ts:245 の GAP_MS の下限）。上限は、Node の setTimeout が 2^31−1 ms を越える値を 1 ms にして即時に発火するため（dmdata-rest.ts:137 は 9 桁の秒まで読む）。前例の recovery の lane は大きい値を丸めず、その間は待つ（recovery.ts:243・:245）ので、ここも約 24.8 日までは丸めず従う。timer は 1 本のまま分けず、n はふつうに 1 つ増える。負の値と秒でない形は dmdata-rest.ts:137 が null にするので、式の値になる。WS の段の失敗と、Retry-After の無い REST の失敗は式の値。今の 2 つの定数（RECONNECT_MS 5 秒・REST_RETRY_MS 60 秒、:23・:25）は、式の始まり 5 秒・倍々の上限 60 秒・60 秒を使う回数 10・その後の 120 秒に置き換える（定数の行の中身を変える。行は足さず、1 行に並べてよい）。open の後の close（:418 の scheduleReconnect(RECONNECT_MS)）も同じ式を通す。{ wsUrl } は固定 5 秒のまま（P2-A10-HOST、P3-C2-AC10 の eew-e01 の試験の期待を変えない）。401・403 では timer を張らない（今のまま）。過負荷の後の繋ぎ直し（:258〜:263 の resumeIfDrained の startConnect）は今のまま timer を通らない。初回の { dmdata } の失敗（:585〜:587）は今と同じく reject せずに dispatchLost と同じ式の待ちに入る（n＝1 で 5 秒。今は REST の段なら 60 秒）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md:3053 «c092eae213bff1be»",
           "docs/specs/reconstruction-p0-contracts.md:3117 «66dab0c7a31c8381»",
@@ -260,7 +260,7 @@
           "reconstruction/src/host/host.ts:25 «2cb634c137824094»",
           "reconstruction/src/host/host.ts:248 «5b792c2a9519e50b»",
           "reconstruction/src/host/host.ts:249 «fab504201225d15f»",
-          "reconstruction/src/host/host.ts:418 «1bdbd2fc0594394f»",
+          "reconstruction/src/host/host.ts:418 «8d7b258aeef861d4»",
           "reconstruction/src/host/host.ts:258 «62853b0fea215cc1»",
           "reconstruction/src/host/host.ts:587 «98104048db3c9a8c»",
           "reconstruction/src/recovery/recovery.ts:258 «8be62ae98228bf60»",
@@ -292,7 +292,7 @@
       },
       {
         "id": "P3-DC2-AC03",
-        "requirement": "繋がらない理由（P3-DC2-D-REASON、H29）: (1) 型: p3-dmdata-connect.types.ts の DmdataConnectFailure（本契約の起草で足した）を HostStatus.lastFailure: DmdataConnectFailure | null の型にする（欄を足すのは実装） (2) dmdata-rest.ts: RestRefusal（:15）の failed を Readonly<{ kind: \"failed\"; answered: boolean; retryAfterMs: number | null }> にする。answered は exchange の終わりが answered か tooLarge なら true、notSent か lost なら false。retryAfterMs は answered のときの exchange の retryAfter（:67）、ほかは null。一覧（:93 と応答の形の不正）・DELETE（:112 と形の不正）・start（:124 の notSent は answered false、:126 の非 2xx は true）の failed を全部この形にする。authRejected と uncertain は変えない。exchange・recovery の呼び出しは変えない (3) host: 試行が失敗で終わるたびに lastFailure を書く。authRejected（REST の 401・403）、capacity（:384）、startUncertain（結果不明）、REST の failed で answered が true なら dmdata・false なら network、WS の段（new WebSocket の失敗・handshake の失敗・open の前の close・open の後の close・生存監視の切断・connect() の予期しない reject〔:239〕）は network。一覧 2 本の片方が authRejected なら authRejected（今の :372 の順）、どちらも failed なら片方でも answered false があれば network。停止の後は書かない (4) null に戻すのは形の正しい start の受理（acceptStart、:285 と同じ時。{ wsUrl } は open） (5) 診断の WARN・ERROR の語と行の数（P3-C2-AC02）は変えない。H29 の文・手引き・『一度も繋がらない』の判定（例: lastFrameWallMs が null）は C19 が決める",
+        "requirement": "繋がらない理由（P3-DC2-D-REASON、H29）: (1) 型: p3-dmdata-connect.types.ts の DmdataConnectFailure（本契約の起草で足した）を HostStatus.lastFailure: DmdataConnectFailure | null の型にする（欄を足すのは実装） (2) dmdata-rest.ts: RestRefusal（:15）の failed を Readonly<{ kind: \"failed\"; answered: boolean; retryAfterMs: number | null }> にする。answered は exchange の終わりが answered か tooLarge なら true、notSent か lost なら false。retryAfterMs は answered のときの exchange の retryAfter（:67）、ほかは null。一覧（:93 と応答の形の不正）・DELETE（:112 と形の不正）・start（:124 の notSent は answered false、:126 の非 2xx は true）の failed を全部この形にする。authRejected と uncertain は変えない。exchange・recovery の呼び出しは変えない (3) host: 試行が失敗で終わるたびに lastFailure を書く。authRejected（REST の 401・403）、capacity（:384 の上限と数え、start の 409〔P3-DMDATA-CONNECT-003 の P3-DC3-AC05〕、WS の 4409〔P3-DC3-AC06〕）、startUncertain（結果不明）、REST の failed で answered が true なら dmdata・false なら network、WS の段（new WebSocket の失敗・handshake の失敗・open の前の close・open の後の close・生存監視の切断・connect() の予期しない reject〔:239〕）は network。一覧 2 本の片方が authRejected なら authRejected（今の :372 の順）、どちらも failed なら片方でも answered false があれば network。停止の後は書かない (4) null に戻すのは形の正しい start の受理（acceptStart、:285 と同じ時。{ wsUrl } は open） (5) 診断の WARN・ERROR の語と行の数（P3-C2-AC02）は変えない。H29 の文・手引き・『一度も繋がらない』の判定（例: lastFrameWallMs が null）は C19 が決める",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md:3056 «ac7133d4f617fb1e»",
           "reconstruction/src/host/dmdata-rest.ts:15 «eebe2e6a549e8499»",
@@ -303,7 +303,7 @@
           "reconstruction/src/host/host.ts:363 «17dd220688acc103»",
           "reconstruction/src/host/host.ts:365 «5c396e09f02ca876»",
           "reconstruction/src/host/host.ts:366 «3ca67678bb8158a8»",
-          "reconstruction/src/host/host.ts:384 «4496984067609dbc»",
+          "reconstruction/src/host/host.ts:384 «02d6d029ef06d772»",
           "reconstruction/src/host/host.ts:406 «99d0301e5b61f93b»",
           "reconstruction/src/host/host.ts:413 «6b3cd7da512a7baa»",
           "reconstruction/src/host/host.ts:470 «def569e75c9e71d6»"
@@ -334,7 +334,7 @@
           "reconstruction/src/host/host.ts:258 «62853b0fea215cc1»",
           "reconstruction/src/host/host.ts:285 «46bd0b7da169ddfa»",
           "reconstruction/src/host/host.ts:414 «4f5ab210377cc07e»",
-          "reconstruction/src/host/host.ts:418 «1bdbd2fc0594394f»",
+          "reconstruction/src/host/host.ts:418 «8d7b258aeef861d4»",
           "reconstruction/src/host/host.ts:470 «def569e75c9e71d6»",
           "reconstruction/contracts/p3-cli-repl.json:1206 «35261cfebcfaabcf»",
           "reconstruction/src/host/host.ts:647 «6daea54468514f42»",
@@ -382,10 +382,10 @@
           "docs/specs/reconstruction-p0-contracts.md:3053 «c092eae213bff1be»",
           "docs/specs/reconstruction-p0-contracts.md:3056 «ac7133d4f617fb1e»",
           "docs/specs/reconstruction-p0-contracts.md:3117 «66dab0c7a31c8381»",
-          "reconstruction/contracts/p3-dmdata-connect.json:332 «d3c9e21309039426»",
+          "reconstruction/contracts/p3-dmdata-connect.json:332 «89880524ab2b9749»",
           "reconstruction/contracts/p3-dmdata-connect.json:264 «1730d8ce251009e1»",
-          "reconstruction/contracts/p3-dmdata-connect.json:443 «e8e5920393aa2787»",
-          "reconstruction/contracts/p3-dmdata-connect.json:484 «19a09f592de66944»",
+          "reconstruction/contracts/p3-dmdata-connect.json:443 «af2367867a01c8d1»",
+          "reconstruction/contracts/p3-dmdata-connect.json:484 «4941597b83b3a529»",
           "reconstruction/contracts/p3-recovery.json:291 «e6c178906b96134c»",
           "docs/specs/reconstruction-p0-contracts.md:3052 «d186ebc6e48c2d73»"
         ]
@@ -421,7 +421,7 @@
         "referenceIds": [
           "P3-DC2-AC03"
         ],
-        "behavior": "(a) dmdata-rest.test.ts（node:https の request の差し替え、既存の形）: 一覧が要求の error で終わると { kind: failed, answered: false, retryAfterMs: null }、503 と Retry-After: 7 で { failed, answered: true, retryAfterMs: 7000 }、200 で形の不正なら answered: true、start の notSent は answered: false。Retry-After: 0 は retryAfterMs 0、-1 と日付の形は null。(b) host.test.ts の 1 つの it: 理由ごとに status().lastFailure が authRejected（一覧の 401）・capacity（4 本の上限）・startUncertain・dmdata（answered true）・network（answered false と handshake の失敗）になり、start の受理で null。入口ごとに 1 つ、総当たりはしない"
+        "behavior": "(a) dmdata-rest.test.ts（node:https の request の差し替え、既存の形）: 一覧が要求の error で終わると { kind: failed, answered: false, retryAfterMs: null }、503 と Retry-After: 7 で { failed, answered: true, retryAfterMs: 7000 }、200 で形の不正なら answered: true、start の notSent は answered: false。Retry-After: 0 は retryAfterMs 0、-1 と日付の形は null。(b) host.test.ts の 1 つの it: 理由ごとに status().lastFailure が authRejected（一覧の 401）・capacity（上限、P3-DMDATA-CONNECT-003）・startUncertain・dmdata（answered true）・network（answered false と handshake の失敗）になり、start の受理で null。入口ごとに 1 つ、総当たりはしない"
       },
       {
         "testId": "P3-DC2-T03",

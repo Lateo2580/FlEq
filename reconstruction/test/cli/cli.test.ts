@@ -581,3 +581,24 @@ it("P3-SSW-T01: stop() が reject しても保存の待ちを通り、保存が�
   expect(stderr).toBe("");
   writes.stall = null;
 });
+
+// P3-DC3-T04 acceptance (P3-DC3-AC01): 上限は isValid が true の項目の connectionCounts の和。読めなければ渡さず（host は 4 で数える）、0 は渡す。
+it("P3-DC3-T04: connectionCounts の和を connectionLimit に渡し、無い・負・小数・字なら渡さず、0 と 0 なら 0 を渡す", async () => {
+  writeAt(join(tmp, "fleq-next"), { apiKey: NC_KEY, appName: "fleq-new-test", classifications: ["telegram.earthquake", "eew.forecast"] });
+  const dmdataFor = async (items: readonly unknown[]): Promise<Record<string, unknown>> => {
+    mocks.exchange.mockResolvedValue(contractList({ items }));
+    expect(await ncStart(), JSON.stringify(items)).toBe(0);
+    return mocks.startP2Host.mock.calls[0][0].dmdata;
+  };
+  // 有効な追加オプション websocket.plus2 は購読に入らないが上限には足す（購読する区分だけを足す実装を落とす）。
+  expect(await dmdataFor([{ classification: "telegram.earthquake", isValid: true, connectionCounts: 1 }, { classification: "websocket.plus2", isValid: true, connectionCounts: 2 },
+    { classification: "eew.forecast", isValid: true, connectionCounts: 0 }, { classification: "eew.warning", isValid: false, connectionCounts: 5 }])).toMatchObject({ connectionLimit: 3, classifications: ["telegram.earthquake", "eew.forecast"] });
+  // 読めない項目の後に読める項目が来ても上限は戻らない。区分の外し方は今のまま。
+  const missing = await dmdataFor([{ classification: "telegram.earthquake", isValid: true }, { classification: "eew.forecast", isValid: false, connectionCounts: 1 }, { classification: "eew.warning", isValid: true, connectionCounts: 1 }]);
+  expect([missing.classifications, "connectionLimit" in missing]).toEqual([["telegram.earthquake"], false]);
+  expect(await dmdataFor([{ classification: "telegram.earthquake", isValid: true, connectionCounts: 0 }, { classification: "eew.forecast", isValid: true, connectionCounts: 0 }])).toMatchObject({ connectionLimit: 0 });
+  for (const bad of [-1, 1.5, "2"]) {
+    const dmdata = await dmdataFor([{ classification: "telegram.earthquake", isValid: true, connectionCounts: bad }, { classification: "eew.forecast", isValid: true, connectionCounts: 1 }]);
+    expect("connectionLimit" in dmdata, String(bad)).toBe(false);
+  }
+});

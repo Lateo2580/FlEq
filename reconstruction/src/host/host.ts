@@ -26,7 +26,7 @@ const CAPPED_RETRIES = 10, LONG_RETRY_MS = 120_000, TIMEOUT_MAX_MS = 2_147_483_6
 // P3-C2-RES-04 / DLV-02 (provisional; legacy ws-client.ts:54): handshake limit, and the current WS is cut 90 s after its last frame.
 const HANDSHAKE_MS = 15_000;
 const LIVENESS_MS = 90_000;
-// spec:2113: open and waiting dmdata sockets of every appName, the one to start included.
+// P3-DC3-AC02・D-NULL-LIMIT: 上限を読めないとき（契約の一覧の失敗・connectionCounts の不正・{ wsUrl }）の上限。今と同じ 4 本で数える。
 const SOCKET_LIMIT = 4;
 // P3-C2-RES-07 (spec:889): the stop request through the connection cleanup, inside the overall shutdown limit.
 const STOP_LIMIT_MS = 30_000;
@@ -214,7 +214,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   const halt = new AbortController();
   // Monotonic time of the current WS's open or last frame (P3-C2-LIVENESS).
   let lastFrameAt = 0, lastLossFrameWallMs: number | null = null; // P3-TO-AC10 (2): 切断の時点の最後の受信の wall（次の切断まで変えない）
-  let overloaded = false;
+  let overloaded = false; let capacityClosed: WebSocket | null = null; // P3-DC3-AC06: 4409 を読んだ WS。同じ WS の 2 つ目の 4409（terminate の後も同じ受信の frame が届く）で WARN を重ねない
   let lastSequence = root.restoredInputSequence; // P3-FINAL-REVIEW-FIX-001: 保存にある input-N の次から振る（1 から振ると戻したカード・報・intent の番号と重なる。台帳 140）
   let lastAccepted: Readonly<{ sequence: number; inputId: string }> | null = null;
   // Only kept while observing: ingress's JSON time is one of the seven P1 durations of the processing record.
@@ -304,7 +304,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       if (head?.type === "start" && acceptStart(head, t0, entry.wallTimeMs)) { checkClock(head.time, entry); return; }
       if (head?.type === "pong") return;
       if (head?.type === "error") {
-        note("WARN", "dmdataErrorFrame");
+        if (errorFrameCode(head) !== 4409) note("WARN", "dmdataErrorFrame"); else if (capacityClosed !== ws) { capacityClosed = ws; note("WARN", "dmdataConnectionCapacityExceeded"); } // P3-DC3-AC06 (1): 4409 は容量の不足（open の後の close が lastFailure を capacity にする）
         emit({ kind: "controlFrame", frameType: "error", monotonicMs: t0, errorClose: typeof head.close === "boolean" ? head.close : null });
         ws.terminate();
         return;
@@ -381,11 +381,11 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       if (closed.kind !== "ok") return refused(closed.kind, "dmdataSocketCloseFailed", [closed]);
     }
     ownSocketId = null;
-    if (listed.filter((item) => item.id !== released).length + 1 > SOCKET_LIMIT) return refused("failed", "dmdataConnectionCapacityExceeded");
+    if (open.sockets.filter((item) => item.id !== released).length + 1 > (dmdata.connectionLimit ?? SOCKET_LIMIT)) return refused("failed", "dmdataConnectionCapacityExceeded"); // P3-DC3-AC02: waiting は数えない（dmdata は waiting を上限に数えない、P3-DC3-D-WAITING-AGE=C）。0 は読めた上限なので ?? で受ける
     startAsked = clock(); const started = await startSocket(dmdata, halt.signal);
     if (started.kind === "ok") ownSocketId = started.id;
     if (stopping != null) return "stopped";
-    if (started.kind !== "ok") return refused(started.kind, "dmdataSocketStartFailed", [started]);
+    if (started.kind === "capacity") return refused("failed", "dmdataConnectionCapacityExceeded"); if (started.kind !== "ok") return refused(started.kind, "dmdataSocketStartFailed", [started]); // P3-DC3-AC05 (2): 409 は手元の容量の断りと同じ（answers を渡さないので Retry-After を使わない）
     return { url: started.url, protocol: started.protocol };
   }
 
@@ -408,14 +408,14 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       socket = ws; forecastGranted = false; startClassifications = null; // P3-ED43-AC01 (1)・P3-TL7-AC04 (6): 前の接続の区分は持ち越さない。この接続の start frame まで捨てない
       ws.on("open", () => { opened = true; lastFrameAt = clock().monotonicMs; if (config.dmdata == null) { retries = 0; lastFailure = null; establishedAt = lastFrameAt; } settle("opened"); }); // P3-DC2-AC02 (2)・AC03 (4)・AC09 (2): { wsUrl } は start が来ない接続先もあるので open で確立
       ws.on("message", (raw) => { if (socket === ws) onFrame(ws, raw); });
-      ws.on("error", () => { /* close follows */ });
+      ws.on("error", () => { /* close follows */ }); ws.on("close", (code) => { if (code === 4409 && opened && stopping == null && socket === ws && capacityClosed !== ws) { capacityClosed = ws; note("WARN", "dmdataConnectionCapacityExceeded"); } }); // P3-DC3-AC06 (2): open の後の close code 4409。下の close の listener より先に走る
       ws.on("close", () => { if (stopping == null && socket === ws) failedHost = wsHost; // P3-DE-AC01 (1)・AC02 (1)・AC03 (4): 溢れ（socket を先に外す）と停止の後の close は覚えない
         if (!opened) { if (socket === ws) socket = null; settle(stopping != null ? "stopped" : "retrySoon"); return; }
         if (socket !== ws) return;
         socket = null;
         if (stopping != null) return;
         dispatchLost();
-        lastFailure = "network"; scheduleReconnect(null);
+        lastFailure = capacityClosed === ws ? "capacity" : "network"; capacityClosed = null; scheduleReconnect(null); // P3-DC3-AC06 (3)
       });
     });
   }
@@ -683,3 +683,11 @@ function endpointAvoiding(url: string, failed: string | null): Readonly<{ url: s
 
 export { startP2Host };
 export type { P2HostConfig };
+
+// P3-DC3-AC06 (1): error frame の code。top-level の code が数ならそれ、error が object でその code が数ならそれ（旧築 ws-client.ts の 2 つの形）。
+function errorFrameCode(frame: unknown): number | null {
+  if (frame == null || typeof frame !== "object") return null;
+  if ("code" in frame && typeof frame.code === "number") return frame.code;
+  const inner = "error" in frame ? frame.error : null;
+  return inner != null && typeof inner === "object" && "code" in inner && typeof inner.code === "number" ? inner.code : null;
+}

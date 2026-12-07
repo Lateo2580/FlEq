@@ -184,18 +184,18 @@ const labelOf = (item: string): string => {
 };
 
 // 契約確認は GET /contract を 1 回。失敗は既定値で続け、応答本文と例外は出さない（AC07 [3/5]）。
-async function contractedClassifications(apiKey: string): Promise<string[] | null> {
+async function contractedClassifications(apiKey: string): Promise<Readonly<{ classifications: string[]; connectionLimit: number | null }> | null> {
   const answer = await exchange("GET", "/contract", apiKey, undefined);
   if (answer.kind !== "answered" || answer.status < 200 || answer.status >= 300) return null;
   let body: unknown;
   try { body = JSON.parse(answer.text); } catch { return null; }
   if (body == null || typeof body !== "object" || !("items" in body) || !Array.isArray(body.items)) return null;
-  const valid: string[] = [];
+  const valid: string[] = []; let connectionLimit: number | null = 0; // P3-DC3-AC01 (1): isValid が true の項目の connectionCounts の和。どれかが読めなければ null（4 で数える）
   for (const item of body.items) { // P3-NC-AC02 (7): 形の不正な項目が 1 つでもあれば一覧の失敗（確かめられない一覧を 0 件と取り違えない）
     if (item == null || typeof item !== "object" || !("classification" in item) || !("isValid" in item) || typeof item.classification !== "string" || typeof item.isValid !== "boolean") return null;
-    if (item.isValid) valid.push(item.classification);
+    if (item.isValid) { valid.push(item.classification); const counts = "connectionCounts" in item ? item.connectionCounts : undefined; connectionLimit = connectionLimit != null && typeof counts === "number" && Number.isSafeInteger(counts) && counts >= 0 ? connectionLimit + counts : null; } // 読めない connectionCounts で一覧全体を失敗にしない（区分を外す仕事は今のまま）
   }
-  return valid;
+  return { classifications: valid, connectionLimit };
 }
 
 async function runInit(context: Context): Promise<number> {
@@ -227,7 +227,7 @@ async function runInit(context: Context): Promise<number> {
     }
 
     out("\n[3/5] 契約確認");
-    const contracted = await contractedClassifications(apiKey);
+    const contracted = (await contractedClassifications(apiKey))?.classifications ?? null;
     const contracted5 = CLASSIFICATIONS.filter((item) => contracted?.includes(item));
     if (contracted == null) out("契約の確認ができませんでした。既定値を使います");
     else if (contracted.length === 0) out("契約済みの区分が見つかりません。");
@@ -340,18 +340,18 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
     try {
       // P3-NC-AC02 (2)〜(5): 契約の一覧（起動の 1 回だけ）で契約の無い区分を外して申し込む。偽の dmdata（FLEQ_WS_URL）には申し込まないので取らない。
       // 端末の startup には外す前の区分を渡したまま（外した区分は最初の確立の未契約の行で出る、P3-NC-D-SKIP-NOTICE）。
-      let subscribed = resolved.classifications;
+      let subscribed = resolved.classifications; let connectionLimit: number | null = null; // P3-DC3-AC01 (2): 起動の 1 回だけ読み、繋ぎ直しでは読み直さない
       if (!process.env.FLEQ_WS_URL) {
         const contracted = await contractedClassifications(apiKey.value);
         if (requested) return 0; // AC02 (5): 一覧を待つ間の終了の要求では host を起こさない
         if (contracted == null) { terminal.line("契約状況の確認に失敗しました"); terminal.line("指定された区分のまま接続を試みます"); }
         else {
-          subscribed = resolved.classifications.filter((item) => contracted.includes(item));
+          subscribed = resolved.classifications.filter((item) => contracted.classifications.includes(item)); connectionLimit = contracted.connectionLimit;
           if (subscribed.length === 0) throw new Refusal("有効な契約区分がありません。dmdata.jp で区分を契約してください。");
         }
       }
       host = await startP2Host({
-        ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode } }),
+        ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) } }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
         stateDirectory: paths.state, diagnosticDirectory: paths.diag,
         displayPort: resolved.display ? resolved.port : null, notificationGate: createNotificationGate(notification, clock),
         clock, observe: null, terminal: terminal.sink,
