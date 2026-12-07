@@ -1,0 +1,257 @@
+{
+  "meta": {
+    "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
+    "sha256": "ef5cb77fc3ec2742d24c8e9fcd5dd15b26b5c630197faf5f71d035861b2e1569",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-UWRB-D-LINES",
+        "kind": "統合担当",
+        "A": "変える範囲を他の契約の «» の行で区切り、区間ごとに行の数を変えない（R6 と同じ）。他の契約の «» は付け直さない",
+        "B": "行の数を変えてよいとし、配送の commit で reanchor-target.py を weather-current-unit.ts に当てて、他の契約の «» を付け直して封を取り直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "reason": "起草の案は A の形で書けた（src は +31/−31 行で 867 行のまま、check-contract rc 0・他の契約の FAIL 0。Q-UWRB-DRAFT-FACTS (3)）。B は変える範囲（:180 から）より後ろの行を引く 13 契約（weather-current-unit.ts を引く 15 契約のうち、:45 だけの p3-disaster-capacity.json と :156 だけの p3-version-material.json を除く）の «» を書き換えて封を取り直すので、配送の差分が本契約の外の契約に広がる。画面・端末には効かない"
+      },
+      {
+        "id": "P4-UWRB-D-CAPTEST",
+        "kind": "統合担当",
+        "A": "試験は T01 の 1 本だけにする。16 MiB の判定が直す前と同じことは、Q-UWRB-DRAFT-FACTS (4) の 4 組の境目を実装の前と後の dist で測って成果物に書く（試験の file には足さない）",
+        "B": "R6 の P4-AC13R-T03 と同じ形の境目の試験を、3 欄について足す（直す前の製品でも通る）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "ifNotChosen": "A のまま残るもの: 後の変更で measured を組み立てた値に替えても、試験は落ちない（[all, area] の 2 つの token を持つ墓標の境目が動く。起草で測った値は Q-UWRB-DRAFT-FACTS (4)）。R6 では組み立てた後の値で測る誤りを T03 だけが落とした（Q-AC13R-REVIEW-R0）",
+        "reason": "発注の決め（統合担当、2026-12-07）は「試験は直す前のコードで落ちるもの（型の外の欄が次の保存に残らない）に限る」。B は直す前も後も通るので、受入条件・実不具合のどちらにも当たらない（AGENTS.md の最小テスト）。境目は成果物の数で見る。画面・端末には効かない"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-UWRB-DRAFT-FACTS",
+        "status": "closed",
+        "source": "起草 r0（2026-12-07 23 時台、MacBook。worktree ~/dev/fleq-uw-readback〔branch draft/uw-readback、HEAD 272c6374〕で使い捨ての試験と案を当てて回した。試験・案・script は commit せず消し、製品の file は HEAD に戻した）。構造的欠陥台帳 143",
+        "closed": "(1) 直す前の確かめ: P2-A5-T04（reconstruction/test/weather-current-unit/weather-current-unit.test.ts:403 «195d197e38168098»）と同じ 4 本の報（15_16_02_251222_VPWW57 の 23:00、23:01 で Status を『未知』にした報、時刻 2030-02-30 の報、23:03 の取消）で、墓標 1・freshness 1（revisionOrder unknown、currentSource と suspectedSource あり）・unavailable 1（historyUnavailable、source と lastKnown あり）の state を作った。encode の JSON の 11 か所（墓標とその source、freshness とその target と candidateSource・currentSource・suspectedSource、unavailable とその source、lastKnown とその source）に型の外の欄を 1 つずつ足し、hashEnvelope で sha256 を付け直した U-W-A.json を CheckpointCoordinator.restoreUnit で読み、codec の decode → unit の restore → encode にした。11 か所とも次の保存に残った。型の外の欄を除いた残りは元と同じ byte（14,496 byte、残った保存は 14,629 byte） (2) scope の正規化: 同じ官署の [all, area] の 2 つの token を持つ墓標は、読み戻しで all の 1 つになる（normalizeScopes、reconstruction/src/domains/weather-current/weather-current.ts:100 «b56f0a5ae1ce0d23»）。直す前の measured はこの正規化の後の形で測るので、元の record のまま測ると直す前より大きく数え、受理と拒否が変わる (3) 案（commit せず消した）: reader 3 つ（readTombstone・readFreshness・readUnavailable）、述語 3 つは reader が null でないことで定め、persistedValue は readList で 3 欄を組み、:271〜:273 の Array.isArray と .every(述語) は残し（measured の直す前の式が元の record の要素の型を読むため。as を使わずに済む）、measured の 3 欄は直す前の式。このため decode は 3 欄の要素ごとに reader を 2 回呼ぶ。src は +31/−31 行で 867 行のまま。tsc（reconstruction/tsconfig.json・tsconfig.test.json）rc 0、check-contract rc 0（他の契約の FAIL 0）。T01 は直す前の製品で落ち（actual に型の外の欄が残る）、案で通る。codec を使う試験 80 file（79 passed・1 skipped）で 1,071 passed・19 skipped・failed 0。全 reconstruction 試験・shuffle・root の build と test は案で回していない (4) 容量の境目（直す前と案で同じ値）: 空の保存に 1 件を差して decode が restored になる最大の note の長さ。墓標の source に note 16,774,960、[all, area] の墓標に note 16,775,011、[all, area] の unavailable（historyUnavailable、lastKnown null）に note 16,774,964、[all, area] の freshness の target に note 16,774,730 (5) 読み戻しの呼ばれ所: codec の decode は checkpoint.ts の readSlot（reconstruction/src/checkpoint/checkpoint.ts:480 «0e8127099404455e»。起動の復元 reconstruction/src/runtime/owner-host.ts:283 «92d29f78da431753» と、保存の書き手が世代の記憶を持たないときの読み直し reconstruction/src/checkpoint/checkpoint.ts:281 «8918caa518b21e39» と、不確かな保存の照合）、owner-runtime の起動の復元（reconstruction/src/runtime/owner-runtime.ts:414 «0e8127099404455e»）、unit の restore()（入力 kind restore、起動の復元だけが送る）。受信 1 回の処理は reconstruction/src/units/weather-current/weather-current-unit.ts:458 «2990e4989f7cdb45» の reservedGenerationBytes で測り、decode も encode も呼ばない。encode は保存 1 回ごと（reconstruction/src/checkpoint/checkpoint.ts:221 «4140e66d3bf31156»） (6) restoredAt: restore() が national・partials・histories の報にだけ付け（reconstruction/src/units/weather-current/weather-current-unit.ts:513 «e85413268c2ed9a4»）、読むのは currentActive と restoredSnapshot だけ。unavailable の lastKnown には付けず読まない。読み戻しの値は JSON か encode の戻りで、Symbol を持たない (7) 他の契約の «»: weather-current-unit.ts を引くのは 15 契約の 58 件。変える範囲の中と境は :156・:190・:217・:233・:261・:317・:333 で、:217 は freshness の述語の中の行（p3-authority-evidence.json）。p4-ac13-rest.json の行を引く他の契約の «» は 0 件",
+        "remaining": "なし"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。3 欄の確かめ（運用区分の一致を含む）は今の述語と同じ"
+    }
+  },
+  "contract": {
+    "contractId": "P4-UW-READBACK-001",
+    "mode": "implementation",
+    "objective": "U-W の保存の読み戻し（persistedValue）で、墓標（tombstones）・freshness・unavailable（lastKnown を含む）も、確かめた欄から項目ごとに組み立てる（AGENTS.md の外部データと保存データの読み戻し。構造的欠陥台帳 143）。今はこの 3 欄だけ、述語で確かめた record を { ...item } で写すので、手で書き換えて sha256 を付け直した保存に型の外の欄があると、読み戻しで通って次の保存にも残る。R6（P4-AC13-REST-001）で national・partials・histories・unconfirmed を組み立てに替えたときに P4-AC13R-D-SCOPE=A で外した 3 欄を、同じ形で直す。16 MiB の受理と拒否、画面・音・保存の形は変えない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-uw-readback.json",
+      "reconstruction/contracts/p4-ac13-rest.json",
+      "reconstruction/contracts/p2-weather-current-unit.types.ts",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/src/units/weather-current/weather-current-unit.ts",
+      "reconstruction/src/domains/weather-current/weather-current.ts",
+      "reconstruction/src/contracts-revision/version.ts",
+      "reconstruction/test/weather-current-unit/weather-current-unit.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/units/weather-current/weather-current-unit.ts（AC01 の分だけ。:180〜:301 の中で、P4-UWRB-D-LINES=A なら AC01 (6) の区間ごとに行の数を変えない）",
+      "reconstruction/test/weather-current-unit/weather-current-unit.test.ts（P4-UWRB-T01 の describe を file の末尾に足すだけ。:1490 より前は変えない）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-uw-readback.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M06"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-AC13-REST-001",
+      "P2-WEATHER-CURRENT-UNIT-001",
+      "P3-WEATHER-LIGHT-001",
+      "P3-VERSION-MATERIAL-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-weather-current-unit.types.ts#PersistedWeatherCurrentUnit",
+      "reconstruction/contracts/p2-weather-current-unit.types.ts#WeatherCurrentTombstone",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#FreshnessRecord"
+    ],
+    "publicFunctions": [
+      "変えない口: weatherCurrentUnitCodec の encode・decode の型・投げる文言・maxEnvelopeBytes、weather-current-unit.ts の export の一覧（末尾の export { … } の 1 行のまま）、PersistedWeatherCurrentUnit・WeatherCurrentTombstone・FreshnessRecord・ReportRef の型。ほかの export・型・設定・定数を足さない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__15_16_02_251222_VPWW57"
+    ],
+    "sequenceIds": [
+      "O03"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（保存の形・schema の版 p2-weather-current-unit-v8 を変えない。読み戻しで型の外の欄を落とすのは AC01 (3)）"
+    ],
+    "nonPersistedFields": [
+      "なし"
+    ],
+    "outOfScope": [
+      "R6 の 4 欄（national・partials・histories・unconfirmed）の組み立てと 16 MiB の測り方（P4-AC13R-AC01 のまま）",
+      "encodedValue の形（record を作り直さない。byte の cache の key を保つ、P3-WL1-AC05）。述語の定め方が reader に替わるだけ",
+      "受理の器の計量（reservedGenerationBytes）・退去の順・encode の 16 MiB の守りの式",
+      "intents・notices・ownership の読み戻し（今の形のまま）",
+      "ほかの unit の codec、checkpoint の envelope の読み戻し",
+      "型の外の欄を持つ保存を断ること（受理と拒否が変わる。AC01 (3)）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-UWRB-AC01",
+        "requirement": "weather-current-unit.ts: (1) reader: 墓標・freshness・unavailable の reader（例 readTombstone・readFreshness・readUnavailable）を、readSnapshot・intent() と同じく unknown から確かめた欄で項目ごとに組み立てる形にする。述語 tombstone・freshness・unavailable は reader が null でないことで定め（確かめは 1 か所）、encodedValue は今の位置で述語を呼ぶだけにする（record を作り直さない）。受ける集合は今の述語と同じ（coverageIncomplete の source null、confirmedScope の空と非空、revisionOrder unknown の candidateSource の時刻を確かめないこと、運用区分・family・subject・官署の一致を含む） (2) 組み立ての形: 鍵の順は domain の作り方に合わせる（違うと次の保存の byte が変わる）。墓標は subject・operation・source・affectedScope（domain の addUnavailable と adoptCandidate の墓標）、unavailable は subject・operation・reason・source・lastKnown・affectedScope（reconstruction/src/domains/weather-current/weather-current.ts:478 «3e1beee63d0405a7»）、freshness は monitor の record（reconstruction/src/domains/weather-current/weather-current.ts:413 «c171cc2746f3eca1»）の target（operation・family・subject・affectedScope）・candidateSource・currentSource・currentSemanticRevision・decision・reason・revisionOrder・freshnessSuspect・suspectedSource・confirmedScope・clearCondition。ReportRef は readReportRef（reconstruction/src/contracts-revision/version.ts:62 «892eda94cc3f40f6»）の戻り、lastKnown は readSnapshot（reconstruction/src/units/weather-current/weather-current-unit.ts:163 «b1a3a53efe26ed0b»）の戻りで組む。reportRef・snapshot の述語で狭めた record の欄をそのまま置かない（置くと型の外の欄が残る）。scope は今と同じく normalizeScopes を通す（墓標と unavailable の affectedScope、freshness の target.affectedScope と confirmedScope） (3) persistedValue（reconstruction/src/units/weather-current/weather-current-unit.ts:261 «63d78d127bafb6ca»）は 3 欄を reader の戻りで組む（R6 の配列の reader readList、reconstruction/src/units/weather-current/weather-current-unit.ts:189 «8b7a2f65bdd11355»）。型の外の欄は読み戻しで落とし、保存は断らない（P4-AC13R-D-EXTRA=A と同じ。断ると受理と拒否が変わる）。製品が書く保存は domain の作り方の欄だけなので、製品の保存の読み戻しの値は変わらない (4) 容量: 16 MiB の判定は直す前と同じ値で測る。measured の 3 欄は今の result の式（元の record の要素に normalizeScopes した scope を差した形で、型の外の欄も数える）にし（元の record の要素の型は今の :271〜:273 の Array.isArray と .every(述語) が与えるので、その 3 行は残す。as を使わない）、組み立てた値で測らない。返すのは組み立てた値。Q-UWRB-DRAFT-FACTS (4) の 4 組の境目が直す前と同じ (5) 計算量（AGENTS.md の受信経路の計算量、AGENTS.md:25 «b7f4c3a89b5bb3b2»）: 受信 1 回の処理は変えない（decode・encode を呼ばない、Q-UWRB-DRAFT-FACTS (5)）。decode は起動の復元と保存の読み直しだけで、3 欄の要素ごとに reader を 2 回まで（:271〜:273 の .every(述語) を measured の型のために残す形。起草の案と同じ）。encode は保存 1 回ごとに要素ごとに述語（reader）を 1 回で、直す前と同じ次数。JSON.stringify を足さない (6) 行（P4-UWRB-D-LINES=A のとき）: 区間 :157〜:189、:191〜:216、:218〜:232、:234〜:260、:262〜:316 のそれぞれで行の数を変えず、file は 867 行のまま。:156・:190・:217・:233・:261・:317・:333 の行の字を変えない（他の契約の «»。:217 は freshness の述語の中の行）。R6 の AC01 (7) の注記（P4-AC13R-D-SCOPE=A、組み立てず残す）は外し、足すコメントは『なぜ』と根拠の ID だけを日本語で、行番号を書かない (7) as で型を言い換えない（閉じた値の集合の as const は intent() と同じく使ってよい）",
+        "evidenceRefs": [
+          "AGENTS.md:28 «c9609171ee8333e3»",
+          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts:163 «b1a3a53efe26ed0b»",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts:189 «8b7a2f65bdd11355»",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts:190 «0280fdddbde2e178»",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts:217 «6e338ce1d4016944»",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts:261 «63d78d127bafb6ca»",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts:333 «78210b80fe302b57»",
+          "reconstruction/src/domains/weather-current/weather-current.ts:100 «b56f0a5ae1ce0d23»",
+          "reconstruction/src/domains/weather-current/weather-current.ts:413 «c171cc2746f3eca1»",
+          "reconstruction/src/domains/weather-current/weather-current.ts:478 «3e1beee63d0405a7»",
+          "reconstruction/src/contracts-revision/version.ts:62 «892eda94cc3f40f6»",
+          "reconstruction/contracts/p4-ac13-rest.json:189 «77c0c77effe5cbe2»"
+        ]
+      },
+      {
+        "id": "P4-UWRB-AC02",
+        "requirement": "配送の commit で統合担当が当てる原文の改訂と «» の付け直し（実装担当は触らない。どれも行の中の書き換えで行を足さない）: (1) p4-ac13-rest.json の P4-AC13R-D-SCOPE の ruling（:44）、outOfScope の 3 欄の項（:181）、AC03 (5)（:214 の requirement の末尾）のそれぞれの末尾に『〔P4-UW-READBACK-001 で 3 欄も確かめた欄から組み立てる形に替えた（台帳 143）〕』を足す。決まった字は書き換えない (2) 同じ file の AC01 (7)（:189 の requirement の末尾）に『〔P4-UW-READBACK-001 で 3 欄を組み立てに替え、この注記は外した〕』を足す (3) 改訂した p4-ac13-rest.json の meta.sha256 を meta.hashConvention で取り直す。p4-ac13-rest.json の行を引く他の契約の «» は 0 件（Q-UWRB-DRAFT-FACTS (7)） (4) 本契約の evidenceRefs のうち、p4-ac13-rest.json の行は改訂の後の字から anchor を取り直す。weather-current-unit.ts の行で実装の後に番号がずれたものは、同じ anchor を持つ唯一の行の番号に書き換え、本契約の meta.sha256 を取り直す (5) P4-UWRB-D-LINES=A なら他の契約の «» は付け直さない（check-contract で他の契約の FAIL 0）。B なら reanchor-target.py を reconstruction/src/units/weather-current/weather-current-unit.ts に当てる (6) 構造的欠陥台帳 143 とやりたいことリスト（作業ノート、repo 外）の該当の項目に、解消と配送の commit を書く",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-ac13-rest.json:44 «d6dbe6ea4047442c»",
+          "reconstruction/contracts/p4-ac13-rest.json:181 «e0ba8e3b9fdefb6e»",
+          "reconstruction/contracts/p4-ac13-rest.json:189 «77c0c77effe5cbe2»",
+          "reconstruction/contracts/p4-ac13-rest.json:214 «3702e5cec52a69af»"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-UWRB-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-UWRB-AC01"
+        ],
+        "behavior": "受入条件 AC01 (1)〜(3)。weather-current-unit.test.ts の末尾の自前の describe に it を 1 つ。P2-A5-T04 と同じ 4 本の報（15_16_02_251222_VPWW57 の 23:00、23:01 で Status を『未知』にした報〔inputId newer-invalid〕、時刻 2030-02-30T23:01 の報〔invalid-time〕、23:03 の取消〔no-history〕）を受けた state が、墓標 1・freshness 1（[unknown, currentSource あり, suspectedSource あり]）・unavailable 1（[historyUnavailable, source あり, lastKnown あり]）を持つことを確かめる。encode の JSON の 11 か所（墓標とその source、freshness とその target と 3 つの source、unavailable とその source、lastKnown とその source）に型の外の欄 note を足して decode し、encode し直した JSON が元の正規形と同じ。直す前の製品では落ちる（型の外の欄が残る。Q-UWRB-DRAFT-FACTS (1)(3)）。鍵の順を変える・ReportRef か lastKnown を狭めた record のまま置くと落ちる。T01 は coverageIncomplete の unavailable と空でない confirmedScope を含まない（受ける集合は AC01 (1) の述語の確かめと既存の試験で見る）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型の検査と reconstruction/dist/ の生成（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction の型検査の一式"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction の型検査の一式（host の試験が /display/main.js を読む）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（P4-UWRB-T01 を含む）。既存の試験の期待は変えない。落ちたら止めて報告する"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/weather-current-unit/weather-current-unit.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/weather-current-unit/weather-current-unit.test.ts",
+        "stage": "implementation",
+        "purpose": "永続化（U-W の codec）を触るので順の依存が無いことを見る（AGENTS.md の test:shuffle）。seed を成果物に書く"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture を変えない確かめ"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequences.json を変えない確かめ"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。実装の木で想定する FAIL は本契約の evidenceRefs のうち行のずれたもの（AC02 (4)。付け直しは統合担当）だけ。ほかの契約の FAIL は想定外として報告する（AC01 (6) の区間の行の数を保っていれば出ない）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      },
+      {
+        "command": "npm run build && npm test",
+        "cwd": ".",
+        "target": "旧築",
+        "stage": "implementation",
+        "purpose": "旧築の build と test（AGENTS.md の完了条件。旧築は変えない）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: 先に P4-UWRB-T01 だけを足した木（製品は直す前）で weather-current-unit.test.ts を回し、T01 だけが型の外の欄の残り（actual に note が入る）で落ちることを確かめてから製品を直す。違う落ち方なら止めて、試験名と actual・expected を添えて報告する",
+      "容量の境目（P4-UWRB-D-CAPTEST=A）: Q-UWRB-DRAFT-FACTS (4) の 4 組（空の保存に 1 件を差し、decode が restored になる最大の note の長さを二分探索で求める）を、直す前と直した後の reconstruction/dist の codec で測り、8 つの値を成果物に書く。4 組とも直す前と後で同じで、起草の値（16,774,960・16,775,011・16,774,964・16,774,730）と同じこと。測る script は worktree の中の未追跡の場所に置き、終わったら消す（試験の file に足さない）",
+      "最小実装・最小テスト: 足す仕組みは reader 3 つだけ（無いと確かめた record を写す）。helper・型・export・設定を足さない。試験は T01 の 1 本（acceptance）。新しい fixture・helper の file を足さない",
+      "行の数（直した後の wc -l を成果物に書く）: weather-current-unit.ts は 867 のまま（P4-UWRB-D-LINES=A のとき、AC01 (6) の区間ごと）。check-contract で他の契約の FAIL が 0 件",
+      "起草の案（Q-UWRB-DRAFT-FACTS (3)）は残していない。実装は本契約の条文に従う"
+    ],
+    "unresolvedQuestions": []
+  }
+}
