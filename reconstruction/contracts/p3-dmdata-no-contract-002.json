@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "dfffc9e4a0fd2f44c9ca2af8dbaadddbed115c385f2241b92b02060da6499f93",
+    "sha256": "b53ddb49681b5eab7da6207a412ae12ca8c4a44c7b2c36e8ba22a4bb7e5929dd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -283,9 +283,9 @@
         "id": "P3-NC2-AC01",
         "requirement": "402 の後の読み直し（P3-NC2-D-402=A〔作者の裁定〕・P3-NC2-D-WHEN=B〔作者の裁定〕・P3-NC2-D-RECONTRACT=A〔作者の裁定〕・P3-NC2-D-HOW=A・P3-NC2-D-BASE=A）: (1) P2HostConfig の共通の欄の行（host.ts:43、stateDirectory の行）の末尾に contracts?: (apiKey: string, signal: AbortSignal) => Promise<Readonly<{ classifications: readonly string[] }> | null> を並べる（:43 の行の中身だけ。union の行 :42 は他の契約の «» 3 本が引くので変えない）。host が contracts を呼ぶのは config.dmdata があるとき（connect の :397 の dmdata の側）だけで、{ wsUrl } の起動では渡されても呼ばない (2) :207 の行の末尾に let narrowed: readonly DmdataClassification[] | null = null（402 の後に絞った区分。null は起動の区分 config.dmdata.classifications のまま）を並べる (3) connect の :397 の行の中身で: 送る区分 sent を narrowed ?? config.dmdata.classifications とし、narrowed が null なら config.dmdata をそのまま、そうでなければ { ...config.dmdata, classifications: narrowed } を startDmdataSocket に渡す（null の間は同じ object を渡すので、host.test.ts:466 の rest.subscriptions の toEqual は今のまま通る）。結果が { kind: \"retryLater\", failure: \"noContract\" }（一覧の 402〔:372〕、自分の前の socket の DELETE の 402〔:381〕、POST の 402〔:388〕のどれでも）で config.contracts があれば、まず stopping を確かめて stopping なら \"stopped\" を返し（startDmdataSocket の中の最後の確かめの後、connect が続く前に stop() が入りうる。:400 と同じ理由）、そうでなければ config.contracts(config.dmdata.apiKey, halt.signal) を 1 回だけ待ち、待った後にもう 1 回 stopping を確かめて stopping なら \"stopped\" を返す（:361 の決まり。stop() の後に GET /contract を始めず、2 本目の start も送らない）。読めた区分の列で起動の区分 config.dmdata.classifications を順のまま絞った next が 1 件以上で、sent と同じ列（同じ長さで同じ順の同じ区分）でなければ、narrowed を next にして、同じ試行のうちに { ...config.dmdata, classifications: next } で startDmdataSocket を 1 回だけ呼び直し、その結果を試行の結果にする。呼び直しの結果がまた noContract でも（一覧・DELETE・POST のどの 402 でも）、この試行の中では読み直さない。呼び直しの startDmdataSocket は今のまま動くので、1 回目の一覧か DELETE が 402 で自分の前の socket の id（ownSocketId）が残っていて、2 回目の一覧にその id があれば、2 回目に DELETE を送る（:376〜:381。DELETE がまた 402 なら id は残り、その noContract が試行の結果）。:398 の判定と、その後の WebSocket の開き方は変えない (4) 1 回の試行で契約の一覧は 1 本以下、startDmdataSocket は 2 回以下、POST は 2 本以下、REST の合計は 8 本以下（P3-NC2-RES-01）。読み直すのは startDmdataSocket の 1 回目の結果が noContract の試行だけ（一覧の 402〔P3-NC-AC01 (3)〕、DELETE の 402、POST の 402）。onFrame・timer・繋ぎ直しの待ちの式（P3-DC2-AC01）は変えない (5) 診断: 1 回目の 402 は今どおり WARN dmdataSocketStartFailed（一覧なら dmdataSocketListFailed、DELETE なら dmdataSocketCloseFailed）を 1 行（refused、:366）。読み直しと呼び直しに新しい診断の語を足さない。呼び直しで繋がると、start の区分が起動の区分より少ないので acceptStart（:284）が WARN dmdataSubscriptionNarrowed を 1 行書く（今の判定のまま。絞った後は確立のたびに 1 行） (6) 場面: 21:00:00 に新築を起こす（区分は telegram.earthquake・eew.forecast・telegram.weather、起動の契約の一覧で 3 区分とも有効）。21:30:00 に作者が dmdata.jp で telegram.weather の契約を外し、受信はそのまま続いたとする。22:00:00 に回線が切れ、端末に今の「回線が切れました」の帯ほかが出る。22:00:05 の試行で、一覧 2 本（切れた接続の自分の socket が一覧に残っていれば、その DELETE 1 本も）の後の 3 区分の start が 402 を返し、WARN dmdataSocketStartFailed が 1 行入る。続けて GET /contract が telegram.earthquake・eew.forecast を有効で返し、同じ試行で 2 区分の一覧 2 本と start を送って 200、WebSocket の start frame が 22:00:06 ごろ届いて「気象に関する電文 は未契約のため受信できません」が黄の字で 1 行出て、その後に「回線が戻りました」の帯と受信できなかった間の行（P3-TO-AC10 の今の形）が出る（AC09、P3-NC2-D-NOTICE-ORDER）。lastFailure は noContract にならないので、noContract の文は出ない。以後の繋ぎ直しは 2 区分で申し込み、契約の一覧は読まず、黄の行も出さない。22:30 に作者が telegram.weather を契約し直しても、繋ぎ直しは 2 区分のまま（P3-NC2-D-RECONTRACT=A。戻るのは起こし直したときか、別の区分を外して次に 402 が出たとき）。今は 22:00:05・22:00:15・22:00:35・22:01:15 と、その後 60 秒ごとに 10 回、さらに 120 秒ごとに 3 区分で申し込んで 402 を受け続け、緊急地震速報も受からない",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:43 «072ff420a9170135»",
-          "reconstruction/src/host/host.ts:207 «392a798de4bc547d»",
-          "reconstruction/src/host/host.ts:397 «3ae61c429c466041»",
+          "reconstruction/src/host/host.ts:43 «252089db2564f08b»",
+          "reconstruction/src/host/host.ts:207 «30f889b6f19e0f4a»",
+          "reconstruction/src/host/host.ts:397 «cc59b627ddae486a»",
           "reconstruction/src/host/host.ts:398 «26ebabfb9338e213»",
           "reconstruction/src/host/host.ts:366 «3ca67678bb8158a8»",
           "reconstruction/src/host/host.ts:361 «06b76acc38d8104c»",
@@ -297,7 +297,7 @@
           "reconstruction/src/host/host.ts:388 «4a4b829071b1f4c1»",
           "reconstruction/src/host/host.ts:418 «8d7b258aeef861d4»",
           "reconstruction/src/host/host.ts:239 «741773806b2db564»",
-          "reconstruction/src/host/host.ts:284 «c4bc0c86a651fbd1»",
+          "reconstruction/src/host/host.ts:284 «4aeadf13a3115b31»",
           "reconstruction/test/host/host.test.ts:466 «1bd12eee2f900b4d»"
         ]
       },
@@ -305,7 +305,7 @@
         "id": "P3-NC2-AC02",
         "requirement": "読み直しで絞れないとき（P3-NC2-D-402=A の「全部の区分の契約が無ければ今の動き」）と負荷: (1) config.contracts が null を返す（答えが来ない・2xx でない・本文が読めない・項目の形が不正。cli.ts:188〜:189 ほかの判定、P3-NC-AC02 (7)）、next が 0 件、next が sent と同じ列、のどれでも、呼び直さず、narrowed も変えず、1 回目の noContract を試行の結果にする（lastFailure noContract、端末の文〔format.ts:818〕は今の P3-NC-AC04 (2) の規則〔output.ts:403〕で出し、待ちは P3-DC2-AC01 の式）。次の試行は sent で申し込み、402 なら同じく読み直す (2) 読み直しの 401・403 は契約の一覧の失敗（null）で、繋ぎ直しを止めない。contractedClassifications は exchange の答えを自分で読み（cli.ts:188〜:189）、dmdata-rest.ts の refusal（:81、401・403 を authRejected にする）を通らない。P3-DC3-D-SOURCE が B（host が試行ごとに契約の一覧を取る）を退けた 2 つの理由（REST の数と、一覧の権限の無いキーで authRejected になり繋がらなくなること）には、(2) と (3) で当たらない (3) dmdata の負荷: 契約の一覧を読むのは startDmdataSocket の 1 回目の結果が noContract の試行だけ。全部の区分の契約が無い間は、一覧が通り自分の socket の id が一覧に無ければ、1 回の試行が一覧 2 本・start 1 本・契約の一覧 1 本の 4 本（今は 3 本）。自動の再試行が 120 秒の段にある間は 120 秒ごとにこの 4 本で、その段が終日続いたときは 1 日 2,880 本（今は 2,160 本、P3-NC-D-RUNNING-LOSS の reason の数え方）。初期の短い待ち・手動の reconnect・時計の確かめの一覧（host.ts:448）を含まないので 1 日の上限ではない。一部の区分だけ外したときは、外した後の最初の試行の 1 回だけ 7 本（一覧 2・start 1・契約の一覧 1・一覧 2・start 1。切れた接続の自分の socket の DELETE を送るときは 8 本、P3-NC2-RES-01）で、以後は今の 3 本。手動の reconnect（host.ts:649）も同じ試行を 1 回始めるだけ (4) 場面（全部の区分の契約が無い）: 21:30:00 に作者が 3 区分とも契約を外し、dmdata が close 4807（接続中の区分を解約し、ほかに接続中の区分が無いときに dmdata が付ける理由の番号）で閉じる。21:30:05 の試行で start が 402、GET /contract は 3 区分とも isValid false で next は 0 件。呼び直さず、試行がここで決着して lastFailure が noContract になり（host.ts:239。GET /contract の答えを待つ間は試行中で、lastFailure は切断の時の network のまま）、その後の端末の次の読み取り（output.ts:392 の host.status()）で今の文「dmdata.jp に有効な契約がありません。dmdata.jp で区分を契約すると、自動で繋ぎ直して受信を始めます。」が 1 行出る。21:30:15・21:30:35・21:31:15、60 秒ごとに 10 回、その後 120 秒ごとに同じ 4 本で試し、端末の行は増えない。22:00:00 に作者が eew.forecast だけを契約し直すと、次の試行（最長 120 秒後）で 3 区分の start が 402、GET /contract で next が eew.forecast の 1 件になり、同じ試行で eew.forecast の start が通って繋がる。前の確立（21:00 の 3 区分）の start にあって今の start に無い 2 区分の未契約の行「地震・津波に関する電文 は未契約のため受信できません」「気象に関する電文 は未契約のため受信できません」が、回線が戻りました帯の前に黄の字で出る（AC09） (5) 停止: stop() は試行の決着を待ち（releaseOwnSocket の Promise.all、host.ts:495）、停止の要求から 30 秒で halt を abort する（:492、P3-C2-RES-07）。停止の確かめは 2 か所: 1 回目の startDmdataSocket の noContract を受けた直後、GET /contract の前（POST の 402 の後に startDmdataSocket の中の確かめ〔:387〕を通ってから connect が続くまでに stop() が入りうる。host.test.ts の P3-C2-T02 がこの順を作っている）と、GET /contract を待った後。前の確かめで stopping なら GET /contract を送らず \"stopped\" を返す（stop() は試行の決着を待つので、送ればその答えを待つことになる）。読み直しの exchange は自分の 15 秒（REQUEST_TIMEOUT_MS、dmdata-rest.ts:48）か halt で終わり、後の確かめで \"stopped\" を返す。どちらの場合も 2 本目の一覧と start は送らず、WebSocket を開かない",
         "evidenceRefs": [
-          "reconstruction/src/cli/cli.ts:188 «49f91ea736bd9382»",
+          "reconstruction/src/cli/cli.ts:188 «15402b4e7e34e486»",
           "reconstruction/src/cli/cli.ts:189 «2aa8a4260f03e24a»",
           "reconstruction/src/host/dmdata-rest.ts:81 «d62c6e6692600344»",
           "reconstruction/src/terminal/format.ts:818 «dd45a1f38ccf2aea»",
@@ -327,17 +327,17 @@
           "reconstruction/src/host/host.ts:585 «42570edc8fcbb8bd»",
           "reconstruction/src/terminal/output.ts:395 «d8d3a650b9e35ea3»",
           "reconstruction/src/terminal/format.ts:911 «1bb65f57e524c4f2»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:80 «03aada367c50fa74»"
+          "reconstruction/contracts/p3-dmdata-no-contract.json:80 «3f75d54a3a7d0e75»"
         ]
       },
       {
         "id": "P3-NC2-AC04",
         "requirement": "cli.ts の渡し方（P3-NC2-D-HOW=A・P3-NC2-D-LIMIT=A）: (1) contractedClassifications（:187）は 2 つ目の引数に signal?: AbortSignal を受け、:188 の exchange の 4 つ目の引数に渡す（:187・:188 の行の中身だけ）。起動と init の呼び出し（:345・:230）は signal を渡さず今のまま。戻りの形と読み方（:189〜:198、P3-NC-AC02 (7)・P3-DC3-AC01 (1)）は変えない (2) :354 の startP2Host の config の { dmdata: … } の object（replayWsFor が null のときの側）に contracts: contractedClassifications を並べる（:354 の行の中身だけ）。FLEQ_WS_URL の起動（replayWsFor の側）には渡さない。host は contracts を呼ぶとき config.dmdata.apiKey を渡すので、cli.ts の closure に鍵を持たせない (3) 読み直した一覧の connectionLimit は host で読まない。上限は起動の 1 回の値のまま（P3-DC3-AC01 (6)）",
         "evidenceRefs": [
-          "reconstruction/src/cli/cli.ts:187 «ab1f877ec244dd37»",
+          "reconstruction/src/cli/cli.ts:187 «871d0f713a2e5c77»",
           "reconstruction/src/cli/cli.ts:349 «a066127ecdd45796»",
-          "reconstruction/src/cli/cli.ts:354 «1c1c376eb719db3d»",
-          "reconstruction/contracts/p3-dmdata-connect-003.json:311 «e8ef96bbc4f1949f»"
+          "reconstruction/src/cli/cli.ts:354 «d8e81b8a43bac741»",
+          "reconstruction/contracts/p3-dmdata-connect-003.json:311 «d7cbb44810526e23»"
         ]
       },
       {
@@ -355,36 +355,36 @@
         "id": "P3-NC2-AC06",
         "requirement": "行の決まり: (1) host.ts は :43・:207・:397 の行の中身（AC01）と、:114・:284・:655 の行の中身（AC09）だけを書き換え、行を足さず消さない。p3-cli-repl.types.ts は :93 の行の末尾だけ。この 7 行を «» で引く他の契約は host.ts:655 ← p4-terminal-external-text2.json:196 の 1 本だけ（2026-12-07 に reconstruction/contracts・docs/specs・sequences.json を数えた、Q-NC2-SOURCES (4)・(8)） (2) cli.ts は :187・:188・:354 の行の中身と、:341 のコメントの字だけ。:341 は「契約の一覧（起動の 1 回だけ）」が実装の後に事実と合わなくなるので、「（起動の 1 回と、socket.start ほかが 402 を返した試行の読み直し〔P3-DMDATA-NO-CONTRACT-002〕）」の旨に改める（AGENTS.md の「触った関数のコメントは合わせる」。:341 を «» で引く契約は 0、:343 は上限の話で今も合う）。実装の後に割れる他の契約の «» は 6 本: cli.ts:187 ← p3-dmdata-connect-003.json の :313・:428 と p3-dmdata-no-contract.json:268、cli.ts:354 ← p3-dmdata-connect-003.json の :324・:429 と p3-dmdata-no-contract.json:270（:188 を引く «» は 0）。配送で統合担当が付け直す。p3-dmdata-no-contract.json の :268・:270 は今の行で、AC07 (1)(e) の後は 7 行下がる（:275・:277） (3) output.ts は :367 のコメントの字と :368 の行の末尾と :417 の行の中身だけ、format.ts は :36・:898 の行の末尾だけを書き換え、行を足さず消さない（AC09）。この 5 行を «» で引く他の契約は 0。output.ts の :395・:397（他の契約の «» 3 本、Q-NC2-SOURCES (6)）と :418、format.ts の :911（他の契約の «» 4 本）は変えない。端末の側で実装の後に割れる他の契約の «» は 0。実装の後に割れる他の契約の «» は (1) の 1 本と (2) の 6 本で 7 本 (4) 本契約の «» で実装の後に割れるもの: host.ts の :43・:207・:397・:114・:284・:655、p3-cli-repl.types.ts の :93、cli.ts の :187・:188・:341・:354、output.ts の :367・:368・:417、format.ts の :36・:898。配送で原文を改めた後に割れるもの（AC07）: p3-terminal-output.json:626、 p3-dmdata-no-contract.json の :80・:242・:458・:459・:470、p3-dmdata-connect-003.json の :271・:272・:311、p3-dmdata-connect-003-tables.md:21、docs/specs/cli-terminal-output.md:823、p3-terminal-layout7.json の :79・:290 (5) 試験は各 file の末尾に it（startup.test.ts は describe）を足す。既存の試験の期待は変えない（既存の試験は contracts を渡さないので読み直さない。P3-TL7-T04〔startup.test.ts〕は同じ区分のまま繋ぎ直すので AC09 の行は出ない。host.status() の全体を比べる形の grep に当たるのは toMatchObject〔host.test.ts の :1675・:1968〕だけで、欄を足しても通る。Q-NC2-SOURCES (8)）。変える必要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:43 «072ff420a9170135»",
-          "reconstruction/src/cli/cli.ts:187 «ab1f877ec244dd37»",
-          "reconstruction/src/cli/cli.ts:341 «446965b048e4b2d8»",
-          "reconstruction/src/cli/cli.ts:354 «1c1c376eb719db3d»",
-          "reconstruction/src/terminal/output.ts:367 «f80089201960312e»",
+          "reconstruction/src/host/host.ts:43 «252089db2564f08b»",
+          "reconstruction/src/cli/cli.ts:187 «871d0f713a2e5c77»",
+          "reconstruction/src/cli/cli.ts:341 «15fb3ac46c87f48f»",
+          "reconstruction/src/cli/cli.ts:354 «d8e81b8a43bac741»",
+          "reconstruction/src/terminal/output.ts:367 «c9ec43f6555aad97»",
           "reconstruction/src/terminal/output.ts:395 «d8d3a650b9e35ea3»",
           "reconstruction/src/terminal/output.ts:397 «afcf148c92294947»",
-          "reconstruction/src/host/host.ts:114 «6c3438bb1bad9783»",
-          "reconstruction/src/host/host.ts:655 «0a2590187d4f7b27»"
+          "reconstruction/src/host/host.ts:114 «b6bd0eb38f5429fb»",
+          "reconstruction/src/host/host.ts:655 «16d17ec2549f0341»"
         ]
       },
       {
         "id": "P3-NC2-AC07",
         "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約・spec の本文を編集しない）: (1) p3-dmdata-no-contract.json: (a) :242 の outOfScope の 1 つ目を「契約の無い区分を含む socket.start（動いている途中に一部の区分だけを外した後の繋ぎ直しと、起動時の契約の一覧が失敗して設定の区分のまま申し込んだとき）は、dmdata が申し込みを丸ごと 402 で断る（2026-12-07 07:35、Q-NC-PARTIAL）。402 の後に契約の一覧を読み直して区分を絞るのは P3-DMDATA-NO-CONTRACT-002」に書き換える (b) :458 の「契約の一覧は起動の 1 回だけで、繋ぎ直しでは取らない」を「契約の一覧は起動の 1 回と、一覧・DELETE・socket.start のどれかが 402 を返した試行の中の 1 回（P3-DMDATA-NO-CONTRACT-002）だけ取る」にする (c) :459 の残存リスクの (1) を「402 の返事は 2026-12-07 07:35 の本番で確かめた（Q-NC-PARTIAL）」に、(3) を「一部の区分だけ契約が無い start は丸ごと 402 で断られる（Q-NC-PARTIAL）。402 の後の読み直しで区分を絞る（P3-DMDATA-NO-CONTRACT-002）」に、(4) の「120 秒ごとに REST 3 本（1 日 2,160 本）を送り続ける（P3-DC2-D-BACKOFF の回線断と同じ数）」を「自動の再試行が 120 秒の段にある間、120 秒ごとに REST 4 本（一覧 2・start 1・契約の一覧 1。その段が終日続けば 1 日 2,880 本。P3-DMDATA-NO-CONTRACT-002 の P3-NC2-RES-01）を送り続ける」にする（末尾の「P3-DC2-D-BACKOFF の回線断と同じ数」の括弧は 4 本では成り立たないので消す） (d) :80 の P3-NC-D-LIST-FAIL の A の欄の末尾に「設定の区分に契約の無いものがあって start が 402 を返したときは、P3-DMDATA-NO-CONTRACT-002 で、同じ試行のうちに契約の一覧を読み直し、契約のある区分で申し込み直す。」を書き足す（reason の欄〔:86〕は変えない。003 の起草でも A の欄に書き足した） (e) Q-NC-PARTIAL を閉じる: meta.questionResolutions の最後の項（Q-NC-REBASE、今の :136〜:142）の閉じ括弧の行（:142）に「,」を足し、その後に 7 行の項（{、id、status、source、closed、remaining、}）を足す。id は Q-NC-PARTIAL、status は closed、source は「2026-12-07 07:35 の本番の確かめ（P3-DMDATA-CONNECT-003 の Q-DC3-LIVE-RESULTS。記録は ~/dev/fleq-vault-archive/2026-12-07-absent/dc3-live/window.log の 5 行目）」、closed は「契約している telegram.earthquake と契約していない telegram.forecast で申し込むと、socket.start は HTTP 402・error.code 402・message『No contract. [telegram.forecast]』を返した（07:35:19、Retry-After 無し。socket が増えないことは Q-DC3-LIVE-RESULTS の記録）。dmdata は契約のある区分だけに絞って受け付けない。残る 2 場面（一部の区分を外した後の繋ぎ直し、起動の一覧の失敗の後）は P3-DMDATA-NO-CONTRACT-002 で、402 の後に契約の一覧を読み直して区分を絞る（作者の裁定 A「一覧を読み直して絞る」、2026-12-07 12:5x）」、remaining は「なし」。contract.unresolvedQuestions（今の :461〜:474）を「\"unresolvedQuestions\": []」の 1 行にする。行の動き: :143〜:460 が 7 行下がり（:150〜:467）、:461〜:474 の 14 行が 1 行（:468）になり、:475 より後は差し引き 6 行上がる（7 行下がって 13 行上がる。:475 は :469）。p3-dmdata-no-contract.json を «» で引く他の契約の行は 5 本（p3-dmdata-connect-003.json の :327・:459 が :80、:460 が :253、:461 が :264、:462 が :470）。:80 は (d) で中身が変わるので手で付け直す。:253・:264 は 7 行のずれで reanchor-target.py で付け直す。:470 は消えるので、:462 の «» を足した項の closed の行へ付け替える。本契約の «»（:80・:242・:458・:459・:470）も同じく付け直す（:42 は :143 より前で動かない）。地の文に書かれた行番号（p4-user-words.json:519 の「p3-dmdata-no-contract.json:282」、p3-diag-exit-flush.json:59、p3-dmdata-connect-003.json の Q-DC3-DELIVERED）は配送済みの記録なので改めない。P3-DMDATA-CONNECT-003 の Q-DC3-DELIVERED の remaining (1) が「割れる」と書いた p4-user-words.json ほかの «» は、2026-12-07 の木で 0 本 (2) p3-dmdata-connect-003.json（行の中の書き換え。003 と表を «» で引く他の契約は本契約のほかに 0。本契約の «»〔003.json の :271・:272・:311、表の :21〕は付け直す）: (a) P3-DC3-RES-01 の status（:271）の provisional を「frozen（上限の読み方 P3-DC3-D-SOURCE・P3-DC3-D-NULL-LIMIT は 2026-12-07 の発注前点検で A に確定、Q-DC3-BASEOID）」にし（配送済みの P3-C2-RES-03 の status〔p3-dmdata-connect.json:254〕と揃える）、scope（:272）の末尾の「provisional は上限の読み方（P3-DC3-D-SOURCE・P3-DC3-D-NULL-LIMIT）の確定まで」を消す (b) P3-DC3-AC01 の (6)（:311）の末尾に「402 の後の契約の一覧の読み直し（P3-DMDATA-NO-CONTRACT-002）でも上限は改めない」を書き足す (3) p3-dmdata-connect-003-tables.md:21（表 L6）の 2 つ目の欄の「host の試行に新しい await は無い」の後に「（P3-DMDATA-NO-CONTRACT-002 で、一覧・DELETE・socket.start のどれかが 402 を返した試行に契約の一覧の await が 1 つ入る。待つ前と待った後に停止を確かめる）」を書き足す (4) 改めない行と理由: p3-dmdata-no-contract.json:42（P3-NC-D-RUNNING-LOSS の reason の REST 3 本・2,160 本。裁定の時の記録。判断カード 2026-12-07-契約を一部外した後の繋ぎ直し.md の 12:5x の注のとおり、RUNNING-LOSS=A の作者の原文は判断カード 2026-11-09-昨夜の保留7件.md:14 の「3＝2 の C に合わせて書き直す」で、「試し続ける」はその書き直しで契約に残した形）、:264（P3-NC-AC02。起動の 1 回の読みだけを書き、今も合う）。判断カードの「当たる条文」（:46）は P3-NC-AC02 と P3-DC3-AC01 (2) の「契約の一覧は起動の時の 1 回だけ」を挙げるが、本契約は P3-NC-AC02（:264）を改めず、P3-DC3-AC01 は (6)（上限の読み直し、1 行の :311）へ書き足す（(2) は起動の読みの手順で今も合い、繋ぎ直しで読み直さない旨は (6) にある）。カードと違うのはこの理由。ほかに改めない行: p3-dmdata-no-contract.json:86（P3-NC-D-LIST-FAIL の reason。末尾の「402 なら AC03 (6) の noContract の行」は本契約の後は全部の区分の契約が無いときと読み直しが失敗したときだけになるが、001 の起草の時の記録で、本契約の後の動きは (1)(d) で A の欄に書き足す）、:282・:297（P3-NC-AC03 (6)・AC04 の場面。全部の区分の契約が無い場面で、読み直しの後も今の文が出る）、p3-dmdata-connect-003.json:30（P3-DC3-D-SOURCE の reason。003 の起草の時の記録。本契約の読み直しは AC02 (2)(3) でその B を退けた 2 つの理由に当たらない）、p3-cli-repl.json:321（「設定が効くのは起動の 1 回の購読」。設定の区分は今も起動の 1 回だけ読み、絞りは契約の一覧から来る）、docs/specs/cli-terminal-output.md:722（noContract の文。P3-NC2-D-WHEN=B で字は今のまま）・:824（未契約の行の字・色・並び。出す時の決まりは :823 に書き足すので、:824 の字は今も合う。:824 を引く «» は 5 本で、:823 に書き足せば付け直しは 0）、p3-dmdata-connect-002.json:221（WS の段だけ落ちる場面の REST の数で、402 の場面ではない）、p3-dmdata-no-contract.json:264（P3-NC-AC02 (2) の「最初の確立の未契約の行で出す」。起動の時の外しの話で今も合う）、docs/specs/cli-terminal-output.md の §6.1 の繋がり直した場面（:701〜:707、回線が戻りました帯の図）: 帯の字の図で、出す時は書いていないので今も合う。黄の行と帯の順は §6.7 の :823 に書き足す、p3-dmdata-connect-002.json と p3-terminal-output.json に書いた HostStatus の欄の数（「4 欄」「7 欄」ほか。配送の時の記録で、本契約は HostStatus に任意の欄 dropCounts を足すだけ） (5) 端末の未契約の行（P3-NC2-D-NOTICE=B、AC09。行の中の書き換えで、行は足さない）: (a) docs/specs/cli-terminal-output.md:823（§6.7「区分の 6 行は、最初に接続が確立した…ときに 1 回だけ出す。繋ぎ直したときは出さない（§6.1 の回線の行が受け持つ）。」）の末尾に「ただし、402 の後の読み直しで区分が絞られて繋がった確立では、求めた区分のうち、前に出した後の確立で外れ（その前の確立の start にあって、その確立の start に無かった）、今の start にも無い区分の未契約の行（次の項の字と色）だけを、回線が戻りました帯の前に出す（黄の行を先に、帯を後に）。dmdata に繋ぐ起動では、帯は start の受理を読んだ読み取りで出す。同じ区分のまま繋ぎ直した確立では出さない（P3-DMDATA-NO-CONTRACT-002 の P3-NC2-D-NOTICE=B・P3-NC2-D-NOTICE-SHAPE・P3-NC2-D-NOTICE-ORDER）。」を書き足す。:823 を引く他の契約の «» は p3-terminal-layout7.json:294 の 1 本で、付け直す (b) p3-terminal-layout7.json の P3-TL7-D-SESSION-ONCE の A（:79「区分の 6 行は最初の接続の確立で 1 回だけ出す」）の末尾に「。ただし、402 の後の読み直しで区分が絞られて繋がった確立では、前に出した後の確立で外れ、今の start にも無い区分の未契約の行だけを出す（P3-DMDATA-NO-CONTRACT-002。出すことは P3-NC2-D-NOTICE=B〔作者の裁定 2026-12-07 14:16〕、新しく外れた区分だけにすることは P3-NC2-D-NOTICE-SHAPE〔統合担当〕）」を書き足す（status・ruling・reason は 2026-11-08 の記録なので変えない） (c) p3-terminal-layout7.json の P3-TL7-AC04 の (4)（:290 の「繋ぎ直しでは出さない」）の後に「（未契約の行だけは P3-DMDATA-NO-CONTRACT-002 の P3-NC2-AC09 で、絞られた確立に新しく外れた区分の分を出す）」を書き足す。p3-terminal-layout7.json の行を引く «» は :272 の 2 本だけで、:79・:290 の付け直しは 0。T04（:335 の「切断と繋ぎ直しの後に 2 回目は出ない」）は同じ区分の繋ぎ直しの試験で今も合うので改めない (d) p3-terminal-output.json の P3-TO-AC10 の requirement（:626）の (3)「戻った: connection が connected になり、前に切れた行を出していたら…を 1 行」の後に「（dmdata に繋ぐ起動では、start の受理〔HostStatus.classifications が入る〕を読んだ読み取りで出し、その読み取りで外れた区分の未契約の行を先に出す。P3-DMDATA-NO-CONTRACT-002 の P3-NC2-AC09、作者の裁定 P3-NC2-D-NOTICE-ORDER 2026-12-07 15:11）」を書き足す。:626 を引く他の契約の «» は p3-cli-repl.json の :1320・:1332 の 2 本で、付け直す。改めた契約の sha256 は取り直す",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-dmdata-no-contract.json:80 «03aada367c50fa74»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:242 «31b07d4064d417fb»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:458 «af7befac314dc8d3»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:459 «966714638278f5de»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:470 «1df973493a9a769b»",
-          "reconstruction/contracts/p3-dmdata-connect-003.json:271 «1e67332d1d083bee»",
-          "reconstruction/contracts/p3-dmdata-connect-003.json:272 «2baeccd4cc53599e»",
-          "reconstruction/contracts/p3-dmdata-connect-003.json:311 «e8ef96bbc4f1949f»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:80 «3f75d54a3a7d0e75»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:249 «4b4af62aa4f1c887»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:465 «fa171e4b3e1015e2»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:466 «ac18cbc91a99f09c»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:147 «a59334455b992a67»",
+          "reconstruction/contracts/p3-dmdata-connect-003.json:271 «6b912dc7b8385e3c»",
+          "reconstruction/contracts/p3-dmdata-connect-003.json:272 «28bc9be6bf56a401»",
+          "reconstruction/contracts/p3-dmdata-connect-003.json:311 «d7cbb44810526e23»",
           "reconstruction/contracts/p3-dmdata-connect-003.json:179 «28aa617bce84f4ba»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:21 «5c9d09458c5c3b0a»",
+          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:21 «ca76b9a70c0158a1»",
           "reconstruction/contracts/p3-cli-repl.json:321 «e28fd579287365f4»",
-          "docs/specs/cli-terminal-output.md:823 «355213680537aea1»",
-          "reconstruction/contracts/p3-terminal-layout7.json:79 «f5534590c5b44e17»",
-          "reconstruction/contracts/p3-terminal-layout7.json:290 «707b4c6966e8beb2»",
-          "reconstruction/contracts/p3-terminal-output.json:626 «1b2cc397b8e6453d»"
+          "docs/specs/cli-terminal-output.md:823 «28a02af9c17a42d1»",
+          "reconstruction/contracts/p3-terminal-layout7.json:79 «30d8a5cef6a943b3»",
+          "reconstruction/contracts/p3-terminal-layout7.json:290 «f2b3e839a898069b»",
+          "reconstruction/contracts/p3-terminal-output.json:626 «2a762b56610b9dba»"
         ]
       },
       {
@@ -399,23 +399,23 @@
         "id": "P3-NC2-AC09",
         "requirement": "外した区分の端末の知らせ（P3-NC2-D-NOTICE=B〔作者の裁定〕・P3-NC2-D-NOTICE-FORM=A・P3-NC2-D-NOTICE-SHAPE=A・P3-NC2-D-NOTICE-ORDER=C〔作者の裁定 2026-12-07 15:11〕）: (1) host: :114 の let の行の末尾に lastStart: readonly string[] | null = null（前の確立の start の区分。照合に使う替える前の字）と dropCounts: Readonly<Record<string, number>> = {}（確立で前の確立から外れた区分ごとの数。run の間に増えるだけ）を並べ、その行のコメントの末尾に「P3-NC2-AC09: 端末が読み取りの間の確立を取りこぼさないよう、外れた区分を数で渡す」の旨を書き足す。acceptStart の :284 の行の末尾（コメントの前）で、config.dmdata があれば、config.dmdata.classifications（起動の時に knownClassifications で確かめた区分。数の key をこの 5 つまでに限るため、start の frame の字をそのまま key にしない）のうち lastStart にあって今の start の classifications に無いものごとに dropCounts のその区分の数を 1 増やした新しい object に替え、lastStart を今の classifications にする（{ wsUrl } の起動では数えない）。status() の戻りの :655 の行の中身に dropCounts を並べる。p3-cli-repl.types.ts の HostStatus の :93 の行の末尾に dropCounts?: Readonly<Record<string, number>> を並べる（任意の欄。publicFunctions）。最初の確立は lastStart が null で数えない (2) 端末: output.ts の :368 の行の末尾に seenDrops: Readonly<Record<string, number>> | null = null（前の読みの dropCounts。null は最初の確立の前）を並べ、:367 のコメントの末尾に「繋ぎ直しで区分が外れた確立では、host の dropCounts が増えて今の start に無い区分の未契約の行だけを、回線が戻りました帯の前に出す。帯は start の受理を読んだ読み取りで出す（P3-NC2-D-NOTICE=B・D-NOTICE-ORDER）」の旨を書き足す。:417 の行（connected の側の帯の行）の頭、帯の判定より前に: startup?.classifications・next.socketId・granted（:394 の next.classifications）がどれも null でなければ、drops＝next.dropCounts（無ければ空）とし、seenDrops が null でなければ、startup.classifications のうち drops の数が seenDrops の数より大きく、granted に無い区分（求めた順）を added にする。added が 1 件以上なら notice({ kind: \"missing\", missing: added を startup.label で写した列 }) を出す。どの場合も seenDrops を drops に置き換える。最初の確立の区分の行（:395〜:397）は今のままで、同じ読みの :417 では seenDrops が null なので出さず、それまでの数を覚えるだけ（最初の確立より前に外れた区分は、最初の確立の区分の行が起動の区分と比べて出す）。続けて同じ :417 の帯の判定を「down かつ（startup?.classifications が null か granted が null でない）」に改める（dmdata の起動では、帯と down を戻すのを start の受理を読んだ読み取りまで待たせる。{ wsUrl } の起動と startup の無い呼び手は今どおり connected の読み取りで出す）。帯の字と時刻の決め方（toWallMs は帯を出す読み取りの時刻）は変えない。:395〜:397 と :418 は変えない (3) format.ts の TerminalNotice の :36 の行（kind failure）の末尾に | Readonly<{ kind: \"missing\"; missing: readonly string[] }> を並べ、:898 の行（case \"failure\"）の末尾に case \"missing\" を並べて、名前ごとに :911 と同じ字「<名前> は未契約のため受信できません」を warn の色（黄 #f0e442）で 1 行ずつ返す。接続の行・区分の行・テスト電文の行・受信中の行・help の行は出さない。:911 は変えない（P4-UW-AC01 (5) が字を変えないと書いた行。同じ字の 2 つ目の置き場が :898 になる） (4) 読み取りの間の確立: 数は確立の時に host が数え、端末が読むまで残る（HostStatus.classifications は新しい接続で null に戻るが〔host.ts:408〕、dropCounts は戻さない）。端末が読まなかった確立で外れた区分も、次に繋がった読みで、今の start に無ければ出る。読まなかった確立で外れて、次の読みの時には戻っている区分は出さない（数は覚え直す）。connected で start の frame がまだ来ていない読み（granted が null）は何もしない (5) 場面（AC01 (6) の続き。区分のラベルは cli.ts の CLASSIFICATION_LABELS）: 22:00:06 ごろ、「気象に関する電文 は未契約のため受信できません」が黄の字で 1 行出て、その後に「━ 回線が戻りました」の帯と受信できなかった間の行（P3-TO-AC10 の今の形）が出る。接続の行と区分の行は出ない。22:00:06.00 に WebSocket が開き、22:00:06.05 に start の frame が届いたとき、端末の読み取りが 22:00:06.02 に当たると、その読み取りでは帯も黄の行も出さず、次の 22:00:07.02 の読み取りで黄の行、帯の順に出る（帯の時刻は 22:00:07、入力の行の「切断中」もそこまで残る）。読み取りが 22:00:06.05 より後なら 22:00:06 に出る。22:10 に回線がまた切れて 2 区分のまま繋ぎ直したときは出ない。22:30 に気象を契約し直しても 2 区分のままで、黄の行は 22:00:06 の 1 行だけ（P3-NC2-D-RECONTRACT=A）。23:00 に緊急地震速報（予報）を外し、23:10 の切断の後の 402 の読み直しで地震・津波と気象の 2 区分（起動の区分から絞る、P3-NC2-D-BASE=A）で繋がったが、端末が読む前の 23:10:01 にまた切れた。23:20 に気象も外し、23:20:05 の 402 の読み直しで地震・津波の 1 区分で繋がると、「緊急地震速報（予報） は未契約のため受信できません」と「気象に関する電文 は未契約のため受信できません」が 1 行ずつ出る（予報は 23:10 の確立で、気象は 23:20 の確立で数が増えた）。起こし直すと数も seenDrops も空から始まり、最初の確立の区分の行（:397）が外した区分を全部出す (6) 停止: start の受理の後、端末が読む前に stop() すると、その確立の黄の行は出ない。停止の時は出す先が無いので捨ててよい（終わりの処理で読み直さない） (7) 起動の一覧の失敗の後（AC03）は、最初の確立の区分の行が外した区分を出し、seenDrops はその時の数を覚えるので、後の同じ区分の繋ぎ直しでは出ない",
         "evidenceRefs": [
-          "reconstruction/src/terminal/output.ts:367 «f80089201960312e»",
-          "reconstruction/src/terminal/output.ts:368 «ae109b1cc83cc084»",
+          "reconstruction/src/terminal/output.ts:367 «c9ec43f6555aad97»",
+          "reconstruction/src/terminal/output.ts:368 «cf96a7f628b48789»",
           "reconstruction/src/terminal/output.ts:394 «7fba9649b3a1bbd5»",
           "reconstruction/src/terminal/output.ts:395 «d8d3a650b9e35ea3»",
           "reconstruction/src/terminal/output.ts:397 «afcf148c92294947»",
-          "reconstruction/src/terminal/output.ts:417 «9bf60610b1f06f48»",
+          "reconstruction/src/terminal/output.ts:417 «9e0162b6b1e2404e»",
           "reconstruction/src/terminal/output.ts:418 «ea0b25c722bd543f»",
-          "reconstruction/src/terminal/format.ts:36 «c47d8423640973ba»",
-          "reconstruction/src/terminal/format.ts:898 «382b5bde423195ab»",
+          "reconstruction/src/terminal/format.ts:36 «fc9891c06e619505»",
+          "reconstruction/src/terminal/format.ts:898 «e2b8fb218765ea30»",
           "reconstruction/src/terminal/format.ts:911 «1bb65f57e524c4f2»",
           "reconstruction/src/host/host.ts:408 «41cab8715d953f51»",
           "reconstruction/src/host/host.ts:654 «2e82717c7bdadcab»",
-          "reconstruction/src/host/host.ts:114 «6c3438bb1bad9783»",
-          "reconstruction/src/host/host.ts:284 «c4bc0c86a651fbd1»",
-          "reconstruction/src/host/host.ts:655 «0a2590187d4f7b27»",
-          "reconstruction/contracts/p3-cli-repl.types.ts:93 «a6f41965e65a3254»",
-          "reconstruction/contracts/p3-terminal-output.json:626 «1b2cc397b8e6453d»"
+          "reconstruction/src/host/host.ts:114 «b6bd0eb38f5429fb»",
+          "reconstruction/src/host/host.ts:284 «4aeadf13a3115b31»",
+          "reconstruction/src/host/host.ts:655 «16d17ec2549f0341»",
+          "reconstruction/contracts/p3-cli-repl.types.ts:93 «ad0442e2513fafb4»",
+          "reconstruction/contracts/p3-terminal-output.json:626 «2a762b56610b9dba»"
         ]
       }
     ],

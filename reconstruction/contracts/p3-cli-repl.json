@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4f5e9d3076a9fea28f9dfcd04e682c9b9430cce",
-    "sha256": "56b8a233b58d32c2e470b11199d49d2840a04e03845b92d1f9acedcfba5837ec",
+    "sha256": "87b098a025edc0c1382385d5219cbb8b29362de01621e3daa1c936108a056e94",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -1317,7 +1317,7 @@
           "docs/specs/cli-terminal-output.md:690 «4f7e9bcfcee4a634»",
           "docs/specs/cli-terminal-output.md:704 «e031c40283a6b5e9»",
           "reconstruction/contracts/p3-terminal-output.json:135 «4df84d917a71bc1c»",
-          "reconstruction/contracts/p3-terminal-output.json:626 «1b2cc397b8e6453d»",
+          "reconstruction/contracts/p3-terminal-output.json:626 «2a762b56610b9dba»",
           "src/ui/repl.ts:127 «fbc832de0b3f22a8»",
           "src/ui/repl.ts:130 «1da5867822213444»",
           "src/ui/repl.ts:302 «e948c9d15cf37cf3»",
@@ -1329,7 +1329,7 @@
         "requirement": "【発注 3】分野 connection（P3-TO-D-CONN-NOTIFY の作者裁定 A、P3-CLI-D-O3-CONN）: (1) 通知の設定と設定ファイルの notify の key に connection を足す（型は NotifyCategory、p3-cli-repl.types.ts。実装が FleqSettings の :47 の notify の行、ReplCommand の :65 の notify の category の型、notification-gate.ts の NotificationSettings の notify の欄の型を NotifyCategory にする）。欄が無ければ on。設定ファイルの notify の検査は connection の bool を受ける (2) REPL の notify の一覧は 19 行で、最後の行が connection（表示名『回線の切断』、AC14 (5) の形、別名なし）。notify connection [on|off] と notify all:on・all:off（19 分野）で変わり、保存は AC17 (5) の notify の欄のまま（変えた分野だけ）。『不明なカテゴリ』の有効な名前の一覧、notify の詳細の『カテゴリ: …』、commands の notify の [値]（『<on の数>/19 ON』）も 19 で数える (3) mute の条件（MuteRule）・設定ファイルの mute の欄の検査・通知の門の分野の表・旧築の設定の移行で読む notify の名前は 18 分野のまま。mute connection:<段> は条件の不正（AC12 (4) の mute の使い方の文）で断る (4) 通知の門（AC13）は connection を見ない（Q-CLI-SPLIT と C19 の P3-TO-D-CONN-NOTIFY の「読み替えの表の 1 行」は、P3-CLI-D-O3-CONN が REPL の notify の一覧の 1 行に置き換えた。門の分野の表は 18 のまま）。端末の側は output.ts の今の読み（notify の connection が false でなく、mute でない）のままで効く（Q-CLI-O3-FACTS (7)）。AC27 (4) でコメントと型の言い換えだけを直す",
         "evidenceRefs": [
           "reconstruction/contracts/p3-terminal-output.json:168 «b82a379b9443ca00»",
-          "reconstruction/contracts/p3-terminal-output.json:626 «1b2cc397b8e6453d»",
+          "reconstruction/contracts/p3-terminal-output.json:626 «2a762b56610b9dba»",
           "reconstruction/contracts/p3-cli-repl.types.ts",
           "reconstruction/src/cli/notification-gate.ts",
           "reconstruction/src/cli/settings.ts"
