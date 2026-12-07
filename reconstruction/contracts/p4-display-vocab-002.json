@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "261e02340ac1ab73ee109b73a584938a779bdef771036b3c4748f31ad4db3393",
+    "sha256": "3c149c975d78f4f32797b746cff1c78f73207187f8dede60fce10054e4aa9e42",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -239,7 +239,7 @@
       },
       {
         "id": "P4-DV2-AC05",
-        "requirement": "変えないものと行の決まり: (1) 画面の字と見た目、新しい経路の snapshot と詳細の応答の byte、旧 /events の出力を変えない。実装の途中で変わる所が出たら止めて報告する（作者の分岐にする。provisional は今の動き） (2) 既存の試験の期待は変えない（P4-DV2-D-COUNT=B）。動いたら止めて報告する (3) 行: display-wire.ts は行の数を変えない。owner-runtime.ts は :946〜:950 の間のほかに行を足さず消さない。display-vocab.test.ts は :400 より前に行を足さず消さない（import が要るなら既存の import の行の末尾に足す。display-wire-root.test.ts:17 の形） (4) 実装の後の check-contract の見込みの FAIL（統合担当が配送で付け直す。実装担当は付け直さない）: P4-DISPLAY-VOCAB-001 の p4-display-wire.types.ts:145（AC05、行の中身が変わる）、P4-QUAKE-COMMENTARY-TEXT-001 の owner-runtime.ts:947（行の中身が変わる）、:946〜:950 に行を足したときの P4-DISPLAY-VOCAB-001 の owner-runtime.ts:975（行が動く。reanchor-target.py で付け直せる）、本契約の «» のうち中身の変わる行（display-wire.ts:613・:614、types.ts:145・:147、owner-runtime.ts:946・:947・:963・:984、display-vocab.test.ts の T07 の it の中の行）。check-contract は契約ごとに最初の FAIL で止まるので、FAIL の出た契約と行を全部書いて返す。この 3 契約のほかで FAIL が出たら止めて報告する",
+        "requirement": "変えないものと行の決まり: (1) 画面の字と見た目、新しい経路の snapshot と詳細の応答の byte、旧 /events の出力を変えない。実装の途中で変わる所が出たら止めて報告する（作者の分岐にする。provisional は今の動き） (2) 既存の試験の期待は変えない（P4-DV2-D-COUNT=B）。動いたら止めて報告する (3) 行: display-wire.ts は行の数を変えない。owner-runtime.ts は :946〜:950 の間のほかに行を足さず消さない。display-vocab.test.ts は :400 より前に行を足さず消さない（import が要るなら既存の import の行の末尾に足す。display-wire-root.test.ts:17 の形） (4) 実装の後の check-contract の見込みの FAIL（統合担当が配送で付け直す。実装担当は付け直さない）: P4-DISPLAY-VOCAB-001 の p4-display-wire.types.ts:145（AC05、行の中身が変わる）、P4-QUAKE-COMMENTARY-TEXT-001 の owner-runtime.ts:947（行の中身が変わる）、:946〜:950 に行を足したときの P4-DISPLAY-VOCAB-001 の owner-runtime.ts:975（行が動く。reanchor-target.py で付け直せる）、本契約の «» のうち中身の変わる行（display-wire.ts:613〔P4-DV2-D-COUNT=B では変えなくてよいので出ないこともある〕・:614、types.ts:145・:147、owner-runtime.ts:946・:947・:963・:984、display-vocab.test.ts の T07 の it の中の行）。check-contract は契約ごとに最初の FAIL で止まるので、FAIL の出た契約と行を全部書いて返す。この 3 契約のほかで FAIL が出たら止めて報告する",
         "evidenceRefs": [
           "reconstruction/test/display-wire/display-wire-root.test.ts:17 «12ed4f991ef9ce4d»"
         ]
@@ -274,7 +274,7 @@
         "referenceIds": [
           "P4-DV2-AC01"
         ],
-        "behavior": "契約の境界（display-vocab.test.ts の末尾）。VFVO50（test__fixtures__45_01_01_200522_VFVO50）の警報を写して U-V の alerts を N 件にし、shortfalls を 2 件持たせた view で最初の射影を流す（N は手間が件数に比例するかを見るための数で、U-V の実の上限は 1 つの区分あたり SLICE_LIMIT 128 件、volcano-unit.ts:35）。返った state の vocab.volcano.entries の Map に、反復の口（Symbol.iterator・entries・values・keys・forEach）を configurable な own property で被せ、読んだ要素を数える（as を使わず generator で包む）。(a) N＝512（U-V の包みが 1 MiB を越え delivery は summary。数えるのは entries の読みなので delivery に依らない）: 表示差分 0 件・view だけ別の object（{ ...view }）の step で、読んだ要素が 0、vocabCounts.volcano の rebuilt・serialized・moved が 0 (b) N＝256（delivery は full）: 表示差分 0 件で shortfalls を 1 件にした view を流すと、読んだ要素が 0、消えた shortfall の項目が新しい経路の volcano の wire の items から消え、残りの 256＋1 件はそのまま (c) 直す前の :614 では (a) は 514 件・(b) は 258 件を読むので落ちる。全件の走査を残したまま別の計数を足す直しも同じく落ちる（Q-DV2-DRAFT-FACTS (7)）"
+        "behavior": "契約の境界（display-vocab.test.ts の末尾）。VFVO50（test__fixtures__45_01_01_200522_VFVO50）の警報を写して U-V の alerts を N 件にし、shortfalls を 2 件持たせた view で最初の射影を流す（N は手間が件数に比例するかを見るための数で、U-V の実の上限は 1 つの区分あたり SLICE_LIMIT 128 件、volcano-unit.ts:35）。返った state の vocab.volcano.entries の Map に、反復の口（Symbol.iterator・entries・values・keys・forEach）を configurable な own property で被せ、読んだ要素を数える（as を使わず generator で包む）。各 step の後に、返った state の vocab?.volcano.entries が被せた Map と同じ object であることを toBe で確かめる（projectVocab が step の中で別の Map を作って走査する形に変わったとき、0 件を数えたまま通らないため）。(a) N＝512（U-V の包みが 1 MiB を越え delivery は summary。数えるのは entries の読みなので delivery に依らない）: 表示差分 0 件・view だけ別の object（{ ...view }）の step で、読んだ要素が 0、vocabCounts.volcano の rebuilt・serialized・moved が 0 (b) N＝256（delivery は full）: 表示差分 0 件で shortfalls を 1 件にした view を流すと、読んだ要素が 0、消えた shortfall の項目が新しい経路の volcano の wire の items から消え、残りの 256＋1 件はそのまま (c) 直す前の :614 では (a) は 514 件・(b) は 258 件を読むので落ちる。全件の走査を残したまま別の計数を足す直しも同じく落ちる（Q-DV2-DRAFT-FACTS (7)）"
       },
       {
         "testId": "P4-DV2-T02",
