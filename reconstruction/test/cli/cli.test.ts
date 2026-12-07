@@ -590,8 +590,9 @@ it("P3-DC3-T04: connectionCounts の和を connectionLimit に渡し、無い・
     expect(await ncStart(), JSON.stringify(items)).toBe(0);
     return mocks.startP2Host.mock.calls[0][0].dmdata;
   };
-  expect(await dmdataFor([{ classification: "telegram.earthquake", isValid: true, connectionCounts: 1 }, { classification: "eew.forecast", isValid: true, connectionCounts: 2 },
-    { classification: "eew.warning", isValid: false, connectionCounts: 5 }])).toMatchObject({ connectionLimit: 3, classifications: ["telegram.earthquake", "eew.forecast"] });
+  // 有効な追加オプション websocket.plus2 は購読に入らないが上限には足す（購読する区分だけを足す実装を落とす）。
+  expect(await dmdataFor([{ classification: "telegram.earthquake", isValid: true, connectionCounts: 1 }, { classification: "websocket.plus2", isValid: true, connectionCounts: 2 },
+    { classification: "eew.forecast", isValid: true, connectionCounts: 0 }, { classification: "eew.warning", isValid: false, connectionCounts: 5 }])).toMatchObject({ connectionLimit: 3, classifications: ["telegram.earthquake", "eew.forecast"] });
   // 読めない項目の後に読める項目が来ても上限は戻らない。区分の外し方は今のまま。
   const missing = await dmdataFor([{ classification: "telegram.earthquake", isValid: true }, { classification: "eew.forecast", isValid: false, connectionCounts: 1 }, { classification: "eew.warning", isValid: true, connectionCounts: 1 }]);
   expect([missing.classifications, "connectionLimit" in missing]).toEqual([["telegram.earthquake"], false]);

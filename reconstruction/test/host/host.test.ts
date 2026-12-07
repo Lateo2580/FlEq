@@ -2305,7 +2305,12 @@ describe("P3-DMDATA-CONNECT-003 上限と数え・start の 409・WS の 4409", 
   it("P3-DC3-T03 contractBoundary / AC05・AC06: start の 409 と WS の 4409 の入口ごとに lastFailure は capacity、WARN は 1 行で dmdataErrorFrame は無く、次の試行は 5 秒後に 1 回", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const { WebSocket: Client } = await import("ws");
-    const nobody = await freePort();
+    // open の前の拒否: upgrade に HTTP 400 を返して切る server（空いた port を使うと、後の rawServer が同じ port を取って handshake が通りうる）。
+    const refusing = createServer((socket) => { socket.write("HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n", () => socket.destroy()); }).listen(0, "127.0.0.1");
+    await new Promise((done) => refusing.once("listening", done));
+    cleanups.push(() => new Promise<void>((done) => refusing.close(() => done())));
+    const refusingAddress = refusing.address();
+    const nobody = refusingAddress == null || typeof refusingAddress === "string" ? 0 : refusingAddress.port;
     const fullError = text({ type: "error", error: "full", code: 4409 });
     const cases: { name: string; start?: () => Promise<SocketStartResult>; frames?: readonly Buffer[]; lastFailure: "capacity" | "network"; controlErrors: number; capacityLines: number; errorFrameLines: number }[] = [
       { name: "(a) start の 409", start: async () => ({ kind: "capacity" }), lastFailure: "capacity", controlErrors: 0, capacityLines: 1, errorFrameLines: 0 },
