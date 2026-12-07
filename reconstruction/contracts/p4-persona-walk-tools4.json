@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "ac1722b500c73be57eb7cc38fe923f2cf1fb1f74479351fbf0e69772cf8382d1",
+    "sha256": "403f6c2ff37576c5ecc896d6d1c7fa986f44604cb4f23420ffd1f3d372710820",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -330,7 +330,7 @@
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
       "足した仕組みごとに「無いと何が壊れるか」を 1 行（AC05 (1) の Typed の欄）",
-      "追加・変更した試験ごとに対応を 1 行（P4-PWT2-T04 の広げた確かめは実不具合）。既存の試験の期待の値は変えない。直す前の synth.ts で広げた T04 が R2 の 1 で落ちることを、写しで確かめて報告する",
+      "追加・変更した試験ごとに対応を 1 行（P4-PWT2-T04 の広げた確かめは実不具合〔P4-PWT4-T01〕、T04 に足した釜石の MaxHeight の時刻と高さの期待は corpus 履歴〔P4-PWT4-T02〕）。既存の試験の期待の値は変えない。直す前の synth.ts で広げた T04 が R2 の 1 で落ちることと、:520 だけを直して :525 を変えない形が T02 の期待（時刻 15:20）で落ちることを、写しで確かめて報告する",
       "git diff --stat で、synth.ts の行の数が変わらないこと",
       "synthesize の出力を直す前の synth.ts と比べ、変わった報が R2 の synth:R2:VTSE51 の 15:21・15:41 の 2 通だけで、byte の長さが同じことを報告する（AC01 (3)）",
       "試験は設定を隔離する（XDG_CONFIG_HOME を一時の dir へ）",
