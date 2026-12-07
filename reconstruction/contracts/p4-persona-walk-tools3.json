@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "4be60d4b41947f3a7922911c555a65e489dcd94dff3865ff21a99a39781eacd4",
+    "sha256": "67369e5bd87e1e01f597b78630058b9c155e446ff0f1737921e87a414fa0e7cf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -374,7 +374,8 @@
         ],
         "resolveBy": "発注 3 の発注前点検（S1 発注 1 と E0 発注 1b の契約で、カードの中のページの送り方を読む）",
         "requiredEvidence": [
-          "カードの中のページ（ShellFrameInput.innerPage。E0 発注 1b の大カードの「1/4」〔DS-EEW-13〕、S1 発注 1 がカードの中のページも同じ送りに載せる。p4-shell-types-tables.md:22）を、D-PAGE の 1 巡に入れるか。入れるなら AC01 (2) の innerPage `{}` を、中のページごとに分けて渡す形に改める（S1 発注 1・E0 発注 1b への問い）"
+          "カードの中のページ（ShellFrameInput.innerPage。E0 発注 1b の大カードの「1/4」〔DS-EEW-13〕、S1 発注 1 がカードの中のページも同じ送りに載せる。p4-shell-types-tables.md:22）を、D-PAGE の 1 巡に入れるか。入れるなら AC01 (2) の innerPage `{}` を、中のページごとに分けて渡す形に改める（S1 発注 1・E0 発注 1b への問い）",
+          "無ければ: S1 発注 1 の契約が無いまま発注 3 の発注前点検に来たら、着手条件は変えず、innerPage は `{}` のまま出す（frame.ts の innerRows は innerPage に own key の無いカードを番号 0 のページで描き、main.ts も innerPage を `{}` で渡す）。S1 の配送で改める"
         ]
       }
     ]
