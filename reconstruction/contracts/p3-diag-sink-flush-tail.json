@@ -1,7 +1,7 @@
 {
   "meta": {
-    "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "84442c158b2a2219c3e636515da3f22cabaf8c897931834a508df17ae0cfb74b",
+    "draftedFromOid": "467fe6fc7f8fa647aba8b901a6c8e4643aa2f697",
+    "sha256": "9a62a56370d4886442f7a040933ddf4001aa03609f97a7efe2f6cbaff0bc431b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -9,62 +9,62 @@
     "decisionBranches": [
       {
         "id": "P3-DSFT-D-PROMISE",
-        "kind": "統合担当",
-        "A": "flush の約束を「戻る時点で列が空で、書き出し中の flush も無い（sink が使えないときは 195 行で今どおり戻る）」に揃える。236 行の条件に this.flushing != null を足す 1 行（P3-DSFT-AC01）。呼んだ後に列へ入った行も、flush が戻る前に書き出しが始まったものは書き終わりまで待つ",
-        "B": "製品は変えない。flush の約束は P3-DXF-AC02 (1) の「呼んだ時点の列の行と書き出し中の行」のままとし、Q-DXF-MOUTH と P3-DXF-AC02 (2) の字だけを実コードに合わせる（「自分で取ったまとまりの書き出しの後に列が空に見えたら戻る。呼んだ後に入った行を finally の自動の flush が取ったときは、その書き終わりを待たない」）",
-        "recommended": "A",
-        "provisional": "A",
-        "status": "起草案（統合担当が発注前点検で確定する）",
-        "ruling": "未定（発注前点検で統合担当が決める）",
-        "reason": "flush の戻り方は、呼び手が書き出し中の flush を待った道（193 行）と、自分で列からまとまりを取った道（196・235・236 行）とで今は違う。193 行の道は今も、列も書き出しも空になるまで待つ（起草で確かめた、Q-DSFT-CAUSE (3)）。236 行の道だけが、finally（232 行）の自動の flush に後の行を取られると先に戻る。A はこの 2 つを 1 行で揃える。CLI の終わり（cli.ts の 393 行）はふつう 193 行の道を通る（Q-DSFT-PATH）ので、終了の 1 秒の上限（P3-DXF-RES-01）との関係も終了の最悪の長さも今と変わらない。flush が戻らない場合が増えるのは 236 行の道で行が入り続けるときだけで、上限は呼び手が持つ（P3-DSFT-AC02）。画面・音・標準エラーの行は変わらない。B は、enqueueDiagnostic の直後に flush を呼ぶ形（試験と将来の呼び手）で、どちらの flush がまとまりを取ったかによって待つ範囲が変わる約束を残す。今の試験はそれを避ける書き足しをしている（diagnostic.test.ts の 161〜162 行の 2 回目の flush）。B の側の材料: バックログの 2026-12-03 時点の行は、2026-12-01 の子 d-a-research の読みとして「強い待ちにすると code 4・summaryNotPersisted の悪化だけが増える」と書く。起草の読みでは、その悪化が出うるのは persistShutdownSummary の flush が 236 行の道を通り、かつ段の期限の間ずっと書き出しごとに行が入り続けたときだけ（P3-DSFT-AC02 (3)）で、その源は読んだ範囲に無い。製品で当たる道も読んだ範囲に無い（Q-DSFT-PATH (5)）ので、A と B の差は主に試験と将来の呼び手の約束にある"
+        "kind": "作者",
+        "A": "sink の 236 行を「if (this.queue.length !== 0 || this.flushing != null) await this.flush();」にする（AC01）。flush は、最後に列と書き出し中を確かめた時点で、列も書き出し中の flush も空になるまで待つ。呼んだ後に入った行も、その時点までに列か書き出しにあれば書き終わりまで待つ。場面 2 の行 B は file に残る。代わりに場面 1 では、停止の要約の保存が行 3 の後ろに回り、期限をまたぐと要約が書かれず、標準エラーに 1〜2 行が出て、停止が約 1 秒長くなる",
+        "B": "製品は変えない（AC02）。flush の約束は今のまま（呼んだ時点の列の行と書き出し中の行。自分で列から取った後に入った行は、自動の flush が取るとその書き終わりを待たない）。統合担当が P3-DIAG-EXIT-FLUSH-001 の字を今の動きに合わせ、場面 2 の欠けを P3-DXF-AC03 (6) として書く（改訂 B 組）。場面 1 の要約は今どおり期限の前に書かれ、場面 2 の行 B は今どおり process.exit で切れうる",
+        "recommended": "B",
+        "provisional": "B",
+        "status": "作者の裁定待ち（2026-12-08 r1。ヘルツ r0 の指摘で、終了の時間・要約の保存・標準エラーの行が案で変わると分かったので、統合担当の分岐から作者の分岐に替えた）",
+        "ruling": "未定（作者の裁定待ち）",
+        "reason": "影響は AC03 の場面 1・場面 2。B を起草の推奨にする理由: 場面 1 の A の欠け（今回の停止の要約が disk に無い、標準エラーに「診断ログに書けなかった記録」と「終了時に dmdata.jp との接続を閉じられませんでした」が出うる、停止が約 1 秒延びる）は、行が有限でも SD の詰まりだけで起きる。場面 2 の B の欠け（owner が期限で残った run の終わりの 1 行が診断の file に残らない）は、要約の workers に残った owner が数えてあり、画面にも音にも出ない。A の利点は flush の約束が呼び手の道によらず同じになること（試験は diagnostic.test.ts の 161〜162 行の 2 回目の flush をしなくてよくなる）。バックログの 2026-12-03 時点の行の、2026-12-01 の子 d-a-research の読み「強い待ちにすると code 4・summaryNotPersisted の悪化だけが増える」は、場面 1 と同じ向き"
       }
     ],
     "questionResolutions": [
       {
         "id": "Q-DSFT-CAUSE",
         "status": "closed",
-        "source": "バックログ「診断の sink の flush() は、呼んだ後に列へ入った行が書き出し中だと…」の 2026-12-08 01:38 の実測、ヘルツの総合レビュー thread 01a2183b の P3（2026-11-26 夜、dfdeabe3）。起草（2026-12-08、HEAD 272c6374）で diagnostic.test.ts の末尾に仮の試験を足して走らせ、走らせた後に試験と sink を元に戻した（作業ツリーは clean）",
-        "closed": "(1) 列（236 行の道）: 呼び手 F1 が列に A がある時に flush を呼び、F1 が 196 行で A を取り、200 行で flushing を立てて 235 行で待つ。A の追記（215 行）の間に B が enqueueDiagnostic で列に入る。186 行の scheduleFlush は 338 行で flushing が立っているので何もしない。A の追記と回収が終わると finally が 230 行で flushing を外し、232 行で列に B が残るので scheduleFlush を呼び、339 行の queueMicrotask で自動の flush F2 を起こす。F2 は startup を待った後に B を取って新しい flushing を立てる。F1 の 235 行の待ちは serial の promise（308 行の then）を通るので、F2 が B を取った後に戻る。F1 は 236 行で列だけを見て、空なので戻る。B の追記は終わっていない (2) 起草の再現: 偽の disk（appendFile の 1 回目と 2 回目をそれぞれ gate で止める）で、A を入れた直後に await を挟まず flush を呼ぶ（F1 が 196 行で A を取る）。A の gate を開け、2 回目の appendFile（B）に着いた後に setImmediate を 10 回回すと、HEAD では F1 がもう戻っていて「戻っていない」の期待で落ちた（AssertionError、期待の失敗で、時間切れではない）。236 行を 「if (this.queue.length !== 0 || this.flushing != null) await this.flush();」にすると通り、tsc の後の checkpoint-shutdown の 4 file 79 本が rc 0 だった (3) 193 行の道: 自動の flush が A を取った後に呼んだ flush は 193 行で待ち、やり直しの頭で startup を待つ間に F2 が先に B を取るので、また 193 行で待つ。HEAD のままで、B の 1 段と B・C の 2 段の両方で、最後の追記が終わるまで戻らなかった（起草の仮の試験 2 本、rc 0）。だから今のコードで先に戻るのは、呼び手が自分で列からまとまりを取ったときだけ",
+        "source": "バックログ「診断の sink の flush() は…」の 2026-12-08 01:38 の実測、ヘルツの総合レビュー thread 01a2183b の P3（2026-11-26 夜、dfdeabe3）。r0 の起草（HEAD 272c6374）で diagnostic.test.ts の末尾に仮の試験を足して走らせ、走らせた後に元に戻した。r1 でヘルツ r0（review-sft-r0.md）の 193 行の道の指摘を受けて (3) を直した",
+        "closed": "(1) 列（236 行の道）: 呼び手 F1 が列に A がある時に flush を呼び、F1 が 196 行で A を取り、200 行で flushing を立てて 235 行で待つ。A の追記（215 行）の間に B が enqueueDiagnostic で列に入る。186 行の scheduleFlush は 338 行で flushing が立っているので何もしない。A の追記と回収が終わると finally が 230 行で flushing を外し、232 行で列に B が残るので scheduleFlush を呼び、339 行の queueMicrotask で自動の flush F2 を起こす。F2 は startup を待った後に B を取って新しい flushing を立てる。F1 の 235 行の待ちは serial の promise（308 行の then）を通るので、F2 が B を取った後に戻る。F1 は 236 行で列だけを見て、空なので戻る。B の追記は終わっていない (2) 起草の再現: 偽の disk（appendFile の 1 回目と 2 回目をそれぞれ gate で止める）で、A を入れた直後に await を挟まず flush を呼ぶ（F1 が 196 行で A を取る）。A の gate を開け、2 回目の appendFile（B）に着いた後に setImmediate を 10 回回すと、HEAD では F1 がもう戻っていて「戻っていない」の期待で落ちた（期待の失敗で、時間切れではない）。236 行を「if (this.queue.length !== 0 || this.flushing != null) await this.flush();」にすると通り、tsc の後の checkpoint-shutdown の 4 file 79 本が rc 0 だった。ヘルツ r0 は、236 行を無条件の「await this.flush();」にした誤った直しでも、空なら 195 行で戻るので T01 が通ると確かめた（AC01 (1) の差分の照合で落とす） (3) 193 行の道: 自動の flush が A を取った後に呼んだ flush は 193 行で待ち、やり直しの頭で startup を待つ間に F2 が先に B を取るので、また 193 行で待つ。起草の仮の試験 2 本（B の 1 段、B・C の 2 段）では HEAD のままで最後の追記が終わるまで戻らなかった。ただし言い切れない: 書き出しの finally の時に列が空で自動の flush が起きず、その後で呼び手のやり直しが startup の待ちを抜けるより前に行が入ると、その行の自動の flush（339 行）も startup を待つので、呼び手が先に 196 行でその行を取り、236 行の道に入りうる（ヘルツ r0）",
         "remaining": "なし"
       },
       {
         "id": "Q-DSFT-PATH",
         "status": "closed",
-        "source": "起草（2026-12-08）。P3-DXF の Q-DXF-WHICH と AC03 (2)、host.ts の 105〜122・171・528〜535 行、composition-root.ts の 677〜708・796〜815・1590〜1598 行、cli.ts の 376〜397 行、repl.ts の 539 行を読んだ",
-        "closed": "(1) 終わりの flush（cli.ts の 393 行の flushDiagnostics → host.ts の 664 行 → sink の flush）の最中に列へ入りうる行はある。owner が host.ts の 534 行の期限で終わらずに残った run（要約の workers に数える）で、その owner の遅い返事の ownerReplyLate（composition-root.ts の 813 行。countLate は 800・1597 行から）と、worker の error の ownerStopped（host.ts の 171 行 → composition-root.ts の 707 行。owner ごとに 1 回）、P3-DXF の Q-DXF-WHICH (3) の取り直しの WARN。どれも P3-DXF-AC03 (2) の一覧と同じ (2) ただし、その行で終わりの flush が先に戻るのは、CLI の flush が自分で列からまとまりを取ったとき（236 行の道）だけ（Q-DSFT-CAUSE (3)）。stop() が戻る前に入った行（dmdataSocketCloseFailed など）は、339 行の自動の flush が startup の待ちの後に取る。CLI はその後で stop() の決着・保存の待ちを await してから 393 行で呼ぶので、ふつうは 193 行の道（書き出し中なら待つ）か 195 行（列が空ならすぐ戻る）を通り、今も後から入った行の書き終わりまで待つ。CLI の flush が自分でまとまりを取るのは、自動の flush がまだ取っていない行が列にある microtask の間に 393 行が走ったときだけで、finally の中で 393 行の前に同期に走るのは repl.close()（390 行）だけで、repl.ts の 539 行の readline.close から 524〜533 行の close の処理を通って onClose（cli.ts の 331〜336 行の onSignal）を呼ぶ。ふつうの終わりでは 377 行で stopping が立っているので、onSignal の host.stop() は走らない（repl.ts は enqueueDiagnostic を直接呼ばない。呼ぶのは sink・host.ts・composition-root.ts だけ） (3) persistShutdownSummary の flush（287 行）が 236 行の道で先に戻っても、要約の書き込みは serial（308 行）で B の書き出しの後ろに並ぶので、今も追い越さない（P3-DSR の配送の記録 (3) と同じ） (4) readDiagnostics（239・241 行）は製品の呼び手が無い（composition-root.ts の 1654〜1655 行を呼ぶのは試験だけ） (5) だから製品で当たる道は読んだ範囲に無い。起きうるのは試験（enqueueDiagnostic の直後に flush を呼ぶ形）と将来の呼び手",
-        "remaining": "(2) の microtask の順は、host の worker の返事が stop() の決着と同じ macrotask の中で列に入る形まで辿っていない。377 行より前から例外で finally に入る道では、repl.close() → onSignal が 393 行の直前に host.stop() を同期に始めるが、その同期の部分が列に行を入れるかは確かめていない。どちらかの形があれば、owner が残った run の終わりに B が捨てられうる（直した後は 1 秒の内で待つ）"
+        "source": "r0 の起草（2026-12-08）と、r1 でのヘルツ r0（review-sft-r0.md）の製品の道の指摘の確かめ。shared-runtime.ts の 183〜210・443〜449 行、composition-root.ts の 1695〜1745・1760〜1790・1546〜1553 行、checkpoint.ts の 606〜611 行、host.ts の 105〜122・169〜172・528〜535 行、cli.ts の 331〜336・376〜397 行、repl.ts の 524〜539 行を読んだ",
+        "closed": "(1) 製品でも 236 行の道を通る: 最終 checkpoint の段の結果で未保存の unit が残ると、observeStage が shutdownUnsavedUnits を返し（shared-runtime.ts の 208 行）、composition-root.ts の 1775 行で列に入れる。そこから 1786 行の effects、1703 行の繰り返しの頭、1716 行の within を通って、await を挟まずに 1741 行の persistShutdownSummary が 287 行の flush を呼ぶ。within は work を同期に呼ぶ（365 行より前に await は無い）。だから要約の flush の startup の待ちは、339 行の自動の flush の startup の待ちより先に抜け、sink が書き出し中でなければ要約の flush が 196 行で行を取る（場面 1） (2) 終わりの flush（cli.ts の 393 行）の最中に列へ入りうる行: owner が host.ts の 534 行の期限で終わらずに残った run で、その owner の遅い返事の ownerReplyLate（composition-root.ts の 813 行）、worker の error の ownerStopped（host.ts の 171 行 → composition-root.ts の 707 行）、P3-DXF の Q-DXF-WHICH (3) の取り直しの WARN。加えて、残った owner の失敗の checkpointDone が host.ts の 169 行の root.receive から composition-root.ts の 1548 行に届くと、1552 行の checkpoint.done()（1553 行の late() の判定より前）が一致する grant の保存の失敗の診断を checkpoint.ts の 610 行で出す（ヘルツ r0） (3) CLI の flush が自分で取る頻度: ふつうは stop() の決着と保存の待ちを await する間に自動の flush が先に行を取り、393 行は書き出し中なら 193 行、列が空なら 195 行を通る。393 行の flush が 196 行で自分で取る形は、製品の実行では確かめていない（ヘルツ r0 も証拠不足）。取ったときの欠けは場面 2 (4) readDiagnostics（239・241 行）は製品の呼び手が無い（composition-root.ts の 1654〜1655 行を呼ぶのは試験だけ）",
+        "remaining": "(3) の頻度。worker の返事と stop() の決着が同じ macrotask に入る形と、377 行より前から例外で finally に入り repl.close() → onSignal が 393 行の直前に host.stop() を同期に始める形で、列に行が入るかは辿っていない"
       },
       {
         "id": "Q-DSFT-LIVE",
         "status": "closed",
-        "source": "起草（2026-12-08）。sink の 191〜237・286〜311・359〜365 行、composition-root.ts の 353〜372・1712〜1745・1790〜1800 行、cli.ts の 389〜397 行を読んだ",
-        "closed": "(1) 直した後の flush は、書き出し 1 回（mkdir・最後の 1 byte の読み・追記・回収、203〜218 行）ごとに新しい行が列に入り続ける限り戻らない。193 行の道は今も同じ（Q-DSFT-CAUSE (3)）で、236 行の道がそれに揃う。sink に timer・回数の上限は足さない (2) 上限は呼び手が持つ: cli.ts の 393 行は 1 秒の timer と race する（P3-DXF-RES-01）。切れた後も flush は裏で続き、fleq.mjs の process.exit で終わる。persistShutdownSummary は closeRuntimeWorkers の段の within（composition-root.ts の 1716 行）と 2 回目の within（1797 行）の期限で切れる。within は切った後の作業を止めない（365 行）ので、遅れて戻った flush の後の serial の中で 297 行が投げ、300〜302 行の catch で fail() になる。readDiagnostics は上限を持たないが、製品の呼び手が無い (3) 今と結果が変わりうるのは、persistShutdownSummary の flush が自分でまとまりを取り（236 行の道）、かつ段の期限の間ずっと書き出しごとに行が入り続けたときだけ。今は 236 行で先に戻り、要約の書き込みが serial で並んで書けうる。直した後は段が deadlineExceeded になり、要約は書かれない。停止の段の間に書き出しごとに入り続ける源は、Q-DSFT-PATH (1) で辿った範囲に無い",
-        "remaining": "書き出しごとに入り続ける源が無いことは、P3-DXF の Q-DXF-WHICH の一覧と Q-DSFT-PATH (1) の範囲でしか確かめていない"
+        "source": "r0 の起草（2026-12-08）と、r1 でのヘルツ r0 の指摘（「期限まで投入が続く場合だけ」は成り立たない）。sink の 191〜237・286〜311・359〜365 行、composition-root.ts の 353〜372・1700〜1745・1790〜1806 行、shared-runtime.ts の 183〜190 行、cli.ts の 389〜397 行を読んだ",
+        "closed": "(1) A のとき、flush は書き出し 1 回（mkdir・最後の 1 byte の読み・追記・回収、203〜218 行）の間に次の行が入るたびに、その書き出しも待つ。193 行の道は今も同じで、236 行の道がそれに揃う。sink に timer・回数の上限は足さない (2) 上限は呼び手が持つ: cli.ts の 393 行は 1 秒の timer と race する（P3-DXF-RES-01）。persistShutdownSummary は closeRuntimeWorkers の段の within（composition-root.ts の 1716 行、期限は段の始めから 5 秒で全体の期限で短くなる、shared-runtime.ts の 187 行）と 2 回目の within（1797 行）の期限で切れる。within は切った後の作業を止めない（365 行）ので、遅れて戻った flush の後の serial の中で 297 行が投げ、300〜302 行の catch で fail() になる。readDiagnostics は上限を持たないが、製品の呼び手が無い (3) 結果が変わるのに、行が期限まで入り続ける必要は無い。場面 1 のとおり、行が 3 つでも、書き出しが遅ければ A は要約の保存を期限の後へ回す",
+        "remaining": "なし"
       },
       {
         "id": "Q-DSFT-LINES",
         "status": "closed",
-        "source": "起草（2026-12-08）。reconstruction/contracts と docs/specs から persistent-diagnostic-sink.ts の 236 行と diagnostic.test.ts を引く «» と地の文を grep で探した",
-        "closed": "(1) sink の行の数（412 行）は変えず、236 行の中身だけを変える。236 行を «» で引くのは p3-diag-exit-flush.json の 217 行（P3-DXF-AC02 の evidenceRefs）と本契約だけ。地の文で 236 行を引くのは p3-diag-exit-flush.json の 52 行（Q-DXF-MOUTH）・207 行（P3-DXF-AC02 (2)）と、p3-diag-sink-retry.json の 378 行（配送の記録 (3)、過去の記録なので改めない）。コメントを足さない形の新しい 236 行の字は file の中で一意（同じ字の行は無い） (2) diagnostic.test.ts を «» で引く所は無い。地の文は p3-windows-ci.json の :90〜:92 と p3-diag-sink-retry.json の 94〜117 行・末尾への追加の記録だけで、今の 216 行より前。T01 を 216 行（P3-DSR-T04 の閉じ）の後、217 行（describe の閉じ）の前に足しても、引かれる行は動かない (3) p3-diag-exit-flush.json を «» で引くのは p3-diag-sink-retry.json の 250・251 行（224・207 行）と p3-dmdata-connect-003.json の 435 行（186 行）。改訂（artifactRequirements）は 52・207 行の行の中なので、中身が変わる 207 行を引く p3-diag-sink-retry.json の 251 行だけを付け直す。52 行を «» で引く契約は無い",
+        "source": "r0 の起草（2026-12-08）、r1 で数え直した。reconstruction/contracts と docs/specs から persistent-diagnostic-sink.ts の 236 行、diagnostic.test.ts、p3-diag-exit-flush.json を引く «» と地の文を grep で探した",
+        "closed": "(1) A のとき、sink の行の数（412 行）は変えず、236 行の中身だけを変える。236 行を «» で引くのは p3-diag-exit-flush.json の 217 行（P3-DXF-AC02 の evidenceRefs）と本契約の AC01。地の文で 236 行を引くのは p3-diag-exit-flush.json の 52 行（Q-DXF-MOUTH）・207 行（P3-DXF-AC02 (2)）と、p3-diag-sink-retry.json の 378 行（配送の記録 (3)、過去の記録なので改めない）。コメントを足さない形の新しい 236 行の字は file の中で一意 (2) diagnostic.test.ts を «» で引くのは本契約（AC01 の 161 行）だけ。地の文は p3-windows-ci.json の :90〜:92 と p3-diag-sink-retry.json の 94〜117 行・末尾への追加の記録だけで、どれも今の 216 行より前。T01 を 216 行（P3-DSR-T04 の閉じ）の後、217 行（describe の閉じ）の前に足しても、引かれる行は動かない (3) p3-diag-exit-flush.json を «» で引くのは、本契約（52・207・224 行）のほかに p3-diag-sink-retry.json の 250 行（224 行）・251 行（207 行）と p3-dmdata-connect-003.json の 435 行（186 行）。改訂はどの組も行の中なので、186 行は動かない。A の組で中身が変わるのは 52・207 行、B の組では 52・207・224 行",
         "remaining": "なし"
       },
       {
         "id": "Q-DSFT-BASEOID",
         "status": "closed",
         "source": "起草（2026-12-08）",
-        "closed": "起草は unassigned にし、発注の時に統合担当が契約を入れた commit を付ける",
-        "remaining": "発注前点検で割り当てる"
+        "closed": "起草は unassigned にし、発注の時に統合担当が契約を入れた commit を付ける。D-PROMISE=B なら実装は無いので、統合担当が改訂 B 組を当てる commit で閉じる",
+        "remaining": "作者の裁定（D-PROMISE）と、A なら発注前点検での割り当て"
       }
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "運用区分の扱いを変えない。診断の sink の flush が、自分で取ったまとまりの書き出しの後に、書き出し中の flush も待つようにするだけで、受信・判定・通知・停止の段・画面の行と音・標準エラーの行は変えない"
+      "rule": "運用区分の扱いを変えない。D-PROMISE=A のときも、変わるのは診断の sink の flush が待つ範囲だけで、受信・判定・通知・画面の行と音は変えない。停止の時間・要約の保存・標準エラーの行が変わりうる場面は AC03 の場面 1（作者の分岐の材料）"
     }
   },
   "contract": {
     "contractId": "P3-DIAG-SINK-FLUSH-TAIL-001",
     "mode": "implementation",
-    "objective": "永続の診断の sink の flush が、呼んだ後に列へ入って書き出しが始まった行の書き終わりを待たずに戻ることがあるのを直す（ヘルツ thread 01a2183b の P3、2026-12-08 01:38 の実測）。場面（試験と将来の呼び手の形、Q-DSFT-PATH）: 21:00:00.000 に ERROR A を enqueueDiagnostic で入れ、同じ同期の流れで flush() を呼ぶ。呼び手の flush が A を取り（196 行）追記を始める。21:00:00.002 に WARN B が列に入る。21:00:00.004 に A の追記が終わり、finally（232 行）が起こした自動の flush が B を取って追記を始める。呼び手の flush は 236 行で列だけを見て空なので、B の追記が終わる前に戻る。呼び手がすぐ日別 file を読むと B がまだ無い。書き出し中の flush を待ってから呼び直す道（193 行）では今も B の書き終わりまで待つので、待つ範囲が「どちらの flush がまとまりを取ったか」で変わる。直しは 236 行の条件に書き出し中の flush（this.flushing）を足す 1 行で、呼び手は B の書き終わりまで待つ（P3-DSFT-D-PROMISE=A、起草案）。製品で当たる道は読んだ範囲に無い（CLI の終わりはふつう 193 行の道を通る、Q-DSFT-PATH）。sink の行の数・口の形、cli.ts・host.ts、画面・音・終了の code・標準エラーの行は変えない",
+    "objective": "永続の診断の sink の flush が、自分で列からまとまりを取った後に入った行を、finally の自動の flush が取ると、その書き終わりを待たずに戻る（ヘルツ thread 01a2183b の P3、2026-12-08 01:38 の実測、Q-DSFT-CAUSE）。製品でもこの道を通る: 停止の要約の保存（Q-DSFT-PATH (1)）と、頻度は確かめていないが CLI の終わり（同 (3)）。直すか（D-PROMISE=A、AC01）、今の動きを字にして残すか（=B、AC02）は作者の分岐で、どちらを採っても終わりの動きのどこかが変わるか欠けが残る（AC03 の場面 1・場面 2）。A なら実装は sink の 236 行の 1 行と試験 T01 の 1 本で、統合担当が改訂 A 組を当てる。B なら実装は無く、統合担当が改訂 B 組を当てる。どちらも sink の行の数・口の形、cli.ts・host.ts・composition-root.ts は変えない",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -76,12 +76,13 @@
       "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
       "reconstruction/test/checkpoint-shutdown/diagnostic.test.ts",
       "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/runtime/shared-runtime.ts",
       "reconstruction/src/host/host.ts",
       "reconstruction/src/cli/cli.ts"
     ],
     "allowedPaths": [
-      "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts（AC01 だけ。236 行の中身を「if (this.queue.length !== 0 || this.flushing != null) await this.flush();」にし、同じ行の末尾に「なぜ」のコメントを 1 つ置いてよい〔例「// finally の自動の flush が後から入った行を取ったときも、その書き終わりを待つ（P3-DSFT-AC01）」。行番号は書かない〕。行は足さず消さない〔Q-DSFT-LINES〕。ほかの行の中身と位置は変えない）",
-      "reconstruction/test/checkpoint-shutdown/diagnostic.test.ts（P3-DSFT-T01 を、今の 216 行〔P3-DSR-T04 の閉じ〕の後、217 行〔describe の閉じ〕の前に足すだけ。1〜216 行は変えない。161〜162 行の後始末の flush も残す）"
+      "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts（D-PROMISE=A のときの AC01 だけ。236 行の中身を「if (this.queue.length !== 0 || this.flushing != null) await this.flush();」にし、同じ行の末尾に「なぜ」のコメントを 1 つ置いてよい〔例「// finally の自動の flush が後から入った行を取ったときも、その書き終わりを待つ（P3-DSFT-AC01）」。行番号は書かない〕。行は足さず消さない〔Q-DSFT-LINES〕。ほかの行の中身と位置は変えない。D-PROMISE=B のときは変えない）",
+      "reconstruction/test/checkpoint-shutdown/diagnostic.test.ts（D-PROMISE=A のときだけ。P3-DSFT-T01 を、今の 216 行〔P3-DSR-T04 の閉じ〕の後、217 行〔describe の閉じ〕の前に足すだけ。1〜216 行は変えない。161〜162 行の後始末の flush も残す。D-PROMISE=B のときは変えない）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -105,7 +106,7 @@
       "reconstruction/contracts/p2-shared-runtime.types.ts#DiagnosticSinkResult"
     ],
     "publicFunctions": [
-      "PersistentDiagnosticSink の口（constructor・enqueueDiagnostic・flush・readDiagnostics・droppedCounts・persistShutdownSummary）の形は変えない。flush の約束だけを P3-DSFT-AC01 (2) のとおり揃える。新しい export・helper・field・定数・型・timer は足さない。host.ts の flushDiagnostics（664 行）と 75 行の説明は変えない（呼んだ時点の列の行と書き出し中の行を待つ、という下限の約束は直した後も正しい）"
+      "PersistentDiagnosticSink の口（constructor・enqueueDiagnostic・flush・readDiagnostics・droppedCounts・persistShutdownSummary）の形は変えない。D-PROMISE=A のときは flush の待つ範囲だけを AC01 (2) のとおり広げる。新しい export・helper・field・定数・型・timer は足さない。host.ts の flushDiagnostics（664 行）と 75 行の説明は変えない（呼んだ時点の列の行と書き出し中の行を待つ、という下限の約束はどちらの案でも正しい）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。新しい npm 依存は足さず、package.json・package-lock.json を変えない"
@@ -123,26 +124,27 @@
     "retentionLimits": [],
     "resourceLimits": [],
     "workDeadline": null,
-    "persistenceUnits": [],
     "persistedFields": [
       "なし（日別 file の 1 行の形・終了要約の形・file の名前と保持〔7 日・100 MiB〕は変えない）"
     ],
+    "persistenceUnits": [],
     "nonPersistedFields": [
-      "なし（新しい状態を持たない。今ある flushing を 236 行でも読むだけ）"
+      "なし（新しい状態を持たない。A のときも今ある flushing を 236 行でも読むだけ）"
     ],
     "outOfScope": [
-      "flush の待ちに sink の中の上限（timer・回数）を足すこと。上限は呼び手が持つ（P3-DSFT-AC02）",
+      "flush の待ちに sink の中の上限（timer・回数）を足すこと。上限は呼び手が持つ（Q-DSFT-LIVE (2)）",
+      "停止の要約の保存を診断の行の書き出しと分けること（場面 1 の A の欠けを消す別の直し。採るなら別の契約で、作者の分岐から）",
       "CLI の終わりの待ち（cli.ts の 393 行の 1 秒、P3-DIAG-EXIT-FLUSH-001）と host.ts の flushDiagnostics・75 行の説明",
-      "停止の段・期限・要約の保存（composition-root.ts）と、停止の後に入る診断そのもの（P3-DXF の Q-DXF-WHICH）",
+      "停止の段・期限・要約の保存（composition-root.ts）と、停止の後に入る診断そのもの（P3-DXF の Q-DXF-WHICH、Q-DSFT-PATH (2)）",
       "書き出しの失敗の扱い・回収・列の上限（P3-DIAG-SINK-RETRY-001、B12）",
-      "既存の試験の書き換え。diagnostic.test.ts の 161〜162 行（P3-DSR-T03 の後始末の 2 回目の flush）は直した後は要らなくなるが、期待を変えないので残す",
+      "既存の試験の書き換え。diagnostic.test.ts の 161〜162 行（P3-DSR-T03 の後始末の 2 回目の flush）は A の後は要らなくなるが、期待を変えないので残す",
       "p3-diag-sink-retry.json の 378 行（配送の記録 (3) の「:236 は試し直しを待たずに戻ることがある」）は過去の記録なので改めない",
       "旧築（src/）"
     ],
     "acceptanceChecks": [
       {
         "id": "P3-DSFT-AC01",
-        "requirement": "flush の約束を揃える（目的。P3-DSFT-D-PROMISE=A、起草案）: (1) 236 行を「if (this.queue.length !== 0 || this.flushing != null) await this.flush();」にする。自分で取ったまとまりの書き出しを待った後（235 行）、列に行が残っているか、書き出し中の flush（finally の 232 行が起こした自動の flush など）があれば、flush をやり直す。やり直しは 193 行で書き出し中の flush を待ち、195 行で列が空なら戻る (2) 約束: flush が戻る時点で、列は空で、書き出し中の flush も無い（sink が使えないときは 195 行で今どおり戻る）。だから、呼んだ時点の列の行と書き出し中の行（P3-DXF-AC02 (1) の約束、今のまま）に加えて、呼んだ後に列へ入った行も、flush が戻る前に列か書き出しにあれば、書き終えるか、書けずに数えて捨てられる（P3-DIAG-SINK-RETRY-001）か、sink が使えなくなるまで待つ。flush が戻った後に入った行は約束の外。自分でまとまりを取った呼び手（236 行の道）と、書き出し中の flush を待った呼び手（193 行の道）で約束が同じになる (3) reject しないこと・sink が使えないときにすぐ戻ることは今のまま。やり直しは flushing が null になるのを 193 行で待つだけなので、sink が止まっても回り続けない (4) 試験 T01 は直す前のコードで「B の追記の途中で flush がまだ戻っていない」の期待で落ちる（起草で確かめた、Q-DSFT-CAUSE (2)）。無いと: enqueueDiagnostic の直後に flush を呼んだ呼び手が、書き出しの間に入った行の書き終わりを待たずに戻り、直後に読むと行が無い（今の試験は diagnostic.test.ts の 161〜162 行のように 2 回目の flush で避けている）",
+        "requirement": "D-PROMISE=A のとき（作者が A を選んだときだけ実装する）: (1) 236 行の条件を「if (this.queue.length !== 0 || this.flushing != null) await this.flush();」にする。行の中身は差分の照合で確かめる。236 行を無条件の「await this.flush();」にした直しは、空なら 195 行で戻るので T01 は通るが、この照合で落とす（ヘルツ r0） (2) 約束: flush は、最後に列と書き出し中を確かめた時点（195 行か 236 行の判定）で、列が空で書き出し中の flush も無くなるまで待つ（sink が使えないときは 195 行で今どおり戻る）。だから呼んだ時点の列の行と書き出し中の行（P3-DXF-AC02 (1)、今のまま）に加えて、呼んだ後に入った行も、その時点までに列か書き出しにあれば、書き終えるか、書けずに数えて捨てられる（P3-DIAG-SINK-RETRY-001）か、sink が使えなくなるまで待つ。その確かめの後、flush の promise が呼び手に決着するまでの microtask の間に入った行は約束の外（ヘルツ r0 が A で確かめた） (3) reject しないことは今のまま。やり直しは flushing が外れるのを 193 行で待つだけなので、sink が止まっても回り続けない (4) 試験 T01 は直す前のコードで「B の追記の途中で flush がまだ戻っていない」の期待で落ちる（Q-DSFT-CAUSE (2)）。無いと（A を選んだのに直さないと）: 場面 2 の行 B が file に残らない",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:191 «0c6b0912e04aa9e1»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:193 «60fb0857b074485b»",
@@ -160,25 +162,44 @@
       },
       {
         "id": "P3-DSFT-AC02",
-        "requirement": "戻らなくなる場合の上限（Q-DSFT-LIVE。コードは足さず、残存として成果物に書く）: (1) 直した後の flush は、書き出し 1 回ごとに新しい行が列に入り続ける限り戻らない。193 行の道は今も同じで、236 行の道がそれに揃う。sink に timer・回数の上限は足さない (2) 上限は呼び手が持つ: cli.ts の 393 行は 1 秒の timer と race する（P3-DXF-RES-01、終了の最悪の長さは今と変わらない）。persistShutdownSummary（286〜287 行）は段の within（composition-root.ts の 1716 行、2 回目は 1797 行）の期限で切れ、within は切った後の作業を止めない（365 行）ので、遅れて戻った flush の後に 297 行が投げて 300〜302 行の catch で fail() になる。readDiagnostics（239・241 行）は上限を持たないが、製品の呼び手が無い（composition-root.ts の 1654〜1655 行を呼ぶのは試験だけ） (3) 今と結果が変わりうるのは、persistShutdownSummary の flush が自分でまとまりを取り、かつ段の期限の間ずっと書き出しごとに行が入り続けたときだけ（今は要約の書き込みが serial で並んで書けうる。直した後は段が deadlineExceeded になり要約は書かれない）。その源は読んだ範囲に無い（Q-DSFT-LIVE remaining）。無いと: 上限の無い待ちを足したかどうかを、実装者とレビューが呼び手ごとに確かめられない",
+        "requirement": "D-PROMISE=B のとき（作者が B を選んだとき）: sink と試験は変えず、実装の発注はしない。統合担当が artifactRequirements の改訂 B 組（P3-DXF の 52・207 行を今の動きの字に、224 行の P3-DXF-AC03 に (6) を足す）を配送の commit で当て、«» を付け直す。試験は足さない（今の動きを写す試験は、場面 2 の欠けを約束として固める）。無いと: P3-DXF の 52・207 行の「列が空になるまで繰り返す」が実コードと合わないまま残り、場面 2 の欠けが P3-DXF-AC03 のどこにも書かれない",
         "evidenceRefs": [
-          "reconstruction/src/cli/cli.ts:393 «b235e08d54bc5420»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:286 «e59015aa00aab88b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:297 «71ca92316df129be»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:239 «8b24e6db4d5ce2c4»",
-          "reconstruction/src/runtime/composition-root.ts:1716 «7bf50b60b999be15»",
-          "reconstruction/src/runtime/composition-root.ts:1741 «1654f860eee11c8e»",
-          "reconstruction/src/runtime/composition-root.ts:1797 «17b4b0581f62d32b»",
-          "reconstruction/src/runtime/composition-root.ts:365 «b80fdb9e4866991b»",
-          "reconstruction/src/runtime/composition-root.ts:1655 «98ff015608950e76»"
+          "reconstruction/contracts/p3-diag-exit-flush.json:52 «6f7cc5bb134d44ba»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:207 «54d6623d624174ab»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:224 «35d78e5ec1a67fbb»",
+          "reconstruction/src/cli/cli.ts:393 «b235e08d54bc5420»"
         ]
       },
       {
         "id": "P3-DSFT-AC03",
-        "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の数は変えない）: p3-diag-exit-flush.json の 52 行（Q-DXF-MOUTH の closed）と 207 行（P3-DXF-AC02 (2)）は、236 行を「列が空になるまで繰り返す」と書く。実コードは自分で取ったまとまりの後に列だけを見て、自動の flush に取られた行を待たずに戻る（Q-DSFT-CAUSE (1)）ので、今の字は実コードと合わない。直した後の動きに合わせて artifactRequirements の原文の改訂 (1)(2) の字に替える。P3-DXF-AC02 (1) と host.ts の 75 行の説明（呼んだ時点の列の行と書き出し中の行を待つ）は下限として直した後も正しいので変えない。P3-DXF の結論（CLI の終わりで最長 1 秒待つ、sink と composition-root.ts は変えない）は変わらない",
+        "requirement": "両案の影響（コードは足さず、作者の判断カードの材料と、選んだ案の残存として成果物に書く）: 場面 1（停止の要約の保存。SD が詰まって追記 1 回に 2 秒、要約の書き込みは数十 ms とする）: 21:00:10.000 に最終 checkpoint の段が終わり、未保存の unit が残ったので shutdownUnsavedUnits（ERROR、行 1）が列に入る（shared-runtime.ts の 208 行 → composition-root.ts の 1775 行）。同じ同期の流れで closeRuntimeWorkers の段が始まり（期限は 5 秒後の 21:00:15.000、shared-runtime.ts の 187 行）、persistShutdownSummary の flush（sink の 287 行）が、339 行の自動の flush より先に 196 行で行 1 を取る。行 1 の追記は 10.000〜12.000。11.000 に残った owner の遅い返事で ownerReplyLate（行 2）が入る。12.000 に 232 行の自動の flush が行 2 を取る（追記 12.000〜14.000）。13.000 に行 3 が入る。B（今の動き）: 12.000 に要約の flush は 236 行で列が空に見えて戻り、要約の書き込みは serial（308 行）で行 2 の後ろに並ぶ。14.0xx に要約の一時 file の書き込みと rename が期限の前に終わり、行 3 は要約の後ろで書かれる。shutdown-summary.json は書かれ、標準エラーの行は増えない。A: 要約の flush は行 2 の書き終わり（14.000）を待った後、やり直しで行 3 の書き出しも待つ（16.000）。15.000 に within（composition-root.ts の 1716 行）が期限で切れ、段は deadlineExceeded、2 回目の保存（1797 行）も走らず、停止は今より約 1 秒長く待つ。16.000 に flush が戻った後、serial の中の 297 行で active() が偽になり、300〜302 行の catch で fail() になる。その run で初めての報せなら、標準エラーに「診断ログに書けなかった記録: …」（diagnosticSinkFailed、composition-root.ts の 463 行）が 1 行出る。以後の診断は sinkUnavailable で捨て、dmdata の socket の片付けが失敗したときは dmdataSocketCloseFailed の代わりに host.ts の 507 行で標準エラーに 1 行出る。今回の shutdown-summary.json は書かれない。終了の code はこの場面では 2 のまま（finalCheckpoint:unsavedUnits の 2 が workerClose:deadlineExceeded の 4 より先、shared-runtime.ts の 448 行）で、要約の reasons に workerClose:deadlineExceeded が足される。場面 2（CLI の終わり。P3-DXF の後に残る欠け）: 21:00:30.000 に stop() が戻り、保存の待ちも済む。21:00:30.001 に cli.ts の 393 行の flushDiagnostics の flush が、列の行 A を sink の 196 行で自分で取る（CLI の flush が先に取る頻度は確かめていない、Q-DSFT-PATH (3)）。21:00:30.002 に host.ts の 534 行の期限で残った owner の遅い返事で ownerReplyLate（行 B）が入る。21:00:30.004 に A の追記が終わり、232 行の自動の flush が B を取って追記を始める。B（今の動き）: CLI の flush は 236 行で列が空に見えて戻る。394 行の Promise.all は terminal.close が終われば決着し、396 行の後に fleq.mjs の process.exit が B の書きかけの追記を切る。B は 1 秒の上限の内で、待ちが終わった後に入った行でもないので、P3-DXF-AC03 の (1) にも (2) にも当たらない（改訂 B 組の (3) で AC03 (6) として書く）。A: CLI の flush は B の書き終わり（21:00:30.006 ごろ）まで待ってから戻る。1 秒の上限（P3-DXF-RES-01）の内で、終了は数 ms 延びるだけ。B は file に残る。上限: A のとき、書き出しの間に次の行が入るたびに flush の待ちが延びる。CLI は 1 秒、要約の保存は段の期限（5 秒、全体の期限で短くなる）で切れ、切れた後も flush は裏で続く（Q-DSFT-LIVE (2)）。結果が変わるのに、行が期限まで入り続ける必要は無い（場面 1 は行が 3 つ）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/shared-runtime.ts:208 «8182f070ff89daae»",
+          "reconstruction/src/runtime/shared-runtime.ts:187 «42e33b10b796c045»",
+          "reconstruction/src/runtime/shared-runtime.ts:448 «c972aaa7e56e1623»",
+          "reconstruction/src/runtime/composition-root.ts:1775 «6f955b8d4e02bc48»",
+          "reconstruction/src/runtime/composition-root.ts:1716 «7bf50b60b999be15»",
+          "reconstruction/src/runtime/composition-root.ts:1741 «1654f860eee11c8e»",
+          "reconstruction/src/runtime/composition-root.ts:1797 «17b4b0581f62d32b»",
+          "reconstruction/src/runtime/composition-root.ts:365 «b80fdb9e4866991b»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:286 «e59015aa00aab88b»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:297 «71ca92316df129be»",
+          "reconstruction/src/runtime/composition-root.ts:463 «25ed9f9596d7ee73»",
+          "reconstruction/src/host/host.ts:507 «92c48ac72476e3ed»",
+          "reconstruction/src/host/host.ts:534 «f2f542e8160951c6»",
+          "reconstruction/src/runtime/composition-root.ts:813 «0d3614b4cf3e67e3»",
+          "reconstruction/src/host/host.ts:169 «2781c6b1893c1adf»",
+          "reconstruction/src/runtime/composition-root.ts:1552 «96bbb0ffaca73a5f»",
+          "reconstruction/src/checkpoint/checkpoint.ts:610 «4deb479e07b71faf»"
+        ]
+      },
+      {
+        "id": "P3-DSFT-AC04",
+        "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の数は変えない）: p3-diag-exit-flush.json の 52 行（Q-DXF-MOUTH の closed）と 207 行（P3-DXF-AC02 (2)）は、236 行を「列が空になるまで繰り返す」と書く。実コードは自分で取ったまとまりの後に列だけを見て、自動の flush に取られた行を待たずに戻る（Q-DSFT-CAUSE (1)）ので、どちらの案でも字を替える。A なら改訂 A 組、B なら改訂 B 組を当てる。P3-DXF-AC02 (1) と host.ts の 75 行の説明（呼んだ時点の列の行と書き出し中の行を待つ）は下限としてどちらの案でも正しいので変えない。A のとき P3-DXF-AC03 (2) を変えない理由: (2) は CLI の待ちが終わった後に入る行の一覧で、A が広げるのは待ちの最後の確かめの時点までに入った行だけなので、待ちの後に入った行は今と同じく落ち、場面 2 の欠けも A では起きないので (6) も要らない",
         "evidenceRefs": [
           "reconstruction/contracts/p3-diag-exit-flush.json:52 «6f7cc5bb134d44ba»",
           "reconstruction/contracts/p3-diag-exit-flush.json:207 «54d6623d624174ab»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:224 «35d78e5ec1a67fbb»",
           "reconstruction/src/host/host.ts:75 «e559015f1a1fe909»",
           "reconstruction/src/host/host.ts:664 «b40a72b18584486d»"
         ]
@@ -191,7 +212,7 @@
         "referenceIds": [
           "P3-DSFT-AC01"
         ],
-        "behavior": "受入（AC01 (1)(2)(4)、Q-DSFT-CAUSE (1) の列）。diagnostic.test.ts の 216 行の後に足す。偽の DiagnosticFileSystem: appendFile は呼ばれた順に番号を振り、i 番目の到着の印を立ててから i 番目の gate を待ち、2 回目（B）だけは gate の後に「書き終えた」印を立てる。ほかは何もしない（files は []）。(1) sink を作り await sink.flush() で起動の回収を済ませる (2) WARN A を enqueueDiagnostic で入れ、await を挟まずに const flushing = sink.flush() を呼ぶ（呼び手が 196 行で A を取る。339 行の自動の flush は startup の待ちの後に 193 行で待つ側に回る）。flushing が決着したら印 returned を立てる (3) 1 回目の到着を待ち、WARN B を入れると accepted (4) 1 回目の gate を開け、2 回目の到着を待ち、setImmediate を 10 回回す（偽の disk は microtask だけで進むので、直す前のコードはここまでに戻っている）。returned が false であること（直す前のコードはここで落ちる。時間の幅にも getTimerCount にも頼らない） (5) 2 回目の gate を開けて await flushing し、B の「書き終えた」印が立っていること。偽の時計と timer は使わない。起草でこの形を HEAD と直した木で走らせた（Q-DSFT-CAUSE (2)）"
+        "behavior": "D-PROMISE=A のときだけ足す受入（AC01 (2)(4)、Q-DSFT-CAUSE (1) の列）。diagnostic.test.ts の 216 行の後に足す。偽の DiagnosticFileSystem: appendFile は呼ばれた順に番号を振り、i 番目の到着の印を立ててから i 番目の gate を待ち、2 回目（B）だけは gate の後に「書き終えた」印を立てる。ほかは何もしない（files は []）。(1) sink を作り await sink.flush() で起動の回収を済ませる (2) WARN A を enqueueDiagnostic で入れ、await を挟まずに const flushing = sink.flush() を呼ぶ（呼び手が 196 行で A を取る。339 行の自動の flush は startup の待ちの後に 193 行で待つ側に回る）。flushing が決着したら印 returned を立てる (3) 1 回目の到着を待ち、WARN B を入れると accepted (4) 1 回目の gate を開け、2 回目の到着を待ち、setImmediate を 10 回回す（偽の disk は microtask だけで進むので、直す前のコードはここまでに戻っている）。returned が false であること（直す前のコードはここで落ちる。時間の幅にも getTimerCount にも頼らない） (5) 2 回目の gate を開けて await flushing し、B の「書き終えた」印が立っていること。偽の時計と timer は使わない。236 行を無条件の flush にした誤った直しはこの試験では落ちないので、AC01 (1) の差分の照合で落とす"
       }
     ],
     "requiredCommands": [
@@ -214,61 +235,82 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約。実装の後に FAIL になるのは、sink の 236 行を引く «»（p3-diag-exit-flush.json の 217 行と本契約の AC01）だけの見込み。統合担当が配送で付け直す"
+        "purpose": "全契約。A の実装の後に FAIL になるのは、sink の 236 行を引く «»（p3-diag-exit-flush.json の 217 行と本契約の AC01）だけの見込み。統合担当が配送で付け直す。B のときは改訂 B 組と «» の付け直しの後に通す"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
         "cwd": ".",
         "target": "reconstruction/tsconfig.json",
         "stage": "implementation",
-        "purpose": "dist の生成（vitest より先。process-stop.test.ts などが dist を読む）"
+        "purpose": "dist の生成（vitest より先。process-stop.test.ts などが dist を読む）。A のときだけ"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
         "cwd": ".",
         "target": "reconstruction/tsconfig.test.json",
         "stage": "implementation",
-        "purpose": "test/ を含む型検査"
+        "purpose": "test/ を含む型検査。A のときだけ"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
         "cwd": ".",
         "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
         "stage": "implementation",
-        "purpose": "watch の表示"
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）。A のときだけ"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）。A のときだけ"
       },
       {
         "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "全 reconstruction 試験（flush を待つ既存の試験の期待が変わらないこと）"
+        "purpose": "全 reconstruction 試験（flush を待つ既存の試験の期待が変わらないこと）。A のときだけ"
       },
       {
         "command": "npm run test:shuffle -- --config reconstruction/vitest.config.ts --maxWorkers=2",
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "T01 は書き出し中の列と gate を扱うので、順序を変えても緑か（AGENTS.md）"
+        "purpose": "T01 は書き出し中の列と gate を扱うので、順序を変えても緑か（AGENTS.md）。A のときだけ"
       },
       {
         "command": "git diff --check -- <allowed_paths>",
         "cwd": ".",
         "target": "allowedPaths",
         "stage": "implementation",
-        "purpose": "空白の誤り"
+        "purpose": "空白の誤り。A のときだけ"
       }
     ],
     "artifactRequirements": [
-      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最小実装・最小テスト: 変えるのは sink の 236 行の条件 1 つだけ（無いと、自分でまとまりを取った flush が後から入った行の書き終わりを待たずに戻る）。field・helper・timer・設定は足さない。試験は T01 の 1 本（AC01 と 1 対 1）。236 行を戻すと T01 が testMapping の (4) で落ちることを実装者が 1 回確かめて成果物に書く。AC02・AC03 は試験を持たない（AC02 は残存、AC03 は統合担当の原文の改訂）",
-      "受信経路の計算量（AGENTS.md）: enqueueDiagnostic（受信の hot path）の仕事は変えない。flush のやり直しの判定に flushing の null の検査 1 つを足すだけ",
-      "期待が変わる既存の試験: 0 の見込み（起草で checkpoint-shutdown の 4 file 79 本を直した木で回して rc 0。全試験は回していない）。flush は今より早く戻ることは無く、待つ範囲が広がるだけなので、flush を待つ試験の期待は変わらない見込み。全試験と shuffle を回し、期待を変える要があれば、変える前に試験名・旧の期待・理由を報告して止める。flush が戻らずに試験が時間切れになったら、その試験の偽の disk が書き出しごとに行を入れ続けていないかを報告する",
+      "D-PROMISE=A のとき: allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク。D-PROMISE=B のときは実装の成果物は無い",
+      "最小実装・最小テスト（A のとき）: 変えるのは sink の 236 行の条件 1 つだけ（無いと、自分でまとまりを取った flush が後から入った行の書き終わりを待たずに戻る）。field・helper・timer・設定は足さない。試験は T01 の 1 本（AC01 と 1 対 1）。236 行を戻すと T01 が testMapping の (4) で落ちることを実装者が 1 回確かめて成果物に書く",
+      "受信経路の計算量（AGENTS.md）: enqueueDiagnostic（受信の hot path）の仕事は変えない。A でも flush のやり直しの判定に flushing の null の検査 1 つを足すだけ",
+      "期待が変わる既存の試験（A のとき）: 0 の見込み（r0 の起草で checkpoint-shutdown の 4 file 79 本を直した木で回して rc 0。全試験は回していない）。flush は今より早く戻ることは無く、待つ範囲が広がるだけなので、flush を待つ試験の期待は変わらない見込み。全試験と shuffle を回し、期待を変える要があれば、変える前に試験名・旧の期待・理由を報告して止める。flush が戻らずに試験が時間切れになったら、その試験の偽の disk が書き出しごとに行を入れ続けていないかを報告する",
       "旧築（src/）を変えない。変えないので旧築の build と test は要らない",
-      "残存として成果物に書く: (1) P3-DSFT-AC02 の (1)〜(3)（行が入り続ける限り flush は戻らない。上限は呼び手ごと。persistShutdownSummary の結果が変わりうる場面） (2) 製品で当たる道は読んだ範囲に無い（Q-DSFT-PATH (5)）。microtask の順を worker の返事と stop() の決着が同じ macrotask に入る形まで辿っていない（Q-DSFT-PATH remaining） (3) diagnostic.test.ts の 161〜162 行の 2 回目の flush は要らなくなるが残す",
-      "原文の改訂（統合担当が配送の commit で当てる。行の中の書き換えで、行の数は変えない）: (1) reconstruction/contracts/p3-diag-exit-flush.json:52（Q-DXF-MOUTH の closed）の「書き出し中の flush があればそれを待ってからやり直し（193 行）、列が空になるまで繰り返す（236 行）ので、呼んだ時点の列の行と書き出し中の行を両方待つ。」を「書き出し中の flush があればそれを待ってからやり直し（193 行）、自分で取ったまとまりの書き出しの後は、列か書き出し中の flush が残っていればやり直す（236 行）ので、呼んだ時点の列の行と書き出し中の行を両方待つ（236 行が書き出し中の flush も見るのは P3-DIAG-SINK-FLUSH-TAIL-001 から。それまでは列だけを見ていて、呼んだ後に入った行を finally の自動の flush が取ると、その書き終わりを待たずに戻った）。」に置き換える (2) 同じ file の 207 行（P3-DXF-AC02 の requirement の (2)）の「列が空になるまで繰り返す（236 行）。」を「列も書き出し中の flush も空になるまで繰り返す（236 行、P3-DIAG-SINK-FLUSH-TAIL-001）。」に置き換える。同じ行の (1) の「呼んだ時点で診断の列にある行と書き出し中の行を…待つ」と、host.ts の 75 行の説明は変えない（下限として正しい） (3) p3-diag-exit-flush.json の meta.sha256 を取り直す",
-      "«» の付け直し（統合担当、配送の commit）: 実装で中身が変わる sink の 236 行を引く «» の 2 件（p3-diag-exit-flush.json の 217 行と本契約の AC01。行の末尾のコメントも anchor に入るので、実装の後の行の中身から取り直す）、改訂 (1)(2) で中身が変わる p3-diag-exit-flush.json の 52・207 行を引く本契約の AC01・AC03 の «»、改訂 (2) で中身が変わる 207 行を引く p3-diag-sink-retry.json の 251 行の «»。そのあと、書き換えた契約（p3-diag-exit-flush.json・p3-diag-sink-retry.json・本契約）の meta.sha256 を取り直し、check-contract を通す"
+      "残存として成果物に書く: A なら AC03 の場面 1 の A の欠けと Q-DSFT-PATH の remaining。B なら AC03 の場面 2 の B の欠け（改訂 B 組の (3) で P3-DXF-AC03 (6) に書く）と Q-DSFT-PATH の remaining",
+      "原文の改訂 A 組（D-PROMISE=A のとき。統合担当が配送の commit で当てる。行の中の書き換えで、行の数は変えない）: (1) reconstruction/contracts/p3-diag-exit-flush.json:52（Q-DXF-MOUTH の closed）の「書き出し中の flush があればそれを待ってからやり直し（193 行）、列が空になるまで繰り返す（236 行）ので、呼んだ時点の列の行と書き出し中の行を両方待つ。」を「書き出し中の flush があればそれを待ってからやり直し（193 行）、自分で取ったまとまりの書き出しの後は、列か書き出し中の flush が残っていればやり直す（236 行）ので、呼んだ時点の列の行と書き出し中の行を両方待つ（236 行が書き出し中の flush も見るのは P3-DIAG-SINK-FLUSH-TAIL-001〔D-PROMISE=A〕から。それまでは列だけを見ていて、呼んだ後に入った行を finally の自動の flush が取ると、その書き終わりを待たずに戻った）。」に置き換える (2) 同じ file の 207 行（P3-DXF-AC02 の requirement の (2)）の「列が空になるまで繰り返す（236 行）。」を「列も書き出し中の flush も空になるまで繰り返す（236 行、P3-DIAG-SINK-FLUSH-TAIL-001 の D-PROMISE=A）。」に置き換える (3) p3-diag-exit-flush.json の meta.sha256 を取り直す。224 行（P3-DXF-AC03）は変えない（AC04）",
+      "原文の改訂 B 組（D-PROMISE=B のとき。統合担当が当てる。行の中の書き換えで、行の数は変えない）: (1) reconstruction/contracts/p3-diag-exit-flush.json:52 の「書き出し中の flush があればそれを待ってからやり直し（193 行）、列が空になるまで繰り返す（236 行）ので、呼んだ時点の列の行と書き出し中の行を両方待つ。」を「書き出し中の flush があればそれを待ってからやり直し（193 行）、自分で取ったまとまりの書き出しの後は列だけを見て、行が残っていればやり直す（236 行）ので、呼んだ時点の列の行と書き出し中の行を両方待つ。呼んだ後に入った行は、finally の自動の flush（232 行）が取ると、その書き終わりを待たずに戻ることがある（P3-DIAG-SINK-FLUSH-TAIL-001 の D-PROMISE=B。落ちる場面は P3-DXF-AC03 (6)）。」に置き換える (2) 同じ file の 207 行の「列が空になるまで繰り返す（236 行）。」を「自分で取ったまとまりの書き出しの後は列だけを見て、行が残っていれば繰り返す（236 行。呼んだ後に入った行を自動の flush が取ったときは、その書き終わりを待たずに戻る。P3-DIAG-SINK-FLUSH-TAIL-001 の D-PROMISE=B、P3-DXF-AC03 (6)）。」に置き換える (3) 同じ file の 224 行（P3-DXF-AC03 の requirement）の末尾の「どれも今と同じ（P3-DXF-D-PLACE の B を採らない代わり）」の後に「 (6) 1 秒の内でも落ちる行（P3-DIAG-SINK-FLUSH-TAIL-001 の D-PROMISE=B）: CLI の flush（cli.ts の 393 行）が sink の 196 行で列の行 A を自分で取った後、A の追記の間に入った行（残った owner の ownerReplyLate など）を、232 行が起こした自動の flush が取ると、CLI の flush は 236 行で列が空に見えて戻る。394 行の Promise.all は terminal.close が終われば決着し、396 行の後に fleq.mjs の process.exit が、その行の書きかけの追記を切る。1 秒の上限の内で、待ちが終わった後に入った行でもないので、(1) にも (2) にも当たらない。CLI の flush が自分で A を取る頻度は確かめていない」を足す (4) p3-diag-exit-flush.json の meta.sha256 を取り直す",
+      "«» の付け直し（統合担当、配送の commit）: A のとき、実装で中身が変わる sink の 236 行を引く «» の 2 件（p3-diag-exit-flush.json の 217 行と本契約の AC01。行の末尾のコメントも anchor に入るので、実装の後の行の中身から取り直す）、改訂で中身が変わる p3-diag-exit-flush.json の 52・207 行を引く本契約の AC01・AC02・AC04 の «»、207 行を引く p3-diag-sink-retry.json の 251 行の «»。B のとき、改訂で中身が変わる p3-diag-exit-flush.json の 52・207・224 行を引く本契約の AC01・AC02・AC04 の «» と、p3-diag-sink-retry.json の 250 行（224 行）・251 行（207 行）の «»。どちらも、そのあと書き換えた契約（p3-diag-exit-flush.json・p3-diag-sink-retry.json・本契約）の meta.sha256 を取り直し、check-contract を通す"
     ],
-    "unresolvedQuestions": []
+    "unresolvedQuestions": [
+      {
+        "id": "Q-DSFT-RULING",
+        "owner": "user",
+        "blocks": [
+          "P3-DSFT-AC01",
+          "P3-DSFT-AC02"
+        ],
+        "resolveBy": "作者の裁定（D-PROMISE の A か B）。判断カードの材料は AC03 の場面 1・場面 2",
+        "requiredEvidence": [
+          "作者の言葉での A か B の選択"
+        ]
+      }
+    ]
   }
 }
