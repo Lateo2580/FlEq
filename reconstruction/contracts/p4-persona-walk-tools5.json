@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "7b94bfb192ee83b81c8eb7f9be9c1ec4989ae230",
-  "sha256": "a6b324c59e8984ac0047fa6dd2f6bdb87d23fc61023b187814b910d128402859",
+  "sha256": "82e1fddc9f1e7a180e0f91fc08437484b659002a6548700d4c688f8d3bc9522b",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
   "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -35,13 +35,13 @@
     "id": "P4-PWT5-D-TEST",
     "kind": "統合担当",
     "question": "どの試験で見るか",
-    "A": "配送済みの P4-PWT2-T04 の (4)⑤ の確かめ（persona-scenes.test.ts の forecastRows の 3 行）を広げる。数えるのを Kind 71 だけから「Kind か LastKind が 71」に改め、期待の配列に R2S の全解除の 0 を 1 つ足す。既存の期待の値（[true, 0] の 2 つ）は変えない",
+    "A": "配送済みの P4-PWT2-T04 の (4)⑤ の確かめ（persona-scenes.test.ts の forecastRows の 3 行）を広げる。0 を期待する全解除（R2 の 3/13 17:58 と、足す R2S の全解除）だけは「Kind か LastKind が 71」を数え、3/12 20:20 の「0 より多い」は今どおり Kind 71 だけを数える。期待の配列に R2S の全解除の 0 を 1 つ足す。既存の期待の値（[true, 0] の 2 つ）は変えない",
     "B": "disaster.test.ts の P3-DC-T02（R2S の受入）に新しい期待を足す",
     "recommended": "A",
     "provisional": "A",
     "status": "起草案（統合担当）",
     "ruling": "",
-    "reason": "全解除に津波予報の行が無いことは T04 の (4)⑤ が既に見る 1 つの振る舞いで、B は同じ振る舞いに 2 つ目の確かめを作る（AGENTS.md の最小テスト）。今の forecastRows は Kind の code だけを数えるので、60/71 の行（Kind 60）は数えられない。T04 の behavior の字（p4-persona-walk-tools2.json の T04）は「LastKind が津波予報の解除の行も無い」と書くが、試験はそれを見ていない（Q-PWT5-DRAFT-FACTS (5)）。数える式を改めるのはこの穴を塞ぐため"
+    "reason": "全解除に津波予報の行が無いことは T04 の (4)⑤ が既に見る 1 つの振る舞いで、B は同じ振る舞いに 2 つ目の確かめを作る（AGENTS.md の最小テスト）。今の forecastRows は Kind の code だけを数えるので、60/71 の行（Kind 60）は数えられない。T04 の behavior の字（p4-persona-walk-tools2.json の T04）は「LastKind が津波予報の解除の行も無い」と書くが、試験はそれを見ていない（Q-PWT5-DRAFT-FACTS (5)）。数える式を足すのはこの穴を塞ぐため。3/12 20:20 の「0 より多い」まで LastKind を数えると、60/71 の行（津波予報の区域を誤って解除した形、002 の (4)⑤ が直した誤り）でも満たされて確かめが弱くなるので、そこは Kind 71 のまま残す"
    }
   ],
   "questionResolutions": [
@@ -165,7 +165,7 @@
    },
    {
     "id": "P4-PWT5-AC02",
-    "requirement": "確かめ（P4-PWT5-D-TEST=A〔起草案〕）。persona-scenes.test.ts の P4-PWT2-T04 の (4)⑤ の 3 行（コメント・forecastRows・expect。7b94bfb1 では :893〜:895）を次に改める: (1) forecastRows は、報の中の Kind か LastKind の code が 71 の要素を数える（今は kinds の Kind の code だけを数え、60/71 の行を数えない。Q-PWT5-DRAFT-FACTS (5)） (2) expect の配列に、synthesize(\"R2S\", 1) の synth:R2:VTSE41（1 通）の forecastRows を 3 つ目に足し、期待を [true, 0, 0] にする。前の 2 つ（R2 の 3/12 20:20 が 0 より多い・R2 の 3/13 17:58 が 0）の期待の値は変えない (3) 直す前の synth.ts では [true, 0, 15] で落ちる（起草で写しに当てて確かめた） (4) コメントを、R2 と R2S の全解除に Kind 71 の行も LastKind 71 の行も無いことを見る字に改める",
+    "requirement": "確かめ（P4-PWT5-D-TEST=A〔起草案〕）。persona-scenes.test.ts の P4-PWT2-T04 の (4)⑤ の 3 行（コメント・forecastRows・expect。7b94bfb1 では :893〜:895）を次に改める: (1) forecastRows（kinds の Kind の code が 71 の行を数える）は今のまま残し、3/12 20:20 の「0 より多い」に使う。同じ行に、報の中の Kind か LastKind の code が 71 の要素を数える式を 1 つ足し、0 を期待する全解除にだけ使う（今の forecastRows は 60/71 の行を数えない。Q-PWT5-DRAFT-FACTS (5)。20:20 まで LastKind を数えると 60/71 でも「0 より多い」が満たされて弱くなる） (2) expect の配列の 2 つ目（R2 の 3/13 17:58）を (1) の足した式で数え、3 つ目に synthesize(\"R2S\", 1) の synth:R2:VTSE41（1 通）を同じ式で数えて足し、期待を [true, 0, 0] にする。前の 2 つの期待の値は変えない (3) 直す前の synth.ts では [true, 0, 15] で落ちる（起草で写しに当てて確かめた） (4) コメントを、R2 と R2S の全解除に Kind 71 の行も LastKind 71 の行も無いことを見る字に改める",
     "evidenceRefs": [
      "reconstruction/test/final-gate/persona-scenes.test.ts",
      "reconstruction/test/disaster/scenario.ts:173 «122a487c890c0ae4»"
@@ -173,7 +173,7 @@
    },
    {
     "id": "P4-PWT5-AC03",
-    "requirement": "変わらないもの: (1) R2S の報の件数・時刻・headType と、scenario.ts の R2S の期待例 4 件（期限の格子で VTSE51・VTSE52 が expired） (2) runStage1 の R2S の山（23,519 byte・2011-03-11T15:12 JST）と U-T の limits の値と時点（山も limits の最大も全解除より前。Q-PWT5-DRAFT-FACTS (6)）。起草で回したのは runStage1 の R2S と disaster.test.ts で、P3-PMB-T01（pi-measure-blocked.test.ts）は実装の後のゲートで回す。peak.json は digest を載せるので、その欄は (4) のとおり変わる。p4-display-capacity-tables.md の R2・R2S・N1・N2 の行の最大は N2 の値で、R2S の全解除は小さくなるだけなので変わらない (3) P4-PWT-T06 の (atMs, headType) の hash と r2End の期待（R2 だけを見る）は変わらない (4) R2S の digest（scenario.ts の digestOf）は全解除の本文が変わるので変わる（f5331b91… → 16bbf593…）。前の R2S の digest を記録した所は repo に無く、AC09 の formal の run とペルソナ歩きは R2S を流さない（Q-PWT5-DRAFT-FACTS (7)）ので、取り直す run は無い",
+    "requirement": "変わらないもの: (1) R2S の報の件数・時刻・headType と、scenario.ts の R2S の期待例 4 件（期限の格子で VTSE51・VTSE52 が expired） (2) runStage1 の R2S の山（23,519 byte・2011-03-11T15:12 JST）と U-T の limits の値と時点（山も limits の最大も全解除より前。Q-PWT5-DRAFT-FACTS (6)）。起草で回したのは runStage1 の R2S と disaster.test.ts で、P3-PMB-T01（pi-measure-blocked.test.ts）は実装の後のゲートで回す。peak.json は digest を載せるので、その欄は (4) のとおり変わる。p4-display-capacity-tables.md の R2・R2S・N1・N2 の行の最大は N2 の値で、R2S の全解除は小さくなるだけなので変わらない (3) P4-PWT-T06 の (atMs, headType) の hash と r2End の期待（R2 だけを見る）は変わらない (4) R2S の digest（scenario.ts の digestOf）は全解除の本文が変わるので変わる（f5331b91… → 16bbf593…）。前の R2S の digest を記録した所は repo に無く、AC09 の formal の run とペルソナ歩きは R2S を流さない（Q-PWT5-DRAFT-FACTS (7)）ので、R2S の digest のために取り直す run は無い。ただし歩きの場面の run（persona-scenes.test.ts の P3-FG-T09 の AC09 の確かめ）は、AC09 の結果の gitHead から reconstruction/src・reconstruction/test/disaster に差分があれば blocked にする。本契約は reconstruction/test/disaster/synth.ts を変えるので、AC09 の筋書きの歩きは取り直すまで blocked になりうる（004 の配送と src の変更で既に同じ状態）。扱いは 004 の P4-PWT4-D-AC09-RETAKE（起草案 B）と同じで、本契約の配送では取り直さず、003 の AC02 (4) の取り直しに任せる",
     "evidenceRefs": [
      "reconstruction/test/disaster/disaster.test.ts:100 «2a68a4c3c8dd0217»",
      "reconstruction/test/disaster/runner.ts:449 «e47e618be152df2f»",
@@ -206,7 +206,7 @@
      "P4-PWT5-AC01",
      "P4-PWT5-AC02"
     ],
-    "behavior": "受入条件（AC01 (2)。R2S の全解除に、32-39_11_11 で津波予報だった 15 区域の行が無い。形の根拠は公開の型 38-39_02_01→38-39_02_04 で、試験はその fixture を読まない）。新しい it は足さず、persona-scenes.test.ts の P4-PWT2-T04 の (4)⑤ を AC02 のとおり広げる: Kind か LastKind が 71 の要素を数え、R2 の 3/12 20:20・R2 の 3/13 17:58・R2S の全解除で [true, 0, 0]。直す前の synth.ts では R2S が 15 で落ちる"
+    "behavior": "受入条件（AC01 (2)。R2S の全解除に、32-39_11_11 で津波予報だった 15 区域の行が無い。形の根拠は公開の型 38-39_02_01→38-39_02_04 で、試験はその fixture を読まない）。新しい it は足さず、persona-scenes.test.ts の P4-PWT2-T04 の (4)⑤ を AC02 のとおり広げる: R2 の 3/12 20:20 は Kind 71 の行が 0 より多い、R2 の 3/13 17:58 と R2S の全解除は Kind か LastKind が 71 の要素が 0 で、[true, 0, 0]。直す前の synth.ts では R2S が 15 で落ちる"
    }
   ],
   "requiredCommands": [
@@ -288,8 +288,9 @@
    "git diff --stat で、synth.ts と persona-scenes.test.ts の行の数が変わらないこと",
    "synthesize の出力を直す前の synth.ts と比べ、変わった報が R2S の synth:R2:VTSE41 の 1 通だけで、R2・N1・N2（t0 は 2026-06-26T00:00:00+09:00）の全報が byte で同じことを報告する（AC01 (3)）",
    "runStage1 の R2S の山と U-T の limits が直す前と同じことを報告する（AC03 (2)）",
+   "R2S の全解除の synth:R2:VTSE41 の Kind/LastKind の組の数（50/52 が 6、50/51 が 7、60/62 が 23、ほかの組は 0）と本文の byte（11,314）を報告する（AC01 (2)(3)。津波注意報の 60/62 まで除く誤った絞り込みは T04 も disaster.test.ts も落とさないので、この数で見る）",
    "試験は設定を隔離する（XDG_CONFIG_HOME を一時の dir へ）",
-   "残存リスク: R2S の全解除の 50/52・50/51 の組は公開の型に無いまま（outOfScope、R2S の筋書きの形から来る）"
+   "残存リスク: (1) R2S の全解除の 50/52・50/51 の組は公開の型に無いまま（outOfScope、R2S の筋書きの形から来る） (2) synth.ts が変わるので、003 の AC02 (4) で AC09 を取り直すまで、AC09 の筋書きの歩きの場面の run は blocked になりうる（AC03 (4)）"
   ],
   "unresolvedQuestions": []
  }
