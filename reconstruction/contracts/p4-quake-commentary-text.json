@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "5f88fc688e589b7b35bb91ad21d1d55fdaf9265ac0d4d1dbda5ef7018f6d9dda",
+    "sha256": "261f43c25961ec51410a721e77030eabb0018472e35296c2f8c790390624ec7e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -151,6 +151,13 @@
         "source": "統合担当の発注前点検（2026-12-07、8229589f の木。読むだけの点検は判断カード 2026-12-07-地震の解説の発注前点検.md〔repo 外〕）",
         "closed": "(1) decisionBranches は 9 本。作者の 4 本（P4-QCT-D-BODY-FIELDS=B〔12:4x〕・P4-QCT-D-COUNT-ROWS=A・P4-QCT-D-COUNT-CONDITION=B〔14:38〕・P4-QCT-D-FACTS=B〔15:11〕）は裁定済み。統合担当の起草案 5 本（D-PERSIST・D-ROUTE・D-RESPONSE・D-TESTFILE・D-ORDER）を推奨の A で確定し、status が「起草案」「未決」の分岐は 0 本 (2) 5 本の前提を後の裁定（BODY-FIELDS=B・COUNT-ROWS=A・COUNT-CONDITION=B・FACTS=B）に照らした: PERSIST は、FACTS=B で body が公開事実の比べに入っても、同じ版の比べで事実を見るのは見える記録だけ（local-bulletins-unit.ts:422 の !visible(existing)）なので、復元で evidence になった本文の無い記録が held を生まない。保存しない本文が BODY-FIELDS=B で増えるのは A を選ぶ理由の側。ROUTE は経路と要求の形を変えず、counts と condition は答えの中身で、1 応答の最悪 52,355 byte は 65,536 の内側（P4-QCT-RES-01）なので serveDetail を変えない。RESPONSE は U-M の ok に comment と counts（condition を含む行）を足す 1 つの形のままで、U-V・U-N の答えは変わらない。TESTFILE は FACTS=B で足した T06 も local-bulletins-unit.test.ts の EOF の後（allowedPaths の字）。ORDER は FACTS=B で local-bulletins-unit.ts の :177・:178 が増えたが、計画 §3.2 に local-bulletins の直列は無い（計画の grep で 0 行）ので直列は :223・:230 の 2 本のまま。baseOid 未割当の 3 本（P4-DISPLAY-SHELL-004・P4-NOTICE-TEXT-SOUND-001・P4-PERSONA-WALK-TOOLS-003）の allowedPaths に owner-runtime.ts・http-sse.ts と計画の :223・:230 は無い（N0 の統合担当の行が改める計画は §2.1 の N0 の行だけ）。どれも前提は変わっていない (3) 計画: :223 の直列（中の列と右の列）の P4-UQ-QUAKE-ROWS-001 の後・E0 発注 1a の前と、:230 の直列（中の列と右の列）の B1 の後・M0 発注 1 の前に、本契約を行の中で足した（行は足さない）。:223 を «» で引く p4-uw-area-kind-tables.md:69 と p4-uq-quake-rows-tables.md:4 を «fdb68f43107f12b8» に付け直した（p4-uq-quake-rows-tables.md:4 のほかの 3 本の «» は変えない）。:230 と、付け直した 2 行を «» で引く所は 0 (4) レビュー: ヘルツ thread 01a24eaf の r8 の再レビューは条件付き GO、その P2 は r9（8229589f）で当てた (5) «»: check-contract で本契約の «» は全部 PASS。AC09 (1) が中身を変える行と行がずれる範囲を、repo の追跡された全部の file の «»（契約・表・docs/specs・sequences.json を含む）と照らした: 実装で割れる他の契約の行は 2 本（p3-hold-mark-units.json:244 ← local-bulletins-unit.ts:309、p3-unreadable-mark.json:653 ← :178）、本契約の行は 17 本で、AC09 (2) の 3 契約・17 本と一致。配送で AC10 (4) が改める行を引く «» は 4 本（p4-display-vocab.json:457 ← p4-display-vocab-tables.md:264 と、本契約の p4-order-plan.md:177・p4-display-vocab-tables.md:264・p4-display-wire.types.ts:186）で AC09 (3) と一致。配送で付け直す行（p3-hold-mark-units.json:244・p3-unreadable-mark.json:653・p4-display-vocab.json:457 と本契約の行）を «» で引く所は 0 (6) baseOid を 8229589fb276a8974e1584b59e1f103bd9f2286a（r9 の commit。main 6187ab47 の上に起草の 10 commit を載せ直した後）にした",
         "remaining": "変わる行の一覧は AC09 (1) の字から取った。照らしたのは、その行を誰が «» で引いているかの側だけ。r9 を当てた後の再レビューの記録は repo に無い"
+      },
+      {
+        "id": "Q-QCT-CAPACITY-M5",
+        "status": "closed",
+        "source": "統合担当の量り直し（2026-12-07、Mac mini の使い捨て clone ~/dev/fleq-qct-m5。道具は P4-DISPLAY-CAPACITY-001 の E8 と同じ ~/dev/p1-meas2/.tmp-b1/m2.b1.test.ts〔sha256 e5750f48〕を写して流し、採取物は ~/dev/fleq-corpus-p0/20260923-capacity の W1 06-26。導いた組の式は m5derive.py〔repo 外、~/dev/fleq-qct-m5/m5derive.py、sha256 59238ba5〕で、前の m5derive.py が Mac mini に残っていなかったので p4-display-capacity-tables.md の §2.1 の 3 と §2.2 の導いた行〔要約の包みは 3,882 で数える〕から組み直した。前回の m2-M5.json〔c7bdd8dd の木〕で上界 400,087 の 1,796 公開・1,156,110・969,866 と、399,277 の 1,789 公開・1,155,300・969,056 を再現した）",
+        "closed": "(1) a499bf31 の木（ref を出す経路）で M5 を流した: vitest rc 0、status Pass、frame 6,920（訓練の写し 3,460）、digest 5bf1e8b4、公開 9,245、302 秒（runMs 302,523）。採取物 m2-M5.json の sha256 e924f9f9、stage1-M5.json 908a84c2（gitHead a499bf31） (2) 同じ clone で baseOid 8229589f（ref の無い木）も流した: 公開 9,245、277 秒、m2-M5.json の sha256 8a0d8495。2 つの run は公開ごとの時刻と 12 分野の byte と全体が 9,245 公開とも一致した。W1 06-26 の採取物に地震の解説の報（VXSE56・VXSE60・VZSE40）は 0 通なので、M5 には見える地震の解説の項目が無く、ref で増える U-M の byte は 0 (3) 導いた組（9 分野の和＋上界 400,087）に display-wire.ts の :871 の判定と :875 の順を当てた: 1 MiB を越える公開 1,796、要約は 1,796 公開とも U-F だけ、U-M まで要約になる公開 0、要約の後も 1 MiB に収まらない公開 0。最悪の公開は 06-26 07:40:59 の 1,158,564 で、U-F の要約の後 972,320。どの公開でも U-F の byte − 3,882 − 越えた量 ≥ 76,256 (4) 前回（c7bdd8dd の木の m2-M5.json、ref 無し）は公開 9,244・越える 1,796・U-F だけ・U-M 0・収まらない 0・最悪 1,156,110 → 969,866・余り ≥ 78,710。違いの 1 公開と U-M の最大の 172,453 → 174,907 は c7bdd8dd から 8229589f の間の配送の分で、本契約の ref の分ではない（(2) の 2 つの run が一致） (5) 参考の導いた組: M5 には地震の解説が無いので、ref の最悪の増え 101,376 byte（見える記録 256 件 × 396、P4-QCT-RES-04 の scope）を全部の公開の U-M に一律に足した組も数えた: 1 MiB を越える公開 5,064、U-F だけ 4,511・U-F と U-M 553（最初は 06-26 06:43:26）、収まらない公開 0、最悪の公開の要約の後 1,048,457。どの組でも収まらない公開は 0 で、配送を止める条件に当たらない",
+        "remaining": "(1) 実の M5 は地震の解説を含まないので、ref の分を実の報で量った組は無い。(5) は全部の公開に 256 件の最悪の ref が同時にある組で、そう流した run は無い (2) p4-display-capacity-tables.md の §0・§2.2 の M5 の数（9 分野の和の最大 756,023・1,156,110・969,866・余り ≥ 78,710）は c7bdd8dd の木の値のままで、8229589f の後の木では 758,477・1,158,564・972,320・余り ≥ 76,256 と公開 9,245。本契約の allowedPaths の外なので書き換えていない (3) 採取物と道具は Mac mini の ~/dev/fleq-qct-m5 に残した（repo に入れない）"
       }
     ],
     "operationContract": {
@@ -645,18 +652,6 @@
       "check-contract の FAIL の一覧（P4-QCT-AC09 (2) の 3 本と一致すること。本契約の FAIL は 1 件しか出ないので、同じ (2) の «» 17 本のほかに割れた本契約の «» が無いことを、実装者が行の中身と照らして書く）",
       "残存リスク: (1) 本文の小さな直しだけの続報でも通知が出る（作者裁定 P4-QCT-D-FACTS=B の代償）。同じ版（Control/DateTime が同じ）で InfoType が同じで本文だけ違う 2 通は、先着の本文を保って未確認の印と WARN が出る (2) series が 3 byte の字で、36 字の streamId でほかの欄が最悪なら 58 単位以上、64 字の streamId なら 54 単位以上のとき、要求の URL が 1,024 byte を越えて開けない（http-sse.ts:278 が長さで 400 を返すので、越えた要求は通らない。実の形〔inputId が input-1〕では 64 単位でも 791 byte、input-10 なら 792 byte、P4-QCT-RES-05） (3) deferred の place に入力が続く間は本文の要求が送られず、2 秒で timeout しうる (4) 再起動を挟むと 3 時間の内の解説も見出しと本文ごと読めない（P4-QCT-D-PERSIST=A） (5) 時計が unverified の間に見える期限が来た記録は、見出しが消えた後も本文を state に持つ（要求には答えない、P4-QCT-AC06 (3)） (6) 回数の表が 32 行を越える報では、「１時間地震回数」の文書の前の側の行が落ち、落とした行の数は画面で読めない（truncated だけ、P4-QCT-D-COUNT-ROWS）。検査で null にした欄がどれかも truncated だけで読む（P4-QCT-AC08 (3)）。1 時間の行の type が「１時間地震回数」と違う字か null なら、その行は先に取られる (7) 回数の表の Item の Condition は字のまま運ぶが、24 単位を越えるか validName を通らない（改行・タブなどの制御文字を含む）Condition は null になり、見出しの truncated だけで読む（P4-QCT-D-COUNT-CONDITION）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-QCT-CAPACITY-M5",
-        "owner": "integrator",
-        "blocks": [
-          "配送"
-        ],
-        "resolveBy": "配送の前",
-        "requiredEvidence": [
-          "P4-DISPLAY-CAPACITY-001 の M5 の 9,244 公開の組（p4-display-capacity-tables.md の §2.2、9 分野の和＋上界 400,087）を量り直す。手順: 各公開で、見える短命の地震の解説の項目ごとに、その公開の inputId・時刻・subject で作った ref の JSON の UTF-8 の長さから null の 4 byte を引いた分を U-M の包みに足す（74_02_04 の形で inputId が input-1 なら 124 byte、最悪 396 byte）。足した後の各公開に display-wire.ts の :871 の全体の判定と :875 の要約の順（U-F → U-M → …、包みが 65,536 を越えた分野だけ）を今のまま当て、1 MiB に収まらない公開が 0 のままかを確かめる。1 MiB に収まらない公開が 0 であること自体は、量らずに成り立つ（p4-display-capacity-tables.md:52 の、越えた分野を全部要約にした後の T の上界 989,911 は、越えた分野を全部要約にした後に残る full がどれも 65,536 以下という式で、ref の分で U-M の包みが増えても、越えれば要約になるだけで上界は動かないから）。量り直しで分かるのは、U-F に加えて U-M まで要約になる公開があるかだけ。今の余りは U-F の byte − 3,882 − 越えた量 ≥ 78,710（同じ表の冒頭）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
