@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "85c385ca78f12ee629d2a4a754a1e9c3d10fd14c7b092baf5a03d80ab869d850",
+    "sha256": "fda127cdb07a5266b612325e30b91571267cbc1f70c0f07b9d3dc45525e67436",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -504,14 +504,14 @@
         "cwd": ".",
         "target": "reconstruction/tools/corpus/manifest.json",
         "stage": "contract",
-        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）。fixtureIds の 74_02_01 はどの AC・試験からも引かれず参照だけで、使うのは C1"
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）。fixtureIds の 74_02_01 はどの AC・試験からも引かれず、参照だけ"
       },
       {
         "command": "node reconstruction/tools/corpus/check-sequences.mjs",
         "cwd": ".",
         "target": "reconstruction/tools/corpus/sequences.json",
         "stage": "contract",
-        "purpose": "O07・O11 の参照（本契約は sequences を変えない。どの AC・試験からも引かれず参照だけで、使うのは C1）"
+        "purpose": "O07・O11 の参照（本契約は sequences を変えない。どの AC・試験からも引かれず、参照だけ）"
       },
       {
         "command": "node reconstruction/contracts/check-contract.mjs",
