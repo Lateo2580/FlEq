@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "899d84eeb371357e49c70fd711c6a17c333cca13222b521eb71de36a15a75b57",
+    "sha256": "281443ebcf3d93ea3fb9935bf63f7ffc2aea5009f8b3158d8bab22f5d7a72128",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -49,8 +49,8 @@
         "B": "本文を保存し、再起動の後も見出しと本文を戻す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検。レビュー: ヘルツ thread 01a24eaf の r8 の再レビューは条件付き GO、その P2 は r9 の 8229589f で当てた）。Q-QCT-BASEOID",
         "reason": "短命の解説の active の事実は今も保存しない（P3-C13-TRANSIENT-EVIDENCE=A。記録では作者裁定 A、2026-10-12 朝、p3-local-bulletins-unit.json:67 の ruling の行。保存は受理の証拠だけで、encode は active を evidence として書く）。A では見出しと本文が同時に消えるので、見出しだけ画面に残って本文が読めない時が無い。P3-BT-D-BODY の ruling の行（p3-bulletin-text-api.json:19）の記録「再起動の後は読めない形でよい」にも合う。この行で作者の字として「」に入っているのは「問い 1〜5 は全部推奨どおり」だけで、「再起動の後は読めない形でよい」は同じ行の統合担当の記録。場面: 16:28 に VXSE56 を受けて 16:40 に再起動すると、復元の後の U-M に 16:28 の記録は evidence として戻り、view に見出しが無く、本文の要求（古い streamId）は versionChanged で revision null。見える期限 3 時間（ReportDateTime から、local-bulletins.ts の VISIBLE_TRANSIENT）を過ぎて届いた報は、今も記録を evidence として採るだけなので本文を持たない。B は TRANSIENT-EVIDENCE=A を覆すので作者の裁定が要り、保存 1 世代の上限（P3-C13-RES-01、15,691,423 byte）を 256 件×3 欄の最悪 8,650,752 byte（3 欄が JSON で 6 byte の字。r4 で足した回数の表の行は含まない数で、含めると更に増える）広げ、版の移行と復元の試験が要る。A の代償: 再起動を挟むと、3 時間の内の解説も本文ごと読めなくなる"
       },
       {
@@ -60,8 +60,8 @@
         "B": "B0 の新しい経路 GET /api/display/wire/detail に part=text を足す（WireDetailRequest に U-M の part=text）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検。レビュー: ヘルツ thread 01a24eaf の r8 の再レビューは条件付き GO、その P2 は r9 の 8229589f で当てた）。Q-QCT-BASEOID",
         "reason": "U-N の情報と U-V の解説の ref（part text、id は生の subject、rev は source の三つ組）は今も P3 の経路で開く（p4-display-wire-tables.md:192、display-vocab.ts の textRef）。A は同じ形の ref を同じ経路で開くので、画面のプログラムの本文の取得は 1 通りで済む。http-sse.ts の変更は行の中だけ（:297 の経路の表、:298 の subject の形、:311 の U-M の形を U-M の path に限る判定、:296 のコメント）で、serveDetail・composition-root.ts の待ちと数え・p3-execution-split.types.ts の和は変えない（BulletinTextRequest と BulletinTextResponse は自分の file で広がる）。B は parseWireDetail と isWireDetail の判定（owner-runtime.ts、part が text の要求を新しい part から外している）を改め、U-N・U-V と別の経路になる。T0 が撤去する旧の経路にこの経路が入らないことは Q-QCT-T0-ROUTE（閉じた）"
       },
       {
@@ -71,8 +71,8 @@
         "B": "全部の本文の ok に comment と回数の表の行 counts を足し、U-V・U-N は常に comment を null、counts を空の配列にする（U-M の欄の形は A と同じ）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検。レビュー: ヘルツ thread 01a24eaf の r8 の再レビューは条件付き GO、その P2 は r9 の 8229589f で当てた）。Q-QCT-BASEOID",
         "reason": "B は U-V・U-N の応答の byte と既存の試験（bulletin-text-api.test.ts の 200 の本文の期待）を変える。A は U-V・U-N の答えを 1 byte も変えない。画面のプログラムは要求を送った unit を知っているので、2 つの ok の形を unit で読み分けられる"
       },
       {
@@ -93,8 +93,8 @@
         "B": "新しい file reconstruction/test/quake-commentary/** に置く",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検。レビュー: ヘルツ thread 01a24eaf の r8 の再レビューは条件付き GO、その P2 は r9 の 8229589f で当てた）。Q-QCT-BASEOID",
         "reason": "配送の patch は allowedPaths に限った git diff --binary --no-ext-diff で、未追跡の新しい file は入らない（allowedGitCommands に git add は無い）。P4-UMB-D-TESTFILE=B と同じ理由"
       },
       {
@@ -104,8 +104,8 @@
         "B": "C1 の発注に本契約の中身を入れる",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-07 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-07 発注前点検。レビュー: ヘルツ thread 01a24eaf の r8 の再レビューは条件付き GO、その P2 は r9 の 8229589f で当てた）。Q-QCT-BASEOID",
         "reason": "計画 §3.2（p4-order-plan.md の http-sse.ts の行）は http-sse.ts を B0 → P4-DISPLAY-VOCAB-001 → B1 → M0 発注 1 → R0 → T0 の直列にしている。本契約の変更は行の中だけだが、同じ行の近くを他の契約が同時に変えると衝突しうる。B は C1（描く契約）に state と HTTP の変更を混ぜ、C1 の板の往復と別の種類の作業を 1 つの発注に入れることになる"
       }
     ],
@@ -144,6 +144,13 @@
         "source": "corpus の VXSE60 の写し 2 通（test/fixtures/32-35_03_01_100514_VXSE60.xml・32-35_10_02_220510_VXSE60.xml、repo の test/fixtures と reconstruction の VXSE60 はこの 2 通だけ）と、気象庁の XML の決まり https://xml.kishou.go.jp/jmaxml1/body/seismology1/jmx_seis.xsd（2026-12-07 に curl で原文 25,616 字を取り、type.EarthquakeCount・type.CountData の complexType と Body の EarthquakeCount の element の行を読んだ。repo には xsd が無い）",
         "closed": "(1) corpus: 回数の表を持つのは 32-35_03_01 の 1 通（Body/EarthquakeCount が 1 個、Item 5 つ、:24〜:55）。Item の type の属性（小文字の type）は「地震回数」1・「１時間地震回数」3・「累積地震回数」1 の 3 種。どの Item も子は StartTime・EndTime・Number・FeltNumber の 4 つで、時刻は +09:00 の形、Number は 1587・35・35・47・1704、FeltNumber は 1・0・0・0・1。取消の 32-35_10_02 は Body/Text だけで回数の表を持たない（取消は本文を読まない）。VXSE56・VZSE40 の写しに EarthquakeCount は無い (2) xsd: Body の EarthquakeCount は 0〜1 個。Item は 1〜unbounded 個。Item の子は StartTime（xs:dateTime）・EndTime（xs:dateTime）・Number（xs:int）・FeltNumber（xs:int）が各 1 個で必須、Condition（xs:string）が 0〜1 個。type の属性は xs:string で required。xsd に type の値の一覧は無い (3) 本契約での扱い: 行は corpus にある 5 つ（type・StartTime・EndTime・Number・FeltNumber）と、corpus に無い Condition（r6、作者裁定 P4-QCT-D-COUNT-CONDITION=B）を電文の字のまま持つ。xs:int・xs:dateTime の形には狭めず、長さと validName だけを確かめる（P4-QCT-AC01 (6)）。r5 までは Condition を corpus に無いので読まない形だった。Item の数の上限は xsd から出ないので P4-QCT-D-COUNT-ROWS で置く",
         "remaining": "確かめていない所: (1) 気象庁の type の値の一覧（解説資料）と、実の VXSE60 の 1 報の Item の数（P4-QCT-D-COUNT-ROWS の reason に書いた） (2) Condition に何が書かれるか（例えば回数が数えられない時の注記か）と、Number・FeltNumber に特別な値（数えられない時の印の値など）があるか。字のまま運ぶので値は変わらない。r6 で Condition を字のまま運ぶ（P4-QCT-D-COUNT-CONDITION=B）ので注記は落ちないが、24 単位を越えるか validName を通らない Condition は null になる"
+      },
+      {
+        "id": "Q-QCT-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-07、8229589f の木。読むだけの点検は判断カード 2026-12-07-地震の解説の発注前点検.md〔repo 外〕）",
+        "closed": "(1) decisionBranches は 9 本。作者の 4 本（P4-QCT-D-BODY-FIELDS=B〔12:4x〕・P4-QCT-D-COUNT-ROWS=A・P4-QCT-D-COUNT-CONDITION=B〔14:38〕・P4-QCT-D-FACTS=B〔15:11〕）は裁定済み。統合担当の起草案 5 本（D-PERSIST・D-ROUTE・D-RESPONSE・D-TESTFILE・D-ORDER）を推奨の A で確定し、status が「起草案」「未決」の分岐は 0 本 (2) 5 本の前提を後の裁定（BODY-FIELDS=B・COUNT-ROWS=A・COUNT-CONDITION=B・FACTS=B）に照らした: PERSIST は、FACTS=B で body が公開事実の比べに入っても、同じ版の比べで事実を見るのは見える記録だけ（local-bulletins-unit.ts:422 の !visible(existing)）なので、復元で evidence になった本文の無い記録が held を生まない。保存しない本文が BODY-FIELDS=B で増えるのは A を選ぶ理由の側。ROUTE は経路と要求の形を変えず、counts と condition は答えの中身で、1 応答の最悪 52,355 byte は 65,536 の内側（P4-QCT-RES-01）なので serveDetail を変えない。RESPONSE は U-M の ok に comment と counts（condition を含む行）を足す 1 つの形のままで、U-V・U-N の答えは変わらない。TESTFILE は FACTS=B で足した T06 も local-bulletins-unit.test.ts の EOF の後（allowedPaths の字）。ORDER は FACTS=B で local-bulletins-unit.ts の :177・:178 が増えたが、計画 §3.2 に local-bulletins の直列は無い（計画の grep で 0 行）ので直列は :223・:230 の 2 本のまま。baseOid 未割当の 3 本（P4-DISPLAY-SHELL-004・P4-NOTICE-TEXT-SOUND-001・P4-PERSONA-WALK-TOOLS-003）の allowedPaths に owner-runtime.ts・http-sse.ts と計画の :223・:230 は無い（N0 の統合担当の行が改める計画は §2.1 の N0 の行だけ）。どれも前提は変わっていない (3) 計画: :223 の直列（中の列と右の列）の P4-UQ-QUAKE-ROWS-001 の後・E0 発注 1a の前と、:230 の直列（中の列と右の列）の B1 の後・M0 発注 1 の前に、本契約を行の中で足した（行は足さない）。:223 を «» で引く p4-uw-area-kind-tables.md:69 と p4-uq-quake-rows-tables.md:4 を «fdb68f43107f12b8» に付け直した（p4-uq-quake-rows-tables.md:4 のほかの 3 本の «» は変えない）。:230 と、付け直した 2 行を «» で引く所は 0 (4) レビュー: ヘルツ thread 01a24eaf の r8 の再レビューは条件付き GO、その P2 は r9（8229589f）で当てた (5) «»: check-contract で本契約の «» は全部 PASS。AC09 (1) が中身を変える行と行がずれる範囲を、repo の追跡された全部の file の «»（契約・表・docs/specs・sequences.json を含む）と照らした: 実装で割れる他の契約の行は 2 本（p3-hold-mark-units.json:244 ← local-bulletins-unit.ts:309、p3-unreadable-mark.json:653 ← :178）、本契約の行は 17 本で、AC09 (2) の 3 契約・17 本と一致。配送で AC10 (4) が改める行を引く «» は 4 本（p4-display-vocab.json:457 ← p4-display-vocab-tables.md:264 と、本契約の p4-order-plan.md:177・p4-display-vocab-tables.md:264・p4-display-wire.types.ts:186）で AC09 (3) と一致。配送で付け直す行（p3-hold-mark-units.json:244・p3-unreadable-mark.json:653・p4-display-vocab.json:457 と本契約の行）を «» で引く所は 0 (6) baseOid を 8229589fb276a8974e1584b59e1f103bd9f2286a（r9 の commit。main 6187ab47 の上に起草の 10 commit を載せ直した後）にした",
+        "remaining": "変わる行の一覧は AC09 (1) の字から取った。照らしたのは、その行を誰が «» で引いているかの側だけ。r9 を当てた後の再レビューの記録は repo に無い"
       }
     ],
     "operationContract": {
@@ -155,7 +162,7 @@
     "contractId": "P4-QUAKE-COMMENTARY-TEXT-001",
     "mode": "implementation",
     "objective": "地震の解説（VXSE56・VXSE60・VZSE40、U-M の短命の解説の seismicText）の本文を、新しいディスプレイの画面のプログラムが読めるようにする（記録では作者裁定 B（2026-11-08 夜。出どころは p4-order-plan.md:177 の行と、その行が引くバックログ:296〔repo 外、本起草では読んでいない〕））。場面: 16:28 に VXSE56（74_02_04、subject normal/VXSE56/20200512162800）が届く。今の U-M は本文を読まず、見出しだけが snapshot に載り、本文 2,460 字はどこからも読めない。直した後は、U-M の項目の ref（id は subject、rev は source の三つ組）で GET /api/display/domains/U-M/detail を送ると、本文が 2 秒の内に返る。VXSE60（32-35_03_01）では Body/Text が無く、次回の発表予定 33 字と自由文 120 字と、地震回数の表の 5 行（type・開始と終わりの時刻・回数・有感の回数・注記〔Condition、この 1 通には無いので null〕、電文の字のまま）が返る（作者裁定 P4-QCT-D-BODY-FIELDS=B・P4-QCT-D-COUNT-CONDITION=B）。U-M が要約に落ちている間も、part=index の項目に同じ ref が載る。19:28（見える期限 3 時間）の期限の処理の後は、見出しと一緒に本文も読めなくなる（時計の状態ごとの分かれは P4-QCT-AC06 (3)）。本文は保存しない（P4-QCT-D-PERSIST=A）。本文だけ変わった続報でも通知を作る（作者裁定 P4-QCT-D-FACTS=B）。変えるのは、U-M の本文の読み（local-bulletins.ts）・active の記録の本文と view からの除外と公開事実の比べへの本文の追加（local-bulletins-unit.ts）・項目の ref（display-vocab.ts）・本文の API の U-M の分（p3-bulletin-text-api.types.ts・http-sse.ts・owner-runtime.ts）。U-V・U-N の本文の API の答えは 1 byte も変えない。画面での出し方は C1 が決める（outOfScope）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "8229589fb276a8974e1584b59e1f103bd9f2286a",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
