@@ -4,7 +4,7 @@ import type {
   LocalBulletinsUnreadableSite, TornadoArea, TornadoAreaLayer, TransientArea, TransientFamily,
 } from "../../../contracts/p3-local-bulletins-unit.types";
 import { validateSemanticEnvelope } from "../../runtime/shared-runtime";
-import { unreadableNotes } from "../../units/unreadable"; import { attribute, children, localName, scalar } from "../../decode-material/xml-read";
+import { unreadableNotes } from "../../units/unreadable"; import { attribute, blank, children, localName, scalar, text } from "../../decode-material/xml-read";
 import { validCode, validHeadline } from "../briefing/briefing";
 import { cut, infoRankOf, loneSurrogate, validName, validReportDateTime, validSerial } from "../flood/flood"; import { controlDateTimeOf } from "../../contracts-revision/version";
 
@@ -13,8 +13,8 @@ import { cut, infoRankOf, loneSurrogate, validName, validReportDateTime, validSe
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 // I-U-M.bounds（UTF-16 の長さ）と P3-C13-BOUNDS=A の件数。
-const BOUNDS = { title: 64, headline: 384, name: 24, office: 24, eventId: 64 } as const;
-const LIMITS = { tornadoAreas: 128, transientAreas: 16, tags: 16 } as const;
+const BOUNDS = { title: 64, headline: 384, name: 24, office: 24, eventId: 64, text: 4_096, nextAdvisory: 512, comment: 1_024, countTime: 40, count: 16 } as const;
+const LIMITS = { tornadoAreas: 128, transientAreas: 16, tags: 16, countRows: 32 } as const;
 
 type TornadoHeadType = "VPHW50" | "VPHW51";
 type TransientHeadType = "VXSE56" | "VXSE60" | "VZSE40" | "VPAW51" | "VPZI50" | "VPCI50" | "VPZJ51" | "VPCJ51" | "VPFJ51" | "VMCJ53" | "VMCJ54" | "VMCJ55";
@@ -70,7 +70,7 @@ type TornadoCandidate = Base & Readonly<{
 }>;
 type HeatCandidate = Base & Readonly<{ slice: "heat"; headType: "VPFT50"; targetDate: string; areaName: string | null; activeUntil: number }>;
 type TransientCandidate = Base & Readonly<{
-  slice: "transient"; headType: TransientHeadType; family: TransientFamily; areas: readonly TransientArea[]; tags: readonly string[];
+  slice: "transient"; headType: TransientHeadType; family: TransientFamily; areas: readonly TransientArea[]; tags: readonly string[]; body: Extract<import("../../../contracts/p3-local-bulletins-unit.types").TransientCurrent, Readonly<{ effective: "active" }>>["body"];
 }>;
 type LocalBulletinsCandidate = TornadoCandidate | HeatCandidate | TransientCandidate;
 // diagnostics は受けた報の読めなかった所（P3-EF-AC13、H51 の B）。
@@ -349,7 +349,41 @@ function parseLocalBulletins(material: DecodedMaterial): ParseResult {
   }
   if (tags.length > LIMITS.tags) truncated = true;
   const kept = tags.slice(0, LIMITS.tags).map((word) => bound(word, BOUNDS.name));
-  return finish({ ...shared(), slice: "transient", headType: transientType, family, areas, tags: kept });
+  // P4-QCT-AC01（作者裁定 P4-QCT-D-BODY-FIELDS=B）: 地震の解説の取消でない報だけ本文を読み、回数の表は VXSE60 だけ読む。読めない所で報を断らず、
+  // 印も WARN も足さない。切り詰めは shared() の評価より先に済ませる（shared() がその時点の truncated を読む）。
+  let body: TransientCandidate["body"] = null;
+  if (family === "seismicText" && !cancelled) {
+    const content = children(material.xml, "Body")[0] ?? null;
+    const words = (value: string | null, limit: number): string | null => { const found = blank(value); return found == null ? null : bound(found, limit); };
+    // 回数の表の欄は切らずに null にする（途中で切ると別の区分・時刻・回数・注記に読める、P4-QCT-AC01 (6) (c)）。無い・空・子要素は truncated を立てない。
+    const field = (value: string | null, limit: number): string | null => {
+      const found = blank(value);
+      if (found == null) return null;
+      if (validName(found) && found.length <= limit) return found;
+      truncated = true;
+      return null;
+    };
+    const HOURLY = "１時間地震回数";
+    const rows: NonNullable<TransientCandidate["body"]>["counts"][number][] = [];
+    let others = 0;
+    if (transientType === "VXSE60")
+      for (const item of children(children(content, "EarthquakeCount")[0] ?? null, "Item")) {
+        const type = field(attribute(item, "type"), BOUNDS.name);
+        if (type !== HOURLY) others++;
+        rows.push({ type, startTime: field(text(item, "StartTime"), BOUNDS.countTime), endTime: field(text(item, "EndTime"), BOUNDS.countTime),
+          number: field(text(item, "Number"), BOUNDS.count), feltNumber: field(text(item, "FeltNumber"), BOUNDS.count), condition: field(text(item, "Condition"), BOUNDS.name) });
+      }
+    // P4-QCT-D-COUNT-ROWS=A: 溢れたら 1 時間の行でない行を文書の前から先に取り、残りの枠に 1 時間の行を文書の後ろの側から取る（文書の順のまま）。
+    let counts: NonNullable<TransientCandidate["body"]>["counts"] = rows;
+    if (rows.length > LIMITS.countRows) {
+      truncated = true;
+      let otherSlots = LIMITS.countRows, hourlySkip = rows.length - others - Math.max(LIMITS.countRows - others, 0);
+      counts = rows.filter((row) => row.type === HOURLY ? hourlySkip-- <= 0 : otherSlots-- > 0);
+    }
+    body = { text: words(text(content, "Text"), BOUNDS.text), nextAdvisory: words(text(content, "NextAdvisory"), BOUNDS.nextAdvisory),
+      comment: words(text(children(content, "Comments")[0] ?? null, "FreeFormComment"), BOUNDS.comment), counts };
+  }
+  return finish({ ...shared(), slice: "transient", headType: transientType, family, areas, tags: kept, body });
 }
 
 export {

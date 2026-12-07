@@ -93,10 +93,10 @@ describe("P4-DW-T06 acceptance: the detail parts", () => {
         expect([unit, index.omitted]).toEqual([unit, []]);
         for (const item of index.entries) {
           if (item.part === "item") {
-            // U-N の情報と U-V の解説の本文は項目の ref から開く（P4-DV-AC05 (1)）。U-M の本文の口は P4-QUAKE-COMMENTARY-TEXT-001 が足す。
+            // U-N の情報と U-V の解説の本文は項目の ref から開く（P4-DV-AC05 (1)）。U-M の地震の解説の本文の口は P4-QUAKE-COMMENTARY-TEXT-001 で足した。
             const ref = item.item.ref;
             if (ref?.part !== "text") continue;
-            if (unit !== "U-N" && unit !== "U-V") throw new Error("text ref");
+            if (unit !== "U-N" && unit !== "U-V" && unit !== "U-M") throw new Error("text ref");
             const text = detailOwner(state, { unit, part: "text", id: ref.id, revision: ref.rev });
             expect(text).toMatchObject({ kind: "ok", part: "text", id: ref.id });
             texts++;

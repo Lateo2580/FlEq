@@ -87,6 +87,12 @@ export type TransientFamily = "seismicText" | "earlyWeather" | "climateInfo" | "
 
 export type TransientArea = Readonly<{ code: string; name: string }>;
 
+// 地震回数に関する情報（VXSE60）の Body/EarthquakeCount の Item 1 つ（P4-QCT-AC01 (6)）。欄は Item の type の属性・StartTime・EndTime・Number・
+// FeltNumber・Condition の字のまま（前後の空白だけ除く。時刻と回数を変換しない）。無い・空・子要素を持つ・検査を通らない・長さを越えた欄は null。
+export type EarthquakeCountRow = Readonly<{
+  type: string | null; startTime: string | null; endTime: string | null; number: string | null; feltNumber: string | null; condition: string | null;
+}>;
+
 // subject は weatherExplanation の 6 型が `${operation}/${headType}/${EventID の全体}`（枝番の報は単独の情報、P4-UM-BRANCH-001）、EventID のあるほかの型が `${operation}/${headType}/${EventID の最初の「_」より前}`、VPAW51 は `${operation}/VPAW51/${TargetArea の code}/${Head/Title}`（P3-C13-VPAW51-SUBJECT=A）。
 // active の事実は保存しない（spec:482 の「早期天候・気候・解説の永続 current」は作らない）。保存するのは evidence（受理の証拠だけ）と
 // cancelled で、encode は active を evidence として書く（P3-C13-TRANSIENT-EVIDENCE）。visibleUntil の到来で evidence になる。
@@ -101,6 +107,9 @@ export type TransientCurrent = Common & Readonly<{ family: TransientFamily }> & 
       // 情報タグの Condition を空白で分けた語（weatherExplanation だけ）。
       tags: readonly string[];
       truncated: boolean;
+      // P4-QCT-AC02 (1): 地震の解説（family が seismicText）の本文（Body/Text・NextAdvisory・Comments/FreeFormComment と、VXSE60 の回数の表）。
+      // seismicText の記録だけ object で、ほかの family は null。保存せず（P4-QCT-D-PERSIST=A）、view・表示の変化にも載せない（P4-QCT-AC03）。
+      body: Readonly<{ text: string | null; nextAdvisory: string | null; comment: string | null; counts: readonly EarthquakeCountRow[] }> | null;
       expiryPending?: true; // P3-EF-AC05 (1): 同上（active は保存しないので印は run の中だけ）
       unreadable?: UnreadableMark; // P3-UM-AC01: 同上（active は保存しないので印も run の中だけ）
     }>
@@ -143,7 +152,8 @@ export type LocalBulletinsUnitView = SharedUnitView & Readonly<{
   unit: "U-M";
   tornado: readonly MarkViewed<Extract<TornadoCurrent, Readonly<{ effective: "active" }>>>[];
   heat: readonly MarkViewed<Extract<HeatCurrent, Readonly<{ effective: "active" }>>>[];
-  transient: readonly MarkViewed<Extract<TransientCurrent, Readonly<{ effective: "active" }>>>[];
+  // 本文（body）は載せない。本文は P3-BULLETIN-TEXT-API-001 の U-M の経路で読む（P4-QCT-AC03 (4)）。
+  transient: readonly MarkViewed<Omit<Extract<TransientCurrent, Readonly<{ effective: "active" }>>, "body">>[];
 }>;
 
 export type LocalBulletinsInput =

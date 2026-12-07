@@ -174,8 +174,8 @@ function samePair(candidate: LocalBulletinsCandidate, source: ReportRef): boolea
     && serialNumber(candidate.source.serialRaw) === serialNumber(source.serialRaw) && candidate.infoRank === infoRankOf(source.infoTypeRaw);
 }
 
-// 公開事実（Q-NOTICE.generationTable: title・headline・sighted・areas・activeUntil／targetDate・areaName／tags。重複の判定と見える記録の変化）。editorialOffice は入れない。
-const FACTS = ["effective", "title", "headline", "sighted", "areas", "activeUntil", "targetDate", "areaName", "tags"] as const;
+// 公開事実（Q-NOTICE.generationTable: title・headline・sighted・areas・activeUntil／targetDate・areaName／tags と、地震の解説の本文 body〔P4-QCT-D-FACTS=B、4 欄を 1 キーで比べる〕。重複の判定と見える記録の変化）。editorialOffice は入れない。
+const FACTS = ["effective", "title", "headline", "sighted", "areas", "activeUntil", "targetDate", "areaName", "tags", "body"] as const;
 const read = (record: Rec | null, field: string): unknown => record == null ? null : Object.getOwnPropertyDescriptor(record, field)?.value ?? null;
 function changed(before: Rec | null, value: Rec | null): string[] {
   return FACTS.filter((field) => !isDeepStrictEqual(read(before, field), read(value, field)));
@@ -217,7 +217,7 @@ const heatActive = (base: Base, text: Text, activeUntil: number, targetDate: str
   ({ ...base, retainUntil: retain(base, HEAT_RETAIN), effective: "active", activeUntil, targetDate, ...text, areaName });
 const transientMemory = (base: Base, family: TransientFamily, effective: "evidence" | "cancelled"): PersistedTransientCurrent =>
   ({ ...base, family, retainUntil: retain(base, TRANSIENT_RETAIN[family]), effective });
-const transientActive = (base: Base, family: TransientFamily, text: Text, areas: readonly TransientArea[], tags: readonly string[]): TransientCurrent =>
+const transientActive = (base: Base, family: TransientFamily, text: Text & Pick<TransientCandidate, "body">, areas: readonly TransientArea[], tags: readonly string[]): TransientCurrent =>
   ({ ...base, family, retainUntil: retain(base, TRANSIENT_RETAIN[family]), effective: "active", visibleUntil: retain(base, VISIBLE_TRANSIENT), ...text, areas, tags });
 
 // ---- 通知（questionResolutions[Q-NOTICE]） ----
@@ -306,7 +306,7 @@ function shownOutcome(value: Rec): SubjectOutcome {
   return found;
 }
 function displaySubject(value: Rec): Extract<RuntimeDisplaySubject, Readonly<{ unit: "U-M" }>> {
-  return { unit: "U-M", operation: value.operation, subject: value.subject, office: null, current: visible(value) ? shown(value) : null, subjects: [shownOutcome(value)] };
+  return { unit: "U-M", operation: value.operation, subject: value.subject, office: null, current: visible(value) ? "family" in value ? transientView(value) : shown(value) : null, subjects: [shownOutcome(value)] };
 }
 
 // ---- 受信（P3-C13-PARAMETERS.adoptionOutcome の順。一入力の変更は一回の参照交換で確定する、I-U-M.subjects） ----
@@ -385,7 +385,7 @@ const transientLane: Lane<TransientCurrent, TransientCandidate> = {
     const base = { subject: candidate.subject, operation: candidate.operation, source: candidate.source };
     if (candidate.cancelled) return { record: transientMemory(base, candidate.family, "cancelled"), late: false };
     if (candidate.reportDateTimeMs + VISIBLE_TRANSIENT <= now) return { record: transientMemory(base, candidate.family, "evidence"), late: true };
-    return { record: transientActive(base, candidate.family, textOf(candidate), candidate.areas, candidate.tags), late: false };
+    return { record: transientActive(base, candidate.family, { ...textOf(candidate), body: candidate.body }, candidate.areas, candidate.tags), late: false };
   },
   expire: (item) => transientMemory(baseOf(item), item.family, "evidence"),
   expireIsPersisted: false,
@@ -723,7 +723,7 @@ function toLocalBulletinsView(state: State): LocalBulletinsUnitView {
   return { unit: "U-M", semanticRevision: subjects.map((item) => `${item.subject}:${item.source?.reportDateTimeRaw}:`
     + `${item.source?.serialRaw}:${item.source?.infoTypeRaw}`).sort().join("|"),
   contentRevision: String(state.contentRevision), subjects, tornado: tornado.map((item) => shown(item)), heat: heat.map((item) => shown(item)),
-  transient: transient.map((item) => shown(item)) };
+  transient: transient.map(transientView) };
 }
 
 // ---- codec（I-U-M.persisted・I-U-M.decode、唯一の LocalBulletinsUnitCodec。受理と同じ上限を確かめる） ----
@@ -944,3 +944,17 @@ function recoveryChanges(before: State, after: State): LocalBulletinsUnitStep["d
 }
 
 export { generationBytes, localBulletinsUnit, localBulletinsUnitCodec, recoveryChanges, reduceLocalBulletinsUnit, toLocalBulletinsView };
+
+// P4-QCT-AC03: view と表示の変化には地震の解説の本文を載せない（U-V の headingOf の先例）。body を先に外してから印を当てる（shown は印の無い記録を
+// そのまま返すので、逆の順だと body が残る）。同じ記録から同じ object を返す（無いと受信ごとに view の要素が別の object になり、表示差分と要素の byte の数えをやり直す）。
+type ActiveTransient = Extract<TransientCurrent, Readonly<{ effective: "active" }>>;
+const transientViews = new WeakMap<ActiveTransient, LocalBulletinsUnitView["transient"][number]>();
+function transientView(value: ActiveTransient): LocalBulletinsUnitView["transient"][number] {
+  let found = transientViews.get(value);
+  if (found == null) {
+    const { body: _body, ...heading } = value;
+    found = shown(heading);
+    transientViews.set(value, found);
+  }
+  return found;
+}

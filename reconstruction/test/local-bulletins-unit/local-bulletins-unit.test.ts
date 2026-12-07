@@ -1006,3 +1006,88 @@ describe("P4-UM-BRANCH-001 U-M branch reports", () => {
     expect(localBulletinsUnitCodec.decode(payload(`${first.subject}_202501010000`)).kind).toBe("invalid");
   });
 });
+
+// P4-QUAKE-COMMENTARY-TEXT-001 の unit 試験（T01・T02・T06、P4-QCT-D-TESTFILE=A）。
+describe("P4-QUAKE-COMMENTARY-TEXT-001: the body of the earthquake commentary in U-M", () => {
+  const QUAKE = "74_02_04_200512_VXSE56", COUNT = "32-35_03_01_100514_VXSE60", VOLCANIC = "selected_xml/42_01_01_100514_VZSE40";
+  const bodyText = (name: string, transform = (xml: string) => xml) => /<Body[^>]*>\s*<Text>([\s\S]*?)<\/Text>/.exec(transform(fixtureXml(name)))![1].trim();
+  const element = (name: string, tag: string) => new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`).exec(fixtureXml(name))![1].trim();
+  const activeOf = (state: LocalBulletinsUnitState) => {
+    const found = state.transient[0];
+    if (found?.effective !== "active") throw new Error("no active record");
+    return found;
+  };
+  const countBlock = /<EarthquakeCount>[\s\S]*<\/EarthquakeCount>/.exec(fixtureXml(COUNT))![0];
+  const withCounts = (xml: string) => xml.replace(/(<Body[^>]*>)/, `$1${countBlock}`);
+
+  it("P4-QCT-T01 acceptance / P4-QCT-AC01・AC02・AC08: reads the three fields and the count table into the active record, as the telegram has them", () => {
+    const quake = activeOf(send(emptyState(), QUAKE).state);
+    expect(quake.body).toEqual({ text: bodyText(QUAKE), nextAdvisory: null, comment: null, counts: [] });
+    expect(quake.body?.text).toHaveLength(2_460);
+    expect(quake.body?.text).toMatch(/\n[\s\S]*　/);
+    const counted = activeOf(send(emptyState(), COUNT).state);
+    expect(counted.truncated).toBe(false);
+    expect(counted.body?.text).toBeNull();
+    expect(counted.body?.nextAdvisory).toBe(element(COUNT, "NextAdvisory"));
+    expect(counted.body?.nextAdvisory).toHaveLength(33);
+    expect(counted.body?.comment).toBe(element(COUNT, "FreeFormComment"));
+    expect(counted.body?.comment).toHaveLength(120);
+    const items = [...countBlock.matchAll(/<Item type="([^"]*)">\s*<StartTime>([^<]*)<\/StartTime>\s*<EndTime>([^<]*)<\/EndTime>\s*<Number>([^<]*)<\/Number>\s*<FeltNumber>([^<]*)<\/FeltNumber>/g)]
+      .map(([, type, startTime, endTime, number, feltNumber]) => ({ type, startTime, endTime, number, feltNumber, condition: null }));
+    expect(items).toHaveLength(5);
+    expect(counted.body?.counts).toEqual(items);
+    expect(counted.body?.counts[0]).toEqual({ type: "地震回数", startTime: "2008-08-24T15:00:00+09:00", endTime: "2008-08-25T09:00:00+09:00", number: "1587", feltNumber: "1", condition: null });
+    const volcanic = activeOf(send(emptyState(), VOLCANIC).state);
+    expect([volcanic.body?.text?.length, volcanic.body?.counts]).toEqual([369, []]);
+    // 表を読むのは VXSE60 だけ（P4-QCT-AC01 (1)(3)(6) (e)）。
+    for (const name of [QUAKE, VOLCANIC]) {
+      const copied = activeOf(send(emptyState(), name, withCounts).state);
+      expect([name, copied.body?.counts, copied.truncated]).toEqual([name, [], activeOf(send(emptyState(), name).state).truncated]);
+    }
+    for (const name of ["32-35_09_02_220316_VXSE56", "32-35_10_02_220510_VXSE60", "selected_xml/42_03_01_220402_VZSE40"]) {
+      const record = send(emptyState(), name).state.transient[0];
+      expect([name, record.effective, "body" in record]).toEqual([name, "cancelled", false]);
+    }
+    expect(activeOf(send(emptyState(), "83_01_01_250630_VPZJ51").state).body).toBeNull();
+    const encoded = localBulletinsUnitCodec.encode(send(send(emptyState(), QUAKE).state, COUNT).state), saved = JSON.stringify(encoded);
+    expect([encoded.transient.some((item) => "body" in item), saved.includes("巨大地震警戒"), saved.includes("伊豆半島東方沖"), saved.includes("1587")]).toEqual([false, false, false, false]);
+  });
+
+  it("P4-QCT-T02 acceptance / P4-QCT-AC03: the view and the display change carry no body, and the same record gives the same object", () => {
+    const step = send(emptyState(), QUAKE);
+    const view = toLocalBulletinsView(step.state);
+    expect(view.transient).toHaveLength(1);
+    expect("body" in view.transient[0]).toBe(false);
+    expect(toLocalBulletinsView(step.state).transient[0]).toBe(view.transient[0]);
+    const current = step.displayChanges[0]?.after?.current;
+    expect(current != null && !("body" in current)).toBe(true);
+    // 印の無い記録（shown が引数をそのまま返す経路）でも body が無い。
+    const plain: LocalBulletinsUnitState = { ...step.state, transient: step.state.transient.map(({ notice: _notice, ...rest }) => rest) };
+    expect(plain.transient[0].notice).toBeUndefined();
+    const shownPlain = toLocalBulletinsView(plain).transient[0];
+    expect(["body" in shownPlain, shownPlain.headline]).toEqual([false, activeOf(step.state).headline]);
+  });
+
+  it("P4-QCT-T06 contractBoundary / P4-QCT-AC02 (5)・AC06 (1): a later version with only a new body notifies, the same version with a new body is held", () => {
+    const first = send(emptyState(), QUAKE).state;
+    const rewrite = (xml: string) => xml.replace(/(<Body[^>]*>\s*<Text>)/, "$1追記。");
+    // (a) Control/DateTime を進めて Body/Text だけを変えた報。
+    const later = send(first, QUAKE, compose(control("2020-05-12T16:29:00+09:00"), rewrite));
+    expect(later.decisions[0]).toMatchObject({ decision: "changed", change: "semantic" });
+    expect(later.intents.length).toBeGreaterThan(0);
+    expect(later.outcomes[0]).toMatchObject({ kind: "accepted", subjects: [{ changedFields: ["body"] }] });
+    expect(activeOf(later.state).body?.text).toBe(bodyText(QUAKE, rewrite));
+    // (b) 同じ版・同じ InfoType で Body/Text だけ違う報は held（先着を保ち、印と WARN）。
+    const held = send(first, QUAKE, rewrite);
+    expect(held.decisions[0]).toMatchObject({ decision: "unchanged", reason: "stale" });
+    expect(held.diagnostics.map((item) => item.reason)).toContain("localBulletinsRevisionConflict");
+    expect(held.intents).toEqual([]);
+    expect(activeOf(held.state).body?.text).toBe(bodyText(QUAKE));
+    expect(activeOf(held.state).unconfirmed).toBeDefined();
+    // (c) counts だけ違う VXSE60 の新しい版も通知を作る。
+    const counted = send(emptyState(), COUNT).state;
+    const recount = send(counted, COUNT, compose(control("2008-08-26T12:01:00+09:00"), (xml) => xml.replace("<Number>47</Number>", "<Number>48</Number>")));
+    expect(recount.intents.length).toBeGreaterThan(0);
+    expect(recount.outcomes[0]).toMatchObject({ subjects: [{ changedFields: ["body"] }] });
+  });
+});

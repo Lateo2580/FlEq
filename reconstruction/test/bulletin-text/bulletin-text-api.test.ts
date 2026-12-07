@@ -18,6 +18,9 @@ import { envelope, harnessedRoot, manualAdapter, startHarness, submit } from "..
 import type { Harness } from "../execution-split/owner-harness";
 import * as nankai from "../nankai-unit/nankai-fixture";
 import * as volcano from "../volcano-unit/volcano-fixture";
+import type { LocalBulletinsUnitState } from "../../contracts/p3-local-bulletins-unit.types";
+import { localBulletinsUnitCodec, reduceLocalBulletinsUnit, toLocalBulletinsView } from "../../src/units/local-bulletins/local-bulletins-unit";
+import * as bulletins from "../local-bulletins-unit/local-bulletins-fixture";
 
 const STREAM = "00000000-0000-4000-8000-000000000000";
 const healthy = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null } as const;
@@ -299,5 +302,184 @@ describe("P3-BT-T05 contractBoundary (AC04, RES-01, RES-05, RES-07): the largest
     const result = await fetchText(started.port, path);
     expect(result.status).toBe(409);
     expect(Buffer.byteLength(JSON.stringify({ ...JSON.parse(result.body), streamId: "s".repeat(64) }))).toBeLessThanOrEqual(534);
+  });
+});
+
+// P4-QUAKE-COMMENTARY-TEXT-001 の試験（T03〜T05、P4-QCT-D-TESTFILE=A）。地震の解説（U-M の seismicText）の本文。
+const QUAKE = "74_02_04_200512_VXSE56", COUNT = "32-35_03_01_100514_VXSE60", QUAKE_ID = "normal/VXSE56/20200512162800";
+const askQuake = (state: LocalBulletinsUnitState, id: string, revision: string) =>
+  detailOwner({ ...emptyOwner(), units: { ...emptyOwner().units, "U-M": state } }, { unit: "U-M", part: "text", id, revision });
+const activeQuake = (state: LocalBulletinsUnitState) => {
+  const found = state.transient.find((item) => item.family === "seismicText");
+  if (found?.effective !== "active" || found.body == null) throw new Error("no active commentary");
+  return { ...found, body: found.body };
+};
+const quakeBody = (name: string) => /<Body[^>]*>\s*<Text>([\s\S]*?)<\/Text>/.exec(bulletins.fixtureXml(name))![1].trim();
+// 見出しが view にある記録と ok の答えが同じ範囲になることを、記録ごとに確かめる（P4-QCT-AC05 (5)）。
+function expectQuakeParity(state: LocalBulletinsUnitState): void {
+  const shown = new Set(toLocalBulletinsView(state).transient.map((item) => item.subject));
+  for (const item of state.transient) expect(askQuake(state, item.subject, revisionOf(item.source)).kind === "ok").toBe(shown.has(item.subject));
+}
+
+describe("P4-QCT-T03 acceptance (AC04, AC05): the commentary text through the index ref, the HTTP path and the root", () => {
+  it("(a) the U-M index item carries the text ref, and the ref opens the text and the counts", () => {
+    const state = bulletins.send(bulletins.emptyState(), QUAKE).state, record = activeQuake(state);
+    const owner = { ...emptyOwner(), units: { ...emptyOwner().units, "U-M": state } };
+    const index = detailOwner(owner, { unit: "U-M", part: "index", revision: String(state.contentRevision), page: 0 });
+    if (index.kind !== "ok" || index.part !== "index" || !("entries" in index)) throw new Error("U-M index");
+    const refs = index.entries.flatMap((entry) => "part" in entry && entry.part === "item" ? [entry.item.ref] : []);
+    expect(refs).toEqual([{ part: "text", id: QUAKE_ID, rev: revisionOf(record.source) }]);
+    expect(askQuake(state, refs[0]!.id, refs[0]!.rev)).toEqual({ kind: "ok", part: "text", id: QUAKE_ID, revision: revisionOf(record.source),
+      text: quakeBody(QUAKE), nextAdvisory: null, comment: null, counts: [] });
+    const counted = bulletins.send(bulletins.emptyState(), COUNT).state, row = activeQuake(counted);
+    const answer = askQuake(counted, row.subject, revisionOf(row.source));
+    expect(answer).toMatchObject({ kind: "ok", counts: row.body.counts });
+    expect(answer.kind === "ok" && "counts" in answer ? answer.counts.length : 0).toBe(5);
+  });
+  it("(b) the U-M path decodes the subject and passes U-M, and only the U-M path takes the three types", async () => {
+    const id = "normal/VXSE56/地震+%a/b", revision = JSON.stringify(["input-1", "2020-05-12T16:28:00+09:00", "2020-05-12T07:28:34Z"]);
+    const ok: BulletinTextResponse = { kind: "ok", part: "text", id, revision, text: "本文", nextAdvisory: null, comment: null, counts: [] };
+    const port = fake(ok), started = await server(port.detail);
+    const good = { streamId: STREAM, part: "text", id, revision };
+    const result = await fetchText(started.port, textPath("U-M", good));
+    expect([result.status, JSON.parse(result.body)]).toEqual([200, { streamId: STREAM, ...ok }]);
+    expect(port.seen).toEqual([{ streamId: STREAM, detail: { unit: "U-M", part: "text", id, revision } }]);
+    const bad = [textPath("U-M", { ...good, id: "normal/VXSE56/2020_1" }), textPath("U-M", { ...good, id: `normal/VXSE56/${"地".repeat(65)}` }),
+      textPath("U-M", { ...good, id: "normal/VPZJ51/20250630" }), textPath("U-M", { ...good, id: "normal/VYSE50/abc" }),
+      textPath("U-V", { ...good, id: QUAKE_ID }), textPath("U-N", { ...good, id: QUAKE_ID })];
+    for (const path of bad) {
+      const refused = await fetchText(started.port, path);
+      expect([path, refused.status, JSON.parse(refused.body)]).toEqual([path, 400, { kind: "error", reason: "invalidRequest", revision: null }]);
+    }
+    expect(port.seen).toHaveLength(1);
+    expect((await fetchText(started.port, textPath("U-M", { ...good, id: `normal/VXSE60/${"地".repeat(64)}` }))).status).toBe(200);
+  });
+  it("(c) the real root holds the request while deferred owes an input reply, then answers with the text", async () => {
+    const path = mkdtempSync(join(tmpdir(), "fleq-qct-"));
+    directories.push(path);
+    const at = { wallTimeMs: Date.parse("2020-05-12T16:29:00+09:00"), monotonicMs: 1 };
+    const published: DisplaySnapshot[] = [];
+    const h = harnessedRoot({ appName: "fleq-p2", legacyAppName: "fleq", stateDirectory: join(path, "state"),
+      legacyStateDirectory: join(path, "old"), diagnosticDirectory: join(path, "diagnostics") }, linkedUnitCodecs,
+    { clock: () => at, notificationAdapter: manualAdapter().adapter, display: { publish: (snapshot) => { published.push(snapshot); } } });
+    harnesses.push(h);
+    await startHarness(h, "qct", at);
+    let sequence = 0;
+    const input = (name: string, headType: string) => envelope("qct", headType, `${name}-${++sequence}`, Buffer.from(bulletins.fixtureXml(name)), at, sequence);
+    await submit(h, input(QUAKE, "VXSE56"));
+    const snapshot = published.at(-1)!, domain = snapshot.current.localBulletins;
+    if (domain.delivery !== "full") throw new Error("the local bulletins domain is not full");
+    const item = domain.view.transient[0];
+    const sentTo = (place: string) => h.sent.filter((value) => value.place === place && value.request.kind === "detail").length;
+    const release = h.hold((place, reply) => place === "deferred" && reply.kind === "inputDone");
+    await submit(h, input("83_01_01_250630_VPZJ51", "VPZJ51"));
+    const waiting = h.root.requestDetail({ streamId: snapshot.streamId, detail: { unit: "U-M", part: "text", id: item.subject, revision: revisionOf(item.source) } });
+    await h.settle();
+    expect(sentTo("deferred")).toBe(0);
+    release();
+    h.release();
+    await h.settle();
+    expect(sentTo("deferred")).toBe(1);
+    expect(await waiting.response).toMatchObject({ kind: "ok", part: "text", id: QUAKE_ID, text: quakeBody(QUAKE), counts: [] });
+    waiting.done();
+  });
+});
+
+describe("P4-QCT-T04 contractBoundary (AC06): the version and the visibility of the commentary text", () => {
+  it("answers only while the heading is on the view", () => {
+    const first = bulletins.send(bulletins.emptyState(), QUAKE).state, oldRevision = revisionOf(activeQuake(first).source);
+    // (1) Control/DateTime の進んだ報で置き換わる。
+    const later = bulletins.send(first, QUAKE, bulletins.control("2020-05-12T16:29:00+09:00")).state, current = revisionOf(activeQuake(later).source);
+    expect(current).not.toBe(oldRevision);
+    expect(askQuake(later, QUAKE_ID, oldRevision)).toEqual({ kind: "error", reason: "versionChanged", revision: current });
+    expect(askQuake(later, QUAKE_ID, current)).toMatchObject({ kind: "ok", text: quakeBody(QUAKE) });
+    // (2) 同じ EventID の取消（Control/DateTime を進める）。
+    const cancelled = bulletins.send(later, QUAKE, bulletins.compose(bulletins.infoType("取消"), bulletins.control("2020-05-12T16:30:00+09:00"))).state;
+    expect(cancelled.transient[0].effective).toBe("cancelled");
+    expect(askQuake(cancelled, QUAKE_ID, current)).toEqual(GONE);
+    // (3) 見える期限（ReportDateTime ＋ 3 時間）の後: verified は evidence、unverified は保留の印（本文は state に残るが答えない）。
+    const due = activeQuake(later).visibleUntil;
+    const expired = bulletins.tick(later, due).state;
+    expect(expired.transient[0].effective).toBe("evidence");
+    expect(askQuake(expired, QUAKE_ID, current)).toEqual(GONE);
+    const pending = reduceLocalBulletinsUnit(later, { kind: "deadline", clock: bulletins.clock(due), basis: "unverified" }).state;
+    expect(pending.transient[0]).toMatchObject({ effective: "active", expiryPending: true, body: { text: quakeBody(QUAKE) } });
+    expect(askQuake(pending, QUAKE_ID, current)).toEqual(GONE);
+    // (4) codec の往復の後は evidence。
+    const decoded = localBulletinsUnitCodec.decode(JSON.parse(JSON.stringify(localBulletinsUnitCodec.encode(later))) as JsonValue);
+    if (decoded.kind !== "restored") throw new Error(decoded.reason);
+    expect(askQuake(decoded.state, QUAKE_ID, current)).toEqual(GONE);
+    for (const state of [first, later, cancelled, expired, pending, decoded.state]) expectQuakeParity(state);
+  });
+});
+
+describe("P4-QCT-T05 contractBoundary (AC01, AC07, AC08): the bounds of the text and the count table", () => {
+  const item = (type: string, number: string, extra = "") => `<Item type="${type}"><StartTime>2008-08-25T09:00:00+09:00</StartTime>`
+    + `<EndTime>2008-08-25T10:00:00+09:00</EndTime><Number>${number}</Number><FeltNumber>0</FeltNumber>${extra}</Item>`;
+  const items = (body: string) => (xml: string) => xml.replace(/<EarthquakeCount>[\s\S]*<\/EarthquakeCount>/, `<EarthquakeCount>${body}</EarthquakeCount>`);
+  const NONE = { type: null, startTime: null, endTime: null, number: null, feltNumber: null, condition: null };
+  // 状態と detailOwner の ok の答えの両方で回数の表を照らす。
+  const countsOf = (transform: (xml: string) => string) => {
+    const state = bulletins.send(bulletins.emptyState(), COUNT, transform).state, record = activeQuake(state);
+    const answer = askQuake(state, record.subject, revisionOf(record.source));
+    expect(answer).toMatchObject({ kind: "ok", counts: record.body.counts });
+    return { counts: record.body.counts, truncated: record.truncated };
+  };
+  const original = countsOf((xml) => xml).counts;
+
+  it("(a) cuts the text at 4,096 units and marks the heading", () => {
+    const long = "漢\"\\\n字".repeat(820).slice(0, 4_097);
+    const state = bulletins.send(bulletins.emptyState(), QUAKE, (xml) => xml.replace(/(<Body[^>]*>\s*<Text>)[\s\S]*?(<\/Text>)/, (_all, open: string, close: string) => open + long + close)).state;
+    const record = activeQuake(state);
+    expect([record.body.text, record.truncated]).toEqual([long.slice(0, 4_096), true]);
+  });
+  it("(b) keeps 32 rows in the ruled order and nulls the fields that fail the checks", () => {
+    // ① 1 時間の行の後ろの 30 行を残す。Number は字のまま（+0035）。
+    const hourly = Array.from({ length: 40 }, (_, index) => item("１時間地震回数", index + 1 === 35 ? "+0035" : String(index + 1)));
+    const first = countsOf(items([item("地震回数", "a"), ...hourly, item("累積地震回数", "z")].join("")));
+    expect([first.counts.map((row) => row.number), first.truncated]).toEqual([["a", ...Array.from({ length: 30 }, (_, index) => index + 11 === 35 ? "+0035" : String(index + 11)), "z"], true]);
+    // ② 優先の行だけで溢れたら前の 32 行（全欄 null の行も残す）。
+    const plain = Array.from({ length: 32 }, (_, index) => item("地震回数", String(index + 1)));
+    const second = countsOf(items(["<Item/>", ...plain.slice(0, 10), item("１時間地震回数", "h1"), item("１時間地震回数", "h2"), ...plain.slice(10)].join("")));
+    expect([second.counts[0], second.counts.slice(1).map((row) => row.number), second.truncated])
+      .toEqual([NONE, Array.from({ length: 31 }, (_, index) => String(index + 1)), true]);
+    // ③ 1 か所だけ検査に落ちる欄はその欄だけ null で、行は残り truncated。
+    const broken: readonly [(xml: string) => string, keyof typeof NONE][] = [
+      [(xml) => xml.replace("<Number>1587</Number>", `<Number>${"1".repeat(17)}</Number>`), "number"],
+      [(xml) => xml.replace("<FeltNumber>1</FeltNumber>", "<FeltNumber>1&#x9;2</FeltNumber>"), "feltNumber"],
+      [(xml) => xml.replace("<Item type=\"地震回数\">", `<Item type="${"あ".repeat(25)}">`), "type"],
+      [(xml) => xml.replace("</FeltNumber>", `</FeltNumber><Condition>${"あ".repeat(25)}</Condition>`), "condition"],
+      [(xml) => xml.replace("</FeltNumber>", "</FeltNumber><Condition>1&#x9;2</Condition>"), "condition"]];
+    for (const [transform, field] of broken) {
+      const found = countsOf(transform);
+      expect([field, found.counts, found.truncated]).toEqual([field, [{ ...original[0], [field]: null }, ...original.slice(1)], true]);
+    }
+    // ④ 欄の無い Item は全欄 null の 1 行で、truncated を立てない。
+    expect(countsOf(items("<Item/>"))).toEqual({ counts: [NONE], truncated: false });
+    // ⑤ 24 単位の Condition は前後の空白を除いた字のまま。
+    const condition = "あ".repeat(24);
+    expect(countsOf((xml) => xml.replace("</FeltNumber>", `</FeltNumber><Condition>  ${condition}  </Condition>`)))
+      .toEqual({ counts: [{ ...original[0], condition }, ...original.slice(1)], truncated: false });
+    // ⑥ 空と子要素の Condition は null で、truncated を立てない。
+    for (const value of ["<Condition>  </Condition>", "<Condition><X>a</X></Condition>"])
+      expect(countsOf((xml) => xml.replace("</FeltNumber>", `</FeltNumber>${value}`))).toEqual({ counts: original, truncated: false });
+  });
+  it("(c) the largest answer fits in 65,536 bytes and keeps its characters", async () => {
+    const wide = (count: number) => "あ".repeat(count);
+    const rows = Array.from({ length: 32 }, () => `<Item type="${wide(24)}"><StartTime>${wide(40)}</StartTime><EndTime>${wide(40)}</EndTime>`
+      + `<Number>${wide(16)}</Number><FeltNumber>${wide(16)}</FeltNumber><Condition>${wide(24)}</Condition></Item>`).join("");
+    const state = bulletins.send(bulletins.emptyState(), COUNT, bulletins.compose(items(rows), bulletins.eventId(wide(64)),
+      (xml) => xml.replace(/<NextAdvisory>[^<]*<\/NextAdvisory>/, `<NextAdvisory>${wide(512)}</NextAdvisory>`)
+        .replace(/<FreeFormComment>[\s\S]*?<\/FreeFormComment>/, `<FreeFormComment>${wide(1_024)}</FreeFormComment>`)
+        .replace(/(<Body[^>]*>)/, `$1<Text>${wide(4_096)}</Text>`))).state;
+    const record = activeQuake(state);
+    expect([record.subject, record.truncated, record.body.counts.length]).toEqual([`normal/VXSE60/${wide(64)}`, false, 32]);
+    const answer = askQuake(state, record.subject, revisionOf(record.source));
+    expect(answer).toMatchObject({ kind: "ok", text: wide(4_096), nextAdvisory: wide(512), comment: wide(1_024) });
+    const started = await server(() => ({ response: Promise.resolve(answer), done: () => {} }));
+    const result = await fetchText(started.port, textPath("U-M", { streamId: "s".repeat(64), part: "text", id: record.subject, revision: revisionOf(record.source) }));
+    expect(result.status).toBe(200);
+    expect(Buffer.byteLength(result.body)).toBeLessThanOrEqual(65_536);
+    expect(JSON.parse(result.body)).toEqual({ streamId: "s".repeat(64), ...answer });
   });
 });

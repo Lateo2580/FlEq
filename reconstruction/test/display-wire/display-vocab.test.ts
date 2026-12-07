@@ -397,7 +397,7 @@ describe("P4-DV-T04 acceptance: the index of the seven domains reaches every ite
         expect(entries.map((entry) => entry.item)).toEqual(elementsOf(view).map((element) => itemsOf(snapshot, unit).find((item) => item.id === expectedIds(element).id)));
         expect(entries.map((entry) => [entry.id, entry.revision])).toEqual(elementsOf(view).map((element) => [expectedIds(element).id, expectedIds(element).rev]));
         for (const entry of entries) if (entry.item.ref?.part === "text") {
-          expect(detailOwner(owner, { unit: unit === "U-N" ? "U-N" : "U-V", part: "text", id: entry.item.ref.id, revision: entry.item.ref.rev })).toMatchObject({ kind: "ok", part: "text" });
+          expect(detailOwner(owner, { unit: unit === "U-N" || unit === "U-M" ? unit : "U-V", part: "text", id: entry.item.ref.id, revision: entry.item.ref.rev })).toMatchObject({ kind: "ok", part: "text" });
           checked++;
         }
       }

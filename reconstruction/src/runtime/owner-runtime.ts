@@ -736,7 +736,7 @@ function noticed<K extends RuntimeUnitId>(units: UnitTable, unit: K, at: Recover
 // P3-UFP-AC06: owner の state から U-F の詳細の 1 ページを作る。U-F の関数を直接呼ぶ（Q-UFP-DETAIL-PATH）。
 function detailOwner(state: OwnerState, request: WeatherTimeseriesDetailRequest | WeatherCurrentDetailRequest | BulletinTextRequest | WireDetailRequest): WeatherTimeseriesDetailResponse | WeatherCurrentDetailResponse | BulletinTextResponse | WireDetailResponse { if (isWireDetail(request)) return wireDetail(state, request); // P4-DW-AC08: 新しい part は先に分ける
   // P3-UWC-AC07 (3): U-W の要求（unit で判別）は U-W の関数へ。どちらも state も期限も動かさない。
-  if ("unit" in request && request.unit !== "U-W") return bulletinText(request.unit === "U-V" ? state.units["U-V"]?.bulletins : state.units["U-N"]?.information, request);
+  if ("unit" in request && request.unit !== "U-W") return request.unit === "U-M" ? quakeText(state.units["U-M"]?.transient, request) : bulletinText(request.unit === "U-V" ? state.units["U-V"]?.bulletins : state.units["U-N"]?.information, request);
   if ("unit" in request) { const unit = state.units["U-W"]; return unit == null ? { kind: "error", reason: "unavailable", revision: null } : weatherCurrentDetail(unit, request, { contentRevision: String(unit.contentRevision) }); }
   const unit = state.units["U-F"]; return unit == null ? { kind: "error", reason: "unavailable", revision: null } : weatherTimeseriesDetail(unit, request, { contentRevision: String(unit.contentRevision) });
 }
@@ -934,7 +934,7 @@ function wireElements(state: OwnerState, unit: VocabUnit): readonly WireElement[
       return [...value.tornado.flatMap((item) => item.effective === "active" && item.expiryPending !== true ? [of({ k: "localBulletins.tornado", value: shown(item) }, item, item.operation, item.subject)] : []),
         ...value.heat.flatMap((item) => item.effective === "active" && item.expiryPending !== true ? [of({ k: "localBulletins.heat", value: shown(item) }, item, item.operation, item.subject)] : []),
         ...value.transient.flatMap((item) => item.effective === "active" && item.expiryPending !== true
-          ? [of({ k: "localBulletins.transient", value: shown(item) }, item, item.operation, item.subject)] : [])]; }
+          ? [of({ k: "localBulletins.transient", value: transientHeading(item) }, item, item.operation, item.subject)] : [])]; }
     case "U-Y": { const value = units["U-Y"]; if (value == null) return null;
       return [...value.analysis.flatMap((item) => item.effective === "active" && item.expiryPending !== true ? [of({ k: "typhoon.analysis", value: shown(item) }, item, item.operation, item.subject)] : []),
         ...value.probability.flatMap((item) => item.effective === "active" && item.expiryPending !== true
@@ -1127,4 +1127,23 @@ function lossDetail(state: OwnerState, request: Extract<WireDetailRequest, { par
   if (state.units[request.unit] == null) return wireUnavailable;
   const rows = state.losses[request.unit] ?? EMPTY, revision = wireSha(rows);
   return revision === request.revision ? { kind: "ok", part: "losses", unit: request.unit, revision, rows } : wireChanged(revision);
+}
+
+// ---- P4-QUAKE-COMMENTARY-TEXT-001: 地震の解説（U-M の seismicText）の本文 ----
+type WireTransient = WireUnitStates["U-M"]["transient"][number];
+// P4-QCT-AC03 (5): unit の transientView と同じ形（body を外してから印を当てる。同じキーの順で、項目の rev が snapshot の項目の rev と同じになる）。
+function transientHeading(value: Extract<WireTransient, Readonly<{ effective: "active" }>>) {
+  const { body: _body, ...heading } = value;
+  return shown(heading);
+}
+// P4-QCT-AC05 (4): 見出しが view に載っている地震の解説の記録の本文だけを答える。探索は transient の 1 回の線形の探索で、本文を直列化しない（P4-QCT-AC07 (2)）。
+function quakeText(records: readonly WireTransient[] | undefined, request: BulletinTextRequest): BulletinTextResponse {
+  if (records == null) return { kind: "error", reason: "unavailable", revision: null };
+  const record = records.find((item) => item.subject === request.id);
+  if (record == null || record.family !== "seismicText" || record.effective !== "active" || record.expiryPending === true || record.body == null)
+    return { kind: "error", reason: "versionChanged", revision: null };
+  const { inputId, reportDateTimeRaw, controlDateTimeRaw } = record.source, revision = JSON.stringify([inputId, reportDateTimeRaw, controlDateTimeRaw]);
+  if (revision !== request.revision) return { kind: "error", reason: "versionChanged", revision };
+  const { text, nextAdvisory, comment, counts } = record.body;
+  return { kind: "ok", part: "text", id: record.subject, revision, text, nextAdvisory, comment, counts };
 }

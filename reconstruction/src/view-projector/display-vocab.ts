@@ -263,7 +263,7 @@ function vocabItem(source: VocabSource, ids: Ids, detail: boolean): VocabItem {
     }
     case "localBulletins.transient": {
       const v = source.value;
-      const item: VocabItemOf<"localBulletins.transient"> = { ...head(ids, v, v.title, cut), k: source.k,
+      const item: VocabItemOf<"localBulletins.transient"> = { ...head(ids, v, v.title, cut, v.family === "seismicText" ? textRef(v) : null), k: source.k, // P4-QCT-AC04: 地震の解説だけ本文の参照を持つ
         facts: [...sourceFacts(v.source, cut), f("family", v.family), f("retainUntil", v.retainUntil), f("visibleUntil", v.visibleUntil),
           f("editorialOffice", v.editorialOffice), f("truncated", v.truncated)],
         lists: [list<"areas">("areas", v.areas.map((area) => [area.code, area.name])), codes("tags", v.tags), ...markList("unreadable", v.unreadableView)],

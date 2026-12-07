@@ -293,9 +293,9 @@ function parseWeatherDetail(url: string): Readonly<{ streamId: string; detail: W
   return null;
 }
 
-// P3-BT-AC01: 火山の解説と南海トラフの情報の本文の経路。答えと期限は serveDetail のまま。id は view の subject で、unit と family の組は owner の探索が決める。
-const BULLETIN_TEXT_UNITS: ReadonlyMap<string, BulletinTextRequest["unit"]> = new Map([["/api/display/domains/U-V/detail", "U-V"], ["/api/display/domains/U-N/detail", "U-N"]]);
-const BULLETIN_SUBJECT = /^(?:normal|training|test)\/(?:VFVO51|VFVO60|VZVO40|VYSE50|VYSE51|VYSE52|VYSE60)\/[\x21\x23-\x2e\x30-\x5b\x5d-\x7e]{1,64}$/;
+// P3-BT-AC01: 火山の解説と南海トラフの情報と地震の解説（U-M、P4-QCT-AC05 (2)）の本文の経路。答えと期限は serveDetail のまま。id は view の subject で、unit と family の組は owner の探索が決める。
+const BULLETIN_TEXT_UNITS: ReadonlyMap<string, BulletinTextRequest["unit"]> = new Map([["/api/display/domains/U-V/detail", "U-V"], ["/api/display/domains/U-N/detail", "U-N"], ["/api/display/domains/U-M/detail", "U-M"]]);
+const BULLETIN_SUBJECT = /^(?:normal|training|test)\/(?:VFVO51|VFVO60|VZVO40|VYSE50|VYSE51|VYSE52|VYSE60)\/[\x21\x23-\x2e\x30-\x5b\x5d-\x7e]{1,64}$/, QUAKE_TEXT_SUBJECT = /^(?:normal|training|test)\/(?:VXSE56|VXSE60|VZSE40)\/(?=[\s\S]{1,64}$)(?:[^_\u0000-\u001f\u007f\ud800-\udfff]|[\ud800-\udbff][\udc00-\udfff])+$/; // U-M の series は local-bulletins.ts の validSeries と同じ字の規則（UTF-16 の 64 単位まで、「_」・制御文字・孤立サロゲートを含まない）
 // revision は view の source の inputId・reportDateTimeRaw・controlDateTimeRaw の JSON 配列（P3-BT-D-KEY）。一致は owner が見るので、ここは形だけ確かめる。
 function bulletinRevision(raw: string): boolean {
   let value: unknown;
@@ -308,7 +308,7 @@ function parseBulletinText(url: string, unit: BulletinTextRequest["unit"]): Read
   const query = detailQuery(url);
   if (query == null) return null;
   const streamId = query.one("streamId"), part = query.one("part"), id = query.one("id"), revision = query.one("revision");
-  if (streamId == null || !/^[\w-]{1,64}$/.test(streamId) || part !== "text" || id == null || !BULLETIN_SUBJECT.test(id) || revision == null || !bulletinRevision(revision)) return null;
+  if (streamId == null || !/^[\w-]{1,64}$/.test(streamId) || part !== "text" || id == null || !(unit === "U-M" ? QUAKE_TEXT_SUBJECT : BULLETIN_SUBJECT).test(id) || revision == null || !bulletinRevision(revision)) return null;
   return { streamId, detail: { unit, part, id, revision } };
 }
 
