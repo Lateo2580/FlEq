@@ -314,7 +314,7 @@ const activeQuake = (state: LocalBulletinsUnitState) => {
   if (found?.effective !== "active" || found.body == null) throw new Error("no active commentary");
   return { ...found, body: found.body };
 };
-const quakeBody = (name: string) => /<Body[^>]*>\s*<Text>([\s\S]*?)<\/Text>/.exec(bulletins.fixtureXml(name))![1].trim();
+const quakeBody = (name: string, transform = (xml: string) => xml) => /<Body[^>]*>\s*<Text>([\s\S]*?)<\/Text>/.exec(transform(bulletins.fixtureXml(name)))![1].trim();
 // 見出しが view にある記録と ok の答えが同じ範囲になることを、記録ごとに確かめる（P4-QCT-AC05 (5)）。
 function expectQuakeParity(state: LocalBulletinsUnitState): void {
   const shown = new Set(toLocalBulletinsView(state).transient.map((item) => item.subject));
@@ -351,8 +351,17 @@ describe("P4-QCT-T03 acceptance (AC04, AC05): the commentary text through the in
       const refused = await fetchText(started.port, path);
       expect([path, refused.status, JSON.parse(refused.body)]).toEqual([path, 400, { kind: "error", reason: "invalidRequest", revision: null }]);
     }
+    // 不正な UTF-8 の id（置換文字に化ける）は owner へ渡す前に 400。
+    const raw = (encodedId: string) => `/api/display/domains/U-M/detail?streamId=${STREAM}&part=text&id=${encodedId}&revision=${encodeURIComponent(revision)}`;
+    for (const path of [raw("normal%2FVXSE56%2Fa%E3%81"), raw("normal%2FVXSE56%2Fa%ED%A0%80"), raw("normal%2FVXSE56%2Fa%FF")]) {
+      const refused = await fetchText(started.port, path);
+      expect([path, refused.status]).toEqual([path, 400]);
+    }
     expect(port.seen).toHaveLength(1);
-    expect((await fetchText(started.port, textPath("U-M", { ...good, id: `normal/VXSE60/${"地".repeat(64)}` }))).status).toBe(200);
+    // 正しく符号化した置換文字と 3 byte の字の 64 単位は通る。
+    for (const value of ["normal/VXSE56/a\ufffdb", `normal/VXSE60/${"地".repeat(64)}`])
+      expect((await fetchText(started.port, textPath("U-M", { ...good, id: value }))).status).toBe(200);
+    expect(port.seen.at(-2)).toEqual({ streamId: STREAM, detail: { unit: "U-M", part: "text", id: "normal/VXSE56/a\ufffdb", revision } });
   });
   it("(c) the real root holds the request while deferred owes an input reply, then answers with the text", async () => {
     const path = mkdtempSync(join(tmpdir(), "fleq-qct-"));
@@ -388,11 +397,13 @@ describe("P4-QCT-T03 acceptance (AC04, AC05): the commentary text through the in
 describe("P4-QCT-T04 contractBoundary (AC06): the version and the visibility of the commentary text", () => {
   it("answers only while the heading is on the view", () => {
     const first = bulletins.send(bulletins.emptyState(), QUAKE).state, oldRevision = revisionOf(activeQuake(first).source);
-    // (1) Control/DateTime の進んだ報で置き換わる。
-    const later = bulletins.send(first, QUAKE, bulletins.control("2020-05-12T16:29:00+09:00")).state, current = revisionOf(activeQuake(later).source);
+    // (1) Control/DateTime が進み本文も変わった報で置き換わる。
+    const rewrite = (xml: string) => xml.replace(/(<Body[^>]*>\s*<Text>)/, "$1続報。");
+    const later = bulletins.send(first, QUAKE, bulletins.compose(bulletins.control("2020-05-12T16:29:00+09:00"), rewrite)).state, current = revisionOf(activeQuake(later).source);
     expect(current).not.toBe(oldRevision);
     expect(askQuake(later, QUAKE_ID, oldRevision)).toEqual({ kind: "error", reason: "versionChanged", revision: current });
-    expect(askQuake(later, QUAKE_ID, current)).toMatchObject({ kind: "ok", text: quakeBody(QUAKE) });
+    expect(askQuake(later, QUAKE_ID, current)).toMatchObject({ kind: "ok", text: quakeBody(QUAKE, rewrite) });
+    expect(quakeBody(QUAKE, rewrite)).not.toBe(quakeBody(QUAKE));
     // (2) 同じ EventID の取消（Control/DateTime を進める）。
     const cancelled = bulletins.send(later, QUAKE, bulletins.compose(bulletins.infoType("取消"), bulletins.control("2020-05-12T16:30:00+09:00"))).state;
     expect(cancelled.transient[0].effective).toBe("cancelled");
@@ -403,7 +414,7 @@ describe("P4-QCT-T04 contractBoundary (AC06): the version and the visibility of 
     expect(expired.transient[0].effective).toBe("evidence");
     expect(askQuake(expired, QUAKE_ID, current)).toEqual(GONE);
     const pending = reduceLocalBulletinsUnit(later, { kind: "deadline", clock: bulletins.clock(due), basis: "unverified" }).state;
-    expect(pending.transient[0]).toMatchObject({ effective: "active", expiryPending: true, body: { text: quakeBody(QUAKE) } });
+    expect(pending.transient[0]).toMatchObject({ effective: "active", expiryPending: true, body: { text: quakeBody(QUAKE, rewrite) } });
     expect(askQuake(pending, QUAKE_ID, current)).toEqual(GONE);
     // (4) codec の往復の後は evidence。
     const decoded = localBulletinsUnitCodec.decode(JSON.parse(JSON.stringify(localBulletinsUnitCodec.encode(later))) as JsonValue);
@@ -476,6 +487,7 @@ describe("P4-QCT-T05 contractBoundary (AC01, AC07, AC08): the bounds of the text
     expect([record.subject, record.truncated, record.body.counts.length]).toEqual([`normal/VXSE60/${wide(64)}`, false, 32]);
     const answer = askQuake(state, record.subject, revisionOf(record.source));
     expect(answer).toMatchObject({ kind: "ok", text: wide(4_096), nextAdvisory: wide(512), comment: wide(1_024) });
+    expect(answer).toMatchObject({ counts: record.body.counts });
     const started = await server(() => ({ response: Promise.resolve(answer), done: () => {} }));
     const result = await fetchText(started.port, textPath("U-M", { streamId: "s".repeat(64), part: "text", id: record.subject, revision: revisionOf(record.source) }));
     expect(result.status).toBe(200);

@@ -364,22 +364,24 @@ function parseLocalBulletins(material: DecodedMaterial): ParseResult {
       return null;
     };
     const HOURLY = "１時間地震回数";
-    const rows: NonNullable<TransientCandidate["body"]>["counts"][number][] = [];
-    let others = 0;
-    if (transientType === "VXSE60")
-      for (const item of children(children(content, "EarthquakeCount")[0] ?? null, "Item")) {
-        const type = field(attribute(item, "type"), BOUNDS.name);
-        if (type !== HOURLY) others++;
-        rows.push({ type, startTime: field(text(item, "StartTime"), BOUNDS.countTime), endTime: field(text(item, "EndTime"), BOUNDS.countTime),
-          number: field(text(item, "Number"), BOUNDS.count), feltNumber: field(text(item, "FeltNumber"), BOUNDS.count), condition: field(text(item, "Condition"), BOUNDS.name) });
-      }
     // P4-QCT-D-COUNT-ROWS=A: 溢れたら 1 時間の行でない行を文書の前から先に取り、残りの枠に 1 時間の行を文書の後ろの側から取る（文書の順のまま）。
-    let counts: NonNullable<TransientCandidate["body"]>["counts"] = rows;
-    if (rows.length > LIMITS.countRows) {
-      truncated = true;
-      let otherSlots = LIMITS.countRows, hourlySkip = rows.length - others - Math.max(LIMITS.countRows - others, 0);
-      counts = rows.filter((row) => row.type === HOURLY ? hourlySkip-- <= 0 : otherSlots-- > 0);
+    // Item を 1 回だけ走査し、1 時間でない行は先頭の 32 行、1 時間の行は末尾の 32 行だけを位置つきで持つ（追加の memory は Item の数に依らない）。
+    type Placed = Readonly<{ at: number; row: NonNullable<TransientCandidate["body"]>["counts"][number] }>;
+    const leading: Placed[] = [], trailing: Placed[] = [];
+    let total = 0;
+    const table = transientType === "VXSE60" ? children(content, "EarthquakeCount")[0] ?? null : null;
+    for (const item of table?.children ?? []) {
+      if (item.kind !== "element" || localName(item) !== "Item") continue;
+      const type = field(attribute(item, "type"), BOUNDS.name);
+      const row = { type, startTime: field(text(item, "StartTime"), BOUNDS.countTime), endTime: field(text(item, "EndTime"), BOUNDS.countTime),
+        number: field(text(item, "Number"), BOUNDS.count), feltNumber: field(text(item, "FeltNumber"), BOUNDS.count), condition: field(text(item, "Condition"), BOUNDS.name) };
+      if (type !== HOURLY) { if (leading.length < LIMITS.countRows) leading.push({ at: total, row }); }
+      else if (trailing.push({ at: total, row }) > LIMITS.countRows) trailing.shift();
+      total++;
     }
+    if (total > LIMITS.countRows) truncated = true;
+    const hourly = trailing.slice(trailing.length - Math.min(trailing.length, LIMITS.countRows - leading.length));
+    const counts = [...leading, ...hourly].sort((left, right) => left.at - right.at).map((placed) => placed.row);
     body = { text: words(text(content, "Text"), BOUNDS.text), nextAdvisory: words(text(content, "NextAdvisory"), BOUNDS.nextAdvisory),
       comment: words(text(children(content, "Comments")[0] ?? null, "FreeFormComment"), BOUNDS.comment), counts };
   }
