@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "493c8e87a9f50b363903922210d7481f3b833860fe3c8fbf04ad447156c9ce8b",
+    "sha256": "899d84eeb371357e49c70fd711c6a17c333cca13222b521eb71de36a15a75b57",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -221,7 +221,7 @@
       "reconstruction/test/bulletin-text/bulletin-text-api.test.ts（現在の EOF の後に足す T03〜T05 と、import の行の追加だけ）",
       "reconstruction/test/display-wire/display-vocab.test.ts（:400 の行の中だけ、P4-QCT-AC10 (1)）",
       "reconstruction/test/display-wire/display-wire-detail.test.ts（:96・:99 の行の中だけ、P4-QCT-AC10 (2)）",
-      "統合担当だけ: 発注前点検の commit で P4-QCT-D-ORDER の計画の 2 行（p4-order-plan.md:223・:230）と、:223 を引く 2 つの表の anchor。配送の commit で P4-QCT-AC09 (3) の一覧の anchor の付け直し（p3-hold-mark-units.json と本契約）と P4-QCT-AC10 (4) の原文の改訂（p4-order-plan.md:177、p4-display-vocab-tables.md:263・:264、p4-display-wire.types.ts:186）とそれを引く anchor の付け直し（p4-display-vocab.json と本契約）。改めた契約の meta.sha256 の取り直し。配送の commit で publicTypes に reconstruction/contracts/p3-local-bulletins-unit.types.ts#EarthquakeCountRow を足す（check-contract は publicTypes の型が在ることを確かめるので、実装の前の起草では載せられない）"
+      "統合担当だけ: 発注前点検の commit で P4-QCT-D-ORDER の計画の 2 行（p4-order-plan.md:223・:230）と、:223 を引く 2 つの表の anchor。配送の commit で P4-QCT-AC09 (3) の一覧の anchor の付け直し（p3-hold-mark-units.json・p3-unreadable-mark.json〔:653 が local-bulletins-unit.ts:178 を引く、P4-QCT-D-FACTS=B〕と本契約）と P4-QCT-AC10 (4) の原文の改訂（p4-order-plan.md:177、p4-display-vocab-tables.md:263・:264、p4-display-wire.types.ts:186）とそれを引く anchor の付け直し（p4-display-vocab.json と本契約）。改めた契約（p3-hold-mark-units.json・p3-unreadable-mark.json・p4-display-vocab.json・本契約）の meta.sha256 の取り直し。配送の commit で publicTypes に reconstruction/contracts/p3-local-bulletins-unit.types.ts#EarthquakeCountRow を足す（check-contract は publicTypes の型が在ることを確かめるので、実装の前の起草では載せられない）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
