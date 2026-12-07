@@ -33,7 +33,7 @@ type SummaryCounts = Readonly<{ eew: number; quake: number; maxInt: string | nul
 type TerminalNotice =
   | Readonly<{ kind: "lost"; fromWallMs: number | null; noticedWallMs: number }>
   | Readonly<{ kind: "restored"; fromWallMs: number | null; toWallMs: number }>
-  | Readonly<{ kind: "failure"; reason: DmdataConnectFailure }>
+  | Readonly<{ kind: "failure"; reason: DmdataConnectFailure }> | Readonly<{ kind: "missing"; missing: readonly string[] }> // P3-NC2-AC09 (3): 繋ぎ直しで外れた区分の未契約の行だけ（接続の行と区分の行は出さない）
   | Readonly<{ kind: "summary"; fromWallMs: number; toWallMs: number; counts: SummaryCounts }>
   | Readonly<{ kind: "tip"; text: string }>
   | Readonly<{ kind: "update"; current: string; latest: string; packageName: string }>
@@ -895,7 +895,7 @@ function notice(item: TerminalNotice, ctx: Ctx): Line[] {
         line(seg(`${from} から ${localClock(item.toWallMs)} まで（${span(item.fromWallMs, item.toWallMs)}）受信できていませんでした`, "connRestored")),
         line(seg("━".repeat(ctx.total), "connRestored"))];
     } case "ownerStopped": return [...band("緊急地震速報などの処理が止まりました", CONN_LOST, null, ctx, ""), line(seg(`${localClock(item.fromWallMs)} から、緊急地震速報・津波・南海トラフ・火山の情報を処理していません。`, "connLost")), line(seg("FlEq を起動し直してください。", "connLost")), line(seg("━".repeat(ctx.total), "connLost"))]; // P3-OSN-AC02 (2)・D-COLOR=A: 起動し直すまで戻らないので、回線が切れた帯の形と色
-    case "failure": return [line(seg(FAILURE_TEXT[item.reason]))];
+    case "failure": return [line(seg(FAILURE_TEXT[item.reason]))]; case "missing": return item.missing.map((name) => line(seg(`${name} は未契約のため受信できません`, "warn"))); // P3-NC2-AC09 (3): session の未契約の行と同じ字と色
     case "summary": return [line(seg(summary(item.fromWallMs, item.toWallMs, item.counts)))];
     case "tip": return [line(), ...tipLines(item.text, ctx.total)];
     case "update": return [line(seg(`新しい版があります: v${item.current.replace(/^v/, "")} → v${item.latest.replace(/^v/, "")}  `), seg(`npm install -g ${item.packageName}@latest`, "dim"))];

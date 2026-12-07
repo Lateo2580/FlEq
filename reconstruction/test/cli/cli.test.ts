@@ -602,3 +602,25 @@ it("P3-DC3-T04: connectionCounts の和を connectionLimit に渡し、無い・
     expect("connectionLimit" in dmdata, String(bad)).toBe(false);
   }
 });
+
+// P3-NC2-T03 contractBoundary (P3-NC2-AC04・AC03): host に契約の一覧を読み直す口を渡す。鍵は host が渡し、signal は exchange へそのまま渡す。
+it("P3-NC2-T03: 通常の起動は startP2Host に contracts を渡し、それは GET /contract を渡された鍵と signal で読む。起動の一覧の失敗でも渡す", async () => {
+  const both = ["telegram.earthquake", "eew.forecast"];
+  writeAt(join(tmp, "fleq-next"), { apiKey: NC_KEY, appName: "fleq-new-test", classifications: both });
+  // (a)
+  expect(await ncStart()).toBe(0);
+  const config: import("../../src/host/host").P2HostConfig = mocks.startP2Host.mock.calls[0][0];
+  expect(typeof config.contracts).toBe("function");
+  mocks.exchange.mockClear();
+  mocks.exchange.mockResolvedValue(contractList({ items: [{ classification: "telegram.earthquake", isValid: false }, { classification: "eew.forecast", isValid: true }] }));
+  const controller = new AbortController();
+  const read = await config.contracts?.("k-test", controller.signal);
+  expect(mocks.exchange.mock.calls).toEqual([["GET", "/contract", "k-test", controller.signal]]);
+  expect(read?.classifications).toEqual(["eew.forecast"]);
+  // (b)
+  mocks.exchange.mockResolvedValue({ kind: "lost" });
+  expect(await ncStart()).toBe(0);
+  expect(stdout).toMatch(/契約状況の確認に失敗しました\n指定された区分のまま接続を試みます\n/);
+  const lost: import("../../src/host/host").P2HostConfig = mocks.startP2Host.mock.calls[0][0];
+  expect([lost.dmdata?.classifications, typeof lost.contracts]).toEqual([both, "function"]);
+});

@@ -90,7 +90,7 @@ export type HostStatus = Readonly<{
   lostConnections: number; lastLossFrameWallMs: number | null; // P3-TO-AC10 (2): 確立した接続を最後に失った時点の lastFrameWallMs（切断の後に上書きされない）
   display: Readonly<{ port: number; clients: number }> | null;
   // P3-TL7-AC04 (6): 今の接続で受理した start の区分（dmdata の順のまま）。新しい接続を張ると null に戻り、その接続の start の受理で入る（{ wsUrl } は start が無いので null のまま）。
-  classifications: readonly string[] | null;
+  classifications: readonly string[] | null; dropCounts?: Readonly<Record<string, number>>; // P3-NC2-AC09 (1): 確立で前の確立の start から外れた区分ごとの数（run の間に増えるだけ）。任意の欄は HostStatus を組む既存の呼び手を変えないため
 }>;
 
 // 【発注 2】command port（P3-CLI-D-O2-COMMAND）。startP2Host の戻り値。domain の state を変える口は持たない。

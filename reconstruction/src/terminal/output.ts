@@ -364,8 +364,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   const settings = options.notification;
   const notify = options.notify ?? desktopNotice, play = options.sound ?? soundNotice;
   let host: Pick<HostCommandPort, "status"> | null = null, status: HostStatus | null = null, timer: NodeJS.Timeout | null = null, closed = false;
-  // P3-TL7-D-SESSION-ONCE: 区分の行は最初の確立で 1 回だけ。繋ぎ直しは §6.1 の回線の行が受け持つ。
-  let sessionShown = false;
+  // P3-TL7-D-SESSION-ONCE: 区分の行は最初の確立で 1 回だけ。繋ぎ直しは §6.1 の回線の行が受け持つ。繋ぎ直しで区分が外れた確立では、host の dropCounts が増えて今の start に無い区分の未契約の行だけを、回線が戻りました帯の前に出す。帯は start の受理を読んだ読み取りで出す（P3-NC2-D-NOTICE=B・D-NOTICE-ORDER）。
+  let sessionShown = false, seenDrops: Readonly<Record<string, number>> | null = null; // P3-NC2-AC09 (2): 前の読みの dropCounts。null は最初の確立の前
   const titled = tty && options.startup != null;
   let seenLost = 0, down = false, lostFrom: number | null = null, shownFailure: DmdataConnectFailure | null = null, seenFailure: DmdataConnectFailure | null = null, received = false;
   let unstable = false, upSince: number | null = null, lastReportWallMs: number | null = null, attachedWallMs = created.wallTimeMs;
@@ -414,7 +414,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       lost(next.lastLossFrameWallMs, now);
     }
     if (next.connection === "connected") {
-      if (down) { down = false; notice({ kind: "restored", fromWallMs: lostFrom, toWallMs: now.wallTimeMs }); }
+      if (startup?.classifications != null && next.socketId != null && granted != null) { const drops = next.dropCounts ?? {}, seen = seenDrops; if (seen != null) { const added = startup.classifications.filter((name) => (drops[name] ?? 0) > (seen[name] ?? 0) && !granted.includes(name)); if (added.length > 0) notice({ kind: "missing", missing: added.map(startup.label) }); } seenDrops = drops; } if (down && (startup?.classifications == null || granted != null)) { down = false; notice({ kind: "restored", fromWallMs: lostFrom, toWallMs: now.wallTimeMs }); } // P3-NC2-AC09 (2)(4): 黄の行を帯の前に。dmdata の起動では帯と down の解除を start の受理を読むまで待たせる
       upSince ??= now.monotonicMs;
       if (unstable && now.monotonicMs - upSince >= UNSTABLE_MS) unstable = false;
     } else upSince = null;

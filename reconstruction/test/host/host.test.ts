@@ -2358,3 +2358,149 @@ describe("P3-DMDATA-CONNECT-003 上限と数え・start の 409・WS の 4409", 
     }
   });
 });
+
+// P3-DMDATA-NO-CONTRACT-002: 402 の後に契約の一覧を読み直して区分を絞る。既定の start は送った区分に eew.warning があれば 402（eew.warning の契約が無い dmdata）。
+const nc2Start = (url: string, firstId = 61) => {
+  let id = firstId;
+  return async (): Promise<SocketStartResult> => rest.subscriptions.at(-1)?.classifications.includes("eew.warning") ? { kind: "noContract" } : { kind: "ok", id: id++, url, protocol: ["dmdata.v2"] };
+};
+async function nc2Host(contracts: NonNullable<P2HostConfig["contracts"]>) {
+  const host = await startP2Host({ dmdata: subscription, contracts, ...await directories(), displayPort: 0, clock, observe: null });
+  cleanups.push(() => host.stop().then(() => {}, () => {}));
+  return host;
+}
+const nc2Sent = () => rest.subscriptions.map((item) => item.classifications);
+const nc2Starts = () => rest.calls.filter((call) => call === "start").length;
+const nc2Established = async (host: Awaited<ReturnType<typeof nc2Host>>, server: Awaited<ReturnType<typeof localServer>>, index: number, classifications: readonly string[]) => {
+  await until(() => server.sockets.length === index + 1 && server.sockets[index].readyState === 1);
+  server.sockets[index].send(JSON.stringify({ type: "start", socketId: 61 + index, classifications, time: startTime() }));
+  await until(() => host.status().connection === "connected" && host.status().classifications != null);
+};
+
+// P3-NC2-T01 acceptance (P3-NC2-AC01・AC03)
+it("P3-NC2-T01: start の 402 の後に同じ試行で契約の一覧を読み直し、契約のある区分で申し込み直す。絞った区分を覚え、繋ぎ直しでは読み直さない", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const server = await localServer();
+  const asked: { apiKey: string; signal: boolean }[] = [];
+  rest.list = listing([]);
+  rest.start = nc2Start(server.url);
+  rest.close = async () => ({ kind: "ok" });
+  const host = await nc2Host(async (apiKey, signal) => { asked.push({ apiKey, signal: signal instanceof AbortSignal }); return { classifications: ["eew.forecast"] }; });
+  expect(nc2Sent()).toEqual([["eew.forecast", "eew.warning"], ["eew.forecast"]]);
+  expect(rest.subscriptions[0]).toBe(subscription);
+  expect([noContractAttempts(), asked]).toEqual([2, [{ apiKey: subscription.apiKey, signal: true }]]);
+  await nc2Established(host, server, 0, ["eew.forecast"]);
+  expect(host.status().lastFailure).toBeNull();
+  await lose(host.displayPort, server.sockets[0]);
+  await noContractNextAttemptAfter(5_000);
+  await until(() => server.sockets.length === 2);
+  expect([nc2Sent().slice(2), asked.length]).toEqual([[["eew.forecast"]], 1]);
+});
+
+// P3-NC2-T02 contractBoundary (P3-NC2-AC01・AC02・AC05)
+it("P3-NC2-T02: 絞れない読み直しは 1 回目の 402 を結果にし、402 でない失敗では読まず、起動の区分から絞り、読み直しの前と後に停止を確かめ、2 本目の 402 では読み直さない", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const server = await localServer();
+  const fresh = () => { rest.calls.length = 0; rest.subscriptions.length = 0; rest.list = listing([]); rest.close = async () => ({ kind: "ok" }); };
+  // (a)(b)(c) 0 件・一覧の失敗・送った列と同じ
+  const answers: readonly (readonly [string, Readonly<{ classifications: readonly string[] }> | null])[] = [
+    ["(a)", { classifications: [] }], ["(b)", null], ["(c)", { classifications: ["eew.forecast", "eew.warning"] }]];
+  for (const [name, answer] of answers) {
+    fresh();
+    rest.start = nc2Start(server.url);
+    let asked = 0;
+    const host = await nc2Host(async () => { asked += 1; return answer; });
+    expect([nc2Starts(), host.status().lastFailure, asked], name).toEqual([1, "noContract", 1]);
+    await noContractNextAttemptAfter(5_000);
+    await until(() => asked === 2);
+    expect(nc2Sent(), name).toEqual([subscription.classifications, subscription.classifications]);
+    await host.stop();
+  }
+  // (d) 402 でない失敗では読み直さない
+  fresh();
+  rest.start = async () => ({ kind: "failed", answered: true, retryAfterMs: null });
+  let readD = 0;
+  const hostD = await nc2Host(async () => { readD += 1; return { classifications: ["eew.forecast"] }; });
+  expect([hostD.status().lastFailure, readD]).toEqual(["dmdata", 0]);
+  await hostD.stop();
+  // (e) 絞った後の 402 は起動の区分から絞る
+  fresh();
+  rest.start = nc2Start(server.url);
+  let granted: readonly string[] = ["eew.forecast"];
+  const hostE = await nc2Host(async () => ({ classifications: granted }));
+  await nc2Established(hostE, server, 0, ["eew.forecast"]);
+  await lose(hostE.displayPort, server.sockets[0]);
+  granted = ["eew.warning"];
+  rest.start = async () => rest.subscriptions.at(-1)?.classifications.includes("eew.forecast") ? { kind: "noContract" } : { kind: "ok", id: 71, url: server.url, protocol: ["dmdata.v2"] };
+  await noContractNextAttemptAfter(5_000);
+  await until(() => server.sockets.length === 2);
+  expect(nc2Sent().slice(2)).toEqual([["eew.forecast"], ["eew.warning"]]);
+  await hostE.stop();
+  // (f) 読み直しを待った後の停止の確かめ
+  fresh();
+  rest.list = failed;
+  let release: (answer: Readonly<{ classifications: readonly string[] }>) => void = () => {};
+  let readF = 0;
+  const hostF = await nc2Host(() => { readF += 1; return new Promise((done) => { release = done; }); });
+  const socketsF = server.sockets.length;
+  rest.list = listing([]);
+  rest.start = nc2Start(server.url);
+  await turn();
+  vi.advanceTimersByTime(5_000);
+  await until(() => readF === 1);
+  const beforeF = [nc2Starts(), noContractAttempts()];
+  const stoppedF = hostF.stop();
+  release({ classifications: ["eew.forecast"] });
+  await stoppedF;
+  await pause(300);
+  expect([nc2Starts(), noContractAttempts(), server.sockets.length]).toEqual([...beforeF, socketsF]);
+  // (g) 読み直しの前の停止の確かめ: 次の試行の start の答えの 1 マイクロタスク後（startDmdataSocket の中の確かめの後、connect が続く前）に止める。この確かめを外すと contracts が 1 回呼ばれて落ちる
+  fresh();
+  rest.list = failed;
+  let readG = 0;
+  const hostG = await nc2Host(async () => { readG += 1; return { classifications: ["eew.forecast"] }; });
+  const socketsG = server.sockets.length;
+  let stoppedG: Promise<unknown> | null = null;
+  rest.list = listing([]);
+  rest.start = () => {
+    const answer = Promise.resolve<SocketStartResult>({ kind: "noContract" });
+    void answer.then(() => {}).then(() => { stoppedG = hostG.stop(); });
+    return answer;
+  };
+  await turn();
+  vi.advanceTimersByTime(5_000);
+  await until(() => stoppedG != null);
+  await stoppedG;
+  await pause(300);
+  expect([readG, nc2Starts(), server.sockets.length]).toEqual([0, 1, socketsG]);
+  // (h) 2 本目も 402 なら読み直さない
+  fresh();
+  rest.start = async () => ({ kind: "noContract" });
+  let readH = 0;
+  const hostH = await nc2Host(async () => { readH += 1; return { classifications: ["eew.forecast"] }; });
+  expect([readH, nc2Starts(), hostH.status().lastFailure]).toEqual([1, 2, "noContract"]);
+  await noContractNextAttemptAfter(5_000);
+  await until(() => nc2Starts() === 3);
+  expect(nc2Sent()).toEqual([subscription.classifications, ["eew.forecast"], ["eew.forecast"]]);
+});
+
+// P3-NC2-T05 acceptance (P3-NC2-AC09)
+it("P3-NC2-T05: dropCounts は確立ごとに前の確立の start から外れた区分を数え、前に渡した object を書き換えない", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const server = await localServer();
+  let id = 81;
+  rest.list = listing([]);
+  rest.start = async () => ({ kind: "ok", id: id++, url: server.url, protocol: ["dmdata.v2"] });
+  rest.close = async () => ({ kind: "ok" });
+  const host = await nc2Host(async () => null);
+  const both = ["eew.forecast", "eew.warning"], forecast = ["eew.forecast"];
+  const seen: unknown[] = [];
+  for (const [index, classifications] of [both, forecast, forecast, both, forecast].entries()) {
+    await nc2Established(host, server, index, classifications);
+    seen.push(host.status().dropCounts);
+    await lose(host.displayPort, server.sockets[index]);
+    await turn();
+    vi.advanceTimersByTime(60_000);
+  }
+  expect(seen).toEqual([{}, { "eew.warning": 1 }, { "eew.warning": 1 }, { "eew.warning": 1 }, { "eew.warning": 2 }]);
+});

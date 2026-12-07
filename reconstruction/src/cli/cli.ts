@@ -184,8 +184,8 @@ const labelOf = (item: string): string => {
 };
 
 // 契約確認は GET /contract を 1 回。失敗は既定値で続け、応答本文と例外は出さない（AC07 [3/5]）。
-async function contractedClassifications(apiKey: string): Promise<Readonly<{ classifications: string[]; connectionLimit: number | null }> | null> {
-  const answer = await exchange("GET", "/contract", apiKey, undefined);
+async function contractedClassifications(apiKey: string, signal?: AbortSignal): Promise<Readonly<{ classifications: string[]; connectionLimit: number | null }> | null> {
+  const answer = await exchange("GET", "/contract", apiKey, signal);
   if (answer.kind !== "answered" || answer.status < 200 || answer.status >= 300) return null;
   let body: unknown;
   try { body = JSON.parse(answer.text); } catch { return null; }
@@ -338,7 +338,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
   for (const signal of signals) process.on(signal, onSignal);
   try {
     try {
-      // P3-NC-AC02 (2)〜(5): 契約の一覧（起動の 1 回だけ）で契約の無い区分を外して申し込む。偽の dmdata（FLEQ_WS_URL）には申し込まないので取らない。
+      // P3-NC-AC02 (2)〜(5): 契約の一覧（起動の 1 回と、socket.start ほかが 402 を返した試行の読み直し〔P3-DMDATA-NO-CONTRACT-002〕）で契約の無い区分を外して申し込む。偽の dmdata（FLEQ_WS_URL）には申し込まないので取らない。
       // 端末の startup には外す前の区分を渡したまま（外した区分は最初の確立の未契約の行で出る、P3-NC-D-SKIP-NOTICE）。
       let subscribed = resolved.classifications; let connectionLimit: number | null = null; // P3-DC3-AC01 (2): 起動の 1 回だけ読み、繋ぎ直しでは読み直さない
       if (!process.env.FLEQ_WS_URL) {
@@ -351,7 +351,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
         }
       }
       host = await startP2Host({
-        ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) } }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
+        ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) }, contracts: contractedClassifications }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
         stateDirectory: paths.state, diagnosticDirectory: paths.diag,
         displayPort: resolved.display ? resolved.port : null, notificationGate: createNotificationGate(notification, clock),
         clock, observe: null, terminal: terminal.sink,

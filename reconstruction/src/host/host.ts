@@ -40,7 +40,7 @@ const knownClassifications: Readonly<Record<DmdataClassification, true>> = {
 
 // P3-C2-ENTRY: one start function; only how the connection is obtained differs, frames take the same path.
 type P2HostConfig = Readonly<({ wsUrl: string; origin?: "replay"; dmdata?: never } | { dmdata: DmdataSubscription; wsUrl?: never; origin?: never }) & {
-  stateDirectory: string;
+  stateDirectory: string; contracts?: (apiKey: string, signal: AbortSignal) => Promise<Readonly<{ classifications: readonly string[] }> | null>; // P3-NC2-AC01 (1): 402 の後に読み直す契約の一覧（dmdata の起動だけが呼ぶ）。null は一覧の失敗
   diagnosticDirectory: string; terminal?: TerminalSink; // P3-TO-AC01 (4): 端末の列（無ければ端末に出さない）
   displayPort: number | null; notificationGate?: NotificationGate; // P3-CLI-AC16 (1): null は起動で表示の server を開かない。門が無ければ adapter の既定のまま
   clock: () => ClockReading;
@@ -111,7 +111,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     ending ??= Promise.all([...workers.values()].map((worker) => worker.terminate())).then(() => {});
     return ending;
   };
-  let started = false, forecastGranted = false, startClassifications: readonly string[] | null = null; // P3-ED43-AC01: 今の接続の start frame が eew.forecast を含み、dmdata の設定で起動した。P3-TL7-AC04 (6): 今の接続で受理した start の区分
+  let started = false, forecastGranted = false, startClassifications: readonly string[] | null = null, lastStart: readonly string[] | null = null, dropCounts: Readonly<Record<string, number>> = {}; // P3-ED43-AC01: 今の接続の start frame が eew.forecast を含み、dmdata の設定で起動した。P3-TL7-AC04 (6): 今の接続で受理した start の区分。P3-NC2-AC09: 端末が読み取りの間の確立を取りこぼさないよう、前の確立の start（替える前の字）から外れた区分を数で渡す
   // P3-C3B-OWNER-STOP (A): an owner's error, or an exit before endOwners, stops that owner only; the process goes on.
   // Before the runtime has started, the recorded stop rejects startRuntime (and so startP2Host) instead.
   // root is unassigned only if its constructor threw; the catch below then ends the owners.
@@ -204,7 +204,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   const mailbox = root.mailbox;
 
   let stopping: Promise<ShutdownSummary> | null = null;
-  let socket: WebSocket | null = null;
+  let socket: WebSocket | null = null; let narrowed: readonly DmdataClassification[] | null = null; // P3-NC2-AC01 (2): 402 の後に絞った区分。null は起動の区分のまま（保存しない）
   let reconnectTimer: NodeJS.Timeout | null = null;
   // The attempt in flight (or the last one); stop() lets it settle before releasing the own dmdata socket.
   let attempt: Promise<Attempt> | null = null, attempting = false, retries = 0, lastFailure: HostStatus["lastFailure"] = null, lostConnections = 0, establishedAt: number | null = null; // P3-CLI-AC16 (6)・P3-DC2-AC02・AC03・AC09: 試みの最中か、繋ぎ直しの数 n（timer を張った数）、最後の失敗の理由、確立した接続を失った数、確立した時刻（monotonic）
@@ -281,7 +281,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     const { socketId, classifications } = head;
     if (typeof socketId !== "number" || !Number.isInteger(socketId) || !isStrings(classifications)) return false;
     note("INFO", "dmdataSocketStarted", socketId);
-    if (config.dmdata?.classifications.some((item) => !classifications.includes(item))) note("WARN", "dmdataSubscriptionNarrowed"); forecastGranted = config.dmdata != null && classifications.includes("eew.forecast"); startClassifications = classifications.map((item) => item.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")); // 区分は起動画面の「区分:」の行へ字のまま出るので制御の字を半角の空白に替える。照合は替える前の字で行う（台帳 139、P4-TERMINAL-EXTERNAL-TEXT-002）
+    if (config.dmdata?.classifications.some((item) => !classifications.includes(item))) note("WARN", "dmdataSubscriptionNarrowed"); forecastGranted = config.dmdata != null && classifications.includes("eew.forecast"); startClassifications = classifications.map((item) => item.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")); if (config.dmdata != null) { const before = lastStart; if (before != null) { const dropped = config.dmdata.classifications.filter((item) => before.includes(item) && !classifications.includes(item)); if (dropped.length > 0) dropCounts = { ...dropCounts, ...Object.fromEntries(dropped.map((item) => [item, (dropCounts[item] ?? 0) + 1])) }; } lastStart = classifications; } // 区分は起動画面の「区分:」の行へ字のまま出るので制御の字を半角の空白に替える。照合は替える前の字で行う（台帳 139、P4-TERMINAL-EXTERNAL-TEXT-002）
     root.recordConnected(wallTimeMs); // P3-REC-AC14 (1): 札の終わりは新しい WS の最初の frame の wall
     emit({ kind: "controlFrame", frameType: "start", monotonicMs: t0, errorClose: null });
     lastFailure = null; establishedAt = lastFrameAt; return true; // P3-DC2-AC03 (4)・AC09 (2): onFrame がこの frame の entry の monotonic を lastFrameAt に書いた直後なので同じ時計の同じ読み
@@ -394,7 +394,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     let protocols: readonly string[] = []; let wsHost: string | null = null; // P3-DE-AC06 (1): この試行で選んだ host 名（close で覚える。URL を解析し直さない）
     if (config.dmdata == null) { url = config.wsUrl; startAsked = clock(); }
     else {
-      const target = await startDmdataSocket(config.dmdata);
+      const dmdata = config.dmdata, sent = narrowed ?? dmdata.classifications; let target = await startDmdataSocket(narrowed == null ? dmdata : { ...dmdata, classifications: narrowed }); if (typeof target === "object" && "kind" in target && target.failure === "noContract" && config.contracts != null) { if (stopping != null) return "stopped"; const listed = await config.contracts(dmdata.apiKey, halt.signal); if (stopping != null) return "stopped"; const next = listed == null ? [] : dmdata.classifications.filter((item) => listed.classifications.includes(item)); if (next.length > 0 && (next.length !== sent.length || next.some((item, index) => item !== sent[index]))) { narrowed = next; target = await startDmdataSocket({ ...dmdata, classifications: next }); } } // P3-NC2-AC01 (3)・AC02: 402 の後の読み直しは試行に 1 回。起動の区分から絞り（D-BASE）、2 本目の 402 は試行の結果にする。読み直しの前と後に停止を確かめる（startDmdataSocket と同じく、停止の後に REST を始めない）
       if (typeof target === "string" || !("url" in target)) return target;
       // stop() may have begun in the turn between that check and this one.
       if (stopping != null) return "stopped";
@@ -652,7 +652,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   }
   function status(): HostStatus {
     return { connection: socket?.readyState === WebSocket.OPEN ? "connected" : attempting ? "connecting" : "disconnected", socketId: ownSocketId, failedAttempts: establishedAt == null ? retries : 0, lastFailure, lastFrameWallMs: root.lastReceivedWallMs, lostConnections, // P3-DC2-AC02 (2'): 確立している間は 0
-      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications };
+      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications, dropCounts };
   }
   // P3-DC2-AC01: { dmdata } は n ≤ 14 で min(5 秒×2^(n−1), 60 秒)、n ≥ 15 で 120 秒。Retry-After があれば式の代わりに 5 秒〜setTimeout の最大に収めて使う（recovery の lane と同じ上書き）。
   function reconnectDelay(n: number, retryAfterMs: number | null): number {
