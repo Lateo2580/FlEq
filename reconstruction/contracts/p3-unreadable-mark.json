@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "235457ea9b1dcc379c7a2fcc71a33bdb4778d38e",
-    "sha256": "55d4d179bf99dbfb8dd311fffca0ee45c53aa996d9bd73111398e807ed98edae",
+    "sha256": "4d86552a1db5503464a8bfd8f26ec80e422eeb75817192c3c76bc671f01fac02",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -650,7 +650,7 @@
           "reconstruction/contracts/p3-expiry-form.json:214 «0049290f84cd2013»",
           "reconstruction/contracts/p3-persist-premises.md:566 «fc0d5c3170fbef2c»",
           "reconstruction/src/units/briefing/briefing-unit.ts:230 «a2a95e8398a8a65e»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:178 «c93ef20a73f10513»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:178 «6582188bbe5aa918»",
           "reconstruction/src/units/volcano/volcano-unit.ts:228 «2e15b935659e2c2f»",
           "reconstruction/src/units/landslide/landslide-unit.ts:138 «bbb08c4757751e03»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:479 «794a7a625a173a1c»",

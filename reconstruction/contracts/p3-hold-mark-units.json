@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a90a284e632b82a1cc92f7bc92f026aaccdb6e07",
-    "sha256": "e3963942567dfd764510936f52b0bef1879e987b8f1306cc6135936e9ea57d4d",
+    "sha256": "97b8bb57a2398cab3c60f7aaa2fcd71d2775fc65ec43163e6ad67525baed1c40",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -241,7 +241,7 @@
           "reconstruction/src/units/flood/flood-unit.ts:591 «9653c6ed25bc8946»",
           "reconstruction/src/units/landslide/landslide-unit.ts:264 «06b4072fe63aa530»",
           "reconstruction/src/units/briefing/briefing-unit.ts:385 «f5bfbecb2f503005»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:309 «5addd785c35aaedf»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:309 «875854cc7fa7728f»",
           "reconstruction/src/units/typhoon/typhoon-unit.ts:255 «50227f5a8af51cd0»",
           "reconstruction/src/units/nankai/nankai-unit.ts:309 «81d644e1022c06a7»",
           "reconstruction/src/terminal/prompt-current.ts:23 «f4c80ad4995f59d1»"

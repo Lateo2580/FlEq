@@ -260,8 +260,8 @@
 |---|---|---|---|
 | weatherCurrent.area | areas（U-W の既存の口） | 公開形の id | 公開形の revision |
 | weatherTimeseries.subject | current（U-F の既存の口。lastKnown の part も同じ id と revision で開け、lastKnownPeriodCount が null でないときだけ開く） | 公開形の id | 公開形の revision |
-| nankai.information・volcano.bulletin | text（本文の口） | view の生の subject | source の三つ組の JSON 配列の字 |
-| ほかの 13 種 | — | — | `ref` は null（項目の全部が snapshot にあり、開く part が無い。全文は §5.5 の part=item） |
+| nankai.information・volcano.bulletin・localBulletins.transient（family が seismicText のとき。P4-QUAKE-COMMENTARY-TEXT-001 で足した） | text（本文の口） | view の生の subject | source の三つ組の JSON 配列の字 |
+| ほかの 12 種と、localBulletins.transient の family が seismicText でない項目 | — | — | `ref` は null（項目の全部が snapshot にあり、開く part が無い。全文は §5.5 の part=item） |
 
 ### 5.3 要約の間の入口と到達（統合担当の決め 4）
 

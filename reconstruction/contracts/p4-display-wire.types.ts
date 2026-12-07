@@ -183,7 +183,7 @@ export type VocabCell = string | number | boolean | null | DisplayCutText;
 export type VocabList<Role extends string, Col extends string = never, Fact extends string = never> = Readonly<{ role: Role; label: string | null;
   sys: DisplayAreaSystem | null; cols: readonly Col[]; facts: readonly VocabFact<Fact>[]; rows: readonly (readonly VocabCell[])[]; omitted: number }>;
 type MarkList<Role extends "unreadable" | "marineUnreadable"> = VocabList<Role, "scope" | "raw", "headline" | "addition" | "rawDropped" | "partsCut">;
-// 詳細を開く参照（表 §5.2）。ほかの 13 種は null。
+// 詳細を開く参照（表 §5.2）。ほかの 12 種と、localBulletins.transient の family が seismicText でない項目は null。
 export type VocabRef = Readonly<{ part: "areas" | "current" | "text"; id: string; rev: string }>;
 type Source = "source.family" | "source.infoType";
 type Shape<Fact extends string, List, Text extends string, Special> = Readonly<{ fact: Fact; list: List; text: Text; special: Special }>;
