@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "d2ce7158a4fef9be0ca2fef71077cc56b73beb23",
-    "sha256": "3b6feb04ab0bb69594e0b5ff39d0150711a85ba11c2b97208ad6619caeb32192",
+    "sha256": "8a2dcc5513bec91b010264221ab93734cd2455ae196973cc0b745a47c71adfbf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [],
@@ -249,7 +249,7 @@
         "requiredEvidence": [
           "run の ID と headSha（配送の commit）",
           "reconstruction の job の Test Files と Tests の行（failed 0）",
-          "P3-C7-T05 の所要（job の log の verbose の行か、vitest の出力の所要）"
+          "P3-C7-T05 の所要（job の log の verbose の行か、vitest の出力の所要）。確かめた（2026-12-08、出典: バックログ『Windows での検証と、新築が Windows を支えるか』と gh run view。Windows CI の run 46645463540、headSha 46c957c393b4b5fc12bac55213421bbe67312bcb、test-windows の 3 job（display・reconstruction・engine、node 22）が success。P3-C7-T05 は 2.7 秒で通った）"
         ]
       }
     ]
