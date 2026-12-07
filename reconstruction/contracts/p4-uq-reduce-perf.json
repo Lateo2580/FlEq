@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "00fdbc5e15308bdcc468cf2b2514220afc932d0a6b1e5c3c176513d3039d4319",
+    "sha256": "ad17191f07925bef26d98cf3046ab9d002736979febb7e08a2b03cfd5721b5ec",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -34,11 +34,12 @@
         "kind": "統合担当",
         "A": "読み取り結果が今と同じであることは、使い捨ての比べの script で示し、件数と誤った変異の区別を成果物に書く（P3-DNL-D-EQUIVALENCE=A と同じ形）。常設の試験は足さない（testMapping は空）。時間は AC03 の測定の手順で示し、vitest に時間の試験を置かない",
         "B": "比べを常設の vitest の試験にする",
-        "recommended": "A",
-        "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
-        "reason": "同じ値の試験は今の code でも通るので、AGENTS.md の最小テスト（受入条件・契約の境界・実不具合・corpus 履歴）に当たらず、直す前の code で落ちない。時間の試験は、今の 108 ms と直した後の 55 ms の差が約 2 倍で、CI の遅さ（7〜8 倍、P3-DNL-RES-01）を考えると揺れで落ちる。既存の reconstruction の試験が全部緑で通ることは AC02 で求める"
+        "recommended": "C",
+        "provisional": "C",
+        "status": "確定（統合担当、2026-12-08 0 時台、r0 のレビューの P2）",
+        "ruling": "C（統合担当）",
+        "reason": "同じ値の試験は今の code でも通るので、AGENTS.md の最小テスト（受入条件・契約の境界・実不具合・corpus 履歴）に当たらず、直す前の code で落ちない。時間の試験は、今の 108 ms と直した後の 55 ms の差が約 2 倍で、CI の遅さ（7〜8 倍、P3-DNL-RES-01）を考えると揺れで落ちる。既存の reconstruction の試験が全部緑で通ることは AC02 で求める。C を採る理由（統合担当）: この契約で、名前ごとに値を読む場所が leafValue に移る。r0 のレビューの写しで、leafValue が観測点の LgInt を読まない形でも既存の全試験 1,969 件が緑だった（condition 属性を見ない形は seismic-unit.test.ts:687 の 1 件、MaxLgInt を読まない形は 8 件で落ちる）。実測したこの穴を CI で閉じる。T01 は今の code で通り、観測点の LgInt を読まない形で落ちる（Q-UQR-T01）",
+        "C": "A の比べに加えて、corpus 履歴の試験を 1 本足す（P4-UQR-T01: 78_01_01 の VXSE62 の報から、観測点ごとの LgInt の値までを fixture→期待で確かめる）。時間の試験は置かない"
       },
       {
         "id": "P4-UQR-D-PLACE",
@@ -80,6 +81,13 @@
         "source": "起草（272c6374 で、reconstruction と docs の全 file に正規表現 [A-Za-z0-9_./-]*(decode-material|xml-read|seismic)\\.ts:<行> «<anchor>» を git grep した。引かれていたのは reconstruction/src/decode-material/decode-material.ts の 32 個、xml-read.ts の 7 個、reconstruction/src/domains/seismic/seismic.ts の 34 個で、ほかの同じ名の file を引く «» は無い）",
         "closed": "(1) P4-UQR-D-PLACE=A・P4-UQR-D-SCOPE=A では、どの file も行はずれない。中身が変わる行は seismic.ts の :7・:70・:283、xml-read.ts の :2・:7・:13、decode-material.ts の :427。このうちほかの契約の «» が引くのは 2 個: p3-terminal-rain-evict.json:209 の xml-read.ts:7 と、p3-decode-number-linear.json:191 の decode-material.ts:427。どちらも行の番号は同じまま、中身が変わるので anchor の値を取り直す（付け直しの道具は anchor の中身から行を探すので、この 2 個は手で直す） (2) P4-UQR-D-SCOPE=B なら、seismic.ts の :118 より下を引く «» 27 個がずれ（ずれの幅は observationOf の中と外で違う）、そのうち :137（observationOf の items.push の行）は中身も変わる。:114（p3-unit-q-capacity.json:463）は行が消える。手で直す «» は :114 と :137 の 2 個 (3) 本契約の evidenceRefs は中身の変わらない行だけに置いた",
         "remaining": "なし"
+      },
+      {
+        "id": "Q-UQR-T01",
+        "status": "closed",
+        "source": "r1（2026-12-08 0 時台、72ba4df6 の作業木で、seismic-unit.test.ts の末尾に T01 の案を一時に足し、確かめた後に元へ戻した）",
+        "closed": "(1) 78_01_01_240613_VXSE62 の観測点は 8 つで、Code と LgInt は 0421200 が 3、0421501・0450100・0220100・0220500・0244200・0330102・0321500 が 1（報の中の順） (2) 今の code で T01 は通る (3) observationOf で観測点の LgInt を読まず null を渡す形（maxLgInt: valueOf(station ? null : first(node, \"MaxLgInt\"), values)）にすると、T01 は 8 つの観測点とも kind missing になって落ちた。製品は元に戻した",
+        "remaining": "なし"
       }
     ],
     "operationContract": {
@@ -104,6 +112,7 @@
       "reconstruction/src/domains/seismic/seismic.ts",
       "reconstruction/src/units/seismic/seismic-unit.ts",
       "reconstruction/test/seismic-unit/seismic-host.test.ts",
+      "reconstruction/test/seismic-unit/seismic-unit.test.ts",
       "reconstruction/test/seismic-unit/seismic-fixture.ts",
       "reconstruction/test/eew-e01/run.mjs",
       "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
@@ -116,6 +125,7 @@
       "reconstruction/src/decode-material/decode-material.ts（AC01 の分だけ: classifyMaterial の :427 の行の中で値の式を leafMaterialValue(node) にし、file の末尾〔export { familyFor } の後〕になぜのコメント 1 行・leafMaterialValue の 3 行・export { leafMaterialValue } の 1 行を足す。ほかの行は変えない）",
       "reconstruction/src/decode-material/xml-read.ts（AC01 の分だけ: :2 の import に leafMaterialValue を足す、:7 の localName と :13 の first の中身、file の末尾〔今の export の行の後〕に空行・なぜのコメント 1 行・leafValue の 3 行・export { leafValue } の 1 行。leafValues とほかの行は変えない）",
       "reconstruction/src/domains/seismic/seismic.ts（AC01 の分だけ: :7 の import の leafValues を leafValue に、:70 の Values の型、:283 の values の作り方。行の数を変えない）",
+      "reconstruction/test/seismic-unit/seismic-unit.test.ts（P4-UQR-T01 の分だけ: 末尾に it 1 つ、+9 行。ほかの行と期待は変えない）",
       "reconstruction/contracts/p4-uq-reduce-perf.json（統合担当だけ: 配送の記録と «» の付け直し。実装担当は変えない）",
       "reconstruction/contracts/p3-terminal-rain-evict.json・reconstruction/contracts/p3-decode-number-linear.json（統合担当だけ: AC04 の «» 2 個の取り直しと meta.sha256）"
     ],
@@ -168,7 +178,8 @@
       "既存の依存だけ。package.json・package-lock.json を変えない"
     ],
     "fixtureIds": [
-      "test__fixtures__telegram-foundation__phase7_5_VXSE53_20260728162718_bf35e8ea1825"
+      "test__fixtures__telegram-foundation__phase7_5_VXSE53_20260728162718_bf35e8ea1825",
+      "test__fixtures__selected_xml__78_01_01_240613_VXSE62"
     ],
     "sequenceIds": [
       "O07"
@@ -225,7 +236,7 @@
       },
       {
         "id": "P4-UQR-AC02",
-        "requirement": "読み取り結果が同じ（P4-UQR-D-EQUIVALENCE=A）: 実装担当は、変更の前に baseOid の src で tsc --project reconstruction/tsconfig.json を回して reconstruction/dist を cp -cR で作業木の未追跡の reconstruction/.dr-tmp/uqr/dist-old に写し、変更の後も同じく dist-new に写す。比べの script は実装担当が書き（置き場は reconstruction/.dr-tmp/uqr/、成果物に中身と出力を載せる）、2 つの dist の src/ingress/ingress.js・src/decode-material/decode-material.js・src/domains/seismic/seismic.js・src/units/seismic/seismic-unit.js を同じ process に require して比べる。成果物を書いたら reconstruction/.dr-tmp/uqr/ を消す。(a) VXSE51/52/53/61/62 の corpus の全 fixture に、元のままと 10 の変形（Q-UQR-EQUIV (2) の 10 個）を当てた全ての報を、それぞれの dist の ingestXmlData と decodeMaterial で decode し、parseSeismic の結果、空の state からの reduceSeismicUnit の戻り、その toSeismicView、JSON.stringify(seismicUnitCodec.encode(state)) の字列、および全ての報を manifest の順に 1 つの state へ積んだ各段の戻り・view・encode の字列を、marks の key を除いて util.isDeepStrictEqual で比べる（JSON にして比べない。-0 と 0、undefined と key の無いことを分ける） (b) decode できる corpus の全 fixture で classifyMaterial の戻り（marks を除く）を同じく比べる (c) 誤った変異 4 つ（leafValue が condition 属性を見ない、classifyMaterial の葉が condition 属性を見ない、localName の slice を 1 字ずらす、first が最後の 1 つを返す）を dist-new の写しに 1 つずつ入れ、それぞれ 1 件以上の不一致が出ること（比べが誤りを見つけられることの確かめ。0 件なら比べの軸を先に確かめる）。合否: (a)(b) で不一致 0、(c) で各変異の不一致 1 件以上。起草の件数は (a) 158 報・1,106 組、(b) 305 fixture で、件数が違えば理由を書く。あわせて reconstruction/test/ の全試験が、既存の期待を変えずに緑で通る（P1-T04 を含む）",
+        "requirement": "読み取り結果が同じ（P4-UQR-D-EQUIVALENCE=C）: 実装担当は、変更の前に baseOid の src で tsc --project reconstruction/tsconfig.json を回して reconstruction/dist を cp -cR で作業木の未追跡の reconstruction/.dr-tmp/uqr/dist-old に写し、変更の後も同じく dist-new に写す。比べの script は実装担当が書き（置き場は reconstruction/.dr-tmp/uqr/、成果物に中身と出力を載せる）、2 つの dist の src/ingress/ingress.js・src/decode-material/decode-material.js・src/domains/seismic/seismic.js・src/units/seismic/seismic-unit.js を同じ process に require して比べる。成果物を書いたら reconstruction/.dr-tmp/uqr/ を消す。(a) 対象の fixture は reconstruction/tools/corpus/manifest.json の fixtures のうち transport.headType が VXSE51・VXSE52・VXSE53・VXSE61・VXSE62 のもの全部（272c6374 で 39 件。path の名前や Control/Title では選ばない）。その 39 件それぞれに、元のままと 10 の変形（Q-UQR-EQUIV (2) の 10 個。各変形は正規表現の置き換えで、置き換えが元の字列を 1 字も変えなかった報は除く）を当てた全ての報を、headType に transport.headType を渡して、それぞれの dist の ingestXmlData と decodeMaterial で decode し、parseSeismic の結果、空の state からの reduceSeismicUnit の戻り、その toSeismicView、JSON.stringify(seismicUnitCodec.encode(state)) の字列、および全ての報を manifest の順に 1 つの state へ積んだ各段の戻り・view・encode の字列を、marks の key を除いて util.isDeepStrictEqual で比べる（JSON にして比べない。-0 と 0、undefined と key の無いことを分ける） (b) decode できる corpus の全 fixture で classifyMaterial の戻り（marks を除く）を同じく比べる (c) 誤った変異 4 つ（leafValue が condition 属性を見ない、classifyMaterial の葉が condition 属性を見ない、localName の slice を 1 字ずらす、first が最後の 1 つを返す）を dist-new の写しに 1 つずつ入れ、それぞれ 1 件以上の不一致が出ること（比べが誤りを見つけられることの確かめ。0 件なら比べの軸を先に確かめる）。合否: (a)(b) で不一致 0、(c) で各変異の不一致 1 件以上。起草の件数は (a) 158 報・1,106 組、(b) 305 fixture で、件数が違えば理由を書く。あわせて reconstruction/test/ の全試験が、既存の期待を変えずに緑で通る（P1-T04 を含む）。(d) P4-UQR-T01（testMapping）を足し、変更の前の src でも後の src でも通ること、dist-new の写しの観測点の LgInt を読まない形（Q-UQR-T01 (3)）で落ちることを確かめて成果物に書く",
         "evidenceRefs": [
           "reconstruction/src/decode-material/decode-material.ts:420 «fb7a8eacefac0014»",
           "reconstruction/src/decode-material/xml-read.ts:30 «74a23b6146a9cd34»",
@@ -254,7 +265,16 @@
         ]
       }
     ],
-    "testMapping": [],
+    "testMapping": [
+      {
+        "testId": "P4-UQR-T01",
+        "purpose": "corpusHistory",
+        "referenceIds": [
+          "P4-UQR-AC02"
+        ],
+        "behavior": "reconstruction/test/seismic-unit/seismic-unit.test.ts の末尾に it を 1 つ足す（なぜのコメント 1 行を含め空行と合わせて +9 行。ほかの行と期待は変えない）。send(emptyState(), \"selected_xml/78_01_01_240613_VXSE62\").state.longPeriods[0].intensity?.items から level が station の項目を取り、[code, maxLgInt] の列が [[\"0421200\", 3], [\"0421501\", 1], [\"0450100\", 1], [\"0220100\", 1], [\"0220500\", 1], [\"0244200\", 1], [\"0330102\", 1], [\"0321500\", 1]]（値は { kind: \"number\", value, raw: 値の字 }）と toEqual で同じ。今の code で通り、観測点の LgInt を読まない形で落ちる（Q-UQR-T01）"
+      }
+    ],
     "requiredCommands": [
       {
         "command": "node reconstruction/tools/corpus/check-manifest.mjs",
@@ -329,11 +349,11 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最小実装・最小テスト: 足す仕組みは leafMaterialValue と leafValue の 2 つ（無いと壊れるものは AC01 (1)(2)）。型・設定・helper の file は足さない。常設の試験は足さない（P4-UQR-D-EQUIVALENCE=A）",
+      "最小実装・最小テスト: 足す仕組みは leafMaterialValue と leafValue の 2 つ（無いと壊れるものは AC01 (1)(2)）。型・設定・helper の file は足さない。常設の試験は P4-UQR-T01 の 1 本だけ（corpusHistory、P4-UQR-D-EQUIVALENCE=C）",
       "最初の作業: AC02 の dist-old を作り、AC03 の変更の前の測りを回してから src を変える",
       "AC02 の比べの script の中身と出力（件数・不一致・変異ごとの区別の数）、AC03 の 2 回の b の中央・最大と load average",
       "旧築（src/）と test/fixtures を変えないので、旧築の build と test は要らない",
-      "残存: (1) 同じ値は corpus と 10 の変形の比べと Q-UQR-EQUIV (1) の読みで示し、形式の証明ではない (2) 時間は MacBook の 1 回の測りで、機械の負荷で揺れる。Pi の値は無い (3) 常設の試験が無いので、後で leafValue や localName を変える契約は同じ比べを回す"
+      "残存: (1) 同じ値は corpus と 10 の変形の比べと Q-UQR-EQUIV (1) の読みで示し、形式の証明ではない (2) 時間は MacBook の 1 回の測りで、機械の負荷で揺れる。Pi の値は無い (3) 常設の試験は T01 だけで、観測点の LgInt の読みだけを閉じる。r0 のレビューの写しでは、leafValue が観測点の LgInt を読まない形でも T01 の前の全試験 1,969 件が緑だった（condition 属性を見ない形は seismic-unit.test.ts:687 の 1 件、MaxLgInt を読まない形は 8 件で落ちる）。ほかの葉の読みの抜けは CI では見つからないので、後で leafValue や localName を変える契約は AC02 の比べを回す。所要の測り（AC03）は FLEQ_C7_AC12=1 のときだけ走り、CI では走らない"
     ],
     "unresolvedQuestions": []
   }
