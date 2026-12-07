@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "ad17191f07925bef26d98cf3046ab9d002736979febb7e08a2b03cfd5721b5ec",
+    "sha256": "89e0bd64b54d440af35d57b5dbf36690326c563c6636675e08585b166fadbb75",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -38,7 +38,7 @@
         "provisional": "C",
         "status": "確定（統合担当、2026-12-08 0 時台、r0 のレビューの P2）",
         "ruling": "C（統合担当）",
-        "reason": "同じ値の試験は今の code でも通るので、AGENTS.md の最小テスト（受入条件・契約の境界・実不具合・corpus 履歴）に当たらず、直す前の code で落ちない。時間の試験は、今の 108 ms と直した後の 55 ms の差が約 2 倍で、CI の遅さ（7〜8 倍、P3-DNL-RES-01）を考えると揺れで落ちる。既存の reconstruction の試験が全部緑で通ることは AC02 で求める。C を採る理由（統合担当）: この契約で、名前ごとに値を読む場所が leafValue に移る。r0 のレビューの写しで、leafValue が観測点の LgInt を読まない形でも既存の全試験 1,969 件が緑だった（condition 属性を見ない形は seismic-unit.test.ts:687 の 1 件、MaxLgInt を読まない形は 8 件で落ちる）。実測したこの穴を CI で閉じる。T01 は今の code で通り、観測点の LgInt を読まない形で落ちる（Q-UQR-T01）",
+        "reason": "新旧の dist を並べる比べの script は旧の dist を要るので、常設の試験にすると消したい今の形を repo に残し続ける（P3-DNL-D-EQUIVALENCE=A と同じ理由）。時間の試験は、今の 108 ms と直した後の 55 ms の差が約 2 倍で、CI の遅さ（7〜8 倍、P3-DNL-RES-01）を考えると揺れで落ちる。既存の reconstruction の試験が全部緑で通ることは AC02 で求める。C を採る理由（統合担当）: この契約で、名前ごとに値を読む場所が leafValue に移る。r0 のレビューの写しで、leafValue が観測点の LgInt を読まない形でも既存の全試験 1,969 件が緑だった（condition 属性を見ない形は seismic-unit.test.ts:687 の 1 件、MaxLgInt を読まない形は 8 件で落ちる）。実測したこの穴を CI で閉じる。T01 は今の code で通り、観測点の LgInt を読まない形で落ちる（Q-UQR-T01）",
         "C": "A の比べに加えて、corpus 履歴の試験を 1 本足す（P4-UQR-T01: 78_01_01 の VXSE62 の報から、観測点ごとの LgInt の値までを fixture→期待で確かめる）。時間の試験は置かない"
       },
       {
@@ -125,7 +125,7 @@
       "reconstruction/src/decode-material/decode-material.ts（AC01 の分だけ: classifyMaterial の :427 の行の中で値の式を leafMaterialValue(node) にし、file の末尾〔export { familyFor } の後〕になぜのコメント 1 行・leafMaterialValue の 3 行・export { leafMaterialValue } の 1 行を足す。ほかの行は変えない）",
       "reconstruction/src/decode-material/xml-read.ts（AC01 の分だけ: :2 の import に leafMaterialValue を足す、:7 の localName と :13 の first の中身、file の末尾〔今の export の行の後〕に空行・なぜのコメント 1 行・leafValue の 3 行・export { leafValue } の 1 行。leafValues とほかの行は変えない）",
       "reconstruction/src/domains/seismic/seismic.ts（AC01 の分だけ: :7 の import の leafValues を leafValue に、:70 の Values の型、:283 の values の作り方。行の数を変えない）",
-      "reconstruction/test/seismic-unit/seismic-unit.test.ts（P4-UQR-T01 の分だけ: 末尾に it 1 つ、+9 行。ほかの行と期待は変えない）",
+      "reconstruction/test/seismic-unit/seismic-unit.test.ts（P4-UQR-T01 の分だけ: 末尾に it 1 つ（行の数は書き方による）。ほかの行と期待は変えない）",
       "reconstruction/contracts/p4-uq-reduce-perf.json（統合担当だけ: 配送の記録と «» の付け直し。実装担当は変えない）",
       "reconstruction/contracts/p3-terminal-rain-evict.json・reconstruction/contracts/p3-decode-number-linear.json（統合担当だけ: AC04 の «» 2 個の取り直しと meta.sha256）"
     ],
@@ -272,7 +272,7 @@
         "referenceIds": [
           "P4-UQR-AC02"
         ],
-        "behavior": "reconstruction/test/seismic-unit/seismic-unit.test.ts の末尾に it を 1 つ足す（なぜのコメント 1 行を含め空行と合わせて +9 行。ほかの行と期待は変えない）。send(emptyState(), \"selected_xml/78_01_01_240613_VXSE62\").state.longPeriods[0].intensity?.items から level が station の項目を取り、[code, maxLgInt] の列が [[\"0421200\", 3], [\"0421501\", 1], [\"0450100\", 1], [\"0220100\", 1], [\"0220500\", 1], [\"0244200\", 1], [\"0330102\", 1], [\"0321500\", 1]]（値は { kind: \"number\", value, raw: 値の字 }）と toEqual で同じ。今の code で通り、観測点の LgInt を読まない形で落ちる（Q-UQR-T01）"
+        "behavior": "reconstruction/test/seismic-unit/seismic-unit.test.ts の末尾に it を 1 つ足す（なぜのコメント 1 行を含む。行の数は書き方による。ほかの行と期待は変えない）。send(emptyState(), \"selected_xml/78_01_01_240613_VXSE62\").state.longPeriods[0].intensity?.items から level が station の項目を取り、[code, maxLgInt] の列が [[\"0421200\", 3], [\"0421501\", 1], [\"0450100\", 1], [\"0220100\", 1], [\"0220500\", 1], [\"0244200\", 1], [\"0330102\", 1], [\"0321500\", 1]]（値は { kind: \"number\", value, raw: 値の字 }）と toEqual で同じ。今の code で通り、観測点の LgInt を読まない形で落ちる（Q-UQR-T01）"
       }
     ],
     "requiredCommands": [
