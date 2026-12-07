@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "485397c90e1344d2779177380e627d45bf2f08360100414c3ed7a0ef38c85dc7",
+    "sha256": "85c385ca78f12ee629d2a4a754a1e9c3d10fd14c7b092baf5a03d80ab869d850",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -92,7 +92,7 @@
         "status": "closed",
         "source": "起草の子のコードと corpus の読み（2026-12-07、HEAD 61e48564）",
         "closed": "(1) 今の U-M は本文を読まない: 短命の解説の候補（local-bulletins.ts の TransientCandidate）は題・見出し・官署・区域・tag だけで、state の active の記録（p3-local-bulletins-unit.types.ts の TransientCurrent）も同じ (2) U-M の見出しは snapshot と part=index の両方に出る（P4-DISPLAY-VOCAB-001。U-M の項目は localBulletins.tornado・heat・transient で ref は null） (3) 本文の API は U-V・U-N だけ（http-sse.ts の BULLETIN_TEXT_UNITS と BULLETIN_SUBJECT、owner-runtime.ts の detailOwner の bulletinText） (4) 本文を記録に持つ先例は U-V の解説で、view・表示の変化には本文を外した見出しを載せる（volcano-unit.ts の headingOf を toView と displaySubject が使う） (5) owner-runtime.ts は unit の module を import できない（同じ file の注記、循環で初期化の前の値を読む）ので、本文を外す形と探索は owner-runtime.ts の中に持つ (6) U-M は deferred の place（unit-coverage.ts）で、詳細の要求は deferred に入力か期限の返信待ちが無い時だけ送る（composition-root.ts の sendDetail）",
-        "remaining": "確かめていない所（r2 の起草で開いていない・追っていないもの）: (1) DW-T06（display-wire-detail.test.ts:74 の it）が実装の後も落ちないことは、ヘルツの r1 のレビューの読み（全報を流し終えてから索引を開くので、最後の対象報の後に残る地震の解説も回収され、:99 の分岐に U-M は来ない）による。起草では流す順と時計を追っていない (2) D-BODY-FIELDS の reason の VXSE56 の発表 7 通の字数の幅（1,138〜2,524 字）は r1 の起草の子が XML を数えた値で、r2 では数え直していない（T01 の 2,460・33・120・369 字は r2 で数え直して一致した） (3) T03 (c) の harnessedRoot の published の snapshot に U-M が full で載るかは、P3-BT-T04 の U-V・U-N の形から見込んだもので、U-M では確かめていない"
+        "remaining": "確かめていない所（r2 の起草で開いていない・追っていないもの）: (1) DW-T06（display-wire-detail.test.ts:74 の it）が実装の後も落ちないことは、ヘルツの r1 のレビューの読み（全報を流し終えてから索引を開くので、最後の対象報の後に残る地震の解説も回収され、:99 の分岐に U-M は来ない）による。起草では流す順と時計を追っていない (2) D-BODY-FIELDS の reason の VXSE56 の発表 7 通の字数の幅（1,138〜2,524 字）は数え直して reason の字に一致したことを確かめた（T01 の 2,460・33・120・369 字も数え直して一致した） (3) T03 (c) の harnessedRoot の published の snapshot に U-M が full で載るかは、P3-BT-T04 の U-V・U-N の形から見込んだもので、U-M では確かめていない"
       },
       {
         "id": "Q-QCT-T0-ROUTE",
@@ -279,7 +279,7 @@
         "target": "本文の 1 要求（HTTP の request.url）",
         "limit": 1024,
         "unit": "UTF-8 bytes",
-        "scope": "P3-BT-RES-05 のまま。非 ASCII の series を受けるのは U-M の path だけ（U-V・U-N の path は今の ASCII の形のまま、P4-QCT-AC05 (2)）。次の 4 つの数は、streamId が 36 字で、ほかの欄が最悪（inputId は「%」64 字、controlDateTimeRaw は「%」40 字、reportDateTimeRaw は 40 字）のとき: series が ASCII なら 64 字の「%」でも 703 byte。4 byte の字（サロゲートの対）は 64 単位で 895 byte で入る。3 byte の字（BMP の非 ASCII）は 57 単位で 1,024 byte、58 単位で 1,033 byte になり 400 で本文を開けない。http-sse.ts の形の上限の 64 字の streamId なら 54 単位で 1,025 byte。実の streamId は UUID の 36 字（composition-root.ts:587）、実の inputId は input-N（host.ts:321）で、この形なら 3 byte の字 64 単位の series でも 791 byte で開ける。corpus の EventID は 14 桁の数字。長さの確かめは stream の照合より先（http-sse.ts の detailQuery）",
+        "scope": "P3-BT-RES-05 のまま。非 ASCII の series を受けるのは U-M の path だけ（U-V・U-N の path は今の ASCII の形のまま、P4-QCT-AC05 (2)）。次の 4 つの数は、streamId が 36 字で、ほかの欄が最悪（inputId は「%」64 字、controlDateTimeRaw は「%」40 字、reportDateTimeRaw は 40 字）のとき: series が ASCII なら 64 字の「%」でも 703 byte。4 byte の字（サロゲートの対）は 64 単位で 895 byte で入る。3 byte の字（BMP の非 ASCII）は 57 単位で 1,024 byte、58 単位で 1,033 byte になり 400 で本文を開けない。http-sse.ts の形の上限の 64 字の streamId なら 54 単位で 1,025 byte。実の streamId は UUID の 36 字（composition-root.ts:587）、実の inputId は input-N（host.ts:321）で、この形なら 3 byte の字 64 単位の series でも開ける（791 byte は inputId が input-1 のときの一例で、input-10 なら 792 byte、inputId の桁が増えるごとに 1 byte ずつ増える）。corpus の EventID は 14 桁の数字。長さの確かめは stream の照合より先（http-sse.ts の detailQuery）",
         "source": "docs/specs/reconstruction-p0-contracts.md §7.10（要求 byte）"
       },
       {
@@ -504,14 +504,14 @@
         "cwd": ".",
         "target": "reconstruction/tools/corpus/manifest.json",
         "stage": "contract",
-        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）。fixtureIds の 74_02_01 はどの AC・試験からも引かれず参照だけで、使うのは C1"
       },
       {
         "command": "node reconstruction/tools/corpus/check-sequences.mjs",
         "cwd": ".",
         "target": "reconstruction/tools/corpus/sequences.json",
         "stage": "contract",
-        "purpose": "O07・O11 の参照（本契約は sequences を変えない）"
+        "purpose": "O07・O11 の参照（本契約は sequences を変えない。どの AC・試験からも引かれず参照だけで、使うのは C1）"
       },
       {
         "command": "node reconstruction/contracts/check-contract.mjs",
@@ -576,7 +576,7 @@
       "足した仕組みごとに「無いと何が壊れるか」を 1 行（本文の 3 欄の読み、active の body、view・表示の変化から外す関数と WeakMap、項目の ref、http-sse.ts の U-M の経路と形〔:297・:298・:311〕、owner-runtime.ts の新しい関数〔本文の答えと、wireElements の body を外す形〕）",
       "追加・変更した試験ごとに対応（受入条件・契約境界）を 1 行。変えた既存の試験は P4-QCT-AC10 の 2 本（行の中だけで、ok の期待は変えない）だけで、ほかに出たら変える前に報告する",
       "check-contract の FAIL の一覧（P4-QCT-AC09 (2) の 2 本と一致すること。本契約の FAIL は 1 件しか出ないので、同じ (2) の «» 16 本のほかに割れた本契約の «» が無いことを、実装者が行の中身と照らして書く）",
-      "残存リスク: (1) 同じ版（Control/DateTime が同じ）で InfoType と公開事実が同じで本文だけ違う 2 通は先着の本文が残る（P4-QCT-D-FACTS=A） (2) series が 3 byte の字で 58 単位以上、かつ streamId・inputId・時刻の欄が実の形より長いときだけ、要求の URL が 1,024 byte を越えて開けない（実の形では 64 単位でも 791 byte、P4-QCT-RES-05） (3) deferred の place に入力が続く間は本文の要求が送られず、2 秒で timeout しうる (4) 再起動を挟むと 3 時間の内の解説も見出しと本文ごと読めない（P4-QCT-D-PERSIST=A） (5) 時計が unverified の間に見える期限が来た記録は、見出しが消えた後も本文を state に持つ（要求には答えない、P4-QCT-AC06 (3)）"
+      "残存リスク: (1) 同じ版（Control/DateTime が同じ）で InfoType と公開事実が同じで本文だけ違う 2 通は先着の本文が残る（P4-QCT-D-FACTS=A） (2) series が 3 byte の字で、36 字の streamId でほかの欄が最悪なら 58 単位以上、64 字の streamId なら 54 単位以上のとき、要求の URL が 1,024 byte を越えて開けない（http-sse.ts:278 が長さで 400 を返すので、越えた要求は通らない。実の形〔inputId が input-1〕では 64 単位でも 791 byte、input-10 なら 792 byte、P4-QCT-RES-05） (3) deferred の place に入力が続く間は本文の要求が送られず、2 秒で timeout しうる (4) 再起動を挟むと 3 時間の内の解説も見出しと本文ごと読めない（P4-QCT-D-PERSIST=A） (5) 時計が unverified の間に見える期限が来た記録は、見出しが消えた後も本文を state に持つ（要求には答えない、P4-QCT-AC06 (3)）"
     ],
     "unresolvedQuestions": [
       {
@@ -600,7 +600,7 @@
         ],
         "resolveBy": "配送の前",
         "requiredEvidence": [
-          "P4-DISPLAY-CAPACITY-001 の M5 の 9,244 公開の組（p4-display-capacity-tables.md の §2.2、9 分野の和＋上界 400,087）を量り直す。手順: 各公開で、見える短命の地震の解説の項目ごとに、その公開の inputId・時刻・subject で作った ref の JSON の UTF-8 の長さから null の 4 byte を引いた分を U-M の包みに足す（74_02_04 の形で inputId が input-1 なら 124 byte、最悪 396 byte）。足した後の各公開に display-wire.ts の :871 の全体の判定と :875 の要約の順（U-F → U-M → …、包みが 65,536 を越えた分野だけ）を今のまま当て、1 MiB に収まらない公開が 0 のままかを確かめる。今の余りは U-F の byte − 3,882 − 越えた量 ≥ 78,710（同じ表の冒頭）"
+          "P4-DISPLAY-CAPACITY-001 の M5 の 9,244 公開の組（p4-display-capacity-tables.md の §2.2、9 分野の和＋上界 400,087）を量り直す。手順: 各公開で、見える短命の地震の解説の項目ごとに、その公開の inputId・時刻・subject で作った ref の JSON の UTF-8 の長さから null の 4 byte を引いた分を U-M の包みに足す（74_02_04 の形で inputId が input-1 なら 124 byte、最悪 396 byte）。足した後の各公開に display-wire.ts の :871 の全体の判定と :875 の要約の順（U-F → U-M → …、包みが 65,536 を越えた分野だけ）を今のまま当て、1 MiB に収まらない公開が 0 のままかを確かめる。1 MiB に収まらない公開が 0 であること自体は、量らずに成り立つ（p4-display-capacity-tables.md:52 の、越えた分野を全部要約にした後の T の上界 989,911 は、越えた分野を全部要約にした後に残る full がどれも 65,536 以下という式で、ref の分で U-M の包みが増えても、越えれば要約になるだけで上界は動かないから）。量り直しで分かるのは、U-F に加えて U-M まで要約になる公開があるかだけ。今の余りは U-F の byte − 3,882 − 越えた量 ≥ 78,710（同じ表の冒頭）"
         ]
       }
     ]
