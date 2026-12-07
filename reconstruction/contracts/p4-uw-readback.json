@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "9a1ac49aeab6fe4f2d87f3237e6a982c2a7c201d330f5a944ec69210c1c5620f",
+    "sha256": "21cd0db2db5ee615a8a88393053ef357eabadab8dcfb2d8b27afa11a8a81515f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -27,7 +27,7 @@
         "provisional": "A",
         "status": "起草案（統合担当）",
         "ruling": "",
-        "ifNotChosen": "A のまま残るもの: 後の変更で測り方が変わっても試験は落ちない。measured を組み立てた値で測ると note が数に入らず、4 組とも上限（二分探索の上端 17,000,000）まで受ける。元の record のまま（正規化せず）測ると、[all, area] の 3 組（(b)(c)(d)）だけ境目が 112 byte 下がる（Opus のレビュー r0 の F2）。どちらも受理が変わるのは手で書き換えて sha256 を付け直した保存だけで、製品の保存は変わらない。checkpoint の readSlot は読むときに大きさを見ず、codec の decode の判定だけが効く。R6 では組み立てた後の値で測る誤りを T03 だけが落とした（Q-AC13R-REVIEW-R0）",
+        "ifNotChosen": "A のまま残るもの: 後の変更で測り方が変わっても試験は落ちない。measured を組み立てた値で測ると note が数に入らず、4 組とも上限（二分探索の上端 17,000,000）まで受ける。元の record のまま（正規化せず）測ると、[all, area] の 3 組（(b)(c)(d)）だけ境目が area の token の長さの分だけ下がる（r1 の token で 117 byte: (b) 16,774,890・(c) 16,767,793・(d) 16,774,039。Opus のレビュー r0 の F2・r1 の再確認）。どちらも受理が変わるのは手で書き換えて sha256 を付け直した保存だけで、製品の保存は変わらない。checkpoint の readSlot は読むときに大きさを見ず、codec の decode の判定だけが効く。R6 では組み立てた後の値で測る誤りを T03 だけが落とした（Q-AC13R-REVIEW-R0）",
         "reason": "発注の決め（統合担当、2026-12-07）は「試験は直す前のコードで落ちるもの（型の外の欄が次の保存に残らない）に限る」。B は直す前も後も通る試験で、発注の決めの外になる（AGENTS.md の最小テストは契約の境界の試験も認めるので、B を採らない根拠は AGENTS.md ではなく発注の決め）。境目は成果物の数で見る。画面・端末には効かない"
       }
     ],
