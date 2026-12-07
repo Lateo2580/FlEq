@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e893c1489f779a7dd3833dbaa6a62ff5002a91f9",
-    "sha256": "d3cfabbd6bdc1f4c93603a1913bdcd40ed95637e6613a44815a94165f3abd0b6",
+    "sha256": "d36e770f11fa0c101499018a63d07e5bbd1dfd0006d74b1b6f2c547f2c6c75b5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,8 +14,8 @@
         "B": "製品は変えない（AC02）。flush の約束は今のまま（呼んだ時点の列の行と書き出し中の行。自分で列から取った後に入った行は、自動の flush が取るとその書き終わりを待たない）。統合担当が P3-DIAG-EXIT-FLUSH-001 の字を今の動きに合わせ、CLI の終わりの欠け（場面 iii、製品で届く列は未確認）を P3-DXF-AC03 (6) として書く（改訂 B 組）。表では M1-B は今のまま、M2-B は初回の要約が disk に残り、再保存は期限で切れて summaryNotPersisted が付く",
         "recommended": "B",
         "provisional": "B",
-        "status": "作者の裁定待ち（2026-12-08 r1 で統合担当の分岐から作者の分岐に替えた。r2 で影響を Q-DSFT-MEASURE の実測の表に置き換えた）",
-        "ruling": "未定（作者の裁定待ち）",
+        "status": "裁定済み（2026-12-08 07:02、作者）",
+        "ruling": "作者裁定B（2026-12-08 07:02、ご主人「Bで大丈夫です。」）、推奨どおり。製品は変えず、改訂 B 組を当ててこの契約を閉じる。実装の発注はしない",
         "reason": "影響は Q-DSFT-MEASURE の表と Q-DSFT-AFTER。B を起草の推奨にする理由は、表に出た差のうち file に残る差（表で流した範囲で。state の file の側は見込み、Q-DSFT-AFTER (2)）: 追記が詰まって行が 3 つ入った停止（M2）で、B は 1 回目の要約（+4.0 秒、最終 checkpoint までの reasons を持つ）が disk に残り、A は今回の停止の要約が disk に残らない。要約を読むのは調べるときの人だけで、次の起動・端末・画面・REPL は読まない（Q-DSFT-AFTER (3)）。標準エラーの行数・終了 code・終わりの時刻は、M1・M2 のそれぞれで A と B が同じだった（M1 は 0 行・+0.0 秒、M2 は 1 行・+5.0 秒、code はどちらも 2）。ほかの差は内部のもの（reasons と owner を止める時点、Q-DSFT-AFTER (1)(4)）で、利用者と次の起動から見える差は表の範囲では無い。A で得るのは、flush の約束が呼び手の道によらず同じになることと、fleq が終わる直前に入った行が診断ログに残ること（場面 iii）だが、場面 iii は製品で届く列が未確認で表に無い"
       }
     ],
