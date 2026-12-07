@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "f4c5b65bcd2518b5620e51076e01e5566fbb7cc85b07f433e2c1298f8b08d335",
+    "sha256": "adfbc309e3483118b30bf0b45cd6a8ab76aaa9c895ef05b41bf25957fb29013c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -10,13 +10,14 @@
       {
         "id": "P4-UW3-D-WORDING",
         "kind": "作者",
-        "A": "3-1 の作者裁定が決めた語だけを替える（再接続→繋ぎ直し、ソケットID→socketId）。tips-data.ts:13 を「Tip: status で接続状態や socketId、繋ぎ直しの試行回数を確認できます。」、:23 を「Tip: retry は切断中に手動で繋ぎ直しを試す時に使えます。」、repl.ts:246 を「  繋ぎ直しを試行中...」にする。「試行」「試行回数」「試行中...」は今のまま（status の欄「繋ぎ直しの試行: #N」と同じ字）",
-        "B": "語に加えて言い回しも repl.ts:44 の status の説明（「繋ぎ直しを試した回数」）と repl.ts:247・:55 の文に寄せる。tips-data.ts:13 を「Tip: status で接続状態や socketId、繋ぎ直しを試した回数を確認できます。」、:23 を「Tip: retry は切断中に手動で繋ぎ直す時に使えます。」、repl.ts:246 を「  繋ぎ直しています。」にする",
-        "recommended": "A",
+        "A": "3-1 の作者裁定が決めた語だけを替える（再接続→繋ぎ直し、ソケットID→socketId）。今の字から語以外は動かさず、「や」と socketId のあいだの空白も置かない。tips-data.ts:13 を「Tip: status で接続状態やsocketId、繋ぎ直しの試行回数を確認できます。」、:23 を「Tip: retry は切断中に手動で繋ぎ直しを試す時に使えます。」、repl.ts:246 を「  繋ぎ直しを試行中...」にする。「試行」「試行回数」「試行中...」は今のまま（status の欄「繋ぎ直しの試行: #N」と同じ字）",
+        "B": "A に加えて「や」と socketId のあいだに半角の空白を 1 つ置く（「接続状態や socketId、」）。ほかは A と同じ",
+        "recommended": "B",
         "provisional": "A",
-        "status": "未決（作者の分岐。実装は provisional の A で進めてよい。B になったら AC01 (1)・AC02 (1)・T01・T02 の期待の字を B の字に替える）",
+        "status": "未決（作者の分岐。実装は provisional の A で進めてよい。B・C になったら AC01 (1)・AC02 (1)・T01・T02 の期待の字をその案の字に替える）",
         "ruling": "未",
-        "reason": "3-1 の作者裁定（2026-11-21 07:45・07:51、W0 の P4-UW-D-PRIOR-CONN=C・P4-UW-D-SOCKETID-WORD=A）が決めたのは語（繋ぎ直す、socketId）だけで、tips 2 本と retry の返事の言い回し全体は作者が見ていない。A は語だけを替えるので意味の動きはイ（語の置き換えだけ）で、出る行・行の数・色は変わらない。B は「試行」を「試した」「繋ぎ直しています」に替えるので、retry の返事が今の「...」つきの進行形から変わる（意味は同じ、イ）。A を推奨するのは、作者が見て決めた字の範囲を広げないため。画面の出る/出ないは A でも B でも変わらない"
+        "reason": "2 つの問いが入っている。問い 1「語だけか言い回しもか」: 3-1 の作者裁定（2026-11-21 07:45・07:51、W0 の P4-UW-D-PRIOR-CONN=C と P4-UW-D-SOCKETID-WORD=A）が決めたのは語（繋ぎ直す、socketId）だけで、tips 2 本と retry の返事の言い回し全体は作者が見ていない。A・B は語だけを替えるので意味の動きはイ、出る行・行の数・色は変わらない。C は「試行」を「試した」「繋ぎ直しています」に替えるので、retry の返事が今の「...」つきの進行形から変わる（意味は同じ、イ）。問い 2「socketId の前後の空白」: 裁定は語だけで空白は決めていない。今の字は「やソケットID、」と空白なしで、command tip の多くは「status で」「clock now で」のようにコマンドや識別子の前後に空白を置く（tips-data.ts:12・:15 など）一方、「EEWイベント」「EEWログ」のように英字の語に日本語を直接つなぐ tip もあり、file の中で揃っていない。暫定 A は今の字に近い側（空白なし）、推奨 B は識別子の前後に空白を置く側（status の出力「socketId: 77」と同じ語を目で拾いやすい）。retry の返事の隣: repl.ts:246 の同じ行の connecting「接続を試しています。」は「再接続」ではなく最初の接続中の返事で 3-1 の「繋ぎ直す」の対象ではないので変えない。そのため started の新しい字「繋ぎ直しを試行中...」の隣に「接続を試しています。」が並び、「繋ぎ直す」と「接続する」が同じ行に残る。A を推奨しないのは語の範囲を作者の裁定の外へ広げないため。画面の出る/出ないは A・B・C のどれでも変わらない",
+        "C": "B に加えて言い回しも repl.ts:44 の status の説明（「繋ぎ直しを試した回数」）と repl.ts:247・:55 の文に寄せる。tips-data.ts:13 を「Tip: status で接続状態や socketId、繋ぎ直しを試した回数を確認できます。」、:23 を「Tip: retry は切断中に手動で繋ぎ直す時に使えます。」、repl.ts:246 を「  繋ぎ直しています。」にする"
       },
       {
         "id": "P4-UW3-D-SUMMARY-TIP",
@@ -27,7 +28,7 @@
         "provisional": "A",
         "status": "未決（作者の分岐。実装は provisional の A〔今のまま〕で進めてよい。B になったら AC01 に :27 を足し、T01 に :27 の期待を足す）",
         "ruling": "未",
-        "reason": "3-1 の表の行「情報／報／電文」の★推奨は「文の中は『情報』、帯の『処理できなかった電文』は前の裁定のまま」で、W0 は C10・C14 の文の中だけを「情報」にし、C17・C18（repl 以外の端末の字）と名前（「テスト電文」）は残した。:27 は tip の文の中の「電文」なので表の読みでは B だが、W0 が同じ種類の「今の字の残り」を変えなかった前例もあり、一意には出ない。なので推奨は B、実装の暫定は今のまま。意味の動きはイ。同じ tip の「テスト電文」（:36、--test の説明）は名前なので B でも変えない。画面の出る/出ないは変わらない"
+        "reason": "3-1 の表の行「情報／報／電文」の★推奨は「文の中は『情報』、帯の『処理できなかった電文』は前の裁定のまま」で、W0 は C10・C14 の文の中だけを「情報」にし、C17・C18（repl 以外の端末の字）と名前（「テスト電文」）は残した。:27 は tip の文の中の「電文」なので表の読みでは B だが、W0 が同じ種類の「今の字の残り」を変えなかった前例もあり、一意には出ない。なので推奨は B、実装の暫定は今のまま。意味の動きはイ。別の tip の「テスト電文」（:46、--test の説明）は名前なので B でも変えない。画面の出る/出ないは変わらない"
       }
     ],
     "questionResolutions": [
@@ -35,14 +36,14 @@
         "id": "Q-UW3-LEDGER",
         "status": "closed",
         "source": "起草（2026-12-08、worktree ~/dev/fleq-repl-tips の 272c6374 を読んだ。バックログ :418）",
-        "closed": "拾った字: tips-data.ts:13（「ソケットID」「再接続試行回数」の 2 語）、:23（「再接続」）、repl.ts:246（「再接続」）の 3 行。作者の裁定の読み: 判断カード 3-1 の「繋ぎ直す／接続し直す」の★推奨は繋ぎ直す、「接続番号／socketId／SocketID」の語は 07:51 の作者「判断待ち事項についてはすべて推奨でお願いします！」で推奨に決まり、W0 の P4-UW-D-SOCKETID-WORD=A が接続の番号の語を socketId にした（W0 :203）。ここから一意に出るのは「再接続→繋ぎ直し」と「ソケットID→socketId」の 2 語の置き換えだけで、言い回し（試行／試した／繋ぎ直しています）は出ないので分岐 P4-UW3-D-WORDING にした。外れていない字: repl.ts:44（繋ぎ直しを試した回数）・:55・:239・:240・:247 は W0 が直した後で 3-1 と合う。repl.ts・command の 2 分野に「読めない」「表示できない」「容量」「件数」「SocketID」「接続し直」「旧版」「今までの fleq」は 0 件（repl.ts:10 の「今までの fleq」はコメントで利用者に出ない）。「電文」は tips-data.ts:27 の 1 本（文の中）と :36（テスト電文、名前）で、:27 は一意に出ないので分岐 P4-UW3-D-SUMMARY-TIP"
+        "closed": "拾った字: tips-data.ts:13（「ソケットID」「再接続試行回数」の 2 語）、:23（「再接続」）、repl.ts:246（「再接続」）の 3 行。作者の裁定の読み: 判断カード 3-1 の「繋ぎ直す／接続し直す」の★推奨は繋ぎ直す、接続の番号の語はW0 の P4-UW-D-SOCKETID-WORD=A（判断カードの裁定の段落〔カード :180〕が「接続の番号の語は socketId」と書き、3-1 の表〔:210〕の推奨は「接続番号」だったのを、07:45 の作者「T4はSocketIdの文言は残すように」を受けて socketId に揃えた）が socketId にした（W0 :203）。ここから一意に出るのは「再接続→繋ぎ直し」と「ソケットID→socketId」の 2 語の置き換えだけで、言い回し（試行／試した／繋ぎ直しています）は出ないので分岐 P4-UW3-D-WORDING にした。外れていない字: repl.ts:44（繋ぎ直しを試した回数）・:55・:239・:240・:247 は W0 が直した後で 3-1 と合う。repl.ts・repl-terminal.ts（help の 5 つ、外れた字 0 件）・command の 2 分野に「読めない」「表示できない」「容量」「件数」「SocketID」「接続し直」「旧版」「今までの fleq」は 0 件（repl.ts:10 の「今までの fleq」はコメントで利用者に出ない）。「電文」は tips-data.ts:27 の 1 本（文の中）と :46（テスト電文、--test の説明の中の名前）で、:27 は一意に出ないので分岐 P4-UW3-D-SUMMARY-TIP"
       },
       {
         "id": "Q-UW3-REFS",
         "status": "closed",
         "source": "起草（2026-12-08）",
-        "closed": "tips-data.ts:13・:23 と repl.ts:246 の行を引く «» は、他の契約に 0 件（grep で確かめた）。repl.ts:247 は W0 が引く（p4-user-words.json の evidenceRefs）が本契約は :247 を変えない。repl.test.ts を引く «» は :182・:235（他の契約）なので、試験は末尾へ足すだけにした。tips.test.ts を引く «» は 0 件",
-        "remaining": "なし"
+        "closed": "本契約自身の «» が実装で落ちる: AC01 が引く tips-data.ts:13・:23、AC02 が引く repl.ts:246 は実装で字が変わるので、実装の後は check-contract が本契約の «» 3 本で FAIL する（AC04 の書き足しで p4-user-words.json:365 を引く AC04 の «» も落ちるので計 4 本）。付け直しは AC04 (4) で統合担当が当てる（W0 の AC09 と同じ形）。他の契約から tips-data.ts:13・:23・repl.ts:246 を引く «» は 0 件（起草時の grep）。repl.ts:247 は W0 が引くが本契約は変えない。repl.test.ts を引く «» は :182・:235（他の契約）なので試験は末尾へ足すだけにした。tips.test.ts を引く «» は 0 件",
+        "remaining": "AC04 (4) の付け直し"
       }
     ],
     "operationContract": {
@@ -53,7 +54,7 @@
   "contract": {
     "contractId": "P4-USER-WORDS-003",
     "mode": "implementation",
-    "objective": "作者裁定 2026-11-21（07:45・07:51、判断カード「P4 Wave0 の作者の問い」の 3-1 の語の表、W0＝P4-USER-WORDS-001 が status の字を「socketId」「繋ぎ直しの試行」にした）と食い違って残った、待機中の tips の command の 2 本と retry の返事の字を、行の中で直す。場面: 待機の tip が「status で接続状態やソケットID、再接続試行回数を確認できます」と案内する（tips-data.ts:13）が、実際の status は「socketId: 77」「繋ぎ直しの試行: #2」と出す（repl.ts:239・:240）。retry を打つと「再接続を試行中...」（repl.ts:246）と返るが、同じ段落の他の返事は「繋ぎ直す」（:247）で、3-1 の語の表（繋ぎ直す／接続し直す＝繋ぎ直す、接続番号／socketId＝socketId）に合わない。W0 の outOfScope は tips-data.ts を「監査も本契約も見ていない」と外し、repl.ts:246 は W0 の AC04 の C7・C8・C10・C21・C22 の表に無かった。拾い方: repl.ts と tips-data.ts の command の 2 分野を 3-1 の 8 行の語（処理できない・読めない・表示できない／情報・報・電文／保持・記録・保存／量・件数・容量／繋ぎ直す・接続し直す／受信区分・区分／接続番号・socketId・SocketID／旧版の fleq・今までの fleq）で読み、語が外れる字は 3 つ（tips-data.ts:13 の 2 語、:23、repl.ts:246）。作者の裁定から一意に出るのは語だけなので、言い回しは分岐 P4-UW3-D-WORDING、「電文」の tip 1 本は P4-UW3-D-SUMMARY-TIP に出す。直し方は字の literal を行の中で書き換えるだけで、出す条件・色・行の数は変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みは足さない。試験は T01・T02 の 2 本（どちらも regression）",
+    "objective": "作者裁定 2026-11-21（07:45・07:51、判断カード「P4 Wave0 の作者の問い」の 3-1 の語の表、W0＝P4-USER-WORDS-001 が status の字を「socketId」「繋ぎ直しの試行」にした）と食い違って残った、待機中の tips の command の 2 本と retry の返事の字を、行の中で直す。場面: 待機の tip が「status で接続状態やソケットID、再接続試行回数を確認できます」と案内する（tips-data.ts:13）が、実際の status は「socketId: 77」「繋ぎ直しの試行: #2」と出す（repl.ts:239・:240）。retry を打つと「再接続を試行中...」（repl.ts:246）と返るが、同じ段落の他の返事は「繋ぎ直す」（:247）で、3-1 の語の表（繋ぎ直す／接続し直す＝繋ぎ直す、接続番号→socketId〔作者裁定で改まった〕）に合わない。W0 の outOfScope は tips-data.ts を「監査も本契約も見ていない」と外し、repl.ts:246 は W0 の AC04 の C7・C8・C10・C21・C22 の表に無かった。拾い方: repl.ts と tips-data.ts の command の 2 分野を 3-1 の 8 行の語（処理できない・読めない・表示できない／情報・報・電文／保持・記録・保存／量・件数・容量／繋ぎ直す・接続し直す／受信区分・区分／接続番号・socketId・SocketID／旧版の fleq・今までの fleq）で読み、語が外れる字は 3 つ（tips-data.ts:13 の 2 語、:23、repl.ts:246）。作者の裁定から一意に出るのは語だけなので、言い回しは分岐 P4-UW3-D-WORDING、「電文」の tip 1 本は P4-UW3-D-SUMMARY-TIP に出す。直し方は字の literal を行の中で書き換えるだけで、出す条件・色・行の数は変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みは足さない。試験は T01・T02 の 2 本（どちらも regression）",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -130,7 +131,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-UW3-AC01",
-        "requirement": "待機中の tips の command の 2 本（3-1 の語の表から外れた字）: (1) reconstruction/src/terminal/tips-data.ts の :13 を「Tip: status で接続状態やソケットID、再接続試行回数を確認できます。」から「Tip: status で接続状態や socketId、繋ぎ直しの試行回数を確認できます。」に、:23 を「Tip: retry は切断中に手動で再接続を試す時に使えます。」から「Tip: retry は切断中に手動で繋ぎ直しを試す時に使えます。」に、行の中で書き換える（分岐 P4-UW3-D-WORDING の暫定 A。B なら分岐の B の字）。ソケットID→socketId は 3-1 の作者裁定（07:51「判断待ち事項についてはすべて推奨で」の推奨は、接続の番号の語を socketId にする）、再接続→繋ぎ直しは 3-1 の「繋ぎ直す／接続し直す」の行の★推奨で、どちらも W0 が status の欄（repl.ts:239・:240）と status の説明（repl.ts:44）に当てた語 (2) 行を足さず消さない。tips-data.ts は 2304 行のまま。tip の本数は変わらない（知識の 24 分野 2,202 件も不変） (3) 分岐 P4-UW3-D-SUMMARY-TIP が A のあいだは :27 を含む、上の 2 本以外の tip を 1 字も変えない。:13 と :23 を引く «» は他の契約に 0 件（確かめ済み、起草時） (4) 意味の動き: イ（語の置き換えだけ）。出る条件・順・本数・色は変わらない (5) 足す仕組みは無い（無いと: status の説明の tip が、実際の status の出力〔socketId・繋ぎ直しの試行〕と違う語を案内し続ける）",
+        "requirement": "待機中の tips の command の 2 本（3-1 の語の表から外れた字）: (1) reconstruction/src/terminal/tips-data.ts の :13 を「Tip: status で接続状態やソケットID、再接続試行回数を確認できます。」から「Tip: status で接続状態やsocketId、繋ぎ直しの試行回数を確認できます。」に、:23 を「Tip: retry は切断中に手動で再接続を試す時に使えます。」から「Tip: retry は切断中に手動で繋ぎ直しを試す時に使えます。」に、行の中で書き換える（分岐 P4-UW3-D-WORDING の暫定 A。B・C なら分岐のその案の字）。ソケットID→socketId はW0 の P4-UW-D-SOCKETID-WORD=A（判断カードの裁定の段落〔カード :180〕が「接続の番号の語は socketId」と書き、3-1 の表〔:210〕の推奨は「接続番号」だったのを、07:45 の作者「T4はSocketIdの文言は残すように」を受けて socketId に揃えた）、再接続→繋ぎ直しは 3-1 の「繋ぎ直す／接続し直す」の行の★推奨（W0 の P4-UW-D-PRIOR-CONN=C）で、どちらも W0 が status の欄（repl.ts:239・:240）と status の説明（repl.ts:44）に当てた語 (2) 行を足さず消さない。tips-data.ts は 2304 行のまま。tip の本数は変わらない（知識の 24 分野 2,202 件も不変） (3) 分岐 P4-UW3-D-SUMMARY-TIP が A のあいだは :27 を含む、上の 2 本以外の tip を 1 字も変えない。:13 と :23 を引く «» は他の契約に 0 件（起草時に確かめた。本契約自身の «» は AC04 (4)） (4) 意味の動き: イ（語の置き換えだけ）。出る条件・順・本数・色は変わらない (5) 足す仕組みは無い（無いと: status の説明の tip が、実際の status の出力〔socketId・繋ぎ直しの試行〕と違う語を案内し続ける）",
         "evidenceRefs": [
           "reconstruction/src/terminal/tips-data.ts:13 «e5b77e1b7701949e»",
           "reconstruction/src/terminal/tips-data.ts:23 «c46b3c656cee3622»",
@@ -145,7 +146,7 @@
       },
       {
         "id": "P4-UW3-AC02",
-        "requirement": "retry の返事（3-1 の語の表の「繋ぎ直す」）: (1) reconstruction/src/cli/repl.ts の :246（RETRY_TEXT の started）の字を「  再接続を試行中...」から「  繋ぎ直しを試行中...」に、行の中で書き換える（暫定 A。B なら「  繋ぎ直しています。」）。:246 の同じ行の connected・connecting の字は変えない (2) 行を足さず消さない。repl.ts は 545 行のまま。:247 の draining・stopping の字は W0 が直した後のまま変えない（:247 を引く W0 の «» は動かない） (3) 意味の動き: イ。reconnect() の戻り・RETRY_TEXT の型・retry の働きは変えない (4) 足す仕組みは無い（無いと: retry の返事だけが「再接続」で、同じ段落の draining・stopping の「繋ぎ直す」と言い方が分かれる）",
+        "requirement": "retry の返事（3-1 の語の表の「繋ぎ直す」）: (1) reconstruction/src/cli/repl.ts の :246（RETRY_TEXT の started）の字を「  再接続を試行中...」から「  繋ぎ直しを試行中...」に、行の中で書き換える（暫定 A。B は A と同じ字、C なら「  繋ぎ直しています。」）。:246 の同じ行の connected・connecting の字は変えない (2) 行を足さず消さない。repl.ts は 545 行のまま。:247 の draining・stopping の字は W0 が直した後のまま変えない（:247 を引く W0 の «» は動かない） (3) 意味の動き: イ。reconnect() の戻り・RETRY_TEXT の型・retry の働きは変えない (4) 足す仕組みは無い（無いと: retry の返事だけが「再接続」で、同じ段落の draining・stopping の「繋ぎ直す」と言い方が分かれる）",
         "evidenceRefs": [
           "reconstruction/src/cli/repl.ts:246 «d1159d173fb84038»",
           "reconstruction/src/cli/repl.ts:247 «186d72b9ac328388»",
@@ -167,7 +168,7 @@
       },
       {
         "id": "P4-UW3-AC04",
-        "requirement": "配送の後（統合担当、配送の commit で当てる。行を足さない）: (1) 原文の改訂: reconstruction/contracts/p4-user-words.json の outOfScope の「tips-data.ts（2,238 本の tip）・eew-log.ts のログの file の字…」の項（:365）の末尾に「【tips-data.ts の status・retry の 2 本と repl.ts の retry の返事は P4-USER-WORDS-003 で直した】」を足し、meta.sha256 を取り直す。その行（:365）を引く «» は他の契約に 0 件のこと（足す前に `git grep` で確かめる） (2) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ） (3) 分岐 2 本の裁定が出ていたら ruling と status を「確定（作者裁定 …）」に改め、B なら AC01・AC02・T01・T02 の字を直す",
+        "requirement": "配送の後（統合担当、配送の commit で当てる。行を足さない）: (1) 原文の改訂: reconstruction/contracts/p4-user-words.json の outOfScope の「tips-data.ts（2,238 本の tip）・eew-log.ts のログの file の字…」の項（:365）の末尾に「【tips-data.ts の status・retry の 2 本と repl.ts の retry の返事は P4-USER-WORDS-003 で直した】」を足し、meta.sha256 を取り直す。その行（:365）を引く «» は他の契約に 0 件のこと（足す前に `git grep` で確かめる） (2) 分岐 2 本の裁定が出ていたら ruling と status を「確定（作者裁定 …）」に改め、B・C なら AC01・AC02・T01・T02 の字を直す (3) 実装で本契約自身の «» が落ちる（check-contract は実装の後は FAIL が正しい形で、落ちるのは本契約の AC01 の tips-data.ts:13・:23、AC02 の repl.ts:246 の 3 本と、(1) の書き足しで落ちる AC04 の p4-user-words.json:365 の 1 本の計 4 本だけ。ほかの契約が落ちたら止めて報告する） (4) この 4 本を、字を直した後の行の中身で付け直す（anchor は行を strip した sha256 の先頭 16 桁）。行番号は変わらない。付け直したら本契約の meta.sha256 を取り直す (5) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-user-words.json:365 «b7579aa7c1e7acc9»",
           "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»"
@@ -181,7 +182,7 @@
         "referenceIds": [
           "P4-UW3-AC01"
         ],
-        "behavior": "実不具合の再発防止（作者の裁定と食い違った字）。reconstruction/test/terminal/tips.test.ts の末尾の describe に it を 1 つ置く。TIP_CATEGORIES の commands-basic と commands-advanced の tip を平らにし、1 つの expect で、(a) /再接続|ソケット/ に当たる tip の一覧 (b) 「Tip: status で」で始まる tip の一覧 (c) 「Tip: retry は」で始まる tip の一覧、の 3 つが [[], [\"Tip: status で接続状態や socketId、繋ぎ直しの試行回数を確認できます。\"], [\"Tip: retry は切断中に手動で繋ぎ直しを試す時に使えます。\"]] と等しいこと（分岐 P4-UW3-D-WORDING が B になったら (b)(c) の字を B の字に）。直す前の製品では (a) が 2 本、(b)(c) が今の字で落ちる（実装の最初に確かめる）。(a) は 2 分野の command tip だけを見る（知識の 24 分野は本契約の外）"
+        "behavior": "実不具合の再発防止（作者の裁定と食い違った字）。reconstruction/test/terminal/tips.test.ts の末尾の describe に it を 1 つ置く。TIP_CATEGORIES の commands-basic と commands-advanced の tip を平らにし、1 つの expect で、(a) /再接続|ソケット/ に当たる tip の一覧 (b) 「Tip: status で」で始まる tip の一覧 (c) 「Tip: retry は」で始まる tip の一覧、の 3 つが [[], [\"Tip: status で接続状態やsocketId、繋ぎ直しの試行回数を確認できます。\"], [\"Tip: retry は切断中に手動で繋ぎ直しを試す時に使えます。\"]] と等しいこと（分岐 P4-UW3-D-WORDING が B・C になったら (b)(c) の字をその案の字に）。直す前の製品では (a) が 2 本、(b)(c) が今の字で落ちる（実装の最初に確かめる）。(a) は 2 分野の command tip だけを見る（知識の 24 分野は本契約の外）"
       },
       {
         "testId": "P4-UW3-T02",
@@ -254,7 +255,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/",
         "stage": "contract",
-        "purpose": "契約の形と «» の照合。実装で行の字を変えた後も PASS のこと"
+        "purpose": "契約の形と «» の照合。実装で字を変えた後は本契約自身の «» 3 本（AC01 の :13・:23、AC02 の :246）が落ちて FAIL になるのが正しい（AC04 (3)）。落ちる行がこの 3 本だけであることを成果物に書く。付け直しは統合担当（AC04 (4)）。付け直した後は PASS のこと"
       }
     ],
     "artifactRequirements": [
