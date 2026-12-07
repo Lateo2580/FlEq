@@ -1,0 +1,416 @@
+{
+  "meta": {
+    "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
+    "sha256": "5a0081c49b11a8003330c1a688cf5225b98563db8bc7c18dcff4035c8a85a03f",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P3-NC2-D-402",
+        "kind": "作者",
+        "A": "402 を受けたら、次の申し込みの前に契約の一覧を読み直して、区分を絞り直す。全部の区分の契約が無ければ、今の動きのまま（文も今のまま）",
+        "B": "402 で止めて「契約が変わりました。fleq を起こし直してください」と出す",
+        "C": "動きは今のまま、文だけ直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "裁定済み（作者、2026-12-07 12:5x）",
+        "ruling": "作者 2026-12-07 12:5x、判断カード 2026-12-07-契約を一部外した後の繋ぎ直し.md の A「一覧を読み直して絞る」を選んだ。A・B・C の字はカードの選択肢の字（統合担当が書いた）で、作者の字は選んだ記号だけ",
+        "reason": "作者の裁定。カードの推奨の理由: A だけが利用者の操作なしに緊急地震速報の受信へ戻る。B は起こし直しが要り、P3-NC-D-RUNNING-LOSS=A（受信中に契約が無くなったら試し続ける）とも食い違う。C は文が正しくなるだけで、受からない時間は今と同じ。402 の中身は 2026-12-07 07:35 の本番の確かめ（Q-NC2-SOURCES）"
+      },
+      {
+        "id": "P3-NC2-D-FORM",
+        "kind": "統合担当",
+        "A": "新しい契約 P3-DMDATA-NO-CONTRACT-002 を立てる。配送済みの P3-DMDATA-NO-CONTRACT-001・P3-DMDATA-CONNECT-003 の条文は書き換えず、本契約の AC07 に列挙して、本契約の配送の commit で統合担当が改める",
+        "B": "P3-DMDATA-NO-CONTRACT-001 に【発注 2】を足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "reason": "P3-DC3-D-FORM と同じ理由。001 は配送済み（baseOid 05f3694b）で、配送済みの baseOid と記録に unassigned の条文を混ぜない"
+      },
+      {
+        "id": "P3-NC2-D-WHEN",
+        "kind": "作者",
+        "A": "直前の試行が 402（noContract）で終わったら、次の試行の申し込みの前に契約の一覧を 1 回読む（判断カードの場面の形）。場面: 22:00:00 に回線が切れる。22:00:05 の試行で 3 区分の start が 402 を返し、1 秒以内に端末に今の文「dmdata.jp に有効な契約がありません。dmdata.jp で区分を契約すると、自動で繋ぎ直して受信を始めます。」が 1 行出る（緊急地震速報の契約は有効なので、文の前半は事実と合わない）。22:00:15 の試行で契約の一覧を読み、地震・津波と緊急地震速報（予報）の 2 区分で申し込んで繋がり、「回線が戻りました」の帯が出る",
+        "B": "402 を受けたその試行の中で契約の一覧を 1 回読み、絞った区分で、同じ試行のうちに 1 回だけ申し込み直す。場面: 22:00:05 の試行で 3 区分の start が 402 を返すと、すぐ契約の一覧を読み、2 区分で一覧 2 本と start を送り直して繋がる（22:00:06 ごろ「回線が戻りました」の帯）。lastFailure が noContract にならないので、端末に noContract の文は出ない。全部の区分の契約が無いときは、読み直しの後に今の文が 1 行出て、今と同じ間隔で試し続ける（文は今のまま）",
+        "C": "A の時の動きのまま、端末の文を、一部の区分だけ契約が無いときにも合う字に改める。字の案「申し込んだ区分の中に、dmdata.jp で契約の無い区分があります。契約のある区分を確かめて、自動で繋ぎ直します。」（format.ts:818 の FAILURE_TEXT.noContract と spec cli-terminal-output.md:722 の表の行を改める。全部の区分の契約が無いときもこの字になり、P3-NC2-D-402=A の「文も今のまま」と食い違う）",
+        "recommended": "B",
+        "provisional": "B",
+        "status": "起草案（作者に聞く）",
+        "ruling": "",
+        "reason": "B だけが、一部の区分だけ外した場面で事実と合わない文を出さず、繋がり直しも 1 回の待ちの分（場面では 10 秒）早い。裁定 A の字「次の申し込みの前に契約の一覧を読み直して」は、B の 2 本目の start の前に読むので満たす。REST の数は A と同じ（A は 2 回の試行で 3 本＋4 本、B は 1 回の試行で 7 本。全部の区分の契約が無いときは、どちらも 1 回の試行で 4 本）。どちらも host.ts の connect の :397 の行の中身で書け、行を足さない。作者に聞くのは、カードで見た場面（22:00:15 に繋がる、22:00:05 に今の文が出る）と端末に出る行が変わるため。C は字を改める案で、裁定の「文も今のまま」と食い違うので推奨しない。B の後でも今の文が出るのは、全部の区分の契約が無いとき、読み直しの一覧が失敗したとき（AC02 (1)）、一覧が送った区分を全部有効と返したのに 402 のとき、の 3 つ"
+      },
+      {
+        "id": "P3-NC2-D-NOTICE",
+        "kind": "作者",
+        "A": "繋ぎ直しで絞った区分を端末に出さない。未契約の行（format.ts:911）は今のまま最初の確立の 1 回だけ（P3-TL7-D-SESSION-ONCE、output.ts:395）。場面: 22:00:06 ごろ「回線が戻りました」の帯と受信できなかった間の行が出て、気象に関する電文を受けなくなったことは端末に出ない（支払いの失敗などで契約が外れたときも同じ）。診断の file には確立のたびに WARN dmdataSubscriptionNarrowed が 1 行入る（host.ts:284 が起動の区分と比べる）",
+        "B": "絞った区分で繋がった確立で、外した区分の未契約の行「気象に関する電文 は未契約のため受信できません」を黄の字で 1 行ずつ出す（接続の行と区分の行は出さない）。端末の notice の種類を足し、output.ts の判定と P3-TL7-D-SESSION-ONCE を改めるので、選ぶなら端末の契約を別に立てる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（作者に聞く）",
+        "ruling": "",
+        "reason": "A は本契約を host と cli の 2 file に留める。外す操作をしたのは利用者本人なので、多くの場面では受けなくなった区分を知っている。A で落ちるもの: 契約が利用者の知らないうちに外れたとき（支払いの失敗など）、その区分の電文を受けないことが端末に出ず、診断の file の WARN だけが残る。仕様どおりの欠けなので作者に見せて決める。起動の一覧の失敗の後の場面（AC03）では、最初の確立の未契約の行で外した区分が出る"
+      },
+      {
+        "id": "P3-NC2-D-HOW",
+        "kind": "統合担当",
+        "A": "host の config（P2HostConfig）の共通の欄の行（host.ts:43、stateDirectory の行の末尾）に contracts を並べ、cli.ts が今の contractedClassifications をそのまま渡す。host は config.dmdata があるときだけ contracts(config.dmdata.apiKey, halt.signal) で呼ぶ（union の行 :42 は «» で 3 本引かれるので変えない）",
+        "B": "contractedClassifications を dmdata-rest.ts へ移して export し、host と cli.ts が import する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "reason": "host.ts は cli.ts を import できない（cli.ts:11 が host を import する）。B は cli.ts の :186〜:199 の 14 行が消えて後ろの行が全部ずれ、cli.test.ts:13 の mock が dmdata-rest を exchange だけの object に替えるので、移した関数が mock に無く cli.ts の呼び出しが undefined になる（mock に本物を足しても、その中の exchange は差し替わらない）。host.test.ts の dmdata-rest の mock（:57〜:68）にも足す必要がある。A は行を足さず、既存の試験は contracts を渡さないので今のまま通り、新しい試験は config に関数を渡すだけ。A の負担: 製品の実装が 1 つの関数の欄（AGENTS.md の最小実装）。無いと host が契約の一覧を読めない"
+      },
+      {
+        "id": "P3-NC2-D-BASE",
+        "kind": "統合担当",
+        "A": "読み直しのたびに、起動の区分 config.dmdata.classifications（起動の契約の一覧で外した後。一覧が失敗したなら設定の区分）から絞る",
+        "B": "今の narrowed から絞る（一度外した区分は起こし直すまで戻らない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "reason": "場面: 22:00 に気象を外して 2 区分に絞った後、22:30 に気象を契約し直し、23:00 に緊急地震速報を外す。23:00 の後の 402 の読み直しで、A は地震・津波と気象で申し込み、B は地震・津波だけに絞って気象を受けない。書く量は同じ"
+      },
+      {
+        "id": "P3-NC2-D-LIMIT",
+        "kind": "統合担当",
+        "A": "読み直した一覧の connectionLimit は使わず、上限は起動の 1 回の値のまま（P3-DC3-AC01 (6)）",
+        "B": "読み直した一覧の connectionLimit で上限を改める（narrowed と同じく run の中に持つ）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当）",
+        "ruling": "",
+        "reason": "区分を外すと上限も下がる（区分 1 つに 1 本、P3-DC3 の V1）。A では手元の数えが古い上限のままで、実の上限を越える POST は dmdata の 409 で容量の断り（P3-DC3-D-409）になり、繋がらず capacity の文が出る結果は B と同じ。B は状態を 1 つ増やし、試験も要る"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-NC2-SOURCES",
+        "status": "closed",
+        "source": "起草（2026-12-07、61e48564 の木）。判断カード ~/Obsidian/Liebe/Artifacts/FlEq/判断カード/2026-12-07-契約を一部外した後の繋ぎ直し.md、本番の確かめの記録 ~/dev/fleq-vault-archive/2026-12-07-absent/dc3-live/window.log、host.ts・cli.ts・dmdata-rest.ts・output.ts・format.ts・host.test.ts・cli.test.ts と、P3-DMDATA-NO-CONTRACT-001・P3-DMDATA-CONNECT-003 の全文",
+        "closed": "(1) 402 の中身: window.log の 5 行目（tag B-partial）は 2026-12-06T22:35:19Z（07:35:19 JST）、classifications telegram.earthquake・telegram.forecast の POST に status 402、本文 error の message「No contract. [telegram.forecast]」・code 402、Retry-After 無し。socket が増えないことは P3-DMDATA-CONNECT-003 の Q-DC3-LIVE-RESULTS の記録 (2) カードの「変える所」（cli.ts の contractedClassifications を host から呼べる所へ移す、host.ts の :362〜:401 で試行ごとの区分）を開いて確かめた: 移すと cli.test.ts:13 と host.test.ts:57〜:68 の mock が届かない（P3-NC2-D-HOW）。試行ごとの区分は connect の :397 の 1 行で startDmdataSocket に渡す subscription を替えれば足り、:362〜:390 は変えない (3) host は 402 を refused（:366）で { kind: retryLater, failure: noContract, retryAfterMs: null } にし、試行の終わり（:239）が lastFailure に写す。端末の noContract の文は output.ts:403 の規則で出る。未契約の行は output.ts:395 の sessionShown で最初の確立の 1 回だけ。acceptStart（:284）は start の区分を起動の区分と比べて WARN dmdataSubscriptionNarrowed を書く (4) 行を引く «» の数（reconstruction/contracts・docs/specs・reconstruction/tools/corpus/sequences.json）: host.ts の :43・:207・:397 は 0（P2HostConfig の union の行 :42 は 3 本引かれるので使わない）。cli.ts の :187 は 3（p3-dmdata-connect-003.json の :313・:428、p3-dmdata-no-contract.json:268）、:188 は 0、:354 は 3（p3-dmdata-connect-003.json の :324・:429、p3-dmdata-no-contract.json:270）。p3-dmdata-no-contract.json を引く «» は 5（p3-dmdata-connect-003.json の :327・:459〔:80〕、:460〔:253〕、:461〔:264〕、:462〔:470〕）。p3-dmdata-connect-003.json と p3-dmdata-connect-003-tables.md を引く他の契約の «» は 0",
+        "remaining": "なし",
+        "reason": "契約に読んでいないコードを書かないための出どころの記録"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。402 の後の読み直しは運用区分と socket start の test の値（C18 の --test）に依らない"
+    }
+  },
+  "contract": {
+    "contractId": "P3-DMDATA-NO-CONTRACT-002",
+    "mode": "implementation",
+    "objective": "dmdata の契約の一部を外した後、新築は繋ぎ直しのたびに起動の時の区分のまま socket.start を送り、dmdata はその申し込みを丸ごと 402（No contract.）で断るので、契約の残っている区分（緊急地震速報など）も受信できないまま試行を続ける（2026-12-07 07:35 の本番の確かめ、P3-DMDATA-NO-CONTRACT-001 の Q-NC-PARTIAL）。起動の時に契約の一覧が失敗して設定の区分のまま申し込んだときも同じになる。作者の裁定 P3-NC2-D-402=A「一覧を読み直して絞る」（2026-12-07 12:5x）で、socket.start が 402 を返したら契約の一覧（GET /contract）を読み直し、申し込む区分を契約のあるものに絞り直す。全部の区分の契約が無ければ今の動き（試し続け、端末の文も今のまま）。あわせて、配送で P3-DMDATA-NO-CONTRACT-001 の Q-NC-PARTIAL を閉じ、P3-DMDATA-CONNECT-003 の P3-DC3-RES-01 の status を配送済みの P3-C2-RES-03 に揃える",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/cli-terminal-output.md",
+      "reconstruction/contracts/p3-dmdata-no-contract-002.json",
+      "reconstruction/contracts/p3-dmdata-no-contract.json",
+      "reconstruction/contracts/p3-dmdata-connect-003.json",
+      "reconstruction/contracts/p3-dmdata-connect-003-tables.md",
+      "reconstruction/contracts/p3-dmdata-connect.json",
+      "reconstruction/contracts/p3-dmdata-connect-002.json",
+      "reconstruction/contracts/p3-dmdata-connect.types.ts",
+      "reconstruction/contracts/p3-cli-repl.types.ts",
+      "reconstruction/contracts/*.json",
+      "reconstruction/src/**",
+      "reconstruction/test/**",
+      "reconstruction/tsconfig.json",
+      "reconstruction/tsconfig.test.json",
+      "reconstruction/vitest.config.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/host/host.ts（:43 の P2HostConfig の stateDirectory の行の末尾、:207 の let の行の末尾、connect の :397 の行の中身だけ。行を足さず消さない。AC01・AC06）",
+      "reconstruction/src/cli/cli.ts（contractedClassifications の :187・:188 と、startP2Host の呼び出しの :354 の行の中身だけ。行の数を変えない。AC04・AC06）",
+      "reconstruction/test/host/host.test.ts（末尾への T01・T02 の追加だけ）",
+      "reconstruction/test/cli/cli.test.ts（末尾への T03 の追加だけ）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p3-dmdata-no-contract-002.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B03"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-DMDATA-NO-CONTRACT-001",
+      "P3-DMDATA-CONNECT-002",
+      "P3-DMDATA-CONNECT-003",
+      "P3-TERMINAL-OUTPUT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-dmdata-connect.types.ts#DmdataSubscription",
+      "reconstruction/contracts/p3-dmdata-connect.types.ts#DmdataConnectFailure"
+    ],
+    "publicFunctions": [
+      "改: P2HostConfig（export type { P2HostConfig }）の共通の欄（host.ts:43 の行の末尾）に contracts?: (apiKey: string, signal: AbortSignal) => Promise<Readonly<{ classifications: readonly string[] }> | null>（AC01 (1)。host は config.dmdata があるときだけ呼ぶ）。DmdataSubscription と DmdataConnectFailure は変えない",
+      "改: cli.ts の contractedClassifications（module の中だけ）に 2 つ目の引数 signal?: AbortSignal（AC04 (1)）",
+      "startP2Host の signature と reject の条件は変えない（最初の試行の noContract は今も reject しない）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。新しい npm 依存は足さず、package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_01_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P3-NC2-RES-01",
+        "target": "startDmdataSocket の 1 回目の結果が noContract の 1 回の試行の dmdata の REST",
+        "limit": "契約の一覧 1 本と startDmdataSocket 2 回（一覧 4 本・start 2 本）まで。402 の後は自分の socket の id が無いので 2 回目に DELETE は無い",
+        "unit": "requests",
+        "scope": "読み直しは startDmdataSocket の 1 回目の結果が noContract の試行だけ。試行の間は P3-DC2-AC01 の待ちの式のまま。全部の区分の契約が無い間は 1 回の試行が 4 本（120 秒の段で 1 日 2,880 本）",
+        "source": "P3-NC2-D-402・P3-NC2-D-WHEN・AC02 (3)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "host の narrowed（402 の後に絞った区分）。run の中だけで保存せず、起こし直しで起動の区分から始める"
+    ],
+    "outOfScope": [
+      "繋ぎ直しで絞った区分を端末に出すこと（P3-NC2-D-NOTICE の B。選ぶなら端末の契約を別に立てる）",
+      "契約を足したとき・外した区分を契約し直したときに、402 を待たずに区分を広げ直すこと（読み直すのは 402 の後だけ）",
+      "読み直しで上限（connectionLimit）を改めること（P3-NC2-D-LIMIT の B）",
+      "取り直しの辿り・鮮度の帳簿・EEW の札が使う区分（host.ts:548・:550・:559〜:561 の config.dmdata.classifications のまま）",
+      "端末の文の字（P3-NC2-D-WHEN=C を選んだときだけ、allowedPaths に format.ts:818 を足して改める）",
+      "新しい診断の語・DmdataConnectFailure の値（P3-NC-D-DIAG と同じ）",
+      "close code（4807 ほか）を読むこと（P3-NC-D-CLOSE-4807）",
+      "永続化"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P3-NC2-AC01",
+        "requirement": "402 の後の読み直し（P3-NC2-D-402=A〔作者の裁定〕・P3-NC2-D-WHEN=B〔起草案〕・P3-NC2-D-HOW=A・P3-NC2-D-BASE=A）: (1) P2HostConfig の共通の欄の行（host.ts:43、stateDirectory の行）の末尾に contracts?: (apiKey: string, signal: AbortSignal) => Promise<Readonly<{ classifications: readonly string[] }> | null> を並べる（:43 の行の中身だけ。union の行 :42 は他の契約の «» 3 本が引くので変えない）。host が contracts を呼ぶのは config.dmdata があるとき（connect の :397 の dmdata の側）だけで、{ wsUrl } の起動では渡されても呼ばない (2) :207 の行の末尾に let narrowed: readonly DmdataClassification[] | null = null（402 の後に絞った区分。null は起動の区分 config.dmdata.classifications のまま）を並べる (3) connect の :397 の行の中身で: 送る区分 sent を narrowed ?? config.dmdata.classifications とし、narrowed が null なら config.dmdata をそのまま、そうでなければ { ...config.dmdata, classifications: narrowed } を startDmdataSocket に渡す（null の間は同じ object を渡すので、host.test.ts:466 の rest.subscriptions の toEqual は今のまま通る）。結果が { kind: \"retryLater\", failure: \"noContract\" } で config.contracts があれば、config.contracts(config.dmdata.apiKey, halt.signal) を 1 回だけ待ち、待った後に stopping なら \"stopped\" を返す（:361 の決まり）。読めた区分の列で起動の区分 config.dmdata.classifications を順のまま絞った next が 1 件以上で、sent と同じ列（同じ長さで同じ順の同じ区分）でなければ、narrowed を next にして、同じ試行のうちに { ...config.dmdata, classifications: next } で startDmdataSocket を 1 回だけ呼び直し、その結果を試行の結果にする。呼び直しの結果がまた noContract でも、この試行の中では読み直さない。:398 の判定と、その後の WebSocket の開き方は変えない (4) 1 回の試行で契約の一覧は高々 1 本、startDmdataSocket は高々 2 回（P3-NC2-RES-01）。読み直すのは startDmdataSocket の 1 回目の結果が noContract の試行だけ（start の 402 と、一覧の 402〔P3-NC-AC01 (3)〕）。onFrame・timer・繋ぎ直しの待ちの式（P3-DC2-AC01）は変えない (5) 診断: 1 回目の 402 は今どおり WARN dmdataSocketStartFailed（一覧なら dmdataSocketListFailed）を 1 行（refused、:366）。読み直しと呼び直しに新しい診断の語を足さない。呼び直しで繋がると、start の区分が起動の区分より少ないので acceptStart（:284）が WARN dmdataSubscriptionNarrowed を 1 行書く（今の判定のまま。絞った後は確立のたびに 1 行） (6) 場面: 21:00:00 に新築を起こす（区分は telegram.earthquake・eew.forecast・telegram.weather、起動の契約の一覧で 3 区分とも有効）。21:30:00 に作者が dmdata.jp で telegram.weather の契約を外し、受信はそのまま続いたとする。22:00:00 に回線が切れ、端末に今の「回線が切れました」の帯ほかが出る。22:00:05 の試行で、一覧 2 本の後の 3 区分の start が 402 を返し、WARN dmdataSocketStartFailed が 1 行入る。続けて GET /contract が telegram.earthquake・eew.forecast を有効で返し、同じ試行で 2 区分の一覧 2 本と start を送って 200、WebSocket の start frame が 22:00:06 ごろ届いて「回線が戻りました」の帯と受信できなかった間の行（P3-TO-AC10 の今の形）が出る。lastFailure は noContract にならないので、noContract の文は出ない。以後の繋ぎ直しは 2 区分で申し込み、契約の一覧は読まない。今は 22:00:05・22:00:15・22:00:35・22:01:15 と、その後 60 秒ごとに 10 回、さらに 120 秒ごとに 3 区分で申し込んで 402 を受け続け、緊急地震速報も受からない (7) P3-NC2-D-WHEN=A のときは (3) を「直前の試行が noContract で終わったとき（lastFailure、host.ts:239）、次の試行の startDmdataSocket の前に契約の一覧を 1 回読んで narrowed を決める」に改め、呼び直しは無い（T01 の「時間を進めずに」を「5 秒の後の試行で」に改める）",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts:43 «072ff420a9170135»",
+          "reconstruction/src/host/host.ts:207 «392a798de4bc547d»",
+          "reconstruction/src/host/host.ts:397 «3ae61c429c466041»",
+          "reconstruction/src/host/host.ts:398 «26ebabfb9338e213»",
+          "reconstruction/src/host/host.ts:366 «3ca67678bb8158a8»",
+          "reconstruction/src/host/host.ts:383 «2d652215cae62d6e»",
+          "reconstruction/src/host/host.ts:239 «741773806b2db564»",
+          "reconstruction/src/host/host.ts:284 «c4bc0c86a651fbd1»",
+          "reconstruction/test/host/host.test.ts:466 «1bd12eee2f900b4d»"
+        ]
+      },
+      {
+        "id": "P3-NC2-AC02",
+        "requirement": "読み直しで絞れないとき（P3-NC2-D-402=A の「全部の区分の契約が無ければ今の動き」）と負荷: (1) config.contracts が null を返す（答えが来ない・2xx でない・本文が読めない・項目の形が不正。cli.ts:188〜:189 ほかの判定、P3-NC-AC02 (7)）、next が 0 件、next が sent と同じ列、のどれでも、呼び直さず、narrowed も変えず、1 回目の noContract を試行の結果にする（lastFailure noContract、端末の文〔format.ts:818〕は今の P3-NC-AC04 (2) の規則〔output.ts:403〕で出し、待ちは P3-DC2-AC01 の式）。次の試行は sent で申し込み、402 なら同じく読み直す (2) 読み直しの 401・403 は契約の一覧の失敗（null）で、繋ぎ直しを止めない。contractedClassifications は exchange の答えを自分で読み（cli.ts:188〜:189）、dmdata-rest.ts の refusal（:81、401・403 を authRejected にする）を通らない。P3-DC3-D-SOURCE が B（host が試行ごとに契約の一覧を取る）を退けた 2 つの理由（REST の数と、一覧の権限の無いキーで authRejected になり繋がらなくなること）には、(2) と (3) で当たらない (3) dmdata の負荷: 契約の一覧を読むのは startDmdataSocket の 1 回目の結果が noContract の試行だけ。全部の区分の契約が無い間は 1 回の試行が一覧 2 本・start 1 本・契約の一覧 1 本の 4 本で、120 秒の段で 1 日 2,880 本（今は 3 本で 2,160 本、P3-NC-D-RUNNING-LOSS の reason）。一部の区分だけ外したときは、外した後の最初の試行の 1 回だけ 7 本（一覧 2・start 1・契約の一覧 1・一覧 2・start 1）で、以後は今の 3 本。手動の reconnect（host.ts:649）も同じ試行を 1 回始めるだけ (4) 場面（全部の区分の契約が無い）: 21:30:00 に作者が 3 区分とも契約を外し、dmdata が close 4807（接続中の区分を解約し、ほかに接続中の区分が無いときに dmdata が付ける理由の番号）で閉じる。21:30:05 の試行で start が 402、GET /contract は 3 区分とも isValid false で next は 0 件。呼び直さず、1 秒以内に今の文「dmdata.jp に有効な契約がありません。dmdata.jp で区分を契約すると、自動で繋ぎ直して受信を始めます。」が 1 行出る。21:30:15・21:30:35・21:31:15、60 秒ごとに 10 回、その後 120 秒ごとに同じ 4 本で試し、端末の行は増えない。22:00:00 に作者が eew.forecast だけを契約し直すと、次の試行（最長 120 秒後）で 3 区分の start が 402、GET /contract で next が eew.forecast の 1 件になり、同じ試行で eew.forecast の start が通って繋がる (5) 停止: stop() は試行の決着を待ち（releaseOwnSocket の Promise.all、host.ts:495）、停止の要求から 30 秒で halt を abort する（:492、P3-C2-RES-07）。読み直しの exchange は自分の 15 秒（REQUEST_TIMEOUT_MS）か halt で終わり、待った後の stopping の確かめで \"stopped\" を返す。2 本目の start は送らず、WebSocket を開かない",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts:188 «49f91ea736bd9382»",
+          "reconstruction/src/cli/cli.ts:189 «2aa8a4260f03e24a»",
+          "reconstruction/src/host/dmdata-rest.ts:81 «d62c6e6692600344»",
+          "reconstruction/src/terminal/format.ts:818 «dd45a1f38ccf2aea»",
+          "reconstruction/src/terminal/output.ts:403 «92bb7c565c6e5b2b»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:42 «83d355e240337837»",
+          "reconstruction/src/host/host.ts:492 «a736a60038d5d7a9»",
+          "reconstruction/src/host/host.ts:495 «9b98adf06aff1701»"
+        ]
+      },
+      {
+        "id": "P3-NC2-AC03",
+        "requirement": "起動の時に契約の一覧が失敗して設定の区分のまま申し込んだとき（P3-NC-D-LIST-FAIL）も、最初の 402 の後の読み直しで直る: (1) cli.ts は今どおり 2 行（:347）を出し、設定の区分のまま host を起こし、contracts を渡す（AC04）。host の試行の start が 402 なら AC01 (3) のとおり同じ試行で読み直して絞る。最初の試行でも同じで、呼び直しが通れば startP2Host は resolve する（最初の試行の noContract は今も reject しない、host.ts:585〜:587） (2) 最初の確立で、端末は起動の区分（startup.classifications、外す前の設定の区分）と start の区分を比べ、外した区分を今の未契約の行（format.ts:911、output.ts:395〜:397）で出す (3) 場面: 停電から戻った 04:00:00 に Pi で FlEq が起き、回線がまだ無い。区分の設定は telegram.earthquake・eew.forecast・telegram.weather で、telegram.weather は契約していない。GET /contract は答えが来ず、04:00:15 に「契約状況の確認に失敗しました」「指定された区分のまま接続を試みます」が出て、3 区分のまま host を起こす。最初の試行は回線が無く network。04:02 に回線が戻った後の試行で 3 区分の start が 402、同じ試行で GET /contract が 2 区分を有効で返し、2 区分の start が通る。起動画面に「気象に関する電文 は未契約のため受信できません」と「dmdata.jp に接続しました（socketId=…）」ほか（spec §6.7）が出て受信を始める。今は 402 の後 120 秒ごとに 3 区分で申し込み続け、noContract の文が出て、緊急地震速報も受からない",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts:347 «9877503086801763»",
+          "reconstruction/src/host/host.ts:585 «42570edc8fcbb8bd»",
+          "reconstruction/src/terminal/output.ts:395 «d8d3a650b9e35ea3»",
+          "reconstruction/src/terminal/format.ts:911 «1bb65f57e524c4f2»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:80 «03aada367c50fa74»"
+        ]
+      },
+      {
+        "id": "P3-NC2-AC04",
+        "requirement": "cli.ts の渡し方（P3-NC2-D-HOW=A・P3-NC2-D-LIMIT=A）: (1) contractedClassifications（:187）は 2 つ目の引数に signal?: AbortSignal を受け、:188 の exchange の 4 つ目の引数に渡す（:187・:188 の行の中身だけ）。起動と init の呼び出し（:345・:230）は signal を渡さず今のまま。戻りの形と読み方（:189〜:198、P3-NC-AC02 (7)・P3-DC3-AC01 (1)）は変えない (2) :354 の startP2Host の config の { dmdata: … } の object（replayWsFor が null のときの側）に contracts: contractedClassifications を並べる（:354 の行の中身だけ）。FLEQ_WS_URL の起動（replayWsFor の側）には渡さない。host は contracts を呼ぶとき config.dmdata.apiKey を渡すので、cli.ts の closure に鍵を持たせない (3) 読み直した一覧の connectionLimit は host で読まない。上限は起動の 1 回の値のまま（P3-DC3-AC01 (6)）",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts:187 «ab1f877ec244dd37»",
+          "reconstruction/src/cli/cli.ts:349 «a066127ecdd45796»",
+          "reconstruction/src/cli/cli.ts:354 «1c1c376eb719db3d»",
+          "reconstruction/contracts/p3-dmdata-connect-003.json:311 «e8ef96bbc4f1949f»"
+        ]
+      },
+      {
+        "id": "P3-NC2-AC05",
+        "requirement": "変えないもの: (1) 区分の絞りは socket.start に送る区分だけ。取り直しの辿り・鮮度の帳簿・EEW の札（host.ts:548・:550・:559〜:561）は起動の区分 config.dmdata.classifications のまま (2) 端末の文と出し方（format.ts:818 の FAILURE_TEXT.noContract、output.ts:403。P3-NC2-D-WHEN=C のときだけ字を改める）。未契約の行は最初の確立の 1 回だけ（P3-TL7-D-SESSION-ONCE、output.ts:395。P3-NC2-D-NOTICE=A） (3) 上限（P3-DC3-AC01・AC02）、401・403 の扱い、診断の語、通知、永続 schema（narrowed は保存しない） (4) { wsUrl } の起動と、contracts を渡さない呼び手（既存の試験と npm run watch）は今のまま読み直さない (5) 繋がっている間に外した区分を契約し直しても、402 が来るまで narrowed のまま（広げ直すのは次の 402 の読み直しか、起こし直し。P3-NC2-D-BASE=A）",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts:548 «6767e5d5f2cb5dd4»",
+          "reconstruction/src/host/host.ts:550 «c7836788574a24a9»",
+          "reconstruction/src/host/host.ts:559 «f9d864061d0cfdb2»",
+          "docs/specs/cli-terminal-output.md:722 «87a2b8a94b996908»",
+          "docs/specs/cli-terminal-output.md:824 «f6b0c61fc02c92e4»"
+        ]
+      },
+      {
+        "id": "P3-NC2-AC06",
+        "requirement": "行の決まり: (1) host.ts は :43・:207・:397 の行の中身だけを書き換え、行を足さず消さない。この 3 行を «» で引く他の契約は 0（2026-12-07 に reconstruction/contracts・docs/specs・sequences.json を数えた、Q-NC2-SOURCES） (2) cli.ts は :187・:188・:354 の行の中身だけ。実装の後に割れる他の契約の «» は 6 本: cli.ts:187 ← p3-dmdata-connect-003.json の :313・:428 と p3-dmdata-no-contract.json:268、cli.ts:354 ← p3-dmdata-connect-003.json の :324・:429 と p3-dmdata-no-contract.json:270（:188 を引く «» は 0）。配送で統合担当が付け直す (3) 本契約の «» で実装の後に割れるもの: host.ts の :43・:207・:397、cli.ts の :187・:188・:354 (4) 試験は各 file の末尾に it を足す。既存の試験の期待は変えない（既存の試験は contracts を渡さないので読み直さない）。変える必要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts:43 «072ff420a9170135»",
+          "reconstruction/src/cli/cli.ts:187 «ab1f877ec244dd37»",
+          "reconstruction/src/cli/cli.ts:354 «1c1c376eb719db3d»"
+        ]
+      },
+      {
+        "id": "P3-NC2-AC07",
+        "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約・spec の本文を編集しない）: (1) p3-dmdata-no-contract.json: (a) :242 の outOfScope の 1 つ目を「契約の無い区分を含む socket.start（動いている途中に一部の区分だけを外した後の繋ぎ直しと、起動時の契約の一覧が失敗して設定の区分のまま申し込んだとき）は、dmdata が申し込みを丸ごと 402 で断る（2026-12-07 07:35、Q-NC-PARTIAL）。402 の後に契約の一覧を読み直して区分を絞るのは P3-DMDATA-NO-CONTRACT-002」に書き換える (b) :458 の「契約の一覧は起動の 1 回だけで、繋ぎ直しでは取らない」を「契約の一覧は起動の 1 回と、socket.start か一覧が 402 を返した試行の中の 1 回（P3-DMDATA-NO-CONTRACT-002）だけ取る」にする (c) :459 の残存リスクの (3) を「一部の区分だけ契約が無い start は丸ごと 402 で断られる（Q-NC-PARTIAL）。402 の後の読み直しで区分を絞る（P3-DMDATA-NO-CONTRACT-002）」に、(4) の「120 秒ごとに REST 3 本（1 日 2,160 本）」を「120 秒ごとに REST 4 本（一覧 2・start 1・契約の一覧 1、1 日 2,880 本。P3-DMDATA-NO-CONTRACT-002 の AC02 (3)）」にする (d) :80 の P3-NC-D-LIST-FAIL の reason の末尾に「→ 402 なら P3-DMDATA-NO-CONTRACT-002 で、同じ試行のうちに契約の一覧を読み直して契約のある区分で申し込み直す」を書き足す（P3-NC2-D-WHEN=A なら「次の試行の前に契約の一覧を読み直して」） (e) Q-NC-PARTIAL を閉じる: meta.questionResolutions の最後の項（Q-NC-REBASE、今の :136〜:142）の閉じ括弧の行（:142）に「,」を足し、その後に 7 行の項（{、id、status、source、closed、remaining、}）を足す。id は Q-NC-PARTIAL、status は closed、source は「2026-12-07 07:35 の本番の確かめ（P3-DMDATA-CONNECT-003 の Q-DC3-LIVE-RESULTS。記録は ~/dev/fleq-vault-archive/2026-12-07-absent/dc3-live/window.log の 5 行目）」、closed は「契約している telegram.earthquake と契約していない telegram.forecast で申し込むと、socket.start は HTTP 402・error.code 402・message『No contract. [telegram.forecast]』を返した（07:35:19、Retry-After 無し。socket が増えないことは Q-DC3-LIVE-RESULTS の記録）。dmdata は契約のある区分だけに絞って受け付けない。残る 2 場面（一部の区分を外した後の繋ぎ直し、起動の一覧の失敗の後）は P3-DMDATA-NO-CONTRACT-002 で、402 の後に契約の一覧を読み直して区分を絞る（作者の裁定 A「一覧を読み直して絞る」、2026-12-07 12:5x）」、remaining は「なし」。contract.unresolvedQuestions（今の :461〜:474）を「\"unresolvedQuestions\": []」の 1 行にする。行の動き: :143〜:460 が 7 行下がり、:461 より後は 13 行減る。p3-dmdata-no-contract.json を «» で引く他の契約の行は 5 本（p3-dmdata-connect-003.json の :327・:459 が :80、:460 が :253、:461 が :264、:462 が :470）。:80 は (d) で中身が変わるので手で付け直す。:253・:264 は 7 行のずれで reanchor-target.py で付け直す。:470 は消えるので、:462 の «» を足した項の closed の行へ付け替える。本契約の «»（:80・:242・:458・:459・:470）も同じく付け直す（:42 は :143 より前で動かない）。地の文に書かれた行番号（p4-user-words.json:519 の「p3-dmdata-no-contract.json:282」、p3-diag-exit-flush.json:59、p3-dmdata-connect-003.json の Q-DC3-DELIVERED）は配送済みの記録なので改めない。P3-DMDATA-CONNECT-003 の Q-DC3-DELIVERED の remaining (1) が「割れる」と書いた p4-user-words.json ほかの «» は、2026-12-07 の木で 0 本 (2) p3-dmdata-connect-003.json（行の中の書き換え。003 と表を «» で引く他の契約は本契約のほかに 0。本契約の «»〔003.json の :271・:272・:311、表の :21〕は付け直す）: (a) P3-DC3-RES-01 の status（:271）の provisional を「frozen（上限の読み方 P3-DC3-D-SOURCE・P3-DC3-D-NULL-LIMIT は 2026-12-07 の発注前点検で A に確定、Q-DC3-BASEOID）」にし（配送済みの P3-C2-RES-03 の status〔p3-dmdata-connect.json:254〕と揃える）、scope（:272）の末尾の「provisional は上限の読み方（P3-DC3-D-SOURCE・P3-DC3-D-NULL-LIMIT）の確定まで」を消す (b) P3-DC3-AC01 の (6)（:311）の末尾に「402 の後の契約の一覧の読み直し（P3-DMDATA-NO-CONTRACT-002）でも上限は改めない」を書き足す (3) p3-dmdata-connect-003-tables.md:21（表 L6）の 2 つ目の欄の「host の試行に新しい await は無い」の後に「（P3-DMDATA-NO-CONTRACT-002 で、socket.start か一覧が 402 を返した試行に契約の一覧の await が 1 つ入る。待った後に停止を確かめる）」を書き足す (4) 改めない行と理由: p3-dmdata-no-contract.json:42（P3-NC-D-RUNNING-LOSS の reason の REST 3 本・2,160 本。作者の裁定の時の記録）、:264（P3-NC-AC02。起動の 1 回の読みだけを書き、今も合う）、:282・:297（P3-NC-AC03 (6)・AC04 の場面。全部の区分の契約が無い場面で、読み直しの後も今の文が出る）、p3-dmdata-connect-003.json:30（P3-DC3-D-SOURCE の reason。003 の起草の時の記録。本契約の読み直しは AC02 (2)(3) でその B を退けた 2 つの理由に当たらない）、p3-cli-repl.json:321（「設定が効くのは起動の 1 回の購読」。設定の区分は今も起動の 1 回だけ読み、絞りは契約の一覧から来る）、docs/specs/cli-terminal-output.md:722（noContract の文。P3-NC2-D-WHEN=C のときだけ改める）・:824（未契約の行。最初の確立の 1 回のまま、P3-NC2-D-NOTICE=A）、p3-dmdata-connect-002.json:221（WS の段だけ落ちる場面の REST の数で、402 の場面ではない）。改めた契約の sha256 は取り直す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-dmdata-no-contract.json:80 «03aada367c50fa74»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:242 «31b07d4064d417fb»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:458 «af7befac314dc8d3»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:459 «966714638278f5de»",
+          "reconstruction/contracts/p3-dmdata-no-contract.json:470 «1df973493a9a769b»",
+          "reconstruction/contracts/p3-dmdata-connect-003.json:271 «1e67332d1d083bee»",
+          "reconstruction/contracts/p3-dmdata-connect-003.json:272 «2baeccd4cc53599e»",
+          "reconstruction/contracts/p3-dmdata-connect-003.json:311 «e8ef96bbc4f1949f»",
+          "reconstruction/contracts/p3-dmdata-connect-003.json:179 «28aa617bce84f4ba»",
+          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:21 «5c9d09458c5c3b0a»",
+          "reconstruction/contracts/p3-cli-repl.json:321 «e28fd579287365f4»"
+        ]
+      },
+      {
+        "id": "P3-NC2-AC08",
+        "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 足す仕組みは P2HostConfig の contracts（無いと host が契約の一覧を読めない。P3-NC2-D-HOW）と narrowed（無いと絞った後の繋ぎ直しのたびに 402 と読み直しを繰り返す）の 2 つだけ。新しい型の名前・file・設定の欄・診断の語を作らない (2) 試験は T01〜T03 の 3 つ（受入条件 1・契約境界 2）。1 つの振る舞いに 1 つ (3) 受信経路（onFrame）に何も足さない。読み直しは startDmdataSocket の 1 回目の結果が noContract の試行の中だけで、試行の間は繋ぎ直しの待ちの式で空く。比べ（next と sent）は区分の数（5 まで）の 1 回",
+        "evidenceRefs": [
+          "reconstruction/test/cli/cli.test.ts:13 «31e264032edb150a»",
+          "reconstruction/src/host/host.ts:30 «fd578920227e43b3»"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P3-NC2-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P3-NC2-AC01",
+          "P3-NC2-AC03"
+        ],
+        "behavior": "host.test.ts の末尾に 1 つの it（fake timer、rest は既存の mock）: startP2Host を { dmdata: subscription, contracts, ...dirs, displayPort: 0, clock, observe } で直に起こし（cleanups に stop を積む）、contracts は呼ばれた apiKey と signal が AbortSignal かを記録して { classifications: [\"eew.forecast\"] } を返す。rest.start は受けた subscription の区分に eew.warning があれば { kind: 'noContract' }、無ければ opened(server.url, …) を返す。時間を進めずに: startP2Host が resolve し、rest.subscriptions の区分の列が [[eew.forecast, eew.warning], [eew.forecast]]（1 つ目は subscription そのもの）、list:waiting の呼び出しが 2 本、contracts の呼び出しが 1 回で apiKey は subscription.apiKey。start frame（区分 eew.forecast）を送ると connected・lastFailure null。その WS を閉じると、次の試行（5 秒）の start は区分 [eew.forecast] で 1 回、contracts は 1 回のまま（毎回読み直す実装と、絞った区分を覚えない実装を落とす）。最初の試行で直ることが AC03 の host の側"
+      },
+      {
+        "testId": "P3-NC2-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P3-NC2-AC02",
+          "P3-NC2-AC05"
+        ],
+        "behavior": "host.test.ts の末尾に 1 つの it（T01 の形で、点ごとに host を起こす）: (a) contracts が { classifications: [] } (b) null (c) { classifications: [\"eew.forecast\", \"eew.warning\"] }（送った列と同じ）のどれでも、その試行の start は 1 回、lastFailure noContract、contracts は 1 回。5 秒の後の試行の start は区分 [eew.forecast, eew.warning] で、contracts は 2 回になる (d) start が { kind: 'failed', answered: true, retryAfterMs: null } なら contracts を呼ばない (e) T01 の形で eew.forecast に絞って繋がった後に閉じ、次の試行の start（区分 [eew.forecast]）が noContract で contracts が [eew.warning] を返すと、同じ試行の 2 本目の start は区分 [eew.warning]（起動の区分から絞る。今の絞った区分から絞る実装は 0 件で呼び直さず落ちる） (f) contracts が答えを返す前に host.stop() を呼び、その後に答えると、2 本目の start は無く、WebSocket の接続は 0"
+      },
+      {
+        "testId": "P3-NC2-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P3-NC2-AC04",
+          "P3-NC2-AC03"
+        ],
+        "behavior": "cli.test.ts の末尾に 1 つの it（host と exchange は既存の mock、設定の区分は telegram.earthquake・eew.forecast）: (a) 通常の起動で startP2Host の config の contracts が関数で、AbortController の signal を付けて contracts(\"k-test\", signal) を呼ぶと、exchange が (\"GET\", \"/contract\", \"k-test\", signal) で呼ばれ、答えの有効な区分が classifications で返る (b) 起動の exchange が { kind: lost } なら、標準出力に「契約状況の確認に失敗しました」「指定された区分のまま接続を試みます」があり、startP2Host の dmdata.classifications が設定の区分のままで、config に contracts の関数がある（AC03 の cli の側）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash の検査（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequences の検査（本契約は変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約の検査。実装の後に FAIL になるのは AC06 の (2)（他の契約の 6 本）と (3)（本契約）に挙げた行だけの想定で、配送で統合担当が付け直す。ほかの FAIL は想定外として報告する"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と型の検査、dist の生成（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査（contracts の型が試験の config と cli.ts の contractedClassifications に合うこと）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "新築の試験の全件（parser-boundary を含む）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "順序を変えても通ること（host の module の mock と fake timer を使うため）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "足した仕組みごとに「無いと何が壊れるか」を 1 行（AC08 の (1) の 2 つ）",
+      "追加した試験ごとに対応を 1 行（T01 受入条件、T02・T03 契約境界）。既存の試験の期待は変えない",
+      "git diff --stat で、host.ts・cli.ts の行の数が変わらないこと",
+      "試験は設定を隔離する（XDG_CONFIG_HOME を一時の dir へ。cli.test.ts の既存の形）。dmdata.jp へ実際に接続しない",
+      "残存リスク: (1) 402 の返事は 2026-12-07 07:35 の 1 回の観測（契約している 1 区分と契約していない 1 区分の組） (2) 402 の直後の契約の一覧が契約の変更をまだ映していないと、next が送った列と同じになり呼び直さず、noContract の文が出て次の試行で読み直す（反映の遅れは確かめていない） (3) 読み直しの一覧が失敗する間（回線の不調、一覧の権限の無いキー）は、一部の区分だけ外した場面でも今の noContract の文が出て、今と同じく 3 区分で試し続ける (4) 外した区分を契約し直しても、次の 402 か起こし直しまでその区分を受信しない（AC05 (5)） (5) P3-NC2-D-NOTICE=A では、繋ぎ直しで絞ったことは端末に出ず、診断の file の WARN dmdataSubscriptionNarrowed だけが残る (6) 取り直し・鮮度・EEW の札は起動の区分のまま（AC05 (1)）。外した区分の取り直しの要求に dmdata が何を返すかは確かめていない"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-NC2-AUTHOR",
+        "owner": "user",
+        "blocks": [
+          "発注前点検（P3-NC2-D-WHEN と P3-NC2-D-NOTICE の作者の裁定。WHEN=A なら AC01 (3)(7)・AC07 (1)(d)・T01 を改め、WHEN=C なら allowedPaths に format.ts:818 と AC07 に spec cli-terminal-output.md:722 の改訂を足す。NOTICE=B なら端末の契約を別に立てる）"
+        ],
+        "resolveBy": "発注前点検の前",
+        "requiredEvidence": [
+          "作者の字（判断カードに、D-WHEN の A・B・C の場面と C の字の案、D-NOTICE の A・B の場面を添えて聞く）"
+        ]
+      }
+    ]
+  }
+}
