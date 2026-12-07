@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "1d3534414ee2b2d42494f7e5cac96331f5e4b6c98a585a4a5f3c2f8d5cec5c4b",
+    "sha256": "60bff505af7fc54b0d7f570b44dae3182b2310d5422032d012ffb07fd096fa6c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -436,7 +436,7 @@
         "referenceIds": [
           "P3-NC2-AC09"
         ],
-        "behavior": "startup.test.ts の末尾に 1 つの describe と it（fake timer、harness と同じ file の startup()。ラベルは大文字。dropCounts は試験が status に入れる）: startup の区分を telegram.earthquake・eew.forecast・telegram.weather にして { socketId: null } で起こし、attach。切断は connection disconnected・lostConnections を 1 増やす・lastLossFrameWallMs・classifications null（host が新しい接続で null に戻す形）で 1 秒。(a) socketId 1・区分 3 つ・dropCounts {} で 1 秒進めると、最初の確立の区分の行が出て未契約の行は 0 (b) 切って、connected・socketId 2・区分 [telegram.earthquake, eew.forecast]・dropCounts { telegram.weather: 1 } を同じ読みで入れて 1 秒進めると、増えた行の最後が「TELEGRAM.WEATHER は未契約のため受信できません」（最初の確立の未契約の行と同じ字）で、その前に「━ 回線が戻りました」で始まる行がある（帯の後。:395 の並びに置く実装は帯の前になって落ちる） (c) 同じ形で socketId 3・同じ 2 区分・同じ dropCounts で繋ぎ直すと、TELEGRAM.WEATHER の行は累計 1（繋ぎ直しのたびに出す実装を落とす） (d) 読まなかった確立: 切って、connected・socketId 4・区分 [telegram.earthquake, telegram.weather]・dropCounts { telegram.weather: 1, eew.forecast: 1 } を入れ、時間を進めずに切る（この確立と切断の間に端末は読まない）。続けて connected・socketId 5・区分 null で 1 秒（start の frame の前の読み。未契約の行は増えない）、区分 [telegram.earthquake]・dropCounts { telegram.weather: 2, eew.forecast: 1 } で 1 秒進めると、「EEW.FORECAST は未契約のため受信できません」が累計 1、TELEGRAM.WEATHER の行が累計 2（端末が前の読みの start に無かった区分の列で比べる r2 の形は気象を落として累計 1 になり落ちる。黄の行を run の間に 1 回しか出さない実装と、足していく集合で覚える実装も落ちる） (e) 「dmdata.jp に接続しました」で始まる行は通して 1"
+        "behavior": "startup.test.ts の末尾に 1 つの describe と it（fake timer、harness と同じ file の startup()。ラベルは大文字。dropCounts は試験が status に入れる）: startup の区分を telegram.earthquake・eew.forecast・telegram.weather にして { socketId: null } で起こし、attach。切断は connection disconnected・lostConnections を 1 増やす・lastLossFrameWallMs・classifications null（host が新しい接続で null に戻す形）で 1 秒。(a) socketId 1・区分 3 つ・dropCounts {} で 1 秒進めると、最初の確立の区分の行が出て未契約の行は 0 (b) 切って、connected・socketId 2・区分 [telegram.earthquake, eew.forecast]・dropCounts { telegram.weather: 1 } を同じ読みで入れて 1 秒進めると、増えた行の最後が「TELEGRAM.WEATHER は未契約のため受信できません」（最初の確立の未契約の行と同じ字）で、その前に「━ 回線が戻りました」で始まる行がある（帯の後。:395 の並びに置く実装は帯の前になって落ちる） (c) 同じ形で socketId 3・同じ 2 区分・同じ dropCounts で繋ぎ直すと、TELEGRAM.WEATHER の行は累計 1（繋ぎ直しのたびに出す実装を落とす） (d) 読まなかった確立: 切って、connected・socketId 4・区分 [telegram.earthquake, telegram.weather]・dropCounts { telegram.weather: 1, eew.forecast: 1 } を入れ、時間を進めずに切る（この確立と切断の間に端末は読まない）。続けて connected・socketId 5・区分 null で 1 秒（start の frame の前の読み。未契約の行は増えない）、区分 [telegram.earthquake]・dropCounts { telegram.weather: 2, eew.forecast: 1 } で 1 秒進めると、「EEW.FORECAST は未契約のため受信できません」が累計 1、TELEGRAM.WEATHER の行が累計 2（端末が前の読みの start に無かった区分の列で比べる r2 の形は気象を落として累計 1 になり落ちる。黄の行を run の間に 1 回しか出さない実装と、足していく集合で覚える実装も落ちる） (e) 数が増えたが今は戻っている読み: 同じ形で socketId 6・区分 [telegram.earthquake, telegram.weather]・dropCounts { telegram.weather: 3, eew.forecast: 1 }（読まなかった確立で気象が外れ、この確立で戻った）で繋ぎ直すと、未契約の行は 0 行（今の start の区分を見ない実装は受信中の気象を未契約と出して落ちる、AC09 (2)(4)） (f) 続けて socketId 7・区分 [telegram.earthquake]・dropCounts { telegram.weather: 4, eew.forecast: 1 } で繋ぎ直すと、TELEGRAM.WEATHER の行が 1 行増えて累計 3、EEW.FORECAST の行は累計 1 のまま (g) 「dmdata.jp に接続しました」で始まる行は通して 1"
       },
       {
         "testId": "P3-NC2-T05",
@@ -444,7 +444,7 @@
         "referenceIds": [
           "P3-NC2-AC09"
         ],
-        "behavior": "host.test.ts の末尾に 1 つの it（fake timer は setTimeout・clearTimeout、P3-C2-T02 の繋ぎ直しの形。rest.list は listing([])、rest.start は毎回新しい id で opened の答え、rest.close は ok）: 接続ごとに start frame を区分 [eew.forecast, eew.warning]、[eew.forecast]、[eew.forecast]、[eew.forecast, eew.warning]、[eew.forecast] の順で送り、受理（host.status().classifications が null でない）を待って host.status().dropCounts を読み、lose で切って繋ぎ直しの timer を進める（60 秒より短い確立の後の待ちは段が上がるので、待ちの最長より長く進める）。dropCounts は順に {}、{ eew.warning: 1 }、{ eew.warning: 1 }、{ eew.warning: 1 }、{ eew.warning: 2 }（前の確立ではなく起動の区分と比べる実装は 3 つ目で 2 になり落ちる。区分の列を置き換えで覚える実装と、戻った区分をまた外したときに数えない実装も落ちる）"
+        "behavior": "host.test.ts の末尾に 1 つの it（fake timer は setTimeout・clearTimeout、P3-C2-T02 の繋ぎ直しの形。rest.list は listing([])、rest.start は毎回新しい id で opened の答え、rest.close は ok）: 接続ごとに start frame を区分 [eew.forecast, eew.warning]、[eew.forecast]、[eew.forecast]、[eew.forecast, eew.warning]、[eew.forecast] の順で送り、受理（host.status().classifications が null でない）を待って host.status().dropCounts を読んで配列に残し、lose で切って繋ぎ直しの timer を進める（60 秒より短い確立の後の待ちは段が上がるので、待ちの最長より長く進める）。5 つの確立の後に、残した配列が順に {}、{ eew.warning: 1 }、{ eew.warning: 1 }、{ eew.warning: 1 }、{ eew.warning: 2 }（前に読んだ object の値が後の確立で変わらない。同じ object を書き換える実装は前に読んだ値も { eew.warning: 2 } になって落ちる、AC09 (1) の新しい object への置き換え。前の確立ではなく起動の区分と比べる実装は 3 つ目で 2 になり落ちる。区分の列を置き換えで覚える実装と、戻った区分をまた外したときに数えない実装も落ちる）"
       }
     ],
     "requiredCommands": [
