@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "e8ba1d5906509f8f7626debb11d2e5db594d00acf0dfaf07c9276516f73303c1",
+    "sha256": "ac1722b500c73be57eb7cc38fe923f2cf1fb1f74479351fbf0e69772cf8382d1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -59,23 +59,23 @@
         "id": "P4-PWT4-D-AC09-RETAKE",
         "kind": "統合担当",
         "question": "R2 の digest が変わることと、AC09 の formal の run の取り直しをどう扱うか",
-        "priorRuling": "「Q1=A: 合成の報の文面を synth.ts の既定のまま直す（件数と時刻は変えない）。AC09 の 8 回を Mac mini で取り直す（統合担当が配送で回す）。歩きのときだけ働く切り替えは足さない。」（p4-persona-walk-tools.json:131 の Q-PWT-RULINGS の closed、作者裁定 2026-11-18 12:34。p4-persona-walk-tools2.json の P4-PWT2-D-R2-QUAKE の priorRuling に写された字）",
-        "A": "Q1=A に倣い、本契約の配送で統合担当が Mac mini で AC09 の formal の run を 8 回取り直す（R2 は新しい digest になる）。pass の 3 欄が 0 であること",
-        "B": "本契約の配送では取り直さず、次の歩きの前にその時の木でまとめて取り直す",
-        "recommended": "A",
-        "provisional": "A",
+        "priorRuling": "作者の裁定は「全て推奨で」（p4-persona-walk-tools.json:130 の Q-PWT-RULINGS の source、2026-11-18 12:34）。承認された計画の字は :131 の Q1=A「AC09 の 8 回を Mac mini で取り直す（統合担当が配送で回す）」（P4-PERSONA-WALK-TOOLS-001 の配送のとき）。後の統合担当の決め: 002 は R2 を変えた配送で取り直さず「AC09 の取り直しは、P4 の間に reconstruction/src が変わるので 003 の発注 4 の 1 回」とした（p4-persona-walk-tools2.json:51 の P4-PWT2-D-ORDER の reason）。取り直しは 003 の AC02 (4)（p4-persona-walk-tools3.json:214）が歩く 6 筋書きで行う",
+        "A": "本契約の配送で統合担当が Mac mini で AC09 の formal の run を 8 回取り直す",
+        "B": "本契約の配送では取り直さず、003 の発注 4 の AC02 (4)（歩きの木で、歩く 6 筋書き〔W1 の 3 日・N1・N2・R2〕を formal の道具で回す）に任せる",
+        "recommended": "B",
+        "provisional": "B",
         "status": "起草案（統合担当）",
         "ruling": "",
-        "reason": "A は作者の Q1=A（合成器を直した配送で AC09 の 8 回を取り直す）の形のまま。歩きの場面の run は、AC09 の筋書き（試行 2 の場面でないもの）で、AC09 の結果の gitHead から reconstruction/src・reconstruction/test/disaster に差分があるか digest が違えば blocked にする（persona-scenes.test.ts:427〜:431）。本契約は synth.ts を変えるので、取り直すまで AC09 の筋書きの歩きは blocked になる。B は回数を減らせるが、Q1=A の『配送で回す』と違うので、B を採るなら作者に聞く。容量の値は変わらない（AC03 (2)）"
+        "reason": "002 と同じ扱い（p4-persona-walk-tools2.json:51、統合担当の決めの前例があるので作者に聞かない）。歩きの場面の run は、AC09 の筋書きで、AC09 の結果の gitHead から reconstruction/src・reconstruction/test/disaster に差分があるか digest が違えば blocked にする（persona-scenes.test.ts:427〜:431）。src は P4 の間に変わり続け（ac4eabe0 も src を変えた）、本契約の配送で取り直しても次に src が変われば同じ所で止まるので、A の取り直しは歩きの前に効かない。容量の値は変わらない（AC03 (2)）ので、AC09 の pass の判定のために本契約の配送で取り直す理由も無い"
       }
     ],
     "questionResolutions": [
       {
         "id": "Q-PWT4-DRAFT-FACTS",
         "status": "closed",
-        "source": "起草（2026-12-07 23 時台、272c6374 の木 ~/dev/fleq-synth。使い捨ての script と synth.ts の写しは作業ツリーの未追跡の場所に置き、確かめた後に消した）。ヘルツの総合レビュー 組 A（2026-12-07 夜、thread 01a250ad-d2ee-74c2）の P2「P4-PERSONA-WALK-TOOLS-002 発注2」",
-        "closed": "(1) 再現: node（v26.12.1）で synthesize(\"R2\", 1) を回し、R2 の VTSE51・VTSE52 の全報（公開サンプルと合成）を時刻の順に、観測点ごとに Station の要素の中から数の「これまでの最大波の高さ」を読んで、同じ EventID・headType・code で前の報より下がった所を数えた。下がったのは 1 か所だけ: 釜石 21003 が fixture:32-39_11_10_250206_VTSE51（15:01）の 3.2 m から synth:R2:VTSE51（15:21）の 2.5 m。合成の 15:41 は 3.0 m、16:01 は 3.4 m (2) 型 4 本（32-39_11_10・32-39_11_03 の VTSE51、61_11_01・61_11_02 の VTSE52）の Observation の観測点で数の最大波を持つのは 3 点だけ: 32-39_11_10 の釜石 21003 の 3.2 m（14:56）、61_11_02 の青森八戸沖 20190 の 1.0 m と岩手沖９０ｋｍＡ 21050 の 0.5 m（どちらも 14:52）。ほかの点は Condition「観測中」で高さの値を持たない (3) 写しで AC01 の直し（型の数の最大波を Typed に持たせ、計算した高さが小さいときは実測の高さと時刻を書く）を当てると、下がる所は 0 か所。釜石は 15:21・15:41 が 3.2 m（14:56）、16:01 が 3.4 m（16:00）、16:21 が 3.8 m（16:20） (4) 写しと今の synth.ts の出力を byte で比べた: N1・N2（t0 は 2026-06-26T00:00:00+09:00）・R2S は全報が同じ。R2 の 106 通のうち変わるのは synth:R2:VTSE51 の 15:21 と 15:41 の 2 通だけで、2 通とも byte の長さは同じ（3.2 と 2.5・3.0 は同じ桁数、時刻の字も同じ長さ） (5) 今の T04 の最大波の確かめ（:862）の正規表現は </Station> で止まらない。公開サンプル 32-39_11_10 に当てると、高さの無い点（大船渡 21002 ほか）に次の点の値を読む。合成の報は全点が高さを持つので、今の T04 では起きていない (6) 他の契約の «»: synth.ts を引くのは 4 本の契約の 39 か所（:29〜:1003）で、:475・:489・:516・:520・:525 を引くものは 0。:494（gauges）と :519（gaugeElement）は中身でも引かれる。persona-scenes.test.ts を引く最後の行は :692 で、:831 から後を引く契約は 0。p4-persona-walk-tools2.json を «» で引く契約は 0（reconstruction/contracts の *.json・*.md、sequences.json、docs/specs を数えた） (7) 製品は観測点の MaxHeight の TsunamiHeight と DateTime と Condition を読む（material.ts:98）",
-        "remaining": "なし"
+        "source": "起草（2026-12-07 23 時台、272c6374 の木 ~/dev/fleq-synth。使い捨ての script と synth.ts の写しは作業ツリーの未追跡の場所に置き、確かめた後に消した）。ヘルツの総合レビュー 組 A（2026-12-07 夜、thread 01a250ad-d2ee-74c2）の P2「P4-PERSONA-WALK-TOOLS-002 発注2」。r1（2026-12-07 夜、9fdf4cbc の木）で synth.ts と persona-scenes.test.ts を一時に書き換えて試験を回し、cp で元に戻して git diff が空であることを確かめた",
+        "closed": "(1) 再現: node（v26.12.1）で synthesize(\"R2\", 1) を回し、R2 の VTSE51・VTSE52 の全報（公開サンプルと合成）を時刻の順に、観測点ごとに Station の要素の中から数の「これまでの最大波の高さ」を読んで、同じ EventID・headType・code で前の報より下がった所を数えた。下がったのは 1 か所だけ: 釜石 21003 が fixture:32-39_11_10_250206_VTSE51（15:01）の 3.2 m から synth:R2:VTSE51（15:21）の 2.5 m。合成の 15:41 は 3.0 m、16:01 は 3.4 m (2) 型 4 本（32-39_11_10・32-39_11_03 の VTSE51、61_11_01・61_11_02 の VTSE52）の Observation の観測点で数の最大波を持つのは 3 点だけ: 32-39_11_10 の釜石 21003 の 3.2 m（14:56）、61_11_02 の青森八戸沖 20190 の 1.0 m と岩手沖９０ｋｍＡ 21050 の 0.5 m（どちらも 14:52）。ほかの点は Condition「観測中」で高さの値を持たない (3) 写しで AC01 の直し（型の数の最大波を Typed に持たせ、計算した高さが小さいときは実測の高さと時刻を書く）を当てると、下がる所は 0 か所。釜石は 15:21・15:41 が 3.2 m（14:56）、16:01 が 3.4 m（16:00）、16:21 が 3.8 m（16:20） (4) 写しと今の synth.ts の出力を byte で比べた: N1・N2（t0 は 2026-06-26T00:00:00+09:00）・R2S は全報が同じ。R2 の 106 通のうち変わるのは synth:R2:VTSE51 の 15:21 と 15:41 の 2 通だけで、2 通とも byte の長さは同じ（3.2 と 2.5・3.0 は同じ桁数、時刻の字も同じ長さ） (5) 今の T04 の最大波の確かめ（:862）の正規表現は </Station> で止まらない。公開サンプル 32-39_11_10 に当てると、高さの無い点（大船渡 21002 ほか）に次の点の値を読む。合成の報は全点が高さを持つので、今の T04 では起きていない (6) 他の契約の «»: synth.ts を引くのは 4 本の契約の 39 か所（:29〜:1003）で、:475・:489・:516・:520・:525 を引くものは 0。:494（gauges）と :519（gaugeElement）は中身でも引かれる。persona-scenes.test.ts を引く最後の行は :692 で、:831 から後を引く契約は 0。p4-persona-walk-tools2.json を «» で引く契約は 0（reconstruction/contracts の *.json・*.md、sequences.json、docs/specs を数えた） (7) 製品は観測点の MaxHeight の TsunamiHeight と DateTime と Condition を読む（material.ts:98） (8) r1 で試験を回した（9fdf4cbc の木、node v26.12.1、--maxWorkers=2）: AC01 の直し（synth.ts の行の数は同じ）と AC02 の広げた確かめ・T02 の期待を当てると、tsc の reconstruction/tsconfig.json と tsconfig.test.json は rc 0、persona-scenes.test.ts と reconstruction/test/disaster の 2 file は 30 passed・3 skipped で落ちた試験は 0（P4-PWT-T06・P4-PWT2-T04 と scenario.ts の期待例を含む）。同じ命令で拾った reconstruction/test/disaster-blocked/pi-measure-blocked.test.ts の P3-PMB-T01 だけが 60 秒の時間切れで落ちたが、元の synth.ts でも同じく落ちる（本契約と関係しない） (9) 広げた確かめは元の synth.ts で [0, 0, 1] になって落ちる。:520 だけを直して :525 を変えない形では下がらない確かめは通り、T02 の期待が 15:20 の時刻で落ちる",
+        "remaining": "既存の試験は r1 で回した 2 file だけ。全 reconstruction 試験と shuffle は実装の後のゲートで回す"
       }
     ],
     "operationContract": {
@@ -104,7 +104,7 @@
       "test/fixtures/**"
     ],
     "allowedPaths": [
-      "reconstruction/test/disaster/synth.ts（:475 の Typed、:489 の typedStations の set、:516 の高さのコメント、:520 の高さ、:525 の MaxHeight の DateTime の 5 行の中身だけ。行を足さず消さない。AC01）",
+      "reconstruction/test/disaster/synth.ts（:475 の Typed、:489 の typedStations の set、:516 の高さのコメント、:518 の第 1 波と最大波の時刻のコメント、:520 の高さ、:525 の MaxHeight の DateTime の 6 行の中身だけ。行を足さず消さない。AC01）",
       "reconstruction/test/final-gate/persona-scenes.test.ts（P4-PWT2-T04 の :856〜:870 の最大波の確かめだけ。行を足してよい。AC02）"
     ],
     "allowedGitCommands": [
@@ -166,12 +166,12 @@
       "報の件数・時刻・headType・流す順（P4-PWT-T06 の hash のまま）",
       "実電文の値の書き換え（公開サンプルはそのまま流す）",
       "MaxHeight の TsunamiHeight の condition の属性（型の「上昇中」を写さない。合成の報は今どおり付けない）",
-      "AC09 の formal の run の判定の規則（pass の 3 欄、P3-FG の AC09 のまま。取り直しは AC06）"
+      "AC09 の formal の run の取り直し（P4-PWT4-D-AC09-RETAKE=B〔起草案〕、003 の AC02 (4) の担当）"
     ],
     "acceptanceChecks": [
       {
         "id": "P4-PWT4-AC01",
-        "requirement": "合成の最大波の下限（P4-PWT4-D-FLOOR=A・P4-PWT4-D-MAX-TIME=A〔起草案〕）: (1) typedStations（:483〜:493）は、型の Station の MaxHeight に type「これまでの最大波の高さ」の数の値があれば、その高さと MaxHeight の DateTime の字を Typed（:475）に持たせる。数でない値（NaN）と、高さを持たない点（Condition「観測中」だけ）は持たない。R2 の型では 3 点（釜石 21003 の 3.2 m・14:56、青森八戸沖 20190 の 1.0 m・14:52、岩手沖９０ｋｍＡ 21050 の 0.5 m・14:52）が持つ（Q-PWT4-DRAFT-FACTS (2)） (2) gaugeElement（:519〜:527）は、計算した高さ（:520 の heightOf と係数の積）が型の実測の高さより小さいとき、実測の高さを書き、MaxHeight の DateTime（:525）に型の実測の DateTime の字を書く。小さくないとき（型の実測が無い点を含む）は今のまま（計算した高さと報の 1 分前） (3) 変わる報は R2 の synth:R2:VTSE51 の 15:21 と 15:41 の 2 通だけで、釜石が 2.5 m・3.0 m から 3.2 m（14:56）になる。N1・N2・R2S の全報と、R2 のほかの 104 通は byte で同じ。2 通の byte の長さも同じ（Q-PWT4-DRAFT-FACTS (4)） (4) 行の決まり: synth.ts は :475・:489・:516・:520・:525 の 5 行の中身だけを書き換え、行を足さず消さない（他の契約が synth.ts の 39 か所を «» で引き、:494・:519 は中身でも引く。Q-PWT4-DRAFT-FACTS (6)）。:516 のコメントに「型の実測の最大波を下限にする訳（これまでの最大波は観測した値なので、後の報で下げない）」を足す。無いと壊れる振る舞い: R2 の 15:21 の報で、利用者の画面の釜石の「これまでの最大波」が 3.2 m から 2.5 m に下がり、ペルソナ歩きの演じ手と評価者がそれを製品の誤りか道具の作り物かで読み分けることになる",
+        "requirement": "合成の最大波の下限（P4-PWT4-D-FLOOR=A・P4-PWT4-D-MAX-TIME=A〔起草案〕）: (1) typedStations（:483〜:493）は、型の Station の MaxHeight に type「これまでの最大波の高さ」の数の値があれば、その高さと MaxHeight の DateTime の字を Typed（:475）に持たせる。数でない値（NaN）と、高さを持たない点（Condition「観測中」だけ）は持たない。R2 の型では 3 点（釜石 21003 の 3.2 m・14:56、青森八戸沖 20190 の 1.0 m・14:52、岩手沖９０ｋｍＡ 21050 の 0.5 m・14:52）が持つ（Q-PWT4-DRAFT-FACTS (2)） (2) gaugeElement（:519〜:527）は、計算した高さ（:520 の heightOf と係数の積）が型の実測の高さより小さいとき、実測の高さを書き、MaxHeight の DateTime（:525）に型の実測の DateTime の字を書く。小さくないとき（型の実測が無い点を含む）は今のまま（計算した高さと報の 1 分前） (3) 変わる報は R2 の synth:R2:VTSE51 の 15:21 と 15:41 の 2 通だけで、釜石が 2.5 m・3.0 m から 3.2 m（14:56）になる。N1・N2・R2S の全報と、R2 のほかの 104 通は byte で同じ。2 通の byte の長さも同じ（Q-PWT4-DRAFT-FACTS (4)） (4) 行の決まり: synth.ts は :475・:489・:516・:518・:520・:525 の 6 行の中身だけを書き換え、行を足さず消さない（他の契約が synth.ts の 39 か所を «» で引き、:494・:519 は中身でも引く。Q-PWT4-DRAFT-FACTS (6)）。:516 のコメントに「型の実測の最大波を下限にする訳（これまでの最大波は観測した値なので、後の報で下げない）」を足す。:518 の「第 1 波 ≦ 最大波の時刻（報の 1 分前）≦ 報時刻」は、下限が勝つ報では最大波の時刻が型の実測の時刻になるので、その場合も書いた字に改める（:518 を «» で引く契約は 0）。無いと壊れる振る舞い: R2 の 15:21 の報で、利用者の画面の釜石の「これまでの最大波」が 3.2 m から 2.5 m に下がり、ペルソナ歩きの演じ手と評価者がそれを製品の誤りか道具の作り物かで読み分けることになる",
         "evidenceRefs": [
           "reconstruction/test/disaster/synth.ts:475 «aa8fc97ab1054392»",
           "reconstruction/test/disaster/synth.ts:482 «58b3c6b8527a0caf»",
@@ -190,12 +190,13 @@
           "test/fixtures/32-39_11_10_250206_VTSE51.xml:74 «ae1a3497baa13f84»",
           "test/fixtures/61_11_02_250206_VTSE52.xml:51 «f3f38ee71a5d1eee»",
           "test/fixtures/61_11_02_250206_VTSE52.xml:84 «240df8cb338afc3a»",
-          "reconstruction/src/terminal/material.ts:98 «a87b52268bc62719»"
+          "reconstruction/src/terminal/material.ts:98 «a87b52268bc62719»",
+          "reconstruction/test/disaster/synth.ts:518 «8ea118d57e58c6c3»"
         ]
       },
       {
         "id": "P4-PWT4-AC02",
-        "requirement": "実電文から合成の報への境の確かめ（P4-PWT4-D-TEST=A〔起草案〕）。persona-scenes.test.ts の P4-PWT2-T04 の「同じ点の最大波の高さは、版を追って下がらない」（:856〜:870）を次に改める: (1) 比べる報を、合成の VTSE51・VTSE52（:860 の source が synth: で始まり VTSE5[12] で終わるもの）に加えて、公開サンプルの VTSE51・VTSE52（source が fixture: で始まり headType が VTSE51・VTSE52 のもの）にする。並びは synthesize が返す順のまま (2) 観測点ごとの高さは、Station の要素の中（その </Station> まで）から読む（:862 の今の正規表現は </Station> で止まらず、公開サンプルの高さの無い点に次の点の値を読む。Q-PWT4-DRAFT-FACTS (5)）。数でない値と、高さの無い点は比べない (3) 鍵は今どおり EventID・headType・code、期待は今どおり [0, 0, 0]（N1・N2・R2 の順）。既存の試験の期待の値は変えない。対象を広げる理由: ヘルツ 組 A の P2（今の T04 は合成の報だけを比べるので、直前の実電文の 3.2 m を見ない） (4) 直す前の synth.ts では R2 が 1（釜石の 15:01 の 3.2 m から 15:21 の 2.5 m）になって落ちる（起草で同じ読みを今の synth.ts と写しに当てて確かめた、Q-PWT4-DRAFT-FACTS (1)(3)） (5) :856 のコメントを、公開サンプルからの境も見ることが分かる字に改める",
+        "requirement": "実電文から合成の報への境の確かめ（P4-PWT4-D-TEST=A〔起草案〕）。persona-scenes.test.ts の P4-PWT2-T04 の「同じ点の最大波の高さは、版を追って下がらない」（:856〜:870）を次に改める: (1) 比べる報を、合成の VTSE51・VTSE52（:860 の source が synth: で始まり VTSE5[12] で終わるもの）に加えて、公開サンプルの VTSE51・VTSE52（source が fixture: で始まり headType が VTSE51・VTSE52 のもの）にする。並びは synthesize が返す順のまま (2) 観測点ごとの高さは、Station の要素の中（その </Station> まで）から読む（:862 の今の正規表現は </Station> で止まらず、公開サンプルの高さの無い点に次の点の値を読む。Q-PWT4-DRAFT-FACTS (5)）。数でない値と、高さの無い点は比べない (3) 鍵は今どおり EventID・headType・code、期待は今どおり [0, 0, 0]（N1・N2・R2 の順）。既存の試験の期待の値は変えない。対象を広げる理由: ヘルツ 組 A の P2（今の T04 は合成の報だけを比べるので、直前の実電文の 3.2 m を見ない） (4) 直す前の synth.ts では R2 が 1（釜石の 15:01 の 3.2 m から 15:21 の 2.5 m）になって落ちる（起草で同じ読みを今の synth.ts と写しに当てて確かめた、Q-PWT4-DRAFT-FACTS (1)(3)） (5) 同じ it に、R2 の synth:R2:VTSE51 の 15:21 と 15:41 の報で釜石 21003 の MaxHeight の DateTime が 2011-03-11T14:56:00+09:00、TsunamiHeight が 3.2 である期待を 1 つ足す（P4-PWT4-D-MAX-TIME=A〔起草案〕。:520 の高さだけを直し :525 の時刻を変えない誤った直しは、(1)〜(4) の下がらない確かめを通り、釜石が 15:20・15:40 に 3.2 m を観測したと読める形になる。この期待がそれを止める） (6) :856 のコメントを、公開サンプルからの境も見ることが分かる字に改める",
         "evidenceRefs": [
           "reconstruction/test/final-gate/persona-scenes.test.ts:831 «bc8e4dde931aa133»",
           "reconstruction/test/final-gate/persona-scenes.test.ts:856 «ed14ee441fd0d685»",
@@ -207,17 +208,19 @@
       },
       {
         "id": "P4-PWT4-AC03",
-        "requirement": "変わらないもの: (1) 報の件数・時刻・headType（P4-PWT-T06 の (atMs, headType) の hash は変わらない）、scenario.ts の R2・R2S の期待例（落とした 20102 が残る・66 区域・期限の格子）(2) byte の長さが変わらないので、P3-DC の容量の試験と AC09 の器の値は変わらない (3) R2 の筋書きの digest（scenario.ts の digestOf、本文の sha256 を含む）は 2 通の本文が変わるので変わる。AC09 の formal の run に前の R2 の digest を渡すと digestMismatch で blocked になる（p3-final-gate.json の formal の命令の purpose）。扱いは P4-PWT4-D-AC09-RETAKE（起草案 A: 配送で 8 回取り直す、AC06）。歩きの場面の run は、AC09 の筋書きで、AC09 の結果の gitHead から reconstruction/src・reconstruction/test/disaster に差分があれば blocked になる（persona-scenes.test.ts:427〜:431）ので、取り直すまで AC09 の筋書きの歩きは blocked になる",
+        "requirement": "変わらないもの: (1) 報の件数・時刻・headType（P4-PWT-T06 の (atMs, headType) の hash は変わらない）、scenario.ts の R2・R2S の期待例（落とした 20102 が残る・66 区域・期限の格子）(2) byte の長さが変わらないので、P3-DC の容量の試験と AC09 の器の値は変わらない (3) R2 の筋書きの digest（scenario.ts の digestOf、本文の sha256 を含む）は 2 通の本文が変わるので変わる。AC09 の formal の run に前の R2 の digest を渡すと digestMismatch で blocked になる（p3-final-gate.json の formal の命令の purpose）。扱いは P4-PWT4-D-AC09-RETAKE（起草案 B: 本契約の配送では取り直さない）。003 への申し送り: 003 の AC02 (4) の取り直しでは、R2 の FLEQ_DISASTER_DIGEST に歩きの木の readScenario の digest を渡す（前の R2 の digest は合わない）。歩きの場面の run は、AC09 の筋書きで、AC09 の結果の gitHead から reconstruction/src・reconstruction/test/disaster に差分があれば blocked になる（persona-scenes.test.ts:427〜:431）ので、003 の AC02 (4) で取り直すまで AC09 の筋書きの歩きは blocked になる（本契約の配送の前から src の変更で同じ状態）",
         "evidenceRefs": [
           "reconstruction/test/disaster/scenario.ts:228 «91f84e0ee580849a»",
           "reconstruction/test/final-gate/persona-scenes.test.ts:427 «345a62f905230b70»",
           "reconstruction/contracts/p3-final-gate.json:1055 «cddb6b65ac894e09»",
-          "reconstruction/contracts/p4-persona-walk-tools.json:40 «9c77fc6637f266b7»"
+          "reconstruction/contracts/p4-persona-walk-tools.json:40 «9c77fc6637f266b7»",
+          "reconstruction/contracts/p4-persona-walk-tools2.json:51 «8cdff100685af7a9»",
+          "reconstruction/contracts/p4-persona-walk-tools3.json:214 «40ca91c62da1e79e»"
         ]
       },
       {
         "id": "P4-PWT4-AC04",
-        "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約の本文を編集しない）: (1) p4-persona-walk-tools2.json:273 の P4-PWT2-AC03 (4)① の「ほかの点は code から決めた係数（0.5〜1.0 倍〔推測〕）で下げる。」の直後に「R2 の型に実測の最大波（数の値）がある点は、その値を合成の高さの下限にし、下限が勝つ報には型の最大波の時刻を書く（P4-PERSONA-WALK-TOOLS-004）。」を書き足す (2) p4-persona-walk-tools2.json:332 の P4-PWT2-T04 の behavior の末尾に「同じ点の最大波の高さは、R2 の公開サンプルの VTSE51・VTSE52 から合成の報への境を含めて、版を追って下がらない（P4-PERSONA-WALK-TOOLS-004 の AC02）。」を書き足す (3) どちらも行の中身だけを書き換え、行を足さず消さない。p4-persona-walk-tools2.json を «» で引く契約は 0（Q-PWT4-DRAFT-FACTS (6)）。書き換えた後に p4-persona-walk-tools2.json の meta.sha256 を取り直す (4) 本契約の evidenceRefs の synth.ts の :475・:489・:516・:520・:525 と persona-scenes.test.ts の :856〜:870 は実装で字が変わるので、配送の木で中身を読んでから付け直す（行がずれただけなら reanchor-target.py）。(1)(2) の改訂で字が変わる p4-persona-walk-tools2.json の :273・:332 を引く本契約の evidenceRefs（AC02・AC04）も、改訂の後に付け直す。他の契約の synth.ts・persona-scenes.test.ts の «» は動かない想定で、check-contract.mjs の FAIL が本契約の外に出たら止める",
+        "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約の本文を編集しない）: (1) p4-persona-walk-tools2.json:273 の P4-PWT2-AC03 (4)① の「ほかの点は code から決めた係数（0.5〜1.0 倍〔推測〕）で下げる。」の直後に「R2 の型に実測の最大波（数の値）がある点は、その値を合成の高さの下限にし、下限が勝つ報には型の最大波の時刻を書く（P4-PERSONA-WALK-TOOLS-004）。」を書き足す (2) p4-persona-walk-tools2.json:332 の P4-PWT2-T04 の behavior の末尾に「同じ点の最大波の高さは、R2 の公開サンプルの VTSE51・VTSE52 から合成の報への境を含めて、版を追って下がらない（P4-PERSONA-WALK-TOOLS-004 の AC02）。」を書き足す (3) どちらも行の中身だけを書き換え、行を足さず消さない。p4-persona-walk-tools2.json を «» で引く契約は 0（Q-PWT4-DRAFT-FACTS (6)）。書き換えた後に p4-persona-walk-tools2.json の meta.sha256 を取り直す (4) 本契約の evidenceRefs の synth.ts の :475・:489・:516・:518・:520・:525 と persona-scenes.test.ts の :856〜:870 は実装で字が変わるので、配送の木で中身を読んでから付け直す（行がずれただけなら reanchor-target.py）。(1)(2) の改訂で字が変わる p4-persona-walk-tools2.json の :273・:332 を引く本契約の evidenceRefs（AC02・AC04）も、改訂の後に付け直す。他の契約の synth.ts・persona-scenes.test.ts の «» は動かない想定で、check-contract.mjs の FAIL が本契約の外に出たら止める",
         "evidenceRefs": [
           "reconstruction/contracts/p4-persona-walk-tools2.json:273 «7b3bafca83c4ea9c»",
           "reconstruction/contracts/p4-persona-walk-tools2.json:332 «7c50cd28b730da5e»"
@@ -230,14 +233,6 @@
           "AGENTS.md",
           "reconstruction/test/disaster/synth.ts:475 «aa8fc97ab1054392»"
         ]
-      },
-      {
-        "id": "P4-PWT4-AC06",
-        "requirement": "配送の後の AC09 の取り直し（P4-PWT4-D-AC09-RETAKE=A〔起草案〕、統合担当が Mac mini で回し、実装担当は回さない）: (1) 配送の木で AC09 の formal の run を 8 回（W1:2026-06-03・W1:2026-06-26・W1:2026-09-21・W2・N1・N2・N3・R2）回す。R2 の FLEQ_DISASTER_DIGEST は配送の木の readScenario の digest を渡す（前の R2 の digest は AC03 (3) のとおり合わない） (2) 8 本とも rc 0 で pass の 3 欄が 0。R2 の結果の digest が前の値と違い、N1・N2・N3・W1・W2 の digest は前の値と同じこと (3) 結果の file と gitHead・digest を、P3-FG の AC09 の記録と同じ置き場に残す",
-        "evidenceRefs": [
-          "reconstruction/contracts/p3-final-gate.json:1055 «cddb6b65ac894e09»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:427 «345a62f905230b70»"
-        ]
       }
     ],
     "testMapping": [
@@ -249,6 +244,15 @@
           "P4-PWT4-AC02"
         ],
         "behavior": "実不具合の再発防止（ヘルツ 組 A の P2）。新しい it は足さず、persona-scenes.test.ts の P4-PWT2-T04 の最大波の確かめ（:856〜:870）を AC02 のとおり広げる: synthesize の N1・N2（t0 は固定）・R2 で、合成と公開サンプルの VTSE51・VTSE52 を返す順に読み、Station の要素ごとに数の「これまでの最大波の高さ」を EventID・headType・code の鍵で前の報と比べ、下がった数が [0, 0, 0]。直す前の synth.ts では R2 が 1 で落ちる"
+      },
+      {
+        "testId": "P4-PWT4-T02",
+        "purpose": "corpusHistory",
+        "referenceIds": [
+          "P4-PWT4-AC01",
+          "P4-PWT4-AC02"
+        ],
+        "behavior": "corpus 履歴（公開サンプル 32-39_11_10 の釜石 21003 の 3.2 m・14:56 → 合成の R2）。P4-PWT2-T04 の同じ it に、R2 の synth:R2:VTSE51 の 15:21・15:41 の報で釜石 21003 の MaxHeight が [DateTime, 高さ] = [\"2011-03-11T14:56:00+09:00\", \"3.2\"] の 2 つであることを足す（AC02 (5)）。直す前の synth.ts では 15:21 の高さが 2.5 で落ち、:520 だけを直して :525 を変えない形では時刻が 15:20・15:40 で落ちる"
       }
     ],
     "requiredCommands": [
@@ -316,13 +320,6 @@
         "purpose": "全契約。実装の後に FAIL になってよいのは本契約の evidenceRefs のうち AC04 (4) に挙げた行だけ（配送で付け直す）。他の契約の FAIL は想定外として報告する"
       },
       {
-        "command": "FLEQ_DISASTER=1 FLEQ_DISASTER_SCENARIO=<W1:2026-06-03・W1:2026-06-26・W1:2026-09-21・W2・N1・N2・N3・R2 の 1 つ> FLEQ_DISASTER_DATA=$HOME/dev/fleq-corpus-p0/20260923-capacity FLEQ_DISASTER_DIGEST=<その筋書きの digest> FLEQ_DISASTER_OUT=<結果の file> ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts reconstruction/test/disaster/disaster.test.ts -t formal",
-        "cwd": ".",
-        "target": "reconstruction/test/disaster/",
-        "stage": "implementation",
-        "purpose": "AC06。統合担当が配送の後に Mac mini で 8 回回す（実装担当は回さない）。R2 の digest は配送の木の値"
-      },
-      {
         "command": "git diff --check -- <allowed_paths>",
         "cwd": ".",
         "target": "allowedPaths",
@@ -337,7 +334,7 @@
       "git diff --stat で、synth.ts の行の数が変わらないこと",
       "synthesize の出力を直す前の synth.ts と比べ、変わった報が R2 の synth:R2:VTSE51 の 15:21・15:41 の 2 通だけで、byte の長さが同じことを報告する（AC01 (3)）",
       "試験は設定を隔離する（XDG_CONFIG_HOME を一時の dir へ）",
-      "残存リスク: (1) 下限は型の 3 点だけに効き、型に高さの無い点（大船渡ほか）の合成の値は実際の 2011 の観測と違うまま（P4-PWT2-AC03 (4)① の〔推測〕のまま） (2) R2 の digest が変わるので、AC09 の formal の run を取り直すまで、前の digest を渡す run と AC09 の筋書きの歩きの場面の run は blocked になる（AC03 (3)、取り直しは統合担当の AC06）"
+      "残存リスク: (1) 下限は型の 3 点だけに効き、型に高さの無い点（大船渡ほか）の合成の値は実際の 2011 の観測と違うまま（P4-PWT2-AC03 (4)① の〔推測〕のまま） (2) R2 の digest が変わるので、AC09 の formal の run を取り直すまで、前の digest を渡す run と AC09 の筋書きの歩きの場面の run は blocked になる（AC03 (3)、取り直しは 003 の AC02 (4)）"
     ],
     "unresolvedQuestions": []
   }
