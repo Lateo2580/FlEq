@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f8c74239b48dc87b5c6a46cfd2e9c3b254f45712",
-    "sha256": "5cf53ab0cb5915508c20aecf38e3360795997680f2e3fa8e2131e6a8261688c8",
+    "sha256": "7d1044ed446f0c218354199eac5ddfdb16b3ff69d8ed74ded3b7cbd27f9ce213",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -52,7 +52,7 @@
         "id": "Q-DSFT-LINES",
         "status": "closed",
         "source": "r0 の起草（2026-12-08）、r1 で数え直した。reconstruction/contracts と docs/specs から persistent-diagnostic-sink.ts の 236 行、diagnostic.test.ts、p3-diag-exit-flush.json を引く «» と地の文を grep で探した",
-        "closed": "(1) A のとき、sink の行の数（412 行）は変えず、236 行の中身だけを変える。236 行を «» で引くのは p3-diag-exit-flush.json の 217 行（P3-DXF-AC02 の evidenceRefs）と本契約の AC01。地の文で 236 行を引くのは p3-diag-exit-flush.json の 52 行（Q-DXF-MOUTH）・207 行（P3-DXF-AC02 (2)）と、p3-diag-sink-retry.json の 378 行（配送の記録 (3)、過去の記録なので改めない）。コメントを足さない形の新しい 236 行の字は file の中で一意 (2) diagnostic.test.ts を «» で引くのは本契約（AC01 の 161 行）だけ。地の文は p3-windows-ci.json の :90〜:92 と p3-diag-sink-retry.json の 94〜117 行・末尾への追加の記録だけで、どれも今の 216 行より前。T01 を 216 行（P3-DSR-T04 の閉じ）の後、217 行（describe の閉じ）の前に足しても、引かれる行は動かない (3) p3-diag-exit-flush.json を «» で引くのは、本契約（52・207・224 行）のほかに p3-diag-sink-retry.json の 250 行（224 行）・251 行（207 行）と p3-dmdata-connect-003.json の 435 行（186 行）。改訂はどの組も行の中なので、186 行は動かない。A の組で中身が変わるのは 52・207 行、B の組では 52・207・224 行",
+        "closed": "(1) A のとき、sink の行の数（412 行）は変えず、236 行の中身だけを変える。236 行を «» で引くのは p3-diag-exit-flush.json の 217 行（P3-DXF-AC02 の evidenceRefs）と本契約の AC01。地の文で 236 行を引くのは p3-diag-exit-flush.json の 52 行（Q-DXF-MOUTH）・207 行（P3-DXF-AC02 (2)）と、p3-diag-sink-retry.json の 378 行（配送の記録 (3)、過去の記録なので改めない）。コメントを足さない形の新しい 236 行の字は file の中で一意 (2) diagnostic.test.ts を «» で引くのは本契約（AC01 の 161 行）だけ。地の文は p3-windows-ci.json の :90〜:92 と p3-diag-sink-retry.json の 94〜117 行・末尾への追加の記録だけで、どれも今の 216 行より前。T01 を 216 行（P3-DSR-T04 の閉じ）の後、217 行（describe の閉じ）の前に足しても、引かれる行は動かない (3) p3-diag-exit-flush.json を «» で引くのは、本契約（52・207・224 行）のほかに p3-diag-sink-retry.json の 250 行（224 行）・251 行（207 行）と p3-dmdata-connect-003.json の 435 行（186 行）。改訂はどの組も行の中なので、186 行は動かない。A の組で中身が変わるのは 52・207・224 行（224 行は P3-DXF-AC03 (2) への checkpointDone の道の追加）、B の組では 52・207・224 行（224 行は (2) への追加と (6) の追加）",
         "remaining": "なし"
       },
       {
