@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "e9bc7048f569eb7253d88337fa5fda6bab439c547e70eeba6cb5fec001e31abe",
+    "sha256": "bf88796976ddb972077a0a06ad452ff58dbb396169382edf9d8f37e1b244e284",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -801,7 +801,7 @@
         "target": "U-E の最終報の current",
         "limit": 120000,
         "unit": "ms（base は受けた時の basis が verified なら min(報の時刻, 受けた時刻)〔P4-EEW-D-BASE〕、verified でなければ受けた時刻〔P4-EEW-D-UNVERIFIED-LIFE、AC02〕）",
-        "rule": "期限ちょうどで消え、理由は ended。同じ運用区分・EventID の U-Q の記録に VXSE51・52・53 があれば wire がその時点でカードを閉じる（表 §4.3）。受けた時に期限が過ぎていれば current を作らない（P4-EEW-D-LATE-FINAL）"
+        "rule": "期限ちょうどで消え、理由は ended。同じ運用区分・EventID の U-Q の記録に VXSE51・52・53 があれば wire がその U-Q の差分の所でカードを閉じる（表 §4.3・§9.1 (m) の 8）。受けた時に期限が過ぎていれば current を作らない（P4-EEW-D-LATE-FINAL）"
       },
       {
         "id": "P4-EEW-SEM-02",
@@ -825,7 +825,7 @@
       {
         "id": "P4-EEW-RES-02",
         "target": "wire の EEW の射影 1 回",
-        "limit": "入力の差分の数＋差分のあった異なる鍵の数＋空いた段を埋める時の待ちの読み（空いた段の無い公開では 0）。全件×全件 0",
+        "limit": "入力の差分の数（U-E と U-Q。閉じた印の畳み込みを含む）＋差分のあった異なる鍵の数＋空いた段を埋める時の待ちの読み（空いた段の無い公開では 0）。全件×全件 0",
         "unit": "1 受信・選択",
         "scope": "7 件目・段・U-Q との突き合わせ",
         "source": "AC07"
