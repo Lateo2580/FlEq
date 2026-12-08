@@ -472,7 +472,7 @@ function worded(xml: string, rows: readonly Forecast[]): string {
 // 足りない分は coasts を順に回し、code は予報区の code に base からの 2 桁、名前は予報区の名前に通し番号の生成のまま残す
 // （実在の観測点の一覧は repo に無く、191・420 は器の上界で減らせない）。
 // arrivalMs は第 1 波の到達（その点の予報区の到達予想、型の点を写す R2 は型の ArrivalTime）で、観測点は到達の早い順に並べる。
-type Typed = Readonly<{ arrivalMs: number; initial: string | null; sensor: string | null }>;
+type Typed = Readonly<{ arrivalMs: number; initial: string | null; sensor: string | null; max: Readonly<{ height: number; at: string }> | null }>;
 type Gauge = Readonly<{ coast: Coast; name: string; code: string; arrivalMs: number; lead: boolean; typed?: Typed }>;
 const COASTAL_TYPES = ["32-39_11_03_250206_VTSE51", "32-39_11_10_250206_VTSE51", "38-39_02_02_250206_VTSE51", "38-39_03_03_210805_VTSE51",
   "synthetic_VTSE51_correction", "synthetic_VTSE51_fragmentA", "synthetic_VTSE51_fragmentB"];
@@ -486,7 +486,7 @@ function typedStations(names: readonly string[]): Map<string, Typed> {
     const xml = fixture(name), observation = xml.slice(xml.indexOf("<Observation>"), xml.indexOf("</Observation>"));
     for (const [, code, rest] of observation.matchAll(/<Station>\s*<Name>[^<]*<\/Name>\s*<Code>([^<]*)<\/Code>([\s\S]*?)<\/Station>/g)) {
       const arrival = /<FirstHeight>\s*<ArrivalTime>([^<]*)<\/ArrivalTime>/.exec(rest)?.[1];
-      if (arrival != null) out.set(code, { arrivalMs: Date.parse(arrival), initial: /<Initial>([^<]*)<\/Initial>/.exec(rest)?.[1] ?? null, sensor: /<Sensor>([^<]*)<\/Sensor>/.exec(rest)?.[1] ?? null });
+      if (arrival != null) out.set(code, { arrivalMs: Date.parse(arrival), initial: /<Initial>([^<]*)<\/Initial>/.exec(rest)?.[1] ?? null, sensor: /<Sensor>([^<]*)<\/Sensor>/.exec(rest)?.[1] ?? null, max: [...rest.matchAll(/<MaxHeight>\s*<DateTime>([^<]*)<\/DateTime>[\s\S]*?type="これまでの最大波の高さ"[^>]*>(\d+(?:\.\d+)?)</g)].map(([, at, height]) => ({ height: Number(height), at }))[0] ?? null });
     }
   }
   return out;
@@ -513,16 +513,16 @@ function heightOf(grade: Grade, sinceMs: number): number {
   const rise = Math.min(1, Math.max(0, sinceMs) / (3 * HOUR));
   return grade === "major" ? 3.1 + 6.9 * rise : grade === "warning" ? 1.1 + 1.9 * rise : 0.2 + 0.8 * rise;
 }
-// 高さ: 区域の中で最も高い点（報の中で区域の最初の点）が heightOf の値、ほかは code から決めた 0.5〜0.99 倍（P4-PWT2-AC03 (4)①〔推測〕）。無いと全点が同じ値になる。
+// 高さ: 区域の中で最も高い点（報の中で区域の最初の点）が heightOf の値、ほかは code から決めた 0.5〜0.99 倍（P4-PWT2-AC03 (4)①〔推測〕）。無いと全点が同じ値になる。型の実測の最大波（R2 の型の 3 点）はその点の下限にする。これまでの最大波は観測した値なので、後の報で下げない（P4-PWT4-AC01）。
 const scaleOf = (code: string): number => 0.5 + ((Number(code) * 7919) % 50) / 100;
-// 第 1 波 ≦ 最大波の時刻（報の 1 分前）≦ 報時刻（実装レビュー r1: 初回の報で第 1 波が最大波より後だった）。到達前の点は報の 1 分前と発生の 10 分後の早い方。
+// 第 1 波 ≦ 最大波の時刻（報の 1 分前、下限が勝つ報は型の実測の時刻）≦ 報時刻（実装レビュー r1: 初回の報で第 1 波が最大波より後だった）。到達前の点は報の 1 分前と発生の 10 分後の早い方。
 function gaugeElement(gauge: Gauge, grade: Grade, at: number, origin: number, sensor: boolean, lead: boolean): string {
-  const value = (heightOf(grade, at - origin) * (lead ? 1 : scaleOf(gauge.code))).toFixed(1);
+  const raw = heightOf(grade, at - origin) * (lead ? 1 : scaleOf(gauge.code)), floor = gauge.typed?.max != null && raw < gauge.typed.max.height ? gauge.typed.max : null, value = (floor?.height ?? raw).toFixed(1);
   const first = gauge.arrivalMs <= at ? Math.min(gauge.arrivalMs, at - MINUTE) : Math.min(at - MINUTE, origin + 10 * MINUTE);
   const initial = gauge.typed != null ? gauge.typed.initial : "押し", device = gauge.typed?.sensor ?? "ＧＰＳ波浪計";
   return `<Station><Name>${gauge.name}</Name><Code>${gauge.code}</Code>${sensor ? `\n<Sensor>${device}</Sensor>` : ""}
 <FirstHeight>\n<ArrivalTime>${jst(first)}</ArrivalTime>\n${initial == null ? "" : `<Initial>${initial}</Initial>\n`}</FirstHeight>
-<MaxHeight>\n<DateTime>${jst(at - MINUTE)}</DateTime>\n<Condition>重要</Condition>
+<MaxHeight>\n<DateTime>${floor?.at ?? jst(at - MINUTE)}</DateTime>\n<Condition>重要</Condition>
 <jmx_eb:TsunamiHeight type="これまでの最大波の高さ" unit="m" description="${fullWidth(`${value}m`)}">${value}</jmx_eb:TsunamiHeight>\n</MaxHeight>\n</Station>`;
 }
 // 区域ごとの最初の点を lead にして並びの順に組む。

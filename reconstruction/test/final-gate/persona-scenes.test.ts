@@ -853,21 +853,27 @@ describe("P4-PERSONA-WALK-TOOLS-002 order 2", () => {
     const reachedKinds = [lists.N1, lists.N2, lists.R2].flatMap((list) => list.filter((report) => report.headType === "VXSE45" || report.headType === "VXSE43")
       .flatMap((report) => [...text(report).matchAll(/<Code>(\d+)<\/Code><\/Kind><\/Category><ForecastInt>(?:(?!<\/Area>)[\s\S])*?<Condition>既に主要動到達と推測/g)].map((match) => match[1])));
     expect([reachedKinds.length > 0, reachedKinds.filter((kind) => kind !== "11" && kind !== "01")]).toEqual([true, []]);
-    // 同じ点の最大波の高さは、版を追って下がらない（区域の最初の点の決め方が版で変わらない）。
+    // 同じ点の最大波の高さは、公開サンプルの VTSE51・VTSE52 から合成の報への境も含めて、版を追って下がらない（区域の最初の点の決め方が版で変わらない。
+    // 合成は型の実測の最大波を下限にする。P4-PWT4-AC02）。高さは Station の要素の中だけから読む（公開サンプルには高さの無い点がある）。
     const falls = [lists.N1, lists.N2, lists.R2].map((list) => {
       const last = new Map<string, number>();
       let count = 0;
-      for (const report of list.filter((item) => /^synth:.*VTSE5[12]$/.test(item.source))) {
+      for (const report of list.filter((item) => /^synth:.*VTSE5[12]$/.test(item.source) || (item.source.startsWith("fixture:") && /^VTSE5[12]$/.test(item.headType)))) {
         const xml = text(report), eventId = tag(xml, "EventID");
-        for (const [, code, height] of xml.slice(xml.indexOf("<Observation>"), xml.indexOf("</Observation>")).matchAll(/<Station><Name>[^<]*<\/Name><Code>(\d+)<\/Code>[\s\S]*?TsunamiHeight[^>]*>([^<]*)</g)) {
-          const key = `${eventId}:${report.headType}:${code}`;
-          if (last.has(key) && Number(height) < last.get(key)!) count++;
-          last.set(key, Number(height));
+        for (const [, code, station] of xml.slice(xml.indexOf("<Observation>"), xml.indexOf("</Observation>")).matchAll(/<Station><Name>[^<]*<\/Name><Code>(\d+)<\/Code>([\s\S]*?)<\/Station>/g)) {
+          const height = Number(/<jmx_eb:TsunamiHeight type="これまでの最大波の高さ"[^>]*>([^<]+)</.exec(station)?.[1]), key = `${eventId}:${report.headType}:${code}`;
+          if (!Number.isFinite(height)) continue;
+          if (last.has(key) && height < last.get(key)!) count++;
+          last.set(key, height);
         }
       }
       return count;
     });
     expect(falls).toEqual([0, 0, 0]);
+    // 下限が勝つ報は、型の実測の高さと時刻の組を書く（P4-PWT4-T02。公開サンプル 32-39_11_10 の釜石 21003 は 14:56 の 3.2 m）。
+    const kamaishi = ["15:21", "15:41"].map((time) => /<Code>21003<\/Code>[\s\S]*?<MaxHeight>\s*<DateTime>([^<]*)<\/DateTime>[\s\S]*?TsunamiHeight[^>]*>([^<]*)</
+      .exec(text(lists.R2.find((item) => item.source === "synth:R2:VTSE51" && item.atMs === jst(`2011-03-11T${time}:00`))!))?.slice(1));
+    expect(kamaishi).toEqual([["2011-03-11T14:56:00+09:00", "3.2"], ["2011-03-11T14:56:00+09:00", "3.2"]]);
     // (3) 余震の EventID ごとに、EEW・震源に関する情報・震源・震度に関する情報の規模は 1 つ。
     const magnitudes = (list: readonly Frame[]) => {
       // 文字列化と正規表現は 1 報 1 回にする（余震の EventID ごとに list 全体へかけ直すと単独 8 秒・CI で最大 129 秒かかった）。
