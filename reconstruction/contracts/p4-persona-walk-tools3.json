@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "631afef3d4157b790c70f0fe13da71a5c02271084dc6cb487eeb3c335f6b1b0a",
+    "sha256": "cd04c2e26f2a6660bac444a7c66c4d4f1ea54738fcca2a1d6e9626a6127e9849",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
