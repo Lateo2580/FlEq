@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "3f51b9e8d1aa6406b0a2560736d415dd098a65cde3302d4d6b9fac4001c3c78d",
+    "sha256": "a46e2fdf99a15dc6dc255bd3c0316f4bccd62ab7b7b4f4ba4181dd22665fe3eb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -231,8 +231,8 @@
         "id": "P3-CSTOP-AC01",
         "requirement": "host が停止の要求を受ける（P3-CSTOP-D-HOW=A・P3-CSTOP-D-OFF=A）: (1) P2HostConfig の共通の欄の :46 の行（clock: () => ClockReading;）の末尾に stopRequest?: AbortSignal を並べる（:46 の行の中身だけ。union の行 :42 と :43 は他の契約の «» が引くので変えない） (2) :540 の行（process.once(\"SIGTERM\", stop);）の末尾で、config.stopRequest が既に aborted なら stop() を呼び、まだなら config.stopRequest に abort の listener を { once: true } で付けて stop() を呼ぶ。addEventListener は既に abort した signal では発火しないので、aborted の確かめが要る（無いと時期 (ii) で止まらない）。どちらの呼び方も値を返さず、拒否を手元で受けた形にする（例 () => { void stop().catch(() => {}); }）。listener が拒否された Promise を返すと、最終の要約の保存の失敗（composition-root.ts:1797〜:1805 の throw）で Node の EventTarget が次の tick にその拒否を投げ（uncaughtException）、CLI の設定の保存待ち（cli.ts:381）や後始末（:394〜:396）の途中で process が終わりうる（ヘルツ r0 の P1。ヘルツが Node 26.12.1 で、同じ拒否が CLI の catch と uncaughtException の両方に届くことを確かめた）。CLI は今どおり stop() の返す元の Promise を :367 で持ち :378・:396 で待つので、拒否は CLI に届く（P3-SSW-D-REJECT=A のまま）。:539〜:540 の process.once に stop を直に渡す今の形は変えない（stopRequest を渡さない呼び手の今の動き） (3) listener は stop() の中で外さない。stop() は 2 回目以後同じ Promise を返す（:513） (4) :539〜:540 の process.once と、stop() の中の off（:520〜:521）は残す（stopRequest を渡さない呼び手が使う） (5) 場面 (ii): 21:00:00.000 に Pi の ssh の端末で fleq を起こす（区分 telegram.earthquake・eew.forecast、display on）。21:00:00.300 に GET /contract が答え、startP2Host を呼ぶ。21:00:00.350、host が表示の server を開く await（:99）の間に ssh が切れて SIGHUP が届き、CLI は印を付けて停止の要求を abort する。21:00:00.9xx に startRuntime（:196）が終わり、:540 で aborted を見て stop() を呼ぶ（walking の abort〔:516〕、tick の停止〔:518〕、shutdownRuntime の開始）。:560 の辿りと取り直しは始めず（AC02 (2)）、:579 の最初の試行は connect の先頭で \"stopped\" を返す（AC02 (1)）。socket の一覧・POST・WebSocket の open・DELETE・起動の辿りの一覧・時計の確かめの一覧（:448、tick が止まるので T0+15 秒にも出ない）は 0 本。startP2Host は戻り（{ dmdata } は \"stopped\" で reject しない、:581）、CLI は :367 で同じ stop() を待って ShutdownSummary.code で終わる。端末の行は、新しい行は出ない。終了の要求の後に host が出していた行（認証の失敗・止まっていた間の情報の帯・再取得の失敗など、停止で中断・省略した処理の結果の表示）は出なくなり、認証の失敗の code は 1 から ShutdownSummary.code になる（P3-CSTOP-D-AUTH の場面 (a)〜(c)）。host が戻った後に印があるので attach も REPL も起こさないのは今と同じ。startRuntime は止めないので、要求から :540 の受け付けまでは全部の owner の復元を待つ（AC04 (1)）。今は、21:00:01 ごろ一覧 2 本・POST・open が出て、host が戻った後に CLI の stop() が WebSocket を閉じて DELETE 1 本。telegram.* を購読していれば起動の辿りの一覧（:564）も出る。SIGINT・SIGTERM でも同じ (6) 場面 (iii): 同じ起動で、21:00:01.000 に最初の試行の socket の一覧（:368）の答えを待つ間に SIGHUP が届く。CLI が abort し、listener が stop() を呼ぶ。一覧の答えの後の確かめ（:370）で \"stopped\" になり、POST と open は 0 本。POST の答えを待つ間なら、その後の確かめで \"stopped\" になり、返った id は releaseOwnSocket（:495〜:500）が DELETE 1 本。handshake を待つ間なら stop() の terminate（:524）で開かずに \"stopped\"（:413）。402 の後の契約の一覧の読み直しの前後も停止を確かめる（P3-NC2-AC01 (3)）。どれも startP2Host は戻る（:585〜:587）。今の SIGINT・SIGTERM と同じ形で、今の SIGHUP は確立まで進み、host が戻った後に CLI の stop() が閉じて DELETE する。402 の後の GET /contract と 2 本目の POST（:397）も止まらずに出る (7) 時期 (iv)（host が戻った後）は今のまま: CLI の onSignal が host.stop() を呼び（cli.ts:333）、listener の stop() は同じ Promise を返す",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:46 «254c155ed414a36a»",
-          "reconstruction/src/host/host.ts:540 «f9abb085143f9e61»",
+          "reconstruction/src/host/host.ts:46 «c59cec2e7e47d13e»",
+          "reconstruction/src/host/host.ts:540 «d4c8ed77d8bd4503»",
           "reconstruction/src/host/host.ts:539 «a9963aed8491915c»",
           "reconstruction/src/host/host.ts:513 «a2ad0b3b132c008c»",
           "reconstruction/src/host/host.ts:520 «e65d6996229bccdd»",
@@ -256,10 +256,10 @@
         "id": "P3-CSTOP-AC02",
         "requirement": "止めた後の最初の試行と起動の辿り（P3-CSTOP-D-WALK=A・P3-CSTOP-D-WSURL=A）: (1) connect の先頭（:393 の行 let url: string; の頭）に、stopping が null でなければ \"stopped\" を返す確かめを置く（:393 の行の中身だけ）。startDmdataSocket は先頭（:368）で停止を確かめずに一覧 2 本を送るので、無いと時期 (ii) で一覧 2 本が出る。2 回目以後の試行は startConnect（:244）と reconnect が先に停止を確かめるので、効くのは :579 の最初の試行だけ。:579 の行は他の契約の «» 3 本が引くので変えない (2) :560 の条件（config.dmdata != null && walk != null）に stopping == null を足す（:560 の行の中身だけ）。停止の後に起動の辿り（walkList、:564）と取り直し（root.attachRecovery、composition-root.ts:2073〜:2083）を始めない。:543・:548・:550・:558・:559 はそのまま (3) { wsUrl } の起動で stopRequest を abort しておくと、最初の試行が \"stopped\" になり :581 が今どおり reject する（{ wsUrl } は最初の試行が opened でなければ reject、P2-A10-AC12）。CLI は { wsUrl } に stopRequest を渡さない（AC03 (3)）ので、FLEQ_WS_URL の起動の端末と終了 code は今のまま",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:393 «49b57704d88ec09f»",
+          "reconstruction/src/host/host.ts:393 «209eba55636c47cc»",
           "reconstruction/src/host/host.ts:244 «e8cc0ff19d87c7d8»",
           "reconstruction/src/host/host.ts:579 «ef97415fc6486b6f»",
-          "reconstruction/src/host/host.ts:560 «7f83c2c688662c74»",
+          "reconstruction/src/host/host.ts:560 «79a1f466e7090255»",
           "reconstruction/src/host/host.ts:564 «f1dca50b63703d46»",
           "reconstruction/src/host/host.ts:543 «60adca15b67ad766»",
           "reconstruction/src/host/host.ts:548 «6767e5d5f2cb5dd4»",
@@ -276,14 +276,14 @@
         "id": "P3-CSTOP-AC03",
         "requirement": "CLI の停止の要求（P3-CSTOP-D-HOW=A・P3-CSTOP-D-LIST=A・P3-CSTOP-D-WSURL=A）: (1) :330 の行（let requested = false;）の末尾に const stopRequest = new AbortController() を並べ、:332 の行（requested = true;）の末尾で stopRequest.abort() を呼ぶ（行の中身だけ）。印 requested とその確かめ（:346・:367）はそのまま。REPL の close（onClose: onSignal、:374）も同じ onSignal を通るので同じく abort する (2) :345 の contractedClassifications に 2 つ目の引数 stopRequest.signal を渡す。exchange は abort で notSent か lost に決着し（dmdata-rest.ts:35・:47）、contracted は null になり、:346 の印の確かめで端末に何も出さずに 0 で戻る（:347 の 2 行は出ない） (3) :354 の { dmdata: …, contracts: contractedClassifications } の object（replayWsFor が null の側）に stopRequest: stopRequest.signal を並べる。FLEQ_WS_URL の側（replayWsFor の戻り）には渡さない (4) 場面 (i): 21:00:00.000 に fleq を起こし、GET /contract の答えを待つ間の 21:00:03.000 に SIGHUP が届く。今は答えが来るまで（来なければ 21:00:15 の REQUEST_TIMEOUT_MS、dmdata-rest.ts:48）待ってから 0 で戻る。直した後は 21:00:03 にその GET を壊して 0 で戻る。端末の行・終了 code・host を起こさないこと（P3-NC-AC02 (5)）は今と同じ。SIGINT・SIGTERM も同じ",
         "evidenceRefs": [
-          "reconstruction/src/cli/cli.ts:330 «92315eae7d6c88b7»",
+          "reconstruction/src/cli/cli.ts:330 «2eba36924cb9199b»",
           "reconstruction/src/cli/cli.ts:331 «ae64983007c19564»",
-          "reconstruction/src/cli/cli.ts:332 «c383b498a164bb3d»",
+          "reconstruction/src/cli/cli.ts:332 «b858c2bbd1fd8565»",
           "reconstruction/src/cli/cli.ts:337 «87bb62722e92f7e8»",
-          "reconstruction/src/cli/cli.ts:345 «55b5f75db02047c7»",
+          "reconstruction/src/cli/cli.ts:345 «2dba8f7ece576b0b»",
           "reconstruction/src/cli/cli.ts:346 «44706cc6af2d9f60»",
           "reconstruction/src/cli/cli.ts:347 «9877503086801763»",
-          "reconstruction/src/cli/cli.ts:354 «d8e81b8a43bac741»",
+          "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
           "reconstruction/src/host/dmdata-rest.ts:35 «e954e3d8ed74a4e2»",
           "reconstruction/src/host/dmdata-rest.ts:47 «791b02f914f31791»",
           "reconstruction/src/host/dmdata-rest.ts:48 «992f6334d98d8b4a»"
@@ -315,16 +315,16 @@
         "id": "P3-CSTOP-AC05",
         "requirement": "行の決まり: (1) host.ts は :46・:393・:540・:560、cli.ts は :330・:332・:345・:354 の行の中身だけを書き換え、行を足さず消さない (2) 実装の後に割れる他の契約の «» は 6 本: cli.ts:345 ← p3-dmdata-connect-003.json:320、cli.ts:354 ← p3-dmdata-connect-003.json の :324・:429、p3-dmdata-no-contract-002.json の :339・:361、p3-dmdata-no-contract.json:277。host.ts の 4 行と cli.ts の :330・:332 を引く他の契約の «» は 0（2026-12-07 に reconstruction/contracts・docs/specs・sequences.json を数えた、Q-CSTOP-SOURCES (4)）。配送で統合担当が付け直す (3) 本契約の «» で実装の後に割れるもの: host.ts の :46・:393・:540・:560、cli.ts の :330・:332・:345・:354、host.test.ts:2376 (4) 試験は host.test.ts の :2376 の行の中身（AC06）と末尾への T01・T02、cli.test.ts の末尾への T03 だけ。ほかの既存の試験の期待は変えない。変える必要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
         "evidenceRefs": [
-          "reconstruction/src/cli/cli.ts:345 «55b5f75db02047c7»",
-          "reconstruction/src/cli/cli.ts:354 «d8e81b8a43bac741»",
-          "reconstruction/src/host/host.ts:46 «254c155ed414a36a»"
+          "reconstruction/src/cli/cli.ts:345 «2dba8f7ece576b0b»",
+          "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
+          "reconstruction/src/host/host.ts:46 «c59cec2e7e47d13e»"
         ]
       },
       {
         "id": "P3-CSTOP-AC06",
         "requirement": "P3-NC2-T05 の start frame の socketId（ヘルツ thread 01a25053 の P3）: host.test.ts:2376 の nc2Established が送る frame の socketId: 61 + index を socketId: host.status().socketId（その接続の POST が返した id、host.ts:386・:654）に替える（:2376 の行の中身だけ）。T05 の start は 81 から振る（:2491）ので、frame の 61・62… と食い違う。今の acceptStart（host.ts:280〜:288）は frame の socketId を REST の id と照らさないので T05 は緑だが、照らす検査を足すと区分の脱落を確かめる前に落ちる。P3-NC2-T01 と P3-NC2-T02 (e) は REST の id が 61 からで index 0 だけを使うので、frame の値は今と同じ。既存の試験の frame の値を変えるので理由をここに記す（AGENTS.md の最小テスト）。expect の期待値は変えない",
         "evidenceRefs": [
-          "reconstruction/test/host/host.test.ts:2376 «a942660799a51618»",
+          "reconstruction/test/host/host.test.ts:2376 «cc784a500097018a»",
           "reconstruction/test/host/host.test.ts:2491 «474c4b10c11c84c7»",
           "reconstruction/src/host/host.ts:386 «653d77f8a1ca1c2a»",
           "reconstruction/src/host/host.ts:654 «2e82717c7bdadcab»",
@@ -335,13 +335,13 @@
         "id": "P3-CSTOP-AC07",
         "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約の本文を編集しない）: (1) p3-cli-repl.json:178（P3-CLI-D-SIGNAL の A）の「startP2Host が戻る前に来た要求は印だけ付け、戻った直後に印があれば stop() を待つ。」を「startP2Host が戻る前に来た要求は印を付け、停止の要求（AbortSignal）を abort する。{ dmdata } の起動では、この signal を契約の一覧の GET と startP2Host に渡してあり、host は起動の途中なら SIGINT・SIGTERM を登録する所で、最初の接続の試行の途中なら abort で stop() を呼ぶ（P3-CLI-START-STOP-001）。戻った直後に印があれば stop() を待つ。」に改める (2) p3-cli-repl.json:1003（AC05）の (7) の「startP2Host が戻る前の要求は印だけ付け、戻った直後に印があれば stop() を待つ。」を「startP2Host が戻る前の要求は印を付けて停止の要求を abort し（{ dmdata } の起動では契約の一覧の GET と host に届く。FLEQ_WS_URL の起動には渡さない。P3-CLI-START-STOP-001）、戻った直後に印があれば stop() を待つ。」に改める (3) p3-dmdata-no-contract-002.json:335（P3-NC2-AC04 (1)）の「起動と init の呼び出し（:345・:230）は signal を渡さず今のまま。」を「init の呼び出し（:230）は signal を渡さず今のまま。起動の呼び出し（:345）は停止の要求の signal を渡す（P3-CLI-START-STOP-001）。」に改める (4) 改めない行と理由: p3-cli-repl.json:184（P3-CLI-D-SIGNAL の reason。起草の時の記録で、host の once が起動の途中で登録されることは今も事実）、:299（P3-CLI-D-O2-QUIT の A。同じ 1 つの終了の要求のまま）、:1236（AC18 (4) の「startP2Host が戻る前に来た要求は発注 1 のまま」は (2) で改めた AC05 (7) を指すので字は変えない。他の契約の «» 3 本〔p3-stop-save-wait.json の :176・:186、p4-user-words.json:531〕も割れない）、p3-dmdata-no-contract.json:271（P3-NC-AC02 (5)「答えの後に host を起こさずに終了 code 0」。abort の後は exchange が notSent か lost で決着して :346 で 0 で戻り、host を起こさず 0 の決まりは変わらない。「答えの後に」と「無いと…最長で REST の 15 秒」は、abort で決着する形と字がずれるが、p3-dmdata-connect-003.json:461 の «» が引くので今のまま）、p3-cli-repl.json:567（Q の closed の記録「発注 1 は P3-CLI-D-SIGNAL」。C3b から C18 へ送った物の配送の時の記録で、送った先は今も P3-CLI-D-SIGNAL）・:583（発注前点検の記録の「『待ち』1 件は stop() の待ちが有限の意味（P3-CLI-D-SIGNAL）」。stop() の待ちは今も有限〔host.stop() の入口から 30 秒〕）、p3-dmdata-connect-003-tables.md:21（表 L6「一覧の await の後の停止の確かめ（host.ts:370）は今のまま。cli の一覧を待つ間の終了の要求は P3-NC-AC02 (5) のまま」。:370 は変えず、P3-NC-AC02 (5) も上のとおり改めない）、p3-diag-exit-flush.json:180 の (3)（host が null の枝に「346 行の一覧を待つ間の終了の要求」。直した後も :346 で host を起こさずに戻り、host は null のまま）、p3-dmdata-connect-003.json:423（003 の行の決まり。cli.ts の :346 を変えないと書いた配送の時の記録で、本契約も :346 を変えない）、p3-dmdata-connect-003.json:311（P3-DC3-AC01 (2)。:345 の contracted の置き場の話で、引数は触れない）、cli.ts:322〜:323 のコメント（CLI が startP2Host の前に listener を登録する理由で、今も正しい。:322 は p3-replay-watch.json:359 が引く）、p3-dmdata-no-contract-002.json の AC01 (3)・AC02 (5)（停止の確かめの条文で、届く要求が増えるだけ） (5) :178・:1003・p3-dmdata-no-contract-002.json:335 を «» で引く他の契約は 0（Q-CSTOP-SOURCES (4)）。行の数は変わらない。(1)〜(3) の字を改めた後に、それらを引く本契約の «» 3 本（本契約の :338・:339・:344。:178・:1003・:335 を引く）も付け直す。配送で付け直す «» は合計 21 本（AC05 (2) の他の契約の 6 本、AC05 (3) の 9 行を引く本契約の 12 本〔cli.ts:345・cli.ts:354・host.ts:46 は AC05 の evidenceRefs でも引くので 2 本ずつ〕、本項の 3 本。12 本と 6 本は実装の commit 1d9625a2 の木で数えた）。sha256 は、字の改めか «» の付け直しで bytes が変わる 5 契約（本契約・p3-cli-repl・p3-dmdata-connect-003・p3-dmdata-no-contract-002・p3-dmdata-no-contract）で取り直す。この 5 契約の sha256 と付け直す行を «» で引く他の契約は無い",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-cli-repl.json:178 «96fce967a7f76103»",
-          "reconstruction/contracts/p3-cli-repl.json:1003 «4c56661aad347d95»",
+          "reconstruction/contracts/p3-cli-repl.json:178 «6c318855c98f9ae3»",
+          "reconstruction/contracts/p3-cli-repl.json:1003 «d4c4509ee9c346cc»",
           "reconstruction/contracts/p3-cli-repl.json:184 «f4034ad771f44c35»",
           "reconstruction/contracts/p3-cli-repl.json:299 «1ec9a64825d340c9»",
           "reconstruction/contracts/p3-cli-repl.json:1236 «3f44b095ec84c40b»",
           "reconstruction/src/cli/cli.ts:322 «531b50ed852b55cd»",
-          "reconstruction/contracts/p3-dmdata-no-contract-002.json:335 «0eaa303bf4d45883»",
+          "reconstruction/contracts/p3-dmdata-no-contract-002.json:335 «2ff5220111a4cba1»",
           "reconstruction/contracts/p3-dmdata-no-contract.json:271 «01e81e6e11fc9d10»",
           "reconstruction/contracts/p3-dmdata-connect-003.json:311 «d7cbb44810526e23»",
           "reconstruction/contracts/p3-cli-repl.json:567 «8d2c1fb78e203681»",
@@ -366,7 +366,7 @@
         "referenceIds": [
           "P3-CSTOP-AC01"
         ],
-        "behavior": "host.test.ts の末尾に 1 つの it（時期 (iii)、listener の側）: localServer を開き、rest.list は呼ばれた順に答えを保留し（試験が listing([]) の答えを返させる）、rest.start は { kind: 'ok', id: 91, url: server.url, protocol: ['dmdata.v2'] }、rest.close は ok。AbortController を作り、startP2Host({ dmdata: subscription, stopRequest: controller.signal, ...await directories(), displayPort: 0, clock, observe: null }) を await せずに起こし（cleanups に stop を積む）、rest.calls が list:open・list:waiting の 2 本になるまで待つ。controller.abort() の後に一覧を答えさせると startP2Host が resolve し、少し待っても rest.calls は [list:open, list:waiting] のまま（start も delete も無い）、server の接続は 0。直す前は stopRequest を読まないので start と WebSocket の接続が出て落ちる（今の SIGHUP の場面）"
+        "behavior": "host.test.ts の末尾に 1 つの it（時期 (iii)、listener の側）: localServer を開き、rest.list は呼ばれた順に答えを保留し（試験が listing([]) の答えを返させる）、rest.start は { kind: 'ok', id: 91, url: server.url, protocol: ['dmdata.v2'] }、rest.close は ok。AbortController を作り、startP2Host({ dmdata: subscription, stopRequest: controller.signal, ...await directories(), displayPort: 0, clock, observe: null }) を await せずに起こし（cleanups に stop を積む）、rest.calls が list:open・list:waiting の 2 本になるまで待つ。controller.abort() の後に一覧を答えさせると startP2Host が resolve し、少し待っても rest.calls は [list:open, list:waiting] のまま（start も delete も無い）、server の接続は 0。続けて rest.list を呼ばれた順に保留する形に替え、新しい directories と AbortController で startP2Host を起こし、一覧 2 本を待ってから abort して、片方の答えを authRejected、もう片方を空の一覧で返させると、startP2Host は reject せずに resolve し、host.stop() の要約の code は 0、host の診断の行の dmdataAuthRejected は 0 行、rest.calls は [list:open, list:waiting] のまま、server の接続は 0（P3-CSTOP-D-AUTH=A。401 を :370 の停止の確かめより先に読む実装を落とす）。直す前は stopRequest を読まないので start と WebSocket の接続が出て落ちる（今の SIGHUP の場面）"
       },
       {
         "testId": "P3-CSTOP-T02",
@@ -383,7 +383,7 @@
         "referenceIds": [
           "P3-CSTOP-AC03"
         ],
-        "behavior": "cli.test.ts の末尾に 1 つの it（設定の区分 telegram.earthquake・eew.forecast、exchange と host は既存の mock）。送る signal は win32 以外は SIGHUP と SIGTERM、win32 は SIGTERM だけ（cli.ts:337）。既存の fire（:67）は SIGINT の listener しか見ないので、CLI が足した listener を signal ごとに runCli の前後の差分で取って直接呼ぶ。signal ごとに: (a) startP2Host が保留の Promise を返す間に、startP2Host が受けた config の stopRequest が AbortSignal で aborted が false、かつ起動の GET /contract の exchange の 4 つ目の引数と同じ object であることを見てから signal を送ると、同じ stopRequest の aborted が true になる。既存の偽の host で resolve させると runCli は 0、偽の stop は 1 回（最初から abort 済みの signal を渡す実装と、GET と host に別々の signal を渡す実装を落とす） (b) exchange（GET /contract）が保留の Promise を返す間に signal を送ると、exchange の 4 つ目の引数が aborted の AbortSignal。答えさせると runCli は 0、startP2Host は呼ばれず、標準出力に「契約状況の確認に失敗しました」は無い (c) FLEQ_WS_URL の起動（XDG_CONFIG_HOME は既に一時 directory の下なので replayWsFor が受ける）では、startP2Host が受けた config に stopRequest が無く wsUrl がある（{ wsUrl } にも渡す実装を落とす。P3-CSTOP-D-WSURL=A）。直す前は (a) の stopRequest と (b) の 4 つ目の引数が無く落ちる"
+        "behavior": "cli.test.ts の末尾に 1 つの it（設定の区分 telegram.earthquake・eew.forecast、exchange と host は既存の mock）。送る signal は win32 以外は SIGHUP と SIGTERM、win32 は SIGTERM だけ（cli.ts:337）。既存の fire（:67）は SIGINT の listener しか見ないので、CLI が足した listener を signal ごとに runCli の前後の差分で取って直接呼ぶ。期待は runCli が戻った後にまとめて見る（stopRequest・exchange の 4 つ目の引数と aborted の値は signal の前後で取っておく。runCli が保留のまま落ちると CLI の listener が次の試験に残るため）。signal ごとに: (a) startP2Host が保留の Promise を返す間に、startP2Host が受けた config の stopRequest が AbortSignal で aborted が false、かつ起動の GET /contract の exchange の 4 つ目の引数と同じ object であることを見てから signal を送ると、同じ stopRequest の aborted が true になる。既存の偽の host で resolve させると runCli は 0、偽の stop は 1 回（最初から abort 済みの signal を渡す実装と、GET と host に別々の signal を渡す実装を落とす） (b) exchange（GET /contract）が保留の Promise を返す間に signal を送ると、exchange の 4 つ目の引数が aborted の AbortSignal。答えさせると runCli は 0、startP2Host は呼ばれず、標準出力に「契約状況の確認に失敗しました」は無い (c) FLEQ_WS_URL の起動（XDG_CONFIG_HOME は既に一時 directory の下なので replayWsFor が受ける）では、startP2Host が受けた config に stopRequest が無く wsUrl がある（{ wsUrl } にも渡す実装を落とす。P3-CSTOP-D-WSURL=A）。直す前は (a) の stopRequest と (b) の 4 つ目の引数が無く落ちる"
       }
     ],
     "requiredCommands": [

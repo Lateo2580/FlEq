@@ -41,7 +41,7 @@ type Common = Readonly<{
 export type TornadoAreaLayer = "announcement" | "primary" | "municipalityGroup" | "municipality" | "sighting";
 export type TornadoArea = Readonly<{ layer: TornadoAreaLayer; code: string; name: string }>;
 
-// subject = `${operation}/tornado/${EditorialOffice}/${Head/Title}`（P3-C13-TORNADO-SUBJECT=A。府県予報区ごと）。VPHW50 と VPHW51 は同じ subject。
+// subject = `${operation}/tornado/${EditorialOffice}/${Head/Title}`（末尾の「（竜巻注意）」「（竜巻目撃）」は除く、P3-LOCAL-TORNADO-KEY-001）（P3-C13-TORNADO-SUBJECT=A。府県予報区ごと）。VPHW50 と VPHW51 は同じ subject。
 // active は activeUntil（Head/ValidDateTime を ReportDateTime + 36 時間で切り詰めた値、無ければ ReportDateTime + 1 時間、P3-C13-TORNADO-EXPIRY）の到来で ended になり、
 // 記憶として retainUntil（ReportDateTime + 36 時間）まで残る。区域が全部「なし」の報も ended（通常の解除）。
 export type TornadoCurrent = Common & (

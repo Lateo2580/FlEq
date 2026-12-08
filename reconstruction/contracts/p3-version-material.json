@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "3dea4a10bdfb7876dccc94bcb222e9d2950db900909998e7d54fdb8e2388057e",
+    "sha256": "308b7b992c4737c9d3f7f9f027ee7b7e0481aa9ad812977368cbbf71581e46b6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -18,7 +18,7 @@
       },
       {
         "id": "P3-VM-D-SAME-REPORT",
-        "A": "同じ報の組は、版の順と別に「同じ報」の判定で扱い、今の合成・優先の規則を残す: (1) 津波の観測 VTSE51/52 の fragment は Head/ReportDateTime・Serial・InfoType が同じなら同じ報として P3-C5-OBS-MERGE の合成を当てる。InfoType が違う組（発表と訂正・取消）は同じ報にせず AC02 で比べ、今の InfoType の順位は使わない。同じ報の判定は Control/DateTime を見ないので、Control/DateTime の欠けた fragment も同じ報なら合成する（合成が P3-VM-D-MISSING より先）。合成した記録は、採った fragment の Control/DateTime の最大（読めるものだけ。どれも読めなければ空）を比べる用に持って保存し、別の報との比べにはその値を使う。内容が同じか部分集合で食い違いの無い同じ報の fragment でも、より大きい Control/DateTime なら値だけを更新して保存する（通知を作らず、印を外さない） (2) 竜巻の対 VPHW50/51 は Head/ReportDateTime・Serial・InfoType が同じなら同じ報として P3-C13-TORNADO-PAIR（50→51 は採って通知しない、51→50 は stale）を当てる (3) 降灰の速報・詳細 VFVO54/55 は Head/ReportDateTime と InfoType が同じなら同じ報として VFVO55＞VFVO54 を当てる。同じ報でない組は Control/DateTime で順を決める。Serial は同じ報の判定にだけ使い、新旧の順には使わない",
+        "A": "同じ報の組は、版の順と別に「同じ報」の判定で扱い、今の合成・優先の規則を残す: (1) 津波の観測 VTSE51/52 の fragment は Head/ReportDateTime・Serial・InfoType が同じなら同じ報として P3-C5-OBS-MERGE の合成を当てる。InfoType が違う組（発表と訂正・取消）は同じ報にせず AC02 で比べ、今の InfoType の順位は使わない。同じ報の判定は Control/DateTime を見ないので、Control/DateTime の欠けた fragment も同じ報なら合成する（合成が P3-VM-D-MISSING より先）。合成した記録は、採った fragment の Control/DateTime の最大（読めるものだけ。どれも読めなければ空）を比べる用に持って保存し、別の報との比べにはその値を使う。内容が同じか部分集合で食い違いの無い同じ報の fragment でも、より大きい Control/DateTime なら値だけを更新して保存する（通知を作らず、印を外さない） (2) 竜巻の対 VPHW50/51 は Head/ReportDateTime・Serial・InfoType が同じなら（P3-LOCAL-TORNADO-KEY-001 の後は、手元が見える記録なら、その title と Head/Title も同じなら）同じ報として P3-C13-TORNADO-PAIR（50→51 は採って通知しない、51→50 は stale）を当てる (3) 降灰の速報・詳細 VFVO54/55 は Head/ReportDateTime と InfoType が同じなら同じ報として VFVO55＞VFVO54 を当てる。同じ報でない組は Control/DateTime で順を決める。Serial は同じ報の判定にだけ使い、新旧の順には使わない",
         "B": "同じ報の判定をせず Control/DateTime の順だけで比べる（fragment は後着が新しい版になって推定区域を丸ごと置き換え、対・速報と詳細は後着の Control/DateTime が勝つ）",
         "recommended": "A",
         "provisional": "A",
