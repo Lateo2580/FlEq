@@ -197,8 +197,8 @@ function parseTree(xml: string): XmlElement | null {
 // util.js の criticalProperties と DANGEROUS_PROPERTY_NAMES。D3: 旧の木で key として特別に扱われる名前（strictReservedNames の #text・#cdata を含む）。
 const OLD_PATH_NAMES = new Set(["__proto__", "constructor", "prototype", "hasOwnProperty", "toString", "valueOf", "__defineGetter__", "__defineSetter__",
   "__lookupGetter__", "__lookupSetter__", "#text", "#cdata", ":@"]);
-// FXP 5.5.8 の attrsRegx の形（m は ^$ を使わないので落とした）。5.12.1 は引用符ごとの枝に書き換えたが、取る名前と値は同じ。
-const ATTRIBUTE = /([^\s=]+)\s*(=\s*(['"])([\s\S]*?)\3)?/g;
+// FXP 5.5.8 の attrsRegx の形（m は ^$ を使わないので落とした。5.12.1 は引用符ごとの枝に書き換えたが、取る名前と値は同じ）。名前と = の後の空白だけ XML の 4 字にし、後ろの枝で引用符の外のほかの \s を拾う。
+const ATTRIBUTE = /([^\s=]+)[ \t\n\r]*(=[ \t\n\r]*(['"])([\s\S]*?)\3)?|[^\S \t\n\r]/g;
 const WHITESPACE = /\s/;
 // D5 の例外: 実電文の XML 宣言の形（<?xml と最初の ?> の間）。タブ・単引用符・ほかの擬似属性は旧の経路へ戻す。
 const XML_DECLARATION = /^xml(?: +(?:version|encoding|standalone)="[^"]*")* *$/;
@@ -212,13 +212,13 @@ function checkedName(name: string): string {
   return name;
 }
 
-// validator が通した属性の文字列は「空白・名前・=・引用符の値」の並びで、名前は XML の名前で重複しない。そのため FXP の
-// buildAttributesMap（object の key）と同じ順と値を、表を作らずに配列で得られる。値は Report の部分木でだけ展開する（旧の xmlNode）。
+// validator が通した属性の文字列は「XML の空白・名前・=・引用符の値」の並びで、名前は重複しない。引用符の外のほかの \s（U+FEFF など）は旧の経路へ戻す（P3-WL2-AC03。
+// 5.12.1 の validator は名前の一部とし、旧は \s で切るので、type="Mj" ext<U+FEFF>type="Mw" は旧で type="Mw" 1 つになる）。残りは FXP の buildAttributesMap（object の key）と同じ順と値を、表を作らずに配列で得られる。値は Report の部分木でだけ展開する（旧の xmlNode）。
 function attributeList(source: string, expand: boolean, intern: (name: string) => string): readonly XmlAttribute[] {
   const list: XmlAttribute[] = [];
   ATTRIBUTE.lastIndex = 0;
   for (let match = ATTRIBUTE.exec(source); match != null; match = ATTRIBUTE.exec(source)) {
-    const name = checkedName(match[1]);
+    const name = checkedName(match[1] ?? fallback());
     const value: string | undefined = match[4];
     if (expand && value !== undefined) list.push({ name: intern(name), value: xmlValue(value) });
   }

@@ -155,6 +155,7 @@ const edges = [
   ["innerPi", R(`<Body>a<?p?>b<?q a="1" b='2'?></Body>`)],
   ["piInHead", "<Report><Control><Status>通常</Status></Control><Head><EventID>001<?p?></EventID></Head><Body/></Report>"],
   ["bomInName", R("<Body><A﻿B/></Body>")],
+  ["bomInAttributeName", R('<Body><jmx_eb:Magnitude type="Mj" ext﻿type="Mw" description="Ｍ４．５">4.5</jmx_eb:Magnitude></Body>')],
   ["dangerousNames", R('<Body><toString hasOwnProperty="1" valueOf="2">x</toString><__defineGetter__/><__defineSetter__/><__lookupGetter__/><__lookupSetter__/></Body>')],
   ...["hasOwnProperty", "toString", "valueOf", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__", "__proto__", "constructor", "prototype"]
     .flatMap((name) => [[`nameElement:${name}`, R(`<Body><${name}/></Body>`)], [`nameAttribute:${name}`, R(`<Body ${name}="1"/>`)]]),

@@ -372,6 +372,10 @@ const boundaryRows: Array<[string, string, "fast" | "fallback" | "pre", Expected
     [H[0], ["Head", [], [["EventID", [], ["001", ["?p", [], [""]]]]]], ["Body", [], []]]],
   // 旧の挙動を写す: 名前は \s（﻿ を含む）の前で切り、残りは値の無い属性として捨てる。
   ["bomInName", R2("<Body><A﻿B/></Body>"), "fast", B([["A", [], []]])],
+  // Codex の反例（fast-xml-parser 5.12.1 の総合レビュー）: VXSE53 の Magnitude に ext<U+FEFF>type="Mw" を足す。5.12.1 の validator は XML の空白 4 字で
+  // 属性名を区切って受理し、旧は \s で区切るので type は後の値 1 つになる。速い経路は同じ名前を 2 つ残すので、引用符の外のほかの \s で旧の経路へ戻す。
+  ["bomInAttributeName", R2('<Body><jmx_eb:Magnitude type="Mj" ext﻿type="Mw" description="Ｍ４．５">4.5</jmx_eb:Magnitude></Body>'), "fallback",
+    B([["jmx_eb:Magnitude", [["type", "Mw"], ["description", "Ｍ４．５"]], ["4.5"]]])],
   // D6: 旧は危険な名前に "__" を付けて改名し、改名先と衝突すると属性 1 つにまとめる（後の値が先の位置）。7 つと critical 名 3 つは
   // 要素と属性の両方の形で旧の経路へ戻る（critical 名は旧が組立ての中で例外にする、D4）。
   ["dangerousNames", R2('<Body><toString hasOwnProperty="1" valueOf="2">x</toString><__defineGetter__/><__defineSetter__/><__lookupGetter__/><__lookupSetter__/></Body>'), "fallback",
