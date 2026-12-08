@@ -871,8 +871,13 @@ describe("P4-PERSONA-WALK-TOOLS-002 order 2", () => {
     });
     expect(falls).toEqual([0, 0, 0]);
     // 下限が勝つ報は、型の実測の高さと時刻の組を書く（P4-PWT4-T02。公開サンプル 32-39_11_10 の釜石 21003 は 14:56 の 3.2 m）。
-    const kamaishi = ["15:21", "15:41"].map((time) => /<Code>21003<\/Code>[\s\S]*?<MaxHeight>\s*<DateTime>([^<]*)<\/DateTime>[\s\S]*?TsunamiHeight[^>]*>([^<]*)</
-      .exec(text(lists.R2.find((item) => item.source === "synth:R2:VTSE51" && item.atMs === jst(`2011-03-11T${time}:00`))!))?.slice(1));
+    // 釜石の Station 1 件の MaxHeight の中だけから読む（釜石が観測中のとき、次の点の値を拾って通らないように）。
+    const kamaishi = ["15:21", "15:41"].map((time) => {
+      const xml = text(lists.R2.find((item) => item.source === "synth:R2:VTSE51" && item.atMs === jst(`2011-03-11T${time}:00`))!);
+      const station = /<Station><Name>[^<]*<\/Name><Code>21003<\/Code>([\s\S]*?)<\/Station>/.exec(xml.slice(xml.indexOf("<Observation>"), xml.indexOf("</Observation>")))?.[1] ?? "";
+      const max = /<MaxHeight>([\s\S]*?)<\/MaxHeight>/.exec(station)?.[1] ?? "";
+      return [tag(max, "DateTime"), /<jmx_eb:TsunamiHeight[^>]*>([^<]*)</.exec(max)?.[1]];
+    });
     expect(kamaishi).toEqual([["2011-03-11T14:56:00+09:00", "3.2"], ["2011-03-11T14:56:00+09:00", "3.2"]]);
     // (3) 余震の EventID ごとに、EEW・震源に関する情報・震源・震度に関する情報の規模は 1 つ。
     const magnitudes = (list: readonly Frame[]) => {
