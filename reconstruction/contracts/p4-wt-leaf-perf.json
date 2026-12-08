@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2092a5c9efe401028006f0911f5873b2d20fa3f1",
-    "sha256": "af8cae5ce5294d45f039d0cd334650575476e95877d336344e3f038d3605e987",
+    "sha256": "30c19c87bc42f627742ca4b3d27a89f1a809a6080c4fe16aa44bc9c2870af81b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -76,7 +76,7 @@
     "contractId": "P4-WT-LEAF-PERF-001",
     "mode": "implementation",
     "objective": "作業ノートのバックログ「新築の受信で全部の葉を走査する所が 3 つ残る」のうち、気象の時系列（VPWP50、U-F）の分を減らす。VPWP50 の受信 1 回で、inspect が weather-timeseries.ts:142 で xml-read.ts:30 の leafValues を呼び、木の全部の葉（81_09_01_260605 の報で 33,176）に値を当てて Map を作るが、値を引くのはその一部（16,704）。これを P4-UQ-REDUCE-PERF-001 の地震の読みと同じく、値を引く葉だけを leafValue（xml-read.ts:45）で直す形にし、電文の読み取り結果（inspect の結果・U-F の state・view・保存の byte）を 1 byte も変えない。量りの試しでは reduce が 82.9 ms から 65.0 ms になった（Q-WTL-REPRO。記録で、合否の条件にしない）。津波（tsunami.ts:251）と火山（volcano.ts:357）の leafValues は走査が 1.8 ms 以下なので範囲の外。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "86a6dff5a448d131f56ed366b0e25b945d26ba9a",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
