@@ -2522,6 +2522,22 @@ it("P3-CSTOP-T01: 最初の試行の一覧を待つ間に stopRequest を abort 
   await starting;
   await pause(300);
   expect([rest.calls, server.sockets.length]).toEqual([["list:open", "list:waiting"], 0]);
+  // 一覧の答えの片方が 401: :370 の停止の確かめが 401 より先なので reject せず、認証の失敗の行も書かない（P3-CSTOP-D-AUTH=A）
+  rest.calls.length = 0;
+  const held: ((answer: SocketListResult) => void)[] = [];
+  rest.list = () => new Promise((done) => { held.push(done); });
+  const rejectedDirs = await directories();
+  const rejecting = new AbortController();
+  const startingR = startP2Host({ dmdata: subscription, stopRequest: rejecting.signal, ...rejectedDirs, displayPort: 0, clock, observe: null });
+  cleanups.push(() => startingR.then((host) => host.stop()).then(() => {}, () => {}));
+  await until(() => held.length === 2);
+  rejecting.abort();
+  held[0]({ kind: "authRejected" });
+  held[1]({ kind: "ok", sockets: [], date: null });
+  const outcome = await startingR.then((host) => host.stop().then((summary) => summary.code), (error: Error) => error.message);
+  await pause(300);
+  const rejections = (await hostLines(rejectedDirs.diagnosticDirectory)).filter((line) => line.reason === "dmdataAuthRejected").length;
+  expect([outcome, rejections, rest.calls, server.sockets.length]).toEqual([0, 0, ["list:open", "list:waiting"], 0]);
 });
 
 // P3-CSTOP-T02 acceptance (P3-CSTOP-AC01 (2)(5)・AC02 (1)(2))

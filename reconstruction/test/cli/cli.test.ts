@@ -642,13 +642,15 @@ it("P3-CSTOP-T03: 終了の要求は起動の GET /contract と host に渡し�
     const stop = vi.fn(async () => ({ code: 0 }));
     const before = process.listeners(signal);
     const result = runCli([]);
-    await vi.waitFor(() => expect(mocks.startP2Host).toHaveBeenCalledTimes(1));
-    const request: unknown = mocks.startP2Host.mock.calls[0][0].stopRequest;
-    expect([request instanceof AbortSignal, (request as AbortSignal | undefined)?.aborted, mocks.exchange.mock.calls[0][3] === request], signal).toEqual([true, false, true]);
+    // runCli が戻るまで投げない（保留のまま落ちると CLI の listener が次の試験に残る）。値だけ取り、期待は戻った後に見る
+    await vi.waitFor(() => expect(mocks.startP2Host).toHaveBeenCalledTimes(1)).catch(() => {});
+    const request: unknown = mocks.startP2Host.mock.calls[0]?.[0].stopRequest;
+    const passedA = [request instanceof AbortSignal, (request as AbortSignal | undefined)?.aborted, mocks.exchange.mock.calls[0]?.[3] === request];
     send(signal, before);
-    expect((request as AbortSignal).aborted, signal).toBe(true);
+    const abortedA = (request as AbortSignal | undefined)?.aborted;
     started(fakeHost(stop));
-    expect(await result, signal).toBe(0);
+    const code = await result;
+    expect([code, ...passedA, abortedA], signal).toEqual([0, true, false, true, true]);
     expect(stop, signal).toHaveBeenCalledTimes(1);
     // (b) 起動の GET /contract を待つ間
     clear();
@@ -658,12 +660,13 @@ it("P3-CSTOP-T03: 終了の要求は起動の GET /contract と host に渡し�
     mocks.exchange.mockReturnValueOnce(new Promise((done) => { answer = done; }));
     const beforeB = process.listeners(signal);
     const resultB = runCli([]);
-    await vi.waitFor(() => expect(mocks.exchange).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(mocks.exchange).toHaveBeenCalledTimes(1)).catch(() => {});
     send(signal, beforeB);
-    const passed: unknown = mocks.exchange.mock.calls[0][3];
-    expect([passed instanceof AbortSignal, (passed as AbortSignal | undefined)?.aborted], signal).toEqual([true, true]);
+    const passed: unknown = mocks.exchange.mock.calls[0]?.[3];
+    const passedB = [passed instanceof AbortSignal, (passed as AbortSignal | undefined)?.aborted];
     answer({ kind: "lost" });
-    expect(await resultB, signal).toBe(0);
+    const codeB = await resultB;
+    expect([codeB, ...passedB], signal).toEqual([0, true, true]);
     expect(mocks.startP2Host, signal).not.toHaveBeenCalled();
     expect(stdout, signal).not.toContain("契約状況の確認に失敗しました");
   }
