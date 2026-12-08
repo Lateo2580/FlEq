@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "403f6c2ff37576c5ecc896d6d1c7fa986f44604cb4f23420ffd1f3d372710820",
+    "sha256": "9cd312f26e76250c1ca74f6a162a7ab98762bfdc9f3b195629adcaf13733448a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,8 +14,8 @@
         "B": "P4-PERSONA-WALK-TOOLS-002 に発注を足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-PWT4-BASEOID",
         "reason": "P3-NC2-D-FORM と同じ理由。002 は配送済み（baseOid 90ab690f）で、配送済みの baseOid と記録に unassigned の条文を混ぜない。003 は未配送の別の発注（場面の file の形）で、合成の値の直しと混ぜない"
       },
       {
@@ -27,8 +27,8 @@
         "C": "釜石 21003 だけを名指して係数を替える",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-PWT4-BASEOID",
         "reason": "「これまでの最大波」は観測した値の最大なので、観測で出た値より小さい値を後の報に書かないことが下限そのもの。B は今の heightOf（35 分で 4.44 m）では足りるが、heightOf か報の時刻が変わると再び下がりうる。lead は区域ごとに 1 回だけ決める決まり（:506〜:508）で、大船渡 21002 と釜石は同じ 14:46 の到達で大船渡が先なので、釜石を lead にするには並びの規則に例外が要る。C は同じ形の点が増えたときに直らない"
       },
       {
@@ -39,8 +39,8 @@
         "B": "今のまま報の 1 分前（15:20・15:40）を書く",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-PWT4-BASEOID",
         "reason": "製品は観測点の MaxHeight の DateTime を読む（material.ts:98 の maxHeightDateTimeRaw）。B では 15:21 と 15:41 の報で、同じ 3.2 m の最大波の時刻が 15:20・15:40 と後へ動き、14:56 に観測した値を 25 分後に観測したように読める。下限が勝たない報（16:01 からの 3.4 m など）は今の形（報の 1 分前）のまま"
       },
       {
@@ -51,21 +51,21 @@
         "B": "本契約の describe に新しい it を足し、R2 だけを synthesize して同じ確かめをする",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-PWT4-BASEOID",
         "reason": "下がらないことは T04 が既に見る 1 つの振る舞いで、B は同じ振る舞いに 2 つ目の試験を作る（AGENTS.md の最小テスト）。A は既存の試験の対象を広げるが期待の値は変えない。広げる理由はヘルツ 組 A の P2（T04 は synth: の報だけを比べるので、直前の実電文の 3.2 m を見ない）"
       },
       {
         "id": "P4-PWT4-D-AC09-RETAKE",
         "kind": "統合担当",
         "question": "R2 の digest が変わることと、AC09 の formal の run の取り直しをどう扱うか",
-        "priorRuling": "作者の裁定は「全て推奨で」（p4-persona-walk-tools.json:130 の Q-PWT-RULINGS の source、2026-11-18 12:34）。承認された計画の字は :131 の Q1=A「AC09 の 8 回を Mac mini で取り直す（統合担当が配送で回す）」（P4-PERSONA-WALK-TOOLS-001 の配送のとき）。後の統合担当の決め: 002 は R2 を変えた配送で取り直さず「AC09 の取り直しは、P4 の間に reconstruction/src が変わるので 003 の発注 4 の 1 回」とした（p4-persona-walk-tools2.json:51 の P4-PWT2-D-ORDER の reason）。取り直しは 003 の AC02 (4)（p4-persona-walk-tools3.json:214）が歩く 6 筋書きで行う",
+        "priorRuling": "作者の裁定は「全て推奨で」（p4-persona-walk-tools.json:130 の Q-PWT-RULINGS の source、2026-11-18 12:34）。承認された計画の字は :131 の Q1=A「AC09 の 8 回を Mac mini で取り直す（統合担当が配送で回す）」（P4-PERSONA-WALK-TOOLS-001 の配送のとき）。後の統合担当の決め: 002 は R2 を変えた配送で取り直さず「AC09 の取り直しは、P4 の間に reconstruction/src が変わるので 003 の発注 4 の 1 回」とした（p4-persona-walk-tools2.json:51 の P4-PWT2-D-ORDER の reason）。取り直しは 003 の AC02 (4)（p4-persona-walk-tools3.json:264。起草の 272c6374 の木では :214）が歩く 6 筋書きで行う",
         "A": "本契約の配送で統合担当が Mac mini で AC09 の formal の run を 8 回取り直す",
         "B": "本契約の配送では取り直さず、003 の発注 4 の AC02 (4)（歩きの木で、歩く 6 筋書き〔W1 の 3 日・N1・N2・R2〕を formal の道具で回す）に任せる",
         "recommended": "B",
         "provisional": "B",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の B に確定（統合担当、2026-12-08）。Q-PWT4-BASEOID",
         "reason": "002 と同じ扱い（p4-persona-walk-tools2.json:51、統合担当の決めの前例があるので作者に聞かない）。歩きの場面の run は、AC09 の筋書きで、AC09 の結果の gitHead から reconstruction/src・reconstruction/test/disaster に差分があるか digest が違えば blocked にする（persona-scenes.test.ts:427〜:431）。src は P4 の間に変わり続け（ac4eabe0 も src を変えた）、本契約の配送で取り直しても次に src が変われば同じ所で止まるので、A の取り直しは歩きの前に効かない。容量の値は変わらない（AC03 (2)）ので、AC09 の pass の判定のために本契約の配送で取り直す理由も無い"
       }
     ],
@@ -76,6 +76,14 @@
         "source": "起草（2026-12-07 23 時台、272c6374 の木 ~/dev/fleq-synth。使い捨ての script と synth.ts の写しは作業ツリーの未追跡の場所に置き、確かめた後に消した）。ヘルツの総合レビュー 組 A（2026-12-07 夜、thread 01a250ad-d2ee-74c2）の P2「P4-PERSONA-WALK-TOOLS-002 発注2」。r1（2026-12-07 夜、9fdf4cbc の木）で synth.ts と persona-scenes.test.ts を一時に書き換えて試験を回し、cp で元に戻して git diff が空であることを確かめた",
         "closed": "(1) 再現: node（v26.12.1）で synthesize(\"R2\", 1) を回し、R2 の VTSE51・VTSE52 の全報（公開サンプルと合成）を時刻の順に、観測点ごとに Station の要素の中から数の「これまでの最大波の高さ」を読んで、同じ EventID・headType・code で前の報より下がった所を数えた。下がったのは 1 か所だけ: 釜石 21003 が fixture:32-39_11_10_250206_VTSE51（15:01）の 3.2 m から synth:R2:VTSE51（15:21）の 2.5 m。合成の 15:41 は 3.0 m、16:01 は 3.4 m (2) 型 4 本（32-39_11_10・32-39_11_03 の VTSE51、61_11_01・61_11_02 の VTSE52）の Observation の観測点で数の最大波を持つのは 3 点だけ: 32-39_11_10 の釜石 21003 の 3.2 m（14:56）、61_11_02 の青森八戸沖 20190 の 1.0 m と岩手沖９０ｋｍＡ 21050 の 0.5 m（どちらも 14:52）。ほかの点は Condition「観測中」で高さの値を持たない (3) 写しで AC01 の直し（型の数の最大波を Typed に持たせ、計算した高さが小さいときは実測の高さと時刻を書く）を当てると、下がる所は 0 か所。釜石は 15:21・15:41 が 3.2 m（14:56）、16:01 が 3.4 m（16:00）、16:21 が 3.8 m（16:20） (4) 写しと今の synth.ts の出力を byte で比べた: N1・N2（t0 は 2026-06-26T00:00:00+09:00）・R2S は全報が同じ。R2 の 106 通のうち変わるのは synth:R2:VTSE51 の 15:21 と 15:41 の 2 通だけで、2 通とも byte の長さは同じ（3.2 と 2.5・3.0 は同じ桁数、時刻の字も同じ長さ） (5) 今の T04 の最大波の確かめ（:862）の正規表現は </Station> で止まらない。公開サンプル 32-39_11_10 に当てると、高さの無い点（大船渡 21002 ほか）に次の点の値を読む。合成の報は全点が高さを持つので、今の T04 では起きていない (6) 他の契約の «»: synth.ts を引くのは 4 本の契約の 39 か所（:29〜:1003）で、:475・:489・:516・:520・:525 を引くものは 0。:494（gauges）と :519（gaugeElement）は中身でも引かれる。persona-scenes.test.ts を引く最後の行は :692 で、:831 から後を引く契約は 0。p4-persona-walk-tools2.json を «» で引く契約は 0（reconstruction/contracts の *.json・*.md、sequences.json、docs/specs を数えた） (7) 製品は観測点の MaxHeight の TsunamiHeight と DateTime と Condition を読む（material.ts:98） (8) r1 で試験を回した（9fdf4cbc の木、node v26.12.1、--maxWorkers=2）: AC01 の直し（synth.ts の行の数は同じ）と AC02 の広げた確かめ・T02 の期待を当てると、tsc の reconstruction/tsconfig.json と tsconfig.test.json は rc 0、persona-scenes.test.ts と reconstruction/test/disaster の 2 file は 30 passed・3 skipped で落ちた試験は 0（P4-PWT-T06・P4-PWT2-T04 と scenario.ts の期待例を含む）。同じ命令で拾った reconstruction/test/disaster-blocked/pi-measure-blocked.test.ts の P3-PMB-T01 だけが 60 秒の時間切れで落ちたが、元の synth.ts でも同じく落ちる（本契約と関係しない） (9) 広げた確かめは元の synth.ts で [0, 0, 1] になって落ちる。:520 だけを直して :525 を変えない形では下がらない確かめは通り、T02 の期待が 15:20 の時刻で落ちる",
         "remaining": "既存の試験は r1 で回した 2 file だけ。全 reconstruction 試験と shuffle は実装の後のゲートで回す"
+      },
+      {
+        "id": "Q-PWT4-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、82fe2468 の木 = main 4a09aea9〔束 1・束 2 の配送の後〕の上に束 3 の 4 本の起草の commit 14 個を cherry-pick した batch/b3）",
+        "closed": "(1) decisionBranches は 5 本で、どれも統合担当の起草案。推奨で確定した: P4-PWT4-D-FORM=A、P4-PWT4-D-FLOOR=A、P4-PWT4-D-MAX-TIME=A、P4-PWT4-D-TEST=A、P4-PWT4-D-AC09-RETAKE=B。どれも検証の道具（合成の報と試験）だけを変え、製品の画面・音・保存は変えない（operationContract）。作者の分岐は 0 本。作者の字は D-AC09-RETAKE の priorRuling の「全て推奨で」（2026-11-18 12:34）だけで、p4-persona-walk-tools.json:130 の Q-PWT-RULINGS の source の字と同じ。RETAKE=B は、作者が承認した計画の Q1=A（001 の配送で AC09 の 8 回を取り直す）の字ではなく、002 の P4-PWT2-D-ORDER（統合担当の決め 2026-11-21、確定。reason の「AC09 の取り直しは 003 の発注 4 の 1 回」）の前例に従う。status が「起草案」「未決」の分岐は 0 本 (2) 前提を後の動きに照らした: main は起草の基点 272c6374 から 4a09aea9 へ進んだ。synth.ts・persona-scenes.test.ts・scenario.ts・material.ts・p4-persona-walk-tools.json・p4-persona-walk-tools2.json・p3-final-gate.json と fixture は起草の木と同じ。変わったのは p4-persona-walk-tools3.json（束 1 の r1〜r4 と Q-PWT3-VISIBLE-ROWS の裁定 A）で、AC02 (4) の行は :214 から :264 へ動いただけで中身は同じ（歩きの木で W1 の 3 日・N1・N2・R2 の 6 筋書きを formal の道具で Mac mini で回す）。003 は baseOid unassigned のまま未配送で、AC09 の 6 回（発注 4）を持つ。FORM: 002 の baseOid は 90ab690f のまま。FLOOR・MAX-TIME・TEST: 行と中身は起草の木と同じ。RETAKE: 取り直しの担当は 003 の発注 4 のまま。どれも前提は変わっていない (3) 束の重なり: P4-PERSONA-WALK-TOOLS-005 は本契約の配送の後の木に積む契約で（P4-PWT5-D-FORM）、synth.ts の :911・:912 と persona-scenes.test.ts の P4-PWT2-T04 の (4)⑤ の 3 行（:893〜:895）を変え、配送で p4-persona-walk-tools2.json の :273・:332 の中身をもう一度改めて本契約の «» を付け直す（005 の AC04 (5)）。未配送の 003 の発注 3 は persona-scenes.test.ts の行を消すので、003 が先に配送されると本契約の :831〜:870 の «» がずれる（003 の AC03 (1) が付け直す） (4) «»: AC03 の p4-persona-walk-tools3.json の :214 の «» を、同じ anchor を持つ唯一の行 :264 に付け直し、D-AC09-RETAKE の priorRuling の同じ行の番号も :264 にした。ほかの «» は全部 PASS。allowedPaths の行（synth.ts の :475・:489・:516・:518・:520・:525、persona-scenes.test.ts の :856〜:870）は file が変わっていないのでそのまま (5) 実装が変える行と配送で改める行を «» で引く他の行: synth.ts を引く他の契約は 5 本の 48 か所（起草の 4 本 39 か所に、束 3 の P4-PERSONA-WALK-TOOLS-005 の 9 か所〔:406・:426・:435・:436・:911・:912 ×2・:931・:932〕）。:475・:489・:516・:518・:520・:525 を引く他の行は 0。:494（p4-persona-walk-tools2.json:276）と :519（同 :283）は字を変えない行で動かない。persona-scenes.test.ts を引く他の行の最後は :692（p4-persona-walk-tools2.json:287）で、:831 から後を引く他の行は 0。配送で AC04 が改める p4-persona-walk-tools2.json の :273・:332 を引く他の行は 0（005 は file の名前だけで引く）。Q-PWT4-DRAFT-FACTS (6) と一致。数えた範囲は reconstruction/contracts の *.json・*.md、docs/specs の *.md、reconstruction/tools/corpus/sequences.json（82fe2468 の木） (6) baseOid を 82fe2468850512a09e6313d54e3120fb6329aac4 にした",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P4-DISPLAY-VOCAB-002 の Q-DV2-BASEOID）"
       }
     ],
     "operationContract": {
@@ -87,7 +95,7 @@
     "contractId": "P4-PERSONA-WALK-TOOLS-004",
     "mode": "implementation",
     "objective": "ペルソナ歩きと災害の日の runner が流す R2（2011-03-11 の津波の再現）で、釜石 21003 の「これまでの最大波」が 15:01 の実電文の 3.2 m から 15:21 の合成の報で 2.5 m に下がる（ヘルツの総合レビュー 組 A の P2）。合成の報は、型の実電文で観測された最大波より小さい値を同じ点に書かない。配送済みの P4-PWT2-T04 の「同じ点の最大波は下がらない」の確かめを、実電文から合成の報への境まで広げる。製品のコードは変えない",
-    "baseOid": "unassigned",
+    "baseOid": "82fe2468850512a09e6313d54e3120fb6329aac4",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -215,7 +223,7 @@
           "reconstruction/contracts/p3-final-gate.json:1055 «cddb6b65ac894e09»",
           "reconstruction/contracts/p4-persona-walk-tools.json:40 «9c77fc6637f266b7»",
           "reconstruction/contracts/p4-persona-walk-tools2.json:51 «8cdff100685af7a9»",
-          "reconstruction/contracts/p4-persona-walk-tools3.json:214 «40ca91c62da1e79e»"
+          "reconstruction/contracts/p4-persona-walk-tools3.json:264 «40ca91c62da1e79e»"
         ]
       },
       {
