@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "7b94bfb192ee83b81c8eb7f9be9c1ec4989ae230",
-  "sha256": "6cdd9d2beae3045e1bd9acea5d804f394a8ae6ed322c62b3a7108dc1544e1222",
+  "sha256": "39559d5e3878ab89726b0961ab0b610f9de37864a04171bf06df70216161e46d",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
   "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -56,7 +56,7 @@
     "id": "Q-PWT5-BASEOID",
     "status": "closed",
     "source": "統合担当の発注前点検（2026-12-08 14 時台、batch/b5 の ebe2d5f2 の木 = main〔束 3 の 004・UWRB の配送とヘルツ総合 thread 01a25404 の P3 の直しの後〕、node v26.12.1）。使い捨ての試験は作業ツリーの未追跡の場所に置き、確かめた後に消した",
-    "closed": "(1) decisionBranches は 3 本で、どれも統合担当の起草案。統合担当（親）の決めで推奨に確定した: P4-PWT5-D-FORM=A、P4-PWT5-D-RULE=A、P4-PWT5-D-TEST=A。どれも検証の道具（合成の報と試験）だけを変え、製品の画面・端末・保存は変えない（operationContract）。作者の分岐は 0 本。status が「起草案」「未決」の分岐は 0 本 (2) 前提を後の動きに照らした: main は起草の基点 7b94bfb1 から ebe2d5f2 へ進んだ。synth.ts は 004 の :475〜:525 の中身だけが変わり行の数は同じで、:906〜:933（:911・:912・:931・:932 を含む）の字は起草の木と同じ。persona-scenes.test.ts は 004 と ebe2d5f2 の P4-PWT4-T02 の直しで T04 の (4)⑤ の 3 行が :893〜:895 から :904〜:906 へずれ、中身は同じ。scenario.ts・runner.ts・disaster.test.ts は起草の木と同じ。004 は main ebe2d5f2 に配送済みで（D-FORM の reason の「起草 r2 のままレビュー中」は起草の時点の字）、P4-PWT4-D-AC09-RETAKE は確定 B（AC03 (4) の「起草案 B」は起草の時点の字。扱いは同じ）。004 の配送の改訂（f238f8bb）の後も、AC04 (1)(2) が書き足す先の字は p4-persona-walk-tools2.json の :273・:332 にある。003 は baseOid unassigned のまま未配送で、AC02 (4) が歩くのは W1 の 3 日・N1・N2・R2 のまま (3) ebe2d5f2 の木で直す前の synthesize と runStage1 を回した: R2S の synth:R2:VTSE41 は 1 通・15,061 byte、Kind/LastKind の組は 50/52 が 6、50/51 が 7、60/62 が 23、60/71 が 15、題名「津波予報」、WarningComment 0107。R2S の digest は f5331b91…。runStage1 は Pass、山は 23,519 byte・2011-03-11T15:12 JST、U-T.bytes の最大は 26,112、期待 4 件は ok。Q-PWT5-DRAFT-FACTS (1)(6) と一致 (4) «»: check-contract で本契約の «» は全部 PASS（付け直しは無い）。実装が変える synth.ts の :911・:912 と persona-scenes.test.ts の :904〜:906 を «» で引く他の契約の行は 0（reconstruction/contracts、docs/specs、reconstruction/tools/corpus/sequences.json を git grep）。persona-scenes.test.ts を引く他の行の最後は :872（p4-persona-walk-tools4.json） (5) baseOid を ebe2d5f2a3ff198d78dd8f1e409ae4aa71b549eb にした",
+    "closed": "(1) decisionBranches は 3 本で、どれも統合担当の起草案。統合担当（親）の決めで推奨に確定した: P4-PWT5-D-FORM=A、P4-PWT5-D-RULE=A、P4-PWT5-D-TEST=A。どれも検証の道具（合成の報と試験）だけを変え、製品の画面・端末・保存は変えない（operationContract）。作者の分岐は 0 本。status が「起草案」「未決」の分岐は 0 本 (2) 前提を後の動きに照らした: main は起草の基点 7b94bfb1 から ebe2d5f2 へ進んだ。synth.ts は 004 の :475〜:525 の中身だけが変わり行の数は同じで、:906〜:933（:911・:912・:931・:932 を含む）の字は起草の木と同じ。persona-scenes.test.ts は 004 と ebe2d5f2 の P4-PWT4-T02 の直しで T04 の (4)⑤ の 3 行が :893〜:895 から :904〜:906 へずれ、中身は同じ。scenario.ts・runner.ts・disaster.test.ts は起草の木と同じ。004 は main ebe2d5f2 に配送済みで（D-FORM の reason の「起草 r2 のままレビュー中」は起草の時点の字）、P4-PWT4-D-AC09-RETAKE は確定 B（AC03 (4) の「起草案 B」は起草の時点の字。扱いは同じ）。AC01・AC02・AC05 の〔起草案〕の字は起草の時のまま（D-FORM・D-RULE・D-TEST は統合担当が A で確定した）。004 の配送の改訂（f238f8bb）の後も、AC04 (1)(2) が書き足す先の字は p4-persona-walk-tools2.json の :273・:332 にある。003 は baseOid unassigned のまま未配送で、AC02 (4) が歩くのは W1 の 3 日・N1・N2・R2 のまま (3) ebe2d5f2 の木で直す前の synthesize と runStage1 を回した: R2S の synth:R2:VTSE41 は 1 通・15,061 byte、Kind/LastKind の組は 50/52 が 6、50/51 が 7、60/62 が 23、60/71 が 15、題名「津波予報」、WarningComment 0107。R2S の digest は f5331b91…。runStage1 は Pass、山は 23,519 byte・2011-03-11T15:12 JST、U-T.bytes の最大は 26,112、期待 4 件は ok。Q-PWT5-DRAFT-FACTS (1)(6) と一致 (4) «»: check-contract で本契約の «» は全部 PASS（付け直しは無い）。実装が変える synth.ts の :911・:912 と persona-scenes.test.ts の :904〜:906 を «» で引く他の契約の行は 0（reconstruction/contracts、docs/specs、reconstruction/tools/corpus/sequences.json を git grep）。persona-scenes.test.ts を引く他の行の最後は :872（p4-persona-walk-tools4.json） (5) baseOid を ebe2d5f2a3ff198d78dd8f1e409ae4aa71b549eb にした",
     "remaining": "",
     "reason": "発注前点検の記録（手本は P4-PERSONA-WALK-TOOLS-004 の Q-PWT4-BASEOID）"
    }
@@ -157,8 +157,8 @@
      "reconstruction/test/disaster/synth.ts:426 «768d58c003713bd6»",
      "reconstruction/test/disaster/synth.ts:435 «9ffb6b05958dd929»",
      "reconstruction/test/disaster/synth.ts:436 «a6bbdb488022564d»",
-     "reconstruction/test/disaster/synth.ts:911 «b72551579e7c317a»",
-     "reconstruction/test/disaster/synth.ts:912 «92473541026de059»",
+     "reconstruction/test/disaster/synth.ts:911 «4047ffa5fbea4df9»",
+     "reconstruction/test/disaster/synth.ts:912 «a401472da45cfc2f»",
      "reconstruction/test/disaster/synth.ts:931 «a059e08d743f9732»",
      "reconstruction/test/disaster/synth.ts:932 «95eca28d9a8c1eb6»",
      "test/fixtures/38-39_02_01_250206_VTSE41.xml:14 «cc46a59565376c1e»",
@@ -202,7 +202,7 @@
     "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 仕組みは足さない（新しい関数・型・設定・export を作らない。:912 の式に絞り込みを 1 つ足すだけ） (2) 新しい it は足さない。P4-PWT2-T04 の (4)⑤ の確かめを広げる（P4-PWT5-D-TEST=A〔起草案〕）",
     "evidenceRefs": [
      "AGENTS.md",
-     "reconstruction/test/disaster/synth.ts:912 «92473541026de059»"
+     "reconstruction/test/disaster/synth.ts:912 «a401472da45cfc2f»"
     ]
    }
   ],

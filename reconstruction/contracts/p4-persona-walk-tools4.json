@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "657de0acafaf38885aa5c7d7181b94a12b681fa5b217894778071b1f21660663",
+    "sha256": "ecef3a437ebb5276192d8ded4ce95eea6cb2d8f8d28644325701722cf9374ac1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -211,7 +211,7 @@
           "reconstruction/test/final-gate/persona-scenes.test.ts:861 «0e7c15fe150e3f54»",
           "reconstruction/test/final-gate/persona-scenes.test.ts:863 «2f5a0d2b59ecdf67»",
           "reconstruction/test/final-gate/persona-scenes.test.ts:872 «539fe7f575807456»",
-          "reconstruction/contracts/p4-persona-walk-tools2.json:332 «cbdf08e9a2e5a16c»"
+          "reconstruction/contracts/p4-persona-walk-tools2.json:332 «e836a9da9a13bbfa»"
         ]
       },
       {
@@ -230,8 +230,8 @@
         "id": "P4-PWT4-AC04",
         "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約の本文を編集しない）: (1) p4-persona-walk-tools2.json:273 の P4-PWT2-AC03 (4)① の「ほかの点は code から決めた係数（0.5〜1.0 倍〔推測〕）で下げる。」の直後に「R2 の型に実測の最大波（数の値）がある点は、その値を合成の高さの下限にし、下限が勝つ報には型の最大波の時刻を書く（P4-PERSONA-WALK-TOOLS-004）。」を書き足す (2) p4-persona-walk-tools2.json:332 の P4-PWT2-T04 の behavior の末尾に「同じ点の最大波の高さは、R2 の公開サンプルの VTSE51・VTSE52 から合成の報への境を含めて、版を追って下がらない（P4-PERSONA-WALK-TOOLS-004 の AC02）。」を書き足す (3) どちらも行の中身だけを書き換え、行を足さず消さない。p4-persona-walk-tools2.json を «» で引く契約は 0（Q-PWT4-DRAFT-FACTS (6)）。書き換えた後に p4-persona-walk-tools2.json の meta.sha256 を取り直す (4) 本契約の evidenceRefs の synth.ts の :475・:489・:516・:518・:520・:525 と persona-scenes.test.ts の :856〜:870 は実装で字が変わるので、配送の木で中身を読んでから付け直す（行がずれただけなら reanchor-target.py）。(1)(2) の改訂で字が変わる p4-persona-walk-tools2.json の :273・:332 を引く本契約の evidenceRefs（AC02・AC04）も、改訂の後に付け直す。他の契約の synth.ts・persona-scenes.test.ts の «» は動かない想定で、check-contract.mjs の FAIL が本契約の外に出たら止める",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-persona-walk-tools2.json:273 «c9d25a1046e28edc»",
-          "reconstruction/contracts/p4-persona-walk-tools2.json:332 «cbdf08e9a2e5a16c»"
+          "reconstruction/contracts/p4-persona-walk-tools2.json:273 «d5765c711713d56c»",
+          "reconstruction/contracts/p4-persona-walk-tools2.json:332 «e836a9da9a13bbfa»"
         ]
       },
       {
