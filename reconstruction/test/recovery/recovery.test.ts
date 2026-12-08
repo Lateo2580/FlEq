@@ -705,12 +705,12 @@ describe("P4-TET2-T01 一覧の題名の制御の字", () => {
   });
 });
 
-// P3-LTK-T02: 取り直しの竜巻の鍵も題の末尾（竜巻注意／竜巻目撃）を除き、一覧の鍵と揃える（P3-LTK-AC05、束 6 の総合レビューの P2）。
-describe("P3-LTK-T02 regression: the recovery tornado key drops the trailing （竜巻注意）/（竜巻目撃）", () => {
-  it("two VPHW50 heads of one office that differ only in the title suffix take one body", () => {
+// P3-LTK-T02: 取り直しの竜巻の鍵は生の題のまま。頭だけでは版の順と本文の検査を決められず、まとめると後の解除だけを取って有効な発表を失う（P3-LTK-AC05、束 6 の再確認の P1）。
+describe("P3-LTK-T02 boundary: the recovery tornado key keeps the raw title", () => {
+  it("two VPHW50 heads of one office that differ only in the title suffix take two bodies", () => {
     const head = (id: string, title: string, receivedAtMs: number): ListHead => ({ id, unit: "U-M", headType: "VPHW50", receivedAtMs, operation: "normal", title,
       headline: null, reportDateTime: null, infoType: "発表", serial: null, eventId: null, controlDateTime: null, controlStatus: "通常", test: false,
       editorialOffice: "気象庁本庁" });
-    expect(bodiesFor("U-M", [head("t1", "東京都気象防災速報（竜巻目撃）", 1), head("t2", "東京都気象防災速報（竜巻注意）", 2)]).map((item) => item.id)).toEqual(["t2"]);
+    expect(bodiesFor("U-M", [head("t1", "東京都気象防災速報（竜巻目撃）", 1), head("t2", "東京都気象防災速報（竜巻注意）", 2)]).map((item) => item.id)).toEqual(["t1", "t2"]);
   });
 });

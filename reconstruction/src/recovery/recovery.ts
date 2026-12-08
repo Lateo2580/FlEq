@@ -4,7 +4,7 @@ import type { DmdataClassification } from "../../contracts/p3-dmdata-connect.typ
 import type { BodyResult, ListHead, ListPage, ListQuery, PollResult, PoolPosition, RecoveryDigestHead, RecoveryDigestUnit, RecoveryDigestView, UnitWalk,
   UnitWalkResult } from "../../contracts/p3-recovery.types";
 import { familyFor } from "../decode-material/decode-material";
-import { TRANSIENT_TYPES, VISIBLE_TRANSIENT, tornadoKeyTitle } from "../domains/local-bulletins/local-bulletins";
+import { TRANSIENT_TYPES, VISIBLE_TRANSIENT } from "../domains/local-bulletins/local-bulletins";
 import { exchange } from "../host/dmdata-rest";
 import { operationOf } from "../ingress/ingress"; import { reportDateTime } from "../runtime/owner-runtime";
 import { classifyHeadType, rowsByHeadType } from "../runtime/unit-coverage";
@@ -197,7 +197,7 @@ function bodyKey(unit: RuntimeUnitId, head: ListHead): string | null {
   if (unit === "U-W" && head.headType === "VPWS50") return prefix;
   if (unit === "U-L" || unit === "U-W") return head.editorialOffice == null ? null : prefix + head.editorialOffice;
   if (unit === "U-M" && (head.headType === "VPHW50" || head.headType === "VPHW51"))
-    return head.editorialOffice == null ? null : `${prefix}${head.editorialOffice}/${tornadoKeyTitle(head.title)}`; // 題の末尾は本文の鍵と同じく除く（P3-LTK-AC05、P4-TET2-AC01）
+    return head.editorialOffice == null ? null : `${prefix}${head.editorialOffice}/${head.title}`;
   return unit === "U-M" && head.headType === "VPAW51" || head.eventId == null ? null : prefix + head.eventId;
 }
 // Q-REC-PRECHECK-5 の M2: U-M の短命の解説は報から 3 時間を過ぎると届いても証拠の記憶になるだけで画面に出ないので本文にしない。時刻の読めない頭は取る。

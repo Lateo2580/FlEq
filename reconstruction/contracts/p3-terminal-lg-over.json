@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "6861aac5b2c2038f10c45c3e4151be51fdd8ac069ec775e0557c773861853e4e",
+    "sha256": "6ce30d6d4df93cd40d8284573c6e57acd8f4219f76607c984d3f086c5a29d8af",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "8add740fa9887e190c9e02a9b3c5efdc167b1813c610bf5a56db90a7bff35883",
@@ -190,7 +190,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最小実装・最小テスト: lgLabel の 1 関数の中の分岐だけ。型・helper・file・設定を足さない。テストは P3-TLO-T01 の 1 本（受入条件）",
+      "最小実装・最小テスト: lgLabel の 1 関数の中の分岐だけ。型・helper・file・設定を足さない。テストは P3-TLO-T01 の 2 本（受入条件 1・契約境界 1。eew.test.ts の末尾の describe 2 つ）",
       "既存の試験の期待は変えない。変える要があれば、変える前に試験名・旧の期待・理由を報告して止める",
       "受信経路の計算量（AGENTS.md）: 比べは To の字 1 つだけ",
       "旧築（src/）を変えない"
