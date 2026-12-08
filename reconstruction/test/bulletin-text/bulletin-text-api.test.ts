@@ -495,3 +495,28 @@ describe("P4-QCT-T05 contractBoundary (AC01, AC07, AC08): the bounds of the text
     expect(JSON.parse(result.body)).toEqual({ streamId: "s".repeat(64), ...answer });
   });
 });
+
+describe("P4-UMQ-T01 regression, P4-UMQ-T02 contractBoundary (AC01): the U-M id check reads the pairs that URLSearchParams reads", () => {
+  const revision = JSON.stringify(["input-1", "2020-05-12T16:28:00+09:00", "2020-05-12T07:28:34Z"]);
+  const ok: BulletinTextResponse = { kind: "ok", part: "text", id: QUAKE_ID, revision, text: "本文", nextAdvisory: null, comment: null, counts: [] };
+  const passed = { streamId: STREAM, detail: { unit: "U-M", part: "text", id: QUAKE_ID, revision } };
+  const query = `streamId=${STREAM}&part=text`, id = `id=${encodeURIComponent(QUAKE_ID)}`, rev = `revision=${encodeURIComponent(revision)}`;
+  const path = (rest: string) => `/api/display/domains/U-M/detail?${rest}`;
+
+  it("T01: a pair before the id whose name or value does not decode is skipped", async () => {
+    const port = fake(ok), started = await server(port.detail);
+    for (const pair of ["%ZZ=x", "%E0%A4%A=1", "a%zz", "x=%E0"]) {
+      const sent = path(`${pair}&${query}&${id}&${rev}`);
+      expect([sent, (await fetchText(started.port, sent)).status]).toEqual([sent, 200]);
+    }
+    expect(port.seen).toEqual([passed, passed, passed, passed]);
+  });
+  it("T02: (a) a pair after the \"#\" does not pass a malformed id, (b) the \"#\" does not reach the last id", async () => {
+    const port = fake(ok), started = await server(port.detail);
+    const refused = await fetchText(started.port, path(`${query}&id=normal%2FVXSE56%2Fa%FF&${rev}#&id=normal%2FVXSE56%2Fa%EF%BF%BD`));
+    expect([refused.status, JSON.parse(refused.body)]).toEqual([400, { kind: "error", reason: "invalidRequest", revision: null }]);
+    expect(port.seen).toEqual([]);
+    expect((await fetchText(started.port, path(`${query}&${rev}&${id}#frag`))).status).toBe(200);
+    expect(port.seen).toEqual([passed]);
+  });
+});
