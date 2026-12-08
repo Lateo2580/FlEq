@@ -343,8 +343,8 @@ function settled(root: RuntimeCompositionRoot, monotonicMs: number): boolean {
   const stats = root.mailbox.stats(monotonicMs);  return stats.pendingItems === 0 && stats.inFlightItems === 0 && root["recoveryReplies"].size === 0 && root.checkpoint.grants.length === 0
     && places.every((place) => Object.values(root["monitors"][place].sent).every((sent) => sent == null));
 }
-// it の timeout は量った実時間の 2 倍（P4-DC2-AC06 (7)）。書込み権の返信も待つ形で、単体で 15.6 秒、全件の中で 16.1 秒（待たない形は 9.3〜9.8 秒）。
-const E6_TIMEOUT_MS = 33_000;
+// it の timeout は量った実時間の 2 倍で 120,000 まで（P4-DC2-AC06 (7)）。Mac mini のゲート（vitest 2 本同時、--maxWorkers=4）で最大 28.0 秒、手元の単独で 15.3〜16.1 秒。
+const E6_TIMEOUT_MS = 60_000;
 // E6 を本物の host で流す（P4-DC2-AC06 (1)(2)）。host の時計は偽の Date（仮想の wall）で、monotonic は同じ経過から作る。偽の timer は仮想の時計と同じ幅だけ
 // 進め、1 歩は次の host の tick まで。各歩の後に owner の返信を待ち、将来の timer の満了を待つ promise（一覧と本文の lane の待ち）は保留のまま次の時刻へ進む。
 // 返すのは、最後の frame の後の tick の期限の要求への返信を待った後に、composition root が射影した最後の projected の snapshot とその入力の 1 組。
@@ -432,13 +432,22 @@ async function runE6(): Promise<Readonly<{ snapshot: DisplayWireSnapshot; input:
         return realAwait(closeWorker(Infinity), ownersEnd, "E6: the owner threads did not end in real time");
       });
     }
-    // 期限の後に返った起動中の host も止める（it は終わっているので、その結果を受ける先は無い）。
-    if (host == null && starting != null) void starting.then((late) => late.stop(), () => {}).catch(() => {});
+    // 遅れて返った起動中の host も止め、停止の拒否を後始末に載せる（起動の拒否は本体の失敗と同じ出どころなので捨てる）。起動がまだ保留なら待たない
+    // （偽の timer を進めないので実時間で待っても返らない）。返った後に止めて、その結果は捨てる。
+    if (host == null && starting != null) {
+      const pending = starting;
+      await attempt(async () => {
+        const late = await Promise.race([pending.catch(() => null), new Promise<undefined>((done) => setImmediate(() => done(undefined)))]);
+        if (late === undefined) void pending.then((started) => started.stop(), () => {}).catch(() => {});
+        const outcome = late == null ? null : await stopHost(late, ownersEnd);
+        if (outcome != null) throw outcome.error;
+      });
+    }
     if (wss != null) {
       const server = wss;
       await attempt(async () => {
         for (const ws of server.clients) ws.terminate();
-        await new Promise((done) => server.close(done));
+        await new Promise<void>((done, fail) => server.close((error) => { if (error == null) done(); else fail(error); }));
       });
     }
     await attempt(() => vi.useRealTimers());
