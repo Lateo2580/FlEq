@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "912e951aae9835dd0bf2f44a7424e3fe920481e9",
-  "sha256": "91ff569f2b617180a3202976dd88c78922350c973cb71c7ce5c06fe35b90a85f",
+  "sha256": "911b6813277c0cf1fe78872034a38759997b0371cb6e29dcfb746ed78d9c020a",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
   "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
@@ -173,7 +173,7 @@
   "acceptanceChecks": [
    {
     "id": "P4-TET2-AC01",
-    "requirement": "一覧の題名（台帳 138）: (1) buildDigest が digest の頭を組む所（recovery.ts:510 の行の中）で、title を bounded(head.title.replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]/g, \" \")) にする（1 字を半角の空白 1 字、P3-TCC-D-SUBSTITUTE=A と同じ字。替えてから bounded で切る） (2) headOf（:80）は変えない。ListHead の題名は生の字のままで、文字列でない title は今どおり invalid（:78） (3) 効き: 取り直しの一覧の行（format.ts:867）・ディスプレイの snapshot の digest（host.ts:591）・digest の byte（bounded〔:476〕は替えた後の字を数えるので、ESC 1 字は JSON の 6 byte から 1 byte になる。上限と数え方は変わらない、view-projector.ts:899）。bodyKey（:200、VPHW50・VPHW51 の subject の鍵）は生の題名を読むので変わらず、本文の側の鍵の題名（local-bulletins.ts の validKeyTitle）と同じ字を見続ける〔竜巻は例外: P3-LOCAL-TORNADO-KEY-001 で本文の側の鍵の題名は末尾の「（竜巻注意）」「（竜巻目撃）」を除き、bodyKey は生の題名のままなので、同じ型・官署で題の末尾だけが違う 2 報は取り直しで本文を 2 件取る。P3-LTK-AC05〕。digest の headline・reportDateTime（:511）は変えない（outOfScope） (4) 制御の字の無い題名は 1 字も変わらない (5) なぜのコメントは :510 の行末に 1 つ（題名は取り直しの一覧の行とディスプレイの digest へ字のまま出ること、bodyKey は一覧と本文で同じ字を見るので生の字のままにすること、台帳 138、P4-TERMINAL-EXTERNAL-TEXT-002、P3-TCC-D-SUBSTITUTE） (6) 計算量: digest に載せる頭 1 つ（DIGEST_HEADS が上限）に題名の長さに比例する置き換え 1 回 (7) 足す仕組みは無い（無いと: 一覧の題名の ESC が端末に生で書かれる）",
+    "requirement": "一覧の題名（台帳 138）: (1) buildDigest が digest の頭を組む所（recovery.ts:510 の行の中）で、title を bounded(head.title.replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]/g, \" \")) にする（1 字を半角の空白 1 字、P3-TCC-D-SUBSTITUTE=A と同じ字。替えてから bounded で切る） (2) headOf（:80）は変えない。ListHead の題名は生の字のままで、文字列でない title は今どおり invalid（:78） (3) 効き: 取り直しの一覧の行（format.ts:867）・ディスプレイの snapshot の digest（host.ts:591）・digest の byte（bounded〔:476〕は替えた後の字を数えるので、ESC 1 字は JSON の 6 byte から 1 byte になる。上限と数え方は変わらない、view-projector.ts:899）。bodyKey（:200、VPHW50・VPHW51 の subject の鍵）は生の題名を読むので変わらず、本文の側の鍵の題名（local-bulletins.ts の validKeyTitle）と同じ字を見続ける〔竜巻は例外: P3-LOCAL-TORNADO-KEY-001 で本文の側の鍵の題名は末尾の「（竜巻注意）」「（竜巻目撃）」を除き、bodyKey は生の題名のままなので、同じ型・官署で題の末尾だけが違う 2 報は取り直しで本文を 2 件取る。P3-LTK-AC05〕。digest の headline・reportDateTime（:511）は変えない（outOfScope） (4) 制御の字の無い題名は 1 字も変わらない (5) なぜのコメントは :510 の行末に 1 つ（題名は取り直しの一覧の行とディスプレイの digest へ字のまま出ること、bodyKey は一覧と本文で同じ字を見るので生の字のままにすること〔竜巻は (3) と同じ例外: 本文の側の鍵の題名は末尾を除くが、bodyKey は生の題名のままにし、末尾を除いてまとめない。P3-LTK-AC05〕、台帳 138、P4-TERMINAL-EXTERNAL-TEXT-002、P3-TCC-D-SUBSTITUTE） (6) 計算量: digest に載せる頭 1 つ（DIGEST_HEADS が上限）に題名の長さに比例する置き換え 1 回 (7) 足す仕組みは無い（無いと: 一覧の題名の ESC が端末に生で書かれる）",
     "evidenceRefs": [
      "reconstruction/src/recovery/recovery.ts:78 «f8caf109d062fa54»",
      "reconstruction/src/recovery/recovery.ts:200 «45b6ce622f21305d»",
