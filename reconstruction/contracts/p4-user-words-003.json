@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "a173536377b2df4174b262da428a2faed8b7492326021a7071d0e0836174f7ea",
+    "sha256": "d85da5726ef419a9cab8034aff25adc94d167ad0b833f3950818fd4861b70d3b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -44,6 +44,14 @@
         "source": "起草（2026-12-08）",
         "closed": "本契約自身の «» が実装で落ちる: AC01 が引く tips-data.ts:13・:23・:27、AC02 が引く repl.ts:246 は実装で字が変わるので、実装の後は check-contract が本契約の «» 4 本で FAIL する（AC04 の書き足しで p4-user-words.json:365 を引く AC04 の «» も落ちるので計 5 本）。付け直しは AC04 (4) で統合担当が当てる（W0 の AC09 と同じ形）。他の契約から tips-data.ts:13・:23・:27・repl.ts:246 を引く «» は 0 件（起草時の grep。:27 は 2026-12-08 の裁定 B の後に grep）。repl.ts:247 は W0 が引くが本契約は変えない。repl.test.ts を引く «» は :182・:235（他の契約）なので試験は末尾へ足すだけにした。tips.test.ts を引く «» は 0 件",
         "remaining": "AC04 (4) の付け直し"
+      },
+      {
+        "id": "Q-UW3-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08 13 時台、worktree ~/dev/fleq-b4〔branch batch/b4、HEAD 4474dd20 = main fa6acf3f の上に本契約の起草の commit 7 個〕）",
+        "closed": "(1) decisionBranches は 2 本で、どちらも作者の分岐。P4-UW3-D-WORDING=B・P4-UW3-D-SUMMARY-TIP=B（作者裁定 2026-12-08 07:12）が ruling・status と AC01・AC02・T01・T02 の字に当ててある。status が「起草案」「未決」の分岐は 0 本 (2) 前提を後の動きに照らした: main は起草の基点 272c6374 から fa6acf3f へ進んだ（43 file）。本契約の readPaths・allowedPaths の file（tips-data.ts・repl.ts・tips.test.ts・layout13.test.ts・repl.test.ts・p4-user-words.json・p3-cli-repl.json・tsconfig・vitest.config）と docs/specs/reconstruction-p0-contracts.md は起草の木と同じ。動いた中で触れるのは package-lock.json（fast-xml-parser 5.5.8→5.12.1）だけで、tips と retry の字の経路を通らない。後の裁定で本契約の前提（3-1 の語の表、W0 の P4-UW-D-PRIOR-CONN=C・P4-UW-D-SOCKETID-WORD=A）を変えたものは無い（p4-user-words.json は起草の木と同じ） (3) check-contract は rc 0（FAIL 0、本契約は PASS、WARN は baseOid 未割当の契約だけ）。本契約が変える行（tips-data.ts:13・:23・:27、repl.ts:246）と配送で変える行（p4-user-words.json:365、p3-cli-repl.json:1164）を «» で引く他の契約は 0 件（git grep）。p4-notice-text-sound.json（baseOid 未割当）は repl.test.ts を試験のコマンドで名指すだけで、allowedPaths は重ならない",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P4-UW-READBACK-001 の Q-UWRB-BASEOID）"
       }
     ],
     "operationContract": {
@@ -55,7 +63,7 @@
     "contractId": "P4-USER-WORDS-003",
     "mode": "implementation",
     "objective": "作者裁定 2026-11-21（07:45・07:51、判断カード「P4 Wave0 の作者の問い」の 3-1 の語の表、W0＝P4-USER-WORDS-001 が status の字を「socketId」「繋ぎ直しの試行」にした）と食い違って残った、待機中の tips の command の 3 本と retry の返事の字（製品の 4 行）を、行の中で直す。場面: 待機の tip が「status で接続状態やソケットID、再接続試行回数を確認できます」と案内する（tips-data.ts:13）が、実際の status は「socketId: 77」「繋ぎ直しの試行: #2」と出す（repl.ts:239・:240）。retry を打つと「再接続を試行中...」（repl.ts:246）と返るが、同じ段落の他の返事は「繋ぎ直す」（:247）で、3-1 の語の表（繋ぎ直す／接続し直す＝繋ぎ直す、接続番号→socketId〔作者裁定で改まった〕）に合わない。W0 の outOfScope は tips-data.ts を「監査も本契約も見ていない」と外し、repl.ts:246 は W0 の AC04 の C7・C8・C10・C21・C22 の表に無かった。拾い方: repl.ts と tips-data.ts の command の 2 分野を 3-1 の 8 行の語（処理できない・読めない・表示できない／情報・報・電文／保持・記録・保存／量・件数・容量／繋ぎ直す・接続し直す／受信区分・区分／接続番号・socketId・SocketID／旧版の fleq・今までの fleq）で読み、語が外れる字は tips-data.ts:13（2 語）・:23・repl.ts:246 の 3 行で、これに文の中の「電文」の :27 を足した 4 行（tips の 3 本と retry の返事）を直す。作者の裁定から一意に出るのは語だけなので、言い回しは分岐 P4-UW3-D-WORDING、「電文」の tip 1 本は P4-UW3-D-SUMMARY-TIP に出す（2026-12-08 07:12 に作者が両方 B と裁定した。:27 の「電文の定期要約」も「情報の定期要約」に直す）。直し方は字の literal を行の中で書き換えるだけで、出す条件・色・行の数は変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みは足さない。試験は T01・T02 の 2 本（どちらも regression）",
-    "baseOid": "unassigned",
+    "baseOid": "4474dd20bc98cb7d9b3e5b7f61b18969f63f585e",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
