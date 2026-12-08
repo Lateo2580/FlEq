@@ -419,7 +419,8 @@ const boundaryRows: Array<[string, string, "fast" | "fallback" | "pre", Expected
   ["hiddenDiscardedSubtree", R2(`<Body>${hide('<:@><A a="&bogus;"/></:@>')}</Body>`), "fallback", B([hiddenPi, "-->"])],
   // D5 で旧の経路へ戻り、組立ての後の運用区分の判定で拒否（endedMs あり）。
   ["postOperationPi", '<Report><Control><Status>xxx</Status></Control><Head/><Body><?p a="?>"?></Body></Report>', "fallback", { reason: "operationInvalid", ended: true }],
-  // D4: 旧が組立ての中で例外にする（不正な実体・閉じない引用符・critical 名・棚が空の後の要素）。理由は旧の経路が決める。
+  // D4: 旧が組立ての中で例外にする（不正な実体・閉じない引用符・critical 名）。理由は旧の経路が決める。最後の行（棚が空の後の要素）も旧の経路へ戻すが、
+  // lock の 5.12.1 の旧は棚が空でも最上位に留まり、Body は Report の外へ出て受理する（5.5.8 は例外だった。作者裁定 2026-12-08 11:00、5.12.1 の dist で取った値）。
   ["piBogusEntity", R2('<Body><?p a="&bogus;"?></Body>'), "fallback", { reason: "xmlInvalid", ended: false }],
   ["piUnclosedQuote", R2('<Body><?p a="?></Body>'), "fallback", { reason: "xmlInvalid", ended: false }],
   ["piCritical", R2('<Body><?p constructor="x"?></Body>'), "fallback", { reason: "xmlInvalid", ended: false }],
@@ -430,7 +431,7 @@ const boundaryRows: Array<[string, string, "fast" | "fallback" | "pre", Expected
   ["criticalAttributeOutside", `<X __proto__="1"/>${R2("<Body/>")}`, "fallback", { reason: "xmlInvalid", ended: false }],
   ["criticalLaterElement", `${R2("<Body/>")}<prototype/>`, "fallback", { reason: "xmlInvalid", ended: false }],
   ["bomCritical", R2("<Body><A﻿constructor/></Body>"), "fallback", { reason: "xmlInvalid", ended: false }],
-  ["overPopThenElement", "<Report><Control><Status>通常</Status></Control></A/></B/><Body/></Report>", "fallback", { reason: "xmlInvalid", ended: false }],
+  ["overPopThenElement", "<Report><Control><Status>通常</Status></Control></A/></B/><Body/></Report>", "fallback", [H[0]]],
 ];
 
 it("P3-WL2-T02 contractBoundary / P3-WL2-AC03,AC04: corpus に無い構文で旧と同じ木・拒否と、通る経路", () => {

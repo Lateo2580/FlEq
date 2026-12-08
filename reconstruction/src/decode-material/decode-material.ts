@@ -193,11 +193,11 @@ function parseTree(xml: string): XmlElement | null {
 
 // 速い経路が扱うのは実電文に出る形だけ（要素・属性・text・コメント・実体参照・最上位の XML 宣言）。ほかの形は写さずに旧の経路へ戻す
 // （作者裁定 2026-10-09 の 2 本目、統合担当の決定 Q-WL2-IMPL-AMEND）。
-// D4・D6: critical 名 3 つ（旧は例外）と危険な名前 7 つ（旧は "__" を付けて改名し、改名先と衝突すると 1 つにまとめる）。FXP 5.5.8 の
+// D4・D6: critical 名 3 つ（旧は例外）と危険な名前 7 つ（旧は "__" を付けて改名し、改名先と衝突すると 1 つにまとめる）。FXP 5.12.1 の
 // util.js の criticalProperties と DANGEROUS_PROPERTY_NAMES。D3: 旧の木で key として特別に扱われる名前（strictReservedNames の #text・#cdata を含む）。
 const OLD_PATH_NAMES = new Set(["__proto__", "constructor", "prototype", "hasOwnProperty", "toString", "valueOf", "__defineGetter__", "__defineSetter__",
   "__lookupGetter__", "__lookupSetter__", "#text", "#cdata", ":@"]);
-// FXP 5.5.8 の attrsRegx と同じ（m は ^$ を使わないので落とした）。
+// FXP 5.5.8 の attrsRegx の形（m は ^$ を使わないので落とした）。5.12.1 は引用符ごとの枝に書き換えたが、取る名前と値は同じ。
 const ATTRIBUTE = /([^\s=]+)\s*(=\s*(['"])([\s\S]*?)\3)?/g;
 const WHITESPACE = /\s/;
 // D5 の例外: 実電文の XML 宣言の形（<?xml と最初の ?> の間）。タブ・単引用符・ほかの擬似属性は旧の経路へ戻す。
@@ -246,7 +246,7 @@ function quotedEnd(xml: string, from: number): number {
   return -1;
 }
 
-// 速い経路（P3-WL2-AC01、D-WL2-DEP=B）: FXP 5.5.8 の OrderedObjParser.parseXml（parseTree の options）と xmlNode を合わせた結果を、
+// 速い経路（P3-WL2-AC01、D-WL2-DEP=B）: FXP 5.12.1 の OrderedObjParser.parseXml（parseTree の options。写したのは 5.5.8）と xmlNode を合わせた結果を、
 // 中間の木を作らずに XmlNode で直接返す。limits と XMLValidator を通った文字列だけを受ける前提で、検出の規則（D2〜D6）に当たったら
 // fallback() で投げ、呼び手がその入力を旧の経路で処理し直す。旧が例外にする条件では必ず投げる（理由は写さない。拒否と理由は旧の経路が
 // 決める）。普通の入力で投げても遅くなるだけで結果は旧と同じ。
@@ -254,7 +254,7 @@ function fastTree(input: string): XmlElement | null {
   // 旧の FXP と同じく組立ての段の中で改行を正規化する。\r の無い文書は写しを作らない（P3-WL2-AC05）。
   const xml = input.includes("\r") ? input.replace(/\r\n?/g, "\n") : input;
   // 旧の棚を写す: "top" は FXP の最上位の node、"outside" は Report の部分木の外の要素（木に作らない）、配列は Report の部分木の要素の子。
-  // 閉じタグは名前を見ずに 1 段戻るので、過剰な閉じで棚が空になると current は undefined になる（旧の currentNode と同じ）。
+  // 閉じタグは名前を見ずに 1 段戻る。過剰な閉じで棚が空になると current は undefined にし（写した 5.5.8 の currentNode と同じ）、その後の要素・PI・text の保存は旧の経路へ戻す（5.12.1 の旧は最上位に留まる）。
   const parents: Array<XmlNode[] | "top" | "outside"> = [];
   let current: XmlNode[] | "top" | "outside" | undefined = "top";
   let root: XmlElement | null = null;
