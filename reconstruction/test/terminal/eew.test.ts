@@ -160,3 +160,13 @@ describe("P3-FRF-T01 震度と長周期階級の表引き", () => {
     expect([intensity.some((text) => text.includes("toString")), lg.some((text) => text.includes("constructor"))]).toEqual([true, true]);
   });
 });
+
+// P3-TLO-T01: 長周期階級の To が over の報は「<From>程度以上」（P3-TERMINAL-LG-OVER-001、作者裁定 C）。
+describe("P3-TLO-T01 長周期階級の To が over", () => {
+  it("acceptance / AC01: 要点の行は「長周期階級 1程度以上」、区域の表は「階級1程度以上」で、over の字はどの行にも無い", () => {
+    const lines = terminal(80, 3)(eewUnits([{ path: "37_01_01_240613_VXSE43.xml",
+      transform: (xml: string) => xml.replace(/<ForecastLgInt><From>1<\/From><To>1<\/To><\/ForecastLgInt>/g, "<ForecastLgInt><From>1</From><To>over</To></ForecastLgInt>") }])[0]).map(plain);
+    expect([lines.includes("  震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 1程度以上"),
+      lines.some((text) => text.includes("大分県中部") && text.endsWith("階級1程度以上")), lines.some((text) => text.includes("over"))]).toEqual([true, true, false]);
+  });
+});
