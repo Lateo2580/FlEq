@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2092a5c9efe401028006f0911f5873b2d20fa3f1",
-    "sha256": "0d054ab2e2ee756315513f8efd887be714fe3e671b802c482be8d10d8712911e",
+    "sha256": "e3c0cff71e1f9e3a1de4bfb22a9590bc6bf4dba5d013128df1bc301bc692d637",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,19 +14,19 @@
         "B": "量りの試しの形: :64 の leaves.get(part) を leafValue(part) にし、compound の引数 leaves と :230 の渡しを外し、:142 を消して :141 をなぜのコメントに替える",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 夕、不在の走行）",
+        "ruling": "推奨の A に確定（統合担当、2026-12-08 夕、不在の走行）。ほかの契約の «» の付け直しが 0 個で済む（Q-WTL-ANCHORS (2)）。A の形の所要は量っていない（−18 ms は B の形の値、AC03 で前と後を記録する）",
         "reason": "A は 4 行の中身だけが変わり、行はずれない。その 4 行を «» で引くほかの契約は 0 個（Q-WTL-ANCHORS (2)）。B は code が短い（引数 1 つと Map の形の object が無い）が、:142 より下が 1 行ずれ、4 契約の «» 26 個を付け直して 4 契約の meta.sha256 を取り直す（中身は変わらないので付け直しの道具で直る。Q-WTL-ANCHORS (3)）。−18 ms は B の形の試しで量った値で、A の形は量っていない。A と B は値を引く葉ごとに leafValue を 1 回呼ぶのは同じで、違いは { get } の object を介すかだけなので、所要の差は小さい見込み（AC03 で前と後を記録する）"
       },
       {
         "id": "P4-WTL-D-EQUIVALENCE",
         "kind": "統合担当",
         "A": "読み取り結果が今と同じであることは、使い捨ての比べの script（AC02）で示し、件数と誤った変異の区別を成果物に書く。常設の試験は足さない（testMapping は空）。時間は AC03 の記録だけで、vitest に時間の試験を置かない",
-        "B": "A に corpus 履歴の試験を 1 本足す（81_09_01_260605 の報で、Value・Amount ほかの値の葉の値を classifyMaterial の fields と toEqual で比べる）",
+        "B": "A に corpus 履歴の試験を 1 本足す（81_09_01_260605 の報で、jmx_eb:Precipitation・jmx_eb:SnowfallDepth・jmx_eb:WindSpeed・jmx_eb:WindDirection・jmx_eb:Humidity の値の要素と Significancy の Name の値を classifyMaterial の fields と toEqual で比べる）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 夕、不在の走行）",
+        "ruling": "推奨の A に確定（統合担当、2026-12-08 夕、不在の走行）。既存の T02 が値の葉の値を classifyMaterial と比べている（Q-WTL-TESTS）。変異で T02 が落ちることは AC02 (e) で確かめる",
         "reason": "地震の契約が corpus 履歴の試験（P4-UQR-T01）を足したのは、leafValue が観測点の LgInt を読まない形でも既存の全試験が緑だった穴を実測したから（P4-UQR-D-EQUIVALENCE の reason）。気象の時系列では、既存の T02（weather-timeseries-unit.test.ts:407〜）が値の葉の値を classifyMaterial の fields と toEqual で比べ、condition 属性つきの値の要素（:412）と接頭辞つきの Significancy を含む。:380〜:385 は Significancy の Name・Code の empty と missing を確かめる。leafValue が condition 属性を見ない形では T02 が落ちる見込みだが、起草では回していない（Q-WTL-TESTS）。AC02 (e) で確かめ、落ちなければ実装を止めて報告し、統合担当が B に替えるかを決める"
       }
     ],
@@ -34,8 +34,8 @@
       {
         "id": "Q-WTL-REPRO",
         "status": "closed",
-        "source": "作業ノート（repo の外）のバックログ「新築の受信で全部の葉を走査する所が 3 つ残る」の 2026-12-08 午後と夕の量りの行（Mac mini M2、main 2092a5c9、10 試行の中央。道具は Mac mini の ~/dev/uq-remeasure/wt/ で、起草ではその中身を読んでおらず、量り直してもいない）",
-        "closed": "(1) VPWP50 81_09_01_260605（2,268,084 B、葉 33,176、そのうち値を引く葉 16,704、U-F は deferred の owner）の reduce は 82.9 ms（午後の量りでは 88.1 ms）、そのうち xml-read.ts:30 の leafValues の走査が約 20 ms（午後の量りでは 23.7 ms、27%）。weather-timeseries.ts:142 が受信 1 回に 1 回呼ぶ (2) :64 の leaves.get(part) を leafValue(part) に替えて :142 の呼び出しを外した写しの木（P4-WTL-D-FORM の B の形）で 65.0 ms（−18 ms）、GC 5.7 → 2.7 ms、同じ報の 2 回目 約 100 → 79 ms。結果の hash は fixture 1 本で同じ (3) 残りの約 64 ms は、バックログの量りの行では inspect のループ約 54 ms（キーの JSON.stringify 約 14、行の組み立て約 10、visit 約 9.5）、classifyMaterial 15、GC 5.5、容量の見積もり 2.3、同じ報の比べ sameMeaning（weather-timeseries-unit.ts:223）20.8 ms で、本契約の範囲の外 (4) 津波 VTSE51（42,920 B）・VTSE41 の leafValues の走査は 1.51・1.76 ms、火山 VFVO52 は 0.30 ms（tsunami.ts:251・volcano.ts:357）で、範囲の外",
+        "source": "作業ノート（repo の外）のバックログ「新築の受信で全部の葉を走査する所が 3 つ残る」の 2026-12-08 午後と夕の量りの行。午後の行は Mac mini M2・main 2092a5c9・10 試行の中央。夕の行は Mac mini・main 2092a5c9 で、82.9 → 65.0 ms は同じ時間帯に印なしで交互に 3 回ずつ量った値（統合担当の補い）。道具は Mac mini の ~/dev/uq-remeasure/wt/ で、起草ではその中身を読んでおらず、量り直してもいない",
+        "closed": "(1) VPWP50 81_09_01_260605（2,268,084 B、葉 33,176、そのうち値を引く葉 16,704、U-F は deferred の owner）の reduce は 82.9 ms（午後の量りでは 88.1 ms）、そのうち xml-read.ts:30 の leafValues の走査が約 20 ms（午後の量りでは 23.7 ms、27%）。weather-timeseries.ts:142 が受信 1 回に 1 回呼ぶ (2) :64 の leaves.get(part) を leafValue(part) に替えて :142 の呼び出しを外した写しの木（P4-WTL-D-FORM の B の形）で 65.0 ms（−18 ms）、GC 5.7 → 2.7 ms、同じ報の 2 回目 約 100 → 79 ms。結果の hash は fixture 1 本で同じ (3) 残りの約 64 ms は、バックログの量りの行では inspect のループ約 54 ms（キーの JSON.stringify 約 14、行の組み立て約 10、visit 約 9.5）、classifyMaterial 15、GC 5.5、容量の見積もり 2.3 で、本契約の範囲の外。これとは別の場面として、同じ報を 2 回目に受けたときの比べ sameMeaning（weather-timeseries-unit.ts:223）が 20.8 ms（これも範囲の外） (4) 津波 VTSE51（42,920 B）・VTSE41 の leafValues の走査は 1.51・1.76 ms、火山 VFVO52 は 0.30 ms（tsunami.ts:251・volcano.ts:357）で、範囲の外",
         "remaining": "A の形の所要は量っていない（AC03 で前と後を記録する）"
       },
       {
