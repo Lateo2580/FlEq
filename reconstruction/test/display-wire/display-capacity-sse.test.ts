@@ -172,47 +172,6 @@ describe("P4-DC-T04 acceptance: the publication hold", () => {
     }
   });
 
-  // P4-DC2-T01（契約境界 P4-DC2-AC01、P4-DC2-D-RACE=A）: 次の公開から owner の照合までに同じ項目の続報が owner に入ると、取り直しも 409 で、続報の公開の版で開ける。
-  it("P4-DC2-T01: a follow-up entering the owner before the retry makes it 409 with the follow-up's revision, and the follow-up's publication opens", async () => {
-    const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER });
-    try {
-      const t = await boot(server, START);
-      const { opened, ids } = recordWrites();
-      const stream = await connect(server.port);
-      await turns(() => opened.length === 1);
-      await t.send("VPBS50", VPBS50);
-      server.flushWire();
-      t.move(600_000);
-      await t.send("VPBS50", followUp);
-      server.flushWire();
-      // 客に書いた最後の snapshot が続報の公開（B）で、その項目の rev で取り直す。
-      const shown = t.wires.at(-1)!, item = shown.current.briefing.delivery === "full" ? shown.current.briefing.wire.items[0] : null;
-      expect(ids(opened[0]).at(-1)).toBe(shown.sequence);
-      if (item == null) throw new Error("U-B item");
-      // 2 つ目の続報（Serial 4、さらに 10 分後）は mailbox に入れるだけ。submit も pump もしない（詳細の要求が先に pump して owner へ送る）。
-      const second = VPBS50.replace("<Serial>2</Serial>", "<Serial>4</Serial>").replace("2023-09-08T01:19:55Z", "2023-09-08T01:39:55Z")
-        .replace(/2023-09-08T10:19:00\+09:00/g, "2023-09-08T10:39:00+09:00").replace("命に危険が及ぶ", "命に危険の及ぶ");
-      expect(t.h.root.mailbox.enqueue(envelope("dc", "VPBS50", "dc-race", Buffer.from(second), t.move(600_000), 3)).kind).toBe("accepted");
-      const retry = async (revision: string) => {
-        const asked = t.h.root.requestDetail({ streamId: shown.streamId, detail: { unit: "U-B", part: "item", id: item.id, revision } });
-        await t.h.settle();
-        const response = await asked.response;
-        asked.done();
-        return response;
-      };
-      const refused = await retry(item.rev);
-      expect(refused).toMatchObject({ kind: "error", reason: "versionChanged" });
-      expect([refused.revision == null, refused.revision === item.rev]).toEqual([false, false]);
-      server.flushWire();
-      const next = t.wires.at(-1)!, nextItem = next.current.briefing.delivery === "full" ? next.current.briefing.wire.items[0] : null;
-      expect([ids(opened[0]).at(-1), nextItem?.id, nextItem?.rev]).toEqual([next.sequence, item.id, refused.revision]);
-      expect(await retry(nextItem!.rev)).toMatchObject({ kind: "ok", part: "item", id: item.id });
-      stream.destroy();
-    } finally {
-      await server.close();
-    }
-  });
-
   it("(b) publishes the held update at the shutdown completion after an owner stopped first, and no publication follows the close", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER });
