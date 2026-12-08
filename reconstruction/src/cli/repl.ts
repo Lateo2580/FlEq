@@ -243,7 +243,7 @@ function statusLines(status: HostStatus, mute: string | null): string[] {
 }
 
 const RETRY_TEXT: Readonly<Record<ReturnType<HostCommandPort["reconnect"]>, string>> = {
-  connected: "  既に接続中です。", started: "  再接続を試行中...", connecting: "  接続を試しています。",
+  connected: "  既に接続中です。", started: "  繋ぎ直しを試行中...", connecting: "  接続を試しています。",
   draining: "  受信した情報の処理を終えてから繋ぎ直します。", stopping: "  FlEq を終了している途中のため、繋ぎ直しません。",
 };
 

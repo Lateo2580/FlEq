@@ -10,7 +10,7 @@ type TipCategory = Readonly<{ id: string; tips: readonly string[] }>;
 const TIP_CATEGORIES: readonly TipCategory[] = [
   { id: "commands-basic", tips: [
     "Tip: commands (短縮: cmds) で利用可能なコマンド一覧を表示できます。",
-    "Tip: status で接続状態やソケットID、再接続試行回数を確認できます。",
+    "Tip: status で接続状態や socketId、繋ぎ直しの試行回数を確認できます。",
     "Tip: notify でカテゴリ別通知のON/OFF状態を確認できます。",
     "Tip: notify eew on のようにカテゴリ個別に通知設定を変更できます。",
     "Tip: notify all:off で全カテゴリ通知を一括で停止できます。",
@@ -20,11 +20,11 @@ const TIP_CATEGORIES: readonly TipCategory[] = [
     "Tip: clock now で現在時刻、clock elapsed で経過時間、clock uptime で稼働時間に切り替えできます。",
     "Tip: eewlog on でEEWイベントのログ記録を有効にできます。eewlog off で無効にします。",
     "Tip: config で現在の永続設定を確認できます。",
-    "Tip: retry は切断中に手動で再接続を試す時に使えます。",
+    "Tip: retry は切断中に手動で繋ぎ直しを試す時に使えます。",
     "Tip: tipinterval 10 でヒント間隔を10分に変更できます。tipinterval 0 で待機中Tipを止められます。",
     "Tip: clear でターミナルの画面をクリアできます。",
     "Tip: quit または exit でモニタリングを終了できます。",
-    "Tip: summary on で電文の定期要約を有効にできます。summary now で今すぐ要約を確認することもできます。",
+    "Tip: summary on で情報の定期要約を有効にできます。summary now で今すぐ要約を確認することもできます。",
     "Tip: summary on 5 のように分数を指定すると、5分ごとに要約が表示されます。デフォルトは10分間隔です。",
   ] },
   { id: "commands-advanced", tips: [

@@ -520,3 +520,17 @@ describe("P3-REPL-CLOSED-001 閉じた REPL の残りの出力", () => {
     expect(readConfig()).toEqual({ region: "栃木県宇都宮市", notify: { eew: true } });
   });
 });
+
+describe("P4-UW3-T02 retry の返事の語（P4-USER-WORDS-003 AC02）", () => {
+  // P4-UW3-T02 regression (AC02): 実不具合の再発防止。retry の返事だけが「再接続」で、3-1 の語の表の「繋ぎ直す」と食い違っていた。
+  it("繋ぎ直しを始めた retry は「繋ぎ直しを試行中...」と返す", async () => {
+    const host = fakeHost();
+    host.reconnect.mockReturnValue("started");
+    const repl = runRepl({ host, settings: settingsOf(), savedMute: undefined, displayPort: 7789, clock: fakeClock().clock, onClose: () => {},
+      terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...terminalOptions() });
+    stdout = "";
+    await type("retry");
+    expect([stdout, host.reconnect.mock.calls.length]).toEqual(["  繋ぎ直しを試行中...\n", 1]);
+    repl.close();
+  });
+});
