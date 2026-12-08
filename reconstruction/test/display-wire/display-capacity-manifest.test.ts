@@ -1,24 +1,30 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { WebSocketServer } from "ws";
+import type { WebSocket } from "ws";
 
 import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
 import type { EewUnitState } from "../../contracts/p2-eew-unit.types";
-import type { JsonValue, RuntimeDisplayChange, RuntimePublishedOutcome } from "../../contracts/p2-shared-runtime.types";
-import type { ListHead } from "../../contracts/p3-recovery.types";
+import type { ClockReading, JsonValue, RuntimeDisplayChange } from "../../contracts/p2-shared-runtime.types";
+import type { DmdataClassification } from "../../contracts/p3-dmdata-connect.types";
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
 import type { TsunamiAreaClass, TsunamiUnitState } from "../../contracts/p3-tsunami-unit.types";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type { DisplayWireSnapshot, WireDetailRequest } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
-import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
-import { WALK_ORDER, buildDigest } from "../../src/recovery/recovery";
-import { deadlineOwner, detailOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { familyFor } from "../../src/decode-material/decode-material";
+import { startP2Host } from "../../src/host/host";
+import { RuntimeCompositionRoot, linkedUnitCodecs, linkedUnitTable, places } from "../../src/runtime/composition-root";
+import { WALK_ORDER } from "../../src/recovery/recovery";
+import { detailOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import type { OwnerState } from "../../src/runtime/owner-runtime";
 import { classifyHeadType, executionPlaces, placeOfHeadType, runtimeUnits } from "../../src/runtime/unit-coverage";
 import { projectDisplayWire } from "../../src/view-projector/display-wire";
 import type { DisplayWireInput, DisplayWireResult, DisplayWireState } from "../../src/view-projector/display-wire";
-import { projectSnapshot } from "../../src/view-projector/view-projector";
 import { runStage1 } from "../disaster/runner";
 import { shiftTimestamps } from "../eew-e01/frames.mjs";
 import { readScenario } from "../disaster/scenario";
@@ -33,7 +39,9 @@ import type { EewArea } from "./display-wire-fixture";
 // P4-DISPLAY-CAPACITY-001 の T06（通常合法最大の manifest、E13a、表 §8）。
 
 // composition root が import する新しい経路の射影を包み、公開した snapshot の全体の byte と要約の数を数える（runner.ts は変えない）。
-const seen = vi.hoisted(() => ({ publications: [] as { bytes: number; protectedSummaries: number; summaries: number }[] }));
+// last は E6 の最後の公開（projected の結果とその呼び出しの入力の 1 組、P4-DC2-AC06 (1)。unchanged は公開しないので覚えない）。
+const seen = vi.hoisted(() => ({ publications: [] as { bytes: number; protectedSummaries: number; summaries: number }[],
+  last: null as Readonly<{ snapshot: DisplayWireSnapshot; input: DisplayWireInput }> | null }));
 vi.mock("../../src/view-projector/display-wire", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../src/view-projector/display-wire")>();
   return { ...actual, projectDisplayWire: (...args: Parameters<typeof actual.projectDisplayWire>) => {
@@ -43,11 +51,55 @@ vi.mock("../../src/view-projector/display-wire", async (importOriginal) => {
       seen.publications.push({ bytes: Buffer.byteLength(JSON.stringify(result.snapshot)),
         protectedSummaries: [current.eew, current.tsunami, current.earthquake].filter((domain) => "delivery" in domain).length,
         summaries: Object.values(current).filter((domain) => "delivery" in domain && domain.delivery === "summary").length });
+      seen.last = { snapshot: result.snapshot, input: args[0] };
     }
     return result;
   } };
 });
-beforeEach(() => { seen.publications = []; });
+beforeEach(() => { seen.publications = []; seen.last = null; });
+// E6 の偽の dmdata（P4-DC2-AC06 (4)(b)）: 一覧と本文の要求は node:https へ来る（recovery-host.test.ts と同じ形）。網へは出ない。
+type Reply = Readonly<{ status: number; body?: unknown }>;
+const dmdata = vi.hoisted(() => ({ handle: null as ((url: URL) => Reply) | null, socketUrl: "" }));
+vi.mock("node:https", async () => {
+  const { EventEmitter: Emitter } = await import("node:events");
+  return { request: (options: import("node:https").RequestOptions, onResponse: (response: import("node:events").EventEmitter) => void) => {
+    const outgoing = Object.assign(new Emitter(), { destroy: () => {}, end: () => {
+      const url = new URL(`https://${options.hostname}${options.path}`);
+      const reply = dmdata.handle!(url);
+      outgoing.emit("finish");
+      const response = Object.assign(new Emitter(), { statusCode: reply.status, headers: reply.body === undefined ? {} : { "content-type": "application/json" } });
+      onResponse(response);
+      if (reply.body !== undefined) response.emit("data", Buffer.from(JSON.stringify(reply.body)));
+      response.emit("end");
+      response.emit("close");
+    } });
+    return outgoing;
+  } };
+});
+vi.mock("../../src/host/dmdata-rest", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../../src/host/dmdata-rest")>(),
+  listSockets: async () => ({ kind: "ok", sockets: [], date: null }),
+  closeSocket: async () => ({ kind: "ok" }),
+  startSocket: async () => ({ kind: "ok", id: 7, url: dmdata.socketUrl, protocol: [] }),
+}));
+// 受理の数と返信の済みを読むために root を控える（判定は製品のまま、P4-DC2-AC06 (4)(e)）。
+const roots = vi.hoisted(() => ({ root: null as import("../../src/runtime/composition-root").RuntimeCompositionRoot | null }));
+vi.mock("../../src/runtime/composition-root", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../src/runtime/composition-root")>();
+  class RuntimeCompositionRoot extends actual.RuntimeCompositionRoot {
+    constructor(...args: ConstructorParameters<typeof actual.RuntimeCompositionRoot>) { super(...args); roots.root = this; }
+  }
+  return { ...actual, RuntimeCompositionRoot };
+});
+// 通知の OS の側の結果（P4-DC2-AC06 (4)(c)、recovery-host.test.ts と同じ形）。
+vi.mock("../../src/notification-delivery/adapter", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../../src/notification-delivery/adapter")>(),
+  probeDesktopBackend: () => ({ kind: "idle" }),
+  probeSoundBackend: async () => ({ kind: "delivered" }),
+  runNotificationAttempt: async (attempt: { attemptId: string; intentId: string; channel: string }, clock: () => unknown) =>
+    ({ kind: "delivered", attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: clock() }),
+  abortNotificationAttempt: async () => ({ stopped: true }),
+}));
 
 const MIB = 1_048_576;
 const table: KnownCodeTable = known;
@@ -67,21 +119,18 @@ async function project(views: Views, changes: readonly RuntimeDisplayChange[], p
 
 // owner に 1 通ずつ通す（display-vocab.test.ts の receive と同じ）。
 const AT_MS = Date.parse("2099-01-01T09:00:00+09:00");
-const empty = (place: ExecutionPlace, wallTimeMs = AT_MS): OwnerState => restoreOwner({ runId: "run", place, clock: { wallTimeMs, monotonicMs: 1 },
+const empty = (place: ExecutionPlace): OwnerState => restoreOwner({ runId: "run", place, clock: { wallTimeMs: AT_MS, monotonicMs: 1 },
   restored: Object.fromEntries(runtimeUnits.filter((unit) => executionPlaces[unit] === place).map((unit) => [unit, { kind: "empty" }])) }, linkedUnitTable, linkedUnitCodecs).state;
 let sequence = 0;
-function receive(xml: string, headType: string, owner: OwnerState | null = null, wallTimeMs?: number) {
+function receive(xml: string, headType: string, owner: OwnerState | null = null) {
   const decoded: DecodedMaterial = material(xml, headType);
   const at = Date.parse(decoded.reportDateTimeRaw);
   return receiveOwner(owner ?? empty(placeOfHeadType(headType)), { runId: "run", inputId: decoded.inputId, result: { kind: "decoded", material: decoded } },
-    { wallTimeMs: wallTimeMs ?? (Number.isFinite(at) ? at + 1000 : AT_MS), monotonicMs: ++sequence }, linkedUnitTable);
+    { wallTimeMs: Number.isFinite(at) ? at + 1000 : AT_MS, monotonicMs: ++sequence }, linkedUnitTable);
 }
 function withViews(views: Views, step: ReturnType<typeof receive>): Views {
   let next = views;
   for (const view of step.views) {
-    if (view.unit === "U-E") next = { ...next, eew: view };
-    if (view.unit === "U-T") next = { ...next, tsunami: view };
-    if (view.unit === "U-Q") next = { ...next, earthquake: view };
     if (view.unit === "U-W") next = { ...next, weatherCurrent: view };
     if (view.unit === "U-R") next = { ...next, flood: view };
     if (view.unit === "U-B") next = { ...next, briefing: view };
@@ -191,8 +240,9 @@ function expectE5(snapshot: DisplayWireSnapshot) {
 // E6 の部品。U-Q は B0 の最大の形の数（区分ごとに 9 行の 27 行、通常の報が既知の市町村 1,894 を全部持つ合成の段、長周期の見出し 2 件〔B0 の表の上限〕）。
 // 長周期は synthetic_phase4a_VXSE62_special の写しの EventID と時刻を替えた 2 件。29 通とも報時刻は atMs。
 type Inputs = readonly (readonly [xml: string, headType: string])[];
+const CITY_INT = ["1", "2", "3", "4", "5-"] as const;
 function quakeInputs(atMs: number): Inputs {
-  const cities = table.city.map(({ code }, index) => `<City><Name>市${code}</Name><Code>${code}</Code><MaxInt>${["1", "2", "3", "4", "5-"][index % 5]}</MaxInt></City>`).join("");
+  const cities = table.city.map(({ code }, index) => `<City><Name>市${code}</Name><Code>${code}</Code><MaxInt>${CITY_INT[index % CITY_INT.length]}</MaxInt></City>`).join("");
   const at = new Date(atMs).toISOString().replace(/\.\d{3}Z$/, "+00:00");
   const lg = fixture("synthetic_phase4a_VXSE62_special"), lgAt = Date.parse("2026-08-01T21:02:00+09:00");
   return [...(["通常", "訓練", "試験"] as const).flatMap((operation, kind) => Array.from({ length: 9 }, (_, index) => [vxse53({
@@ -229,21 +279,134 @@ function officeWarnings(cancel: boolean, startMs: number): Inputs {
   return ["通常", "訓練", "試験"].flatMap((status) => OFFICES.map((office) => [body.replace(/<Status>[^<]*</, `<Status>${status}<`)
     .replace(/<EditorialOffice>[^<]*</, `<EditorialOffice>${office}<`), "VPWW57"] as const)).slice(0, 64);
 }
-// 共通部の digest は製品と同じく WALK_ORDER の 11 unit（U-E は一覧に出ない）を buildDigest に渡して作る。各 unit の見出しは、その unit に属する repo の
-// fixture のうち digest の 1 件（256 byte に切った後）が最も大きい報の Head の字で、unit ごとに 4 件（U-N は実の報の fixture が無く合成）。
+// E6 の偽の dmdata の台帳（P4-DC2-AC06 (4)(b)）。起動の前の見出しは WALK_ORDER の 11 unit × 4 件で、各 unit の見出しは、その unit に属する repo の
+// fixture のうち digest の 1 件（256 byte に切った後）が最も大きい報の Head の字（U-N は実の報の fixture が無く合成）。run の中で WS へ送った報も同じ台帳に積む。
 const DIGEST_FIXTURES = ["32-39_11_11_250206_VTSE41", "44_03_01_200731_VFVO51", "32-35_03_02_240613_VXSE61", "synthetic_VYSE50_unknown_code", "15_16_02_251222_VPWW57",
   "15_16_01_241031_VPWW56", "16_11_01_260312_VXKO50", "81_07_01_260605_VPWP50_local_area", "82_01_02_250630_VPBS50", "88_01_01_250630_VMCJ54", "76_01_01_200630_VPTA50"];
-function digestOfHeads(receivedAtMs: number) {
-  const heads = new Map(DIGEST_FIXTURES.map((name) => {
-    const xml = fixture(name), headType = /_([A-Z]{4}\d{2})(?:_|$)/.exec(name)![1], row = classifyHeadType(headType);
-    const head = /<Head[^>]*>([\s\S]*?)<\/Head>/.exec(xml)![1];
-    const text = (pattern: RegExp) => pattern.exec(head)?.[1] ?? null;
-    return [row.status === "ready" ? row.unit : null, { headType, title: text(/<Title>([^<]*)<\/Title>/) ?? "", headline: text(/<Headline>\s*<Text>([^<]*)<\/Text>/),
-      reportDateTime: text(/<ReportDateTime>([^<]+)/) }] as const;
-  }));
-  return buildDigest(WALK_ORDER.map((unit) => ({ unit, kind: "listed" as const, heads: [0, 1, 2, 3].map((index): ListHead => ({ ...heads.get(unit)!, id: `${unit}-${index}`, unit,
-    receivedAtMs: receivedAtMs + index, operation: "normal", infoType: "発表", serial: "1", eventId: null, controlDateTime: null, controlStatus: "通常", test: false,
-    editorialOffice: null })) })), {}).digest;
+const CLASSIFICATIONS: readonly DmdataClassification[] = ["telegram.earthquake", "eew.forecast", "eew.warning", "telegram.volcano", "telegram.weather"];
+type Telegram = Readonly<{ id: string; headType: string; xml: string; status: string; receivedAtMs: number }>;
+const element = (xml: string, name: string) => new RegExp(`<${name}>([^<]*)</${name}>`).exec(xml)?.[1] ?? null;
+const control = (xml: string) => /<Control>([\s\S]*?)<\/Control>/.exec(xml)![1];
+const head = (xml: string) => /<Head[^>]*>([\s\S]*?)<\/Head>/.exec(xml)![1];
+// 一覧の item（test/fixtures/rest/telegram-list-vtse41-real.json の item の形）。head.test は報の Status が通常でないとき true（ingress.ts と同じ突き合わせ）。
+const listItem = ({ id, headType, xml, status, receivedAtMs }: Telegram) => ({ id, classification: familyFor(headType),
+  head: { type: headType, author: element(control(xml), "EditorialOffice"), time: new Date(reportTime(xml)).toISOString(), designation: null, test: status !== "通常" },
+  receivedTime: new Date(receivedAtMs).toISOString(), xmlReport: { head: { title: element(head(xml), "Title"), serial: element(head(xml), "Serial"),
+    eventId: element(head(xml), "EventID"), headline: /<Headline>\s*<Text>([^<]*)<\/Text>/.exec(head(xml))?.[1] ?? null, infoKind: element(head(xml), "InfoKind"),
+    infoType: element(head(xml), "InfoType"), reportDateTime: element(head(xml), "ReportDateTime") },
+  control: { title: element(control(xml), "Title"), status, dateTime: element(control(xml), "DateTime"), editorialOffice: element(control(xml), "EditorialOffice"),
+    publishingOffice: element(control(xml), "PublishingOffice") } }, format: "xml", url: `https://data.api.dmdata.jp/v1/${id}` });
+const telegram = (id: string, headType: string, xml: string, receivedAtMs: number): Telegram => ({ id, headType, xml, status: element(control(xml), "Status") ?? "", receivedAtMs });
+// 一覧（type= か classification=）は、要求の時刻までに受けた head.test が false の報だけを受信の新しい順に limit=100 のページで返す。nextToken は返したページ
+// より古い側の続き、nextPooling は前回より新しい物だけを返す token（p3-recovery.json の nextPooling）。台帳は受信の順に積むので、位置は台帳の番号で持つ。
+// 絞らずに全部を返すと、ページと 500 ms の待ちの数が変わり、辿りの終わる時刻が製品と dmdata の組と違ってくる。本文は 500 で、fetchBody は failed にする。
+function dmdataAnswer(ledger: readonly Telegram[]): (url: URL) => Reply {
+  const tokens = new Map<string, Readonly<{ before: number; after: number }>>();
+  const token = (range: Readonly<{ before: number; after: number }>) => { const name = `t${tokens.size}`; tokens.set(name, range); return name; };
+  return (url) => {
+    if (url.hostname === "data.api.dmdata.jp") return { status: 500 };
+    const at = Date.now(), types = url.searchParams.get("type")?.split(","), classification = url.searchParams.get("classification");
+    const cursor = url.searchParams.get("cursorToken"), known = ledger.filter((item) => item.receivedAtMs <= at).length;
+    const range = cursor == null ? { before: known, after: -1 } : tokens.get(cursor);
+    if (range == null) return { status: 400 };
+    const matching = ledger.flatMap((item, index) => index < Math.min(range.before, known) && index > range.after && item.status === "通常"
+      && (types == null ? familyFor(item.headType) === classification : types.includes(item.headType)) ? [index] : []).reverse();
+    const page = matching.slice(0, 100);
+    return { status: 200, body: { status: "ok", responseTime: new Date(at).toISOString(), items: page.map((index) => listItem(ledger[index])),
+      ...matching.length > page.length ? { nextToken: token({ before: page[page.length - 1], after: range.after }) } : {}, nextPooling: token({ before: Infinity, after: known - 1 }) } };
+  };
+}
+// WS の data frame（recovery-host.test.ts の形）。head.test と control の status は報の Status に合わせる。
+const dataFrame = ({ id, headType, xml, status }: Telegram) => JSON.stringify({ type: "data", version: "2.0", classification: familyFor(headType), id, format: "xml",
+  encoding: "utf-8", compression: null, head: { type: headType, author: element(control(xml), "EditorialOffice"), time: new Date(reportTime(xml)).toISOString(),
+    test: status !== "通常", xml: true }, xmlReport: { control: { status } }, body: xml });
+// 実の時計で打ち切る待ち。偽の timer の下で進むのは実の I/O と owner の返信だけなので、setImmediate（偽にしない）で回す。
+async function realUntil(condition: () => boolean, milliseconds = 30_000): Promise<void> {
+  const end = performance.now() + milliseconds;
+  while (!condition()) {
+    if (performance.now() > end) throw new Error("E6: the host did not reach the condition in real time");
+    await new Promise((done) => setImmediate(done));
+  }
+}
+// owner の返信が全部反映された（mailbox に残りが無く、どの owner にも答えの無い要求が無い、composition-root.ts の OwnerMonitor の sent）。
+function settled(root: RuntimeCompositionRoot, monotonicMs: number): boolean {
+  const stats = root.mailbox.stats(monotonicMs);
+  return stats.pendingItems === 0 && stats.inFlightItems === 0 && places.every((place) => Object.values(root["monitors"][place].sent).every((sent) => sent == null));
+}
+// it の timeout は (0) で量った実時間（単体で 9.3〜9.7 秒、全件の中で 9.7〜9.8 秒）の 2 倍（P4-DC2-AC06 (7)）。
+const E6_TIMEOUT_MS = 20_000;
+// E6 を本物の host で流す（P4-DC2-AC06 (1)(2)）。host の時計は偽の Date（仮想の wall）で、monotonic は同じ経過から作る。偽の timer は仮想の時計と同じ幅だけ
+// 進め、1 歩は次の host の tick まで。各歩の後に owner の返信を待ち、将来の timer の満了を待つ promise（一覧と本文の lane の待ち）は保留のまま次の時刻へ進む。
+// 返すのは、最後の frame の後の tick の期限の要求への返信を待った後に、composition root が射影した最後の projected の snapshot とその入力の 1 組。
+async function runE6(): Promise<Readonly<{ snapshot: DisplayWireSnapshot; input: DisplayWireInput }>> {
+  const START = Date.parse("2026-09-07T13:00:00+09:00"), STEP = 100, restoreMs = START - 1000;
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"], now: restoreMs });
+  const clock = (): ClockReading => { const wallTimeMs = Date.now(); return { wallTimeMs, monotonicMs: wallTimeMs - restoreMs + 1_000 }; };
+  const ledger: Telegram[] = WALK_ORDER.flatMap((unit) => DIGEST_FIXTURES.flatMap((name) => {
+    const headType = /_([A-Z]{4}\d{2})(?:_|$)/.exec(name)![1], row = classifyHeadType(headType);
+    return row.status === "ready" && row.unit === unit ? [0, 1, 2, 3].map(() => [headType, fixture(name)] as const) : [];
+  })).map(([headType, xml], index, all) => telegram(`e6head${String(index).padStart(4, "0")}`, headType, xml, restoreMs - (all.length - index)));
+  dmdata.handle = dmdataAnswer(ledger);
+  const wss = new WebSocketServer({ port: 0, host: "127.0.0.1" }), listening = new Promise((done) => wss.once("listening", done));
+  const sockets: WebSocket[] = [];
+  wss.on("connection", (ws) => {
+    sockets.push(ws);
+    ws.on("error", () => {});
+    ws.send(JSON.stringify({ type: "start", socketId: 7, classifications: CLASSIFICATIONS, time: new Date(Date.now()).toISOString() }));
+  });
+  const directory = await mkdtemp(join(tmpdir(), "fleq-e6-"));
+  let host: Awaited<ReturnType<typeof startP2Host>> | null = null;
+  try {
+    await listening;
+    const address = wss.address();
+    if (address == null || typeof address === "string") throw new Error("E6: no port");
+    dmdata.socketUrl = `ws://127.0.0.1:${address.port}/`;
+    const started = await startP2Host({ dmdata: { apiKey: "E6-KEY", appName: "fleq-e6", classifications: CLASSIFICATIONS, testMode: "including" },
+      stateDirectory: join(directory, "state"), diagnosticDirectory: join(directory, "diagnostics"), displayPort: null, clock, observe: null });
+    host = started;
+    const root = roots.root!;
+    // 正常な start は接続を記録して mailbox に入れずに返る（host.ts の acceptStart）。購読の 5 区分が反映されたことで確かめる。
+    await realUntil(() => started.status().classifications != null);
+    const advanceTo = async (target: number) => {
+      while (Date.now() < target) {
+        await vi.advanceTimersByTimeAsync(Math.min(target - Date.now(), 1_000 - (Date.now() - restoreMs) % 1_000));
+        await realUntil(() => settled(root, clock().monotonicMs));
+      }
+    };
+    let wall = START - STEP, groupStart = START;
+    for (const group of E6_GROUPS) {
+      for (const [xml, headType] of group(groupStart)) {
+        // 受信の時計は前の受信の 100 ms 後、報時刻の 1 秒後、Control/DateTime の 1 秒後の最も遅いもの（P4-DC2-AC06 (2)）。
+        wall = Math.max(wall + STEP, reportTime(xml) + 1000, Date.parse(element(control(xml), "DateTime")!) + 1000);
+        await advanceTo(wall);
+        const sent = telegram(`e6live${String(ledger.length).padStart(4, "0")}`, headType, xml, wall), accepted = root.mailbox.stats(clock().monotonicMs).accepted;
+        ledger.push(sent);
+        sockets[0].send(dataFrame(sent));
+        // data frame は mailbox の受理数が 1 増えたことで確かめる（host には購読の条件で frame を捨てる枝がある）。
+        await realUntil(() => root.mailbox.stats(clock().monotonicMs).accepted === accepted + 1);
+        await realUntil(() => settled(root, clock().monotonicMs));
+      }
+      groupStart = Math.ceil((wall + 1) / 1000) * 1000;
+    }
+    await vi.advanceTimersByTimeAsync(1_000 - (Date.now() - restoreMs) % 1_000);
+    await realUntil(() => settled(root, clock().monotonicMs));
+    if (seen.last == null) throw new Error("E6: nothing published");
+    return seen.last;
+  } finally {
+    // 停止の待ちには偽の timer の race がある（host.ts の stop）ので、止まるまで時計を進める。
+    if (host != null) {
+      let stopped = false;
+      void host.stop().finally(() => { stopped = true; });
+      const end = performance.now() + 30_000;
+      while (!stopped && performance.now() < end) { await vi.advanceTimersByTimeAsync(100); await new Promise((done) => setImmediate(done)); }
+    }
+    for (const ws of wss.clients) ws.terminate();
+    await new Promise((done) => wss.close(done));
+    vi.useRealTimers();
+    await rm(directory, { recursive: true, force: true });
+    dmdata.handle = null;
+    roots.root = null;
+  }
 }
 const VOCAB_KEYS = ["weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"] as const;
 const B_ORDER = ["weatherTimeseries", "localBulletins", "typhoon", "briefing", "landslide", "flood", "weatherCurrent", "volcano", "nankai"] as const;
@@ -337,60 +500,20 @@ describe("P4-DC-T06 acceptance: the normal legal maximum (E13a)", () => {
   });
 
   it("E6: with the protected three and the nine domains, notices and common part built from accepted inputs, the whole over 1 MiB stops in the B order and the E4・E5 sets stay whole", async () => {
-    // 全部の報を 2026-09-07 13:00 から 1 本の単調な時計で、実行の場所ごとの owner（製品と同じ。U-B と U-R は同じ deferred の owner）で受け、owner の出力ごとに
-    // 旧の射影と新しい経路へ同じ差分を渡す（composition-root.ts の project）。最後の受信の時計で、製品の 1 秒の tick と同じ期限の要求（deadlineOwner）を全部の owner に
-    // 当ててから確かめる（P4-DC2-AC05。報の時刻が古いと U-B・U-R はここで期限が切れる）。並ぶのは、EEW の受信から最後まで 10 分未満（eew.ts の CURRENT_MS）で、
-    // 取消 64 通が 60 秒の内（view-projector.ts の TTL）に届くときだけ。受信の時計は前の受信の 100 ms 後か報時刻の 1 秒後の遅い方、群の先頭は前の受信の次の整数秒。
-    const START = Date.parse("2026-09-07T13:00:00+09:00"), STEP = 100, restoreMs = START - 1000;
-    const { input } = await baseInput();
-    const digest = digestOfHeads(restoreMs), owners = new Map<ExecutionPlace, OwnerState>(), pending: RuntimeDisplayChange[] = [];
-    let views = await baseViews(), old = projectSnapshot({ ...input, nowMs: restoreMs, generatedAt: new Date(restoreMs).toISOString() }, null).state;
-    let state: DisplayWireState | null = null;
-    // 新しい経路の最初の射影は view を覆う差分を要るので、最初の群（EEW）を受け終わるまで新しい経路の差分を溜める。
-    const publish = (nowMs: number, changes: readonly RuntimeDisplayChange[], outcomes: readonly RuntimePublishedOutcome[], wire: boolean): DisplayWireSnapshot | null => {
-      // 保存の状態は受けた owner の unit の値（publisher の mirror と同じ出どころ）。
-      const at = { nowMs, generatedAt: new Date(nowMs).toISOString(), persistence: { ...input.persistence,
-        ...Object.fromEntries([...owners.values()].flatMap((owner) => Object.entries(owner.units).map(([unit, value]) => [unit, value.persistence]))) } };
-      old = projectSnapshot({ ...input, ...at, ...views, displayChanges: changes, outcomes }, old).state;
-      pending.push(...changes);
-      if (!wire) return null;
-      const result = projected(projectDisplayWire({ projection: { ...input, ...at, displayChanges: [...pending], recovery: { ...input.recovery, digest } },
-        views, confirmation: input.confirmation, notices: old.notices, removalLoss: { ...quietLosses, at: nowMs } }, state));
-      pending.length = 0;
-      state = result.state;
-      return result.snapshot;
-    };
-    let wall = START - STEP, groupStart = START;
-    for (const [index, group] of E6_GROUPS.entries()) {
-      for (const [xml, headType] of group(groupStart)) {
-        wall = Math.max(wall + STEP, reportTime(xml) + 1000);
-        const place = placeOfHeadType(headType), step = receive(xml, headType, owners.get(place) ?? empty(place, restoreMs), wall);
-        owners.set(place, step.state);
-        views = withViews(views, step);
-        publish(wall, step.displayChanges, step.outcomes, index > 0);
-      }
-      if (index === 0) publish(wall, [], [], true);
-      groupStart = Math.ceil((wall + 1) / 1000) * 1000;
-    }
-    const changes: RuntimeDisplayChange[] = [], outcomes: RuntimePublishedOutcome[] = [];
-    for (const [place, owner] of owners) {
-      const step = deadlineOwner(owner, { wallTimeMs: wall, monotonicMs: ++sequence }, linkedUnitTable);
-      owners.set(place, step.state);
-      views = withViews(views, step);
-      changes.push(...step.displayChanges);
-      outcomes.push(...step.outcomes);
-    }
-    const snapshot = publish(wall, changes, outcomes, true);
-    if (snapshot == null) throw new Error("E6");
-    const weather = owners.get("weatherCurrent")?.units["U-W"];
-    expect([owners.get("deferred")?.units["U-B"]?.currents.length, owners.get("deferred")?.units["U-R"]?.currents.length,
-      weather?.unavailable.filter((item) => item.reason === "historyUnavailable").length, snapshot.notices.length,
+    // 本物の host（startP2Host）にローカルの WS の frame と偽の dmdata の答えから通し、composition root が射影した最後の snapshot で確かめる（P4-DC2-AC06、作者裁定
+    // P4-DC2-D-E6-SCOPE=B）。U-B・U-R・U-W の件数は同じ射影の入力の views で読む（後から読んだ state は別の時点になりうる、3 巡目の P2 の再発防止）。
+    const { snapshot, input } = await runE6();
+    const { briefing, flood, weatherCurrent } = input.views;
+    expect(["currents" in briefing ? briefing.currents.length : null, "currents" in flood ? flood.currents.length : null,
+      weatherCurrent.subjects.filter((item) => item.transition === "unavailable" && item.facts.reason === "historyUnavailable").length, snapshot.notices.length,
       snapshot.notices.filter((notice) => notice.unit === "U-W" && notice.source?.family === "VPWW57").length]).toEqual([256, 120, 64, 64, 64]);
-    // digest は全部の unit が 3 件の上限で止まる（unit に属する報の見出しでは byte の上限 16,384 に届かない）。
-    expect(digest.units.map((unit) => unit.kind === "listed" ? [unit.unit, unit.heads.length, Object.values(unit.omitted)] : null)).toEqual(WALK_ORDER.map((unit) => [unit, 3, [1]]));
+    // digest は全部の unit が 3 件の上限で止まり（unit に属する報の見出しでは byte の上限 16,384 に届かない）、進み具合が同じ snapshot に並ぶ（4 巡目の P2 3）。
+    const digest = snapshot.recovery.digest;
+    expect([digest?.units.map((unit) => unit.kind === "listed" ? [unit.unit, unit.heads.length, Object.values(unit.omitted)] : null), snapshot.recovery.progress != null])
+      .toEqual([WALK_ORDER.map((unit) => [unit, 3, [1]]), true]);
     const commonOf = (snapshot: DisplayWireSnapshot) => bytes({ ...snapshot, current: {}, notices: [] });
     const parts = { common: commonOf(snapshot), digest: bytes(digest), notices: bytes(snapshot.notices), eew: bytes(snapshot.current.eew), tsunami: bytes(snapshot.current.tsunami),
-      earthquake: bytes(snapshot.current.earthquake), total: bytes(snapshot), full: fullTotalOf(snapshot),
+      earthquake: bytes(snapshot.current.earthquake), losses: bytes(snapshot.losses), progress: bytes(snapshot.recovery.progress), total: bytes(snapshot), full: fullTotalOf(snapshot),
       fixed: bytes({ ...snapshot, current: { eew: snapshot.current.eew, tsunami: snapshot.current.tsunami, earthquake: snapshot.current.earthquake } }) };
     console.info(`[P4-DC-T06 E6] ${JSON.stringify(parts)}`);
     expect(parts.full).toBeGreaterThan(MIB);
@@ -401,7 +524,15 @@ describe("P4-DC-T06 acceptance: the normal legal maximum (E13a)", () => {
     expect([snapshot.current.earthquake.wire.longPeriods.length, snapshot.current.earthquake.wire.omittedLongPeriods]).toEqual([2, 0]);
     expectE4(snapshot);
     expectE5(snapshot);
-  });
+    // 保護分野の集合（4 巡目の P3 4、001 の AC06 (1) の「欠け・誤値 0」）: 地震の区分ごとの 9 行の 27 行と市町村 1,894 の合成、津波の観測の 66 区域。
+    const quake = snapshot.current.earthquake.wire;
+    expect(quake.rows.map((row) => [row.operation, row.eventId]).sort()).toEqual((["normal", "training", "test"] as const)
+      .flatMap((operation, kind) => Array.from({ length: 9 }, (_, index) => [operation, `2099010109${String(kind * 9 + index).padStart(4, "0")}`])).sort());
+    expect(quake.composites.map((composite) => [[...composite.areas].sort(), composite.unknownAreas]))
+      .toEqual([[table.city.map(({ code }, index) => [code, STAGE[CITY_INT[index % CITY_INT.length]]]).sort(), 0]]);
+    expect(snapshot.current.tsunami.wire.composites.map((composite) => [...composite.observed].sort()))
+      .toEqual([table.tsunamiArea.map(({ code }, index) => [code, `0.${index % 9 + 1}`]).sort()]);
+  }, E6_TIMEOUT_MS);
 
   it("(2) keeps the protected three out of the summary on the new path for the input the old path summarizes (P3-DC-T09)", async () => {
     const MINUTE = 60_000, t0 = Date.parse("2026-06-26T00:00:00+09:00");
