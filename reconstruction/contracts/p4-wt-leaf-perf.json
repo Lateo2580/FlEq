@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2092a5c9efe401028006f0911f5873b2d20fa3f1",
-    "sha256": "1a1b0a10459c93b517d0a0fa6e2f43d21023ef9e962597b4a7b2b999930736e0",
+    "sha256": "a912b825bc50e9136220c681903293396c5c7b6c469dc196e56dd79e448b0bb8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -275,7 +275,7 @@
       "最小実装・最小テスト: 関数・型・export・file を足さない。compound の引数 leaves を外して leafValue を直接呼ぶ（P4-WTL-D-FORM=B）。常設の試験は足さない（P4-WTL-D-EQUIVALENCE=A）",
       "AC02 の比べの script の中身と出力（件数・不一致・変異ごとの不一致の数・除いた key）、AC02 (e) の T02 の結果、AC03 の dist-old と dist-new の各回の中央・最大と load average",
       "旧築（src/）と test/fixtures を変えないので、旧築の build と test は要らない",
-      "残存: (1) 同じ値は VPWP50 の corpus と 3 つの変形の比べと Q-WTL-EQUIV の読みで示し、形式の証明ではない (2) 時間は 1 台の機械の 1 回の記録で、合否の条件にしない。B の形そのものは量り直していない（AC03 で記録する）。Pi の値は無い (3) 常設の試験は足さないので、CI が leafValue の読みの抜けを見るのは T02 と :380〜:385 の範囲だけ。後で leafValue を変える契約は AC02 の比べを回す"
+      "残存: (1) 同じ値は VPWP50 の corpus と 3 つの変形の比べと Q-WTL-EQUIV の読みで示し、形式の証明ではない (2) 時間は 1 台の機械で dist-old と dist-new を交互に 3 回ずつ量った記録で、合否の条件にしない。B の形そのものは量り直していない（AC03 で記録する）。Pi の値は無い (3) 常設の試験は足さないので、CI が leafValue の読みの抜けを見るのは T02 と :380〜:385 の範囲だけ。後で leafValue を変える契約は AC02 の比べを回す"
     ],
     "unresolvedQuestions": []
   }
