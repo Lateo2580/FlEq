@@ -1,0 +1,279 @@
+{
+  "meta": {
+    "draftedFromOid": "4a09aea96ea9381a59b94bae2e1b74b70b79fb49",
+    "sha256": "96c3230f91f17b26e6d1381d75c16e4a152d805696153333f4195acbc5775635",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-UW4-D-FORM",
+        "kind": "統合担当",
+        "A": "新しい契約 P4-USER-WORDS-004 を立てる。配送済みの P4-USER-WORDS-001（W0）の条文は書き換えず、要る改訂は本契約の AC03 に列挙して、本契約の配送の commit で統合担当が当てる",
+        "B": "P4-USER-WORDS-001 に【発注 2】を足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-08）",
+        "ruling": "A（統合担当の決め 2026-12-08、レビューの子 r0 で前提を確かめた）",
+        "reason": "P4-UMQ-D-FORM と同じ理由。P4-USER-WORDS-001 は配送済み（baseOid 9d3ac99e、配送の記録 ad640c6b）で、配送済みの baseOid と記録に unassigned の条文を混ぜない。番号: P4-USER-WORDS-002 はどの branch の履歴にも無い（git log --all -S で 0 件）。P4-USER-WORDS-003 は draft/repl-tips の起草（REPL の tips と retry の返事の字、この木には無い）。起草を頼まれた番号の 004 にした"
+      },
+      {
+        "id": "P4-UW4-D-PASS",
+        "kind": "統合担当",
+        "A": "REPL の起動の引数（repl.ts の ReplOptions）に任意の欄 fakeDmdata?: boolean を 1 つ足し、cli.ts:374 の runRepl の呼び出しで Boolean(process.env.FLEQ_WS_URL) を渡す（:371 の起動の行と同じ条件）。statusLines に boolean の引数を 1 つ足して見出しの字を選ぶ。欄が無いときは本物の dmdata.jp の字",
+        "B": "HostStatus（p3-cli-repl.types.ts の公開の型）に任意の欄（例 origin?: \"replay\"）を足し、host.ts の status() が config.origin から入れる。REPL は host.status() の値で見出しを選ぶ",
+        "C": "REPL（statusLines か runRepl）が process.env.FLEQ_WS_URL を自分で読む",
+        "D": "A と同じで、欄を必須（fakeDmdata: boolean）にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-08）",
+        "ruling": "A（統合担当の決め 2026-12-08、レビューの子 r0 で前提を確かめた）",
+        "reason": "4 案を同じ 4 つの面で比べた（起草時、4a09aea9 の木）。(1) 変える file: A は repl.ts と cli.ts の 2 つ（行の中の書き換え 5 行）。B は p3-cli-repl.types.ts・host.ts・repl.ts の 3 つ。C は repl.ts だけ。D は A に加えて試験の runRepl の呼び出し 8 か所（repl.test.ts 6・prompt.test.ts 1・prompt-repl.test.ts 1）。(2) 落ちる他の契約の «»: どの案も repl.ts:238 の見出しの行が変わるので p4-user-words.json:449 の 1 本は落ちる。A・D は cli.ts:374 も変わるので p3-repl-closed.json:224・p3-terminal-output.json:535 の 2 本が加わる（計 3 本、行の中の付け直し）。B は host.ts の status() の本体の行（:654 を引く «» 3 本・:655 を引く «» 3 本）と HostStatus の型の行（:93 を引く «» 1 本。行を足せば :99・:104 を引く 2 本も行がずれる）が加わる。C は 1 本だけ。(3) 変える既存の呼び手: A・B・C は 0（A は任意の欄、B も dropCounts と同じ任意の欄にすれば HostStatus を組む試験の偽物を変えない）。D は 8 か所で、そのうち repl.test.ts の呼び出しの行は他の契約の «»（repl.test.ts:182・:235）とは別の行だが、既存の試験の行を変えることになる。(4) 渡し忘れを試験で捕まえられるか: A は cli.test.ts（startP2Host を mock にして runCli を起こす）で FLEQ_WS_URL を入れて status を打てば、cli.ts が欄を渡すところまで通して見られる（T01・T02）。B は cli.test.ts が host を mock にするので host.ts の status() が欄を入れるところを通らず、host の試験を別に足す要がある。C は REPL の試験が環境変数に頼り、偽の dmdata かどうかの判定が cli.ts の :371・:354 と repl.ts の 2 か所に分かれる（repl.ts は今 process.env を 1 つも読まない）。推奨 A の理由: 変える行が最も少ない側で、偽の dmdata かどうかを決める式が cli.ts の起動の行（:371）と同じ file・同じ条件に揃い、渡し忘れを cli の試験 1 本で捕まえられるため。B を推さないのは、公開の型と host を変え、«» の付け直しが増え、渡し忘れを cli の試験で捕まえられないため。C を推さないのは、判定が 2 か所に分かれるため。D を推さないのは、本物の dmdata.jp の起動が既定（欄が無い）で足り、必須にすると既存の試験 8 か所を書き換えることになるため（呼び手は製品に cli.ts:374 の 1 か所だけで、そこは T01・T02 が見る）"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-UW4-SOURCE",
+        "status": "closed",
+        "source": "起草（2026-12-08、worktree ~/dev/fleq-fake-status の 4a09aea9 を読んだ）。判断カード ~/Obsidian/Liebe/Artifacts/FlEq/判断カード/2026-12-07-USER-WORDS-の3つの字.md（repo の外なので evidenceRefs には入れず、地の文で行を書く）",
+        "closed": "(1) 作者の字: カード :13「2026-12-08 07:51 作者裁定: 問い 1 = A、問い 2 = A（ご主人「どちらもAでお願いします。」）」。問い 1・2 への作者自身の答えは「どちらもAでお願いします。」の一文（同じ発話の次の行は、以後の質問の出し方の指定） (2) A の中身はリーベの起草で、作者はそれを選んだ: 見出しの字「  偽の dmdata（npm run watch）との接続:」（カード :58・:66）、直し方「REPL に『偽の dmdata かどうか』を 1 つ渡す（無いと REPL は接続先を見分けられない）。本物の dmdata.jp のときの字は変えない」（:60）、推奨の理由「11-03 に起動の行で直した『dmdata に繋がった』という読み違いが、status の見出しにだけ残っているため」（:59）、選んだ後に変わる字「ほかの行と、本物の dmdata.jp のときの行は今のまま」（:66）。見出しの字はカードから byte のまま写し、頭の空白 2 つ・全角の括弧・末尾の半角のコロンを確かめた。「偽の dmdata（npm run watch）」の部分は cli.ts:371 の起動の行の頭と同じ字 (3) 問い 2 は作者裁定 A（今のまま）で、本契約の外 (4) カードが引く行（272c6374 で読んだ）は 4a09aea9 でも同じ: 272c6374 から 4a09aea9 までに reconstruction/src/cli・reconstruction/src/host・reconstruction/cli・reconstruction/test/cli の変更は 0（git diff --stat が空）。repl.ts:237〜:241（status の行）・:44（status の説明）・:372（status の呼び出し）、host.ts:395（偽の dmdata は wsUrl に繋ぐ）・:653（status）、cli.ts:371（起動の行）・:402〜:409（replayWsFor）、watch.mjs:321〜:323（子の fleq に FLEQ_WS_URL を渡す）を開いて確かめた (5) 偽の dmdata の起動は FLEQ_WS_URL が空でない起動だけ: cli.ts:354 が replayWsFor の値を startP2Host に渡し、replayWsFor（:402〜:409）は値が空なら null、設定の場所が一時 directory の下でなければ Refusal で起動しない。:371 と :374 は同じ else の中（host が起きた後）にあり、:370 のコメントのとおり、この位置で FLEQ_WS_URL が空でなければ replayWsFor は値を返している"
+      },
+      {
+        "id": "Q-UW4-REFS",
+        "status": "closed",
+        "source": "起草（2026-12-08、4a09aea9 の木。reconstruction/contracts の *.json・*.md、docs/specs、reconstruction/tools/corpus/sequences.json を git grep）",
+        "closed": "(1) 実装で中身が変わる行は repl.ts の :237・:238・:273・:372 と cli.ts:374 の 5 行。これを «» で引く他の契約は 3 本: p4-user-words.json:449（repl.ts:238 «901634167ac603bf»）、p3-repl-closed.json:224 と p3-terminal-output.json:535（どちらも cli.ts:374 «de26f0a18cadc1cd»）。:237・:273・:372 を引く «» は 0 本 (2) 本契約自身が中身の変わる行を引くのは repl.ts:238 と cli.ts:374 の 2 本（AC01）。実装の後は計 5 本が落ちる（AC03 (1)） (3) 行を足さない理由: repl.ts の :238 より後ろを引く «» は 18 行の 21 本（:239・:240・:247・:255・:257・:282・:290・:306・:321・:364・:365・:375・:376・:414・:425〔4 本〕・:441・:524・:540）、cli.ts の :374 より後ろは :377〜:395 に 18 本ある。ReplOptions の中の :282 と、その下の :290 も引かれている (4) 配送で改める原文の行: p3-cli-repl.json:1164 と p4-user-words.json:429 を «» で引く契約は 0 本（git grep）。:1164 の中の『  dmdata.jp との接続:』は 1 回だけ現れる (5) cli.test.ts を引く «» は :13・:77・:154・:237（2 本）・:253・:329・:428 で、file は 626 行。末尾に足しても動かない。repl.test.ts を引く «» は :182・:235 で、本契約は repl.test.ts を変えない (6) P4-USER-WORDS-003（draft/repl-tips の起草、この木には無い）が引く repl.ts の行は :44・:55・:239・:240・:246・:247 で、本契約が中身を変える 5 行と重ならない。どちらの契約も repl.ts の行を足さないので、互いの «» の行番号は動かない。重なるのは配送で改める p3-cli-repl.json:1164（003 は retry の started の字、本契約は status の見出し）と、meta.sha256 を取り直す p4-user-words.json（003 は :365、本契約は :429・:449）で、AC03 (5) で扱う",
+        "remaining": "AC03 の付け直しと原文の改訂"
+      }
+    ],
+    "operationContract": {
+      "ref": "P4-USER-WORDS-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。偽の dmdata かどうかは FLEQ_WS_URL を受けた起動か（cli.ts が FLEQ_WS_URL を受けた起動。host の origin=\"replay\" の起動のうち、fleq replay〔replay.mjs:116〕は FLEQ_WS_URL を使わず runRepl も呼ばないので含まない）で決め、operation:\"test\" や testMode と同じものとして扱わない（P3-REPLAY-WATCH-002 の operationContract）。設定ファイルの形と電文から来る字は変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-USER-WORDS-004",
+    "mode": "implementation",
+    "objective": "判断カード「端末に出る字を直すか（P4-USER-WORDS-001 のヘルツの総合レビュー）」の問い 1 の作者裁定 A（2026-12-08 07:51、ご主人「どちらもAでお願いします。」、カード :13）を当てる。偽の dmdata（npm run watch が手元に立てる、dmdata.jp の代わりの受信の相手。cli.ts が FLEQ_WS_URL を受けた起動）に繋いでいるときだけ、REPL の status の見出しの行を「  偽の dmdata（npm run watch）との接続:」にする。本物の dmdata.jp に繋ぐ起動の字（「  dmdata.jp との接続:」）と、ほかの行（状態・socketId・繋ぎ直しの試行・ミュート）は今のまま。A の字と直し方（カード :58・:60・:66）はリーベの起草の推奨で、作者はそれを選んだ（Q-UW4-SOURCE）。場面（カード :28〜:43）: 12 月 8 日 07:00 に作者が npm run watch を起こし、起動の行に「偽の dmdata（npm run watch）から受信を始めました。…」（cli.ts:371）と出る。07:01 に REPL で status を打つと、本物の dmdata.jp のときと同じ「  dmdata.jp との接続:」が出る。2026-11-03 に起動の行で直した「dmdata に繋がった」という読み違い（P3-REPLAY-WATCH-002 の Q-RW2-AUTHOR-POLISH）が、status の見出しにだけ残っている。直し方は P4-UW4-D-PASS（統合担当の決め A: REPL の起動の引数に任意の欄を 1 つ足し、cli.ts が :371 と同じ条件で渡す）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 足す仕組みは欄 1 つと関数の引数 1 つ。試験は T01（受入条件）・T02（契約の境界）の 2 本",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-user-words-004.json",
+      "reconstruction/contracts/p4-user-words.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p3-cli-repl.types.ts",
+      "reconstruction/contracts/p3-replay-watch-002.json",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/src/cli/cli.ts",
+      "reconstruction/cli/watch.mjs",
+      "reconstruction/test/cli/cli.test.ts",
+      "reconstruction/test/cli/repl.test.ts",
+      "reconstruction/tsconfig.json",
+      "reconstruction/vitest.config.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/cli/repl.ts（AC01 の分だけ: :237 の statusLines の引数、:238 の見出しの式、:273 の ReplOptions の host の行への欄 1 つと行末のコメント、:372 の status の呼び出し。どれも行の中の書き換えで、行を足さず消さない。545 行のまま。:239・:240・:241・:282・:287・:290 を含むほかの行は 1 byte も変えない）",
+      "reconstruction/src/cli/cli.ts（AC01 の分だけ: :374 の runRepl の呼び出しへの欄 1 つ。行の中の書き換えで、行を足さず消さない。412 行のまま。:371 を含むほかの行は 1 byte も変えない）",
+      "reconstruction/test/cli/cli.test.ts（P4-UW4-T01・T02 の describe を 1 つ、file の末尾に足すことだけ。既存の行は変えない）",
+      "統合担当だけ（AC03、配送の commit）: reconstruction/contracts/p4-user-words.json（:429 の書き足し、:449 の «» の付け直し、meta.sha256）、reconstruction/contracts/p3-cli-repl.json（:1164 の書き足し、meta.sha256）、reconstruction/contracts/p3-repl-closed.json（:224 の «» の付け直し、meta.sha256）、reconstruction/contracts/p3-terminal-output.json（:535 の «» の付け直し、meta.sha256）、reconstruction/contracts/p4-user-words-004.json（自身の «» の付け直し、meta.sha256）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-user-words-004.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B12"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-USER-WORDS-001",
+      "P3-CLI-REPL-001",
+      "P3-REPLAY-WATCH-002"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-cli-repl.types.ts#HostStatus"
+    ],
+    "publicFunctions": [
+      "口は変えない。HostStatus・HostCommandPort の型、host.ts、runRepl の戻りの形と export は変えない。runRepl の引数の型 ReplOptions（repl.ts の module の中の型で export していない）に任意の欄 fakeDmdata?: boolean を 1 つ足す。statusLines（module の中の関数）に boolean の引数を 1 つ足す。export・型・helper・定数を足さない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-35_01_02_240613_VXSE52"
+    ],
+    "sequenceIds": [
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（保存の形を変えない）"
+    ],
+    "nonPersistedFields": [
+      "なし"
+    ],
+    "outOfScope": [
+      "repl.ts:44 の help status の説明（「dmdata.jp との接続の状態、socketId、繋ぎ直しを試した回数と、…」）: 変えない。カード :66 の A は「ほかの行と、本物の dmdata.jp のときの行は今のまま」で、変わるのは status の出力の見出しの行だけ。偽の dmdata の起動でも help status はこの字のまま出る",
+      "status のほかの行（空行・状態・socketId・繋ぎ直しの試行・ミュート）の字・条件・順、本物の dmdata.jp の起動の見出し、cli.ts:371 の起動の行",
+      "host.ts（status()、:507 の終了時の標準エラーの行「終了時に dmdata.jp との接続を閉じられませんでした」）と p3-cli-repl.types.ts の HostStatus・HostCommandPort: 変えない（P4-UW4-D-PASS の統合担当の決め A）",
+      "端末の出力の起動画面・情報ディスプレイ・desktop の通知・reconstruction/cli/watch.mjs",
+      "判断カードの問い 2（作者裁定 A＝今のまま）と、カードの「問いにしなかったもの」の W0 の T7 の説明の文の直し（統合担当の別の作業）",
+      "P4-USER-WORDS-003（REPL の tips と retry の返事の字、draft/repl-tips の起草）の範囲",
+      "旧築（src/）と test/fixtures・manifest.json・sequences.json"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-UW4-AC01",
+        "requirement": "status の見出し（作者裁定 A、2026-12-08 07:51）: (1) 偽の dmdata の起動（cli.ts が FLEQ_WS_URL を空でない値で受け、replayWsFor が値を返して host が起きた起動。:371 の起動の行が出る起動と同じ）では、status（別名 stat）の出力の見出しの行（今「  dmdata.jp との接続:」が出る行）を「  偽の dmdata（npm run watch）との接続:」にする（頭の空白 2 つ、全角の括弧、末尾は半角のコロン。カード :58・:66 の A の字）。ほかの起動では「  dmdata.jp との接続:」のまま (2) ほかの行（見出しの前の空行・状態・socketId〔null なら出さない〕・繋ぎ直しの試行〔0 なら出さない〕・ミュート・末尾の空行）の字・条件・順は変えない (3) 渡し方（P4-UW4-D-PASS の統合担当の決め A）: repl.ts の ReplOptions に任意の欄 fakeDmdata?: boolean を足す（:273 の host の行の中。行末のコメントは「なぜ」と ID を日本語で）。cli.ts:374 の runRepl の呼び出しに fakeDmdata: Boolean(process.env.FLEQ_WS_URL) を足す（:371 と同じ条件。:374 は :371 と同じ else の中で host が起きた後なので、条件が真なら replayWsFor は値を返している〔:370 のコメント〕）。statusLines（:237）に boolean の引数を 1 つ足し、:238 の見出しの字をその値で選ぶ。:372 の呼び出しは options.fakeDmdata === true を渡す（:287 の分割代入の行は変えない）。欄が無いとき（試験の runRepl の呼び出し 8 か所）は本物の字 (4) 行の数: repl.ts は 545 行、cli.ts は 412 行のまま。行を足さず消さない。中身が変わる行は repl.ts の :237・:238・:273・:372 と cli.ts:374 の 5 行だけ（«» で引かれた repl.ts の :239・:240・:282・:290 ほか、cli.ts の :371・:377 ほかは 1 byte も変えない。Q-UW4-REFS (3)） (5) 足す仕組みは欄 1 つと引数 1 つ（無いと: REPL は接続先を見分けられず、偽の dmdata の起動でも status が「dmdata.jp との接続:」と出て、2026-11-03 に起動の行で直した「dmdata に繋がった」という読み違い〔Q-RW2-AUTHOR-POLISH〕が status にだけ残る）。export・型・helper・定数を足さない。HostStatus・HostCommandPort・host.ts は変えない (6) 計算量: status 1 回に boolean の分岐 1 つだけ",
+        "evidenceRefs": [
+          "reconstruction/src/cli/repl.ts:238 «901634167ac603bf»",
+          "reconstruction/src/cli/repl.ts:239 «6ccc3d427a205a17»",
+          "reconstruction/src/cli/repl.ts:240 «457f77decc26b4f0»",
+          "reconstruction/src/cli/repl.ts:241 «7571da9f7cad8bc3»",
+          "reconstruction/src/cli/repl.ts:44 «6aa945dc30b9993e»",
+          "reconstruction/src/cli/repl.ts:282 «4d1bbb0e22b25764»",
+          "reconstruction/src/cli/repl.ts:290 «45fbf9e03360dc13»",
+          "reconstruction/src/cli/cli.ts:371 «0b50b5e9f7bd9bbe»",
+          "reconstruction/src/cli/cli.ts:374 «de26f0a18cadc1cd»",
+          "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
+          "reconstruction/src/cli/cli.ts:404 «fba470feb1e011e8»",
+          "reconstruction/src/host/host.ts:395 «4302f01a45d8e2c9»",
+          "reconstruction/src/host/host.ts:653 «9531ba1e392e2c62»",
+          "reconstruction/cli/watch.mjs:323 «0ebaa593fb1ce9d7»",
+          "reconstruction/contracts/p3-cli-repl.types.ts:79 «52e15eb371fb548f»",
+          "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»"
+        ]
+      },
+      {
+        "id": "P4-UW4-AC02",
+        "requirement": "試験（最小テスト、2 本、新しい helper・fixture・file を足さない）: (1) reconstruction/test/cli/cli.test.ts の末尾に describe「P4-USER-WORDS-004 …」を 1 つ足し、it を 2 つ置く（T01・T02）。file の中の startCli（:366）・writeAt・mocks.readline・mocks.startP2Host を使う (2) FLEQ_WS_URL は vi.stubEnv で入れる（afterEach の vi.unstubAllEnvs が戻す）。設定の場所は settings.ts の configDirectory で XDG_CONFIG_HOME/fleq-next になり、beforeEach の tmp（os.tmpdir() の下の mkdtemp）を XDG_CONFIG_HOME にしているので、replayWsFor（cli.ts:402〜:409）の一時 directory の確かめを通る（writeAt が directory を作るので realpath も引ける）。FLEQ_WS_URL の起動は区分が無くても断らず（cli.ts:298）、resolved.classifications は [] になり（:304）、契約の一覧を取らない（:344）。外への通信はしない（startP2Host と exchange は mock） (3) 既存の it・期待・行は 1 字も変えず、末尾へ足すだけ（cli.test.ts を引く他の契約の «» は :428 までで動かない、Q-UW4-REFS (5)）。repl.test.ts は変えず、:235 の (d)（REPL を直接起こし、欄を渡さない呼び出しで「  dmdata.jp との接続:」）が変えずに通ること (4) 追加した試験の対応: T01 は受入条件（AC01 (1) の偽の dmdata の見出し）、T02 は契約の境界（AC01 (1) の本物の dmdata.jp の起動は今の字）",
+        "evidenceRefs": [
+          "reconstruction/test/cli/cli.test.ts:366 «d32054eadb700eeb»",
+          "reconstruction/test/cli/cli.test.ts:345 «4d0f0e3760f065c9»",
+          "reconstruction/test/cli/repl.test.ts:235 «2cef58f0941e9a3b»",
+          "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»"
+        ]
+      },
+      {
+        "id": "P4-UW4-AC03",
+        "requirement": "配送（統合担当、配送の commit で当てる。どの file も行を足さない）: (1) 実装の後に落ちる «» は、中身の変わる repl.ts:238・cli.ts:374 を引く 5 本: 他の契約の p4-user-words.json:449（repl.ts:238）・p3-repl-closed.json:224（cli.ts:374）・p3-terminal-output.json:535（cli.ts:374）の 3 本と、本契約の AC01 の repl.ts:238・cli.ts:374 の 2 本。check-contract は契約ごとに最初の assert で catch に移るので、FAIL の行は 4 契約の 4 行が正しい見え方。落ちる «» がこの 5 本だけなのは、各行の «» を自分で計算して確かめる。ほかの契約が落ちたら止めて報告する (2) この 5 本は行の中身が変わるので、reanchor-target.py（行の番号を付け直す道具で、中身の変わった行の «» は直せない）でなく手で、新しい行の中身の «»（行を trim した sha256 の先頭 16 桁）に替える。行の番号は :238・:374 のまま (3) 原文の改訂（行の中の書き足し）: (a) p3-cli-repl.json:1164（P3-CLI-AC14 の requirement の (3) status）の『  dmdata.jp との接続:』（この行に 1 回だけ現れる）の直後に「（偽の dmdata〔FLEQ_WS_URL〕の起動では『  偽の dmdata（npm run watch）との接続:』、P4-USER-WORDS-004）」を足す。理由: status の行を決めている条文はここで、書き足さないと偽の dmdata の起動の見出しが条文と食い違う (b) p4-user-words.json:429（P4-UW-AC04）の C8 の項の末尾（「 ／ C9（監査 §4」の直前）に「【偽の dmdata の起動の見出しは P4-USER-WORDS-004 で分けた】」を足す。理由: W0 の C8 を読む人が、見出しにもう 1 つの字があることを辿れるようにする（P4-USER-WORDS-003 の AC04 (1) が :365 に書き足すのと同じ形）。:1164 と :429 を «» で引く契約は 0 本（Q-UW4-REFS (4)、足す前に git grep で確かめ直す） (c) 改めない行と理由（どれも「dmdata.jp との接続」の字を含む）: p3-cli-repl.json:1340（P3-CLI-AC25 の (3) の status の説明と詳細の字。repl.ts:44 の help status の説明で、本契約の outOfScope）、p4-user-words.json:114・:119（P4-UW-D-SOCKETID-WORD の選択肢 A と ruling。分岐の記録なので変えない）、p4-user-words.json:497（P4-UW-AC08 の (7)、repl.test.ts:235 の期待。本契約はこの試験を変えず、本物の見出しの期待のまま正しい）、p3-diag-sink-retry.json:374（P3-DIAG-SINK-RETRY-001 の artifactRequirements の残存の項。host.ts:507 の終了時の標準エラーの行「終了時に dmdata.jp との接続を閉じられませんでした」の説明で、host.ts は本契約の outOfScope）。p3-repl-closed.json:224・p3-terminal-output.json:535 を «» で引く契約も 0 本（起草時の git grep） (4) meta.sha256 を取り直す契約: p4-user-words.json・p3-cli-repl.json・p3-repl-closed.json・p3-terminal-output.json・本契約の 5 つ (5) P4-USER-WORDS-003 との順: 003 も配送で p3-cli-repl.json:1164（retry の started の字）を行の中で改め、p4-user-words.json（:365）を改めて meta.sha256 を取り直す。repl.ts はどちらも行を足さないので、互いの «» の行番号は動かない（Q-UW4-REFS (6)）。後に配送する側は、前の配送の後の file で :1164 の書き足しを当て、p3-cli-repl.json・p4-user-words.json の meta.sha256 をもう一度取り直す。003 は本契約の dependsOnContractIds に入れない（この木に無いので check-contract が落ちる） (6) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-user-words.json",
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-repl-closed.json",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-UW4-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-UW4-AC01",
+          "P4-UW4-AC02"
+        ],
+        "behavior": "受入条件（AC01 (1)、作者裁定 A）。cli.test.ts の末尾の describe の 1 つ目の it。vi.stubEnv(\"FLEQ_WS_URL\", \"ws://127.0.0.1:1/\") の後、writeAt(join(tmp, \"fleq-next\"), { apiKey: \"k0\", appName: \"fleq-new-test\" })（FLEQ_WS_URL の起動は区分を要らない、cli.ts:298）、startCli() で起こし、mocks.readline!.line で \"status\" と \"quit\" を流す。result が 0、startP2Host の 1 回目の引数が { wsUrl: \"ws://127.0.0.1:1/\", origin: \"replay\" } を含み（偽の dmdata の起動の経路を通った確かめ）、stdout が \"\\n  偽の dmdata（npm run watch）との接続:\\n  状態: 接続中\\n  ミュート: なし\\n\\n\" を含み、\"dmdata.jp との接続\" を含まないこと（startCli の host の偽物は connected・socketId null・failedAttempts 0）。落とす実装: 直す前の製品（見出しが「  dmdata.jp との接続:」）と、REPL だけを直して cli.ts:374 が欄を渡さない実装"
+      },
+      {
+        "testId": "P4-UW4-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-UW4-AC01",
+          "P4-UW4-AC02"
+        ],
+        "behavior": "契約の境界（AC01 (1) の本物の dmdata.jp の起動）。同じ describe の 2 つ目の it。FLEQ_WS_URL を入れず、writeAt(join(tmp, \"fleq-next\"), { apiKey: \"k0\", appName: \"fleq-new-test\", classifications: [\"eew.forecast\"] })（:378 の既存の起動と同じ設定）、startCli() で起こし、\"status\" と \"quit\" を流す。result が 0、startP2Host の 1 回目の引数に wsUrl が無く、stdout が \"\\n  dmdata.jp との接続:\\n  状態: 接続中\\n  ミュート: なし\\n\\n\" を含み、\"偽の dmdata\" を含まないこと。落とす実装: cli.ts:374 で常に fakeDmdata: true を渡す実装や、FLEQ_WS_URL 以外の値から決める実装。repl.test.ts:235 の (d) は REPL を直接起こすので、cli.ts の渡し方を見ない（T02 が要る理由）。直す前の製品でも通る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型の検査と reconstruction/dist/ の生成（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査（欄を渡さない既存の runRepl の呼び出し 8 か所が型を通ること、足した describe）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（T01・T02 と、repl.test.ts の (d)〔本物の見出し〕・prompt.test.ts・prompt-repl.test.ts）。既存の期待は変えない。ほかの落ちは止めて報告する"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/cli/cli.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/cli/cli.test.ts",
+        "stage": "implementation",
+        "purpose": "cli.test.ts は環境変数・readline の偽物・stdout を module の範囲で共有するので、順を変えても通ること（T01 の FLEQ_WS_URL が後の it に残らない）。seed を成果物に書く"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture を変えない確かめ"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequences.json を変えない確かめ"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/",
+        "stage": "contract",
+        "purpose": "契約の形と «» の照合。実装の後は AC03 (1) の 5 本が落ちて 4 契約の FAIL になるのが正しい見え方。落ちる «» がこの 5 本だけなのは各行の «» を計算して確かめ、成果物に書く。付け直しは統合担当（AC03 (2)）。付け直した後は PASS のこと"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: 先に T01・T02 だけを足した木で試験を回し、T01 が今の見出し（「  dmdata.jp との接続:」）を含む stdout で落ち（Refusal・起動の失敗・startP2Host の引数で落ちるのではないこと）、T02 が通ることを確かめてから製品の 5 行を直す。違う落ち方なら止めて、試験名と actual・expected を添えて報告する",
+      "最小実装・最小テスト: 足す仕組みは ReplOptions の任意の欄 1 つと statusLines の引数 1 つ（無いと何が壊れるかは AC01 (5)）。試験は T01（受入条件）・T02（契約の境界）の 2 本で、新しい helper・fixture・file を足さない",
+      "行の数: repl.ts 545 行・cli.ts 412 行のまま、cli.test.ts は末尾に足した分だけ増える。直した後の wc -l と、git diff の hunk が repl.ts の :237・:238・:273・:372 と cli.ts:374 の 5 行だけであることを成果物に書く。足すコメントは「なぜ」と根拠の ID だけを日本語で、行番号を書かない",
+      "既存の試験の期待は変えない。変える要があれば、変える前に試験名・旧の期待・理由を報告して止める。試験は作者の設定に触れない（cli.test.ts の今の一時の置き場のまま）。外への通信はしない",
+      "残存として書く: 偽の dmdata の起動でも help status の説明（repl.ts:44）は「dmdata.jp との接続の状態、…」のまま出る（outOfScope、カード :66）。同じく help の retry の説明（repl.ts:55「dmdata.jp に繋ぎ直す」）も偽の dmdata の起動の help にそのまま出る（本契約の範囲の外。retry の字は P4-USER-WORDS-003 の範囲）",
+      "旧築（src/）と test/fixtures を変えない。変えないので旧築の build と test は要らない"
+    ],
+    "unresolvedQuestions": []
+  }
+}
