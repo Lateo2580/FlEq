@@ -197,19 +197,19 @@ function withoutAreas(items: readonly BriefingItem[], covered: (code: string) =>
   return removed ? kept : items;
 }
 
-// P3-C12-CAPACITY=A と P3-C12-EVICT-OPERATION: 257 件目は (1) retainUntil を過ぎた記録 (2) 記憶（replaced・aliased・cancelled）
+// P3-C12-CAPACITY=A と P3-C12-EVICT-OPERATION: 257 件目は (1) retainUntil を過ぎた記録 (2) 記憶（replaced・aliased・cancelled。見えている対応報のある aliased を除く）
 // (3) training/test の生きた記録 (4) normal の生きた記録、それぞれ ReportDateTime の古い順で退去する。受ける報が training/test なら
-// normal の記録は (1)〜(4) とも候補にせず、候補が無ければ null（受けた記録自身を退去する）。
-// ponytail: 満杯の 256 件の素朴な線形の走査（上限は CURRENT_LIMIT で、保持と decode の両方で効く。台帳 47 の例外）。
-// 第 1 段は受けた入力の根拠が verified のときだけ。保留の印のある記録は記憶の段に入る（P3-EF-AC03）。
+// normal の記録は (1)〜(4) とも候補にせず、候補が無ければ null（受けた記録自身を退去する）。第 1 段は受けた入力の根拠が verified のときだけ。保留の印のある記録は記憶の段に入る（P3-EF-AC03）。
+// 見えている対応報（第 1 段でないもの。2 つなら順の後の方）のある aliased の VPOA50 はその対応報の直前に置き、同じ対応報の直前の 2 件の間は元の順にする。隠れたまま先に押し出すと最後の対応報の取消で出せない（P4-UBE-D-ORDER・D-PLACE・D-GUARD・D-TIE、作者裁定 Q-UBV-EVICT）。
+// ponytail: 満杯の 256 件の素朴な線形の走査（上限は CURRENT_LIMIT で、保持と decode の両方で効く。台帳 47 の例外）。比べ 1 回の Map の引きは 8 回まで（P4-UBE-RES-01）。
 function evictOne(values: readonly BriefingCurrent[], now: number, incoming: Operation, verified: boolean): BriefingCurrent | null {
-  const live = (item: BriefingCurrent) => visible(item) || item.effective === "held";
-  const tier = (item: BriefingCurrent) => verified && item.retainUntil <= now ? 0 : !live(item) ? 1 : item.operation !== "normal" ? 2 : 3;
+  const live = (item: BriefingCurrent) => visible(item) || item.effective === "held", due = (item: BriefingCurrent) => verified && item.retainUntil <= now;
+  const tier = (item: BriefingCurrent) => due(item) ? 0 : !live(item) ? 1 : item.operation !== "normal" ? 2 : 3, plain = (a: BriefingCurrent, b: BriefingCurrent) => tier(a) - tier(b) || reportMs(a.source) - reportMs(b.source) || (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0), key = (item: BriefingCurrent) => item.effective !== "aliased" || due(item) ? item : [reportAt(values, item.operation, `K${item.series}`), reportAt(values, item.operation, item.series)].reduce<BriefingCurrent>((found, report) => report != null && report.value.effective === "active" && visible(report.value) && !due(report.value) && (found === item || plain(found, report.value) < 0) ? report.value : found, item);
   let worst: BriefingCurrent | null = null;
   for (const item of values) {
     if (item.operation === "normal" && incoming !== "normal") continue;
-    const order = worst == null ? -1 : tier(item) - tier(worst) || reportMs(item.source) - reportMs(worst.source)
-      || (item.subject < worst.subject ? -1 : item.subject > worst.subject ? 1 : 0);
+    const a = key(item), b = worst == null ? item : key(worst);
+    const order = worst == null ? -1 : plain(a, b) || Number(a === item) - Number(b === worst) || plain(item, worst);
     if (order < 0) worst = item;
   }
   return worst;

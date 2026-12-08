@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "20a0b499843c36506922b7ae454afc8662e44f401f6bfe91aa7d6967ccd6995e",
+    "sha256": "788f3a4dfad661047f33cb557d17f0fce3c559e78b0ac2665ef7384801abab82",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -433,7 +433,7 @@
           "reconstruction/contracts/p4-display-wire.types.ts:187 «abb161fd76dc56da»",
           "reconstruction/src/runtime/owner-runtime.ts:956 «2561aa24c0618971»",
           "reconstruction/contracts/p4-display-wire-tables.md:192 «920abe155d5d1222»",
-          "reconstruction/contracts/p4-display-capacity-tables.md:31 «c2ecb504d511d88a»",
+          "reconstruction/contracts/p4-display-capacity-tables.md:31 «bd16c64153444ea3»",
           "reconstruction/src/view-projector/display-wire.ts:30 «0479073916bf9c63»",
           "reconstruction/src/view-projector/display-wire.ts:871 «7bc2896cb98ff782»",
           "reconstruction/src/view-projector/display-wire.ts:875 «7febc089d1870408»"

@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "4e11b25760e9b9e59a071c0ad2d1969d63c8c1de",
-    "sha256": "c107e821619656e26bd905862372f93a3c30da4b5c079cdc3c6bad0d45775fff",
+    "sha256": "fc616bd022ecb4df3aeee21f11c12ffb749da3ff2ef22dff4fd56910e2b5310b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
     "decisionBranches": [
       {
@@ -257,12 +257,12 @@
       },
       {
         "id": "P3-RRC-AC05",
-        "requirement": "族の帳簿（取り直しの採用が、端末の待ちにある held の VPOA50 の subject に起こしうること。1 行ずつ閉じたか残存かを書く）: (a) 同じ subject の取消を U-B が記録に置けた → cancelled → 本契約で外す（AC01・AC03・AC04。U-B が前に容量で held の記録を退去していても、取消を置く時に他の記録を退去できれば同じ subject の cancelled の記録になり外れる、briefing-unit.ts の 505 行） (b) 同じ事象の VPBS50 で aliased（layout10 の残存 (9)） → P3-RRC-D-ALIAS=A で残す。端末は 60 秒で速報を出す。取り直しの VPBS50 は端末に出ない（P3-TO-D-ORIGIN）ので、外すとこの雨の行が端末に 1 つも出なくなる。起動の時のまとめ（P3-TO-D-DIGEST、output.ts の 643 行）は最初の 1 回だけで、繋ぎ直しの取り直しは載らない (c) 同じ VPOA50 の訂正・続報 → held のまま新しい版 → 残存: 端末は 60 秒で古い版の字を出す（取り直しの本文は terminal: null で端末に材料が無い、owner-host.ts の 193 行） (d) 候補の中で VPBS50 の alias の後に VPBS50 の取消 → 無音の released（briefing-unit.ts の 486 行） → 後の transition が勝つので外さない。端末は 60 秒で速報を出し、U-B の view にも released で出る (e) 候補の中の容量の退去で held の記録が消える → outcome に載らないので外さない。端末は 60 秒で出す（layout10 の残存 (3) と同じ） (f) 採用の前に U-B の期限で released → 外さない（AC04 (2)(4)） (g) 採用が端末の期限より後 → 端末は既に速報を出している。取り直しの取消は端末に出ない（P3-TO-D-ORIGIN）→ 残存: 端末に速報が出たまま取消の行が無い (h) 候補が採用に至らない（discarded・generationConflict・unsatisfied・停止の shutdownInput で候補を捨てる）→ live は held のまま → 外さない。U-B も 60 秒で解放する (i) 運用区分が違う同じ EventID の取消 → subject が違うので外さない（P3-TRE-T03 と同じ） (j) 訓練・試験の取消で、U-B が満杯で退去できる記録が無く、受けた取消自身を退去する（briefing-unit.ts の 441〜446 行、outcome の subjects が空）→ 集まらないので外さない → 残存: その訓練・試験の速報は 60 秒で端末に出る。live の同じ場面は P3-TERMINAL-RAIN-EVICT-001 が報の運用区分と EventID で外すが、取り直しの本文は端末に材料が無い（terminal: null）ので同じ突き合わせができない。直さない (k) 採用が端末の期限の直前の数 ms（owner が holdUntil の前に採用し、返信が端末の期限の後に届く）→ AC04 (2) の expire が先に出す → 残存: 取り消された速報が端末に出る（layout10 の残存 (8) と同じ幅）",
+        "requirement": "族の帳簿（取り直しの採用が、端末の待ちにある held の VPOA50 の subject に起こしうること。1 行ずつ閉じたか残存かを書く）: (a) 同じ subject の取消を U-B が記録に置けた → cancelled → 本契約で外す（AC01・AC03・AC04。U-B が前に容量で held の記録を退去していても、取消を置く時に他の記録を退去できれば同じ subject の cancelled の記録になり外れる、briefing-unit.ts の 505 行） (b) 同じ事象の VPBS50 で aliased（layout10 の残存 (9)） → P3-RRC-D-ALIAS=A で残す。端末は 60 秒で速報を出す。取り直しの VPBS50 は端末に出ない（P3-TO-D-ORIGIN）ので、外すとこの雨の行が端末に 1 つも出なくなる。起動の時のまとめ（P3-TO-D-DIGEST、output.ts の 643 行）は最初の 1 回だけで、繋ぎ直しの取り直しは載らない (c) 同じ VPOA50 の訂正・続報 → held のまま新しい版 → 残存: 端末は 60 秒で古い版の字を出す（取り直しの本文は terminal: null で端末に材料が無い、owner-host.ts の 193 行） (d) 候補の中で VPBS50 の alias の後に VPBS50 の取消 → 無音の released（briefing-unit.ts の 486 行）（対応報がもう 1 つ見えていれば aliased のままで U-B の view に出ない、P4-UB-VPOA50-CANCEL-001） → 後の transition が勝つので外さない。端末は 60 秒で速報を出し、U-B の view にも released で出る (e) 候補の中の容量の退去で held の記録が消える → outcome に載らないので外さない。端末は 60 秒で出す（layout10 の残存 (3) と同じ） (f) 採用の前に U-B の期限で released → 外さない（AC04 (2)(4)） (g) 採用が端末の期限より後 → 端末は既に速報を出している。取り直しの取消は端末に出ない（P3-TO-D-ORIGIN）→ 残存: 端末に速報が出たまま取消の行が無い (h) 候補が採用に至らない（discarded・generationConflict・unsatisfied・停止の shutdownInput で候補を捨てる）→ live は held のまま → 外さない。U-B も 60 秒で解放する (i) 運用区分が違う同じ EventID の取消 → subject が違うので外さない（P3-TRE-T03 と同じ） (j) 訓練・試験の取消で、U-B が満杯で退去できる記録が無く、受けた取消自身を退去する（briefing-unit.ts の 441〜446 行、outcome の subjects が空）→ 集まらないので外さない → 残存: その訓練・試験の速報は 60 秒で端末に出る。live の同じ場面は P3-TERMINAL-RAIN-EVICT-001 が報の運用区分と EventID で外すが、取り直しの本文は端末に材料が無い（terminal: null）ので同じ突き合わせができない。直さない (k) 採用が端末の期限の直前の数 ms（owner が holdUntil の前に採用し、返信が端末の期限の後に届く）→ AC04 (2) の expire が先に出す → 残存: 取り消された速報が端末に出る（layout10 の残存 (8) と同じ幅）",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:505 «0073439c5d20a32b»",
           "reconstruction/src/units/briefing/briefing-unit.ts:441 «1b80cb1e17fb6e55»",
           "reconstruction/src/units/briefing/briefing-unit.ts:478 «302ebec755e0209b»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:486 «6502c2b9a4974dd4»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:486 «3917287e7e7d1fa4»",
           "reconstruction/src/terminal/output.ts:643 «155e5fcdaf84094f»",
           "reconstruction/src/runtime/owner-host.ts:193 «23accdf9096d56f5»",
           "reconstruction/contracts/p3-terminal-layout10.json:490 «74d030f1179f3218»",
