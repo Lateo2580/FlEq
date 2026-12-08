@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "2834000b77cbf6f99e7f1343cb6799490a01fb39e8d8a6b6b95b54938f717bd8",
+    "sha256": "153224495aabb3a25224906e554dc8837a8f3bbf46e326c41d5918686e8c3fbc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -558,6 +558,18 @@
         "status": "起草案",
         "ruling": "未（起草案。統合担当が発注前点検で確定する。起草 2026-12-07 17:06、date）",
         "reason": "dot #19 の報告（agent-mailbox の requests/fleq/2026-12-07-e0-card-state-model-check-2/result/report.md、756b8221）§1 の反例 A（閉じた終端 → 新しい通常報 → 新しい終端を 1 回の公開に入れると印が外れない、16 列）と B（`(F43)|(UQ+,UQ-)` と `(UQ+,F43,UQ-)` で、公開の末尾の U-Q の記録だけで決めると閉じない）と §5 の 1・2。B は U-E が U-Q の報を受けない（p2-eew-unit.types.ts:138〜:147 の入力は receive・deadline・restore・intentUpdate・shutdown・unreadable）ので、U-Q で閉じる所を U-E で決めるには U-E の入力の型と保存を変えることになり allowedPaths の外。A は wire が既に受ける差分の列（display-wire.ts:816、U-E と U-Q が 1 つの列に並ぶ）を読むだけで、変える所は :816 の呼び出しと、allowedPaths の display-wire.ts の「:155〜:285 の EEW の射影と wire」に閉じる。C は N の解除を足しても B が直らない（報告 §1 B）。wire の差分には受理の区切りが載らないので、A は差分ごとに当て、受理の中は作る差分を消す差分より前に出す順（(m) の 7）で受理の区切りで当てた時と同じになる。r9 で dot のモデルの写しに A を差分ごとの規則として入れ、長さ 5 でまとめた公開と分けた公開の閉じた印・表示の対象の差が 0、全部を分けた公開では 230,383 列のどれも r8 と同じ結果（表 §9 の頭）。止める条文: P4-EEW-AC03 (4)(8)"
+      },
+      {
+        "id": "P4-EEW-D-R3-ON-CANCEL",
+        "kind": "統合担当",
+        "A": "右の列の最後の生きているカードが消えずに取消になった時は動かさない。次にどれかの鍵が消える・閉じる公開で R3 を当てる（表 §4.2 の今の字のまま）",
+        "B": "取消になった時にも R3 を当て、左の列の生きているカードをその公開で右の列へ移す",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-09 02:52）",
+        "ruling": "A（統合担当の決め 2026-12-09 02:52。判断カード 2026-12-07-E0-1a-後の裁定の照合.md の「残り」の問い〔:94〜:105〕の ★A。カードは「A は既にある作者の裁定の字に沿うので、統合担当の決めで閉じられる」と書く）",
+        "reason": "照合のカードの R3-7（図に無い場面）。場面: 09:00:00 右の列に C、左の列に D（どちらも生きている）。09:00:30 に C が取り消され、右の列は C の取消のカードだけになる。A では D は最長で C の取消のカードが消える 09:10:30 まで左の列に残る。B では D は 09:00:30 に右の列へ移る。A は spec:902（DS-EEWS-16）の「取消の瞬間にはどのカードも動かさない」（作者の裁定 2026-12-04 19:33 の問い 2 の ★〔統合担当の字〕）と合い、B はこれと食い違うので作者に聞くことになる。表 §4.2 は R3 を current が残らない鍵と閉じる鍵の最後の差分の所で当て、取消の鍵は current が残るので、A は今の字のままで規則を変えない。止める条文: P4-EEW-AC04 (1)"
       }
     ],
     "questionResolutions": [
@@ -577,10 +589,10 @@
       },
       {
         "id": "Q-EEW-LATER-RULINGS",
-        "status": "open",
-        "source": "2026-12-06 16:01・18:29・18:49 の作者の返事（見本のページの控え、repo の外）",
-        "closed": "R3・R4 だけを統合担当の読みとして使った（表 §0）",
-        "remaining": "unresolvedQuestions の Q-EEW-LATER-RULINGS（発注を止める条件）。spec r9 で照合の子が原文と照らしてから書く（表 §7 の 4・17）"
+        "status": "closed",
+        "source": "作者 2026-12-06 16:01「どちらも推奨でお願いします。」（16:00:49 に打ち 16:01:06 に届いた）・18:29「問1と2は推奨、問3は案イでお願いします。」「確かめについてはどちらも問題ありません。」（18:28:59）・18:49「すべて推奨でお願いします！」（会話の記録。照合は判断カード 2026-12-07-E0-1a-後の裁定の照合.md の作者の字の表 :26〜:31 と照合の表 :52〜:65）",
+        "closed": "統合担当が 2026-12-09 02:52 に当てた（r12）。R3 の「右の列の取消でないカードが 0 枚」と「取消のカードを上、移したカードをその下、合わせて 3 枚を越えるなら移さない」は、18:49 の問い 1 の ★ 案イ「入るときだけ、左の生きているカードを右の列へ移す」〔統合担当の字〕で裏付けた（照合のカードの R3-1・2・3・5）。R4 の取消のカードを両方の列で数えることは、16:01 の問い 1 の ★ 案ア「数える」〔統合担当の字〕で裏付けた（R4-1・2）。食い違いは 0。左の列の取消のカードが左に残ること（R3-6）、取消のカードが消えて合わせて 3 枚以下になった時に移すこと（R3-8）、R4 の最終報のカード（spec:195 の件数の読み、R4-3）、下ろした取消のカードも数えること（16:01 の字のとおりの読み、R4-4）は統合担当の読み。右の列の最後の生きているカードが消えずに取消になった時は R3 を当てない（P4-EEW-D-R3-ON-CANCEL、照合のカードの「残り」の ★A、統合担当の決め）。表 §0・§4.1 の R3・R4、AC04 (1) の字を改めた",
+        "remaining": "R3 の「（運用区分によらず）」（照合のカードの R3-4、18:49 の答えに無い）は P4-EEW-D-R5-FIRST（起草案）の扱いで、Q-EEW-INTEGRATOR-DRAFTS に残る。訓練・試験のカードを R4 の件数に数えるかは Q-EEW-TRAINING-COUNT（作者の答え待ち）、図の問いは Q-EEW-FIGURE-D12・Q-EEW-FIGURE-D17-D9-D18A のままで、本項では触っていない。spec r9 で表 §7 の 4・17 を書く"
       },
       {
         "id": "Q-EEW-0800-RULING",
@@ -898,18 +910,18 @@
           "reconstruction/src/view-projector/view-projector.ts:186 «e47f89dc4a97fef3»",
           "reconstruction/test/final-gate/oracle.test.ts:149 «a2c82f4934f3e9e0»",
           "reconstruction/contracts/p3-eew-restart-correction.json:35 «b2688be4e834573f»",
-          "reconstruction/contracts/p4-eew-display-tables.md:84 «bbc0f14bf0a012f4»",
-          "reconstruction/contracts/p4-eew-display-tables.md:88 «7f87d73826454100»",
-          "reconstruction/contracts/p4-eew-display-tables.md:62 «18d85eb4c1d52259»",
-          "reconstruction/contracts/p4-eew-display-tables.md:63 «a733012417074de8»",
-          "reconstruction/contracts/p4-eew-display-tables.md:65 «5ee867a798e9bb3d»",
-          "reconstruction/contracts/p4-eew-display-tables.md:249 «273ead33aa5adb05»",
-          "reconstruction/contracts/p4-eew-display-tables.md:250 «bfc57117b6f369ed»",
-          "reconstruction/contracts/p4-eew-display-tables.md:251 «1936512d708971bb»",
-          "reconstruction/contracts/p4-eew-display-tables.md:252 «eb4d654378bf6946»",
-          "reconstruction/contracts/p4-eew-display-tables.md:253 «61e5fee25fc3e991»",
-          "reconstruction/contracts/p4-eew-display-tables.md:257 «edca6f84a0e86202»",
-          "reconstruction/contracts/p4-eew-display-tables.md:258 «dd622ba28d4fa019»"
+          "reconstruction/contracts/p4-eew-display-tables.md:85 «bbc0f14bf0a012f4»",
+          "reconstruction/contracts/p4-eew-display-tables.md:89 «7f87d73826454100»",
+          "reconstruction/contracts/p4-eew-display-tables.md:63 «18d85eb4c1d52259»",
+          "reconstruction/contracts/p4-eew-display-tables.md:64 «a733012417074de8»",
+          "reconstruction/contracts/p4-eew-display-tables.md:66 «5ee867a798e9bb3d»",
+          "reconstruction/contracts/p4-eew-display-tables.md:250 «273ead33aa5adb05»",
+          "reconstruction/contracts/p4-eew-display-tables.md:251 «bfc57117b6f369ed»",
+          "reconstruction/contracts/p4-eew-display-tables.md:252 «1936512d708971bb»",
+          "reconstruction/contracts/p4-eew-display-tables.md:253 «eb4d654378bf6946»",
+          "reconstruction/contracts/p4-eew-display-tables.md:254 «61e5fee25fc3e991»",
+          "reconstruction/contracts/p4-eew-display-tables.md:258 «edca6f84a0e86202»",
+          "reconstruction/contracts/p4-eew-display-tables.md:259 «dd622ba28d4fa019»"
         ]
       },
       {
@@ -920,8 +932,8 @@
           "reconstruction/src/domains/eew/eew.ts:539 «b07146dba76c58e4»",
           "reconstruction/src/domains/eew/eew.ts:540 «533bdccc801402bd»",
           "reconstruction/contracts/p3-clock-check.json:66 «a9b67eeadaa6e427»",
-          "reconstruction/contracts/p4-eew-display-tables.md:74 «9f7338c074110da6»",
-          "reconstruction/contracts/p4-eew-display-tables.md:78 «bcd7bd2de16e0ecd»"
+          "reconstruction/contracts/p4-eew-display-tables.md:75 «9f7338c074110da6»",
+          "reconstruction/contracts/p4-eew-display-tables.md:79 «bcd7bd2de16e0ecd»"
         ]
       },
       {
@@ -948,17 +960,17 @@
           "reconstruction/src/view-projector/display-wire.ts:699 «0c5ba24c8c2220ce»",
           "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
           "reconstruction/src/units/eew/eew-unit.ts:338 «973323028dc564f5»",
-          "reconstruction/contracts/p4-eew-display-tables.md:129 «d05a81d6350c6878»",
-          "reconstruction/contracts/p4-eew-display-tables.md:66 «d84e9fab84a6a163»",
-          "reconstruction/contracts/p4-eew-display-tables.md:248 «f633f753a11b0cc1»",
-          "reconstruction/contracts/p4-eew-display-tables.md:254 «a8eddad3077ef26e»",
-          "reconstruction/contracts/p4-eew-display-tables.md:255 «87900fb8718a96a2»",
-          "reconstruction/contracts/p4-eew-display-tables.md:256 «299bfab0b4125170»"
+          "reconstruction/contracts/p4-eew-display-tables.md:130 «d05a81d6350c6878»",
+          "reconstruction/contracts/p4-eew-display-tables.md:67 «d84e9fab84a6a163»",
+          "reconstruction/contracts/p4-eew-display-tables.md:249 «f633f753a11b0cc1»",
+          "reconstruction/contracts/p4-eew-display-tables.md:255 «a8eddad3077ef26e»",
+          "reconstruction/contracts/p4-eew-display-tables.md:256 «87900fb8718a96a2»",
+          "reconstruction/contracts/p4-eew-display-tables.md:257 «299bfab0b4125170»"
         ]
       },
       {
         "id": "P4-EEW-AC04",
-        "requirement": "wire の段（表 §4.1）: (1) EewCardHeader に slot（{column: right | left, row: 0 | 1 | 2}）を足し、R1〜R3 で決める（新しいカードは右の列が 3 枚未満なら右、ほかは左の、一番下の空いた段。消えたら同じ列で詰める。右の列の取消でないカードが 0 枚になったら左の列の取消でないカードを移す、取消のカードと合わせて 3 枚を越えるなら移さない。R3 の「取消を除いて 0 枚」は統合担当の読みで、Q-EEW-LATER-RULINGS が閉じるまで着手しない） (2) 1 件・2 件・3 件以上の形は取消・最終報のカードを含む出ているカードの数で決める（R4。訓練・試験を数えるかは P4-EEW-D-TRAINING-COUNT） (3) 札の字は今の nextLetter のまま（R6） (4) 取消でない通常のカードが右の列に入るときは、右の列の取消でない訓練・試験のカードの前に入る（R5、07:06 の問い 7 の B）。右の列が 3 枚なら新しい通常のカードは左の列へ出て、訓練・試験のカードは右に残る（08:00 の問い 1 の A）。R5 は 7 件目・待ち・R3 の移しでも問い 6 の B より先に当て、取消のカードは R5 で動かさない（P4-EEW-D-R5-FIRST） (5) S0 の eewSlots と CARD_SOURCES は変えない（P4-EEW-D-SLOT-FIELD）",
+        "requirement": "wire の段（表 §4.1）: (1) EewCardHeader に slot（{column: right | left, row: 0 | 1 | 2}）を足し、R1〜R3 で決める（新しいカードは右の列が 3 枚未満なら右、ほかは左の、一番下の空いた段。消えたら同じ列で詰める。右の列の取消でないカードが 0 枚になったら左の列の取消でないカードを移す、取消のカードと合わせて 3 枚を越えるなら移さない。R3 の「取消を除いて 0 枚」は作者 2026-12-06 18:49 の問い 1 の ★ 案イで裏付けた〔Q-EEW-LATER-RULINGS、r12 で閉じた〕。R3 は鍵が消える・閉じる所で当て、右の列のカードが消えずに取消になった時には当てない〔P4-EEW-D-R3-ON-CANCEL〕） (2) 1 件・2 件・3 件以上の形は取消・最終報のカードを含む出ているカードの数で決める（R4。訓練・試験を数えるかは P4-EEW-D-TRAINING-COUNT） (3) 札の字は今の nextLetter のまま（R6） (4) 取消でない通常のカードが右の列に入るときは、右の列の取消でない訓練・試験のカードの前に入る（R5、07:06 の問い 7 の B）。右の列が 3 枚なら新しい通常のカードは左の列へ出て、訓練・試験のカードは右に残る（08:00 の問い 1 の A）。R5 は 7 件目・待ち・R3 の移しでも問い 6 の B より先に当て、取消のカードは R5 で動かさない（P4-EEW-D-R5-FIRST） (5) S0 の eewSlots と CARD_SOURCES は変えない（P4-EEW-D-SLOT-FIELD）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:195 «c089194bb97a7b36»",
           "docs/specs/reconstruction-display-design.md:196 «5186e7040dae37d6»",
@@ -966,10 +978,10 @@
           "docs/specs/reconstruction-display-design.md:890 «db0fd7495564f914»",
           "docs/specs/reconstruction-display-design.md:948 «285536813b5f4eab»",
           "reconstruction/src/view-projector/display-wire.ts:221 «6077c6f8ccbaa60c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:101 «d8991e29b7fbc39c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:103 «25dce90edf261012»",
-          "reconstruction/contracts/p4-eew-display-tables.md:68 «fdef4ecfb1a1f393»",
-          "reconstruction/contracts/p4-eew-display-tables.md:69 «b4a8ef45cf8bfaee»"
+          "reconstruction/contracts/p4-eew-display-tables.md:102 «d365439581b61e73»",
+          "reconstruction/contracts/p4-eew-display-tables.md:104 «25dce90edf261012»",
+          "reconstruction/contracts/p4-eew-display-tables.md:69 «fdef4ecfb1a1f393»",
+          "reconstruction/contracts/p4-eew-display-tables.md:70 «b4a8ef45cf8bfaee»"
         ]
       },
       {
@@ -985,13 +997,13 @@
           "reconstruction/src/view-projector/display-wire.ts:252 «5c05183b21bfde98»",
           "reconstruction/src/view-projector/display-wire.ts:283 «43a58559993bd148»",
           "reconstruction/contracts/p4-order-plan.md:259 «74b05ff8cc455741»",
-          "reconstruction/contracts/p4-eew-display-tables.md:115 «39edc5c17e01c134»",
-          "reconstruction/contracts/p4-eew-display-tables.md:116 «21ef7a29791574c1»",
-          "reconstruction/contracts/p4-eew-display-tables.md:127 «cfdcab99c0c45e2e»",
-          "reconstruction/contracts/p4-eew-display-tables.md:67 «6764e83d35a94aab»",
-          "reconstruction/contracts/p4-eew-display-tables.md:70 «143809adaf708535»",
-          "reconstruction/contracts/p4-eew-display-tables.md:71 «ce859867c8480057»",
-          "reconstruction/contracts/p4-eew-display-tables.md:72 «8f27fd31df444fab»"
+          "reconstruction/contracts/p4-eew-display-tables.md:116 «39edc5c17e01c134»",
+          "reconstruction/contracts/p4-eew-display-tables.md:117 «21ef7a29791574c1»",
+          "reconstruction/contracts/p4-eew-display-tables.md:128 «cfdcab99c0c45e2e»",
+          "reconstruction/contracts/p4-eew-display-tables.md:68 «6764e83d35a94aab»",
+          "reconstruction/contracts/p4-eew-display-tables.md:71 «143809adaf708535»",
+          "reconstruction/contracts/p4-eew-display-tables.md:72 «ce859867c8480057»",
+          "reconstruction/contracts/p4-eew-display-tables.md:73 «8f27fd31df444fab»"
         ]
       },
       {
@@ -1012,8 +1024,8 @@
           "AGENTS.md:24 «c1288cfa5b0d16dc»",
           "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:26 «2c223bbb66635b53»",
-          "reconstruction/contracts/p4-eew-display-tables.md:138 «de5a269480f3863c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:255 «87900fb8718a96a2»"
+          "reconstruction/contracts/p4-eew-display-tables.md:139 «de5a269480f3863c»",
+          "reconstruction/contracts/p4-eew-display-tables.md:256 «87900fb8718a96a2»"
         ]
       }
     ],
@@ -1208,7 +1220,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: meta.decisionBranches と unresolvedQuestions を読む。status が「起草案」の統合担当の分岐、「未決」の作者の分岐、unresolvedQuestions（Q-EEW-LATER-RULINGS・Q-EEW-TRAINING-COUNT・図の問い・Q-EEW-INTEGRATOR-DRAFTS）が残っていたら着手せず blocked で返す。baseOid が unassigned なら着手しない",
+      "最初の作業: meta.decisionBranches と unresolvedQuestions を読む。status が「起草案」の統合担当の分岐、「未決」の作者の分岐、unresolvedQuestions（Q-EEW-TRAINING-COUNT・図の問い・Q-EEW-INTEGRATOR-DRAFTS）が残っていたら着手せず blocked で返す。baseOid が unassigned なら着手しない",
       "最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く",
       "受信経路の計算量: AC07 の 3 項（入力の差分の数・異なる鍵の数・待ちの読みの数）を別々に、試験の出力か数え方の 1 行で書く",
       "check-contract の FAIL の一覧: 行を足した・字を変えた file を引く契約と行を全部書く（表 §6）。付け直しは統合担当",
@@ -1227,20 +1239,6 @@
         "requiredEvidence": [
           "P4-EEW-D-TRAINING-COUNT の作者の字",
           "B なら問い 8 の聞き直し"
-        ]
-      },
-      {
-        "id": "Q-EEW-LATER-RULINGS",
-        "owner": "integrator",
-        "blocks": [
-          "implementation",
-          "P4-EEW-AC04 (1) の R3",
-          "P4-EEW-AC04 (2) の R4"
-        ],
-        "resolveBy": "発注前点検の前",
-        "requiredEvidence": [
-          "2026-12-06 16:01・18:29・18:49 の作者の返事の原文（見本のページの控え）と R3・R4 の字を、照合の子が 1 行ずつ照らした結果",
-          "R3 の「右の列の取消でないカードが 0 枚」を、06:32 の字「右の列が空になったときだけ」（spec:196 の「右の列のカードが 0 枚」）の統合担当の読みとして作者の答えで裏付けるか、spec r9 で改める原文（表 §7 の 4）に名指すか"
         ]
       },
       {
