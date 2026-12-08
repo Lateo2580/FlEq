@@ -16,7 +16,7 @@ import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, LOCAL_BULLETINS_CARDS_M
 import { deliveryGrowth } from "../../notification-delivery/delivery-growth"; import { bounded, count, finite, isText, list, operationOf, record } from "../codec-base";
 import {
   BOUNDS, FAMILY_OF, HEAT_LIMIT, JST, HEAT_RETAIN, HEAT_TARGET_WINDOW, LAYER_SET, LIMITS, TORNADO_DEFAULT_VALID, TORNADO_LIMIT, TORNADO_RETAIN,
-  TRANSIENT_LIMIT, TRANSIENT_RETAIN, TRANSIENT_TYPES, VISIBLE_TRANSIENT, dateEnd, parseLocalBulletins, validEventId, validKeyTitle,
+  TRANSIENT_LIMIT, TRANSIENT_RETAIN, TRANSIENT_TYPES, VISIBLE_TRANSIENT, dateEnd, parseLocalBulletins, tornadoKeyTitle, validEventId, validKeyTitle,
   validOffice, validSeries,
 } from "../../domains/local-bulletins/local-bulletins";
 import type { HeatCandidate, LocalBulletinsCandidate, TornadoCandidate, TransientCandidate, TransientHeadType } from "../../domains/local-bulletins/local-bulletins";
@@ -409,7 +409,7 @@ function receiveWith<T extends Rec, C extends LocalBulletinsCandidate>(lane: Lan
     step: { ...idle(kept), decisions: [{ subject, operation, decision: "unchanged", reason }], diagnostics } });
   const warn = (missing: boolean): DiagnosticDetails => ({ level: "WARN", component: "localBulletins", inputId: candidate.source.inputId, unit: "U-M",
     reason: missing ? "requiredStructureMissing" : "localBulletinsRevisionConflict" });
-  const pairLate = existing != null && samePair(candidate, existing.source);
+  const pairLate = existing != null && samePair(candidate, existing.source) && (!("title" in existing) || existing.title === candidate.title);
   if (pairLate && candidate.headType !== "VPHW51") return unchanged("stale");
   // P3-EF-AC07 (5): 同じ報の対の後着は、記憶を見える状態に戻さず通知も作らない（保留の印のある記録は事実だけ置き換え、印を保つ）。
   if (pairLate && existing.effective !== "active" && built.record.effective === "active") return unchanged("stale");
@@ -795,7 +795,7 @@ function tornadoRecord(row: Fields, base: Base, parts: Extract<SubjectParts, { s
   const start = reportMs(base.source);
   // activeUntil は ReportDateTime ＜ activeUntil ≦ retainUntil（ValidDateTime は保存しないので範囲、P3-C13-TORNADO-EXPIRY.common）。
   if (row.effective !== "active" || text == null || areas == null || typeof row.sighted !== "boolean" || !finite(row.activeUntil)
-    || row.activeUntil <= start || row.activeUntil > start + TORNADO_RETAIN || text.title !== parts.title || text.editorialOffice !== parts.office) return null;
+    || row.activeUntil <= start || row.activeUntil > start + TORNADO_RETAIN || text.title !== parts.title && tornadoKeyTitle(text.title) !== parts.title || text.editorialOffice !== parts.office) return null;
   const active = tornadoActive(base, text, row.activeUntil, row.sighted, areas);
   return row.expiryPending === true ? { ...active, expiryPending: true } : active;
 }

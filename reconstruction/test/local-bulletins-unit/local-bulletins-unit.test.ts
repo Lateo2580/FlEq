@@ -152,7 +152,7 @@ describe("P3-UNIT-M-001 U-M reducer", () => {
     expect(back.decisions[0]).toMatchObject({ decision: "changed" });
     const renamed = send(send(emptyState(), N50).state, N50, compose(headTitle("長崎県気象防災速報（竜巻注意）"), at("2013-07-26T09:40:00+09:00"),
       replaceTag("ValidDateTime", "2013-07-26T11:30:00+09:00")));
-    expect(renamed.state.tornado.map((item) => item.subject)).toEqual([NAGASAKI, "normal/tornado/長崎地方気象台/長崎県気象防災速報（竜巻注意）"]);
+    expect(renamed.state.tornado.map((item) => item.subject)).toEqual([NAGASAKI, "normal/tornado/長崎地方気象台/長崎県気象防災速報"]);
     expect(tick(renamed.state, ms("2013-07-26T10:30:00+09:00")).state.tornado.map((item) => item.effective)).toEqual(["expired", "active"]);
     // 気象庁本庁の伊豆諸島の 3 つの Title は別の記録、同じ官署の別の府県予報区の題名も別の記録。
     let island = emptyState();
@@ -1090,4 +1090,46 @@ describe("P4-QUAKE-COMMENTARY-TEXT-001: the body of the earthquake commentary in
     expect(recount.intents.length).toBeGreaterThan(0);
     expect(recount.outcomes[0]).toMatchObject({ subjects: [{ changedFields: ["body"] }] });
   });
+});
+
+// P3-LOCAL-TORNADO-KEY-001 の受入（T01）。
+it("P3-LTK-T01 acceptance / P3-LTK-AC01・AC02: the tornado key drops the trailing （竜巻注意）/（竜巻目撃） once, the visible pair keeps the same title, old saved keys read back", () => {
+  const KEY = "normal/tornado/気象庁本庁/東京都気象防災速報", WATCH = "東京都気象防災速報（竜巻注意）", SEEN = "東京都気象防災速報（竜巻目撃）";
+  const head = (title: string, report: string, valid: string, serialNo: string) =>
+    compose(headTitle(title), retime(`2014-02-12T${report}:00+09:00`), serial(serialNo), replaceTag("ValidDateTime", `2014-02-12T${valid}:00+09:00`));
+  const controlAt = (state: LocalBulletinsUnitState) => ms(recordOf(state, KEY)?.source.controlDateTimeRaw ?? "");
+  // (a) 目撃 13:19 の後の注意 13:35 は同じ記録を置き換える。
+  const seen = send(emptyState(), T51, head(SEEN, "13:19", "14:30", "1"));
+  const watch = send(seen.state, T50, head(WATCH, "13:35", "14:45", "2"));
+  expect([watch.state.tornado.length, toLocalBulletinsView(watch.state).tornado.length]).toEqual([1, 1]);
+  expect(watch.state.tornado[0]).toMatchObject({ subject: KEY, effective: "active", sighted: false, title: WATCH });
+  // (b) 解除は題の末尾にかかわらずその記録を ended にする。
+  for (const title of [WATCH, SEEN]) {
+    const released = send(watch.state, "synthetic_VPHW50_tokyo_release", compose(headTitle(title), retime("2014-02-12T13:50:00+09:00"), serial("3")));
+    expect([released.state.tornado.map((item) => item.effective), toLocalBulletinsView(released.state).tornado.length]).toEqual([["ended"], 0]);
+  }
+  // (c) 保存の往復で subject と title が同じ。
+  const saved = localBulletinsUnitCodec.encode(watch.state);
+  const decoded = localBulletinsUnitCodec.decode(JSON.parse(JSON.stringify(saved)) as JsonValue);
+  expect(decoded.kind === "restored" ? decoded.state.tornado.map((item) => [item.subject, "title" in item ? item.title : null]) : decoded.kind).toEqual([[KEY, WATCH]]);
+  // (f) 本契約より前の鍵（末尾つき）の active の行も読める。
+  const row = saved.tornado[0], OLD = `${KEY}（竜巻注意）`;
+  expect(localBulletinsUnitCodec.decode(JSON.parse(JSON.stringify({ ...saved, tornado: [{ ...row, subject: OLD, source: { ...row.source, subject: OLD } }] }))).kind).toBe("restored");
+  // (d)(g) 途中の括弧は残し、末尾は 1 回だけ除く。(e) 除くと空になる題は identityInvalid で state の参照は変わらない。
+  const subjectOf = (title: string) => send(emptyState(), T50, headTitle(title)).state.tornado[0]?.subject;
+  expect([subjectOf("東京都（伊豆諸島）気象防災速報（竜巻注意）"), subjectOf(`${SEEN}（竜巻注意）`)])
+    .toEqual(["normal/tornado/気象庁本庁/東京都（伊豆諸島）気象防災速報", `${KEY}（竜巻目撃）`]);
+  const empty = send(watch.state, T50, headTitle("（竜巻注意）"));
+  expect(reasonOf(empty)).toBe("identityInvalid");
+  expect(empty.state).toBe(watch.state);
+  // (h) 見える記録の対は同じ題に限る: 題の違う同じ版の 51（Control/DateTime 13:19）と続く解除（13:20）は stale。
+  const first50 = send(emptyState(), T50, compose(head(WATCH, "13:19", "14:45", "1"), control("2014-02-12T13:21:00+09:00")));
+  const late51 = send(first50.state, T51, compose(head(SEEN, "13:19", "14:30", "1"), control("2014-02-12T13:19:00+09:00")));
+  const lateRelease = send(late51.state, "synthetic_VPHW50_tokyo_release", compose(headTitle(WATCH), retime("2014-02-12T13:20:00+09:00"), serial("2")));
+  expect([reasonOf(late51), reasonOf(lateRelease)]).toEqual(["stale", "stale"]);
+  expect([recordOf(lateRelease.state, KEY), controlAt(lateRelease.state)]).toMatchObject([{ effective: "active", title: WATCH }, ms("2014-02-12T13:21:00+09:00")]);
+  // 対にならない題の違う 51 は版の比べで決まる（Control/DateTime 13:22 は新しい版）。
+  const newer51 = send(first50.state, T51, compose(head(SEEN, "13:19", "14:30", "1"), control("2014-02-12T13:22:00+09:00")));
+  expect([recordOf(newer51.state, KEY), controlAt(newer51.state), pendingOf(newer51.state, KEY).map((item) => item.transition)])
+    .toMatchObject([{ effective: "active", sighted: true }, ms("2014-02-12T13:22:00+09:00"), ["updated", "updated"]]);
 });

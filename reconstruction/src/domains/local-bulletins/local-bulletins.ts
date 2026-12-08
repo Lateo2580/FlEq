@@ -35,7 +35,7 @@ const TORNADO_LAYERS: ReadonlyMap<string, TornadoAreaLayer> = new Map([["竜巻�
   ["竜巻注意情報（一次細分区域等）", "primary"], ["竜巻注意情報（市町村等をまとめた地域等）", "municipalityGroup"],
   ["竜巻注意情報（市町村等）", "municipality"], ["竜巻注意情報（目撃情報あり）", "sighting"]]);
 const LAYER_SET: readonly TornadoAreaLayer[] = ["announcement", "primary", "municipalityGroup", "municipality", "sighting"];
-const SIGHTED_MARK = "【目撃情報あり】";
+const SIGHTED_MARK = "【目撃情報あり】"; const tornadoKeyTitle = (title: string): string => title.replace(/（竜巻(?:注意|目撃)）$/, ""); // 竜巻の鍵の題（P3-LTK-AC01 (1)、末尾を 1 回だけ除く）。parser と codec が同じ規則で鍵を作るため 1 つに置く
 
 const validOffice = (value: string): boolean => value.length <= BOUNDS.office && validName(value);
 // 系列は weatherExplanation の 6 型が EventID の全体（枝番の報は単独の情報、P4-UM-BRANCH-001）、ほかの transient が EventID の最初の「_」より前（P3-C13-TRANSIENT-FAMILIES=A）。
@@ -124,7 +124,7 @@ function parseLocalBulletins(material: DecodedMaterial): ParseResult {
       || keyTitle.state === "invalid" || keyTitle.state === "ok" && !validKeyTitle(keyTitle.value)
       || transientType === "VPAW51" && (targetArea.length !== 1 || targetCode.state === "invalid" || targetCode.state === "ok" && !validCode(targetCode.value)))
       return reject("identityInvalid");
-    if (tornadoType != null && office.state === "ok" && keyTitle.state === "ok") subject = `${operation}/tornado/${office.value}/${keyTitle.value}`;
+    if (tornadoType != null && office.state === "ok" && keyTitle.state === "ok") { const key = tornadoKeyTitle(keyTitle.value); if (key === "") return reject("identityInvalid"); subject = `${operation}/tornado/${office.value}/${key}`; }
     else if (targetCode.state === "ok" && keyTitle.state === "ok") subject = `${operation}/VPAW51/${targetCode.value}/${keyTitle.value}`;
   } else {
     if (eventId.state === "missing") return reject("identityMissing");
@@ -390,7 +390,7 @@ function parseLocalBulletins(material: DecodedMaterial): ParseResult {
 
 export {
   BOUNDS, FAMILY_OF, HEAT_LIMIT, HEAT_RETAIN, HEAT_TARGET_WINDOW, HOUR, JST, LAYER_SET, LIMITS, TORNADO_DEFAULT_VALID, TORNADO_LIMIT, TORNADO_RETAIN,
-  TRANSIENT_LIMIT, TRANSIENT_RETAIN, TRANSIENT_TYPES, VISIBLE_TRANSIENT, dateEnd, parseLocalBulletins, validEventId, validKeyTitle,
+  TRANSIENT_LIMIT, TRANSIENT_RETAIN, TRANSIENT_TYPES, VISIBLE_TRANSIENT, dateEnd, parseLocalBulletins, tornadoKeyTitle, validEventId, validKeyTitle,
   validOffice, validSeries,
 };
 export type { HeatCandidate, LocalBulletinsCandidate, TornadoCandidate, TransientCandidate, TransientHeadType };
