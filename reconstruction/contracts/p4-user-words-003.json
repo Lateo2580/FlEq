@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "31c3d91cd29f4519d11535f0486900939e520141ac2258f4eed470d166fafcaf",
+    "sha256": "a173536377b2df4174b262da428a2faed8b7492326021a7071d0e0836174f7ea",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -54,7 +54,7 @@
   "contract": {
     "contractId": "P4-USER-WORDS-003",
     "mode": "implementation",
-    "objective": "作者裁定 2026-11-21（07:45・07:51、判断カード「P4 Wave0 の作者の問い」の 3-1 の語の表、W0＝P4-USER-WORDS-001 が status の字を「socketId」「繋ぎ直しの試行」にした）と食い違って残った、待機中の tips の command の 2 本と retry の返事の字を、行の中で直す。場面: 待機の tip が「status で接続状態やソケットID、再接続試行回数を確認できます」と案内する（tips-data.ts:13）が、実際の status は「socketId: 77」「繋ぎ直しの試行: #2」と出す（repl.ts:239・:240）。retry を打つと「再接続を試行中...」（repl.ts:246）と返るが、同じ段落の他の返事は「繋ぎ直す」（:247）で、3-1 の語の表（繋ぎ直す／接続し直す＝繋ぎ直す、接続番号→socketId〔作者裁定で改まった〕）に合わない。W0 の outOfScope は tips-data.ts を「監査も本契約も見ていない」と外し、repl.ts:246 は W0 の AC04 の C7・C8・C10・C21・C22 の表に無かった。拾い方: repl.ts と tips-data.ts の command の 2 分野を 3-1 の 8 行の語（処理できない・読めない・表示できない／情報・報・電文／保持・記録・保存／量・件数・容量／繋ぎ直す・接続し直す／受信区分・区分／接続番号・socketId・SocketID／旧版の fleq・今までの fleq）で読み、語が外れる字は 3 つ（tips-data.ts:13 の 2 語、:23、repl.ts:246）。作者の裁定から一意に出るのは語だけなので、言い回しは分岐 P4-UW3-D-WORDING、「電文」の tip 1 本は P4-UW3-D-SUMMARY-TIP に出す（2026-12-08 07:12 に作者が両方 B と裁定した。:27 の「電文の定期要約」も「情報の定期要約」に直す）。直し方は字の literal を行の中で書き換えるだけで、出す条件・色・行の数は変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みは足さない。試験は T01・T02 の 2 本（どちらも regression）",
+    "objective": "作者裁定 2026-11-21（07:45・07:51、判断カード「P4 Wave0 の作者の問い」の 3-1 の語の表、W0＝P4-USER-WORDS-001 が status の字を「socketId」「繋ぎ直しの試行」にした）と食い違って残った、待機中の tips の command の 3 本と retry の返事の字（製品の 4 行）を、行の中で直す。場面: 待機の tip が「status で接続状態やソケットID、再接続試行回数を確認できます」と案内する（tips-data.ts:13）が、実際の status は「socketId: 77」「繋ぎ直しの試行: #2」と出す（repl.ts:239・:240）。retry を打つと「再接続を試行中...」（repl.ts:246）と返るが、同じ段落の他の返事は「繋ぎ直す」（:247）で、3-1 の語の表（繋ぎ直す／接続し直す＝繋ぎ直す、接続番号→socketId〔作者裁定で改まった〕）に合わない。W0 の outOfScope は tips-data.ts を「監査も本契約も見ていない」と外し、repl.ts:246 は W0 の AC04 の C7・C8・C10・C21・C22 の表に無かった。拾い方: repl.ts と tips-data.ts の command の 2 分野を 3-1 の 8 行の語（処理できない・読めない・表示できない／情報・報・電文／保持・記録・保存／量・件数・容量／繋ぎ直す・接続し直す／受信区分・区分／接続番号・socketId・SocketID／旧版の fleq・今までの fleq）で読み、語が外れる字は tips-data.ts:13（2 語）・:23・repl.ts:246 の 3 行で、これに文の中の「電文」の :27 を足した 4 行（tips の 3 本と retry の返事）を直す。作者の裁定から一意に出るのは語だけなので、言い回しは分岐 P4-UW3-D-WORDING、「電文」の tip 1 本は P4-UW3-D-SUMMARY-TIP に出す（2026-12-08 07:12 に作者が両方 B と裁定した。:27 の「電文の定期要約」も「情報の定期要約」に直す）。直し方は字の literal を行の中で書き換えるだけで、出す条件・色・行の数は変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みは足さない。試験は T01・T02 の 2 本（どちらも regression）",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -73,7 +73,7 @@
       "reconstruction/src/cli/repl.ts（AC02 の分だけ: :246 の行の中の字。行を足さず消さない。545 行のまま）",
       "reconstruction/test/terminal/tips.test.ts（P4-UW3-T01 の describe を 1 つ、file の末尾に足すことだけ）",
       "reconstruction/test/cli/repl.test.ts（P4-UW3-T02 の describe を 1 つ、file の末尾に足すことだけ）",
-      "統合担当だけ（AC04、配送の commit）: reconstruction/contracts/p4-user-words.json（outOfScope の 1 項の末尾の書き足しと meta.sha256）"
+      "統合担当だけ（AC04、配送の commit）: reconstruction/contracts/p4-user-words.json（outOfScope の 1 項の末尾の書き足しと meta.sha256）、reconstruction/contracts/p3-cli-repl.json（:1164 の行の中の started の字と meta.sha256）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -169,7 +169,7 @@
       },
       {
         "id": "P4-UW3-AC04",
-        "requirement": "配送の後（統合担当、配送の commit で当てる。行を足さない）: (1) 原文の改訂: reconstruction/contracts/p4-user-words.json の outOfScope の「tips-data.ts（2,238 本の tip）・eew-log.ts のログの file の字…」の項（:365）の末尾に「【tips-data.ts の status・retry・summary の 3 本と repl.ts の retry の返事は P4-USER-WORDS-003 で直した】」を足し、meta.sha256 を取り直す。その行（:365）を引く «» は他の契約に 0 件のこと（足す前に `git grep` で確かめる） (2) 分岐 2 本の作者裁定 B・B（2026-12-08 07:12）は ruling・status と AC01・AC02・T01・T02 の字へ当て済み。配送では当て直さない (3) 実装で本契約自身の «» が落ちる（check-contract は実装の後は FAIL が正しい形で、落ちるのは本契約の AC01 の tips-data.ts:13・:23・:27、AC02 の repl.ts:246 の 4 本と、(1) の書き足しで落ちる AC04 の p4-user-words.json:365 の 1 本の計 5 本だけ。ほかの契約が落ちたら止めて報告する） (4) この 5 本を、字を直した後の行の中身で付け直す（anchor は行を strip した sha256 の先頭 16 桁）。行番号は変わらない。付け直したら本契約の meta.sha256 を取り直す (5) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
+        "requirement": "配送の後（統合担当、配送の commit で当てる。行を足さない）: (1) 原文の改訂: reconstruction/contracts/p4-user-words.json の outOfScope の「tips-data.ts（2,238 本の tip）・eew-log.ts のログの file の字…」の項（:365）の末尾に「【tips-data.ts の status・retry・summary の 3 本と repl.ts の retry の返事は P4-USER-WORDS-003 で直した】」を足し、meta.sha256 を取り直す。その行（:365）を引く «» は他の契約に 0 件のこと（足す前に `git grep` で確かめる）。あわせて reconstruction/contracts/p3-cli-repl.json の :1164（P3-CLI-AC14 の requirement の (8)）の retry の started の字『  再接続を試行中...』を、行の中で『  繋ぎ直しを試行中...』に替え、p3-cli-repl.json の meta.sha256 を取り直す（:1164 を «» で引く契約は 0 件、2026-12-08 に git grep で確かめた。同じ字の :288 は decisionBranches の記録なので変えない〔W0 の P4-UW-AC09、p4-user-words.json:519 の決まり〕） (2) 分岐 2 本の作者裁定 B・B（2026-12-08 07:12）は ruling・status と AC01・AC02・T01・T02 の字へ当て済み。配送では当て直さない (3) 実装で本契約自身の «» が落ちる（check-contract は契約ごとに最初の assert で catch に移るので、実装の後の本契約の FAIL は 1 行が正しい見え方。落ちる «» が直した行の分〔本契約の AC01 の tips-data.ts:13・:23・:27、AC02 の repl.ts:246 の 4 本と、(1) の書き足しで落ちる AC04 の p4-user-words.json:365 の 1 本の計 5 本〕だけなのは、各行の «» を自分で計算して確かめる。ほかの契約が落ちたら止めて報告する） (4) この 5 本を、字を直した後の行の中身で付け直す（anchor は行を strip した sha256 の先頭 16 桁）。行番号は変わらない。付け直したら本契約の meta.sha256 を取り直す (5) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-user-words.json:365 «b7579aa7c1e7acc9»",
           "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»"
@@ -256,7 +256,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/",
         "stage": "contract",
-        "purpose": "契約の形と «» の照合。実装で字を変えた後は本契約自身の «» 4 本（AC01 の :13・:23・:27、AC02 の :246）が落ちて FAIL になるのが正しい（AC04 (3)）。落ちる行がこの 4 本だけであることを成果物に書く。付け直しは統合担当（AC04 (4)）。付け直した後は PASS のこと"
+        "purpose": "契約の形と «» の照合。実装で字を変えた後は本契約自身の «» 4 本（AC01 の :13・:23・:27、AC02 の :246）が落ちて FAIL になるのが正しい（AC04 (3)）。check-contract は契約ごとに最初の assert で catch に移るので、本契約の FAIL は 1 行が正しい見え方。落ちる «» がこの 4 本だけなのは、各行の «» を自分で計算して確かめ、成果物に書く。付け直しは統合担当（AC04 (4)）。付け直した後は PASS のこと"
       }
     ],
     "artifactRequirements": [
