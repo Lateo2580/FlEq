@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "4527a182f56e099b4a5f3e944384f23c25752292b7089fb673c18ae14e1fdf49",
+    "sha256": "952590583d62ec9446f72ce1c740a01397bc8d22cb6982abf9c013b9d316d281",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -568,7 +568,7 @@
         "recommended": "A",
         "provisional": "A",
         "status": "起草案",
-        "ruling": "起草案（2026-12-09 夜の走行、判断カード 2026-12-07-E0-1a-後の裁定の照合.md の ★A）",
+        "ruling": "起草案（2026-12-09 03:00（12-08 夜からの走行）、判断カード 2026-12-07-E0-1a-後の裁定の照合.md の ★A）",
         "reason": "照合のカードの R3-7（図に無い場面）。場面: 09:00:00 右の列に C、左の列に D（どちらも生きている）。09:00:30 に C が取り消され、右の列は C の取消のカードだけになる。A では D は最長で C の取消のカードが消える 09:10:30 まで左の列に残る。B では D は 09:00:30 に右の列へ移る。A は spec:902（DS-EEWS-16）の「取消の瞬間にはどのカードも動かさない」（作者の裁定 2026-12-04 19:33 の問い 2 の ★〔統合担当の字〕）と合い、B はこれと食い違うので作者に聞くことになる。表 §4.2 は R3 を current が残らない鍵と閉じる鍵の最後の差分の所で当て、取消の鍵は current が残るので、A は今の字のままで規則を変えない。止める条文: P4-EEW-AC04 (1)"
       }
     ],
@@ -978,7 +978,7 @@
           "docs/specs/reconstruction-display-design.md:890 «db0fd7495564f914»",
           "docs/specs/reconstruction-display-design.md:948 «285536813b5f4eab»",
           "reconstruction/src/view-projector/display-wire.ts:221 «6077c6f8ccbaa60c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:102 «d365439581b61e73»",
+          "reconstruction/contracts/p4-eew-display-tables.md:102 «11aa941e18af8926»",
           "reconstruction/contracts/p4-eew-display-tables.md:104 «25dce90edf261012»",
           "reconstruction/contracts/p4-eew-display-tables.md:69 «fdef4ecfb1a1f393»",
           "reconstruction/contracts/p4-eew-display-tables.md:70 «b4a8ef45cf8bfaee»"
