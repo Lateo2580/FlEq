@@ -423,10 +423,10 @@ async function runE6(): Promise<Readonly<{ snapshot: DisplayWireSnapshot; input:
       const running = host;
       await attempt(async () => { const outcome = await stopHost(running, stopEnd); if (outcome != null) throw outcome.error; });
     }
-    // 起動か停止が済まなかったときは、owner の thread の終わり（host.ts の endOwners、終了段の closeWorker と同じ terminate の promise）を待ってから
-    // 時計と保存先を放す。待てなければ放す前に失敗として残す。endOwners は期限を読まない。
+    // 起動を始めたら、owner の thread の終わり（host.ts の endOwners、終了段の closeWorker と同じ terminate の promise）を待ってから時計と保存先を放す。
+    // 停止が成功で返っても待つ（host.ts の stop は endOwners を期限と競わせ、期限が先なら owner の終了前に返る）。待てなければ放す前に失敗として残す。
     const root = roots.root;
-    if (host == null ? starting != null : errors.length > 0) {
+    if (starting != null) {
       await attempt(() => {
         const closeWorker = root?.["shutdownHooks"].closeWorker;
         if (closeWorker == null) throw new Error("E6: the owner threads cannot be reached to end them");
