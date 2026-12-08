@@ -180,10 +180,10 @@ function reportAt(values: readonly BriefingCurrent[], operation: Operation, even
   }
   return null;
 }
-const counterpartOf = (values: readonly BriefingCurrent[], operation: Operation, eventId: string) =>
-  reportAt(values, operation, `K${eventId}`) ?? reportAt(values, operation, eventId);
-const aliasOf = (values: readonly BriefingCurrent[], operation: Operation, eventId: string) =>
-  (eventId.startsWith("K") ? recordAt(values, `${operation}/VPOA50/${eventId.slice(1)}`) : null) ?? recordAt(values, `${operation}/VPOA50/${eventId}`);
+const counterpartOf = (values: readonly BriefingCurrent[], operation: Operation, eventId: string, skip: readonly (string | undefined)[] = []) => // P4-UBV-D-CANCEL=B: 見えている active の対応報だけ。skip は同じ受理で外れる subject
+  [reportAt(values, operation, `K${eventId}`), reportAt(values, operation, eventId)].find((found) => found != null && found.value.effective === "active" && visible(found.value) && !skip.includes(found.value.subject)) ?? null;
+const aliasOf = (values: readonly BriefingCurrent[], operation: Operation, eventId: string) => // P4-UBV-D-ALIASES=A: K を除いた ID と EventID の全体の最大 2 件
+  [...eventId.startsWith("K") ? [recordAt(values, `${operation}/VPOA50/${eventId.slice(1)}`)] : [], recordAt(values, `${operation}/VPOA50/${eventId}`)].filter((found) => found != null);
 // 予測の item から covered な区域を除き、区域が 0 になった item を除く（P3-C12-REPLACE.common）。
 function withoutAreas(items: readonly BriefingItem[], covered: (code: string) => boolean): readonly BriefingItem[] {
   let removed = false;
@@ -473,17 +473,17 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
       if (items.length === 0) withdrawn.add(target.subject);
       edits.set(at, items.length === 0 ? memoryOf(baseOf(target), "VPBS50", "replaced") : activeOf(baseOf(target), textOf(target), items, target.observations));
     }
-    const alias = aliasOf(values, operation, candidate.eventId);
-    if (alias != null && (alias.value.effective === "held" || alias.value.effective === "released" && visible(alias.value))) {
+    for (const alias of aliasOf(values, operation, candidate.eventId))
+    if (alias.value.effective === "held" || alias.value.effective === "released" && visible(alias.value)) {
       edits.set(alias.at, recordRainOf(baseOf(alias.value), textOf(alias.value), alias.value.areas, "aliased"));
       withdrawn.add(alias.value.subject);
     }
   }
   if (candidate.cancelled && candidate.headType === "VPBS50") {
-    // 対応報の取消で aliased の VPOA50 を無音で released にし、retainUntil を 2 時間へ付け替える。過ぎていれば除かず期限切れの形にする
-    // （P3-EF-AC09 (2) の例外、AC05 (5)。記憶の期限も過ぎていれば verified で回収する）。
-    const alias = aliasOf(values, operation, candidate.eventId);
-    if (alias?.value.effective === "aliased") {
+    // 対応報の取消で、結び付く見えている対応報が他に残らない aliased の VPOA50 を無音で released にし、retainUntil を 2 時間へ付け替える（P4-UBV-D-CANCEL=B）。
+    // 過ぎていれば除かず期限切れの形にする（P3-EF-AC09 (2) の例外、AC05 (5)。記憶の期限も過ぎていれば verified で回収する）。
+    for (const alias of aliasOf(values, operation, candidate.eventId))
+    if (alias.value.effective === "aliased" && counterpartOf(values, operation, alias.value.series, [subject, from?.value.subject]) == null) {
       const released = recordRainOf(baseOf(alias.value), textOf(alias.value), alias.value.areas, "released");
       const late = released.retainUntil <= now && visible(released) ? lapsed(released, basis) : released;
       edits.set(alias.at, basis === "verified" && late.retainUntil <= now ? null : late);
