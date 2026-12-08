@@ -1,0 +1,420 @@
+{
+  "meta": {
+    "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
+    "sha256": "5c8ad3389c17128e3bdee6a4294198d21de0f00fed9382291fcf6e8d6502131e",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-DC2-D-RACE",
+        "kind": "統合担当",
+        "A": "振る舞いを変えない。D-HOLD-DETAIL=A の字「次の公開の版で開ける」に「次の公開から owner の照合まで、対象の項目の版が変わらないとき」の条件を足す。その間に同じ項目の続報が owner に入ると、取り直しも 409 versionChanged（応答の revision は続報の版）で、続報の公開（最大 1 秒後）の版で開ける。試験で固める（T01）",
+        "B": "詳細の経路を変える（取り直しの要求で保留を先に公開する、または版の違う要求に owner の今の項目を返す）。画面の詳細の見え方が変わるので、選ぶなら作者に聞いて別の契約にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-DC2-BASEOID",
+        "reason": "使い捨ての試験（2026-12-07、272c6374 の木、Q-DC2-SOURCES (2)）で、続報を挟むと取り直しも 409、続報の公開の後の取り直しは 200 だった。続報は 1 秒の保留の後に公開されるので、開けない間は「その項目の最後の続報から 1 秒以内」で、D-HOLD-DETAIL の reason の待ちの形（次の公開を待つ）と同じ。画面は versionChanged で詳細の status を refetch にするだけで、自動で取り直しを繰り返さない（client.ts:54・:55）。B は D-HOLD-DETAIL の B と同じ口を足し、続報が続く間は結局同じ待ちになる"
+      },
+      {
+        "id": "P4-DC2-D-COUNT",
+        "kind": "統合担当",
+        "A": "E6 の 9 分野の件数は、unit の受理と保持の上限の内で取る（実の日に出た件数に限らない。E4・E5 が件数を B0 のカードの上限と津波の件数の上限まで取り、各件を実の電文の写しで組むのと同じ読み）。各件は repo の fixture の写しで、subject の鍵（EventID）だけを替えて receiveOwner の受理を通す。U-B は VPBS50 の系列 256（briefing-unit.ts の CURRENT_LIMIT、上限いっぱい）、U-R は VXKO50 の河川の EventID 120（上限 512 の内。U-B を要約にした後も全体が 1 MiB を越え、要約が 2 分野になる量）、U-W は E3 の 3 通の日",
+        "B": "件数は量った実の日（表 §2.2）の範囲に限る。このとき合法な入力では要約の前に 1 MiB を越えない（M5 の 9 分野の和の最大 758,477〔P4-QUAKE-COMMENTARY-TEXT-001 の Q-QCT-CAPACITY-M5 の量り直し。表 §2.2 の 756,023 は c7bdd8dd の木の値〕＋ 合法な固定部 142,899 ＝ 901,376）ので、E6 は人工の入力のまま「容量の境界の試験」と名を替え、通常合法最大の行から外す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-DC2-BASEOID",
+        "reason": "P4-DC-D-E13A-DEF=A は「気象庁のコード表と実の電文が出しうる最大」で数え、作り物の字（escape の最悪・受理上限いっぱいの字）を外す。件数の上限は書いていない。今の E4・E5 は件数を unit の上限（カード 6・津波 3 EventID）まで取り、各件を実の電文の写しで組んでいるので、A はその読みを 9 分野に当てる。A の入力で要約の前の全体が 1 MiB を越え、要約が U-B・U-R の 2 つで止まることは使い捨ての試験で確かめた（Q-DC2-SOURCES (3)）。A の組では B の順で U-B と U-R（指定河川洪水予報）が要約になり、洪水の区域の一覧と塗りが画面へ送る snapshot から外れる。判断カード 2026-11-22-P4-B1-容量の要約の順 の前提（U-F だけが要約になり洪水の一覧と塗りは残る、上限いっぱいと重なったときだけ越える）と違うので、作者に見せる（判断カード 2026-12-07-容量の要約が洪水にも及ぶ、Q-DC2-FLOOD）。製品は変えないので kind は統合担当のまま。B は E6 が「通常合法最大で要約が B の順で止まる」を確かめられなくなり、要約の順を試すのは人工の入力だけになる"
+      },
+      {
+        "id": "P4-DC2-D-OLD-E6",
+        "kind": "統合担当",
+        "A": "人工の入力の E6（カードの区域 2,000〜9,000、U-W の見出し、590 字の通知）は合法な入力の E6 に置き換え、部品の cardOf・digestOf・head と通知の 590 字の文を消す",
+        "B": "人工の入力の E6 も「容量の境界の試験」として残す（it を 1 つ足す）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-DC2-BASEOID",
+        "reason": "AGENTS.md の最小テスト（1 つの振る舞いに 1 テスト）。要約の順と止まる所（display-wire.ts の :871〜:880 の繰り返し）は、合法な入力の E6 でも U-B・U-R の 2 分野を要約にし、65,536 を越えた U-W を full に残す形で同じ分岐を通る（Q-DC2-SOURCES (3)）。型の上限での 1 MiB の保証は P4-DW-AC04 と表 §2.1 の算術が持つ"
+      },
+      {
+        "id": "P4-DC2-D-E6-SCOPE",
+        "kind": "作者",
+        "question": "E6（P4-DC2-AC02）が守るのは「要約の順と閾値」だけか、「最後の snapshot の全体が製品の 1 つの時点の状態」か。レビューで何を P2 と数えるかがこれで決まる。製品の配線から採る形（P4-DC2-AC06）は作者裁定 A（Q-DC2-ROUND5）で決まっていて、この分岐は形ではなく、試験の側に何が残ってよいかを決める",
+        "A": "順と閾値だけ。AC02 (4) の期待（要約の前に 1,048,576 を越える・B の順で [briefing, flood] で止まる・U-W は full・全体 ≦ 1,048,576・E4・E5・長周期が欠けない）が、部品ごとに受理か上限の内で組んだ入力で成り立てばよい。部品が製品の同じ時点に並ぶかは P3。AC06 は進めるが、配線で採れない部品は上限の内で手で組み、理由を書けば残してよい",
+        "B": "製品の 1 時点。最後の snapshot は composition root が自分で射影したもので、試験が渡してよいのは製品の外の境界から入る物（dmdata の WS の電文と受信の時刻、dmdata の一覧と本文の答え、通知の OS の側の結果、時計）と host の役の呼び出し（AC06 (4)）だけ。それ以外を試験が組んだら P2。配線で採れない部品が出たら、手で組まずに blocked で統合担当へ返す",
+        "recommended": "B",
+        "provisional": "B",
+        "status": "確定（作者裁定 B、2026-12-08 21:28）",
+        "blocks": "P4-DC2-AC06 の実装の発注前点検（閉じた、Q-DC2-ROUND6）",
+        "ifNotChosen": "推奨の B が選ばれたので使わない。選ばれなかった A の場面（4 巡の P2 を P3 に数え直す、AC06 で採れない部品を手で組んで残す）の字は d178cc63 の木のこの欄にある",
+        "reason": "原文: (1) 001 の P4-DC-D-E13A-DEF の A（p4-display-capacity.json:24）は「manifest に運用区分の混在と他分野との同時最大（保護 3 分野・通知・共通部の上界）を入れる」で、「同時」の字がある (2) 001 の AC06 (1)（p4-display-capacity.json:389）の E6 は「保護 3 分野・通知・共通部は E13a の最大で組む」で、期待は全体 ≦ 1,048,576・要約は B の順で止まる・E4・E5 の期待集合が欠けない (3) 本契約の AC02 (4) の期待は順と閾値と集合だけで、AC02 (7) は「手で組んだ部品と組み方は 4 つで、残す理由は次のとおり」と手で組んだ部品を理由つきで認めている。本契約の今の字は A の読み、001 の E13a の「同時最大」は B の読みで、2 つの字が分かれている。B を推す理由（統合担当の案）: (a) 要約の順と止まる所は 001 の P4-DC-T01（display-capacity.test.ts の :65〜:80。作者裁定 P4-DC-D-SUMMARY-ORDER=B、手で組んだカードの入力）が照らしている。E6 が P4-DC-T01 に足すのは「製品が実際に出しうる状態でも 1 MiB を越え、B の順で止まる」ことで、A ではそれが残らない (b) 4 巡のレビューの P2 は全部この族で、A にすると 4 巡の指摘を後から P3 に数え直す (c) 作者裁定 A は製品の配線から採る形を選んでいて、B はその形の終わりの条件（試験の側に残してよい物）を字にする",
+        "ruling": "作者裁定 B（2026-12-08 21:28、作者の字「DC2 E6について、Bでお願いします。」）。B の中身は統合担当が示した選択肢の字で、作者の字ではない。Q-DC2-ROUND6"
+      },
+      {
+        "id": "P4-DC2-D-LIST-ENTRY",
+        "kind": "統合担当",
+        "question": "digest と進み具合の元の一覧の答えを、製品の一覧の入口（recovery.ts の headOf、:61〜:84）に通すか",
+        "A": "通す。dmdata の一覧の答え（GET /v2/telegram の JSON。items に id・url・receivedTime・format xml・xmlReport の head と control・head の type と test）を試験が組み、node:https を偽にして（6 巡目の改め。5 巡目の字は「src/host/dmdata-rest の exchange だけを vi.mock で替えて」）、本物の host の起動の辿り（host.ts:564 の walkList）と root の 2 回目の辿り（host.ts:565 の io.walk、その回の plan）に製品の exchange・listTelegramPage・headOf を通させる。5 巡目の字の続き（試験が walkList を流して attachRecovery の listed と showRecoveryDigest に渡す）は、6 巡目では host が自分で呼ぶ（P4-DC2-AC06 (1)）。id は BODY_ID（recovery.ts:38）を満たし、本文を流す型の url は BODY_URL ＋ id（:79）。4 巡目の P2 3 の U-T-0（:79 で refused になる id）はこの形では digest に入らない",
+        "B": "通さない。UnitWalkResult の heads を試験が直に組み（recovery-projection.test.ts:87 の形）、id と url を :38・:79 を満たす字にする。入口の確かめは試験の字の約束で、製品のコードは通らない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-08 21:39。P4-DC2-D-E6-SCOPE=B から決まる）",
+        "ruling": "A（統合担当の決め、2026-12-08 21:39）。作者裁定 P4-DC2-D-E6-SCOPE=B は、試験が製品の外の境界から入る物のほかを組むことを P2 にするので、UnitWalkResult を試験が直に組む B は SCOPE=B と両立しない（ヘルツ 5 巡目の P2 5）。作者の字は SCOPE の「Bでお願いします。」だけで、LIST-ENTRY を A にするのは統合担当の読み。Q-DC2-ROUND6",
+        "reason": "B は 4 巡目の P2 3 の「一覧の入口で拒否される」を字で避けるだけで、入口のほかの条件（:73 の id・type・test、:78 の title と Control の status、:89〜:90 の濾し）を通るかは確かめない。A で試験の物になるのは exchange（dmdata の HTTP）の答えだけで、残りは製品の walkList・listTelegramPage・headOf を通る。6 巡目（Q-DC2-ROUND6）で E6 は本物の host を流す形にしたので、一覧の要求の間隔（recovery.ts:260、前の要求の終わりから 500 ms）と本文の間隔（:293、7.5 秒）は製品の lane が仮想の時計の上で数える。偽の timer の下で進むかは AC06 (0) で確かめる。前もって流した辿りの結果を渡す形はとらない（ヘルツ 5 巡目の P2 1。辿りと接続・受信が同じ時計に並ばない）"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-DC2-SOURCES",
+        "status": "closed",
+        "source": "起草（2026-12-07、272c6374 の木、branch draft/cap-detail）。ヘルツの総合レビュー 組 D（~/dev/fleq-vault-archive/2026-12-07-night-hertz-overall/review-d.md、thread 01a250ad-d423）、P4-DISPLAY-CAPACITY-001 の decisionBranches と AC04・AC06、表 §0・§2・§4.4・§8、display-capacity-sse.test.ts・display-capacity-manifest.test.ts の全文、composition-root.ts の :1885〜:1905、owner-runtime.ts の :490〜:512・:755〜:770・:985〜:1000、http-sse.ts の :150〜:170・:255〜:275・:395〜:425、checkpoint.ts の :685〜:742、recovery.ts の :20〜:25・:492〜:520、view-projector.ts の :39〜:55・:671〜:712・:815〜:850、display-wire.ts の :864〜:880、briefing-unit.ts の :25〜:40・:175〜:180、flood-unit.ts の :34、client.ts の :30〜:57。使い捨ての試験 2 本（worktree の未追跡の file、確かめた後に消した）",
+        "closed": "(1) D-HOLD-DETAIL は kind 統合担当、ruling は「A（統合担当の決め 2026-11-22。起草案のまま）」で、作者の字は無い（p4-display-capacity.json:55〜:64）。条件を足しても作者の裁定の字を越えない (2) 続報の競合（review-d の 1）: VPBS50（82_01_01_260324）で A を公開し、続報 B（Serial 3、10 分後、見出しの字を替える）を保留から flushWire で公開した後、続報 C（Serial 4、さらに 10 分後）を mailbox に入れ（pump しない）、B の版で requestDetail すると、sendDetail が先に pump して C を owner へ送り、入力の後に詳細を送るので（composition-root.ts:1901）、答えは 409 versionChanged で revision は C の版。flushWire で C を公開した後、C の版の取り直しは 200。C を入れない対照は 200。composition-root.ts:1901 の「this.pump(); if (this.inFlightInputs.has(head.place) ||」を外した実装では、この列は 200 で落ち（使い捨ての試験 rc 1）、既存の display-capacity-sse.test.ts は (a) を含め通る（3 回流して 2 回 rc 0・11 本 Pass。1 回目は P4-DCF-T02 が 1 本落ちて rc 1、同じ実装の 2・3 回目と元の実装の 2 回は通ったので、DCF-T02 の揺れと読む。DCF-T02 は詳細の経路を通らない） (3) 合法な入力の量（使い捨ての試験、receiveOwner を通し projectDisplayWire で量った）: U-B は VPBS50 の EventID の系列の部だけを替えた 1・2・64・256・300 通で 2,469・4,035・101,129・401,803・401,803（257 通目からは保持しない）。U-R は VXKO50 の EventID を替えた 1・40・120 通で 7,901・281,176・841,738。共通部は digest 無しで 4,340、12 unit × 3 件の見出し（題 20 字・見出し 85 字）を 16,384 byte まで入れた digest（34 件・16,245 byte）で 20,573。通知 64 件（文は製品の「気象時系列情報を確認できません」、source の office は「石垣島地方気象台」）で 30,593。U-B 256 と U-R 120 と通知・digest を 1 回で射影すると、要約の前の全体 1,304,817、要約は briefing の 1 つで、全体 903,952。AC02 の組み方を 1 回で流した（manifest の試験の写しの E6 を置き換え、保護 3 分野は今の E4・E5・quakeAtShape、U-B 256・U-R 120・U-W は E3 の 3 通を receive で受けて displayChanges を渡し、digest は buildDigest に 12 unit × 4 件の見出し〔題と見出しは 82_01_01_260324_VPBS50 の字〕を渡して作り、previous は 1 step 目の state）: 要約の前の全体 1,626,799、要約は flood と briefing、weatherCurrent は full で 235,408、全体 385,125、共通部 20,040（digest 15,707）、通知 30,465。B の順の数え直し・長周期 2 件・E4・E5 の期待は通った（vitest rc 0）。digest は、12 unit × 4・8 件を buildDigest に渡すと、fixture の字によって件数の上限で止まる組と byte の上限で止まる組がある: 82_01_01_260324_VPBS50 の字（題 18 字・見出し 73 字）は 36 件・15,887 byte、repo の fixture で見出しが最も長い 19_04_01_140425_VPHW51（題 9 字・見出し 165 字）は 36 件・16,247 byte で、どちらも unit ごとの 3 件の上限で止まる。1 件が fixture の中で最大の 44_03_01_200731_VFVO51（題 40 字、1 件 367 byte）は 30 件・16,231 byte で 16,384 byte の上限で止まる（再確認のレビューが量った）。digest が大きくなるのは VPHW51 の組で、型の上限 16,384 との差は 137 byte 以内。保護 3 分野は今の木の旧 E6 の量った値（U-E 17,910・U-T 26,450・U-Q 47,373、計 91,733。2026-12-07 に 1caf015f の木で流した。001 の closed の U-Q 37,497 は 001 の配送の時の記録で、P4-UQ-QUAKE-ROWS-001 の後に増えた）で合法。合法な固定部は 91,733 ＋ 通知 30,593 ＋ 共通部 20,573 ＝ 142,899（r0 の組で量った値。AC02 (3) の組では digest が約 540 byte 増える。配送で量り直す） (4) 今の E6 の入力が受信でも復元でも作れないこと: カードの areas は U-Y の断った報にだけ付き（owner-runtime.ts の :501〜:504）、1 枚 384 件・24,576 byte まで（:765、checkpoint.ts:691）、復元は U-Y の unreadable のカード以外の areas を断る（checkpoint.ts:737）。digest は unit ごとに見出し 3 件・全体 16,384 byte まで（recovery.ts の :24・:25）。通知の文は製品の固定の字（view-projector.ts の :47・:50、16 字まで）で、590 字の文は作れない（通知は review-d に無い。同じ族として本契約で直す） (5) 画面: versionChanged の答えは詳細の status を refetch にするだけで、自動の取り直しは無い（client.ts:54・:55）。status の refetch を描く所は src/display に 0 件（frame.ts:124 は unsupported と failed だけ）。本契約の外 (6) 行を引く «»: display-capacity-sse.test.ts を引く他の契約の «» は 0（272c6374 の木。発注前点検の木では 1 本、Q-DC2-BASEOID (5)）。display-capacity-manifest.test.ts は p4-uw-area-kind.json:314 の 1 本（:254、E3 の it の行）。本契約が改める p4-display-capacity.json の :57・:63・:352・:389 と表の :13・:128・:185 を引く他の契約の «» は 0（引かれているのは表の :28・:29・:31・:64・:65・:181 と json の :487）。改めは行の中の書き換えで、行は動かない (7) 洪水が要約になる河川の数（2026-12-07 夜、ffc742ae の木、使い捨ての試験）: VXKO50 の写しの EventID を、指定河川洪水予報の解説資料の別紙（~/research/fleq-jma-premises/sources/manual/指定河川洪水予報（氾濫警報・注意報）_解説資料_別紙.txt。予報区域コードは国管理 214・都道府県管理 124 で計 338、2026-10-09・2026-09-08 時点）の予報区域コードに替えて 1 河川ずつ受けた。1 河川あたり 7,007 byte（この fixture は実の電文の最大で、実の報はこれより小さい）。保護 3 分野は E4・E5・quakeAtShape、U-W は E3 の日（full、235,408）、digest は VPHW51 の字 12 unit × 4 件、通知 64 件の組で、U-R は 94 河川（659,554 byte、要約の前の全体 1,043,404）で full、95 河川（666,561、全体 1,050,411）で要約になる（全体 384,777）。U-W は full のまま。M5 の日のほかの分野のままの組は M5 の採取物が Mac mini にあり流していない。導いた値: 06-26 07:40:59 の 9 分野の和 758,477・U-F 190,126・U-M 173,859（Q-QCT-CAPACITY-M5 の closed (3)(5) の値から引き算で導いた）、固定部 10,814（表 §2.2 の全体の最大 766,837 − 9 分野の和の最大 756,023。c7bdd8dd の木の 2 つの最大の引き算で、同じ公開の値とは確かめていない）、要約の包み 938（r0 の組の E6 の実走で要約になった U-B の包みの byte。U-R の包みは 929。表 §2.1 の上界 3,882 で数えると、U-F と U-M の包みが 5,888 byte 大きくなり、境目は 1 河川ほど下がる）で、U-L がそのとき 65,536 以下なら U-R に 92 河川を足した所、74,415 なら 103 河川を足した所で U-R が要約になる（1 河川 7,007 byte のとき）。repo の実の VXKO50 を 1 通ずつ受けた 1 件の byte（空の包み 874 との差）は 16_01〜16_07（2022・2021 の形）の 8 通（16_02_02 を含む）で 827・2,252・2,696・2,706・2,840・2,856・2,857・2,885（中央 2,773）、16_10〜16_12（2026-03 の形）で 2,935・5,082・5,695・7,027、16_14 は 0（表示に残らない報）。1 件 2,773 なら、上の U-W の組の境目は 240 河川、M5 の組は 232〜258 河川を足した所。2026-03 の形の 4 通の平均 5,185 なら U-W の組は 129 河川。同時に出た河川の数の実績は未確認。Q-QCT-CAPACITY-M5 の量り直しで、9 分野の和の最大の増え 2,454（756,023 → 758,477）は U-M の最大の増え（172,453 → 174,907）と同じ。W1 06-26（通常の電文だけ）の U-R 49,306 は量り直していない（量り直したのは M5 だけ）",
+        "remaining": "なし",
+        "reason": "契約に読んでいないコードを書かないための出どころの記録"
+      },
+      {"id": "Q-DC2-FLOOD", "status": "closed", "source": "作者の問い（判断カード 2026-12-07-容量の要約が洪水にも及ぶ.md。A・B の字は統合担当が書いた選択肢で、作者の字ではない）", "closed": "作者裁定B（2026-12-08 07:53、作者が AskUserQuestion で「B 見直しの契約 (推奨)」を選んだ。判断カードの 13 行と同じ）。配送の AC03 (2)(c) で表 §0 に「要約の順か上限は別の契約で見直す」を足し、見直しの契約を起こす。本契約の実装と試験は止めない（製品は変えず、試験は今の規則を確かめる）", "remaining": "見直しの契約の起草（今の報の大きさと、過去に同時に出た予報区域の数を先に量る）"},
+      {
+        "id": "Q-DC2-BRANCHES",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、82fe2468 の木）。起草では unresolvedQuestions に置いていた（owner integrator、発注前点検の前に決める）",
+        "closed": "3 つの分岐を推奨で確定した: P4-DC2-D-RACE=A・P4-DC2-D-COUNT=A・P4-DC2-D-OLD-E6=A（統合担当の決め、2026-12-08）。RACE=A は詳細の経路を変えず字に条件を足すだけ、COUNT=A・OLD-E6=A は試験の入力だけを変えるので、画面の出る・出ないは変わらない（判断カード 2026-12-07-容量の要約が洪水にも及ぶ の「問いにしなかったもの」）。作者の分岐にしない。RACE=B・COUNT=B の書き直しは要らない。unresolvedQuestions から外した。経緯と確かめは Q-DC2-BASEOID",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DC2-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、82fe2468 の木 = main 4a09aea9〔束 1・束 2 の配送の後〕の上に束 3 の 4 本の起草の commit 14 個を cherry-pick した batch/b3）",
+        "closed": "(1) decisionBranches は 3 本で、どれも統合担当の起草案。推奨の A で確定した（P4-DC2-D-RACE=A・P4-DC2-D-COUNT=A・P4-DC2-D-OLD-E6=A、Q-DC2-BRANCHES）。作者の分岐は Q-DC2-FLOOD の 1 つで、作者裁定 B（2026-12-08 07:53）で閉じている。字は判断カード 2026-12-07-容量の要約が洪水にも及ぶ の 13 行の「B 見直しの契約 (推奨)」と同じ。Q-DC2-FLOOD の source が選択肢 A・B の字を「作者の字」と書いていたので統合担当の選択肢と直し、closed の「ご主人」を「作者」にした。AC03 (2)(c) の「作者が B を選んだら」を裁定どおりの字にし、AC03 (3) の分岐を埋める作業はこの点検で済ませた字にした。status が「起草案」「未決」の分岐は 0 本 (2) 前提を後の動きに照らした: main は起草の基点 272c6374 から 4a09aea9 へ進んだ（束 1: P4-GIS-ASSETS-002 の配送、P4-PERSONA-WALK-TOOLS-003 の r1〜r4 と Q-PWT3-VISIBLE-ROWS の裁定 A。束 2: P4-UM-QUERY-001・P3-UW-VPNO50-KINDS-001・P4-UQ-REDUCE-PERF-001・P4-DISPLAY-VOCAB-002・P4-REMOVAL-LOSS-002 の配送）。本契約が引く src のうち変わったのは owner-runtime.ts（DV2 が :946〜:950 に 9 行足した）、display-wire.ts（:614 の行の中、DV2）、http-sse.ts（:298 の行の中、UMQ）だけで、composition-root.ts・checkpoint.ts・recovery.ts・view-projector.ts・briefing-unit.ts・flood-unit.ts・client.ts と試験の 2 file、p4-display-capacity.json と表は起草の木と同じ。RACE: composition-root.ts:1901 は同じ行で、版の照合の行は owner-runtime.ts の :994 から :1003 へ動いただけで中身は同じ。COUNT・OLD-E6: 試験の 2 file と unit の上限（briefing-unit.ts:31・flood-unit.ts:34）と要約の繰り返し（display-wire.ts の :871〜:880）は同じ。Q-DC2-SOURCES (3) の値は 272c6374 の木の値で、AC02 (4) のとおり配送で量り直す。FLOOD の裁定 B は本契約の実装と試験を止めないので、COUNT=A の前提は変わらない。判断カードの 12-08 の実走（M5 の日に 1 予報区域 7,007 byte の写しを足すと 92 区域目で U-R が要約）は Q-DC2-SOURCES (7) の「M5 の組は流していない」の後の記録で、計算の 92〜103 の小さい側と同じ。本契約の字は変えない。どれも前提は変わっていない (3) 束 3 の中の重なり: P4-PERSONA-WALK-TOOLS-005 が表の :61（R2・R2S・N1・N2 の最大の行）を引く。AC03 が改める表の行ではなく、行の中の書き換えでは動かない。P4-UW-READBACK-001・P4-PERSONA-WALK-TOOLS-004 と変える file は重ならない (4) «»: AC01 の owner-runtime.ts の :994 の «» を、同じ anchor を持つ唯一の行 :1003 に付け直した。ほかの «» は全部 PASS。allowedPaths の行の範囲（manifest の試験の :1〜:34・:82〜:90・:190〜:224・:316〜:354、sse の試験の (a) の後）は file が変わっていないのでそのまま (5) 実装が変える行と配送で改める行を «» で引く他の行: (a) display-capacity-manifest.test.ts は p4-uw-area-kind.json:314 が :254（E3 の it）を引く 1 本で、AC03 (4) と一致 (b) display-capacity-sse.test.ts は p4-persona-walk-tools3.json:251 が :88（P4-DC-T04 の (c)〜(e) の it の中。束 1 の PWT3 r4 で足された）を引く 1 本。T01 は (a)（:140〜:174）の後に足すので動かない。Q-DC2-SOURCES (6) の「0」に注記した (c) AC03 が改める p4-display-capacity.json の :24・:57・:63・:352・:389 を引く他の行は 0。表の :31 は p4-quake-commentary-text.json:436、:64 は p4-uq-quake-rows.json:451・p4-uq-quake-rows-tables.md:204、:65 は p4-uq-quake-rows.json:450・p4-uq-quake-rows-tables.md:197・p4-uw-area-kind.json:313・p4-uw-area-kind-tables.md:115 で、AC03 (6) の列挙と一致。:13・:128・:185 を引く他の行は 0。表のほかの行を引く他の行は :28・:29・:61・:181 で、改めない行。p4-quake-commentary-text.json の Q-QCT-CAPACITY-M5 は束 2 の配送（:434・:444・:448 の改め）で変わっていない。数えた範囲は reconstruction/contracts の *.json・*.md、docs/specs の *.md、reconstruction/tools/corpus/sequences.json（82fe2468 の木） (6) baseOid を 82fe2468850512a09e6313d54e3120fb6329aac4 にした",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P4-DISPLAY-VOCAB-002 の Q-DV2-BASEOID）"
+      },
+      {
+        "id": "Q-DC2-ROUND4",
+        "status": "closed",
+        "source": "ヘルツ 3 巡目の総合レビュー（条件付き GO、時刻と期限の P2。原文はこの回の作業で読める所に無く、字は判断カード 2026-12-08-DC2-容量の試験の日時をそろえる と ハンドオフ 2026-12-08-fleq-morning-unattended-handoff の要約による）。統合担当の量り（2026-12-08 午後、~/dev/fleq-b3-dc2r/tmp/align の使い捨ての試験。repo に入れない）",
+        "closed": "作者裁定 A（2026-12-08 19:04。作者の字「判断の裁定についてはすべて推奨として記録して、ここでハンドオフ整理・wrap-upをお願いします。」により推奨の A。判断カードの 53 行）。P2（要約）: U-B は 2023 年、U-R は 2025 年の報で、最後の時刻 2026-09-07 では期限切れ。期限を当てると U-B・U-R は 0 件で（量りの記録 e6-deferred,weatherCurrent.json で期限の要求の前 U-B 256・U-R 120、後 0 件）、全体は 384,620 byte（判断カードの値。同じ記録では 384,629）になり要約は起きない。統合担当の見立て（P2 の字には無い）: 保護 3 分野も 2024 年（EEW の VXSE45）・2016 年と 2011 年（津波の VTSE41 と VTSE51）・2099 年（地震）の報時刻で、reducer の経路のままでは期限の要求が当たらなかった。応え（4 巡目、統合担当、2026-12-08 夜）: P4-DC2-AC05 で全部の報を 2026-09-07 13:00 からの 1 本の単調な時計で owner に通し、最後の受信の時計で製品の tick と同じ deadlineOwner を全部の owner に当ててから確かめる形にした。期限の後も U-B 256・U-R 120・通知 64 が並び、要約は briefing・flood（AC05 (7)）。作業は main 2092a5c9 の上に DC2 の 11 commit を載せ直した branch dc2/round4（~/dev/fleq-dc2r4）。付属の表の M5 の数（AC03 (6)）も同じ回で当てた",
+        "remaining": "4 巡目のレビューは済んだ（ヘルツの総合レビューは条件付き GO、P2 3・P3 3）。応えは Q-DC2-ROUND5"
+      },
+      {
+        "id": "Q-DC2-ROUND5",
+        "status": "closed",
+        "source": "ヘルツ 4 巡目の総合レビュー（条件付き GO、P2 3・P3 3。原文は worktree の未追跡の file .review/hertz-round4.md で repo に入れない。thread の ID と時刻は原文に無い）。判断カード 2026-12-08-DC2-容量の試験の日時をそろえる（Q-DC2-ROUND4 の問い）。r5 の起草（統合担当、2026-12-08 夜、0c633a4a の木）で読んだ行: composition-root.ts の :548〜:558・:805〜:844・:940〜:994・:1024〜:1046・:1912〜:1925・:2036〜:2084・:2118〜:2177・:2330〜:2340・:2488〜:2507、display-wire.ts の :915〜:974、recovery.ts の :1〜:110・:370〜:399・:524〜:526、host.ts の :278〜:290・:312〜:322・:470〜:485・:545〜:584、test/disaster/runner.ts の :225〜:242・:336〜:565・:578〜:602、test/execution-split/owner-harness.ts の :200〜:249、test/recovery/recovery-projection.test.ts の :60〜:109、test/display-wire/display-wire-fixture.ts の :55〜:94、display-capacity-manifest.test.ts の全文、p4-display-capacity.json の :22〜:24・:389、p4-display-capacity-tables.md の :12・:13・:64・:65・:68・:187、p4-quake-commentary-text.json の :155〜:162。P4-DISPLAY-CAPACITY-003 は 3d4e23b8 の木で読んだ（:38〜:47）",
+        "closed": "作者裁定 A（2026-12-08、作者の字「DC2はAでお願いします。」）。A の中身は統合担当が示した選択肢の字で、作者の字ではない: 今夜は main に入れない。E6 の射影の入力を試験の側で組むのをやめ、製品の配線から採る形に契約を改める起草まで進める。4 巡の指摘の族（どれも条件付き GO。根は同じで「試験が手で組んだ部品が、製品の 1 つの時点の状態としては同時に並ばない」）: 1 巡目 digest の 12 区分と通知の対象が製品の受信の形と違う、2 巡目 通知 64 件を手で組んでいた、3 巡目 U-B・U-R の報時刻が最後の時刻で期限切れ（Q-DC2-ROUND4）、4 巡目 (P2 1) 作成の前の電文を受信している（受信の時計が Control/DateTime を下限にしていない。平行移動の後の VTSE51 は作成 13:00:48・受信 13:00:03.3） (P2 2) quietLosses を渡すので、同じ受信の列の損失が画面で 0 件（ヘルツが owner だけで量った U-B の通知の容量の退去 396・期限切れ 116、製品の射影では losses の U-B の dropped）。confirmation と接続・worker も起動の値 (P2 3) 11 unit の digest と recovery.progress = null は製品の同じ公開に並ばない（製品は一覧の完了を待つ前に unit の進み具合を running にする、composition-root.ts:2137）。手製の ID U-T-0 は一覧の入口で拒否される（recovery.ts:79）。部品を 1 つずつ製品の形に直すと、次の巡で別の部品が同じ根で指摘された。r5 の起草の推奨（統合担当の案）: 部品ごとに直すのをやめ、E6 を composition root に通し、試験の側に残す物を製品の外の境界から入る物と host の役の呼び出しに限る（P4-DC2-AC06）。AC02 が何を守るかは P4-DC2-D-E6-SCOPE（作者の分岐、推奨 B は統合担当の案）。4 巡目の P3 3 件の振り分け: (P3 4 保護分野の照合の抜け) 実装の発注（AC06 (5)） (P3 5 付属の表の M5 の出典) 配送（AC03 (9)。表の :65 は他の契約の «» が引くので、付け直しと一緒に当てる） (P3 6 契約の旧手順の字。T02 の behavior と operationContract の運用区分) r5 で直した",
+        "remaining": "(1)(2) は Q-DC2-ROUND6 で閉じた（P4-DC2-D-E6-SCOPE は作者裁定 B、P4-DC2-D-LIST-ENTRY は統合担当の決め A）。5 巡目のレビューは済んだ（ヘルツの総合レビューは条件付き GO、P2 6。応えは Q-DC2-ROUND6）。残り（AC06 の実装の発注、DC3 の待ち）は Q-DC2-ROUND6 の remaining に移した"
+      },
+      {
+        "id": "Q-DC2-ROUND6",
+        "status": "closed",
+        "source": "作者裁定（2026-12-08 21:28、作者の字「DC2 E6について、Bでお願いします。」）。ヘルツ 5 巡目の総合レビュー（条件付き GO、P2 6。原文は worktree の未追跡の file .review/hertz-round5.md で repo に入れない。thread の ID と時刻は原文に無い）。r6 の起草（統合担当、2026-12-08 夜、d178cc63 の木）で読んだ行: host.ts の :42〜:47・:140〜:180・:260〜:346・:360〜:421・:465〜:483・:510〜:588、recovery.ts の :1〜:110・:200〜:420・:480〜:526、composition-root.ts の :520〜:535・:728〜:745・:1005〜:1046・:1915〜:2010・:2060〜:2235、owner-host.ts の :240〜:260、dmdata-rest.ts の全文、ingress.ts の :36〜:70、contracts-revision/operation.ts の :1〜:40、test/disaster/runner.ts の :225〜:250・:330〜:605、test/execution-split/owner-harness.ts の :195〜:260、test/recovery/recovery-host.test.ts の :1〜:150・:290〜:309、test/host/host.test.ts の :100〜:115・:405〜:412・:1140〜:1185、display-capacity-manifest.test.ts の :1〜:95・:186〜:260・:330〜:410、contracts/check-contract.mjs。test/screen/host.test.ts は読んでいない（E6 は表示の server を開かず、projectDisplayWire の包みで最後の snapshot を採るので要らない）",
+        "closed": "(1) 作者の分岐 P4-DC2-D-E6-SCOPE は B。B の字の「host の役の呼び出し（AC06 (4)）」は 5 巡目の AC06 (4)(e) を指す。6 巡目の AC06 (4) は試験の側に host の役の呼び出しを残さず（本物の host が自分で呼ぶ）、B の字より狭い（統合担当の決め、2026-12-08 21:39。B の字は作者が裁定した字なので改めない）。統合担当の分岐 P4-DC2-D-LIST-ENTRY は A（統合担当の決め。B の「UnitWalkResult を試験が直に組む」は SCOPE=B の「試験が組んだら P2」と両立しない、ヘルツ 5 巡目の P2 5）。unresolvedQuestions の 2 つ（Q-DC2-E6-SCOPE・Q-DC2-LIST-ENTRY）を外した (2) 5 巡目の P2 の当て方（各件、引かれた行を開いて成り立つことを確かめてから直した）: (P2 1 起動の一覧と接続の並び) 成り立つ。host は辿りの promise を作ってから待たずに接続を始め（host.ts:564・:579）、一覧の要求は lane が前の要求の終わりから 500 ms 空ける（recovery.ts:260）。runner は prepare を settled で待つ（runner.ts:497）ので、prepare の中で辿りを待つと runner が偽の timer を進められない。AC06 (1) を本物の host（startP2Host）を流す形に改め、辿り・接続・受信・tick を同じ仮想の時計で進める (P2 2 WS の受理の入口) 成り立つ。runner の frame は owner-harness.ts の envelope（:227 の kind replay）を submit で mailbox へ直に入れ、WS の head.test と封筒の control の status（ingress.ts:57・:59）、受理の後の boundaries.queued と recordLiveId（host.ts:341・:342）を通らない。AC06 (2) で WS の形の frame をローカルの WS から host へ送る形にし、購読を testMode including にした（operationContract） (P2 3 host の呼び出しの省き) 成り立つ。runner の tick は root.tick だけ（runner.ts:538）で、host の tick の setWorker と monitorOwners（host.ts:478）と driveCheckpoint（:481）を呼ばない。鮮度の帳簿の期限は tick の中で freshnessSuspected を起こす（composition-root.ts:1990〜:1993）。本物の host を流せば全部を host が呼ぶので、条件は「host.ts を試験の側で写さない」にした。写す形は AC06 (1) の代わりの形だけに許し、写さなかった呼び出しを全部書く条件にした (P2 4 本文の失敗) 成り立つ。本文の lane は答えの後に 7.5 秒空け（recovery.ts:293）、次の取り直しは recoveryNotBefore と io.notBefore の遅い方まで待つ（composition-root.ts:2108）。AC06 (4)(b) を「本文の要求に dmdata が失敗の答え（status 500）を返す」に改め、製品の fetchBody と lane を通す。2 回目の辿りは root の conduct が io.walk に渡すその回の plan で一覧を引く（host.ts:565） (P2 5 分岐の優先) (1) で閉じた (P2 6 (0) の止まる条件) 成り立つ。r5 の止まる条件は要約の分野・要約の前の全体・件数の 3 つで、progress が null のときや保護分野の欠けでは止まらなかった。AC06 (0) の止まる条件を (5) の期待の全部に広げ、量れないときの順（代わりの形、それでも境界を保てなければ blocked）を書いた (3) 統合担当の決め（2026-12-08 21:39）: (a) E6 は display-capacity-manifest.test.ts の中で startP2Host を流す。新しい file は作らない。足す vi.mock（node:https、dmdata-rest の socket の 3 呼び出し、composition-root の包み、通知の adapter）はこの file の全部の it に効くが、ほかの it は host を起こさず、REST も OS の通知も呼ばない見込み（AC06 (0)(d) で確かめ、壊れたら止めて返す） (b) 偽の dmdata の答えは 1 つの台帳から作る。台帳は起動の前の見出し 44 件（WALK_ORDER の 11 unit × 4）と、run の中で WS へ送った報（同じ id、receivedTime は送った時の仮想の wall）。一覧（type）と鮮度の一覧（classification）はどちらもこの台帳を引く。台帳が WS の報を含まないと、2 回目の辿りと鮮度の突き合わせが dmdata と食い違う (c) 本文の要求の答えは status 500（answered で 2xx でない）。製品は failed にし、同じ本文を再試行しない（BodyRequestLane、fetchBody） (d) E6 の実時間は 60 秒まで。越えたら止めて返す (4) 製品のコードを変えないと成り立たない見込みの所: recovery.ts:212 の bodiesFor は既定で Date.now() を読み、呼び手（composition-root.ts:2162）は時計を渡さない。E6 は偽の timer で Date を仮想の wall に合わせる。合わせられないと U-M の短命の解説の頭（lapsedTransient）の採否が実の日付で決まり、製品の 1 時点にならないので、止めて返す条件にした（AC06 (0)(b)）。読んだ範囲で、ほかに製品の改めが要る所は見つからない。偽の timer とローカルの WS・owner の worker の並びは読んだだけでは決まらないので AC06 (0)(a)(c) で確かめる",
+        "remaining": "6 巡目のレビューは済んだ（ヘルツの総合レビューは条件付き GO、P2 4・P3 1。応えは Q-DC2-ROUND7）。残りは Q-DC2-ROUND7 の remaining に移した"
+      },
+      {
+        "id": "Q-DC2-ROUND7",
+        "status": "closed",
+        "source": "ヘルツ 6 巡目の総合レビュー（2026-12-08 21:53、条件付き GO。5 巡目の P2 のうち 2・4・5・6 は ADDRESSED、1・3 は NOT ADDRESSED。発注前の P2 4・P3 1。原文は worktree の未追跡の file .review/hertz-round6.md で repo に入れない）。r7 の起草（統合担当、2026-12-08 夜、9a5428f7 の木）で読んだ行: recovery.ts の :110〜:125・:252〜:262・:395〜:405、p3-recovery.json の :158・:1006、owner-harness.ts の :78〜:84、composition-root.ts の :444〜:449・:948〜:968、display-wire.ts の :880〜:890、briefing-unit.ts の :727〜:733、flood-unit.ts の :586〜:592、weather-current-unit.ts の :615〜:630、host.ts の :326",
+        "closed": "各件、引かれた行を開いて成り立つことを確かめてから、求められた所だけを直した（新しい仕組みと条件は足さない）。(P2 1 仮想の時計の待ち) 成り立つ。一覧の 2 つ目の要求は lane の pause で偽の setTimeout の満了を待つ（recovery.ts:255）ので、r6 の「1 歩ごとに辿りと本文の promise が済むまで待つ」は時計を止める。AC06 (1) を「各歩はその時刻に返せる I/O と返信だけを処理し、将来の timer を待つ promise は保留して次の時刻へ進む。WS の接続・受理・返信が進まないときは偽にしていない実の時計で打ち切る」に改めた。60 秒を越えたときは AC06 (0) で「返す」に揃え、代わりの形を試す枝から外した (P2 2 REST の台帳) 成り立つ。製品の一覧の要求は test を付けない（p3-recovery.json:1006）。応答の responseTime は辿りの到達の時刻に（recovery.ts:110・:402）、nextPoolingInterval は lane の待ちに（:258〜:260）使う。AC06 (4)(b) に、head.test が true の報をページに分ける前に除く、nextToken は古い側・nextPooling は前回より新しい側（p3-recovery.json:158）、responseTime は要求の時の仮想の wall、nextPoolingInterval は付けない、を書いた (P2 3 worker と代わりの形) 成り立つ。worker は要求の時計に実時間の経過を足し（owner-host.ts:250）、harness は同じ thread で仮想の monotonic（owner-harness.ts:81）、root の wallBasis の既定は verified（composition-root.ts:446）。AC06 (0)(c) の 2 回の比べを (5) の期待の値・losses・progress・digest・通知の件数に定めて実時間を除き、差が出たら blocked にした。代わりの形で時計の根拠・鮮度・期限を同じ列から再現できなければ blocked にした。bodiesFor の Date.now() は r6 のまま (0)(b) で止めて返す (P2 4 最後の公開) 成り立つ。射影は unchanged を返して公開しないことがあり（display-wire.ts:885）、host.stop() の後や別の時点に読んだ mirror は最後の公開と同じ時点と限らない。AC06 (1) に、最後の frame の返信の後の次の host の tick の期限の返信まで待ち、host.stop() の前に最後の projected とその呼び出しの入力を 1 組で取る、を書いた。AC06 (5) の件数は、その入力の views の briefing.currents・flood.currents と、weatherCurrent.subjects の transition unavailable・facts.reason historyUnavailable で読む（briefing-unit.ts:727、flood-unit.ts:586、weather-current-unit.ts:617〜:629）。(4)(e) の root の参照から mirror を読む用途を外した (P3 5 受理の前提) 成り立つ。host は購読の条件で正常な VXSE43 を捨てる（host.ts:326）。AC06 (4)(a) を「E6 の各 frame の受理を mailbox の受理の数で確かめる」に狭めた",
+        "remaining": "7 巡目のレビューは済んだ（ヘルツの再確認は条件付き GO、P3 1。応えは Q-DC2-ROUND8）。残りは Q-DC2-ROUND8 の remaining に移した"
+      },
+      {
+        "id": "Q-DC2-ROUND8",
+        "status": "closed",
+        "source": "ヘルツ 7 巡目の再確認（2026-12-08 夜、d51027d2 の木、条件付き GO。6 巡目の P2 4 件は全部 ADDRESSED、P3 5 の受理の前提は NOT ADDRESSED。原文の字「この修正で発注してよい。」。原文は worktree の未追跡の file .review/hertz-round7.md で repo に入れない）。nextPoolingInterval を付けない形は妥当（確信度 高、recovery.ts:20・:123・:258）。r8 の当て（統合担当、2026-12-08 夜）で読んだ行: host.ts の :284・:304・:326・:655、mailbox.ts の :84・:112・:228。DC2 の branch dc2/round4（d51027d2、土台 2092a5c9）を main c4710254 の上に 1 commit で当て直した（main は 2092a5c9 から 2 回進み全契約の digest が変わったので rebase しない。host.ts は main で 4 行が 1 行ずつ書き換わり、引いた行の番号は変わらない）",
+        "closed": "(P3 5 受理の前提) 成り立つ。正常な start は acceptStart で接続を記録して返り、mailbox に入れない（host.ts:304）ので、start に mailbox の受理数の増えを待つと必ず打ち切りになる。AC06 (4)(a) を、ヘルツの示した字のとおり「start は host.status().classifications に購読 5 区分が反映されたことで確かめる。各 data frame は mailbox の受理数が 1 増えたことで確かめる。」の形にした（start の区分は host.ts:284 で startClassifications に入り、:655 の status() が返す。受理数は mailbox.ts:112 で 1 増える）。ほかは変えない",
+        "remaining": "(1) AC06 の実装の発注前点検（baseOid の割当）と発注。最初の作業は AC06 (0) の量り (2) P4-DISPLAY-CAPACITY-003 の P4-DC3-D-AFTER-002（3d4e23b8 の木で status は起草案、A は 002 が main に入った後の木で点検と配送）は DC2 の配送待ちのまま"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない（製品のコードを変えない）。E6 の入力は通常の運用区分で組み、3 つの群だけ混ぜる（r5 で今の試験に揃えた、ヘルツ 4 巡目の P3 6）: 地震の VXSE53 は通常・訓練・試験 9 通ずつ（display-capacity-manifest.test.ts の quakeInputs。市町村は通常の報だけ）、U-W の E3 の日は通常 2 通と訓練 1 通（synthetic_VPWS50_national_training_0907_1301）、通知の 64 件の対象（VPWW57 の初報と取消）は、実の官署 22 × 運用区分 3（通常・訓練・試験）の先頭 64 で組む（AC02 (3)。運用区分ごとに別の subject で、訓練の報はそのまま、試験の報は --test including・only〔dmdata-rest.ts の購読の test〕で owner に届く。訓練・試験の 42 件は U-W の訓練と試験の partial の合算の上限 64 の内で、容量では退去しない。統合担当の決め（2026-12-08、ヘルツ thread 01a253ab と契約適合の子の指摘による）の「実在する官署・運用区分などで異なる対象」。U-F の VPWP50 から U-W の VPWW57 への替えは統合担当の決め（2026-12-08、ヘルツ thread 01a253ab の 2 巡目の P2））。6 巡目（Q-DC2-ROUND6、ヘルツ 5 巡目の P2 2）: E6 は本物の host を { dmdata } の起動で流すので、購読の testMode は including にし、訓練・試験の報は WS の形の frame の head.test true と control の status（訓練・試験）で送る（P4-DC2-AC06 (2)）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-DISPLAY-CAPACITY-002",
+    "mode": "implementation",
+    "objective": "ヘルツの総合レビュー 組 D（2026-12-07 夜、thread 01a250ad-d423）の P2 2 件を直す。製品のコードは変えない。(1) P4-DISPLAY-CAPACITY-001 の AC04 (5)(a)（P4-DC-D-HOLD-DETAIL=A、統合担当の決め）の「次の公開の版で開ける」は、次の公開から owner の照合までに同じ U-B 項目の続報が owner に入ると成り立たず、取り直しも 409 になる。字に条件を足し、続報を挟んだ取り直しの 409 と続報の公開の版での 200 を試験で固める。(2) AC06 (1) の E6 は受信でも復元でも作れない入力（U-F・U-L・U-R・U-W のカードに 2,000〜9,000 区域、U-W の復旧の見出しを 65,536 byte の手前まで、590 字の通知）で組まれている。各 unit の受理を通した subject・buildDigest の digest・製品の文の通知で組み直し、要約の前に全体が 1 MiB を越えたことを確かめる",
+    "baseOid": "1751656cb37f75a9a56dbd03755df81fb836ce20",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-display-capacity-002.json",
+      "reconstruction/contracts/p4-display-capacity.json",
+      "reconstruction/contracts/p4-display-capacity-tables.md",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p2-snapshot-sse.types.ts",
+      "reconstruction/contracts/p3-recovery.types.ts",
+      "reconstruction/contracts/p3-dmdata-connect.types.ts",
+      "reconstruction/src/**",
+      "reconstruction/test/**",
+      "test/fixtures/**",
+      "reconstruction/tsconfig.json",
+      "reconstruction/tsconfig.test.json",
+      "reconstruction/vitest.config.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/test/display-wire/display-capacity-sse.test.ts（P4-DC-T04 の describe の (a) の it の後に it を 1 つ足すだけ。既存の it と部品は変えない。AC01）",
+      "reconstruction/test/display-wire/display-capacity-manifest.test.ts（import の行〔:1〜:34〕、withViews〔:82〜:90〕に U-B の 1 行、E6 の部品〔:190〜:224〕と E6 の it〔:316〜:354〕の中だけ。ほかの it と部品は変えない。AC02・AC04。4 巡目（P4-DC2-AC05）: empty と receive の時計の引数、withViews の U-E・U-T・U-Q の 3 行、E6 の部品の quakeAtShape を quakeInputs に。5 巡目（P4-DC2-AC06。範囲は 0c633a4a の木の行）: import の行〔:1〜:31〕、seen の vi.hoisted・projectDisplayWire の vi.mock・beforeEach〔:36〜:50〕に最後の projected の snapshot を覚える欄とその初期化、file の先頭の vi.mock に src/host/dmdata-rest の exchange（P4-DC2-D-LIST-ENTRY=A のとき）、receive・empty・withViews〔:69〜:91〕と E6 の部品〔:191〜:247〕と E6 の it〔:339〜:404〕の中、E6 が使わなくなった部品を消す所。6 巡目（P4-DC2-AC06、作者裁定 P4-DC2-D-E6-SCOPE=B。範囲は d178cc63 の木の行）: import の行〔:1〜:31〕、file の先頭の vi.hoisted と vi.mock〔:33〜:50〕に node:https・src/host/dmdata-rest の listSockets・startSocket・closeSocket・src/runtime/composition-root の包み・src/notification-delivery/adapter の 4 つ（5 巡目の「src/host/dmdata-rest の exchange の vi.mock」は node:https の偽に置き換える）、E6 の部品〔:191〜:247〕と E6 の it〔:339〜:404〕の中（本物の host を起こして仮想の時計で進める部品、WS の frame と偽の dmdata の台帳を組む部品を置く）、E6 が使わなくなった部品を消す所。新しい file は作らない。test/disaster/runner.ts・test/execution-split/owner-harness.ts・display-wire-fixture.ts・test/recovery/recovery-host.test.ts は変えない）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-display-capacity-002.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B08",
+      "B11"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-CAPACITY-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayWireSnapshot"
+    ],
+    "publicFunctions": [
+      "変えない。試験は receiveOwner・detailOwner（owner-runtime.ts）・buildDigest（recovery.ts）・projectDisplayWire（display-wire.ts）・startDisplayServer（http-sse.ts）・startP2Host（host.ts、6 巡目の E6）と harness の requestDetail・mailbox.enqueue を今の signature で使う"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。新しい npm 依存は足さず、package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__82_01_01_260324_VPBS50",
+      "test__fixtures__16_12_01_260312_VXKO50",
+      "test__fixtures__synthetic_VPWS50_national_0907_1300",
+      "test__fixtures__synthetic_VPWS50_national_training_0907_1301",
+      "test__fixtures__synthetic_VPWS50_national_0907_1302",
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__32-39_12_02_250206_VTSE41",
+      "test__fixtures__32-39_11_03_250206_VTSE51",
+      "test__fixtures__32-39_11_11_250206_VTSE41",
+      "test__fixtures__44_03_01_200731_VFVO51",
+      "test__fixtures__32-35_03_02_240613_VXSE61",
+      "test__fixtures__synthetic_VYSE50_unknown_code",
+      "test__fixtures__15_16_02_251222_VPWW57",
+      "test__fixtures__15_16_01_241031_VPWW56",
+      "test__fixtures__16_11_01_260312_VXKO50",
+      "test__fixtures__81_07_01_260605_VPWP50_local_area",
+      "test__fixtures__82_01_02_250630_VPBS50",
+      "test__fixtures__88_01_01_250630_VMCJ54",
+      "test__fixtures__76_01_01_200630_VPTA50",
+      "test__fixtures__synthetic_phase4a_VXSE62_special",
+      "test__fixtures__rest__telegram-list-vtse41-real"
+    ],
+    "sequenceIds": [
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "詳細の経路・保留・版の照合の振る舞い（P4-DC2-D-RACE の B。選ぶなら作者に聞いて別の契約）",
+      "画面の「更新済み・詳細再取得」の表示と詳細の取得（main.ts は詳細を取りに行かず〔p4-display-shell-tables.md:88、取得は C0・C1 の詳細を開くカードの契約が足す〕、status の refetch を描く所も無い〔frame.ts:124、p4-display-shell.json:603、札の中身は C2〕。今は 409 を受けても画面は何も変わらない。送り先は C0・C1 と C2。Q-DC2-SOURCES (5)）",
+      "U-B・U-R の件数の上限そのもの（briefing-unit.ts の CURRENT_LIMIT 256、flood-unit.ts の 512）と、上限まで取った日の 9 分野の予算の配り直し（P4-DC-D-BUDGET=A のまま）",
+      "E7・E8 の採取物の筋書き（配送の記録の値は変えない）",
+      "型の最大値の試験（P4-DW-AC04）と表 §2.1 の算術",
+      "sequences.json と manifest.json"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-DC2-AC01",
+        "requirement": "詳細の取り直しの条件（review-d の 1、P4-DC2-D-RACE=A〔起草案〕）: (1) 製品のコードは変えない（composition-root.ts の sendDetail、owner-runtime.ts の版の照合、http-sse.ts の保留と詳細の経路） (2) 保証の字: 保留中に開いた詳細は 409 versionChanged。次の公開の版での取り直しが 200 になるのは、次の公開から owner の照合まで対象の項目の版が変わらないときだけ。その間に同じ項目の続報が owner に入ると（詳細の要求は入力の後に送る、composition-root.ts:1901）、取り直しも 409 versionChanged で、応答の revision は続報の版。続報の公開（最大 1 秒後）の版で開ける。開けない間は、その項目の最後の続報から 1 秒以内 (3) 試験（T01）: display-capacity-sse.test.ts の P4-DC-T04 の describe の (a) の it の後に it を 1 つ足す。(a) と同じ boot と VPBS50・followUp に、2 つ目の続報（Serial 4、送信と報の時刻を followUp からさらに 10 分後、見出しの字を followUp と別に替える）を足す。列: (a) と同じく SSE の客を 1 つ開き（recordWrites・connect）、VPBS50 を送り flushWire → followUp を送り（held）flushWire（画面の版 B）→ 客に最後に書いた snapshot の id が B の公開の sequence と同じ → 2 つ目の続報を t.h.root.mailbox.enqueue で入れる（submit も pump も呼ばない）→ B の項目の rev で requestDetail → settle → 答えは kind error・reason versionChanged で、revision は owner の今の版（B の rev と違う）→ flushWire → 客に最後に書いた id がその公開の sequence と同じで、公開の項目は同じ id で rev は 409 の revision と同じ → その rev で取り直すと kind ok・part item・同じ id。書いた版は t.wires（publishWire に渡す前の記録）だけでなく客に書いた id で確かめる（統合担当の決め（2026-12-08、ヘルツ thread 01a253ab と契約適合の子の指摘による）。t.wires だけでは flushWire の公開を空にしても通った）。(a) の :163 の行と同じ字の行を書かない（本契約の «» が 2 行に当たり check-contract が FAIL になる） (4) T01 が今の実装で通り、composition-root.ts:1901 の行を「    if (this.outstanding[head.place].deadline) return;」に置き換えた実装（詳細を入力より先に送る）で落ちる（既存の (a) はその実装でも通る）こと、http-sse.ts の flushWire を「flushWire = (): void => {};」にした実装（公開を空にする）でも落ちることを、実装担当が成果物に書く（置き換えた実装は commit しない）。T01 が固めるのは「詳細より先に入力を送る」ことで、送り済みの入力の返信を待つ（inFlightInputs）ことは T01 だけでは固めない",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts:1901 «12dac58ad787345a»",
+          "reconstruction/src/runtime/owner-runtime.ts:1003 «e91c11e61be576a7»",
+          "reconstruction/src/display/screen/client.ts:54 «2e6346d052d41212»",
+          "reconstruction/test/display-wire/display-capacity-sse.test.ts:163 «bf79b3786fdb4343»",
+          "reconstruction/contracts/p4-display-capacity.json:55 «2af869243c7be458»"
+        ]
+      },
+      {
+        "id": "P4-DC2-AC02",
+        "requirement": "E6 を合法な入力で組み直す（review-d の 2、P4-DC2-D-COUNT=A・P4-DC2-D-OLD-E6=A〔起草案〕）: (1) 保護 3 分野は今の E4・E5・quakeAtShape のまま (2) 9 分野は receiveOwner（display-capacity-manifest.test.ts の receive と同じ）で受けた unit の view で組む。U-B は 82_01_01_260324_VPBS50 の写しで EventID の「_」より前の系列の部だけを替えた 256 通（briefing-unit.ts:31 の上限）、U-R は 16_12_01_260312_VXKO50 の写しで EventID を替えた 120 通、U-W は E3 の 3 通の日。カードの区域を手で入れない。U-W の view は withViews と同じく step の views から取り、U-B（briefing）を同じ形で足す。受けた step の displayChanges は射影に渡す（今の E6 の 2 step 目は displayChanges: [] でカードだけを足していた。使い捨ての試験は previous null で changes を渡して量った） (3) 共通部は buildDigest（recovery.ts の export、2 つ目の引数は {}）に、製品と同じ WALK_ORDER（recovery.ts:16 の export、U-E を含まない 11 unit）の順で、unit ごとに 4 件の見出しを渡して作った digest で組む。各 unit の見出しは、その unit に属する（classifyHeadType の unit）repo の fixture（Control の Status が通常の、合成でない報。U-N は合成だけ）のうち digest の 1 件（256 byte に切った後）が最も大きい報の Head の Title・Headline・ReportDateTime の字（U-T 32-39_11_11_250206_VTSE41・U-V 44_03_01_200731_VFVO51・U-Q 32-35_03_02_240613_VXSE61・U-N synthetic_VYSE50_unknown_code・U-W 15_16_02_251222_VPWW57・U-L 15_16_01_241031_VPWW56・U-R 16_11_01_260312_VXKO50・U-F 81_07_01_260605_VPWP50_local_area・U-B 82_01_02_250630_VPBS50・U-M 88_01_01_250630_VMCJ54・U-Y 76_01_01_200630_VPTA50）。製品の形（WALK_ORDER の 11 unit、unit に属する fixture の見出し）は統合担当の決め（2026-12-08、ヘルツ thread 01a253ab と契約適合の子の指摘による）。旧の組は U-E を含む 12 unit に VPHW51 の見出しを配り、製品の一覧の辿りの形でなかった。統合担当の決めは digest が byte の上限で止まる組だったが、製品の形では届かないので、実装担当が量った止まり方を確かめる（統合担当の確かめ待ち）: digest は全部の unit が 3 件の上限で止まり、件数の omitted が 1 つずつある（13,712 byte）。byte の上限 16,384 では止まらない: unit ごとに見せるのは 3 件までで、題と見出しは 256 byte で切るので、unit に属する見出しでは件数を増やしても届かない（11 unit の全部に 44_03_01_200731_VFVO51〔U-V の型〕を渡すと 16,146 byte で byte の上限で止まるが、unit に属さない見出しになる）。通知は 64 件（P2-A8-RES-03 の上限）で、E6 の同じ受信の列を公開ごとに旧の射影（view-projector.ts の projectSnapshot）へ通した state.notices（composition root の wireInput が新しい経路に渡す欄）を渡す。製品と同じく、射影ごとに旧の射影と新しい経路へ同じ displayChanges を渡し、旧の射影には同じ受信の outcomes も渡す（composition-root.ts:984〜:986）。製品は owner の出力ごとに射影する（:835）が、E6 は射影を 3 回にまとめる（(7)(d)）: 1 回目は保護 3 分野（wire の covering、previous null）、2 回目は 9 分野と VPWW57 の初報 64 通、3 回目は VPWW57 の取消 64 通。U-W の subject は運用区分・family・官署で 1 つ（weather-current.ts:190）で、同じ subject の差分は 1 回の射影の中で 1 つにまとまり（view-projector.ts:774〜:776）、後の射影では targetId（:826）が同じで置き換わる（:850〜:864）ので、64 件は別の subject で組む: 15_16_02_251222_VPWW57 の写しの時刻を E3 の日の後（報時刻 2026-09-07 13:10）へ動かし、Status と EditorialOffice（subject の鍵）だけを repo の fixture の EditorialOffice に出る実の官署 22（和歌山地方気象台ほか）× 運用区分 3（通常・訓練・試験）の先頭 64（通常 22・訓練 22・試験 20）に替えて、E3 の 3 通と同じ U-W の owner（実行の場所 weatherCurrent）で受ける。取消は報時刻を 10 分進め、InfoType を取消、Body を空にした写し（weather-current-unit.test.ts の cancellation と同じ形）。U-W は履歴の無い取消を historyUnavailable の unavailable にし（weather-current.ts:636〜:637）、旧の射影は前の射影で active だった subject が unavailable に変わった射影で通知を作る（view-projector.ts:851〜:853）。文は製品の固定の字「気象警報の現況を確認できません」（view-projector.ts:50、15 字）、source の family は VPWW57、office は受けた官署の字。U-W の容量では訓練・試験は退去しない: partial の件数は通常 22（上限 384）、訓練と試験の合算 42（上限 64、weather-current.ts:664、weather-current-unit.ts:654〜:656）で、byte は保存の上限 GENERATION_BYTES（16 MiB ＋ 読めない報のカードの上限、weather-current-unit.ts:45）の内。E6 を流して、U-W の退去・容量の拒否の診断と cause evicted の差分は 0 件、初報の後の partial は通常 22・訓練 22・試験 20、取消の後の unavailable は historyUnavailable の 64 件、旧の射影の通知と最後の射影の snapshot の通知はどちらも 64 件だった（2026-12-08）。通知は 60 秒で消える（view-projector.ts:45 の TTL、:861）ので、64 件が並ぶのは 64 通の取消が 60 秒の内に届いたときだけ。E6 は取消 64 通を 1 回の射影に入れ、射影ごとの時計（nowMs・generatedAt）と removalLoss の at を、その射影の最後の受信の時計（報時刻＋1 秒、receive と同じ）にする。手で 65,536・131,072 の手前に合わせない。この 2 つで、001 の AC06 (1) と表 §8 の「通知・共通部は E13a の最大で組む」を確かめる。通知の組は統合担当の決め（2026-12-08、ヘルツ thread 01a253ab の 2 巡目の P2）。前の組（U-F の VPWP50 を同じ官署 22 × 運用区分 3 で受けて active で公開した後、全部を capacityExceeded の unavailable に替えた手製の差分。snapshot-sse/projection-fixture.ts の timeseriesChange）は、U-F が容量の不足でまず対象以外の訓練・試験を退去させ、その後で対象を capacityExceeded にする（weather-timeseries-unit.ts:259〜:279）ので、64 件の共存は受信からは作れなかった。その前の組（64 件が同じ官署・同じ運用区分の VPWP50）は、製品では 1 つの subject になり共存しない (4) 要約の前の全体（今の fullTotalOf）が 1,048,576 を越えることを先に確かめ、要約になった分野を B の順の並びで [\"briefing\", \"flood\"] と直接照らし、65,536 を越えた U-W（weatherCurrent）が full に残ることを同じ期待で確かめる。返った byte から期待を逆算する数え直しと「要約は 2 分野以上」の期待は、射影の返りで flood と landslide を入れ替えても通ったので、この照らしに置き換えた（統合担当の決め（2026-12-08、ヘルツ thread 01a253ab と契約適合の子の指摘による））。全体 ≦ 1,048,576、長周期 2 件・E4・E5 の期待集合は欠けない。量った値（2026-12-08、2 巡目の P2 の改めの後の (3) の組で 1 回流した値）: 要約の前の全体 1,624,903、要約は briefing・flood の 2 つ、全体 383,229、weatherCurrent は full で 235,494（2 回目の射影の後は 237,195）、共通部 18,237（digest 13,712）、通知 30,286、保護 3 分野 91,733（U-E 17,910・U-T 26,450・U-Q 47,373）、固定部 140,285 (5) console.info の parts に common・notices・total・full を残す（配送の記録に写す） (6) T02 が今の実装で通り、display-wire.ts:876 の「if (total <= SNAPSHOT_BYTES) break;」を外した実装（越えた分野を全部要約にする）で落ちることを、実装担当が成果物に書く（外した実装は commit しない）。射影の返りで snapshot の current の flood と landslide を入れ替えた実装でも落ちることを書く (7) 部品の出どころ（統合担当の決め（2026-12-08、ヘルツ thread 01a253ab の 2 巡目の P2）。1・2 巡目の P2 の族「snapshot の部品が製品の受信の出力から同時には作れない」を部品ごとに閉じる）: 同じ受信の列の出力から作る部品は、9 分野（U-B 256・U-R 120 は実行の場所 deferred の owner、U-W は E3 の 3 通と VPWW57 の 128 通を weatherCurrent の owner で受ける。U-F・U-N・U-V・U-L・U-M・U-Y は受けていない unit で、空の起動の view）、通知（(3)）、共通部の保存の状態（publisher の mirror と同じく owner の unit の persistence。owner を通さない保護 3 分野と、受けていない unit は起動の値）と removals（同じ差分から新しい経路が作る）。手で組んだ部品と組み方は 4 つで、残す理由は次のとおり。(a) 保護 3 分野: owner を通さずに unit の reducer（reduceEewUnit・reduceTsunamiUnit・reduceSeismicUnit。display-wire-fixture.ts の eewStep と tsunami-fixture・seismic-fixture の receive）を呼び、1 回目の公開は wire の covering で view を差分の after から組み直す。同じ入力を receiveOwner に通しても、view の current・subjects・forecasts・observations・earthquakes・longPeriods は inputId を除いて同じで、WARN 以上の診断は 0 件だった（使い捨ての試験、2026-12-08）。保存の状態は起動の値のまま（受けた unit の値に替えても 1 unit あたり数 byte の差で、E6 では U-W・U-B・U-R の 3 つを替えて共通部が 7 byte 増えた）。入力は E4・E5・B0 の上限まで区域・行を足した合成（P4-DC-D-E13A-DEF=A の読み）で、(1) と AC04 (2) のとおり変えない (b) digest: ListHead を repo の fixture の Head の字で組み、buildDigest に渡す。製品の digest は受信の出力ではなく、復旧の一覧の取り直しの見出しから受信済みのものを除いて作り（composition-root.ts:1923）、次の復旧まで置き換わらない。受信の列と出どころが別で、件数は unit ごとに見せる 3 件、byte は 16,384 で上限が決まる（recovery.ts:24・:25）。(3) のとおり unit に属する見出しでは 3 件の上限で止まる (c) 共通部の残り: 接続・worker・通知の経路・確認の状態（confirmation）・removalLoss の欠けの欄は空の起動の値（display-wire-fixture.ts の baseInput・quietLosses）。製品の確認の状態は publisher が owner の出力ごとに confirmOutput で進める（composition-root.ts:823）。E6 の最後の射影の wire に出る印 unconfirmed は 72（12 分野で 6 つずつ、約 1 KB）。要約の判定は、briefing を要約にした後の全体 1,224,038（1 MiB との差 175,462） が 1 MiB を越えて flood も要約になり、その後は 383,229 なので、これらの欄の差では変わらない (d) 射影のまとめ方: 製品は owner の出力ごとに射影する（composition-root.ts:835・:984〜:986）が、E6 は 9 分野と初報の 443 通、取消の 64 通をそれぞれ 1 回の射影にまとめる。取消の 64 通を 1 通ずつ射影しても、最後の射影の通知は 64 件、共通部は 18,238（まとめた形は 18,237）で、要約は briefing・flood のままだった（使い捨ての試験、2026-12-08） (8) 4 巡目の改め（統合担当の決め（2026-12-08 夜、作者裁定 A、Q-DC2-ROUND4））: (1) の保護 3 分野の組み方、(3) の VPWW57 の報時刻（13:10、取消は 10 分後）と取消 64 通を 1 回の射影に入れる時計、(4) の量った値、(7)(a)(d) は P4-DC2-AC05 に置き換えた。(2)(3) の件数・subject の鍵・通知の文と、(4) の期待の式は変えない (9) 5 巡目の改め（統合担当の起草、作者裁定 A、Q-DC2-ROUND5）: (3) の digest を buildDigest に直に渡す組み方と、(7) の手で組んだ部品の (b)(c) は P4-DC2-AC06 に置き換える（作者裁定 P4-DC2-D-E6-SCOPE=B で確定、Q-DC2-ROUND6）。(2)(3) の件数・subject の鍵・通知の文と、(4) の期待の式は変えない",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-runtime.ts:765 «feffabcabf681094»",
+          "reconstruction/src/checkpoint/checkpoint.ts:691 «5bfe44da451f9a5f»",
+          "reconstruction/src/checkpoint/checkpoint.ts:737 «123e9603aafafedd»",
+          "reconstruction/src/recovery/recovery.ts:25 «8eeb28479c1e0f0f»",
+          "reconstruction/src/recovery/recovery.ts:24 «24d9e842f11ee0a9»",
+          "reconstruction/src/view-projector/view-projector.ts:47 «87c4af99b8539e01»",
+          "reconstruction/src/view-projector/view-projector.ts:50 «4f6da84a92739f1e»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:31 «a17c2482de520b10»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:177 «e73146d495bfaa60»",
+          "reconstruction/src/units/flood/flood-unit.ts:34 «00eaf9dcf3b95071»",
+          "reconstruction/src/view-projector/display-wire.ts:876 «fa7b2d83b5aef13c»",
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts:398 «4acb3f034a5a67e9»",
+          "reconstruction/contracts/p4-display-capacity.json:22 «888982c1752b0434»",
+          "reconstruction/src/view-projector/view-projector.ts:45 «f2f7b23b5a3aedad»",
+          "reconstruction/src/domains/weather-current/weather-current.ts:637 «1cfa7af3edd33400»"
+        ]
+      },
+      {
+        "id": "P4-DC2-AC03",
+        "requirement": "配送で統合担当が当てる原文の改訂（実装担当は契約・表を編集しない。どれも行の中の書き換えで、行の数は変えない）: (1) p4-display-capacity.json: (a) :57 の P4-DC-D-HOLD-DETAIL の A の「次の公開（最大 1 秒後）の版で開ける。」の後に「ただし次の公開から owner の照合まで対象の項目の版が変わらないときに限る。その間に同じ項目の続報が owner に入ると、取り直しも 409 で、続報の公開の版で開ける（P4-DISPLAY-CAPACITY-002）。」を書き足す (b) :63 の reason の「開けない間は 9 分野の内容の更新から 1 秒以内」を「開けない間は 9 分野のその項目の最後の内容の更新から 1 秒以内」にし、同じ reason の「「更新済み・詳細再取得」の表示で足りる」の後に「（表示は C0・C1〔詳細を開くカードの契約〕と C2〔状態の札の中身〕が足す。2026-12-07 時点で描く所は 0 件）」を書き足す (c) :352 の AC04 (5)(a) の「次の公開の版で開ける（P4-DC-D-HOLD-DETAIL=A）」を「次の公開の版で開ける。次の公開から owner の照合までに同じ項目の続報が owner に入ると取り直しも 409 versionChanged（revision は続報の版）で、続報の公開の版で開ける（P4-DC-D-HOLD-DETAIL=A、P4-DISPLAY-CAPACITY-002）」にする (d) :389 の AC06 (1) の E6 の括弧の「通知は 64 件で 131,072 の手前、共通部は 65,536 の手前。」を「9 分野は unit の受理を通した subject で、件数は unit の受理と保持の上限の内（U-B 256 系列〔上限〕・U-R 120 河川〔上限 512 の内〕・U-W は E3 の日）、通知は 64 件で製品の文、共通部は buildDigest の digest。要約の前に全体が 1,048,576 を越えることを確かめる（P4-DISPLAY-CAPACITY-002）。」にする (2) p4-display-capacity-tables.md: (a) :128 の (a) の期待の「次の公開（最大 1 秒後）の版で開ける。」の後に「次の公開から owner の照合までに同じ項目の続報が入ると取り直しも 409 で、続報の公開の版で開ける（P4-DISPLAY-CAPACITY-002）。」を書き足し、同じ欄の「「更新済み・詳細再取得」の表示で足りる」の後に (1)(b) と同じ括弧を書き足す (b) :185 の E6 の行の内容の欄の「通知は 64 件で 131,072 の手前、共通部は 65,536 の手前。」を (1)(d) と同じ字にし、入力の欄の「① の試験の組み方（`display-vocab.test.ts` の `bigViews`）と B0 の最大の形」を「repo の fixture の写しを receiveOwner で受けた view（U-B `82_01_01_260324_VPBS50`・U-R `16_12_01_260312_VXKO50`・U-W は E3 の 3 通）と B0 の最大の形」にする (c) :13 の §0 の 2 つ目の点の頭の「1 MiB を越えるのは、」を「量った筋書きの中では、1 MiB を越えるのは、」にし、末尾に「量った筋書きの外では、件数を unit の受理と保持の上限の内で取った合法な入力（U-B 256 系列・U-R 120 河川）で要約の前に越え、B の順で U-B と U-R（指定河川洪水予報）が要約になる（E6、P4-DISPLAY-CAPACITY-002。判断カード 2026-11-22-P4-B1-容量の要約の順 の前提と違い、作者の答えは Q-DC2-FLOOD）。」を書き足す。作者は Q-DC2-FLOOD で B を選んだ（2026-12-08 07:53）ので、末尾に「要約の順か上限は別の契約で見直す」も足す (3) 本契約: P4-DC2-D-RACE・P4-DC2-D-COUNT・P4-DC2-D-OLD-E6 の status と ruling は 2026-12-08 の発注前点検で統合担当の決めに埋めた（Q-DC2-BASEOID）。配送では改めない (4) 改めた契約の meta.sha256 を取り直す。display-capacity-manifest.test.ts の行が動くので、python3 ~/dev/fleq-vault-archive/tools/reanchor-target.py reconstruction/test/display-wire/display-capacity-manifest.test.ts で、その file を引く «»（p4-uw-area-kind.json:314 の E3 の it の行）を付け直す（本契約の AC02・AC04 の «» は 2026-12-08 の改めで置き換えた期待の行 :381・:389 に付け直した（:381 は 2 巡目の P2 の改めで :379 から動いた））。本契約が p4-display-capacity.json と表を引く «»（:22・:55、表の :124・:173）は中身の変わらない行で、(1)(2) の改めは行の数を変えないので動かない (5) p4-display-capacity.json の :24（P4-DC-D-E13A-DEF の A）の「他分野との同時最大（保護 3 分野・通知・共通部の上界）」を「他分野との同時最大（保護 3 分野は E4・E5・B0 の行数の上限、9 分野は unit の受理を通した subject、通知は製品の文、共通部は buildDigest の digest。P4-DISPLAY-CAPACITY-002）」にする (6) 表の M5 の数を P4-QUAKE-COMMENTARY-TEXT-001 の Q-QCT-CAPACITY-M5（closed (3)(4)・remaining (2)）の量り直しに揃える（行の中の書き換え）: :13 の 756,023 → 758,477、1,156,110 → 1,158,564、969,866 → 972,320、≥ 78,710 → ≥ 76,256、9,244 公開 → 9,245 公開。:64 の 9 分野の和 756,023 → 758,477（全体の最大 766,837 は量り直しの記録に無いので変えず、括弧で「c7bdd8dd の木の値」と添える）。:65 の 756,023 → 758,477、1,156,110 → 1,158,564、969,866 → 972,320。§1 の :31 の U-M の「M5 で 172,453」→「M5 で 174,907」。:64・:65 は他の契約の «» が引くので（p4-uq-quake-rows.json:450〔:65〕・:451〔:64〕、p4-uw-area-kind.json:313〔:65〕。:31 は p4-quake-commentary-text.json:436）、中身が変わった後の行の hash で手で付け直し（reanchor-target.py は中身で探すので付かない）、その 3 つの契約の meta.sha256 を取り直す。表の md が引く同じ行の «»（p4-uq-quake-rows-tables.md:197・:204、p4-uw-area-kind-tables.md:115）も同じく付け直す (7) 改めない行と理由: p4-display-capacity.json の questionResolutions の E6 の量った値（:115 の closed (1)、配送の時の記録）。量り直しの前の M5 の数（756,023・1,156,110・969,866・≥ 78,710・9,244 公開）を書く他の契約の行も、それぞれの配送の時の記録なので改めない: p4-uq-quake-rows-tables.md:204（(6) で «» を付け直す当の行。行の中身は変えない）、p4-uq-quake-rows.json:185、p4-uq-quake-rows-002.json:224、p4-uq-quake-rows-002-tables.md:353・:355 (8) 4 巡目（統合担当、2026-12-08 夜）で済ませた分: (4) の display-capacity-manifest.test.ts を引く «» の付け直し（本契約の AC02・AC04 の 2 行、p4-uw-area-kind.json の E3 の it の行と、その行を引く本契約の AC03 の «»）と、(6) の M5 の数の改訂と «» の付け直し。配送では当てない。(1)(2)(5) と (4) の sha256 の取り直しは配送で当てる (9) 5 巡目で配送に回した表の字（ヘルツ 4 巡目の P3 5、Q-DC2-ROUND5）: :13 と :65 の M5 の数（9,245 公開・1,796 公開・1,158,564・972,320・余り ≥ 76,256）の出典の「P4-UQ-QUAKE-ROWS-002 の配送で統合担当が量った、2026-11-29」を、P4-QUAKE-COMMENTARY-TEXT-001 の Q-QCT-CAPACITY-M5（2026-12-07 の量り直し）に替える。:68 の「960 公開」と「最大 44,149」は量り直しの前の値と書き添える（量り直しの記録に同じ定義の値は無い。導いた最大の越えは 1,158,564 − 1,048,576 = 109,988）。:12 と :187 の 726,105 は量り直しの前の測定と書き添える。どれも行の中の書き換え。:65 は他の契約の «» が引くので (6) と同じく手で付け直し、その契約と表の md の «» を付け直して meta.sha256 を取り直す。:12・:13・:68・:187 を引く «» は 0（0c633a4a の木の contracts の *.json と *.md）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-capacity.json:55 «2af869243c7be458»",
+          "reconstruction/contracts/p4-display-capacity.json:22 «888982c1752b0434»",
+          "reconstruction/contracts/p4-display-capacity-tables.md:124 «56f5f194ea91905a»",
+          "reconstruction/contracts/p4-display-capacity-tables.md:173 «d1235e9dd2c5184d»",
+          "reconstruction/contracts/p4-uw-area-kind.json:314 «a319762a0c3477b1»"
+        ]
+      },
+      {
+        "id": "P4-DC2-AC04",
+        "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) reconstruction/src は 1 行も変えない (2) 試験は T01（足す it 1 つ、契約境界）と T02（E6 の it の入力の置き換え、受入条件）だけ。E1〜E5・E4b・(2)・E7 の it と、ほかの部品（e4・e5・quakeAtShape・expectE4・expectE5・fullTotalOf・B_ORDER）は変えない (3) E6 の部品で使わなくなった cardOf・digestOf・head・NOTICES の 590 字の文は消す（P4-DC2-D-OLD-E6=A）。新しい部品は E6 の it の中か、今の E6 の部品の場所（:190〜:224）に置く。import の行（:1〜:34）は buildDigest と ListHead の型を足し、使わなくなった型の import（UnreadableCardView・RecoveryDigestHead）を消す。withViews（:82〜:90）に U-B の 1 行を足す。改め（統合担当の決め（2026-12-08、ヘルツ thread 01a253ab と契約適合の子の指摘による））: import に WALK_ORDER・classifyHeadType・projectSnapshot を足し、通知の定数 NOTICES を AC02 (3) の通知の射影から組む部品に置き換える。改め（統合担当の決め（2026-12-08、ヘルツ thread 01a253ab の 2 巡目の P2））: 通知の部品は VPWW57 の初報・取消の入力を組む officeWarnings にし、受信と公開ごとの射影は E6 の it の中に置く。import は RuntimePublishedOutcome の型と display-wire-fixture.ts の reportTime を足し、VisibleNotice・toWeatherTimeseriesView・timeseriesChange を外す (4) 既存の試験の期待値を変える所: E6 の :335 の common と notices の範囲の確かめ（1・2 つ目）を外す。理由: 合法な入力では共通部は約 20,000、通知は約 30,500 で（Q-DC2-SOURCES (3)）、今の範囲〔65,536 の手前・120,000〜131,072〕は手で合わせた入力の範囲。:335 の parts.full > MIB（AC02 (4) の要約の前に 1 MiB を越える確かめ）と、:336〜:353 の期待の式は今のまま。改め（統合担当の決め（2026-12-08、ヘルツ thread 01a253ab と契約適合の子の指摘による））: E6 の数え直しの 2 つの期待（旧 :347・:350）を AC02 (4) の直接の照らしの 1 つに置き換え、digest の期待を WALK_ORDER の 11 unit がそれぞれ 3 件・omitted 1 にし（止まり方は AC02 (3) の実装担当が量った形、統合担当の確かめ待ち）、受けた件数の期待（U-B 256・U-R 120）に通知の 64 件を足す（2 巡目の P2 の改めで、U-W の historyUnavailable の 64 件、最後の射影の snapshot の通知の 64 件と、そのうち U-W・VPWW57 の 64 件にした）。E6 の timeout 120,000 は外す（単体で 1 秒未満で、reconstruction/vitest.config.ts の既定 30,000 の内） (5) 4 巡目の改め（統合担当の決め（2026-12-08 夜、作者裁定 A、Q-DC2-ROUND4）、P4-DC2-AC05）: (2) の quakeAtShape は E6 だけが使っていたので、報の列を返す quakeInputs に替えた（owner で受けるため）。nineDomainInputs は群ごとの E6_GROUPS に、officeWarnings は群の先頭の時刻を受ける形に、digestOfHeads は見出しの受信時刻を受ける形にした。E6 の部品の外で足したもの（無いと壊れること）: receive の時計の引数（無いと受信の時計が報時刻の 1 秒後だけになり、単調な時計で受けられない）、empty の復元の時計の引数（無いと owner の復元が 2099 年で受信より後になる）、withViews の U-E・U-T・U-Q の 3 行（無いと owner で受けた保護 3 分野の view が射影に入らない）。どれも既定は今の値で、E1〜E5・E4b・(2) の it は変わらない（5 巡目の P4-DC2-AC06 (7) で、E6 が使わなくなったものは消す）。import は deadlineOwner を足し、toEewView・toSeismicView・toTsunamiView・SeismicUnitState・seismic-fixture の decodeXml と receive・emptyQuake を外した。e4・e5・e4State・e5State・expectE4・expectE5・fullTotalOf・B_ORDER は変えない (6) 6 巡目の改め（Q-DC2-ROUND6、P4-DC2-AC06）: E6 は本物の host を流すので、(4) の「E6 の timeout 120,000 は外す（単体で 1 秒未満で、reconstruction/vitest.config.ts の既定 30,000 の内）」は AC06 (7) の timeout に置き換える。import は startP2Host と偽の timer・WS の server に要るものを足してよい。足す vi.mock と部品は AC06 (7) のとおり",
+        "evidenceRefs": [
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts:390 «746f5e0fb0f6fb96»",
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts:398 «4acb3f034a5a67e9»"
+        ]
+      },
+      {
+        "id": "P4-DC2-AC05",
+        "requirement": "E6 の報の日時をそろえる（4 巡目、ヘルツ 3 巡目の時刻と期限の P2 への応え、作者裁定 A Q-DC2-ROUND4）: (1) 全部の報を 2026-09-07 13:00（+09:00）から 1 本の単調な時計で受ける。群は EEW 6・津波 4（VTSE41 3・VTSE51 1）・地震 29（VXSE53 27・VXSE62 2）・U-B 256・U-R 120・U-W の E3 3・VPWW57 の初報 64・取消 64 の 8 つで、この順に受ける。群ごとに、群の先頭の報時刻を前の受信の次の整数秒へ動かす（shiftTimestamps で報の中の時刻を同じ幅で動かす。E3 の 3 通は同じ subject の版の順なので群の中の 0・60・120 秒の差を保ち、ほかの群は全部の報を群の先頭の時刻にする）。受信の時計は前の受信の 100 ms 後か報時刻の 1 秒後の遅い方。owner は実行の場所ごとに 1 つで、復元の時計は 13:00 の 1 秒前 (2) 保護 3 分野も E4・E5・B0 の上限の形の写し（e4Xml・e5Forecast・e5Observation と quakeInputs）を receiveOwner で受ける。AC02 (7)(a) の reducer の経路と wire の covering はやめた (3) 射影は owner の出力ごとに旧の射影と新しい経路へ同じ差分を渡す（composition-root.ts:835・:984〜:986 と同じ）。新しい経路の最初の射影は view を覆う差分を要るので、最初の群（EEW）を受け終わるまで新しい経路の差分を溜めて 1 回で渡す。AC02 (7)(d) の 3 回のまとめ方はやめた (4) 最後の受信の時計で、製品の 1 秒の tick の期限の要求（composition-root.ts:950・:966 から owner-host.ts:139 の deadlineOwner）と同じ deadlineOwner を全部の owner に当て、その出力を射影してから AC02 (4) の期待と受けた件数の期待を確かめる。報の時刻が古いままだと、U-B・U-R はここで期限が切れる（3 巡目の P2。量りの記録 e6-deferred,weatherCurrent.json で期限の要求の前 U-B 256・U-R 120、後 0 件）。期限の要求の出力が最後の snapshot に届くことは、期限の要求の時計だけを 10 分進めると EEW のカードが 0 件で落ちることで確かめた（(8)） (5) 並ぶ条件は 2 つ: EEW の受信から最後まで 10 分未満（eew.ts:266 の CURRENT_MS 600,000）と、取消 64 通が 60 秒の内に届くこと（view-projector.ts:45 の TTL）。E6 の時計では EEW は 13:00:01.0〜13:00:01.5、初報は 13:02:51.0〜13:02:57.3、取消は 13:02:59.0〜13:03:05.3、最後は 13:03:05.3（EEW から 3 分 4.3 秒、取消は 6.3 秒の内）で、期限の要求の差分は 0 件。条件を外れると expectE4 か通知の 64 件の期待で落ちる（(8)）ので、時刻の期待は足さない (6) 時刻として読まれない字は動かさない: EventID（2099010109…・2016090107…・2024041723… の形。tsunami-unit.ts:1139 は 14 桁の数字かだけを見る）、digest の見出しの ReportDateTime の字（buildDigest〔recovery.ts:492〜:504〕は受信時刻だけで並べる。見出しの受信時刻は owner の復元の時刻に合わせた）、baseInput の 2099 年の起動の値（E6 は nowMs・generatedAt・persistence を受信の時計と owner の値で上書きする。最後の snapshot に 2099 年の時刻は 0 件で、残る 2099 の字は地震の EventID だけ。2026-09-07 以外の日付の字は digest の見出しの 33 件だけ） (7) 量った値（2026-12-08 夜、この木で manifest の試験の file 全体を既定の順で流した console.info。-t E6 で E6 だけを流したときと、shuffle 3 回のうち 2 回は、共通部・全体・要約の前の全体・固定部が 1 byte 少ない 18,239・383,231・1,624,905・140,287。前に流れた it で 1 byte 動き、要約と期待は変わらない）: 要約の前の全体 1,624,906、要約は briefing・flood、全体 383,232、共通部 18,240（digest 13,712）、通知 30,286、保護 3 分野 91,733（U-E 17,910・U-T 26,450・U-Q 47,373）、固定部 140,288。U-B 256・U-R 120 は期限の要求の後も残る (8) 壊した実装と組で落ちること（どれも commit しない。2026-12-08 夜）: display-wire.ts:876 の break を外すと weatherCurrent まで要約になって落ちる、射影の返りの flood と landslide を入れ替えると briefing・landslide で落ちる、U-B を 2023 年の報時刻のまま受けると新しい経路の射影が projected を返さず落ちる、期限の要求の時計だけを 10 分進めると（射影の時計は最後の受信のまま）受けた件数の期待は通り EEW のカードが 0 件で落ちる、EEW の群の後に 10 分空けると EEW のカードが 0 件で落ちる、取消を 1 秒おきに受けると通知が 60 件で落ちる (9) 5 巡目の改め（Q-DC2-ROUND5）: (1) の受信の時計の式は P4-DC2-AC06 (2)（Control/DateTime も下限）に、(3)(4) の射影と期限の要求の当て方は composition root の受信と tick（AC06 (1)）に置き換える。(7) の量った値は AC06 (0) で量り直す。群・件数・報の時刻の動かし方（(1)(6)）は変えない",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts:266 «a777a5aa32eb2368»",
+          "reconstruction/src/runtime/composition-root.ts:966 «8ae52d9d693e7af3»",
+          "reconstruction/src/runtime/owner-host.ts:139 «0b9748c1a6a5c28c»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:1139 «763f748e86f09ea4»",
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts:377 «02f4d546dd594b47»"
+        ]
+      },
+      {
+        "id": "P4-DC2-AC06",
+        "requirement": "E6 を本物の host で流す（5 巡目 作者裁定 A Q-DC2-ROUND5、6 巡目 作者裁定 P4-DC2-D-E6-SCOPE=B・統合担当の決め P4-DC2-D-LIST-ENTRY=A Q-DC2-ROUND6。ヘルツ 5 巡目の P2 1〜4・6 への応え）: (0) 最初の作業（量る。試験の期待を変える前）: (1)〜(4) の形で E6 を 1 回流し、次を成果物に書く: 要約の前の全体・要約になった分野（B の順）・全体・共通部・digest・通知・losses の 12 unit の行（dropped・evicted・missed・outcomeUnknown・unreadable）・recovery の progress の unit ごとの state・connection・worker・確認の印 unconfirmed の数・最後の U-B・U-R の件数と通知の件数・freshnessSuspected の数・host の時計の確かめ（start frame の time と socket の一覧の Date で確かめる、host.ts の checkClock・probeClock）が E6 の中で verified になったか・connected の後の 2 回目の辿りが始まった時刻と終わった時刻（E6 の区間で終わらなければそう書く）・E6 の実時間。止まる条件: 最後の公開で (5) の期待が 1 つでも外れたら、期待を変えずに実測値を添えて統合担当へ返す（P4-DISPLAY-CAPACITY-003 が E6 の値を引く）。実時間が 60 秒を越えたときは、代わりの形を試さずに実測値を添えて返す（統合担当の決め Q-DC2-ROUND6 (3)(d)）。host が仮想の時計で回らないときは (1) の代わりの形を試し、それでも (4) の境界を保てなければ blocked で返す。4 巡目のヘルツが owner だけで量った U-B の損失 512 件（通知の容量の退去 396・期限切れ 116）は止まる値にしない（composition root と通知の adapter を通すと変わりうるので、数は予測しない）。あわせて確かめて書くこと: (a) 偽の timer（setInterval・clearInterval・setTimeout・clearTimeout・Date）の下で、host の 1 秒の tick（host.ts:483）、一覧の lane の待ち（recovery.ts:260）、本文の lane の待ち（:293）、exchange の 15 秒の timeout、root の timer が仮想の時計どおりに進み、ローカルの WS の接続と frame の受け渡しが止まらないか (b) Date を仮想の wall に合わせたとき、bodiesFor（recovery.ts:212。既定は Date.now()、呼び手の composition-root.ts:2162 は時計を渡さない）が仮想の wall を読むか。読ませられないなら、呼び手から root の時計を渡す製品の改めが要るので、止めて返す (c) owner の worker の時刻は main が渡した時計に実時間の経過を足す（owner-host.ts の business）。その差で値が変わらないか（E6 を 2 回流して比べる。比べるのは (5) の期待の値・losses の 12 unit の行・recovery の progress の unit ごとの state・digest・通知の件数で、実時間は比べない）。差が出たら差と理由を添えて blocked で返す (d) 足した vi.mock の下で、この file のほかの it が通るか。通らなければ止めて返す (e) 鮮度の周期（composition-root.ts の watchRecovery、:1982〜:2005）が E6 の区間で何回起き、freshnessSuspected が出たか (1) 流し方: display-capacity-manifest.test.ts の E6 の it で startP2Host（host.ts）を { dmdata } の起動で起こす（recovery-host.test.ts:115〜:134 の start と同じ形。displayPort は null、保存と診断の先は os の一時 dir で試験の後に消す、observe は null）。host の時計（config.clock）は試験が進める仮想の時計で、monotonic は wall と同じ経過から作る。偽の timer は仮想の時計と同じ幅だけ進める。各歩では、その時刻に返せる I/O（WS の接続と frame の受け渡し、偽の https の答え）と owner の返信だけを処理し、将来の偽の timer の満了を待つ promise（一覧と本文の lane の待ち、recovery.ts:255）は待たずに保留したまま次の時刻へ進める。WS の接続・frame の受理・owner の返信が進まないときは、偽にしていない実の時計で打ち切って返す。最後の公開: 最後の frame（取消の 64 通目）の受理と返信の反映の後、次の host の tick（host.ts:483）を 1 回進め、その tick が送った期限の要求（composition-root.ts:966）への全部の owner の返信が反映されるまで待つ。その後、host.stop() の前に、この file の vi.mock が包む projectDisplayWire（composition-root.ts:986 の呼び出し）の最後の projected の結果とその呼び出しの入力を 1 組で取る（包みは projected のときだけ覚える。unchanged の射影は公開しない、display-wire.ts:885）。最後の snapshot はこの 1 組の結果。host.ts を試験の側で写さない: 受信の入口（host.ts:290〜:346。recordInput・ingestXmlData・refuseInput・mailbox.enqueue・boundaries.queued・recordLiveId・pump）、tick（:465〜:482。root.tick・setWorker と monitorOwners・driveCheckpoint）、起動の辿りと取り直しの口（:547〜:577。watchEewWindow・watchFreshness・attachSequence・startupPlan・walkList・attachRecovery・showRecoveryDigest・startFreshness）、接続（:579）は host が自分で呼ぶ。辿りは接続と受信を待たずに並んで進む（host.ts:564・:579。ヘルツ 5 巡目の P2 1）。runStage1（runner.ts）は使わない（frame の入口が owner-harness.ts の envelope の kind replay〔:227〕で、tick が root.tick だけ〔runner.ts:538〕）。代わりの形（(0) で本物の host が仮想の時計で回らないと分かったときだけ）: harnessedRoot と startHarness（owner-harness.ts）を直に使い、試験の側で host.ts の上の行を同じ順に呼ぶ。条件は 3 つ: WS の形の frame を ingestXmlData の kind ws に渡し、受理の後の boundaries.queued・recordLiveId まで host.ts:319〜:345 と同じ順に通す、tick ごとに root.tick・setWorker(monitorOwners)・driveCheckpoint（host.ts:476〜:481）を呼ぶ、起動は host.ts:547〜:577 と同じ順で製品の walkList・fetchBody・ListRequestLane・BodyRequestLane を使い、辿りの完了を待たずに接続と受信を進める。写さなかった host.ts の呼び出しは全部、理由と一緒に成果物に書く。代わりの形で、時計の根拠（harness の root は wallBasis の既定が verified、composition-root.ts:446。owner は同じ thread で仮想の monotonic、owner-harness.ts:81）・鮮度の周期・期限の要求を本物の host と同じ列から再現できなければ、差と理由を添えて blocked で返す (2) 入力と時計: 群・件数・subject の鍵・通知の文は AC05 (1)・AC02 (2)(3) のまま。frame は dmdata の WS の形（type data・version 2.0・classification・id・format xml・encoding utf-8・compression null・head の type・author・time・test・xml、xmlReport の control の status、body。recovery-host.test.ts:298〜:300 の形）。head.test と control の status は報の Status に合わせる（通常は false と 通常、訓練は true と 訓練、試験は true と 試験。ingress.ts:57・:59 と operation.ts の resolveOperation が突き合わせる）。frame の id は (4)(b) の台帳の id。購読は 5 区分（telegram.earthquake・eew.forecast・eew.warning・telegram.volcano・telegram.weather）と testMode including（operationContract）。受信の時計は、前の受信の 100 ms 後、報の ReportDateTime の 1 秒後、Control/DateTime の 1 秒後の最も遅いもの（4 巡目の P2 1）で、試験は仮想の wall をその時刻にしてから frame を送る（host は frame を受けた時に時計を読む、host.ts:294）。host は 13:00 の 1 秒前の仮想の時計で起こし（owner の復元の時計）、WS の start frame（socketId・5 区分・time は仮想の wall）は接続の直後に送る (3) 製品から採る物（射影 1 回の入力は composition-root.ts:986 の wireInput〔:2497〜:2506〕が組む。試験は組まない）: losses は state.mirror の unit の losses（起動の :556、owner の出力ごとの applyDeltas :822）を removalLoss の mirror に、欠けは checkpoint の lossHole（:986。lossHole の中身は読んでいない）。U-B の通知の退去と期限切れは LOSS_CLASS で dropped（display-wire.ts:951）。confirmation は absorb の confirmOutput（:823）を経た state.confirmation（:2506）と、鮮度の帳簿の期限から dispatch する freshnessSuspected（:1992）。接続は connectionView（:1043〜:1045。recordConnected :1030 と recordInput :1026 が値を作る）。worker は snapshotWorker（:983。host の tick の setWorker が替える、:1017〜:1021）。通知は旧の射影の state の notices（:984〜:986、:2506）。digest は showRecoveryDigest の buildDigest（:1920〜:1924）、進み具合は attachRecovery（:2077）と conduct の setProgress（:2137、:2336〜:2339）で、同じ root の this.recoveryDigest と this.progressView が :986 で同じ射影に入る（connected の後の 2 回目の辿りで進み具合は変わりうる）。一覧の ID は製品の入口（recovery.ts:79）を通った物。保存の状態は state.mirror の persistence（:2501）。12 分野の view は snapshotInput（:2499）。期限の要求は tick（:964〜:966） (4) 試験の側に残る物（5 つ）と、製品の 1 時点と矛盾しない理由: (a) dmdata の WS の frame（start frame を含む）と受信の時刻。start は host.status().classifications に購読 5 区分が反映されたことで確かめる（正常な start は接続を記録して mailbox に入れずに返る、host.ts:304・:284・:655）。各 data frame は mailbox の受理数が 1 増えたことで確かめる（mailbox.ts:112。host には購読の条件で正常な VXSE43 を捨てる枝がある、host.ts:326）。(2) の下限で、作成の前の受信は無い (b) dmdata の REST の答え。統合担当の決め（Q-DC2-ROUND6 (3)(b)(c)）で 1 つの台帳から作る。台帳は、起動の前の見出し 44 件（WALK_ORDER の 11 unit × 4。題・見出し・報時刻は AC02 (3) の unit に属する fixture の Head の字、id は BODY_ID〔recovery.ts:38〕を満たす字、url は BODY_URL ＋ id〔:79〕、receivedTime は復元の時刻から 1 ms ずつ前、format xml、xmlReport の head と control、head の type と test false。item の形は test/fixtures/rest/telegram-list-vtse41-real.json の item）と、run の中で WS へ送った報（同じ id、receivedTime は送った時の仮想の wall、xmlReport は報の Head と Control の字）。一覧（GET /v2/telegram?type=…）と鮮度の一覧（classification=…）は、台帳のうち head.test が false の報だけを（製品の一覧の要求は test を付けず dmdata の既定の no で引く、p3-recovery.json:1006。訓練と試験の報はページに分ける前に除く）、要求の type（カンマで並べた型のどれか）か classification（その区分の報）に合い、要求の時刻までに受けた物だけを、受信の新しい順に、limit=100 のページで返す。nextToken は返したページより古い側の続き、nextPooling は cursorToken に渡すと前回より新しい物だけを返す token（p3-recovery.json:158）。responseTime は要求を受けた時の仮想の wall、nextPoolingInterval は付けない（製品は前の要求の終わりから 500 ms だけ空ける、recovery.ts:258〜:260）。絞らずに全部を返すと、ページの数と 500 ms の待ちの数が変わり、辿りの終わる時刻が製品と dmdata の組と違ってくる（ヘルツ 5 巡目の P2 1・4）。本文（data.api.dmdata.jp/v1/<id>）は status 500 で答え、製品の fetchBody は failed にし、本文の lane は次の本文と次の取り直しを 7.5 秒待たせる（recovery.ts:293、composition-root.ts:2108。ヘルツ 5 巡目の P2 4）。socket の 3 呼び出しは listSockets が空・startSocket がローカルの WS の url・closeSocket が ok（recovery-host.test.ts:43〜:49 の形）。node:https の偽は recovery-host.test.ts:21〜:42 の形 (c) 通知の OS の側の結果（probe と runNotificationAttempt は delivered、recovery-host.test.ts:59〜:66 の形） (d) 時計（仮想の wall と monotonic、偽の timer） (e) 読むだけの包み: root の参照（受理の数と返信の済みを待つため。recovery-host.test.ts:51〜:58 の composition-root の包み）と projectDisplayWire の包み（最後の projected の結果とその呼び出しの入力を覚える）。どちらも製品の振る舞いを変えない。(a)〜(d) は製品の外の境界から入る物で、最後の snapshot の中身は host と composition root がこれらから作る。P4-DC2-D-COUNT=A の件数（U-B 256・U-R 120 が同時）が実の日に出るかは、artifactRequirements の残存リスク (1) のまま (5) 期待: AC02 (4) の式を最後の snapshot に当てる（変えない）。足す: 4 巡目の P3 4 の保護分野の集合（地震の区分ごとの 27 行と市町村 1,894 の合成、津波の観測の 66 区域）を最後の snapshot で照らす（001 の AC06 (1) の「欠け・誤値 0」、受入条件）。digest の期待（今の :390 の形、WALK_ORDER の 11 unit がそれぞれ 3 件・omitted 1）は最後の snapshot の recovery の digest に当て、同じ snapshot の recovery の progress が null でないことを見る（4 巡目の P2 3 の再発防止）。最後の U-B 256・U-R 120・U-W の historyUnavailable 64 と通知 64 の件数の期待の値は今のまま。今の E6 は前の 3 つを owner の state から読むが、本物の host では owner は worker の中にあって試験から読めず、U-B・U-R は最後の snapshot で要約になる。3 つは、(1) の最後の公開の 1 組の入力の views で、briefing.currents と flood.currents の件数、weatherCurrent.subjects のうち transition が unavailable で facts.reason が historyUnavailable の物の件数で読む（briefing-unit.ts:727、flood-unit.ts:586、weather-current-unit.ts:617〜:629）。後から読んだ state.mirror は別の時点になりうるので使わない（3 巡目の P2〔期限の後も U-B・U-R が残る〕の再発防止なので外さない）。connection・worker・confirmation・losses の値は期待にせず (0) に書くだけ（worker が健全のままなら setWorker は欄を替えない、composition-root.ts:1017〜:1021。初期値と同じことを不具合と読まない）。console.info の parts に losses と progress の byte を足す (6) 壊した実装と組（commit しない）: AC02 (6) の 2 つ（display-wire.ts:876 の break を外す、射影の返りの flood と landslide を入れ替える）で落ちることを書く (7) 部品の扱い（最小実装）: E6 が使わなくなった部品（receive と empty の時計の引数、withViews の U-E・U-T・U-Q の 3 行、digestOfHeads、E6 の it の中の publish）は、E1〜E5・E4b・(2) が使わないなら消す。quakeInputs・E6_GROUPS・officeWarnings・e4Xml・e5Forecast・e5Observation は残す（frame の body にする）。新しく足す部品（host を起こして仮想の時計で進める関数、WS の frame を組む関数、偽の dmdata の台帳と https の答え、vi.mock の 4 つ）は、無いと何が壊れるかを成果物に 1 行ずつ書く。新しい file は作らない（統合担当の決め Q-DC2-ROUND6 (3)(a)）。E6 の it の timeout は (0) で量った実時間の 2 倍で 120,000 まで（AC04 (6)）。製品のコードは変えない。変えないと (5) が成り立たない所が見つかったら、変えずに所と理由を書いて返す",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts:986 «3e5312191be08784»",
+          "reconstruction/src/runtime/composition-root.ts:2506 «2974cfb90f0d8c48»",
+          "reconstruction/src/runtime/composition-root.ts:823 «9ea8e829231cb709»",
+          "reconstruction/src/runtime/composition-root.ts:1044 «b31f28e54e1f5acf»",
+          "reconstruction/src/runtime/composition-root.ts:1923 «8d3cdb6a5b2840b0»",
+          "reconstruction/src/runtime/composition-root.ts:2077 «fdb126c19b69c4ac»",
+          "reconstruction/src/runtime/composition-root.ts:2339 «36951c0f70bf4567»",
+          "reconstruction/src/recovery/recovery.ts:38 «e4bf6bad37565793»",
+          "reconstruction/src/recovery/recovery.ts:79 «e003a78207cd16d4»",
+          "reconstruction/src/host/host.ts:571 «3ebb5028b7648e38»",
+          "reconstruction/src/view-projector/display-wire.ts:951 «8c04a304b78eb934»",
+          "reconstruction/src/host/host.ts:341 «ca8cdf88b62429b7»",
+          "reconstruction/src/host/host.ts:342 «b340c2e586dcd39f»",
+          "reconstruction/src/host/host.ts:478 «3979d674da80a2fc»",
+          "reconstruction/src/host/host.ts:564 «f1dca50b63703d46»",
+          "reconstruction/src/host/host.ts:579 «ef97415fc6486b6f»",
+          "reconstruction/src/recovery/recovery.ts:212 «d71734fd34553067»",
+          "reconstruction/src/recovery/recovery.ts:260 «70f7e05e1aa40fc5»",
+          "reconstruction/src/recovery/recovery.ts:293 «d4b0c73ae552ec32»",
+          "reconstruction/src/runtime/composition-root.ts:2108 «7711cd1a11b88a9a»",
+          "reconstruction/src/runtime/composition-root.ts:2162 «7064e78a65b9f040»",
+          "reconstruction/src/ingress/ingress.ts:57 «18bf724c2afa13f8»"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-DC2-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-DC2-AC01"
+        ],
+        "behavior": "display-capacity-sse.test.ts の P4-DC-T04 の describe に it を 1 つ（(a) の後）。AC01 (3) の列: (a) と同じ SSE の客で、両方の flush の後に客に書いた snapshot の id が公開の sequence と同じことを確かめ、画面の版 B の項目を、2 つ目の続報を mailbox に入れた後に B の rev で取り直すと 409 versionChanged（revision は owner の今の版）、続報を flushWire で公開して客に書いた後にその公開の rev で取り直すと 200。偽の時計は使わない（(a) と同じ）"
+      },
+      {
+        "testId": "P4-DC2-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DC2-AC02",
+          "P4-DC2-AC05",
+          "P4-DC2-AC06"
+        ],
+        "behavior": "display-capacity-manifest.test.ts の P4-DC-T06 の E6 の it の入力の置き換え（P4-DC-T06 の E6 のまま、名前の字は「通常合法最大」の入力で組むことが読める形に替えてよい）。AC02 (2)(3) の件数・subject の鍵・通知の文と AC05 (1) の 8 つの群を、6 巡目（AC06）では本物の host（startP2Host）にローカルの WS の frame と偽の dmdata の答えから通し、composition root が射影した最後の snapshot で確かめる: 要約の前の全体 > 1,048,576、要約になった分野は B の順で [\"briefing\", \"flood\"]（直接照らす）、65,536 を越えた U-W は full に残り、全体 ≦ 1,048,576、E4・E5 の期待集合・長周期 2 件・地震の 27 行と市町村 1,894 の合成・津波の観測の 66 区域は欠けず、digest と進み具合が同じ snapshot に並ぶ。試験の側に残すのは AC06 (4) の 5 つだけ（作者裁定 P4-DC2-D-E6-SCOPE=B）。保護 3 分野を reducer で組む形（AC02 (7)(a)）は 4 巡目の AC05 でやめ、手製の digest と共通部の残り（(b)(c)）は 5 巡目の AC06 でやめ、runner の envelope と root.tick で流す形は 6 巡目の AC06 でやめる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash の検査（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequences の検査（本契約は変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約の検査。実装の後に FAIL になりうるのは display-capacity-manifest.test.ts を引く «»（p4-uw-area-kind.json:314）が行のずれで外れたときだけの想定で、配送で統合担当が付け直す（AC03 (4)）。ほかの FAIL は想定外として報告する"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と型の検査、dist の生成（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "新築の試験の全件"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "順序を変えても通ること（manifest の試験は vi.hoisted の seen と module の sequence を共有する）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "git diff --stat で reconstruction/src の変更が 0 行",
+      "追加・変更した試験ごとに対応を 1 行（T01 契約境界、T02 受入条件）。T01・T02 の壊した実装（AC01 (4)・AC02 (6)）で落ちることの vitest の rc と、戻した後の rc",
+      "T02 の console.info の parts（common・notices・total・full）と要約になった分野",
+      "AC06 (0) の量りの記録（AC06 (0) の項目の全部と、止まる条件に当たったかどうか。AC06 (1) の代わりの形をとったときは、その理由と、写さなかった host.ts の呼び出しの全部とそれぞれの理由）",
+      "既存の試験の期待値を変えた所と理由（AC04 (4) に書いた所だけ）",
+      "残存リスク: (1) 件数を unit の受理と保持の上限の内で多く取った日（U-B 256 系列・U-R 120 河川が同時）は実の日では量っていない (2) U-R の EventID は写しの値を替えたもので、河川のコード表との突き合わせはしていない (3) P4-DC2-D-COUNT=A の組では B の順で U-B と U-R（指定河川洪水予報）が要約になり、洪水の区域の一覧と塗りが画面へ送る snapshot から外れる。判断カード 2026-11-22-P4-B1-容量の要約の順 の前提（U-F だけが要約、洪水の一覧と塗りは残る）と違う。作者の答えは Q-DC2-FLOOD (4) 通知の VPWW57 の 64 通は Status と EditorialOffice だけを替え、区域は写しの京都府のまま（官署と区域の組は実の報に無い）。実の官署の区域で組むと 2 回目の射影（初報 64 通が active）の weatherCurrent（量った値 237,195）は大きくなりうる。E6 が確かめるのは最後の射影"
+    ],
+    "unresolvedQuestions": []
+  }
+}

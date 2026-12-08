@@ -4,33 +4,30 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
 import type { EewUnitState } from "../../contracts/p2-eew-unit.types";
-import type { JsonValue, RuntimeDisplayChange, UnreadableCardView } from "../../contracts/p2-shared-runtime.types";
-import type { VisibleNotice } from "../../contracts/p2-snapshot-sse.types";
-import type { RecoveryDigestHead } from "../../contracts/p3-recovery.types";
-import type { SeismicUnitState } from "../../contracts/p3-seismic-unit.types";
+import type { JsonValue, RuntimeDisplayChange, RuntimePublishedOutcome } from "../../contracts/p2-shared-runtime.types";
+import type { ListHead } from "../../contracts/p3-recovery.types";
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
 import type { TsunamiAreaClass, TsunamiUnitState } from "../../contracts/p3-tsunami-unit.types";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type { DisplayWireSnapshot, WireDetailRequest } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
-import { detailOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { WALK_ORDER, buildDigest } from "../../src/recovery/recovery";
+import { deadlineOwner, detailOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import type { OwnerState } from "../../src/runtime/owner-runtime";
-import { executionPlaces, placeOfHeadType, runtimeUnits } from "../../src/runtime/unit-coverage";
-import { toEewView } from "../../src/units/eew/eew-unit";
-import { toSeismicView } from "../../src/units/seismic/seismic-unit";
-import { toTsunamiView } from "../../src/units/tsunami/tsunami-unit";
+import { classifyHeadType, executionPlaces, placeOfHeadType, runtimeUnits } from "../../src/runtime/unit-coverage";
 import { projectDisplayWire } from "../../src/view-projector/display-wire";
 import type { DisplayWireInput, DisplayWireResult, DisplayWireState } from "../../src/view-projector/display-wire";
+import { projectSnapshot } from "../../src/view-projector/view-projector";
 import { runStage1 } from "../disaster/runner";
 import { shiftTimestamps } from "../eew-e01/frames.mjs";
 import { readScenario } from "../disaster/scenario";
 import type { Scenario } from "../disaster/scenario";
 import { synthesize } from "../disaster/synth";
 import type { Frame } from "../disaster/synth";
-import { decodeXml as decodeQuake, receive as receiveQuake, vxse53 } from "../seismic-unit/seismic-fixture";
+import { vxse53 } from "../seismic-unit/seismic-fixture";
 import { clock, decodeXml, receive as receiveTsunami } from "../tsunami-unit/tsunami-fixture";
-import { baseInput, eewStep, eewXml, emptyEew, emptyQuake, emptyTsunami, material, projected, quietLosses, wire } from "./display-wire-fixture";
+import { baseInput, eewStep, eewXml, emptyEew, emptyTsunami, material, projected, quietLosses, reportTime, wire } from "./display-wire-fixture";
 import type { EewArea } from "./display-wire-fixture";
 
 // P4-DISPLAY-CAPACITY-001 の T06（通常合法最大の manifest、E13a、表 §8）。
@@ -70,20 +67,24 @@ async function project(views: Views, changes: readonly RuntimeDisplayChange[], p
 
 // owner に 1 通ずつ通す（display-vocab.test.ts の receive と同じ）。
 const AT_MS = Date.parse("2099-01-01T09:00:00+09:00");
-const empty = (place: ExecutionPlace): OwnerState => restoreOwner({ runId: "run", place, clock: { wallTimeMs: AT_MS, monotonicMs: 1 },
+const empty = (place: ExecutionPlace, wallTimeMs = AT_MS): OwnerState => restoreOwner({ runId: "run", place, clock: { wallTimeMs, monotonicMs: 1 },
   restored: Object.fromEntries(runtimeUnits.filter((unit) => executionPlaces[unit] === place).map((unit) => [unit, { kind: "empty" }])) }, linkedUnitTable, linkedUnitCodecs).state;
 let sequence = 0;
-function receive(xml: string, headType: string, owner: OwnerState | null = null) {
+function receive(xml: string, headType: string, owner: OwnerState | null = null, wallTimeMs?: number) {
   const decoded: DecodedMaterial = material(xml, headType);
   const at = Date.parse(decoded.reportDateTimeRaw);
   return receiveOwner(owner ?? empty(placeOfHeadType(headType)), { runId: "run", inputId: decoded.inputId, result: { kind: "decoded", material: decoded } },
-    { wallTimeMs: Number.isFinite(at) ? at + 1000 : AT_MS, monotonicMs: ++sequence }, linkedUnitTable);
+    { wallTimeMs: wallTimeMs ?? (Number.isFinite(at) ? at + 1000 : AT_MS), monotonicMs: ++sequence }, linkedUnitTable);
 }
 function withViews(views: Views, step: ReturnType<typeof receive>): Views {
   let next = views;
   for (const view of step.views) {
+    if (view.unit === "U-E") next = { ...next, eew: view };
+    if (view.unit === "U-T") next = { ...next, tsunami: view };
+    if (view.unit === "U-Q") next = { ...next, earthquake: view };
     if (view.unit === "U-W") next = { ...next, weatherCurrent: view };
     if (view.unit === "U-R") next = { ...next, flood: view };
+    if (view.unit === "U-B") next = { ...next, briefing: view };
     if (view.unit === "U-Y") next = { ...next, typhoon: view };
   }
   return next;
@@ -187,41 +188,63 @@ function expectE5(snapshot: DisplayWireSnapshot) {
   expect([...tsunami.composites[0].forecast].sort()).toEqual(composite.sort());
 }
 
-// 読めない報のカードの区域で 9 分野の包みを重くする（P4-DV-T02 の typhoonCards と同じ組み方）。
-const cardOf = (inputId: string, areas: number): UnreadableCardView => ({ kind: "unreadable", inputId, headType: "VPWW54", operation: "normal", receivedAt: 1,
-  reason: "xmlInvalid", title: null, headline: null, reportDateTimeRaw: null, rawCut: false, count: 1, hasRaw: true,
-  areas: Array.from({ length: areas }, () => ({ code: "1000000", name: "地域", value: 0 })) });
-
 // E6 の部品。U-Q は B0 の最大の形の数（区分ごとに 9 行の 27 行、通常の報が既知の市町村 1,894 を全部持つ合成の段、長周期の見出し 2 件〔B0 の表の上限〕）。
-// 長周期は synthetic_phase4a_VXSE62_special の写しの EventID と時刻を替えた 2 件。
-function quakeAtShape(longPeriods = 2): Readonly<{ state: SeismicUnitState; changes: RuntimeDisplayChange[] }> {
-  let state = emptyQuake();
-  const changes: RuntimeDisplayChange[] = [];
+// 長周期は synthetic_phase4a_VXSE62_special の写しの EventID と時刻を替えた 2 件。29 通とも報時刻は atMs。
+type Inputs = readonly (readonly [xml: string, headType: string])[];
+function quakeInputs(atMs: number): Inputs {
   const cities = table.city.map(({ code }, index) => `<City><Name>市${code}</Name><Code>${code}</Code><MaxInt>${["1", "2", "3", "4", "5-"][index % 5]}</MaxInt></City>`).join("");
-  (["通常", "訓練", "試験"] as const).forEach((operation, kind) => {
-    for (let index = 0; index < 9; index++) {
-      const at = new Date(Date.parse("2099-01-01T09:00:00+09:00") + (kind * 9 + index) * 60_000).toISOString().replace(/\.\d{3}Z$/, "+00:00");
-      const step = receiveQuake(state, decodeQuake(vxse53({ eventId: `2099010109${String(kind * 9 + index).padStart(4, "0")}`, at, maxInt: "5-", operation,
-        city: operation === "通常" ? cities : "" }), "VXSE53"), clock(Date.parse(at) + 1000));
-      state = step.state;
-      changes.push(...step.displayChanges);
-    }
-  });
+  const at = new Date(atMs).toISOString().replace(/\.\d{3}Z$/, "+00:00");
   const lg = fixture("synthetic_phase4a_VXSE62_special"), lgAt = Date.parse("2026-08-01T21:02:00+09:00");
-  for (let index = 0; index < longPeriods; index++) {
-    const at = Date.parse("2099-01-01T09:20:00+09:00") + index * 60_000;
-    const xml = shiftTimestamps(lg, at - lgAt).replace(/<EventID>[^<]*<\/EventID>/, `<EventID>2099010109${String(20 + index).padStart(4, "0")}</EventID>`);
-    const step = receiveQuake(state, decodeQuake(xml, "VXSE62"), clock(at + 1000));
-    state = step.state;
-    changes.push(...step.displayChanges);
-  }
-  return { state, changes };
+  return [...(["通常", "訓練", "試験"] as const).flatMap((operation, kind) => Array.from({ length: 9 }, (_, index) => [vxse53({
+    eventId: `2099010109${String(kind * 9 + index).padStart(4, "0")}`, at, maxInt: "5-", operation, city: operation === "通常" ? cities : "" }), "VXSE53"] as const)),
+  ...[0, 1].map((index) => [shiftTimestamps(lg, atMs - lgAt).replace(/<EventID>[^<]*<\/EventID>/, `<EventID>2099010109${String(20 + index).padStart(4, "0")}</EventID>`), "VXSE62"] as const)];
 }
-// 通知は P2-A8-RES-03 の上限の 64 件（1 件約 1.9 KB で 131,072 の手前）。
-const NOTICES: readonly VisibleNotice[] = Array.from({ length: 64 }, (_, index) => ({ id: sha(["notice", index]), targetId: sha(["target", index]), unit: "U-W",
-  kind: "unavailable", operation: "normal", text: "通".repeat(590), source: null, expiresAt: Date.parse("2099-01-02T00:00:00+09:00") }));
-const head: RecoveryDigestHead = { headType: "VPWW54", operation: "normal", title: "題".repeat(80), headline: "見".repeat(80), reportDateTime: "2099-01-01T09:00:00+09:00", receivedAt: 1 };
-const digestOf = (heads: number) => ({ units: [{ unit: "U-W" as const, beforeWindow: false, kind: "listed" as const, heads: Array.from({ length: heads }, () => head), omitted: {} }] });
+// E6 の 9 分野（P4-DC2-D-COUNT=A）: repo の fixture の写しの subject の鍵だけを替え、件数は unit の受理と保持の上限の内で取る。U-B は VPBS50 の EventID の
+// 系列の部（「_」より前）を替えた 256 通（briefing-unit.ts の CURRENT_LIMIT）、U-R は VXKO50 の EventID を替えた 120 河川（上限 512 の内）、U-W は E3 の 3 通。
+// 通知は P2-A8-RES-03 の上限の 64 件で、同じ受信の列を射影ごとに旧の射影（projectSnapshot）へ通した state.notices（composition root が新しい経路に渡す欄）。
+// U-W の subject は運用区分・family・官署で 1 つ（weather-current.ts の candidateTarget）なので、15_16_02_251222_VPWW57 の写しの Status と EditorialOffice を
+// repo の fixture の EditorialOffice の実の官署 22 × 運用区分 3 の先頭 64 に替えた初報を E3 と同じ U-W の owner で受け、その後に取消
+// （weather-current-unit.test.ts の cancellation と同じ形）を受ける。履歴の無い取消は historyUnavailable の unavailable になる。
+// 群ごとに、群の先頭の報時刻を startMs へ動かす（P4-DC2-AC05。E3 の 3 通は同じ subject の版の順なので、群の中の 0・60・120 秒の差を保つ）。
+const moved = (xml: string, startMs: number, originMs = reportTime(xml)) => shiftTimestamps(xml, startMs - originMs);
+const E3_DAY = ["synthetic_VPWS50_national_0907_1300", "synthetic_VPWS50_national_training_0907_1301", "synthetic_VPWS50_national_0907_1302"];
+const E6_GROUPS: readonly ((startMs: number) => Inputs)[] = [
+  (start) => [0, 1, 2, 3, 4, 5].map((event) => [moved(e4Xml(event), start), "VXSE45"] as const),
+  (start) => [...[0, 1, 2].map((event) => [moved(e5Forecast(event), start), "VTSE41"] as const), [moved(e5Observation(), start), "VTSE51"] as const],
+  quakeInputs,
+  (start) => { const vpbs = fixture("82_01_01_260324_VPBS50");
+    return Array.from({ length: 256 }, (_, index) => [moved(vpbs.replace("<EventID>JPTE202309081000_", `<EventID>JPTE${String(index).padStart(12, "0")}_`), start), "VPBS50"] as const); },
+  (start) => { const vxko = fixture("16_12_01_260312_VXKO50");
+    return Array.from({ length: 120 }, (_, index) => [moved(vxko.replace("<EventID>830303000101</EventID>", `<EventID>${830303000101 + index}</EventID>`), start), "VXKO50"] as const); },
+  (start) => E3_DAY.map((name) => [moved(fixture(name), start, reportTime(fixture(E3_DAY[0]))), "VPWS50"] as const),
+  (start) => officeWarnings(false, start),
+  (start) => officeWarnings(true, start),
+];
+const OFFICES = ["和歌山地方気象台", "大阪管区気象台", "仙台管区気象台", "福岡管区気象台", "福井地方気象台", "銚子地方気象台", "稚内地方気象台", "彦根地方気象台", "熊谷地方気象台",
+  "富山地方気象台", "網走地方気象台", "室蘭地方気象台", "佐賀地方気象台", "金沢地方気象台", "福島地方気象台", "京都地方気象台", "松江地方気象台", "長野地方気象台", "熊本地方気象台",
+  "長崎地方気象台", "山形地方気象台", "高松地方気象台"];
+function officeWarnings(cancel: boolean, startMs: number): Inputs {
+  const shifted = moved(fixture("15_16_02_251222_VPWW57"), startMs);
+  const body = cancel ? shifted.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>").replace(/<Body[\s\S]*<\/Body>/, "<Body/>") : shifted;
+  return ["通常", "訓練", "試験"].flatMap((status) => OFFICES.map((office) => [body.replace(/<Status>[^<]*</, `<Status>${status}<`)
+    .replace(/<EditorialOffice>[^<]*</, `<EditorialOffice>${office}<`), "VPWW57"] as const)).slice(0, 64);
+}
+// 共通部の digest は製品と同じく WALK_ORDER の 11 unit（U-E は一覧に出ない）を buildDigest に渡して作る。各 unit の見出しは、その unit に属する repo の
+// fixture のうち digest の 1 件（256 byte に切った後）が最も大きい報の Head の字で、unit ごとに 4 件（U-N は実の報の fixture が無く合成）。
+const DIGEST_FIXTURES = ["32-39_11_11_250206_VTSE41", "44_03_01_200731_VFVO51", "32-35_03_02_240613_VXSE61", "synthetic_VYSE50_unknown_code", "15_16_02_251222_VPWW57",
+  "15_16_01_241031_VPWW56", "16_11_01_260312_VXKO50", "81_07_01_260605_VPWP50_local_area", "82_01_02_250630_VPBS50", "88_01_01_250630_VMCJ54", "76_01_01_200630_VPTA50"];
+function digestOfHeads(receivedAtMs: number) {
+  const heads = new Map(DIGEST_FIXTURES.map((name) => {
+    const xml = fixture(name), headType = /_([A-Z]{4}\d{2})(?:_|$)/.exec(name)![1], row = classifyHeadType(headType);
+    const head = /<Head[^>]*>([\s\S]*?)<\/Head>/.exec(xml)![1];
+    const text = (pattern: RegExp) => pattern.exec(head)?.[1] ?? null;
+    return [row.status === "ready" ? row.unit : null, { headType, title: text(/<Title>([^<]*)<\/Title>/) ?? "", headline: text(/<Headline>\s*<Text>([^<]*)<\/Text>/),
+      reportDateTime: text(/<ReportDateTime>([^<]+)/) }] as const;
+  }));
+  return buildDigest(WALK_ORDER.map((unit) => ({ unit, kind: "listed" as const, heads: [0, 1, 2, 3].map((index): ListHead => ({ ...heads.get(unit)!, id: `${unit}-${index}`, unit,
+    receivedAtMs: receivedAtMs + index, operation: "normal", infoType: "発表", serial: "1", eventId: null, controlDateTime: null, controlStatus: "通常", test: false,
+    editorialOffice: null })) })), {}).digest;
+}
 const VOCAB_KEYS = ["weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"] as const;
 const B_ORDER = ["weatherTimeseries", "localBulletins", "typhoon", "briefing", "landslide", "flood", "weatherCurrent", "volcano", "nankai"] as const;
 const fullTotalOf = (snapshot: DisplayWireSnapshot) => VOCAB_KEYS.reduce((sum, key) => {
@@ -313,42 +336,69 @@ describe("P4-DC-T06 acceptance: the normal legal maximum (E13a)", () => {
     expect([...eew.composites[0]].sort()).toEqual([...top].sort());
   });
 
-  it("E6: with the protected three, the notices and the common part near their bounds, the nine domains over 1 MiB stop in the B order and the E4・E5 sets stay whole", async () => {
-    const tsunami = e5State(), eew = e4State(), quake = quakeAtShape();
-    // 1 step 目は view を覆う差分（wire の covering）で保護 3 分野を入れる。2 step 目に通知・共通部・9 分野のカードを足す。
-    const first = await wire({ eew: eew.state, tsunami: tsunami.state, quake: quake.state }, [...eew.changes, ...tsunami.changes, ...quake.changes], null);
+  it("E6: with the protected three and the nine domains, notices and common part built from accepted inputs, the whole over 1 MiB stops in the B order and the E4・E5 sets stay whole", async () => {
+    // 全部の報を 2026-09-07 13:00 から 1 本の単調な時計で、実行の場所ごとの owner（製品と同じ。U-B と U-R は同じ deferred の owner）で受け、owner の出力ごとに
+    // 旧の射影と新しい経路へ同じ差分を渡す（composition-root.ts の project）。最後の受信の時計で、製品の 1 秒の tick と同じ期限の要求（deadlineOwner）を全部の owner に
+    // 当ててから確かめる（P4-DC2-AC05。報の時刻が古いと U-B・U-R はここで期限が切れる）。並ぶのは、EEW の受信から最後まで 10 分未満（eew.ts の CURRENT_MS）で、
+    // 取消 64 通が 60 秒の内（view-projector.ts の TTL）に届くときだけ。受信の時計は前の受信の 100 ms 後か報時刻の 1 秒後の遅い方、群の先頭は前の受信の次の整数秒。
+    const START = Date.parse("2026-09-07T13:00:00+09:00"), STEP = 100, restoreMs = START - 1000;
     const { input } = await baseInput();
-    const base = await baseViews();
-    const views: Views = { ...base, eew: toEewView(eew.state), tsunami: toTsunamiView(tsunami.state), earthquake: toSeismicView(quake.state),
-      weatherTimeseries: { ...base.weatherTimeseries, unreadableCards: [cardOf("f", 2_000)] }, landslide: { ...base.landslide, unreadableCards: [cardOf("l", 8_000)] },
-      flood: { ...base.flood, unreadableCards: [cardOf("r", 6_000)] }, weatherCurrent: { ...base.weatherCurrent, unreadableCards: [cardOf("w", 9_000)] } };
-    const run = (heads: number) => projected(projectDisplayWire({ projection: { ...input, displayChanges: [], recovery: { ...input.recovery, digest: digestOf(heads) } },
-      views, confirmation: input.confirmation, notices: NOTICES, removalLoss: quietLosses }, first.state)).snapshot;
-    // 共通部は復旧の digest の頭の数で 65,536 の手前に合わせる（頭 1 つは同じ byte）。
+    const digest = digestOfHeads(restoreMs), owners = new Map<ExecutionPlace, OwnerState>(), pending: RuntimeDisplayChange[] = [];
+    let views = await baseViews(), old = projectSnapshot({ ...input, nowMs: restoreMs, generatedAt: new Date(restoreMs).toISOString() }, null).state;
+    let state: DisplayWireState | null = null;
+    // 新しい経路の最初の射影は view を覆う差分を要るので、最初の群（EEW）を受け終わるまで新しい経路の差分を溜める。
+    const publish = (nowMs: number, changes: readonly RuntimeDisplayChange[], outcomes: readonly RuntimePublishedOutcome[], wire: boolean): DisplayWireSnapshot | null => {
+      // 保存の状態は受けた owner の unit の値（publisher の mirror と同じ出どころ）。
+      const at = { nowMs, generatedAt: new Date(nowMs).toISOString(), persistence: { ...input.persistence,
+        ...Object.fromEntries([...owners.values()].flatMap((owner) => Object.entries(owner.units).map(([unit, value]) => [unit, value.persistence]))) } };
+      old = projectSnapshot({ ...input, ...at, ...views, displayChanges: changes, outcomes }, old).state;
+      pending.push(...changes);
+      if (!wire) return null;
+      const result = projected(projectDisplayWire({ projection: { ...input, ...at, displayChanges: [...pending], recovery: { ...input.recovery, digest } },
+        views, confirmation: input.confirmation, notices: old.notices, removalLoss: { ...quietLosses, at: nowMs } }, state));
+      pending.length = 0;
+      state = result.state;
+      return result.snapshot;
+    };
+    let wall = START - STEP, groupStart = START;
+    for (const [index, group] of E6_GROUPS.entries()) {
+      for (const [xml, headType] of group(groupStart)) {
+        wall = Math.max(wall + STEP, reportTime(xml) + 1000);
+        const place = placeOfHeadType(headType), step = receive(xml, headType, owners.get(place) ?? empty(place, restoreMs), wall);
+        owners.set(place, step.state);
+        views = withViews(views, step);
+        publish(wall, step.displayChanges, step.outcomes, index > 0);
+      }
+      if (index === 0) publish(wall, [], [], true);
+      groupStart = Math.ceil((wall + 1) / 1000) * 1000;
+    }
+    const changes: RuntimeDisplayChange[] = [], outcomes: RuntimePublishedOutcome[] = [];
+    for (const [place, owner] of owners) {
+      const step = deadlineOwner(owner, { wallTimeMs: wall, monotonicMs: ++sequence }, linkedUnitTable);
+      owners.set(place, step.state);
+      views = withViews(views, step);
+      changes.push(...step.displayChanges);
+      outcomes.push(...step.outcomes);
+    }
+    const snapshot = publish(wall, changes, outcomes, true);
+    if (snapshot == null) throw new Error("E6");
+    const weather = owners.get("weatherCurrent")?.units["U-W"];
+    expect([owners.get("deferred")?.units["U-B"]?.currents.length, owners.get("deferred")?.units["U-R"]?.currents.length,
+      weather?.unavailable.filter((item) => item.reason === "historyUnavailable").length, snapshot.notices.length,
+      snapshot.notices.filter((notice) => notice.unit === "U-W" && notice.source?.family === "VPWW57").length]).toEqual([256, 120, 64, 64, 64]);
+    // digest は全部の unit が 3 件の上限で止まる（unit に属する報の見出しでは byte の上限 16,384 に届かない）。
+    expect(digest.units.map((unit) => unit.kind === "listed" ? [unit.unit, unit.heads.length, Object.values(unit.omitted)] : null)).toEqual(WALK_ORDER.map((unit) => [unit, 3, [1]]));
     const commonOf = (snapshot: DisplayWireSnapshot) => bytes({ ...snapshot, current: {}, notices: [] });
-    const per = commonOf(run(1)) - commonOf(run(0)), heads = Math.floor((65_536 - commonOf(run(0))) / per);
-    const snapshot = run(heads);
-    const parts = { common: commonOf(snapshot), notices: bytes(snapshot.notices), eew: bytes(snapshot.current.eew), tsunami: bytes(snapshot.current.tsunami),
+    const parts = { common: commonOf(snapshot), digest: bytes(digest), notices: bytes(snapshot.notices), eew: bytes(snapshot.current.eew), tsunami: bytes(snapshot.current.tsunami),
       earthquake: bytes(snapshot.current.earthquake), total: bytes(snapshot), full: fullTotalOf(snapshot),
       fixed: bytes({ ...snapshot, current: { eew: snapshot.current.eew, tsunami: snapshot.current.tsunami, earthquake: snapshot.current.earthquake } }) };
     console.info(`[P4-DC-T06 E6] ${JSON.stringify(parts)}`);
-    expect([parts.common > 65_536 - per && parts.common <= 65_536, parts.notices > 120_000 && parts.notices <= 131_072, parts.full > MIB]).toEqual([true, true, true]);
-    // 止まる所を実の byte で数え直す: B の順に 65,536 を越えた分野を 1 つずつ要約にし、1,048,576 以下になった所で止まる。
-    let total = parts.full;
-    const expected: string[] = [];
-    for (const key of B_ORDER) {
-      if (total <= MIB) break;
-      const domain = snapshot.current[key];
-      const full = domain.delivery === "summary" ? domain.originalBytes : bytes(domain);
-      if (full <= 65_536) continue;
-      expected.push(key);
-      total += domain.delivery === "summary" ? bytes(domain) - full : 0;
-    }
-    expect(VOCAB_KEYS.filter((key) => snapshot.current[key].delivery === "summary")).toEqual(VOCAB_KEYS.filter((key) => expected.includes(key)));
+    expect(parts.full).toBeGreaterThan(MIB);
+    // B の順に 65,536 を越えた分野を要約にし、1,048,576 以下になった所で止まる: briefing・flood で止まり、65,536 を越えた U-W は full に残る。
+    expect([B_ORDER.filter((key) => snapshot.current[key].delivery === "summary"), snapshot.current.weatherCurrent.delivery, bytes(snapshot.current.weatherCurrent) > 65_536])
+      .toEqual([["briefing", "flood"], "full", true]);
     expect(bytes(snapshot)).toBeLessThanOrEqual(MIB);
     expect([snapshot.current.earthquake.wire.longPeriods.length, snapshot.current.earthquake.wire.omittedLongPeriods]).toEqual([2, 0]);
-    expect([bytes(snapshot), expected.length >= 2, VOCAB_KEYS.some((key) => !expected.includes(key) && bytes(snapshot.current[key]) > 65_536)])
-      .toEqual([total, true, true]);
     expectE4(snapshot);
     expectE5(snapshot);
   });

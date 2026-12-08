@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7bf652f1953809c5c9b0913828fb0c5a31cce2f7",
-    "sha256": "9ab5a25578bc7b0e958c6f3973256370f6276e0fb271d6e4a641266ccfd50d8d",
+    "sha256": "521390ffceaa10f367804d8b20cdb2b5ac7ed3937c92d8647d7fa95b808e7f55",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
@@ -310,8 +310,8 @@
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-capacity-tables.md:29 «cad7e5710305f2d7»",
           "reconstruction/contracts/p4-display-capacity-tables.md:181 «98977462e3598fca»",
-          "reconstruction/contracts/p4-display-capacity-tables.md:65 «d7933acd5d4a0bb5»",
-          "reconstruction/test/display-wire/display-capacity-manifest.test.ts:254 «26ddbd5ba19ce0c3»"
+          "reconstruction/contracts/p4-display-capacity-tables.md:65 «d7c01617cd92a311»",
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts:277 «26ddbd5ba19ce0c3»"
         ]
       },
       {
