@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "0afb91cfeeaf3d8fefb4350984543243e8821ae009b2cc4a3ca9dbf2fb5e6813",
+    "sha256": "1be0cd6e30b82f84a0dc243b81b9db88943394b4817fde607827ad10c1fadf92",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -28,7 +28,8 @@
         "closed": "今のコードは To の字を nfkc して「〜」でつなぐだけ（format.ts:579〜:584）。To が over の報の端末は要点の行「震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 1〜over」、表の行「階級1〜over」と出す（実走）。予測震度側の forecastLabel（:573〜:578）だけ over を「程度以上」にする。呼び手は lgLabel の 2 か所（最大の階級 :670、区域ごと :702）。To=over の長周期の fixture は repo に無い（試験は fixture の ForecastLgInt を文字置換して作る）",
         "remaining": "なし"
       },
-      {"id": "Q-TLO-OVER-EXISTS", "status": "closed", "source": "統合担当が 2026-12-08 07:4x に気象庁の地震火山関連解説資料（令和 8 年 11 月版、~/research/fleq-jma-premises/sources/ash-warning-2026/manual/jishin-kazan-kaisetsu-20261118.txt）を読んだ。:4544〜:4591（ForecastLgInt 最大予測長周期地震動階級）と :4810〜:4862（区域ごとの ForecastLgInt）", "closed": "長周期階級の To は値に over を取りうる（:4568・:4832「値：“0”/“1”/“2”/“3”/“4”/“over”/“不明”」）。意味は「over:～程度以上」（:4575・:4839）で、:4546〜:4547 は「「～程度以上」の表現を用いる場合については、To 要素の内容は「over」と記載する」と書く。出るのは緊急地震速報（警報）と緊急地震速報（地震動予報）だけ（:4548〜:4549・:4812〜:4813、震源の深さが 150km より深い推定の場合を除く）。reason の (2)（ForecastLgInt に「程度」の字があるか）と (3)（over が来うるか）はどちらも埋まり、本契約は閉じずに進める。P3-TLO-D-OVER-TEXT は作者裁定 C（2026-12-08 07:53）", "remaining": "なし（reason の (2)(3) は r1 でこの結果に改めた）"}
+      {"id": "Q-TLO-OVER-EXISTS", "status": "closed", "source": "統合担当が 2026-12-08 07:4x に気象庁の地震火山関連解説資料（令和 8 年 11 月版、~/research/fleq-jma-premises/sources/ash-warning-2026/manual/jishin-kazan-kaisetsu-20261118.txt）を読んだ。:4544〜:4591（ForecastLgInt 最大予測長周期地震動階級）と :4810〜:4862（区域ごとの ForecastLgInt）", "closed": "長周期階級の To は値に over を取りうる（:4568・:4832「値：“0”/“1”/“2”/“3”/“4”/“over”/“不明”」）。意味は「over:～程度以上」（:4575・:4839）で、:4546〜:4547 は「「～程度以上」の表現を用いる場合については、To 要素の内容は「over」と記載する」と書く。出るのは緊急地震速報（警報）と緊急地震速報（地震動予報）だけ（:4548〜:4549・:4812〜:4813、震源の深さが 150km より深い推定の場合を除く）。reason の (2)（ForecastLgInt に「程度」の字があるか）と (3)（over が来うるか）はどちらも埋まり、本契約は閉じずに進める。P3-TLO-D-OVER-TEXT は作者裁定 C（2026-12-08 07:53）", "remaining": "なし（reason の (2)(3) は r1 でこの結果に改めた）"},
+      {"id": "Q-TLO-BASEOID", "status": "closed", "source": "統合担当の発注前点検（2026-12-08、59c53b6c の木 = main 2092a5c9 の上に本契約の起草の commit 4 個〔58ec374a・523f6c2a・167cfda1・59c53b6c〕を載せた local/lg-over）", "closed": "(1) decisionBranches は 1 本（P3-TLO-D-OVER-TEXT、作者の分岐）で、作者裁定 C（2026-12-08 07:53）が記録済み。統合担当の起草案は 0 本で、status が「起草案」「未決」の分岐は 0 本 (2) 前提を後の動きに照らした: main は起草の基点 272c6374 から 2092a5c9 へ進んだ。readPaths の format.ts・color.ts・eew.test.ts・terminal-fixture.ts と fixture・manifest・sequences は起草の木と同じ（git diff 0 行）。reconstruction/src で変わった file（decode-material・xml-read・seismic ほか 11 本、terminal は tips-data.ts だけ）に ForecastLgInt・over・lg の字の変化は 0 件。272c6374〜2092a5c9 で変わった契約に lgLabel・ForecastLgInt・長周期階級・lgRole の字は 0 件で、後の裁定で前提は変わっていない (3) «»: check-contract rc 0、本契約は PASS（WARN は baseOid 未割当だけ）。実装が変える format.ts:583 と同じ字になる :577 を «» で引く他の行は 0（format.ts の :570〜:589 を引く他の行は p3-final-review-fix.json:270 の :576 だけで、実装で変わらない行）。eew.test.ts は末尾に足すだけで、他の契約が引く行の最後は :96。数えた範囲は reconstruction/contracts の *.json・*.md、docs/specs の *.md、reconstruction/tools/corpus/sequences.json (4) baseOid を 59c53b6ceb78b9668d8b0695fa844babe178acef にした", "remaining": "", "reason": "発注前点検の記録（手本は P4-PERSONA-WALK-TOOLS-004 の Q-PWT4-BASEOID）"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -39,7 +40,7 @@
     "contractId": "P3-TERMINAL-LG-OVER-001",
     "mode": "implementation",
     "objective": "長周期地震動階級の To が over の報で、新築の端末が電文の字 over をそのまま「1〜over」と出す（format.ts の lgLabel）のを、P3-TLO-D-OVER-TEXT の作者裁定 C（2026-12-08）の「<From>程度以上」に直す（「長周期階級 1程度以上」「階級1程度以上」）。lgLabel の中だけで直す（呼び手の :670・:702 は変えない）。通知（長周期の字を出さない）・chrome-eew・ディスプレイ・旧築は触らない",
-    "baseOid": "unassigned",
+    "baseOid": "59c53b6ceb78b9668d8b0695fa844babe178acef",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
