@@ -340,7 +340,7 @@ describe("P4-RL-T10 acceptance: a notice of a record the shutdown finalization r
     t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: -1, clock: t.move(1_000) });
     await t.h.settle();
     expect(t.h.root["projection"]!.notices.map((notice) => notice.kind)).toEqual(["eewNew"]);
-    expect(t.wires.slice(published).every((snapshot) => snapshot.notices.length === 0)).toBe(true);
+    expect([t.wires.length > published, t.wires.slice(published).every((snapshot) => snapshot.notices.length === 0)]).toEqual([true, true]);
   });
 });
 
@@ -428,5 +428,149 @@ describe("P4-RL-AC04 (4) acceptance: an adopt step's deadline keeps the record e
       .toEqual([[["normal/VXKO50/123456789012", "expiredWhileStopped"]]]);
     expect(lastWire(wires).removals["U-R"]).toBeUndefined();
     await after.root.diagnostics.flush();
+  });
+});
+
+// P4-REMOVAL-LOSS-002 は既存の行を動かさず末尾に足すので（P4-RL2-AC04 (2)）、足した試験の import はここに置く。
+import type { WallBasis } from "../../contracts/p2-shared-runtime.types";
+import type { Harness } from "../execution-split/owner-harness";
+import { rawTotal } from "../../src/units/unreadable";
+import { retime, stationsXml } from "../flood-unit/flood-fixture";
+
+// P4-REMOVAL-LOSS-002 の試験の 2 回の起動（P4-RL-T08 の形。保存と診断は手元の memory に置き、作者の設定と disk を読まない）。1 回目は verified で受けて保存し、
+// 2 回目は awaiting で起動する。saveAt・startAt は R0 からの ms、offset は 2 回目の起動からの ms で、monotonic も同じ値にする。
+async function restartedRun(R0: number, name: string, saveAt: number, startAt: number, save: (send: (headType: string, xml: string) => Promise<void>, h: Harness) => Promise<void>) {
+  const files = new MemoryFiles(), basis: { value: WallBasis } = { value: "verified" }, now: { value: ClockReading } = { value: { wallTimeMs: R0 + saveAt, monotonicMs: saveAt } };
+  const wires: DisplayWireSnapshot[] = [];
+  const root = () => harnessedRoot({ appName: "fleq-p4", legacyAppName: "fleq", stateDirectory: name, legacyStateDirectory: `${name}-old`, diagnosticDirectory: `${name}-d` },
+    linkedUnitCodecs, { clock: () => now.value, checkpointFileSystem: files, diagnosticFileSystem: new MemoryDiagnostics(), wallBasis: () => basis.value, contentBasis: () => basis.value,
+      display: { publish: () => {}, publishWire: (snapshot) => { wires.push(snapshot); } } });
+  let sequence = 0;
+  const sender = (h: Harness, runId: string) => (headType: string, xml: string) =>
+    submit(h, envelope(runId, headType, `input-${++sequence}`, Buffer.from(xml), now.value, sequence));
+  const before = root();
+  await startHarness(before, `${name}-a`, now.value);
+  await save(sender(before, `${name}-a`), before);
+  await before.root.driveCheckpoint();
+  await before.settle();
+  await before.root.diagnostics.flush();
+  basis.value = "awaiting";
+  now.value = { wallTimeMs: R0 + startAt, monotonicMs: 0 };
+  const after = root();
+  await startHarness(after, `${name}-b`, now.value);
+  const send = sender(after, `${name}-b`);
+  const move = (offset: number, value: WallBasis) => { basis.value = value; now.value = { wallTimeMs: R0 + startAt + offset, monotonicMs: offset }; };
+  return {
+    after, wires,
+    receive: async (offset: number, value: WallBasis, headType: string, xml: string) => { move(offset, value); await send(headType, xml); },
+    tick: async (offset: number, value: WallBasis) => {
+      move(offset, value);
+      after.root.mailbox.recordWorkerResponse(offset);
+      after.root.tick(now.value);
+      await after.settle();
+    },
+  };
+}
+
+const HOUR_MS = 3_600_000;
+// 81_01_01 の報時刻（2023-06-22 05:00 JST）。validUntil は報の 67 時間後、retainUntil は 168 時間後。
+const VPWP50_R0 = Date.parse("2023-06-21T20:00:00Z");
+const vpwp50 = (fixture: string, office: string) => readFileSync(`test/fixtures/${fixture}_260129_VPWP50.xml`, "utf8")
+  .replace("<EditorialOffice>稚内地方気象台</EditorialOffice>", `<EditorialOffice>${office}</EditorialOffice>`);
+const ufId = (office: string) => sha256(["U-F", "normal", `normal/VPWP50/${office}`]);
+const ufList = (wires: readonly DisplayWireSnapshot[]) => lastWire(wires).removals["U-F"]?.items.map((item) => [item.ref.id, item.reason]) ?? [];
+
+// 受入条件 P4-RL2-T01・T03（P4-RL2-AC01、P4-RL-D-RESTART=A）: 停止中に保持の期限が過ぎた稚内の予報は、時計の確認が 30 秒を越えて保留の印が付いた後でも、
+// 報の版が復元版と同じなので一覧に載らない。起動の後に新しい報を受けた旭川だけが retentionEnded で載る。
+describe("P4-RL2-T01・T03 acceptance: a U-F forecast held pending after an unverified clock stays off the removal list", () => {
+  const boot = (name: string) => restartedRun(VPWP50_R0, name, 1_000, 192 * HOUR_MS, async (send) => {
+    await send("VPWP50", vpwp50("81_01_01", "稚内地方気象台"));
+    await send("VPWP50", vpwp50("81_01_01", "旭川地方気象台"));
+  });
+
+  it("T01 lists only the office that took a new report when the pending mark came from the deadline request", async () => {
+    const t = await boot("rl2-t01");
+    await t.tick(31_000, "unverified");
+    expect(t.after.unit("U-F").subjects.map((item) => [item.subject, item.expiryPending])).toEqual([
+      ["normal/VPWP50/稚内地方気象台", true], ["normal/VPWP50/旭川地方気象台", true]]);
+    await t.receive(32_000, "unverified", "VPWP50", vpwp50("81_01_02", "旭川地方気象台"));
+    await t.tick(2 * HOUR_MS, "verified");
+    expect(ufList(t.wires)).toEqual([[ufId("旭川地方気象台"), "retentionEnded"]]);
+    await t.after.root.diagnostics.flush();
+  });
+
+  it("T03 lists only the office that took a new report when the pending mark came from the collection inside that receive", async () => {
+    const t = await boot("rl2-t03");
+    await t.receive(32_000, "unverified", "VPWP50", vpwp50("81_01_02", "旭川地方気象台"));
+    await t.tick(2 * HOUR_MS, "verified");
+    expect(ufList(t.wires)).toEqual([[ufId("旭川地方気象台"), "retentionEnded"]]);
+    await t.after.root.diagnostics.flush();
+  });
+});
+
+// 受入条件 P4-RL2-T04（P4-RL2-AC01 (5)・AC07、P4-RL2-D-STRIP=A）: 起動の後に原文の予算で原文を外しただけの稚内の記録は、報で置き換わっていないので一覧に載らない。
+describe("P4-RL2-T04 acceptance: a U-F record whose raw text the budget dropped after the restart stays off the removal list", () => {
+  it("lists nothing whether the raw text goes after the pending mark or in the receive that marks it", async () => {
+    const until = Date.parse("2024-01-01T00:00:00Z");
+    const part = (scope: string) => ({ site: "Item", reason: "requiredStructureMissing" as const, scope, raw: "x".repeat(1_022) });
+    // 原文の合計を U-F の予算（1,048,576 byte）ちょうどにする: 稚内は part 4 つ（4,096）、60 官署は part 16 と見出し文（各 17,408）。
+    const save = async (send: (headType: string, xml: string) => Promise<void>, h: Harness) => {
+      await send("VPWP50", vpwp50("81_01_01", "稚内地方気象台"));
+      const state = h.unit("U-F"), wakkanai = state.subjects[0];
+      const marked = { ...wakkanai, unreadable: { parts: [0, 1, 2, 3].map((index) => part(`s${index}`)), headline: null } };
+      const others = Array.from({ length: 60 }, (_, index) => {
+        const subject = `normal/VPWP50/office${index}`;
+        return { ...wakkanai, subject, source: { ...wakkanai.source!, subject, reportDateTimeRaw: "2023-06-23T05:00:00+09:00" }, validUntil: until, retainUntil: until,
+          unreadable: { parts: Array.from({ length: 16 }, (_, scope) => part(`s${scope}`)), headline: "y".repeat(1_022) } };
+      });
+      const subjects = [marked, ...others];
+      Object.assign(state, { subjects, gates: subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source })) });
+      expect(rawTotal(h.unit("U-F").subjects)).toBe(1_048_576);
+      await send("VPWP50", vpwp50("81_01_01", "函館地方気象台"));
+    };
+    // 原文を持つ報: 旭川の 1 か月後の報で、Body の直下に読めない Other を 1 つ持つ。
+    const withRaw = vpwp50("81_01_01", "旭川地方気象台").replaceAll("2023-06-", "2023-07-").replace(/(<Body[^>]*>)/, "$1<Other>x</Other>");
+    const wakkanaiRaw = (t: Awaited<ReturnType<typeof restartedRun>>) =>
+      t.after.unit("U-F").subjects.find((item) => item.subject === "normal/VPWP50/稚内地方気象台")?.unreadable?.rawDropped;
+    // (a) 保留の印の後に原文を外す。
+    const a = await restartedRun(VPWP50_R0, "rl2-t04a", 1_000, 192 * HOUR_MS, save);
+    await a.tick(31_000, "unverified");
+    expect(a.after.unit("U-F").subjects.find((item) => item.subject === "normal/VPWP50/稚内地方気象台")?.expiryPending).toBe(true);
+    await a.receive(33_000, "unverified", "VPWP50", withRaw);
+    expect(wakkanaiRaw(a)).toBe(true);
+    await a.tick(2 * HOUR_MS, "verified");
+    expect(ufList(a.wires)).toEqual([]);
+    await a.after.root.diagnostics.flush();
+    // (b) 同じ受信の中の回収が印を付け、同じ step で原文を外す。
+    const b = await restartedRun(VPWP50_R0, "rl2-t04b", 1_000, 192 * HOUR_MS, save);
+    await b.receive(32_000, "unverified", "VPWP50", withRaw);
+    expect(wakkanaiRaw(b)).toBe(true);
+    await b.tick(2 * HOUR_MS, "verified");
+    expect(ufList(b.wires)).toEqual([]);
+    await b.after.root.diagnostics.flush();
+  });
+});
+
+// 契約境界 P4-RL2-T05（P4-RL2-AC02 (1)、P4-RL2-D-SCOPE=A）: 報の版で比べるのは U-F だけ。U-R で起動の後に原文の予算で原文を外した E1 は今どおり expired で載る。
+describe("P4-RL2-T05 contractBoundary: U-R still compares the whole record after the raw budget drops a restored record's raw text", () => {
+  it("lists E1 as expired", async () => {
+    const R0 = Date.parse("2026-01-10T00:00:00Z");
+    const jst = (ms: number) => new Date(ms + 9 * HOUR_MS).toISOString().replace(".000Z", "+09:00");
+    const flood = (eventId: string, reported: number, n: number) => retime(jst(reported))(stationsXml(4, [{ code: "27000000000000001", name: "観測所",
+      values: ["1.00", "a".repeat(n), "1.20", "1.30"], levels: ["3", "3", "3", "3"] }])(readFileSync("test/fixtures/16_02_01_220728_VXKO50.xml", "utf8"))
+      .replace(/<EventID>[^<]*<\/EventID>/, `<EventID>${eventId}</EventID>`));
+    const t = await restartedRun(R0, "rl2-t05", 10 * HOUR_MS + 1_000, 40 * HOUR_MS, async (send, h) => {
+      await send("VXKO50", flood("100000000001", R0, 500));
+      // U-R の原文の合計（予算 131,072）に次の n=1,500 の報の分を足すと越えるところまで埋める。
+      for (let index = 2; rawTotal(h.unit("U-R").currents) + 1_400 <= 131_072; index += 1)
+        await send("VXKO50", flood(String(100000000000 + index), R0 + 10 * HOUR_MS, 1_200));
+    });
+    await t.receive(1_000, "awaiting", "VXKO50", flood("300000000001", R0 + 11 * HOUR_MS, 1_500));
+    const e1 = t.after.unit("U-R").currents.find((item) => item.eventId === "100000000001");
+    expect(e1?.effective === "active" ? e1.unreadable?.rawDropped : null).toBe(true);
+    await t.tick(HOUR_MS, "verified");
+    expect(lastWire(t.wires).removals["U-R"]?.items.map((item) => [item.ref.id, item.reason])).toContainEqual(
+      [sha256(["U-R", "normal", "normal/VXKO50/100000000001"]), "expired"]);
+    await t.after.root.diagnostics.flush();
   });
 });

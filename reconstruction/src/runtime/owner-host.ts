@@ -425,7 +425,7 @@ class OwnerHost {
     });
   }
 
-  // P4-RL-AC04 (4): 時計の確認待ちで起動した後、期限の回収で消えた差分のうち、起動の後に更新されていない復元版（restored の返信の after と同じ中身）で、
+  // P4-RL-AC04 (4): 時計の確認待ちで起動した後、期限の回収で消えた差分のうち、起動の後に更新されていない復元版（restored の返信の after と同じ中身。U-F は起動の後に採用した報で置き換わっていない版〔報の版が同じ〕を同じと見る、P4-REMOVAL-LOSS-002）で、
   // 表示の期限（unit が付ける dueWallMs）が restore の時の wall 以下のものを expiredWhileStopped にする（publisher は一覧に載せない）。restore の時の wall は
   // 要求の時計の wall と monotonic の差で今の根拠に直す。根拠が verified の入力か期限の要求の返信で捨てる（その要求が最初の回収を当てる）。
   private whileStopped(output: OwnerOutput): OwnerOutput {
@@ -435,7 +435,7 @@ class OwnerHost {
     const restoredWall = stopped.restoredMs + this.base!.clock.wallTimeMs - this.base!.clock.monotonicMs;
     if (!output.displayChanges.some((change) => change.after == null && change.dueWallMs != null)) return output;
     return { ...output, displayChanges: output.displayChanges.map((change) => change.after == null && change.dueWallMs != null && change.dueWallMs <= restoredWall
-      && isDeepStrictEqual(change.before, stopped.afters.get(removalKey(change))) ? { ...change, removal: "expiredWhileStopped" as const } : change) };
+      && sameRestored(change.before, stopped.afters.get(removalKey(change))) ? { ...change, removal: "expiredWhileStopped" as const } : change) };
   }
 }
 
@@ -444,6 +444,14 @@ function restoredAfters(changes: readonly RuntimeDisplayChange[]): ReadonlyMap<s
   const afters = new Map<string, RuntimeDisplaySubject>();
   for (const change of changes) if (change.after == null) afters.delete(removalKey(change)); else afters.set(removalKey(change), change.after);
   return afters;
+}
+
+// P4-REMOVAL-LOSS-002（P4-RL2-D-STRIP=A・P4-RL2-D-SCOPE=A）: U-F は保留の印・原文や lastKnown の取り外しで 1 行の中身が変わるので、報の版（source）で比べる。
+// ほかの unit と source の無い記録は 1 行の中身で比べる。
+function sameRestored(before: RuntimeDisplaySubject | null, restored: RuntimeDisplaySubject | undefined): boolean {
+  if (before?.unit === "U-F" && restored?.unit === "U-F" && before.current?.source != null && restored.current?.source != null)
+    return isDeepStrictEqual(before.current.source, restored.current.source);
+  return isDeepStrictEqual(before, restored);
 }
 
 // P3-FINAL-REVIEW-FIX-001: 保存の envelope の inputId の欄（ReportRef・読めない報のカード・intent の source）にある input-N の最大の N。原文・題名などほかの欄の字は
