@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "3a6c402ef6393788461609e053c339fed651bbeac3467babdfb217472ef00300",
+    "sha256": "28d8abbd1ad77e0a9976c9ed0c77674b131156d9a3253037513b04323c82858a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "4d1165dbd683dbb5ad39095c22e47523c39028caa2f635f3aaf97a2be4305609",
+    "sequencesSha256": "8add740fa9887e190c9e02a9b3c5efdc167b1813c610bf5a56db90a7bff35883",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
     "decisionBranches": [
       {
@@ -142,7 +142,9 @@
     "allowedPaths": [
       "reconstruction/src/domains/local-bulletins/local-bulletins.ts（:127 の行の中身。鍵の題を作る関数を置くなら :38 の行の末尾、export は :393 の行。行を足さず消さない）",
       "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts（:412・:798 の行の中身と、:17〜:19 の import の行。行を足さず消さない）",
-      "reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts（:155 の期待の字と、file の末尾に it を 1 つ〔T01〕）"
+      "reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts（:155 の期待の字と、file の末尾に it を 1 つ〔T01〕）",
+      "reconstruction/src/recovery/recovery.ts（:7 の import と :200 の行の中身〔AC05〕。行を足さず消さない）",
+      "reconstruction/test/recovery/recovery.test.ts（file の末尾に describe を 1 つ〔T02〕）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -207,7 +209,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-LTK-AC01",
-        "requirement": "鍵（P3-LTK-D-KEY=A・P3-LTK-D-STRIP=A）: (1) 竜巻（VPHW50・VPHW51）の subject は `${operation}/tornado/${EditorialOffice}/${鍵の題}`。鍵の題は Head/Title の trim の末尾が「（竜巻注意）」か「（竜巻目撃）」ならその 6 文字を 1 回だけ除いた字、ほかは trim のまま（旧書式は今と同じ鍵） (2) identity の確かめ（P3-C13-TORNADO-SUBJECT の 64 単位・制御文字・孤立したサロゲート、identityMissing・identityInvalid）は除く前の Head/Title で今のまま (3) 記録・view・通知の title は除く前の Head/Title で今のまま (4) 版の比較・取消・解除・期限は subject ごとの今の規則のまま（同じ版の対は (7)）。結果として同じ府県予報区の「竜巻目撃」と「竜巻注意」の報は 1 つの記録を置き換え、解除の報は題の末尾にかかわらずその記録を ended にする (5) 「東京都（伊豆諸島）気象防災速報（竜巻注意）」の鍵の題は「東京都（伊豆諸島）気象防災速報」（途中の括弧は残す） (6) 末尾を除いた鍵の題が空になる報（Head/Title が「（竜巻注意）」か「（竜巻目撃）」だけ）は identityInvalid（subject の題の部分が空だと codec の subjectParts が validKeyTitle で読めず、保存が読めなくなる） (7) 同じ報の対の判定（local-bulletins-unit.ts:412 の pairLate）は、今の条件（samePair: 竜巻で headType が違い、Head/ReportDateTime・Serial・InfoType が同じ）に加え、手元の記録が title を持つ（見える記録）なら、その title と届いた報の (3) の title が同じときだけ対とする。手元が記憶なら今のまま samePair だけで対にする（記憶は title を持たない。P3-LTK-D-MEMPAIR=B）。対にならない報は今の版の比べ（Control/DateTime）で決まる（P3-LTK-D-KEY の reason の対の列）。samePair の本体（:172〜:174）は変えない（:172 は p3-unreadable-mark.json が «» で引く）",
+        "requirement": "鍵（P3-LTK-D-KEY=A・P3-LTK-D-STRIP=A）: (1) 竜巻（VPHW50・VPHW51）の subject は `${operation}/tornado/${EditorialOffice}/${鍵の題}`。鍵の題は Head/Title の trim の末尾が「（竜巻注意）」か「（竜巻目撃）」ならその 6 文字を 1 回だけ除いた字、ほかは trim のまま（旧書式は今と同じ鍵） (2) identity の確かめ（P3-C13-TORNADO-SUBJECT の 64 単位・制御文字・孤立したサロゲート、identityMissing・identityInvalid）は除く前の Head/Title で今のまま (3) 記録・view・通知の title は除く前の Head/Title で今のまま (4) 版の比較・取消・解除・期限は subject ごとの今の規則のまま（同じ版の対は (7)）。結果として同じ府県予報区の「竜巻目撃」と「竜巻注意」の報は 1 つの記録を置き換え、解除の報は題の末尾にかかわらずその記録を ended にする (5) 「東京都（伊豆諸島）気象防災速報（竜巻注意）」の鍵の題は「東京都（伊豆諸島）気象防災速報」（途中の括弧は残す） (6) 末尾を除いた鍵の題が空になる報（Head/Title が「（竜巻注意）」か「（竜巻目撃）」だけ）は identityInvalid（subject の題の部分が空だと codec の subjectParts が validKeyTitle で読めず、保存が読めなくなる） (7) 同じ報の対の判定（local-bulletins-unit.ts:412 の pairLate）は、今の条件（samePair: 竜巻で headType が違い、Head/ReportDateTime・Serial・InfoType が同じ）に加え、手元の記録が title を持つ（見える記録と期限の保留中の記録）なら、その title と届いた報の (3) の title が同じときだけ対とする。手元が記憶なら今のまま samePair だけで対にする（記憶は title を持たない。P3-LTK-D-MEMPAIR=B）。対にならない報は今の版の比べ（Control/DateTime）で決まる（P3-LTK-D-KEY の reason の対の列）。samePair の本体（:172〜:174）は変えない（:172 は p3-unreadable-mark.json が «» で引く）",
         "evidenceRefs": [
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts:127 «1f22a2bcb6f8df6b»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:412 «88bd25632accccb2»",
@@ -248,12 +250,23 @@
           "reconstruction/contracts/p3-local-bulletins-unit.json:405 «7ae545c1c38171c7»",
           "reconstruction/contracts/p3-local-bulletins-unit.json:1065 «bcc3ae1efe69f95b»",
           "reconstruction/contracts/p3-local-bulletins-unit.json:134 «1cac5d1baf433a39»",
-          "reconstruction/contracts/p3-local-bulletins-unit.json:346 «00f08f55e50110b3»",
+          "reconstruction/contracts/p3-local-bulletins-unit.json:346 «0cdeb4e94382ac05»",
           "reconstruction/contracts/p3-local-bulletins-unit.json:418 «56f272778056e266»",
           "reconstruction/contracts/p3-local-bulletins-unit.json:470 «dfe628a1e623b5d3»",
-          "reconstruction/contracts/p3-version-material.json:21 «93ef9a7b3babce60»",
+          "reconstruction/contracts/p3-version-material.json:21 «b5324b2b9fbfdad2»",
           "reconstruction/contracts/p3-local-bulletins-unit.types.ts:44 «340441a2e5578c41»",
           "reconstruction/contracts/p3-cli-repl.json:1139 «5d42d99f70fe0c6c»"
+        ]
+      },
+      {
+        "id": "P3-LTK-AC05",
+        "requirement": "取り直しの鍵（束 6 の総合レビューの P2。P3-LTK-D-KEY=A と P4-TET2-AC01 の「一覧と本文で鍵の題名が揃う」に合わせる）: (1) recovery.ts:200 の bodyKey は、VPHW50・VPHW51 の鍵の題を AC01 (1) と同じ tornadoKeyTitle（local-bulletins.ts:38）で末尾の「（竜巻注意）」「（竜巻目撃）」を除いた字にする。型別の区分（`${operation}/${headType}/`）と官署は今のまま (2) 無いと、同じ型・官署で題の末尾だけが違う 2 報が、本文では 1 つの記録なのに取り直しでは別の鍵になって本文の予算を 2 件使い、残りが 1 なら U-M が recoveryLimit になる（composition-root.ts:2162〜:2163） (3) recovery.ts は :7 の import と :200 の行の中身だけを変え、行を足さず消さない（:200 は p4-terminal-external-text2.json:179、:201 は p4-um-branch.json:345 が引く。:200 を引く «» は配送で付け直す）",
+        "evidenceRefs": [
+          "reconstruction/src/recovery/recovery.ts:200 «ed5c24ee260a9642»",
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:38 «1386bfe534ed7265»",
+          "reconstruction/src/runtime/composition-root.ts:2162 «7064e78a65b9f040»",
+          "reconstruction/src/runtime/composition-root.ts:2163 «63068bcf7ce0edd3»",
+          "reconstruction/contracts/p4-terminal-external-text2.json:176 «0bb1520e077f5bc4»"
         ]
       }
     ],
@@ -266,6 +279,14 @@
           "P3-LTK-AC02"
         ],
         "behavior": "local-bulletins-unit.test.ts の末尾に 1 つの it（報の時刻と受信の時計は send の既定どおり揃える）: (a) 19_04_01 の VPHW51 を Head/Title「東京都気象防災速報（竜巻目撃）」・2014-02-12T13:19・Serial 1・ValidDateTime 14:30 で、続けて 19_01_01 の VPHW50 を「東京都気象防災速報（竜巻注意）」・13:35・Serial 2・ValidDateTime 14:45 で送ると、state.tornado は 1 件で subject「normal/tornado/気象庁本庁/東京都気象防災速報」・effective active・sighted false・title「東京都気象防災速報（竜巻注意）」、toLocalBulletinsView の tornado は 1 件（今は 2 件で落ちる） (b) (a) の state に synthetic_VPHW50_tokyo_release を 13:50・Serial 3 で、Head/Title「…（竜巻注意）」と「…（竜巻目撃）」のそれぞれで送ると、どちらも記録は ended で view の tornado は 0 件（今はどちらの題でも別の題の記録が active で残って落ちる） (c) (a) の state を localBulletinsUnitCodec で encode→JSON の往復→decode すると restored で、tornado の subject と title が (a) と同じ (d) Head/Title「東京都（伊豆諸島）気象防災速報（竜巻注意）」の報の subject は「normal/tornado/気象庁本庁/東京都（伊豆諸島）気象防災速報」 (e) Head/Title「（竜巻注意）」の報は identityInvalid で、state の参照は変わらない（今は受けて落ちる） (f) (a) の state を encode した JSON の tornado の行の subject と source.subject を「normal/tornado/気象庁本庁/東京都気象防災速報（竜巻注意）」（本契約より前の鍵）に書き換えて decode すると restored（AC02 (4)。鍵の題とだけ比べる直しでは invalid で落ちる。subject だけを書き換えた行は source.subject と食い違ってどの直しでも読めないので、両方を書き換える） (g) Head/Title「東京都気象防災速報（竜巻目撃）（竜巻注意）」の報の subject は「normal/tornado/気象庁本庁/東京都気象防災速報（竜巻目撃）」（AC01 (1) の 1 回だけ。末尾を繰り返し除く実装では落ちる） (h) 19_01_01 の VPHW50 を「東京都気象防災速報（竜巻注意）」・ReportDateTime 2014-02-12T13:19・Control/DateTime 13:21・Serial 1・ValidDateTime 14:45 で、続けて 19_04_01 の VPHW51 を「東京都気象防災速報（竜巻目撃）」・同じ ReportDateTime・Serial・InfoType・Control/DateTime 13:19・ValidDateTime 14:30 で送ると stale、続けて synthetic_VPHW50_tokyo_release を Head/Title「東京都気象防災速報（竜巻注意）」・ReportDateTime・Control/DateTime 13:20・Serial 2 で送ると stale で、記録は title「東京都気象防災速報（竜巻注意）」・source の Control/DateTime 13:21 の active のまま（AC01 (7)。題の比べが無いと 51 が対として採られ、解除も採られて落ちる。解除の fixture の題は旧書式の「東京都竜巻注意情報」なので書き換える）。同じ初めの状態（50「…（竜巻注意）」・Control/DateTime 13:21 の active）に、51「東京都気象防災速報（竜巻目撃）」を同じ ReportDateTime・Serial・InfoType・Control/DateTime 13:22 で送ると、記録は active・sighted true・source の Control/DateTime 13:22 で、pending は updated の 2 件（AC01 (7) の対にならない報は版の比べで決まる。題の違う後着を一律 stale にする実装では落ちる）。同じ初めの状態に、51「東京都気象防災速報（竜巻注意）」（新書式の同じ題）を同じ ReportDateTime・Serial・InfoType・Control/DateTime 13:19・ValidDateTime 14:30 で送ると、対として採られ、記録は source の型が VPHW51・sighted true（保存した題と末尾を除いた受信の題を比べる実装では stale で落ちる）"
+      },
+      {
+        "testId": "P3-LTK-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P3-LTK-AC05"
+        ],
+        "behavior": "recovery.test.ts の末尾に 1 つの describe: 官署「気象庁本庁」の U-M の VPHW50 の頭 2 つ（題「東京都気象防災速報（竜巻目撃）」受信 1、「東京都気象防災速報（竜巻注意）」受信 2）を bodiesFor に渡すと本文は後の 1 件だけ（直す前は 2 件で落ちる）"
       }
     ],
     "requiredCommands": [

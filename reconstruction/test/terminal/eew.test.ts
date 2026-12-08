@@ -170,3 +170,13 @@ describe("P3-TLO-T01 長周期階級の To が over", () => {
       lines.some((text) => text.includes("大分県中部") && text.endsWith("階級1程度以上")), lines.some((text) => text.includes("over"))]).toEqual([true, true, false]);
   });
 });
+
+// P3-TLO-T01 の境界: To の無い報は From が over でも「程度以上」を付けず従来の字（P3-TLO-AC01）。
+describe("P3-TLO-T01 長周期階級の To が無い", () => {
+  it("contractBoundary / AC01: From over で To の無い報は要点の行「長周期階級 over」、区域の表「階級over」のまま", () => {
+    const lines = terminal(80, 3)(eewUnits([{ path: "37_01_01_240613_VXSE43.xml",
+      transform: (xml: string) => xml.replace(/<ForecastLgInt><From>1<\/From><To>1<\/To><\/ForecastLgInt>/g, "<ForecastLgInt><From>over</From></ForecastLgInt>") }])[0]).map(plain);
+    expect([lines.includes("  震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 over"),
+      lines.some((text) => text.includes("大分県中部") && text.endsWith("階級over")), lines.some((text) => text.includes("程度以上"))]).toEqual([true, true, false]);
+  });
+});

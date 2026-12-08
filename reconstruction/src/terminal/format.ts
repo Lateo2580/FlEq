@@ -580,7 +580,7 @@ function lgLabel(value: Json): string | null {
   const item = record(value), from = string(item?.from), to = string(item?.to);
   if (from == null) return null;
   const low = nfkc(from), high = to == null ? low : nfkc(to);
-  return high === "over" ? `${low}程度以上` : high === low ? low : `${low}〜${high}`;
+  return to != null && high === "over" ? `${low}程度以上` : high === low ? low : `${low}〜${high}`; // To の無い報は従来の字（P3-TLO-AC01）
 }
 // 到達予想時刻の欄（Q-TO-EEW-6）: 主要動の到達と PLUM は Condition を短くして出す。
 // 電文の確かさを変えずに出す（Q-TO3-MEANING）。発表時刻より前の到達予想時刻は到達と推測と同じ警報の字（P3-TL2-AC07 (2)）。

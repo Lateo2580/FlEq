@@ -704,3 +704,13 @@ describe("P4-TET2-T01 一覧の題名の制御の字", () => {
       /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029]/.test(text)]).toEqual([title, ["津波警報 [2J    解除"], false]);
   });
 });
+
+// P3-LTK-T02: 取り直しの竜巻の鍵も題の末尾（竜巻注意／竜巻目撃）を除き、一覧の鍵と揃える（P3-LTK-AC05、束 6 の総合レビューの P2）。
+describe("P3-LTK-T02 regression: the recovery tornado key drops the trailing （竜巻注意）/（竜巻目撃）", () => {
+  it("two VPHW50 heads of one office that differ only in the title suffix take one body", () => {
+    const head = (id: string, title: string, receivedAtMs: number): ListHead => ({ id, unit: "U-M", headType: "VPHW50", receivedAtMs, operation: "normal", title,
+      headline: null, reportDateTime: null, infoType: "発表", serial: null, eventId: null, controlDateTime: null, controlStatus: "通常", test: false,
+      editorialOffice: "気象庁本庁" });
+    expect(bodiesFor("U-M", [head("t1", "東京都気象防災速報（竜巻目撃）", 1), head("t2", "東京都気象防災速報（竜巻注意）", 2)]).map((item) => item.id)).toEqual(["t2"]);
+  });
+});

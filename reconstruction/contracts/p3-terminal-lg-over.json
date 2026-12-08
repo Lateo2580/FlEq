@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "486d297abd2238a4e682863b4306482bccd9e480c5a969dec21015dd54d7f548",
+    "sha256": "6861aac5b2c2038f10c45c3e4151be51fdd8ac069ec775e0557c773861853e4e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "4d1165dbd683dbb5ad39095c22e47523c39028caa2f635f3aaf97a2be4305609",
+    "sequencesSha256": "8add740fa9887e190c9e02a9b3c5efdc167b1813c610bf5a56db90a7bff35883",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -110,7 +110,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-TLO-AC01",
-        "requirement": "P3-TLO-D-OVER-TEXT の作者裁定 C。lgLabel（:579〜:584）は To の字を nfkc した後に「over」と一致する（forecastLabel の :577 と同じ比べ。大文字・小文字は畳まない。資料の To の値は小文字の“over”だけ）とき、範囲の「〜over」を作らず「<From>程度以上」を返す。From は nfkc した電文の字のまま前に置く（資料の事例 From 3・To over は「階級 3 程度以上」、From の値は 0〜4・不明）。字の並びは予測震度の「5弱程度以上」（:577、値と「程度以上」の間に空白を入れない）に揃え、要点の行は「長周期階級 」の後に続けて「長周期階級 1程度以上」（:675）、区域の表は「階級1程度以上」（:704）。To が無い・To が From と同じ・To が数の範囲のときは今のまま（「1」「1〜2」）。要点の行（:670）と区域の表（:702）は同じ関数なので両方が変わる。続報の矢印は覚えの lg（:715、shownLg を字のまま持つ）と字で比べる（:634）ので、前の報が「1」なら「長周期階級 1 →  1程度以上」と出る。From が 0・不明で To が over の報も同じ規則で「0程度以上」「不明程度以上」を作り、分岐を足さない（forecastLabel と同じ）。0 の報を出さない比べ（:673・:704 の === \"0\"）は「0程度以上」に当たらず出す（今の「0〜over」も出している）。色の役目（lgRole :321、LG_ROLES は color.ts:50 の 0〜4 の字ちょうど）は変えず、「<From>程度以上」は今の「1〜over」と同じく役目なし。実装の後の :583 は前後の空白を除いて :577 と同じ字になり、line の anchor が file の中で 1 行に決まらないので、今後この 2 行を «» で引けない（本契約の evidenceRefs は :576・:582 で引く）",
+        "requirement": "P3-TLO-D-OVER-TEXT の作者裁定 C。lgLabel（:579〜:584）は To の字を nfkc した後に「over」と一致する（forecastLabel の :577 と同じ比べ。大文字・小文字は畳まない。資料の To の値は小文字の“over”だけ）とき、範囲の「〜over」を作らず「<From>程度以上」を返す。From は nfkc した電文の字のまま前に置く（資料の事例 From 3・To over は「階級 3 程度以上」、From の値は 0〜4・不明）。字の並びは予測震度の「5弱程度以上」（:577、値と「程度以上」の間に空白を入れない）に揃え、要点の行は「長周期階級 」の後に続けて「長周期階級 1程度以上」（:675）、区域の表は「階級1程度以上」（:704）。To が無い・To が From と同じ・To が数の範囲のときは今のまま（「1」「1〜2」）。要点の行（:670）と区域の表（:702）は同じ関数なので両方が変わる。続報の矢印は覚えの lg（:715、shownLg を字のまま持つ）と字で比べる（:634）ので、前の報が「1」なら「長周期階級 1 →  1程度以上」と出る。From が 0・不明で To が over の報も同じ規則で「0程度以上」「不明程度以上」を作り、分岐を足さない（forecastLabel と同じ）。0 の報を出さない比べ（:673・:704 の === \"0\"）は「0程度以上」に当たらず出す（今の「0〜over」も出している）。色の役目（lgRole :321、LG_ROLES は color.ts:50 の 0〜4 の字ちょうど）は変えず、「<From>程度以上」は今の「1〜over」と同じく役目なし。実装の後の :583 は To の無い報を除く比べ（to != null、束 6 の総合レビューの P2）を持ち、:577 と字が違う（本契約の evidenceRefs は :576・:582 で引く）",
         "evidenceRefs": [
           "reconstruction/src/terminal/format.ts:579 «12ab2da75b1bf61e»",
           "reconstruction/src/terminal/format.ts:582 «3c2a646922bae082»",
@@ -134,7 +134,7 @@
         "referenceIds": [
           "P3-TLO-AC01"
         ],
-        "behavior": "受入条件（AC01）。eew.test.ts の末尾に describe を 1 つ足す。37_01_01_240613_VXSE43 の ForecastLgInt（From 1・To 1 の 2 か所。ほかの 8 か所は From 0・To 0）を From 1・To over に文字置換した報（eew.test.ts:159 と同じ置換の形）を terminal(80, 3) に通し、plain の行に要点の行「  震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 1程度以上」があり、区域の表の大分県中部の行が「階級1程度以上」で終わり、「over」の字がどの行にも無いこと。今のコード（272c6374）では「1〜over」が出て落ちる（起草の写しで確かめた）。r1 の起草で lgLabel の :583 だけを C の字に替えた写しを通し、要点の行と「  4           大分県中部    23:15:04      階級1程度以上」が出ることを確かめた（写しと試験の file は確かめた後に消した）"
+        "behavior": "受入条件（AC01）。eew.test.ts の末尾に describe を 1 つ足す。37_01_01_240613_VXSE43 の ForecastLgInt（From 1・To 1 の 2 か所。ほかの 8 か所は From 0・To 0）を From 1・To over に文字置換した報（eew.test.ts:159 と同じ置換の形）を terminal(80, 3) に通し、plain の行に要点の行「  震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 1程度以上」があり、区域の表の大分県中部の行が「階級1程度以上」で終わり、「over」の字がどの行にも無いこと。今のコード（272c6374）では「1〜over」が出て落ちる（起草の写しで確かめた）。r1 の起草で lgLabel の :583 だけを C の字に替えた写しを通し、要点の行と「  4           大分県中部    23:15:04      階級1程度以上」が出ることを確かめた（写しと試験の file は確かめた後に消した）。束 6 の総合レビューの P2 で境界を 1 つ足した（契約境界、同じ file の末尾の describe）: 同じ報の ForecastLgInt を From over・To 無しに替えると、要点の行は「  震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 over」、区域の表の大分県中部の行は「階級over」で終わり、「程度以上」の字はどの行にも無い（直す前は「over程度以上」で落ちる）"
       }
     ],
     "requiredCommands": [
