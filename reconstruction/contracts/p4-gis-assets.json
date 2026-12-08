@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ad640c6ba31d25b33db6ef561dd0da66ef2d0978",
-    "sha256": "00eebb0326d8099b1106d3f2eb19fb9215a0edf4926f29a414b835f225b56887",
+    "sha256": "7603969f79011f8900efc62620569af22af45823a438ff4e23c521ea44745236",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -503,7 +503,7 @@
       "reconstruction/contracts/p4-gis-assets.types.ts#CityTsunamiTable"
     ],
     "publicFunctions": [
-      "【発注 1】reconstruction/tools/gis/build-known-codes.mjs は export function buildKnownCodes(xlsx: Buffer): string を持つ（試験が import する。src の export には足さない）。【発注 2】で build-area-codes.mjs が使う unzip と sheetData の export を足す（.d.mts は buildKnownCodes だけのまま）。直に node で回したときは、引数の xlsx の path を読み、reconstruction/assets/gis/known-codes.v1.json を書き、出力の sha256 を標準出力に出す",
+      "【発注 1】reconstruction/tools/gis/build-known-codes.mjs は export function buildKnownCodes(xlsx: Buffer): string を持つ（試験が import する。src の export には足さない）。【発注 2】で build-area-codes.mjs が使う unzip と sheetData の export を足す（.d.mts は buildKnownCodes と、P4-GIS-ASSETS-002 で足した sheetData の宣言）。直に node で回したときは、引数の xlsx の path を読み、reconstruction/assets/gis/known-codes.v1.json を書き、出力の sha256 を標準出力に出す",
       "src の関数・型は足さず変えない。B0・M0・R0 は reconstruction/assets/gis/known-codes.v1.json を resolveJsonModule で import し、KnownCodeTable へ代入で受ける（as を使わない。起草で tsc 7.0.2 の strict・resolveJsonModule で、同じ形の小さな JSON が代入で通ることを確かめた）",
       "【発注 2】build-area-codes.mjs・build-shapes.mjs・build-tsunami-region.mjs は export を持たない（試験は生成物と manifest を読む）。直に node で回す: node reconstruction/tools/gis/build-area-codes.mjs <地震火山関連コード表の xlsx> <気象の区域のコード表の xlsx> は area-codes.v1.json を書く。node reconstruction/tools/gis/build-shapes.mjs <archiveDir> は known-codes.v1.json・area-codes.v1.json・manifest を読み、shapes/ の 27 file と area-membership.v1.json を書く。node reconstruction/tools/gis/build-tsunami-region.mjs は transcription.tsv・match.tsv・known-codes.v1.json から tsunami-region.v1.json を書く。どれも書いた file ごとの sha256 を標準出力に出し、manifest は書かない（build-shapes.mjs は AC06 (4) の数も標準出力に出し、実装担当が manifest へ写す）。build-shapes.mjs は manifest の knownGapsAndExclusions を許す一覧として読む"
     ],
@@ -551,7 +551,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-GIS-AC01",
-        "requirement": "【発注 1】既知コードの表を reconstruction/assets/gis/known-codes.v1.json に、形は reconstruction/contracts/p4-gis-assets.types.ts の KnownCodeTable で置く。(1) 欄と出どころ（地震火山関連コード表）: forecastLocalE＝sheet 24 の A〜B 列の 3 桁、city＝sheet 24 の D〜E 列の 7 桁と同じ行の A 列（所属の細分区域）、tsunamiArea と tsunamiAreaGroup＝sheet 31（AC02 (3) の分け方）。EEW の府県予報区（sheet 22、56）と都道府県（sheet 23、47）は B0 の表 §1.1 の既知コードに無く読み手がいないので入れない（区域名の表が要る契約が出たら発注 2 で同じ読み方で足す）。sheet は workbook.xml の sheet の name を trim して引く（「82 」のように末尾に空白の入る名前がある） (2) 名前は Name 列の字のまま。sharedStrings の rPh（ふりがな）は落とす（落とさないと「一覧イチラン」のように読みが付く）。&amp; などの実体参照は戻す (3) コードは字のまま持ち、数に直さない（先頭の 0 を落とさない。0123500 など）。値のある cell が 1 つも無い行（値の無い c の要素だけの行を含む）は飛ばし、値はあるのにコードの列が形に合わない行があれば止める（起草の probe では、飛ばす行が sheet 24 に 11・sheet 31 に 457、止める行は 0） (4) 各配列はコードの昇順。同じ入力から毎回同じ byte（JSON.stringify(table) に改行 1 つ）。schemaVersion は 1 (5) 所属は出どころにあるものだけ: city→細分区域だけを持つ。細分区域→EEW の府県予報区と、市区町村・細分区域→県は欄を作らない（静的な表が無い、p4-gis-assets-sources.md:52・:189。発注 2 の Q-G0-PREF-MEMBERSHIP）。無いと壊れる振る舞い: B0 の区域の規則（既知だけ塗り・行を出し、既知でないものは件数と印）と型の最大値の試験が、既知の区域の集合を持てない",
+        "requirement": "【発注 1】既知コードの表を reconstruction/assets/gis/known-codes.v1.json に、形は reconstruction/contracts/p4-gis-assets.types.ts の KnownCodeTable で置く。(1) 欄と出どころ（地震火山関連コード表）: forecastLocalE＝sheet 24 の A〜B 列の 3 桁、city＝sheet 24 の D〜E 列の 7 桁と同じ行の A 列（所属の細分区域）、tsunamiArea と tsunamiAreaGroup＝sheet 31（AC02 (3) の分け方）。EEW の府県予報区（sheet 22、56）と都道府県（sheet 23、47）は B0 の表 §1.1 の既知コードに無く読み手がいないので入れない（区域名の表が要る契約が出たら発注 2 で同じ読み方で足す）。sheet は workbook.xml の sheet の name を trim して引く（「82 」のように末尾に空白の入る名前がある） (2) 名前は Name 列の字のまま。sharedStrings の rPh（ふりがな）は落とす（落とさないと「一覧イチラン」のように読みが付く）。&amp; などの実体参照と数値参照は 1 回だけ戻す（戻した字を参照として読み直さない、P4-GIS-ASSETS-002） (3) コードは字のまま持ち、数に直さない（先頭の 0 を落とさない。0123500 など）。値のある cell が 1 つも無い行（値の無い c の要素だけの行を含む）は飛ばし、値はあるのにコードの列が形に合わない行があれば止める（起草の probe では、飛ばす行が sheet 24 に 11・sheet 31 に 457、止める行は 0） (4) 各配列はコードの昇順。同じ入力から毎回同じ byte（JSON.stringify(table) に改行 1 つ）。schemaVersion は 1 (5) 所属は出どころにあるものだけ: city→細分区域だけを持つ。細分区域→EEW の府県予報区と、市区町村・細分区域→県は欄を作らない（静的な表が無い、p4-gis-assets-sources.md:52・:189。発注 2 の Q-G0-PREF-MEMBERSHIP）。無いと壊れる振る舞い: B0 の区域の規則（既知だけ塗り・行を出し、既知でないものは件数と印）と型の最大値の試験が、既知の区域の集合を持てない",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md:113 «143428ef3875c6ab»",
           "docs/specs/reconstruction-p0-contracts.md:1725 «7b6a82a6cd30afe3»",

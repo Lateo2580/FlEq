@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "5745af998c394581a22830e8a3184ef1be63e644bde875e2a5d62ecd5c9156de",
+    "sha256": "2a3df4570b12904a66ec43bf9d9340123868159d2a58bad4bc23694171679951",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -134,7 +134,7 @@
       "生成物（reconstruction/assets/gis の file）と manifest.json の書き換え・作り直し（AC02 (4)、AC04 で変わらないことを確かめるだけ）",
       "build-shapes.mjs の :7・:344 の外（照らしの順・作業 file・mapshaper の呼び方・ZIP の名前の cp932 の読み）",
       "build-known-codes.mjs の decode の外（unzip の名前の読み、rPh の落とし方、sheet の引き方）",
-      "build-area-codes.mjs・build-city-weather-map.mjs・build-tsunami-region.mjs・build-area-names.mjs の本文（読みは decode の直しで同じく正しくなる。Q-GIS2-DRAFT-FACTS (6)）",
+      "build-area-codes.mjs・build-city-weather-map.mjs・build-tsunami-region.mjs・build-area-names.mjs の本文（build-area-codes.mjs と build-city-weather-map.mjs の読みは decode の直しで同じく正しくなる〔2 本は workbook を import する、Q-GIS2-DRAFT-FACTS (6)〕。build-tsunami-region.mjs と build-area-names.mjs は build-known-codes.mjs を import しない）",
       "reconstruction/src（道具の直しで、製品のコードは変えない）",
       "P4-GIS-ASSETS-001 の AC03 に挙げる 2 行の外の条文"
     ],
@@ -143,12 +143,12 @@
         "id": "P4-GIS2-AC01",
         "requirement": "相対パスの archiveDir（ヘルツ 組 A の P2）: (1) CLI の入口（:344）で、引数の archiveDir を node:path の resolve で 1 回だけ絶対パスにしてから buildShapes に渡す。:7 の import に resolve を足す (2) buildShapes・checkArchive・runLod・checkControlPoints・buildMembership の中は変えない。受け取る archiveDir が絶対パスになるので、sha256 を照らす読み（:46）と、cwd: repoRoot の子の process（:63）へ渡す入力（:129・:205・:282）が同じ file を指す (3) 絶対パスを渡したときの振る舞いと、生成物の byte は変えない (4) 行の決まり: :7・:344 の行の中身だけを書き換え、行を足さず消さない（p4-gis-city-map.json が :281・:282 を «» で引く）。無いと壊れる振る舞い: repo の root でない cwd から相対パスで回すと、照らした ZIP と別の場所の ZIP を変換に渡す。そこに ZIP が無ければ子の process が止まり、同じ名前の ZIP があれば sha256 を照らしていない方を変換する（Q-GIS2-DRAFT-FACTS (1)(2)）",
         "evidenceRefs": [
-          "reconstruction/tools/gis/build-shapes.mjs:7 «7df7debbc6e1b71b»",
+          "reconstruction/tools/gis/build-shapes.mjs:7 «e5ba6863a8e86af6»",
           "reconstruction/tools/gis/build-shapes.mjs:46 «e496dfcd8d3fa7f0»",
           "reconstruction/tools/gis/build-shapes.mjs:63 «623674c54723e13d»",
           "reconstruction/tools/gis/build-shapes.mjs:218 «a1e6c47bc3d54d98»",
           "reconstruction/tools/gis/build-shapes.mjs:282 «2ad7db36ac3e620f»",
-          "reconstruction/tools/gis/build-shapes.mjs:344 «0fcfb0e08466575d»",
+          "reconstruction/tools/gis/build-shapes.mjs:344 «ebae6f1a8799c5ce»",
           "reconstruction/contracts/p4-gis-assets.json:611 «c1af7c0b32f659d9»"
         ]
       },
@@ -156,10 +156,10 @@
         "id": "P4-GIS2-AC02",
         "requirement": "文字参照を 1 回だけ戻す（ヘルツ 組 A の P3、P4-GIS-AC01 (2) の「Name 列の字のまま」）: (1) decode は、字の中の参照（&#x 16 進; ・&# 10 進; ・&lt; ・&gt; ・&quot; ・&apos; ・&amp;）を 1 つずつ 1 回だけ字に戻す。戻した字を、同じ呼び出しの中で次の参照として読み直さない。例: A&#38;lt;B は A&lt;B、&#x26;amp; は &amp;、A&amp;lt;B は A&lt;B、&amp;#60; は &#60;、&#12354; は あ。置換を 2 回のまま順だけ入れ替える形（名前の参照を先、数値参照を後）は &amp;#60; を < にするので、この条件を満たさない。この 7 つの形のほかの & の並びは字のまま残す（今と同じ） (2) siText（:46〜:47）は今どおり rPh を落として <t> を連結してから decode を 1 回当てる。XML の文字参照は <t> の境を跨がないので、連結した後に 1 回当てた結果は、<t> ごとに 1 回当てて連結した結果と同じ (3) decode の 3 つの呼び出し（:47 の siText、:62 の cell の値、:77 の sheet の名前）は全部この読みになる。build-area-codes.mjs と build-city-weather-map.mjs は workbook を import するので同じ読みになる (4) 配送済みの生成物は変わらない: 入力の 2 つの xlsx の cell の字に参照は 0 個（Q-GIS2-DRAFT-FACTS (4)）。P4-GIS-T01 の byte の照合と manifest の sha256 はそのまま通る (5) 行の決まり: build-known-codes.mjs は :38〜:43 の 6 行の中だけで書き換え、file の行の数（179）を変えない（p4-shell-types-tables.md:175 が :150〜:179 を行で読む）。:38 のコメントは「なぜ 1 回の置換で読むか」に書き換える。build-known-codes.d.mts は :1 を変えず、末尾に export function sheetData(files: ReadonlyMap<string, Buffer>, shared: readonly string[], sheetName: string, headers: Readonly<Record<string, string>>, headerA?: string): Record<string, string>[]; を 1 行足す（引数は :73 のまま。p4-shell-types.json が :1 を «» で引く）。無いと壊れる振る舞い: 名前に & を含む区域が入力の表に入ると、配送済みの表に入力と違う名前が黙って入り、名前の検査（:147〜:149 は空の名前だけを止める）を通る",
         "evidenceRefs": [
-          "reconstruction/tools/gis/build-known-codes.mjs:38 «8768bfc0408a592c»",
-          "reconstruction/tools/gis/build-known-codes.mjs:39 «4aba18285880d602»",
-          "reconstruction/tools/gis/build-known-codes.mjs:42 «7a7491030c71e787»",
-          "reconstruction/tools/gis/build-known-codes.mjs:43 «6ed0ab6a784ba8f6»",
+          "reconstruction/tools/gis/build-known-codes.mjs:38 «248c8b0595636a55»",
+          "reconstruction/tools/gis/build-known-codes.mjs:40 «4aba18285880d602»",
+          "reconstruction/tools/gis/build-known-codes.mjs:41 «143093c4839fc13f»",
+          "reconstruction/tools/gis/build-known-codes.mjs:42 «a4fe601bbfb55394»",
           "reconstruction/tools/gis/build-known-codes.mjs:47 «47745b5632788889»",
           "reconstruction/tools/gis/build-known-codes.mjs:62 «2689a59681df4e3e»",
           "reconstruction/tools/gis/build-known-codes.mjs:73 «c451f873cd7b0c89»",
@@ -169,22 +169,22 @@
           "reconstruction/tools/gis/build-area-codes.mjs:8 «8bb7cbfc0b3aee09»",
           "reconstruction/tools/gis/build-city-weather-map.mjs:9 «c36dde38c6df3103»",
           "reconstruction/contracts/p4-shell-types-tables.md:175 «b5bdd27ea31f9f93»",
-          "reconstruction/contracts/p4-gis-assets.json:554 «6ba4604cd284b23a»"
+          "reconstruction/contracts/p4-gis-assets.json:554 «34ce057222d5cabb»"
         ]
       },
       {
         "id": "P4-GIS2-AC03",
         "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約の本文を編集しない）: (1) p4-gis-assets.json:506 の publicFunctions の「（.d.mts は buildKnownCodes だけのまま）」を「（.d.mts は buildKnownCodes と、P4-GIS-ASSETS-002 で足した sheetData の宣言）」にする (2) p4-gis-assets.json:554 の AC01 (2) の「&amp; などの実体参照は戻す」を「&amp; などの実体参照と数値参照は 1 回だけ戻す（戻した字を参照として読み直さない、P4-GIS-ASSETS-002）」にする (3) どちらも行の中身だけを書き換え、行を足さず消さない。この 2 行を «» で引く他の契約は 0（p4-gis-assets.json を引くのは p4-gis-city-map.json の :679 だけ、Q-GIS2-DRAFT-FACTS (5)）。書き換えた後に p4-gis-assets.json の meta.sha256 を取り直す (4) 本契約の evidenceRefs のうち、実装で字が変わる build-shapes.mjs の :7・:344、build-known-codes.mjs の :38・:39・:42・:43、known-codes.test.ts の :8 と、(1)(2) の改訂で字が変わる p4-gis-assets.json の :506・:554 は、配送の木で中身を読んでから付け直す（行がずれただけなら reanchor-target.py）。他の契約の «»（build-shapes.mjs の :281・:282、build-known-codes.d.mts の :1）は動かない。付け直しと改訂の後に check-contract.mjs が FAIL 0 であること",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-assets.json:506 «dbc1c43a2c10129f»",
-          "reconstruction/contracts/p4-gis-assets.json:554 «6ba4604cd284b23a»"
+          "reconstruction/contracts/p4-gis-assets.json:506 «b0941695a87413bb»",
+          "reconstruction/contracts/p4-gis-assets.json:554 «34ce057222d5cabb»"
         ]
       },
       {
         "id": "P4-GIS2-AC04",
         "requirement": "配送の前の build-shapes.mjs の確かめ（P4-GIS2-D-SHAPES-CHECK=A〔統合担当の確定 2026-12-08〕、統合担当が Mac mini で回し、実装担当は回さない）: (1) node の版が manifest の transform.node（v26.12.1）と同じで、node_modules/mapshaper が 0.7.49 の配送の木で、repo の root でない cwd（例: ~/dev）から、9 本の ZIP を置いた dir を相対パスで渡して node <木>/reconstruction/tools/gis/build-shapes.mjs <相対の archiveDir> を 1 回回す (2) rc 0 で、標準出力の outputs と membership の sha256 が manifest.json の値と全部同じで、git status --porcelain に生成物の差が出ないこと (3) 直す前のコード（本契約の baseOid）で同じ命令が、子の process の mapshaper の『File not found』で rc 1 になることを 1 回見る（AC01 が効いていることの確かめ）。node の版が合わない・ZIP が無いなら blocked として報告し、配送を止める",
         "evidenceRefs": [
-          "reconstruction/tools/gis/build-shapes.mjs:344 «0fcfb0e08466575d»",
+          "reconstruction/tools/gis/build-shapes.mjs:344 «ebae6f1a8799c5ce»",
           "reconstruction/assets/gis/manifest.json:2253 «b04c2919d6ca673a»",
           "reconstruction/contracts/p4-gis-assets.json:611 «c1af7c0b32f659d9»"
         ]
@@ -194,7 +194,7 @@
         "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 新しい仕組みは足さない。resolve の 1 呼び出し、decode の置き換え、d.mts の宣言 1 行だけ。d.mts の行は無いと T01 が tsconfig.test.json の型検査で落ちる (2) 試験は T01 の 1 つ（実不具合の再発防止）。build-shapes.mjs の直しには vitest の試験を足さない（P4-GIS2-D-SHAPES-CHECK=A〔統合担当の確定 2026-12-08〕、AC04） (3) 生成物・manifest・既存の試験の期待を変えない",
         "evidenceRefs": [
           "AGENTS.md",
-          "reconstruction/test/gis/known-codes.test.ts:8 «94ca5cbb6e448fbc»",
+          "reconstruction/test/gis/known-codes.test.ts:8 «450040c6c044f370»",
           "reconstruction/test/gis/known-codes.test.ts:21 «79d3838daecb3a20»"
         ]
       }
