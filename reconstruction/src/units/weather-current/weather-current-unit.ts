@@ -177,15 +177,15 @@ function readHistory(value: unknown): WeatherCurrentHistory | null {
 }
 const history = (value: unknown): value is WeatherCurrentHistory => readHistory(value) != null;
 
-function tombstone(value: unknown): value is WeatherCurrentTombstone {
-  const record = object(value);
-  const tuple = Array.isArray(record?.affectedScope) && typeof record.affectedScope[0] === "string"
-    ? parseScopeToken(record.affectedScope[0]) : null;
+function readTombstone(value: unknown): WeatherCurrentTombstone | null { // P4-UWRB-AC01: 確かめた項目から組み立てる。鍵の順は domain の墓標と同じ（違うと次の保存の byte が変わる）
+  const record = object(value), source = record != null && reportRef(record.source) ? readReportRef(record.source) : null;
+  const tuple = Array.isArray(record?.affectedScope) && typeof record.affectedScope[0] === "string" ? parseScopeToken(record.affectedScope[0]) : null;
   return record != null && typeof record.subject === "string" && operation(record.operation)
-    && reportRef(record.source) && record.source.subject === record.subject && record.source.operation === record.operation
+    && source != null && source.subject === record.subject && source.operation === record.operation
     && Array.isArray(record.affectedScope) && record.affectedScope.every((item) => typeof item === "string")
-    && validScopeSet(record.affectedScope) && tuple?.[0] === record.source.family;
+    && validScopeSet(record.affectedScope) && tuple?.[0] === source.family ? { subject: record.subject, operation: record.operation, source, affectedScope: normalizeScopes(record.affectedScope) } : null;
 }
+const tombstone = (value: unknown): value is WeatherCurrentTombstone => readTombstone(value) != null;
 const readList = <T>(value: unknown, read: (item: unknown) => T | null): T[] | null => { if (!Array.isArray(value)) return null; const list: T[] = []; for (const item of value) { const element = read(item); if (element == null) return null; list.push(element); } return list; };
 function intent(value: unknown): NotificationIntent | null { // P3-WN-AC07 (3)・AGENTS.md の読み戻し: 確かめた項目から組み立てる（元の record は残さない）
   const record = object(value), transition = (["activated", "updated", "cancelled", "released", "expired"] as const).find((item) => item === record?.transition);
@@ -201,33 +201,33 @@ function intent(value: unknown): NotificationIntent | null { // P3-WN-AC07 (3)�
     attempts: record.attempts, configRevision: record.configRevision, disposition: "pending", ...fields };
 }
 
-function freshness(value: unknown): value is FreshnessRecord {
-  const record = object(value);
-  const target = object(record?.target);
-  const targetTuple = Array.isArray(target?.affectedScope) && typeof target.affectedScope[0] === "string"
-    ? parseScopeToken(target.affectedScope[0]) : null;
-  return record != null && target != null && operation(target.operation)
-    && (WEATHER_FAMILIES as readonly string[]).includes(String(target.family))
+function readFreshness(value: unknown): FreshnessRecord | null { // P4-UWRB-AC01: 確かめた項目から組み立てる。鍵の順は domain の monitor の record と同じ（違うと次の保存の byte が変わる）
+  const record = object(value), target = object(record?.target);
+  const candidateSource = record != null && reportRef(record.candidateSource, record.revisionOrder === "unknown") ? readReportRef(record.candidateSource) : null;
+  // 受ける集合は直す前の述語と同じにする（P4-UWRB-AC01 (1)）。String で比べて受けた値は、決まった字で組み立てる
+  const revisionOrder = (["newer", "same", "older", "unknown"] as const).find((item) => item === String(record?.revisionOrder));
+  const targetTuple = Array.isArray(target?.affectedScope) && typeof target.affectedScope[0] === "string" ? parseScopeToken(target.affectedScope[0]) : null;
+  return record != null && target != null && operation(target.operation) && candidateSource != null && revisionOrder != null
+    && typeof target.family === "string" && (WEATHER_FAMILIES as readonly string[]).includes(target.family)
     && typeof target.subject === "string" && Array.isArray(target.affectedScope)
     && target.affectedScope.every((item) => typeof item === "string") && validScopeSet(target.affectedScope)
-    && reportRef(record.candidateSource, record.revisionOrder === "unknown") && (record.currentSource === null || reportRef(record.currentSource))
-    && (record.currentSemanticRevision === null || typeof record.currentSemanticRevision === "string")
+    && (record.currentSource === null || reportRef(record.currentSource)) && record.clearCondition === "sameTargetScopeAcceptedOrCoverageConfirmed"
+    && (record.currentSemanticRevision === null || typeof record.currentSemanticRevision === "string") && targetTuple?.[0] === target.family
     && typeof record.decision === "string" && typeof record.reason === "string"
-    && ["newer", "same", "older", "unknown"].includes(String(record.revisionOrder))
     && typeof record.freshnessSuspect === "boolean" && (record.suspectedSource === null || reportRef(record.suspectedSource))
     && Array.isArray(record.confirmedScope) && record.confirmedScope.every((item) => typeof item === "string")
     && (record.confirmedScope.length === 0 || validScopeSet(record.confirmedScope))
-    && record.clearCondition === "sameTargetScopeAcceptedOrCoverageConfirmed"
-    && record.candidateSource.operation === target.operation && record.candidateSource.family === target.family
-    && record.candidateSource.subject === target.subject
-    && targetTuple?.[0] === target.family
-    && (record.currentSource === null || record.currentSource.operation === target.operation
-      && record.currentSource.family === target.family && record.currentSource.subject === target.subject)
-    && (record.suspectedSource === null || record.suspectedSource.operation === target.operation
-      && record.suspectedSource.family === target.family && record.suspectedSource.subject === target.subject)
+    && candidateSource.operation === target.operation && candidateSource.family === target.family && candidateSource.subject === target.subject
+    && (record.currentSource === null || record.currentSource.operation === target.operation && record.currentSource.family === target.family && record.currentSource.subject === target.subject)
+    && (record.suspectedSource === null || record.suspectedSource.operation === target.operation && record.suspectedSource.family === target.family && record.suspectedSource.subject === target.subject)
     && (record.confirmedScope.length === 0 || parseScopeToken(record.confirmedScope[0])?.[0] === target.family
-      && parseScopeToken(record.confirmedScope[0])?.[2] === targetTuple[2]);
+      && parseScopeToken(record.confirmedScope[0])?.[2] === targetTuple[2])
+    ? { target: { operation: target.operation, family: target.family, subject: target.subject, affectedScope: normalizeScopes(target.affectedScope) },
+      candidateSource, currentSource: readReportRef(record.currentSource), currentSemanticRevision: record.currentSemanticRevision, decision: record.decision, reason: record.reason,
+      revisionOrder, freshnessSuspect: record.freshnessSuspect, suspectedSource: readReportRef(record.suspectedSource), confirmedScope: normalizeScopes(record.confirmedScope),
+      clearCondition: record.clearCondition } : null;
 }
+const freshness = (value: unknown): value is FreshnessRecord => readFreshness(value) != null;
 
 // P3-VM-AC04: 今ある系列（current・履歴・墓標・unavailable）に無い印があるか。系列の鍵の Set を 1 回作って引く（印の数×系列の数で走査しない）。
 function orphanMarks(value: PersistedWeatherCurrentUnit): boolean {
@@ -241,37 +241,38 @@ function orphanMarks(value: PersistedWeatherCurrentUnit): boolean {
 const readMarks = (value: unknown): readonly ReportRef[] | null => { const list = readList(value, (item) => reportRef(item) ? readReportRef(item) : null); // R6: 確かめた項目から組み立てる
   return list != null && new Set(list.map((item) => `${item.operation}\u0000${item.subject}`)).size === list.length ? list : null; };
 
-function unavailable(value: unknown): value is WeatherCurrentUnitState["unavailable"][number] {
-  const record = object(value);
-  if (record == null || typeof record.subject !== "string" || !operation(record.operation)
-    || !["capacityExceeded", "historyUnavailable", "coverageIncomplete"].includes(String(record.reason))
+function readUnavailable(value: unknown): WeatherCurrentUnitState["unavailable"][number] | null { // P4-UWRB-AC01: 確かめた項目から組み立てる。鍵の順は domain の addUnavailable と同じ（違うと次の保存の byte が変わる）
+  const record = object(value), reason = (["capacityExceeded", "historyUnavailable", "coverageIncomplete"] as const).find((item) => item === String(record?.reason)); // String は直す前の述語と同じ受け方
+  const source = record != null && reportRef(record.source) ? readReportRef(record.source) : null, lastKnown = readSnapshot(record?.lastKnown);
+  if (record == null || typeof record.subject !== "string" || !operation(record.operation) || reason == null
     || record.reason !== "coverageIncomplete" && record.source === null
-    || !(record.source === null || reportRef(record.source)) || !(record.lastKnown === null || snapshot(record.lastKnown))
+    || !(record.source === null || source != null) || !(record.lastKnown === null || lastKnown != null)
     || !Array.isArray(record.affectedScope) || !record.affectedScope.every((item) => typeof item === "string")
-    || !validScopeSet(record.affectedScope)) return false;
+    || !validScopeSet(record.affectedScope)) return null;
   const tuple = parseScopeToken(record.affectedScope[0]);
-  if (tuple == null) return false;
-  return (record.source == null || record.source.subject === record.subject && record.source.operation === record.operation
-      && record.source.family === tuple[0])
-    && (record.lastKnown == null || record.lastKnown.subject === record.subject
-      && record.lastKnown.operation === record.operation && record.lastKnown.source.family === tuple[0]
-      && record.lastKnown.scope === tuple[1] && record.lastKnown.office === tuple[2]);
+  return tuple != null && (source == null || source.subject === record.subject && source.operation === record.operation && source.family === tuple[0])
+    && (lastKnown == null || lastKnown.subject === record.subject
+      && lastKnown.operation === record.operation && lastKnown.source.family === tuple[0]
+      && lastKnown.scope === tuple[1] && lastKnown.office === tuple[2])
+    ? { subject: record.subject, operation: record.operation, reason, source, lastKnown, affectedScope: normalizeScopes(record.affectedScope) } : null;
 }
+const unavailable = (value: unknown): value is WeatherCurrentUnitState["unavailable"][number] => readUnavailable(value) != null;
 
 function persistedValue(value: unknown): PersistedWeatherCurrentUnit | null {
   const record = object(value);
   const national = object(record?.national), partials = readList(record?.partials, readSnapshot), histories = readList(record?.histories, readHistory);
   const ownership = object(record?.ownership), notices = readNotices(record?.notices), intents = readList(record?.intents, intent), unconfirmed = readMarks(record?.unconfirmed);
+  const tombstoneList = readList(record?.tombstones, readTombstone), freshnessList = readList(record?.freshness, readFreshness), unavailableList = readList(record?.unavailable, readUnavailable);
   if (record == null || record.schemaVersion !== SCHEMA || national == null
     || Object.keys(national).some((key) => !operation(key))
     || Object.entries(national).some(([key, item]) => !snapshot(item) || item.scope !== "national" || item.operation !== key)
     || ownership == null || Object.values(ownership).some((item) => typeof item !== "string")
     || partials == null || partials.some((item) => item.scope !== "partial") || partialsOverLimit(partials)
     || histories == null
-    || !Array.isArray(record.tombstones) || !record.tombstones.every(tombstone)
+    || !Array.isArray(record.tombstones) || !record.tombstones.every(tombstone) // P4-UWRB-AC01 (4): この 3 行は measured が元の record の要素の型を読むために残す（as を使わない）
     || !Array.isArray(record.freshness) || !record.freshness.every(freshness)
     || !Array.isArray(record.unavailable) || !record.unavailable.every(unavailable)
-    || intents == null || unconfirmed == null || notices == null) return null;
+    || intents == null || unconfirmed == null || notices == null || tombstoneList == null || freshnessList == null || unavailableList == null) return null;
 
   const result: PersistedWeatherCurrentUnit = {
     schemaVersion: SCHEMA,
@@ -279,11 +280,7 @@ function persistedValue(value: unknown): PersistedWeatherCurrentUnit | null {
     partials,
     histories,
     ownership: Object.fromEntries(Object.entries(ownership).flatMap(([key, item]) => typeof item === "string" ? [[key, item] as const] : [])),
-    tombstones: record.tombstones.map((item) => ({ ...item, affectedScope: normalizeScopes(item.affectedScope) })), // P4-AC13R-D-SCOPE=A: 墓標・freshness・unavailable は組み立てず残す（述語が型の全欄を確かめてから写す）
-    freshness: record.freshness.map((item) => ({ ...item,
-      target: { ...item.target, affectedScope: normalizeScopes(item.target.affectedScope) },
-      confirmedScope: normalizeScopes(item.confirmedScope) })),
-    unavailable: record.unavailable.map((item) => ({ ...item, affectedScope: normalizeScopes(item.affectedScope) })),
+    tombstones: tombstoneList, freshness: freshnessList, unavailable: unavailableList,
     intents, unconfirmed, notices,
   };
   const nationalHistory = result.histories.flatMap((item) => item.reports).filter((item) => item.scope === "national");
@@ -297,8 +294,11 @@ function persistedValue(value: unknown): PersistedWeatherCurrentUnit | null {
   const pending = result.intents.filter((item) => item.disposition === "pending");
   if (pending.length > 128 || encoder.encode(JSON.stringify(pending)).byteLength + reserve(pending) > 131_072) return null;
   // P3-VM-AC06（修正波 3）: 受理と同じ予約込みの上界で見る。payload の外の envelope（generation と capturedAt の 62 byte と inputBoundary の最大を含む emptyEnvelopeBytes）を足す。
-  // P4-AC13R-D-EXTRA: 測るのは組み立てる前の確かめた元の値（型の外の欄も数え、直す前と encode と同じ受理と拒否にする）。返すのは組み立てた値。
-  const measured = { ...result, national, partials: record.partials, histories: record.histories, unconfirmed: record.unconfirmed };
+  // P4-AC13R-D-EXTRA・P4-UWRB-AC01 (4): 測るのは組み立てる前の確かめた元の値（墓標・freshness・unavailable は scope だけ正規化した元の record。型の外の欄も数え、直す前と encode と同じ受理と拒否にする）。返すのは組み立てた値。
+  const measured = { ...result, national, partials: record.partials, histories: record.histories, unconfirmed: record.unconfirmed,
+    tombstones: record.tombstones.map((item) => ({ ...item, affectedScope: normalizeScopes(item.affectedScope) })),
+    freshness: record.freshness.map((item) => ({ ...item, target: { ...item.target, affectedScope: normalizeScopes(item.target.affectedScope) }, confirmedScope: normalizeScopes(item.confirmedScope) })),
+    unavailable: record.unavailable.map((item) => ({ ...item, affectedScope: normalizeScopes(item.affectedScope) })) };
   return encoder.encode(JSON.stringify(measured)).byteLength + reserve(pending) + emptyEnvelopeBytes + 62 - emptyPayloadBytes <= GENERATION_BYTES ? result : null;
 }
 

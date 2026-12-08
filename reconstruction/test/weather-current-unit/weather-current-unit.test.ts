@@ -1534,3 +1534,24 @@ describe("VPNO50 prefecture items with several kinds (P3-UW-VPNO50-KINDS-001)", 
     expect(receive(state, vpno50("issue", withOtherItem(["33"]))).decisions[0]).toMatchObject({ decision: "unchanged", reason: "noChange" });
   });
 });
+
+// P4-UW-READBACK-001（構造的欠陥台帳 143）: 墓標・freshness・unavailable も、保存の読み戻しで確かめた欄から組み立てる。
+describe("P4-UWRB 墓標・freshness・unavailable の読み戻しの組み立て", () => {
+  it("P4-UWRB-T01 acceptance / AC01 (1)〜(3): P2-A5-T04 の 4 本の報で組んだ墓標・freshness・unavailable の 11 か所に型の外の欄を足して読み戻し、encode し直した byte が元の正規形と同じ", () => {
+    const vpww57 = "15_16_02_251222_VPWW57";
+    const first = receive(emptyState(), decodeFixture(vpww57, "VPWW57")).state;
+    const newer = receive(first, decodeFixture(vpww57, "VPWW57", (xml) => replaceBodyStatus(atTime(xml, "2020-06-22T23:01:00+09:00"), "未知"), "newer-invalid"), 1).state;
+    const unknown = receive(newer, decodeFixture(vpww57, "VPWW57", (xml) => atTime(xml, "2030-02-30T23:01:00+09:00"), "invalid-time")).state;
+    const state = receive(unknown, decodeFixture(vpww57, "VPWW57", (xml) => cancellation(xml, "2020-06-22T23:03:00+09:00"), "no-history")).state;
+    expect([state.tombstones.length, state.freshness.map((item) => [item.revisionOrder, item.currentSource != null, item.suspectedSource != null]),
+      state.unavailable.map((item) => [item.reason, item.source != null, item.lastKnown != null])])
+      .toEqual([1, [["unknown", true, true]], [["historyUnavailable", true, true]]]);
+    const before = JSON.stringify(weatherCurrentUnitCodec.encode(state));
+    const wire = JSON.parse(before);
+    const [tombstone] = wire.tombstones, [freshness] = wire.freshness, [unavailable] = wire.unavailable;
+    for (const item of [tombstone, tombstone.source, freshness, freshness.target, freshness.candidateSource, freshness.currentSource, freshness.suspectedSource,
+      unavailable, unavailable.source, unavailable.lastKnown, unavailable.lastKnown.source]) item.note = "x";
+    const decoded = weatherCurrentUnitCodec.decode(wire);
+    expect(decoded.kind === "restored" && JSON.stringify(weatherCurrentUnitCodec.encode(decoded.state))).toBe(before);
+  });
+});
