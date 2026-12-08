@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "9cd312f26e76250c1ca74f6a162a7ab98762bfdc9f3b195629adcaf13733448a",
+    "sha256": "ebbb784d55f34c3315913d2fe808513349eb48d6b337c24f64eb4eeb059ab5e5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -95,7 +95,7 @@
     "contractId": "P4-PERSONA-WALK-TOOLS-004",
     "mode": "implementation",
     "objective": "ペルソナ歩きと災害の日の runner が流す R2（2011-03-11 の津波の再現）で、釜石 21003 の「これまでの最大波」が 15:01 の実電文の 3.2 m から 15:21 の合成の報で 2.5 m に下がる（ヘルツの総合レビュー 組 A の P2）。合成の報は、型の実電文で観測された最大波より小さい値を同じ点に書かない。配送済みの P4-PWT2-T04 の「同じ点の最大波は下がらない」の確かめを、実電文から合成の報への境まで広げる。製品のコードは変えない",
-    "baseOid": "82fe2468850512a09e6313d54e3120fb6329aac4",
+    "baseOid": "3e3b137e9406b50c3e8dd3ee266e712f274255bd",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

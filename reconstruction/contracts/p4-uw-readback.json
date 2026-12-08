@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "9c3d72185a13412a6a93d27e8c2ecae69fd1fae0110136f3c208ee3d42d7fe61",
+    "sha256": "8e340ea3eef3ae502a32b025ecc0ffc7e861af87e6e2c9ab7d33c225ecc4f374",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -57,7 +57,7 @@
     "contractId": "P4-UW-READBACK-001",
     "mode": "implementation",
     "objective": "U-W の保存の読み戻し（persistedValue）で、墓標（tombstones）・freshness・unavailable（lastKnown を含む）も、確かめた欄から項目ごとに組み立てる（AGENTS.md の外部データと保存データの読み戻し。構造的欠陥台帳 143）。今はこの 3 欄だけ、述語で確かめた record を { ...item } で写すので、手で書き換えて sha256 を付け直した保存に型の外の欄があると、読み戻しで通って次の保存にも残る。R6（P4-AC13-REST-001）で national・partials・histories・unconfirmed を組み立てに替えたときに P4-AC13R-D-SCOPE=A で外した 3 欄を、同じ形で直す。16 MiB の受理と拒否、画面・音・保存の形は変えない",
-    "baseOid": "82fe2468850512a09e6313d54e3120fb6329aac4",
+    "baseOid": "3e3b137e9406b50c3e8dd3ee266e712f274255bd",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
