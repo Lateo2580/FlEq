@@ -1,0 +1,302 @@
+{
+  "meta": {
+    "draftedFromOid": "2092a5c9efe401028006f0911f5873b2d20fa3f1",
+    "sha256": "2440558eeee88ecfe1acdb6e10c57eae2b4eb4c8366cd9bd256539c9d064f246",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-DV3-D-FORM",
+        "kind": "統合担当",
+        "A": "新しい契約 P4-DISPLAY-VOCAB-003 を立てる。配送済みの P4-DISPLAY-VOCAB-002 の条文は書き換えず、本契約の AC04 に列挙して、本契約の配送の commit で統合担当が改める",
+        "B": "P4-DISPLAY-VOCAB-002 に【発注 2】を足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-08 の起草 r0。発注前点検で確定する）",
+        "ruling": "未確定",
+        "reason": "P4-DV2-D-FORM と同じ理由。002 は配送済み（baseOid 45cccdd9）で、配送済みの baseOid と記録に unassigned の条文を混ぜない"
+      },
+      {
+        "id": "P4-DV3-D-INDEX-FORM",
+        "kind": "統合担当",
+        "A": "owner-runtime.ts の索引の表（:947 の型の宣言はそのまま）の前か後に 1 行の関数 outside<U extends VocabIndexUnit>(_kind: Exclude<VocabItem[\"k\"], VocabIndexItem<U>[\"k\"]>): null を置き、表の 7 行（:948〜:954）の偽の枝の null を outside<\"U-x\">(item.k) に替える。偽の枝では item.k がその unit の種類を除いた和に絞られているので、VocabUnitKinds の unit に種類を足して表の条件に書き忘れると、その unit の行だけが型の誤りになる。型は :790 で import 済みの VocabItem・VocabIndexItem・VocabIndexUnit だけで書け、:790 は変えない。行が 1 本増えるので、後ろの «» が 1 行ずれる（AC03 (4)）",
+        "B": "行を足さない。表の 7 行（:948〜:954）を、行の中で unit ごとの switch（case にその unit の種類、default の block で const rest: Exclude<VocabItem[\"k\"], VocabIndexItem<\"U-x\">[\"k\"]> = item.k に入れて null を返す）に替える。行がずれないので、:946〜:954 のほかの «» は動かない。1 行が長くなり、使わない const が 7 つ残る",
+        "C": "種類を鍵にした表（{ readonly [K in VocabKind]: … }）で種類から unit を引き、indexEntry で unit と比べる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当、2026-12-08 の起草 r0。発注前点検で確定する）",
+        "ruling": "未確定",
+        "reason": "A と B は、起草で本物の型と、種類を 1 つ足した型の写しの両方に対して tsc を通した（Q-DV3-DRAFT-FACTS (2)(3)）。どちらも本物の型では rc 0、足した型では足した unit の行だけが型の誤り。A は意図が関数の名前と型で読め、ずれる «» は 3 契約の 5 本で、配送で reanchor-target.py で付け直せる。B は付け直しが要らないが、各行に使わない const を置く形が読みにくい。C は、試した形（種類→unit の表を作り、unit と等しいときに item を返す）では item が VocabIndexItem<Unit> に絞られず TS2322 になり、as か型の述語が要る（P4-DV2-AC03 (2) が禁じる）。どれも索引の応答の byte と画面の字を変えない（15 種の条件は今と同じ）ので、作者の分岐にしない"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-DV3-SOURCE",
+        "status": "closed",
+        "source": "バックログ（repo の外、作業ノートのやりたいことリスト〔新築:P3 の残り〕の 2 項、2026-12-08）: 「索引の unit ごとの表が種類の足し忘れをコンパイルで止めない」（束 2 の品質の子の P3、確信度 中）と「DV2-T02 は再起動の後の公開の欠けを見逃す」（束 2 のヘルツ総合レビュー thread 01a2536c の P3、確信度 高）",
+        "closed": "本契約が受けるのはこの 2 項。同じ節の「新築の受信で全部の葉を走査する所が 3 つ残る」（tsunami.ts・volcano.ts・weather-timeseries.ts）は受信の速さの項で、outOfScope に置く",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-DV3-DRAFT-FACTS",
+        "status": "closed",
+        "source": "起草 r0（2026-12-08、2092a5c9 の木）。使い捨ての型の検査と試験（worktree の中の未追跡の file、起草の後に消した）で確かめた",
+        "closed": "(1) 穴は成り立つ: p4-display-wire.types.ts の写しで VocabShapes に volcano.extra を足し、VocabUnitKinds の U-V（:232）にも足すと、今の表（owner-runtime.ts:947〜:955 を写したもの）は tsc rc 0 で通る。表の型（:947）は返す値が VocabIndexItem<U> であることしか縛らず、条件に無い種類は偽の枝の null に落ちる (2) P4-DV3-D-INDEX-FORM=A の形（outside の 1 行と、7 行の偽の枝を outside<\"U-x\">(item.k) に）は、本物の型で rc 0、足した型の写しでは U-V の行だけが TS2345（\"volcano.extra\" が Exclude<…> に入らない）。import は VocabIndexItem・VocabIndexUnit・VocabItem の 3 つだけで書けた（どれも :790 で import 済み）。:790 を «» で引く行は reconstruction/contracts と docs/specs と sequences.json に 0 本 (3) B の形（7 行とも switch と default の block）は、本物の型で rc 0、足した型の写しでは U-V の行だけが TS2322 (4) C は、種類→unit の表（{ readonly [K in VocabKind]: UnitOf<K> }、17 種）を作って kindUnit[item.k] === unit ? item : null と書いた形で TS2322（VocabItem が VocabIndexItem<U> に入らない）。試したのはこの 1 形だけ (5) DV2-T02 の見逃しは成り立つ: display-vocab-root.test.ts の写しで、公開を root ごとに記録すると、root A は 21 回公開して最後の activeCount が 1、root B は startHarness の間に 2 回、取り直しの採用までに 3 回（どれも 1）、停止で 4 回（1・0・0・0）公開した。B の publishWire が最初の 5 回を捨てる写しでも、今の試験は通る（:55 が共有の列の末尾を読み、:74・:84 は A の最後の 1 を読む）。列を A と B で分け、B の起動の後に B の列の最初の公開（wiresB[0]）の activeCount を読む形にすると、その写しでは expected -1 to be 1 で落ち、捨てない写しでは通る (6) 衝突: reconstruction と docs に P4-DISPLAY-VOCAB-003・P4-DV3 の字は無い。display-vocab-root.test.ts の行を «» で引く行は 0 本（p4-display-vocab-002.json と p4-removal-loss-002.json が file の名前だけで触れる）",
+        "remaining": "なし"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。索引の項目の id・revision・operation は今と同じ"
+    }
+  },
+  "contract": {
+    "contractId": "P4-DISPLAY-VOCAB-003",
+    "mode": "implementation",
+    "objective": "P4-DISPLAY-VOCAB-002 の配送の後に残った 2 つの P3 を直す（Q-DV3-SOURCE）。(1) 索引の unit ごとの表（owner-runtime.ts の indexItem）を、VocabUnitKinds の unit に種類を足して表に書き忘れるとコンパイルで止まる形にする (2) P4-DV2-T02 の公開の列を root A と root B で分け、復元の後の最初の公開を B 自身の列から読む。画面の字と見た目、snapshot と詳細の応答の byte は変えない。最小実装・最小テスト（AGENTS.md）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。試験は受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各試験がどれに対応するかを成果物に 1 行で書く",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-display-vocab-003.json",
+      "reconstruction/contracts/p4-display-vocab-002.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/test/display-wire/display-vocab-root.test.ts",
+      "reconstruction/test/display-wire/display-vocab.test.ts",
+      "reconstruction/test/execution-split/owner-harness.ts",
+      "test/fixtures/16_02_01_220728_VXKO50.xml"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/runtime/owner-runtime.ts（:946〜:954 の行の中と、P4-DV3-D-INDEX-FORM=A のときの outside の 1 行。行を足してよいのは :946〜:956 の間の 1 行だけ。:790 の import は変えない）",
+      "reconstruction/test/display-wire/display-vocab-root.test.ts（P4-DV2-T02 の it の中だけ）",
+      "統合担当だけ（配送の commit）: AC04 の原文の改訂と «» の付け直し（p4-display-vocab-002.json・p4-display-vocab.json・p4-quake-commentary-text.json と本契約）。実装担当は触らない"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-display-vocab-003.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B05",
+      "B08"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-VOCAB-002",
+      "P4-DISPLAY-VOCAB-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#VocabUnitKinds"
+    ],
+    "publicFunctions": [
+      "変えない: p4-display-wire.types.ts の型（VocabUnitKinds・VocabIndexItem・WireIndexEntry）、owner-runtime.ts の indexEntry・detailOwner の口"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__16_02_01_220728_VXKO50"
+    ],
+    "sequenceIds": [
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（unit の state・保存の形・schemaVersion を変えない）"
+    ],
+    "nonPersistedFields": [
+      "なし"
+    ],
+    "outOfScope": [
+      "新築の受信で全部の葉を走査する所（tsunami.ts・volcano.ts・weather-timeseries.ts の 3 つ、バックログの同じ節の項）: 受信の速さの項で、本契約では触らない",
+      "VocabShapes に種類を足して、どの unit の VocabUnitKinds にも書かない場合: 本契約の表は VocabUnitKinds の unit ごとの種類だけを網羅する",
+      "display-vocab.ts の vocabItem と owner-runtime.ts の wireElements の型（P4-DV2-D-INDEX-TYPE=B で範囲の外にしたもの）",
+      "P4-DV2-T02 の列そのもの（受ける報、tick、保存、復元、取り直し、停止の段の順と時計）と、停止の段の期限を越えた場合（P4-DISPLAY-VOCAB-002 の outOfScope のまま）",
+      "画面の字・見た目、snapshot と詳細の応答の byte、旧 /events の出力、旧築（src/）・test/fixtures・manifest.json・sequences.json"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-DV3-AC01",
+        "requirement": "索引の表の網羅（バックログの「索引の unit ごとの表が種類の足し忘れをコンパイルで止めない」）: (1) owner-runtime.ts の indexItem（:947〜:955）を、VocabUnitKinds の unit（p4-display-wire.types.ts:231〜:233）に種類を足して表のその unit の条件に書き忘れると、tsc がその unit の行で止まる形にする。形は P4-DV3-D-INDEX-FORM の確定した案（A なら outside の 1 行と 7 行の偽の枝、B なら 7 行の switch） (2) :947 の表の型の宣言（{ readonly [U in VocabIndexUnit]: (item: VocabItem) => VocabIndexItem<U> | null }）は変えない。as と型の述語の関数を使わない（P4-DV2-AC03 (2) と同じ） (3) 15 種の条件は今と同じで、索引の応答の byte・ページの境・entries の並びは変えない (4) :946 のコメントの「表に無い種類は索引に出ない」を、「unit の種類を全部書く。VocabUnitKinds に足して表に書き忘れるとコンパイルが止まる（P4-DV3-AC01）」の趣旨に改める (5) 型は :790 で import 済みのものだけで書き、:790 を変えない (6) 試験は足さない（網羅は reconstruction の tsc が見る）。代わりに、p4-display-wire.types.ts の写し（commit しない）で VocabShapes と VocabUnitKinds のある unit に種類を 1 つ足すと、直した表はその unit の行で型の誤りになり、直す前の表は通ることを、当てた変更と tsc の出力で成果物に書く（起草で確かめた形、Q-DV3-DRAFT-FACTS (1)(2)(3)）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-runtime.ts:790 «61cc1c67b10305a7»",
+          "reconstruction/src/runtime/owner-runtime.ts:946 «f48ad2152780bad4»",
+          "reconstruction/src/runtime/owner-runtime.ts:947 «9e8b356c8c47933c»",
+          "reconstruction/src/runtime/owner-runtime.ts:949 «a7e47770e3b87c8a»",
+          "reconstruction/src/runtime/owner-runtime.ts:957 «eb5e715355ff0401»",
+          "reconstruction/contracts/p4-display-wire.types.ts:229 «10f1b130cfa93f93»",
+          "reconstruction/contracts/p4-display-wire.types.ts:230 «873c9a19f6948ec8»",
+          "reconstruction/contracts/p4-display-wire.types.ts:231 «9b7eafb240179f68»",
+          "reconstruction/contracts/p4-display-wire.types.ts:243 «90df45b196deca53»",
+          "reconstruction/contracts/p4-display-wire.types.ts:244 «1ef3440ce56c2332»"
+        ]
+      },
+      {
+        "id": "P4-DV3-AC02",
+        "requirement": "P4-DV2-T02 の公開の列を分ける（バックログの「DV2-T02 は再起動の後の公開の欠けを見逃す」）。試験だけの直しで、製品のコードは変えない: (1) display-vocab-root.test.ts:48 の 1 つの列 wires を、root A の列と root B の列の 2 つにする。:52 の root は公開を入れる列を受け、:56 は A の列、:72 は B の列で起こす (2) :74（B の startHarness の直後）は B の列の最初の公開（B の列の 0 番目）の flood の activeCount が 1 であることを確かめる。B の列が空なら落ちる (3) A の期待（:59・:65・:67）は A の列の末尾、B の起動の後の期待（:84）と最後の公開（:99）は B の列の末尾を読む (4) 列とその順、時計、ほかの期待（finalizeDone の差分・owner の索引）は変えない (5) 壊し方で示す: B の root の publishWire が、B の起動から取り直しの採用までの公開（この木では 5 回、Q-DV3-DRAFT-FACTS (5)）を捨てる写し（commit しない）で、直す前の試験は通り、直した試験は落ちることを、当てた変更と結果で成果物に書く (6) 直した後の :84 は B の列の末尾を読むだけで、取り直しの採用の後に公開が出たことそのものは確かめない（本契約で足さない）",
+        "evidenceRefs": [
+          "reconstruction/test/display-wire/display-vocab-root.test.ts:48 «62979fb07844e172»",
+          "reconstruction/test/display-wire/display-vocab-root.test.ts:52 «fcbfbc34e264355e»",
+          "reconstruction/test/display-wire/display-vocab-root.test.ts:54 «a72c22fe97f58a58»",
+          "reconstruction/test/display-wire/display-vocab-root.test.ts:55 «697150777cdf976a»",
+          "reconstruction/test/display-wire/display-vocab-root.test.ts:56 «67ec59610c44ae93»",
+          "reconstruction/test/display-wire/display-vocab-root.test.ts:72 «80c13eab6679b3bc»",
+          "reconstruction/test/display-wire/display-vocab-root.test.ts:73 «783cf12a0ab99307»",
+          "reconstruction/test/display-wire/display-vocab-root.test.ts:83 «69e59192342f091c»",
+          "reconstruction/test/display-wire/display-vocab-root.test.ts:99 «7c7a788b2714bbf0»",
+          "reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»"
+        ]
+      },
+      {
+        "id": "P4-DV3-AC03",
+        "requirement": "変えないものと行の決まり: (1) 画面の字と見た目、新しい経路の snapshot と詳細の応答の byte、旧 /events の出力を変えない。変わる所が出たら止めて報告する (2) P4-DV2-T02 のほかの既存の試験の期待を変えない。動いたら止めて報告する (3) 行: owner-runtime.ts は :946〜:956 の間の 1 行（P4-DV3-D-INDEX-FORM=A の outside）のほかに行を足さず消さない。display-vocab-root.test.ts は P4-DV2-T02 の it の中だけ (4) 実装の後の check-contract の見込みの FAIL（統合担当が配送で付け直す。実装担当は付け直さない）: A で 1 行足すと、足した行より後の owner-runtime.ts の «» が 1 行ずれる。P4-DISPLAY-VOCAB-002 の :956・:972・:993（と、outside を :947 の前に置いたときは :947）、P4-DISPLAY-VOCAB-001 の :984、P4-QUAKE-COMMENTARY-TEXT-001 の :956。本契約の «» のうち、中身の変わる行（owner-runtime.ts:946・:949、display-vocab-root.test.ts の :48・:52・:55・:56・:72・:99）と、足した行より後になって行がずれるもの（A の owner-runtime.ts の :957 と本 AC の :956・:972・:984・:993、:947 の前に足したときは :947。試験の it の中で行を足したときは display-vocab-root.test.ts のそれより後の行）。B なら他の契約の FAIL は 0 本の見込み。check-contract は契約ごとに最初の FAIL で止まるので、FAIL の出た契約と行を全部書いて返す。この 4 契約のほかで FAIL が出たら止めて報告する",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-runtime.ts:956 «2561aa24c0618971»",
+          "reconstruction/src/runtime/owner-runtime.ts:972 «18402563d1940e18»",
+          "reconstruction/src/runtime/owner-runtime.ts:984 «c1120d5d6eef87ac»",
+          "reconstruction/src/runtime/owner-runtime.ts:993 «9d6fe6a72b6cba7e»",
+          "reconstruction/contracts/p4-display-vocab.json:459 «e142665d5bb8537d»",
+          "reconstruction/contracts/p4-quake-commentary-text.json:434 «6fc22a1a6356e427»"
+        ]
+      },
+      {
+        "id": "P4-DV3-AC04",
+        "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約の本文を編集しない。行の中で書き換え、行を足さない）: (1) p4-display-vocab-002.json: (a) AC03 の requirement（:227）の (2) の「表に無い種類は今の indexItem と同じく null で、索引に出ない」を「表は unit の種類を全部書き、VocabUnitKinds に足して表に書き忘れるとコンパイルが止まる（P4-DISPLAY-VOCAB-003）」に改める (b) P4-DV2-T02 の behavior（:300）の末尾に「公開の列は root ごとに分け、復元の後の最初の公開は B の列から読む（P4-DISPLAY-VOCAB-003）」を足す (c) meta.sha256 を取り直す (2) «» の付け直し: AC03 (4) の見込みの FAIL の行を配送の木の行に付け直し（reanchor-target.py）、P4-DISPLAY-VOCAB-002・P4-DISPLAY-VOCAB-001・P4-QUAKE-COMMENTARY-TEXT-001・本契約の meta.sha256 を取り直す。(1) で中身が変わる p4-display-vocab-002.json の :227・:300 を «» で引く行は本契約のこの AC の 2 本だけ（2092a5c9 の木で reconstruction/contracts と docs/specs と sequences.json を数えた）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-vocab-002.json:227 «4b399d1e8dc56f99»",
+          "reconstruction/contracts/p4-display-vocab-002.json:300 «dd0b4eca71c679f7»"
+        ]
+      },
+      {
+        "id": "P4-DV3-AC05",
+        "requirement": "最小実装・最小テスト・試験の隔離（AGENTS.md）: (1) 製品に足す仕組みは P4-DV3-D-INDEX-FORM=A の outside の 1 行だけ（無いと、VocabUnitKinds に足した種類を表に書き忘れてもコンパイルが止まらず、その種類が索引に出ない）。B なら足す仕組みは 0 (2) 試験は testMapping の 1 本（既存の P4-DV2-T02 の直し）だけ。直した試験が受入条件・契約境界・実不具合・corpus 履歴のどれに当たるかを成果物に 1 行で書く。既存の試験の期待を変える理由（共有の列では B の公開の欠けを見逃す）も書く (3) 試験は XDG_CONFIG_HOME を一時の置き場へ向け、保存は memory に置き、作者の設定と disk に触れない (4) コメントは「なぜ」と根拠の ID を日本語で書き、行番号を書かない",
+        "evidenceRefs": [
+          "AGENTS.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-DV3-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-DV3-AC02"
+        ],
+        "behavior": "実際の不具合の再発防止（ヘルツ総合レビュー thread 01a2536c の P3、P4-DV2-T02 の直し）。display-vocab-root.test.ts の P4-DV2-T02 の it で、公開の列を root A と root B で分け、B の起動の直後に B の列の最初の公開の flood の activeCount が 1、B の起動の後の期待と最後の公開は B の列の末尾を読む。B の起動から取り直しの採用までの公開を捨てる写しで落ちる（直す前の試験はその写しでも通る）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型検査と dist の生成（vitest より先）。P4-DV3-AC01 の網羅はここで効く"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "試験を含めた型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "XDG_CONFIG_HOME=$(mktemp -d) ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "reconstruction の試験の全件"
+      },
+      {
+        "command": "XDG_CONFIG_HOME=$(mktemp -d) ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "P4-DV2-T02 は harness の保存先と公開の列を持つので順序を変えても緑"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequences の検査（本契約は変えない）。sequenceIds の O09 は P4-DISPLAY-VOCAB-001・002 と同じ参照で、本契約に O09 を流す試験は無い"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。実装の後は AC03 (4) の見込みの FAIL がありうる。FAIL の出た契約と行を書いて返す（付け直さない）。AC03 (4) の 4 契約のほかで FAIL が出たら止めて報告する"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowed_paths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: decisionBranches の ruling を読む。どれかが「未確定」のままなら着手せず blocked で返す（発注前点検で統合担当が確定する）",
+      "git diff --stat で owner-runtime.ts の行の増減が P4-DV3-D-INDEX-FORM の案どおり（A は +1、B は 0）であること",
+      "P4-DV3-AC01 (6): 型の写しに種類を 1 つ足したとき、直した表がその unit の行で止まり、直す前の表は通ることを、当てた変更と tsc の出力で書く（写しは commit しない）",
+      "P4-DV3-AC02 (5): B の公開を捨てる写しで、直す前の試験が通り、直した試験が落ちることを、当てた変更と結果で書く（写しは commit しない）",
+      "足した仕組みごとに「無いと何が壊れるか」を 1 行（AC05 (1)）",
+      "直した試験の対応を 1 行（P4-DV3-T01 は実不具合）と、既存の試験の期待を変える理由"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-DV3-BRANCHES",
+        "owner": "integrator",
+        "blocks": [
+          "P4-DV3-AC01",
+          "P4-DV3-AC03",
+          "P4-DV3-AC05"
+        ],
+        "resolveBy": "発注前点検（baseOid を割り当てる前）",
+        "requiredEvidence": [
+          "P4-DV3-D-FORM と P4-DV3-D-INDEX-FORM の確定と ruling の記入（どちらも統合担当の起草案。作者の分岐は 0 本）",
+          "INDEX-FORM の案に合わせて allowedPaths・AC03 (4) の見込みの FAIL・AC05 (1) を確定し、使わない案の字を外す"
+        ]
+      }
+    ]
+  }
+}
