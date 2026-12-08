@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "8add740fa9887e190c9e02a9b3c5efdc167b1813c610bf5a56db90a7bff35883",
+    "sha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -2972,7 +2972,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:2763 «c7aa1eb5711e93c1»",
             "L1: reconstruction/contracts/p3-seismic-unit.json:257 «6a870f9ac1d4615f» Q-ENUM identity",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:113 «f73e9d93f6b1bc06» P3-C7-VALUE-UNKNOWN=A",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:113 «dca6b6b76bba6df3» P3-C7-VALUE-UNKNOWN=A",
             "L1: reconstruction/contracts/p3-seismic-unit.json:297 «85cb4ac88a542123» I-U-Q.intensityScale",
             "L1: reconstruction/contracts/p3-seismic-unit.json:183 «883ae140fb2d61ff» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-seismic-unit.json:221 «76d82ded54e3861b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -14907,7 +14907,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:2763 «c7aa1eb5711e93c1»",
         "L1: reconstruction/contracts/p3-seismic-unit.json:257 «6a870f9ac1d4615f» Q-ENUM identity",
-        "L1: reconstruction/contracts/p3-seismic-unit.json:113 «f73e9d93f6b1bc06» P3-C7-VALUE-UNKNOWN=A",
+        "L1: reconstruction/contracts/p3-seismic-unit.json:113 «dca6b6b76bba6df3» P3-C7-VALUE-UNKNOWN=A",
         "L1: reconstruction/contracts/p3-seismic-unit.json:297 «85cb4ac88a542123» I-U-Q.intensityScale",
         "L1: reconstruction/contracts/p3-seismic-unit.json:183 «883ae140fb2d61ff» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-seismic-unit.json:221 «76d82ded54e3861b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
