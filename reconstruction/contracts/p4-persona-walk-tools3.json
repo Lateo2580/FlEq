@@ -26,7 +26,7 @@
         "id": "P4-PWT3-D-PAGE",
         "kind": "作者",
         "question": "新しい画面がページを送るとき、演じ手にどのページを渡すか",
-        "priorRuling": "計画の P4-PLAN-D-WALK-SCREEN の裁定 A の原文: 「新しい描画の関数を capture の時点で呼び、返った行を場面に持たせる。…同じ snapshot・scene・ページで、演じ手用の行と製品が出す行を照合する。評価者用の内部の事実は今の別の出力のまま」「演じ手は製品が出す行だけを見る。ページの外・要約・隠れた行を『製品が出す行』に混ぜない」（p4-order-plan.md:613、作者裁定 2026-11-19 20:4x）。本分岐は『ページの外』の読みを決める",
+        "priorRuling": "計画の P4-PLAN-D-WALK-SCREEN の A の字（統合担当が書いた選択肢の字で、作者はこの A を選んだ。作者の字ではない）: 「新しい描画の関数を capture の時点で呼び、返った行を場面に持たせる。…同じ snapshot・scene・ページで、演じ手用の行と製品が出す行を照合する。評価者用の内部の事実は今の別の出力のまま」「演じ手は製品が出す行だけを見る。ページの外・要約・隠れた行を『製品が出す行』に混ぜない」（p4-order-plan.md:613、作者裁定 2026-11-19 20:4x〔日時のみ記録、字は統合担当の要約〕）。本分岐は『ページの外』の読みを決める",
         "scene": "新しいディスプレイは、カードと今日の地震の行をページで送る（計画 §5.3 の K、D-ROTATION）。14:05 の場面で、その瞬間のページだけを渡すか、ページ送りの 1 巡を渡すかで、演じ手が読める行が変わる",
         "A": "場面の時刻から 1 巡分のページを、ページごとに分けて渡す（各ページに『n ページ目、m 秒』を添える）。どのページにも載らない行は渡さない",
         "B": "場面の時刻にちょうど出ているページだけを渡す",
@@ -85,9 +85,9 @@
         "provisional": "A",
         "status": "未決",
         "blocks": "発注 3 の発注前点検（baseOid の割当の前に決める）",
-        "ifNotChosen": "B の場面: 発注 3 は計画 §3.1 の Wave 5（p4-order-plan.md:195）から Wave 6 の T0（:196）の後へ移り、発注 4 の直前まで演じ手の画面は screenOf の写しのまま。p4-order-plan.md:613 の作者裁定 P4-PLAN-D-WALK-SCREEN=A の字『行を取る仕組み（X0）は E0 発注 1・C0 発注 1 の後に先に作り』と順が合わなくなる。T0（P4-TSUNAMI-DISPLAY-001）の契約はまだ無い（HEAD 272c6374 に file が無い）ので、003 の字は T0 の起草まで書けない",
+        "ifNotChosen": "B の場面: 発注 3 は計画 §3.1 の Wave 5（p4-order-plan.md:195）から Wave 6 の T0（:196）の後へ移り、発注 4 の直前まで演じ手の画面は screenOf の写しのまま。p4-order-plan.md:613 の P4-PLAN-D-WALK-SCREEN の A の字（統合担当が書いた選択肢の字で、作者はこの A を選んだ）『行を取る仕組み（X0）は E0 発注 1・C0 発注 1 の後に先に作り』と順が合わなくなる。T0（P4-TSUNAMI-DISPLAY-001）の契約はまだ無い（HEAD 272c6374 に file が無い）ので、003 の字は T0 の起草まで書けない",
         "reason": "事実（HEAD 272c6374 で行を開いた、evidenceRefs は AC01）: (1) screenFrame（frame.ts の export）は ShellFrameInput を受け（p4-display-shell.types.ts:77）、その state は ShellClientState で、snapshot は DisplayWireSnapshot か null（:64）。r2 までの 003 の AC01 (1)・publicFunctions は旧の DisplaySnapshot（p2-snapshot-sse.types.ts）を渡すと書いていた (2) runner.ts:392 は display に publish だけを渡し、:372 の lastSnapshot と :810 の capture は DisplaySnapshot (3) publishWire は composition-root.ts:143 の display の任意の口。projectDisplayWire は publishWire の有無に依らず :986 で毎回呼ばれ、:992 で結果が publishWire に渡る。harnessedRoot は send・units・notificationCalls の外の options を ...rest で root に渡す（owner-harness.ts:77・:107）ので、harness を変えずに runner.ts だけで受けられる (4) Q-PWT3-B0-TOOLS は読み先の移し替えを T0 の担当にしたが、発注 3 は Wave 5、T0 は Wave 6。影響 A: 発注と契約の順は変わらない（発注 3 は Wave 5、発注 4 は Wave 7）。発注 3 の runner.ts の変更が :630 より後ろに加えて :372・:392・:483 の行の中と末尾の import に広がる。行を足さずに行の中で書けば、他の契約の runner.ts の «» は 0 件のまま（:372・:392・:483 を引く «» は無く、:390・:420 の字は変わらない）。formal の run の重さは変わらない（射影は今も毎回走り、publishWire は結果の参照を受けるだけ）。T0 に残るのは評価者の facts・fullScreen と旧の publish の読み先で、T0 の起草で publishWire の受けを消さないことを書く（Q-PWT3-B0-TOOLS の remaining）。閉じた Q-PWT3-DRAFT-R0 (3) の『発注 3 は :640 より後ろだけ』は r0 の時点の記録として残す。影響 B: ifNotChosen のとおり、作者裁定の順の字に触れるので統合担当だけでは決められない。provisional は、003 の字と screenFrame の型、計画の順の字のどちらとも食い違いを残さない A (5) 公開の点（2026-12-08 の束 1 の総合レビュー、ヘルツ thread 01a25331 の P2）: http-sse.ts の publishWire は通常の版を最大 1,000 ms 保留するので、受けた最後の版は製品が一度も出さない版になりうる。A で publishWire と flushWire を受ける実装の形（runner.ts に関数の export を足して T02 から直に呼ぶかを含む。足すなら publicFunctions と allowedPaths にも書く）は発注前点検で決める。runner.ts の display の publishWire の中で setTimeout を置くと、runner の collectTimers がそれを拾い、moveTo がその時刻でも settle するので、formal の run で settle する時刻が増え、結果が変わりうる（:372・:392 は formal の run も通る）。timer を置かずに、受けた版・urgent・最初の保留の時刻を覚えておき、capture の時刻で AC01 (1) の規則を当てる形が候補",
-        "ruling": "起草案（統合担当）。発注前点検で確定する。B を採るなら作者裁定 P4-PLAN-D-WALK-SCREEN=A の順の字に触れるので、作者に聞く"
+        "ruling": "起草案（統合担当）。発注前点検で確定する。B を採るなら作者が選んだ P4-PLAN-D-WALK-SCREEN の A の順の字に触れるので、作者に聞く"
       }
     ],
     "questionResolutions": [

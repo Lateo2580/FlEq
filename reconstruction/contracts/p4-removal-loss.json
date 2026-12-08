@@ -409,7 +409,7 @@
       },
       {
         "id": "P4-RL-AC09",
-        "requirement": "計算量と保存（表 §5、AGENTS.md の受信経路の計算量）: (1) 受信 1 回で、理由の付与は変化の数に比例し、府県の行の規則は作り直す府県の数に比例する。候補の Map は shadow の差分の数に比例し、AC03 (5) の府県の行の原因の集めは shadow の step ごとに作り直す府県の数に比例する。U-W の departed は、作り直す府県を集める走査（weather-current-unit.ts:769〜:771、current が変わった報の before・after の府県を 1 回ずつ見る）の中で、報の before と after の府県ごとの行の数（cellsOf の cache から読む、AC02 (2)）を比べ、正から 0 になった府県の行の差分に原因を足すだけで、変わった報の府県の数の和に比例する。復元版の抑止（AC04 (4)）は差分ごとにキーで 1 回引く。全件×全件にしない。件数の運びは unit ごとに最大 9 行。wire の一覧の追加は 1 件 O(1)。全件×全件の走査、state・intent・view の全体の直列化をしない (2) unit の payload と codec と schemaVersion は変えない。envelope の losses の閉集合に U-F の 1 語が増えるだけで、LOSS_TALLY_MAX_BYTES と envelope の予約は変わらず（AC05 (4)）、版の移行は作らない（新築の開発の保存は P5 の前は初期化してよい、p3-order-plan.md の 2026-10-20 作者裁定） (3) 変える要が出たら止めて報告する",
+        "requirement": "計算量と保存（表 §5、AGENTS.md の受信経路の計算量）: (1) 受信 1 回で、理由の付与は変化の数に比例し、府県の行の規則は作り直す府県の数に比例する。候補の Map は shadow の差分の数に比例し、AC03 (5) の府県の行の原因の集めは shadow の step ごとに作り直す府県の数に比例する。U-W の departed は、作り直す府県を集める走査（weather-current-unit.ts:769〜:771、current が変わった報の before・after の府県を 1 回ずつ見る）の中で、報の before と after の府県ごとの行の数（cellsOf の cache から読む、AC02 (2)）を比べ、正から 0 になった府県の行の差分に原因を足すだけで、変わった報の府県の数の和に比例する。復元版の抑止（AC04 (4)）は差分ごとにキーで 1 回引く。全件×全件にしない。件数の運びは unit ごとに最大 9 行。wire の一覧の追加は 1 件 O(1)。全件×全件の走査、state・intent・view の全体の直列化をしない (2) unit の payload と codec と schemaVersion は変えない。envelope の losses の閉集合に U-F の 1 語が増えるだけで、LOSS_TALLY_MAX_BYTES と envelope の予約は変わらず（AC05 (4)）、版の移行は作らない（新築の開発の保存は P5 の前は初期化してよい、p3-order-plan.md の 2026-10-20 作者裁定〔日時のみ記録、字は統合担当の要約〕） (3) 変える要が出たら止めて報告する",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md:498 «1aac26053468e4aa»",
           "AGENTS.md"
