@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "152ba7fb4d12aa22fb750a4b1e3fa90906571abf",
-    "sha256": "4f18deefd3e8f0c93c577d515dccce1e7ab8b2c2c0542e6091d320a74a793c4b",
+    "sha256": "a2250e28cb95b500bef53e27a3c95ffa60e75881bf98264524f9b7312378391b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "sequencesSha256": "4d1165dbd683dbb5ad39095c22e47523c39028caa2f635f3aaf97a2be4305609",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {

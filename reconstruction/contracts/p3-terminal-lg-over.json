@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "9a4897dc3d13efb3eb79d455d803deaeb1587b3e2e97301eb03a82222284da23",
+    "sha256": "486d297abd2238a4e682863b4306482bccd9e480c5a969dec21015dd54d7f548",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "sequencesSha256": "4d1165dbd683dbb5ad39095c22e47523c39028caa2f635f3aaf97a2be4305609",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -105,7 +105,7 @@
       "From が無く To だけ over の予測震度（下調べの問い 2）",
       "EEW ログは今のまま（eew-log.ts:141〜:142・:148 は ForecastLgInt の From だけを書くので、To が over でも「最大予測長周期階級: 1」。P3-TO-AC15 の互換の書式）",
       "長周期階級の字の色（lgRole は LG_ROLES の 0〜4 の字ちょうどだけを引くので、「1程度以上」は今の「1〜over」「1〜2」と同じく役目なし。予測震度の intensityRole は先頭の段で「5弱程度以上」に色を付ける。揃えるかは本契約で決めない）",
-      "spec の改訂（cli-terminal-output.md に To=over の長周期の字は 0 件。字は裁定 C で決まった。配送で 1 行足すかを統合担当が決める）"
+      "spec の改訂（cli-terminal-output.md に To=over の長周期の字は 0 件。字は裁定 C で決まった。配送で 1 行足すかを統合担当が決める。作者の裁定〔2026-12-08、ご主人「不在の種類は21時半頃までCです。DC2はA,段2の3本はB,apiKeyはAでお願いします。」で、帯の問いの B（今夜 main まで入れ、LG-OVER の spec は To が over の行を足さない側で進める）を選んだ〕により、cli-terminal-output.md には足さない）"
     ],
     "acceptanceChecks": [
       {
