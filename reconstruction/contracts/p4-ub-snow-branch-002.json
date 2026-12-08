@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "7cc266c31d74babf9cc463fc2321fab2364a039db7faa3d5eba7454d4ef304d1",
+    "sha256": "91bf4ded9034f8d77a3f196b158a4c66372aec2e0474e2c5660a421a15837e8e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -306,7 +306,7 @@
           "reconstruction/src/units/briefing/briefing-unit.ts:563 «ce464ba89c900997»",
           "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
-          "reconstruction/contracts/p3-briefing-unit.json:403 «a035cf42d33fff2b»"
+          "reconstruction/contracts/p3-briefing-unit.json:403 «b92da2a6bc032957»"
         ]
       },
       {
@@ -333,7 +333,7 @@
           "reconstruction/src/units/briefing/briefing-unit.ts:486 «3917287e7e7d1fa4»",
           "reconstruction/contracts/p3-briefing-unit.json:113 «62ef2d2a24d12b5f»",
           "reconstruction/contracts/p3-briefing-unit.json:116 «066db27dcfbdece1»",
-          "reconstruction/contracts/p3-briefing-unit.json:403 «a035cf42d33fff2b»",
+          "reconstruction/contracts/p3-briefing-unit.json:403 «b92da2a6bc032957»",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
           "reconstruction/src/units/briefing/briefing-unit.ts:183 «3f25b0326b7cdb76»",
           "reconstruction/src/units/briefing/briefing-unit.ts:489 «1320300bdc07ca6c»",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f219134a012165f26ceb71584a11a15146acb608",
-    "sha256": "3b73c9ceeea1d23a441139f4c9b7b1abcee421b0aa08882c5903e18d62252683",
+    "sha256": "766247fd5dcbd20ab4d386767a7154486a3ffe47c6c4f96e8f9a2bdea103ac9c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -136,7 +136,7 @@
       },
       {
         "id": "P3-C12-CAPACITY",
-        "A": "subjectは三区分合算で256（P3-C12-BOUNDS=A、作者裁定）。記録の無いsubjectの報で257件目になるとき、入力の前の配列から1件を退去して受け、診断briefingCapacityEvicted（count）を返す。退去の適格性は順位より前にoperationで決める（P3-C12-EVICT-OPERATION、D-OPERATION=A）: 受ける報がnormalなら、(1) retainUntilを過ぎた記録（受けた入力の根拠が verified のときだけ、P3-EF-AC03） (2) 記憶（replaced・aliased・cancelled。expired と保留の印のある記録を含む） (3) training/testの生きた記録（active・held・released） (4) normalの生きた記録、の順に、それぞれsourceのReportDateTimeの古い順（同じならsubjectの辞書順）。受ける報がtraining/testなら、候補はtraining/testの記録だけで（同じ(1)〜(3)の順）、normalの記録はどの段でも（retainUntilを過ぎた記録も、D-PAST-RETENTION=A）候補にしない。候補が無ければ受けた記録自身を退去する（自身の退去: changed/revisionOnly・currentEstablished null・acceptedのsubjectsは空、currentsの参照と保存世代を変えず、通知を作らない。P3-C12-EVICT-OPERATION）。退去の後に保証しないものはP3-C12-EVICT-AFTER。遅着の報（P3-C12-TTL.lateRule）は退去を起こさない。capacityExceededを返さない",
+        "A": "subjectは三区分合算で256（P3-C12-BOUNDS=A、作者裁定）。記録の無いsubjectの報で257件目になるとき、入力の前の配列から1件を退去して受け、診断briefingCapacityEvicted（count）を返す。退去の適格性は順位より前にoperationで決める（P3-C12-EVICT-OPERATION、D-OPERATION=A）: 受ける報がnormalなら、(1) retainUntilを過ぎた記録（受けた入力の根拠が verified のときだけ、P3-EF-AC03） (2) 記憶（replaced・aliased・cancelled。expired と保留の印のある記録を含む）（見えている対応報のある aliased の VPOA50 は、その対応報の直前。2026-12-09 に P4-UB-EVICT-ORDER-001 で改めた） (3) training/testの生きた記録（active・held・released） (4) normalの生きた記録、の順に、それぞれsourceのReportDateTimeの古い順（同じならsubjectの辞書順）。受ける報がtraining/testなら、候補はtraining/testの記録だけで（同じ(1)〜(3)の順）、normalの記録はどの段でも（retainUntilを過ぎた記録も、D-PAST-RETENTION=A）候補にしない。候補が無ければ受けた記録自身を退去する（自身の退去: changed/revisionOnly・currentEstablished null・acceptedのsubjectsは空、currentsの参照と保存世代を変えず、通知を作らない。P3-C12-EVICT-OPERATION）。退去の後に保証しないものはP3-C12-EVICT-AFTER。遅着の報（P3-C12-TTL.lateRule）は退去を起こさない。capacityExceededを返さない",
         "B": "新しいsubjectをcapacityExceededで拒否する",
         "recommended": "A",
         "provisional": "A",
@@ -393,14 +393,14 @@
         "id": "P3-C12-EVICT-OPERATION",
         "status": "frozen（D-OPERATION=A・D-PAST-RETENTION=A・D-SELF-OUTCOMEの帰結。K4のQ-OPCAP-C12とK4NのQ-OPCAP-N-OTHERSがC12の再開条件へ送った分）",
         "source": "reconstruction/contracts/p3-operation-capacity.json:252 «cf785260c7cec6af»（P3-OPCAP-AC01）・reconstruction/contracts/p3-operation-capacity.json:280 «d7c72753c45da2f2»（AC02）・reconstruction/contracts/p3-operation-capacity.json:63 «14d7db45ca6d6887»（Q-OPCAP-C12）、reconstruction/contracts/p3-operation-capacity-n.json:162 «163af11f4c23d44e»（K4NのAC01）・reconstruction/contracts/p3-operation-capacity-n.json:181 «be761ef1cfeb2333»（AC02）",
-        "rule": "(1) 退去の適格性は順位より前にoperationで決める。受ける報がtraining/testなら、normalの記録はactive・held・released・記憶（replaced・aliased・cancelled）のどれも、retainUntilを過ぎた記録も退去の候補にしない（D-PAST-RETENTION=A。製品の経路はownerが受信の前に期限を回収する、reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»）。候補はtraining/testの記録だけで、その中の順は(1)retainUntilを過ぎた記録 (2)記憶 (3)生きた記録、それぞれsourceのReportDateTimeの古い順（同じならsubjectの辞書順）。受ける報がnormalのときの順とnormalどうしの退去はP3-C12-CAPACITYのまま (2) 候補が無ければ受けた記録自身を退去する（自身の退去）: decisionはchanged/revisionOnly・currentEstablished null、outcomeは[{accepted, revisionOnly, subjects: []}]、診断briefingCapacityEvicted（count 1）、currentsの参照と保存世代を変えず、通知を作らない (3) 自身の退去はtraining/testの記録が0件のときだけ起き（候補はtraining/testの全記録）、置換・alias・対応報の取消は同じoperationの記録にしか効かないので、他のsubjectへの作用は起きえない (4) 自身を退去した取消は、そのsubjectのpendingを全部supersededにし（P3-C12-REPLACEMENT）、intentsが変わったときだけ保存世代を進める（U-L・U-Rと同じ、reconstruction/src/units/flood/flood-unit.ts:359 «1b80cb1e17fb6e55»） (5) 退去は記録の無いsubjectの報だけで起き、入力の前の配列から1件を決め、作用（置換・alias・対応報の取消）は残った記録に当てる。遅着の報（P3-C12-TTL.lateRule）は退去を起こさない（K3のP3-FINAL-AC01の時間の軸）",
+        "rule": "(1) 退去の適格性は順位より前にoperationで決める。受ける報がtraining/testなら、normalの記録はactive・held・released・記憶（replaced・aliased・cancelled）のどれも、retainUntilを過ぎた記録も退去の候補にしない（D-PAST-RETENTION=A。製品の経路はownerが受信の前に期限を回収する、reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»）。候補はtraining/testの記録だけで、その中の順は(1)retainUntilを過ぎた記録 (2)記憶（見えている対応報のある aliased の VPOA50 は、その対応報の直前。2026-12-09 に P4-UB-EVICT-ORDER-001 で改めた） (3)生きた記録、それぞれsourceのReportDateTimeの古い順（同じならsubjectの辞書順）。受ける報がnormalのときの順とnormalどうしの退去はP3-C12-CAPACITYのまま (2) 候補が無ければ受けた記録自身を退去する（自身の退去）: decisionはchanged/revisionOnly・currentEstablished null、outcomeは[{accepted, revisionOnly, subjects: []}]、診断briefingCapacityEvicted（count 1）、currentsの参照と保存世代を変えず、通知を作らない (3) 自身の退去はtraining/testの記録が0件のときだけ起き（候補はtraining/testの全記録）、置換・alias・対応報の取消は同じoperationの記録にしか効かないので、他のsubjectへの作用は起きえない (4) 自身を退去した取消は、そのsubjectのpendingを全部supersededにし（P3-C12-REPLACEMENT）、intentsが変わったときだけ保存世代を進める（U-L・U-Rと同じ、reconstruction/src/units/flood/flood-unit.ts:359 «1b80cb1e17fb6e55»） (5) 退去は記録の無いsubjectの報だけで起き、入力の前の配列から1件を決め、作用（置換・alias・対応報の取消）は残った記録に当てる。遅着の報（P3-C12-TTL.lateRule）は退去を起こさない（K3のP3-FINAL-AC01の時間の軸）",
         "reason": "training/testの流量で実災害の受理の判断を変えない（D-OPERATION=A）。起草の(1)(2)は受ける報によらずnormalの期限切れ・記憶を退去し、K4前のV/L/Rと同じ形だった（監査F04の型: 訓練の報がnormalの取消の記憶を追い出し、取消より古い報が戻る）。U-Rの形（reconstruction/src/units/flood/flood-unit.ts:126 «574dec335c81ab45»・reconstruction/src/units/flood/flood-unit.ts:130 «cafff1643f57f709»）を写す"
       },
       {
         "id": "P3-C12-EVICT-AFTER",
         "status": "frozen（D-HORIZON=Aの保証範囲をU-Bへ当てる。(b)〜(d)はP3-C12-EVICT-PROTECT=A（2026-10-10夜の作者裁定）で保証外のまま確定）",
         "source": "reconstruction/contracts/p3-lifetime-and-eew-gate.json:364 «9f26f5f6416a0791»（P3-LIFE-AC07(3): 期限GC・normalどうしの容量退去・非永続の再起動の後は保証外）、reconstruction/contracts/p3-lifetime-and-eew-gate.json:29 «431e62dbf868de00»（D-HORIZON=A）",
-        "rule": "容量の退去（P3-C12-CAPACITY）で消えた記録が持っていた判断の材料は、退去の後は保証しない: (a) 取消・置換・aliasの記憶を退去した後に届く、その記憶より古い版の報は、自分のretainUntilの内側なら新しい記録として採られ通知されうる (b) 発生の記録を退去した後は、その区域の予測を除く根拠が無くなり、後から届く予測は区域を除かれない（P3-C12-REPLACE=Bのwatermarkは発生の記録そのもの） (c) 対応報（K系列のVPBS50）を退去した後も、aliasedのVPOA50は続報か対応報の取消が来るまでaliasedのまま見えない (d) aliasedのVPOA50を退去した後は、対応報の取消で記録雨を見える形に戻せない（P3-C12-COUNTERPART-CANCEL=B） (e) 退去した記録のpendingは撤回しない（V/L/R/Nと同じ。pendingは最長180秒で期限が来る） (f) 自身を退去したtraining/testの報は記録もwatermarkも残さず、同じ報は届くたびにchanged/revisionOnlyになる（K4の残存リスク(3)と同じ）。どれも256件が全部retainUntilの内側で埋まったときだけ起きる（実配信の日ごとの同時の最大は4 subject）。operationによる退去の禁止（P3-C12-EVICT-OPERATION）とは別の条文で、training/testの受理はそもそもnormalの材料を消さない"
+        "rule": "容量の退去（P3-C12-CAPACITY）で消えた記録が持っていた判断の材料は、退去の後は保証しない: (a) 取消・置換・aliasの記憶を退去した後に届く、その記憶より古い版の報は、自分のretainUntilの内側なら新しい記録として採られ通知されうる (b) 発生の記録を退去した後は、その区域の予測を除く根拠が無くなり、後から届く予測は区域を除かれない（P3-C12-REPLACE=Bのwatermarkは発生の記録そのもの） (c) 対応報（K系列のVPBS50）を退去した後も、aliasedのVPOA50は続報か対応報の取消が来るまでaliasedのまま見えない (d) aliasedのVPOA50を退去した後は、対応報の取消で記録雨を見える形に戻せない（P3-C12-COUNTERPART-CANCEL=B）（見えている対応報のある aliased は対応報の直前まで退去しないので、(d) は対応報の番が来たときか、見えている対応報が無いときに起きる。P4-UB-EVICT-ORDER-001） (e) 退去した記録のpendingは撤回しない（V/L/R/Nと同じ。pendingは最長180秒で期限が来る） (f) 自身を退去したtraining/testの報は記録もwatermarkも残さず、同じ報は届くたびにchanged/revisionOnlyになる（K4の残存リスク(3)と同じ）。どれも256件が全部retainUntilの内側で埋まったときだけ起きる（実配信の日ごとの同時の最大は4 subject）。operationによる退去の禁止（P3-C12-EVICT-OPERATION）とは別の条文で、training/testの受理はそもそもnormalの材料を消さない"
       },
       {
         "id": "P3-C12-TRUNCATED-EVIDENCE",
@@ -444,7 +444,7 @@
           "(7) 2時間の記録が期限で消えたあと1時間の窓の内に届く、それより古い予測だけの報（3時間）は採られうる（期限の後に記憶を残さないため、P3-C12-PARAMETERS.lifetime）",
           "(8) 件数の上限256件で取消・置換・対応の記憶を追い出したあとは、その記憶より古い報が新しい記録として採られ、通知されうる（P3-C12-EVICT-AFTER(a)）",
           "(9) 件数の上限で発生の記録を追い出すと、後から届く同じ区域の予測は消されない（P3-C12-EVICT-AFTER(b)）",
-          "(10) 件数の上限で記録雨のVPBS50を追い出すと、隠れていたVPOA50は続報か取消が来るまで見えない。隠れたVPOA50を追い出すと、VPBS50が取り消されても記録雨を表示に戻せない（P3-C12-EVICT-AFTER(c)(d)、P3-C12-EVICT-PROTECT=A）",
+          "(10) 件数の上限で記録雨のVPBS50を追い出すと、隠れていたVPOA50は続報か取消が来るまで見えない。隠れたVPOA50を追い出すと、VPBS50が取り消されても記録雨を表示に戻せない（P3-C12-EVICT-AFTER(c)(d)、P3-C12-EVICT-PROTECT=A）（2026-12-09 から、隠れた VPOA50 は見えている VPBS50 の直前まで追い出さない。P4-UB-EVICT-ORDER-001）",
           "(11) 件数の上限で追い出した記録の、まだ届けていない通知は取り消さない（最長180秒で消える。P3-C12-EVICT-AFTER(e)）",
           "(12) 本番の記録で256件が埋まると、訓練・試験の報は記録も表示もされない。同じ訓練報は届くたびに受け直す（重複扱いにならない。P3-C12-EVICT-OPERATION、P3-C12-EVICT-AFTER(f)）",
           "(13) 未来の時刻を持つ報は拒否せず、その系列の後から届く本当の報を「古い報」として捨て、寿命の分だけ枠を占める（U-Fと同じ、P3-C12-PARAMETERS.lifetime）",
