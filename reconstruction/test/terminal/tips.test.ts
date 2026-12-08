@@ -21,8 +21,7 @@ describe("P4-UW3-T01 command の tips の語（P4-USER-WORDS-003 AC01）", () =>
   // P4-UW3-T01 regression (AC01): 実不具合の再発防止。作者の裁定（3-1 の語の表、P4-UW3-D-WORDING=B・P4-UW3-D-SUMMARY-TIP=B）と食い違った字が残っていた。
   it("status・retry・summary on の tip が 3-1 の語で、再接続・ソケットの語が残らない", () => {
     const tips = TIP_CATEGORIES.filter((category) => ["commands-basic", "commands-advanced"].includes(category.id)).flatMap((category) => category.tips);
-    const startsWith = (head: string) => tips.filter((tip) => tip.startsWith(head));
-    expect([tips.filter((tip) => /再接続|ソケット/.test(tip)), startsWith("Tip: status で"), startsWith("Tip: retry は"), startsWith("Tip: summary on で")]).toEqual([
+    expect([tips.filter((tip) => /再接続|ソケット/.test(tip)), ...["Tip: status で", "Tip: retry は", "Tip: summary on で"].map((head) => tips.filter((tip) => tip.startsWith(head)))]).toEqual([
       [],
       ["Tip: status で接続状態や socketId、繋ぎ直しの試行回数を確認できます。"],
       ["Tip: retry は切断中に手動で繋ぎ直しを試す時に使えます。"],
