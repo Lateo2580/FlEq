@@ -323,11 +323,19 @@ const dataFrame = ({ id, headType, xml, status }: Telegram) => JSON.stringify({ 
   encoding: "utf-8", compression: null, head: { type: headType, author: element(control(xml), "EditorialOffice"), time: new Date(reportTime(xml)).toISOString(),
     test: status !== "通常", xml: true }, xmlReport: { control: { status } }, body: xml });
 // 実の時計で打ち切る待ち（end は performance.now() の時刻）。偽の timer の下で進むのは実の I/O と owner の返信だけなので、setImmediate（偽にしない）で回す。
-async function realUntil(condition: () => boolean, end: number): Promise<void> {
+async function realUntil(condition: () => boolean, end: number, message = "E6: the host did not reach the condition in real time"): Promise<void> {
   while (!condition()) {
-    if (performance.now() > end) throw new Error("E6: the host did not reach the condition in real time");
+    if (performance.now() > end) throw new Error(message);
     await new Promise((done) => setImmediate(done));
   }
+}
+// promise を実の時計で打ち切って待つ（偽の timer は進めない）。期限なら message で落ち、promise は保留のまま残る。
+async function realAwait<T>(promise: Promise<T>, end: number, message: string): Promise<T> {
+  const outcome: { value?: Readonly<{ value: T }> | Readonly<{ error: unknown }> } = {};
+  promise.then((value) => { outcome.value = { value }; }, (error: unknown) => { outcome.value = { error }; });
+  await realUntil(() => outcome.value !== undefined, end, message);
+  if (outcome.value === undefined || "error" in outcome.value) throw outcome.value?.error;
+  return outcome.value.value;
 }
 // owner の返信が全部反映された（mailbox に残りが無く、どの owner にも答えの無い要求が無い、composition-root.ts の OwnerMonitor の sent）。
 // sent は取り直しと書込み権の要求を載せない（composition-root.ts の slotOf）ので、取り直しの返信の待ちと出ている権も空であることを見る。
@@ -342,10 +350,12 @@ const E6_TIMEOUT_MS = 33_000;
 // 返すのは、最後の frame の後の tick の期限の要求への返信を待った後に、composition root が射影した最後の projected の snapshot とその入力の 1 組。
 async function runE6(): Promise<Readonly<{ snapshot: DisplayWireSnapshot; input: DisplayWireInput }>> {
   const START = Date.parse("2026-09-07T13:00:00+09:00"), STEP = 100, restoreMs = START - 1000;
-  // 実時間の期限は it の timeout の内側に取る（失敗のときも vitest より先に打ち切り、停止と後始末を済ませてから返す）。
-  const began = performance.now(), end = began + E6_TIMEOUT_MS - 5_000, stopEnd = began + E6_TIMEOUT_MS - 3_000;
-  let failed: Readonly<{ error: unknown }> | null = null, stopFailed: Readonly<{ error: unknown }> | null = null;
+  // 実時間の期限は it の timeout の内側に取る（失敗のときも vitest より先に打ち切り、停止と後始末を済ませてから返す）。起動と流しは end、停止は stopEnd、
+  // 止まらなかった host の owner の終わりの待ちは ownersEnd まで（P4-DC2-AC06 (7) の timeout の内）。
+  const began = performance.now(), end = began + E6_TIMEOUT_MS - 5_000, stopEnd = began + E6_TIMEOUT_MS - 3_000, ownersEnd = began + E6_TIMEOUT_MS - 1_500;
+  let failed: Readonly<{ error: unknown }> | null = null;
   let wss: WebSocketServer | null = null, directory: string | null = null, host: Awaited<ReturnType<typeof startP2Host>> | null = null;
+  let starting: ReturnType<typeof startP2Host> | null = null;
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"], now: restoreMs });
   try {
     const clock = (): ClockReading => { const wallTimeMs = Date.now(); return { wallTimeMs, monotonicMs: wallTimeMs - restoreMs + 1_000 }; };
@@ -367,8 +377,10 @@ async function runE6(): Promise<Readonly<{ snapshot: DisplayWireSnapshot; input:
     if (address == null || typeof address === "string") throw new Error("E6: no port");
     dmdata.socketUrl = `ws://127.0.0.1:${address.port}/`;
     directory = await mkdtemp(join(tmpdir(), "fleq-e6-"));
-    const started = await startP2Host({ dmdata: { apiKey: "E6-KEY", appName: "fleq-e6", classifications: CLASSIFICATIONS, testMode: "including" },
+    // owner が復元に答えないときも it の timeout より先に起動の失敗として落とす。
+    starting = startP2Host({ dmdata: { apiKey: "E6-KEY", appName: "fleq-e6", classifications: CLASSIFICATIONS, testMode: "including" },
       stateDirectory: join(directory, "state"), diagnosticDirectory: join(directory, "diagnostics"), displayPort: null, clock, observe: null });
+    const started = await realAwait(starting, end, "E6: the host did not start in real time");
     host = started;
     const root = roots.root!;
     // 正常な start は接続を記録して mailbox に入れずに返る（host.ts の acceptStart）。購読の 5 区分が反映されたことで確かめる（P4-DC2-AC06 (4)(a)）。
@@ -403,22 +415,45 @@ async function runE6(): Promise<Readonly<{ snapshot: DisplayWireSnapshot; input:
     failed = { error };
     throw error;
   } finally {
-    try {
-      if (host != null) stopFailed = await stopHost(host, stopEnd);
-      if (wss != null) {
-        const server = wss;
+    // 後始末の段は 1 つが投げても残りを試み、各段のエラーを最後にまとめる。
+    const errors: unknown[] = [];
+    const attempt = async (run: () => unknown) => { try { await run(); } catch (error) { errors.push(error); } };
+    if (host != null) {
+      const running = host;
+      await attempt(async () => { const outcome = await stopHost(running, stopEnd); if (outcome != null) throw outcome.error; });
+    }
+    // 起動か停止が済まなかったときは、owner の thread の終わり（host.ts の endOwners、終了段の closeWorker と同じ terminate の promise）を待ってから
+    // 時計と保存先を放す。待てなければ放す前に失敗として残す。endOwners は期限を読まない。
+    const root = roots.root;
+    if (host == null ? starting != null : errors.length > 0) {
+      await attempt(() => {
+        const closeWorker = root?.["shutdownHooks"].closeWorker;
+        if (closeWorker == null) throw new Error("E6: the owner threads cannot be reached to end them");
+        return realAwait(closeWorker(Infinity), ownersEnd, "E6: the owner threads did not end in real time");
+      });
+    }
+    // 期限の後に返った起動中の host も止める（it は終わっているので、その結果を受ける先は無い）。
+    if (host == null && starting != null) void starting.then((late) => late.stop(), () => {}).catch(() => {});
+    if (wss != null) {
+      const server = wss;
+      await attempt(async () => {
         for (const ws of server.clients) ws.terminate();
         await new Promise((done) => server.close(done));
-      }
-    } finally {
-      vi.useRealTimers();
-      dmdata.handle = null;
-      dmdata.socketUrl = "";
-      roots.root = null;
-      if (directory != null) await rm(directory, { recursive: true, force: true });
+      });
     }
-    // 停止の拒否と期限切れも E6 の失敗にする。本体も落ちていたら両方を残す。
-    if (stopFailed != null) throw failed == null ? stopFailed.error : new AggregateError([failed.error, stopFailed.error], "E6: the run and the host stop both failed");
+    await attempt(() => vi.useRealTimers());
+    dmdata.handle = null;
+    dmdata.socketUrl = "";
+    roots.root = null;
+    if (directory != null) {
+      const made = directory;
+      await attempt(() => rm(made, { recursive: true, force: true }));
+    }
+    // 本体が落ちただけならそのエラーのまま返す。後始末も落ちたら、本体のエラーと並べて全部を残す（vitest は中のエラーを出さないので字にも並べる）。
+    if (errors.length > 0) {
+      const all = failed == null ? errors : [failed.error, ...errors];
+      throw all.length === 1 ? all[0] : new AggregateError(all, `E6: the run or its cleanup failed: ${all.map(String).join(" | ")}`);
+    }
   }
 }
 // 停止の待ちには偽の timer の race がある（host.ts の stop）ので、止まるまで時計を進める。止まれば null、拒否か期限切れはその error を返す。
