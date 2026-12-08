@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-  "sha256": "7098e87e0ce297e45c17d3d99a483fbe453291413b2a0d7556bc5b3fb7caf0ce",
+  "sha256": "7fe8a1334fe54b3233915ae73df6a4171d09e37e42c722c5e64ed598e4f4b403",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
   "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -362,7 +362,7 @@
    "desktop の通知の字（監査 §2 の 2-1〜2-5）: N0（P4-NOTICE-TEXT-SOUND-001）が字ごとに作者へ見せて直す",
    "情報ディスプレイ（chrome-eew）の字（監査 §3）と P4 のディスプレイの札の字（「取り直し中」「取り直せなかった」を含む）: 各カードの契約（状態の札は C2）。P4-UW-D-RECOVERY-WORDS",
    "--debug の行の字（output.ts の debug の行、format.ts の debug の notice）と npm run watch・replay の字: 開発者向けとして変えない（監査の「開発者向けとして外したもの」、P3-TRW-D-DEBUG と同じ線）",
-   "tips-data.ts（2,238 本の tip）・eew-log.ts のログの file の字・診断の jsonl・ブラウザでの見え方: 監査も本契約も見ていない",
+   "tips-data.ts（2,238 本の tip）・eew-log.ts のログの file の字・診断の jsonl・ブラウザでの見え方: 監査も本契約も見ていない【tips-data.ts の status・retry・summary の 3 本と repl.ts の retry の返事は P4-USER-WORDS-003 で直した】",
    "電文から来る字（見出し・本文・区域名・警報の名前・【訓練】・[訂正] など）: 変えない（作者 2026-11-07、気象庁の留意事項 §3）。TAB の置き換え（AC05）は空白の整形で値と意味を変えない",
    "U-M の分野名「地方の情報」、プロンプトの札「繋ぎ直し N 回目」（output.ts:477、P4-UW-D-PRIOR-CONN の reason）、設定の key の名前（apiKey・classifications・mute など）、settings.ts:218 の共通の型、commander の英語（P4-UW-D-COMMANDER=A の案）: 変えない",
    "計画 §6.1 の AC10 の 2 回目・3 回目の P4 の材料のうち W0 へ行く群: 帳簿の文言の行はディスプレイの「P4（文言・配置）」で端末・CLI の字の行は無いので、W0 が持つ群は無い（Q-UW-SCOPE、レビュー r0 の確かめ）",
