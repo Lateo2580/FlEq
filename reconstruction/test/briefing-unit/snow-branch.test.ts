@@ -286,7 +286,7 @@ describe("P4-UB-VPOA50-CANCEL-001 a VPOA50 stays hidden while any linked VPBS50 
       .toEqual(["aliased", "released", [KOA_WHOLE], ["desktop:cancel:cancelled", "sound:cancel:cancelled"]]);
   });
 
-  // contractBoundary: P4-UBV-T04 の後段（AC03 の対応報が active になる側、:476〜:480 の 2 候補）。
+  // contractBoundary: P4-UBV-T04 の後段（AC03 の対応報が active になる側、P4-UBV-D-ALIASES=A の 2 候補）。
   it("P4-UBV-T04 contractBoundary / AC03: a report that becomes active aliases both held VPOA50 candidates", () => {
     const oa = B.send(B.emptyState(), OA, undefined, t("17:09:01"));
     const koa = B.send(oa.state, OA, B.eventId(KJ), t("17:09:02"));
