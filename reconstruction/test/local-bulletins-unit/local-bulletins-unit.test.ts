@@ -1132,4 +1132,7 @@ it("P3-LTK-T01 acceptance / P3-LTK-AC01・AC02: the tornado key drops the traili
   const newer51 = send(first50.state, T51, compose(head(SEEN, "13:19", "14:30", "1"), control("2014-02-12T13:22:00+09:00")));
   expect([recordOf(newer51.state, KEY), controlAt(newer51.state), pendingOf(newer51.state, KEY).map((item) => item.transition)])
     .toMatchObject([{ effective: "active", sighted: true }, ms("2014-02-12T13:22:00+09:00"), ["updated", "updated"]]);
+  // 新書式の同じ題・同じ版の 51（Control/DateTime 13:19）は対として採られる（保存した題と末尾を除いた題を比べる実装では stale で落ちる）。
+  const pair51 = send(first50.state, T51, compose(head(WATCH, "13:19", "14:30", "1"), control("2014-02-12T13:19:00+09:00")));
+  expect(recordOf(pair51.state, KEY)).toMatchObject({ source: { family: "VPHW51" }, sighted: true });
 });
