@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "b8cf49d4c69551a5d869694b94640a58e712f8526d889cf395c420a3731a24e8",
+    "sha256": "ca294d2e5fbb45ae448c536c14c38771a6564ccfadcd99006458a38d8524e37c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -38,8 +38,8 @@
         "C": "府県予報区の名だけを鍵にする（新書式の「気象防災速報（…）」と旧書式の「竜巻注意情報」の両方を除く）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "統合担当の決め（2026-12-08、発注前点検）。推奨の A に確定。資料が決める末尾の 2 語だけを除き、旧書式の鍵と既存の試験・sequences の subject を今のまま残す（本分岐の reason）。Q-LTK-BASEOID",
         "reason": "資料は末尾の語を「“竜巻注意”又は“竜巻目撃”のいずれか」と決める（竜巻注意情報の解説資料 :90）。B は気象庁が別の語を足したときに別の情報を 1 つの記録へまとめうる。C は旧書式から新書式への切り替えの代償（P3-C13-TORNADO-SUBJECT の reason、作者が受けた）を変え、旧書式の題を使う既存の試験と sequences の subject（O02・O08 の「normal/tornado/気象庁本庁/東京都竜巻注意情報」ほか）を全部書き換えることになるが、旧書式は 2026-06-26 から届いていない。A は旧書式の鍵を今のまま残す。「1 回だけ」は、実際には届かない題（末尾が 2 組の「…（竜巻目撃）（竜巻注意）」）でも parser と codec の鍵を 1 つに決めるために置き、T01 (g) で確かめる（消すと D-STRIP の A・AC01 (1)・AC04 (2) の字を直すことになる）。末尾の 1 回だけなので「東京都（伊豆諸島）気象防災速報（竜巻注意）」の「（伊豆諸島）」は残り、気象庁本庁の 3 つの題は今どおり別の記録"
       },
       {
@@ -50,8 +50,8 @@
         "C": "schemaVersion を v8 に上げる",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "統合担当の決め（2026-12-08、発注前点検）。推奨の A に確定。代償が出るのは開発機の新築の slot だけで、A は :798 の行の中の比べを 1 つ足して旧い保存の U-M の世代を失わない（本分岐の reason）。schemaVersion は v7 のまま（owner-runtime.ts:92 の字は 4fdfeb9f でも p3-local-bulletins-unit-v7）。Q-LTK-BASEOID",
         "reason": "A・B の違いは、本契約より前に保存した末尾つきの subject の active の竜巻の行だけに出る（Q-LTK-R2-FACTS (3)。直す前の木で 13:19:00 の目撃・13:19:10 の注意を受けて保存し、直した木で読んだ）。A の代償: その保存は restored で、記録 2 つと pending 4 件（目撃の warning 2 件・注意の normal 2 件）が戻る。13:19:20 に同じ注意を受け直すと（受ける前に期限の処理を挟んでも）新しい鍵の記録が足され、記録 3 つ・snapshot の竜巻の項目 3 つ・pending 6 件（新しい鍵の注意の normal 2 件が加わり、旧い subject の pending は置き換わらない）。受け直しが 13:36 なら、期限の処理で旧い pending は期限切れで消え、pending は新しい 2 件だけ（記録 3 つは同じ）。解除は新しい鍵の記録だけを ended にし、旧い 2 つはそれぞれの activeUntil（14:30・14:45）まで項目に残る（Q-LTK-R1-FACTS (3)、13:35 の注意の列で実走）。同じ注意の通知が旧い subject と新しい subject の 2 組 pending になるが、配送で 2 回出るかは配送の側を読んでおらず確かめていない。B の代償（Q-LTK-DRAFT-FACTS (4)・Q-LTK-R1-FACTS (3)）: その保存の decode は payload ごと invalid（「invalid p3-local-bulletins-unit-v7 payload」）で、同じ世代の熱中症・transient の記録と pending の intent もその世代からは戻らない。checkpoint はもう一方の slot が読めればその世代に戻り、両方とも読めなければ restoreUnit が unavailable（noValidSlot）を返す（reconstruction/src/checkpoint/checkpoint.ts の readUnit）。その後の保存の扱いは読んでいない。C も旧い保存を読まない（codec は旧い版の一覧を持たない、P3-MIG-AC01・AC02、{schema}）うえに、owner-runtime.ts:92 と試験の fixture の v7 の字を書き換えて allowedPaths が広がる。kind を統合担当に置く理由: A・B の代償が出るのは、新書式の竜巻の報を受けた新築が、その記録が active の間に書いた開発機の slot だけで、作者の Pi は旧築なので新築の保存が無く、作者の画面は変わらない。P3-MIG-AC02 (1) が消すのは schemaVersion が今の版と違う slot だけで、本契約は v7 のままなのでこの手順では消えない。開発機の新築の保存を消すことは作者裁定 2026-10-20 の範囲（P3-MIG-AC02 (1)、統合担当が作者の了承を得て行う）。推奨 A の理由: A は :798 の行の中の比べを 1 つ足すだけで、旧い保存の U-M の世代を失わない。足す比べが効くのは末尾つきの subject の行が active の間だけ（記憶の行は tornadoRecord の先頭で title を比べずに読む）。動き続ける新築では activeUntil（ReportDateTime＋36 時間まで、実配信は約 70 分）の後の期限の処理で記憶になる（Q-LTK-R1-FACTS (3) の 14:31・14:46）が、止めたままの開発機の slot には active の行のまま残りうるので、使われる期間は時間では区切れない"
       },
       {
@@ -61,8 +61,8 @@
         "B": "公式サンプル 19_08_03・19_10_03（熊谷地方気象台）を test/fixtures に足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "統合担当の決め（2026-12-08、発注前点検）。推奨の A に確定。直す行が読むのは Head/Title の字だけで、manifest の件数と全契約の manifestSha256 を変えない（本分岐の reason）。Q-LTK-BASEOID",
         "reason": "直す行が読むのは Head/Title の字だけで、題を書き換えた既存の fixture で足りる（P3-C13-T02 の書式の切り替えの行が同じ形）。B は check-manifest の件数（327）と全契約の manifestSha256 を取り直すことになる"
       },
       {
@@ -72,8 +72,8 @@
         "B": "P3-UNIT-M-001 に発注を足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "統合担当の決め（2026-12-08、発注前点検）。推奨の A に確定。配送済みの P3-UNIT-M-001 の記録に unassigned の条文を混ぜない（本分岐の reason）。Q-LTK-BASEOID",
         "reason": "P3-NC2-D-FORM と同じ理由。P3-UNIT-M-001 は配送済み（baseOid aa4dc6b8）で、配送済みの記録に unassigned の条文を混ぜない"
       }
     ],
@@ -107,6 +107,14 @@
         "status": "closed",
         "source": "作者の裁定（2026-12-08 07:09）「それで進めてください。」。判断カード ~/Obsidian/Liebe/Artifacts/FlEq/判断カード/2026-12-08-竜巻の記録の鍵と記憶の対.md（問い 2 は推奨を A から B に替えて聞いた）。記録は 58563e02",
         "closed": "P3-LTK-D-KEY＝A（問い 1）、P3-LTK-D-MEMPAIR＝B（問い 2）。r4 で外したもの: AC05、T02、T01 (i)、AC01 (7) の「手元が記憶なら AC05」、AC04 (12)(13) の記憶の字と (14)、D-MEMPAIR の A の字、objective・allowedPaths・AC03 (4)・outOfScope・artifactRequirements の記憶の対の直しの字と D-KEY=B のときの字。outOfScope に記憶の対を直さないこと（台帳 163）を書き足した。外した AC05・T02・(14)・(i) はどれもその並びの末尾なので、番号は詰めず欠番も出ない。D-MEMPAIR の kind は status に合わせて「作者」に直した。Q-LTK-R3-FACTS の閉じた記録にある AC05（source の BM・AM の木と (2)）は r3 の名前で、r4 の形は Q-LTK-R1-FACTS・Q-LTK-R2-FACTS の A2 の木（鍵の題から末尾を除き、:798 で 2 通りに比べ、:412 で見える記録の題を比べる）に当たる。A2 の木で local-bulletins-unit.test.ts:155 の期待の字を改めて VPHW51 を送る既存の試験の file を回すと、使い捨ての 1 本を除いて 70 本が緑・5 本が skip（Q-LTK-R1-FACTS (6)）。Q-LTK-R3-FACTS (3) の 112 場合の表は A2 の木では走らせていない"
+      },
+      {
+        "id": "Q-LTK-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08 15 時台、local/tornado-key の 4fdfeb9f の木 = main 2092a5c9 ＋本契約の起草 7 commit、node v26.12.1）。補助の file は作業ツリーの未追跡の場所に置き、確かめた後に消した",
+        "closed": "(1) decisionBranches は 6 本。作者の分岐 2 本（P3-LTK-D-KEY=A・P3-LTK-D-MEMPAIR=B）は 2026-12-08 07:09 の作者裁定（Q-LTK-AUTHOR）。統合担当の起草案 4 本は統合担当（親）の決めで推奨に確定した: P3-LTK-D-STRIP=A、P3-LTK-D-SAVE=A、P3-LTK-D-FIXTURE=A、P3-LTK-D-FORM=A。status が「起草案」「未決」の分岐は 0 本 (2) 前提を後の動きに照らした: main は起草の基点 272c6374 から 2092a5c9 へ 70 commit 進んだ。reconstruction/src/domains/local-bulletins・reconstruction/src/units/local-bulletins・reconstruction/test/local-bulletins-unit・reconstruction/src/contracts-revision・test/fixtures・reconstruction/tools/corpus は 272c6374 と 2092a5c9 で同じ（git diff --quiet）。decode-material.ts・xml-read.ts は fast-xml-parser 5.12.1 への追従と葉の値の読みの共有（fa6acf3f・89059429・9d118a6f）で、Head/Title の読みは変わらない。owner-runtime.ts は 19 行変わったが :92 の schemaVersion の字は p3-local-bulletins-unit-v7 のまま（P3-LTK-D-SAVE=A の前提）。この間の reconstruction/contracts と docs の差分に竜巻・tornado・VPHW5 の字の出入りは 0 で、本契約の前提を変える後の裁定は無い。reconstruction/src/display に tornado の字は 0 件のまま (3) «»: check-contract で本契約の «» は全部 PASS（付け直しは無い）。実装が変える local-bulletins.ts の :38・:127・:393、local-bulletins-unit.ts の :17〜:19・:412・:798、local-bulletins-unit.test.ts:155 を引く他の契約の行は、reconstruction/contracts・docs・reconstruction/tools を git grep して p3-cli-repl.json の :607・:647・:1139（どれも local-bulletins.ts:127）だけ。«» を持つのは :1139 の 1 本で（AC03 (2) の数と同じ）、:607・:647 は «» の無い行の番号の字で、行は動かないので外れない。範囲で引く行（〜）にこれらの行を含むものは 0 (4) baseOid を 4fdfeb9fe0d717bd7200d2f256a30babe698f2e8 にした",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P4-PERSONA-WALK-TOOLS-004 の Q-PWT4-BASEOID・005 の Q-PWT5-BASEOID）"
       }
     ],
     "operationContract": {
@@ -118,7 +126,7 @@
     "contractId": "P3-LOCAL-TORNADO-KEY-001",
     "mode": "implementation",
     "objective": "U-M の竜巻の記録の鍵（subject）の題から、Head/Title の末尾の「（竜巻注意）」「（竜巻目撃）」を除く。同じ府県予報区の「竜巻目撃」の報の後に「竜巻注意」の報が来ても snapshot の竜巻の項目は 1 つのままで、解除の報は題の末尾にかかわらずその記録を ended にする。手元が見える記録のときの同じ報の対は今どおり Head/Title の同じ VPHW50・VPHW51 に限る（P3-LTK-D-KEY=A、作者裁定）。手元が記憶のときの同じ報の対は今のまま（P3-LTK-D-MEMPAIR=B、作者裁定。台帳 163）",
-    "baseOid": "unassigned",
+    "baseOid": "4fdfeb9fe0d717bd7200d2f256a30babe698f2e8",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
