@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "6126cb6a5bd4148a9a185213d782e522837929c6b36ab66609019b5025da9ec4",
+    "sha256": "78b2b63505485c86e7c583eced2c1e0643a2f2d50d820847963fde5358f2f082",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,8 +14,8 @@
         "B": "P3-CLI-REPL-001 に発注を足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-08 発注前点検、レビュー: ヘルツの r2 の再確認は条件付き GO〔残る条件は P3-CSTOP-D-AUTH の裁定で、2026-12-08 07:13 に A〕）。Q-CSTOP-BASEOID",
         "reason": "P3-NC2-D-FORM と同じ理由。P3-CLI-REPL-001 は配送済み（baseOid c02a1298）で、配送済みの baseOid と記録に unassigned の条文を混ぜない"
       },
       {
@@ -25,8 +25,8 @@
         "B": "host が :539〜:540 で SIGHUP も process.once で聞き、stop() の中（:520〜:521）で外す（バックログの案「最初の試行の間も SIGHUP を host の stop() に届け、終わりで listener を外す」の字のまま）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-08 発注前点検、レビュー: ヘルツの r2 の再確認は条件付き GO〔残る条件は P3-CSTOP-D-AUTH の裁定で、2026-12-08 07:13 に A〕）。Q-CSTOP-BASEOID。A で (ii)・(iii) の要求が host に届いた後に、停止で中断・省略した処理の結果が出なくなる形は、作者が P3-CSTOP-D-AUTH=A で選んだ",
         "reason": "B は host が聞き始める前の期間（:99 の表示の server と :196 の startRuntime の await の間、時期 (ii)）を直さない。その期間は SIGINT・SIGTERM も止まらない（listener は 0 本）。B は stopRequest を渡さない呼び手（host の試験、test/eew-e01/host-launcher.mjs、test/host/dmdata-live-check.mjs）の SIGHUP の扱いも変える。A は 1 つの欄で 3 つの signal と (ii)・(iii) の両方に届き、契約の一覧の GET の待ち（時期 (i)）にも同じ signal が使える"
       },
       {
@@ -36,8 +36,8 @@
         "B": "今のまま渡さない（答えか 15 秒を待ってから :346 で 0 で戻る）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-08 発注前点検、レビュー: ヘルツの r2 の再確認は条件付き GO〔残る条件は P3-CSTOP-D-AUTH の裁定で、2026-12-08 07:13 に A〕）。Q-CSTOP-BASEOID",
         "reason": "A も B も、端末の行（:346 は :347 の 2 行より前で戻る）・終了 code 0・host を起こさないことは同じで、待ちが最長 15 秒（dmdata-rest.ts:48）から即時になるだけ。画面の出る・出ないが変わらないので統合担当で決める。A の負担は :345 の行の引数 1 つ（contractedClassifications は 2 つ目の引数 signal を既に受ける、cli.ts:187）"
       },
       {
@@ -48,8 +48,8 @@
         "C": "両方の起動に渡し、:581 はそのまま",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-08 発注前点検、レビュー: ヘルツの r2 の再確認は条件付き GO〔残る条件は P3-CSTOP-D-AUTH の裁定で、2026-12-08 07:13 に A〕）。Q-CSTOP-BASEOID",
         "reason": "{ wsUrl } の起動で端末の字が今と変わる場面が無いのは A だけ（{ dmdata } で停止で中断・省略した処理の結果〔認証の失敗・止まっていた間の情報の帯・再取得の失敗〕が出なくなる場面は、どの案でも P3-CSTOP-D-AUTH で扱う。下の { dmdata } の列の「字なし」は新しい行が出ないことで、その族の行は出なくなる）。signal×時期×起動の表（今 → A）: { dmdata } の (i) は 3 つとも、待ってから 0 → 即時に 0（字なし）。(ii) は 3 つとも、確立の後に CLI の stop() で終わる → 試行を始めずに終わる（字なし、code は ShutdownSummary.code）。(iii) の SIGINT・SIGTERM は今も止まり、SIGHUP は確立の後に終わる → 3 つとも止まる（字なし）。(iv) は変わらない。{ wsUrl } は A では全部今のまま: (ii) は確立の後に 0、(iii) の SIGINT・SIGTERM は handshake の途中なら :524 → :413 の \"stopped\" → :581 の reject → cli.ts:365「FlEq の起動に失敗しました」で code 1、(iii) の SIGHUP は確立の後に終わる。B は (iii) の SIGINT・SIGTERM の場面で失敗の字を消して終わり方を変える。C は (ii) と (iii) の SIGHUP で失敗の字を新しく出し code 1 にする。B・C は端末の字が変わるので、選ぶなら作者に聞く。kind を統合担当にしたのは、選ぶ A が { wsUrl } の起動で端末の字の変わる場面を 1 つも作らないため（字の変わる B・C を選ぶときだけ作者の分岐になる）。下調べの案（:581 で \"stopped\" を分ける）は B に当たる。{ wsUrl } は REST が無く、止まらない間に出るのは FLEQ_WS_URL の WebSocket の open だけ。それが手元の偽の dmdata への open なのは、watch が URL を作るとき（watch.mjs:323 の ws://127.0.0.1:<port>/）に限る（cli.ts の replayWsFor は設定の場所だけを確かめ、URL は host.ts:395・:406 にそのまま届く）。replay-watch-002 の D-STOP（watch が SIGTERM・SIGHUP を子の fleq へ送る、p3-replay-watch-002.json:158）も A では今のまま"
       },
       {
@@ -59,8 +59,8 @@
         "B": "足さない（walking は stop() で abort 済みなので辿りの REST は出ない）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-08 発注前点検、レビュー: ヘルツの r2 の再確認は条件付き GO〔残る条件は P3-CSTOP-D-AUTH の裁定で、2026-12-08 07:13 に A〕）。Q-CSTOP-BASEOID。作者の裁定 P3-CSTOP-D-AUTH=A（止めた後は止まっていた間の情報の帯を出さない）と同じ向き",
         "reason": "直した後は、時期 (ii) で stop() が :540 で走り、:543〜:577 はその後に走る。今はこの順が無い（:197〜:579 に top-level の await が無く、SIGINT・SIGTERM の stop() は :579 の await の後にしか走らない）。B でも REST は出ない（recovery.ts:353 が要求の前に signal を見る）が、attachRecovery（composition-root.ts:2073〜:2083）が shutdown の要求の後の root に穴（boundaries.restarted）と conduct を積み、それが停止の保存に入るかを確かめていない。A は条件 1 つで、停止の後の root に attachRecovery を呼ばない（取り直しの無い root は { wsUrl } の起動と telegram.* の無い購読で今もある。telegram.* を購読するときも :550 の帳簿は作る）。:543 の通知の確かめ（then の中で stopping を見る）、:548 の札と :550 の帳簿（timer を持たない object、recovery/watch.ts の EewWindow）、:558 の attachSequence（関数を置くだけ）、:559 の startupPlan（計算だけ）はそのまま"
       },
       {
@@ -70,8 +70,8 @@
         "B": "stop() の中（:521 の行）で removeEventListener する",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "A。統合担当の確定（2026-12-08 発注前点検、レビュー: ヘルツの r2 の再確認は条件付き GO〔残る条件は P3-CSTOP-D-AUTH の裁定で、2026-12-08 07:13 に A〕）。Q-CSTOP-BASEOID",
         "reason": "stop() は 2 回目以後同じ Promise を返す（:513）。SIGINT などで止まった後に abort が来ても、listener の stop() は待ちを増やさず何もしない。外さないと壊れるものが無い（AGENTS.md の最小実装）。signal は CLI の startMonitor の中だけで生き、runCli が戻れば捨てられる。once は値を返さない listener の形（ヘルツ r0 の P1、AC01 (2)）と両立する"
       },
       {
@@ -110,6 +110,28 @@
         "closed": "r2 で直した: (1) 端末の行が減るのは認証の失敗だけでなく、停止で中断・省略した処理の結果の表示の族（認証の失敗、止まっていた間の情報の帯〔format.ts:859〕、再取得の失敗〔format.ts:865〕）なので、AC01 (5)・AC04 (2)・D-WSURL の reason の字を改め、P3-CSTOP-D-AUTH をこの族全体の分岐に書き直した（推奨・provisional は A のまま。B は今の結果を完全に保つ場合の説明と明記し、送信済みの 401 を先に読む案も書いた） (2) AC07 (4) の改めない一覧に p3-cli-repl.json の :567・:583、p3-dmdata-connect-003-tables.md:21、p3-diag-exit-flush.json:180、p3-dmdata-connect-003.json:423 を足し、p3-dmdata-no-contract.json:271 の字のずれを書いた (3) T02 で時期 (ii) の host.stop() の code を確かめる。AC07 (1)(2) の { dmdata } の限定と T03 (c) は r1 のまま。帯の場面の列（recovery.ts:100 から format.ts まで）はヘルツの列を写し、起草者が開いたのは host.ts:568〜:571、output.ts:641〜:645、format.ts:855〜:866 と recovery.ts:100",
         "remaining": "なし",
         "reason": "r1 の残りの指摘と直した所の対応の記録"
+      },
+      {
+        "id": "Q-CSTOP-AUTHOR",
+        "status": "closed",
+        "source": "作者の裁定（2026-12-08 07:13）「Aでお願いします。」。判断カード ~/Obsidian/Liebe/Artifacts/FlEq/判断カード/2026-12-07-起動中の停止の後に出る行.md",
+        "closed": "P3-CSTOP-D-AUTH＝A（推奨・provisional と同じ）。blocks にあった B のときの改め（AC01・AC02・AC04 (2) と T01・T02）は要らず、条文は今の形のまま。カードの選択肢 C（送信済みの一覧などの 401・403 を停止より先に読む案）は D-AUTH の reason の「B の一部だけを取る別の案」に当たり、選ばれていない。A・B・C の字は統合担当が書いた契約とカードの字で、作者の字は「Aでお願いします。」だけ",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-CSTOP-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、a4464fd2 の木）",
+        "closed": "Q-CSTOP-BASEOID の (1)（7 本の分岐の status が確定・裁定済みで、「起草案」は 0 本）と (5)（AC05 (2) の «» を点検の木で数え直し、他の契約の 6 本で一致）で閉じた",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-CSTOP-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、a4464fd2 の木。src と test は main 3d926953 と同じ）",
+        "closed": "(1) decisionBranches は 7 本。作者の 1 本（P3-CSTOP-D-AUTH=A〔2026-12-08 07:13、「Aでお願いします。」。判断カード 2026-12-07-起動中の停止の後に出る行.md の冒頭の記録と字が一致〕）は裁定済み。統合担当の起草案 6 本（D-FORM・D-HOW・D-LIST・D-WSURL・D-WALK・D-OFF）を推奨の A で確定し、status が「起草案」「未決」の分岐は 0 本。カードの「問いにしなかったもの」の 6 本の字は統合担当の字で、作者の字ではない。unresolvedQuestions の Q-CSTOP-AUTHOR・Q-CSTOP-PRECHECK は closed にして questionResolutions へ移し、unresolvedQuestions は空 (2) 6 本の前提を後の裁定（D-AUTH=A）に照らした。照らした範囲は、判断カードのフォルダで CSTOP・START-STOP・SIGHUP・終了の要求・終了を頼・stopRequest・P3-CLI-D-SIGNAL を含むカード 2 枚（本契約のカードと、2026-10-26 の FlEq-台帳100-地震の置き場-残存リスク-判断カード.md。後者は起草より前の地震の worker の保存の話）と、main 3d926953 までの契約。FORM は P3-CLI-REPL-001 が配送済みのまま（baseOid c02a1298）。HOW は (ii)・(iii) の要求が host に届いた後に中断した処理の結果が出なくなる形を作者が D-AUTH=A で選び、D-AUTH=B のときに要った要求の種類の受け渡しは要らない。stopRequest を渡さない呼び手（test/eew-e01/host-launcher.mjs・test/host/dmdata-live-check.mjs が startP2Host を呼ぶ）は今もある。LIST は (i) の端末の行と code が A・B で同じで、contractedClassifications は signal を既に受ける（cli.ts:187）。WSURL は { wsUrl } の reject（host.ts:581）が今のままで、D-AUTH は { dmdata } の族の話。WALK は D-AUTH=A（止めた後は帯を出さない）と同じ向き。OFF は stop() が 2 回目以後同じ Promise を返す（:513）ままで、どの裁定も触れない。どれも前提は変わっていない (3) main は起草の木 272c6374 から 3d926953 に 10 commit 進んだ。変わった 11 file（p4-display-shell の契約と付属の表 3 つ、p4-gis-assets-002.json〔新しい契約、baseOid 5c4f352d〕・p4-gis-assets.json・p4-persona-walk-tools3.json、tools/gis の build-shapes.mjs・build-known-codes.mjs・build-known-codes.d.mts、test/gis/known-codes.test.ts）は本契約が引かない。baseOid が unassigned の契約で allowedPaths に host.ts・cli.ts・host.test.ts・cli.test.ts・p3-cli-repl.json・p3-dmdata-no-contract-002.json を持つのは本契約だけ (4) レビュー: ヘルツ thread 01a250c0 は r0 に NO-GO（Q-CSTOP-R0-REVIEW）、r1 に条件付き GO（Q-CSTOP-R1-REVIEW）。r2 の再確認は条件付き GO で、残る条件は D-AUTH の裁定（判断カードの記載。r2 の答えの全文は点検で開いていない）。r2 の契約適合の子の結果は本契約とカードに記録が無い (5) «»: check-contract で本契約の «» は全部 PASS（a4464fd2 の木、FAIL 0）。実装が変える行（host.ts の :46・:393・:540・:560、cli.ts の :330・:332・:345・:354、host.test.ts の :2376）と、配送で AC07 が改める行（p3-cli-repl.json の :178・:1003、p3-dmdata-no-contract-002.json:335）の 12 行を、行を trim した sha256 の先頭 16 桁で reconstruction/contracts・docs/specs・sequences.json と repo の全体から数えた（«» の前の path の書き方に依らず、16 桁の字そのもので数えた）。他の行は 6 本（cli.ts:345 ← p3-dmdata-connect-003.json:320、cli.ts:354 ← p3-dmdata-connect-003.json の :324・:429、p3-dmdata-no-contract-002.json の :339・:361、p3-dmdata-no-contract.json:277）で AC05 (2) と一致。ほかの 10 行は 0 本で AC05 (2)・AC07 (5) と一致。host.test.ts の :2300 より後と cli.test.ts の :400 より後を引く他の行は p3-dmdata-connect-003.json:475 の cli.test.ts:428 だけ（Q-CSTOP-SOURCES (4) と一致、本契約は触らない）。本契約の行を引く «» は 0 本で、本項で行が動いても割れない (6) baseOid を a4464fd2241ecf98396b76b48c877aa0857214f5（起草の 4 commit を main 3d926953 の上に載せ直した木で、D-AUTH の裁定の記録まで）にした",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P3-DMDATA-NO-CONTRACT-002 の Q-NC2-BASEOID）"
       }
     ],
     "operationContract": {
@@ -121,7 +143,7 @@
     "contractId": "P3-CLI-START-STOP-001",
     "mode": "implementation",
     "objective": "起動の途中に来た終了の要求（SIGINT・SIGTERM・SIGHUP）が host の最初の接続の試行を止めない期間がある。(i) 起動の契約の一覧の GET（cli.ts:345）は停止を知らず、答えか 15 秒を待ってから 0 で戻る (ii) startP2Host の中で host が SIGINT・SIGTERM を聞き始める前（host.ts:539〜:540 より前。:99 の表示の server と :196 の startRuntime の await の間）の要求は、CLI が印を付けるだけで、host は socket の一覧 2 本・POST・WebSocket の open まで進み、戻った後に CLI の stop() が閉じて DELETE する (iii) SIGHUP は host が聞かないので、最初の試行の途中でも同じく確立まで進む（ヘルツ thread 01a25053 の P2）。CLI が持つ 1 つの AbortController を終了の要求で abort し、その signal を契約の一覧の GET と startP2Host（P2HostConfig の stopRequest）に渡す。host は SIGINT・SIGTERM を登録する所（:540）で、既に abort なら stop() を呼び、まだなら abort で stop() を呼ぶ。止めた後は最初の試行を始めない。あわせて、同じレビューの P3（P3-NC2-T05 の start frame の socketId が REST の id とずれる）を直す",
-    "baseOid": "unassigned",
+    "baseOid": "a4464fd2241ecf98396b76b48c877aa0857214f5",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -437,30 +459,6 @@
       "試験は設定を隔離する（XDG_CONFIG_HOME を一時の dir へ。cli.test.ts の既存の形）。dmdata.jp へ実際に接続しない。process に本物の signal を送らない（listener を直接呼ぶ）",
       "残存リスク: (1) 起動の通知の確かめ（host.ts:543）は (ii) でも停止の後に始まる（then の中で stopping を見るので結果は捨てる。今の (iii) と同じ） (2) 停止の時間の起点は 2 つある。host.stop() の入口（host.ts:515）からの 30 秒（P3-C2-RES-07）は保たれる。CLI が要求を受けた時（cli.ts:332）から host が受け付ける（:540）までは、startRuntime の全部の owner の復元の待ち（composition-root.ts:550〜:551、期限なし）が終わるまで続き、owner の返事が 1 台でも遅れればその分だけ終わりが遅れる（startRuntime は止めない。上限を足すのは範囲の外） (3) FLEQ_WS_URL の起動の (iii) の SIGHUP は今のまま確立まで進む（P3-CSTOP-D-WSURL=A、REST は無い） (4) P3-CSTOP-D-AUTH=A では、終了を頼んだ後に停止で中断・省略した処理の結果は出ない。認証の失敗は次の起動で出て、止まっていた間の情報は次の起動の辿りが数え直す"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-CSTOP-PRECHECK",
-        "owner": "integrator",
-        "blocks": [
-          "baseOid の割り当て（decisionBranches の status の「起草案」を確定させる）"
-        ],
-        "resolveBy": "発注前点検",
-        "requiredEvidence": [
-          "7 つの分岐の status が確定で、「起草案」が 0 件",
-          "AC05 (2) の «» の数を、点検の時の木で数え直した結果"
-        ]
-      },
-      {
-        "id": "Q-CSTOP-AUTHOR",
-        "owner": "user",
-        "blocks": [
-          "発注前点検（P3-CSTOP-D-AUTH の作者の裁定。B なら AC01・AC02・AC04 (2) と T01・T02 の形を改める）"
-        ],
-        "resolveBy": "発注前点検の前",
-        "requiredEvidence": [
-          "作者の字（判断カードに、D-AUTH の場面 (a) 認証の失敗・(b) 止まっていた間の情報の帯・(c) 再取得の失敗と、A・B・送信済みの 401 を先に読む案の端末の字と code を添えて聞く）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
