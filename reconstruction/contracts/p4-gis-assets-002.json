@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "bbbc67c48e0a882539225b0872ed444dd99fb5ea632ed42873bad951729bd2a0",
+    "sha256": "5745af998c394581a22830e8a3184ef1be63e644bde875e2a5d62ecd5c9156de",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,8 +14,8 @@
         "B": "P4-GIS-ASSETS-001 に【発注 3】を足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-GIS2-BASEOID",
         "reason": "P3-NC2-D-FORM と同じ理由。001 は配送済み（baseOid 98f54807）で、配送済みの baseOid と記録に unassigned の条文を混ぜない"
       },
       {
@@ -27,8 +27,8 @@
         "C": "実物では回さず、起草の写しの再現（Q-GIS2-DRAFT-FACTS (1)(2)）と diff の読みだけで閉じる",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-GIS2-BASEOID",
         "reason": "直す前のコードで落ちる試験を vitest で書くには、sha256 の照合（:46〜:48）を通る本物の ZIP（9 本で 1 GB 余り、repo の外）が要る。小さい偽の ZIP では、直す前も後も同じ sha256 の不一致で止まり、違いが出ない。B は試験のためだけに export を 1 つ足し、試験はその関数の戻りを見るだけで、読みと変換が同じ file を指すことは見ない（AGENTS.md の最小実装）。C は直した後の build を誰も回さない"
       }
     ],
@@ -39,6 +39,14 @@
         "source": "起草（2026-12-07 23 時台、272c6374 の木 ~/dev/fleq-gis-tool。使い捨ての script と写しは作業ツリーの未追跡の場所に置き、確かめた後に消した）。ヘルツの総合レビュー 組 A（2026-12-07 夜、thread 01a250ad-d2ee-74c2）の P2「P4-GIS-ASSETS-001 発注2」と P3「P4-GIS-ASSETS-001 発注1」",
         "closed": "(1) 相対パスの食い違い（P2）: build-shapes.mjs の :45〜:48 の読みと :61〜:64 の子の process（cwd: repoRoot）を写した script を、作業ツリーの下の .scratch-g/sub を cwd にして archiveDir「zips」で回した。親の readFileSync は .scratch-g/sub/zips/a.json を読めた（137 byte）。同じ相対パスを渡した子の mapshaper は status 1、『Error: [i] File not found (zips/a.json)』。path.resolve で絶対パスにしてから渡すと子も status 0 で読めた (2) 同じ名前の file がある場合: cwd .scratch-g/sub と root の両方に .scratch-g/x/a.json を置き、中の code を CHECKED と OTHER にすると、親は CHECKED、子は OTHER を読んだ（照らした file と変換した file が違う） (3) 二重の復号（P3）: 今の build-known-codes.mjs の export の sheetData に、ZIP を作らず Map で sheet を 1 枚渡すと、inlineStr の A&#38;lt;B が A<B、t=\"str\" の <v>&#x26;amp;</v> が & になった（正しくは A&lt;B と &amp;）。A&amp;lt;B は今も A&lt;B。1 回の replace で 5 つの名前の参照と数値参照を読む decode に替えた写しでは、4 つとも正しく、buildKnownCodes の出力は known-codes.v1.json と byte で同じだった (4) 配送済みの名前に誤りがあるか: 2 つの入力の xlsx の中の XML の文字参照を全部数えた。地震火山関連コード表は sheet10.xml・sheet11.xml の条件付き書式の式（&gt; 5 個）、sheet20.xml の footer（&amp; 4 個）、styles.xml の書式（&quot; 4 個）だけで、sharedStrings と cell の値には 0 個。気象の区域のコード表は 0 個。生成物 known-codes.v1.json・area-codes.v1.json・city-weather-map.v1.json・tsunami-region.v1.json の & < > \" ' は 0 個。配送済みの名前に、この誤りで変わった字は無い (5) 他の契約の «»: build-shapes.mjs を引くのは p4-gis-city-map.json の :281・:282 だけ。build-known-codes.d.mts を引くのは p4-shell-types.json の :1 だけ。build-known-codes.mjs と known-codes.test.ts を «» で引く契約は 0。p4-shell-types-tables.md:175 が build-known-codes.mjs を『:150〜:179』の行で読む（«» でない）。p4-gis-assets.json を引くのは p4-gis-city-map.json の :679 だけ（reconstruction/contracts の *.json・*.md、sequences.json、docs/specs を数えた） (6) build-area-codes.mjs（:8）と build-city-weather-map.mjs（:9）は workbook を import するので、decode の直しは両方の読みにも効く。(4) のとおり入力に参照が無いので、両方の生成物も変わらない (7) r1（2026-12-07、レビューの F1）: 置換を 2 回のまま順だけ入れ替えた誤った直しを写しで作り、T01 の cell に当てた。B・C・D は直した形と同じ字（A&lt;B・&amp;・A&lt;Bあ）で通り、&amp;#60; だけが < になる（今のコードと 1 回の置換の形は &#60;）。T01 に E の cell を足した",
         "remaining": "build-shapes.mjs を本物の ZIP で回すことは起草ではしていない（AC04 で統合担当が回す）"
+      },
+      {
+        "id": "Q-GIS2-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、5c4f352d の木 = main 272c6374 の上に束 1 の 6 commit を載せた batch/b1）",
+        "closed": "(1) decisionBranches は 2 本で、どちらも統合担当の起草案（P4-GIS2-D-FORM・P4-GIS2-D-SHAPES-CHECK）。推奨の A で確定し、AC04・AC05 の「P4-GIS2-D-SHAPES-CHECK=A〔起草案〕」を「〔統合担当の確定 2026-12-08〕」にした。作者の分岐は 0 本。status が「起草案」「未決」の分岐は 0 本 (2) 2 本の前提を後の動きに照らした: main は起草の基点 272c6374 から進んでいない。12-07〜12-08 に更新された branch 42 本のうち、reconstruction/tools/gis・test/gis・assets/gis と p4-gis-assets.json・p4-gis-city-map.json・p4-shell-types.json・p4-shell-types-tables.md・本契約を main との分岐点から変えるのは draft/gis-tool-path（本契約の起草）と batch/b1 だけ。この木の他の 4 commit（f63c2429 の P4-DISPLAY-SHELL-003・002 の表の付け直し、7c38f876・c36cafb5・5c4f352d の P4-PERSONA-WALK-TOOLS-003 r1〜r3）は p4-display-shell-002-tables.md・p4-display-shell-003-tables.md・p4-display-shell.json・p4-persona-walk-tools3.json だけを変え、GIS の file と道具を引かない。FORM: 001 の baseOid は 98f54807 のまま（p4-gis-assets.json:438）。SHAPES-CHECK: checkArchive の sha256 の照合（build-shapes.mjs の :44〜:48）と、manifest の transform の node v26.12.1・mapshaper 0.7.49（manifest.json の :2250・:2251）は起草の時のまま。どちらも前提は変わっていない。repo の外の記録（判断カード・ハンドオフ）と、Mac mini の node の版と ZIP の有無は、この点検では見ていない（AC04 で node の版が合わない・ZIP が無いなら blocked） (3) レビュー: レビューの子の r0 の P2・P3 を r1（400ef1c2）で当てた。r1 の再レビューの記録はこの木に無い (4) «»: check-contract で本契約の «» は全部 PASS（5c4f352d の木、FAIL 0） (5) 実装が変える行（build-shapes.mjs の :7・:344、build-known-codes.mjs の :38〜:43、known-codes.test.ts の :8、build-known-codes.d.mts の末尾の 1 行の追加）と、配送で AC03 が改める行（p4-gis-assets.json の :506・:554）を «» で引く他の行は 0（reconstruction/contracts の *.json・*.md、docs/specs の *.md、sequences.json を数えた）。変える 5 file を «» で引く他の行は 4 本で、どれも変わらない行を引く: build-shapes.mjs:281 ← p4-gis-city-map.json:280、build-shapes.mjs:282 ← p4-gis-city-map.json:281、build-known-codes.d.mts:1 ← p4-shell-types.json:387、p4-gis-assets.json:679 ← p4-gis-city-map.json:241。AC01 (4)・AC02 (5)・AC03 (3)(4) と一致。«» でない行の参照は p4-shell-types-tables.md:175（build-known-codes.mjs の :150〜:179。AC02 (5) で行の数 179 を変えない）と p4-display-wire.json:321（known-codes.test.ts:12。実装は :8 と末尾だけを変える）で、どちらも動かない (6) baseOid を 5c4f352d876bf38d1fc3470bc02a90bda86e7ca7 にした",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P3-DMDATA-NO-CONTRACT-002 の Q-NC2-BASEOID）"
       }
     ],
     "operationContract": {
@@ -50,7 +58,7 @@
     "contractId": "P4-GIS-ASSETS-002",
     "mode": "implementation",
     "objective": "GIS の資材を作る道具の 2 つの誤りを直す（ヘルツの総合レビュー 組 A の P2・P3）。(1) build-shapes.mjs に archiveDir を相対パスで渡すと、sha256 を照らす ZIP は起動した場所から、変換する ZIP は repo の root から読み、2 つが別の file を指す。CLI の入口で 1 回だけ絶対パスにする (2) build-known-codes.mjs の decode は、数値参照を戻した字（A&#38;lt;B の & ）を次の置換が参照として読み直し、A<B にする。各参照を 1 回だけ戻す。配送済みの生成物はどちらでも変わらない",
-    "baseOid": "unassigned",
+    "baseOid": "5c4f352d876bf38d1fc3470bc02a90bda86e7ca7",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -174,7 +182,7 @@
       },
       {
         "id": "P4-GIS2-AC04",
-        "requirement": "配送の前の build-shapes.mjs の確かめ（P4-GIS2-D-SHAPES-CHECK=A〔起草案〕、統合担当が Mac mini で回し、実装担当は回さない）: (1) node の版が manifest の transform.node（v26.12.1）と同じで、node_modules/mapshaper が 0.7.49 の配送の木で、repo の root でない cwd（例: ~/dev）から、9 本の ZIP を置いた dir を相対パスで渡して node <木>/reconstruction/tools/gis/build-shapes.mjs <相対の archiveDir> を 1 回回す (2) rc 0 で、標準出力の outputs と membership の sha256 が manifest.json の値と全部同じで、git status --porcelain に生成物の差が出ないこと (3) 直す前のコード（本契約の baseOid）で同じ命令が、子の process の mapshaper の『File not found』で rc 1 になることを 1 回見る（AC01 が効いていることの確かめ）。node の版が合わない・ZIP が無いなら blocked として報告し、配送を止める",
+        "requirement": "配送の前の build-shapes.mjs の確かめ（P4-GIS2-D-SHAPES-CHECK=A〔統合担当の確定 2026-12-08〕、統合担当が Mac mini で回し、実装担当は回さない）: (1) node の版が manifest の transform.node（v26.12.1）と同じで、node_modules/mapshaper が 0.7.49 の配送の木で、repo の root でない cwd（例: ~/dev）から、9 本の ZIP を置いた dir を相対パスで渡して node <木>/reconstruction/tools/gis/build-shapes.mjs <相対の archiveDir> を 1 回回す (2) rc 0 で、標準出力の outputs と membership の sha256 が manifest.json の値と全部同じで、git status --porcelain に生成物の差が出ないこと (3) 直す前のコード（本契約の baseOid）で同じ命令が、子の process の mapshaper の『File not found』で rc 1 になることを 1 回見る（AC01 が効いていることの確かめ）。node の版が合わない・ZIP が無いなら blocked として報告し、配送を止める",
         "evidenceRefs": [
           "reconstruction/tools/gis/build-shapes.mjs:344 «0fcfb0e08466575d»",
           "reconstruction/assets/gis/manifest.json:2253 «b04c2919d6ca673a»",
@@ -183,7 +191,7 @@
       },
       {
         "id": "P4-GIS2-AC05",
-        "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 新しい仕組みは足さない。resolve の 1 呼び出し、decode の置き換え、d.mts の宣言 1 行だけ。d.mts の行は無いと T01 が tsconfig.test.json の型検査で落ちる (2) 試験は T01 の 1 つ（実不具合の再発防止）。build-shapes.mjs の直しには vitest の試験を足さない（P4-GIS2-D-SHAPES-CHECK=A〔起草案〕、AC04） (3) 生成物・manifest・既存の試験の期待を変えない",
+        "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 新しい仕組みは足さない。resolve の 1 呼び出し、decode の置き換え、d.mts の宣言 1 行だけ。d.mts の行は無いと T01 が tsconfig.test.json の型検査で落ちる (2) 試験は T01 の 1 つ（実不具合の再発防止）。build-shapes.mjs の直しには vitest の試験を足さない（P4-GIS2-D-SHAPES-CHECK=A〔統合担当の確定 2026-12-08〕、AC04） (3) 生成物・manifest・既存の試験の期待を変えない",
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/test/gis/known-codes.test.ts:8 «94ca5cbb6e448fbc»",
