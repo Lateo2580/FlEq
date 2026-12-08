@@ -4,7 +4,7 @@ import type {
   EarthquakeContribution, EarthquakeFamily, SeismicHypocenter, SeismicIntensityItem, SeismicIntensityObservation,
   SeismicIntensityValue, SeismicTsunamiComment, SeismicUnreadableSite,
 } from "../../../contracts/p3-seismic-unit.types";
-import { attribute, blank, children, first, leafValues, localName, scalar, text } from "../../decode-material/xml-read";
+import { attribute, blank, children, first, leafValue, localName, scalar, text } from "../../decode-material/xml-read";
 import { validateSemanticEnvelope } from "../../runtime/shared-runtime"; import { controlDateTimeOf, jsonText } from "../../contracts-revision/version";
 import { unreadableNotes } from "../../units/unreadable";
 
@@ -67,7 +67,7 @@ const validReportTime = (value: string): boolean => jsonText(value, REPORT_TIME_
 
 // ---- XML の読み取り（decode-material/xml-read.ts に集約、P3-XML-READERS-001） ----
 
-type Values = ReadonlyMap<XmlElement, MaterialValue>;
+type Values = Readonly<{ get(node: XmlElement): MaterialValue | undefined }>;
 
 class Rejected extends Error {
   constructor(readonly reason: RejectionReason) { super(reason); }
@@ -280,7 +280,7 @@ function parseSeismic(material: DecodedMaterial): ParseResult {
     }
     if (observation != null && namesMissing(observation, (node, code) =>
       notes.note("name" satisfies SeismicUnreadableSite, "requiredStructureMissing", node, code ?? undefined))) warnings.add("requiredStructureMissing");
-    const values = leafValues(material);
+    const values: Values = { get: leafValue };
     const hypocenter = earthquake == null || family === "VXSE51" ? null : hypocenterOf(earthquake, values);
     const observed = observation == null ? null : observationOf(observation, values);
     if (family === "VXSE62") return accepted({ ...base, kind: "longPeriod", family, hypocenter, intensity: observed });

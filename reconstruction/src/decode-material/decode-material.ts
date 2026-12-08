@@ -424,7 +424,7 @@ export function classifyMaterial(material: DecodedMaterial) {
   const visit = (node: XmlElement, path: string): void => {
     const nested = node.children.filter((c): c is XmlElement => c.kind === "element");
     if (nested.length === 0) {
-      const value = materialValue(directText(node) ?? "", node.attributes.find((a) => a.name === "condition")?.value);
+      const value = leafMaterialValue(node);
       values.push(value);
       fields.push({ path, value });
     }
@@ -509,3 +509,8 @@ export function decodeMaterial(item: ParserMailboxItem,
 export const parserLimits = { inputBytes: MAX_INPUT_BYTES, expandedBytes: MAX_EXPANDED_BYTES, ...limits } as const;
 // P3-REC-AC02 (6): 取り直しの束を購読している区分の型だけで作るため、区分の判定をここ 1 か所から引く。
 export { familyFor };
+// 葉の値の式を xml-read の leafValue と 1 か所で共有する（観測点 30,000 の報で全部の葉を直すと約 30 ms、P4-UQ-REDUCE-PERF-001）。
+function leafMaterialValue(node: XmlElement): MaterialValue {
+  return materialValue(directText(node) ?? "", node.attributes.find((a) => a.name === "condition")?.value);
+}
+export { leafMaterialValue };

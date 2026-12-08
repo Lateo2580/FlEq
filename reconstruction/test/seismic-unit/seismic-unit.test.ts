@@ -1338,3 +1338,13 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-Q removals are evicted, expired (also c
     [[`normal/VXSE62/${EVENT}`, "cancelled", null]],
   ]);
 });
+
+it("P4-UQR-T01 VXSE62 の観測点ごとの LgInt を読む", () => {
+  // leafValue は観測点の LgInt を読まない形でも既存の試験が緑だった（P4-UQR-D-EQUIVALENCE=C）ので、corpus の値で閉じる。
+  const items = send(emptyState(), "selected_xml/78_01_01_240613_VXSE62").state.longPeriods[0].intensity?.items ?? [];
+  const lg = (value: number) => ({ kind: "number", value, raw: String(value) });
+  expect(items.filter((item) => item.level === "station").map((item) => [item.code, item.maxLgInt])).toEqual([
+    ["0421200", lg(3)], ["0421501", lg(1)], ["0450100", lg(1)], ["0220100", lg(1)],
+    ["0220500", lg(1)], ["0244200", lg(1)], ["0330102", lg(1)], ["0321500", lg(1)],
+  ]);
+});

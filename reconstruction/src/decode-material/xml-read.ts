@@ -1,16 +1,16 @@
 import type { DecodedMaterial, MaterialValue, XmlElement, XmlNode } from "../../contracts/p1-parser-boundary.types";
-import { classifyMaterial } from "./decode-material";
+import { classifyMaterial, leafMaterialValue } from "./decode-material";
 
 // domain ごとに写していた XML の読み取り（P3-XML-READERS-001、計画 §9）をここに 1 つだけ置く。
 // 無いと、11 か所の localName・10 か所の children／scalar の 1 か所だけを直したとき、型も試験も止めない。
 // eew・weather-current は要素名・trim・大文字小文字の扱いが違う（D-EXACT=A）ので、ここへは寄せない。
-const localName = (node: XmlElement): string => node.name.split(":").at(-1)!;
+const localName = (node: XmlElement): string => node.name.slice(node.name.lastIndexOf(":") + 1);
 function children(parent: XmlElement | null, name?: string): XmlElement[] {
   return parent == null ? [] : parent.children.filter((node): node is XmlElement =>
     node.kind === "element" && (name == null || localName(node) === name));
 }
 function first(parent: XmlElement | null, name: string): XmlElement | null {
-  return children(parent, name)[0] ?? null;
+  return parent?.children.find((node): node is XmlElement => node.kind === "element" && localName(node) === name) ?? null;
 }
 function scalar(node: XmlElement): string | null {
   return children(node).length === 0 ? node.children.filter((part): part is Extract<XmlNode, { kind: "text" }> =>
@@ -40,3 +40,9 @@ function leafValues(material: DecodedMaterial): ReadonlyMap<XmlElement, Material
 }
 
 export { attribute, blank, children, first, leafValues, localName, scalar, text };
+
+// 読む葉 1 つだけの値（leafValues(material).get(node) と同じ）。観測点 30,000 の報で全部の葉を直すと約 30 ms（P4-UQ-REDUCE-PERF-001）。
+function leafValue(node: XmlElement): MaterialValue | undefined {
+  return children(node).length === 0 ? leafMaterialValue(node) : undefined;
+}
+export { leafValue };
