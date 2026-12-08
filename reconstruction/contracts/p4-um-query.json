@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "51c8cd215b2cb53cc4830451ba77824e3e0e0c8ce91688bc53ef34b7830c5241",
+    "sha256": "d4745a55c6930d7b5fff7e25ad9b982684d223159c1bef23035a2a7875ee64a9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,8 +14,8 @@
         "B": "P4-QUAKE-COMMENTARY-TEXT-001 に【発注 2】を足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-UMQ-BASEOID",
         "reason": "P3-NC2-D-FORM と同じ理由。P4-QUAKE-COMMENTARY-TEXT-001 は配送済み（baseOid 8229589f、実装 c4c6768f・直し ebe4e67a、2026-12-07 19:39 に main へ。バックログの P4-QCT の項）で、配送済みの baseOid と記録に unassigned の条文を混ぜない"
       },
       {
@@ -26,8 +26,8 @@
         "C": "名前か値が復号できない組が 1 つでもあれば 400 にする（今の id の後ろの「&a%zz=1」と、id の前の「x=%E0&」の 200 も 400 になる）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-UMQ-BASEOID",
         "reason": "P3-BT-AC01 (2) が挙げる 400 の条件（欄の欠け・重複、streamId・part・id・revision の形、URL の長さ）に、id 以外の引数の名前は無い。U-V・U-N の経路は同じ要求に引数の順に依らず 200 を返す（起草の実走、Q-UMQ-PROBE (2)）のに、U-M だけが id の前に名前の復号できない組があると 400 になり、同じ組を id の後ろに置けば 200 になる。B はこの順の依存を残す。C は P3-BT-AC01 (2) に無い 400 の条件を足し、U-M の答えを U-V・U-N の答えと違えたうえ、今 200 の要求を 400 に変える。A は :298 の行の中の式だけで済む"
       },
       {
@@ -38,8 +38,8 @@
         "C": "URL を解析し直した search（new URL(url, \"http://localhost\").search）から組を取る",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-UMQ-BASEOID",
         "reason": "Node の server は「#」より後ろも request.url に入れ、URLSearchParams は「#」より後ろを読まない（Q-UMQ-PROBE (4)）。組ごとに飛ばすだけで切らないと、不正な UTF-8 の id の組を飛ばした後に「#」より後ろの id の組が一致し、置換文字の入った id が owner に届く（Q-UMQ-PROBE (3)）。B は「#frag」付きの要求を 400 にし（revision が最後なら今 200 の要求を変え、id が最後なら直した後も 400 のまま残す。Q-UMQ-PROBE (6)）、P3-BT-AC01 (2) に無い条件を足す。A と C は本物の server で 15 本とも同じ答え（Q-UMQ-PROBE (5)）で、書く量も同じ。C は URLSearchParams と同じ範囲を作りで保つが、detailQuery（:280）で解析した URL を同じ要求の中でもう 1 回解析する。A は文字列を切るだけで、request.url と URLSearchParams の範囲のずれが「#」だけという前提に立つ。Node v26.12.1 で handler に来る request-target の byte は 0x21〜0x7E だけ（Q-UMQ-PROBE (4)）で、この範囲で URL の解析が元の字と違う形で組を読むのは「#」だけ。Node の版でこの範囲が変わっても、差は組が一致しない 400 の側に出る（置換文字の入った id が owner に届く側には出ない）。C ならこの差は出ない。依頼の下調べで当てた形で、解析が 1 回で済む A を推す"
       },
       {
@@ -49,8 +49,8 @@
         "B": "P4-QCT-AC05 は改めず、厳密な照合の決まりは本契約の AC01 にだけ置く",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-UMQ-BASEOID",
         "reason": "U-M の id を元のクエリの厳密な復号でも照らす決まりは、直しの commit ebe4e67a（ヘルツのレビューの P2-1 を当てた）で足したもので、今はどの契約の条文にも無い（p4-quake-commentary-text.json に「厳密」「置換文字」「不正な UTF-8」「decodeURIComponent」は 0 件、「復号」は T03 の behavior の 1 件だけ）。あるのはコードのコメント（:298）と試験（bulletin-text-api.test.ts の :354〜:364）だけ。A なら U-M の経路の条文から決まりを辿れる。p4-quake-commentary-text.json の行を «» で引く契約は 0 本で、:448 の付け直しで sha256 はどのみち取り直すので、A で増える手間は 1 句だけ"
       }
     ],
@@ -68,6 +68,14 @@
         "source": "2026-12-07 の起草（272c6374 の木。reconstruction/contracts・docs/specs を git grep）",
         "closed": "(1) http-sse.ts:298 を «» で引くのは p4-quake-commentary-text.json:448（P4-QCT-AC05）の 1 本で、本契約が足すと 2 本。:297 と :311 も同じ AC05 が引く（:447・:449）。:299 より後の行を引く «» は :311 から :413 まで 24 本あるので、行の数は変えない (2) strictQuery を呼ぶのは :311 の 1 か所（git grep で 2 行、定義の :298 と :311） (3) p4-quake-commentary-text.json の行を «» で引く契約は 0 本（:54 の「p3-local-bulletins-unit.json:67」は地の文） (4) bulletin-text-api.test.ts の行を «» で引く契約は 0 本（p3-owner-stop-notice.json:119 の地の文は execution-split.test.ts）。file は 497 行で、末尾に describe を足しても既存の行は動かない (5) http-sse.ts:280 の行は :42 と同じ中身で «» が一意にならないので、本契約は :277 と :281 を引く",
         "remaining": "なし"
+      },
+      {
+        "id": "Q-UMQ-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、c9a7c173 の木 = 束 1 の batch/b1 d3d60661 の上に束 2 の 5 本の起草の commit を cherry-pick した batch/b2。main は 272c6374 のまま）",
+        "closed": "(1) decisionBranches は 4 本で、どれも統合担当の起草案（P4-UMQ-D-FORM・P4-UMQ-D-FIX・P4-UMQ-D-HASH・P4-UMQ-D-RULE-HOME）。推奨の A で確定した。どれも U-M の本文の経路の答えと契約の字だけを変え、画面の見た目・通知・端末の出力は変えない（objective と outOfScope。本文を引く client はまだ無い）。作者の分岐は 0 本。status が「起草案」「未決」の分岐は 0 本 (2) 4 本の前提を後の動きに照らした: main は起草の基点 272c6374 から進んでいない。2026-12-07 以後に更新された branch 47 本のうち、束 2 の 5 本が変える file（実装の file と、配送で改める契約・表）を main との分岐点から変えるのは、5 本の起草の branch と batch/b2 だけで、起草の branch の 5 本の契約の file はこの木と同じ blob。束 1 が変えたのは契約と表の 6 file（p4-gis-assets-002.json・p4-persona-walk-tools3.json・p4-display-shell.json と表示の殻の表 3 つ）だけで、272c6374 からこの木までに src と test は変わっていない（git diff --name-only は reconstruction/contracts の 11 file）。束 1 の 6 file が持つ «» は (6) の数に入っている。FORM: P4-QUAKE-COMMENTARY-TEXT-001 の baseOid は 8229589f のまま。FIX・HASH: P3-BT-AC01（p3-bulletin-text-api.json:311）の «» は PASS で、字は変わっていない。RULE-HOME: p4-quake-commentary-text.json の行を «» で引く行はこの木でも 0。どれも前提は変わっていない (3) 束の中の重なり: P4-DISPLAY-VOCAB-002 の AC06 (3) も、配送で p4-quake-commentary-text.json を改める（:434、P4-QCT-AC04 の owner-runtime.ts:947 の «» の付け直し）。本契約が改めるのは :444（P4-QCT-AC05 の requirement、AC02 (3)）と :448（AC02 (2)）で、別の行。どちらも行の中の書き換えで行を足さない。後に配送する側は、前の配送の後の file で p4-quake-commentary-text.json の meta.sha256 を取り直す（AC02 (4)） (4) レビュー: レビューの子の r0 の P2 2 本・P3 1 本を r1（c9a7c173）で当てた（commit の題）。r1 の再レビューの記録はこの木に無い (5) «»: check-contract で本契約の «» は全部 PASS（c9a7c173 の木） (6) 実装が変える行（http-sse.ts の :298、bulletin-text-api.test.ts の末尾への追加。file は 497 行）と、配送で AC02 が改める行（p4-quake-commentary-text.json の :444・:448）を «» で引く他の行は 1 本: http-sse.ts:298 ← p4-quake-commentary-text.json:448。AC02 (1)(2) と一致。http-sse.ts を引く他の行は 76 本で、:298 のほかは行も中身も動かない。bulletin-text-api.test.ts と p4-quake-commentary-text.json を引く他の行は 0（AC02 (3)）。数えた範囲は reconstruction/contracts の *.json・*.md、docs/specs の *.md、reconstruction/tools/corpus/sequences.json（c9a7c173 の木、file の名前だけの引用も含めた） (7) baseOid を c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5 にした",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P3-DMDATA-NO-CONTRACT-002 の Q-NC2-BASEOID）"
       }
     ],
     "operationContract": {
@@ -79,7 +87,7 @@
     "contractId": "P4-UM-QUERY-001",
     "mode": "implementation",
     "objective": "U-M の本文の経路（/api/display/domains/U-M/detail）で、id より前に名前の復号できない引数（例「%ZZ=x」）があっても、正しい要求を 200 で owner へ渡す（今は 400 invalidRequest）。U-V・U-N の経路と同じく、答えが引数の並びに依らなくなる。不正な UTF-8 の id を 400 で止める守り（ebe4e67a）は弱めず、「#」より後ろに置いた引数でその守りを越えられないようにする。画面の見た目は変わらない（本文を引く client はまだ無い）",
-    "baseOid": "unassigned",
+    "baseOid": "c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

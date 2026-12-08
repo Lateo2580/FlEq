@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "3c149c975d78f4f32797b746cff1c78f73207187f8dede60fce10054e4aa9e42",
+    "sha256": "6568a6a45ba063de7a55097124dcecffcda126c113387bad349d96feeb7a2d55",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,8 +14,8 @@
         "B": "P4-DISPLAY-VOCAB-001 に【発注 2】を足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-DV2-BASEOID",
         "reason": "P3-NC2-D-FORM と同じ理由。001 は配送済み（baseOid 42857315）で、配送済みの baseOid と記録に unassigned の条文を混ぜない"
       },
       {
@@ -25,8 +25,8 @@
         "B": "VocabCounts を変えない。試験は U-V の projector の state の entries（Map）の反復を包んで、読んだ要素の数を数える",
         "recommended": "B",
         "provisional": "B",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の B に確定（統合担当、2026-12-08）。Q-DV2-BASEOID",
         "reason": "A の fixed は試験される側のコードが自分で足す計数なので、「entries の全件の走査を残し、shortfalls の分だけを fixed に数える」誤った直しを T01 が落とせない（r0 レビューの P3）。B は試験の側で entries の実の読みを数えるので、その直しも落とす。製品のコードに仕組みを足さずに数えられる: DisplayWireState（export された型）の vocab.volcano.entries は as なしで届き、projectVocab は前の step の projection を同じ object のまま使う（display-wire.ts:607・:821）ので、包んだ Map が次の step の :614 で読まれる（Q-DV2-DRAFT-FACTS (7)）。B は VocabCounts と T03 の期待を変えない。代わりに試験が projector の state の形（vocab の entries）に触れるが、形が変われば型の誤りで止まる"
       },
       {
@@ -37,8 +37,8 @@
         "C": "型を変えない。P4-DV-AC05 (1) の「unit ごとに出せる種類を型で縛る」を「VocabIndexItem<Unit> の型を出し、索引の項目の種類が unit の種類であることは T04 が corpus で照らす」に改める",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-DV2-BASEOID",
         "reason": "A は索引の項目を作る所（indexItem・indexEntry）で別の分野の種類を書くとコンパイルが止まる形で、起草で本物の型に対して tsc を通した（Q-DV2-DRAFT-FACTS (4)）。B は wireElements の誤りまで止めるが、display-vocab.ts の :106〜:297（192 行）を書き換え、P4-QUAKE-COMMENTARY-TEXT-001・P4-UW-AREA-KIND-001 が «» で引く display-vocab.ts:109・:114・:266 と owner-runtime.ts:905・:937 を動かす。C は手間が 0 だが、AC05 の型の条文をレビューの指摘の向きと逆に緩める。どれも画面の字と応答の byte は変えない"
       },
       {
@@ -48,8 +48,8 @@
         "B": "要約のときも composition root に通す（全体を 1,048,576 byte の上に上げる入力を、実の電文の受信で組む）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-DV2-BASEOID",
         "reason": "full と要約の包みの items は同じ値（display-wire.ts:837 の itemsOf が vocabDomain の両方の枝に渡す）なので、要約の側で確かめるのは「要約の包みも自分の items を載せる」ことだけで、今の it が示す。停止の確定の差分が次の公開へ渡る経路（composition-root.ts:1601 → :986）は AC02 の試験が full の列で示し、:986 の合わせを外すと落ちることを起草で確かめた（Q-DV2-DRAFT-FACTS (2)）。B は 1 MiB を越える入力を受信で組む準備が要り、今の T06 は読めない報のカードの区域 25,000 行（display-vocab.test.ts:488〜:490）を view に直に入れて組んでいる"
       }
     ],
@@ -60,6 +60,21 @@
         "source": "起草 r0（2026-12-07、draft/vocab-scan 272c6374 の木）。ヘルツの総合レビュー 組 B（thread 01a250ad、repo 外の review-b.md）の P2 2 本・P3 2 本を、引かれた行を開き、使い捨ての試験（worktree の中の未追跡の file、起草の後に消した）で確かめた",
         "closed": "(1) P2 AC06 は成り立つ: U-V に alerts を N 件持たせた state で、表示差分 0 件・view だけ別の object の step を流すと、display-wire.ts:614 の走査が state.entries を N 件読む（N＝64・512・4,096 で 64・512・4,096 件、rebuilt・serialized・moved は 0）。差分 0 件で戻る判定（:629）は走査の後。表 §6 の 7（tables.md:320）の上界は shortfalls の件数で、volcano-unit.ts:35 の SHORTFALL_LIMIT は 128。:614 の 1 行を「前の view の shortfalls のうち今の view に無いものを消す」に替えると、同じ step で読む数は 0 件になり、display-vocab.test.ts の 10 本は全部通り、使い捨ての試験で view の shortfalls を 2 件 → 1 件 → 0 件と替えると shortfall の項目は 2・1・0 件になり（:614 の削除を外した実装ではこの試験は落ちる）、display-wire.ts の行の数は 998 のまま（起草で当てて戻した）。shortfall の項目を entries に入れるのは :617 だけで、shortfall の subject（volcano-unit.ts:1280 の ${operation}/shortfall/${id}）は表示差分に来ない（view の固定の部分、P4-DV-AC06）ので、前の view の shortfalls と entries の中の shortfall の項目は同じ集合 (2) P2 T06 は成り立つ: 今の it（display-vocab.test.ts:469〜:501）は finalizeOwner を直に呼び（:478）、要約の側は削除の差分を手で作る（:498）。composition root に通す列（受ける → tick で期限 → 別の記録 E2 を受けて保存 → 再起動で E2 を復元 → 本文 0 件の取り直しを採用 → shutdownInputDone の返信を止めている間に wall だけを E2 の期限の後へ動かし、停止の確定で回収 → 次の公開）を使い捨ての試験で流すと、activeCount は 1・0・1・1・1 と進み、最後の公開で flood の activeCount 0・語彙の項目 0 件・owner の索引の項目 0 件、U-R の削除の差分は finalizeDone の返信に載る。composition-root.ts:986 の wireChanges の合わせを外す（displayChanges だけを渡す）と、この試験は activeCount 1・項目 1 件で落ち、今の T06 の it は通る。shutdownInputDone を止めずに wall を先に動かすと、回収は shutdownInputDone の返信に載り（停止の入力の時計で期限が来る）:1601 を通らない。shutdownInputDone の返信を止めている間に wall を E2 の期限の後へ、monotonic を +1 時間動かす走行（r1 で再現）では、停止の結果が code 2（sideEffectFinalization:deadlineExceeded・finalCheckpoint:deadlineExceeded ほか、finalizationAt null）で終わり、finalizeDone の返信は来ず、最後の公開は activeCount 1・項目 1 件、owner の索引も 1 件だった。unhealthy の集合は空で、:1778〜:1781 の外しではない。monotonic を +1 秒にした走行は finalizeDone が来て 0・0・0。試験は wall だけを動かし monotonic は +1 秒に留める (3) P3 T07 は成り立つ: 今の it は U-W の index と areas だけを weatherCurrentDetail と比べ（display-vocab.test.ts:540〜:543）、lastKnown を通さない。VPWW58（15_16_04_251222_VPWW58）を owner で受け、同じ報の取消（uw-canon-runtime.test.ts:29 の cancelled の形）を受けると、U-W に historyUnavailable で lastKnown つきの unavailable が 1 件でき、索引に part: lastKnown の項目が出る（weather-current-public.ts:273）。detailOwner の lastKnown の答えは weatherCurrentDetail の答えと同じ。owner-runtime.ts:844 の新しい part の並びに lastKnown を足すと、この比べは error で落ち、今の T07 の it は通る。:845 の request.unit !== \"U-W\" だけを外しても、WIRE_UNITS（:840）に U-W が無いので振り分けは変わらない (4) P3 AC05 は成り立つ: WireIndexEntry（p4-display-wire.types.ts:145・:147）は item を VocabIndexItem（既定の型引数で 15 種の全部）にし、indexItem（owner-runtime.ts:946）は unit を受けずに VocabIndexItem を返す。unit ごとの表（{ [U in VocabIndexUnit]: (item: VocabItem) => VocabIndexItem<U> | null }、item.k で絞る、as なし）を本物の contracts の型に対して書くと tsc は rc 0 で、U-L の表に volcano.alert を返す項目を書いた行と、U-V の項目を WireIndexEntry<\"U-L\"> 相当に入れた行は、@ts-expect-error がどちらも使われる（型の誤りになる）。WireDetailResponse の読み手は http-sse.ts と composition-root.ts の受け渡しと試験だけで、unit で分けて読む所は無い (5) P3 T02 は成り立たない: O09 の restart 4 つ（位置 1・11・13・19）は、どれも expectations の input.required が「新しい隔離 harness を空の全 UnitState・checkpoint なしで起動」で、sequences.json の meta.execution[3] は「restart input が新しい隔離 harness と指定する場合のみ空状態へ初期化」とするので、owner を空にするのは筋書きどおり。fixtureId の無い receive 2 つ（O09:17・:18）は unmet で、入力が文だけ。injectFailure 55 のうち 35 は unmet（負荷の設定）、fixture を持つ 20 は final-gate の oracle も流す表に置かず（oracle.test.ts:81）、行き先は「E01 の母集団の負荷の設定。C4・C6 の測定の母集団」（:444） (6) 衝突: reconstruction と docs に P4-DISPLAY-VOCAB-002・-003 の字は無い (7) r1（2026-12-07、b2a81a4d の木）: VFVO50 の警報を写して U-V の alerts を 512 件にすると U-V の包みが 1 MiB を越え delivery は summary、256 件では full（569,650 byte）。DisplayWireState の vocab.volcano.entries の Map に、反復の口（Symbol.iterator・entries・values・keys・forEach）を configurable な own property で被せて読んだ要素を数えると、表示差分 0 件・view だけ別の object の step で、今の :614 は 514 件（512 件のとき）・258 件（256 件のとき）、:614 を直した行では 0 件。shortfalls を 2 件 → 1 件にした step も直した行では 0 件で、256 件の wire の items は 257 件（shortfall 1 件）になる。同じ Map が step をまたいで使われる（2 つ目の step で被せたものが読まれた）",
         "remaining": "なし"
+      },
+      {
+        "id": "Q-DV2-BRANCHES",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、c9a7c173 の木）。起草では unresolvedQuestions に置いていた（owner integrator、発注前点検の前に決める）",
+        "closed": "4 つの分岐を推奨で確定した: P4-DV2-D-FORM=A・P4-DV2-D-COUNT=B・P4-DV2-D-INDEX-TYPE=A・P4-DV2-D-T06-SUMMARY=A（統合担当の決め、2026-12-08）。どれも画面の字と見た目、snapshot と詳細の応答の byte を変えないので（AC05 (1)）、作者の分岐にしない。unresolvedQuestions から外した。経緯と確かめは Q-DV2-BASEOID",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DV2-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、c9a7c173 の木 = 束 1 の batch/b1 d3d60661 の上に束 2 の 5 本の起草の commit を cherry-pick した batch/b2。main は 272c6374 のまま）",
+        "closed": "(1) decisionBranches は 4 本で、どれも統合担当の起草案。推奨で確定した: P4-DV2-D-FORM=A、P4-DV2-D-COUNT=B、P4-DV2-D-INDEX-TYPE=A、P4-DV2-D-T06-SUMMARY=A。どれも画面の字と見た目、snapshot と詳細の応答の byte を変えない（INDEX-TYPE の reason の末尾、AC05 (1)）。作者の分岐は 0 本。status が「起草案」「未決」の分岐は 0 本。INDEX-TYPE=A なので、allowedPaths の p4-display-wire.types.ts（:145・:147）と owner-runtime.ts（:946〜:950・:963・:984）が範囲に入り、AC03 と T04 を作る。B の範囲（display-vocab.ts の vocabItem・wireElements の書き換え）と C の形（AC03 を外す）は使わない。unresolvedQuestions の Q-DV2-BRANCHES を閉じて外した (2) 4 本の前提を後の動きに照らした: main は起草の基点 272c6374 から進んでいない。272c6374 からこの木までに変わった file は reconstruction/contracts の 11 file だけで、src と test は起草の木と同じ。2026-12-07 以後に更新された branch 47 本のうち、束 2 の 5 本が変える file を main との分岐点から変えるのは、5 本の起草の branch と batch/b2 だけで、起草の branch の 5 本の契約の file はこの木と同じ blob。束 1 が変えた 6 file（GIS と表示の殻・PERSONA-WALK の契約と表）が持つ «» は (6) の数に入っている。FORM: P4-DISPLAY-VOCAB-001 の baseOid は 42857315 のまま。COUNT: display-wire.ts は起草の木から変わっていないので、projectVocab が前の step の projection を同じ object のまま使う形（Q-DV2-DRAFT-FACTS (7)）は同じ。INDEX-TYPE: A は owner-runtime.ts の :946〜:950 の間にだけ行を足すので、P4-QUAKE-COMMENTARY-TEXT-001・P4-UW-AREA-KIND-001 が引く display-vocab.ts の :109・:114・:266 と owner-runtime.ts の :905・:937 は動かない。T06-SUMMARY: 今の T06 の it（display-vocab.test.ts:469〜:501）は変わっていない。どれも前提は変わっていない (3) 束の中の重なり: (a) P4-UM-QUERY-001 の AC02 も、配送で p4-quake-commentary-text.json を改める（:444 の P4-QCT-AC05 の requirement と :448）。本契約が改めるのは :434（P4-QCT-AC04 の owner-runtime.ts:947 の «»）で、別の行。どちらも行の中の書き換えで行を足さない。後に配送する側は、前の配送の後の file で p4-quake-commentary-text.json の meta.sha256 を取り直す（AC06 (3)） (b) P4-REMOVAL-LOSS-002 は removal-loss.test.ts の :343 の中身を変えて末尾に足す。本契約の AC02 が引く :349・:417 は動かず、中身も変わらない。P4-DV2-T02 は新しい file に置くので、実装の file は重ならない (c) 束の外: draft/cap-detail（b89b9aea、束 3）の P4-DISPLAY-CAPACITY-002 が owner-runtime.ts:994 を «» で引き、本契約の実装が :946〜:950 に足す行でずれる。この木には無い契約なので、束 3 の点検で取り直す（本契約では触らない） (4) レビュー: レビューの子の r0 の P2 1 本・P3 2 本・証拠不足 1 本を r1（182a35c2）で、r1 の P3 を r2（a906d6cd）で当てた（commit の題）。r2 の再レビューの記録はこの木に無い (5) «»: check-contract で本契約の «» は全部 PASS（c9a7c173 の木） (6) 実装が変える行を «» で引く他の行は 3 本: p4-display-wire.types.ts:145 ← p4-display-vocab.json:460（P4-DV-AC05、中身が変わる）、owner-runtime.ts:947 ← p4-quake-commentary-text.json:434（中身が変わる）、owner-runtime.ts:975 ← p4-display-vocab.json:459（:946〜:950 に足す行で動く）。AC05 (4) の他の契約の 3 本と一致。display-wire.ts の :611〜:619、types.ts の :147、owner-runtime.ts の :946・:963・:984 を引く他の行は 0。owner-runtime.ts の :951 より後を引く他の行は :975 の 1 本だけ。display-vocab.test.ts を引く他の行は 5 本（:271・:287・:297・:398・:400、allowedPaths の字と同じ）で、T07 の it の中（:544 の後）と末尾（586 行の後）に足しても動かない。配送で AC06 が改める行（p4-display-vocab.json の :188・:467・:568・:601、p4-display-vocab-tables.md の :438〜:441、p4-quake-commentary-text.json:434）を «» で引く他の行は 0。p4-display-vocab.json を引く他の行は p4-uw-area-kind-tables.md:4 の :191 の 1 本で、改める行ではなく動かない。AC06 (3) の「他の契約は 0」の字をこの数に直した。p4-display-vocab-tables.md を引く他の行は 62 本（P4-DV-001 の 61 本と p4-quake-commentary-text.json:514）で、:438〜:441 を引くものは無い。数えた範囲は reconstruction/contracts の *.json・*.md、docs/specs の *.md、reconstruction/tools/corpus/sequences.json（c9a7c173 の木、file の名前だけの引用も含めた） (7) baseOid を c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5 にした",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P3-DMDATA-NO-CONTRACT-002 の Q-NC2-BASEOID）"
       }
     ],
     "operationContract": {
@@ -71,7 +86,7 @@
     "contractId": "P4-DISPLAY-VOCAB-002",
     "mode": "implementation",
     "objective": "P4-DISPLAY-VOCAB-001 の配送の後のヘルツの総合レビュー 組 B（thread 01a250ad）の P2 2 本と P3 2 本のうち、今の木で成り立った P2 AC06・P2 T06・P3 AC05 と、P3 T02/T07 のうち T07 の分を直す（T02 の分は成り立たず outOfScope）。(1) U-V の固定の部分の読み直しで、削除の候補を前の view の shortfalls だけから求め、view の参照が変わる step の手間を shortfalls の件数に戻す（P4-DV-AC06、表 §6 の 7） (2) T06 の洪水の列を composition root に通す試験を足す (3) 索引の項目の型を unit で縛る（P4-DV-AC05 (1)） (4) T07 に U-W の lastKnown の比べを足す。画面の字と見た目、snapshot と詳細の応答の byte は変えない",
-    "baseOid": "unassigned",
+    "baseOid": "c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -246,7 +261,7 @@
       },
       {
         "id": "P4-DV2-AC06",
-        "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約・表の本文を編集しない。行の中で書き換え、行を足さない）: (1) p4-display-vocab.json: (a) Q-DV-DELIVERY の remaining（:188）の残存のうち、T06 の列・VocabIndexItem<Unit>・T07 の lastKnown の 3 つを「P4-DISPLAY-VOCAB-002 で直した」に、O09 の項を「restart は sequences の指定どおり空から、fixture の無い receive と injectFailure は unmet か final-gate も流さない表（P4-DISPLAY-VOCAB-002 の Q-DV2-DRAFT-FACTS (5)）」に書き換える (b) AC06（:467）の「view の object が前の step と違うときに読み直す」の後に「削除の候補は前の view の shortfalls から求める（P4-DISPLAY-VOCAB-002）」を足す (c) T02 の behavior（:568）の「O09 の筋書きを流し」の後に「（restart は sequences の指定どおり空の owner と新しい stream から。fixture の無い receive と injectFailure は流さない。P4-DISPLAY-VOCAB-002）」を足す (d) T06 の behavior（:601）の末尾に「full の列は P4-DISPLAY-VOCAB-002 の P4-DV2-T02 が composition root に通す」を足す (e) meta.sha256 を取り直す (2) p4-display-vocab-tables.md §12.7 の残存の行（:438〜:441）の行の中に「→ P4-DISPLAY-VOCAB-002 で直した」（:439 の O09 は「→ 筋書きどおり、P4-DISPLAY-VOCAB-002 の Q-DV2-DRAFT-FACTS (5)」）を足す。表 §6 の 7（:320）は変えない (3) «» の付け直し: AC05 (4) の見込みの FAIL の行を配送の木の行に付け直し、P4-DISPLAY-VOCAB-001・P4-QUAKE-COMMENTARY-TEXT-001・本契約の meta.sha256 を取り直す。(1) と (2) で中身が変わる p4-display-vocab.json・tables.md の行を本契約と P4-DISPLAY-VOCAB-001 が «» で引いていれば、その行も付け直す（p4-display-vocab.json の行を引く他の契約は 2026-12-07 の木で 0）",
+        "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約・表の本文を編集しない。行の中で書き換え、行を足さない）: (1) p4-display-vocab.json: (a) Q-DV-DELIVERY の remaining（:188）の残存のうち、T06 の列・VocabIndexItem<Unit>・T07 の lastKnown の 3 つを「P4-DISPLAY-VOCAB-002 で直した」に、O09 の項を「restart は sequences の指定どおり空から、fixture の無い receive と injectFailure は unmet か final-gate も流さない表（P4-DISPLAY-VOCAB-002 の Q-DV2-DRAFT-FACTS (5)）」に書き換える (b) AC06（:467）の「view の object が前の step と違うときに読み直す」の後に「削除の候補は前の view の shortfalls から求める（P4-DISPLAY-VOCAB-002）」を足す (c) T02 の behavior（:568）の「O09 の筋書きを流し」の後に「（restart は sequences の指定どおり空の owner と新しい stream から。fixture の無い receive と injectFailure は流さない。P4-DISPLAY-VOCAB-002）」を足す (d) T06 の behavior（:601）の末尾に「full の列は P4-DISPLAY-VOCAB-002 の P4-DV2-T02 が composition root に通す」を足す (e) meta.sha256 を取り直す (2) p4-display-vocab-tables.md §12.7 の残存の行（:438〜:441）の行の中に「→ P4-DISPLAY-VOCAB-002 で直した」（:439 の O09 は「→ 筋書きどおり、P4-DISPLAY-VOCAB-002 の Q-DV2-DRAFT-FACTS (5)」）を足す。表 §6 の 7（:320）は変えない (3) «» の付け直し: AC05 (4) の見込みの FAIL の行を配送の木の行に付け直し、P4-DISPLAY-VOCAB-001・P4-QUAKE-COMMENTARY-TEXT-001・本契約の meta.sha256 を取り直す。(1) と (2) で中身が変わる p4-display-vocab.json・tables.md の行を本契約と P4-DISPLAY-VOCAB-001 が «» で引いていれば、その行も付け直す（p4-display-vocab.json の行を引く他の契約の行は 1 本で、p4-uw-area-kind-tables.md:4 が :191 を引く。(1) が改める行ではなく、行の中の書き換えでは動かない。2026-12-08 の発注前点検で c9a7c173 の木を数えた、Q-DV2-BASEOID）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-vocab.json:188 «54e29aedc8dbdc5f»",
           "reconstruction/contracts/p4-display-vocab.json:568 «b2d5f46e432ba27f»",
@@ -382,18 +397,6 @@
       "足した仕組みごとに「無いと何が壊れるか」を 1 行（AC07 (1)）",
       "追加した試験ごとに対応を 1 行（T01・T04 契約境界、T02 実不具合、T03 受入条件）。既存の試験の期待は変えない（P4-DV2-D-COUNT=B）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-DV2-BRANCHES",
-        "owner": "integrator",
-        "blocks": [
-          "発注前点検（P4-DV2-D-FORM・D-COUNT・D-INDEX-TYPE・D-T06-SUMMARY の確定と baseOid の割り当て）"
-        ],
-        "resolveBy": "発注前点検の前",
-        "requiredEvidence": [
-          "4 つの分岐の統合担当の決め（どれも画面の出る・出ないを変えないので作者の分岐にしない）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

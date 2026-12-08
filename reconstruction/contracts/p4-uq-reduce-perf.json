@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "89e0bd64b54d440af35d57b5dbf36690326c563c6636675e08585b166fadbb75",
+    "sha256": "79b94fc5aab26318bb92d02e1b4ef718d42ae23a1a9eb9834489ab29a395c8bd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -14,8 +14,8 @@
         "B": "A に (a) を足す: namesMissing の walk を observationOf の walk にまとめ、観測点の木を 1 周にする",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-UQR-BASEOID",
         "reason": "起草の写しの host の測り（Q-UQR-PROBE (3)）で、区分 b の中央は今 107.6〜109.1 ms、A で 54.0〜55.2 ms、B で 46.1〜47.8 ms。B が足すのは約 8 ms で、そのために parseSeismic の Name の欠けの印を付ける順を observationOf の中へ移し、seismic.ts の行が 6 行減る。その下の行を引くほかの契約の «» 27 個がずれ、p3-unit-q-capacity.json の seismic.ts:114（namesMissing の中の行）は行そのものが消え、:137（items.push の行）は中身が変わるので、この 2 個は手で付け替える（Q-UQR-ANCHORS (2)）。A は seismic.ts の行の数を変えない"
       },
       {
@@ -25,8 +25,8 @@
         "B": "leafValues そのものを、読む葉だけ直す形に替える（戻りの型が ReadonlyMap でなくなるので、tsunami.ts の型の注記 5 か所と weather-timeseries.ts の 1 か所も替える）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-UQR-BASEOID",
         "reason": "B は 4 つの domain が速くなりうるが、U-Q 以外は測っておらず、同じ値の確かめの範囲が 3 つの domain の corpus に広がる。A は U-Q の受信だけを変え、ほかの domain の読みは今の leafValues のまま。A の後は xml-read.ts に同じ値を返す読み方が 2 つ残る（leafValues と leafValue）ので、B は別の契約にできる"
       },
       {
@@ -48,8 +48,8 @@
         "B": "leafMaterialValue を classifyMaterial の直前に、leafValue を leafValues の直後に置く",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当）",
-        "ruling": "",
+        "status": "確定（統合担当の決め、2026-12-08 の発注前点検）",
+        "ruling": "発注前点検で推奨の A に確定（統合担当、2026-12-08）。Q-UQR-BASEOID",
         "reason": "A はどの file でも既存の行をずらさない。中身が変わる行を引くほかの契約の «» は 2 個（AC04）。B は decode-material.ts の :420 より下の行が 4 行ずれ、そこを引く «» 11 個（:427・:435・:453 の 2 個・:472・:485・:493・:494・:495・:497 の 2 個）と、xml-read.ts の :42 を引く 1 個を付け直す。関数の宣言は巻き上がるので、末尾に置いても呼べる"
       }
     ],
@@ -88,6 +88,14 @@
         "source": "r1（2026-12-08 0 時台、72ba4df6 の作業木で、seismic-unit.test.ts の末尾に T01 の案を一時に足し、確かめた後に元へ戻した）",
         "closed": "(1) 78_01_01_240613_VXSE62 の観測点は 8 つで、Code と LgInt は 0421200 が 3、0421501・0450100・0220100・0220500・0244200・0330102・0321500 が 1（報の中の順） (2) 今の code で T01 は通る (3) observationOf で観測点の LgInt を読まず null を渡す形（maxLgInt: valueOf(station ? null : first(node, \"MaxLgInt\"), values)）にすると、T01 は 8 つの観測点とも kind missing になって落ちた。製品は元に戻した",
         "remaining": "なし"
+      },
+      {
+        "id": "Q-UQR-BASEOID",
+        "status": "closed",
+        "source": "統合担当の発注前点検（2026-12-08、c9a7c173 の木 = 束 1 の batch/b1 d3d60661 の上に束 2 の 5 本の起草の commit を cherry-pick した batch/b2。main は 272c6374 のまま）",
+        "closed": "(1) decisionBranches は 4 本。統合担当の起草案 3 本（P4-UQR-D-SCOPE・P4-UQR-D-LEAF・P4-UQR-D-PLACE）を推奨の A で確定した。どれも電文の読み取り結果（parseSeismic の結果・U-Q の state・view・保存の byte）を 1 byte も変えない方式の決め（objective）なので、画面と通知に届くものも変わらない。P4-UQR-D-EQUIVALENCE は起草の r1（2026-12-08 0 時台）で C に確定済みで、変えない。作者の分岐は 0 本。status が「起草案」「未決」の分岐は 0 本 (2) 4 本の前提を後の動きに照らした: main は起草の基点 272c6374 から進んでいない。2026-12-07 以後に更新された branch 47 本のうち、束 2 の 5 本が変える file を main との分岐点から変えるのは、5 本の起草の branch と batch/b2 だけで、起草の branch の 5 本の契約の file はこの木と同じ blob。束 1 が変えたのは契約と表の 6 file（GIS と表示の殻・PERSONA-WALK）だけで、272c6374 からこの木までに src と test は変わっていない（git diff --name-only は reconstruction/contracts の 11 file）。束 1 の 6 file が持つ «» は (6) の数に入っている。束 2 の他の 4 本は decode-material.ts・xml-read.ts・seismic.ts・seismic-unit.test.ts・p3-terminal-rain-evict.json・p3-decode-number-linear.json を変えない。SCOPE（seismic.ts の行の数を変えない）・LEAF（tsunami・volcano・weather-timeseries の leafValues はそのまま）・PLACE（末尾に置いて行をずらさない）の前提の行は «» が PASS で、変わっていない。どれも前提は変わっていない (3) 束の中の重なり: 実装の file と配送で改める file は、束 2 の他の 4 本と重ならない (4) レビュー: レビューの子の r0 の P2・P3 を r1（0a3b8bf2）で、r1 の P3 を r2（53d66a7a）で当てた（commit の題）。r2 の再レビューの記録はこの木に無い (5) «»: check-contract で本契約の «» は全部 PASS（c9a7c173 の木） (6) 実装が変える行（decode-material.ts の :427 と末尾〔511 行の後〕への追加、xml-read.ts の :2・:7・:13 と末尾〔42 行の後〕への追加、seismic.ts の :7・:70・:283、seismic-unit.test.ts の末尾〔1340 行の後〕への追加）を «» で引く他の行は 2 本: xml-read.ts:7 ← p3-terminal-rain-evict.json:209、decode-material.ts:427 ← p3-decode-number-linear.json:191。AC04 (1)(2) と一致。decode-material.ts を引く他の行は 32 本、xml-read.ts は 7 本、seismic.ts は 34 本（Q-UQR-ANCHORS の数と同じ）、seismic-unit.test.ts は 16 本（最も後ろは :1282）で、2 本のほかは行も中身も動かない。配送で AC04 が改める行（p3-terminal-rain-evict.json:209・p3-decode-number-linear.json:191）を «» で引く他の行は 0。p3-terminal-rain-evict.json は :145・:215 を p3-terminal-debug-reject.json の :173・:174 が引くが、:209 の行の中の書き換えでは動かない。p3-decode-number-linear.json を引く行は 0。数えた範囲は reconstruction/contracts の *.json・*.md、docs/specs の *.md、reconstruction/tools/corpus/sequences.json（c9a7c173 の木、file の名前だけの引用も含めた） (7) baseOid を c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5 にした",
+        "remaining": "",
+        "reason": "発注前点検の記録（手本は P3-DMDATA-NO-CONTRACT-002 の Q-NC2-BASEOID）"
       }
     ],
     "operationContract": {
@@ -99,7 +107,7 @@
     "contractId": "P4-UQ-REDUCE-PERF-001",
     "mode": "implementation",
     "objective": "構造的欠陥台帳 119 の U-Q の分を減らす。観測点 30,000 の VXSE53 を受けると、U-Q の reduce（decode の終わり→generationRaisedMs）が MacBook で約 108 ms かかり、その間 seismic の実行場所はほかの入力を処理できない。重いのは parseSeismic が XML の木を読み直す所で、leafValues が木の全部の葉に値を当て（1 報で約 33 ms）、localName が子を探すたびに split を作る（約 14 ms）。これを、電文の読み取り結果（parseSeismic の結果・U-Q の state・view・保存の byte）を 1 byte も変えずに、(b) 値は parseSeismic が読む葉だけ直す (c) localName と first を配列を作らない形にする、で約 55 ms にする（Q-UQR-PROBE）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
