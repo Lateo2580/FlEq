@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "c1bc69ccd0c122604985b0793dcd6190025cc37b5a182d4c21de891a28e3f542",
+    "sha256": "ea70cd98a7aba37621da212ac0205a64e0ec9b0b2e5c793a5f714a8defb7b7c1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -22,7 +22,7 @@
       {
         "id": "P3-LTK-D-MEMPAIR",
         "kind": "作者",
-        "A": "（r4 で外した。作者裁定 B）記憶のときの同じ報の対に、手元と届いた報の Control/DateTime が両方読めて届いた報が手元以上という条件を足す直し。r3 の字の全文は ce45a17f の本ファイルの同じ欄",
+        "A": "（r4 で外した。作者裁定 B）記憶のときの同じ報の対に、手元と届いた報の Control/DateTime が両方読めて届いた報が手元以上という条件を足す直し。r3 の字の全文は 509ee58d の本ファイルの同じ欄",
         "B": "今のまま（記憶でも samePair だけで対にする）",
         "recommended": "A",
         "provisional": "B",
@@ -105,7 +105,7 @@
       {
         "id": "Q-LTK-AUTHOR",
         "status": "closed",
-        "source": "作者の裁定（2026-12-08 07:09）「それで進めてください。」。判断カード ~/Obsidian/Liebe/Artifacts/FlEq/判断カード/2026-12-08-竜巻の記録の鍵と記憶の対.md（問い 2 は推奨を A から B に替えて聞いた）。記録は ce45a17f",
+        "source": "作者の裁定（2026-12-08 07:09）「それで進めてください。」。判断カード ~/Obsidian/Liebe/Artifacts/FlEq/判断カード/2026-12-08-竜巻の記録の鍵と記憶の対.md（問い 2 は推奨を A から B に替えて聞いた）。記録は 509ee58d",
         "closed": "P3-LTK-D-KEY＝A（問い 1）、P3-LTK-D-MEMPAIR＝B（問い 2）。r4 で外したもの: AC05、T02、T01 (i)、AC01 (7) の「手元が記憶なら AC05」、AC04 (12)(13) の記憶の字と (14)、D-MEMPAIR の A の字、objective・allowedPaths・AC03 (4)・outOfScope・artifactRequirements の記憶の対の直しの字と D-KEY=B のときの字。outOfScope に記憶の対を直さないこと（台帳 163）を書き足した。外した AC05・T02・(14)・(i) はどれもその並びの末尾なので、番号は詰めず欠番も出ない。D-MEMPAIR の kind は status に合わせて「作者」に直した。Q-LTK-R3-FACTS の閉じた記録にある AC05（source の BM・AM の木と (2)）は r3 の名前で、r4 の形は Q-LTK-R1-FACTS・Q-LTK-R2-FACTS の A2 の木（鍵の題から末尾を除き、:798 で 2 通りに比べ、:412 で見える記録の題を比べる）に当たる。A2 の木で local-bulletins-unit.test.ts:155 の期待の字を改めて VPHW51 を送る既存の試験の file を回すと、使い捨ての 1 本を除いて 70 本が緑・5 本が skip（Q-LTK-R1-FACTS (6)）。Q-LTK-R3-FACTS (3) の 112 場合の表は A2 の木では走らせていない"
       },
       {
@@ -126,7 +126,7 @@
     "contractId": "P3-LOCAL-TORNADO-KEY-001",
     "mode": "implementation",
     "objective": "U-M の竜巻の記録の鍵（subject）の題から、Head/Title の末尾の「（竜巻注意）」「（竜巻目撃）」を除く。同じ府県予報区の「竜巻目撃」の報の後に「竜巻注意」の報が来ても snapshot の竜巻の項目は 1 つのままで、解除の報は題の末尾にかかわらずその記録を ended にする。手元が見える記録のときの同じ報の対は今どおり Head/Title の同じ VPHW50・VPHW51 に限る（P3-LTK-D-KEY=A、作者裁定）。手元が記憶のときの同じ報の対は今のまま（P3-LTK-D-MEMPAIR=B、作者裁定。台帳 163）",
-    "baseOid": "4fdfeb9fe0d717bd7200d2f256a30babe698f2e8",
+    "baseOid": "cb7c8554a0de6ba46078c2c073bc47144c9cc613",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

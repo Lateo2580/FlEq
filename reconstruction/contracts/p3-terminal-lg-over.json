@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "1be0cd6e30b82f84a0dc243b81b9db88943394b4817fde607827ad10c1fadf92",
+    "sha256": "9a4897dc3d13efb3eb79d455d803deaeb1587b3e2e97301eb03a82222284da23",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -40,7 +40,7 @@
     "contractId": "P3-TERMINAL-LG-OVER-001",
     "mode": "implementation",
     "objective": "長周期地震動階級の To が over の報で、新築の端末が電文の字 over をそのまま「1〜over」と出す（format.ts の lgLabel）のを、P3-TLO-D-OVER-TEXT の作者裁定 C（2026-12-08）の「<From>程度以上」に直す（「長周期階級 1程度以上」「階級1程度以上」）。lgLabel の中だけで直す（呼び手の :670・:702 は変えない）。通知（長周期の字を出さない）・chrome-eew・ディスプレイ・旧築は触らない",
-    "baseOid": "59c53b6ceb78b9668d8b0695fa844babe178acef",
+    "baseOid": "d834ac9c2f01a38aafe27015dfe5c12d389cd7d8",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

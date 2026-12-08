@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "ebf5d9be9de3ae5d6f62b8e8064bca3e52f5633c2b3f7e8a31689f399a85dd8e",
+    "sha256": "3f51b9e8d1aa6406b0a2560736d415dd098a65cde3302d4d6b9fac4001c3c78d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -143,7 +143,7 @@
     "contractId": "P3-CLI-START-STOP-001",
     "mode": "implementation",
     "objective": "起動の途中に来た終了の要求（SIGINT・SIGTERM・SIGHUP）が host の最初の接続の試行を止めない期間がある。(i) 起動の契約の一覧の GET（cli.ts:345）は停止を知らず、答えか 15 秒を待ってから 0 で戻る (ii) startP2Host の中で host が SIGINT・SIGTERM を聞き始める前（host.ts:539〜:540 より前。:99 の表示の server と :196 の startRuntime の await の間）の要求は、CLI が印を付けるだけで、host は socket の一覧 2 本・POST・WebSocket の open まで進み、戻った後に CLI の stop() が閉じて DELETE する (iii) SIGHUP は host が聞かないので、最初の試行の途中でも同じく確立まで進む（ヘルツ thread 01a25053 の P2）。CLI が持つ 1 つの AbortController を終了の要求で abort し、その signal を契約の一覧の GET と startP2Host（P2HostConfig の stopRequest）に渡す。host は SIGINT・SIGTERM を登録する所（:540）で、既に abort なら stop() を呼び、まだなら abort で stop() を呼ぶ。止めた後は最初の試行を始めない。あわせて、同じレビューの P3（P3-NC2-T05 の start frame の socketId が REST の id とずれる）を直す",
-    "baseOid": "9629c7639c6ec94a4b827a66ceaf05f0af6bd950",
+    "baseOid": "23ebbef3eb8c54b4810b3832ecc738a853d0c48d",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
