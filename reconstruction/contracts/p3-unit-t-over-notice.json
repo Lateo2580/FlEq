@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "aca5c2cfd0731031090efca4296766b1fb8df23a",
-    "sha256": "450fbfb87851141c54028325e7eaa16bd1c9e1740e3488cd18493e25648ce2f3",
+    "sha256": "966f3025f5d08bbb4eb7a7fedc582bb9428d7978e54f294e084eca8efc6ff1bf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
@@ -36,12 +36,12 @@
         "kind": "作者",
         "question": "観測の報が続けて容量で断られたとき、断るたびに通知するか",
         "A": "予報の拒否と同じ決まり: 通常・訓練・試験ごとに【処理できていません】の通知は 1 つで、最後に作った通知の期限（desktop 180 秒）までは、同じか軽い段の拒否では新しく作らない（P3-NOTICE-LEDGER-001 の P3-NL-AC02 の (6)、reconstruction/src/units/tsunami/tsunami-unit.ts:719 «96447d0d4c51d953»・reconstruction/src/units/tsunami/tsunami-unit.ts:720 «255c31f8e0275a9d»）。重い段の拒否（津波警報の報の拒否など）は置き換えて出す（reconstruction/src/units/tsunami/tsunami-unit.ts:725 «e7171c56b8bbc852»）",
-        "B": "観測の拒否は断るたびに 1 件出す（前の【処理できていません】を置き換えず、失敗の印も付けない。通知の待ちの上限 128 件・131,072 byte と世代の上限の内のとき、reconstruction/src/units/tsunami/tsunami-unit.ts:40 «e03057af8e6a011b»・reconstruction/src/units/tsunami/tsunami-unit.ts:713 «2b8484daec68d724»）",
+        "B": "観測の拒否は断るたびに 1 件出す（前の【処理できていません】を置き換えず、失敗の印も付けない。同じ報の再送・別の fragment は同じ id〔拒否した報の版の鍵から作る〕になるので、同じ id があれば足さない。通知の待ちの上限 128 件・131,072 byte と世代の上限の内のとき、reconstruction/src/units/tsunami/tsunami-unit.ts:40 «e03057af8e6a011b»・reconstruction/src/units/tsunami/tsunami-unit.ts:713 «2b8484daec68d724»）",
         "recommended": "A",
         "provisional": "A",
         "status": "作者の裁定待ち（起草 2026-12-09）",
         "ruling": "未裁定",
-        "reason": "場面: 15:40 発表の沖合の観測の続報が断られて通知が出る（期限は受けた時刻の 180 秒後、15:43 ごろ）。15:42 発表の同じ観測の次の続報も新しい観測点 1 点で断られ、15:46 発表のその次の続報も断られる。A: 15:42 の拒否では通知も音も出ず、15:46 の拒否で『【処理できていません】沖合の津波観測に関する情報（15:46 発表）』が出る。B: 15:42 と 15:46 の両方で出る。 推奨 A の理由: (1) 観測点が上限ちょうどの間は、観測点の増える続報がどれも断られる（P3-UNIT-T-CAPACITY-001 の P3-UTC-AC05）ので、B では続報ごとに通知と音が出る (2) A は予報の拒否の決まりのままで、足す決まりが無い (3) 断られている間は chrome-eew の容量超過の 1 行が出続ける。A の代償: 通知から 180 秒の間に断られた 2 件目以降の報の発表時刻は通知に出ない（上の 15:42）。 作者に見せる字: 問い「観測の報が続けて断られたとき、断るたびに通知しますか」。場面「15:40 の拒否で通知。15:42・15:46 の続報も断られる」。★A 3 分に 1 件まで（推奨）「15:42 は出ず、15:46 は出る。予報の報を断ったときと同じ決まり」。B 毎回「15:42 も 15:46 も出る」。推奨「A。上限ちょうどの間は続報がどれも断られるので、毎回だと続報ごとに鳴る」"
+        "reason": "場面: 15:40 発表の沖合の観測の続報が断られて通知が出る（期限は受けた時刻の 180 秒後、15:43 ごろ）。15:42 発表の同じ観測の次の続報も新しい観測点 1 点で断られ、15:46 発表のその次の続報も断られる。A: 15:42 の拒否では通知も音も出ず、15:46 の拒否で『【処理できていません】沖合の津波観測に関する情報（15:46 発表）』が出る（時計を確かめた後。確かめる前は失敗の印が期限を過ぎても有効なまま〔:719・reconstruction/src/units/tsunami/tsunami-unit.ts:793 «9903d02e4e7c5f3a»〕で、確かめるまで出ない）。予報の報を断った【処理できていません】（津波警報など）が期限の内にあるときの観測の拒否も、D-LEVEL=A なら出ない（観測の info はそれより軽い）。B: 15:42 と 15:46 の両方で出る。 推奨 A の理由: (1) 観測点が上限ちょうどの間は、観測点の増える続報がどれも断られる（P3-UNIT-T-CAPACITY-001 の P3-UTC-AC05）ので、B では続報ごとに通知と音が出る (2) A は予報の拒否の決まりのままで、足す決まりが無い (3) 断られている間は chrome-eew の容量超過の 1 行が出続ける。A の代償: 通知から 180 秒の間に断られた 2 件目以降の報の発表時刻は通知に出ない（上の 15:42）。 作者に見せる字: 問い「観測の報が続けて断られたとき、断るたびに通知しますか」。場面「15:40 の拒否で通知。15:42・15:46 の続報も断られる」。★A 3 分に 1 件まで（推奨）「15:42 は出ず、15:46 は出る。予報の報を断ったときと同じ決まり。津波警報の拒否の通知が出ている 3 分の間の観測の拒否も出ない」。B 毎回「15:42 も 15:46 も出る」。推奨「A。上限ちょうどの間は続報がどれも断られるので、毎回だと続報ごとに鳴る」"
       },
       {
         "id": "P3-UTON-D-SCOPE",
@@ -86,6 +86,17 @@
         "status": "確定（統合担当の決め、起草 2026-12-09）",
         "ruling": "起草で A（統合担当、2026-12-09）",
         "reason": "K12 の実装は P3-CC-T16 の it の入力（tsunami-unit.test.ts の詰め物と期待の行）を変え、本契約は同じ it の名と観測の行の期待を変える。本契約の配送は K12 の AC05 の行を改め、K12 の «» を付け直す。順に入れれば、同じ file を 2 つの実装が同時に持たない"
+      },
+      {
+        "id": "P3-UTON-D-ID",
+        "kind": "統合担当",
+        "A": "id を P3-UNIT-T-OVER-NOTICE-001、file を reconstruction/contracts/p3-unit-t-over-notice.json にする",
+        "B": "P3-CURRENCY-COVERAGE-002（p3-currency-coverage-002.json）にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、起草 2026-12-09）",
+        "ruling": "起草で A（統合担当、2026-12-09）",
+        "reason": "K12（P3-UNIT-T-CAPACITY-001）の分岐から起こした U-T の通知の契約で、K13（P3-UNIT-N-SERIES-001）の残りから起こした U-N の通知の契約 P3-UNIT-N-NOTICE-001 と同じ形（P3- の接頭辞・unit の名・通知）にした。K12 の分岐と起草の branch（draft/ut-over-notice）の OVER-NOTICE を名に残す。B を採らないのは、-002 は元の契約の続き（例 P3-LANDSLIDE-UNIT-002）の名で、P3-CURRENCY-COVERAGE-001 は U-T・U-Q・U-E・U-W・U-F の失敗の扱いを持つのに、本契約は U-T の観測だけを変えるため。計画の表（p3-order-plan.md・p4-order-plan.md）に接頭辞の決まりの字は無い"
       }
     ],
     "questionResolutions": [
@@ -100,14 +111,14 @@
         "id": "Q-UTON-ANCHORS",
         "status": "closed",
         "source": "起草（変える行を引く «» を repo 全体で git grep した）",
-        "closed": "実装で中身が変わる行: tsunami-unit.ts:720 を引く «» は reconstruction/contracts/p3-notice-ledger.json:633 «0e3d5637b1b706bf» と P3-UNIT-T-CAPACITY-001 の :76・:244・:295。D-SOUND=B・D-LEVEL=B・D-REPEAT=B のときに変わる :722・:723・:725〜:727 を引く «» は本契約のほかに無い（:724 を引く P4-NOTICE-TEXT-SOUND-001 は :724 を変えないので影響なし。:712・:713・:716・:719 も変えない）。p2-shared-runtime.types.ts:149・notice-mark.ts:193、tsunami-unit.test.ts:742・:756 を引く «» は本契約のほかに無い。tsunami-unit.test.ts を引く «» の最大の行は :708 で、新しい it を :762 の後に足しても動かない。配送で改める原文の行: reconstruction/contracts/p3-currency-coverage.json:34 «77264aaea2922beb» を p3-notice-ledger.json の 2 か所（reconstruction/contracts/p3-notice-ledger.json:449 と :614、同じ字の行）と P3-UNIT-T-CAPACITY-001 の :32 が引き、reconstruction/contracts/p3-currency-coverage.json:593 «d306c3bb4a14d7d5» を reconstruction/contracts/p3-weather-notice.json:794 «377da524afab8b55» が引く。reconstruction/contracts/p3-currency-coverage.json:775 «8d7724790688efd4» と reconstruction/contracts/p3-unit-t-capacity.json:289 «0164ec8132320760» を引く «» は本契約のほかに無い",
+        "closed": "実装で中身が変わる行: tsunami-unit.ts:720 を引く «» は reconstruction/contracts/p3-notice-ledger.json:633 «0e3d5637b1b706bf» と P3-UNIT-T-CAPACITY-001 の :76・:244・:295。D-SOUND=B・D-LEVEL=B・D-REPEAT=B のときに変わる :722・:723・:725〜:727 を引く «» は本契約のほかに無い（:724 を引く P4-NOTICE-TEXT-SOUND-001 は :724 を変えないので影響なし。:712・:713・:716・:719 も変えない）。p2-shared-runtime.types.ts:149・notice-mark.ts:193、tsunami-unit.test.ts:742・:756 を引く «» は本契約のほかに無い。tsunami-unit.test.ts を引く «» の最大の行は :708 で、新しい it を :762 の後に足しても動かない。配送で改める原文の行: reconstruction/contracts/p3-currency-coverage.json:34 «77264aaea2922beb» を p3-notice-ledger.json の 2 か所（reconstruction/contracts/p3-notice-ledger.json:449 と :614、同じ字の行）と P3-UNIT-T-CAPACITY-001 の :32 が引き、reconstruction/contracts/p3-currency-coverage.json:593 «d306c3bb4a14d7d5» を reconstruction/contracts/p3-weather-notice.json:794 «377da524afab8b55» が引く。reconstruction/contracts/p3-currency-coverage.json:775 «8d7724790688efd4» と reconstruction/contracts/p3-unit-t-capacity.json:289 «0164ec8132320760» を引く «» は本契約のほかに無い。ほかに確かめたこと: (a) reconstruction/test の下で失敗の印の段を warning・critical に限ることを確かめる試験（info の印の読み戻しを invalid と期待する行）は grep で 0 件（failureMarks を持つ試験は空の一覧か critical・warning の印を作るだけ） (b) 契約と spec の中で『観測の報の拒否は通知しない』と書く行は reconstruction/contracts/p3-currency-coverage.json:34 と P3-UNIT-T-CAPACITY-001 の :32（P3-UTC-D-OVER-NOTICE の reason、裁定の前の今の動きの記録なので改めない）だけ（観測・拒否・鳴らない等の字の組で grep）。reconstruction/contracts/p3-terminal-capacity-note.json の『U-T も同じ（観測の拒否…）』は端末の行の話で、本契約は端末を変えない",
         "remaining": "なし（付け直しは P3-UTON-AC06 の (5)）"
       },
       {
         "id": "Q-UTON-WORDS",
         "status": "closed",
         "source": "P3-UNIT-T-CAPACITY-001 の P3-UTC-D-OVER-NOTICE の reason（作業ノートの Session-log 2026-10-17-fleq-behavior-table-draft2.md :39〜:43 を引く。本契約の起草では原文を開いていない）",
-        "closed": "作者の 2026-10-17 の言葉（K12 の reason の引用）: 「重大情報の欠落は絶対にあってはならないこと」「地震情報ならまだしも津波情報で「処理できていない」旨のメッセージを当事者が読んだらもどかしくて堪らないと思う」。2026-12-09 の作者の裁定は P3-UTC-D-OVER-NOTICE=B（reconstruction/contracts/p3-unit-t-capacity.json:31 «66ed976654e07a4d»）。本契約の 3 つの作者の分岐は、この裁定で『その契約で作者に聞く』とされた段と音と、続いたときの扱い",
+        "closed": "作者の 2026-10-17 の言葉（K12 の reason の引用）: 「重大情報の欠落は絶対にあってはならないこと」「地震情報ならまだしも津波情報で「処理できていない」旨のメッセージを当事者が読んだらもどかしくて堪らないと思う」。2026-12-09 の作者の裁定は P3-UTC-D-OVER-NOTICE=B（reconstruction/contracts/p3-unit-t-capacity.json:31 «66ed976654e07a4d»）。この裁定が『その契約で作者に聞く』としたのは通知の段と音で、本契約の P3-UTON-D-LEVEL・P3-UTON-D-SOUND がそれに当たる。P3-UTON-D-REPEAT（続いたときの扱い）は本契約の起草で足した問い",
         "remaining": "言葉の原文の照合は作者に見せる前に親が行う"
       }
     ],
@@ -234,7 +245,7 @@
       },
       {
         "id": "P3-UTON-AC03",
-        "requirement": "続いたとき: D-REPEAT=A なら予報の報の【処理できていません】と同じ決まり（P3-CC-AC10 の (4)〜(6)、P3-NL-AC02 の (6)）: 同じ operation の失敗の印が有効（時計を確かめた後は until が今より後、確かめる前は until によらず有効）で、その段が新しい通知の段と同じか重ければ作らない。軽ければ固定の subject の通知を全部置き換え、失敗の印を新しい段と最後の expiresAt にする。収まる（通知の待ちの件数・byte と世代の上限の内、ほかを退去させない）ときだけ当てる。D-LEVEL=A では、観測の info の通知は予報の warning・critical の通知を止めず、予報の通知が出ている間（印の until まで）の観測の拒否では作らない。D-REPEAT=B なら観測の拒否は失敗の印を見ず、印を付けず、固定の subject の他の通知を置き換えず（予報の拒否が置き換えるのは今どおり）、収まるときに足す",
+        "requirement": "続いたとき: D-REPEAT=A なら予報の報の【処理できていません】と同じ決まり（P3-CC-AC10 の (4)〜(6)、P3-NL-AC02 の (6)）: 同じ operation の失敗の印が有効（時計を確かめた後は until が今より後、確かめる前は until によらず有効）で、その段が新しい通知の段と同じか重ければ作らない。軽ければ固定の subject の通知を全部置き換え、失敗の印を新しい段と最後の expiresAt にする。収まる（通知の待ちの件数・byte と世代の上限の内、ほかを退去させない）ときだけ当てる。D-LEVEL=A では、観測の info の通知は予報の warning・critical の通知を止めず、予報の通知が出ている間（印の until まで）の観測の拒否では作らない。D-REPEAT=B なら観測の拒否は失敗の印を見ず、印を付けず、固定の subject の他の通知を置き換えず（予報の拒否が置き換えるのは今どおり）、同じ id（同じ報の再送・別の fragment）がもう固定の subject にあれば足さず（id・期限・配送の状態はそのまま）、無ければ収まるときに足す",
         "evidenceRefs": [
           "reconstruction/src/units/tsunami/tsunami-unit.ts:719 «96447d0d4c51d953»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:720 «255c31f8e0275a9d»",
@@ -248,7 +259,7 @@
       },
       {
         "id": "P3-UTON-AC04",
-        "requirement": "型と保存（D-LEVEL=A のときだけ）: FailureMark の level を \"info\" | \"warning\" | \"critical\" にし（p2-shared-runtime.types.ts:149）、readFailureMarks の受ける段に info を足す（notice-mark.ts:193、U-T と U-Q が共用。U-Q は info の印を作らない）。normal と cancel の印は今どおり読み戻しで invalid。保存の版は上げない（P3-UTON-D-VERSION=A）。失敗の通知の intent の読み戻しは、観測の source と段 info を今も受ける（変えない）。D-LEVEL=B では型と読み戻しを変えない",
+        "requirement": "型と保存（D-LEVEL=A のときだけ）: FailureMark の level を \"info\" | \"warning\" | \"critical\" にし（p2-shared-runtime.types.ts:149）、readFailureMarks の受ける段に info を足す（notice-mark.ts:193、U-T と U-Q が共用。U-Q の作る条件は warning か critical だけなので、U-Q は info の印を作らない、reconstruction/src/units/seismic/seismic-unit.ts:1115 «f2fd98258357885a»）。normal と cancel の印は今どおり読み戻しで invalid。保存の版は上げない（P3-UTON-D-VERSION=A）。失敗の通知の intent の読み戻しは、観測の source と段 info を今も受ける（変えない）。D-LEVEL=B では型と読み戻しを変えない",
         "evidenceRefs": [
           "reconstruction/contracts/p2-shared-runtime.types.ts:149 «80ae35de6f042aee»",
           "reconstruction/src/units/notice-mark.ts:193 «9470ae7cd4bde492»",
@@ -291,7 +302,7 @@
           "P3-UTON-AC01",
           "P3-UTON-AC02"
         ],
-        "behavior": "新しい it（tsunami-unit.test.ts の :762 の後）: 通常の運用の画面に出ている VTSE52 の観測だけで観測点を上限ちょうどにした state（observation() の family VTSE52 の合成、1 つの観測 256 点ずつ）へ、その中の 1 つの観測の続報（次の Serial、既存の 1 点の高さの更新と新しい 1 点）を受ける: decision capacityExceeded、観測の記録は前の版のまま、新しく入る intent は subject normal/capacityRejected の desktop と sound の 2 件（D-SOUND=B なら desktop の 1 件）で、desktop の title が『【処理できていません】沖合の津波観測に関する情報（HH:MM 発表）』、body が『容量の上限のため、この報を処理できていません。』、段が D-LEVEL の段、priorityGroup が other。同じ形を training で受けると desktop の 1 件で、title の頭が『【訓練】【処理できていません】』"
+        "behavior": "新しい it（tsunami-unit.test.ts の :762 の後）: 通常の運用の画面に出ている VTSE52 の観測だけで観測点を上限ちょうどにした state（observation() の family VTSE52 の合成、1 つの観測 256 点ずつ）へ、その中の 1 つの観測の続報（次の Serial、既存の 1 点の高さの更新と新しい 1 点）を受ける: decision capacityExceeded、観測の記録は前の版のまま、subject normal/capacityRejected の intent（既存の notices の helper で数える。同じ step では断った観測の subject のまだ出ていない desktop の title の書き換え〔P3-CC-D-PENDING〕も入るので、step の intents の件数では数えない）は desktop と sound の 2 件（D-SOUND=B なら desktop の 1 件）で、desktop の title が『【処理できていません】沖合の津波観測に関する情報（HH:MM 発表）』、body が『容量の上限のため、この報を処理できていません。』、段が D-LEVEL の段、priorityGroup が other。同じ形を training で受けると desktop の 1 件で、title の頭が『【訓練】【処理できていません】』"
       },
       {
         "testId": "P3-UTON-T02",
@@ -394,7 +405,7 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
       "最小実装・最小テスト: 足す仕組みは無い（作る条件の行を広げ、D-LEVEL=A なら失敗の印の段に info を足す）。新しい試験は P3-UTON-T01（受入）・T03・T04（契約境界、T04 は D-LEVEL=A のときだけ）、期待を変える試験は P3-UTON-T02（P3-CC-T16 の観測の行、理由は behavior）",
       "旧築（src/）と test/fixtures を変えないので、旧築の build と test は要らない",
-      "残存: (1) D-LEVEL=A なら、mute の間は観測の【処理できていません】は desktop も音も止まる。音は観測を採ったときと同じで、音だけでは断ったと分からない (2) D-REPEAT=A なら、通知から最長 180 秒の間に断られた 2 件目以降の観測の報の発表時刻は通知に出ない（chrome-eew の 1 行と取りこぼしの件数には残る） (3) D-LEVEL=B かつ D-REPEAT=A なら、観測の通知から最長 180 秒、津波警報への発令・引上げを含む予報の報の拒否の【処理できていません】が出ない (4) fresh が空の観測（予報の終わった観測・表示の期限を過ぎた観測など）と取消・取り直しの観測の拒否は今どおり通知しない（P3-UTON-D-WHEN） (5) D-LEVEL=A で info の印を保存した後に前の build へ戻すと、そのスロットは invalid（P3-UTON-D-VERSION）"
+      "残存: (1) D-LEVEL=A なら、mute の間は観測の【処理できていません】は desktop も音も止まる。音は観測を採ったときと同じで、音だけでは断ったと分からない (2) D-REPEAT=A なら、通知から最長 180 秒の間に断られた 2 件目以降の観測の報の発表時刻は通知に出ない（chrome-eew の 1 行と取りこぼしの件数には残る） (3) D-LEVEL=B かつ D-REPEAT=A なら、観測の通知から最長 180 秒、津波警報への発令・引上げを含む予報の報の拒否の【処理できていません】が出ない (4) fresh が空の観測（予報の終わった観測・表示の期限を過ぎた観測など）と取消・取り直しの観測の拒否は今どおり通知しない（P3-UTON-D-WHEN） (5) D-LEVEL=A で info の印を保存した後に前の build へ戻すと、そのスロットは invalid（P3-UTON-D-VERSION） (6) D-REPEAT=A では、時計を確かめる前は失敗の印が期限を過ぎても有効なままなので、確かめるまで 2 件目の観測の通知は出ない（予報の失敗の通知と同じ） (7) D-LEVEL=A・D-REPEAT=A では、予報の報を断った【処理できていません】の失敗の印が期限の内にある間の観測の拒否は通知しない"
     ],
     "unresolvedQuestions": [
       {
