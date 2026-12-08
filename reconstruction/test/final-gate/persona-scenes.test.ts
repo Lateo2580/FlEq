@@ -901,9 +901,9 @@ describe("P4-PERSONA-WALK-TOOLS-002 order 2", () => {
     expect(majors(r2At("2011-03-12T03:20:00")).filter(([, kind]) => kind === "53")).toEqual([]);
     const n1 = lists.N1.filter((item) => item.source === "synth:VTSE41" && tag(text(item), "EventID") === tag(text(lists.N1.find((report) => report.headType === "VXSE51")!), "EventID"));
     expect([majors(n1[0]).every(([, kind]) => kind === "53"), majors(n1[1]).every(([, kind]) => kind === "52"), majors(n1[1]).length > 0]).toEqual([true, true, true]);
-    // (4)⑤ R2 の 3/12 20:20 は津波予報の区域が 71 のまま、3/13 17:58 の全解除には津波予報（71）の行も、前が津波予報の行も無い。
-    const forecastRows = (item: Frame) => [...kinds(item).values()].filter((kind) => kind === "71").length;
-    expect([forecastRows(r2At("2011-03-12T20:20:00")) > 0, forecastRows(r2At("2011-03-13T17:58:00"))]).toEqual([true, 0]);
+    // (4)⑤ R2 の 3/12 20:20 は津波予報の区域が 71 のまま。R2 の 3/13 17:58 と R2S の全解除には Kind 71 の行も LastKind 71（前が津波予報）の行も無い（P4-PWT5-AC02）。20:20 は Kind だけを数える（LastKind まで数えると、誤って解除した 60/71 の行でも 0 より多くなる）。
+    const forecastRows = (item: Frame) => [...kinds(item).values()].filter((kind) => kind === "71").length, released71 = (item: Frame) => text(item).match(/<(?:Kind|LastKind)><Name>[^<]*<\/Name><Code>71<\/Code>/g)?.length ?? 0;
+    expect([forecastRows(r2At("2011-03-12T20:20:00")) > 0, released71(r2At("2011-03-13T17:58:00")), released71(synthesize("R2S", 1).find((item) => item.source === "synth:R2:VTSE41")!)]).toEqual([true, 0, 0]);
     // (4)③ R2 の VTSE51: 版 4 に観測点 20102、版 5 に無い。観測点は同じ版の中で高さと第 1 波が全点同じではない（①）。
     const coastal = lists.R2.filter((item) => item.source === "synth:R2:VTSE51"), observationOf = (xml: string) => xml.slice(xml.indexOf("<Observation>"), xml.indexOf("</Observation>"));
     const serial = (n: number) => observationOf(text(coastal.find((item) => tag(text(item), "Serial") === String(n))!));

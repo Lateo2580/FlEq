@@ -908,8 +908,8 @@ function r2(out: Out, small: boolean, seed: number): void {
     before = new Map(rows.map((row) => [row.coast.code, row.grade]));
   };
   if (small) {
-    // R2 の小さい版（T02）: 地震の 28 時間後に 32-39_11_11 の区域を全部解除する VTSE41 を 1 通。
-    put41(QUAKE_2011 + 28 * HOUR, [...listed.values()].map(release));
+    // R2 の小さい版（T02）: 地震の 28 時間後に 32-39_11_11 の区域を全部解除する VTSE41 を 1 通。R2 の全解除と同じく、前が津波予報の区域の行は載せない（P4-PWT2-AC03 (4)⑤、P4-PWT5-AC01）。
+    put41(QUAKE_2011 + 28 * HOUR, [...listed.values()].filter((row) => row.grade !== "forecast").map(release));
     return;
   }
   r2Quake(out, seed);
