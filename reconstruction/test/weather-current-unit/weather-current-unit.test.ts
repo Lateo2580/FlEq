@@ -1488,3 +1488,49 @@ describe("P4-RL-AC02 (2) contractBoundary: a U-W prefecture row is named from th
     expect([row(byBytes, "training/area/18"), row(byUnavailable), byUnavailable.state.unavailable.map((item) => item.reason)]).toEqual(["evicted", "evicted", ["capacityExceeded"]]);
   });
 });
+
+// P3-UW-VPNO50-KINDS-001: 府県予報区等の Item の Kind は発表中の特別警報の種類数だけ出る（気象特別警報報知の解説資料、公式サンプル 62_02_01 は 4 つ）。
+describe("VPNO50 prefecture items with several kinds (P3-UW-VPNO50-KINDS-001)", () => {
+  const PREF_INFO = /<Information type="気象特別警報報知（府県予報区等）">[\s\S]*?<\/Information>/;
+  const NAMES: Record<string, string> = { "00": "解除", "33": "大雨特別警報", "35": "暴風特別警報", "37": "波浪特別警報", "38": "高潮特別警報" };
+  const kinds = (codes: readonly string[]) => codes.map((code) => `<Kind><Name>${NAMES[code]}</Name><Code>${code}</Code></Kind>`).join("");
+  // 府県予報区等の Information の中だけを書き換え、それ以外の XML が同じで、書き換えが当たったことを確かめる。
+  const inPrefecture = (change: (information: string) => string) => (xml: string) => {
+    const changed = xml.replace(PREF_INFO, change);
+    expect([changed !== xml, changed.replace(PREF_INFO, "")]).toEqual([true, xml.replace(PREF_INFO, "")]);
+    return changed;
+  };
+  const withKinds = (codes: readonly string[]) => inPrefecture((information) => information.replace(/<Kind>[\s\S]*?<\/Kind>/, kinds(codes)));
+  const withOtherItem = (codes: readonly string[]) => inPrefecture((information) => information.replace("</Information>",
+    `<Item>${kinds(codes)}<Areas codeType="気象情報／府県予報区・細分区域等"><Area><Name>石川県</Name><Code>170000</Code></Area></Areas></Item></Information>`));
+  let serial = 0;
+  const vpno50 = (file: "issue" | "switch", transform: (xml: string) => string) =>
+    decodeFixture(`18_00_01_260830_VPNO50_${file}`, "VPNO50", transform, `vk-${++serial}`);
+  const at1200 = (xml: string) => xml.replace(/2026-08-30T10:57:00\+09:00/g, "2026-08-30T12:00:00+09:00");
+
+  // P3-VK-T01（実不具合の再発防止、読み通しの N-02）
+  it("accepts a non-ending report whose prefecture item has two or four kinds without changing state", () => {
+    for (const codes of [["33", "35"], ["33", "35", "37", "38"]]) {
+      const step = receive(emptyState(), vpno50("issue", withKinds(codes)));
+      expect([step.decisions[0], step.state.freshness]).toMatchObject([{ decision: "unchanged", reason: "noChange" }, []]);
+    }
+    const ended = receive(emptyState(), vpno50("switch", (xml) => xml)).state;
+    const later = receive(ended, vpno50("issue", (xml) => withKinds(["33", "35"])(at1200(xml))));
+    expect(later.decisions[0]).toMatchObject({ decision: "unchanged", reason: "noChange" });
+    expect([later.state.freshness.length, toWeatherCurrentView(later.state).freshnessSuspectCount]).toEqual([ended.freshness.length, 0]);
+  });
+
+  // P3-VK-T02（契約境界: 00 は単独・同じ Code は重ねない・判定は府県予報区等の Item ごと）
+  it("rejects 00 beside another kind in either order and a repeated code, judging each prefecture item on its own", () => {
+    const state = emptyState();
+    for (const [file, codes] of [["switch", ["00", "33"]], ["switch", ["33", "00"]], ["issue", ["33", "33"]]] as const) {
+      const step = receive(state, vpno50(file, withKinds(codes)));
+      expect(step.decisions[0]).toMatchObject({ decision: "rejected", reason: "requiredStructureInvalid" });
+      expect(step.state.tombstones).toBe(state.tombstones);
+    }
+    const mixed = receive(state, vpno50("switch", withOtherItem(["33", "35"])));
+    expect(mixed.decisions[0].decision).toBe("changed");
+    expect(mixed.state.tombstones.flatMap((item) => item.affectedScope).map((token) => (JSON.parse(token) as string[]).at(-1))).toEqual(["180000"]);
+    expect(receive(state, vpno50("issue", withOtherItem(["33"]))).decisions[0]).toMatchObject({ decision: "unchanged", reason: "noChange" });
+  });
+});

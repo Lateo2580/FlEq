@@ -253,8 +253,8 @@ function validateMaterial(material: DecodedMaterial): CandidateResult {
         || itemAreaLists[index].some((areas) => elements(areas, "Area").length === 0)))
       return refuse("requiredStructureMissing");
     if (headlines.length !== 1 || information.some((node) => attribute(node, "type").length !== 1)
-      || items.some((_, index) => itemKinds[index].length !== 1 || itemAreaLists[index].length !== 1
-        || itemKinds[index].some(({ code: [value, ...rest] }) => rest.length !== 0 || value == null || !/^\d{2}$/.test(value))))
+      || items.some((_, index) => new Set(itemKinds[index].map(({ code }) => code[0])).size !== itemKinds[index].length || itemAreaLists[index].length !== 1 // P3-VK-D-COUNT・D-DUP・D-MIX: Kind は種類数だけ出るので数では断らず、同じ Code の重なりと 00（単独で出る）と他の並び（次の行）を断る
+        || itemKinds[index].some(({ code: [value, ...rest] }) => rest.length !== 0 || value == null || !/^\d{2}$/.test(value) || value === "00" && itemKinds[index].length > 1)))
       return refuse("requiredStructureInvalid");
     const terminating = items.filter((_, index) => itemKinds[index][0].code[0] === "00");
     if (terminating.length === 0) return { kind: "accepted", candidate: { ...base, ignored: true } };
