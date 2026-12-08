@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { MaterialValue } from "../../contracts/p1-parser-boundary.types";
 import type { RuntimeDisplayChange, RuntimeUnitView, UnreadableMark } from "../../contracts/p2-shared-runtime.types";
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
-import type { DisplayVocabDomain, DisplayWireSnapshot, VocabItem, VocabItemOf, VocabKind, VocabUnit, WireDetailRequest } from "../../contracts/p4-display-wire.types";
+import type { DisplayVocabDomain, DisplayWireSnapshot, VocabItem, VocabItemOf, VocabKind, VocabUnit, WireDetailRequest, WireIndexEntry } from "../../contracts/p4-display-wire.types";
 import { startDisplayServer } from "../../src/http-sse/http-sse";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { detailOwner, finalizeOwner, ownerViews, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
@@ -543,6 +543,19 @@ describe("P4-DV-T07 acceptance: the item and unreadable parts over HTTP", () => 
       expect(detailOwner(uw.owner, areas)).toEqual(weatherCurrentDetail(unit, { unit: "U-W", part: "areas", id: area.id, revision: area.rev, page: 0 }, { contentRevision: revision }));
       expect(index).toMatchObject({ kind: "ok", part: "index" });
     });
+    // U-W の lastKnown（履歴の無い取消で lastKnown つきの unavailable、P4-DV2-AC04）も今の答えのまま。取消の形は uw-canon-runtime.test.ts の cancelled と同じ。
+    const cancelled = (xml: string) => xml.replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, "<ReportDateTime>2025-12-22T23:59:00+09:00</ReportDateTime>")
+      .replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>").replace(/<Body[\s\S]*<\/Body>/, "<Body/>");
+    const issued = receive("test__fixtures__15_16_04_251222_VPWW58").step.state;
+    const known = receive("test__fixtures__15_16_04_251222_VPWW58", issued, cancelled).step.state, knownUnit = known.units["U-W"]!;
+    const knownRevision = String(knownUnit.contentRevision);
+    const knownIndex = weatherCurrentDetail(knownUnit, { unit: "U-W", part: "index", revision: knownRevision, page: 0 }, { contentRevision: knownRevision });
+    const lastKnown = knownIndex.kind === "ok" && knownIndex.part === "index" ? knownIndex.entries.find((entry) => entry.part === "lastKnown") : undefined;
+    if (lastKnown == null) throw new Error("no lastKnown entry");
+    const lastKnownRequest: Parameters<typeof weatherCurrentDetail>[1] = { unit: "U-W", part: "lastKnown", id: lastKnown.id, revision: lastKnown.revision, page: 0 };
+    const lastKnownAnswer = detailOwner(known, lastKnownRequest);
+    expect(lastKnownAnswer).toEqual(weatherCurrentDetail(knownUnit, lastKnownRequest, { contentRevision: knownRevision }));
+    expect(lastKnownAnswer).toMatchObject({ kind: "ok", part: "lastKnown" });
     // U-F の官署名（snapshot は 256 byte で切る）と付加事項の欠片。
     const office = "官".repeat(100);
     const uf = await onePublication("test__fixtures__81_01_01_260129_VPWP50", (xml) => xml.replace(/<EditorialOffice>[^<]*<\/EditorialOffice>/, `<EditorialOffice>${office}</EditorialOffice>`));
@@ -582,5 +595,63 @@ describe("P4-DV-T07 acceptance: the item and unreadable parts over HTTP", () => 
       expect(answer.body).toMatchObject({ sides: [{ side: "land", headline: "<Headline/>", parts: [{ site: "name", scope: null, raw: "<Name/>" }] },
         { side: "marine", headline: null, parts: [{ site: "対象海上予報区", scope: "x", raw: null }] }] });
     });
+  });
+});
+
+// 契約の境界 P4-DV2-AC01（P4-DV2-D-COUNT=B）: view の object だけが変わる step で、固定の部分の読み直しが entries を全件読まない。
+// 読みは試験の側で数える（製品の計数だと、全件の走査を残して別の計数を足す直しを落とせない）。
+function countReads<K, V>(map: Map<K, V>): { read: number } {
+  const counter = { read: 0 }, entries = map.entries.bind(map), values = map.values.bind(map), keys = map.keys.bind(map), forEach = map.forEach.bind(map);
+  function* counted<T>(iterator: Iterable<T>): Generator<T> { for (const value of iterator) { counter.read++; yield value; } }
+  Object.defineProperty(map, Symbol.iterator, { configurable: true, value: () => counted(entries()) });
+  Object.defineProperty(map, "entries", { configurable: true, value: () => counted(entries()) });
+  Object.defineProperty(map, "values", { configurable: true, value: () => counted(values()) });
+  Object.defineProperty(map, "keys", { configurable: true, value: () => counted(keys()) });
+  Object.defineProperty(map, "forEach", { configurable: true, value: (callback: (value: V, key: K, self: Map<K, V>) => void, self?: unknown) =>
+    forEach((value, key, all) => { counter.read++; callback.call(self, value, key, all); }) });
+  return counter;
+}
+describe("P4-DV2-T01 contractBoundary: re-reading the fixed part of U-V reads only the shortfalls", () => {
+  it("reads no entry when only the view object changes or a shortfall goes, with 512 or 256 alerts", async () => {
+    const { views: received } = await onePublication("test__fixtures__45_01_01_200522_VFVO50");
+    const volcano = received.find((view) => view.unit === "U-V");
+    if (volcano?.unit !== "U-V") throw new Error("no volcano");
+    const alert = volcano.alerts[0];
+    const shortfall = (id: string) => ({ id, operation: alert.operation, slice: "alert" as const, scope: "volcano" as const, volcanoCode: alert.volcanoCode, lastKnown: null,
+      reason: "provenanceMissing" as const });
+    const filled = async (count: number) => {
+      const alerts = Array.from({ length: count }, (_, index) => ({ ...alert, subject: `${alert.subject}/${index}` }));
+      const view = { ...volcano, subjects: [], alerts, shortfalls: [shortfall("s0"), shortfall("s1")] };
+      const changes = alerts.map((item): RuntimeDisplayChange => ({ unit: "U-V", operation: item.operation, subject: item.subject, before: null,
+        after: { unit: "U-V", operation: item.operation, subject: item.subject, office: null, current: item, subjects: [] } }));
+      const base = await baseViews(), first = await publish(withView(base, view), changes), map = first.state.vocab?.volcano.entries;
+      if (map == null) throw new Error("no entries");
+      return { base, view, first, map, counter: countReads(map) };
+    };
+    // (a) 512 件（U-V の包みは要約。数えるのは entries の読みなので delivery に依らない）: 表示差分 0 件・view だけ別の object。
+    const big = await filled(512);
+    expect(projected(big.first).snapshot.current.volcano.delivery).toBe("summary");
+    const same = await publish(withView(big.base, { ...big.view }), [], big.first.state);
+    expect(same.state.vocab?.volcano.entries).toBe(big.map);
+    expect([big.counter.read, same.vocabCounts.volcano]).toEqual([0, { rebuilt: 0, serialized: 0, moved: 0 }]);
+    // (b) 256 件（full）: shortfalls を 1 件にすると、消えた不足の項目だけが wire から消える。
+    const small = await filled(256);
+    const gone = sha(["U-V", alert.operation, `${alert.operation}/shortfall/s1`]);
+    expect(itemsOf(projected(small.first).snapshot, "U-V").map((item) => item.id)).toContain(gone);
+    const fewer = await publish(withView(small.base, { ...small.view, shortfalls: [shortfall("s0")] }), [], small.first.state);
+    expect(fewer.state.vocab?.volcano.entries).toBe(small.map);
+    const items = itemsOf(projected(fewer).snapshot, "U-V");
+    expect([small.counter.read, items.length, items.some((item) => item.id === gone)]).toEqual([0, 257, false]);
+  });
+});
+
+// 契約の境界 P4-DV2-AC03（型）: 索引の項目の種類は unit で縛られる。
+describe("P4-DV2-T04 contractBoundary: an index entry carries only its unit's kinds", () => {
+  it("accepts a landslide kind for U-L and refuses a volcano kind", () => {
+    type LandslideKind = Extract<WireIndexEntry<"U-L">, { part: "item" }>["item"]["k"];
+    const accepted: LandslideKind = "landslide.office";
+    // @ts-expect-error U-L の索引の項目は火山の種類を持たない
+    const refused: LandslideKind = "volcano.alert";
+    expect([accepted, refused]).toEqual(["landslide.office", "volcano.alert"]);
   });
 });

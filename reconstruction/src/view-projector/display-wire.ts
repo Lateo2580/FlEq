@@ -611,7 +611,7 @@ function projectVocab(unit: VocabUnit, projection: VocabProjection | null, view:
   if (view !== state.view) {
     if (view.unit === "U-V") {
       const wanted = new Set(view.shortfalls.map((item) => subjectKey(item.operation, `${item.operation}/shortfall/${item.id}`)));
-      for (const [key, entry] of state.entries) if (entry.item.k === "volcano.shortfall" && !wanted.has(key)) updates.set(key, null);
+      for (const item of state.view?.unit === "U-V" ? state.view.shortfalls : []) { const key = subjectKey(item.operation, `${item.operation}/shortfall/${item.id}`); if (!wanted.has(key)) updates.set(key, null); } // 削除の候補は前の view の shortfalls（entries の不足の項目と同じ集合）で、entries を全件読まない（P4-DV2-AC01）
       for (const item of view.shortfalls) {
         const key = subjectKey(item.operation, `${item.operation}/shortfall/${item.id}`), found = state.entries.get(key);
         if (found == null || found.item.rev !== sha256(item)) updates.set(key, { k: "volcano.shortfall", value: item });

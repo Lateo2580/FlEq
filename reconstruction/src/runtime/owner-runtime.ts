@@ -943,9 +943,18 @@ function wireElements(state: OwnerState, unit: VocabUnit): readonly WireElement[
 }
 // 詳細の項目は切らない（P4-DV-D-UNBOUNDED-TEXT=A）。索引に出るのは 15 種（U-W・U-F は既存の索引の口）。
 const detailItem = (element: WireElement): VocabItem => vocabItem(element.source, { id: element.id, rev: element.revision }, true);
-const indexItem = (item: VocabItem): VocabIndexItem | null => item.k === "weatherCurrent.area" || item.k === "weatherTimeseries.subject" ? null : item;
-const indexEntry = (element: WireElement): WireIndexEntry | null => {
-  const item = indexItem(detailItem(element));
+// unit ごとに item.k で絞る表。別の分野の種類を書くとコンパイルが止まる（P4-DV2-AC03）。表に無い種類は索引に出ない。
+const indexItem: { readonly [U in VocabIndexUnit]: (item: VocabItem) => VocabIndexItem<U> | null } = {
+  "U-N": (item) => item.k === "nankai.current" || item.k === "nankai.information" ? item : null,
+  "U-V": (item) => item.k === "volcano.alert" || item.k === "volcano.eruption" || item.k === "volcano.ashfall" || item.k === "volcano.bulletin" || item.k === "volcano.shortfall" ? item : null,
+  "U-L": (item) => item.k === "landslide.office" ? item : null,
+  "U-R": (item) => item.k === "flood.event" ? item : null,
+  "U-B": (item) => item.k === "briefing.current" ? item : null,
+  "U-M": (item) => item.k === "localBulletins.tornado" || item.k === "localBulletins.heat" || item.k === "localBulletins.transient" ? item : null,
+  "U-Y": (item) => item.k === "typhoon.analysis" || item.k === "typhoon.probability" ? item : null,
+};
+const indexEntry = <Unit extends VocabIndexUnit>(unit: Unit, element: WireElement): WireIndexEntry<Unit> | null => {
+  const item = indexItem[unit](detailItem(element));
   return item == null ? null : { id: element.id, revision: element.revision, operation: element.operation, part: "item", item };
 };
 // 索引のページの境（P4-DV-D-INDEX-PAGING=A）: 32 件まで、65,536 に入らない項目は次のページの先頭へ繰り越し、1 件だけで入らない項目は印だけのページにする。
@@ -960,7 +969,7 @@ function vocabPaging(state: OwnerState, unit: VocabIndexUnit): WirePaging | null
   const elements = wireElements(state, unit) ?? [], revision = String(version.contentRevision), most = Math.max(1, elements.length);
   // 番号の欄は最大の桁で数える（pageCount と page は項目の数を越えない）。
   const base = Buffer.byteLength(JSON.stringify({ streamId: WIRE_STREAM_ID, kind: "ok", part: "index", revision, page: most, pageCount: most, entryCount: most, entries: [], omitted: [] }));
-  const sizes = elements.map((element) => Buffer.byteLength(JSON.stringify(indexEntry(element))));
+  const sizes = elements.map((element) => Buffer.byteLength(JSON.stringify(indexEntry(unit, element))));
   const pages: { start: number; end: number; oversize: boolean }[] = [];
   for (let start = 0; start < elements.length;) {
     let used = base, end = start;
@@ -981,7 +990,7 @@ function vocabIndex(state: OwnerState, request: Extract<WireDetailRequest, { par
   // 要求ごとに変換するのはこのページの項目だけ（統合担当の決め 8）。
   const chosen = paging.elements.slice(page.start, page.end);
   const omitted: WireIndexOmitted[] = page.oversize ? chosen.map((element, offset) => ({ index: page.start + offset, reason: "pageBudget", id: element.id, revision: element.revision })) : [];
-  const entries = page.oversize ? [] : chosen.flatMap((element) => { const entry = indexEntry(element); return entry == null ? [] : [entry]; });
+  const entries = page.oversize ? [] : chosen.flatMap((element) => { const entry = indexEntry(request.unit, element); return entry == null ? [] : [entry]; });
   return { kind: "ok", part: "index", revision: paging.revision, page: request.page, pageCount: paging.pages.length, entryCount: paging.elements.length, entries, omitted };
 }
 // part=item・unreadable（P4-DV-AC12）。読むだけで state も期限も動かさない。消えた対象は revision: null、版の違いは今の revision を返す。

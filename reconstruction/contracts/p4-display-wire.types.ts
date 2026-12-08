@@ -142,9 +142,9 @@ export type WireDetailRequest =
 
 export type EewAreaDetail = Readonly<{ code: string; intensity: EewPredictionIntensity; report: EewReportArea | null }>;
 // 索引の項目: 保護 2 分野は part への参照、7 分野は切らない語彙の項目（本文の参照は項目の ref、P4-DV-AC05）。
-export type WireIndexEntry =
+export type WireIndexEntry<Unit extends VocabIndexUnit = VocabIndexUnit> =
   | Readonly<{ id: string; revision: string; operation: Operation; part: "areas" | "stations" | "comment" | "event" }>
-  | Readonly<{ id: string; revision: string; operation: Operation; part: "item"; item: VocabIndexItem }>;
+  | Readonly<{ id: string; revision: string; operation: Operation; part: "item"; item: VocabIndexItem<Unit> }>;
 export type WireOmitted = Readonly<{ index: number; reason: "pageBudget" }>;
 // 7 分野の索引で 1 件だけで 1 応答に入らない項目の印（P4-DV-D-ITEM-OVERSIZE=A。part=item も 503 になる）。
 export type WireIndexOmitted = WireOmitted | (WireOmitted & Readonly<{ id: string; revision: string }>);
