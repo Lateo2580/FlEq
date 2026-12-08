@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "b6dbb5d63641bbd33287052c8ef3f279acaa39e429fcd920d14a692eda58780e",
+    "sha256": "0afb91cfeeaf3d8fefb4350984543243e8821ae009b2cc4a3ca9dbf2fb5e6813",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -102,18 +102,18 @@
       "予測震度の over の字（forecastLabel、「5弱程度以上」。作者の 2026-12-07 07:06 の返事で今のまま）",
       "通知（eew.ts:677-678、長周期は出ない）・chrome-eew・ディスプレイの札（C0-Q6）・旧築（src/）",
       "From が無く To だけ over の予測震度（下調べの問い 2）",
+      "EEW ログは今のまま（eew-log.ts:141〜:142・:148 は ForecastLgInt の From だけを書くので、To が over でも「最大予測長周期階級: 1」。P3-TO-AC15 の互換の書式）",
       "長周期階級の字の色（lgRole は LG_ROLES の 0〜4 の字ちょうどだけを引くので、「1程度以上」は今の「1〜over」「1〜2」と同じく役目なし。予測震度の intensityRole は先頭の段で「5弱程度以上」に色を付ける。揃えるかは本契約で決めない）",
       "spec の改訂（cli-terminal-output.md に To=over の長周期の字は 0 件。字は裁定 C で決まった。配送で 1 行足すかを統合担当が決める）"
     ],
     "acceptanceChecks": [
       {
         "id": "P3-TLO-AC01",
-        "requirement": "P3-TLO-D-OVER-TEXT の作者裁定 C。lgLabel（:579〜:584）は To の字を nfkc した後に「over」と一致する（forecastLabel の :577 と同じ比べ。大文字・小文字は畳まない。資料の To の値は小文字の“over”だけ）とき、範囲の「〜over」を作らず「<From>程度以上」を返す。From は nfkc した電文の字のまま前に置く（資料の事例 From 3・To over は「階級 3 程度以上」、From の値は 0〜4・不明）。字の並びは予測震度の「5弱程度以上」（:577、値と「程度以上」の間に空白を入れない）に揃え、要点の行は「長周期階級 」の後に続けて「長周期階級 1程度以上」（:675）、区域の表は「階級1程度以上」（:704）。To が無い・To が From と同じ・To が数の範囲のときは今のまま（「1」「1〜2」）。要点の行（:670）と区域の表（:702）は同じ関数なので両方が変わる。続報の矢印は覚えの lg（:715、shownLg を字のまま持つ）と字で比べる（:634）ので、前の報が「1」なら「長周期階級 1 →  1程度以上」と出る。From が 0・不明で To が over の報も同じ規則で「0程度以上」「不明程度以上」を作り、分岐を足さない（forecastLabel と同じ）。0 の報を出さない比べ（:673・:704 の === \"0\"）は「0程度以上」に当たらず出す（今の「0〜over」も出している）。色の役目（lgRole :321、LG_ROLES は color.ts:50 の 0〜4 の字ちょうど）は変えず、「<From>程度以上」は今の「1〜over」と同じく役目なし",
+        "requirement": "P3-TLO-D-OVER-TEXT の作者裁定 C。lgLabel（:579〜:584）は To の字を nfkc した後に「over」と一致する（forecastLabel の :577 と同じ比べ。大文字・小文字は畳まない。資料の To の値は小文字の“over”だけ）とき、範囲の「〜over」を作らず「<From>程度以上」を返す。From は nfkc した電文の字のまま前に置く（資料の事例 From 3・To over は「階級 3 程度以上」、From の値は 0〜4・不明）。字の並びは予測震度の「5弱程度以上」（:577、値と「程度以上」の間に空白を入れない）に揃え、要点の行は「長周期階級 」の後に続けて「長周期階級 1程度以上」（:675）、区域の表は「階級1程度以上」（:704）。To が無い・To が From と同じ・To が数の範囲のときは今のまま（「1」「1〜2」）。要点の行（:670）と区域の表（:702）は同じ関数なので両方が変わる。続報の矢印は覚えの lg（:715、shownLg を字のまま持つ）と字で比べる（:634）ので、前の報が「1」なら「長周期階級 1 →  1程度以上」と出る。From が 0・不明で To が over の報も同じ規則で「0程度以上」「不明程度以上」を作り、分岐を足さない（forecastLabel と同じ）。0 の報を出さない比べ（:673・:704 の === \"0\"）は「0程度以上」に当たらず出す（今の「0〜over」も出している）。色の役目（lgRole :321、LG_ROLES は color.ts:50 の 0〜4 の字ちょうど）は変えず、「<From>程度以上」は今の「1〜over」と同じく役目なし。実装の後の :583 は前後の空白を除いて :577 と同じ字になり、line の anchor が file の中で 1 行に決まらないので、今後この 2 行を «» で引けない（本契約の evidenceRefs は :576・:582 で引く）",
         "evidenceRefs": [
           "reconstruction/src/terminal/format.ts:579 «12ab2da75b1bf61e»",
           "reconstruction/src/terminal/format.ts:582 «3c2a646922bae082»",
-          "reconstruction/src/terminal/format.ts:583 «46289133da1c8837»",
-          "reconstruction/src/terminal/format.ts:577 «a4213041f2398508»",
+          "reconstruction/src/terminal/format.ts:576 «d93b64e801416a33»",
           "reconstruction/src/terminal/format.ts:670 «02992fc1f98999eb»",
           "reconstruction/src/terminal/format.ts:702 «37127c8817bb9b06»",
           "reconstruction/src/terminal/format.ts:673 «975da2638932f29e»",
@@ -156,7 +156,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約"
+        "purpose": "全契約の検査。実装は :583 を同じ行の中で書き換えるだけで行が動かず、本契約の «» は実装で変わらない行（:576・:582 ほか）だけを引くので、実装の後に FAIL は出ない想定。:577 か :583 を «» で引く ref があれば（2 行が同じ字になり anchor が 2 行に当たる）想定外として報告し、配送で統合担当が別の行へ付け直す。ほかの FAIL も想定外として報告する"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
