@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7bf652f1953809c5c9b0913828fb0c5a31cce2f7",
-    "sha256": "521390ffceaa10f367804d8b20cdb2b5ac7ed3937c92d8647d7fa95b808e7f55",
+    "sha256": "8132add59dcd640c7f2afec76edcca1da6df40c60c3383291531ae71cab2308b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
@@ -306,12 +306,12 @@
       },
       {
         "id": "P4-UAK-AC06",
-        "requirement": "容量（表 §5）。指定 corpus の値と今の規則に限る（全部の入力の上界は持たない。受理は XML の節点と本文の上限のほかに区域の件数の上限を持たず、今の areas も同じ）。(1) 指定 corpus（T01 の 2 通〔15_18_01_250630_VPWS50・synthetic_VPWS50_fukui_base〕の 2 段、T03 の 15_16_02_251222_VPWW57）で、U-W の包みは full で、新しい経路の snapshot は 1,048,576 byte 以下、各項目の part=item の応答は 65,536 byte 以下。synthetic_VPWS50_national_0907_1300・1302・training_0907_1301 の 3 通は、既存の E3（display-capacity-manifest.test.ts:254〜268）が最後の snapshot の full と 1,048,576 以下を見る範囲だけ（途中の 2 段と part=item は見ない）。18_00_01_260830_VPWW55_fukui_L5 と downgrade は値だけを T02 が見る。areas の一覧の増えは表 §5 の数（15_18_01_250630_VPWS50 で 53,841 → 78,434、＋24,593）で、試験は byte を固定の期待にせず full と上限だけを見る (2) 1 府県に 2,979 件以上の区域（7 桁の Code・各 1 種）が来る入力では、行だけで 65,536 を越える（包みの分があるので実際はもっと少ない件数で越える。3,000 件で 66,001 byte、script r1count.py）。越える応答は今の HTTP の規則どおり 503 responseTooLarge（P4-DW-RES-02、http-sse.ts の返す直前の検査）で、ページ分けも切り詰めもしない。1 MiB を越えたときの要約の順・分野の予算 65,536・要約の形は変えない (3) 統合担当が Mac mini で W1・W2 の採取物と M5 を数え直し、fixture ごとの実測の数と要約になる分野を配送の記録に書く（Q-UAK-DELIVERY）",
+        "requirement": "容量（表 §5）。指定 corpus の値と今の規則に限る（全部の入力の上界は持たない。受理は XML の節点と本文の上限のほかに区域の件数の上限を持たず、今の areas も同じ）。(1) 指定 corpus（T01 の 2 通〔15_18_01_250630_VPWS50・synthetic_VPWS50_fukui_base〕の 2 段、T03 の 15_16_02_251222_VPWW57）で、U-W の包みは full で、新しい経路の snapshot は 1,048,576 byte 以下、各項目の part=item の応答は 65,536 byte 以下。synthetic_VPWS50_national_0907_1300・1302・training_0907_1301 の 3 通は、既存の E3（display-capacity-manifest.test.ts:508〜522）が最後の snapshot の full と 1,048,576 以下を見る範囲だけ（途中の 2 段と part=item は見ない）。18_00_01_260830_VPWW55_fukui_L5 と downgrade は値だけを T02 が見る。areas の一覧の増えは表 §5 の数（15_18_01_250630_VPWS50 で 53,841 → 78,434、＋24,593）で、試験は byte を固定の期待にせず full と上限だけを見る (2) 1 府県に 2,979 件以上の区域（7 桁の Code・各 1 種）が来る入力では、行だけで 65,536 を越える（包みの分があるので実際はもっと少ない件数で越える。3,000 件で 66,001 byte、script r1count.py）。越える応答は今の HTTP の規則どおり 503 responseTooLarge（P4-DW-RES-02、http-sse.ts の返す直前の検査）で、ページ分けも切り詰めもしない。1 MiB を越えたときの要約の順・分野の予算 65,536・要約の形は変えない (3) 統合担当が Mac mini で W1・W2 の採取物と M5 を数え直し、fixture ごとの実測の数と要約になる分野を配送の記録に書く（Q-UAK-DELIVERY）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-capacity-tables.md:29 «cad7e5710305f2d7»",
           "reconstruction/contracts/p4-display-capacity-tables.md:181 «98977462e3598fca»",
-          "reconstruction/contracts/p4-display-capacity-tables.md:65 «d7c01617cd92a311»",
-          "reconstruction/test/display-wire/display-capacity-manifest.test.ts:277 «26ddbd5ba19ce0c3»"
+          "reconstruction/contracts/p4-display-capacity-tables.md:65 «c9adec14b22c0239»",
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts:508 «26ddbd5ba19ce0c3»"
         ]
       },
       {

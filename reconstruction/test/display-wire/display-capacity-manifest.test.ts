@@ -340,7 +340,8 @@ async function realAwait<T>(promise: Promise<T>, end: number, message: string): 
 // owner の返信が全部反映された（mailbox に残りが無く、どの owner にも答えの無い要求が無い、composition-root.ts の OwnerMonitor の sent）。
 // sent は取り直しと書込み権の要求を載せない（composition-root.ts の slotOf）ので、取り直しの返信の待ちと出ている権も空であることを見る。
 function settled(root: RuntimeCompositionRoot, monotonicMs: number): boolean {
-  const stats = root.mailbox.stats(monotonicMs);  return stats.pendingItems === 0 && stats.inFlightItems === 0 && root["recoveryReplies"].size === 0 && root.checkpoint.grants.length === 0
+  const stats = root.mailbox.stats(monotonicMs);
+  return stats.pendingItems === 0 && stats.inFlightItems === 0 && root["recoveryReplies"].size === 0 && root.checkpoint.grants.length === 0
     && places.every((place) => Object.values(root["monitors"][place].sent).every((sent) => sent == null));
 }
 // it の timeout は (0) で量った実時間の 2 倍を整数の秒に切り上げ、120,000 まで（P4-DC2-AC06 (7)）。完走の最大は Mac mini のゲート（vitest 2 本同時、--maxWorkers=4）の 28.58 秒、手元の単独で 15.3〜16.1 秒。

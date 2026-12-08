@@ -112,7 +112,7 @@ A B1 の後・E0 発注 1 の前に 1 本（推奨、reconstruction/contracts/p4
 
 - 1 府県の最大（VPWS50 の fixture）: 今 2,870（01 北海道）、＋A 1,308（20 長野県）。1 区域の種別の最大は 6（例 茨城県日立市）。part=item の 1 件は P4-DISPLAY-VOCAB-001 の表 §12 の実測で U-W 4,666〔累積 5,594〕で、＋1,308 足しても 65,536 に遠い。
 - U-W の分野: 全国 1 通 93,649 → 118,242、通常と訓練 186,508 → 235,694（reconstruction/contracts/p4-display-capacity-tables.md:181 «98977462e3598fca» の値に ＋A を足した計算で、量っていない）。1 分野の予算 65,536 は今も越えている（reconstruction/contracts/p4-display-capacity-tables.md:29 «cad7e5710305f2d7»）。
-- M5 の数え直し（`.tmp-p1/m5.py`、s0-draft の `m2-M5.json` の 9,244 公開に同じ byte を足し、上界 377,434 を足した「導いた組」。0 の行は capt の reconstruction/contracts/p4-display-capacity-tables.md:65 «d7c01617cd92a311» と同じ 960 公開・1,092,725）:
+- M5 の数え直し（`.tmp-p1/m5.py`、s0-draft の `m2-M5.json` の 9,244 公開に同じ byte を足し、上界 377,434 を足した「導いた組」。0 の行は capt の reconstruction/contracts/p4-display-capacity-tables.md:65 «c9adec14b22c0239» と同じ 960 公開・1,092,725）:
 
 | U-W に足す byte | 中身 | 1 MiB を越えた公開 | 要約になる分野 | 最悪の公開 |
 |---|---|---|---|---|
