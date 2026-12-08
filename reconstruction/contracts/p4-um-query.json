@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "9135e4cf90697e95d74111eebc751237fc1a0bca1853173f98a51ec6f6ac42dc",
+    "sha256": "1b2cbfe1bbde0b466a4b2acff0ded08172a3b02440a4ae38aa215851ca69602f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -158,7 +158,7 @@
         "id": "P4-UMQ-AC01",
         "requirement": "U-M の本文の経路の id の照合（strictQuery、http-sse.ts:298。呼ぶのは parseBulletinText の :311 の U-M の分岐の 1 か所。P4-UMQ-D-FIX=A・P4-UMQ-D-HASH=A）: (1) 照らす組は URLSearchParams が読むのと同じ範囲にする: request.url の最初の「#」の前までを取り（「#」が無ければ全部）、その中の最初の「?」の後ろを「&」で分けた各組。「#」より後ろの組は照らさない (2) 各組の名前と値を、組ごとに「+」を空白に替えてから decodeURIComponent で復号する。名前か値のどちらかが復号できない組は、その組だけを飛ばして次の組へ進む（今は 1 つの try が全体を false にする） (3) 名前が「id」に、値が URLSearchParams の id（parseBulletinText が one(\"id\") で取った値）に一致する組が 1 つでもあれば通す。無ければ今どおり 400 invalidRequest で owner へ渡さない (4) 守りは弱めない: 不正な UTF-8 の id（a%E3%81・a%ED%A0%80・a%FF。URLSearchParams が置換文字に変える）は 400 で owner へ渡さず、正しく符号化した置換文字の id（normal/VXSE56/a\\ufffdb）は 200 で渡る。P4-QCT-T03 (b) の期待（bulletin-text-api.test.ts の :354〜:364）は変えない (5) 答えの表（U-M の path、id は normal%2FVXSE56%2F20200512162800、ほかの欄は正しい。Q-UMQ-PROBE）: id の前に「%E0%A4%A=1&」「a%zz&」「%ZZ=x&」→ 今 400、直した後は 200 で owner に渡る id は normal/VXSE56/20200512162800。id の前に「x=%E0&」→ 今も後も 200。id の後ろに「&a%zz=1」→ 今も後も 200。id を normal%2FVXSE56%2Fa%FF にして revision の後ろに「#&id=normal%2FVXSE56%2Fa%EF%BF%BD」→ 今も後も 400 で owner に渡らない（(2) だけで (1) を欠くと 200 になり、id normal/VXSE56/a\\ufffd が owner に届く）。revision が最後の正しい要求の末尾に「#frag」→ 今も後も 200。id を最後に置いた正しい要求（…&revision=…&id=normal%2FVXSE56%2F20200512162800）の末尾に「#frag」→ 今 400（:298 が id の組の値を「…162800#frag」と復号して一致しない）、直した後は 200 (6) 計算量: 1 要求に組の数に比例する走査 1 回（request.url は :278 で 1,024 byte まで）。全件×全件の走査はしない (7) 形: :298 の行の中の strictQuery の式と行末のコメントだけを変え、行の数を変えない（:299 より後の行を «» で引く契約がある、Q-UMQ-REFS (1)）。:311 は 1 byte も変えない。U-V・U-N は strictQuery を通らないので答えが変わらない (8) 行末のコメントは「なぜ」の字に改める: 組ごとに飛ばすのは名前の復号できない未知の引数で答えが変わらないため、「#」で切るのは URLSearchParams が読まない組で照らさないため",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:298 «87551fe9cb6df678»",
+          "reconstruction/src/http-sse/http-sse.ts:298 «b784ddda128924ba»",
           "reconstruction/src/http-sse/http-sse.ts:311 «4a64131ec1010c97»",
           "reconstruction/src/http-sse/http-sse.ts:297 «50fac03ac091b199»",
           "reconstruction/src/http-sse/http-sse.ts:277 «0d21dfd466370606»",

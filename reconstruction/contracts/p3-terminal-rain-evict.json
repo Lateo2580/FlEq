@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1c1a582dba34cd24019767561bb741bc3ef2786b",
-    "sha256": "63624fe4ca76bb62b7378917b8f975d294be6defd9b367a798ce78cbe7e4fd20",
+    "sha256": "5239b55ad4bbe7a2e956bbe516d214123e942906d3bf2f64521ff94f31e828a1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -206,7 +206,7 @@
           "reconstruction/src/decode-material/decode-material.ts:365 «01e9c87cb03feddb»",
           "reconstruction/src/decode-material/decode-material.ts:485 «3df2eaec74aa3821»",
           "reconstruction/src/decode-material/decode-material.ts:493 «cd42c49d293414db»",
-          "reconstruction/src/decode-material/xml-read.ts:7 «19ce24362ab1e4ea»",
+          "reconstruction/src/decode-material/xml-read.ts:7 «f6d8c4ad7b8d855e»",
           "reconstruction/src/domains/briefing/briefing.ts:68 «219e4c76a457de44»"
         ]
       },

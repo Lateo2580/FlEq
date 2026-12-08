@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "d23f9f1f75a537ee326a840c27858f837be9772419279ce835186c6f70a89daa",
+    "sha256": "8f7eb521e41716944f3bc5114e8e46216d6c89ace8313471e3bbbca2e1ca1228",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -159,8 +159,8 @@
           "reconstruction/src/domains/weather-current/weather-current.ts:158 «7fb0ad3d83a86cdd»",
           "reconstruction/src/domains/weather-current/weather-current.ts:250 «2fccbe3a139a5edb»",
           "reconstruction/src/domains/weather-current/weather-current.ts:255 «1e841df310c2fd74»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:256 «0a6b9393081a9f28»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:257 «90fa826c2872c2a4»",
+          "reconstruction/src/domains/weather-current/weather-current.ts:256 «d817ff7d628cbcc4»",
+          "reconstruction/src/domains/weather-current/weather-current.ts:257 «b48cec8242b82381»",
           "reconstruction/src/domains/weather-current/weather-current.ts:259 «4c16d89177b27f80»"
         ]
       },
@@ -205,14 +205,14 @@
         "evidenceRefs": [
           "reconstruction/contracts/p2-weather-current-unit.json:136 «8e531ea411a7f8e7»",
           "reconstruction/contracts/p2-weather-current-unit.json:138 «2a1209ecc887d0dd»",
-          "reconstruction/contracts/p2-weather-current-unit.json:141 «1250965c9809e1b8»"
+          "reconstruction/contracts/p2-weather-current-unit.json:141 «97ae19118b266da2»"
         ]
       },
       {
         "id": "P3-VK-AC06",
         "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 新しい型・関数・file・設定の欄・診断の語を作らない。足す条件は AC01 の (4)（無いと [33, 33] の報が受けられ、今の結果が変わる）と (5)（無いと 00 と他の Kind が並ぶ報が受けられ、:259 が最初の Kind だけで終了かを決める）の 2 つで、Kind の数の条件は外す (2) 試験は T01（実不具合の再発防止）と T02（契約境界）の 2 つ。新しい fixture は作らず、manifest と sequences.json を変えない",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-current/weather-current.ts:256 «0a6b9393081a9f28»"
+          "reconstruction/src/domains/weather-current/weather-current.ts:256 «d817ff7d628cbcc4»"
         ]
       }
     ],

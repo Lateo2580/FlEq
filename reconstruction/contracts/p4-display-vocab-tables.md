@@ -435,10 +435,10 @@
   - 1 件で 1 応答に入らない索引の項目は、いつもその項目だけのページになる。
 - 1 MiB の判定は、9 分野の和が 648,489（1,048,576 − 新しい経路の上界 400,087。B0 の時は 671,142・377,434、P4-UQ-QUAKE-ROWS-001 で改訂）を越えたときだけ全体を数え、数えるときは保護 3 分野・通知・復旧の digest の byte を object ごとに覚えて変わった object だけを数え直す（品質レビューの P3 の直し）。
 - 残存:
-  - T06 は「受ける → 停止の確定 → 公開」の列だけで、期限で消える → 再起動・復元 → 取り直しの採用は流していない。U-R の場面は composition-root を通さない（EEW の場面は通す）。
-  - O09 の試験は restart で状態が空に戻り、失敗注入 55 回と fixtureId の無い受信 2 回を飛ばす（品質レビューの P3）。
-  - `VocabIndexItem<Unit>` は型を出しただけで、索引の応答を縛らない（契約適合の P3）。
-  - T07 は U-W の lastKnown を通していない。
+  - T06 は「受ける → 停止の確定 → 公開」の列だけで、期限で消える → 再起動・復元 → 取り直しの採用は流していない。U-R の場面は composition-root を通さない（EEW の場面は通す）。→ P4-DISPLAY-VOCAB-002 で直した
+  - O09 の試験は restart で状態が空に戻り、失敗注入 55 回と fixtureId の無い受信 2 回を飛ばす（品質レビューの P3）。→ 筋書きどおり、P4-DISPLAY-VOCAB-002 の Q-DV2-DRAFT-FACTS (5)
+  - `VocabIndexItem<Unit>` は型を出しただけで、索引の応答を縛らない（契約適合の P3）。→ P4-DISPLAY-VOCAB-002 で直した
+  - T07 は U-W の lastKnown を通していない。→ P4-DISPLAY-VOCAB-002 で直した
   - U-W の分野は語彙の形で 1 通 93,743 byte になる fixture がある（`synthetic_VPWS50_national_training_0907_1301`、旧の view の形でも 110,616）。全体が 1 MiB を越えない間は full のまま。B1 の材料。1 件の最大は U-Y の 16,406 byte、ほかの分野は 7,006 以下（実装の子の量り、語彙の形）。
   - 648,489 の近道は、上界 400,087（P4-UQ-QUAKE-ROWS-002 の後）が保護 3 分野・通知・共通部の実の上界であることを script の数で頼る（契約適合の証拠不足）。
   - snapshot の rev と owner の revision の一致は、U-R・U-N・U-V を関数で、U-L・U-B・U-M・U-Y を corpus の試験（T01・T04・T07）でだけ示す。

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "e2c25258dcb89c351a8eb3352be8b8047f7d307f8a47d3c172af2a66b9ba51a4",
+    "sha256": "46fb80b1485c5e53148a9878a8546f1d4e0d050daf669e191e1b39731d656103",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -138,7 +138,7 @@
             "required": "Report/Body、Head/Headline/Information[@type=気象特別警報報知（府県予報区等）]/Item/Kind/Code=00とItem/Areas/Area/Code。存在する対象InformationはItemが1個以上",
             "legalMissingOrEmpty": "Bodyは空で合法、Warning/periodは不要。区域終了はHeadlineの構造化Code=00からだけ判定し、Text検索で代替しない。issue fixtureのCode=33等の非終了枝は既存P2対象外で意味更新しない",
             "missing": "対象終了枝のHeadline/Information/Item/Kind/Code/Areas欠落はrequiredStructureMissing、Area/Code欠落・空はidentityMissing",
-            "invalid": "単一node重複・非scalar・Area/Code非数字はidentityInvalidまたはrequiredStructureInvalid。Code=00以外は不正値と推測せずP2対象外"
+            "invalid": "単一node重複・非scalar・Area/Code非数字はidentityInvalidまたはrequiredStructureInvalid。Code=00以外は不正値と推測せずP2対象外。府県予報区等のItemのKindは1個以上が正規で、発表中の特別警報の種類数だけ出る（気象特別警報報知の解説資料。公式サンプル62_02_01_130906_VPNO50は4個）。Kindの数では断らない。同じItemに同じCodeのKindが2つ以上、またはCode=00のKindと他のKindが並ぶ（00は単独で出る）ときはrequiredStructureInvalid（P3-UW-VPNO50-KINDS-001）"
           },
           {
             "family": "VPNO50",
