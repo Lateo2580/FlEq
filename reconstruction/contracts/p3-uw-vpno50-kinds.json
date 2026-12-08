@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "badd6561c4d67b463fece7bd4c00e420f342868c4e875d72942bb83a6c84eb5c",
+    "sha256": "d23f9f1f75a537ee326a840c27858f837be9772419279ce835186c6f70a89daa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -67,7 +67,7 @@
     "contractId": "P3-UW-VPNO50-KINDS-001",
     "mode": "implementation",
     "objective": "U-W は気象特別警報報知（VPNO50）の府県予報区等の Item で Kind が 1 つでないと requiredStructureInvalid で断る（weather-current.ts:256）。気象庁は Kind を発表中の特別警報の種類数だけ出す（解説資料、公式サンプル 62_02_01 の兵庫県は Kind 4 つ）ので、2 種類以上の特別警報が出ている府県の正規の報が断られる。断ると U-W に読めなかった報のカードが 1 枚でき、端末に「処理できなかった電文 VPNO50」の帯と「兵庫県気象特別警報報知 を処理できませんでした。」が出て、損失の数が増え、U-W の normal が未確認になり、Code 00 の終了の後なら鮮度の疑いが 1 件数えられる。本契約は Kind の数で断るのをやめ、Kind は 1 つ以上で、Code 00 は単独とする。終了でない報は今の Kind が 1 つの報と同じく受けて状態を変えない（spec の legacyCounterpart の行、P3-C13-VPNO50=A）。府県予報区等の Item が 1 つの報では、新しく出るものは無く、誤って出ていたものが出なくなる。Item が 2 つ以上で、Kind が [00] の Item と Kind が 2 つ以上の Item が並ぶ報は、00 の Item の区域だけが終了する（AC02 (5)）",
-    "baseOid": "c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5",
+    "baseOid": "45cccdd9e715ed6644d150e92a3f45dc88fe0d79",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

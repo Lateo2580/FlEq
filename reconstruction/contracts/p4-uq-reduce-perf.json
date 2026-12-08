@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "79b94fc5aab26318bb92d02e1b4ef718d42ae23a1a9eb9834489ab29a395c8bd",
+    "sha256": "cec91d20f581d9582d5360f3c1fed3a5380e6a5df51a42362e038776ea35f479",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -107,7 +107,7 @@
     "contractId": "P4-UQ-REDUCE-PERF-001",
     "mode": "implementation",
     "objective": "構造的欠陥台帳 119 の U-Q の分を減らす。観測点 30,000 の VXSE53 を受けると、U-Q の reduce（decode の終わり→generationRaisedMs）が MacBook で約 108 ms かかり、その間 seismic の実行場所はほかの入力を処理できない。重いのは parseSeismic が XML の木を読み直す所で、leafValues が木の全部の葉に値を当て（1 報で約 33 ms）、localName が子を探すたびに split を作る（約 14 ms）。これを、電文の読み取り結果（parseSeismic の結果・U-Q の state・view・保存の byte）を 1 byte も変えずに、(b) 値は parseSeismic が読む葉だけ直す (c) localName と first を配列を作らない形にする、で約 55 ms にする（Q-UQR-PROBE）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5",
+    "baseOid": "45cccdd9e715ed6644d150e92a3f45dc88fe0d79",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

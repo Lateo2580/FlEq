@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "6568a6a45ba063de7a55097124dcecffcda126c113387bad349d96feeb7a2d55",
+    "sha256": "d2b810312e7a39641eec02f485f0ebad12be58737b8fee010d389c269f256510",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -86,7 +86,7 @@
     "contractId": "P4-DISPLAY-VOCAB-002",
     "mode": "implementation",
     "objective": "P4-DISPLAY-VOCAB-001 の配送の後のヘルツの総合レビュー 組 B（thread 01a250ad）の P2 2 本と P3 2 本のうち、今の木で成り立った P2 AC06・P2 T06・P3 AC05 と、P3 T02/T07 のうち T07 の分を直す（T02 の分は成り立たず outOfScope）。(1) U-V の固定の部分の読み直しで、削除の候補を前の view の shortfalls だけから求め、view の参照が変わる step の手間を shortfalls の件数に戻す（P4-DV-AC06、表 §6 の 7） (2) T06 の洪水の列を composition root に通す試験を足す (3) 索引の項目の型を unit で縛る（P4-DV-AC05 (1)） (4) T07 に U-W の lastKnown の比べを足す。画面の字と見た目、snapshot と詳細の応答の byte は変えない",
-    "baseOid": "c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5",
+    "baseOid": "45cccdd9e715ed6644d150e92a3f45dc88fe0d79",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

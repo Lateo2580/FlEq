@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "d4745a55c6930d7b5fff7e25ad9b982684d223159c1bef23035a2a7875ee64a9",
+    "sha256": "9135e4cf90697e95d74111eebc751237fc1a0bca1853173f98a51ec6f6ac42dc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -87,7 +87,7 @@
     "contractId": "P4-UM-QUERY-001",
     "mode": "implementation",
     "objective": "U-M の本文の経路（/api/display/domains/U-M/detail）で、id より前に名前の復号できない引数（例「%ZZ=x」）があっても、正しい要求を 200 で owner へ渡す（今は 400 invalidRequest）。U-V・U-N の経路と同じく、答えが引数の並びに依らなくなる。不正な UTF-8 の id を 400 で止める守り（ebe4e67a）は弱めず、「#」より後ろに置いた引数でその守りを越えられないようにする。画面の見た目は変わらない（本文を引く client はまだ無い）",
-    "baseOid": "c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5",
+    "baseOid": "45cccdd9e715ed6644d150e92a3f45dc88fe0d79",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

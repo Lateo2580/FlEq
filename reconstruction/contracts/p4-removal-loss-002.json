@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "60658f6fab06639398986c857e2576d650de68f21a7049004fb60ac4c203e8e1",
+    "sha256": "b39b2843af97f8389f9aba6b1e4038698164c8a8abe6df792c5d8953b351b460",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -55,7 +55,7 @@
     "contractId": "P4-REMOVAL-LOSS-002",
     "mode": "implementation",
     "objective": "P4-REMOVAL-LOSS-001 の AC04 (4)（P4-RL-D-RESTART=A、作者裁定 2026-11-22）の決めに U-F を戻す。時計の確認待ち（awaiting）で起動した後、確認が 30 秒を越えて unverified になると、U-F は表示の期限の過ぎた予報に保留の印を付けて noActiveItems の形で見せ続ける。その後に時計が verified になり、停止中に保持の期限が過ぎていた記録を回収で外すと、差分の before は noActiveItems の形で、owner が覚えている復元版（active）と 1 行の中身が合わず、expiredWhileStopped に置き換わらない。停止中に終わった予報が「保持の期限」として消えた理由の一覧に載る（ヘルツの総合レビュー 組 C の P2、2026-12-07）。owner の比べで、U-F は before と復元版の報の版（current.source、ReportRef）を比べる。起動の後に採用した報で置き換わっていない記録は、原文の予算や容量で中身を外していても一覧に載らない（P4-RL2-D-STRIP=A）。あわせて、P4-RL-T10 の「次の公開でも戻らない」の検査が公開 0 件でも通る形を直す（同じレビューの P3）。画面の字・見た目は変えない",
-    "baseOid": "c9a7c173e1fa4e41ae031b6700b9dfc80b63d4a5",
+    "baseOid": "45cccdd9e715ed6644d150e92a3f45dc88fe0d79",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
