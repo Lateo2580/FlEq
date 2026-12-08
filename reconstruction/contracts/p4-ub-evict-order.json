@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "52949d1a7609ec82d4e5565a3c972b5ecb2d6ec9",
-    "sha256": "ee5e758ccfc3b0e3c8e39379ed4c7eca8502ba541cc6c194155937aaa8c2a873",
+    "sha256": "5ac900d5c16c7c1e48e03d982aacd55d2dcb5e64704d7a1592e01fe28d198b93",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
@@ -377,7 +377,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches の 3 件（D-ORDER は作者の裁定を受けてから発注する）と、p3-briefing-unit.json の P3-C12-CAPACITY（:139）・EVICT-PROTECT（:229・:233）・EVICT-AFTER（:403）を読む",
+      "最初の作業: decisionBranches の 4 件（作者の 1 件 D-ORDER は作者の裁定を受けてから発注する。統合担当の 3 件 D-PLACE・D-GUARD・D-TIE は確定）と、p3-briefing-unit.json の P3-C12-CAPACITY（:139）・EVICT-PROTECT（:229・:233）・EVICT-AFTER（:403）を読む",
       "最小実装・最小テスト: AC06 のとおり。足した仕組みとテストごとに、無いと何が壊れるか・どの区分に当たるかを 1 行で書く",
       "受信経路の計算量（AGENTS.md）: evictOne 1 回の Map の引きが P4-UBE-RES-01 の回数までであることを成果物に書く",
       "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
@@ -397,7 +397,7 @@
           "P4-UBE-T02",
           "P4-UBE-T03"
         ],
-        "resolveBy": "発注前点検の前に、作者の分岐 P4-UBE-D-ORDER を聞く。推奨は A。P4-UB-VPOA50-NONCANCEL-001 の作者の分岐 4 件と同じ回にまとめて聞いてよい",
+        "resolveBy": "発注前点検の前に、作者の分岐 P4-UBE-D-ORDER を聞く。推奨は A。P4-UB-VPOA50-NONCANCEL-001 の作者の分岐 5 件（D-SOUND・D-RETAIN・D-OVERWRITE・D-LATE・D-PAST）と同じ回にまとめて聞いてよい",
         "requiredEvidence": [
           "作者の言葉と、判断カード〔repo 外〕に統合担当が記録した行",
           "D-ORDER=B を採ったときは、本契約を実装の無い記録に改めた版（残存の承認、AC05 (8)）"
