@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "8f7eb521e41716944f3bc5114e8e46216d6c89ace8313471e3bbbca2e1ca1228",
+    "sha256": "8182466b80d380aec37b2456d689d1525de4b0a1ac910053b44721d16a46550d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -166,7 +166,7 @@
       },
       {
         "id": "P3-VK-AC02",
-        "requirement": "結果（P3-VK-D-COUNT=A）: (1) Code 00 を含まない報は、府県予報区等の Item の Kind が 2 つ以上でも accepted の ignored で、unit の decision は unchanged / noChange。U-W の state（tombstones・freshness・current）は変わらない。Kind が 1 つの今の報（expected:O03:10 の noChange）と同じ (2) その入力では、U-W に読めなかった報のカードを作らず（owner-runtime.ts:503 は断った decision があるときだけ作る）、損失の数（unreadableReport・unreadableDropped）も confirmationEvidence の unreadableReport（owner-runtime.ts:350、shared-runtime.ts:82）も積まない。端末は VPNO50 の報を出さない（material.ts:380、Q-TO5-VPNO50）ので、何も出さなかった入力の読めなかった報の帯（output.ts:625）も出ない (3) Code 00 の終了の後に、同じ官署の Kind が 2 つ以上の新しい報を受けても、鮮度の監視の記録（weather-current.ts:579）を作らず、view の freshnessSuspectCount は増えない (4) Code 00 が単独の Item を含む報の終了（tombstone・affectedScope・phenomena の ended）は今どおり（expected:O03:11） (5) AC01 の判定は府県予報区等の Item ごと（Kind の数・同じ Code・00 の単独は、その Item の Kind だけで見る）。府県予報区等の Item が 2 つ以上の報（解説資料で北海道・鹿児島は府県予報区等が府県と違い、Item は府県予報区等の数だけ出る）で、ある Item の Kind が [00]、別の Item の Kind が [33, 35] なら、今は報ごと requiredStructureInvalid、直した後は accepted の changed で、00 の Item の区域だけで終了する（墓標 1、affectedScope はその区域だけ、その区域の 3x の行を外す。Q-VK-DRAFT-FACTS (8)）。Kind が 1 つずつの [00] と [33] の報は今もそのとおりに終了し（spec:497 の区域解除の行）、本契約はその形を Kind が 2 つ以上の Item に広げるだけ。別の Item に同じ Code があっても、同じ Code の判定には数えない",
+        "requirement": "結果（P3-VK-D-COUNT=A）: (1) Code 00 を含まない報は、府県予報区等の Item の Kind が 2 つ以上でも accepted の ignored で、unit の decision は unchanged / noChange（REST の取り直し〔origin=recovery〕の入力は unchanged / stale。owner は noChange を held と読むので、取り直しでは確認を止めない stale にする。P3-REC-T11 の (b) と同じ）。U-W の state（tombstones・freshness・current）は変わらない。Kind が 1 つの今の報（expected:O03:10 の noChange）と同じ (2) その入力では、U-W に読めなかった報のカードを作らず（owner-runtime.ts:503 は断った decision があるときだけ作る）、損失の数（unreadableReport・unreadableDropped）も confirmationEvidence の unreadableReport（owner-runtime.ts:350、shared-runtime.ts:82）も積まない。端末は VPNO50 の報を出さない（material.ts:380、Q-TO5-VPNO50）ので、何も出さなかった入力の読めなかった報の帯（output.ts:625）も出ない (3) Code 00 の終了の後に、同じ官署の Kind が 2 つ以上の新しい報を受けても、鮮度の監視の記録（weather-current.ts:579）を作らず、view の freshnessSuspectCount は増えない (4) Code 00 が単独の Item を含む報の終了（tombstone・affectedScope・phenomena の ended）は今どおり（expected:O03:11） (5) AC01 の判定は府県予報区等の Item ごと（Kind の数・同じ Code・00 の単独は、その Item の Kind だけで見る）。府県予報区等の Item が 2 つ以上の報（解説資料で北海道・鹿児島は府県予報区等が府県と違い、Item は府県予報区等の数だけ出る）で、ある Item の Kind が [00]、別の Item の Kind が [33, 35] なら、今は報ごと requiredStructureInvalid、直した後は accepted の changed で、00 の Item の区域だけで終了する（墓標 1、affectedScope はその区域だけ、その区域の 3x の行を外す。Q-VK-DRAFT-FACTS (8)）。Kind が 1 つずつの [00] と [33] の報は今もそのとおりに終了し（spec:497 の区域解除の行）、本契約はその形を Kind が 2 つ以上の Item に広げるだけ。別の Item に同じ Code があっても、同じ Code の判定には数えない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md:498 «1c37b205849537a2»",
           "docs/specs/reconstruction-p0-contracts.md:497 «3f8c9e3c41e06b37»",

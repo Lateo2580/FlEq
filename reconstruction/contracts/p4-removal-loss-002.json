@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "804b826b26a4c23671be05438a9e629c700bcb2b88795d547f140aab26297c7d",
+    "sha256": "edadc352e0533bd67fdd4bbb3fe9ffd0b16011b863e4426b74c22d8b48b3c94b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -210,8 +210,8 @@
         "id": "P4-RL2-AC05",
         "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約・表の本文を編集しない）: (1) p4-removal-loss.json の P4-RL-AC04 の requirement（:365）の (4) の (a) の始まり「(a) before が restored の返信の after と同じ中身（起動の後に更新されていない版。」を「(a) 起動の後に採用した報で置き換わっていない版（U-F は before と restored の返信の after の current.source〔報の ReportRef〕が同じもの。原文の予算・容量の取り外しは報の採用ではないので置き換わっていない側〔P4-REMOVAL-LOSS-002、P4-RL2-D-STRIP=A〕。ほかの 11 unit は今どおり before が restored の返信の after と同じ中身。」に改め、同じ括弧の終わりの「比べは 1 行の中身の比べ〔isDeepStrictEqual〕で、1 行の大きさに比例する）」を「ほかの unit の比べは 1 行の中身の比べ〔isDeepStrictEqual〕で、1 行の大きさに比例する。U-F は ReportRef の比べ）」に改める（その間の字は変えない） (2) p4-removal-loss-tables.md の §1.4 の 2 の 2 つ目の箇条（:109）の「1 行の中身で比べる）」の後に「。U-F は起動の後に採用した報で置き換わっていない〔報の版が同じ〕ものを同じと見る。原文の予算・容量の取り外しは置き換えではない（P4-REMOVAL-LOSS-002）」を書き足す (3) p4-removal-loss.json の P4-RL-T10 の behavior の末尾に「次の公開が 1 回以上あることを先に確かめる（P4-REMOVAL-LOSS-002 の AC03）」を書き足す (4) 書き足した後、本契約の «» のうち中身の変わる行（owner-host.ts:428・:438、removal-loss.test.ts:343、p4-removal-loss.json:365、p4-removal-loss-tables.md:109）は新しい行の中身から anchor を取り直し（reanchor-target.py は anchor が target に無いと止まるので使えない）、行の動いたものは reanchor-target.py で付け直し、本契約と p4-removal-loss.json の sha256 を取り直して check-contract を通す。p4-removal-loss.json と p4-removal-loss-tables.md の行を引く他の契約の «» は 0（2026-12-07 に reconstruction/contracts・docs/specs・sequences.json を数えた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-removal-loss.json:365 «119a66a3520916c5»",
-          "reconstruction/contracts/p4-removal-loss-tables.md:109 «42611027e0ebacd9»"
+          "reconstruction/contracts/p4-removal-loss.json:365 «904dea984794fc2c»",
+          "reconstruction/contracts/p4-removal-loss-tables.md:109 «56ccd27257f02536»"
         ]
       },
       {
