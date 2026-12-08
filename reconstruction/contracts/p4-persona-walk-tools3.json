@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "67369e5bd87e1e01f597b78630058b9c155e446ff0f1737921e87a414fa0e7cf",
+    "sha256": "8db9ca0b891d32466566e7318a83adf6b8ee3ad559268f8ad58080c26e50840a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -56,12 +56,12 @@
       {
         "id": "P4-PWT3-D-MATCH",
         "kind": "統合担当",
-        "A": "発注 3 の配送で、統合担当（親）が新しい画面を headless Chrome で開き、決まった snapshot 数枚（EEW のカード 1〜7 件・今日の地震・容量超過・training の行を含む）の DOM の字の行を取り、同じ snapshot・時刻・ページで行の関数が返す行と突き合わせる。子は記録に対して確かめる",
+        "A": "発注 3 の配送で、統合担当（親）が新しい画面を headless Chrome で開き、決まった snapshot 数枚（EEW のカード 1〜7 件・今日の地震・容量超過・training の行を含む。EEW のカード 4 件と左の列のカード 1 枚〔4 件目の場所 x 40〜580 が、96px ずれた左のカード x 136〜676 の左側を覆う場面〕も入れる）の DOM の字のうち画面に見える字の行を取り、同じ snapshot・時刻・ページで演じ手に渡す行（行の関数の戻りから AC01 (2) の見えない行を落とした行）と突き合わせる。見えるかは DOM の text でなく、字の矩形（text node の Range の getClientRects）の点で一番手前の要素がそのカードかで確かめる（smoke.mjs の T10-c1 と同じ elementsFromPoint。main.ts の clipMiddle は中間の層を clip-path で切り抜くだけで、切り抜いた字も DOM の text node に残るので、text をそのまま取ると隠れた行も一致してしまう）。子は記録に対して確かめる",
         "B": "vitest の中で行の関数の戻りを確かめるだけにする",
         "recommended": "A",
         "provisional": "A",
         "status": "確定（統合担当の決め、2026-11-21 07:5x）",
-        "reason": "演じ手の行は行の関数から取るので、関数の戻りどうしを比べれば必ず一致する。D-WALK-SCREEN=A の『製品が出す行と照合する』は、DOM がその関数の行だけを描いていることを確かめて意味を持つ。ブラウザの実走は親が担う（CLAUDE.md、子の sandbox は listen できない）",
+        "reason": "演じ手の行は行の関数から取るので、関数の戻りどうしを比べれば必ず一致する。D-WALK-SCREEN=A の『製品が出す行と照合する』は、DOM がその関数の行だけを描いていることを確かめて意味を持つ。ブラウザの実走は親が担う（CLAUDE.md、子の sandbox は listen できない）。2026-12-08 の束 1 の総合レビュー（ヘルツ thread 01a25331 の P2）を受けて、統合担当が A に EEW のカード 4 件と左の列のカード 1 枚の場面と、DOM の見える字だけを取る読み方を足した（frame の rows に覆われた行が残り、DOM の text にも残るので、足さないと隠れた行どうしで一致する）。箱の一部だけが覆われる行の扱いは Q-PWT3-VISIBLE-ROWS に従う",
         "ruling": "A（統合担当の決め、2026-11-21 07:5x。起草の推奨のとおり）"
       },
       {
@@ -79,14 +79,14 @@
         "id": "P4-PWT3-D-WIRE",
         "kind": "統合担当",
         "question": "発注 3 で演じ手の行を取るとき、screenFrame に渡す snapshot をどこから取るか（screenFrame は旧の DisplaySnapshot を受けない）",
-        "A": "発注 3 で runner.ts が harnessedRoot の display に publishWire を渡し、その時刻までに渡った最後の DisplayWireSnapshot を SceneCapture に持たせる。persona-scenes.test.ts の actorFile はそれを ShellClientState の snapshot に入れて screenFrame を呼ぶ。旧の publish（lastSnapshot）と評価者の facts・fullScreen は T0 まで今のまま",
+        "A": "発注 3 で runner.ts が harnessedRoot の display に publishWire と flushWire を渡し、その時刻までにサーバーが公開した最後の DisplayWireSnapshot（AC01 (1) の公開の規則。受けた最後の版ではない）を SceneCapture に持たせる。persona-scenes.test.ts の actorFile はそれを ShellClientState の snapshot に入れて screenFrame を呼ぶ。旧の publish（lastSnapshot）と評価者の facts・fullScreen は T0 まで今のまま",
         "B": "発注 3 を T0 の配送の後に回し、003 の AC01 (1)・publicFunctions の字を、T0 が移した後の runner.ts の読み先に合わせて書き直す",
         "recommended": "A",
         "provisional": "A",
         "status": "未決",
         "blocks": "発注 3 の発注前点検（baseOid の割当の前に決める）",
         "ifNotChosen": "B の場面: 発注 3 は計画 §3.1 の Wave 5（p4-order-plan.md:195）から Wave 6 の T0（:196）の後へ移り、発注 4 の直前まで演じ手の画面は screenOf の写しのまま。p4-order-plan.md:613 の作者裁定 P4-PLAN-D-WALK-SCREEN=A の字『行を取る仕組み（X0）は E0 発注 1・C0 発注 1 の後に先に作り』と順が合わなくなる。T0（P4-TSUNAMI-DISPLAY-001）の契約はまだ無い（HEAD 272c6374 に file が無い）ので、003 の字は T0 の起草まで書けない",
-        "reason": "事実（HEAD 272c6374 で行を開いた、evidenceRefs は AC01）: (1) screenFrame（frame.ts の export）は ShellFrameInput を受け（p4-display-shell.types.ts:77）、その state は ShellClientState で、snapshot は DisplayWireSnapshot か null（:64）。r2 までの 003 の AC01 (1)・publicFunctions は旧の DisplaySnapshot（p2-snapshot-sse.types.ts）を渡すと書いていた (2) runner.ts:392 は display に publish だけを渡し、:372 の lastSnapshot と :810 の capture は DisplaySnapshot (3) publishWire は composition-root.ts:143 の display の任意の口。projectDisplayWire は publishWire の有無に依らず :986 で毎回呼ばれ、:992 で結果が publishWire に渡る。harnessedRoot は send・units・notificationCalls の外の options を ...rest で root に渡す（owner-harness.ts:77・:107）ので、harness を変えずに runner.ts だけで受けられる (4) Q-PWT3-B0-TOOLS は読み先の移し替えを T0 の担当にしたが、発注 3 は Wave 5、T0 は Wave 6。影響 A: 発注と契約の順は変わらない（発注 3 は Wave 5、発注 4 は Wave 7）。発注 3 の runner.ts の変更が :630 より後ろに加えて :372・:392・:483 の行の中と末尾の import に広がる。行を足さずに行の中で書けば、他の契約の runner.ts の «» は 0 件のまま（:372・:392・:483 を引く «» は無く、:390・:420 の字は変わらない）。formal の run の重さは変わらない（射影は今も毎回走り、publishWire は結果の参照を受けるだけ）。T0 に残るのは評価者の facts・fullScreen と旧の publish の読み先で、T0 の起草で publishWire の受けを消さないことを書く（Q-PWT3-B0-TOOLS の remaining）。閉じた Q-PWT3-DRAFT-R0 (3) の『発注 3 は :640 より後ろだけ』は r0 の時点の記録として残す。影響 B: ifNotChosen のとおり、作者裁定の順の字に触れるので統合担当だけでは決められない。provisional は、003 の字と screenFrame の型、計画の順の字のどちらとも食い違いを残さない A",
+        "reason": "事実（HEAD 272c6374 で行を開いた、evidenceRefs は AC01）: (1) screenFrame（frame.ts の export）は ShellFrameInput を受け（p4-display-shell.types.ts:77）、その state は ShellClientState で、snapshot は DisplayWireSnapshot か null（:64）。r2 までの 003 の AC01 (1)・publicFunctions は旧の DisplaySnapshot（p2-snapshot-sse.types.ts）を渡すと書いていた (2) runner.ts:392 は display に publish だけを渡し、:372 の lastSnapshot と :810 の capture は DisplaySnapshot (3) publishWire は composition-root.ts:143 の display の任意の口。projectDisplayWire は publishWire の有無に依らず :986 で毎回呼ばれ、:992 で結果が publishWire に渡る。harnessedRoot は send・units・notificationCalls の外の options を ...rest で root に渡す（owner-harness.ts:77・:107）ので、harness を変えずに runner.ts だけで受けられる (4) Q-PWT3-B0-TOOLS は読み先の移し替えを T0 の担当にしたが、発注 3 は Wave 5、T0 は Wave 6。影響 A: 発注と契約の順は変わらない（発注 3 は Wave 5、発注 4 は Wave 7）。発注 3 の runner.ts の変更が :630 より後ろに加えて :372・:392・:483 の行の中と末尾の import に広がる。行を足さずに行の中で書けば、他の契約の runner.ts の «» は 0 件のまま（:372・:392・:483 を引く «» は無く、:390・:420 の字は変わらない）。formal の run の重さは変わらない（射影は今も毎回走り、publishWire は結果の参照を受けるだけ）。T0 に残るのは評価者の facts・fullScreen と旧の publish の読み先で、T0 の起草で publishWire の受けを消さないことを書く（Q-PWT3-B0-TOOLS の remaining）。閉じた Q-PWT3-DRAFT-R0 (3) の『発注 3 は :640 より後ろだけ』は r0 の時点の記録として残す。影響 B: ifNotChosen のとおり、作者裁定の順の字に触れるので統合担当だけでは決められない。provisional は、003 の字と screenFrame の型、計画の順の字のどちらとも食い違いを残さない A (5) 公開の点（2026-12-08 の束 1 の総合レビュー、ヘルツ thread 01a25331 の P2）: http-sse.ts の publishWire は通常の版を最大 1,000 ms 保留するので、受けた最後の版は製品が一度も出さない版になりうる。A で publishWire と flushWire を受ける実装の形（runner.ts に関数の export を足して T02 から直に呼ぶかを含む。足すなら publicFunctions と allowedPaths にも書く）は発注前点検で決める。runner.ts の display の publishWire の中で setTimeout を置くと、runner の collectTimers がそれを拾い、moveTo がその時刻でも settle するので、formal の run で settle する時刻が増え、結果が変わりうる（:372・:392 は formal の run も通る）。timer を置かずに、受けた版・urgent・最初の保留の時刻を覚えておき、capture の時刻で AC01 (1) の規則を当てる形が候補",
         "ruling": "起草案（統合担当）。発注前点検で確定する。B を採るなら作者裁定 P4-PLAN-D-WALK-SCREEN=A の順の字に触れるので、作者に聞く"
       }
     ],
@@ -144,7 +144,7 @@
       "S0・E0・C0 の契約と、S0 が作る新しい描画の directory（名前は S0 で固定、計画 §3.2）"
     ],
     "allowedPaths": [
-      "発注 3: reconstruction/test/disaster/runner.ts（AC01 の分だけ: :372・:392・:483 の行の中で publishWire を受けて最後の DisplayWireSnapshot を capture へ渡すこと〔行を足さない、P4-PWT3-D-WIRE=A〕、末尾の import、SceneCapture の型・SceneLog.capture と、screenOf とそれだけが使う定義の削除）、reconstruction/test/final-gate/persona-scenes.test.ts（AC01。actorScreen の置き換え、3b3 の (i)〜(iii) の削除、P4-PWT-T05 の 3 欄の期待の削除、末尾に describe「P4-PERSONA-WALK-TOOLS-002 order 3（P4-PERSONA-WALK-TOOLS-003）」）",
+      "発注 3: reconstruction/test/disaster/runner.ts（AC01 の分だけ: :372・:392・:483 の行の中で publishWire と flushWire を受けてサーバーが公開した最後の DisplayWireSnapshot〔AC01 (1)〕を capture へ渡すこと〔行を足さない、P4-PWT3-D-WIRE=A〕、末尾の import、SceneCapture の型・SceneLog.capture と、screenOf とそれだけが使う定義の削除）、reconstruction/test/final-gate/persona-scenes.test.ts（AC01。actorScreen の置き換え、3b3 の (i)〜(iii) の削除、P4-PWT-T05 の 3 欄の期待の削除、P4-PWT-T04 (a) の読み先を fullScreen.current に替えること、末尾に describe「P4-PERSONA-WALK-TOOLS-002 order 3（P4-PERSONA-WALK-TOOLS-003）」）",
       "発注 4: 統合担当だけ（repo の外の ~/dev/fleq-vault-archive/<日付>-walk4/ と、AC03 の原文の改訂）"
     ],
     "allowedGitCommands": [
@@ -177,7 +177,7 @@
     ],
     "publicFunctions": [
       "使う口（変えない）: runStage1・factsOf（runner.ts）、readScenario（scenario.ts）、S0 が export する行の関数（Q-PWT3-ROWS-FN、frame.ts の screenFrame）",
-      "変える口: 発注 3 で runner.ts の SceneCapture に、その時刻までに publishWire に渡った最後の DisplayWireSnapshot 全体か null を足し（P4-PWT3-D-WIRE=A。評価者の fullScreen は旧の DisplaySnapshot のまま）、screen を外す。screenOf を末尾の export の一覧から外す。reconstruction/src の export・型・関数は足さない・変えない"
+      "変える口: 発注 3 で runner.ts の SceneCapture に、その時刻までにサーバーが公開した最後の DisplayWireSnapshot 全体か null（AC01 (1)）を足し（P4-PWT3-D-WIRE=A。評価者の fullScreen は旧の DisplaySnapshot のまま）、screen を外す（screen を読むのは persona-scenes.test.ts の actorScreen と P4-PWT-T04 (a) だけ。T04 (a) は fullScreen.current から読む形に替える、AC01 (4)）。screenOf を末尾の export の一覧から外す。reconstruction/src の export・型・関数は足さない・変えない"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -207,7 +207,7 @@
       "なし（場面の file と index.json は repo の外の書き出し）"
     ],
     "outOfScope": [
-      "製品のコード（reconstruction/src）の変更。行の関数が製品の画面と違う行を返して見えても X0 では直さず、その描画の契約（S0・E0・C0・T0・C1・C2）へ報告する",
+      "製品のコード（reconstruction/src）の変更。行の関数が製品の画面と違う行を返して見えても X0 では直さず、その描画の契約（S0・E0・C0・T0・C1・C2）へ報告する。行の字が見えるかを frame の値に持たせる直し（Q-PWT3-VISIBLE-ROWS の候補 B）も描画の契約が行う",
       "帳簿の行き先 A・B・C・D・F・G の 50 件（製品の処理・作者の受け入れ・契約どおり・入力どおり・既にバックログ・P4 の新規）。U-Q の通知の『M不明』、洪水予報の既定、通知の量は P4 の製品の契約（N0 ほか）",
       "AC09 の容量の結果の合否: 発注 4 の取り直しで pass の 3 欄が 0 でなければ止めて報告し、本契約では直さない。歩かない筋書き（W2・N3）と R1 の取り直し",
       "端末の出力の歩き（CLI のロールプレイ）: 計画 §6.4 のとおり P4 の契約に入れない",
@@ -218,7 +218,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-PWT3-AC01",
-        "requirement": "【発注 3】演じ手の画面を新しい描画の行に替える（P4-PLAN-D-WALK-SCREEN=A）。着手条件: S0 の配送で行の関数が export されている（Q-PWT3-ROWS-FN）、E0 発注 1（1a と 1b の両方。計画 §3.1 の Wave 3 で 1b は 1a の後〔p4-order-plan.md:193〕、X0 の場面の行は Wave 5）・C0 発注 1 の配送、D-PAGE・D-MAP の裁定: (1) runner.ts は harnessedRoot の display に publishWire（composition-root.ts の display の任意の口）を足し、SceneLog.capture は、その時刻までに publishWire に渡った最後の DisplayWireSnapshot 全体を SceneCapture に渡す（P4-PWT3-D-WIRE=A。screenFrame は ShellClientState を受け、その snapshot は DisplayWireSnapshot で、旧の DisplaySnapshot を受けない。旧の publish と評価者の facts・fullScreen は今のまま。場面の口だけ。:372・:392 は runStage1 の中で formal の run も通るので、formal の run の結果を変えない） (2) persona-scenes.test.ts の actorFile は、screen の代わりに、行の関数（screenFrame）を、ShellClientState `{ snapshot: その DisplayWireSnapshot, unsupported: false, changed: [], detail: null }`・場面の時刻・ページ（D-PAGE）・innerPage `{}`（カードの中のページを 1 巡に入れるかは Q-PWT3-INNER-PAGE）と、ShellState `{ open: false, raised: [], rightRaised: false, rightCards: false, eew: [] }`（S0-002 の表 §7.2 の 2。rightCards は EMPTY-SYNC=A で足した欄。何も押していない画面）で呼んで返った行を渡す。地図は D-MAP。どのページにも載らない行・要約で畳まれた行・隠れた行は渡さない。返った行を写すだけで、組み直しや表示の条件の写しはしない（条件を写して揃えると 2 巡続けて別の行が欠けた、ヘルツ thread 01a1ed15 の r1・r2）。発注 3 の時点で行の関数が描かない分野（津波・C1 の分野・C2 の状態）は、関数が返すままにする（場面の口で補わない） (3) 評価者の file は今の fullScreen と facts のまま (4) 引く: runner.ts の screenOf と、それだけが使う定義（screenValue・SCREEN_LIMITS・ORDER ほか）、persona-scenes.test.ts の actorScreen と 3b3 の (i)〜(iii)（screenOf を確かめる試験）。P4-PWT-T05 は、1 つ目の期待（起動の確認が製品どおりに外れる、今は演じ手の画面の current の delivery・items を読む）を評価者の fullScreen（fullScreen.current の各分野の items の同じ 3 欄）から読む形に替え、外すのは演じ手の画面に 3 欄が写る期待だけにする（既存の試験の期待を変える理由: D-WALK-SCREEN=A で演じ手の画面が snapshot の写しでなくなる）。帳簿 W1-06-03#4（洪水の水位を ORDER の無い古い側 5 件で切る）はこの削除で消える (5) 照合（D-MATCH=A）は配送で統合担当が行う。裁定 A の字は『描画の関数を capture の時点で呼ぶ』（p4-order-plan.md:613）で、本契約は capture で snapshot を持たせ actorFile で関数を呼ぶ。同じ snapshot・同じ時刻で呼ぶので返る行は同じ。無いと: 演じ手は製品が見せない training・test の行と確認の欄を見て、製品が描く容量超過の行を見ない（バックログ『ペルソナ歩きの演じ手の画面を、製品の描画に揃える』、chrome-eew は client.ts で要約・容量超過・確認状態の行を絞って描く）",
+        "requirement": "【発注 3】演じ手の画面を新しい描画の行に替える（P4-PLAN-D-WALK-SCREEN=A）。着手条件: S0 の配送で行の関数が export されている（Q-PWT3-ROWS-FN）、E0 発注 1（1a と 1b の両方。計画 §3.1 の Wave 3 で 1b は 1a の後〔p4-order-plan.md:193〕、X0 の場面の行は Wave 5）・C0 発注 1 の配送、D-PAGE・D-MAP の裁定: (1) runner.ts は harnessedRoot の display に publishWire と flushWire（composition-root.ts の display の任意の口）を足し、SceneLog.capture は、その時刻までにサーバーが公開した最後の DisplayWireSnapshot 全体を SceneCapture に渡す。公開の規則は http-sse.ts の publishWire と sendWire・flushWire（P4-DC-AC04 (2)・P4-DC-DLV-01）: urgent の版は受けた時に公開し、保留と timer を捨てる。通常の版は保留（最後の 1 個に置き換え）にして、最初の保留から 1,000 ms で公開し、後の更新は期限を延ばさない。停止の完了で root が呼ぶ flushWire は保留を公開する。受けた最後の版ではない（緊急の版 1 → 通常の版 2 → 500 ms 後に通常の版 3 なら、500 ms と 999 ms の場面は版 1、1,000 ms からは版 3。公開の列は [1, 3] で、display-capacity-sse.test.ts の P4-DC-T04 (c)〜(e) と同じ。受けた最後の版を渡すと、製品が一度も出さない版 2 や、まだ出していない版 3 を演じ手が見る。2026-12-08 の束 1 の総合レビュー、ヘルツ thread 01a25331 の P2）。publishWire と flushWire を受ける実装の形は P4-PWT3-D-WIRE の reason (5)（P4-PWT3-D-WIRE=A。screenFrame は ShellClientState を受け、その snapshot は DisplayWireSnapshot で、旧の DisplaySnapshot を受けない。旧の publish と評価者の facts・fullScreen は今のまま。場面の口だけ。:372・:392 は runStage1 の中で formal の run も通るので、formal の run の結果を変えない） (2) persona-scenes.test.ts の actorFile は、screen の代わりに、行の関数（screenFrame）を、ShellClientState `{ snapshot: その DisplayWireSnapshot, unsupported: false, changed: [], detail: null }`・場面の時刻・ページ（D-PAGE）・innerPage `{}`（カードの中のページを 1 巡に入れるかは Q-PWT3-INNER-PAGE）と、ShellState `{ open: false, raised: [], rightRaised: false, rightCards: false, eew: [] }`（S0-002 の表 §7.2 の 2。rightCards は EMPTY-SYNC=A で足した欄。何も押していない画面）で呼んで返った行を渡す。地図は D-MAP。どのページにも載らない行・要約で畳まれた行は渡さない。frame の cards の rows のうち、字が画面に見えない行も渡さない（rows は覆われた中間の層のカードの行も持つ。EEW のカード 4 件と左の列のカード 1 枚では、左のカードの本文が rows に残るのに、製品の画面では 4 件目の場所が覆う。2026-12-08 の束 1 の総合レビュー、ヘルツ thread 01a25331 の P2）。frame の値で決まる分: 中間の層（layer が middle）のカードは、main.ts の clipMiddle が frame.cover（layout.ts の placeLayers が最上層のカードの矩形から作る）の中を切り抜いて描く。行の箱は、x と幅がカードの rect、y がカードの rect.y に前の行の height の和を足した値、高さが row.height で、カードの rect の外は .card の overflow: hidden（index.html）で描かれない。箱が cover の矩形の和に全部入る行は見えない。箱が cover と面で重ならない行は cover では隠れない。最上層のカードは clipMiddle で切られない。箱の一部だけが cover に入る行（上の場面の左のカードの行は、x 136〜676 のうち 40〜580 が覆われる）の字が見えるかは、行の左右の内側（.row の padding の --space-s5、tokens.ts の 24px）・見出しの行の両端寄せ（.r-head の space-between）・書体で決まり、frame の値に無い。この行の扱いは Q-PWT3-VISIBLE-ROWS で決める（発注 3 を止める）。返った行の字を写すだけで、行の組み直しや snapshot からの表示の条件の写しはしない（条件を写して揃えると 2 巡続けて別の行が欠けた、ヘルツ thread 01a1ed15 の r1・r2）。落とすのは見えない行だけで、見えるかは frame の値（cover・layer・rect・height）と Q-PWT3-VISIBLE-ROWS の決めだけで決める。発注 3 の時点で行の関数が描かない分野（津波・C1 の分野・C2 の状態）は、関数が返すままにする（場面の口で補わない） (3) 評価者の file は今の fullScreen と facts のまま (4) 引く: runner.ts の screenOf と、それだけが使う定義（screenValue・SCREEN_LIMITS・ORDER ほか）、persona-scenes.test.ts の actorScreen と 3b3 の (i)〜(iii)（screenOf を確かめる試験）。P4-PWT-T05 は、1 つ目の期待（起動の確認が製品どおりに外れる、今は演じ手の画面の current の delivery・items を読む）を評価者の fullScreen（fullScreen.current の各分野の items の同じ 3 欄）から読む形に替え、外すのは演じ手の画面に 3 欄が写る期待だけにする（既存の試験の期待を変える理由: D-WALK-SCREEN=A で演じ手の画面が snapshot の写しでなくなる。前の契約の AC05 (2) の 3 欄の義務の扱いは AC03 (2)）。P4-PWT-T04 (a) は要約の分野を SceneCapture の screen.current から読むので、fullScreen.current から読む形に替える（fullScreen.current は screenOf が写す元の snapshot.current と同じ object で、Object.entries の順も同じ。期待の 3 分野〔eew・tsunami・earthquake〕と facts の shown=false は変えない。替えないと screen を外したときに型の検査で落ちる）。帳簿 W1-06-03#4（洪水の水位を ORDER の無い古い側 5 件で切る）はこの削除で消える (5) 照合（D-MATCH=A）は配送で統合担当が行う。裁定 A の字は『描画の関数を capture の時点で呼ぶ』（p4-order-plan.md:613）で、本契約は capture で snapshot を持たせ actorFile で関数を呼ぶ。同じ snapshot・同じ時刻で呼ぶので返る行は同じ。無いと: 演じ手は製品が見せない training・test の行と確認の欄を見て、製品が描く容量超過の行を見ない（バックログ『ペルソナ歩きの演じ手の画面を、製品の描画に揃える』、chrome-eew は client.ts で要約・容量超過・確認状態の行を絞って描く）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md:613 «20fc32e9278e539a»",
           "reconstruction/contracts/p4-order-plan.md:195 «ccc487e8c63080a0»",
@@ -238,7 +238,18 @@
           "reconstruction/src/runtime/composition-root.ts:143 «85f8cd15e6437efe»",
           "reconstruction/src/runtime/composition-root.ts:986 «3e5312191be08784»",
           "reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»",
-          "reconstruction/test/execution-split/owner-harness.ts:107 «14a7548207071313»"
+          "reconstruction/test/execution-split/owner-harness.ts:107 «14a7548207071313»",
+          "reconstruction/src/http-sse/http-sse.ts:264 «e3f539c48ff4fc49»",
+          "reconstruction/src/http-sse/http-sse.ts:161 «4510bdbbc4904e3e»",
+          "reconstruction/test/display-wire/display-capacity-sse.test.ts:88 «dff3e360f8e59a27»",
+          "reconstruction/test/disaster/runner.ts:401 «530cfdfd8636cbff»",
+          "reconstruction/test/disaster/runner.ts:456 «0e2d24a71469892c»",
+          "reconstruction/src/display/screen/main.ts:139 «590e548c379ec224»",
+          "reconstruction/src/display/screen/layout.ts:77 «762f1f9b494d54c5»",
+          "reconstruction/src/display/screen/index.html:19 «ad38a13e13fba024»",
+          "reconstruction/src/display/screen/index.html:22 «54a7602dc93dcf36»",
+          "reconstruction/test/screen/smoke.mjs:211 «e164af5332ae77bd»",
+          "reconstruction/test/final-gate/persona-scenes.test.ts:583 «0c168c8c2b9809c6»"
         ]
       },
       {
@@ -254,10 +265,11 @@
       },
       {
         "id": "P4-PWT3-AC03",
-        "requirement": "配送（統合担当）: (1) «» の付け直し（実装担当は触らない）: 発注 3 は runner.ts の :630 より後ろ（引く定義の SceneScreen :630・ScreenInput :637 を含む）と、:372・:392・:483 の行の中（行を足さない、P4-PWT3-D-WIRE=A）だけを変える。他の契約の ref の最大は :592 で、:372・:392・:483 を引く ref は無く行もずれないので 0 件。前の契約の runner.ts と persona-scenes.test.ts の ref（:748・:771・:812 ほか）と、persona-scenes.test.ts:397（p3-pi-measure-blocked-test.json、actorScreen の置き換えと 3b3 の削除でずれる）は付け直す。本契約の evidenceRefs も配送の木で取り直す。行がずれただけなら reanchor-target.py、字が変わったら中身を読んでから付け直し、改めた契約の meta.sha256 を取り直す (2) 原文の改訂（行の中の書き換え、行を足さない）: 発注 3 で p3-final-gate.json の P3-FG-D-SCENE-TEXT（:150 の行の中）の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: 演じ手の画面は新しい描画の行〔P4-PLAN-D-WALK-SCREEN=A〕。snapshot の決まった欄の写しは評価者の file だけに残る。3b3 の試験 (i)〜(iii) は screenOf と一緒に引いた】』（3b3 の試験は testMapping に無く Q-FG-ORDER3-DELIVERY に記録がある）と、p4-persona-walk-tools.json の P4-PWT-T05 の behavior の末尾に、1 つ目の期待を評価者の fullScreen から読む形に替え、演じ手の画面の 3 欄の期待を外した注記と、«» の無い runner.ts:657〜:658（SCREEN_LIMITS）を引く p4-uq-quake-rows-tables.md:218・:288 と p4-uq-quake-rows.json:192 の行の中の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: SCREEN_LIMITS は発注 3 で screenOf と一緒に引いた】』 (3) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
+        "requirement": "配送（統合担当）: (1) «» の付け直し（実装担当は触らない）: 発注 3 は runner.ts の :630 より後ろ（引く定義の SceneScreen :630・ScreenInput :637 を含む）と、:372・:392・:483 の行の中（行を足さない、P4-PWT3-D-WIRE=A）だけを変える。他の契約の ref の最大は :592 で、:372・:392・:483 を引く ref は無く行もずれないので 0 件。前の契約の runner.ts と persona-scenes.test.ts の ref（:748・:771・:812 ほか）と、persona-scenes.test.ts:397（p3-pi-measure-blocked-test.json、actorScreen の置き換えと 3b3 の削除でずれる）は付け直す。本契約の evidenceRefs も配送の木で取り直す。行がずれただけなら reanchor-target.py、字が変わったら中身を読んでから付け直し、改めた契約の meta.sha256 を取り直す (2) 原文の改訂（行の中の書き換え、行を足さない）: 発注 3 で p3-final-gate.json の P3-FG-D-SCENE-TEXT（:150 の行の中）の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: 演じ手の画面は新しい描画の行〔P4-PLAN-D-WALK-SCREEN=A〕。snapshot の決まった欄の写しは評価者の file だけに残る。3b3 の試験 (i)〜(iii) は screenOf と一緒に引いた】』（3b3 の試験は testMapping に無く Q-FG-ORDER3-DELIVERY に記録がある）と、p4-persona-walk-tools.json の P4-PWT-T05 の behavior の末尾に、1 つ目の期待を評価者の fullScreen から読む形に替え、演じ手の画面の 3 欄の期待を外した注記と、同じ file の P4-PWT-AC05 の requirement（:383 の行の中）の (2) の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: 発注 3 から演じ手の画面は新しい描画の行〔P4-PLAN-D-WALK-SCREEN=A〕。full の分野に 3 欄を添える (2) の義務は発注 3 で終わり、3 欄は評価者の fullScreen に残る。確認状態の行が演じ手に見えるかは描画の行の関数が返す行に依り、場面の口で補わない〔P4-PERSONA-WALK-TOOLS-003 の AC01 (2)〕】』と、«» の無い runner.ts:657〜:658（SCREEN_LIMITS）を引く p4-uq-quake-rows-tables.md:218・:288 と p4-uq-quake-rows.json:192 の行の中の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: SCREEN_LIMITS は発注 3 で screenOf と一緒に引いた】』 (3) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-final-gate.json:150 «2643b7929c5ca422»",
-          "reconstruction/contracts/p4-persona-walk-tools.json:507 «3364a3e5ff509c02»"
+          "reconstruction/contracts/p4-persona-walk-tools.json:507 «3364a3e5ff509c02»",
+          "reconstruction/contracts/p4-persona-walk-tools.json:383 «46e5bcaa9c36f474»"
         ]
       }
     ],
@@ -268,7 +280,15 @@
         "referenceIds": [
           "P4-PWT3-AC01"
         ],
-        "behavior": "【発注 3】実不具合（バックログ『ペルソナ歩きの演じ手の画面を、製品の描画に揃える』）。training・test の要約の行と容量超過の要約を持つ小さい snapshot 2 つ（演じ手の側の DisplayWireSnapshot と評価者の fullScreen の DisplaySnapshot。wire の要約の形は p4-display-wire.types.ts:248〜:250）で、演じ手の file の画面が行の関数の戻りと同じで、容量超過の行があり、training・test の行が無い。評価者の file には fullScreen が残る。容量超過の行があるかは、着手条件のカード（E0 発注 1・C0 発注 1）の描画が要約を行にするかに依る。行にしなければ場面の口で補わず、止めてその描画の契約へ報告する（outOfScope の 1 つ目）。歯: 演じ手の画面を snapshot の写しに戻すと落ちる"
+        "behavior": "【発注 3】実不具合（バックログ『ペルソナ歩きの演じ手の画面を、製品の描画に揃える』）。training・test の要約の行と容量超過の要約を持つ小さい snapshot 2 つ（演じ手の側の DisplayWireSnapshot と評価者の fullScreen の DisplaySnapshot。wire の要約の形は p4-display-wire.types.ts:248〜:250）で、演じ手の file の画面が行の関数の戻り（AC01 (2) の見えない行を落とした後）と同じで、容量超過の行があり、training・test の行が無い。評価者の file には fullScreen が残る。容量超過の行があるかは、着手条件のカード（E0 発注 1・C0 発注 1）の描画が要約を行にするかに依る。行にしなければ場面の口で補わず、止めてその描画の契約へ報告する（outOfScope の 1 つ目）。歯: 演じ手の画面を snapshot の写しに戻すと落ちる"
+      },
+      {
+        "testId": "P4-PWT3-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-PWT3-AC01"
+        ],
+        "behavior": "【発注 3】公開の点（AC01 (1)）: publishWire に緊急の版 1、通常の版 2、500 ms 後に通常の版 3 が渡る列で、場面の snapshot の sequence が 500 ms と 999 ms では 1、1,000 ms では 3（display-capacity-sse.test.ts の P4-DC-T04 (c)〜(e) と同じ公開の列）。列の与え方は P4-PWT3-D-WIRE の reason (5) で発注前点検が決める形に従う。受けた最後の版を渡す実装では 500 ms の場面が 3 になり、この試験が落ちる"
       }
     ],
     "requiredCommands": [
@@ -298,7 +318,7 @@
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "全 reconstruction 試験（T09 は門つきで skip）。既存の試験の期待は変えない（変える必要があれば変える前に理由を報告する。AC01 (4) の P4-PWT-T05 と 3b3 の (i)〜(iii) は契約で決めた変更）"
+        "purpose": "全 reconstruction 試験（T09 は門つきで skip）。既存の試験の期待は変えない（変える必要があれば変える前に理由を報告する。AC01 (4) の P4-PWT-T05・P4-PWT-T04 (a) の読み先と 3b3 の (i)〜(iii) は契約で決めた変更）"
       },
       {
         "command": "XDG_CONFIG_HOME=<一時 dir> ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/final-gate/persona-scenes.test.ts reconstruction/test/disaster/disaster.test.ts",
@@ -346,7 +366,7 @@
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果（AC09 の 6 回を除く）、未実行の検証と理由、残存リスク",
       "発注ごとの最初の作業: その発注の試験だけを足した木で回し、直す前の道具で落ちることを確かめてから直す。違う落ち方なら止めて、試験名と actual・expected を添えて報告する",
-      "最小実装・最小テスト: 各 AC の『無いと』が足す仕組みの理由。試験は発注 3 の T01（regression）。新しい fixture・helper の file を足さない。発注 3 は足す前に引く（AC01 (4)）",
+      "最小実装・最小テスト: 各 AC の『無いと』が足す仕組みの理由。試験は発注 3 の T01（regression）と T02（contractBoundary）。新しい fixture・helper の file を足さない。発注 3 は足す前に引く（AC01 (4)）",
       "reconstruction/src を変えない。足すコメントは『なぜ』と根拠の ID だけを日本語で、行番号を書かない。近道は shortcut: の形のコメント",
       "試験を回すときは XDG_CONFIG_HOME を一時 dir に向ける（作者の本物の設定に書かない）。LLM（演じ手・評価者）は呼ばない"
     ],
@@ -376,6 +396,23 @@
         "requiredEvidence": [
           "カードの中のページ（ShellFrameInput.innerPage。E0 発注 1b の大カードの「1/4」〔DS-EEW-13〕、S1 発注 1 がカードの中のページも同じ送りに載せる。p4-shell-types-tables.md:22）を、D-PAGE の 1 巡に入れるか。入れるなら AC01 (2) の innerPage `{}` を、中のページごとに分けて渡す形に改める（S1 発注 1・E0 発注 1b への問い）",
           "無ければ: S1 発注 1 の契約が無いまま発注 3 の発注前点検に来たら、着手条件は変えず、innerPage は `{}` のまま出す（frame.ts の innerRows は innerPage に own key の無いカードを番号 0 のページで描き、main.ts も innerPage を `{}` で渡す）。S1 の配送で改める"
+        ]
+      },
+      {
+        "id": "Q-PWT3-VISIBLE-ROWS",
+        "owner": "user",
+        "blocks": [
+          "発注 3"
+        ],
+        "resolveBy": "発注 3 の発注前点検の前に作者に聞く（演じ手に渡す行を決める問いで、D-PAGE・D-MAP と同じく作者の分岐。統合担当が D-MATCH の EEW のカード 4 件と左の列のカード 1 枚の場面を headless Chrome で開き、箱の一部だけが覆われる行の字が見えるかを記録して添える）",
+        "requiredEvidence": [
+          "場面（2026-12-08 の束 1 の総合レビュー、ヘルツ thread 01a25331 の P2）: EEW のカード 4 件と、左の列の上から置いたカード 1 枚。4 件目の場所は x 40〜580・y 40〜362（layout.ts の eewSlots）で、左のカードはそれと面で重なるので 96px ずれて x 136〜676 になり暗くなる（placeLayers の shifted・dimmed）。左のカードの y 40〜362 の行は、箱のうち x 580〜676 だけが cover の外に出る。本文「甲」は左寄せで覆われる範囲に入る（ヘルツの試験用カード）",
+          "候補 A: 箱が cover と面で一部でも重なる行は渡さない。上の場面では「甲」の行を落とす。見出しの行の両端寄せの右の字（.r-head の space-between）が x 580〜652 に見えていても落とす",
+          "候補 B: 描画の契約が、行の字が見えるかを frame の値に持たせ、X0 はその値で落とす（outOfScope の 1 つ目の行き先。src の変更は本契約の外で、発注 3 の着手条件にその描画の契約の配送が 1 つ足される）",
+          "候補 C: ずれて暗くなったカードの行を全部落とす。上の場面では「甲」を落とすが、カードが y 362 より下に続くと、その覆われない行も落とす",
+          "候補 D: 行の左右の内側 24px・両端寄せ・書体の幅から字の位置を計算し、cover の外に字がある行だけを渡す。上の場面では「甲」を落とし、x 580〜652 に出る右の字の行は残す。費用: 表示の条件の写しになり、AC01 (2) の『写さない』と食い違う（条件を写して揃えると 2 巡続けて別の行が欠けた、ヘルツ thread 01a1ed15 の r1・r2）",
+          "本契約で確かめていない所: 時計（#clock）と状態の札（#status）は index.html で z-index 3 にあり、両方の層のカードの上に描く。行に重なる場面があるかは読んでいない",
+          "決めた形を AC01 (2)・T01・D-MATCH の字に入れる"
         ]
       }
     ]
