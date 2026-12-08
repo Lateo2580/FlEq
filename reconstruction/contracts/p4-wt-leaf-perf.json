@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "2092a5c9efe401028006f0911f5873b2d20fa3f1",
-    "sha256": "a912b825bc50e9136220c681903293396c5c7b6c469dc196e56dd79e448b0bb8",
+    "sha256": "af8cae5ce5294d45f039d0cd334650575476e95877d336344e3f038d3605e987",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -58,6 +58,13 @@
         "source": "起草（2092a5c9 の weather-timeseries-unit.test.ts の読み。試験は回していない）",
         "closed": "(1) T02（:407〜:423）は 81_03_01 の報の Base に condition=不明 の Value と範囲の Value・Amount を足し、U-F の値の葉の値の列が classifyMaterial(material).fields の Value・Amount の値の列と toEqual で同じことを確かめる（:418〜:420）。Significancy には接頭辞 w: を付ける (2) :380〜:385 は Significancy の Name・Code を空要素と欠けにした報で、値が { kind: empty }・{ kind: missing } になることを確かめる (3) leafValue が condition 属性を見ない形では、:412 の値の要素が unknown にならず T02 が落ちる見込み",
         "remaining": "(3) は読みだけで、変異を入れて回していない（AC02 (e) で実装担当が確かめる）"
+      },
+      {
+        "id": "Q-WTL-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の子の発注前点検（2026-12-09、~/dev/fleq-wtleaf の draft/wt-leaf に main fcdf1bdb を merge した木 d7697817、node は既定の版）。数えた script は作業ツリーの未追跡の .review/ に置き、確かめた後に消した",
+        "closed": "(1) 載せ直し: draft/wt-leaf 3292bbf6 に main fcdf1bdb（P4-UB-VPOA50-CANCEL-001・P4-DISPLAY-CAPACITY-002・P4-UB-EVICT-ORDER-001 の配送を含む）を merge した。衝突は無かった。2092a5c9..fcdf1bdb で変わった src は briefing・local-bulletins・cli・host・terminal の 6 file で、本契約の readPaths と allowedPaths の file（weather-timeseries.ts・xml-read.ts・decode-material.ts ほか）は変わっていない。meta.sequencesSha256 を main の sequences.json（e0ba675e…）にそろえた (2) «»: 本契約の 22 本は全部、引いた行の中身から計算し直して一致し、付け直しは 0 本。«» の無い行の参照のうち、変わった file（p2-weather-timeseries-unit.json・p3-weather-shape.json・p4-uq-reduce-perf.json・sequences.json）は meta の行の書き換えだけで、本契約が行で引く所は無い (3) decisionBranches は 2 本とも確定（統合担当の決め）。「起草案」「裁定待ち」「未」の status は 0 本。作者の裁定と書いた ruling は無い (4) 後の裁定・配送で前提は変わらない: 今日の 3 つの配送は weather-timeseries の経路に触れていない (5) allowedPaths の :6・:63・:64・:141・:142・:230 を «» で引く他の契約は 0 本（weather-timeseries.ts を引く «» は今も 5 契約の 35 本、Q-WTL-ANCHORS (1) と同じ）。本契約の «» は :82・:235・:236 で中身は変わらない。配送で付け直す本数は 0",
+        "remaining": ""
       }
     ],
     "operationContract": {
