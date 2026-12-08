@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "28d8abbd1ad77e0a9976c9ed0c77674b131156d9a3253037513b04323c82858a",
+    "sha256": "3941ea6d19ebaa42cee9188f7ee47f6d102b22f87fd3eab02df523f310461a51",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "8add740fa9887e190c9e02a9b3c5efdc167b1813c610bf5a56db90a7bff35883",
@@ -137,6 +137,8 @@
       "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
       "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
       "reconstruction/test/local-bulletins-unit/**",
+      "reconstruction/src/recovery/recovery.ts",
+      "reconstruction/test/recovery/recovery.test.ts",
       "test/fixtures/**"
     ],
     "allowedPaths": [
@@ -250,7 +252,7 @@
           "reconstruction/contracts/p3-local-bulletins-unit.json:405 «7ae545c1c38171c7»",
           "reconstruction/contracts/p3-local-bulletins-unit.json:1065 «bcc3ae1efe69f95b»",
           "reconstruction/contracts/p3-local-bulletins-unit.json:134 «1cac5d1baf433a39»",
-          "reconstruction/contracts/p3-local-bulletins-unit.json:346 «0cdeb4e94382ac05»",
+          "reconstruction/contracts/p3-local-bulletins-unit.json:346 «30f4bfa943abf815»",
           "reconstruction/contracts/p3-local-bulletins-unit.json:418 «56f272778056e266»",
           "reconstruction/contracts/p3-local-bulletins-unit.json:470 «dfe628a1e623b5d3»",
           "reconstruction/contracts/p3-version-material.json:21 «b5324b2b9fbfdad2»",

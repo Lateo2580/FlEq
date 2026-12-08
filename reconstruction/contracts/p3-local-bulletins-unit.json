@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8a04189ea6a6bb3f46847a802869a6fc58569234",
-    "sha256": "b68b63486e9381cf79ed463a6b4cc1df0ee45e9f0f03bb7e069c93b08b58342d",
+    "sha256": "9555bf317b6876b59a1320d91b6f44afddf8c771855c5852e3f7013c04d84a6d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "8add740fa9887e190c9e02a9b3c5efdc167b1813c610bf5a56db90a7bff35883",
@@ -343,7 +343,7 @@
         "id": "Q-ENUM",
         "status": "frozen（統合担当が起草で確定。2026-10-12夜の発注前点検で、合成4本（synthetic_VPHW50_tokyo_*）を足してもfamilyTableの形が変わらないことを確かめた）",
         "priorityRule": "A1共通検証（運用区分・ReportDateTime）の後、identityの存在→identityの妥当性→ReportDateTime・InfoTypeのrawの長さと受信のinputIdの形→必須構造の存在→必須構造の妥当性の順で、最初の一RejectionReasonだけを返す。rejectedはstate全体と参照を変えず、diagnosticだけを返す。拒否のsubjectはidentityを読めた後なら`${operation}/…`、読めなければ空文字",
-        "identity": "竜巻: Control/EditorialOfficeが無いか空ならidentityMissing、2個以上・子要素を持つ・trimした値が24単位を超える・制御文字か孤立したサロゲートを含む・「/」を含む（P3-C13-TORNADO-SUBJECT=Aの鍵の区切り）ならidentityInvalid。P3-C13-TORNADO-SUBJECT=AならHead/Titleも鍵で、64単位を超える・制御文字か孤立したサロゲートを含む・末尾の「（竜巻注意）」「（竜巻目撃）」を除くと空になる（P3-LOCAL-TORNADO-KEY-001）ならidentityInvalid（無ければrequiredStructureMissingより先にidentityMissing）。熱中症とVPAW51以外のtransient: Head/EventIDが無いか空ならidentityMissing、2個以上・子要素を持つ・trimした値が64単位を超える・制御文字か孤立したサロゲートを含む・最初の文字が「_」（EventIDの先頭が「_」）ならidentityInvalid（系列はweatherExplanationの6型がEventIDの全体、ほかは最初の「_」より前。P3-C13-TRANSIENT-FAMILIES・P4-UM-BRANCH-001）。VPAW51: Body/TargetArea/Codeが無いか空ならidentityMissing、数字だけの8 byte以下でなければidentityInvalid。P3-C13-VPAW51-SUBJECT=AならHead/Titleも鍵で、竜巻と同じく64単位を超える・制御文字か孤立したサロゲートを含むならidentityInvalid（末尾の「（竜巻注意）」「（竜巻目撃）」は除かず、除くと空になる検査は竜巻だけ。P3-LOCAL-TORNADO-KEY-001）。Serialは任意（空要素は欠落）で、あれば10桁以下の数字列（外れれば空にしてWARNを1件出し、報を受け取る。P3-EF-AC13 (5)）。ReportDateTimeのrawが40文字を超えるかA1の時刻の形でない報、InfoTypeのrawが8文字を超える報、受信のinputIdが64文字を超えるか「\"」と「\\」を除く印字可能なASCII以外を含む報はidentityInvalid（C11・C12と同じ形。受理とdecodeで同じ）",
+        "identity": "竜巻: Control/EditorialOfficeが無いか空ならidentityMissing、2個以上・子要素を持つ・trimした値が24単位を超える・制御文字か孤立したサロゲートを含む・「/」を含む（P3-C13-TORNADO-SUBJECT=Aの鍵の区切り）ならidentityInvalid。P3-C13-TORNADO-SUBJECT=AならHead/Titleも鍵で、64単位を超える・制御文字か孤立したサロゲートを含む・末尾の「（竜巻注意）」「（竜巻目撃）」を除くと空になる（P3-LOCAL-TORNADO-KEY-001）ならidentityInvalid（無ければrequiredStructureMissingより先にidentityMissing）。熱中症とVPAW51以外のtransient: Head/EventIDが無いか空ならidentityMissing、2個以上・子要素を持つ・trimした値が64単位を超える・制御文字か孤立したサロゲートを含む・最初の文字が「_」（EventIDの先頭が「_」）ならidentityInvalid（系列はweatherExplanationの6型がEventIDの全体、ほかは最初の「_」より前。P3-C13-TRANSIENT-FAMILIES・P4-UM-BRANCH-001）。VPAW51: Body/TargetArea/Codeが無いか空ならidentityMissing、数字だけの8 byte以下でなければidentityInvalid。P3-C13-VPAW51-SUBJECT=AならHead/Titleも鍵で、竜巻と同じく64単位を超える・制御文字か孤立したサロゲートを含むならidentityInvalid（末尾の「（竜巻注意）」「（竜巻目撃）」は除かず、除くと空になる検査は竜巻だけ。P3-LOCAL-TORNADO-KEY-001。無ければrequiredStructureMissingより先にidentityMissing）。Serialは任意（空要素は欠落）で、あれば10桁以下の数字列（外れれば空にしてWARNを1件出し、報を受け取る。P3-EF-AC13 (5)）。ReportDateTimeのrawが40文字を超えるかA1の時刻の形でない報、InfoTypeのrawが8文字を超える報、受信のinputIdが64文字を超えるか「\"」と「\\」を除く印字可能なASCII以外を含む報はidentityInvalid（C11・C12と同じ形。受理とdecodeで同じ）",
         "familyTable": [
           {
             "family": "VPHW50・VPHW51（tornado）",
