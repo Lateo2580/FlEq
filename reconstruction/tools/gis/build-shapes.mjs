@@ -4,7 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -341,5 +341,5 @@ function buildShapes(archiveDir) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2] == null) fail("引数に archiveDir が要る");
-  console.log(JSON.stringify(buildShapes(process.argv[2]), null, 2));
+  console.log(JSON.stringify(buildShapes(resolve(process.argv[2])), null, 2));
 }

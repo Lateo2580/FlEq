@@ -5,7 +5,7 @@ import { basename } from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 
-import { buildKnownCodes } from "../../tools/gis/build-known-codes.mjs";
+import { buildKnownCodes, sheetData } from "../../tools/gis/build-known-codes.mjs";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import known from "../../assets/gis/known-codes.v1.json";
 
@@ -76,5 +76,25 @@ describe("P4-GIS 既知コードの表", () => {
     });
     expect(tsunamiBodyCodes.size).toBeGreaterThan(0); // 拾えていないと下の 0 回が空振りで通る
     for (const g of table.tsunamiAreaGroup) expect(tsunamiBodyCodes.has(g.code)).toBe(false);
+  });
+});
+
+describe("P4-GIS-ASSETS-002", () => {
+  // P4-GIS2-T01（regression: AC02）
+  it("cell の字の参照を 1 回だけ戻し、戻した字を参照として読み直さない", () => {
+    const files = new Map([
+      ["xl/workbook.xml", Buffer.from('<workbook><sheets><sheet name="T" sheetId="1" r:id="rId1"/></sheets></workbook>')],
+      ["xl/_rels/workbook.xml.rels", Buffer.from('<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>')],
+      [
+        "xl/worksheets/sheet1.xml",
+        Buffer.from(
+          '<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Code</t></is></c><c r="B1" t="inlineStr"><is><t>Name</t></is></c></row>' +
+            '<row r="2"><c r="A2" t="inlineStr"><is><t>001</t></is></c><c r="B2" t="inlineStr"><is><t>A&#38;lt;B</t></is></c>' +
+            '<c r="C2" t="str"><v>&#x26;amp;</v></c><c r="D2" t="inlineStr"><is><t>A&amp;lt;B&#12354;</t></is></c>' +
+            '<c r="E2" t="inlineStr"><is><t>&amp;#60;</t></is></c></row></sheetData></worksheet>',
+        ),
+      ],
+    ]);
+    expect(sheetData(files, [], "T", { B: "Name" })).toEqual([{ A: "001", B: "A&lt;B", C: "&amp;", D: "A&lt;Bあ", E: "&#60;" }]);
   });
 });

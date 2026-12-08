@@ -35,12 +35,12 @@ export function unzip(buf) {
   return files;
 }
 
-// & は最後に戻す（&amp;lt; を < にしない）
+// 1 回の置換で参照ごとに 1 回だけ戻す。置換を重ねると戻した & を次の置換が参照として読み直す（&#38;lt; が < になる。P4-GIS2-AC02）
+const named = { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" };
 const decode = (s) =>
-  s
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  s.replace(/&(?:#x([0-9a-fA-F]+)|#(\d+)|(lt|gt|quot|apos|amp));/g, (_, h, d, n) =>
+    h != null ? String.fromCodePoint(parseInt(h, 16)) : d != null ? String.fromCodePoint(Number(d)) : named[n],
+  );
 
 // ふりがな（rPh）を落としてから <t> を連結する。落とさないと「一覧イチラン」のように読みが付く
 const siText = (si) =>
