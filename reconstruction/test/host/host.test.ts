@@ -2373,7 +2373,7 @@ const nc2Sent = () => rest.subscriptions.map((item) => item.classifications);
 const nc2Starts = () => rest.calls.filter((call) => call === "start").length;
 const nc2Established = async (host: Awaited<ReturnType<typeof nc2Host>>, server: Awaited<ReturnType<typeof localServer>>, index: number, classifications: readonly string[]) => {
   await until(() => server.sockets.length === index + 1 && server.sockets[index].readyState === 1);
-  server.sockets[index].send(JSON.stringify({ type: "start", socketId: 61 + index, classifications, time: startTime() }));
+  server.sockets[index].send(JSON.stringify({ type: "start", socketId: host.status().socketId, classifications, time: startTime() }));
   await until(() => host.status().connection === "connected" && host.status().classifications != null);
 };
 
@@ -2503,4 +2503,43 @@ it("P3-NC2-T05: dropCounts は確立ごとに前の確立の start から外れ�
     vi.advanceTimersByTime(60_000);
   }
   expect(seen).toEqual([{}, { "eew.warning": 1 }, { "eew.warning": 1 }, { "eew.warning": 1 }, { "eew.warning": 2 }]);
+});
+
+// P3-CLI-START-STOP-001: CLI の終了の要求（stopRequest）が起動の途中の host を止める。
+// P3-CSTOP-T01 acceptance (P3-CSTOP-AC01 (2)(6))
+it("P3-CSTOP-T01: 最初の試行の一覧を待つ間に stopRequest を abort すると、一覧の答えの後に POST も WebSocket の open もせずに戻る", async () => {
+  const server = await localServer();
+  const answers: (() => void)[] = [];
+  rest.list = (status) => new Promise((done) => { answers.push(() => { void listing([])(status).then(done); }); });
+  rest.start = opened(server.url, 91);
+  rest.close = async () => ({ kind: "ok" });
+  const controller = new AbortController();
+  const starting = startP2Host({ dmdata: subscription, stopRequest: controller.signal, ...await directories(), displayPort: 0, clock, observe: null });
+  cleanups.push(() => starting.then((host) => host.stop()).then(() => {}, () => {}));
+  await until(() => rest.calls.length === 2);
+  controller.abort();
+  for (const answer of answers) answer();
+  await starting;
+  await pause(300);
+  expect([rest.calls, server.sockets.length]).toEqual([["list:open", "list:waiting"], 0]);
+});
+
+// P3-CSTOP-T02 acceptance (P3-CSTOP-AC01 (2)(5)・AC02 (1)(2))
+it("P3-CSTOP-T02: host が SIGINT・SIGTERM を聞き始める前に abort した stopRequest でも止まり、一覧・POST・open・起動の辿りを始めず、停止の code は 0", async () => {
+  const server = await localServer();
+  const attach = vi.spyOn(RuntimeCompositionRoot.prototype, "attachRecovery");
+  cleanups.push(() => attach.mockRestore());
+  rest.list = listing([]);
+  rest.start = opened(server.url, 91);
+  rest.close = async () => ({ kind: "ok" });
+  const controller = new AbortController();
+  const dirs = await directories();
+  // telegram.* を含めて起動の辿りの計画を作らせる（EEW だけの subscription では計画が null で、辿りの条件を確かめられない）。
+  const starting = startP2Host({ dmdata: { ...subscription, classifications: ["telegram.earthquake", "eew.forecast"] }, stopRequest: controller.signal, ...dirs, displayPort: 0, clock, observe: null });
+  controller.abort();
+  const host = await starting;
+  cleanups.push(() => host.stop().then(() => {}, () => {}));
+  await pause(300);
+  expect([rest.calls, server.sockets.length, attach.mock.calls.length]).toEqual([[], 0, 0]);
+  expect((await host.stop()).code).toBe(0);
 });
