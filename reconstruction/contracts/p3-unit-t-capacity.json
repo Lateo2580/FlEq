@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c471025434a1e8dc85798b3736aab5c29dcd78d4",
-    "sha256": "7e9a3d6bf610d364b96757d50ac5e991f09feaf5531aa0f68a11c991fba8361c",
+    "sha256": "0ed6653fa40eaf9357d43bf83659a5f90c3e95c93832053830cb18c50d4a7205",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
@@ -14,9 +14,9 @@
         "A": "3,072 点にする（今の 3 倍）。世代の byte の上限 11,354,432 と退去の順は変えない。MacBook の測り（Q-UTC-PROBE）で、観測点が family ごと 3,072 点の state でも、既存の 256 点の観測の次の Serial を受ける reducer の中央は 1,024 点のときと同じ約 2.1 ms。1 つの観測の観測点が多いと、受信 1 回はその観測の点の数に比例して伸びる（reconstruction/src/units/tsunami/tsunami-unit.ts:498 «3f2690b71e67d7d4»・reconstruction/src/units/tsunami/tsunami-unit.ts:617 «c1375aeb86e128c4»）。保存の encode は約 5.5 ms（1,024 点で 1.8 ms）、1 スロットの読み戻しは約 21.6 ms（1,024 点で 6.5 ms）。起動は A・B の 2 スロットとも読み、選んだ世代をさらに decode するので、起動の時間はこれより長い（測っていない、P3-UTC-AC04）。画面へ送る view を作って worker から渡す時間、ファイルへの書込み、Pi は未測",
         "B": "1,024 点のまま（本契約を閉じ、構造的欠陥台帳 167 に「起草して作者が B を選んだ」と書く）",
         "recommended": "A",
-        "provisional": "A",
-        "status": "作者の裁定待ち（2026-12-09 06:58 の作者の裁定「起草する」で、値と上限で落ちるものは起草の後にもう一度見せる）。baseOid は裁定の後に割り当てる",
-        "ruling": "未",
+        "provisional": "A（作者の裁定 A と同じ）",
+        "status": "裁定済み（2026-12-09、作者）。起草の後にもう一度見せた値と上限で落ちるものを見て A を選んだ。baseOid は P3-UTC-D-OVER-NOTICE の裁定の後に割り当てる",
+        "ruling": "A（2026-12-09、作者が AskUserQuestion で「3,072 点 (Recommended)」と答えた）。観測点の上限 STATION_LIMIT は family ごと 3,072（B なら 1,024 のまま本契約を閉じる）",
         "reason": "場面（作り物）: ある日の 15:40、大きな津波が続いた日で、通常の運用で有効な（visible な）沖合の津波観測（VTSE52）の観測点を合わせて 1,000 点保持している（災害の日の道具の作り物の筋書き N2・N3 では 840 点まで行った、設計メモ :248）。そこへ別の地震の沖合の観測の報（観測点 30 点）が届く。沖合の family に退去の候補（有効でない観測と、訓練・試験の観測、tsunami-unit.ts:236〜:238）はなく、ほかの上限（観測の件数・世代の byte・通知の待ちの件数と byte）には余裕がある。沿岸（VTSE51）の観測点は沖合の上限に数えない（上限は family ごと、tsunami-unit.ts:257・:284）。 A（3,072）: 沖合の合計 1,030 点で上限の内なので採られ、unit は 30 点を記録し、端末に報の行が出て、デスクトップ通知と通知音（段は info）は配送の対象（pending）になる（通常の運用は desktop と sound の 2 件、tsunami-unit.ts:185。通知の待ちには channel ごとに全部入るか入らないか、:220。通知の担い手が使えない channel では配送しない、notification-delivery.ts:53）。旧画面 chrome-eew の津波の表示は予報だけを描き、観測の高さは描かない（chrome-eew/client.ts:112）。新しい画面へ送る wire の区域ごとの観測の最大の高さ（reconstruction/src/view-projector/display-wire.ts:399 «abe99f25d0c1129d»）の候補は、区域のコードが既知の津波予報区で高さを持つ観測点だけで（reconstruction/src/view-projector/display-wire.ts:337 «b716321915427bfb»）、その区域の今の最大を上回るときだけ変わる（reconstruction/src/view-projector/display-wire.ts:385 «d99c8adf66f5c472»）。沖合の fixture 32-39_12_05 の形（観測点の区域のコードが空、test/fixtures/32-39_12_05_250206_VTSE52.xml:47 «5bb580a96f079724»。parse で null になる、reconstruction/src/domains/tsunami/tsunami.ts:149 «7943a3f7572a4837»）なら、この報で wire の最大の高さは変わらない。今の新しい画面（display/screen）はカードの登録が 0 本で地図も空なので、観測の高さを描かない（reconstruction/src/display/screen/cards.ts:5 «7d833957d2a56b5c»・reconstruction/src/display/screen/frame.ts:130 «26934966bfc0062f»）。 B（1,024）: 沖合の合計 1,030 点で上限を越える。退去の候補が無いので、報は断られる。端末は 0 行、デスクトップ通知も音も出ず、新しい画面にも何も出ない。chrome-eew に「[通常] 津波: 処理できていない報がある（容量超過）」の 1 行だけが出る（P3-UTC-AC05）。A でも、退去できない観測点（通常の運用の有効な観測と、受けた報の観測そのもの）の合計が 3,072 点を越える報は B と同じ扱いになる（P3-UTC-AC02）。 A の代償 (1) 旧画面（chrome-eew）だけで、T0 で chrome-eew を外すまで、津波の警報の詳細が要約の 1 行に替わりうる: chrome-eew が読む旧 /events の snapshot は、要約の前の形で、共通の部分（通知を含む、reconstruction/src/view-projector/view-projector.ts:898 «2fb712789602cfb7»）と全分野の包み（items と view、reconstruction/src/view-projector/view-projector.ts:649 «94314be9bf118295»）の byte の合計が 1 MiB（1,048,576 byte、reconstruction/src/view-projector/view-projector.ts:35 «6dd7dad3794ebbb1»）を越え（reconstruction/src/view-projector/view-projector.ts:904 «0f29de6d3afeedc3»）、かつ U-T の包みが 64 KiB（65,536 byte、reconstruction/src/view-projector/view-projector.ts:36 «c47aa0d1f5b59833»）を越えると、U-T を要約で送る（reconstruction/src/view-projector/view-projector.ts:906 «c42a191089542248»）。同じ公開で包みが 64 KiB を越えている EEW と地震も、同じ式で要約になる。要約の U-T では chrome-eew は津波の警報のカードと海岸線の色を消し、「[通常] 5件 / 特別警報 / 更新: 2011/03/11 16:20:00 / 詳細省略中」の形の行を出す（reconstruction/src/display/chrome-eew/client.ts:106 «681864660c83b014»・reconstruction/src/display/chrome-eew/client.ts:131 «b85e002de7603fe0»）。U-T の view は画面に出ている観測点 1 点につき約 488 byte（fixture 32-39_11_10 の釜石の観測点の形。第 1 波・最大波の時刻と高さを持つ）で、全点が釜石型相当なら両 family の合計約 2,150 点で U-T の view だけで 1 MiB を越える（Q-UTC-VIEW）。code と名前だけの形なら約 3,077 点。VTSE52 の観測点の形の byte は測っていない（Q-UTC-VIEW の remaining）ので、VTSE52 が混ざる日の点数の境界は 2,150 点と決まらず、ほかの分野が大きい日はもっと少ない点数で越える。例: 同じ日の 16:20、画面に出ている観測の観測点が両 family で 2,200 点（全点が釜石型相当）になると、大津波警報が出ていても chrome-eew の津波のカードと海岸線は上の 1 行に替わる。B では観測点は family ごと 1,024 点（両 family で 2,048 点）までで、釜石型相当なら観測の view は約 998,899 byte。1 MiB までの残りは約 49,677 byte で、これを snapshot の共通の部分・同じ U-T の view の予報・ほかの分野が分け合い、越えれば B でも同じことが起きる。新しい画面へ送る wire はすでに EEW・津波・地震を要約にしない（reconstruction/src/view-projector/display-wire.ts:868 «ee102b44760db74b»・reconstruction/contracts/p4-display-wire-tables.md:206 «9de0424de9e0b6b9»）ので、新しい画面にこの代償は無い。T0 までは製品の入口 / が chrome-eew なので、作者が見る画面に出る。T0 で旧の経路と chrome-eew の path を外すと、この代償は無くなる（reconstruction/contracts/p4-display-wire-tables.md:217 «32dfb2ff84654121»）。 (2) 保存の間の EEW の待ち: U-T は EEW と同じ urgent の worker で保存する（p3-notice-ledger.json:26）。測ったのは保存の encode だけで、3,072 点で約 5.5 ms（MacBook、1,024 点で 1.8 ms）。ファイルへの書込み・fsync、view を作って worker から渡す時間、Pi の値は測っていない（Q-UTC-PI）。 (3) 災害の日の道具: U-T の要約が一度でも公開されると、観測を全件採っていても災害の日の run は Fail になる（reconstruction/test/disaster/runner.ts:201 «4e25292f67d515c8»・reconstruction/test/disaster/runner.ts:573 «06dd00b8a120ac28»・reconstruction/test/disaster/runner.ts:580 «4f83de5059a61102»）。既存の P3-DC-T09 はその Fail を期待して通る試験で、入力は地震 3 報＋津波予報 4 報（reconstruction/test/disaster/disaster.test.ts:250 «5510f8acaeb817e8»）。約 2,150 点の観測を入れて Fail になるかを確かめた試験は無い。 推奨 A の理由: 断られずに採れる観測点が family ごと 3 倍になり、作り物の筋書きの最大（840 点）の 3.6 倍まで断られない。B を推奨しないのは、作り物の筋書きで 82% に届いた上限のままで、3 つ目の大きな津波の観測が断られる見込み（設計メモ :274）が残るため。ただし代償 (1) は r1 の測り（Q-UTC-VIEW）で分かったことで、A では釜石型相当の観測点が両 family の合計で約 2,150 点を越えたところから、観測の報は採られる一方で、T0 まで旧画面 chrome-eew の津波の警報の詳細が要約の 1 行に替わる。推奨を A のままにするかは、この代償と一緒に作者に見せる。 作者に見せる字: 問い「津波の観測点の上限を、沖合・沿岸それぞれ何点にしますか」。場面「15:40、通常運用で有効な沖合観測を 1,000 点保持中。別の地震の沖合 30 点が届く。退去候補はなく、他の上限には余裕がある」。★A 3,072 点（推奨）「報を採る。端末に行が出て、通知と音は配送対象になる」。B 1,024 点のまま「報ごと断る。端末・デスクトップ通知・音は出ず、chrome-eew に『処理できていない報がある（容量超過）』の 1 行だけが出る」。推奨「A。断られずに採れる観測点が 3 倍になり、作り物の筋書きの最大 840 点の 3.6 倍まで断られない」。A の代償「観測点が沖合・沿岸の合計で約 2,150 点（釜石型相当の場合）を越えると、T0 まで普段使う画面（chrome-eew）で津波警報の詳細（警報のカードと海岸線の色）が消えて要約の 1 行になり、同時に大きな EEW も要約されうる。新しい画面は影響なし。B でも、ほかの分野と合わせて 1 MiB を越えれば同じことが起きる」"
       },
       {
@@ -27,7 +27,7 @@
         "B": "別の契約（P3-CURRENCY-COVERAGE-001 の失敗の通知の改訂）を起こし、観測の報を容量で断ったときにも【処理できていません】のデスクトップ通知を 1 件出す（予報の津波警報を断ったときと同じ形。段と音はその契約で決める）。本契約の配送はその契約を待たない",
         "recommended": "A",
         "provisional": "A（本契約の中身は A・B のどちらでも同じ）",
-        "status": "作者の裁定待ち（P3-UTC-D-LIMIT と一緒に見せる）",
+        "status": "作者の裁定待ち（P3-UTC-D-LIMIT は 2026-12-09 に A で裁定済み。この問いだけ残る）",
         "ruling": "未",
         "reason": "場面（作り物）: 15:40、通常の運用で有効な沖合の津波観測（VTSE52）の観測点がちょうど上限の点数あり、沖合の family に退去の候補（有効でない観測と、訓練・試験の観測）はない。そこへ、ある観測の続報（新しい Serial）が届き、既存の観測点の最大波の高さの更新と、新しい観測点 1 点を同時に伝える。既存の点の高さの更新だけなら点数は増えない（同じ code の観測点は置き換え、tsunami-unit.ts:543〜:550）が、新しい 1 点で上限を 1 点越えるので、報ごと断られ、高さは 15:40 の前の値が残る。A: 報は断られ、unit の観測の高さと wire の区域ごとの観測の最大の高さは 15:40 の前の版のまま残る（今の新しい画面は観測の高さを描かない、P3-UTC-D-LIMIT の場面）。通知は出ない（観測の報は警報への引上げを含まないので、【処理できていません】の条件 tsunami-unit.ts:720 に入らない、:598）。同じ観測の前の版の desktop の通知がまだ出ておらず、書き換えた後の pending の件数と byte（予約込み）・世代の byte がそれぞれの上限の内のとき（書き換えは置き換えで件数は増えないので、件数が上限ちょうどでも付く）、その title の頭に【HH:MM 発表】が付く（:713・:733・:737）。B: 同じ時に「【処理できていません】沖合の津波観測に関する情報（15:40 発表）」の通知が 1 件出て（沖合の観測の通知の題は tsunami-unit.ts:157、【処理できていません】の題の組み方は :720〜:724）、観測の高さが古い可能性に気づける。今の動きの出どころ: 容量で断った報の通知は P3-CURRENCY-COVERAGE-001 の P3-CC-D-FAILNOTICE（status「確定」）で決めている。その A の文に「鳴らないもの: …注意報以下・観測・取消の報の拒否」がある（reconstruction/contracts/p3-currency-coverage.json:34 «77264aaea2922beb»）。ruling の欄（reconstruction/contracts/p3-currency-coverage.json:39 «5e654ef8534392a0»）は「…拒否した報の fresh の level が warning 以上なら、その level で鳴らす」と書き、観測には触れず、作者の原文も引いていない。B はこの A の文の観測の分を変える。推奨 A の理由: 今の動き（P3-CC-D-FAILNOTICE で決めた、観測の報の拒否は鳴らない形）を変えず、上限を 3,072 にすれば作り物の筋書きの最大（840 点）の 3.6 倍まで断られない。B は通知の段と音を決める別の契約が要る。B を選ぶ理由になりうるのは、観測点の上限 1,024 は統合担当が「どれも実運用では届かない値」として決めた（P3-C5-CAPACITY の ruling、2026-10-06 夜）が、その後の作り物の筋書き N2 で 1,024 の 82% に届いたこと（設計メモ :248）。観測の報は最大波の高さの更新を運び、断られると unit と wire に古い高さが残る。作者の 2026-10-17 の言葉（作業ノートの Session-log 2026-10-17-fleq-behavior-table-draft2.md :39〜:43）: 「重大情報の欠落は絶対にあってはならないこと」「地震情報ならまだしも津波情報で「処理できていない」旨のメッセージを当事者が読んだらもどかしくて堪らないと思う」。B は本契約の依頼の外で、起草の中で足した問い。 作者に見せる字: 問い「この続報の高さは A・B とも反映できない。旧画面の容量超過行に加え、発表時刻と未反映をデスクトップでも知らせる別契約を起こすか」。場面「15:40、沖合の観測点が上限ちょうどで退去候補がなく、続報が既存点の最高値更新と新規 1 点を同時に伝えるため、報ごと断られ、旧値が残る」。★A 起こさない（推奨）「今のまま。デスクトップ通知・音は出ず、chrome-eew の『処理できていない報がある（容量超過）』の 1 行（件数と時刻は出ない）だけが残る」。B 別契約を起こす「【処理できていません】沖合の津波観測に関する情報（15:40 発表）のデスクトップ通知を 1 件足す。段と音はその契約で別に裁定する」。推奨「A。今の動き（P3-CC-D-FAILNOTICE で決めた、観測の報の拒否は鳴らない形）を変えない。B は通知の段と音を決める別の契約が要る」。A の代償「断った続報の発表時刻と、高さが反映されていないことは、デスクトップ通知には出ない（chrome-eew の 1 行と、保存される取りこぼしの件数 H39 に残る）」。作者の 2026-10-17 の言葉 2 つを問いの横に並べる"
       },
@@ -183,7 +183,7 @@
         "target": "tsunami observation stations（P3-C5-RET-02 を置き換える）",
         "limit": 3072,
         "unit": "stations per family (VTSE51, VTSE52), normal/training/test combined",
-        "source": "設計メモ :274 の推奨 A、P3-UTC-D-LIMIT（作者の裁定待ち）"
+        "source": "設計メモ :274 の推奨 A、P3-UTC-D-LIMIT（作者の裁定 A、2026-12-09）"
       }
     ],
     "resourceLimits": [
@@ -470,9 +470,9 @@
           "baseOid の割り当て",
           "実装の発注"
         ],
-        "resolveBy": "作者が P3-UTC-D-LIMIT と P3-UTC-D-OVER-NOTICE を裁定する（2026-12-09 06:58 の裁定で、起草の後にもう一度見せる）",
+        "resolveBy": "作者が P3-UTC-D-OVER-NOTICE を裁定する（P3-UTC-D-LIMIT は 2026-12-09 に作者が A で裁定済み）",
         "requiredEvidence": [
-          "P3-UTC-D-LIMIT の A か B",
+          "P3-UTC-D-LIMIT は A で裁定済み（2026-12-09）",
           "P3-UTC-D-OVER-NOTICE の A か B（B なら別の契約の起草をバックログへ）"
         ]
       },
