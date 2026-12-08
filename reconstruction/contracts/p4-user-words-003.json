@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "ba0758701c1884938c9d4e83f1c2cd6c3066e3c4260c5a4ba5609e41e0645a35",
+    "sha256": "71a3bae9956eb84e41eab490fa01cb502c255b225bf5466339e713efd4577a94",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -62,8 +62,8 @@
   "contract": {
     "contractId": "P4-USER-WORDS-003",
     "mode": "implementation",
-    "objective": "作者裁定 2026-11-21（07:45・07:51、判断カード「P4 Wave0 の作者の問い」の 3-1 の語の表、W0＝P4-USER-WORDS-001 が status の字を「socketId」「繋ぎ直しの試行」にした）と食い違って残った、待機中の tips の command の 3 本と retry の返事の字（製品の 4 行）を、行の中で直す。場面: 待機の tip が「status で接続状態やソケットID、再接続試行回数を確認できます」と案内する（tips-data.ts:13）が、実際の status は「socketId: 77」「繋ぎ直しの試行: #2」と出す（repl.ts:239・:240）。retry を打つと「再接続を試行中...」（repl.ts:246）と返るが、同じ段落の他の返事は「繋ぎ直す」（:247）で、3-1 の語の表（繋ぎ直す／接続し直す＝繋ぎ直す、接続番号→socketId〔作者裁定で改まった〕）に合わない。W0 の outOfScope は tips-data.ts を「監査も本契約も見ていない」と外し、repl.ts:246 は W0 の AC04 の C7・C8・C10・C21・C22 の表に無かった。拾い方: repl.ts と tips-data.ts の command の 2 分野を 3-1 の 8 行の語（処理できない・読めない・表示できない／情報・報・電文／保持・記録・保存／量・件数・容量／繋ぎ直す・接続し直す／受信区分・区分／接続番号・socketId・SocketID／旧版の fleq・今までの fleq）で読み、語が外れる字は tips-data.ts:13（2 語）・:23・repl.ts:246 の 3 行で、これに文の中の「電文」の :27 を足した 4 行（tips の 3 本と retry の返事）を直す。作者の裁定から一意に出るのは語だけなので、言い回しは分岐 P4-UW3-D-WORDING、「電文」の tip 1 本は P4-UW3-D-SUMMARY-TIP に出す（2026-12-08 07:12 に作者が両方 B と裁定した。:27 の「電文の定期要約」も「情報の定期要約」に直す）。直し方は字の literal を行の中で書き換えるだけで、出す条件・色・行の数は変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みは足さない。試験は T01・T02 の 2 本（どちらも regression）",
-    "baseOid": "4474dd20bc98cb7d9b3e5b7f61b18969f63f585e",
+    "objective": "作者裁定 2026-11-21（07:45・07:51、判断カード「P4 Wave0 の作者の問い」の 3-1 の語の表、W0＝P4-USER-WORDS-001 が status の字を「socketId」「繋ぎ直しの試行」にした）と食い違って残った、待機中の tips の command の 3 本と retry の返事の字（製品の 4 行）を、行の中で直す。場面: 待機の tip が「status で接続状態やソケットID、再接続試行回数を確認できます」と案内する（tips-data.ts:13）が、実際の status は「socketId: 77」「繋ぎ直しの試行: #2」と出す（repl.ts:239・:240）。retry を打つと「再接続を試行中...」（repl.ts:246）と返るが、同じ段落の他の返事は「繋ぎ直す」（:247）で、3-1 の語の表（繋ぎ直す／接続し直す＝繋ぎ直す、接続番号→socketId〔作者裁定で改まった〕）に合わない。W0 の outOfScope は tips-data.ts を「監査も本契約も見ていない」と外し、repl.ts:246 は W0 の AC04 の C7・C8・C10・C21・C22 の表に無かった。拾い方: repl.ts と tips-data.ts の command の 2 分野を 3-1 の 8 行の語（処理できない・読めない・表示できない／情報・報・電文／保持・記録・保存／量・件数・容量／繋ぎ直す・接続し直す／受信区分・区分／接続番号・socketId・SocketID／旧版の fleq・今までの fleq）で読み、語が外れる字は tips-data.ts:13（2 語）・:23・repl.ts:246 の 3 行で、これに文の中の「電文」の :27 を足した 4 行（tips の 3 本と retry の返事）を直す。作者の裁定から一意に出るのは語だけなので、言い回しは分岐 P4-UW3-D-WORDING、「電文」の tip 1 本は P4-UW3-D-SUMMARY-TIP に出す（2026-12-08 07:12 に作者が両方 B と裁定した。:27 の「電文の定期要約」も「情報の定期要約」に直す）。直し方は字の literal を行の中で書き換えるだけで、出す条件と色は変えない（行の数は狭い端末で変わる、P4-UW3-D-WORDING の reason）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みは足さない。試験は T01・T02 の 2 本（どちらも regression）",
+    "baseOid": "e1d37bca12cb5ec1df3489e02f552e9b46f0eb77",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
