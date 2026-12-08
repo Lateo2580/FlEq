@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2092a5c9efe401028006f0911f5873b2d20fa3f1",
-    "sha256": "67f54df7575ab8972ae26a103cb672960d0b5811f1f04730580fc9fd08e00225",
+    "sha256": "5d5ba82bc09981bea350352929b72c83e933e8aa645b1385a839ceb210f73041",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -84,7 +84,7 @@
     "contractId": "P4-DISPLAY-VOCAB-003",
     "mode": "implementation",
     "objective": "P4-DISPLAY-VOCAB-002 の配送の後に残った 2 つの P3 を直す（Q-DV3-SOURCE）。(1) 索引の unit ごとの表（owner-runtime.ts の indexItem）を、VocabIndexUnit の 7 unit の VocabUnitKinds に種類を足して表に書き忘れるとコンパイルで止まる形にする (2) P4-DV2-T02 の公開の列を root A と root B で分け、復元の後の最初の公開と起動完了の時点の末尾を B 自身の列から読む。画面の字と見た目、snapshot と詳細の応答の byte は変えない。最小実装・最小テスト（AGENTS.md）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。試験は受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各試験がどれに対応するかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "a84418dcde6d5d5d3c93344b09c6849321e7decb",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
