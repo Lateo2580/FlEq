@@ -344,7 +344,7 @@ function settled(root: RuntimeCompositionRoot, monotonicMs: number): boolean {
   return stats.pendingItems === 0 && stats.inFlightItems === 0 && root["recoveryReplies"].size === 0 && root.checkpoint.grants.length === 0
     && places.every((place) => Object.values(root["monitors"][place].sent).every((sent) => sent == null));
 }
-// it の timeout は (0) で量った実時間の 2 倍を整数の秒に切り上げ、120,000 まで（P4-DC2-AC06 (7)）。完走の最大は Mac mini のゲート（vitest 2 本同時、--maxWorkers=4）の 28.58 秒、手元の単独で 15.3〜16.1 秒。CI の node 24 で 53 秒に届かなかったので、main の CI で量り直すまで上限の 120,000 に置く（Q-DC2-DELIVERY）。
+// it の timeout は (0) で量った実時間の 2 倍を整数の秒に切り上げ、120,000 まで（P4-DC2-AC06 (7)）。完走の最大は Mac mini のゲート（vitest 2 本同時、--maxWorkers=4）の 28.58 秒、手元の単独で 15.3〜16.1 秒。CI の node 24 で 53 秒に届かなかったので、main の CI の 12 本の最大 74.3 秒の 2 倍が上限を越えるので上限の 120,000（Q-DC2-DELIVERY (8)）。
 const E6_TIMEOUT_MS = 120_000;
 // E6 を本物の host で流す（P4-DC2-AC06 (1)(2)）。host の時計は偽の Date（仮想の wall）で、monotonic は同じ経過から作る。偽の timer は仮想の時計と同じ幅だけ
 // 進め、1 歩は次の host の tick まで。各歩の後に owner の返信を待ち、将来の timer の満了を待つ promise（一覧と本文の lane の待ち）は保留のまま次の時刻へ進む。
