@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "aed2310e16cc385ab3c92f2682d7408620b3954d3543f5c2530f3643da530b6c",
+    "sha256": "04d0aae4067583507c60d806c8407a09f64e31737b2fa7420ab54452d9777b5e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -447,8 +447,8 @@
         "id": "P4-UQR-AC06",
         "requirement": "容量（表 §5）。(1) 起草の数: 保護 3 分野（組 A短）202,669 で 262,144 以下、新しい経路の上界 399,277。量り直した M5 の導いた組は 1,789 公開で 1 MiB を越え、要約は 1,789 公開とも U-F 1 つ、収まらない公開 0（表 §5.2、統合担当が 2026-11-26 に量った） (2) 全体 1 MiB の要約の順（P4-DC-D-SUMMARY-ORDER=B）・分野の予算 65,536・要約の形は変えない。保護 3 分野は要約にならない (3) 実装の後の script の newPath.sum が 399,277 と違えば、配送の前に統合担当が Mac mini で、量り直した M5 の行に実装の後の上界を足して数え直し、1 MiB を越えた公開の数と要約になる分野と収まらない公開の数を配送の記録に書く。要約になる分野が U-F のほかに出るか、収まらない公開が 1 つでもあれば配送しない",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-display-capacity-tables.md:65 «d7933acd5d4a0bb5»",
-          "reconstruction/contracts/p4-display-capacity-tables.md:64 «6f98719edc1cbf61»",
+          "reconstruction/contracts/p4-display-capacity-tables.md:65 «c9adec14b22c0239»",
+          "reconstruction/contracts/p4-display-capacity-tables.md:64 «679ea7c9b521f228»",
           "reconstruction/contracts/p4-display-capacity-tables.md:28 «2751e84413599061»",
           "reconstruction/contracts/p4-display-wire-tables.md:99 «af2e61f927c965b3»"
         ]

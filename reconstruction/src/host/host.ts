@@ -43,7 +43,7 @@ type P2HostConfig = Readonly<({ wsUrl: string; origin?: "replay"; dmdata?: never
   stateDirectory: string; contracts?: (apiKey: string, signal: AbortSignal) => Promise<Readonly<{ classifications: readonly string[] }> | null>; // P3-NC2-AC01 (1): 402 の後に読み直す契約の一覧（dmdata の起動だけが呼ぶ）。null は一覧の失敗
   diagnosticDirectory: string; terminal?: TerminalSink; // P3-TO-AC01 (4): 端末の列（無ければ端末に出さない）
   displayPort: number | null; notificationGate?: NotificationGate; // P3-CLI-AC16 (1): null は起動で表示の server を開かない。門が無ければ adapter の既定のまま
-  clock: () => ClockReading;
+  clock: () => ClockReading; stopRequest?: AbortSignal; // P3-CSTOP-AC01 (1): CLI の終了の要求。host が SIGINT・SIGTERM を聞き始める前の要求と SIGHUP も stop() へ届ける
   observe: ((observation: P2HostObservation) => void) | null; measureInputHeap?: boolean; displayBind?: Readonly<{ measurementAddress: string }>;
 }>;
 
@@ -390,7 +390,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   }
 
   async function connect(): Promise<Attempt> {
-    let url: string;
+    if (stopping != null) return "stopped"; let url: string; // P3-CSTOP-AC02 (1): startDmdataSocket は先頭で停止を確かめずに一覧を送るので、止めた後の最初の試行をここで止める
     let protocols: readonly string[] = []; let wsHost: string | null = null; // P3-DE-AC06 (1): この試行で選んだ host 名（close で覚える。URL を解析し直さない）
     if (config.dmdata == null) { url = config.wsUrl; startAsked = clock(); }
     else {
@@ -537,7 +537,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     }
   })();
   process.once("SIGINT", stop);
-  process.once("SIGTERM", stop);
+  process.once("SIGTERM", stop); const requestStop = () => { void stop().catch(() => {}); }; if (config.stopRequest?.aborted) requestStop(); else config.stopRequest?.addEventListener("abort", requestStop, { once: true }); // P3-CSTOP-AC01 (2)(3): abort 済みの signal では listener が発火しないので先に確かめる。拒否を返すと EventTarget が uncaughtException にする（拒否は CLI が同じ Promise で受ける）。stop() は 2 回目以後同じ Promise なので外さない
 
   // P2-A1-PROBE: startup publishes the checking snapshot; the probe result arrives asynchronously.
   void root.probeNotificationChannels().then((channels) => {
@@ -557,7 +557,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   // P3-REC-AC05: 取り直しの本文と範囲の終わりは受信の順の列（lastSequence）で数える。
   root.attachSequence(() => ++lastSequence, () => lastSequence);
   const walk = config.dmdata == null ? null : startupPlan(config.dmdata.classifications, root.restoredBoundaries, clock().wallTimeMs);
-  if (config.dmdata != null && walk != null) {
+  if (config.dmdata != null && walk != null && stopping == null) { // P3-CSTOP-AC02 (2): 止めた後は起動の辿りと取り直しを始めない
     const { apiKey, classifications } = config.dmdata;
     // P3-REC-AC03 (9)・AC05【発注 3】: 本文の待ちは run に 1 つ。取り直しの口は apiKey と停止の signal を閉じて root へ渡し、起動の辿りがそのまま起動の取り直しになる。
     const bodyLane = new BodyRequestLane();

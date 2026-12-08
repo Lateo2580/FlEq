@@ -232,3 +232,75 @@ describe("P4-UB-SNOW-BRANCH-002 a cancel of the report itself reaches its record
       ["desktop:cancel:cancelled", "sound:cancel:cancelled"]]);
   });
 });
+
+describe("P4-UB-VPOA50-CANCEL-001 a VPOA50 stays hidden while any linked VPBS50 is visible", () => {
+  const K1 = "phase6b_VPBS50_KJPTK202608221709_202608221709", OA = "phase6b_VPOA50_JPTK202608221709_202608221709";
+  const J = "JPTK202608221709_202608221709", KJ = `K${J}`;
+  const K_WHOLE = `normal/VPBS50/${KJ}`, J_WHOLE = `normal/VPBS50/${J}`, OA_WHOLE = `normal/VPOA50/${J}`, KOA_WHOLE = `normal/VPOA50/${KJ}`;
+  const K_PARENT = "normal/VPBS50/KJPTK202608221709";
+  const info = (kind: string, control: string) => pipe((xml) => xml.replace("<InfoType>発表</InfoType>", `<InfoType>${kind}</InfoType>`), B.control(control));
+  const linear = (xml: string) => xml.replace("<Condition>記録雨</Condition>", "<Condition>線状降水帯直前</Condition>");
+  const effectiveOf = (state: BriefingUnitState, subject: string) => state.currents.find((item) => item.subject === subject)?.effective;
+  const t = (time: string) => at(`2026-08-22T${time}+09:00`);
+  // KJ_a（記録雨）→ VPOA50（aliased）→ J_a（KJ_a の EventID を K 無しに替えた報）。
+  const both = () => {
+    const kja = B.send(B.emptyState(), K1, undefined, t("17:09:01"));
+    const oa = B.send(kja.state, OA, undefined, t("17:09:02"));
+    return B.send(oa.state, K1, B.eventId(J), t("17:09:03")).state;
+  };
+
+  // regression: P4-UBV-T01（AC01 ①・AC02 ①、残存 (9)、表 §2 の列 14）。
+  it("P4-UBV-T01 regression / AC01,AC02: the cancel of KJ_a keeps the VPOA50 aliased behind J_a, and its correction stays silent", () => {
+    const cancelled = B.send(both(), K1, info("取消", "2026-08-22T08:29:00Z"), t("17:29:00"));
+    const corrected = B.send(cancelled.state, OA, info("訂正", "2026-08-22T08:30:00Z"), t("17:30:00"));
+    expect([shownSubjects(cancelled.state), effectiveOf(cancelled.state, OA_WHOLE), notices(cancelled),
+      shownSubjects(corrected.state), effectiveOf(corrected.state, OA_WHOLE), notices(corrected)]).toEqual([
+      [J_WHOLE], "aliased", ["desktop:cancel:cancelled", "sound:cancel:cancelled"], [J_WHOLE], "aliased", []]);
+  });
+
+  // contractBoundary: P4-UBV-T02（AC01 ② と最後の 1 つの取消、P4-UBV-D-CANCEL=B）。
+  it("P4-UBV-T02 contractBoundary / AC01: the VPOA50 is released silently only by the cancel of the last linked report", () => {
+    const first = B.send(both(), K1, pipe(B.eventId(J), info("取消", "2026-08-22T08:29:00Z")), t("17:29:00"));
+    const last = B.send(first.state, K1, info("取消", "2026-08-22T08:32:00Z"), t("17:32:00"));
+    expect([shownSubjects(first.state), effectiveOf(first.state, OA_WHOLE), shownSubjects(last.state), effectiveOf(last.state, OA_WHOLE), notices(last)])
+      .toEqual([[K_WHOLE], "aliased", [OA_WHOLE], "released", ["desktop:cancel:cancelled", "sound:cancel:cancelled"]]);
+  });
+
+  // regression: P4-UBV-T03（AC02 ③、dot のモデル検査 #17 の補助確認）。
+  it("P4-UBV-T03 regression / AC02: a VPOA50 after a recordless K cancel links to the visible J_a and never sounds", () => {
+    const ja = B.send(B.emptyState(), K1, B.eventId(J), t("17:09:01"));
+    const cancelled = B.send(ja.state, K1, info("取消", "2026-08-22T08:20:00Z"), t("17:20:00"));
+    const oa = B.send(cancelled.state, OA, undefined, t("17:21:00"));
+    const later = B.tick(oa.state, t("17:22:30"));
+    expect([effectiveOf(oa.state, OA_WHOLE), notices(oa), shownSubjects(later.state), notices(later)]).toEqual(["aliased", [], [J_WHOLE], []]);
+  });
+
+  // contractBoundary: P4-UBV-T04（AC03 の取消の側、残存 (10)、P4-UBV-D-ALIASES=A）。
+  it("P4-UBV-T04 contractBoundary / AC03: the cancel of K1 releases the aliased VPOA50 whose EventID starts with K", () => {
+    const k1 = B.send(B.emptyState(), K1, linear, t("17:09:01"));
+    const oa = B.send(k1.state, OA, undefined, t("17:09:02"));
+    const oaCancelled = B.send(oa.state, OA, info("取消", "2026-08-22T08:09:40Z"), t("17:09:03"));
+    const koa = B.send(oaCancelled.state, OA, B.eventId(KJ), t("17:09:04"));
+    const cancelled = B.send(koa.state, K1, info("取消", "2026-08-22T08:20:00Z"), t("17:29:00"));
+    expect([effectiveOf(koa.state, KOA_WHOLE), effectiveOf(cancelled.state, KOA_WHOLE), shownSubjects(cancelled.state), notices(cancelled)])
+      .toEqual(["aliased", "released", [KOA_WHOLE], ["desktop:cancel:cancelled", "sound:cancel:cancelled"]]);
+  });
+
+  // contractBoundary: P4-UBV-T04 の後段（AC03 の対応報が active になる側、P4-UBV-D-ALIASES=A の 2 候補）。
+  it("P4-UBV-T04 contractBoundary / AC03: a report that becomes active aliases both held VPOA50 candidates", () => {
+    const oa = B.send(B.emptyState(), OA, undefined, t("17:09:01"));
+    const koa = B.send(oa.state, OA, B.eventId(KJ), t("17:09:02"));
+    const k1 = B.send(koa.state, K1, linear, t("17:09:03"));
+    expect([[effectiveOf(koa.state, OA_WHOLE), effectiveOf(koa.state, KOA_WHOLE)], [effectiveOf(k1.state, OA_WHOLE), effectiveOf(k1.state, KOA_WHOLE)],
+      shownSubjects(k1.state)]).toEqual([["held", "held"], ["aliased", "aliased"], [K_PARENT]]);
+  });
+
+  // contractBoundary: P4-UBV-T05（AC01 ③'、記録の無い報の取消で、結びうる記録が別に 1 つ見えている）。
+  it("P4-UBV-T05 contractBoundary / AC01: a recordless K cancel keeps the VPOA50 aliased behind the visible J_a", () => {
+    const ja = B.send(B.emptyState(), K1, B.eventId(J), t("17:09:01"));
+    const oa = B.send(ja.state, OA, undefined, t("17:09:02"));
+    const cancelled = B.send(oa.state, K1, info("取消", "2026-08-22T08:20:00Z"), t("17:20:00"));
+    expect([effectiveOf(oa.state, OA_WHOLE), shownSubjects(cancelled.state), effectiveOf(cancelled.state, OA_WHOLE), notices(cancelled)])
+      .toEqual(["aliased", [J_WHOLE], "aliased", []]);
+  });
+});

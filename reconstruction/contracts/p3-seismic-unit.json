@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "2d1696da9cea2ea624248e00c494637f5bc5846f",
-    "sha256": "043e1d0669982083e9bbcc2e8151cdc2f95b6bc6147e1ce891d0debcdef1c0d7",
+    "sha256": "ddb6881c7ce0647679ceaf1379d35ad79f8498d1ecac427637f792c1cc6af7ce",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -110,7 +110,7 @@
       },
       {
         "id": "P3-C7-VALUE-UNKNOWN",
-        "A": "震度・長周期階級・規模・深さの値はP1のMaterialValue（震度・階級はSeismicIntensityValue）のまま保存し（書き換えない）、段階とsafety rankはI-U-Q.intensityScaleの表だけで決める。表に無い値は既知の段階として扱わない。報全体は拒否しない。拒否するのはQ-ENUM.familyTableの必須構造の欠落と、同じ階層の区域・観測点のcodeの重複だけ（P3-UNIT-Q-CAPACITY-001 で改訂: 設計メモ §13 の 4 か所は受け取る、P3-QC-AC09）",
+        "A": "震度・長周期階級・規模・深さの値はP1のMaterialValue（震度・階級はSeismicIntensityValue）のまま保存し（書き換えない。ただし深さ（以上・未満・以下の範囲の値を含む）と震源の緯度・経度の数の -0 は 0 にそろえ、raw は変えない。規模は MaterialValue の経路のままで生の -0 も残る、P3-RECOVERY-READ-001 の P3-RR-AC05）、段階とsafety rankはI-U-Q.intensityScaleの表だけで決める。表に無い値は既知の段階として扱わない。報全体は拒否しない。拒否するのはQ-ENUM.familyTableの必須構造の欠落と、同じ階層の区域・観測点のcodeの重複だけ（P3-UNIT-Q-CAPACITY-001 で改訂: 設計メモ §13 の 4 か所は受け取る、P3-QC-AC09）",
         "B": "射影できない値を含む報をrequiredStructureInvalidで拒否する",
         "recommended": "A",
         "provisional": "A",

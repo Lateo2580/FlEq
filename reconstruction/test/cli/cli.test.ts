@@ -624,3 +624,55 @@ it("P3-NC2-T03: 通常の起動は startP2Host に contracts を渡し、それ�
   const lost: import("../../src/host/host").P2HostConfig = mocks.startP2Host.mock.calls[0][0];
   expect([lost.dmdata?.classifications, typeof lost.contracts]).toEqual([both, "function"]);
 });
+
+// P3-CSTOP-T03 contractBoundary (P3-CSTOP-AC03): 終了の要求の signal を起動の GET /contract と startP2Host に同じ object で渡し、FLEQ_WS_URL の起動には渡さない。
+it("P3-CSTOP-T03: 終了の要求は起動の GET /contract と host に渡した同じ stopRequest を abort し、FLEQ_WS_URL の起動には stopRequest を渡さない", async () => {
+  writeAt(join(tmp, "fleq-next"), { apiKey: NC_KEY, appName: "fleq-new-test", classifications: ["telegram.earthquake", "eew.forecast"] });
+  const status = () => ({ connection: "connected", socketId: null, failedAttempts: 0, lastFailure: null, lastFrameWallMs: null, lostConnections: 0, display: null, lastLossFrameWallMs: null, classifications: null });
+  const fakeHost = (stop: () => Promise<{ code: number }>) => ({ displayPort: null, stop, flushDiagnostics: async () => {}, reconnect: () => "connected", openDisplay: async () => ({ kind: "failed" }), closeDisplay: async () => "notOpen", status });
+  // win32 は SIGHUP を登録しない（cli.ts の signals）。fire は SIGINT しか見ないので、CLI が足した listener を signal ごとに差分で取る。
+  const send = (signal: NodeJS.Signals, before: readonly unknown[]) => process.listeners(signal).filter((listener) => !before.includes(listener)).forEach((listener) => listener(signal));
+  for (const signal of process.platform === "win32" ? ["SIGTERM"] as const : ["SIGHUP", "SIGTERM"] as const) {
+    // (a) host の起動を待つ間
+    clear();
+    mocks.startP2Host.mockReset();
+    mocks.exchange.mockClear();
+    let started: (host: unknown) => void = () => {};
+    mocks.startP2Host.mockReturnValue(new Promise((done) => { started = done; }));
+    const stop = vi.fn(async () => ({ code: 0 }));
+    const before = process.listeners(signal);
+    const result = runCli([]);
+    // runCli が戻るまで投げない（保留のまま落ちると CLI の listener が次の試験に残る）。値だけ取り、期待は戻った後に見る
+    await vi.waitFor(() => expect(mocks.startP2Host).toHaveBeenCalledTimes(1)).catch(() => {});
+    const request: unknown = mocks.startP2Host.mock.calls[0]?.[0].stopRequest;
+    const passedA = [request instanceof AbortSignal, (request as AbortSignal | undefined)?.aborted, mocks.exchange.mock.calls[0]?.[3] === request];
+    send(signal, before);
+    const abortedA = (request as AbortSignal | undefined)?.aborted;
+    started(fakeHost(stop));
+    const code = await result;
+    expect([code, ...passedA, abortedA], signal).toEqual([0, true, false, true, true]);
+    expect(stop, signal).toHaveBeenCalledTimes(1);
+    // (b) 起動の GET /contract を待つ間
+    clear();
+    mocks.startP2Host.mockReset();
+    mocks.exchange.mockClear();
+    let answer: (value: unknown) => void = () => {};
+    mocks.exchange.mockReturnValueOnce(new Promise((done) => { answer = done; }));
+    const beforeB = process.listeners(signal);
+    const resultB = runCli([]);
+    await vi.waitFor(() => expect(mocks.exchange).toHaveBeenCalledTimes(1)).catch(() => {});
+    send(signal, beforeB);
+    const passed: unknown = mocks.exchange.mock.calls[0]?.[3];
+    const passedB = [passed instanceof AbortSignal, (passed as AbortSignal | undefined)?.aborted];
+    answer({ kind: "lost" });
+    const codeB = await resultB;
+    expect([codeB, ...passedB], signal).toEqual([0, true, true]);
+    expect(mocks.startP2Host, signal).not.toHaveBeenCalled();
+    expect(stdout, signal).not.toContain("契約状況の確認に失敗しました");
+  }
+  // (c) FLEQ_WS_URL の起動（XDG_CONFIG_HOME は一時 directory の下なので replayWsFor が受ける）
+  vi.stubEnv("FLEQ_WS_URL", "ws://127.0.0.1:1/");
+  expect(await ncStart()).toBe(0);
+  const replay: Record<string, unknown> = mocks.startP2Host.mock.calls[0][0];
+  expect(["stopRequest" in replay, replay.wsUrl]).toEqual([false, "ws://127.0.0.1:1/"]);
+});
