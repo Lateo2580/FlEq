@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "52949d1a7609ec82d4e5565a3c972b5ecb2d6ec9",
-    "sha256": "aa4af7336f1a378d104c522f7a0b3275378e3a322406d8bbc9633a0466f4e6c5",
+    "sha256": "524746f00e96f05e00d69282a7a029830f02563db5aa482b0127cabe644cec3d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -254,7 +254,7 @@
       },
       {
         "id": "P4-UBE-AC04",
-        "requirement": "行の決まり: (1) briefing-unit.ts は行を足し引きしない（:216 より後の行を引く «» が contracts・docs・sequences.json に 99 本あり、行を足すと全部ずれる。2026-12-08 23 時台に数えた）。変えてよいのは :200〜:204（コメント）・:206〜:207・:211〜:212 の行の中だけ。:205・:208〜:210・:213〜:216 は変えない（:210 は p3-terminal-rain-evict.json:184 の «»、:205・:208・:209・:213・:215 は本契約の «»）。鍵を求める式がこの行の中に書けないときは、行を足さずに止めて報告する（Q-UBE-PRECHECK (5)） (2) :207 と :211 を変えたときは、引く «» 4 本（p3-terminal-rain-evict.json:183・p4-ub-vpoa50-cancel.json:245・p3-expiry-form.json:495 の :207、p4-ub-vpoa50-cancel.json:246 の :211）が check-contract で FAIL になる。統合担当が配送で付け直す（AC05 (6)）。ほかの FAIL は列挙して報告する (3) 本契約の «» は実装が変えてよい行（:200〜:204・:206〜:207・:211〜:212）を引かない (4) 足す行・書き換えた行は、trim の後に既存の «» の引く行と同じ字にしない（同じ字の行が 2 つになると check-contract が「must match only line N」で FAIL する） (5) コメントは「なぜ」と ID（P4-UBE-D-ORDER・D-PLACE・D-GUARD、作者裁定 Q-UBV-EVICT）だけ（AGENTS.md）。:200〜:202 の段の説明のコメントは、(2) の記憶の段から見えている対応報のある aliased を除くと書き改める。briefing-unit.test.ts は末尾に試験を足すだけ。無いと: 行を足すと :216 より後を引く 99 本の «» がずれ、P4-UB-VPOA50-NONCANCEL-001 の行の数え直しとも重なる (6) (1)〜(4) の行の決まりは実装の本体（briefing-unit.ts）に当てる。行の番号と (1)・(2) の «» の本数は P4-UB-VPOA50-CANCEL-001 の実装（52949d1a）の木で数えた。配送の順を「CANCEL の実装 → 本契約 → P4-UB-VPOA50-NONCANCEL-001」に固定した（Q-UBE-BASEOID）ので、本契約の発注の木に NONCANCEL の足す行は入らない",
+        "requirement": "行の決まり: (1) briefing-unit.ts は行を足し引きしない（:216 より後の行を引く «» が contracts・docs・sequences.json に本契約の 7 本を除いて 100 本あり、行を足すと全部ずれる。2026-12-09 07 時台に main a6568d3d の上に載せ直した木で、reconstruction/contracts・docs・reconstruction/tools/corpus/sequences.json の git 管理の file から「briefing-unit.ts:N «」の N が 216 より大きいものを数えた。r0〜r3 の「99 本」は起草の数え違いで、52949d1a の木でも同じ数え方で 100 本）。変えてよいのは :200〜:204（コメント）・:206〜:207・:211〜:212 の行の中だけ。:205・:208〜:210・:213〜:216 は変えない（:210 は p3-terminal-rain-evict.json:184 の «»、:205・:208・:209・:213・:215 は本契約の «»）。鍵を求める式がこの行の中に書けないときは、行を足さずに止めて報告する（Q-UBE-PRECHECK (5)） (2) :207 と :211 を変えたときは、引く «» 4 本（p3-terminal-rain-evict.json:183・p4-ub-vpoa50-cancel.json:245・p3-expiry-form.json:495 の :207、p4-ub-vpoa50-cancel.json:246 の :211）が check-contract で FAIL になる。統合担当が配送で付け直す（AC05 (6)）。ほかの FAIL は列挙して報告する (3) 本契約の «» は実装が変えてよい行（:200〜:204・:206〜:207・:211〜:212）を引かない (4) 足す行・書き換えた行は、trim の後に既存の «» の引く行と同じ字にしない（同じ字の行が 2 つになると check-contract が「must match only line N」で FAIL する） (5) コメントは「なぜ」と ID（P4-UBE-D-ORDER・D-PLACE・D-GUARD、作者裁定 Q-UBV-EVICT）だけ（AGENTS.md）。:200〜:202 の段の説明のコメントは、(2) の記憶の段から見えている対応報のある aliased を除くと書き改める。briefing-unit.test.ts は末尾に試験を足すだけ。無いと: 行を足すと :216 より後を引く 100 本の «» がずれ、P4-UB-VPOA50-NONCANCEL-001 の行の数え直しとも重なる (6) (1)〜(4) の行の決まりは実装の本体（briefing-unit.ts）に当てる。行の番号と (1)・(2) の «» の本数は P4-UB-VPOA50-CANCEL-001 の実装（52949d1a）の木で数え、その配送の後の main a6568d3d の上の木で数え直した（briefing-unit.ts は 52949d1a と同じ、(2) は :207 が 3 本・:211 が 1 本で変わらない）。配送の順を「CANCEL の実装 → 本契約 → P4-UB-VPOA50-NONCANCEL-001」に固定した（Q-UBE-BASEOID）ので、本契約の発注の木に NONCANCEL の足す行は入らない",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:208 «9c0eb60045aad2a7»",
           "reconstruction/src/units/briefing/briefing-unit.ts:209 «855aefa63329b348»",
@@ -326,7 +326,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約。実装の後に FAIL になるのは、配送を待つ briefing-unit.ts:486 の 2 本（P4-UB-VPOA50-CANCEL-001 の AC06 (1)）と、実装が :207・:211 を変えたときの AC04 (2) の 4 本だけの見込み。ほかの FAIL は列挙して報告する"
+        "purpose": "全契約。実装の後に FAIL になるのは、実装が :207・:211 を変えたときの AC04 (2) の 4 本だけの見込み（briefing-unit.ts:486 の 2 本は P4-UB-VPOA50-CANCEL-001 の配送 a6568d3d で付け直し済みで、baseOid の木の check-contract は FAIL 0）。ほかの FAIL は列挙して報告する"
       },
       {
         "command": "npm run build",
