@@ -1,0 +1,368 @@
+{
+  "meta": {
+    "draftedFromOid": "c471025434a1e8dc85798b3736aab5c29dcd78d4",
+    "sha256": "40dd2854c95025fd0f4f3ce86112c562cf28d8d7a1f18a47e9c84e7c5438e4d2",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-DCF2-D-FIX",
+        "kind": "作者",
+        "A": "製品を直す。止める処理の待ち（settleWire）の 1 つの客の終わりを「drain の後に blocked が偽」から「待ちの 1 通の書き込みが終わった（write の callback が返る＝OS が引き受けた）」に変える。待つ上限は今と同じ 2,000ms と停止の全体の上限の早い方。試験 P4-DCF-T02 に「待ちが終わった時点で版 2 の書き込みが終わっている（secondCallbackAtSettle が ok）」の照合を足す",
+        "B": "今のまま（ゲートで P4-DCF-T02 が落ちたら回し直す）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の裁定 2026-12-09 06:58、AskUserQuestion）",
+        "ruling": "A（作者の選んだ字は「製品を直す (Recommended)」。判断カード 2026-12-03-P4-DCF-T02の1回の失敗.md〔repo 外〕:188〜:192 の裁定の節に記録。〔作〕が裏付けるのは、カード:177〜:178 の ★A の字〔待ちの終わりを write の callback に変える・上限は今と同じ 2,000ms と停止の全体の上限の早い方・T02 に secondCallbackAtSettle が ok の照合〕を選んだことまで。カード:178 の「契約を起草するときに、接続を destroy で切る代わりに response.end() で閉じる形も比べる」と、カード:192 の「送り終えた後に切って画面まで届くかは未確認のまま、起草の中で確かめる」は本契約の Q-DCF2-EXPERIMENT が受ける。callback を待つ書き方・切り方・待つ客の範囲は本契約の分岐 P4-DCF2-D-HOW・P4-DCF2-D-CUT・P4-DCF2-D-UNBLOCKED）",
+        "reason": "場面（2026-12-09 00:20 台の Mac mini のゲート、木 cdded1ea の rec-shuffle、seed 1796743246360。log の写し ~/dev/fleq-vault-archive/gate-logs/2026-12-09-dcf-t02/rec-shuffle.log〔repo 外〕:747〜:748）: 試験の接続へ 2 MB の版 1 を送ると write が false を返し、小さい版 2 は waiting に入った。客が読み進めて drain が来て、openWire の drain の処理（http-sse.ts:345〜:349）が版 2 を write し true が返った。settleWire はここで終わり（http-sse.ts:434 の「drain の後に blocked が偽」）、setImmediate 1 回（:439）の後に close の response.destroy()（:260）で切った。その時点で版 2 の write の callback は呼ばれておらず writableLength は 16,235 で、callback は後で ECANCELED を受け、客の生の bytes に版 2 は無かった（失敗の message の secondCallbackAtSettle not called・secondCallback Error: write ECANCELED・writableLengthAtClose 16235・secondInRawBytes false）。サーバー側で、書き込みの途中の 1 通が destroy で取り消された形"
+      },
+      {
+        "id": "P4-DCF2-D-CUT",
+        "kind": "作者",
+        "A": "切り方は今のまま。待ちが終わった後の close（http-sse.ts:258〜:261）は wire の客を response.destroy() で切る（実験の形 b）",
+        "B": "close の中で wire の客を response.end() で閉じる（chunked の終わりの印を送ってから閉じる。実験の形 c）。host の closeServer は close を呼んだ直後に同じ同期の処理で closeAllConnections を呼ぶ（host.ts:607・:608、変えない）ので、終わりの印の書き込みが終わる前に socket が切れることはありうる（実験では欠け 0）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "作者の分岐（起草 2026-12-09。裁定待ち）",
+        "ruling": "",
+        "reason": "Q-DCF2-EXPERIMENT の表。サーバー側の取り消し（ゲートで落ちた形）は、callback を待てば A・B とも欠け 0（生の TCP の客で同じ process 1,000 回・別の process 400 回、http.get の客で 300 回）。A と B で差が出たのは 1 つだけ: 受け取った bytes を読み出す前に溜めている客（Node の http.get の客で応答を pause して読む速さを絞った形）は、destroy で切ると callback の後でも 300 回中 300 回、版 2 を捨てた（受けた bytes を data として出す前に、途中で切れた応答を Node の http client が捨てる）。B の end では 300 回中 0。画面はブラウザの EventSource（screen/main.ts:246）で受けるので、どちらに当たるかは、ブラウザが途中で切れた応答の受け取り済みの bytes を event として出すかで決まり、走らせて確かめていない。画面に出る違い: ブラウザが捨てる場合だけ、A では止まっている間の画面が最後の 1 つ前の版のまま、B では最後の版になる（どちらも起こし直しか開き直しで消える、カード:173）。推奨 A の理由: (1) 裁定の字（callback を待ってから切る）のとおりで、ゲートで落ちた形はこれで消える (2) B は close の行（http-sse.ts:260）を変え、P4-DCF-T01 の既存の期待（screen/host.test.ts:238〜:240 が ServerResponse の destroy の記録の前に書き込みがあることを見る）を変える要が出る見込み（読んだ。走らせていない） (3) 試験 P4-DCF-T02 の客は応答を流しっぱなしで読む（display-capacity-sse.test.ts:347）ので A で足りる。B を選ぶなら、ブラウザで確かめる手間を省いて、溜める客でも届く形にする選択になる"
+      },
+      {
+        "id": "P4-DCF2-D-UNBLOCKED",
+        "kind": "作者",
+        "A": "待つ客を広げる。settleWire を呼んだ時に blocked でなくても、書き込みが終わっていない bytes がある客（response.writableLength が 0 より大きい）も、その書き込みが終わるまで待つ（上限は同じ）",
+        "B": "裁定の範囲のまま。待つのは settleWire を呼んだ時に blocked の客だけ（P4-DCF-AC02 (1) のまま）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "作者の分岐（起草 2026-12-09。裁定待ち）",
+        "ruling": "",
+        "reason": "場面: 22:00:00.0 に止める。直前の 21:59:59.9 に画面へ書いた 1 通（版 N）の write は true を返したが、受け取る側が大きな更新の続きを読んでいる途中で OS の送信の buffer が埋まっていて、版 N の bytes の一部が Node の中に残っている。この客は write が false を返していないので blocked でない。B では settleWire はこの客を待たず、setImmediate 1 回の後の destroy で版 N の書き込みが取り消される（実験の形 a の欠けと同じ形。形 a の欠けは全部、drain の後の版 2 の write が true を返し callback がまだの回だった）。A では版 N の書き込みが終わるまで待ってから切る。画面に出る違い: B では止まっている間の画面が版 N の 1 つ前のまま残ることがあり、A では版 N になる（起こし直しか開き直しで消える、カード:173）。止まるまでの時間: A で延びるのは、書き込みが終わっていない bytes がある客がいるときだけで、読み続けている客なら実験の待ちの最大 12.81ms 程度、受信の止まった客なら上限（2,000ms か停止の全体の上限の早い方）まで。B の今も、受信の止まった blocked の客には同じ上限まで待っている。推奨 A の理由: ゲートで落ちたのと同じ取り消しが、blocked を通らない道で残るのを消す。B は裁定の字の範囲で止める案（P4-DCF-AC05 の残存の「最後の write が true を返したまま受信の止まった客」に、読み続けている客も入ることを残存に書く）"
+      },
+      {
+        "id": "P4-DCF2-D-HOW",
+        "kind": "統合担当",
+        "A": "settleWireClients の中だけで待つ。待つ客の待ちの書き込みが済んだ時（drain の後に blocked が偽、UNBLOCKED=A なら呼ばれた時に blocked でなく writableLength が 0 より大きい時）に、writableLength が 0 ならその客の待ちを終え、0 でなければ response.write(\"\", callback) を書き、その callback でその客の待ちを終える",
+        "B": "writeWire の write（http-sse.ts:328）に callback を渡し、WireClient（:325）に書き込みの終わりを持つ欄を足し、drain の処理（:345〜:349）で欄を改める",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当の決めは発注前点検で）",
+        "ruling": "",
+        "reason": "A は http-sse.ts の :418 より後（settleWireClients）だけを変え、どの契約も «» で引かない行に収まる。受信の経路（writeWire・openWire・publishWire）に何も足さない（P4-DCF-RES-01 のまま）。根拠: Node の Writable は 1 つの stream の書き込みを順に終え、callback を書いた順に呼ぶ。空の字の write の callback は、それより前の write が OS に渡った後に呼ばれる。実験の形 e（Q-DCF2-EXPERIMENT）で、空の write の callback が版 2 の callback より先に呼ばれた回は 0（生の TCP の客の同じ process 1,000 回・別の process 400 回、http.get の客 600 回）。空の write は chunked の終わりの印を送らない（形 e の http.get の客は 600 回とも途中で切れた応答の ECONNRESET を受け、応答の終わりを受けていない）。測ったのは Node v26.12.1 だけ（AGENTS.md は Node 20・22・24 を挙げる）。B は :325（p4-display-capacity.json:375 が引く）・:349（p4-display-close-flush.json:238 が引く）を変え、付け直しが要る。試験の recordWrites（display-capacity-sse.test.ts:30〜:41）は controlled の客の write を本物に渡さず false を返し callback を呼ばないので、B では P4-DCF-T03 (c) の 1 回目の drain で書いた版の callback が来ず、(c) が期限まで終わらない見込み（読んだ。走らせていない）。A では (c) の 2 回目の drain の後の空の write は controlled でないので本物に渡り、callback が来る"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-DCF2-EXPERIMENT",
+        "status": "closed",
+        "source": "起草の子の実験（2026-12-09 07:1x〜07:2x、MacBook、macOS の Darwin 27.2.0、Node v26.12.1、127.0.0.1 の loopback）。補助の script は worktree ~/dev/fleq-dcft02/.review/ の exp.mjs・exp2.mjs で、git に入らず起草の後に消した。形: http.createServer の応答に writeHead（text/event-stream）と flushHeaders の後、製品の writeWire・openWire と同じ順で版 1（2,000,000 字に回ごとに 0〜262,143 字を足し、drain の時の送信の buffer の空きを回ごとに変える）を write（false）し、小さい版 2（16,100 字の本文、http-sse の失敗の回の 16,235 bytes に近い）を waiting に置き、先に登録した drain の処理が版 2 を write する。後に登録した drain の listener で blocked が偽になった時から各形に分かれ、最後は host の closeServer と同じ順（close〔server.close〕を呼んだ直後に同じ同期の処理で closeAllConnections）で閉じる。客は 3 種: 生の TCP（net で GET を送り、受けた bytes を全部つなぐ）、http-flow（http.get で応答を流しっぱなしにし、socket の pause で読む速さを絞る）、http-pause（http.get で応答を pause して絞る）。読む速さは、data を 1 回受けるごとに 1ms 読むのを止める形で絞った（絞らないと 20 回中、版 2 の write の callback が drain の時に終わっていない回が 0 で、形の差が出なかった）。欠けは「客が受けた字に版 2 の全文が無い」回",
+        "closed": "形 a＝今（drain の後に setImmediate 1 回、destroy）、b＝版 2 の write の callback を待ち setImmediate 1 回の後に destroy、c＝b と同じ待ちの後に response.end()、c2＝c の end の callback を待ってから閉じる、e＝drain の後に response.write(\"\", callback) を書きその callback を待ち setImmediate 1 回の後に destroy。各行は「回数・欠け・drain の時に版 2 の callback がまだだった回・待ちの最大」。(1) 生の TCP の客・同じ process: a 1,000・59・62・0ms（欠けの 59 回は全部 callback が ECANCELED）、b 1,000・0・55・6.60ms、c 1,000・0・56・6.72ms、c2 1,000・0・54・4.90ms、e 1,000・0・45・12.81ms (2) 生の TCP の客・別の process（画面のブラウザと同じく別の process）: a 400・15・16・0ms（15 回とも ECANCELED）、b 400・0・24・9.93ms、c 400・0・20・9.76ms、c2 400・0・18・6.14ms、e 400・0・19・7.70ms (3) http-flow の客・同じ process: a 300・1・2、b 300・0・3・0.17ms、c 300・0・7・0.27ms、c2 300・0・7・0.26ms、e 300・0・1・0.30ms (4) http-pause の客・同じ process: a 300・300・22、b 300・300・12・4.84ms、c 300・0・14・5.46ms、c2 300・0・17・4.86ms、e 300・300・18・7.71ms。読み方: (1)(2) の a の欠けは、ゲートで落ちた形（サーバーの Node の中で版 2 の書き込みが取り消された）の再現。callback を待つ b・c・c2・e は、その形の回（drain の時に callback がまだだった回、計 45〜62 回／形）を含めて欠け 0。callback が ok の後の destroy で、生の bytes は客に全部届いた（OS が引き受けた bytes は destroy の後も送られた）。(4) の destroy の形（a・b・e）の欠けは客の側の捨て方（応答を pause して溜めた分を、途中で切れた応答として Node の http client が捨てる）で、callback を待っても消えない。end の形（c・c2）は応答が終わりの印で閉じるので捨てられない。e の空の write の callback が版 2 の callback より先に呼ばれた回は全部の形で 0。サーバーの process の未処理の例外は 0 回",
+        "remaining": "ブラウザ（画面の EventSource）が途中で切れた応答の受け取り済みの bytes を event として出すかは走らせていない（P4-DCF2-D-CUT の材料）。Pi（Linux）と Node v26.12.1 以外の版では走らせていない。負荷の下（ゲートの並列）では走らせていない。数は 1 台の 1 回の実験の値"
+      },
+      {
+        "id": "Q-DCF2-AUTHOR",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-09 06:58（AskUserQuestion、選んだ字「製品を直す (Recommended)」）。判断カード 2026-12-03-P4-DCF-T02の1回の失敗.md〔repo 外〕:188〜:192（裁定の節）、:177〜:178（★A の字）。同じ時に作者は「このセッションでは裁定だけ記録して、着手は次セッションで行っていただきたいです。」と書いた（カード:190）",
+        "closed": "P4-DCF2-D-FIX=A",
+        "remaining": "P4-DCF2-D-CUT と P4-DCF2-D-UNBLOCKED は作者の分岐で、裁定待ち"
+      },
+      {
+        "id": "Q-DCF2-CITES",
+        "status": "closed",
+        "source": "起草の子が git grep で reconstruction/contracts と docs の «» を数えた（2026-12-09 07:2x、c4710254）",
+        "closed": "http-sse.ts の :418 より後を «» で引く契約は 0 本（:413 を p4-display-shell.json:458 が引くので、:418 より前に行を足さない）。D-CUT=B で変える :260 は p4-display-close-flush.json:222・:240 が引く（付け直し 2 本）。D-HOW=B で変える :325 は p4-display-capacity.json:375、:349 は p4-display-close-flush.json:238 が引く。display-capacity-sse.test.ts は :88 だけを p4-persona-walk-tools3.json:251 が引く（T02 の :325〜:367 を引く «» は 0 本）。配送で字を改める B1・S0・P4-DISPLAY-CLOSE-FLUSH-001 の JSON と表の行を «» で引く契約は 0 本。本契約の evidenceRefs は、推奨（D-HOW=A・D-CUT=A）の実装で変えない行だけを引く",
+        "remaining": ""
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。閉じるときの待ちは運用区分を見ない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-DISPLAY-CLOSE-FLUSH-002",
+    "mode": "implementation",
+    "objective": "P4-DISPLAY-CLOSE-FLUSH-001 の AC02 の改訂。表示を止めるとき（host の closeServer の settleWire）に、待つ客の 1 つの客の待ちの終わりを「drain の後に blocked が偽（待ちの 1 通を write し true が返った）」から「待ちの 1 通の書き込みが終わった（write の callback が返る＝OS が引き受けた）」に変える（P4-DCF2-D-FIX=A、作者の裁定 2026-12-09 06:58）。待つ上限は今と同じ（2,000ms と stopByMs の早い方、P4-DCF-AC03）。試験 P4-DCF-T02 に、待ちが終わった時点で版 2 の書き込みが終わっていることの照合を足す。2026-12-09 の Mac mini のゲートで P4-DCF-T02 が落ちた形（版 2 の write が true を返した後、書き込みが終わる前に close の destroy で取り消され、画面に届かない）を消す。起草の実験（Q-DCF2-EXPERIMENT）では、callback の後の destroy で生の bytes は客に全部届いた。届くことは保証しない（ブラウザの受け方・Pi は走らせていない）。画面の見た目は変わらない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-display-close-flush-002.json",
+      "reconstruction/contracts/p4-display-close-flush.json",
+      "reconstruction/contracts/p4-display-close-flush-tables.md",
+      "reconstruction/contracts/p4-display-capacity.json",
+      "reconstruction/contracts/p4-display-capacity-tables.md",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-tables.md",
+      "reconstruction/src/http-sse/http-sse.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/test/display-wire/display-capacity-sse.test.ts",
+      "reconstruction/test/screen/host.test.ts",
+      "reconstruction/vitest.config.ts",
+      "docs/specs/reconstruction-p0-contracts.md"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/http-sse/http-sse.ts（settleWireClients の中と、その上の :418・:419 のコメントだけ。行は :418 より後にだけ足す〔:413 を p4-display-shell.json:458 が引く〕。:417 より前の行は変えない。D-CUT=B のときだけ :260 の行の中で wire の客の response.destroy() を response.end() にする〔旧の /events の客の destroy は変えない。:260 を引く p4-display-close-flush.json:222・:240 は配送で付け直す〕）",
+      "reconstruction/test/display-wire/display-capacity-sse.test.ts（P4-DCF-T02 の it の中だけ。it の名前に P4-DCF2-T01 と P4-DCF2-AC01 を入れ、:363 の照合の後に secondCallbackAtSettle の照合を 1 行足し、:330 のコメントを改める。:325 より前の行は変えない〔:88 を p4-persona-walk-tools3.json が引く〕。P4-DCF-T03 の it は変えない）",
+      "reconstruction/test/screen/host.test.ts（D-CUT=B のときだけ。P4-DCF-T01 の :217〜:220・:238〜:240 の destroy の記録が、end で閉じた後も「書き込みの後に閉じた」を見られる形に改める。改める前に理由を報告する）",
+      "統合担当だけ（配送の commit）: AC04 の原文の改訂（P4-DISPLAY-CLOSE-FLUSH-001 の JSON・表、B1 と S0 の JSON・表の行の中の書き足し。行を足さない）、«» の付け直し（D-CUT=B のときだけ）、改めた JSON の sha256 の取り直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-display-close-flush-002.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B11"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-CLOSE-FLUSH-001",
+      "P4-DISPLAY-CAPACITY-001",
+      "P4-DISPLAY-SHELL-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayWireSnapshot"
+    ],
+    "publicFunctions": [
+      "変えない。startDisplayServer の戻りの settleWire(stopByMs?: number): Promise<void> の形（http-sse.ts:268）、http-sse の export の一覧、host の closeServer（host.ts:606〜:610）と HostCommandPort の closeDisplay() の形を変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ"
+    ],
+    "fixtureIds": [
+      "test__fixtures__15_18_01_250630_VPWS50"
+    ],
+    "sequenceIds": [
+      "O11"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [
+      {
+        "id": "P4-DCF2-DLV-01",
+        "target": "host の closeServer の settleWire の待ち（待つ客の待ちの 1 通の書き込みの終わり）",
+        "limit": 2000,
+        "unit": "ms（P4-DCF-DLV-01 と同じ。performance.now。待ちの始まりから 2,000ms と stopByMs の早い方）",
+        "scope": "期限の値・数え方・stopByMs の渡し方は P4-DCF-AC03 のまま変えない。待つ客の全部の待ちが終わるか（AC01 (2)）、期限か、の先に起きた時点で終え、setImmediate を 1 回待ってから戻る。既存の遅い客の 5,000ms の timer（http-sse.ts:327・:331）が期限より先に切ることがある",
+        "source": "P4-DCF2-D-FIX（〔作〕上限は今と同じ）、P4-DCF-DLV-01"
+      }
+    ],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-DCF2-RES-01",
+        "target": "settleWire の 1 回（閉じる 1 回だけ）",
+        "limit": "O(c)",
+        "unit": "回",
+        "scope": "c は新しい経路の客の数（CLIENT_LIMIT 8 以下、http-sse.ts:22）。wireClients を 1 回なめ、待つ客ごとに listener 2 つ（drain・close）と空の write を高々 drain 1 回ごとに 1 つ（D-HOW=A）、timer は待つ客があるときだけ 1 つ、setImmediate 1 回。受信の経路（publishWire・writeWire・openWire）に何も足さない（D-HOW=A）",
+        "source": "P4-DCF-RES-01、P4-DCF2-D-HOW"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "settleWire の待つ客ごとの「待ちを終えた」の印・listener・空の write の callback（その 1 回だけ）"
+    ],
+    "outOfScope": [
+      "期限の値と停止の上限の渡し方（P4-DCF-AC03・host の stopBy のまま）",
+      "host.ts（closeServer の順 :606〜:610 を含む。:607・:608 は p3-replay-watch.json が引く）",
+      "画面に停止・切断を出すこと（P4-DISPLAY-CLOSE-FLUSH-001 の outOfScope のまま）",
+      "旧の /events の客の待ち（T0 が経路ごと消す）",
+      "ブラウザ（EventSource）が途中で切れた応答の受け取り済みの bytes をどう扱うかの実走（P4-DCF2-D-CUT の材料。本契約では走らせない）",
+      "Pi（Linux）の実走と測定",
+      "保留の規則・遅い客の切断の規則（P4-DISPLAY-CAPACITY-001 の AC04 (1)〜(6)・AC05 のまま）",
+      "旧築（src/）と test/fixtures"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-DCF2-AC01",
+        "requirement": "1 つの客の待ちの終わり（P4-DCF-AC02 (1)(2) の改訂。P4-DCF2-D-FIX=A〔作〕、D-HOW、D-UNBLOCKED）: (1) 待つ客は settleWire が呼ばれた時（closeServer の flushWire の後）に wireClients を 1 回なめて決める。blocked が真の客（write が false を返し drain がまだ。http-sse.ts:330・:348）を待つ。D-UNBLOCKED=A なら、blocked でなく response.writableLength が 0 より大きい客も待つ。待つ間につないだ客は待たない (2) 待つ客の待ちが終わるのは次のどれか 1 つが先に起きた時: (a) 書き込みの終わり: その客の待ちの書き込みが済んだ時点（blocked の客は、その客の drain の後に openWire の drain の処理〔:345〜:349〕が waiting を書いて blocked が偽のとき。settleWire の drain の listener は openWire の listener より後に登録するので、呼ばれた時には waiting の write が済んでいる。D-UNBLOCKED=A で blocked でない客は、呼ばれた時点）に writableLength が 0 なら、その時点で終える。0 でなければ、その時点までに書いた write の callback が全部返った時に終える（D-HOW=A では response.write(\"\", callback) を書き、その callback で終える。Node の Writable は 1 つの stream の書き込みを順に終える） (b) その客の close（遅い客の切断 :327・:331、客の切断） (c) その客の drain の後に blocked が真に戻ったとき（waiting の write がまた false）は終えず、次の drain で (a) を当て直す (3) 1 つの客の待ちは 1 回だけ終わる。(a) の callback が error（ECANCELED・destroy の後など）で返っても終わりとして数える。(a) と (b) が両方来ても、2 回目は何もしない (4) settleWire の待ちが終わった後（期限の後を含む）に来た callback・close は何もしない（timer を張らない、listener を足さない、待つ客の数を数え直さない） (5) 客ごとの待ちは互いに独立に並んで進み、順を持たない。待つ客の全部の待ちが終わるか期限（P4-DCF-AC03）の先に起きた時点で settleWire の待ちを終え、timer と listener を外し、setImmediate を 1 回待ってから戻る (6) 1 つの客の待ちが (a) で終わった後に、同じ客へ書いた分（heartbeat、待つ間の公開）は待たない (7) 守ること: settleWire が期限の前に戻るとき、待った客の全部で、待ちを終えた時点までに書いた write の callback が返っている（OS が引き受けた）か、その客は close している (8) settleWire は客を切らず、保留・保留の timer・heartbeat・遅い客の timer を変えない（P4-DCF-AC02 (4) のまま）",
+        "evidenceRefs": [
+          "reconstruction/src/http-sse/http-sse.ts:268 «ae5daf0a9710b517»",
+          "reconstruction/src/http-sse/http-sse.ts:327 «088f1535d85cec5e»",
+          "reconstruction/src/http-sse/http-sse.ts:328 «a18837b3e5c852e6»",
+          "reconstruction/src/http-sse/http-sse.ts:330 «fe63be42a59f5d32»",
+          "reconstruction/src/http-sse/http-sse.ts:331 «67a057ed230acadf»",
+          "reconstruction/src/http-sse/http-sse.ts:345 «d7201f6971d748a9»",
+          "reconstruction/src/http-sse/http-sse.ts:348 «dc49f84f0138a70c»",
+          "reconstruction/src/http-sse/http-sse.ts:349 «fe5b07f812cdfda3»",
+          "reconstruction/contracts/p4-display-close-flush.json"
+        ]
+      },
+      {
+        "id": "P4-DCF2-AC02",
+        "requirement": "切った後の状態（P4-DCF2-D-CUT）: (1) D-CUT=A: 切るのは今の close（http-sse.ts:258〜:261 の response.destroy()）のまま。期限で終えた客の書き込みの途中の 1 通は destroy で取り消され（callback は ECANCELED）、届かない（残存、AC04） (2) D-CUT=B: close の中で wire の客を response.end() で閉じる（旧の /events の客は destroy のまま）。end の後に同じ客へ write しない（close は heartbeat と保留の timer を先に止める、:259） (3) A・B とも、settleWire が戻った後に来た callback の error で、サーバーの process が落ちない（実験で未処理の例外 0 回、Q-DCF2-EXPERIMENT）。host の closeServer の順（flushWire → settleWire → close → closeAllConnections、host.ts:606〜:608）は変えない",
+        "evidenceRefs": [
+          "reconstruction/src/http-sse/http-sse.ts:258 «932fff4980f6c230»",
+          "reconstruction/src/http-sse/http-sse.ts:259 «2f21ef90938f67c1»",
+          "reconstruction/src/host/host.ts:606 «5a39ddf9bd9f31cd»",
+          "reconstruction/src/host/host.ts:607 «6f7a1c6714b9926d»",
+          "reconstruction/src/host/host.ts:608 «a8b1466c99e900fd»",
+          "reconstruction/contracts/p4-display-close-flush.json"
+        ]
+      },
+      {
+        "id": "P4-DCF2-AC03",
+        "requirement": "変えない所: (1) 期限の値・数え方・stopByMs（P4-DCF-AC03 の全部） (2) http-sse.ts の :417 より前の行（D-CUT=B の :260 の行の中を除く）と、writeWire・openWire・publishWire・flushWire・export の一覧 (3) host.ts の全部 (4) 既存の試験の期待（P4-DCF-T03 を含む）。P4-DCF-T03 (c) は変えずに通る（2 回目の drain の後の待ちの終わりが、時計を進めずに来る）。変える要が出たら止めて報告する（D-CUT=B の P4-DCF-T01 は allowedPaths に書いた範囲だけ） (5) 費用は P4-DCF2-RES-01 (6) check-contract で、ほかの契約の «» が全部 PASS する（D-CUT=B では :260 を引く 2 本を配送で付け直す）",
+        "evidenceRefs": [
+          "reconstruction/src/http-sse/http-sse.ts:22 «9c62c28002b73a89»",
+          "reconstruction/src/http-sse/http-sse.ts:24 «213b534838ef9531»",
+          "reconstruction/src/host/host.ts:32 «9e07670e4c97697f»",
+          "reconstruction/contracts/p4-display-close-flush.json",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-persona-walk-tools3.json"
+        ]
+      },
+      {
+        "id": "P4-DCF2-AC04",
+        "requirement": "原文の改訂（配送で統合担当が当てる。行を足さず、行の中で改める。各所の末尾に「（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）」を足す）: (1) p4-display-close-flush.json:231 の P4-DCF-AC02 (2) を AC01 (2)(3) の中身に、(5) の「最後の 1 通が届く」を「最後の 1 通の書き込みが終わってから切る（届くことは保証しない。起草の実験 Q-DCF2-EXPERIMENT で欠け 0）」に改め、D-UNBLOCKED=A なら (1) に AC01 (1) の広げた客を足す (2) p4-display-close-flush-tables.md:28 の S4 の行の「本契約の後」を「drain の処理が waiting を書き、その書き込みが終わるまで待ってから切る」に、§3 の 3.（:106）の終わりの条件を AC01 (2) に、§5 の 3.（:119）を下の (4) の残存の字に改める (3) p4-display-close-flush.json:307 の P4-DCF-T02 の behavior の末尾に「待ちが終わった時点で版 2 の書き込みが終わっていることも見る（P4-DCF2-T01）」を足す (4) 残存の列の字: p4-display-capacity.json:352 と p4-display-capacity-tables.md:122 の「停止の最後の snapshot が届かないのは、…だけ」の列、p4-display-shell.json:416 と p4-display-shell-tables.md:347 の「…には届かないことがある」の列で、「最後の write が true を返したまま受信の止まった客」を、D-UNBLOCKED=A なら「期限までに書き込みが終わらない客」に含めて消し、B なら「最後の write が true を返し、その書き込みが終わる前に切られた客（読み続けている客を含む）」に改める。「期限か既存の 5 秒の切断までに drain しない客」は「期限か既存の 5 秒の切断までに、drain と待ちの 1 通の書き込みの終わりが来ない客」に改める。D-CUT=A なら列の末尾に「（書き込みが終わった後の destroy で客まで届くかは、ブラウザで走らせていない）」を足す (5) 改めた JSON（P4-DISPLAY-CLOSE-FLUSH-001・B1・S0）の sha256 を取り直す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-close-flush.json",
+          "reconstruction/contracts/p4-display-close-flush-tables.md",
+          "reconstruction/contracts/p4-display-capacity.json",
+          "reconstruction/contracts/p4-display-capacity-tables.md",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-display-shell-tables.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-DCF2-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DCF2-AC01"
+        ],
+        "behavior": "受入条件（待ちが終わった時点で待ちの 1 通の書き込みが終わっている、AC01 (7)）。新しい試験を足さず、display-capacity-sse.test.ts の P4-DCF-T02 の it（:325〜:367）に照合を 1 つ足す。:353 で取っている seen.secondCallbackAtSettle（settleWire が戻った直後の、版 2 の write の callback の値）が \"ok\" であることを、:363 の受け取りの照合の後に、:361〜:362 の observed を message にして確かめる（例 expect(observed.secondCallbackAtSettle, JSON.stringify(observed)).toBe(\"ok\")）。:363 の期待 [1, 2] は残す。it の名前に P4-DCF2-T01 と P4-DCF2-AC01 を入れる。:330 のコメント（期待は変えない）を、secondCallbackAtSettle は照合に使い、ほかの値は落ちたときの参考と改める。今のコードでは、drain の時に版 2 の書き込みが終わっていない回だけ落ちる（2026-12-09 のゲートの回。実験の (1) で 1,000 回中 62 回の形）。直した後は毎回 ok になる見込み。期限（2,000ms）までに客が読み終えない負荷では落ちる（残存）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O11 の参照"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。http-sse.ts を引くほかの契約の «» が変わっていないこと（AC03 (6)）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "screen の dist（screen/host.test.ts が /display/main.js を読む）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/screen/host.test.ts reconstruction/test/display-wire/",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/host.test.ts・reconstruction/test/display-wire/",
+        "stage": "implementation",
+        "purpose": "触る所の試験（P4-DCF-T01〜T03 と P4-DCF2-T01）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（host の停止と表示の開け閉めを使うほかの試験。待つ客が増える D-UNBLOCKED=A で、偽の setTimeout の試験が期限の timer で止まらないこと）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/screen/ reconstruction/test/display-wire/ reconstruction/test/host/",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/・display-wire/・host/",
+        "stage": "implementation",
+        "purpose": "ServerResponse.prototype の spy と偽の timer を触るので順を変えて回す（AGENTS.md）。2026-12-09 に落ちたのは rec-shuffle"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: decisionBranches の 4 件を読む。作者の 1 本（P4-DCF2-D-FIX=A）は 2026-12-09 06:58 に確定。作者の分岐 2 本（P4-DCF2-D-CUT・P4-DCF2-D-UNBLOCKED）の裁定と、起草案 1 本（P4-DCF2-D-HOW）の統合担当の確定が baseOid の割当の前に要る。status が「裁定待ち」「起草案」の分岐が残っていれば作業せず止める",
+      "最小実装: 足す物は settleWireClients の中の「書き込みの終わりを待つ」1 つ（D-HOW=A なら空の write とその callback、1 つの客の待ちを 1 回だけ終える印）だけ。無いと、drain の後に write が true を返した 1 通の書き込みの途中で close の destroy が来て、その 1 通が取り消される（2026-12-09 のゲートの P4-DCF-T02）。ほかに helper・設定・抽象・定数を足さない",
+      "最小テスト: testMapping の 1 本（既存の it への照合 1 行の足し算）のほかに足さない。対応（受入条件 AC01 (7)）を 1 行で書く",
+      "コメント: settleWireClients の上の :418・:419 のコメントを、待ちの終わりが書き込みの終わりであることに改める。D-HOW=A なら、空の write の callback がそれより前の write の後に呼ばれることを 1 行で書く",
+      "«»: AC03 (2) の範囲だけを変える。check-contract の結果を付ける（FAIL が出たら引く契約と行を列挙する）",
+      "既存の試験の期待は P4-DCF-T02 の足し算（と D-CUT=B の P4-DCF-T01）のほかに変えない。変える要が出たら止めて報告する",
+      "残存として成果物に書く: 書き込みが終わった後の destroy でブラウザの画面まで届くかは走らせていない（D-CUT=A のとき）、Pi（Linux）と Node v26.12.1 以外では走らせていない、期限か既存の 5 秒の切断までに書き込みが終わらない客には届かない、待ちを終えた後に書いた分と待つ間につないだ客は待たない、D-UNBLOCKED=B なら blocked でない客の書き込みの途中の 1 通は待たない",
+      "旧築（src/）と test/fixtures と sequences.json と manifest を変えない",
+      "配送の手順（統合担当）: (1) AC04 の原文の改訂（行の中） (2) D-CUT=B なら :260 を引く p4-display-close-flush.json:222・:240 の «» の付け直し (3) 改めた JSON の sha256 の取り直し (4) check-contract の全 PASS"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-DCF2-CUT",
+        "owner": "user",
+        "blocks": [
+          "baseOid の割当",
+          "P4-DCF2-AC02",
+          "P4-DCF2-AC04 (4)"
+        ],
+        "resolveBy": "発注の前（作者の裁定。判断カードに問い・A/B・推奨を出す）",
+        "requiredEvidence": [
+          "P4-DCF2-D-CUT の作者の裁定（A＝destroy のまま、B＝end で閉じる）"
+        ]
+      },
+      {
+        "id": "Q-DCF2-UNBLOCKED",
+        "owner": "user",
+        "blocks": [
+          "baseOid の割当",
+          "P4-DCF2-AC01 (1)",
+          "P4-DCF2-AC04 (1)(4)"
+        ],
+        "resolveBy": "発注の前（作者の裁定。判断カードに問い・A/B・推奨を出す）",
+        "requiredEvidence": [
+          "P4-DCF2-D-UNBLOCKED の作者の裁定（A＝書き込みの途中の bytes がある客も待つ、B＝blocked の客だけ）"
+        ]
+      }
+    ]
+  }
+}
