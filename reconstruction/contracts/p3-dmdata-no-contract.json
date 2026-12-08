@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "5f3095d7e324384b93ee126181d6d8cbac9cb9dc",
-    "sha256": "d4d717ad1f6c5918cc7d1868a128a6803ad24a9ecf33b9b8b70acfb5915ad143",
+    "sha256": "ae5974694ba71905e89ac8cef49c41c8ad241092646d1d42f8e3003e3577e906",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -274,7 +274,7 @@
           "reconstruction/src/cli/cli.ts:304 «d912fd0446522ae7»",
           "reconstruction/src/cli/cli.ts:187 «871d0f713a2e5c77»",
           "reconstruction/src/cli/cli.ts:326 «98aa13ecc149fe49»",
-          "reconstruction/src/cli/cli.ts:354 «d8e81b8a43bac741»",
+          "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
           "reconstruction/src/terminal/output.ts:395 «d8d3a650b9e35ea3»",
           "reconstruction/src/terminal/format.ts:911 «1bb65f57e524c4f2»",
           "reconstruction/cli/watch.mjs:318 «7b4b0a91805fa29d»",

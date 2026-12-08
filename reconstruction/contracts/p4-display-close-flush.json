@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "a5a32d40196b65cdcfc6c5e9dbfe659e9aff72cc",
-    "sha256": "6c6308111c1245ac5438ad289245cb68d13f03c270b7674276c925a24c5c65df",
+    "sha256": "0e1b14b337c57194266ebca6321b289af4518c44dde46abf0789329472425721",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -312,7 +312,7 @@
         "referenceIds": [
           "P4-DCF-AC03"
         ],
-        "behavior": "契約境界（期限と drain の順）。T02 と同じ describe。偽の setTimeout・clearTimeout（setImmediate は本物）と recordWrites。単調の時計は reconstruction/test/uf-public/uf-detail-http.test.ts:160 の形で制御する（node:perf_hooks の performance の now を試験の変数 now に差し替え、偽の時計を進めるたびに now も同じだけ進める。http-sse は node:perf_hooks の performance を import するので〔http-sse.ts:6〕、偽の timer の toFake に performance を入れても効かない）。期限を作る側（試験の stopByMs）と http-sse が読む時計はどちらも now（controlled の書かずに false は display-capacity-sse.test.ts:37〜:40 の形、drain は :243 のように試験が emit する）。客 2 つをつなぐ。(e) controlled にする前（どの客も blocked でない）の settleWire() は時計を進めずに終わる。次に 1 つを controlled にして urgent で 2 回公開する（controlled の客は blocked で waiting を持つ）。(a) settleWire() は偽の時計の 1,999ms では終わらず 2,000ms で終わる（終わりは turns で見る）。終わった時に controlled の客は切れておらず、もう 1 つの客は公開の版を書かれている (b) 正の短い stopByMs（now + 500）では 499ms では終わらず 500ms で終わる (d) 過ぎた stopByMs（now - 1）では時計を進めずに終わる (c) controlled を外して drain を emit すると、期限の前に（時計を進めずに）終わり、終わる前に waiting の版が書かれている。偽の時計の合計は 5,000ms より前に収める（遅い客の timer が切らないように）。(d)(e) では偽の timer の数（vi.getTimerCount）が増えないことも見る（資源の数の確かめだけに使う）。host の stopBy の算術は試験にせず、実装の diff で読んで確かめる"
+        "behavior": "契約境界（期限と drain の順）。T02 と同じ describe。偽の setTimeout・clearTimeout（setImmediate は本物）と recordWrites。単調の時計は reconstruction/test/uf-public/uf-detail-http.test.ts:160 の形で制御する（node:perf_hooks の performance の now を試験の変数 now に差し替え、偽の時計を進めるたびに now も同じだけ進める。http-sse は node:perf_hooks の performance を import するので〔http-sse.ts:6〕、偽の timer の toFake に performance を入れても効かない）。期限を作る側（試験の stopByMs）と http-sse が読む時計はどちらも now（controlled の書かずに false は display-capacity-sse.test.ts:37〜:40 の形、drain は :284 のように試験が emit する）。客 2 つをつなぐ。(e) controlled にする前（どの客も blocked でない）の settleWire() は時計を進めずに終わる。次に 1 つを controlled にして urgent で 2 回公開する（controlled の客は blocked で waiting を持つ）。(a) settleWire() は偽の時計の 1,999ms では終わらず 2,000ms で終わる（終わりは turns で見る）。終わった時に controlled の客は切れておらず、もう 1 つの客は公開の版を書かれている (b) 正の短い stopByMs（now + 500）では 499ms では終わらず 500ms で終わる (d) 過ぎた stopByMs（now - 1）では時計を進めずに終わる (c) controlled を外して drain を emit すると、期限の前に（時計を進めずに）終わり、終わる前に waiting の版が書かれている。偽の時計の合計は 5,000ms より前に収める（遅い客の timer が切らないように）。(d)(e) では偽の timer の数（vi.getTimerCount）が増えないことも見る（資源の数の確かめだけに使う）。host の stopBy の算術は試験にせず、実装の diff で読んで確かめる"
       }
     ],
     "requiredCommands": [

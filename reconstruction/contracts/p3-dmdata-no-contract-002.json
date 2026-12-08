@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "b53ddb49681b5eab7da6207a412ae12ca8c4a44c7b2c36e8ba22a4bb7e5929dd",
+    "sha256": "98993ddea846cfc39a43a27260afb2086bc640dae665313b67f519324760a371",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -332,11 +332,11 @@
       },
       {
         "id": "P3-NC2-AC04",
-        "requirement": "cli.ts の渡し方（P3-NC2-D-HOW=A・P3-NC2-D-LIMIT=A）: (1) contractedClassifications（:187）は 2 つ目の引数に signal?: AbortSignal を受け、:188 の exchange の 4 つ目の引数に渡す（:187・:188 の行の中身だけ）。起動と init の呼び出し（:345・:230）は signal を渡さず今のまま。戻りの形と読み方（:189〜:198、P3-NC-AC02 (7)・P3-DC3-AC01 (1)）は変えない (2) :354 の startP2Host の config の { dmdata: … } の object（replayWsFor が null のときの側）に contracts: contractedClassifications を並べる（:354 の行の中身だけ）。FLEQ_WS_URL の起動（replayWsFor の側）には渡さない。host は contracts を呼ぶとき config.dmdata.apiKey を渡すので、cli.ts の closure に鍵を持たせない (3) 読み直した一覧の connectionLimit は host で読まない。上限は起動の 1 回の値のまま（P3-DC3-AC01 (6)）",
+        "requirement": "cli.ts の渡し方（P3-NC2-D-HOW=A・P3-NC2-D-LIMIT=A）: (1) contractedClassifications（:187）は 2 つ目の引数に signal?: AbortSignal を受け、:188 の exchange の 4 つ目の引数に渡す（:187・:188 の行の中身だけ）。init の呼び出し（:230）は signal を渡さず今のまま。起動の呼び出し（:345）は停止の要求の signal を渡す（P3-CLI-START-STOP-001）。戻りの形と読み方（:189〜:198、P3-NC-AC02 (7)・P3-DC3-AC01 (1)）は変えない (2) :354 の startP2Host の config の { dmdata: … } の object（replayWsFor が null のときの側）に contracts: contractedClassifications を並べる（:354 の行の中身だけ）。FLEQ_WS_URL の起動（replayWsFor の側）には渡さない。host は contracts を呼ぶとき config.dmdata.apiKey を渡すので、cli.ts の closure に鍵を持たせない (3) 読み直した一覧の connectionLimit は host で読まない。上限は起動の 1 回の値のまま（P3-DC3-AC01 (6)）",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts:187 «871d0f713a2e5c77»",
           "reconstruction/src/cli/cli.ts:349 «a066127ecdd45796»",
-          "reconstruction/src/cli/cli.ts:354 «d8e81b8a43bac741»",
+          "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
           "reconstruction/contracts/p3-dmdata-connect-003.json:311 «d7cbb44810526e23»"
         ]
       },
@@ -358,7 +358,7 @@
           "reconstruction/src/host/host.ts:43 «252089db2564f08b»",
           "reconstruction/src/cli/cli.ts:187 «871d0f713a2e5c77»",
           "reconstruction/src/cli/cli.ts:341 «15fb3ac46c87f48f»",
-          "reconstruction/src/cli/cli.ts:354 «d8e81b8a43bac741»",
+          "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
           "reconstruction/src/terminal/output.ts:367 «c9ec43f6555aad97»",
           "reconstruction/src/terminal/output.ts:395 «d8d3a650b9e35ea3»",
           "reconstruction/src/terminal/output.ts:397 «afcf148c92294947»",

@@ -327,9 +327,9 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
   let stopping: ReturnType<Host["stop"]> | null = null;
   let wake: () => void = () => {};
   const asked = new Promise<void>((resolve) => { wake = resolve; });
-  let requested = false;
+  let requested = false; const stopRequest = new AbortController(); // P3-CSTOP-AC03 (1): 終了の要求を起動の GET /contract と host（{ dmdata } の起動だけ）へ届ける
   const onSignal = () => {
-    requested = true;
+    requested = true; stopRequest.abort();
     if (host != null) stopping ??= host.stop();
     repl?.close();
     wake();
@@ -342,7 +342,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
       // 端末の startup には外す前の区分を渡したまま（外した区分は最初の確立の未契約の行で出る、P3-NC-D-SKIP-NOTICE）。
       let subscribed = resolved.classifications; let connectionLimit: number | null = null; // P3-DC3-AC01 (2): 起動の 1 回だけ読み、繋ぎ直しでは読み直さない
       if (!process.env.FLEQ_WS_URL) {
-        const contracted = await contractedClassifications(apiKey.value);
+        const contracted = await contractedClassifications(apiKey.value, stopRequest.signal);
         if (requested) return 0; // AC02 (5): 一覧を待つ間の終了の要求では host を起こさない
         if (contracted == null) { terminal.line("契約状況の確認に失敗しました"); terminal.line("指定された区分のまま接続を試みます"); }
         else {
@@ -351,7 +351,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
         }
       }
       host = await startP2Host({
-        ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) }, contracts: contractedClassifications }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
+        ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) }, contracts: contractedClassifications, stopRequest: stopRequest.signal }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
         stateDirectory: paths.state, diagnosticDirectory: paths.diag,
         displayPort: resolved.display ? resolved.port : null, notificationGate: createNotificationGate(notification, clock),
         clock, observe: null, terminal: terminal.sink,
