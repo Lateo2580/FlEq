@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "7d75faf2caeabd7db01919575c2bee70cfc981f8a2b5c3f4371ce703c2c77d30",
+    "sha256": "b6dbb5d63641bbd33287052c8ef3f279acaa39e429fcd920d14a692eda58780e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -17,7 +17,7 @@
         "provisional": "C",
         "status": "裁定済み（2026-12-08 07:53、作者）。推奨は作者に聞く前に B から C に替えた（Q-TLO-OVER-EXISTS の気象庁の資料で over の意味が「～程度以上」と分かったため）",
         "ruling": "作者裁定C（2026-12-08 07:53、ご主人が AskUserQuestion で「C 「1程度以上」 (推奨)」を選んだ）。To が over なら「<From>程度以上」（「長周期階級 1程度以上」「階級1程度以上」）",
-        "reason": "一意に出る字が無い。(1) 予測震度の To=over は端末で「5弱程度以上」と出し、2026-12-07 07:06 の作者の返事（over-text の問い 1 は B）で端末と通知は「程度以上」のまま残すと決まったが、長周期は問い 3 が未決（判断カード 2026-12-07-以上の書き方の下調べ.md）。(2) 「程度」は予測震度の ForecastInt の description（震度5弱程度以上）から来る字で、ForecastLgInt に同じ description があるかを repo の資料で確かめていない。(3) 長周期階級の To に over が来うるか自体を、気象庁の資料でまだ確かめていない（repo の fixture に To=over は 0 件、VXSE62 の MaxLgInt は 0〜4）。(4) 地震の行の長周期の札の over・0・不明の札は P4 の C0-Q6（p4-uq-quake-rows-002.json:309）で未決。B を推奨にしたのは、over が出ても「〜over」と英字が利用者に出ないことと、「程度」を足さず電文の値の意味を変えないため（留意事項 §3）。(3) が「来ない」と分かれば、本契約は何も変えずに閉じられる"
+        "reason": "一意に出る字が無かった。(1) 予測震度の To=over は端末で「5弱程度以上」と出し、2026-12-07 07:06 の作者の返事（over-text の問い 1 は B）で端末と通知は「程度以上」のまま残すと決まったが、長周期は問い 3 が未決（判断カード 2026-12-07-以上の書き方の下調べ.md）。(2) 「程度以上」は長周期階級の電文そのものの定義の字。気象庁の地震火山関連解説資料（令和 8 年 11 月版、jishin-kazan-kaisetsu-20261118.txt）は ForecastLgInt について「通常、２つの子要素の内容には同じ値を記載する。ただし、「～程度以上」の表現を用いる場合については、To 要素の内容は「over」と記載する」（:4546〜:4547）、To の over の意味を「over:～程度以上」（:4575・:4839）と書き、事例に From 3・To over を「最大予測長周期地震動階級が階級 3 程度以上の場合（「程度以上」の表現）」（:4580〜:4583・:4844〜:4847）と示す。(3) 長周期階級の To は over を取りうる（To の値は「“0”/“1”/“2”/“3”/“4”/“over”/“不明”」、:4568・:4832。From の値に over は無い、:4553・:4817）。出るのは「緊急地震速報（警報）」「緊急地震速報（地震動予報）」だけで、震源の深さが 150km より深く推定された場合を除く（:4548〜:4549・:4812〜:4813）。repo の fixture に To=over は 0 件（VXSE62 の MaxLgInt は 0〜4）。(4) 地震の行の長周期の札の over・0・不明の札は P4 の C0-Q6（p4-uq-quake-rows-002.json:309）で未決（本契約は端末だけ）。r0 で B を推奨にしたのは「程度」を足さず電文の値の意味を変えないため（留意事項 §3）で、(2) で「程度以上」が電文の定義の字と分かったので、作者に聞く前に推奨を C に替えた。B・C のどちらでも「〜over」の英字は利用者に出ない"
       }
     ],
     "questionResolutions": [
@@ -28,7 +28,7 @@
         "closed": "今のコードは To の字を nfkc して「〜」でつなぐだけ（format.ts:579〜:584）。To が over の報の端末は要点の行「震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 1〜over」、表の行「階級1〜over」と出す（実走）。予測震度側の forecastLabel（:573〜:578）だけ over を「程度以上」にする。呼び手は lgLabel の 2 か所（最大の階級 :670、区域ごと :702）。To=over の長周期の fixture は repo に無い（試験は fixture の ForecastLgInt を文字置換して作る）",
         "remaining": "なし"
       },
-      {"id": "Q-TLO-OVER-EXISTS", "status": "closed", "source": "統合担当が 2026-12-08 07:4x に気象庁の地震火山関連解説資料（令和 8 年 11 月版、~/research/fleq-jma-premises/sources/ash-warning-2026/manual/jishin-kazan-kaisetsu-20261118.txt）を読んだ。:4544〜:4591（ForecastLgInt 最大予測長周期地震動階級）と :4810〜:4862（区域ごとの ForecastLgInt）", "closed": "長周期階級の To は値に over を取りうる（:4568・:4832「値：“0”/“1”/“2”/“3”/“4”/“over”/“不明”」）。意味は「over:～程度以上」（:4575・:4839）で、:4546〜:4547 は「「～程度以上」の表現を用いる場合については、To 要素の内容は「over」と記載する」と書く。出るのは緊急地震速報（警報）と緊急地震速報（地震動予報）だけ（:4548〜:4549・:4812〜:4813、震源の深さが 150km より深い推定の場合を除く）。reason の (2)（ForecastLgInt に「程度」の字があるか）と (3)（over が来うるか）はどちらも埋まり、本契約は閉じずに進める。P3-TLO-D-OVER-TEXT は作者裁定 C（2026-12-08 07:53）", "remaining": "reason の (2)(3) の字を r1 でこの結果に改める"}
+      {"id": "Q-TLO-OVER-EXISTS", "status": "closed", "source": "統合担当が 2026-12-08 07:4x に気象庁の地震火山関連解説資料（令和 8 年 11 月版、~/research/fleq-jma-premises/sources/ash-warning-2026/manual/jishin-kazan-kaisetsu-20261118.txt）を読んだ。:4544〜:4591（ForecastLgInt 最大予測長周期地震動階級）と :4810〜:4862（区域ごとの ForecastLgInt）", "closed": "長周期階級の To は値に over を取りうる（:4568・:4832「値：“0”/“1”/“2”/“3”/“4”/“over”/“不明”」）。意味は「over:～程度以上」（:4575・:4839）で、:4546〜:4547 は「「～程度以上」の表現を用いる場合については、To 要素の内容は「over」と記載する」と書く。出るのは緊急地震速報（警報）と緊急地震速報（地震動予報）だけ（:4548〜:4549・:4812〜:4813、震源の深さが 150km より深い推定の場合を除く）。reason の (2)（ForecastLgInt に「程度」の字があるか）と (3)（over が来うるか）はどちらも埋まり、本契約は閉じずに進める。P3-TLO-D-OVER-TEXT は作者裁定 C（2026-12-08 07:53）", "remaining": "なし（reason の (2)(3) は r1 でこの結果に改めた）"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -38,13 +38,14 @@
   "contract": {
     "contractId": "P3-TERMINAL-LG-OVER-001",
     "mode": "implementation",
-    "objective": "長周期地震動階級の To が over の報で、新築の端末が電文の字 over をそのまま「1〜over」と出す（format.ts の lgLabel）のを、作者が決めた字に直す。字は P3-TLO-D-OVER-TEXT（作者の裁定待ち。候補 A 今のまま・B「1以上」・C「1程度以上」、推奨 B）。裁定が A なら本契約は何も変えずに閉じる。B か C なら lgLabel の中だけで直す（呼び手の :670・:702 は変えない）。通知（長周期の字を出さない）・chrome-eew・ディスプレイ・旧築は触らない",
+    "objective": "長周期地震動階級の To が over の報で、新築の端末が電文の字 over をそのまま「1〜over」と出す（format.ts の lgLabel）のを、P3-TLO-D-OVER-TEXT の作者裁定 C（2026-12-08）の「<From>程度以上」に直す（「長周期階級 1程度以上」「階級1程度以上」）。lgLabel の中だけで直す（呼び手の :670・:702 は変えない）。通知（長周期の字を出さない）・chrome-eew・ディスプレイ・旧築は触らない",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
       "reconstruction/contracts/p3-terminal-lg-over.json",
       "reconstruction/src/terminal/format.ts",
+      "reconstruction/src/terminal/color.ts",
       "reconstruction/test/terminal/eew.test.ts",
       "reconstruction/test/terminal/terminal-fixture.ts"
     ],
@@ -101,20 +102,27 @@
       "予測震度の over の字（forecastLabel、「5弱程度以上」。作者の 2026-12-07 07:06 の返事で今のまま）",
       "通知（eew.ts:677-678、長周期は出ない）・chrome-eew・ディスプレイの札（C0-Q6）・旧築（src/）",
       "From が無く To だけ over の予測震度（下調べの問い 2）",
-      "長周期階級の To に over が来うるかの確かめ（気象庁の資料。本契約の裁定の前に作者側で確かめる）",
-      "spec の改訂（cli-terminal-output.md に To=over の長周期の字は 0 件。字が決まったら配送で 1 行足すかを統合担当が決める）"
+      "長周期階級の字の色（lgRole は LG_ROLES の 0〜4 の字ちょうどだけを引くので、「1程度以上」は今の「1〜over」「1〜2」と同じく役目なし。予測震度の intensityRole は先頭の段で「5弱程度以上」に色を付ける。揃えるかは本契約で決めない）",
+      "spec の改訂（cli-terminal-output.md に To=over の長周期の字は 0 件。字は裁定 C で決まった。配送で 1 行足すかを統合担当が決める）"
     ],
     "acceptanceChecks": [
       {
         "id": "P3-TLO-AC01",
-        "requirement": "P3-TLO-D-OVER-TEXT が B か C のとき、lgLabel は To が over（nfkc の後に小文字で比べる）なら範囲の「〜over」を作らず、B は「<From>以上」、C は「<From>程度以上」を返す。To が無い・To が From と同じ・To が数の範囲のときは今のまま（「1」「1〜2」）。要点の行（:670）と区域の表（:702）は同じ関数なので両方が変わる。覚えの比べ（前の報の lg との矢印）は字のまま比べる。A なら何も変えず、本契約は閉じる",
+        "requirement": "P3-TLO-D-OVER-TEXT の作者裁定 C。lgLabel（:579〜:584）は To の字を nfkc した後に「over」と一致する（forecastLabel の :577 と同じ比べ。大文字・小文字は畳まない。資料の To の値は小文字の“over”だけ）とき、範囲の「〜over」を作らず「<From>程度以上」を返す。From は nfkc した電文の字のまま前に置く（資料の事例 From 3・To over は「階級 3 程度以上」、From の値は 0〜4・不明）。字の並びは予測震度の「5弱程度以上」（:577、値と「程度以上」の間に空白を入れない）に揃え、要点の行は「長周期階級 」の後に続けて「長周期階級 1程度以上」（:675）、区域の表は「階級1程度以上」（:704）。To が無い・To が From と同じ・To が数の範囲のときは今のまま（「1」「1〜2」）。要点の行（:670）と区域の表（:702）は同じ関数なので両方が変わる。続報の矢印は覚えの lg（:715、shownLg を字のまま持つ）と字で比べる（:634）ので、前の報が「1」なら「長周期階級 1 →  1程度以上」と出る。From が 0・不明で To が over の報も同じ規則で「0程度以上」「不明程度以上」を作り、分岐を足さない（forecastLabel と同じ）。0 の報を出さない比べ（:673・:704 の === \"0\"）は「0程度以上」に当たらず出す（今の「0〜over」も出している）。色の役目（lgRole :321、LG_ROLES は color.ts:50 の 0〜4 の字ちょうど）は変えず、「<From>程度以上」は今の「1〜over」と同じく役目なし",
         "evidenceRefs": [
           "reconstruction/src/terminal/format.ts:579 «12ab2da75b1bf61e»",
           "reconstruction/src/terminal/format.ts:582 «3c2a646922bae082»",
           "reconstruction/src/terminal/format.ts:583 «46289133da1c8837»",
           "reconstruction/src/terminal/format.ts:577 «a4213041f2398508»",
           "reconstruction/src/terminal/format.ts:670 «02992fc1f98999eb»",
-          "reconstruction/src/terminal/format.ts:702 «37127c8817bb9b06»"
+          "reconstruction/src/terminal/format.ts:702 «37127c8817bb9b06»",
+          "reconstruction/src/terminal/format.ts:673 «975da2638932f29e»",
+          "reconstruction/src/terminal/format.ts:675 «743522ed8de98faf»",
+          "reconstruction/src/terminal/format.ts:704 «e9db244ecf70abf6»",
+          "reconstruction/src/terminal/format.ts:634 «da3373297e8ceff2»",
+          "reconstruction/src/terminal/format.ts:715 «859c980624814bfe»",
+          "reconstruction/src/terminal/format.ts:321 «ec09b0e7be5847cd»",
+          "reconstruction/src/terminal/color.ts:50 «edcd1ee861a49b3e»"
         ]
       }
     ],
@@ -125,7 +133,7 @@
         "referenceIds": [
           "P3-TLO-AC01"
         ],
-        "behavior": "受入条件（AC01）。eew.test.ts の末尾に describe を 1 つ足す。37_01_01_240613_VXSE43 の ForecastLgInt（From 1・To 1）を From 1・To over に文字置換した報を terminal(80, 3) に通し、要点の行が「震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 <裁定の字>」、表の最初の区域の行が「階級<裁定の字>」を含み、「over」の字がどの行にも無いこと（B なら裁定の字は「1以上」）。今のコード（272c6374）では「1〜over」が出て落ちる（起草の写しで確かめた）。裁定が A のときは本試験を足さない"
+        "behavior": "受入条件（AC01）。eew.test.ts の末尾に describe を 1 つ足す。37_01_01_240613_VXSE43 の ForecastLgInt（From 1・To 1 の 2 か所。ほかの 8 か所は From 0・To 0）を From 1・To over に文字置換した報（eew.test.ts:159 と同じ置換の形）を terminal(80, 3) に通し、plain の行に要点の行「  震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 1程度以上」があり、区域の表の大分県中部の行が「階級1程度以上」で終わり、「over」の字がどの行にも無いこと。今のコード（272c6374）では「1〜over」が出て落ちる（起草の写しで確かめた）。r1 の起草で lgLabel の :583 だけを C の字に替えた写しを通し、要点の行と「  4           大分県中部    23:15:04      階級1程度以上」が出ることを確かめた（写しと試験の file は確かめた後に消した）"
       }
     ],
     "requiredCommands": [
