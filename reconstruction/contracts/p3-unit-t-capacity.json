@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c471025434a1e8dc85798b3736aab5c29dcd78d4",
-    "sha256": "43677196ca2f771d3ddd2c31fe5e0dd7ce861f75c9e5722cf48ddd6b67ed05db",
+    "sha256": "e19babed509d4dc6e039442338a91609bcf85f1afc141e0eb1c8e15418107271",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
@@ -74,7 +74,7 @@
         "status": "closed",
         "source": "起草（c4710254 のコードを読んだ。実走は Q-UTC-PROBE の (vi) の step の欄だけ）",
         "closed": "画面に出ている通常の運用の観測だけで観測点が上限を越える報の行き先: (1) unit: fit が null を返し（reconstruction/src/units/tsunami/tsunami-unit.ts:285 «80f0a277dd7b0ab4»）、adopt は refuse を呼ぶ（reconstruction/src/units/tsunami/tsunami-unit.ts:661 «cc1e1a8b4d6def00»）。観測は記録に印を付けない（印は予報だけ、reconstruction/src/units/tsunami/tsunami-unit.ts:697 «3576a6f5b3d217fa»）。【処理できていません】の通知は emergency が真で段が warning か critical のときだけで（reconstruction/src/units/tsunami/tsunami-unit.ts:720 «255c31f8e0275a9d»）、観測の adopt は emergency を false で渡す（reconstruction/src/units/tsunami/tsunami-unit.ts:598 «fdfae3ba03fac6aa»）。step の intents は新しく足した intent だけで（reconstruction/src/units/tsunami/tsunami-unit.ts:751 «17535cc08caa434b»）、観測の拒否で新しく入るのは、同じ subject のまだ出ていない desktop の通知の title に【HH:MM 発表】を付けた置き換え（id と期限は同じ、reconstruction/src/units/tsunami/tsunami-unit.ts:733 «9d658001e2514672»）だけで、それも書き換えた後の pending の件数と byte（予約込み）・世代の byte がそれぞれの上限の内のときだけ（件数は増えないので上限ちょうどでも付く、reconstruction/src/units/tsunami/tsunami-unit.ts:713 «2b8484daec68d724»・reconstruction/src/units/tsunami/tsunami-unit.ts:712 «1db2db80218738d4»・reconstruction/src/units/tsunami/tsunami-unit.ts:737 «d864694d4d0615a2»）。step の実走（3,072 の上限ちょうど）: decision capacityExceeded、intents 0、outcomes 0、displayChanges 0、diagnostics [capacityRejected]、confirmationEvidence [capacityExceeded] (2) 通知: 通知は unit の state の pending の intent から選ぶ（reconstruction/src/notification-delivery/notification-delivery.ts:39 «bd20b2404b14eb29»）ので、新しい通知は出ない (3) 端末: 採った報だけを出す（reconstruction/src/terminal/material.ts:381 «2be327932f009c34»・reconstruction/src/terminal/material.ts:382 «a02ebdf86710ff20»）ので 0 行 (4) chrome-eew: capacityExceeded の負の証拠は切断の境界によらず unit・運用区分の whole に入り（reconstruction/src/runtime/shared-runtime.ts:82 «986fa3810bb532cb»）、「[通常] 津波: 処理できていない報がある（容量超過）」の 1 行が出る（reconstruction/src/display/chrome-eew/pure.ts:181 «4948fd0d640f0d5f»・reconstruction/src/display/chrome-eew/pure.ts:183 «4dab6ee5729e6036»）。件数と時刻は出ない。行が消えるのは取り直しの coverageVerified の後（reconstruction/src/runtime/shared-runtime.ts:119 «a83adc3f1c9321ba»） (5) H39 の取りこぼしの件数: 診断 capacityRejected は U-T の losses の行に数えられ（reconstruction/src/runtime/owner-runtime.ts:244 «ec85244caff8f717»・reconstruction/src/checkpoint/checkpoint.ts:647 «156099b199fbb729»）保存される。新しい画面へ送る wire では missed に入る（reconstruction/src/view-projector/display-wire.ts:952 «8700dc2205b41c21»）が、display/screen の src に losses・missed を読むコードは無い（grep 0 件） (6) 新しい画面（display/screen）: カードの登録が 0 本で地図も空なので、観測の高さを描かない（reconstruction/src/display/screen/cards.ts:5 «7d833957d2a56b5c»・reconstruction/src/display/screen/frame.ts:130 «26934966bfc0062f»）。wire の区域ごとの観測の最大の高さ（reconstruction/src/view-projector/display-wire.ts:385 «d99c8adf66f5c472»・reconstruction/src/view-projector/display-wire.ts:399 «abe99f25d0c1129d»）は displayChanges が無いので前の版のまま",
-        "remaining": "別の契約の名前は未定（起草のときに決める）。K12 の本体（上限 3,072）はこの裁定で変わらない。別の契約が配送されるまでは今の動き（通知なし、chrome-eew の 1 行）が続く"
+        "remaining": "別の契約は P3-UNIT-T-OVER-NOTICE-001（reconstruction/contracts/p3-unit-t-over-notice.json、2026-12-09 に r0 を起草。通知の段・音・続いたときの扱いは作者の分岐）。K12 の本体（上限 3,072）はこの裁定で変わらない。別の契約が配送されるまでは今の動き（通知なし、chrome-eew の 1 行）が続く"
       },
       {
         "id": "Q-UTC-ANCHORS",
@@ -216,7 +216,7 @@
     ],
     "outOfScope": [
       "退去の順・候補・訓練と試験の扱い・拒否の扱い（P3-C5-CAPACITY と P3-CURRENCY-COVERAGE-001 のまま、P3-UTC-AC05）",
-      "上限で断った観測の報の知らせ方（P3-UTC-D-OVER-NOTICE=B で裁定済み。通知を足す別の契約を起こす。名前は未定）",
+      "上限で断った観測の報の知らせ方（P3-UTC-D-OVER-NOTICE=B で裁定済み。通知を足す別の契約 P3-UNIT-T-OVER-NOTICE-001〔p3-unit-t-over-notice.json〕を起こす）",
       "世代の byte の上限、予報 512・観測 512 の件数、保存の版",
       "一報の 1 つの Item に多くの観測点がある報の parse の時間（Q-UTC-PARSE、P3-UTC-D-SCOPE=A）",
       "端末の材料の観測点の上限（material.ts の STATION_LIMIT 1,024 は一報あたりで、unit の合計とは別。reconstruction/src/terminal/material.ts:13 «873d9bec9537fb51»）",
