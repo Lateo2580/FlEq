@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "03a27e34739c65bd904a05c5eb5e894e5fb4a88b",
-    "sha256": "46184a5ba5b81e172a0ec9e399ab0745f5bc53f0e03d922105a60516042dfade",
+    "sha256": "d5167f37d7ed0160979f71ead72e741bb30c9d9ee33d560fc49a16cf7d525618",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -54,7 +54,7 @@
         "id": "Q-UW5-REFS",
         "status": "closed",
         "source": "起草（2026-12-10、03a27e34 の木。reconstruction/contracts の *.json と docs/specs を grep、reconstruction/test を grep）",
-        "closed": "(1) 実装で中身が変わる行は repl.ts の :44・:55 の 2 行。これを «» で引く他の契約は 3 契約の 6 本: p4-user-words.json の :448（repl.ts:44 «6aa945dc30b9993e»）・:460（repl.ts:55 «18b95f7855841d66»）、p4-user-words-003.json の :147（repl.ts:44）・:148 と :162（どちらも repl.ts:55）、p4-user-words-004.json の :147（repl.ts:44）。本契約の AC01 も repl.ts:44・:55 を 1 本ずつ引くので、実装の後は計 8 本が落ちる（AC03 (1)） (2) 2 つの字の写し（src の外）: p3-cli-repl.json:1340（P3-CLI-AC25 の (3) の status の詳細の字）、p4-user-words.json の :71（P4-UW-D-PRIOR-CONN の選択肢 C）・:114（P4-UW-D-SOCKETID-WORD の選択肢 A）・:429（P4-UW-AC04 の表の C7・C21）、p4-user-words-004.json の :130（outOfScope の repl.ts:44 の項）・:274（artifactRequirements の残存の項）。この 7 か所と repl.ts:44・:55 が、木の全体（git grep -e \"dmdata.jp に繋ぎ直す\" -e \"dmdata.jp との接続の状態\"。README・docs・reconstruction/test を含む）の全部。扱いは AC03 (3) (3) 試験の写し: reconstruction/test を「dmdata.jp に繋ぎ直す」「dmdata.jp との接続の状態」で grep して 0 件、help・commands の出力を見る試験（repl.test.ts の T16 (f)）は [値] の字だけを見る。help の字を写す試験は 0 本で、既存の期待を変える試験は 0 本。REPL の一覧は repl-terminal.ts の 5 入口も並べるが、そこに dmdata の字は 0 件、retry は HIDDEN（repl.ts:63、? と exit だけ）に入らない (4) 行を足さない理由: repl.ts の :44・:55 より後ろを引く «» が多い（P4-USER-WORDS-004 の Q-UW4-REFS (3) と同じ事情）。repl.test.ts を引く «» は :62・:64・:67・:72・:182・:235（235 は 2 本）で、docs/specs/reconstruction-p0-contracts.md は repl.test.ts の :232・:313・:349・:373・:414 を地の文で引く。T01 を file の末尾（:536 の後）に足せば、どの行もずれない (5) 改める原文の行を «» で引く契約: p3-cli-repl.json:1340・p4-user-words.json:429・p4-user-words-004.json の :130・:274 を引く «» は 0 本（git grep、配送の前に確かめ直す）",
+        "closed": "(1) 実装で中身が変わる行は repl.ts の :44・:55 の 2 行。これを «» で引く他の契約は 3 契約の 6 本: p4-user-words.json の :448（repl.ts:44 «6aa945dc30b9993e»）・:460（repl.ts:55 «18b95f7855841d66»）、p4-user-words-003.json の :147（repl.ts:44）・:148 と :162（どちらも repl.ts:55）、p4-user-words-004.json の :147（repl.ts:44）。本契約の AC01 も repl.ts:44・:55 を 1 本ずつ引くので、実装の後は計 8 本が落ちる（AC03 (1)） (2) 2 つの字の写し（src の外）: p3-cli-repl.json:1340（P3-CLI-AC25 の (3) の status の詳細の字）、p4-user-words.json の :71（P4-UW-D-PRIOR-CONN の選択肢 C）・:114（P4-UW-D-SOCKETID-WORD の選択肢 A）・:429（P4-UW-AC04 の表の C7・C21）、p4-user-words-004.json の :130（outOfScope の repl.ts:44 の項）・:274（artifactRequirements の残存の項）。この 7 か所と repl.ts:44・:55 が、木の全体（git grep -e \"dmdata.jp に繋ぎ直す\" -e \"dmdata.jp との接続の状態\"。README・docs・reconstruction/test を含む）の全部。扱いは AC03 (3) (3) 試験の写し: reconstruction/test を「dmdata.jp に繋ぎ直す」「dmdata.jp との接続の状態」で grep して 0 件、help・commands の出力を見る試験（repl.test.ts の T16 (f)）は [値] の字だけを見る。help の字を写す試験は 0 本で、既存の期待を変える試験は 0 本。REPL の一覧は repl-terminal.ts の 5 入口も並べるが、そこに dmdata の字は 0 件、retry は HIDDEN（repl.ts:63、? と exit だけ）に入らない (4) 行を足さない理由: repl.ts の :44・:55 より後ろを引く «» が多い（P4-USER-WORDS-004 の Q-UW4-REFS (3) と同じ事情）。repl.test.ts を引く «» は :62・:64・:67・:72・:182・:235（235 は 2 本）で、docs/specs/reconstruction-p0-contracts.md は repl.test.ts の :232・:313・:349・:373・:414 を地の文で引く。T01 を file の末尾（:536 の後）に足せば、どの行もずれない (5) 改める原文の行を «» で引く契約: p3-cli-repl.json:1340・p4-user-words.json:429・p4-user-words-004.json の :130・:274 と、«» を付け直す 6 行（p4-user-words.json の :448・:460、003 の :147・:148・:162、004 の :147）を引く «» は 0 本（rg、配送の前に確かめ直す）",
         "remaining": "AC03 の付け直しと原文の改訂"
       }
     ],
@@ -73,6 +73,7 @@
       "AGENTS.md",
       "reconstruction/contracts/p4-user-words-005.json",
       "reconstruction/contracts/p4-user-words.json",
+      "reconstruction/contracts/p4-user-words-003.json",
       "reconstruction/contracts/p4-user-words-004.json",
       "reconstruction/contracts/p3-cli-repl.json",
       "reconstruction/src/cli/repl.ts",
@@ -170,7 +171,7 @@
       },
       {
         "id": "P4-UW5-AC03",
-        "requirement": "配送（統合担当、配送の commit で当てる。どの file も行を足さない）: (1) 実装の後に落ちる «» は、中身の変わる repl.ts:44・:55 を引く 8 本: 他の契約の p4-user-words.json の :448（:44）・:460（:55）、p4-user-words-003.json の :147（:44）・:148（:55）・:162（:55）、p4-user-words-004.json の :147（:44）の 6 本と、本契約の AC01 の repl.ts:44・:55 の 2 本。check-contract は契約ごとに最初の assert で catch に移るので、FAIL の行は 4 契約（p4-user-words・003・004・本契約）の 4 行が正しい見え方。落ちる «» がこの 8 本だけなのは、各行の «» を自分で計算して確かめる。ほかの契約が落ちたら止めて報告する (2) この 8 本は行の中身が変わるので、reanchor-target.py（行の番号を付け直す道具で、中身の変わった行の «» は直せない）でなく手で、新しい行の中身の «»（行を trim した sha256 の先頭 16 桁）に替える。行の番号は :44・:55 のまま (3) 原文の改訂（行の中の書き換えと書き足し）: (a) p3-cli-repl.json:1340（P3-CLI-AC25 の (3) の status の詳細の字。生きた条文）の『dmdata.jp との接続の状態、…』の「dmdata.jp との」を消し、『接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。』にする（この行に「dmdata.jp」は 1 回だけ現れる。P4-UW-AC09 と同じく、生きた条文は新しい字に替える）。理由: help status の詳細を決めている条文はここで、替えないと条文と実装が食い違う (b) p4-user-words.json:429（P4-UW-AC04 の表）の C7 の「意味の動き: イ（WebSocket を言い換え、SocketID を T4 と同じ socketId の字に揃えるだけ）」の直後に「【「dmdata.jp との」は P4-USER-WORDS-005 で外した】」を、C21 の「意味の動き: イ（WebSocket を言い換えるだけ）」の直後に「【description は P4-USER-WORDS-005 で「接続を繋ぎ直す」にした】」を足す（どちらもこの行に 1 回だけ現れる。C8 の項の【偽の dmdata の起動の見出しは P4-USER-WORDS-004 で分けた】と同じ形） (c) p4-user-words-004.json の :130（outOfScope の repl.ts:44 の項）の末尾（「この字のまま出る」の後）に「【P4-USER-WORDS-005 で「dmdata.jp との」を外した】」を、:274（artifactRequirements の残存の項）の末尾（「本契約では直さない）」の後）に「【2 行とも P4-USER-WORDS-005 で直した】」を足す。理由: 004 を読む人が、残りが直ったことを辿れるようにする（P4-USER-WORDS-003 の AC04 (1) が p4-user-words.json:365 に書き足したのと同じ形） (d) 改めない行と理由: p4-user-words.json の :71（P4-UW-D-PRIOR-CONN の選択肢 C）・:114（P4-UW-D-SOCKETID-WORD の選択肢 A）は字を写した分岐の記録なので変えない。配送済みの契約で repl.ts の :44・:55 を行の番号だけで引く行（«» の evidenceRefs を除く。例 p4-user-words-003.json の :20・:39・:142、p4-user-words.json の :86・:167・:185・:209、p4-user-words-004.json の :46・:173）は、字を写していない当時の記録なので変えない。:1340・:429・004 の :130・:274 を «» で引く契約は 0 本（Q-UW5-REFS (5)、足す前に git grep で確かめ直す） (4) meta.sha256 を取り直す契約: p4-user-words.json・p4-user-words-003.json・p4-user-words-004.json・p3-cli-repl.json・本契約の 5 つ (5) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
+        "requirement": "配送（統合担当、配送の commit で当てる。どの file も行を足さない）: (1) 実装の後に落ちる «» は、中身の変わる repl.ts:44・:55 を引く 8 本: 他の契約の p4-user-words.json の :448（:44）・:460（:55）、p4-user-words-003.json の :147（:44）・:148（:55）・:162（:55）、p4-user-words-004.json の :147（:44）の 6 本と、本契約の AC01 の repl.ts:44・:55 の 2 本。check-contract は契約ごとに最初の assert で catch に移るので、FAIL の行は 4 契約（p4-user-words・003・004・本契約）の 4 行が正しい見え方。落ちる «» がこの 8 本だけなのは、各行の «» を自分で計算して確かめる。ほかの契約が落ちたら止めて報告する (2) この 8 本は行の中身が変わるので、reanchor-target.py（行の番号を付け直す道具で、中身の変わった行の «» は直せない）でなく手で、新しい行の中身の «»（行を trim した sha256 の先頭 16 桁）に替える。行の番号は :44・:55 のまま (3) 原文の改訂（行の中の書き換えと書き足し）: (a) p3-cli-repl.json:1340（P3-CLI-AC25 の (3) の status の詳細の字。生きた条文）の『dmdata.jp との接続の状態、…』の「dmdata.jp との」を消し、『接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。』にする（この行に「dmdata.jp」は 1 回だけ現れる。P4-UW-AC09 と同じく、生きた条文は新しい字に替える）。理由: help status の詳細を決めている条文はここで、替えないと条文と実装が食い違う (b) p4-user-words.json:429（P4-UW-AC04 の表）の C7 の「意味の動き: イ（WebSocket を言い換え、SocketID を T4 と同じ socketId の字に揃えるだけ）」の直後に「【「dmdata.jp との」は P4-USER-WORDS-005 で外した】」を、C21 の「意味の動き: イ（WebSocket を言い換えるだけ）」の直後に「【description は P4-USER-WORDS-005 で「接続を繋ぎ直す」にした】」を足す（どちらもこの行に 1 回だけ現れる。C8 の項の【偽の dmdata の起動の見出しは P4-USER-WORDS-004 で分けた】と同じ形） (c) p4-user-words-004.json の :130（outOfScope の repl.ts:44 の項）の末尾（「この字のまま出る」の後）に「【P4-USER-WORDS-005 で「dmdata.jp との」を外した】」を、:274（artifactRequirements の残存の項）の末尾（「本契約では直さない）」の後）に「【2 行とも P4-USER-WORDS-005 で直した】」を足す。理由: 004 を読む人が、残りが直ったことを辿れるようにする（P4-USER-WORDS-003 の AC04 (1) が p4-user-words.json:365 に書き足したのと同じ形） (d) 改めない行と理由: p4-user-words.json の :71（P4-UW-D-PRIOR-CONN の選択肢 C）・:114（P4-UW-D-SOCKETID-WORD の選択肢 A）は字を写した分岐の記録なので変えない。配送済みの契約で repl.ts の :44・:55 を行の番号だけで引く行（«» の evidenceRefs を除く。例 p4-user-words-003.json の :20・:39・:142、p4-user-words.json の :86・:167・:185・:209、p4-user-words-004.json の :46・:173）は、字を写していない当時の記録なので変えない。:1340・:429・004 の :130・:274 と、«» を付け直す 6 行（p4-user-words.json の :448・:460、003 の :147・:148・:162、004 の :147）を «» で引く契約は 0 本（Q-UW5-REFS (5)、足す前に reconstruction/contracts/*.json を rg で確かめ直す） (4) meta.sha256 を取り直す契約: p4-user-words.json・p4-user-words-003.json・p4-user-words-004.json・p3-cli-repl.json・本契約の 5 つ (5) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-user-words.json",
           "reconstruction/contracts/p4-user-words-003.json",
@@ -188,7 +189,7 @@
           "P4-UW5-AC01",
           "P4-UW5-AC02"
         ],
-        "behavior": "受入条件（AC01 (1)・(2)、作者裁定 2026-12-10）。repl.test.ts の末尾の describe「P4-UW5-T01 help の retry と status の説明（P4-USER-WORDS-005 AC01）」の 1 つの it。:524 の describe と同じ形の runRepl（host: fakeHost()、settings: settingsOf()、clock: fakeClock().clock、terminal は process.stdout、...terminalOptions()）で起こし、stdout = \"\" の後に type(\"help\", \"help status\")。stdout が \"retry         接続を繋ぎ直す\\n\"（一覧の行、:218 の row で名前を 14 桁に詰めた後）と \"\\n  接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。\\n\"（help status の詳細、:207）を含み、\"dmdata.jp\" を含まないこと。最後に repl.close()。落とす実装: 直す前の製品（3 つの期待がどれも落ちる）、2 行のどちらか一方だけを直した実装（\"dmdata.jp\" を含む）、retry の detail まで書き換えた実装は AC01 (1) の diff の確かめで落とす"
+        "behavior": "受入条件（AC01 (1)・(2)、作者裁定 2026-12-10）。repl.test.ts の末尾の describe「P4-UW5-T01 help の retry と status の説明（P4-USER-WORDS-005 AC01）」の 1 つの it。:524 の describe と同じ形の runRepl（host: fakeHost()、settings: settingsOf()、clock: fakeClock().clock、terminal・savedMute・displayPort・onClose は :530 と同じ（terminal は { output: process.stdout, line: …, bind: () => {} } の object）、...terminalOptions()）で起こし、stdout = \"\" の後に type(\"help\", \"help status\")。stdout が \"retry         接続を繋ぎ直す\\n\"（一覧の行、:218 の row で名前を 14 桁に詰めた後）と \"\\n  接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。\\n\"（help status の詳細、:207）を含み、\"dmdata.jp\" を含まないこと。最後に repl.close()。落とす実装: 直す前の製品（3 つの期待がどれも落ちる）、2 行のどちらか一方だけを直した実装（\"dmdata.jp\" を含む）、retry の detail まで書き換えた実装は AC01 (1) の diff の確かめで落とす"
       }
     ],
     "requiredCommands": [
@@ -225,7 +226,7 @@
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "全 reconstruction 試験（T01 と、repl.test.ts の T16 (f)〔help の一覧〕・(d)〔status の見出し〕）。既存の期待は変えない。ほかの落ちは止めて報告する"
+        "purpose": "全 reconstruction 試験（T01 と、repl.test.ts の T16 (f)〔help の一覧〕・T11 (d)〔status の見出し〕）。既存の期待は変えない。ほかの落ちは止めて報告する"
       },
       {
         "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/cli/repl.test.ts",
@@ -253,7 +254,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/",
         "stage": "contract",
-        "purpose": "契約の形と «» の照合。実装の後は AC03 (1) の 8 本が落ちて 4 契約の FAIL になるのが正しい見え方。落ちる «» がこの 8 本だけなのは各行の «» を計算して確かめ、成果物に書く。付け直しは統合担当（AC03 (2)）。付け直した後は PASS のこと"
+        "purpose": "契約の形と «» の照合。実装の後は AC03 (1) の 8 本が落ちて 4 契約の FAIL になるのが正しい見え方。落ちる «» がこの 8 本だけなのは、reconstruction/contracts/*.json の evidenceRefs を rg で「repl.ts:44」「repl.ts:55」と引き、各行の «» を計算して確かめ、成果物に書く（check-contract は契約ごとに最初の不一致で止まるので、FAIL の行だけでは 003 の 2 本目・3 本目が見えない）。付け直しは統合担当（AC03 (2)）。付け直した後は PASS のこと"
       }
     ],
     "artifactRequirements": [
