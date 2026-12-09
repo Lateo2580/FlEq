@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "c471025434a1e8dc85798b3736aab5c29dcd78d4",
-    "sha256": "a83739c8fa171c389ee9d1db7e100315b03021d5ef9f7273f64f31ce8764dedd",
+    "sha256": "ca9b65cd128daa576db0166b27f7f35f0fd2be51378a2c4f10c3269cfbe3fdfc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -94,6 +94,20 @@
         "source": "起草の子が git grep で reconstruction/contracts と docs の «» を数えた（2026-12-09 07:2x、c4710254）",
         "closed": "http-sse.ts の :418 より後を «» で引く契約は 0 本（:413 を p4-display-shell.json:458 が引くので、:418 より前に行を足さない）。D-CUT=B で変える :260 は p4-display-close-flush.json:222・:240 が引く（付け直し 2 本）。D-HOW=B で変える :325 は p4-display-capacity.json:375、:349 は p4-display-close-flush.json:238 が引く。display-capacity-sse.test.ts は :88 だけを p4-persona-walk-tools3.json:251 が引く（T02 の :325〜:367 を引く «» は 0 本）。配送で字を改める B1・S0・P4-DISPLAY-CLOSE-FLUSH-001 の JSON と表の行を «» で引く契約は 0 本。本契約の evidenceRefs は、確定（D-HOW=A・D-CUT=B）の実装で変えない行だけを引く。r2 で AC04 (7)〜(9) に足した p4-display-close-flush.json:107・:181・:215・:247 と p4-display-close-flush-tables.md:14・:26・:27・:29・:104・:105・:107 を «» で引く契約も 0 本（2026-12-09 08:09、c4f953c4 で git grep）。r3 で AC04 (2) に足した p4-display-close-flush-tables.md:117・:118 を «» で引く契約も 0 本（2026-12-09 08:26、8683761d で git grep）",
         "remaining": ""
+      },
+      {
+        "id": "Q-DCF2-UNBLOCKED",
+        "status": "closed",
+        "source": "作者の言葉 2026-12-09（AskUserQuestion の答えの字「待つ (Recommended)」。P4-DCF2-D-UNBLOCKED の ruling と commit 916150bd〔08:29〕に記録）",
+        "closed": "P4-DCF2-D-UNBLOCKED=A（書き込みの途中の bytes がある blocked でない客も待つ）で確定。閉じる前の owner は user、blocks は「baseOid の割当」「P4-DCF2-AC01 (1)」「P4-DCF2-AC04 (1)(4)(8)(9)」、resolveBy の字は「作者が 2026-12-09 に A（待つ）で裁定済み。baseOid の割当は親が行う」、requiredEvidence の字は「P4-DCF2-D-UNBLOCKED は A で裁定済み（2026-12-09。A＝書き込みの途中の bytes がある客も待つ）」。発注前点検（2026-12-09、main fcdf1bdb の上の木）で unresolvedQuestions から移した",
+        "remaining": ""
+      },
+      {
+        "id": "Q-DCF2-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の子の発注前点検（2026-12-09、~/dev/fleq-dcft02 の draft/dcf-t02-flush に main fcdf1bdb を merge した木 5aef232a、node は既定の版）。数えた script は作業ツリーの未追跡の .review/ に置き、確かめた後に消した",
+        "closed": "(1) 載せ直し: draft/dcf-t02-flush 916150bd に main fcdf1bdb を merge した。衝突は無かった。c4710254..fcdf1bdb で http-sse.ts・host.ts・screen/host.test.ts は変わっていない。meta.sequencesSha256 を main の sequences.json（e0ba675e…）にそろえた (2) display-capacity-sse.test.ts は P4-DISPLAY-CAPACITY-002 の配送で P4-DC2-T01 の it（41 行）が :171 の後に入り、c4710254 の木の :172 より後の行は 41 行下へ動いた（行ごとに中身を照らして全部一致）。allowedPaths と testMapping の P4-DCF2-T01 の行の番号は今の木に直した。日付の付いた記録の中の番号（P4-DCF2-D-CUT と P4-DCF2-D-UNBLOCKED の reason、Q-DCF2-STALL・Q-DCF2-CLOSE-ALONE・Q-DCF2-CITES）は c4710254 の木の番号のまま残す。読み替え: :209→:250、:217→:258、:235→:276、:325〜:367→:366〜:408、:330→:371、:347→:388、:353→:394、:354→:395、:361〜:362→:402〜:403、:363→:404、:365→:406、:393〜:399→:434〜:440、:421→:462（:30〜:41・:88・:112・:169 は動いていない） (3) 後の配送で前提は変わらない: 足された P4-DC2-T01 は close の前に客を destroy する形（:210 の destroy、:212 の finally の close）で、Q-DCF2-CLOSE-ALONE (2) の「ほかは close の前に客を destroy する」の列に加わる。P4-DISPLAY-CAPACITY-002 の E6（display-capacity-manifest.test.ts）は displayPort: null で host を起こし、表示の server と wire の客を持たない。ほかの既存の試験の期待（AC03 (4)）に D-CUT=B で変わる所は増えない (4) «»: 本契約の 17 本は引いた行の中身から計算し直して全部一致し、付け直しは 0 本。«» の無い行の参照のうち、変わった file の p4-display-capacity.json:352（P4-DISPLAY-CAPACITY-002 の書き足し）は AC04 (4) が改める「停止の最後の snapshot が届かないのは、…だけ」の列がそのまま残る。p4-display-close-flush.json（:315 だけ）・p4-display-capacity-tables.md（本契約の引く :122 は変わっていない）・p4-display-shell.json・p4-persona-walk-tools3.json は本契約の引く行が動いていない (5) decisionBranches は 4 本とも確定（作者 2 本・統合担当 2 本）。「起草案」「裁定待ち」「未」の status は 0 本。作者の裁定と書いた 2 本（D-FIX・D-UNBLOCKED）は AskUserQuestion の答えの字を持つ (6) 配送で付け直す本数: http-sse.ts:260 を引く p4-display-close-flush.json:222・:240 の 2 本（二段目は 0 本）。http-sse.ts の :418 より後、display-capacity-sse.test.ts の :366 より後、AC04 で改める表と JSON の行を «» で引く他の契約は 0 本（display-capacity-sse.test.ts を引くのは :88 と :163 だけ）",
+        "remaining": ""
       }
     ],
     "operationContract": {
@@ -125,7 +139,7 @@
     ],
     "allowedPaths": [
       "reconstruction/src/http-sse/http-sse.ts（settleWireClients の中と、その上の :418・:419 のコメントだけ。行は :418 より後にだけ足す〔:413 を p4-display-shell.json:458 が引く〕。:417 より前の行は、:260 の行の中で wire の客の response.destroy() を response.end() にする〔P4-DCF2-D-CUT=B。旧の /events の客の destroy は変えない。:260 を引く p4-display-close-flush.json:222・:240 は配送で付け直す〕ほかは変えない）",
-      "reconstruction/test/display-wire/display-capacity-sse.test.ts（P4-DCF-T02 の it の中だけ。it の名前に P4-DCF2-T01 と P4-DCF2-AC01 を入れ、:363 の照合の後に secondCallbackAtSettle の照合を 1 行足し、:330 のコメントを改める。:325 より前の行は変えない〔:88 を p4-persona-walk-tools3.json が引く〕。P4-DCF-T03 の it は変えない）",
+      "reconstruction/test/display-wire/display-capacity-sse.test.ts（P4-DCF-T02 の it の中だけ。it の名前に P4-DCF2-T01 と P4-DCF2-AC01 を入れ、:404 の照合の後に secondCallbackAtSettle の照合を 1 行足し、:371 のコメントを改める。:366 より前の行は変えない〔:88 を p4-persona-walk-tools3.json が、:163 を p4-display-capacity-002.json が引く〕。P4-DCF-T03 の it は変えない。行の番号は main fcdf1bdb の木で、c4710254 の木の :325〜:367 から 41 行下へ動いた〔Q-DCF2-PRECHECK (2)〕）",
       "reconstruction/test/screen/host.test.ts（recordServerWrites〔:207〜:222〕と P4-DCF-T01 の it〔:224〜:251〕の中だけ。P4-DCF2-T02 のとおり、:217〜:220 の destroy の記録を、書いた応答と同じ応答の end の記録に替え、:237〜:242 の照合をその end の位置で見る形に改める。期待を変える理由は P4-DCF2-D-CUT=B〔本契約で確定〕）",
       "統合担当だけ（配送の commit）: AC04 の原文の改訂（P4-DISPLAY-CLOSE-FLUSH-001 の JSON・表、B1 と S0 の JSON・表の行の中の書き足し。行を足さない）、:260 を引く p4-display-close-flush.json:222・:240 の «» の付け直し、改めた JSON の sha256 の取り直し"
     ],
@@ -263,7 +277,7 @@
         "referenceIds": [
           "P4-DCF2-AC01"
         ],
-        "behavior": "受入条件（待ちが終わった時点で待ちの 1 通の書き込みが終わっている、AC01 (7)）。新しい試験を足さず、display-capacity-sse.test.ts の P4-DCF-T02 の it（:325〜:367）に照合を 1 つ足す。:353 で取っている seen.secondCallbackAtSettle（settleWire が戻った直後の、版 2 の write の callback の値）が \"ok\" であることを、:363 の受け取りの照合の後に、:361〜:362 の observed を message にして確かめる（例 expect(observed.secondCallbackAtSettle, JSON.stringify(observed)).toBe(\"ok\")）。:363 の期待 [1, 2] は残す。it の名前に P4-DCF2-T01 と P4-DCF2-AC01 を入れる。:330 のコメント（期待は変えない）を、secondCallbackAtSettle は照合に使い、ほかの値は落ちたときの参考と改める。今のコードでは、drain の時に版 2 の書き込みが終わっていない回だけ落ちる（2026-12-09 のゲートの回。実験の (1) で 1,000 回中 62 回の形）。直した後は毎回 ok になる見込み。期限（2,000ms）までに客が読み終えない負荷では落ちる（残存）"
+        "behavior": "受入条件（待ちが終わった時点で待ちの 1 通の書き込みが終わっている、AC01 (7)）。新しい試験を足さず、display-capacity-sse.test.ts の P4-DCF-T02 の it（main fcdf1bdb の木で :366〜:408）に照合を 1 つ足す。:394 で取っている seen.secondCallbackAtSettle（settleWire が戻った直後の、版 2 の write の callback の値）が \"ok\" であることを、:404 の受け取りの照合の後に、:402〜:403 の observed を message にして確かめる（例 expect(observed.secondCallbackAtSettle, JSON.stringify(observed)).toBe(\"ok\")）。:404 の期待 [1, 2] は残す。it の名前に P4-DCF2-T01 と P4-DCF2-AC01 を入れる。:371 のコメント（期待は変えない）を、secondCallbackAtSettle は照合に使い、ほかの値は落ちたときの参考と改める。今のコードでは、drain の時に版 2 の書き込みが終わっていない回だけ落ちる（2026-12-09 のゲートの回。実験の (1) で 1,000 回中 62 回の形）。直した後は毎回 ok になる見込み。期限（2,000ms）までに客が読み終えない負荷では落ちる（残存）"
       },
       {
         "testId": "P4-DCF2-T02",
@@ -365,20 +379,6 @@
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない",
       "配送の手順（統合担当）: (1) AC04 の原文の改訂（行の中。(7) と (8) を当てる。D-UNBLOCKED=A で確定したので (9) は当てない） (2) :260 を引く p4-display-close-flush.json:222・:240 の «» の付け直し (3) 改めた JSON の sha256 の取り直し (4) check-contract の全 PASS"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-DCF2-UNBLOCKED",
-        "owner": "user",
-        "blocks": [
-          "baseOid の割当",
-          "P4-DCF2-AC01 (1)",
-          "P4-DCF2-AC04 (1)(4)(8)(9)"
-        ],
-        "resolveBy": "作者が 2026-12-09 に A（待つ）で裁定済み。baseOid の割当は親が行う",
-        "requiredEvidence": [
-          "P4-DCF2-D-UNBLOCKED は A で裁定済み（2026-12-09。A＝書き込みの途中の bytes がある客も待つ）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
