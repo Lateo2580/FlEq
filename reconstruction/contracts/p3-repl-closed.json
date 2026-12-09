@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a90a284e632b82a1cc92f7bc92f026aaccdb6e07",
-    "sha256": "b020d258c223fa8e6a226ce0058a0fad678b42da98874fd595751ba2d2077308",
+    "sha256": "38b4a331a199cec2edaae915cef04f958365e050ae7176ad3e9860c63b436627",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -221,7 +221,7 @@
         "evidenceRefs": [
           "reconstruction/src/cli/repl.ts:425 «be0a038c457c3de2»",
           "reconstruction/src/cli/settings.ts:309 «5a6124299ca400a2»",
-          "reconstruction/src/cli/cli.ts:374 «de26f0a18cadc1cd»"
+          "reconstruction/src/cli/cli.ts:374 «9dad2ba2e167382b»"
         ]
       }
     ],

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4a09aea96ea9381a59b94bae2e1b74b70b79fb49",
-    "sha256": "adb7076f11feab40db8beb4cb830d9e1222a40ced9f0a624f170fdd2bbb6eecf",
+    "sha256": "76beed6698e9c0c20aef2ef9eb7de1c71e8af7a42a4d64f4dcd52418b46ea914",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -43,7 +43,7 @@
         "id": "Q-UW4-REFS",
         "status": "closed",
         "source": "起草（2026-12-08、4a09aea9 の木。reconstruction/contracts の *.json・*.md、docs/specs、reconstruction/tools/corpus/sequences.json を git grep）。(3)・(5)・(6) の数と 003 の記述は f4e4eff2 の木で数え直した（2026-12-09、レビューの P3）",
-        "closed": "(1) 実装で中身が変わる行は repl.ts の :237・:238・:273・:372 と cli.ts:374 の 5 行。これを «» で引く他の契約は 3 本: p4-user-words.json:449（repl.ts:238 «901634167ac603bf»）、p3-repl-closed.json:224 と p3-terminal-output.json:535（どちらも cli.ts:374 «de26f0a18cadc1cd»）。:237・:273・:372 を引く «» は 0 本 (2) 本契約自身が中身の変わる行を引くのは repl.ts:238 と cli.ts:374 の 2 本（AC01）。実装の後は計 5 本が落ちる（AC03 (1)） (3) 行を足さない理由: repl.ts の :238 より後ろを引く «» は 19 行の 25 本（:239〔2 本〕・:240〔2 本〕・:246・:247〔2 本〕・:255・:257・:282・:290・:306・:321・:364・:365・:375・:376・:414・:425〔4 本〕・:441・:524・:540。本契約の «» を除く）、cli.ts の :374 より後ろは :377〜:395 に 20 本ある（同じく本契約を除く）。ReplOptions の中の :282 と、その下の :290 も引かれている (4) 配送で改める原文の行: p3-cli-repl.json:1164 と p4-user-words.json:429 を «» で引く契約は 0 本（git grep）。:1164 の中の『  dmdata.jp との接続:』は 1 回だけ現れる (5) cli.test.ts を引く «» は :13・:77・:154・:237（2 本）・:253・:329・:428 で、file は 678 行。末尾に足しても動かない。repl.test.ts を引く «» は :62・:64・:72・:182・:235 で、本契約は repl.test.ts を変えない (6) P4-USER-WORDS-003（REPL の tips と retry の返事の字。baseOid e1d37bca、実装 18a0fb8b は main に入り、配送の改訂 c1077402 で p3-cli-repl.json:1164 の『  繋ぎ直しを試行中...』と p4-user-words.json:365 の【…P4-USER-WORDS-003 で直した】も当たっている）が引く repl.ts の行は :44・:55・:239・:240・:246・:247 で、本契約が中身を変える 5 行と重ならない。003 は repl.ts の行を足さなかった（545 行のまま）。本契約の配送が改める p3-cli-repl.json:1164 と p4-user-words.json は 003 の改訂が当たった今の file で、本契約はどれも行の中の書き足しなので、003 の «»（p4-user-words.json の :75・:203・:365）の行は動かない（AC03 (5)）。003 を dependsOnContractIds に入れない理由: 本契約の実装と配送の結果は 003 が変えた字（repl.ts:246、tips-data.ts、:1164 の started の字、p4-user-words.json:365 の書き足し）に頼らない。AC03 (3)(a) の :1164 の started の字と (3)(b) の :365 の書き足しは、書き足しの形の例として挙げるだけ",
+        "closed": "(1) 実装で中身が変わる行は repl.ts の :237・:238・:273・:372 と cli.ts:374 の 5 行。これを «» で引く他の契約は 3 本: p4-user-words.json:449（repl.ts:238 «17fc07d236d96b9b»）、p3-repl-closed.json:224 と p3-terminal-output.json:535（どちらも cli.ts:374 «9dad2ba2e167382b»）。:237・:273・:372 を引く «» は 0 本 (2) 本契約自身が中身の変わる行を引くのは repl.ts:238 と cli.ts:374 の 2 本（AC01）。実装の後は計 5 本が落ちる（AC03 (1)） (3) 行を足さない理由: repl.ts の :238 より後ろを引く «» は 19 行の 25 本（:239〔2 本〕・:240〔2 本〕・:246・:247〔2 本〕・:255・:257・:282・:290・:306・:321・:364・:365・:375・:376・:414・:425〔4 本〕・:441・:524・:540。本契約の «» を除く）、cli.ts の :374 より後ろは :377〜:395 に 20 本ある（同じく本契約を除く）。ReplOptions の中の :282 と、その下の :290 も引かれている (4) 配送で改める原文の行: p3-cli-repl.json:1164 と p4-user-words.json:429 を «» で引く契約は 0 本（git grep）。:1164 の中の『  dmdata.jp との接続:』は 1 回だけ現れる (5) cli.test.ts を引く «» は :13・:77・:154・:237（2 本）・:253・:329・:428 で、file は 678 行。末尾に足しても動かない。repl.test.ts を引く «» は :62・:64・:72・:182・:235 で、本契約は repl.test.ts を変えない (6) P4-USER-WORDS-003（REPL の tips と retry の返事の字。baseOid e1d37bca、実装 18a0fb8b は main に入り、配送の改訂 c1077402 で p3-cli-repl.json:1164 の『  繋ぎ直しを試行中...』と p4-user-words.json:365 の【…P4-USER-WORDS-003 で直した】も当たっている）が引く repl.ts の行は :44・:55・:239・:240・:246・:247 で、本契約が中身を変える 5 行と重ならない。003 は repl.ts の行を足さなかった（545 行のまま）。本契約の配送が改める p3-cli-repl.json:1164 と p4-user-words.json は 003 の改訂が当たった今の file で、本契約はどれも行の中の書き足しなので、003 の «»（p4-user-words.json の :75・:203・:365）の行は動かない（AC03 (5)）。003 を dependsOnContractIds に入れない理由: 本契約の実装と配送の結果は 003 が変えた字（repl.ts:246、tips-data.ts、:1164 の started の字、p4-user-words.json:365 の書き足し）に頼らない。AC03 (3)(a) の :1164 の started の字と (3)(b) の :365 の書き足しは、書き足しの形の例として挙げるだけ",
         "remaining": "AC03 の付け直しと原文の改訂"
       }
     ],
@@ -140,7 +140,7 @@
         "id": "P4-UW4-AC01",
         "requirement": "status の見出し（作者裁定 A、2026-12-08 07:51）: (1) 偽の dmdata の起動（cli.ts が FLEQ_WS_URL を空でない値で受け、replayWsFor が値を返して host が起きた起動。:371 の起動の行が出る起動と同じ）では、status（別名 stat）の出力の見出しの行（今「  dmdata.jp との接続:」が出る行）を「  偽の dmdata（npm run watch）との接続:」にする（頭の空白 2 つ、全角の括弧、末尾は半角のコロン。カード :58・:66 の A の字）。ほかの起動では「  dmdata.jp との接続:」のまま (2) ほかの行（見出しの前の空行・状態・socketId〔null なら出さない〕・繋ぎ直しの試行〔0 なら出さない〕・ミュート・末尾の空行）の字・条件・順は変えない (3) 渡し方（P4-UW4-D-PASS の統合担当の決め A）: repl.ts の ReplOptions に任意の欄 fakeDmdata?: boolean を足す（:273 の host の行の中。行末のコメントは「なぜ」と ID を日本語で）。cli.ts:374 の runRepl の呼び出しに fakeDmdata: Boolean(process.env.FLEQ_WS_URL) を足す（:371 と同じ条件。:374 は :371 と同じ else の中で host が起きた後なので、条件が真なら replayWsFor は値を返している〔:370 のコメント〕）。statusLines（:237）に boolean の引数を 1 つ足し、:238 の見出しの字をその値で選ぶ。:372 の呼び出しは options.fakeDmdata === true を渡す（:287 の分割代入の行は変えない）。欄が無いとき（試験の runRepl の呼び出し 9 か所: repl.test.ts 7・prompt.test.ts 1・prompt-repl.test.ts 1）は本物の字 (4) 行の数: repl.ts は 545 行、cli.ts は 412 行のまま。行を足さず消さない。中身が変わる行は repl.ts の :237・:238・:273・:372 と cli.ts:374 の 5 行だけ（«» で引かれた repl.ts の :239・:240・:282・:290 ほか、cli.ts の :371・:377 ほかは 1 byte も変えない。Q-UW4-REFS (3)） (5) 足す仕組みは欄 1 つと引数 1 つ（無いと: REPL は接続先を見分けられず、偽の dmdata の起動でも status が「dmdata.jp との接続:」と出て、2026-11-03 に起動の行で直した「dmdata に繋がった」という読み違い〔Q-RW2-AUTHOR-POLISH〕が status にだけ残る）。export・型・helper・定数を足さない。HostStatus・HostCommandPort・host.ts は変えない (6) 計算量: status 1 回に boolean の分岐 1 つだけ",
         "evidenceRefs": [
-          "reconstruction/src/cli/repl.ts:238 «901634167ac603bf»",
+          "reconstruction/src/cli/repl.ts:238 «17fc07d236d96b9b»",
           "reconstruction/src/cli/repl.ts:239 «6ccc3d427a205a17»",
           "reconstruction/src/cli/repl.ts:240 «457f77decc26b4f0»",
           "reconstruction/src/cli/repl.ts:241 «7571da9f7cad8bc3»",
@@ -148,7 +148,7 @@
           "reconstruction/src/cli/repl.ts:282 «4d1bbb0e22b25764»",
           "reconstruction/src/cli/repl.ts:290 «45fbf9e03360dc13»",
           "reconstruction/src/cli/cli.ts:371 «0b50b5e9f7bd9bbe»",
-          "reconstruction/src/cli/cli.ts:374 «de26f0a18cadc1cd»",
+          "reconstruction/src/cli/cli.ts:374 «9dad2ba2e167382b»",
           "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
           "reconstruction/src/cli/cli.ts:404 «fba470feb1e011e8»",
           "reconstruction/src/host/host.ts:395 «4302f01a45d8e2c9»",
