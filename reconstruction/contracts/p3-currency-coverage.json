@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "a985bd389996fd6bfceaa065e93574619a301bc0a678cedc951f4222ec315f47",
+    "sha256": "8605ddad4ee8e3eb2994f4c8b623e60c6c8c4571ab75f7a469b2a809f970d33b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -504,7 +504,7 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:69 «ebda797d76ae3016»",
           "reconstruction/src/domains/seismic/seismic.ts:63 «c200b4f7c1ed4c6e»",
           "reconstruction/contracts/p3-authority-evidence.json:29 «303af67ab4a3f92f»",
-          "reconstruction/contracts/p3-tsunami-unit.json:94 «5aba6d9878988b1f»",
+          "reconstruction/contracts/p3-tsunami-unit.json:94 «9309e2f9bcd68fd7»",
           "reconstruction/contracts/p3-seismic-unit.json:76 «18b39840fc364e91»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1178 «1a4d8ab82201bf92»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1634 «2ea0d161656b57fe»",

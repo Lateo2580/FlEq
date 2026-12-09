@@ -572,7 +572,7 @@ P3 の追加実装で新しい横断不変条件を発見した場合は、Q13 �
 | VPWS50 | 全国base1、partial（normal 384・training/test 64）、全国履歴2、partial履歴2 |
 | VPWW56 | 最大128 subject、6時間 retention |
 | VPWP50 | 最大512 subject、7日 retention。194 periodの正常系列を必ず扱う |
-| 津波観測 | VTSE51/52それぞれstation最大1024とfamily watermark |
+| 津波観測 | VTSE51/52それぞれstation最大3,072（P3-UNIT-T-CAPACITY-001）とfamily watermark |
 | 竜巻 | 最大128 subject、36時間 retention |
 | 熱中症 | 最大256 subject、3日 retention、activeは対象日で評価 |
 | 台風解析 | 最大64 subject、tombstone7日 |

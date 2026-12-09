@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b117d77a234640203a68f72e9d090249ce6d14bb",
-    "sha256": "fdd2f59b7ba9106ae08b80fb5afe3baa57123801ae777ca9b9e18017a69d9e7a",
+    "sha256": "a07ddad9850c488f8c91d02bb0d57f3f06426e21b98ad2169a2af5715ca82dc1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -265,7 +265,7 @@
           "reconstruction/src/units/volcano/volcano-unit.ts:1032 «6700bf4f0886c1a2»",
           "reconstruction/src/units/landslide/landslide-unit.ts:117 «cafff1643f57f709»",
           "reconstruction/src/units/flood/flood-unit.ts:130 «cafff1643f57f709»",
-          "reconstruction/contracts/p3-tsunami-unit.json:94 «5aba6d9878988b1f»",
+          "reconstruction/contracts/p3-tsunami-unit.json:94 «9309e2f9bcd68fd7»",
           "reconstruction/contracts/p3-tsunami-unit.json:380 «fafb75ce989bb59a»",
           "reconstruction/contracts/p3-volcano-unit.json:132 «e768459753d79115»",
           "reconstruction/contracts/p3-volcano-unit.json:396 «b4eb64d556c1a550»",
@@ -331,7 +331,7 @@
         "id": "P3-OPCAP-AC05",
         "requirement": "既存条文の読み替え（旧契約の本文は変えない）。(1) U-T: P3-C5-CAPACITY=A（p3-tsunami-unit.json:94）の退去の候補 (1)(2)(3) は、受ける報がtraining/testならtraining/testの記録だけと読む（AC01）。operationContractの「training/test受理でnormalを退去させない」（:380）はAC01で満たす。(2) U-V・U-L・U-R: P3-C9-CAPACITY=A（p3-volcano-unit.json:132）・P3-C10-CAPACITY=A（p3-landslide-unit.json:88）・P3-C11-CAPACITY=A（p3-flood-unit.json:122）の (1)(2) は受ける報がtraining/testならtraining/testの記録だけ、「(1)〜(3)が無ければ受けた記録自身を退去する」は「training/testの記録が無ければ」と読む。自身の退去の「changed/semantic」はAC02(1)のchanged/revisionOnly（currentEstablished null・acceptedのsubjects空）に読み替える。testMappingの同じ文（p3-volcano-unit.json:1219・p3-landslide-unit.json:862・p3-flood-unit.json:996）も同じ。operationContractの「training/test受理でnormalを先に退去させない」（:396・:333・:384）は「先に」を外して読む。U-Lのpersistedの「training/testの報が自分自身を退去しただけの受理…保存世代を進めない」（p3-landslide-unit.json:273）・U-Rの同じ文（p3-flood-unit.json:319）は変えない。(3) U-L: K3のP3-FINAL-AC05とT05（p3-final-adoption.json:324・:430）の「acceptedのsubjectのtransitionはended」は、AC02(2)の「accepted.subjectsは空・currentEstablished null」に置き換える（保存世代を進める・旧activeを消すは残す）。K3のAC02(7)とD-L-OUTCOME=C（:41・:44）はこの契約で満たし、K3の残存リスク(3)のU-L・(4)・(5)は解消する。(4) U-W: P2-A5-AC11（p2-weather-current-unit.json:443）とR11=A（:39）の「normalの受理」はAC04の範囲（採用・終了・取消。件数の拒否を除く）と読む。(5) K3のP3-FINAL-AC01とT01〜T03（p3-final-adoption.json:241）は変えずに保つ（Q-OPCAP-K3-OBLIGATIONS(1)）。(6) U-B（C12）: P3-C12-CAPACITY=A（p3-briefing-unit.json:139）とoperationContract（:386）はK4で変えず、C12の再開条件（p3-order-plan.md:389）で本契約のAC01・AC02とD-PAST-RETENTIONの裁定に揃える（Q-OPCAP-C12）。",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-tsunami-unit.json:94 «5aba6d9878988b1f»",
+          "reconstruction/contracts/p3-tsunami-unit.json:94 «9309e2f9bcd68fd7»",
           "reconstruction/contracts/p3-tsunami-unit.json:380 «fafb75ce989bb59a»",
           "reconstruction/contracts/p3-volcano-unit.json:132 «e768459753d79115»",
           "reconstruction/contracts/p3-volcano-unit.json:396 «b4eb64d556c1a550»",

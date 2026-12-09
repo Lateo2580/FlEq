@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6c0fcf6019eca446611ae3df729d70b52ee5e298",
-    "sha256": "80297a953c8c4eb166c2e70b7b4fee57d13e56830d2d0649ad7e296a9a21c8ef",
+    "sha256": "df6ac9bf953bb7e9ffb225560179fb23adbe0af1d76330027a8aa9fc41dea4ef",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -470,7 +470,7 @@
         "limit": "地震の区域 256、津波の区域 256・観測点 1,024（満潮時刻を持つ予報の観測点と観測した観測点で分け合う）・推定区域 256、文字列は 1 つ 4,096 字（越えた分は … にして omitted に数えない）。越えた区域・観測点は omitted に数える。台風の暴風域に入る確率の府県の行（P3-TERMINAL-LAYOUT-016）は、5日積算と時系列の地域は全部見て（件数に比例。U-Y も全部辿る）、府県は 96・時間帯は 64 まで（U-Y の LIMITS と同じ）、行は 5 府県か最大の確率 70 以上の府県の数の多い方まで〔96 まで〕、府県名と地域名は 24 字まで",
         "unit": "件・字",
         "scope": "1 報",
-        "source": "細分区域 188・津波予報区 66・津波の観測点の上限 1,024（spec:575）の上に置く"
+        "source": "細分区域 188・津波予報区 66・津波の観測点の端末独自の一報の上限 1,024（reconstruction/src/terminal/material.ts:13 «873d9bec9537fb51»。unit の合計の上限 spec:575 は P3-UNIT-T-CAPACITY-001 で 3,072 になった別の値）の上に置く"
       },
       {
         "id": "P3-TO-RES-03",

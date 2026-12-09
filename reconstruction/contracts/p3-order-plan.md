@@ -450,7 +450,7 @@ C11配送後、K1〜K6の受入条件と対応するNodeゲートが成功し、
 | 接続の間隔、繋がらない理由、切断の時刻 | `P3-DMDATA-CONNECT-001`（P3-C2-RETRY、P3-C2-RECOVERY）。新しい契約 `P3-DMDATA-CONNECT-002`（p3-dmdata-connect-002.json）で改める。baseOid は C18 発注 2 の配送の後に取る（P3-DC2-D-ORDER） | H24、H26、H29 | 無し |
 | 取り直しの全分野化 | 各 unit の N2（P3-C7-N2、P3-C8-N2、P3-C9-N2、P3-C10-N2〜P3-C14-N2）、各 unit の recovery の通知（`P3-TSUNAMI-UNIT-001` ほか）。C16 と一緒に | H26、H27 | 未定（保存境界が決まってから） |
 | snapshot で EEW・地震・津波を要約に落とさない | `P2-SNAPSHOT-SSE-001`（`P2-A8-RES-06` の分野の優先）、`P3-DISASTER-CAPACITY-001`（この線で測り直す） | H37 | 無し |
-| 容量を先に取る | 新しい契約。`P3-CURRENCY-COVERAGE-001`（最後の網として残す）、`P3-EEW-GATE-EVICT-001`、`P3-TSUNAMI-UNIT-001`・`P3-UNIT-Q-001` の容量の分岐 | H35 | 未定（採用容量が決まってから） |
+| 容量を先に取る | 新しい契約。`P3-CURRENCY-COVERAGE-001`（最後の網として残す）、`P3-EEW-GATE-EVICT-001`、`P3-TSUNAMI-UNIT-001`・`P3-UNIT-Q-001` の容量の分岐 | H35 | 未定（採用容量が決まってから）（津波の観測点の上限は K12 P3-UNIT-T-CAPACITY-001 で 3,072） |
 | 手元の時計に頼らない | `P3-LIFETIME-AND-EEW-GATE-001`（P3-LIFE-D-SKEW、AC13）、`P3-UNIT-B-001`・`P3-UNIT-M-001`・`P3-UNIT-Y-001` の時計の扱い、時計を供給する runtime と host、`P2-NOTIFICATION-DELIVERY-001` の通知の期限 | H42 | 補正した時計を渡すだけなら型の変更は不要。旧式で作った期限の扱いは別途 |
 | 読めなかった電文の表示 | `P3-UNIT-TABLE-001`（P3-C0-RUNTIME-DISTINCTION）、`P3-UNIT-M-001`（P3-C13-RAW、作者裁定を覆す） | H43 | 受信時の表示だけなら永続化は不要。履歴の保存まで求めるなら別 |
 | 一覧との突き合わせによる鮮度の疑い | `P2-WEATHER-CURRENT-UNIT-001`（P2-A5-SEM-01）。C16 と一緒に | H41 | 未定（保存境界が決まってから） |

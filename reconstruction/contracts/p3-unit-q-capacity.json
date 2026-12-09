@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "f0ded21a1f7b4920785b0a4a241cdb152cc30ea813a95cfbad65d7b7670eee7e",
+    "sha256": "115ac18e4d4a7a2a481f178e50db259b83265ea64121da86cd1013a0529cf4ba",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -492,7 +492,7 @@
           "reconstruction/contracts/p3-order-plan.md:559 «036a201be6bf98eb»",
           "reconstruction/test/disaster/runner.ts:194 «f94bca981beba75f»",
           "reconstruction/test/disaster/runner.ts:32 «0549d7e3c3222352»",
-          "reconstruction/contracts/p3-disaster-capacity.json:406 «6c0aeb9b1e29eca8»"
+          "reconstruction/contracts/p3-disaster-capacity.json:406 «43cfc53f0a7fb1a0»"
         ]
       },
       {
@@ -519,7 +519,7 @@
           "reconstruction/contracts/p3-seismic-unit.json:310 «400aa754eeec502b»",
           "reconstruction/contracts/p3-seismic-unit.json:722 «7e4579ce3343feb7»",
           "reconstruction/contracts/p3-notice-ledger.json:669 «58e4094ff585a1a5»",
-          "reconstruction/contracts/p3-disaster-capacity.json:87 «f33f3b8008824a74»",
+          "reconstruction/contracts/p3-disaster-capacity.json:87 «32855f95b9d8171e»",
           "reconstruction/contracts/p3-persist-premises.md:347 «3362aa8218ae44a7»"
         ]
       }

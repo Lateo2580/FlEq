@@ -582,3 +582,8 @@ K9 は 1187c2d4 で配送した。§0〜§13 の行は他の契約から引か�
   - 予約: 器からは引かず、空の envelope の計量にカードの予約を足す（P3-UM-AC11 の (10)）。読み戻しの境界が狭まる U-T・U-Q・U-W・U-F は版を上げ（U-T・U-Q は v7、U-W は v6、U-F は v8）、前の版の保存は初期化する。
   - H39: losses の unit の行は 12 unit とも unreadableDropped と unreadableReport を持ち、U-E と U-Q で 9 語になった（上の発注 1 の「印を持つ 10 unit の行だけ・U-Q で 8 語」を置き換える。P3-UM-AC11 の (11)）。
   - 未確認: unit が断った報のカードは、その unit・運用区分の whole を unreadableReport にする負の証拠を運ぶ。未確認を外すのは coverageVerified だけで、capacityExceeded の外の語とは後から来た語で上書きし合う（P3-UM-AC13、P3-REC-D-SUSPECT-RANK=A）。
+
+## 22. K12 の配送で変わる読み（統合担当、P3-UNIT-T-CAPACITY-001 の P3-UTC-AC06 の (3)）
+
+- §4.4 の観測点の上限（:272 の「観測点 family ごと 1,024」、:274 の推奨 A）: 観測点の上限は family ごと 3,072（通常・訓練・試験の合計、作者裁定 2026-12-09 A、P3-UTC-D-LIMIT）。観測点 1 点は実測 479 byte（:272 の「約 500 byte」の見積もりに替わる値、Q-UTC-PROBE）。世代の byte の上限・退去の順・保存の版は変えない。:248・:249・:272 の測りの記録は 1,024 の build の時点の値として読む。
+- §4.10 の K12（:310）と §8 の表の K12 の行（:439）: 配送済み（`P3-UNIT-T-CAPACITY-001`。移行は無く、保存の版 p3-tsunami-unit-v9 のまま、P3-UTC-D-VERSION=A）。

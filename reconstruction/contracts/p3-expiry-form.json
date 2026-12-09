@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "013c4489008b3a2f11f085445348fb1f5e01ca1298ae9482ae2b3813c9e6ac52",
+    "sha256": "582c2baab254900a69eb0bad10ad19d0629e99ffde34622ef396e5ce04f4f775",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -544,7 +544,7 @@
       },
       {
         "id": "P3-EF-AC06",
-        "requirement": "【発注 1】U-T（設計メモ :219・:237、§5 の :336、統合担当 D2・D7）: (1) 観測の失効（validUntil＝最新の採用報の ReportDateTime＋24 時間、P3-C5-SEM-01）は AC02 の形で当てる: unverified では保留の印を付けて観測点と推定区域を持ったまま view から外し、verified で今の effective \"expired\"（観測点と推定区域を捨てる、tsunami-unit.ts:124）に移す (2) 予報は時間の期限を持たないまま（P3-C5-RETENTION=A。VTSE41 の有効期限は作者裁定 2026-10-25 で P4、AC08 の (3)）で、保留の印も付かない (3) byte の予約（D2）: 入力なしで起きる形の移り（保留の印・記憶への移行）で増えうる byte を、見える観測の記録 1 件につき 21 byte として、受理の境界（fit の generationBytes）と復元の境界（decode の上限の確かめ）の両方で数える（AC10 の (5)）。器は 4,698,345（＝4,676,841＋観測 1,024×21、Q-EF-BYTES） (4) 失敗の印（D7）: until での削除と、受信の時の有効の判定（until > now、tsunami-unit.ts:635・:705）を同じ根拠の規則にする。verified の入力では今どおり。それ以外では until を過ぎても印を消さず、有効として扱う（失敗警報を重ねない） (5) 観測点の件数の上限（family ごと 1,024）は保留の観測の観測点も今どおり数え、超えたときは保留の観測を見えない記録の段で退去する（P3-C5-CAPACITY）。同じ報の fragment の足し合わせ（P3-C5-OBS-MERGE）は保留の観測には当てず、見える状態に戻さない 【気象庁の資料との照合（2026-10-25、Q-EF-JMA）】VTSE51・VTSE52 は ValidDateTime を持たない（jma-2026-head-control-list.txt:91・:128。失効時刻を置くのは津波警報・注意報・予報と降灰予報だけ、manual/地震火山関連_解説資料.txt:227〜:228）ので、観測の失効の 24 時間は資料に記述なし（P3-C5-SEM-01 の決め）。VTSE41 の失効時刻（同 :228〜:231、jma-2026-head-control-list.txt:96）は K10 では読まない（今の器は U-T 11,354,432 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+        "requirement": "【発注 1】U-T（設計メモ :219・:237、§5 の :336、統合担当 D2・D7）: (1) 観測の失効（validUntil＝最新の採用報の ReportDateTime＋24 時間、P3-C5-SEM-01）は AC02 の形で当てる: unverified では保留の印を付けて観測点と推定区域を持ったまま view から外し、verified で今の effective \"expired\"（観測点と推定区域を捨てる、tsunami-unit.ts:124）に移す (2) 予報は時間の期限を持たないまま（P3-C5-RETENTION=A。VTSE41 の有効期限は作者裁定 2026-10-25 で P4、AC08 の (3)）で、保留の印も付かない (3) byte の予約（D2）: 入力なしで起きる形の移り（保留の印・記憶への移行）で増えうる byte を、見える観測の記録 1 件につき 21 byte として、受理の境界（fit の generationBytes）と復元の境界（decode の上限の確かめ）の両方で数える（AC10 の (5)）。器は 4,698,345（＝4,676,841＋観測 1,024×21、Q-EF-BYTES） (4) 失敗の印（D7）: until での削除と、受信の時の有効の判定（until > now、tsunami-unit.ts:635・:705）を同じ根拠の規則にする。verified の入力では今どおり。それ以外では until を過ぎても印を消さず、有効として扱う（失敗警報を重ねない） (5) 観測点の件数の上限（K12 の family ごと 3,072、P3-UNIT-T-CAPACITY-001）は保留の観測の観測点も今どおり数え、超えたときは保留の観測を見えない記録の段で退去する（P3-C5-CAPACITY）。同じ報の fragment の足し合わせ（P3-C5-OBS-MERGE）は保留の観測には当てず、見える状態に戻さない 【気象庁の資料との照合（2026-10-25、Q-EF-JMA）】VTSE51・VTSE52 は ValidDateTime を持たない（jma-2026-head-control-list.txt:91・:128。失効時刻を置くのは津波警報・注意報・予報と降灰予報だけ、manual/地震火山関連_解説資料.txt:227〜:228）ので、観測の失効の 24 時間は資料に記述なし（P3-C5-SEM-01 の決め）。VTSE41 の失効時刻（同 :228〜:231、jma-2026-head-control-list.txt:96）は K10 では読まない（今の器は U-T 11,354,432 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md:219 «097c4e992b73935b»",
           "reconstruction/contracts/p3-persist-premises.md:237 «1d49645b299abef6»",
