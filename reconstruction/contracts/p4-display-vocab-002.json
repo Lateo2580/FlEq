@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "151d8c301f9a0e118df3db2e90cfbd8a04caa060b116c0310082f739ddc5f96b",
+    "sha256": "9055268f6ee16fec1f2231f0d739af7349ec7dbd43fefffed096850d38020728",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -224,16 +224,16 @@
       },
       {
         "id": "P4-DV2-AC03",
-        "requirement": "索引の項目の型を unit で縛る（P4-DV-AC05 (1)、組 B の P3 AC05、P4-DV2-D-INDEX-TYPE=A のとき）: (1) p4-display-wire.types.ts:145 を export type WireIndexEntry<Unit extends VocabIndexUnit = VocabIndexUnit> = にし、:147 の item を VocabIndexItem<Unit> にする。:146 の保護 2 分野の行と :163 は変えない (2) owner-runtime.ts:946 の indexItem を、unit ごとに item.k で絞って VocabIndexItem<U> か null を返す表にする（型は { readonly [U in VocabIndexUnit]: (item: VocabItem) => VocabIndexItem<U> | null }、as と型の述語の関数を使わない）。表に無い種類は今の indexItem と同じく null で、索引に出ない（wireElements が unit の種類だけを作ることは P4-DV-T04 が corpus で照らす） (3) indexEntry（:947）は unit を受けて表の unit の項目を使い、WireIndexEntry<Unit> を返す。呼び出しの :963（vocabPaging の unit）と :984（request.unit）の行の中で unit を渡す (4) 索引の応答の byte・ページの境・entries の並びは変えない (5) P4-DV2-D-INDEX-TYPE=B のときは発注の前に統合担当が allowedPaths と本 AC を改める。C のときは本 AC を外し、AC06 に P4-DV-AC05 (1) の改訂を足す",
+        "requirement": "索引の項目の型を unit で縛る（P4-DV-AC05 (1)、組 B の P3 AC05、P4-DV2-D-INDEX-TYPE=A のとき）: (1) p4-display-wire.types.ts:145 を export type WireIndexEntry<Unit extends VocabIndexUnit = VocabIndexUnit> = にし、:147 の item を VocabIndexItem<Unit> にする。:146 の保護 2 分野の行と :163 は変えない (2) owner-runtime.ts:946 の indexItem を、unit ごとに item.k で絞って VocabIndexItem<U> か null を返す表にする（型は { readonly [U in VocabIndexUnit]: (item: VocabItem) => VocabIndexItem<U> | null }、as と型の述語の関数を使わない）。表は unit の種類を全部書き、VocabIndexUnit の 7 unit の VocabUnitKinds に足して表に書き忘れるとコンパイルが止まる（P4-DISPLAY-VOCAB-003）（wireElements が unit の種類だけを作ることは P4-DV-T04 が corpus で照らす） (3) indexEntry（:947）は unit を受けて表の unit の項目を使い、WireIndexEntry<Unit> を返す。呼び出しの :963（vocabPaging の unit）と :984（request.unit）の行の中で unit を渡す (4) 索引の応答の byte・ページの境・entries の並びは変えない (5) P4-DV2-D-INDEX-TYPE=B のときは発注の前に統合担当が allowedPaths と本 AC を改める。C のときは本 AC を外し、AC06 に P4-DV-AC05 (1) の改訂を足す",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-wire.types.ts:145 «16a65f6ff6f498a2»",
           "reconstruction/contracts/p4-display-wire.types.ts:147 «b0d11e18a22ada01»",
           "reconstruction/contracts/p4-display-wire.types.ts:163 «91f9cf49791169ee»",
           "reconstruction/contracts/p4-display-wire.types.ts:244 «1ef3440ce56c2332»",
           "reconstruction/src/runtime/owner-runtime.ts:947 «9e8b356c8c47933c»",
-          "reconstruction/src/runtime/owner-runtime.ts:956 «2561aa24c0618971»",
-          "reconstruction/src/runtime/owner-runtime.ts:972 «18402563d1940e18»",
-          "reconstruction/src/runtime/owner-runtime.ts:993 «9d6fe6a72b6cba7e»",
+          "reconstruction/src/runtime/owner-runtime.ts:957 «2561aa24c0618971»",
+          "reconstruction/src/runtime/owner-runtime.ts:973 «18402563d1940e18»",
+          "reconstruction/src/runtime/owner-runtime.ts:994 «9d6fe6a72b6cba7e»",
           "reconstruction/contracts/p4-display-vocab.json:452 «4817b7749ffed92a»"
         ]
       },
@@ -297,7 +297,7 @@
         "referenceIds": [
           "P4-DV2-AC02"
         ],
-        "behavior": "実際の不具合の再発防止（台帳 147、P4-DV-T06 の列、組 B の P2）。display-vocab-root.test.ts の 1 つの it で、AC02 (2) の列を composition root に通し、最後の公開の flood の activeCount 0・wire の items 0 件・owner の索引の entries 0 件、削除の差分が finalizeDone に載ることを確かめる。composition-root.ts:986 の合わせを外した実装で落ちる"
+        "behavior": "実際の不具合の再発防止（台帳 147、P4-DV-T06 の列、組 B の P2）。display-vocab-root.test.ts の 1 つの it で、AC02 (2) の列を composition root に通し、最後の公開の flood の activeCount 0・wire の items 0 件・owner の索引の entries 0 件、削除の差分が finalizeDone に載ることを確かめる。composition-root.ts:986 の合わせを外した実装で落ちる。公開の列は root ごとに分け、復元の後の最初の公開と起動完了の時点の末尾は B の列から読む（P4-DISPLAY-VOCAB-003）"
       },
       {
         "testId": "P4-DV2-T03",

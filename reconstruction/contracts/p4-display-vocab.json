@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3434966e629f0c704447c8521ad897604ee285fd",
-    "sha256": "c112bf21cfb82f3efbff5190cdc278b3750754dcc19b84336cb5e5124c41d50b",
+    "sha256": "86a099191c8506e96e779c022404b782fe8c38fcfa0e6b2316efcce269a399d1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -456,7 +456,7 @@
           "reconstruction/contracts/p4-display-vocab-tables.md:255 «7ac02826031ec71d»",
           "reconstruction/contracts/p4-display-vocab-tables.md:264 «39c2fb3a85150044»",
           "reconstruction/contracts/p4-display-vocab-tables.md:296 «0a287d9bd94f1288»",
-          "reconstruction/src/runtime/owner-runtime.ts:984 «c1120d5d6eef87ac»",
+          "reconstruction/src/runtime/owner-runtime.ts:985 «c1120d5d6eef87ac»",
           "reconstruction/contracts/p4-display-wire.types.ts:145 «16a65f6ff6f498a2»",
           "reconstruction/contracts/p4-display-vocab-tables.md:275 «4866a60c8ee125ef»",
           "reconstruction/contracts/p4-display-vocab-tables.md:274 «0cbd398d7e5a287e»"

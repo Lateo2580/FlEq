@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "6ab4a84e8eabeb41679ee7cccf7bf30124ed509c1148fd98ebe7523721194445",
+    "sha256": "5c30891122dd7841fc8f81723150367336c51a8bc05dabaaac45348c14b56dff",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -251,7 +251,7 @@
         "requirement": "詳細の取り直しの条件（review-d の 1、P4-DC2-D-RACE=A〔起草案〕）: (1) 製品のコードは変えない（composition-root.ts の sendDetail、owner-runtime.ts の版の照合、http-sse.ts の保留と詳細の経路） (2) 保証の字: 保留中に開いた詳細は 409 versionChanged。次の公開の版での取り直しが 200 になるのは、次の公開から owner の照合まで対象の項目の版が変わらないときだけ。その間に同じ項目の続報が owner に入ると（詳細の要求は入力の後に送る、composition-root.ts:1901）、取り直しも 409 versionChanged で、応答の revision は続報の版。続報の公開（最大 1 秒後）の版で開ける。開けない間は、その項目の最後の続報から 1 秒以内 (3) 試験（T01）: display-capacity-sse.test.ts の P4-DC-T04 の describe の (a) の it の後に it を 1 つ足す。(a) と同じ boot と VPBS50・followUp に、2 つ目の続報（Serial 4、送信と報の時刻を followUp からさらに 10 分後、見出しの字を followUp と別に替える）を足す。列: (a) と同じく SSE の客を 1 つ開き（recordWrites・connect）、VPBS50 を送り flushWire → followUp を送り（held）flushWire（画面の版 B）→ 客に最後に書いた snapshot の id が B の公開の sequence と同じ → 2 つ目の続報を t.h.root.mailbox.enqueue で入れる（submit も pump も呼ばない）→ B の項目の rev で requestDetail → settle → 答えは kind error・reason versionChanged で、revision は owner の今の版（B の rev と違う）→ flushWire → 客に最後に書いた id がその公開の sequence と同じで、公開の項目は同じ id で rev は 409 の revision と同じ → その rev で取り直すと kind ok・part item・同じ id。書いた版は t.wires（publishWire に渡す前の記録）だけでなく客に書いた id で確かめる（統合担当の決め（2026-12-08、ヘルツ thread 01a253ab と契約適合の子の指摘による）。t.wires だけでは flushWire の公開を空にしても通った）。(a) の :163 の行と同じ字の行を書かない（本契約の «» が 2 行に当たり check-contract が FAIL になる） (4) T01 が今の実装で通り、composition-root.ts:1901 の行を「    if (this.outstanding[head.place].deadline) return;」に置き換えた実装（詳細を入力より先に送る）で落ちる（既存の (a) はその実装でも通る）こと、http-sse.ts の flushWire を「flushWire = (): void => {};」にした実装（公開を空にする）でも落ちることを、実装担当が成果物に書く（置き換えた実装は commit しない）。T01 が固めるのは「詳細より先に入力を送る」ことで、送り済みの入力の返信を待つ（inFlightInputs）ことは T01 だけでは固めない",
         "evidenceRefs": [
           "reconstruction/src/runtime/composition-root.ts:1901 «12dac58ad787345a»",
-          "reconstruction/src/runtime/owner-runtime.ts:1003 «e91c11e61be576a7»",
+          "reconstruction/src/runtime/owner-runtime.ts:1004 «e91c11e61be576a7»",
           "reconstruction/src/display/screen/client.ts:54 «2e6346d052d41212»",
           "reconstruction/test/display-wire/display-capacity-sse.test.ts:163 «bf79b3786fdb4343»",
           "reconstruction/contracts/p4-display-capacity.json:55 «2af869243c7be458»"
