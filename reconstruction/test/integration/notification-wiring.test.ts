@@ -335,7 +335,7 @@ it("P3-CC-T01 regression / AC01・AC08(1): an observation refused by the station
   const quake = "20110311144640";
   const r = await ccRuntime({ desktop: unavailable, sound: { kind: "idle" } }, { wallTimeMs: Date.parse("2011-03-11T15:00:00+09:00"), monotonicMs: 0 });
   // 別の event の観測 4 本（各 255 点、XML の要素数の上限の内）で VTSE51 の station を 1,020 点にし、この event の先の観測（1 点）を採る。
-  // 続報（32-39_11_10、観測点 5）で 1,024 点を越える。normal の active は退去の候補にならない。
+  // 続報（同じ event の合成、観測点 2,053 点）で 3,072 点を越える。点は断られる続報の側に寄せ、state を 1,021 点に保って津波の分野を full のまま見る。normal の active は退去の候補にならない。
   for (let filler = 0; filler < 4; filler++)
     await submit(r.h, ccEnvelope(r.now, "VTSE51", observation({ eventId: `2011031100000${filler + 1}`, at: "2011-03-11T14:50:00+09:00",
       serial: 1, stations: Array.from({ length: 255 }, (_, index) => ({ code: String(30_000 + filler * 255 + index) })) })));
@@ -343,7 +343,7 @@ it("P3-CC-T01 regression / AC01・AC08(1): an observation refused by the station
   await submit(r.h, ccEnvelope(r.now, "VTSE51", observation({ eventId: quake, at: "2011-03-11T14:55:00+09:00", serial: 2, stations: [{ code: "21001" }] })));
   const observed = `normal/tsunamiObservation:VTSE51/${quake}`;
   const before = r.h.unit("U-T").observations.find((item) => item.subject === observed)!;
-  await submit(r.h, ccEnvelope(r.now, "VTSE51", readFileSync("test/fixtures/32-39_11_10_250206_VTSE51.xml", "utf8")));
+  await submit(r.h, ccEnvelope(r.now, "VTSE51", observation({ eventId: quake, at: "2011-03-11T15:10:00+09:00", serial: 3, stations: Array.from({ length: 2_053 }, (_, index) => ({ code: String(21_001 + index) })) })));
   expect(r.h.unit("U-T").observations.find((item) => item.subject === observed)).toBe(before);
   expect(before).not.toHaveProperty("unavailable");
   expect(r.h.root.state.confirmation.units["U-T"].normal.whole).toBe("capacityExceeded");
