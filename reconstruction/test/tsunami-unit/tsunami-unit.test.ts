@@ -857,7 +857,7 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     const heavy = receive(warned, big(4, "20990101000016", "52"), at(4)).state;
     // P3-NL-AC01 (4)・AC05 (1): ID は拒否した報の版の鍵から作り、置き換えた軽い失敗警報は intents から外れる。
     expect(notices(heavy).map((item) => [item.id, item.payload.level, item.disposition])).toEqual((["desktop", "sound"] as const).map((channel) =>
-      [JSON.stringify(["U-T", FAIL, JSON.stringify([Date.parse(raw(4))]), channel]), "critical", "pending"]));
+      [JSON.stringify(["U-T", FAIL, JSON.stringify([Date.parse(raw(4))]), channel, at(4).wallTimeMs]), "critical", "pending"]));
     // (a) 旧警報の予約の更新は、昇格の後には採られない（owner は pending でない intent への更新を採らない）。
     const empty = restoreOwner({ runId: "run", place: "urgent", clock: at(4), restored: { "U-E": { kind: "empty" }, "U-T": { kind: "empty" },
       "U-Q": { kind: "empty" }, "U-N": { kind: "empty" }, "U-V": { kind: "empty" } } }, linkedUnitTable, linkedUnitCodecs).state;

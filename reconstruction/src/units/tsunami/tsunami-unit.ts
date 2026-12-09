@@ -719,7 +719,7 @@ function refuse(state: TsunamiUnitState, candidate: ForecastCandidate | Observat
   const failed = state.failureMarks.find((item) => item.operation === operation && (!verified || item.until > now));
   if (emergency && (level === "warning" || level === "critical") && (failed == null || LEVELS.indexOf(level) > LEVELS.indexOf(failed.level))) {
     const at = jstClock(candidate.source.reportDateTimeRaw);
-    const notices = fresh.map((item): TsunamiIntent => ({ ...item, id: failureNoticeId("U-T", failSubject, candidate.source, item.channel),
+    const notices = fresh.map((item): TsunamiIntent => ({ ...item, id: failureNoticeId("U-T", failSubject, candidate.source, item.channel, now),
       subject: failSubject, payload: { ...item.payload, body: FAIL_BODY,
         title: `${PREFIX[operation]}【処理できていません】${item.payload.title.slice(PREFIX[operation].length)}（${at} 発表）` } }));
     const next = [...intents.filter((item) => item.subject !== failSubject), ...notices];

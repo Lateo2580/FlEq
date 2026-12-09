@@ -1114,7 +1114,7 @@ function refuse(state: SeismicUnitState, candidate: SeismicCandidate, clock: Clo
   const failed = state.failureMarks.find((item) => item.operation === operation && (!verified || item.until > now));
   if ((level === "warning" || level === "critical") && (failed == null || LEVEL_ORDER.indexOf(level) > LEVEL_ORDER.indexOf(failed.level))) {
     const at = jstClock(candidate.source.reportDateTimeRaw);
-    const notices = fresh.map((item): SeismicIntent => ({ ...item, id: failureNoticeId("U-Q", failSubject, candidate.source, item.channel),
+    const notices = fresh.map((item): SeismicIntent => ({ ...item, id: failureNoticeId("U-Q", failSubject, candidate.source, item.channel, now),
       subject: failSubject, payload: { ...item.payload, body: FAIL_BODY,
         title: `${PREFIX[operation]}【処理できていません】${item.payload.title.slice(PREFIX[operation].length)}（${at} 発表）` } }));
     const next = [...intents.filter((item) => item.subject !== failSubject), ...notices];

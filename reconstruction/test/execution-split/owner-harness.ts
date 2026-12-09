@@ -264,7 +264,7 @@ type Seed<K extends RuntimeUnitId> = Readonly<{ state: RuntimeUnitStates[K]; dea
 // test can start from any unit state. Every other input reaches the given unit rows unchanged.
 function seeded(base: UnitTable = linkedUnitTable) {
   let eew: Seed<"U-E"> | null = null, weather: Seed<"U-W"> | null = null, series: Seed<"U-F"> | null = null;
-  let tsunami: Seed<"U-T"> | null = null;
+  let tsunami: Seed<"U-T"> | null = null, seismic: Seed<"U-Q"> | null = null;
   const empty = { decisions: [], intents: [], outcomes: [], diagnostics: [], displayChanges: [], confirmationEvidence: [] } as const;
   const seeding = (input: { kind: string; material?: { inputId: string } }) =>
     input.kind === "receive" && input.material?.inputId.startsWith("seed:") === true;
@@ -285,7 +285,10 @@ function seeded(base: UnitTable = linkedUnitTable) {
       if (seeding(input) && tsunami != null) { const seed = tsunami; tsunami = null; return { ...empty, state: seed.state, nextDeadline: seed.deadline }; }
       return base["U-T"].reduce(state, input);
     } },
-    "U-Q": base["U-Q"],
+    "U-Q": { ...base["U-Q"], reduce: (state, input) => {
+      if (seeding(input) && seismic != null) { const seed = seismic; seismic = null; return { ...empty, state: seed.state, nextDeadline: seed.deadline }; }
+      return base["U-Q"].reduce(state, input);
+    } },
     "U-N": base["U-N"],
     "U-V": base["U-V"],
     "U-L": base["U-L"],
@@ -309,6 +312,9 @@ function seeded(base: UnitTable = linkedUnitTable) {
     },
     async tsunami(h: Harness, state: RuntimeUnitStates["U-T"], deadline: RuntimeUnitDeadline | null = null, clock = h.clock()) {
       tsunami = { state, deadline }; await send(h, "U-T", clock);
+    },
+    async seismic(h: Harness, state: RuntimeUnitStates["U-Q"], deadline: RuntimeUnitDeadline | null = null, clock = h.clock()) {
+      seismic = { state, deadline }; await send(h, "U-Q", clock);
     },
   };
 }
