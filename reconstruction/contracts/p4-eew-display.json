@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "f2d6f35efb48709b31cb4cdf8f47582fe327a126b1cd02475e9569eff307a5df",
+    "sha256": "099c1075031cab88e25ee0acefd176e61d48cafadd2a5350fbff8bc410fc66c3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -573,7 +573,7 @@
       },
       {
         "id": "P4-EEW-D-ASSUMED-EPI",
-        "kind": "作者",
+        "kind": "統合担当",
         "A": "wire が、仮定震源要素の報（assumed が真）の生きているカードの header.epi を null で送る（mag・depth と同じ。display-wire.ts:200 の行の中）。発注 1b のカードと発注 2 の地図は epi が null なら × 印の位置を持たない",
         "B": "wire は今のまま epi に Coordinate の生の字を送り、発注 1b のカードと発注 2 の地図が assumed が真の報では epi を読まない",
         "C": "なし",
