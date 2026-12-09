@@ -268,7 +268,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
   });
 
   // contractBoundary: P3-C5-CAPACITY=A の 4 つの上限、退去の順、normal の保護、計算量（AC04）。
-  it("P3-C5-T04 contractBoundary / AC04: 511/512/513 subjects, 1023/1024/1025 stations, 4 MiB, eviction order and no whole-state encode", () => {
+  it("P3-C5-T04 contractBoundary / AC04: 511/512/513 subjects, 3071/3072/3073 stations, 4 MiB, eviction order and no whole-state encode", () => {
     const at = clock(4_070_908_800_000);
     const seed = forecast(receive(emptyState(), decodeXml(vtse41({ at: "2099-01-01T09:00:00+09:00",
       areas: [{ code: "311", name: "千葉県内房", kind: "51" }] }), "VTSE41"), at).state, "normal/VTSE41/20990101000011")!;
@@ -340,15 +340,15 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     expect(observed.state.observations.some((item) => item.subject === obsClone(600, "VTSE51").subject)).toBe(false);
     expect(observed.state.observations.filter((item) => item.family === "VTSE52")).toHaveLength(512);
 
-    // station は family ごと 1024（三区分合算）。1024 は収まり 1025 は normal なら capacityExceeded。
+    // station は family ごと 3072（三区分合算、P3-UNIT-T-CAPACITY-001）。3072 は収まり 3073 は normal なら capacityExceeded。
     const stations = (count: number, from = 0) => Array.from({ length: count }, (_, index) => ({ code: String(30000 + from + index) }));
     const stationReport = (count: number, eventId = "20990101000008", operation: "normal" | "training" = "normal", from = 0) =>
       decodeXml(observation({ eventId, operation, at: "2099-01-01T09:00:00+09:00", serial: 1, stations: stations(count, from) }), "VTSE51");
-    expect(receive(emptyState(), stationReport(1023), at).state.observations[0].stations).toHaveLength(1023);
-    expect(receive(emptyState(), stationReport(1024), at).state.observations[0].stations).toHaveLength(1024);
-    expect(changed(receive(emptyState(), stationReport(1025), at)).decision).toBe("capacityExceeded");
+    expect(receive(emptyState(), stationReport(3071), at).state.observations[0].stations).toHaveLength(3071);
+    expect(receive(emptyState(), stationReport(3072), at).state.observations[0].stations).toHaveLength(3072);
+    expect(changed(receive(emptyState(), stationReport(3073), at)).decision).toBe("capacityExceeded");
     // 超過量を減らすのは同じ family の station を持つ観測 subject だけ（training の active を退去）。
-    const trainingStations = receive(emptyState(), stationReport(1000, "20990101000009", "training", 5000), at).state;
+    const trainingStations = receive(emptyState(), stationReport(3050, "20990101000009", "training", 5000), at).state;
     const pushed = receive(trainingStations, stationReport(25), at);
     expect(pushed.state.observations.map((item) => item.operation)).toEqual(["normal"]);
     expect(pushed.diagnostics).toMatchObject([{ reason: "tsunamiCapacityEvicted", count: 1 }]);
@@ -430,7 +430,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
       ["intent of another unit", { ...value, intents: [{ ...value.intents[0], unit: "U-E" }] }],
       ["intent subject form", { ...value, intents: [{ ...value.intents[0], subject: "normal/VXSE43/20110311144640",
         source: { ...(value.intents[0].source as object), subject: "normal/VXSE43/20110311144640" } }] }],
-      ["stations > 1024", { ...value, observations: [{ ...value.observations[0], stations: Array.from({ length: 1025 }, (_, index) =>
+      ["stations > 3072", { ...value, observations: [{ ...value.observations[0], stations: Array.from({ length: 3073 }, (_, index) =>
         ({ ...(value.observations[0].stations as Record<string, unknown>[])[0], code: String(40000 + index) })) }] }],
       ["pending > 128", { ...value, intents: Array.from({ length: 129 }, (_, index) => ({ ...value.intents[0], id: `pending-${index}` })) }],
       ["pending real 131072 + reserve", { ...value, intents: reserveOver(value.intents[0]) }],
@@ -740,7 +740,7 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
   });
 
   it("P3-CC-T16 contractBoundary / AC10(2): from one full state a warning rejection adds the failure notice, advisory and observation ones do not", () => {
-    // 件数の上限で拒否が起き、世代には失敗警報の入る余りがある state: VTSE41 の 512 件と VTSE51 の観測点 1,024 点。
+    // 件数の上限で拒否が起き、世代には失敗警報の入る余りがある state: VTSE41 の 512 件と VTSE51 の観測点 3,072 点。
     // 取消は外す: 取消を拒否させるには世代を満たすしかなく、そこでは失敗警報も入らないので段階の門を区別できない。
     const plain = first(), seed = plain.forecasts[0];
     const clone = (index: number): TsunamiForecastSubject => {
@@ -748,9 +748,9 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
       return { ...seed, eventId, subject, source: { ...seed.source, subject } };
     };
     let full: TsunamiUnitState = { ...plain, forecasts: [seed, ...Array.from({ length: 511 }, (_, index) => clone(index + 1))] };
-    for (let filler = 0; filler < 4; filler++) full = receive(full, decodeXml(observation({ eventId: `2099010100010${filler}`, at: raw(1),
+    for (let filler = 0; filler < 12; filler++) full = receive(full, decodeXml(observation({ eventId: String(20990101000100 + filler), at: raw(1),
       serial: 1, stations: Array.from({ length: 256 }, (_, index) => ({ code: String(30_000 + filler * 256 + index) })) }), "VTSE51"), at(1)).state;
-    expect(full.observations.reduce((sum, item) => sum + item.stations.length, 0)).toBe(1_024);
+    expect(full.observations.reduce((sum, item) => sum + item.stations.length, 0)).toBe(3_072);
     for (const [label, material, count] of [["warning", report(3, areas(1, "51"), { eventId: "20990101000020" }), 2],
       ["advisory", report(3, areas(1, "62"), { eventId: "20990101000021" }), 0],
       ["observation", decodeXml(observation({ eventId: "20990101000022", at: raw(3), serial: 1, stations: [{ code: "21001" }] }), "VTSE51"), 0],

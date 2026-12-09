@@ -110,7 +110,7 @@ class ObservationTable {
         const count = { VTSE51: [0, 0], VTSE52: [0, 0] };
         for (const item of state.observations) { count[item.family][0]++; count[item.family][1] += item.stations.length; }
         return [["U-T.forecasts", state.forecasts.length, 512], ...units([["U-T.observations:VTSE51", count.VTSE51[0]], ["U-T.observations:VTSE52", count.VTSE52[0]]], 512),
-          ...units([["U-T.stations:VTSE51", count.VTSE51[1]], ["U-T.stations:VTSE52", count.VTSE52[1]]], 1_024)];
+          ...units([["U-T.stations:VTSE51", count.VTSE51[1]], ["U-T.stations:VTSE52", count.VTSE52[1]]], 3_072)];
       }, (state) => state.forecasts.flatMap((item) => item.unavailable == null ? [] : [[item.unavailable.source.inputId]])),
       "U-Q": this.wrap(base["U-Q"], (step) => step.state, (state) => [["U-Q.events", state.earthquakes.length, EVENT_LIMIT], ["U-Q.longPeriods", state.longPeriods.length, LONG_PERIOD_LIMIT]],
         (state) => [...state.earthquakes.flatMap((item) => item.unavailable == null || item.unavailable.length === 0 ? [] : [item.unavailable.map((mark) => mark.source.inputId)]),
@@ -205,7 +205,7 @@ const OPTIONS: readonly (readonly [string, string, string | null])[] = [
   ["U-Q.events", "P3-C7-CAPACITY-BUDGET の RET-01（event 512）", "U-Q の容量の新しい契約"],
   ["U-W.", "P3-UW-CANON-001 の上限（normal の partial 384・training/test 合算 64・取消の履歴 2・保存の器）", "P3-UW-CANON-001"],
   ["U-F.bytes", "U-F の state の持ち方（P3-UF-PUBLIC-001 は view だけで state を変えない）", "U-F の容量の新しい契約"],
-  ["U-T.stations", "P3-C5-CAPACITY（p3-tsunami-unit.json）の観測点の上限", "P3-C5-CAPACITY の行き先の契約"],
+  ["U-T.stations", "P3-C5-CAPACITY（p3-tsunami-unit.json）の観測点の上限", "P3-UNIT-T-CAPACITY-001"],
   ["U-N.information", "P3-C8-CAPACITY（p3-nankai-unit.json）の情報の深さ", "P3-C8-CAPACITY の行き先の契約"],
   ["U-E.family", "P3-EEW-GATE-EVICT-001 の family 512（10 分）", "P3-EEW-GATE-EVICT-001"],
   ["snapshot", "要約の順（P3-LIMIT-RULES-001 の P3-LIM-AC06 の起草案、作者裁定 D0 で材料として残したもの）", "2 つ目の単位（C1）"],

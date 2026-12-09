@@ -29,8 +29,8 @@ import {
 // P3-TSUNAMI-UNIT-001（C5、I-U-T）: U-T の意味・通知・容量・codec・射影。
 
 const SCHEMA = "p3-tsunami-unit-v9" as const;
-// P3-C5-CAPACITY=A と P3-C5-RES-01・RET-01〜03。
-const FORECAST_LIMIT = 512, OBSERVATION_LIMIT = 512, STATION_LIMIT = 1024;
+// P3-C5-CAPACITY=A と P3-C5-RES-01・RET-01〜03（RET-02 は P3-UNIT-T-CAPACITY-001 で 3,072）。
+const FORECAST_LIMIT = 512, OBSERVATION_LIMIT = 512, STATION_LIMIT = 3072;
 // P3-NL-D-CAPACITY=A: 4 MiB に印（予報 512・観測 512×2 family、観測は fragment の鍵 16 件）と失敗の印（operation 3 つ）の最悪の分を足す。
 // P3-EF-AC06 (3)・AC10 (5): 入力なしで起きる期限切れの保留の印の分（観測 512×2 family）も足す（4,698,345）。
 // P3-UM-RES-09: 読めない所の印（予報 512・観測 512×2 family）・原文の予算・カードの分も足す。
