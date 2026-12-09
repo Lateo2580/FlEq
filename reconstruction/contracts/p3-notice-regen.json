@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dd76d3a0fbb3497c5adcb7afb6444cfd736c9a66",
-    "sha256": "6648d1c9f478293ed6a053bd12b7bef3cf5e2eb29a95d8dd309073f6b3b57fcf",
+    "sha256": "539eddb791dda4684c13bfe58fa5803c066ebc0355d8a8fb416dcf9ab2b6f4da",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -122,7 +122,7 @@
     "contractId": "P3-NOTICE-REGEN-001",
     "mode": "implementation",
     "objective": "構造的欠陥台帳 169（2026-12-09）の欠けを塞ぐ。U-T・U-Q の失敗の通知（【処理できていません】、P3-CURRENCY-COVERAGE-001 の P3-CC-AC10）の id は断った報の版から作るので、同じ版の報が失敗の印の until の後にもう一度届いて作り直すと、古い回と同じ id・試行 0 回・新しい期限の intent になる。publisher の期限の表の行は同じ key で古い期限のまま残り、作り直した desktop を試行の前に expired にする（列 A）。間に期限の処理が入ると、古い回あての expired の更新が id だけで照合されて作り直した desktop に適用され、intents から外す（列 B）。回収が先に済んだ場合（列 C）は今も試行される。直し方は作者の分岐 P3-NRG-D-FIX の A（作者裁定 2026-12-09 13:07、推奨どおり: failureNoticeId の末尾に拒否の受信の時計の wallTimeMs を足し、古い回と id を分ける）。画面と音の出方の決まり（印の until の後の拒否でもう一度鳴らす）は P3-CC-AC10 の (6) の契約の字のままで、本契約は変えない（Q-NRG-RULED）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す（D-FIX=A は仕組みを足さず、既存の関数に引数を 1 つ足す。無いと壊れるもの: 作り直した desktop に古い回の期限の表の行と古い回あての更新が適用され、試行されずに消える）。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに対応するかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "abc8480f675f0feaafa3795a68cd5f1be7d85f11",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
