@@ -352,16 +352,16 @@ async function run() {
   server.publishWire(snapshot(44, ["一"], 6), true);
   check("P4-DS3-T02 6 件の版が描かれる", await until(`performance.getEntriesByName("fleq:s0:painted:smoke:44", "mark").length === 1`), "painted smoke:44");
   // P4-DS4-T04: 6 件の時計を 2 つの時刻で読む（時分の先頭の箱の左端と #clock-time の幅。読みは probe）。読んだ後に実時間へ戻す
-  const sixAt = async (ms) => { await fire(ms); await settle(); return probe(`(() => { const t = document.getElementById("clock-time"); return { left: t.querySelector(".fx-d").getBoundingClientRect().left, width: t.getBoundingClientRect().width, clock: ${clockRead} }; })()`); };
+  const sixAt = async (ms) => { await fire(ms); const settled = await settle() != null; return { settled, ...await probe(`(() => { const t = document.getElementById("clock-time"); return { left: t.querySelector(".fx-d").getBoundingClientRect().left, width: t.getBoundingClientRect().width, clock: ${clockRead} }; })()`) }; };
   const sixLate = await sixAt(JST(2026, 12, 6, 23, 59, 59, 500)), sixEarly = await sixAt(JST(2026, 12, 6, 11, 11, 11, 500));
   await fire(null);
-  await settle(realClock(false));
-  const sixOk = sixLate.clock.time === "23:59" && sixLate.clock.sec === "59" && sixEarly.clock.time === "11:11" && sixEarly.clock.sec === "11"
+  const sixBack = await settle(realClock(false)) != null;
+  const sixOk = sixLate.settled && sixEarly.settled && sixBack && sixLate.clock.time === "23:59" && sixLate.clock.sec === "59" && sixEarly.clock.time === "11:11" && sixEarly.clock.sec === "11"
     && Math.abs(sixLate.left - sixEarly.left) < 0.5 && sixLate.width <= 268 && sixEarly.width <= 268;
   check("P4-DS3-T02 6 件の時計は下の中央に時分と秒だけ、時刻によらず時分の先頭の左端が同じ", sixOk && await probe(`(() => { const c = document.getElementById("clock"), d = document.getElementById("clock-date"), t = document.getElementById("clock-time");
     const r = t.getBoundingClientRect();
     return c.style.left === "824px" && c.style.top === "960px" && c.style.width === "272px" && c.style.height === "80px" && ${TIME_SHAPE} && /^\\d{2}:\\d{2}$/.test(${clockRead}.time) && /^\\d{2}$/.test(${clockRead}.sec) && d.childNodes.length === 0
-      && d.textContent === "" && getComputedStyle(d).display === "none" && Math.abs(r.left + r.width / 2 - 960) < 1; })()`), `clock (824, 960, 272, 80) ${JSON.stringify({ sixLate, sixEarly })}`);
+      && d.textContent === "" && getComputedStyle(d).display === "none" && Math.abs(r.left + r.width / 2 - 960) < 1; })()`), `clock (824, 960, 272, 80) ${JSON.stringify({ sixLate, sixEarly, sixBack })}`);
   server.publishWire(snapshot(45, ["一"]), true);
   check("P4-DS3-T02 0 件へ戻ると時計は左 40 で年月日つき", await until(`performance.getEntriesByName("fleq:s0:painted:smoke:45", "mark").length === 1 && document.getElementById("clock").style.left === "40px"
     && document.getElementById("clock-date").textContent !== "" && getComputedStyle(document.getElementById("clock-date")).display !== "none"`), "clock (40, 960)");
