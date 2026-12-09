@@ -943,16 +943,17 @@ function wireElements(state: OwnerState, unit: VocabUnit): readonly WireElement[
 }
 // 詳細の項目は切らない（P4-DV-D-UNBOUNDED-TEXT=A）。索引に出るのは 15 種（U-W・U-F は既存の索引の口）。
 const detailItem = (element: WireElement): VocabItem => vocabItem(element.source, { id: element.id, rev: element.revision }, true);
-// unit ごとに item.k で絞る表。別の分野の種類を書くとコンパイルが止まる（P4-DV2-AC03）。表に無い種類は索引に出ない。
+// unit ごとに item.k で絞る表。別の分野の種類を書くとコンパイルが止まる（P4-DV2-AC03）。unit の種類を全部書く。VocabIndexUnit の 7 unit の VocabUnitKinds に足して表に書き忘れると、偽の枝の outside がその unit の行でコンパイルを止める（P4-DV3-AC01）。
 const indexItem: { readonly [U in VocabIndexUnit]: (item: VocabItem) => VocabIndexItem<U> | null } = {
-  "U-N": (item) => item.k === "nankai.current" || item.k === "nankai.information" ? item : null,
-  "U-V": (item) => item.k === "volcano.alert" || item.k === "volcano.eruption" || item.k === "volcano.ashfall" || item.k === "volcano.bulletin" || item.k === "volcano.shortfall" ? item : null,
-  "U-L": (item) => item.k === "landslide.office" ? item : null,
-  "U-R": (item) => item.k === "flood.event" ? item : null,
-  "U-B": (item) => item.k === "briefing.current" ? item : null,
-  "U-M": (item) => item.k === "localBulletins.tornado" || item.k === "localBulletins.heat" || item.k === "localBulletins.transient" ? item : null,
-  "U-Y": (item) => item.k === "typhoon.analysis" || item.k === "typhoon.probability" ? item : null,
+  "U-N": (item) => item.k === "nankai.current" || item.k === "nankai.information" ? item : outside<"U-N">(item.k),
+  "U-V": (item) => item.k === "volcano.alert" || item.k === "volcano.eruption" || item.k === "volcano.ashfall" || item.k === "volcano.bulletin" || item.k === "volcano.shortfall" ? item : outside<"U-V">(item.k),
+  "U-L": (item) => item.k === "landslide.office" ? item : outside<"U-L">(item.k),
+  "U-R": (item) => item.k === "flood.event" ? item : outside<"U-R">(item.k),
+  "U-B": (item) => item.k === "briefing.current" ? item : outside<"U-B">(item.k),
+  "U-M": (item) => item.k === "localBulletins.tornado" || item.k === "localBulletins.heat" || item.k === "localBulletins.transient" ? item : outside<"U-M">(item.k),
+  "U-Y": (item) => item.k === "typhoon.analysis" || item.k === "typhoon.probability" ? item : outside<"U-Y">(item.k),
 };
+function outside<U extends VocabIndexUnit>(_kind: Exclude<VocabItem["k"], VocabIndexItem<U>["k"]>): null { return null; }
 const indexEntry = <Unit extends VocabIndexUnit>(unit: Unit, element: WireElement): WireIndexEntry<Unit> | null => {
   const item = indexItem[unit](detailItem(element));
   return item == null ? null : { id: element.id, revision: element.revision, operation: element.operation, part: "item", item };
