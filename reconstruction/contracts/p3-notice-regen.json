@@ -1,0 +1,394 @@
+{
+  "meta": {
+    "draftedFromOid": "dd76d3a0fbb3497c5adcb7afb6444cfd736c9a66",
+    "sha256": "7583f1d91d6e56ab7f9ca70cc80d4e48aaa0888b61167e7cb985edf6b57babb2",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P3-NRG-D-FIX",
+        "kind": "作者",
+        "question": "同じ報（同じ版）で期限の後に作り直した【処理できていません】の desktop が、試行されずに消える欠け（構造的欠陥台帳 169）を、どの形で直すか",
+        "A": "失敗の通知の id に作り直しを区別する値を入れる。failureNoticeId（reconstruction/src/units/notice-mark.ts:46 «d97d65817aa95247»・reconstruction/src/units/notice-mark.ts:47 «c47f912325d920a3»）の末尾に、その拒否の受信の時計の wallTimeMs（U-T は refuse の now、reconstruction/src/units/tsunami/tsunami-unit.ts:693 «5dfda5aedd37f217»。U-Q は reconstruction/src/units/seismic/seismic-unit.ts:1071 «5dfda5aedd37f217»）を 5 つ目の要素として足し、呼ぶ 2 か所（reconstruction/src/units/tsunami/tsunami-unit.ts:722 «eccdaf1a33649660»・reconstruction/src/units/seismic/seismic-unit.ts:1117 «48e788bd23cac394»）が now を渡す（P3-NRG-D-VALUE）。触る file: src の 4 行（notice-mark.ts の :46・:47、tsunami-unit.ts の :722、seismic-unit.ts の :1117。:45 の注釈を含めて 5 行、行の数は変えない）と試験 1 行（P3-NRG-T03）。何が変わるか: 列 A・B の作り直しは id が古い回と別になる。publisher の配送の状態はすべて [unit, id] か id を含む照合で引くので、id が別なら古い回の状態は作り直した intent と照合されない: 期限の表の行（key は reconstruction/src/runtime/composition-root.ts:203 «ee4d77eec9309d33»。古い key は mirror から消えた時点で reconstruction/src/runtime/composition-root.ts:1213 «5fa98270ed59d304» が消し、新しい key の行を reconstruction/src/runtime/composition-root.ts:1219 «32ecbf1539792290»・reconstruction/src/runtime/composition-root.ts:1223 «c1316ed7219f7ac9» が作り直しの期限で作る）、古い回あての expired の更新（unit は id だけで引く、reconstruction/src/units/tsunami/tsunami-unit.ts:835 «5b58cc7b1c6033e9»・reconstruction/src/units/seismic/seismic-unit.ts:1289 «5b58cc7b1c6033e9»。owner はその id の pending が無い更新の組を採らない、reconstruction/src/runtime/owner-runtime.ts:551 «6af0a32f7c614e1c»）、走っているか止めている古い回の試行（publisher の sameIntent、reconstruction/src/runtime/composition-root.ts:204 «86060fb7a576b59d»。A7 の照合、reconstruction/src/notification-delivery/notification-delivery.ts:9 «21201b19f942d894»）、試行の id（unit:id:回数、reconstruction/src/notification-delivery/notification-delivery.ts:79 «b9b62c8d0f38e8db»）、送っている更新・予約・復元の保留の key（reconstruction/src/runtime/composition-root.ts:1205 «640c4a834bec8b09»・reconstruction/src/runtime/composition-root.ts:1275 «317046bacfffb29c»・reconstruction/src/runtime/composition-root.ts:1340 «6623b4d9210e97ca»）。同じ Control/DateTime の別の報の重い拒否が軽い失敗の通知を置き換える場合（reconstruction/src/units/tsunami/tsunami-unit.ts:725 «e7171c56b8bbc852»・reconstruction/src/units/seismic/seismic-unit.ts:1120 «e7171c56b8bbc852»。U-T・U-Q の family の版のキー（versionKey）は Control/DateTime だけ、Q-NRG-CODE の (6)）も、2 つの受信の wallTimeMs が違えば id が分かれる。ほかの通知への波及: ふつうの intent の id（noticeId、reconstruction/src/units/notice-mark.ts:42 «4b0c2488b5b19d08»）は変えない。U-Q は U-T と同じ 1 行の直しで塞がる。保存の形: 欄は足さず、id の文字列が長くなるだけ（U-T の codec は id を文字列と一意だけで確かめる、reconstruction/src/units/tsunami/tsunami-unit.ts:1177 «6cb8a8008e547bab»・reconstruction/src/units/tsunami/tsunami-unit.ts:1199 «91928794c872e3c8»。U-Q も同じ、reconstruction/src/units/seismic/seismic-unit.ts:1632 «437a1bcef5a835c5»・reconstruction/src/units/seismic/seismic-unit.ts:1652 «0e394405054cf432»）ので、保存の版は上げない（P3-NRG-D-VERSION）",
+        "B": "配送の側で通知の作成の回を区別する（id は今のまま）。何が変わるか・触る file: (1) 配送の更新の型（reconstruction/contracts/p2-shared-runtime.types.ts:139 «02bec28be4213ee1»。今は作成時刻を持たない）に createdAt を足し、updateOf（reconstruction/src/runtime/composition-root.ts:209 «759db48f4777dcc6»）で入れ、applyIntentUpdate（reconstruction/src/units/notice-mark.ts:81 «892eae213d630ca9»）が createdAt の違う更新を採らない（12 unit が通る）(2) 期限の表の行（型 reconstruction/contracts/p2-notification-delivery.types.ts:46 «c19db469a893ebf1»〜:51）に作成時刻を持たせ、生きている intent の createdAt と違えば作り直す（:1213〜:1225。intent の参照が変わったかでは見分けない: D-PENDING の title の書き換えは同じ回で行を保つ、P3-CC-T15、reconstruction/test/integration/notification-wiring.test.ts:529 «e988a2b0300dc44e»）。A7 の失敗の後の行の作り直し（reconstruction/src/notification-delivery/notification-delivery.ts:123〜:125）も作成時刻を引き継ぐ (3) 試行の型（reconstruction/contracts/p2-notification-delivery.types.ts:14 «e5078eba5e68adce»）に作成時刻が無く、A7 の same（:9〜:11）・publisher の sameIntent（:204〜:206）・結果の照合（reconstruction/src/runtime/composition-root.ts:1449 «8199a9a0da3c32d1»）は古い回の試行を作り直した intent に照らし、試行の id（:79）も 1 回目から同じになるので、試行にも作成時刻を足して比べる (4) 送っている更新・予約・復元の保留の key（:203・:1205・:1275・:1340）は [unit, id] のままなので、古い回の更新が返るまで作り直しは選ばれない（返った後に選ばれる）。試験: reconstruction/test に『lossReason:』を書く行が 17 file・76 行あり（grep。更新を組む行と期待の行を含む）、そのうち intent を広げずに更新を組む所は createdAt を足す。ほかの通知への波及: すべての unit のすべての intent に効く（ふつうの intent が同じ id で作り直される場合も塞ぐ）。U-Q も同じ直しで塞がる。保存の形: 変えない（更新は owner と publisher の間で受け渡すだけで保存しない。期限の表は publisher の state で起動のたびに空から作る、reconstruction/src/runtime/composition-root.ts:572 «2aaf05e6ad26e3bb»。試行は保存しない）",
+        "recommended": "A",
+        "provisional": "A（起草の推奨）",
+        "status": "起草案（作者の裁定待ち、2026-12-09 起草）",
+        "ruling": "未裁定",
+        "reason": "場面（作り物。台帳 169 の列 A・B と同じ並び）。前提: 通常の運用、時計は確かめ済み、desktop の通知が出せない状態（adapter が notStarted を返す）が続いている。09:03:00 に津波警報を含む VTSE41 を容量で断り、desktop と音の【処理できていません】を作る（desktop の期限 09:06:00、音の期限 09:04:00。失敗の印の until は 09:06:00、reconstruction/src/units/tsunami/tsunami-unit.ts:727 «7ed40ab348f01bcd»）。音は鳴り、鳴った音は delivered になって owner の intents から外れる（reconstruction/src/units/tsunami/tsunami-unit.ts:844 «b962af5b37ed245e» の読み）。desktop は出せないまま再試行で残る。09:05:59.999 に同じ報がもう一度届き、owner は 09:06:00.001 に受ける。印の until を過ぎたので（reconstruction/src/units/tsunami/tsunami-unit.ts:719 «96447d0d4c51d953»）同じ報の desktop と音の【処理できていません】を作り直す。今: (列 A) 作り直した desktop は古い desktop と同じ id・試行 0 回・期限 09:09:00.001 で作られるが、publisher の期限の表の行は同じ key で 09:06:00 のまま残り（:1219 は行が無いときだけ作る）、reconstruction/src/runtime/composition-root.ts:1155 «9b1f84cc611e5d98» が試行の前に expired にする。(列 B) 間に 09:06:00 の期限の処理が入ると、古い desktop あての expired の更新（reconstruction/src/runtime/composition-root.ts:1173 «5e96320963bf1a56»）が owner に入力の後で届き、id だけで照合されて作り直した desktop に適用され、その desktop を intents から外す（reconstruction/src/units/tsunami/tsunami-unit.ts:844 «b962af5b37ed245e»）。どちらも desktop の試行は 0 回。音は作り直した音が鳴る（古い音は鳴った時点で intents から外れて mirror からも消え、publisher の行も消えているので、作り直した音は新しい行を持つ。:844〜:846 と :1213〜:1225 の読みで、試験では確かめていない。probe は音の試行を出力したが期待にはしていない）。A・B どちらの直しでも: 09:06:00.001 に作り直した desktop を試し、desktop が出せるようになっていれば『【処理できていません】津波警報（09:03 発表）』が出る（期限 09:09:00.001）。音は今と同じく鳴る。A と B の違いは画面と音には出ず、直す所の広さと、ふつうの intent にも効くかどうか。 推奨 A の理由: (1) 直す所が src の 4 行（:45 の注釈を含めて 5 行）で、型・配送の更新・A7・publisher に触れない (2) publisher の配送の状態は全部 id で引くので、id が別になれば期限の表・古い回の更新・走っている古い回の試行・試行の id・送っている更新と予約の key がまとめて分かれる。B はこれらを 1 つずつ直す必要があり、どれかを落とすと列が 1 つ残る（例: 試行に作成時刻を足し忘れると、走っている古い回の試行の結果が作り直した intent に適用される） (3) 同じ Control/DateTime の別の報の重い拒否が軽い通知を置き換える場合も、受信の時刻が違えば id が分かれる。A の代償: ふつうの intent の同じ id の作り直しは塞がない（残存リスク (3)、起きる場面を本契約の起草では組めていない）。同じ ms に処理した 2 つの拒否は分かれない（残存リスク (1)）。 作者に見せる字: 問い「同じ報で作り直した【処理できていません】が試行されずに消える欠けを、どちらの形で直しますか（出方は A・B で同じ）」。場面「desktop の通知が出せない間に、09:03 の津波警報を容量で断った通知が 3 分の期限まで残る。期限ちょうどの 09:06 に同じ報がもう一度届いて通知を作り直すが、今はそれが試行されずに消える。音は鳴る」。★A 通知の id に作った時刻を入れる（推奨）「直す所は津波と地震の【処理できていません】の id を作る 4 行。ほかの通知には効かない」。B 配送の側で作った回を見分ける「直す所は型 2 つと配送の 5 か所ほど。すべての通知に効く」。推奨「A。どちらでも 09:06 に作り直した desktop が試行される。A は直す所が小さく、配送の側の照合が全部まとめて分かれる」"
+      },
+      {
+        "id": "P3-NRG-D-VALUE",
+        "kind": "統合担当",
+        "A": "D-FIX=A で足す値は、その拒否の受信の時計の wallTimeMs（refuse の now、U-T :693・U-Q :1071）。製品の時計は Date.now() で整数（reconstruction/src/runtime/composition-root.ts:246 «b3d7f992997bbd3d»）",
+        "B": "失敗の印（reconstruction/contracts/p2-shared-runtime.types.ts:149 «80ae35de6f042aee»）に作り直しの連番を足し、その連番を id に入れる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、起草 2026-12-09。D-FIX=A のときだけ使う）",
+        "ruling": "起草で A（統合担当、2026-12-09）",
+        "reason": "分けたい相手: 同じ [unit, 固定の subject, 版のキー, channel] の古い回で、publisher にまだ状態（期限の表の行・送っている更新・走っている試行・予約）が残りうるもの。同じ版の作り直しは、時計を確かめた後に失敗の印の until（古い回の now＋180,000）を過ぎてからしか起きない（:719）ので、作り直しの now は古い回の now より 180,000 以上大きく、必ず違う。確かめる前は印が until によらず有効で作り直さない。分かれない場合: (a) 別の報（同じ Control/DateTime）の重い拒否が同じ ms の受信で起きたとき (b) 印の回収の後に壁時計が古い回の now ちょうどまで戻ったとき。どちらも今の動きと同じで、悪くはならない（残存リスク (1)(2)）。byte: 要素 1 つ（, と 13 桁ほどの整数、約 14 byte）が失敗の通知ごとに増え、refuse の収まりの判定（U-T reconstruction/src/units/tsunami/tsunami-unit.ts:712〜:714、U-Q reconstruction/src/units/seismic/seismic-unit.ts:1107〜:1109）が実際の byte で数える。配送の更新の伸び（deliveryGrowth）は id を数えないので変わらない。B は印の型・読み戻し（reconstruction/src/units/notice-mark.ts:193）・印の byte の上界（:226 の FAILURE_MARKS_MAX_BYTES）を変え、保存の形が変わる（前の build へ戻すと連番が落ち、戻し直した後に連番が古い回と重なりうる）。B が A より多く分けるのは (a)(b) だけ"
+      },
+      {
+        "id": "P3-NRG-D-VERSION",
+        "kind": "統合担当",
+        "A": "D-FIX=A で失敗の通知の id の形が変わっても、保存の版（p3-tsunami-unit-v9・p3-seismic-unit-v11）を上げない",
+        "B": "版を上げ、前の版を初期化する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、起草 2026-12-09）",
+        "ruling": "起草で A（統合担当、2026-12-09）",
+        "reason": "欄は足さない。U-T・U-Q の codec は intent の id を文字列と一意だけで確かめる（:1177・:1199、U-Q :1632・:1652）ので、直した build は前の 4 要素の id の保存を読み、前の build も 5 要素の id の保存を読める。保存してあった失敗の通知は元の id のまま戻り、次に作る失敗の通知（固定の subject の通知を全部置き換える、:725・U-Q :1120）から新しい形になる。D-FIX=B は保存の形を変えないので、どちらの D-FIX でも版を上げる理由は無い"
+      },
+      {
+        "id": "P3-NRG-D-ORDER",
+        "kind": "統合担当",
+        "A": "本契約を P3-UNIT-T-OVER-NOTICE-001 より先に配送する。その契約は本契約の配送の後に起草をし直し（AC02 の id の要素の並びと «»）、実装（作業 clone の b5f99264）を本契約の上で作り直す",
+        "B": "P3-UNIT-T-OVER-NOTICE-001 を先に配送し、本契約をその上で起草し直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、起草 2026-12-09）",
+        "ruling": "起草で A（統合担当、2026-12-09。起草の依頼の『この契約の配送はこの直しの後になる見込み』に合わせた）",
+        "reason": "2 つの契約は同じ行（notice-mark.ts:46・:47、tsunami-unit.ts:722）を変える。P3-UNIT-T-OVER-NOTICE-001 は failureNoticeId の末尾に任意の観測の subject を足す（reconstruction/contracts/p3-unit-t-over-notice.json:242 «b6dd6c2bd5cc8dd0»）。A なら id の並びは [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject（観測の拒否だけ）] になり、その契約の『要素の数が違うので観測の拒否の id は予報の拒否の id と一致しない』は 6 と 5 で保たれる。拒否の時刻だけでは同じ ms に処理した観測と予報の拒否が分かれないので、その契約の 5 つ目（観測の subject）は本契約の後も要る。本契約の配送の commit が main の P3-UNIT-T-OVER-NOTICE-001 に当てるのは «» の付け直しだけ（check-contract が求める）で、本文は変えない（本文を main で変えると作業 clone の写しとぶつかる。本文の直しはその契約の起草のし直し、Q-NRG-OVER）。main の写しと作業 clone の写しは 26 行違う（2026-12-09 の git diff --stat）"
+      },
+      {
+        "id": "P3-NRG-D-TEST",
+        "kind": "統合担当",
+        "A": "回帰の試験は reconstruction/test/tsunami-unit/tsunami-runtime.test.ts の末尾に新しい describe で置き、U-Q の seed（初期の state を owner に入れる関数）は owner-harness.ts の seeded() に U-T の seed と同じ形で足す",
+        "B": "reconstruction/test/integration/notification-wiring.test.ts に置く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、起草 2026-12-09）",
+        "ruling": "起草で A（統合担当、2026-12-09）",
+        "reason": "tsunami-runtime.test.ts は製品の publisher と in-process の owner に、checkpoint と診断を memory の file で渡す組み方を既に持つ（reconstruction/test/tsunami-unit/tsunami-runtime.test.ts:93 «fb1edb125c8c2557» の describe と同じ file の MemoryFiles・MemoryDiagnostics）。repo の外の probe（same-id-failure-notice.test.ts）も同じ組み方。notification-wiring.test.ts は OS の一時 dir に書く組み方。tsunami-runtime.test.ts を引く «» は他の契約に無い（git grep）。seeded() は U-Q の reducer を base[\"U-Q\"] のまま渡す（reconstruction/test/execution-split/owner-harness.ts:288 «9df531a3651573ab»）ので、publisher の層で U-Q の初期の state を 1,024 件の地震にする関数が無い。U-T の seed（reconstruction/test/execution-split/owner-harness.ts:310 «cbeb714a7e9de229» と、reduce を差し替える :284〜:287）と同じ形で足せば、試験の file で reducer の差し替えを書き直さずに済む（既存の helper の形を使う）"
+      },
+      {
+        "id": "P3-NRG-D-ID",
+        "kind": "統合担当",
+        "A": "id を P3-NOTICE-REGEN-001、file を reconstruction/contracts/p3-notice-regen.json にする",
+        "B": "P3-NOTICE-LEDGER-002（p3-notice-ledger-002.json）にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、起草 2026-12-09）",
+        "ruling": "起草で A（統合担当、2026-12-09）",
+        "reason": "起草の branch（draft/notice-regen）の名を残し、P3- の接頭辞と通知の語を P3-NOTICE-LEDGER-001・P3-UNIT-T-OVER-NOTICE-001 に倣った。B を採らないのは、-002 は元の契約の続きの名で、P3-NOTICE-LEDGER-001 が全 unit の通知の id と印を持つのに、本契約は U-T・U-Q の失敗の通知の id（P3-NL-AC01 の (4)）だけを変えるため"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-NRG-CODE",
+        "status": "closed",
+        "source": "起草（main dd76d3a0 のコードを読んだ。repo の外の probe same-id-failure-notice.test.ts は読んだだけで実走は無し。列 A・B・C の結果は台帳 169 の記録による）",
+        "closed": "(1) 失敗の通知の id は JSON.stringify([unit, 固定の subject, 拒否した報の版のキー, channel])（:46・:47）で、呼ぶのは U-T の :722 と U-Q の :1117 だけ（reconstruction/src と reconstruction/test を grep。試験は id を組まず、id の形を期待に書くのは reconstruction/test/tsunami-unit/tsunami-unit.test.ts:860 «0445d680b191ecf2» だけ） (2) 期限の表の行は [unit, id] の key で、行が無いときだけ作る（:1219）。消すのは key が mirror の pending に無いとき（:1213）。表は publisher の state で、起動のたびに空から作る（:572） (3) U-T・U-Q の intentUpdate は id だけで元の intent を引き（:835・:1289）、applyIntentUpdate（:81）は disposition が変われば当てる（reconstruction/src/units/notice-mark.ts:82 «8fca225e7dfe603f»）。pending でなくなれば intents から外す（:844） (4) owner は、組の中に pending の intent が無い id の更新が 1 つでもあれば組ごと採らない（:551）。採った更新の lossReason だけを数える（reconstruction/src/runtime/owner-runtime.ts:568 «afb1c3e40f09d666»）。採らなかった組のほかの更新は、publisher の次の評価で mirror にまだ pending として残るので、もう一度送られる（:1147〜:1177・:1373〜:1406 の読み） (5) 失敗の印の until は作った通知の expiresAt の最大（:727）、作る条件は同じ operation の印が無いか、時計を確かめた後に until を過ぎたか、新しい段が重いとき（:719・:720、U-Q reconstruction/src/units/seismic/seismic-unit.ts:1114 «96447d0d4c51d953»・reconstruction/src/units/seismic/seismic-unit.ts:1115 «f2fd98258357885a»） (6) U-T・U-Q が受ける family（VTSE41・VTSE51・VTSE52・VXSE51・VXSE52・VXSE53・VXSE62 など）の版のキー（versionKey）は Control/DateTime だけ（reconstruction/src/contracts-revision/version.ts の HEAD_THEN_CONTROL にも、Serial を足す EEW の VXSE43〜45 にも入らない） (7) ふつうの intent: 系列の印は記録の上にある（reconstruction/src/units/tsunami/tsunami-unit.ts:387 «65ca106c0a3552c7»）。記録は retainUntil の回収で印ごと外れ（reconstruction/src/units/tsunami/tsunami-unit.ts:771 «fec8c79a19d271f8»）、印が無ければ同じ版でも作る（reconstruction/src/units/notice-mark.ts:51 «c90451e0dd11c949»）ので、記録が外れた後に同じ版が届くと同じ id の intent が作り直されうる。古い intent が配送の側にまだ残っている間にそれが起きる場面は、起草では組めていない（作り直しの時刻が古い回の期限にそろう理由が、失敗の通知と違って無い）",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-NRG-RULED",
+        "status": "closed",
+        "source": "P3-CURRENCY-COVERAGE-001 の P3-CC-D-FAILNOTICE（作者裁定 2026-10-15）と P3-CC-AC10 の (6)、P3-NOTICE-LEDGER-001 の P3-NL-AC02 の (6)",
+        "closed": "引用（作者裁定の字）: P3-CC-AC10 の (6)『続いたとき: 同じ拒否報の再送・古い報の遅着・別の subject の拒否が、同じか軽い段階なら鳴らさず、既存の失敗警報の id・期限・配送の状態はそのまま。…失敗警報の intent が state から回収された後（…失敗の印の until〔最後に作った失敗警報の expiresAt〕まで同じか軽い段階を作らない、P3-NL-AC02 の (6)）は、次の拒否で再び鳴りうる』（reconstruction/contracts/p3-currency-coverage.json:593 «d306c3bb4a14d7d5»）。今の試験も回収の後の同じ段の拒否で鳴ることを期待する（P3-CC-T18、reconstruction/test/tsunami-unit/tsunami-unit.test.ts:883 «554af2ca065f4211»〜reconstruction/test/tsunami-unit/tsunami-unit.test.ts:886 «5af930728f83dd55»）。起草の読み（作者の字ではない）: (a) 印の until の後に同じ報がもう一度届いた場合も、この『次の拒否』に入る（(6) は『同じ拒否報の再送』を印の内の場合として挙げ、回収の後の場合は報を区別せずに『次の拒否』と書く） (b) 列 A・B でも音は今すでに鳴る（古い音は鳴った時点で intents から外れ、publisher の行も消えるので、作り直した音は新しい行で試行される。tsunami-unit.ts:844〜:846 と composition-root.ts:1213〜:1225 の読みで、probe は音の試行を出力したが期待にはしていない）。この 2 つの読みから、本契約の直しは列 A・B で作り直した desktop が試行されずに消える欠けを塞ぐだけで、鳴らすかどうかの決まりは変えないとした。A と B の直しで画面と音の出方は同じなので、出方を問う作者の分岐は立てない",
+        "remaining": "(a)(b) は起草の読み。親か作者が違う読みをとるなら、作者の分岐（作り直しで鳴らすか）を立てる"
+      },
+      {
+        "id": "Q-NRG-ANCHORS",
+        "status": "closed",
+        "source": "起草（変える行を引く «» を reconstruction と docs で git grep した、2026-12-09）",
+        "closed": "D-FIX=A の実装で中身が変わる行と、それを引く他の契約の «»: notice-mark.ts:46・:47 ← reconstruction/contracts/p3-unit-t-over-notice.json の :107・:253・:254。tsunami-unit.ts:722 ← 同じ契約の :66・:244。seismic-unit.ts:1117 ← 同じ契約の :188・:260。notice-mark.ts:45、tsunami-unit.test.ts:860 を引く «» は本契約のほかに無い。owner-harness.ts は :267・:288 を書き換え、:312 の後に行を足すので :289 以降がずれる。:289 以降で引かれているのは :316 だけ（reconstruction/contracts/p3-seq-o10-o06.json:303、その行を引く «» は無い）。tsunami-runtime.test.ts を引く «» は無い。tsunami-unit.test.ts は :860 を行の数を変えずに書き換えるので、他の契約が引く :892（P3-UNIT-T-OVER-NOTICE-001 の :345）は動かない。配送で改める原文の行: reconstruction/contracts/p3-notice-ledger.json:431 «f445bb8081647e0c» ← P3-UNIT-T-OVER-NOTICE-001 の :114・:316、reconstruction/contracts/p4-ub-snow-branch-002.json:366（その行を引く «» は無い）。p3-currency-coverage.json:593 ← P3-UNIT-T-OVER-NOTICE-001 の :114・:308、reconstruction/contracts/p3-weather-notice.json:794（その行を引くのは P3-UNIT-T-OVER-NOTICE-001 の :114・:312）。P3-UNIT-T-OVER-NOTICE-001 の行を引く «» は無い（三段目は無い）",
+        "remaining": "なし（付け直しは P3-NRG-AC04 の (3)〜(5)）"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。失敗の通知は今どおり通常・訓練・試験ごとに固定の subject（<operation>/capacityRejected）に置き、訓練・試験は desktop だけ（P3-CC-AC10 のまま）"
+    }
+  },
+  "contract": {
+    "contractId": "P3-NOTICE-REGEN-001",
+    "mode": "implementation",
+    "objective": "構造的欠陥台帳 169（2026-12-09）の欠けを塞ぐ。U-T・U-Q の失敗の通知（【処理できていません】、P3-CURRENCY-COVERAGE-001 の P3-CC-AC10）の id は断った報の版から作るので、同じ版の報が失敗の印の until の後にもう一度届いて作り直すと、古い回と同じ id・試行 0 回・新しい期限の intent になる。publisher の期限の表の行は同じ key で古い期限のまま残り、作り直した desktop を試行の前に expired にする（列 A）。間に期限の処理が入ると、古い回あての expired の更新が id だけで照合されて作り直した desktop に適用され、intents から外す（列 B）。回収が先に済んだ場合（列 C）は今も試行される。直し方は作者の分岐 P3-NRG-D-FIX（起草の推奨 A: failureNoticeId の末尾に拒否の受信の時計の wallTimeMs を足し、古い回と id を分ける）。画面と音の出方の決まり（印の until の後の拒否でもう一度鳴らす）は P3-CC-AC10 の (6) で裁定済みで、本契約は変えない（Q-NRG-RULED）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す（D-FIX=A は仕組みを足さず、既存の関数に引数を 1 つ足す。無いと壊れるもの: 作り直した desktop に古い回の期限の表の行と古い回あての更新が適用され、試行されずに消える）。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに対応するかを成果物に 1 行で書く",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p3-notice-regen.json",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/contracts/p3-currency-coverage.json",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p2-notification-delivery.types.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts",
+      "reconstruction/src/units/seismic/seismic-unit.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/notification-delivery/notification-delivery.ts",
+      "reconstruction/test/tsunami-unit/tsunami-runtime.test.ts",
+      "reconstruction/test/tsunami-unit/tsunami-unit.test.ts",
+      "reconstruction/test/tsunami-unit/tsunami-fixture.ts",
+      "reconstruction/test/seismic-unit/seismic-fixture.ts",
+      "reconstruction/test/execution-split/owner-harness.ts",
+      "reconstruction/test/notification-delivery/delivery-fixture.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/units/notice-mark.ts（P3-NRG-AC01 の分だけ: :45〜:47 の failureNoticeId に末尾の引数を 1 つ足す。行の数を変えない）",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts（P3-NRG-AC01 の分だけ: :722 の failureNoticeId の呼び出しに now を渡す。行の数を変えない）",
+      "reconstruction/src/units/seismic/seismic-unit.ts（P3-NRG-AC01 の分だけ: :1117 の failureNoticeId の呼び出しに now を渡す。行の数を変えない）",
+      "reconstruction/test/tsunami-unit/tsunami-unit.test.ts（P3-NRG-T03 の分だけ: :860 の期待の id。行の数を変えない）",
+      "reconstruction/test/tsunami-unit/tsunami-runtime.test.ts（P3-NRG-T01・T02 の分: 末尾に新しい describe を足す。import は足してよい）",
+      "reconstruction/test/execution-split/owner-harness.ts（P3-NRG-T02 の分だけ: seeded() に U-Q の seed を U-T の seed と同じ形で足す。:267 の let、:288 の U-Q の行、:312 の後の seed の関数。:289 以降の行がずれる）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p3-notice-regen.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M02",
+      "M03",
+      "M04"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-NOTICE-LEDGER-001",
+      "P3-CURRENCY-COVERAGE-001",
+      "P3-TSUNAMI-UNIT-001",
+      "P3-UNIT-Q-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#NotificationIntent",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#NotificationIntentUpdate"
+    ],
+    "publicFunctions": [
+      "D-FIX=A: notice-mark.ts の failureNoticeId に末尾の引数を 1 つ足す（必須。呼ぶのは tsunami-unit.ts:722 と seismic-unit.ts:1117 の 2 か所だけ）。export を足さない。reduceTsunamiUnit・tsunamiUnitCodec・seismic の reducer と codec・publisher・A7 の signature と型は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-35_04_03_240613_VXSE52"
+    ],
+    "sequenceIds": [
+      "O05",
+      "O07"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-T",
+      "U-Q"
+    ],
+    "persistedFields": [
+      "U-T・U-Q の失敗の通知の intent の id の文字列（D-FIX=A のとき 5 つ目の要素が入る。欄は足さず、保存の版 p3-tsunami-unit-v9・p3-seismic-unit-v11 は上げない、P3-NRG-D-VERSION=A。前の build の 4 要素の id の保存は元の id のまま戻る）"
+    ],
+    "nonPersistedFields": [
+      "publisher の期限の表・送っている更新と予約の key・試行（どれも保存しない。D-FIX=A では変えない）"
+    ],
+    "outOfScope": [
+      "ふつうの intent の id（noticeId）と、記録が外れた後に同じ版で同じ id の intent が作り直される場合（Q-NRG-CODE の (7)、残存リスク (3)）",
+      "失敗の通知の作る条件・段・置き換え・失敗の印の until と回収（P3-CC-AC10・P3-NL-AC02 の (6) のまま）",
+      "失敗の通知の題・本文・音の file（P3-CC-AC10 の (3)・P4-NOTICE-TEXT-SOUND-001 の範囲）",
+      "U-T の観測の報の拒否の通知（P3-UNIT-T-OVER-NOTICE-001。本契約の後に起草し直す、P3-NRG-D-ORDER）",
+      "D-FIX=A では publisher の期限の表・配送の更新の型・試行の型・A7 の選択と結果の照合を変えない",
+      "U-E・U-W・U-F ほか、失敗の通知を作らない unit"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P3-NRG-AC01",
+        "requirement": "id（D-FIX=A）: failureNoticeId は JSON.stringify([unit, 固定の subject, 拒否した報の版のキー, channel, その拒否の受信の時計の wallTimeMs]) を返す（P3-NRG-D-VALUE=A）。U-T の refuse（:722）と U-Q の refuse（:1117）がそれぞれの now（:693・:1071）を渡す。ほかの欄（subject・source・transition・createdAt・nextAttemptAt・expiresAt・attempts・disposition・title・body・priorityGroup）と失敗の印は今のまま。行の数を変えない（notice-mark.ts :45〜:47、tsunami-unit.ts :722、seismic-unit.ts :1117）。:45 の注釈に、末尾の値が同じ報の作り直しを古い回と分けるためである旨を足す。計算量: 拒否のときだけ通り、通知ごとに数を 1 つ JSON にするだけ。無いと何が壊れるか: 作り直した失敗の通知が古い回と同じ id になり、publisher の期限の表の行と古い回あての expired の更新が作り直した intent に適用されて、試行されずに消える（列 A・B）。D-FIX=B を選んだときは、本 AC を P3-NRG-D-FIX の B の (1)〜(3) の文に替え、allowedPaths と試験を起草し直す（Q-NRG-FIX）",
+        "evidenceRefs": [
+          "reconstruction/src/units/notice-mark.ts:45 «9af133bf1988d3cf»",
+          "reconstruction/src/units/notice-mark.ts:46 «d97d65817aa95247»",
+          "reconstruction/src/units/notice-mark.ts:47 «c47f912325d920a3»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:693 «5dfda5aedd37f217»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:722 «eccdaf1a33649660»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1071 «5dfda5aedd37f217»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1117 «48e788bd23cac394»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:1177 «6cb8a8008e547bab»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:1199 «91928794c872e3c8»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1632 «437a1bcef5a835c5»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1652 «0e394405054cf432»"
+        ]
+      },
+      {
+        "id": "P3-NRG-AC02",
+        "requirement": "回帰（どちらの D-FIX でも）: 失敗の通知の desktop が期限まで pending のまま残り（desktop の試行が notStarted で終わり続ける）、同じ報（同じ版）がもう一度届いて、owner が失敗の印の until を過ぎた後にその報の失敗の通知を作り直したとき、作り直した desktop は (a) publisher が作り直しの返信を取り込む前に期限の処理が入らない場合（列 A）も、(b) 古い回の期限の処理（古い回あての expired の更新）が入力と owner の間に入る場合（列 B）も、少なくとも 1 回試行され、試行の前に expired で外れない。作り直した desktop の期限の表の行は、作り直しの時計から数えた期限（expiresAtMonotonicMs＝取り込んだ時の monotonic＋(expiresAt − wall)）を持つ。(c) publisher と owner の回収が先に済んでから同じ報が届いた場合（列 C）も今どおり試行される。U-T（:720〜:728）と U-Q（:1115〜:1123）の両方。失敗の印は 1 件で、until は作り直した通知の期限（作り直しの時計＋180,000）。D-FIX=A では加えて: 古い回の key の行は作り直しの返信を取り込んだ後に残らない（:1213）。列 B の古い回あての expired の更新は owner に採られず（:551）、その lossReason は数えない（:568）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts:203 «ee4d77eec9309d33»",
+          "reconstruction/src/runtime/composition-root.ts:1155 «9b1f84cc611e5d98»",
+          "reconstruction/src/runtime/composition-root.ts:1173 «5e96320963bf1a56»",
+          "reconstruction/src/runtime/composition-root.ts:1213 «5fa98270ed59d304»",
+          "reconstruction/src/runtime/composition-root.ts:1219 «32ecbf1539792290»",
+          "reconstruction/src/runtime/composition-root.ts:1223 «c1316ed7219f7ac9»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:719 «96447d0d4c51d953»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:727 «7ed40ab348f01bcd»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:835 «5b58cc7b1c6033e9»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:844 «b962af5b37ed245e»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1114 «96447d0d4c51d953»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1289 «5b58cc7b1c6033e9»",
+          "reconstruction/src/runtime/owner-runtime.ts:551 «6af0a32f7c614e1c»",
+          "reconstruction/src/runtime/owner-runtime.ts:568 «afb1c3e40f09d666»"
+        ]
+      },
+      {
+        "id": "P3-NRG-AC03",
+        "requirement": "変えないもの: 失敗の通知の作る条件・段・固定の subject・置き換え（重い段の拒否は軽い失敗の通知を全部置き換える、:725・U-Q :1120）・失敗の印の until と回収、印の until の内の同じか軽い段の拒否では作らないこと（P3-CC-T18 の前半と P3-NL-T01）、回収の後の拒否でもう一度鳴ること（P3-CC-T18 の :883〜:886）、D-PENDING の title の書き換えが id と期限の表の行を保つこと（P3-CC-T15、reconstruction/test/integration/notification-wiring.test.ts:516 «06dfa31658f119e6»）、ふつうの intent の id（noticeId、:42）、保存の版、前の build の 4 要素の id の失敗の通知の読み戻し。今の試験のうち P3-CC-T09・T15・T16・T17、P3-CC-T18 の :860 以外、P3-NL-T01・T07、reconstruction/test/seismic-unit/seismic-unit.test.ts の U-Q の失敗の通知の試験（P3-CC-T13・T17・T09・P3-NL-T07・P3-CC-T19。id を期待に書かず、比べる通知は同じ拒否で作ったもの）、notification-wiring.test.ts の P3-CC-T18（id は同じ試験の中の intent から取る）は期待を変えずに緑のまま。落ちたら期待を変える前に報告する",
+        "evidenceRefs": [
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:725 «e7171c56b8bbc852»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1120 «e7171c56b8bbc852»",
+          "reconstruction/src/units/notice-mark.ts:42 «4b0c2488b5b19d08»",
+          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts:849 «acad1a2879f9da44»",
+          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts:883 «554af2ca065f4211»",
+          "reconstruction/test/integration/notification-wiring.test.ts:516 «06dfa31658f119e6»",
+          "reconstruction/test/integration/notification-wiring.test.ts:529 «e988a2b0300dc44e»"
+        ]
+      },
+      {
+        "id": "P3-NRG-AC04",
+        "requirement": "【配送の commit、統合担当】原文を改める。旧裁定・承認の記録の字は消さず、現行の要件への参照を括弧で足す（行の中で足し、行の数を変えない）。順は (1)(2) の原文の改訂 → (3) 一段目の付け直し → (4) 二段目の付け直し → (5) hash の取り直し → (6) repo の外。 (1) p3-notice-ledger.json:431 の P3-NL-AC01 の (4) の『JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel])』の直後に『（末尾に拒否の受信の時計の wallTimeMs を足す、P3-NOTICE-REGEN-001）』 (2) p3-currency-coverage.json:593 の P3-CC-AC10 の (3) の同じ字の直後に同じ括弧 (3) 一段目の付け直し（他の契約が実装と (1)(2) で変わる行を引く «»）: notice-mark.ts:46・:47 と tsunami-unit.ts:722 と seismic-unit.ts:1117 を引く P3-UNIT-T-OVER-NOTICE-001 の :66・:107・:188・:244・:253・:254・:260、owner-harness.ts:316（ずれた後の行）を引く p3-seq-o10-o06.json:303、(1) の行を引く P3-UNIT-T-OVER-NOTICE-001 の :114・:316 と p4-ub-snow-branch-002.json:366、(2) の行を引く P3-UNIT-T-OVER-NOTICE-001 の :114・:308 と p3-weather-notice.json:794。P3-UNIT-T-OVER-NOTICE-001 は «» だけを付け直し、本文は変えない（P3-NRG-D-ORDER） (4) 二段目の付け直し（(3) の後）: (3) で中身が変わる p3-weather-notice.json:794 を引く P3-UNIT-T-OVER-NOTICE-001 の :114・:312。本契約の «» のうち中身が変わる行を引くもの（notice-mark.ts:45〜:47、tsunami-unit.ts:722、seismic-unit.ts:1117、tsunami-unit.test.ts:860、owner-harness.ts:267・:288・:316、p3-notice-ledger.json:431、p3-currency-coverage.json:593）。三段目は無い（Q-NRG-ANCHORS）。reanchor-target.py で中身から付け直し、本文は書き換えない (5) 最後に、改めた各 file（p3-notice-ledger.json・p3-currency-coverage.json・p3-unit-t-over-notice.json・p3-seq-o10-o06.json・p4-ub-snow-branch-002.json・p3-weather-notice.json・本契約）の meta.sha256 を hashConvention で取り直す (6) repo の外: 構造的欠陥台帳 169 に『解消』と日付・配送の commit を足す。バックログに P3-UNIT-T-OVER-NOTICE-001 の起草のし直し（Q-NRG-OVER）を足す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-notice-ledger.json:431 «f445bb8081647e0c»",
+          "reconstruction/contracts/p3-currency-coverage.json:593 «d306c3bb4a14d7d5»",
+          "reconstruction/contracts/p3-unit-t-over-notice.json:242 «b6dd6c2bd5cc8dd0»",
+          "reconstruction/test/execution-split/owner-harness.ts:316 «05f31a94a07389dc»"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P3-NRG-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P3-NRG-AC02"
+        ],
+        "behavior": "U-T。tsunami-runtime.test.ts の末尾に新しい describe を足す。組み方は repo の外の probe（same-id-failure-notice.test.ts、2026-12-09）と同じ: 製品の publisher と in-process の owner（owner-harness の harnessedRoot）、checkpoint と診断は同じ file の MemoryFiles・MemoryDiagnostics、adapter は desktop を毎回 failed/notStarted・sound を delivered で返す、時計は wall と monotonic を同じ ms で進める（r は最初の拒否からの ms、W0 は r=0 の wall）。seeded() の tsunami で U-T の予報を VTSE41 512 件にし（P3-CC-T16 の clone と同じ作り方）、新しい EventID の津波警報（区分 51）の報を r=0 に断らせて desktop と音の失敗の通知を作る。r=179,999 の tick の後に desktop が pending で残り、古い音が鳴って owner の intents から外れていることを確かめてから、同じ bytes の報で 3 つの列を通す: (A) r=179,999 に publisher へ渡し、owner が r=180,001 に受け、その返信を tick を挟まずに publisher が取り込む（harness の pause・hold・flush・release）。取り込んだ直後に、作り直した desktop の intentKey の行の expiresAtMonotonicMs が作り直しの時計から数えた値 (B) r=179,999 に渡し、r=180,000 の tick（古い desktop の expired の更新が出る）の後に owner が入力・更新の順に受ける（urgent の返信を止めて owner だけを進める） (C) r=180,000 の tick と settle の後に r=180,001 で渡す。どの列も settle の後に: 作り直した desktop の intent が owner に pending で残り attempts が 1 以上、adapter の desktop の試行が作り直した intent の id で 1 回以上、失敗の印は 1 件で until が W0＋360,001。D-FIX=A では列 A で古い id の key の行が無いことも確かめる。列 A・B は今の main で落ち（台帳 169 の記録: desktop は owner から消え、試行 0 回）、列 C は今も緑（対照）"
+      },
+      {
+        "testId": "P3-NRG-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P3-NRG-AC02"
+        ],
+        "behavior": "U-Q。T01 と同じ describe に置く。owner-harness.ts の seeded() に U-Q の seed を U-T の seed と同じ形で足し（:267 の let に足し、:288 の base[\"U-Q\"] を :284〜:287 と同じ reduce の差し替えにし、:310〜:312 と同じ形の seed の関数を足す）、U-Q の初期の state を EVENT_LIMIT（1,024）件の地震にする（repo の外の probe の U-Q の単体の作り方: 32-35_04_03_240613_VXSE52 の地震を EventID だけ変えて複製し、retainUntil を先に置く）。震度 4 以上の VXSE53（probe の単体は seismic-fixture の vxse53 を訓練にしたもの）を r=0 に断らせ、同じ報で列 A・B・C を通す。T01 と違う所が 2 つある: (1) U-Q の owner の place は seismic（reconstruction/src/runtime/unit-coverage.ts:16 «d322b87ac6931d20»。U-T は urgent）なので、列 B で止める返信は place が seismic のもの (2) U-Q の失敗の通知の level が critical でないとき（probe の単体では warning）、desktop の予約は U-Q の保存が届くか、待ち始めから 10,000 ms を過ぎるまで adapter を呼ばない（reconstruction/src/runtime/composition-root.ts:1312 «0cbeac5ce91e1d31»・reconstruction/src/runtime/composition-root.ts:1313 «1445679996961d8f»。U-T は 1,000 ms）。試験は保存を進める（driveCheckpoint と settle）か、時計を 10,000 ms 進めてから試行を数える。期待は T01 と同じ（作り直した desktop の試行が 1 回以上、試行の前に外れない、行の期限が作り直しの時計から）。運用は通常でも訓練でもよい。publisher の層で U-Q を 1,024 件の地震で動かした試験は repo にも probe にも無く、1,024 件の seed が表示の投影と保存を通るかは起草で確かめていない（残存リスク (7)）。組めないときは成功扱いにせず blocked と報告する。T01 と同じ手順は 1 つの関数か it.each にまとめてよい"
+      },
+      {
+        "testId": "P3-NRG-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P3-NRG-AC01"
+        ],
+        "behavior": "D-FIX=A のとき、既存の P3-CC-T18（tsunami-unit.test.ts:849〜:887）の :860 の期待の id を、今の 4 つの要素の後に拒否の時計 at(4).wallTimeMs を足した形にする（行の数を変えない）。期待を変える理由: 失敗の通知の id に拒否の受信の時刻を足す（P3-NRG-AC01）。:859 の『ID は拒否した報の版の鍵から作り』の注釈は今のままでよい。D-FIX=B なら変えない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は fixture を足さない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O05・O07 の参照"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約の検査。実装の段では、notice-mark.ts:45〜:47・tsunami-unit.ts:722・seismic-unit.ts:1117・tsunami-unit.test.ts:860・owner-harness.ts:267・:288・:316 を引く «»（本契約・P3-UNIT-T-OVER-NOTICE-001・P3-SEQ-O10-O06-001）の FAIL は想定内で、統合担当が配送の commit で付け直す（P3-NRG-AC04 の (3)(4)）。ほかの FAIL は想定外として報告する"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src・契約型の型検査と reconstruction/dist/ の生成"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "chrome-eew の dist（C6 の runner が import する）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "screen の dist（host の試験が読む）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全試験（P3-NRG-AC03 の今の試験を期待を変えずに含む）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --sequence.shuffle --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "順を変えても緑（保存される失敗の通知の id を変え、試験の harness の共有の seeded() に U-Q の seed を足すため、AGENTS.md）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowed_paths",
+        "stage": "implementation",
+        "purpose": "空白の検査"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最小実装・最小テスト: 足す仕組みは無い（D-FIX=A は failureNoticeId に引数を 1 つ足し、呼ぶ 2 か所が now を渡す）。新しい試験は P3-NRG-T01・T02（実不具合の再発防止、列 A・B は今の main で落ちることを patch の前の木で確かめて報告する）、期待を変える試験は P3-NRG-T03（理由は behavior）",
+      "旧築（src/）と test/fixtures を変えないので、旧築の build と test は要らない",
+      "残存: (1) 同じ版のキー（同じ Control/DateTime）の別の報の拒否を同じ ms の受信で処理すると、重い拒否が軽い失敗の通知を同じ id で置き換える（今と同じ。D-VALUE の (a)） (2) 印の回収の後に壁時計が古い回の now ちょうどまで戻ると、作り直しが古い回と同じ id になりうる（今と同じ。D-VALUE の (b)） (3) ふつうの intent は、系列の印を持つ記録が retainUntil の回収や退去で外れた後に同じ版が届くと同じ id で作り直されうる。古い intent が配送の側に残っている間にそれが起きる場面は起草で組めておらず、本契約では塞がない（D-FIX=B なら塞ぐ） (4) D-FIX=A では失敗の通知の id が約 14 byte 長くなり、通知の待ちと世代の上限ちょうどの境目で、前は入った失敗の通知が入らなくなりうる（refuse の収まりの判定が実際の byte で数える。P3-CC-T17 は増え分を実測で数えるので期待は変わらない） (5) D-FIX=A の列 B では、古い回あての expired の更新は owner がその組ごと採らない（:551）。同じ組のほかの intent の expired の更新は、publisher の次の評価でもう一度送られる（今も id の消えた更新で同じ） (6) 前の build で保存した失敗の通知は 4 要素の id のまま戻り、次の失敗の通知で置き換わる (7) publisher の層で U-Q を 1,024 件の地震で動かした試験は repo にも probe にも無い。seed の 1,024 件が表示の投影と保存を通るか、U-Q の desktop の予約の 10,000 ms の待ちを含めて T02 が組めるかは起草で確かめていない（P3-NRG-T02）"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-NRG-FIX",
+        "owner": "user",
+        "blocks": [
+          "baseOid の割り当て"
+        ],
+        "resolveBy": "作者の P3-NRG-D-FIX の裁定（起草の推奨 A）",
+        "requiredEvidence": [
+          "D-FIX の ruling。B を選んだときは、AC01・allowedPaths・T03・requiredCommands の想定内の FAIL を B の触る所で起草し直したこと"
+        ]
+      },
+      {
+        "id": "Q-NRG-OVER",
+        "owner": "integrator",
+        "blocks": [
+          "P3-UNIT-T-OVER-NOTICE-001 の baseOid の割り当て直し"
+        ],
+        "resolveBy": "本契約の配送の後（P3-NRG-D-ORDER=A）",
+        "requiredEvidence": [
+          "P3-UNIT-T-OVER-NOTICE-001 の AC02 の id の要素の並びを [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject] に改め、Q-UTON-CODE の (9) と AC06 の (8) の字を本契約の後の形に合わせ、実装（作業 clone の b5f99264）を本契約の配送の上で作り直したこと"
+        ]
+      }
+    ]
+  }
+}
