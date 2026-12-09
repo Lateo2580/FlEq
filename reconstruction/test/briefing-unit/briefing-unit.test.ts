@@ -891,3 +891,82 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-B removals are evicted, expired (also c
     [[KANAZAWA_Y, "replaced", null]],
   ]);
 });
+
+// P4-UB-EVICT-ORDER-001: 見えている対応報のある aliased の VPOA50 は、容量の押し出しでその対応報の直前に回る（P4-UBE-D-ORDER=A・D-PLACE=A）。
+describe("P4-UB-EVICT-ORDER-001 capacity eviction keeps a hidden VPOA50 until its counterpart's turn", () => {
+  const J = "normal/VPBS50/JPTK202608221709", KOA = "normal/VPOA50/KJPTK202608221709";
+  const hm = (value: string) => at(`2026-08-22T${value}+09:00`);
+  const removals = (step: BriefingUnitStep) => step.displayChanges.flatMap((change) => change.after == null ? [[change.subject, change.removal]] : []);
+  const notices = (step: BriefingUnitStep) => step.intents.map((item) => [item.subject, item.channel]);
+  const shown = (state: BriefingUnitState) => toBriefingView(state).currents.map((item) => item.subject);
+  const intentsOf = (state: BriefingUnitState, subject: string) => state.intents.filter((item) => item.subject === subject);
+  const jOf = (xml: string) => eventId("JPTK202608221709")(xml);
+  const newReport = (state: BriefingUnitState, id: string, now: string) =>
+    receive(state, decodeFixture(F.k1, (xml) => eventId(id)(retime("2026-08-22T17:30:00+09:00")(xml))), clock(hm(now)));
+  // 記録の後に subjectRecord を count 件足して 256 件の満杯にする（受理で積むと pending の byte の上限で取消の通知が外れる）。
+  const fill = (state: BriefingUnitState, base: number, count: number) => {
+    const seed = recordOf(state)!;
+    return filled([...state.currents, ...Array.from({ length: count }, (_, index) => subjectRecord(seed, base, index))]);
+  };
+  const paired = () => send(send(emptyState(), F.k1, undefined, hm("17:09:01")).state, F.oa1, undefined, hm("17:09:02")).state;
+
+  // regression: P4-UBE-T01（AC01 の (a)、VPBS50 が 1 つ）。
+  it("P4-UBE-T01 regression / AC01: with one visible VPBS50 an older card is evicted and the K cancel releases the VPOA50", () => {
+    const full = fill(paired(), T0, 254);
+    const oldest = full.currents[2].subject;
+    const pushed = newReport(full, "N1", "17:30:01");
+    expect([effective(pushed.state, P), pushed.state.currents.length, recordOf(pushed.state, oldest), removals(pushed)])
+      .toEqual(["aliased", 256, undefined, [[oldest, "evicted"]]]);
+    const cancelled = send(pushed.state, F.k1, cancelOf("2"), hm("17:32:00"));
+    expect([effective(cancelled.state, P), shown(cancelled.state).includes(P), intentsOf(cancelled.state, P), notices(cancelled)])
+      .toEqual(["released", true, [], [[K, "desktop"], [K, "sound"]]]);
+  });
+
+  // regression: P4-UBE-T02 (ア)（AC01 の (b)、VPBS50 が 2 つ。p4-ub-vpoa50-cancel.json の残存 (1) の (c)）。
+  it("P4-UBE-T02 regression / AC01 (b): with two VPBS50 the VPOA50 survives the K cancel and two evictions, then the J cancel releases it", () => {
+    const three = send(paired(), F.k1, jOf, hm("17:09:03")).state;
+    const full = fill(three, T0, 253);
+    const oldest = full.currents[3].subject;
+    const kCancelled = send(full, F.k1, cancelOf("2"), hm("17:29:00"));
+    expect(effective(kCancelled.state, P)).toBe("aliased");
+    const first = newReport(kCancelled.state, "N1", "17:30:01");
+    expect(recordOf(first.state)).toBeUndefined();
+    const second = newReport(first.state, "N2", "17:30:02");
+    expect([effective(second.state, P), recordOf(second.state, oldest)]).toEqual(["aliased", undefined]);
+    const cancelled = send(second.state, F.k1, (xml) => cancelOf("2")(jOf(xml)), hm("17:32:00"));
+    expect([effective(cancelled.state, P), shown(cancelled.state).includes(P), intentsOf(cancelled.state, P)]).toEqual(["released", true, []]);
+  });
+
+  // regression: P4-UBE-T02 (イ)（AC01 の (c)、2 つの対応報が両方見えている間は順の後の方の鍵を採る）。
+  it("P4-UBE-T02 regression / AC01 (c): while both counterparts are visible the VPOA50 waits for the later one", () => {
+    const later = (xml: string) => retime("2026-08-22T17:15:00+09:00")(jOf(xml));
+    const three = send(paired(), F.k1, later, hm("17:15:01")).state;
+    const full = fill(three, hm("17:20:00"), 253);
+    const pushed = newReport(full, "N1", "17:30:01");
+    expect([effective(pushed.state, P), recordOf(pushed.state), removals(pushed)]).toEqual(["aliased", undefined, [[K, "evicted"]]]);
+    const cancelled = send(pushed.state, F.k1, (xml) => cancelOf("2")(later(xml)), hm("17:32:00"));
+    expect([effective(cancelled.state, P), shown(cancelled.state).includes(P), intentsOf(cancelled.state, P), notices(cancelled)])
+      .toEqual(["released", true, [], [[J, "desktop"], [J, "sound"]]]);
+  });
+
+  // regression: P4-UBE-T02 (ウ)（P4-UBE-D-TIE=A、同じ対応報に 2 件が隠れる組は元の ReportDateTime → subject の順）。
+  it("P4-UBE-T02 regression / D-TIE: two VPOA50 hidden behind one K keep their own order", () => {
+    const k1 = send(emptyState(), F.k1, undefined, hm("17:09:01")).state;
+    const koa = send(k1, F.oa1, eventId("KJPTK202608221709"), hm("17:09:02")).state;
+    const both = send(koa, F.oa1, undefined, hm("17:09:03")).state;
+    expect(both.currents.map((item) => item.subject)).toEqual([K, KOA, P]);
+    const pushed = newReport(fill(both, hm("17:30:00"), 253), "N1", "17:30:01");
+    expect([recordOf(pushed.state, P), effective(pushed.state, KOA), effective(pushed.state), removals(pushed)]).toEqual([undefined, "aliased", "active", []]);
+    const cancelled = send(pushed.state, F.k1, cancelOf("2"), hm("17:32:00"));
+    expect([effective(cancelled.state, KOA), shown(cancelled.state).includes(KOA), intentsOf(cancelled.state, KOA), notices(cancelled)])
+      .toEqual(["released", true, [], [[K, "desktop"], [K, "sound"]]]);
+  });
+
+  // contractBoundary: P4-UBE-T03（AC02、対応報の番が来たときは隠れた VPOA50 が先で、対応報は次）。
+  it("P4-UBE-T03 contractBoundary / AC02: when the counterpart is the oldest the hidden VPOA50 goes first and the K card next", () => {
+    const first = newReport(fill(paired(), hm("17:30:00"), 254), "N1", "17:30:01");
+    expect([recordOf(first.state, P), effective(first.state), shown(first.state).includes(K), removals(first)]).toEqual([undefined, "active", true, []]);
+    const second = newReport(first.state, "N2", "17:30:02");
+    expect([recordOf(second.state), removals(second)]).toEqual([undefined, [[K, "evicted"]]]);
+  });
+});

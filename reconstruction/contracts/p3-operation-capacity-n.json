@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "1d307989560e298199af040831df538ec9d75e24",
-    "sha256": "2d46eff9b8b80bc0c10c2cbc640d549ade56517607b336cd5c19f4f3801fba79",
+    "sha256": "2880c2cfe77a2c0619d94f097275b128b48f3a120a74c89896f8547cd34c20e0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -202,7 +202,7 @@
           "reconstruction/contracts/p3-operation-capacity.json:510 «385daacb4de4d695»",
           "reconstruction/contracts/p3-final-adoption.json:241 «866abcc79ce17c97»",
           "reconstruction/contracts/p3-authority-evidence.json:255 «474389820213efeb»",
-          "reconstruction/contracts/p3-briefing-unit.json:139 «4cabaceea6f0aa50»",
+          "reconstruction/contracts/p3-briefing-unit.json:139 «02ec64e576eac775»",
           "reconstruction/contracts/p3-order-plan.md:389 «7939e6ac68fba854»"
         ]
       },

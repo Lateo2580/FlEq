@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
+    "sha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -1693,7 +1693,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L1: reconstruction/contracts/p3-briefing-unit.json:23 «a45b9775310b40c0» P3-C12-TTL=B（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -1714,7 +1714,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:372 «697f0691ffef370d» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221717.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
@@ -1733,7 +1733,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:372 «697f0691ffef370d» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221727.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
@@ -1767,7 +1767,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-briefing-unit.json:372 «697f0691ffef370d» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L1: reconstruction/contracts/p3-briefing-unit.json:297 «bf769cf910f712a7» Q-NOTICE correction",
             "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VPBS50_KJPTK_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
@@ -3587,7 +3587,7 @@
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:33 «84e1fb8346ad7090» P3-C12-VPOA=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L2: test/fixtures/phase6b_VPOA50_JPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -3625,7 +3625,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -3734,7 +3734,7 @@
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:93 «5b37b5ac0820b06e» P3-C12-REPLACE=B（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:238 «08377eedb8d2d26a» P3-C12-REPLACE-PENDING=A（作者裁定）",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/replay/VPBS50_HJPNB202608270458.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -3805,7 +3805,7 @@
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:33 «84e1fb8346ad7090» P3-C12-VPOA=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L2: test/fixtures/phase6b_VPOA50_JPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -3843,7 +3843,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -5833,7 +5833,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -5854,7 +5854,7 @@
             "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:33 «84e1fb8346ad7090» P3-C12-VPOA=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L2: test/fixtures/phase6b_VPOA50_JPTC202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -5903,7 +5903,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
             "L1: reconstruction/contracts/p3-briefing-unit.json:372 «697f0691ffef370d» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-briefing-unit.json:329 «461d6efb5708bfe7» Q-NOTICE restart",
             "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221717.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -6381,7 +6381,7 @@
             "L1: reconstruction/contracts/p3-briefing-unit.json:33 «84e1fb8346ad7090» P3-C12-VPOA=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:37 «f9bab97178111c84» P3-C12-VPOA holdRules",
             "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
             "L2: test/fixtures/phase6b_VPOA50_JPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -15740,7 +15740,7 @@
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:33 «84e1fb8346ad7090» P3-C12-VPOA=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L2: test/fixtures/phase6b_VPOA50_JPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -15816,7 +15816,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -16040,7 +16040,7 @@
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:93 «5b37b5ac0820b06e» P3-C12-REPLACE=B（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:238 «08377eedb8d2d26a» P3-C12-REPLACE-PENDING=A（作者裁定）",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/replay/VPBS50_HJPNB202608270458.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -19052,7 +19052,7 @@
         "L1: reconstruction/contracts/p3-briefing-unit.json:33 «84e1fb8346ad7090» P3-C12-VPOA=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:37 «f9bab97178111c84» P3-C12-VPOA holdRules",
         "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L2: test/fixtures/phase6b_VPOA50_JPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -25285,7 +25285,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L1: reconstruction/contracts/p3-briefing-unit.json:23 «a45b9775310b40c0» P3-C12-TTL=B（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -25326,7 +25326,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:372 «697f0691ffef370d» Q-ENUM revisionOrder",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221717.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
@@ -25365,7 +25365,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:372 «697f0691ffef370d» Q-ENUM revisionOrder",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221727.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
@@ -25438,7 +25438,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-briefing-unit.json:372 «697f0691ffef370d» Q-ENUM revisionOrder",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L1: reconstruction/contracts/p3-briefing-unit.json:297 «bf769cf910f712a7» Q-NOTICE correction",
         "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/synthetic_VPBS50_KJPTK_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
@@ -25580,7 +25580,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -25619,7 +25619,7 @@
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:33 «84e1fb8346ad7090» P3-C12-VPOA=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L2: test/fixtures/phase6b_VPOA50_JPTC202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -25702,7 +25702,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
         "L1: reconstruction/contracts/p3-briefing-unit.json:372 «697f0691ffef370d» Q-ENUM revisionOrder",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-briefing-unit.json:329 «461d6efb5708bfe7» Q-NOTICE restart",
         "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221717.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -27932,7 +27932,7 @@
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:33 «84e1fb8346ad7090» P3-C12-VPOA=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L2: test/fixtures/phase6b_VPOA50_JPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -28012,7 +28012,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
         "L1: reconstruction/contracts/p3-briefing-unit.json:12 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92» P3-C12-ALIAS=A",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «16132d68b3823ce3» I-U-B currentSemantics",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:380 «53e252941ca39e31» I-U-B currentSemantics",
         "L1: reconstruction/contracts/p3-briefing-unit.json:275 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-briefing-unit.json:318 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221709.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
