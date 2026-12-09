@@ -1,7 +1,7 @@
 # P4-DISPLAY-SHELL-001 の設計の表 r11（S0: 新しい画面の骨組み）
 
 - 起草日: 2026-11-24（起草の子 r0。1 回目は base `7ead43004a48a98292ae10eb6cb7ad7293c16085`、2 回目は 1 回目の commit `ded0cd79da3b6ecf33cd45f5589a796e05eb2d2c` の上で、作者の裁定 2026-11-24 20:46・20:54 を当てた。3 回目は同じ木の上で、統合担当の決め D1〜D4〔2026-11-24 21:2x〕を当てた。r1 は r0〔457f0cda〕へのヘルツ〔Astra high、read-only〕の独立レビュー〔NO-GO、指摘 13 件〕と統合担当の決め〔2026-11-24 21:4x、根 A〜F〕を当てた。対応は §14。r2 は r1〔80b07fd4〕へのヘルツの再確認〔NO-GO、残り 8・14〜17〕と統合担当の決め〔2026-11-24 22:0x、R1〜R5〕を当てた。対応は §15。r3 は r2〔915ca317〕へのヘルツの 3 巡目〔NO-GO、指摘 18〕と契約適合レビュー〔条件付き GO、P2 2・P3 11〕と、作者の裁定 2026-11-25 07:0x〔分岐 4 つを A〕を当てた。対応は §16。r4 は r3〔04ad088b〕へのヘルツの 4 巡目〔NO-GO、18 の直し残りと 19〕を当て、同じ決まりを書いた場所と、型の欄の作る所・読む所・試験を数え直した。対応は §17。r5 は r4〔7c743b51〕の同じ決まりの場所の突き合わせ〔食い違い 10 件・古い字 5 か所〕と統合担当の決め 2026-11-25 07:2x を当てた。対応は §18。r6 は r5〔2a785dcc〕へのヘルツの 5 巡目〔指摘 20〕と、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）と、spec の字の直しを当てた。対応は §19。r7 は発注前点検の Q-DS-COLUMN-FLOW の細部 a〜f と P7 を統合担当の決め 2026-11-25 19:07 で写した。対応は §20。r8 はヘルツの指摘 21・22 と spec §0 の DS 版 41。対応は §21。r9 はヘルツの指摘 23。対応は §22。r10 は実装〔826b2afb・9e240899・8b6f18d4〕とそのレビューで出た字。対応は §23。r11 は Q-DS-FORM-FIT への作者の裁定 2026-11-26 06:45。対応は §24）。
-- 範囲の真実源: 計画の S0 の行 reconstruction/contracts/p4-order-plan.md:114 «e86d876790d26ea5» と、表示設計 spec r4（`docs/specs/reconstruction-display-design.md`、以下 DS spec）の §4・§13〜§15。
+- 範囲の真実源: 計画の S0 の行 reconstruction/contracts/p4-order-plan.md:114 «eb8492538008a2ac» と、表示設計 spec r4（`docs/specs/reconstruction-display-design.md`、以下 DS spec）の §4・§13〜§15。
 - 計画と spec は書き換えない。DS spec は 2 回目に限り、統合担当の指示で §15 の 11 行を行の中で改め、末尾に DS-LAYER-18・19 と DS-OPEN-75 の 3 行を足した（705 行）。3 回目は末尾に DS-LAYER-20・21 の 2 行を、r1 は DS-LAYER-22、r2 は DS-LAYER-23 の 1 行ずつを足した（709 行）。r3 は行を足さず、:7・:586・:611・:640・:660・:662・:676・:690・:706・:707・:709 の出どころの字を行の中で直した。ほかに改める所は §12 に置き、統合担当が配送で当てる。
 - 出どころの書き分け: 「作者の裁定」は作業ノート（repo 外）の S0 の準備の記録にある作者の言葉の「」の字で裏が取れる所だけに書く。spec が「統合担当の決め」「統合担当の読み」と書く所はそのまま写す。本起草で決めた所は「起草の読み」と書き、統合担当が 2026-11-25 07:05 に今の字のまま確定した 8 件は「統合担当の決め（07:05 確定）」と書く（§10）。
 - 1 回目は押して層を入れ替える動きを書かなかった。2 回目に作者の答え（20:46・20:54）で §5.2 を起草し、Q-DS-SWAP・Q-DS-SECOND-GROUP を閉じた。
@@ -32,9 +32,9 @@
 | 状態の札の置き場 | 横の中心 960・上端 40 | docs/specs/reconstruction-display-design.md:529 «1170c634008f8429» | 場所は作者の裁定 13:52（送信 13:51:15、「状態の印は上端中央としてください。」）、数は統合担当の読み。「上 40px」を上端と読むのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS） |
 | ページの表示の行（PAGE_MARK_ROW） | 37.5（字 30px × 行の高さ 1.25） | docs/specs/reconstruction-display-design.md:667 «0212e65083631790»（fx-card-pg の字 30px）、docs/specs/reconstruction-display-design.md:381 «3dbd7da628040ff3»（行の高さ 1.25） | DS の bundle.css の値。統合担当の決め 2026-11-25 19:07（表 §4.4 の c） |
 | ページの表示の行の上の間（PAGE_MARK_GAP） | 8（右の列。PAGE_MARK_ROW と合わせて 45.5 をそのカードの高さに数える） | 図の道具の実測 .tmp-s0/sp-rows.md の :7 | 統合担当の決め 2026-11-25 19:12。上の間が 8 でないカードを右の列に足す契約は、その契約でこの宣言値を改める |
-| 間（space） | s3 12・s4 16・s5 24。行の左右の内側 s5、見出しの行の間 s4、行の区切りの下の内側 s3、状態の札の内側 s3 | docs/specs/reconstruction-display-design.md:179 «a0e59cb9a7dd5cc0»、docs/specs/reconstruction-display-design.md:180 «a329b0855a96aad6»、docs/specs/reconstruction-display-design.md:181 «a2347bb336166126» | 値は spec の字（DS-SIZE-10〜12）、使う所は tokens.ts のコメントの字（状態の札の内側は spec に字が無く、形は C2）。LAYOUT に足したのは統合担当の決め 2026-11-25 21:5x、r10-items.md の #18 |
+| 間（space） | s3 12・s4 16・s5 24。行の左右の内側 s5、見出しの行の間 s4、行の区切りの下の内側 s3、状態の札の内側 s3。s2 8（P4-DISPLAY-SHELL-004、DS の space-2、時計の秒の左の間） | docs/specs/reconstruction-display-design.md:179 «a0e59cb9a7dd5cc0»、docs/specs/reconstruction-display-design.md:180 «a329b0855a96aad6»、docs/specs/reconstruction-display-design.md:181 «a2347bb336166126» | 値は spec の字（DS-SIZE-10〜12）、使う所は tokens.ts のコメントの字（状態の札の内側は spec に字が無く、形は C2）。LAYOUT に足したのは統合担当の決め 2026-11-25 21:5x、r10-items.md の #18 |
 | カード（card） | border 2・radius 4・text 30・headText 40・divider 2 | docs/specs/reconstruction-display-design.md:382 «657b231cb36d34af» | spec の字（DS-CSS-02）。headText・divider を LAYOUT に足したのは統合担当の決め 2026-11-25 21:5x、r10-items.md の #18 |
-| 時計の字（clockText） | date 30・time 56・gap 18・padTop 6 | docs/specs/reconstruction-display-design.md:392 «55e88ecce269bbfd»、docs/specs/reconstruction-display-design.md:369 «3fdaccc244fafa73»（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける） | spec の字（DS-CSS-12・DS-CLOCK-03）。padTop を LAYOUT に足したのは統合担当の決め 2026-11-25 21:5x、r10-items.md の #18。時計の justify-content: center と line-height: 1 は DS の bundle.css :88〜:90（.fx-clock、撮った矩形が DS の見本と一致、2026-11-25 21:52） |
+| 時計の字（clockText） | date 30・time 56・gap 18・padTop 6。sec 28・space の s2 8（P4-DISPLAY-SHELL-004、spec:826） | docs/specs/reconstruction-display-design.md:392 «55e88ecce269bbfd»、docs/specs/reconstruction-display-design.md:369 «3fdaccc244fafa73»（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた） | spec の字（DS-CSS-12・DS-CLOCK-03）。padTop を LAYOUT に足したのは統合担当の決め 2026-11-25 21:5x、r10-items.md の #18。時計の justify-content: center と line-height: 1 は DS の bundle.css :88〜:90（.fx-clock、撮った矩形が DS の見本と一致、2026-11-25 21:52） |
 | ページの点（dots） | on 16・off 12・line 2・gap 12 | docs/specs/reconstruction-display-design.md:541 «a606d105c0a908a1» | spec の字（DS-PAGE-08） |
 | ずらす量 | 96 | docs/specs/reconstruction-display-design.md:638 «7d80b4b0c557dcae» | 作者の裁定 21:59（「また、ずらす量は96pxにしてください。」） |
 | 暗くする値 | 案 0.6（凍結しない）。P4-DISPLAY-SHELL-003 で 0.45（DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12） | docs/specs/reconstruction-display-design.md:690 «6a10ed07675b8003» | 案。C0 で決める |
@@ -56,7 +56,7 @@
 
 - DS-LAYER-03 の 40・379・718px は作者の 21:44 の「」の字には無く、DS-LAYOUT-05〜06 から来る（DS-LAYER-03 は「DS-LAYOUT-05〜11 のまま」と書く）。2 件の 548 は 40＋492＋16 の算術。
 - 何番目の場所にどの札（A〜F）を置くか、空いた後と 7 件目（DS-LAYOUT-07〜11）は E0 が決める（docs/specs/reconstruction-display-design.md:197 «be1bf981b326cc15»（この値は spec r7 の行の写し。r8 で改め、P4-EEW-DISPLAY-001 で受ける））。S0 は場所の番号だけを受ける。
-- clockRect: 入力はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）。0〜5 件は (40, 960, 540, 80)。6 件は (620, 960, 540, 80)（docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»。P4-DS-D-CLOCK-SIX=A、作者の裁定 2026-11-25 07:0x）。6 件は P4-DISPLAY-SHELL-003 で (853, 960, 214, 80) に改めた（DS-CLOCK-08）。DS-OPEN-48（docs/specs/reconstruction-display-design.md:676 «71777675aab38e97»（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける））は作者の裁定 2026-11-25 07:0x（P4-DS-D-CLOCK-SIX=A）で閉じた。B（動かさない）は D-AC05 の「時計…を隠さない」（docs/specs/reconstruction-p0-contracts.md:1842 «bb8fc66481fec539»）に当たる。
+- clockRect: 入力はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）。0〜5 件は (40, 960, 540, 80)。6 件は (620, 960, 540, 80)（docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»。P4-DS-D-CLOCK-SIX=A、作者の裁定 2026-11-25 07:0x）。6 件は P4-DISPLAY-SHELL-003 で (853, 960, 214, 80) に改めた（DS-CLOCK-08）。P4-DISPLAY-SHELL-004 で (824, 960, 272, 80)。DS-OPEN-48（docs/specs/reconstruction-display-design.md:676 «71777675aab38e97»（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた））は作者の裁定 2026-11-25 07:0x（P4-DS-D-CLOCK-SIX=A）で閉じた。B（動かさない）は D-AC05 の「時計…を隠さない」（docs/specs/reconstruction-p0-contracts.md:1842 «bb8fc66481fec539»）に当たる。
 
 ## 2. 関数の入出力
 
@@ -104,18 +104,18 @@
   - 割りは、paginateColumn の入力（列と、その列の ShellCard の欄: id・place・take・slot・mayHide・forms の head と body の各行の id・height・token・texts〔kind と、字の text と token、束の token と中の字〕・continuation・maxPages・minBodyRows・opened。カードの token と inner は割りに効かないので比べず、描く時に最新のカードから読む、P4-SHELL-TYPES-001 の AC02）が、その列で最後に割った時と同じなら前の結果を使う。純粋な関数の結果の使い回しで、frame.ts は列ごとに最後の 1 組（入力と結果）を覚える。比べは行・束・字の要素の数に比例（P4-SHELL-TYPES-001 の AC02 (5)）。同じ入力なら同じ結果なので、覚えても答えは変わらない（ヘルツの指摘 18）。metadata だけの snapshot、ページを送るだけの frame、時計だけの更新では入力が同じなので組み直さない（R3）。
   - ページの表示: 列のページに mark があれば、右の列は mark.cardId のカードの ShellDrawCard の mark に、at を "last"・dots を mark.dots にして入れる。左の列は、そのページの mayHide のカード（今日の地震）の mark に、at を "head"・dots を偽にして入れる（DS-QROW-21）。text は「ページの番号＋1/ページの数」の字（例「2/4」）。右の列の at "last" は、そのページで一番下のカードの最後の行として、カードの下端に置く形（表 §4.4 の c）。左の列の 2 ページ以上の各ページには mayHide のカードがある（AC05 (7)(d)、表 §4.4 の d）（R4）。
   - 描く行: 列の割りに参加したカード（押して上がった後も）は割りのページの行（head・continuation・本文）。slot のカード（最上層でも、上がったカードに重なって中間の層へ下がっても）は forms[0] の head と本文を場所の矩形へ描く。開いたカードは opened.rows を opened.rect へ描く。どちらも inner があれば、forms[0]・opened.rows の代わりに innerPage の番号のページの行を描く（番号の持ち主は S1 発注 1、ページの割り方は E0 発注 1b・C0〔DS-OPEN-65〕、ページの表示の形と押す相手は S1 発注 1・E0 発注 1b・C0、P4-SHELL-TYPES-001 の AC04）。
-  - 時計: `clockRect`（frame に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）。7 枚目からは置かないので数えない）と `clockText(nowMs)`。6 件の字は formatJstTime(nowMs, "minute")（時と分だけ。P4-DISPLAY-SHELL-003）。
+  - 時計: `clockRect`（frame に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）。7 枚目からは置かないので数えない）と `clockText(nowMs)`。6 件の字は formatJstTime(nowMs, "minute")（時と分だけ。P4-DISPLAY-SHELL-003）。P4-DISPLAY-SHELL-004 で clockText(nowMs, 6 件か) の { date, time, sec }。
   - status: 次の順に札を入れる。(1) unsupported のとき、版が合わないときの札「受け取った情報を表示できません」 (2) state.detail.status が failed のとき、詳細を読めなかったときの札「詳細を表示できません」。両方なら版が合わない方を先に置く。どちらも無ければ空（中身は C2）。failed の札は detailRequested で loading になるか、置き換えで refetch になれば次の frame で消える。字は作者の裁定 2026-11-25 19:09（ヘルツの指摘 19）。
   - map・marks: 空の配列（M0 が埋める）。pageCount: 列ごとのページの数（S1 が読む）。開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は S1 が決める（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
   - snapshot が無いか unsupported なら、カードを出さず時計と status だけ。
 - 開いている間は、中間の層に開いたカード（opened のあるカード）を渡さない（DS-LAYER-16、docs/specs/reconstruction-display-design.md:662 «7a349ded311fd8b3»。統合担当の決め・読み（作者の裁定 2026-11-25 07:0x（「判断事項については、全て推奨で進めてください。」）、P4-DS-D-SECOND-GROUP=A で凍結））。
-- main.ts は ShellFrame だけを描く。行の字と矩形を DOM の側で作らない。
+- main.ts は ShellFrame だけを描く。行の字と矩形を DOM の側で作らない。毎秒の tick の時計の字は time.ts の clockText の値を描く（P4-DISPLAY-SHELL-004 の AC03 (7)）。
 
 ### 2.5 time.ts の時刻（P4-SHELL-TYPES-001 で frame.ts から移した）（P2-A9-AC10、reconstruction/contracts/p2-chrome-eew.json:502 «f17c6fe9984131d4»）
 
 - `formatJst(value)`: epoch ms の数か、Z か ±hh:mm の時差を持つ ISO 8601 の字を受ける。epoch ms に 32,400,000 を足し、Date の getUTC* で読む。字は YYYY/MM/DD HH:mm:ss（0 埋め・24 時間制・時差の字なし）。null・時差の無い字・暦に無い日付・24 時・解釈できない値は「時刻不明」（暦に無い日付と 24 時は統合担当の決め 2026-11-25 21:3x、r10-items.md の #13）。
   - 時差の無い字を「時刻不明」にするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）。時差の無い字を Date.parse に渡すと端末の時差で読まれ、P2-A9-AC10 の「端末のタイムゾーンに依存しない」に当たる。
-- `clockText(epochMs)`: 同じ計算で「YYYY/MM/DD (曜) HH:mm」。曜は Sun Mon Tue Wed Thu Fri Sat（docs/specs/reconstruction-display-design.md:367 «7c8fd5d436b5682d»、docs/specs/reconstruction-display-design.md:370 «b351875ddd3fc4bf»（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける））。時計の時刻はブラウザの時計。
+- `clockText(epochMs)`: 同じ計算で「YYYY/MM/DD (曜) HH:mm」。曜は Sun Mon Tue Wed Thu Fri Sat（docs/specs/reconstruction-display-design.md:367 «7c8fd5d436b5682d»、docs/specs/reconstruction-display-design.md:370 «b351875ddd3fc4bf»（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた））。時計の時刻はブラウザの時計。P4-DISPLAY-SHELL-004 で、clockText(epochMs, timeOnly) が { date:「YYYY/MM/DD」（timeOnly なら空）, time:「HH:MM」, sec:「SS」 } を返す形に改めた。曜日は出さない（作者の裁定 2026-12-05 17:25）。
 - `formatJstTime(value, unit)`: 同じ照らしで second は「HH:mm:ss」、minute は「HH:mm」、読めない値は「時刻不明」（P4-SHELL-TYPES-001 の AC05）。各分野の時刻の字の形（「02:50 更新」など）はカードの契約が formatJstTime を使って組む。
 
 ### 2.6 main.ts（DOM の入口）
@@ -124,7 +124,7 @@
 - カードの DOM の比べ先は最後に描いた版（各分野の contentRevision と各カードの行）。最後に描いた版から変わらないカードの DOM を作り直さない。acceptSnapshot の changed は直前に採った版との差で、詳細の refetch にだけ使う（合流した間の変化を落とさないため、ヘルツの指摘 4）。
 - 字は text node だけ。token は tokens.ts の表で class へ写す（reconstruction/contracts/p2-chrome-eew.json:477 «886068cfc48e425c»）。
 - 購読（EventSource、addEventListener、setTimeout・setInterval、requestAnimationFrame）は 1 つの破棄の表に登録して張る。張り直すときは先に表から外す。
-- 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）。画面の大きさは起動の時と resize の handler でだけ読む。
+- 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）。P4-DISPLAY-SHELL-004 で、毎秒 時計の字だけを書き替え、年月日か時分が変わる tick で全体を描き直す形に改めた（timer 1 本のまま）。画面の大きさは起動の時と resize の handler でだけ読む。
 - 押した点は画面の倍率（DS-SCREEN-02）で割って 1920×1080 の座標にし、そのとき描いている ShellFrame と一緒に reduceShell に press で渡す。相手は reduceShell が §5.1 の決まりで決める。
 - E04 の mark: 受けた時と、描いた後の最初の paint（§8）。
 
@@ -468,7 +468,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 
 2026-11-26 の配送で当てた物と当てなかった物は JSON の questionResolutions の Q-DS-DELIVERY・Q-DS-SPEC-REVISION。
 
-1. 計画:114 の S0 の行（reconstruction/contracts/p4-order-plan.md:114 «e86d876790d26ea5»）: 「1 つ目の群」に、凍結に入れた統合担当の決め・読み（§10）を足す。「2 つ目の群」の字を改める: DS-LAYER-06 の後半・15 と DS-OPEN-63 は 2026-11-24 20:54 の作者の確認つきで凍結へ移った（文 1・2・4）、DS-LAYER-18（20:46）・19 も凍結、DS-LAYER-09 の後半・16・21 と DS-OPEN-62 の形は作者の裁定 2026-11-25 07:0x（P4-DS-D-SECOND-GROUP=A）、DS-LAYER-23 の開かない所は同じ裁定（P4-DS-D-OPEN-WHILE-EEW=A）、DS-LAYER-20・22・23 の残りは統合担当の決め、D1 と見た目の 3 つは作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。凍結しないのは DS-LAYER-10・11、DS-OPEN-62 の値・65・67、DS-OPEN-75（S1・E0）。S0 の行を配送済みにする。
+1. 計画:114 の S0 の行（reconstruction/contracts/p4-order-plan.md:114 «eb8492538008a2ac»）: 「1 つ目の群」に、凍結に入れた統合担当の決め・読み（§10）を足す。「2 つ目の群」の字を改める: DS-LAYER-06 の後半・15 と DS-OPEN-63 は 2026-11-24 20:54 の作者の確認つきで凍結へ移った（文 1・2・4）、DS-LAYER-18（20:46）・19 も凍結、DS-LAYER-09 の後半・16・21 と DS-OPEN-62 の形は作者の裁定 2026-11-25 07:0x（P4-DS-D-SECOND-GROUP=A）、DS-LAYER-23 の開かない所は同じ裁定（P4-DS-D-OPEN-WHILE-EEW=A）、DS-LAYER-20・22・23 の残りは統合担当の決め、D1 と見た目の 3 つは作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。凍結しないのは DS-LAYER-10・11、DS-OPEN-62 の値・65・67、DS-OPEN-75（S1・E0）。S0 の行を配送済みにする。
 2. 計画:227（reconstruction/contracts/p4-order-plan.md:227 «bf70d2880e7bbf80»）: P4-DS-D-MODULE-PATH=A を確定したら、directory の名前を `screen` に、「自分の部品の directory」を「`reconstruction/src/display/screen/` の自分の部品の file と cards.ts の 1 行」に改める。
 3. 計画:91（reconstruction/contracts/p4-order-plan.md:91 «16c59b4b17071c38»）: 新しい画面の path が `/display` であることを書く。
 4. 計画 §4.6 の「S0 の凍結時」の行: reconstruction/contracts/p4-order-plan.md:383 «d032ca260ac4d42b»（spec:167・:2959・:2961・:1688 を P4-PLAN-D-SCREEN の結果へ、Pi のブラウザの資源を予算に〔R52〕）、reconstruction/contracts/p4-order-plan.md:389 «f0d422374901263a»（spec:1845・:1847 に DS-LAYER-10 の例外）、reconstruction/contracts/p4-order-plan.md:394 «83949472d1d9ef02»（spec:1597〜:1624 の列の割当を D-TSUNAMI-COLUMN=C の結果へ）。改め方は計画の字のとおり。B1 の Q-DC-SPEC-REVISION と同じく spec の本文を変えずに本契約を真実源とする形もある（統合担当が決める）。〔本文を置き換えない形に決めた（統合担当の決め、Q-DS-SPEC-REVISION）〕

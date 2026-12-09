@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "6e6f93145c78f19bc5e4d749b09a6fa105f4e60145fdd66332799e1d631fbfcf",
+    "sha256": "0152762810d6b3dec7abd20d45f9dfb1c185914bef99df5c263a08bba8f7d771",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -255,7 +255,7 @@
           "reconstruction/src/display/screen/layout.ts:77 «762f1f9b494d54c5»",
           "reconstruction/src/display/screen/index.html:19 «ad38a13e13fba024»",
           "reconstruction/src/display/screen/index.html:22 «54a7602dc93dcf36»",
-          "reconstruction/test/screen/smoke.mjs:211 «e164af5332ae77bd»",
+          "reconstruction/test/screen/smoke.mjs:317 «e164af5332ae77bd»",
           "reconstruction/test/final-gate/persona-scenes.test.ts:583 «0c168c8c2b9809c6»"
         ]
       },

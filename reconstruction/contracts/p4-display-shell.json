@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "a057c8bf7f9c445fcdecea454f1546bcf7668d39b68f215113de4b072b24aead",
+    "sha256": "fcdf612922264618f4d82953b7a68ecb41175849aba0645c47ef6296a58ef69e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -308,7 +308,7 @@
       "reconstruction/contracts/p4-display-wire.types.ts#DisplayWireSnapshot"
     ],
     "publicFunctions": [
-      "reconstruction/src/display/screen/ の純粋な file の末尾の export { … } で出す（export function・export const にしない。P1-T04 が数える）: tokens.ts の LAYOUT と COLORS（AC04）、layout.ts の eewSlots(count)・clockRect(count: frame に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）)・placeLayers(input: ShellLayerInput): ShellLayerResult・paginateColumn(column, cards): ShellColumnPages・reduceShell(state: ShellState, event: ShellEvent): ShellState（AC04〜AC07）、client.ts の acceptSnapshot(state, data: string): ShellClientState と detailRequested(state, request): ShellClientState と detailAnswered(state, asked: ShellDetail, answer: ShellDetailAnswer): ShellClientState（AC03）、frame.ts の screenFrame(input: ShellFrameInput): ShellFrame・shellSync(state: ShellClientState, nowMs: number): ShellEvent（AC08。Q-PWT3-ROWS-FN の関数は screenFrame）、time.ts の formatJst(value)・clockText(epochMs)・formatJstTime(value, unit)（AC09。P4-SHELL-TYPES-001 で frame.ts から移し formatJstTime を足した）、area-names.ts の areaName(table, code)（P4-SHELL-TYPES-001 の生成物）、cards.ts の CARD_SOURCES（ShellCardEntry〔source と max〕の配列、S0 は 0 本）。main.ts は export しない。http-sse.ts・composition-root.ts の口は変えない"
+      "reconstruction/src/display/screen/ の純粋な file の末尾の export { … } で出す（export function・export const にしない。P1-T04 が数える）: tokens.ts の LAYOUT と COLORS（AC04）、layout.ts の eewSlots(count)・clockRect(count: frame に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）)・placeLayers(input: ShellLayerInput): ShellLayerResult・paginateColumn(column, cards): ShellColumnPages・reduceShell(state: ShellState, event: ShellEvent): ShellState（AC04〜AC07）、client.ts の acceptSnapshot(state, data: string): ShellClientState と detailRequested(state, request): ShellClientState と detailAnswered(state, asked: ShellDetail, answer: ShellDetailAnswer): ShellClientState（AC03）、frame.ts の screenFrame(input: ShellFrameInput): ShellFrame・shellSync(state: ShellClientState, nowMs: number): ShellEvent（AC08。Q-PWT3-ROWS-FN の関数は screenFrame）、time.ts の formatJst(value)・clockText(epochMs)・formatJstTime(value, unit)（AC09。P4-SHELL-TYPES-001 で frame.ts から移し formatJstTime を足した。clockText(epochMs, timeOnly) は { date, time, sec }（P4-DISPLAY-SHELL-004））、area-names.ts の areaName(table, code)（P4-SHELL-TYPES-001 の生成物）、cards.ts の CARD_SOURCES（ShellCardEntry〔source と max〕の配列、S0 は 0 本）。main.ts は export しない。http-sse.ts・composition-root.ts の口は変えない"
     ],
     "allowedDependencies": [
       "既存の依存だけ（jsdom などを足さない。DOM の検収は実 Chrome の smoke）"
@@ -461,9 +461,9 @@
       },
       {
         "id": "P4-DS-AC04",
-        "requirement": "配置の宣言値（D04、表 §1）: (1) 配置の値は tokens.ts の LAYOUT だけに置き、layout.ts・frame.ts・main.ts はそこから読む。値は表 §1.1 のとおり（画面 1920×1080、画面の縁 40、左の列 x 40・幅 540・使える高さ 903、右の列 x 1340・幅 540・高さ 1000、上端はどちらも 40、カードの間 17、時計 540×80 を左 40・上 960、状態の印の横の中心 960・上端 40、ずらす量 96、ページの表示の行 PAGE_MARK_ROW 37.5〔字 30px × 行の高さ 1.25、DS の bundle.css の値〕とその上の間 PAGE_MARK_GAP 8〔統合担当の決め 2026-11-25 19:12〕、space の s3 12・s4 16・s5 24、card の border 2・radius 4・text 30・headText 40・divider 2、clockText の date 30・time 56・gap 18・padTop 6、dots の on 16・off 12・line 2・gap 12〔統合担当の決め 2026-11-25 21:5x、r10-items.md の #18〕）。色は COLORS に DS-TOKEN-01〜37 の名前と値をそのまま置く (2) 覆われたカードを暗くする形は、明るさを下げてカードの面は不透明のまま（CSS の不透明度で透かさない。作者の 2026-11-23 21:2x の案の字「影のように明るさを下げる」と DS-MAP-22 の「面は不透明」から統合担当が決めた）。値は案 0.6〔P4-DISPLAY-SHELL-003 で 0.45。DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12〕を tokens.ts に置き、凍結しない（DS-OPEN-62、C0 で決める） (3) clockRect(count) の count はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）で、0〜5 件で左 40・上 960、6 件で左 620・上 960〔P4-DISPLAY-SHELL-003 で (853, 960, 214, 80)、字は年月日なしの時と分だけ（例「21:34」）。DS-CLOCK-08〕（DS-LAYOUT-18、P4-DS-D-CLOCK-SIX=A、作者の裁定 2026-11-25 07:0x） (4) 配置は宣言値と、カードが宣言した行の高さだけで計算し、描いた後の DOM の大きさに依らない（DS-FIT-02、D-AC06）。割りは snapshot と宣言値だけで決まる（台帳 37） (5) 1920×1080 でない画面は全体を min（幅÷1920、高さ÷1080）倍に縮める（DS-SCREEN-01〜03・05）（P4-DISPLAY-SHELL-003 で改めた: (2) の値と (3) の 6 件の時計）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "配置の宣言値（D04、表 §1）: (1) 配置の値は tokens.ts の LAYOUT だけに置き、layout.ts・frame.ts・main.ts はそこから読む。値は表 §1.1 のとおり（画面 1920×1080、画面の縁 40、左の列 x 40・幅 540・使える高さ 903、右の列 x 1340・幅 540・高さ 1000、上端はどちらも 40、カードの間 17、時計 540×80 を左 40・上 960、状態の印の横の中心 960・上端 40、ずらす量 96、ページの表示の行 PAGE_MARK_ROW 37.5〔字 30px × 行の高さ 1.25、DS の bundle.css の値〕とその上の間 PAGE_MARK_GAP 8〔統合担当の決め 2026-11-25 19:12〕、space の s3 12・s4 16・s5 24、card の border 2・radius 4・text 30・headText 40・divider 2、clockText の date 30・time 56・gap 18・padTop 6〔clockText の sec 28、space の s2 8（P4-DISPLAY-SHELL-004）〕、dots の on 16・off 12・line 2・gap 12〔統合担当の決め 2026-11-25 21:5x、r10-items.md の #18〕）。色は COLORS に DS-TOKEN-01〜37 の名前と値をそのまま置く (2) 覆われたカードを暗くする形は、明るさを下げてカードの面は不透明のまま（CSS の不透明度で透かさない。作者の 2026-11-23 21:2x の案の字「影のように明るさを下げる」と DS-MAP-22 の「面は不透明」から統合担当が決めた）。値は案 0.6〔P4-DISPLAY-SHELL-003 で 0.45。DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12〕を tokens.ts に置き、凍結しない（DS-OPEN-62、C0 で決める） (3) clockRect(count) の count はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）で、0〜5 件で左 40・上 960、6 件で左 620・上 960〔P4-DISPLAY-SHELL-003 で (853, 960, 214, 80)、字は年月日なしの時と分だけ（例「21:34」）。DS-CLOCK-08。P4-DISPLAY-SHELL-004 で (824, 960, 272, 80)、字は時分と秒〕（DS-LAYOUT-18、P4-DS-D-CLOCK-SIX=A、作者の裁定 2026-11-25 07:0x） (4) 配置は宣言値と、カードが宣言した行の高さだけで計算し、描いた後の DOM の大きさに依らない（DS-FIT-02、D-AC06）。割りは snapshot と宣言値だけで決まる（台帳 37） (5) 1920×1080 でない画面は全体を min（幅÷1920、高さ÷1080）倍に縮める（DS-SCREEN-01〜03・05）（P4-DISPLAY-SHELL-003 で改めた: (2) の値と (3) の 6 件の時計）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:114 «e86d876790d26ea5»",
+          "reconstruction/contracts/p4-order-plan.md:114 «eb8492538008a2ac»",
           "docs/specs/reconstruction-display-design.md:170 «acb8d52f2074614c»",
           "docs/specs/reconstruction-display-design.md:171 «69f213fe9a7a29fb»",
           "docs/specs/reconstruction-display-design.md:172 «2db40e9f8df8087a»",
@@ -543,7 +543,7 @@
           "docs/specs/reconstruction-display-design.md:691 «a2b3a5cc8faa3840»",
           "docs/specs/reconstruction-display-design.md:692 «8e25ac59fa800970»",
           "docs/specs/reconstruction-display-design.md:695 «01c65f735fb3a9fb»",
-          "reconstruction/contracts/p4-order-plan.md:114 «e86d876790d26ea5»",
+          "reconstruction/contracts/p4-order-plan.md:114 «eb8492538008a2ac»",
           "docs/specs/reconstruction-display-design.md:704 «d72dbef114a2172a»",
           "docs/specs/reconstruction-display-design.md:706 «e869d0c8d23f5515»",
           "docs/specs/reconstruction-display-design.md:709 «796275746b12c3d5»",
@@ -561,7 +561,7 @@
           "docs/specs/reconstruction-display-design.md:663 «13c1b4e4783953f6»",
           "docs/specs/reconstruction-display-design.md:531 «abc435e01262f910»",
           "docs/specs/reconstruction-display-design.md:696 «bc8f6ad78356b51f»",
-          "reconstruction/contracts/p4-order-plan.md:114 «e86d876790d26ea5»",
+          "reconstruction/contracts/p4-order-plan.md:114 «eb8492538008a2ac»",
           "docs/specs/reconstruction-display-design.md:661 «03197661bf0cd678»",
           "docs/specs/reconstruction-display-design.md:703 «99223aa2a42b0b5c»",
           "docs/specs/reconstruction-display-design.md:705 «a21dc29b44431b28»",
@@ -587,7 +587,7 @@
       },
       {
         "id": "P4-DS-AC09",
-        "requirement": "字と時刻（P2-A9-AC08・AC10 の後継、表 §2.5）: (1) wire の字は text node（textContent か createTextNode）でだけ入れる。screen/** で innerHTML・outerHTML・insertAdjacentHTML・document.write・DOMParser・createContextualFragment・setHTMLUnsafe・on* の属性の字の組み立てと、wire の値からの class 名・属性名・style の字の組み立てを使わない（静的検査で 0 件）。ShellText の token と行（ShellRow）の token と、束（ShellGroup）とカード（ShellCard）の token は tokens.ts の固定表で class へ写し（束の字も text node でだけ入れる、P4-SHELL-TYPES-001 の AC03）、表に無い token には class を付けない。S0 は canvas を使わない。地図を canvas に描く契約（M0）が「wire の字を canvas に描かない」（P2-A9-AC08）を持つ (2) 実 Chrome の smoke で、同じ構造・同じ件数の frame の字だけを <img src=x onerror=…>・<script>・&lt;・改行を含む値に替え、要素の数が変わらず、新しく実行される要素が 0 で、字面が一致する (3) formatJst(value)（P4-SHELL-TYPES-001 で frame.ts から screen/time.ts へ移した）は epoch ms の数か、Z か ±hh:mm の時差を持つ ISO 8601 の字を受け、epoch ms に 32,400,000 を足して Date の getUTC* で読む固定の計算で YYYY/MM/DD HH:mm:ss（0 埋め・24 時間制・時差の字なし）を返す。Intl と端末の時差に依らない。null・時差の無い字・暦に無い日付・24 時・解釈できない値は「時刻不明」を返し（暦に無い日付と 24 時は統合担当の決め 2026-11-25 21:3x、r10-items.md の #13）、別の時刻で補わない（時差の無い字を「時刻不明」にするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）） (4) clockText(epochMs)（time.ts）は同じ計算で「YYYY/MM/DD (曜) HH:mm」、曜は英語の 3 文字（DS-CLOCK-01・04）。時計の時刻はブラウザの時計 (5) snapshot.generatedAt は画面に出さない（P2-A9-AC10）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "字と時刻（P2-A9-AC08・AC10 の後継、表 §2.5）: (1) wire の字は text node（textContent か createTextNode）でだけ入れる。screen/** で innerHTML・outerHTML・insertAdjacentHTML・document.write・DOMParser・createContextualFragment・setHTMLUnsafe・on* の属性の字の組み立てと、wire の値からの class 名・属性名・style の字の組み立てを使わない（静的検査で 0 件）。ShellText の token と行（ShellRow）の token と、束（ShellGroup）とカード（ShellCard）の token は tokens.ts の固定表で class へ写し（束の字も text node でだけ入れる、P4-SHELL-TYPES-001 の AC03）、表に無い token には class を付けない。S0 は canvas を使わない。地図を canvas に描く契約（M0）が「wire の字を canvas に描かない」（P2-A9-AC08）を持つ (2) 実 Chrome の smoke で、同じ構造・同じ件数の frame の字だけを <img src=x onerror=…>・<script>・&lt;・改行を含む値に替え、要素の数が変わらず、新しく実行される要素が 0 で、字面が一致する (3) formatJst(value)（P4-SHELL-TYPES-001 で frame.ts から screen/time.ts へ移した）は epoch ms の数か、Z か ±hh:mm の時差を持つ ISO 8601 の字を受け、epoch ms に 32,400,000 を足して Date の getUTC* で読む固定の計算で YYYY/MM/DD HH:mm:ss（0 埋め・24 時間制・時差の字なし）を返す。Intl と端末の時差に依らない。null・時差の無い字・暦に無い日付・24 時・解釈できない値は「時刻不明」を返し（暦に無い日付と 24 時は統合担当の決め 2026-11-25 21:3x、r10-items.md の #13）、別の時刻で補わない（時差の無い字を「時刻不明」にするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）） (4) clockText(epochMs)（time.ts）は同じ計算で「YYYY/MM/DD (曜) HH:mm」、曜は英語の 3 文字（DS-CLOCK-01・04）。時計の時刻はブラウザの時計。P4-DISPLAY-SHELL-004 で、clockText(epochMs, timeOnly) が { date:「YYYY/MM/DD」（timeOnly なら空）, time:「HH:MM」, sec:「SS」 } を返す形に改めた。曜日は出さない（作者の裁定 2026-12-05 17:25） (5) snapshot.generatedAt は画面に出さない（P2-A9-AC10）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた）",
         "evidenceRefs": [
           "reconstruction/contracts/p2-chrome-eew.json:477 «886068cfc48e425c»",
           "reconstruction/contracts/p2-chrome-eew.json:502 «f17c6fe9984131d4»",
@@ -614,7 +614,7 @@
       },
       {
         "id": "P4-DS-AC11",
-        "requirement": "破棄経路と資源（R52、D-AC06、台帳 40、表 §2.6）: (1) main.ts の購読（EventSource、addEventListener、setTimeout・setInterval、requestAnimationFrame）は 1 つの破棄の表に登録して張り、張り直すときは先に同じ表から外す。EventSource の再接続はブラウザの自動の再接続に任せ、listener を張り足さない。observer（ResizeObserver・MutationObserver・IntersectionObserver・PerformanceObserver）は使わない（画面の大きさは window の resize で受ける） (2) 実 Chrome の smoke で、server を落として戻す再接続と、ページの番号の切替をそれぞれ繰り返した後の listener・timer・EventSource の数が最初と同じ（回数は smoke に書く） (3) layout を読む API（getBoundingClientRect・getClientRects・offsetTop/Left/Width/Height/Parent・clientTop/Left/Width/Height・scrollTop/Left/Width/Height・getComputedStyle）を screen/** で使わない（静的検査で 0 件）。画面の大きさ（DS-SCREEN-02 の倍率）は起動の時と window の resize の handler でだけ innerWidth・innerHeight を読み、更新の処理と時計の更新では読まない (4) 測るための mount、描かないページの mount、詳細の候補の全部の mount をしない（D-AC06） (5) 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "破棄経路と資源（R52、D-AC06、台帳 40、表 §2.6）: (1) main.ts の購読（EventSource、addEventListener、setTimeout・setInterval、requestAnimationFrame）は 1 つの破棄の表に登録して張り、張り直すときは先に同じ表から外す。EventSource の再接続はブラウザの自動の再接続に任せ、listener を張り足さない。observer（ResizeObserver・MutationObserver・IntersectionObserver・PerformanceObserver）は使わない（画面の大きさは window の resize で受ける） (2) 実 Chrome の smoke で、server を落として戻す再接続と、ページの番号の切替をそれぞれ繰り返した後の listener・timer・EventSource の数が最初と同じ（回数は smoke に書く） (3) layout を読む API（getBoundingClientRect・getClientRects・offsetTop/Left/Width/Height/Parent・clientTop/Left/Width/Height・scrollTop/Left/Width/Height・getComputedStyle）を screen/** で使わない（静的検査で 0 件）。画面の大きさ（DS-SCREEN-02 の倍率）は起動の時と window の resize の handler でだけ innerWidth・innerHeight を読み、更新の処理と時計の更新では読まない (4) 測るための mount、描かないページの mount、詳細の候補の全部の mount をしない（D-AC06） (5) 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）。P4-DISPLAY-SHELL-004 で、毎秒 時計の字だけを書き替え、年月日か時分が変わる tick で全体を描き直す形に改めた（timer 1 本のまま）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md:71 «a4785e44d38a663e»",
           "reconstruction/contracts/p4-order-plan.md:810 «4cbd5857a1d99e06»",
@@ -732,7 +732,7 @@
           "P4-DS-AC10",
           "P4-DS-AC16"
         ],
-        "behavior": "受入条件。CARD_SOURCES を試験の中で 2 本の作り物の関数に差し替えた screenFrame で、(a) snapshot が無い・unsupported のときはカード 0 で時計だけ、unsupported の札「受け取った情報を表示できません」が 1 つ、map と marks は空 (b) 平常の snapshot で status が空 (c) 列のページの番号がページの数以上なら最後のページで、pageCount がその列のページの数 (d) 取消でカードが消えた snapshot の後は今のページの外のカードも消える (e) slot のあるカードが eewSlots の場所で最上層、shell.open で開いたカードが frame の cards の先頭に入り、開いている間は中間の層に開いたカードが無い (f) 要約の分野の包みがそのまま関数に渡る (g) 2 ページ以上の右の列で、一番下のカードの ShellDrawCard に mark（at が last、text が「1/3」など、dots）が入り、左の列は今日の地震の mark（at が head、dots が偽）に入る (h) 同じ入力で 2 回組むと 2 回目は割りを組み直さない（列ごとの前の結果を使う）。続けて、行・id・形を同じにして右の列の 2 枚 A・B の place と take だけを入れ替えた入力で組むと、前は A が上・B が下、後は B が上・A が下になる（入力が違うので使い回さない、ヘルツの指摘 18） (i) max を越えて返す作り物の source で、前から max 枚だけが描かれ、diagnostics に cardSourceOverMax が 1 件入る (j) 詳細が failed の client の状態で status に詳細を読めなかったときの札「詳細を表示できません」が 1 つ入り、unsupported と failed が同時なら版が合わない札が先、detailRequested で loading にした状態と、置き換えで refetch になった状態では札が無い（ヘルツの指摘 19） (k) shellSync が screenFrame と同じ集め方で、slot のカードの id（slot の順、6 まで）と opened のあるカードの有無を返す（unsupported のときは空の組で偽、max を越えた分は数えない） (l) slot のあるカードを 7 枚返す作り物の source（max 7）で、frame の eew は 6 件、時計は 6 枚のときの位置 (620, 960, 540, 80)〔P4-DISPLAY-SHELL-003 で (853, 960, 214, 80) と時と分だけの字（例「21:34」）に改めた〕（ヘルツの指摘 20）（P4-DISPLAY-SHELL-002 で改めた: (k) の shellSync は rightCards も返す）"
+        "behavior": "受入条件。CARD_SOURCES を試験の中で 2 本の作り物の関数に差し替えた screenFrame で、(a) snapshot が無い・unsupported のときはカード 0 で時計だけ、unsupported の札「受け取った情報を表示できません」が 1 つ、map と marks は空 (b) 平常の snapshot で status が空 (c) 列のページの番号がページの数以上なら最後のページで、pageCount がその列のページの数 (d) 取消でカードが消えた snapshot の後は今のページの外のカードも消える (e) slot のあるカードが eewSlots の場所で最上層、shell.open で開いたカードが frame の cards の先頭に入り、開いている間は中間の層に開いたカードが無い (f) 要約の分野の包みがそのまま関数に渡る (g) 2 ページ以上の右の列で、一番下のカードの ShellDrawCard に mark（at が last、text が「1/3」など、dots）が入り、左の列は今日の地震の mark（at が head、dots が偽）に入る (h) 同じ入力で 2 回組むと 2 回目は割りを組み直さない（列ごとの前の結果を使う）。続けて、行・id・形を同じにして右の列の 2 枚 A・B の place と take だけを入れ替えた入力で組むと、前は A が上・B が下、後は B が上・A が下になる（入力が違うので使い回さない、ヘルツの指摘 18） (i) max を越えて返す作り物の source で、前から max 枚だけが描かれ、diagnostics に cardSourceOverMax が 1 件入る (j) 詳細が failed の client の状態で status に詳細を読めなかったときの札「詳細を表示できません」が 1 つ入り、unsupported と failed が同時なら版が合わない札が先、detailRequested で loading にした状態と、置き換えで refetch になった状態では札が無い（ヘルツの指摘 19） (k) shellSync が screenFrame と同じ集め方で、slot のカードの id（slot の順、6 まで）と opened のあるカードの有無を返す（unsupported のときは空の組で偽、max を越えた分は数えない） (l) slot のあるカードを 7 枚返す作り物の source（max 7）で、frame の eew は 6 件、時計は 6 枚のときの位置 (620, 960, 540, 80)〔P4-DISPLAY-SHELL-003 で (853, 960, 214, 80) と時と分だけの字（例「21:34」）に改めた。P4-DISPLAY-SHELL-004 で (824, 960, 272, 80)、date「」・time「21:34」・sec「00」〕（ヘルツの指摘 20）（P4-DISPLAY-SHELL-002 で改めた: (k) の shellSync は rightCards も返す）"
       },
       {
         "testId": "P4-DS-T07",
@@ -740,7 +740,7 @@
         "referenceIds": [
           "P4-DS-AC09"
         ],
-        "behavior": "受入条件。formatJst に epoch ms・Z の字・+09:00 の字・-05:00 の字・時差の無い字・null・読めない字・暦に無い日付・24 時の字を渡し、日本時間の YYYY/MM/DD HH:mm:ss と「時刻不明」を見る。process.env.TZ を別の時差にしても結果が変わらない。clockText の曜日と 0 埋めを見る"
+        "behavior": "受入条件。formatJst に epoch ms・Z の字・+09:00 の字・-05:00 の字・時差の無い字・null・読めない字・暦に無い日付・24 時の字を渡し、日本時間の YYYY/MM/DD HH:mm:ss と「時刻不明」を見る。process.env.TZ を別の時差にしても結果が変わらない。clockText の曜日と 0 埋め（P4-DISPLAY-SHELL-004 で年月日・時分・秒の 0 埋め）を見る"
       },
       {
         "testId": "P4-DS-T08",
@@ -771,7 +771,7 @@
           "P4-DS-AC11",
           "P4-DS-AC12"
         ],
-        "behavior": "受入条件（実 Chrome、node reconstruction/test/screen/smoke.mjs、統合担当が開発機で走らせる）。(a) AC09 (2) の字の差し替えで要素の数と実行される要素 0 と字面。tokens.ts の表に無い token の字には class が付かない（AC09 (1)） (b) AC11 (2) の再接続とページの切替の後の listener・timer・EventSource の数 (c) layout を読む API の呼びを数える包みを先に入れて、更新と時計の更新で 0 (d) AC12 の 2 つの mark の差を記録する（合否にしない） (e) server が名前つきの event: snapshot で送った 1 通が画面に出る（AC03 (1)）。2 ページ以上の列でページの表示の字と点が画面に出る（AC08 (11)）。カードの面の色と時計の位置が tokens.ts の値で描かれる（T01 を外して寄せた） (f) viewport を Emulation.setDeviceMetricsOverride で 1920×1080 にして時計が (40, 960) に描かれ、960×540 にすると全体が 0.5 倍で時計が (20, 480) に描かれ、その大きさで押した点が 1920×1080 の座標に戻って reduceShell に渡る（AC04 (5)、DS-SCREEN-02）"
+        "behavior": "受入条件（実 Chrome、node reconstruction/test/screen/smoke.mjs、統合担当が開発機で走らせる）。(a) AC09 (2) の字の差し替えで要素の数と実行される要素 0 と字面。tokens.ts の表に無い token の字には class が付かない（AC09 (1)） (b) AC11 (2) の再接続とページの切替の後の listener・timer・EventSource の数 (c) layout を読む API の呼びを数える包みを先に入れて、更新と時計の更新で 0（時計の更新は P4-DISPLAY-SHELL-004 で毎秒） (d) AC12 の 2 つの mark の差を記録する（合否にしない） (e) server が名前つきの event: snapshot で送った 1 通が画面に出る（AC03 (1)）。2 ページ以上の列でページの表示の字と点が画面に出る（AC08 (11)）。カードの面の色と時計の位置が tokens.ts の値で描かれる（T01 を外して寄せた） (f) viewport を Emulation.setDeviceMetricsOverride で 1920×1080 にして時計が (40, 960) に描かれ、960×540 にすると全体が 0.5 倍で時計が (20, 480) に描かれ、その大きさで押した点が 1920×1080 の座標に戻って reduceShell に渡る（AC04 (5)、DS-SCREEN-02）"
       },
       {
         "testId": "P4-DS-T11",

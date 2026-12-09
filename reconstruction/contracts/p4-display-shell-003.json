@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "86e242bab2ab6b4bf850951e7444559939f26f26",
-    "sha256": "3ebd86a718630c59bbfc370f8adf8193732f1fb67809513ce7d5c7d39388ffbe",
+    "sha256": "a18434badf7feed2f2071078497fad7cfcb1e566abdab75a0cdfff8960cc3874",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -38,7 +38,7 @@
         "B": "clockText に「時刻だけ」の引数を足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め 2026-12-02 19:26）。画面は案で変わらない",
+        "status": "確定（統合担当の決め 2026-12-02 19:26）。画面は案で変わらない。P4-DISPLAY-SHELL-004 で改まった（clockText に時刻だけの引数を足す形。003 の B の形）",
         "ruling": "A",
         "reason": "表 §2.2。time.ts の formatJstTime（P4-SHELL-TYPES-001 が置いた）は「HH:MM」と、読めない値の「時刻不明」を既に返す。p4-shell-types.json が time.ts:33 を引くので time.ts は変えない形がよい。画面は案で変わらない"
       },
@@ -169,7 +169,7 @@
       "reconstruction/contracts/p4-display-shell.types.ts#ShellLayerResult"
     ],
     "publicFunctions": [
-      "変える口（引数と返す型の形は変えない）: layout.ts の clockRect(count: number): ShellRect（6 件で (853, 960, 214, 80)）、placeLayers(input: ShellLayerInput): ShellLayerResult（cover が最上層のカードの矩形だけになる。top・middle の答えは変わらない）、frame.ts の screenFrame(input: ShellFrameInput): ShellFrame（6 件の時計の字。cover は placeLayers のまま渡す）。export の一覧は 001 のまま（末尾の export { … }、P1-T04。gapsBetween は export していない）。reduceShell・shellSync・eewSlots・paginateColumn・clockText・formatJstTime は変えない（reduceShell は frame.cover を読むので、間の点の答えは (1) のとおり変わる）"
+      "変える口（引数と返す型の形は変えない）: layout.ts の clockRect(count: number): ShellRect（6 件で (853, 960, 214, 80)。P4-DISPLAY-SHELL-004 で 6 件は (824, 960, 272, 80)、時計の字は { date, time, sec }）、placeLayers(input: ShellLayerInput): ShellLayerResult（cover が最上層のカードの矩形だけになる。top・middle の答えは変わらない）、frame.ts の screenFrame(input: ShellFrameInput): ShellFrame（6 件の時計の字。cover は placeLayers のまま渡す）。export の一覧は 001 のまま（末尾の export { … }、P1-T04。gapsBetween は export していない）。reduceShell・shellSync・eewSlots・paginateColumn・clockText・formatJstTime は変えない（reduceShell は frame.cover を読むので、間の点の答えは (1) のとおり変わる）"
     ],
     "allowedDependencies": [
       "既存の依存だけ"
@@ -214,7 +214,7 @@
       },
       {
         "id": "P4-DS3-AC02",
-        "requirement": "6 件の時計（clockRect・screenFrame・index.html、表 §1.3・§2.2）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (853, 960, 214, 80)。値は tokens.ts の LAYOUT.clock（sixX 853・sixW 214）から読む (2) frame の時計の字は、置いた緊急地震速報のカードが 6 件なら formatJstTime(nowMs, \"minute\")（例「21:34」）、ほかは clockText(nowMs)（年月日つき、今のまま）（P4-DS3-D-CLOCK-TEXT=A） (3) DOM: 年月日の要素が空のときは表示しない（P4-DS3-D-DATE-HIDE=A）。1920×1080 で 6 件のとき、#clock は左 853px・上 960px・幅 214px・高さ 80px、時刻の字の矩形の中心の x は 960 との差 1px 未満。時分の字 56px・700、上の内側 6px、面・線は今の時計のまま (4) 左右の余白 14px は CSS に置かない（中央寄せの結果）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
+        "requirement": "6 件の時計（clockRect・screenFrame・index.html、表 §1.3・§2.2）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (853, 960, 214, 80)。値は tokens.ts の LAYOUT.clock（sixX 853・sixW 214）から読む (2) frame の時計の字は、置いた緊急地震速報のカードが 6 件なら formatJstTime(nowMs, \"minute\")（例「21:34」）、ほかは clockText(nowMs)（年月日つき、今のまま）（P4-DS3-D-CLOCK-TEXT=A） (3) DOM: 年月日の要素が空のときは表示しない（P4-DS3-D-DATE-HIDE=A）。1920×1080 で 6 件のとき、#clock は左 853px・上 960px・幅 214px・高さ 80px、時刻の字の矩形の中心の x は 960 との差 1px 未満。時分の字 56px・700、上の内側 6px、面・線は今の時計のまま (4) 左右の余白 14px は CSS に置かない（中央寄せの結果）（(1)〜(3): P4-DISPLAY-SHELL-004 で (824, 960, 272, 80)、字は clockText(nowMs, true) の時分と秒、DOM は時分・秒の数字を 1 字ずつ .fx-d の箱に置き、年月日が空のとき #clock-date は子を持たない）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:815 «eacd5c23c3f9ffa2»",
           "docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»",
@@ -258,7 +258,7 @@
         "referenceIds": [
           "P4-DS3-AC02"
         ],
-        "behavior": "受入条件（6 件の時計）。既存の期待を改める: layers.test.ts:26・:28 の clockRect(6) を (853, 960, 214, 80) に、it の名前を「… 6 件で下の中央（853、幅 214）」に。frame.test.ts:91 を seven.clock が { rect: (853, 960, 214, 80), text: 「21:34」 } に（NOW は日本時間 21:34）。DOM の形は vitest から見えないので smoke.mjs に 1 場面足す（T04 の最後の check〔:245〕と (f) の見出しのコメント〔:247〕の間）: stream「smoke」の sequence 44 で slot 6 枚の snapshot（snapshot(44, [「一」], 6)）を出す（client の acceptSnapshot は同じ stream で sequence が前の 43 より大きい版を採る。C1 の 40 と T04 の 41〜43 の間には整数が無いので T04 の後に置く）。until で painted の印 fleq:s0:painted:smoke:44（smoke.mjs:196 と同じ形）を待ち、until の返り値を check に渡す（until は時間切れで false を返すだけなので、捨てると待ちの失敗が素通りする。check に渡せば smoke の終了コードが 1 になる）。続けて 1 つの check で、#clock の style が left 853px・top 960px・width 214px・height 80px、#clock-time の字が「HH:MM」の形（/^\\d{2}:\\d{2}$/）、#clock-date の字が空で計算した display が none、#clock-time の矩形の中心の x が 960 との差 1px 未満（1920×1080）。最後に sequence 45 で slot 0 の snapshot（snapshot(45, [「一」])）を出し、until で painted の印 smoke:45・#clock の style の left が 40px・#clock-date の字が空でなく計算した display が none でない、を待ち、その返り値も check に渡す（(f) の snapshot(50) の直後の測り〔smoke.mjs:248〜:250〕が 853 を読まないため）。場面は足さない。(f) の行は変えない"
+        "behavior": "受入条件（6 件の時計）。既存の期待を改める: layers.test.ts:26・:28 の clockRect(6) を (853, 960, 214, 80) に、it の名前を「… 6 件で下の中央（853、幅 214）」に。frame.test.ts:91 を seven.clock が { rect: (853, 960, 214, 80), text: 「21:34」 } に（NOW は日本時間 21:34）。DOM の形は vitest から見えないので smoke.mjs に 1 場面足す（T04 の最後の check〔:245〕と (f) の見出しのコメント〔:247〕の間）: stream「smoke」の sequence 44 で slot 6 枚の snapshot（snapshot(44, [「一」], 6)）を出す（client の acceptSnapshot は同じ stream で sequence が前の 43 より大きい版を採る。C1 の 40 と T04 の 41〜43 の間には整数が無いので T04 の後に置く）。until で painted の印 fleq:s0:painted:smoke:44（smoke.mjs:196 と同じ形）を待ち、until の返り値を check に渡す（until は時間切れで false を返すだけなので、捨てると待ちの失敗が素通りする。check に渡せば smoke の終了コードが 1 になる）。続けて 1 つの check で、#clock の style が left 853px・top 960px・width 214px・height 80px、#clock-time の字が「HH:MM」の形（/^\\d{2}:\\d{2}$/）、#clock-date の字が空で計算した display が none、#clock-time の矩形の中心の x が 960 との差 1px 未満（1920×1080）。最後に sequence 45 で slot 0 の snapshot（snapshot(45, [「一」])）を出し、until で painted の印 smoke:45・#clock の style の left が 40px・#clock-date の字が空でなく計算した display が none でない、を待ち、その返り値も check に渡す（(f) の snapshot(50) の直後の測り〔smoke.mjs:248〜:250〕が 853 を読まないため）。場面は足さない。(f) の行は変えない（P4-DISPLAY-SHELL-004 で 824・272 と、時分の箱 4 つ・コロン・秒の span（中に箱 2 つ）と #clock-date の子が 0 の照らしに改めた）"
       },
       {
         "testId": "P4-DS3-T03",
