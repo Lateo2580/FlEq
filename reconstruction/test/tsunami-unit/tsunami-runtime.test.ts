@@ -6,6 +6,7 @@ import type { NotificationAttempt } from "../../contracts/p2-notification-delive
 import type { CheckpointFileSystem, WritableCheckpoint } from "../../src/checkpoint/checkpoint";
 import type { DiagnosticFileSystem } from "../../src/checkpoint/persistent-diagnostic-sink";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
+import { executionPlaces } from "../../src/runtime/unit-coverage";
 import { recordingNotificationAdapter } from "../checkpoint-shutdown/runtime-fixture";
 import { envelope, harnessedRoot, manualAdapter, park, seeded, startHarness, submit } from "../execution-split/owner-harness";
 import type { Harness } from "../execution-split/owner-harness";
@@ -13,7 +14,8 @@ import { at, background, calls, eewEnvelope, notice } from "../notification-deli
 import { projectSnapshot } from "../../src/view-projector/view-projector";
 import { projected, projectionInput, received, startup, step } from "../snapshot-sse/projection-fixture";
 import type { Area } from "./tsunami-fixture";
-import { observation, sentLater, vtse41 } from "./tsunami-fixture";
+import { decodeXml, emptyState, observation, receive, sentLater, vtse41 } from "./tsunami-fixture";
+import { decodeFixture as quakeFixture, emptyState as emptyQuake, receive as receiveQuake, vxse53 } from "../seismic-unit/seismic-fixture";
 
 // TEST-PATH (2): 製品の publisher と in-process の owner（composition root の一経路）で U-T を通す。
 
@@ -300,5 +302,129 @@ describe("P3-TSUNAMI-UNIT-001 U-T through the composition root", () => {
     expect(second.unit("U-T").intents.filter((item) => !known.has(item.id)).map((item) => [item.payload.level, item.payload.title]))
       .toEqual([["normal", "[訂正] 大津波警報"], ["normal", "[訂正] 大津波警報"]]);
     expect(second.failures).toEqual([]);
+  });
+});
+
+// P3-NOTICE-REGEN-001: 失敗の印の until の後に同じ報で作り直した【処理できていません】の desktop が、古い回の期限の表の行（列 A）や
+// 古い回あての expired の更新（列 B）で試行されずに消えない（台帳 169）。列 C（回収が先に済む）は対照。
+describe("P3-NOTICE-REGEN-001 a failure notice remade for the same report after its mark", () => {
+  const W0 = Date.parse("2099-01-01T09:03:00+09:00"), HOUR = 3_600_000;
+  // r は最初の拒否からの ms。wall と monotonic を同じ ms で進める。
+  const t = (r: number): ClockReading => ({ wallTimeMs: W0 + r, monotonicMs: 10_000 + r });
+  const iso = (ms: number) => new Date(ms).toISOString();
+  // U-T: 通常の active の予報 512 件（件数の上限）。新しい EventID の津波警報は退去できずに断られ、desktop と音の失敗の通知を作る。
+  const tsunamiCase = {
+    unit: "U-T" as const, fail: "normal/capacityRejected", headType: "VTSE41", sound: true,
+    body: Buffer.from(vtse41({ eventId: "20990101000020", at: iso(W0), areas: [{ code: "311", name: "千葉県内房", kind: "51" }] })),
+    async seed(h: Harness, seeds: ReturnType<typeof seeded>, now: ClockReading) {
+      const plain = receive(emptyState(), decodeXml(vtse41({ eventId: "20990101000001", at: iso(W0 - 60_000),
+        areas: [{ code: "100", name: "区域0", kind: "62" }] }), "VTSE41"), t(-60_000)).state, first = plain.forecasts[0];
+      const clones = Array.from({ length: 511 }, (_, index) => {
+        const eventId = String(20980101000000 + index), subject = `normal/VTSE41/${eventId}`;
+        return { ...first, eventId, subject, source: { ...first.source, subject } };
+      });
+      await seeds.tsunami(h, { ...h.unit("U-T"), forecasts: [first, ...clones] }, null, now);
+    },
+  };
+  // U-Q: 通常の地震 1,024 件（EVENT_LIMIT）。訓練の受理は通常の記録を退去しないので、seed に無い EventID の訓練の VXSE53（震度 4）は
+  // 断られ、訓練の desktop だけの失敗の通知（warning）を作る。
+  const seismicCase = {
+    unit: "U-Q" as const, fail: "training/capacityRejected", headType: "VXSE53", sound: false,
+    body: Buffer.from(vxse53({ eventId: "20990101000099", at: iso(W0), operation: "訓練" })),
+    async seed(h: Harness, seeds: ReturnType<typeof seeded>, now: ClockReading) {
+      // 32-35_04_03 の地震を報の時刻に受けて型にし、EventID だけ変えて複製する（retainUntil は試験の窓の後）。
+      const reported = Date.parse("2010-01-25T16:18:00+09:00");
+      const first = receiveQuake(emptyQuake(), quakeFixture("32-35_04_03_240613_VXSE52"), { wallTimeMs: reported, monotonicMs: 0 })
+        .state.earthquakes[0];
+      const earthquakes = Array.from({ length: 1_024 }, (_, index) => {
+        const eventId = `E${String(index).padStart(13, "0")}`;
+        return { ...first, eventId, strongHold: null, retainUntil: W0 + HOUR, contributions: first.contributions.map((item) =>
+          ({ ...item, source: { ...item.source, subject: `normal/${item.source.family}/${eventId}` } })) };
+      });
+      await seeds.seismic(h, { ...h.unit("U-Q"), earthquakes }, null, now);
+    },
+  };
+
+  it.each([
+    ...(["A", "B", "C"] as const).map((column) => [tsunamiCase.unit, column, tsunamiCase] as const),
+    ...(["A", "B", "C"] as const).map((column) => [seismicCase.unit, column, seismicCase] as const),
+  ])("P3-NRG-T01・T02 regression / AC02: %s column %s tries the remade desktop and keeps one mark", async (unit, column, c) => {
+    let now = t(-1_000);
+    const seeds = seeded(calls.units), runs: NotificationAttempt[] = [];
+    // desktop は毎回 notStarted で終わり（出せないまま期限まで残る）、音は鳴る。
+    const adapter = { run: async (attempt: NotificationAttempt, clock: () => ClockReading): Promise<NotificationResult> => {
+      runs.push(attempt);
+      const end = { attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: clock() };
+      return attempt.channel === "desktop" ? { ...end, kind: "failed", reason: "notStarted" } : { ...end, kind: "delivered" };
+    }, abort: async () => ({ stopped: true }) };
+    const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: adapter, checkpointFileSystem: new MemoryFiles(),
+      diagnosticFileSystem: new MemoryDiagnostics(), runtimeCalls: { ...calls, units: seeds.units } });
+    const place = executionPlaces[unit];
+    await startHarness(h, `nrg-${unit}-${column}`, now);
+    await c.seed(h, seeds, now);
+    const input = () => envelope(h.root.state.runId, c.headType, `nrg#${++inputSequence}`, c.body, now, inputSequence);
+    const failures = () => h.unit(unit).intents.filter((item) => item.subject === c.fail);
+    const tick = async (r: number) => { now = t(r); h.root.tick(now); await h.settle(); };
+
+    now = t(0);
+    await submit(h, input());
+    expect(h.delivered.some(({ reply }) => reply.kind === "inputDone"
+      && reply.output.diagnostics.some((item) => item.reason === "capacityRejected" && item.unit === unit))).toBe(true);
+    expect(failures().map((item) => [item.channel, item.disposition])).toEqual([["desktop", "pending"]]);
+    // 保存の待ち（U-T は 1,000 ms、U-Q の warning は 10,000 ms）を越えて最初の試行を起こし、期限の直前まで desktop を残す。
+    await tick(10_000);
+    await tick(179_999);
+    const old = failures();
+    expect(old.map((item) => [item.channel, item.disposition])).toEqual([["desktop", "pending"]]);
+    const oldId = old[0].id;
+    // 古い音は鳴って owner の intents から外れている（U-T だけ。訓練の失敗の通知は desktop だけ）。
+    expect(runs.some((item) => item.channel === "sound" && item.subject === c.fail)).toBe(c.sound);
+    const lossesOf = () => h.owners.get(place)!["state"]!.losses[unit]?.find((item) => item.reason === "notificationExpired")?.count ?? 0;
+    const tried = runs.length;
+
+    if (column === "A") {
+      // owner が r=180,001 に受け、その返信を tick を挟まずに publisher が取り込む。
+      now = t(179_999);
+      h.root.mailbox.enqueue(input());
+      h.root.pump();
+      now = t(180_001);
+      await h.settle();
+      const remade = failures().find((item) => item.channel === "desktop");
+      expect(remade?.id).not.toBe(oldId);
+      expect(h.root.state.notificationDeadlines.desktop[JSON.stringify([unit, remade?.id])]?.expiresAtMonotonicMs).toBe(t(360_001).monotonicMs);
+      expect(h.root.state.notificationDeadlines.desktop[JSON.stringify([unit, oldId])]).toBeUndefined();
+    } else if (column === "B") {
+      // 入力を owner の前で止め、r=180,000 の tick の古い desktop の expired の更新を入力の後ろに並べてから、owner に r=180,001 で渡す。
+      const release = h.holdRequests((target) => target === place);
+      now = t(179_999);
+      h.root.mailbox.enqueue(input());
+      h.root.pump();
+      await h.settle();
+      await tick(180_000);
+      const expiry = h.sent.find(({ request }) => request.kind === "intentUpdate"
+        && request.updates.some((update) => update.id === oldId && update.disposition === "expired"))?.request;
+      if (expiry?.kind !== "intentUpdate") throw new Error("no expired update for the old desktop");
+      const losses = lossesOf();
+      release();
+      now = t(180_001);
+      h.releaseRequests(place);
+      await h.settle();
+      expect(h.delivered.find(({ reply }) => reply.kind === "intentUpdateDone" && reply.requestId === expiry.requestId)?.reply)
+        .toMatchObject({ adopted: false });
+      // 古い desktop の失効は owner の受信の前の回収で 1 件だけ数え、採らなかった更新の lossReason は足さない（:568）。
+      expect(lossesOf()).toBe(losses + 1);
+    } else {
+      // 期限の処理と回収が先に済んでから同じ報が届く。
+      await tick(180_000);
+      now = t(180_001);
+      await submit(h, input());
+    }
+    await tick(190_001);
+    const remade = failures();
+    expect(remade.map((item) => [item.channel, item.disposition])).toEqual([["desktop", "pending"]]);
+    expect(remade[0].attempts).toBeGreaterThanOrEqual(1);
+    expect(runs.slice(tried).filter((item) => item.channel === "desktop" && item.intentId === remade[0].id).length).toBeGreaterThanOrEqual(1);
+    expect(h.unit(unit).failureMarks.map((item) => item.until)).toEqual([W0 + 360_001]);
+    expect(h.failures).toEqual([]);
   });
 });

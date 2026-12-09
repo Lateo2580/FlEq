@@ -985,8 +985,8 @@ describe("P3-CURRENCY-COVERAGE-001 U-Q", () => {
     expect(event.unavailable).toMatchObject([{ reason: "capacityExceeded", source: { family: "VXSE53", reportDateTimeRaw: T53 } }]);
     expect(viewOf(refused.state, QUAKE)?.unavailable).toEqual(event.unavailable);
     // 最大震度 4 の報なので warning の失敗警報（desktop と sound）。系統の VXSE52 の pending は置き換わらず、desktop の title にだけ時刻。
-    expect(notices(refused.state).map((item) => [item.channel, item.payload.level, item.disposition])).toEqual([
-      ["desktop", "warning", "pending"], ["sound", "warning", "pending"]]);
+    expect(notices(refused.state).map((item) => [item.channel, item.payload.level, item.disposition, (JSON.parse(item.id) as unknown[]).at(-1)])).toEqual([
+      ["desktop", "warning", "pending", atOf(T53).wallTimeMs], ["sound", "warning", "pending", atOf(T53).wallTimeMs]]);
     expect(notices(refused.state)[0].payload.title).toMatch(/^【処理できていません】.+（16:19 発表）$/);
     const line = (state: SeismicUnitState) => pending(state).filter((item) => item.subject === `normal/VXSE52/${QUAKE}`)
       .map((item) => [item.id, item.channel, item.payload.title]);
