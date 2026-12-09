@@ -19,7 +19,7 @@
 | r10（2026-12-07） | 39ef959d のレビュー 2 本（ヘルツ thread 01a24f92 の条件付き GO、P2 5 件と、契約適合の子の条件付き GO、P2 1 件・P3 6 件）を当てた（統合担当、17:29）。Control/DateTime の読めない再送は held で未確認の印の表示差分が出る（§9.1 (j) ①・(m) の 2）。一覧の理由と ref を鍵の最後の current が消える差分で決めた（§9.1 (i)）。待ちの鍵の警報への昇格を (h) の位置の保持より先にした（§9.1 (h)）。公開の費用の第 1 項を選び出す前の全差分の数にした（AC07）。T01 の音の配送の列で X の desktop の intent を先に失効させ、作る差分を消す差分より前に出す順を見る列を足した。T09 に勝ち手だった current を消す差分が 2 つの列を足した。P3: 区切りによらない物に勝ち手を足し、入力の種類に unreadable を足し、(m) の 8 の取り直しは U-Q の差分だけと書き、閉の行の (m) の 8 の繰り返しを消した |
 | r11（2026-12-07） | 1e08b227 のヘルツの再レビュー（条件付き GO、P2 1 件）を当てた（統合担当、17:33）。current が残り U-Q で閉じて一覧に載せる時の ref を、閉じた時点の U-E の勝ち手の subject と書いた（§9.1 (i)、T09）。T05 の待ちの鍵の昇格と新しい警報の鍵が同じ公開に入る 2 つの順の期待を書いた |
 | r12（2026-12-09） | 判断カード `2026-12-07-E0-1a-後の裁定の照合.md`（e7386eac の契約と表を照らした物）を当て、Q-EEW-LATER-RULINGS を閉じた（統合担当、2026-12-09 02:52）。R3 の「取消でないカードが 0 枚」・取消のカードを上・合わせて 3 枚を越えるなら移さないは 18:49 の問い 1 の ★ 案イ、R4 の取消のカードを数えるは 16:01 の問い 1 の ★ 案アで裏付けた（§0・§4.1）。右の列の最後の生きているカードが取消になった時は R3 を当てない（P4-EEW-D-R3-ON-CANCEL、照合のカードの「残り」の ★A。r12 では統合担当の決めとしたが、画面の出方が変わるので 2026-12-09 03:00（12-08 夜からの走行）で起草案に戻し、Q-EEW-INTEGRATOR-DRAFTS に足した）。「（運用区分によらず）」は P4-EEW-D-R5-FIRST の起草案のまま。§7 の 4・17 の字を改めた |
-| r13（2026-12-09） | 統合担当の起草（2026-12-09 22:31、作者の裁定待ち）。仮定震源要素の報の生きているカードの epi の扱いを作者の分岐 P4-EEW-D-ASSUMED-EPI に足し（A は wire が null で送る、B は発注 1b・発注 2 が読まない。統合担当の起草の推奨は A）、AC03 (1) の末尾から指した。仮定震源要素の報で値の札を出す区域を Kind/Code の 09・19 で見分けてよいかを Q-EEW-PLUM-AREA（spec:449 の DS-OPEN-35、owner user、発注 1b を止める）に足した。条文の規則は変えていない |
+| r13（2026-12-09） | 統合担当の起草（2026-12-09 22:31、作者の裁定待ち）。仮定震源要素の報の生きているカードの epi の扱いを作者の分岐 P4-EEW-D-ASSUMED-EPI に足し（A は wire が null で送る、B は発注 1b・発注 2 が読まない。統合担当の起草の推奨は A）、AC03 (1) の末尾から指した。仮定震源要素の報で値の札を出す区域を Kind/Code の 09・19 で見分けてよいかを Q-EEW-PLUM-AREA（spec:449 の DS-OPEN-35、owner user、発注 1b を止める）に足した。条文の規則は変えていない。追記（統合担当、2026-12-09 夜）: P4-EEW-D-ASSUMED-EPI を統合担当の決めで A に確定した（両案とも正しく作れば画面は同じで、見た目の分岐ではない。作者 2026-12-09 21:41 の「★見た目以外は推奨で」に当てた）。AC03 (1) の末尾を A の字にし、表 §5 に `display-wire.test.ts`:458、表 §7 の 21 に `p4-display-wire.json`:636・計画:256 の改訂を足した。最大予測震度のみの報（detectOnly）は A の条件に含めない（wire は detectOnly の報の mag・depth を null にしておらず、既存の契約も A15b を仮定震源の報に限る）。Q-EEW-PLUM-AREA が止めるのは発注 1b だけにし（artifactRequirements の止める問いから外した）、requiredEvidence に気象庁のサンプル 37_01_02 の Kind/Code 19 と ArrivalTime の事実を書いた |
 
 - 作者の裁定と書くのは、作者の字（「」）を file:行で引ける物だけ。
 - 本契約が新しく写す作者の裁定は 4 つ（2026-12-06 16:01・18:29・18:49 の 3 つの返事は下の別の項）。判断カードは repo の外（`~/Obsidian/Liebe/Artifacts/FlEq/判断カード/`）なので evidenceRefs には入れない。
@@ -144,6 +144,7 @@ S0 の `eewSlots(count)` は件数から矩形を返す形で、列ごとの空�
 | `test/display-wire/display-wire.test.ts`:147〜:162 | 取消でカードが消え、札が B〜F・A と回る | 取消のカードが 10 分残る（spec:205）。A の取消のカードが出たまま |
 | `test/display-wire/display-wire.test.ts`:184〜:188 | 7 件目の訓練は件数だけ（仮の規則） | 07:06 の問い 8 の C で待ちに入る（件数の数は同じでありうる。コメントを改める） |
 | `test/display-wire/display-wire.test.ts`:233〜:247 | 取消で空いた段に待ちの 7 が入る | 取消のカードが段を埋めたまま。7 は 10 分後か 7 件目の段 1 で入る |
+| `test/display-wire/display-wire.test.ts`:458 | 仮定震源の報の見出しの組 `[header.assumed, header.mag, header.depth, header.hypo?.text]` が `[true, null, null, "豊後水道"]`（epi を見ない） | P4-EEW-D-ASSUMED-EPI=A で epi も null で送る。行の中で組に `header.epi` と期待の null を足す（行を足さない） |
 | `test/eew-unit/eew-unit.test.ts`:397・:413・:610・:616・:1282 | 最終報・取消の直後に `state.current` が空（:616 は VXSE45 の current が無い） | 終端の current は残り、view からは外れる。行の中で「終端でない current が無い」の期待へ改める（行を足さない） |
 | `test/eew-unit/eew-unit.test.ts`:1914〜:1921 | 受理の時点の消える理由が cancelled・ended | 受理の時点では消えず、終端の current の期限で cancelled・ended |
 | `test/final-gate/oracle.test.ts`:149 | U-E の gate（retainUntil を持つ記録）だけを inactive と読む | 終端の current（terminal true）も同じ式（source の InfoType が取消なら cancelled、ほかは released）で読む。取消の current の source は取消の報なので、O01:5〜:7 の期待 inactive・cancelled と revision は変えない |
@@ -198,6 +199,7 @@ r4 で開いて確かめた: `test/eew-unit/eew-unit.test.ts`:1798 は outcome �
 | 18 | 図 `pages/kunren-1206/` | 訓練のカードを届いた順で描いた図 | 07:06 の問い 7 の B の形で描き直す（Fable の親、判断カード 07:06 の :32） |
 | 19 | `p4-removal-loss.json` の P4-RL-AC02 (5) と P4-RL-AC01 (2) | U-E の理由は eew.ts の changed で付け、終端の current（:596）は受理の時に cancelled・ended。一覧は after が null の差分ごと | U-E の終端は期限の時に cancelled・ended（P4-EEW-D-REMOVAL-REASON）。(c)(d) で消す別の family の current は cancelled・ended・replaced、遅れた最終報・取消は受理の時に ended・cancelled。U-E の消えたカードの一覧は差分ごとでなく EventID のカードごとに 1 件（P4-EEW-D-REMOVAL-CARD、§9.1） |
 | 20 | `p3-eew-restart-correction.json` の P3-ERC-D-SCOPE の A（:35、統合担当の確定） | 「記録と同じ版の発表・続報・最終報（受け直し）は今どおり採り、current を作り直す」 | P4-EEW-D-REFINAL=B（作者の裁定 2026-12-07 14:38）: 最終報の受け直しは採るが current を作らない。残る別の family の current は §9.1 (l) の表で消すか残す（P4-EEW-D-REFINAL-OTHER） |
+| 21 | `p4-display-wire.json`:636（P4-DW-AC09）・計画:256 | 「M と深さは仮定震源の報で出さない（A15b）」 | M・深さ・震央の位置（epi）を仮定震源の報で出さない（wire が null で送る。P4-EEW-D-ASSUMED-EPI=A、統合担当の決め 2026-12-09 夜） |
 
 ## §8 corpus に無い場面と、開いて確かめた行
 
