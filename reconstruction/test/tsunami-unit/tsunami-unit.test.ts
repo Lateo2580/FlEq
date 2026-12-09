@@ -788,9 +788,15 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
   it("P3-UTON-T01 acceptance / AC01・AC02: an observation refused at the station limit adds the failure notice in every operation", () => {
     const full = observed(emptyState(), 12);
     expect(full.observations.reduce((sum, item) => sum + item.stations.length, 0)).toBe(3_072);
+    const station = (state: TsunamiUnitState, code: string) => state.observations.find((item) => item.subject === OBS_SUBJECT)?.stations
+      .find((item) => item.code === code);
+    const kept = structuredClone(station(full, "30000"));
+    expect(kept).toBeDefined();
     const refused = receive(full, vtse52(0, 3, 2, grow(2, "39999")), at(3));
     expect(changed(refused).decision).toBe("capacityExceeded");
-    expect(refused.state.observations.find((item) => item.subject === OBS_SUBJECT)?.source.serialRaw).toBe("1");
+    // 断った報は報番号も既存の観測点の高さも変えず、新しい観測点も足さない。
+    expect([refused.state.observations.find((item) => item.subject === OBS_SUBJECT)?.source.serialRaw, station(refused.state, "30000"),
+      station(refused.state, "39999")]).toEqual(["1", kept, undefined]);
     expect(notices(refused.state).map((item) => [item.channel, item.payload, item.priorityGroup, JSON.parse(item.id).at(4), JSON.parse(item.id).at(-1)]))
       .toEqual((["desktop", "sound"] as const).map((channel) => [channel, expect.objectContaining({ level: "info",
         title: "【処理できていません】沖合の津波観測に関する情報（09:03 発表）", body: "容量の上限のため、この報を処理できていません。" }),
@@ -846,10 +852,11 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     expect(delivered.intents.find((item) => item.id === majorDesktop.id)?.disposition).toBe("pending");
   });
 
-  it("P3-UTON-T04 contractBoundary / AC04・AC02: an info failure mark round-trips, a normal one stays invalid, and older forecast ids restore", () => {
-    type Saved = { failureMarks: Record<string, unknown>[]; intents: Record<string, unknown>[] };
-    const encoded = (state: TsunamiUnitState) => JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(state))) as Saved;
-    const decode = (payload: unknown) => tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(payload)) as JsonValue);
+  type Saved = { failureMarks: Record<string, unknown>[]; intents: Record<string, unknown>[] };
+  const encoded = (state: TsunamiUnitState) => JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(state))) as Saved;
+  const decode = (payload: unknown) => tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(payload)) as JsonValue);
+
+  it("P3-UTON-T04 contractBoundary / AC04: an info failure mark round-trips and a normal one stays invalid", () => {
     const refused = receive(observed(emptyState(), 12), vtse52(0, 3, 2, grow(2, "39999")), at(3)).state;
     expect(refused.failureMarks.map((item) => [item.operation, item.level])).toEqual([["normal", "info"]]);
     const value = encoded(refused);
@@ -857,6 +864,9 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     if (decoded.kind !== "restored") throw new Error("info mark does not restore");
     expect([decoded.state.failureMarks, decoded.state.intents]).toEqual([refused.failureMarks, refused.intents]);
     expect(decode({ ...value, failureMarks: [{ ...value.failureMarks[0], level: "normal" }] }).kind).toBe("invalid");
+  });
+
+  it("P3-UTON-T04 contractBoundary / AC02: forecast failure notice ids saved by older builds (4 and 5 elements) restore", () => {
     // 前の build が保存した予報の失敗の通知: id を 4 要素（P3-NOTICE-REGEN-001 の前）と 5 要素（本契約の前）に置いた保存。
     const warning = receive(forecastsFull(), report(3, areas(1, "51"), { eventId: "20990101000020" }), at(3));
     expect(changed(warning).decision).toBe("capacityExceeded");
