@@ -11,7 +11,7 @@
 
 ## 0. 結論
 
-- host の closeServer（`reconstruction/src/host/host.ts` の :606〜:610）は、`flushWire` の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（`blocked`）だけを、drain するか切れるまで期限つきで待ち、その後に `setImmediate` を 1 回待つ（ここまでが判断カードの推奨 B で、P4-DCF-D-FLUSH=B〔作〕）。
+- host の closeServer（`reconstruction/src/host/host.ts` の :606〜:610）は、`flushWire` の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（`blocked`）だけ（P4-DISPLAY-CLOSE-FLUSH-002 で、書き込みの途中の bytes がある客にも広げた）を、drain するか切れるまで期限つきで待ち、その後に `setImmediate` を 1 回待つ（ここまでが判断カードの推奨 B で、P4-DCF-D-FLUSH=B〔作〕）。
 - 期限の値は待ちの始まりから 2,000ms。停止を始めた後は、停止の要求から `STOP_LIMIT_MS`（30,000ms）と worker の終了段の期限（`root.workerCloseByRealMs`、composition-root.ts:1665）の早い方を越えない。closeServer は settle を始める時点でこの 2 つを読む（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP、〔起案〕）。
 - 待ちは http-sse の新しい口 `settleWire` に置く（客の組と `blocked` は http-sse が持つ）。closeServer は閉じ方の全部の入口なので、停止・REPL の closeDisplay・起動の失敗・開く途中の停止の全部に当たる（P4-DCF-D-PLACE・P4-DCF-D-PATHS、〔起案〕）。
 - 画面の見た目は変わらない。届く 1 通が増えるだけ。
@@ -23,10 +23,10 @@
 | 場面 | 今（a5a32d40） | 本契約の後 |
 |---|---|---|
 | S1 停止の完了の公開（composition-root.ts:992、:1786 の project）の後に要約の保存（:1797）を待ち、その後に closeDisplay（host.ts:536） | 詰まっていない客には届く（保存の待ちの間に書き出しが回る。カード:71、読んだ。走らせていない） | 同じ |
-| S2 書いた直後に、同じ同期の処理で closeServer が close する | 届かない（子の実走 tick.cjs・final-msg.cjs。nextTick か setImmediate を 1 回挟めば届いた） | setImmediate を 1 回待つので届く |
-| S3 保留（1,000ms）がある間に REPL の closeDisplay、停止の完了の前の例外、起動の失敗で closeServer が `flushWire` する | flush の書き込みの直後に同じ同期の処理で destroy し、どの客にも届かない（カード:74、読んだ） | setImmediate の後に切るので、詰まっていない客に届く |
-| S4 2 MB の公開の直後に最後の 1 通（読み続けている客。2 MB の write は false を返し、最後の 1 通は waiting に入る） | 届かない（子の実走 hwm.cjs・カード:49） | drain まで待ち、drain の処理が waiting を書くので届く |
-| S5 受信の止まった客（drain が来ない） | 届かない | 待つ客の全部が drain か切断になるか、期限か、の先に起きた時点まで待って切る。write が false になってから 3 秒より長くたっていた客は、既存の 5 秒の timer（http-sse.ts:327・:331）が期限より先に切る。期限か切断までに drain しなければ届かない（残存、§5） |
+| S2 書いた直後に、同じ同期の処理で closeServer が close する | 届かない（子の実走 tick.cjs・final-msg.cjs。nextTick か setImmediate を 1 回挟めば届いた） | setImmediate を 1 回待ち、その書き込みが終わるまで待ってから閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
+| S3 保留（1,000ms）がある間に REPL の closeDisplay、停止の完了の前の例外、起動の失敗で closeServer が `flushWire` する | flush の書き込みの直後に同じ同期の処理で destroy し、どの客にも届かない（カード:74、読んだ） | 詰まっていない客は、その書き込みが終わるまで待ってから閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
+| S4 2 MB の公開の直後に最後の 1 通（読み続けている客。2 MB の write は false を返し、最後の 1 通は waiting に入る） | 届かない（子の実走 hwm.cjs・カード:49） | drain の処理が waiting を書き、その書き込みが終わるまで待ってから切る（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
+| S5 受信の止まった客（drain が来ない） | 届かない | 待つ客の全部の待ちが P4-DCF2-AC01 (2) で終わるか（書き込みの終わりか切断）、期限か、の先に起きた時点まで待って切る。write が false になってから 3 秒より長くたっていた客は、既存の 5 秒の timer（http-sse.ts:327・:331）が期限より先に切る。期限か切断までに drain と待ちの 1 通の書き込みの終わりが来なければ、その 1 通は取り消されうる（残存、§5）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
 
 ## 2. 決めること
 
@@ -101,10 +101,10 @@ closeServer の呼び手は 4 つ: 起動の失敗（host.ts:201）、開く途�
 
 ## 3. 待ちの手順（JSON の P4-DCF-AC02・AC03 の元）
 
-1. 待つ客を決めるのは closeServer の `flushWire` の後（flush の書き込み自体が false を返して `blocked` になる客を入れる）。wireClients を 1 回なめて `blocked` が真の客を取り出し、待つ間につないだ客は入れない。
-2. 待つ客の判定は WireClient の `blocked`（write が false を返し、drain がまだ。:330・:348）。`waiting` はその間だけ空でない（:327）。`writableNeedDrain` は読まない（Windows の既定の highWaterMark 16 KiB でも、試験が write の結果を決めれば同じ答えになる。commit 46c957c3 の教訓）。
-3. 1 つの客の待ちが終わるのは、(a) その客の `drain` の後に `blocked` が偽（openWire の drain の処理 :345〜:349 が waiting を書き、また false なら `blocked` に戻るので、真なら次の drain まで待つ）、(b) その客の `close`（既存の 5 秒の遅い客の切断 :327・:331 や客の切断。close の処理 :351〜:354 が客を除く）。settleWire の drain の listener は openWire の listener より後に登録するので、呼ばれた時には waiting の書き込みが済んでいる（EventEmitter は登録の順に呼ぶ）。
-4. 期限は `min(待ちの始まり + 2,000ms, stopByMs)`（performance.now の時計）。timer の遅れは `min(2_000, Math.ceil(stopByMs - performance.now()))` で、stopByMs が無ければちょうど 2,000（偽の時計は小数の遅れを切り捨てるので切り上げる。:74・:404 の `Math.ceil` と同じ）。待つ客の全部が drain か切断になるか、期限か、の先に起きた時点で終える。期限が過ぎていれば待たない。待つ客が 0 なら timer を張らない（setTimeout を偽にした既存の試験に timer を足さない）。終えたら timer と listener を外す。
+1. 待つ客を決めるのは closeServer の `flushWire` の後（flush の書き込み自体が false を返して `blocked` になる客を入れる）。wireClients を 1 回なめて `blocked` が真の客と、`blocked` でなく `response.writableLength` が 0 より大きい客を取り出し（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）、待つ間につないだ客は入れない。
+2. 待つ客の判定は WireClient の `blocked`（write が false を返し、drain がまだ。:330・:348）と、`blocked` でない客の `response.writableLength` が 0 より大きいこと（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。`waiting` はその間だけ空でない（:327）。`writableNeedDrain` は読まない（Windows の既定の highWaterMark 16 KiB でも、試験が write の結果を決めれば同じ答えになる。commit 46c957c3 の教訓）。
+3. 1 つの客の待ちが終わるのは、次のどちらかが先に起きた時。(a) 書き込みの終わり: その客の待ちの書き込みが済んだ時点（`blocked` の客は、その客の `drain` の後に openWire の drain の処理 :345〜:349 が waiting を書いて `blocked` が偽のとき。また false なら `blocked` に戻るので、次の drain で (a) を当て直す。`blocked` でない客は、呼ばれた時点）までに書いた write の callback が全部返った時（その時点で `response.write("", callback)` を書き、その callback で終える。空の write の callback がそれより前の write の callback より後に来ることは Node v26.12.1 の実測で、source は読んでいない）、(b) その客の `close`（既存の 5 秒の遅い客の切断 :327・:331 や客の切断。close の処理 :351〜:354 が客を除く）。1 つの客の待ちは 1 回だけ終わり、callback が error で返っても終わりとして数える（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。settleWire の drain の listener は openWire の listener より後に登録するので、呼ばれた時には waiting の書き込みが済んでいる（EventEmitter は登録の順に呼ぶ）。
+4. 期限は `min(待ちの始まり + 2,000ms, stopByMs)`（performance.now の時計）。timer の遅れは `min(2_000, Math.ceil(stopByMs - performance.now()))` で、stopByMs が無ければちょうど 2,000（偽の時計は小数の遅れを切り捨てるので切り上げる。:74・:404 の `Math.ceil` と同じ）。待つ客の全部の待ちが P4-DCF2-AC01 (2) で終わるか（書き込みの終わりか切断）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）、期限か、の先に起きた時点で終える。期限が過ぎていれば待たない。待つ客が 0 なら timer を張らない（setTimeout を偽にした既存の試験に timer を足さない）。終えたら timer と listener を外す。
 5. 待ちの後に `setImmediate` を 1 回待ってから戻る（待つ客が 0 でも、期限が過ぎていても）。S2・S3 の同じ同期の処理の destroy を避ける。
 6. settleWire は客を切らず、保留・保留の timer・heartbeat・遅い客の timer（:327・:331）を変えない。切るのは今の `close()`（:259〜:261、変えない）と既存の遅い客の timer。旧の /events の客は待たない（T0 が経路ごと消す）。setImmediate の 1 回は旧の客の destroy の前にも入る。
 
@@ -114,9 +114,9 @@ closeServer の呼び手は 4 つ: 起動の失敗（host.ts:201）、開く途�
 
 ## 5. 狭めた後の残存（B1 の AC04 (7) と S0 の AC02 (6) の新しい字の元）
 
-1. 期限（2,000ms。停止では停止の要求から 30,000ms と worker の終了段の期限の早い方）か、既存の 5 秒の切断までに drain しない客には、最後の 1 通は届かない。
-2. worker の終了段の期限を要約の保存などで使い切った停止では待たない（setImmediate の 1 回だけ）。その時に blocked の客には届かない。
-3. 受信の止まった客で、最後の write が true を返したが、bytes が highWaterMark より下で Node の中に残っている客は、`blocked` でないので待たず、setImmediate の後に切る（stream の規則を読んだ。走らせていない）。
+1. 期限（2,000ms。停止では停止の要求から 30,000ms と worker の終了段の期限の早い方）か、既存の 5 秒の切断までに 待ちの書き込みが終わらない客（blocked の客は drain の後の待ちの 1 通。D-UNBLOCKED=A なら、書き込みの途中の bytes がある blocked でない客のその書き込みを含む）の最後の 1 通は取り消されうる（期限で待ちを終えた客の 1 通は、その後の setImmediate 1 回の間に書き終わる余地がある。書き終わっても頁に届くことは保証しない。P4-DCF2-AC02 (2)）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。
+2. worker の終了段の期限を要約の保存などで使い切った停止では待たない（setImmediate の 1 回だけ）。その時に blocked の客（D-UNBLOCKED=A なら書き込みの途中の bytes がある blocked でない客も）の最後の 1 通は取り消されうる（setImmediate 1 回の間に書き終わる余地がある。書き終わっても頁に届くことは保証しない。P4-DCF2-AC02 (2)）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。
+3. 受信の止まった客で、最後の write が true を返したが、bytes が highWaterMark より下で Node の中に残っている客は、`blocked` でないが書き込みの途中の bytes がある客として、drain を待たず、待ちの始まりの時点までに書いた write の callback を直ちに、同じ期限まで待つ。期限までに待ちの書き込みが終わらなければ、その 1 通は取り消されうる（書き込みが終わった後も届くことは保証しない。閉じるのは end。Mac の headless Chrome で確かめ、Pi の Chromium では走らせていない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。
 4. 待つ間につないだ客は待たない（つないだ時に最後に公開した 1 通を書く、:355）。
 5. close の後に root が作った版は届かない（server が null。S0 の AC02 (6) のまま）。
 6. 子の実走は Mac の loopback だけ。Pi（Linux）で走らせていない。CI の reconstruction の job は ubuntu-latest（.github/workflows/test.yml:23）と windows-latest（test-windows.yml:9）で試験を回すが、Pi の Chromium の受け方とは別。

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a5a32d40196b65cdcfc6c5e9dbfe659e9aff72cc",
-    "sha256": "0e1b14b337c57194266ebca6321b289af4518c44dde46abf0789329472425721",
+    "sha256": "a50d7c2be3c5802e99f0e9858d1d4ac7dda119b36fccd4aee3e11a88b18e42f8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -104,7 +104,7 @@
   "contract": {
     "contractId": "P4-DISPLAY-CLOSE-FLUSH-001",
     "mode": "implementation",
-    "objective": "P4-DISPLAY-CAPACITY-001 の AC04 (7) の残存（停止の最後の snapshot が close までに詰まった客へ届かないことはありうる）を狭める改訂。host の closeServer は flushWire の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（blocked）だけを drain するか切れるまで期限つきで待ち、その後に setImmediate を 1 回待つ（ここまでが判断カードの推奨 B で、作者の言葉 2026-12-01 22:2x で採った）。期限の値 2,000ms と、停止を始めた後の上限（停止の要求から STOP_LIMIT_MS と worker の終了段の期限の早い方）は統合担当の起草案（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）。読み続けている客には最後の 1 通が届き、受信の止まった客だけ期限まで待つ。画面の見た目は変わらない。設計の表は reconstruction/contracts/p4-display-close-flush-tables.md",
+    "objective": "P4-DISPLAY-CAPACITY-001 の AC04 (7) の残存（停止の最後の snapshot が close までに詰まった客へ届かないことはありうる）を狭める改訂。host の closeServer は flushWire の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（blocked）だけ（P4-DISPLAY-CLOSE-FLUSH-002 で、書き込みの途中の bytes がある客にも広げた）を drain するか切れるまで期限つきで待ち、その後に setImmediate を 1 回待つ（ここまでが判断カードの推奨 B で、作者の言葉 2026-12-01 22:2x で採った）。期限の値 2,000ms と、停止を始めた後の上限（停止の要求から STOP_LIMIT_MS と worker の終了段の期限の早い方）は統合担当の起草案（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）。読み続けている客には最後の 1 通が届き、受信の止まった客だけ期限まで待つ。画面の見た目は変わらない。設計の表は reconstruction/contracts/p4-display-close-flush-tables.md",
     "baseOid": "6bc51a1e58e3bc293d649391bf46b4df1390e731",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -178,7 +178,7 @@
         "target": "host の closeServer の settleWire の待ち（送信が待ちの客の drain）",
         "limit": 2000,
         "unit": "ms（performance.now。closeServer の flushWire の後に待ちを始めた時刻から。その時点で読んだ全体の上限 stopBy〔停止の要求 host.ts:517 の requestedReal＋STOP_LIMIT_MS〔host.ts:32〕〕と worker の終了段の期限 root?.workerCloseByRealMs〔composition-root.ts:1665〕との早い方まで）",
-        "scope": "待つのは待ちの始まりに blocked の新しい経路の客だけ。待つ客の全部が drain の後に blocked でなくなるか切断になるか、期限か、の先に起きた時点で終える（既存の遅い客の 5,000ms の timer〔http-sse.ts:327・:331〕が期限より先に切ることがある）。その後に setImmediate を 1 回待ってから close する。遅い客の 5,000ms（P4-DC-RES-02）より短い",
+        "scope": "待つのは待ちの始まりに blocked の新しい経路の客と、blocked でなく response.writableLength が 0 より大きい新しい経路の客だけ（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。待つ客の全部の待ちが P4-DCF2-AC01 (2) で終わるか（書き込みの終わりか切断）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）、期限か、の先に起きた時点で終える（既存の遅い客の 5,000ms の timer〔http-sse.ts:327・:331〕が期限より先に切ることがある）。その後に setImmediate を 1 回待ってから close する。遅い客の 5,000ms（P4-DC-RES-02）より短い",
         "source": "P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP、表 §2.2・§2.3・§3"
       }
     ],
@@ -212,14 +212,14 @@
     "acceptanceChecks": [
       {
         "id": "P4-DCF-AC01",
-        "requirement": "詰まっていない客に最後の 1 通が届く（P4-DCF-D-FLUSH=B〔作〕、P4-DCF-D-PATHS、表 §1 の S1〜S3）: closeServer のどの呼び手（起動の失敗 :201、開く途中の停止 :625、closeDisplay〔REPL と停止の finally〕）でも、closeServer の flushWire が書いた 1 通と、それより前に書いた 1 通は、読み続けていて blocked でない客に、接続が切れる前に届く。S3（保留がある間の REPL の closeDisplay・停止の完了の前の例外）で今のコードは届かない",
+        "requirement": "詰まっていない客に最後の 1 通が届く（P4-DCF-D-FLUSH=B〔作〕、P4-DCF-D-PATHS、表 §1 の S1〜S3）: closeServer のどの呼び手（起動の失敗 :201、開く途中の停止 :625、closeDisplay〔REPL と停止の finally〕）でも、closeServer の flushWire が書いた 1 通と、それより前に書いた 1 通は、読み続けていて blocked でない客に、その書き込みが終わるまで待ってから閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。S3（保留がある間の REPL の closeDisplay・停止の完了の前の例外）で今のコードは届かない",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts:201 «f2f490431e326396»",
           "reconstruction/src/host/host.ts:625 «95baa8c80cc2e4bc»",
           "reconstruction/src/host/host.ts:607 «6f7a1c6714b9926d»",
           "reconstruction/src/host/host.ts:608 «a8b1466c99e900fd»",
           "reconstruction/src/http-sse/http-sse.ts:161 «4510bdbbc4904e3e»",
-          "reconstruction/src/http-sse/http-sse.ts:260 «34616037503317ac»",
+          "reconstruction/src/http-sse/http-sse.ts:260 «320c9ba797bfa345»",
           "reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»",
           "reconstruction/src/runtime/composition-root.ts:1786 «0b4b8d784265a3ba»",
           "reconstruction/src/runtime/composition-root.ts:1797 «17b4b0581f62d32b»",
@@ -228,7 +228,7 @@
       },
       {
         "id": "P4-DCF-AC02",
-        "requirement": "送信が待ちの客を待つ（表 §3）: (1) settleWire は呼ばれた時点（closeServer の flushWire の後）で wireClients を 1 回なめ、blocked が真の客（write が false を返し drain がまだ。:330・:348）だけを待つ。waiting はその間だけ空でない（:327）。writableNeedDrain は読まない。待つ間につないだ客は待たない (2) 1 つの客の待ちは、その客の drain の後に blocked が偽になるか（openWire の drain の処理 :345〜:349 が waiting を書き、また false なら blocked に戻るので、真なら次の drain まで待つ）、その客の close（遅い客の切断 :327・:331 や客の切断）で終わる。settleWire の drain の listener は openWire の listener より後に登録するので、呼ばれた時には waiting の書き込みが済んでいる (3) 全部の待つ客が終わるか期限（AC03）の早い方で待ちを終え、timer と listener を外し、その後に setImmediate を 1 回待ってから戻る（待つ客が 0 でも、期限が過ぎていても） (4) settleWire は客を切らず、保留・保留の timer・heartbeat・遅い客の timer を変えない。切るのは今の close（:259〜:261） (5) 表 §1 の S4（2 MB の公開の直後の 1 通が waiting に入った読み続けている客）に最後の 1 通が届く",
+        "requirement": "送信が待ちの客を待つ（表 §3）: (1) settleWire は呼ばれた時点（closeServer の flushWire の後）で wireClients を 1 回なめ、blocked が真の客（write が false を返し drain がまだ。:330・:348）と、blocked でなく response.writableLength が 0 より大きい客だけを待つ（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。waiting はその間だけ空でない（:327）。writableNeedDrain は読まない。待つ間につないだ客は待たない (2) 待つ客の待ちが終わるのは次のどちらかが先に起きた時: (a) 書き込みの終わり: その客の待ちの書き込みが済んだ時点（blocked の客は、その客の drain の後に openWire の drain の処理〔:345〜:349〕が waiting を書いて blocked が偽のとき。settleWire の drain の listener は openWire の listener より後に登録するので、呼ばれた時には waiting の write が済んでいる。P4-DCF2-D-UNBLOCKED=A で blocked でない客は、呼ばれた時点）までに書いた write の callback が全部返った時（P4-DCF2-D-HOW=A では、その時点で response.write(\"\", callback) を書き、その callback で終える。空の write の callback がそれより前の write の callback より後に来ることは v26.12.1 の実測で、source は読んでいない） (b) その客の close（遅い客の切断 :327・:331、客の切断）。その客の drain の後に blocked が真に戻ったとき（waiting の write がまた false）は (a) に当たらず、次の drain で (a) を当て直す。1 つの客の待ちは 1 回だけ終わる。(a) の callback が error（ECANCELED・destroy の後など）で返っても終わりとして数える。(a) と (b) が両方来ても、2 回目は何もしない（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） (3) 全部の待つ客が終わるか期限（AC03）の早い方で待ちを終え、timer と listener を外し、その後に setImmediate を 1 回待ってから戻る（待つ客が 0 でも、期限が過ぎていても） (4) settleWire は客を切らず、保留・保留の timer・heartbeat・遅い客の timer を変えない。切るのは今の close（:259〜:261） (5) 表 §1 の S4（2 MB の公開の直後の 1 通が waiting に入った読み続けている客）では、最後の 1 通の書き込みが終わってから切る（届くことは保証しない。起草の実験 Q-DCF2-EXPERIMENT で欠け 0）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）",
         "evidenceRefs": [
           "reconstruction/src/http-sse/http-sse.ts:327 «088f1535d85cec5e»",
           "reconstruction/src/http-sse/http-sse.ts:330 «fe63be42a59f5d32»",
@@ -237,14 +237,14 @@
           "reconstruction/src/http-sse/http-sse.ts:348 «dc49f84f0138a70c»",
           "reconstruction/src/http-sse/http-sse.ts:349 «fe5b07f812cdfda3»",
           "reconstruction/src/http-sse/http-sse.ts:259 «2f21ef90938f67c1»",
-          "reconstruction/src/http-sse/http-sse.ts:260 «34616037503317ac»",
+          "reconstruction/src/http-sse/http-sse.ts:260 «320c9ba797bfa345»",
           "docs/specs/reconstruction-p0-contracts.md:1389 «ab2ebb427b76d19c»",
           "reconstruction/contracts/p4-display-close-flush-tables.md"
         ]
       },
       {
         "id": "P4-DCF-AC03",
-        "requirement": "期限（P4-DCF-DLV-01、P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）: (1) 期限は min(待ちの始まり + 2,000ms, stopByMs)。stopByMs が無ければ Infinity。timer の遅れは min(2,000, Math.ceil(stopByMs − performance.now()))（stopByMs が無ければちょうど 2,000。小数の遅れは偽の時計で切り捨てられるので切り上げる。http-sse.ts の serveDetail・serveWireDetail の期限と同じ扱い） (2) closeServer は settle を始める時点で、stopByMs に min(全体の上限 stopBy〔停止の要求の時刻 host.ts:517 の requestedReal＋STOP_LIMIT_MS〔host.ts:32〕。停止の前は Infinity〕, worker の終了段の実時間の期限 root?.workerCloseByRealMs〔composition-root.ts:1665。段が始まる前と root が未設定のときは Infinity〕) を渡す。始めた後に短くはしない（始めた後に始まる段の期限は settle の期限より後なので効かない、表 §2.3）。STOP-CAP=A なら全体の上限は停止の要求の後の全部の closeServer、B なら停止の finally の :536 の close だけ。並行の closeDisplay が先に始めた settle も段の期限で終わる。停止の finally の close の待ちは、worker の終了段の期限（段の開始＋5 秒と全体の期限の早い方、shared-runtime.ts:187・composition-root.ts:1715）と停止の全体の上限のどちらも越えない。段の期限を要約の保存（composition-root.ts:1741）などで使い切った停止では待たず、setImmediate の 1 回だけ (3) 期限が過ぎていれば待たず、setImmediate の 1 回だけ待つ (4) 待つ客が 0 なら timer を張らない (5) 遅い客を切る 5,000ms（http-sse.ts:24）と REPL の command の期限 5,000ms（repl.ts:14）より短い (6) 待つ客の全部が drain か切断になるか、期限か、の先に起きた時点まで待つ。既存の遅い客の 5,000ms の timer（:327・:331）は変えないので、write が false になってから 3 秒より長くたっていた客は期限の前にその timer が切り（response の close で客を除く）、待ちはその客の close で終わる。受信の止まった客は、期限か既存の timer の早い方まで待ってから切られる",
+        "requirement": "期限（P4-DCF-DLV-01、P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）: (1) 期限は min(待ちの始まり + 2,000ms, stopByMs)。stopByMs が無ければ Infinity。timer の遅れは min(2,000, Math.ceil(stopByMs − performance.now()))（stopByMs が無ければちょうど 2,000。小数の遅れは偽の時計で切り捨てられるので切り上げる。http-sse.ts の serveDetail・serveWireDetail の期限と同じ扱い） (2) closeServer は settle を始める時点で、stopByMs に min(全体の上限 stopBy〔停止の要求の時刻 host.ts:517 の requestedReal＋STOP_LIMIT_MS〔host.ts:32〕。停止の前は Infinity〕, worker の終了段の実時間の期限 root?.workerCloseByRealMs〔composition-root.ts:1665。段が始まる前と root が未設定のときは Infinity〕) を渡す。始めた後に短くはしない（始めた後に始まる段の期限は settle の期限より後なので効かない、表 §2.3）。STOP-CAP=A なら全体の上限は停止の要求の後の全部の closeServer、B なら停止の finally の :536 の close だけ。並行の closeDisplay が先に始めた settle も段の期限で終わる。停止の finally の close の待ちは、worker の終了段の期限（段の開始＋5 秒と全体の期限の早い方、shared-runtime.ts:187・composition-root.ts:1715）と停止の全体の上限のどちらも越えない。段の期限を要約の保存（composition-root.ts:1741）などで使い切った停止では待たず、setImmediate の 1 回だけ (3) 期限が過ぎていれば待たず、setImmediate の 1 回だけ待つ (4) 待つ客が 0 なら timer を張らない (5) 遅い客を切る 5,000ms（http-sse.ts:24）と REPL の command の期限 5,000ms（repl.ts:14）より短い (6) 待つ客の全部の待ちが P4-DCF2-AC01 (2) で終わるか（書き込みの終わりか切断）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）、期限か、の先に起きた時点まで待つ。既存の遅い客の 5,000ms の timer（:327・:331）は変えないので、write が false になってから 3 秒より長くたっていた客は期限の前にその timer が切り（response の close で客を除く）、待ちはその客の close で終わる。受信の止まった客は、期限か既存の timer の早い方まで待ってから切られる",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts:32 «9e07670e4c97697f»",
           "reconstruction/src/host/host.ts:532 «8f1ea848425d15f1»",
@@ -296,7 +296,7 @@
         "referenceIds": [
           "P4-DCF-AC01"
         ],
-        "behavior": "受入条件（詰まっていない客に最後の 1 通が届く）。reconstruction/test/screen/host.test.ts の P4-DS-T09 (d) の同じ it に、客（listen）の受け取りの期待を足す（試験を足さない）。it の名前は慣習（「P4-DS2-T02 …」の形）に合わせて P4-DCF-T01 と P4-DCF-AC01 を入れる（例「(d) P4-DCF-T01（P4-DCF-AC01）: …」）。各場面で、通常の版を送る前に客の接続の成立（応答の header を受けた）を待つ（listen は header を待たずに返る、:128〜:147）。closeDisplay・stop・stopThrows の後に客の接続が切れるまで待ち、客が切断までに受けた最後の完全な snapshot の sequence が、既存の lastWritten（:240、destroy の前にサーバーが最後に書いた版）の sequence と一致することを合格の条件にする（最初に当たる held〔:226〜:231〕との比べでは、正常停止の複数の公開〔停止の始まりの project、composition-root.ts:1786 の project と :992 の公開〕の後の版の欠けを見分けられない）。既存の held.weather の期待は残す。:206 のコメント（「書いた直後の destroy で届かないことは契約の残存」）を改める。今のコードで closeDisplay と stopThrows は落ちる見込み（表 §1 の S3。同じ形の S2 は子の実走、host の S3 は読んだだけで走らせていない）。stop は届く見込み（S1、読んだ。走らせていない）。期待は本物の write の返り値に依らない（Windows の highWaterMark 16 KiB で false でも、drain の待ちで届く）"
+        "behavior": "受入条件（詰まっていない客に最後の 1 通が届く）。reconstruction/test/screen/host.test.ts の P4-DS-T09 (d) の同じ it に、客（listen）の受け取りの期待を足す（試験を足さない）。it の名前は慣習（「P4-DS2-T02 …」の形）に合わせて P4-DCF-T01 と P4-DCF-AC01 を入れる（例「(d) P4-DCF-T01（P4-DCF-AC01）: …」）。各場面で、通常の版を送る前に客の接続の成立（応答の header を受けた）を待つ（listen は header を待たずに返る、:128〜:147）。closeDisplay・stop・stopThrows の後に客の接続が切れるまで待ち、客が切断までに受けた最後の完全な snapshot の sequence が、既存の lastWritten（:240、その版を書いた応答と同じ応答の end の前にサーバーが最後に書いた版（P4-DCF2-T02 の照合）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた））の sequence と一致することを合格の条件にする（最初に当たる held〔:226〜:231〕との比べでは、正常停止の複数の公開〔停止の始まりの project、composition-root.ts:1786 の project と :992 の公開〕の後の版の欠けを見分けられない）。既存の held.weather の期待は残す。:206 のコメント（「書いた直後の destroy で届かないことは契約の残存」）を改める。今のコードで closeDisplay と stopThrows は落ちる見込み（表 §1 の S3。同じ形の S2 は子の実走、host の S3 は読んだだけで走らせていない）。stop は届く見込み（S1、読んだ。走らせていない）。期待は本物の write の返り値に依らない（Windows の highWaterMark 16 KiB で false でも、drain の待ちで届く）"
       },
       {
         "testId": "P4-DCF-T02",
@@ -304,7 +304,7 @@
         "referenceIds": [
           "P4-DCF-AC02"
         ],
-        "behavior": "受入条件（待ちの客の drain を待つ、表 §1 の S4）。reconstruction/test/display-wire/display-capacity-sse.test.ts の末尾の新しい describe。startDisplayServer の実物と、本物の socket で読み続ける客（recordWrites を使わない。write を true に変えると blocked が立たない）。字の欄を 2,000,000 字以上にした版を urgent で公開し、続けて小さい版を urgent で公開し（小さい版は waiting に入る）、await server.settleWire() の後に await server.close()。客が小さい版の id を受けている。setImmediate を 1 回待つだけ（案 A）ではこの客の小さい版は落ちる（子の実走 hwm.cjs、カード:49）。2 MB の write はどの OS の既定の highWaterMark でも false を返す。T02 は本物の socket の受け取りを見る（drain と期限の順の細部は T03）"
+        "behavior": "受入条件（待ちの客の drain を待つ、表 §1 の S4）。reconstruction/test/display-wire/display-capacity-sse.test.ts の末尾の新しい describe。startDisplayServer の実物と、本物の socket で読み続ける客（recordWrites を使わない。write を true に変えると blocked が立たない）。字の欄を 2,000,000 字以上にした版を urgent で公開し、続けて小さい版を urgent で公開し（小さい版は waiting に入る）、await server.settleWire() の後に await server.close()。客が小さい版の id を受けている。setImmediate を 1 回待つだけ（案 A）ではこの客の小さい版は落ちる（子の実走 hwm.cjs、カード:49）。2 MB の write はどの OS の既定の highWaterMark でも false を返す。T02 は本物の socket の受け取りを見る（drain と期限の順の細部は T03）。待ちが終わった時点で版 2 の書き込みが終わっていることも見る（P4-DCF2-T01）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）"
       },
       {
         "testId": "P4-DCF-T03",

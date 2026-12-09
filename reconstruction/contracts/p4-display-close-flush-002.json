@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c471025434a1e8dc85798b3736aab5c29dcd78d4",
-    "sha256": "cac33f3fd3923aac68c81696912c49ed93d577eb354501ed9bec64e5cc6d9945",
+    "sha256": "230e2a4946dc90c0d6cc3cac008d6934d4d41683481e401dea0dc49000fcfe02",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -108,6 +108,13 @@
         "source": "統合担当の子の発注前点検（2026-12-09、~/dev/fleq-dcft02 の draft/dcf-t02-flush に main fcdf1bdb を merge した木 5aef232a、node は既定の版）。数えた script は作業ツリーの未追跡の .review/ に置き、確かめた後に消した",
         "closed": "(1) 載せ直し: draft/dcf-t02-flush 916150bd に main fcdf1bdb を merge した。衝突は無かった。c4710254..fcdf1bdb で http-sse.ts・host.ts・screen/host.test.ts は変わっていない。meta.sequencesSha256 を main の sequences.json（e0ba675e…）にそろえた (2) display-capacity-sse.test.ts は P4-DISPLAY-CAPACITY-002 の配送で P4-DC2-T01 の it（41 行）が :171 の後に入り、c4710254 の木の :172 より後の行は 41 行下へ動いた（行ごとに中身を照らして全部一致）。allowedPaths と testMapping の P4-DCF2-T01 の行の番号は今の木に直した。日付の付いた記録の中の番号（P4-DCF2-D-CUT と P4-DCF2-D-UNBLOCKED の reason、Q-DCF2-STALL・Q-DCF2-CITES）は c4710254 の木の番号のまま残す。読み替え: :209→:250、:217→:258、:235→:276、:325〜:367→:366〜:408、:330→:371、:347→:388、:353→:394、:354→:395、:361〜:362→:402〜:403、:363→:404、:365→:406、:393〜:399→:434〜:440、:421→:462（:30〜:41・:88・:112・:169 は動いていない） (3) 後の配送で前提は変わらない: 足された P4-DC2-T01 は close の前に客を destroy する形（:210 の destroy、:212 の finally の close）で、P4-DCF2-D-CUT の reason の書き足し（2026-12-09 08:09）の (2)「ほかは close の前に客を destroy する」の列に加わる。P4-DISPLAY-CAPACITY-002 の E6（display-capacity-manifest.test.ts）は displayPort: null で host を起こし、表示の server と wire の客を持たない。ほかの既存の試験の期待（AC03 (4)）に D-CUT=B で変わる所は増えない (4) «»: 本契約の 17 本は引いた行の中身から計算し直して全部一致し、付け直しは 0 本。«» の無い行の参照のうち、変わった file の p4-display-capacity.json:352（P4-DISPLAY-CAPACITY-002 の書き足し）は AC04 (4) が改める「停止の最後の snapshot が届かないのは、…だけ」の列がそのまま残る。p4-display-close-flush.json（:315 の行の中の :243→:284 だけ）・p4-display-capacity-tables.md（本契約の引く :122 は変わっていない）・p4-display-shell.json・p4-persona-walk-tools3.json は本契約の引く行が動いていない (5) decisionBranches は 4 本とも確定（作者 2 本・統合担当 2 本）。「起草案」「裁定待ち」「未」の status は 0 本。作者の裁定と書いた 2 本（D-FIX・D-UNBLOCKED）は AskUserQuestion の答えの字を持つ (6) 配送で付け直す本数: http-sse.ts:260 を引く p4-display-close-flush.json:222・:240 の 2 本（二段目は 0 本）。http-sse.ts の :418 より後、display-capacity-sse.test.ts の :366 より後、AC04 で改める表と JSON の行を «» で引く他の契約は 0 本（display-capacity-sse.test.ts を引くのは :88 と :163 だけ）",
         "remaining": ""
+      },
+      {
+        "id": "Q-DCF2-DELIVERY",
+        "status": "closed",
+        "source": "統合担当の配送（2026-12-09 11 時台。実装 afbcc1e2〔baseOid 87ef4cd4 の上〕を main 14385289 に merge した cccacc31 の上で、worktree ~/dev/fleq-g6-dcft02-dlv の branch g6/dcft02-deliver に配送の改訂を当てた。レビューの P3 は統合担当の依頼文に写された字）",
+        "closed": "(1) 実装: 14385289..cccacc31 で変わったのは本契約の JSON のほか http-sse.ts・display-capacity-sse.test.ts・screen/host.test.ts の 3 file だけ。http-sse.ts は :260 の行の中（wire の客の response.destroy() を response.end()、P4-DCF2-D-CUT=B）と :418 より後（settleWireClients とその上のコメント、P4-DCF2-D-FIX=A・D-HOW=A・D-UNBLOCKED=A） (2) 配送の手順 (1): AC04 の (1)〜(5)・(7)・(8) を、p4-display-close-flush.json（:107・:181・:215・:231・:247・:299・:307）、p4-display-close-flush-tables.md（:14・:26〜:29・:104〜:107・:117〜:119）、p4-display-capacity.json:352、p4-display-capacity-tables.md:122、p4-display-shell.json（:211・:416）、p4-display-shell-tables.md:347 の行の中で当てた。行は足していない。(9) は D-UNBLOCKED=A で確定したので当てていない。AC04 (4) の「close の destroy」の字は 4 か所の列のどれにも無く、改めた所は無い (3) 配送の手順 (2): http-sse.ts:260 を引く p4-display-close-flush.json:222・:240 の «34616037503317ac» を、:260 の今の行（close の中で wire の客を response.end() で閉じる行）から計算した «320c9ba797bfa345» に付け直した (4) 配送の手順 (3): 改めた p4-display-close-flush.json・p4-display-capacity.json・p4-display-shell.json と、本記録を足した本契約の meta.sha256 を hashConvention で取り直した。sequences.json・manifest.json は変えていない (5) 配送の手順 (4): check-contract は付け直しの後に rc 0（WARN は baseOid=unassigned の契約だけ）",
+        "remaining": "(1) レビューの P3（ヘルツの品質、Opus の契約適合）の 2 件。配送の範囲の外で、直していない: (a) end で閉じた後に同じ客へ write すると process が落ちうる。今は host.ts:637（closeDisplay が closeServer の前に server を null にする）と :626（開く途中に停止が始まった server は :625 で閉じて、server に入れない）が止めている（残存。落ちることは配送では走らせていない） (b) http-sse.ts:268 のコメント（「閉じる前に送信が待ちの客の drain を期限まで待つ」）と host.ts:606 のコメント（「送信が待ちの客の drain を待ってから切る」）が古い字のまま（コードの直しで、配送の範囲の外） (2) レビューの判定・ゲート・CI の run はこの記録に書いていない"
       }
     ],
     "operationContract": {
