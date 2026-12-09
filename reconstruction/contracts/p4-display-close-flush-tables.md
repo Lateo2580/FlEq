@@ -11,7 +11,7 @@
 
 ## 0. 結論
 
-- host の closeServer（`reconstruction/src/host/host.ts` の :606〜:610）は、`flushWire` の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（`blocked`）だけ（P4-DISPLAY-CLOSE-FLUSH-002 で、書き込みの途中の bytes がある客にも広げた）を、drain するか切れるまで期限つきで待ち、その後に `setImmediate` を 1 回待つ（ここまでが判断カードの推奨 B で、P4-DCF-D-FLUSH=B〔作〕）。
+- host の closeServer（`reconstruction/src/host/host.ts` の :606〜:610）は、`flushWire` の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（`blocked`）だけを、drain するか切れるまで期限つきで待ち、その後に `setImmediate` を 1 回待つ（ここまでが判断カードの推奨 B で、P4-DCF-D-FLUSH=B〔作〕）（P4-DISPLAY-CLOSE-FLUSH-002 で、書き込みの途中の bytes がある客にも広げた。足した客は drain を待たず、その書き込みの終わりか切断まで同じ期限で待つ）。
 - 期限の値は待ちの始まりから 2,000ms。停止を始めた後は、停止の要求から `STOP_LIMIT_MS`（30,000ms）と worker の終了段の期限（`root.workerCloseByRealMs`、composition-root.ts:1665）の早い方を越えない。closeServer は settle を始める時点でこの 2 つを読む（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP、〔起案〕）。
 - 待ちは http-sse の新しい口 `settleWire` に置く（客の組と `blocked` は http-sse が持つ）。closeServer は閉じ方の全部の入口なので、停止・REPL の closeDisplay・起動の失敗・開く途中の停止の全部に当たる（P4-DCF-D-PLACE・P4-DCF-D-PATHS、〔起案〕）。
 - 画面の見た目は変わらない。届く 1 通が増えるだけ。
@@ -23,8 +23,8 @@
 | 場面 | 今（a5a32d40） | 本契約の後 |
 |---|---|---|
 | S1 停止の完了の公開（composition-root.ts:992、:1786 の project）の後に要約の保存（:1797）を待ち、その後に closeDisplay（host.ts:536） | 詰まっていない客には届く（保存の待ちの間に書き出しが回る。カード:71、読んだ。走らせていない） | 同じ |
-| S2 書いた直後に、同じ同期の処理で closeServer が close する | 届かない（子の実走 tick.cjs・final-msg.cjs。nextTick か setImmediate を 1 回挟めば届いた） | setImmediate を 1 回待ち、その書き込みが終わるまで待ってから閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
-| S3 保留（1,000ms）がある間に REPL の closeDisplay、停止の完了の前の例外、起動の失敗で closeServer が `flushWire` する | flush の書き込みの直後に同じ同期の処理で destroy し、どの客にも届かない（カード:74、読んだ） | 詰まっていない客は、その書き込みが終わるまで待ってから閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
+| S2 書いた直後に、同じ同期の処理で closeServer が close する | 届かない（子の実走 tick.cjs・final-msg.cjs。nextTick か setImmediate を 1 回挟めば届いた） | その書き込みの終わり・切断・期限のどれかまで待ち、その後に setImmediate を 1 回待ってから end で閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
+| S3 保留（1,000ms）がある間に REPL の closeDisplay、停止の完了の前の例外、起動の失敗で closeServer が `flushWire` する | flush の書き込みの直後に同じ同期の処理で destroy し、どの客にも届かない（カード:74、読んだ） | 詰まっていない客は、その書き込みの終わり・切断・期限のどれかまで待ち、その後に setImmediate を 1 回待ってから end で閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
 | S4 2 MB の公開の直後に最後の 1 通（読み続けている客。2 MB の write は false を返し、最後の 1 通は waiting に入る） | 届かない（子の実走 hwm.cjs・カード:49） | drain の処理が waiting を書き、その書き込みが終わるまで待ってから切る（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
 | S5 受信の止まった客（drain が来ない） | 届かない | 待つ客の全部の待ちが P4-DCF2-AC01 (2) で終わるか（書き込みの終わりか切断）、期限か、の先に起きた時点まで待って切る。write が false になってから 3 秒より長くたっていた客は、既存の 5 秒の timer（http-sse.ts:327・:331）が期限より先に切る。期限か切断までに drain と待ちの 1 通の書き込みの終わりが来なければ、その 1 通は取り消されうる（残存、§5）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） |
 

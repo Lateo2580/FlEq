@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a5a32d40196b65cdcfc6c5e9dbfe659e9aff72cc",
-    "sha256": "a50d7c2be3c5802e99f0e9858d1d4ac7dda119b36fccd4aee3e11a88b18e42f8",
+    "sha256": "3be0ddb85056763179dfc2c61657ef72b2d0532f404f86ff87e267e039c84844",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -104,7 +104,7 @@
   "contract": {
     "contractId": "P4-DISPLAY-CLOSE-FLUSH-001",
     "mode": "implementation",
-    "objective": "P4-DISPLAY-CAPACITY-001 の AC04 (7) の残存（停止の最後の snapshot が close までに詰まった客へ届かないことはありうる）を狭める改訂。host の closeServer は flushWire の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（blocked）だけ（P4-DISPLAY-CLOSE-FLUSH-002 で、書き込みの途中の bytes がある客にも広げた）を drain するか切れるまで期限つきで待ち、その後に setImmediate を 1 回待つ（ここまでが判断カードの推奨 B で、作者の言葉 2026-12-01 22:2x で採った）。期限の値 2,000ms と、停止を始めた後の上限（停止の要求から STOP_LIMIT_MS と worker の終了段の期限の早い方）は統合担当の起草案（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）。読み続けている客には最後の 1 通が届き、受信の止まった客だけ期限まで待つ。画面の見た目は変わらない。設計の表は reconstruction/contracts/p4-display-close-flush-tables.md",
+    "objective": "P4-DISPLAY-CAPACITY-001 の AC04 (7) の残存（停止の最後の snapshot が close までに詰まった客へ届かないことはありうる）を狭める改訂。host の closeServer は flushWire の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（blocked）だけを drain するか切れるまで期限つきで待ち、その後に setImmediate を 1 回待つ（ここまでが判断カードの推奨 B で、作者の言葉 2026-12-01 22:2x で採った）（P4-DISPLAY-CLOSE-FLUSH-002 で、書き込みの途中の bytes がある客にも広げた。足した客は drain を待たず、その書き込みの終わりか切断まで同じ期限で待つ）。期限の値 2,000ms と、停止を始めた後の上限（停止の要求から STOP_LIMIT_MS と worker の終了段の期限の早い方）は統合担当の起草案（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）。読み続けている客には最後の 1 通が届き、受信の止まった客だけ期限まで待つ。画面の見た目は変わらない。設計の表は reconstruction/contracts/p4-display-close-flush-tables.md",
     "baseOid": "6bc51a1e58e3bc293d649391bf46b4df1390e731",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -212,7 +212,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-DCF-AC01",
-        "requirement": "詰まっていない客に最後の 1 通が届く（P4-DCF-D-FLUSH=B〔作〕、P4-DCF-D-PATHS、表 §1 の S1〜S3）: closeServer のどの呼び手（起動の失敗 :201、開く途中の停止 :625、closeDisplay〔REPL と停止の finally〕）でも、closeServer の flushWire が書いた 1 通と、それより前に書いた 1 通は、読み続けていて blocked でない客に、その書き込みが終わるまで待ってから閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。S3（保留がある間の REPL の closeDisplay・停止の完了の前の例外）で今のコードは届かない",
+        "requirement": "詰まっていない客の最後の書き込みの終わりを期限まで待つ（P4-DCF-D-FLUSH=B〔作〕、P4-DCF-D-PATHS、表 §1 の S1〜S3）: closeServer のどの呼び手（起動の失敗 :201、開く途中の停止 :625、closeDisplay〔REPL と停止の finally〕）でも、closeServer の flushWire が書いた 1 通と、それより前に書いた 1 通は、読み続けていて blocked でない客に、その書き込みが終わるまで待ってから閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。S3（保留がある間の REPL の closeDisplay・停止の完了の前の例外）で今のコードは届かない",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts:201 «f2f490431e326396»",
           "reconstruction/src/host/host.ts:625 «95baa8c80cc2e4bc»",
