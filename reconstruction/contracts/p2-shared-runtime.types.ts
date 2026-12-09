@@ -146,7 +146,7 @@ export type NoticeEvidence = "unattempted" | "possible" | "unknown";
 export type NoticeMark = Readonly<{ version: string; kinds: readonly NoticeKind[]; evidence: NoticeEvidence; fragments?: readonly string[] }>;
 // P3-NL-AC02 (6): U-T・U-Q の失敗の印（unit×operation ごと）。最後に作った失敗警報の段階と expiresAt。until まで同じか軽い段階の
 // 失敗警報を作らない（終端の intent を外しても、鳴り終えた直後の同じ段階の拒否で鳴り直さない）。
-export type FailureMark = Readonly<{ operation: Operation; level: "warning" | "critical"; until: number }>;
+export type FailureMark = Readonly<{ operation: Operation; level: "info" | "warning" | "critical"; until: number }>;
 
 export type PublicValue = JsonValue;
 

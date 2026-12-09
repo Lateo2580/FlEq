@@ -717,9 +717,9 @@ function refuse(state: TsunamiUnitState, candidate: ForecastCandidate | Observat
   const level = fresh[0]?.payload.level, failSubject = `${operation}/capacityRejected`;
   // P3-EF-AC06 (4): until を過ぎた印も、確かめた時計でなければ有効として扱う（失敗警報を重ねない）。
   const failed = state.failureMarks.find((item) => item.operation === operation && (!verified || item.until > now));
-  if (emergency && (level === "warning" || level === "critical") && (failed == null || LEVELS.indexOf(level) > LEVELS.indexOf(failed.level))) {
+  if ((emergency && (level === "warning" || level === "critical") || candidate.kind === "observation" && level === "info") && (failed == null || LEVELS.indexOf(level) > LEVELS.indexOf(failed.level))) { // P3-UTON-AC01: 観測は info でも作る
     const at = jstClock(candidate.source.reportDateTimeRaw);
-    const notices = fresh.map((item): TsunamiIntent => ({ ...item, id: failureNoticeId("U-T", failSubject, candidate.source, item.channel, now),
+    const notices = fresh.map((item): TsunamiIntent => ({ ...item, id: failureNoticeId("U-T", failSubject, candidate.source, item.channel, now, candidate.kind === "observation" ? candidate.subject : undefined),
       subject: failSubject, payload: { ...item.payload, body: FAIL_BODY,
         title: `${PREFIX[operation]}【処理できていません】${item.payload.title.slice(PREFIX[operation].length)}（${at} 発表）` } }));
     const next = [...intents.filter((item) => item.subject !== failSubject), ...notices];

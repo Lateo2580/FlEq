@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dd76d3a0fbb3497c5adcb7afb6444cfd736c9a66",
-    "sha256": "9ce12c9f5f9df3587ff9eb1127fce232a797f3ee1e97ce0e77fa1f765cdf6248",
+    "sha256": "defcb0b43d8622db6185dd1cff1c8fa5ec5db67e03d7300d99e11ea17e5ffaee",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -50,7 +50,7 @@
         "provisional": "A",
         "status": "確定（統合担当の決め、起草 2026-12-09）",
         "ruling": "起草で A（統合担当、2026-12-09。起草の依頼の『この契約の配送はこの直しの後になる見込み』に合わせた）",
-        "reason": "2 つの契約は同じ行（notice-mark.ts:46・:47、tsunami-unit.ts:722）を変える。P3-UNIT-T-OVER-NOTICE-001 は failureNoticeId の末尾に任意の観測の subject を足す（reconstruction/contracts/p3-unit-t-over-notice.json:242 «b6dd6c2bd5cc8dd0»）。A なら id の並びは [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject（観測の拒否だけ）] になり、その契約の『要素の数が違うので観測の拒否の id は予報の拒否の id と一致しない』は 6 と 5 で保たれる。拒否の時刻だけでは同じ ms に処理した観測と予報の拒否が分かれないので、その契約の 5 つ目（観測の subject）は本契約の後も要る。本契約の配送の commit が main の P3-UNIT-T-OVER-NOTICE-001 に当てるのは «» の付け直しだけ（check-contract が求める）で、本文は変えない（本文を main で変えると作業 clone の写しとぶつかる。本文の直しはその契約の起草のし直し、Q-NRG-OVER）。main の写しと作業 clone の写しは 26 行違う（2026-12-09 の git diff --stat）"
+        "reason": "2 つの契約は同じ行（notice-mark.ts:46・:47、tsunami-unit.ts:722）を変える。P3-UNIT-T-OVER-NOTICE-001 は failureNoticeId の末尾に任意の観測の subject を足す（reconstruction/contracts/p3-unit-t-over-notice.json:244 «96798c65d6f39c18»）。A なら id の並びは [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject（観測の拒否だけ）] になり、その契約の『要素の数が違うので観測の拒否の id は予報の拒否の id と一致しない』は 6 と 5 で保たれる。拒否の時刻だけでは同じ ms に処理した観測と予報の拒否が分かれないので、その契約の 5 つ目（観測の subject）は本契約の後も要る。本契約の配送の commit が main の P3-UNIT-T-OVER-NOTICE-001 に当てるのは «» の付け直しだけ（check-contract が求める）で、本文は変えない（本文を main で変えると作業 clone の写しとぶつかる。本文の直しはその契約の起草のし直し、Q-NRG-OVER）。main の写しと作業 clone の写しは 26 行違う（2026-12-09 の git diff --stat）"
       },
       {
         "id": "P3-NRG-D-TEST",
@@ -118,6 +118,13 @@
         "source": "統合担当の配送（2026-12-09 13 時台。実装 5dd2dc1f〔親 670b16cd、baseOid abc8480f の上〕を main daeab6dd に merge した 09294d65 の上で、worktree ~/dev/fleq-g6-nri-dlv の branch g6/nri-deliver に配送の改訂を当てた。レビューの指摘は統合担当の依頼文に写された字による）",
         "closed": "(1) 実装（P3-NRG-D-FIX=A、AC01）: merge の前の main daeab6dd と比べ、製品は notice-mark.ts の :45〜:47・tsunami-unit.ts の :722・seismic-unit.ts の :1117 だけが変わり、3 file とも行の数は変わらない。試験は tsunami-unit.test.ts の :860（T03）と seismic-unit.test.ts の :988・:989（T04）を行の数を変えずに書き換えた。owner-harness.ts は :267 の let を書き換え、:288 の U-Q の行を :288〜:291 の 4 行にし、seed の関数（:316〜:318）を足したので、旧 :289 以降が +3、旧 :313 以降が +6 ずれた。tsunami-runtime.test.ts は import 2 行で旧 :17 以降が +2 ずれ、末尾に T01・T02 の describe を足した (2) AC04 の (1)(2): p3-notice-ledger.json:431 の P3-NL-AC01 の (4) と p3-currency-coverage.json:593 の P3-CC-AC10 の (3) の『JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel])』の直後に『（末尾に拒否の受信の時計の wallTimeMs を足す、P3-NOTICE-REGEN-001）』を足した（行の中で足し、行の数は変えない） (3) AC04 の (3)(4): «» を 35 本付け直した。他の契約 17 本（P3-UNIT-T-OVER-NOTICE-001 の 14 本〔実装で変わった行の 8 本、(1)(2) の行の 4 本、二段目の p3-weather-notice.json:794 の 2 本〕、P3-SEQ-O10-O06-001 の 1 本〔owner-harness.ts:316 から :322〕、P3-WEATHER-NOTICE-001 の 1 本、P4-UB-SNOW-BRANCH-002 の 1 本）と本契約 18 本（Q-NRG-ANCHORS の (a) の 13 本と tsunami-runtime.test.ts:93 から :95 の 1 本、(b) の 4 本）で、Q-NRG-ANCHORS の (a)〜(c) の見込みと一致した。中身が変わった行は変えた後の同じ行の中身から hash を計算し、4 行になった owner-harness.ts:288 はその最初の行（:288）を引いた。P3-UNIT-T-OVER-NOTICE-001 と本契約の本文は書き換えていない。三段目は無かった (4) レビューの P3: 契約適合レビュー（Opus）の指摘で、P3-NRG-T01 の behavior の列 B と P3-NRG-T02 の (1) の止める対象を、実装の形（owner への要求を holdRequests で止め、r=180,000 の tick の後、r=180,001 で一括して流す）に行の中で改め、同じ behavior の列 A の取り込み方も実装の形（enqueue・pump の後、時計を r=180,001 にしてから settle する）に改めた。品質レビュー（ヘルツ）の指摘で、tsunami-runtime.test.ts の列 A に expect(remade).toBeDefined() を 1 行足した（reconstruction/test/tsunami-unit/tsunami-runtime.test.ts:393 «2fa1f31834841b3c»。作り直した通知が消えた場合と期限の誤りを分けるため。足す前にこの file を引いていた «» は :95 だけで、足した行より前） (5) AC04 の (5): 改めた 7 file（p3-notice-ledger.json・p3-currency-coverage.json・p3-unit-t-over-notice.json・p3-seq-o10-o06.json・p4-ub-snow-branch-002.json・p3-weather-notice.json・本契約）の meta.sha256 を hashConvention で取り直した。sequences.json・manifest.json は変えていない",
         "remaining": "(1) AC04 の (6) の repo の外（構造的欠陥台帳 169 の『解消』と配送の commit、バックログの Q-NRG-OVER、残存リスク (3) の X・Y の列の新しい項目）は統合担当が行う (2) 列 B の試験の losses の期待が『直前の値 +1』（reconstruction/test/tsunami-unit/tsunami-runtime.test.ts:416 «619878d416efd9b8»）なのは、owner の受信の前の期限の回収（reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»・:484 から呼ぶ applyDeadlines、reconstruction/src/runtime/owner-runtime.ts:328 «60efe28edd3505f0»）が古い desktop を外して数えた分（reconstruction/src/units/tsunami/tsunami-unit.ts:790 «ef5177e4f56ab452»・:804 の notificationExpired）で、owner が採らなかった古い回あての expired の更新の分は足されていない（:568） (3) 印の回収の後に壁時計が古い回の now と小数まで一致すると、作り直しが古い回と同じ id になりうる（品質レビュー〔ヘルツ〕の証拠不足の指摘。残存リスク (2) と同じ場面で、今回は確かめていない） (4) ゲート・CI の run とレビューの判定はこの記録に書いていない（統合担当が足す）"
+      },
+      {
+        "id": "Q-NRG-OVER",
+        "status": "closed",
+        "source": "統合担当の決め（2026-12-09、P3-UNIT-T-OVER-NOTICE-001 の起草のし直しの契約適合レビューの指摘を受けて、その起草のし直しの中で閉じた）",
+        "closed": "前半（P3-UNIT-T-OVER-NOTICE-001 の AC02 の id の並び・Q-UTON-CODE の (9)・AC06 の (8)）は a4d234d6 の起草のし直しで満たし、後半（実装の作り直し）は P3-UNIT-T-OVER-NOTICE-001 の AC01〜AC04 と baseOid の割り当てに引き継いだ。閉じる前は unresolvedQuestions にあり、owner は integrator、blocks は『P3-UNIT-T-OVER-NOTICE-001 の baseOid の割り当て直し』、resolveBy は『本契約の配送の後（P3-NRG-D-ORDER=A）』、requiredEvidence は『P3-UNIT-T-OVER-NOTICE-001 の AC02 の id の要素の並びを [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject] に改め、Q-UTON-CODE の (9) と AC06 の (8) の字を本契約の後の形に合わせ、実装（作業 clone の b5f99264）を本契約の配送の上で作り直したこと』だった",
+        "remaining": "なし"
       }
     ],
     "operationContract": {
@@ -285,7 +292,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-notice-ledger.json:431 «3ea8e738b6d66e0c»",
           "reconstruction/contracts/p3-currency-coverage.json:593 «16e326e68e505720»",
-          "reconstruction/contracts/p3-unit-t-over-notice.json:242 «b6dd6c2bd5cc8dd0»",
+          "reconstruction/contracts/p3-unit-t-over-notice.json:244 «96798c65d6f39c18»",
           "reconstruction/test/execution-split/owner-harness.ts:322 «05f31a94a07389dc»"
         ]
       }
@@ -402,18 +409,6 @@
       "旧築（src/）と test/fixtures を変えないので、旧築の build と test は要らない",
       "残存: (1) 同じ版のキー（同じ Control/DateTime）・同じ operation の別の報の拒否を同じ時刻（小数まで同じ）の受信で処理すると、重い拒否が軽い失敗の通知を同じ id で置き換える（今と同じ。D-VALUE の (a)。D-FIX=B でも作成時刻が同じで分かれない）。軽い方の試行が走っていれば、A7 は重い方を古い試行の持ち主とみなし（reconstruction/src/notification-delivery/notification-delivery.ts:62 «abde00d44f49f3ab»）、期限の内の古い試行の delivered で重い方の通知が出ないまま外れうる（reconstruction/src/notification-delivery/notification-delivery.ts:136 «cf07e8aa45355599»、publisher の結果の照合 :1449） (2) 印の回収の後に壁時計が古い回の now ちょうどまで戻ると、作り直しが古い回と同じ id になりうる（今と同じ。D-VALUE の (b)） (3) ふつうの intent は、系列の印を持つ記録が retainUntil の回収や退去で外れた後に同じ版が届くと同じ id で作り直されうる。古い intent が配送の側に残っている間にそれが起きる列がある（訓練の予報 X・Y の退去の列、P3-NRG-D-FIX の reason。作り直した desktop が古い期限の行で試行されずに消える）。本契約では塞がない（D-FIX=B なら塞ぐ）。通常の運用で起きるかは起草で確かめていない (4) D-FIX=A では失敗の通知の id が最大 19 byte（2025〜2027 年の時計の値で測った範囲。時計の確かめは有限値までなので範囲の外では長くなりうるが、収まりは実の byte で判定する、P3-NRG-D-VALUE。時計が整数なら 14 byte）長くなり、通知の待ちと世代の上限ちょうどの境目で、前は入った失敗の通知が入らなくなりうる（refuse の収まりの判定が実際の byte で数える。P3-CC-T17 は増え分を実測で数えるので期待は変わらない） (5) D-FIX=A の列 B では、古い回あての expired の更新は owner がその組ごと採らない（:551）。同じ組のほかの intent の expired の更新は、publisher の次の評価でもう一度送られる（今も id の消えた更新で同じ） (6) 前の build で保存した失敗の通知は 4 要素の id のまま戻り、次の失敗の通知で置き換わる (7) publisher の層で U-Q を 1,024 件の地震で動かした試験は repo にも probe にも無い。seed の 1,024 件が表示の投影と保存を通るか、U-Q の desktop の予約の 10,000 ms の待ちを含めて T02 が組めるかは起草で確かめていない（P3-NRG-T02。U-Q の id の形は T04 が確かめる） (8) 古い回の試行が走っているか止めている最中に作り直しが起きる場合（publisher の :1190・:1449 の照合）と、ack を待つ予約が同じ key の場合（:1276）は試験を置かない。D-FIX=A では id が別になるのでどれも古い回の key・intentId に当たらない（A の何が変わるかの読み）。T01・T02 の adapter は desktop を毎回 notStarted で即座に返すので、境目で試行が走っている並びにならない。最小テストの決まりで、この並びを作る試験は足さない (9) 独立した入力の replay（P3-REPLAY-CLI-001 の時計は実の経過を含む、reconstruction/contracts/p3-replay-cli.json:299）では、同じ入力の並びでも失敗の通知の id が走るたびに変わりうる（ふつうの intent の id は変わらない）。同じ保存の復元では id は保存の値のまま戻る"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-NRG-OVER",
-        "owner": "integrator",
-        "blocks": [
-          "P3-UNIT-T-OVER-NOTICE-001 の baseOid の割り当て直し"
-        ],
-        "resolveBy": "本契約の配送の後（P3-NRG-D-ORDER=A）",
-        "requiredEvidence": [
-          "P3-UNIT-T-OVER-NOTICE-001 の AC02 の id の要素の並びを [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject] に改め、Q-UTON-CODE の (9) と AC06 の (8) の字を本契約の後の形に合わせ、実装（作業 clone の b5f99264）を本契約の配送の上で作り直したこと"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

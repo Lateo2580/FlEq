@@ -739,7 +739,7 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     }
   });
 
-  it("P3-CC-T16 contractBoundary / AC10(2): from one full state a warning rejection adds the failure notice, advisory and observation ones do not", () => {
+  it("P3-CC-T16 contractBoundary / AC10(2): from one full state a warning rejection adds the failure notice, an advisory one does not, an observation one adds the observation notice (P3-UTON-T02)", () => {
     // 件数の上限で拒否が起き、世代には失敗警報の入る余りがある state: VTSE41 の 512 件と VTSE51 の観測点 3,072 点。
     // 取消は外す: 取消を拒否させるには世代を満たすしかなく、そこでは失敗警報も入らないので段階の門を区別できない。
     const plain = first(), seed = plain.forecasts[0];
@@ -753,11 +753,133 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     expect(full.observations.reduce((sum, item) => sum + item.stations.length, 0)).toBe(3_072);
     for (const [label, material, count] of [["warning", report(3, areas(1, "51"), { eventId: "20990101000020" }), 2],
       ["advisory", report(3, areas(1, "62"), { eventId: "20990101000021" }), 0],
-      ["observation", decodeXml(observation({ eventId: "20990101000022", at: raw(3), serial: 1, stations: [{ code: "21001" }] }), "VTSE51"), 0],
+      ["observation", decodeXml(observation({ eventId: "20990101000022", at: raw(3), serial: 1, stations: [{ code: "21001" }] }), "VTSE51"), 2],
     ] as const) {
       const refused = receive(full, material, at(3));
       expect(changed(refused).decision, label).toBe("capacityExceeded");
       expect(notices(refused.state), label).toHaveLength(count);
+    }
+  });
+
+  // P3-UNIT-T-OVER-NOTICE-001: 通常の運用の画面に出ている VTSE52 の観測 256 点ずつで観測点を上限ちょうど（3,072 点）にした state。
+  // 通常の運用の受信では画面に出ている通常の観測は退去の候補にならないので、新しい観測点を含む続報は断られる。
+  const OBS = (index: number) => String(20990101000100 + index), OBS_SUBJECT = `normal/tsunamiObservation:VTSE52/${OBS(0)}`;
+  const vtse52 = (index: number, minute: number, serial: number, stations: readonly { code: string; height?: string }[],
+    options: { operation?: "normal" | "training"; control?: string } = {}) =>
+    decodeXml(observation({ family: "VTSE52", eventId: OBS(index), at: raw(minute), serial, stations, ...options }), "VTSE52");
+  const span = (index: number) => Array.from({ length: 256 }, (_, at) => ({ code: String(30_000 + index * 256 + at) }));
+  const observed = (state: TsunamiUnitState, count: number) => {
+    let full = state;
+    for (let index = 0; index < count; index++) full = receive(full, vtse52(index, 1, 1, span(index)), at(1)).state;
+    return full;
+  };
+  // 既存の 1 点の高さの更新と新しい 1 点を含む続報（観測点が 1 点増えて上限を越える）。
+  const grow = (serial: number, extra: string) => [{ code: "30000", height: `0.${serial}` }, { code: extra }];
+  // P3-CC-T16 と同じ作り方で VTSE41 を 512 件にした予報を足す（予報の新しい報も件数で断られる）。
+  const forecastsFull = (): TsunamiUnitState => {
+    const plain = first(), seed = plain.forecasts[0];
+    return { ...plain, forecasts: [seed, ...Array.from({ length: 511 }, (_, index) => {
+      const eventId = String(20980101000000 + index + 1), subject = `normal/VTSE41/${eventId}`;
+      return { ...seed, eventId, subject, source: { ...seed.source, subject } };
+    })] };
+  };
+  const desktopId = (state: TsunamiUnitState) => JSON.parse(notices(state).find((item) => item.channel === "desktop")!.id) as unknown[];
+
+  it("P3-UTON-T01 acceptance / AC01・AC02: an observation refused at the station limit adds the failure notice in every operation", () => {
+    const full = observed(emptyState(), 12);
+    expect(full.observations.reduce((sum, item) => sum + item.stations.length, 0)).toBe(3_072);
+    const station = (state: TsunamiUnitState, code: string) => state.observations.find((item) => item.subject === OBS_SUBJECT)?.stations
+      .find((item) => item.code === code);
+    const kept = structuredClone(station(full, "30000"));
+    expect(kept).toBeDefined();
+    const refused = receive(full, vtse52(0, 3, 2, grow(2, "39999")), at(3));
+    expect(changed(refused).decision).toBe("capacityExceeded");
+    // 断った報は報番号も既存の観測点の高さも変えず、新しい観測点も足さない。
+    expect([refused.state.observations.find((item) => item.subject === OBS_SUBJECT)?.source.serialRaw, station(refused.state, "30000"),
+      station(refused.state, "39999")]).toEqual(["1", kept, undefined]);
+    expect(notices(refused.state).map((item) => [item.channel, item.payload, item.priorityGroup, JSON.parse(item.id).at(4), JSON.parse(item.id).at(-1)]))
+      .toEqual((["desktop", "sound"] as const).map((channel) => [channel, expect.objectContaining({ level: "info",
+        title: "【処理できていません】沖合の津波観測に関する情報（09:03 発表）", body: "容量の上限のため、この報を処理できていません。" }),
+      "other", at(3).wallTimeMs, OBS_SUBJECT]));
+    // 訓練: 詰め物は通常の運用の観測、対象は training の観測 1 件（training の受信は通常の記録を退去させず、対象は自分を退去させない）。
+    const mixed = receive(observed(emptyState(), 11), vtse52(11, 1, 1, span(11), { operation: "training" }), at(1)).state;
+    expect(mixed.observations.reduce((sum, item) => sum + item.stations.length, 0)).toBe(3_072);
+    const drill = receive(mixed, vtse52(11, 3, 2, [{ code: "39999" }], { operation: "training" }), at(3));
+    expect(changed(drill).decision).toBe("capacityExceeded");
+    expect(drill.state.intents.filter((item) => item.subject === "training/capacityRejected").map((item) => [item.channel, item.payload.title]))
+      .toEqual([["desktop", "【訓練】【処理できていません】沖合の津波観測に関する情報（09:03 発表）"]]);
+  });
+
+  it("P3-UTON-T03 contractBoundary / AC02・AC03: observation and forecast rejections share one mark and keep separate ids", () => {
+    const full = observed(forecastsFull(), 12);
+    const warning = (minute: number) => report(minute, areas(1, "51"), { eventId: "20990101000020" });
+    const refused = receive(full, vtse52(0, 3, 2, grow(2, "39999")), at(3)).state;
+    expect(notices(refused).map((item) => item.payload.level)).toEqual(["info", "info"]);
+    expect(changed(receive(full, warning(3), at(3))).decision).toBe("capacityExceeded");
+    // (a) 1 分後の次の続報は作らず、1 件目の id・期限はそのまま。期限を過ぎただけでは作らず、過ぎた後の次の拒否で作る。
+    const again = receive(refused, vtse52(0, 4, 3, grow(3, "39998")), at(4));
+    expect([changed(again).decision, again.intents, notices(again.state)]).toEqual(["capacityExceeded", [], notices(refused)]);
+    const lapsed = run(again.state, { kind: "deadline", clock: at(7) });
+    expect([notices(lapsed.state), lapsed.state.failureMarks]).toEqual([[], []]);
+    // 1 件目と同じ bytes の報をもう一度断る。2 回は ReportDateTime も同じなので、5 つ目は各回の受信の時計の値でなければ一致してしまう。
+    const resent = receive(lapsed.state, vtse52(0, 3, 2, grow(2, "39999")), at(7)).state;
+    expect(notices(resent).map((item) => item.payload.title))
+      .toEqual(["【処理できていません】沖合の津波観測に関する情報（09:03 発表）", "【処理できていません】沖合の津波観測に関する情報（09:03 発表）"]);
+    const [once, twice] = [desktopId(refused), desktopId(resent)];
+    expect(once.slice(0, 2).concat(once.slice(3))).toEqual(["U-T", FAIL, "desktop", at(3).wallTimeMs, OBS_SUBJECT]);
+    expect(twice).toEqual([...once.slice(0, 4), at(7).wallTimeMs, OBS_SUBJECT]);
+    // (b) 予報の津波警報の【処理できていません】がある間の観測の拒否は作らず、warning の通知は残る。
+    const warned = receive(full, warning(3), at(3)).state;
+    expect(notices(warned).map((item) => item.payload.level)).toEqual(["warning", "warning"]);
+    expect(notices(receive(warned, vtse52(0, 4, 2, grow(2, "39999")), at(4)).state)).toEqual(notices(warned));
+    // (c) 観測の通知がある state で予報の津波警報を断ると、warning の通知（予報の 5 要素の id）が置き換える。
+    expect(notices(receive(refused, warning(4), at(4)).state).map((item) => [item.payload.level, JSON.parse(item.id).length]))
+      .toEqual([["warning", 5], ["warning", 5]]);
+    // (d) 同じ送信時刻の観測と大津波警報を同じ受信の時計で断る。受信の時計は 2 つの報の ReportDateTime（09:05）と違う値にする。
+    const control = new Date(base + 5 * 60_000).toISOString(), later = clock(base + 5 * 60_000 + 30_000, 5);
+    const first5 = receive(full, vtse52(0, 5, 2, grow(2, "39999"), { control }), later).state;
+    const major = receive(first5, decodeXml(vtse41({ at: raw(5), eventId: "20990101000030", areas: areas(1, "52"), control }), "VTSE41"), later).state;
+    const [observedDesktop] = notices(first5), [majorDesktop] = notices(major);
+    expect([majorDesktop.payload.level, majorDesktop.channel, observedDesktop.channel]).toEqual(["critical", "desktop", "desktop"]);
+    expect(majorDesktop.id).not.toBe(observedDesktop.id);
+    for (const channel of ["desktop", "sound"] as const) {
+      const [one, two] = [first5, major].map((state) => JSON.parse(notices(state).find((item) => item.channel === channel)!.id) as unknown[]);
+      expect([one.slice(0, 5), one[5]], channel).toEqual([two, OBS_SUBJECT]);
+      expect(two[4], channel).toBe(later.wallTimeMs);
+    }
+    const delivered = run(major, { kind: "intentUpdate", clock: later, intentUpdate: [{ ...observedDesktop, attempts: 1,
+      nextAttemptAt: observedDesktop.createdAt, disposition: "delivered" as const, lossReason: null }] }).state;
+    expect(delivered.intents.find((item) => item.id === majorDesktop.id)?.disposition).toBe("pending");
+  });
+
+  type Saved = { failureMarks: Record<string, unknown>[]; intents: Record<string, unknown>[] };
+  const encoded = (state: TsunamiUnitState) => JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(state))) as Saved;
+  const decode = (payload: unknown) => tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(payload)) as JsonValue);
+
+  it("P3-UTON-T04 contractBoundary / AC04: an info failure mark round-trips and a normal one stays invalid", () => {
+    const refused = receive(observed(emptyState(), 12), vtse52(0, 3, 2, grow(2, "39999")), at(3)).state;
+    expect(refused.failureMarks.map((item) => [item.operation, item.level])).toEqual([["normal", "info"]]);
+    const value = encoded(refused);
+    const decoded = decode(value);
+    if (decoded.kind !== "restored") throw new Error("info mark does not restore");
+    expect([decoded.state.failureMarks, decoded.state.intents]).toEqual([refused.failureMarks, refused.intents]);
+    expect(decode({ ...value, failureMarks: [{ ...value.failureMarks[0], level: "normal" }] }).kind).toBe("invalid");
+  });
+
+  it("P3-UTON-T04 contractBoundary / AC02: forecast failure notice ids saved by older builds (4 and 5 elements) restore", () => {
+    // 前の build が保存した予報の失敗の通知: id を 4 要素（P3-NOTICE-REGEN-001 の前）と 5 要素（本契約の前）に置いた保存。
+    const warning = receive(forecastsFull(), report(3, areas(1, "51"), { eventId: "20990101000020" }), at(3));
+    expect(changed(warning).decision).toBe("capacityExceeded");
+    const saved = encoded(warning.state);
+    for (const size of [4, 5]) {
+      const ids = new Map(saved.intents.filter((item) => item.subject === FAIL)
+        .map((item) => [item.id, JSON.stringify((JSON.parse(item.id as string) as unknown[]).slice(0, size))]));
+      expect(ids.size, String(size)).toBe(2);
+      const older = { ...saved, intents: saved.intents.map((item) => ids.has(item.id) ? { ...item, id: ids.get(item.id) } : item) };
+      const restored = decode(older);
+      if (restored.kind !== "restored") throw new Error(`${size}-element failure notice ids do not restore`);
+      expect([notices(restored.state).map((item) => item.id), restored.state.failureMarks], String(size))
+        .toEqual([[...ids.values()], warning.state.failureMarks]);
     }
   });
 
