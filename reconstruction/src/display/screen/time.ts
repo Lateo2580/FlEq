@@ -2,7 +2,7 @@
 // epoch ms に 32,400,000 を足して getUTC* で読む。端末の時差に依らない（P2-A9-AC10、P4-DS-AC09 (3)(4)）。
 
 const JST_OFFSET_MS = 32_400_000;
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+// 時計の字（P4-DISPLAY-SHELL-004）: 曜日なし。年月日「YYYY/MM/DD」・時分「HH:MM」・秒「SS」を分けて返し、秒の前のコロンは字に持たない
 
 const pad = (value: number, width = 2): string => String(value).padStart(width, "0");
 const OFFSET_ISO = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):(\d{2}))$/;
@@ -41,10 +41,12 @@ function formatJstTime(value: number | string | null, unit: "second" | "minute")
   return unit === "second" ? `${hourMinute(at)}:${pad(at.getUTCSeconds())}` : hourMinute(at);
 }
 
-function clockText(epochMs: number): string {
-  const at = jst(epochMs);
-  if (at == null) return "時刻不明";
-  return `${pad(at.getUTCFullYear(), 4)}/${pad(at.getUTCMonth() + 1)}/${pad(at.getUTCDate())} (${WEEKDAYS[at.getUTCDay()]}) ${hourMinute(at)}`;
+// 読めないのは足す前か後が Date の範囲の外のときと、年の箱 4 つに入らない年（0000〜9999 の外）のとき（P4-DS4-AC01 (2)）
+function clockText(epochMs: number, timeOnly: boolean): Readonly<{ date: string; time: string; sec: string }> {
+  const at = Number.isFinite(new Date(epochMs).getTime()) ? jst(epochMs) : null;
+  const year = at?.getUTCFullYear() ?? -1;
+  if (at == null || year < 0 || year > 9999) return { date: "", time: "時刻不明", sec: "" };
+  return { date: timeOnly ? "" : `${pad(year, 4)}/${pad(at.getUTCMonth() + 1)}/${pad(at.getUTCDate())}`, time: hourMinute(at), sec: pad(at.getUTCSeconds()) };
 }
 
 export { clockText, formatJst, formatJstTime };

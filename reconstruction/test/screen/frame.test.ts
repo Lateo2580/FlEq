@@ -24,7 +24,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
   it("(a)(b) snapshot が無い・unsupported ならカード 0 で時計だけ、札は版が合わないときだけ。平常は札なし", () => {
     use(cards([card("c", "right", { forms: [form(90, rows(1))] })]));
     const none = screenFrame(input({ ...live, snapshot: null }));
-    expect(none).toMatchObject({ cards: [], status: [], map: [], marks: [], clock: { rect: rect(40, 960, 540, 80), text: "2026/11/25 (Wed) 21:34" } });
+    expect(none).toMatchObject({ cards: [], status: [], map: [], marks: [], clock: { rect: rect(40, 960, 540, 80), date: "2026/11/25", time: "21:34", sec: "00" } });
     expect(screenFrame(input({ ...live, unsupported: true })).status).toEqual(["受け取った情報を表示できません"]);
     expect(screenFrame(input({ ...live, unsupported: true })).cards).toEqual([]);
     expect(screenFrame(input(live))).toMatchObject({ status: [], cards: [{ id: "c" }] });
@@ -88,7 +88,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     use(cards(slots, 7));
     const seven = screenFrame(input(live));
     expect(seven.eew).toHaveLength(6);
-    expect(seven.clock).toEqual({ rect: rect(853, 960, 214, 80), text: "21:34" });
+    expect(seven.clock).toEqual({ rect: rect(824, 960, 272, 80), date: "", time: "21:34", sec: "00" });
   });
 
   it("(g) 2 ページ以上の右の列は一番下のカードの mark（last）、左の列は今日の地震の mark（head、点なし）に入る", () => {
@@ -143,13 +143,15 @@ describe("P4-DS-T07 formatJst・clockText", () => {
     for (const value of ["2026-11-25T21:34:56", null, "garbage", Number.NaN, "2026-02-30T00:00:00+09:00", "2026-11-25T24:00:00+09:00"]) expect(formatJst(value)).toBe("時刻不明");
   });
 
-  it("process.env.TZ を替えても結果は変わらず、時計の曜日と 0 埋めが出る", () => {
+  it("process.env.TZ を替えても結果は変わらず、時計の年月日・時分・秒の 0 埋めが出る", () => {
     const original = process.env.TZ;
     try {
       for (const zone of ["America/New_York", "Asia/Tokyo", "UTC"]) {
         process.env.TZ = zone;
         expect(formatJst("2026-11-25T12:34:56Z")).toBe("2026/11/25 21:34:56");
-        expect(clockText(Date.UTC(2026, 0, 4, 15, 5))).toBe("2026/01/05 (Mon) 00:05");
+        expect(clockText(Date.UTC(2026, 0, 4, 15, 5, 7), false)).toEqual({ date: "2026/01/05", time: "00:05", sec: "07" });
+        expect(clockText(-8_640_000_000_000_001, false)).toEqual({ date: "", time: "時刻不明", sec: "" });
+        expect([-62_167_251_600_000, -62_167_251_600_001, 253_402_268_399_999, 253_402_268_400_000].map((ms) => clockText(ms, false))).toEqual([{ date: "0000/01/01", time: "00:00", sec: "00" }, { date: "", time: "時刻不明", sec: "" }, { date: "9999/12/31", time: "23:59", sec: "59" }, { date: "", time: "時刻不明", sec: "" }]);
       }
     } finally { if (original == null) delete process.env.TZ; else process.env.TZ = original; }
   });

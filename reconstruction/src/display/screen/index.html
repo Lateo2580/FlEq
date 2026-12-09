@@ -40,6 +40,10 @@
   /* 緊急地震速報が 6 件の間は年月日が空になる。空の要素に flex の間が残ると時刻が中心から右へ寄る（P4-DS3-D-DATE-HIDE） */
   #clock-date:empty { display: none; }
   #clock-time { font-size: var(--clock-text-time); font-weight: 700; line-height: 1; }
+  /* 秒（DS-CLOCK、spec:826）: 時分の後ろに space-2 空けて 28px。太さ・色・行の高さは #clock-time から受け、字の下端は baseline で時分とそろう */
+  .fx-clock-sec { font-size: var(--clock-text-sec); margin-left: var(--space-s2); }
+  /* 数字の箱（DS-CSS-25）: 数字を 1 字ずつ幅 1ch の箱の中央に置き、数字の幅の違いで字の組が左右に動かない。コロンと「/」は箱の外 */
+  .fx-d { display: inline-block; width: 1ch; text-align: center; }
   /* 状態の札の置き場: 上端の中央。出すものがあるときだけ main.ts が置く（H01・H02）。字は根の大きさ */
   #status { position: absolute; left: var(--status-center-x); top: var(--status-top); transform: translateX(-50%); z-index: 3;
     padding: var(--space-s3); background: var(--c-surface); border: var(--card-border) solid var(--c-surface-edge);
@@ -50,7 +54,7 @@
 <div id="screen">
   <div id="cards-middle"></div>
   <div id="cards-top"></div>
-  <div id="clock"><span id="clock-date"></span><span id="clock-time"></span></div>
+  <div id="clock"><span id="clock-date"></span><span id="clock-time"><span id="clock-sec" class="fx-clock-sec"></span></span></div>
 </div>
 <script type="module" src="/display/main.js"></script>
 </body>

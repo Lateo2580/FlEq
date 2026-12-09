@@ -247,6 +247,7 @@ T04・T05 の smoke の手順（D-TEST-ADD の候補 2、D-C1-STALE）:
 | types.ts :12・:15・:25・:44・:51・:67・:72・:74・:77・:83 | p4-shell-types.json・002 の表 | ずれない（:81 の行の中） | 0 |
 | frame.test.ts :6・:17、screen-fixture.ts :6、smoke.mjs :24 | p4-shell-types.json | ずれない | 0 |
 | main.ts :197、time.ts :38、index.html :36・:39、smoke.mjs :208〜:224、frame.test.ts :91、layers.test.ts :28 ほか | 003 の表（checker は md を照らさない） | 字か番号が変わる。003 の表の冒頭のとおり 86e242ba の行の記録として読み、付け直さない | 0 |
+| smoke.mjs :211 | p4-persona-walk-tools3.json の AC01 の evidenceRefs（:258。check-contract が照らす） | ずれる（:57 の後・:108〜:134・:179 と :180 の間に行を足すので、字は変わらず番号が下がる）。実装の木の check-contract はこの 1 本だけ FAIL する見込みで、統合担当が配送で手で付け直す（reanchor-target.py は p3 の smoke.mjs に当たる）。発注前点検（2026-12-09、main 4ebc5cfb の木）で足した行 | 1 |
 | 計画 :114 | 001 の JSON :466・:546・:564、001 の表 :4・:471 | 本契約の起草で字が変わった（r5 で付け直し済み）。r6 で句を「時計の改訂 `P4-DISPLAY-SHELL-004`〔秒つき・曜日なし・6 件の箱 272px・数字を 1 字ずつ同じ幅の箱に置く形〕は 2026-12-05 に起草、2026-12-06 に改めた」に改めたので、統合担当がもう一度付け直す（統合担当の決め 2026-12-06 夜の 8）。配送の書き足しでもう一度 | 5 |
 
 - 実装で行がずれる形を選んだ場合は、p4-shell-types.json の該当の «» を統合担当が手で付け直す。reanchor-target.py は basename で引きを探すので、別の dir の time.ts・main.ts・index.html・smoke.mjs を引く p3 の契約の行に当たって止まる。
