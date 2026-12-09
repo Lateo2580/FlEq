@@ -204,19 +204,19 @@ describe("P4-DS-T09 host の配線", () => {
     expect(second.events[0].sequence).toBeGreaterThanOrEqual(urgent.sequence);
   }, 60_000);
 
-  // サーバーが書いた版と、response を壊した時を順に記録する（client に届く前。客が受けたかは listen の側で見る、P4-DCF-T01）
+  // サーバーが書いた版と、response を end で閉じた時を、書いた応答ごとに順に記録する（client に届く前。客が受けたかは listen の側で見る、P4-DCF-T01・P4-DCF2-T02）
   function recordServerWrites() {
-    const log: { kind: "write" | "destroy"; sequence: number; weather: string }[] = [];
-    const write = ServerResponse.prototype.write, destroy = ServerResponse.prototype.destroy;
+    const log: { kind: "write" | "end"; sequence: number; weather: string; response: ServerResponse }[] = [];
+    const write = ServerResponse.prototype.write, end = ServerResponse.prototype.end;
     vi.spyOn(ServerResponse.prototype, "write").mockImplementation(function (this: ServerResponse, ...args: Parameters<ServerResponse["write"]>) {
       const sequence = typeof args[0] === "string" ? /^event: snapshot\nid: (\d+)\n/.exec(args[0])?.[1] : undefined;
       const body = typeof args[0] === "string" ? /\ndata: (.*)\n\n$/s.exec(args[0])?.[1] : undefined;
-      if (sequence != null) log.push({ kind: "write", sequence: Number(sequence), weather: body == null ? "" : JSON.parse(body).current.weatherCurrent.contentRevision });
+      if (sequence != null) log.push({ kind: "write", sequence: Number(sequence), weather: body == null ? "" : JSON.parse(body).current.weatherCurrent.contentRevision, response: this });
       return write.apply(this, args);
     });
-    vi.spyOn(ServerResponse.prototype, "destroy").mockImplementation(function (this: ServerResponse, ...args: Parameters<ServerResponse["destroy"]>) {
-      log.push({ kind: "destroy", sequence: -1, weather: "" });
-      return destroy.apply(this, args);
+    vi.spyOn(ServerResponse.prototype, "end").mockImplementation(function (this: ServerResponse, ...args: Parameters<ServerResponse["end"]>) {
+      log.push({ kind: "end", sequence: -1, weather: "", response: this });
+      return end.apply(this, args);
     });
     return log;
   }
@@ -235,14 +235,14 @@ describe("P4-DS-T09 host の配線", () => {
       else if (how === "stop") await host.stop();
       else { failing.shutdown = true; await host.stop().catch(() => {}); failing.shutdown = false; }
       const written = log.findIndex((item) => item.kind === "write" && item.sequence >= held.sequence);
-      const destroyed = log.findIndex((item) => item.kind === "destroy");
+      const ended = log.findIndex((item) => item.kind === "end" && item.response === log[written]?.response);
       expect(written, how).toBeGreaterThanOrEqual(0);
-      expect(written, how).toBeLessThan(destroyed);
+      expect(written, how).toBeLessThan(ended);
       // 最後に書かれた版に、保留の中身（VPWS50 の気象の内容版）がある
-      const lastWritten = log.slice(0, destroyed).filter((item) => item.kind === "write").at(-1);
+      const lastWritten = log.slice(0, ended).filter((item) => item.kind === "write" && item.response === log[written]?.response).at(-1);
       expect(Number(lastWritten?.weather), how).toBeGreaterThanOrEqual(Number(held.weather));
       expect(Number(held.weather), how).toBeGreaterThan(0);
-      // 客が切断までに受けた最後の完全な snapshot が、destroy の前にサーバーが最後に書いた版（P4-DCF-AC01）
+      // 客が切断までに受けた最後の完全な snapshot が、その版を書いた応答と同じ応答の end の前にサーバーが最後に書いた版（P4-DCF-AC01・P4-DCF2-AC02）
       await until(wire.closed);
       expect(wire.events.at(-1)?.sequence, how).toBe(lastWritten?.sequence);
       vi.restoreAllMocks();

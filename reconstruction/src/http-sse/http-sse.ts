@@ -257,7 +257,7 @@ async function startDisplayServer(options: DisplayServerOptions) {
     heartbeat,
     async close() {
       clearInterval(interval); clearInterval(wireBeat); if (wireHoldTimer != null) clearTimeout(wireHoldTimer); wireHoldTimer = null;
-      for (const client of clients) client.response.destroy(); for (const client of wireClients) client.response.destroy();
+      for (const client of clients) client.response.destroy(); for (const client of wireClients) client.response.end();
       await new Promise<void>((resolve) => server.close(() => resolve()));
     },
     // P4-DW-AC01・P4-DC-AC04 (2): 新しい経路への公開。緊急の更新は待たずに公開し、通常の更新は保留（最後の 1 個、まだ直列化しない）を置き換えて最初の保留から 1,000ms で公開する（後の更新は期限を延ばさない、P4-DC-DLV-01）。
@@ -415,24 +415,30 @@ function serveWireDetail(detail: DetailPort, request: Pick<IncomingMessage, "url
     sendJson(response, DETAIL_STATUS[answer.kind === "ok" ? "ok" : answer.reason], text);
   });
 }
-// P4-DCF-AC02・AC03・DLV-01: 閉じる前の待ち。呼ばれた時に blocked の客だけを、drain の後に blocked でなくなるか切れるまで待つ（期限は 2,000ms と stopByMs の早い方）。
-// 客は切らない（切るのは close と遅い客の timer）。最後に setImmediate を 1 回待つのは、書いた直後の同じ同期の処理の destroy で詰まっていない客にも届かないため。
+// P4-DCF2-AC01・P4-DCF-AC03・DLV-01: 閉じる前の待ち。呼ばれた時に blocked の客と書き込みの途中の bytes がある客を、待ちの書き込みが終わる（write の callback）か切れるまで待つ（期限は 2,000ms と stopByMs の早い方）。
+// 客は切らない（切るのは close と遅い客の timer）。最後に setImmediate を 1 回待つのは、書いた直後の同じ同期の処理の close で詰まっていない客にも届かないため。
+// 待ちの書き込みの終わりは空の write の callback で見る。空の write の callback はそれより前の write の callback の後に来る（Node v26.12.1 の実測、Q-DCF2-EXPERIMENT。P4-DCF2-D-HOW）。
 const SETTLE_MS = 2_000;
 async function settleWireClients(clients: ReadonlySet<WireClient>, stopByMs = Infinity): Promise<void> {
-  const blocked = [...clients].filter((client) => client.blocked);
+  const waiting = [...clients].filter((client) => client.blocked || client.response.writableLength > 0);
   // 偽の時計は小数の遅れを切り捨てるので切り上げる（serveDetail の期限と同じ）。待つ客が無いか期限が過ぎていれば timer を張らない。
   const delay = Math.min(SETTLE_MS, Math.ceil(stopByMs - performance.now()));
-  if (blocked.length > 0 && delay > 0) await new Promise<void>((done) => {
-    let left = blocked.length;
+  if (waiting.length > 0 && delay > 0) await new Promise<void>((done) => {
+    let left = waiting.length;
     const detach: (() => void)[] = [];
-    const finish = () => { clearTimeout(timer); for (const off of detach) off(); done(); };
+    // left を 0 にして、待ちが終わった後（期限の後を含む）に来た callback・close を何もしないようにする（P4-DCF2-AC01 (4)）。
+    const finish = () => { left = 0; clearTimeout(timer); for (const off of detach) off(); done(); };
     const timer = setTimeout(finish, delay);
-    for (const client of blocked) {
+    for (const client of waiting) {
+      let ended = false;
       const off = () => { client.response.off("drain", drained).off("close", gone); };
-      const gone = () => { off(); if (--left === 0) finish(); };
+      // 1 つの客の待ちは、callback（error でも）か close の先の 1 回だけ終わる（P4-DCF2-AC01 (3)）。
+      const gone = () => { if (ended || left === 0) return; ended = true; off(); if (--left === 0) finish(); };
+      const written = () => { client.response.off("drain", drained); client.response.write("", gone); };
       // openWire の drain の処理より後に登録するので、ここでは待ちの書き込みが済んでいる。また false なら次の drain まで待つ。
-      const drained = () => { if (!client.blocked) gone(); };
-      client.response.on("drain", drained).on("close", gone);
+      const drained = () => { if (!client.blocked) written(); };
+      client.response.on("close", gone);
+      if (client.blocked) client.response.on("drain", drained); else written();
       detach.push(off);
     }
   });
