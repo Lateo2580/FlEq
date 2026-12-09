@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "910780e530dcacd5b5cc842e0f5b9d0513b6fad7",
-    "sha256": "2dc5cbae4fb2182db5a4bb6ac6b8329e3c826fd11b46b95ce4b04f844c3d6635",
+    "sha256": "36bf3594e068e91be5d60111f54a438a75dc097de182ece0d85cdcd436fca41c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -274,6 +274,13 @@
         "source": "起草の依頼の「行を足したら他の契約の «» がずれないか」",
         "closed": "表 §7.3。本契約の実装は p4-shell-types.json が引く行をずらさない形にした（time.ts:5 を行の中で置き換え、main.ts の :10・:36 の空行を使い、行を足すのは :191 より後と smoke.mjs の :24 より後と index.html だけ）。計画:114 に本契約の 1 句を書き足したので、001 の JSON :466・:546・:564 と 001 の表 :4・:471 の «3a21064ddf6ce258» を «129dd1e54830cec4» に付け直し、001 の JSON の sha256 を取り直した（起草の変更）。r6 で計画:114 の句を「〔秒つき・曜日なし・6 件の箱 272px・数字を 1 字ずつ同じ幅の箱に置く形〕は 2026-12-05 に起草、2026-12-06 に改めた」に改めたので、同じ 5 本の付け直しを統合担当が行う（表 §7.3）",
         "remaining": ""
+      },
+      {
+        "id": "Q-DS4-BASEOID",
+        "status": "closed",
+        "source": "統合担当の子（2026-12-09 09 時台、~/dev/fleq-sh4 の draft/shell004-base、main 4ebc5cfb）。数えた script は作業ツリーの未追跡の .review/ に置き、確かめた後に消した。前の点検は 2026-12-09 01:40 の main c4710254",
+        "closed": "(1) «»: 本契約の JSON 22 本と表 51 本（「:N «»」の略記を同じ行の前の file に結んだ数）を、今の木の行の中身から計算し直して全部合い、付け直しは 0 本。check-contract は rc 0・FAIL 0 (2) 分岐 21 本の status に「起草案」「裁定待ち」「未」は 0 本で、全部 ruling がある (3) c4710254..4ebc5cfb（29 commit・213 file）は screen/**・test/screen/**・docs・計画・types.ts・tsconfig・vitest.config に触れない。001・002・003・p4-shell-types.json は :4・:7 の digest の行の中だけ。本契約の meta.sequencesSha256 は main の sequences.json（e0ba675e…）と同じ。allowedPaths の行（time.ts:5・:44〜:48、main.ts:10・:36・:191〜:197・:228〜:232、frame.ts:9・:126、tokens.ts:11・:23・:24、index.html:36〜:42・:53、types.ts:81、smoke.mjs:54〜:57・:179〜:182・:219・:244〜:250、frame.test.ts:27・:152、layers.test.ts:26〜:28、screen-fixture.ts:17）は契約の字と合う (4) allowedPaths の file を引く他の契約・docs・sequences.json の «» を数えた: 実装でずれるのは p4-persona-walk-tools3.json の AC01 の evidenceRefs が引く smoke.mjs:211 の 1 本で、表 §7.3 に無かったので 1b057841 で足した。配送で付け直す見込みは計画 :114 の 5 本と合わせて 6 本。003 の表の 17 本は今の木で合わないが、003 の表の冒頭と表 §7.3 のとおり 86e242ba の行の記録として読む（付け直さない）。未配送で allowedPaths が重なる契約は無い（P4-NOTICE-TEXT-SOUND-001 は計画の N0 の行〔:143〕の中だけで :114 に触れない） (5) baseOid を 1b0578413a34b0573bbda9680dccb86f8fd3b698（(4) の字を当てた commit）にした",
+        "remaining": ""
       }
     ],
     "operationContract": {
@@ -285,7 +292,7 @@
     "contractId": "P4-DISPLAY-SHELL-004",
     "mode": "implementation",
     "objective": "S0（P4-DISPLAY-SHELL-001〜003）の時計の改訂。(1) 曜日を外す（作者の裁定 2026-12-05 17:25「時計の秒についてですが、曜日を外してください。」） (2) 秒を足す。形は秒の前にコロンを置かず、時分との間を 8px 空けて 28px の太字（例「2026/11/12 06:58 30」。作者の裁定 2026-12-05 19:00「確かめ1はB、2と3は推奨で進めてください。」の確かめ 1 の B。秒の大きさを時・分の半分にすることは作者の言葉 2026-12-05 17:1x「時計に秒表示（秒は時・分の半分の文字サイズ）を追加することは可能でしょうか？」（spec:826 の写し）。28px を 30px の決まりの例外にすることと 8px は統合担当の決め） (3) 時刻だけの時計（左の列が 3 枚で、かつ F が時計に重なる表示スケールの間、spec:815。本契約は表示スケール 100% だけで、今の S0 では緊急地震速報が 6 件のとき）の箱を (824, 960, 272, 80) にする（形は作者の裁定 2026-11-28 09:56「年月日をなくし、時刻表示だけにして下部中央に表示するようにしましょう。」、272px は統合担当の決め。spec:815） (4) 毎秒の書き換えは時計の字（年月日・時分・秒の数字の箱）だけにし、全体の描き直しは年月日か時分が変わった tick と snapshot・押下・ページの切替のときだけにする（統合担当の決め。計画:71 の R52） (5) 時計の字は clockText(epochMs, timeOnly) の { date, time, sec } で渡す（統合担当の決め） (6) 年月日・時分・秒の数字を 1 字ずつ同じ幅の箱 .fx-d（幅 1ch・字は中央）に置き、秒が変わっても日付が変わっても数字が横に動かない形にする。コロンと「/」と「時刻不明」は箱に入れない（字の幅を固定する B・形 1・年月日にも当てる、を選んだのは作者の裁定 2026-12-06 05:34「時計の文字移動については、Bでお願いします。」・06:17「問1は形1、問2は年月日も当てる形にしましょう。」。選ばれた案の中身「数字を 1 字ずつ同じ幅に置く」「年月日の数字にも当てる」は統合担当の字で、.fx-d・1ch・コロンと「/」を箱の外に置くことは DS の書き方〔spec:880・:926〕。「時刻不明」を箱に入れないのは統合担当の決め、spec:881） (7) 試験の側だけで、smoke の C1 に右の列が上がっている間の切り抜きの確かめを 1 つ足す（統合担当の決め P4-DS4-D-C1-STALE）。状態・事象の形は変えない。設計の表は reconstruction/contracts/p4-display-shell-004-tables.md",
-    "baseOid": "unassigned",
+    "baseOid": "1b0578413a34b0573bbda9680dccb86f8fd3b698",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
