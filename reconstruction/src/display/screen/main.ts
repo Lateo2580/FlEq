@@ -7,7 +7,7 @@ import { acceptSnapshot } from "./client.js";
 import { screenFrame, shellSync } from "./frame.js";
 import { reduceShell } from "./layout.js";
 import { COLORS, LAYOUT, TOKEN_CLASS } from "./tokens.js";
-
+import { clockText } from "./time.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
 const live = new Set<() => void>();
 function track(release: () => void): () => void {
@@ -33,7 +33,7 @@ const middleEl = requireElement("cards-middle");
 const clockEl = requireElement("clock");
 const clockDate = requireElement("clock-date");
 const clockTime = requireElement("clock-time");
-
+const clockSec = requireElement("clock-sec");
 // 起動の時に 1 回だけ、tokens.ts の値を CSS の変数へ入れる（P4-DS-AC01 (5)）
 function cssVariables(): void {
   const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -191,10 +191,10 @@ function render(): void {
   const next = screenFrame({ state: client, nowMs: now, page, innerPage, shell });
   clipMiddle(next.cover);
   drawCards(next.cards);
-  const { rect, text } = next.clock;
+  const { rect } = next.clock;
   clockEl.style.left = px(rect.x); clockEl.style.top = px(rect.y); clockEl.style.width = px(rect.w); clockEl.style.height = px(rect.h);
-  // 時計の字は frame の字を年月日と時分に分けて入れるだけ
-  clockDate.textContent = text.slice(0, -5); clockTime.textContent = text.slice(-5);
+  // 時計の字は frame の年月日・時分・秒を数字の箱へ入れるだけ
+  writeClock(next.clock);
   drawStatus(next.status);
   for (const item of next.diagnostics) {
     const key = `${item.reason}:${item.entry}:${item.returned}:${item.max}`;
@@ -225,9 +225,52 @@ function nextPaint(task: () => void): void {
   const drop = track(() => cancelAnimationFrame(id));
 }
 
-// 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）
-function armClock(): void {
-  const id = setTimeout(() => { drop(); requestFrame(); armClock(); }, 60_000 - (Date.now() % 60_000) + 20);
+// ---- 時計の数字の箱（P4-DS4-D-DIGIT-DOM）: 数字 1 字ごとに .fx-d の箱、数字でない字（「/」「:」「時刻不明」）は箱の外の text node ----
+const shapeOf = (text: string): string => text.replace(/[0-9]/g, "0");
+// 子のうち #clock-sec を除いた子の字を連ねた字（P4-DS4-D-TIME-COMPARE）。textContent は秒の字も含むので使わない
+const ownText = (el: HTMLElement): string => [...el.childNodes].filter((node) => node !== clockSec).map((node) => node.textContent ?? "").join("");
+
+// 形（数字を 0 に置き換えた字）が今の DOM と同じなら字の違う箱の text node だけを書き、違えば子を作り直す。textContent に書くと中の箱と秒の span が消える
+function writeDigits(el: HTMLElement, text: string): void {
+  const parts = text.match(/[0-9]|[^0-9]+/g) ?? [];
+  if (shapeOf(ownText(el)) === shapeOf(text)) {
+    const nodes = [...el.childNodes].filter((node) => node !== clockSec);
+    parts.forEach((part, i) => { const digit = nodes[i]?.firstChild; if (digit instanceof Text && digit.data !== part) digit.data = part; });
+    return;
+  }
+  const made = parts.map((part): Node => {
+    if (!/[0-9]/.test(part)) return document.createTextNode(part);
+    const box = document.createElement("span");
+    box.className = "fx-d";
+    box.append(part);
+    return box;
+  });
+  el.replaceChildren(...made, ...(clockSec.parentNode === el ? [clockSec] : []));
+}
+
+// 年月日が空なら #clock-date の子を全部外して :empty を効かせる（D-DATE-EMPTY）。「時刻不明」の間は秒の span を外す（P4-DS4-AC02 (1)）
+function writeClock(clock: ReturnType<typeof clockText>): void {
+  writeDigits(clockDate, clock.date);
+  const withSec = clock.sec !== "";
+  if (withSec !== (clockSec.parentNode === clockTime)) clockTime.replaceChildren(...(withSec ? [clockSec] : []));
+  writeDigits(clockTime, clock.time);
+  writeDigits(clockSec, clock.sec);
+}
+
+// 時計の tick（P4-DS4-AC03）: 秒の境目の 20ms 後に 1 本。字は毎回 Date.now() から作り、前の tick の字を覚えない。
+// 年月日か時分が今の DOM と違えば 3 つを書いて全体を描き直し、同じなら字の違う箱だけを書く。時刻だけの形かは frame.ts の clockRect が選んだ幅で読む。
+// 余りは 0〜999 にそろえる（JS の % は負の数で負の余りを返し、1970 年より前で秒の境目を 1 つ飛ばす）
+function armClock(now: number): void {
+  const id = setTimeout(() => {
+    drop();
+    const at = Date.now();
+    armClock(at);
+    if (frame == null) return;
+    const clock = clockText(at, frame.clock.rect.w === LAYOUT.clock.sixW);
+    const changed = clock.date !== clockDate.textContent || clock.time !== ownText(clockTime);
+    writeClock(clock);
+    if (changed) requestFrame();
+  }, 1000 - (((now % 1000) + 1000) % 1000) + 20);
   const drop = track(() => clearTimeout(id));
 }
 
@@ -260,7 +303,7 @@ function boot(): void {
     shell = reduceShell(shell, shellSync(client, Date.now()));
     requestFrame();
   });
-  armClock();
+  armClock(Date.now());
   requestFrame();
 }
 

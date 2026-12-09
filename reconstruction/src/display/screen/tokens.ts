@@ -8,7 +8,7 @@ const LAYOUT = {
   gap: 17,
   left: { x: 40, w: 540, top: 40, usable: 903 },
   right: { x: 1340, w: 540, top: 40, h: 1000 },
-  clock: { w: 540, h: 80, x: 40, y: 960, sixX: 853, sixW: 214 },
+  clock: { w: 540, h: 80, x: 40, y: 960, sixX: 824, sixW: 272 },
   status: { centerX: 960, top: 40 },
   // ページの表示の行（右の列はこの 2 つの和をそのカードの高さに数える。表 §4.4 の c）
   pageMarkRow: 37.5,
@@ -20,8 +20,8 @@ const LAYOUT = {
   eew: { one: { h: 1000 }, two: { h: 492, gap: 16 }, small: { h: 322, tops: [40, 379, 718] } },
   card: { border: 2, radius: 4, text: 30, headText: 40, divider: 2 },
   // DS の間の値（DS-SIZE-10〜12）。行の左右の内側 s5、見出しの行の間 s4、行の区切りの下の内側 s3、状態の札の内側 s3
-  space: { s3: 12, s4: 16, s5: 24 },
-  clockText: { date: 30, time: 56, gap: 18, padTop: 6 },
+  space: { s2: 8, s3: 12, s4: 16, s5: 24 },
+  clockText: { date: 30, time: 56, sec: 28, gap: 18, padTop: 6 },
 } as const;
 
 const COLORS = {

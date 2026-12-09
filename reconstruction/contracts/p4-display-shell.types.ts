@@ -78,7 +78,7 @@ export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number;
 // DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は札の字の並び（unsupported の札、詳細が failed の札の順。AC10 (3)）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
 export type ShellFrame = Readonly<{
   shell: ShellState;
-  clock: Readonly<{ rect: ShellRect; text: string }>; status: readonly string[];
+  clock: Readonly<{ rect: ShellRect; date: string; time: string; sec: string }>; status: readonly string[];
   // eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで）。時計の件数は eew.length（clockRect の入力）。
   cards: readonly ShellDrawCard[]; cover: readonly ShellRect[]; pageCount: Readonly<Record<ShellColumn, number>>; innerPageCount: Readonly<Partial<Record<string, number>>>; eew: readonly string[];
   map: readonly ShellMapPaint[]; marks: readonly ShellMapMark[];

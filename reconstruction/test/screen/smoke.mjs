@@ -55,6 +55,19 @@ patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale, 
 patch(/const page = \{ left: 0, right: 0 \};/, "const page = window.__page = { left: 0, right: 0 };");
 patch(/const MARK_KEEP = 64;/, "const MARK_KEEP = 2;"); // 追い出しを少ない版で起こす
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();");
+// P4-DS4-T03 の計器（写しの module だけ、製品は変えない）: render() の入口の数と、計算・描画の関数の入口の数
+patch(/function render\(\) \{/, "function render() { window.__renders = (window.__renders ?? 0) + 1;");
+const tally = (name) => (head) => `${head} window.__calls = window.__calls ?? {}; window.__calls.${name} = (window.__calls.${name} ?? 0) + 1;`;
+for (const name of ["clipMiddle", "drawCards", "drawStatus"]) patch(new RegExp(`function ${name}\\([^)]*\\) \\{`), tally(name));
+for (const [file, names] of [["frame.js", ["screenFrame", "shellSync"]], ["layout.js", ["reduceShell"]]]) {
+  let source = readFileSync(join(modules, file), "utf8");
+  for (const name of names) {
+    const pattern = new RegExp(`function ${name}\\([^)]*\\) \\{`);
+    if (!pattern.test(source)) throw new Error(`${file} に ${pattern} が無い（smoke の差し替え）`);
+    source = source.replace(pattern, tally(name));
+  }
+  writeFileSync(join(modules, file), source);
+}
 writeFileSync(mainPath, main);
 
 // ---- snapshot（外形だけの v3。client が確かめるのは外形で、カードは試験用の登録が smokeTexts・smokeSlots から作る）----
@@ -112,8 +125,14 @@ async function run() {
     EventTarget.prototype.addEventListener = function (type, handler, ...rest) { key(this, type, handler); return add.call(this, type, handler, ...rest); };
     EventTarget.prototype.removeEventListener = function (type, handler, ...rest) { live.get(this)?.get(type)?.delete(handler); return remove.call(this, type, handler, ...rest); };
     const st = window.setTimeout, ct = window.clearTimeout;
-    window.setTimeout = (fn, ms, ...a) => { const id = st(() => { timers.delete(id); fn(...a); }, ms); timers.add(id); return id; };
-    window.clearTimeout = (id) => { timers.delete(id); ct(id); };
+    // P4-DS4-T03: 最後に張った timer の待ちと、それを今すぐ実行する関数（元の clearTimeout で外し、timers から消して callback を呼ぶ）
+    window.setTimeout = (fn, ms, ...a) => { const id = st(() => { timers.delete(id); fn(...a); }, ms); timers.add(id);
+      window.__lastTimeout = { ms, run: () => { if (!timers.has(id)) return; ct(id); timers.delete(id); fn(...a); } }; return id; };
+    // 生きていない（発火済みか外し済みの）id を外す呼びを数える（P4-DS4-AC03 (1)）
+    window.__staleClears = 0;
+    window.clearTimeout = (id) => { if (!timers.has(id)) window.__staleClears++; timers.delete(id); ct(id); };
+    // window.__now が数ならその値を返す（P4-DS4-T03 の固定の時刻）
+    const realNow = Date.now; Date.now = () => (typeof window.__now === "number" ? window.__now : realNow.call(Date));
     const raf = window.requestAnimationFrame, caf = window.cancelAnimationFrame;
     window.requestAnimationFrame = (fn) => { const id = raf((t) => { frames.delete(id); fn(t); }); frames.add(id); return id; };
     window.cancelAnimationFrame = (id) => { frames.delete(id); caf(id); };
@@ -177,9 +196,96 @@ async function run() {
   await sleep(200);
   const after = await evaluate(`window.__count()`);
   check("T10-b 再接続 5 回とページの切替 20 回の後の数が同じ", ["listeners", "timers", "sources"].every((name) => after[name] === baseline[name]), JSON.stringify({ baseline, after }));
-  // (c) 分の変わり目を 1 回起こして、時計の字が変わること
-  const clockBefore = await evaluate(`document.getElementById("clock-time").textContent`);
-  check("T10-c 分の変わり目で時計の字が変わる", await until(`document.getElementById("clock-time").textContent !== ${JSON.stringify(clockBefore)}`, 65000), clockBefore);
+  // P4-DS4-T03: 時計の字の読み（時分は #clock-time の子のうち #clock-sec を除いた子の字）と、数えの決まり
+  // （予約された rAF が残っていない時に、字と render() の入口の数を同じ evaluate で取る。2 秒まで待つ）
+  const clockRead = `(() => { const t = document.getElementById("clock-time"), s = document.getElementById("clock-sec");
+    return { date: document.getElementById("clock-date").textContent, time: [...t.childNodes].filter((n) => n !== s).map((n) => n.textContent).join(""),
+      sec: t.contains(s) ? s.textContent : "", renders: window.__renders ?? 0, timers: window.__count().timers }; })()`;
+  const settle = async (extra = "true") => {
+    for (const end = Date.now() + 2000; ;) {
+      const got = await evaluate(`window.__count().frames === 0 && (${extra}) ? ${clockRead} : null`);
+      if (got != null || Date.now() >= end) return got;
+      await sleep(50);
+    }
+  };
+  // 時計の年月日（withDate が偽なら見ない）・時分が実時間の字と一致し、秒が 2 桁
+  const realClock = (withDate) => `(() => { const c = ${clockRead}, j = new Date(Date.now() + 32400000), p = (v, w = 2) => String(v).padStart(w, "0");
+    return (!${withDate} || c.date === p(j.getUTCFullYear(), 4) + "/" + p(j.getUTCMonth() + 1) + "/" + p(j.getUTCDate())) && c.time === p(j.getUTCHours()) + ":" + p(j.getUTCMinutes()) && /^\\d{2}$/.test(c.sec); })()`;
+  // __now を置いて（null なら消して）最後に張った timer を今すぐ実行し、張り直した待ちと実行した直後（rAF の前）の字を返す
+  const fire = (ms) => evaluate(`(() => { ${ms == null ? "delete window.__now" : `window.__now = ${ms}`}; window.__lastTimeout.run(); return { wait: window.__lastTimeout.ms, now: ${clockRead} }; })()`);
+  const JST = (y, mo, d, h, mi, s, ms) => Date.UTC(y, mo - 1, d, h, mi, s, ms) - 32_400_000;
+  const BOX = `((n) => n.nodeType === 1 && n.tagName === "SPAN" && n.className === "fx-d" && n.childNodes.length === 1 && n.firstChild.nodeType === 3 && /^\\d$/.test(n.firstChild.data))`;
+  // #clock-time の子は箱 2 つ・「:」・箱 2 つ・#clock-sec（中に箱 2 つ）、#clock-date の子は箱 4 つ・「/」・箱 2 つ・「/」・箱 2 つ（P4-DS4-AC02 (1)）
+  const TIME_SHAPE = `(() => { const k = [...document.getElementById("clock-time").childNodes], s = document.getElementById("clock-sec");
+    return k.length === 6 && [0, 1, 3, 4].every((i) => ${BOX}(k[i])) && k[2].nodeType === 3 && k[2].data === ":" && k[5] === s && s.className === "fx-clock-sec" && s.childNodes.length === 2 && [...s.childNodes].every(${BOX}); })()`;
+  const DATE_SHAPE = `(() => { const k = [...document.getElementById("clock-date").childNodes];
+    return k.length === 10 && [0, 1, 2, 3, 5, 6, 8, 9].every((i) => ${BOX}(k[i])) && [4, 7].every((i) => k[i].nodeType === 3 && k[i].data === "/"); })()`;
+
+  // P4-DS4-T03 (ii) 実時間: 分の境目にかからない 3.5 秒のあいだ、秒は替わり、時分と render() の入口の数は替わらない
+  const inMinute = await until(`Date.now() % 60000 >= 1000 && Date.now() % 60000 < 50000`, 15000);
+  const liveStart = await settle();
+  const seen = [];
+  for (let i = 0; i < 35; i++) { seen.push(await evaluate(clockRead)); await sleep(100); }
+  const liveEnd = await settle();
+  const secs = new Set(seen.map((c) => c.sec)), mins = new Set(seen.map((c) => c.time));
+  check("P4-DS4-T03 (ii) 実時間で秒が替わり、時分と描き直しの数は替わらない", inMinute && liveStart != null && liveEnd != null && secs.size >= 3 && mins.size === 1 && liveEnd.renders - liveStart.renders === 0 && liveEnd.timers === 1,
+    JSON.stringify({ inMinute, secs: [...secs], mins: [...mins], liveStart, liveEnd }));
+
+  // P4-DS4-T03 (iii) 固定の時刻（JST）。各段は __now を置いて最後の timer を今すぐ実行し、数えの決まりで段の終わり（次の段の始め）を取る
+  const begin = await settle();
+  const a = await fire(JST(2026, 12, 5, 6, 58, 29, 780));
+  const aEnd = await settle();
+  const shapes = await evaluate(`${DATE_SHAPE} && ${TIME_SHAPE}`);
+  check("P4-DS4-T03 (a) 固定の時刻の字、張り直しの待ち 240ms、数字の箱と「/」「:」の形", aEnd != null && aEnd.date === "2026/12/05" && aEnd.time === "06:58" && aEnd.sec === "29" && a.wait === 240 && aEnd.timers === 1 && shapes,
+    JSON.stringify({ begin, a, aEnd, shapes }));
+  const steps = [];
+  let last = aEnd;
+  // 段の終わりを取り、前の段の終わりからの render() の入口の数の増分を記録する
+  const step = async (name, ms) => { const fired = await fire(ms); const end = await settle(); steps.push({ name, fired, end, renders: end == null || last == null ? null : end.renders - last.renders }); last = end; };
+  // (b) callback を 3 秒あまり遅らせた形: 秒の箱の text node だけが書かれ、計算と描画の関数を呼ばない
+  await evaluate(`(() => { window.__mutations = []; window.__observer = new MutationObserver((list) => { window.__mutations.push(...list); });
+    window.__observer.observe(document.getElementById("screen"), { subtree: true, childList: true, attributes: true, characterData: true }); window.__callsAt = { ...(window.__calls ?? {}) }; return true; })()`);
+  await step("b", JST(2026, 12, 5, 6, 58, 33, 50));
+  const observed = await evaluate(`(() => { window.__mutations.push(...window.__observer.takeRecords()); window.__observer.disconnect();
+    const inSec = (m) => m.type === "characterData" && m.target.parentNode?.className === "fx-d" && m.target.parentNode.parentNode?.id === "clock-sec";
+    const names = ["screenFrame", "shellSync", "reduceShell", "clipMiddle", "drawCards", "drawStatus"];
+    return { all: window.__mutations.length, sec: window.__mutations.filter(inSec).length, calls: names.map((n) => (window.__calls?.[n] ?? 0) - (window.__callsAt[n] ?? 0)) }; })()`);
+  await step("c", JST(2026, 12, 5, 7, 58, 33, 50));
+  await step("d", JST(2026, 12, 6, 7, 58, 40, 0));
+  await step("e-1", JST(2026, 12, 6, 23, 59, 59, 900));
+  await step("e-2", JST(2026, 12, 7, 0, 0, 0, 20));
+  // (e2) 数字の「1」が入れ替わる段。tick は evaluate で実行し、矩形の読みだけを probe に分ける
+  const rects = [];
+  for (const [name, ms] of [["e2-1", JST(2026, 9, 30, 23, 59, 59, 900)], ["e2-2", JST(2026, 10, 1, 0, 0, 0, 20)], ["e2-3", JST(2026, 10, 1, 0, 1, 0, 20)]]) {
+    await step(name, ms);
+    rects.push(await probe(`(() => { const t = document.getElementById("clock-time"); return { width: document.getElementById("clock-date").getBoundingClientRect().width, left: t.querySelector(".fx-d").getBoundingClientRect().left, clock: ${clockRead} }; })()`));
+  }
+  // (e3) 「時刻不明」（年 10000）から戻る段
+  await step("e3-1", 253_402_268_400_000);
+  const unknownDom = await evaluate(`document.getElementById("clock-date").childNodes.length === 0 && (() => { const k = document.getElementById("clock-time").childNodes; return k.length === 1 && k[0].nodeType === 3 && k[0].data === "時刻不明"; })()`);
+  await step("e3-2", JST(2026, 12, 7, 0, 0, 30, 20));
+  // (e4) 1970 年より前
+  await step("e4", -1500);
+  // (f) 実時間へ戻す（分の境目の描き直しと重なりうるので増分は見ない）
+  const back = await fire(null);
+  const fEnd = await settle(realClock(true));
+  const byName = Object.fromEntries(steps.map((item) => [item.name, item]));
+  const shown = (item, date, time, sec) => item?.end != null && item.end.date === date && item.end.time === time && item.end.sec === sec;
+  const now = (item, date, time, sec) => item?.fired.now.date === date && item.fired.now.time === time && item.fired.now.sec === sec;
+  const fixedOk = steps.every((item) => item.end?.timers === 1) && fEnd != null
+    && shown(byName.b, "2026/12/05", "06:58", "33") && byName.b.renders === 0 && observed.all === 2 && observed.sec === 2 && observed.calls.every((n) => n === 0)
+    && byName.c.end?.time === "07:58" && byName.c.renders === 1 && byName.d.end?.date === "2026/12/06" && byName.d.renders === 1
+    && now(byName["e-2"], "2026/12/07", "00:00", "00")
+    && ["e2-1", "e2-2", "e2-3"].every((name) => byName[name].renders === 1)
+    && [["2026/09/30", "23:59", "59"], ["2026/10/01", "00:00", "00"], ["2026/10/01", "00:01", "00"]].every(([date, time, sec], i) => rects[i].clock.date === date && rects[i].clock.time === time && rects[i].clock.sec === sec)
+    && Math.max(...rects.map((r) => r.width)) - Math.min(...rects.map((r) => r.width)) < 0.5 && Math.max(...rects.map((r) => r.left)) - Math.min(...rects.map((r) => r.left)) < 0.5
+    && unknownDom && byName["e3-1"].renders === 1 && now(byName["e3-2"], "2026/12/07", "00:00", "30") && byName["e3-2"].renders === 1
+    && byName.e4.fired.wait === 520;
+  check("P4-DS4-T03 (b)〜(f) 固定の時刻の tick: 同じ分は秒の箱だけ、年月日か時分が変われば 1 回描き直す", fixedOk, JSON.stringify({ steps, observed, rects, unknownDom, back, fEnd }));
+
+  // (c) 分の変わり目を 1 回起こして、時分の字が変わり、全体を 1 回描き直すこと（P4-DS4-T03 (iv)。秒は毎秒変わるので時分の字を見る）
+  const minuteStart = await settle();
+  check("T10-c 分の変わり目で時分の字が変わり、全体を 1 回描き直す", minuteStart != null && await until(`(() => { const c = ${clockRead}; return c.time !== ${JSON.stringify(minuteStart?.time)} && c.renders - ${minuteStart?.renders} === 1 && window.__count().frames === 0; })()`, 65000), JSON.stringify(minuteStart));
   const finalCount = await evaluate(`window.__count()`);
   check("T10-c layout を読む API の呼びが 0", finalCount.layoutCalls === 0, `layoutCalls=${finalCount.layoutCalls}`);
 
@@ -203,7 +309,7 @@ async function run() {
   await until(`document.querySelectorAll(".card .row").length === 3`);
   check("T10-c5 行がカードをはみ出さず隙間も無い", await probe(`(() => { const c = document.querySelector(".card").getBoundingClientRect(), rows = [...document.querySelectorAll(".card .row")].map((r) => r.getBoundingClientRect());
     return Math.abs(rows[0].top - c.top) < 0.5 && Math.abs(rows.at(-1).bottom - c.bottom) < 0.5; })()`), "row top/bottom = card");
-  check("T10-c5 時計の字の大きさと上の内側", await probe(`(() => { const s = (id) => getComputedStyle(document.getElementById(id)); return s("clock-date").fontSize === "30px" && s("clock-time").fontSize === "56px" && s("clock").paddingTop === "6px"; })()`), "30/56/6");
+  check("T10-c5 時計の字の大きさと上の内側", await probe(`(() => { const s = (id) => getComputedStyle(document.getElementById(id)); return s("clock-date").fontSize === "30px" && s("clock-time").fontSize === "56px" && s("clock").paddingTop === "6px" && s("clock-sec").fontSize === "28px" && s("clock-sec").marginLeft === "8px"; })()`), "30/56/6・秒 28・間 8");
 
   // C1: 中間の層のカードは cover の中に描かない。slot のカード 3 枚（右の列）と右の列のカード 1 枚。間 362〜379 の点には中間の層のカードが見え、押すと右の列が上がる（P4-DS3-AC01 (1)）
   server.publishWire(snapshot(40, ["一", "二", "三", "四", "五"], 3), true); // 高さ 590（40〜630）で間 362〜379 にかかる
@@ -217,6 +323,7 @@ async function run() {
   check("T10-c1 間を押すと右の列が上がる", await until(`document.querySelectorAll("#cards-top .card").length !== 3`, 3000), "raised");
   check("T10-c1 上げたカードの親は最上層", (await evaluate(parentOf("見出し"))) === "cards-top", "#cards-top");
   check("T10-c1 下がった緊急地震速報のカードの親は中間の層", (await evaluate(parentOf("緊急 0"))) === "cards-middle", "#cards-middle");
+  check("T10-c1 右の列が上がっている間、下がった緊急地震速報のカードが押す点に見える", await evaluate(`document.elementsFromPoint(1830, 100).some((node) => node.closest("#cards-middle .card")?.textContent.startsWith("緊急 0"))`), "elementsFromPoint (1830, 100)");
   await click(1830, 100);
   check("T10-c1 下がったカードを押すと戻る", await until(`(${parentOf("見出し")}) === "cards-middle" && (${parentOf("緊急 0")}) === "cards-top"`, 3000), "戻した後の親");
   check("T10-c1 戻した後の間に中間の層のカードがまたある", await evaluate(`document.elementsFromPoint(1500, 370).some((node) => node.closest("#cards-middle .card")) && !document.elementsFromPoint(1500, 200).some((node) => node.closest("#cards-middle .card"))`), "elementsFromPoint (1500, 370)・(1500, 200)");
@@ -241,13 +348,20 @@ async function run() {
   check("T04 字 1 個 a\\u0002\\u0001b と字 2 個 a・b で描いた span が替わる", JSON.stringify(one) === JSON.stringify(["a\u0002\u0001b"]) && JSON.stringify(two) === JSON.stringify(["a", "b"]), JSON.stringify({ one, two }));
   check("T04 束の token は表の値だけ、表に無い物は class なし", await evaluate(`(() => { const [ink, bogus] = ${groupCard}.querySelectorAll(".row:nth-child(2) > span"); return ink.className === "t-ink" && bogus.className === ""; })()`), "group class");
   check("T04 カードの token は表の値だけ、表に無い物は class なし", await evaluate(`${groupCard}.className === "card t-ink" && [...document.querySelectorAll(".card")].find((c) => c.textContent.startsWith("札"))?.className === "card"`), "card class");
-  // P4-DS3-T02: 緊急地震速報 6 件の時計は下の中央 (853, 960, 214, 80) に時と分だけ、年月日の要素は表示しない。45 で 0 件へ戻し、(f) が 853 を読まないようにする
+  // P4-DS3-T02: 緊急地震速報 6 件の時計は下の中央 (824, 960, 272, 80) に時分と秒だけ、年月日の要素は表示しない。45 で 0 件へ戻し、(f) が 824 を読まないようにする
   server.publishWire(snapshot(44, ["一"], 6), true);
   check("P4-DS3-T02 6 件の版が描かれる", await until(`performance.getEntriesByName("fleq:s0:painted:smoke:44", "mark").length === 1`), "painted smoke:44");
-  check("P4-DS3-T02 6 件の時計は下の中央に時と分だけ", await probe(`(() => { const c = document.getElementById("clock"), d = document.getElementById("clock-date"), t = document.getElementById("clock-time");
+  // P4-DS4-T04: 6 件の時計を 2 つの時刻で読む（時分の先頭の箱の左端と #clock-time の幅。読みは probe）。読んだ後に実時間へ戻す
+  const sixAt = async (ms) => { await fire(ms); await settle(); return probe(`(() => { const t = document.getElementById("clock-time"); return { left: t.querySelector(".fx-d").getBoundingClientRect().left, width: t.getBoundingClientRect().width, clock: ${clockRead} }; })()`); };
+  const sixLate = await sixAt(JST(2026, 12, 6, 23, 59, 59, 500)), sixEarly = await sixAt(JST(2026, 12, 6, 11, 11, 11, 500));
+  await fire(null);
+  await settle(realClock(false));
+  const sixOk = sixLate.clock.time === "23:59" && sixLate.clock.sec === "59" && sixEarly.clock.time === "11:11" && sixEarly.clock.sec === "11"
+    && Math.abs(sixLate.left - sixEarly.left) < 0.5 && sixLate.width <= 268 && sixEarly.width <= 268;
+  check("P4-DS3-T02 6 件の時計は下の中央に時分と秒だけ、時刻によらず時分の先頭の左端が同じ", sixOk && await probe(`(() => { const c = document.getElementById("clock"), d = document.getElementById("clock-date"), t = document.getElementById("clock-time");
     const r = t.getBoundingClientRect();
-    return c.style.left === "853px" && c.style.top === "960px" && c.style.width === "214px" && c.style.height === "80px" && /^\\d{2}:\\d{2}$/.test(t.textContent)
-      && d.textContent === "" && getComputedStyle(d).display === "none" && Math.abs(r.left + r.width / 2 - 960) < 1; })()`), "clock (853, 960, 214, 80)");
+    return c.style.left === "824px" && c.style.top === "960px" && c.style.width === "272px" && c.style.height === "80px" && ${TIME_SHAPE} && /^\\d{2}:\\d{2}$/.test(${clockRead}.time) && /^\\d{2}$/.test(${clockRead}.sec) && d.childNodes.length === 0
+      && d.textContent === "" && getComputedStyle(d).display === "none" && Math.abs(r.left + r.width / 2 - 960) < 1; })()`), `clock (824, 960, 272, 80) ${JSON.stringify({ sixLate, sixEarly })}`);
   server.publishWire(snapshot(45, ["一"]), true);
   check("P4-DS3-T02 0 件へ戻ると時計は左 40 で年月日つき", await until(`performance.getEntriesByName("fleq:s0:painted:smoke:45", "mark").length === 1 && document.getElementById("clock").style.left === "40px"
     && document.getElementById("clock-date").textContent !== "" && getComputedStyle(document.getElementById("clock-date")).display !== "none"`), "clock (40, 960)");
@@ -263,6 +377,10 @@ async function run() {
   await sleep(100);
   const press = await evaluate(`window.__press ?? null`);
   check("T10-f 押した点が 1920×1080 の座標へ戻る", press != null && Math.abs(press.x - 960) < 1 && Math.abs(press.y - 540) < 1, JSON.stringify(press));
+  // P4-DS4-T03 (v): pagehide の teardown で timer が 0。tick が発火した自分の登録を外してから張り直すので、生きていない id を外す呼びが無い
+  await evaluate(`window.__staleClears = 0; window.dispatchEvent(new Event("pagehide")); true`);
+  const torn = await evaluate(`({ timers: window.__count().timers, stale: window.__staleClears })`);
+  check("P4-DS4-T03 (v) pagehide の後の timer が 0、発火済みの登録が残らない", torn.timers === 0 && torn.stale === 0, JSON.stringify(torn));
 }
 
 try {

@@ -6,7 +6,7 @@ import type {
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, eewSlots, paginateColumn, placeLayers } from "./layout.js";
-import { clockText, formatJstTime } from "./time.js";
+import { clockText } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 
 const EEW_LIMIT = 6;
@@ -123,7 +123,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const status = [...(state.unsupported ? [STATUS_UNSUPPORTED] : []), ...(state.detail?.status === "failed" ? [STATUS_DETAIL_FAILED] : [])];
   return {
-    shell, clock: { rect: clockRect(eew.length), text: eew.length >= EEW_LIMIT ? formatJstTime(nowMs, "minute") : clockText(nowMs) }, status,
+    shell, clock: { rect: clockRect(eew.length), ...clockText(nowMs, eew.length >= EEW_LIMIT) }, status,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
     pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id),
