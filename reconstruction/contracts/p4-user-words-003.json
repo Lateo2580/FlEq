@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "18cb28322e1e207ae9bad8a85d368a4df3139279692cc000618ef1f8abd6e0ff",
+    "sha256": "3291e0c135be57e6b21e5d8e0ea25ceec43d94732491939aa2ca17cdc5a6cdb1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -144,8 +144,8 @@
           "reconstruction/src/terminal/tips-data.ts:13 «1a25fa22893ad3c8»",
           "reconstruction/src/terminal/tips-data.ts:23 «9a7a6ae0b24a2c79»",
           "reconstruction/src/terminal/tips-data.ts:27 «68d4ae00827bc837»",
-          "reconstruction/src/cli/repl.ts:44 «6aa945dc30b9993e»",
-          "reconstruction/src/cli/repl.ts:55 «18b95f7855841d66»",
+          "reconstruction/src/cli/repl.ts:44 «301b5bebc6caf224»",
+          "reconstruction/src/cli/repl.ts:55 «4ced9fb1a35abc1e»",
           "reconstruction/src/cli/repl.ts:239 «6ccc3d427a205a17»",
           "reconstruction/src/cli/repl.ts:240 «457f77decc26b4f0»",
           "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
@@ -159,7 +159,7 @@
         "evidenceRefs": [
           "reconstruction/src/cli/repl.ts:246 «27007a89662183be»",
           "reconstruction/src/cli/repl.ts:247 «186d72b9ac328388»",
-          "reconstruction/src/cli/repl.ts:55 «18b95f7855841d66»",
+          "reconstruction/src/cli/repl.ts:55 «4ced9fb1a35abc1e»",
           "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
           "reconstruction/contracts/p4-user-words.json:75 «ac03071192557467»"
         ]
