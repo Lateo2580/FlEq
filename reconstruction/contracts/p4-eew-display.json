@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "00672859c1a07f635b3886e3d610edb6007d484f07ece82998e74767be9d0762",
+    "sha256": "42f3eb99ba957e671abc633818a6367cb22ab3126f5a289012dc72d993fb3cf4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -1295,7 +1295,7 @@
         "blocks": [
           "発注 1b の仮定震源要素の報の区域の札（spec:336 の DS-EEW-06）"
         ],
-        "resolveBy": "発注 1b の起草の前（作者の答え待ち。spec:449 の DS-OPEN-35）",
+        "resolveBy": "作者の答え 2026-12-10 朝:「判断事項については推奨で進めて」〔統合担当の読み: 判断カードの推奨 A、区分コード 09・19 で値の札を出す区域を見分ける〕。残り（09・19 に厳密に限るか末尾 9 を採るか、コードの無い区域の出し方）は発注 1b の起草の前に、気象庁のコード表と corpus から決め、見た目に関わる分は作者に見せる（spec:449 の DS-OPEN-35）",
         "requiredEvidence": [
           "DS-OPEN-35 の作者の字: 仮定震源要素の報で値の札を出す区域を、区域の Category/Kind/Code で見分けてよいか。見分けるなら、09・19 に厳密に限るか、今の wire の ks が 9 の区域（末尾が 9 の 2 桁）を採るか。Kind/Code の無い区域（ks が null）の札をどう出すか",
           "今の wire の確かめ: spec:336 の DS-EEW-06 は「Condition が『ＰＬＵＭ法で推定』の区域だけ札」だが、wire は Condition を arrived か unknown にしか変えない（display-wire.ts:91）ので、カードの区域の行（rows・top の cd は null・arrived・unknown、mini には cd も ks も無い。display-wire.ts:179・:205）では元の Condition を見分けられない。区域詳細では、元の Condition と Kind/Code が残るので読める（owner-runtime.ts:1025 が area.intensity と reportAreas をそのまま返す）。Kind/Code の下 1 桁は ks で送る（display-wire.ts:85〜:88・:180、読むのは eew.ts:825 の Category/Kind/Code）。1a の wire は変えない",
