@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4a09aea96ea9381a59b94bae2e1b74b70b79fb49",
-    "sha256": "c169b391284d333469564d6e7e5e98e42385f1ed6f2f3af76e96df319b23f315",
+    "sha256": "adb7076f11feab40db8beb4cb830d9e1222a40ced9f0a624f170fdd2bbb6eecf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -56,7 +56,7 @@
     "contractId": "P4-USER-WORDS-004",
     "mode": "implementation",
     "objective": "判断カード「端末に出る字を直すか（P4-USER-WORDS-001 のヘルツの総合レビュー）」の問い 1 の作者裁定 A（2026-12-08 07:51、ご主人「どちらもAでお願いします。」、カード :13）を当てる。偽の dmdata（npm run watch が手元に立てる、dmdata.jp の代わりの受信の相手。cli.ts が FLEQ_WS_URL を受けた起動）に繋いでいるときだけ、REPL の status の見出しの行を「  偽の dmdata（npm run watch）との接続:」にする。本物の dmdata.jp に繋ぐ起動の字（「  dmdata.jp との接続:」）と、ほかの行（状態・socketId・繋ぎ直しの試行・ミュート）は今のまま。A の字と直し方（カード :58・:60・:66）はリーベの起草の推奨で、作者はそれを選んだ（Q-UW4-SOURCE）。場面（カード :28〜:43）: 12 月 8 日 07:00 に作者が npm run watch を起こし、起動の行に「偽の dmdata（npm run watch）から受信を始めました。…」（cli.ts:371）と出る。07:01 に REPL で status を打つと、本物の dmdata.jp のときと同じ「  dmdata.jp との接続:」が出る。2026-11-03 に起動の行で直した「dmdata に繋がった」という読み違い（P3-REPLAY-WATCH-002 の Q-RW2-AUTHOR-POLISH）が、status の見出しにだけ残っている。直し方は P4-UW4-D-PASS（統合担当の決め A: REPL の起動の引数に任意の欄を 1 つ足し、cli.ts が :371 と同じ条件で渡す）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 足す仕組みは欄 1 つと関数の引数 1 つ。試験は T01（受入条件）・T02（契約の境界）の 2 本",
-    "baseOid": "unassigned",
+    "baseOid": "ba14cd506612d8f516a2401fa42906d9d201699d",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
