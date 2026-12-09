@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "631afef3d4157b790c70f0fe13da71a5c02271084dc6cb487eeb3c335f6b1b0a",
+    "sha256": "cd04c2e26f2a6660bac444a7c66c4d4f1ea54738fcca2a1d6e9626a6127e9849",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -217,7 +217,7 @@
       "製品のコード（reconstruction/src）の変更。行の関数が製品の画面と違う行を返して見えても X0 では直さず、その描画の契約（S0・E0・C0・T0・C1・C2）へ報告する。行の字が見えるかを frame の値に持たせる直し（Q-PWT3-VISIBLE-ROWS の候補 B）は採らなかった（作者裁定 2026-12-08 11:00で A）",
       "帳簿の行き先 A・B・C・D・F・G の 50 件（製品の処理・作者の受け入れ・契約どおり・入力どおり・既にバックログ・P4 の新規）。U-Q の通知の『M不明』、洪水予報の既定、通知の量は P4 の製品の契約（N0 ほか）",
       "AC09 の容量の結果の合否: 発注 4 の取り直しで pass の 3 欄が 0 でなければ止めて報告し、本契約では直さない。歩かない筋書き（W2・N3）と R1 の取り直し",
-      "端末の出力の歩き（CLI のロールプレイ）: 計画 §6.4 のとおり P4 の契約に入れない",
+      "端末の出力の歩き（CLI のロールプレイ）: P4 で行うが本契約の外（計画 §6.4、作者裁定 P3-FG-D-PERSONA-TERMINAL=A）。起草する契約は未定",
       "配置・色・字の大きさ・視線の動き: P5 の本物の画面の歩き直し（p3plan:596）",
       "dmdata からの新しい取得",
       "新しい画面に依らない道具の直し（通知の選び方・試行 2 の data・合成の報）: P4-PERSONA-WALK-TOOLS-002"
