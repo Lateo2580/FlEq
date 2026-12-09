@@ -234,8 +234,8 @@ function commandsLines(query: string | null, values: Readonly<Record<string, str
   return lines;
 }
 
-function statusLines(status: HostStatus, mute: string | null): string[] {
-  const lines = ["", "  dmdata.jp との接続:", `  状態: ${status.connection === "connected" ? "接続中" : "切断"}`];
+function statusLines(status: HostStatus, mute: string | null, fakeDmdata: boolean): string[] {
+  const lines = ["", fakeDmdata ? "  偽の dmdata（npm run watch）との接続:" : "  dmdata.jp との接続:", `  状態: ${status.connection === "connected" ? "接続中" : "切断"}`];
   if (status.socketId != null) lines.push(`  socketId: ${status.socketId}`);
   if (status.failedAttempts > 0) lines.push(`  繋ぎ直しの試行: #${status.failedAttempts}`);
   lines.push(`  ${mute ?? "ミュート: なし"}`, ""); // P3-CLI-D-O3-STATUS
@@ -270,7 +270,7 @@ function muteStartLine(settings: Readonly<NotificationSettings>, clock: () => Cl
 }
 
 type ReplOptions = Readonly<{
-  host: HostCommandPort;
+  host: HostCommandPort; fakeDmdata?: boolean; // P4-UW4-AC01: 接続先が偽の dmdata かは host から分からないので、cli.ts が起動の行と同じ条件で渡す。無ければ本物の dmdata.jp
   // 門と同じ object。REPL はここを書き換え、門は次の試行から読む（AC13 (4)）。
   settings: NotificationSettings;
   // 起動の前に読んだ設定ファイルの mute（終わりを過ぎていたら起動の後に欄を消す、AC15 (1)）。
@@ -369,7 +369,7 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
     switch (parsed.kind) {
       case "help": helpLines(parsed.topic, parsed.sub, currentValues()).forEach(out); return;
       case "commands": commandsLines(parsed.query, currentValues()).forEach(out); return;
-      case "status": statusLines(host.status(), muteNow()).forEach(out); return;
+      case "status": statusLines(host.status(), muteNow(), options.fakeDmdata === true).forEach(out); return;
       case "config": {
         // AC14 (4): 読むだけで、移行も書き込みも起こさない。
         const read = await rereadSettings(); if (closed) return; // P3-RC-D-CONFIG=A: 閉じた後に読み終えた一覧は出さない

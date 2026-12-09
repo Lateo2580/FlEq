@@ -676,3 +676,30 @@ it("P3-CSTOP-T03: 終了の要求は起動の GET /contract と host に渡し�
   const replay: Record<string, unknown> = mocks.startP2Host.mock.calls[0][0];
   expect(["stopRequest" in replay, replay.wsUrl]).toEqual([false, "ws://127.0.0.1:1/"]);
 });
+
+// P4-USER-WORDS-004: 偽の dmdata（FLEQ_WS_URL）に繋いだ起動だけ、status の見出しを分ける（作者裁定 A、2026-12-08）。2 本の違いは FLEQ_WS_URL だけ。
+describe("P4-USER-WORDS-004 偽の dmdata の起動の status の見出し", () => {
+  // P4-UW4-T01 acceptance (P4-UW4-AC01 (1))
+  it("P4-UW4-T01: FLEQ_WS_URL を受けた起動では status の見出しが偽の dmdata の字になる", async () => {
+    vi.stubEnv("FLEQ_WS_URL", "ws://127.0.0.1:1/");
+    writeAt(join(tmp, "fleq-next"), { apiKey: "k0", appName: "fleq-new-test", classifications: ["eew.forecast"] });
+    const { result } = await startCli();
+    for (const line of ["status", "quit"]) mocks.readline!.line(line);
+    expect(await result).toBe(0);
+    expect(mocks.startP2Host.mock.calls[0][0]).toEqual(expect.objectContaining({ wsUrl: "ws://127.0.0.1:1/", origin: "replay" }));
+    expect(stdout).toContain("\n  偽の dmdata（npm run watch）との接続:\n  状態: 接続中\n  ミュート: なし\n\n");
+    expect(stdout).not.toContain("dmdata.jp との接続");
+  });
+
+  // P4-UW4-T02 contractBoundary (P4-UW4-AC01 (1)・AC02 (2)): 空の字は FLEQ_WS_URL が無いのと同じで、本物の dmdata.jp の見出しのまま。
+  it("P4-UW4-T02: FLEQ_WS_URL が空の字の起動では status の見出しは dmdata.jp の字のまま", async () => {
+    vi.stubEnv("FLEQ_WS_URL", "");
+    writeAt(join(tmp, "fleq-next"), { apiKey: "k0", appName: "fleq-new-test", classifications: ["eew.forecast"] });
+    const { result } = await startCli();
+    for (const line of ["status", "quit"]) mocks.readline!.line(line);
+    expect(await result).toBe(0);
+    expect("wsUrl" in mocks.startP2Host.mock.calls[0][0]).toBe(false);
+    expect(stdout).toContain("\n  dmdata.jp との接続:\n  状態: 接続中\n  ミュート: なし\n\n");
+    expect(stdout).not.toContain("偽の dmdata");
+  });
+});
