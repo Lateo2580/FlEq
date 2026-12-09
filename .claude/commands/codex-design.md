@@ -47,7 +47,7 @@ Codex には**賛同者ではなく批判者**として振る舞わせる。設�
 
 ### 3. 深掘り対話
 
-`codex exec resume --last -o <tmpfile> -- "<prompt>"` で以下を追加で問う（resume は `-s`・`-m`・`-c` を受けない。Codex スキルの「呼び出しの基本形」）:
+`codex exec resume <ステップ 2 の session id> -m <Astra の slug> -c model_reasoning_effort=high -c sandbox_mode=read-only -o <tmpfile> -- "<prompt>"` で以下を追加で問う（resume は開始時の model・sandbox を引き継がず `~/.codex/config.toml` の既定で動くので、毎回付ける。resume に `-s` は無い。codex-cli 0.170.0 で 2026-12-09 に確かめた）:
 
 - ステップ2の回答で最も深刻だと判断したリスクについて、具体的な緩和策を提案させる
 - 対案が現案より優れている点を、コード例を交えて説明させる
