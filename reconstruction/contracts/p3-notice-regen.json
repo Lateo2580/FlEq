@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dd76d3a0fbb3497c5adcb7afb6444cfd736c9a66",
-    "sha256": "9ce12c9f5f9df3587ff9eb1127fce232a797f3ee1e97ce0e77fa1f765cdf6248",
+    "sha256": "833d04987bd19506dbb571926fe4bbd79121ded4136d24b522046faf97f33798",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -50,7 +50,7 @@
         "provisional": "A",
         "status": "確定（統合担当の決め、起草 2026-12-09）",
         "ruling": "起草で A（統合担当、2026-12-09。起草の依頼の『この契約の配送はこの直しの後になる見込み』に合わせた）",
-        "reason": "2 つの契約は同じ行（notice-mark.ts:46・:47、tsunami-unit.ts:722）を変える。P3-UNIT-T-OVER-NOTICE-001 は failureNoticeId の末尾に任意の観測の subject を足す（reconstruction/contracts/p3-unit-t-over-notice.json:242 «b6dd6c2bd5cc8dd0»）。A なら id の並びは [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject（観測の拒否だけ）] になり、その契約の『要素の数が違うので観測の拒否の id は予報の拒否の id と一致しない』は 6 と 5 で保たれる。拒否の時刻だけでは同じ ms に処理した観測と予報の拒否が分かれないので、その契約の 5 つ目（観測の subject）は本契約の後も要る。本契約の配送の commit が main の P3-UNIT-T-OVER-NOTICE-001 に当てるのは «» の付け直しだけ（check-contract が求める）で、本文は変えない（本文を main で変えると作業 clone の写しとぶつかる。本文の直しはその契約の起草のし直し、Q-NRG-OVER）。main の写しと作業 clone の写しは 26 行違う（2026-12-09 の git diff --stat）"
+        "reason": "2 つの契約は同じ行（notice-mark.ts:46・:47、tsunami-unit.ts:722）を変える。P3-UNIT-T-OVER-NOTICE-001 は failureNoticeId の末尾に任意の観測の subject を足す（reconstruction/contracts/p3-unit-t-over-notice.json:244 «08a75fdf677981de»）。A なら id の並びは [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject（観測の拒否だけ）] になり、その契約の『要素の数が違うので観測の拒否の id は予報の拒否の id と一致しない』は 6 と 5 で保たれる。拒否の時刻だけでは同じ ms に処理した観測と予報の拒否が分かれないので、その契約の 5 つ目（観測の subject）は本契約の後も要る。本契約の配送の commit が main の P3-UNIT-T-OVER-NOTICE-001 に当てるのは «» の付け直しだけ（check-contract が求める）で、本文は変えない（本文を main で変えると作業 clone の写しとぶつかる。本文の直しはその契約の起草のし直し、Q-NRG-OVER）。main の写しと作業 clone の写しは 26 行違う（2026-12-09 の git diff --stat）"
       },
       {
         "id": "P3-NRG-D-TEST",
@@ -285,7 +285,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-notice-ledger.json:431 «3ea8e738b6d66e0c»",
           "reconstruction/contracts/p3-currency-coverage.json:593 «16e326e68e505720»",
-          "reconstruction/contracts/p3-unit-t-over-notice.json:242 «b6dd6c2bd5cc8dd0»",
+          "reconstruction/contracts/p3-unit-t-over-notice.json:244 «08a75fdf677981de»",
           "reconstruction/test/execution-split/owner-harness.ts:322 «05f31a94a07389dc»"
         ]
       }
