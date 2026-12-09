@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "52949d1a7609ec82d4e5565a3c972b5ecb2d6ec9",
-    "sha256": "83f4d6b9177888cca7c4744ab667a5552b789f20b6ce24fe334240c7c968b895",
+    "sha256": "74fee8f7c707b3ac84b8a5239f6a7452d21f52554088b5fc19b5b05d6a2cedd1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "604907803b3a88a8c7abca5cc2cb48a2f7990e256ba962551cb033f8c9a975a3",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -172,7 +172,7 @@
         "id": "Q-UBN-BASELINE",
         "status": "closed",
         "source": "起草の子が 52949d1a の作業ツリー（~/dev/fleq-ubnc、draft/ub-noncancel）で、本契約を足す前に走らせた（2026-12-08 22 時台、node は既定の版）",
-        "closed": "check-manifest rc 0、check-sequences rc 0、check-contract rc 1（PASS 200、FAIL 2: P3-RAIN-RECOVERY-CANCEL-001 と P4-UB-SNOW-BRANCH-002 の briefing-unit.ts:486 «6502c2b9a4974dd4»。P4-UB-VPOA50-CANCEL-001 の実装 52949d1a が :486 の字を変えたもので、その契約の AC06 (1) で配送のときに付け直す）。本契約を足した後の値は commit の報告に書く",
+        "closed": "check-manifest rc 0、check-sequences rc 0、check-contract rc 1（PASS 200、FAIL 2: P3-RAIN-RECOVERY-CANCEL-001 と P4-UB-SNOW-BRANCH-002 の briefing-unit.ts:486 の «»〔当時の hash 6502c2b9a4974dd4。配送の付け直しの道具がこの字を引用として拾わないよう、2026-12-09 の発注前点検で書き方だけ改めた〕。P4-UB-VPOA50-CANCEL-001 の実装 52949d1a が :486 の字を変えたもので、その契約の AC06 (1) で配送のときに付け直す）。本契約を足した後の値は commit の報告に書く",
         "remaining": ""
       },
       {
@@ -180,6 +180,20 @@
         "status": "closed",
         "source": "作者の言葉 2026-12-09 06:58（AskUserQuestion の 6 問の選択肢の字）〔作〕D-SOUND「鳴らさない (Recommended)」、D-RETAIN「発表から 2 時間 (Recommended)」、D-OVERWRITE「出す (Recommended)」、D-LATE「含める」、D-PENDING「数える (Recommended)」、D-PAST「何もしない (Recommended)」。判断カード 2026-12-08-UB-VPOA50-取消以外で消えたとき.md〔repo 外〕の「裁定」の節（:52〜:61）に統合担当〔親〕が記録。問いは同じカードの :21〜:45",
         "closed": "r2 の unresolvedQuestions の Q-UBN-AUTHOR（作者の分岐 5 件と、統合担当の決めの D-PENDING）を閉じた。5 問は推奨の A、D-LATE だけ推奨と逆の B。r3 で D-LATE=B の形を objective・AC01 (5)・AC03 (4)・AC04 (10)・AC05・AC06 (3)(5)・AC07 (2)・T06・RES-01・artifactRequirements に通し、outOfScope の遅着の項を外した。選択肢を A・B に当てた読みと、B の例外の範囲は統合担当の読み（P4-UBN-D-LATE の ruling）。r2 の requiredEvidence の「D-LATE=B を採ったときは…改めた版」は r3。D-RETAIN=B・D-PAST=B は採られなかったので、allowedPaths・persistedFields は r2 のまま",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBN-RECHECK",
+        "status": "closed",
+        "source": "作者の言葉 2026-12-09（AskUserQuestion の答えの字「出し直さない (Recommended)」。P4-UBN-D-RECHECK の ruling と commit 2f15f1b5〔08:21〕に記録）",
+        "closed": "P4-UBN-D-RECHECK=A（判定し直さない）で確定。発注前点検（2026-12-09、main fcdf1bdb の上の木）で unresolvedQuestions から移した。閉じる前の owner は user、blocks は P4-UBN-AC02・P4-UBN-AC03。閉じる前の resolveBy の字: 「裁定済み（2026-12-09、作者が AskUserQuestion で「出し直さない (Recommended)」と答えた＝A）。残りは判断カード〔repo 外〕への統合担当の記録の行を requiredEvidence に写すだけ。経緯: 発注前点検の前に、作者の分岐 P4-UBN-D-RECHECK（r4 で足し、r5 で A・B の範囲を直した。D-PAST=A で見送った VPOA50 を、aliasOf で届く対応報の記録が 1 つも残らない外れ方でも、時計が直った後に判定し直すか。B の対象は取消以外の外れ方で D-PAST により見送った VPOA50 だけで、対応報の取消の残存と復元の aliased は見直さない）を作者に聞いた。A（判定し直さない）で確定」。requiredEvidence の 2 つ目（B を採るときの改めた版）は A なので要らない",
+        "remaining": "requiredEvidence の 1 つ目のうち、判断カード〔repo 外〕に統合担当が記録した行の番号は写していない（点検の子は repo の外を開けない）。統合担当が写す"
+      },
+      {
+        "id": "Q-UBN-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の子の発注前点検（2026-12-09、~/dev/fleq-ubnc の draft/ub-noncancel に main fcdf1bdb を merge した木 0e4baba4、node は既定の版）。数えた script は作業ツリーの未追跡の .review/ に置き、確かめた後に消した",
+        "closed": "(1) 載せ直し: draft/ub-noncancel 2f15f1b5（r6 と D-RECHECK の裁定）に main fcdf1bdb（P4-UB-VPOA50-CANCEL-001 の配送の改訂、P4-UB-EVICT-ORDER-001 の実装 f14f5a8f と配送の改訂、P4-DISPLAY-CAPACITY-002）を merge した。衝突は無かった。52949d1a..fcdf1bdb で briefing-unit.ts は evictOne の :200・:202〜:204・:206〜:207・:211〜:212 の行の中の書き換えだけで、927 行のまま。snow-branch.test.ts は :289 のコメントの字だけで 306 行のまま。briefing-unit.test.ts は :893 の後に 79 行足された（本契約の引く :279〜:781 は動いていない）。meta.sequencesSha256 を main の sequences.json（e0ba675e…）にそろえた (2) «»: 本契約の 46 本のうち 41 本は引いた行の中身から計算し直して一致した。正式な 4 本（p4-ub-vpoa50-cancel.json:188・:421、p3-briefing-unit.json:403、p3-expiry-form.json:590）は、CANCEL と EVICT の配送が同じ行の末尾に字を足したもので、行の番号は同じ。引く意味（:188 の outOfScope の最初の項の (1)、:421 の残存 (1) の (a)(b)〔EVICT の書き足しは (c)〕、:403 の P3-C12-EVICT-AFTER の (c)、:590 の UBV の書き足し〔AC06 (4) が前提にする字〕）が残ることを開いて確かめ、今の行の hash に付け直した。Q-UBN-BASELINE の記録の中の briefing-unit.ts:486 の hash（52949d1a の時点ですでに古い）は、配送の付け直しの道具が引用として拾わない書き方に改めた (3) «» の無い行の参照: p3-briefing-unit.json の :139・:380・:396・:403・:447・:1034・:1214、p4-ub-vpoa50-cancel.json の :188・:238・:243・:245・:246・:421、p3-expiry-form.json の :495・:590、p4-ub-snow-branch-002.json:510、p3-terminal-rain-evict.json:183 はどれも行の中の書き足しで、行の番号は動いていない。p4-ub-snow-branch-002.json:510 の (2)② と、AC06 (2) が書き足す場所の p4-ub-vpoa50-cancel.json:238 の「本契約の後は「最後の」対応報が見えなくなった後にも同じ形になる」は残っている。AC06 (3) の書き足しの場所に、CANCEL の配送が足した括弧の後と書き足した。AC06 (7) の EVICT-ORDER の行の番号を main の版（:234・:277）に直した (4) 後の裁定・配送で前提は変わらない: EVICT-ORDER は evictOne の順だけを変え、順を動かすのは見えている active の対応報のある aliased だけ（key の reduce）。本契約の outOfScope の最初の項と残存 (1) の、保留の印の付いた対応報が記憶の段で押し出される列は今も残る。Q-UBE-PRECHECK (4) が本契約の点検に残した D-LATE=B との照らし合わせ: 本契約 r6 の遅着の道は :421〜:431 で、:430 の return で押し出し（:437〜:438）より前に返る（今の木の briefing-unit.ts で確かめた）。本契約が遅着の道に足すのは解放で、押し出しを足さない（AC05 (1)・allowedPaths）ので、EVICT-ORDER の押し出しの順は変わらない (5) decisionBranches は 8 本とも確定（作者 7 本は AskUserQuestion の答えの字を持つ、統合担当 1 本）。「起草案」「裁定待ち」「未」の status は 0 本 (6) 配送で付け直す本数: briefing-unit.ts の :422 より後を引く他の契約の正式な «» は 70 本（AC05 (2)、:430 の 1 本を含む）。ほかに本文の «» が 2 本あり、どちらも briefing-unit.ts:486 の古い hash 6502c2b9a4974dd4（p4-ub-evict-order.json:103 の記録と、p4-ub-vpoa50-cancel.json:38 の経緯）で、今の木の briefing-unit.ts のどの行とも合わない。reanchor-target.py が 0 行一致で止まる形なので、配送で道具を回す前に統合担当がこの 2 つの書き方を改める。二段目は本契約の AC06 の p3-terminal-rain-evict.json:203 の 1 本だけ（一段目で字の変わる 72 行を引く «» は、ほかに 0 本）。p3-briefing-unit.json の :380・:319・:25 を引く sequences.json の «» は 26・4・2 本（二段目 0 本）、p4-ub-vpoa50-cancel.json の :188・:421 を引く p4-ub-evict-order.json の :277・:234 の 2 本（二段目 0 本）。本契約の «» は、行が動く briefing-unit.ts の分と、AC06 で字の変わる行を引く分を配送の時に付け直す",
         "remaining": ""
       }
     ],
@@ -306,7 +320,7 @@
           "reconstruction/src/units/briefing/briefing-unit.ts:94 «670d5da67e8cfcfd»",
           "reconstruction/src/units/briefing/briefing-unit.ts:684 «cfe1fc61670da81a»",
           "reconstruction/contracts/p3-expiry-form.json:470 «9eaf7466225a3a83»",
-          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:421 «d40af6de0f2b1933»"
+          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:421 «54d236e1fa2c54be»"
         ]
       },
       {
@@ -338,12 +352,12 @@
           "reconstruction/test/briefing-unit/briefing-unit.test.ts:726 «b38d93c25d5c0e58»",
           "reconstruction/test/briefing-unit/briefing-unit.test.ts:781 «10737a05877668e7»",
           "reconstruction/contracts/p3-briefing-unit.json:229 «0465e0e507083b7c»",
-          "reconstruction/contracts/p3-briefing-unit.json:403 «a035cf42d33fff2b»"
+          "reconstruction/contracts/p3-briefing-unit.json:403 «b92da2a6bc032957»"
         ]
       },
       {
         "id": "P4-UBN-AC05",
-        "requirement": "行と «» の決まり: (1) briefing-unit.ts は行を足してよい（P4-UB-VPOA50-CANCEL-001 の AC05 と違い、collect と receiveCandidate に判定を足すので、行の中の書き換えでは足りない。receiveCandidate の中は、置換・上書きの道と、D-LATE=B の遅着の道〔:421〜:431〕の 2 か所）。足してよいのは allowedPaths の範囲 (2) 他の契約の «» が引く行の字は変えない（行の番号が動くのは配送で付け直す）。起草の時点（52949d1a）で briefing-unit.ts の :460 より後の行を引く正式な evidenceRefs の «» は、本契約を除く契約に 51 本（:461〜:916。UBV の実装で割れた :486 の 2 本を含む。docs と sequences.json には 0 本。r0 の 52 本は p4-ub-vpoa50-cancel.json:38 の経緯の本文の :486 を数えていた。check-contract が «» を確かめるのは evidenceRefs・contractTypeRef・testMapping の referenceIds で、本文の字は確かめない）。本契約の «» も同じく付け直す。D-LATE=B で遅着の道にも行を足すので、足した行より後の行を引く «» も動く（:422〜:460 を引く正式な «» は本契約を除く契約に 13 本: p3-terminal-rain-evict.json 6・p4-ub-snow-branch-002.json 3・p3-rain-recovery-cancel.json・p3-recovery-digest-live.json・p4-ub-snow-branch.json・p4-ub-vpoa50-cancel.json 各 1。r3 で 4885b70c の木を数えた値）。例外: 遅着の道の return の行（:430。P3-TERMINAL-RAIN-EVICT-001 の P3-TRE-AC01 が «» で引く）は、解放した VPOA50 の変化と state を返すために字を変えてよい。変えたら成果物に書き、統合担当が配送で P3-TRE-AC01 の本文（遅着で自分の記録が accepted の subjects に無い）が今も正しいかを読んでから付け直す。:417（vanished の outcome の行、同じく P3-TRE-AC01 が引く）・:421・:422 の字は変えない (3) 足す行は、trim の後に既存の «» の引く行と同じ字にしない（同じ字の行が 2 つになると check-contract が「must match only line N」で FAIL する。:478・:487〜:489 の写しを置かない。解放の組み立てを共有するなら、足す関数の中で別の字で書く） (4) 計算量は P4-UBN-RES-01 (5) コメントは「なぜ」と ID（P4-UBN-D-…、作者裁定 Q-UBV-NONCANCEL）だけ（AGENTS.md）。遅着の道の前のコメント（:418〜:420 の「他の subject へ作用しない」。«» で引かれていない）には、aliased の VPOA50 の解放だけが例外であること（P4-UBN-D-LATE=B）を書き足す (6) snow-branch.test.ts は末尾に describe を 1 つ足すだけ。check-contract の FAIL は、配送の前の付け直しを待つもの（行が動いた «» と、UBV の :486 の 2 本）を列挙して報告する",
+        "requirement": "行と «» の決まり: (1) briefing-unit.ts は行を足してよい（P4-UB-VPOA50-CANCEL-001 の AC05 と違い、collect と receiveCandidate に判定を足すので、行の中の書き換えでは足りない。receiveCandidate の中は、置換・上書きの道と、D-LATE=B の遅着の道〔:421〜:431〕の 2 か所）。足してよいのは allowedPaths の範囲 (2) 他の契約の «» が引く行の字は変えない（行の番号が動くのは配送で付け直す）。起草の時点（52949d1a）で briefing-unit.ts の :460 より後の行を引く正式な evidenceRefs の «» は、本契約を除く契約に 51 本（:461〜:916。UBV の実装で割れた :486 の 2 本を含む。docs と sequences.json には 0 本。r0 の 52 本は p4-ub-vpoa50-cancel.json:38 の経緯の本文の :486 を数えていた。check-contract が «» を確かめるのは evidenceRefs・contractTypeRef・testMapping の referenceIds で、本文の字は確かめない）。本契約の «» も同じく付け直す。D-LATE=B で遅着の道にも行を足すので、足した行より後の行を引く «» も動く（:422〜:460 を引く正式な «» は本契約を除く契約に 13 本: p3-terminal-rain-evict.json 6・p4-ub-snow-branch-002.json 3・p3-rain-recovery-cancel.json・p3-recovery-digest-live.json・p4-ub-snow-branch.json・p4-ub-vpoa50-cancel.json 各 1。r3 で 4885b70c の木を数えた値。発注前点検〔main fcdf1bdb の上の木〕で数え直すと、:460 より後は 55 本〔:486 の 2 本は UBV の配送で付け直し済み〕、:422〜:460 は 15 本で、差はどちらも P4-UB-EVICT-ORDER-001 の «»〔:460 より後 4 本・:422〜:460 2 本〕。足した行より後を引く正式な «» は本契約を除き 70 本）。例外: 遅着の道の return の行（:430。P3-TERMINAL-RAIN-EVICT-001 の P3-TRE-AC01 が «» で引く）は、解放した VPOA50 の変化と state を返すために字を変えてよい。変えたら成果物に書き、統合担当が配送で P3-TRE-AC01 の本文（遅着で自分の記録が accepted の subjects に無い）が今も正しいかを読んでから付け直す。:417（vanished の outcome の行、同じく P3-TRE-AC01 が引く）・:421・:422 の字は変えない (3) 足す行は、trim の後に既存の «» の引く行と同じ字にしない（同じ字の行が 2 つになると check-contract が「must match only line N」で FAIL する。:478・:487〜:489 の写しを置かない。解放の組み立てを共有するなら、足す関数の中で別の字で書く） (4) 計算量は P4-UBN-RES-01 (5) コメントは「なぜ」と ID（P4-UBN-D-…、作者裁定 Q-UBV-NONCANCEL）だけ（AGENTS.md）。遅着の道の前のコメント（:418〜:420 の「他の subject へ作用しない」。«» で引かれていない）には、aliased の VPOA50 の解放だけが例外であること（P4-UBN-D-LATE=B）を書き足す (6) snow-branch.test.ts は末尾に describe を 1 つ足すだけ。check-contract の FAIL は、配送の前の付け直しを待つもの（行が動いた «» と、UBV の :486 の 2 本）を列挙して報告する",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:489 «1320300bdc07ca6c»",
           "reconstruction/src/units/briefing/briefing-unit.ts:593 «c0411496ab2032eb»",
@@ -352,11 +366,11 @@
       },
       {
         "id": "P4-UBN-AC06",
-        "requirement": "他の契約の文と «»（実装はしない。統合担当が配送の commit で当てる。改めた契約の meta.sha256 を取り直す）: (1) 実装で行が動いた briefing-unit.ts の «» を、reanchor-target.py で行の中身から付け直す（本契約を含む。数は配送の時に列挙する）。二段目（r4、ヘルツの r3 のレビューの P2）: «» の中の hash は引いた行の字に入るので、付け直した行を引く «» も割れる。briefing-unit.ts:430 を引く p3-terminal-rain-evict.json:203 を付け直すと、その行を引く本契約の AC06 の «»（p3-terminal-rain-evict.json:203）も付け直す。(3) の原文の改訂で字が変わる p3-briefing-unit.json の :25・:220・:319 を引く本契約の «»（AC03・AC06。本契約を除く契約の正式な «» は 0 本、r4 で数えた値）も同じく付け直す (2) reconstruction/contracts/p4-ub-vpoa50-cancel.json: outOfScope の最初の項（:188）の (1) の後、AC04 (3)（:238）の「本契約の後は「最後の」対応報が見えなくなった後にも同じ形になる」の後、artifactRequirements の残存 (1)（:421）の (a)(b) の頭に「（2026-12-xx に P4-UB-VPOA50-NONCANCEL-001 で直した）」を足す。D-OVERWRITE=B なら (b) の上書きの分は残る、と書く。(c) は改めない (3) reconstruction/contracts/p3-briefing-unit.json: :380（I-U-B の currentSemantics の (3)）・:1034（P3-C12-AC04）・:1214（P3-C12-AC16 の (3)）の対応報の取消での解放の字の後に「（対応報が取消以外〔表示の期限・置換・上書き・取消以外の遅着の採用〕で全部見えなくなったときも released にする。ただしその時点で VPOA50 自身の表示の期限〔元報＋2 時間〕が過ぎていれば aliased のまま。P4-UB-VPOA50-NONCANCEL-001）」を足す（「ただし」の文は作者裁定 D-PAST=A の形）。:319（notification の silent）の「対応報の取消でのreleased」の後に「、対応報が取消以外で見えなくなったときのreleased（P4-UB-VPOA50-NONCANCEL-001）」を足し（D-SOUND=A）、同じ行の「前の見える記録を消してpendingを撤回するだけ」の後に「。取消以外の遅着で消した記録が aliased の VPOA50 の最後の見えている対応報なら、その VPOA50 の無音の released を含む（P4-UBN-D-LATE=B）」を足す。LATE-INVERSION=A の例外（D-LATE=B、作者裁定 2026-12-09 06:58）を、:220（P3-C12-LATE-INVERSION の A）の「同じreduceで消える記録は他のsubjectへ作用しない（…aliasを起こさない）」の後、:25（P3-C12-TTL の lateRule）の「他のsubjectへ作用しない」の後、:380（I-U-B の currentSemantics の (5)）の「同じreduceで消える記録は他のsubjectへ作用しない」の後に書き足す: 「（例外: 取消以外の遅着で、消える前の記録が aliased の VPOA50 の最後の見えている対応報なら、その VPOA50 を無音で released にする。ただしその時点で VPOA50 自身の表示の期限〔元報＋2 時間〕が過ぎていれば aliased のまま。作者裁定 P4-UBN-D-LATE=B〔2026-12-09〕、P4-UB-VPOA50-NONCANCEL-001）」。:224（LATE-INVERSION の ruling）と :1228（P3-C12-AC17）の字は改めない（AC17 の「新しい版が発生を含む報でも、他のsubjectの予測は区域を除かれない」は B でも成り立つ）。:380 は sequences.json が «» で 26 本、:319 は 4 本、:25 は 2 本引くので、行の中身から付け直し、sequences.json 自身の meta.sha256 → 全契約の meta.sequencesSha256 → 各契約の meta.sha256 の順で取り直す（r4、ヘルツの r3 のレビューの P2。P4-UB-VPOA50-CANCEL-001 の AC06 (8) と同じ束で配送するなら、付け直しは 1 回で済む）。:220 を «» で引くのは本契約の AC03 だけ（r3 で数えた値）で、これも付け直す。:417（P3-C12-PARAMETERS の adoptionOutcome）の「記録の残らないsubject（自身の退去・同じreduceの回収）は載せない。」の後に「（例外: 取消以外の遅着の採用で released にした aliased の VPOA50 は、最終の状態に残っても accepted.subjects に載せず、displayChanges にだけ載せる。P4-UBN-D-LATE=B、P4-UB-VPOA50-NONCANCEL-001 の AC01 (5)）」を足す（r4、ヘルツの r3 のレビューの P2）。:417 を «» で引く正式な参照は、契約にも sequences.json にも 0 本（r4 で数えた値）。:417 が時制の出典に引く p3-final-adoption.json:267（P3-FINAL-AC02）は U-Q・U-N・U-V の条文で U-B を含まないので改めない (4) reconstruction/contracts/p3-expiry-form.json:590（P3-EF-AC09 (2)）の UBV の書き足しの後に「（2026-12-xx に P4-UB-VPOA50-NONCANCEL-001 で、対応報が取消以外で全部見えなくなったときも released にすると改めた）」を足す (5) 改めない字: p3-briefing-unit.json:113・:116（COUNTERPART-CANCEL=B の作者の字）、:224（LATE-INVERSION=A の ruling の字。:220・:25 は (3) の例外の書き足しだけで、ほかの字は改めない）、:229・:233・:403（退去） (6) バックログ（やりたいことリスト〔repo 外〕）の項目のうち、取消以外で見えなくなったときの別の契約の行を完了へ移す。押し出しの順の別の契約の行は残す (7) 配送の順は「P4-UB-VPOA50-CANCEL-001 の実装 → P4-UB-EVICT-ORDER-001 → 本契約」に固定する（P4-UB-EVICT-ORDER-001 の Q-UBE-BASEOID に合わせる。本契約は briefing-unit.ts に行を足すので、後に配送して自分の «» と行の番号を EVICT-ORDER の後の木で数え直す）。本契約の配送の commit で (2) が p4-ub-vpoa50-cancel.json の :188・:421 の字を変えるので、P4-UB-EVICT-ORDER-001 がその 2 行を引く «»（EVICT-ORDER の r0〔6248f583〕で p4-ub-evict-order.json:195 が :421、:238 が :188 を引く。EVICT-ORDER の配送の後の番号は配送の時に数え直す）も reanchor-target.py で付け直し、その契約の meta.sha256 を取り直す",
+        "requirement": "他の契約の文と «»（実装はしない。統合担当が配送の commit で当てる。改めた契約の meta.sha256 を取り直す）: (1) 実装で行が動いた briefing-unit.ts の «» を、reanchor-target.py で行の中身から付け直す（本契約を含む。数は配送の時に列挙する）。二段目（r4、ヘルツの r3 のレビューの P2）: «» の中の hash は引いた行の字に入るので、付け直した行を引く «» も割れる。briefing-unit.ts:430 を引く p3-terminal-rain-evict.json:203 を付け直すと、その行を引く本契約の AC06 の «»（p3-terminal-rain-evict.json:203）も付け直す。(3) の原文の改訂で字が変わる p3-briefing-unit.json の :25・:220・:319 を引く本契約の «»（AC03・AC06。本契約を除く契約の正式な «» は 0 本、r4 で数えた値）も同じく付け直す (2) reconstruction/contracts/p4-ub-vpoa50-cancel.json: outOfScope の最初の項（:188）の (1) の後、AC04 (3)（:238）の「本契約の後は「最後の」対応報が見えなくなった後にも同じ形になる」の後、artifactRequirements の残存 (1)（:421）の (a)(b) の頭に「（2026-12-xx に P4-UB-VPOA50-NONCANCEL-001 で直した）」を足す。D-OVERWRITE=B なら (b) の上書きの分は残る、と書く。(c) は改めない (3) reconstruction/contracts/p3-briefing-unit.json: :380（I-U-B の currentSemantics の (3)）・:1034（P3-C12-AC04）・:1214（P3-C12-AC16 の (3)）の対応報の取消での解放の字（とその直後に P4-UB-VPOA50-CANCEL-001 の配送が足した「（結び付く見えている対応報が残らないとき。2026-12-09 に P4-UB-VPOA50-CANCEL-001 で改めた）」）の後に「（対応報が取消以外〔表示の期限・置換・上書き・取消以外の遅着の採用〕で全部見えなくなったときも released にする。ただしその時点で VPOA50 自身の表示の期限〔元報＋2 時間〕が過ぎていれば aliased のまま。P4-UB-VPOA50-NONCANCEL-001）」を足す（「ただし」の文は作者裁定 D-PAST=A の形）。:319（notification の silent）の「対応報の取消でのreleased」の後に「、対応報が取消以外で見えなくなったときのreleased（P4-UB-VPOA50-NONCANCEL-001）」を足し（D-SOUND=A）、同じ行の「前の見える記録を消してpendingを撤回するだけ」の後に「。取消以外の遅着で消した記録が aliased の VPOA50 の最後の見えている対応報なら、その VPOA50 の無音の released を含む（P4-UBN-D-LATE=B）」を足す。LATE-INVERSION=A の例外（D-LATE=B、作者裁定 2026-12-09 06:58）を、:220（P3-C12-LATE-INVERSION の A）の「同じreduceで消える記録は他のsubjectへ作用しない（…aliasを起こさない）」の後、:25（P3-C12-TTL の lateRule）の「他のsubjectへ作用しない」の後、:380（I-U-B の currentSemantics の (5)）の「同じreduceで消える記録は他のsubjectへ作用しない」の後に書き足す: 「（例外: 取消以外の遅着で、消える前の記録が aliased の VPOA50 の最後の見えている対応報なら、その VPOA50 を無音で released にする。ただしその時点で VPOA50 自身の表示の期限〔元報＋2 時間〕が過ぎていれば aliased のまま。作者裁定 P4-UBN-D-LATE=B〔2026-12-09〕、P4-UB-VPOA50-NONCANCEL-001）」。:224（LATE-INVERSION の ruling）と :1228（P3-C12-AC17）の字は改めない（AC17 の「新しい版が発生を含む報でも、他のsubjectの予測は区域を除かれない」は B でも成り立つ）。:380 は sequences.json が «» で 26 本、:319 は 4 本、:25 は 2 本引くので、行の中身から付け直し、sequences.json 自身の meta.sha256 → 全契約の meta.sequencesSha256 → 各契約の meta.sha256 の順で取り直す（r4、ヘルツの r3 のレビューの P2。P4-UB-VPOA50-CANCEL-001 は 2026-12-09 に配送済みで、同じ束にはならない。sequences.json の本数は発注前点検〔main fcdf1bdb の上の木〕で数え直して 26・4・2 本のまま）。:220 を «» で引くのは本契約の AC03 だけ（r3 で数えた値）で、これも付け直す。:417（P3-C12-PARAMETERS の adoptionOutcome）の「記録の残らないsubject（自身の退去・同じreduceの回収）は載せない。」の後に「（例外: 取消以外の遅着の採用で released にした aliased の VPOA50 は、最終の状態に残っても accepted.subjects に載せず、displayChanges にだけ載せる。P4-UBN-D-LATE=B、P4-UB-VPOA50-NONCANCEL-001 の AC01 (5)）」を足す（r4、ヘルツの r3 のレビューの P2）。:417 を «» で引く正式な参照は、契約にも sequences.json にも 0 本（r4 で数えた値）。:417 が時制の出典に引く p3-final-adoption.json:267（P3-FINAL-AC02）は U-Q・U-N・U-V の条文で U-B を含まないので改めない (4) reconstruction/contracts/p3-expiry-form.json:590（P3-EF-AC09 (2)）の UBV の書き足しの後に「（2026-12-xx に P4-UB-VPOA50-NONCANCEL-001 で、対応報が取消以外で全部見えなくなったときも released にすると改めた）」を足す (5) 改めない字: p3-briefing-unit.json:113・:116（COUNTERPART-CANCEL=B の作者の字）、:224（LATE-INVERSION=A の ruling の字。:220・:25 は (3) の例外の書き足しだけで、ほかの字は改めない）、:229・:233・:403（退去） (6) バックログ（やりたいことリスト〔repo 外〕）の項目のうち、取消以外で見えなくなったときの別の契約の行を完了へ移す。押し出しの順の別の契約の行は残す (7) 配送の順は「P4-UB-VPOA50-CANCEL-001 の実装 → P4-UB-EVICT-ORDER-001 → 本契約」に固定する（P4-UB-EVICT-ORDER-001 の Q-UBE-BASEOID に合わせる。本契約は briefing-unit.ts に行を足すので、後に配送して自分の «» と行の番号を EVICT-ORDER の後の木で数え直す）。本契約の配送の commit で (2) が p4-ub-vpoa50-cancel.json の :188・:421 の字を変えるので、P4-UB-EVICT-ORDER-001 がその 2 行を引く «»（main fcdf1bdb の p4-ub-evict-order.json では :234 が :421、:277 が :188 を引く。発注前点検で数え直した。r0〔6248f583〕では :195・:238）も reanchor-target.py で付け直し、その契約の meta.sha256 を取り直す",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:188 «138b3e01c711495e»",
+          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:188 «c51fd50d2b0d86de»",
           "reconstruction/contracts/p3-briefing-unit.json:319 «76a0a7eb5d1611af»",
-          "reconstruction/contracts/p3-expiry-form.json:590 «b4f6d71ea7fa1271»",
+          "reconstruction/contracts/p3-expiry-form.json:590 «ef3689051a01614c»",
           "reconstruction/contracts/p3-briefing-unit.json:116 «066db27dcfbdece1»",
           "reconstruction/contracts/p3-briefing-unit.json:25 «c0bc99ba64b23b81»",
           "reconstruction/contracts/p3-terminal-rain-evict.json:203 «2e31c3afbc98157f»"
@@ -445,7 +459,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約。実装の後は briefing-unit.ts の行が動くので、足した行より後を引く «» の FAIL が出る見込み（D-LATE=B で遅着の道〔:421〜:431〕にも足すので :422 より後を引く正式な «» は本契約を除き 64 本で、字を変えてよい :430 の 1 本を含む。AC05 (2)。統合担当が配送で付け直す）。FAIL は契約と «» ごとに列挙して報告する"
+        "purpose": "全契約。実装の後は briefing-unit.ts の行が動くので、足した行より後を引く «» の FAIL が出る見込み（D-LATE=B で遅着の道〔:421〜:431〕にも足すので :422 より後を引く正式な «» は本契約を除き 70 本〔発注前点検で main fcdf1bdb の上の木で数え直した。r3 の 64 本に P4-UB-EVICT-ORDER-001 の 6 本が加わった〕で、字を変えてよい :430 の 1 本を含む。AC05 (2)。統合担当が配送で付け直す）。FAIL は契約と «» ごとに列挙して報告する"
       },
       {
         "command": "npm run build",
@@ -533,19 +547,6 @@
         "requiredEvidence": [
           "載せ直した木で本契約の «» が全部 PASS すること（52949d1a の木で引いた briefing-unit.ts の行が、配送の付け直しの後も同じ番号か）",
           "AC05 (2) の «» の本数を、載せ直した木で数え直した値"
-        ]
-      },
-      {
-        "id": "Q-UBN-RECHECK",
-        "owner": "user",
-        "blocks": [
-          "P4-UBN-AC02",
-          "P4-UBN-AC03"
-        ],
-        "resolveBy": "裁定済み（2026-12-09、作者が AskUserQuestion で「出し直さない (Recommended)」と答えた＝A）。残りは判断カード〔repo 外〕への統合担当の記録の行を requiredEvidence に写すだけ。経緯: 発注前点検の前に、作者の分岐 P4-UBN-D-RECHECK（r4 で足し、r5 で A・B の範囲を直した。D-PAST=A で見送った VPOA50 を、aliasOf で届く対応報の記録が 1 つも残らない外れ方でも、時計が直った後に判定し直すか。B の対象は取消以外の外れ方で D-PAST により見送った VPOA50 だけで、対応報の取消の残存と復元の aliased は見直さない）を作者に聞いた。A（判定し直さない）で確定",
-        "requiredEvidence": [
-          "作者の言葉（答え）と、判断カード〔repo 外〕に統合担当が記録した行",
-          "B を採るときだけ（B なら）、本契約の AC02・AC03・P4-UBN-RES-01・outOfScope・testMapping（見送りを記録から見分ける形を足すなら persistedFields も）を改めた版"
         ]
       }
     ]
