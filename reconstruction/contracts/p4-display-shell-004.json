@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "910780e530dcacd5b5cc842e0f5b9d0513b6fad7",
-    "sha256": "c2a19ddfdfaa14541d9b44fc3864869f24eeda5fa942d4612d37a7ea7dba32c1",
+    "sha256": "2dc5cbae4fb2182db5a4bb6ac6b8329e3c826fd11b46b95ce4b04f844c3d6635",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -495,7 +495,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約。p4-shell-types.json が引く screen のコードと試験の行の字と番号が変わっていないこと（表 §7.3）"
+        "purpose": "全契約。p4-shell-types.json が引く screen のコードと試験の行の字と番号が変わっていないこと（表 §7.3）。実装の木では p4-persona-walk-tools3.json の AC01 が引く smoke.mjs:211 の 1 本だけが FAIL する見込み（:211 より上に行を足すので番号が下がる。表 §7.3、配送で統合担当が付け直す）"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
@@ -567,9 +567,9 @@
       "最小実装: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。製品に足す物は表 §8 の 4 つ（clockText の timeOnly、#clock-sec の span と .fx-clock-sec、数字の箱と .fx-d〔main.ts が作り、字の違う箱だけを書き換える〕、tokens の space.s2・clockText.sec）だけ。毎秒の tick のための状態（年月日・時分の比べは今の DOM の箱の字で行う）・2 本目の timer・visibilitychange の listener・helper（AC02 (1) の数字の箱を作る・書き換える main.ts の関数は除く。P4-DS4-D-DIGIT-DOM）・設定・抽象・計器を製品に足さない。reduceShell・shellSync・layout.ts を変えない",
       "最小テスト: テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに対応するかを成果物に 1 行で書く。testMapping の 5 本のほかに足さない（新しい check は T03 の (ii)・(iii) の 2 つ・(v) と T10-c の改めと T05 の 1 つ、新しい expect は T01 の 2 行〔範囲の外の 1 つと年の境目の 4 つ〕だけ。数字の箱の照らし〔T03 の (a)・(e2)、T04 の 6 件の 2 つの時刻〕は既存の check の中に入れる。ほかは表 §1.4 の既存の期待の改め）",
       "既存の試験の期待は表 §1.4 の行のほかに変えない。変える要が出たら止めて報告する",
-      "«»: 表 §4・§7.3 の範囲だけを変え、p4-shell-types.json が引く行（time.ts:33、main.ts の 7 本、frame.ts の 7 本、tokens.ts:40・:41、types.ts、frame.test.ts:6・:17、screen-fixture.ts:6、smoke.mjs:24）の字と番号をずらさない。check-contract の結果を付ける（FAIL が出たら引く契約と行を列挙する）。行がずれる形にした場合は止めて報告する（reanchor-target.py は別の dir の同じ名の file を引く p3 の契約の行で止まる）",
+      "«»: 表 §4・§7.3 の範囲だけを変え、p4-shell-types.json が引く行（time.ts:33、main.ts の 7 本、frame.ts の 7 本、tokens.ts:40・:41、types.ts、frame.test.ts:6・:17、screen-fixture.ts:6、smoke.mjs:24）の字と番号をずらさない。check-contract の結果を付ける（FAIL が出たら引く契約と行を列挙する。p4-persona-walk-tools3.json の AC01 が引く smoke.mjs:211 の 1 本は、:211 より上に行を足す形が本契約の決まりなので FAIL する見込みで、止める理由にしない。表 §7.3、配送で統合担当が付け直す）。行がずれる形にした場合は止めて報告する（reanchor-target.py は別の dir の同じ名の file を引く p3 の契約の行で止まる）",
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない",
-      "配送の手順（統合担当）: (1) 表 §7.1 の原文改訂（行の中。001 の JSON :575 に当てない） (2) 計画 :114 の書き足しと、001 の JSON :466・:546・:564・001 の表 :4・:471 の «» の付け直し、001・003 と本契約の JSON の sha256 の取り直し (3) smoke.mjs を開発機で走らせ T10・003 の T02・本契約の T02〜T05 が通ること (4) Pi の画面で、6 件の時計の「HH:MM SS」が 272px の箱の中に、0〜5 件の年月日つきの時計が 540px の箱の中に収まるか、秒が毎秒替わるときと日付が変わるときに数字が横に動かないかを見る。Pi の Chromium で 1ch（Mac の実測は 56px で 42.55px・28px で 21.27px）と 272px の箱の左右の余り（Mac の実測 0.13px、DS の内側 14px を置いた箱で）を測る（Pi では測っていない、spec:881・DS-OPEN-95。1ch は書体が読めないときは代わりの書体の「0」の幅になる。表 §1.3）",
+      "配送の手順（統合担当）: (1) 表 §7.1 の原文改訂（行の中。001 の JSON :575 に当てない） (2) 計画 :114 の書き足しと、001 の JSON :466・:546・:564・001 の表 :4・:471 の «» の付け直し、p4-persona-walk-tools3.json の AC01 の evidenceRefs が引く smoke.mjs:211 の «» の付け直し（字は変わらず番号が下がる。reanchor-target.py は p3 の smoke.mjs に当たるので手で。表 §7.3）、001・003・p4-persona-walk-tools3.json と本契約の JSON の sha256 の取り直し (3) smoke.mjs を開発機で走らせ T10・003 の T02・本契約の T02〜T05 が通ること (4) Pi の画面で、6 件の時計の「HH:MM SS」が 272px の箱の中に、0〜5 件の年月日つきの時計が 540px の箱の中に収まるか、秒が毎秒替わるときと日付が変わるときに数字が横に動かないかを見る。Pi の Chromium で 1ch（Mac の実測は 56px で 42.55px・28px で 21.27px）と 272px の箱の左右の余り（Mac の実測 0.13px、DS の内側 14px を置いた箱で）を測る（Pi では測っていない、spec:881・DS-OPEN-95。1ch は書体が読めないときは代わりの書体の「0」の幅になる。表 §1.3）",
       "配送の許し: 起草の時点で作者の字を受け取っていない（統合担当が発注前点検で書き足す）"
     ],
     "unresolvedQuestions": []
