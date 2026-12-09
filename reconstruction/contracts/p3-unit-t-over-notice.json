@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "aca5c2cfd0731031090efca4296766b1fb8df23a",
-    "sha256": "b22b5fdf1d7c4488a5e95b45c669518df38c4593ae4fa1e17647971ade9c4fcb",
+    "sha256": "af5afc032049c5a5e35a5696db8c84d83a6aba782b69e72197ed82c3f476d521",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -137,7 +137,7 @@
     "contractId": "P3-UNIT-T-OVER-NOTICE-001",
     "mode": "implementation",
     "objective": "作者の裁定（2026-12-09）は P3-UTON-D-LEVEL=A・D-SOUND=A・D-REPEAT=A。実装で当てるのは A の側で、「B なら」「D-xxx=B のとき」の字は選ばなかった側の記録（AC04・T04 は D-LEVEL=A かつ D-REPEAT=A なので当てる）。 P3-UNIT-T-CAPACITY-001（K12）の P3-UTC-D-OVER-NOTICE=B（作者の裁定 2026-12-09『通知を足す契約を起こす』）。津波の unit（U-T）が観測の報（VTSE51・VTSE52）を容量で断ったとき、今は通知を出さず chrome-eew に『処理できていない報がある（容量超過）』の 1 行だけが出る。これに『【処理できていません】<観測の題>（<発表時刻> 発表）』の通知を足し、観測の高さが前の版のまま残っていることに気づけるようにする。作り方は予報の報を断ったときの【処理できていません】（P3-CURRENCY-COVERAGE-001 の P3-CC-AC10）と同じ組み方・同じ固定の subject で、作る条件の行を観測に広げ、id の末尾（P3-NOTICE-REGEN-001 が足した拒否の時刻の後）に観測の subject を足す（同じ送信時刻の予報の報を同じ受信の時刻に断った失敗の通知と id を分ける、P3-UTON-AC02）。通知の段（P3-UTON-D-LEVEL）・音（P3-UTON-D-SOUND）・続いたときの扱い（P3-UTON-D-REPEAT）は作者の分岐。id は K12（P3-UNIT-T-CAPACITY-001）の分岐から起こした U-T の通知の契約として、K13 の P3-UNIT-N-SERIES-001 から起こした P3-UNIT-N-NOTICE-001 の形に倣った（P3-CURRENCY-COVERAGE-002 にしないのは、U-Q・U-E・U-W・U-F の失敗の扱いに触れず U-T の観測だけを変えるため）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す（本契約は仕組みを足さず、既存の作る条件の行を広げ、failureNoticeId の now の後に任意の 1 要素を足し、D-LEVEL=A かつ D-REPEAT=A なら失敗の印の段に info を足す。末尾の要素が無いと壊れるもの: 同じ送信時刻の観測と予報の報を同じ受信の時刻に断ると失敗の通知が同じ id になり、観測の通知の配送の結果で予報の通知が外れる）。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに対応するかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "949cb3d4a96e8108f1cc50e181f47d605c22521b",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
