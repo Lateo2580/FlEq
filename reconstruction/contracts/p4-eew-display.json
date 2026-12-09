@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "cce7fe7327d6617a78da3e25f6103a1adccc64b0ef58a00f9539058cf3f5c4f3",
+    "sha256": "00672859c1a07f635b3886e3d610edb6007d484f07ece82998e74767be9d0762",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
@@ -574,7 +574,7 @@
       {
         "id": "P4-EEW-D-ASSUMED-EPI",
         "kind": "統合担当",
-        "A": "wire が、仮定震源要素の報（assumed が真）のカードの header.epi を、最終報のカードを含めて null で送る（mag・depth と同じ。display-wire.ts:200 の行の中）。取消のカードは今の条文どおり null（AC03 (1)）。最終報のカードは表 §4.3 の「生きている通常報のカード」に入らないが、表 §3 の最終報の行で最長 2 分残るので、生きているカードに限ると、その間だけ仮の座標に × 印を描きうる。発注 1b のカードと発注 2 の地図は epi が null なら × 印の位置を持たない。最大予測震度のみの報（detectOnly）は A に含めない",
+        "A": "wire が、仮定震源要素の報（assumed が真）のカードの header.epi を、最終報のカードを含めて null で送る（mag・depth と同じ。display-wire.ts:200 の行の中）。取消のカードは今の条文どおり null（AC03 (1)）。最終報のカードは表 §4.3 の「生きている通常報のカード」に入らないが、表 §3 の最終報の行で最長 2 分残るので、生きているカードに限ると、その間だけ仮の座標に × 印を描きうる。発注 1b のカードと発注 2 の地図は epi が null なら × 印の位置を持たない。最大予測震度のみの報（detectOnly）は、detectOnly だけでは A に含めない（wire の値を変えない）。assumed も真なら A を当てる（detectOnly と assumed は同時に真になりうる、eew.ts:250・:851・:861）",
         "B": "wire は今のまま epi に Coordinate の生の字を送り、発注 1b のカードと発注 2 の地図が assumed が真の報では epi を読まない",
         "C": "なし",
         "recommended": "A（統合担当の起草の推奨）",
@@ -877,8 +877,8 @@
       "wire の projector の state に足す段・待ち・取消の形・U-Q の EventID の索引・閉じた印（運用区分・EventID ごと、P4-EEW-D-CARD-STATE。再起動で消える）"
     ],
     "outOfScope": [
-      "描画（大小のカード・取消のカードの中の形・札・区域名・時計未確認の印・7 件目と件数の箱の見せ方・層と暗さ）: 発注 1b。申し送り: 最大予測震度のみの報（detectOnly が真）は P4-EEW-D-ASSUMED-EPI の A に含めず、wire は mag・depth・epi を null にしない（display-wire.test.ts:429 の試験の入力にも M4.2・深さ 40 km の座標が残る）。発注 1b は detectOnly の報で M・深さ・区域の一覧を隠す",
-      "地図の塗り・camera・marker・震度分布を開く・消す動き、EEW の runner を新しい画面へ向ける所: 発注 2・C0。申し送り: 発注 2 は detectOnly の報（epi が null でない）で × 印・名札・塗り・カメラの移動を抑える（P4-EEW-D-ASSUMED-EPI の A は detectOnly を含めない）",
+      "描画（大小のカード・取消のカードの中の形・札・区域名・時計未確認の印・7 件目と件数の箱の見せ方・層と暗さ）: 発注 1b。申し送り: 最大予測震度のみの報（detectOnly が真）は、detectOnly だけでは P4-EEW-D-ASSUMED-EPI の A に含めず、wire は mag・depth・epi を null にしない。assumed も真なら A を当てる（display-wire.test.ts:429 の試験の入力にも M4.2・深さ 40 km の座標が残る）。発注 1b は epi の有無にかかわらず detectOnly でカードの M・深さ・区域の一覧を隠すかを判定する",
+      "地図の塗り・camera・marker・震度分布を開く・消す動き、EEW の runner を新しい画面へ向ける所: 発注 2・C0。申し送り: 発注 2 は epi の有無にかかわらず detectOnly で地図の × 印・名札・塗り・カメラの移動を抑えるかを判定する（座標の無い detectOnly の報もある。P4-EEW-D-ASSUMED-EPI の A は detectOnly だけでは当てない）",
       "H33・Serial の欠けた EEW の受理・P3-LIFE-D-SKEW・「10 分に 512 EventID」: P4-EEW-D-SCOPE-1C の答えまで本契約に入れない",
       "設定した地域に予測がある報の 7 件目の分（P4-EEW-D-AREA-HALF）: R0",
       "消えたカードの一覧の、U-E 以外の unit の分と見せ方: 消えた理由の一覧の契約（P4-REMOVAL-LOSS-001）。U-E の分をカードごとに 1 件にする所と終端のカードの理由は本契約（P4-EEW-D-REMOVAL-CARD・P4-EEW-D-REMOVAL-REASON、AC03 (7)）",
