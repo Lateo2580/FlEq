@@ -416,7 +416,7 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
     ({ changes, step: { ...idle(kept), decisions: [{ subject, operation, decision: "changed", reason: null, change, currentEstablished: null }],
       outcomes: [{ kind: "accepted", change, subjects: [] }], diagnostics } });
   // P3-C12-TTL.lateRule（版の比較の後）: 受理の時点で自分の記録の retainUntil を過ぎた報は state を変えない。前の見える記録より新しい
-  // 版なら採用し、前の記録の pending を撤回する（P3-C12-LATE-INVERSION=A、他の subject へ作用しない）。採った報の記録は期限切れの形にし
+  // 版なら採用し、前の記録の pending を撤回する（P3-C12-LATE-INVERSION=A、他の subject へ作用しない。例外は aliased の VPOA50 の無音の解放だけ、P4-UBN-D-LATE=B）。採った報の記録は期限切れの形にし
   // （P3-EF-AC05 (5)）、見えない記録の回収は verified のときだけ。鳴らさない。
   if (next.retainUntil <= now) {
     if (found == null || !visible(found.value)) return unchanged("stale");
@@ -427,7 +427,10 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
     const result = { ...state, currents: kept == null ? state.currents.filter((_, at) => at !== found.at)
       : state.currents.map((item, at) => at === found.at ? kept : item), intents: notices.intents,
     persistence: dirty(state.persistence, clock.monotonicMs) };
-    return vanished([], result, from == null ? [[found.value, kept, "expired"]] : [[found.value, null, "expired"], ...visible(kept) ? [[null, kept] as const] : []], "semantic"); // 遅着の採用で消える自分の系列の記録は expired（P4-RL-D-LATE=B）
+    // P4-UBN-D-LATE=B: 取消以外の遅着で前の見える対応報が外れたら、処理の後の配列で aliased の VPOA50 を判定する。decision・outcome は
+    // 今の形のまま、解放は表示の変化にだけ載せる（P4-UBN-AC01 (5)）。
+    const freed = candidate.cancelled ? new Map<BriefingCurrent, BriefingCurrent>() : orphansOf(result.currents, [found.value], now);
+    return vanished([], freed.size === 0 ? result : { ...result, currents: result.currents.map((item) => freed.get(item) ?? item) }, [...from == null ? [[found.value, kept, "expired"] as const] : [[found.value, null, "expired"] as const, ...visible(kept) ? [[null, kept] as const] : []], ...freed], "semantic"); // 遅着の採用で消える自分の系列の記録は expired（P4-RL-D-LATE=B）
   }
 
   // P3-C12-CAPACITY=A・P3-C12-EVICT-OPERATION: 退去は入力の前の配列から 1 件を決め、作用は残った記録に当てる。
@@ -490,6 +493,13 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
     }
   }
   if (own != null) edits.set(own, next);
+  // P4-UBN-AC03（作者裁定 Q-UBV-NONCANCEL＝イ、D-OVERWRITE=A）: 取消以外の受理で置換・上書き・replaced に当たった見えていた対応報を、処理の後の
+  // 配列（edits を当て自分の記録を足した形）で判定し、解放は edits に載せて置換と同じく結果に通す。取消・退去・移す元の親番は数えない。
+  const lost = candidate.cancelled ? [] : [...edits.keys()].flatMap((at) => at !== from?.at && values[at].headType === "VPBS50" && visible(values[at]) ? [values[at]] : []);
+  if (lost.length !== 0) {
+    const post = [...values.flatMap((item, at) => { const value = edits.has(at) ? edits.get(at) : item; return value == null ? [] : [value]; }), ...own == null ? [next] : []];
+    for (const [alias, opened] of orphansOf(post, lost, now)) { const at = indexOf(values).subjects.get(alias.subject); if (at != null) edits.set(at, opened); }
+  }
   const currents = [...values.flatMap((item, at) => {
     const value = edits.get(at);
     return value === undefined ? [item] : value == null ? [] : [value];
@@ -587,7 +597,12 @@ function collect(state: BriefingUnitState, clock: ClockReading, basis: WallBasis
   if (!touches && !(verified && intentMin(state.intents) <= now)) return { state, changes: [], expiredIntents: 0, intents: [], dropped: 0 };
   const changes: Change[] = [];
   const released: BriefingIntent[] = [];
+  // P4-UBN-AC02（D-PENDING=A）: この回に外れる対応報（表示の期限の来た見える記録と、verified で記憶へ移る保留の印の記録）を先に数え、当てる前の
+  // 配列でこの回に外れる記録を除いて判定し、解放を同じ回で当てる（無いと VPOA50 が自分の期限の内でも出ない）。
+  const due = (item: BriefingCurrent) => applies && visible(item) && item.retainUntil <= now;
+  const freed = !touches ? new Map<BriefingCurrent, BriefingCurrent>() : orphansOf(state.currents, state.currents.filter((item) => item.headType === "VPBS50" && item.effective === "active" && (due(item) || verified && item.expiryPending === true)), now, due);
   const currents = !touches ? state.currents : state.currents.flatMap((item) => {
+    const opened = freed.get(item); if (opened != null) { changes.push([item, opened]); return [opened]; } // 解放は無音（P4-UBN-D-SOUND=A）
     if (verified && !shownKind(item) && item.retainUntil <= now) { changes.push([item, null]); return []; }
     let value: BriefingCurrent = item;
     if (item.effective === "held" && (silent || applies && item.holdUntil <= now)) value = recordRainOf(baseOf(item), textOf(item), item.areas, "released");
@@ -612,6 +627,25 @@ function collect(state: BriefingUnitState, clock: ClockReading, basis: WallBasis
     [before, value == null ? value : marked[indexOf(marked).subjects.get(value.subject) ?? -1] ?? value, ...cause]);
   return { state: persisted ? { ...state, currents: marked, intents: notices.intents,
     persistence: dirty(state.persistence, clock.monotonicMs) } : state, changes: settled, expiredIntents, intents: notices.admitted, dropped: notices.dropped };
+}
+
+// P4-UBN-AC01（作者裁定 Q-UBV-NONCANCEL＝イ）: 取消以外で外れた対応報（lost）から aliasOf で引ける aliased の VPOA50 のうち、values で見えている
+// active の対応報（gone を除く）が残らないものを released にする。自分の released の期限を過ぎていれば aliased のまま（D-RETAIN=A・D-PAST=A）。
+// values は受理では処理の後の配列、期限処理では当てる前の配列で、gone はその回に外れる記録。Map の引きは lost 1 件につき 10 回まで（P4-UBN-RES-01）。
+function orphansOf(values: readonly BriefingCurrent[], lost: readonly BriefingCurrent[], now: number, gone: (item: BriefingCurrent) => boolean = () => false):
+  ReadonlyMap<BriefingCurrent, BriefingCurrent> {
+  const freed = new Map<BriefingCurrent, BriefingCurrent>();
+  for (const report of lost) {
+    if (report.headType !== "VPBS50") continue;
+    for (const { value } of aliasOf(values, report.operation, report.eventId)) {
+      if (value.effective !== "aliased") continue;
+      const linked = [reportAt(values, value.operation, `K${value.series}`), reportAt(values, value.operation, value.series)];
+      if (linked.some((found) => found != null && found.value.effective === "active" && visible(found.value) && !gone(found.value))) continue;
+      const opened = recordRainOf(baseOf(value), textOf(value), value.areas, "released");
+      if (opened.retainUntil > now) freed.set(value, opened);
+    }
+  }
+  return freed;
 }
 
 function deadlineStep(state: BriefingUnitState, clock: ClockReading, basis: WallBasis, shutdown: boolean): Result {

@@ -1,0 +1,548 @@
+{
+  "meta": {
+    "draftedFromOid": "52949d1a7609ec82d4e5565a3c972b5ecb2d6ec9",
+    "sha256": "42ff301d58e9ddea4c0234e01b13ae6e97aec3107c3fb6c1f2c0ed5d08acb392",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
+    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-UBN-D-SOUND",
+        "kind": "作者",
+        "priorRulings": [
+          "P3-C12-COUNTERPART-CANCEL=B（p3-briefing-unit.json:113、作者裁定 2026-10-10 昼前）の原文:「対応するVPBS50の系列が取消でcancelledになったら、aliasedのVPOA50を無音でreleasedにする（通知しない。VPBS50の取消で一度知らせた）」",
+          "P3-C12-VPOA=A の holdRules (2)（p3-briefing-unit.json:37、作者裁定）の原文:「releasedへの移行で作るintentは、期限処理の時刻がholdUntil+60,000 msより前のときだけ（時計の大幅補正（O08）で窓が大きく遅れて閉じたとき、後から鳴らさない）」"
+        ],
+        "A": "鳴らさない: 対応報が取消以外で見えなくなって VPOA50 を released にするとき、intent を作らない（対応報の取消での解放〔briefing-unit.ts:485〜:490〕と同じ）",
+        "B": "鳴らす: 受信と期限処理での解放で、VPOA50 の版に activated の印が無ければ normal の desktop・sound を 1 件ずつ作る（相関の窓を過ぎた held の解放〔:598〜:600〕と同じ形の通知）。終了入力・restore 入力の中の解放と、取り直し（source の origin が recovery）の VPOA50 は鳴らさない（:607 と同じ）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の言葉 2026-12-09 06:58、AskUserQuestion）",
+        "ruling": "A。〔作〕「鳴らさない (Recommended)」（2026-12-09 06:58、AskUserQuestion の選択肢の字。判断カード 2026-12-08-UB-VPOA50-取消以外で消えたとき.md〔repo 外〕:56 に統合担当〔親〕が記録。問いは同じカードの :23〜:25）。〔作〕が裏付けるのはその選択肢を選んだことまで。選択肢を A に当てたのは、カード :24 の A の字「鳴らさない」による統合担当の読み。解放で intent を作らない形（AC01 (4)）と、解放の後の続報・訂正・取消の通知（AC01 (7)）は統合担当の起草",
+        "reason": "同じ雨は、対応報の VPBS50 が active になったとき（記録雨の段は normal、P3-WN-AC09）に一度鳴っている。解放は新しい報を受けたことでなく、対応報の表示の期限・置換・上書きで起きる。場面（AC02 の T01）: 17:09 の VPBS50 J_a で鳴り、17:40 の VPOA50 は aliased で鳴らず、19:09:01 に J_a の表示の期限が来て VPOA50 のカードが出る。B では 19:09:01 に 17:40 の報の音が鳴る。置換の場面（AC03 の T04）では、J_a を置き換える線状降水帯の発生の報が 17:35 に warning で鳴り、B では同じ受理で VPOA50 の normal も鳴る（2 組）。どちらでも、解放した後の VPOA50 の続報・訂正・取消は、通常運用で採用され既存の通知の条件を満たすとき、released の規則で受理の時に鳴る（AC01 (7)。training/test は desktop だけ、取り直しは作らない。今の aliased のままの形では、続報は held に戻って 60 秒後に activated で鳴り、取消は通知の印に証拠が無ければ鳴らない）。A は対応報の取消での解放（作者裁定 COUNTERPART-CANCEL=B の「無音」）と同じ扱いで、B は相関の窓の解放（holdRules (2)、遅れて鳴らさない条件つき）に寄せる形。どちらも作者の字から一意には出ない（取消は「VPBS50の取消で一度知らせた」が理由で、期限・置換・上書きは取消の通知を伴わない）ので作者に聞く",
+        "affects": [
+          "P4-UBN-AC01",
+          "P4-UBN-T01",
+          "P4-UBN-T04"
+        ]
+      },
+      {
+        "id": "P4-UBN-D-RETAIN",
+        "kind": "作者",
+        "priorRulings": [
+          "P3-C12-TTL=B（p3-briefing-unit.json:23・:28、作者裁定 2026-10-10 昼前）: VPOA50 の held・released は source の ReportDateTime＋7,200,000 ms",
+          "P3-C12-COUNTERPART-CANCEL=B（p3-briefing-unit.json:113）の原文:「aliasedからreleasedへ移すとき（対応報の取消）、retainUntilを記憶の3時間からreleasedの2時間（sourceのReportDateTime＋7,200,000、decodeの等式と同じ）へ付け替え」"
+        ],
+        "A": "VPOA50 自身の ReportDateTime から 2 時間（released の今の等式。対応報の取消での付け替え〔:487〕と同じ）。解放の時点でこの期限が過ぎていれば出さない（P4-UBN-D-PAST）",
+        "B": "解放した時刻から 2 時間: 保存の記録に解放の時刻の欄を足し、版を p3-briefing-unit-v9 に上げ、decode の等式（:846〜:847）と期限の判定を変える。released の期限が元報から数えるという TTL=B の字に、この経路だけの例外を作る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の言葉 2026-12-09 06:58、AskUserQuestion）",
+        "ruling": "A。〔作〕「発表から 2 時間 (Recommended)」（2026-12-09 06:58、AskUserQuestion の選択肢の字。判断カード 2026-12-08-UB-VPOA50-取消以外で消えたとき.md〔repo 外〕:57 に統合担当〔親〕が記録。問いは同じカードの :26〜:29）。〔作〕が裏付けるのはその選択肢を選んだことまで。選択肢を A に当てたのは、カード :27 の A の字「VPOA50 自身の発表時刻から 2 時間」による統合担当の読み。保存の形と版を変えないこと（persistedFields）は統合担当の起草",
+        "reason": "A は TTL=B と COUNTERPART-CANCEL=B の字のままで、保存の形を変えない。A の代償: VPOA50 と対応報の ReportDateTime が同じとき（実配信で見つかった組は 1 組で差 0 秒。p4-ub-vpoa50-cancel.json:421 の残存 (1) の値）、対応報の表示の期限の時刻に VPOA50 の released の期限も来ているので、期限で解放してもカードは出ない（今の形と同じ 0 枚）。期限でカードが出るのは、VPOA50 の ReportDateTime が対応報より後のとき（17:09 の J_a と 17:40 の VPOA50 なら 19:09:01〜19:40 の 31 分）と、対応報が置換・上書きで VPOA50 自身の期限より前に消えたとき（17:35 の置換なら 17:35〜19:09）だけ。B なら差 0 秒の組でも 19:09:01〜21:09 に VPOA50 が出るが、VPOA50 のカードがほかの VPOA50（元報から 2 時間）より長く残り、保存の版を上げる",
+        "affects": [
+          "P4-UBN-AC01",
+          "P4-UBN-T01",
+          "P4-UBN-T02"
+        ]
+      },
+      {
+        "id": "P4-UBN-D-OVERWRITE",
+        "kind": "作者",
+        "priorRulings": [
+          "Q-UBV-NONCANCEL（p4-ub-vpoa50-cancel.json:66）の closed の字:「同じ送る先に別の枝の上書きを含めるのは、r2 の本契約の問いの字…による統合担当の範囲の取り方で、カードの字ではない」"
+        ],
+        "A": "含める: 同じ親番の別の枝の報（EventID の全体が違う線状降水帯などの報）が対応報の記録を上書きし、ほかに見えている対応報が無ければ、VPOA50 を released にする",
+        "B": "含めない: 上書きでは VPOA50 は aliased のまま（自分の記憶の期限〔元報＋3 時間〕か、続報・取消まで見えない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の言葉 2026-12-09 06:58、AskUserQuestion）",
+        "ruling": "A。〔作〕「出す (Recommended)」（2026-12-09 06:58、AskUserQuestion の選択肢の字。判断カード 2026-12-08-UB-VPOA50-取消以外で消えたとき.md〔repo 外〕:58 に統合担当〔親〕が記録。問いは同じカードの :30〜:32）。〔作〕が裏付けるのはその選択肢を選んだことまで。選択肢を A に当てたのは、カード :31 の A の字「出す」による統合担当の読み。上書きを外れた対応報に数える条件（AC03 (3)）は統合担当の起草",
+        "reason": "場面（T05）: 17:09:01 J_a（線状降水帯直前に替えた報、EventID JPTK202608221709_202608221709、記録は親番 normal/VPBS50/JPTK202608221709）→ 17:09:02 VPOA50（aliased）→ 17:40 同じ親番の J_b（EventID JPTK202608221709_202608221740）が親番の記録を上書きする。A は 17:40〜19:08:59 に J_b と VPOA50 の 2 枚、B は J_b の 1 枚で VPOA50 は 20:09 まで見えない。A を推す理由: 期限・置換と同じ規則（見えている対応報が無くなったら出す）で 1 本にでき、B は上書きだけを除く条件が要る。上書きで出す向きは作者の字に無い（Q-UBV-NONCANCEL の closed）ので作者に聞く。起きる見込み: 実装上の条件は、対応報が線状の報（item が全部記録雨・短時間大雪ではない報で、記録は親番の subject、briefing.ts:235）で、その EventID の全体が VPOA50 の EventID か「K」＋その EventID と一致し（U:174〜:186）、同じ親番で EventID の全体の違う報が届くこと。コードは EventID の頭の字を要求しない（briefing.ts:68〜:73 は形と先頭の「_」だけを確かめる）。記録雨の報は EventID の全体が subject なので別の枝に上書きされない（briefing.ts:235）。実配信で観測した接頭辞: 公式サンプルの線状の報は JP で始まり（対応報の組は JPTK と KJPTK）、2026 の実配信の線状の VPBS50 は 7 通とも Y で始まる（p4-ub-vpoa50-cancel.json:421 の残存 (1) の (b) の値）。実配信の走査で結び付いた VPOA50 と VPBS50 の組は 1 組（同じ残存 (1)）で、それが線状の報の組かは本契約で確かめていない",
+        "affects": [
+          "P4-UBN-AC03",
+          "P4-UBN-T05"
+        ]
+      },
+      {
+        "id": "P4-UBN-D-LATE",
+        "kind": "作者",
+        "priorRulings": [
+          "P3-C12-LATE-INVERSION=A（p3-briefing-unit.json:220・:224、作者裁定 2026-10-10 夜）の原文:「同じreduceで消える記録は他のsubjectへ作用しない」"
+        ],
+        "A": "含めない: 遅着の採用（briefing-unit.ts:421〜:431）で対応報が期限切れの形になっても、VPOA50 は aliased のまま（LATE-INVERSION=A の字のまま。r2 の残存 (3)）",
+        "B": "含める: 遅着の採用で対応報が見えなくなり、ほかに見えている対応報が無ければ VPOA50 を released にする。LATE-INVERSION=A の「他のsubjectへ作用しない」に、この 1 つの例外を足す",
+        "recommended": "A",
+        "provisional": "B",
+        "status": "確定（作者の言葉 2026-12-09 06:58、AskUserQuestion。推奨 A と逆の B）",
+        "ruling": "B。〔作〕「含める」（2026-12-09 06:58、AskUserQuestion の選択肢の字。判断カード 2026-12-08-UB-VPOA50-取消以外で消えたとき.md〔repo 外〕:59 に統合担当〔親〕が記録。問いは同じカードの :33〜:35）。〔作〕が裏付けるのはその選択肢を選んだことまで。選択肢を B に当てたのは、カード :35 の B の字「例外を足して含める」による統合担当の読み。LATE-INVERSION=A に例外を 1 つ足すという書き方、例外の範囲、遅着の入力の結果の形、試験 T06、原文の改訂（AC06 (3)）は統合担当の起草。統合担当の読み（例外の範囲）: 取消以外の遅着の採用（:421〜:431。取消の遅着は :263 で cancelled の記憶になって同じ道に入るが、D-SCOPE-CANCEL=A で含めない。r4、ヘルツの r3 のレビューの P2）で前の見える VPBS50 の記録が見えなくなったら、その記録を AC01 の外れた対応報に数え、同じ運用区分の aliased の VPOA50（aliasOf の最大 2 件、:185〜:186）のうち、処理の後の state で counterpartOf（:183〜:184）が null のものを、D-RETAIN=A・D-PAST=A・D-SOUND=A のまま無音で released にする（AC03 (4)）。LATE-INVERSION=A のほかの字は保つ: 遅着の報の事実は他の subject の予測の区域を除かず（P3-C12-REPLACE）、held・released の VPOA50 を alias せず（P3-C12-ALIAS）、新しい通知を作らず、撤回する pending は自分の subject（と移す元の親番）のまま。遅着の入力の decision と outcome も今の形（changed/semantic・currentEstablished null・[{accepted, semantic, subjects: []}]）のまま（統合担当の決め、AC03 (4)）。崩れる保証は「同じreduceで消える記録は他のsubjectへ作用しない」のうち、消える記録が aliased の VPOA50 の最後の見えている対応報だったときの、その VPOA50（遅着 1 通につき最大 2 件）の aliased から released への移行の 1 つだけ",
+        "reason": "遅着の採用は、見えている対応報の新しい版が、自分の表示の期限を過ぎて届いたときだけ起きる（例: 予測だけで 3 時間の J_a が見えている間に、items の無い 2 時間の新しい版が元報から 2 時間を過ぎて届く。P3-C12-T15 の LATE-INVERSION の行と同じ形）。表示から外す理由は expired（P4-RL-D-LATE=B、p4-removal-loss.json:73）で、期限の族に入るが、作者裁定 LATE-INVERSION=A の字が他の subject への作用を禁じるので、作者の字どうしがぶつかる。A を推す理由: 起きるのは新しい版の表示の期限が前の版より短い報が遅れて届くときだけで、作者の字を改めずに済む。B は字の例外を作り、遅着の道（:421〜:431、今は早く返す）に判定を足す。B の画面（r3、統合担当の読み。読んだ値で、走らせていない）: VPOA50 のカードが出るのは、VPOA50 の ReportDateTime＋2 時間が遅着の受理の時刻より後のときだけ（D-PAST=A）。遅着の新しい版の ReportDateTime は前の版より新しく、遅着になるのはその版の表示の期限（その版の ReportDateTime＋2 時間か 3 時間）が受理の時刻以前のときなので、VPOA50 と対応報の ReportDateTime が同じ実配信の形（差 0 秒）では、遅着で解放しても VPOA50 の期限も過ぎていてカードは出ない（今と同じ 0 枚）。場面は AC03 の (e)",
+        "affects": [
+          "P4-UBN-AC01",
+          "P4-UBN-AC03",
+          "P4-UBN-AC04",
+          "P4-UBN-AC05",
+          "P4-UBN-AC06",
+          "P4-UBN-T06"
+        ]
+      },
+      {
+        "id": "P4-UBN-D-PAST",
+        "kind": "作者",
+        "A": "解放の時点で released の表示の期限（VPOA50 の ReportDateTime＋2 時間、D-RETAIN=A）が受理・期限処理の時刻以前なら、何もしない（aliased のまま、記憶の期限〔元報＋3 時間〕で回収）。場面（D-SOUND=A・D-RETAIN=A。時刻は 2026-08-22 の日本時間）: ① 17:09:01 J_a（ReportDateTime 17:09）→ 17:40:01 VPOA50（ReportDateTime 17:40、aliased）→ 19:41:00 時計の根拠が unverified の期限処理: J_a に保留の印、VPOA50 は自分の期限 19:40:00 を過ぎているので aliased のまま、カード 0 枚 → 時計が直って 19:20:00 に verified の期限処理: J_a が expired になり VPOA50 を判定し直して released、19:20:00〜19:39:59 に VPOA50 の 1 枚、音 0。② 17:00:01 VPOA50（ReportDateTime 17:00、対応報なし）→ 17:01:01 released で出て鳴る → 17:09:01 結び付く VPBS50 の J で aliased（カードは J の 1 枚）→ 19:09:01 J の期限: VPOA50 の期限 19:00:00 を過ぎているので aliased のまま、0 枚 → 20:00:00 に VPOA50 の記録を通知の印ごと回収 → 20:30 その VPOA50 の取消（同じ EventID の新しい取消の報で、発表の時刻〔ReportDateTime〕と制御の時刻〔Control/DateTime〕とも 20:30。元報の通知の印には配送を試みた証拠がある）を受ける: 記録が無いので鳴らない（今の main と同じ）",
+        "B": "対応報の取消での解放（:488〜:489）と同じく、期限切れの形にする（verified は expired の記憶〔元報＋9 時間〕、unverified は保留の印）。場面（A と同じ列）: ① 19:41:00 に VPOA50 は保留の印の付いた released でカード 0 枚 → 19:20:00 の verified で expired に移り（一度当てた期限切れは戻さない、P3-EF-AC02 (4)）、19:20:00〜19:40:00 も 0 枚、音 0。② 19:09:01 に VPOA50 は expired の記憶でカード 0 枚、翌 02:00:00 まで通知の印を持つ → 20:30 その VPOA50 の取消（A と同じ報）を受ける: 通知の印に配送を試みた証拠があるので、取消の desktop・sound の 2 件が鳴る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の言葉 2026-12-09 06:58、AskUserQuestion）",
+        "ruling": "A。〔作〕「何もしない (Recommended)」（2026-12-09 06:58、AskUserQuestion の選択肢の字。判断カード 2026-12-08-UB-VPOA50-取消以外で消えたとき.md〔repo 外〕:61 に統合担当〔親〕が記録。問いは同じカードの :39〜:45）。〔作〕が裏付けるのはその選択肢を選んだことまで。選択肢を A に当てたのは、カード :40 の A の字「何もしない」による統合担当の読み。D-LATE=B の遅着の道にも同じく当てること（AC03 (4)）は統合担当の起草",
+        "reason": "r0 は統合担当の決めにしていた（A・B とも画面と通知が同じ、という読み）。ヘルツの r0 のレビュー（条件付き GO）の P2 で、同じなのは解放を判定するその処理の中だけ（どちらも見えない記録で鳴らない）と分かったので、作者の分岐へ移した（r1）。違いは 2 つ: (1) 画面（場面 ①）: 時計の根拠が unverified で時計が進んだ期限処理の後に、時計が戻って verified になる列で、A は後の verified の期限処理で外れた対応報として判定し直せる（AC02 の (f)）。B は保留の印の付いた released を verified で expired に移すので出ない（:94〜:96・:594） (2) 音（場面 ②）: 先に VPOA50 が出て鳴り、その後に対応報で隠れた列で、A は元報＋3 時間に aliased の記録を通知の印ごと回収し（:591）、B の expired は元報＋9 時間まで印を持つ（:89〜:91。印は baseOf〔:65〜:68〕で alias〔:478〕と期限切れの形へ引き継がれる）。その間に届いた VPOA50 の取消は、記録の無い A では鳴らず、B では印の証拠が unattempted でなければ鳴る（:501、notice-mark.ts:109）。場面 ② の取消は同じ EventID の新しい報で、発表・制御の時刻とも 20:30 にした（取消の ReportDateTime が元報の 17:00 のままだと、取消自身の記録の期限〔その ReportDateTime＋3 時間、:79〜:81〕の 20:00 を受理の 20:30 が過ぎ、A・B とも stale で終わる、:421〜:422）。続報は場面 ② ではどちらも nextOf（:276〜:279）で held になり同じ。場面 ① では違い、19:20:00 の直後に VPOA50 の新しい続報を採ると、A は released のまま（:278）、B は expired から held になる（:279）。A を推す理由: (1) で A は VPOA50 自身の期限の内なら出せる。(2) の A の無音は、VPOA50 の表示も対応報の表示も終わり、元報＋3 時間を過ぎた後の取消だけで、今の main の形（aliased のまま記憶の期限で回収）と同じ。取消の道が期限切れの形にする理由（P3-EF-AC09 (2) の例外、p3-expiry-form.json:590「無いと: 時計を確かめる前に事実と通知の印を捨て、確かめた後も記憶が残らず H19 の取消が鳴らない」）は記録を除く今の道との比べで、aliased のまま残す A では事実と通知の印が元報＋3 時間まで残る。A は既存の試験 briefing-unit.test.ts:280（対応報の期限の後も VPOA50 は aliased、:279 の tick は T0＋2 時間で VPOA50 の released の期限も同じ時刻）と P3-C12-T14 の行（:726）の期待を変えない。B なら :280 の期待が aliased から expired に変わり（allowedPaths の外なので、B を採るときは本契約を改めて起草し直す）、記憶の長さが 3 時間から 9 時間になる。場面の値はどれも読んだ値で、走らせていない",
+        "affects": [
+          "P4-UBN-AC01",
+          "P4-UBN-AC02",
+          "P4-UBN-AC04",
+          "P4-UBN-T01",
+          "P4-UBN-T03"
+        ]
+      },
+      {
+        "id": "P4-UBN-D-PENDING",
+        "kind": "作者",
+        "A": "期限処理の根拠が unverified で対応報に保留の印（expiryPending）が付いたときも、見えなくなったとして判定する（awaiting は何も当てないので判定もしない）",
+        "B": "verified の期限処理で対応報が expired の記憶に移るときだけ判定する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の言葉 2026-12-09 06:58、AskUserQuestion。起草〔2026-12-08〕では統合担当の決めで、画面が変わるので作者に見せた）",
+        "ruling": "A。〔作〕「数える (Recommended)」（2026-12-09 06:58、AskUserQuestion の選択肢の字。判断カード 2026-12-08-UB-VPOA50-取消以外で消えたとき.md〔repo 外〕:60 に統合担当〔親〕が記録。問いは同じカードの :36〜:38）。〔作〕が裏付けるのはその選択肢を選んだことまで。選択肢を A に当てたのは、カード :37 の A の字「数える」による統合担当の読み。D-LATE=B の遅着の道で unverified の保留の印が付いたときにも数えること（AC03 (4)）は統合担当の起草",
+        "reason": "P3-EF-AC02 (2)（p3-expiry-form.json:470）は保留の印のある記録を「view から外し、通知の判定では見えない記録として扱う」と書き、(4) は「一度当てた表示の期限切れは根拠が替わっても…戻さない」。visible（briefing-unit.ts:58）と counterpartOf（:183〜:184）も保留の印のある対応報を見えないものとして扱い、印の付いた対応報の後に届いた VPOA50 は今も held から released になる（:277〜:279）。B なら unverified の間は対応報も VPOA50 も見えない（0 枚）。A は判定の起点を「見えている active の対応報が無くなったとき」の 1 本にし、unverified の道に別の条件を足さない。解放した VPOA50 の released の期限の判定（D-PAST）は、受信と同じく手元の時計で行う（P3-EF-AC02 (5)）"
+      },
+      {
+        "id": "P4-UBN-D-RECHECK",
+        "kind": "作者",
+        "priorRulings": [
+          "P4-UBN-D-PAST=A（作者裁定 2026-12-09 06:58、本契約）: 〔作〕「何もしない (Recommended)」。選んだ選択肢 A の字は「解放の時点で released の表示の期限…が受理・期限処理の時刻以前なら、何もしない（aliased のまま、記憶の期限〔元報＋3 時間〕で回収）」で、同じ A の場面 ① は、時計が直った後の verified の期限処理で判定し直して VPOA50 のカードが出る列",
+          "P4-UBN-D-PENDING=A・P4-UBN-D-OVERWRITE=A・P4-UBN-D-LATE=B（同じ 2026-12-09 06:58 の作者裁定）"
+        ],
+        "A": "判定し直さない（r5 の AC の形。判定の起点を足さない）: D-PAST=A で見送った VPOA50 を後で判定するのは、その VPOA50 に aliasOf（:185〜:186）で届く対応報の記録のどれかが、後の処理で AC01 (1) の外れ方をしたときだけ。例: 外れた対応報が保留の印を持つ記録として同じ EventID の全体のまま残り、後の verified の期限処理で expired の記憶に移るとき（AC02 の (f)、AC03 (4) の (ii) の EventID が同じ場合）と、同じ VPOA50 に結ぶ別の対応報（記録雨の KJ_a と線状の J_a の組の片方）が残っていて、後の期限処理で外れるとき（reason の KJ_a）。届く記録が 1 つも残らない外れ方で見送った VPOA50 は aliased のまま、記憶の期限（元報＋3 時間）で回収",
+        "B": "判定し直す（対象を絞る）: 取消以外の外れ方の判定で、自分の released の表示の期限（元報＋2 時間）が処理の時刻以前だったので D-PAST=A により見送った VPOA50（AC01 (3)）だけを、時計の根拠が verified に戻った後の期限処理で見直し、見えている active の対応報が無く、その期限の内なら無音で released にする。見直さないもの: 対応報の取消で残った aliased（枝番の無い親番 J の取消が VPOA50 J_a に届かない残存、作者承認 2026-12-03 12:55。outOfScope の 2 項目、残存 (2)）と、復元で読んだ既存の aliased（残存 (4)）。見直すものに入るもの: outOfScope の最初の項の押し出しの列（19:41:00 の unverified の期限処理で D-PAST により見送った VPOA50）も、19:20:00 の verified の期限処理で 19:39:59 まで出る。見送ったかを示す欄は今の VPOA50 の記録に無い（p3-briefing-unit.types.ts:102 の aliased は effective・本文・areas だけ）ので、見分け方（記録に印を足すと保存の欄が変わる、など）は起草し直しで決める。採るなら本契約を起草し直す（判定の起点を「外れた対応報」の外に足すので、AC02・AC03・P4-UBN-RES-01・persistedFields〔D-RETAIN=A の「記録の欄も変えない」〕と、outOfScope の退去・復元の項に及ぶ）。unverified の処理の時点で保留の印の付いた released にしておく形は、後の verified の期限処理で expired の記憶に移る（briefing-unit.ts:594 の lapsed）のでカードが出ず、B にならない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の言葉 2026-12-09、AskUserQuestion）", "ruling": "A（2026-12-09、作者が AskUserQuestion で「出し直さない (Recommended)」と答えた）。判定し直さない。〔作〕が裏付けるのはその選択肢を選んだことまで。選択肢を A に当てたのは統合担当の読み。B なら本契約を起草し直す（下の B の字のとおり）",
+        "reason": "問い: 手元の時計が進んでいる間に、記録的短時間大雨の VPOA50 のカードを「自分のカードの期限〔発表から 2 時間〕を過ぎた」と判定して出さなかったとき、時計が正しい時刻に直った後に、その期限の内ならカードを出し直すか。対象は、VPOA50 の対応電文の VPBS50 のカードが、期限切れではなく、新しい版や別の報に置き換わって消えた場合（VPBS50 が期限切れで消えた場合は、裁定済みの D-PAST=A の場面 ① のとおり、期限切れでも対応報の保留の記録が残れば A・B とも時計が直った時刻から出て、この問いでは変わらない。時計が直る前にその記録も容量の押し出しで失われれば、B だけが出す）。場面（2026-08-22 の日本時間。時計の根拠は 19:20:00 に確かめられるまで unverified〔時計がまだ確かめられていない〕とする。awaiting〔確かめを待っている〕なら J_b に保留の印が付かず、枚数が変わる。この VPOA50 に結び付く VPBS50 は J_a だけとする）: 17:09:01 に線状降水帯の予測の VPBS50 J_a を受ける（カードは発表から 3 時間の 20:09:00 まで）→ 17:40:01 に VPOA50（発表 17:40、カードの期限 19:40:00）を受ける。J_a のカードが出ている間は VPOA50 を J_a の対応電文として扱い、カードにしない → 手元の時計が進んでいて時計がまだ確かめられていない間に、時計が 19:54:00 を指しているときに J_a の新しい版 J_b を受ける（発表 17:39、カードの期限 19:39:00、EventID は J_a と違う）。J_b は遅れて着いた版として採り、J_a のカードは消え、J_b も期限を過ぎた印が付いて出ない。この時点で VPOA50 を出すかを判定するが、時計の 19:54:00 は VPOA50 の期限 19:40:00 を過ぎているので出さない。画面のカードは 0 枚 → 時計が確かめられ、正しい時刻 19:20:00 で期限の処理が走る。A（判定し直さない）: VPOA50 は出ないまま、19:20:00〜19:40:00 も 0 枚（記録は 20:40:00 に消える）。B（判定し直す）: 19:20:00 から 19:39:59 まで VPOA50 のカードが 1 枚（音は鳴らない）。推奨は A。理由: この場面が起きるのは、時計が確かめられていない間に VPOA50 の発表から 2 時間を越えるほど時計が進み、そのうえ対応電文の VPBS50 が置き換わったときだけで、A は裁定済みの D-PAST=A の字のまま実装できる。B を採ると、どの VPOA50 を見送ったかを見分ける仕組みが要り（今の記録には無い）、この契約を起草し直す。（以下は統合担当の記録。D-SOUND=A・D-RETAIN=A・D-OVERWRITE=A・D-LATE=B・D-PAST=A・D-PENDING=A。読んだ値で、走らせていない。ヘルツの r3 のレビュー〔P2〕で見つかり、r4 の再確認〔条件付き GO〕の P2 2 件・P3 1 件で字を直した〔r5〕。D-PAST=A の場面 ① は、外れた対応報が保留の印を持つ記録として同じ EventID の全体のまま残り後で判定される列で、画面は逆になる〔① は出る、上の場面は出ない〕。この違いを書いた作者の字は無いので、作者の字から一意には出ない）コードの読み: J_a は T04 の線状の報（予測だけで表示の期限 20:09:00、記録は親番 normal/VPBS50/JPTK202608221709）、VPOA50 は aliased。J_b は T06 の J_a2 の EventID を JPTK202608221709_202608221739 に替えた報で、根拠 unverified の遅着の道で同じ親番の記録を上書きし、記録は J_b の EventID を持つ保留の印の記録になる（:425）。J_a は外れ、VPOA50 は自分の期限 19:40:00 を過ぎているので aliased のまま（D-PAST=A）。19:20:00 の verified の期限処理は保留の印のある記録があるので時計によらず当たり（:586 の pendingMin）、J_b は expired の記憶に移る（:594 の lapsed）が、その記録から aliasOf（:185〜:186）で引けるのは J_b の EventID の VPOA50 で、J_a の VPOA50 に届かない。VPOA50 の記憶の期限は 20:40:00。A でも出る場合（ヘルツの r4 の P2）: J_b の EventID が J_a と同じ（T06 の J_a2 を unverified で受ける）なら、19:20:00 に保留の印の記録が外れて判定し直し、同じ 1 枚が出る。同じ VPOA50 に結び付く別の対応報（K の付く記録雨の KJ_a、発表 17:09、表示の期限 19:09:00）が 19:54:00 の後も記録に残っていれば（保留の印か active のまま）、19:20:00 の verified の期限処理で KJ_a が expired の記憶に移るので外れた対応報に数え、aliasOf(KJ_a) が J_a の VPOA50 を引いて、A でも 19:20:00〜19:39:59 に 1 枚出る。A で出ない列（VPOA50 に aliasOf で届く対応報の記録が 1 つも残らない外れ方で、D-PAST により見送った列）: 取消以外の遅着の上書き（上の場面）、遅着の道の replaced（AC03 (4) の (iii)）、awaiting の遅着で EventID の全体が違う next の採用（AC03 (4) の (iv)）、取消以外の受理の置換・上書き・自分の続報の replaced（:463〜:496 は時計の根拠によらず受理の時刻で当て、外れた記録に保留の印を残さない）。上の場面を根拠 awaiting で受けると、遅着の道の lapsed は記録を変えず（:95）J_b のカードは 19:39:00 まで見えたまま残るが、VPOA50 のカードは A では同じく 0 枚（ヘルツの r4 の P3）。A を推す理由: 起きるのは、時計の根拠が verified でない（unverified か awaiting）間に、VPOA50 の ReportDateTime＋2 時間を越えるほど時計が進んでいて、VPOA50 に届く対応報が上の外れ方で全部外れたときだけで、A は D-PAST=A の字（aliased のまま、記憶の期限で回収）のまま。B は判定の起点を足し、見送ったかを記録から見分ける形が要る",
+        "affects": [
+          "P4-UBN-AC02",
+          "P4-UBN-AC03"
+        ]
+      },
+      {
+        "id": "P4-UBN-D-SCOPE-CANCEL",
+        "kind": "統合担当",
+        "A": "取消の受理（candidate.cancelled）には本契約の判定を足さない。対応報の取消での解放は今の :482〜:491 のまま",
+        "B": "取消の受理でも、取り消した記録（自分の記録と移す元の親番）を外れた対応報として本契約の判定に通す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、起草 2026-12-08）",
+        "ruling": "A（統合担当の決め。作者裁定 Q-UBV-NONCANCEL の題は「取消以外」）",
+        "reason": "B なら、枝番の無い親番 J の取消で線状の J_a のカードが消えたときに VPOA50 J_a を出せる（p4-ub-snow-branch-002.json:510 の作者承認の残存 (2)②、p4-ub-vpoa50-cancel.json:421 の残存 (2)。aliasOf は取消の報の EventID J で引くので届かないが、B は取り消した記録の EventID の全体で引く）。この残存は作者が 2026-12-03 に残存として承認したもので、直すかを作者に聞いていない。本契約の題（作者裁定の字「取消以外」）の外なので A にし、B で直せる見込み（読んだ値で、走らせていない）を残存 (2) に書く"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-UBN-ORIGIN",
+        "status": "closed",
+        "source": "作者の言葉 2026-12-08 19:04〔作〕「判断の裁定についてはすべて推奨として記録して、ここでハンドオフ整理・wrap-upをお願いします。」（判断カード 2026-12-08-UB-VPOA50-対応報が取消以外で消えたとき.md〔repo 外〕:42〜:44）。問いはカードの問い 1（:26〜:31）",
+        "closed": "〔作〕が裏付けるのは、推奨の★イ（カード :28「この契約は今の形で出す。最後の VPBS50 が期限・置換で消えたら VPOA50 を出す直しは、VPBS50 が 1 つの場合も含めて別の契約にする」）を採ることまで。本契約はその別の契約。期限・置換で出すことはカード :28 の字。「見えている VPBS50 が無くなったら出す」という判定の向きはカード :29 で統合担当の読みと書かれている。別の枝の上書き（D-OVERWRITE）、通知（D-SOUND）、表示の期限の起点（D-RETAIN）、遅着（D-LATE）は作者の字に無いので作者の分岐にした。期限を過ぎた VPOA50 の扱い（D-PAST）も、r1 でヘルツのレビューの指摘（A・B で画面と音が違う列がある）を受けて作者の分岐に移した。容量の退去の順（カードの問い 2、Q-UBV-EVICT）は別の契約（P4-UB-EVICT-ORDER-001、本契約より先に配送する）で、本契約の外",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBN-PATHS",
+        "status": "closed",
+        "source": "起草の子が 52949d1a の briefing-unit.ts を読んだ（2026-12-08 22 時台。走らせていない）",
+        "closed": "見えている active の VPBS50（visible、:58）が対応報でなくなる道を全部挙げ、扱いを決めた: (1) 期限処理の collect（:590〜:602）: 表示の期限で lapsed（:594、verified は expired の記憶、unverified は保留の印）か、記憶の期限も過ぎて除く（:595）→ AC02。awaiting は何も当てない（:583 の applies）。終了入力（silent、:699）と restore の collect（:684）も同じ関数 (2) 他の報の発生による置換（:468〜:475、区域が 0 の予測は replaced の記憶、:474）→ AC03 (3) 自分の続報が予測を全部除かれて replaced で採られる（nextOf の :273 と :492）→ AC03 (4) 同じ subject の別の枝の上書き（親番の記録が EventID の全体の違う報に替わる、:492）→ AC03・D-OVERWRITE (5) 遅着の採用（:421〜:431、早く返す道）→ D-LATE=B で AC03 (4) (6) 取消（:263・:482〜:491）→ D-SCOPE-CANCEL で外す (7) 容量の退去（:437〜:455、evictOne :205〜:216）→ outOfScope（作者裁定 P3-C12-EVICT-PROTECT=A〔p3-briefing-unit.json:229・:233〕で退去による依存の欠けは保証外、P3-C12-EVICT-AFTER の (c)〔:403〕。表示の期限を過ぎて回収前の対応報は第 0 段〔:207〕で退去しうるが、製品の経路は受信の前に期限を回収する〔owner-runtime.ts:483〕。ただし時計の根拠が unverified なら、受信の前の回収は保留の印を付けるだけで、印の付いた対応報は記憶の段〔:206〜:207〕に入り、ReportDateTime の古い順で押し出されうる。outOfScope の最初の項の、保留の印の対応報の列） (8) 移す元の親番の記録（movedFrom、:462）: 記録は同じ EventID のまま EventID の全体の subject へ移るので、受理の後も対応報が残る（expiry-form.test.ts:207 の期待 aliased） (9) 復元: 保存物の中ですでに対応報が見えない aliased は、復元の collect で外れる対応報が無いので判定されない → 残存 (4)。VPOA50 の側の受理（nextOf の :276〜:279）は今のまま",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBN-TESTS",
+        "status": "closed",
+        "source": "起草の子が reconstruction/test の「aliased」を grep し、briefing-unit の briefing-unit.test.ts・snow-branch.test.ts と expiry-form.test.ts の該当の試験と、sequences.json の O01・O03・O07・O08 の U-B の step を読んだ。VPOA50 を使うほかの 10 file（recovery・rain-recovery-cancel・repl・display-vocab・layout2・short・unreadable-order4・expiry-form-h51・briefing-runtime・briefing-host）と layout10 は、VPOA50・KJPTK・線状降水帯・tick・HOUR の行を grep で見ただけで、全文は読んでいない（2026-12-08 22 時台。走らせていない）",
+        "closed": "(1) 期待が変わる見込みの既存の試験は、読んだ範囲で 0（読んだ値）: briefing-unit.test.ts:279〜:280 は VPOA50 と対応報の ReportDateTime が同じ 17:09 で、T0＋2 時間の tick で VPOA50 の released の期限も来ているので D-PAST=A なら aliased のまま（B なら expired に変わる）。P3-C12-T14（:712・:726）の lapsed も同じ。P3-C12-T15 の EVICT-PROTECT の行（:775〜:781）は退去で、本契約の外。expiry-form.test.ts:182〜:207 は親番から EventID の全体へ移す訂正で、受理の後も対応報が残る。UBV の T01〜T05（snow-branch.test.ts:252〜:305）は取消の道か、19:09 より前で終わる (2) sequences.json: O01:89〜96・O03:15〜21・:27〜30・O07:64〜70 の U-B の step は 17:09〜20:27 の中で、aliased の VPOA50 がある間に対応報の表示の期限が来る step は無い（O01:96 の 20:27 は VPOA50 の無い列）。O08:14〜21 の VPOA50 は対応報の無い held→released。期待は変わらない見込み (3) grep だけの 11 file: 期待が変わる形（VPOA50 の ReportDateTime が対応報より後で、対応報の表示の期限を過ぎる tick か restore を当てる形と、線状の対応報が置換・上書きされる形）は grep の行に見当たらなかった（rain-recovery-cancel は対応報の無い JPTC の VPOA50、briefing-runtime の tick は 1 秒・60 秒、線状の行は別の state の表の行）。全文を読んでいないので見込みの値 (4) 数えていない: reconstruction/test の外（root の test/ は旧築）。全 reconstruction の試験は requiredCommands で確かめ、期待を変える要が出たら、変える前に止めて報告する (5) r3（D-LATE=B）: reconstruction/test で「遅着」を grep した 9 file のうち、U-B の遅着の採用（前の見える記録への新しい版の遅着）を当てるのは briefing-unit.test.ts の P3-C12-T15 の LATE-INVERSION の行（:746〜:753）と P4-RL の removals の行（:875〜:882）で、どちらも同じ Y の報だけで aliased の VPOA50 が無いので、期待は変わらない見込み（読んだ値）。:216〜:219 は記録の無い subject への遅着、:658〜:660 と P3-C12-T12（:665〜:669）は stale の遅着で、採用の道を通らない",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBN-BASELINE",
+        "status": "closed",
+        "source": "起草の子が 52949d1a の作業ツリー（~/dev/fleq-ubnc、draft/ub-noncancel）で、本契約を足す前に走らせた（2026-12-08 22 時台、node は既定の版）",
+        "closed": "check-manifest rc 0、check-sequences rc 0、check-contract rc 1（PASS 200、FAIL 2: P3-RAIN-RECOVERY-CANCEL-001 と P4-UB-SNOW-BRANCH-002 の briefing-unit.ts:486 の «»〔当時の hash 6502c2b9a4974dd4。配送の付け直しの道具がこの字を引用として拾わないよう、2026-12-09 の発注前点検で書き方だけ改めた〕。P4-UB-VPOA50-CANCEL-001 の実装 52949d1a が :486 の字を変えたもので、その契約の AC06 (1) で配送のときに付け直す）。本契約を足した後の値は commit の報告に書く",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBN-AUTHOR",
+        "status": "closed",
+        "source": "作者の言葉 2026-12-09 06:58（AskUserQuestion の 6 問の選択肢の字）〔作〕D-SOUND「鳴らさない (Recommended)」、D-RETAIN「発表から 2 時間 (Recommended)」、D-OVERWRITE「出す (Recommended)」、D-LATE「含める」、D-PENDING「数える (Recommended)」、D-PAST「何もしない (Recommended)」。判断カード 2026-12-08-UB-VPOA50-取消以外で消えたとき.md〔repo 外〕の「裁定」の節（:52〜:61）に統合担当〔親〕が記録。問いは同じカードの :21〜:45",
+        "closed": "r2 の unresolvedQuestions の Q-UBN-AUTHOR（作者の分岐 5 件と、統合担当の決めの D-PENDING）を閉じた。5 問は推奨の A、D-LATE だけ推奨と逆の B。r3 で D-LATE=B の形を objective・AC01 (5)・AC03 (4)・AC04 (10)・AC05・AC06 (3)(5)・AC07 (2)・T06・RES-01・artifactRequirements に通し、outOfScope の遅着の項を外した。選択肢を A・B に当てた読みと、B の例外の範囲は統合担当の読み（P4-UBN-D-LATE の ruling）。r2 の requiredEvidence の「D-LATE=B を採ったときは…改めた版」は r3。D-RETAIN=B・D-PAST=B は採られなかったので、allowedPaths・persistedFields は r2 のまま",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBN-RECHECK",
+        "status": "closed",
+        "source": "作者の言葉 2026-12-09（AskUserQuestion の答えの字「出し直さない (Recommended)」。P4-UBN-D-RECHECK の ruling と commit 2f15f1b5〔08:21〕に記録）",
+        "closed": "P4-UBN-D-RECHECK=A（判定し直さない）で確定。発注前点検（2026-12-09、main fcdf1bdb の上の木）で unresolvedQuestions から移した。閉じる前の owner は user、blocks は P4-UBN-AC02・P4-UBN-AC03。閉じる前の resolveBy の字: 「裁定済み（2026-12-09、作者が AskUserQuestion で「出し直さない (Recommended)」と答えた＝A）。残りは判断カード〔repo 外〕への統合担当の記録の行を requiredEvidence に写すだけ。経緯: 発注前点検の前に、作者の分岐 P4-UBN-D-RECHECK（r4 で足し、r5 で A・B の範囲を直した。D-PAST=A で見送った VPOA50 を、aliasOf で届く対応報の記録が 1 つも残らない外れ方でも、時計が直った後に判定し直すか。B の対象は取消以外の外れ方で D-PAST により見送った VPOA50 だけで、対応報の取消の残存と復元の aliased は見直さない）を作者に聞いた。A（判定し直さない）で確定」。requiredEvidence の 2 つ目（B を採るときの改めた版）は A なので要らない",
+        "remaining": "requiredEvidence の 1 つ目のうち、判断カード〔repo 外〕に統合担当が記録した行の番号は写していない（点検の子は repo の外を開けない）。統合担当が写す"
+      },
+      {
+        "id": "Q-UBN-PRECHECK",
+        "status": "closed",
+        "source": "統合担当の子の発注前点検（2026-12-09、~/dev/fleq-ubnc の draft/ub-noncancel に main fcdf1bdb を merge した木 0e4baba4、node は既定の版）。数えた script は作業ツリーの未追跡の .review/ に置き、確かめた後に消した",
+        "closed": "(1) 載せ直し: draft/ub-noncancel 2f15f1b5（r6 と D-RECHECK の裁定）に main fcdf1bdb（P4-UB-VPOA50-CANCEL-001 の配送の改訂、P4-UB-EVICT-ORDER-001 の実装 f14f5a8f と配送の改訂、P4-DISPLAY-CAPACITY-002）を merge した。衝突は無かった。52949d1a..fcdf1bdb で briefing-unit.ts は evictOne の :200・:202〜:204・:206〜:207・:211〜:212 の行の中の書き換えだけで、927 行のまま。snow-branch.test.ts は :289 のコメントの字だけで 306 行のまま。briefing-unit.test.ts は :893 の後に 79 行足された（本契約の引く :279〜:781 は動いていない）。meta.sequencesSha256 を main の sequences.json（e0ba675e…）にそろえた (2) «»: 本契約の 46 本のうち 41 本は引いた行の中身から計算し直して一致した。正式な 4 本（p4-ub-vpoa50-cancel.json:188・:421、p3-briefing-unit.json:403、p3-expiry-form.json:590）は、CANCEL と EVICT の配送が同じ行の末尾に字を足したもので、行の番号は同じ。引く意味（:188 の outOfScope の最初の項の (1)、:421 の残存 (1) の (a)(b)〔EVICT の書き足しは (c)〕、:403 の P3-C12-EVICT-AFTER の (c)、:590 の UBV の書き足し〔AC06 (4) が前提にする字〕）が残ることを開いて確かめ、今の行の hash に付け直した。Q-UBN-BASELINE の記録の中の briefing-unit.ts:486 の hash（52949d1a の時点ですでに古い）は、配送の付け直しの道具が引用として拾わない書き方に改めた (3) «» の無い行の参照: p3-briefing-unit.json の :139・:380・:396・:403・:447・:1034・:1214、p4-ub-vpoa50-cancel.json の :188・:238・:243・:245・:246・:421、p3-expiry-form.json の :495・:590、p4-ub-snow-branch-002.json:510、p3-terminal-rain-evict.json:183 はどれも行の中の書き換え（字の書き足しか、«» の hash の付け直し）で、行の番号は動いていない。p4-ub-snow-branch-002.json:510 の (2)② と、AC06 (2) が書き足す場所の p4-ub-vpoa50-cancel.json:238 の「本契約の後は「最後の」対応報が見えなくなった後にも同じ形になる」は残っている。AC06 (3) の書き足しの場所に、CANCEL の配送が足した括弧の後と書き足した。AC06 (7) の EVICT-ORDER の行の番号を main の版（:234・:277）に直した (4) 後の裁定・配送で前提は変わらない: EVICT-ORDER は evictOne の順だけを変え、順を動かすのは見えている active の対応報のある aliased だけ（key の reduce）。本契約の outOfScope の最初の項と残存 (1) の、保留の印の付いた対応報が記憶の段で押し出される列は今も残る。Q-UBE-PRECHECK (4) が本契約の点検に残した D-LATE=B との照らし合わせ: 本契約 r6 の遅着の道は :421〜:431 で、:430 の return で押し出し（:437〜:438）より前に返る（今の木の briefing-unit.ts で確かめた）。本契約が遅着の道に足すのは解放で、押し出しを足さない（AC05 (1)・allowedPaths）ので、EVICT-ORDER の押し出しの順は変わらない (5) decisionBranches は 8 本とも確定（作者 7 本は AskUserQuestion の答えの字を持つ、統合担当 1 本）。「起草案」「裁定待ち」「未」の status は 0 本 (6) 配送で付け直す本数: briefing-unit.ts の :422 より後を引く他の契約の正式な «» は 70 本（AC05 (2)、:430 の 1 本を含む）。ほかに本文の «» が 2 本あり、どちらも briefing-unit.ts:486 の古い hash 6502c2b9a4974dd4（p4-ub-evict-order.json:103 の記録と、p4-ub-vpoa50-cancel.json:38 の経緯）で、今の木の briefing-unit.ts のどの行とも合わない。reanchor-target.py が 0 行一致で止まる形なので、配送で道具を回す前に統合担当がこの 2 つの書き方を改める。二段目は本契約の AC06 の p3-terminal-rain-evict.json:203 の 1 本だけ（一段目で字の変わる 72 行を引く «» は、ほかに 0 本）。p3-briefing-unit.json の :380・:319・:25 を引く sequences.json の «» は 26・4・2 本（二段目 0 本）、p4-ub-vpoa50-cancel.json の :188・:421 を引く p4-ub-evict-order.json の :277・:234 の 2 本（二段目 0 本）。本契約の «» は、行が動く briefing-unit.ts の分と、AC06 で字の変わる行を引く分を配送の時に付け直す",
+        "remaining": ""
+      },
+      {
+        "id": "Q-UBN-BASEOID",
+        "status": "closed",
+        "source": "統合担当の子の発注前点検（2026-12-09、~/dev/fleq-ubnc の draft/ub-noncancel、main fcdf1bdb を merge した木）。数えた script は作業ツリーの未追跡の .review/ に置き、確かめた後に消した",
+        "closed": "(1) 載せ直し: P4-UB-EVICT-ORDER-001 の配送（fcdf1bdb）の後の main を merge した（Q-UBN-PRECHECK (1)） (2) requiredEvidence の 1: 本契約の «» 45 本は載せ直した木で全部 PASS（付け直しは 4 本、どれも同じ行の番号で、52949d1a の木で引いた briefing-unit.ts の行は番号も中身も変わっていない）。check-contract は rc 0・FAIL 0 (3) requiredEvidence の 2: AC05 (2) の本数は、:460 より後 55 本・:422〜:460 15 本（計 70 本）。r3 の 51・13 本との差は P4-UB-EVICT-ORDER-001 の 4・2 本 (4) baseOid を 1e638f353c0250b7802e11edb4240fbeac7fc703（(2)・(3) と AC05・AC06・requiredCommands の字を当てた commit）にした。checker 3 本はその木で rc 0 (5) 閉じる前の resolveBy の字（そのまま残す）: 配送の順は P4-UB-VPOA50-CANCEL-001 → P4-UB-EVICT-ORDER-001 → 本契約に固定する（AC06 (7)、Q-UBE-BASEOID）。EVICT-ORDER の配送の後、本契約を main に載せ直して発注前点検で baseOid を割り当てる",
+        "remaining": ""
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。外れた対応報から VPOA50 を引くのも、残る対応報を数えるのも、同じ運用区分の中だけ（aliasOf・counterpartOf の subject の頭に運用区分を含む）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-UB-VPOA50-NONCANCEL-001",
+    "mode": "implementation",
+    "objective": "U-B で、aliased の VPOA50 と結び付く見えている active の VPBS50（対応報）が、取消以外で全部見えなくなったとき、VPOA50 を released にして出す（作者裁定 2026-12-08 19:04 の Q-UBV-NONCANCEL＝イ、カード :28。対応報が 1 つの場合を含む）。対象の道は、期限処理での表示の期限（AC02）、他の報の発生による置換と自分の続報の replaced（AC03）、同じ親番の別の枝の上書き（D-OVERWRITE=A、AC03）、取消以外の遅着の採用（D-LATE=B、作者裁定 2026-12-09 06:58。作者裁定 P3-C12-LATE-INVERSION=A の「同じreduceで消える記録は他のsubjectへ作用しない」への例外 1 つ、AC03 (4)）。判定は同じ処理の後の state で行い（同じ処理で 2 つの対応報が外れる場合、受けた報自身が対応報になる場合を含む）、解放した VPOA50 の期限は D-RETAIN=A、通知は D-SOUND=A（作らない）に従う。取消・容量の退去・保存物の再判定は変えない（AC04）。保存の形・版は変えない（D-RETAIN=A のとき）。p4-ub-vpoa50-cancel.json の残存 (1) の (a)(b) を直す（(c) の押し出しの順は別の契約）",
+    "baseOid": "1e638f353c0250b7802e11edb4240fbeac7fc703",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-ub-vpoa50-cancel.json",
+      "reconstruction/contracts/p4-ub-snow-branch-002.json",
+      "reconstruction/contracts/p3-briefing-unit.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p4-removal-loss.json",
+      "reconstruction/src/domains/briefing/briefing.ts",
+      "reconstruction/src/units/briefing/briefing-unit.ts",
+      "reconstruction/test/briefing-unit/briefing-fixture.ts",
+      "reconstruction/test/briefing-unit/briefing-unit.test.ts",
+      "reconstruction/test/briefing-unit/snow-branch.test.ts",
+      "reconstruction/test/expiry-form/expiry-form.test.ts",
+      "test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221709.xml",
+      "test/fixtures/phase6b_VPOA50_JPTK202608221709_202608221709.xml"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/units/briefing/briefing-unit.ts（AC05。行を足してよい。足してよいのは receiveCandidate と collect の中の行と、両方から呼ぶ関数 1 つまで。既存の行の字を変えてよいのは、AC05 (2) の例外の遅着の道の return の行〔:430〕と、AC05 (5) の遅着の道のコメント〔:418〜:420〕だけ）",
+      "reconstruction/test/briefing-unit/snow-branch.test.ts（file の末尾〔:306 の後〕に describe を 1 つ足すことだけ。既存の行は変えない）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-ub-vpoa50-noncancel.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M17"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-UB-VPOA50-CANCEL-001",
+      "P3-UNIT-B-001",
+      "P3-EXPIRY-FORM-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-briefing-unit.types.ts#BriefingRecordRainCurrent"
+    ],
+    "publicFunctions": [
+      "export を足さない。型・関数の形（parseBriefing・reduceBriefingUnit・briefingUnitCodec・toBriefingView）は変えない。BriefingRecordRainCurrent は変えない（D-RETAIN=A のとき。保存の形の確かめのために挙げる）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__phase6b_VPBS50_KJPTK202608221709_202608221709",
+      "test__fixtures__phase6b_VPOA50_JPTK202608221709_202608221709"
+    ],
+    "sequenceIds": [
+      "O03"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-UBN-RES-01",
+        "target": "外れた対応報 1 件ごとの解放の判定（受理 1 通と期限処理 1 回）",
+        "limit": "外れた対応報 1 件につき Map の引き 10 回まで。受理 1 通・期限処理 1 回につき、処理の後の配列の索引（indexOf）の作り直しを 1 回まで",
+        "unit": "回",
+        "scope": "外れた対応報 1 件ごとに aliasOf（K を除いた ID と EventID の全体の VPOA50、最大 2 回の引き、:185〜:186）と、見つかった aliased の VPOA50 ごとに処理の後の state への counterpartOf（reportAt 2 回、各 2 subject、:176〜:184）で、最大 2＋2×4＝10 回。処理の後の state を引く索引は、受理・期限処理の 1 回で O(N) の作り直しを 1 回まで足してよい（N は件数の上限 256。今の receiveCandidate と collect も配列の全体を 1 回ずつ作り直す〔:493〜:496・:590〜:602〕）。外れた対応報の数を長さに持つ配列への includes など、外れた件数×件数の走査はしない（256 件が同じ期限処理で外れると O(N²) になる）。外れた対応報の数は、受理では置換の対象（:467 の targets、今の loop と同じ数）と自分の記録の 1 件、遅着の採用（D-LATE=B、AC03 (4)）では前の見える記録の 1 件、期限処理では lapsed か除いた VPBS50 の数（最大 256。同時の期限の一括は collect の ponytail の注記〔:580〕と同じ稀な一括）。state の全体の直列化・新しい索引の型は足さない。件数の上限 256 は変えない",
+        "source": "AGENTS.md の受信経路の計算量、AC05 (4)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-B"
+    ],
+    "persistedFields": [
+      "変えない（D-RETAIN=A のとき）。保存の版は p3-briefing-unit-v8 のまま、記録の欄も変えない。解放した VPOA50 は今の released の形（retainUntil は source の ReportDateTime＋7,200,000 ms、decode の等式〔:846〜:847〕）。D-RETAIN=B を採るときは本契約を改めて起草し直す（版と decode の変更は本契約の allowedPaths の外）"
+    ],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "容量の退去（evictOne、briefing-unit.ts:205〜:216・:437〜:455）: aliased の VPOA50 が見えている対応報より先に押し出される順（作者裁定 Q-UBV-EVICT＝イ、本契約より先に配送する P4-UB-EVICT-ORDER-001 で直す）と、対応報が退去で消えた後の aliased（作者裁定 P3-C12-EVICT-PROTECT=A〔p3-briefing-unit.json:229・:233〕の「依存の欠けは保証外」、P3-C12-EVICT-AFTER の (c)〔:403〕）。本契約では退去した記録を外れた対応報に数えない（既存の試験 briefing-unit.test.ts:781 の期待 aliased のまま）。この決めで残る列（本契約も P4-UB-EVICT-ORDER-001 も直さない。ヘルツの r0 のレビューの P3。値は読んだ値で、走らせていない）: 17:09:01 J_a（ReportDateTime 17:09）→ 17:40:01 VPOA50（ReportDateTime 17:40、aliased）→ 19:41:00 時計の根拠が unverified の期限処理（J_a に保留の印、VPOA50 は自分の期限 19:40:00 を過ぎているので aliased のまま、D-PAST=A）→ 256 件が埋まった state で unverified のまま新しい報を受けると、保留の印の J_a は記憶の段に入り（:206〜:207。第 0 段は受けた入力の根拠が verified のときだけ）、記憶の段に J_a より古い記録が無ければ J_a が押し出される（:211〜:212）→ 時計が直って 19:20:00 に verified の期限処理: 判定し直す J_a が無いので、VPOA50 は自分の期限（19:40:00）の内なのに aliased のままで出ない（記憶の期限 20:40:00 で回収）。押し出しを解放の起点から外した A の形（P3-C12-EVICT-PROTECT=A）の残存で、EVICT-ORDER が順を動かすのは見えている対応報のある aliased だけ（p4-ub-evict-order.json の objective・P4-UBE-AC01）なので、保留の印の対応報のこの列は残る",
+      "対応報の取消での解放（briefing-unit.ts:482〜:491、P4-UB-VPOA50-CANCEL-001）と、枝番の無い親番 J の取消が VPOA50 J_a に届かない残存（p4-ub-snow-branch-002.json:510 の (2)②、作者承認 2026-12-03 12:55）。P4-UBN-D-SCOPE-CANCEL。P4-UBN-D-RECHECK を B で裁定しても、この aliased は見直さない（B の対象は取消以外の外れ方で D-PAST により見送った VPOA50 だけ）",
+      "保存物の中ですでに対応報が見えない aliased の VPOA50 の再判定（restore で全部の aliased を見直すことはしない。新築は未稼働。残存 (4)）",
+      "VPOA50 の側の受理（nextOf の :276〜:279）、alias の付け方（:476〜:480）、相関の窓（held）の規則",
+      "取消の後・期限の後のカードの見せ方（p4-ub-snow-branch-002.json の outOfScope、全種類のカードの問い）",
+      "旧築（src/）・test/fixtures・reconstruction/tools/corpus の manifest と sequences.json",
+      "他の契約の原文の改訂と «» の付け直し（AC06）は実装でなく統合担当が配送の commit で当てる"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-UBN-AC01",
+        "requirement": "解放の共通の形: (1) 外れた対応報: 処理（受理 1 通か期限処理 1 回）の前に見えていた active の VPBS50 の記録（visible、:58）のうち、処理の後に同じ EventID の全体の、見えている active の記録として残らないもの（subject では比べない。移す元の親番の記録は全体の subject へ移っても同じ EventID のまま残る。r4）。加えて、期限処理で保留の印のある active の VPBS50 が expired の記憶に移るか除かれるもの（AC02。印の付いたまま変わらない記録は数えない）。どの処理のどの道で外れたものを数えるかは AC02・AC03 (2) 判定: 外れた対応報ごとに、その EventID の全体から aliasOf（:185〜:186）で引ける同じ運用区分の VPOA50 のうち effective が aliased の記録について、処理の後の state（この処理の置換・上書き・期限の当て方と、受けた報自身の記録を当てた後）で counterpartOf（:183〜:184、K＋VPOA50 の EventID と EventID の全体の 2 つのうち見えている active の対応報）が null なら解放する。1 つでも残れば aliased のまま（P4-UBV-D-CANCEL=B と同じ「最後の 1 つ」）。同じ処理で 2 つの対応報が両方外れたとき（KJ_a と J_a の ReportDateTime が同じで同じ期限処理で lapsed になる）も、処理の後の state で 0 なので解放する。受けた報自身が見えている対応報になるとき（AC03 の場面 (b)）は解放しない (3) 解放の形: recordRainOf の released（retainUntil は VPOA50 の source の ReportDateTime＋7,200,000 ms、D-RETAIN=A）。その retainUntil が処理の時刻以前なら何もしない（D-PAST=A のとき、aliased のまま。B なら P4-UBN-D-PAST の B の形） (4) 通知: D-SOUND=A なら intent を作らない。B なら P4-UBN-D-SOUND の B の条件で activated の normal の desktop・sound (5) 表示と結果: 解放した VPOA50 は同じ処理の displayChanges に after として載り（view に出る）、受理なら decision の change は semantic で accepted の subjects に載る（I-U-B.currentSemantics の (6) のまま）。ただし取消以外の遅着の採用（AC03 (4)）では、decision と outcome を今の形（LATE-INVERSION=A の changed/semantic・currentEstablished null・[{accepted, semantic, subjects: []}]）のまま保ち、解放した VPOA50 は displayChanges にだけ載る（統合担当の決め。期限処理と同じ形で、P3-C12-T15 の期待と、P3-TERMINAL-RAIN-EVICT-001 の P3-TRE-AC01 が «» で引く vanished の outcome の行〔briefing-unit.ts:417〕を変えない。この形は、入力が触れて最終の状態に残る subject を accepted.subjects に載せるという P3 の保証〔p3-briefing-unit.json:417 の adoptionOutcome〕の例外になるので、AC06 (3) でその行に書き足す。outcome の subjects を読む下流は、どちらの形でも画面・音が変わらない〔r3 で読んだ値〕: terminal/output.ts:514〜:522 は held でない subject を VPOA50 の待ちの表から外すだけで、aliased にした受理の返信で外れている。view-projector.ts:780〜:781 の gates は Tally の event を持つ U-E〔:187〕と U-W・U-F の unavailable〔:852〕だけが使い、U-B の briefingTally〔:402〜:410〕は event を持たない。owner-host.ts:204 は transition cancelled の集合で、released は外す側）。期限処理なら changes に載る (6) 保存世代は今どおり進める（受理は採用で進み、期限処理は changes があれば進む、:608） (7) 解放の後の VPOA50 は released の規則のまま（今の対応報の取消での解放の後と同じ）で、通知の条件は足しも引きもしない: その VPOA50 の続報・訂正は nextOf の :278 で released のまま採られ、取消は見える記録の取消になる（:501）。そのうち通常運用（normal）で採用され、既存の通知の条件を満たす場合（続報は事実が変わるか訂正、:503〜:505。同じ版の印が無い、:310。取り直し〔source の origin が recovery〕でない、:508〜:509）は、受理の時に updated か cancel の desktop・sound が鳴る（aliased のまま対応報が無い今の形では、続報は held に戻り 60 秒後に activated で鳴り、取消は通知の印に証拠が無ければ鳴らない）。training/test は desktop だけ（:311〜:312、P3-C12-TRAINING=A）、取り直しは intent を作らない（P3-REC-D-UNIT-ENTRANCE=A）。D-SOUND=A でも、解放そのものは鳴らず、その後の続報・訂正・取消は上の条件で鳴る。場面（D-SOUND=A・D-RETAIN=A）: AC02・AC03 の各場面",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:58 «591e3b941beaca1b»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:183 «3f25b0326b7cdb76»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:185 «312269a8bf1a8d31»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:487 «27aee939b553d4dc»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:846 «89c93f65ef62e5ec»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:598 «da0ed3f167a5cdf9»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:607 «57b7d11ff1b170fe»",
+          "reconstruction/contracts/p3-briefing-unit.json:113 «62ef2d2a24d12b5f»",
+          "reconstruction/contracts/p3-briefing-unit.json:23 «a45b9775310b40c0»",
+          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:66 «9ce289a7fc0cf911»"
+        ]
+      },
+      {
+        "id": "P4-UBN-AC02",
+        "requirement": "期限処理（collect、:581〜:615）: 表示の期限で lapsed になった（:594。verified は expired の記憶、unverified は保留の印）か、除いた（:595）VPBS50 を外れた対応報にし、AC01 の判定を同じ collect の中で当てる。awaiting は何も当てない（:583 の applies、P3-EF-AC02 (1)）。unverified の保留の印でも判定する（D-PENDING=A）。印の付いた対応報が後の verified の期限処理で expired の記憶に移るか除かれるときも、もう一度外れた対応報に数えて判定する。数え直しで VPOA50 に届くのは、印の記録の EventID の全体が、外れたときの対応報と同じときだけ（aliasOf は印の記録の EventID の全体で引く、:185〜:186。D-PAST により見送った VPOA50 が後で判定されるのは、aliasOf で届く対応報の記録のどれかが後の処理で外れるときだけで、同じ VPOA50 に結ぶ別の対応報〔KJ_a と J_a の組の片方〕が残っていれば、それが外れる期限処理で判定される〔P4-UBN-D-RECHECK の reason の KJ_a〕。届く記録が 1 つも残らない外れ方〔取消以外の遅着の上書きで印の記録の EventID が替わったとき、保留の印を残さない受理の置換・上書き・自分の続報の replaced、遅着の道の replaced、awaiting の遅着で EventID の全体が違う採用〕で見送った VPOA50 は判定し直さない。P4-UBN-D-RECHECK、provisional A）（無いと: unverified の時計が進んでいて、印を付けたときに VPOA50 自身の期限も過ぎたと判定され〔D-PAST=A で aliased のまま〕、時計を確かめた後もう判定されず VPOA50 が自分の期限の内でも出ない。判定は処理の後の state で行うので、2 回目に当てても結果は同じ）。終了入力（silent）と restore 入力の collect（:684）でも同じ（D-SOUND=B でもこの 2 つは鳴らさない）。場面（D-SOUND=A・D-RETAIN=A。時刻は 2026-08-22 の日本時間）: (a) VPBS50 が 1 つ: 17:09:01 J_a（K1 の EventID を JPTK202608221709_202608221709 に替えた記録雨の報、ReportDateTime 17:09、表示の期限 19:09:00）→ 17:40:01 VPOA50（ReportDateTime を 17:40 に替えた OA、aliased）→ 19:09:01 の期限処理（verified）: J_a は expired の記憶、VPOA50 は released（retainUntil 19:40:00）で 19:09:01〜19:39:59 に VPOA50 の 1 枚、通知 0。今の main は 19:09:01〜19:40 に 0 枚（p4-ub-vpoa50-cancel.json:421 の残存 (1) の (a) の対応報 1 つの値） (b) 実配信の組の形（VPOA50 の ReportDateTime も 17:09）: 19:09:01 に VPOA50 の released の期限も来ているので解放しない（D-PAST=A のとき。B なら expired の記憶）。今と同じ 0 枚で、VPOA50 は aliased のまま (c) VPBS50 が 2 つ（ヘルツのレビューの列）: 17:09:01 KJ_a → 17:09:03 J_a → 17:40:01 VPOA50（17:40）→ 17:45 KJ_a の取消（aliased のまま、J_a の 1 枚）→ 19:09:01 の期限処理で VPOA50 の 1 枚（19:39:59 まで）、通知 0 (d) 同じ期限処理で 2 つとも外れる: (c) の取消を受けないと、19:09:01 に KJ_a と J_a が同じ collect で expired になり、VPOA50 の 1 枚 (e) unverified: (a) の 19:09:01 を basis unverified で当てると、J_a は保留の印（view から外れる）、VPOA50 は released で view に出る。awaiting なら何も変わらず J_a の 1 枚 (f) 保留の印の後の判定し直し（D-PAST=A のとき。ヘルツの r0 のレビューの P2）: (a) の 17:40:01 の後に、時計が進んだまま 19:41:00 の期限処理を basis unverified で当てると、J_a は保留の印、VPOA50 は自分の released の期限 19:40:00 を過ぎているので aliased のまま、カード 0 枚。時計が直って 19:20:00 に verified の期限処理が来ると、印の付いた J_a が expired の記憶に移るのでもう一度外れた対応報に数え、VPOA50 は released（19:40:00 の前）で 19:20:00〜19:39:59 に VPOA50 の 1 枚、通知 0。製品では、根拠が verified に替わった要求で owner が到来の判定を通さず unit に期限の入力を 1 回当て（owner-runtime.ts:320〜:328、P3-EF-AC02 (7)）、U-B は保留の印のある記録があれば時計によらず当てる（:586 の pendingMin）。この場面では保留の J_a の retainUntil 19:09:00 があるので U-B の次の期限は遅くとも 19:09:00 で（unverified の期限処理は J_a の未配送の intent を残し〔:603〕、nextDeadline はその期限も含む最小値〔:128〕）、force が無くても 19:20:00 は到来の後。無いと（再判定を落とすと）: VPOA50 は 19:20:00〜19:40:00 も出ない。無いと: (a)(c)(d)(e)(f) で VPOA50 が自分の表示の期限の内なのにカードが 0 枚（今の main）。押し出しが絡む列（(f) の 19:41:00 の後に満杯の state で J_a が押し出される列）は直さない（outOfScope の最初の項）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:594 «2d84a94e73c5c837»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:595 «a70d2f1135708806»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:94 «670d5da67e8cfcfd»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:684 «cfe1fc61670da81a»",
+          "reconstruction/contracts/p3-expiry-form.json:470 «9eaf7466225a3a83»",
+          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:421 «54d236e1fa2c54be»"
+        ]
+      },
+      {
+        "id": "P4-UBN-AC03",
+        "requirement": "受理（receiveCandidate、:391〜:541）: 取消の受理（candidate.cancelled。:263 で cancelled の記憶になり遅着の道〔:421〜:431〕に入る取消の遅着を含む）では判定しない（D-SCOPE-CANCEL=A）。退去した記録（evicted、:438）は外れた対応報に数えない。取消以外の遅着の採用（:421〜:431）は (4)（D-LATE=B）。それ以外の受理では次の (1)〜(3) を外れた対応報にし、AC01 の判定を同じ受理の中で当てる（解放は edits と同じく受理の結果の currents・displayChanges・outcome に載る）: (1) 他の報の発生で区域が 0 になり replaced になった予測の記録（:473〜:474） (2) 自分の続報が予測を全部除かれて replaced で採られ（:273）、前の版が見えていた自分の記録（:492） (3) D-OVERWRITE=A のとき、自分の続報が EventID の全体の違う報として採られ、前の版（見えていた自分の記録）の EventID の全体が変わる場合（:492）。B なら (3) は数えない。移す元の親番の記録（:462）は、受理の後に同じ EventID の記録が全体の subject に残るので外れた対応報にならず、解放しない（expiry-form.test.ts:207 の期待 aliased のまま）。(4) 取消以外の遅着の採用（D-LATE=B、作者裁定 2026-12-09 06:58。LATE-INVERSION=A の例外 1 つ、P4-UBN-D-LATE の ruling）: 遅着の道（:421〜:431）で取消以外の報を採用したとき、前の見える記録（found。移すときは移す元の親番の記録）が VPBS50 の active なら、AC01 (1) の定義のまま外れた対応報にし、同じ遅着の道の中で AC01 (2)(3) の判定を当てる。外れるかは、遅着の道が found の位置に残す記録（:425〜:428 の kept）が、前の記録と同じ EventID の全体の見えている active の記録かで決まる（移すときは subject が変わるので subject では比べない。:94〜:96・:425〜:426 を読んだ値。r4、ヘルツの r3 のレビューの P2）: (i) verified: next が見える記録なら expired の記憶になり（記憶の期限も過ぎていれば除く、:426）、next が見えない記録（自分の続報が予測を全部除かれた replaced、:273）なら記憶の期限も過ぎているので除く（:426）。どちらもその場で外れる (ii) unverified で next が見える記録: next の EventID の全体を持つ保留の印の記録になり、その場で外れる（D-PENDING=A）。後の verified の期限処理でもう一度数えて VPOA50 に届くのは、その EventID の全体が前の記録と同じときだけ（AC02 の (f) と同じ。違えば〔上書き〕、印の記録から引けるのは next の EventID の VPOA50 で、前の EventID の VPOA50 には届かない。同じ VPOA50 に結ぶ別の対応報が残っていれば、それが外れるときに判定される。P4-UBN-D-RECHECK） (iii) unverified か awaiting で next が見えない記録（replaced）: :425 は lapsed を呼ばず、印の無い replaced の記憶が残るので、その場で外れ、後で数え直さない (iv) awaiting で next が見える記録: lapsed が記録を変えず（:95）見えている active の next が残る。EventID の全体が同じなら外れず（後の期限処理で AC02 の道に入る）、違えば前の EventID の記録はその場で外れる（(3) と同じ。時計が進んでいて D-PAST で見送った VPOA50 は、ほかに届く対応報が残っていなければ後で判定し直さない。P4-UBN-D-RECHECK）。解放の形は AC01 (3)（D-RETAIN=A・D-PAST=A）、通知は作らない（D-SOUND=A。遅着の道は admit に新しい intent を渡さない、:424）。解放した VPOA50 の変化は displayChanges に載り（after は released の記録）、遅着の入力の decision・outcome は今の形のまま（AC01 (5) のただし書き）。保存世代は今の遅着の採用と同じく進める（:429）。保つもの（LATE-INVERSION=A のほかの字）: 遅着の報の事実で他の subject の予測の区域を除かない（P3-C12-REPLACE）、held・released の VPOA50 を alias しない（P3-C12-ALIAS）、新しい通知を作らない、撤回する pending は自分の subject と移す元の親番のまま（:423）。遅着の VPOA50（前の見える記録が released の VPOA50）は対応報でないので判定しない。場面（D-SOUND=A・D-RETAIN=A・D-OVERWRITE=A・D-LATE=B・D-PAST=A）: (a) 置換: 17:09:01 J_a（K1 を線状降水帯直前に替え、EventID を JPTK202608221709_202608221709 にした報。記録は親番 normal/VPBS50/JPTK202608221709、区域 130010）→ 17:09:02 VPOA50（aliased）→ 17:35 発生の報 H（K1 を線状降水帯発生に替え、EventID を HJPTK202608221735、ReportDateTime を 17:35 にした報。区域 130010）: J_a は replaced、VPOA50 は released（retainUntil 19:09:00）で 17:35〜19:08:59 に H と VPOA50 の 2 枚、通知は H の分だけ（VPOA50 の通知 0）。今の main は H の 1 枚で VPOA50 は 20:09 まで見えない (b) 受けた報自身が対応報: (a) の 17:35 の報の EventID を KJPTK202608221709_202608221709 のままにした発生の報 KJ（記録は親番 normal/VPBS50/KJPTK202608221709）: J_a は replaced、KJ が見えている active の対応報なので VPOA50 は aliased のまま、KJ の 1 枚（今の main と同じ） (c) 自分の続報の replaced: 17:09:01 J_a（区域 130010 の線状降水帯直前）→ 17:09:02 VPOA50（aliased）→ 17:20 発生の報 H2（区域 130020、EventID HJPTK202608221720）→ 17:35 J_a の続報（ReportDateTime 17:35、区域 130020 だけの線状降水帯直前。:271〜:273 で区域が全部除かれて replaced）: VPOA50 は released で H2 と VPOA50 の 2 枚 (d) 上書き: 17:09:01 J_a → 17:09:02 VPOA50 → 17:40 J_b（J_a の EventID を JPTK202608221709_202608221740、ReportDateTime を 17:40 にした報。同じ親番の記録を上書き）: VPOA50 は released で 17:40〜19:08:59 に J_b と VPOA50 の 2 枚。D-OVERWRITE=B なら J_b の 1 枚で VPOA50 は aliased。(e) 遅着の採用（D-LATE=B）: 17:09:01 J_a（(a) と同じ線状の報。items は全部予測なので表示の期限は 3 時間の 20:09:00、記録は親番 normal/VPBS50/JPTK202608221709）→ 18:30:01 VPOA50（ReportDateTime を 18:30 に替えた OA、aliased、記憶の期限 21:30:00）→ 19:54:00 J_a の新しい版 J_a2（情報タグを除いて items を空にし〔表示の期限は 2 時間〕、Serial を 2、ReportDateTime を 17:39 に替えた報。P3-C12-T15 の LATE-INVERSION の行と同じ形）を verified で受ける: J_a2 の表示の期限 19:39:00 が受理の時刻以前なので遅着で、前の J_a が見えているので採用し、親番の記録は expired の記憶（J_a2 の元報＋9 時間の翌 02:39:00）。VPOA50 は released（retainUntil 20:30:00）で 19:54:00〜20:29:59 に VPOA50 の 1 枚、通知 0。D-LATE=A の形（今の main）では VPOA50 が aliased のまま 19:54:00 から 0 枚（記憶の期限 21:30:00 で回収）。同じ列で VPOA50 の ReportDateTime が 17:40（17:40:01 に受ける）なら、19:54:00 に VPOA50 の released の期限 19:40:00 も過ぎているので解放せず、aliased のまま 0 枚（D-PAST=A。対応報と ReportDateTime が同じ実配信の形も同じく 0 枚、P4-UBN-D-LATE の reason）。無いと: (a)(c)(d)(e) で VPOA50 が自分の表示の期限の内なのに見えない（今の main。(a)(c)(d) は p4-ub-vpoa50-cancel.json:421 の残存 (1) の (b) と、対応報 1 つの同じ形）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:474 «0b58c166233fd5d6»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:273 «82e96709032b1a37»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:492 «3a494e872069f1b7»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:421 «a9466abd0ddd7d16»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:423 «2751c09d4266040b»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:425 «0a9446192ab70819»",
+          "reconstruction/test/briefing-unit/briefing-unit.test.ts:750 «5bde7d85694ca47b»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:437 «fe71893e5f20d9c7»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:522 «060aa25c23a9609a»",
+          "reconstruction/src/domains/briefing/briefing.ts:235 «20621636ccb5f52c»",
+          "reconstruction/test/expiry-form/expiry-form.test.ts:207 «b11594f49a228e6a»",
+          "reconstruction/contracts/p3-briefing-unit.json:220 «ae4119f2d1cc4dde»"
+        ]
+      },
+      {
+        "id": "P4-UBN-AC04",
+        "requirement": "変えないもの: (1) 対応報の取消での解放（:482〜:491）と、その試験（snow-branch.test.ts の P4-UBV-T01〜T05、briefing-unit.test.ts:283〜:287） (2) 容量の退去（outOfScope の最初の項。briefing-unit.test.ts:781 の期待 aliased） (3) VPOA50 と対応報の ReportDateTime が同じ組の対応報の期限（D-PAST=A のとき。B なら本契約を改めて起草し直す。briefing-unit.test.ts:280 の期待 aliased、P3-C12-T14 の :726 の行） (4) 保存の形と版（p3-briefing-unit-v8）、decode、通知 ID の形、取消の通知の判定（:501） (5) VPOA50 の受理の結び付き（:276〜:279）と alias の付け方（:478） (6) 運用区分をまたいで結ばない（operationContract） (7) 電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま (8) sequences.json の期待（Q-UBN-TESTS (2)） (9) 既存の試験の期待（Q-UBN-TESTS (1)(5)。変える要が出たら、変える前に止めて報告する） (10) 遅着の採用の、aliased の VPOA50 の解放（AC03 (4)）を除く全部（LATE-INVERSION=A のほかの字）: 自分の subject の記録の形と pending の撤回、新しい通知を作らないこと、decision・outcome の形、遅着の報の事実による置換・alias を起こさないこと。P3-C12-T15 の LATE-INVERSION の行（briefing-unit.test.ts:746〜:753、aliased の VPOA50 が無い）と P3-C12-AC17 の期待はそのまま",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:486 «3917287e7e7d1fa4»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:501 «d3cc0724f88442a5»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:478 «302ebec755e0209b»",
+          "reconstruction/test/briefing-unit/briefing-unit.test.ts:280 «80673bb8fad670e8»",
+          "reconstruction/test/briefing-unit/briefing-unit.test.ts:726 «b38d93c25d5c0e58»",
+          "reconstruction/test/briefing-unit/briefing-unit.test.ts:781 «10737a05877668e7»",
+          "reconstruction/contracts/p3-briefing-unit.json:229 «0465e0e507083b7c»",
+          "reconstruction/contracts/p3-briefing-unit.json:403 «b92da2a6bc032957»"
+        ]
+      },
+      {
+        "id": "P4-UBN-AC05",
+        "requirement": "行と «» の決まり: (1) briefing-unit.ts は行を足してよい（P4-UB-VPOA50-CANCEL-001 の AC05 と違い、collect と receiveCandidate に判定を足すので、行の中の書き換えでは足りない。receiveCandidate の中は、置換・上書きの道と、D-LATE=B の遅着の道〔:421〜:431〕の 2 か所）。足してよいのは allowedPaths の範囲 (2) 他の契約の «» が引く行の字は変えない（行の番号が動くのは配送で付け直す）。起草の時点（52949d1a）で briefing-unit.ts の :460 より後の行を引く正式な evidenceRefs の «» は、本契約を除く契約に 51 本（:461〜:916。UBV の実装で割れた :486 の 2 本を含む。docs と sequences.json には 0 本。r0 の 52 本は p4-ub-vpoa50-cancel.json:38 の経緯の本文の :486 を数えていた。check-contract が «» を確かめるのは evidenceRefs・contractTypeRef・testMapping の referenceIds で、本文の字は確かめない）。本契約の «» も同じく付け直す。D-LATE=B で遅着の道にも行を足すので、足した行より後の行を引く «» も動く（:422〜:460 を引く正式な «» は本契約を除く契約に 13 本: p3-terminal-rain-evict.json 6・p4-ub-snow-branch-002.json 3・p3-rain-recovery-cancel.json・p3-recovery-digest-live.json・p4-ub-snow-branch.json・p4-ub-vpoa50-cancel.json 各 1。r3 で 4885b70c の木を数えた値。発注前点検〔main fcdf1bdb の上の木〕で数え直すと、:460 より後は 55 本〔:486 の 2 本は UBV の配送で付け直し済み〕、:422〜:460 は 15 本で、差はどちらも P4-UB-EVICT-ORDER-001 の «»〔:460 より後 4 本・:422〜:460 2 本〕。足した行より後を引く正式な «» は本契約を除き 70 本）。例外: 遅着の道の return の行（:430。P3-TERMINAL-RAIN-EVICT-001 の P3-TRE-AC01 が «» で引く）は、解放した VPOA50 の変化と state を返すために字を変えてよい。変えたら成果物に書き、統合担当が配送で P3-TRE-AC01 の本文（遅着で自分の記録が accepted の subjects に無い）が今も正しいかを読んでから付け直す。:417（vanished の outcome の行、同じく P3-TRE-AC01 が引く）・:421・:422 の字は変えない (3) 足す行は、trim の後に既存の «» の引く行と同じ字にしない（同じ字の行が 2 つになると check-contract が「must match only line N」で FAIL する。:478・:487〜:489 の写しを置かない。解放の組み立てを共有するなら、足す関数の中で別の字で書く） (4) 計算量は P4-UBN-RES-01 (5) コメントは「なぜ」と ID（P4-UBN-D-…、作者裁定 Q-UBV-NONCANCEL）だけ（AGENTS.md）。遅着の道の前のコメント（:418〜:420 の「他の subject へ作用しない」。«» で引かれていない）には、aliased の VPOA50 の解放だけが例外であること（P4-UBN-D-LATE=B）を書き足す (6) snow-branch.test.ts は末尾に describe を 1 つ足すだけ。check-contract の FAIL は、配送の前の付け直しを待つもの（行が動いた «» と、UBV の :486 の 2 本）を列挙して報告する",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts:489 «1320300bdc07ca6c»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:593 «c0411496ab2032eb»",
+          "reconstruction/contracts/p4-ub-vpoa50-cancel.json"
+        ]
+      },
+      {
+        "id": "P4-UBN-AC06",
+        "requirement": "他の契約の文と «»（実装はしない。統合担当が配送の commit で当てる。改めた契約の meta.sha256 を取り直す）: (1) 実装で行が動いた briefing-unit.ts の «» を、reanchor-target.py で行の中身から付け直す（本契約を含む。数は配送の時に列挙する）。二段目（r4、ヘルツの r3 のレビューの P2）: «» の中の hash は引いた行の字に入るので、付け直した行を引く «» も割れる。briefing-unit.ts:430 を引く p3-terminal-rain-evict.json:203 を付け直すと、その行を引く本契約の AC06 の «»（p3-terminal-rain-evict.json:203）も付け直す。(3) の原文の改訂で字が変わる p3-briefing-unit.json の :25・:220・:319 を引く本契約の «»（AC03・AC06。本契約を除く契約の正式な «» は 0 本、r4 で数えた値）も同じく付け直す (2) reconstruction/contracts/p4-ub-vpoa50-cancel.json: outOfScope の最初の項（:188）の (1) の後、AC04 (3)（:238）の「本契約の後は「最後の」対応報が見えなくなった後にも同じ形になる」の後、artifactRequirements の残存 (1)（:421）の (a)(b) の頭に「（2026-12-xx に P4-UB-VPOA50-NONCANCEL-001 で直した）」を足す。D-OVERWRITE=B なら (b) の上書きの分は残る、と書く。(c) は改めない (3) reconstruction/contracts/p3-briefing-unit.json: :380（I-U-B の currentSemantics の (3)）・:1034（P3-C12-AC04）・:1214（P3-C12-AC16 の (3)）の対応報の取消での解放の字（とその直後に P4-UB-VPOA50-CANCEL-001 の配送が足した「（結び付く見えている対応報が残らないとき。2026-12-09 に P4-UB-VPOA50-CANCEL-001 で改めた）」）の後に「（対応報が取消以外〔表示の期限・置換・上書き・取消以外の遅着の採用〕で全部見えなくなったときも released にする。ただしその時点で VPOA50 自身の表示の期限〔元報＋2 時間〕が過ぎていれば aliased のまま。P4-UB-VPOA50-NONCANCEL-001）」を足す（「ただし」の文は作者裁定 D-PAST=A の形）。:319（notification の silent）の「対応報の取消でのreleased」の後に「、対応報が取消以外で見えなくなったときのreleased（P4-UB-VPOA50-NONCANCEL-001）」を足し（D-SOUND=A）、同じ行の「前の見える記録を消してpendingを撤回するだけ」の後に「。取消以外の遅着で消した記録が aliased の VPOA50 の最後の見えている対応報なら、その VPOA50 の無音の released を含む（P4-UBN-D-LATE=B）」を足す。LATE-INVERSION=A の例外（D-LATE=B、作者裁定 2026-12-09 06:58）を、:220（P3-C12-LATE-INVERSION の A）の「同じreduceで消える記録は他のsubjectへ作用しない（…aliasを起こさない）」の後、:25（P3-C12-TTL の lateRule）の「他のsubjectへ作用しない」の後、:380（I-U-B の currentSemantics の (5)）の「同じreduceで消える記録は他のsubjectへ作用しない」の後に書き足す: 「（例外: 取消以外の遅着で、消える前の記録が aliased の VPOA50 の最後の見えている対応報なら、その VPOA50 を無音で released にする。ただしその時点で VPOA50 自身の表示の期限〔元報＋2 時間〕が過ぎていれば aliased のまま。作者裁定 P4-UBN-D-LATE=B〔2026-12-09〕、P4-UB-VPOA50-NONCANCEL-001）」。:224（LATE-INVERSION の ruling）と :1228（P3-C12-AC17）の字は改めない（AC17 の「新しい版が発生を含む報でも、他のsubjectの予測は区域を除かれない」は B でも成り立つ）。:380 は sequences.json が «» で 26 本、:319 は 4 本、:25 は 2 本引くので、行の中身から付け直し、sequences.json 自身の meta.sha256 → 全契約の meta.sequencesSha256 → 各契約の meta.sha256 の順で取り直す（r4、ヘルツの r3 のレビューの P2。P4-UB-VPOA50-CANCEL-001 は 2026-12-09 に配送済みで、同じ束にはならない。sequences.json の本数は発注前点検〔main fcdf1bdb の上の木〕で数え直して 26・4・2 本のまま）。:220 を «» で引くのは本契約の AC03 だけ（r3 で数えた値）で、これも付け直す。:417（P3-C12-PARAMETERS の adoptionOutcome）の「記録の残らないsubject（自身の退去・同じreduceの回収）は載せない。」の後に「（例外: 取消以外の遅着の採用で released にした aliased の VPOA50 は、最終の状態に残っても accepted.subjects に載せず、displayChanges にだけ載せる。P4-UBN-D-LATE=B、P4-UB-VPOA50-NONCANCEL-001 の AC01 (5)）」を足す（r4、ヘルツの r3 のレビューの P2）。:417 を «» で引く正式な参照は、契約にも sequences.json にも 0 本（r4 で数えた値）。:417 が時制の出典に引く p3-final-adoption.json:267（P3-FINAL-AC02）は U-Q・U-N・U-V の条文で U-B を含まないので改めない (4) reconstruction/contracts/p3-expiry-form.json:590（P3-EF-AC09 (2)）の UBV の書き足しの後に「（2026-12-xx に P4-UB-VPOA50-NONCANCEL-001 で、対応報が取消以外で全部見えなくなったときも released にすると改めた）」を足す (5) 改めない字: p3-briefing-unit.json:113・:116（COUNTERPART-CANCEL=B の作者の字）、:224（LATE-INVERSION=A の ruling の字。:220・:25 は (3) の例外の書き足しだけで、ほかの字は改めない）、:229・:233・:403（退去） (6) バックログ（やりたいことリスト〔repo 外〕）の項目のうち、取消以外で見えなくなったときの別の契約の行を完了へ移す。押し出しの順の別の契約の行は残す (7) 配送の順は「P4-UB-VPOA50-CANCEL-001 の実装 → P4-UB-EVICT-ORDER-001 → 本契約」に固定する（P4-UB-EVICT-ORDER-001 の Q-UBE-BASEOID に合わせる。本契約は briefing-unit.ts に行を足すので、後に配送して自分の «» と行の番号を EVICT-ORDER の後の木で数え直す）。本契約の配送の commit で (2) が p4-ub-vpoa50-cancel.json の :188・:421 の字を変えるので、P4-UB-EVICT-ORDER-001 がその 2 行を引く «»（main fcdf1bdb の p4-ub-evict-order.json では :234 が :421、:277 が :188 を引く。発注前点検で数え直した。r0〔6248f583〕では :195・:238）も reanchor-target.py で付け直し、その契約の meta.sha256 を取り直す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:188 «c51fd50d2b0d86de»",
+          "reconstruction/contracts/p3-briefing-unit.json:319 «76a0a7eb5d1611af»",
+          "reconstruction/contracts/p3-expiry-form.json:590 «ef3689051a01614c»",
+          "reconstruction/contracts/p3-briefing-unit.json:116 «066db27dcfbdece1»",
+          "reconstruction/contracts/p3-briefing-unit.json:25 «c0bc99ba64b23b81»",
+          "reconstruction/contracts/p3-terminal-rain-evict.json:203 «2e31c3afbc98157f»"
+        ]
+      },
+      {
+        "id": "P4-UBN-AC07",
+        "requirement": "最小実装・最小テスト（AGENTS.md のコーディング規約）: (1) 足す仕組み: 外れた対応報の EventID から aliased の VPOA50 を引き、処理の後の state で counterpartOf が null なら released にする判定を 1 つ（関数 1 つまで、受理と期限処理の両方から呼ぶ）。無いと: AC02・AC03 の場面で VPOA50 が見えない。helper の型・定数・設定・export・新しい索引の型は足さない。ほかに仕組みを足すときは、無いと何が壊れるかを成果物に 1 行で書く (2) テストは testMapping の T01〜T06 だけ（T01・T02・T04・T06 は受入条件、T03・T05 は契約の境界）。fixture は足さず、報は試験の中で B.eventId・B.retime・B.tags・Condition の置き換えで作る（fixture を足すと manifest の件数と sha256 が変わり、全契約の manifestSha256 に届く）。既存の試験の期待は変えない（変える要が出たら、変える前に止めて報告する）。各テストがどれに当たるかを成果物に 1 行で書く",
+        "evidenceRefs": [
+          "AGENTS.md",
+          "reconstruction/test/briefing-unit/briefing-fixture.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-UBN-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-UBN-AC01",
+          "P4-UBN-AC02"
+        ],
+        "behavior": "受入条件（AC02 の (a)(b)、VPBS50 が 1 つ）。snow-branch.test.ts の末尾の新しい describe。(a) J_a（K1 に B.eventId で JPTK202608221709_202608221709）を 17:09:01、OA に B.retime で ReportDateTime 17:40 を当てた報を 17:40:01 に受け、19:09:01 に B.tick。確かめ: 17:40:01 の後の VPOA50 の記録が aliased。19:09:01 の後の J_a の記録が expired、VPOA50 の記録が released で retainUntil が 19:40:00、view が VPOA50 の全体の subject の 1 件、intents が 0（D-SOUND=A。B なら activated の desktop・sound）。(b) OA を ReportDateTime 17:09 のまま 17:09:02 に受け、19:09:01 に B.tick。確かめ: VPOA50 の記録が aliased のまま、view が 0 件（D-PAST=A）。今の main で (a) が落ちる（読んだ値: 19:09:01 の後も VPOA50 は aliased で view は 0 件）"
+      },
+      {
+        "testId": "P4-UBN-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-UBN-AC01",
+          "P4-UBN-AC02"
+        ],
+        "behavior": "受入条件（AC02 の (c)(d)、VPBS50 が 2 つ。(c) はヘルツの P4-UB-VPOA50-CANCEL-001 のレビューの列）。T01 と同じ describe。KJ_a（K1）を 17:09:01、J_a を 17:09:03、OA（ReportDateTime 17:40）を 17:40:01 に受ける。(c) 17:45 に KJ_a の取消（InfoType 取消、Control/DateTime は報より新しい値）を受け、19:09:01 に B.tick。確かめ: 17:45 の後の view が J_a の 1 件で VPOA50 が aliased、19:09:01 の後の view が VPOA50 の 1 件で intents が 0。(d) 取消を受けずに 19:09:01 に B.tick。確かめ: KJ_a と J_a が expired、view が VPOA50 の 1 件。今の main で (c)(d) とも落ちる（読んだ値: 19:09:01 の後の view は 0 件）"
+      },
+      {
+        "testId": "P4-UBN-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-UBN-AC02"
+        ],
+        "behavior": "契約の境界（P4-UBN-D-PENDING=A と awaiting）。T01 と同じ describe。T01 (a) の 17:40:01 の後の state に、19:09:01 の deadline 入力を basis unverified と awaiting でそれぞれ当てる（reduceBriefingUnit を直に呼ぶ）。確かめ: unverified の後の J_a の記録が expiryPending 付きの active、VPOA50 の記録が released、view が VPOA50 の 1 件。awaiting の後は state が変わらず（VPOA50 は aliased、view は J_a の 1 件）。unverified の後の state に 19:10:00 の verified の B.tick を当てると、J_a が expired、VPOA50 は released のまま、intents が 0。保留の印の後の判定し直し（AC02 の (f)、D-PAST=A のとき。ヘルツの r0 のレビューの P2: 上の列は最初の unverified で VPOA50 を解放するので、後の verified での判定し直しを実装から落としても通る）: T01 (a) の 17:40:01 の後の state に 19:41:00 の deadline 入力を basis unverified で当て、確かめ（前段）: J_a の記録が expiryPending 付きの active、VPOA50 の記録が aliased のまま、view が 0 件、intents が 0。その state に 19:20:00 の deadline 入力を basis verified で当て（時計が後ろへ直った場面。製品では owner の force の入口 owner-runtime.ts:320〜:328 が届ける入力で、この試験は unit を直に呼び owner の経路は確かめない）、確かめ（後段）: J_a の記録が expired、VPOA50 の記録が released で retainUntil が 19:40:00、view が VPOA50 の全体の subject の 1 件、intents が 0（D-SOUND=A）。前段は今の main でも通り、後段は今の main と、判定し直しを落とした実装で落ちる"
+      },
+      {
+        "testId": "P4-UBN-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-UBN-AC01",
+          "P4-UBN-AC03"
+        ],
+        "behavior": "受入条件（AC03 の (a)(b)(c)、置換）。T01 と同じ describe。線状の J_a は K1 の Condition を線状降水帯直前に替え B.eventId で JPTK202608221709_202608221709 にした報（UBV の describe の linear と同じ置き換え）。(a) J_a を 17:09:01、OA を 17:09:02、発生の報 H（K1 の Condition を線状降水帯発生に、EventID を HJPTK202608221735、ReportDateTime を 17:35 に替えた報）を 17:35 に受ける。確かめ: J_a の親番の記録が replaced、VPOA50 の記録が released、view の subject の集合が H の親番と VPOA50 の全体の 2 件、VPOA50 の subject の intents が 0。(b) (a) の 17:35 の報の EventID を KJPTK202608221709_202608221709 のままにした発生の報で受ける。確かめ: VPOA50 が aliased、view が normal/VPBS50/KJPTK202608221709 の 1 件。(c) J_a を 17:09:01、OA を 17:09:02、発生の報 H2（区域を B.tags で 130020 に、EventID を HJPTK202608221720 に替えた報）を 17:20、J_a の続報（ReportDateTime 17:35、B.tags で区域 130020 だけの線状降水帯直前）を 17:35 に受ける。確かめ: J_a の親番の記録が replaced、VPOA50 が released、view が H2 と VPOA50 の 2 件。今の main で (a)(c) が落ちる（読んだ値: VPOA50 は aliased のまま）。(b) は今の main でも通る境界"
+      },
+      {
+        "testId": "P4-UBN-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-UBN-AC03"
+        ],
+        "behavior": "契約の境界（AC03 の (d)、P4-UBN-D-OVERWRITE）。T01 と同じ describe。T04 の線状の J_a を 17:09:01、OA を 17:09:02、J_b（J_a の EventID を JPTK202608221709_202608221740 に、ReportDateTime を 17:40 に替えた報）を 17:40 に受ける。確かめ（D-OVERWRITE=A）: 親番の記録の EventID が J_b の全体、VPOA50 が released、view の subject の集合が親番と VPOA50 の全体の 2 件、VPOA50 の subject の intents が 0。D-OVERWRITE=B なら VPOA50 は aliased、view は親番の 1 件（今の main と同じ）"
+      },
+      {
+        "testId": "P4-UBN-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-UBN-AC01",
+          "P4-UBN-AC03"
+        ],
+        "behavior": "受入条件（AC03 の (e)、P4-UBN-D-LATE=B、作者裁定 2026-12-09 06:58）。T01 と同じ describe。T04 の線状の J_a を 17:09:01、OA に B.retime で ReportDateTime 18:30 を当てた報を 18:30:01 に受け、19:54:00 に J_a の新しい版（T04 の線状の J_a の置き換えに加え、P3-C12-T15 の withoutTags と同じく情報タグの Information を除き、B.serial で 2、B.retime で ReportDateTime 17:39 にした報）を B.send で受ける。確かめ: 18:30:01 の後の VPOA50 の記録が aliased。19:54:00 の後の J_a の親番の記録が expired、VPOA50 の記録が released で retainUntil が 20:30:00、view が VPOA50 の全体の subject の 1 件、intents が 0（D-SOUND=A）、decision が changed/semantic で currentEstablished が null、outcomes が [{accepted, semantic, subjects: []}]（AC01 (5) のただし書き）、displayChanges に VPOA50 の全体の subject の after が released で載る。境界（D-PAST=A）: OA を ReportDateTime 17:40 にして 17:40:01 に受け、同じ 19:54:00 の遅着を受けると、VPOA50 は aliased のまま、view が 0 件。今の main で前段が落ちる（読んだ値: 19:54:00 の後も VPOA50 は aliased で view は 0 件）。境界は今の main でも通る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない。fixture を足さない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O03 の参照（本契約は sequences を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。実装の後は briefing-unit.ts の行が動くので、足した行より後を引く «» の FAIL が出る見込み（D-LATE=B で遅着の道〔:421〜:431〕にも足すので :422 より後を引く正式な «» は本契約を除き 70 本〔発注前点検で main fcdf1bdb の上の木で数え直した。r3 の 64 本に P4-UB-EVICT-ORDER-001 の 6 本が加わった〕で、字を変えてよい :430 の 1 本を含む。AC05 (2)。統合担当が配送で付け直す）。FAIL は契約と «» ごとに列挙して報告する"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "dist/",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（コード実装は root の build と test の両方が成功）。新築は root の build に含まれない（AGENTS.md）"
+      },
+      {
+        "command": "npm test -- --maxWorkers=2",
+        "cwd": ".",
+        "target": "test/",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の test）。reconstruction の試験は下の vitest で回す"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験。既存の試験で期待を変える要が出たら、変える前に止めて報告する（Q-UBN-TESTS）"
+      },
+      {
+        "command": "npm run test:shuffle -- --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "briefing-fixture.ts の module の連番（inputId）を新しい試験も使うので、順を変えても緑か（AGENTS.md）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: decisionBranches の 8 件（作者の 6 件は 2026-12-09 06:58 に裁定済み。D-LATE だけ推奨と逆の B で、LATE-INVERSION=A に例外を 1 つ足す形、AC03 (4)。r4 で足した作者の分岐 P4-UBN-D-RECHECK も 2026-12-09 に A〔判定し直さない〕で裁定済み〔Q-UBN-RECHECK〕。作者の 7 件が裁定済み）と、p4-ub-vpoa50-cancel.json の outOfScope の最初の項・残存 (1) を読む",
+      "最小実装・最小テスト: AC07 のとおり。足した仕組みとテストごとに、無いと何が壊れるか・どの区分に当たるかを 1 行で書く",
+      "起草で読んでいない所（実装で確かめ、違えば止めて報告する）: 版の比べ（reconstruction/src/contracts-revision/version.ts の stepVersion。T04 (c) の続報と T05 の J_b は ReportDateTime を進めた報が新しい版として採られる前提）、codec の decode の :846〜:847 より外、区域の code 130020 が briefing.ts の validCode を通るか（T04 (c)）。本契約の後の形の値はどれも読んだ値で、走らせていない（今の main の値は p4-ub-vpoa50-cancel.json の残存 (1) の写しの値か、読んだ値）。r4 で閉じた T06 の前提 2 点（ヘルツの r3 のレビューと統合担当が行を開いて読んだ値。走らせていない）: (a) K1 から情報タグの Information を除いた報は受理され、items が空の親番の記録になる: parseBriefing は Headline の Information のうち type が「情報タグ」のものだけから item を読み（briefing.ts:143）、無ければ items は空で、情報タグの欠けを requiredStructureMissing にしない（missing を立てるのは名前と code の読み〔:99・:107 から fail の :91〕と InfoType〔:122〕だけで、情報タグの Information を読む所には無い）。Body の観測実況は別に読む（:169）。series は whole でなく items が空なので親番（:235）。親番の記録は activeOf で items が空なので表示の期限は 2 時間（briefing-unit.ts:73〜:74）。17:39 の版は 17:09 の版より新しい版として採られる: B.retime は ReportDateTime と Control/DateTime の両方を替え（briefing-fixture.ts:46）、VPBS50 は ReportDateTime を先に比べる種類（version.ts:8・:17）で、ReportDateTime が後なら newer（:31〜:32）、stepVersion は手元の記録がある newer を adopt にする（:100。judge は briefing-unit.ts:223 で stepVersion を呼ぶ） (b) B.send の受理の時計の根拠は verified: B.send は時刻を渡して B.receive を呼び（briefing-fixture.ts:77）、B.receive は basis を渡さず reduceBriefingUnit を呼ぶ（:71）。receive は basis の省略を verified にする（briefing-unit.ts:554）ので、遅着の道は lapsed を verified で当てて expired の記憶にする（:425・:94〜:95）",
+      "受信経路の計算量（AGENTS.md）: P4-UBN-RES-01 の回数と、索引の作り直しが受理・期限処理の 1 回に 1 回までであることを成果物に書く",
+      "電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
+      "旧築（src/）・test/fixtures・manifest・sequences.json を変えない",
+      "残存として成果物に書く（統合担当の記録。どれも作者の承認は無い）: (1) 容量の退去: aliased の VPOA50 が見えている対応報より先に押し出される順（作者裁定 Q-UBV-EVICT＝イで、本契約より先に配送する P4-UB-EVICT-ORDER-001 が直す）と、対応報が退去した後の aliased（P3-C12-EVICT-PROTECT=A の保証外）。押し出しを解放の起点から外した A の形の残存として、時計の根拠が unverified の間に保留の印の付いた対応報が記憶の段で押し出されると、時計が直った後の verified の期限処理で判定し直す対応報が無く、VPOA50 は自分の期限の内でも aliased のまま出ない（outOfScope の最初の項の場面、EVICT-ORDER も直さない） (2) 枝番の無い親番 J の取消は、線状の J_a のカードを消すが VPOA50 J_a に届かず、VPOA50 は aliased のまま（p4-ub-snow-branch-002.json:510 の (2)②、作者承認 2026-12-03 12:55）。D-SCOPE-CANCEL=B の形（取り消した記録の EventID の全体で引く）なら直せる見込み（読んだ値で、走らせていない） (3) D-LATE=B（作者裁定 2026-12-09 06:58）で残る形: 遅着の採用で解放した VPOA50 は displayChanges にだけ載り、遅着の入力の accepted の subjects には載らない（AC01 (5) のただし書き、統合担当の決め。期限処理の解放と同じ形。outcome の subjects を読む下流 3 か所は、どちらの形でも画面・音が変わらない〔AC01 (5) の r3 で読んだ値〕）。awaiting の遅着で、遅着の道が残す記録（kept）が前の記録と同じ EventID の全体の見えている active のとき（next が見える記録で EventID の全体が同じとき）だけ、前の記録が見えたまま残るので、解放は後の期限処理まで待つ。next が replaced か EventID の全体が違えば、awaiting でもその場で外れる（AC03 (4) の (iii)(iv)）。対応報と ReportDateTime が同じ実配信の形では、遅着で解放しても VPOA50 自身の期限も過ぎていてカードは出ない（D-PAST=A、P4-UBN-D-LATE の reason） (4) 復元: 本契約の前の実装（P4-UB-VPOA50-CANCEL-001 まで）で保存した v8 の state に、対応報が見えない aliased の VPOA50 があっても、復元で見直さない（新築は未稼働で、配送では開発機の新築の保存を触らない） (5) 実配信の見込み: 実配信で見つかった VPOA50 と VPBS50 の組は 1 組で ReportDateTime の差 0 秒（p4-ub-vpoa50-cancel.json:421 の残存 (1) の値）。この形では対応報の期限で解放しても VPOA50 の期限も来ているのでカードは出ない（D-RETAIN=A・D-PAST=A）。置換と上書きが起きる実装上の条件は、対応報が線状の報（記録は親番の subject、briefing.ts:235）で、その EventID の全体が VPOA50 の EventID か「K」＋その EventID と一致すること（U:174〜:186。コードは EventID の頭の字を要求しない、briefing.ts:68〜:73）。実配信で観測した接頭辞は、公式サンプルの線状の報が JP（対応報の組は JPTK と KJPTK）、2026 の実配信の線状の VPBS50 が 7 通とも Y（同じ残存 (1) の (b)）。実配信で結び付いた組の 1 組が線状の報かは本契約で確かめていない (6) P4-UBN-D-RECHECK（2026-12-09 に作者が A で裁定済み）の A で残る形: 時計の根拠が verified でない（unverified か awaiting）間に時計が進んでいて D-PAST=A で見送った VPOA50 を、時計が直った後に判定し直すのは、その VPOA50 に aliasOf で届く対応報の記録のどれかが後の処理で外れるとき（外れた対応報が保留の印を持つ記録として同じ EventID の全体のまま残ったときか、同じ VPOA50 に結ぶ別の対応報〔KJ_a と J_a の組の片方〕が残っていたとき）だけ。届く記録が 1 つも残らない外れ方、つまり取消以外の遅着の上書き（印の記録の EventID が替わる）、遅着の道の replaced、awaiting の遅着で EventID の全体が違う採用、受理の置換・上書き・自分の続報の replaced で見送った VPOA50 は、自分の表示の期限の内でも aliased のまま記憶の期限で回収する（場面は P4-UBN-D-RECHECK の reason。読んだ値で、走らせていない）",
+      "配送の手順（統合担当）: (1) 配送の順は P4-UB-VPOA50-CANCEL-001 の実装（52949d1a）→ P4-UB-EVICT-ORDER-001 → 本契約（AC06 (7)）。baseOid は EVICT-ORDER の配送が main に入った後の commit に割り当てる（本契約は 52949d1a の木で起草した） (2) AC06 の原文の改訂と «» の付け直し（D-LATE=B の LATE-INVERSION=A への例外の書き足し〔p3-briefing-unit.json の :220・:25・:380・:319、AC06 (3)〕と、EVICT-ORDER の契約の取消契約への «» を含む、AC06 (7)） (3) «» の付け直しは二段まで追う（AC06 (1) の二段目: briefing-unit.ts:430 → p3-terminal-rain-evict.json:203 → 本契約の AC06）。hash の取り直しは、sequences.json の «» を付け直した後、sequences.json 自身の meta.sha256 → 全契約の meta.sequencesSha256 → 改めた契約と sequencesSha256 を変えた契約の meta.sha256 の順（AC06 (3)） (4) バックログの項目（AC06 (6)） (5) 開発機の新築の保存は触らない（残存 (4)）"
+    ],
+    "unresolvedQuestions": []
+  }
+}
