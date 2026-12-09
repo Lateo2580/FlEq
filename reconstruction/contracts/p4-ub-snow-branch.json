@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "e7a7e9f056f7087befe1cdbe4defcb9a249cef69",
-    "sha256": "47fdd072051f9b3b4733752fc6441cfc7c81096d56bbc235a2ec388cd5678827",
+    "sha256": "004f2c1c780e855e7bb7672e4c8531b4baa4c1b5cc13b87f17fd69a685ee9b31",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
+    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -338,8 +338,8 @@
           "reconstruction/src/domains/briefing/briefing.ts:70 «38fe9c4936c460da»",
           "reconstruction/src/domains/briefing/briefing.ts:73 «6e550e7f0c08b046»",
           "reconstruction/src/units/briefing/briefing-unit.ts:35 «bd685834780fe4ac»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:461 «e0c825df85e073cc»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:492 «3a494e872069f1b7»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:464 «e0c825df85e073cc»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:495 «3a494e872069f1b7»",
           "reconstruction/src/units/briefing/briefing-unit.ts:274 «93fb3274ad714e8f»",
           "reconstruction/contracts/p3-order-plan.md:540 «e669fad8909b31a4»"
         ]
@@ -363,8 +363,8 @@
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:421 «a9466abd0ddd7d16»",
           "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:461 «e0c825df85e073cc»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:505 «0073439c5d20a32b»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:464 «e0c825df85e073cc»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:515 «0073439c5d20a32b»",
           "reconstruction/test/expiry-form/expiry-form.test.ts:184 «62934aa552ae97cf»",
           "reconstruction/test/expiry-form/expiry-form.test.ts:211 «65f6e8c672beb845»",
           "reconstruction/contracts/p4-ub-snow-branch-tables.md"
@@ -386,8 +386,8 @@
         "evidenceRefs": [
           "reconstruction/test/expiry-form/expiry-form.test.ts:164 «ebdf72d830d5692b»",
           "reconstruction/src/units/briefing/briefing-unit.ts:78 «cf3eb36ff2e0f215»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:503 «c4001093f7d24beb»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:504 «c51497e929d45438»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:513 «c4001093f7d24beb»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:514 «c51497e929d45438»",
           "reconstruction/src/units/briefing/briefing-unit.ts:31 «a17c2482de520b10»",
           "reconstruction/src/units/briefing/briefing-unit.ts:37 «df0c8f03d7c1358e»",
           "reconstruction/contracts/p3-weather-notice.json:122 «8fc486675aa620ba»",
@@ -420,8 +420,8 @@
         "requirement": "行の決まり: (1) briefing-unit.ts: :547 より前は行の数を変えない。中身を変えてよいのは :29（版）・:48・:49・:67・:76・:77（印の欄とコメント）・:259・:260・:262（印を作る所）・:391・:394・:407・:411・:462・:522（移すこと）・:423・:430（期限切れの出口）・:313（通知 ID の第 3 要素、Q-UBS-IMPL-1）だけ。:547 から後は行を足し引きしてよい。receiveCandidate の中に行を足す要が出たら、足す前に止めて報告する (2) briefing.ts は行を足さない (3) 付け直し（統合担当、配送）: 実装で中身が変わるかずれる他の契約の «» は 6 本（2026-12-02 08:4x の script .w02work/selfref.py で数えた）: p3-terminal-rain-evict.json:203（:430、中身が変わる）、p3-terminal-layout10.json:365（:596）、p3-weather-notice.json:704（:597）、p3-hold-mark-units.json:201（:714）、p3-version-material.json:426（:744）、p3-rain-recovery-cancel.json:198（:916）。ほかに変える行（types.ts・owner-runtime.ts:91・display-vocab.ts:237・試験の行・briefing.ts:235）を引く «» は 0 本 (4) 本契約の «» は、本契約が変えてよいとした行を引かない（自己参照 0 本、同じ script） (5) check-contract で、(3) のほかの «» が全部 PASS する。無いと: receiveCandidate の中に行を足すと、:404〜:538 の 19 行を引く «» と地の文の行番号がずれる",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:78 «cf3eb36ff2e0f215»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:503 «c4001093f7d24beb»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:504 «c51497e929d45438»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:513 «c4001093f7d24beb»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:514 «c51497e929d45438»",
           "reconstruction/src/domains/briefing/briefing.ts:70 «38fe9c4936c460da»",
           "reconstruction/src/domains/briefing/briefing.ts:73 «6e550e7f0c08b046»"
         ]

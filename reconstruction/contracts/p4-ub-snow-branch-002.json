@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "91bf4ded9034f8d77a3f196b158a4c66372aec2e0474e2c5660a421a15837e8e",
+    "sha256": "b25f69271f79c546b12a0da8130aef162b55fc9c322bb8295e48c189451547ea",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
+    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -283,13 +283,13 @@
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:394 «d725aaed0ab0bdd4»",
           "reconstruction/src/units/briefing/briefing-unit.ts:413 «518493dbb41482c6»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:462 «dd67b8c690520908»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:463 «f4996dfdda78898c»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:501 «d3cc0724f88442a5»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:465 «dd67b8c690520908»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:466 «f4996dfdda78898c»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:511 «d3cc0724f88442a5»",
           "reconstruction/src/units/briefing/briefing-unit.ts:179 «ad1b4595ee0ac180»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:554 «9ee2a42174cdfe0a»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:563 «ce464ba89c900997»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:570 «805ffae83fa54ea2»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:564 «9ee2a42174cdfe0a»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:573 «ce464ba89c900997»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:580 «805ffae83fa54ea2»",
           "reconstruction/src/domains/briefing/briefing.ts:72 «ecda9005e1b051ee»",
           "docs/specs/reconstruction-p0-contracts.md:3046 «d827c421cada4e9c»",
           "reconstruction/test/expiry-form/expiry-form.test.ts:219 «4e67447cc50b74f8»",
@@ -303,7 +303,7 @@
         "id": "P4-UBS2-AC02",
         "requirement": "取消の記憶の置き場（P4-UBS2-D-PLACE=A、作者の裁定 2026-12-03 11:50、表 §2 の列 2・3 と基準の列）: 記憶は全体に置き、親番に置かない。基準（同じ電文を順どおりに受けたときの最後の画面）と比べて、列 2 は同じ、列 3 は違う（表 §2 の下の比べ）。取消の記憶が全体に残っている間（記憶の期限〔取消の報の ReportDateTime＋3 時間〕の前で、容量の退去〔G5〕で外れていない間）は、取消の後に同じ親番へ別の枝の報が入っても、取り消した報の取消より古い版は全体の記憶と比べて stale で、カードに戻らず鳴らない（T02）。記憶が容量で先に退去した後に届く古い版は、比べる元が無く採られてカードが戻る（P3-C12-EVICT-AFTER の (a)、p3-briefing-unit.json:403。写しで、256 件で取消を受けた後に新しい雪の報 1 件で記憶が退去し、その後の取消より古い訂正がカードに戻った。今の main は取消が当たらないので Y_a の記録が active のまま残る）。取消の後に届く、取り消した報より古い別の枝の報は空いた親番に入る（001 の N5 の移すことの後と同じ）",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:563 «ce464ba89c900997»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:573 «ce464ba89c900997»",
           "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
           "reconstruction/contracts/p3-briefing-unit.json:403 «b92da2a6bc032957»"
@@ -313,7 +313,7 @@
         "id": "P4-UBS2-AC03",
         "requirement": "(1) 記録の容量（001 の表 §0 の G5）: C2 は比べる元 R があるので :437 の found == null に当たらず退去しない。R を外して全体に記憶を置くので件数は変わらない（256 件で取消を受けても 256 件、診断 briefingCapacityEvicted なし、T03）。C3 は今どおり G5（記録の無い取消の記憶を置くために退去しうる）。退去した記録が見えていれば差分 [→null evicted] が出る（:437〜:450、表 §1 の C3） (2) 通知の容量（P3-C12 の Q-NOTICE.capacity、p3-briefing-unit.json:327）: 取消の 2 つの intent（desktop の期限 180 秒、sound の期限 60 秒、:38）も、ほかの U-B の intent と同じく pending 128 件・131,072 byte（:33）の中で受ける。越えると A7 の選択順（期限→生成時刻→ID、:329）の後ろから外す（:345）ので、期限の一番遅い取消の desktop が先に落ち、なお越えれば sound も落ちる。落ちた分は診断 notificationCapacityEvicted。列 4 の写しは reducer を直に呼び、04:49 から 05:00 の間に期限処理を当てていないので、期限の過ぎた pending 107 件が byte の上限に効いて desktop だけが落ちた（sound は受けた）。通常の入口（owner-runtime.ts:483〜:484）は受信の前に U-B の期限（intent の expiresAt を含む、:117）を回収し、verified なら期限の過ぎた pending を外す（:603）ので、この列では両方を受ける（写しで 05:00 の前に期限処理を当てて確かめた）。実際に落ちるのは、撤回の後の件数か予約込みの byte が、期限の過ぎていない pending で上限を越えるとき。直さない（P4-UBS2-D-NOTICE-CAP=A）",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:437 «fe71893e5f20d9c7»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:440 «fe71893e5f20d9c7»",
           "reconstruction/src/units/briefing/briefing-unit.ts:31 «a17c2482de520b10»",
           "reconstruction/contracts/p3-briefing-unit.json:327 «c91ad3524e4d13f1»",
           "reconstruction/src/units/briefing/briefing-unit.ts:33 «e03057af8e6a011b»",
@@ -323,20 +323,20 @@
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
           "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
           "reconstruction/src/units/briefing/briefing-unit.ts:117 «e992140d422dd4eb»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:603 «3ad393c373c4dd3e»"
+          "reconstruction/src/units/briefing/briefing-unit.ts:618 «3ad393c373c4dd3e»"
         ]
       },
       {
         "id": "P4-UBS2-AC04",
         "requirement": "対応の VPOA50（P3-C12-COUNTERPART-CANCEL=B、p3-briefing-unit.json:113・:116）: C2 では R が cancelled になった同じ受理で、R と結んだ aliased の VPOA50 を :482〜:490 が無音の released にする（:486。カードは VPOA50 の 1 枚、T04）。VPOA50 自身の retainUntil（released の 2 時間）を過ぎていたときの形は時計の根拠で分かれる（lapsed、:94〜:97 と :488〜:489）: verified なら released にせず expired の記憶にして再表示せず、その記憶の期限も過ぎていれば除く（写しで 17:09 の報と VPOA50 を 19:10 に取り消し、VPOA50 は翌 02:09 までの expired の記憶になった）。unverified なら released に保留の印（expiryPending）を付けて見せない。awaiting なら released のまま見える。対応の候補が K 付きと K 無しの 2 つある場面は今の main と同じで、本契約では直さない（残存 (9)、表 §2 の列 12・14）（2026-12-09 に P4-UB-VPOA50-CANCEL-001 で直した）。C3（対応の記録が退去か別の枝の上書きで先に消えた後の取消）でも aliased の VPOA50 は released になり、差分 [VPOA50 null→released] が出る（P3-C12-EVICT-AFTER の (c)、p3-briefing-unit.json:403。今の main と同じで、コードは変えない）。001 の表 C3 の「差分なし」は改める（AC08 (1)）",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:486 «3917287e7e7d1fa4»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:489 «3917287e7e7d1fa4»",
           "reconstruction/contracts/p3-briefing-unit.json:113 «62ef2d2a24d12b5f»",
           "reconstruction/contracts/p3-briefing-unit.json:116 «066db27dcfbdece1»",
           "reconstruction/contracts/p3-briefing-unit.json:403 «b92da2a6bc032957»",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
           "reconstruction/src/units/briefing/briefing-unit.ts:183 «3f25b0326b7cdb76»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:489 «1320300bdc07ca6c»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:492 «1320300bdc07ca6c»",
           "reconstruction/src/units/briefing/briefing-unit.ts:94 «670d5da67e8cfcfd»"
         ]
       },
@@ -350,7 +350,7 @@
           "reconstruction/contracts/p3-version-material.json:39 «d45c29d09553b34f»",
           "reconstruction/contracts/p3-version-material.json:43 «21c713483353060f»",
           "reconstruction/contracts/p3-hold-mark-units.json:190 «48aff5e1d9e03849»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:570 «805ffae83fa54ea2»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:580 «805ffae83fa54ea2»",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
           "reconstruction/src/units/briefing/briefing-unit.ts:404 «a97fbb338a0767bc»",
           "reconstruction/src/units/briefing/briefing-unit.ts:409 «fcfc962a9f81e831»",
@@ -361,7 +361,7 @@
         "id": "P4-UBS2-AC06",
         "requirement": "変えないもの: (1) 保存の形と版（p3-briefing-unit-v8、欄は変えない。取消の記憶の eventId は series と同じで、読み戻しの :823 に入る） (2) 通知 ID の形（:313。P3-NL-AC01 (1)、p3-notice-ledger.json:431）: 取消の intent の ID は [U-B, 全体の subject, 系列の欄 = 取消の EventID の全体, 版の鍵, cancelled, channel] で、C1 の取消と同じ形。系列の欄は R の EventID の全体と同じ字。照合（P3-NL-AC01 (2)）は記録の通知の印で行い、R の印（報の種類）と取消の種類は別なので、取消の通知は抑えられない (3) 計算量（P4-UBS2-RES-01）: 移す元を引くのは Map の引き 3 回（movedFrom が全体を 2 回・親番を 1 回、:561〜:563 と reportAt の :177〜:179）で、001 の P4-UBS-AC07（p4-ub-snow-branch.json:411）と同じ。O(1) はこれらの引きのことで、取消の通知を採る受理では既存の markAdmitted（:319〜:325）と新しい配列の索引の作り直しが全件を通る（本契約の前からの形で、足さない）。全体の走査・直列化は足さない (4) 取消の当て先の決め方の残り（P3-EF-AC09 (1)）: 全体に記録があれば全体（C1）、EventID の全体が違う記録しか無ければ当てない（C3。枝番の無い EventID の例外は AC01） (5) 電文の本質・値・意味を変えない（気象庁の留意事項 §3）",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:823 «c8fcf6ab11f152f4»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:857 «c8fcf6ab11f152f4»",
           "reconstruction/src/units/briefing/briefing-unit.ts:313 «8de14b35af416bd2»",
           "reconstruction/contracts/p3-notice-ledger.json:431 «f445bb8081647e0c»",
           "reconstruction/contracts/p4-ub-snow-branch.json:307 «9b772b5b21f739d4»",
@@ -374,7 +374,7 @@
         "id": "P4-UBS2-AC07",
         "requirement": "行の決まり: (1) briefing-unit.ts は行を足し引きしない。変えてよいのは :522（移す元の外れの理由を、取消のときだけ cancelled にする。D-REMOVAL=A。行末のコメント「ほかの記録の作用で外れるのは置換・alias だけ」も、取消で移す元の外れを含む字に書き換えてよい）、:558〜:560（movedFrom のコメント。取消も移す元を引くこと、D-PLACE の ID）、:562（条件から candidate.cancelled || を外す）の行の中だけ。briefing.ts は :71 のコメントの行の中だけ（「記録雨・短時間大雪の記録が無ければ記録の無い取消になる」を、親番に同じ EventID の全体の記録があれば全体へ移して当てる字に）。expiry-form.test.ts は :217・:222・:223 の行の中だけ（:219 は変えない）。snow-branch.test.ts は :90〜:94 の定義を :37 の describe の前へ移し、file の末尾に describe を 1 つ足す (2) 本契約の «» は、実装が変える行を引かない（:522・:558〜:562、briefing.ts:71、expiry-form.test.ts:217・:222・:223 を引く «» は 0 本） (3) 他の契約の «» で実装の後に付け直すもの: p4-ub-snow-branch.json:379 の expiry-form.test.ts:222 の 1 本（行の中身が変わる）。briefing-unit.ts の :522・:558〜:562 と briefing.ts:71 と snow-branch.test.ts を引く «» は contracts/*.json と sequences.json に 0 本（2026-12-03 午前の grep。expiry-form.test.ts の :217〜:229 を引く «» は sequences.json に 0 本）。行を足し引きしないので、ほかの «» はずれない (4) check-contract で (3) のほかの «» が全部 PASS する。無いと: 行を足すと :522 より後を引く他の契約の «» 8 本がずれる（:538 3 本〔p3-rain-recovery-cancel・p3-terminal-layout10・p3-terminal-rain-evict〕・:598・:599・:716・:746・:916 各 1 本。2026-12-03 12:1x の grep、sequences.json は 0 本）",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:563 «ce464ba89c900997»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:573 «ce464ba89c900997»",
           "reconstruction/test/expiry-form/expiry-form.test.ts:219 «4e67447cc50b74f8»",
           "reconstruction/contracts/p4-ub-snow-branch.json"
         ]

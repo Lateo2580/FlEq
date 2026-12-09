@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "52949d1a7609ec82d4e5565a3c972b5ecb2d6ec9",
-    "sha256": "00731a506d19f2c1d25b60c0ded47c0de5962eae08edf7440bb890119ca02ccc",
+    "sha256": "cae8a4519480da086048443612ff6c8d2a41744c25523dc04a74091115d69134",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
+    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -100,7 +100,7 @@
         "id": "Q-UBE-BASELINE",
         "status": "closed",
         "source": "起草の子が 52949d1a の作業ツリー（~/dev/fleq-ubev、draft/ub-evict）で、本契約を足す前に走らせた（2026-12-08 23 時台、node は既定の版）",
-        "closed": "check-manifest rc 0、check-sequences rc 0、check-contract rc 1（PASS 200、FAIL 2: P3-RAIN-RECOVERY-CANCEL-001 と P4-UB-SNOW-BRANCH-002 の briefing-unit.ts:486 «6502c2b9a4974dd4»。P4-UB-VPOA50-CANCEL-001 の実装 52949d1a が :486 の字を変えたもので、その契約の AC06 (1) で配送のときに付け直す）。本契約を足した後の値は commit の報告に書く",
+        "closed": "check-manifest rc 0、check-sequences rc 0、check-contract rc 1（PASS 200、FAIL 2: P3-RAIN-RECOVERY-CANCEL-001 と P4-UB-SNOW-BRANCH-002 の briefing-unit.ts:486 の «»〔当時の hash 6502c2b9a4974dd4。配送の付け直しの道具がこの字を引用として拾わないよう、2026-12-09 の P4-UB-VPOA50-NONCANCEL-001 の配送で書き方だけ改めた〕。P4-UB-VPOA50-CANCEL-001 の実装 52949d1a が :486 の字を変えたもので、その契約の AC06 (1) で配送のときに付け直す）。本契約を足した後の値は commit の報告に書く",
         "remaining": ""
       },
       {
@@ -226,12 +226,12 @@
           "reconstruction/src/units/briefing/briefing-unit.ts:210 «cafff1643f57f709»",
           "reconstruction/src/units/briefing/briefing-unit.ts:183 «3f25b0326b7cdb76»",
           "reconstruction/src/units/briefing/briefing-unit.ts:58 «591e3b941beaca1b»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:437 «fe71893e5f20d9c7»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:438 «be03c6eb830e544b»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:536 «8f91f6f5da4c40d9»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:440 «fe71893e5f20d9c7»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:441 «be03c6eb830e544b»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:546 «8f91f6f5da4c40d9»",
           "reconstruction/contracts/p3-briefing-unit.json:139 «02ec64e576eac775»",
           "reconstruction/contracts/p4-ub-vpoa50-cancel.json:74 «43a720a18dbd990d»",
-          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:421 «54d236e1fa2c54be»"
+          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:421 «06a1a7db2d8f334d»"
         ]
       },
       {
@@ -239,7 +239,7 @@
         "requirement": "対応報の番の境界（D-PLACE=A）: 隠れた VPOA50 と対応報がほかの記録より古いとき、押し出しの順は今の main と同じ（VPOA50 が先、対応報は次）。場面: 17:09:01 K1 → 17:09:02 VPOA50（aliased）→ ほかの記録 254 件（ReportDateTime 17:20〜17:25）で 256 件 → 17:30:01 新しい報: VPOA50 が押し出され、K1 のカードは残る（after が null の displayChanges は 0 件）→ 17:30:02 新しい報: K1 が押し出される（after が null の displayChanges は K の evicted の 1 件）。無いと（D-PLACE=B の形）: 17:30:01 に K1（normal/VPBS50/… が subject の順で先）が押し出されて雨のカードが消え、VPOA50 は対応報の無い aliased として残る",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:213 «5955d0971b803eae»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:719 «23e2700be62c60c2»"
+          "reconstruction/src/units/briefing/briefing-unit.ts:753 «23e2700be62c60c2»"
         ]
       },
       {
@@ -249,8 +249,8 @@
           "reconstruction/test/briefing-unit/briefing-unit.test.ts:781 «10737a05877668e7»",
           "reconstruction/test/briefing-unit/briefing-unit.test.ts:318 «c1ed4dcd41d60e74»",
           "reconstruction/test/briefing-unit/briefing-unit.test.ts:670 «8ee67f0063c5da31»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:530 «3465a73df64d087d»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:873 «395f5b2159d13d95»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:540 «3465a73df64d087d»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:907 «395f5b2159d13d95»",
           "reconstruction/src/units/briefing/briefing-unit.ts:146 «ac50a84536b4b0bc»",
           "reconstruction/src/units/briefing/briefing-unit.ts:176 «e29cd68b28cc4436»",
           "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
@@ -274,7 +274,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-briefing-unit.json:447 «f6ca5447f878ec46»",
           "reconstruction/contracts/p3-briefing-unit.json:233 «2b3a20b662a5ae34»",
-          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:188 «c51fd50d2b0d86de»"
+          "reconstruction/contracts/p4-ub-vpoa50-cancel.json:188 «9de2a8821f2ba8e9»"
         ]
       },
       {

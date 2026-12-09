@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "8da5dd733843bdf3f6d19af73307bd64ada1ae19",
-    "sha256": "52c78914876ae1668bb6167fd8c703036fcede4f6ca4b583f66775938c7f4819",
+    "sha256": "5c2a44abf2aa707c95fe24ecb6f4c4d033d83d96700c731b79637777990af425",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
+    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
     "decisionBranches": [
       {
@@ -359,10 +359,10 @@
           "reconstruction/src/units/briefing/briefing-unit.ts:35 «bd685834780fe4ac»",
           "reconstruction/src/units/briefing/briefing-unit.ts:277 «2a1593363fbdf910»",
           "reconstruction/src/units/briefing/briefing-unit.ts:279 «f7fea7ef44a0919d»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:478 «302ebec755e0209b»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:538 «3c915558c3eb15ad»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:481 «302ebec755e0209b»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:548 «3c915558c3eb15ad»",
           "reconstruction/src/units/briefing/briefing-unit.ts:365 «9cf672a4298629da»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:598 «da0ed3f167a5cdf9»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:613 «da0ed3f167a5cdf9»",
           "reconstruction/src/terminal/material.ts:381 «2be327932f009c34»"
         ]
       },

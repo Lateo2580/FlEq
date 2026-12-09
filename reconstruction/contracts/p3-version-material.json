@@ -1,10 +1,10 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "1848f1ef4b5a7237a331c06cef646bbca6df6a1820b6d83711aec5efebac0a2a",
+    "sha256": "40b2378335c0a27705e9df7d9f7bec8e4c256e55307c7772cf00ed0d5f8c55c3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
+    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:3134 «5e826dd4265997f1»",
     "decisionBranches": [
       {
@@ -423,7 +423,7 @@
           "reconstruction/src/units/volcano/volcano-unit.ts:1407 «a9edac1936c9c251»",
           "reconstruction/src/units/landslide/landslide-unit.ts:539 «5e595b3cb9e6ca03»",
           "reconstruction/src/units/flood/flood-unit.ts:607 «5e595b3cb9e6ca03»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:746 «5e595b3cb9e6ca03»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:780 «5e595b3cb9e6ca03»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:759 «2399ef065255702a»",
           "reconstruction/src/units/typhoon/typhoon-unit.ts:672 «2399ef065255702a»",
           "reconstruction/src/units/weather-current/weather-current-unit.ts:156 «72311d7f29152c1b»",
