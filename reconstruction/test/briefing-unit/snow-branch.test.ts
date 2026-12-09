@@ -304,3 +304,109 @@ describe("P4-UB-VPOA50-CANCEL-001 a VPOA50 stays hidden while any linked VPBS50 
       .toEqual(["aliased", [J_WHOLE], "aliased", []]);
   });
 });
+
+describe("P4-UB-VPOA50-NONCANCEL-001 a VPOA50 is released when its linked VPBS50 leave the view without a cancel", () => {
+  const K1 = "phase6b_VPBS50_KJPTK202608221709_202608221709", OA = "phase6b_VPOA50_JPTK202608221709_202608221709";
+  const J = "JPTK202608221709_202608221709";
+  const J_WHOLE = `normal/VPBS50/${J}`, K_WHOLE = `normal/VPBS50/K${J}`, OA_WHOLE = `normal/VPOA50/${J}`;
+  const J_PARENT = "normal/VPBS50/JPTK202608221709", K_PARENT = "normal/VPBS50/KJPTK202608221709";
+  const t = (time: string) => at(`2026-08-22T${time}+09:00`);
+  const time = (value: string) => B.retime(`2026-08-22T${value}+09:00`);
+  const condition = (value: string) => (xml: string) => xml.replace("<Condition>記録雨</Condition>", `<Condition>${value}</Condition>`);
+  const linear = pipe(condition("線状降水帯直前"), B.eventId(J));
+  const withoutTags = (xml: string) => xml.replace(/<Information type="情報タグ">[\s\S]*?<\/Information>/, "");
+  const recordOf = (state: BriefingUnitState, subject: string) => state.currents.find((item) => item.subject === subject);
+  const effectiveOf = (state: BriefingUnitState, subject: string) => recordOf(state, subject)?.effective;
+  const deadline = (state: BriefingUnitState, now: number, basis: WallBasis) => reduceBriefingUnit(state, { kind: "deadline", clock: B.clock(now), basis });
+  const ownIntents = (step: BriefingUnitStep, subject: string) => step.intents.filter((item) => item.subject === subject);
+  // J_a（記録雨の K1 の EventID を J に替えた報）→ VPOA50（ReportDateTime を替えた OA）。
+  const recordRain = (transform: ((xml: string) => string) | undefined, now: number) =>
+    B.send(B.send(B.emptyState(), K1, B.eventId(J), t("17:09:01")).state, OA, transform, now).state;
+
+  // acceptance: P4-UBN-T01（AC01・AC02 (a)(b)）。
+  it("P4-UBN-T01 acceptance / AC01,AC02: the display deadline of the only linked VPBS50 releases the VPOA50 within its own deadline", () => {
+    const oa = recordRain(time("17:40:00"), t("17:40:01"));
+    const lapsed = B.tick(oa, t("19:09:01"));
+    expect([effectiveOf(oa, OA_WHOLE), effectiveOf(lapsed.state, J_WHOLE), effectiveOf(lapsed.state, OA_WHOLE), recordOf(lapsed.state, OA_WHOLE)?.retainUntil,
+      shownSubjects(lapsed.state), lapsed.intents]).toEqual(["aliased", "expired", "released", t("19:40:00"), [OA_WHOLE], []]);
+    // 実配信の組の形（VPOA50 の ReportDateTime も 17:09）: 自分の期限も来ているので aliased のまま（P4-UBN-D-PAST=A）。
+    const same = B.tick(recordRain(undefined, t("17:09:02")), t("19:09:01"));
+    expect([effectiveOf(same.state, OA_WHOLE), shownSubjects(same.state)]).toEqual(["aliased", []]);
+  });
+
+  // acceptance: P4-UBN-T02（AC01・AC02 (c)(d)）。
+  it("P4-UBN-T02 acceptance / AC01,AC02: with two linked VPBS50 the VPOA50 waits for the last one, also when both lapse together", () => {
+    const kja = B.send(B.emptyState(), K1, undefined, t("17:09:01"));
+    const ja = B.send(kja.state, K1, B.eventId(J), t("17:09:03"));
+    const oa = B.send(ja.state, OA, time("17:40:00"), t("17:40:01")).state;
+    const cancelled = B.send(oa, K1, pipe((xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>"), B.control("2026-08-22T08:45:00Z")), t("17:45:00"));
+    const after = B.tick(cancelled.state, t("19:09:01"));
+    expect([shownSubjects(cancelled.state), effectiveOf(cancelled.state, OA_WHOLE), shownSubjects(after.state), after.intents])
+      .toEqual([[J_WHOLE], "aliased", [OA_WHOLE], []]);
+    const both = B.tick(oa, t("19:09:01"));
+    expect([effectiveOf(both.state, K_WHOLE), effectiveOf(both.state, J_WHOLE), shownSubjects(both.state)]).toEqual(["expired", "expired", [OA_WHOLE]]);
+  });
+
+  // contractBoundary: P4-UBN-T03（AC02 (e)(f)、P4-UBN-D-PENDING=A と awaiting、D-PAST=A の後の判定し直し）。
+  it("P4-UBN-T03 contractBoundary / AC02: an unverified lapse releases, awaiting does nothing, and a later verified lapse judges again", () => {
+    const oa = recordRain(time("17:40:00"), t("17:40:01"));
+    const unverified = deadline(oa, t("19:09:01"), "unverified");
+    const pendingJ = recordOf(unverified.state, J_WHOLE);
+    expect([pendingJ?.effective, pendingJ != null && "expiryPending" in pendingJ && pendingJ.expiryPending === true, effectiveOf(unverified.state, OA_WHOLE),
+      shownSubjects(unverified.state)]).toEqual(["active", true, "released", [OA_WHOLE]]);
+    const awaiting = deadline(oa, t("19:09:01"), "awaiting");
+    expect([awaiting.state === oa, effectiveOf(awaiting.state, OA_WHOLE), shownSubjects(awaiting.state)]).toEqual([true, "aliased", [J_WHOLE]]);
+    const verified = B.tick(unverified.state, t("19:10:00"));
+    expect([effectiveOf(verified.state, J_WHOLE), effectiveOf(verified.state, OA_WHOLE), verified.intents]).toEqual(["expired", "released", []]);
+    // 時計が進んだ unverified の期限処理では VPOA50 の期限も過ぎているので見送り、時計が戻った verified の期限処理で判定し直す。
+    const ahead = deadline(oa, t("19:41:00"), "unverified");
+    const aheadJ = recordOf(ahead.state, J_WHOLE);
+    expect([aheadJ != null && "expiryPending" in aheadJ && aheadJ.expiryPending === true, effectiveOf(ahead.state, OA_WHOLE), shownSubjects(ahead.state), ahead.intents])
+      .toEqual([true, "aliased", [], []]);
+    const back = deadline(ahead.state, t("19:20:00"), "verified");
+    expect([effectiveOf(back.state, J_WHOLE), effectiveOf(back.state, OA_WHOLE), recordOf(back.state, OA_WHOLE)?.retainUntil, shownSubjects(back.state), back.intents])
+      .toEqual(["expired", "released", t("19:40:00"), [OA_WHOLE], []]);
+  });
+
+  // acceptance: P4-UBN-T04（AC01・AC03 (a)(b)(c)）。
+  it("P4-UBN-T04 acceptance / AC01,AC03: a replaced linear report releases the VPOA50 unless the new report is itself its counterpart", () => {
+    const linked = () => B.send(B.send(B.emptyState(), K1, linear, t("17:09:01")).state, OA, undefined, t("17:09:02")).state;
+    const H_PARENT = "normal/VPBS50/HJPTK202608221735", H2_PARENT = "normal/VPBS50/HJPTK202608221720";
+    const occurred = pipe(condition("線状降水帯発生"), time("17:35:00"));
+    const replaced = B.send(linked(), K1, pipe(occurred, B.eventId("HJPTK202608221735")), t("17:35:00"));
+    expect([effectiveOf(replaced.state, J_PARENT), effectiveOf(replaced.state, OA_WHOLE), new Set(shownSubjects(replaced.state)), ownIntents(replaced, OA_WHOLE)])
+      .toEqual(["replaced", "released", new Set([H_PARENT, OA_WHOLE]), []]);
+    const itself = B.send(linked(), K1, occurred, t("17:35:00"));
+    expect([effectiveOf(itself.state, OA_WHOLE), shownSubjects(itself.state)]).toEqual(["aliased", [K_PARENT]]);
+    const h2 = B.send(linked(), K1, pipe(B.tags([{ condition: "線状降水帯発生", areas: [{ code: "130020" }] }]), B.eventId("HJPTK202608221720"), time("17:20:00")), t("17:20:00"));
+    const follow = B.send(h2.state, K1, pipe(B.tags([{ condition: "線状降水帯直前", areas: [{ code: "130020" }] }]), B.eventId(J), time("17:35:00")), t("17:35:00"));
+    expect([effectiveOf(h2.state, OA_WHOLE), effectiveOf(follow.state, J_PARENT), effectiveOf(follow.state, OA_WHOLE), new Set(shownSubjects(follow.state))])
+      .toEqual(["aliased", "replaced", "released", new Set([H2_PARENT, OA_WHOLE])]);
+  });
+
+  // contractBoundary: P4-UBN-T05（AC03 (d)、P4-UBN-D-OVERWRITE=A）。
+  it("P4-UBN-T05 contractBoundary / AC03: another branch overwriting the parent record releases the VPOA50", () => {
+    const linked = B.send(B.send(B.emptyState(), K1, linear, t("17:09:01")).state, OA, undefined, t("17:09:02")).state;
+    const overwritten = B.send(linked, K1, pipe(linear, B.eventId("JPTK202608221709_202608221740"), time("17:40:00")), t("17:40:00"));
+    const parent = recordOf(overwritten.state, J_PARENT);
+    expect([parent != null && "eventId" in parent ? parent.eventId : null, effectiveOf(overwritten.state, OA_WHOLE), new Set(shownSubjects(overwritten.state)),
+      ownIntents(overwritten, OA_WHOLE)]).toEqual(["JPTK202608221709_202608221740", "released", new Set([J_PARENT, OA_WHOLE]), []]);
+  });
+
+  // acceptance: P4-UBN-T06（AC01 (5)・AC03 (4) (e)、P4-UBN-D-LATE=B）。
+  it("P4-UBN-T06 acceptance / AC01,AC03: a late newer version that hides the last linked report releases the VPOA50 and keeps the late outcome", () => {
+    const lateVersion = pipe(B.eventId(J), withoutTags, B.serial("2"), time("17:39:00"));
+    const linked = (oaTime: string) => B.send(B.send(B.emptyState(), K1, linear, t("17:09:01")).state, OA, time(oaTime), at(`2026-08-22T${oaTime}+09:00`) + 1_000).state;
+    const oa = linked("18:30:00");
+    const late = B.send(oa, K1, lateVersion, t("19:54:00"));
+    expect([effectiveOf(oa, OA_WHOLE), effectiveOf(late.state, J_PARENT), effectiveOf(late.state, OA_WHOLE), recordOf(late.state, OA_WHOLE)?.retainUntil,
+      shownSubjects(late.state), late.intents, late.decisions[0], late.outcomes,
+      late.displayChanges.map((item) => [item.subject, item.after?.unit === "U-B" ? item.after.current?.effective ?? null : item.removal])]).toEqual([
+      "aliased", "expired", "released", t("20:30:00"), [OA_WHOLE], [],
+      expect.objectContaining({ decision: "changed", change: "semantic", currentEstablished: null }), [{ kind: "accepted", change: "semantic", subjects: [] }],
+      [[J_PARENT, "expired"], [OA_WHOLE, "released"]]]);
+    // VPOA50 の ReportDateTime が 17:40 なら自分の期限 19:40:00 も過ぎているので aliased のまま（P4-UBN-D-PAST=A）。
+    const past = B.send(linked("17:40:00"), K1, lateVersion, t("19:54:00"));
+    expect([effectiveOf(past.state, OA_WHOLE), shownSubjects(past.state)]).toEqual(["aliased", []]);
+  });
+});
