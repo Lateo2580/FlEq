@@ -45,33 +45,33 @@ describe("P4-DV2-T02 regression: the flood items through the composition root", 
     const flood = (eventId: string, reported: number) => Buffer.from(readFileSync("test/fixtures/16_02_01_220728_VXKO50.xml", "utf8")
       .replace(/<EventID>[^<]*<\/EventID>/, `<EventID>${eventId}</EventID>`).replace(/(<Control>[\s\S]*?<DateTime>)[^<]*/, `$1${new Date(reported).toISOString()}`)
       .replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>${jst(reported)}`).replace(/<TargetDateTime>[^<]*/, `<TargetDateTime>${jst(reported)}`));
-    const files = new MemoryFiles(), wires: DisplayWireSnapshot[] = [];
+    const files = new MemoryFiles(), wiresA: DisplayWireSnapshot[] = [], wiresB: DisplayWireSnapshot[] = [];
     let now: ClockReading = { wallTimeMs: R0 + 1_000, monotonicMs: 1_000 };
     // wall だけを動かし、monotonic は 1 秒ずつ進める（停止の段の期限は monotonic で数える、Q-DV2-DRAFT-FACTS (2)）。
     const shift = (wallTimeMs: number) => { now = { wallTimeMs, monotonicMs: now.monotonicMs + 1_000 }; return now; };
-    const root = () => harnessedRoot({ appName: "fleq-p4", legacyAppName: "fleq", stateDirectory: "dv2-t02", legacyStateDirectory: "dv2-t02-old", diagnosticDirectory: "dv2-t02-d" },
+    const root = (wires: DisplayWireSnapshot[]) => harnessedRoot({ appName: "fleq-p4", legacyAppName: "fleq", stateDirectory: "dv2-t02", legacyStateDirectory: "dv2-t02-old", diagnosticDirectory: "dv2-t02-d" },
       linkedUnitCodecs, { clock: () => now, checkpointFileSystem: files, diagnosticFileSystem: new MemoryDiagnostics(),
         display: { publish: () => {}, publishWire: (snapshot) => { wires.push(snapshot); } } });
-    const activeCount = () => wires.at(-1)!.current.flood.items[0].activeCount;
-    const before = root();
+    const activeCount = (wires: readonly DisplayWireSnapshot[], at = -1) => wires.at(at)!.current.flood.items[0].activeCount;
+    const before = root(wiresA);
     await startHarness(before, "dv2-a", now);
     await submit(before, envelope("dv2-a", "VXKO50", "e1", flood("100000000001", R0), now, 1));
-    expect(activeCount()).toBe(1);
+    expect(activeCount(wiresA)).toBe(1);
     // E1 の表示の期限を tick で越す。
     const e1 = before.unit("U-R").currents[0];
     if (e1.effective !== "active") throw new Error("e1");
     before.root.tick(shift(e1.retainUntil + 1_000));
     await before.settle();
-    expect(activeCount()).toBe(0);
+    expect(activeCount(wiresA)).toBe(0);
     await submit(before, envelope("dv2-a", "VXKO50", "e2", flood("100000000002", now.wallTimeMs), now, 2));
-    expect(activeCount()).toBe(1);
+    expect(activeCount(wiresA)).toBe(1);
     await before.root.driveCheckpoint();
     await before.settle();
     await before.root.diagnostics.flush();
-    // 同じ保存先で起こし直して E2 を復元し、本文 0 件の取り直しを採用する（removal-loss.test.ts の P4-RL-AC04 (4) の形）。
-    const after = root();
+    // 同じ保存先で起こし直して E2 を復元し、本文 0 件の取り直しを採用する（removal-loss.test.ts の P4-RL-AC04 (4) の形）。公開の列は root ごとに分け、A の列で B の公開の欠けを隠さない。起動の直後は B の列の先頭（復元の後の最初の公開）と末尾の両方を読む（P4-DISPLAY-VOCAB-003）。
+    const after = root(wiresB);
     await startHarness(after, "dv2-b", shift(now.wallTimeMs + 1_000));
-    expect(activeCount()).toBe(1);
+    expect([activeCount(wiresB, 0), activeCount(wiresB)]).toEqual([1, 1]);
     const e2 = after.unit("U-R").currents.find((item) => item.eventId === "100000000002");
     if (e2?.effective !== "active") throw new Error("e2");
     let sequence = 2;
@@ -81,7 +81,7 @@ describe("P4-DV2-T02 regression: the flood items through the composition root", 
       Promise.resolve([{ unit: "U-R", kind: "listed", heads: [] }]));
     for (let turn = 0; turn < 30; turn += 1) { await after.settle(); await new Promise((done) => setTimeout(done, 0)); }
     expect(after.delivered.some(({ reply }) => reply.kind === "recoveryDone" && reply.result.kind === "adopted")).toBe(true);
-    expect(activeCount()).toBe(1);
+    expect(activeCount(wiresB)).toBe(1);
     // 停止を E2 の期限の前に始め、shutdownInputDone の返信を止めている間に wall だけを期限の後へ動かす。回収は停止の確定（finalize の cutoff）で起きる。
     const unhold = after.hold((_, reply) => reply.kind === "shutdownInputDone");
     const stopping = after.root.shutdownRuntime(sequence, shift(now.wallTimeMs + 1_000));
@@ -96,7 +96,7 @@ describe("P4-DV2-T02 regression: the flood items through the composition root", 
     await stopping;
     const finalized = after.delivered.flatMap(({ reply }) => reply.kind === "finalizeDone" ? reply.output.displayChanges : []);
     expect(finalized.filter((change) => change.unit === "U-R").map((change) => [change.subject, change.after])).toEqual([[e2.subject, null]]);
-    const last = wires.at(-1)!.current.flood;
+    const last = wiresB.at(-1)!.current.flood;
     expect([last.items[0].activeCount, last.delivery === "full" ? last.wire.items.length : -1]).toEqual([0, 0]);
     const owner = after.owners.get(executionPlaces["U-R"])!["state"];
     if (owner == null) throw new Error("owner");
