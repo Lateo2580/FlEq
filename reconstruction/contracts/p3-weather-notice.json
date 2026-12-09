@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8c16d9d85c1c9b104817bd90182a9142f0028b98",
-    "sha256": "5829d9f928911b22440f30c000cbb859a670eb9d7281e87093f6d081ee58c972",
+    "sha256": "8ed56151bfebd7abd428b9b846dc4175926451bee945fbf1ab21ea0a1f35f1d0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -791,7 +791,7 @@
           "reconstruction/contracts/p3-cli-repl.json:1113 «6235e154b5559e6a»",
           "reconstruction/contracts/p3-intent-update-reserve.json:46 «659b9165e808c99d»",
           "reconstruction/contracts/p3-currency-coverage.json:90 «12809bcb2cd0fa71»",
-          "reconstruction/contracts/p3-currency-coverage.json:593 «d306c3bb4a14d7d5»",
+          "reconstruction/contracts/p3-currency-coverage.json:593 «16e326e68e505720»",
           "reconstruction/contracts/p3-order-plan.md:466 «d3dd9d2f655ea6a9»",
           "docs/specs/reconstruction-p0-contracts.md:3054 «6d754d7b4474729a»"
         ]

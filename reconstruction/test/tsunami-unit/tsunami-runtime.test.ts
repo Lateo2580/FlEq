@@ -390,6 +390,7 @@ describe("P3-NOTICE-REGEN-001 a failure notice remade for the same report after 
       now = t(180_001);
       await h.settle();
       const remade = failures().find((item) => item.channel === "desktop");
+      expect(remade).toBeDefined();
       expect(remade?.id).not.toBe(oldId);
       expect(h.root.state.notificationDeadlines.desktop[JSON.stringify([unit, remade?.id])]?.expiresAtMonotonicMs).toBe(t(360_001).monotonicMs);
       expect(h.root.state.notificationDeadlines.desktop[JSON.stringify([unit, oldId])]).toBeUndefined();
