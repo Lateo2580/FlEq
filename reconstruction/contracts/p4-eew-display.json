@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "9bbe7d1e097534cb2dc84fec4f60fba15d62db630f6130df304cf810de1addff",
+    "sha256": "2cc8bc6f726a2ca0addc77c49f42b6ebf0bc01ab4777bc8fbc8f9582a255226a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -714,7 +714,7 @@
     "contractId": "P4-EEW-DISPLAY-001",
     "mode": "implementation",
     "objective": "E0 発注 1a（計画:122）: 緊急地震速報のカードの寿命（最終報の current と 2 分、取消の 10 分）・取消・時計未確認の間の受理と通知・U-Q の記録との突き合わせの純粋な判定・札の段と 7 件目に残す報を選ぶ規則を、U-E（eew.ts・eew-unit.ts）と wire（display-wire.ts）に入れ、試験で固める。作者の裁定 2026-12-07 07:06（問い 1〜9）と 08:00（起草で出た問い 1・2）を当てる（表 §1）。描画（大小のカード・札・区域名・時計未確認の印・7 件目の見せ方）は発注 1b、地図の塗りと camera・marker は発注 2。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く。受信経路で全件×全件の走査をしない（AC07）",
-    "baseOid": "unassigned",
+    "baseOid": "bb20b641c800f4cfae1dbbf72704620215321633",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
