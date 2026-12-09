@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "7176b87cbc16428375f2d1cebaf8071667b3450316c523444e7a1eb8f20167b9",
+    "sha256": "9bbe7d1e097534cb2dc84fec4f60fba15d62db630f6130df304cf810de1addff",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -340,8 +340,8 @@
         "recommended": "A",
         "provisional": "A",
         "status": "確定（統合担当の決め、2026-12-10、発注前点検）",
-        "ruling": "A（統合担当の決め 2026-12-10、発注前点検〔判断カード 2026-12-10-E0-1a-発注前点検.md §5〕。取消のカードの字が変わる分岐で、裏付けは reason の末尾。読む欄（Headline か Head/Title か）は統合担当の決め）",
-        "reason": "spec:903（DS-EEWS-17 の統合担当の字）。電文の本質・値・意味を変えない（P4-DW-AC09 の場所の文と同じ扱い）。単位は今の cutText の byte（display-vocab.ts:27〜:30 を開いて確かめた。place は :22 で 192）。予報の取消の本文「先ほどの、緊急地震速報（地震動予報）を取り消します。」は 26 字で 78 byte。AC06 の上界はこの 192 byte で数える。作者 2026-12-06 12:36「問いは案1で、確かめも問題ありません。」（spec:150 に記録）で受けた図 b1・b2 の取消の電文の字が A の出力と同じ（判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:44 の統合担当の字。図は本契約の起草では開いていない）。読む欄（Headline か Head/Title か）は統合担当の決め"
+        "ruling": "A（統合担当の決め 2026-12-10、発注前点検〔判断カード 2026-12-10-E0-1a-発注前点検.md §5〕。取消のカードの字が変わる分岐で、作者の字の裏付けは無い（reason の末尾）。読む欄（Headline か Head/Title か）は統合担当の決め）",
+        "reason": "spec:903（DS-EEWS-17 の統合担当の字）。電文の本質・値・意味を変えない（P4-DW-AC09 の場所の文と同じ扱い）。単位は今の cutText の byte（display-vocab.ts:27〜:30 を開いて確かめた。place は :22 で 192）。予報の取消の本文「先ほどの、緊急地震速報（地震動予報）を取り消します。」は 26 字で 78 byte。AC06 の上界はこの 192 byte で数える。作者の字の裏付けは無い。作者 2026-12-06 12:36「問いは案1で、確かめも問題ありません。」（spec:150）が決めたのは取消のカードの 2 つの時刻の字の大きさで、電文の字をどの欄から読むかではない。DS の EewCardSmall の README の取消の小さい形の実測の行の電文の字が A の出力と同じというのは統合担当の読みで、図は本契約の起草では開いていない。読む欄（Headline か Head/Title か）は統合担当の決め"
       },
       {
         "id": "P4-EEW-D-SCOPE-1C",
@@ -496,7 +496,7 @@
         "recommended": "A（統合担当の推奨）",
         "provisional": "—（作者の字で決まった）",
         "status": "確定（作者の裁定 2026-12-10、08:35 より前の答え）",
-        "ruling": "A（作者の答えの字「09:08 に 1 件 (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:40。問いの文〔リーベの字〕:「地震 Z のカードが 09:06 に 7 件目に押し出されて待ちに回り、待ちのまま 09:08 に Z の報が終わった（最終報・期限）。消えたカードの一覧に載せるのは？」。選択肢の説明はリーベの字。答えが決めたのは、待ちに回した時には載せず、待ちの EventID の報が終わった時に 1 件載せる所。U-Q で閉じた時の 1 件、理由と ref の選び方、前の公開で出ていたカードの 1 件は統合担当の決め）",
+        "ruling": "A（作者の答えの字「09:08 に 1 件 (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:40。問いの文〔リーベの字〕:「地震 Z のカードが 09:06 に 7 件目に押し出されて待ちに回り、待ちのまま 09:08 に Z の報が終わった（最終報・期限）。消えたカードの一覧に載せるのは？」。選択肢の説明はリーベの字。答えが決めたのは、待ちに回した時には載せず、待ちの EventID の報が終わった時に 1 件載せる所。「終わった時」は current が全部無くなった時（最終報なら受けてから 2 分の期限、P4-EEW-D-TERMINAL-CURRENT=A）で、問いの 09:08 をその時刻と読むこと、最終報を受けた時でなく期限の時に載せることは統合担当の決め。U-Q で閉じた時の 1 件、理由と ref の選び方、前の公開で出ていたカードの 1 件は統合担当の決め）",
         "reason": "表 §9.1 (i)。カードは（運用区分、EventID）ごとに 1 枚（display-wire.ts:161）。B を本契約の U-E の差分に当てると、閉じたカードが 0 件、(c) でカードが出たままでも 1 件、2 family が同時に消えると 2 件になる（dot の J7 の 3 列）。7 件目で外した時と待ちに回した時に載せないのは、今の訓練の外し（display-wire.ts:250〜:255）が差分を出さず載らないのと同じで、current が残り件数の箱（omitted）に数えるため。待ち・外した EventID の current が後で全部無くなった時に載せるのは、今の :940 が subject ごとに載せる所と同じで、件数の箱から消える EventID を一覧に残すため（今の一覧に出る分を減らさない）。待ち・外した EventID が U-Q で閉じた時も同じ理由で載せ、後の期限では載せない（今の projectRemovals〔display-wire.ts:939〜:940〕は shown・waiting を見ないので、出ていない鍵も消える時に 1 回載る。ヘルツ r4 の P2）。P4-RL-AC01 (2)・AC02 (5) の改訂は表 §7 の 19"
       },
       {
@@ -1011,7 +1011,7 @@
           "docs/specs/reconstruction-display-design.md:890 «db0fd7495564f914»",
           "docs/specs/reconstruction-display-design.md:948 «285536813b5f4eab»",
           "reconstruction/src/view-projector/display-wire.ts:221 «6077c6f8ccbaa60c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:116 «b34434f11d34ddd9»",
+          "reconstruction/contracts/p4-eew-display-tables.md:116 «5cf5a69d78638652»",
           "reconstruction/contracts/p4-eew-display-tables.md:118 «28f83b8a7222475a»",
           "reconstruction/contracts/p4-eew-display-tables.md:83 «fdef4ecfb1a1f393»",
           "reconstruction/contracts/p4-eew-display-tables.md:84 «b4a8ef45cf8bfaee»"
