@@ -680,7 +680,7 @@ export type UnreadableCard = Readonly<{
 // P3-UM-AC11 (8)（P3-UM-D-VIEW）: view に渡すカード。原文の本文は渡さず有無（hasRaw）だけ。
 export type UnreadableCardView = Omit<UnreadableCard, "raw"> & Readonly<{ hasRaw: boolean }>;
 
-// P3-UM-AC12: 読めない EEW・津波の通知を重ねない印（U-E・U-T、unit×operation ごとに 1 つ）。FailureMark と違い info を持てる。
+// P3-UM-AC12: 読めない EEW・津波の通知を重ねない印（U-E・U-T、unit×operation ごとに 1 つ）。FailureMark と違い normal を持てる。
 export type UnreadableNoticeMark = Readonly<{ operation: Operation; level: "info" | "normal" | "warning" | "critical"; until: number }>;
 
 // P3-UM-AC10（P3-UM-D-VIEW）: view に渡す印。原文の本文は渡さず有無だけ。U-F の付加事項（site addition）は一覧に入れず、原文の有無を addition に。

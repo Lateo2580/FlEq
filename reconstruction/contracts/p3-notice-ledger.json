@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "923d2a6e1db588f171b6da980f9b10958c5a64a2",
-    "sha256": "b9c46598cec80fc93b425cdefcee41fa4c6a961a5e71fdc3a9660655311227b2",
+    "sha256": "dedfabbb40e88529e51006562deed0b36e40c941cd115f089c3ba65775b5ab5c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -428,7 +428,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-NL-AC01",
-        "requirement": "【発注 1】ID と照合の鍵（spec:939、設計メモ §2.4）: (1) intent の ID を JSON.stringify([unit, subject, 系列, 版の鍵, 遷移, channel]) にする（U-T の観測と U-M の竜巻の目撃（鍵 SIGHTED、P3-EXPIRY-FORM-001 の Q-EF-SIGHTING）だけ末尾に fragment の鍵、AC03）。系列は通知の識別を補う欄で、U-V の海上（marineUnconfirmed の系列）は \"marine\"、U-B の VPBS50 は記録の EventID の全体（同じ親番で同じ版の時刻の別枝の報を区別する、P4-UB-SNOW-BRANCH-001 の Q-UBS-IMPL-1）、ほかは空文字（U-Q は subject が family を持つ）。照合（(2)）は記録の通知の印（AC02）で行い、ID の系列の欄は使わない。未確認の印（K7）と通知の印の置き場所は記録で、系列の欄とは別。版の鍵は K7 の versionKey(source)（P3-VM-AC02。EEW は Serial を含む）。保存の世代番号を ID から外す（tsunami-unit.ts:153・eew.ts:608 ほか 9 unit の intentsFor と U-T・U-Q の失敗警報）。区分（operation）は subject に入っている (2) 照合: unit は intent を作る前に、その系列の印（AC02）に同じ版の鍵と同じ種類があれば作らない。種類は遷移を 3 つにまとめたもの: 報（activated・updated・released）・取消（cancelled）・期限（expired）。channel は問わない。報の 3 つをまとめるのは、同じ版の報が再起動・取り直しの前後で activated と updated に分かれうるため（無いと: 再起動の後に受け直した同じ報が別の ID になって鳴る）。取消を分けるのは、同じ時刻の取消が発表に勝つ（K7、作者裁定 2026-10-21 昼）ので取消が元の報と同じ版の鍵を持ちうるため。期限を分けるのは U-R の期限の通知が元の報の版から出るため (3) 照合は origin（live・recovery・replay）によらず同じ (4) 失敗警報（P3-CC-D-FAILNOTICE、U-T・U-Q）の ID は JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel])（末尾に拒否の受信の時計の wallTimeMs を足す、P3-NOTICE-REGEN-001） にし、段階の照合は AC02 の (6) の失敗の印で行う (5) 版の鍵が同じで中身の違う報は K7 が採らない（未確認の印、P3-VM-AC04）ので、照合で中身を比べない",
+        "requirement": "【発注 1】ID と照合の鍵（spec:939、設計メモ §2.4）: (1) intent の ID を JSON.stringify([unit, subject, 系列, 版の鍵, 遷移, channel]) にする（U-T の観測と U-M の竜巻の目撃（鍵 SIGHTED、P3-EXPIRY-FORM-001 の Q-EF-SIGHTING）だけ末尾に fragment の鍵、AC03）。系列は通知の識別を補う欄で、U-V の海上（marineUnconfirmed の系列）は \"marine\"、U-B の VPBS50 は記録の EventID の全体（同じ親番で同じ版の時刻の別枝の報を区別する、P4-UB-SNOW-BRANCH-001 の Q-UBS-IMPL-1）、ほかは空文字（U-Q は subject が family を持つ）。照合（(2)）は記録の通知の印（AC02）で行い、ID の系列の欄は使わない。未確認の印（K7）と通知の印の置き場所は記録で、系列の欄とは別。版の鍵は K7 の versionKey(source)（P3-VM-AC02。EEW は Serial を含む）。保存の世代番号を ID から外す（tsunami-unit.ts:153・eew.ts:608 ほか 9 unit の intentsFor と U-T・U-Q の失敗警報）。区分（operation）は subject に入っている (2) 照合: unit は intent を作る前に、その系列の印（AC02）に同じ版の鍵と同じ種類があれば作らない。種類は遷移を 3 つにまとめたもの: 報（activated・updated・released）・取消（cancelled）・期限（expired）。channel は問わない。報の 3 つをまとめるのは、同じ版の報が再起動・取り直しの前後で activated と updated に分かれうるため（無いと: 再起動の後に受け直した同じ報が別の ID になって鳴る）。取消を分けるのは、同じ時刻の取消が発表に勝つ（K7、作者裁定 2026-10-21 昼）ので取消が元の報と同じ版の鍵を持ちうるため。期限を分けるのは U-R の期限の通知が元の報の版から出るため (3) 照合は origin（live・recovery・replay）によらず同じ (4) 失敗警報（P3-CC-D-FAILNOTICE、U-T・U-Q）の ID は JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel])（末尾に拒否の受信の時計の wallTimeMs を足す、P3-NOTICE-REGEN-001）（U-T の観測の報は拒否の時刻の後に観測の subject を足す、P3-UNIT-T-OVER-NOTICE-001） にし、段階の照合は AC02 の (6) の失敗の印で行う (5) 版の鍵が同じで中身の違う報は K7 が採らない（未確認の印、P3-VM-AC04）ので、照合で中身を比べない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md:939 «32900f157e487ce5»",
           "reconstruction/contracts/p3-persist-premises.md:128 «f1d4b5d6501fb72c»",
@@ -446,7 +446,7 @@
           "reconstruction/contracts/p3-persist-premises.md:128 «f1d4b5d6501fb72c»",
           "reconstruction/contracts/p3-persist-premises.md:378 «d165f36293334e13»",
           "reconstruction/contracts/p3-persist-premises.md:363 «b6c8464d1c8db380»",
-          "reconstruction/contracts/p3-currency-coverage.json:34 «77264aaea2922beb»",
+          "reconstruction/contracts/p3-currency-coverage.json:34 «35f3ae9f19af8508»",
           "reconstruction/contracts/p2-eew-unit.types.ts:69 «dfb5e80994ee5861»"
         ]
       },
@@ -611,7 +611,7 @@
           "reconstruction/src/domains/eew/eew.ts:620 «90c93f2cfd91be75»",
           "reconstruction/src/units/seismic/seismic-unit.ts:530 «766fd07f63db2e36»",
           "reconstruction/contracts/p2-eew-unit.json:191 «095cf6adda999792»",
-          "reconstruction/contracts/p3-currency-coverage.json:34 «77264aaea2922beb»",
+          "reconstruction/contracts/p3-currency-coverage.json:34 «35f3ae9f19af8508»",
           "reconstruction/contracts/p3-order-plan.md:442 «13b37fbd2c0f1292»",
           "reconstruction/contracts/p3-order-plan.md:484 «afce2a57bc11abf4»",
           "src/engine/notification/notifier.ts:1200 «65ce7494290d13cc»"
@@ -619,7 +619,7 @@
       },
       {
         "id": "P3-NL-AC11",
-        "requirement": "【発注 2】H09 注意報の音と群の切り離し（spec:3036 と注、設計メモ :137）: (1) U-T の段階で津波注意報への発令・引上げ・区域拡大（riseLevel の advisory、tsunami-unit.ts:142）を warning にする（P2 の実装では normal）。大津波警報への引上げの critical、観測の info、取消の cancel、上がらない続報の normal は変えない。16.2.1 の地域設定のしきい値は地域設定の側（C18 と区域の対応表の契約）に残す（spec:3098） (2) NotificationIntent に priorityGroup: NotificationPriorityGroup（p2-notification-delivery.types.ts:10 の型、p2-shared-runtime.types.ts へ移すか import する）を足す。owner が作るときに決める: U-E は operation が normal なら normalEew、U-T は operation が normal で、その報が警報以上（津波警報・大津波警報、未知の区分を含む P3-C5-KIND-ENUM）への発令・引上げ・区域拡大を含むなら normalTsunamiEmergency（ほかの区域の降格・部分解除を含んでも除かない）、ほかは other。U-Q は other のまま（P3-C7-NOTICE-GROUP=A） (3) A7 の group()（notification-delivery.ts:18〜:24）は intent.priorityGroup を返すだけにする (4) U-T の中の群の判定（groupRank、tsunami-unit.ts:147。置換・容量の退去）と失敗警報の判定（tsunami-unit.ts:628、P3-CC-D-FAILNOTICE）を同じ判定に揃える。失敗警報は、拒否した報が警報以上への発令・引上げ・区域拡大を含むときに作り（operation によらない、今の level の判定と同じく training・test にも当てる）、段階は fresh の level の最大。注意報だけの拒否は今どおり失敗警報を作らない (5) codec は priorityGroup を確かめる（normal 以外は other、U-E の normal は normalEew、ほかの unit は U-T を除き other）",
+        "requirement": "【発注 2】H09 注意報の音と群の切り離し（spec:3036 と注、設計メモ :137）: (1) U-T の段階で津波注意報への発令・引上げ・区域拡大（riseLevel の advisory、tsunami-unit.ts:142）を warning にする（P2 の実装では normal）。大津波警報への引上げの critical、観測の info、取消の cancel、上がらない続報の normal は変えない。16.2.1 の地域設定のしきい値は地域設定の側（C18 と区域の対応表の契約）に残す（spec:3098） (2) NotificationIntent に priorityGroup: NotificationPriorityGroup（p2-notification-delivery.types.ts:10 の型、p2-shared-runtime.types.ts へ移すか import する）を足す。owner が作るときに決める: U-E は operation が normal なら normalEew、U-T は operation が normal で、その報が警報以上（津波警報・大津波警報、未知の区分を含む P3-C5-KIND-ENUM）への発令・引上げ・区域拡大を含むなら normalTsunamiEmergency（ほかの区域の降格・部分解除を含んでも除かない）、ほかは other。U-Q は other のまま（P3-C7-NOTICE-GROUP=A） (3) A7 の group()（notification-delivery.ts:18〜:24）は intent.priorityGroup を返すだけにする (4) U-T の中の群の判定（groupRank、tsunami-unit.ts:147。置換・容量の退去）と失敗警報の判定（tsunami-unit.ts:628、P3-CC-D-FAILNOTICE）を同じ判定に揃える。失敗警報は、拒否した報が警報以上への発令・引上げ・区域拡大を含むときに作り（operation によらない、今の level の判定と同じく training・test にも当てる）、段階は fresh の level の最大。注意報だけの拒否は今どおり失敗警報を作らない（U-T の観測の報の拒否は、警報以上を含まなくても P3-UNIT-T-OVER-NOTICE-001 の条件で作る） (5) codec は priorityGroup を確かめる（normal 以外は other、U-E の normal は normalEew、ほかの unit は U-T を除き other）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md:3036 «71b1b9a7c7b83808»",
           "docs/specs/reconstruction-p0-contracts.md:3079 «847b4d7e72d13f13»",
@@ -630,7 +630,7 @@
           "reconstruction/contracts/p3-tsunami-unit.json:11 «10c1cc61e2fcb5e8»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:163 «76f9ccfdb32529b0»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:167 «256db0e2f8cba821»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:720 «255c31f8e0275a9d»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:720 «9befe47798694ff9»",
           "reconstruction/src/notification-delivery/notification-delivery.ts:18 «2e47c82d3355225b»",
           "reconstruction/src/units/notice-mark.ts:100 «085550b0cc032fbb»",
           "reconstruction/contracts/p2-notification-delivery.types.ts:10 «8e994c0d4bf50f4b»",

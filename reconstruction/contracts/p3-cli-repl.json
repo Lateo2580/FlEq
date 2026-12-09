@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4f5e9d3076a9fea28f9dfcd04e682c9b9430cce",
-    "sha256": "9caf68276966827ae78c31bc7254d81a442c99264a1b4f3c0e2548106e1e84e8",
+    "sha256": "f9744cbfa38b944e5cb89ff247d6f32b095a01b6f114ff36690adbc97e978d50",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -1044,7 +1044,7 @@
           "docs/specs/reconstruction-p0-contracts.md:3097 «3d9b703176aabc9d»",
           "docs/specs/reconstruction-p0-contracts.md:3101 «aa95aab8bef783fe»",
           "reconstruction/contracts/p3-notice-ledger.json:419 «7b7fc28c0b8f3628»",
-          "reconstruction/contracts/p3-notice-ledger.json:622 «754ec0f94b01472a»"
+          "reconstruction/contracts/p3-notice-ledger.json:622 «bfd543aed7f5d699»"
         ]
       },
       {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "80bde6ca1094ae05ebb7e0ca9087df955cea86fdfd2a3a9376074b3a2995d488",
+    "sha256": "9f41119ff796a2ab680ae33c069fae689b6cedecaa1cebec11f85201f03528e8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -363,7 +363,7 @@
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts:857 «c8fcf6ab11f152f4»",
           "reconstruction/src/units/briefing/briefing-unit.ts:313 «8de14b35af416bd2»",
-          "reconstruction/contracts/p3-notice-ledger.json:431 «3ea8e738b6d66e0c»",
+          "reconstruction/contracts/p3-notice-ledger.json:431 «cffd7236117e8992»",
           "reconstruction/contracts/p4-ub-snow-branch.json:307 «9b772b5b21f739d4»",
           "reconstruction/contracts/p4-ub-snow-branch.json:411 «58aad4ad678378c1»",
           "reconstruction/contracts/p3-expiry-form.json:589 «850d624bd632da01»",
