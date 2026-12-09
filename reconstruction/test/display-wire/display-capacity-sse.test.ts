@@ -363,12 +363,12 @@ describe("P4-DC-T05 contractBoundary: slow clients", () => {
 // http-sse が読む時計（node:perf_hooks の performance）を T03 で差し替える。import は既存の行を動かさないため describe の前に置く（宣言は巻き上がる）。
 import { performance } from "node:perf_hooks";
 describe("P4-DCF-T02・T03: settleWire before the close", () => {
-  it("P4-DCF-T02 (P4-DCF-AC02): a reading client receives the small snapshot that waited behind a 2 MB one", async () => {
+  it("P4-DCF-T02・P4-DCF2-T01 (P4-DCF-AC02・P4-DCF2-AC01): a reading client receives the small snapshot that waited behind a 2 MB one, written before settleWire ends", async () => {
     const snapshot = await snapshots();
     const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER });
     // 本物の write の結果を記録するだけ（2 MB の write はどの OS の既定の highWaterMark でも false を返し、次の 1 通は待ちに入る）。
     const results: boolean[] = [], write = ServerResponse.prototype.write;
-    // 落ちたときに欠落の場所を絞る参考の値（断定には使えない。callback の ok は OS が引き受けたことまでで、客が読んだことは言わない）。期待は変えない。
+    // secondCallbackAtSettle は照合に使う（settleWire が戻った時に版 2 の書き込みが終わっている、P4-DCF2-AC01 (7)）。ほかの値は落ちたときに欠落の場所を絞る参考（callback の ok は OS が引き受けたことまでで、客が読んだことは言わない）。
     const seen: { response?: ServerResponse; secondText?: string; secondCallback?: string; secondCallbackAtSettle?: string; writableLengthAtClose?: number } = {};
     vi.spyOn(ServerResponse.prototype, "write").mockImplementation(function (this: ServerResponse, ...args: Parameters<ServerResponse["write"]>) {
       seen.response = this;
@@ -402,6 +402,7 @@ describe("P4-DCF-T02・T03: settleWire before the close", () => {
       const observed = { secondWritten: seen.secondText != null, secondCallbackAtSettle: seen.secondCallbackAtSettle ?? "not called", secondCallback: seen.secondCallback ?? "not called",
         writableLengthAtClose: seen.writableLengthAtClose, secondInRawBytes: secondChunk != null && Buffer.concat(raw).includes(secondChunk), clientBytesRead: socket.bytesRead, clientTextBytes: Buffer.byteLength(text) };
       expect(received, JSON.stringify(observed)).toEqual([1, 2]);
+      expect(observed.secondCallbackAtSettle, JSON.stringify(observed)).toBe("ok");
     } finally {
       if (!shut) await server.close();
     }
