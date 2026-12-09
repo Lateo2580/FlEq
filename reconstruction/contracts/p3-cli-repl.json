@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4f5e9d3076a9fea28f9dfcd04e682c9b9430cce",
-    "sha256": "8f1b7dbbfaf84b87b48fe0c6730a366ee0cc16c6e682fd930f5798bdeb2e28d5",
+    "sha256": "8ef84d17dcb6fbfcb6a3386e69db5246bf7fb3c30e81bbe7f3306e9f14a9b510",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -1337,7 +1337,7 @@
       },
       {
         "id": "P3-CLI-AC25",
-        "requirement": "【発注 3】作者裁定 Q-CLI-O3-AUTHOR（P3-CLI-D-O3-HELP・P3-CLI-D-O3-SHOW・P3-CLI-D-O3-STATUS）。発注 2 で配送した入口の振る舞いを変える: (1) 一覧は 1 つ: help（引数なし）・?（引数なし）・commands（引数なし）は、どれも AC14 (2) の commands の一覧（[値] つき、分類の見出し、末尾の 2 行）を出す。AC14 (1) の引数なしの短い案内の 6 行は無くす。help <command>・help <command> <sub>・? <command> は AC14 (1) の詳細のまま、commands <分類か語> は AC14 (2) の絞り込みと検索のまま。help の説明は『コマンド一覧と詳細を表示 (例: help notify)』、詳細は『help: コマンド一覧を表示 (commands と同じ)』『help <command>: コマンドの詳細を表示』『help <command> <sub>: サブコマンドの詳細を表示』の 3 行。commands の詳細の 1 行目は『引数なし: 全コマンドをカテゴリ別に一覧表示 (help と同じ)』 (2) 打つと入れ替わる形をやめ、今の状態を見せるだけにする: notify <分野>（on・off なし）は『  <ラベル> (<名前>): ON（変えるには notify <名前> on か off）』か OFF の 1 行で、通知の設定・設定の版・設定ファイルを変えない。notify all（:on・:off なし）は notify（引数なし）と同じ一覧。eewlog fields <項目> も同じ（AC22 (3)）。notify の詳細の『notify <category>: トグル切替』は『notify <category>: 今の状態を表示』に、下位操作『<category>』の『トグル切替 / on / off』は『今の状態の表示 / on / off』に書き換える。ReplCommand の notify の category の enabled は boolean | null（null が表示だけ。実装が p3-cli-repl.types.ts の :65 の行の中身を変える） (3) status: AC14 (3) の行の後（最後の空行の前）にミュートの 1 行: mute でなければ『  ミュート: なし』、mute の間は『  ミュート中: 残り <時間>』（長さが無ければ『  ミュート中: mute off まで』）に、条件があれば『、条件: <条件を AC15 (3) の書き方で>』を足す（notify の一覧の『(ミュート中: …)』と同じ言い方）。status の説明は『接続とミュートの状態を表示』、詳細は『dmdata.jp との接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。』 (4) 背景の方針: 1 つのコマンドには、名前から思い浮かべる 1 つの役割だけを持たせる（Q-CLI-O2-AUTHOR-3 と同じ考え）",
+        "requirement": "【発注 3】作者裁定 Q-CLI-O3-AUTHOR（P3-CLI-D-O3-HELP・P3-CLI-D-O3-SHOW・P3-CLI-D-O3-STATUS）。発注 2 で配送した入口の振る舞いを変える: (1) 一覧は 1 つ: help（引数なし）・?（引数なし）・commands（引数なし）は、どれも AC14 (2) の commands の一覧（[値] つき、分類の見出し、末尾の 2 行）を出す。AC14 (1) の引数なしの短い案内の 6 行は無くす。help <command>・help <command> <sub>・? <command> は AC14 (1) の詳細のまま、commands <分類か語> は AC14 (2) の絞り込みと検索のまま。help の説明は『コマンド一覧と詳細を表示 (例: help notify)』、詳細は『help: コマンド一覧を表示 (commands と同じ)』『help <command>: コマンドの詳細を表示』『help <command> <sub>: サブコマンドの詳細を表示』の 3 行。commands の詳細の 1 行目は『引数なし: 全コマンドをカテゴリ別に一覧表示 (help と同じ)』 (2) 打つと入れ替わる形をやめ、今の状態を見せるだけにする: notify <分野>（on・off なし）は『  <ラベル> (<名前>): ON（変えるには notify <名前> on か off）』か OFF の 1 行で、通知の設定・設定の版・設定ファイルを変えない。notify all（:on・:off なし）は notify（引数なし）と同じ一覧。eewlog fields <項目> も同じ（AC22 (3)）。notify の詳細の『notify <category>: トグル切替』は『notify <category>: 今の状態を表示』に、下位操作『<category>』の『トグル切替 / on / off』は『今の状態の表示 / on / off』に書き換える。ReplCommand の notify の category の enabled は boolean | null（null が表示だけ。実装が p3-cli-repl.types.ts の :65 の行の中身を変える） (3) status: AC14 (3) の行の後（最後の空行の前）にミュートの 1 行: mute でなければ『  ミュート: なし』、mute の間は『  ミュート中: 残り <時間>』（長さが無ければ『  ミュート中: mute off まで』）に、条件があれば『、条件: <条件を AC15 (3) の書き方で>』を足す（notify の一覧の『(ミュート中: …)』と同じ言い方）。status の説明は『接続とミュートの状態を表示』、詳細は『接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。』 (4) 背景の方針: 1 つのコマンドには、名前から思い浮かべる 1 つの役割だけを持たせる（Q-CLI-O2-AUTHOR-3 と同じ考え）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md:2315 «da6639a98bb0f1d2»",
           "docs/specs/reconstruction-p0-contracts.md:2316 «4dbb7066b76072a5»",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4a09aea96ea9381a59b94bae2e1b74b70b79fb49",
-    "sha256": "ee4136c3239a9d21226ea540afdc810948b72e58fc3dec370e15e767bb0d713e",
+    "sha256": "1276d9666d5a0ccee6da2f7c6349418c14eada2fd3115b639e8e95c5747e815a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -127,7 +127,7 @@
       "なし"
     ],
     "outOfScope": [
-      "repl.ts:44 の help status の説明（「dmdata.jp との接続の状態、socketId、繋ぎ直しを試した回数と、…」）: 変えない。カード :66 の A は「ほかの行と、本物の dmdata.jp のときの行は今のまま」で、変わるのは status の出力の見出しの行だけ。偽の dmdata の起動でも help status はこの字のまま出る",
+      "repl.ts:44 の help status の説明（「dmdata.jp との接続の状態、socketId、繋ぎ直しを試した回数と、…」）: 変えない。カード :66 の A は「ほかの行と、本物の dmdata.jp のときの行は今のまま」で、変わるのは status の出力の見出しの行だけ。偽の dmdata の起動でも help status はこの字のまま出る【P4-USER-WORDS-005 で「dmdata.jp との」を外した】",
       "status のほかの行（空行・状態・socketId・繋ぎ直しの試行・ミュート）の字・条件・順、本物の dmdata.jp の起動の見出し、cli.ts:371 の起動の行",
       "host.ts（status()、:507 の終了時の標準エラーの行「終了時に dmdata.jp との接続を閉じられませんでした」）と p3-cli-repl.types.ts の HostStatus・HostCommandPort: 変えない（P4-UW4-D-PASS の統合担当の決め A）",
       "端末の出力の起動画面・情報ディスプレイ・desktop の通知・reconstruction/cli/watch.mjs",
@@ -144,7 +144,7 @@
           "reconstruction/src/cli/repl.ts:239 «6ccc3d427a205a17»",
           "reconstruction/src/cli/repl.ts:240 «457f77decc26b4f0»",
           "reconstruction/src/cli/repl.ts:241 «7571da9f7cad8bc3»",
-          "reconstruction/src/cli/repl.ts:44 «6aa945dc30b9993e»",
+          "reconstruction/src/cli/repl.ts:44 «301b5bebc6caf224»",
           "reconstruction/src/cli/repl.ts:282 «4d1bbb0e22b25764»",
           "reconstruction/src/cli/repl.ts:290 «45fbf9e03360dc13»",
           "reconstruction/src/cli/cli.ts:371 «0b50b5e9f7bd9bbe»",
@@ -271,7 +271,7 @@
       "最小実装・最小テスト: 足す仕組みは ReplOptions の任意の欄 1 つと statusLines の引数 1 つ（無いと何が壊れるかは AC01 (5)）。試験は T01（受入条件）・T02（契約の境界）の 2 本で、新しい helper・fixture・file を足さない",
       "行の数: repl.ts 545 行・cli.ts 412 行のまま、cli.test.ts は末尾に足した分だけ増える。直した後の wc -l と、git diff の hunk が repl.ts の :237・:238・:273・:372 と cli.ts:374 の 5 行だけであることを成果物に書く。足すコメントは「なぜ」と根拠の ID だけを日本語で、行番号を書かない",
       "既存の試験の期待は変えない。変える要があれば、変える前に試験名・旧の期待・理由を報告して止める。試験は作者の設定に触れない（cli.test.ts の今の一時の置き場のまま）。外への通信はしない",
-      "残存として書く: 偽の dmdata の起動でも help status の説明（repl.ts:44）は「dmdata.jp との接続の状態、…」のまま出る（outOfScope、カード :66）。同じく help の retry の説明（repl.ts:55「dmdata.jp に繋ぎ直す」）も偽の dmdata の起動の help にそのまま出る（P4-USER-WORDS-003 の配送の後も repl.ts:55 の help の字は「dmdata.jp に繋ぎ直す」のままで、003〔retry の返事の repl.ts:246〕と本契約〔status の見出し〕のどちらの範囲にも入らない残りの事項。本契約では直さない）",
+      "残存として書く: 偽の dmdata の起動でも help status の説明（repl.ts:44）は「dmdata.jp との接続の状態、…」のまま出る（outOfScope、カード :66）。同じく help の retry の説明（repl.ts:55「dmdata.jp に繋ぎ直す」）も偽の dmdata の起動の help にそのまま出る（P4-USER-WORDS-003 の配送の後も repl.ts:55 の help の字は「dmdata.jp に繋ぎ直す」のままで、003〔retry の返事の repl.ts:246〕と本契約〔status の見出し〕のどちらの範囲にも入らない残りの事項。本契約では直さない）【2 行とも P4-USER-WORDS-005 で直した】",
       "旧築（src/）と test/fixtures を変えない。変えないので旧築の build と test は要らない"
     ],
     "unresolvedQuestions": []

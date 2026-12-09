@@ -534,3 +534,17 @@ describe("P4-UW3-T02 retry の返事の語（P4-USER-WORDS-003 AC02）", () => {
     repl.close();
   });
 });
+
+describe("P4-UW5-T01 help の retry と status の説明（P4-USER-WORDS-005 AC01）", () => {
+  // P4-UW5-T01 acceptance (AC01 (1)・(2)): help の字は起動を見ないので、偽の dmdata の起動でも正しい字にするため接続先の名を言わない。
+  it("help の retry の行と help status の詳細に dmdata.jp が出ない", async () => {
+    const repl = runRepl({ host: fakeHost(), settings: settingsOf(), savedMute: undefined, displayPort: 7789, clock: fakeClock().clock, onClose: () => {},
+      terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...terminalOptions() });
+    stdout = "";
+    await type("help", "help status");
+    expect(stdout).toContain("retry         接続を繋ぎ直す\n");
+    expect(stdout).toContain("\n  接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。\n");
+    expect(stdout).not.toContain("dmdata.jp");
+    repl.close();
+  });
+});
