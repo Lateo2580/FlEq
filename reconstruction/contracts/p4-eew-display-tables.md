@@ -20,16 +20,18 @@
 | r11（2026-12-07） | 1e08b227 のヘルツの再レビュー（条件付き GO、P2 1 件）を当てた（統合担当、17:33）。current が残り U-Q で閉じて一覧に載せる時の ref を、閉じた時点の U-E の勝ち手の subject と書いた（§9.1 (i)、T09）。T05 の待ちの鍵の昇格と新しい警報の鍵が同じ公開に入る 2 つの順の期待を書いた |
 | r12（2026-12-09） | 判断カード `2026-12-07-E0-1a-後の裁定の照合.md`（e7386eac の契約と表を照らした物）を当て、Q-EEW-LATER-RULINGS を閉じた（統合担当、2026-12-09 02:52）。R3 の「取消でないカードが 0 枚」・取消のカードを上・合わせて 3 枚を越えるなら移さないは 18:49 の問い 1 の ★ 案イ、R4 の取消のカードを数えるは 16:01 の問い 1 の ★ 案アで裏付けた（§0・§4.1）。右の列の最後の生きているカードが取消になった時は R3 を当てない（P4-EEW-D-R3-ON-CANCEL、照合のカードの「残り」の ★A。r12 では統合担当の決めとしたが、画面の出方が変わるので 2026-12-09 03:00（12-08 夜からの走行）で起草案に戻し、Q-EEW-INTEGRATOR-DRAFTS に足した）。「（運用区分によらず）」は P4-EEW-D-R5-FIRST の起草案のまま。§7 の 4・17 の字を改めた |
 | r13（2026-12-09） | 統合担当の起草（2026-12-09 22:31、作者の裁定待ち）。仮定震源要素の報の生きているカードの epi の扱いを作者の分岐 P4-EEW-D-ASSUMED-EPI に足し（A は wire が null で送る、B は発注 1b・発注 2 が読まない。統合担当の起草の推奨は A）、AC03 (1) の末尾から指した。仮定震源要素の報で値の札を出す区域を Kind/Code の 09・19 で見分けてよいかを Q-EEW-PLUM-AREA（spec:449 の DS-OPEN-35、owner user、発注 1b を止める）に足した。条文の規則は変えていない。追記（統合担当、2026-12-09 夜）: P4-EEW-D-ASSUMED-EPI を統合担当の決めで A に確定した（両案とも正しく作れば画面は同じで、見た目の分岐ではない。作者 2026-12-09 21:41 の「★見た目以外は推奨で」に当てた）。AC03 (1) の末尾を A の字にし、表 §5 に `display-wire.test.ts`:458、表 §7 の 21 に `p4-display-wire.json`:636・計画:256 の改訂を足した。最大予測震度のみの報（detectOnly）は A の条件に含めない（wire は detectOnly の報の mag・depth を null にしておらず、既存の契約も A15b を仮定震源の報に限る）。Q-EEW-PLUM-AREA が止めるのは発注 1b だけにし（artifactRequirements の止める問いから外した）、requiredEvidence に気象庁のサンプル 37_01_02 の Kind/Code 19 と ArrivalTime の事実を書いた。追記（2026-12-09 夜、ヘルツの起草レビュー）: P4-EEW-D-ASSUMED-EPI の A と AC03 (1) を「assumed が真の報は、最終報のカードを含め epi を null で送る。取消は従来どおり null」にそろえた（最終報のカードは §4.3 の生きているカードに入らないが §3 で最長 2 分残るため）。Q-EEW-PLUM-AREA の問いを「09・19 に厳密に限るか、末尾 9 を採るか、コードの無い区域をどう出すか」に広げ、`display-wire.ts`:87 の末尾 9 の読みと 77_02_01 の区域 360（Condition はあるが ks が null）の 2 つの事実を足し、カードの区域の行では元の Condition を見分けられず区域詳細では読めると直し、写す先に `p4-display-wire-tables.md`:268 を足した。§7 の 21 に `p4-display-wire.json`:767（P4-DW-T09）を、§5 と allowedPaths に `display-wire.ts`:198・`display-wire.test.ts`:454 のコメントを足した。reason の `cli-terminal-output.md`:906 の引き方を記録の字に合わせた。detectOnly を A に含めないことと、発注 1b・発注 2 がその報で隠す物を outOfScope の 2 行に申し送った。決めは変えていない |
+| 点検（2026-12-10） | 作者 2026-12-10 07:57 の答えで P4-EEW-D-TRAINING-COUNT を A、P4-EEW-D-R3-ON-CANCEL を A に確定し（§1、§7 の 4・5）、Q-EEW-TRAINING-COUNT を閉じた。AC04 (2) を A の字にした。§6 の数を 03a27e34 で数え直し、`removal-loss.test.ts` の行と P4-REMOVAL-LOSS-002 の付け直し（§6、§7 の 22）を足した。P4-EEW-D-BASE の reason に P3-LIFE-D-SKEW を書き足した。P4-EEW-D-CANCEL-CONTENT の reason と §8 の `owner-runtime.ts`:1023、Q-EEW-PLUM-AREA の :1025 を今の行（:1033・:1035）に直した。questionResolutions に r13 の起草レビュー（Q-EEW-REVIEW-R13）を足した |
 
 - 作者の裁定と書くのは、作者の字（「」）を file:行で引ける物だけ。
-- 本契約が新しく写す作者の裁定は 4 つ（2026-12-06 16:01・18:29・18:49 の 3 つの返事は下の別の項）。判断カードは repo の外（`~/Obsidian/Liebe/Artifacts/FlEq/判断カード/`）なので evidenceRefs には入れない。
+- 本契約が新しく写す作者の裁定は 5 つ（2026-12-06 16:01・18:29・18:49 の 3 つの返事は下の別の項）。判断カードは repo の外（`~/Obsidian/Liebe/Artifacts/FlEq/判断カード/`）なので evidenceRefs には入れない。
   - 作者 2026-12-07 07:06「e0-1a-text のうち2はA、7はB、他は推奨で進めてください。」（`2026-12-07-E0-1a-字で聞く問い.md`:16。採った案の字は :18〜:28 の表〔リーベの字〕、「起草で当てること」:30〜:33 はリーベの読み）
   - 作者 2026-12-07 08:00「判断を要する事項については、すべて推奨で進めてください。」（`2026-12-07-E0-1a-起草で出た問い.md`:13。問い 1 は P4-EEW-D-TRAINING-SCOPE の ★A〔:26〕、問い 2 は最終報のカードの読みの ★A〔:41〕）
   - 作者 2026-12-07 12:4x の問い 2 ＝ B「取消には抑止を当てない」（`2026-12-07-E0-1a-3巡のNO-GOと取消の音.md`:16。選んだ選択肢の字。問いの場面と選択肢は :40〜:58 でリーベの字）
   - 作者 2026-12-07 14:38「地震回数の表・緊急地震速報のカードの判断についてはすべて推奨で進めてください。」（`2026-12-07-E0-1a-緊急地震速報のカードの終わり方6問.md`:13。6 問の推奨と場面は :25〜:54 でリーベの字）
+  - 作者 2026-12-10 07:57 の答え「数える（今のまま）(Recommended)」（P4-EEW-D-TRAINING-COUNT）・「動かさない (Recommended)」（P4-EEW-D-R3-ON-CANCEL）。会話の記録で、判断カードの file:行はまだ無い。問いの文と選択肢の説明はリーベの字
 - spec・契約に記録済みの作者の裁定も、その記録の file:行で引いて使う: 2026-12-06 06:29（spec:890・:892）、06:32（spec:196、判断カード 07:06 の :253 に字）、12:44 の問い 4（spec:892 の待ちの順）、P3-LIFE-D-SKEW の「作者裁定（2026-10-10）: A」（`p3-lifetime-and-eew-gate.json` の decisionBranches）、P3-CK-D-UNVERIFIED-EEW の「作者裁定（2026-10-20 夕）: A」（`p3-clock-check.json` の decisionBranches）。
 - 2026-12-06 16:01・18:29・18:49 の作者の返事は、spec r8 に無い（spec r8 §0 が「版 51 の後の作者の裁定は書いていない」と書く）。判断カード `2026-12-07-E0-1a-後の裁定の照合.md` が会話の記録から写し、R3・R4 と 12 の句に分けて照らした（照合の表 :52〜:65、食い違い 0）。作者の字は 16:01「どちらも推奨でお願いします。」（16:00:49 に打ち 16:01:06 に届いた、:29）・18:29「問1と2は推奨、問3は案イでお願いします。」「確かめについてはどちらも問題ありません。」（18:28:59、:30）・18:49「すべて推奨でお願いします！」（18:49:18、:31）。選ばれた案の字（:38〜:46）はリーベの字で、本契約では〔統合担当の字〕と書く。r11 までは見本のページの控え（repo の外）を R3・R4 の統合担当の読みとしてだけ使い、照合を発注の前の条件にしていた（Q-EEW-LATER-RULINGS、r12 で閉じた）。
-- 作者 08:00 の字が当たるのは、その字のカードに載っている問い 1・2 だけ。図の問い（D5 の後半・D9・D12・D17・D18a）は「図で確かめる・作者の答え待ち」のまま発注を止める条件に残す。
+- 作者 08:00 の字が当たるのは、その字のカードに載っている問い 1・2 だけ。図の問い（D5 の後半・D9・D12・D17・D18a）は「図で確かめる・作者の答え待ち」のまま発注を止める条件に残す。D5 の後半（P4-EEW-D-TRAINING-COUNT）は作者 2026-12-10 07:57 の答えで A に閉じた。
 - ほかは「統合担当の決め」か「統合担当の読み」。
 
 ## §1 作者の裁定と採った案
@@ -54,6 +56,8 @@
 | 14:38 の 4 | P4-EEW-D-CANCEL-UQ | A 09:11:00 に出た取消のカードも、09:12:00 に同じ地震の震度速報が来たら閉じる（カード :42） | AC03 (4)、§4.3 |
 | 14:38 の 5 | P4-EEW-D-REFINAL | B 09:12:20 に再起動、09:13:00 に同じ最終報が送り直されてもカードは戻らない。再起動の後に受けた別の種類の予報のカードがあれば、それは消える（14:35 の r5 で足した字）（カード :43） | AC01 (1)(10)、§9.1 (j)(l)、§7 の 20 |
 | 14:38 の 6 | P4-EEW-D-CANCEL-AFTER-EXPIRY | A 09:14:00 に最終報が切れた後、09:15:00 の取消ではカードを出さない（カード :44） | AC01 (3)、§9.1 (b) |
+| 12-10 07:57 | P4-EEW-D-TRAINING-COUNT | A「数える（今のまま）(Recommended)」（訓練・試験のカードも 6 枚・形・件数の箱に数える） | AC04 (2)、AC05、§4.2 |
+| 12-10 07:57 | P4-EEW-D-R3-ON-CANCEL | A「動かさない (Recommended)」（右の列の最後の生きているカードが取消になった時は動かさない） | AC04 (1)、§4.1 R3、§4.2 |
 
 ## §2 場面（設定した地域は栃木県南部。時刻は日本時間）
 
@@ -126,7 +130,7 @@ S0 の `eewSlots(count)` は件数から矩形を返す形で、列ごとの空�
 - 「通常を訓練・試験より先」を 12:44 の「警報を先」より上の順に置くのは統合担当の読み（12:44 の問い 4 は通常の報どうしの順だけを聞いた）。
 - 段が空いたら、待ちから 1 件ずつ出す。順は、通常を訓練・試験より先（判断カード 07:06 の :312 のリーベの決め）、通常の中は警報を先、同じなら届いた順（作者 2026-12-06 12:44 の問い 4、spec:892。設定した地域の分は P4-EEW-D-AREA-HALF で偽）、訓練・試験の中は届いた順。段 4 で外した報の「届いた順」は、その EventID を初めて受けた順（P4-EEW-D-WAIT-ORDER）。出る段は R1（R5 を先に当てる）。
 - 1 回の公開で鍵が消える・閉じる・新しく来るときの順（統合担当の決め。今の `projectEew` の順のまま）: §9.1 (h) で差分を全部当てた後、公開の差分の列の順に、新しい鍵はその鍵の最初の差分の所で R1 と 7 件目の規則を当て（今の `display-wire.ts`:244〜:256 のループ）、公開の後に current が残らない鍵と閉じる鍵はその鍵の最後の差分の所で R2・R3 を当てる（今の :229〜:239 は最後の subject が消える差分で鍵を外す）。待ちからの補充は、全部の鍵を当てた後に 1 回だけ、待ちの順で R1 を当てる（今の :258 がループの後で待ちを読む）。1 回の公開は wire の射影の 1 回の呼び出し（`composition-root.ts`:986 の projectDisplayWire）で、入る入力の数は決め打ちしない（2 つ以上が入る経路: owner の 1 回の返信に入る受信の前の期限の回収〔`owner-runtime.ts`:483〜:484〕、起動の restored の返信を足した公開〔`composition-root.ts`:578〜:589〕、停止の確定で採った差分を次の公開の前に足す所〔:1601・:986〕。dot #19 の報告 §4 は、通常の連続する 2 つの受理が 1 回の射影に入る保証を確かめていない）ので、順は入力の数によらずこの差分の列の順で決める。例: 右の列が A・B・C、左の列が D・E・F で、同じ順位の通常の報 W・V がこの順で待っている。A と D が同じ公開で期限を迎えると、B・C と E・F が 1 段上がり、W は右の列の 3 段目、V は左の列の 3 段目に出る。
-- 件数の箱の数（`omitted`）は今の式（EventID の数 − カードの数）。ただし U-Q で閉じた EventID は EventID の数に入れない（§4.3 の「件数から外す」）。取消・最終報のカードはカードに数える。7 件目で外したカードと待ちのカードは、EventID の current が残るので EventID の数に入り、件数の箱に数える。訓練・試験を数えるかは D5 の後半（P4-EEW-D-TRAINING-COUNT）で図で確かめる。
+- 件数の箱の数（`omitted`）は今の式（EventID の数 − カードの数）。ただし U-Q で閉じた EventID は EventID の数に入れない（§4.3 の「件数から外す」）。取消・最終報のカードはカードに数える。7 件目で外したカードと待ちのカードは、EventID の current が残るので EventID の数に入り、件数の箱に数える。訓練・試験のカードも数える（D5 の後半、P4-EEW-D-TRAINING-COUNT=A、作者 2026-12-10 07:57）。
 
 ### §4.3 取消のカードの勝ち方と U-Q との突き合わせ（純粋な判定）
 
@@ -152,7 +156,7 @@ S0 の `eewSlots(count)` は件数から矩形を返す形で、列ごとの空�
 
 r4 で開いて確かめた: `test/eew-unit/eew-unit.test.ts`:1798 は outcome の transition で、`eew.ts`:688 は取消を先に見るので変わらない。:1012 の effective は :981 の発表の報（`first`）だけを読むので変わらない。:156〜:162 は §9.1 の末尾。`test/disaster/disaster.test.ts`:322 は VXSE45 の続報の 10 分の current を読み、`test/disaster/runner.ts`:102 は current と gate の subject の数を family ごとに数える（終端の current の subject は gate と同じ）ので変わらない。`test/chrome-eew/`・`test/final-gate/` の U-E を読む file（pure.test.ts・tsunami.test.ts・notify-isolation.test.ts・persona-scenes.test.ts・shutdown.test.ts）は U-E の state の current を直に読まない（grep で 0 か所）。旧の画面と要約は view から終端の current を外した値を読む。実装担当は全試験を回し、表に無い期待の変更が要れば変える前に止めて報告する。
 
-## §6 他の契約が «» で引く行（変える file の、最初に変える行より後、7ab3a007）
+## §6 他の契約が «» で引く行（変える file の、最初に変える行より後、03a27e34）
 
 `check-contract.mjs` は行の番号と字の両方を照らす。行を足すと後ろの全部の «» がずれ、字を変えた行の «» は外れる。
 
@@ -161,18 +165,21 @@ r4 で開いて確かめた: `test/eew-unit/eew-unit.test.ts`:1798 は outcome �
 | `src/domains/eew/eew.ts`（:360〜） | 68 か所: :361・:362・:375・:390・:405・:420・:428・:429・:431・:434・:437・:446・:448・:452・:460・:461・:462・:472・:473・:475・:478・:484・:489・:495・:502・:504・:518・:535・:539・:540・:541・:545・:552・:553・:556・:583・:585・:590・:597・:599・:602・:607・:611・:612・:613・:614・:616・:617・:620・:623・:630・:671・:676・:677・:686・:687・:708・:714・:726・:728・:743・:745・:783・:809・:811・:822・:824・:836 | p3-clock-check・p3-currency-coverage・p3-disaster-capacity・p3-eew-drop43・p3-eew-facts・p3-eew-gate-evict・p3-eew-restart-correction・p3-eew-same-correction・p3-lifetime-and-eew-gate・p3-measure-harness・p3-notice-ledger・p3-recovery・p3-replay-watch-002・p3-terminal-layout9・p3-terminal-regex-linear・p3-unreadable-mark・p3-version-material・p3-view-alert-text・p4-eew-no-intensity・p4-notice-text-sound |
 | `src/units/eew/eew-unit.ts`（:226〜） | 16 か所: :233・:238・:265・:266・:273・:281・:285・:292・:296・:297・:301・:320・:338・:349・:351・:352 | p3-currency-coverage・p3-disaster-capacity・p3-eew-facts・p3-eew-gate-evict・p3-eew-restart-correction・p3-expiry-form・p3-final-review-fix・p3-lifetime-and-eew-gate・p3-notice-ledger・p3-notify-fail-recover・p3-replay-watch-002・p3-view-alert-text・p4-notice-text-sound |
 | `contracts/p2-eew-unit.types.ts`（:47〜） | 4 か所: :59・:69・:105・:126 | p3-lifetime-and-eew-gate・p3-notice-ledger・p4-persona-walk-tools |
-| `src/view-projector/display-wire.ts`（:155〜） | 23 か所: :227・:244・:300・:471・:483・:490・:491・:501・:505・:541・:544・:567・:599・:692・:697・:703・:830・:866・:871・:875・:899・:934・:997 | p4-display-capacity・p4-display-vocab・p4-removal-loss・p4-ub-snow-branch-002・p4-uq-quake-rows・p4-uq-quake-rows-002・p4-uw-area-kind |
-| `contracts/p4-display-wire.types.ts`（:39〜） | 10 か所: :53・:77・:78・:81・:99・:100・:101・:145・:193・:248 | p4-display-capacity・p4-display-shell・p4-display-vocab・p4-uq-quake-rows・p4-uq-quake-rows-002・p4-uw-area-kind |
+| `src/view-projector/display-wire.ts`（:155〜） | 41 か所: :227・:244・:300・:337・:385・:399・:471・:483・:490・:491・:501・:505・:541・:544・:567・:597・:599・:601・:611・:613・:614・:629・:692・:697・:703・:779・:784・:830・:837・:866・:868・:871・:875・:876・:877・:899・:934・:940・:951・:952・:997 | p3-unit-t-capacity・p4-display-capacity・p4-display-capacity-002・p4-display-vocab・p4-display-vocab-002・p4-quake-commentary-text・p4-removal-loss・p4-removal-loss-002・p4-ub-snow-branch-002・p4-um-branch・p4-uq-quake-rows・p4-uq-quake-rows-002・p4-uw-area-kind |
+| `contracts/p4-display-wire.types.ts`（:39〜） | 21 か所: :53・:77・:78・:81・:99・:100・:101・:126・:145・:147・:163・:181・:186・:187・:193・:229・:230・:231・:243・:244・:248 | p4-display-capacity・p4-display-shell・p4-display-vocab・p4-display-vocab-002・p4-display-vocab-003・p4-quake-commentary-text・p4-removal-loss-002・p4-uq-quake-rows・p4-uq-quake-rows-002・p4-uw-area-kind |
 | `contracts/p4-display-wire-max.mjs`（:38〜） | 6 か所: :86・:94・:112・:152・:160・:163 | p4-display-vocab・p4-display-wire・p4-uq-quake-rows・p4-uq-quake-rows-002 |
 | `src/view-projector/view-projector.ts`（:185〜:186 の 2 行の入れ替えだけ） | 行を足さないのでずれない。:185・:186 を引く他の契約は無い | — |
 | `src/view-projector/display-vocab.ts`（:24 の行の末尾に `cancelText: 192,` を足すだけ） | 行を足さないのでずれない。:24 を引く契約は無い（:22 は p4-tsunami-multi-event が引く。:22 の字は変えない） | — |
 | `contracts/p4-display-wire-max.mjs`（:17 の行の末尾に `cancelText: 192,` を足す） | :17 を引く契約は無い | — |
-| `test/eew-unit/eew-unit.test.ts`（:397 ほかの行の中と末尾） | 行の中の書き換えと末尾の追加だけなのでずれない（:1488 までの 14 か所） | p3-eew-facts ほか 6 契約 |
+| `test/eew-unit/eew-unit.test.ts`（:397 ほかの行の中と末尾） | 行の中の書き換えと末尾の追加だけなのでずれない（:1488 までの 18 か所。:397・:413・:610・:616・:1282 とは重ならない） | p3-eew-facts ほか 8 契約 |
+| `test/display-wire/removal-loss.test.ts`（:115〜:129 の後） | 4 か所: :343・:349・:357・:417（:115〜:129 の期待を書き換えて行の数が変わるとずれる） | p4-display-vocab-002・p4-removal-loss-002 |
 | `test/display-wire/display-wire.test.ts`（:139〜） | 2 か所: :502・:506（:139〜:248 の行の数が変わるとずれる） | p4-uq-quake-rows・p4-uq-quake-rows-002 |
 | `test/final-gate/oracle.test.ts`（:149 の行の中だけ） | 行を足さない。:149 は p3-weather-other-office が引くので «» が外れる | p3-weather-other-office |
 | 本契約 `p4-eew-display.json` | `eew.ts`:380・:420・:451・:462・:482・:485・:539・:540・:596・:602・:617・:676・:692・:705・:768（:617 は行の中だけ改める。P4-EEW-D-CROSS-FAMILY-SOUND=B）、`eew-unit.ts`:273、`display-wire.ts`:161・:195・:216・:221・:227・:229・:244・:251・:252・:258・:270・:283・:458・:544・:937・:939・:940、`p4-display-wire.types.ts`:100、`p4-display-wire-max.mjs`:38、`view-projector.ts`:186（入れ替えで :185 へ）、`oracle.test.ts`:149。r8 で足した «»: `eew.ts`:519・:521、`eew-unit.ts`:338、`display-wire.ts`:699（`view-projector.ts`:620 は行を足さない入れ替えの後ろなのでずれず、`owner-runtime.ts`:483 は変えない file） | 実装で字の変わる行・動く行を引く。配送で本契約の «» も付け直す |
 
-`seismic-unit.ts` は変える見込みが無い（P4-EEW-D-SEISMIC-PATH）。変えるなら :244 より後の 123 か所がずれる。
+`seismic-unit.ts` は変える見込みが無い（P4-EEW-D-SEISMIC-PATH）。変えるなら :244 から後の 139 か所がずれる。
+数え方: 追跡された .json・.md・.ts・.mjs・.js の中の `path:行 «anchor»` で、今の行の字と anchor が合う物を、本契約と本表を除いて行ごとに数えた（03a27e34。7ab3a007 で数えた版の数は display-wire.ts 23・types.ts 10、eew-unit.test.ts 14、seismic-unit.ts 123）。
+`display-wire.ts`:940（projectRemovals の飛ばす条件の行）は P4-REMOVAL-LOSS-002 の P4-RL2-AC01 の evidenceRefs で、1a が書き換える :934〜:947 の中にある。付け直しは §7 の 22。
 統合担当は配送の commit で、字の変わらない行の «» を `reanchor-target.py` で中身から付け直し、字の変わった行は引いている条文が今も成り立つかを 1 行ずつ見て付け直し、各契約の meta.sha256 を取り直す。数は配送の前に `check-contract.mjs` の FAIL の一覧で数え直す。
 
 ## §7 配送で改める原文（spec r9 にまとめる）
@@ -182,8 +189,8 @@ r4 で開いて確かめた: `test/eew-unit/eew-unit.test.ts`:1798 は outcome �
 | 1 | spec:892（DS-LAYOUT-30）と DS 版 51 README:286・`pages/e0seven-1206/index.html`:34 | 「7 件目は外したカードのあった段に出る（リーベ）」 | 外した段の下を同じ列で詰め、その列の一番下の空いた段に出す（07:06 の問い 6 の B。通常の 7 件目も同じ。訓練・試験のカードがあれば R5 を先に当てる） |
 | 2 | spec:937（DS-OPEN-79）と DS 版 51 RULINGS:641 | 「取消のカードを残している間にもう一度は鳴らさない」（統合担当の決め） | 消す。同じ family の発表時刻を改めた取消でも鳴る（07:06 の問い 2 の A）。別の family の取消も鳴る（12:4x の B「取消には抑止を当てない」、§9.3）。DS-OPEN-79 を閉じる |
 | 3 | spec:196（DS-LAYOUT-06）・spec:353（DS-EEWS-04）と DS 版 51 README:100・:271 | 「小さいカードは出た順で固定」 | 例外を足す: 訓練・試験のカードは右の列の中だけで通常のカードの後ろへ回る（07:06 の問い 7 の B、08:00 の問い 1 の A。札の字は出た順） |
-| 4 | spec:196（DS-LAYOUT-06）・spec:890（DS-LAYOUT-28） | 「列を移るのは右の列のカードが 0 枚になったときだけ」 | R3 の形（取消のカードを除いて 0 枚、取消のカードと合わせて 3 枚まで、取消になった時には動かさない（P4-EEW-D-R3-ON-CANCEL が確定してから））を書く。18:49 の問い 1 の ★ 案イとの照合は r12 で済んだ（§0、照合のカード） |
-| 5 | spec:948（DS-OPEN-90） | 訓練の報のカードの段と 6 枚に数えること | 段は 07:06 の問い 7 の B と 08:00 の問い 1 の A で閉じる。6 枚に数えるかは D5 の後半（図で確かめる） |
+| 4 | spec:196（DS-LAYOUT-06）・spec:890（DS-LAYOUT-28） | 「列を移るのは右の列のカードが 0 枚になったときだけ」 | R3 の形（取消のカードを除いて 0 枚、取消のカードと合わせて 3 枚まで、取消になった時には動かさない（P4-EEW-D-R3-ON-CANCEL=A、作者 2026-12-10 07:57））を書く。18:49 の問い 1 の ★ 案イとの照合は r12 で済んだ（§0、照合のカード） |
+| 5 | spec:948（DS-OPEN-90） | 訓練の報のカードの段と 6 枚に数えること | 段は 07:06 の問い 7 の B と 08:00 の問い 1 の A で閉じる。6 枚に数える（D5 の後半、P4-EEW-D-TRAINING-COUNT=A、作者 2026-12-10 07:57） |
 | 6 | spec:938（DS-OPEN-80） | 左の列の取消のカード・取消の後の報・塗り | 取消の後の報は 07:06 の問い 1 の A、塗りは取消で消す（S1）で閉じる。左の列の取消のカードは R3（18:49 の読み）と 1b |
 | 7 | spec:892（DS-LAYOUT-30） | 「訓練・試験の報のカードを先に外す今の仮の動き」 | §4.2 の段 0〜5 と待ちの順を書く（08:00 の問い 2 の A を含む） |
 | 8 | 計画:122 の F2a | 「訓練・試験の 7 件目は合成にも入らず件数だけ」 | 合成に入らず、段が空いたら出る（07:06 の問い 8 の C） |
@@ -200,12 +207,13 @@ r4 で開いて確かめた: `test/eew-unit/eew-unit.test.ts`:1798 は outcome �
 | 19 | `p4-removal-loss.json` の P4-RL-AC02 (5) と P4-RL-AC01 (2) | U-E の理由は eew.ts の changed で付け、終端の current（:596）は受理の時に cancelled・ended。一覧は after が null の差分ごと | U-E の終端は期限の時に cancelled・ended（P4-EEW-D-REMOVAL-REASON）。(c)(d) で消す別の family の current は cancelled・ended・replaced、遅れた最終報・取消は受理の時に ended・cancelled。U-E の消えたカードの一覧は差分ごとでなく EventID のカードごとに 1 件（P4-EEW-D-REMOVAL-CARD、§9.1） |
 | 20 | `p3-eew-restart-correction.json` の P3-ERC-D-SCOPE の A（:35、統合担当の確定） | 「記録と同じ版の発表・続報・最終報（受け直し）は今どおり採り、current を作り直す」 | P4-EEW-D-REFINAL=B（作者の裁定 2026-12-07 14:38）: 最終報の受け直しは採るが current を作らない。残る別の family の current は §9.1 (l) の表で消すか残す（P4-EEW-D-REFINAL-OTHER） |
 | 21 | `p4-display-wire.json`:636（P4-DW-AC09）・:767（P4-DW-T09 の behavior）・計画:256 | 「M と深さは仮定震源の報で出さない（A15b）」・「仮定震源の報で M と深さを出さない」 | M・深さ・震央の位置（epi）を仮定震源の報で出さない（最終報のカードを含め wire が null で送る。P4-EEW-D-ASSUMED-EPI=A、統合担当の決め 2026-12-09 夜） |
+| 22 | `p4-removal-loss-002.json` の P4-RL2-AC01 (6) と evidenceRefs の `display-wire.ts`:940 | 「消えた理由は display-wire.ts の projectRemovals（:940 で expiredWhileStopped を飛ばす）から wire の removals（p4-display-wire.types.ts:126）に入る」 | 見込み: 1a は U-E の分をカードごとに作り直す（AC03 (7)、P4-EEW-D-REMOVAL-CARD）が、U-F ほか U-E 以外の分の subject ごとの経路と、markCleared・expiredWhileStopped を飛ばすことは変えない。配送で、U-F の分が今も expiredWhileStopped を飛ばすことを実装の行で確かめてから、行の番号と «» を付け直す（字が変わらなければ `reanchor-target.py`、変われば飛ばす条件の行を選び直す）。関数の名前・置き場が変われば (6) の字も改める。:126 の «» も §6 のとおりずれる |
 
 ## §8 corpus に無い場面と、開いて確かめた行
 
 - 2 本の取消が分かれて届く場面（VXSE43 と VXSE45）と、同じ family の発表時刻を改めた取消の実例は corpus に 0 本（r3 で `sequences.json` をスクリプトで数え、再起動を挟まずに 43 と 45 を両方受ける区間は 0 本）。7 件が同時の電文の並び、訓練・試験の EEW の電文も 0 本。試験は今の書き方（`eewXml` の EventID・運用区分・InfoType・時刻の差し替え）で作る。
 - 取消の電文の字: `eew.ts`:809 の `eewReportFacts` が Headline/Text を、:828 が取消のときだけ Body/Text を読む。45 の取消 fixture（`test/fixtures/77_01_33_240613_VXSE45.xml`:4〜:5）は Headline の Text が空で Body の Text がある。43 の取消（`37_01_03_240613_VXSE43.xml`:20・:24）は両方ある。
-- r4 で開いた: `display-wire.ts`:934〜:947 の projectRemovals は mergedByUnit の後の差分ごとに、after が null で before.current のある差分を 1 件にする（subject ごと）。:982〜:995 の hiddenNotices は、U-E の差分で events の鍵が消えた EventID の旧のお知らせを新しい経路から外す。旧のお知らせは `view-projector.ts`:181〜:188 の eewTally が終端の current で event を作らず、:604・:621・:637〜:638 で EventID の遷移の after が null になり、:828〜:832 で受理の時に外れるので、新しい経路で events の鍵が終端の current の期限まで残っても、:993 の present で旧に無いお知らせは捨てられる。:960〜:977（欠けの集計）は開いたが本契約は変えない。`owner-runtime.ts`:1023 が詳細の区域を `state.current` の `prediction.areas` から返すこともヘルツの読み（取消の current の prediction を空にする理由）。
+- r4 で開いた: `display-wire.ts`:934〜:947 の projectRemovals は mergedByUnit の後の差分ごとに、after が null で before.current のある差分を 1 件にする（subject ごと）。:982〜:995 の hiddenNotices は、U-E の差分で events の鍵が消えた EventID の旧のお知らせを新しい経路から外す。旧のお知らせは `view-projector.ts`:181〜:188 の eewTally が終端の current で event を作らず、:604・:621・:637〜:638 で EventID の遷移の after が null になり、:828〜:832 で受理の時に外れるので、新しい経路で events の鍵が終端の current の期限まで残っても、:993 の present で旧に無いお知らせは捨てられる。:960〜:977（欠けの集計）は開いたが本契約は変えない。`owner-runtime.ts`:1023（03a27e34 では :1033）が詳細の区域を `state.current` の `prediction.areas` から返すこともヘルツの読み（取消の current の prediction を空にする理由）。
 - `seismic-unit.ts` は変えずに済む: U-Q の記録の sources は `seismic-unit.ts`:249 で寄与のうち active なものの source を並べ、型は `readonly ReportRef[]`（`p3-seismic-unit.types.ts`:207）で、ReportRef は family を持つ（`p2-shared-runtime.types.ts`:72）。wire の `display-wire.ts`:458 は `"sources" in record` で地震の記録かを見分けるだけで family を読まないので、family を読む所は wire に足す。
 - `test/eew-unit/eew-unit.test.ts`:1012 の effective の読みは :981 の発表の報だけに当たるので変わらない。
 
