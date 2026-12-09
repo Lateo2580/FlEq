@@ -428,8 +428,8 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
       : state.currents.map((item, at) => at === found.at ? kept : item), intents: notices.intents,
     persistence: dirty(state.persistence, clock.monotonicMs) };
     // P4-UBN-D-LATE=B: 取消以外の遅着で前の見える対応報が外れたら、処理の後の配列で aliased の VPOA50 を判定する。decision・outcome は
-    // 今の形のまま、解放は表示の変化にだけ載せる（P4-UBN-AC01 (5)）。
-    const freed = candidate.cancelled ? new Map<BriefingCurrent, BriefingCurrent>() : orphansOf(result.currents, [found.value], now);
+    // 今の形のまま、解放は表示の変化にだけ載せる（P4-UBN-AC01 (5)）。処理の後も同じ EventID の見える VPBS50 が残るとき（awaiting の時計）は数えない（P4-UBN-RES-01）。
+    const freed = candidate.cancelled || found.value.headType === "VPBS50" && kept?.headType === "VPBS50" && visible(kept) && kept.eventId === found.value.eventId ? new Map<BriefingCurrent, BriefingCurrent>() : orphansOf(result.currents, [found.value], now);
     return vanished([], freed.size === 0 ? result : { ...result, currents: result.currents.map((item) => freed.get(item) ?? item) }, [...from == null ? [[found.value, kept, "expired"] as const] : [[found.value, null, "expired"] as const, ...visible(kept) ? [[null, kept] as const] : []], ...freed], "semantic"); // 遅着の採用で消える自分の系列の記録は expired（P4-RL-D-LATE=B）
   }
 
@@ -494,8 +494,8 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
   }
   if (own != null) edits.set(own, next);
   // P4-UBN-AC03（作者裁定 Q-UBV-NONCANCEL＝イ、D-OVERWRITE=A）: 取消以外の受理で置換・上書き・replaced に当たった見えていた対応報を、処理の後の
-  // 配列（edits を当て自分の記録を足した形）で判定し、解放は edits に載せて置換と同じく結果に通す。取消・退去・移す元の親番は数えない。
-  const lost = candidate.cancelled ? [] : [...edits.keys()].flatMap((at) => at !== from?.at && values[at].headType === "VPBS50" && visible(values[at]) ? [values[at]] : []);
+  // 配列（edits を当て自分の記録を足した形）で判定し、解放は edits に載せて置換と同じく結果に通す。取消・退去・移す元の親番と、処理の後も同じ EventID の見える VPBS50 が残る記録は数えない（P4-UBN-RES-01）。
+  const lost = candidate.cancelled ? [] : [...edits].flatMap(([at, value]) => { const was = values[at]; return at !== from?.at && was.headType === "VPBS50" && visible(was) && !(value?.headType === "VPBS50" && visible(value) && value.eventId === was.eventId) ? [was] : []; });
   if (lost.length !== 0) {
     const post = [...values.flatMap((item, at) => { const value = edits.has(at) ? edits.get(at) : item; return value == null ? [] : [value]; }), ...own == null ? [next] : []];
     for (const [alias, opened] of orphansOf(post, lost, now)) { const at = indexOf(values).subjects.get(alias.subject); if (at != null) edits.set(at, opened); }

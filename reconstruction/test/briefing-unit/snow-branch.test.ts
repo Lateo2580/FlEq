@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { JsonValue, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import type { BriefingUnitState, BriefingUnitStep } from "../../contracts/p3-briefing-unit.types";
@@ -408,5 +408,27 @@ describe("P4-UB-VPOA50-NONCANCEL-001 a VPOA50 is released when its linked VPBS50
     // VPOA50 の ReportDateTime が 17:40 なら自分の期限 19:40:00 も過ぎているので aliased のまま（P4-UBN-D-PAST=A）。
     const past = B.send(linked("17:40:00"), K1, lateVersion, t("19:54:00"));
     expect([effectiveOf(past.state, OA_WHOLE), shownSubjects(past.state)]).toEqual(["aliased", []]);
+  });
+
+  // regression: P4-UBN-T07（AC03 (4)・P4-UBN-RES-01、2 巡目の総合レビューの P2）。時計が awaiting の遅着では新しい版が見えたまま残るので、
+  // 同じ EventID なら外れた対応報は無く、解放の判定（VPOA50 の subject の索引の引き）をしない。別の EventID の遅着は判定して解放する。
+  it("P4-UBN-T07 regression / AC03,RES-01: an awaiting late version of the same EventID stays visible, frees nothing and skips the release lookups", () => {
+    const linked = B.send(B.send(B.emptyState(), K1, linear, t("17:09:01")).state, OA, time("18:30:00"), t("18:30:01")).state;
+    const late = (eventId: string) => B.decodeFixture(K1, pipe(B.eventId(eventId), withoutTags, B.serial("2"), time("17:39:00")));
+    const receive = (material: ReturnType<typeof late>) => reduceBriefingUnit(linked, { kind: "receive", material, clock: B.clock(t("19:54:00")), basis: "awaiting" });
+    const sameMaterial = late(J), otherMaterial = late("JPTK202608221709_202608221740");
+    const get = vi.spyOn(Map.prototype, "get");
+    const lookups = () => get.mock.calls.filter(([key]) => key === OA_WHOLE).length;
+    try {
+      const same = receive(sameMaterial);
+      const sameLookups = lookups();
+      get.mockClear();
+      const other = receive(otherMaterial);
+      const parentOf = (state: BriefingUnitState) => { const parent = recordOf(state, J_PARENT); return [parent?.effective, parent != null && "eventId" in parent ? parent.eventId : null]; };
+      expect([parentOf(same.state), recordOf(same.state, OA_WHOLE) === recordOf(linked, OA_WHOLE), same.displayChanges.filter((item) => item.subject === OA_WHOLE), sameLookups,
+        parentOf(other.state), effectiveOf(other.state, OA_WHOLE), lookups() > 0]).toEqual([
+        ["active", J], true, [], 0,
+        ["active", "JPTK202608221709_202608221740"], "released", true]);
+    } finally { get.mockRestore(); }
   });
 });
