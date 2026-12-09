@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "69d7837498e26a88f2546656a8da272d5ec41e08fe0b11838ca3b7105cbca916",
+    "sha256": "5a60024cc7c2df3188e86733f82238bca4d290d2612bfeddebe6be83af68b4c2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -137,7 +137,7 @@
       "unverified の間の U-F の表示（保留の印で noActiveItems に見せる P3-EF-AC04 の形）と、P4-RL-D-CLOCK-PENDING の expired の扱い",
       "unit の reduce・codec・保存の形、差分の dueWallMs の付け方、publisher・display-wire の一覧の読み方",
       "restore の時の wall の式と、復元版を捨てる時（OwnerHost の settles）",
-      "同じ組 C の P2（P4-REMOVAL-LOSS-001・AC09 (1)、U-W の理由の計算の走査）。別の契約で扱う",
+      "同じ組 C の P2（P4-REMOVAL-LOSS-001・AC09 (1)、U-W の理由の計算の走査）。コードは直さず、走査の費用は P4-REMOVAL-LOSS-001 の AC09 (1) の字の改訂で扱う（2026-12-08 統合担当の決め。字は 2026-12-09 統合担当、ヘルツの起草レビュー）",
       "画面の字・見た目",
       "永続化"
     ],
