@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "03a27e34739c65bd904a05c5eb5e894e5fb4a88b",
-    "sha256": "76a9d19a0e1afab599e549c4b24d0331a79ed8ced45bc128a60ff9554709d0aa",
+    "sha256": "2f84ae736be14be2e27606a32307415766a1c8ede63719b15d5f11e1d7217c8a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -146,8 +146,8 @@
         "id": "P4-UW5-AC01",
         "requirement": "help の 2 行の説明（作者裁定 2026-12-10 07:57・07:58）: (1) reconstruction/src/cli/repl.ts:55 の retry の description を「dmdata.jp に繋ぎ直す」から「接続を繋ぎ直す」にする（P4-UW5-D-RETRY-WORD=A）。同じ行の detail「切断中の場合に手動で繋ぎ直します。」は変えない (2) repl.ts:44 の status の detail を「dmdata.jp との接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。」から「接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。」にする（P4-UW5-D-STATUS-DETAIL=A。「dmdata.jp との」を外すだけで、ほかの字は 1 字も変えない） (3) 2 行とも起動によらず同じ 1 つの字。切り替えの仕組み（fakeDmdata を help・commands の描画へ通す、起動で ENTRIES を選ぶ）を足さない (4) 出る所: help・?・commands の一覧の retry の行（:218 の row は description を出す）、help retry の 1 行目（:206）、help status の詳細（:207 は detail を行ごとに出す）。commands <語> の絞り込み（:223）は description を探すので、commands dmdata は retry を返さなくなり、commands 接続 は retry も返す（status の description「接続とミュートの状態を表示」はもとから当たる）。この絞り込みの変化は字の書き換えの結果で、試験は足さない (5) 意味の動きの区分（P4-UW-AC04 の イ〜ホ。起草の読み）: retry の description は、偽の dmdata の起動ではロ（今の字が事実と違い、直すと正しくなる: この起動の retry は FLEQ_WS_URL の接続先へ繋ぎ直す、host.ts:395・:643〜:651）、本物の dmdata.jp の起動ではイ（指す接続は同じ dmdata.jp との接続で、接続先の名を言わなくなるだけ。接続先は起動の行と status の見出し〔repl.ts:238〕に出る）。status の detail も同じで、偽の dmdata の起動ではロ（status はこの起動の接続の状態を出す、見出しは P4-USER-WORDS-004 で「  偽の dmdata（npm run watch）との接続:」）、本物の dmdata.jp の起動ではイ。ニ（意味の範囲が動く）としないのは、どちらの起動でも字が指すのはその起動の 1 本の接続のままで、範囲が変わるのは接続先の名の言い方だけのため (6) 行の数: repl.ts は 545 行のまま。行を足さず消さない。中身が変わる行は :44・:55 の 2 行だけ（ほかの行は 1 byte も変えない） (7) 足す仕組みは無い（字の literal の書き換えだけ）。export・型・helper・定数を足さない",
         "evidenceRefs": [
-          "reconstruction/src/cli/repl.ts:44 «6aa945dc30b9993e»",
-          "reconstruction/src/cli/repl.ts:55 «18b95f7855841d66»",
+          "reconstruction/src/cli/repl.ts:44 «301b5bebc6caf224»",
+          "reconstruction/src/cli/repl.ts:55 «4ced9fb1a35abc1e»",
           "reconstruction/src/cli/repl.ts:206 «efcfeeb49011e5b6»",
           "reconstruction/src/cli/repl.ts:207 «74ca244527557bfd»",
           "reconstruction/src/cli/repl.ts:218 «195a6c0c9daaaf1e»",
