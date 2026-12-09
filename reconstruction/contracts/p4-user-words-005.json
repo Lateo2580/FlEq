@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "03a27e34739c65bd904a05c5eb5e894e5fb4a88b",
-    "sha256": "d5167f37d7ed0160979f71ead72e741bb30c9d9ee33d560fc49a16cf7d525618",
+    "sha256": "76a9d19a0e1afab599e549c4b24d0331a79ed8ced45bc128a60ff9554709d0aa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -67,7 +67,7 @@
     "contractId": "P4-USER-WORDS-005",
     "mode": "implementation",
     "objective": "REPL の help の 2 行の説明から接続先の名「dmdata.jp」を外し、起動（本物の dmdata.jp か、npm run watch が手元に立てる偽の dmdata か）によらず同じ 1 つの字にする。(1) retry の説明（repl.ts:55 の description）「dmdata.jp に繋ぎ直す」→「接続を繋ぎ直す」（作者 2026-12-10 07:57 の答え「「接続を繋ぎ直す」(Recommended)」、P4-UW5-D-RETRY-WORD） (2) status の詳細（repl.ts:44 の detail）「dmdata.jp との接続の状態、…」→「接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。」（作者 07:58 の答え「一緒に直す (Recommended)」、P4-UW5-D-STATUS-DETAIL。新しい字は統合担当の委譲文の字）。場面: npm run watch で FlEq を起こすと、起動の行は「偽の dmdata（npm run watch）から受信を始めました。…」（cli.ts:371）と出る。続けて help を打つと retry の行に「dmdata.jp に繋ぎ直す」、help status を打つと「dmdata.jp との接続の状態、…」と出る。この起動の retry は偽の dmdata（FLEQ_WS_URL の値）へ繋ぎ直し（host.ts:395・:643〜:651）、status は偽の dmdata との接続を出す（見出しは P4-USER-WORDS-004 で「  偽の dmdata（npm run watch）との接続:」）。P4-USER-WORDS-004 が範囲の外の残りとして書いた 2 行を直す。最小実装・最小テスト（AGENTS.md §コーディング規約）: 足す仕組みは無い（字の literal を行の中で 2 か所書き換えるだけ）。試験は T01（受入条件）の 1 本",
-    "baseOid": "unassigned",
+    "baseOid": "0eecfcbc6b0db4c7cc9d2f06f1b12266d16b462f",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
