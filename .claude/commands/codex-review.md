@@ -16,7 +16,7 @@ Codex Skill を使って、以下の手順でコードレビューを実行し�
 
 1. スコープに応じた差分を取得する
 2. Codex に以下の形式でレビューを依頼する:
-   - 単発モード (`codex exec -s read-only -o <tmpfile> -- "<prompt>"`) を使用
+   - 単発モード (`codex exec -m <Astra の slug> -c model_reasoning_effort=high -s read-only -o <tmpfile> -- "<prompt>"`) を使用。slug は `~/.claude/skills/Codex/references/model-effort-guide.md` の表から取る
    - **Claude の自己評価は渡さない**（盲点の多様性確保のため）
    - diff と対象ファイルのみを渡す
 

@@ -16,7 +16,7 @@ Codex には**賛同者ではなく批判者**として振る舞わせる。設�
 
 ### 2. 対立的レビューの開始
 
-`codex exec --full-auto -C <dir> -o <tmpfile> -- "<prompt>"` でセッションを開始する（`-o` で最終メッセージだけファイル出力、`--` の後にプロンプトを渡す）。以下を渡す:
+`codex exec -m <Astra の slug> -c model_reasoning_effort=high -s read-only -C <dir> -o <tmpfile> -- "<prompt>"` でセッションを開始する（`-o` で最終メッセージだけファイル出力、`--` の後にプロンプトを渡す。slug は `~/.claude/skills/Codex/references/model-effort-guide.md` の表から取る）。以下を渡す:
 
 - 対象ファイルの現在の内容
 - 設計意図と採用した選択肢
@@ -47,7 +47,7 @@ Codex には**賛同者ではなく批判者**として振る舞わせる。設�
 
 ### 3. 深掘り対話
 
-`codex exec resume --last --full-auto -o <tmpfile> -- "<prompt>"` で以下を追加で問う:
+`codex exec resume --last -o <tmpfile> -- "<prompt>"` で以下を追加で問う（resume は `-s`・`-m`・`-c` を受けない。Codex スキルの「呼び出しの基本形」）:
 
 - ステップ2の回答で最も深刻だと判断したリスクについて、具体的な緩和策を提案させる
 - 対案が現案より優れている点を、コード例を交えて説明させる
