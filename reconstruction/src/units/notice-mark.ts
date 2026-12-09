@@ -42,9 +42,9 @@ function noticeId(unit: UnitId, subject: string, series: string, ref: VersionRef
   return JSON.stringify([unit, subject, series, versionKey(ref), transition, channel, ...fragment == null ? [] : [fragment]]);
 }
 
-// P3-NL-AC01 (4): U-T・U-Q の失敗警報の ID（段階の照合は失敗の印で行う）。末尾の拒否の受信の時刻は、同じ報の作り直しを古い回と別の id にして配送の側の古い状態を当てない（P3-NOTICE-REGEN-001）。
-function failureNoticeId(unit: UnitId, subject: string, rejected: VersionRef, channel: NotificationIntent["channel"], now: number): string {
-  return JSON.stringify([unit, subject, versionKey(rejected), channel, now]);
+// P3-NL-AC01 (4): U-T・U-Q の失敗警報の ID（段階の照合は失敗の印で行う）。末尾の拒否の受信の時刻は、同じ報の作り直しを古い回と別の id にして配送の側の古い状態を当てない（P3-NOTICE-REGEN-001）。observed は U-T の観測の拒否だけ（同じ送信時刻・同じ受信の時刻の予報の拒否と id を分ける、P3-UTON-AC02）。
+function failureNoticeId(unit: UnitId, subject: string, rejected: VersionRef, channel: NotificationIntent["channel"], now: number, observed?: string): string {
+  return JSON.stringify([unit, subject, versionKey(rejected), channel, now, ...observed == null ? [] : [observed]]);
 }
 
 // P3-NL-AC01 (2)・AC03 (2): 系列の印に同じ版の鍵と同じ種類（観測は同じ fragment の鍵も）があれば、もう作らない。channel は問わない。
@@ -190,7 +190,7 @@ function readMarks<L extends string>(value: unknown, levels: readonly L[]): read
   }
   return marks;
 }
-const readFailureMarks = (value: unknown): readonly FailureMark[] | null => readMarks(value, ["warning", "critical"] as const);
+const readFailureMarks = (value: unknown): readonly FailureMark[] | null => readMarks(value, ["info", "warning", "critical"] as const);
 
 // ---- 読めない報の通知（P3-UM-AC12、U-E・U-T） ----
 
