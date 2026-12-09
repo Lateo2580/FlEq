@@ -3,7 +3,7 @@ import type { DiagnosticDetails, RejectionReason, ReportRef, UnreadableMark } fr
 import type {
   WeatherTimeseriesCompoundField, WeatherTimeseriesSnapshot, WeatherTimeseriesUnreadableSite, WeatherTimeseriesValue,
 } from "../../../contracts/p2-weather-timeseries-unit.types";
-import { children, leafValues, localName, scalar } from "../../decode-material/xml-read";
+import { children, leafValue, localName, scalar } from "../../decode-material/xml-read";
 import { validateSemanticEnvelope } from "../../runtime/shared-runtime"; import { controlDateTimeOf } from "../../contracts-revision/version";
 import { unreadableNotes } from "../../units/unreadable";
 
@@ -60,8 +60,8 @@ function rawText(node: XmlElement): string {
   return node.children.filter((part): part is Extract<XmlNode, { kind: "text" }> => part.kind === "text")
     .map((part) => part.value).join("");
 }
-function compound(node: XmlElement, leaves: ReadonlyMap<XmlElement, MaterialValue>): WeatherTimeseriesValue {
-  const value = (part: XmlElement): MaterialValue => leaves.get(part) ?? { kind: "missing" };
+function compound(node: XmlElement): WeatherTimeseriesValue {
+  const value = (part: XmlElement): MaterialValue => leafValue(part) ?? { kind: "missing" };
   const fields = (parent: XmlElement): readonly WeatherTimeseriesCompoundField[] => children(parent).map(fieldValue);
   const fieldValue = (part: XmlElement): WeatherTimeseriesCompoundField => ({ name: part.name, attributes: part.attributes,
     value: children(part).length === 0 ? value(part) : fields(part) });
@@ -138,8 +138,8 @@ function inspect(material: DecodedMaterial): Result {
     if (result.reason === "requiredStructureInvalid") invalid = true;
     return result.value;
   };
-  // AC02/Q-VALUES: P1 owns scalar classification; associate its leaf results with their XML nodes.
-  const leaves = leafValues(material);
+  // 値は P1 の式（leafMaterialValue）で決める（Q-VALUES）。値を引く葉だけを compound の中で直す。
+  // 81_09_01_260605 の 2.3 MB の報で全部の葉を直すと約 20 ms かかる（P4-WT-LEAF-PERF-001）。
   const strings: string[] = [], attributes: (readonly (readonly [number, number])[])[] = [], values: WeatherTimeseriesValue[] = [];
   const series: WeatherTimeseriesSnapshot["series"][number][] = [], areaTable: WeatherTimeseriesSnapshot["areas"][number][] = [];
   const locals: WeatherTimeseriesSnapshot["locals"][number][] = [], kinds: WeatherTimeseriesSnapshot["kinds"][number][] = [];
@@ -227,7 +227,7 @@ function inspect(material: DecodedMaterial): Result {
             const key = keyOf(node, placement, localIndex);
             if (seen.has(key)) invalid = true;
             seen.add(key);
-            const value = compound(node, leaves);
+            const value = compound(node);
             // Significancy の Name・Code の他の子は外の階層の知らないもの（Q-WS-LEVELS）。
             if (localName(node) === "Significancy") note("Significancy", children(node).find((child) => !["Name", "Code"].includes(localName(child))) ?? null,
               `${areaCode}/${type ?? ""}/${refs[0] ?? ""}`);
