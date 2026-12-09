@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2092a5c9efe401028006f0911f5873b2d20fa3f1",
-    "sha256": "30c19c87bc42f627742ca4b3d27a89f1a809a6080c4fe16aa44bc9c2870af81b",
+    "sha256": "5753b6338bac1f002f1caa3b9d475aa053b01e0022a966d63c6767698eddb262",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -65,6 +65,13 @@
         "source": "統合担当の子の発注前点検（2026-12-09、~/dev/fleq-wtleaf の draft/wt-leaf に main fcdf1bdb を merge した木 d7697817、node は既定の版）。数えた script は作業ツリーの未追跡の .review/ に置き、確かめた後に消した",
         "closed": "(1) 載せ直し: draft/wt-leaf 3292bbf6 に main fcdf1bdb（P4-UB-VPOA50-CANCEL-001・P4-DISPLAY-CAPACITY-002・P4-UB-EVICT-ORDER-001 の配送を含む）を merge した。衝突は無かった。2092a5c9..fcdf1bdb で変わった src は briefing・local-bulletins・cli・host・terminal の 6 file で、本契約の readPaths と allowedPaths の file（weather-timeseries.ts・xml-read.ts・decode-material.ts ほか）は変わっていない。meta.sequencesSha256 を main の sequences.json（e0ba675e…）にそろえた (2) «»: 本契約の 22 本は全部、引いた行の中身から計算し直して一致し、付け直しは 0 本。«» の無い行の参照のうち、変わった file（p2-weather-timeseries-unit.json・p3-weather-shape.json・p4-uq-reduce-perf.json・sequences.json）は meta の行の書き換えだけで、本契約が行で引く所は無い (3) decisionBranches は 2 本とも確定（統合担当の決め）。「起草案」「裁定待ち」「未」の status は 0 本。作者の裁定と書いた ruling は無い (4) 後の裁定・配送で前提は変わらない: 今日の 3 つの配送は weather-timeseries の経路に触れていない (5) allowedPaths の :6・:63・:64・:141・:142・:230 を «» で引く他の契約は 0 本（weather-timeseries.ts を引く «» は今も 5 契約の 35 本、Q-WTL-ANCHORS (1) と同じ）。本契約の «» は :82・:235・:236 で中身は変わらない。配送で付け直す本数は 0",
         "remaining": ""
+      },
+      {
+        "id": "Q-WTL-DELIVERY",
+        "status": "closed",
+        "source": "統合担当の配送（2026-12-09 10 時台。実装 dfaaa55e〔親 904b9948、baseOid 86a6dff5 の上〕を main 9e1ec848 に merge した 0fe26a59 の上で、worktree ~/dev/fleq-g6-wtleaf-dlv の branch g6/wtleaf-deliver に配送の改訂を当てた。AC02 の件数は実装の commit dfaaa55e の message の字、AC03 の値は統合担当の依頼文に写された実装担当の報告の値）",
+        "closed": "(1) 実装（P4-WTL-D-FORM=B、AC01）: weather-timeseries.ts の :6・:63・:64・:141・:142・:230 の 6 行だけが変わり、301 行のまま。変更の後の weather-timeseries.ts に leafValues の字は 0 個。xml-read.ts は変わっていない (2) AC02（P4-WTL-D-EQUIVALENCE=A）: 実装の commit の字では、VPWP50 の 14 件と変形 3 種の 41 報で、1 件ずつと積んだ 41 段の inspect・receive・view・encode が旧と一致し（不一致 0）、誤った変異 2 つは不一致を出した。常設の試験は足していない (3) AC03（記録だけ）: 実装担当が MacBook（Apple M5、load 4.5）で、81_09_01_260605 の報を空の state へ受ける所要を旧と新の交互に 3 回ずつ量った。中央／最大 ms は旧 57.3/65.7・56.7/76.6・53.8/59.2、新 42.8/47.2・44.0/48.7・42.8/49.6（3 回の中央の中央は旧 56.7・新 42.8）。AC03 が求める Mac mini（Q-WTL-REPRO と同じ機械）では量っておらず、Mac mini の値は無い。Node の版と回ごとの load average は依頼文に写されておらず、ここには書かない (4) AC04 (1): merge の後の木 0fe26a59 で check-contract が rc 0（WARN は baseOid=unassigned の 4 契約だけ）で、ほかの契約の «» の付け直しは 0 本、本契約の «» の付け直しも 0 本 (5) AC04 (2): 本記録を足した後の本契約の meta.sha256 を hashConvention で取り直した。sequences.json・manifest.json は変えていない (6) 置き換わった条文: P3-XML-READERS-001 の p3-xml-readers.json:325 の「weather-timeseries.ts の葉の対応（関数にしていない処理）は共有の leafValues を呼ぶ 1 行に置き換える」は、本契約で compound が値を引く葉ごとに leafValue を呼ぶ形に置き換わった。本契約の outOfScope が「ほかの契約の本文の改訂」を外すので、p3-xml-readers.json の本文は改めず、本記録にだけ書く",
+        "remaining": "(1) AC04 (3) の作業ノート（repo の外）のバックログの書き足し（気象の時系列の分を直したこと、AC03 の前と後の中央、残りの tsunami・volcano）は統合担当が repo の外で行う (2) レビューの結果・ゲート・CI の run はこの記録の時点で無く、統合担当が足す (3) AC02 の変異ごとの不一致の数と AC02 (e) の T02 の結果は実装の commit の字に無く、ここには写していない"
       }
     ],
     "operationContract": {
