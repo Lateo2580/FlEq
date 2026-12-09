@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c471025434a1e8dc85798b3736aab5c29dcd78d4",
-    "sha256": "ca9b65cd128daa576db0166b27f7f35f0fd2be51378a2c4f10c3269cfbe3fdfc",
+    "sha256": "ec29f408e569044b539c494f19cee5929450a943ea4c99da2d90a59d08970335",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "e0ba675e2ed0eef617688a9286260a558adedcec9f257a4c0954022743d6bcc5",
@@ -119,7 +119,7 @@
     "contractId": "P4-DISPLAY-CLOSE-FLUSH-002",
     "mode": "implementation",
     "objective": "P4-DISPLAY-CLOSE-FLUSH-001 の AC02 の改訂。表示を止めるとき（host の closeServer の settleWire）に、待つ客の 1 つの客の待ちの終わりを「drain の後に blocked が偽（待ちの 1 通を write し true が返った）」から「待ちの 1 通の書き込みが終わった（write の callback が返る＝OS が引き受けた）」に変える（P4-DCF2-D-FIX=A、作者の裁定 2026-12-09 06:58）。待つ上限は今と同じ（2,000ms と stopByMs の早い方、P4-DCF-AC03）。試験 P4-DCF-T02 に、待ちが終わった時点で版 2 の書き込みが終わっていることの照合を足す。2026-12-09 の Mac mini のゲートで P4-DCF-T02 が落ちた形（版 2 の write が true を返した後、書き込みが終わる前に close の destroy で取り消され、試験の客に届かなかった）を消す。あわせて、host の close（http-sse.ts:260）で新しい経路の客を response.destroy() でなく response.end() で閉じる（P4-DCF2-D-CUT=B、統合担当の決め 2026-12-09 07:49）。起草の実験（Q-DCF2-EXPERIMENT）では、callback の後の destroy で生の bytes は客に全部届いたが、headless Chrome の実験（Q-DCF2-CHROME）では、callback の後でも destroy で閉じると Chrome は版 2 を頁へ出さず（180 回中 180 回）、end で閉じると 180 回中 180 回出た。届くことは保証しない。180/180 は実験の頁の onmessage の受信で、実画面（screen/main.ts:245〜:261・client.ts:27 の自動の再接続・名前付きの snapshot の event・版と形式の検査・描画フレームの予約）での採用・描画と Pi の Chromium では走らせていない。画面の部品と配置は変わらない",
-    "baseOid": "unassigned",
+    "baseOid": "87ef4cd4f0293f9d67bae82a1a16fa38b3ab136f",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
