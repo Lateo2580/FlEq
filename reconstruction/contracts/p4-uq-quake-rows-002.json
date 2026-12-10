@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "34584be21481cc475a1cc7bc111d406b382b5c7c",
-    "sha256": "10317ed6984f812336a24d2d848aa59ca9bbaf244eaa36e94ee5907f35abe1bd",
+    "sha256": "5bb409804194a377157f014a4c6e399818ca359f40fae88c2504831955be1ed0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -466,9 +466,9 @@
         "id": "P4-UQR2-AC01",
         "requirement": "遠地の印（P4-UQR2-D-OVERSEAS・D-FAR-FIELD・D-FAR-MIXED）。(1) SeismicRecentQuake に overseas: boolean を足す（p3-seismic-unit.types.ts:158 の行の中） (2) 行を作り直す所（seismic-unit.ts:479 の行の中）で、newest(after, [\"VXSE53\"], () => true)?.title が「遠地地震に関する情報」と完全に同じ字なら true、ほか（active な VXSE53 が無いときを含む）は false。字は受理が両端を trim した値のまま比べ、NFKC・中の空白の除去をしない。全取消の行（:480）は前の行の値を保つ（:480 は変えない） (3) wire の行（display-wire.ts:490〜:491 の行の中）に overseas を行の値のまま載せ、EarthquakeRowWire（p4-display-wire.types.ts:77〜:78 の行の中）に overseas: boolean を足す (4) 札の字と形は入れない（C0）",
         "evidenceRefs": [
-          "reconstruction/src/domains/seismic/seismic.ts:243 «96dbfc7905384708»",
-          "reconstruction/src/domains/seismic/seismic.ts:261 «ba3e9170bc90d855»",
-          "reconstruction/src/domains/seismic/seismic.ts:288 «b9130dea2863b296»",
+          "reconstruction/src/domains/seismic/seismic.ts:239 «96dbfc7905384708»",
+          "reconstruction/src/domains/seismic/seismic.ts:257 «ba3e9170bc90d855»",
+          "reconstruction/src/domains/seismic/seismic.ts:286 «b9130dea2863b296»",
           "reconstruction/src/decode-material/xml-read.ts:17 «8f9c19620dcf6dce»",
           "reconstruction/src/units/seismic/seismic-unit.ts:223 «5e9d500857712327»",
           "reconstruction/src/units/seismic/seismic-unit.ts:479 «e4a336a91427df0c»",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "f69654c562d2af46d1282da009b2f46d5b9eeb40f4ca638885925bb0fcac1fc0",
+    "sha256": "90f4b664bfe70efb50e36f00dfcd1ec17604000187a8d33d6e353a95c57ae277",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -457,10 +457,10 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md:511 «10526fc76eff78d1»",
           "reconstruction/contracts/p3-persist-premises.md:516 «eeb3c59348dfc086»",
-          "reconstruction/src/domains/seismic/seismic.ts:224 «4287166c96973b73»",
-          "reconstruction/src/domains/seismic/seismic.ts:270 «10dcd73685dd5c97»",
-          "reconstruction/src/domains/seismic/seismic.ts:147 «9bda2a00d921db4e»",
-          "reconstruction/src/domains/seismic/seismic.ts:114 «e22d78e23c1b98a6»",
+          "reconstruction/src/domains/seismic/seismic.ts:220 «4287166c96973b73»",
+          "reconstruction/src/domains/seismic/seismic.ts:266 «10dcd73685dd5c97»",
+          "reconstruction/src/domains/seismic/seismic.ts:143 «9bda2a00d921db4e»",
+          "reconstruction/src/domains/seismic/seismic.ts:121 «239e2999c9e8fe25»",
           "docs/specs/reconstruction-p0-contracts.md:3204 «f55bbe1dc71546b1»"
         ]
       },

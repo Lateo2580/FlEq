@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "a153f40aee42a25ee7a360cc566910899e6fb6b5c3a8454ee5bbd71bdae9ac86",
+    "sha256": "ee575dfcd14f324a6eb9d0d3e1a8bb924ef70a78a9b6e6253b9f72a13fca79c9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -392,7 +392,7 @@
         "id": "P4-UQR-AC02",
         "requirement": "津波のコード（P4-UQR-D-CODES・D-CODE-SOURCE）。(1) SeismicRecentQuake に tsunamiCodes: readonly string[] と omittedTsunamiCodes: number を足す（p3-seismic-unit.types.ts:158 の行の中、:146〜:150 の注記に上限） (2) 行を作る所（seismic-unit.ts:479）で、公開事実の tsunamiComment（:246・:250 の寄与。null なら空）の codes のうち ^\\d{4}$ の字を電文の順に先頭 4 個、残り（形の外れた字と 5 個目から）の数を omittedTsunamiCodes にする。評価の文 tsunamiComment は今どおり（VXSE51 は null、128 字で切る） (3) 復元（:1593〜:1602 の recent）は tsunamiCodes が 4 個以下の配列で各要素が ^\\d{4}$ の字、omittedTsunamiCodes が 0 以上の安全整数であることを確かめ、項目ごとに組み立てる（確かめた後に全体を as で言い換えない）。外れたら invalid (4) wire の行（display-wire.ts:491 の行の中）に tsunamiCodes と omittedTsunamiCodes を行の値のまま載せ、EarthquakeRowWire（p4-display-wire.types.ts:77〜:78 の行の中）に同じ 2 欄を足す",
         "evidenceRefs": [
-          "reconstruction/src/domains/seismic/seismic.ts:188 «ad38c48131d2f23d»",
+          "reconstruction/src/domains/seismic/seismic.ts:184 «ad38c48131d2f23d»",
           "reconstruction/src/units/seismic/seismic-unit.ts:246 «142e88a6b31d85cb»",
           "reconstruction/src/units/seismic/seismic-unit.ts:479 «e4a336a91427df0c»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1599 «77eaff8782af9472»",
@@ -407,7 +407,7 @@
         "id": "P4-UQR-AC03",
         "requirement": "深さの bound（P4-UQR-D-DEPTH）。(1) wire の行（display-wire.ts:490 の行の中）に depthBound を足し、行の depth が range なら bound（\"lower\" か \"upper\"）、ほかは null にする。depth の値（座標の 3 つ目の生の字）は今のまま (2) EarthquakeRowWire に depthBound: \"lower\" | \"upper\" | null を足す (3) unit の保存の行は変えない（depth は今も range と bound を保存し、boundValue と復元の materialValue が保つ） (4) 「以上」などの字を wire に入れない（字は C0-Q3）",
         "evidenceRefs": [
-          "reconstruction/src/domains/seismic/seismic.ts:167 «a8792c11809bf6f1»",
+          "reconstruction/src/domains/seismic/seismic.ts:163 «a8792c11809bf6f1»",
           "reconstruction/src/units/seismic/seismic-unit.ts:411 «3b9428840ba7f607»",
           "reconstruction/src/view-projector/display-wire.ts:490 «9c8019e9aa959f2c»",
           "reconstruction/contracts/p4-display-wire.types.ts:77 «8adfaac075f93c76»"
