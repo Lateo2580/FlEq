@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "2cc8bc6f726a2ca0addc77c49f42b6ebf0bc01ab4777bc8fbc8f9582a255226a",
+    "sha256": "26478ce73a5ba1ab85332246288181120d7c25cf29734d20547bfb5c67dfc5f6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -209,7 +209,7 @@
         "provisional": "A",
         "status": "確定（統合担当の決め、2026-12-10、発注前点検）",
         "ruling": "A（統合担当の決め 2026-12-10、発注前点検〔判断カード 2026-12-10-E0-1a-発注前点検.md §5〕。A と B は同じカードを出し、終端の current を U-E のどこに持つかだけが違う）",
-        "reason": "表 §3。計画:122 の「最終報の current」。A は表示差分の経路（wire は差分だけを読む）をそのまま使う。B は U-E の state に列を 1 つ足し、差分の before・after の型も替わる。A の代わりに、corpus の effective の読み（oracle.test.ts:149）を終端の current でも inactive と読むよう改める。取消の current の source を取消の報にするので、O01:5〜:7 の revision と cause は変わらない（sequences.json は変えない）。view から外すのに合わせ、view-projector.ts の eewTally も終端の byte を数えない（P4-EEW-D-TALLY）"
+        "reason": "表 §3。計画:122 の「最終報の current」。A は表示差分の経路（wire は差分だけを読む）をそのまま使う。B は U-E の state に列を 1 つ足し、差分の before・after の型も替わる。A の代わりに、corpus の effective の読み（oracle.test.ts:149）を終端の current でも inactive と読むよう改める。取消の current の source を取消の報にするので、O01:5〜:7 の revision と cause は変わらない（sequences.json は変えない）。view から外すのに合わせ、view-projector.ts の eewTally も終端の byte を数えない（P4-EEW-D-TALLY）。r16: view から外すのは終端の current だけで、(c) で消す別の family の生きている current は旧の view からも消える（区分の読めない起動だけ。取消は CANCEL-SPLIT=A、最終報は MIXED-FINAL=A。表 §3 の view の注）。sequences.json の期待は変わらないが、手で組んだ test/snapshot-sse/corpus.test.ts の 3 つの it の期待は変わる（表 §5 の r16 の行）"
       },
       {
         "id": "P4-EEW-D-BASE",
@@ -234,6 +234,18 @@
         "status": "確定（作者の裁定 2026-12-10、08:26 より前の答え）",
         "ruling": "A（作者の答えの字「09:11:00（最初の取消） (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:29。問いの文〔リーベの字〕:「同じ地震の緊急地震速報で、09:11:00 に警報（VXSE43）の取消、09:11:05 に予報（VXSE45）の取消が届いた。カードを取消のカードに替えるのはいつ？」。選択肢の説明はリーベの字。カードを EventID の新しい方の報で描くこと（display-wire.ts の cardEntry のまま）は統合担当の決め）",
         "reason": "D2。2 本が分かれて届くのは P3-EEW-DROP43 で稀。取消のカードの間は、その EventID のどの subject も塗らない（S1）。最初の取消を採った時に別の family の current を消す（P4-EEW-D-CARD-STATE の (c)）ので、取消の current は EventID の唯一の current になり、報時刻によらず勝つ（表 §9.1 (a)）"
+      },
+      {
+        "id": "P4-EEW-D-MIXED-FINAL",
+        "kind": "作者",
+        "A": "区分の読めない起動で同じ EventID に VXSE43 と VXSE45 が届き、片方の family の最終報を採ったら、別の family の生きている current を消す（表 §9.1 (c) の最終報の分、今の条文の形）。カードは最終報の「最終」のカードに替わり、2 分の期限で消える。消した family は旧の view からも消える（activeCount が減る）",
+        "B": "別の family の生きている current を残し、そのカードのまま（統合担当の字。作者に見せた選択肢の字はカードに写していない）",
+        "C": "なし",
+        "recommended": "A（統合担当の推奨）",
+        "provisional": "—（作者の字で決まった）",
+        "status": "確定（作者の裁定 2026-12-10、5 回目、09:46 より前の答え）",
+        "ruling": "A（作者の答えの字「「最終」に替え 23:17:30 に消す (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:51。問いの文〔リーベの字〕:「区分の読めない起動（警報と予報の両方が届くまれな場合）。23:14:59 に豊後水道の地震の警報（VXSE43 第 1 報）のカードが出ている。23:15:30 に同じ地震の予報（VXSE45）の最終報が届いた。警報の最終報はまだ来ていない。カードは？」。選択肢の説明はリーベの字。旧の画面と要約の件数〔activeCount〕が 1 から 0 になることは答えの場面に入らず、統合担当の読み）",
+        "reason": "r16。1a の実装で test/snapshot-sse/corpus.test.ts:179・:182（:171 の it）の期待が変わり、「最終報が別の family の生きているカードを消す」形が作者に見える変化になった（実装担当の報告 §1 の族 C・D）。これが起きるのは区分の読めない起動だけ（区分を読めた接続で eew.forecast を受けていれば VXSE43 は host で捨てる、P3-EEW-DROP43-001）。取消の側（:75・:160・:168）は P4-EEW-D-CANCEL-SPLIT=A の向きで、新しい分岐は要らない。表 §1・§3 の view の注・§5"
       },
       {
         "id": "P4-EEW-D-REMOVAL-REASON",
@@ -703,6 +715,13 @@
         "source": "発注前点検（判断カード 2026-12-10-E0-1a-発注前点検.md §5 の 23 本の分け）と、作者 2026-12-10 07:57・08:26 より前・08:35 より前の答え（判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:15・:29〜:32・:38〜:40。選んだ選択肢の字、問いの文と選択肢の説明は〔リーベの字〕）",
         "closed": "統合担当が 2026-12-10 08:43 に閉じた。requiredEvidence の 1（起草案を全部確定）: 起草案 23 本を全部 A で確定し、decisionBranches の status の起草案は 0 本。作者の答えで 8 本（R3-ON-CANCEL は 07:57、CANCEL-SPLIT・CLOCK-MARK・REMOVAL-REASON・SEVENTH-ORDER は 08:26 より前、WAIT-ORDER・R5-FIRST・REMOVAL-CARD は 08:35 より前。kind を作者にし、答えの場面に入らない所は各 ruling に統合担当の決めと書いた）、統合担当の決めで 15 本（TERMINAL-CURRENT・BASE・UQ-CLOSE・AREA-HALF・SLOT-FIELD・WIRE-VERSION・CANCEL-TEXT・SCOPE-1C・SEISMIC-PATH・UNVERIFIED-LIFE・CARD-STATE・CANCEL-CONTENT・LATE-FINAL・TALLY・CLOSED-FOLD）。TRAINING-COUNT=A の前提での照らし直し: SEVENTH-ORDER と R5-FIRST の問いの場面は訓練のカードを 6 枚・右の列の 3 枚に数える形で聞き、REMOVAL-CARD の A の「7 件目で外した・待ちの EventID は件数の箱に数えるので外した時に載せない」は訓練・試験の EventID も件数の箱に数える A と合う。WAIT-ORDER の場面は通常の報だけで掛からない。requiredEvidence の 2（P4-EEW-D-SCOPE-1C を計画:122 に写す）: 計画:122 はまだ改めていない（計画は本契約の点検の範囲の外）。配送の原文の改訂の表 §7 の 10 を SCOPE-1C=A の字（新しい発注 1c に置く）に改め、配送で写す。requiredEvidence の 3（表 §6 の付け直しの手順と数）: 4df9225b で §6 の数を 03a27e34 で数え直し（display-wire.ts 41・p4-display-wire.types.ts 21・removal-loss.test.ts 4 ほか）、数え方と配送の付け直しの手順を §6 の末尾に、display-wire.ts:940 の P4-REMOVAL-LOSS-002 の付け直しを §7 の 22 に書いた",
         "remaining": "なし（図の問い Q-EEW-FIGURE-D12・Q-EEW-FIGURE-D17-D9-D18A と Q-EEW-PLUM-AREA は unresolvedQuestions に残るが、1a は止めない。baseOid の割り当ては本項の外）"
+      },
+      {
+        "id": "Q-EEW-IMPL-BLOCKED-R16",
+        "status": "closed",
+        "source": "発注 1a の実装（木 fleq-e0i、impl/e0-1a、base bb20b641）の blocked の報告（表 §5 の末尾の「表に無い期待の変更が要れば変える前に止めて報告する」に従って止まった）と、作者 2026-12-10 の 5 回目の答え（判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:51）",
+        "closed": "統合担当が 2026-12-10 09:52 に r16 で閉じた。blocked の理由: (1) 表 §5 に無い既存の試験 13 件が落ちた。どれも契約どおりの動き（終端の current が state に残る、取消・最終報で別の family の current を消す (c)、終端の current の期限が次の期限に入る）から来ていて、実装の誤りの行は無かった。r4 の §5 の注は disaster・chrome-eew・final-gate だけを数え、§9.1 の末尾は sequences.json だけを数えて手で組んだ snapshot-sse/corpus.test.ts の 3 つの it を数えていなかった (2) eew.ts:493・:494（held の写し）は AC01 (5) が名指すのに allowedPaths の行の範囲の外だった (3) display-wire-fixture.ts の covering() が終端の current を view に入れ、製品と違った。閉じ方: 13 件を表 §5 の r16 の表に足し、新しい期待は条文から決まる値で数は実装担当が回して確かめる形にした。:493〜:494・試験の 4 file・display-wire-fixture.ts:101 を allowedPaths に足した（どれも行の中、«» は 0）。最終報が別の family の生きているカードを消す形を P4-EEW-D-MIXED-FINAL=A（作者）に記録し、表 §3 の view の注・TERMINAL-CURRENT の reason・AC01 (4)(8)・outOfScope を改めた。実装担当の読み 2 つ（段 1・段 2 の順は取消・最終報になった差分を wire が受けた順、取消のカードの形は初めて取消になった公開の末尾で決める）を統合担当の決めで AC05 (1)・AC03 (2)・表 §4.2・§4.3 に書いた。他の契約の「終端で current が空」の字を表 §7 の 23〜29 に足した。owner-runtime.ts:364・shared-runtime.ts:353 を範囲の外の残存として表 §8 と outOfScope に書いた",
+        "remaining": "baseOid の割り当て直し（統合担当、r16 の commit の後）。表 §5 の r16 の行の値は見込みで、実装担当が回して確かめる"
       }
     ],
     "operationContract": {
@@ -743,6 +762,11 @@
       "reconstruction/test/display-wire/**",
       "reconstruction/test/final-gate/oracle.test.ts",
       "reconstruction/test/integration/notification-wiring.test.ts",
+      "reconstruction/test/shared-runtime/shared-runtime.test.ts",
+      "reconstruction/test/telegram-gen/telegram-gen.test.ts",
+      "reconstruction/test/view-alert-text/view-alert-text.test.ts",
+      "reconstruction/test/snapshot-sse/corpus.test.ts",
+      "reconstruction/src/runtime/shared-runtime.ts（:353 の addedScopes。表 §8 の範囲の外の残存）",
       "reconstruction/test/execution-split/owner-harness.ts",
       "reconstruction/test/notification-delivery/delivery-fixture.ts",
       "reconstruction/src/notification-delivery/notification-delivery.ts",
@@ -755,18 +779,23 @@
       "test/fixtures/77_01_*_VXSE45*.xml"
     ],
     "allowedPaths": [
-      "reconstruction/src/domains/eew/eew.ts（:360〜:384 の期限の回収、:414〜:467 の前の current と projected、:508〜:546 の取消の字と horizon、:592〜:605 の current と gate〔(b)〜(d) の別の family の current を消す所と gate の currentUntil〕、:617 の行の中〔取消には VXSE45 の抑止を当てない、P4-EEW-D-CROSS-FAMILY-SOUND=B。行の数を変えない〕。新しい関数は :836〜:868 の間〔export の行の前〕に置く。表 §6 の «» の行は、字を変える見込みの :451・:462・:539・:540・:602・:617 のほかは字を変えない。行を足すのは表 §6 の付け直しを統合担当が受ける前提で認める。理由: 計画:122 の「最終報の current」「時計未確認の間の受理」は U-E の受理の中にあり、unit の file の直列（P4-EEW-NO-INTENSITY-001・P4-REMOVAL-LOSS-001）は配送済み）",
+      "reconstruction/src/domains/eew/eew.ts（:360〜:384 の期限の回収、:414〜:467 の前の current と projected、:508〜:546 の取消の字と horizon、:592〜:605 の current と gate〔(b)〜(d) の別の family の current を消す所と gate の currentUntil〕、:617 の行の中〔取消には VXSE45 の抑止を当てない、P4-EEW-D-CROSS-FAMILY-SOUND=B。行の数を変えない〕、:493〜:494 の行の中〔held の未確認の印の写しと比べの previous を終端の current で分ける、AC01 (5)。行の数を変えない。この 2 行を «» で引く契約は 0。r16〕。新しい関数は :836〜:868 の間〔export の行の前〕に置く。表 §6 の «» の行は、字を変える見込みの :451・:462・:539・:540・:602・:617 のほかは字を変えない。行を足すのは表 §6 の付け直しを統合担当が受ける前提で認める。理由: 計画:122 の「最終報の current」「時計未確認の間の受理」は U-E の受理の中にあり、unit の file の直列（P4-EEW-NO-INTENSITY-001・P4-REMOVAL-LOSS-001）は配送済み）",
       "reconstruction/src/units/eew/eew-unit.ts（:226〜:256 の期限の回収の outcomes、:270〜:283 の toEewView。理由: AC01 (6)(8) の decisions・outcomes と view の数）",
       "reconstruction/contracts/p2-eew-unit.types.ts（:47〜:49 の EewCurrent の欄の行の中か :49 の後に cancel を足す。:37 は変えない。理由: AC01 (2) の取消の欄）",
       "reconstruction/src/view-projector/display-wire.ts（:155〜:285 の EEW の射影と wire、:440〜:482 の U-Q の射影から EventID の source を引く所、:544 の NEW_PATH_FIXED_BOUND、projectEew を呼ぶ :816 の行、projectRemovals を呼ぶ :819 の行と :934〜:947 の projectRemovals の U-E の分〔カードごとの一覧、P4-EEW-D-REMOVAL-CARD〕。計画:122 の file）",
       "reconstruction/contracts/p4-display-wire.types.ts（:39〜:45 の EewCardHeader に cancel と slot を足す。:53 は変えない。理由: AC03・AC04 の wire の欄）",
       "reconstruction/contracts/p4-display-wire-max.mjs（:17 の LIMIT の行の末尾に cancelText 192、:38〜:46 の eewHeader。:86 より後の引かれた行は変えない。理由: AC06）",
       "reconstruction/src/units/seismic/seismic-unit.ts（:240〜:260、event の source を出す所だけ。計画:122 の file。変える見込みは無い、P4-EEW-D-SEISMIC-PATH）",
-      "reconstruction/test/eew-unit/eew-unit.test.ts（:397・:413・:610・:616・:1282 の行の中〔表 §5〕、:1914〜:1921 の期待、file の最後に P4-EEW-T01・T02・T10 を足す。:1488 より前に行を足さない）",
+      "reconstruction/test/eew-unit/eew-unit.test.ts（:397・:413・:610・:616・:1282 の行の中〔表 §5〕、:1046・:1052・:1066・:1100・:1335〜:1336・:1477〜:1482・:1584・:1593・:1628 の行の中〔表 §5 の r16 の行、行を足さない〕、:1914〜:1921 の期待、file の最後に P4-EEW-T01・T02・T10 を足す。:1488 より前に行を足さない）",
       "reconstruction/test/display-wire/display-wire.test.ts（:139〜:190・:223〜:248 の期待と P4-DW-T01 の header、file の最後に P4-EEW-T03〜T05・T09 を足す。P4-EEW-D-ASSUMED-EPI が A に決まったので、:458 の期待の組に epi を足し、:454 のコメントを「仮定震源の報では M・深さ・epi を null で送る」にそろえる〔どちらも行の中、表 §5〕。:21・:70・:73 の行の字を変えない）",
       "reconstruction/test/display-wire/removal-loss.test.ts（:115〜:129 の期待）",
       "reconstruction/test/integration/notification-wiring.test.ts（file の最後に P4-EEW-T01 の音の配送の列を足すだけ。既存の行を変えない。理由: AC01 (7) の「admitIntents が収めない時は鳴らない」を、intent が音の配送になる境界〔composition-root.ts の notificationAdapter.run〕で見る。U-E の層の試験は intent までしか見えない、ヘルツ r5 の再レビューの P2）",
       "reconstruction/test/final-gate/oracle.test.ts（:145〜:149 の U-E の読みの行の中。行を足さない）",
+      "reconstruction/test/shared-runtime/shared-runtime.test.ts（:1102 の行の中だけ。行を足さない。表 §5 の r16 の行）",
+      "reconstruction/test/telegram-gen/telegram-gen.test.ts（:140・:188 の行の中だけ。行を足さない。表 §5 の r16 の行）",
+      "reconstruction/test/view-alert-text/view-alert-text.test.ts（:62・:66 の行の中だけ。行を足さない。表 §5 の r16 の行）",
+      "reconstruction/test/snapshot-sse/corpus.test.ts（:75・:160・:168・:179・:182 の行の中だけ。行を足さない。表 §5 の r16 の行。:125 は p3-uw-canon が引くので字を変えない）",
+      "reconstruction/test/display-wire/display-wire-fixture.ts（:101 の行の中で、covering() の U-E の条件に !after.current.terminal を足すだけ。行を足さない。この file を «» で引く契約は 0。理由: 製品の toEewView は終端の current を view から外す〔AC01 (8)〕ので、試験の補助を製品に合わせる。これで実装担当の「空の公開を先に 1 回入れる」回避は要らない。表 §5 の r16 の行）",
       "reconstruction/src/view-projector/view-projector.ts（:185〜:186 の 2 行の順の入れ替えだけ。行を足さない。理由: AC01 (8) の eewTally、P4-EEW-D-TALLY）",
       "reconstruction/src/view-projector/display-vocab.ts（:24 の WIRE_LIMITS の行の末尾に cancelText: 192 を足すだけ。行を足さない、:22 の字は変えない。理由: AC06 の取消の電文の字の上限、P4-EEW-D-CANCEL-TEXT）",
       "統合担当だけ（配送の commit）: 表 §6 の他の契約と本契約の «» の付け直しと meta.sha256、表 §7 の原文の改訂。実装担当は触らない"
@@ -903,13 +932,14 @@
       "H33・Serial の欠けた EEW の受理・P3-LIFE-D-SKEW・「10 分に 512 EventID」: P4-EEW-D-SCOPE-1C の答えまで本契約に入れない",
       "設定した地域に予測がある報の 7 件目の分（P4-EEW-D-AREA-HALF）: R0",
       "消えたカードの一覧の、U-E 以外の unit の分と見せ方: 消えた理由の一覧の契約（P4-REMOVAL-LOSS-001）。U-E の分をカードごとに 1 件にする所と終端のカードの理由は本契約（P4-EEW-D-REMOVAL-CARD・P4-EEW-D-REMOVAL-REASON、AC03 (7)）",
-      "旧の画面 chrome-eew の変更（view から終端の current を外すので今のまま）",
+      "旧の画面 chrome-eew の変更（view から終端の current を外すので今のまま。ただし区分の読めない起動で (c) が別の family の生きている current を消す分は旧の view からも消える、P4-EEW-D-MIXED-FINAL・CANCEL-SPLIT、表 §3 の view の注）",
+      "範囲の外の残存（r16、変えない）: owner-runtime.ts:364 の retiredEvents と shared-runtime.ts:353 の addedScopes は終端の current を生きている event として読むので、起動時の未確認の確認範囲が終端の current の期限（取消 10 分・最終報 2 分）まで外れない。新しい画面の向きとは合う。旧の要約への効きは確かめていない（表 §8）",
       "spec・DS・計画の字の改訂（表 §7）: 統合担当が配送で当てる"
     ],
     "acceptanceChecks": [
       {
         "id": "P4-EEW-AC01",
-        "requirement": "終端の current と寿命と EventID の中の整合（表 §3・§9.1・§9.2、eew.ts・eew-unit.ts・p2-eew-unit.types.ts・view-projector.ts）: (1) 最終報（NextAdvisory）を採ったら、その報の中身の current を terminal true・cancel null で残し、currentUntil は base＋120,000 にする。受けた時に過ぎていれば current を作らず、その EventID の current は前→null（理由 ended）で消える（P4-EEW-D-LATE-FINAL）。別の family の終端の current の報時刻以前の最終報は (4) のとおり current を作らず終端の current を残し、gate が無く印の family の記録と同じ版の最終報の受け直しは (10) のとおり current を作らない。この 2 つと期限の判定が同じ報に当たる時の順は表 §9.1 (m) (2) 取消を採ったとき、その EventID に current が 1 つでもあれば（取消の family に current が無くても）、取消の family の subject に表 §3 の取消の行の形の current を作る（source は取消の報、cancel は {元の報の発表時刻の字, 取消の電文の字}、予測と区域と M・深さ・震央・場所は空か null、P4-EEW-D-CANCEL-CONTENT）。eventId・warningClass・震源名・仮定震源と元の報の発表時刻は、取消を採る前の勝ち手（終端の current、無ければ報時刻の新しい方・同じなら VXSE43）から写し、勝ち手が取消ならその cancel の欄から写す（表 §9.1 (e)）。currentUntil は取消の base＋600,000 で、受けた時に過ぎていれば作らない（P4-EEW-D-LATE-CANCEL=A、作者の裁定 2026-12-07 14:38） (3) その EventID に current が無い取消は current を作らない（再起動の後は 07:06 の問い 9 の A。current が期限で全部消えた後は P4-EEW-D-CANCEL-AFTER-EXPIRY=A。まだ受けていない EventID は出ていたカードが無い） (4) 終端の報（最終報・取消）を採ったら、同じ EventID の別の family の current を消す（理由は取消なら cancelled、最終報なら ended）。取消でも最終報でもない報を採ったら、同じ EventID の別の family の終端の current を消す（理由 replaced）。消した subject の gate と印は残し、gate の currentUntil を null にする。これで終端の current は EventID に多くて 1 つで、ほかの current と並ばない。1 つの受理の中では、作る差分を (c)(d) の消す差分より前に出す（eew.ts の changed を呼ぶ順。wire が閉じた印を差分ごとに畳み込んでも、受理の途中で current が 0 に見えず受理の区切りで当てた時と同じになるため、表 §9.1 (m) の 7・8）。終端の current の報時刻以前の、別の family の通常報・最終報は、採っても（gate・印・通知は今のとおり）current を作らず、終端の current を消さず、終端の current は自身の期限まで残る（P4-EEW-D-OLDER-AFTER-TERMINAL=B。(1) の期限の判定・(10) の受け直しとの順は表 §9.1 (m)）（表 §9.1 (b)〜(d)） (5) 比べ（eew.ts:451 の previous を読む retainedPrediction・predictionChanged・同じ中身の比べ・transition）では、終端の current を前の current に数えない。取消の current がある時の同じ取消の再送と、最終報の current がある時の同じ最終報の再送は、版の比べが same なら duplicate になり（Control/DateTime の読めない再送は held、(10)）、終端の current の後の続報は current の無いときと同じ（07:06 の問い 1 の A）。held の未確認の印の写し（:493）と表示差分の before には終端の current を使う (6) 終端の current の期限では表示差分だけを出し、理由は取消なら cancelled・最終報なら ended。decisions と outcomes は足さない。生きている current は今のとおり expired (7) 通知: 取消には eew.ts:617 の VXSE45 の抑止（eligibleNotice）を当てない（作者 2026-12-07 12:4x「取消には抑止を当てない」、P4-EEW-D-CROSS-FAMILY-SOUND=B。:617 の行の中だけ改め、行の数を変えない）。同じ family の発表時刻を改めた取消でも鳴る（07:06 の問い 2 の A）。ほかの通知の規則は変えない。鳴るのは admitIntents（:738〜:779）が intent を収めた時で、収められない時は今のとおり intent を作らない（表 §9.1 (k)、dot の J5）。本契約の音の保証は、同じ入力の列・同じ配送の証拠・同じ容量・同じ配送の更新の列のもとで U-E が作る intent までで、wire の公開の区切りには依らず、実際に鳴った音・SSE の送る区切り・配送を始めた時刻は含めない（新しい版の取消は同じ EventID の始まっていない intent を置き換える、eew.ts:745〜:747。dot #19 の報告 §3）。intent が音の配送になる境界は、owner-host.ts:397〜:399（unit の state の intents の pending を mirror へ）→ composition-root.ts:1200 の selectDelivery が :1203 で :1052〜:1053 の deliverableIntents を集め、:1239 の selectNotificationAttempt → notification-delivery.ts:79〜:88（sound の試行）→ 試行は予約を経て composition-root.ts:1336 の startReserved の :1352 の runAttempt → :1121 の notificationAdapter.run で、eew.ts・eew-unit.ts は adapter を import しないので、U-E から音へ出る経路は state の intents だけ。T01 はこの run の呼び出しの数を見る (8) view（toEewView）の current・activeCount・subjects に終端の current を入れず、view-projector.ts の eewTally は終端の current の差分で byte を 0 にする（P4-EEW-D-TALLY） (9) EewCurrent に足す欄（cancel）は非保存（current は保存しない、schema p2-eew-unit-v5 のまま）。corpus の effective の読み（oracle.test.ts:149）で、終端の current を gate と同じ式（source の InfoType が取消なら cancelled、ほかは released）で inactive と読む。sequences.json の期待は変えない（O01:5〜:7 の cause・revision は取消の current の source から一致する） (10) 同じ報の受け直し（表 §9.1 (j)、dot の J8 を dot #19 の報告 §3 で 2 つに分けた）: ① gate がある間に、版の比べ（version.ts の compareVersion）が same で中身も同じ再送は duplicate（version.ts:96。current・印・表示差分・音を変えない）。Control/DateTime の読めない電文の再送は比べが undecidable（version.ts:34）で held（:102）になり、decision は unchanged・理由 stale、current の版と音は変わらず、未確認の印を current に写した表示差分を、印が初めて付く再送で 1 件出す（eew.ts:493、表 §9.1 (m) の 2 の例外。ヘルツ r9 の P2）。② gate が無く印の family の記録だけがある時の同じ版の再送は duplicate とは限らず、下のとおり older・stale・採るのどれか（horizon の外の取消を cancelOnly で鳴らし印だけができた後の同じ取消は older でカードなし、取消の音の intent は最初の 1 件だけ）。② の時（再起動・gate の 24 時間の後・cancelOnly の後）は P3-ERC-D-SCOPE=A（p3-eew-restart-correction.json:35 の字は「記録と同じ版の発表・続報・最終報（受け直し）は今どおり採り、current を作り直す」）のまま、同じ版の発表・続報を、horizon（:540）を通る時だけ採って current を作り直す。通らなければ今のとおり stale で拒み、その EventID の今の current・gate・表示差分を変えない（:540〜:543 の拒みは state をそのまま返す。別の family の current があればそのまま残り、無ければ切れのまま。ヘルツ r4 の列で r5 の再レビューの P2 `N43 → 期限 → 23:59 に N45 → 翌 00:00 に 43 の gate が切れる → 同じ N43` では N45 のカードのまま）。同じ版の最終報は current を作らない（P4-EEW-D-REFINAL=B。SCOPE の字の最終報の分は表 §7 の 20 で改める）。同じ EventID に残る別の family の current は表 §9.1 (l) で扱う: 通常の current は報時刻によらず消し（ended）、終端の current は報時刻が送り直しの最終報の報時刻以上（同じ時刻を含む）なら残し（OLDER-AFTER-TERMINAL=B の字）、より古ければ消す（ended。P4-EEW-D-REFINAL-OTHER）。消した subject の gate の currentUntil は (4) と同じく null。音は、その family の記録にその版の種類がある時（通知済み）だけ :676 の照合で鳴らない。初回の配送を通知の上限で拒んだ版（:692 の notified が偽で、:705 が種類を記録しない）は、受け直しで今の通知の規則どおり鳴りうる（:482）。取消の再送は older、時刻の読めない取消の再送は :485 で採り、EventID に current があれば (2) の取消の current を作る（音は、その版の取消が通知済みなら :676 で鳴らない。version.ts の versionKey は読めない時刻を字のまま比べる）。horizon で拒んだ取消の再送で取消の音が出ないのは、初回の取消が通知の記録にある場合だけ（採らない取消は :518〜:519、採った取消は :676）。初回の取消を admitIntents が収めず :521 で拒んだ時は印も記録もできないので、同じ取消の再送が収まれば鳴る（表 §9.1 (j)、T01 の拒否の後の再送の列）。訂正は stale（P3-ERC-D-RULING=A）。取り直し（origin recovery）の報は :420 で採らない。07:06 の問い 9 の A は再起動だけの答えで、発表・続報の受け直しで current を作り直すのは統合担当の決め（P3-ERC-D-SCOPE=A）",
+        "requirement": "終端の current と寿命と EventID の中の整合（表 §3・§9.1・§9.2、eew.ts・eew-unit.ts・p2-eew-unit.types.ts・view-projector.ts）: (1) 最終報（NextAdvisory）を採ったら、その報の中身の current を terminal true・cancel null で残し、currentUntil は base＋120,000 にする。受けた時に過ぎていれば current を作らず、その EventID の current は前→null（理由 ended）で消える（P4-EEW-D-LATE-FINAL）。別の family の終端の current の報時刻以前の最終報は (4) のとおり current を作らず終端の current を残し、gate が無く印の family の記録と同じ版の最終報の受け直しは (10) のとおり current を作らない。この 2 つと期限の判定が同じ報に当たる時の順は表 §9.1 (m) (2) 取消を採ったとき、その EventID に current が 1 つでもあれば（取消の family に current が無くても）、取消の family の subject に表 §3 の取消の行の形の current を作る（source は取消の報、cancel は {元の報の発表時刻の字, 取消の電文の字}、予測と区域と M・深さ・震央・場所は空か null、P4-EEW-D-CANCEL-CONTENT）。eventId・warningClass・震源名・仮定震源と元の報の発表時刻は、取消を採る前の勝ち手（終端の current、無ければ報時刻の新しい方・同じなら VXSE43）から写し、勝ち手が取消ならその cancel の欄から写す（表 §9.1 (e)）。currentUntil は取消の base＋600,000 で、受けた時に過ぎていれば作らない（P4-EEW-D-LATE-CANCEL=A、作者の裁定 2026-12-07 14:38） (3) その EventID に current が無い取消は current を作らない（再起動の後は 07:06 の問い 9 の A。current が期限で全部消えた後は P4-EEW-D-CANCEL-AFTER-EXPIRY=A。まだ受けていない EventID は出ていたカードが無い） (4) 終端の報（最終報・取消）を採ったら、同じ EventID の別の family の current を消す（理由は取消なら cancelled、最終報なら ended。最終報の分は P4-EEW-D-MIXED-FINAL=A、作者 2026-12-10 の 5 回目）。取消でも最終報でもない報を採ったら、同じ EventID の別の family の終端の current を消す（理由 replaced）。消した subject の gate と印は残し、gate の currentUntil を null にする。これで終端の current は EventID に多くて 1 つで、ほかの current と並ばない。1 つの受理の中では、作る差分を (c)(d) の消す差分より前に出す（eew.ts の changed を呼ぶ順。wire が閉じた印を差分ごとに畳み込んでも、受理の途中で current が 0 に見えず受理の区切りで当てた時と同じになるため、表 §9.1 (m) の 7・8）。終端の current の報時刻以前の、別の family の通常報・最終報は、採っても（gate・印・通知は今のとおり）current を作らず、終端の current を消さず、終端の current は自身の期限まで残る（P4-EEW-D-OLDER-AFTER-TERMINAL=B。(1) の期限の判定・(10) の受け直しとの順は表 §9.1 (m)）（表 §9.1 (b)〜(d)） (5) 比べ（eew.ts:451 の previous を読む retainedPrediction・predictionChanged・同じ中身の比べ・transition）では、終端の current を前の current に数えない。取消の current がある時の同じ取消の再送と、最終報の current がある時の同じ最終報の再送は、版の比べが same なら duplicate になり（Control/DateTime の読めない再送は held、(10)）、終端の current の後の続報は current の無いときと同じ（07:06 の問い 1 の A）。held の未確認の印の写し（:493）と表示差分の before には終端の current を使う (6) 終端の current の期限では表示差分だけを出し、理由は取消なら cancelled・最終報なら ended。decisions と outcomes は足さない。生きている current は今のとおり expired (7) 通知: 取消には eew.ts:617 の VXSE45 の抑止（eligibleNotice）を当てない（作者 2026-12-07 12:4x「取消には抑止を当てない」、P4-EEW-D-CROSS-FAMILY-SOUND=B。:617 の行の中だけ改め、行の数を変えない）。同じ family の発表時刻を改めた取消でも鳴る（07:06 の問い 2 の A）。ほかの通知の規則は変えない。鳴るのは admitIntents（:738〜:779）が intent を収めた時で、収められない時は今のとおり intent を作らない（表 §9.1 (k)、dot の J5）。本契約の音の保証は、同じ入力の列・同じ配送の証拠・同じ容量・同じ配送の更新の列のもとで U-E が作る intent までで、wire の公開の区切りには依らず、実際に鳴った音・SSE の送る区切り・配送を始めた時刻は含めない（新しい版の取消は同じ EventID の始まっていない intent を置き換える、eew.ts:745〜:747。dot #19 の報告 §3）。intent が音の配送になる境界は、owner-host.ts:397〜:399（unit の state の intents の pending を mirror へ）→ composition-root.ts:1200 の selectDelivery が :1203 で :1052〜:1053 の deliverableIntents を集め、:1239 の selectNotificationAttempt → notification-delivery.ts:79〜:88（sound の試行）→ 試行は予約を経て composition-root.ts:1336 の startReserved の :1352 の runAttempt → :1121 の notificationAdapter.run で、eew.ts・eew-unit.ts は adapter を import しないので、U-E から音へ出る経路は state の intents だけ。T01 はこの run の呼び出しの数を見る (8) view（toEewView）の current・activeCount・subjects に終端の current を入れず、view-projector.ts の eewTally は終端の current の差分で byte を 0 にする（P4-EEW-D-TALLY）。(4) で消した別の family の生きている current は旧の view からも消える（表 §3 の view の注、r16） (9) EewCurrent に足す欄（cancel）は非保存（current は保存しない、schema p2-eew-unit-v5 のまま）。corpus の effective の読み（oracle.test.ts:149）で、終端の current を gate と同じ式（source の InfoType が取消なら cancelled、ほかは released）で inactive と読む。sequences.json の期待は変えない（O01:5〜:7 の cause・revision は取消の current の source から一致する） (10) 同じ報の受け直し（表 §9.1 (j)、dot の J8 を dot #19 の報告 §3 で 2 つに分けた）: ① gate がある間に、版の比べ（version.ts の compareVersion）が same で中身も同じ再送は duplicate（version.ts:96。current・印・表示差分・音を変えない）。Control/DateTime の読めない電文の再送は比べが undecidable（version.ts:34）で held（:102）になり、decision は unchanged・理由 stale、current の版と音は変わらず、未確認の印を current に写した表示差分を、印が初めて付く再送で 1 件出す（eew.ts:493、表 §9.1 (m) の 2 の例外。ヘルツ r9 の P2）。② gate が無く印の family の記録だけがある時の同じ版の再送は duplicate とは限らず、下のとおり older・stale・採るのどれか（horizon の外の取消を cancelOnly で鳴らし印だけができた後の同じ取消は older でカードなし、取消の音の intent は最初の 1 件だけ）。② の時（再起動・gate の 24 時間の後・cancelOnly の後）は P3-ERC-D-SCOPE=A（p3-eew-restart-correction.json:35 の字は「記録と同じ版の発表・続報・最終報（受け直し）は今どおり採り、current を作り直す」）のまま、同じ版の発表・続報を、horizon（:540）を通る時だけ採って current を作り直す。通らなければ今のとおり stale で拒み、その EventID の今の current・gate・表示差分を変えない（:540〜:543 の拒みは state をそのまま返す。別の family の current があればそのまま残り、無ければ切れのまま。ヘルツ r4 の列で r5 の再レビューの P2 `N43 → 期限 → 23:59 に N45 → 翌 00:00 に 43 の gate が切れる → 同じ N43` では N45 のカードのまま）。同じ版の最終報は current を作らない（P4-EEW-D-REFINAL=B。SCOPE の字の最終報の分は表 §7 の 20 で改める）。同じ EventID に残る別の family の current は表 §9.1 (l) で扱う: 通常の current は報時刻によらず消し（ended）、終端の current は報時刻が送り直しの最終報の報時刻以上（同じ時刻を含む）なら残し（OLDER-AFTER-TERMINAL=B の字）、より古ければ消す（ended。P4-EEW-D-REFINAL-OTHER）。消した subject の gate の currentUntil は (4) と同じく null。音は、その family の記録にその版の種類がある時（通知済み）だけ :676 の照合で鳴らない。初回の配送を通知の上限で拒んだ版（:692 の notified が偽で、:705 が種類を記録しない）は、受け直しで今の通知の規則どおり鳴りうる（:482）。取消の再送は older、時刻の読めない取消の再送は :485 で採り、EventID に current があれば (2) の取消の current を作る（音は、その版の取消が通知済みなら :676 で鳴らない。version.ts の versionKey は読めない時刻を字のまま比べる）。horizon で拒んだ取消の再送で取消の音が出ないのは、初回の取消が通知の記録にある場合だけ（採らない取消は :518〜:519、採った取消は :676）。初回の取消を admitIntents が収めず :521 で拒んだ時は印も記録もできないので、同じ取消の再送が収まれば鳴る（表 §9.1 (j)、T01 の拒否の後の再送の列）。訂正は stale（P3-ERC-D-RULING=A）。取り直し（origin recovery）の報は :420 で採らない。07:06 の問い 9 の A は再起動だけの答えで、発表・続報の受け直しで current を作り直すのは統合担当の決め（P3-ERC-D-SCOPE=A）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:205 «c919462e0e918573»",
           "docs/specs/reconstruction-display-design.md:206 «62dc2b8c864ec13d»",
@@ -943,18 +973,18 @@
           "reconstruction/src/view-projector/view-projector.ts:186 «e47f89dc4a97fef3»",
           "reconstruction/test/final-gate/oracle.test.ts:149 «a2c82f4934f3e9e0»",
           "reconstruction/contracts/p3-eew-restart-correction.json:35 «b2688be4e834573f»",
-          "reconstruction/contracts/p4-eew-display-tables.md:99 «bbc0f14bf0a012f4»",
-          "reconstruction/contracts/p4-eew-display-tables.md:103 «7f87d73826454100»",
-          "reconstruction/contracts/p4-eew-display-tables.md:77 «18d85eb4c1d52259»",
-          "reconstruction/contracts/p4-eew-display-tables.md:78 «a733012417074de8»",
-          "reconstruction/contracts/p4-eew-display-tables.md:80 «b4502423a77371e2»",
-          "reconstruction/contracts/p4-eew-display-tables.md:270 «273ead33aa5adb05»",
-          "reconstruction/contracts/p4-eew-display-tables.md:271 «bfc57117b6f369ed»",
-          "reconstruction/contracts/p4-eew-display-tables.md:272 «1936512d708971bb»",
-          "reconstruction/contracts/p4-eew-display-tables.md:273 «eb4d654378bf6946»",
-          "reconstruction/contracts/p4-eew-display-tables.md:274 «61e5fee25fc3e991»",
-          "reconstruction/contracts/p4-eew-display-tables.md:278 «edca6f84a0e86202»",
-          "reconstruction/contracts/p4-eew-display-tables.md:279 «dd622ba28d4fa019»"
+          "reconstruction/contracts/p4-eew-display-tables.md:102 «bbc0f14bf0a012f4»",
+          "reconstruction/contracts/p4-eew-display-tables.md:106 «7f87d73826454100»",
+          "reconstruction/contracts/p4-eew-display-tables.md:80 «18d85eb4c1d52259»",
+          "reconstruction/contracts/p4-eew-display-tables.md:81 «a733012417074de8»",
+          "reconstruction/contracts/p4-eew-display-tables.md:83 «b4502423a77371e2»",
+          "reconstruction/contracts/p4-eew-display-tables.md:302 «273ead33aa5adb05»",
+          "reconstruction/contracts/p4-eew-display-tables.md:303 «bfc57117b6f369ed»",
+          "reconstruction/contracts/p4-eew-display-tables.md:304 «1936512d708971bb»",
+          "reconstruction/contracts/p4-eew-display-tables.md:305 «eb4d654378bf6946»",
+          "reconstruction/contracts/p4-eew-display-tables.md:306 «61e5fee25fc3e991»",
+          "reconstruction/contracts/p4-eew-display-tables.md:310 «edca6f84a0e86202»",
+          "reconstruction/contracts/p4-eew-display-tables.md:311 «dd622ba28d4fa019»"
         ]
       },
       {
@@ -965,13 +995,13 @@
           "reconstruction/src/domains/eew/eew.ts:539 «b07146dba76c58e4»",
           "reconstruction/src/domains/eew/eew.ts:540 «533bdccc801402bd»",
           "reconstruction/contracts/p3-clock-check.json:66 «a9b67eeadaa6e427»",
-          "reconstruction/contracts/p4-eew-display-tables.md:89 «9f7338c074110da6»",
-          "reconstruction/contracts/p4-eew-display-tables.md:93 «bcd7bd2de16e0ecd»"
+          "reconstruction/contracts/p4-eew-display-tables.md:92 «9f7338c074110da6»",
+          "reconstruction/contracts/p4-eew-display-tables.md:96 «bcd7bd2de16e0ecd»"
         ]
       },
       {
         "id": "P4-EEW-AC03",
-        "requirement": "wire の取消・最終報のカードと U-Q との突き合わせと消えたカードの一覧（display-wire.ts・p4-display-wire.types.ts、表 §4.3・§9.1）: (1) EewCardHeader に cancel（null か {at: 取消の報の時刻の字〔current の source〕, text: 取消の電文の字〔cancelText 192 byte、cut の印つき、P4-EEW-D-CANCEL-TEXT〕, form: one | small}）を足す。final は terminal で cancel が null のときだけ真。取消のカードは reportTime を元の報の発表時刻（current の cancel の欄）にし、rows・mini・top を空で、max・lg は取消の current の空の値から、mag・depth・epi・place は null で送る。仮定震源要素の報（assumed が真）のカードの epi は、最終報のカードを含めて、mag・depth と同じく null で送る（取消のカードは上のとおり null。P4-EEW-D-ASSUMED-EPI=A、display-wire.ts:200 の行の中。:198 のコメントも「仮定震源の報では M・深さ・epi を null で送る」にそろえる） (2) カードの報（勝ち手）は、その EventID に終端の current があればそれ、無ければ今の cardEntry（報時刻の新しい方、同じなら VXSE43）（表 §9.1 (a)）。取消の current は EventID の唯一の current なので（AC01 (4)）、取消のカードの EventID はどの subject も合成に入らない。form は初めて取消になった時の形で、取消でない報で戻るかカードが消えるまで変えない（spec:903） (3) 最終報のカードの 2 分の間は、その報の区域を今のとおり合成に入れる（07:06 の問い 3 の A） (4) 閉じた印（表 §9.1 (g)、dot の J4）: wire は（運用区分・EventID）ごとに閉じた印を持つ。勝ち手が最終報か取消で（取消は P4-EEW-D-CANCEL-UQ=A）、同じ運用区分・EventID の U-Q の記録の source の family に VXSE51・52・53 があれば立てる（VXSE61 は数えない。U-Q の記録が先にあれば、最終報・取消を採った公開で立てる。その EventID の最初の EEW が最終報の時も同じで、カードに出さず一覧にも載せない。表 §9.2 の無し×最終報）。U-E の差分が空で U-Q の差分だけの公開でも、その EventID を引き直す（今の :219 の早期の return を越える）。印のある EventID はカード・待ち・合成・件数から外す。印は、1 回の公開の U-E と U-Q の差分を wire が受けた列の並び（:816 の source.displayChanges を 2 つの unit に絞り順を保つ。今の display-wire.ts:697〜:700 の changesOf は同じ subject の差分をまとめ unit ごとに分けるので、changesOf は U-T・U-Q も使い allowedPaths の外なので変えず、:816 の呼び出しでまとめる前の列も渡す）で 1 つずつ見て畳み込む: その EventID の current が無ければ外し、終端の current があれば前の印か、その差分の時点の U-Q の記録（前の公開までの索引に、この公開のそれより前の U-Q の差分を当てた物）の source で立て、生きている current だけなら外す。U-Q の差分でも同じ式。閉じた印は公開の末尾の U-Q の記録で決め直さない（表 §9.1 (g)・(m) の 8・9、P4-EEW-D-CLOSED-FOLD、dot #19 の反例 A・B）。これで印は、勝ち手が終端から終端に替わっても（同じ family の新しい版、別の family の最終報・取消）引き継ぎ、U-Q の source が後で無くなっても外れず、勝ち手が取消でも最終報でもない報になった所と current が全部無くなった所では、1 回の公開の途中でも外れる（owner は受信の直前に U-E の期限を回収するので〔owner-runtime.ts:483〜:484〕、期限と次の報が同じ公開に入る）。U-E の差分を出さない入力（OLDER-AFTER-TERMINAL の B で current を作らない報・duplicate・older・拒んだ報）は印を変えない。current が全部無くなった後の新しい終端は、その時の U-Q の記録で決める（P4-EEW-D-CLOSED-SPAN=A）。勝ち手が取消でも最終報でもない報のカード（生きている通常報のカード）は U-Q の記録で閉じない（07:06 の問い 4 の A）。閉じた EventID が通常報で戻るときは、新しいカードとして AC04・AC05 の規則で出る (5) 最終報のカードを出さないとき、地図の震度分布を消す合図を作らない（07:06 の問い 5 の A） (6) U-Q の記録の引き方は、受けた差分の EventID ごとに 1 回で、全件×全件の走査をしない (7) 消えたカードの一覧の U-E の分は、EventID のカードごとに作る（P4-EEW-D-REMOVAL-CARD、表 §9.1 (i)、dot の J7）: 前の公開でカードに出ていた EventID が、この公開の後に出ていないときと、待ちの EventID か 7 件目で外した EventID（閉じていない）が、この公開で U-Q で閉じたか current が全部無くなったときだけ 1 件（U-Q で閉じた時は U-E の差分の無い公開でも載せ、その鍵は後の期限で載せない。今の projectRemovals〔:939〜:940〕は shown・waiting を見ないので、出ていない鍵も消える時に 1 回載る。統合担当の決め）。理由は、current が残り閉じた印が立ったなら ended、current が残らないなら鍵の最後の current が消える差分の理由（その差分で消えた current の subject を ref にする。同じ公開に勝ち手だった current を消す差分が 2 つ以上あっても 1 つに決まる、表 §9.1 (i)。current が残り閉じた印で載せる時は、閉じた時点の U-E の勝ち手の subjectを ref にする）（expired は updatedAt つき）。同じ公開で閉じた印と期限が重なったら current が残らない側の理由。7 件目で外した時・待ちに回した時、通常から終端への入れ替え、(c)(d) で消す別の family の差分は載せない。ref は、current が残らない時は理由に使った差分で消えた subject、current が残り閉じた印で載せる時は、閉じた時点の U-E の勝ち手の subject（U-E の消える差分が無いため。ヘルツ r10 の P2）の、今の sha256([unit, operation, subject])。再起動の公開は今のとおり載せない（:937） (8) 1 回の公開の決め方（表 §9.1 (h)）: 1 回の公開の U-E の差分を全部当ててから、U-E か U-Q の差分のあった EventID ごとに 1 回、勝ち手・段と札と待ちを決める（閉じた印は (4) の畳み込みの値）。公開の後に current が残り、公開の末尾で閉じていない EventID は、段・札・待ちの位置を保つ（同じ受理の消す差分と作る差分で、今の :229〜:239 のように鍵を外して振り直さない）。期限と次の報で current が途中で 0 になった時も段・札は保つ（閉じた印は (4) のとおり途中で外れる）。公開の前に閉じていて末尾で閉じていない EventID は新しいカードとして AC04・AC05 の規則で出る。公開の区切りによらないのは、同じ入力の列（順と配送の証拠を含む）での閉じた印と勝ち手（出ているカードの報）と、公開の後に表示の対象になる EventID の集合（勝ち手があり閉じていない EventID。6 枚に出るか待ちか 7 件目で外したかは問わない）だけ（dot #19 の J11 を絞った形）。段・札・待ち・待ちからの補充の順・消えたカードの一覧は各公開の規則（表 §4.2・§9.1 (h)(i)）で決まり、まとめた公開と分けた公開で違ってよい（dot #19 の報告 §2 の表の差は仕様どおり）。鍵どうしの順（表 §4.2、統合担当の決め、今の projectEew の順のまま）: 公開の差分の列の順に、新しい鍵はその鍵の最初の差分の所で R1 と 7 件目の規則を当て（今の :244〜:256）、公開の後に current が残らない鍵と閉じる鍵はその鍵の最後の差分の所で R2・R3 を当てる（今の :229〜:239 は最後の subject が消える差分で鍵を外す）。待ちからの補充は全部の鍵を当てた後に 1 回、待ちの順で R1 を当てる（今の :258）",
+        "requirement": "wire の取消・最終報のカードと U-Q との突き合わせと消えたカードの一覧（display-wire.ts・p4-display-wire.types.ts、表 §4.3・§9.1）: (1) EewCardHeader に cancel（null か {at: 取消の報の時刻の字〔current の source〕, text: 取消の電文の字〔cancelText 192 byte、cut の印つき、P4-EEW-D-CANCEL-TEXT〕, form: one | small}）を足す。final は terminal で cancel が null のときだけ真。取消のカードは reportTime を元の報の発表時刻（current の cancel の欄）にし、rows・mini・top を空で、max・lg は取消の current の空の値から、mag・depth・epi・place は null で送る。仮定震源要素の報（assumed が真）のカードの epi は、最終報のカードを含めて、mag・depth と同じく null で送る（取消のカードは上のとおり null。P4-EEW-D-ASSUMED-EPI=A、display-wire.ts:200 の行の中。:198 のコメントも「仮定震源の報では M・深さ・epi を null で送る」にそろえる） (2) カードの報（勝ち手）は、その EventID に終端の current があればそれ、無ければ今の cardEntry（報時刻の新しい方、同じなら VXSE43）（表 §9.1 (a)）。取消の current は EventID の唯一の current なので（AC01 (4)）、取消のカードの EventID はどの subject も合成に入らない。form は初めて取消になった時の形で、取消でない報で戻るかカードが消えるまで変えない（spec:903）。「初めて取消になった時」は、取消になった差分を含む公開の末尾で、出ているカードの数（R4）で決める（待ちの間に取消になった鍵も同じ。r16、統合担当の決め、表 §4.3） (3) 最終報のカードの 2 分の間は、その報の区域を今のとおり合成に入れる（07:06 の問い 3 の A） (4) 閉じた印（表 §9.1 (g)、dot の J4）: wire は（運用区分・EventID）ごとに閉じた印を持つ。勝ち手が最終報か取消で（取消は P4-EEW-D-CANCEL-UQ=A）、同じ運用区分・EventID の U-Q の記録の source の family に VXSE51・52・53 があれば立てる（VXSE61 は数えない。U-Q の記録が先にあれば、最終報・取消を採った公開で立てる。その EventID の最初の EEW が最終報の時も同じで、カードに出さず一覧にも載せない。表 §9.2 の無し×最終報）。U-E の差分が空で U-Q の差分だけの公開でも、その EventID を引き直す（今の :219 の早期の return を越える）。印のある EventID はカード・待ち・合成・件数から外す。印は、1 回の公開の U-E と U-Q の差分を wire が受けた列の並び（:816 の source.displayChanges を 2 つの unit に絞り順を保つ。今の display-wire.ts:697〜:700 の changesOf は同じ subject の差分をまとめ unit ごとに分けるので、changesOf は U-T・U-Q も使い allowedPaths の外なので変えず、:816 の呼び出しでまとめる前の列も渡す）で 1 つずつ見て畳み込む: その EventID の current が無ければ外し、終端の current があれば前の印か、その差分の時点の U-Q の記録（前の公開までの索引に、この公開のそれより前の U-Q の差分を当てた物）の source で立て、生きている current だけなら外す。U-Q の差分でも同じ式。閉じた印は公開の末尾の U-Q の記録で決め直さない（表 §9.1 (g)・(m) の 8・9、P4-EEW-D-CLOSED-FOLD、dot #19 の反例 A・B）。これで印は、勝ち手が終端から終端に替わっても（同じ family の新しい版、別の family の最終報・取消）引き継ぎ、U-Q の source が後で無くなっても外れず、勝ち手が取消でも最終報でもない報になった所と current が全部無くなった所では、1 回の公開の途中でも外れる（owner は受信の直前に U-E の期限を回収するので〔owner-runtime.ts:483〜:484〕、期限と次の報が同じ公開に入る）。U-E の差分を出さない入力（OLDER-AFTER-TERMINAL の B で current を作らない報・duplicate・older・拒んだ報）は印を変えない。current が全部無くなった後の新しい終端は、その時の U-Q の記録で決める（P4-EEW-D-CLOSED-SPAN=A）。勝ち手が取消でも最終報でもない報のカード（生きている通常報のカード）は U-Q の記録で閉じない（07:06 の問い 4 の A）。閉じた EventID が通常報で戻るときは、新しいカードとして AC04・AC05 の規則で出る (5) 最終報のカードを出さないとき、地図の震度分布を消す合図を作らない（07:06 の問い 5 の A） (6) U-Q の記録の引き方は、受けた差分の EventID ごとに 1 回で、全件×全件の走査をしない (7) 消えたカードの一覧の U-E の分は、EventID のカードごとに作る（P4-EEW-D-REMOVAL-CARD、表 §9.1 (i)、dot の J7）: 前の公開でカードに出ていた EventID が、この公開の後に出ていないときと、待ちの EventID か 7 件目で外した EventID（閉じていない）が、この公開で U-Q で閉じたか current が全部無くなったときだけ 1 件（U-Q で閉じた時は U-E の差分の無い公開でも載せ、その鍵は後の期限で載せない。今の projectRemovals〔:939〜:940〕は shown・waiting を見ないので、出ていない鍵も消える時に 1 回載る。統合担当の決め）。理由は、current が残り閉じた印が立ったなら ended、current が残らないなら鍵の最後の current が消える差分の理由（その差分で消えた current の subject を ref にする。同じ公開に勝ち手だった current を消す差分が 2 つ以上あっても 1 つに決まる、表 §9.1 (i)。current が残り閉じた印で載せる時は、閉じた時点の U-E の勝ち手の subjectを ref にする）（expired は updatedAt つき）。同じ公開で閉じた印と期限が重なったら current が残らない側の理由。7 件目で外した時・待ちに回した時、通常から終端への入れ替え、(c)(d) で消す別の family の差分は載せない。ref は、current が残らない時は理由に使った差分で消えた subject、current が残り閉じた印で載せる時は、閉じた時点の U-E の勝ち手の subject（U-E の消える差分が無いため。ヘルツ r10 の P2）の、今の sha256([unit, operation, subject])。再起動の公開は今のとおり載せない（:937） (8) 1 回の公開の決め方（表 §9.1 (h)）: 1 回の公開の U-E の差分を全部当ててから、U-E か U-Q の差分のあった EventID ごとに 1 回、勝ち手・段と札と待ちを決める（閉じた印は (4) の畳み込みの値）。公開の後に current が残り、公開の末尾で閉じていない EventID は、段・札・待ちの位置を保つ（同じ受理の消す差分と作る差分で、今の :229〜:239 のように鍵を外して振り直さない）。期限と次の報で current が途中で 0 になった時も段・札は保つ（閉じた印は (4) のとおり途中で外れる）。公開の前に閉じていて末尾で閉じていない EventID は新しいカードとして AC04・AC05 の規則で出る。公開の区切りによらないのは、同じ入力の列（順と配送の証拠を含む）での閉じた印と勝ち手（出ているカードの報）と、公開の後に表示の対象になる EventID の集合（勝ち手があり閉じていない EventID。6 枚に出るか待ちか 7 件目で外したかは問わない）だけ（dot #19 の J11 を絞った形）。段・札・待ち・待ちからの補充の順・消えたカードの一覧は各公開の規則（表 §4.2・§9.1 (h)(i)）で決まり、まとめた公開と分けた公開で違ってよい（dot #19 の報告 §2 の表の差は仕様どおり）。鍵どうしの順（表 §4.2、統合担当の決め、今の projectEew の順のまま）: 公開の差分の列の順に、新しい鍵はその鍵の最初の差分の所で R1 と 7 件目の規則を当て（今の :244〜:256）、公開の後に current が残らない鍵と閉じる鍵はその鍵の最後の差分の所で R2・R3 を当てる（今の :229〜:239 は最後の subject が消える差分で鍵を外す）。待ちからの補充は全部の鍵を当てた後に 1 回、待ちの順で R1 を当てる（今の :258）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:205 «c919462e0e918573»",
           "docs/specs/reconstruction-display-design.md:206 «62dc2b8c864ec13d»",
@@ -993,12 +1023,12 @@
           "reconstruction/src/view-projector/display-wire.ts:699 «0c5ba24c8c2220ce»",
           "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
           "reconstruction/src/units/eew/eew-unit.ts:338 «973323028dc564f5»",
-          "reconstruction/contracts/p4-eew-display-tables.md:144 «d05a81d6350c6878»",
-          "reconstruction/contracts/p4-eew-display-tables.md:81 «d84e9fab84a6a163»",
-          "reconstruction/contracts/p4-eew-display-tables.md:269 «f633f753a11b0cc1»",
-          "reconstruction/contracts/p4-eew-display-tables.md:275 «a8eddad3077ef26e»",
-          "reconstruction/contracts/p4-eew-display-tables.md:276 «87900fb8718a96a2»",
-          "reconstruction/contracts/p4-eew-display-tables.md:277 «299bfab0b4125170»"
+          "reconstruction/contracts/p4-eew-display-tables.md:147 «d05a81d6350c6878»",
+          "reconstruction/contracts/p4-eew-display-tables.md:84 «d84e9fab84a6a163»",
+          "reconstruction/contracts/p4-eew-display-tables.md:301 «f633f753a11b0cc1»",
+          "reconstruction/contracts/p4-eew-display-tables.md:307 «a8eddad3077ef26e»",
+          "reconstruction/contracts/p4-eew-display-tables.md:308 «87900fb8718a96a2»",
+          "reconstruction/contracts/p4-eew-display-tables.md:309 «299bfab0b4125170»"
         ]
       },
       {
@@ -1011,15 +1041,15 @@
           "docs/specs/reconstruction-display-design.md:890 «db0fd7495564f914»",
           "docs/specs/reconstruction-display-design.md:948 «285536813b5f4eab»",
           "reconstruction/src/view-projector/display-wire.ts:221 «6077c6f8ccbaa60c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:116 «5cf5a69d78638652»",
-          "reconstruction/contracts/p4-eew-display-tables.md:118 «28f83b8a7222475a»",
-          "reconstruction/contracts/p4-eew-display-tables.md:83 «fdef4ecfb1a1f393»",
-          "reconstruction/contracts/p4-eew-display-tables.md:84 «b4a8ef45cf8bfaee»"
+          "reconstruction/contracts/p4-eew-display-tables.md:119 «5cf5a69d78638652»",
+          "reconstruction/contracts/p4-eew-display-tables.md:121 «28f83b8a7222475a»",
+          "reconstruction/contracts/p4-eew-display-tables.md:86 «fdef4ecfb1a1f393»",
+          "reconstruction/contracts/p4-eew-display-tables.md:87 «b4a8ef45cf8bfaee»"
         ]
       },
       {
         "id": "P4-EEW-AC05",
-        "requirement": "7 件目（表 §4.2）: (1) 6 枚が出ているときに新しい EventID が届いたら、段 0〜5 の順で当てる。訓練・試験の 7 件目は段 0 で何も外さず待ちに入り、段 1・段 2 を当てない（07:06 の問い 8 の C）。通常の 7 件目は、取消のカード（いちばん早く取消になった物）→ 最終報のカード（最終報を早く受けた物、08:00 の問い 2 の A）→ 取消でない訓練・試験のカード（出た順のいちばん古い物）→ 警報の 7 件目なら警報でないいちばん古い通常のカード の順。同じ時刻の取消・最終報は wire が差分を受けた順で先の方。外した後は同じ列で詰め、7 件目は R1 の段に出る（07:06 の問い 6 の B、R5 を先に当てる） (2) 06:29 の決まりで外した通常の報は待ちに回る。待っている通常の報が続報で警報に変わったら、その時に段 4 を当てる（AC03 (8) の待ちの位置の保持より先。同じ公開に新しい警報の鍵も入る時は、警報へ変わった差分の列の位置を並べ方の基準にする、表 §9.1 (h)） (3) 設定した地域に予測がある報の分は常に偽（P4-EEW-D-AREA-HALF） (4) 訓練・試験の 7 件目は合成に入らず、段が空いたら出る (5) 段が空いたら待ちから 1 件ずつ出す。順は通常を訓練・試験より先、通常の中は警報を先・同じなら届いた順（作者 2026-12-06 12:44 の問い 4、spec:892）、外した報の届いた順はその EventID を初めて受けた順（P4-EEW-D-WAIT-ORDER）。出る段は R1（1 回の公開で複数の段が空いた時の順は AC03 (8)） (6) 通常の 7 件目のために外した訓練・試験の報は戻さない (7) omitted は今の式（EventID の数 − カードの数）。U-Q で閉じた EventID は EventID の数に入れない（表 §4.3 の「件数から外す」）。7 件目で外したカードと待ちは、EventID の current が残るので数える (8) 6 枚に数えるのは shown のカード（取消・最終報のカードを含む）で、閉じた EventID は数えない",
+        "requirement": "7 件目（表 §4.2）: (1) 6 枚が出ているときに新しい EventID が届いたら、段 0〜5 の順で当てる。訓練・試験の 7 件目は段 0 で何も外さず待ちに入り、段 1・段 2 を当てない（07:06 の問い 8 の C）。通常の 7 件目は、取消のカード（いちばん早く取消になった物）→ 最終報のカード（最終報を早く受けた物、08:00 の問い 2 の A）→ 取消でない訓練・試験のカード（出た順のいちばん古い物）→ 警報の 7 件目なら警報でないいちばん古い通常のカード の順。「いちばん早く取消になった物」「最終報を早く受けた物」は報時刻でなく、カードを取消（最終報）にした差分そのものを wire が受けた順で数える（鍵の最初の差分の順ではない。同じ公開で X の通常報 → Y の取消 → X の取消なら Y が先。取消のまま続く 2 本目の取消と最終報のまま続く新しい版の最終報は順を進めない。r16、統合担当の決め、表 §4.2）。外した後は同じ列で詰め、7 件目は R1 の段に出る（07:06 の問い 6 の B、R5 を先に当てる） (2) 06:29 の決まりで外した通常の報は待ちに回る。待っている通常の報が続報で警報に変わったら、その時に段 4 を当てる（AC03 (8) の待ちの位置の保持より先。同じ公開に新しい警報の鍵も入る時は、警報へ変わった差分の列の位置を並べ方の基準にする、表 §9.1 (h)） (3) 設定した地域に予測がある報の分は常に偽（P4-EEW-D-AREA-HALF） (4) 訓練・試験の 7 件目は合成に入らず、段が空いたら出る (5) 段が空いたら待ちから 1 件ずつ出す。順は通常を訓練・試験より先、通常の中は警報を先・同じなら届いた順（作者 2026-12-06 12:44 の問い 4、spec:892）、外した報の届いた順はその EventID を初めて受けた順（P4-EEW-D-WAIT-ORDER）。出る段は R1（1 回の公開で複数の段が空いた時の順は AC03 (8)） (6) 通常の 7 件目のために外した訓練・試験の報は戻さない (7) omitted は今の式（EventID の数 − カードの数）。U-Q で閉じた EventID は EventID の数に入れない（表 §4.3 の「件数から外す」）。7 件目で外したカードと待ちは、EventID の current が残るので数える (8) 6 枚に数えるのは shown のカード（取消・最終報のカードを含む）で、閉じた EventID は数えない",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:197 «be1bf981b326cc15»",
           "docs/specs/reconstruction-display-design.md:442 «c6ebd981bb24b182»",
@@ -1030,13 +1060,13 @@
           "reconstruction/src/view-projector/display-wire.ts:252 «5c05183b21bfde98»",
           "reconstruction/src/view-projector/display-wire.ts:283 «43a58559993bd148»",
           "reconstruction/contracts/p4-order-plan.md:259 «74b05ff8cc455741»",
-          "reconstruction/contracts/p4-eew-display-tables.md:130 «39edc5c17e01c134»",
-          "reconstruction/contracts/p4-eew-display-tables.md:131 «21ef7a29791574c1»",
-          "reconstruction/contracts/p4-eew-display-tables.md:142 «83cc136f1c795052»",
-          "reconstruction/contracts/p4-eew-display-tables.md:82 «6764e83d35a94aab»",
-          "reconstruction/contracts/p4-eew-display-tables.md:85 «143809adaf708535»",
-          "reconstruction/contracts/p4-eew-display-tables.md:86 «ce859867c8480057»",
-          "reconstruction/contracts/p4-eew-display-tables.md:87 «8f27fd31df444fab»"
+          "reconstruction/contracts/p4-eew-display-tables.md:133 «39edc5c17e01c134»",
+          "reconstruction/contracts/p4-eew-display-tables.md:134 «21ef7a29791574c1»",
+          "reconstruction/contracts/p4-eew-display-tables.md:145 «83cc136f1c795052»",
+          "reconstruction/contracts/p4-eew-display-tables.md:85 «6764e83d35a94aab»",
+          "reconstruction/contracts/p4-eew-display-tables.md:88 «143809adaf708535»",
+          "reconstruction/contracts/p4-eew-display-tables.md:89 «ce859867c8480057»",
+          "reconstruction/contracts/p4-eew-display-tables.md:90 «8f27fd31df444fab»"
         ]
       },
       {
@@ -1057,8 +1087,8 @@
           "AGENTS.md:24 «c1288cfa5b0d16dc»",
           "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:26 «2c223bbb66635b53»",
-          "reconstruction/contracts/p4-eew-display-tables.md:153 «de5a269480f3863c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:276 «87900fb8718a96a2»"
+          "reconstruction/contracts/p4-eew-display-tables.md:156 «de5a269480f3863c»",
+          "reconstruction/contracts/p4-eew-display-tables.md:308 «87900fb8718a96a2»"
         ]
       }
     ],
@@ -1101,7 +1131,7 @@
         "referenceIds": [
           "P4-EEW-AC05"
         ],
-        "behavior": "S6・S8・S9・S9b と段 2・段 3: 訓練の 7 件目が取消のカードを入れ替えず待つ、外す順（同じ時刻の取消は受けた順）、外した後に詰めて R1 の段に出る（右が通常の取消 A・通常 B・訓練 T なら B・G・T）、06:29 で外した報が空いた札の字で戻る、待っている報が警報に変わると入れ替わる（表 §9.1 (h) の待ちの位置の保持より先。同じ公開に新しい警報の鍵も入る時は、警報へ変わった差分の列の位置を、新しい鍵の最初の差分と同じ並べ方の基準にする。ヘルツ r9 の P2）。予報 A と警報 5 枚で満席、予報 W が待つ時に、1 回の公開へ W の警報への続報と新しい警報 G の最初の報をこの順で入れると、W が段 4 で A を待ちへ回して入り、G は外す予報のカードが無いので待つ。G・W の順で入れると、G が A を待ちへ回して入り、W は待ちのまま（ヘルツ r10 の P2）、待ちから警報を先に出す。1 回の公開で 2 つの鍵が消える列（ヘルツ r4 の P2、AC03 (8)）: 右 A・B・C、左 D・E・F、同じ順位の通常の報 W・V がこの順で待ち、A と D が同じ公開で消える。差分の列は D、A の順にする（ヘルツ r7 の P2。A、D の順では、鍵が消えるたびに待ちから入れる誤った実装も同じ結果になる）。待ちからの補充を全部の鍵の後に 1 回当てると、W が右の 3 段目に札 A、V が左の 3 段目に札 D（D が消えた所で入れる誤った実装では W が左に札 D、V が右に札 A）。札の字は今のコードでも同じ（r8 で今のコードに一時に当てて流し、W が A・V が D になり、消えるたびに入れる形に一時に書き換えると W が D・V が A になるのを確かめた。段は本契約で足す）。AC07 の計数で、満席・待ちあり・1 つの鍵の更新の公開（空いた段の無い公開）の待ちの読みが 0"
+        "behavior": "S6・S8・S9・S9b と段 2・段 3: 訓練の 7 件目が取消のカードを入れ替えず待つ、外す順（取消になった差分を wire が受けた順。同じ公開の X の通常報 → Y の取消 → X の取消で Y が先、r16）、外した後に詰めて R1 の段に出る（右が通常の取消 A・通常 B・訓練 T なら B・G・T）、06:29 で外した報が空いた札の字で戻る、待っている報が警報に変わると入れ替わる（表 §9.1 (h) の待ちの位置の保持より先。同じ公開に新しい警報の鍵も入る時は、警報へ変わった差分の列の位置を、新しい鍵の最初の差分と同じ並べ方の基準にする。ヘルツ r9 の P2）。予報 A と警報 5 枚で満席、予報 W が待つ時に、1 回の公開へ W の警報への続報と新しい警報 G の最初の報をこの順で入れると、W が段 4 で A を待ちへ回して入り、G は外す予報のカードが無いので待つ。G・W の順で入れると、G が A を待ちへ回して入り、W は待ちのまま（ヘルツ r10 の P2）、待ちから警報を先に出す。1 回の公開で 2 つの鍵が消える列（ヘルツ r4 の P2、AC03 (8)）: 右 A・B・C、左 D・E・F、同じ順位の通常の報 W・V がこの順で待ち、A と D が同じ公開で消える。差分の列は D、A の順にする（ヘルツ r7 の P2。A、D の順では、鍵が消えるたびに待ちから入れる誤った実装も同じ結果になる）。待ちからの補充を全部の鍵の後に 1 回当てると、W が右の 3 段目に札 A、V が左の 3 段目に札 D（D が消えた所で入れる誤った実装では W が左に札 D、V が右に札 A）。札の字は今のコードでも同じ（r8 で今のコードに一時に当てて流し、W が A・V が D になり、消えるたびに入れる形に一時に書き換えると W が D・V が A になるのを確かめた。段は本契約で足す）。AC07 の計数で、満席・待ちあり・1 つの鍵の更新の公開（空いた段の無い公開）の待ちの読みが 0"
       },
       {
         "testId": "P4-EEW-T06",
@@ -1125,7 +1155,7 @@
         "referenceIds": [
           "P4-EEW-AC07"
         ],
-        "behavior": "表 §5 の既存の試験の期待の改め（取消のカードが残る形・受理の時点で消えない形、eew-unit.test.ts の :397・:413・:610・:616・:1282 は行の中で終端でない current の期待へ）。各行の理由を成果物に書く"
+        "behavior": "表 §5 の既存の試験の期待の改め（取消のカードが残る形・受理の時点で消えない形、eew-unit.test.ts の :397・:413・:610・:616・:1282 は行の中で終端でない current の期待へ）と、r16 で足した 13 件（eew-unit.test.ts の :1046・:1052・:1066・:1100・:1335〜:1336・:1477〜:1482・:1584・:1593・:1628、shared-runtime.test.ts:1102、telegram-gen.test.ts:140・:188、view-alert-text.test.ts:62・:66、snapshot-sse/corpus.test.ts:75・:160・:168・:179・:182）の行の中の改め。新しい期待は条文から決まる値で、表 §5 の値は見込み。回した値が見込みと違えば値と理由を書く。display-wire-fixture.ts:101 の covering() の改めの後、「空の公開を先に 1 回入れる」回避は外してよい。各行の理由を成果物に書く"
       },
       {
         "testId": "P4-EEW-T09",
@@ -1213,7 +1243,7 @@
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "全 reconstruction 試験（P1-T04 の export の数え、旧の画面と要約の試験が変わらないこと）"
+        "purpose": "全 reconstruction 試験（P1-T04 の export の数え、旧の画面と要約の試験が表 §5 の r16 の行のほかは変わらないこと）"
       },
       {
         "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/eew-unit/ reconstruction/test/display-wire/",
