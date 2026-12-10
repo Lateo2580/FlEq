@@ -1068,7 +1068,7 @@ describe("P4-EEW-T01 acceptance / P4-EEW-AC01 (7): a cancel at full notification
       return { ...desktop, id: `U-E:${subject}:${report}:desktop`, subject, source: { ...desktop.source, subject }, expiresAt: report + 600_000 };
     });
     const withOthers = { ...r.h.unit("U-E"), intents: fillers };
-    expect([withOthers.intents.length, withOthers.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0) <= 131_072]).toEqual([others, true]);
+    expect([withOthers.intents.length, Buffer.byteLength(JSON.stringify(withOthers.intents)) + withOthers.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0) <= 131_072]).toEqual([others, true]);
     await r.seeds.eew(r.h, withOthers, null, r.now);
     const before = r.fake.attempts.length;
     r.set({ wallTimeMs: report + 121_000, monotonicMs: 121_000 });

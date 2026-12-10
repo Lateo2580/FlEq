@@ -2049,10 +2049,13 @@ describe("P4-EEW-T01 acceptance / P4-EEW-AC01: terminal currents (表 §3・§9.
   });
 
   it("(j) の末尾: a cancel refused by the horizon at full capacity rings once the other intents have expired, without a current", () => {
-    const occupied = { ...emptyState(), intents: Array.from({ length: 128 }, (_, index) => pendingIntent(`normal/VXSE43/${String(index).padStart(14, "0")}`, p4At(700))) };
+    // 他の intent は 701 秒で失効する（pendingIntent の TTL 15,000 ms）。拒否は 700 秒、失効は期限の回収で作る。
+    const occupied = { ...emptyState(), intents: Array.from({ length: 128 }, (_, index) => pendingIntent(`normal/VXSE43/${String(index).padStart(14, "0")}`, p4At(686))) };
     const refused = p4Receive(occupied, p4Report("VXSE43", "cancel", 0), 700);
-    expect([refused.state.current, refused.intents, refused.state.intents.length]).toEqual([[], [], 128]);
-    const retried = p4Receive({ ...refused.state, intents: [] }, p4Report("VXSE43", "cancel", 0), 701);
+    expect([refused.state.current, refused.intents, refused.state.intents.length, refused.state.notices]).toEqual([[], [], 128, []]);
+    const quiet = p4Tick(refused.state, 701);
+    expect([quiet.state.intents, quiet.state.notices]).toEqual([[], []]);
+    const retried = p4Receive(quiet.state, p4Report("VXSE43", "cancel", 0), 701);
     expect([retried.state.current, retried.intents.map((item) => item.channel).sort()]).toEqual([[], ["desktop", "sound"]]);
   });
 });

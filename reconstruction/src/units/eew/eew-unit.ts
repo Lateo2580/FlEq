@@ -269,7 +269,7 @@ function currentSubject(current: EewUnitState["current"][number]): SubjectOutcom
   };
 }
 
-function toEewView(stored: EewUnitState): EewUnitView { const state = stored.current.some((item) => item.terminal) ? { ...stored, current: stored.current.filter((item) => !item.terminal) } : stored; // P4-EEW-AC01 (8): 終端の current は view に入れない（旧の画面と要約の件数を今のまま保つ）
+function toEewView(stored: EewUnitState): EewUnitView { const state = stored.current.some((item) => item.terminal) ? { ...stored, current: stored.current.filter((item) => !item.terminal) } : stored; // P4-EEW-AC01 (8): 終端の current は旧の view に出ない（ただし (c) で消す別の family の生きている current は旧の view からも消える）
   const subjects: SubjectOutcome[] = state.current.map(currentSubject);
   return {
     unit: "U-E",
