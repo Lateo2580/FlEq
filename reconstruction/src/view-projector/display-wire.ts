@@ -263,15 +263,17 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     const key = eewKeyOf(change.subject);
     let touch = touched.get(key);
     if (touch == null) {
-      // 公開の前に閉じていた鍵は、戻ったなら新しいカード（表 §9.1 (g)(h)）。届いた順はこの公開のその鍵の最初の差分（表 §4.2、r19。番号はここで取り、
-      // 戻ったかは末尾で見る）。閉じる前の勝ち手と終端の順は始まりに使わない（警報で戻れば段 4、終端の順は戻ってから数える、r20）。
+      // 公開の前に閉じていた鍵は、戻ったなら新しいカード（表 §9.1 (g)(h)）。閉じる前の勝ち手と終端の順は始まりに使わない（警報で戻れば段 4、終端の順は戻ってから数える、r20）。
       // 段 4 の始まりは、閉じていた鍵も current の無かった新しい鍵も警報でない扱い（r20）。
       const wasClosed = state.closed.has(key), ended = wasClosed ? undefined : state.ended.get(key);
-      touch = { first: index, last: index, back: wasClosed ? ++state.seq : -1, arrival: -1, warnAt: -1, startWarn: !wasClosed && winnerWarns(key) === true, startEnded: ended, ended,
+      touch = { first: index, last: index, back: -1, arrival: -1, warnAt: -1, startWarn: !wasClosed && winnerWarns(key) === true, startEnded: ended, ended,
         wasEvent: (state.events.get(key)?.size ?? 0) !== 0, wasClosed, lost: null };
       touched.set(key, touch);
     }
     touch.last = index;
+    // 戻った鍵の届いた順は、閉じている鍵の次の差分（公開の前に閉じていた鍵はこの公開の最初の差分、表 §4.2、r19。途中で閉じた鍵は閉じた後の差分、r20）。
+    // 番号はここで取り、戻ったかは末尾で見る。
+    if (touch.back < 0 && state.closed.has(key)) touch.back = ++state.seq;
     const subjects = subjectsOf(key);
     // 閉じている間の勝ち手は警報でない扱い（段 4 の位置、r20）。
     const warned = winnerWarns(key) === true && !state.closed.has(key);
@@ -295,8 +297,8 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     if (!warned && winnerWarns(key) === true && !state.closed.has(key)) touch.warnAt = index;
     // 取消・最終報になった順（7 件目で外す順、表 §4.2 の段 1・段 2）: カードを取消（最終報）にした差分そのものの順で数え、同じ種類のまま続く報は進めない。
     // current が全部無くなった差分では消さない（終端 → null → 同じ種類の終端は最初の終端で数える、r19）。取消でない報が勝ち手になった時と閉じている間は持たない（r20）。
-    // 公開の途中で閉じた鍵も、戻った後の終端で数え、公開の始まりの順を引き継がない（作者 2026-12-10 15:25〜15:26、r20）。
-    if (state.closed.has(key)) touch.startEnded = touch.ended = undefined;
+    // 公開の途中で閉じた鍵も、戻った後の終端で数え、公開の始まりの順と勝ち手の種類を引き継がない（作者 2026-12-10 15:25〜15:26、r20）。
+    if (state.closed.has(key)) { touch.startEnded = touch.ended = undefined; touch.startWarn = false; }
     else if (terminal == null && subjects.some((subject) => kindOf(subject) != null)) touch.ended = undefined;
     else if (terminal != null) { const cancel = kindOf(terminal) === "cancel"; if (touch.ended?.cancel !== cancel) touch.ended = { cancel, seq: ++state.seq }; }
   });

@@ -1175,6 +1175,29 @@ describe("P4-EEW-T05・T03 acceptance / P4-EEW-AC05・AC03: r20 の閉じた後�
     expect(seen).toEqual(splits.map((split) => [split, ["01", "03", "04", "05", "06", "07"]]));
   });
 
+  // 同じ向きを待ちの届いた順と段 4 の始まりにも当てる: 公開の途中で閉じて戻った待ちの X は戻った時に届いた鍵、警報でない鍵として数え、区切り方によらない。
+  it("r20: a waiting X closed by U-Q and back as a warning in the middle of a publish waits after Z, and is promoted over the forecast 01, in all four ways of splitting", async () => {
+    const steps: Readonly<Record<number, (screen: EewScreen) => readonly RuntimeDisplayChange[]>> = {
+      220: (screen) => screen.eew(finalOf(7, 220, { serial: 2 })), 225: (screen) => screen.quake(eewId(7), 225), 230: (screen) => screen.eew(live(7, 230, { serial: 3 })),
+    };
+    const splits = [[[220, 225, 230]], [[220, 225], [230]], [[220], [225, 230]], [[220], [225], [230]]];
+    const ids = (result: Shown) => [cardsOf(result).map((card) => card[0]).sort(), [...result.state.eew!.waiting.keys()].map((key) => key.slice(-2)).sort()];
+    const seen: unknown[] = [];
+    for (const promoted of [false, true]) for (const split of splits) {
+      const screen = watched(await eewScreen());
+      for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+      await screen.publish(screen.eew(live(7, 200)));
+      // 待ちの順は後から Z（08）が待つ列、段 4 は表示中の 01 が新しい予報で警報でなくなる列（警報の X は待ったまま）。
+      await screen.publish(promoted ? screen.eew(forecastOf(1, 210, { serial: 2 }), "VXSE45") : screen.eew(live(8, 210)));
+      let result: Shown | null = null;
+      for (const group of split) result = await screen.publish(group.flatMap((second) => steps[second](screen)));
+      // 待ちの順は 01 の期限（701 秒）で空いた 1 枠に出る鍵で見る。
+      seen.push([promoted, split, ids(promoted ? result! : await screen.publish(screen.tick(701)))]);
+    }
+    expect(seen).toEqual([false, true].flatMap((promoted) => splits.map((split) => [promoted, split,
+      promoted ? [["02", "03", "04", "05", "06", "07"], ["01"]] : [["02", "03", "04", "05", "06", "08"], ["07"]]])));
+  });
+
   // r20 問い 2: 閉じていた鍵が公開の中で警報になったら段 4 を当てる（表 §4.2、閉じる前の種類によらない）。
   it("r20 問い 2: closed W back as a warning takes the slot freed in the same publish over the new forecast Y, whether W's final was a forecast or a warning", async () => {
     const seen: unknown[] = [];
