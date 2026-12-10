@@ -295,11 +295,14 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     if (!warned && winnerWarns(key) === true && !state.closed.has(key)) touch.warnAt = index;
     // 取消・最終報になった順（7 件目で外す順、表 §4.2 の段 1・段 2）: カードを取消（最終報）にした差分そのものの順で数え、同じ種類のまま続く報は進めない。
     // current が全部無くなった差分では消さない（終端 → null → 同じ種類の終端は最初の終端で数える、r19）。取消でない報が勝ち手になった時と閉じている間は持たない（r20）。
-    if (state.closed.has(key) || (terminal == null && subjects.some((subject) => kindOf(subject) != null))) touch.ended = undefined;
+    // 公開の途中で閉じた鍵も、戻った後の終端で数え、公開の始まりの順を引き継がない（作者 2026-12-10 15:25〜15:26、r20）。
+    if (state.closed.has(key)) touch.startEnded = touch.ended = undefined;
+    else if (terminal == null && subjects.some((subject) => kindOf(subject) != null)) touch.ended = undefined;
     else if (terminal != null) { const cancel = kindOf(terminal) === "cancel"; if (touch.ended?.cancel !== cancel) touch.ended = { cancel, seq: ++state.seq }; }
   });
   // 段 4 の昇格は、公開の始まりの勝ち手が警報でなく（閉じていた鍵・新しい鍵を含む）終わりの勝ち手が警報の鍵だけ（途中で current が無くなっても、勝ち手でない古い警報では動かない）。
-  // 終端の順は、末尾で閉じていない終端の鍵だけが持つ。始まりと終わりで終端の種類が同じなら前の番号（作者の答え、r19）、ほかは列の中の候補（7 件目の placeEew が読むので段の前に決める）。
+  // 終端の順は、末尾で閉じていない終端の鍵だけが持つ。始まりと終わりで終端の種類が同じなら前の番号（作者の答え、r19。公開の前か途中で閉じた鍵は除く、r20）、
+  // ほかは列の中の候補（7 件目の placeEew が読むので段の前に決める）。
   for (const [key, touch] of touched) {
     if (touch.startWarn || winnerWarns(key) !== true) touch.warnAt = -1;
     const terminal = subjectsOf(key).find((subject) => kindOf(subject) === "final" || kindOf(subject) === "cancel");
