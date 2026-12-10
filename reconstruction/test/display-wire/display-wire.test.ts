@@ -1020,3 +1020,42 @@ describe("P4-EEW-T05・T03 acceptance / P4-EEW-AC05・AC03: ヘルツ 01a25d88 �
     expect(cardsOf(again)).toEqual([["01", "A", "cancel-one", "right0"]]);
   });
 });
+
+describe("P4-EEW-T05 acceptance / P4-EEW-AC05: 字の無かった 3 マスの決め", () => {
+  // 予報（VXSE45、最大 3・Kind/Code 00）の最終報。
+  const forecastFinal = (index: number, seconds: number, serial: number) => forecastOf(index, seconds, { serial, body: (body: string) => finalBody(body.replace(
+    "<ForecastInt><From>5-</From><To>5-</To></ForecastInt><ForecastLgInt>", "<ForecastInt><From>3</From><To>3</To></ForecastInt><ForecastLgInt>")) });
+
+  it("a waiting key that comes back after its U-Q close counts as arrived then: Y waiting before it comes out first", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(forecastOf(index, 100 + index), "VXSE45"));
+    await screen.publish(screen.eew(forecastOf(7, 200), "VXSE45"));
+    await screen.publish(screen.eew(forecastFinal(7, 210, 2), "VXSE45"));
+    await screen.publish(screen.quake(eewId(7), 220));
+    await screen.publish(screen.eew(forecastOf(8, 230), "VXSE45"));
+    await screen.publish(screen.eew(forecastOf(7, 240, { serial: 3 }), "VXSE45"));
+    const freed = await screen.publish(screen.tick(701));
+    expect([cardsOf(freed).map((card) => card[0]), freed.snapshot.current.eew.wire.omitted]).toEqual([["02", "03", "04", "05", "06", "08"], 1]);
+  });
+
+  it("段 2: X's final expiring and its new final in one publish keep X's order, and the seventh takes X before Y", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+    await screen.publish(screen.eew(finalOf(1, 130)));
+    await screen.publish(screen.eew(finalOf(2, 140)));
+    const renewed = screen.eew(finalOf(1, 250, { serial: 2 }));
+    expect(renewed.map((change) => change.after == null ? change.removal : "shown")).toEqual(["ended", "shown"]);
+    await screen.publish(renewed);
+    const seventh = await screen.publish(screen.eew(live(7, 255)));
+    expect(cardsOf(seventh).map((card) => [card[0], card[3]])).toEqual([["02", "right0"], ["03", "right1"], ["04", "left0"], ["05", "left1"], ["06", "left2"], ["07", "right2"]]);
+  });
+
+  it("段 4: forecast → warning → forecast of the waiting W in one publish does not promote W (表 §9.1 (h))", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(forecastOf(index, index), "VXSE45"));
+    await screen.publish(screen.eew(forecastOf(7, 30), "VXSE45"));
+    const flicker = await screen.publish([...screen.eew(live(7, 40, { family: "VXSE45", serial: 2 }), "VXSE45"), ...screen.eew(forecastOf(7, 50, { serial: 3 }), "VXSE45")]);
+    expect([cardsOf(flicker).slice(0, 3).map((card) => [card[0], card[1], card[3]]), cardsOf(flicker).some((card) => card[0] === "07")])
+      .toEqual([[["01", "A", "right0"], ["02", "B", "right1"], ["03", "C", "right2"]], false]);
+  });
+});

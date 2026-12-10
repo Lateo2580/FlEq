@@ -227,7 +227,7 @@ function nextLetter(letters: ReadonlyMap<string, EewCardLetter>, last: number): 
 // 鍵は subject の運用区分と EventID（U-E は `${operation}/${family}/${eventId}`、U-Q の地震は `${operation}/earthquake/${eventId}`）。
 const eewKeyOf = (subject: string): string => { const parts = subject.split("/"); return `${parts[0]}/${parts[2]}`; };
 const QUAKE_CLOSERS = new Set(["VXSE51", "VXSE52", "VXSE53"]);
-type EewTouch = { first: number; last: number; warnAt: number; startWarn: boolean | null; wasEvent: boolean; wasClosed: boolean; wasShown: boolean;
+type EewTouch = { first: number; last: number; warnAt: number; startWarn: boolean | null; startEnded: Readonly<{ cancel: boolean; seq: number }> | undefined; wasEvent: boolean; wasClosed: boolean; wasShown: boolean;
   lost: Readonly<{ subject: string; removal: Extract<RuntimeDisplayChange, { after: null }>["removal"]; before: RuntimeDisplaySubject | null }> | null };
 // 読むのは owner の表示差分だけ（view の object は worker を越えるたびに別の参照になるので、参照で比べない、P4-DW-AC05）。
 // changes は subject ごとにまとめた U-E の差分、sequence は公開の差分の列そのまま（閉じた印の畳み込みと鍵の決めの順、表 §9.1 (m) の 8・9）。
@@ -259,7 +259,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     const key = eewKeyOf(change.subject);
     let touch = touched.get(key);
     if (touch == null) {
-      touch = { first: index, last: index, warnAt: -1, startWarn: winnerWarns(key), wasEvent: (state.events.get(key)?.size ?? 0) !== 0, wasClosed: state.closed.has(key), wasShown: state.letters.has(key), lost: null };
+      touch = { first: index, last: index, warnAt: -1, startWarn: winnerWarns(key), startEnded: state.ended.get(key), wasEvent: (state.events.get(key)?.size ?? 0) !== 0, wasClosed: state.closed.has(key), wasShown: state.letters.has(key), lost: null };
       touched.set(key, touch);
     }
     touch.last = index;
@@ -281,7 +281,8 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     }
     state.costs.folds++;
     const terminal = subjects.find((subject) => kindOf(subject) === "final" || kindOf(subject) === "cancel");
-    if (terminal == null) state.closed.delete(key);
+    // 閉じた鍵が開いた差分で到着番号を振り直す（戻った時に届いた扱い、作者の答え）。
+    if (terminal == null) { if (state.closed.delete(key)) state.arrival.set(key, ++state.seq); }
     else if (!state.closed.has(key) && state.quake.has(key)) state.closed.set(key, terminal);
     // 取消・最終報になった順（7 件目で外す順、表 §4.2 の段 1・段 2）: カードを取消（最終報）にした差分そのものの順で数え、同じ種類のまま続く報は進めない。
     const cancel = terminal == null ? null : kindOf(terminal) === "cancel";
@@ -289,7 +290,11 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     else if (state.ended.get(key)?.cancel !== cancel) state.ended.set(key, { cancel, seq: ++state.seq });
   });
   // 段 4 の昇格は、公開の始まりの勝ち手が予報で終わりの勝ち手が警報の鍵だけ（途中で current が無くなっても、勝ち手でない古い警報では動かない）。
-  for (const [key, touch] of touched) if (touch.startWarn !== false || winnerWarns(key) !== true) touch.warnAt = -1;
+  // 公開の始まりと終わりで終端の種類が同じなら、途中で current が無くなっても段 1・段 2 の番号を保つ（作者の答え）。
+  for (const [key, touch] of touched) {
+    if (touch.startWarn !== false || winnerWarns(key) !== true) touch.warnAt = -1;
+    if (touch.startEnded != null && state.ended.get(key)?.cancel === touch.startEnded.cancel) state.ended.set(key, touch.startEnded);
+  }
   if (touched.size === 0 && projection != null) return state;
   state.costs.keys = touched.size;
   const changed = new Set<string>();
