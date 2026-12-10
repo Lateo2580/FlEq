@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "66441cbf7dda5b5ebb8045a306018e72b7d234af",
-    "sha256": "d431e07a42d43bcc86651a05d5bd7e6b576d1cd328fb4eb8c9f7abfd3e347834",
+    "sha256": "0a92855b1503cc27c76eb9504929a74bbdf527e22d40a225a127640d9a882327",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -58,7 +58,7 @@
       {
         "id": "Q-UW6-REFS",
         "status": "closed",
-        "source": "起草（2026-12-10、worktree ~/dev/fleq-uw6 の 66441cbf の木。reconstruction/contracts と docs を git grep、reconstruction/test を rg）",
+        "source": "起草（2026-12-10、worktree ~/dev/fleq-uw6 の 66441cbf の木で調べ、r2 で 3edae984 の木で git grep し直して (1)〜(5) の結果が同じことを確かめた。reconstruction/contracts と docs を git grep、reconstruction/test を rg）",
         "closed": "(1) 2 つの今の字が木（main 01d7dc7a の上の draft/uw6）にある所は reconstruction/src/terminal/tips-data.ts の :87・:101 だけ（git grep -e \"最寄り階のボタン\" -e \"居住地域に重大な影響が予想される場合に発表され\"。README・docs・reconstruction/test・contracts を含む。本契約の中の字の写しを除く）。旧築の src/tips/waiting-tips.ts:184・:198 は、統合担当が c1d03ad7（:184・:198）と 01d7dc7a（:198 を 12:56〜13:11（date の出力の間）の字へ）で本契約と同じ字に直し、main に載った（どちらも行の中の書き換え） (2) tips-data.ts を行で引く契約と spec の行は :13・:23・:27（p4-user-words-003.json の «»）、:34・:36・:38・:48（p3-cli-repl.json の地の文）、:13（p4-user-words.json:222 の地の文）、:1728（p4-ub-snow-branch-002-tables.md の地の文）、範囲の :13〜:59（p4-user-words-003.json:19 の地の文。003 の起草時に command の 2 分野を指した範囲で、:87・:101 を含まない。今の木では :51 から disaster-prevention の分野）だけ。:87・:101 を引く所は 0 件。今の 2 行の «»（0c14820625e5ee73・333fdb0661b53934）を引く所も 0 件（git grep） (3) 本契約は行を足さず消さないので、tips-data.ts のどの «» もずれない。実装で落ちる «» は本契約の AC01 の :87・:101 の 2 本だけ (4) 旧築の src/tips/waiting-tips.ts を «» で引くのは p3-terminal-output.json の :667（:63）・:668（:104）の 2 本で、旧築の直し（c1d03ad7・01d7dc7a）は行の中の書き換えで、落ちていない（096c9656 の木で check-contract PASS） (5) tips を出すのは端末だけ: TIP_CATEGORIES を読むのは src の tips.ts（createTipShuffler）だけで、それを使うのは output.ts:361 だけ。情報ディスプレイ（src/display）に tip の字は 0 件 (6) 族の索引: p4-user-words.json は P4-USER-WORDS-003・004・005 の名を、それぞれが直した行の近くに書き足している（:365・:429 など）。本契約の 2 行を扱う行は p4-user-words.json に無い（:365 の項の扱いは P4-UW6-D-INDEX=B）",
         "remaining": "AC03 の自身の «» の付け直し"
       },
@@ -87,6 +87,7 @@
       "reconstruction/src/terminal/tips-data.ts",
       "reconstruction/test/terminal/tips.test.ts",
       "reconstruction/test/terminal/layout13.test.ts",
+      "src/tips/waiting-tips.ts（AC03 (7) の照合の node -e が読む。読むだけで変えない）",
       "reconstruction/tsconfig.json",
       "reconstruction/vitest.config.ts"
     ],
@@ -176,7 +177,7 @@
       },
       {
         "id": "P4-UW6-AC03",
-        "requirement": "配送（統合担当、配送の commit で当てる。行を足さない）: (1) 実装の後に落ちる «» は、本契約の AC01 の tips-data.ts:87・:101 の 2 本だけ（他の契約で :87・:101 を引く «» は 0 本、Q-UW6-REFS (2)）。check-contract は契約ごとに最初の assert で catch に移るので、実装の後の FAIL は本契約の 1 行が正しい見え方。ほかの契約が落ちたら止めて報告する (2) 2 本は行の中身が変わるので、reanchor-target.py でなく手で、新しい行の中身の «»（行を trim した sha256 の先頭 16 桁）に替える。行の番号は :87・:101 のまま。AC01 の字どおりに直したなら :87 は «6e8309b6099e64b9»、:101 は «b17b391ee371e2d4» になる（起草の計算。tips-data.ts のほかの行と重ならない）。違ったら実装の字を AC01 と照らす (3) 他の契約の原文は改めない（P4-UW6-D-INDEX=B） (4) meta.sha256 を取り直すのは本契約だけ (5) 旧築の src/tips/waiting-tips.ts:184・:198 は fix/tips-facts の c1d03ad7・01d7dc7a で本契約と同じ字に直した（行の中の書き換えで、p3-terminal-output.json が旧築の :63・:104 を引く «» は落ちない）。旧築の直しは main 01d7dc7a に載り、draft/uw6 はその上に載った。baseOid はこの branch の commit（01d7dc7a を祖先に持つ）に割り当てる。spec cli-terminal-output.md §6.4 の「旧築の src/tips/ の知識の tips をそのまま使う」は、本契約の配送で保たれる（(7) で確かめる） (6) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ） (7) 新築の tips-data.ts:87・:101 と旧築の src/tips/waiting-tips.ts:184・:198 の字が、行を trim して 1 byte も違わないこと（requiredCommands の node -e の 1 本。実装の前の木では 2 組とも DIFF で rc 1、実装の後は 2 組とも same で rc 0）",
+        "requirement": "配送（統合担当、配送の commit で当てる。行を足さない）: (1) 実装の後に落ちる «» は、本契約の AC01 の tips-data.ts:87・:101 の 2 本だけ（他の契約で :87・:101 を引く «» は 0 本、Q-UW6-REFS (2)）。check-contract は契約ごとに最初の assert で catch に移るので、実装の後の FAIL は本契約の 1 行が正しい見え方。ほかの契約が落ちたら止めて報告する (2) 2 本は行の中身が変わるので、reanchor-target.py でなく手で、新しい行の中身の «»（行を trim した sha256 の先頭 16 桁）に替える。行の番号は :87・:101 のまま。AC01 の字どおりに直したなら :87 は «6e8309b6099e64b9»、:101 は «b17b391ee371e2d4» になる（起草の計算。tips-data.ts のほかの行と重ならない）。違ったら実装の字を AC01 と照らす (3) 他の契約の原文は改めない（P4-UW6-D-INDEX=B） (4) meta.sha256 を取り直すのは本契約だけ (5) 旧築の src/tips/waiting-tips.ts:184・:198 は統合担当が c1d03ad7・01d7dc7a で本契約と同じ字に直し、main に載った（行の中の書き換えで、p3-terminal-output.json が旧築の :63・:104 を引く «» は落ちない）。旧築の直しは main 01d7dc7a に載り、draft/uw6 はその上に載った。baseOid はこの branch の commit（01d7dc7a を祖先に持つ）に割り当てる。spec cli-terminal-output.md §6.4 の「旧築の src/tips/ の知識の tips をそのまま使う」は、本契約の配送で保たれる（(7) で確かめる） (6) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ） (7) 新築の tips-data.ts:87・:101 と旧築の src/tips/waiting-tips.ts:184・:198 の字が、行を trim して 1 byte も違わないこと（requiredCommands の node -e の 1 本。実装の前の木では 2 組とも DIFF で rc 1、実装の後は 2 組とも same で rc 0）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-user-words-006.json",
           "src/tips/waiting-tips.ts",
@@ -274,8 +275,8 @@
       "行の数: tips-data.ts は 2304 行のまま、tips.test.ts は末尾に足した分だけ増える。直した後の wc -l と、tips-data.ts の git diff の hunk が :87・:101 の 2 行だけなことを成果物に書く。試験に足すコメントは「なぜ」と根拠の ID だけを日本語で、行番号を書かない",
       "既存の試験の期待は変えない。変える要があれば、変える前に試験名・旧の期待・理由を報告して止める。外への通信はしない",
       "残存として書く: :101 の新しい字は 195 桁で tips の最長になり、56・80・100 桁で 6・5・4 行（今は 4・3・3 行）。56 桁では「…発表されま」「す。」と字の境目で折れ、「す。」が 1 行に残る（今の字も 56 桁で 2 か所折れていた。折り方は変えない。Q-UW6-WIDTH (2)・(3)）",
-      "完了条件: 本契約は新築（reconstruction/）の 2 file だけを変えるので、requiredCommands の reconstruction ゲート（AGENTS.md §ビルド・テストの reconstruction ゲート）と checker を完了条件とし、root の npm run build・npm test は免除する（AGENTS.md §完了条件の「コード実装は npm run build と npm test の成功」は旧築の src を含む root の build・test で、本契約は旧築を触らないため）。旧築（src/）と test/fixtures を変えない",
-      "残存として書く（作者の裁定の字なので直さない）: :101 の「現象の発生やその拡大」の「その」は現象の拡大を指すように読め、気象庁の定義の言い方（危険が及ぶ範囲の拡大）と少しずれる（起草レビュー 1 巡目の Opus の子の P3）"
+      "完了条件: 本契約は新築（reconstruction/）の 2 file だけを変えるので、requiredCommands の reconstruction ゲート（AGENTS.md §ビルド・テストの reconstruction ゲート）と checker を完了条件とし、root の npm run build・npm test は免除する（AGENTS.md §完了条件のコード実装の項が成功を求める npm run build と npm test は、旧築の src を含む root の build・test で、本契約は旧築を触らないため）。旧築（src/）と test/fixtures を変えない",
+      "残存として書く（作者が選んだ案の字なので直さない）: :101 の「現象の発生やその拡大」の「その」は現象の拡大を指すように読め、気象庁の定義の言い方（危険が及ぶ範囲の拡大）と少しずれる（起草レビュー 1 巡目の Opus の子の P3）"
     ],
     "unresolvedQuestions": []
   }
