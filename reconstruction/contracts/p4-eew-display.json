@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "26478ce73a5ba1ab85332246288181120d7c25cf29734d20547bfb5c67dfc5f6",
+    "sha256": "b49b743a54bb95e79802b9e62280b4e2e7b5ef6f0c613195a4b51ecb039db126",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -1171,7 +1171,7 @@
         "referenceIds": [
           "P4-EEW-AC01"
         ],
-        "behavior": "eew-unit.test.ts の末尾に足す。同じ報の受け直し（dot の J8 の列）: `N43 → 保存・復元 → 同じ N43` で current を作り直し intent 0、gate のある間の同じ取消の再送が duplicate で intent 0。Control/DateTime の読めない同じ電文の gate のある再送（ヘルツ r9 の P2）: 1 回目の再送は decision unchanged・理由 stale で、current の版は変わらず、未確認の印を写した表示差分 1 件・intent 0。2 回目の再送は表示差分 0、gate の無い取消の再送が older で intent 0、`F43 → 保存・復元 → 同じ F43`（2 分の内）で current 0（REFINAL=B）・intent 0。未通知の版（ヘルツ r4 の P1）: 他の EventID の通常運用の intent で満杯の時に初めての F45 を採り（intent 0、印の family の記録に report の種類なし）、保存・復元し、他の intent が失効した後に 2 分の内で同じ F45 を受けると、current 0（REFINAL=B）で desktop と sound の intent 2 が出る。残る別の family の current の表（表 §9.1 (l)、P4-EEW-D-REFINAL-OTHER、ヘルツ r7 の P1）: `F43[報時刻 09:00:00、09:00:00 に受ける] → 09:00:10 に保存・復元 → 09:00:20 に Y → 09:00:30 に同じ F43` の Y を 5 通りにする。① 報時刻 08:59:55 の N45 → 45 の current が前→null（ended）で current 0 ② 報時刻 09:00:05 の N45 → ① と同じ ③ 報時刻 08:59:50 の初めての F45 → ① と同じ ④ 報時刻 09:00:20 の初めての F45（ヘルツの列）→ F45 の current が残り表示差分 0 ⑤ 報時刻 09:00:00 の初めての F45 → ④ と同じ。どれも同じ F43 の intent 0（通知済み）。gate の 24 時間の後の同じ N43（horizon の外）は stale で current 0（別の family の current の無い列。ある列は T01 の 5 手）"
+        "behavior": "eew-unit.test.ts の末尾に足す。同じ報の受け直し（dot の J8 の列）: `N43 → 保存・復元 → 同じ N43` で current を作り直し intent 0、gate のある間の同じ取消の再送が duplicate で intent 0。Control/DateTime の読めない同じ電文の gate のある再送（ヘルツ r9 の P2）: 1 回目の再送は decision unchanged・理由 stale で、current の版は変わらず、未確認の印を写した表示差分 1 件・intent 0。2 回目の再送は表示差分 0、gate の無い取消の再送（取消 → 保存・復元〔保存は印だけで gate は無い〕→ 同じ取消。表 §9 の :279 の場面）は版の比べが older（eew.ts:485）で、decision unchanged・reason stale（:495 が duplicate でない採らない版を stale で返す）・current 0・intent 0、`F43 → 保存・復元 → 同じ F43`（2 分の内）で current 0（REFINAL=B）・intent 0。未通知の版（ヘルツ r4 の P1）: 他の EventID の通常運用の intent で満杯の時に初めての F45 を採り（intent 0、印の family の記録に report の種類なし）、保存・復元し、他の intent が失効した後に 2 分の内で同じ F45 を受けると、current 0（REFINAL=B）で desktop と sound の intent 2 が出る。残る別の family の current の表（表 §9.1 (l)、P4-EEW-D-REFINAL-OTHER、ヘルツ r7 の P1）: `F43[報時刻 09:00:00、09:00:00 に受ける] → 09:00:10 に保存・復元 → 09:00:20 に Y → 09:00:30 に同じ F43` の Y を 5 通りにする。① 報時刻 08:59:55 の N45 → 45 の current が前→null（ended）で current 0 ② 報時刻 09:00:05 の N45 → ① と同じ ③ 報時刻 08:59:50 の初めての F45 → ① と同じ ④ 報時刻 09:00:20 の初めての F45（ヘルツの列）→ F45 の current が残り表示差分 0 ⑤ 報時刻 09:00:00 の初めての F45 → ④ と同じ。どれも同じ F43 の intent 0（通知済み）。gate の 24 時間の後の同じ N43（horizon の外）は stale で current 0（別の family の current の無い列。ある列は T01 の 5 手）"
       }
     ],
     "requiredCommands": [

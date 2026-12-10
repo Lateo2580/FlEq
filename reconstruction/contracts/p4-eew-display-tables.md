@@ -445,7 +445,7 @@ A で `sequences.json` の期待が変わらないことを確かめた範囲: `
 | 取消 43 | 切れ（EventID に current が無いのでカードは作らない。再起動の後は 07:06 の問い 9 の A、期限の後は P4-EEW-D-CANCEL-AFTER-EXPIRY の A。horizon の外でも採るのは、取消の family の gate か印の記録があるときだけ、`eew.ts`:541。無ければ cancelOnly） | カードなし | 取消の音（証拠は印の値。復元の後は started の intent の EventID だけ unknown に上がる、`eew-unit.ts`:171〜:173。印の無い取消は unknown） |
 | 取消 45 | 43 と同じ | カードなし | 取消の音 |
 | held | 切れ（gate の未確認の印だけ。current が無いので表示差分なし） | — | 鳴らない |
-| duplicate | 切れ（gate がある間の同じ報。取消の再送は gate が無ければ older） | — | 鳴らない |
+| duplicate | 切れ（gate がある間の同じ報。取消の再送は gate が無ければ版の比べが older で、reason は stale） | — | 鳴らない |
 | 版が古い | 切れ | — | 鳴らない |
 | horizon・容量で拒む | 切れ | — | 取消は cancelOnly で取消の音 |
 | U-Q が来る | 切れ | — | 鳴らない |
