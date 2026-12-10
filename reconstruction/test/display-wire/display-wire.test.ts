@@ -510,8 +510,8 @@ describe("P4-DW-T12 contractBoundary: the U-Q save version", () => {
 
 // ---- P4-EEW-DISPLAY-001: 取消・最終報のカード、段、7 件目、閉じた印、消えたカードの一覧（表 §3・§4・§9） ----
 type Shown = ReturnType<typeof projected>;
-type QuakeFamily = "VXSE51" | "VXSE52" | "VXSE53" | "VXSE61";
-const QUAKE_FILES = { VXSE51: "32-35_01_01_260824_VXSE51", VXSE52: "32-35_01_02_240613_VXSE52", VXSE61: "32-35_03_02_240613_VXSE61" } as const;
+type QuakeFamily = "VXSE51" | "VXSE52" | "VXSE53" | "VXSE61" | "VXSE62";
+const QUAKE_FILES = { VXSE51: "32-35_01_01_260824_VXSE51", VXSE52: "32-35_01_02_240613_VXSE52", VXSE61: "32-35_03_02_240613_VXSE61", VXSE62: "synthetic_phase4a_VXSE62_special" } as const;
 type EewScreen = Readonly<{
   eew: (xml: string, family?: "VXSE43" | "VXSE45") => readonly RuntimeDisplayChange[];
   // 受ける時刻を決めて受ける（eewStep は報時刻＋1 秒で受けるので、遅れた最終報や報時刻より前の受信はこちら）。
@@ -542,7 +542,7 @@ async function eewScreen(): Promise<EewScreen> {
     quake: (eventId, seconds, cancel = false, family = "VXSE53") => {
       // 地震情報の parser はミリ秒付きの時刻を断るので、JST の秒までの字で組む。
       const jst = new Date(Date.parse(at(seconds)) + 9 * 3_600_000).toISOString().replace(".000Z", "+09:00");
-      // VXSE51・VXSE52・VXSE61 は corpus の報の EventID・報時刻・運用区分を替えて使う（取消は VXSE53 だけ）。
+      // VXSE51・VXSE52・VXSE61・VXSE62 は corpus の報の EventID・報時刻・運用区分を替えて使う（取消は VXSE53 だけ）。
       const material = family === "VXSE53" ? decodeXml(vxse53({ eventId, at: jst, serial: cancel ? 2 : 1, infoType: cancel ? "取消" : "発表" }), "VXSE53")
         : decodeFixture(QUAKE_FILES[family], (xml) => xml.replace(/<EventID>[^<]*<\/EventID>/, `<EventID>${eventId}</EventID>`)
           .replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, `<ReportDateTime>${jst}</ReportDateTime>`).replace(/<Status>[^<]*<\/Status>/, "<Status>通常</Status>"));
@@ -1210,5 +1210,28 @@ describe("P4-EEW-T05・T03 acceptance / P4-EEW-AC05・AC03: r20 の閉じた後�
       seen.push([split, cardsOf(result).map((card) => card[0]), result.snapshot.current.eew.wire.omitted]);
     }
     expect(seen).toEqual([false, true].map((split) => [split, ["02", "03", "04", "05", "06", "07"], 1]));
+  });
+});
+
+describe("P4-EEW-T04・T05 acceptance / P4-EEW-AC04・AC05: ヘルツの総合レビュー 01a25ec6", () => {
+  // 鍵の最初の差分は U-Q の差分も数える（表 §4.2 の鍵どうしの順、§9.1 (h)(m) の 8、AC03 (8)）。VXSE62 の subject も運用区分・EventID を持つ。
+  it("P4-EEW-T05: with five warnings and one free slot, X's VXSE62 → a new forecast Y → a new forecast X in one publish puts X sixth and Y waiting", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5]) await screen.publish(screen.eew(live(index, 100 + index)));
+    const changes = [...screen.quake(eewId(6), 200, false, "VXSE62"), ...screen.eew(forecastOf(7, 205), "VXSE45"), ...screen.eew(forecastOf(6, 210), "VXSE45")];
+    expect(changes.map((change) => change.subject.split("/")[1])).toEqual(["VXSE62", "VXSE45", "VXSE45"]);
+    const result = await screen.publish(changes);
+    expect([cardsOf(result).map((card) => card[0]).sort(), [...result.state.eew!.waiting.keys()].map((key) => key.slice(-2)), result.snapshot.current.eew.wire.omitted])
+      .toEqual([["01", "02", "03", "04", "05", "06"], ["07"], 1]);
+  });
+
+  // R5（表 §4.1、AC04 (4)）: 取消のカードは R5 で動かさず、通常のカードは取消でない訓練の前に入る。
+  it("P4-EEW-T04: with the training T and the training C on the right, C cancelled and then a normal N gives N・C・T", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 0, { status: "訓練" })));
+    await screen.publish(screen.eew(live(2, 1, { status: "訓練" })));
+    await screen.publish(screen.eew(cancelOf(2, 10, { status: "訓練" })));
+    const result = await screen.publish(screen.eew(live(3, 20)));
+    expect(cardsOf(result).map((card) => [card[0], card[3]]).sort()).toEqual([["01", "right2"], ["02", "right1"], ["03", "right0"]]);
   });
 });

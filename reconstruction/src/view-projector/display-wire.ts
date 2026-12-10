@@ -257,9 +257,9 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     for (const item of subjectsOf(key).map(liteOf)) if (item != null && outranks(item, best)) best = item;
     return best?.warning ?? null;
   };
-  // (m) の 8: U-E と U-Q の差分を受けた順に 1 つずつ見て、鍵の閉じた印を畳み込む（P4-EEW-D-CLOSED-FOLD）。この時点の entries は公開の前の物。
+  // (m) の 8: U-E と U-Q の差分を受けた順に 1 つずつ見て、鍵の閉じた印を畳み込む（P4-EEW-D-CLOSED-FOLD）。この時点の entries は公開の前の物。U-Q の差分は地震の記録でなくても（VXSE62 も）その鍵の差分に数える（鍵の最初・最後の差分、表 §4.2・§9.1 (h)、AC03 (8)）。閉じる元は地震の記録だけ。
   sequence.forEach((change, index) => {
-    if (change.unit !== "U-E" && (change.unit !== "U-Q" || change.subject.split("/")[1] !== "earthquake")) return;
+    if (change.unit !== "U-E" && change.unit !== "U-Q") return;
     const key = eewKeyOf(change.subject);
     let touch = touched.get(key);
     if (touch == null) {
@@ -283,7 +283,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
       if (after != null && touch.arrival < 0 && !state.arrival.has(key)) touch.arrival = ++state.seq;
       if (after == null && subjects.every((subject) => kindOf(subject) == null))
         touch.lost = { subject: change.subject, removal: change.after == null ? change.removal : "unknown", before: change.before };
-    } else {
+    } else if (change.subject.split("/")[1] === "earthquake") {
       const record = change.after?.unit === "U-Q" ? change.after.current : null;
       if (record != null && "sources" in record && record.sources.some((source) => QUAKE_CLOSERS.has(source.family))) state.quake.add(key); else state.quake.delete(key);
     }
@@ -392,12 +392,12 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
 }
 const isCancelKey = (state: EewProjection, key: string): boolean => cardEntry(state, key)?.header.cancel != null;
 const isTrainingKey = (key: string): boolean => key.split("/")[0] !== "normal";
-// R1・R5（表 §4.1）: 右の列が 3 枚未満なら右、ほかは左の一番下。取消でない通常のカードは右の列の取消でない訓練・試験のカードの前に入る。
+// R1・R5（表 §4.1）: 右の列が 3 枚未満なら右、ほかは左の一番下。取消でない通常のカードは右の列の取消でない訓練・試験のカードの前に入る。取消のカードは段を動かさない（AC04 (4)）ので、取消でないカードの並びに入れて、取消のカードの無い段へ上から順に置く。
 function showEew(state: EewProjection, key: string): void {
   const column = state.right.length < 3 ? state.right : state.left;
-  const at = column === state.right && !isTrainingKey(key) && !isCancelKey(state, key)
-    ? column.findIndex((item) => isTrainingKey(item) && !isCancelKey(state, item)) : -1;
-  column.splice(at < 0 ? column.length : at, 0, key);
+  const normal = column === state.right && !isTrainingKey(key) && !isCancelKey(state, key), moving = normal ? column.filter((item) => !isCancelKey(state, item)) : [], at = moving.findIndex(isTrainingKey);
+  moving.splice(at < 0 ? moving.length : at, 0, key);
+  if (normal) column.splice(0, column.length, ...Array.from({ length: column.length + 1 }, (_, row) => row < column.length && isCancelKey(state, column[row]) ? column[row] : moving.shift()!)); else column.push(key);
   state.last = nextLetter(state.letters, state.last);
   state.letters.set(key, LETTERS[state.last]);
   state.shown.push(key);
