@@ -525,11 +525,19 @@ async function eewScreen(): Promise<EewScreen> {
   let previous: Shown["state"] | null = null;
   let eew = emptyEew(), quake = emptyQuake();
   return {
-    eew: (xml, family = "VXSE43") => { const step = eewStep(eew, xml, family); eew = step.state; return step.displayChanges; },
-    eewAt: (xml, family, receivedSeconds) => {
-      const step = reduceEewUnit(eew, { kind: "receive", material: decodeXml(xml, family), clock: { wallTimeMs: Date.parse(at(receivedSeconds)), monotonicMs: 0 } });
+    // owner は U-E の受信の直前に期限を回収し、同じ返信に並べる（owner-runtime の reclaimDeadlineBeforeReceive、表 §9.1 (m) の 1）。
+    eew: (xml, family = "VXSE43") => {
+      const due = reduceEewUnit(eew, { kind: "deadline", clock: { wallTimeMs: Date.parse(/<ReportDateTime>([^<]*)</.exec(xml)![1]) + 1000, monotonicMs: 0 } });
+      const step = eewStep(due.state, xml, family);
       eew = step.state;
-      return step.displayChanges;
+      return [...due.displayChanges, ...step.displayChanges];
+    },
+    eewAt: (xml, family, receivedSeconds) => {
+      const clock = { wallTimeMs: Date.parse(at(receivedSeconds)), monotonicMs: 0 };
+      const due = reduceEewUnit(eew, { kind: "deadline", clock });
+      const step = reduceEewUnit(due.state, { kind: "receive", material: decodeXml(xml, family), clock });
+      eew = step.state;
+      return [...due.displayChanges, ...step.displayChanges];
     },
     quake: (eventId, seconds, cancel = false, family = "VXSE53") => {
       // 地震情報の parser はミリ秒付きの時刻を断るので、JST の秒までの字で組む。
@@ -987,5 +995,28 @@ describe("P4-EEW-T04・T05 acceptance / P4-EEW-AC04・AC05: ヘルツ 01a25d88",
     await screen.publish(screen.eew(finalOf(1, 150, { serial: 2 })));
     const seventh = await screen.publish(screen.eew(live(7, 160)));
     expect(cardsOf(seventh).map((card) => [card[0], card[3]])).toEqual([["02", "right0"], ["03", "right1"], ["04", "left0"], ["05", "left1"], ["06", "left2"], ["07", "right2"]]);
+  });
+});
+
+describe("P4-EEW-T05・T03 acceptance / P4-EEW-AC05・AC03: ヘルツ 01a25d88 の再レビュー", () => {
+  it("段 4: the waiting forecast W expires as its new warning arrives (forecast → null → warning in one reply) and takes the oldest forecast A", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(forecastOf(index, 100 + index), "VXSE45"));
+    await screen.publish(screen.eew(forecastOf(7, 30), "VXSE45"));
+    const changes = screen.eew(live(7, 630, { family: "VXSE45", serial: 2 }), "VXSE45");
+    expect(changes.map((change) => change.after == null ? change.removal : "shown")).toEqual(["expired", "shown"]);
+    const promoted = await screen.publish(changes);
+    expect([cardsOf(promoted).map((card) => [card[0], card[1], card[3]]), promoted.snapshot.current.eew.wire.omitted]).toEqual([[["02", "B", "right0"],
+      ["03", "C", "right1"], ["04", "D", "left0"], ["05", "E", "left1"], ["06", "F", "left2"], ["07", "A", "right2"]], 1]);
+  });
+
+  it("r18: a closed cancel card that comes back alone and turns cancel again is one", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 0)));
+    expect(cardsOf(await screen.publish(screen.eew(cancelOf(1, 10))))).toEqual([["01", "A", "cancel-one", "right0"]]);
+    expect(cardsOf(await screen.publish(screen.quake(eewId(1), 20)))).toEqual([]);
+    await screen.publish(screen.quake(eewId(1), 25, true));
+    const again = await screen.publish([...screen.eew(live(1, 40, { serial: 2 })), ...screen.eew(cancelOf(1, 50, { serial: 10 }))]);
+    expect(cardsOf(again)).toEqual([["01", "A", "cancel-one", "right0"]]);
   });
 });
