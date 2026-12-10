@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "7a2fcdccc2660e74b411b9cd1e7e19887db481bcc3893edcad0087c2e084606c",
+    "sha256": "098ef47d9d5dc48e482fffec3db1472b9cc51b797eaa6cd56b76d3f87e0847e2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -280,19 +280,19 @@
         "recommended": "A（統合担当の推奨）",
         "provisional": "—（作者の字で決まった）",
         "status": "確定（作者の裁定 2026-12-10、08:26 より前の答え）",
-        "ruling": "A（作者の答えの字「訓練のカード (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:32。問いの文〔リーベの字〕:「6 枚のカードが全部続報の途中（取消・最終報は無し）で、1 枚が訓練、5 枚が警報でない通常の報。そこへ通常の警報の 7 件目が届いた。どれを外して入れる？」。選択肢の説明はリーベの字。答えが決めたのは、取消でない訓練・試験のカードを 06:29 の決まりより先に外す所（表 §4.2 の段 3 を段 4 より先）。段 0（訓練・試験の 7 件目は何も外さず待ち）は作者 2026-12-07 07:06 の問い 8 の C（P4-EEW-D-TRAINING-SEVENTH）が支える。取消 → 最終報の順は spec:197、最終報の中の選び方は P4-EEW-D-FINAL-VICTIM（作者 2026-12-07 08:00）。同じ時刻の取消・最終報を差分を受けた順で外すことは統合担当の決め）",
+        "ruling": "A（作者の答えの字「訓練のカード (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:32。問いの文〔リーベの字〕:「6 枚のカードが全部続報の途中（取消・最終報は無し）で、1 枚が訓練、5 枚が警報でない通常の報。そこへ通常の警報の 7 件目が届いた。どれを外して入れる？」。選択肢の説明はリーベの字。答えが決めたのは、取消でない訓練・試験のカードを 06:29 の決まりより先に外す所（表 §4.2 の段 3 を段 4 より先）。段 0（訓練・試験の 7 件目は何も外さず待ち）は作者 2026-12-07 07:06 の問い 8 の C（P4-EEW-D-TRAINING-SEVENTH）が支える。取消 → 最終報の順は spec:197、最終報の中の選び方は P4-EEW-D-FINAL-VICTIM（作者 2026-12-07 08:00）。同じ時刻の取消・最終報を差分を受けた順で外すことは統合担当の決め）。r19 の追記: 作者 2026-12-10 の 6 回目の答え（11:20 より前）の字「X を外す (Recommended)」（判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:58）。問いの文〔リーベの字〕:「6 枚で満席、うち X（09:00 に最終報）と Y（09:01 に最終報）の 2 枚が最終報のカード。09:02:00 に X の最終報の 2 分の期限が来たのと同じ瞬間に、X の新しい版の最終報が届いた。そのあと 7 件目が届き、最終報のカードを 1 枚外す。どちらを外す？」。答えが決めたのは、同じ公開の中の最終報 → null → 最終報で段 2 の順を進めない所。取消に同じ形を広げること、公開の始まりと終わりの終端の種類で決めること、種類が違う時は終わりの種類に替わった差分で数え、null を挟んで同じ種類に戻った差分は替わったと数えないことは統合担当の決め。段 4 の昇格を公開の始まりと終わりの勝ち手で決め（始まりが予報で終わりが警報の時だけ）、並べ方の基準の位置を勝ち手が警報になった最後の差分にすることも統合担当の決め（r19、表 §4.2・§9.1 (h)）",
         "reason": "表 §4.2。判断カード 07:06 の問い 7 が「通常の取消のカード・最終報のカードとの外す順は、起草で決める」とした所（:245）。段 0 を先に置くのは、訓練・試験の 7 件目が取消・最終報のカードを入れ替えると 07:06 の問い 8 の C（段が空いたら出す）と食い違い、最終報の通常のカードを訓練のために外すと P0 spec:1636 に反するため（ヘルツ thread 01a24d92 の P1）。訓練を 06:29 より前に外すのは今のコードの仮の動き（display-wire.ts:251）。「最終報が出た古い」の読みは作者 08:00 で P4-EEW-D-FINAL-VICTIM に分けた"
       },
       {
         "id": "P4-EEW-D-WAIT-ORDER",
         "kind": "作者",
-        "A": "段が空いたら待ちから 1 件ずつ出す。通常を訓練・試験より先、通常の中は警報を先・同じなら届いた順（設定した地域の分は P4-EEW-D-AREA-HALF で偽）、訓練・試験の中は届いた順。06:29 の決まりで外した報の「届いた順」は、その EventID を初めて受けた順",
+        "A": "段が空いたら待ちから 1 件ずつ出す。通常を訓練・試験より先、通常の中は警報を先・同じなら届いた順（設定した地域の分は P4-EEW-D-AREA-HALF で偽）、訓練・試験の中は届いた順。06:29 の決まりで外した報の「届いた順」は、その EventID を初めて受けた順。閉じた後に戻った EventID は戻った時を初めて受けた時として数える",
         "B": "06:29 の決まりで外した報を待ちの最後に置く",
         "C": "なし",
         "recommended": "A（統合担当の推奨）",
         "provisional": "—（作者の字で決まった）",
         "status": "確定（作者の裁定 2026-12-10、08:35 より前の答え）",
-        "ruling": "A（作者の答えの字「X（初めて届いた順） (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:38。問いの文〔リーベの字〕:「待ちに 2 件ある。X は 09:00 に初めて届き、一度カードに出た後 09:06 に 7 件目の警報に押し出されて待ちに回った。Y は 09:05 に届いてそのまま待ちに入った（どちらも警報でない通常の報）。段が 1 つ空いたら先に出すのは？」。選択肢の説明はリーベの字。答えが決めたのは、06:29 の決まりで外した報の届いた順を、その EventID を初めて受けた順にする所。通常を訓練・試験より先は判断カード 07:06 の :312 のリーベの決め、通常の中の警報を先・同じなら届いた順は作者 2026-12-06 12:44 の問い 4（spec:892）、訓練・試験の中の届いた順は統合担当の決め）",
+        "ruling": "A（作者の答えの字「X（初めて届いた順） (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:38。問いの文〔リーベの字〕:「待ちに 2 件ある。X は 09:00 に初めて届き、一度カードに出た後 09:06 に 7 件目の警報に押し出されて待ちに回った。Y は 09:05 に届いてそのまま待ちに入った（どちらも警報でない通常の報）。段が 1 つ空いたら先に出すのは？」。選択肢の説明はリーベの字。答えが決めたのは、06:29 の決まりで外した報の届いた順を、その EventID を初めて受けた順にする所。通常を訓練・試験より先は判断カード 07:06 の :312 のリーベの決め、通常の中の警報を先・同じなら届いた順は作者 2026-12-06 12:44 の問い 4（spec:892）、訓練・試験の中の届いた順は統合担当の決め）。r19 の追記: 作者 2026-12-10 の 6 回目の答え（11:20 より前）の字「Y を出す (Recommended)」（判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:57）。問いの文〔リーベの字〕:「緊急地震速報のカードが 6 枚で満席。地震 X のカードは 09:01 に震度速報が届いて閉じ（画面から外れた）、09:02 に地震 Y の予報が届いて待ちに入った。09:03 に X の新しい報が届き X が戻るが、満席なので待ちに入った。09:04 に 1 枚空いた。どちらを出す？」。答えが決めたのは、閉じた後に戻った EventID（表 §9.1 (g)）の待ちの届いた順を戻った時にする所。戻った時の位置を戻った公開の差分の列のその EventID の最初の差分にすることと、戻った後に段 4 で外した時も戻った時から数えることは統合担当の決め（表 §4.2）",
         "reason": "表 §2 の S9b、§4.2。spec:892 の作者の裁定 2026-12-06 12:44 の問い 4「★ 警報か、設定した地域に予測がある報を先に入れる。どちらも同じなら届いた順」〔統合担当の字〕に合わせた。通常を先にするのは判断カード 07:06 の :312 のリーベの決め。外した報の届いた順の読みは統合担当の読み"
       },
       {
@@ -729,6 +729,13 @@
         "source": "r16・r17（b37deaf8）のヘルツのレビュー（thread 01a25d87、NO-GO、P2 5 件・P3 1 件）と、取消のカードの形の場面を出した実装の品質レビュー（ヘルツ thread 01a25d88）",
         "closed": "統合担当が 2026-12-10 に r18 で当てた。(1) P2 P3-LIFE の字: 表 §7 に 30（P3-LIFE-AC01 :297 の「終端は currentUntil null」と期限の decision・outcome）・31（SEM-01 :223〜:228 の一律 10 分）・32（AC12 :418 のパラメータ表）を足し、表 §3 の終端の期限の行から 30 を指し、16 に base の式だけと書いた（指摘の :227・:297 の取り違えは原文で直した） (2) P2 §7 の取りこぼし: 33（P3-ESC-AC03 (5) :234）・34（P3-ERC-AC01 (2) :174）・35（P3-NL-AC04 (3)(5) :468。(5) は horizon の外の取消が LATE-CANCEL で current を作らず、別の family の生きている current は cancelled で消すと分けた）。29 は記録だけ (3) P2 旧の画面への効き: 表 §8 に、最終報だけの地震で確認状態が 23:15:30 に「一部確認」、23:17:30 に「未確認」へ戻る列を開いた行つきで書き、outOfScope の「確かめていない」を改めた。残存として記録する（統合担当の決め） (4) P2 MIXED-FINAL の適用条件を「同じ運用区分・EventID の両 family が期限内に U-E に届いた時」に広げた（A の字、reason、TERMINAL-CURRENT の reason、outOfScope、表 §3 の view の注）。ruling の作者の字と決め A は変えない。指摘の host.ts は src/host/host.ts:284・:326・:408 (5) P2 T10 と表 §9.2 の切れ×duplicate を Control/DateTime の読める取消に限り、読めない取消は eew.ts:485 で adopt と書いた (6) P3 取消のカードの形を解く区切り: 表 §4.3 と AC03 (2) に「画面から外れた時と公開の末尾で取消でない報に戻っていた時に解き、解いた後は末尾の枚数で決め直す。公開の途中の通常報では解かない」を書き、T03 に thread 01a25d88 の場面を足した (7) allowedPaths・表 §5・T08 の eew-unit.test.ts の範囲から入力の :1480〜:1481 を外し、telegram-gen.test.ts:140・:188 の期待を terminal true まで照らす形にした",
         "remaining": "実装（fleq-e0i、5915ddc5）の display-wire.ts の取消のカードの形は、閉じた印・7 件目で外れた時に形を解かないので、(6) の場面で X が one のまま残る見込み。実装担当が直す。表 §7 の 30〜35 は配送で当てる"
+      },
+      {
+        "id": "Q-EEW-IMPL-R19",
+        "status": "closed",
+        "source": "実装の品質レビュー 2 巡目（ヘルツ thread 01a25d88）の後に統合担当が作った、待ちの順・段 1 と段 2 の順・段 4 の昇格の表で、条文の字の無いマスが 3 つ出た。作者 2026-12-10 の 6 回目の答え（11:20 より前、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:57・:58。選んだ選択肢の字、問いの文と選択肢の説明は〔リーベの字〕）",
+        "closed": "統合担当が 2026-12-10 11:22 に r19 で閉じた。(1) 閉じた後に戻った EventID の待ちの届いた順は戻った時（作者「Y を出す (Recommended)」、P4-EEW-D-WAIT-ORDER の A と ruling、AC05 (5)、表 §4.2）。位置の決め方と段 4 で外した時の扱いは統合担当の決め (2) 同じ公開の中の終端 → null → 同じ種類の終端は段 1・段 2 の順を進めず、公開の始まりと終わりで終端の種類が同じなら順を保つ（作者「X を外す (Recommended)」は最終報の場面。取消に広げたのと種類が違う時の数え方は統合担当の決め。P4-EEW-D-SEVENTH-ORDER の ruling、AC05 (1)、表 §4.2） (3) 段 4 の昇格は公開の始まりと終わりの勝ち手で決め（始まりが予報で終わりが警報の時だけ）、並べ方の基準の位置は勝ち手が警報になった最後の差分（統合担当の決め、表 §9.1 (h) の公開ごとに 1 回決める形に合わせた。AC05 (2)、表 §4.2・§9.1 (h)）。T05 に 3 つの場面を足した",
+        "remaining": "実装（fleq-e0i）を 3 つの形に合わせるのは実装担当"
       }
     ],
     "operationContract": {
@@ -980,18 +987,18 @@
           "reconstruction/src/view-projector/view-projector.ts:186 «e47f89dc4a97fef3»",
           "reconstruction/test/final-gate/oracle.test.ts:149 «a2c82f4934f3e9e0»",
           "reconstruction/contracts/p3-eew-restart-correction.json:35 «b2688be4e834573f»",
-          "reconstruction/contracts/p4-eew-display-tables.md:103 «bbc0f14bf0a012f4»",
-          "reconstruction/contracts/p4-eew-display-tables.md:107 «3ad162aacc0949e2»",
-          "reconstruction/contracts/p4-eew-display-tables.md:81 «18d85eb4c1d52259»",
-          "reconstruction/contracts/p4-eew-display-tables.md:82 «a733012417074de8»",
-          "reconstruction/contracts/p4-eew-display-tables.md:84 «b4502423a77371e2»",
-          "reconstruction/contracts/p4-eew-display-tables.md:311 «273ead33aa5adb05»",
-          "reconstruction/contracts/p4-eew-display-tables.md:312 «bfc57117b6f369ed»",
-          "reconstruction/contracts/p4-eew-display-tables.md:313 «1936512d708971bb»",
-          "reconstruction/contracts/p4-eew-display-tables.md:314 «eb4d654378bf6946»",
-          "reconstruction/contracts/p4-eew-display-tables.md:315 «61e5fee25fc3e991»",
-          "reconstruction/contracts/p4-eew-display-tables.md:319 «edca6f84a0e86202»",
-          "reconstruction/contracts/p4-eew-display-tables.md:320 «dd622ba28d4fa019»"
+          "reconstruction/contracts/p4-eew-display-tables.md:107 «bbc0f14bf0a012f4»",
+          "reconstruction/contracts/p4-eew-display-tables.md:111 «3ad162aacc0949e2»",
+          "reconstruction/contracts/p4-eew-display-tables.md:85 «18d85eb4c1d52259»",
+          "reconstruction/contracts/p4-eew-display-tables.md:86 «a733012417074de8»",
+          "reconstruction/contracts/p4-eew-display-tables.md:88 «b4502423a77371e2»",
+          "reconstruction/contracts/p4-eew-display-tables.md:315 «273ead33aa5adb05»",
+          "reconstruction/contracts/p4-eew-display-tables.md:316 «bfc57117b6f369ed»",
+          "reconstruction/contracts/p4-eew-display-tables.md:317 «1936512d708971bb»",
+          "reconstruction/contracts/p4-eew-display-tables.md:318 «eb4d654378bf6946»",
+          "reconstruction/contracts/p4-eew-display-tables.md:319 «61e5fee25fc3e991»",
+          "reconstruction/contracts/p4-eew-display-tables.md:323 «edca6f84a0e86202»",
+          "reconstruction/contracts/p4-eew-display-tables.md:324 «dd622ba28d4fa019»"
         ]
       },
       {
@@ -1002,8 +1009,8 @@
           "reconstruction/src/domains/eew/eew.ts:539 «b07146dba76c58e4»",
           "reconstruction/src/domains/eew/eew.ts:540 «533bdccc801402bd»",
           "reconstruction/contracts/p3-clock-check.json:66 «a9b67eeadaa6e427»",
-          "reconstruction/contracts/p4-eew-display-tables.md:93 «9f7338c074110da6»",
-          "reconstruction/contracts/p4-eew-display-tables.md:97 «bcd7bd2de16e0ecd»"
+          "reconstruction/contracts/p4-eew-display-tables.md:97 «9f7338c074110da6»",
+          "reconstruction/contracts/p4-eew-display-tables.md:101 «bcd7bd2de16e0ecd»"
         ]
       },
       {
@@ -1030,12 +1037,12 @@
           "reconstruction/src/view-projector/display-wire.ts:699 «0c5ba24c8c2220ce»",
           "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
           "reconstruction/src/units/eew/eew-unit.ts:338 «973323028dc564f5»",
-          "reconstruction/contracts/p4-eew-display-tables.md:148 «d05a81d6350c6878»",
-          "reconstruction/contracts/p4-eew-display-tables.md:85 «d84e9fab84a6a163»",
-          "reconstruction/contracts/p4-eew-display-tables.md:310 «f633f753a11b0cc1»",
-          "reconstruction/contracts/p4-eew-display-tables.md:316 «a8eddad3077ef26e»",
-          "reconstruction/contracts/p4-eew-display-tables.md:317 «87900fb8718a96a2»",
-          "reconstruction/contracts/p4-eew-display-tables.md:318 «299bfab0b4125170»"
+          "reconstruction/contracts/p4-eew-display-tables.md:152 «d05a81d6350c6878»",
+          "reconstruction/contracts/p4-eew-display-tables.md:89 «d84e9fab84a6a163»",
+          "reconstruction/contracts/p4-eew-display-tables.md:314 «f633f753a11b0cc1»",
+          "reconstruction/contracts/p4-eew-display-tables.md:320 «a8eddad3077ef26e»",
+          "reconstruction/contracts/p4-eew-display-tables.md:321 «3c6f520620585642»",
+          "reconstruction/contracts/p4-eew-display-tables.md:322 «299bfab0b4125170»"
         ]
       },
       {
@@ -1048,15 +1055,15 @@
           "docs/specs/reconstruction-display-design.md:890 «db0fd7495564f914»",
           "docs/specs/reconstruction-display-design.md:948 «285536813b5f4eab»",
           "reconstruction/src/view-projector/display-wire.ts:221 «6077c6f8ccbaa60c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:120 «5cf5a69d78638652»",
-          "reconstruction/contracts/p4-eew-display-tables.md:122 «28f83b8a7222475a»",
-          "reconstruction/contracts/p4-eew-display-tables.md:87 «fdef4ecfb1a1f393»",
-          "reconstruction/contracts/p4-eew-display-tables.md:88 «b4a8ef45cf8bfaee»"
+          "reconstruction/contracts/p4-eew-display-tables.md:124 «5cf5a69d78638652»",
+          "reconstruction/contracts/p4-eew-display-tables.md:126 «28f83b8a7222475a»",
+          "reconstruction/contracts/p4-eew-display-tables.md:91 «fdef4ecfb1a1f393»",
+          "reconstruction/contracts/p4-eew-display-tables.md:92 «b4a8ef45cf8bfaee»"
         ]
       },
       {
         "id": "P4-EEW-AC05",
-        "requirement": "7 件目（表 §4.2）: (1) 6 枚が出ているときに新しい EventID が届いたら、段 0〜5 の順で当てる。訓練・試験の 7 件目は段 0 で何も外さず待ちに入り、段 1・段 2 を当てない（07:06 の問い 8 の C）。通常の 7 件目は、取消のカード（いちばん早く取消になった物）→ 最終報のカード（最終報を早く受けた物、08:00 の問い 2 の A）→ 取消でない訓練・試験のカード（出た順のいちばん古い物）→ 警報の 7 件目なら警報でないいちばん古い通常のカード の順。「いちばん早く取消になった物」「最終報を早く受けた物」は報時刻でなく、カードを取消（最終報）にした差分そのものを wire が受けた順で数える（鍵の最初の差分の順ではない。同じ公開で X の通常報 → Y の取消 → X の取消なら Y が先。取消のまま続く 2 本目の取消と最終報のまま続く新しい版の最終報は順を進めない。r16、統合担当の決め、表 §4.2）。外した後は同じ列で詰め、7 件目は R1 の段に出る（07:06 の問い 6 の B、R5 を先に当てる） (2) 06:29 の決まりで外した通常の報は待ちに回る。待っている通常の報が続報で警報に変わったら、その時に段 4 を当てる（AC03 (8) の待ちの位置の保持より先。同じ公開に新しい警報の鍵も入る時は、警報へ変わった差分の列の位置を並べ方の基準にする、表 §9.1 (h)） (3) 設定した地域に予測がある報の分は常に偽（P4-EEW-D-AREA-HALF） (4) 訓練・試験の 7 件目は合成に入らず、段が空いたら出る (5) 段が空いたら待ちから 1 件ずつ出す。順は通常を訓練・試験より先、通常の中は警報を先・同じなら届いた順（作者 2026-12-06 12:44 の問い 4、spec:892）、外した報の届いた順はその EventID を初めて受けた順（P4-EEW-D-WAIT-ORDER）。出る段は R1（1 回の公開で複数の段が空いた時の順は AC03 (8)） (6) 通常の 7 件目のために外した訓練・試験の報は戻さない (7) omitted は今の式（EventID の数 − カードの数）。U-Q で閉じた EventID は EventID の数に入れない（表 §4.3 の「件数から外す」）。7 件目で外したカードと待ちは、EventID の current が残るので数える (8) 6 枚に数えるのは shown のカード（取消・最終報のカードを含む）で、閉じた EventID は数えない",
+        "requirement": "7 件目（表 §4.2）: (1) 6 枚が出ているときに新しい EventID が届いたら、段 0〜5 の順で当てる。訓練・試験の 7 件目は段 0 で何も外さず待ちに入り、段 1・段 2 を当てない（07:06 の問い 8 の C）。通常の 7 件目は、取消のカード（いちばん早く取消になった物）→ 最終報のカード（最終報を早く受けた物、08:00 の問い 2 の A）→ 取消でない訓練・試験のカード（出た順のいちばん古い物）→ 警報の 7 件目なら警報でないいちばん古い通常のカード の順。「いちばん早く取消になった物」「最終報を早く受けた物」は報時刻でなく、カードを取消（最終報）にした差分そのものを wire が受けた順で数える（鍵の最初の差分の順ではない。同じ公開で X の通常報 → Y の取消 → X の取消なら Y が先。取消のまま続く 2 本目の取消と最終報のまま続く新しい版の最終報は順を進めない。r16、統合担当の決め、表 §4.2）。同じ公開の中で終端 → null → 同じ種類の終端と続いた時（期限の回収と新しい版の最終報が同じ公開）も順を進めず、公開の始まりと終わりでカードの終端の種類が同じなら前の順を保つ（最終報は作者 2026-12-10 の 6 回目の答え「X を外す (Recommended)」、取消に広げたのは統合担当の決め）。始まりと終わりで種類が違う時は、終わりの種類に替わった差分で数え、null を挟んで同じ種類に戻った差分は替わったと数えない（同じ公開の通常報 → 最終報 → null → 最終報は最初の最終報で数える。統合担当の決め、r19、表 §4.2）。外した後は同じ列で詰め、7 件目は R1 の段に出る（07:06 の問い 6 の B、R5 を先に当てる） (2) 06:29 の決まりで外した通常の報は待ちに回る。待っている通常の報が続報で警報に変わったら、段 4 を当てる（AC03 (8) の待ちの位置の保持より先、表 §9.1 (h)）。変わったかは公開ごとに 1 回、公開の始まりと終わりのその EventID の勝ち手で決め、始まりが予報で終わりが警報の時だけ当てる（公開の中の予報 → 警報 → 予報は当てず、予報 → null → 警報は当てる）。同じ公開に新しい警報の鍵も入る時の並べ方の基準にする差分の列の位置は、勝ち手が警報になった最後の差分で、段の順番にだけ使う（r19、統合担当の決め、表 §4.2） (3) 設定した地域に予測がある報の分は常に偽（P4-EEW-D-AREA-HALF） (4) 訓練・試験の 7 件目は合成に入らず、段が空いたら出る (5) 段が空いたら待ちから 1 件ずつ出す。順は通常を訓練・試験より先、通常の中は警報を先・同じなら届いた順（作者 2026-12-06 12:44 の問い 4、spec:892）、外した報の届いた順はその EventID を初めて受けた順（P4-EEW-D-WAIT-ORDER）。閉じた後に戻った EventID（表 §9.1 (g)）は戻った時を初めて受けた時として数える（作者 2026-12-10 の 6 回目の答え「Y を出す (Recommended)」。戻った時の位置は戻った公開の差分の列のその EventID の最初の差分で、そのまま待ちに入った時も段 4 で外した時も同じ、統合担当の決め、r19、表 §4.2）。出る段は R1（1 回の公開で複数の段が空いた時の順は AC03 (8)） (6) 通常の 7 件目のために外した訓練・試験の報は戻さない (7) omitted は今の式（EventID の数 − カードの数）。U-Q で閉じた EventID は EventID の数に入れない（表 §4.3 の「件数から外す」）。7 件目で外したカードと待ちは、EventID の current が残るので数える (8) 6 枚に数えるのは shown のカード（取消・最終報のカードを含む）で、閉じた EventID は数えない",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:197 «be1bf981b326cc15»",
           "docs/specs/reconstruction-display-design.md:442 «c6ebd981bb24b182»",
@@ -1067,13 +1074,13 @@
           "reconstruction/src/view-projector/display-wire.ts:252 «5c05183b21bfde98»",
           "reconstruction/src/view-projector/display-wire.ts:283 «43a58559993bd148»",
           "reconstruction/contracts/p4-order-plan.md:259 «74b05ff8cc455741»",
-          "reconstruction/contracts/p4-eew-display-tables.md:134 «39edc5c17e01c134»",
-          "reconstruction/contracts/p4-eew-display-tables.md:135 «21ef7a29791574c1»",
-          "reconstruction/contracts/p4-eew-display-tables.md:146 «83cc136f1c795052»",
-          "reconstruction/contracts/p4-eew-display-tables.md:86 «6764e83d35a94aab»",
-          "reconstruction/contracts/p4-eew-display-tables.md:89 «143809adaf708535»",
-          "reconstruction/contracts/p4-eew-display-tables.md:90 «ce859867c8480057»",
-          "reconstruction/contracts/p4-eew-display-tables.md:91 «8f27fd31df444fab»"
+          "reconstruction/contracts/p4-eew-display-tables.md:138 «39edc5c17e01c134»",
+          "reconstruction/contracts/p4-eew-display-tables.md:139 «21ef7a29791574c1»",
+          "reconstruction/contracts/p4-eew-display-tables.md:150 «83cc136f1c795052»",
+          "reconstruction/contracts/p4-eew-display-tables.md:90 «6764e83d35a94aab»",
+          "reconstruction/contracts/p4-eew-display-tables.md:93 «143809adaf708535»",
+          "reconstruction/contracts/p4-eew-display-tables.md:94 «ce859867c8480057»",
+          "reconstruction/contracts/p4-eew-display-tables.md:95 «8f27fd31df444fab»"
         ]
       },
       {
@@ -1094,8 +1101,8 @@
           "AGENTS.md:24 «c1288cfa5b0d16dc»",
           "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:26 «2c223bbb66635b53»",
-          "reconstruction/contracts/p4-eew-display-tables.md:158 «de5a269480f3863c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:317 «87900fb8718a96a2»"
+          "reconstruction/contracts/p4-eew-display-tables.md:162 «de5a269480f3863c»",
+          "reconstruction/contracts/p4-eew-display-tables.md:321 «3c6f520620585642»"
         ]
       }
     ],
@@ -1138,7 +1145,7 @@
         "referenceIds": [
           "P4-EEW-AC05"
         ],
-        "behavior": "S6・S8・S9・S9b と段 2・段 3: 訓練の 7 件目が取消のカードを入れ替えず待つ、外す順（取消になった差分を wire が受けた順。同じ公開の X の通常報 → Y の取消 → X の取消で Y が先、r16）、外した後に詰めて R1 の段に出る（右が通常の取消 A・通常 B・訓練 T なら B・G・T）、06:29 で外した報が空いた札の字で戻る、待っている報が警報に変わると入れ替わる（表 §9.1 (h) の待ちの位置の保持より先。同じ公開に新しい警報の鍵も入る時は、警報へ変わった差分の列の位置を、新しい鍵の最初の差分と同じ並べ方の基準にする。ヘルツ r9 の P2）。予報 A と警報 5 枚で満席、予報 W が待つ時に、1 回の公開へ W の警報への続報と新しい警報 G の最初の報をこの順で入れると、W が段 4 で A を待ちへ回して入り、G は外す予報のカードが無いので待つ。G・W の順で入れると、G が A を待ちへ回して入り、W は待ちのまま（ヘルツ r10 の P2）、待ちから警報を先に出す。1 回の公開で 2 つの鍵が消える列（ヘルツ r4 の P2、AC03 (8)）: 右 A・B・C、左 D・E・F、同じ順位の通常の報 W・V がこの順で待ち、A と D が同じ公開で消える。差分の列は D、A の順にする（ヘルツ r7 の P2。A、D の順では、鍵が消えるたびに待ちから入れる誤った実装も同じ結果になる）。待ちからの補充を全部の鍵の後に 1 回当てると、W が右の 3 段目に札 A、V が左の 3 段目に札 D（D が消えた所で入れる誤った実装では W が左に札 D、V が右に札 A）。札の字は今のコードでも同じ（r8 で今のコードに一時に当てて流し、W が A・V が D になり、消えるたびに入れる形に一時に書き換えると W が D・V が A になるのを確かめた。段は本契約で足す）。AC07 の計数で、満席・待ちあり・1 つの鍵の更新の公開（空いた段の無い公開）の待ちの読みが 0"
+        "behavior": "S6・S8・S9・S9b と段 2・段 3: 訓練の 7 件目が取消のカードを入れ替えず待つ、外す順（取消になった差分を wire が受けた順。同じ公開の X の通常報 → Y の取消 → X の取消で Y が先、r16）、外した後に詰めて R1 の段に出る（右が通常の取消 A・通常 B・訓練 T なら B・G・T）、06:29 で外した報が空いた札の字で戻る、待っている報が警報に変わると入れ替わる（表 §9.1 (h) の待ちの位置の保持より先。同じ公開に新しい警報の鍵も入る時は、勝ち手が警報になった最後の差分の列の位置を、新しい鍵の最初の差分と同じ並べ方の基準にする。ヘルツ r9 の P2、r19 で表 §4.2 に合わせた）。予報 A と警報 5 枚で満席、予報 W が待つ時に、1 回の公開へ W の警報への続報と新しい警報 G の最初の報をこの順で入れると、W が段 4 で A を待ちへ回して入り、G は外す予報のカードが無いので待つ。G・W の順で入れると、G が A を待ちへ回して入り、W は待ちのまま（ヘルツ r10 の P2）、待ちから警報を先に出す。1 回の公開で 2 つの鍵が消える列（ヘルツ r4 の P2、AC03 (8)）: 右 A・B・C、左 D・E・F、同じ順位の通常の報 W・V がこの順で待ち、A と D が同じ公開で消える。差分の列は D、A の順にする（ヘルツ r7 の P2。A、D の順では、鍵が消えるたびに待ちから入れる誤った実装も同じ結果になる）。待ちからの補充を全部の鍵の後に 1 回当てると、W が右の 3 段目に札 A、V が左の 3 段目に札 D（D が消えた所で入れる誤った実装では W が左に札 D、V が右に札 A）。札の字は今のコードでも同じ（r8 で今のコードに一時に当てて流し、W が A・V が D になり、消えるたびに入れる形に一時に書き換えると W が D・V が A になるのを確かめた。段は本契約で足す）。AC07 の計数で、満席・待ちあり・1 つの鍵の更新の公開（空いた段の無い公開）の待ちの読みが 0。r19 の 3 つの場面（どれも通常の報で、警報と書かない報は予報）: (イ) 閉じた後に戻った鍵の待ちの順（作者 6 回目の答え「Y を出す (Recommended)」）: A〜E と X の 6 枚、W（08:58 に初めて受けた）が待ち、X は 08:57 に初めて受け 09:00:30 に取消のカード。09:01:00 に X の震度速報（U-Q）で X が閉じ、W が空いた段に出る。09:02:00 に Y が段 5 で待ち、09:03:00 に X の新しい予報で X が戻り段 5 で待ち、09:04:00 に A の current の期限（A の最後の続報は報の時刻・受けた時刻とも 08:54:00、base＋600,000、表 §3）で 1 枚空く（取消・最終報のカードを置かず、09:02:00・09:03:00 に段 1・段 2 を当てない形にする） → Y が出て X は待ちのまま（X を 08:57 の順で数える誤った実装では X が出る） (ロ) 段 2 の順と期限（作者 6 回目の答え「X を外す (Recommended)」）: 6 枚のうち X（09:00:00 に最終報）と Y（09:01:00 に最終報）が最終報のカード。09:02:00 の 1 回の公開に X の最終報の期限の回収と X の新しい版の最終報が入る（owner-runtime.ts:483〜:484 の経路）。09:02:10 に 7 件目 Z → 段 2 で X を外し Z が出る（新しい版の最終報の差分で X の順を進める誤った実装では Y を外す） (ハ) 段 4 の昇格（統合担当の決め）: 予報 A と警報 5 枚で満席、予報 W が待ち。1 回の公開に W の予報 → 警報 → 予報（勝ち手の報時刻の順）が入ると昇格せず、W は待ちで A は出たまま。1 回の公開に W の予報の期限の回収（current が全部無くなる）と W の警報が入ると昇格し、W が A を待ちへ回して入る。1 回の公開に W の警報 → 新しい警報 G の最初の報 → W の予報 → W の警報がこの順で入ると、並べ方の基準は W の最後の警報の差分なので G が先に A を待ちへ回して入り、W は待ちのまま（W の最初の警報の差分を基準にする誤った実装では W が入り G が待つ）"
       },
       {
         "testId": "P4-EEW-T06",
