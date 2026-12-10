@@ -1083,4 +1083,16 @@ describe("P4-EEW-T05 acceptance / P4-EEW-AC05: 字の無かった 3 マスの決
     const freed = await screen.publish(screen.tick(701));
     expect([cardsOf(freed).map((card) => card[0]), freed.snapshot.current.eew.wire.omitted]).toEqual([["02", "03", "04", "05", "06", "07"], 1]);
   });
+
+  it("表 §4.3: a waiting cancel X closed by U-Q drops its small form, and X back alone as a cancel in one publish is one (dot #20)", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(forecastOf(index, 100 + index), "VXSE45"));
+    await screen.publish(screen.eew(forecastOf(7, 300), "VXSE45"));
+    await screen.publish(screen.eew(cancelOf(7, 310)));
+    expect((await screen.publish(screen.quake(eewId(7), 315))).snapshot.current.eew.wire.omitted).toBe(0);
+    await screen.publish(screen.quake(eewId(7), 320, true));
+    expect(cardsOf(await screen.publish(screen.tick(707)))).toEqual([]);
+    const back = [...screen.eew(forecastOf(7, 710, { serial: 2 }), "VXSE45"), ...screen.eew(cancelOf(7, 720, { serial: 10 }))];
+    expect(cardsOf(await screen.publish(back))).toEqual([["07", "A", "cancel-one", "right0"]]);
+  });
 });

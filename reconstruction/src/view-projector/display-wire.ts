@@ -283,7 +283,8 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     state.costs.folds++;
     const terminal = subjects.find((subject) => kindOf(subject) === "final" || kindOf(subject) === "cancel");
     if (terminal == null) state.closed.delete(key);
-    else if (!state.closed.has(key) && state.quake.has(key)) state.closed.set(key, terminal);
+    // 閉じたら取消の形を落とす（表示中・待ちによらない。閉じた鍵に形を残さない、表 §4.3）。戻って取消なら末尾の枚数で決め直す。
+    else if (!state.closed.has(key) && state.quake.has(key)) { state.closed.set(key, terminal); state.forms.delete(key); }
     // 取消・最終報になった順（7 件目で外す順、表 §4.2 の段 1・段 2）: カードを取消（最終報）にした差分そのものの順で数え、同じ種類のまま続く報は進めない。
     // current が全部無くなった差分では消さない（終端 → null → 同じ種類の終端は最初の終端で数える、r19）。取消でない報が勝ち手になったら消す。
     if (terminal == null) { if (subjects.some((subject) => kindOf(subject) != null)) state.ended.delete(key); }
