@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3d0e9c667e825357d9128fd7a3627bad0ed6d799",
-    "sha256": "a4160266cbae064c11a591d8a9d43f3db48f41ac66fc4a7fa98c908cb4597798",
+    "sha256": "f07647fd001ce6c1848ac203e4ecffafbf59bf6a4368d554c3ae869c57f2d3d2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -15,8 +15,8 @@
         "C": "A に、要素ごとに「名→子の配列」の Map を作って子の探しを振り分ける形を足す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当、2026-12-10 14 時台の起草）",
-        "ruling": "未（発注前点検で確定する）",
+        "status": "確定（統合担当の決め、2026-12-10 r2）",
+        "ruling": "A（統合担当、2026-12-10 r2）。作者の分岐ではない（電文の読み取り結果・画面・保存の byte が変わらない）",
         "reason": "Q-UQR2-MEASURE の Mac mini の値で、process の中の reduce の中央は今 58.2〜60.8 ms、B 57.4〜60.2 ms（今との差は揺れの中）、A 50.4〜51.1 ms。host の区分 b の EEW の中央は A で 89.1 → 69.8 ms（1 巡）。C は localName の所要は減るが、Map と配列の割り当てと scalar の増えで打ち消され、host で 99.6 ms と悪くなった。本契約は P4-UQ-REDUCE-PERF-001 の P4-UQR-D-SCOPE=A と outOfScope の (a)・bytes を覆す。001 が (a) を外したのは、(b)+(c) の後に (a) が足すのが約 8 ms で、seismic.ts の «» 27 個の付け直しが要ったから。001 の後の今は、(a) が reduce の残り約 59 ms のうち約 8 ms を占める。«» は道具（reanchor-target.py）が 18 個を直し、手で直すのは 11 個（json 4・表の md 7、Q-UQR2-ANCHORS）。(1) は単独では測りで見分けられないが、値が同じ 1 行で、src に同じ形の先例が 2 つある（eew.ts:49・recovery.ts:473）ので A に入れる"
       },
       {
@@ -27,19 +27,19 @@
         "recommended": "B",
         "provisional": "B",
         "status": "確定（統合担当の決め、2026-12-10 r1）",
-        "ruling": "B（統合担当、2026-12-10 r1）。目的が速さで、測ったのは B の形だけ",
+        "ruling": "B（統合担当、2026-12-10 r1）。目的が速さで、測ったのは B の形だけ。作者の分岐ではない（電文の読み取り結果・画面・保存の byte が変わらない）",
         "reason": "B は Q-UQR2-MEASURE で測った形（process の中の中央 50.4〜51.1 ms、host の EEW の中央 69.8 ms）。A は、中身が変わる行を引くほかの契約の «» を 4 個から 2 個にする（items.push の seismic.ts:137 と return の :141 が行のずれだけになる）が、速さは測っていない。本契約の目的は速さなので、測った B を採る。B の «» の手直しは 4 個（Q-UQR2-ANCHORS (2)、AC04 (1)）。B は Name の要素を 1 回だけ探し、欠けの判定と name の読みに使い回す"
       },
       {
         "id": "P4-UQR2-D-EQUIVALENCE",
         "kind": "統合担当",
         "A": "同じ値は、既存の reconstruction の全試験と、印の順を閉じる常設の試験 1 本（P4-UQR2-T01、contractBoundary）と、Q-UQR2-ORDER・Q-UQR2-BYTES の読みで示す。使い捨ての比べの script は書かない",
-        "B": "A に加えて、001 の P4-UQR-AC02 の比べ（dist-old と dist-new を同じ process に require し、corpus の 39 fixture と 10 の変形で parseSeismic・reduce・view・encode を比べる）を使い捨てで回す",
-        "recommended": "A",
-        "provisional": "A",
-        "status": "起草案（統合担当、2026-12-10 14 時台の起草）",
-        "ruling": "未（発注前点検で確定する）",
-        "reason": "001 の残存 (3) が比べを求めたのは、leafValue・localName を変える契約（値の読みの抜けが既存の試験で見つからなかった）。本契約は値の読み（valueOf・materialOf・leafValue・localName・first・scalar・text）を変えない。変えるのは、Name の欠けの判定を行う walk と、印を付ける時点だけ。判定は children(node, \"Name\").length === 0 から first(node, \"Name\") == null に替わり、同じ述語の filter と find なので同じ値（xml-read.ts:9〜:13）。印の時点が動いても順が同じことは Q-UQR2-ORDER で読み、順の取り違えは T01 が落とす（PART_LIMIT の 16 件で何が残るかまで見る）。B は dist-old の build と比べの script を要る"
+        "B": "A に加えて、001 の P4-UQR-AC02 の比べ（dist-old と dist-new を同じ process に require し、corpus の VXSE51/52/53/61/62 の全 fixture と 001 の 10 の変形で比べる）を使い捨てで回す。Name の形の端の変形（空の Name・子を持つ Name・接頭辞つきの Name・VXSE62 の Area 直下の観測点・Code の重複と Name の欠けの混在・Magnitude と Name の欠けの混在）を比べの script の中で合成して足す",
+        "recommended": "B",
+        "provisional": "B",
+        "status": "確定（統合担当の決め、2026-12-10 r2）",
+        "ruling": "B（統合担当、2026-12-10 r2。1 巡目のレビューの材料の Gemini から）。作者の分岐ではない（電文の読み取り結果・画面・保存の byte が変わらない）",
+        "reason": "A の読み（Q-UQR2-ORDER・Q-UQR2-BYTES）と T01 は残す。そのうえで、Name の形の端（空の要素・子を持つ・接頭辞・VXSE62 の Area 直下・Code の重複との混在）は既存の試験に無く、001 の残存 (3) は常設の試験だけでは読みの抜けが見つからなかったと実測で書いている。比べの script は 001 の P4-UQR-AC02 の形があり、足すのは合成の変形だけ。比べは使い捨てで、常設の試験は T01 の 1 本のまま（旧の dist を repo に残さない、001 の P4-UQR-D-EQUIVALENCE と同じ理由）"
       }
     ],
     "questionResolutions": [
@@ -47,7 +47,7 @@
         "id": "Q-UQR2-MEASURE",
         "status": "closed",
         "source": "統合担当の依頼文（2026-12-10。測ったのは子、Mac mini、main 66441cbf、2026-12-10 14:09〜14:15、load average 2.3〜4.9）。当てた diff は統合担当の手元の .uqp2-patch-b13.diff（repo の外、81 行、2 file。D-FORM=B の形）。測りの手順は Q-UQR2-PROBE-FORM",
-        "closed": "(1) process の中の reduceSeismicUnit 1 回の中央（観測点 30,000 の VXSE53、同じ入力・同じ回数）: 基準 58.2〜60.8 ms、(1) Buffer.byteLength だけ 57.4〜60.2 ms、(a)+(1) 50.4〜51.1 ms (2) host の試験（FLEQ_C7_AC12=1・FLEQ_SP_WIDE_RUNS=10）の区分 b の EEW の中央: 89.1 → 69.8 ms（1 巡だけ） (3) cpu-prof: parseSeismic の inclusive 45.3 → 36.2 ms、localName の self 15.9 → 8.7 ms (4) 試して採らなかった形: 要素ごとの「名→子の配列」の Map の振り分け（host で 99.6 ms、P4-UQR2-D-SCOPE の C）",
+        "closed": "(1) process の中の reduceSeismicUnit 1 回の中央（観測点 30,000 の VXSE53、同じ入力・同じ回数）: 基準 58.2〜60.8 ms、(1) Buffer.byteLength だけ 57.4〜60.2 ms、(a)+(1) 50.4〜51.1 ms (2) host の試験（FLEQ_C7_AC12=1・FLEQ_SP_WIDE_RUNS=10）の区分 b の EEW の中央: 89.1 → 69.8 ms（1 巡だけ）。津波の回の前の中央は 89.2 ms (3) cpu-prof: parseSeismic の inclusive 45.3 → 36.2 ms、localName の self 15.9 → 8.7 ms (4) 試して採らなかった形: 要素ごとの「名→子の配列」の Map の振り分け（host で 99.6 ms、P4-UQR2-D-SCOPE の C）",
         "remaining": "host は 1 巡だけ。Pi の値は無い"
       },
       {
@@ -87,7 +87,7 @@
   "contract": {
     "contractId": "P4-UQ-REDUCE-PERF-002",
     "mode": "implementation",
-    "objective": "構造的欠陥台帳 119 の U-Q の分をもう一段減らす。P4-UQ-REDUCE-PERF-001 の後も、観測点 30,000 の VXSE53 を受けると U-Q の reduce 1 回が Mac mini で中央 58〜61 ms かかる。parseSeismic の中で namesMissing と observationOf が同じ観測点の木を walk で 2 回なめている。これを 1 本の walk に束ね、あわせて seismic-unit.ts の bytes の直列化の byte の数え方を Buffer.byteLength にして、reduce 1 回の中央を約 51 ms にする（Q-UQR2-MEASURE）。電文の読み取り結果（parseSeismic の結果・notes と warnings の順・U-Q の state・view・保存の byte）は 1 byte も変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く",
+    "objective": "構造的欠陥台帳 119 の U-Q の分をもう一段減らす。P4-UQ-REDUCE-PERF-001 の後も、観測点 30,000 の VXSE53 を受けると U-Q の reduce 1 回が Mac mini で中央 58〜61 ms かかる。parseSeismic の中で namesMissing と observationOf が同じ観測点の木を walk で 2 回なめている。これを 1 本の walk に束ね、あわせて seismic-unit.ts の bytes の直列化の byte の数え方を Buffer.byteLength にして、reduce 1 回の中央を約 51 ms にする（Q-UQR2-MEASURE）。電文の読み取り結果（parseSeismic の結果・notes と warnings の順・U-Q の state・view・保存の byte）は 1 byte も変えない。画面と保存の byte が変わらないので、作者に聞く分岐は無い（分岐は全部統合担当の決め）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -179,7 +179,7 @@
       {
         "id": "P4-UQR2-RES-01",
         "target": "観測点 30,000 の VXSE53（Q-UQR2-PROBE-FORM (3) の入力）を空の state の U-Q で受けたときの reduceSeismicUnit 1 回（decode は区間の外）",
-        "limit": "Mac mini（Mac14,3）で AC03 (2) の手順の変更の後の 3 process の中央がどれも 55 ms 以下で、変更の前の 3 process の中央のどれよりも小さい",
+        "limit": "Mac mini（Mac14,3）で AC03 (3) の 3 組すべてで、new の中央（AC03 (1) の定め）が 55 ms 以下で、同じ組の old の中央より小さい",
         "unit": "ms",
         "scope": "Q-UQR2-MEASURE で今 58.2〜60.8 ms、D-FORM=B の形で 50.4〜51.1 ms（3 process の中央、load average 2.3〜4.9）。55 ms は B の測った値 50〜51 ms に負荷の揺れの分として約 4 ms を足した線で、今の下端 58.2 ms より 3 ms 以上低い。前と後の差が約 8 ms しか無いので、前の値との比べも合否に入れる。Pi の値は測っていない",
         "source": "Q-UQR2-MEASURE・Q-UQR2-PROBE-FORM、構造的欠陥台帳 119"
@@ -207,7 +207,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-UQR2-AC01",
-        "requirement": "方式（P4-UQR2-D-SCOPE=A・P4-UQR2-D-FORM=B）: (1) seismic.ts: namesMissing を消す。observationOf に引数 absent: (node: XmlElement, code: string | null) => void を足し、戻りを { observed: SeismicIntensityObservation; namesMissing: boolean } にする。walk の visit の中で、その要素の code（blank(text(node, \"Code\"))）を出した直後、code の重複の判定より前に、Name の要素を first(node, \"Name\") で 1 回だけ探し、null なら namesMissing を立てて absent(node, code) を呼ぶ。items.push の name はその要素から読む（要素が null なら null、あれば scalar(要素)、どちらも ?? \"\"。今の text(node, \"Name\") ?? \"\" と同じ値）。observed の中身（maxInt・maxLgInt・lgCategory・items）は今と同じ式。parseSeismic は namesMissing の呼び出しを消し、hypocenterOf の後の observationOf の呼び出しに callback を渡す。callback は notes.note(\"name\" satisfies SeismicUnreadableSite, \"requiredStructureMissing\", node, code ?? undefined) を呼ぶ。呼び出しの後で戻りの namesMissing が true なら warnings.add(\"requiredStructureMissing\")。observation が null なら今と同じく呼ばず、observed は null。観測点の木を辿る walk は 1 報で 1 回 (2) seismic-unit.ts: bytes の中の encoder.encode(JSON.stringify(value)).byteLength を Buffer.byteLength(JSON.stringify(value)) にする。byteCache の使い方は変えない (3) なぜのコメントを 2 つ書く: 名前の欠けを値の読みと同じ walk で集める理由（観測点 30,000 の報で walk を 2 回回さない、P4-UQ-REDUCE-PERF-002）と、印の順が前と同じ理由（hypocenterOf は notes・warnings に触れず断らない、Q-UQR2-ORDER）。今の namesMissing の前の P3-QC-AC09 (4) のコメントは、意味を変えずに observationOf の前へ移す (4) 下敷き: 統合担当の手元の測った diff（repo の外の .uqp2-patch-b13.diff、Q-UQR2-MEASURE）がこの形で、実装はそれに倣ってよい。合否は上の (1)(2) と AC02 の守る値で決める",
+        "requirement": "方式（P4-UQR2-D-SCOPE=A・P4-UQR2-D-FORM=B）: (1) seismic.ts: namesMissing を消す。observationOf に引数 absent: (node: XmlElement, code: string | null) => void を足し、戻りを { observed: SeismicIntensityObservation; namesMissing: boolean } にする。walk の visit の中で、その要素の code（blank(text(node, \"Code\"))）を出した直後、code の重複の判定より前に、Name の要素を first(node, \"Name\") で 1 回だけ探し、null なら namesMissing を立てて absent(node, code) を呼ぶ。items.push の name はその要素から読む（要素が null なら null、あれば scalar(要素)、どちらも ?? \"\"。今の text(node, \"Name\") ?? \"\" と同じ値）。observed の中身（maxInt・maxLgInt・lgCategory・items）は今と同じ式。parseSeismic は namesMissing の呼び出しを消し、hypocenterOf の後の observationOf の呼び出しに callback を渡す。callback は notes.note(\"name\" satisfies SeismicUnreadableSite, \"requiredStructureMissing\", node, code ?? undefined) を呼ぶ。呼び出しの後で戻りの namesMissing が true なら warnings.add(\"requiredStructureMissing\")。observation が null なら今と同じく呼ばず、observed は null。観測点の木を辿る walk は 1 報で 1 回 (2) seismic-unit.ts: bytes の中の encoder.encode(JSON.stringify(value)).byteLength を Buffer.byteLength(JSON.stringify(value)) にする。byteCache の使い方は変えない (3) なぜのコメントを 2 つ書く: 名前の欠けを値の読みと同じ walk で集める理由（観測点 30,000 の報で walk を 2 回回さない、P4-UQ-REDUCE-PERF-002）と、印の順が前と同じ理由（hypocenterOf は notes・warnings に触れず断らない、Q-UQR2-ORDER）。今の namesMissing の前の P3-QC-AC09 (4) のコメントは、意味を変えずに observationOf の前へ移す。この 2 つのコメントの有無と、その中の ID（P4-UQ-REDUCE-PERF-002・Q-UQR2-ORDER）を合否に入れる。測った diff のコメントにはこの 2 つの ID が無いので足す (4) 下敷き: 統合担当の手元の測った diff（repo の外の .uqp2-patch-b13.diff、Q-UQR2-MEASURE）がこの形で、実装はそれに倣ってよい。合否は上の (1)(2) と AC02 の守る値で決める",
         "evidenceRefs": [
           "reconstruction/src/domains/seismic/seismic.ts:98 «a2199b4b68d1c2ca»",
           "reconstruction/src/domains/seismic/seismic.ts:76 «08260b2c5f41113f»",
@@ -223,7 +223,7 @@
       },
       {
         "id": "P4-UQR2-AC02",
-        "requirement": "読み取り結果が同じ（P4-UQR2-D-EQUIVALENCE=A）: (a) reconstruction/test/ の全試験が、既存の期待を変えずに緑で通る。名前の欠けを守る既存の試験は seismic-unit.test.ts の拒否の表（Name の欠けた観測点を含む報を code の重複で断る）、seismic-capacity.test.ts の P3-QC-T06（Name の欠けた Pref の name が空文字で WARN が 1 件）、unreadable-mark.test.ts の U-Q の name の印（観測点の code の scope と原文の欠片、保存と復元）。bytes の値は seismic-capacity.test.ts の容量の試験（sizeOf は Buffer.byteLength の形、上限の境目の入力で reduce が畳む判断）で守られる（Q-UQR2-BYTES (3)） (b) P4-UQR2-T01（testMapping）を足し、変更の前の src でも後の src でも通ること、後の src の写しで observationOf の呼び出しを Earthquake の欠けの印（earthquakeIncomplete の if）より前へ移した形で落ちることを確かめて成果物に書く（写しは作業木の未追跡の reconstruction/.dr-tmp/uqr2/ に置き、確かめた後に消す。製品の src には入れない）",
+        "requirement": "読み取り結果が同じ（P4-UQR2-D-EQUIVALENCE=B）: (a) reconstruction/test/ の全試験が、既存の期待を変えずに緑で通る。名前の欠けを守る既存の試験は seismic-unit.test.ts の拒否の表（Name の欠けた観測点を含む報を code の重複で断る）、seismic-capacity.test.ts の P3-QC-T06（Name の欠けた Pref の name が空文字で WARN が 1 件）、unreadable-mark.test.ts の U-Q の name の印（観測点の code の scope と原文の欠片、保存と復元）。bytes の値は seismic-capacity.test.ts の容量の試験（sizeOf は Buffer.byteLength の形、上限の境目の入力で reduce が畳む判断）で守られる（Q-UQR2-BYTES (3)） (b) P4-UQR2-T01（testMapping）を足し、変更の前の src でも後の src でも通ること、後の src の写しで observationOf の呼び出しを Earthquake の欠けの印（earthquakeIncomplete の if）より前へ移した形で落ちることを確かめて成果物に書く。変異は製品の src を変えずに回す: vitest の resolve.alias で seismic.ts を、作業木の未追跡の reconstruction/.dr-tmp/uqr2/ に置いた変異の写しへ差し替える。observationOf の呼び出しを if より前へ移すときは、const values の行も一緒に前へ動かす（values は observationOf の引数）。確かめた後に写しを消す (c) 比べ（001 の P4-UQR-AC02 の形）: 実装担当は、変更の前に baseOid の src で tsc --project reconstruction/tsconfig.json を回して reconstruction/dist を cp -cR で作業木の未追跡の reconstruction/.dr-tmp/uqr2/dist-old に写し、変更の後も同じく dist-new に写す。比べの script は実装担当が reconstruction/.dr-tmp/uqr2/ に書き（成果物に中身と出力を載せる）、2 つの dist の src/ingress/ingress.js・src/decode-material/decode-material.js・src/domains/seismic/seismic.js・src/units/seismic/seismic-unit.js を同じ process に require する。対象の報は、reconstruction/tools/corpus/manifest.json の fixtures のうち transport.headType が VXSE51・VXSE52・VXSE53・VXSE61・VXSE62 のもの全部（path の名前や Control/Title では選ばない）と、それぞれに 001 の Q-UQR-EQUIV (2) の 10 の変形を当てた報、および script の中で合成する次の変形の報（fixture は足さない）: Name を空の要素（<Name/>）にする、Name の中に子の要素を入れる、Name に報の中で宣言した名前空間の接頭辞を付ける、VXSE62 の Area の直下に IntensityStation を置く、観測点の Code の重複と Name の欠けを同じ報に混ぜる、Magnitude を外して観測点の Name も外す。各変形は正規表現の置き換えで、置き換えが元の字列を 1 字も変えなかった報は除く。各報を headType に transport.headType を渡してそれぞれの dist の ingestXmlData と decodeMaterial で decode し、parseSeismic の結果（diagnostics の順と candidate の unreadable の parts の順を含む）、空の state からの reduceSeismicUnit の戻り、その toSeismicView、JSON.stringify(seismicUnitCodec.encode(state)) の字列、および全ての報を manifest の順に 1 つの state へ積んだ各段の戻り・view・encode の字列を、001 と同じく marks の key を除いて util.isDeepStrictEqual で比べる。合否: 不一致 0。1 件でも出たら止めて報告する。報の数と比べた組の数を成果物に書く。比べが誤りを見つけられることの確かめとして、dist-new の写しに誤った変異 3 つ（名前の印を付けない、name を常に空文字にする、observationOf の呼び出しを earthquakeIncomplete の if より前へ移す）を 1 つずつ入れ、それぞれ 1 件以上の不一致が出ることを確かめる（0 件なら比べの軸を先に確かめる）。成果物を書いたら reconstruction/.dr-tmp/uqr2/ を消す",
         "evidenceRefs": [
           "reconstruction/test/seismic-unit/seismic-unit.test.ts:104 «1af24fba300939d5»",
           "reconstruction/test/seismic-unit/seismic-capacity.test.ts:348 «37c8dd4ebb1a61d9»",
@@ -240,7 +240,7 @@
       },
       {
         "id": "P4-UQR2-AC03",
-        "requirement": "所要（P4-UQR2-RES-01）: 統合担当が Mac mini（Mac14,3）で、bash -lc の既定の node（Q-UQR2-PROBE-FORM は v26.12.1。版が違えば成果物に書く。node@22 は使わない）で回す。手順は Q-UQR2-PROBE-FORM と同じにし、script は repo に入れない（置き場は repo の外か作業木の未追跡の reconstruction/.dr-tmp/uqr2/。成果物に中身を載せる） (0) 負荷: 各組の前に uptime を書く。tmux に gate-* のセッションがあれば最大 15 分待つ (1) 前と後の dist: 変更の前（baseOid の src）と後のそれぞれで、tsc --project を reconstruction/tsconfig.json → reconstruction/src/display/chrome-eew/tsconfig.json → reconstruction/src/display/screen/tsconfig.json の 3 本と、vitest run --config reconstruction/vitest.config.ts reconstruction/test/seismic-unit reconstruction/test/display-wire --maxWorkers=2 を回し、1 本でも rc≠0 なら測らない。それぞれの reconstruction/dist を cp -cR で reconstruction/.dr-tmp/uqr2/dist-old・dist-new に写す (2) process の中: 入力は test/fixtures/telegram-foundation/phase7_5_VXSE53_20260728162718_bf35e8ea1825.xml の IntensityStation を 1 つずつ複製して計 30,000 点にし、足した点の Code を 8000000 から 1 ずつ振った報（run.mjs の stations30k と同じ形）で、試行ごとに EventID を R<i>E0 に替える。1 つの process で空回し 3 回の後に 10 回測り、試行ごとに ingestXmlData の replay → decodeMaterial で新しく decode する（測る区間の外）。state は毎回空、clock は ReportDateTime＋60 秒。区間は reduceSeismicUnit(state, { kind: \"receive\", material, clock }) の 1 呼び出しを performance.now() で挟み、10 回の中央（真ん中 2 つの平均）と p90（昇順の 9 番目）を出す。採った 1 件目が earthquakes 1 件でなければ止める。dist-old と dist-new のそれぞれで、3 つの process を間に 10 秒置いて回す。合否: dist-new の 3 つの中央がどれも 55 ms 以下で、dist-old の 3 つの中央のどれよりも小さい。外れたら uptime を添えて 2 回まで測り直し、それでも外れれば製品を変えずに止めて報告する (3) host: 変更の前と後に 1 巡ずつ、requiredCommands の FLEQ_C7_AC12=1 の vitest を回し、出力の P3-SP-AC01-WIDE-RAW の行の wideVxse53・wideVxse53Tsunami の各 10 行の b（decode の終わり→generationRaisedMs）の中央と最大を前と後で並べて書く（Q-UQR2-MEASURE の EEW の中央は 89.1 → 69.8 ms）。合否: 後の中央がどちらも前の中央より小さい (4) 成果物に、機種・node -v・各組の uptime・3 process ずつの中央と p90・host の b の中央と最大を書く。書いた後に reconstruction/.dr-tmp/uqr2/ を消す。Pi の値は測らない（outOfScope）",
+        "requirement": "所要（P4-UQR2-RES-01）: 測りは全部、統合担当が実装担当の patch を受け取った後に Mac mini（Mac14,3）で回す。実装担当は測らない。node は bash -lc の既定（Q-UQR2-PROBE-FORM は v26.12.1。版が違えば記録に書く。node@22 は使わない）。手順は Q-UQR2-PROBE-FORM に倣い、script は repo に入れない（置き場は repo の外） (0) 2 つの木: baseOid の木（old）と、baseOid に patch を当てた木（new）を、使い捨ての clone か worktree で作る（node_modules は lockfile が同じなら cp -cR）。それぞれで tsc --project を reconstruction/tsconfig.json → reconstruction/src/display/chrome-eew/tsconfig.json → reconstruction/src/display/screen/tsconfig.json の 3 本と、vitest run --config reconstruction/vitest.config.ts reconstruction/test/seismic-unit reconstruction/test/display-wire --maxWorkers=2 を回し、1 本でも rc≠0 なら測らない (1) 中央の定め（本契約の全ての所で同じ）: 1 つの系列から有限値をちょうど 10 件取り、昇順に並べた 5 番目と 6 番目の平均（丸める前の値）。p90 は昇順の 9 番目。b が null の行や有限でない値があって有限値が 10 件に満たない系列は失格で、その組を測り直す (2) 負荷: 各組の前に uptime を書く。tmux に gate-* のセッションがあれば最大 15 分待つ。uptime の 1 分の load average が 4 を超える組は採らず、4 以下になってからその組をやり直す（15 分待って下がらなければ止めて報告する） (3) process の中: 入力は test/fixtures/telegram-foundation/phase7_5_VXSE53_20260728162718_bf35e8ea1825.xml の IntensityStation を 1 つずつ複製して計 30,000 点にし、足した点の Code を 8000000 から 1 ずつ振った報（run.mjs の stations30k と同じ形）で、試行ごとに EventID を R<i>E0 に替える。1 つの process で空回し 3 回の後に 10 回測り、試行ごとに ingestXmlData の replay → decodeMaterial で新しく decode する（測る区間の外）。state は毎回空、clock は ReportDateTime＋60 秒。区間は reduceSeismicUnit(state, { kind: \"receive\", material, clock }) の 1 呼び出しを performance.now() で挟む。採った 1 件目が earthquakes 1 件でなければ止める。old の木の dist の process → new の木の dist の process を 1 組とし、process の間に 10 秒あけて 3 組回す。合格: 3 組すべてで、new の中央が 55 ms 以下で、同じ組の old の中央より小さい (4) host: requiredCommands の FLEQ_C7_AC12=1 の vitest を、old の木 → new の木で 1 組とし、3 組回す。出力の P3-SP-AC01-WIDE-RAW の行の wideVxse53（EEW）・wideVxse53Tsunami（津波）の各 10 行から、b（decode の終わり→generationRaisedMs）の中央と最大を出す。合格: EEW と津波のそれぞれで、new の 3 組の中央の中央（3 つの真ん中）が old の 3 組の中央の中央より小さい（Q-UQR2-MEASURE の前の中央は EEW 89.1 ms・津波 89.2 ms） (5) 測り直し（判定の前に決めた規則）: (3) か (4) の合格を満たさないときは、1 回だけ、old と new の両側を (3)(4) の組ごと全部やり直し、2 回目の結果で判定する。2 回目も満たさなければ製品を変えずに止めて報告する。(1) の失格と (2) の負荷で組をやり直したときは、この 1 回に数えない (6) 記録: 機種・node -v・各組の uptime・(3) の 3 組の old と new の中央と p90・(4) の 3 組の EEW と津波の中央と最大を、採らなかった組と 1 回目の記録も含めて全部、統合担当が配送の記録（本契約の questionResolutions）に書く。Pi の値は測らない（outOfScope）",
         "evidenceRefs": [
           "reconstruction/test/seismic-unit/seismic-host.test.ts:242 «21d433798f921e94»",
           "reconstruction/test/seismic-unit/seismic-host.test.ts:215 «09417dcddf97e770»",
@@ -251,7 +251,7 @@
       },
       {
         "id": "P4-UQR2-AC04",
-        "requirement": "«» の付け直し（統合担当が配送の commit で当てる。P4-UQR2-D-FORM=B。数は Q-UQR2-ANCHORS）: (1) 先に、中身が変わる・消える行を引く 4 個を手で直す。行の番号と anchor（check-manifest.mjs の lineAnchor と同じ式）を、直した後の seismic.ts の次の行へ付け直す: p3-unit-q-capacity.json:463 の :114 → observationOf の walk の中で Name の欠けを判定する行、p4-uq-reduce-perf.json:240 の :121 → 新しい observationOf の宣言の行、p3-seismic-event-limit.json:238 の :137 → items.push の行、p3-replay-watch-002.json:509 の :141 → observed を組む return の行。道具は anchor が 0 行の «» で止まるので、この 4 個が先 (2) python3 ~/dev/fleq-vault-archive/tools/reanchor-target.py reconstruction/src/domains/seismic/seismic.ts を回し、行がずれた契約の json の «» 18 個と、本契約の :119 より下を引く «» 4 個を直し、変えた契約の meta.sha256 を取り直させる (3) 表の md 2 つの 7 個（p4-uq-quake-rows-tables.md の :26・:27 の 2 個・:80、p4-uq-quake-rows-002-tables.md の :41 の 2 個・:42）の行の番号を、anchor の値は変えずに手で直す (4) 手で直して道具が触らなかった契約（p3-seismic-event-limit.json・p4-uq-reduce-perf.json。p3-unit-q-capacity.json・p3-replay-watch-002.json はほかに行のずれる «» を持つので道具が取り直す）の meta.sha256 を hashConvention で取り直す (5) check-contract・check-sequences が PASS（WARN は baseOid=unassigned の契約だけ）。sequences.json・manifest.json は変えない。seismic-unit.ts を引く «» は直さない（0 個） (6) 構造的欠陥台帳 119（repo の外）の局所修正の状態に、本契約で減った値（AC03 の中央）と残り（XML の parse・GC・3 件目の畳みの fit）を書く",
+        "requirement": "«» の付け直し（統合担当が配送の commit で当てる。P4-UQR2-D-FORM=B。数は Q-UQR2-ANCHORS）: (1) 先に、中身が変わる・消える行を引く 4 個を手で直す。行の番号と anchor（check-manifest.mjs の lineAnchor と同じ式）を、直した後の seismic.ts の次の行へ付け直す: p3-unit-q-capacity.json:463 の :114 → observationOf の walk の中で Name の欠けを判定する行、p4-uq-reduce-perf.json:240 の :121 → 新しい observationOf の宣言の行、p3-seismic-event-limit.json:238 の :137 → items.push の行、p3-replay-watch-002.json:509 の :141 → observed を組む return の行。道具は anchor が 0 行の «» で止まるので、この 4 個が先 (2) python3 ~/dev/fleq-vault-archive/tools/reanchor-target.py reconstruction/src/domains/seismic/seismic.ts を回し、行がずれた契約の json の «» 18 個と、本契約の :119 より下を引く «» 4 個を直し、変えた契約の meta.sha256 を取り直させる (3) 表の md 2 つの 7 個（p4-uq-quake-rows-tables.md の :26・:27 の 2 個・:80、p4-uq-quake-rows-002-tables.md の :41 の 2 個・:42）の行の番号を、anchor の値は変えずに手で直す。直した後の 7 個を、reconstruction/tools/corpus/check-manifest.mjs の citedLine（lineAnchor で行の中身を照合し、その anchor が 1 行だけに当たることを確かめる）で 1 個ずつ確かめ、結果を配送の記録に書く（check-contract は md を読まない） (4) 手で直して道具が触らなかった契約（p3-seismic-event-limit.json・p4-uq-reduce-perf.json。p3-unit-q-capacity.json・p3-replay-watch-002.json はほかに行のずれる «» を持つので道具が取り直す）の meta.sha256 を hashConvention で取り直す (5) check-contract・check-sequences が PASS（WARN は baseOid=unassigned の契約だけ）。sequences.json・manifest.json は変えない。seismic-unit.ts を引く «» は直さない（0 個） (6) 構造的欠陥台帳 119（repo の外）の局所修正の状態に、本契約で減った値（AC03 の中央）と残り（XML の parse・GC・3 件目の畳みの fit）を書く",
         "evidenceRefs": [
           "reconstruction/contracts/p3-unit-q-capacity.json",
           "reconstruction/contracts/p4-uq-reduce-perf.json",
@@ -333,7 +333,7 @@
         "cwd": ".",
         "target": "reconstruction/test/seismic-unit/seismic-host.test.ts",
         "stage": "implementation",
-        "purpose": "AC03 (3) の host の所要（Mac mini で変更の前と後に 1 巡ずつ）"
+        "purpose": "AC03 (4) の host の所要。統合担当が patch を受け取った後に Mac mini で、old の木と new の木を交互に 3 組回す。実装担当は回さない"
       },
       {
         "command": "git diff --check -- <allowed_paths>",
@@ -346,10 +346,11 @@
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
       "最小実装・最小テスト: 仕組みは足さない（observationOf の引数 1 つと戻りの namesMissing の旗だけ。無いと名前の欠けの印と WARN を付けられない）。型・設定・helper の file は足さない。常設の試験は P4-UQR2-T01 の 1 本だけ（contractBoundary）",
-      "最初の作業: AC03 (1) の dist-old を作り、AC03 (2)(3) の変更の前の測りを回してから src を変える",
-      "AC02 (b) の T01 の前後と変異の結果、AC03 (2) の測りの script の中身と dist-old・dist-new の 3 process ずつの中央と p90、AC03 (3) の前後の b の中央・最大、機種・node -v・各組の uptime",
+      "最初の作業: AC02 (c) の dist-old を作ってから src を変える",
+      "AC02 (b) の T01 の前後と変異の結果、AC02 (c) の比べの script の中身と出力（報の数・比べた組の数・不一致の数・変異ごとの不一致の数）",
+      "AC03 の測りは実装担当は回さない（統合担当が patch を受け取った後に Mac mini で回し、配送の記録に書く）",
       "旧築（src/）と test/fixtures を変えないので、旧築の build と test は要らない",
-      "残存: (1) 同じ値は既存の試験と T01 と Q-UQR2-ORDER・Q-UQR2-BYTES の読みで示し、使い捨ての比べ（001 の AC02）は回さない（P4-UQR2-D-EQUIVALENCE=A） (2) 時間は Mac mini の測りで、機械の負荷で揺れる。host は前後 1 回ずつ。Pi の値は無い (3) 所要の測り（AC03）は CI では走らない"
+      "残存: (1) 同じ値は既存の試験と T01 と AC02 (c) の比べ（corpus と変形の報）と Q-UQR2-ORDER・Q-UQR2-BYTES の読みで示し、形式の証明ではない (2) 時間は Mac mini の測りで、機械の負荷で揺れる。Pi の値は無い (3) 所要の測り（AC03）は CI では走らない"
     ],
     "unresolvedQuestions": []
   }
