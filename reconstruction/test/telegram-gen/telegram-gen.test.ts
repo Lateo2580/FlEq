@@ -137,7 +137,7 @@ describe("telegram-gen", () => {
         const step = reduceEewUnit(state, { kind: "receive", material: decode(report.xml, "VXSE45"), clock: clock(report.xml) });
         expect(step.decisions[0].decision).toBe("changed");
         const last = i === result.reports.length - 1;
-        expect(step.state.current.some((c) => c.eventId === result.eventId)).toBe(!last);
+        expect(step.state.current.some((c) => c.eventId === result.eventId && c.terminal === last)).toBe(true);
         state = step.state;
       });
     }
@@ -185,7 +185,7 @@ describe("telegram-gen", () => {
           expect(first.decisions[0].decision).toBe("changed");
           const after = reduceEewUnit(first.state, { kind: "receive", material: decode(cancel.reports[0].xml, family), clock: at(cancel.reports[0].xml) });
           expect(after.decisions[0].decision).toBe("changed");
-          expect(after.state.current.some((c) => c.eventId === normal.eventId)).toBe(false);
+          expect(after.state.current.some((c) => c.eventId === normal.eventId && c.terminal)).toBe(true);
         } else if (family === "VXSE51") {
           const first = reduceSeismicUnit(seismicEmpty(), { kind: "receive", material: decode(normal.reports[0].xml, family), clock: at(normal.reports[0].xml) });
           expect(first.decisions[0].decision).toBe("changed");

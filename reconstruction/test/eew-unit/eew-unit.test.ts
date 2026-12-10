@@ -394,7 +394,7 @@ describe("P2 EEW unit", () => {
       .replace("<Earthquake>", "<Earthquake><Condition>仮定震源要素</Condition>")
       .replace("</Body>", "<NextAdvisory>最終報</NextAdvisory></Body>")
       .replace(">5.8</jmx_eb:Magnitude>", ">6.0</jmx_eb:Magnitude>")));
-    expect(final.state.current).toEqual([]);
+    expect(final.state.current.filter((item) => !item.terminal)).toEqual([]);
     expect(finalCorrection.decisions[0]).toMatchObject({ decision: "unchanged", reason: "duplicate" });
   });
 
@@ -410,7 +410,7 @@ describe("P2 EEW unit", () => {
     expect(recovered.state.notices[0].firstReportNotified).toBe(true);
     const live = receive(recovered.state, { ...cancelled, origin: "live" });
     expect(live.decisions[0].decision).toBe("changed");
-    expect(live.state.current).toEqual([]);
+    expect(live.state.current.filter((item) => !item.terminal)).toEqual([]);
     expect(live.state.intents).toEqual([]);
     const empty = emptyState();
     const historicalFirst = receive(empty, { ...decodeFixture("37_01_01_240613_VXSE43", "VXSE43"), origin: "recovery" });
@@ -607,13 +607,13 @@ describe("P2 EEW unit", () => {
     expect(gap.decisions[0]).toMatchObject({ decision: "changed", change: "semantic" });
     expect(gap.state.current[0].serial).toBe(3);
     state = receive(state, cancelled).state;
-    expect(state.current).toEqual([]);
+    expect(state.current.filter((item) => !item.terminal)).toEqual([]);
     const correction = decodeFixture("37_01_02_240613_VXSE43", "VXSE43", (xml) =>
       xml.replace("2024-04-17T23:15:10+09:00", "2024-04-17T23:18:00+09:00").replace("2024-04-17T14:15:10Z", "2024-04-17T14:18:00Z"));
     expect(receive(state, correction).state.current.some((item) => item.operation === "normal")).toBe(true);
 
     const terminal = receive(state, final45);
-    expect(terminal.state.current.some((item) => item.family === "VXSE45")).toBe(false);
+    expect(terminal.state.current.some((item) => item.family === "VXSE45" && !item.terminal)).toBe(false);
     expect(terminal.state.gates.find((item) => item.family === "VXSE45")?.terminal).toBe(true);
 
   });
@@ -1043,13 +1043,13 @@ describe("P2 EEW unit", () => {
     oldAck.root.pump();
     oldAck.flush();
     expect(urgent(oldAck).checkpointAttempts["U-E"]).toMatchObject({ generation: 1, postCaptureDirtySince: cancellationAt });
-    expect(oldAck.unit("U-E").current).toEqual([]);
+    expect(oldAck.unit("U-E").current.map((item) => [item.family, item.terminal])).toEqual([["VXSE43", true]]);
     now++;
     // The generation-2 save the ack starts at once (P3-UWR-AC03) is kept from the owner here.
     oldAck.holdRequests((_place, request) => request.kind === "checkpointGrant");
     oldAckOpened();
     await oldAck.settle();
-    expect(oldAck.unit("U-E").current).toEqual([]);
+    expect(oldAck.unit("U-E").current.map((item) => [item.family, item.terminal])).toEqual([["VXSE43", true]]);
     expect(oldAck.unit("U-E").persistence).toMatchObject({ currentGeneration: 2, savedGeneration: 1, kind: "pending" });
     expect(oldAck.unit("U-E").persistence?.dirtySince).toBe(cancellationAt);
 
@@ -1063,7 +1063,7 @@ describe("P2 EEW unit", () => {
     now++;
     await report(failed, cancelled.inputId);
     const afterFailureCancel = failed.unit("U-E");
-    expect(afterFailureCancel.current).toEqual([]);
+    expect(afterFailureCancel.current.map((item) => [item.family, item.terminal])).toEqual([["VXSE43", true]]);
     expect(afterFailureCancel.persistence).toMatchObject({ kind: "failed", currentGeneration: 2, savedGeneration: null });
     expect(afterFailureCancel.intents.some((item) => item.id === unit.intents[0].id)).toBe(false);
 
@@ -1097,7 +1097,7 @@ describe("P2 EEW unit", () => {
       expect(duplicate.intents).toEqual([]);
     }
     const cancelled = receive(state, decodeFixture("37_01_03_240613_VXSE43", "VXSE43"), BASE_TIME + 14_999);
-    expect(cancelled.state.current).toEqual(state.current.filter((current) => current.operation !== "normal"));
+    expect(cancelled.state.current.map((current) => current.operation !== "normal" ? current : [current.family, current.terminal])).toEqual([...state.current.filter((current) => current.operation !== "normal"), ["VXSE43", true]]);
     expect(cancelled.state.gates.filter((gate) => gate.operation !== "normal"))
       .toEqual(state.gates.filter((gate) => gate.operation !== "normal"));
     expect(cancelled.state.intents.filter((intent) => intent.operation !== "normal"))
@@ -1279,7 +1279,7 @@ describe("P2 EEW unit", () => {
         const terminalSerial = operation === "normal" ? 6 : 5;
         const ended = receive(terminalBase, decodeFixture("37_01_03_240613_VXSE43", family, (xml) =>
           withOperation(xml, operation).replace("<Serial>2</Serial>", `<Serial>${terminalSerial}</Serial>`)));
-        expect(ended.state.current).toEqual([]);
+        expect(ended.state.current.filter((item) => !item.terminal)).toEqual([]);
       }
   });
 
@@ -1333,7 +1333,7 @@ describe("P2 EEW unit", () => {
           ? sentLater(xml.replace("</Body>", "<NextAdvisory>最終報</NextAdvisory></Body>")) : xml);
         // P3-NL-AC05 (1): 置き換えた pending は記録を残さないので、その期限は次の期限に入らない。
         expect(receive(state, end, BASE_TIME + age).nextDeadline).toEqual(terminal
-          ? { wallTimeMs: BASE_TIME + age + 15_000, monotonicMs: null } : { wallTimeMs: BASE_TIME + age + 86_400_000, monotonicMs: null });
+          ? { wallTimeMs: BASE_TIME + age + 15_000, monotonicMs: null } : { wallTimeMs: BASE_TIME + age + 600_000, monotonicMs: null });
       }
       const result = reduceEewUnit(state, { kind: "intentUpdate", intentUpdate: selection, clock: clock(BASE_TIME + age) });
       expect(result.nextDeadline).toEqual(age < 15_000 ? expected : currentDeadline);
@@ -1475,11 +1475,11 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 U-E lifetime, horizon and same-version co
       withReport(String(20260101000000 + i), new Date(start + i * 30_000).toISOString()), `f01-${i}`), start + i * 30_000);
     const lastTtl = at("2026-01-01T14:15:45+09:00");
     expect([filled.state.gates.length, filled.state.current.length, filled.state.intents.map((item) => item.channel)])
-      .toEqual([512, 0, ["desktop", "sound"]]);
-    expect(filled.nextDeadline?.wallTimeMs).toBe(lastTtl);
+      .toEqual([512, 512, ["desktop", "sound"]]);
+    expect(filled.nextDeadline?.wallTimeMs).toBe(at("2026-01-01T10:02:00+09:00"));
     const quiet = deadline(filled.state, lastTtl);
     const firstRetain = at("2026-01-02T10:00:00+09:00");
-    expect([quiet.state.intents.length, quiet.nextDeadline?.wallTimeMs]).toEqual([0, firstRetain]);
+    expect([quiet.state.intents.length, quiet.nextDeadline?.wallTimeMs]).toEqual([0, at("2026-01-01T14:16:00+09:00")]);
     const state = quiet.state;
     const fresh = (wallTimeMs: number) => decodeFixture(FINAL, "VXSE45",
       withReport("20260102000000", new Date(wallTimeMs).toISOString()), `f01-new-${wallTimeMs}`);
@@ -1581,7 +1581,7 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 U-E lifetime, horizon and same-version co
     const three = receive(emptyState(), correction("3"), report);
     const seven = receive(three.state, correction("7", false, "7", 1), report);
     expect(seven.decisions[0]).toMatchObject({ decision: "changed", change: "semantic" });
-    expect([seven.state.current, seven.state.gates.length]).toEqual([[], 1]);
+    expect([seven.state.current.map((item) => item.terminal), seven.state.gates.length]).toEqual([[true], 1]);
     expect(seven.state.intents.map((item) => [item.channel, item.payload.body])).toEqual([
       ["desktop", "最終報: 訂正: テスト震源 / M5.0 / 最大予測震度7"], ["sound", "最終報: 訂正: テスト震源 / M5.0 / 最大予測震度7"]]);
     expect(seven.state.intents.some((item) => three.intents.some((old) => old.id === item.id))).toBe(false);
@@ -1590,7 +1590,7 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 U-E lifetime, horizon and same-version co
     // 最大予測震度と warningClass を変えず区域の値だけを訂正した版も差として採用し、旧 pending を差し替える（P3-LIFE-D-F17KEY=A）。
     const regional = receive(seven.state, correction("7", false, "6+", 2), report);
     expect(regional.decisions[0]).toMatchObject({ decision: "changed", change: "semantic" });
-    expect(regional.state.current).toEqual([]);
+    expect(regional.state.current.map((item) => item.terminal)).toEqual([true]);
     expect(regional.state.intents.map((item) => item.payload.body)).toEqual(["最終報: 訂正: テスト震源 / M5.0 / 最大予測震度7", "最終報: 訂正: テスト震源 / M5.0 / 最大予測震度7"]);
     expect(regional.state.intents.some((item) => seven.intents.some((old) => old.id === item.id))).toBe(false);
     expect(receive(regional.state, correction("7", false, "6+", 2), report).decisions[0]).toMatchObject({ decision: "unchanged", reason: "duplicate" });
@@ -1625,7 +1625,7 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 U-E lifetime, horizon and same-version co
 
   it("P3-EVICT-T01 contractBoundary / AC01,AC03,AC04: a full normal family evicts its oldest aged gate from report + 600,000 ms only", () => {
     const filled = fillFinal(0);
-    expect([filled.gates.length, filled.current.length, filled.intents.length]).toEqual([512, 0, 0]);
+    expect([filled.gates.length, filled.current.length, filled.intents.length]).toEqual([512, 105, 0]);
     const w0 = S + 600_000;
     const refused = receive(filled, eviction("20260102000000", w0 - 1, "live"), w0 - 1);
     expect(refused.decisions[0].decision).toBe("capacityExceeded");
@@ -1911,12 +1911,247 @@ it("P4-RL-T01 acceptance / P4-RL-AC02 (5): U-E removals are evicted, expired, ca
   expect([
     removals(receive(full, material(9000, "normal"))),
     removals(reduceEewUnit(first, { kind: "deadline", clock: clock(Date.parse("2024-04-17T14:14:59Z") + 600_000) })),
-    removals(receive(first, decodeFixture("37_01_03_240613_VXSE43", "VXSE43"))),
-    removals(receive(first, final)),
+    removals(reduceEewUnit(receive(first, decodeFixture("37_01_03_240613_VXSE43", "VXSE43")).state, { kind: "deadline", clock: clock(BASE_TIME + 600_000) })),
+    removals(reduceEewUnit(receive(first, final).state, { kind: "deadline", clock: clock(BASE_TIME + 600_000) })),
   ]).toEqual([
     [["test/VXSE43/00000000000003", "evicted"]],
     [[SUBJECT, "expired"]],
     [[SUBJECT, "cancelled"]],
     [[SUBJECT, "ended"]],
   ]);
+});
+
+// ---- P4-EEW-DISPLAY-001（表 §3・§9）: 報時刻 seconds 秒（23:14:59 起点）の X の報。Control/DateTime は報時刻＋control 秒。 ----
+const P4_T0 = Date.parse("2024-04-17T23:14:59+09:00"), P4_X = "20240417231454", P4_HEADLINE = "緊急地震速報（警報）を取り消します。";
+let p4Inputs = 0;
+function p4Report(family: "VXSE43" | "VXSE45", kind: "live" | "final" | "cancel", seconds: number,
+  options: Readonly<{ eventId?: string; control?: number; operation?: Operation }> = {}): DecodedMaterial {
+  const file = family === "VXSE45" ? "77_01_01_240613_VXSE45" : kind === "cancel" ? "37_01_03_240613_VXSE43" : "37_01_01_240613_VXSE43";
+  const reportMs = P4_T0 + seconds * 1000, jst = new Date(reportMs + 9 * 3_600_000).toISOString().replace(".000Z", "+09:00");
+  return decodeFixture(file, family, (xml) => {
+    const out = withOperation(xml, options.operation ?? "normal")
+      .replace(/<DateTime>[^<]*<\/DateTime>/, `<DateTime>${new Date(reportMs + (options.control ?? 0) * 1000).toISOString()}</DateTime>`)
+      .replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, `<ReportDateTime>${jst}</ReportDateTime>`)
+      .replace(/<EventID>[^<]*<\/EventID>/, `<EventID>${options.eventId ?? P4_X}</EventID>`);
+    return kind === "final" ? out.replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>")
+      : kind === "cancel" && family === "VXSE45" ? out.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>") : out;
+  }, `p4-${++p4Inputs}`);
+}
+const p4At = (seconds: number) => P4_T0 + seconds * 1000;
+const p4Subject = (family: "VXSE43" | "VXSE45", eventId = P4_X) => `normal/${family}/${eventId}`;
+const p4Receive = (state: EewUnitState, material: DecodedMaterial, seconds: number, basis?: "verified" | "awaiting" | "unverified") =>
+  reduceEewUnit(state, { kind: "receive", material, clock: clock(p4At(seconds)), basis });
+const p4Tick = (state: EewUnitState, seconds: number) => reduceEewUnit(state, { kind: "deadline", clock: clock(p4At(seconds)) });
+// 通知の証拠を作る（表 §9.3 の (1)）: その step の intent を配送済みにする。
+const p4Delivered = (step: EewUnitStep, seconds: number) => reduceEewUnit(step.state, { kind: "intentUpdate", clock: clock(p4At(seconds)),
+  intentUpdate: step.intents.map((item) => ({ ...item, attempts: 1, nextAttemptAt: p4At(seconds), disposition: "delivered" as const, lossReason: null })) }).state;
+const p4Diffs = (step: EewUnitStep) => step.displayChanges.map((change) => [change.subject, change.after == null ? change.removal : "shown"]);
+const p4Gate = (state: EewUnitState, family: "VXSE43" | "VXSE45") => state.gates.find((gate) => gate.subject === p4Subject(family))?.currentUntil;
+const p4Live = (state: EewUnitState) => state.current.filter((item) => !item.terminal).length;
+const p4Sounds = (...steps: EewUnitStep[]) => steps.reduce((sum, step) => sum + step.intents.filter((item) => item.channel === "sound").length, 0);
+
+describe("P4-EEW-T01 acceptance / P4-EEW-AC01: terminal currents (表 §3・§9.1・§9.2 の U-E の行)", () => {
+  it("S1・S4b: a final report keeps a terminal current for 2 minutes, a late final creates none and ends the other family", () => {
+    const final = p4Receive(emptyState(), p4Report("VXSE43", "final", 0), 1);
+    expect([final.state.current[0]?.terminal, final.state.current[0]?.cancel, p4Gate(final.state, "VXSE43")]).toEqual([true, undefined, p4At(0) + 120_000]);
+    const n45 = p4Receive(emptyState(), p4Report("VXSE45", "live", 0), 1);
+    const late = p4Receive(n45.state, p4Report("VXSE43", "final", 10), 200);
+    expect([late.state.current, p4Diffs(late)]).toEqual([[], [[p4Subject("VXSE45"), "ended"]]]);
+  });
+
+  it("S2・S3・(b)(c): a cancel copies the winner into a cancel current, even when only the other family had a current, and ends that family", () => {
+    const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+    const cancel = p4Receive(n43.state, p4Report("VXSE43", "cancel", 30), 31);
+    expect(cancel.state.current).toHaveLength(1);
+    expect(cancel.state.current[0]).toMatchObject({ terminal: true, source: { infoTypeRaw: "取消" }, hypocenterName: n43.state.current[0].hypocenterName,
+      cancel: { reportDateTimeRaw: "2024-04-17T23:14:59+09:00", text: P4_HEADLINE }, prediction: { areas: [], areaCoverage: "none" }, reportAreas: [], magnitude: null });
+    expect(p4Gate(cancel.state, "VXSE43")).toBe(p4At(30) + 600_000);
+    const n45 = p4Receive(emptyState(), p4Report("VXSE45", "live", 0), 1);
+    const other = p4Receive(n45.state, p4Report("VXSE43", "cancel", 30), 31);
+    // 作る差分を消す差分より前に出す（表 §9.1 (m) の 7）。
+    expect(p4Diffs(other)).toEqual([[p4Subject("VXSE43"), "shown"], [p4Subject("VXSE45"), "cancelled"]]);
+    expect([other.state.current.map((item) => item.subject), p4Gate(other.state, "VXSE45")]).toEqual([[p4Subject("VXSE43")], null]);
+    expect(p4Diffs(p4Receive(emptyState(), p4Report("VXSE43", "cancel", 30), 31))).toEqual([]);
+  });
+
+  it("(c)(d)・(m) の 7: a terminal report ends the other family after its own diff, a live report replaces the other family's terminal current", () => {
+    const f43 = p4Receive(emptyState(), p4Report("VXSE43", "final", 0), 1);
+    expect(p4Diffs(p4Receive(f43.state, p4Report("VXSE45", "final", 10), 11))).toEqual([[p4Subject("VXSE45"), "shown"], [p4Subject("VXSE43"), "ended"]]);
+    expect(p4Diffs(p4Receive(f43.state, p4Report("VXSE45", "cancel", 10), 11))).toEqual([[p4Subject("VXSE45"), "shown"], [p4Subject("VXSE43"), "cancelled"]]);
+    const replaced = p4Receive(f43.state, p4Report("VXSE45", "live", 10), 11);
+    expect([p4Diffs(replaced), p4Gate(replaced.state, "VXSE43"), p4Live(replaced.state)]).toEqual([[[p4Subject("VXSE45"), "shown"], [p4Subject("VXSE43"), "replaced"]], null, 1]);
+  });
+
+  it("(e) J6: the original report time comes from the winner before the cancel, also across a second cancel of the other family", () => {
+    const n45 = p4Receive(emptyState(), p4Report("VXSE45", "live", -5), 1);
+    const c43 = p4Receive(n45.state, p4Report("VXSE43", "cancel", 10), 11);
+    const c45 = p4Receive(c43.state, p4Report("VXSE45", "cancel", 20), 21);
+    expect(c45.state.current.map((item) => [item.subject, item.cancel?.reportDateTimeRaw])).toEqual([[p4Subject("VXSE45"), "2024-04-17T23:14:54+09:00"]]);
+    const f45 = p4Receive(emptyState(), p4Report("VXSE45", "final", -3), 1);
+    expect(p4Receive(f45.state, p4Report("VXSE43", "cancel", 10), 11).state.current[0].cancel?.reportDateTimeRaw).toBe("2024-04-17T23:14:56+09:00");
+  });
+
+  it("S10・(j): after a cancel a newer report is a fresh current, the same cancel and final are duplicates, expiry only removes", () => {
+    const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+    const cancel = p4Receive(n43.state, p4Report("VXSE43", "cancel", 10), 11);
+    const fourth = p4Receive(cancel.state, p4Report("VXSE43", "live", 20), 21);
+    expect([fourth.state.current[0].terminal, fourth.state.current[0].retainedPrediction ?? null]).toEqual([false, null]);
+    expect(fourth.outcomes[0]).toMatchObject({ subjects: [{ transition: "activated" }] });
+    expect(p4Receive(cancel.state, p4Report("VXSE43", "cancel", 10), 12).decisions[0]).toMatchObject({ reason: "duplicate" });
+    const final = p4Receive(emptyState(), p4Report("VXSE43", "final", 0), 1);
+    expect(p4Receive(final.state, p4Report("VXSE43", "final", 0), 2).decisions[0]).toMatchObject({ reason: "duplicate" });
+    const expired = p4Tick(cancel.state, 10 + 600);
+    expect([p4Diffs(expired), expired.decisions, expired.outcomes, expired.state.current]).toEqual([[[p4Subject("VXSE43"), "cancelled"]], [], [], []]);
+    // intent の失効（deliveryOnly）と分けるため、配送済みの state で期限を当てる。
+    const ended = p4Tick(p4Delivered(final, 1), 120);
+    expect([p4Diffs(ended), ended.decisions, ended.outcomes]).toEqual([[[p4Subject("VXSE43"), "ended"]], [], []]);
+    // view は終端の current を数えない（旧の画面と要約、AC01 (8)）。
+    expect([toEewView(cancel.state).current, toEewView(cancel.state).activeCount, toEewView(final.state).activeCount]).toEqual([[], 0, 0]);
+  });
+
+  it("OLDER-AFTER-TERMINAL=B・LATE-CANCEL=A・CANCEL-AFTER-EXPIRY=A", () => {
+    const f43 = p4Receive(emptyState(), p4Report("VXSE43", "final", 5), 6);
+    expect(p4Receive(f43.state, p4Report("VXSE45", "live", 0), 7).state.current.map((item) => [item.subject, item.terminal])).toEqual([[p4Subject("VXSE43"), true]]);
+    const late43 = p4Receive(emptyState(), p4Report("VXSE43", "final", 180), 180);
+    expect(p4Receive(late43.state, p4Report("VXSE45", "final", 0), 185).state.current.map((item) => [item.subject, item.terminal])).toEqual([[p4Subject("VXSE43"), true]]);
+    const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 1000), 1000);
+    const lateCancel = p4Receive(n43.state, p4Report("VXSE43", "cancel", 399, { control: 700 }), 1001);
+    expect([lateCancel.state.current, p4Diffs(lateCancel)]).toEqual([[], [[p4Subject("VXSE43"), "cancelled"]]]);
+    const afterExpiry = p4Receive(p4Tick(f43.state, 5 + 120).state, p4Report("VXSE43", "cancel", 130), 131);
+    expect(afterExpiry.state.current).toEqual([]);
+  });
+
+  it("CROSS-FAMILY-SOUND=B: the cancel sound counts of 表 §9.3 scenes 3・5・6・8・9 follow column B", () => {
+    const both = () => {
+      const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+      const n45 = p4Receive(p4Delivered(n43, 1), p4Report("VXSE45", "live", 2), 3);
+      return p4Delivered(n45, 3);
+    };
+    const c43 = p4Receive(both(), p4Report("VXSE43", "cancel", 10), 11);
+    expect(p4Sounds(c43, p4Receive(c43.state, p4Report("VXSE45", "cancel", 20), 21))).toBe(2);
+    expect(p4Sounds(c43)).toBe(1);
+    const only45 = p4Receive(emptyState(), p4Report("VXSE45", "live", 0), 1);
+    expect(p4Sounds(p4Receive(p4Delivered(only45, 1), p4Report("VXSE43", "cancel", 10), 11))).toBe(1);
+    expect(p4Sounds(c43, p4Receive(c43.state, p4Report("VXSE43", "cancel", 40), 41))).toBe(2);
+    const only43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+    const first = p4Receive(p4Delivered(only43, 1), p4Report("VXSE43", "cancel", 10), 11);
+    const again = p4Receive(first.state, p4Report("VXSE43", "cancel", 40), 41);
+    expect(p4Sounds(first, again)).toBe(2);
+    expect([again.state.current[0].cancel?.reportDateTimeRaw, p4Gate(again.state, "VXSE43")]).toEqual(["2024-04-17T23:14:59+09:00", p4At(40) + 600_000]);
+  });
+
+  it("full notifications (ヘルツ r4 の P2): a cancel of X with 128 other intents makes the cancel card but no new intent", () => {
+    const x = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+    const quiet = { ...p4Delivered(x, 1), intents: Array.from({ length: 128 }, (_, index) => pendingIntent(`normal/VXSE43/${String(index).padStart(14, "0")}`, p4At(5))) };
+    const cancel = p4Receive(quiet, p4Report("VXSE43", "cancel", 10), 11);
+    const before = new Set(quiet.intents.map((item) => item.id));
+    expect([cancel.intents, cancel.state.intents.every((item) => before.has(item.id)), cancel.state.current.map((item) => item.cancel != null)]).toEqual([[], true, [true]]);
+  });
+
+  it("(j) の末尾: a cancel refused by the horizon at full capacity rings once the other intents have expired, without a current", () => {
+    const occupied = { ...emptyState(), intents: Array.from({ length: 128 }, (_, index) => pendingIntent(`normal/VXSE43/${String(index).padStart(14, "0")}`, p4At(700))) };
+    const refused = p4Receive(occupied, p4Report("VXSE43", "cancel", 0), 700);
+    expect([refused.state.current, refused.intents, refused.state.intents.length]).toEqual([[], [], 128]);
+    const retried = p4Receive({ ...refused.state, intents: [] }, p4Report("VXSE43", "cancel", 0), 701);
+    expect([retried.state.current, retried.intents.map((item) => item.channel).sort()]).toEqual([[], ["desktop", "sound"]]);
+  });
+});
+
+describe("P4-EEW-T02 acceptance / P4-EEW-AC02: S11 unverified wall time", () => {
+  it("awaiting and unverified take a report 20 minutes behind the local clock from the received time; verified stays stale", () => {
+    for (const basis of ["awaiting", "unverified"] as const) {
+      const live = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1200, basis);
+      expect([live.intents.length > 0, p4Gate(live.state, "VXSE43")]).toEqual([true, p4At(1200) + 600_000]);
+      expect(p4Gate(p4Receive(emptyState(), p4Report("VXSE43", "final", 0), 1200, basis).state, "VXSE43")).toBe(p4At(1200) + 120_000);
+    }
+    const verified = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1200, "verified");
+    expect(verified.decisions[0]).toMatchObject({ reason: "stale" });
+    expect(verified.diagnostics.map((item) => item.reason)).toContain("eewHorizonStale");
+  });
+});
+
+describe("P4-EEW-T10 acceptance / P4-EEW-AC01 (10): receiving the same report again (dot J8, REFINAL=B)", () => {
+  const restore = (state: EewUnitState, seconds: number) => reduceEewUnit(emptyState(), { kind: "restore", persisted: eewUnitCodec.encode(state), clock: clock(p4At(seconds)) }).state;
+  it("rebuilds a live current silently after restore, keeps a restored final away, and reads the other family table (l)", () => {
+    const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+    const again = p4Receive(restore(p4Delivered(n43, 1), 2), p4Report("VXSE43", "live", 0), 3);
+    expect([again.state.current.length, again.intents]).toEqual([1, []]);
+    const f43 = p4Receive(emptyState(), p4Report("VXSE43", "final", 0), 0);
+    const restored = restore(p4Delivered(f43, 0), 10);
+    const same = p4Receive(restored, p4Report("VXSE43", "final", 0), 30);
+    expect([same.state.current, same.intents]).toEqual([[], []]);
+    // 表 §9.1 (l): Y を受けた後に同じ F43。①〜③ は 45 が ended で current 0、④⑤ は F45 が残り差分 0。
+    const rows: readonly (readonly [DecodedMaterial, readonly (readonly [string, string])[]])[] = [
+      [p4Report("VXSE45", "live", -5), [[p4Subject("VXSE45"), "ended"]]], [p4Report("VXSE45", "live", 5), [[p4Subject("VXSE45"), "ended"]]],
+      [p4Report("VXSE45", "final", -10), [[p4Subject("VXSE45"), "ended"]]], [p4Report("VXSE45", "final", 20), []], [p4Report("VXSE45", "final", 0), []]];
+    rows.forEach(([y, expected], index) => {
+      const withY = p4Receive(restored, y, 20);
+      const repeated = p4Receive(withY.state, p4Report("VXSE43", "final", 0), 30);
+      expect([index, p4Diffs(repeated), repeated.state.current.length, repeated.intents]).toEqual([index, expected, expected.length === 0 ? 1 : 0, []]);
+    });
+  });
+});
+const p4Reason = (step: EewUnitStep) => { const decision = step.decisions[0]; return decision != null && "reason" in decision ? decision.reason : null; };
+
+describe("P4-EEW-T01 acceptance / P4-EEW-AC01 (10): ヘルツ r4 の 5 手（日をまたぐ受け直しと遅れた取消）", () => {
+  it("the same N43 after its gate is stale and leaves N45, then an old new-control C43 cancels N45 and rings", () => {
+    const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+    const expired = p4Tick(p4Delivered(n43, 1), 601);
+    const n45 = p4Receive(expired.state, p4Report("VXSE45", "live", 86_340), 86_341);
+    const gateGone = p4Tick(p4Delivered(n45, 86_341), 86_402);
+    expect(gateGone.state.gates.some((gate) => gate.subject === p4Subject("VXSE43"))).toBe(false);
+    const same = p4Receive(gateGone.state, p4Report("VXSE43", "live", 0), 86_403);
+    expect([p4Reason(same), same.displayChanges, same.intents, same.state.current.map((item) => item.subject)])
+      .toEqual(["stale", [], [], [p4Subject("VXSE45")]]);
+    const cancel = p4Receive(same.state, p4Report("VXSE43", "cancel", 10, { control: 86_000 }), 86_460);
+    expect([p4Diffs(cancel), cancel.state.current, cancel.intents.map((item) => item.channel).sort()])
+      .toEqual([[[p4Subject("VXSE45"), "cancelled"]], [], ["desktop", "sound"]]);
+  });
+});
+
+describe("P4-EEW-T10 acceptance / P4-EEW-AC01 (10): resends, unreadable Control/DateTime and the unnotified version", () => {
+  const restore = (state: EewUnitState, seconds: number) => reduceEewUnit(emptyState(), { kind: "restore", persisted: eewUnitCodec.encode(state), clock: clock(p4At(seconds)) }).state;
+  it("a resent cancel with a gate is a silent duplicate", () => {
+    const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+    const cancel = p4Receive(p4Delivered(n43, 1), p4Report("VXSE43", "cancel", 10), 11);
+    const resent = p4Receive(p4Delivered(cancel, 11), p4Report("VXSE43", "cancel", 10), 12);
+    expect([p4Reason(resent), resent.intents]).toEqual(["duplicate", []]);
+  });
+
+  it("a resent cancel after restore, with the family mark and no gate, is older and silent (表 :279)", () => {
+    const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+    const cancel = p4Receive(p4Delivered(n43, 1), p4Report("VXSE43", "cancel", 10), 11);
+    const restored = restore(p4Delivered(cancel, 11), 12);
+    expect(restored.gates).toEqual([]);
+    const resent = p4Receive(restored, p4Report("VXSE43", "cancel", 10), 13);
+    // eew.ts の older は decision の reason では stale と出る（duplicate 以外の採らない版）。
+    expect([resent.decisions[0]?.decision, p4Reason(resent), resent.state.current.length, resent.intents]).toEqual(["unchanged", "stale", 0, []]);
+  });
+
+  it("a gated resend with an unreadable Control/DateTime is stale, copies the unconfirmed mark once, and stays silent", () => {
+    const unreadable = (inputId: string) => decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml.replace(/<DateTime>[^<]*<\/DateTime>/, "<DateTime>不明</DateTime>"), inputId);
+    const first = p4Receive(emptyState(), unreadable("p4-unreadable-1"), 1);
+    const revision = first.state.current[0]?.source.inputId;
+    const second = p4Receive(p4Delivered(first, 1), unreadable("p4-unreadable-2"), 2);
+    expect([second.decisions[0]?.decision, p4Reason(second), second.state.current[0]?.source.inputId, second.displayChanges.length, second.intents])
+      .toEqual(["unchanged", "stale", revision, 1, []]);
+    const third = p4Receive(second.state, unreadable("p4-unreadable-3"), 3);
+    expect([third.displayChanges, third.intents]).toEqual([[], []]);
+  });
+
+  it("an unnotified F45 refused by full notifications rings after restore once the other intents expire, without a current", () => {
+    const others = Array.from({ length: 128 }, (_, index) => pendingIntent(`normal/VXSE43/${String(index).padStart(14, "0")}`, p4At(0)));
+    const first = p4Receive({ ...emptyState(), intents: others }, p4Report("VXSE45", "final", 0), 1);
+    expect(first.intents).toEqual([]);
+    const restored = restore(first.state, 10);
+    const same = p4Receive({ ...restored, intents: [] }, p4Report("VXSE45", "final", 0), 30);
+    expect([same.state.current, same.intents.map((item) => item.channel).sort()]).toEqual([[], ["desktop", "sound"]]);
+  });
+
+  it("the same N43 after the 24-hour gate is stale and makes no current", () => {
+    const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
+    const gone = p4Tick(p4Delivered(n43, 1), 86_401);
+    const same = p4Receive(gone.state, p4Report("VXSE43", "live", 0), 86_402);
+    expect([p4Reason(same), same.state.current]).toEqual(["stale", []]);
+  });
 });

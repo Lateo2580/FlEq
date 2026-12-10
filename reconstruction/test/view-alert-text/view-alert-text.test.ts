@@ -59,11 +59,11 @@ describe("P3-VIEW-ALERT-TEXT-001 EEW", () => {
     expect(next.decisions[0]).toMatchObject({ decision: "changed", change: "revisionOnly" });
     expect(next.state.current[0].reportAreas[1].arrivalTimeRaw).toBe("2024-04-17T23:15:03+09:00");
     expect(next.state.contentRevision).toBe(first.state.contentRevision + 1);
-    expect(eewStep(first.state, fixture("37_01_03_240613_VXSE43"), "VXSE43", "c").state.current).toEqual([]);
+    expect(eewStep(first.state, fixture("37_01_03_240613_VXSE43"), "VXSE43", "c").state.current.map((item) => [item.terminal, item.reportAreas.length, item.prediction.areas.length])).toEqual([[true, 0, 0]]);
     const final = fixture("77_01_30_260101_VXSE45_FINAL"), before = final.replace(/<NextAdvisory>[^<]*<\/NextAdvisory>/, "").replace("<Serial>30</Serial>", "<Serial>29</Serial>");
     const open = eewStep(emptyEew(), before, "VXSE45", "d");
     expect(open.state.current).toHaveLength(1);
-    expect(eewStep(open.state, final, "VXSE45", "e").state.current).toEqual([]);
+    expect(eewStep(open.state, final, "VXSE45", "e").state.current.map((item) => item.terminal)).toEqual([true]);
     expect(JSON.stringify(eewUnitCodec.encode(first.state))).not.toContain("高知県西部");
   });
 

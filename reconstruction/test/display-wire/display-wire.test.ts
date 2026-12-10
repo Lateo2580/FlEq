@@ -48,7 +48,7 @@ describe("P4-DW-T01 contractBoundary: the protected three fit 262,144 bytes", ()
     const paint = (code: string, n: number): readonly DisplayPaint[] => Array.from({ length: n }, () => [code, -1] as const);
     const header: Omit<EewCardHeader, "letter"> = { eventId: x(WIRE_LIMITS.eventId), operation: "training", warning: false, serial: MS, final: false,
       reportTime: x(WIRE_LIMITS.time), max: fromTo, hypo: cut(WIRE_LIMITS.hypocenter), mag: value(), depth: value(), epi: cut(WIRE_LIMITS.coordinate),
-      assumed: false, detectOnly: false, place: cut(WIRE_LIMITS.place), lg: fromTo, unread: false, marks, unknownAreas: MS, dupAreas: MS, ref };
+      assumed: false, detectOnly: false, place: cut(WIRE_LIMITS.place), lg: fromTo, unread: false, marks, unknownAreas: MS, dupAreas: MS, ref , cancel: { at: x(WIRE_LIMITS.time), text: cut(WIRE_LIMITS.cancelText), form: "small" }, slot: { column: "right", row: 0 } }; // P4-EEW-T06
     const row: EewAreaRow = { c: "622", f: null, t: null, cd: "arrived", ks: null, at: x(WIRE_LIMITS.time), lg: fromTo };
     const mini: readonly EewMini[] = Array.from({ length: subareas }, () => ["622", null] as const);
     const eewBytes = Math.max(...[1, 2, WIRE_COUNTS.eewCards].map((count): number => {
@@ -147,7 +147,7 @@ describe("P4-DW-T04 acceptance: recomputing the composite and the card letters",
     const cancelled = eewStep(weak.state, eewXml({ eventId: eewId(1), at: at(2), serial: 2, cancel: true }));
     result = projected(await wire({ eew: cancelled.state }, cancelled.displayChanges, result.state));
     expect(result.snapshot.current.eew.wire.composites[0]).toEqual([["622", 4], ["632", -1]]);
-    // 空いたら次の字（A が空いても C）、F の次は空いている一番前、0 枚で A から。
+    // 取消のカード A は出たまま（spec:205）なので次は C。F の次は 7 件目の段 1 で外した取消の A（空いている一番前）。
     let state = cancelled.state;
     const letters: string[][] = [];
     for (const index of [3, 4, 5, 6]) {
@@ -156,7 +156,7 @@ describe("P4-DW-T04 acceptance: recomputing the composite and the card letters",
       result = projected(await wire({ eew: state }, next.displayChanges, result.state));
       letters.push(result.snapshot.current.eew.wire.cards.map((card) => card.letter));
     }
-    expect(letters.at(-1)).toEqual(["B", "C", "D", "E", "F"]);
+    expect(letters.at(-1)).toEqual(["A", "B", "C", "D", "E", "F"]);
     const wrap = eewStep(state, eewXml({ eventId: eewId(7), at: at(7), areas: [["752", "3", "3"]] }));
     result = projected(await wire({ eew: wrap.state }, wrap.displayChanges, result.state));
     expect(result.snapshot.current.eew.wire.cards.map((card) => card.letter)).toEqual(["B", "C", "D", "E", "F", "A"]);
@@ -181,7 +181,7 @@ describe("P4-DW-T04 acceptance: recomputing the composite and the card letters",
     expect(wire7.omitted).toBe(1);
     // 訓練は地図に塗らない（P4-DW-D-OPERATION=A）。
     expect(wire7.composites).toEqual([[["622", 3], ["632", 4]]]);
-    // 7 件目が訓練の報なら、カードに出ず件数だけ（仮の規則）。
+    // 7 件目が訓練の報なら待ちに入る（07:06 の問い 8 の C）。待ちも件数に数えるので数は同じ。
     const eighth = eewStep(seventh.state, eewXml({ eventId: eewId(8), at: at(8), status: "訓練", areas: [["752", "5-", "5-"]] }));
     result = projected(await wire({ eew: eighth.state }, eighth.displayChanges, result.state));
     expect(result.snapshot.current.eew.wire.omitted).toBe(2);
@@ -230,7 +230,7 @@ describe("P4-DW-T04 acceptance: one card per EventID, refill, expiry and evictio
     expect(wired.omitted).toBe(0);
   });
 
-  it("puts a waiting normal report on the card freed by a cancel, first come first", async () => {
+  it("keeps a cancel card on its slot, so the waiting reports keep waiting", async () => {
     let state = emptyEew();
     const changes: RuntimeDisplayChange[] = [];
     for (const index of [1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -242,9 +242,9 @@ describe("P4-DW-T04 acceptance: one card per EventID, refill, expiry and evictio
     expect([result.snapshot.current.eew.wire.cards.length, result.snapshot.current.eew.wire.omitted]).toEqual([6, 2]);
     const cancel = eewStep(state, eewXml({ eventId: eewId(2), at: at(20), serial: 2, cancel: true }));
     result = projected(await wire({ eew: cancel.state }, cancel.displayChanges, result.state));
-    expect(result.snapshot.current.eew.wire.cards.map((card) => [card.eventId, card.letter])).toEqual([[eewId(1), "A"], [eewId(3), "C"], [eewId(4), "D"],
-      [eewId(5), "E"], [eewId(6), "F"], [eewId(7), "B"]]);
-    expect(result.snapshot.current.eew.wire.omitted).toBe(1);
+    expect(result.snapshot.current.eew.wire.cards.map((card) => [card.eventId, card.letter])).toEqual([[eewId(1), "A"], [eewId(2), "B"], [eewId(3), "C"], [eewId(4), "D"],
+      [eewId(5), "E"], [eewId(6), "F"]]);
+    expect(result.snapshot.current.eew.wire.omitted).toBe(2);
   });
 
   it("falls back to the next level when the strongest EEW expires", async () => {
@@ -451,11 +451,11 @@ describe("P4-DW-T09 acceptance: values added to the EEW card and the quake rows"
     expect(longCard.place).toEqual({ text: "能".repeat(64), cut: true });
     expect(detect((xml) => xml.replace("\n石川県能登地方　　震度５弱程度以上", "")).place).toBeNull();
     expect(detect((xml) => xml.replace("石川県能登地方　　震度５弱程度以上", "石川県能登地方")).place).toBeNull();
-    // 仮定震源の報は M と深さを出さない。
+    // 仮定震源の報では M・深さ・epi を null で送る。
     const assumed = eewStep(emptyEew(), eewXml({ eventId: eewId(1), at: AT, areas: [["622", "4", "4"]],
       body: (body) => body.replace("<OriginTime>", "<Condition>仮定震源要素</Condition><OriginTime>") }));
     const header = projected(await wire({ eew: assumed.state }, assumed.displayChanges, null)).snapshot.current.eew.wire.cards[0];
-    expect([header.assumed, header.mag, header.depth, header.hypo?.text]).toEqual([true, null, null, "豊後水道"]);
+    expect([header.assumed, header.mag, header.depth, header.epi, header.hypo?.text]).toEqual([true, null, null, null, "豊後水道"]);
   });
 
   it("carries depth, magnitude description and the tsunami comment on a VXSE53 row", async () => {
@@ -507,3 +507,400 @@ describe("P4-DW-T12 contractBoundary: the U-Q save version", () => {
     expect(toSeismicView(state).daily.training.recent[0].strongest).toHaveLength(8);
   });
 });
+
+// ---- P4-EEW-DISPLAY-001: 取消・最終報のカード、段、7 件目、閉じた印、消えたカードの一覧（表 §3・§4・§9） ----
+type Shown = ReturnType<typeof projected>;
+type EewScreen = Readonly<{
+  eew: (xml: string, family?: "VXSE43" | "VXSE45") => readonly RuntimeDisplayChange[];
+  // 受ける時刻を決めて受ける（eewStep は報時刻＋1 秒で受けるので、遅れた最終報や報時刻より前の受信はこちら）。
+  eewAt: (xml: string, family: "VXSE43" | "VXSE45", receivedSeconds: number) => readonly RuntimeDisplayChange[];
+  quake: (eventId: string, seconds: number, cancel?: boolean) => readonly RuntimeDisplayChange[];
+  tick: (seconds: number) => readonly RuntimeDisplayChange[];
+  publish: (changes: readonly RuntimeDisplayChange[]) => Promise<Shown>;
+}>;
+async function eewScreen(): Promise<EewScreen> {
+  let shown: Shown | null = null;
+  let previous: Shown["state"] | null = null;
+  let eew = emptyEew(), quake = emptyQuake();
+  return {
+    eew: (xml, family = "VXSE43") => { const step = eewStep(eew, xml, family); eew = step.state; return step.displayChanges; },
+    eewAt: (xml, family, receivedSeconds) => {
+      const step = reduceEewUnit(eew, { kind: "receive", material: decodeXml(xml, family), clock: { wallTimeMs: Date.parse(at(receivedSeconds)), monotonicMs: 0 } });
+      eew = step.state;
+      return step.displayChanges;
+    },
+    quake: (eventId, seconds, cancel = false) => {
+      // 地震情報の parser はミリ秒付きの時刻を断るので、JST の秒までの字で組む。
+      const jst = new Date(Date.parse(at(seconds)) + 9 * 3_600_000).toISOString().replace(".000Z", "+09:00");
+      const step = receiveQuake(quake, decodeXml(vxse53({ eventId, at: jst, serial: cancel ? 2 : 1, infoType: cancel ? "取消" : "発表" }), "VXSE53"),
+        clock(Date.parse(jst) + 1000));
+      quake = step.state;
+      return step.displayChanges;
+    },
+    tick: (seconds) => { const step = reduceEewUnit(eew, { kind: "deadline", clock: { wallTimeMs: Date.parse(at(seconds)), monotonicMs: 0 } }); eew = step.state; return step.displayChanges; },
+    // 前と同じ snapshot なら wire は unchanged を返すので、前の projected の snapshot を今の state と組んで返す。
+    publish: async (changes) => {
+      const result = await wire({ eew, quake }, changes, previous);
+      shown = result.kind === "projected" ? result : { ...shown!, state: result.state };
+      previous = result.state;
+      return shown;
+    },
+  };
+}
+const finalBody = (body: string) => body + "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory>";
+const live = (index: number, seconds: number, options: Partial<Parameters<typeof eewXml>[0]> = {}) => eewXml({ eventId: eewId(index), at: at(seconds), areas: [["622", "3", "3"]], ...options });
+const finalOf = (index: number, seconds: number, options: Partial<Parameters<typeof eewXml>[0]> = {}) => live(index, seconds, { body: finalBody, ...options });
+const cancelOf = (index: number, seconds: number, options: Partial<Parameters<typeof eewXml>[0]> = {}) => eewXml({ eventId: eewId(index), at: at(seconds), serial: 9, cancel: true, ...options });
+const cardsOf = (result: Shown) => result.snapshot.current.eew.wire.cards.map((card) =>
+  [card.eventId.slice(-2), card.letter, card.final ? "final" : card.cancel != null ? `cancel-${card.cancel.form}` : "live", `${card.slot.column}${card.slot.row}`]);
+const removalsOf = (result: Shown) => result.snapshot.removals["U-E"]?.items.map((item) => item.reason) ?? [];
+type Scene = (screen: EewScreen) => readonly RuntimeDisplayChange[];
+// 1 回の公開にまとめる（split false）か、1 手ずつ公開する（split true）。
+async function play(scenes: readonly Scene[], split: boolean): Promise<Shown> {
+  const screen = await eewScreen();
+  if (!split) return screen.publish(scenes.flatMap((scene) => scene(screen)));
+  let result: Shown | null = null;
+  for (const scene of scenes) result = await screen.publish(scene(screen));
+  return result!;
+}
+
+describe("P4-EEW-T03 acceptance / P4-EEW-AC03: cancel and final cards, U-Q closing and the closed fold", () => {
+  it("a cancel card keeps the original time and hypocentre of the winner, leaves the composite, and a newer report rebuilds a live card", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 0, { areas: [["622", "5-", "5-"]] })));
+    const cancelled = await screen.publish(screen.eew(cancelOf(1, 10)));
+    const card = cancelled.snapshot.current.eew.wire.cards[0];
+    expect([card.cancel?.form, card.cancel?.at, card.final, card.reportTime, card.mag, card.depth, card.epi, card.max, card.lg, "rows" in card ? card.rows : null])
+      .toEqual(["one", at(10), false, at(0), null, null, null, { f: null, t: null }, { f: null, t: null }, []]);
+    expect(cancelled.snapshot.current.eew.wire.composites).toEqual([[]]);
+    const rebuilt = await screen.publish(screen.eew(live(1, 20, { serial: 10 })));
+    expect(cardsOf(rebuilt)).toEqual([["01", "A", "live", "right0"]]);
+    // dot J2: N45[1000] → C43[995] で取消のカード、元の時刻と震源は 45 のもの。
+    const j2 = await eewScreen();
+    await j2.publish(j2.eew(live(2, 1000, { family: "VXSE45", hypocenter: "遠州灘" }), "VXSE45"));
+    const j2card = (await j2.publish(j2.eew(cancelOf(2, 995)))).snapshot.current.eew.wire.cards[0];
+    expect([j2card.cancel != null, j2card.reportTime, j2card.hypo?.text]).toEqual([true, at(1000), "遠州灘"]);
+  });
+
+  it("a final card paints for 2 minutes and closes on U-Q before or after it, a live card does not", async () => {
+    const screen = await eewScreen();
+    const final = await screen.publish(screen.eew(finalOf(1, 0)));
+    expect([cardsOf(final), final.snapshot.current.eew.wire.composites]).toEqual([[["01", "A", "final", "right0"]], [[["622", 3]]]]);
+    const ended = await screen.publish(screen.tick(121));
+    expect([cardsOf(ended), ended.snapshot.current.eew.wire.composites, removalsOf(ended)]).toEqual([[], [[]], ["ended"]]);
+    // 最終報の後の U-Q（U-E の差分の無い公開）で閉じ、一覧に ended 1 件。
+    const after = await play([(s) => s.eew(finalOf(2, 0)), (s) => s.quake(eewId(2), 30)], true);
+    expect([cardsOf(after), removalsOf(after), after.snapshot.current.eew.wire.omitted]).toEqual([[], ["ended"], 0]);
+    // U-Q 先着（無し×最終報）: カードなし・omitted 0・一覧 0。
+    const first = await play([(s) => s.quake(eewId(3), 0), (s) => s.eew(finalOf(3, 10))], true);
+    expect([cardsOf(first), first.snapshot.current.eew.wire.omitted, removalsOf(first)]).toEqual([[], 0, []]);
+    const liveCard = await play([(s) => s.eew(live(4, 0)), (s) => s.quake(eewId(4), 30)], true);
+    expect(cardsOf(liveCard)).toEqual([["04", "A", "live", "right0"]]);
+  });
+
+  it("CANCEL-UQ=A: a cancel card closes on U-Q, and a live card with U-Q closes at the cancel", async () => {
+    const cancelFirst = await play([(s) => s.eew(live(1, 0)), (s) => s.eew(cancelOf(1, 10)), (s) => s.quake(eewId(1), 30)], true);
+    expect([cardsOf(cancelFirst), removalsOf(cancelFirst)]).toEqual([[], ["ended"]]);
+    const quakeFirst = await play([(s) => s.eew(live(2, 0)), (s) => s.quake(eewId(2), 5), (s) => s.eew(cancelOf(2, 10))], true);
+    expect(cardsOf(quakeFirst)).toEqual([]);
+  });
+
+  it("CLOSED-SPAN=A and dot J4: the closed mark holds across the U-Q cancel until the final current is gone", async () => {
+    const base: Scene[] = [(s) => s.eew(finalOf(1, 0)), (s) => s.quake(eewId(1), 10), (s) => s.quake(eewId(1), 20, true)];
+    const reopened = await play([...base, (s) => s.tick(121), (s) => s.eew(finalOf(1, 130, { serial: 2 }))], true);
+    expect(cardsOf(reopened)).toEqual([["01", "A", "final", "right0"]]);
+    const stillClosed = await play([(s) => s.eew(finalOf(1, 0)), (s) => s.quake(eewId(1), 10), (s) => s.tick(121), (s) => s.eew(finalOf(1, 130, { serial: 2 }))], true);
+    expect(cardsOf(stillClosed)).toEqual([]);
+    expect(cardsOf(await play([...base, (s) => s.eew(finalOf(1, 30, { serial: 2 }))], true))).toEqual([]);
+    expect(cardsOf(await play([...base, (s) => s.eew(cancelOf(1, 30, { family: "VXSE45" }), "VXSE45")], true))).toEqual([]);
+    // 期限と次の報が同じ公開（表 §9.1 (m) の 8）: 2 分ちょうどの新しい版の F43 と期限の差分を 1 回に入れても、分けても最終報のカードが出る。
+    for (const split of [false, true]) {
+      const screen = await eewScreen();
+      for (const scene of base) await screen.publish(scene(screen));
+      const result = split ? (await screen.publish(screen.tick(120)), await screen.publish(screen.eew(finalOf(1, 120, { serial: 2 }))))
+        : await screen.publish([...screen.tick(120), ...screen.eew(finalOf(1, 120, { serial: 2 }))]);
+      expect([split, cardsOf(result)]).toEqual([split, [["01", "A", "final", "right0"]]]);
+    }
+  });
+
+  it("(h): one receive that ends the VXSE45 current and makes the VXSE43 cancel current keeps the letter and the slot", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 0)));
+    await screen.publish(screen.eew(live(2, 1, { family: "VXSE45" }), "VXSE45"));
+    const cancelled = await screen.publish(screen.eew(cancelOf(2, 10)));
+    expect(cardsOf(cancelled)).toEqual([["01", "A", "live", "right0"], ["02", "B", "cancel-small", "right1"]]);
+  });
+
+  it("P4-EEW-D-CLOSED-FOLD: batched and split publishes agree on the closed mark and the card (dot #19)", async () => {
+    const closedFinal: Scene[] = [(s) => s.eew(finalOf(1, 0)), (s) => s.quake(eewId(1), 10), (s) => s.quake(eewId(1), 20, true)];
+    const rows: readonly (readonly [readonly Scene[], unknown])[] = [
+      [[...closedFinal, (s) => s.eew(live(1, 30, { serial: 2 })), (s) => s.eew(finalOf(1, 40, { serial: 3 }))], [["01", "A", "final", "right0"]]],
+      [[...closedFinal, (s) => s.eew(live(1, 30, { serial: 2, family: "VXSE45" }), "VXSE45"), (s) => s.eew(cancelOf(1, 40))], [["01", "A", "cancel-one", "right0"]]],
+      [[(s) => s.eew(finalOf(1, 0)), (s) => [...s.quake(eewId(1), 10), ...s.quake(eewId(1), 20, true)]], []],
+      [[(s) => s.quake(eewId(1), 0), (s) => s.eew(finalOf(1, 5)), (s) => s.quake(eewId(1), 20, true)], []],
+      [[(s) => s.quake(eewId(1), 0), (s) => s.quake(eewId(1), 20, true), (s) => s.eew(finalOf(1, 25))], [["01", "A", "final", "right0"]]],
+      [[(s) => s.eew(finalOf(1, 0)), (s) => s.quake(eewId(1), 10), (s) => s.quake(eewId(1), 20, true)], []],
+    ];
+    for (const [index, [scenes, expected]] of rows.entries())
+      for (const split of [false, true]) expect([index, split, cardsOf(await play(scenes, split))]).toEqual([index, split, expected]);
+  });
+});
+
+describe("P4-EEW-T04 acceptance / P4-EEW-AC04: slots R1〜R5", () => {
+  it("fills the right column first, packs a column upward, moves the left column right when the right has no live card", async () => {
+    const screen = await eewScreen();
+    for (const [index, seconds] of [[1, 0], [2, 100], [3, 100], [4, 200]] as const) await screen.publish(screen.eew(live(index, seconds)));
+    const four = await screen.publish([]);
+    expect(cardsOf(four).map((card) => card[3])).toEqual(["right0", "right1", "right2", "left0"]);
+    const packed = await screen.publish(screen.tick(650));
+    expect(cardsOf(packed)).toEqual([["02", "B", "live", "right0"], ["03", "C", "live", "right1"], ["04", "D", "live", "left0"]]);
+    const moved = await screen.publish(screen.tick(750));
+    expect(cardsOf(moved)).toEqual([["04", "D", "live", "right0"]]);
+  });
+
+  it("R5 puts a normal card above a training card, and a cancel card keeps its slot with the form of two cards", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 0, { status: "訓練" })));
+    const normal = await screen.publish(screen.eew(live(2, 1)));
+    expect(cardsOf(normal)).toEqual([["01", "A", "live", "right1"], ["02", "B", "live", "right0"]]);
+    const cancelled = await screen.publish(screen.eew(cancelOf(2, 10)));
+    expect(cardsOf(cancelled)[1]).toEqual(["02", "B", "cancel-small", "right0"]);
+  });
+});
+
+describe("P4-EEW-T05 acceptance / P4-EEW-AC05: the seventh card, the waiting order and the AC07 counts", () => {
+  // 予報（VXSE45、最大予測震度 3・区域の Kind/Code 00 で警報でない）の通常のカード 6 枚。
+  const forecast = { family: "VXSE45" as const, areas: [["622", "3", "3", "00"]] as const, body: (body: string) => body.replace("<ForecastInt><From>5-</From><To>5-</To></ForecastInt><ForecastLgInt>",
+    "<ForecastInt><From>3</From><To>3</To></ForecastInt><ForecastLgInt>") };
+  const six = async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, index, forecast), "VXSE45"));
+    return screen;
+  };
+  it("stage 0 and stage 1: a training seventh waits behind a cancel card, a normal seventh replaces the earliest cancel card", async () => {
+    const screen = await six();
+    await screen.publish(screen.eew(cancelOf(3, 20)));
+    await screen.publish(screen.eew(cancelOf(2, 21)));
+    const training = await screen.publish(screen.eew(live(7, 30, { status: "訓練" })));
+    expect([cardsOf(training).length, training.snapshot.current.eew.wire.omitted]).toEqual([6, 1]);
+    const normal = await screen.publish(screen.eew(live(8, 31)));
+    expect(cardsOf(normal).map((card) => [card[0], card[1]])).toEqual([["01", "A"], ["02", "B"], ["04", "D"], ["05", "E"], ["06", "F"], ["08", "C"]]);
+  });
+
+  it("stage 4: a waiting report that turns into a warning takes the oldest normal forecast card, and that card waits", async () => {
+    const screen = await six();
+    await screen.publish(screen.eew(live(7, 30, forecast), "VXSE45"));
+    const promoted = await screen.publish(screen.eew(live(7, 40)));
+    expect(cardsOf(promoted).map((card) => [card[0], card[1], card[3]])).toEqual([["02", "B", "right0"], ["03", "C", "right1"], ["04", "D", "left0"],
+      ["05", "E", "left1"], ["06", "F", "left2"], ["07", "A", "right2"]]);
+    expect(promoted.snapshot.current.eew.wire.omitted).toBe(1);
+  });
+
+  it("two keys gone in one publish: the waiting W and V fill after all keys, W right row 2 letter A, V left row 2 letter D", async () => {
+    const screen = await eewScreen();
+    for (const [index, seconds] of [[1, 0], [2, 100], [3, 100], [4, 1], [5, 100], [6, 100], [7, 100], [8, 100]] as const)
+      await screen.publish(screen.eew(live(index, seconds)));
+    // 差分の列は D（4）、A（1）の順。
+    const expired = screen.tick(601);
+    const gone = await screen.publish([...expired.filter((change) => change.subject.endsWith(eewId(4))), ...expired.filter((change) => change.subject.endsWith(eewId(1)))]);
+    expect(cardsOf(gone).filter((card) => card[0] === "07" || card[0] === "08")).toEqual([["07", "A", "live", "right2"], ["08", "D", "live", "left2"]]);
+  });
+
+  it("AC07: a publish with every slot full, a waiting report and one key update reads no waiting entry", async () => {
+    const screen = await six();
+    await screen.publish(screen.eew(live(7, 30, forecast), "VXSE45"));
+    const update = await screen.publish(screen.eew(live(3, 40, { ...forecast, serial: 2 }), "VXSE45"));
+    expect(update.state.eew?.costs).toMatchObject({ keys: 1, waitReads: 0 });
+  });
+});
+
+describe("P4-EEW-T09 acceptance / P4-EEW-AC03 (7): the U-E removals are one per card (dot J7)", () => {
+  it("lists ended once when the winner closes, nothing for an in-time final, and expired for a waiting card", async () => {
+    expect(removalsOf(await play([(s) => s.eew(finalOf(1, 0)), (s) => s.quake(eewId(1), 10)], true))).toEqual(["ended"]);
+    expect(removalsOf(await play([(s) => s.eew(live(1, 0)), (s) => s.eew(live(1, 1, { family: "VXSE45", serial: 2 }), "VXSE45"), (s) => s.eew(finalOf(1, 5, { serial: 3 }))], true))).toEqual([]);
+    const closedThenEnded = await play([(s) => s.eew(finalOf(1, 0)), (s) => s.quake(eewId(1), 10), (s) => s.tick(121)], true);
+    expect(closedThenEnded.snapshot.removals["U-E"]?.items).toHaveLength(1);
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+    await screen.publish(screen.eew(live(7, 0)));
+    const waitingExpired = await screen.publish(screen.tick(601));
+    expect(removalsOf(waitingExpired)).toEqual(["expired"]);
+  });
+});
+
+// ---- P4-EEW-DISPLAY-001: 残りの場面（表 §2 の S6〜S9b、§4.1・§4.2、§9.1 (i)） ----
+// 予報（VXSE45、最大予測震度 3・区域の Kind/Code 00 で警報でない）。
+const forecastOf = (index: number, seconds: number, options: Partial<Parameters<typeof eewXml>[0]> = {}) => live(index, seconds, {
+  family: "VXSE45", areas: [["622", "3", "3", "00"]], body: (body: string) => body.replace("<ForecastInt><From>5-</From><To>5-</To></ForecastInt><ForecastLgInt>",
+    "<ForecastInt><From>3</From><To>3</To></ForecastInt><ForecastLgInt>"), ...options });
+const removalCount = (result: Shown) => result.snapshot.removals["U-E"]?.items.length ?? 0;
+
+describe("P4-EEW-T04 acceptance / P4-EEW-AC04: R3 with cancel cards, R5 with a training cancel, S7b", () => {
+  it("does not move the left column when it would pass 3 cards with the cancel cards", async () => {
+    const screen = await eewScreen();
+    for (const [index, seconds] of [[1, 0], [2, 0], [3, 0], [4, 100], [5, 100]] as const) await screen.publish(screen.eew(live(index, seconds)));
+    await screen.publish(screen.eew(cancelOf(1, 50)));
+    await screen.publish(screen.eew(cancelOf(2, 50)));
+    expect(cardsOf(await screen.publish(screen.tick(601)))).toEqual([["01", "A", "cancel-small", "right0"], ["02", "B", "cancel-small", "right1"],
+      ["04", "D", "live", "left0"], ["05", "E", "live", "left1"]]);
+  });
+
+  it("moves D under the training cancel card T (T・D)", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 100, { status: "訓練" })));
+    for (const [index, seconds] of [[2, 0], [3, 0], [4, 100]] as const) await screen.publish(screen.eew(live(index, seconds)));
+    await screen.publish(screen.eew(cancelOf(1, 110, { status: "訓練" })));
+    expect(cardsOf(await screen.publish(screen.tick(601)))).toEqual([["01", "A", "cancel-small", "right0"], ["04", "D", "live", "right1"]]);
+  });
+
+  it("S7b: with Y・W・T on the right, a normal Z goes to the left top and T stays third on the right", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 0)));
+    await screen.publish(screen.eew(live(2, 1)));
+    await screen.publish(screen.eew(live(3, 2, { status: "訓練" })));
+    expect(cardsOf(await screen.publish(screen.eew(live(4, 3))))).toEqual([["01", "A", "live", "right0"], ["02", "B", "live", "right1"],
+      ["03", "C", "live", "right2"], ["04", "D", "live", "left0"]]);
+  });
+});
+
+describe("P4-EEW-T05 acceptance / P4-EEW-AC05: S6・S8・S9・S9b, the order of cancels, ヘルツ r10 and B・G・T", () => {
+  it("S6: the seventh G replaces the earliest cancel card A and lands third on the right with letter A", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+    for (const [index, seconds] of [[1, 130], [2, 220], [3, 280]] as const) await screen.publish(screen.eew(cancelOf(index, seconds)));
+    expect(cardsOf(await screen.publish(screen.eew(live(7, 300))))).toEqual([["02", "B", "cancel-small", "right0"], ["03", "C", "cancel-small", "right1"],
+      ["04", "D", "live", "left0"], ["05", "E", "live", "left1"], ["06", "F", "live", "left2"], ["07", "A", "live", "right2"]]);
+  });
+
+  it("cancels at the same time leave in the order the wire received them", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+    await screen.publish(screen.eew(cancelOf(2, 150)));
+    await screen.publish(screen.eew(cancelOf(1, 150)));
+    const seventh = await screen.publish(screen.eew(live(7, 200)));
+    expect(cardsOf(seventh).map((card) => card[0])).toEqual(["01", "03", "04", "05", "06", "07"]);
+    expect(cardsOf(await screen.publish(screen.eew(live(8, 201)))).map((card) => card[0])).toEqual(["03", "04", "05", "06", "07", "08"]);
+  });
+
+  it("r16: in one publish of X live → Y cancel → X cancel, Y became a cancel first and leaves first", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+    await screen.publish([...screen.eew(live(1, 140, { serial: 2 })), ...screen.eew(cancelOf(2, 150)), ...screen.eew(cancelOf(1, 150))]);
+    const seventh = await screen.publish(screen.eew(live(7, 200)));
+    expect(cardsOf(seventh).map((card) => card[0])).toEqual(["01", "03", "04", "05", "06", "07"]);
+    expect(cardsOf(await screen.publish(screen.eew(live(8, 201)))).map((card) => card[0])).toEqual(["03", "04", "05", "06", "07", "08"]);
+  });
+
+  it("S8: a training seventh W waits behind a training cancel card and comes in under the packed column when that card ends", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 0, { status: "訓練" })));
+    for (const index of [2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+    await screen.publish(screen.eew(cancelOf(1, 10, { status: "訓練" })));
+    const waiting = await screen.publish(screen.eew(live(7, 200, { status: "訓練" })));
+    expect([cardsOf(waiting).some((card) => card[0] === "07"), waiting.snapshot.current.eew.wire.omitted]).toEqual([false, 1]);
+    const ended = await screen.publish(screen.tick(611));
+    expect(cardsOf(ended).find((card) => card[0] === "07")).toEqual(["07", "A", "live", "right2"]);
+  });
+
+  it("S9 and 06:29: a warning seventh G takes the forecast C to waiting with letter C, and C returns with the freed letter D", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 100)));
+    await screen.publish(screen.eew(live(2, 100)));
+    await screen.publish(screen.eew(forecastOf(3, 100), "VXSE45"));
+    await screen.publish(screen.eew(live(4, 0)));
+    for (const index of [5, 6]) await screen.publish(screen.eew(live(index, 100)));
+    const seventh = await screen.publish(screen.eew(live(7, 200)));
+    expect(cardsOf(seventh).find((card) => card[0] === "07")).toEqual(["07", "C", "live", "right2"]);
+    expect(cardsOf(seventh).some((card) => card[0] === "03")).toBe(false);
+    expect(cardsOf(await screen.publish(screen.tick(601))).find((card) => card[0] === "03")).toEqual(["03", "D", "live", "left2"]);
+  });
+
+  it("S9b: a freed slot goes to the waiting warning Q before the earlier forecast P", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 0)));
+    for (const index of [2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100)));
+    await screen.publish(screen.eew(forecastOf(7, 150), "VXSE45"));
+    await screen.publish(screen.eew(live(8, 160)));
+    const freed = await screen.publish(screen.tick(601));
+    expect([cardsOf(freed).some((card) => card[0] === "08"), cardsOf(freed).some((card) => card[0] === "07")]).toEqual([true, false]);
+  });
+
+  it("ヘルツ r10: the order of W's warning update and the new warning G in one publish decides who takes forecast A", async () => {
+    for (const order of ["W,G", "G,W"] as const) {
+      const screen = await eewScreen();
+      await screen.publish(screen.eew(forecastOf(1, 100), "VXSE45"));
+      await screen.publish(screen.eew(live(2, 0)));
+      for (const index of [3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100)));
+      await screen.publish(screen.eew(forecastOf(7, 150), "VXSE45"));
+      const w = () => screen.eew(live(7, 160)), g = () => screen.eew(live(8, 161));
+      const both = await screen.publish(order === "W,G" ? [...w(), ...g()] : [...g(), ...w()]);
+      const shown = cardsOf(both).map((card) => card[0]);
+      expect([order, shown.includes("01"), shown.includes("07"), shown.includes("08")]).toEqual([order, false, order === "W,G", order === "G,W"]);
+      // 空いた段には待ちの警報を先に出す（予報の A より先）。
+      const freed = cardsOf(await screen.publish(screen.tick(601))).map((card) => card[0]);
+      expect([order, freed.includes("01"), freed.includes("07") && freed.includes("08")]).toEqual([order, false, true]);
+    }
+  });
+
+  it("B・G・T: with a normal cancel A, normal B and training T on the right, the seventh G goes between B and T", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 100)));
+    await screen.publish(screen.eew(live(2, 101)));
+    await screen.publish(screen.eew(live(3, 102, { status: "訓練" })));
+    for (const index of [4, 5, 6]) await screen.publish(screen.eew(live(index, 103)));
+    await screen.publish(screen.eew(cancelOf(1, 110)));
+    const seventh = await screen.publish(screen.eew(live(7, 120)));
+    expect(cardsOf(seventh).filter((card) => String(card[3]).startsWith("right")).map((card) => [card[0], card[3]]).sort((a, b) => String(a[1]).localeCompare(String(b[1]))))
+      .toEqual([["02", "right0"], ["07", "right1"], ["03", "right2"]]);
+  });
+});
+
+describe("P4-EEW-T09 acceptance / P4-EEW-AC03 (7): the remaining U-E removal rows (dot J7, ヘルツ r4・r9)", () => {
+  it("N43 → N45 → a late F43 lists ended once", async () => {
+    const result = await play([(s) => s.eew(live(1, 0)), (s) => s.eew(live(1, 1, { family: "VXSE45", serial: 2 }), "VXSE45"),
+      (s) => s.eewAt(finalOf(1, 5, { serial: 3 }), "VXSE43", 200)], true);
+    expect([cardsOf(result), removalsOf(result)]).toEqual([[], ["ended"]]);
+  });
+
+  it("a cancel card taken off by the seventh adds nothing at that time", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+    const cancelled = await screen.publish(screen.eew(cancelOf(1, 150)));
+    expect(removalCount(await screen.publish(screen.eew(live(7, 160))))).toBe(removalCount(cancelled));
+  });
+
+  it("a final X taken off by the seventh, or waiting and turned final, lists ended once at its U-Q and nothing at its expiry", async () => {
+    for (const waiting of [false, true]) {
+      const screen = await eewScreen();
+      for (const index of waiting ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5]) await screen.publish(screen.eew(live(index, 100 + index)));
+      if (waiting) {
+        await screen.publish(screen.eew(live(9, 110)));
+        await screen.publish(screen.eew(finalOf(9, 115, { serial: 2 })));
+      } else {
+        await screen.publish(screen.eew(finalOf(9, 110)));
+        await screen.publish(screen.eew(live(8, 112)));
+      }
+      const before = await screen.publish([]);
+      expect(cardsOf(before).some((card) => card[0] === "09")).toBe(false);
+      const closed = await screen.publish(screen.quake(eewId(9), 120));
+      const expired = await screen.publish(screen.tick(240));
+      expect([waiting, removalCount(closed) - removalCount(before), removalsOf(closed)[0], removalCount(expired) - removalCount(closed)]).toEqual([waiting, 1, "ended", 0]);
+    }
+  });
+
+  it("ヘルツ r9: the expiry of the 43 winner and the end of 45 in one reply list one ended for the 45 subject", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eewAt(live(1, 1060), "VXSE43", 1000));
+    const n45 = await screen.publish(screen.eewAt(live(1, 1020, { family: "VXSE45", serial: 2 }), "VXSE45", 1020));
+    const before = removalCount(n45);
+    // owner は受信の前に期限を回収し、同じ返信に並べる（owner-runtime の reclaimDeadlineBeforeReceive）。
+    const changes = [...screen.tick(1600), ...screen.eewAt(finalOf(1, 1400, { family: "VXSE45", serial: 3 }), "VXSE45", 1600)];
+    expect(changes.map((change) => [change.subject.split("/")[1], change.after == null ? change.removal : "shown"])).toEqual([["VXSE43", "expired"], ["VXSE45", "ended"]]);
+    const result = await screen.publish(changes);
+    const subject45 = `normal/VXSE45/${eewId(1)}`;
+    expect([removalCount(result) - before, removalsOf(result)[0], result.snapshot.removals["U-E"]?.items[0].ref.id])
+      .toEqual([1, "ended", createHash("sha256").update(JSON.stringify(["U-E", "normal", subject45]), "utf8").digest("hex")]);
+  });
+});
+
+import { createHash } from "node:crypto";

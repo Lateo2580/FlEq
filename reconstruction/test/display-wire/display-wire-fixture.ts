@@ -98,7 +98,7 @@ function covering(views: Protected, changes: readonly RuntimeDisplayChange[]): P
   const last = new Map<string, RuntimeDisplayChange>();
   for (const change of changes) last.set(JSON.stringify([change.unit, change.operation, change.subject]), change);
   const afters = [...last.values()].flatMap((change) => change.after == null ? [] : [change.after]);
-  const eew = afters.flatMap((after) => after.unit === "U-E" && after.current != null ? [after] : []);
+  const eew = afters.flatMap((after) => after.unit === "U-E" && after.current != null && !after.current.terminal ? [after] : []);
   const tsunami = afters.flatMap((after) => after.unit === "U-T" && after.current != null ? [after] : []);
   const quake = afters.flatMap((after) => after.unit === "U-Q" && after.current != null ? [after] : []);
   return {

@@ -182,8 +182,8 @@ function eewTally(value: RuntimeDisplaySubject | null): Tally | null {
   if (value == null || value.unit !== "U-E" || value.current == null) return null;
   const current = value.current;
   const tally = emptyTally(value.operation);
-  tally.bytes = utf8(current) + value.subjects.reduce((sum, item) => sum + utf8(item), 0);
   if (current.terminal) return tally;
+  tally.bytes = utf8(current) + value.subjects.reduce((sum, item) => sum + utf8(item), 0);
   tally.event = { key: `${value.operation}|${current.eventId}`, eventId: current.eventId,
     warningClass: current.warningClass, source: current.source };
   for (const area of current.prediction.areas)

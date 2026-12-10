@@ -146,7 +146,7 @@ function recordOf(state: object, subject: string): Readonly<Record<string, unkno
 // U-T は取消のほかを released、effective の欄を持たない記録〔U-E の current〕は在れば active、U-E の gate〔retainUntil を持つ記録〕は current が無いので取消なら cancelled・終わりなら released・ほかは expired〔P3-ESC-AC03 (5)〕）。
 function effectiveOf(unit: RuntimeUnitId, record: Readonly<Record<string, unknown>> | null): JsonValue {
   if (record == null) return { kind: "inactive", cause: { kind: "expired" } };
-  if (unit === "U-E" && "retainUntil" in record) return { kind: "inactive", cause: { kind: isRecord(record["source"]) && record["source"]["infoTypeRaw"] === "取消" ? "cancelled" : record["terminal"] === true ? "released" : "expired" } };
+  if (unit === "U-E" && ("retainUntil" in record || record["terminal"] === true)) return { kind: "inactive", cause: { kind: isRecord(record["source"]) && record["source"]["infoTypeRaw"] === "取消" ? "cancelled" : record["terminal"] === true ? "released" : "expired" } };
   // U-W の VPNO50 の記録は区域終了の墓標だけなので released。報の記録は段を持つ行（weather-current.ts の owned と同じ条件）が無ければ inactive で、
   // 解除の行があれば released、無ければ noActiveItems（P2-A5 の全項目が解除・なしの報は無発令、P3-WOO-D-READING）。
   if (unit === "U-W" && isRecord(record["source"]) && record["source"]["family"] === "VPNO50") return { kind: "inactive", cause: { kind: "released" } };
