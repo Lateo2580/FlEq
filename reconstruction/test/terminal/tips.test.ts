@@ -29,3 +29,14 @@ describe("P4-UW3-T01 command の tips の語（P4-USER-WORDS-003 AC01）", () =>
     ]);
   });
 });
+
+describe("P4-UW6-T01 エレベーターと噴火警報の tip（P4-USER-WORDS-006 AC01）", () => {
+  // P4-UW6-T01 regression (AC01): 実不具合の再発防止。エレベーターのボタンと噴火警報の発表の基準が事実と違っていた（P4-UW6-D-FACTS=A）。
+  it("エレベーターと噴火警報の tip が直した字", () => {
+    const tips = TIP_CATEGORIES.flatMap((category) => category.tips);
+    expect(["Tip: エレベーターに乗っている時に", "Tip: 噴火警報は"].map((head) => tips.filter((tip) => tip.startsWith(head)))).toEqual([
+      ["Tip: エレベーターに乗っている時に揺れを感じたら、全ての階のボタンを押して、最初に停止した階で降りましょう。"],
+      ["Tip: 噴火警報は、噴火に伴って命に危険を及ぼす現象の発生やその拡大が予想される場合に、警戒が必要な範囲を示して発表されます。噴火速報は噴火の事実をいち早く知らせる情報です。用途と対応が異なります。"],
+    ]);
+  });
+});
