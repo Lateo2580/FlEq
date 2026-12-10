@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "37fbd7f3cf6a175af75067c0ad34efb590b1971d",
-    "sha256": "2e83880a848723cd22c1ab1c670c71baf59fa9d22c892032bb65573ddc0b159b",
+    "sha256": "fbef8fd78140ab55136c252c16d2516397d13b92aed5b23c77425e17314ef240",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -335,7 +335,7 @@
           "reconstruction/contracts/p2-shared-runtime.types.ts:235 «f32ebc72eb82f3f1»",
           "reconstruction/src/runtime/owner-host.ts:421 «910631e381d4aaba»",
           "reconstruction/src/runtime/composition-root.ts:1601 «c1b5e13b830e8731»",
-          "reconstruction/src/view-projector/display-wire.ts:881 «c1e47bbb64ec6709»",
+          "reconstruction/src/view-projector/display-wire.ts:894 «c1e47bbb64ec6709»",
           "docs/specs/reconstruction-p0-contracts.md:3192 «5c28b4bfdc60fbd0»",
           "reconstruction/contracts/p4-removal-loss-tables.md"
         ]

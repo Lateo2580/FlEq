@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "ed8bc8620dcd653d433f8124a82ec4d1a914a34efb80585fd47cb30078cabcb8",
+    "sha256": "5f6a3a83f97e743606625c77153580c5c309d85344942c0daece749a2dffbdf7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -329,11 +329,11 @@
         "evidenceRefs": [
           "reconstruction/src/display/screen/cards.ts:5 «7d833957d2a56b5c»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:721 «ae4c346c0d003327»",
-          "reconstruction/src/view-projector/display-wire.ts:781 «f424dbd5cc47f1ef»",
-          "reconstruction/src/view-projector/display-wire.ts:785 «2264bc82c367b160»",
-          "reconstruction/src/view-projector/display-wire.ts:963 «746208ff204c4d7f»",
-          "reconstruction/src/view-projector/display-wire.ts:968 «d90946afaeda0e57»",
-          "reconstruction/src/view-projector/display-wire.ts:1061 «45e1cf7adc79b508»",
+          "reconstruction/src/view-projector/display-wire.ts:794 «f424dbd5cc47f1ef»",
+          "reconstruction/src/view-projector/display-wire.ts:798 «2264bc82c367b160»",
+          "reconstruction/src/view-projector/display-wire.ts:976 «746208ff204c4d7f»",
+          "reconstruction/src/view-projector/display-wire.ts:981 «d90946afaeda0e57»",
+          "reconstruction/src/view-projector/display-wire.ts:1074 «45e1cf7adc79b508»",
           "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:196 «b032748619142315»",
           "reconstruction/src/view-projector/view-projector.ts:420 «74dab6c6a2c77f36»",
           "reconstruction/src/view-projector/view-projector.ts:421 «d9db38c83ac1b2d1»",

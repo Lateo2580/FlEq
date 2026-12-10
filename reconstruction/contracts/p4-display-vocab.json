@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3434966e629f0c704447c8521ad897604ee285fd",
-    "sha256": "fcab7eb12ce64eaaf75c865c4af1f1826fd26dd378e38e589b4bd827b74e8346",
+    "sha256": "4adbf0fd28cbb90ade767ad3dc9812785803a3138b6d36fb20ee4dae8a11e3cb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -528,7 +528,7 @@
           "reconstruction/contracts/p4-display-vocab-tables.md:235 «a8fb02f3af60dfcc»",
           "reconstruction/contracts/p4-display-vocab-tables.md:238 «d23ffc21008b5de8»",
           "reconstruction/contracts/p4-display-vocab-tables.md:236 «2117db609679a212»",
-          "reconstruction/src/view-projector/display-wire.ts:1014 «f79ea99dc0f7a9d3»",
+          "reconstruction/src/view-projector/display-wire.ts:1027 «f79ea99dc0f7a9d3»",
           "reconstruction/src/runtime/composition-root.ts:1601 «c1b5e13b830e8731»",
           "reconstruction/contracts/p4-display-vocab-tables.md:237 «32d70f87a9afbf8b»"
         ]

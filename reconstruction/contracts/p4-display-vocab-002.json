@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "5f5c786c6ebb2e5198550af295d30457e32f8fb1ab7c6cb768217d789ce24c09",
+    "sha256": "4fa4afa7ee9b623583ffb66def03c975aad450d29dd85eec95a6d592822a5b5f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -194,10 +194,10 @@
         "id": "P4-DV2-AC01",
         "requirement": "U-V の固定の部分の読み直し（P4-DV-AC06、表 §6 の 7、組 B の P2 AC06）: (1) display-wire.ts:614 の「state.entries の全件から k が volcano.shortfall で今の view に無い項目を消す」を、「前の view（state.view、:627 で今の view に替える前の値）が U-V なら、その shortfalls のうち鍵（subjectKey(operation, ${operation}/shortfall/${id})）が今の view の wanted に無いものを消す」に替える。:614 の 1 行の中で書き、display-wire.ts の行を足さず消さない (2) 前の view が null（stream の最初の射影）のときは消す候補が無い（今も entries に shortfall の項目は無い） (3) 同じ集合であることの根拠: shortfall の項目を entries に入れるのは :617 だけで、shortfall の subject は表示差分に来ない（Q-DV2-DRAFT-FACTS (1)）。この 2 つが崩れる変更を見つけたら止めて報告する (4) P4-DV2-D-COUNT=B: VocabCounts に欄を足さない。:611〜:629 の間で state.entries を反復しない（T01 が試験の側で反復を数える） (5) 画面の字と見た目、snapshot の byte は変えない。U-V の項目の並び・rev・id、要約の判定は今と同じ",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:795 «7824d3110c178e9e»",
-          "reconstruction/src/view-projector/display-wire.ts:797 «90b51cf810c19a07»",
-          "reconstruction/src/view-projector/display-wire.ts:798 «98e9dbd124a5bd99»",
-          "reconstruction/src/view-projector/display-wire.ts:813 «35193bb656ee2b1b»",
+          "reconstruction/src/view-projector/display-wire.ts:808 «7824d3110c178e9e»",
+          "reconstruction/src/view-projector/display-wire.ts:810 «90b51cf810c19a07»",
+          "reconstruction/src/view-projector/display-wire.ts:811 «98e9dbd124a5bd99»",
+          "reconstruction/src/view-projector/display-wire.ts:826 «35193bb656ee2b1b»",
           "reconstruction/contracts/p4-display-vocab-tables.md:320 «e8f55d5b1c67651a»",
           "reconstruction/contracts/p4-display-vocab.json:467 «f1ca237ba9ffda09»",
           "reconstruction/src/units/volcano/volcano-unit.ts:35 «091dbbc0f6f23491»",
@@ -219,7 +219,7 @@
           "reconstruction/test/display-wire/removal-loss.test.ts:417 «a289ae0bd4befd90»",
           "reconstruction/test/execution-split/owner-harness.ts:166 «01aab9f0377c36ab»",
           "reconstruction/test/display-wire/display-wire-root.test.ts:134 «a95ae48ef1a5f509»",
-          "reconstruction/src/view-projector/display-wire.ts:1021 «3653a4fdf697dad5»"
+          "reconstruction/src/view-projector/display-wire.ts:1034 «3653a4fdf697dad5»"
         ]
       },
       {

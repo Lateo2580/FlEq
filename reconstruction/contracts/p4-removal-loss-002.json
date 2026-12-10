@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "2d1b341ea71d03a68fbd922c813207913a81af455ac74b564ba0616adff3e1f4",
+    "sha256": "d3377f49ac6f924bcc010b5449ce4da57be5f0a48127317ce980f6060eefb299",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -165,7 +165,7 @@
           "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:570 «e109003467e88887»",
           "reconstruction/src/units/unreadable.ts:15 «a0671569ace3aa5b»",
           "reconstruction/src/host/host.ts:133 «c974d51b9612a8f2»",
-          "reconstruction/src/view-projector/display-wire.ts:1134 «54133b2bdae9e918»",
+          "reconstruction/src/view-projector/display-wire.ts:1147 «54133b2bdae9e918»",
           "reconstruction/contracts/p4-display-wire.types.ts:126 «fb245c9c49953466»",
           "reconstruction/src/contracts-revision/version.ts:36 «102f4b39b3c1b0be»"
         ]

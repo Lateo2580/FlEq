@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f4a9a5203efdf9fc3e56b9604d7e81eb8ac8835",
-    "sha256": "7ebec68523313fdb760b0860add6003044fe2c3670f1786fcd34af164caec7b7",
+    "sha256": "3b0b51a45a1908d0338de1c8e9d50055b12ce95ea07f78a0d7ec910247087b56",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -311,9 +311,9 @@
         "id": "P4-DC-AC01",
         "requirement": "要約の選び（作者裁定 P4-DC-D-SUMMARY-ORDER=B、表 §2.1）: (1) 9 分野の full の和と NEW_PATH_FIXED_BOUND の和が 1,048,576 以下なら全体を数えない（今の近道のまま） (2) 全体を数えて 1,048,576 以下なら全部 full (3) 越えたら、包みが 65,536 を越えた 9 分野だけを U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、1 つごとに全体から full の byte を引いて要約の包みの実の byte を足し（上界 3,882 で代用しない）、1,048,576 以下になったら止める。65,536 以下の分野と保護 3 分野は要約にしない (4) 繰り返しは 9 回まで、全 subject の数え直しと全 state の直列化をしない (5) 次の公開で同じ式を最初から当てる（復帰の timer・履歴を持たない） (6) :866 のコメントを B の字に書き換える (7) 公開の上界は 1,048,576。990,242 は予算を越えた分野を全部要約にしたときだけ",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:1050 «9a92f96bb58f5dd2»",
-          "reconstruction/src/view-projector/display-wire.ts:1055 «7bc2896cb98ff782»",
-          "reconstruction/src/view-projector/display-wire.ts:1059 «7febc089d1870408»",
+          "reconstruction/src/view-projector/display-wire.ts:1063 «9a92f96bb58f5dd2»",
+          "reconstruction/src/view-projector/display-wire.ts:1068 «7bc2896cb98ff782»",
+          "reconstruction/src/view-projector/display-wire.ts:1072 «7febc089d1870408»",
           "docs/specs/reconstruction-p0-contracts.md:1396 «1fb28b24b1c20bd4»",
           "docs/specs/reconstruction-p0-contracts.md:1399 «0cf9ee68c956003f»",
           "reconstruction/contracts/p4-order-plan.md:314 «b5552b347baa4f75»",
@@ -335,9 +335,9 @@
         "id": "P4-DC-AC03",
         "requirement": "待つ・待たないの判定（統合担当の決め 3、表 §4.2）: projectDisplayWire は projected の結果に urgent を載せる。材料はその step の mergedByUnit の後の全差分で、次のどれか 1 つでもあれば true（OR。取消・解除の差分が通常の更新と同じ公開に重なっても取消を優先して待たない）: (1) U-E の差分 (2) U-Q の差分 (3) U-T の予報の差分で、before と after の areas の (code, areaClass)・unkeyedAreas の (name, kindCode の区分)・effective のどれかが違うもの（after が null を含む） (4) after が null で removal が cancelled か ended の差分 (5) U-W の府県の行で、before の current.areas にあって after の current.areas に無い [層, Code] がある差分（after が null のときは (4) の行で判定する）。区域の件数ではなく [層, Code] の集合の差で見るので、同じ数の A→B の置き換えも true、区域を保ったまま Kind だけ減ったときは false。ほかは false（表 §4.2 の待つ行）。worker.state は判定に使わない（停止の完了は AC04 (5)(b) の root の stopped）。費用は差分の数と差分の subject の区域の数に比例し、全 subject を見ない",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:876 «edbedf4c771ef0be»",
-          "reconstruction/src/view-projector/display-wire.ts:887 «3f28b557664feab4»",
-          "reconstruction/src/view-projector/display-wire.ts:484 «003ff06e75450980»",
+          "reconstruction/src/view-projector/display-wire.ts:889 «edbedf4c771ef0be»",
+          "reconstruction/src/view-projector/display-wire.ts:900 «3f28b557664feab4»",
+          "reconstruction/src/view-projector/display-wire.ts:497 «003ff06e75450980»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:346 «675969391841d0b7»",
           "reconstruction/src/units/weather-current/weather-current-unit.ts:829 «1ccfe20f1579df82»",
           "reconstruction/contracts/p3-uw-canon.types.ts:23 «603c5957c24dd667»",
@@ -395,8 +395,8 @@
           "reconstruction/contracts/p4-order-plan.md:325 «8875aee6fa66ccac»",
           "reconstruction/contracts/p4-order-plan.md:327 «4a748f3be7de2825»",
           "reconstruction/contracts/p4-display-wire.types.ts:53 «be8bce85916c1286»",
-          "reconstruction/src/view-projector/display-wire.ts:310 «f069739698e4b365»",
-          "reconstruction/src/view-projector/display-wire.ts:367 «0e784bba134d4a2f»",
+          "reconstruction/src/view-projector/display-wire.ts:322 «f069739698e4b365»",
+          "reconstruction/src/view-projector/display-wire.ts:380 «0e784bba134d4a2f»",
           "docs/specs/reconstruction-p0-contracts.md:1865 «2961e3610d7ce08f»",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
@@ -405,9 +405,9 @@
         "id": "P4-DC-AC07",
         "requirement": "648,158 の判定の定数（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001 で改訂）（統合担当の決め 5、表 §6）: NEW_PATH_FIXED_BOUND を display-wire.ts の末尾の export { … } の行で出し、node reconstruction/contracts/p4-display-wire-max.mjs の newPath.sum と等しいことを試験で見る（既存の試験と同じく execFileSync で script を読む）",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:728 «f7e965aebbd37766»",
-          "reconstruction/src/view-projector/display-wire.ts:1189 «f07e452fad051373»",
-          "reconstruction/src/view-projector/display-wire.ts:725 «f0ffdc8fb6d3d66f»",
+          "reconstruction/src/view-projector/display-wire.ts:741 «f7e965aebbd37766»",
+          "reconstruction/src/view-projector/display-wire.ts:1202 «f07e452fad051373»",
+          "reconstruction/src/view-projector/display-wire.ts:738 «f0ffdc8fb6d3d66f»",
           "reconstruction/contracts/p4-display-wire-max.mjs",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
