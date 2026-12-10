@@ -13,7 +13,7 @@
 - 遠地の印: unit の当日の行に `overseas`（boolean）を足す。行を作る報の時点で、active な VXSE53 の寄与のうち最も新しいものの題（Head/Title）が「遠地地震に関する情報」なら true。wire の行にそのまま写す。
 - 件数: reconstruction/src/units/seismic/seismic-unit.ts:456 «e716533c04a783fd» の段階の門を外し、震度の分からない地震（遠地・VXSE52 だけ・VXSE61 だけ・震度が range や不明の報）も 1 件と数える。counted の組は段階 −1 で持つ。最大震度は今どおり既知の段階だけから作る。
 - 日の基準: 件数・最大震度・counted の足す側は、発生日の判定が今日のときだけ。引上げは判定が今日のとき、または EventID が counted にあるとき（D-MOVED=C、作者の裁定 2026-11-29 17:50）。live は行と同じ判定（reconstruction/src/units/seismic/seismic-unit.ts:470 «225de80509cab14d»）、recovery は発生時刻だけ（ReportDateTime へ代えない、P3-REC-AC12）。23:58 に起きて 00:01 に着いた地震は、今日の件数にも最大震度にも入らない。全取消は日の判定によらず引き、行に取消の印を付ける。組の段階は、判定を通った採用と counted にある EventID の採用のたびに、組の段階・候補の報・採用の後の facts の最大にする。確かめた時計の日の切替えは今どおり（時計が verified でない間に受けた今日の地震は消える、変えない欠け）。
-- 長周期: wire の行の組み立て（reconstruction/src/view-projector/display-wire.ts:667 «bf5587968bb56c32»）で、同じ区分・同じ EventID の VXSE62 の記録の `maxLg` を行に写す。unit の保存と VXSE62 の採用は変えない。wire の長周期の見出し（2 件）は残す。
+- 長周期: wire の行の組み立て（reconstruction/src/view-projector/display-wire.ts:680 «bf5587968bb56c32»）で、同じ区分・同じ EventID の VXSE62 の記録の `maxLg` を行に写す。unit の保存と VXSE62 の採用は変えない。wire の長周期の見出し（2 件）は残す。
 - 保存: 行の欄と counted の組の形が変わるので、保存の版を v10 から v11 に上げる（v10 は読まない）。
 - 容量（起草の計算）: U-Q の型の最大 78,089 byte、保護 3 分野（組 A短）203,479 byte で 262,144 に余り 58,665、新しい経路の上界 400,087。M5 の 1 MiB を越える公開の数は配送の前に量り直す（§5）。
 
@@ -51,10 +51,10 @@
 | 行と組の復元 | reconstruction/src/units/seismic/seismic-unit.ts:1599 «77eaff8782af9472»・reconstruction/src/units/seismic/seismic-unit.ts:1608 «f045c0cb40db8f72» | 行の欄ごとの確かめ。組の段階は 0 以上 10 未満の整数 | `overseas` が boolean か、段階が −1 以上 10 未満の整数か、件数が組の数以上かを確かめる（履歴の確かめは :1616・:1618〜:1619 の行の中） |
 | 保存の版と予算 | reconstruction/src/units/seismic/seismic-unit.ts:36 «d041f4104d2ee8bd»・reconstruction/src/units/seismic/seismic-unit.ts:59 «d7a80864b605adda» | p3-seismic-unit-v10。RECENT_GROWTH 88,992、MEMORY_GROWTH の組の項は `["",9]` | v11。:59 の行の中で RECENT_GROWTH に `overseas` を、組の項を `["",-1]` に（§4） |
 | 長周期の採用 | reconstruction/src/units/seismic/seismic-unit.ts:969 «5d5ed2c6407483a9» | VXSE62 の採用は当日履歴を変えない | 変えない |
-| 長周期の投影 | reconstruction/src/view-projector/display-wire.ts:655 «1b64fd1fbf79f9a1»・reconstruction/src/view-projector/display-wire.ts:82 «b3151170bf08ab16» | VXSE62 の記録を `${operation}/VXSE62/${eventId}` の鍵で `projection.longs` に持つ。`wire.maxLg` は 0〜4、over 10、不明 −1、表外 −2、欠けは null | 変えない。行がこの entry を引く |
-| wire の行 | reconstruction/src/view-projector/display-wire.ts:667 «bf5587968bb56c32»・reconstruction/src/view-projector/display-wire.ts:674 «9c8019e9aa959f2c»・reconstruction/src/view-projector/display-wire.ts:675 «06bc13e6ab8c1e38»・reconstruction/src/view-projector/display-wire.ts:685 «eb38d1c0e94f1e18» | 行の欄の写しと event の印。長周期は行に無い | `overseas` と `maxLg` を足す。:501 の呼び出しで長周期の entry を渡す |
-| wire の長周期の見出し | reconstruction/src/view-projector/display-wire.ts:689 «5cec378faf7c69df» | 通常が先・新しい順に 2 件と、外した件数 | 変えない（§2.12） |
-| 新しい経路の上界 | reconstruction/src/view-projector/display-wire.ts:728 «f7e965aebbd37766» | 399_277 | 400_087（§5） |
+| 長周期の投影 | reconstruction/src/view-projector/display-wire.ts:668 «1b64fd1fbf79f9a1»・reconstruction/src/view-projector/display-wire.ts:82 «b3151170bf08ab16» | VXSE62 の記録を `${operation}/VXSE62/${eventId}` の鍵で `projection.longs` に持つ。`wire.maxLg` は 0〜4、over 10、不明 −1、表外 −2、欠けは null | 変えない。行がこの entry を引く |
+| wire の行 | reconstruction/src/view-projector/display-wire.ts:680 «bf5587968bb56c32»・reconstruction/src/view-projector/display-wire.ts:687 «9c8019e9aa959f2c»・reconstruction/src/view-projector/display-wire.ts:688 «06bc13e6ab8c1e38»・reconstruction/src/view-projector/display-wire.ts:698 «eb38d1c0e94f1e18» | 行の欄の写しと event の印。長周期は行に無い | `overseas` と `maxLg` を足す。:501 の呼び出しで長周期の entry を渡す |
+| wire の長周期の見出し | reconstruction/src/view-projector/display-wire.ts:702 «5cec378faf7c69df» | 通常が先・新しい順に 2 件と、外した件数 | 変えない（§2.12） |
+| 新しい経路の上界 | reconstruction/src/view-projector/display-wire.ts:741 «f7e965aebbd37766» | 399_277 | 400_087（§5） |
 | 型 | reconstruction/contracts/p3-seismic-unit.types.ts:158 «93ef9ba0d065b7dc»・reconstruction/contracts/p4-display-wire.types.ts:78 «50dbf77c099f2393» | SeismicRecentQuake・EarthquakeRowWire | 行の中で欄を足す |
 
 - 0 時の切替え（reconstruction/src/units/seismic/seismic-unit.ts:1231 «6cdd96a1162334fe»、verified の期限だけ）と verified の受信の切替え（reconstruction/src/units/seismic/seismic-unit.ts:436 «e7310a321d102451»）は、件数・最大震度・counted・行を一度に空にする。本契約は変えない（§2.16）。:436 は reconstruction/contracts/p3-expiry-form.json:514 «5ebb67506205138a»、:1231 は reconstruction/contracts/p3-seismic-reserve-close.json:178 «6688320957ecad56» が引く。
@@ -338,7 +338,7 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | 本契約 | 78,089 | 203,479 | 58,665 | 400,087 | perRow 1,673・growth 89,451 |
 
 - wire の 1 行が 30 byte 増える（`,"overseas":false` 17、`,"maxLg":null` 13。27 行で 810）。
-- `NEW_PATH_FIXED_BOUND`（reconstruction/src/view-projector/display-wire.ts:728 «f7e965aebbd37766»）を 400_087 にする。display-capacity.test.ts が script の newPath.sum と同じかを見るので、script と一緒に変える。
+- `NEW_PATH_FIXED_BOUND`（reconstruction/src/view-projector/display-wire.ts:741 «f7e965aebbd37766»）を 400_087 にする。display-capacity.test.ts が script の newPath.sum と同じかを見るので、script と一緒に変える。
 - 本契約は 9 分野（語彙の分野）の byte を変えないので、B1 の 9 分野の和は数え直さない。和に足す上界（`NEW_PATH_FIXED_BOUND`）だけが 810 増える。
 
 ### 5.2 M5 の 1 MiB を越える公開

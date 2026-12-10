@@ -24,8 +24,8 @@
 | 旧の Current（view）を読む端末 | prompt-current.ts:69 | codes・names | 変えない |
 | 通知の step | weather-current-notice.ts:67・:309 | 府県の entry・公開形 | 変えない |
 | 新しい経路の語彙 | reconstruction/src/view-projector/display-vocab.ts:109 «585bfd10334ca540»・reconstruction/src/view-projector/display-vocab.ts:114 «361b671a7c81697c» | areas → 層ごとの一覧、codes → phenomena | areas の行に kinds の列を足す |
-| 新しい経路の入力 | reconstruction/src/view-projector/display-wire.ts:751 «572f78141831d596»・reconstruction/src/view-projector/display-wire.ts:783 «de7a2085cb029867» | 表示差分の current（:599 の idsOf は公開形の id・revision を読むだけ） | :567 で areaKinds を添えて渡す。:599 は変えない |
-| 待つ・待たないの判定 | reconstruction/src/view-projector/display-wire.ts:1083 «219408204dece296» | before と after の areas の集合 | 変えない（種別だけの減りは今どおり待つ、Q-DC-URGENT-REMAINING） |
+| 新しい経路の入力 | reconstruction/src/view-projector/display-wire.ts:764 «572f78141831d596»・reconstruction/src/view-projector/display-wire.ts:796 «de7a2085cb029867» | 表示差分の current（:599 の idsOf は公開形の id・revision を読むだけ） | :567 で areaKinds を添えて渡す。:599 は変えない |
+| 待つ・待たないの判定 | reconstruction/src/view-projector/display-wire.ts:1096 «219408204dece296» | before と after の areas の集合 | 変えない（種別だけの減りは今どおり待つ、Q-DC-URGENT-REMAINING） |
 | 詳細の part=item | reconstruction/src/runtime/owner-runtime.ts:905 «613cd500c9b7f145» | 公開形 → 語彙の項目（切らない） | areaKinds を渡す |
 | 詳細の part=areas・index | weather-current-public.ts:258〜:310 | 勝った行・公開形 | 変えない |
 | 災害の runner | test/disaster/runner.ts:105・:679 | 保存の byte と view の codes | 変えない |

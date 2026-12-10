@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "bf95b8a365fdc82ff297e0dc91fa79a2a7ea7815",
-    "sha256": "7f3515460481c3ec5fe5b1ca6fb834f7e44eb126dbed73a3faae9227971efac0",
+    "sha256": "cd53137ef18c0f6d7d1ed3e760760582b0d510f3255d676523cd56c1d1b55a05",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -316,7 +316,7 @@
       },
       {
         "id": "P3-LIFE-AC03",
-        "requirement": "horizonと時刻の扱い（P3-LIFE-D-LATE=A・P3-LIFE-D-SKEW=A）: (1) 判定順はvalidateCandidate→recoveryの未適用→版のolder（P3-VERSION-MATERIAL-001のcompareVersionのolder。Control/DateTimeが同じときだけSerialの小さい報をolder、P3-VM-D-SAMETIME=AのEEWの例外。P3-VM-AC09(2)により統合担当が改訂）→同版のstale/duplicate→horizon→容量→採用とし、duplicateとolderのreason（stale）を変えない。(2) gateの無いsubjectの報はbase＋600,000≦wallでunchanged/stale（stateは同一参照、intents/outcomes空。gateも印も無いEventIDの取消は、採らずに取消のintentと印だけを足す、P3-NOTICE-LEDGER-001のP3-NL-AC04の(5)）とし、診断を1件だけ出す: {level:\"WARN\", component:\"eew\", reason:\"eewHorizonStale\", inputId, unit:\"U-E\"}（既存の入力拒否の診断と同じ形で入力ごとに1件。続いた件数の集計は既存のdiagnostic sinkの出現回数に任せ、unitに計数・stateを足さない）。base＋600,000＞wall（＝599,999 ms前の報）は従来どおり採用し、この診断を出さない。(3) 既知subjectの取消はhorizon外でも採用し、currentの除去・同operation＋eventIdの旧pendingのsuperseded・R35の取消通知を従来どおり行う。既知subjectのhorizon外の取消は採用なので診断を出さない。既知subjectのhorizon外の非取消の版はunchanged/staleで、診断を出さない（hostの時計の進みでは最初の報から新規subjectとなり上の診断が出る）。(4) base＝min(ReportDateTime, wall)。ReportDateTimeがwallより1時間未来の報も受理し、currentUntil＝wall＋600,000、retainUntil＝wall＋86,400,000とする。版の順序と同版の比較はcompareVersion（baseはReportDateTimeのまま。P3-VM-AC09(2)により統合担当が改訂）。",
+        "requirement": "horizonと時刻の扱い（P3-LIFE-D-LATE=A・P3-LIFE-D-SKEW=A）: (1) 判定順はvalidateCandidate→recoveryの未適用→版のolder（P3-VERSION-MATERIAL-001のcompareVersionのolder。Control/DateTimeが同じときだけSerialの小さい報をolder、P3-VM-D-SAMETIME=AのEEWの例外。P3-VM-AC09(2)により統合担当が改訂）→同版のstale/duplicate→horizon→容量→採用とし、duplicateとolderのreason（stale）を変えない。(2) gateの無いsubjectの報はbase＋600,000≦wallでunchanged/stale（stateは同一参照、intents/outcomes空。gateも印も無いEventIDの取消は、採らずに取消のintentと印だけを足す、P3-NOTICE-LEDGER-001のP3-NL-AC04の(5)）とし、診断を1件だけ出す: {level:\"WARN\", component:\"eew\", reason:\"eewHorizonStale\", inputId, unit:\"U-E\"}（既存の入力拒否の診断と同じ形で入力ごとに1件。続いた件数の集計は既存のdiagnostic sinkの出現回数に任せ、unitに計数・stateを足さない）。base＋600,000＞wall（＝599,999 ms前の報）は従来どおり採用し、この診断を出さない。(3) 既知subjectの取消はhorizon外でも採用し、currentの除去・同operation＋eventIdの旧pendingのsuperseded・R35の取消通知を従来どおり行う。既知subjectのhorizon外の取消は採用なので診断を出さない。既知subjectのhorizon外の非取消の版はunchanged/staleで、診断を出さない（hostの時計の進みでは最初の報から新規subjectとなり上の診断が出る）。(4) 時計を確かめた（basisがverifiedの）受信ではbase＝min(ReportDateTime, wall)、時計を確かめていない受信ではbase＝wall（P4-EEW-DISPLAY-001のAC02。統合担当の決め、2026-12-10、配送の改訂）。ReportDateTimeがwallより1時間未来の報も受理し、currentUntil＝wall＋600,000、retainUntil＝wall＋86,400,000とする。版の順序と同版の比較はcompareVersion（baseはReportDateTimeのまま。P3-VM-AC09(2)により統合担当が改訂）。",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts:475 «d55b2c8e4e9e70d2»",
           "reconstruction/src/runtime/owner-runtime.ts:118 «4b4c6774cb5a4b56»",
