@@ -376,9 +376,9 @@ function reclaimEewLifetime(state: EewUnitState, wallTimeMs: number,
   });
   if (ending.size === 0 && !gateRemoved) { gateDeadlineCache.set(state.gates, next); return { state, expired: [] }; }
   gateDeadlineCache.set(gates, next);
-  const expired = state.current.filter((item) => ending.has(item.subject));
-  expired.forEach((item) => changed(item, null, "expired")); // P4-RL-AC02 (5)
-  const current = expired.length === 0 ? state.current : state.current.filter((item) => !ending.has(item.subject));
+  const ended = state.current.filter((item) => ending.has(item.subject)), expired = ended.filter((item) => !item.terminal);
+  ended.forEach((item) => changed(item, null, item.terminal ? endReason(item) : "expired")); // P4-RL-AC02 (5)。P4-EEW-AC01 (6): 終端の current は表示差分だけ（decisions・outcomes に足さない）
+  const current = ended.length === 0 ? state.current : state.current.filter((item) => !ending.has(item.subject));
   // 印は gate の除去で消えず、evidenceUnknownUntil も延ばさない（P3-NL-AC04 (6)）。
   return { state: { ...state, current, gates }, expired };
 }
@@ -448,7 +448,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   const warning = candidate.family === "VXSE43" || warningAreas.length > 0 || headlineWarning;
   const warningClass = warning ? "warning" as const : "forecast" as const;
   const gate = state.gates.find((item) => item.subject === candidate.subject);
-  const previous = state.current.find((item) => item.subject === candidate.subject);
+  const standing = state.current.find((item) => item.subject === candidate.subject), previous = standing?.terminal === true ? undefined : standing; // P4-EEW-AC01 (5): 終端の current は比べの前に数えない（held の写しと表示差分の before は standing）
   const retainedPrediction = previous != null && candidate.prediction != null
     && !hasKnownPrediction(candidate.prediction)
     ? hasKnownPrediction(previous.prediction)
@@ -459,12 +459,12 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
     : createHash("sha256").update(JSON.stringify([candidate.prediction, warningClass])).digest("hex");
   const predictionChanged = previous != null ? !isDeepStrictEqual(previous.prediction, candidate.prediction)
     : gate != null && candidate.serial === gate.serial ? gate.predictionKey !== predictionKey : !candidate.terminal;
-  const projected: EewCurrent | null = candidate.cancelled || candidate.terminal ? null : {
+  const reported: EewCurrent | null = candidate.cancelled ? null : {
     subject: candidate.subject, operation: candidate.operation, family: candidate.family, ...eewCurrentReport(body, earthquake, candidate.family, candidate.prediction),
     eventId, warningClass,
-    source: candidate.source, serial: candidate.serial, terminal: false, prediction: candidate.prediction!, retainedPrediction,
+    source: candidate.source, serial: candidate.serial, terminal: candidate.terminal, prediction: candidate.prediction!, retainedPrediction,
     isAssumedHypocenter: assumed, reportAreas: eewReportFacts(body, headline, earthquake, forecast, candidate.cancelled, assumed).areas,
-  };
+  }; const projected = candidate.terminal ? null : reported; // P4-EEW-AC01 (1): 最終報の current は reported（projected は今の比べのまま）
   // P3-VM-AC03・AC04: gate と Control/DateTime で比べ、同じ秒なら Serial の大きい方を新しい版とする（P3-VM-D-SAMETIME=A の EEW の例外）。
   // P3-NL-AC04 (3): gate の無い報（再起動・退去の後）は、その EventID・family の印の記録を手元の版として同じ規則で比べる。
   const markAt = noticeAt(state.notices, candidate.operation, eventId);
@@ -490,8 +490,8 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
     const unconfirmed = version.kind === "held" ? version.mark : null;
     const gates = unconfirmed != null && unconfirmed !== gate?.unconfirmed
       ? state.gates.map((item) => item === gate ? { ...item, unconfirmed } : item) : state.gates;
-    const marked = previous != null && unconfirmed != null && previous.unconfirmed !== unconfirmed ? { ...previous, unconfirmed } : null; if (marked != null && previous != null) changed(previous, marked); // P4-DW-D-EEW-UNCONFIRMED=A: 版は前のまま、印だけを current に写して表示差分を出す
-    return { state: gates === state.gates && marked == null ? state : { ...state, gates, ...marked == null ? {} : { current: state.current.map((item) => item === previous ? marked : item) } }, nextDeadline: nextEewDeadline(state), decisions: [{ subject: candidate.subject, operation: candidate.operation, decision: "unchanged",
+    const marked = standing != null && unconfirmed != null && standing.unconfirmed !== unconfirmed ? { ...standing, unconfirmed } : null; if (marked != null && standing != null) changed(standing, marked); // P4-DW-D-EEW-UNCONFIRMED=A: 版は前のまま、印だけを current に写して表示差分を出す
+    return { state: gates === state.gates && marked == null ? state : { ...state, gates, ...marked == null ? {} : { current: state.current.map((item) => item === standing ? marked : item) } }, nextDeadline: nextEewDeadline(state), decisions: [{ subject: candidate.subject, operation: candidate.operation, decision: "unchanged",
         reason: version.kind === "duplicate" ? "duplicate" : "stale" }], intents: [], outcomes: [], diagnostics: missing };
   }
   const prefix = candidate.operation === "normal" ? "" : candidate.operation === "training" ? "【訓練】" : "【試験】";
@@ -536,7 +536,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   // 既知は gate があるか、gate は無いがその EventID・family の印の記録があること（P3-NL-AC04 (5)）。
   // P3-EVICT-AC01(7): 退去した normal の gate の報時刻以下の新規 subject は時計によらず horizon 外と同じに捨てる（時計の後退での採り直し、B12）。
   const reportMs = Date.parse(candidate.source.reportDateTimeRaw);
-  const base = Math.min(reportMs, input.clock.wallTimeMs);
+  const base = (input.basis ?? "verified") === "verified" ? Math.min(reportMs, input.clock.wallTimeMs) : input.clock.wallTimeMs; // P4-EEW-AC02: 時計未確認の間は受けた時刻から数える（horizon も当たらない）
   if ((base + HORIZON_MS <= input.clock.wallTimeMs || gate == null && candidate.operation === "normal"
     && reportMs <= (state.evictedNormalReportMs?.[candidate.family] ?? -Infinity)) && !(candidate.cancelled && (gate != null || recorded != null))) return cancelOnly({
     state, nextDeadline: nextEewDeadline(state), decisions: [{ subject: candidate.subject, operation: candidate.operation,
@@ -589,17 +589,17 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   });
   const evicted = new Set(needed === 0 ? []
     : [...eligible.sort(res02).slice(0, needed), ...(aged == null ? [] : [aged])].map((item) => item.subject));
-  let currents = state.current.filter((item) => {
-    if (evicted.has(item.subject)) changed(item, null, "evicted");
-    return item.subject !== candidate.subject && !evicted.has(item.subject);
+  const plan = eventPlan(state.current, candidate, reported, base, input.clock.wallTimeMs, gate == null && recorded != null && versionKey(recorded) === versionKey(candidate.source), cancelWording(headline, body));
+  let currents = state.current.filter((item) => { if (evicted.has(item.subject)) changed(item, null, "evicted");
+    return item.subject !== candidate.subject && !evicted.has(item.subject) && !plan.drop.has(item.subject);
   });
-  const shownCurrent = projected == null || version.mark == null ? projected : { ...projected, unconfirmed: version.mark }; if (previous !== shownCurrent) changed(previous ?? null, shownCurrent, candidate.cancelled ? "cancelled" : "ended"); // 終端の current は取消なら cancelled、最終報なら ended（P4-RL-AC02 (5)）。P4-DW-D-EEW-UNCONFIRMED=A: 採用の版でも gate と同じ未確認の印を current に写す
+  const shownCurrent = plan.own == null || version.mark == null ? plan.own : { ...plan.own, unconfirmed: version.mark }; if (standing !== shownCurrent) changed(standing ?? null, shownCurrent, candidate.cancelled ? "cancelled" : "ended"); for (const [subject, drop] of plan.drop) if (!evicted.has(subject)) changed(drop.item, null, drop.reason); // 遅れた終端の current は取消なら cancelled、最終報なら ended。作る差分を (c)(d) の消す差分より前に出す（P4-EEW-AC01 (4)、表 §9.1 (m) の 7）。P4-DW-D-EEW-UNCONFIRMED=A: 採用の版でも gate と同じ未確認の印を current に写す
   let gates = state.gates.filter((item) => item.subject !== candidate.subject && !evicted.has(item.subject));
-  if (shownCurrent != null) currents = [...currents, shownCurrent];
+  if (shownCurrent != null) currents = [...currents, shownCurrent]; if (plan.drop.size !== 0) gates = gates.map((item) => plan.drop.has(item.subject) ? { ...item, currentUntil: null } : item); // (c)(d): 消した subject の gate は期限を数えない
   const nextGate: EewGate = {
     subject: candidate.subject, operation: candidate.operation, family: candidate.family,
     serial: candidate.serial, terminal: candidate.terminal, source: candidate.source, noticeSource,
-    currentUntil: projected == null ? null : base + CURRENT_MS, retainUntil: base + GATE_MS, predictionKey,
+    currentUntil: shownCurrent == null ? null : base + (candidate.terminal && !candidate.cancelled ? FINAL_MS : CURRENT_MS), retainUntil: base + GATE_MS, predictionKey,
     ...version.mark == null ? {} : { unconfirmed: version.mark },
   };
   gates = [...gates, nextGate];
@@ -614,7 +614,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
     : correction || candidate.terminal
     || (!mark?.vxse45Accepted || candidate.family !== "VXSE43")
       && (!mark?.firstReportNotified || warning && !mark.warningNotified);
-  const eligibleNotice = candidate.family !== "VXSE43" || !mark?.vxse45Accepted;
+  const eligibleNotice = candidate.cancelled || candidate.family !== "VXSE43" || !mark?.vxse45Accepted;
   let opportunity = notify && eligibleNotice;
   const baseTitle = warning ? "緊急地震速報（警報）" : "緊急地震速報（予報）";
   const title = candidate.cancelled ? "[取消] 緊急地震速報" : correction ? `[訂正] ${baseTitle}` : baseTitle;
@@ -865,4 +865,69 @@ function eewCurrentReport(body: XmlElement, earthquake: XmlElement | null, famil
   return { hypocenterName: name == null ? null : scalar(name), magnitude: magnitude == null || magnitudeRaw == null ? null
     : { raw: magnitudeRaw, description: attribute(magnitude, "description") }, depthRaw, coordinateRaw,
     maxLgInt: lg == null ? null : { from: lgText("From"), to: lgText("To") }, detectOnly, place };
+}
+
+// ---- P4-EEW-DISPLAY-001: 終端の current（最終報・取消）と EventID の中の整合（表 §3・§9.1） ----
+
+// 最終報の current の寿命（P4-EEW-SEM-01）。取消は続報と同じ 10 分（CURRENT_MS、SEM-02）。
+const FINAL_MS = 120_000;
+const EMPTY_PREDICTION: EewPrediction = { maximum: { from: { kind: "missing" }, to: { kind: "missing" }, condition: null, description: null }, areaCoverage: "none", areas: [] };
+
+// 終端の current が消える時の理由（P4-EEW-D-REMOVAL-REASON）。
+function endReason(item: EewCurrent): DisplayRemoval {
+  return item.cancel != null ? "cancelled" : "ended";
+}
+
+// 取消の電文の字（P4-EEW-D-CANCEL-TEXT）: Headline の Text、空なら Body の Text。前後の空白だけを落とす。
+function cancelWording(headline: XmlElement | null, body: XmlElement): string | null {
+  const pick = (parent: XmlElement | null): string | null => {
+    const node = parent == null ? null : first(parent, "Text");
+    const value = node == null ? null : scalar(node)?.trim() ?? null;
+    return value == null || value === "" ? null : value;
+  };
+  return pick(headline) ?? pick(body);
+}
+
+// 採った報の後の、その subject の current と、同じ EventID の別の family から消す current（表 §9.1 (m) の 3〜7）。
+// 同じ EventID の current は 2 family の 2 件までなので、state.current の線形 1 回（P3-LIFE-RES-01 の内）。
+function eventPlan(current: readonly EewCurrent[], candidate: Candidate, reported: EewCurrent | null, base: number, wallTimeMs: number,
+  refinal: boolean, wording: string | null): Readonly<{ own: EewCurrent | null; drop: ReadonlyMap<string, Readonly<{ item: EewCurrent; reason: DisplayRemoval }>> }> {
+  const eventId = candidate.subject.split("/")[2];
+  let own: EewCurrent | undefined;
+  const others: EewCurrent[] = [];
+  for (const item of current) {
+    if (item.subject === candidate.subject) own = item;
+    else if (item.operation === candidate.operation && item.eventId === eventId) others.push(item);
+  }
+  const drop = new Map<string, Readonly<{ item: EewCurrent; reason: DisplayRemoval }>>();
+  const reportMs = Date.parse(candidate.source.reportDateTimeRaw);
+  const timeOf = (item: EewCurrent) => Date.parse(item.source.reportDateTimeRaw);
+  const ending: DisplayRemoval = candidate.cancelled ? "cancelled" : "ended";
+  // 3. P4-EEW-D-OLDER-AFTER-TERMINAL=B: 別の family の終端の current の報時刻以前の通常報・最終報は current を作らず、何も消さない。
+  const terminal = others.find((item) => item.terminal);
+  if (!candidate.cancelled && terminal != null && reportMs <= timeOf(terminal)) return { own: null, drop };
+  // 4. P4-EEW-D-REFINAL=B・REFINAL-OTHER=A: 印の記録と同じ版の最終報の受け直しは current を作らず、残る別の family の current を表 §9.1 (l) で消す。
+  if (candidate.terminal && !candidate.cancelled && refinal) {
+    for (const item of others) if (!item.terminal || timeOf(item) < reportMs) drop.set(item.subject, { item, reason: "ended" });
+    return { own: null, drop };
+  }
+  // 5. P4-EEW-D-LATE-FINAL・LATE-CANCEL: 受けた時に寿命が過ぎた終端の報は作らず、その EventID の current を全部消す。
+  if (candidate.terminal && base + (candidate.cancelled ? CURRENT_MS : FINAL_MS) <= wallTimeMs) {
+    for (const item of others) drop.set(item.subject, { item, reason: ending });
+    return { own: null, drop };
+  }
+  // 6. その EventID に current が無い取消は作らない（RESTART=A・CANCEL-AFTER-EXPIRY=A）。
+  if (candidate.cancelled && own == null && others.length === 0) return { own: null, drop };
+  // 7. (b) で作り、(c)(d) で別の family の current を消す。
+  for (const item of others) if (candidate.terminal || item.terminal) drop.set(item.subject, { item, reason: candidate.terminal ? ending : "replaced" });
+  if (!candidate.cancelled) return { own: reported, drop };
+  // (a)(e): 取消を採る前の勝ち手（終端の current、無ければ報時刻の新しい方・同じなら VXSE43）から EventID の事実と元の報の時刻を写す。
+  let winner: EewCurrent | null = null;
+  for (const item of own == null ? others : [own, ...others])
+    if (winner == null || item.terminal || !winner.terminal && (timeOf(item) > timeOf(winner) || timeOf(item) === timeOf(winner) && item.family === "VXSE43")) winner = item;
+  const from = winner!;
+  return { own: { subject: candidate.subject, eventId: from.eventId, warningClass: from.warningClass, operation: candidate.operation, family: candidate.family,
+    source: candidate.source, serial: candidate.serial, terminal: true, prediction: EMPTY_PREDICTION, isAssumedHypocenter: from.isAssumedHypocenter, reportAreas: [],
+    hypocenterName: from.hypocenterName, magnitude: null, depthRaw: null, coordinateRaw: null, maxLgInt: null, detectOnly: false, place: null, retainedPrediction: null,
+    cancel: { reportDateTimeRaw: from.cancel?.reportDateTimeRaw ?? from.source.reportDateTimeRaw, text: wording } }, drop };
 }

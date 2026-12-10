@@ -72,7 +72,7 @@ describe("P2-A8-T05 corpusHistory (AC07/AC09)", () => {
       text: "緊急地震速報が警報に変わりました", source: { family: "VXSE43", office: null } }]);
     expect(upgraded.snapshot.current.eew.items[0]).toMatchObject({ activeCount: 1, highestSeverity: "warning" });
     const cancelled = await step(warning.state, received("run", decode("37_01_03_240613_VXSE43", "VXSE43"), clock));
-    expect(cancelled.state.units["U-E"].current.map((item) => item.family)).toEqual(["VXSE45"]);
+    expect(cancelled.state.units["U-E"].current.map((item) => item.family)).toEqual(["VXSE43"]);
     const retired = projected(advance(upgraded.state, cancelled, at));
     expect(retired.snapshot.notices).toEqual([]);
   });
@@ -155,9 +155,9 @@ describe("P2-A8-T05 corpusHistory (AC07/AC09)", () => {
     const forecast = await step(started.state, received("run", decode("77_01_01_240613_VXSE45", "VXSE45"), clock));
     const first = projected(advance(state, forecast, at));
     expect(first.snapshot.notices.map((item) => item.kind)).toEqual(["eewNew"]);
-    // VXSE43 never had a current here, so the cancel produces an outcome but no display change.
+    // VXSE43 never had a current here: the cancel makes its terminal current and drops the VXSE45 current (§9.1 (b)(c)).
     const cancelled = await step(forecast.state, received("run", decode("37_01_03_240613_VXSE43", "VXSE43"), clock));
-    expect(cancelled.displayChanges).toEqual([]);
+    expect(cancelled.displayChanges.map((change) => [change.subject.split("/")[1], change.after?.unit === "U-E" ? change.after.current?.terminal ?? null : null])).toEqual([["VXSE43", true], ["VXSE45", null]]);
     expect(cancelled.outcomes).toMatchObject([{ unit: "U-E", outcome: { kind: "accepted", change: "semantic",
       subjects: [{ transition: "cancelled", facts: { eventId: "20240417231454" } }] } }]);
     expect(projected(advance(first.state, cancelled, at)).snapshot.notices).toEqual([]);
@@ -165,7 +165,7 @@ describe("P2-A8-T05 corpusHistory (AC07/AC09)", () => {
     const both = await combine(started.state, [received("run", decode("77_01_01_240613_VXSE45", "VXSE45"), clock),
       received("run", decode("37_01_03_240613_VXSE43", "VXSE43"), clock)]);
     const raced = projected(advance(state, both, at));
-    expect([raced.snapshot.notices, raced.snapshot.current.eew.items[0].activeCount]).toEqual([[], 1]);
+    expect([raced.snapshot.notices, raced.snapshot.current.eew.items[0].activeCount]).toEqual([[], 0]);
   });
 
   it("P2-A8-T05 / AC09: a final report (released) of a family with no current retires the event notice", async () => {
@@ -176,9 +176,9 @@ describe("P2-A8-T05 corpusHistory (AC07/AC09)", () => {
     expect(first.snapshot.notices.map((item) => item.kind)).toEqual(["eewNew"]);
     const final = await step(warning.state, received("run", eewReport("20240417231454", "normal", "77_01_01_240613_VXSE45",
       (xml) => atTime(xml, "2024-04-17T23:15:30+09:00").replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>")), clock));
-    expect(final.displayChanges).toEqual([]);
+    expect(final.displayChanges.map((change) => [change.subject.split("/")[1], change.after?.unit === "U-E" ? change.after.current?.terminal ?? null : null])).toEqual([["VXSE45", true], ["VXSE43", null]]);
     expect(final.outcomes).toMatchObject([{ unit: "U-E", outcome: { kind: "accepted", subjects: [{ transition: "released" }] } }]);
     const result = projected(advance(first.state, final, at));
-    expect([result.snapshot.notices, result.snapshot.current.eew.items[0].activeCount]).toEqual([[], 1]);
+    expect([result.snapshot.notices, result.snapshot.current.eew.items[0].activeCount]).toEqual([[], 0]);
   });
 });

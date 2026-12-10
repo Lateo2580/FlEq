@@ -41,7 +41,7 @@ export type EewCardHeader = Readonly<{
   eventId: string; operation: Operation; letter: EewCardLetter; warning: boolean; serial: number; final: boolean;
   reportTime: string | null; max: DisplayFromTo; hypo: DisplayCutText | null; mag: DisplayValueText | null; depth: DisplayValueText | null;
   epi: DisplayCutText | null; assumed: boolean; detectOnly: boolean; place: DisplayCutText | null; lg: DisplayFromTo; unread: boolean;
-  marks: readonly DisplayStateMark[]; unknownAreas: number; dupAreas: number; ref: DisplayDetailRef;
+  marks: readonly DisplayStateMark[]; unknownAreas: number; dupAreas: number; ref: DisplayDetailRef; cancel: Readonly<{ at: string | null; text: DisplayCutText | null; form: "one" | "small" }> | null; slot: Readonly<{ column: "right" | "left"; row: 0 | 1 | 2 }>; // P4-EEW-AC03 (1)・AC04 (1)
 }>;
 // 区域の Condition はコード（P4-DW-D-CONDITION-CODE）、到達の状況は Kind/Code の下 1 桁（0・1・9、表外は −2）。
 export type EewAreaRow = Readonly<{ c: string; f: DisplayLevel; t: DisplayLevel; cd: "arrived" | "unknown" | null; ks: 0 | 1 | 9 | -2 | null;

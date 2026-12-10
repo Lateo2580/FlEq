@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "88c62d66ca0f52fbbc7de3400cd0c31cf13f1f7b11f6e9efa2cef91f447891fd",
+    "sha256": "4fa4afa7ee9b623583ffb66def03c975aad450d29dd85eec95a6d592822a5b5f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -194,10 +194,10 @@
         "id": "P4-DV2-AC01",
         "requirement": "U-V の固定の部分の読み直し（P4-DV-AC06、表 §6 の 7、組 B の P2 AC06）: (1) display-wire.ts:614 の「state.entries の全件から k が volcano.shortfall で今の view に無い項目を消す」を、「前の view（state.view、:627 で今の view に替える前の値）が U-V なら、その shortfalls のうち鍵（subjectKey(operation, ${operation}/shortfall/${id})）が今の view の wanted に無いものを消す」に替える。:614 の 1 行の中で書き、display-wire.ts の行を足さず消さない (2) 前の view が null（stream の最初の射影）のときは消す候補が無い（今も entries に shortfall の項目は無い） (3) 同じ集合であることの根拠: shortfall の項目を entries に入れるのは :617 だけで、shortfall の subject は表示差分に来ない（Q-DV2-DRAFT-FACTS (1)）。この 2 つが崩れる変更を見つけたら止めて報告する (4) P4-DV2-D-COUNT=B: VocabCounts に欄を足さない。:611〜:629 の間で state.entries を反復しない（T01 が試験の側で反復を数える） (5) 画面の字と見た目、snapshot の byte は変えない。U-V の項目の並び・rev・id、要約の判定は今と同じ",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:611 «7824d3110c178e9e»",
-          "reconstruction/src/view-projector/display-wire.ts:613 «90b51cf810c19a07»",
-          "reconstruction/src/view-projector/display-wire.ts:614 «98e9dbd124a5bd99»",
-          "reconstruction/src/view-projector/display-wire.ts:629 «35193bb656ee2b1b»",
+          "reconstruction/src/view-projector/display-wire.ts:808 «7824d3110c178e9e»",
+          "reconstruction/src/view-projector/display-wire.ts:810 «90b51cf810c19a07»",
+          "reconstruction/src/view-projector/display-wire.ts:811 «98e9dbd124a5bd99»",
+          "reconstruction/src/view-projector/display-wire.ts:826 «35193bb656ee2b1b»",
           "reconstruction/contracts/p4-display-vocab-tables.md:320 «e8f55d5b1c67651a»",
           "reconstruction/contracts/p4-display-vocab.json:467 «f1ca237ba9ffda09»",
           "reconstruction/src/units/volcano/volcano-unit.ts:35 «091dbbc0f6f23491»",
@@ -219,7 +219,7 @@
           "reconstruction/test/display-wire/removal-loss.test.ts:417 «a289ae0bd4befd90»",
           "reconstruction/test/execution-split/owner-harness.ts:166 «01aab9f0377c36ab»",
           "reconstruction/test/display-wire/display-wire-root.test.ts:134 «a95ae48ef1a5f509»",
-          "reconstruction/src/view-projector/display-wire.ts:837 «3653a4fdf697dad5»"
+          "reconstruction/src/view-projector/display-wire.ts:1034 «3653a4fdf697dad5»"
         ]
       },
       {
@@ -264,7 +264,7 @@
         "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約・表の本文を編集しない。行の中で書き換え、行を足さない）: (1) p4-display-vocab.json: (a) Q-DV-DELIVERY の remaining（:188）の残存のうち、T06 の列・VocabIndexItem<Unit>・T07 の lastKnown の 3 つを「P4-DISPLAY-VOCAB-002 で直した」に、O09 の項を「restart は sequences の指定どおり空から、fixture の無い receive と injectFailure は unmet か final-gate も流さない表（P4-DISPLAY-VOCAB-002 の Q-DV2-DRAFT-FACTS (5)）」に書き換える (b) AC06（:467）の「view の object が前の step と違うときに読み直す」の後に「削除の候補は前の view の shortfalls から求める（P4-DISPLAY-VOCAB-002）」を足す (c) T02 の behavior（:568）の「O09 の筋書きを流し」の後に「（restart は sequences の指定どおり空の owner と新しい stream から。fixture の無い receive と injectFailure は流さない。P4-DISPLAY-VOCAB-002）」を足す (d) T06 の behavior（:601）の末尾に「full の列は P4-DISPLAY-VOCAB-002 の P4-DV2-T02 が composition root に通す」を足す (e) meta.sha256 を取り直す (2) p4-display-vocab-tables.md §12.7 の残存の行（:438〜:441）の行の中に「→ P4-DISPLAY-VOCAB-002 で直した」（:439 の O09 は「→ 筋書きどおり、P4-DISPLAY-VOCAB-002 の Q-DV2-DRAFT-FACTS (5)」）を足す。表 §6 の 7（:320）は変えない (3) «» の付け直し: AC05 (4) の見込みの FAIL の行を配送の木の行に付け直し、P4-DISPLAY-VOCAB-001・P4-QUAKE-COMMENTARY-TEXT-001・本契約の meta.sha256 を取り直す。(1) と (2) で中身が変わる p4-display-vocab.json・tables.md の行を本契約と P4-DISPLAY-VOCAB-001 が «» で引いていれば、その行も付け直す（p4-display-vocab.json の行を引く他の契約の行は 1 本で、p4-uw-area-kind-tables.md:4 が :191 を引く。(1) が改める行ではなく、行の中の書き換えでは動かない。2026-12-08 の発注前点検で c9a7c173 の木を数えた、Q-DV2-BASEOID）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-vocab.json:188 «ee565b761f892e31»",
-          "reconstruction/contracts/p4-display-vocab.json:568 «e63ab099f675ec0e»",
+          "reconstruction/contracts/p4-display-vocab.json:568 «dc3cf27dbf9dbece»",
           "reconstruction/contracts/p4-display-vocab-tables.md:438 «8c3544814e8fe5b4»",
           "reconstruction/contracts/p4-display-vocab-tables.md:439 «110afc2c77a3e06d»",
           "reconstruction/contracts/p4-display-vocab-tables.md:440 «0701e0dcbf5ae719»",

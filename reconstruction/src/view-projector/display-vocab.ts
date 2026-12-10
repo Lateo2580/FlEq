@@ -21,7 +21,7 @@ import type {
 const WIRE_LIMITS = {
   eventId: 40, time: 40, hypocenter: 192, coordinate: 64, valueRaw: 32, description: 96, place: 192, firstWave: 48, height: 24,
   unkeyedName: 192, tsunamiEval: 384, cardTitle: 96, cardHeadline: 384, comment: 2048,
-  phenomenonName: 1536, office: 256, inundationText: 1536, rawText: 40,
+  phenomenonName: 1536, office: 256, inundationText: 1536, rawText: 40, cancelText: 192,
 } as const;
 
 const escapedBytes = (value: string): number => Buffer.byteLength(JSON.stringify(value)) - 2;

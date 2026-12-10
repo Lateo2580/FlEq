@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "40b2378335c0a27705e9df7d9f7bec8e4c256e55307c7772cf00ed0d5f8c55c3",
+    "sha256": "12df9e8326c6f9020378eeadbb7a41c199ca4625301f7990e9338eade87d3cf3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -551,7 +551,7 @@
           "reconstruction/contracts/p3-revision-order.json:216 «6d247d1841fb09c0»",
           "reconstruction/contracts/p3-revision-order.json:264 «3341e17306274437»",
           "reconstruction/contracts/p3-lifetime-and-eew-gate.json:56 «d64a02fd55807b3c»",
-          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:319 «5456d046d1b3f837»",
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:319 «ab1ddfb85dba4f0a»",
           "reconstruction/contracts/p3-eew-gate-evict.json:219 «e50c23af5cc04e51»",
           "reconstruction/contracts/p3-tsunami-unit.json:67 «355aee4c18970504»",
           "reconstruction/contracts/p3-local-bulletins-unit.json:128 «07cdd9586dbaddfd»",

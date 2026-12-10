@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "9f41119ff796a2ab680ae33c069fae689b6cedecaa1cebec11f85201f03528e8",
+    "sha256": "aa9ade08b019809927b6e711ab3944a065b81755a12be229573ca6d42de175e1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -296,7 +296,7 @@
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
           "reconstruction/src/units/notice-mark.ts:109 «538675905a5889d2»",
           "reconstruction/src/units/briefing/briefing-unit.ts:312 «ce414fa412a3dcc2»",
-          "reconstruction/src/view-projector/display-wire.ts:934 «05fe1e6a1f6bbda8»"
+          "reconstruction/src/view-projector/display-wire.ts:1131 «05fe1e6a1f6bbda8»"
         ]
       },
       {

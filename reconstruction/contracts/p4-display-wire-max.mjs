@@ -14,7 +14,7 @@ const MS = Number.MAX_SAFE_INTEGER;
 const LIMIT = {
   eventId: 40, time: 40, hypocenter: 192, coordinate: 64, valueRaw: 32, description: 96, place: 192,
   firstWave: 48, height: 24, unkeyedName: 192, tsunamiEval: 384, cardTitle: 1536, cardHeadline: 1536,
-  cardTitleShort: 96, cardHeadlineShort: 384, comment: 2048,
+  cardTitleShort: 96, cardHeadlineShort: 384, comment: 2048, cancelText: 192,
   // unit が持つ 4,096 字（tsunami.ts:197）を、1 字が \u00XX の 6 byte に escape される最悪で数えた値。
   commentFull: 4096 * 6,
 };
@@ -42,7 +42,7 @@ const eewHeader = {
   mag: nullable({ v: text(LIMIT.valueRaw), desc: text(LIMIT.description), cut: BOOL }),
   depth: nullable({ v: text(LIMIT.valueRaw), desc: text(LIMIT.description), cut: BOOL }),
   epi: nullable(cut(LIMIT.coordinate)), assumed: BOOL, detectOnly: BOOL, place: nullable(cut(LIMIT.place)),
-  lg: { f: LEVEL, t: LEVEL }, unread: BOOL, marks: MARKS, unknownAreas: MS, dupAreas: MS, ref: REF,
+  lg: { f: LEVEL, t: LEVEL }, unread: BOOL, marks: MARKS, unknownAreas: MS, dupAreas: MS, ref: REF, cancel: nullable({ at: text(LIMIT.time), text: cut(LIMIT.cancelText), form: "small" }), slot: { column: "right", row: 0 },
 };
 const eewRow = { c: "622", f: LEVEL, t: LEVEL, cd: CONDITION, ks: ARRIVAL, at: nullable(text(LIMIT.time)), lg: { f: LEVEL, t: LEVEL } };
 const eewMini = ["622", MINI_LEVEL];

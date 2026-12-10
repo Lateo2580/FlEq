@@ -1036,3 +1036,62 @@ it("P3-NFR-T04 contractBoundary / AC02 (4): a late stop after the finalization s
   unhold();
   await h.root.diagnostics.flush();
 });
+
+// ---- P4-EEW-DISPLAY-001 AC01 (7): 取消の current と音の配送の境界（P4-EEW-T01 の通知の満杯の列、ヘルツ r5・r7・r9 の P2） ----
+describe("P4-EEW-T01 acceptance / P4-EEW-AC01 (7): a cancel at full notification capacity keeps the cancel current and runs no new sound", () => {
+  const live = readFileSync("test/fixtures/37_01_01_240613_VXSE43.xml", "utf8"), cancel = readFileSync("test/fixtures/37_01_03_240613_VXSE43.xml", "utf8");
+  const report = Date.parse("2024-04-17T23:14:59+09:00");
+  async function cancelBehind(others: number) {
+    // ccRuntime と同じ組み方に、新しい経路の公開（publishWire）を足す（取消のカード・閉じた印・一覧を wire で見る）。
+    const fake = adapter(), seeds = seeded(), wires: DisplayWireSnapshot[] = [];
+    let now: ClockReading = { wallTimeMs: report, monotonicMs: 0 };
+    const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: fake,
+      runtimeCalls: { ...linkedRuntimeCalls, units: seeds.units }, display: { publish: () => {}, publishWire: (snapshot) => { wires.push(snapshot); } } });
+    await startHarness(h, CC_RUN, now, false);
+    h.root.dispatch({ kind: "notificationProbeCompleted", channels: { desktop: unavailable, sound: { kind: "idle" } }, clock: now });
+    await h.settle();
+    const r = { h, fake, seeds, get now() { return now; }, set(time: ClockReading) { now = time; } };
+    const tick = async (ms: number) => {
+      r.set({ wallTimeMs: report + ms, monotonicMs: ms }); r.h.root.mailbox.recordWorkerResponse(ms); r.h.root.tick(r.now); await r.h.settle();
+    };
+    await submit(r.h, ccEnvelope(r.now, "VXSE43", live));
+    const desktop = r.h.unit("U-E").intents.find((item) => item.channel === "desktop")!;
+    await tick(1_000);
+    const sound = r.fake.attempts.find((item) => item.channel === "sound")!;
+    r.fake.complete.get(sound.attemptId)!({ kind: "delivered", attemptId: sound.attemptId, intentId: sound.intentId, channel: sound.channel, completedAt: r.now });
+    await r.h.settle();
+    // desktop は unavailable なので pending のまま残る。受けてから 15,000 ms の期限の後まで進めて X の intent を 0 にする。
+    await tick(16_000);
+    expect(r.h.unit("U-E").intents).toEqual([]);
+    const fillers = Array.from({ length: others }, (_, index) => {
+      const subject = `normal/VXSE43/${String(index + 1).padStart(14, "0")}`;
+      return { ...desktop, id: `U-E:${subject}:${report}:desktop`, subject, source: { ...desktop.source, subject }, expiresAt: report + 600_000 };
+    });
+    const withOthers = { ...r.h.unit("U-E"), intents: fillers };
+    expect([withOthers.intents.length, Buffer.byteLength(JSON.stringify(withOthers.intents)) + withOthers.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0) <= 131_072]).toEqual([others, true]);
+    await r.seeds.eew(r.h, withOthers, null, r.now);
+    const before = r.fake.attempts.length;
+    r.set({ wallTimeMs: report + 121_000, monotonicMs: 121_000 });
+    await submit(r.h, ccEnvelope(r.now, "VXSE43", cancel));
+    await tick(122_000);
+    return { r, runs: r.fake.attempts.slice(before), wire: wires.at(-1)! };
+  }
+
+  it("128 other intents: the cancel current stays and no run is added", async () => {
+    const { r, runs, wire } = await cancelBehind(128);
+    expect(runs).toEqual([]);
+    expect(r.h.unit("U-E").current.map((item) => [item.terminal, item.cancel != null])).toEqual([[true, true]]);
+    // 取消のカードが出たまま（閉じた印なし）で、消えたカードの一覧に U-E の項目は無い。
+    expect([wire.current.eew.wire.cards.map((card) => card.cancel != null), wire.removals["U-E"]?.items ?? []]).toEqual([[true], []]);
+    await r.h.root.diagnostics.flush();
+  }, 60_000);
+
+  it("126 other intents: the cancel's desktop and sound fit and its sound runs once", async () => {
+    const { r, runs } = await cancelBehind(126);
+    const cancelSound = r.h.unit("U-E").intents.find((item) => item.channel === "sound" && item.source.infoTypeRaw === "取消");
+    expect([runs.length, runs[0]?.intentId]).toEqual([1, cancelSound?.id]);
+    await r.h.root.diagnostics.flush();
+  }, 60_000);
+});
+
+import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";

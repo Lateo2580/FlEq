@@ -124,8 +124,8 @@ describe("P4-RL-T04 contractBoundary: removals ride the display changes into the
     const mark = t.h.delivered.length;
     await t.send(later(readFileSync("test/fixtures/37_01_03_240613_VXSE43.xml", "utf8"), 3));
     expect(t.h.delivered.slice(mark).filter(({ reply }) => reply.kind === "inputDone").map(({ reply }) => "output" in reply ? reply.output.displayChanges
-      .map((change) => change.after == null ? change.removal : "shown") : [])).toEqual([["expired", "cancelled"]]);
-    expect(lastWire(t.wires).removals["U-E"]?.items.map((item) => [item.ref.id, item.reason]).sort()).toEqual([[first, "expired"], [second, "cancelled"]].sort());
+      .map((change) => change.after == null ? change.removal : "shown") : [])).toEqual([["expired", "shown"]]);
+    expect(lastWire(t.wires).removals["U-E"]?.items.map((item) => [item.ref.id, item.reason]).sort()).toEqual([[first, "expired"]]); // P4-EEW-AC03: 取消のカードは 10 分残り、cancelled は終端の current の期限で
   });
 
   // 発注 2 の後、12 unit の消える所は全部が理由を付け、owner の返信・停止の確定・取り直しの採用の 3 経路では unknown を作れない（成果物に理由）。

@@ -1099,7 +1099,7 @@ describe("P2 shared runtime", () => {
       expect(waiting.h.unit("U-E").intents).toHaveLength(index === 2 ? 0 : 2);
       if (index === 1) expect(waiting.h.unit("U-E").intents[0].payload.body).toMatch(/^続報: /);
     }
-    expect(waiting.h.unit("U-E").current).toEqual([]);
+    expect(waiting.h.unit("U-E").current.map((item) => [item.family, item.terminal])).toEqual([["VXSE43", true]]);
     expect(waiting.root.state.notificationDeadlines).toEqual({ desktop: {}, sound: {} });
   });
 
