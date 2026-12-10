@@ -107,7 +107,7 @@ const listed = (value: Shown | null): boolean => value != null && (onScreen(valu
 const byteCache = new WeakMap<object, number>();
 function bytes(value: object): number {
   let size = byteCache.get(value);
-  if (size == null) { size = encoder.encode(JSON.stringify(value)).byteLength; byteCache.set(value, size); }
+  if (size == null) { size = Buffer.byteLength(JSON.stringify(value)); byteCache.set(value, size); }
   return size;
 }
 const commas = (length: number) => Math.max(length - 1, 0);

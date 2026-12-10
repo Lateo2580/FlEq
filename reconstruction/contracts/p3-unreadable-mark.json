@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "235457ea9b1dcc379c7a2fcc71a33bdb4778d38e",
-    "sha256": "3ff024aeb2a9c2505c1c0809c323c50ec7bfa2bcc2cecdee1e628875d5ea331f",
+    "sha256": "04a4773c80b009b9efb4ef6281ae9f1ff4103485077792f8256c22459042452d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -616,7 +616,7 @@
           "reconstruction/contracts/p2-shared-runtime.types.ts:648 «373d08a5ead2dba4»",
           "reconstruction/contracts/p2-shared-runtime.types.ts:657 «5e2f707521600608»",
           "reconstruction/src/domains/tsunami/tsunami.ts:215 «5cfd2282665cdb60»",
-          "reconstruction/src/domains/seismic/seismic.ts:226 «eff97ba994e8fd97»",
+          "reconstruction/src/domains/seismic/seismic.ts:222 «eff97ba994e8fd97»",
           "reconstruction/src/domains/nankai/nankai.ts:134 «1361e44ec328c280»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:498 «3f2690b71e67d7d4»"
         ]

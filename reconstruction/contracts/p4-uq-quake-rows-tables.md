@@ -23,8 +23,8 @@
 | 行を作る所 | reconstruction/src/units/seismic/seismic-unit.ts:479 «e4a336a91427df0c» | 津波は評価の文だけ（VXSE52・VXSE53 の文、VXSE51 は null）、128 字で切る（配送の後はコードの組 `tsunamiCodes`・`omittedTsunamiCodes` も入れる） | 同じ所でコードの組を足す（§2.3） |
 | 行を入れて切る所 | reconstruction/src/units/seismic/seismic-unit.ts:481 «4550283ee0f91bf6» | 作った行を先頭へ入れ、先頭の 5 行を残す（最後に受けた順。配送の後は発生の新しい順に並べて先頭の 9 行） | 並べ直して先頭の 9 行を残す（§3） |
 | 公開事実の津波の欄 | reconstruction/src/units/seismic/seismic-unit.ts:246 «142e88a6b31d85cb»・reconstruction/src/units/seismic/seismic-unit.ts:250 «7ecce1cc8e4edafa» | VXSE53・VXSE52 の新しい方、どちらも無ければ VXSE51 の寄与の固定付加文（コードの組と文） | 変えない。コードの組はこの寄与から取る |
-| 固定付加文の受理 | reconstruction/src/domains/seismic/seismic.ts:188 «ad38c48131d2f23d» | Code の字を空白で割った全部の字。件数・字の形の上限は無い | 変えない。行に写すときに上限を当てる（§2.3） |
-| 深さの受理 | reconstruction/src/domains/seismic/seismic.ts:165 «98d0ec818bf2681f»・reconstruction/src/domains/seismic/seismic.ts:167 «a8792c11809bf6f1» | description の「深さ N km 以上」は range lower、「未満」「以下」は range upper（2 つを区別しない）。数と食い違えば number のまま（depthConflict） | 変えない |
+| 固定付加文の受理 | reconstruction/src/domains/seismic/seismic.ts:184 «ad38c48131d2f23d» | Code の字を空白で割った全部の字。件数・字の形の上限は無い | 変えない。行に写すときに上限を当てる（§2.3） |
+| 深さの受理 | reconstruction/src/domains/seismic/seismic.ts:161 «98d0ec818bf2681f»・reconstruction/src/domains/seismic/seismic.ts:163 «a8792c11809bf6f1» | description の「深さ N km 以上」は range lower、「未満」「以下」は range upper（2 つを区別しない）。数と食い違えば number のまま（depthConflict） | 変えない |
 | 行の復元 | reconstruction/src/units/seismic/seismic-unit.ts:1599 «77eaff8782af9472»・reconstruction/src/units/seismic/seismic-unit.ts:1617 «4d5976ed5fdb24ce» | 欄ごとに字の長さと形を確かめる。行の数は `RECENT_LIMIT` まで（配送の後は新しい 2 欄・行の並び・EventID の一意も確かめる） | 新しい欄と、行の並び・EventID の一意を確かめる（§2.6）。:1617 は他の契約が引くので変えず、:1614〜:1616・:1618〜:1620 の行の中に置く |
 | 保存の版 | reconstruction/src/units/seismic/seismic-unit.ts:36 «d041f4104d2ee8bd» | p3-seismic-unit-v9（配送の後は v10） | v10（§2.6） |
 | 保存の予算 | reconstruction/src/units/seismic/seismic-unit.ts:59 «d7a80864b605adda»・reconstruction/src/units/seismic/seismic-unit.ts:63 «8cb830971ba4bd10»・reconstruction/src/units/seismic/seismic-unit.ts:69 «ebda797d76ae3016» | 当日の行に足した欄（B0）の増え `RECENT_GROWTH` が `MEMORY_GROWTH` を通って `GENERATION_LIMIT`・`RESERVE_BYTES` に入る。元の 5 行の欄は `283_209` の中（1 行 1,206 byte、1 字 3 byte。配送の後は `RECENT_GROWTH` が 27 行の全欄を 1 字 6 byte で数えて 15×1,206 を引く、88,992） | :58〜:59 の行の中だけを変える（§4）。:63・:69 は変えない |
@@ -77,7 +77,7 @@
 | A 公開事実が選んだ寄与のコード（推奨） | :246 の寄与（VXSE53・VXSE52 の新しい方、無ければ VXSE51）の `codes`。文は今どおり VXSE51 なら null | VXSE51 の 0217（「今後の情報に注意してください。」）が wire に出る。DS-QROW-08 の「調査中」をコードから作れる |
 | B 文と同じ寄与だけ（VXSE52・VXSE53） | VXSE51 のときはコードも空 | 震度速報だけの行は、コードからは「調査中」が分からない |
 
-- 文の無い報（固定付加文が無い）は、どちらの案でも `tsunamiCodes` が空。VXSE51 だけの文の無い報と、VXSE53 の文の無い報は、コードでは区別できない。受理は Earthquake の無い VXSE53（Intensity だけ）も受ける（reconstruction/src/domains/seismic/seismic.ts:267 «4d953bc028d23a66» の次の行）ので、行の hypo が null かでも VXSE51 だけの行と見分けられない（判別できない。§7 の問い C0-Q1）。
+- 文の無い報（固定付加文が無い）は、どちらの案でも `tsunamiCodes` が空。VXSE51 だけの文の無い報と、VXSE53 の文の無い報は、コードでは区別できない。受理は Earthquake の無い VXSE53（Intensity だけ）も受ける（reconstruction/src/domains/seismic/seismic.ts:263 «4d953bc028d23a66» の次の行）ので、行の hypo が null かでも VXSE51 だけの行と見分けられない（判別できない。§7 の問い C0-Q1）。
 
 ### 2.5 深さの「以上」の載せ方（D-DEPTH）
 

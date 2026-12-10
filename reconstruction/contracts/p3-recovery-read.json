@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "55e915879c1f96d65d66b9322fb76a5523f5249b",
-    "sha256": "c5a86e7753a62b9206b3487c7d0cba0026c9ba6aa7aae741c9d1d502a7f32625",
+    "sha256": "4f549fd0002be56666dc95af904cddbfd901f244efbba847234d02b686baf960",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -291,9 +291,9 @@
         "id": "P3-RR-AC05",
         "requirement": "深さ 0 の地震の -0（統合担当の追加の (f)、P3-RR-D-NEGZERO）: (1) seismic.ts の number の助け手（:160）は value + 0 で -0 を 0 にそろえる（typhoon.ts の point と同じ形）。depthKm（:162）・latitude（:175）・longitude（:176）がここを通る。raw は変えない（無いと: 深さ +0 の報は保存の後に届いた同じ報が held になり、取り直しが adopted で終わらない） (2) description の「以上・未満・以下」の範囲は number の値を写すので、同じく 0 (3) 保存の形・codec・比べ（seismic-unit.ts の sameContent）は変えない (4) 同じ形で値を作る所はほかの parser に無い（Q-RR-NEGZERO の (3)）",
         "evidenceRefs": [
-          "reconstruction/src/domains/seismic/seismic.ts:160 «79c9bda5fb7bfdc6»",
-          "reconstruction/src/domains/seismic/seismic.ts:162 «1c5fb3558f4df0f5»",
-          "reconstruction/src/domains/seismic/seismic.ts:175 «fd69e381c36600a5»",
+          "reconstruction/src/domains/seismic/seismic.ts:156 «79c9bda5fb7bfdc6»",
+          "reconstruction/src/domains/seismic/seismic.ts:158 «1c5fb3558f4df0f5»",
+          "reconstruction/src/domains/seismic/seismic.ts:171 «fd69e381c36600a5»",
           "reconstruction/src/domains/typhoon/typhoon.ts:93 «75e73e365f1cb173»",
           "reconstruction/src/units/seismic/seismic-unit.ts:859 «58d2e9f57f3b0ae4»",
           "reconstruction/src/contracts-revision/version.ts:102 «286ade55e599c93b»",

@@ -106,23 +106,19 @@ function walk(observation: XmlElement, visit: (node: XmlElement, level: Level, p
   step(observation, 0, null);
 }
 
+const UNREPORTED_CITY = "震度5弱以上未入電";
 // P3-QC-AC09 (4): 区域・観測点の Name の欠けは断らず、name を空文字にして WARN を添える（設計メモ §13）。欠けた要素ごとに absent を呼ぶ
 // （P3-UM-AC01 の part、scope はその要素の Code）。
-function namesMissing(observation: XmlElement, absent: (node: XmlElement, code: string | null) => void): boolean {
-  let found = false;
-  walk(observation, (node) => {
-    if (children(node, "Name").length === 0) { found = true; absent(node, blank(text(node, "Code"))); }
-    return null;
-  });
-  return found;
-}
-
-const UNREPORTED_CITY = "震度5弱以上未入電";
-function observationOf(observation: XmlElement, values: Values): SeismicIntensityObservation {
+// 名前の欠けは値の読みと同じ walk で集める（観測点 30,000 の報で観測点の木を 2 回なめない、P4-UQ-REDUCE-PERF-002）。
+function observationOf(observation: XmlElement, values: Values, absent: (node: XmlElement, code: string | null) => void):
+  { observed: SeismicIntensityObservation; namesMissing: boolean } {
   const items: SeismicIntensityItem[] = [];
   const codes: Record<Level, Set<string>> = { pref: new Set(), area: new Set(), city: new Set(), station: new Set() };
+  let namesMissing = false;
   walk(observation, (node, level, parentCode) => {
     const code = blank(text(node, "Code"));
+    const name = first(node, "Name");
+    if (name == null) { namesMissing = true; absent(node, code); }
     // Q-ENUM.invalid: 同じ階層の区域・観測点の code の重複。code の無い要素は鍵にしない。
     if (code != null) {
       if (codes[level].has(code)) invalid();
@@ -134,12 +130,12 @@ function observationOf(observation: XmlElement, values: Values): SeismicIntensit
     const condition = level === "city" && maxInt.kind === "missing" ? text(node, "Condition") : null;
     if (condition != null && condition.normalize("NFKC") === UNREPORTED_CITY)
       maxInt = { kind: "range", bound: "lower", value: 5, raw: condition };
-    items.push({ level, code, name: text(node, "Name") ?? "", parentCode, maxInt,
+    items.push({ level, code, name: (name == null ? null : scalar(name)) ?? "", parentCode, maxInt,
       maxLgInt: valueOf(first(node, station ? "LgInt" : "MaxLgInt"), values) });
     return code;
   });
-  return { maxInt: valueOf(first(observation, "MaxInt"), values), maxLgInt: valueOf(first(observation, "MaxLgInt"), values),
-    lgCategory: blank(text(observation, "LgCategory")), items };
+  return { observed: { maxInt: valueOf(first(observation, "MaxInt"), values), maxLgInt: valueOf(first(observation, "MaxLgInt"), values),
+    lgCategory: blank(text(observation, "LgCategory")), items }, namesMissing };
 }
 
 // P3-QC-AC09 (3): OriginTime・震源名・Magnitude の欠けは断らず、値を null・missing のまま受けて WARN を添える（設計メモ §13）。
@@ -278,11 +274,13 @@ function parseSeismic(material: DecodedMaterial): ParseResult {
       warnings.add("requiredStructureMissing");
       notes.note("hypocenter" satisfies SeismicUnreadableSite, "requiredStructureMissing", earthquake);
     }
-    if (observation != null && namesMissing(observation, (node, code) =>
-      notes.note("name" satisfies SeismicUnreadableSite, "requiredStructureMissing", node, code ?? undefined))) warnings.add("requiredStructureMissing");
     const values: Values = { get: leafValue };
     const hypocenter = earthquake == null || family === "VXSE51" ? null : hypocenterOf(earthquake, values);
-    const observed = observation == null ? null : observationOf(observation, values);
+    // 名前の印は hypocenterOf の後で付くが、hypocenterOf は notes・warnings に触れず断らないので、印の順は前と同じ（P4-UQ-REDUCE-PERF-002 の Q-UQR2-ORDER）。
+    const read = observation == null ? null : observationOf(observation, values, (node, code) =>
+      notes.note("name" satisfies SeismicUnreadableSite, "requiredStructureMissing", node, code ?? undefined));
+    if (read?.namesMissing === true) warnings.add("requiredStructureMissing");
+    const observed = read == null ? null : read.observed;
     if (family === "VXSE62") return accepted({ ...base, kind: "longPeriod", family, hypocenter, intensity: observed });
     return accepted({ ...base, kind: "earthquake", family, contribution: { family, source, effective: "active",
       targetDateTimeRaw: text(head, "TargetDateTime"), title, headline: base.headline, hypocenter,

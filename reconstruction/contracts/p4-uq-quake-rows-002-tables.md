@@ -38,8 +38,8 @@
 
 | 読む所 | file:行 | 今の振る舞い | 本契約で変わるか |
 |---|---|---|---|
-| 寄与の題 | reconstruction/src/domains/seismic/seismic.ts:243 «96dbfc7905384708»・reconstruction/src/domains/seismic/seismic.ts:288 «b9130dea2863b296» | active の寄与は Head/Title（無ければ Control/Title、無ければ family）を持つ。字は両端を trim した値（reconstruction/src/decode-material/xml-read.ts:17 «8f9c19620dcf6dce»） | 変えない。行の印はこの字から作る |
-| 取消の寄与の題 | reconstruction/src/domains/seismic/seismic.ts:261 «ba3e9170bc90d855» | 取消の寄与の題は `""` | 変えない。取消では印を作らず前の行の値を保つ |
+| 寄与の題 | reconstruction/src/domains/seismic/seismic.ts:239 «96dbfc7905384708»・reconstruction/src/domains/seismic/seismic.ts:286 «b9130dea2863b296» | active の寄与は Head/Title（無ければ Control/Title、無ければ family）を持つ。字は両端を trim した値（reconstruction/src/decode-material/xml-read.ts:17 «8f9c19620dcf6dce»） | 変えない。行の印はこの字から作る |
+| 取消の寄与の題 | reconstruction/src/domains/seismic/seismic.ts:257 «ba3e9170bc90d855» | 取消の寄与の題は `""` | 変えない。取消では印を作らず前の行の値を保つ |
 | 最も新しい寄与 | reconstruction/src/units/seismic/seismic-unit.ts:223 «5e9d500857712327» | `newest(event, order, has)` は active で ReportDateTime が最も新しい寄与（同時刻は order の先） | 変えない。印は `newest(after, ["VXSE53"], () => true)` の題で決める（§2.6） |
 | 引く側 | reconstruction/src/units/seismic/seismic-unit.ts:441 «35436d8036d3fedb»・reconstruction/src/units/seismic/seismic-unit.ts:451 «700aafad63127529» | 採用の後の寄与が全部取消で、counted にある地震なら件数 −1、最大震度を数え直す | 変えない（日を見ない）。−1 の組は最大震度の数え直しに効かない |
 | 段階の門 | reconstruction/src/units/seismic/seismic-unit.ts:453 «26b7a54e23b6609e»・reconstruction/src/units/seismic/seismic-unit.ts:456 «e716533c04a783fd» | 報の全体 MaxInt が既知の段階のときだけ、受信日に数える | 門を外す（§2.2・§2.7・§2.8）。:453 のコメントを改める |
