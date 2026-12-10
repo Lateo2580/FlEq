@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "08e00fdc4b6a4070c186f56253c3522050461051",
-    "sha256": "05a370edbf66d2e07d9b6bd416e251e2842a951aa67c30fe8c5617c8b61fd398",
+    "sha256": "a792d955e65aad42b37a3e84ac70cbca45a113b5a6762baf11a784bb883430d9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -306,9 +306,9 @@
       },
       {
         "id": "P3-VAT-AC02",
-        "requirement": "EEW の置き換わりと消え方: (1) 採った続報で current の作り直しと一緒に置き換わる。到達時刻だけが違う続報は decision の change が revisionOnly のままで、view の reportAreas は新しい報の値になり contentRevision が進む (2) reportAreas は同じ版の比べ・predictionKey・predictionChanged・通知の判断に入れない (3) 取消・最終報・期限・容量の退去で current と一緒に消え、残らない (4) 保存しない。eewUnitCodec と schemaVersion（p2-eew-unit-v5）は変えず、decode の後の current は今のまま [] (5) retainedPrediction の報の区域は持たない（reportAreas は常に最新の報）。無いと: 取り消した EEW の到達予想が画面に残るか、到達時刻の差で版の判断が変わる",
+        "requirement": "EEW の置き換わりと消え方: (1) 採った続報で current の作り直しと一緒に置き換わる。到達時刻だけが違う続報は decision の change が revisionOnly のままで、view の reportAreas は新しい報の値になり contentRevision が進む (2) reportAreas は同じ版の比べ・predictionKey・predictionChanged・通知の判断に入れない (3) 取消・最終報では、終端の current（取消は reportAreas と予測の区域が空、最終報は報の中身）が currentUntil まで残り、その期限で消える。view には終端の current を入れないので、view の reportAreas は取消・最終報の時に消える（P4-EEW-DISPLAY-001 の P4-EEW-D-TERMINAL-CURRENT、表 §3）。期限・容量の退去では current と一緒に消え、残らない (4) 保存しない。eewUnitCodec と schemaVersion（p2-eew-unit-v5）は変えず、decode の後の current は今のまま [] (5) retainedPrediction の報の区域は持たない（reportAreas は常に最新の報）。無いと: 取り消した EEW の到達予想が画面に残るか、到達時刻の差で版の判断が変わる",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:462 «f5f2e5ec7fb6673e»",
+          "reconstruction/src/domains/eew/eew.ts:462 «6b7b561e144a4cde»",
           "reconstruction/src/units/eew/eew-unit.ts:292 «643fa9ad24425a2b»"
         ]
       },
@@ -383,7 +383,7 @@
         "referenceIds": [
           "P3-VAT-AC02"
         ],
-        "behavior": "受入条件。到達時刻だけを書き換えた次の Serial の報で change が revisionOnly、reportAreas が新しい値、contentRevision が進む。取消（37_01_03）と最終報（77_01_30）で current が空。eewUnitCodec.encode の JSON に区域の名前が無い"
+        "behavior": "受入条件。到達時刻だけを書き換えた次の Serial の報で change が revisionOnly、reportAreas が新しい値、contentRevision が進む。取消（37_01_03）と最終報（77_01_30）で終端の current が 1 件（取消の current は区域が空）、view の current は空。eewUnitCodec.encode の JSON に区域の名前が無い"
       },
       {
         "testId": "P3-VAT-T03",

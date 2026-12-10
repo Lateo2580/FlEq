@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "bf95b8a365fdc82ff297e0dc91fa79a2a7ea7815",
-    "sha256": "b1d65afb9bfce338395f5e751a8198c1556e2f643c17051046c96d59432bd748",
+    "sha256": "7f3515460481c3ec5fe5b1ca6fb834f7e44eb126dbed73a3faae9227971efac0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -221,10 +221,10 @@
     "semanticDeadlines": [
       {
         "id": "P3-LIFE-SEM-01",
-        "target": "U-EのEEW current",
+        "target": "U-EのEEW current（生きているcurrent。終端のcurrentはP4-EEW-DISPLAY-001のP4-EEW-SEM-01〔最終報120,000、理由ended〕とP4-EEW-SEM-02〔取消600,000、理由cancelled〕）",
         "limit": 600000,
-        "unit": "ms（base起点。base＝min(検証済みReportDateTime, 採用時のclock.wallTimeMs)、P3-LIFE-D-SKEWの分岐による）",
-        "rule": "clock.wallTimeMs≧base＋600,000のdeadline入力で失効する（期限ちょうどで失効）。版の採用ごとにその版のbaseで置き直す。duplicate・stale・rejected・capacityExceeded・restore・shutdownでは延長しない。失効は取消ではない",
+        "unit": "ms（base起点。base＝min(検証済みReportDateTime, 採用時のclock.wallTimeMs)、P3-LIFE-D-SKEWの分岐による。例外: 受けた時のbasisがverifiedでないreceiveのbaseは受けた時刻〔P4-EEW-DISPLAY-001のP4-EEW-D-UNVERIFIED-LIFE〕。最終報のcurrentの2分と取消のcurrentの10分も同じbaseから数える）",
+        "rule": "clock.wallTimeMs≧base＋600,000のdeadline入力で失効する（期限ちょうどで失効）。版の採用ごとにその版のbaseで置き直す。duplicate・stale・rejected・capacityExceeded・restore・shutdownでは延長しない。生きているcurrentの失効は取消ではない（取消のcurrentの期限の理由はcancelledだが、取消の通知・transition cancelledは作らない、P4-EEW-DISPLAY-001）",
         "source": "P3-LIFE-D-EEW=A"
       },
       {
@@ -242,7 +242,7 @@
         "id": "P3-LIFE-RET-01",
         "target": "U-EのEEW gate（報番号・終端・取消の記憶、通知latchのowner）",
         "limit": 86400000,
-        "unit": "ms（最後に採用した版のbase起点）",
+        "unit": "ms（最後に採用した版のbase起点。受けた時のbasisがverifiedでないreceiveのbaseは受けた時刻、P4-EEW-D-UNVERIFIED-LIFE）",
         "source": "P3-LIFE-D-EEW=A"
       },
       {
@@ -294,7 +294,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-LIFE-AC01",
-        "requirement": "F01（U-Eの寿命）: 受理でgateを置くたびにretainUntil＝base＋86,400,000、currentを作る版はcurrentUntil＝base＋600,000、作らない版（取消・終端）はnullとする。nextEewDeadlineは既存のpending intentのexpiresAtと印のretainUntil（P3-NOTICE-LEDGER-001でdeliveryRecordsを印に置き換えた、P3-NL-AC04）に加え、各gateのcurrentUntil（nullでない）とretainUntilの最小を返し、current/gateが残る限りnullにしない。deadline入力でclock.wallTimeMs≧currentUntilのcurrentを除き（gateは残しcurrentUntilをnull）、≧retainUntilのgateを除く。currentの除去はdisplayChangesのbefore→null、decisionはchanged/semantic・currentEstablished=null、outcomeはdeadlineAppliedでtransition=\"expired\"とし、取消の表示・transition=\"cancelled\"・通知intentを作らない。gateの除去はdecision・outcomeを出さない。current・gateは非保存なので、これらの除去だけでは保存世代を進めない（intentの失効・記録の回収は従来どおり）。gateを除去しても印（latch）は消さず、evidenceUnknownUntilも延ばさない（P3-NOTICE-LEDGER-001のP3-NL-AC04の(6)。前はownerの無いlatchを解除・初期化しevidenceUnknownUntilを延ばした）。期限ちょうど（wall＝期限）で失効し、wall＝期限−1では残る。",
+        "requirement": "F01（U-Eの寿命）: 受理でgateを置くたびにretainUntil＝base＋86,400,000、currentを作る版はcurrentUntil＝base＋600,000とする。終端の版もcurrentを作る: 最終報はcurrentUntil＝base＋120,000、取消はEventIDにcurrentがあればbase＋600,000（P4-EEW-DISPLAY-001の表§3、AC01 (1)(2)）。currentUntilがnullなのは、currentを作らない版（currentの無いEventIDの取消、遅れた終端、OLDER-AFTER-TERMINALのB、REFINALのB）と、(c)(d)で消したsubject・期限でcurrentを除いたsubjectのgateとする。nextEewDeadlineは既存のpending intentのexpiresAtと印のretainUntil（P3-NOTICE-LEDGER-001でdeliveryRecordsを印に置き換えた、P3-NL-AC04）に加え、各gateのcurrentUntil（nullでない）とretainUntilの最小を返し、current/gateが残る限りnullにしない。deadline入力でclock.wallTimeMs≧currentUntilのcurrentを除き（gateは残しcurrentUntilをnull）、≧retainUntilのgateを除く。生きているcurrentの除去はdisplayChangesのbefore→null、decisionはchanged/semantic・currentEstablished=null、outcomeはdeadlineAppliedでtransition=\"expired\"とし、取消の表示・transition=\"cancelled\"・通知intentを作らない。終端のcurrentの期限は表示差分（before→null、理由は取消ならcancelled、最終報ならended）だけで、decision・outcomeを足さない（P4-EEW-DISPLAY-001の表§3の終端の期限の行、AC01 (6)）。gateの除去はdecision・outcomeを出さない。current・gateは非保存なので、これらの除去だけでは保存世代を進めない（intentの失効・記録の回収は従来どおり）。gateを除去しても印（latch）は消さず、evidenceUnknownUntilも延ばさない（P3-NOTICE-LEDGER-001のP3-NL-AC04の(6)。前はownerの無いlatchを解除・初期化しevidenceUnknownUntilを延ばした）。期限ちょうど（wall＝期限）で失効し、wall＝期限−1では残る。",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts:295 «51f1dc3968334db6»",
           "reconstruction/src/domains/eew/eew.ts:552 «66224699b9d11746»",
@@ -307,7 +307,7 @@
       },
       {
         "id": "P3-LIFE-AC02",
-        "requirement": "F01の閉鎖: 77_01_30_260101_VXSE45_FINALのEventIDを20260101000000＋i、ReportDateTimeを2026-01-01T10:00:00+09:00＋i×30秒（i=0..511）に替えた通常の最終報512件を各報時刻の時計で受理すると、gate 512・current 0・pending intent 2（最後の報のdesktopとsound）で、nextDeadlineはそのintentの15秒TTL（2026-01-01T14:15:45+09:00）。そのdeadlineでintentが失効した後のnextDeadlineは最初のgateのretainUntil（2026-01-02T10:00:00+09:00）。その1 ms前の時計で、ReportDateTime＝その時計（horizon内）にした新しいEventIDの通常報は従来どおりcapacityExceeded（horizonの判定が容量より先なので、報時刻を寄せないとeewHorizonStaleになり容量に届かない）。最初のretainUntilちょうどのdeadlineでgateが1件減り、同じ時計の新しいEventIDの報（ReportDateTime＝その時計）がchanged/semanticで受理される。90日後のdeadlineではgate 0・current 0・nextDeadline null（監査F01の観測gate 512・nextDeadline null・capacityExceededの反転）。",
+        "requirement": "F01の閉鎖: 77_01_30_260101_VXSE45_FINALのEventIDを20260101000000＋i、ReportDateTimeを2026-01-01T10:00:00+09:00＋i×30秒（i=0..511）に替えた通常の最終報512件を各報時刻の時計で受理すると、gate 512・current 512（最終報のcurrent〔terminal true〕。受けた時に2分が過ぎていない物で、期限の入力で回収するまで残る、P4-EEW-DISPLAY-001）・pending intent 2（最後の報のdesktopとsound）で、nextDeadlineは終端のcurrentのcurrentUntilを含めた最も早い期限（最初の最終報のcurrentUntil 2026-01-01T10:02:00+09:00）。intentの15秒TTL（2026-01-01T14:15:45+09:00）のdeadlineでintentが失効した後のnextDeadlineは、残る最終報のcurrentの最も早いcurrentUntil（2026-01-01T14:16:00+09:00）。最初のgateのretainUntil（2026-01-02T10:00:00+09:00）の1 ms前の時計で、ReportDateTime＝その時計（horizon内）にした新しいEventIDの通常報は従来どおりcapacityExceeded（horizonの判定が容量より先なので、報時刻を寄せないとeewHorizonStaleになり容量に届かない）。最初のretainUntilちょうどのdeadlineでgateが1件減り、同じ時計の新しいEventIDの報（ReportDateTime＝その時計）がchanged/semanticで受理される。90日後のdeadlineではgate 0・current 0・nextDeadline null（監査F01の観測gate 512・nextDeadline null・capacityExceededの反転）。",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts:295 «51f1dc3968334db6»",
           "reconstruction/src/domains/eew/eew.ts:583 «3ec78c2aad9e3950»",
@@ -327,7 +327,7 @@
       },
       {
         "id": "P3-LIFE-AC04",
-        "requirement": "F17（同版訂正）: 77_01_30_260101_VXSE45_FINALのInfoTypeを訂正にし、全体・区域のForecastInt 4→3の版を空stateへ、続けて同じSerial・同じReportDateTime・同じ震源名とMで4→7の版を、どちらも報時刻の時計で受理する。2報目はchanged/semantic（従来はunchanged/duplicate）、current 0のまま（最終報のcurrentを復活させない）、gate 1、pendingはdesktop・soundの2件で本文「訂正: テスト震源 / M5.0 / 最大予測震度7」、1報目の2件はsupersededになる（P3-NOTICE-LEDGER-001の後はintentsから外れ、結果はEventIDの印に残る、P3-NL-AC05）。同じ4→7をもう一度送るとunchanged/duplicate。予測を変えず警報の判定（Q-NOTICE.payloadRules.warning、例えばHeadlineのKind Code 31の追加）だけを変えた同版・同時刻の訂正の最終報も、予報→警報の差としてchanged（従来はwarningClassの比較が終端で飛ばされduplicate）。比較材料は[予測全体, warningClass]のsha256（P3-LIFE-D-F17KEY）。currentがある場合の重複判定（直前currentの予測全体の同値とwarningClassの一致）は変えず、currentが無くgateがある場合だけgateの比較材料（P3-LIFE-D-F17KEY）で予測とwarningClassの差を判定する。gateは通知本文・予測全体・区域の配列を持たない。",
+        "requirement": "F17（同版訂正）: 77_01_30_260101_VXSE45_FINALのInfoTypeを訂正にし、全体・区域のForecastInt 4→3の版を空stateへ、続けて同じSerial・同じReportDateTime・同じ震源名とMで4→7の版を、どちらも報時刻の時計で受理する。2報目はchanged/semantic（従来はunchanged/duplicate）、訂正の最終報のcurrent（terminal true）が1件で、生きているcurrentは0（P4-EEW-DISPLAY-001）、gate 1、pendingはdesktop・soundの2件で本文「訂正: テスト震源 / M5.0 / 最大予測震度7」、1報目の2件はsupersededになる（P3-NOTICE-LEDGER-001の後はintentsから外れ、結果はEventIDの印に残る、P3-NL-AC05）。同じ4→7をもう一度送るとunchanged/duplicate。予測を変えず警報の判定（Q-NOTICE.payloadRules.warning、例えばHeadlineのKind Code 31の追加）だけを変えた同版・同時刻の訂正の最終報も、予報→警報の差としてchanged（従来はwarningClassの比較が終端で飛ばされduplicate）。比較材料は[予測全体, warningClass]のsha256（P3-LIFE-D-F17KEY）。currentがある場合の重複判定（直前currentの予測全体の同値とwarningClassの一致）は変えず、currentが無くgateがある場合だけgateの比較材料（P3-LIFE-D-F17KEY）で予測とwarningClassの差を判定する。gateは通知本文・予測全体・区域の配列を持たない。",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts:460 «4fc2403a3608a88f»",
           "reconstruction/src/domains/eew/eew.ts:461 «d3741060e43347e8»",
@@ -415,7 +415,7 @@
       },
       {
         "id": "P3-LIFE-AC12",
-        "requirement": "横断不変条件とパラメータ表: この契約が満たすのはP3-X-C2（E/Fのactive・記憶・再受理・配送の寿命の分離、起点・期限境界の固定、再送・復元で延命しない、未来skew）、P3-X-C1のうちF17（同版訂正の識別を表示から分けてgateに残す）、P3-X-C3のうち期限の時制（失効・horizonのstaleでcurrentEstablished=null）、P3-X-C4のうちU-F（新しい式のstateが受信・期限・復元の後も保存・再decodeできる）、P3-X-C6のうちF17（訂正で旧pendingを差し替え、自然失効で取消の通知を作らない）。P3-X-C5（退去の適格性）は扱わない（K4）。パラメータ表のLifetime行: U-E＝current 起点＋10分・gate 最後の版の起点＋24時間・horizon 10分・起点はmin(ReportDateTime, 受信時刻)・再起動後はhorizonだけの限定保証・容量忘却（RES-02の退去）後は保証外。U-F＝retainUntil max(ReportDateTime＋7日, validUntil)・activeはvalidUntilで失効・未来skewは既存どおり・再起動は保存から復元（延長なし）。Notification行: U-Eの自然失効は通知を作らない、F17の同版訂正はQ-NOTICE correctionで差し替え。",
+        "requirement": "横断不変条件とパラメータ表: この契約が満たすのはP3-X-C2（E/Fのactive・記憶・再受理・配送の寿命の分離、起点・期限境界の固定、再送・復元で延命しない、未来skew）、P3-X-C1のうちF17（同版訂正の識別を表示から分けてgateに残す）、P3-X-C3のうち期限の時制（失効・horizonのstaleでcurrentEstablished=null）、P3-X-C4のうちU-F（新しい式のstateが受信・期限・復元の後も保存・再decodeできる）、P3-X-C6のうちF17（訂正で旧pendingを差し替え、自然失効で取消の通知を作らない）。P3-X-C5（退去の適格性）は扱わない（K4）。パラメータ表のLifetime行: U-E＝生きているcurrent 起点＋10分・最終報のcurrent 起点＋2分・取消のcurrent 起点＋10分（起点は受けた時のbasisがverifiedでないreceiveでは受けた時刻、P4-EEW-DISPLAY-001）・gate 最後の版の起点＋24時間・horizon 10分・起点はmin(ReportDateTime, 受信時刻)・再起動後はhorizonだけの限定保証・容量忘却（RES-02の退去）後は保証外。U-F＝retainUntil max(ReportDateTime＋7日, validUntil)・activeはvalidUntilで失効・未来skewは既存どおり・再起動は保存から復元（延長なし）。Notification行: U-Eの自然失効は通知を作らない、F17の同版訂正はQ-NOTICE correctionで差し替え。",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md:364 «5e1acee1ff023c32»",
           "reconstruction/contracts/p3-order-plan.md:363 «8fe2a1f116ce15af»",
@@ -465,7 +465,7 @@
         "referenceIds": [
           "P3-LIFE-AC04"
         ],
-        "behavior": "AC04のF17（訂正の最終報3→7、同版・同時刻）をeew-unit.test.tsで再現し、2報目がchanged/semantic・current 0・pending本文が最大予測震度7の2件・旧2件がsuperseded、同じ7の再送がduplicate、予報→警報だけの同版訂正がchangedであることを1つのitで確かめる。"
+        "behavior": "AC04のF17（訂正の最終報3→7、同版・同時刻）をeew-unit.test.tsで再現し、2報目がchanged/semantic・currentは訂正の最終報のcurrent（terminal true）1件で生きているcurrent 0・pending本文が最大予測震度7の2件・旧2件がsuperseded、同じ7の再送がduplicate、予報→警報だけの同版訂正がchangedであることを1つのitで確かめる。"
       },
       {
         "testId": "P3-LIFE-T04",

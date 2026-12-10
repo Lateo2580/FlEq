@@ -24,8 +24,8 @@
 | 旧の Current（view）を読む端末 | prompt-current.ts:69 | codes・names | 変えない |
 | 通知の step | weather-current-notice.ts:67・:309 | 府県の entry・公開形 | 変えない |
 | 新しい経路の語彙 | reconstruction/src/view-projector/display-vocab.ts:109 «585bfd10334ca540»・reconstruction/src/view-projector/display-vocab.ts:114 «361b671a7c81697c» | areas → 層ごとの一覧、codes → phenomena | areas の行に kinds の列を足す |
-| 新しい経路の入力 | reconstruction/src/view-projector/display-wire.ts:567 «572f78141831d596»・reconstruction/src/view-projector/display-wire.ts:599 «de7a2085cb029867» | 表示差分の current（:599 の idsOf は公開形の id・revision を読むだけ） | :567 で areaKinds を添えて渡す。:599 は変えない |
-| 待つ・待たないの判定 | reconstruction/src/view-projector/display-wire.ts:899 «219408204dece296» | before と after の areas の集合 | 変えない（種別だけの減りは今どおり待つ、Q-DC-URGENT-REMAINING） |
+| 新しい経路の入力 | reconstruction/src/view-projector/display-wire.ts:751 «572f78141831d596»・reconstruction/src/view-projector/display-wire.ts:783 «de7a2085cb029867» | 表示差分の current（:599 の idsOf は公開形の id・revision を読むだけ） | :567 で areaKinds を添えて渡す。:599 は変えない |
+| 待つ・待たないの判定 | reconstruction/src/view-projector/display-wire.ts:1083 «219408204dece296» | before と after の areas の集合 | 変えない（種別だけの減りは今どおり待つ、Q-DC-URGENT-REMAINING） |
 | 詳細の part=item | reconstruction/src/runtime/owner-runtime.ts:905 «613cd500c9b7f145» | 公開形 → 語彙の項目（切らない） | areaKinds を渡す |
 | 詳細の part=areas・index | weather-current-public.ts:258〜:310 | 勝った行・公開形 | 変えない |
 | 災害の runner | test/disaster/runner.ts:105・:679 | 保存の byte と view の codes | 変えない |
@@ -66,7 +66,7 @@
 A 版は v3 のまま（推奨、reconstruction/contracts/p4-display-wire.types.ts:100 «97acae2a45f702ce»）。areas の行を読む描画はまだ無く、client と server は同じ repo の同じ build で出る。S0 の client の外形の確かめ（reconstruction/src/display/screen/client.ts の isWireSnapshot）は分野の unit と contentRevision までで、行の列が増えても弾かない（S0 の配送 e6dae65d の後に確かめた）。B `p4-display-wire-v4` にする（S0 の client の定数と、その行を引く 3 契約の «» の付け直し、開いたままの画面は非対応の表示になる）。
 
 ### 2.5 計画の直列（D-ORDER）
-A B1 の後・E0 発注 1 の前に 1 本（推奨、reconstruction/contracts/p4-order-plan.md:223 «fdb68f43107f12b8» の直列に足す）。display-wire.ts は :567 の行の中だけ、display-vocab.ts と p4-display-wire.types.ts は C0 発注 1 の前に要る。B E0 発注 1 の後（C0 発注 1 が材料を待つ）。
+A B1 の後・E0 発注 1 の前に 1 本（推奨、reconstruction/contracts/p4-order-plan.md:223 «1ab5f3e89e7a0ca5» の直列に足す）。display-wire.ts は :567 の行の中だけ、display-vocab.ts と p4-display-wire.types.ts は C0 発注 1 の前に要る。B E0 発注 1 の後（C0 発注 1 が材料を待つ）。
 
 ## 3. 種別と区域の対応が古いまま残らない条件
 | 起きること | 何が変わるか | 根拠 |

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "34584be21481cc475a1cc7bc111d406b382b5c7c",
-    "sha256": "10317ed6984f812336a24d2d848aa59ca9bbaf244eaa36e94ee5907f35abe1bd",
+    "sha256": "73f039ddba00dd58cd0f91586a9ba1878d0cd1c3626a0a43a94f18cd17465c00",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -473,7 +473,7 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:223 «5e9d500857712327»",
           "reconstruction/src/units/seismic/seismic-unit.ts:479 «e4a336a91427df0c»",
           "reconstruction/src/units/seismic/seismic-unit.ts:480 «df648bb04657372d»",
-          "reconstruction/src/view-projector/display-wire.ts:491 «06bc13e6ab8c1e38»",
+          "reconstruction/src/view-projector/display-wire.ts:675 «06bc13e6ab8c1e38»",
           "reconstruction/contracts/p4-display-wire.types.ts:78 «50dbf77c099f2393»",
           "test/fixtures/32-35_01_03_100514_VXSE53.xml:11 «dbf100d57941cfda»",
           "test/fixtures/32-35_01_03_100514_VXSE53.xml:4 «77a3719f38178b04»",
@@ -546,10 +546,10 @@
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts:969 «5d5ed2c6407483a9»",
           "reconstruction/src/view-projector/display-wire.ts:82 «b3151170bf08ab16»",
-          "reconstruction/src/view-projector/display-wire.ts:471 «1b64fd1fbf79f9a1»",
-          "reconstruction/src/view-projector/display-wire.ts:483 «bf5587968bb56c32»",
-          "reconstruction/src/view-projector/display-wire.ts:501 «eb38d1c0e94f1e18»",
-          "reconstruction/src/view-projector/display-wire.ts:505 «5cec378faf7c69df»",
+          "reconstruction/src/view-projector/display-wire.ts:655 «1b64fd1fbf79f9a1»",
+          "reconstruction/src/view-projector/display-wire.ts:667 «bf5587968bb56c32»",
+          "reconstruction/src/view-projector/display-wire.ts:685 «eb38d1c0e94f1e18»",
+          "reconstruction/src/view-projector/display-wire.ts:689 «5cec378faf7c69df»",
           "reconstruction/contracts/p4-display-wire.types.ts:81 «7a189a5c1e0cc411»",
           "reconstruction/src/domains/seismic/seismic.ts:46 «1910cdb7fc0519c9»",
           "docs/specs/reconstruction-display-design.md:740 «d6c0ed1d005baf00»",
@@ -577,7 +577,7 @@
         "id": "P4-UQR2-AC06",
         "requirement": "wire の型の最大と容量（P4-UQR2-D-WIRE-SHAPE）。(1) p4-display-wire-max.mjs の地震の行（:86 の行の中）に overseas: BOOL・maxLg: LEVEL を、rowAdded（:160 の行の中）に overseas: BOOL を足す。出力は U-Q 78,089・組 A短 203,479（余り 58,665）・newPath.sum 400,087・seismicRecent { perRow 1,673, baseRow 2,310, rows 27, reservedRows 15, reservedRow 1,206, growth 89,451 }（起草の計算） (2) display-wire.ts:544 の NEW_PATH_FIXED_BOUND を 400_087 にする（script の newPath.sum と同じかを試験が見る。下回ると 9 分野の和の近道が 1 MiB 越えを見落とす）。本契約は 9 分野（語彙の分野）の byte を変えないので、B1 の 9 分野の和は数え直さず、和に足す上界だけが 810 増える (3) 実装の後の newPath.sum は 399,277 と違うので、配送の前に統合担当が Mac mini で、量り直した M5 の行に実装の後の上界を足して数え直し、1 MiB を越えた公開の数・要約になる分野・収まらない公開の数を配送の記録に書く。要約になる分野が U-F のほかに出るか、収まらない公開が 1 つでもあれば配送しない (4) display-wire.test.ts の型の最大の試験（:68〜:75）に overseas: false・maxLg: null を足し、期待は script と同じ数のまま。P4-DW-T12（:482〜:507）は足した欄 8 つ（overseas を足す）で照らす (5) wire の schemaVersion は p4-display-wire-v3 のまま。旧の /events の U-Q の view にも overseas と −1 の組が出る。型の最大どうしの差は 6,603 byte（行 27 × 17 と組 3 × 2048 × 1）。同じ入力を受けた差はこれより大きくなりうる: 今は数えない震度の分からない地震が組を持つので、例えば VXSE52 だけの地震 320 件を受けた日は組が 320 個増え、7,039 byte 増える（EventID 14 字の組 21 byte × 320 ＋ 区切り 319、ヘルツ r0 の P2-5）。どちらも型の最大（2,048 組）の内で、旧の分野の予算と要約の規則は変えない（表 §6）。行の maxLg は wire だけ",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:544 «b99b21287fc7fc2b»",
+          "reconstruction/src/view-projector/display-wire.ts:728 «f7e965aebbd37766»",
           "reconstruction/contracts/p4-display-wire-max.mjs:86 «ab2ad7a7a2b471d6»",
           "reconstruction/contracts/p4-display-wire-max.mjs:160 «8a4b0e28a7c23050»",
           "reconstruction/contracts/p4-display-wire-max.mjs:163 «4e1f3f645452ef37»",
@@ -596,7 +596,7 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:444 «7ed2b01d9278652c»",
           "reconstruction/src/units/seismic/seismic-unit.ts:462 «7574ba9409251192»",
           "reconstruction/src/units/seismic/seismic-unit.ts:463 «633a51b2e2696d1c»",
-          "reconstruction/src/view-projector/display-wire.ts:501 «eb38d1c0e94f1e18»"
+          "reconstruction/src/view-projector/display-wire.ts:685 «eb38d1c0e94f1e18»"
         ]
       },
       {

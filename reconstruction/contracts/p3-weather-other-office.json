@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "9fb230402caee69eb4939f439b503ce6dfbb0145",
-    "sha256": "d44b59420cdfa837dd7238566bbd666d6a951982ee633eb43ed7b299c2dbc0ca",
+    "sha256": "de32148f31e470757c8596289ed1a3046c06a134f7b790cf2f73f2e712d5662a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -269,7 +269,7 @@
         "id": "P3-WOO-AC04",
         "requirement": "T01 の読み方（P3-WOO-D-READING=A。試験の読みだけで、製品は変えない）: (1) effectiveOf の U-E の gate の行（今の :117）の直後に、次の 6 行（コメント 2 行と判定 4 行）を足す: VPNO50 の記録の行「if (unit === \"U-W\" && isRecord(record[\"source\"]) && record[\"source\"][\"family\"] === \"VPNO50\") return { kind: \"inactive\", cause: { kind: \"released\" } };」と、報の記録の行「const rows = unit === \"U-W\" && isRecord(record[\"phenomena\"]) ? Object.values(record[\"phenomena\"]).flatMap((value) => Array.isArray(value) ? value.filter(isRecord) : []) : null;」「if (rows != null && !rows.some((row) => typeof row[\"code\"] === \"string\" && row[\"code\"] !== \"00\" && row[\"status\"] !== \"解除\" && row[\"status\"] !== \"発表警報・注意報はなし\"))」「return { kind: \"inactive\", cause: { kind: rows.some((row) => row[\"status\"] === \"解除\" || row[\"code\"] === \"00\") ? \"released\" : \"noActiveItems\" } };」。コメントは「U-W の VPNO50 の記録は区域終了の墓標だけなので released。報の記録は段を持つ行（weather-current.ts の owned と同じ条件）が無ければ inactive で、解除の行があれば released、無ければ noActiveItems（P2-A5 の全項目が解除・なしの報は無発令）」の趣旨で、行番号を書かない（AGENTS.md のコメントの決まり）。無いと O03:11・O03:14 の effective（期待 inactive/released）が active と読まれ T01 が落ちる (2) revision を比べる条件（今の :303）の「!(made.decision === \"unchanged\" && made.reason === \"stale\")」を「!(made.decision === \"unchanged\" && (made.reason === \"stale\" || made.reason === \"noChange\"))」にし、revision のコメントの行（今の :291）の末尾に「noChange（意味を更新しない報、U-W の終了でない VPNO50）も同じ。」を足す。無いと O03:10 の revision（期待 10:57）が null と比べられ T01 が落ちる (3) 足した前後で流した step の (matched, fields) が変わるのは O03:10・O03:11・O03:14 の 3 step だけであることを、FLEQ_FINAL_GATE_OUT の flowed で確かめて成果物に書く（起草の試しでは 3 step だけ、Q-WOO-PROBE の (2)・P3-WOO-D-READING の reason）。ほかの step が変われば止めて報告する (4) (1) の 6 行と AC08 の行で、今の :118・:125・:233・:291・:303 は :124・:131・:242・:300・:312 になり、:303 は字も変わる（AC07 (3) の «» の付け直し）",
         "evidenceRefs": [
-          "reconstruction/test/final-gate/oracle.test.ts:149 «a2c82f4934f3e9e0»",
+          "reconstruction/test/final-gate/oracle.test.ts:149 «020ab9dc4cf30b49»",
           "reconstruction/test/final-gate/oracle.test.ts:371 «3d60ff180164f361»",
           "reconstruction/contracts/p2-weather-current-unit.json:115 «1772fe5c3b2eb16d»",
           "reconstruction/contracts/p2-weather-current-unit.json:138 «2a1209ecc887d0dd»",

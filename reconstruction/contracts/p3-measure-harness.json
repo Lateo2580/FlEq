@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e7440188a03355302dea96f68773497a834f1076",
-    "sha256": "5c9a7e8c101da4c231a6f05d03323b210b634693f31104a556d460c8a71f0dd1",
+    "sha256": "9ade50933b938f4d4d0e758ad1bdf8e852966261c352b9131be8f0cd1a20e6e0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -278,7 +278,7 @@
           "reconstruction/test/eew-e01/run.mjs:177 «63ae549d2228ccd9»",
           "reconstruction/test/eew-e01/windows.mjs:90 «9d9be920312917b2»",
           "reconstruction/test/eew-e01/windows.mjs:203 «ceeb57ed26a79770»",
-          "reconstruction/src/domains/eew/eew.ts:539 «b07146dba76c58e4»",
+          "reconstruction/src/domains/eew/eew.ts:539 «a0a1c46320224f8c»",
           "reconstruction/src/domains/eew/eew.ts:540 «533bdccc801402bd»",
           "reconstruction/contracts/p3-lifetime-and-eew-gate.json:430 «dddd02e05041ae59»",
           "reconstruction/contracts/p3-lifetime-and-eew-gate.json:558 «5381e7ef5b71152e»",
@@ -291,7 +291,7 @@
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts:266 «a777a5aa32eb2368»",
           "reconstruction/src/domains/eew/eew.ts:267 «1ced5f9ee11c0061»",
-          "reconstruction/src/domains/eew/eew.ts:602 «cb7d034da431db0a»",
+          "reconstruction/src/domains/eew/eew.ts:602 «b9a0273f45a8d64a»",
           "reconstruction/test/eew-e01/windows.mjs:207 «978570199a3ae1ef»",
           "reconstruction/test/eew-e01/windows.mjs:220 «ff427cfde8eccbac»",
           "reconstruction/test/eew-e01/windows.mjs:331 «d2cc6f5204a03a4e»",
@@ -401,7 +401,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md:159 «d81307e8b66b9886»",
           "reconstruction/src/domains/eew/eew.ts:616 «e1d1a8112f8bf816»",
-          "reconstruction/src/domains/eew/eew.ts:617 «33f9d7eaf7be7d52»",
+          "reconstruction/src/domains/eew/eew.ts:617 «55298bcafeb5d84e»",
           "reconstruction/contracts/p3-tsunami-e01.json:140 «5ba34e07c2110ba7»"
         ]
       }

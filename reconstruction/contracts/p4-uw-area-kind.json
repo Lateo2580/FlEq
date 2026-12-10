@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7bf652f1953809c5c9b0913828fb0c5a31cce2f7",
-    "sha256": "f1e5d84c6d0129652717cbc067e99b82eb2d39f4f76d946845899a8a03567957",
+    "sha256": "1ebef2b16347e174f45b4d84757a8d2ffe7629f627559a17c5b5c9baa6562af5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -266,8 +266,8 @@
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-vocab.ts:109 «585bfd10334ca540»",
           "reconstruction/src/view-projector/display-vocab.ts:114 «361b671a7c81697c»",
-          "reconstruction/src/view-projector/display-wire.ts:567 «572f78141831d596»",
-          "reconstruction/src/view-projector/display-wire.ts:599 «de7a2085cb029867»",
+          "reconstruction/src/view-projector/display-wire.ts:751 «572f78141831d596»",
+          "reconstruction/src/view-projector/display-wire.ts:783 «de7a2085cb029867»",
           "reconstruction/src/runtime/owner-runtime.ts:905 «613cd500c9b7f145»",
           "reconstruction/contracts/p4-display-wire.types.ts:193 «5aa07fe7775fbcd3»",
           "reconstruction/contracts/p4-uw-area-kind.types.ts:8 «9d6c7f653393fa52»"
@@ -300,7 +300,7 @@
           "reconstruction/contracts/p2-weather-current-unit.types.ts:85 «ecc2d5c29310daae»",
           "reconstruction/src/view-projector/view-projector.ts:225 «df632f347d770f91»",
           "reconstruction/src/view-projector/view-projector.ts:214 «09afc2f0651a8562»",
-          "reconstruction/src/view-projector/display-wire.ts:899 «219408204dece296»",
+          "reconstruction/src/view-projector/display-wire.ts:1083 «219408204dece296»",
           "reconstruction/test/uw-canon/uw-canon-unit.test.ts:193 «02a86cd62190aa94»"
         ]
       },

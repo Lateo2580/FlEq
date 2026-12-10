@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "91fc093bd8d0c1ace8e29328f6afbaeafadb701b",
-    "sha256": "b3e2d401904eecc3f7d473205668955df97cb0eb93bb47d678d334325d9e6997",
+    "sha256": "33473c4b86552ca4e3765b712bf453790bb68803486a427cf0209c5c3f537109",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -516,7 +516,7 @@
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts:180 «febb29d41329b53e»",
           "reconstruction/src/domains/eew/eew.ts:178 «598613e1d0ffc4da»",
-          "reconstruction/src/domains/eew/eew.ts:462 «f5f2e5ec7fb6673e»",
+          "reconstruction/src/domains/eew/eew.ts:462 «6b7b561e144a4cde»",
           "reconstruction/test/disaster/synth.ts:678 «d83b121804560e91»"
         ]
       },
@@ -668,7 +668,7 @@
           "P3-RW2-AC10",
           "P3-RW2-AC11"
         ],
-        "behavior": "受入条件（草稿 T02）。VXSE45 の reports=3・end=final（3 報、Serial 1..3、ReportDateTime が 4 秒ずつ、第 3 報だけ NextAdvisory）と reports=3・end=cancel（4 報、第 4 報が取消・Serial 4）を reduceEewUnit に順に通し、各報が changed、途中は current に subject があり、最後の後に current が空"
+        "behavior": "受入条件（草稿 T02）。VXSE45 の reports=3・end=final（3 報、Serial 1..3、ReportDateTime が 4 秒ずつ、第 3 報だけ NextAdvisory）と reports=3・end=cancel（4 報、第 4 報が取消・Serial 4）を reduceEewUnit に順に通し、各報が changed、途中は current に subject があり、最後の後に生きている current が無く、終端の current だけがある"
       },
       {
         "testId": "P3-RW2-T13",
@@ -737,7 +737,7 @@
           "reconstruction/src/units/tsunami/tsunami-unit.ts:535 «a8e6e6ed3b383254»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:663 «df7aa51c821cf7dc»"
         ],
-        "behavior": "受入条件（D-CANCEL の 5 種）。reconstruction/test/telegram-gen/telegram-gen.test.ts の 1 つの it で、取消の型のある 5 種（VXSE43・VXSE45・VXSE51・VTSE41・VTSE51）を表で回す: 資料の無い状態で同じ originTime の通常報 1 本と cancel=true の取消 1 本を作り、同じ EventID であることを確かめてから、分野の unit（EEW は reduceEewUnit、VXSE51 は reduceSeismicUnit、津波は reduceTsunamiUnit。各 unit の既存の試験の fixture の組み方に倣う）に順に通す。通常報は拒否されない。取消の後に見る所は unit ごとに違う: EEW（VXSE43・45）は state.current からその subject が消える。地震（VXSE51）は state.earthquakes のその EventID の event の寄与がすべて effective=\"cancelled\" になり（active な寄与が無い、seismic-unit.ts:97）、cancelledSummary を持って一覧には残る（:815・:843・:1321 の listed）。津波予報（VTSE41）は state.forecasts のその subject の記録が effective=\"cancelled\"・areas が空になる（tsunami-unit.ts:395）。津波観測（VTSE51）は state.observations のその subject の記録が effective=\"cancelled\"・stations と estimations が空になる（tsunami.ts:245、tsunami-unit.ts:535・:663）。VXSE45 は T12 の end=cancel と重なるが、表の 1 行として残す"
+        "behavior": "受入条件（D-CANCEL の 5 種）。reconstruction/test/telegram-gen/telegram-gen.test.ts の 1 つの it で、取消の型のある 5 種（VXSE43・VXSE45・VXSE51・VTSE41・VTSE51）を表で回す: 資料の無い状態で同じ originTime の通常報 1 本と cancel=true の取消 1 本を作り、同じ EventID であることを確かめてから、分野の unit（EEW は reduceEewUnit、VXSE51 は reduceSeismicUnit、津波は reduceTsunamiUnit。各 unit の既存の試験の fixture の組み方に倣う）に順に通す。通常報は拒否されない。取消の後に見る所は unit ごとに違う: EEW（VXSE43・45）は state.current のその subject が取消の current（terminal true）になる。地震（VXSE51）は state.earthquakes のその EventID の event の寄与がすべて effective=\"cancelled\" になり（active な寄与が無い、seismic-unit.ts:97）、cancelledSummary を持って一覧には残る（:815・:843・:1321 の listed）。津波予報（VTSE41）は state.forecasts のその subject の記録が effective=\"cancelled\"・areas が空になる（tsunami-unit.ts:395）。津波観測（VTSE51）は state.observations のその subject の記録が effective=\"cancelled\"・stations と estimations が空になる（tsunami.ts:245、tsunami-unit.ts:535・:663）。VXSE45 は T12 の end=cancel と重なるが、表の 1 行として残す"
       },
       {
         "testId": "P3-RW2-T15",
