@@ -19,7 +19,7 @@ import { reduceTsunamiUnit, toTsunamiView, tsunamiUnitCodec } from "../../src/un
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { deadlineOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { WIRE_COUNTS, WIRE_LIMITS } from "../../src/view-projector/display-wire";
-import { decodeFixture, decodeFixture as decodeQuake, receive as receiveQuake, vxse53 } from "../seismic-unit/seismic-fixture";
+import { decodeFixture, receive as receiveQuake, vxse53 } from "../seismic-unit/seismic-fixture";
 import { clock, decodeXml, observation, receive as receiveTsunami, vtse41 } from "../tsunami-unit/tsunami-fixture";
 import { eewStep, eewXml, emptyEew, emptyQuake, emptyTsunami, fixture, projected, wire } from "./display-wire-fixture";
 
@@ -544,7 +544,7 @@ async function eewScreen(): Promise<EewScreen> {
       const jst = new Date(Date.parse(at(seconds)) + 9 * 3_600_000).toISOString().replace(".000Z", "+09:00");
       // VXSE51・VXSE52・VXSE61 は corpus の報の EventID・報時刻・運用区分を替えて使う（取消は VXSE53 だけ）。
       const material = family === "VXSE53" ? decodeXml(vxse53({ eventId, at: jst, serial: cancel ? 2 : 1, infoType: cancel ? "取消" : "発表" }), "VXSE53")
-        : decodeQuake(QUAKE_FILES[family], (xml) => xml.replace(/<EventID>[^<]*<\/EventID>/, `<EventID>${eventId}</EventID>`)
+        : decodeFixture(QUAKE_FILES[family], (xml) => xml.replace(/<EventID>[^<]*<\/EventID>/, `<EventID>${eventId}</EventID>`)
           .replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, `<ReportDateTime>${jst}</ReportDateTime>`).replace(/<Status>[^<]*<\/Status>/, "<Status>通常</Status>"));
       const step = receiveQuake(quake, material, clock(Date.parse(jst) + 1000));
       quake = step.state;
@@ -1094,5 +1094,82 @@ describe("P4-EEW-T05 acceptance / P4-EEW-AC05: 字の無かった 3 マスの決
     expect(cardsOf(await screen.publish(screen.tick(707)))).toEqual([]);
     const back = [...screen.eew(forecastOf(7, 710, { serial: 2 }), "VXSE45"), ...screen.eew(cancelOf(7, 720, { serial: 10 }))];
     expect(cardsOf(await screen.publish(back))).toEqual([["07", "A", "cancel-one", "right0"]]);
+  });
+
+  // 公開の末尾の不変条件（表 §4.3・§9.1 (g)(h) から言える分）: 表示の対象でない鍵（勝ち手が無い・閉じている）は待ち・札・取消の形・終端の順に残らず、
+  // 取消の形があるのは表示中か待ちの取消の鍵だけ。下の試験は公開のたびにこれを確かめる。
+  const watched = (screen: EewScreen): EewScreen => ({ ...screen, publish: async (changes) => {
+    const result = await screen.publish(changes), eew = result.state.eew!;
+    const entries = (key: string) => [...eew.events.get(key) ?? []].flatMap((subject) => eew.entries.get(subject) ?? []);
+    const target = (key: string) => entries(key).length !== 0 && !eew.closed.has(key);
+    const stray = [...new Set([...eew.waiting.keys(), ...eew.letters.keys(), ...eew.forms.keys(), ...eew.ended.keys()])].filter((key) => !target(key));
+    const loose = [...eew.forms.keys()].filter((key) => !(eew.letters.has(key) || eew.waiting.has(key)) || !entries(key).some((entry) => entry.header.cancel != null));
+    expect([stray, loose]).toEqual([[], []]);
+    return result;
+  } });
+  const kinds = (changes: readonly RuntimeDisplayChange[]) => changes.map((change) => [change.subject.split("/")[1], change.after == null ? change.removal : "shown"]);
+
+  // ヘルツの品質レビュー 4 巡目: 公開の途中で閉じて末尾で戻った取消のカードは画面から外れていない（表 §4.3、形を解くのは公開の区切り）。
+  it("表 §4.3: a cancel card closed by U-Q and back as a cancel in the middle of one publish keeps the form one", async () => {
+    const screen = watched(await eewScreen());
+    await screen.publish(screen.eew(live(1, 0)));
+    expect(cardsOf(await screen.publish(screen.eew(cancelOf(1, 10))))).toEqual([["01", "A", "cancel-one", "right0"]]);
+    const two = [["01", "A", "cancel-one", "right0"], ["02", "B", "live", "right1"]];
+    expect(cardsOf(await screen.publish(screen.eew(live(2, 20))))).toEqual(two);
+    const spike = [...screen.quake(eewId(1), 30), ...screen.quake(eewId(1), 35, true), ...screen.eew(live(1, 40, { serial: 2 })), ...screen.eew(cancelOf(1, 50, { serial: 10 }))];
+    expect(kinds(spike)).toEqual([["earthquake", "shown"], ["earthquake", "shown"], ["VXSE43", "shown"], ["VXSE43", "shown"]]);
+    expect(cardsOf(await screen.publish(spike))).toEqual(two);
+  });
+
+  // r20 問い 1: 閉じていた鍵は戻った時に新しいカードとして数え、閉じる前の終端の順を使わない（表 §4.2 の段 2、§9.1 (g)(h)）。
+  it("r20 問い 1: X closed by U-Q and back as a final counts from its return, and the seventh takes the earlier final Y", async () => {
+    const paths: readonly (readonly [string, (screen: EewScreen) => Promise<unknown>])[] = [
+      ["live and final", async (screen) => {
+        await screen.publish(screen.quake(eewId(1), 137, true));
+        await screen.publish(screen.eew(finalOf(2, 140)));
+        await screen.publish([...screen.eew(live(1, 150, { serial: 2 })), ...screen.eew(finalOf(1, 160, { serial: 3 }))]);
+      }],
+      ["expiry and new final", async (screen) => {
+        await screen.publish(screen.quake(eewId(1), 137, true));
+        await screen.publish(screen.eew(finalOf(2, 140)));
+        const renewed = screen.eew(finalOf(1, 250, { serial: 2 }));
+        expect(kinds(renewed)).toEqual([["VXSE43", "ended"], ["VXSE43", "shown"]]);
+        await screen.publish(renewed);
+      }],
+      ["U-Q cancel, Y final, expiry and new final in one publish", async (screen) => {
+        const mixed = [...screen.quake(eewId(1), 137, true), ...screen.eew(finalOf(2, 140)), ...screen.eew(finalOf(1, 250, { serial: 2 }))];
+        expect(kinds(mixed)).toEqual([["earthquake", "shown"], ["VXSE43", "shown"], ["VXSE43", "ended"], ["VXSE43", "shown"]]);
+        await screen.publish(mixed);
+      }],
+    ];
+    const seen: unknown[] = [];
+    for (const [name, path] of paths) {
+      const screen = watched(await eewScreen());
+      for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+      await screen.publish(screen.eew(finalOf(1, 130)));
+      expect(cardsOf(await screen.publish(screen.quake(eewId(1), 135))).map((card) => card[0])).toEqual(["02", "03", "04", "05", "06"]);
+      await path(screen);
+      seen.push([name, cardsOf(await screen.publish(screen.eew(live(7, 255)))).map((card) => card[0])]);
+    }
+    expect(seen).toEqual(paths.map(([name]) => [name, ["03", "04", "05", "06", "01", "07"]]));
+  });
+
+  // r20 問い 2: 閉じていた鍵が公開の中で警報になったら段 4 を当てる（表 §4.2、閉じる前の種類によらない）。
+  it("r20 問い 2: closed W back as a warning takes the slot freed in the same publish over the new forecast Y, whether W's final was a forecast or a warning", async () => {
+    const seen: unknown[] = [];
+    for (const warned of [false, true]) {
+      const screen = watched(await eewScreen());
+      await screen.publish(screen.eew(live(1, 0)));
+      for (const index of [2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+      await screen.publish(screen.eew(forecastOf(7, 490), "VXSE45"));
+      await screen.publish(screen.eew(warned ? finalOf(7, 500, { family: "VXSE45", serial: 2 }) : forecastFinal(7, 500, 2), "VXSE45"));
+      expect((await screen.publish(screen.quake(eewId(7), 510))).snapshot.current.eew.wire.omitted).toBe(0);
+      const changes = [...screen.quake(eewId(7), 590, true), ...screen.tick(601), ...screen.eew(forecastOf(8, 602), "VXSE45"),
+        ...screen.eew(live(7, 605, { family: "VXSE45", serial: 3 }), "VXSE45")];
+      expect(kinds(changes)).toEqual([["earthquake", "shown"], ["VXSE43", "expired"], ["VXSE45", "shown"], ["VXSE45", "shown"]]);
+      const result = await screen.publish(changes);
+      seen.push([warned, cardsOf(result).map((card) => card[0]), result.snapshot.current.eew.wire.omitted]);
+    }
+    expect(seen).toEqual([false, true].map((warned) => [warned, ["02", "03", "04", "05", "06", "07"], 1]));
   });
 });
