@@ -30,7 +30,7 @@ describe("P4-UW3-T01 command の tips の語（P4-USER-WORDS-003 AC01）", () =>
   });
 });
 
-describe("P4-UW6-T01 tips の事実の誤り 2 件（P4-USER-WORDS-006 AC01）", () => {
+describe("P4-UW6-T01 エレベーターと噴火警報の tip（P4-USER-WORDS-006 AC01）", () => {
   // P4-UW6-T01 regression (AC01): 実不具合の再発防止。エレベーターのボタンと噴火警報の発表の基準が事実と違っていた（P4-UW6-D-FACTS=A）。
   it("エレベーターと噴火警報の tip が直した字", () => {
     const tips = TIP_CATEGORIES.flatMap((category) => category.tips);
