@@ -230,7 +230,7 @@ const QUAKE_CLOSERS = new Set(["VXSE51", "VXSE52", "VXSE53"]);
 type EewEnded = Readonly<{ cancel: boolean; seq: number }>;
 // 鍵ごとの公開の始まりの状態と、差分の列の中の候補（番号は差分の位置で予約する）。畳み込みの中で state に書くのは quake と closed だけで、
 // 届いた順・終端の順・段 4・取消の形は公開の末尾で始まりと末尾を比べて決める（途中の区切りで書くと公開の途中だけの閉じや null が残る、r20）。
-type EewTouch = { first: number; last: number; back: number; arrival: number; warnAt: number; startWarn: boolean | null; startEnded: EewEnded | undefined;
+type EewTouch = { first: number; last: number; back: number; arrival: number; warnAt: number; startWarn: boolean; startEnded: EewEnded | undefined;
   ended: EewEnded | undefined; wasEvent: boolean; wasClosed: boolean;
   lost: Readonly<{ subject: string; removal: Extract<RuntimeDisplayChange, { after: null }>["removal"]; before: RuntimeDisplaySubject | null }> | null };
 // 読むのは owner の表示差分だけ（view の object は worker を越えるたびに別の参照になるので、参照で比べない、P4-DW-AC05）。
@@ -265,8 +265,9 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     if (touch == null) {
       // 公開の前に閉じていた鍵は、戻ったなら新しいカード（表 §9.1 (g)(h)）。届いた順はこの公開のその鍵の最初の差分（表 §4.2、r19。番号はここで取り、
       // 戻ったかは末尾で見る）。閉じる前の勝ち手と終端の順は始まりに使わない（警報で戻れば段 4、終端の順は戻ってから数える、r20）。
+      // 段 4 の始まりは、閉じていた鍵も current の無かった新しい鍵も警報でない扱い（r20）。
       const wasClosed = state.closed.has(key), ended = wasClosed ? undefined : state.ended.get(key);
-      touch = { first: index, last: index, back: wasClosed ? ++state.seq : -1, arrival: -1, warnAt: -1, startWarn: wasClosed ? false : winnerWarns(key), startEnded: ended, ended,
+      touch = { first: index, last: index, back: wasClosed ? ++state.seq : -1, arrival: -1, warnAt: -1, startWarn: !wasClosed && winnerWarns(key) === true, startEnded: ended, ended,
         wasEvent: (state.events.get(key)?.size ?? 0) !== 0, wasClosed, lost: null };
       touched.set(key, touch);
     }
@@ -297,10 +298,10 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     if (state.closed.has(key) || (terminal == null && subjects.some((subject) => kindOf(subject) != null))) touch.ended = undefined;
     else if (terminal != null) { const cancel = kindOf(terminal) === "cancel"; if (touch.ended?.cancel !== cancel) touch.ended = { cancel, seq: ++state.seq }; }
   });
-  // 段 4 の昇格は、公開の始まりの勝ち手が予報（閉じていた鍵は予報の扱い）で終わりの勝ち手が警報の鍵だけ（途中で current が無くなっても、勝ち手でない古い警報では動かない）。
+  // 段 4 の昇格は、公開の始まりの勝ち手が警報でなく（閉じていた鍵・新しい鍵を含む）終わりの勝ち手が警報の鍵だけ（途中で current が無くなっても、勝ち手でない古い警報では動かない）。
   // 終端の順は、末尾で閉じていない終端の鍵だけが持つ。始まりと終わりで終端の種類が同じなら前の番号（作者の答え、r19）、ほかは列の中の候補（7 件目の placeEew が読むので段の前に決める）。
   for (const [key, touch] of touched) {
-    if (touch.startWarn !== false || winnerWarns(key) !== true) touch.warnAt = -1;
+    if (touch.startWarn || winnerWarns(key) !== true) touch.warnAt = -1;
     const terminal = subjectsOf(key).find((subject) => kindOf(subject) === "final" || kindOf(subject) === "cancel");
     const ended = terminal == null || state.closed.has(key) ? undefined : touch.startEnded?.cancel === (kindOf(terminal) === "cancel") ? touch.startEnded : touch.ended;
     if (ended == null) state.ended.delete(key); else state.ended.set(key, ended);
