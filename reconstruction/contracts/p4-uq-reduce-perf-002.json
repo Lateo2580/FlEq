@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3d0e9c667e825357d9128fd7a3627bad0ed6d799",
-    "sha256": "b283caf67dbe1d36a1f86751255c255c8185570aefc396f72f990b6ca578d015",
+    "sha256": "5e3c592749a58ee8b075bf64eac592245e181c7aa4a1df4c7b19e8784a7faba3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -77,6 +77,13 @@
         "source": "起草（3d0e9c66 で、reconstruction と docs の全 file に正規表現 [A-Za-z0-9_./-]*(seismic|seismic-unit)\\.ts:<行> «<anchor>» を git grep し、測った diff を補助の dir の写しに patch で当てて、difflib で前後の行を対応させた。補助は消した）",
         "closed": "(1) 引かれているのは reconstruction/src/domains/seismic/seismic.ts の 36 個と reconstruction/src/units/seismic/seismic-unit.ts の 303 個。seismic.ts の名を持つ file は repo に 1 つだけ（git ls-files）で、道具の basename の照合はほかの file に当たらない。seismic-unit.ts は bytes の 1 行（:110）の中身だけが変わり、行の数は変わらず、:110 を引く «» は 0 個 (2) seismic.ts の 36 個: :109 より上を引く 7 個は動かない。行がずれるのは 25 個（測った diff の形では、ずれの幅は :145〜:280 で -5、:286 より下で -3、observationOf の中の :119〜:144 は行ごとに違う。実装の書き方が diff と違えば幅も変わる）。中身が変わる・消えるのは 4 個（D-FORM=B）: p3-unit-q-capacity.json:463 の :114（namesMissing の中の行、消える）、p4-uq-reduce-perf.json:240 の :121（observationOf の宣言の行、引数と戻りの型が変わる）、p3-seismic-event-limit.json:238 の :137（items.push の行、name の読みが変わる）、p3-replay-watch-002.json:509 の :141（return の行、戻りの形が変わる） (3) 行がずれる 25 個のうち、契約の json の 18 個は道具で直る: p3-cli-repl.json:1133・:1134、p3-recovery-read.json:294・:295・:296、p3-replay-watch-002.json:485・:486・:490・:529、p3-unit-q-capacity.json:460・:461・:462、p3-unreadable-mark.json:619、p4-uq-quake-rows.json:395・:410、p4-uq-quake-rows-002.json:469・:470・:471。表の md の 7 個は道具（reconstruction/contracts/*.json だけを回る）では直らない: p4-uq-quake-rows-tables.md:26（:188）・:27（:165・:167）・:80（:267）、p4-uq-quake-rows-002-tables.md:41（:243・:288）・:42（:261）。anchor の値は変わらず、行の番号だけを手で直す。本契約の evidenceRefs のうち :119 より下を引く 4 個（:232・:248・:279・:284）も道具で直る (4) 2 次の参照: 上の 29 個が載っている契約と表の行を «» で引く行は、reconstruction と docs の全 file で 0 個（tools/corpus/sequences.json を含む） (5) 行の数を保つ書き方は採らない。namesMissing の 10 行が消える所を、実のある行で埋められない（コメントで埋めると AGENTS.md のコメントの決まりに反する）。D-FORM=A なら :137・:141 は行のずれだけになり、手直しは 2 個（採らなかった、P4-UQR2-D-FORM） (6) namesMissing の名を引く所は、001 の契約の文（:14・:19・:219・:233）と seismic.ts の 2 か所だけで、試験と «» は引いていない",
         "remaining": "なし"
+      },
+      {
+        "id": "Q-UQR2-DELIVERY",
+        "status": "closed",
+        "source": "配送（2026-12-10 夜、ご主人の就寝中の走行。根拠は 18:35 の裁定 ★A「baseOid を割り当てて実装を発注する」と 21:4x の「配送まで進めてもいいですよ。」）",
+        "closed": "(1) 実装 53341431（Opus の子、3 file +29 −18）。比べ（AC02 (c)）163 報・1,126 組で不一致 0。契約適合レビュー（Opus の子）条件付き GO: P2 は P4-UQ-QUAKE-ROWS-002 と同じ接頭辞（P4-UQR2・Q-UQR2）の重なりで、(b) コメントと it の名に契約 ID を付けて aa74aa70 で直した。品質レビュー（Opus の子）GO、P3 1 件（seismic.ts:133 の三項の後の ?? が読みにくい、値は同じ）は直さない (2) Mac mini のゲート 53341431: 12 段 rc 0（check-contract の rc 1 は AC04 の前） (3) AC04: 手で 4 個（p3-unit-q-capacity.json:463 → :121、p4-uq-reduce-perf.json:240 → :113、p3-seismic-event-limit.json:238 → :133、p3-replay-watch-002.json:509 → :137）、reanchor-target.py で 22 個、表の md 7 個（citedLine で 7 個とも OK）、手で取り直した meta.sha256 は p3-seismic-event-limit.json と p4-uq-reduce-perf.json。check-contract・check-sequences・check-manifest とも rc 0（91f527fb） (4) AC03（Mac mini Mac14,3、node v26.12.1、old 9fde176b・new 53341431、測りは子、script は Mac mini ~/dev/uqp2-meas/driver.cjs・reduce.cjs、記録は ~/dev/uqp2-meas/rec/result.json）: 結末は合格、やり直し 0 回。(0) 両方の木で tsc 3 本と vitest（seismic-unit・display-wire）rc 0。(2) 各組の前の 1 分の load は 1.67〜2.15（gate-* なし）。(3) reduce の中央 / p90（ms）: 組 1 old 57.75 / 65.86・new 50.96 / 53.30、組 2 old 59.18 / 64.12・new 50.53 / 55.88、組 3 old 58.57 / 63.85・new 51.06 / 54.54、60 試行とも earthquakes 1 件。(4) host の b の中央 / 最大（ms）: 組 1 old EEW 87.87 / 93.37・津波 88.01 / 94.15、new EEW 69.65 / 76.15・津波 69.30 / 71.70。組 2 old EEW 88.14 / 95.19・津波 87.59 / 93.38、new EEW 71.52 / 75.76・津波 70.96 / 73.62。組 3 old EEW 86.30 / 92.75・津波 89.46 / 92.47、new EEW 71.58 / 75.14・津波 69.73 / 74.29。中央の中央は EEW 87.87 → 71.52、津波 88.01 → 69.73。契約に無い段取りとして、(0) の後と (4) の各組の前に 180 秒の固定の待ち、(4) の old と new の間に 10 秒を、値を見る前に driver に固定した",
+        "remaining": "台帳 119 の (6) の書き込みは repo の外で統合担当が当てる。ヘルツの総合レビューと配送の確かめは配送の commit の後"
       }
     ],
     "operationContract": {
