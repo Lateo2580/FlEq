@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "66441cbf7dda5b5ebb8045a306018e72b7d234af",
-    "sha256": "0a92855b1503cc27c76eb9504929a74bbdf527e22d40a225a127640d9a882327",
+    "sha256": "402c99eb5c911f230b29b75d01b94a1968d6d916cf680600ad8628b05a289e7b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -58,7 +58,7 @@
       {
         "id": "Q-UW6-REFS",
         "status": "closed",
-        "source": "起草（2026-12-10、worktree ~/dev/fleq-uw6 の 66441cbf の木で調べ、r2 で 3edae984 の木で git grep し直して (1)〜(5) の結果が同じことを確かめた。reconstruction/contracts と docs を git grep、reconstruction/test を rg）",
+        "source": "起草（2026-12-10、worktree ~/dev/fleq-uw6 の 66441cbf の木で調べ、r2 で 3edae984 の木で git grep し直して (1)〜(5) を再確認した（(1) は旧築が直ったので、今の字のある所が 4 か所から tips-data.ts の 2 か所になった。(2)〜(5) は同じ）。reconstruction/contracts と docs を git grep、reconstruction/test を rg）",
         "closed": "(1) 2 つの今の字が木（main 01d7dc7a の上の draft/uw6）にある所は reconstruction/src/terminal/tips-data.ts の :87・:101 だけ（git grep -e \"最寄り階のボタン\" -e \"居住地域に重大な影響が予想される場合に発表され\"。README・docs・reconstruction/test・contracts を含む。本契約の中の字の写しを除く）。旧築の src/tips/waiting-tips.ts:184・:198 は、統合担当が c1d03ad7（:184・:198）と 01d7dc7a（:198 を 12:56〜13:11（date の出力の間）の字へ）で本契約と同じ字に直し、main に載った（どちらも行の中の書き換え） (2) tips-data.ts を行で引く契約と spec の行は :13・:23・:27（p4-user-words-003.json の «»）、:34・:36・:38・:48（p3-cli-repl.json の地の文）、:13（p4-user-words.json:222 の地の文）、:1728（p4-ub-snow-branch-002-tables.md の地の文）、範囲の :13〜:59（p4-user-words-003.json:19 の地の文。003 の起草時に command の 2 分野を指した範囲で、:87・:101 を含まない。今の木では :51 から disaster-prevention の分野）だけ。:87・:101 を引く所は 0 件。今の 2 行の «»（0c14820625e5ee73・333fdb0661b53934）を引く所も 0 件（git grep） (3) 本契約は行を足さず消さないので、tips-data.ts のどの «» もずれない。実装で落ちる «» は本契約の AC01 の :87・:101 の 2 本だけ (4) 旧築の src/tips/waiting-tips.ts を «» で引くのは p3-terminal-output.json の :667（:63）・:668（:104）の 2 本で、旧築の直し（c1d03ad7・01d7dc7a）は行の中の書き換えで、落ちていない（096c9656 の木で check-contract PASS） (5) tips を出すのは端末だけ: TIP_CATEGORIES を読むのは src の tips.ts（createTipShuffler）だけで、それを使うのは output.ts:361 だけ。情報ディスプレイ（src/display）に tip の字は 0 件 (6) 族の索引: p4-user-words.json は P4-USER-WORDS-003・004・005 の名を、それぞれが直した行の近くに書き足している（:365・:429 など）。本契約の 2 行を扱う行は p4-user-words.json に無い（:365 の項の扱いは P4-UW6-D-INDEX=B）",
         "remaining": "AC03 の自身の «» の付け直し"
       },
@@ -78,7 +78,7 @@
     "contractId": "P4-USER-WORDS-006",
     "mode": "implementation",
     "objective": "待機中の tips（端末に 30 分ごとに出る豆知識）のうち、事実の誤りと確かめた 2 件の字を直す（作者 2026-12-10 12:49〜12:53（date の出力の間）の答え「両方直し今日 Pi まで」、P4-UW6-D-FACTS）。(1) reconstruction/src/terminal/tips-data.ts:87「Tip: エレベーターに乗っている時に揺れを感じたら、最寄り階のボタンをすべて押して停止した階で降りましょう。」→「Tip: エレベーターに乗っている時に揺れを感じたら、全ての階のボタンを押して、最初に停止した階で降りましょう。」 (2) :101「Tip: 噴火警報は居住地域に重大な影響が予想される場合に発表され、噴火速報は噴火の事実をいち早く知らせる情報です。用途と対応が異なります。」→「Tip: 噴火警報は、噴火に伴って命に危険を及ぼす現象の発生やその拡大が予想される場合に、警戒が必要な範囲を示して発表されます。噴火速報は噴火の事実をいち早く知らせる情報です。用途と対応が異なります。」。直した後の字は統合担当が作者に見せた案の字。場面: 端末で FlEq を起こして 30 分何も出なかった後、tips の 1 つとして「…最寄り階のボタンをすべて押して停止した階で降りましょう。」が出ると、最寄りの 1 階だけを押すように読める。噴火警報の tip は、居住地域に「重大な影響」が予想される場合だけ発表されるように読める（火口周辺を対象にする噴火警報を言っておらず、「重大な影響」は気象庁の定義〔噴火に伴って命に危険を及ぼす現象の発生や拡大、警戒が必要な範囲を示す〕より広い。ヘルツの総合レビュー thread 01a25e17 の指摘）。旧築の src/tips/waiting-tips.ts の同じ 2 行（:184・:198）は、統合担当が c1d03ad7・01d7dc7a で本契約と同じ字に直し、main に載った（旧築の配送は本契約の外）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 足す仕組みは無い（字の literal を行の中で 2 か所書き換えるだけ）。試験は T01（regression）の 1 本",
-    "baseOid": "unassigned",
+    "baseOid": "9a78b985576ad202b9958351182530b25b99c771",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
