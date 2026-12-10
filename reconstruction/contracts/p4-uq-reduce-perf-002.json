@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3d0e9c667e825357d9128fd7a3627bad0ed6d799",
-    "sha256": "fb0f0925050bd19da308136dd24dfa3947441e644323cdfe885e325f026e60d6",
+    "sha256": "6238c8a858a4822c660a3973937a13ad06ca69618d1c2434e50b8b0e84a1ecc5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -88,7 +88,7 @@
     "contractId": "P4-UQ-REDUCE-PERF-002",
     "mode": "implementation",
     "objective": "構造的欠陥台帳 119 の U-Q の分をもう一段減らす。P4-UQ-REDUCE-PERF-001 の後も、観測点 30,000 の VXSE53 を受けると U-Q の reduce 1 回が Mac mini で中央 58〜61 ms かかる。parseSeismic の中で namesMissing と observationOf が同じ観測点の木を walk で 2 回なめている。これを 1 本の walk に束ね、あわせて seismic-unit.ts の bytes の直列化の byte の数え方を Buffer.byteLength にして、reduce 1 回の中央を約 51 ms にする（Q-UQR2-MEASURE）。電文の読み取り結果（parseSeismic の結果・notes と warnings の順・U-Q の state・view・保存の byte）は 1 byte も変えない。画面と保存の byte が変わらないので、作者に聞く分岐は無い（分岐は全部統合担当の決め）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "9fde176b69a47fc712ed070f42fc02c7161c6558",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
