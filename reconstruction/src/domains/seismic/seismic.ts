@@ -276,7 +276,7 @@ function parseSeismic(material: DecodedMaterial): ParseResult {
     }
     const values: Values = { get: leafValue };
     const hypocenter = earthquake == null || family === "VXSE51" ? null : hypocenterOf(earthquake, values);
-    // 名前の印は hypocenterOf の後で付くが、hypocenterOf は notes・warnings に触れず断らないので、印の順は前と同じ（Q-UQR2-ORDER）。
+    // 名前の印は hypocenterOf の後で付くが、hypocenterOf は notes・warnings に触れず断らないので、印の順は前と同じ（P4-UQ-REDUCE-PERF-002 の Q-UQR2-ORDER）。
     const read = observation == null ? null : observationOf(observation, values, (node, code) =>
       notes.note("name" satisfies SeismicUnreadableSite, "requiredStructureMissing", node, code ?? undefined));
     if (read?.namesMissing === true) warnings.add("requiredStructureMissing");

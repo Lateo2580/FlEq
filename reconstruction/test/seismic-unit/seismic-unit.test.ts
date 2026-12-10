@@ -1349,7 +1349,7 @@ it("P4-UQR-T01 VXSE62 の観測点ごとの LgInt を読む", () => {
   ]);
 });
 
-it("P4-UQR2-T01 contractBoundary / P4-UQR2-AC02: 名前の印は Earthquake の欠けの印の後に付き、先頭の 16 件が残る", () => {
+it("P4-UQ-REDUCE-PERF-002 P4-UQR2-T01 contractBoundary / P4-UQR2-AC02: 名前の印は Earthquake の欠けの印の後に付き、先頭の 16 件が残る", () => {
   // 印の順と PART_LIMIT で残る part が保存の byte と画面の part を決める（Q-UQR2-ORDER (4)(5)）。名前の欠けを集める所を動かしても順を変えない。
   const stations = Array.from({ length: 17 }, (_, index) => `<IntensityStation><Code>${9900101 + index}</Code><Int>4</Int></IntensityStation>`).join("");
   const xml = replaceTag("Serial", "0")(vxse53({ at: "2099-01-01T09:00:00+09:00", city: `<City><Code>9900100</Code><MaxInt>4</MaxInt>${stations}</City>` }))
