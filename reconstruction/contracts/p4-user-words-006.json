@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "66441cbf7dda5b5ebb8045a306018e72b7d234af",
-    "sha256": "402c99eb5c911f230b29b75d01b94a1968d6d916cf680600ad8628b05a289e7b",
+    "sha256": "acdaca00bb70d6fa92e1f98b3ffee108a5ebb40a4df24dfaa3bbd59dfb360513",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -156,8 +156,8 @@
         "requirement": "tips の 2 件の字（作者裁定 2026-12-10 12:49〜12:53（date の出力の間）、P4-UW6-D-FACTS=A）: (1) reconstruction/src/terminal/tips-data.ts:87 の字を「Tip: エレベーターに乗っている時に揺れを感じたら、最寄り階のボタンをすべて押して停止した階で降りましょう。」から「Tip: エレベーターに乗っている時に揺れを感じたら、全ての階のボタンを押して、最初に停止した階で降りましょう。」にする (2) :101 の字を「Tip: 噴火警報は居住地域に重大な影響が予想される場合に発表され、噴火速報は噴火の事実をいち早く知らせる情報です。用途と対応が異なります。」から「Tip: 噴火警報は、噴火に伴って命に危険を及ぼす現象の発生やその拡大が予想される場合に、警戒が必要な範囲を示して発表されます。噴火速報は噴火の事実をいち早く知らせる情報です。用途と対応が異なります。」にする (3) 2 行とも行の中の string literal の字だけを替える。行の頭の字下げ（4 桁）、引用符、行末の「,」は今のまま。行を足さず消さない。tips-data.ts は 2304 行のまま、中身が変わる行は :87・:101 の 2 行だけ (4) 意味の動きの区分（P4-UW-AC04 の イ〜ホ。起草の読み）: 2 行ともロ（今の字が事実と違い、直すと正しくなる）。根拠の確かめは統合担当（P4-UW6-D-FACTS の reason） (5) 出る所: 端末の待機中の tips（output.ts:361 の createTipShuffler、format.ts:900 の tip の notice を format.ts:920 の tipLines で折る）。情報ディスプレイと desktop の通知には出ない（Q-UW6-REFS (5)） (6) 足す仕組みは無い（字の literal の書き換えだけ）。export・型・helper・定数を足さない",
         "evidenceRefs": [
           "reconstruction/src/terminal/tips-data.ts:51 «343a6eeca143f5ee»",
-          "reconstruction/src/terminal/tips-data.ts:87 «0c14820625e5ee73»",
-          "reconstruction/src/terminal/tips-data.ts:101 «333fdb0661b53934»",
+          "reconstruction/src/terminal/tips-data.ts:87 «6e8309b6099e64b9»",
+          "reconstruction/src/terminal/tips-data.ts:101 «b17b391ee371e2d4»",
           "reconstruction/src/terminal/output.ts:361 «03f278b462c5168f»",
           "reconstruction/src/terminal/format.ts:900 «e05f03b9b4cacd1f»",
           "reconstruction/src/terminal/format.ts:920 «0d240d2091b6bc1b»",
