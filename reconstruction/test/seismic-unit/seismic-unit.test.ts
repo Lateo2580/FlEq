@@ -1348,3 +1348,16 @@ it("P4-UQR-T01 VXSE62 の観測点ごとの LgInt を読む", () => {
     ["0220500", lg(1)], ["0244200", lg(1)], ["0330102", lg(1)], ["0321500", lg(1)],
   ]);
 });
+
+it("P4-UQR2-T01 contractBoundary / P4-UQR2-AC02: 名前の印は Earthquake の欠けの印の後に付き、先頭の 16 件が残る", () => {
+  // 印の順と PART_LIMIT で残る part が保存の byte と画面の part を決める（Q-UQR2-ORDER (4)(5)）。名前の欠けを集める所を動かしても順を変えない。
+  const stations = Array.from({ length: 17 }, (_, index) => `<IntensityStation><Code>${9900101 + index}</Code><Int>4</Int></IntensityStation>`).join("");
+  const xml = replaceTag("Serial", "0")(vxse53({ at: "2099-01-01T09:00:00+09:00", city: `<City><Code>9900100</Code><MaxInt>4</MaxInt>${stations}</City>` }))
+    .replace(/<jmx_eb:Magnitude[^>]*>[^<]*<\/jmx_eb:Magnitude>/, "");
+  const step = receive(emptyState(), decodeXml(xml, "VXSE53"), clock(Date.parse("2099-01-01T09:01:00+09:00")));
+  const mark = step.state.earthquakes[0].contributions[0].unreadable;
+  expect([decision(step).decision, step.diagnostics.map((item) => [item.level, item.reason]),
+    mark?.parts.map((part) => [part.site, part.scope ?? null]), mark?.partsCut]).toEqual(["changed",
+    [["WARN", "requiredStructureInvalid"], ["WARN", "requiredStructureMissing"]],
+    [["serial", null], ["hypocenter", null], ...Array.from({ length: 14 }, (_, index) => ["name", String(9900100 + index)])], true]);
+});
