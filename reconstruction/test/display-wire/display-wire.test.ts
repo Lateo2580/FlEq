@@ -1058,4 +1058,29 @@ describe("P4-EEW-T05 acceptance / P4-EEW-AC05: 字の無かった 3 マスの決
     expect([cardsOf(flicker).slice(0, 3).map((card) => [card[0], card[1], card[3]]), cardsOf(flicker).some((card) => card[0] === "07")])
       .toEqual([[["01", "A", "right0"], ["02", "B", "right1"], ["03", "C", "right2"]], false]);
   });
+
+  // ヘルツの品質レビュー 3 巡目: 同じ公開の中で、番号を振る差分の位置（r19）。
+  it("段 2: live X → X final → Y final → X expiry → X new final in one publish counts X at its first final, and the seventh takes X", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(live(index, 100 + index)));
+    const ended = [...screen.eew(finalOf(1, 130)), ...screen.eew(finalOf(2, 140))];
+    const renewed = screen.eew(finalOf(1, 250, { serial: 2 }));
+    expect(renewed.map((change) => change.after == null ? change.removal : "shown")).toEqual(["ended", "shown"]);
+    await screen.publish([...ended, ...renewed]);
+    const seventh = await screen.publish(screen.eew(live(7, 255)));
+    expect(cardsOf(seventh).map((card) => [card[0], card[3]])).toEqual([["02", "right0"], ["03", "right1"], ["04", "left0"], ["05", "left1"], ["06", "left2"], ["07", "right2"]]);
+  });
+
+  it("the waiting order: X closed by final and U-Q, then its U-Q cancel → new Y → X forecast in one publish, and the freed slot goes to X", async () => {
+    const screen = await eewScreen();
+    for (const index of [1, 2, 3, 4, 5, 6]) await screen.publish(screen.eew(forecastOf(index, 100 + index), "VXSE45"));
+    await screen.publish(screen.eew(forecastOf(7, 200), "VXSE45"));
+    await screen.publish(screen.eew(forecastFinal(7, 210, 2), "VXSE45"));
+    await screen.publish(screen.quake(eewId(7), 220));
+    const reopened = [...screen.quake(eewId(7), 225, true), ...screen.eew(forecastOf(8, 230), "VXSE45"), ...screen.eew(forecastOf(7, 240, { serial: 3 }), "VXSE45")];
+    expect(reopened[0].subject).toBe(`normal/earthquake/${eewId(7)}`);
+    expect((await screen.publish(reopened)).snapshot.current.eew.wire.omitted).toBe(2);
+    const freed = await screen.publish(screen.tick(701));
+    expect([cardsOf(freed).map((card) => card[0]), freed.snapshot.current.eew.wire.omitted]).toEqual([["02", "03", "04", "05", "06", "07"], 1]);
+  });
 });
