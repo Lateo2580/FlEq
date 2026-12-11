@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "dedf120683cfd89d0f211dfda016d12dc0e2c2b1cdc2d99cbf6a56f2fddeda23",
+    "sha256": "b952c60eca33dc46a49b110b0d57621667e110599906e60e7862196196e4fad9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-RL2-D-STRIP",
@@ -146,93 +144,68 @@
         "id": "P4-RL2-AC01",
         "requirement": "U-F の比べを報の版にする（P4-RL-D-RESTART=A〔作者裁定〕・P4-RL2-D-STRIP=A〔統合担当の決め〕・P4-RL2-D-SCOPE=A〔統合担当の決め〕）: (1) 場面（時刻つきのイベント列。Q-RL2-SOURCES (1) で再現した）: 6 月 22 日 05:00 に稚内地方気象台と旭川地方気象台の時系列の予報（どちらも validUntil 6 月 24 日 24:00、retainUntil 6 月 29 日 05:00）を受けて保存した Pi が、停電で止まる。6 月 30 日 05:00:00 に電源が戻って起動し、時計の確認が済まないまま（awaiting）restore する。U-F は awaiting の間は回収を見送り（weather-timeseries-unit.ts:117）、restored の返信の差分の after は active で、owner はそれを復元版として覚える（owner-host.ts:297）。05:00:31 に確認が 30 秒を越えて unverified になり（host.ts:133）、期限の要求で U-F は 2 つの予報に保留の印を付け（:130）、表示は noActiveItems に変わる（:65、after が null でない差分）。05:00:32 に旭川地方気象台の報で、保存した版より新しいもの（報時刻 6 月 22 日 11:00、retainUntil 6 月 29 日 11:00。試験は fixture の報時刻をそのまま使う）を受ける。07:00:00 に時計が verified になり、期限の要求で U-F は保持の期限が過ぎた 2 つの記録を外す（:137。before は noActiveItems、removal retentionEnded、dueWallMs は稚内が 6 月 29 日 05:00、旭川が 6 月 29 日 11:00）。今は稚内の差分の before が復元版（active）と 1 行の中身で合わず（:438 の isDeepStrictEqual）、旭川と稚内の 2 つが「保持の期限」で一覧に載る。直した後は、稚内は報の版が復元版と同じなので expiredWhileStopped に置き換わって載らず、起動の後に新しい報を受けた旭川だけが retentionEnded で載る (2) owner-host.ts の whileStopped の比べ（:438 の行の中身）を、module の中の比べの関数 1 つ（restoredAfters の関数の後、:447 と :449 の間に置く）の呼び出しに替える。関数は (差分の before, 覚えている復元版) を受け、両方の unit が U-F で、両方の current が null でなく、両方の current.source が null でないときは current.source どうしを isDeepStrictEqual で比べ、それ以外は今どおり 2 つの 1 行の中身を isDeepStrictEqual で比べる (3) 置き換えのほかの条件は変えない: after が null、dueWallMs がある、dueWallMs が restore の時の wall 以下（:437〜:438）、復元版を捨てる時（:434）、restoredAfters の作り方 (4) 説明の :428〜:430 の行の中身の「起動の後に更新されていない復元版（restored の返信の after と同じ中身）」に、U-F は起動の後に採用した報で置き換わっていない版（報の版が同じ）を同じと見ること（P4-REMOVAL-LOSS-002）を書き足す（行を足さない） (5) 結果の分かれ目は報の版だけ: 起動の後に採用した報（新しい報、同じ時刻の取消。ReportRef は inputId を含むので必ず source が変わる）は今どおり retentionEnded で載る。ReportDateTime と Control/DateTime の両方が同じ訂正は、版の比べが same になり（contracts-revision/version.ts:36）、門に印を付けるだけで記録を変えない（:229 の stepVersion の held、:236）ので載らない。Control/DateTime だけ新しい訂正は newer で採用され source が変わるので、新しい報と同じく載る。原文の予算の取り外し（:254。U-F の原文の合計が 1,048,576 byte〔unreadable.ts:15〕を越えたとき、normal の記録にも起きる）と容量の退去の lastKnown の取り外し（:196。:191 で operation が normal でない記録だけ）は報の採用ではないので載らない（P4-RL2-D-STRIP=A）。保留の印との前後と、印が期限の要求で付くか受信の中の回収（:210）で付くかによらない（AC07 の表） (6) 一覧の行き先: 消えた理由は display-wire.ts の projectRemovals（:1147 で U-E 以外の分の expiredWhileStopped を飛ばす。U-E の分は projectEew がカードごとに作る、P4-EEW-D-REMOVAL-CARD）から wire の removals（p4-display-wire.types.ts:126）に入るまでで、src/display と src/terminal に removals を読む所は今は無い（2026-12-07 に grep で 0 件）。今の画面と端末の行は変わらない (7) 根拠: P4-RL-D-RESTART の ruling は作者の字「では、カード8はAで進め、ほかも推奨でお願いします！」（2026-11-22 06:5x）で、その A は「再起動の間に消えた記録（止まっている間に期限・保持の期限が過ぎ、restore の回収で消えたもの）は、画面に「消えた」と出さない」。起動の後の回収を restore の回収と同じに扱って expiredWhileStopped に置き換える仕組みは P4-REMOVAL-LOSS-001 の AC04 (4)（統合担当の決め）で、本契約はその (a) の比べが U-F の保留の印で外れる所を、(a) の目的（起動の後に更新されていない版）に合わせて報の版の比べに直す（P4-RL2-D-STRIP の reason）",
         "evidenceRefs": [
-          "reconstruction/src/runtime/owner-host.ts:438 «eaed844beed870eb»",
-          "reconstruction/src/runtime/owner-host.ts:437 «0e94a6f8b1524b26»",
-          "reconstruction/src/runtime/owner-host.ts:434 «7106ab9eecab3a3a»",
-          "reconstruction/src/runtime/owner-host.ts:428 «b26a9da547919460»",
-          "reconstruction/src/runtime/owner-host.ts:443 «f90e1ebcfa3b2630»",
-          "reconstruction/src/runtime/owner-host.ts:297 «445503217d9f1a42»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:65 «65a213913a310bec»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:117 «4b6005fbf243a344»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:130 «57ba6652df08d214»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:137 «94dc4fe978fb5dd3»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:191 «73099de539bee825»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:196 «7c92de68eee1508a»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:210 «a1f6bd1d44c60ccc»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:229 «0c4bf4cc6f7ce2d9»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:236 «a1495e873f342fa0»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:254 «24a2ad28a09f3738»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:570 «e109003467e88887»",
-          "reconstruction/src/units/unreadable.ts:15 «a0671569ace3aa5b»",
-          "reconstruction/src/host/host.ts:133 «c974d51b9612a8f2»",
-          "reconstruction/src/view-projector/display-wire.ts:1147 «54133b2bdae9e918»",
-          "reconstruction/contracts/p4-display-wire.types.ts:126 «fb245c9c49953466»",
-          "reconstruction/src/contracts-revision/version.ts:36 «102f4b39b3c1b0be»"
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/src/units/unreadable.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/contracts-revision/version.ts"
         ]
       },
       {
         "id": "P4-RL2-AC02",
         "requirement": "変えないもの（P4-RL2-D-SCOPE=A）: (1) ほかの 11 unit の比べは今どおり 1 行の中身（P4-RL2-D-SCOPE=A）。U-R で起動の後に原文の予算で原文を外した記録は、停止中に期限が来ていても今どおり expired で載る（T05。ほかの unit の current も source を持つ〔例: p3-flood-unit.types.ts:110〕ので、比べの関数の unit の条件を外すと T05 で落ちる）。U-F 以外の時計の保留を持つ 9 unit は、印の付いた記録を表示の述語で見えないものにするので、印の step の差分は after が null で before は復元版のまま（P4-RL2-D-SCOPE の reason の述語の行、Q-RL2-SOURCES (3) の U-R） (2) publisher・display-wire が expiredWhileStopped を一覧に載せない読み方、wire の版と形、画面の字 (3) U-F の unit の reduce と差分（unverified の間の noActiveItems の形、retentionEnded と dueWallMs の付け方）。source が null の U-F の記録（読み戻しの :405 だけが受け、src に作る所は無い、Q-RL2-SOURCES (7)）は 1 行の中身で比べる（本契約の決め） (4) 既存の P4-RL-T08 と P4-REMOVAL-LOSS-001 の AC04 (4) の取り直しの採用の試験の期待",
         "evidenceRefs": [
-          "reconstruction/src/units/flood/flood-unit.ts:66 «ee6a38d7fb263e2b»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:52 «11d5f80ee5aff112»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:55 «e78bb12f2fff1eaf»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:58 «591e3b941beaca1b»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:77 «229b2837ae5f9da6»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:50 «229b2837ae5f9da6»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:62 «83e84fadc15a7823»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:94 «238130c08427a752»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:103 «6201c9dc57f06283»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:131 «38a68d3e0272cd8f»",
-          "reconstruction/test/display-wire/removal-loss.test.ts:357 «67c2fee64a9a7975»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:405 «acd83b09788eff9c»",
-          "reconstruction/contracts/p3-flood-unit.types.ts:110 «2d4f7495db9b2cdb»",
-          "reconstruction/src/units/flood/flood-unit.ts:396 «479c49527cd8463a»"
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/test/display-wire/removal-loss.test.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/contracts/p3-flood-unit.types.ts"
         ]
       },
       {
         "id": "P4-RL2-AC03",
         "requirement": "P4-RL-T10 の検出の穴（ヘルツの組 C の P3）: :343 の行の中身を、connectionLost の後に公開の件数（t.wires.length）が published より増えたことと、その後の公開の notices が全部 0 件であることを 1 つの expect で確かめる形にする（行を足さない）。今のコードは connectionLost の後に 1 回公開するので通る（Q-RL2-SOURCES (4)）。この直しで落とせるようになる実装: connectionLost の後に公開しない実装（今は every([]) が true で通る）。既存の試験の期待を強める変更で、AGENTS.md の「既存テストの期待値を変える」に当たる（理由はこの AC）",
         "evidenceRefs": [
-          "reconstruction/test/display-wire/removal-loss.test.ts:343 «d469411a68a76ca3»"
+          "reconstruction/test/display-wire/removal-loss.test.ts"
         ]
       },
       {
         "id": "P4-RL2-AC04",
         "requirement": "行の決まり: (1) owner-host.ts は :428〜:430 と :438 の行の中身を書き換え、:447 と :449 の間に比べの関数を足す。:447 より前に行を足さず消さない。owner-host.ts を引く他の契約の «» は 52 本で、最も後ろの行は :421（2 本、p3-uf-public.json:376・p4-removal-loss.json:336）。:428 より後の行を引くものは 0 なので、割れる他の契約の «» は 0（2026-12-07 に reconstruction/contracts・docs/specs・sequences.json を数えた、Q-RL2-SOURCES (5)） (2) removal-loss.test.ts は :343 の行の中身と末尾への追加だけ。この file を引く他の契約の «» は 2 本（P4-DISPLAY-VOCAB-002 の P4-DV2-AC02 が引く :349・:417。同じ束 2 で起草された）で、どちらも :343 より後の中身の変わらない行なので、行も中身も動かない（2026-12-08 の発注前点検で c9a7c173 の木を数えた、Q-RL2-BASEOID） (3) 本契約の «» で実装の後に割れるもの: owner-host.ts:428 と :438（中身が変わる）、removal-loss.test.ts:343（中身が変わる）。配送で統合担当が付け直す (4) 試験は T01・T03・T04・T05 を removal-loss.test.ts の末尾の describe に足し、T02 は :343 の 1 行。ほかの既存の試験の期待は変えない。変える必要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
         "evidenceRefs": [
-          "reconstruction/src/runtime/owner-host.ts:428 «b26a9da547919460»",
-          "reconstruction/src/runtime/owner-host.ts:438 «eaed844beed870eb»",
-          "reconstruction/test/display-wire/removal-loss.test.ts:343 «d469411a68a76ca3»"
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/test/display-wire/removal-loss.test.ts"
         ]
       },
       {
         "id": "P4-RL2-AC05",
         "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約・表の本文を編集しない）: (1) p4-removal-loss.json の P4-RL-AC04 の requirement（:365）の (4) の (a) の始まり「(a) before が restored の返信の after と同じ中身（起動の後に更新されていない版。」を「(a) 起動の後に採用した報で置き換わっていない版（U-F は before と restored の返信の after の current.source〔報の ReportRef〕が同じもの。原文の予算・容量の取り外しは報の採用ではないので置き換わっていない側〔P4-REMOVAL-LOSS-002、P4-RL2-D-STRIP=A〕。ほかの 11 unit は今どおり before が restored の返信の after と同じ中身。」に改め、同じ括弧の終わりの「比べは 1 行の中身の比べ〔isDeepStrictEqual〕で、1 行の大きさに比例する）」を「ほかの unit の比べは 1 行の中身の比べ〔isDeepStrictEqual〕で、1 行の大きさに比例する。U-F は ReportRef の比べ）」に改める（その間の字は変えない） (2) p4-removal-loss-tables.md の §1.4 の 2 の 2 つ目の箇条（:109）の「1 行の中身で比べる）」の後に「。U-F は起動の後に採用した報で置き換わっていない〔報の版が同じ〕ものを同じと見る。原文の予算・容量の取り外しは置き換えではない（P4-REMOVAL-LOSS-002）」を書き足す (3) p4-removal-loss.json の P4-RL-T10 の behavior の末尾に「次の公開が 1 回以上あることを先に確かめる（P4-REMOVAL-LOSS-002 の AC03）」を書き足す (4) 書き足した後、本契約の «» のうち中身の変わる行（owner-host.ts:428・:438、removal-loss.test.ts:343、p4-removal-loss.json:365、p4-removal-loss-tables.md:109）は新しい行の中身から anchor を取り直し（reanchor-target.py は anchor が target に無いと止まるので使えない）、行の動いたものは reanchor-target.py で付け直し、本契約と p4-removal-loss.json の sha256 を取り直して check-contract を通す。p4-removal-loss.json と p4-removal-loss-tables.md の行を引く他の契約の «» は 0（2026-12-07 に reconstruction/contracts・docs/specs・sequences.json を数えた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-removal-loss.json:365 «904dea984794fc2c»",
-          "reconstruction/contracts/p4-removal-loss-tables.md:109 «56ccd27257f02536»"
+          "reconstruction/contracts/p4-removal-loss.json",
+          "reconstruction/contracts/p4-removal-loss-tables.md"
         ]
       },
       {
         "id": "P4-RL2-AC06",
         "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 足す仕組みは比べの関数 1 つ（無いと: U-F で停止中に保持の期限が過ぎた予報が、時計の確認が 30 秒を越えた起動の後に「保持の期限」として一覧に載る）。新しい型・file・設定・診断の語・export を作らない (2) 試験は T01（受入条件）・T03（受入条件、受信の中の回収の経路）・T04（受入条件、P4-RL2-D-STRIP=A）・T05（契約境界、P4-RL2-D-SCOPE=A）と T02（既存の 1 行の強め）。AC07 の表の残りの場合は試験にしない（表は起草の写しの実走の記録） (3) 計算量: 比べは今と同じく消える差分ごとに 1 回で、U-F は ReportRef を比べるので 1 行の中身の比べより軽い。受信経路に全件の走査を足さない",
         "evidenceRefs": [
-          "reconstruction/src/runtime/owner-host.ts:437 «0e94a6f8b1524b26»"
+          "reconstruction/src/runtime/owner-host.ts"
         ]
       },
       {
         "id": "P4-RL2-AC07",
         "requirement": "AC07 場合の表（2026-12-07 夜に写しで 32 場合を走らせた結果。r2 の形のとき、A は稚内の normal の記録〔lastKnown と両方 null の行は訓練の記録〕。保存の後、報の 192 時間後に awaiting で起動し、31 秒で unverified。列は保留の印との前後 × 印の付く経路: 「tick 前」は起動の 1 秒後〔awaiting〕に起き 31 秒の期限の要求で印、「tick 後」は 31 秒の期限の要求で印の後 33 秒に起きる、「受信 前」は 1 秒後に起き 32 秒の受信〔函館の新しい版〕の中の回収で印、「受信 同じ」は 32 秒の受信そのものが起き、その受信の中の回収で印、「受信 後」は 32 秒の受信で印の後 33 秒に起きる。tick には受信が無いので「tick 同じ」は無い。194 時間で verified の回収をした後の一覧に A が載るか。今のコードは 32 場合すべて retentionEnded で載る）: 行 | 場合 | 結果 | 出どころ / 何も起きない | tick 前・受信 前 | 載らない | 作者が採った A の条件（P4-RL-D-RESTART、p4-removal-loss.json:13 の選択肢。作者の返答は同 :18） / 原文を外す（:254） | 5 場合すべて | 載らない | AC04 (4) の (a) の改訂（P4-RL2-D-STRIP=A、統合担当の決め） / lastKnown を外す（:196、訓練の unavailable の記録） | 5 場合すべて | 載らない（32 場合で使った保存記録は、訓練の unavailable の記録に報の validUntil を残した手作りのもので、回収で印が付いた。製品の unavailable は validUntil が null〔:280〜:281〕なので回収〔:128〕で印は付かず、decode も保留の印を active にだけ許す〔:413〕。製品の形の記録では印の前後の区別が無く、走らせていないが source が同じなので比べは同じ） | AC04 (4) の (a) の改訂（P4-RL2-D-STRIP=A） / 新しい報（81_01_02） | 5 場合すべて | 載る（retentionEnded） | AC04 (4) の今の原文「起動の後に更新した版…は expired のまま載る」（表 §1.4 の 2）と改訂の「置き換わっていない」の外 / 訂正（ReportDateTime と Control/DateTime の両方が同じ、InfoType 訂正） | 5 場合すべて | 載らない | AC04 (4) の (a) の改訂（版の比べが same〔version.ts:36〕で、門に印を付けるだけで採用しない、:229 の held） / 訂正（Control/DateTime だけ 1 秒新しい） | 走らせていない（ヘルツの r2 のレビューが実走） | 載る（retentionEnded） | AC04 (4) の今の原文（newer で採用され source が変わる、新しい報の行と同じ） / 取消（同じ報時刻、InfoType 取消） | 5 場合すべて | 載る（retentionEnded） | AC04 (4) の今の原文（同じ時刻の取消は採用され source が変わる、作者裁定 2026-10-21 昼〔日時のみ記録、字は統合担当の要約〕の :226） / 両方 null（source が null の訓練の記録の lastKnown を外す） | 5 場合すべて | 載る（retentionEnded） | 本契約の決め（source が無いので 1 行の中身で比べる、Q-RL2-SOURCES (7)）",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:196 «7c92de68eee1508a»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:210 «a1f6bd1d44c60ccc»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:229 «0c4bf4cc6f7ce2d9»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:254 «24a2ad28a09f3738»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:128 «e0a4a54ab3ca5140»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:280 «fb853f496e34fbb6»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:281 «2dc94d11f89f2bf8»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:413 «986ad988d37a6500»"
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts"
         ]
       }
     ],

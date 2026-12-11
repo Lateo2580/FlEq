@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "5ea379847e986616bf1aca3fa1dbe4157d86af01",
-    "sha256": "27eed2d38d6fd37344816bc388bdffff6594539bf30ee8e84e9b3ec717eb5634",
+    "sha256": "d4250ff584a1974e9fbefc31d1b885ae027ef9ae1bb176a9589f0302388e21e0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-ERC-D-RULING",
@@ -173,25 +171,18 @@
         "id": "P3-ERC-AC01",
         "requirement": "製品の判定（P3-ERC-D-RULING=A・D-SCOPE=A・D-MISSING=B）: (1) 記録しか無いとき（その EventID・family の gate が無く、印の family の記録がある）に stepVersion が held を返した報のうち、受けた報の InfoType が訂正のものは採らない。記録が取消か・時刻が読めるか（version.missing）を問わない（D-MISSING=B）。結果は decision unchanged/stale、intents 0、outcomes 0、state は受ける前と同じ参照（current・gates・notices・persistence を変えない）。診断は gate のあるときの held と同じ（時刻の読める報は無し、時刻の読めない報は WARN requiredStructureMissing） (2) それ以外の held は今どおり: 同じ版の発表・続報は adopt で current を作り直す（horizon を通る時だけ、P4-EEW-DISPLAY-001 の表 §9.1 (j)）。同じ版の最終報は adopt するが current を作らず（P4-EEW-D-REFINAL=B）、残る別の family の current は同じ表 §9.1 (l)、取消済みの取消の時刻の読める再送は older (3) 場所は :484〜:485 の 1 か所で、:482〜:483 のコメントを新しい規則の字に直す（行の中）。stepVersion（version.ts）と gate のあるときの判定（:473〜:481）は変えない (4) 効く範囲: 起動し直した後だけでなく、gate を退去・期限（24 時間、GATE_MS）で失い印の記録が残る間も同じ。ただし退去の後で音が変わるのは training・test の gate（容量で年齢によらず退去する）だけ。normal の gate は報時刻から 10 分を過ぎてから退去し（P3-EVICT-AC01 (2)）、期限は 24 時間なので、その後に届く同じ版の訂正は今も horizon の外で鳴らない (5) 変わらないもの: Control/DateTime か Serial が後の訂正は newer で採り、通知の判定は今どおり（[訂正] が鳴る）。記録が取消のときの同じ Control/DateTime の訂正は今も older（version.ts:97 の取消の優先）。取消の通知（cancelOnly・遅い取消）と horizon の規則は変えない",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:472 «3cac36d39a510ca7»",
-          "reconstruction/src/domains/eew/eew.ts:473 «9db3aa10ed859c05»",
-          "reconstruction/src/domains/eew/eew.ts:484 «be0c683737b37fb9»",
-          "reconstruction/src/domains/eew/eew.ts:495 «60c99fd18b9fdf9b»",
-          "reconstruction/src/contracts-revision/version.ts:97 «9579e846974b66ff»",
-          "reconstruction/src/contracts-revision/version.ts:102 «286ade55e599c93b»",
-          "reconstruction/contracts/p3-notice-ledger.json:468 «d214fc015a744a1f»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/contracts/p3-notice-ledger.json"
         ]
       },
       {
         "id": "P3-ERC-AC02",
         "requirement": "場面と受入（fixture は 2024-04-17 の豊後水道の VXSE45、EventID 20240417231454）: (1) 23:14:57 の第 1 報 77_01_01 を受けて通知（2 本）、23:14:59 の第 3 報 77_01_03（予報の続報）を受けて intent 0（印の VXSE45 の記録の kinds []）。保存→復元（起動し直し）の後に、77_01_03 の InfoType だけを訂正にした報（同じ Control/DateTime・Serial）を報時刻から 10 分の内に受けると、今は changed/semantic・current を作り直し・desktop と sound の「[訂正] 緊急地震速報（予報）」2 本。直した後は unchanged/stale・intents []・current []・state は同じ参照 (2) 起動し直さない場合と比べる欄で一致させる: decision（unchanged/stale）、intents の数（0）、その step で current と印を変えないこと。state 全体は一致しない（起動し直さない場合は current に第 3 報があり、gate に未確認の印が付く） (3) Control/DateTime を 1 秒後にした同じ訂正は、復元の後も今どおり desktop と sound の「[訂正] 緊急地震速報（予報）」2 本 (4) corpus の O01:4・O01:11（合成の同じ版の訂正、起動し直さない列）の期待 unchanged/stale・effective active・notices と intents false は変わらず、C22 の T01・T02 は緑のまま",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:612 «45a0157380980ae5»",
-          "reconstruction/src/domains/eew/eew.ts:614 «cbb4373eadfff199»",
-          "reconstruction/src/domains/eew/eew.ts:676 «a4f91827021c45b4»",
-          "reconstruction/src/units/eew/eew-unit.ts:292 «643fa9ad24425a2b»",
-          "reconstruction/src/units/eew/eew-unit.ts:296 «bc9a6b0d231d49e7»",
-          "reconstruction/contracts/p3-eew-same-correction.json:14 «9496d7d67d0060bd»",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/contracts/p3-eew-same-correction.json",
           "reconstruction/tools/corpus/sequences.json#expected:O01:4",
           "reconstruction/tools/corpus/sequences.json#expected:O01:11"
         ]
@@ -200,25 +191,21 @@
         "id": "P3-ERC-AC03",
         "requirement": "仕様どおりの欠けと、変わる出方（作者に報告する）: (1) 画面: 起動し直した後は current が無い（保存しない）。今はこの訂正で current を作り直して EEW が画面に戻るが、直した後は current [] のまま、その EventID は次の新しい版（Control/DateTime か Serial が後の報）か同じ版の発表の受け直しまで画面に出ない。起動し直さない場合は第 3 報が見えたまま。作者の裁定の「画面も変えない」は受ける前の画面を変えないことで、起動し直して消えた EEW をこの訂正で戻さない (2) 中身の違う訂正でも版が同じなら採らない（作者に見せた困ること）: 記録は版の鍵と kinds だけで中身を持たないので比べられない。起動し直さない場合も中身が違えば held で採らない（同じなら duplicate）ので、鳴る・鳴らないは一致する (3) 診断: 報時刻から 10 分より後に届いた同じ版の訂正は、今は起動し直した後だけ horizon（eew.ts:540）で stale＋eewHorizonStale になる。直した後は版の比べで先に stale になり eewHorizonStale を出さない（起動し直さない場合と同じ）。この診断を見る既存の試験は無い（起草の probe で全 vitest が緑） (4) D-MISSING=B で、時刻の読めない訂正を起動し直した後に採らない（起動し直さない場合も採らない） (5) 非対称: 起動し直した後の時刻の読めない発表・続報は今どおり採られる（current を作り直す。起草の probe で intent 0）。起動し直さなければ held で採らない。予報の続報では鳴らない（probe）。まだ鳴らしていない EventID の警報は、起動し直した後だけ鳴りうる（eew.ts:614、D-SCOPE=A で今のまま） (6) 残存（直さない、D-SCOPE=A）: 通知しなかった続報（77_01_03）と同じ Control/DateTime・Serial で、InfoType 発表のまま中身の違う最終報（NextAdvisory を足した報）を起動し直した後に受けると、採って desktop と sound の「緊急地震速報（予報）」（level normal、本文に「最終報: 」）2 本が鳴る。起動し直さなければ gate の中身の比べで held、鳴らない（起草の probe、B の形の木）。同じ Serial で中身の違う発表は実電文で起きない見込み（読みだけで、実電文で確かめていない）",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:540 «533bdccc801402bd»",
-          "reconstruction/src/domains/eew/eew.ts:267 «1ced5f9ee11c0061»",
-          "reconstruction/src/domains/eew/eew.ts:420 «600b090d43fc380f»"
+          "reconstruction/src/domains/eew/eew.ts"
         ]
       },
       {
         "id": "P3-ERC-AC04",
         "requirement": "試験（実不具合の再発防止、新しい it・helper・fixture を足さない）: P3-NL-T03 の AC04 の it（eew-unit.test.ts:1350）の (2) の step（:1370〜:1373）の直後に、(1)〜(4) を合わせて 11 行まで（コメント 2・式 9）で、(1) 77_01_01 → 77_01_03（既存の変数 vxse45）を受け、intent 0 を確かめる (2) 77_01_03 の InfoType だけを訂正にした報（decodeFixture の書き換え）を、復元しない state と復元した state（既存の restore）の両方に受け、[decision, intents の数, current の数, 受ける前と同じ参照か] が [unchanged, 0, 1, false]・[unchanged, 0, 0, true] (3) Control/DateTime を 1 秒後にした同じ訂正（既存の sentLater）を復元した state に受けると、title が「[訂正] 緊急地震速報（予報）」の 2 本。(4) D-MISSING=B: 77_01_03 の訂正の Control/DateTime を読めない値にした報を、記録が取消でない復元した state と、77_01_03 の後に 77_01_33（取消、Control/DateTime 14:17:00Z・Serial 32）を受けて保存→復元した state の 2 つに受け、どちらも [unchanged, 0, [requiredStructureMissing]]（decision・intents の数・診断の reason）を見る。弾き（起草の写しで確かめた）: 記録が取消でなく時刻の読める訂正だけを採らない A の形では両方が [changed, 2, …]、取消の記録だけを外す誤った形（記録が取消でない訂正だけを held にする）では取消の組が [changed, 2, …] で落ちる。弾き: 直す前の eew.ts では (2) の復元の組が [changed, 2, 1, false] で落ちる（起草の写しで確かめた）。実装担当も直す前の eew.ts に戻した写しで落ちることを確かめて成果物に書く（戻しは残さない）",
         "evidenceRefs": [
-          "reconstruction/test/eew-unit/eew-unit.test.ts:1350 «29b4b88248623243»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:1370 «26b43f56c99d94fc»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:1363 «7aecb1a0fadae87d»"
+          "reconstruction/test/eew-unit/eew-unit.test.ts"
         ]
       },
       {
         "id": "P3-ERC-AC05",
         "requirement": "既存の試験の期待（理由: 記録しか無いときの同じ版の訂正の扱いを変えるため。直す前の報告はこの条文で済ませる）: 0 件の見込み。起草の写しで、直した木の全 reconstruction の vitest が 0 失敗（Q-ERC-PROBE の (4)）。P3-NL-T03 の (1)（通知した報を復元の後に受け直しても鳴らない、発表）、(2)（復元の後の古い版は stale）、C22 の T01（O01:4・O01:11 は起動し直さない列）・T02 は今の期待のまま。期待を変える要が出たら、変える前に試験名・旧・新の値を報告して止める",
         "evidenceRefs": [
-          "reconstruction/test/eew-unit/eew-unit.test.ts:1363 «7aecb1a0fadae87d»",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
           "reconstruction/tools/corpus/sequences.json#expected:O01:11"
         ]
       },
@@ -226,15 +213,14 @@
         "id": "P3-ERC-AC06",
         "requirement": "受信経路の計算量（AGENTS.md の hot path）: 足すのは、記録しか無く held になった受理での InfoType の文字列の比べ 1 回だけ。走査・直列化・Map の作り直しを足さない。採らない報は受ける前と同じ参照の state を返す（P3-LIFE-AC08 (1) の同一参照のまま、保存の世代を進めない）",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:484 «be0c683737b37fb9»",
-          "reconstruction/src/domains/eew/eew.ts:495 «60c99fd18b9fdf9b»"
+          "reconstruction/src/domains/eew/eew.ts"
         ]
       },
       {
         "id": "P3-ERC-AC07",
         "requirement": "原文の改訂と «»・digest の取り直し（統合担当が配送の commit で当てる。どれも行の中の書き換えで、行を足さない）: (1) p3-notice-ledger.json:468（P3-NL-AC04）の (3) の「same の版は種類の照合〔AC01 の (2)〕で鳴らない」を「same の版は、その版・種類が記録済みなら照合〔AC01 の (2)〕で抑止し、それ以外は既存の通知規則に従う」に替え（未通知の版は kinds が [] で照合が効かない、AC03 (6)）、その文の後に「ただし記録と比べて held になった訂正（same の訂正と時刻の読めない訂正。記録が取消かを問わない）は、gate があるとき（held）と同じく unchanged/stale で採らず、current も印も変えない（P3-EEW-RESTART-CORRECTION-001、作者裁定 2026-11-15 X、P3-ERC-D-MISSING=B）。」を足す。:468 を引く «» は 0 件（地の文の p3-eew-drop43.json:307 は (4) を指し、字は変えない） (2) eew-unit.test.ts に 11 行足すので、p3-eew-gate-evict.json:276 の «eew-unit.test.ts:1477» を中身で引き直す（:1488 の見込み。anchor «2b057236a59006f4» は同じ）。p3-eew-gate-evict.json:276 を引く «» は 0 件（起草の grep）なので連鎖しない。:1373 より前を引く «»（:60〜:1318）はずれない (3) 本契約の evidenceRefs のうち p3-notice-ledger.json:468 の anchor を改訂の後の行で取り直す。eew.ts は :484・:495 などの変えない行だけを引いているので付け直さない（:485 を引く «» は 0 件） (4) 順: (1) で p3-notice-ledger.json を改める → (2) で p3-eew-gate-evict.json を改める → (7) で p3-final-gate.json を改める → 本契約の (3) を当てる → 4 本の meta.sha256 を hashConvention で取り直す。4 本の meta の行を引く «» は 0 件（起草の grep）。manifest・sequences は変えないので全契約の meta.manifestSha256・sequencesSha256 は変えない (5) バックログ（repo 外）の U-E の項を配送の commit で完了に (6) check-contract が PASS（WARN は baseOid=unassigned の契約だけ） (7) p3-final-gate.json:272（orphan の O01:4・O01:11 の行）の「通知しないのは gate〔受けてから 10 分〕が生きている間で、再起動の後は別の扱い〔バックログ 2026-11-13〕」を「通知しないのは gate〔受けてから 24 時間、GATE_MS〕が生きている間で、再起動の後も P3-EEW-RESTART-CORRECTION-001 で同じく通知しない」に替える。:272 を引く «» は 0 件（地の文で p3-eew-same-correction.json:371 が触れるだけ）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-notice-ledger.json:468 «d214fc015a744a1f»"
+          "reconstruction/contracts/p3-notice-ledger.json"
         ]
       }
     ],

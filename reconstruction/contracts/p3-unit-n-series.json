@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "3ce8e276a850cbc159afbc681ee1e57864d5e5ae3d91189330dd2fd43914c05c",
+    "sha256": "16ee77bda61c4f884fc740fb6b47587911d6dcf19e76cf38e6380ecff39f8868",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-NS-D-STEPDOWN-NOTICE",
@@ -320,77 +318,59 @@
         "id": "P3-NS-AC01",
         "requirement": "情報系列の全文の保存と復元（H30、設計メモ §4.6 の A）: (1) 情報 subject の記録を保存する（persistedFields の 2 行目）。payload の鍵は information。証拠だけの変種（effective \"evidence\"、NankaiEvidence、evidenceRecord・evidenceOf と cache）と、それを読む分岐（judge の証拠の比べ、unknownInfo、versionOf の証拠の側）を消す（P3-AUTH-AC01 の (1)(2) を置き換える） (2) decode は記録を項目ごとに確かめて組み立てる（AGENTS.md の読み戻し。全体を as で言い換えない）: subject の形と family・EventID・operation の一致、source の subject が記録の subject、retainUntil＝source の ReportDateTime＋記憶の長さ（AC04）、active は validUntil＝＋7 日と I-U-N.bounds の文字列の上限、active 以外は事実の欄を持たない、unconfirmed は同じ subject・operation の ReportRef（AC02）、notice は readNoticeMark。64 件以下で subject の重複なし。外れれば invalid（unavailable） (3) 復元: 情報系列は保存したとおりに戻り、view の一覧（active の見出し）が再起動の前と同じになる。復元の表示の変化と recoveryApplied の coverage に active の情報 subject も載せる（今は現況だけ、nankai-unit.ts:583）。復元で intent を作らない（Q-NOTICE.restart のまま）。復元の後に同じ報を受け直すと、情報 subject の版で duplicate・stale になり鳴らない。現況を採る報は、現況と情報の見える形の差のどちらかで通知する（統合担当の決定 2026-10-25）。通知済みの報の版だけの更新で現況が替わる（例: 130 の期限切れの後に 111 の版だけの更新で調査中になる）ときも鳴る（Q-C8-IMPL-AMEND の (3)(4) と P3-AUTH-AC01 の (4) はこの形で読む） (4) 保存世代: 情報系列の変化（採用・印・期限・退去）は全部保存世代を進める（I-U-N.persisted の「情報系列だけの変化では進めない」と collect の base の比べ〔nankai-unit.ts:504 の sameItems〕を消す） 【気象庁の資料との照合（2026-10-25、Q-NS-JMA）】同じ報・古い報の判定（duplicate・stale）は Control/DateTime で比べ、資料も最新の情報を Serial でなく Control/DateTime で探すとする（manual/地震火山関連_解説資料.txt:272〜:273）。続報が同じ subject に入るのは、定例以外の解説情報の続報が第 1 号と同じ EventID を使うため（manual/地震火山関連_解説資料.txt:2128〜:2130、jma-2026-head-control-list.txt:144）。臨時情報と定例の解説情報は報ごとに別の EventID（manual/地震火山関連_解説資料.txt:2128、jma-2026-head-control-list.txt:147・:200）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3057 «55aa0de65c266c33»",
-          "docs/specs/reconstruction-p0-contracts.md:512 «956efb4bb14e96b6»",
-          "reconstruction/contracts/p3-persist-premises.md:20 «26bffafeb63439f5»",
-          "reconstruction/contracts/p3-persist-premises.md:286 «9c966db4adfba699»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:836 «205d312f200f0668»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:854 «2f8337cdc2b62e0e»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:659 «1392939e8bd74b6b»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:578 «ac7f4de8f69144ce»",
-          "reconstruction/contracts/p3-nankai-unit.types.ts:127 «4b38f3253575a628»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/contracts/p3-nankai-unit.types.ts"
         ]
       },
       {
         "id": "P3-NS-AC02",
         "requirement": "情報系列の未確認の印の保存（計画 :554、K7 の Q-VM-IMPL-2A の読み替え (i) を閉じる）: (1) 情報 subject の unconfirmed（P3-VM-AC04）を保存して復元する。holdState は情報の印でも保存世代を進める（nankai-unit.ts:317 の注記と、保存世代を進めるかの :326 の分岐を直す。types.ts:75 の注記も直す） (2) 印の付け外しは K7 の規則（version.ts の stepVersion・nextMark）のまま。expired の記憶に移るときに印を外す（現況の expired と同じ。Q-VM-IMPL-2A の (ii)「期限で消えた記録は印を持たない」）。取消の記録に付いた時刻の無い報の印は、現況と同じく保存する (3) 再起動の後も、印の付いた系列は先着の版を確定した版として出さない（未確認のまま） 【気象庁の資料との照合（2026-10-25、Q-NS-JMA）】版は Control/DateTime（発信時刻、秒値まで有効、manual/地震火山関連_解説資料.txt:118〜:120・:272〜:273）。同じ Control/DateTime で中身の違う報の扱い（未確認の印）は資料に記述なし（K7 の規則）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:554 «7e54c379d775076a»",
-          "reconstruction/contracts/p3-nankai-unit.types.ts:81 «e8af4d6c8a628121»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:335 «5ad7ef7dede7b744»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:343 «bcfc62dc9ad5a6c7»",
-          "reconstruction/contracts/p3-version-material.json:161 «def73f023ec5720e»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-nankai-unit.types.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/contracts/p3-version-material.json"
         ]
       },
       {
         "id": "P3-NS-AC03",
         "requirement": "巨大地震警戒の二段（作者裁定 2026-10-21 朝の判断 1、設計メモ :500、H23）: (1) status が megaquakeWarning になる現況の採用（code 120 の発表と 120 への訂正）では、現況に warningUntil＝source の ReportDateTime＋7×86,400,000 ms を持たせ、validUntil を＋14×86,400,000 ms にする。ほかの現況（130・111〜113・VYSE60）は validUntil＝＋7 日で warningUntil を持たない。120 の現況を別の報の 130 が置き換えるときも、その 130 の報から 7 日で、二段を引き継がない（統合担当の決定 D4。残存リスク (3)）。retainUntil は今どおり＋30 日 (2) warningUntil の到来（期限の入力・受信の前の回収・復元の回収のどれでも）で status を megaquakeAdvisory に替え、effective は active のまま。title・headline・infoSerial・truncated・source・未確認の印・通知の印・warningUntil は変えない（warningUntil は移った時刻として残す）。validUntil の到来で今どおり expired（事実を捨てる。通知の印は残す、AC04 の (7)）。期限は元報の時刻から数え、再起動・再受信で延ばさない (3) 移り変わりは表示の変化と deadlineApplied の outcome（changedFields [\"status\"]）を出し、保存世代を進める。通知は作らない（P3-NS-D-STEPDOWN-NOTICE=A、作者裁定 2026-10-22。期限の入力・受信の前の回収・復元の回収・K10 が保留した期限の後の適用のどの経路で移っても、validUntil の expired でも intent 0） (4) 移った後の現況は、報で作られた megaquakeAdvisory と同じに扱う: 調査中（111〜113）は置き換えない（I-U-N.currentSemantics の (2)）、190 は効かない（(3)）、取消・訂正・新しい 120・130 は今どおり置き換える。訂正でない同じ報（EventID・family・warningUntil が同じ）の版の更新は、手元の現況がすでに巨大地震注意なら候補も注意として採る（awaiting でも警戒へ戻さない。新しく移すのは awaiting 以外だけ）。訂正は引き継がず、awaiting では警戒・critical で採る。手元の注意に保留の印があっても引き継ぎ、採った記録は保留の印を持たない（P3-UNIT-N-NOTICE-001 の P3-NN-AC02、作者裁定 2026-10-25） (5) 期限の評価（ヘルツ r0 の H1）: nextDeadline の候補に warningUntil を入れるのは status が megaquakeWarning の間だけ（currentDeadline、nankai-unit.ts:90。移った後は validUntil と retainUntil だけ）。collect は 1 件ごとに retainUntil → validUntil → まだ当てていない warningUntil の順で見る（retainUntil を過ぎていれば除き、validUntil を過ぎていれば直接 expired、どちらでもなく warningUntil を過ぎていれば移る）。14 日を過ぎてからの復元は移らずに直接 expired。移った後の同じ時刻の再評価は同じ state 参照と空の結果（collect の早い return も同じ期限の式で決まる） (6) decode: status が megaquakeWarning の現況は warningUntil を必ず持ち（＝ReportDateTime＋7 日）、megaquakeAdvisory の現況は持ってよく（あれば同じ式）、ほかの status・VYSE60・active 以外は持たない。warningUntil のある現況の validUntil は＋14 日、無い現況は＋7 日（等式のまま）。復元の時点で warningUntil を過ぎていれば復元の回収で移す (7) 時間で導いた状態を報の中身の差にしない（ヘルツ r0 の H2）: 同じ版（同じ Control/DateTime）の中身の比べ（judge の sameContent、nankai-unit.ts:306）では、warningUntil を持つ現況の status を megaquakeWarning と読み、validUntil・warningUntil（版から導く値）は比べない。7 日目に移った現況へ同じ 120 が再送されても duplicate で、未確認の印を足さず通知もしない。情報の記憶が退去で消えた後と、移った状態を復元した後も同じ (8) 到着の時点で warningUntil を過ぎ validUntil の前に初めて採った 120 は、同じ reduce で巨大地震注意へ移し、1 回鳴らす。level は warning（130 の段）、題と本文は報のまま（残存リスク (15)）。awaiting では移さず critical。(3) の intent 0 は、時間による移りそのものに限る（作者裁定 2026-10-25）。版の更新の段も採った現況の今見える status で決める（P3-UNIT-N-NOTICE-001 の P3-NN-AC01） 【気象庁の資料との照合（2026-10-25、Q-NS-JMA）】code 120 は巨大地震警戒、130 は巨大地震注意、111〜113 は調査中、190 は調査終了（code/地震火山関連コード表.txt:8214〜:8219）。二段の期間は資料に記述なし（P3-NS-SEM-01・SEM-02）。120 への訂正: InfoType の一般の規則（訂正は「独立した情報単位」の直前の Control/DateTime の最も新しい電文を訂正する、manual/地震火山関連_解説資料.txt:257〜:258）はあるが、運用整理表は VYSE50 の InfoType を「発表/取消」とし訂正を挙げない（jma-2026-head-control-list.txt:142）。訂正の扱いの根拠は P3-UNIT-N-001 の Q-ENUM.revisionOrder と合成の fixture（synthetic_VYSE51_correction）で、実配信の南海トラフの訂正の報は corpus に無い。臨時情報の Head/Title は種別名を付ける（例「南海トラフ地震臨時情報（巨大地震警戒）」、manual/地震火山関連_解説資料.txt:166〜:168）ので、移った後も題は巨大地震警戒のまま（残存リスク (15)）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:539 «ddb6646b2a21634d»",
-          "reconstruction/contracts/p3-persist-premises.md:500 «575400be18e2ddb5»",
-          "reconstruction/contracts/p3-nankai-unit.json:39 «8afa7b92bd4f4069»",
-          "reconstruction/contracts/p3-nankai-unit.json:38 «708092eea9459375»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:37 «116b8e147187924a»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:83 «89415dcad87ba7fe»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:324 «24e6a28be452f8f5»",
-          "src/engine/display/standby-state-store.ts:2403 «688a975560aa9fe3»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-nankai-unit.json",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "src/engine/display/standby-state-store.ts"
         ]
       },
       {
         "id": "P3-NS-AC04",
         "requirement": "情報の期限の形（H23、設計メモ :226・:227）: (1) active の情報 subject は validUntil（＝ReportDateTime＋7 日。120 の報の情報も同じ、統合担当の決定 D4。残存リスク (6)）の到来で expired の記憶になる: 本文・見出しの事実と未確認の印を捨て、subject・family・eventId・operation・source（最終更新の報。その ReportDateTime が最終更新の時刻）・通知の印・retainUntil を残す。view・一覧に載らない。deadlineApplied の outcome に transition expired と source を載せる（現況の expired と同じ形）。通知しない (2) 記録は retainUntil の到来で除く。長さは ReportDateTime＋30 日（P3-NS-D-INFO-MEMORY=A、作者裁定 2026-10-22）。cancelled の記録も同じ式（取消の報の ReportDateTime から） (3) 到着の時点で表示の期限を過ぎた報: 記録のある subject では採って同じ reduce で記憶にし（通知しない。今の due の規則〔nankai-unit.ts:379〕を表示の期限で読む）、記録の無い subject には入れない（P3-FINAL-AC01 を改める、AC12 の (11)）。通知は、手元と候補を今の時刻で期限を当てた後の見える形（shownAt）にそろえて比べ、現況か情報のどちらかに差があれば作る。shownAt では、validUntil を過ぎた記録と保留の記録は見えず、awaiting 以外では warningUntil を過ぎた巨大地震警戒を巨大地震注意と読む。到着の時点で表示の期限を過ぎた報は見える形を持たないので鳴らない。記録の無い情報 subject へ入れないかは、情報の validUntil（＋7 日）で決める（統合担当の決定 2026-10-25、Q-NS-IMPL-1） (4) 記憶の同じ版の受け直しは事実を比べずに duplicate（今の expired の規則）、記憶より古い報は stale、新しい版は採用して、表示の期限の内なら active に戻し通知の規則どおり (5) 記憶の系列の取消は採って cancelled にし、印の証拠が possible か unknown なら通知する（H19、P3-NL-AC09 のまま） (6) H23 の「全分野で同じ形」: U-N の形は「effective expired・source（最終更新）・通知の印を持つ記憶の記録」で、現況の expired と同じ。K10 が他の分野で別の欄に決めたら、U-N を揃える改訂は K10 が出す（AC10） (7) 統合担当の決定 D1: 期限切れの現況（expired）も通知の印を持ち続ける（今の collect が expired の現況を作るときに印を落とす所、nankai-unit.ts:490 を直す）。通知した現況が期限切れの後に取り消されたら、印の証拠で取消を通知する（H19、保存と復元を挟んでも同じ）。取消は、取り消す記録が今の時刻の見える形を持つか、系列の印に通知の証拠があるときに鳴らす。表示の期限の後は印で決まり、受信の前の回収の有無で結果が変わらない（D1・H19）。情報だけの取消も同じ式（P3-NL-AC09 もこの式で読む） (8) 期限の評価: 情報 subject の期限は 1 つの式で引く（active は validUntil と retainUntil の早い方、ほかは retainUntil。現況の currentDeadline と同じ形）。minOf の cache（nankai-unit.ts:84〜:89）は配列だけを鍵にするので、同じ情報の配列に validUntil と retainUntil の 2 つの式で cache を引かない（AC03 の (5) と同じく、deadlineAt と collect の早い return が同じ式で決まる） 【気象庁の資料との照合（2026-10-25、Q-NS-JMA）】VYSE50〜52・60 は失効時刻（ValidDateTime）を持たない（manual/地震火山関連_解説資料.txt:227〜:228、jma-2026-head-control-list.txt:142・:145・:156）ので、表示の期限と記憶の長さは資料に記述なし（H23 の「無い種類だけこちらで決める」）。取消は「独立した情報単位」全体を取り消す（manual/地震火山関連_解説資料.txt:2050〜:2052）。取消の報は EarthquakeInfo と NextAdvisory を持たない（manual/地震火山関連_解説資料.txt:6210・:6244）ので、取消の記録は事実を持たない。取消の Serial は直前の最新の情報番号で、番号は更新しない（manual/地震火山関連_解説資料.txt:2080・:265）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3050 «d0abeaaf28be0863»",
-          "reconstruction/contracts/p3-persist-premises.md:226 «147b7db281483a3d»",
-          "reconstruction/contracts/p3-persist-premises.md:227 «7bf68e7cd8de0a64»",
-          "reconstruction/contracts/p3-persist-premises.md:378 «d165f36293334e13»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:185 «4e8d9e62184c457e»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:391 «142772b524901ca8»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:544 «7785d8899b0a03c9»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:560 «b59df8637fa9224e»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:90 «cc6b3482d3d53e09»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/src/units/nankai/nankai-unit.ts"
         ]
       },
       {
         "id": "P3-NS-AC05",
         "requirement": "H12 の音（spec:3039）: 段階の表（CODE_LEVEL、nankai-unit.ts:210・:211）の 111・112・113 を normal にする。120 の critical（現況を採る報は、採った現況が今見える形で巨大地震注意なら warning。到着の時点で warningUntil を過ぎた 120 と、移った段を引き継いだ版の更新の両方、作者裁定 2026-10-25、AC03 の (8)、P3-UNIT-N-NOTICE-001）、130 の warning は今どおり（H12 の「のまま」）。210・219 の warning、190・200 の info、InfoSerial の無い報（VYSE60 を含む）と表に無い code の warning、取消の cancel は変えない。訂正も同じ表。training/test は今どおり desktop だけ、A7 の群は今どおり other。鳴り方: 調査中（74_01_01〜03）は地震・EEW の normal（単音 C5、sound-design-system.md の分野別根音表） 【気象庁の資料との照合（2026-10-25、Q-NS-JMA）】code の意味は地震関連情報番号のコード表（code/地震火山関連コード表.txt:8214〜:8216 の 111〜113 調査中、:8217 の 120 巨大地震警戒、:8218 の 130 巨大地震注意、:8219 の 190 調査終了、:8220 の 200 定例解説、:8221・:8222 の 210・219 臨時解説〔次回も臨時解説／次回は定例解説〕）。InfoSerial は 0 回か 1 回（manual/地震火山関連_解説資料.txt:6218）、VYSE60 の EarthquakeInfo は InfoSerial を持たない（manual/地震火山関連_解説資料.txt:6264〜:6275）。どの code を何の音で鳴らすかは資料に記述なし（H12）。「訂正も同じ表」の訂正は、運用整理表が VYSE50・51・52・60 の InfoType を「発表/取消」とする（jma-2026-head-control-list.txt:142・:145・:156）ので、実配信に無い場合への備え",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3039 «633872662ef67f1c»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:229 «db5bb22b2a8a98b0»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:230 «5c4f563ed09e7b2d»",
-          "reconstruction/contracts/p3-nankai-unit.json:34 «abbc9dc2154f72c1»",
-          "docs/specs/sound-design-system.md:46 «cbd92a61248d4886»",
-          "src/engine/presentation/level-helpers.ts:311 «353366078841131c»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/contracts/p3-nankai-unit.json",
+          "docs/specs/sound-design-system.md",
+          "src/engine/presentation/level-helpers.ts"
         ]
       },
       {
         "id": "P3-NS-AC06",
         "requirement": "器・上界・受信の費用（設計メモ §4.6、AGENTS.md）: (1) U-N の 1 世代の上限（GENERATION_LIMIT と maxEnvelopeBytes）を 2,621,440 byte にする（P3-NS-RES-01）。件数（現況 6・情報 64・pending 128 件・131,072 byte）と文字列の上限（I-U-N.bounds）は変えない (2) 解析の上界（Q-NS-BYTES の式、6 byte の文字と ReportDateTime の予約を含む 2,334,223）が上限の内側であることを式で示し、試験は合法な大きな状態の保存→復元で確かめる（P3-NS-T04、P3-CODEC-T02 を置き換える）。解析の上界が上限を越えたら実装を止めて報告する (3) decode は今どおり、世代の byte を記録ごとの encode byte の加算で数えて上限と比べる (4) 受信 1 回の費用は P3-NS-RES-02（Q-NS-COST）。受信の経路で state 全体・情報 64 件の全体を直列化せず、全件×全件の走査をしない (5) 情報 64 件の 65 件目の退去の順（P3-C8-CAPACITY=A を改める。上ほど先に失う）: (i) retainUntil を過ぎた記録 (ii) training/test の記録（古い順） (iii) normal の expired の記憶（古い順） (iv) normal の記録の最古（統合担当の決定 D2、K11 の順と揃える）。最後まで残るのは normal の active の情報の新しいもの。受ける報が training/test なら normal の記録（記憶を含む）を候補にせず、training/test の記録だけから (i)(ii) の順で選び、候補が無ければ受けた記録を残さない（P3-OPCAP-N-AC01・AC02 のまま）。退去は nankaiCapacityEvicted と H39 の数え方（P3-NL-AC14）のまま。現況 6 件は退去しない。pending は今の A7 の順。世代の byte は静的上界が上限の内なので受信では断らない（今の器は U-N 3,139,385 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:286 «9c966db4adfba699»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:33 «5799687c870a8850»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:213 «a8bc17e7f3c9d6f1»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:845 «0d07236ac5c3c06f»",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
           "AGENTS.md"
         ]
       },
@@ -398,23 +378,19 @@
         "id": "P3-NS-AC07",
         "requirement": "§13 の B（H51、設計メモ :512・:516）: (1) Serial（nankai.ts:103）: 形の外（空でも 1〜10 桁の正整数でもない）の Serial は報を断らず、ReportRef の serialRaw を空にして受け、WARN 診断 identityInvalid（component nankai・inputId・unit U-N）を添える。U-N の新旧は Control/DateTime だけで比べ（P3-VM-D-TABLE=A）、通知の印の版の鍵にも Serial は入らない（versionKey は EEW だけ Serial を足す）ので、比べ方と照合は変わらない。EventID の欠け・形の外は今どおり断る（A） (2) InfoSerial/Name（nankai.ts:136）: Name が 2 個以上か子要素を持つときは報を断らず、infoSerial.name を null にして受け、WARN 診断 requiredStructureInvalid を添える。EarthquakeInfo・InfoSerial・Code の 2 個以上と子要素は今どおり断る（現況と音の段階を決める値で、推測で選ばない。C、K14 の H43 のカード） (3) 読めなかった所の印と原文の欠片は K14（設計メモ :479）。本契約は欄を足さない (4) 受けた報は通知の規則どおりに鳴る 【気象庁の資料との照合（2026-10-25、Q-NS-JMA）】Serial は臨時情報と定例の解説情報で常に空、定例以外の解説情報で 1〜99999999（manual/地震火山関連_解説資料.txt:2145〜:2146・:2150）、定例の後は第 1 号に戻る（manual/地震火山関連_解説資料.txt:2156〜:2160）。最新の情報は Serial でなく Control/DateTime で探す（manual/地震火山関連_解説資料.txt:272〜:273）ので、Serial を空にして受けても新旧の比べは資料どおり。受ける Serial の形（1〜10 桁）と EventID の形（nankai.ts の validEventId、印字可能な ASCII の 64 文字以下）は資料の形（Serial は 8 桁まで、EventID は 14 桁の数字で必ず 1 回、manual/地震火山関連_解説資料.txt:2118・:2126）より広い。InfoSerial は 0 回か 1 回、Name と Code は各 1 回（manual/地震火山関連_解説資料.txt:6218・:6225・:6229）なので、Name の 2 個以上と子要素は資料の形の外",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:512 «2a281d50f6687a95»",
-          "reconstruction/contracts/p3-persist-premises.md:516 «eeb3c59348dfc086»",
-          "reconstruction/src/domains/nankai/nankai.ts:88 «4287166c96973b73»",
-          "reconstruction/src/domains/nankai/nankai.ts:129 «e01c6f0aaa394b07»",
-          "reconstruction/src/domains/nankai/nankai.ts:74 «467930b3b93c4608»",
-          "reconstruction/contracts/p3-persist-premises.md:479 «57059635896231e1»",
-          "src/dmdata/telegram-parser.ts:1193 «22f5ba43f575b794»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/src/domains/nankai/nankai.ts",
+          "src/dmdata/telegram-parser.ts"
         ]
       },
       {
         "id": "P3-NS-AC08",
         "requirement": "版と保存→復元と corpus（作者裁定「P5 の前は初期化してよい」、P3-VM-AC05、統合担当の決定 D3）: (1) schemaVersion を p3-nankai-unit-v6 にし、discardableSchemaVersions に v5 を足す（v1〜v5）。旧い形を読む移行は作らない。版の文字列は types.ts・nankai-unit.ts・owner-runtime.ts の初期の state の表（:80）・試験（nankai-fixture.ts:16・nankai-unit.test.ts:556・shared-runtime.test.ts:76）を同じ行の中で替える (2) 新しい形の保存→復元の試験（P3-NS-T01）と、v5 の保存物が捨ててよい版になること（P3-NS-T04）を残す（P3-X-C4） (3) sequences.json の 9 step の期待を実装の patch で直す（step の数と位置は変えない。replay の試験が effective の欄を読むので、直さないとゲートが赤になる）: O01:69 の checks の level を normal（H12）に、O01:70 の「validUntil=16:28+7日」を warningUntil（＋7 日）と validUntil（＋14 日）に、O07:37・:42 の「情報系列は保存しない」、O07:38 の「情報系列は空から始まる」、O07:39 の「情報系列は復元で空なので」を全文の保存と復元に、O07:41 の validUntil を warningUntil と validUntil に、O07:43 の「validUntilの1 ms前」を warningUntil の 1 ms 前に、O07:44 の effective を active にし checks を「status は megaquakeAdvisory、通知なし（P3-NS-D-STEPDOWN-NOTICE=A）。巨大地震注意へ移る」に。sequences.json の meta.sha256 が変わり、全契約の sequencesSha256 と sha256 が check-contract で FAIL になるのは想定内で、配送の commit で統合担当が付け直す (4) 既存の試験の nankai-unit.test.ts:64・:65 の Serial「0」と 11 桁の行は、P3-NS-AC07 で受ける報になる（期待を accepted と WARN identityInvalid に替える。Q-NS-EXISTING-TESTS (k)）",
         "evidenceRefs": [
-          "reconstruction/src/units/nankai/nankai-unit.ts:852 «155c2bd277dffff5»",
-          "reconstruction/src/runtime/owner-runtime.ts:86 «d4297adad6a36760»",
-          "reconstruction/contracts/p3-order-plan.md:503 «4226852a4ae2323b»",
-          "reconstruction/test/nankai-unit/nankai-unit.test.ts:60 «5a3c26137e8681e0»",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/test/nankai-unit/nankai-unit.test.ts",
           "reconstruction/tools/corpus/sequences.json#expected:O07:44",
           "reconstruction/tools/corpus/sequences.json#expected:O01:70"
         ]
@@ -423,29 +399,26 @@
         "id": "P3-NS-AC09",
         "requirement": "urgent の干渉の報告（P3-C8-AC11・P3-C8-INTERFERENCE の形、P3-C8-PLACE=A）: 合法な大きな状態（P3-NS-T04 の状態。解析の上界ではない）の U-N の encode の所要と、その最中に投入した EEW の投入→T0・T0→T2 の待ちを Mac で報告する（試行数・最大・中央値）。最大が約 40 ms を越えたら配送の前に作者へ報告し、P3-C8-PLACE と器（P3-NS-RES-01）を見直す。U-Q の合法最大の encode の最中の値（C7 の AC12）と並べて書く。Pi での保存 1 回の時間と EEW の待ちは段 4（作者の方向 2026-10-21）。配送の時点では測定が成り立たなかった（FLEQ_C8_AC11=1 の host 試験が maxNankaiEncode で 0/20 overlapped。K13 の前の 625c4f7b でも同じで、測り方の側の不整合）。測り方の直しは Q-NS-AC09。【P3-UNIT-N-MEASURE-001 で閉じた（2026-10-26、Q-NM-IMPL）】原因: 試験は work の返信の後に EEW を投入していたが、setup の後の VYSE60 の続報は U-N の世代を上げず、U-N の書込み権は配送の完了ごとに約 2 秒おきに出るので、EEW の投入は U-N の書込み権の約 1.9 秒前に済んでいた（同契約の Q-NM-SOURCE）。直した測り方（権の送出の瞬間に投入）で Mac 5 回: 区間 (2) は 20/20 overlapped、実際に encode の後ろで待った件数 18〜20/20、EEW の待ち（waitBehindEncodeMs）は max 0.31〜0.38 ms、上限は busyMs の max 1.42〜1.60 ms（encodeMs の max 1.39〜1.57 ms）で約 40 ms より十分小さい。「P3-NS-T04 の状態」の encode は、host 試験が組む状態（約 1.14 MB、解析の上界 2,334,223 byte の約半分）の値と P3-NS-T04 の値を並べて書く形で代えた。区間 (3) の止まりと「VYSE60 の続報が U-N の世代を上げない」はやりたいことリストへ送った【P3-UNIT-N-MEASURE-002（2026-10-26、Q-NM2-IMPL）: 続報が U-N の世代を上げなかった原因は、Control/DateTime が同じで held（nankaiRevisionConflict）になること。区間 (1) maxVyse60 の値はこれまで却下の経路の値だった。続報を採る形の値: 区間 (1) の workBusyMs max 0.82〜1.03 ms、区間 (2) の EEW の待ち max 0.92〜1.42 ms・上限 busyMs max 1.05〜1.76 ms】",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-nankai-unit.json:803 «5bb1c394938c459b»",
-          "reconstruction/src/runtime/unit-coverage.ts:16 «d322b87ac6931d20»",
-          "reconstruction/contracts/p3-order-plan.md:547 «6210004ba3292953»"
+          "reconstruction/contracts/p3-nankai-unit.json",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-NS-AC10",
         "requirement": "隣の契約との境目: (1) K10（P3-EXPIRY-FORM-001）: 時計を確かめるまでの保留は K10 が U-N にも入れる（設計メモ §14 の :524、P3-CK-AC08 の (6)。K10 は「unverified の間は表示の期限切れだけで回収しない、verified で回収する」形と読む）。本契約の期限の処理は 2 つに分けて書く: 表示の期限切れ（二段の status の移り、現況と情報の view からの外し）と、事実を捨てる処理（現況の expired で事実を捨てる、情報の expired の記憶への移りで本文と未確認の印を捨てる、retainUntil での除去）。K13 だけのときは両方を同じ評価で行う。K10 が先に合流していれば、事実を捨てる処理を K10 の verified の回収の側に置き、unverified の間は表示の期限切れだけを当てる（本文を残す形は K10 の形を使い、本契約で別の形を足さない）。退去の第 1 段（retainUntil を過ぎた記録、AC06 の (5) の (i)）に入れる時計の根拠も K10 が入れる（設計メモ :221: 根拠の無い時計で期限を過ぎて見えるだけの記録は第 1 段に入れない）。K10 が保留した復元由来の期限を verified の後に当てるときも、移り変わりの通知は作らない（P3-NS-D-STEPDOWN-NOTICE=A で、どの経路の移りでも作らない）。受入例: 復元→awaiting→verified→期限の適用で、移り変わりは当たり intent は 0（K10 が先なら P3-NS-T02 に足し、後なら K10 の受入に申し送る）。両方が nankai-unit.ts を触るので合流は直列（統合担当） (2) K14: 読めない所の印と原文の欄（AC07 の (3)） (3) K8: 印の形・照合・H19・H16 は変えない。記憶の記録と期限切れの現況が印を持ち続けるので、P3-NL-AC02 の (4)「印は系列の記録と同じに生きる」が記録の長さまで延びる (4) C15: 旧築の待機画面の保存（standby-persistence.ts:756、現況だけ）から移す形は C15。旧築は情報系列を保存しないので移す情報は無い (5) 段 4・P4: 一覧・期限切れ・二段の見せ方と snapshot の器は変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:524 «d6034014bda2abef»",
-          "reconstruction/contracts/p3-persist-premises.md:221 «0f800960ce0b4cd0»",
-          "reconstruction/contracts/p3-persist-premises.md:479 «57059635896231e1»",
-          "reconstruction/contracts/p3-notice-ledger.json:443 «33fff820a4d62b0b»",
-          "src/engine/display/standby-persistence.ts:756 «f66b938527ed523c»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "src/engine/display/standby-persistence.ts"
         ]
       },
       {
         "id": "P3-NS-AC11",
         "requirement": "最小実装・最小テスト: (1) 足す仕組みは、現況の warningUntil 1 欄、情報の validUntil 1 欄と expired の変種 1 つ、退去の段 1 つ（normal の expired の記憶）だけ。K10 が先に合流していれば、表示だけの期限切れの形は K10 のものを使う（AC10 の (1)）。消すものは、証拠だけの変種（NankaiEvidence・evidenceRecord・evidenceOf と cache・unknownInfo・judge と versionOf の証拠の分岐）、collect の base の比べ（sameItems）、holdState の「情報の印は保存しない」分岐。ほかの型・層・helper・設定を足さない。足した仕組みごとに無いと何が壊れるかを 1 行 (2) 試験は testMapping の P3-NS-T01〜T07 に限る（既存の試験の期待値の変更は Q-NS-EXISTING-TESTS で変える前に報告）。新しい fixture file を足さない（境界の報は試験の中で作る） (3) reconstruction のゲート一式（tsc 3 本・vitest・shuffle・checker 3 本）を通す",
         "evidenceRefs": [
-          "reconstruction/src/units/nankai/nankai-unit.ts:806 «49b10c23ed75769c»",
-          "reconstruction/contracts/p3-nankai-unit.types.ts:95 «a008293bc331429a»",
-          "reconstruction/contracts/p3-nankai-unit.types.ts:97 «4da2046189ede3f4»",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/contracts/p3-nankai-unit.types.ts",
           "AGENTS.md"
         ]
       },
@@ -453,22 +426,17 @@
         "id": "P3-NS-AC12",
         "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、配送の commit で統合担当が改訂する。行の数を変えない書き方を優先し、書き換えた行を anchor で引く他の契約と sequences.json の参照は同じ commit で付け直す。P3-UNIT-N-001 の行は sequences.json が :12・:39・:48・:57・:66・:84・:111・:154・:165・:176・:187・:192・:202・:227・:244・:251・:252・:255 を、他の契約が :84・:92・:93・:148・:196・:199・:202・:206・:216・:217・:244・:252・:255・:256・:261・:278・:296・:297・:303・:650・:667・:716・:739・:858・:866 を引く）: (1) P3-UNIT-N-001: (a) P3-C8-CURRENT-EXPIRY の ruling（:43）を「作者裁定A（2026-10-09）を作者裁定B（2026-10-21 朝、台帳 97、p3-order-plan.md の判断 1）に選び直した。P3-UNIT-N-SERIES-001 の P3-NS-AC03」に (b) P3-C8-NOTICE-LEVELS の ruling（:34）・Q-NOTICE.level（:192）・P3-C8-LEGACY-DIFF の段階（:210）に「（H12: 111・112・113 は normal、P3-NS-AC05）」を添える (c) Q-NOTICE.generationTable の expiry（:187）に「巨大地震警戒から巨大地震注意への移りでは通知を作らない（P3-NS-D-STEPDOWN-NOTICE=A、P3-NS-AC03 の (3)）」、Q-NOTICE.restart（:202）の「（情報系列は空から始まる）」を「（情報系列は保存したとおりに戻る。情報 subject が無いときだけ復元した現況との差、P3-NS-AC01）」に (d) P3-C8-RETENTION の A（:84）と P3-C8-SEM-03・P3-C8-RET-02 に P3-NS-SEM-03・SEM-04・RET-01 を、P3-C8-SUBJECTS の reason（:53）の「情報系列（復元で空）」に「（P3-NS-AC01 で保存する）」を添える (e) P3-C8-CAPACITY の A（:93）・P3-C8-RES-01・I-U-N.capacityReserve（:261）・capacityMeasurement（:262）・P3-C8-AC04 に P3-NS-RES-01 と AC06 の退去の順を添える (f) I-U-N の currentSemantics の (6)（:251）・informationSemantics（:252）・deadlines（:254）・persisted（:255）・decode（:256）、persistedFields・nonPersistedFields（:666・:670）、P3-C8-AC03（:716）・AC05（:739）、P3-C8-MIGRATION（:278）に P3-NS-AC01〜AC04・AC08 を添える (g) Q-ENUM の identity（:228）の Serial と familyTable の invalid（:234）の Name を P3-NS-AC07 に、revisionOrder（:244）の「情報系列の印は保存しない。情報系列の印の保存はK13」を「情報系列の印も保存する（P3-NS-AC02）」に (h) P3-C8-LEGACY-DIFF の期限（:214）と情報系列（:216）に旧築との差（残存リスク (8)(9)）を添える (i) testMapping の P3-C8-T03（:853）・T04（:861）・T08（:893）の behavior と Q-ENUM.priorityRule（:227）の Serial に P3-NS-AC04・AC06・AC08・AC07 を添える (j) P3-C8-SEM-01（:575〜）と I-U-N.currentSemantics の (1)（:251）の「validUntil=ReportDateTime+7日」に「巨大地震警戒は warningUntil と＋14 日（P3-NS-AC03）」を添える (2) P3-AUTHORITY-EVIDENCE-001: P3-AUTH-D-EVIDENCE の A（:12）の「表示本文全体の永続化は要件にしない」に「（H30 で情報系列を全文で保存する形に替えた、P3-UNIT-N-SERIES-001）」、AC01（:255）に「証拠は P3-NS-AC01 の全文の記録に置き換えた（(1)(2) は読まない。(3) の同じ版の duplicate は記憶の記録で続き、(4) は「無いとき」と読む）」、AC06（:330）・AC07（:349）の (1)(2)(3)・RES-01（:206・:208）・RET-01（:188）・D-N-BUDGET（:21）に P3-NS-RES-01・RET-01 を添える。P3-AUTH-T01・T02 の判定（stale・duplicate・intent 0）は全文の記録でもそのまま通る。T01 の中で証拠だけの記録の形を見る所と、T05 の evidence の鍵の無い payload の拒否は期待値が変わる（Q-NS-EXISTING-TESTS の (g)） (3) P3-VERSION-MATERIAL-001: Q-VM-IMPL-2A（:161）の読み替え (i) の後に「（P3-UNIT-N-SERIES-001 の P3-NS-AC02 で閉じた）」を添える (4) P3-NOTICE-LEDGER-001: P3-NL-AC02 の (2)（:443）の「U-N の情報系列は保存する証拠の記録に持つ（情報の本文は保存しないが、印は保存する）」を「U-N の情報系列は情報 subject の記録に持つ（P3-UNIT-N-SERIES-001 で全文を保存）」に (5) spec（統合担当が main で）: §4.2 の U-N の行（:477）の保存する欄に「情報系列（全文）」、予算を「2.5 MiB（P3-UNIT-N-SERIES-001）」に。§4.3 の :512 の「情報系列N」を「情報系列D」に。§16 の H12（:3039）・H23（:3050）・H30（:3057）の契約の欄に P3-UNIT-N-SERIES-001（AC05・AC03/AC04・AC01）を足す (6) 設計メモ: §0〜§16 の行は書き換えず、新しい節（K13 の配送で変わる読み）に、§4.6（:284〜:286）の上界と予算の値、§3.3 の U-N の形（:227）、§12（:500）の field の名 warningUntil、§13（:512）の B の受け方を足す (7) sequences.json の 9 step は P3-NS-AC08 の (3) で実装が直す（統合担当は sequencesSha256 と全契約の sha256 を配送の commit で付け直す） (8) P3-DISASTER-CAPACITY-001 への申し送り: 道具の BYTE_LIMITS の U-N（294,912、runner.ts:188）は U-Q の不整合と一緒に道具の直しで扱う（本契約では変えない） (9) P3-OPERATION-CAPACITY-N-001: P3-OPCAP-N-AC01（:163）の「K2の証拠だけの記録（effective \"evidence\"）」を「expired の記憶（P3-NS-AC04）」に、「受ける報がnormalのときの順（期限切れ→training/test→normalの最古）」を「（期限切れ→training/test→normal の expired の記憶→normalの最古、P3-NS-AC06 の (5)）」にする (10) P3-CODEC-CLOSURE-001: P3-CODEC-RES-05（:190）と P3-CODEC-T02（:308）の U-N の上界と上限に P3-NS-RES-01 を添える (11) P3-FINAL-ADOPTION-001: K2 の証拠だけの記録の行（:64）に「P3-UNIT-N-SERIES-001 で証拠だけの記録は無くなり、expired の記憶に替わった」を添える。AC01（:241）の U-N の判定「情報subjectのretainUntil」を「情報 subject の validUntil（表示の期限、P3-NS-SEM-03）」に改め、U-N では記録の無い subject への到着の時点で表示の期限を過ぎた報を配列へ入れない（同じ reduce の回収で消えるからではなく〔足せば記憶として 30 日残る〕、表示の期限を過ぎた報を記憶にしない決まり、P3-NS-AC04 の (3)。退去も起こさない）。AC02 の (5)（:268）の「証拠だけの記録」は改め、expired の記憶は AC02 の (1)(2) の expired の記録が残る側として扱う（transition expired で accepted に載せ、currentEstablished に今回の報の根拠も載せる。H23 の現況の expired と同じ形、P3-NS-AC04 の (6)）（どちらも行の数を変えない書き方で） (12) P3-REVISION-ORDER-001: AC の「U-Nの情報系列は保存しないので」（:289）に「（P3-UNIT-N-SERIES-001 で保存する）」を添える（今の器は U-N 3,139,385 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-nankai-unit.json:38 «708092eea9459375»",
-          "reconstruction/contracts/p3-nankai-unit.json:34 «abbc9dc2154f72c1»",
-          "reconstruction/contracts/p3-nankai-unit.json:187 «ac84fcacde15ec23»",
-          "reconstruction/contracts/p3-nankai-unit.json:202 «2ddefdd0fb108f3a»",
-          "reconstruction/contracts/p3-nankai-unit.json:244 «5647f0742282f3cd»",
-          "reconstruction/contracts/p3-nankai-unit.json:255 «af69b024226772ad»",
-          "reconstruction/contracts/p3-authority-evidence.json:12 «ef4de939314c29a3»",
-          "reconstruction/contracts/p3-authority-evidence.json:255 «474389820213efeb»",
-          "docs/specs/reconstruction-p0-contracts.md:477 «ccaa9bd541ce098b»",
-          "docs/specs/reconstruction-p0-contracts.md:512 «956efb4bb14e96b6»",
-          "reconstruction/contracts/p3-operation-capacity-n.json:163 «3c7e2ab86ff832d7»",
-          "reconstruction/contracts/p3-codec-closure.json:190 «679fad0f89522733»",
-          "reconstruction/contracts/p3-final-adoption.json:64 «3667d73df5ae471f»",
-          "reconstruction/contracts/p3-final-adoption.json:241 «866abcc79ce17c97»",
-          "reconstruction/contracts/p3-final-adoption.json:268 «94c616cbc54402c5»",
-          "reconstruction/contracts/p3-revision-order.json:289 «b66f864b1e4ea519»",
+          "reconstruction/contracts/p3-nankai-unit.json",
+          "reconstruction/contracts/p3-nankai-unit.json:185 «ac84fcacde15ec23»",
+          "reconstruction/contracts/p3-nankai-unit.json:200 «2ddefdd0fb108f3a»",
+          "reconstruction/contracts/p3-nankai-unit.json:242 «5647f0742282f3cd»",
+          "reconstruction/contracts/p3-nankai-unit.json:253 «af69b024226772ad»",
+          "reconstruction/contracts/p3-authority-evidence.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-operation-capacity-n.json",
+          "reconstruction/contracts/p3-codec-closure.json",
+          "reconstruction/contracts/p3-final-adoption.json",
+          "reconstruction/contracts/p3-revision-order.json",
           "reconstruction/tools/corpus/sequences.json#expected:O07:44",
           "reconstruction/tools/corpus/sequences.json#expected:O01:69"
         ]

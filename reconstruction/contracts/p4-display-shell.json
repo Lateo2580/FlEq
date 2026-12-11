@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "f06b43ff7edc23417959ff65176ceb3cb4cd60c7e56e300c69f237265ad87e28",
+    "sha256": "951502d435523d8d2769aec624a7de7ceec72fa3b36cf6ee3ed88e2e43597e5b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-DS-D-MODULE-PATH",
@@ -401,13 +399,10 @@
         "id": "P4-DS-AC01",
         "requirement": "置き場と build（P4-DS-D-MODULE-PATH=A、統合担当の決め 2026-11-24 21:1x、表 §7）: (1) 新しい画面の file は reconstruction/src/display/screen/ の 1 つの directory に平らに置く（index.html、tsconfig.json、DOM の入口 main.ts、純粋な tokens.ts・layout.ts・client.ts・frame.ts・cards.ts、P4-SHELL-TYPES-001 が足した純粋な time.ts と生成物の area-names.ts）。名前は [a-z0-9-]+ と拡張子だけ（http-sse.ts:323 の 1 階層の名前で配れる形）。DOM・EventSource・performance を触るのは main.ts だけで、ほかの file は DOM の型を参照しない（vitest が import する。p2-chrome-eew.json の DOM の型の分け方と同じ） (2) screen/tsconfig.json は chrome-eew の tsconfig と同じ形（lib に DOM、rootDir は reconstruction/、outDir は reconstruction/dist/screen）で、module は reconstruction/dist/screen/src/display/screen/ に平らに並ぶ (3) reconstruction/tsconfig.json の :16 の exclude に \"src/display/screen/**\" を 1 つ足す（root の tsc は DOM の lib を持たない） (4) screen の tsc を、test.yml の :86・test-windows.yml の :49・AGENTS.md の :16 の chrome-eew の tsc に行の中で続ける（行を足さない） (5) index.html は /display/main.js を module で読み、CSS は index.html の中の style に置く（server が配るのは /display の html と /display/<name>.js だけ、http-sse.ts:198）。px と色は tokens.ts の値を main.ts が起動の時に 1 回だけ CSS の変数に入れ、CSS に px と色の字を直に書かない (6) ページの番号を外から替える公開物は置かない（カードの中のページの番号 innerPage も同じ、P4-SHELL-TYPES-001 の AC04 (1)。番号を替えるのは S1。統合担当の決め 2026-11-25 21:3x、r10-items.md の #17）",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:198 «2983faaca6303652»",
-          "reconstruction/src/http-sse/http-sse.ts:323 «c9e50c28e896e7a6»",
-          "reconstruction/src/http-sse/http-sse.ts:321 «4e7f7f00392b2039»",
-          "reconstruction/src/display/chrome-eew/tsconfig.json:8 «63b55f2ada487125»",
-          "reconstruction/src/display/chrome-eew/tsconfig.json:9 «3b6fd5df2e4fbb39»",
-          "reconstruction/contracts/p2-chrome-eew.json:633 «81593d9d26dc05df»",
-          "reconstruction/contracts/p4-order-plan.md:227 «bf70d2880e7bbf80»",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/display/chrome-eew/tsconfig.json",
+          "reconstruction/contracts/p2-chrome-eew.json",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -415,23 +410,10 @@
         "id": "P4-DS-AC02",
         "requirement": "host の配線（表 §6、計画 §2.1 の S0 の行の host の 4 点）。reconstruction/src/host/host.ts を行の中の書き換えだけで変える: (1) :98 の displayOptions の行に wireAssets（htmlPath は reconstruction/src/display/screen/index.html、moduleDirectory は reconstruction/dist/screen/src/display/screen）を足し、新しい画面を /display に出す。/ の chrome-eew（:95〜:96）は変えない（切替は T0） (2) 空の行 :91 に新しい経路の最後の 1 枚 latestWire: DisplayWireSnapshot | null の宣言を置く（:589 のコメントの決まり: 表示の包みが読む変数は startRuntime より前に宣言する） (3) :180 の root へ渡す display の object に publishWire（latestWire を置き換え、server?.publishWire(snapshot, urgent) を呼ぶ。urgent は root が決めたまま渡す）と flushWire（server?.flushWire()）を足す (4) :628 の openDisplay の行に、latestWire があれば opened.publishWire(latestWire, true) を足す（openWire はつないだ客に最後に公開した 1 通しか書かないので、待つ側にすると開き直しから最大 1 秒は何も届かない、http-sse.ts:355） (5) DisplayWireSnapshot の型の import は :12 の行の中 (6) :606 の closeServer の行の中で、open.close() の前に open.flushWire() を呼ぶ。closeServer は停止の finally の closeDisplay（:536）、並行した closeDisplay、開く途中の停止、起動の失敗の全部の close の入口なので、停止の完了（root の停止の完了の project が projected なら急ぎの完全な版を公開し、unchanged なら flushWire を呼ぶ、composition-root.ts:992、P4-DC-AC04 (1)）でも、停止の完了の前の例外でも、停止を待つ間の closeDisplay でも、その時の保留を、詰まっていない client に書いてから close する。保証しない場合（残存）: close の後に root が作った版は届かない（latestWire に残り開き直しで送る。停止中は開き直せない）。書き込みが詰まっている客（前の write が false を返し drain を待つ客）には保留はその客の待ちに置かれ、closeServer は期限（2,000ms。停止を始めた後は停止の要求から 30,000ms と worker の終了段の期限の早い方まで）か既存の 5 秒の切断までその客の drain の後の待ちの 1 通の書き込みの終わりを待ってから切る。書き込みの途中の bytes がある blocked でない客（前の write が true を返したが Node の中に bytes が残る客）は、drain を待たず、待ちの始まりの時点までに書いた write の callback を直ちに、同じ期限まで待つ。それまでに待ちの書き込みが終わらない客（blocked の客は drain の後の待ちの 1 通、書き込みの途中の bytes がある blocked でない客はその書き込み）と、待つ間につないだ客には届かないことがある（届くことを保証しない。P4-DC-AC04 (7) の残存。統合担当の決め 2026-11-25 21:3x、r10-items.md の #12。P4-DISPLAY-CLOSE-FLUSH-001 で狭めた）（閉じるのは end。Mac の headless Chrome で確かめ、Pi の Chromium では走らせていない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） (7) 字を変える :12・:91・:98・:180・:606・:628 はどの契約の «» も引かない（起草時に git grep で確かめた。本契約の evidenceRefs も引かない）。:92・:95・:96・:179・:526・:536・:629 は変えない",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:92 «e96e8b3876848ef5»",
-          "reconstruction/src/host/host.ts:95 «371bcde3a6b33955»",
-          "reconstruction/src/host/host.ts:96 «3eba4c9225f4762a»",
-          "reconstruction/src/host/host.ts:179 «03be71ad623bc519»",
-          "reconstruction/src/host/host.ts:526 «e74d6a66c5815e63»",
-          "reconstruction/src/host/host.ts:536 «6a1da25a695ded94»",
-          "reconstruction/src/host/host.ts:589 «7f172fccc2943a05»",
-          "reconstruction/src/host/host.ts:629 «f08b37f228105594»",
-          "reconstruction/src/host/host.ts:664 «b40a72b18584486d»",
-          "reconstruction/src/http-sse/http-sse.ts:151 «e01014c2d3332698»",
-          "reconstruction/src/http-sse/http-sse.ts:264 «e3f539c48ff4fc49»",
-          "reconstruction/src/http-sse/http-sse.ts:269 «eb9ef21a0ba4891c»",
-          "reconstruction/src/http-sse/http-sse.ts:355 «37aaf4e51c213ced»",
-          "reconstruction/src/runtime/composition-root.ts:143 «85f8cd15e6437efe»",
-          "reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»",
-          "reconstruction/contracts/p4-order-plan.md:91 «16c59b4b17071c38»",
-          "reconstruction/contracts/p4-order-plan.md:229 «5087b78524621456»",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -439,23 +421,14 @@
         "id": "P4-DS-AC03",
         "requirement": "snapshot client（D02、P2-A9-AC01 の後継、D-AC12、表 §2.3）: (1) main.ts は native EventSource で /api/display/wire/events を読み、addEventListener(\"snapshot\", …) で受けた data の字を acceptSnapshot へ渡す（server は名前つきの event: snapshot で送る、http-sse.ts:161。message では受からない。既存の chrome-eew/client.ts も \"snapshot\"） (2) acceptSnapshot は JSON が読めない・外形が合わないとき状態を変えない。schemaVersion が字でない・無いときは外形が合わない側で、状態を変えない（数の schemaVersion は作り手から出ない〔wire の型は字の literal〕。統合担当の決め 2026-11-25 21:3x・21:5x、r10-items.md の #9）。字の schemaVersion が \"p4-display-wire-v3\" でなければ unsupported を立て、snapshot を描かない（spec:1391）。streamId が同じで sequence が今以下なら捨てる。streamId が違えば置き換える (3) 外形として確かめるのは schemaVersion・streamId・sequence・semanticRevision と、current の 12 分野それぞれの unit と contentRevision。分野の中身はその分野を読むカードが確かめる（chrome-eew/pure.ts の isDomain と同じ分け方） (4) changed は直前の snapshot から contentRevision が変わった分野（streamId が変わったら全部）。比べは 12 分野の数に比例し、snapshot の中身を直列化・走査しない (5) 詳細は開いている 1 件と取得中 1 件だけを持つ。置き換えで、詳細の分野の contentRevision が変わったか、streamId が変わったか、詳細の分野の unit が新しい snapshot に無いときだけ status を refetch にし（unit が無いときは統合担当の決め 2026-11-25 21:3x、r10-items.md の #10）、metadata だけ・ほかの分野だけの更新では保つ。detailRequested は詳細を loading にし、要求した時の streamId を持つ新しい object にする。detailAnswered(state, asked, answer) は、asked が今の詳細の object と同じで、asked.streamId が今の snapshot の streamId と同じときだけ応答を採り、ほか（stream が変わった後に遅れて届いた旧い応答、置き換えた後の応答）は捨てる。main.ts は HTTP の 200 と 409 の body だけをそのまま answer にし、ほか（400・429・503・504・responseTooLarge）と通信の失敗は { kind: \"failed\", reason } に変えて渡す（変えるのは main.ts だけで、detailAnswered は変換しない）。詳細の取得と、200・409 以外の応答を failed に変える所と、log（reason \"detailFailed\"）は、最初に詳細を開くカードの契約（C0・C1）が main.ts に足す（S0 に呼び手が無い。統合担当の決め 2026-11-25 21:3x、r10-items.md の #11）。detailAnswered は、採った answer の kind が ok なら status を ready にして response に入れ、kind が error で reason が versionChanged なら refetch、kind が failed（とそのほかの error）なら failed にする（409 は P4-DC-AC04 (5)(a)）。この決まりは表 §2.3 と同じ字。理由は main.ts が log（reason \"detailFailed\"）に残し、画面に出す字は「詳細を表示できません」（作者の裁定 2026-11-25 19:09、AC10 (3)）。responseTooLarge が WireDetailResponse に無いのは B0・B1 の型の欠けで S0 では直さない（表 §11）。9 分野の包みは要約の形でも unit と contentRevision を持つ（p4-display-wire.types.ts の DisplayVocabDomain） (6) 持つのは最新の snapshot 1 個と詳細 1 件と取得中 1 件だけで、旧版・差分・通知の履歴を持たない（P4-DS-RET-01） (7) カードの DOM の比べ先は最後に描いた版で、最後に描いた版から変わらないカードの DOM を作り直さず、metadata だけの更新では開いているか・ページの番号・詳細を初期化しない（D-AC12）。changed は直前に採った版との差で、詳細の refetch にだけ使う。描くのは animation frame ごとに最新の 1 枚だけで、間に来た snapshot は描く版としては最新で上書きする（reduceShell の sync は採るたびに当てる、AC16 (4)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:422 «5171404bc422a49d»",
-          "docs/specs/reconstruction-p0-contracts.md:1391 «3f9c6bc381ec057b»",
-          "docs/specs/reconstruction-p0-contracts.md:1849 «e09bf4fe43b4fa7f»",
-          "reconstruction/contracts/p4-display-wire.types.ts:99 «0c67a542ea243683»",
-          "reconstruction/contracts/p4-display-wire.types.ts:100 «97acae2a45f702ce»",
-          "reconstruction/contracts/p4-display-wire.types.ts:248 «952066e41b148dc9»",
-          "reconstruction/src/http-sse/http-sse.ts:209 «4262a13fd737862f»",
-          "reconstruction/src/http-sse/http-sse.ts:33 «20d2663981904f12»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.types.ts:179 «2568df56425bb4ea»",
-          "reconstruction/contracts/p2-chrome-eew.json:414 «3b73f7c36e965a88»",
-          "reconstruction/src/display/chrome-eew/pure.ts:387 «49c882312a743337»",
-          "reconstruction/contracts/p4-order-plan.md:837 «7a7f165c6de5ee8f»",
-          "reconstruction/contracts/p4-order-plan.md:809 «79da4f5e99fa51a5»",
-          "reconstruction/contracts/p4-order-plan.md:816 «40337f4e1664609b»",
-          "reconstruction/src/http-sse/http-sse.ts:161 «4510bdbbc4904e3e»",
-          "reconstruction/src/display/chrome-eew/client.ts:17 «ead7de0311c4c83a»",
-          "reconstruction/src/http-sse/http-sse.ts:413 «2d4ce890bb472819»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/contracts/p2-weather-timeseries-unit.types.ts",
+          "reconstruction/contracts/p2-chrome-eew.json",
+          "reconstruction/src/display/chrome-eew/pure.ts",
+          "reconstruction/contracts/p4-order-plan.md",
+          "reconstruction/src/display/chrome-eew/client.ts",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -463,32 +436,9 @@
         "id": "P4-DS-AC04",
         "requirement": "配置の宣言値（D04、表 §1）: (1) 配置の値は tokens.ts の LAYOUT だけに置き、layout.ts・frame.ts・main.ts はそこから読む。値は表 §1.1 のとおり（画面 1920×1080、画面の縁 40、左の列 x 40・幅 540・使える高さ 903、右の列 x 1340・幅 540・高さ 1000、上端はどちらも 40、カードの間 17、時計 540×80 を左 40・上 960、状態の印の横の中心 960・上端 40、ずらす量 96、ページの表示の行 PAGE_MARK_ROW 37.5〔字 30px × 行の高さ 1.25、DS の bundle.css の値〕とその上の間 PAGE_MARK_GAP 8〔統合担当の決め 2026-11-25 19:12〕、space の s3 12・s4 16・s5 24、card の border 2・radius 4・text 30・headText 40・divider 2、clockText の date 30・time 56・gap 18・padTop 6〔clockText の sec 28、space の s2 8（P4-DISPLAY-SHELL-004）〕、dots の on 16・off 12・line 2・gap 12〔統合担当の決め 2026-11-25 21:5x、r10-items.md の #18〕）。色は COLORS に DS-TOKEN-01〜37 の名前と値をそのまま置く (2) 覆われたカードを暗くする形は、明るさを下げてカードの面は不透明のまま（CSS の不透明度で透かさない。作者の 2026-11-23 21:2x の案の字「影のように明るさを下げる」と DS-MAP-22 の「面は不透明」から統合担当が決めた）。値は案 0.6〔P4-DISPLAY-SHELL-003 で 0.45。DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12〕を tokens.ts に置き、凍結しない（DS-OPEN-62、C0 で決める） (3) clockRect(count) の count はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）で、0〜5 件で左 40・上 960、6 件で左 620・上 960〔P4-DISPLAY-SHELL-003 で (853, 960, 214, 80)、字は年月日なしの時と分だけ（例「21:34」）。DS-CLOCK-08。P4-DISPLAY-SHELL-004 で (824, 960, 272, 80)、字は時分と秒〕（DS-LAYOUT-18、P4-DS-D-CLOCK-SIX=A、作者の裁定 2026-11-25 07:0x） (4) 配置は宣言値と、カードが宣言した行の高さだけで計算し、描いた後の DOM の大きさに依らない（DS-FIT-02、D-AC06）。割りは snapshot と宣言値だけで決まる（台帳 37） (5) 1920×1080 でない画面は全体を min（幅÷1920、高さ÷1080）倍に縮める（DS-SCREEN-01〜03・05）（P4-DISPLAY-SHELL-003 で改めた: (2) の値と (3) の 6 件の時計）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:114 «eb8492538008a2ac»",
-          "docs/specs/reconstruction-display-design.md:170 «acb8d52f2074614c»",
-          "docs/specs/reconstruction-display-design.md:171 «69f213fe9a7a29fb»",
-          "docs/specs/reconstruction-display-design.md:172 «2db40e9f8df8087a»",
-          "docs/specs/reconstruction-display-design.md:173 «0b95e7c272ff075b»",
-          "docs/specs/reconstruction-display-design.md:174 «6805109c71b98bd9»",
-          "docs/specs/reconstruction-display-design.md:182 «13e33171d634f654»",
-          "docs/specs/reconstruction-display-design.md:542 «580c8648bc555c8d»",
-          "docs/specs/reconstruction-display-design.md:614 «eb7a37cb0e911cba»",
-          "docs/specs/reconstruction-display-design.md:611 «79adc070b2aaf74d»",
-          "docs/specs/reconstruction-display-design.md:529 «1170c634008f8429»",
-          "docs/specs/reconstruction-display-design.md:638 «7d80b4b0c557dcae»",
-          "docs/specs/reconstruction-display-design.md:190 «c3205231294c7546»",
-          "docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»",
-          "docs/specs/reconstruction-display-design.md:676 «71777675aab38e97»",
-          "docs/specs/reconstruction-display-design.md:690 «6a10ed07675b8003»",
-          "docs/specs/reconstruction-display-design.md:527 «2c20d961ceccf4ae»",
-          "docs/specs/reconstruction-display-design.md:107 «e411e95be207a058»",
-          "docs/specs/reconstruction-display-design.md:143 «e674c373891fc5d7»",
-          "docs/specs/reconstruction-display-design.md:503 «492b6c58220e38fd»",
-          "docs/specs/reconstruction-display-design.md:226 «d83403b5bb424017»",
-          "docs/specs/reconstruction-display-design.md:227 «6efaf7236fcfe135»",
-          "docs/specs/reconstruction-display-design.md:228 «b497b3db5ed9e7a7»",
-          "docs/specs/reconstruction-display-design.md:543 «f9bf55c44163f3c9»",
-          "docs/specs/reconstruction-p0-contracts.md:424 «5d718fcf24c130e3»",
-          "reconstruction/contracts/p4-order-plan.md:808 «0554f4ef9e115079»",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-display-design.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -496,28 +446,9 @@
         "id": "P4-DS-AC05",
         "requirement": "列の割り（paginateColumn、D04・D-AC06、表 §4）: (1) 列のカード（slot が null）を列の高さ（左 903・右 1000、上端 40）とカードの間 17 で列のページに割る。カードの高さは中身の行の宣言した高さの和（DS-PAGE-02） (2) 入り切らない行は隠さずその列の次のページへ送る（DS-PAGE-06、作者が 13:52 に受けた）。ページの番号は列ごとに 1 つ（DS-PAGE-10）。行は ShellRow の単位で分け、次のページの頭にはその行の continuation を出し直す（DS-PAGE-13）。形の head はそのカードが出る全部のページに出す。本文の行を持つ形（body が空でない形）を選んだカードは、本文の載るページにだけ出る。本文の無い形（head だけ）を選んだカードは、その列の全部のページに出る。どちらの形かは各カードの契約が forms で宣言し、S0 の条文はカードの名前で決めない（例: 今の見本の図では設定した地域・津波は本文の無い形、右の列の特別警報は本文のある形）（表 §4.4 の b、統合担当の決め 2026-11-25 19:07） (3) カードの形は forms の順に試し、ページの数が maxPages 以下で、最後を除く全部のページに本文の行が minBodyRows 以上入り、置かれる最初のページの残りの高さに head と本文の 1 行（minBodyRows が 0 の形は head だけ）が入り、本文のどの行も、本文の無い形のカードだけが並ぶ新しいページの残りの高さに、head とその行の continuation と一緒に入る（本文の 1 行目の continuation は描かないので数えない。右の列で表示の行を数える割りでは 45.5px も合わせる。入らない行が 1 つでもある形は満たさない。mayHide でないカードは (7) の (b)(c)(e) がこれを保証する。ヘルツの指摘 23、統合担当の決め 2026-11-25 20:04）最初の形を使う。どの形も満たさないとき、mayHide のカードは出さず、ほかのカードは最後の形を使う。mayHide のカードは次のページへ回して形を満たすことをしない（DS-PAGE-07 の字: 13:52 の「1 行も入らないカードは次のページ」は今日の地震について DS-QROW-18 の形の順に置き換わった）。ほかのカードは 1 行も入らないとき次のページへ回る（forms で DS-QROW-18 を受ける形は統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）） (4) 高さを先に取る順は take、列の上下の順は place（DS-PAGE-07: 津波 → 設定した地域 → 今日の地震、DS-LAYOUT-25: 設定した地域 → 津波 → 今日の地震）。高さは take の順に先に取る。本文を持つカードが 2 枚以上ある列では、本文を place の順に詰める（前のカードの本文が全部置き終わってから次のカードの本文を始める）（今の場面では §4.5 の sp-10・sp-12 の右の 1 ページ目〔特別警報の続きに警報〕）。固定した高さを当てたカードの高さは max（固定した高さ, 宣言した行の高さの和）（表 §4.4 の a、統合担当の決め 2026-11-25 19:07・21:04） (5) ページを送るカードは、同じカードの組（そのページに並ぶカードの id の列が同じ。統合担当の決め 2026-11-25 21:04）が並ぶページの間でいちばん高いページの高さに固定し、並ぶカードの枚数が変わるページでは高さが変わってよい（DS-PAGE-03・12、作者の裁定 13:42・20:08）。2 ページ以上の右の列で、1 枚だけのページはそのカードを列いっぱい（1000）にする。1 ページの列のカードは伸ばさない（DS-PAGE-12。1000 と「列いっぱい」は統合担当の字（作者の 2026-11-24 20:08 の字は「変わってよい形で進めてください。」）。1 ページの列で伸ばさないのは、表 §3.2 の L1・L2・L4 と、作者が 2026-11-24 20:54 に受けた版 13 の図 sp-05 の右の警報が 40〜583（543px）であることから（統合担当の決め 2026-11-25 19:07）） (6) 固定した高さで組み直し（固定した高さは、次の回で、同じカードの組（(5) の id の列）が並ぶページのそのカードにだけ当てる（統合担当の決め 2026-11-25 19:30））、割りが前の回と同じになったら止める（比べるのは数える割りどうし）。上限は、表示の行を数えるかを決める数えない割り（(10)）1 回、2 ページ以上の列は表示の行を数える割り（固定なし）1 回と固定の組み直し k 回まで、合わせて k＋2 回まで（k はその時の列のカードの枚数〔登録の max で切った後〕。K はその列に置かれうる登録の max の和で、k は K 以下なので K＋2 回以下。P4-DS-D-CARD-BOUND=A、統合担当の決め 2026-11-24 22:0x。回数の数え方は統合担当の決め 2026-11-25 21:04 で 19:36 の数え方を改め、k と K を分けたのは統合担当の決め 2026-11-25 21:5x）で、揃わなければ最後に組んだ回の割りを画面に出す（隠さない・空にしない。DS-PAGE-04・16、P4-DS-D-REPAGE-CAP=A、統合担当の決め 2026-11-24 21:1x）。上限で止まった割りでも（入力の条件を満たす入力で）、列の高さ以下・本文はちょうど 1 つのページ・同じカードの組が並ぶページの間で高さが同じ、は保たれ、固定した高さがその割りのいちばん高いページの高さと等しいことは保たれない（下が空くことがある）。組み直しは、AC08 (12) の割りの使い回しの条件（paginateColumn の入力の全部が最後に割った時と同じ）に当たらない frame だけで走る（metadata だけ・ページを送るだけ・時計だけの更新では入力が同じなので走らない） (7) 入力の条件を満たすどの入力でも（結果の性質）: 出すカードの本文の行はちょうど 1 つのページに出る、各ページのカードの高さとカードの間の和は列の高さ以下、同じ入力からは同じ結果、出した mayHide のカードの形の maxPages と minBodyRows は返した割りで成り立つ。入力の条件（カードの契約が宣言する。破る入力の答えは定めない。破る入力でも割りは止まる: 新しいページに 1 行も入らないときは、次のページでその 1 行を置いて進む（答えは定めない。統合担当の決め 2026-11-25 21:04・22:15））: (a) どの形も head だけで列の高さ以下（本文の無い形を含む） (b) どの形も head と、本文のどの 1 行とその行の continuation の高さの和が列の高さ以下 (c) 右の列は (a)(b) に 45.5px（PAGE_MARK_ROW 37.5＋PAGE_MARK_GAP 8）を足しても列の高さ以下。左の列は 0（見出しの行の中。実測 sp-rows.md の :8 で、見出しの行 50px は表示の有無で変わらない）（表 §4.4 の e。統合担当の決め 2026-11-25 19:12） (d) 左の列で本文を持つ形のカードは mayHide のカードだけ（破る入力の答えは定めない）。これで左の列の 2 ページ以上の各ページには mayHide のカードがあり、ページの表示はその見出しの行に置ける（表 §4.4 の d） (e) 列ごとの合計: その列に置かれうるカードの組で、mayHide でないカードのうち本文の無い形を選びうるカードの head（形が 2 つ以上あればいちばん高いもの）の和とカードの間 17 が列の高さ以下。さらに mayHide でないカードの本文を持つどの形についても、その和に、その形の head と本文のどの 1 行とその行の continuation の高さ、mayHide のカードの本文の無い形の head（いちばん高いもの）、それぞれのカードの間 17 を足し、右の列はページの表示の 45.5px を足しても列の高さ以下（ヘルツの指摘 21、統合担当の決め 2026-11-25 19:29。後の和に mayHide のカードの本文の無い形を入れるのは統合担当の決め 2026-11-25 19:34。表 §4.4 の g） (f) mayHide のカードは、その列で take がいちばん後ろ（mayHide のカードが 2 枚以上あるときは、それらより後ろに mayHide でないカードを置かない。破る入力の答えは定めない。出どころは DS-PAGE-07 の今日の地震（残りに入る形）、docs/specs/reconstruction-display-design.md:540 «91fefbe84a51be3a»。統合担当の決め 2026-11-25 19:34。表 §4.4 の h。r11 の (h) はこの条件を含む） (g) 開けるカード（opened のあるカード）は、その列で place がいちばん後ろ（今日の地震は満たす。破る入力の答えは定めない。統合担当の決め 2026-11-25 21:5x、r10-items.md の #16） (h) 形を選ぶカード（形が 2 つ以上、null でない maxPages、2 以上の minBodyRows、mayHide のどれか 1 つでも当たるカード）は、入力の左の列に 1 枚まで、右の列に 0 枚。左の列の 1 枚の take は、その列のほかのどのカードの take よりも大きい（今は今日の地震だけで、満たす。規則の字は統合担当の案〔判断カードの A′〕で、作者の裁定 2026-11-26 06:45「判断についてはA(判断カードでのAダッシュ)で進めてください。」で採った。次の 2 文は統合担当の字: 破る入力の答えは定めない。形を選ぶカードがほかに要る契約〔T0 の津波の小さい形など〕は、その契約でこの条件と形の選びを広げる） (i) 本文のある形の minBodyRows は 1 以上（0 は本文の無い形だけ。破る入力の答えは定めない。統合担当の決め 2026-11-26 06:47、r10-items.md の #8） (8) 計算量（P4-DS-RES-02）: 形の選びは列の割りの中で 2 回まで（数えない割りと数える割り）で、1 回は 行×形×K（形は列の全部のカードの形の数）。流しは 1 回 行×K で、合わせて k＋2 回まで（K＋2 回以下）。返すページの行の参照はページの数×head と continuation の行の数で、head と continuation の行の数はカードの契約が決める定数。K は登録で決まる定数なので、受信 1 回の費用は行の数に比例する（統合担当の決め 2026-11-25 21:3x・21:5x・22:15、r10-items.md の #6）。DOM を読まない (9) 割りの細部 a〜f は表 §4.4（統合担当の決め 2026-11-25 19:07）。見本の図の 5 場面を r7 の条文で割り直した結果は表 §4.5（5 場面ともページの数・ページごとの行の範囲・カードの矩形が図の道具と合う） (10) 2 ページ以上の列は各ページに mark を返す。cardId はそのページで一番下のカード、1 ページなら null、8 ページ以上は dots を偽（DS-PAGE-14）。右の列のページの表示は、そのページで一番下のカードの最後の行として、カードの下端に置く（版 11 の図 sp-10-wide-p2 の形）。tokens.ts に、表示の行の高さ PAGE_MARK_ROW 37.5px（字 30px × 行の高さ 1.25、DS の bundle.css の値）と、その上の間 PAGE_MARK_GAP 8px を宣言し、合わせて 45.5px をそのカードの高さに数える（統合担当の決め 2026-11-25 19:12。出どころは図の道具の実測 .tmp-s0/sp-rows.md の :7: sp-10 右・sp-12 右で行 37.5、上の間 8、その下にカードの下端の余白）。右の列で上の間が 8px でないカードを足す契約は、その契約でこの宣言値を改める。型に欄は足さない（DS-PAGE-11、表 §4.4 の c）。表示の行を数えるかは、まず数えずに割り、2 ページ以上になった列は表示の行（右の列 45.5px）を数えて割り直して決める。1 ページの列は数えない。数えて割り直したとき、形が変わらなければ 1 ページにはならない（ページの先頭の行が変わって continuation の出し直しが要らなくなると、ページの数は減ることがある。例: 右の列に head 90・本文 400・400・100・400・350、4 行目だけ continuation 400 の 1 枚で 3 → 2 ページ。ヘルツの実装のレビュー 4 巡目）。形の選び（AC05 (3)）が別の形へ移って 1 ページになったら、数えて割り直した結果をそのまま使い、表示は出さない（数えない割りへは戻らない。45.5px の分は空いてよい。図の道具と同じ動き。統合担当の決め 2026-11-25 19:36）。入力の条件 (h) の下では起きない（右の列に形を選ぶカードが無く、左の列は表示の行が 0）。表示の行を数えるかを先に決め、その後に固定の組み直しをする（統合担当の決め 2026-11-25 19:30）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:535 «a70800b5962e7c18»",
-          "docs/specs/reconstruction-display-design.md:536 «84a01a84f2a12751»",
-          "docs/specs/reconstruction-display-design.md:537 «6a2ede6ab0d126b3»",
-          "docs/specs/reconstruction-display-design.md:539 «f5807f4a51c4490a»",
-          "docs/specs/reconstruction-display-design.md:540 «91fefbe84a51be3a»",
-          "docs/specs/reconstruction-display-design.md:542 «580c8648bc555c8d»",
-          "docs/specs/reconstruction-display-design.md:609 «ef36433c81a80412»",
-          "docs/specs/reconstruction-display-design.md:610 «c9a9e7791750a793»",
-          "docs/specs/reconstruction-display-design.md:611 «79adc070b2aaf74d»",
-          "docs/specs/reconstruction-display-design.md:612 «368d76c539890f2d»",
-          "docs/specs/reconstruction-display-design.md:614 «eb7a37cb0e911cba»",
-          "docs/specs/reconstruction-display-design.md:615 «e7cd720f6a525bb3»",
-          "docs/specs/reconstruction-display-design.md:619 «df22a07b3ae9259c»",
-          "docs/specs/reconstruction-display-design.md:593 «aacd75e478349d96»",
-          "docs/specs/reconstruction-display-design.md:679 «00e9f8fb9553a538»",
-          "docs/specs/reconstruction-p0-contracts.md:424 «5d718fcf24c130e3»",
-          "docs/specs/reconstruction-p0-contracts.md:1843 «8c834f0f834d4714»",
-          "reconstruction/contracts/p4-order-plan.md:808 «0554f4ef9e115079»",
-          "docs/specs/reconstruction-display-design.md:541 «a606d105c0a908a1»",
-          "docs/specs/reconstruction-display-design.md:622 «68f624da5a52aaa4»",
-          "docs/specs/reconstruction-display-design.md:381 «3dbd7da628040ff3»",
-          "docs/specs/reconstruction-display-design.md:667 «0212e65083631790»",
+          "docs/specs/reconstruction-display-design.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -525,28 +456,8 @@
         "id": "P4-DS-AC06",
         "requirement": "レイヤー（eewSlots・placeLayers、表 §3）: (1) 層は 3 つ（開いたカードの組み合わせは DS-LAYER-23 で限る）。最下層は地図、中間の層は列のカードと下がった緊急地震速報のカード、最上層は緊急地震速報のカード（slot のあるカード）と押して開いたカードと押して上がったカード。列を問わない（DS-LAYER-01・04、作者の裁定 21:44・訂正 21:51） (2) eewSlots(count)（1〜6）は、1 件は右の列の (1340, 40, 540, 1000)、2 件は右の列の 540×492 を上端 40・548、3〜6 件は 540×322 を上端 40・379・718 で 1〜3 番目は右の列・4〜6 番目は左の列（DS-LAYOUT-05・06、DS-LAYER-03、DS-EEW-02、DS-EEWS-02）。札の字の割当と空いた後（DS-LAYOUT-07〜11）は E0 (3) 列のカードの割りの位置を押し下げない（DS-LAYER-02、作者の裁定 21:44） (4) 間は宣言値で上下に隣り合う緊急地震速報の場所の間（3 件のとき 17px、2 件のとき 16px。DS-LAYER-13、作者の裁定 19:12）。宣言値に無い並びの間は数えない〔作者の裁定 2026-12-02 20:19 で取り下げた。間は cover に入れない。覆い E から間を外すのは統合担当の決め（P4-DISPLAY-SHELL-003）〕 (5) 列のカード（上がったカードを含む）は覆い E（緊急地震速報のカード全部〔最上層のものも下がったものも〕の場所と (4) の間と開いたカードの矩形〔P4-DISPLAY-SHELL-003 で場所と開いたカードの矩形に改めた〕）で決める: 面が重なれば暗くし（上がったカードは暗くしない）、全体が入れば左の列は右へ・右の列は左へ 96px ずらす。上げても下げても列のカードは横に動かない（DS-LAYER-05・07・14・17・20。作者の裁定 2026-11-23 21:44・21:59、2026-11-24 19:12・19:49。向きは統合担当の決め（表 §10）。覆い E を緊急地震速報のカード全部で取ること〔D1〕は統合担当の決め 2026-11-24 21:2x で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。一部だけ重なるカードも暗くするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。根拠は DS-LAYER-11 の表と、2026-11-23 21:44 の裁定の時の見比べのページ版 6 の問い 1 の箇条「覆う形では、少しでも重なったカードを暗くした。津波のカードは 14% しか覆われていないのに、全体が暗くなり見出しも隠れる。5 件では 95% が覆われる。」〔統合担当の字、作業ノート〕） (6) 上がったカードは raised の id で列のカードにあり、緊急地震速報の場所に面で重なるもの。(5) の位置のまま最上層に置く（DS-LAYER-18 は (5) の帰結）。重ならない id は上がっていない扱い（D2、統合担当の決め（表 §10）） (7) 緊急地震速報の場所のうち上がったカードの矩形と面で重なるものは、何枚でも全部中間の層へ下げて暗くし、under に重なる上がったカードの id を入れる（DS-LAYER-15、文 1）。下がった緊急地震速報のカードは、上がったカードの矩形の和に全体が入れば中央寄りへ 96px ずらす（列のカードと同じく、左の列は右へ、右の列は左へ。列は場所の列。DS-LAYER-19、文 4）。最上層の緊急地震速報のカードはずらさず暗くしない（開いたカードとも上がったカードとも重ならない。DS-LAYER-23 で DS-LAYER-22 の 1 文目の「開いたカード」の所を改めた、統合担当の決め 2026-11-24 22:0x）。最上層の緊急地震速報のカードは宣言値の場所から動かないので、(9) の間は宣言値のままで描いた形と合う〔(9) の間は P4-DISPLAY-SHELL-003 で外した〕 (8) 描く順は、最上層は 開いたカード（frame の先頭）・緊急地震速報のカード・上がったカードで、これらは面で重ならない（DS-LAYER-23）。中間の層は奥から 列のカード → 下がった緊急地震速報のカード（D1 は統合担当の決め 2026-11-24 21:2x で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS））。DS-OPEN-46 は S1・E0 (9) cover は最上層のカードの矩形と、上下に隣り合う最上層の緊急地震速報の場所の間で、中間の層はこの中を描かず地図が見える（DS-LAYER-13）〔P4-DISPLAY-SHELL-003 で改めた: cover は最上層のカードの矩形で、中間の層はこの中を描かない。間から奥のカードが見える〕 (10) 入力の条件: 列のカードの高さは間（16・17px）より大きい（最小は折りたたみの見出し 90px）。開いたカードの矩形は左の列の x（40〜580）の中にある。open があるとき、緊急地震速報の場所は 3 件以下（左の列に無い。DS-LAYER-23）。間だけに入るカードの答えは定めない。96px の押せる所の中身は凍結しない（DS-OPEN-67） (11) 費用は P4-DS-RES-01（今のページの列のカードの数 n に対して O(n log n)）（P4-DISPLAY-SHELL-002 で改めた: (5) は全体が入るかを見ず、覆い E と面が重なれば 96px ずらし、上がっていない列のカードを暗くする。(6) の raised は左の列の id で、右の列は rightRaised なら今のページのカード全部。(7) 右の列が上がっている間は右の列の場所 A〜C を全部下げ、under は右の列の上がったカード全部。DS-LAYER-19 の式は当たらない。作者の裁定 2026-11-27 18:21・2026-12-01 18:5x、002 の AC06）（この値は spec r7 の行の写し。r8 で改め、P4-EEW-DISPLAY-001 で受ける）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:632 «d641d51133848b38»",
-          "docs/specs/reconstruction-display-design.md:633 «f428e3984d5c3594»",
-          "docs/specs/reconstruction-display-design.md:634 «f288cf4306f95206»",
-          "docs/specs/reconstruction-display-design.md:635 «ad0cecf40992d7ab»",
-          "docs/specs/reconstruction-display-design.md:636 «27273a361c575daa»",
-          "docs/specs/reconstruction-display-design.md:638 «7d80b4b0c557dcae»",
-          "docs/specs/reconstruction-display-design.md:642 «f96e79263cc26118»",
-          "docs/specs/reconstruction-display-design.md:659 «3e91a83fc4f3b671»",
-          "docs/specs/reconstruction-display-design.md:660 «738cd1fb453db2f9»",
-          "docs/specs/reconstruction-display-design.md:663 «13c1b4e4783953f6»",
-          "docs/specs/reconstruction-display-design.md:195 «c089194bb97a7b36»",
-          "docs/specs/reconstruction-display-design.md:196 «5186e7040dae37d6»",
-          "docs/specs/reconstruction-display-design.md:332 «5cf0165fb7db320e»",
-          "docs/specs/reconstruction-display-design.md:351 «39b482e12afb1295»",
-          "docs/specs/reconstruction-display-design.md:674 «747bc80971577252»",
-          "docs/specs/reconstruction-display-design.md:691 «a2b3a5cc8faa3840»",
-          "docs/specs/reconstruction-display-design.md:692 «8e25ac59fa800970»",
-          "docs/specs/reconstruction-display-design.md:695 «01c65f735fb3a9fb»",
-          "reconstruction/contracts/p4-order-plan.md:114 «eb8492538008a2ac»",
-          "docs/specs/reconstruction-display-design.md:704 «d72dbef114a2172a»",
-          "docs/specs/reconstruction-display-design.md:706 «e869d0c8d23f5515»",
-          "docs/specs/reconstruction-display-design.md:709 «796275746b12c3d5»",
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -554,19 +465,8 @@
         "id": "P4-DS-AC07",
         "requirement": "押したときと sync（reduceShell、表 §5）。reduceShell(state, event) は ShellState（開いているか・上がったカードの id の組 raised・最後に見た緊急地震速報のカードの id の組 eew）を返す純粋な関数で、ShellState と ShellEvent の全部の組に答えを返し、変えないときは同じ object を返す。 (0) press の frame.shell が今の state と同じ object でなければ変えない（snapshot を受けて状態が変わった後、次に描く前の押下。DS-LAYER-23、統合担当の決め 2026-11-24 22:0x） (1) press の相手は、押した点に描かれている一番手前の面: frame の cards を最上層は前から奥へ、続けて中間の層を手前から奥へ見て、矩形が点を含む最初のカード。中間の層のカードは点が frame の cover の中なら当たらない（最上層のカードの間は、奥のカードがあればそのカードに当たり〔緊急地震速報のカードの間は作者の裁定 2026-12-02 21:04（20:48 の問い 1 の ★）、押して上げたカードの間は作者の裁定 2026-12-02 20:03（帯の B）〕、無ければ地図。P4-DISPLAY-SHELL-003）。どれにも当たらなければ地図（時計と状態の札も地図と同じ扱い）（DS-LAYER-22、統合担当の決め 2026-11-24 21:4x、作者への問いにしない） (2) 開いていないとき: 相手が最上層のカード（上がったカード・最上層の緊急地震速報）か地図か、暗くなく openable でない列のカードなら変えない（統合担当の決め） (3) 開いていないとき、相手が下がった緊急地震速報のカード（under が空でない）なら under の id を raised から外す（押す前の重なりに戻る。DS-LAYER-06 の後半、20:54 に受けた文 2） (4) 開いていないとき、相手が暗い列のカード（ずれて出た所を含む）なら raised に id を足す（DS-LAYER-06 の前半・15、作者の裁定 21:44、20:54 に受けた文 1）。暗い openable のカード（緊急地震速報に覆われた今日の地震）も同じ（DS-OPEN-75 が決まるまで。S1・E0） (5) 開いていないとき、相手が暗くない openable のカード（今日の地震）で、state.eew が 3 件以下（左の列に緊急地震速報のカードが無い）なら開く。全部の行が最上層に開く（DS-LAYER-08、作者の裁定 21:44）。state.eew が 4 件以上なら変えない（DS-LAYER-23、P4-DS-D-OPEN-WHILE-EEW=A、作者の裁定 2026-11-25 07:0x。reducer は左の列の有無を eew の件数から知り、開いた矩形を受けない） (6) 開いているとき、点が開いたカード（frame の最上層の先頭）の中なら変えない（統合担当の決め。もう一度押して閉じる形は DS-OPEN-68、C0）。ほかの全部は閉じるだけで raised を変えない（DS-LAYER-09。前半は作者の言葉 21:44「カード外部分をクリックしたときに展開を解除」、後半は統合担当の読み。ずれて出た所を押しても閉じるだけは DS-LAYER-17 の版 10 の箇条で統合担当の決め〔作者の 2026-11-24 19:49 の「」は「ずらすようにしてください。」だけ〕。後半とずれて出た所は作者の裁定 2026-11-25 07:0x〔P4-DS-D-SECOND-GROUP=A〕で凍結） (7) 開いている間も自動のページ送りを止めない（DS-LAYER-08。送るのは S1）。開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は S1 が決める（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16） (8) 津波の札を押して報を流し直す機能は作らない（DS-LAYER-12・DS-LAYOUT-24） (9) sync: eew の組が state.eew の組と違えば（event が増えた・減った・入れ替わった）raised を空にし、閉じ、eew を新しい組にする。組が同じなら（同じ event の続報、並びだけの違い）変えない（DS-LAYER-21、D3。DS-OPEN-45・46 が決まるまで） (10) sync: 組が同じで開いていて openable が偽（今日の地震のカードが無い）なら閉じる（DS-LAYER-22、統合担当の決め 2026-11-24 21:4x）（P4-DISPLAY-SHELL-002 で改めた: ShellState は開いているか・raised〔左の列〕・rightRaised・rightCards・eew。(3) 右の列の下がったカードは rightRaised を偽、左の列は under の id を外し右の列は変えない。(4) 右の列の暗いカードは rightRaised を真。(9) 組が変われば rightRaised も偽、組が同じで右の列のカードの有無が変われば rightCards を替えた新しい object〔真から偽なら rightRaised も偽〕。作者の裁定 2026-12-01 18:5x、002 の AC03・AC04）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:637 «60c9b01bf9c821e8»",
-          "docs/specs/reconstruction-display-design.md:639 «7c0eb9e036c4d645»",
-          "docs/specs/reconstruction-display-design.md:640 «eac1f517e6972253»",
-          "docs/specs/reconstruction-display-design.md:658 «94475680c2e2c1c8»",
-          "docs/specs/reconstruction-display-design.md:663 «13c1b4e4783953f6»",
-          "docs/specs/reconstruction-display-design.md:531 «abc435e01262f910»",
-          "docs/specs/reconstruction-display-design.md:696 «bc8f6ad78356b51f»",
-          "reconstruction/contracts/p4-order-plan.md:114 «eb8492538008a2ac»",
-          "docs/specs/reconstruction-display-design.md:661 «03197661bf0cd678»",
-          "docs/specs/reconstruction-display-design.md:703 «99223aa2a42b0b5c»",
-          "docs/specs/reconstruction-display-design.md:705 «a21dc29b44431b28»",
-          "docs/specs/reconstruction-display-design.md:707 «686a483e3374a127»",
-          "docs/specs/reconstruction-display-design.md:708 «3d64318e9dab29b0»",
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -574,14 +474,10 @@
         "id": "P4-DS-AC08",
         "requirement": "描く値を返す関数（screenFrame、Q-PWT3-ROWS-FN、表 §2.4）: (1) screenFrame(input) は client の状態・時刻・列ごとのページの番号・カードの中のページの番号 innerPage（カードの id をキーとする辞書で、指定が無ければ {} を渡す。ShellFrameInput の必須の欄、main.ts は S1 発注 1 まで {}、P4-SHELL-TYPES-001）・ShellState から ShellFrame を返す純粋な関数で、vitest から import できる（DOM・EventSource・performance に依らない） (2) main.ts は screenFrame が返した値だけを描く（時計の矩形と字、状態の札、カードの層・矩形・暗さ・ずらし・行・token、覆いの範囲、地図の塗りの役目と印）。行の字と矩形を DOM の側で作らない (3) カードの集め方（shellSync も同じく使う。表 §2.4）: cards.ts の CARD_SOURCES（ShellCardEntry: source と max）から集める。max は source の作りで決まる数。source が max を越えて返したら前から max 枚だけを使い、診断を 1 件残す（frame の diagnostics に reason \"cardSourceOverMax\"・登録の番号・返した枚数・max を入れ、main.ts が console へ出す。黙って落とさない）。S0 の登録は 0 本で、各カードの契約が 1 行ずつ足す（計画:227、P4-DS-D-CARD-BOUND=A） (4) 列の割りに参加したカード（列のカード。押して上がった後も）の描く行は、paginateColumn の結果のうち、その列のページの番号のページの行（番号がページの数以上なら最後のページ）。最上層は slot のあるカードを slot の小さい順に並べ、その順で eewSlots（枚数、6 まで）の場所に置き（7 枚目からは置かない。7 件目は E0、DS-LAYOUT-07）、置いたカードの id を frame の eew に返す。開いているときは opened のあるカードの opened を placeLayers の open に渡す（開いたカードは frame の cards の先頭。ほかの最上層のカードと面で重ならない、DS-LAYER-23）。slot のカード（最上層と、上がったカードに重なって中間の層へ下がった物の両方）と開いたカードは、inner があれば innerPage の番号のページの行だけを描き、innerPageCount にページの数を返す（P4-SHELL-TYPES-001 の AC04）。上がったカードと下げる緊急地震速報のカードは AC06 と AC16 (5) snapshot が無いか unsupported のときはカードを出さず、時計と状態の札だけ。frame の status は AC10 (3) の札の並び (6) 空の災害カードを作らない: カードは登録した関数が返したものだけで、S0 は分野の包みを見てカードを足さない。分野の包みは要約・取得待ちのまま関数へ渡し、無発令に置き換えない（D-AC02 の S0 分） (7) 取消・失効は最新の snapshot から作り直すことで、今のページの外のカードにも効く（D-AC02） (8) 地図の塗りの役目（map）と印（marks）は M0 が埋めるまで空の配列 (9) 計算量: 1 回の frame は登録した関数の返した行の数と、P4-DS-RES-01・RES-02 の費用の和。全 subject・snapshot 全体を直列化しない (10) frame の shell は組んだ時の ShellState（AC07 (0)） (11) ページの表示: 列のページの mark を、右の列は mark.cardId のカードの ShellDrawCard の mark（at は last＝そのページで一番下のカードの最後の行として、カードの下端。dots は mark.dots）に、左の列はそのページの mayHide のカード（今日の地震）の mark（at は head、dots は偽、DS-QROW-21）に入れる。text は「ページの番号＋1/ページの数」の字。DOM は mark の字と点を描くだけで字を組まない。点の描き方: 「1/4」の字の後に、今のページは塗った 16px の丸、ほかは 2px の線の 12px の丸、間は 12px（DS-PAGE-08）。8 ページ以上は点を出さず字だけ（DS-PAGE-14）。左の列（今日の地震の見出しの行）は字だけ（DS-QROW-21）。左の列の 2 ページ以上の各ページには mayHide のカードがある（AC05 (7)(d)）。左の列の置き場（今日の地震の見出しの行）は統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS） (12) 割りは、paginateColumn の入力（列と、その列の ShellCard の欄: id・place・take・slot・mayHide・forms の head と body の各行の id・height・token・texts〔kind と、字の text と token、束の token と中の字の text と token〕・continuation・maxPages・minBodyRows・opened）が最後に割った時と同じなら前の結果を使う。カードの token と inner は割りに効かないので比べず、描く時にその frame の最新のカードから読む（P4-SHELL-TYPES-001 の AC02）。純粋な関数の結果の使い回しで、frame.ts は列ごとに最後の 1 組（入力と結果）を覚える。比べは行・束・字の要素の数に比例（ヘルツの指摘 18、P4-SHELL-TYPES-001 の AC02 (5)）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-persona-walk-tools3.json:382 «210bdb0a83dd3b3c»",
-          "reconstruction/contracts/p4-order-plan.md:146 «9eac62afe8d03827»",
-          "reconstruction/contracts/p4-order-plan.md:227 «bf70d2880e7bbf80»",
-          "docs/specs/reconstruction-p0-contracts.md:425 «8c167706c5a0a9ab»",
-          "docs/specs/reconstruction-p0-contracts.md:1839 «6b9ddf567779f91e»",
-          "docs/specs/reconstruction-display-design.md:560 «0baad32d12b27928»",
-          "docs/specs/reconstruction-display-design.md:503 «492b6c58220e38fd»",
-          "reconstruction/contracts/p4-order-plan.md:809 «79da4f5e99fa51a5»",
+          "reconstruction/contracts/p4-persona-walk-tools3.json",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -589,12 +485,9 @@
         "id": "P4-DS-AC09",
         "requirement": "字と時刻（P2-A9-AC08・AC10 の後継、表 §2.5）: (1) wire の字は text node（textContent か createTextNode）でだけ入れる。screen/** で innerHTML・outerHTML・insertAdjacentHTML・document.write・DOMParser・createContextualFragment・setHTMLUnsafe・on* の属性の字の組み立てと、wire の値からの class 名・属性名・style の字の組み立てを使わない（静的検査で 0 件）。ShellText の token と行（ShellRow）の token と、束（ShellGroup）とカード（ShellCard）の token は tokens.ts の固定表で class へ写し（束の字も text node でだけ入れる、P4-SHELL-TYPES-001 の AC03）、表に無い token には class を付けない。S0 は canvas を使わない。地図を canvas に描く契約（M0）が「wire の字を canvas に描かない」（P2-A9-AC08）を持つ (2) 実 Chrome の smoke で、同じ構造・同じ件数の frame の字だけを <img src=x onerror=…>・<script>・&lt;・改行を含む値に替え、要素の数が変わらず、新しく実行される要素が 0 で、字面が一致する (3) formatJst(value)（P4-SHELL-TYPES-001 で frame.ts から screen/time.ts へ移した）は epoch ms の数か、Z か ±hh:mm の時差を持つ ISO 8601 の字を受け、epoch ms に 32,400,000 を足して Date の getUTC* で読む固定の計算で YYYY/MM/DD HH:mm:ss（0 埋め・24 時間制・時差の字なし）を返す。Intl と端末の時差に依らない。null・時差の無い字・暦に無い日付・24 時・解釈できない値は「時刻不明」を返し（暦に無い日付と 24 時は統合担当の決め 2026-11-25 21:3x、r10-items.md の #13）、別の時刻で補わない（時差の無い字を「時刻不明」にするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）） (4) clockText(epochMs)（time.ts）は同じ計算で「YYYY/MM/DD (曜) HH:mm」、曜は英語の 3 文字（DS-CLOCK-01・04）。時計の時刻はブラウザの時計。P4-DISPLAY-SHELL-004 で、clockText(epochMs, timeOnly) が { date:「YYYY/MM/DD」（timeOnly なら空）, time:「HH:MM」, sec:「SS」 } を返す形に改めた。曜日は出さない（作者の裁定 2026-12-05 17:25） (5) snapshot.generatedAt は画面に出さない（P2-A9-AC10）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-chrome-eew.json:477 «886068cfc48e425c»",
-          "reconstruction/contracts/p2-chrome-eew.json:502 «f17c6fe9984131d4»",
-          "reconstruction/contracts/p4-order-plan.md:843 «1ee5518e6a46df88»",
-          "reconstruction/contracts/p4-order-plan.md:845 «736d8a8ff8ed6fa3»",
-          "docs/specs/reconstruction-display-design.md:367 «7c8fd5d436b5682d»",
-          "docs/specs/reconstruction-display-design.md:370 «b351875ddd3fc4bf»",
+          "reconstruction/contracts/p2-chrome-eew.json",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -602,13 +495,9 @@
         "id": "P4-DS-AC10",
         "requirement": "状態の札の置き場（H01・H02、表 §1.1）: (1) ヘッダの帯を作らない（H02、DS-ALL-10） (2) 状態の札の置き場は画面の上端の中央で、横の中心 960px・上端 40px（作者の裁定 13:52〔送信 13:51:15〕の字「状態の印は上端中央としてください。」、位置の数は統合担当の読み DS-LAYOUT-22。「上 40px」を上端と読むのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS））。出すものがあるときだけ、要る大きさで地図の上に浮かせる。平常時は何も出さない（H01・H02）。受信が止まっている表示の場所もここ（DS-LAYOUT-27） (3) S0 が出すのは 2 つ: 版が合わない（unsupported）ときの札と、詳細を読めなかった（state.detail.status が failed）ときの札。両方なら版が合わない方を先に置く。failed の札は detailRequested で loading になるか、置き換えで refetch になれば次の frame で消える（AC03 (5)）。字は、版が合わないときは「受け取った情報を表示できません」、詳細を読めなかったときは「詳細を表示できません」（作者の裁定 2026-11-25 19:09）。中身の種類・同時に出す数・形と強さは C2 (4) frame の status が空なら DOM に札の要素を置かない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3028 «871b87419ae2cb30»",
-          "docs/specs/reconstruction-p0-contracts.md:3029 «a4fb170e00c3b22b»",
-          "docs/specs/reconstruction-display-design.md:62 «08c434e3999ab906»",
-          "docs/specs/reconstruction-display-design.md:529 «1170c634008f8429»",
-          "docs/specs/reconstruction-display-design.md:628 «f522de14c62c8de2»",
-          "reconstruction/contracts/p4-order-plan.md:786 «e22a0b111f2147a6»",
-          "docs/specs/reconstruction-p0-contracts.md:1391 «3f9c6bc381ec057b»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -616,11 +505,9 @@
         "id": "P4-DS-AC11",
         "requirement": "破棄経路と資源（R52、D-AC06、台帳 40、表 §2.6）: (1) main.ts の購読（EventSource、addEventListener、setTimeout・setInterval、requestAnimationFrame）は 1 つの破棄の表に登録して張り、張り直すときは先に同じ表から外す。EventSource の再接続はブラウザの自動の再接続に任せ、listener を張り足さない。observer（ResizeObserver・MutationObserver・IntersectionObserver・PerformanceObserver）は使わない（画面の大きさは window の resize で受ける） (2) 実 Chrome の smoke で、server を落として戻す再接続と、ページの番号の切替をそれぞれ繰り返した後の listener・timer・EventSource の数が最初と同じ（回数は smoke に書く） (3) layout を読む API（getBoundingClientRect・getClientRects・offsetTop/Left/Width/Height/Parent・clientTop/Left/Width/Height・scrollTop/Left/Width/Height・getComputedStyle）を screen/** で使わない（静的検査で 0 件）。画面の大きさ（DS-SCREEN-02 の倍率）は起動の時と window の resize の handler でだけ innerWidth・innerHeight を読み、更新の処理と時計の更新では読まない (4) 測るための mount、描かないページの mount、詳細の候補の全部の mount をしない（D-AC06） (5) 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）。P4-DISPLAY-SHELL-004 で、毎秒 時計の字だけを書き替え、年月日か時分が変わる tick で全体を描き直す形に改めた（timer 1 本のまま）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受けた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:71 «a4785e44d38a663e»",
-          "reconstruction/contracts/p4-order-plan.md:810 «4cbd5857a1d99e06»",
-          "docs/specs/reconstruction-p0-contracts.md:1843 «8c834f0f834d4714»",
-          "docs/specs/reconstruction-display-design.md:227 «6efaf7236fcfe135»",
-          "docs/specs/reconstruction-display-design.md:367 «7c8fd5d436b5682d»",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -628,8 +515,8 @@
         "id": "P4-DS-AC12",
         "requirement": "E04 の測る所（表 §8）: (1) main.ts は snapshot を受けた時（snapshot の event の handler の始め）と、その snapshot の frame を描いた後の最初の paint（requestAnimationFrame の次の frame）に、streamId と sequence を名前に含む performance.mark を置く。mark は直近の 64 版の分だけ残し（P4-DS-RET-03）、描く前に合流した版と、描画の止まる間の版の received も消す（統合担当の決め 2026-11-25 21:3x・21:5x、r10-items.md の #14） (2) smoke は開発機の Chrome でこの 2 つの差を記録して成果物に書く（合否にしない） (3) E04 の正式の測定（暫定 p99≤250ms、Pi の Chromium）は PM で、p99 は走行中に読む（mark は直近の分だけ残る）。S0 の受入は測る所があることまで（分け方は統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定））",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2055 «da2605b0ad504b31»",
-          "reconstruction/contracts/p4-order-plan.md:339 «284e39f8a0cb27c2»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -637,13 +524,8 @@
         "id": "P4-DS-AC13",
         "requirement": "D-AC05・D-AC18 の S0 分（表 §1・§3）: (1) 最上層のカードが出入りしても列の割りの矩形は変わらない（AC06 (3)。描く矩形は覆いで 96px ずれる、AC06 (5)） (2) 時計の矩形は 1〜5 件の緊急地震速報の場所と重ならず、6 件では clockRect が F の場所の外へ動かす（AC04 (3)。件数はframe に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6））。開いたカードと時計の関係は DS-OPEN-65 と一緒に C0 (3) カードの枠（DS-CSS-02: 面 surface、線 2px の surface-edge、角 radius-card 4px で中を切る、行の区切り 2px の divider、見出しの行。見出しの行と行の区切りの class は ShellRow の token を tokens.ts の固定表で引いて付ける。カードの線 2px は高さに含め、中身の矩形を縮めない〔時計の線は DS-CSS-12 の border のまま〕。統合担当の決め 2026-11-25 21:3x・22:0x、r10-items.md の #15）と画面の根（DS-CSS-01）と時計の札（DS-CSS-12・DS-CLOCK-03）の CSS を S0 が index.html の style に 1 つずつ置き、各カードはその class を使う。縦のリボンを作らない (4) D-AC05 の S0 分は (1)(2)。下端の補正とページの操作を隠さないの 2 つは C0（DS-OPEN-65、開いたカードの下端とページの表示）へ送る (5) 押して上げたカードが緊急地震速報のカード（大カードを含む）の手前に出る形は、作者の裁定（2026-11-23 21:44・21:51、2026-11-24 20:54）による D-AC05「緊急大カードを隠さない」の例外。ユーザーが押した間だけで、緊急地震速報のカードの組が変われば戻る（DS-LAYER-21）。spec:1842 の本文は置き換えず、この条を真実源とする（Q-DS-SPEC-REVISION）（この値は spec r6 の行の写し。r7・r8 で改め、P4-DISPLAY-SHELL-004 で受ける）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1842 «bb8fc66481fec539»",
-          "docs/specs/reconstruction-p0-contracts.md:1855 «28217bd0fdd3a039»",
-          "docs/specs/reconstruction-display-design.md:381 «3dbd7da628040ff3»",
-          "docs/specs/reconstruction-display-design.md:382 «657b231cb36d34af»",
-          "docs/specs/reconstruction-display-design.md:392 «55e88ecce269bbfd»",
-          "docs/specs/reconstruction-display-design.md:369 «3fdaccc244fafa73»",
-          "docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -651,9 +533,8 @@
         "id": "P4-DS-AC14",
         "requirement": "全部のカードの契約の 2 行（計画の原則）: S0 が画面に出す字は時計の字、「時刻不明」（P2-A9-AC10 の字）、ページの表示の字（「2/4」の形、AC08 (11)）、版が合わないときの「受け取った情報を表示できません」と、詳細を読めなかったときの「詳細を表示できません」（作者の裁定 2026-11-25 19:09）だけ。呼びかけの文言を出さない（H10）、利用者の目に触れる字に開発の中の言い換えを使わない、は本契約の差分にほかの字が無いことで満たす（試験の名前・コメントは利用者の目に触れない）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:19 «bf6fb04148702992»",
-          "docs/specs/reconstruction-display-design.md:70 «194e268a2b58528e»",
-          "docs/specs/reconstruction-display-design.md:71 «8ddfd722f0988258»",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -664,10 +545,9 @@
           "reconstruction/tools/corpus/sequences.json#unmet:O11:6",
           "reconstruction/tools/corpus/sequences.json#unmet:O11:7",
           "reconstruction/tools/corpus/sequences.json#unmet:O11:8",
-          "docs/specs/reconstruction-p0-contracts.md:1787 «093b2c02be506dfb»",
-          "docs/specs/reconstruction-p0-contracts.md:1813 «d6dd904f421c65fa»",
-          "reconstruction/contracts/p4-order-plan.md:72 «4afdac6561b8f1a3»",
-          "reconstruction/contracts/p4-display-capacity.json:487 «1428ba957654fca1»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-order-plan.md",
+          "reconstruction/contracts/p4-display-capacity.json",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       },
@@ -675,12 +555,7 @@
         "id": "P4-DS-AC16",
         "requirement": "押して層を入れ替えた形の組み立て（screenFrame と main.ts、表 §5.2、作者の裁定 2026-11-24 20:46・20:54、統合担当の決め D1〜D3 2026-11-24 21:2x・R1〜R2 2026-11-24 22:0x）: (1) screenFrame は shell.raised のうち今のページの列のカードにある id だけを placeLayers に渡す（ほかは無視する） (2) 下がったカードを状態に持たない。raised から id を外せば、重なる上がったカードの無くなった緊急地震速報のカードは最上層へ戻り、上がっていたカードは中間の層の同じ位置へ戻る（文 2 の「押す前の重なりに戻る」、AC06 (5)〜(7)） (3) 開いている間は、中間の層に開いたカード（opened のあるカード）を渡さない（DS-LAYER-16、統合担当の決め、版 13 で作者に見せた） (4) main.ts は snapshot を採るたびに（合流しない）reduceShell に shellSync の sync を当て、描く前にも同じ nowMs で当ててから screenFrame を作る。shellSync は screenFrame と同じ集め方（表 §2.4 の「集め方」、AC08 (3)(5): snapshot が無いか unsupported ならカード無し、max を越えた分は使わない）で集めたカードから、slot のカードの id（slot の順、6 まで）と opened のあるカードがあるかを返す（D3・DS-LAYER-22。新しく届いた緊急地震速報のカードを、前の操作で上げたカードや開いたカードの後ろに 1 度も描かない。描く前に {A}→{A,B}→{A} と届いても raised は空になり、その間の押下は frame の shell が今の state と違うので効かない）（P4-DISPLAY-SHELL-002 で改めた: (1) は左の列に限り、右の列は rightRaised なら今のページのカード全部。(2) 右の列は rightRaised を偽にして戻す。(4) shellSync は rightCards も返す。002 の AC05・AC04）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:637 «60c9b01bf9c821e8»",
-          "docs/specs/reconstruction-display-design.md:661 «03197661bf0cd678»",
-          "docs/specs/reconstruction-display-design.md:662 «7a349ded311fd8b3»",
-          "docs/specs/reconstruction-display-design.md:703 «99223aa2a42b0b5c»",
-          "docs/specs/reconstruction-display-design.md:704 «d72dbef114a2172a»",
-          "docs/specs/reconstruction-display-design.md:705 «a21dc29b44431b28»",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-tables.md"
         ]
       }

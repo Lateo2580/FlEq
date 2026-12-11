@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "02d2eed5def59bd2ace7e4025df91165bb301649",
-    "sha256": "2d90b466bba83278b7c7953238c2c5518177f34380e2d11659a257d4a63d84c4",
+    "sha256": "f150e4115e1272b09cf6b5d7e99665f444c99bf03f476e10b02455198bee384e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-TH-D-INHERIT",
@@ -201,49 +199,26 @@
         "id": "P3-TH-AC01",
         "requirement": "照合を harness の継承元へ開く（P3-TH-D-INHERIT=A）: (1) p3-tsunami-e01.types.ts:73 の inheritsManifestId と frozen.ts:566 の readP3TsunamiManifest の読みを、P3-TH-D-LOOKUP=B の表 TSUNAMI_INHERITED_MANIFESTS の 2 つの id（\"p3-c4-formal-20261007\"・\"p3-sp-e01-20261027\"）に広げる。types.ts:73 は 2 つの id の union にする。frozen.ts は鍵の tuple を HARNESS_TRIAL_SETUP と同じ書き方の as const の定数（例 TSUNAMI_INHERITED_IDS）で置き、:566 の oneOf にはそれを渡す（oneOf〔frozen.ts:272〕は渡した配列の要素の型 T を返すので、Object.keys(表) を渡すと string になり union に入らない）。表は Readonly<Record<P3TsunamiE01Manifest[\"inheritsManifestId\"], { path: string; manifestSha256: string }>> の型にし、各行に継承元の path と manifestSha256 を置く（C4: reconstruction/test/eew-e01/evidence/p3/manifest.json・3edb1aaed272a09ad21142cc06fcd99074b1e70f2a16f68a4ac4864b2565b05c、harness: reconstruction/test/eew-e01/evidence/p3-harness/manifest-sp-e01.json・6d31c288a971dccf8c053c1bb93f8679581775e6ca622f049a2825ed914e3f9c。どちらも起草時の file の値） (2) verifyFrozenP3TsunamiManifest は、継承元の trialSetupRef・trialSetupSha256 が HARNESS_TRIAL_SETUP（frozen.ts:392）の ref・sha256 と同じなら、津波の manifest の contractSha256 に P3-MEASURE-HARNESS-001 を求め、無ければ『contractSha256 lacks P3-MEASURE-HARNESS-001 (the harness trial setup)』で止める（frozen.ts:420・:422 と同じ形。津波の manifest の trialSetup は :626 で継承元と同一に縛られるので、継承元で見ても manifest で見ても同じ）。あわせて、渡された継承元の text の自己 hash（readSelfHashed で読んだ manifestSha256）が、表で m.inheritsManifestId を引いた行の manifestSha256 と同じことを求め、違えば止める（統合担当の追加の決め。C4 の行は今の evidence/p3/manifest.json の値で固めるので p3-c6-formal-20261009 は通り続ける） (3) 変えないもの: :622 の継承元の id の一致、:626 の trialSetup の同一、loads・geometry・fixture・母集団の load/stateRef/stateSha256・establishment の比べ、periodMs・triggerLeadMs の differencesFromC4 の検査、A10・C4 形の verifyFrozenP3Manifest。:626 は P3-MEASURE-HARNESS-001 が引くので行と中身を変えず、frozen.ts の :626 より前の行の数を変えない（:566 は行の中の置き換え。鍵の tuple と表は verifyFrozenP3TsunamiManifest の後に置き、表だけを HARNESS_TRIAL_SETUP と同じく export する（tuple は export しない）。(2) の 2 つの照合の行は :626 の後に足す）。:604・:619 の注の『C4』は『継承元（C4 か harness の 1 組で凍結した C4 形）』と読める形に行の中で直してよい。足す理由: 無いと harness 継承の津波の manifest は readP3TsunamiManifest の literal で止まり（frozen.ts:566）、開くだけで鍵を求めなければ、規則の版を固めずに harness の 1 組で凍結できてしまう（frozen.ts の HARNESS_TRIAL_SETUP の注と同じ理由）。継承元の manifestSha256 を表と比べないと、継承元の file を書き換えて自己 hash を付け直した text でも照合を通る",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-tsunami-e01.types.ts:73 «a1eb23a159c8b938»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:272 «676866d29ebd6e17»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:392 «8ca79181b4632720»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:420 «69f22ad4482ac204»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:422 «55710ba64a9bccd1»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:557 «89a6e346b09aa59b»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:566 «a9c5465187c88cd3»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:607 «81653fe4851a5063»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:622 «43161296596b4458»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:626 «32aa3d6045a6de3f»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:676 «d57f30db33a2c4f7»"
+          "reconstruction/contracts/p3-tsunami-e01.types.ts",
+          "reconstruction/src/measurement/eew-e01/frozen.ts"
         ]
       },
       {
         "id": "P3-TH-AC02",
         "requirement": "草案と runner を継承元に合わせる: (1) buildP3TsunamiManifest（tsunami.mjs:155）に継承元を選ぶ引数を 1 つ足し（inheritsManifestId、既定 \"p3-c4-formal-20261007\"）、:160 は TSUNAMI_INHERITED_MANIFESTS でその id を引いた行の path の file を読む。既定を C4 のままにして、既存の T06 の試験（tsunami.test.ts:208）を期待値を変えずに通す（draft.mjs の buildP3Manifest が既定を A10 の 1 組に残した P3-MH-AC05(6) と同じ） (2) :167 の分解に collisionPopulations を足して外す（manifest-sp-e01.json:385 の EEW の衝突の母集団が津波の manifest に漏れないように。津波の衝突は :223 で自分の collisionPopulations を後から置く） (3) :163 の contractSha256 の組み立てに、継承元の trialSetupRef が HARNESS_TRIAL_SETUP.ref なら contractTextsFor(\"P3-MEASURE-HARNESS-001\") を足す（draft.mjs:332 と同じ形） (4) :198・:200 の trigger の『（p3-c4-formal-20261007）』を継承元の manifestId から作る (5) CLI の --draft（tsunami.mjs:258）と予備（run.mjs:1645〜1658、:1650 の buildP3TsunamiManifest の呼び出し）は harness の継承元 p3-sp-e01-20261027 で組む。harness の継承元の id は新しい export の定数を作らず表から引く（表の C4 でない 1 行。2 つの入口とも同じ引き方）。:1646 の注の『C4 の凍結 manifest を継ぐ』を行の中で直す。run.mjs:1653 の draft.c4Text は継承元の text として読み、名前は変えない (6) 正式（run.mjs:1673〜1685）は :1680 の C4_MANIFEST を、manifest の継承元で引いた path に替える（表を m0.inheritsManifestId で引いた行の path。表に無い id は readP3TsunamiManifest の oneOf で止まるので、引けないときは C4_MANIFEST を渡してよい） (7) 行の数: tsunami.mjs は :146 より前の行の数を変えず、:82（P3-EXPIRY-FORM-001・P3-UNREADABLE-MARK-001・P3-VERSION-MATERIAL-001 が引く）と :146（P3-MEASURE-HARNESS-001 が引く）の中身を変えない。run.mjs は行の数を変えず、:49 の import の行の中に表を足すのと、:1650・:1680 と注の行の中の置き換えだけにする（:1680 は P3-MEASURE-HARNESS-001 が引くので配送で付け直す。:1628・:1688・:1742・:1747・:1768・:1813 は他の契約が引く）。tsunami.mjs の import（:20）は行の中で足す (8) tsunami.d.mts の buildP3TsunamiManifest の入力の型に (1) の引数を足す。足す理由: 無いと予備は古い規則の initial-state で黙って走り（台帳 103 と同じ根）、正式は継承元を C4 で読んで照合で止まり、trigger は実際の継承元と違う id を hash に固める",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/tsunami.mjs:23 «05651e3c9537adff»",
-          "reconstruction/test/eew-e01/tsunami.mjs:82 «efbbead8bc868d17»",
-          "reconstruction/test/eew-e01/tsunami.mjs:116 «a92ee487316bc98a»",
-          "reconstruction/test/eew-e01/tsunami.mjs:155 «20341d79d07392f9»",
-          "reconstruction/test/eew-e01/tsunami.mjs:160 «8e191743cd4ea450»",
-          "reconstruction/test/eew-e01/tsunami.mjs:163 «ff7ac54343005834»",
-          "reconstruction/test/eew-e01/tsunami.mjs:167 «f7ea1ef9d63b1efb»",
-          "reconstruction/test/eew-e01/tsunami.mjs:198 «ebc3bcf67d9cde53»",
-          "reconstruction/test/eew-e01/tsunami.mjs:200 «e60a96116187730b»",
-          "reconstruction/test/eew-e01/tsunami.mjs:223 «f07bc3e8a32ef677»",
-          "reconstruction/test/eew-e01/tsunami.mjs:258 «e20c40846897d23d»",
-          "reconstruction/test/eew-e01/tsunami.d.mts:17 «e914374acd98b56e»",
-          "reconstruction/test/eew-e01/draft.mjs:332 «4705894a6800a1ce»",
-          "reconstruction/test/eew-e01/run.mjs:49 «2c43874cc8bf0b6f»",
-          "reconstruction/test/eew-e01/run.mjs:1645 «d2b628e5e9acfce0»",
-          "reconstruction/test/eew-e01/run.mjs:1650 «910323d4075c9cd3»",
-          "reconstruction/test/eew-e01/run.mjs:1653 «df073dcf52eeef6d»",
-          "reconstruction/test/eew-e01/run.mjs:1680 «365d8e984e10e105»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-sp-e01.json:385 «dd3cf251cde1c92a»"
+          "reconstruction/test/eew-e01/tsunami.mjs",
+          "reconstruction/test/eew-e01/tsunami.d.mts",
+          "reconstruction/test/eew-e01/draft.mjs",
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-sp-e01.json"
         ]
       },
       {
         "id": "P3-TH-AC03",
         "requirement": "試験（最小。tsunami.test.ts の P3-C6-T06 の describe の中に、既存の inputs・reseal の形で足す。新しい試験 file は足さない）: T01 harness 継承の津波の manifest（buildP3TsunamiManifest を harness の継承元で、seismicCollision ありとなしの 2 つ）が、継承元の text に manifest-sp-e01.json を渡して照合を通り、trialSetupRef が HARNESS_TRIAL_SETUP.ref で、contractSha256 に P3-MEASURE-HARNESS-001 があり、各母集団の trigger が継承元の id を持つ（seismicCollision なしは AC02 (2) の漏れが無いこと） T02 その manifest の contractSha256 から P3-MEASURE-HARNESS-001 を除いて自己 hash を付け直すと『P3-MEASURE-HARNESS-001』で止まり、表 TSUNAMI_INHERITED_MANIFESTS に無い inheritsManifestId は readP3TsunamiManifest で止まり、表と違う manifestSha256 の継承元の text（継承元の値を 1 か所変えて自己 hash を付け直したもの）を渡すと止まる。既存の T06 の 3 試験（tsunami.test.ts:208）は期待値を変えずに通す（既定の C4 継承の組み立てと照合の回帰）。変えたら変更前に理由を報告する。凍結済みの p3-c6-formal-20261009 が照合を通り続けることは vitest にせず、配送で統合担当が 1 回確かめる（artifactRequirements の配送の項 (6)）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/tsunami.test.ts:208 «16451ab1a2f07d1f»"
+          "reconstruction/test/eew-e01/tsunami.test.ts"
         ]
       },
       {
@@ -258,16 +233,11 @@
         "id": "P3-TH-AC05",
         "requirement": "Mac mini の実走（統合担当、配送の後。P3-SEISMIC-PLACE-001 の AC08 (2) の津波の側）: (1) 配送の commit で dist を作り直し、harness 継承の予備 node reconstruction/test/eew-e01/run.mjs --preliminary --tsunami --seismic-collision --only escalation:maxVxse53Received（--only は run.mjs:1740 で窓を絞る。無いと 9 母集団を回す）で衝突の参考の母集団の成立数・試行・1 試行の所要を取り直す（Q-SP-MEASURE の 100/100・3,059.8 ms は古い規則の initial-state で走った値） (2) tsunami.mjs --draft を harness の継承元で、--values に seismicCollision: true・(1) の preliminary・機械の実値（evidence/p3-tsunami/draft-values.json から写すのは 8 母集団の primeLeadMs・triggerLeadMs・preliminary だけ。machine は Mac mini で取り直す。draft-values.json の machine.chromeVersion は 155.0.8059.39 で Mac mini は今 156.0.8078.48 なので、写すと run.mjs:1512 の machineProblems で起動が止まる）を入れて新しい manifestId（例 p3-th-e01t-<日付>）の manifest を作り、reconstruction/test/eew-e01/evidence/p3-tsunami/ に新しい file として commit する（p3-sp-e01t-20261027 と違い repo に入れる。既存の file は書き換えない） (3) 正式の起動の確認: node reconstruction/test/eew-e01/run.mjs --manifest <その file> --windows e01-escalation:maxVxse53Received-run1 が verifyFrozenP3TsunamiManifest と preflightCheck（run.mjs:1485。rulesSource の照合 run.mjs:1494 を含む）を通る (4) その 1 窓を正式に回し、参考の判定（成立／試行・標本・欠落）、T0→T6 の p50・p99・最大の上界と 250 ms（spec:164・:1104）の比べ、実送信→T0・実送信→T6 の分布を本契約の questionResolutions に記録する。p99 上界が 250 ms を越えたら作者へ報告する（正式の Fail にはしない。P3-SP-AC08 (2) と同じ） (5) 順序: 凍結から窓の終わりまで、manifest の contractSha256 の鍵の契約（P3-TSUNAMI-E01-001・P3-MEASURE-HARNESS-001・P3-SEISMIC-PLACE-001 とその依存）を変えない（run.mjs:1680 は今の tree の契約の text で照らす）。本契約の記録と Q-SP-MEASURE の注（『津波の衝突の正式窓は P3-TSUNAMI-HARNESS-001 で測った』と値の場所）は窓の後に書く。P3-SEISMIC-PLACE-001 は閉じたまま",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/run.mjs:1302 «b4d93366af2c02d2»",
-          "reconstruction/test/eew-e01/run.mjs:1512 «7a80f015f065dae9»",
-          "reconstruction/test/eew-e01/run.mjs:1485 «3d4e91ceb6b70d13»",
-          "reconstruction/test/eew-e01/run.mjs:1494 «a2841edb4b327383»",
-          "reconstruction/test/eew-e01/evidence/initial-state.json:177 «049c0f9e3ddf45d6»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/initial-state.json:177 «da5d1a7bb54094bc»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-sp-e01.json:3 «3477dd021a5efed8»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-sp-e01.json:27 «5cce79d7200c55ee»",
-          "reconstruction/contracts/p3-seismic-place.json:161 «fb746d56c51f19e5»",
-          "reconstruction/contracts/p3-seismic-place.json:164 «3f9af2b5f746d33a»"
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/evidence/initial-state.json",
+          "reconstruction/test/eew-e01/evidence/p3-harness/initial-state.json",
+          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-sp-e01.json",
+          "reconstruction/contracts/p3-seismic-place.json"
         ]
       }
     ],

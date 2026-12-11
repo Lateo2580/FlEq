@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "fd6e8f33d962ff768120333470aae277c031cc96",
-    "sha256": "d04cee8e740c9141e86d099b2d3fe989e8855a9a17717a8f4274e5a5bf10c68b",
+    "sha256": "eec8edd1bef308b1b4275f23735f90976e58eadb57e4780d08cdd99a8282a210",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C4-COLLISION-VERDICT",
@@ -626,16 +624,9 @@
         "id": "P3-C4-AC01",
         "requirement": "【工程1】母集団の対応表（P3EewPopulation・P3EewPopulationCondition）: 母集団は6つで、件数はmanifest最上位のwarm-up 100・1,000標本・3 run（spec:1118〜1119）を使い、条件ごとに重複して持たない。(1) fixedBacklog＝spec§7.5の1（A10のformal。負荷N・周期1,370ms・小容量U-Fのforecastと許容範囲、成立の条件なし）(2) maxVpws50ParseStarted＝spec§7.5の2（A10のmaxVpws50DecodeStartedの負荷・初期状態・周期を継承し、起点をfull parse開始に替える。P3-C4-PARSE-MARK）(3) maxWeatherCheckpointEncodeStarted＝spec§7.5の3 (4) maxForecastCheckpointSave (5) forecastDeadlineOverlap（(3)〜(5)はA10のreferenceの負荷・初期状態・周期3,000msを継承。負荷Nの背景は窓の途中でU-Fを変える〔VPWP50 81_01_04でsubjectが1件増える〕が、継承した負荷として扱い、成立率とp99は背景の前後で分けて報告する〔合否は分けない〕。分ける時点は背景のVPWP50の最初の投入で、run-recordのothers〔kind background・headType VPWP50〕の実投入時刻から引き、観測は足さない〔NのVPWP50のfixtureは81_01_04の1つ〕。母集団5の引き金の官署はQ-C4-DEADLINE-SUBJECT）(6) maxVpws50ReceivedThenEew＝衝突試験（負荷N、周期3,000ms、初期状態はA10のinitial-state.json#populations.maxVpws50DecodeStartedを継承。同じWSで最大VPWS50のframeを送った直後に間を空けずEEWを送る）。成立の条件（establishment）: (2)〜(5)はstartOffset（開始から1ms後を目標に投入し、T0が対象処理の開始後0〜5msかつ処理中、spec:1133。(5)の対象の区間はspanで代わりの条件に替えうる、AC13(1)・P3-C4-ALT-SHAPE）、(6)はsentBeforeLargeFrameIngested（EEWの実送信をhostの時計へ直した区間の上界が、VPWS50のT1〔mailbox入場＝受理の完了〕より前。受信直後の待ちが実際に重なったことを示す。VPWS50の受理が終わった後に届いたEEWはfixedBacklogと同じものを測るので数えない）、(1)はnone。(6)のscopeとoriginはP3-C4-COLLISION-VERDICTで決まり、Aなら参考（1 run）・T0、Bなら正式・injectorSend。ほかの5母集団はoriginがT0。正式標本はAなら5×1,000×3＝15,000件、Bなら18,000件（RET-01）。spec§7.5の4（容量縮退・津波同時）、P4/P5の母集団、津波（C6）は含めない。対応表（母集団ID↔spec§7.5の番号↔A10のID↔R61の条件↔計画の行）をmanifestの草案に載せる",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1118 «63335bec643675ba»",
-          "docs/specs/reconstruction-p0-contracts.md:1119 «602b2dfb3cc1795e»",
-          "docs/specs/reconstruction-p0-contracts.md:1126 «18ddda3377534592»",
-          "docs/specs/reconstruction-p0-contracts.md:1127 «fc0a64a35f9697f1»",
-          "docs/specs/reconstruction-p0-contracts.md:1128 «da7c0eac758c489a»",
-          "docs/specs/reconstruction-p0-contracts.md:1129 «bd2f411aa451df51»",
-          "docs/specs/reconstruction-p0-contracts.md:1133 «0a085841e24bbc6a»",
-          "reconstruction/contracts/p3-order-plan.md:155 «21c281f3f97962d5»",
-          "reconstruction/contracts/p3-order-plan.md:157 «8ad61a51e88bb9b0»",
-          "reconstruction/contracts/p2-eew-e01.json:562 «2aefa884931f4241»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p2-eew-e01.json",
           "reconstruction/contracts/p3-e01-reaccept.types.ts"
         ]
       },
@@ -643,13 +634,8 @@
         "id": "P3-C4-AC02",
         "requirement": "【工程1】集計と判定（spec§7.5、E01）: 正式の各母集団・各runで、成立した試行（sampleIndexを持つもの）だけからnearest-rankのp50/p95/p99/maxを[L_i, U_i]で出し、p99(U_i)≤250msかつ欠落0だけをPass、p99(L_i)>250msまたは欠落1以上をFail、それ以外（時計の区間幅超過・証拠不足）を未確認とする（spec:1142・:1143）。合算も報告するが、各runを合算値で救済しない。warm-upを分位点に混ぜない。T0から10秒までに実paintが無い標本は欠落、callbackに届かない投入はcallbackNotReachedの欠落（A10と同じ）。overlapNotEstablishedの試行は標本に数えず、injectionFailuresとも別に数えて報告し、Passを妨げない（spec:1133の「理由付きで別記」）。投入→T0とT0→T6を別に記録し（計画:62）、投入→T0は合否に使わない。例外として、originがinjectorSendの母集団（COLLISION-VERDICT=Bの衝突母集団）は実送信→T6（injectedToT6、投入側→hostとhost→Chromeの2つの対応区間を合成した区間。幅が5msを超えれば未確認、RES-01）を同じ式で合否に使う。全母集団で実送信→T6の分位点を記録する。参考の母集団（scope reference）のrunにも正式と同じ規則でPass/Fail/未確認を付け（実施不能はBlocked）、verdictに入れず報告する。P3E01Verdictは正式の全母集団の全runがPassのときだけPass、1つでもFailならFail、それ以外で1つでも未確認なら未確認。実装はjudge.tsのtally（分位点・時計区間・欠落の規則）を母集団の型で一般化して共有し、summarizeEewE01の挙動と既存の試験は変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1121 «c45e4376d94f5013»",
-          "docs/specs/reconstruction-p0-contracts.md:1133 «0a085841e24bbc6a»",
-          "docs/specs/reconstruction-p0-contracts.md:1141 «6d9d63f029934dfb»",
-          "docs/specs/reconstruction-p0-contracts.md:1142 «f0743c498380a707»",
-          "docs/specs/reconstruction-p0-contracts.md:1143 «74f54e911312b3e8»",
-          "docs/specs/reconstruction-p0-contracts.md:2052 «d6ff68c7ef2b9b22»",
-          "reconstruction/contracts/p3-order-plan.md:62 «77bdc4ba5db0bf63»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p3-e01-reaccept.types.ts"
         ]
       },
@@ -657,11 +643,10 @@
         "id": "P3-C4-AC03",
         "requirement": "【工程1】runnerの準備: (1) 試行ごとの成立の判定: runnerは各試行の後（paintまたは10秒の後）にhostの観測（JSONL）から対象の開始（parse開始・encode開始・保存の開始・期限処理の開始、衝突ではVPWS50のT1）とT0を引き、成立をその場で判定する。母集団5の対象の保存は、引き金の期限回収を含む保存に限る: U-Fの1 stepは世代を1上げ、入力の採用のstepはその世代の観測generationRaisedを1行出し、期限回収のstepはgenerationInputIdsが空で行を出さない（owner-runtime.tsのreduceUnit）ので、引き金の採用の世代より後でどの入力の行も無い世代を含む保存（CheckpointMeasurementのgeneration）を期限回収を含む保存とする。採用の保存だけ・背景の入力の保存だけは選ばず、採用と回収がまとまった1回の保存は選ぶ。背景の受信の中で引き金を回収した世代（weather-timeseriesのcollectが受信の1回のdirtyにまとめる）は入力の行を持つので選ばない（安全側の取りこぼし）。採用の行が無い引き金は対象なし（targetNotObserved）。行の不在を回収と読めるのは返信がすべて反映されたときだけ: generationRaisedはmailboxが完了を受けたinputDoneにしか出ず、そのときprocessingの行も出る（host.tsのonInputDone）ので、試行の投入以後にT2の行があってprocessingの行が無い入力が1つでもあれば対象なし（安全側）。parserが拒否した入力もT2はあるがprocessingが無いので、同じく対象なしになる（安全側）。負荷Nにparserの拒否が常にあると母集団5はBlockedになるので、予備測定で負荷Nのparserの拒否が0件であることを確かめる。遅れ・停止で反映されないownerの保存はcheckpointの行自体が出ない（composition-root.tsのcheckpointDone）。前提: この窓で入力によらずU-Fの世代が上がるのは引き金のsubjectのvalidUntilだけ（初期状態は空でU-Fに通知予約は無く、背景のsubjectは報告時刻を今へ動かすのでvalidUntilは報告の49時間後・retainUntilは7日後で窓の中に来ない）。正式の起動時の確認で、引き金の官署が母集団5の負荷のVPWP50に無いことを照らし、あれば走らせない（Q-C4-DEADLINE-SUBJECT）。判定は純関数1つ（establishment・対象の開始と終了・T0・投入側の対応区間を受けて成立か理由を返す）。warm-upの0〜99は成立の判定をせず、順に振る（spec:1118の別IDの固定入力）。成立の判定は正式の試行にだけ行い、成立したものにだけ連番のsampleIndex 100〜1099を振り、不成立はattemptIndexだけを持つoverlapNotEstablishedとして記録する（index空間に入れない）。attemptIndexはwarm-upを含めた通し番号で、maxAttemptsもwarm-upを含めて数える。窓（母集団×run）ごとにmanifestのstopCondition（最大試行数・最大経過時間）に達したら、その窓をBlockedにする。runnerの既存の窓の期限（見込み×2）はこのmaxDurationMsで置き換える (2) 版の結び付けを実行場所ごとの行順の窓にする（P3-C4-T3-BINDING）。run.mjsのpublishedByとanalysis.mjsの版の結び付けから「1件ずつ同期に処理」の前提を外す。T0の後の拒否は理由の文字列のままの欠落、次のT2が来なければ窓の終わりで閉じる (3) 投入側のping（P3-C4-RUNNER-LIVENESS）と、各窓のframe間隔の最大値の記録 (4) AC15の再集計を生データだけで行えるように、AC15の窓でrunnerが接続を切ったhrtimeと、充填の完了時点のstate/（保存物）と/snapshotの本文を窓のrawとして保存する（A10のclosure.mdが挙げた不足） (5) 保存の占有の集計からverify段を外す（C1で定常経路から消えた。verifyが出た試行は別の段として数え、encode・writeへ足さない） (6) Pi第1段用に、Chromeを起動せずbackendだけを測る走らせ方: 試行の完了条件は対象の版のT4の観測（10秒で欠落）、記録はT0〜T4と保存・資源。予定時刻どおりの投入は既存のreplayPumpを使い、新しい仕組みにしない。Piの/proc/pressureとvcgencmdの記録は統合担当のshellのloopで取り、runnerにコードを足さない。新しいrunnerやbenchmark frameworkを作らず、reconstruction/test/eew-e01/**の既存runnerを改修する（RES-03）。A10の版付き結果（evidence/windows/a10-p2-20260930b）と凍結manifestは書き換えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:62 «77bdc4ba5db0bf63»",
-          "reconstruction/contracts/p3-order-plan.md:184 «074c1bede0cf6d17»",
-          "docs/specs/reconstruction-p0-contracts.md:1133 «0a085841e24bbc6a»",
-          "reconstruction/contracts/p3-dmdata-connect.json:572 «06ca95d761bfc44d»",
-          "reconstruction/contracts/p3-checkpoint-step1.json:66 «ed23f8a9cdaff9af»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-dmdata-connect.json",
+          "reconstruction/contracts/p3-checkpoint-step1.json",
           "reconstruction/test/eew-e01/evidence/windows/a10-p2-20260930b/closure.md"
         ]
       },
@@ -669,86 +654,60 @@
         "id": "P3-C4-AC04",
         "requirement": "【工程2】計測点の設置（C3b配送後の配置に1回だけ置く）: (1) full parse開始と終了（P3-C4-PARSE-MARK）。P2HostObservationとOwnerReplyのdecodeにxmlParseStartedMonotonicMs・xmlParseEndedMonotonicMs（number | null）を足す (2) E14の区間（spec:864の4時刻、計画§4.5の記録）: OwnerReplyのcheckpointDoneにgrantStartedMs（ownerが権を受けて処理を始めた測定時刻、印が無いときnull）を足し、hostは新しい観測kind checkpointGrant（runId・grantId・unit・同じ返信のCheckpointMeasurementのattemptIds・dirtyObservedMonotonicMs〔publisherがそのunitのdirtyを最初に反映した時刻〕・grantSentMonotonicMs・ownerStartedMonotonicMs・doneReceivedMonotonicMs）を権1回につき1回出す。これで書込み権の待ち（dirtyの反映→権の送出）・ownerの着手までの待ち（送出→着手）・capture/encode/hashとwrite/sync/rename（既存のCheckpointMeasurementの段）・ackの反映（段の終わり→返信の受信）に分ける。既存のCheckpointMeasurementの段とattemptIdの結合は変えない (3) E15のwrite別計数（P3-C4-WRITE-COUNT。checkpointDoneのwriteCountsと観測kind writeCount） (4) E07の観測kind mailbox（P3-C4-E07-SOURCE=B。hostのtickごとと投入側のping frameの受信ごとにMailboxStatsの値を1行、triggerで区別）。本契約で足す計測点・包み・message・観測は、測定の印（OwnerStartData.measured、config.observe != null）が無いとき作らない。既存の計測（decode・processing・CheckpointMeasurementの時刻取得）は変えない。足した観測fieldは追加だけで、既存のfieldの意味を変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:864 «6a7712e8d448213a»",
-          "docs/specs/reconstruction-p0-contracts.md:2066 «9816b55af233a5a4»",
-          "docs/specs/reconstruction-p0-contracts.md:2067 «f867801b1fa94b3d»",
-          "reconstruction/contracts/p2-eew-e01.json:726 «14dce7bcaa5b873c»",
-          "reconstruction/contracts/p2-eew-e01.json:102 «a44b4cf63f0ffe57»",
-          "reconstruction/contracts/p3-order-plan.md:186 «232d5e21c1e59cfe»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-eew-e01.json",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C4-AC05",
         "requirement": "【工程2】E15の再検収（e01:102の全要素）: checkpoint・tmp・logのwriteの帰属不能0（writeCountのconfirmedがfalseのthreadがある窓は未確認、P3-C4-WRITE-COUNT。threadごとの包みで数えたbyte・回数と、CheckpointMeasurement・診断recordから帰属したbyte・回数が、区分ごとに一致する）、保存と診断のwriteの別計数（測定成果物のwriteと区別）、保存前段の同期区間の占有時間（C1後は記憶なしの最初の読み込みとcapture・encode・hash。ownerのthreadの値）、verify段の読んだbytesの別計数（encode・writeへ二重加算しない。正式でverify段が0回なら「未観測」と報告し、Passと呼ばない。P3-C4-FREEZE-DECISIONSの(5)）を、A10と同じ保持上限の窓で測る。単位別のencode回数・総encode/write byte・ownerの占有時間を報告し、byte/保存・受理・日も示す。改善の根拠のない新しい閾値を作らない",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-eew-e01.json:102 «a44b4cf63f0ffe57»",
-          "docs/specs/reconstruction-p0-contracts.md:2067 «f867801b1fa94b3d»"
+          "reconstruction/contracts/p2-eew-e01.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C4-AC06",
         "requirement": "【工程2】PERF-P3の再検収（e01:93）: E02は同じP負荷とN負荷で各1,000標本以上×3 runのp99≤暫定100ms、E05は同じ窓でNode RSS最大≤暫定300MiB（N）・400MiB（P）、E06の判定（spec§9.9の3式）は凍結manifestの同じCの65周期の窓で行う。超過があったら、その原因の分類（--expose-gc後のRSS・数時間の窓など、台帳61の追記）は、条件（GCの時点・長さ・負荷）を決めた別の窓を新しいmanifestIdで統合担当が発注して行い、C4の凍結manifestには含めない。超過の原因が未分類のあいだはE06をPassと呼ばない（spec E06の「超過原因未分類のまま合格にしない」）。統合担当が2026-10-07に確定: 条件が決まっていない分類を凍結manifestに入れると、結果を見てから条件を決めることになる（spec:1106）。RSSはプロセス全体の値で、heapUsed・externalはthreadごとに取り（owner 4本〔P3-SEISMIC-PLACE-001 で 4 本〕とpublisher）、RSSを足し合わせない。A10のFail・超過（manifest a10-p2-20260930b）を遡って変えず、暫定上限を変えない。これはe01:93の再検収条件の判定で、本番性能の判定（Pi、P5）とは呼ばない。E02-P・E05-PがなおFailなら、D-P3-2の再裁定の材料（Piでのunitごとの保存回数・書込量を含む）を作者へ報告する",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-eew-e01.json:93 «ebfc93a60ae82362»",
-          "docs/specs/reconstruction-p0-contracts.md:2053 «5e9334289c7fb257»",
-          "docs/specs/reconstruction-p0-contracts.md:2056 «5468bd61c697fdf7»",
-          "docs/specs/reconstruction-p0-contracts.md:2057 «ffc6a6df7c9d4951»",
-          "reconstruction/contracts/p3-order-plan.md:199 «d09042ab88f09a5d»"
+          "reconstruction/contracts/p2-eew-e01.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C4-AC07",
         "requirement": "【工程2】報告の窓: (1) E03（最大VPWS50、ownerの処理開始T2→decision・公開用射影確定T3のp99、暫定1秒、queue待ちT1→T2は別計数）は報告。Mac miniは回帰検出、Piは予備確認で、本番の判定はPi（P5、計画§4.5） (2) E07（P3-C3B-E07-WINDOW=A）: NとCの各60分。観測の出どころはP3-C4-E07-SOURCE。全遷移で宣言上限内、通常入力の最大待機年齢≤暫定5秒、入力停止から10秒以内に入力mailboxのpending・in-flightが0（spec:2058のとおり、実行場所を絞らない）、Cのwarm-up後の周期末backlogの件数・byteが前周期末以下。判定は境界をまたがない証拠だけで行う: ① 周期末backlog: 投入側はCの各周期の最後のframeの後、次の周期の最初のframeの前にpingを1つ送り、そのpingのmailboxの行を周期末の値とする（同じWS接続の受信順で境界に一致する。tickの行は周期末に使わない） ② 入力停止後の排出: 完了時刻を、最後の入力のT0の後で非空だった最後の行（下界）と最初の空の行（上界）で挟み、上界≤T0＋10秒でPass、下界＞T0＋10秒でFail、それ以外は未確認。runnerは上界の行が出るまでhost.stop()を呼ばない（stopでtickが止まる）。幅を狭めるため停止後にpingを足してよい ③ 最大待機年齢: 入力ごとのT1→T2を上界、行のoldestPendingAgeMsを下界とし、上界≤5秒でPass、下界＞5秒でFail、それ以外は未確認。窓の中でownerが停止またはunresponsiveになったら、その窓はFail（原因を記録）。N窓はpingで生存期限を避ける (3) E12（旧新を同じ入力・初期状態・Nodeで別実行、A10の窓のまま） (4) AC15の再集計（AC03の(4)で保存した生データだけから。費用報告の規則はP2-A10-AC15のまま） (5) 受信1回あたりのviewの複製回数とbyte（台帳49）、publishの回数・byte・直列化時間 (6) 通知の初回試行がownerの採用の返信を待つ時間（spec:956の初回1秒の内訳） (7) E14（AC13(3)の束の窓を正式の窓でも回す。judgmentPlacesのE14のとおり本番の判定はPi〔P5〕で、Mac miniの値は報告）。(1)〜(7)はE01の合否に使わない。窓の共有は、共有する各測定の条件を満たすときだけmanifestのsharesWindowWithに書いて行い、E01の窓は共有しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2054 «726413a61a98e64b»",
-          "docs/specs/reconstruction-p0-contracts.md:2058 «c5a19c3c5d58ec9b»",
-          "docs/specs/reconstruction-p0-contracts.md:2063 «4b4c2419085d5b27»",
-          "docs/specs/reconstruction-p0-contracts.md:956 «26c466d1a7f4b166»",
-          "reconstruction/contracts/p3-order-plan.md:191 «60a0dd184764ac57»",
-          "reconstruction/contracts/p3-execution-split.json:936 «1e30466a1dfe7c91»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-execution-split.json"
         ]
       },
       {
         "id": "P3-C4-AC08",
         "requirement": "【工程2】Mac miniの予備測定（manifest凍結の前、計画:159）: 速さに加えて証拠が成立することを確かめる。① 入力と時刻（投入IDとcallbackの対応、未到達の扱い、full parse開始の観測、成立の判定と成立率、時計区間の幅）② 表示と判定（実paint、欠落判定、集計の入力が揃うこと）③ 保存と長時間（verify段の扱い、E15のwriteの帰属、E14の区間、AC15の切断時刻・state/・/snapshot、pingとframe間隔）。U-E・U-W・U-Fが同時にdirtyになる条件（AC13(3)の窓）でE14（各dirty更新を含む世代のackまで≤3秒、各保存のp99の和を全体のp99と呼ばない、計画:218）を取る。あわせて、C3aから引き取った値（Q-C3A-C4-MEASURES: RSSとthreadごとのheap、最大VPWS50のingressJsonMs、viewの複製量〔取り方はP3-C4-VIEW-COPY〕、通知の初回試行の待ち）を取る。衝突母集団を1,000標本取り（warm-up 100を別に）、実送信→T6を6つの成分に分けてP3-C4-INGRESS-JSONを判定する。正式測定の所要を窓ごとに「初期化＋試行の所要×(100＋ceil(1,000÷成立率))＋後処理」で積む（warm-upは別IDの固定入力で成立を要しない、spec:1118。成立率は1−不成立の率。fixedBacklogは1）。参考の目安はA10b（a10-p2-20260930b）の実績で、fixedBacklog 1 run 25.2分、参考測定1試行3.36秒、E02 6窓計1.7時間、E03 1.0時間、E06 1.1時間、E12 0.5時間。成立率100%ならE01はCOLLISION-VERDICT=Aで約14.6時間・Bで約16.7時間、周辺の窓（E07のN・C各60分を足す）は約6.3時間で、合計約21〜23時間。成立の条件を持つ5母集団（(2)〜(6)）の成立率が50%ならE01だけでAで約26.7時間・Bで約30.7時間。この値で各窓のstopCondition（最大試行数・最大経過時間）を決める。成立率が低く所要が窓に収まらない母集団は、所要時間と試行を報告し、manifest凍結の前に統合担当が代替条件を固定する（spec:1133。凍結後は変えない、spec:1106。Q-C4-ALT-CONDITION）。N・P・Cの再生時刻とperiodMsは機械の速さに合わせて変えない。Mac miniではChromeを前景で実行し、窓の間はcaffeinate -dで画面のスリープを止める（背景・ロック・スリープで描画とtimerが間引かれない状態を手順に書き、試行の前に確認する。A10のMac miniの参考測定ではdisplaysleep 5で画面が消えていた可能性がある）。build・test・測定はMac miniの独立checkout（測るcommitに固定したworktreeで、node_modulesはnpm ci --ignore-scripts、distはそのcheckoutのtsc。開発中のcheckoutとreconstruction/dist・node_modulesを共有しない）で回し、測ったcommitを結果に記録する。NO-GOのときは、rawに証拠が揃っていれば再集計、取得漏れなら該当窓の取り直し、製品か測定条件を直したら新しい版として影響する条件を再検収する（計画:159）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:157 «8ad61a51e88bb9b0»",
-          "reconstruction/contracts/p3-order-plan.md:159 «d81307e8b66b9886»",
-          "reconstruction/contracts/p3-order-plan.md:218 «c60076e915feb659»",
-          "reconstruction/contracts/p3-order-plan.md:220 «8f752aac520fde50»",
-          "docs/specs/reconstruction-p0-contracts.md:1106 «531dc4a11a01dc61»",
-          "docs/specs/reconstruction-p0-contracts.md:1133 «0a085841e24bbc6a»",
-          "docs/specs/reconstruction-p0-contracts.md:2066 «9816b55af233a5a4»",
-          "reconstruction/contracts/p3-execution-split.json:936 «1e30466a1dfe7c91»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-split.json"
         ]
       },
       {
         "id": "P3-C4-AC09",
         "requirement": "【工程1（C3a配置の回）・工程2（C3b配置の回）】Pi予備確認（D-P3-7、二段）: 第1段（Pi単独、backend）は投入側と新築hostをPi上の別プロセスで動かし、localhostのWSで流す（AC03の(6)）。条件は最大VPWS50の処理中・U-Wのencode中・U-Fの保存中のEEW、U-E・U-W・U-Fの同時dirty（E14の区間、計画:218。AC13(3)の窓をbackend単独で）、「U-Wの大型処理＋U-Fの処理と保存＋旧築稼働中にEEW」の重ね合わせ。単体の比較（処理完了を待って次を送る）と、N/P/Cから選んだ窓の予定時刻どおりの投入（replayPump）の両方。runnerの投入の前倒し（run.mjsのlead。保存600ms・期限回収2,400msはMacの所要に合わせた値で、C3a配置の回ではPiでmaxForecastCheckpointSaveの成立が0/198）は、Piで成立する値を予備で求めてrunnerの引数にし、使った値を記録に残す（負荷とperiodMsは変えない）。第2段（Pi backend＋Mac miniのChrome、工程2）は実paintまで確かめ、Pi・Macの時計はspec:1141〜1143の往復対応で結び、別機械の単調時計を直接引き算しない。通信経路（LAN・Tailscale・SSHトンネル）を記録し、本番と違う経路の値を本番のE01にしない。第2段はPiとMacの両方を測定機として扱い、測定の窓では両方でbuild・test・他レーンを走らせない（計画:112）。記録: 「実送信→T0」「T0→T2」「T2→採用・射影完了」「採用・射影完了→公開完了」「T0→T6（第2段）」「実送信→T6（第2段）」の区間、E14の分解（AC04(2)、C3a配置の回は既存のCheckpointMeasurementだけ）、ingressJsonMs、同じ窓のPiの/proc/pressure/{cpu,memory,io}・vcgencmdのclock・temp・throttled（統合担当のshellのloop）、threadごとのheapとプロセスのRSS、unitごとの保存回数・書込量。通知はsilent（spawn先を/usr/bin/true）で、実通知の検収ではないと結果に書く。標本は条件ごとにwarm-upを別に取り30件程度×3回から（RES-07）。100件未満のp99は「観測最大」と書く。見るのは次の5つ: EEWが大型処理に追従して止まる、publisherがownerの完了を待つ、書込み権が戻らず他の単位が保存できない、RSSが上限を明らかに超える、queueが一方向に増える。それに加えて、工程1（C3a配置）ではC3aの性質①〜⑤だけ、工程2（C3b配置）ではC3bの性質①〜④も（P3-C4-PI-PROPERTIES）。異常が無ければ「この予備条件では再現せず」と書き、E01・E14などのPassと呼ばない。異常が出たら原因を分類して作者へ報告し（D-P3-9。C5以降の着手禁止条件にしない）、PiのE14の3秒超過はD-P3-2の再裁定の契機として報告する（D-P3-8）。配置: Piの作業複製（公開fixtureだけ。公開mainにgitで追跡されているfileと読む、作者確認2026-10-06。台帳63の~/p3-benchの前例）でnpm ci --ignore-scriptsとtscをPi上で行い、distとnode_modulesを機械間で共有しない。旧築の保護: 別のdirectory・state・port・記録先、新しいdmdata購読を使わない。MemAvailableが2GiBを下回る、swap-in/outが正の10秒窓が3つ続く、新しいthrottleが30秒続く（spec E16・E17の暫定値）のどれかで新築側を止め、旧築を止めて測定を成立させない（P3-PI-HARNESS-001 の窓は P3-PH-D-LEGACY=B（2026-10-28 作者裁定、窓の間は旧築を止める。手順は P3-PH-AC08）。第1段の「旧築稼働中にEEW」の重ね合わせはP3-PI-HARNESS-001 の窓では測らず、P5 の並走検収（spec:2148〜2150）へ送った（P3-PH-D-LEGACY=B、第 1 段も含む、2026-10-28 作者裁定））。P3-PI-HARNESS-001 の第 1 段の窓（2026-10-29、backend 単独、main 3a359586）の記録は P3-PI-HARNESS-001 の Q-PH-STAGE1-20261029、Q-UWR-REMEASURE へ移管した分は P3-UNIT-WRITE-RIGHT-001 の Q-UWR-REMEASURE の requiredEvidence の行。使った前倒しの値は --save-lead-ms 43（maxWeatherCheckpointEncodeStarted）・815（maxForecastCheckpointSave）・--deadline-lead-ms 3（forecastDeadlineOverlap）で、同じ窓の較正の run（既定の 600・2,400 ms）の trials[].trigger の中央値から決めた。見る 5 つは、この予備条件では再現せず（衝突 run の EEW の T0→T2 は p50 0.35〜0.45・観測最大 6.6 ms で大型処理に引きずられない、host の RSS の最大 561 MB、mailbox の limitViolations 0、書込み権は全 unit で戻り未 ack 0）。Pi の資源の値は旧築が止まった条件のもの。（2026-10-29 午後、第 1 段の続きの窓 b、P3-PI-HARNESS-001 の Q-PH-STAGE1B-20261029）forecastDeadlineOverlap を --deadline-alternative〔Q-C4-ALT-CONDITION の encodeThroughWrite、C4 の正式と同じ条件〕で 3 本、成立 30／78・30／74・30／88〔0.441・0.469・0.385〕、対象の区間 p50 1.25〜1.29 ms、成立した試行の T0→T4 の観測最大 9.56〜10.99 ms。E07 の N・C〔各 20 分〕はどちらも summarizeE07 で Pass。（2026-10-29 夜、Pi 第 2 段、P3-PI-HARNESS-001 の Q-PH-STAGE2-20261029）Pi の backend と Mac mini の Chrome〔LAN 越し〕で衝突 3 本、各 40 試行・成立 30・paint 40、T0→T6 p50 41.1〜47.9 ms・観測最大の上限 60.2〜75.2 ms、時計区間の幅の最大 1.88 ms、summarizeP3E01 の予備の判定は 3 本とも Pass",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:112 «c81c3e4ab8b07d22»",
-          "reconstruction/contracts/p3-order-plan.md:184 «074c1bede0cf6d17»",
-          "reconstruction/contracts/p3-order-plan.md:185 «3ffd79bd1eb674c4»",
-          "reconstruction/contracts/p3-order-plan.md:186 «232d5e21c1e59cfe»",
-          "reconstruction/contracts/p3-order-plan.md:187 «30557e27fbc10ebf»",
-          "reconstruction/contracts/p3-order-plan.md:188 «1ba26093ab88cc11»",
-          "reconstruction/contracts/p3-order-plan.md:189 «0579acb10a2f2c0a»",
-          "reconstruction/contracts/p3-order-plan.md:204 «6dbae61d532de8c8»",
-          "reconstruction/contracts/p3-order-plan.md:205 «ca5b4f54e5320f4e»",
-          "reconstruction/contracts/p3-order-plan.md:218 «c60076e915feb659»",
-          "reconstruction/contracts/p3-order-plan.md:327 «68f7494dfae4719e»",
-          "reconstruction/contracts/p3-execution-split.json:926 «19a912125e91eec1»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-execution-split.json"
         ]
       },
       {
         "id": "P3-C4-AC10",
         "requirement": "【工程2】manifest凍結（計画§1.1の3、正式測定の前）: P3E01Manifestを予備測定の後、正式測定の前に凍結し、self hashと使用する全契約ID→meta.sha256を持たせる。固定するもの: 継承するA10の負荷N・P・Cと初期状態（hashで照合）、6母集団の条件（scope・establishment〔spanを含む〕・triggerLeadMs・forecast・stopCondition）、warm-up・標本数・run数、ping間隔とframe間隔の上限、E02・E03・E05・E06・E07・E12・E14（束の数・run数・intervalMs）・E15の条件と窓の共有、補助窓ownerHeap、機械の役割（正式測定はMac mini）と凍結時の機械の実値（CPU・メモリ・OS・Node・Chromeの版。A10のMacBook M5からの差を含み、A10との比較は機械が違う参考値）、条件ごとの判定場所（judgmentPlaces: E01・E02・E03・E05・E06・E07・E14・E15。P3-C4-MACHINES）、Chromeの条件、O09のC4分の版付きsubset（o09Subset、計画:40）〔P3-SEISMIC-PLACE-001 で衝突の参考の 2 母集団を足した: 凍結した 6 母集団の型 P3EewPopulation と populations の鍵は変えず、P3SeismicCollisionPopulation（maxVxse53ReceivedThenEew）を P3E01Population（trace・注入の記録・結果の population）と P3E01Manifest.collisionPopulations で持つ。collisionPopulations のある新しい manifest だけが P3-SEISMIC-PLACE-001 の meta.sha256 と観測点 30,000 の VXSE53 の元の fixture の hash を求める〕。結果を見てから母集団・除外条件を変えない（spec:1106）。凍結の前にCodexの総合レビュー（D-P3-10の「C4の測定準備一式」、新規スレッド・read-only・Astra high、Claudeの自己評価を添えない）を通す。凍結後のmanifestを変えるときは新しいmanifestIdで、影響する条件を測り直す",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1106 «531dc4a11a01dc61»",
-          "reconstruction/contracts/p3-order-plan.md:40 «c4be59ca24a3e392»",
-          "reconstruction/contracts/p3-order-plan.md:191 «60a0dd184764ac57»",
-          "reconstruction/contracts/p3-order-plan.md:207 «68a0ce6993c90b5e»",
-          "reconstruction/contracts/p3-order-plan.md:323 «de6cdc07eb05bfb9»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p3-e01-reaccept.types.ts"
         ]
       },
@@ -756,13 +715,9 @@
         "id": "P3-C4-AC11",
         "requirement": "【工程2】正式測定と結果: 凍結manifestで正式の母集団×3 runと参考の母集団を測り、P3E01VerdictとPERF-P3・E15・報告の窓を版付き結果に残す。分割の単位は窓（母集団×run、E02などの各窓）で、日を跨いでよい。各窓は自分のwarm-upと初期状態から始め、結果は窓ごとの最新attempt（既存のlatestById）を使う。runnerの--windowsはBlocked・未実施の窓だけを再実行する現行の規則を保ち、未確認の窓（時計の区間幅超過など）は同じmanifestでは取り直さない（測定を改善して新しいmanifestIdで影響する窓を測り直す、spec:1143）。窓1本の上限時間はmanifestのstopCondition.maxDurationMsで、達したらBlocked。VerificationStatusはPass/Fail/Blocked/N/A/未確認を分け、unit test・予備測定・Pi予備確認・A10の参考測定を正式Passに代用しない。測定の窓では同じ機械でbuild・test・他レーンを走らせない（計画:112）。未達はP3-C4-FAIL-PATHに従う。N7・IR06（§7.6のparse分離B）がC3aの配置で構成として閉じたことは、parse母集団のE01、衝突母集団の実送信→T0・T0→T6・実送信→T6のp99、P3-C4-INGRESS-JSONの結果を証拠に記録する（帰属がXML parse主因の未達なら閉じたと書かない）。版付き結果（rawに基づく証拠・凍結manifest・機械検証の結果）をCodexの総合レビュー（D-P3-10の「C4の結果」、新規スレッド・read-only・Astra high、Claudeの自己評価を添えない）に渡す。生データとprivate corpusはMac・Mini・Piのローカルに置き、公開のActions・artifactに渡さない。版をまたぐ証拠の採用（統合担当が2026-10-07に確定、Q-C4-DEADLINE-SUBJECT）: この規則が受けるのは、判定の前に条件を替えたBlockedの母集団（Q-C4-DEADLINE-SUBJECTの型。元のmanifestのその母集団の窓がBlockedか未実施）だけで、FAIL-PATHの再検収と未確認の窓の測り直しはこの規則の外（別途裁定）。このとき、P3E01Verdictを、窓ごとに採ったmanifestId・manifestSha256と窓記録のsha256を並べた採用表から組む。照合は集計の時の検査script（reconstruction/test/eew-e01/adoption.mjs）で行い、runnerの合算は1つのmanifestのまま広げない。(1) 採用表はmanifestごとに測定commitを書き、そのcommitの契約文・入力で、そのmanifestが固定した契約hashを検証する。採る窓の記録のpreflight.gitHeadはそのcommitと一致すること（今のtreeの契約文ではmeta.sha256が変わって通らないので、旧版の窓は旧版の測定commitで検証する。例: 旧p3-c4-formal-20261007は、その窓の記録のgitHead〔凍結のcommit fc8299dcの見込み〕を採用表に書く） (2) 新しいmanifestと元の差は、manifestId・manifestSha256・contractSha256と、採用表に書いたclosedのquestionResolutionが認めたfieldだけ（Q-C4-DEADLINE-SUBJECTはpopulations.forecastDeadlineOverlap.triggerの文だけ。triggerLeadMs・stopCondition・establishmentなどの違いは拒否）。差分は結果に載せる (3) 旧manifest（evidence/p3/manifest.json）は書き換えず、新しいmanifestは別のpathに凍結する (4) 影響する母集団は全runを新しいmanifestから採り、旧と新を混ぜない。新しいmanifestから採れるのはその母集団のE01の窓だけ。旧の記録はstatusを問わず（全attempt、無ければ未実施として）結果に並べる (5) 各窓はそのmanifestの中で最新のattemptを採り、それより前のattemptのstatusも結果に載せる。同じ窓・同じattempt番号の記録が2つあれば拒否する。同じmanifestの中の再開照合（最初の窓の記録とgitHead・distSha256・runnerSha256・機械の一致）を採る窓ごとにもう一度通し、緩めない。manifestをまたいでもdistSha256と機械（CPU・コア数・メモリ・OS・Node・Chrome）は同じであること (6) 同じ窓を2回採らず、元のmanifestの窓はすべて採用表に載せる。窓のstatusは窓記録のまま写し、scriptは標本から判定し直さない（信頼するのは、raw〔e01-assembled.json・run-record.json〕が窓記録のhashと一致し、その母集団・run・試行が採る窓と一致する記録の、測定時のrunnerの判定だけで、照合できない窓は未確認）。背景の前後の分割（AC01）は、採る窓に加えて、同じmanifestの前のattempt（Blocked）と置き換えた旧の窓にもrawがあれば出し（合否は変えない）、rawが無い・照合できない窓は報告不能と書く",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:112 «c81c3e4ab8b07d22»",
-          "reconstruction/contracts/p3-order-plan.md:207 «68a0ce6993c90b5e»",
-          "docs/specs/reconstruction-p0-contracts.md:1143 «74f54e911312b3e8»",
-          "docs/specs/reconstruction-p0-contracts.md:1151 «0c7e70e81284f01e»",
-          "docs/specs/reconstruction-p0-contracts.md:1153 «2a30d897001b96e0»",
-          "docs/specs/reconstruction-p0-contracts.md:1155 «253098a9cc645bbc»",
-          "reconstruction/contracts/p2-eew-e01.json:66 «03daf3864bb0a01c»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-eew-e01.json"
         ]
       },
       {
@@ -770,18 +725,15 @@
         "requirement": "既存試験・最小実装・計算量: reconstructionのゲート（tsc 2本・vitest・shuffle・checker 3本）を通す。A10のeew-e01試験（frozen.test.tsのa10-p2-20260930bの凍結manifestの検査、judge.test.tsのsummarizeEewE01を含む）は期待値を変えずに緑。期待値を変えてよいのは、(a) verify段を保存の占有に数えない（C1）(b) 版の結び付けを実行場所ごとの行順の窓にした (c) execution-split.test.tsのP3-C3A-T03のcheckpointDoneのkeyの集合（工程2） (d) 同じT03のdeadlineDone・inputDoneのkeyの集合にheapが加わる（工程2b） (e) 同じT03のinputDoneのkeyの集合にinputGenerationsが加わる（工程2c）、の5つだけで、変更前に一覧を報告する。足した仕組みごとに「無いと何が壊れるか」を成果物に1行で書く（artifactRequirements）。受信経路（WSのcallback→mailbox→owner→公開）に、測定の印が無いときの時刻取得・包み・直列化・メッセージを足さない（既存の計測は変えない）。runnerと解析の集計は全標本×全標本の走査をしない（入力IDとplaceでMapを引く）。decodeMaterialのsignature変更に伴うP1契約とC3a契約の改訂は統合担当が合流時に記録する（本契約のallowedPathsに契約JSONは無い。工程2のfileはQ-C4-PHASE2-BASEでallowedPathsに足した）",
         "evidenceRefs": [
           "AGENTS.md",
-          "reconstruction/contracts/p3-checkpoint-step1.json:66 «ed23f8a9cdaff9af»"
+          "reconstruction/contracts/p3-checkpoint-step1.json"
         ]
       },
       {
         "id": "P3-C4-AC13",
         "requirement": "【工程2b】凍結の前に足すもの（AC08の計画が見つけた不足。製品の挙動は変えず、印が無いときは何もせず、受信経路に費用を足さない）: (1) 凍結した条件を正式のrunnerが読む: P3EewPopulationConditionにtriggerLeadMs（number | null。保存・期限回収の母集団(3)〜(5)で、引き金を予測tickの何ms前に送るか。ほかはnull）を足し、代わりの条件はP3-C4-ALT-SHAPEの形で表す。正式（--manifest）のrunnerはleadと対象の区間をmanifestから読み、既定値（600・2,400ms）と元の対象を使わない。予備の--save-lead-ms・--deadline-lead-ms・--deadline-alternativeは予備だけのまま (2) P3E01Manifestにo09Subset（Readonly<{ sequenceId: \"O09\"; sequencesSha256: string; positions: readonly number[] }>）を足す。値はQ-C4-O09-SUBSETで凍結の時に決める (3) E14の同時dirtyの窓（P3-C4-E14-WINDOW=A。【工程2c】の4点〔①の訂正・通知のsilent・③④・間隔20秒〕は、予備で30束中0束しか成立しなかった調査を受けて統合担当が2026-10-06に確定）: auxiliaryにE14を足し、束の数（minSamplesPerRun）・run数・束の間隔（auxiliaryの条件に足すintervalMs: number | null。E14だけ非null）をmanifestに固定する。予備の既定は30束・20秒、正式は凍結の時に決め、intervalMsは20秒以上にする（訂正の通知予約は15秒で期限が切れ、その回収でU-Eがもう一度dirtyになるので、15秒では次の束のT0とぶつかる）。E14の窓の通知のbackendはsilent（spawn先を/usr/bin/true）に固定する（保存のdirty→ackを測る窓で、通知は判定しない）。① 束ごとに新しいdirty更新を作る（fixtureの書き換えはrunnerの側で、製品に触れない。入力IDは束ごとに新しい）: 充填（nearCapacityFramesのleaveRoomForP）はU-Eの通常のEventIDを512件保持し、新しいEventIDはcapacityExceededになるので、束kのVXSE45は充填済みの通常のEventID（20240417000000＋k。束の数は512以下）を使い、Serialを充填時の値＋1、InfoTypeを「訂正」、報告時刻を束の時刻にする（U-Eの保存は通知の記録〔intents・deliveryRecords。P3-NOTICE-LEDGER-001の後はintents・notices〕が変わるときだけ起き、通知済みのEventIDにSerial＋1の発表を送っても世代が上がらない。訂正なら毎回intentsが2件でき世代が＋1になり、subjectは増えない）。VPWS50は充填済みのnational（通常）を、VPWP50は充填済みのsubject（官署0。Cの周期と同じ）にofficeを置き換えて、どちらも報告時刻を束ごとに進めて更新する（新しいsubjectを足さない） ② 起点と世代（unitごと、束の入力そのものに結ぶ）: ownerは測定の印があるときだけ、inputDoneの返信にinputGenerations（その入力が世代の増加に寄与したunitと、その返信の時点のcurrentGeneration。ownerのRuntimeStep.generationInputIdsにその入力IDがあるunitだけ。印なしはnull）を載せる。publisherはその返信を反映した時点で、inputGenerationsのunitごとに観測kind generationRaised（runId・inputId・unit・generation・monotonicMs）を1行出す。入力の前の期限回収で上がった世代はgenerationInputIdsに入らないので行を作らない。束の入力IDとunitの行のgenerationを束の世代、monotonicMsを起点にする（dirtyObservedMonotonicMsはE14の束には使わない）。行が無いunitがある束は、inputNotAdoptedとして未確認に数える ③ 束は予定時刻に送り、前の束の保存を待たない ④ 束の成立（区間の重なり）: unitごとの区間を［起点、⑤のackのdoneReceivedMonotonicMs］とし、3 unitの区間が重なる（起点の最大＜doneReceivedの最小）なら成立、重ならなければnotSimultaneousとして未確認に数える ⑤ ack: unitごとに、束の世代以上を保存してresultがacknowledgedの最初の返信（checkpointGrantの行。grantIdが返信の単位で、その権がいつ送られたかは問わず、起点より前に送られてin-flightだった権も含む。再照合は元のattemptIdを使い回すので試行のattemptIdでは区切らず、再照合の成功を含む）のdoneReceivedMonotonicMs。dirty→ackはunitごとに起点→そのdoneReceived。保存の失敗・成否不明（ackUncertain）・保存不要・未返信で成功に結べないunitがある束は、集計から落とさず未確認として数える ⑥ 成立して成功に結べた束で、unitごとのdirty→ackのp50・p99・maxと3秒超えの数を報告し、各保存のp99の和を全体のp99と呼ばない（計画:218）。不成立・未確認の束は理由ごとに数えて報告し、成立して成功に結べた束が0ならE14は未確認。正式の窓でも束を回す（AC07の(7)）。Macの値は報告で、判定場所はPi（P5）。通知がsilentの窓は保存の経路を通るが、実通知のときの完了時間・保存回数と同等とは扱わない。Pi予備確認（AC09）は同じ窓をbackend単独で回す (4) ownerのthreadごとのheap（P3-C4-OWNER-HEAP=B'、Q-C3A-C4-MEASURES）: 観測kind ownerHeap。deadlineDoneの返信ごとは全窓で、inputDoneの返信ごと（大型処理の直後の値）は補助窓ownerHeap（E03と同じ最大VPWS50の入力・初期状態、1 run、件数は凍結の時に決める）でだけ。E01・E03・衝突の窓ではinputDoneに載せない。RSSは足し合わせない (5) 通知の初回試行がownerの採用の返信を待つ時間（spec:956、Q-C3A-C4-MEASURES）: 観測kind notificationAdoption。予約の要求の送出→返信の受信→adapter呼出しの開始を分け、intent生成からの待ちはcreatedAtWallMsとreservationSentWallMsの差で出す。報告でE01の合否に使わない (6) 受信1回あたりのviewの複製の回数とbyte（台帳49、Q-C3A-C4-MEASURES、AC07(5)）はP3-C4-VIEW-COPY=Bの形で、参考量として出す（観測を足さず、複製の帰属は判定しない） (7) 母集団2の投入の自己較正: AC01の「開始から1ms後」の開始はparse開始で、今のrunnerは引き金の実送信から1ms後にEEWを送っていた（Mac miniの予備で43試行・成立0、T0はparse開始の中央24ms前）。runnerは直近10試行の「parse開始−引き金の実送信（hostの時計へ直した値）」の中央値を予測値とし、引き金の実送信から予測値＋targetOffsetMsの時刻にEEWを送る。予測値は試行の記録に残す。最初の10試行はwarm-upの中で予測値を作る（予測値が無い間は今の送り方）。成立の判定の関数・0〜5msの幅・manifestは変えない。触るのはrun.mjsだけ",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:218 «c60076e915feb659»",
-          "docs/specs/reconstruction-p0-contracts.md:956 «26c466d1a7f4b166»",
-          "docs/specs/reconstruction-p0-contracts.md:1106 «531dc4a11a01dc61»",
-          "docs/specs/reconstruction-p0-contracts.md:1133 «0a085841e24bbc6a»",
-          "docs/specs/reconstruction-p0-contracts.md:2066 «9816b55af233a5a4»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-e01-reaccept.types.ts"
         ]
       }
@@ -836,7 +788,7 @@
         "purpose": "regression",
         "referenceIds": [
           "P3-C4-AC03",
-          "reconstruction/contracts/p3-checkpoint-step1.json:63 «22fd089520c1c8b6»"
+          "reconstruction/contracts/p3-checkpoint-step1.json"
         ],
         "behavior": "【工程1】C1後の集計: verify段の無い定常保存の測定記録でsummarizeE15とcheckpointWindowsの占有がencodeだけになり、verify段のある試行（記憶なし）はverifyを別に数えてencode・writeへ足さない。既存のaux-measures・ac15の試験の期待値の変更はAC12の(a)の一覧どおり"
       },

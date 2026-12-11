@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "cd1da9ca2954b084c7dec297b1c16de589dc69e81d9466a77f2a9f867448bf65",
+    "sha256": "1e518cd86f441ae671499101934c0a6d2854ff2d134f011e6382a63147997f31",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P2-A8-D03",
@@ -384,125 +382,108 @@
         "id": "P2-A8-AC01",
         "requirement": "A1の三具体view（admissionによる調整はP3-CURRENCY-COVERAGE-001で廃止）を起動時に必ずそろえ、restored/empty/unavailableを欠けさせず初回snapshotを作る。RuntimePublishedOutcomeとRuntimeDisplayChangeはunit帰属を保持する。summary/full共通itemsはP2-A8-SUMMARY、確認はP2-A1-CONFIRMATION、channelはAC10に従う。理由: 初回や縮退で障害を空/正常と誤表示させない。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1298 «059f657d648c3ce8»",
-          "reconstruction/contracts/p2-order-plan.md:83 «b9e9554738516fa4»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A8-AC02",
         "requirement": "P2-A8-SUMMARYを唯一の集計規則とし、operation×固定情報種別3行のactive・reason別件数をfull/summaryで一致させる。総JSON<=1048576なら三分野full。超過時はfull wrapper>65536の分野だけsummaryへ切替え、予算内分野は保持する。summary上界3882<=4096（P3-UNREADABLE-MARK-001の発注3で3774から、P3-RECOVERY-001の発注2で3558から改訂、P2-A8-SUMMARY.bound）、三分野baselineとnotice/common予約は3*65536+131072+65536=393216。activeと同operationのunavailable理由3種/未確認/未知Code/鮮度理由を併存させる境界入力で情報欠落0をassert。理由: spec:1395/1398を両立する。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1372 «9ead394d6f4565e8»",
-          "docs/specs/reconstruction-p0-contracts.md:1839 «6b9ddf567779f91e»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC03",
         "requirement": "Node http ServerResponseの所有者A8が接続上限8を数え9本目を503で拒否し、accepted clientに初回最新snapshot一枚を送る。write()がfalseを返した単調時刻から5秒で接続を閉じ、新着/heartbeatで期限を延長しない。drain後は未送信の最新待機snapshot一枚だけ送る。write()へ既に渡したbyteを差替えない。write結果/drain/close/deadlineをhandleSseへ渡し、HTTP側最新一枚/client待機一枚を守る。理由: slow clientが受信と他clientを塞がないため。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1378 «bd3931bc792709c1»",
-          "docs/specs/reconstruction-p0-contracts.md:1386 «60de5b99306dd65f»",
-          "docs/specs/reconstruction-p0-contracts.md:1387 «a0c8665912cd9df7»",
-          "docs/specs/reconstruction-p0-contracts.md:1389 «ab2ebb427b76d19c»",
-          "docs/specs/reconstruction-p0-contracts.md:1390 «fe02c39d22b8ac89»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC04",
         "requirement": "15秒の名前付きheartbeatは最新worker状態と既知版だけを送る。worker stalled/unresponsive/stoppedをtransportから分離し、heartbeatと再接続だけで情報確認を進めない。health.readyは初回三分野snapshotが公開済みのときだけtrueで、channel probe成功や実可聴を意味しない。理由: 生存と情報充足/音声可聴を混同しないため。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1190 «174d8e21c85706f2»",
-          "docs/specs/reconstruction-p0-contracts.md:1191 «e214e88096eaa2ba»",
-          "docs/specs/reconstruction-p0-contracts.md:1196 «84ba488e3e0001e9»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC05",
         "requirement": "E02のHTTP動作: /healthzはtransport応答とworker状態を分離し、worker stalled/unresponsive/stoppedを正常と返さない。N/P各1000標本以上×3 runの正式測定と判定はA10（P2-A10-AC11）が所有し、A8はその測定が使うhandlerと実serverだけを供給する。T04は非正式の機能試験・予備値で正式E02へ代用しない。未測定・標本不足をPassにしない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2053 «5e9334289c7fb257»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC06",
         "requirement": "A3は起動ごとに新streamIdを一つ払い出す。A8は初回sequence=1、投影内容/配送状態/notice/metadataが変わる公開ごとに+1、完全同値とgeneratedAtだけの差はunchanged。分野contentRevisionの所有者/更新条件/形式はA1 P2-A1-DISPLAY-CHANGES.revisionを唯一の正本とし、A8はその三値をU-E/U-W/U-F順にJSON tuple化して全体semanticRevisionとする(最大70 ASCII bytes)。metadata/確認状態のみでは内容版を進めない。全量stringifyによる変更検出0。理由: 警報化や同Serial訂正を識別し保存ackで内容版を進めない。 P2-A1-ADMISSION-COUNTSの件数のみの変化もmetadata変更として検出する。sequenceの進行はP2-A8-PUBLICATIONの正常公開時だけ。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1849 «e09bf4fe43b4fa7f»",
-          "reconstruction/contracts/p2-order-plan.md:143 «0f2520b7e131519f»",
-          "docs/specs/reconstruction-p0-contracts.md:1348 «74e50b18962d63b1»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A8-AC07",
         "requirement": "E01 markerの所有境界: T3は採用・公開用射影完了（projectSnapshotは時計を受け取らない純関数なので、A3がprojected結果の返却直後に記録する。2026-09-24 統合担当）、T4は対象snapshotをSSE writerへ渡した時刻、T5はA9がChrome受信時に記録する。A8はmarkerだけを出しtrace schema/manifestや正式E01判定を所有しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1111 «87b8c62477d732bb»",
-          "docs/specs/reconstruction-p0-contracts.md:1112 «9481d7045a5e19c4»",
-          "docs/specs/reconstruction-p0-contracts.md:1113 «b6dde3aea48408c0»",
-          "reconstruction/contracts/p2-order-plan.md:143 «0f2520b7e131519f»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A8-AC08",
         "requirement": "P2-A8-NOTICEの有界ID/出典射影・切詰め・容量選択を適用する。RES-05の文字列制限は共通metadata/notice/summaryだけで、full viewの合法上流文字列には適用しない。legalな長い官署名は切詰めて公開しrejectedにしない。共通構造<=65536、snapshot<=1048576をassertする。common構造/文字列の契約違反は既存固定reasonで公開拒否し、時計違反はP2-A8-NOTICE.clockに従う。拒否後もP2-A8-PUBLICATIONの内部stateを採用して差分を継続する。理由: 合法入力を表示制限で受理不能にしない。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1380 «b0831ccba0d8a89d»",
-          "docs/specs/reconstruction-p0-contracts.md:1381 «d6a37a695ee2106f»",
-          "docs/specs/reconstruction-p0-contracts.md:1382 «61acd69b7d226925»",
-          "docs/specs/reconstruction-p0-contracts.md:1383 «4d50ad9c75e911e4»",
-          "docs/specs/reconstruction-p0-contracts.md:1397 «6b2214532af3b9d7»",
-          "docs/specs/reconstruction-p0-contracts.md:1398 «ee9e82d36bc73fe0»",
-          "docs/specs/reconstruction-p0-contracts.md:1403 «9c70f733699e25a7»",
-          "docs/specs/reconstruction-p0-contracts.md:1411 «da0beb0dd236bb92»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC09",
         "requirement": "P2-A8-NOTICEに従い生成/置換/失効する。A4 warningClass/eventId公開と意味版更新をA8発注前の必須先行修正とする。予想震度同値のforecast→warning、VXSE45→VXSE43同event（区分を読めた dmdata の接続で eew.forecast を受けていれば、VXSE43 は host で捨てて U-E に届かない。eew.warning だけの接続と区分の読めない起動では今のまま。P3-EEW-DROP43-001）、既存warningへのfamily追加、取消/終端、W/F正常回復、容量下のnormal優先をassertする。取消noticeは生成0、A7試行履歴を一切参照しない。理由: 誤った新規判定と解消済み危険表示を防ぐ。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1409 «7802ae6efd045690»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC10",
         "requirement": "R41: desktop/soundそれぞれA1 P2-A1-PROBEの初期状態と採用結果を使い、probe前checking、完了後idle/running/stopping=available（直近の試行がA7のnotificationAttemptFailedで終わり、まだdeliveredが無いchannelはfailing。P3-NOTIFY-FAIL-RECOVER-001のP3-NFR-AC03）、unavailable/isolatedは同名表示（failingより優先）。attempt payloadはwireへ出さず、無音probeを実可聴保証としない。理由: channel故障を正常表示へ隠さない。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1190 «174d8e21c85706f2»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC11",
         "requirement": "R42: P2-A1-CONFIRMATIONを正本として各operationのstate/confirmedAtと理由別未確認件数を射影する。snapshot.recovery.restoration=RuntimeRestorationをそのまま写し（P3-RECOVERY-001の発注1でDisplayRecoveryViewを{ restoration, digest }にした。digestは起動時の一覧の頭のダイジェストRecoveryDigestViewで、辿らない起動ではnull〔P3-REC-AC15〕。SnapshotProjectionInputのrecoveryDigestBytesは作るときに1回だけ数えたdigestのbyteで、projectorは共通のbyteにそれを足すだけでdigestを直列化せず、変更の検出ではdigestを参照で比べる〔P3-REC-AC16〕。P3-REC-AC15・AC16により統合担当が改訂）（P3-RECOVERY-001の発注2でDisplayRecoveryViewに切れていた間のEEWの札eewUnverified: EewWindowCard | null〔{ fromWallMs, toWallMs }、両端はhostのwall、札は1枚、P3-REC-D-EEW-WINDOW-OVERLAP=A〕を足した。札はcomparableに入れて直列化して比べ、byteはshellBytesが数えるshell.recoveryに入る。欄の上界は両端を-8640000000000000（17文字、P2-A8-SUMMARYの日時と同じ数え方）とした{\"fromWallMs\":-8640000000000000,\"toWallMs\":-8640000000000000}の61 bytes（両端が16桁なら59 bytes）で、窓は1枚なので定数。P3-REC-AC14(6)により統合担当が改訂）（P3-RECOVERY-001の発注3でDisplayRecoveryViewにunitごとの取り直しの進み具合progress: readonly RecoveryProgressUnit[] | null〔辿らない起動はnull。RecoveryProgressUnitは{ unit, state: running・recovered・notRecovered }か{ unit, state: unsatisfied, reason: 8語 }、p3-recovery.types.ts〕を足した。欄はcomparableに入れて直列化して比べ、byteはshellBytesが数えるshell.recoveryに入る。欄の上界は辿るunit 11件〔U-Eを除く〕がどれも最も長い{\"unit\":\"U-W\",\"state\":\"unsatisfied\",\"reason\":\"clockEvidenceMissing\"}のときの760 bytes（12件でも829 bytes）で、P3-REC-RES-06の発注3の予約4,096 bytesの内の定数。P3-REC-AC11により統合担当が改訂）、保存復元成功と現在充足を混同しない。connection.disconnectedAtは最後の切断観測壁時計(初回null)、lastInputAtは採否を問わない最後の入力受信壁時計。再接続でdisconnectedAtを消さない。restored/empty/U-E非保存currentも未確認で起動し、restore由来recoveryApplied.coverage・部分新報・heartbeatで全体確認しないことをassert。理由: spec:814の部分確認を全体確認へ昇格させない。 lastInputAt（受信地点の壁時計、拒否を含む）とworker状態の製品供給はA10 host（P2-A10-AC13）が行い、それまで本条とAC04の製品経路は未検収として追跡する（累積レビューP1-1・P2-4前半）。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:814 «36a8d3470f32874a»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC12",
         "requirement": "RES-07の合法保持境界を公開fixtureと各unit reducerで作り、各最大付近の投影byteとfull→summaryを計測する。summaryはP2-A8-SUMMARYの導出上界3882（P3-UNREADABLE-MARK-001の発注3で3774から、P3-RECOVERY-001の発注2で3558から改訂）で全合法状態を覆い、実測は導出の検証とする。総量1048575/1048576/1048577、各full分野65535/65536/65537で超過分野だけ縮退をassert。固定全reasonを埋めた最大行、escape官署、最大安全整数、負の日時で上界を検算する。任意subject/Codeの羅列をsummaryへ足さない。理由: 実測後に上限を再裁定する未閉鎖の契約にしない。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1395 «7abf4f3b7f3ee456»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC13",
         "requirement": "P2-A8-COSTの責任分界/計数受入を実行する。A1 metadata view再生成0とA8 metadata走査0を別に検収し、outcomeなし削除、W/F一subject変更、summary→fullの再利用を含める。理由: 受信時に保持総量分の再処理を要求しない。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1399 «0cf9ee68c956003f»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC14",
         "requirement": "P2実HTTP serverを起動する場合bindは127.0.0.1/::1だけ。文字列はJSON.stringify済みdataとしてSSE framingに入れ、生の入力文字列をevent/id/data行へ連結しない。HTMLとして解釈させない描画とR38全国通知の明示はA9表示契約の責務で、設定fieldは増やさない。理由: P4認証前の外部公開とSSE枠注入を防ぐため。（測定の起動経路〔host-launcher〕が明示で渡す 1 つの IPv4〔{ measurementAddress }〕だけは例外。設定・CLI 引数からは作らない。P3-PI-HARNESS-001 の P3-PH-AC01）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1298 «059f657d648c3ce8»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC15",
         "requirement": "A9資材の最小静的配信（2026-09-28 A9点検 論点a）: startDisplayServerのoptionsに1 field browserAssets?: { htmlPath: string; moduleDirectory: string }を足し（無指定なら従来どおり）、渡されたA9のHTML入口とES module出力directoryだけを、/eventsと同じloopback originで配信する。GET /はHTML入口をtext/html、GET /chrome-eew/<name>.js（nameは[a-z0-9-]+）は出力directory直下の既存ファイルだけをtext/javascriptで返し、それ以外・path区切り・..・不存在は404。出力はdirectory直下の[a-z0-9-]+.jsのフラット配置とし、ブラウザmoduleのimportも同階層の./<name>.jsに限る。directory一覧・CORS・キャッシュ層・汎用静的framework・このfield以外の設定を作らない。資材が渡されないserverは従来どおり3 endpointだけ。理由: reconstructionのCommonJS出力はブラウザで読めず、別originからの配信はCORSと試験専用の別経路を要する。node:fs・node:pathはこの資材の読取りとpath検査だけに使う。publish観測（A10 P2-A10-AC15、R62）: optionsのonSerializeへ、publishごとの実際の1回のJSON.stringifyの区間（直列化だけ、client writeを含まない）と得た文字列のUTF-8 byteを渡す。計測のために再直列化せず、無指定なら何もしない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:380 «3310d34e8ebde856»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       }
     ],

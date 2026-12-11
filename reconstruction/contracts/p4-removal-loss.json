@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "37fbd7f3cf6a175af75067c0ad34efb590b1971d",
-    "sha256": "fbef8fd78140ab55136c252c16d2516397d13b92aed5b23c77425e17314ef240",
+    "sha256": "373dc8794bac6fe165edbde807d0b332ef9bb4fbb4ce77ef3024f60915f7cdd6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-RL-D-RESTART",
@@ -332,11 +330,11 @@
         "id": "P4-RL-AC01",
         "requirement": "消えた理由の型と運び（表 §1.1）: (1) DisplayRemoval は表 §1.1 の閉集合（mixed は P4-RL-D-MIXED=B で、取り直しの採用の正味の差分と、U-W の府県の行の受信の step で行ごとの語が 2 語以上に分かれたとき〔作者裁定 2026-11-22 15:54、AC02 (2)〕だけが付ける、AC03 (5)。expiredWhileStopped は AC04 (4) の owner の置き換えだけが付ける）。RuntimeDisplayChange は after が null のとき removal を必ず持ち、null でないとき持たない判別共用体にする。null でない側は U-W の府県の行の departed（AC03 (5)）を、null の側は期限の回収の dueWallMs（AC04 (4)）を任意に持つ（無いと: 12 unit のどれかが理由を付け忘れてもコンパイラが止めない） (2) removal の定義は after が null かつ before が null でない差分。U-E の消えたカードの一覧は差分ごとでなく EventID のカードごとに 1 件（P4-EEW-DISPLAY-001 の P4-EEW-D-REMOVAL-CARD、表 §9.1 (i)） (3) 同じ subject の変化をまとめる所（各 unit の merged と push、owner の output、publisher の wireChanges、display-wire の changesOf と、P4-DISPLAY-VOCAB-001 が足した mergedByUnit〔display-wire.ts:703〜。before だけを最初の差分から取り、ほかの欄は最後の差分のまま運ぶので、removal は最後の変化のものになる。9 分野の語彙と 12 分野の items と消えた理由の一覧はここを通る〕（発注前点検 2026-11-22））は最初の before と最後の after を取り、removal は最後の変化が after を null にしたときのその変化の removal。後から after が null でない変化が来たら removal は無い (4) 前置きの期限と受信が 1 つの返信に並んでも（owner-host.ts の output）、停止の確定（composition-root.ts:1601 の wireChanges）でも、差分ごとの removal が新しい射影に届く (5) 理由は outcome の transition の字から引かない。outcome・LossTally を下流で突き合わせて理由を決めない（B0 の表 r7 §13.2 の決め方を採らない）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-shared-runtime.types.ts:235 «f32ebc72eb82f3f1»",
-          "reconstruction/src/runtime/owner-host.ts:421 «910631e381d4aaba»",
-          "reconstruction/src/runtime/composition-root.ts:1601 «c1b5e13b830e8731»",
-          "reconstruction/src/view-projector/display-wire.ts:894 «c1e47bbb64ec6709»",
-          "docs/specs/reconstruction-p0-contracts.md:3192 «5c28b4bfdc60fbd0»",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p4-removal-loss-tables.md"
         ]
       },
@@ -344,10 +342,10 @@
         "id": "P4-RL-AC02",
         "requirement": "unit の消える所（表 §1.2、ヘルツの返事の 4 の 21 組と各 unit の取消・解除の行）: (1) 12 unit は、表 §1.2 の各行の消える所で理由を付ける: 容量の退去は evicted、期限の回収で表示から外れたときは expired（時計の確認が済む前に期限の印 expiryPending が立って表示から外れるときを含み、消える点はその分岐。10 unit の印を立てる所は P4-RL-D-CLOCK-PENDING の reason。保留の確定の時は表示の差分が無いので付けない。作者裁定 2026-11-22）、保持の期限の削除（U-Q の取消済みの地震、U-F の retainUntil）は retentionEnded、取消の受理は cancelled、解除・最終報・消滅・確率 zero は ended、U-B の replaced・aliased は replaced（U-W の府県の行は (2)） (2) U-W の府県の行（operation/area/府県）は、府県に勝つ行が 1 つも残らないときだけ消える（weather-current-public.ts:165）。解除の区域も行を作るので、ふつうの報の status 解除（weather-current.ts:724〜:725）では行は消えず、行が残る差分になって理由を付けない（P4-RL-D-CELL=A、Q-RL-MIXED-FREQUENCY (3)）。行が消えたときは、その step で府県から外れた報（報の before がその府県に 1 つ以上の行を持ち、after が null か after のその府県の行が 0。行の数は weather-current-public.ts の cellsOf〔:56〜:78、報ごとに WeakMap の cellCache に持つ〕の府県別の行の配列の長さで、同じ file から読み出す関数を 1 つ export する。公開の areaKeys〔:191〜:193〕は行の無い府県も返す〔cellsOf は :74 で空の配列も入れる〕ので使えない。VPNO50 の終了が 3x の行を全部外した府県は 0 になる）の原因から決める: 取消は cancelled（戻す版が無い取消〔系列の初報の取消、historyUnavailable、weather-current.ts:635〜:636〕も cancelled。spec H17「取消は画面に出し」による。読めない印は監視の行の側の話で removal の語にしない。統合担当の決め 2026-11-22 の 1）、件数の退去（weather-current.ts:664〜:670）と byte の退去（weather-current-unit.ts:440・:443）は evicted、VPNO50 の終了（weather-current.ts:547〜:558 の endSnapshot が 3x の行を外す）は ended、全国報の入れ替え（:700〜:702 の displaced）と報の更新（:703）は replaced。規則（発注 2 のレビューで 1 本にした、統合担当の決めと作者裁定 2026-11-22 15:54）: 府県の行が消えたら、消える前に出ていた行ごとに語を取る。その行の報がこの step で変わったならその原因、変わっていないならその行を負かした報（この step で変わった報）の原因、語が付かない行は語なし。行ごとの既知の語が 1 語に揃えばその語（語なしの行が混ざれば unknown）、既知の違う 2 語以上なら語なしの行が混ざっても mixed（P4-RL-D-MIXED の訂正。訓練・試験の件数の退去と同じ受理の初報が重なる並びで起きる、判断カード 2026-11-22-P4-消えた理由の重なりの訂正）。初めて入る全国報が覆う並び（replaced）、全国報の取消で前の版に戻る並び（cancelled）、府県報の「発表警報・注意報はなし」が全国報の行を外す並び（初報・更新は replaced、取消は cancelled）もこの規則で 1 語に決まる（前の書き方は外れた報だけから決めていて、この 3 つで unknown か誤った語になった）。容量の unavailable（capacityUnavailable、weather-current-unit.ts:486。domain の addUnavailable〔weather-current.ts:465〜:472〕が候補の報の今の current を外す）で行が消えたときは evicted（統合担当が受けた 2026-11-22。理由: 報の current は容量で外れたので、押し出しと同じ語にする）。情報を持たない監視の行（before.current が null）は、報の原因があればその語、無く coverageConfirmed で印が解けたなら markCleared (3) 期限を過ぎて届いた報（P4-RL-D-LATE=B、作者裁定 2026-11-22）: 期限の回収（受信の中の collect〔U-Q・U-L・U-N・U-V〕、U-B の遅着の採用、前置きの回収〔owner-runtime.ts:483〜:484〕、owner-host の forced 回収〔owner-host.ts:121〕、期限の入力）が先に表示から外した subject は expired。同じ入力で受けた報がその subject の取消・解除・置き換えでも、その報の原因に置き換えない。同じ reduce で報の受理と回収が並ぶとき（U-L の遅れた取消・解除を採用して同じ reduce で回収する、landslide-unit.ts:357）も、合流（AC01 (3)）は最後に記録を消した回収の expired を取る (4) unknown は、unit が原因を知らない所だけに付ける。after が null の差分を作る所は reduce の合流のほかに、10 unit の recoveryChanges（U-E・U-F に無い）と U-W の rowChanges（reduce と recoveryChanges の両方が使う）がある。recoveryChanges の removal は unknown のままでよい（採用で AC03 の Map の値に置き換わる）。U-W の rowChanges は reduce の側で (2) の府県の行の規則を当てる。発注 2 の成果物に、unit ごとの unknown を付けた所の file:行と理由を列挙する（0 件なら 0 件と書く） (5) U-E は eew.ts の changed(before, after) の呼び出しで付ける: 期限 :380 は生きている current なら expired、終端の current なら取消は cancelled・最終報は ended（P4-EEW-DISPLAY-001 の P4-EEW-D-REMOVAL-REASON。終端の current は受理の時に消えず期限で消える）、退去 :593 は evicted、:596 の (c)(d) で消す別の family の current は cancelled・ended・replaced、受けた時に寿命の過ぎた最終報・取消は受理の時に ended・cancelled（表 §9.1）",
         "evidenceRefs": [
-          "reconstruction/src/units/flood/flood-unit.ts:411 «641fdb53b8aab0d3»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:791 «a6d6a8443ed95ccf»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:483 «9412d7ca9d046fe9»",
-          "docs/specs/reconstruction-p0-contracts.md:3044 «3b8cc59795984415»",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p4-removal-loss-tables.md"
         ]
       },
@@ -355,8 +353,8 @@
         "id": "P4-RL-AC03",
         "requirement": "取り直しの採用（表 §1.4 の 1）: (1) owner-host の候補は、shadow に当てた各 step の差分のうち after が null のものの removal と dueWallMs の対を、表示のキー（unit と operation と subject）の Map に持つ（発注 2 の配送の注記 2026-11-22、ヘルツの発注 2 のレビュー）。持つのは基点（候補を開いた時の live）にあったキーだけ（候補の中で初めてできたキーは正味の消失にならない）。同じキーに after が null でない差分が後から来たら removal を外す。上限は基点の表示の記録の数と、候補の中でできて今あるキーの数（そのキーは null の値で持ち、消えれば外す。受けた入力の数ではなく、unit の容量で上が決まる（発注 1 の配送の注記 2026-11-22）） (2) 当て直し（基点が変わったとき）は Map を空にしてから当て直す（cancelled と同じ） (3) adoptRecoveryOwner は、期限の step の差分を空にする（owner-runtime.ts:708）前にその after が null の removal を Map に足し、recoveryChanges の正味の差分のうち after が null のものに Map の値（removal と dueWallMs。dueWallMs は行を消した step の語がそのまま残るときだけで mixed には付けない）を付ける。Map に無ければ unknown（発注 2 の配送の注記 2026-11-22、ヘルツの発注 2 のレビュー） (4) Map は表示のキーで引く（candidate.cancelled の outcome のキーは使わない）。保存しない。無いと: 切断の後の取り直し（H26）で消えたものが全部 unknown になる (5) U-W の府県の行の mixed（P4-RL-D-MIXED=B）: U-W の府県の行の差分で after が null でないものに、その step で府県から外れた報（AC02 (2) の定め）と、その府県の行を負かした報の原因の語の配列 departed を付ける（空なら書かない。負かした報は発注 2 のレビューで足した、AC02 (2) の規則と同じ出どころ）。候補は shadow に当てた各 step の差分の departed を、基点にあった府県の行のキーごとに語を重ねず集める（最大 4 語）。集めた原因を外すのは、行が消えて後の step で戻ったときと (2) の当て直しのときだけ（(1) の外しは removal にだけ当てる）。正味の差分で after が null の府県の行は、集めた原因（departed と行を消した step の removal）が 2 種以上なら mixed、1 種ならその原因、departed が無ければ removal の原因のまま。府県の行の中身が変わらない step（X の区域が全部ほかの報に負けていて、publicArea が前の entry を使い回し rowChanges が差分を出さない、weather-current-public.ts:135〜:136）では差分が無く departed は運ばれない。そのとき X は画面に出ていなかったので、X の取消を行が消えた原因に数えない。departed を運ぶためだけに差分を足さない（統合担当の決め 2026-11-22、Q-RL-MIXED-CARRIER）。理由: 画面に出ていなかった報の取消まで mixed に数えると、見ていた人に何が重なったか分からない字になる。判断カードの 2 で作者に見せた場面は、画面に出ていた報 X の取消。府県に行を残したままの報の変化（status の解除、戻した版が府県の行を持つ取消、区域を足しただけの更新）は数えない。departed と集めた原因は保存せず、publisher の wireChanges・display-wire の changesOf・新しい wire は読まない（P4-RL-D-CELL=A のまま。同じ subject の変化をまとめる所〔AC01 (3)〕は departed を運ばなくてよい）。無いと: 1 回の受信では原因の違う 2 つが同じ府県の行を消さないので mixed がどこにも出ず、判断カードの 2 の場面で、最後に行を消した step の原因 1 つを出す。departed の型の欄は発注 1、U-W が付けることと候補の集めは発注 2（P4-RL-D-SPLIT=A）",
         "evidenceRefs": [
-          "reconstruction/src/runtime/owner-runtime.ts:708 «d9e25260a9c12cff»",
-          "reconstruction/src/runtime/owner-host.ts:229 «ca17981f3cedd7ac»",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/runtime/owner-host.ts",
           "reconstruction/contracts/p4-removal-loss-tables.md"
         ]
       },
@@ -364,7 +362,7 @@
         "id": "P4-RL-AC04",
         "requirement": "restore（表 §1.4 の 2、P4-RL-D-RESTART=A）: (1) owner の restore は今どおり after が null でない差分だけを渡す（owner-runtime.ts:438） (2) publisher は restored の返信の差分を wire の消えた理由の一覧に載せない（U-R の restore の後の期限の回収の差分を含む）。差分は射影の要素の出し入れには今どおり使う (3) 8 unit の restore の collect と U-F の restore は変えない。止まっている間に期限で終わったことそのものは画面のどこにも残らない（H32 の起動時のダイジェストは止まっていた間に出た電文を dmdata の一覧から作るもので〔spec 16.2.3〕、新しい電文が無く期限で終わっただけのものは載らない） (4) 時計の確認待ちの restore（host の wallBasis が awaiting、host.ts:130〜:133）では、awaiting の間は期限の回収を見送る unit（U-T・U-N・U-Q・U-R・U-Y・U-F・U-L・U-B・U-M・U-V。例: flood-unit.ts:455 の shows）の回収が restored の返信の後の期限の step に出る。owner は restored の返信の差分の after を表示のキーごとに手元に持ち（保存しない。basis が verified の最初の step の後の最初の回収が済んだら捨てる）、その間の期限の回収（期限の入力・前置きの回収・owner-host.ts:121 の forced 回収・取り直しの採用の期限の step〔候補の Map が dueWallMs を運ぶ、AC03 (3)〕（発注 2 の配送の注記 2026-11-22、ヘルツの発注 2 のレビュー））で after が null になった差分のうち、次の 2 つを満たすものの removal を expiredWhileStopped に置き換える。publisher はこの語の差分を消えた理由の一覧に載せない（射影の要素の出し入れには使う）: (a) 起動の後に採用した報で置き換わっていない版（両方の source がある U-F だけ報の版で比べ、before と restored の返信の after の current.source〔報の ReportRef〕が同じもの。原文の予算・容量の取り外しは報の採用ではないので置き換わっていない側〔P4-REMOVAL-LOSS-002、P4-RL2-D-STRIP=A〕。それ以外〔source が null の U-F（P4-RL2-AC02 の (3)）とほかの 11 unit〕は行全体で比べ、今どおり before が restored の返信の after と同じ中身。差分の before は unit の合流が記録から毎回作り直すので object の参照では比べられない〔flood-unit.ts:577 の displaySubject〕。restore と期限の回収の差分はどちらも unit の reduce の合流 1 か所〔各 unit の displayChanges.push は 1 か所〕が作るので、記録が同じなら中身も同じ。ほかの unit の比べは 1 行の中身の比べ〔isDeepStrictEqual〕で、1 行の大きさに比例する。両方の source がある U-F は ReportRef の比べ） (b) その差分の dueWallMs（unit が付ける、記録の表示の期限。AC01 (1)）が、restore の時の wall（その step の wall −〔その step の monotonic − restore の monotonic〕）以下。どちらかを満たさない差分（起動の後に更新された版、起動の後に期限が来た記録）は expired のまま一覧に載る。無いと: 停止中に期限が来ていた記録が、時計の確認待ちの後の最初の回収で「期限切れ」として一覧に出る（P4-RL-D-RESTART=A と食い違う、ヘルツの r1 の確かめの P1）。unit は期限の回収の after が null の差分に dueWallMs を付ける（発注 2）。owner の置き換えは発注 1",
         "evidenceRefs": [
-          "reconstruction/src/runtime/owner-runtime.ts:438 «b02e82be25ca893c»",
+          "reconstruction/src/runtime/owner-runtime.ts",
           "reconstruction/contracts/p4-removal-loss-tables.md"
         ]
       },
@@ -372,9 +370,9 @@
         "id": "P4-RL-AC05",
         "requirement": "H39 の件数を運ぶ（表 §2.1・§2.2）: (1) OwnerUnitDelta に losses（unit の LossTally の行、null は変わらない）を足す。owner-host は pendingIntents と同じく前に報告した losses の参照と今の参照を比べ、違えば書く。restored の返信は全 unit の行を書く (2) publisher の mirror は unit ごとの losses を持ち、applyDeltas が null なら前のまま (3) U-F の退去に INFO の診断を足す。数えるのは、容量のために training・test の lastKnown（保持していた版）だけを外す所（weather-timeseries-unit.ts:190〜:197）と subject を外す所（:262〜:269）の両方で、それぞれ 1 件。最後に採用した state に残った分だけ数え、拒否で戻した仮の state の分は数えない（:294 の P3-UM-AC03 (4) と同じ）。LossReason・DiagnosticReason・UNIT_EVICTION・persistent-diagnostic-sink の既知の理由に U-F の退去の 1 語を足す。数え方はほかは P3-NL-AC14 (4) のまま (4) 足す語は seriesCapacityEvicted（21 字。統合担当が受けた 2026-11-22。理由: 既存の名づけの 32 字では予約が増え、下の境界の問題が起きる）。LOSS_TALLY_MAX_BYTES（checkpoint.ts:659〜:661）は閉集合の長い順の 9 語で作り、今の 9 番目は 22 字（typhoonCapacityEvicted・volcanoCapacityEvicted・tsunamiCapacityEvicted・seismicCapacityEvicted）なので、21 字の語は 9 語に入らず値は変わらない。12 unit の envelope の予約（各 unit の emptyEnvelopeBytes が LOSS_TALLY_MAX_BYTES を足す。maxEnvelopeBytes は各 unit の固定の値）も変わらず、保存の上限の境界は前と同じ。無いと（既存の *CapacityEvicted と同じ名づけの 32 字の weatherTimeseriesCapacityEvicted にすると）: 予約が 10 byte 増え、上限の余りが 0〜9 byte の保存は読み戻しの直後の encode（owner-runtime.ts:426、U-W は weather-current-unit.ts:642 の例外）で起動できない（ヘルツの r2 の確かめの P1） (5) 旧 /events の出力と view は変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-execution-split.types.ts:94 «94bee2fca10424c6»",
-          "reconstruction/src/checkpoint/checkpoint.ts:648 «5f5ee5da34a0fabd»",
-          "docs/specs/reconstruction-p0-contracts.md:3066 «35e93a2c45a24cc6»",
+          "reconstruction/contracts/p3-execution-split.types.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-notice-ledger.json"
         ]
       },
@@ -382,28 +380,25 @@
         "id": "P4-RL-AC06",
         "requirement": "件数の分からない欠け（表 §2.3）: (1) H39 の欠けの値は hasHole をそのまま読まない（台帳 146、ヘルツの返事の 1 (g)）。P4-RL-D-HOLE=B で、InputBoundaries に unit ごとの「印の後に開いた穴」の印を足し（hole() で oldestHole が confirmable なら立て、resolve() と advanceHole() で下ろす）、読み手は hasHole(unit) か印。hole() と hasHole は変えない (2) 穴を持たない unit（U-E・U-F）の欠けは null（追えない）で、wire は false と null を分けて運ぶ (3) 欠けの値は件数の欄と別に運び、欠けがあるときに件数を 0 と並べても「0 件」と読ませない形は C2 の板",
         "evidenceRefs": [
-          "reconstruction/src/checkpoint/checkpoint.ts:887 «35c2c57940b79b84»",
-          "reconstruction/src/checkpoint/checkpoint.ts:903 «f34c57c08414c0ec»",
-          "reconstruction/src/runtime/composition-root.ts:2320 «58ad689b9235c638»",
-          "docs/specs/reconstruction-p0-contracts.md:3155 «934f8eb605e83cf7»"
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P4-RL-AC07",
         "requirement": "H28 → H39（表 §2.4、台帳 145）: (1) noteEewWindow（10 分の tick の composition-root.ts:1985 と、停止の開始で札を履歴へ出す :1694 の 2 か所から呼ばれる、P3-REC-AC14 (5)）が外した区間を publisher の手元の値（件数と最後の区間の from・to）に足す (2) 新しい射影は H39 の U-E の欄にその値を載せる (3) 保持は最後の追加＋24 時間（RL-RET-02）。publisher の手元だけに持ち、再起動で消える（P4-RL-D-EEW-WINDOW=A）。区間を外してから 24 時間以内に再起動すると H39 の U-E の欄からその区間が消え、記録は (4) の WARN の診断の 1 行に残る (4) 今の WARN の診断（eewWindowUnverified）は残す",
         "evidenceRefs": [
-          "reconstruction/src/runtime/composition-root.ts:2358 «ba111a328dd530b0»",
-          "docs/specs/reconstruction-p0-contracts.md:3055 «a3bddc10b4159883»",
-          "docs/specs/reconstruction-p0-contracts.md:3154 «4477aad74aaca4d2»"
+          "reconstruction/src/runtime/composition-root.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P4-RL-AC08",
         "requirement": "wire（表 §3）: (1) 版を p4-display-wire-v3 に上げる（display-wire.ts の VERSION と DisplayWireVersion。P4-DISPLAY-VOCAB-001 が v2 にした後、P4-RL-D-ORDER=A）。試験の client（reconstruction/test/display-wire/wire-client.ts の VERSION）も v3 にする（無いと: 版を固定した client が新しい snapshot を unsupported にし、既存の描画の試験が落ちる） (2) 消えた理由の一覧: 1 件は { unit, operation, reason, at, ref: { id } }。id は B0 の ref と同じ sha256([unit, operation, subject])。at は射影した時の publisher の wall。reason が expired の項目は、消える前の記録の最終更新の時刻 updatedAt（before の記録の報時刻。unit の view の行が報時刻を持たなければ null。読み方: before の subjects の source の報時刻のうち最も新しいもの〔U-W の府県の行のように報が複数あるとき、最新が最終更新〕（発注 1 の配送の注記 2026-11-22））も運ぶ（無いと: 期限切れの後に初めて画面を開いた人に、C2 が H23〔spec:3050〕の最終更新を出せない）。載せるのは before.current が null でない差分だけで、removal が markCleared と expiredWhileStopped の差分は載せない（AC04 (4)）。一覧は stream ごとで、分野（unit）ごとに新しい 4 件を残し、5 件目が来たらその分野の最も古い 1 件を落として分野ごとの外した件数を 1 増やす（12 分野で最大 48 件、P4-RL-D-WIRE-CAP=B、RL-RET-01） (3) H39 の欄（P4-RL-D-H39-SHAPE=B）: unit ごとに { dropped, evicted, missed, outcomeUnknown, unreadable, hole, rev }。区分の件数は unit の LossTally の count を区分ごとに足す（安全な整数で飽和）: dropped は notificationExpired・notificationExpiredClockUnverified・notificationCapacityEvicted、evicted は 12 unit の *CapacityEvicted（U-F は seriesCapacityEvicted）・seismicStationsFolded・noticeMarkEvicted・unreadableDropped、missed は capacityRejected、outcomeUnknown は notificationOutcomeUnknown、unreadable は unreadableReport（表 §2.1、B0 の表 r7 §13.2 と同じ）。hole は AC06 の欠け（U-E・U-F は null）。rev はその unit の LossTally の行の JSON の sha256 の hex（B0 の rev と同じ作り、display-wire.ts:101）で、part=losses の revision に使う。U-E にだけ AC07 の値。無いと（A の形の LossTally の行をそのまま運ぶと）: 共通部の余りが −304 になり script が exit 1 になる（P4-RL-D-H39-SHAPE の ruling） (4) 足すものは共通部の勘定（RL-RES-01）に入れ、script p4-display-wire-max.mjs に足して最大の byte と余りを出す。余りが負なら止めて報告する (5) 消えた理由の一覧と H39 の欄は変わらなければ前の snapshot の object を使い、sameSnapshot は参照で比べる（全体を直列化しない） (6) 新しい描画が読む形で、9 分野の要素が無い間も id と理由は運ぶ (7) 詳細の part=losses（P4-RL-D-H39-SHAPE=B、spec 16.2.6「理由は開けば読める」）: 要求は { unit: 12 unit のどれか, part: \"losses\", revision }（id と page を持たない。part=raw と同じく unit で受ける）、応答は { kind: \"ok\", part: \"losses\", unit, revision, rows: LossTally の行 }（reason・count・lastAt、unit ごとに最大 9 行）。B0 と P4-DISPLAY-VOCAB-001 の置き方に倣う: 型は p4-display-wire.types.ts の WireDetailRequest・WireDetailResponse に 1 つずつ足す（VOCAB の part=item・unreadable と同じ）。http-sse.ts は parseWireDetail（:363〜:388）の行の中で part=losses を受け、行を足さない。part=losses は id を持たないので、VOCAB が足した part の後の 64 桁の hex の検査の行（:381）より前で分けないと断られる。行を足さないなら :381 の行の中で受ける（発注前点検 2026-11-22）。owner-runtime.ts は isWireDetail（:843〜:846）が part=losses を U-W・U-F でも新しい経路へ回すようにし（P4-DISPLAY-VOCAB-001 の後は raw・item・unreadable が U-W・U-F を通す。U-W・U-F は WIRE_UNITS に無いので part の並びに足す）、wireDetail（:1003〜）が owner の state.losses[unit]（owner-runtime.ts:47）を読むだけ（state も期限も動かさない）。revision がその unit の今の rev と違えば versionChanged と今の rev（wireChanged、:847）、行が無ければ rows は空。composition-root は詳細を unit の place へ回す今の振り分け（composition-root.ts:1844）のままで変えない。最大は 9 行で 1,013 byte（最長の 9 語・count と lastAt を最長にして数えた）で、1 応答の上限 65,536（http-sse.ts:359 の WIRE_DETAIL_BYTES）に入る。publisher の mirror の行と owner の行は capture の行の外し（owner-runtime.ts:590〜:594）の後、次の delta まで食い違うことがあり、その間は versionChanged の rev で開き直す。無いと: 5 区分の件数だけでは理由を開けず、spec 16.2.6 の「理由は開けば読める」を満たさない (8) 新しい経路のお知らせ（発注 1。発注前点検 2026-11-22 の統合担当の決め、P4-DISPLAY-VOCAB-001 の表 §12.5）: 新しい経路の notices は旧の射影の state から写す（composition-root.ts の wireInput の notices: previous.notices）。旧の射影は停止の確定の差分を受けないので、その差分で消えた記録のお知らせが expiresAt（U-E 15 秒、U-W・U-F 60 秒。お知らせを作るのは U-E・U-W・U-F だけ、view-projector.ts の notice の生成）まで新しい経路に残る。新しい経路は、その公開の表示差分（停止の確定の差分を含み、mergedByUnit で併せた後）で U-W・U-F の記録の after が null になった subject と、U-E の EventID の最後の報が外れた EventID について、同じ targetId（sha256([unit, operation, key])、key は U-E が EventID・U-W と U-F が subject）のお知らせを snapshot に載せない。外した targetId は display-wire の state に持ち（上限は notices の 64 件）、旧の射影の notices にその id が無くなったら捨て、stream が替われば全部捨てる（停止の確定の後は同じ stream に新しい報が来ない: publisher は確定を送った後の入力を owner へ渡さず、確定した owner は新しい入力を断る。通常の公開で消えた記録のお知らせは旧の射影が同じ公開で外す）。旧の射影の notices と state は変えない（display-wire.ts の中だけ）。無いと: 停止の確定で消えた記録の「緊急地震速報を確認」が最大 15 秒、U-W・U-F の取れないお知らせが最大 60 秒、記録の無い画面に残り、最後の snapshot ならその後も残る",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:30 «0479073916bf9c63»",
-          "reconstruction/src/view-projector/display-wire.ts:101 «cf938dd4f7293b2e»",
-          "reconstruction/contracts/p4-display-wire.json:189 «aae7f97c097aec69»",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-display-wire.json",
           "reconstruction/contracts/p4-display-wire-tables.md"
         ]
       },
@@ -411,7 +406,7 @@
         "id": "P4-RL-AC09",
         "requirement": "計算量と保存（表 §5、AGENTS.md の受信経路の計算量）: (1) 受信 1 回で、理由の付与は変化の数に比例し、府県の行の規則（weather-current-public.ts の areaCauses）は、作り直す府県ごとに、その府県の before と after の表示の行と、その府県に区域を持つ変わった報を走査する。消えた行のうち出どころの報が変わっていない行は、1 行ごとにその府県の変わった報（after が null でないもの）と比べる。区域・Code の索引は、比べるのに要った報ごとに、その報のその府県の行から 1 度作る（areaCauses の 1 回の呼び出しの中だけで持つ）。全件×全件ではない（ヘルツの総合レビューの組 C の P2 を受けて「作り直す府県の数に比例」から字を直した、2026-12-08 統合担当の決め。「変わった府県の行の数に比例」は比べる回数を少なく読ませるので走査の形に改めた、2026-12-09 統合担当、ヘルツの起草レビュー）。候補の Map は shadow の差分の数に比例し、AC03 (5) の府県の行の原因の集めは shadow の step ごとに作り直す府県の数に比例する。U-W の departed は、作り直す府県を集める走査（weather-current-unit.ts:769〜:771）の後に府県ごとに呼ぶ areaCauses（:783〜:786）が集める。報の before と after の府県ごとの行の数（cellsOf の cache から読む、AC02 (2)）を比べて正から 0 になった報の原因と、出どころの報が変わっていない消えた行を負かした変わった報の原因（AC03 (5) の、府県から外れた報と、その府県の行を負かした報）を集め、府県の表示の行が残る差分（rowChanges で after の行に current があるもの）に departed として載せる（原因の無い報は unknown）。正から 0 の側は作り直す府県ごとの変わった報の数に比例し、負かした報の側は府県の行の規則の走査に乗る（2026-12-09 統合担当、ヘルツの起草レビュー。判定の場所と原因の一方を直した）。復元版の抑止（AC04 (4)）は差分ごとにキーで 1 回引く。全件×全件にしない。件数の運びは unit ごとに最大 9 行。wire の一覧の追加は 1 件 O(1)。全件×全件の走査、state・intent・view の全体の直列化をしない (2) unit の payload と codec と schemaVersion は変えない。envelope の losses の閉集合に U-F の 1 語が増えるだけで、LOSS_TALLY_MAX_BYTES と envelope の予約は変わらず（AC05 (4)）、版の移行は作らない（新築の開発の保存は P5 の前は初期化してよい、p3-order-plan.md の 2026-10-20 作者裁定〔日時のみ記録、字は統合担当の要約〕） (3) 変える要が出たら止めて報告する",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:498 «1aac26053468e4aa»",
+          "reconstruction/contracts/p3-order-plan.md",
           "AGENTS.md"
         ]
       },

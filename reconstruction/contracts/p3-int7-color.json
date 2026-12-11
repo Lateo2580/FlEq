@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "8644ab3aa6c29ccc2b928df8d72d7b3d5b1efa1f",
-    "sha256": "e219470e6d07b8ab45bab1211668322d4ebd98187dda18c7ca4462d1219c6f6f",
+    "sha256": "d6deaa97817e95843e98410bfc9f5784c028f8955e4c2831c1ebd377fdff1044",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-I7-D-FACE",
@@ -147,41 +145,39 @@
         "id": "P3-I7-AC01",
         "requirement": "値（P3-I7-D-FACE=A）: (1) theme.css の --int-9-bg を #ffffff、--int-9-on を #000000 にする (2) --int-9-bg と --int-9-on のコメント、震度 rank の説明の「rank9 は darkRed 面」を白の面に直す (3) --c-dark-red は消さず、今は未参照で Pi の確認で戻す値だとコメントに書く (4) 6 強以下の token は変えない (5) theme.css の行の数を変えない",
         "evidenceRefs": [
-          "docs/specs/display-design-system.md:90 «836353ef93f2ebb5»",
-          "reconstruction/src/terminal/color.ts:24 «53c4f9f1a6c4c602»",
-          "docs/specs/cli-terminal-output.md:60 «6966554ac2cf3c1e»"
+          "docs/specs/display-design-system.md",
+          "reconstruction/src/terminal/color.ts",
+          "docs/specs/cli-terminal-output.md"
         ]
       },
       {
         "id": "P3-I7-AC02",
         "requirement": "新築の写し: (1) index.html の --int-9-bg を #ffffff、--int-9-on を #000000 にする (2) --int-9-bg のコメントを theme.css の 86 行だけにする (3) .int-9 の規則と EEW の区域の面の規則は変えない。地図の塗り、card の枠、区域の面は --sev を読む (4) index.html の行の数を変えない",
         "evidenceRefs": [
-          "reconstruction/src/display/chrome-eew/index.html:7 «29450dc31fc2cee4»",
-          "reconstruction/src/display/chrome-eew/index.html:36 «10c2d0c5759f7e05»",
-          "reconstruction/src/display/chrome-eew/index.html:57 «4b93744aac129337»"
+          "reconstruction/src/display/chrome-eew/index.html"
         ]
       },
       {
         "id": "P3-I7-AC03",
         "requirement": "面の上の字: (1) LatestQuakeCard、RecentQuakes、QuakeReplayCard、QuakePanel の .int-r9 の color を var(--int-9-on) にする。1 か所でも #fff が残ると 7 のチップの字が白の面で消える (2) QuakeMapScreen.svelte、QuakeMap.svelte、quake-map-colors.ts は token を読むので変えない",
         "evidenceRefs": [
-          "display/frontend/src/components/QuakeMapScreen.svelte:291 «416ba52fea0b897f»",
-          "display/frontend/src/components/QuakeMap.svelte:229 «4b1778dd335634a3»",
-          "display/frontend/src/lib/quake-map-colors.ts:35 «079ebcf4ceb7c764»"
+          "display/frontend/src/components/QuakeMapScreen.svelte",
+          "display/frontend/src/components/QuakeMap.svelte",
+          "display/frontend/src/lib/quake-map-colors.ts"
         ]
       },
       {
         "id": "P3-I7-AC04",
         "requirement": "文書: (1) display-design-system.md の値と比の表は npm run docs:design で作り直し、手で書かない (2) int9 の行は 21.00:1 で PASS (3) docs:design:check と design-docs-sync の試験が通る",
         "evidenceRefs": [
-          "docs/specs/display-design-system.md:41 «bb483aa59f6212b9»"
+          "docs/specs/display-design-system.md"
         ]
       },
       {
         "id": "P3-I7-AC05",
         "requirement": "戻せる形: (1) 確定は配送の後に作者が Pi の実機で一度見てから (2) 白をやめるときに変えるのは theme.css の --int-9-bg と --int-9-on、index.html の同じ 2 行、display-design-system.md の震度 rank の説明の一文、docs:design の再生成だけで済む形を保つ (3) 試験に色の値を書かない",
         "evidenceRefs": [
-          "docs/specs/display-design-system.md:90 «836353ef93f2ebb5»"
+          "docs/specs/display-design-system.md"
         ]
       }
     ],

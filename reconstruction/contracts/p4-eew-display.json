@@ -1,10 +1,8 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "3f601b292cd89a8fd34fe50e63e96d5a9b925200e1d0ed9963c18297efa9a86e",
+    "sha256": "e228f09447e7b21bd372ee03db2ca39d69566272a40902315d79c8c33d380226",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -1000,7 +998,7 @@
           "reconstruction/src/view-projector/view-projector.ts:181 «c3ebfdcc16ad38dc»",
           "reconstruction/src/view-projector/view-projector.ts:185 «e47f89dc4a97fef3»",
           "reconstruction/test/final-gate/oracle.test.ts:149 «020ab9dc4cf30b49»",
-          "reconstruction/contracts/p3-eew-restart-correction.json:35 «208da900023b0575»",
+          "reconstruction/contracts/p3-eew-restart-correction.json:33 «208da900023b0575»",
           "reconstruction/contracts/p4-eew-display-tables.md:107 «bbc0f14bf0a012f4»",
           "reconstruction/contracts/p4-eew-display-tables.md:111 «3ad162aacc0949e2»",
           "reconstruction/contracts/p4-eew-display-tables.md:85 «18d85eb4c1d52259»",
@@ -1022,7 +1020,7 @@
           "reconstruction/contracts/p4-order-plan.md:122 «ba137ca32fe59f9e»",
           "reconstruction/src/domains/eew/eew.ts:539 «a0a1c46320224f8c»",
           "reconstruction/src/domains/eew/eew.ts:540 «533bdccc801402bd»",
-          "reconstruction/contracts/p3-clock-check.json:66 «a9b67eeadaa6e427»",
+          "reconstruction/contracts/p3-clock-check.json:64 «a9b67eeadaa6e427»",
           "reconstruction/contracts/p4-eew-display-tables.md:97 «9f7338c074110da6»",
           "reconstruction/contracts/p4-eew-display-tables.md:101 «bcd7bd2de16e0ecd»"
         ]

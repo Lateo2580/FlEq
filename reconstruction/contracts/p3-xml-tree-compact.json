@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "36ab3db6afedda033cb6f50b5da6217426a17d9c",
-    "sha256": "bea78c7e68f7a2a3f0dd7bb5e77223e4629aee919bb874fe3470e6baa00dea02",
+    "sha256": "1bab8beaa78ae5c53a71e07480101b2018369317a48825c79d625a809742b019",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "D-XTC-SCOPE",
@@ -240,48 +238,42 @@
         "id": "P3-XTC-AC01",
         "requirement": "方式（D-XTC-SHARE=A）: decode-material.tsの速い経路（fastTree）の木の組立てで、(1) 要素のchildrenとattributesの配列を、要素数ちょうどの配列にする（閉じるときに写す、または数が決まってから作る。push で伸ばした配列をそのまま木に残さない） (2) 空のchildrenと空のattributesは、moduleで1つの凍結した空の配列（Object.freeze([])）を共有する (3) 要素名と属性名の文字列は、decode 1回の間だけの表で同じ値を1つに揃える (4) 空白だけ（XMLの空白の文字だけ）のtextのnodeは、decode 1回の間だけの表で同じ値のnodeを1つにし、そのnodeを凍結する（値\"\\n\"のnodeはmoduleの定数にしてよい）。要素（XmlElement）はどれも共有せず、木の中に同じ要素のobjectは1度しか出ない。空白でないtextのnodeと属性のobjectは共有しない。木の値（kind・name・value、attributesの順と名前と値、childrenの順、textの分割）は今と同じ。旧の経路（fallback）の木は変えない（D-XTC-FALLBACK=A）。新しいmodule・class・公開の型・公開APIは足さない（decode-material.tsの中の小さな関数と定数と、組立ての間だけ使う非公開の型だけ）。共有と凍結の理由（E05-PのJ1、作者裁定 D-XTC-SHARE、読み手は木を書き換えない）を、なぜのコメントで書く。無いと: 最大VPWS50の1入力で、木だけで70.6MiBがweatherCurrentのheapに載り、E05-Pの山（実質J1）の大部分が残る",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-e05p-classify.json:107 «909381fcca106424»",
-          "reconstruction/contracts/p3-e05p-classify.json:290 «3069edab3ad8dad3»",
-          "reconstruction/contracts/p1-parser-boundary.types.ts:49 «97115ec225c80344»",
-          "reconstruction/contracts/p1-parser-boundary.types.ts:48 «c7a073c3e976a75b»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»"
+          "reconstruction/contracts/p3-e05p-classify.json",
+          "reconstruction/contracts/p1-parser-boundary.types.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-XTC-AC02",
         "requirement": "同値（D-XTC-EQUIVALENCE=A）: reconstruction/tools/parse-diff/tree-diff.mjsで、(a) baseOidのdist（変更の前に別の場所へ写したもの）と変更後のdist、(b) 同じscriptの中の旧の組立てと変更後のdist、の両方を、corpus全件・P3-WL2-AC03の境界の入力・seed 20261009・1・2の各100,000件以上の変異で回し、失敗0・corpusのfallback 0件を示す。tree-diffの変更は(a)のbaseの側の入口だけ: baseOidのdistにbuildTreeがあればそれを組立ての入口として包み、parseTreeは旧の経路の回数として数える（段2の前のdistを渡したときの今の動きは残す）。比べ方・判定・出力・負の対照（nodetect・fastonly）は変えず、負の対照がどちらも失敗を表示してexit 1で終わることを示す。あわせてreconstruction/test/の全試験が、期待値を変えずに緑で通る。無いと: 配列の作り方や共有の入れ方の誤りで、textの分割・子の順・値が変わっても、木を値で比べる確かめが無く素通りする",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-weather-light-step2.json:64 «4fb910e4d0d797d5»",
-          "reconstruction/contracts/p3-weather-light-step2.json:239 «3ff10bbd3e52e974»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "reconstruction/contracts/p3-weather-light-step2.json",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-XTC-AC03",
         "requirement": "共有の境界: 共有した配列とtextのnodeは凍結されていて、書き換え（要素の追加・値の代入）はstrictのコードで例外になる。共有は空の配列と空白だけのtextのnodeに限り、要素は共有しない（要素をkeyにしたMap〔leafValuesなど〕が今のまま働く）。読み手の型（XmlElementのchildren・attributesはreadonlyの配列、XmlTextはReadonly）は変えない。無いと: 将来のコードが木の1か所を書き換えたとき、共有した他の全ての場所が黙って変わる",
         "evidenceRefs": [
-          "reconstruction/contracts/p1-parser-boundary.types.ts:40 «3b0c94a4b5e4be54»",
-          "reconstruction/contracts/p1-parser-boundary.types.ts:45 «d93be56d8b2d46c5»",
-          "reconstruction/contracts/p1-parser-boundary.types.ts:49 «97115ec225c80344»",
-          "reconstruction/contracts/p1-parser-boundary.types.ts:48 «c7a073c3e976a75b»"
+          "reconstruction/contracts/p1-parser-boundary.types.ts"
         ]
       },
       {
         "id": "P3-XTC-AC04",
         "requirement": "heapの測定と報告（P3-XTC-RES-01は合否、ほかは報告）: 実装者の機械のNode 22（v22.23.x）で、baseOidのdistと変更後のdistを同じ手順で測り、前後を並べる。(1) 生きた木: 最大VPWS50 15_18_01（frames.mjsのe03FrameまたはcycleCFramesの形）を1件decodeMaterialにかけ、強制GC（--expose-gc）の前後のheapUsedの差を、別processで3回ずつ取る。変更後÷baseOidの中央値がP3-XTC-RES-01（0.6以下）を満たす (2) 段ごとのheapの増え（報告）: U-Wを窓のfullの量（nearCapacityFramesのVPWS50とVPWW57）で満たしてから、cycleCFramesのVPWS50を4件、decode・receiveOwner・U-Wのcodecのencode・JSON文字列化の各段の後のheapUsedの差 (3) decodeMaterialの時間（報告）: 同じ入力でwarm-up 5件を捨てた20件のp50・最大。変更後のp50がbaseOidの1.15倍を超えたら、配送の前に統合担当へ報告して止める（PiのE03に効くため） (4) 木のnode数・要素数・textの数と、共有したtextの値の種類の数・名前の種類の数。機械・Node・CPU・load averageを併記する。測定のscriptはrepoの外の使い捨てでよく、成果物に中身を載せる。無いと: 木が実際に小さくなったか、時間の代わりに何を払ったかを数字で言えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2056 «5468bd61c697fdf7»",
-          "reconstruction/contracts/p1-parser-boundary.json:515 «c67ca0773daa1938»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p1-parser-boundary.json",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-XTC-AC05",
         "requirement": "変えないもの: decodeMaterialのsignature・結果の値・拒否の理由と優先・marksのkeyとnullの別・parseTimesの開始と終了の位置、withinXmlLimitsとXMLValidator.validateの呼び方と順、全文の走査の回数（P3-WL2-RES-02の3段）、旧の経路への戻り方（検出の規則D2〜D6）、P1の契約の型と公開API。木はowner threadの1入力の処理の間だけ生きる（P1-RET-01）。共有の表はdecode 1回の間だけで、moduleの変数に入力の値を溜めない（moduleに足す値は、凍結した空の配列・\"\\n\"のnode・状態を持たない空白の判定の正規表現だけ）。無いと: 木を詰める変更が、拒否・段・運用区分の診断や、入力をまたいで伸びる表を持ち込んでも気づけない",
         "evidenceRefs": [
-          "reconstruction/contracts/p1-parser-boundary.json:515 «c67ca0773daa1938»",
-          "reconstruction/contracts/p3-weather-light-step2.json:239 «3ff10bbd3e52e974»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/contracts/p1-parser-boundary.json",
+          "reconstruction/contracts/p3-weather-light-step2.json",
+          "AGENTS.md"
         ]
       }
     ],

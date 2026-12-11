@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "87fc5ed341ed3e7a735e0382533a56610f33636a",
-    "sha256": "4ee579dd32d596f3d10276d1c979c5f5113426c86a024718f49b272b00540e48",
+    "sha256": "945fedb90e5c45f1481bb5bb24b7af14b6c7e2fc52be686f726a05c7d0891d64",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C1-KNOWLEDGE",
@@ -243,22 +241,16 @@
         "id": "P3-C1-AC01",
         "requirement": "定常保存の読み直し0: 単位の記憶が有効な間、確認済みackまでの executeCheckpoint は fileSystem.readFile を1回も呼ばない。restoreUnit・latestValidSlot・書込後のverify読込みを定常経路から外す。書込先は記憶した有効slotの反対側（空ならA）、同じtmp→file sync→close→rename→directory syncの完了でacknowledgedを返し、記憶を書いたslot・世代・sha256へ進める。記憶はプロセス内だけで持ち、単位ごと（unitをkeyにした1つのMap）に置く。単位をまたぐ状態は書込み権の予約のMap 1つ（unitごとに1件。P3-UNIT-WRITE-RIGHT-001のAC10(1)で全体writer予約1件から改訂）だけとし、C0の unit 表以外に単位の直書き列を足さない（C3aがworkerごとに分けられるように）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:58 «1a2012439510aafc»",
-          "docs/specs/reconstruction-p0-contracts.md:808 «6f567d2a46e4bf30»",
-          "docs/specs/reconstruction-p0-contracts.md:827 «1a0877ad8454ab7f»",
-          "docs/specs/reconstruction-p0-contracts.md:832 «cf257ba87c8db277»",
-          "reconstruction/contracts/p3-order-plan.md:219 «14cf3693cc9813e5»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C1-AC02",
         "requirement": "読み直しが許される場所の限定: (1) restoreUnit（起動時の復元と公開の呼出し）は従来どおりslot A・Bを読み、結果がrestoredならそのslot・世代・sha256、emptyなら空を記憶し、unavailableなら記憶を捨てる。(2) executeCheckpoint は記憶が無いときだけ、その試行の最初にslot A・Bを1回ずつ読み（restoreUnitの結果を1回だけ使い、latestValidSlotで読み直さない）、既存の判定（unavailableは書かずにstage=write失敗、古い世代・同世代異hashは書かずに失敗、同世代同hashはdirectory syncと照合だけでack）を同じ結果から行う。(3) 記憶が要求と同じ世代を指すとき（hashを問わず）は記憶を捨てて(2)の経路を通る。記憶は照合の読み込みからも立つので保存完了の証拠にならず、spec:843の再読込み・syncの再確認を省かない（通常のackの後はsavedGenerationが進むので、ここへ来るのは読み込み由来の記憶だけ）。記憶が要求より新しい世代を指すときは書かずに失敗する（P2-A3-AC09を変えない）。(4) 記憶の確定と破棄: resolveUncertainは終わりに記憶を確定し（照合成功なら確認したslot・世代・sha256、それ以外は破棄）、executeCheckpoint・resolveUncertainがuncertainを返すときは理由を問わず（同世代確認のverify失敗でstage=ackを返す場合を含む）当該単位の記憶を破棄する。rename前の失敗（open・write・fileSync・close）とencode失敗は記憶を変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:58 «1a2012439510aafc»",
-          "docs/specs/reconstruction-p0-contracts.md:841 «2e8b93a723481674»",
-          "docs/specs/reconstruction-p0-contracts.md:842 «b5a23cc386e3c9be»",
-          "docs/specs/reconstruction-p0-contracts.md:843 «306d64c536b299fa»",
-          "docs/specs/reconstruction-p0-contracts.md:808 «6f567d2a46e4bf30»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p2-checkpoint-shutdown.json"
         ]
       },
@@ -266,8 +258,8 @@
         "id": "P3-C1-AC03",
         "requirement": "直列化1回とhashの対象: 新しいcaptureではenvelope（payloadを持つobject）を引数とするJSON.stringifyを1回だけ行い（generation・capturedAtの範囲検査のJSON.stringifyは対象外。形はsha256欄を64個のASCII 0にした形、key順はschemaVersion, unit, generation, capturedAt, payload, sha256、BOM・末尾改行なし）、その結果からUTF-8 bytesを作り、そのbytesのsha256を取り、同じbytes列の末尾の64文字（readSlotが0に戻す位置と同じ）をhex値で上書きしたものを保存bytesとする。保存bytesはP2のserializedEnvelope(hashEnvelope(...))とbyte単位で同一で、P2の保存済みslotはそのまま復元できる。保存bytesはcoordinator内部の試行記録と再試行記録に持ち、executeCheckpointは書込み時に再直列化しない。encodedByteLengthはそのbytesの長さ。hashEnvelope・serializedEnvelopeのexportと出力は変えない（unitと試験が使う）。CheckpointRequestの型は変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:58 «1a2012439510aafc»",
-          "docs/specs/reconstruction-p0-contracts.md:835 «187d65da3382a48c»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p2-checkpoint-shutdown.json"
         ]
       },
@@ -275,30 +267,24 @@
         "id": "P3-C1-AC04",
         "requirement": "S5の手順確認: 定常保存1回のfilesystem呼出しは、自単位のtmp回収（unlink、既存）→open(tmp)→write→sync→close→rename(tmp, 反対側slot)→syncDirectory(保存ディレクトリ)の順で、syncDirectoryの完了前にacknowledgedを返さない。readFileは0回。故障時の結果種別はP2どおり（rename前はfailed、rename・directory syncはuncertain）。win32 では nodeCheckpointFileSystem の syncDirectory が directory を開かずに解決する（P3-CLI-D-WRITE と同じ、P3-WINDOWS-CI-001）。呼出しの順と結果の種別は OS によらない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:197 «addac0c4fbd103a1»",
-          "docs/specs/reconstruction-p0-contracts.md:828 «57be50f487f27de7»",
-          "docs/specs/reconstruction-p0-contracts.md:830 «f323ce8533beb3a6»",
-          "docs/specs/reconstruction-p0-contracts.md:831 «6e651e015b43f6fb»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C1-AC05",
         "requirement": "S5のプロセス停止試験: 実filesystemの一時ディレクトリで、子プロセスがbuild済み製品（reconstruction/dist）のCheckpointCoordinatorとnodeCheckpointFileSystemでg1を保存・ack後、g2の保存中に次の2つの境界（tmpを書き切りfile sync・closeを終えたrename前、rename後のsyncDirectory前）で止まって境界名を親へ知らせ、親がSIGKILLで止める。境界での停止は試験側のfilesystem包み（製品adapterの呼出し前で待つ）で作り、製品コードに試験用の口を足さない。止めた後に同じディレクトリで新しいcoordinatorを作ると、restoreUnitはrestoredで、世代はrename前の停止なら1、syncDirectory前の停止なら2。empty・unavailableは0件。孤児tmpは起動時に回収される。続くg3の保存について、書いたslotが復元したslotと異なること、g3のack後も復元したslotが古い世代（g1またはg2）をそのまま持つこと、restoreUnitがg3を返すことを直接確かめる。これは電源断の証拠ではない（OSのcacheが残る）と試験名と報告に明記する",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:197 «addac0c4fbd103a1»",
-          "docs/specs/reconstruction-p0-contracts.md:850 «e2a56c7b7574eeb9»",
-          "docs/specs/reconstruction-p0-contracts.md:1786 «87707d6e22ba7759»",
-          "docs/specs/reconstruction-p0-contracts.md:2924 «e1b09f8866161678»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C1-AC06",
         "requirement": "既存の保存試験の緑と期待値変更の限定: reconstructionのゲート（tsc 2本・vitest・shuffle）を全部通す。P2-A3-T03（E10）・T04（E14）・T05のencode帰属、O10のcheckpoint系列（expected:O10:35・:39）は期待値を変えずに通す。既存試験の期待値を変えてよい理由は次の2つだけ: (a) 定常経路からverify段と書込前の読み込みが外れた（段の一覧、定常executeでのverify・readFile故障注入）(b) 記憶が有効な間に試験が保存ファイルを外から置き換えた。起草時点で該当が分かっているのは checkpoint.test.ts のP2-A3-T05（段の一覧からverify）・P2-A3-T07（verify故障のreason）、review-regressions.test.ts のR01後半（書込後verify失敗→uncertain）・R04（定常executeでのslot EIO）・P2-A3-T09（外から置いた同世代slot、理由(b)）・I01（readFile・verify段の故障）・R26（:180、試行の計測件数7→verify除去）・R27（:265、同じ）・R08（:591、段の一覧からverify）・R13（:700、試行の計測件数7）。理由はP2-A3-T09だけが(b)、ほかは(a)。P2-A3-T09は記憶なしの経路（AC02(2)）で同世代同hashのslotを見つける形に書き直し、opens=0・syncs=1の期待を保つ。変更前にこの一覧を実測で確定して報告し、各試験は削らずに同じ性質（失敗の計測と書き手の解放、同世代同hashの無書込みack、checkpointVerifyFailedの配送）を記憶なしの経路（uncertainの後）か照合の経路で確かめる形に直す。allowedPathsの外（integration・host・unit・eew-e01）で期待値の変更が要る試験が出たら、変えずにblockedとして報告する",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:58 «1a2012439510aafc»",
-          "docs/specs/reconstruction-p0-contracts.md:2061 «aeb1275bbe737682»",
-          "docs/specs/reconstruction-p0-contracts.md:2066 «9816b55af233a5a4»",
-          "docs/specs/reconstruction-p0-contracts.md:2067 «f867801b1fa94b3d»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O10:35",
           "reconstruction/tools/corpus/sequences.json#expected:O10:39",
           "reconstruction/test/checkpoint-shutdown/checkpoint.test.ts",

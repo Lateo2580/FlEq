@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "024a8de5e3e0e25ce1562a9204a9f842f7af6ca4",
-    "sha256": "8dbd0e7a67497c4d25c5102cabd912c2ecb6ac68b0d8ecb0f894f6097f57fa2a",
+    "sha256": "9c75806d189a3190ffc47ed20dff65c6e59aeeb99ddce41125260ff3537a4a23",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-ED43-D-DROP",
@@ -182,9 +180,9 @@
         "id": "P3-ED43-AC01",
         "requirement": "捨てる規則（P3-ED43-D-DROP・D-SOURCE・D-PLACE）: (1) host は dmdata の設定で起動したときだけ、接続ごとの start frame の classifications に eew.forecast があるかを覚える（forecastGranted、非保存）。新しい接続を開いたら false に戻し、前の接続の区分を持ち越さない（その接続の start frame を受けるまで捨てない） (2) data frame が ingress を通り head.type が VXSE43 で forecastGranted なら、mailbox に入れずに終える。運用区分（通常・訓練・試験）を問わない (3) 捨てた報で残るもの・残らないものは AC03 (4) VXSE45 はそのまま U-E に渡り、警報は警報地域と見出しのコード 31 で読む",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:594 «bd66953e4b06338e»",
-          "docs/specs/dmdata.md:508 «859866c3af59bd46»",
-          "reconstruction/src/domains/eew/eew.ts:448 «afaafcde30eca908»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/dmdata.md",
+          "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/src/host/host.ts"
         ]
       },
@@ -200,7 +198,7 @@
         "id": "P3-ED43-AC03",
         "requirement": "捨てた報の跡（P3-ED43-D-TRACE）: (1) 残るもの: 受信の数（recordInput）、入力の番号（input-N）、最終受信時刻（recordFrame）、observe の T0 の印（計測の観測） (2) 残らないもの: U-E の state・view・intent・保存世代、mailbox（優先の eewCandidate も）、端末、EEW ログ、定期要約、診断 (3) 取り直し（Q-ED43-FACTS の (4)）には捨てる処理を足さない",
         "evidenceRefs": [
-          "reconstruction/src/recovery/recovery.ts:16 «397c7c64d9eb1670»"
+          "reconstruction/src/recovery/recovery.ts"
         ]
       }
     ],

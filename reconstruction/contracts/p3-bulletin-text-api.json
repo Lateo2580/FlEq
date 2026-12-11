@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "e340e4c8aa03de71a4373e38284ca954555ee6db",
-    "sha256": "7f949287172a2be9846b5b10dadc2dd4b112a8364671b64902a494b71df64e3e",
+    "sha256": "628d9d09904728227ae3bcca0a7fa2da33c5541fefe78801421f7c39c0ec4a96",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:380 «3310d34e8ebde856»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-BT-D-BODY",
@@ -310,83 +308,53 @@
         "id": "P3-BT-AC01",
         "requirement": "HTTP（P3-BT-D-KEY・P3-BT-D-NOPAGE）: (1) 既存の表示の server に GET /api/display/domains/U-V/detail?streamId&part&id&revision と、同じ query の /api/display/domains/U-N/detail を足す。options.detail が無ければ U-F・U-W と同じく 404 (2) 次の要求は 400 invalidRequest にして root へ渡さない: request.url が 1,024 byte を越える、streamId・part・id・revision のどれかが欠けるか重複する、streamId が ^[\\w-]{1,64}$ でない、part が text でない、id が operation／family／eventId の形でない（operation は normal・training・test、family は VFVO51・VFVO60・VZVO40・VYSE50・VYSE51・VYSE52・VYSE60、eventId は volcano.ts と nankai.ts の validEventId と同じ字で 1〜64 字）、revision が 3 つの文字列の JSON 配列でない（順に source の inputId・reportDateTimeRaw・controlDateTimeRaw で、0 番は validInputId を通り、1 番と 2 番は 40 字以下。client は JSON.stringify で作り、余白を入れない）。欄は項目ごとに確かめて組み立てる（as で言い換えない）。path の unit と family の組は読み取りでは見ない（違えば owner に記録が無く AC03 (2) の答えになる） (3) id と revision は URLSearchParams が復号した後の値で確かめる。eventId に + や % が、revision に「\"」と + が入りうるので、client は URL の符号化をする (4) 200 の本文は { streamId, kind: ok, part: text, id, revision, text, nextAdvisory }。誤りの本文、状態 code、cache-control は U-F・U-W と同じ（400 は streamId なし、versionChanged 409・busy 429・unavailable 503・timeout 504、no-store）。誤りの本文の上限だけ P3-BT-RES-07 による (5) 応答は serveDetail をそのまま通す。期限、504 の書き出し、送り切れないときの切断、finish か close で done を 1 回呼ぶことは P3-UFP-AC08 のまま。snapshot の配送は本文の完了を待たない (6) 読み取りの先頭の処理（url の長さの確かめ、URL の解析、欄を 1 つ取る関数）は parseWeatherDetail から file の末尾の関数へ括り、新しい読み取りと共用する。同じ 3 行を 3 つ目に増やさない。parseDetail は :45 が引かれているので変えない。無いと壊れるもの: 新しい読み取りは U-V・U-N の 1 関数で、これが無いと本文へ届かない",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:64 «95fb9f569bf5943c»",
-          "reconstruction/src/http-sse/http-sse.ts:71 «5faef3b5e0c5654a»",
-          "reconstruction/src/http-sse/http-sse.ts:84 «b34c52a947c2f525»",
-          "reconstruction/src/contracts-revision/version.ts:51 «85908b610f7c4927»",
-          "docs/specs/reconstruction-p0-contracts.md:1273 «70a78ec97aee3f74»",
-          "docs/specs/reconstruction-p0-contracts.md:1281 «ec12dd2ecfa47a0c»",
-          "docs/specs/reconstruction-p0-contracts.md:1282 «cd9f953a6efb121c»",
-          "docs/specs/reconstruction-p0-contracts.md:1339 «222c77ca310e714d»"
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/contracts-revision/version.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-BT-AC02",
         "requirement": "publisher の経路（P3-BT-D-LINE・P3-BT-D-URGENT）: (1) requestDetail は BulletinTextRequest を受ける。行き先は今の式（:1844）のまま executionPlaces で引き、U-V・U-N は urgent になる。composition-root.ts の振る舞いのコードは変えない (2) 受け付け 8 件、owner への 1 件、受付から 2,000 ms は U-F・U-W と合算する (3) 送るのは pump の後で、urgent に入力の返信待ちも期限の返信待ちも無いときだけ（:1901 のまま）。EEW・津波の入力が続く間は送らず、期限が来たら timeout。本文の要求のために入力を遅らせない (4) urgent の owner が止まれば、そこ行きの要求だけ unavailable。shutdown に入れば全部 unavailable（P3-UWC-AC07 (2) のまま） (5) server は client ごとの状態を持たない。client が切断すれば done で受け付けの数が戻る。SSE を張り直した後（streamId は同じ）の要求は、切断の前と同じ答えになる。再起動の後は streamId が変わるので、古い streamId の要求は owner へ行かず versionChanged（revision null）で、画面は次に受けた snapshot の streamId で要求し直す",
         "evidenceRefs": [
-          "reconstruction/src/runtime/composition-root.ts:1840 «1a9c6ba4309647d8»",
-          "reconstruction/src/runtime/composition-root.ts:1844 «b744bc1129d09536»",
-          "reconstruction/src/runtime/composition-root.ts:1845 «21453d3b24b884a2»",
-          "reconstruction/src/runtime/composition-root.ts:1846 «4359182d286770de»",
-          "reconstruction/src/runtime/composition-root.ts:1901 «12dac58ad787345a»",
-          "reconstruction/src/runtime/composition-root.ts:1905 «715200ba0dadd1f3»",
-          "reconstruction/src/runtime/unit-coverage.ts:16 «d322b87ac6931d20»",
-          "docs/specs/reconstruction-p0-contracts.md:1272 «41f5a81e741937a4»",
-          "docs/specs/reconstruction-p0-contracts.md:1274 «68581c201d0982b4»",
-          "docs/specs/reconstruction-p0-contracts.md:1277 «15449f76c878590f»",
-          "docs/specs/reconstruction-p0-contracts.md:1278 «919fba1f20a47f31»",
-          "docs/specs/reconstruction-p0-contracts.md:1279 «b3ceaa3218ec4aaa»",
-          "docs/specs/reconstruction-p0-contracts.md:1280 «8008034665199229»"
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-BT-AC03",
         "requirement": "owner の答え（P3-BT-D-VISIBLE・P3-BT-D-NANKAI-SAVED）: (1) detailOwner は unit が U-V なら state の bulletins、U-N なら state の information を、owner-runtime.ts の 1 つの関数で読む。volcano-unit.ts と nankai-unit.ts は変えない (2) id と同じ subject の記録が無い（retainUntil で消えた、件数の上限で退去した、U-V の再起動の後）、effective が active でない（取消、U-N の expired）、expiryPending が true のときは { kind: error, reason: versionChanged, revision: null } (3) 記録はあるが、その source の 3 つの欄を AC01 (2) の順で JSON.stringify した revision が要求と違う（同じ subject が新しい報で置き換えられた）ときは versionChanged に今の revision を載せる。再起動の後に採番が戻って inputId が同じでも、記録が置き換わったのなら時刻の欄が違うので一致しない。（P3-FINAL-REVIEW-FIX-001 の後は、保存から戻したどの inputId よりも大きい番号から振る（保存に届かなかった番号は次の起動でもう一度振られうる）。ここの決めは変えない）退去を挟む列は P3-BT-D-KEY の残存リスクのとおり (4) 一致すれば ok で、id は subject、revision は今の revision。電文に欄が無ければ text・nextAdvisory は null のまま ok (5) owner の state に unit が無ければ unavailable (6) 読むだけで、state も期限も動かさない (7) 答えを ok にする記録は toVolcanoView と toNankaiView が見出しを載せる記録と同じ。見出しに無い報の本文を返さない (8) U-V の解説は復元の後に空から始まるので、再起動の前の id は (2) の答えになる。U-N の情報は保存していて復元の後も source と本文が同じなので、新しい streamId で要求すれば ok になる",
         "evidenceRefs": [
-          "reconstruction/src/units/volcano/volcano-unit.ts:446 «ee055f152374fab0»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:454 «52be15e3cf8aa683»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1382 «d21b32282c450b63»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1388 «808b37e928868216»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1657 «87066b4bdc56185a»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1663 «f59b36c8d845381f»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:55 «e78bb12f2fff1eaf»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:188 «c34b58ff911b7de5»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:196 «52be15e3cf8aa683»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:712 «d008ed1cf2f5b814»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:854 «2f8337cdc2b62e0e»",
-          "docs/specs/reconstruction-p0-contracts.md:1339 «222c77ca310e714d»"
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-BT-AC04",
         "requirement": "電文の字と byte（作者裁定「電文の本質・値・意味を変えない」）: (1) 応答の text と nextAdvisory は state の字のまま返す。trim、空白の整形、改行の置き換え、句点での分割、禁則をしない。整形は画面の側（P4）で、気象庁の留意事項 §3 の線の内側で行う (2) state の字は parser が読んだ字のままで、要素の値の前後の空白だけが除かれている。4,096 字と 512 字を越えた分は parser が切り、view の見出しの truncated が true になる（今の動き。本契約は変えず、応答に欄を足さない。corpus では切れない、Q-BT-MEASURE） (3) 1 応答は P3-BT-RES-01 の 65,536 byte の内側に常に入る。JSON を途中で切らず、page も omitted も持たない",
         "evidenceRefs": [
-          "reconstruction/src/domains/volcano/volcano.ts:22 «e7d3d754717f3e32»",
-          "reconstruction/src/domains/volcano/volcano.ts:428 «0cb3b0e6e6f76850»",
-          "reconstruction/src/domains/volcano/volcano.ts:429 «ab82043ae8d77035»",
-          "reconstruction/src/domains/nankai/nankai.ts:22 «ac6cdc44fc68e2a4»",
-          "reconstruction/src/domains/nankai/nankai.ts:141 «f4c1bc3d2cba0671»",
-          "docs/specs/reconstruction-p0-contracts.md:1275 «39ddc0cb323ce0e4»",
-          "docs/specs/reconstruction-p0-contracts.md:1341 «2a86d7b2b42bba77»"
+          "reconstruction/src/domains/volcano/volcano.ts",
+          "reconstruction/src/domains/nankai/nankai.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-BT-AC05",
         "requirement": "受信の経路と直列化（AGENTS.md の受信経路の計算量）: (1) 受信の経路に処理を足さない。U-V・U-N の reduce、toView、snapshot の直列化、保存は変えず、本文は要求が無ければ owner の外へ出ない (2) 要求 1 件が owner の境界を越える直列化は 3 回まで: main から owner への要求の clone 1 回（数百 byte）、owner から main への返信の clone 1 回（本文 1 件）、http-sse.ts:84 の JSON.stringify 1 回。owner の中で本文を含む JSON.stringify と byte の計量をしない（revision の 3 つの短い字の JSON.stringify だけはする） (3) owner の処理は 64 件以下の線形の探索 1 回で、記録の複製や全件の配列を作らない (4) urgent の owner が占める区間を P3-BT-RES-06 のとおり測り、成果物に貼る",
         "evidenceRefs": [
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "reconstruction/src/http-sse/http-sse.ts:84 «b34c52a947c2f525»",
-          "docs/specs/reconstruction-p0-contracts.md:1276 «d10bb784033b3676»",
-          "docs/specs/reconstruction-p0-contracts.md:1288 «e5ce19b30d03f206»",
-          "docs/specs/reconstruction-p0-contracts.md:1342 «f794c600962d2878»"
+          "AGENTS.md",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-BT-AC06",
         "requirement": "変えないものと行の制約: (1) snapshot・view の型と値、保存の形式と schemaVersion、codec、通知、端末の出力、host.ts を変えない（host.ts は detail の型を推論する） (2) http-sse.ts は :258 以前に行を足さず（:19・:35・:36・:60・:82・:208 の中身だけ。validInputId の import も :19 の行の末尾に足す。:30・:84 の中身は変えない）、新しい読み取りと parseWeatherDetail から括った関数は file の末尾に置く。composition-root.ts は行の数を変えない（:2381 の中身も変えない）。owner-runtime.ts は :736 より前に行を足さない。owner-host.ts は変えない（:163 は request.detail をそのまま渡す）。p3-execution-split.types.ts は行の数を変えない (3) src に新しい export を足さない。試験は startDisplayServer と detailOwner と requestDetail を通す (4) 既存の U-F・U-W の試験の期待を変えない (5) 中身が変わる引かれた行は次の 6 件で、実装の後の check-contract はこの 6 件だけ FAIL になる: p3-uw-canon.json の http-sse.ts:82・:208、owner-runtime.ts:736、p3-execution-split.types.ts:73・:142、p3-expiry-form.json の p3-execution-split.types.ts:142。統合担当が配送の commit で新しい anchor に付け直し meta.sha256 を取り直す。実装では付け直さない。ほかの FAIL は想定外として報告する",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:21 «47bdfe11b415d2c1»",
-          "reconstruction/src/view-projector/view-projector.ts:35 «6dd7dad3794ebbb1»"
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/src/view-projector/view-projector.ts"
         ]
       }
     ],

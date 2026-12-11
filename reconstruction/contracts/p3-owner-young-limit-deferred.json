@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "aa6c95b749fa1e21ebc64e1a2200e6068a206986",
-    "sha256": "dd8cb62b36e0fbb84c9627ebd1dd82b7ce8c55411d5707d3d39111a119421a56",
+    "sha256": "22aef1a3f49a3b78e1688bfa6e4b623dc06d105fb9f3ad36b6927dce998244a7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "D-DYL-NEXT",
@@ -212,32 +210,28 @@
         "id": "P3-DYL-AC01",
         "requirement": "方式と行の約束: host.tsのowner threadを作る所で、placeがdeferredのWorkerにもresourceLimits: { maxYoungGenerationSizeMb: 12 } を渡す（D-DYL-VALUE=A・D-DYL-SCOPE=A）。今の127行（Workerの式の2行目）を1行で置き換え、host.tsの行の数は変えない（git diff --statで足した行と消した行が1と1）。weatherCurrentとdeferredが同じ12なので、urgentだけを外す1つの条件と1か所の値（例 place === \"urgent\" ? {} : { resourceLimits: { maxYoungGenerationSizeMb: 12 } }）で書く。なぜ（e05y-Pの山の区間でdeferredのheapの枠が広がるS1V、作者裁定 D-DYL-NEXT、P3-DYL-RES-01）は同じ行の末の日本語のコメントで、今のweatherCurrentの理由（P3-WYL-RES-01）と並べて書く。urgentのWorkerの作り方、workerData、message・error・exitの扱いは変えない。古い世代の上限は付けない。行の同期（統合担当が配送のcommitで行う。実装者は2つの契約のファイルを触らない〔allowedPathsはhost.tsだけ〕）: 127行をanchorで引くp3-e05p-typhoon.jsonの290行とp3-e05y-split.jsonの353行の«sha16»だけを新しい127行（trimした行のsha256の先頭16 hex）に替え、2つの契約のmeta.sha256を自己digestで入れ直す。本文（『host.tsのresourceLimitsは今weatherCurrentだけ』）はその契約の起草の時点の事実の記録なので書き換えない。ほかの18件のanchorと本文・計画の行の参照はずれないことをcheck-contractのFAIL 0で示す。無いと: 確率の報の入力でdeferredの若い世代が32MiBまで広がり、e05y-Pの山が上限を越えうる形が残る",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-e05y-split.json:333 «422c35ca56342be4»",
-          "reconstruction/contracts/p3-order-plan.md:416 «2cf9b9b90498a70e»",
-          "reconstruction/contracts/p3-owner-young-limit.json:193 «c9f837671c9f26e2»",
-          "reconstruction/contracts/p3-e05p-typhoon.json:290 «549b8e9069480173»",
-          "reconstruction/contracts/p3-e05y-split.json:353 «549b8e9069480173»",
-          "reconstruction/src/runtime/unit-coverage.ts:17 «edddd5a2cb786e2f»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»"
+          "reconstruction/contracts/p3-e05y-split.json",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-owner-young-limit.json",
+          "reconstruction/contracts/p3-e05p-typhoon.json",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-DYL-AC02",
         "requirement": "欠けを出さない（作者の方針 2026-10-14: 仕様どおりに動いて欠けが出る状態は致命的）: 上限はV8の若い世代の大きさだけを変え、受理・拒否の判断、unitの状態、view・snapshot・SSEの出力、通知のintent、保存（checkpointの中身と世代のack）を変えない。若い世代に収まらない値は捨てられず古い世代へ移る（昇格）だけで、古い世代は縛らないのでメモリ不足でthreadを落とす経路を足さない。確かめ: (1) 既存のreconstruction/test/の全試験（hostを起動してowner threadを3本作る試験を含む）が期待値を変えずに緑で通る (2) AC03の測定の中で、同じ入力の列を上限なしと上限ありで流し、注入の時計を固定して（sharedNowを定数にし、要求のclock・sharedMsは2回の流しで同じ値の列にする）、時刻と処理の時間の欄〔marks・decode・heap〕は比べずに、各入力のinputDoneのoutput（view・pendingIntents・diagnostics）と保存の結果（checkpointDoneのresultの種類と、保存されたslotのファイルのsha256）が一致することを示す。一致しなければ配送せず統合担当へ報告して止める。無いと: heapの数字が下がっても、受理・出力・保存に欠けが無いことを言えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-owner-young-limit.json:193 «c9f837671c9f26e2»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "reconstruction/contracts/p3-owner-young-limit.json",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-DYL-AC03",
         "requirement": "測定と報告: 実装者の機械のNode 22（v22.23.x、重い処理はMac mini）で、OwnerHost（deferred）をWorkerの中で動かし（host.tsと同じresourceLimitsを渡す回と渡さない回、各3 run以上、値ごとに新しいprocess）、U-Fを窓の充填の量（nearCapacityFramesのleaveRoomForPのVPWP50 511件）で満たしてから、e05y-Pのoverlayの3 fixtureのVPTA50と最大級のVPWP50（81_09_01）を、保存の権を挟んで2周入れ、入力の後のheapTotal（GCしない高さ）・heapUsed・new_spaceの大きさ・1入力の時間を並べる（Q-DYL-PROBEと同じ手順、scriptはrepoの外の使い捨てでよく、成果物に中身を載せる）。目安: 確率の報の後のheapTotalが上限なしより25MiB以上低いこと（起草時は周0の1通目で−34〜45MiB）。届かなければ配送の前に統合担当へ報告して止める。1入力の時間（p50）が上限なしの1.15倍を超えたときも報告して止める（Piの処理の時間、E03・E07・E14に効くため）。無いと: 設定が効いたか、時間の代わりに何を払ったかを数字で言えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2054 «726413a61a98e64b»",
-          "docs/specs/reconstruction-p0-contracts.md:2056 «5468bd61c697fdf7»",
-          "docs/specs/reconstruction-p0-contracts.md:2058 «c5a19c3c5d58ec9b»",
-          "docs/specs/reconstruction-p0-contracts.md:2066 «9816b55af233a5a4»",
-          "reconstruction/src/runtime/composition-root.ts:715 «b7bc8ff6372f700f»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       }
     ],

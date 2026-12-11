@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "05f7ebab9d46598283806bfb82ccd020e9333917",
-    "sha256": "d60b2ca2e857df14083fa63b2a997ec9f3e5f8178de45b6258b0d20902c61680",
+    "sha256": "205732d94c8feb57b85059dd5c304412be9332c4e40a46370587bc28b623d3da",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-TL15-D-UM-TITLE",
@@ -179,48 +177,37 @@
         "id": "P3-TL15-AC01",
         "requirement": "気象解説情報の帯（P3-TL15-D-UM-TITLE=A。前例 P3-TL12-AC01 (1)・Q-TO13-VPWW-TITLE）: (1) 全般気象解説情報（VPZJ51）・地方気象解説情報（VPCJ51）・府県気象解説情報（VPFJ51）の短い形の帯の題名を Head/Title の字にし、対象を付けない (2) Head/Title が無いか空の報は、今の題名の選び方（Control/Title）で対象を付けない（012 の VPWW と同じ落ち方） (3) 形は format.ts の shortForm の中で作る: 737 行の正規表現（今は VPWW55〜61）に VPZJ51・VPCJ51・VPFJ51 を足す。738・739 行（own と target の式）は P3-TERMINAL-LAYOUT-011・012 が «» で引くので中身を変えない。変数の名前 vpww は替えず（替えると 738・739 行が変わる）、733〜736 行のコメントに気象解説も同じ扱いと理由（Body の最初の Area は報の対象でない）を書く（行の数は変えない）。material.ts は変えない（target は今のとおり作られ、この 3 種類では使われない） (4) 段（気象解説は普通）・見出し文・末尾の行・取消の「 取消」・版の印の除き方・Control/Status の印は今のとおり。潮位の気象解説情報（VMCJ53〜55）は変えない。場面: 2026-11-09 22:07 の沖縄気象台の VPCJ51 の帯「━ 地方気象解説情報 沖縄本島地方 ━」（見出し文「先島諸島に波浪警報を発表しました。」）は「━ 沖縄地方気象解説情報（高波・強風） ━」になる。repo の 83_01_01 の VPZJ51 は「━ 全般気象解説情報 （四国地方）高知県 ━」が「━ 全般気象解説情報（線状降水帯半日前予測） ━」になる",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:738 «f21152385915a7df»",
-          "reconstruction/src/terminal/format.ts:739 «b16b7a7ac73001ae»",
-          "reconstruction/src/terminal/material.ts:173 «350fb3f40599ad30»",
-          "docs/specs/cli-terminal-output.md:635 «611771927b6a834e»",
-          "docs/specs/cli-terminal-output.md:942 «bdfb07fd31cac44c»",
-          "test/fixtures/83_01_01_250630_VPZJ51.xml:11 «32d182df5931a146»",
-          "test/fixtures/83_01_01_250630_VPZJ51.xml:94 «e363d5ef21daece3»",
-          "test/fixtures/84_01_01_260129_VPCJ51.xml:11 «a63269454fce5792»",
-          "test/fixtures/85(82)_02_01_250630_VPFJ51.xml:11 «6274792a29e08c73»",
-          "test/fixtures/85(82)_02_01_250630_VPFJ51.xml:98 «6123b8c0f79aefb5»"
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/material.ts",
+          "docs/specs/cli-terminal-output.md",
+          "test/fixtures/83_01_01_250630_VPZJ51.xml",
+          "test/fixtures/84_01_01_260129_VPCJ51.xml",
+          "test/fixtures/85(82)_02_01_250630_VPFJ51.xml"
         ]
       },
       {
         "id": "P3-TL15-AC02",
         "requirement": "気象警報・注意報時系列情報のまとまりの上限（P3-TL15-D-TS-WINDOW=A。P3-TL11-AC01 (4) の改訂。実測は Q-TL15-TS-INTERVAL）: (1) VPWP50 のまとまりは、1 秒の tick と inputDone の初めに見て、最後に置いてから 8,000 ms 以上（今のまま）か、最初に置いてから 180,000 ms 以上（今は 90,000 ms）のときに出す。64 件でその場で出すこと、鍵の違う報で前のまとまりを先に出すこと、取消、close() の前に出すこと、1 件だけなら 1 報の形で出すことは今のとおり (2) 降灰予報（定時）のまとまり（P3-TL10-AC01 (4)、8,000 ms・90,000 ms）は変えない (3) 形: output.ts の 40 行に時系列のまとまりの上限の定数を 1 つ足し、336 行の expire の時系列の式の最初からの比べだけをその定数に替える（最後からの比べは ASH_QUIET_MS のまま）。39 行のコメントの「区切りの 8 秒・90 秒は降灰と同じ数を使う」を、8 秒は降灰と同じで上限だけ 180 秒にした旨と根拠（Q-TL15-TS-INTERVAL）に直す。行を足さない（38 行と 334 行は他の契約が «» で引く）。受信の経路の比べの数は変わらない (4) layout11.test.ts で変えるのは T02 (c) だけ: 18 報を 5 秒ごとに渡して最初から 90 秒で「18件」を見る形を、36 報を 5 秒ごとに渡して（最後の報は 175 秒）最初の報から 180 秒を過ぎた最初の tick で「36件」が出る形にし、it の名前の「90 秒」を「180 秒」にする（期待の件数が 18 から 36 に変わる。8 秒の区切りを変えないので間隔を 8 秒以上にできず、180 秒に届くには 36 報が要る）。ほかの it（8 秒の区切りと 64 件と降灰を見るもの）は変えない。場面: 2026-11-09 23:00 の便の 58 件は、今は最初の報から 90 秒で「気象警報・注意報時系列情報 41件」、残りが「17件」の 2 ブロックに割れた（写し mini-new-2305.txt の 2328・2351 行）。A では最後の報から 8 秒を過ぎた最初の tick に「58件」の 1 ブロック",
         "evidenceRefs": [
-          "reconstruction/src/terminal/output.ts:38 «97b5147c5d2bf7ab»",
-          "reconstruction/src/terminal/output.ts:343 «11805c7036c18003»",
-          "docs/specs/cli-terminal-output.md:662 «5768731f8619d84e»",
-          "docs/specs/cli-terminal-output.md:664 «ed1a3339a338be08»",
-          "docs/specs/cli-terminal-output.md:939 «e71e64be56479335»"
+          "reconstruction/src/terminal/output.ts",
+          "docs/specs/cli-terminal-output.md"
         ]
       },
       {
         "id": "P3-TL15-AC03",
         "requirement": "待機中の tips の英数字（P3-TL15-D-TIP-DIGITS=A。P3-TL13-AC03 (3) の改訂。数は Q-TL15-TIP-COUNT）: (1) tips の文を字の境目で折るとき（幅の中に読点が無い区間を wrapChars で折る所）、半角の英数字の並びの途中では折らず、並びの手前で折って、並びを続きの行（4 桁下げ）へ送る。並びを送った後の続きも字の境目の折りで折り、読点の探しには戻らない（013 の AC03 (3) の「字の境目で折った後は、その文の残りも字の境目で折る」と同じ）。並びの判定は、最初の折れ目だけでなく、字の境目の折りで折る全部の行の境に当てる (2) 並び: 半角の英字と数字（A〜Z・a〜z・0〜9）の続き。間の「.」「,」「-」「_」「/」「:」「〜」は、両側が英数字なら並びに含む（「M9.0」「4,800」「jmx_eb/jmx_seis」「1991〜2020」「2〜5」）。数字の直後の「℃」「％」「%」は並びに含む（「35℃」「70％」）。並びの直前の開き括弧（「（」「(」「「」「『」「［」「[」）は並びと一緒に送る（「（M8.4）」の「（」を行末に残さない） (3) 送らずに今のとおり字の境目で折るとき: その行の字下げの後が並び（と送る括弧）から始まるときと、並び（送る括弧を含む）が続きの行の幅（端末の幅から 4 桁）に入らないとき (4) 句点で分けること、読点の後で折ること（P3-TL13-AC03 (3)）、NO_HEAD の決まり、tips の前の空行、薄い字、幅に入る tips の 1 行、電文の文の折り方（textLines・wrapChars のほかの使い手）は変えない (5) 折りの計算は 1 件の tips の中だけで、1 文の字数×行数の回数まで（30 分ごとの tips の 1 件で、受信の経路ではない）。tips-data.ts の 2,238 件で、並びの途中の折れ目は 56 桁で 20 か所が 0 に、80 桁で 2 か所が 0 になり、100 桁は 0 のまま。行の数の増える tips は無い。場面: 56 桁の端末で、30 分の待ちの後の「  Tip: 高温注意情報は翌日または当日の最高気温がおおむね3」「    5℃以上になると予想される場合に熱中症への注意を呼びか」は、「  Tip: 高温注意情報は翌日または当日の最高気温がおおむね」「    35℃以上になると予想される場合に熱中症への注意を呼び」「    かけていた情報です。」になる",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:83 «fb3b4d81c430efec»",
-          "reconstruction/src/terminal/format.ts:900 «e05f03b9b4cacd1f»",
-          "docs/specs/cli-terminal-output.md:759 «00a1701c96c86dfd»"
+          "reconstruction/src/terminal/format.ts",
+          "docs/specs/cli-terminal-output.md"
         ]
       },
       {
         "id": "P3-TL15-AC04",
         "requirement": "短い形の古い文（原文の改訂 (6)〜(8)。統合担当が配送の commit で当てる。実装はしない。分岐に依らない）: (1) spec §8 の Q-TO-S-3 の答え「足さない」を、§5.4 の総則（spec:480、P3-TERMINAL-LAYOUT-014 で直した）と同じく、報によって足す行と見出し文の代わりに表などを出す形を §5.4 へ案内する字にする (2) spec:481 の「見出し文は省略せず」を「切り詰めずに全文を出し」にし、全国の集約通報の表の形と、降灰予報（定時）・時系列情報の 2 件以上のまとめは見出し文を出さないことを下の各項へ案内する (3) 閉じた契約 p3-terminal-layout.json の P3-TL-AC11 の「見出し文のほかに要点の行を足さない（Q-TO-S-3）」に、後の契約で改めたことを書き足す。3 行とも行の数を変えず、どの契約も «» で引いていない。見た目は変わらない（文を実装に合わせるだけ）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:860 «30158ec2a8f610b5»",
-          "docs/specs/cli-terminal-output.md:481 «c058d592d569640f»",
-          "docs/specs/cli-terminal-output.md:480 «d24349a29a330afa»",
-          "reconstruction/src/terminal/format.ts:770 «103735192383710c»",
-          "reconstruction/src/terminal/format.ts:777 «ce2bb7497bf5174d»",
-          "reconstruction/contracts/p3-terminal-layout.json:318 «6359e25f097fa58c»"
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/contracts/p3-terminal-layout.json"
         ]
       }
     ],

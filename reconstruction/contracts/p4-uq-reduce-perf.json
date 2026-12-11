@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "8a385455e9ac93eae4eb4df9fac537c00f9e9f5adeade9f172c7a797b339cbb5",
+    "sha256": "bf5d8d6724c6ae6db309580711219d1d3f5ee04b3698ab436257961fad6c7ff1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-UQR-D-SCOPE",
@@ -232,35 +230,29 @@
         "id": "P4-UQR-AC01",
         "requirement": "方式（P4-UQR-D-SCOPE=A・P4-UQR-D-LEAF=A・P4-UQR-D-PLACE=A）: (1) decode-material.ts: classifyMaterial の葉の値の式 materialValue(directText(node) ?? \"\", node.attributes.find((a) => a.name === \"condition\")?.value) を、module の中の関数 leafMaterialValue(node: XmlElement): MaterialValue に移し、classifyMaterial の :427 はそれを呼ぶ。式は 1 か所だけに置く（無いと xml-read.ts の葉の値と classifyMaterial の値が別の式になり、片方だけを直したときに同じ値でなくなる） (2) xml-read.ts: leafValue(node: XmlElement): MaterialValue | undefined を足す。children(node) が空なら leafMaterialValue(node)、そうでなければ undefined（leafValues(material).get(node) と同じ値。無いと parseSeismic が値を読むたびに木の全部の葉を直すことになる）。localName は node.name.slice(node.name.lastIndexOf(\":\") + 1)、first は parent?.children.find((node): node is XmlElement => node.kind === \"element\" && localName(node) === name) ?? null。children・scalar・text・leafValues は変えない (3) seismic.ts: import の leafValues を leafValue に、Values の型を Readonly<{ get(node: XmlElement): MaterialValue | undefined }> に、parseSeismic の values を { get: leafValue } にする。valueOf・materialOf・hypocenterOf・observationOf・namesMissing と呼ぶ順は変えない (4) 足す関数の前に、なぜのコメントを 1 行ずつ書く（観測点 30,000 の報で全部の葉を直すと約 30 ms かかること、P4-UQ-REDUCE-PERF-001）。export は file の末尾の `export { … }` の形",
         "evidenceRefs": [
-          "reconstruction/src/decode-material/decode-material.ts:420 «fb7a8eacefac0014»",
-          "reconstruction/src/decode-material/decode-material.ts:511 «dd7c0dbe86b92886»",
-          "reconstruction/src/decode-material/xml-read.ts:30 «74a23b6146a9cd34»",
-          "reconstruction/src/decode-material/xml-read.ts:42 «f6750367c3eb6039»",
-          "reconstruction/src/domains/seismic/seismic.ts:79 «20709a5560f8ba1e»",
-          "reconstruction/src/domains/seismic/seismic.ts:113 «56ed079257dc1f48»",
-          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts:114 «a0627af19ee7fd16»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»"
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/decode-material/xml-read.ts",
+          "reconstruction/src/domains/seismic/seismic.ts",
+          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P4-UQR-AC02",
         "requirement": "読み取り結果が同じ（P4-UQR-D-EQUIVALENCE=C）: 実装担当は、変更の前に baseOid の src で tsc --project reconstruction/tsconfig.json を回して reconstruction/dist を cp -cR で作業木の未追跡の reconstruction/.dr-tmp/uqr/dist-old に写し、変更の後も同じく dist-new に写す。比べの script は実装担当が書き（置き場は reconstruction/.dr-tmp/uqr/、成果物に中身と出力を載せる）、2 つの dist の src/ingress/ingress.js・src/decode-material/decode-material.js・src/domains/seismic/seismic.js・src/units/seismic/seismic-unit.js を同じ process に require して比べる。成果物を書いたら reconstruction/.dr-tmp/uqr/ を消す。(a) 対象の fixture は reconstruction/tools/corpus/manifest.json の fixtures のうち transport.headType が VXSE51・VXSE52・VXSE53・VXSE61・VXSE62 のもの全部（272c6374 で 39 件。path の名前や Control/Title では選ばない）。その 39 件それぞれに、元のままと 10 の変形（Q-UQR-EQUIV (2) の 10 個。各変形は正規表現の置き換えで、置き換えが元の字列を 1 字も変えなかった報は除く）を当てた全ての報を、headType に transport.headType を渡して、それぞれの dist の ingestXmlData と decodeMaterial で decode し、parseSeismic の結果、空の state からの reduceSeismicUnit の戻り、その toSeismicView、JSON.stringify(seismicUnitCodec.encode(state)) の字列、および全ての報を manifest の順に 1 つの state へ積んだ各段の戻り・view・encode の字列を、marks の key を除いて util.isDeepStrictEqual で比べる（JSON にして比べない。-0 と 0、undefined と key の無いことを分ける） (b) decode できる corpus の全 fixture で classifyMaterial の戻り（marks を除く）を同じく比べる (c) 誤った変異 4 つ（leafValue が condition 属性を見ない、classifyMaterial の葉が condition 属性を見ない、localName の slice を 1 字ずらす、first が最後の 1 つを返す）を dist-new の写しに 1 つずつ入れ、それぞれ 1 件以上の不一致が出ること（比べが誤りを見つけられることの確かめ。0 件なら比べの軸を先に確かめる）。合否: (a)(b) で不一致 0、(c) で各変異の不一致 1 件以上。起草の件数は (a) 158 報・1,106 組、(b) 305 fixture で、件数が違えば理由を書く。あわせて reconstruction/test/ の全試験が、既存の期待を変えずに緑で通る（P1-T04 を含む）。(d) P4-UQR-T01（testMapping）を足し、変更の前の src でも後の src でも通ること、dist-new の写しの観測点の LgInt を読まない形（Q-UQR-T01 (3)）で落ちることを確かめて成果物に書く",
         "evidenceRefs": [
-          "reconstruction/src/decode-material/decode-material.ts:420 «fb7a8eacefac0014»",
-          "reconstruction/src/decode-material/xml-read.ts:30 «74a23b6146a9cd34»",
-          "reconstruction/test/seismic-unit/seismic-fixture.ts:25 «16108d0f3f5cd675»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/decode-material/xml-read.ts",
+          "reconstruction/test/seismic-unit/seismic-fixture.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P4-UQR-AC03",
         "requirement": "所要（P4-UQR-RES-01）: 測る機械は MacBook（Apple M5、Node v26.12.1）で、ほかの重い処理を止める。変更の前（baseOid の src、最初の作業）と変更の後に 1 回ずつ、tsc --project reconstruction/tsconfig.json を回してから FLEQ_C7_AC12=1 FLEQ_SP_WIDE_RUNS=10 ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts reconstruction/test/seismic-unit/seismic-host.test.ts -t \"30,000-station\" --maxWorkers=2 を回し、出力の P3-SP-AC01-WIDE-RAW の行の wideVxse53・wideVxse53Tsunami の各 10 行の b（decode の終わり→generationRaisedMs）の中央と最大を、前と後で並べて成果物に書く（起草では前 107.6〜109.1 ms・後 54.0〜55.2 ms）。合否: 変更の後の中央がどちらも 70 ms 以下。中央が 70 ms を越えたら、load average を添えて 2 回まで測り直し、それでも越えれば製品を変えずに止めて報告する。Pi の値は測らない（outOfScope）",
         "evidenceRefs": [
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:242 «21d433798f921e94»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:215 «09417dcddf97e770»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:347 «1756d765abc75d5a»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:348 «a6cbebcff78b278c»",
-          "reconstruction/test/eew-e01/run.mjs:1058 «aadf6cc2a5777cbf»"
+          "reconstruction/test/seismic-unit/seismic-host.test.ts",
+          "reconstruction/test/eew-e01/run.mjs"
         ]
       },
       {
@@ -269,7 +261,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-terminal-rain-evict.json",
           "reconstruction/contracts/p3-decode-number-linear.json",
-          "reconstruction/tools/corpus/check-manifest.mjs:15 «8a0389790318ccfc»"
+          "reconstruction/tools/corpus/check-manifest.mjs"
         ]
       }
     ],

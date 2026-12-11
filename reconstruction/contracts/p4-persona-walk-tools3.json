@@ -1,10 +1,8 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "cd04c2e26f2a6660bac444a7c66c4d4f1ea54738fcca2a1d6e9626a6127e9849",
+    "sha256": "bb9bc410e3040602056202328b80de973bb92d7bd35e2ef86a6e5431944f1ceb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -236,8 +234,8 @@
           "reconstruction/src/display/chrome-eew/client.ts:99 «1369dc56229ccbdd»",
           "reconstruction/src/display/chrome-eew/client.ts:149 «7b0bdcb63b7e2604»",
           "reconstruction/src/display/chrome-eew/client.ts:155 «7526900a5990a6d8»",
-          "reconstruction/contracts/p3-final-gate.json:150 «2643b7929c5ca422»",
-          "reconstruction/contracts/p4-persona-walk-tools.json:319 «c313f376f5164a59»",
+          "reconstruction/contracts/p3-final-gate.json:148 «2643b7929c5ca422»",
+          "reconstruction/contracts/p4-persona-walk-tools.json:317 «c313f376f5164a59»",
           "reconstruction/contracts/p4-display-shell-002-tables.md:312 «6108cda032b25025»",
           "reconstruction/contracts/p4-display-shell.types.ts:64 «4a7dcc1507ea4f93»",
           "reconstruction/contracts/p4-display-shell.types.ts:77 «f8bd2e97a20ec4a3»",
@@ -267,16 +265,16 @@
           "reconstruction/contracts/p4-order-plan.md:197 «02ba16af6d5ed246»",
           "reconstruction/contracts/p4-order-plan.md:727 «b9e5df326cbf2a11»",
           "reconstruction/contracts/p4-order-plan.md:946 «2e3146c9c8bf203c»",
-          "reconstruction/contracts/p4-persona-walk-tools.json:216 «d28d70ef73d6eaa7»"
+          "reconstruction/contracts/p4-persona-walk-tools.json:214 «d28d70ef73d6eaa7»"
         ]
       },
       {
         "id": "P4-PWT3-AC03",
         "requirement": "配送（統合担当）: (1) «» の付け直し（実装担当は触らない）: 発注 3 は runner.ts の :630 より後ろ（引く定義の SceneScreen :630・ScreenInput :637 を含む）と、:372・:392・:483 の行の中（行を足さない、P4-PWT3-D-WIRE=A）だけを変える。他の契約の ref の最大は :592 で、:372・:392・:483 を引く ref は無く行もずれないので 0 件。前の契約の runner.ts と persona-scenes.test.ts の ref（:748・:771・:812 ほか）と、persona-scenes.test.ts:397（p3-pi-measure-blocked-test.json、actorScreen の置き換えと 3b3 の削除でずれる）は付け直す。本契約の evidenceRefs も配送の木で取り直す。行がずれただけなら reanchor-target.py、字が変わったら中身を読んでから付け直し、改めた契約の meta.sha256 を取り直す (2) 原文の改訂（行の中の書き換え、行を足さない）: 発注 3 で p3-final-gate.json の P3-FG-D-SCENE-TEXT（:150 の行の中）の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: 演じ手の画面は新しい描画の行〔P4-PLAN-D-WALK-SCREEN=A〕。snapshot の決まった欄の写しは評価者の file だけに残る。3b3 の試験 (i)〜(iii) は screenOf と一緒に引いた】』（3b3 の試験は testMapping に無く Q-FG-ORDER3-DELIVERY に記録がある）と、p4-persona-walk-tools.json の P4-PWT-T05 の behavior の末尾に、1 つ目の期待を評価者の fullScreen から読む形に替え、演じ手の画面の 3 欄の期待を外した注記と、同じ file の P4-PWT-AC05 の requirement（:383 の行の中）の (2) の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: 発注 3 から演じ手の画面は新しい描画の行〔P4-PLAN-D-WALK-SCREEN=A〕。full の分野に 3 欄を添える (2) の義務は発注 3 で終わり、3 欄は評価者の fullScreen に残る。確認状態の行が演じ手に見えるかは描画の行の関数が返す行に依り、場面の口で補わない〔P4-PERSONA-WALK-TOOLS-003 の AC01 (2)〕】』と、«» の無い runner.ts:657〜:658（SCREEN_LIMITS）を引く p4-uq-quake-rows-tables.md:218・:288 と p4-uq-quake-rows.json:192 の行の中の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: SCREEN_LIMITS は発注 3 で screenOf と一緒に引いた】』 (3) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-final-gate.json:150 «2643b7929c5ca422»",
-          "reconstruction/contracts/p4-persona-walk-tools.json:507 «3364a3e5ff509c02»",
-          "reconstruction/contracts/p4-persona-walk-tools.json:383 «46e5bcaa9c36f474»"
+          "reconstruction/contracts/p3-final-gate.json:148 «2643b7929c5ca422»",
+          "reconstruction/contracts/p4-persona-walk-tools.json:462 «3364a3e5ff509c02»",
+          "reconstruction/contracts/p4-persona-walk-tools.json:364 «46e5bcaa9c36f474»"
         ]
       }
     ],

@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "239a35f5648d32216a4933d3d5bd76550e6f1fbd",
-    "sha256": "3978c48ced83da0db166cb6fe3c1b984193aafda1d2892b26c1b80062fcbda8a",
+    "sha256": "905e4e8900edb29bc0b73c5cf40d5a870a57c5ed32756f54f90efba84b7cb299",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-DSR-D-RETRY",
@@ -198,71 +196,53 @@
         "id": "P3-DSR-AC01",
         "requirement": "一時の追記の失敗の後も書き続ける（目的。P3-DSR-D-RETRY=A）: (1) flush の catch（219〜226 行）は、書けなかった行だけを level ごとに数えて捨てる（221〜223 行のまま）。まとまりに書けなかった行があれば（追記・mkdir・readLastByte の失敗）、書き出し中に列へ入った行は捨てず、queuedBytes も 0 にしない（224〜225 行を外す）。fail() は呼ばず、diagnosticSinkFailed を報せ（D-REPORT=A の 1 回）、試し直しの前に回収を通す（AC06）。available は true のまま。まとまりの行が全部書けていれば失敗は回収のもので、AC02 の道（今どおり fail()） (2) だから 21:05:00 に空きが戻った後の enqueueDiagnostic は accepted を返し（今は 150 行で sinkUnavailable）、次の flush で日別 file へ追記する。finally の 232 行は今のまま、列が残っていれば次の flush を起こす (3) 停止: run の途中の追記の失敗だけでは persistShutdownSummary は 288 行で投げない。停止の時に disk が書けるなら要約を書き、code はほかの段の結果のまま（Q-DSR-EXIT (2)）。要約の droppedDiagnostics は失敗で捨てた行の数を含む (4) 試験 T01 は直す前のコードで (2) の accepted の期待で落ちる（今は dropped）。無いと: 21:00 の一時の ENOSPC の後、process を起こし直すまで診断が 1 行も残らず、停止の要約も書けずに code 4 になる",
         "evidenceRefs": [
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:221 «6d6b20d3b295c27e»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:223 «3107701bcaecffce»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:150 «82cb7003816503d3»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:232 «9eb4e4b1cc65bd58»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:288 «989c1bddc6405b9c»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:361 «91f12958f8ba9faa»",
-          "reconstruction/src/runtime/composition-root.ts:1741 «1654f860eee11c8e»",
-          "reconstruction/src/runtime/composition-root.ts:367 «d9a35b722d7db759»",
-          "reconstruction/src/runtime/shared-runtime.ts:457 «3d0ba9b92f0c36da»",
-          "docs/specs/reconstruction-p0-contracts.md:1224 «b82d6df3269776d6»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:421 «7606b22d23c3d8ee»"
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/shared-runtime.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json"
         ]
       },
       {
         "id": "P3-DSR-AC02",
         "requirement": "回収の失敗では今どおり止める（P3-DSR-D-PRUNE=B、統合担当の決定）: (1) 起動の回収（144 行）の失敗は今のまま fail()。144 行は変えない (2) flush の中の回収（218 行）の失敗は、AC01 (1) の catch の分かれ目（まとまりの行が全部書けていれば回収の失敗）で fail() を呼び、今どおり sink を止めて列を捨てる。書けた行は数えない（220〜223 行のまま）（追記の失敗の道の回収の失敗は AC06） (3) 回収の失敗の後は増やさない（以後は追記しない）。追記に成功して上限を越えた後に回収が失敗すると、越えたまま止まる（今と同じ） (4) 確かめは、改訂した既存の試験 I04（review-regressions.test.ts の 851 行）の unlink の段: 追記の後の回収の unlink が失敗すると、871 行の enqueue は dropped（1 つの振る舞いに 1 試験。T02 は r2 で消した）。直す前のコードでも通る境界。回収の unlink の注入は 1 回だけ失敗し、次の呼び出しは成功する（862 行）。正しい分かれ目なら 865 行の flush の回収の失敗ですぐ止まり、871 行は dropped。分かれ目を外して全部を追記の失敗の道へ送る実装は、足した回収（AC06）をやり直して成功し、止まらずに 871 行が accepted になって落ちる。今の注入（:120 は故障の間ずっと throw し、解除は 870 行）のままだと、誤った実装でも足した回収がまた失敗して fail() になり、見分けられない（r3、ヘルツの再レビュー P2）。無いと: 回収（古い file の unlink・readdir）が失敗し続ける間も追記が続き、7 日・100 MiB を越えて SD を埋め、状態の保存（checkpoint）を巻き込みうる",
         "evidenceRefs": [
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:144 «afd3612aa497bea8»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:220 «ab243591238453f4»",
-          "docs/specs/reconstruction-p0-contracts.md:1219 «95b4e559b996e4be»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:273 «20f65a1824ba8fca»"
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json"
         ]
       },
       {
         "id": "P3-DSR-AC03",
         "requirement": "同じ失敗が続いても溢れず再帰しない（SD が壊れて毎回失敗する場合。P3-DSR-RES-01・RES-02）: (1) diagnosticSinkFailed の報せは report() の中の印で 1 つの sink に 1 回だけ。343 行を「if (this.reporting || this.failureReported) return;」にし、344 行で reason が diagnosticSinkFailed なら印を立てる。fail()（364 行。回収・読む口・終了要約の失敗）の報せも同じ印に入る (2) 報せの callback がその event を enqueue し直しても、今の reporting の検査（149 行）で受け付けず数えもしない（R10 のまま）。sink 自身へ報せを書く再帰は 0 (3) 試し直しは 1 本ずつ直列で、timer を足さない。1 回の失敗で捨てるのはそのまとまりの書けなかった行だけで、書き出し中に列へ入った行は次の試みで書こうとする。列は今の上限（256 件・1 MiB、DEBUG・INFO から押し出す）のまま (4) 印が立った後は diagnosticQueueOverflow の報せ（reportOverflow → report）も 343 行で返り、標準エラーに出ない。失敗の前の overflow の報せは今のまま。だから失敗の後の標準エラーは 0 行で、今（失敗の後は sink が止まり overflow も起きない）と同じ上限になる。overflow の数は droppedCounts と終了要約の droppedDiagnostics に載る（残存 (6)） (5) 受信の hot path（enqueueDiagnostic）の仕事は変えない。失敗の後に足すのはまとまりの件数に比例する数え上げ（今と同じ）と boolean の検査だけで、全件×全件の走査はしない (6) 試験 T03 は直す前のコードで appends が 1 のまま（書き出し中に列へ入った行を試さずに捨てる）で落ちる。無いと: 直した後に SD が壊れ続けると、失敗ごとに標準エラーへ 1 行が出て端末が溢れる",
         "evidenceRefs": [
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:343 «9061e6f4567a5595»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:344 «3ace0abc6d3c7a0b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:360 «e72bc0bc90fe7f96»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:364 «f1f924d40eb1ae6d»",
-          "reconstruction/src/runtime/composition-root.ts:463 «25ed9f9596d7ee73»",
-          "docs/specs/reconstruction-p0-contracts.md:1217 «accefa759151aa6f»",
-          "docs/specs/reconstruction-p0-contracts.md:1222 «2f554684a08fece8»"
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-DSR-AC04",
         "requirement": "行の決まり（試験は無い。diff と check-contract で確かめる）: persistent-diagnostic-sink.ts の行の数（今の 412 行）を変えない。中身を変えてよいのは 129〜131 行のどれか 1 行（印の field を同じ行に足す）・219〜226 行・343〜344 行だけ（144 行は D-PRUNE=B で変えない）。ほかの契約が «» で引く 23 件（Q-DSR-LINES (1)）の行は中身も位置も変えない。形の例（コンパイルしていない）: 131 行を「private overflowPending = false; private failureReported = false;」、224〜226 行を「なぜ分けるか」のコメント 1 行（追記の失敗は列と sink を残し、回収を通してから次の書き出しで試し直す、P3-DSR-AC01・AC06。全部書けた後の失敗と回収の失敗は今どおり止める、P3-DSR-D-PRUNE=B）と「if (appended.size === batch.length) this.fail();」「else { this.report(\"diagnosticSinkFailed\"); await this.prune(this.readWallTime()).catch(() => { this.fail(); }); }」の 2 行、343 行を「if (this.reporting || this.failureReported) return;」、344 行を「this.reporting = true; this.failureReported ||= reason === \"diagnosticSinkFailed\";」。実装の後、check-contract で sink を引く他の契約の «» は全部 PASS のまま（FAIL になるのは本契約が引く、中身を変えた行だけの見込み）",
         "evidenceRefs": [
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:131 «d34de12b24505534»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:195 «0239dde84442af29»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:214 «15ca423066d951f4»"
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts"
         ]
       },
       {
         "id": "P3-DSR-AC05",
         "requirement": "他の契約の文（実装はしない。原文の改訂として、統合担当が配送の commit で当てる。行の数は変えない）: p3-diag-exit-flush.json の 224 行（P3-DXF-AC03 の requirement）の (3) は「sink が使えない間の行（書き出しか要約の保存の失敗の後）」と書き、書き出しの失敗で sink が止まる今の動きを写している。直した後は追記の失敗では止まらない（回収の失敗では今どおり止まる）ので、artifactRequirements の原文の改訂 (1) の文に替える。DXF-AC03 の結論（使えない間の行は数えて捨て、dmdataSocketCloseFailed だけ 507 行で標準エラーに 1 行）は変わらない。同じ file の 207 行（P3-DXF-AC02）と host.ts の 75 行のコメントは flushDiagnostics を「file へ書き終えるか sink が使えなくなるまで待つ」と書く。直した後は、書けずに数えて捨てた時にも決着するので、改訂 (2)(3) の句を足す（host.ts はコメントだけ）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-diag-exit-flush.json:224 «35d78e5ec1a67fbb»",
-          "reconstruction/contracts/p3-diag-exit-flush.json:207 «54d6623d624174ab»",
-          "reconstruction/src/host/host.ts:75 «e559015f1a1fe909»",
-          "reconstruction/src/host/host.ts:507 «92c48ac72476e3ed»"
+          "reconstruction/contracts/p3-diag-exit-flush.json",
+          "reconstruction/src/host/host.ts"
         ]
       },
       {
         "id": "P3-DSR-AC06",
         "requirement": "試し直しの前にも回収し、その失敗では止める（r2、起草レビューのヘルツ P2。P3-DSR-D-PRUNE=B）: (1) 列: 21:00:00 に SD の空きが一時 0 で、追記（215 行）が途中まで書けて ENOSPC の例外になる。今の 218 行の回収は追記の後にしか無いので、直したまま試し直すだけだと、追記が途中まで書けて例外になる、を繰り返す間は回収を一度も通らずに日別 file が増える（旧実装は初回で止まるので起きない） (2) 直した後は、追記の失敗の catch（226 行の else）で diagnosticSinkFailed を報せた後に回収（prune）を通す。21:00:00 の同じ flush で、7 日を越えた日別 file（例 2026-11-05 の file）と 100 MiB を越えた分を消す。21:00:01 の次の診断は次の flush で試し直す (3) その回収が失敗したら（例 21:10:00 に unlink が EACCES）、今どおり fail() で止める。以後は追記しない（回収の失敗の後は増やさない）。21:10:05 の診断は sinkUnavailable で数えて捨てる (4) 回収は、書けている時の flush と同じく失敗した flush 1 回に 1 回で、計算量は日別 file の数（7 日分と残り）に比例する。全件×全件の走査はしない (5) 行の数は変えない（AC04 の 226 行の中で書く） (6) 試験 T04 は直す前のコードで (2) の古い file が残って落ちる（今は catch で fail() し、回収しない）。無いと: 追記が途中まで書けて失敗する列が続く間、7 日・100 MiB を越えて SD を埋め、状態の保存（checkpoint）を巻き込みうる",
         "evidenceRefs": [
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:215 «e109bdc3a8c6c038»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:216 «d26de83a3ad6ea00»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:391 «914c6c554c154911»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:393 «f200517fb86ae4d1»",
-          "docs/specs/reconstruction-p0-contracts.md:1219 «95b4e559b996e4be»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:273 «20f65a1824ba8fca»"
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json"
         ]
       }
     ],

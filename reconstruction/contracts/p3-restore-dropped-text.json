@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "62100aa73e18ead2e116f1493e902317671d81a4",
-    "sha256": "67348fe5ccd8c62dc8308598c6161cb1a7dd817b5b2f3c45ef36ae6cdec12dfe",
+    "sha256": "7f3136d002193ce691c4689083102893bbd4b95efb1b197fef0a7e08e4289725",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-RDT-D-Q3",
@@ -347,97 +345,91 @@
         "id": "P3-RDT-AC01",
         "requirement": "火山の欄（P3-RDT-D-Q3・D-RAW・D-V-SCOPE・D-V-ACTIVITY・D-V-PLACE）: (1) VolcanoAlert の active の事実に prevention?: string を足す。VFVO50 の発表・訂正で採った報の Body/VolcanoInfoContent/VolcanoPrevention に字があるときだけ鍵を持つ (2) 読みは今の式のまま（最初の要素、前後の空白の trim）で、改行・全角の空白を含めて字を変えない (3) 1,024 字を越えた字は頭の 1,023 字に … を付ける（P3-RDT-D-V-LIMIT。切る位置は cut でサロゲートの対を割らない）。truncated は変えない。outcome の volcanoPrevention も同じ値になる (4) outcome の facts は今のまま: factsOf で prevention を外し、extra の volcanoPrevention と volcanoActivity は変えない (5) VFSV の報の字は記録に置かない。VFVO51・VFVO52〜56 は変えない (6) toVolcanoView・shown・view-projector・chrome-eew は変えない。鍵は今の経路で snapshot まで届き、画面は読まない。無いと: 13:03 に浅間山の入山規制が出ても「山頂火口から概ね４ｋｍの範囲では…」の防災事項が view に無く、P4 で画面を足しても出せない",
         "evidenceRefs": [
-          "reconstruction/src/domains/volcano/volcano.ts:344 «8e10b68f4876538a»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:747 «256fe126ee9477a7»",
-          "src/dmdata/volcano-parser.ts:476 «040991c8dab823b5»",
-          "src/ui/volcano-formatter.ts:567 «35e32ab82f442ed3»",
-          "reconstruction/contracts/p3-volcano-unit.json:167 «91ee9c8e55ae9333»"
+          "reconstruction/src/domains/volcano/volcano.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "src/dmdata/volcano-parser.ts",
+          "src/ui/volcano-formatter.ts",
+          "reconstruction/contracts/p3-volcano-unit.json"
         ]
       },
       {
         "id": "P3-RDT-AC02",
         "requirement": "火山の置き換わりと消え方: (1) 採った VFVO50 の報で字は置き換わり、要素の無い報では鍵が無くなる。陸上の新しい active の枝と、kind を採らない陸上の枝（!takeKind）の両方で同じにする (2) VFSV の採用（海上の新しい active の枝、!takeKind の枝）と VFSV の部分の取消、VFVO51 の同じ区分の継続は手元の鍵を保つ (3) VFVO51 の区分の変化は鍵を持たない（headline・municipalities を消す枝と同じ。前の区分の範囲を残さない） (4) 解除・inactive の区分・取消で記録の事実ごと消える。45_03_01 の解除の報の字（「湯釜火口から概ね５００ｍの範囲では…」）も ended の記録には残らない (5) 字だけが違う続報は semantic にする（place の changed の一覧に足す。ALERT_FIELDS の行は変えない） (6) noticeChange の比べには入れず、字だけが違う発表の続報で通知を作らない。採用した訂正の報は今の規則のまま通知を作る（P3-RDT-D-NOTICE=A） (7) 同じ版の比べには入れない（withoutSource に prevention: null を足す）。同じ版で字だけが違う報は今のまま duplicate で、字が 1,024 → 1,025 字になった報も切り詰めの差が比べに入らず duplicate。他の欄の truncated は今のまま比べに残す。無いと: 解除の後も立入を禁じる文が残るか、海上の報で陸上の範囲が消えるか、字が違うだけの継続の報で音が鳴る",
         "evidenceRefs": [
-          "reconstruction/src/units/volcano/volcano-unit.ts:228 «2e15b935659e2c2f»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:274 «e19f284760535f3d»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:104 «ee67c3c47e745e7e»"
+          "reconstruction/src/units/volcano/volcano-unit.ts"
         ]
       },
       {
         "id": "P3-RDT-AC03",
         "requirement": "火山の保存（P3-RDT-D-V-SAVE）: (1) 字は記録と一緒に保存する。encode は変えない (2) schemaVersion は p3-volcano-unit-v7 のまま。鍵の無い保存は防災事項なしと同じ意味で読め、移行も開発機の保存を消す手順も要らない (3) alertRecord は鍵があるとき、文字列で、空でなく、1,024 字以下で、記録が active で、source が null でないことを確かめ、確かめた値を項目として組み立てる。外れたら payload 全体が invalid。ALERT_FACT_KEYS に足す (4) GENERATION_LIMIT に 128 ×（16＋1,024 × 6）＝ 788,480 byte を足す（9,178,967 → 9,967,447）。無いと、上界の破れとして reduceVolcanoUnit が報を断る行に、合法な状態で当たりうる (5) 再起動の後、取り直しの同じ版は duplicate で、字は保存した値のまま。鍵の無い保存への同じ版の再送も、字が長くても duplicate で鍵は無いまま。旧築の保存に字が無いので、切替の瞬間に active の警報は次の VFVO50 まで字が無い（Q-RDT-READERS (5)）。無いと: 再起動の後、範囲の字の無い入山規制が解除の報まで続く",
         "evidenceRefs": [
-          "reconstruction/src/units/volcano/volcano-unit.ts:1352 «81d58ed359a4fbdd»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:104 «ee67c3c47e745e7e»",
-          "reconstruction/contracts/p3-codec-closure.json:182 «da66206c5b29e26f»",
-          "reconstruction/contracts/p3-view-alert-text.json:88 «871b901e51b3d2d2»"
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/contracts/p3-codec-closure.json",
+          "reconstruction/contracts/p3-view-alert-text.json"
         ]
       },
       {
         "id": "P3-RDT-AC04",
         "requirement": "洪水の欄（P3-RDT-D-Q3・D-RAW・D-F-SHAPE）: (1) p3-flood-unit.types.ts に FloodInundationArea（name・stationCode: string | null・prefecture・city・cityCode: string | null・subCities）と FloodInundationGroup（kindName・text・areas・omittedAreaCount）を足し、FloodCurrent の active の事実に inundation?: readonly FloodInundationGroup[] を足す。読めた group が 1 つ以上あるときだけ鍵を持つ (2) 読むのは Body/Warning/Item のうち Kind/Name が「浸水想定地区」か「浸水想定地区（氾濫発生情報）」のものだけ（旧築の flood-inundation-parser.ts と同じ判定）で、主文の Item は読まない。雨量・氾濫水の予報は読まない (3) kindName は Kind/Name、text は Kind/Property/Text、Area は Name・Prefecture・City・SubCityList の字、cityCode は CityCode（空は null）、stationCode は codeType（Area か親の Areas）が水位観測所のときの Code（空は null）。どれも scalar の trim で、字を変えない。SubCityList は空白で分けず「-」も読み替えない。同じ内容の Area も除かない（16_11_02） (4) 観測所の軸の区域は (stationCode, name) が stations の (code, name) と同じ鍵で、河川は station の riverCodes から引く。氾濫発生情報の区域は stationCode が null で、name は「茨城県古河市」の形 (5) 読めない Area の欄（子要素を持つ・要素が無い）は空の字か null にして、報は断らず診断も足さない (6) 新しい読みは parseFlood の後ろの関数に置き、Body を読める所（取消でない報）から 1 回呼ぶ。VXSU は要素が無いので鍵が無い (7) toFloodView・viewed・view-projector・chrome-eew は変えない。factsOf に足さず、outcome の facts は今のまま。無いと: 02:40 に氾濫危険情報が出ても、自分の校区が想定に入るかが view に無く、P4 で画面を足しても出せない",
         "evidenceRefs": [
-          "src/dmdata/flood-inundation-parser.ts:36 «94a8b4ae64da06a1»",
-          "src/dmdata/flood-inundation-parser.ts:37 «d3924f732c641921»",
-          "reconstruction/contracts/p3-flood-unit.json:54 «30e452ef75a33c6b»",
-          "docs/specs/reconstruction-p0-contracts.md:485 «ba2a41e3a4d013e4»"
+          "src/dmdata/flood-inundation-parser.ts",
+          "reconstruction/contracts/p3-flood-unit.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-RDT-AC05",
         "requirement": "洪水の上限と欠け（P3-RDT-D-F-LIMIT）: (1) 1 報の inundation の JSON の UTF-8 byte は 32,768 以下（LIMITS.inundationBytes）。byte は group の包装・区切り・件数の桁を含めて要素ごとに加算する。group は 2 個まで (2) 電文順の頭から区域を入れ、次の区域が入らなければそこから後ろの区域は全部入れず omittedAreaCount に数える。3 個目より後の Item の区域は最後の group の omittedAreaCount に足す (3) 区域の途中で字を切らない。1 区域が 32,768 byte を越えるときも丸ごと落とす (4) omittedAreaCount は落としたときだけ 0 でなく、group には常に欄がある。truncated は変えない（河川・観測所の切り捨ての印のまま） (5) 上限は保存しない欄の上限なので、保存の上限と件数の上限には足さない (6) text は 256 字を越えたら頭の 255 字に … を付ける。欠けの見え方は text の末尾の … だけで、omittedAreaCount と truncated には出ない。実配信の最大は 38 字。P4 はこの … を消さずに出す（P4 への申し送り）。無いと: 10 MiB まで受ける XML の地区が分野の 65,536 byte を 1 報で越え、落ちたことも読み手に分からない",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/view-projector.ts:906 «c42a191089542248»",
-          "reconstruction/contracts/p3-flood-unit.json:72 «3d5716d9f33c57ca»"
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p3-flood-unit.json"
         ]
       },
       {
         "id": "P3-RDT-AC06",
         "requirement": "洪水の置き換わりと消え方: (1) 採った続報で事実と一緒に全部置き換わる。地区の無い続報では鍵が無くなる（前の報の地区を残さない。報は EventID の全河川を載せる、I-U-R.currentSemantics (1)） (2) 河川の段階を読めない報（kinds が空、P3-C11-UNKNOWN=A）は手元の鍵を保つ (3) 全河川が解除（ended）・取消（cancelled）・期限切れ（expired）は事実ごと消える。16_14_01 の解除の報は地区 5 区域を持つが ended の記録には残らない。VXKO の解除の報の字を残さない (4) 地区だけが違う続報は semantic（FIELDS に足す）。FACTS には足さず、同じ版の比べには入れない。同じ版で地区だけが違う報は今のまま duplicate (5) 通知の判断は河川の段階と観測の最大のままで、発表の続報は地区の違いで通知を作らない。採用した訂正の報は今の規則のまま通知を作る（P3-RDT-D-NOTICE=A）。無いと: 解除した河川の地区が残るか、地区の差で版の判断が変わる",
         "evidenceRefs": [
-          "reconstruction/src/units/flood/flood-unit.ts:152 «68a063f0e5d5b81c»",
-          "reconstruction/src/units/flood/flood-unit.ts:142 «169f3b6c42c0b0b2»"
+          "reconstruction/src/units/flood/flood-unit.ts"
         ]
       },
       {
         "id": "P3-RDT-AC07",
         "requirement": "洪水は保存しない（P3-RDT-D-F-SAVE）: (1) floodUnitCodec.encode は active の記録から inundation の鍵を外す。鍵の無い記録は同じ object を返す (2) schemaVersion は p3-flood-unit-v9 のまま。decode・generationBytes・保存の上限（今 19,388,503 byte）・P3-C11-BOUNDS=B は変えない (3) 再起動の後の view に鍵は無く、取り直しの同じ版は今のまま duplicate で入り直さない。次に採った報で入る（長くて記録の 36 時間） (4) 鍵が無いことは「読めない」で、「想定地区なし」ではない（再起動の後と、地区の無い報を view では見分けない）。P4 は鍵の無い記録に「想定なし」と書かない。無いと: 512 記録の上界が P3-C11-BOUNDS=B の U-R の単位の予算 16 MiB を越える（全体の合算の上限ではない）",
         "evidenceRefs": [
-          "reconstruction/src/units/flood/flood-unit.ts:747 «3e9fb0127ddca335»",
-          "reconstruction/contracts/p3-flood-unit.json:72 «3d5716d9f33c57ca»"
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/contracts/p3-flood-unit.json"
         ]
       },
       {
         "id": "P3-RDT-AC08",
         "requirement": "view の容量（P3-RDT-D-V-PLACE・D-F-PLACE）: (1) 分野が要約に落ちる条件（全体が 1 MiB を越え、かつ包装込みの分野が 65,536 byte を越える）と要約の形は変えない。要約に落ちると防災事項も地区も、警報も河川も全部落ちる。分野の中で欄だけを先に落とす段は作らない (2) 分野に収まる件数は火山の active の警報 35 → 27（実際の最大 14 火山、fixture の形）、洪水の EventID 約 24 → 約 12（実配信の 2026-06-26 の 1 件平均）。実配信の 5 日の包装込みの分野 flood の最大は 49,967 byte で収まる。見積りで保証ではない (3) 統合担当は配送の前に、実装の view で実配信の 5 日の包装込みの分野 flood の byte の最大を測る。65,536 byte を越えたら配送の前に作者へ報告し、P3-RDT-D-F-PLACE の B（API へ回す）を選び直す（P3-C11-AC06 と同じ線） (4) 実装の完了の報告に、fixture で (2) の件数を測り直した値を書く。無いと: 大雨の日に地区の分だけ洪水の分野が要約に落ち、河川の段階まで画面から消えることを配送の前に知れない",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/view-projector.ts:904 «0f29de6d3afeedc3»",
-          "reconstruction/src/view-projector/view-projector.ts:906 «c42a191089542248»"
+          "reconstruction/src/view-projector/view-projector.ts"
         ]
       },
       {
         "id": "P3-RDT-AC09",
         "requirement": "触る行と anchor: (1) 行の数を変えない file: volcano.ts・volcano-unit.ts・p3-volcano-unit.types.ts・flood-unit.ts。既存の行の末尾に書き、reanchor-target.py は使わない (2) 中身を変えてよい行: volcano.ts:345・:58（cut の閉じ括弧の後ろに切り詰めの helper）、volcano-unit.ts:39（式の末尾に足す）・:212・:292（必要なら末尾に helper）・:384・:385・:401・:405・:603・:697・:1446・:1514・:1516、p3-volcano-unit.types.ts の VolcanoAlertFacts の headline の行、flood-unit.ts:153・:174・:181・:748 (3) flood.ts は :3・:23・:60・:128・:325・:333 の中身と、parseFlood の閉じ括弧の後ろへの関数の追加だけ。他の契約が引く flood.ts の行（:28〜:283）を動かさない (4) p3-flood-unit.types.ts は «» に引かれていないので行を足してよい。volcano-unit.ts の «» に引かれた行は変えない（:228 を含む）。無いと: 他の契約の «» が崩れて check-contract が落ちる",
         "evidenceRefs": [
-          "reconstruction/src/units/volcano/volcano-unit.ts:228 «2e15b935659e2c2f»",
-          "reconstruction/src/domains/flood/flood.ts:283 «71688b19a0252b64»"
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/domains/flood/flood.ts"
         ]
       },
       {
         "id": "P3-RDT-AC10",
         "requirement": "原文への注記（統合担当が配送の commit で当て、当てた契約の meta.sha256 を取り直す。閉じた契約の裁定の字は書き換えず、各項の末尾に括弧で足す）: (1) p3-volcano-unit.json の legalMissing の「VolcanoActivity・VolcanoPreventionは状態に入れず」の項、I-U-V.view、nonPersistedFields の同じ字の行: 「（VFVO50 の VolcanoPrevention は警報の記録の prevention に持つ、P3-RESTORE-DROPPED-TEXT-001）」 (2) 同 file の persistedFields の警報の行に prevention、I-U-V.bounds に prevention 1,024 (3) 世代の上限の今の値は本契約の実装の commit で 9,967,447 へ揃えた: p3-codec-closure.json 12 か所、p3-volcano-unit.json 4 か所と P3-C9-RES-01 の limit の数値と unit の説明、p3-authority-evidence.json 3 か所。p3-unreadable-mark.json の 2 か所（RES-09 の 5,242,880→9,178,967 と発注 3 の配送の記録）は歴史の記録なので値を残す (4) p3-flood-unit.json の P3-C11-FACTS の A と reason、P3-C11-HANDOFF の C19 の行、nonPersistedFields の「Body/Warning（主文・浸水想定地区）」の行、outOfScope の「雨量・浸水想定地区・氾濫水の予報の端末出力」の行: 「（浸水想定地区は view に持ち保存しない、P3-RESTORE-DROPPED-TEXT-001）」 (5) 同 file の I-U-R.currentSemantics (4) の公開事実の列に inundation (6) spec §7 の full の行は統合担当が起草の commit で足した（P3-VIEW-ALERT-TEXT-001 の evidenceRefs の anchor を付け直した） (7) 注記: VFSV の報も同じ読みの行を通るので、VFSV の outcome の volcanoPrevention も 1,024 字を越えると末尾に … が付く。無いと: 閉じた契約が「状態に入れず」「読まない」のまま残り、次の起草が古い前提で読む",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-volcano-unit.json:30 «35b1f75eaa50e2b7»",
-          "reconstruction/contracts/p3-flood-unit.json:54 «30e452ef75a33c6b»",
-          "reconstruction/contracts/p3-codec-closure.json:182 «da66206c5b29e26f»"
+          "reconstruction/contracts/p3-volcano-unit.json",
+          "reconstruction/contracts/p3-flood-unit.json",
+          "reconstruction/contracts/p3-codec-closure.json"
         ]
       },
       {
         "id": "P3-RDT-AC11",
         "requirement": "既存の試験の期待の変更（試作で確かめた全部。これ以外が落ちたら変える前に報告する）: (1) flood-unit.test.ts の P3-C11-T05、unreadable-mark.test.ts の P3-UM-T01・T09（:147）と P3-UM-T01 regression（:378）、expiry-form-h51.test.ts の P3-EF-T08 の U-R の 2 行は、復元した記録を保存の前の state と比べる。地区は保存しないので、比べる相手を floodUnitCodec.encode の currents に替える（印と事実の比べの意味は同じ） (2) volcano-unit.test.ts の P3-CODEC-T01: budgetState と f08State の sparse の seed の報から VolcanoPrevention の要素を除き、開始の byte を今の 4,193,970 に戻す。開始の件数 107 と式の期待は変えない。無いと: 保存しない欄が round trip の失敗に見え、F08 の境界の開始が 4 MiB を越えて試験の意味が変わる",
         "evidenceRefs": [
-          "reconstruction/test/flood-unit/flood-unit.test.ts:423 «29a364d56f5d47b7»",
-          "reconstruction/test/volcano-unit/volcano-unit.test.ts:782 «4b975cbe4846cfac»"
+          "reconstruction/test/flood-unit/flood-unit.test.ts",
+          "reconstruction/test/volcano-unit/volcano-unit.test.ts"
         ]
       }
     ],

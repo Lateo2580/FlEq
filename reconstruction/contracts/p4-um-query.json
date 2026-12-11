@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "ba0e0e66b0043407f29b3165322158cfe9bc5dceb7d1e702e685f8c101290c1d",
+    "sha256": "01ec0ea51f3a1b0029e018fb20e54bba70af175e8a1fd6e7b046942cbac0d9d6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-UMQ-D-FORM",
@@ -158,16 +156,9 @@
         "id": "P4-UMQ-AC01",
         "requirement": "U-M の本文の経路の id の照合（strictQuery、http-sse.ts:298。呼ぶのは parseBulletinText の :311 の U-M の分岐の 1 か所。P4-UMQ-D-FIX=A・P4-UMQ-D-HASH=A）: (1) 照らす組は URLSearchParams が読むのと同じ範囲にする: request.url の最初の「#」の前までを取り（「#」が無ければ全部）、その中の最初の「?」の後ろを「&」で分けた各組。「#」より後ろの組は照らさない (2) 各組の名前と値を、組ごとに「+」を空白に替えてから decodeURIComponent で復号する。名前か値のどちらかが復号できない組は、その組だけを飛ばして次の組へ進む（今は 1 つの try が全体を false にする） (3) 名前が「id」に、値が URLSearchParams の id（parseBulletinText が one(\"id\") で取った値）に一致する組が 1 つでもあれば通す。無ければ今どおり 400 invalidRequest で owner へ渡さない (4) 守りは弱めない: 不正な UTF-8 の id（a%E3%81・a%ED%A0%80・a%FF。URLSearchParams が置換文字に変える）は 400 で owner へ渡さず、正しく符号化した置換文字の id（normal/VXSE56/a\\ufffdb）は 200 で渡る。P4-QCT-T03 (b) の期待（bulletin-text-api.test.ts の :354〜:364）は変えない (5) 答えの表（U-M の path、id は normal%2FVXSE56%2F20200512162800、ほかの欄は正しい。Q-UMQ-PROBE）: id の前に「%E0%A4%A=1&」「a%zz&」「%ZZ=x&」→ 今 400、直した後は 200 で owner に渡る id は normal/VXSE56/20200512162800。id の前に「x=%E0&」→ 今も後も 200。id の後ろに「&a%zz=1」→ 今も後も 200。id を normal%2FVXSE56%2Fa%FF にして revision の後ろに「#&id=normal%2FVXSE56%2Fa%EF%BF%BD」→ 今も後も 400 で owner に渡らない（(2) だけで (1) を欠くと 200 になり、id normal/VXSE56/a\\ufffd が owner に届く）。revision が最後の正しい要求の末尾に「#frag」→ 今も後も 200。id を最後に置いた正しい要求（…&revision=…&id=normal%2FVXSE56%2F20200512162800）の末尾に「#frag」→ 今 400（:298 が id の組の値を「…162800#frag」と復号して一致しない）、直した後は 200 (6) 計算量: 1 要求に組の数に比例する走査 1 回（request.url は :278 で 1,024 byte まで）。全件×全件の走査はしない (7) 形: :298 の行の中の strictQuery の式と行末のコメントだけを変え、行の数を変えない（:299 より後の行を «» で引く契約がある、Q-UMQ-REFS (1)）。:311 は 1 byte も変えない。U-V・U-N は strictQuery を通らないので答えが変わらない (8) 行末のコメントは「なぜ」の字に改める: 組ごとに飛ばすのは名前の復号できない未知の引数で答えが変わらないため、「#」で切るのは URLSearchParams が読まない組で照らさないため",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:298 «b784ddda128924ba»",
-          "reconstruction/src/http-sse/http-sse.ts:311 «4a64131ec1010c97»",
-          "reconstruction/src/http-sse/http-sse.ts:297 «50fac03ac091b199»",
-          "reconstruction/src/http-sse/http-sse.ts:277 «0d21dfd466370606»",
-          "reconstruction/src/http-sse/http-sse.ts:281 «b2219eadc9f3d6dc»",
-          "reconstruction/test/bulletin-text/bulletin-text-api.test.ts:339 «f0033b8a8c73255e»",
-          "reconstruction/test/bulletin-text/bulletin-text-api.test.ts:355 «ee855b60fe4d1aad»",
-          "reconstruction/test/bulletin-text/bulletin-text-api.test.ts:356 «4ddfdf24d0150b46»",
-          "reconstruction/test/bulletin-text/bulletin-text-api.test.ts:362 «761882da1ec7a46c»",
-          "reconstruction/contracts/p3-bulletin-text-api.json:311 «03e7b1ae2dcc35dd»",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/test/bulletin-text/bulletin-text-api.test.ts",
+          "reconstruction/contracts/p3-bulletin-text-api.json",
           "reconstruction/contracts/p4-quake-commentary-text.json"
         ]
       },
@@ -175,7 +166,7 @@
         "id": "P4-UMQ-AC02",
         "requirement": "配送で統合担当が当てる改訂と «» の付け直し（実装担当は契約の file を編集しない）: (1) 実装の後の check-contract の FAIL は、:298 の行の中身が変わることによる 2 本だけの想定: p4-quake-commentary-text.json:448（P4-QCT-AC05 の evidenceRefs の「reconstruction/src/http-sse/http-sse.ts:298 «87551fe9cb6df678»」）と、本契約の P4-UMQ-AC01 の同じ ref（本契約で :298 を引くのは AC01 だけ）。ほかの FAIL は想定外として実装担当が報告する (2) この 2 本は行の中身が変わるので、reanchor-target.py（行の番号を付け直す道具で、中身の変わった行の «» は直せない）でなく手で、新しい :298 の中身の «» に替える（行の番号は :298 のまま） (3) P4-UMQ-D-RULE-HOME=A: p4-quake-commentary-text.json の P4-QCT-AC05 の requirement の (2) の「:296 のコメントは U-M も読める字に行の中で改める。」の後に「U-M の id は元のクエリを組ごとに厳密に復号して URLSearchParams の値と照らす（不正な UTF-8 の id を 400 にする守り。直しの commit ebe4e67a で足し、照らす範囲と組の飛ばし方は P4-UM-QUERY-001 の P4-UMQ-AC01）。」を書き足す。行の中の書き換えで行を足さない。p4-quake-commentary-text.json の行を «» で引く契約は 0 本なので、付け直しは無い（Q-UMQ-REFS (3)） (4) 改めた 2 つの契約（p4-quake-commentary-text.json と本契約）の meta.sha256 を取り直す (5) 改めない行と理由: p3-bulletin-text-api.json の P3-BT-AC01（:311）。(2) の 400 の条件と (3) の「id と revision は URLSearchParams が復号した後の値で確かめる」は本契約の後も合う（本契約は U-M の経路にだけ照合を 1 つ重ねる。照らす値は URLSearchParams の値のまま）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-bulletin-text-api.json:311 «03e7b1ae2dcc35dd»",
+          "reconstruction/contracts/p3-bulletin-text-api.json",
           "reconstruction/contracts/p4-quake-commentary-text.json"
         ]
       }

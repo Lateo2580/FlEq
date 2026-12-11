@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "ad640c6ba31d25b33db6ef561dd0da66ef2d0978",
-    "sha256": "2759faa7732261912ea380f84c5fea61eb9a1bfd80f3508c6a25e51a496e4308",
+    "sha256": "4ba5b375369002dc625374583b8d5b7e7c9d871c560cdaf133a66207107b70b1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-ENI-D-FAMILY",
@@ -164,9 +162,8 @@
         "id": "P4-ENI-AC01",
         "requirement": "受ける（台帳 98、H51、P4-ENI-D-FAMILY=A）: (1) VXSE43・VXSE45 の非取消で Body/Intensity が 1 つも無い報は requiredStructureMissing でも requiredStructureInvalid でも断らず、今の検査（封筒・identity・Body）を通れば受ける (2) prediction は maximum が { from: missing, to: missing, condition: null, description: null }、areaCoverage が none、areas が 0 件で、warningAreas は 0 件 (3) 受けるかは Intensity が無いことだけで決め、深さ・観測点の数・PLUM・Magnitude を読まない（観測点 1 点の報は深さが浅いことがある） (4) terminal でない報は current を作り、reportAreas は 0 件、warningClass は今の規則（eew.ts:448。VXSE43 と Headline の Kind 31 は warning）、isAssumedHypocenter は今の読み (5) outcome の facts.report（震源名・LandOrSea・OriginTime・ArrivalTime・座標・M・精度・NextAdvisory・WarningComment）は Intensity のある報と同じに読み、Intensity の中から来る欄（maxLgInt・maxIntChangeReasonRaw・areas）は null か 0 件 (6) 例外を投げない（:201 の maximumNodes[0]、:632〜:633 の forecast!、:637〜:638 の qualifier の node）。forecast が無ければ :628 の predictions も :631 の forecastIntNodes も空にする（:628 だけ非空だと :637 で node が undefined になる） (7) B0 が EewCurrent に足した欄（eewCurrentReport、eew.ts:844〜:868）: hypocenterName・magnitude・depthRaw・coordinateRaw は Earthquake から今の読みのまま、maxLgInt は null（ForecastLgInt は Intensity の中にしか無い）、detectOnly は偽、place は null。今の detectOnly（:861）は Intensity を読まず、受理が Intensity を必須にすることに頼っている（:860 のコメント）。本契約の後は OriginTime が無く Body/Text のある Intensity の無い VXSE45 で真になるので、:861 の行の中に Intensity があることを足し、:860 のコメントを本契約の ID で直す（B0 の P4-DW-AC09 の条件「Intensity と全体の ForecastInt がある」を条文どおりにする）。wire のカードは max・lg とも { f: null, t: null }（display-wire.ts の level・lgLevel は missing と null を null にする）で例外を投げない。札の字は E0",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:185 «c96e5efe00dff141»",
-          "reconstruction/src/domains/eew/eew.ts:448 «afaafcde30eca908»",
-          "reconstruction/contracts/p3-persist-premises.md:509 «a5956ce0472babfa»",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/contracts/p3-eew-facts.types.ts",
           "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/contracts/p4-display-wire.json"
@@ -176,8 +173,8 @@
         "id": "P4-ENI-AC02",
         "requirement": "断るものは今のまま: (1) Intensity があって Forecast か全体の ForecastInt が無い報は requiredStructureMissing（解説資料の Forecast は 0/1 回だが、EEW で出ないのはリアルタイム震度電文だけ） (2) Intensity・Forecast・全体の ForecastInt の 2 個以上、Area の無い Pref、Area の ForecastInt の 0 個・2 個以上は今の reason のまま (3) VXSE43 で Intensity があり区域 0 件は requiredStructureMissing のまま (4) identity の検査が先（Serial 0 で Intensity の無い報は identityInvalid、eew-unit.test.ts:484） (5) 取消の扱いは変えない (6) 非取消で Intensity が無く Body の直下に Forecast がある報は requiredStructureInvalid（P4-ENI-D-BODY-FORECAST=A）。この形は reason が今の requiredStructureMissing から requiredStructureInvalid に変わる（既存の試験に無い形）。Intensity が無く Body の直下に ForecastInt だけがある報（Forecast は無い）も requiredStructureInvalid（統合担当の決め 2026-11-21 21:3x、P4-ENI-D-BODY-FORECAST と同じ考え）",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:185 «c96e5efe00dff141»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:484 «888eed43bd32027f»",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
           "reconstruction/contracts/p2-eew-unit.json"
         ]
       },
@@ -185,17 +182,15 @@
         "id": "P4-ENI-AC03",
         "requirement": "通知はほかの EEW と同じ判定（作者裁定 D-B0-NO-INTENSITY=A）: (1) その EventID の第 1 報が Intensity の無い報なら、今の規則どおり desktop と sound の intent を作る。level は warningClass が forecast なら warning、warning なら critical（今の :686 のまま。最終報だけに当たる報は normal）、title は今のまま (2) 本文の最大予測震度は ForecastInt を読まず、今の既定の「最大予測震度不明」（eew.ts:623、Q-ENI-NOTICE-TEXT） (3) 同じ報の受け直しでは作らない（P3-NL-AC04 (4)）。通知した第 1 報の後に Intensity の無い続報が来ても、訂正・最終報・警報への切替でなければ作らない (4) この報は危険の増加（hazardIncrease）を起こさず、notifiedMaximumRank を下げない（maximumRank は −1）。今の規則の帰結として、Intensity の無い VXSE43 を通知した後に最大予測震度の数値のある警報の続報が来ると、rank が −1 より上がるので「続報: 」で鳴る（eew.ts:671〜:672 の規則のまま） (5) 直前の current に既知の予測があれば retainedPrediction にその予測と source を持つ（P2-A4 の AC02 の規則、eew.ts:452。規則は変えない）",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:623 «fc3e8a7366e9202e»",
-          "reconstruction/src/domains/eew/eew.ts:676 «a4f91827021c45b4»",
-          "reconstruction/src/domains/eew/eew.ts:452 «ac6aca51fa59b117»",
-          "reconstruction/src/units/eew/eew-unit.ts:84 «3f989ae20018410e»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/eew/eew-unit.ts"
         ]
       },
       {
         "id": "P4-ENI-AC04",
         "requirement": "既存の試験の期待の書き換え（P4-ENI-D-FAMILY=A の帰結、AGENTS.md の「変更前に理由を報告」を本 AC で済ませる）: (1) P2-A4-T01 の cases の 1 行（eew-unit.test.ts:485〜:486、37_01_01 の VXSE43 から Intensity を消して requiredStructureMissing）は、本契約で受けるようになるので、同じ 2 行の中で「Intensity の中の Forecast を消す」形に書き換え、期待は requiredStructureMissing のまま（AC02 (1) の境界になる）。(2) B0 の試験 P4-DW-T09（display-wire.test.ts:441〜:442）の「Intensity の無い報は current を作らない（台帳 98 は別の契約）」は、本契約で current を作るようになるので、同じ 2 行の中で「OriginTime が無く Body/Text のある Intensity の無い VXSE45 は current を作り、detectOnly が偽・place が null」に書き換える（AC01 (7) の境界になる。:441 のコメントも本契約の ID で直す）。この 2 か所のほかに既存の試験の期待を変える要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
         "evidenceRefs": [
-          "reconstruction/test/eew-unit/eew-unit.test.ts:484 «888eed43bd32027f»",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
           "reconstruction/test/display-wire/display-wire.test.ts"
         ]
       },

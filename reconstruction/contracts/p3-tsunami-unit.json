@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "15d5885c693d176979f1e3e60e3a63b3c7344240",
-    "sha256": "af68a7479ca523fa46bfe0d535b50692de1778d4fbfde71535d4f98e3cf43c6d",
+    "sha256": "edc38f4d6e853e438f0a6f5b171e5824bc2cc9c3c6f38249e4c9707711e39723",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C5-NOTICE-LEVELS",
@@ -830,101 +828,78 @@
         "id": "P3-C5-AC01",
         "requirement": "単位入力とcoverage: RuntimeUnitIdにU-T、unit表にUnitModule<\"U-T\">の行、coverage表のVTSE41/51/52をready＋U-T、executionPlacesにU-T=urgentを足す（I-U-T.runtimeRows）。VTSE41/51/52の入力はU-Tだけへ届き、一入力の変更は一回の参照交換で原子的に適用する。questionResolutions[Q-ENUM]の順で最初の一RejectionReasonだけを返し、rejectedはstate全体を不変にする。取消のBody縮退とVTSE52の空Areaは合法",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:609 «996d1ffc74a90315»",
-          "docs/specs/reconstruction-p0-contracts.md:616 «ea3e5e78f369ae4f»",
-          "docs/specs/reconstruction-p0-contracts.md:508 «040e55e0ee621feb»",
-          "docs/specs/reconstruction-p0-contracts.md:509 «13c4f83676b58064»",
-          "docs/specs/reconstruction-p0-contracts.md:510 «1bbd6a7777e200c7»",
-          "reconstruction/src/runtime/unit-coverage.ts:70 «e09f29ea9d7e029f»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/unit-coverage.ts"
         ]
       },
       {
         "id": "P3-C5-AC02",
         "requirement": "VTSE41の意味: I-U-T.forecastSemanticsとQ-ENUM.revisionOrderを実装する。報ごとの区域集合の置換、区分の表とP3-C5-KIND-ENUM=B（unknown・unkeyedAreas）、active/released/cancelled（releasedは区域を保つ）、TsunamiTransitionRecordとTsunamiReportSeries、訂正（同じReportDateTime）、取消と取消以前の報のstale、取消より新しい報の再採用、normal/training/testの区分交差0を確かめる。降格だけでsubjectをactiveから外さない（spec:1603）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:508 «040e55e0ee621feb»",
-          "docs/specs/reconstruction-p0-contracts.md:1603 «ec50739268781fbe»",
-          "docs/specs/reconstruction-p0-contracts.md:616 «ea3e5e78f369ae4f»",
-          "src/engine/messages/revision-family-registry.ts:830 «5d81c354fdfd0a35»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/revision-family-registry.ts"
         ]
       },
       {
         "id": "P3-C5-AC03",
         "requirement": "VTSE51/52の意味: P3-C5-OBS-MERGE=AとP3-C5-OBS-LIFETIME=Aを実装する。family独立、station codeでの合成、同じrevisionのInfoType優先とfragmentの和集合（allowlistはVTSE51/52だけ）、食い違いで入力全体stale＋tsunamiRevisionConflict、同じstationの訂正は1点だけ更新、古いrevisionはstale、取消はそのsubjectだけ、forecastEndedはstationsを保ってviewから外す。VTSE51のForecast欄を状態に使わない。VTSE52のEstimationはrevisionごとに置き換える",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:509 «13c4f83676b58064»",
-          "docs/specs/reconstruction-p0-contracts.md:510 «1bbd6a7777e200c7»",
-          "docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
-          "docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C5-AC04",
         "requirement": "容量: P3-C5-CAPACITY=A。4つの上限（VTSE41 subject 512、観測subject familyごと512、station familyごと3,072（P3-UNIT-T-CAPACITY-001）、4 MiB/世代）に同じ退去手順を使い、候補は超過量を実際に減らすsubjectに限る。normalのactiveだけで超えるときのcapacityExceeded（state・nextDeadline不変、intents/outcomes空、退去診断なし）。容量はI-U-T.computationどおりsubject・station単位のencode byteの加算で数え、受信1回でstate全体を直列化・全件×全件の走査をしない（AGENTS.md「受信経路の計算量」）。最大正常と+1の境界入力（Q-LIMIT）で確かめる（今の器は U-T 11,354,432 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:476 «01a369f8dd1834b4»",
-          "docs/specs/reconstruction-p0-contracts.md:575 «2f441ec8ff0bf6a3»",
-          "src/engine/messages/tsunami-state.ts:35 «3c43556f2545b40f»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/tsunami-state.ts"
         ]
       },
       {
         "id": "P3-C5-AC05",
         "requirement": "保存と復元: PersistedTsunamiUnitと唯一のcodec（schemaVersion p3-tsunami-unit-v5、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-T.persisted・I-U-T.decodeの検査（上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC5に旧データ移行は無い（P3-C5-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:476 «01a369f8dd1834b4»",
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:596 «c20d709bf6f86046»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C5-AC06",
         "requirement": "view・outcome・snapshot: TsunamiUnitView、SubjectOutcome.factsのareaTransitionsとseries、RuntimeDisplaySubjectのU-T行、ConfirmationScopeのU-E行の拡張（I-U-T.confirmationScope）、snapshotのdomain tsunami（P3-C5-SNAPSHOT=A）を同じ採用結果から作る。非activeのsubjectをviewに載せず、unavailable・未保存を「発令なし」に読み替えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:596 «c20d709bf6f86046»",
-          "docs/specs/reconstruction-p0-contracts.md:1603 «ec50739268781fbe»",
-          "docs/specs/reconstruction-p0-contracts.md:1332 «24a907987f27ab71»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C5-AC07",
         "requirement": "Q-NOTICE津波分: generationTable・level・overlap・payload・timing・replacement（P3-C5-REPLACEMENT=A。2026-10-29の作者の裁定の引き下げの置換を含む）・intentUpdate・capacity・recovery・restartを実装する。normalのcritical/warningは警報以上の区域が上がった報だけ。training/testはdesktopだけ（P3-C5-TRAINING=A）。観測（VTSE51/52）はnormalでdesktop＋sound、level=infoで緊急群に入らない（P3-C5-NOTICE-OBSERVATION=C）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:948 «2329df574f1ba7a9»",
-          "docs/specs/reconstruction-p0-contracts.md:951 «29e2b6869a8216ca»",
-          "docs/specs/reconstruction-p0-contracts.md:973 «fafb3542a1028174»",
-          "src/engine/notification/notifier.ts:451 «39e6620419fd6b37»",
-          "src/engine/presentation/level-helpers.ts:291 «9635e9d4f403967e»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/notification/notifier.ts",
+          "src/engine/presentation/level-helpers.ts"
         ]
       },
       {
         "id": "P3-C5-AC08",
         "requirement": "E21の津波緊急（IR03）: P3-C5-E21-LOAD-T-v1のT1・T3を公開試験で、T2を統合担当の実走で検収する。固定群はEEW→通常運用の津波緊急→その他、同群はexpiresAt→createdAt→intent ID。緊急到着で下位の試行をabortし、遅い成功で書き換えない。各初回待ち≤暫定1秒、隔離・期限切れを成功に数えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:951 «29e2b6869a8216ca»",
-          "docs/specs/reconstruction-p0-contracts.md:987 «92c005f60b052cd8»",
-          "docs/specs/reconstruction-p0-contracts.md:993 «a4aca264685cdfaa»",
-          "docs/specs/reconstruction-p0-contracts.md:2073 «060f0c204a8219fe»",
-          "reconstruction/src/units/notice-mark.ts:100 «085550b0cc032fbb»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/units/notice-mark.ts"
         ]
       },
       {
         "id": "P3-C5-AC09",
         "requirement": "入力側の優先（spec:1092）の製品経路検収: host.ts:291〜:295でheadType=VTSE41（発令・解除・降格・訓練を問わない）にpriorityReason tsunamiCandidateを付け、VTSE51/52はnormalのまま。startP2Hostの入口（WS frame）から実fixtureで(a)通常枠（120件/14 MiB）がVPWS50・VPWP50で埋まっていてもnormalのVTSE41（32-39_11_02の発令、REST本文telegram-body-vtse41-realの注意報解除、合成の降格）は予約枠で受理される(b)urgentにVTSE51のpendingが並んでいても、in-flightの完了後にVTSE41が先に出る(c)EEW候補はVTSE41より先(d)確認済みtrainingのVTSE41は予約枠・優先を使わない(e)同じheadTypeの先行するnormal VTSE41を飛ばさない、を確かめる。T0〜T1の時刻と選択順をobserveの記録で示す",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1089 «7d583246228571ea»",
-          "docs/specs/reconstruction-p0-contracts.md:1092 «50f730793bf26903»",
-          "docs/specs/reconstruction-p0-contracts.md:1098 «623c7cfd74054e54»",
-          "reconstruction/src/host/host.ts:332 «5c0ae1a90804b159»",
-          "reconstruction/src/mailbox/mailbox.ts:45 «09594f159c8c0552»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/mailbox/mailbox.ts"
         ]
       },
       {
         "id": "P3-C5-AC10",
         "requirement": "corpus: O05の全step（expected:O05:2・3と、synthetic 6本の12 step expected:O05:5〜7・:9〜11・:13〜15・:17〜19）、O09:14〜16・20の意味部（E01はC6。O09:17・18はC6の母集団でunmetのまま）、O01:61〜67・O07:27〜34の津波stepを履歴oracleで通す。Q-LIMITの境界入力は試験内で作る（fixtureなし、T04）。E13: 全正常の津波fixtureで期限処理後も残る恒常的unavailable 0（REST未対応は理由付き別群。観測の無いVTSE51はnoChangeの別群で、理由はQ-ENUMのVTSE51.legalMissing）。unmetを免除しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
-          "docs/specs/reconstruction-p0-contracts.md:2064 «e2e2e4700050616c»",
-          "docs/specs/reconstruction-p0-contracts.md:393 «e6704ede350d7327»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O05:2",
           "reconstruction/tools/corpus/sequences.json#expected:O09:14"
         ]
@@ -933,48 +908,41 @@
         "id": "P3-C5-AC11",
         "requirement": "§13.3の9段をcomposition rootの一経路で: 保存失敗中の取消、古いack、通常終了、復元直後の続報（復元したstateとの差で通知を決め、同じ発令を再び緊急群にしない）。current巻戻し0・最新dirty世代維持。checkpointの書込み権と同時dirty（C6でU-Tを加えて確かめる、計画:218）はP3-UNIT-WRITE-RIGHT-001の規則のまま（unitごとの書込み権、P3-C5-WRITE-RIGHT）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:596 «c20d709bf6f86046»",
-          "reconstruction/contracts/p3-order-plan.md:218 «c60076e915feb659»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C5-AC12",
         "requirement": "§7.5の津波系列（P3-C5-E01-SERIES）をC6への引渡しとして固定する。C5はfacts.series・areaTransitionsを返すところまでで、E01の測定はしない。spec:1131・:2614のD-P3-6改訂（容量縮退の測定をP4へ）は発注前点検で行った（Q-C5-SPEC）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1104 «b93e705ab7397a04»",
-          "docs/specs/reconstruction-p0-contracts.md:1115 «4d2fc2980fcced03»",
-          "docs/specs/reconstruction-p0-contracts.md:1131 «97e9cc25a1b97b6f»",
-          "reconstruction/contracts/p3-order-plan.md:21 «dcbc4456ea33769c»",
-          "reconstruction/contracts/p3-order-plan.md:203 «d3505cb6b3f9f653»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C5-AC13",
         "requirement": "urgentでの干渉の報告（台帳63、計画:79の共通条文）: urgentで最も長い非中断処理（最大VTSE41・最大VTSE51のdecode＋reduce、最大U-Tのcheckpoint encode）の所要と、その処理中に投入したEEWの投入→T0・T0→T2の待ちをMacで報告する。正式E01ではなく、Piの確認はC6。U-T同居後のEEWの正式E01はC4の結果を流用せず、spec:1129の母集団4（P4/P5）まで無いことを報告に明記する。あわせて、P3-C5-WRITE-RIGHTの(2)（urgentが入力を処理している間にU-E・U-Tの権が出ない時間）と(6)（受信前回収で、U-Tの保留中のintent更新がurgentのEEW入力の送出を遅らせた回数と遅れ）もMacで報告する",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:198 «1b569de66cbf27e2»",
-          "docs/specs/reconstruction-p0-contracts.md:1129 «bd2f411aa451df51»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C5-AC14",
         "requirement": "R45（1 unit追加の型）の確認: 触ったfileと行を、adapter・意味・codec・射影・fixture期待値・coverage行・試験helperの区分で一覧にする（P3-C5-SHARED-ROWS=A。試験helperのreconstruction/test/checkpoint-shutdown/runtime-fixture.ts:30〜:33・:49〜:61・:155〜:157とreconstruction/test/execution-split/owner-harness.ts:244〜:248・:259〜:272を含む。54a63c25でU-E・U-W・U-Fを直書きする製品の行はcomposition-root.ts:66・:71・:188〜:196・:518〜:519・:1265・:1580とowner-runtime.ts:74〜:77・:127〜:129・:137〜:139）。owner-runtime.ts:308〜:323（retiredEvents）は行を足すだけでなく、U-TのVTSE41 subjectがviewから外れたときもeventのscopeを退かせるよう関数を組み直した（P3-C5-SHARED-ROWS=Aの数に含める）。composition-root.ts:1112の通知期限の上限384（3 unit×128）を「runtimeUnitsの数×128」に直す（U-Tを足すと512まで要り、直さないとRangeErrorで止まる）。p2-notification-delivery.types.ts:46の注記も同じ値にする",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:72 «4a65d89f48f565e0»",
-          "reconstruction/contracts/p3-order-plan.md:108 «71876395a763cd04»",
-          "reconstruction/src/runtime/composition-root.ts:1229 «cee278b81108e897»",
-          "reconstruction/contracts/p2-notification-delivery.types.ts:46 «c19db469a893ebf1»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p2-notification-delivery.types.ts"
         ]
       },
       {
         "id": "P3-C5-AC15",
         "requirement": "E22のU-T範囲（P3-C5-N2）を固定し、C5ではorigin=recoveryを適用しない（unchanged/noChange、state同一参照）。受入はC16（P3-RECOVERY-001の発注3で入口を置き換えた: origin=recoveryはC16の候補の作成のときだけownerから届き、VTSE41は意味を当てるがintentを作らない〔取消の通知・状態の変化のintent・緊急の印も作らない。引上げ（H27）と読めない報のinfoのintentは採用のstepのrecoveryNoticesが作る〕。取り直しの報の時刻は元報のReportDateTime〔採用の時刻より新しくしない〕。版の比べが決まらない本文は採らず、印も置かない〔held、P3-REC-D-LIST-FORCE=A〕。観測のVTSE51・VTSE52は今どおりnoChange〔P3-C5-N2のrange〕。U-Tの版はintentのpayloadの2欄でv8に上げた。受入はP3-REC-T14・T15。P3-REC-AC12により統合担当が改訂）（P3-RECOVERY-001 の発注 4a: 取り直しでも live と同じに intent を作り、admit は origin=recovery の intent を足さずに置換だけを当てる〔live なら置き換える古い pending を外す。保存待ちの古い通知が取り直しの後に鳴らないため、4a の品質レビュー r0 の P2 と同じ形、統合担当の決め〕。採用の step の音〔recoveryNotices〕だけは足す。（2026-10-29 発注 4c の点検、作者の裁定）区分の最大が下がった報は、live でも取り直しでも、緊急群の終端でない pending も置き換える〔P3-C5-REPLACEMENT の ruling〕。取り直しでこの置換か同群以上の置換が保存待ちの pending を外し、その subject の区分の最大が live の記録より下がったときは、採用の step〔recoveryNotices〕で今の段の音を 1 回足す〔P3-REC-AC12 の【発注 4c】〕。受入は P3-REC-T18・T23）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2205 «48db9eb076ee4278»",
-          "docs/specs/reconstruction-p0-contracts.md:2074 «643c123a1c57d2a8»",
-          "docs/specs/reconstruction-p0-contracts.md:2224 «73aee47af2a5f423»",
-          "reconstruction/contracts/p3-order-plan.md:22 «7b800a876110a618»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       }
     ],

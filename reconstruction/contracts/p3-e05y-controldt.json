@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "fdaf4589b3ccc8b0afed7d1db13c98470d491f72",
-    "sha256": "258eb0015494748cd9df05c3f488e50362e5daae47c9eeed00b162fcc11a68ae",
+    "sha256": "ba536db7a8a72c014ca78a974f1d42b8d05d5d13c59abbfef71207083c01337b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-E05YD-D-PLACE",
@@ -163,42 +161,33 @@
         "id": "P3-E05YD-AC01",
         "requirement": "上乗せの frame（Q-E05YD-SOURCE、分岐 P3-E05YD-D-PLACE=B）: (1) windows.mjs の replayPump の送る行（:37）を、event.extra が真のときだけ overlayFrame で frame を作る形にする（同じ 1 行の中で、行の数は変えない） (2) overlayFrame(name, headType, atWallMs) は file の末尾（今の 1177 行の後）に 1 つ置く: fixture の XML を、ReportDateTime を送った時刻（replayPump の wallNow、e05yPump では host.wallSec）へ全時刻ずらす（frames.mjs の weatherXml と同じ式、shiftTimestamps）。そのあと最初の <DateTime>（Control/DateTime）を送った時刻の秒の UTC の Z 表記（YYYY-MM-DDThh:mm:ssZ）へ置き換え、dataFrame で包む。frames.mjs は変えない (3) 変えないもの: E05Y_LOAD（sha256 80223ada…）、E05Y.peakOffsetMs、確かめの規則、上乗せでない event の frame、第 5 引数が無いときの replayPump（E01・E02 の窓と run.mjs）。windows.mjs のうち、どの契約かが引く最大の行（今は SPLIT の 1172、36dc0f7c で確かめた）までの行の数と、どの契約かが引く行（29・36・50・…・1172）の中身 (4) 足す理由: 無いと 02 と 03 の Control/DateTime が同じ秒になる。Control/DateTime だけで比べる VPTA50 の 03 が held になり、e05y-P・e05s-y の 3 run がどれも overlayIncomplete で未確認になる",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/windows.mjs:37 «a5847e316899b17b»",
-          "reconstruction/test/eew-e01/windows.mjs:17 «38320cb5bd5fa224»",
-          "reconstruction/test/eew-e01/windows.mjs:907 «d5263f06054d4de3»",
-          "reconstruction/test/eew-e01/frames.mjs:111 «f2449f595eb3794e»",
-          "reconstruction/test/eew-e01/frames.mjs:32 «33a0cb6f98e04b13»",
-          "reconstruction/test/eew-e01/run.mjs:1494 «a2841edb4b327383»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/initial-state.json:176 «5781dfab7bc1c34d»",
-          "reconstruction/src/contracts-revision/version.ts:7 «b4114cd2e4a71493»",
-          "reconstruction/src/contracts-revision/version.ts:37 «42dc0b2827ff21d0»",
-          "test/fixtures/76_01_02_260531_VPTA50.xml:5 «c7d6f25ea9c4764a»",
-          "test/fixtures/76_01_03_260602_VPTA50.xml:5 «3eec93ab1f0f54cc»"
+          "reconstruction/test/eew-e01/windows.mjs",
+          "reconstruction/test/eew-e01/frames.mjs",
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/evidence/p3-harness/initial-state.json",
+          "reconstruction/src/contracts-revision/version.ts",
+          "test/fixtures/76_01_02_260531_VPTA50.xml",
+          "test/fixtures/76_01_03_260602_VPTA50.xml"
         ]
       },
       {
         "id": "P3-E05YD-AC02",
         "requirement": "再発の試験（実不具合）: p3.test.ts の末尾に it を 1 つ足す（引かれている行をずらさない）。replayPump を負荷 P と E05Y_LOAD で作る。wallNow は整数秒（ms の端数なし）から始めて呼ばれるたびに 1,000 ms 進む値を返す関数にし（端数があると shiftTimestamps が ReportDateTime に端数を残し、秒で切った Control/DateTime と合わない。本番の host.wallSec も整数秒）、startHr を 1 周より前にして 1 回呼ぶ。上乗せの 3 frame を gunzip して、各 frame の最初の DateTime が ReportDateTime と同じ時刻であることと、3 通の Control/DateTime が送った順に狭義に増えることを確かめる。直す前の規則では ReportDateTime との差が −31・−114・−116 s で落ちる。偽の時計は使わない（wallNow は引数）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/p3.test.ts:564 «5045906eeb4eede6»",
-          "reconstruction/test/eew-e01/windows.mjs:37 «a5847e316899b17b»"
+          "reconstruction/test/eew-e01/p3.test.ts",
+          "reconstruction/test/eew-e01/windows.mjs"
         ]
       },
       {
         "id": "P3-E05YD-AC03",
         "requirement": "Mac mini の測定（統合担当、配送のとき）: 本契約だけを当てた tree（main の上、3 本の構成。台帳 100 の P3-SEISMIC-PLACE-001 は入れない）で e05y-P を 3 run（e05y-P-run1〜3）測る。4 本の構成での測り直しは台帳 100 の P3-SP-AC10 (2) の側で行う。既存の manifest 3 本は契約の digest がずれていて照合を通らない（Q-E05YD-RIPPLE (4)、run.mjs:1653）ので、新しい manifestId で凍結し直す。condition に次の 1 文を足す: 『上乗せの 3 通は windows.mjs の overlayFrame で作り、平行移動の後に Control/DateTime を送った時刻の秒（Z）へ置く（P3-E05Y-CONTROLDT-001）。overlayFrame は frames.mjs の rulesSource の hash の外にある』。規則の版は、preflight が窓の記録に残す gitHead と runnerSha256（run.mjs の preflight、eew-e01 の .mjs 全部の hash）で後から照らす（frozen.ts は condition の文を照合しない）。成り立つ条件: (1) 3 run とも aux-e05y-P-run<k>.json の確かめ（P3-E05Y-AC02(6) の①〜⑤）が passed・reason null・missing 0 (2) 採用の確かめ: 統合担当は各 run の host の stderr を含むコンソールの出力を file に残す（runner は host の stderr を inherit する、run.mjs の startHost）。その file で diagnosticQueueOverflow と diagnosticSinkFailed が 0 行で、かつ host の dir の diagnostics/*.jsonl で、上乗せで送った inputId の typhoonRevisionConflict（typhoon-unit.ts:352、held のときだけ出る）が 0 件。sink の溢れと書けない失敗は diagnostics/*.jsonl に書かれず、report から reportFailure（既定は process.stderr.write、composition-root.ts）へ出るので、jsonl だけでは 0 件が数えた結果と言えない。generationRaised は採用の証拠にも補助の証拠にも使わない（台帳 §102 と食い違う観測があるため）。(1) の ④ は runner の窓の確かめとしてそのまま残る (3) 生の E05（summarizeE05、load P）が 3 run とも Pass（最大 RSS 400 MiB 以下）。報告: run ごとの最大 RSS とその時刻、上乗せの各入力の待ち・処理・decode、typhoonRevisionConflict の件数を、p3-dyl-e05y-20261014（3 通とも採用、374.5・362.3・380.6 MiB）と並べる。(1)(2) が欠ければ配送せず、欠けた inputId と項目を持って戻す。(3) が上限を越えたら配送せず、作者へ戻す。測る窓では同じ機械で他のゲートを走らせない",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/windows.mjs:981 «8bae41b32adbf572»",
-          "reconstruction/test/eew-e01/windows.mjs:971 «9738341eb4d8adb1»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:352 «3936ae665dc52fc1»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:56 «e24509fda64c228c»",
-          "reconstruction/test/eew-e01/run.mjs:1688 «7f7ba6cc08f0cb6f»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-dyl-e05y.json:410 «a31ef8ca10a62699»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:342 «4ab584a7d8cb2623»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:346 «281d7d91cf5812bf»",
-          "reconstruction/src/runtime/composition-root.ts:463 «25ed9f9596d7ee73»",
-          "reconstruction/test/eew-e01/run.mjs:216 «9f9135a231aea79d»",
-          "reconstruction/test/eew-e01/run.mjs:1505 «a9f157d983a0ed75»"
+          "reconstruction/test/eew-e01/windows.mjs",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-dyl-e05y.json",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       }
     ],

@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "b7c5999889d82f832b68f5bd579a8b2aa67a880f",
-    "sha256": "77b8d9597168ab7f0633ba4862f572cd6a1182f70bf063d3cfe77ab8d54b19f3",
+    "sha256": "fb26409e64162a9976f84896d909b4621f71e5c093862c3ce9277a2c3a894339",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C9-ERUPTION-SUBJECT",
@@ -980,42 +978,31 @@
         "id": "P3-C9-AC01",
         "requirement": "単位入力とcoverage: RuntimeUnitIdにU-V、unit表にUnitModule<「U-V」>の行、coverage表のVFVO50〜56・VFVO60・VFSV50〜61・VZVO40をready＋U-V、executionPlacesにU-V（P3-C9-PLACE、I-U-V.runtimeRows）。それらの入力はU-Vだけへ届き、一入力の変更は一回の参照交換で原子的に適用する。questionResolutions[Q-ENUM]の順で最初の一RejectionReasonだけを返し、rejectedはstate全体を不変にする。取消のBody縮退・火山コードの無い取消・対象火山の無いVFVO51・火山の無いVZVO40は合法",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:403 «fd890a711798fdd3»",
-          "docs/specs/reconstruction-p0-contracts.md:404 «79720de938791920»",
-          "docs/specs/reconstruction-p0-contracts.md:405 «2368a0fd83ba82be»",
-          "docs/specs/reconstruction-p0-contracts.md:604 «383c5348501f2221»",
-          "reconstruction/src/runtime/unit-coverage.ts:73 «04e8c6744f3465d9»",
-          "reconstruction/src/runtime/unit-coverage.ts:81 «94657d67f2bc9b87»",
-          "src/engine/messages/route-catalog.ts:148 «25afcfd3a063b918»",
-          "reconstruction/contracts/p3-unit-table.json:94 «6377f6f7a31d5324»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "src/engine/messages/route-catalog.ts",
+          "reconstruction/contracts/p3-unit-table.json"
         ]
       },
       {
         "id": "P3-C9-AC02",
         "requirement": "警報（I-U-V.alertSemantics、P3-C9-ALERT-ACTIVE・P3-C9-VFVO51-ATOMIC・P3-C9-MARINE）: codeをXMLの文字列で引き、activeの区分でだけactiveの記録を作り、inactiveの区分・解除はactiveの記録をendedにし（もう一方の側の区分が支えるなら active を保つ、P3-VOLCANO-LIFT-001）、記録の無い火山へのVFVO51の継続など（留意の列挙）では記録を作らない。VFVO51の同じ区分の継続はVFVO50の事実を保つ（noChange）。VFVO51はentryのどれかがstale・食い違いなら報全体を適用せずvolcanoRevisionConflict、重複・noChangeでは捨てない。VFSV50〜61とVFVO50は同じ警報subjectで自分のfieldだけを更新し、互いのfieldを消さない（46_01_01をVFSV50として、P3-C9-MARINE）。記録の無い火山への単独のVFVO50・VFSVのinactiveの報はendedの記録と通知（inactiveAdoption）、VFVO51のentryは解除・引下げだけendedの記録で、entryごとの通知は無い。全国のVFVO51（44_01_01）で、activeになるのはレベル2以上と22・23・36の火山だけ。semanticとrevisionOnlyの区別、normal/training/testの区分交差0",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:500 «6d7fa2bbb46fac73»",
-          "docs/specs/reconstruction-p0-contracts.md:618 «10a5c6c83219be19»",
-          "docs/specs/reconstruction-p0-contracts.md:616 «ea3e5e78f369ae4f»",
-          "docs/specs/reconstruction-p0-contracts.md:1447 «091021952c7b83b1»",
-          "docs/specs/reconstruction-p0-contracts.md:1448 «96e1f728d55f4329»",
-          "src/engine/messages/revision-family-registry.ts:634 «b1e9fbb464a9daa6»",
-          "src/engine/messages/volcano-route-handler.ts:686 «8caa655b17e50d98»",
-          "src/dmdata/volcano-parser.ts:863 «672aa0f24090419f»",
-          "src/dmdata/volcano-parser.ts:110 «cac8dbceb21ced3a»",
-          "test/fixtures/44_01_01_151008_VFVO51.xml:11 «e6bb1830dc077fc9»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/revision-family-registry.ts",
+          "src/engine/messages/volcano-route-handler.ts",
+          "src/dmdata/volcano-parser.ts",
+          "test/fixtures/44_01_01_151008_VFVO51.xml"
         ]
       },
       {
         "id": "P3-C9-AC03",
         "requirement": "噴火（I-U-V.eruptionSemantics、P3-C9-ERUPTION-SUBJECT）: EventIDごとのsubjectで、火山コードは報から取りEventIDから推測しない。同じ版の食い違い（67_01_02）はstale＋volcanoRevisionConflict、同じ版の訂正は採用、初報の無いEventIDの訂正（43_02_01）は新しいsubject、取消（43_03_01）はそのEventIDだけを取り消し別のEventID（43_01_01）を変えない。火山コードの無い取消（67_01_04）は記録の火山に結び付く。同じSerial・新しいReportDateTimeの訂正（43_04_02）をstaleにしない。噴火の取消は同じ火山の警報・降灰を変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:404 «79720de938791920»",
-          "docs/specs/reconstruction-p0-contracts.md:501 «df3d17da9d8d1614»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "src/engine/messages/volcano-route-handler.ts:564 «1efb4ba6ebf9c008»",
-          "src/engine/messages/revision-family-registry.ts:574 «24fc870a0963020d»",
-          "test/fixtures/67_01_04_140927_VFVO56.xml:24 «a383891ab35fd5ee»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/volcano-route-handler.ts",
+          "src/engine/messages/revision-family-registry.ts",
+          "test/fixtures/67_01_04_140927_VFVO56.xml",
           "reconstruction/tools/corpus/sequences.json#expected:O01:26"
         ]
       },
@@ -1023,50 +1010,34 @@
         "id": "P3-C9-AC04",
         "requirement": "降灰と定時（I-U-V.ashfallSemantics・scheduledSemantics、P3-C9-ASHFALL-PROJECTION・P3-C9-BATCH）: VFVO54/55は共通の系列で、同じ版はVFVO55をVFVO54より後とする。投影の上限の外はrequiredStructureInvalidで拒否してstateを変えない。到着の時点で予報の終わった報は採用して同じreduceで回収し鳴らさない。VFVO53は受信でchanged/semantic・intentなし、単調時計でquiet 8秒（7,999 msでflushしない、8,000 msで1回）・maxWait 90秒（7秒おきの追加でも90秒で1回）・20件・鍵の切替でflushして通知1件、VFVO54/55の受理の前に無音flush（interrupted）、取消はbatchから外す、shutdown入力で無音flush（shutdown）。壁時計の逆行で待ちが延びず、通知が重複しない。ほかの火山の報はbatchを止めない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:405 «2368a0fd83ba82be»",
-          "docs/specs/reconstruction-p0-contracts.md:503 «36c2bdf0fcbfce9e»",
-          "docs/specs/reconstruction-p0-contracts.md:582 «327e2b19f27be923»",
-          "docs/specs/reconstruction-p0-contracts.md:884 «f4349ebe9917f61a»",
-          "docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6»",
-          "src/engine/messages/volcano-vfvo53-aggregator.ts:40 «7d9b02001a5573c5»",
-          "src/engine/messages/volcano-vfvo53-aggregator.ts:97 «63a33ae2574a0715»",
-          "src/engine/messages/volcano-ashfall-projector.ts:17 «4b1fe7d0153802dd»",
-          "src/engine/messages/volcano-route-handler.ts:864 «2bd051f41dd8812d»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/volcano-vfvo53-aggregator.ts",
+          "src/engine/messages/volcano-ashfall-projector.ts",
+          "src/engine/messages/volcano-route-handler.ts"
         ]
       },
       {
         "id": "P3-C9-AC05",
         "requirement": "取消と期限（P3-C9-CANCEL-SCOPE・P3-C9-RETENTION）: 取消はその報のsliceの対象だけを取り消し、火山コードの無い取消は記録のeventIdとの一意な一致でだけ結び付く。対象の無い取消は噴火・解説と火山コードのある定時では記憶だけで鳴らず、警報・降灰と火山コードの無い定時では手元を変えずに受け取りWARNを1件出す（Q-C9-IMPL-AMEND(4)、P3-EF-AC13 (6)）。VFVO51の取消は解説subjectだけを取り消す。取消以前の報はstaleで復活しない。警報のinactiveの記録は+30日、噴火はactive+1日・記録+2日、降灰はactiveが予報の終わり・記録+7日、定時・解説は+36時間。期限は元報の時刻から数え、再起動・再受信で延ばさない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:580 «c0b11a524dbe0ac6»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "src/engine/messages/revision-family-registry.ts:573 «e0eff75a22df3e69»",
-          "src/engine/messages/volcano-state.ts:245 «eee6c162759428c2»",
-          "src/engine/messages/revision-family-registry.ts:332 «bed7616ffbb4a612»",
-          "src/engine/messages/revision-family-registry.ts:310 «e6386ae6b032c0b4»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/revision-family-registry.ts",
+          "src/engine/messages/volcano-state.ts"
         ]
       },
       {
         "id": "P3-C9-AC06",
         "requirement": "容量と受信1回の費用: P3-C9-CAPACITY=A（各slice 128件・解説64件と退去の順・volcanoCapacityEvicted、pending 128件・「実byte＋予約」131,072・「実byte＋予約＋終端記録」229,376、1世代4,194,304 byte）とI-U-V.capacityMeasurementの同時最大状態（実測636,096 byte、上界3,867,485 byte、Q-C9-IMPL-AMEND(8)）を通す（spec:470）。capacityExceededを返さない。最大正常と+1の境界入力（Q-LIMIT）で確かめる。intentUpdateでattempts・nextAttemptAtの桁が増えてもpendingの和が上限を超えず、受理とdecodeが同じ式で数える（台帳73）。容量はI-U-V.computationどおり記録単位のencode byteの加算で数え、受信1回でstate全体を直列化せず、全件×全件の走査をしない（全国のVFVO51 112entryを含む。AGENTS.md「受信経路の計算量」、台帳47）（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）（今の器は U-V 9,967,447 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-RESTORE-DROPPED-TEXT-001 の AC03 で広げた）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:470 «815e6c46a5340ce4»",
-          "docs/specs/reconstruction-p0-contracts.md:484 «da8e5e5037c64faf»",
-          "docs/specs/reconstruction-p0-contracts.md:580 «c0b11a524dbe0ac6»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:344 «cab21d450b7db8ea»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C9-AC07",
         "requirement": "保存と復元: PersistedVolcanoUnitと唯一のcodec（schemaVersion p3-volcano-unit-v5、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-V.persisted・I-U-V.decodeの検査（上限を全部、復元境界でも効かせる）とunavailable。定時・batch・解説は保存せず、復元の後は空。新設schemaなのでC9に旧データ移行は無い（P3-C9-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報）は復元した三sliceとの差で決め、火山のidentityを名前から推測しない（O07）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:484 «da8e5e5037c64faf»",
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:997 «25cbec8574e24767»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O07:14"
         ]
       },
@@ -1074,45 +1045,35 @@
         "id": "P3-C9-AC08",
         "requirement": "view・outcome・snapshot: VolcanoUnitView、subjectごとのSubjectOutcome、batchCompleted（deadline・interrupted・shutdown）、RuntimeDisplaySubjectのU-V行、addedScopesのU-Vの空（P3-C9-N2）、snapshotのdomain volcano（P3-C9-SNAPSHOT=A）を同じ採用結果から作る。active以外の記録・取消済みの解説・定時を載せず、unavailable・未保存・再起動の空・復旧不足を「警報なし」に読み替えない。U-Vだけが変わった入力でもsnapshotが出し直される（view-projectorの比較・domainの列・byteの合計にU-Vが入る）。viewとsnapshotの解説は見出しだけで本文を載せない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1467 «c0ab83657bf0eeef»",
-          "docs/specs/reconstruction-p0-contracts.md:1722 «8a5776d2b41de8d7»",
-          "reconstruction/src/view-projector/view-projector.ts:36 «c47aa0d1f5b59833»",
-          "reconstruction/src/view-projector/view-projector.ts:58 «e28c24c638ff52fe»",
-          "reconstruction/contracts/p3-seismic-unit.json:148 «52525ff82a60caa3»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p3-seismic-unit.json"
         ]
       },
       {
         "id": "P3-C9-AC09",
         "requirement": "Q-NOTICE火山分: generationTable・level（P3-C9-NOTICE-LEVELS）・overlap・transition・payload・timing・replacement（P3-C9-REPLACEMENT=A）・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ（P3-C9-TRAINING=A）。revisionOnly・duplicate・stale・noChange・期限・記憶だけの取消・batchのinterrupted/shutdownでは作らない。訂正は事実が同じでも作る。VFVO51は報ごとに1件",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:944 «1cc5cadfeb9a2665»",
-          "docs/specs/reconstruction-p0-contracts.md:973 «fafb3542a1028174»",
-          "docs/specs/reconstruction-p0-contracts.md:974 «5e4b6abaa9ac7542»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "docs/specs/reconstruction-p0-contracts.md:997 «25cbec8574e24767»",
-          "src/engine/presentation/volcano-presentation.ts:58 «119565d0215f6302»",
-          "src/engine/presentation/volcano-presentation.ts:101 «c67eb90a67a4c3b7»",
-          "src/engine/notification/notifier.ts:540 «05bda4a4526c326d»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/presentation/volcano-presentation.ts",
+          "src/engine/notification/notifier.ts"
         ]
       },
       {
         "id": "P3-C9-AC10",
         "requirement": "優先群（P3-C9-NOTICE-GROUP=A）: U-Vのintent（criticalの噴火速報を含む）はotherで、試行中の津波緊急・EEWを中断せず、同時にpendingのEEW・津波緊急より後に選ばれる。A7のgroup()は変えない（P3-NOTICE-LEDGER-001の後は、群をownerがintentを作るときにpriorityGroupへ付け〔notice-mark.tsのpriorityGroupOf〕、A7のgroup()はそれを読むだけ、P3-NL-AC11の(2)(3)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:951 «29e2b6869a8216ca»",
-          "reconstruction/src/units/notice-mark.ts:100 «085550b0cc032fbb»",
-          "docs/specs/sound-design-system.md:45 «5927892358d11484»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/units/notice-mark.ts",
+          "docs/specs/sound-design-system.md"
         ]
       },
       {
         "id": "P3-C9-AC11",
         "requirement": "corpus: expectedDecisionsの36 step（expected:O01:16〜22・24〜33・35〜40・57〜60、O02:37、O07:7・10・11・14、O08:8、O10:2・5・9）を履歴oracleで通す。O01:18・:29〜31・:37・:38は発注前点検（2026-10-09）で足したsynthetic 6本で、O01:33・:40はその後に遅れて届く旧報。O07:8〜13（保存→復元→訂正→取消→保存→復元→旧報）・O08:9・:10（quiet）・O10:3〜10の制御stepを同じ系列で確かめる。O08:11〜13（maxWait・54/55割込み・時計逆行）はsequencesでunmetのまま合格に数えず、T04が試験内の入力で確かめる（Q-C9-PRECHECK）。Q-LIMITの境界入力は試験内で作る（fixtureなし）。E13: fixtureIdsの全正常の火山fixtureで、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。unmetを免除しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6»",
-          "docs/specs/reconstruction-p0-contracts.md:2064 «e2e2e4700050616c»",
-          "reconstruction/contracts/p3-order-plan.md:250 «e7b5f7170b0d07ba»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/tools/corpus/sequences.json#expected:O01:16",
           "reconstruction/tools/corpus/sequences.json#expected:O08:8",
           "reconstruction/tools/corpus/sequences.json#expected:O01:18",
@@ -1124,55 +1085,42 @@
         "id": "P3-C9-AC12",
         "requirement": "§13.3の9段をcomposition rootの一経路で: 保存失敗中の取消（O10:2〜10、ENOSPCの間も取消をcurrentへ反映しg1へ巻き戻さない）、古いack、通常終了（batchの無音flushを含む、spec:884）、復元直後の続報（復元した三sliceとの差で通知を決める）。current巻戻し0・最新dirty世代維持。checkpointの書込み権と同時dirtyはP3-UNIT-WRITE-RIGHT-001の規則のまま（P3-C9-WRITE-RIGHT）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:884 «f4349ebe9917f61a»",
-          "docs/specs/reconstruction-p0-contracts.md:1786 «87707d6e22ba7759»",
-          "docs/specs/reconstruction-p0-contracts.md:2072 «7ff1730a323b9563»",
-          "reconstruction/contracts/p3-order-plan.md:218 «c60076e915feb659»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C9-AC13",
         "requirement": "urgentでの干渉の報告（台帳63、P3-C9-INTERFERENCE）: urgentでU-Vが足す最も長い非中断処理の所要と、その処理中に投入したEEWの投入→T0・T0→T2の待ちをMacで報告する。正式E01ではない。Macの待ちの最大が約40ms（計画:239の速度差6.3倍）を超えたら配送の前に作者へ報告し、P3-C9-PLACEを見直す。U-V同居後のEEWの正式な再測定はspec:1129の後半とC22（計画:87）であることを報告に明記する。書込み権の出ない時間・受信前回収の遅れ・同時dirtyの権のまとめ出しの最中のEEWの待ちも報告し、C7のAC12（最大29.64 ms）・C8のAC11（最大8.74 ms）の値と並べる【P3-UNIT-N-MEASURE-002（2026-10-26）: C8 の AC11 の最大 8.74 ms は、続報が held で採られない形の試験（却下の経路）で測った値。続報を採る形の値は同契約の Q-NM2-IMPL】【P3-HOST-FOLLOWUP-001（2026-10-27）: U-Q は P3-SEISMIC-PLACE-001 で seismic へ移り、区間 (3) の U-Q の権は urgent の外（seismic の owner）へ出る。EEW を待たせうるのは U-V の encode だけ。区間 (3) の参考の grantGapMs（U-Q の権と U-V の権の送出の間隔）は max 17.45〜30.39・median 15.77〜16.20 ms（Mac（MacBook、--maxWorkers=1、既定の runs）の 5 回、値は max の幅）で、値は Q-C9-IMPL-AMEND (10)】",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:198 «1b569de66cbf27e2»",
-          "reconstruction/contracts/p3-order-plan.md:202 «6e6f60e66181b92a»",
-          "reconstruction/contracts/p3-order-plan.md:239 «a2dcbf55a796dfee»",
-          "reconstruction/contracts/p3-order-plan.md:87 «77d166f46b4ef4e7»",
-          "docs/specs/reconstruction-p0-contracts.md:1027 «0d96b44aa295f022»",
-          "reconstruction/contracts/p3-execution-boundary.md:12 «0591a1d3f867cb13»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-boundary.md"
         ]
       },
       {
         "id": "P3-C9-AC14",
         "requirement": "R45（1 unit追加の型）の確認: 触ったfileと行を、adapter・意味・codec・射影・fixture期待値・coverage行・試験helperの区分で一覧にし、unit・domain・testのdirectoryの外で足した行・caseの数を書く（C5・C7・C8の一覧と比べられる形）。型で漏れを止められない箇所（view-projectorの比較・domainの列・byteの合計・shellの件数、composition-rootのsnapshotInputのunitの照合）を別に挙げる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:108 «71876395a763cd04»",
-          "reconstruction/contracts/p3-order-plan.md:110 «be284b9936747da5»",
-          "reconstruction/src/runtime/composition-root.ts:222 «9ed0037a4a82959a»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P3-C9-AC15",
         "requirement": "E22のU-V範囲を「VFVO50の警報とVFVO54/55の降灰の火山ごとの最新状態だけ、候補採用はC16」として固定し（P3-C9-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: 取り直しは VFVO50・VFVO54・VFVO55 だけを受け、ほかの型は noChange。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。取消の相手が 2 件以上〔P3-UM-AC19 の undecided〕も印を置かずに noChange、相手が 0 件の取消は手元に効く記録が無いので stale〔確認を止めない〕で、どちらも WARN を積まない〔4a の契約適合レビュー r0 の P2・P3〕。H27 は採用の step の recoveryNotices: 陸上の警報のレベル〔P3-C9-NOTICE-LEVELS=C の対応の後、active でない火山と記録の無い火山は 1〕が起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、いまも active な火山のうち最も高い 1 件に info を 1 回、降灰は鳴らさない〔P3-REC-D-N2-RAISE=A〕。payload の 2 欄は codec が対で読み、版は p3-volcano-unit-v7〔v6 は捨ててよい版〕。受入は P3-C9-T11・P3-REC-T15・P3-REC-T19。P3-REC-AC12 により統合担当が改訂）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2205 «48db9eb076ee4278»",
-          "docs/specs/reconstruction-p0-contracts.md:2074 «643c123a1c57d2a8»",
-          "reconstruction/contracts/p3-order-plan.md:22 «7b800a876110a618»",
-          "src/engine/startup/volcano-initializer.ts:68 «31e952a637dcfc3f»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/engine/startup/volcano-initializer.ts"
         ]
       },
       {
         "id": "P3-C9-AC16",
         "requirement": "復旧不足（P3-C9-SHORTFALL=A）: 不足は復元でだけ入り、viewに載る。liveの採用報がvolcano scopeの不足より新しければ除く（domain scopeは除かない）。shortfallResolutionのacceptCurrent・clearCurrent・acknowledgeDomainLossがI-U-V.shortfallSemanticsどおりに働き、合わないidとactionはnoChange。通知を作らない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:484 «da8e5e5037c64faf»",
-          "docs/specs/reconstruction-p0-contracts.md:2186 «6cf95839ea15c6af»",
-          "docs/specs/reconstruction-p0-contracts.md:2347 «59362f92de1fecfe»",
-          "docs/specs/reconstruction-p0-contracts.md:2351 «0c213c9c36031317»",
-          "reconstruction/contracts/p3-order-plan.md:83 «06a9d352b027ad8a»",
-          "reconstruction/contracts/p3-order-plan.md:103 «e71042f42e9bc4f3»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       }
     ],

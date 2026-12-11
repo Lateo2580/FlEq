@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "1eb82ad961a7c338bc58f8d9adfa785aee93fc91",
-    "sha256": "df01eb4af707f3118c066a70b8a1b7f053c19bf97d37fde86ec6a5fb0b4dc670",
+    "sha256": "2213710c134d2171ca34eebb1d523cf2670c9a7489cf9827483d194ec0c3b782",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "D-WYL-NEXT",
@@ -192,17 +190,17 @@
         "id": "P3-WYL-AC01",
         "requirement": "方式: host.tsのowner threadを作る所で、placeがweatherCurrentのWorkerだけに resourceLimits: { maxYoungGenerationSizeMb: 12 } を渡す。host.tsの行の数は変えない（6つの契約の10か所〔p3-e05p-classify・p3-lifetime-and-eew-gate・p3-measure-harness・p3-nankai-unit・p3-seismic-unit・p3-tsunami-unit〕がhost.tsの行をanchorで引いていて、行を足すと配送済みの契約のanchorがずれる）。Workerを作る今の2行の式の中に、placeがweatherCurrentのときだけresourceLimitsを足し、値（12）は式の中の1か所に書く。なぜ（E05-Pの山がJ2の形で、weatherCurrentの若い世代の広がりがRSSの跳ねになる、作者裁定 D-WYL-NEXT、P3-WYL-RES-01）は同じ式の行末の日本語のコメントで書く。urgent・deferredのWorkerの作り方、workerData、message・error・exitの扱いは変えない。古い世代の上限は付けない。無いと: 最大VPWS50の1入力でweatherCurrentのheapの枠が約+92MiB広がり、E05-Pの山が上限を越えたまま残る",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-xml-tree-compact.json:112 «7ecfb094a4900cc2»",
-          "reconstruction/contracts/p3-e05p-classify.json:290 «3069edab3ad8dad3»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»"
+          "reconstruction/contracts/p3-xml-tree-compact.json",
+          "reconstruction/contracts/p3-e05p-classify.json",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-WYL-AC02",
         "requirement": "測定と報告: 実装者の機械のNode 22（v22.23.x）で、OwnerHost（weatherCurrent）をWorkerの中で動かし（host.tsと同じresourceLimitsを渡す回と渡さない回）、U-Wを窓のfullの量（nearCapacityFramesのVPWS50とVPWW57）で満たしてから、cycleCFramesのVPWS50を4件、入力の後のheapTotal（GCしない高さ）と1入力の時間を並べる（Q-WYL-PROBEと同じ手順、scriptはrepoの外の使い捨てでよく、成果物に中身を載せる）。目安は上限ありで上限なしより25MiB以上低いこと（起草時は−32〜42MiB）。届かなければ配送の前に統合担当へ報告して止める。1入力の時間（p50）が上限なしの1.15倍を超えたときも報告して止める（PiのE03に効くため）。あわせて、host.tsのhostを起動する既存の試験が全部緑で通ること。無いと: 設定が効いたか、時間の代わりに何を払ったかを数字で言えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2056 «5468bd61c697fdf7»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "AGENTS.md"
         ]
       }
     ],

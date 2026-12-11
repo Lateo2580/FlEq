@@ -87,9 +87,9 @@
   - changed: contentRevision が変わった分野。streamId が変われば 12 分野の全部。費用は 12 分野の数で、snapshot を直列化・走査しない。
 - 詳細（D-AC12、docs/specs/reconstruction-p0-contracts.md:1849 «e09bf4fe43b4fa7f»）: 開いている詳細 1 件と取得中 1 件だけ。置き換えで、詳細の分野の contentRevision が変わったか、streamId が変わったか、詳細の分野の unit が新しい snapshot に無いときだけ status を refetch にする（unit が無いときは統合担当の決め 2026-11-25 21:3x、r10-items.md の #10）。metadata だけ・ほかの分野だけの更新では保つ。`detailRequested(state, request)` は詳細を loading にし、要求した時の streamId を持たせた新しい object にする。`detailAnswered(state, asked, answer)` は、asked が今の詳細の object と同じで、asked.streamId が今の snapshot の streamId と同じときだけ応答を採る。ほか（stream が変わった後に遅れて届いた旧い応答、置き換えた後の応答）は捨てる（ヘルツの指摘 11）。main.ts は HTTP の 200 と 409 の body だけをそのまま answer にし、ほか（400・429・503・504・responseTooLarge）と通信の失敗は { kind: "failed", reason } に変えて渡す（変えるのは main.ts だけで、detailAnswered は変換しない）。詳細の取得と、200・409 以外の応答を failed に変える所と、log（reason "detailFailed"）は、最初に詳細を開くカードの契約（C0・C1）が main.ts に足す（S0 に呼び手が無い。統合担当の決め 2026-11-25 21:3x、r10-items.md の #11）。detailAnswered は、採った answer の kind が ok なら status を ready にして response に入れ、kind が error で reason が versionChanged なら refetch、kind が failed（とそのほかの error）なら failed にする（409 は P4-DC-AC04 (5)(a)、保留中に開いた詳細）。理由は main.ts が log（reason "detailFailed"）に残す。この決まりはここと AC03 (5) に同じ字で書く。画面に出す字は「詳細を表示できません」（作者の裁定 2026-11-25 19:09、AC10 (3)）。409 の body は WireDetailResponse の `{ kind: "error", reason: "versionChanged", revision }`（reconstruction/contracts/p2-weather-timeseries-unit.types.ts:179 «2568df56425bb4ea»、reconstruction/src/http-sse/http-sse.ts:33 «20d2663981904f12»）。9 分野の包みは要約の形でも unit と contentRevision を持つ（reconstruction/contracts/p4-display-wire.types.ts:248 «952066e41b148dc9»）ので、changed と refetch の決まりは 12 分野で同じ。詳細を開く UI と取得の要求の組み立ては、詳細を持つカードの契約（C0・C1）。
 - 持つもの: 最新の snapshot 1 個・詳細 1 件・取得中 1 件（P4-DS-RET-01）。旧版・差分・通知の履歴を持たない。
-- O11 の S0 分: O11:6 は画面の側の合流（animation frame ごとに最新 1 枚を描く）、O11:7 は metadata だけの更新で changed が空・開いているか・ページの番号・詳細が初期化されない、O11:8 は最新の snapshot の notices をそのまま持ち履歴を貯めない（docs/specs/reconstruction-p0-contracts.md:1787 «093b2c02be506dfb»）。SSE の側の O11:6 は B1（reconstruction/contracts/p4-display-capacity.json:487 «1428ba957654fca1»）。
+- O11 の S0 分: O11:6 は画面の側の合流（animation frame ごとに最新 1 枚を描く）、O11:7 は metadata だけの更新で changed が空・開いているか・ページの番号・詳細が初期化されない、O11:8 は最新の snapshot の notices をそのまま持ち履歴を貯めない（docs/specs/reconstruction-p0-contracts.md:1787 «093b2c02be506dfb»）。SSE の側の O11:6 は B1（reconstruction/contracts/p4-display-capacity.json:453 «1428ba957654fca1»）。
 
-### 2.4 frame.ts（Q-PWT3-ROWS-FN、reconstruction/contracts/p4-persona-walk-tools3.json:382 «210bdb0a83dd3b3c»）
+### 2.4 frame.ts（Q-PWT3-ROWS-FN、reconstruction/contracts/p4-persona-walk-tools3.json:380 «210bdb0a83dd3b3c»）
 
 - `screenFrame(input: ShellFrameInput): ShellFrame`。
   - input: client の状態、時刻（epoch ms）、列ごとのページの番号、カードの中のページの番号 innerPage（カードの id をキーとする辞書で、指定が無ければ {} を渡す。必須の欄、main.ts は S1 発注 1 まで {}、P4-SHELL-TYPES-001）、ShellState。
@@ -111,7 +111,7 @@
 - 開いている間は、中間の層に開いたカード（opened のあるカード）を渡さない（DS-LAYER-16、docs/specs/reconstruction-display-design.md:662 «7a349ded311fd8b3»。統合担当の決め・読み（作者の裁定 2026-11-25 07:0x（「判断事項については、全て推奨で進めてください。」）、P4-DS-D-SECOND-GROUP=A で凍結））。
 - main.ts は ShellFrame だけを描く。行の字と矩形を DOM の側で作らない。毎秒の tick の時計の字は time.ts の clockText の値を描く（P4-DISPLAY-SHELL-004 の AC03 (7)）。
 
-### 2.5 time.ts の時刻（P4-SHELL-TYPES-001 で frame.ts から移した）（P2-A9-AC10、reconstruction/contracts/p2-chrome-eew.json:502 «f17c6fe9984131d4»）
+### 2.5 time.ts の時刻（P4-SHELL-TYPES-001 で frame.ts から移した）（P2-A9-AC10、reconstruction/contracts/p2-chrome-eew.json:484 «f17c6fe9984131d4»）
 
 - `formatJst(value)`: epoch ms の数か、Z か ±hh:mm の時差を持つ ISO 8601 の字を受ける。epoch ms に 32,400,000 を足し、Date の getUTC* で読む。字は YYYY/MM/DD HH:mm:ss（0 埋め・24 時間制・時差の字なし）。null・時差の無い字・暦に無い日付・24 時・解釈できない値は「時刻不明」（暦に無い日付と 24 時は統合担当の決め 2026-11-25 21:3x、r10-items.md の #13）。
   - 時差の無い字を「時刻不明」にするのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）。時差の無い字を Date.parse に渡すと端末の時差で読まれ、P2-A9-AC10 の「端末のタイムゾーンに依存しない」に当たる。
@@ -122,7 +122,7 @@
 
 - native EventSource で `/api/display/wire/events` を読み、`addEventListener("snapshot", …)` で受ける（server は名前つきの `event: snapshot` で送る、reconstruction/src/http-sse/http-sse.ts:161 «4510bdbbc4904e3e»。既存の画面も同じ名前、reconstruction/src/display/chrome-eew/client.ts:17 «ead7de0311c4c83a»。`message` では受からない、ヘルツの指摘 5）（reconstruction/src/http-sse/http-sse.ts:209 «4262a13fd737862f»）。受けた字を acceptSnapshot に渡し、採るたびに reduceShell に shellSync の sync を当てる（合流しない。ヘルツの指摘 4）。描くのは animation frame ごとに最新の 1 枚だけで、描く前にも同じ nowMs で sync を当ててから screenFrame を作る。
 - カードの DOM の比べ先は最後に描いた版（各分野の contentRevision と各カードの行）。最後に描いた版から変わらないカードの DOM を作り直さない。acceptSnapshot の changed は直前に採った版との差で、詳細の refetch にだけ使う（合流した間の変化を落とさないため、ヘルツの指摘 4）。
-- 字は text node だけ。token は tokens.ts の表で class へ写す（reconstruction/contracts/p2-chrome-eew.json:477 «886068cfc48e425c»）。
+- 字は text node だけ。token は tokens.ts の表で class へ写す（reconstruction/contracts/p2-chrome-eew.json:467 «886068cfc48e425c»）。
 - 購読（EventSource、addEventListener、setTimeout・setInterval、requestAnimationFrame）は 1 つの破棄の表に登録して張る。張り直すときは先に表から外す。
 - 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）。P4-DISPLAY-SHELL-004 で、毎秒 時計の字だけを書き替え、年月日か時分が変わる tick で全体を描き直す形に改めた（timer 1 本のまま）。画面の大きさは起動の時と resize の handler でだけ読む。
 - 押した点は画面の倍率（DS-SCREEN-02）で割って 1920×1080 の座標にし、そのとき描いている ShellFrame と一緒に reduceShell に press で渡す。相手は reduceShell が §5.1 の決まりで決める。
@@ -367,7 +367,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 
 - 名前は [a-z0-9-]+ と拡張子だけ。server は `/display/<name>.js` を 1 つの moduleDirectory から 1 階層で配る（reconstruction/src/http-sse/http-sse.ts:323 «c9e50c28e896e7a6»）。import は同じ directory の `./<name>.js` と、契約の型の `import type` だけ。
 - 部品ごとの directory（計画:227 の字）は、tsc が rootDir からの dir の形を dist に残すので 1 つの moduleDirectory に並ばない。§12 で計画:227 を「自分の部品の file」に改める。
-- DOM の型を使うのは main.ts だけ。ほかの file は vitest（node）と root の tsconfig.test.json が読むので DOM の型を参照しない（reconstruction/contracts/p2-chrome-eew.json:633 «81593d9d26dc05df»）。
+- DOM の型を使うのは main.ts だけ。ほかの file は vitest（node）と root の tsconfig.test.json が読むので DOM の型を参照しない（reconstruction/contracts/p2-chrome-eew.json:615 «81593d9d26dc05df»）。
 
 ### 7.2 build と CI
 
@@ -451,7 +451,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | 時計の位置 | spec:425（D05）の「右下時計」（docs/specs/reconstruction-p0-contracts.md:425 «8c167706c5a0a9ab»）、H03 の「地図の上の真ん中」（docs/specs/reconstruction-p0-contracts.md:3030 «c923951e64029e12»）と、計画・DS spec の「左下」 | 左下（reconstruction/contracts/p4-order-plan.md:787 «609c001782c081da»、DS-CLOCK-02）。spec の本文の改めは計画:386 の「表示設計 spec の凍結時」 |
 | ヘッダ | spec:425 の「表示モード・接続状態だけのヘッダ」と H02 の「ヘッダの帯は作らない」（docs/specs/reconstruction-p0-contracts.md:3029 «a4fb170e00c3b22b»） | 帯を作らない（H02、reconstruction/contracts/p4-order-plan.md:786 «e22a0b111f2147a6»） |
 | 検収端末 | spec:167（docs/specs/reconstruction-p0-contracts.md:167 «2cc109ef03d71ce4»）・:1688・:2961 の「開発機の Chrome」と、計画:383 の「S0 の凍結時に P4-PLAN-D-SCREEN の結果へ」（reconstruction/contracts/p4-order-plan.md:383 «d032ca260ac4d42b»） | smoke は開発機の Chrome。Pi の Chromium の資源は PM。spec の本文は置き換えない（Q-DS-SPEC-REVISION） |
-| P2-A9 の在り処 | 依頼の字は p2-snapshot-sse.json、定義は p2-chrome-eew.json | p2-chrome-eew.json の AC01・AC08・AC10 を引く（reconstruction/contracts/p2-chrome-eew.json:414 «3b73f7c36e965a88»） |
+| P2-A9 の在り処 | 依頼の字は p2-snapshot-sse.json、定義は p2-chrome-eew.json | p2-chrome-eew.json の AC01・AC08・AC10 を引く（reconstruction/contracts/p2-chrome-eew.json:412 «3b73f7c36e965a88»） |
 | P2-A9-AC01・AC10 の型 | 旧の DisplaySnapshot と旧の EEW の時刻の欄を名指す | 新しい経路の DisplayWireSnapshot に読み替える。EEW の時刻の欄は E0 のカードが formatJstTime（time.ts、P4-SHELL-TYPES-001）を使う |
 | O11:6 | 計画:72 の「6 は SSE と S0」と、B1 が SSE の側を持った | S0 は画面の側の合流だけ（AC15 (1)） |
 | 部品の directory | 計画:227 の「各カードの契約は自分の部品の directory」と http-sse.ts:323 の 1 階層 | P4-DS-D-MODULE-PATH=A（§7.1） |
@@ -474,7 +474,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 4. 計画 §4.6 の「S0 の凍結時」の行: reconstruction/contracts/p4-order-plan.md:383 «d032ca260ac4d42b»（spec:167・:2959・:2961・:1688 を P4-PLAN-D-SCREEN の結果へ、Pi のブラウザの資源を予算に〔R52〕）、reconstruction/contracts/p4-order-plan.md:389 «f0d422374901263a»（spec:1845・:1847 に DS-LAYER-10 の例外）、reconstruction/contracts/p4-order-plan.md:394 «83949472d1d9ef02»（spec:1597〜:1624 の列の割当を D-TSUNAMI-COLUMN=C の結果へ）。改め方は計画の字のとおり。B1 の Q-DC-SPEC-REVISION と同じく spec の本文を変えずに本契約を真実源とする形もある（統合担当が決める）。〔本文を置き換えない形に決めた（統合担当の決め、Q-DS-SPEC-REVISION）〕
 5. 計画:937 の S0 の着手ゲート（reconstruction/contracts/p4-order-plan.md:937 «dc576f762ca61a46»）: 発注前点検の問いは全部閉じた（Q-DS-COLUMN-FLOW は統合担当 2026-11-25 19:30、Q-DS-STATUS-WORDS は作者の裁定 2026-11-25 19:09。READINGS・MODULE-PATH・REPAGE-CAP・CARD-BOUND・OPEN-WHILE-EEW・SECOND-GROUP・CLOCK-SIX・FONT は閉じた）。
 6. 表示設計 spec: DS-OPEN-48 は r3 で閉じた。DS-OPEN-62・63・64・65・69、DS-LAYER-06・09・15・16 の字と DS-LAYER-18〜23・DS-OPEN-75 の 7 行は 2 回目〜r2 に、分岐の裁定の後の出どころの字（:640・:662・:676・:690・:707・:709）と D1 の根拠（:706）と DS-LAYER-14・DS-PAGE-12 の出どころは r3 に当てた（済み）。READINGS の裁定（2026-11-25 18:50）の字は r6 で :636・:706 と契約に当てた（済み）。
-7. `reconstruction/contracts/p4-persona-walk-tools3.json` の Q-PWT3-ROWS-FN（reconstruction/contracts/p4-persona-walk-tools3.json:382 «210bdb0a83dd3b3c»）: 関数は frame.ts の screenFrame、DOM はその値だけを描く（P4-DS-AC08）と書く。
+7. `reconstruction/contracts/p4-persona-walk-tools3.json` の Q-PWT3-ROWS-FN（reconstruction/contracts/p4-persona-walk-tools3.json:380 «210bdb0a83dd3b3c»）: 関数は frame.ts の screenFrame、DOM はその値だけを描く（P4-DS-AC08）と書く。
 8. `reconstruction/contracts/p4-display-capacity.json` の outOfScope の「host.ts の配線（新しい経路を製品で流すのは E0 発注 2）」と Q-DC-DELIVERY の remaining の「host の配線…は E0 発注 2 か S0」: S0 に改める。
 9. spec:1855（D-AC18）の字を DS-CSS-02 の形に合わせるか（§11）。〔本文を置き換えない形に決めた（統合担当の決め、Q-DS-SPEC-REVISION）〕
 10. DS（「FlEq 表示 D1 夜」）の README へ、次の版で写す: DS-LAYER-06 の後半・15 の出どころ（20:54）、DS-LAYER-18〜21・DS-OPEN-75 の新しい行（r6 で spec の :703〜:709 を版 40 の README の行〔:241〜:246・:268〕に付け直した）、DS-OPEN-62 の形（明るさを下げる）と 63・64 を閉じたこと、DS-OPEN-65 を C0 へ送ること、DS-OPEN-69 の条件（場面 22k）、README:234 の案の行（0.6・ずらしを当てる・向き）の改め。写したら spec の §0 の sha256 と、新しい 7 行（DS-LAYER-18〜23・DS-OPEN-75）の「README の行は無い」を改める。

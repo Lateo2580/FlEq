@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "447bea9c4d4ffe0f13ce87520d3eb38964f4dd4b",
-    "sha256": "a45f1aa4196ec76a1365803c932e79442ecce65fff17bed265b415abfce2d858",
+    "sha256": "f497c68d217d3b324ac306d8ce23304507911e321d349b877093078bf53fed26",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-EWF-D-PLACE",
@@ -198,37 +196,14 @@
         "id": "P3-EWF-AC01",
         "requirement": "載せる項目と読み方: (1) reduceEew が採った報の return（eew.ts:726）の outcome の subjects の 1 件の facts に key report を 1 つ足し、値は EewReportFacts とする。既存の key（family・serial・terminal・eventId・warningClass、取消以外は prediction）は値も有無も変えない。(2) 項目、読む要素、無いと壊れるもの（旧築の 12 項目の番号は src/types.ts:247 の順）: headline＝Head/Headline/Text（端末の見出し、eew-formatter.ts:582）。hypocenter＝Body/Earthquake/Hypocenter/Area/Name（ログの震源 #1）。landOrSea＝Body/Earthquake/Hypocenter/Area/LandOrSea（端末の震源地の後ろの（海域）、:603）。originTimeRaw＝Earthquake/OriginTime（ログの発生 #2）。arrivalTimeRaw＝Earthquake/ArrivalTime（端末の検知、:609）。coordinate＝Body/Earthquake/Hypocenter/Area の子で名前が Coordinate で終わる要素のうち、type が「震源位置（度分）」でないもの、無ければ最初のもの（選ぶ規則は eew.ts:252〜253 の 2 行を写す）の文字と description・condition 属性（ログの座標 #3 と深さ #4。旧築は condition を深さの特殊値の材料に入れる、telegram-parser.ts:195、ログの深さ eew-logger.ts:335、端末の深さ eew-formatter.ts:655。緯度・経度・深さの読み分けは C19）。hypocenter・landOrSea・coordinate は、eew.ts:428・:251〜253 の『Hypocenter・Area が無ければ Earthquake の直下を読む』逃げを写さず、上の path を正とする。Hypocenter か Area が無い報では 3 つとも null。magnitude＝eew.ts:429〜430 と同じ選び方（Earthquake の子で名前が Magnitude か :Magnitude で終わる最初の要素）の要素を読み直した文字と description・condition 属性（ログの M #4。:431 の magnitudeRaw は NFKC・trim 済みなので使わない。通知の文のラベル noticeSource.magnitude も使わない）。accuracy＝Hypocenter/Accuracy の Epicenter@rank・Depth@rank・MagnitudeCalculation@rank・NumberOfMagnitudeCalculation の文字、Accuracy が無ければ null（端末の精度、:668。rank2 は旧築の端末も使わないので入れない）。isAssumedHypocenter＝eew.ts:437 の assumed（ログの仮定震源の行、eew-logger.ts:327。最終報・取消は current が無いので今の facts に出どころが無い）。maxIntChangeReasonRaw＝Forecast/Appendix/MaxIntChangeReason（ログの震度変化理由 #12、端末の PLUM の前置き）。maxLgInt＝Forecast/ForecastLgInt の From・To（ログの最大予測長周期階級 #6、端末の長周期階級、:536）。areas＝Forecast/Pref/Area ごとに code（Code の文字の trim）・name（Area/Name）・lgInt（Area/ForecastLgInt の From・To）・arrivalTimeRaw（Area/ArrivalTime）（ログの区域名 #7 と L #8、端末の到達予測、:259）。nextAdvisory＝Body/NextAdvisory（eew.ts:179 と同じ要素。ログの最終報の行、eew-logger.ts:395、端末 :735）。cancelText＝取消の報の Body/Text、取消でなければ null（端末の取消の文、:687）。(3) 形の規則: 文字は scalar の文字そのまま（trim・NFKC をしない。code だけは prediction と同じ trim、eew.ts:206）。要素が無ければ null、空の要素は \"\"、子を持つ要素（scalar が null）は null。coordinate・magnitude は、選んだ要素が子を持てば項目ごと null（raw に \"\" を入れない）。取消の報は Body/Intensity を読まない（Forecast が付いて来ても maxIntChangeReasonRaw・maxLgInt は null、areas は []。prediction が無いのと揃える）。Earthquake は取消でも有れば読む。lgInt・maxLgInt は ForecastLgInt が無ければ null、From・To の片方が無ければその側だけ null。areas の順と件数は facts.prediction.areas と同じ（同じ Area の並び、eew.ts:190・:218）で、index i の code は prediction.areas[i].code と等しい。取消の報は areas＝[]。(4) 入れないもの（今の facts から作れるか、C19 が作る）: 最大予測震度 #5（prediction.maximum）、PLUM #9・主要動到達 #10（区域の Condition は prediction.areas[].intensity.condition に入る。ただし qualifier（eew.ts:121）は Area/Condition が無いと Condition の子と condition 属性（ForecastInt・From・To の順）に逃げるので（Description には行かない）、ForecastInt の文（例「震度5弱以上未入電」）と混ざって入る、eew.ts:630。旧築と同じ結果にする照合の語〔PLUM法・既に主要動到達〕は C19 が持つ）、前の報との差分 #11（C19）、報番号・取消・警報/予報・ReportDateTime（serial・source・warningClass）。端末の footer の発表官署（Control/PublishingOffice、eew-formatter.ts:754 → formatter.ts:1629）は全 unit に共通で EEW 固有でない。受け手は C19 の起草（新築の src・契約の型に publishingOffice は無い）。",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:726 «84c24ffe39cdf683»",
-          "reconstruction/src/domains/eew/eew.ts:428 «036b6732c9b7643a»",
-          "reconstruction/src/domains/eew/eew.ts:429 «b88db83a9487f890»",
-          "reconstruction/src/domains/eew/eew.ts:431 «9cf38f6b102d5cc5»",
-          "reconstruction/src/domains/eew/eew.ts:252 «5d0147341fcf32cf»",
-          "reconstruction/src/domains/eew/eew.ts:253 «cfdfc800a23717b3»",
-          "reconstruction/src/domains/eew/eew.ts:437 «3895425227c3746c»",
-          "reconstruction/src/domains/eew/eew.ts:121 «dd99203ddc28de70»",
-          "src/dmdata/telegram-parser.ts:195 «e4b5ad547bc6f744»",
-          "src/engine/eew/eew-logger.ts:335 «d712f6f69aeb2a83»",
-          "src/ui/eew-formatter.ts:655 «224993acd8d2c264»",
-          "src/ui/formatter.ts:1629 «745476ddcaa3eab5»",
-          "reconstruction/src/domains/eew/eew.ts:179 «0d0cddfe0e2374f9»",
-          "reconstruction/src/domains/eew/eew.ts:190 «7629ef2a594e008a»",
-          "reconstruction/src/domains/eew/eew.ts:206 «85ad3e0634ea3b79»",
-          "reconstruction/src/domains/eew/eew.ts:218 «3f8013d9346f8068»",
-          "reconstruction/src/domains/eew/eew.ts:630 «64f8c717adc24584»",
-          "src/types.ts:247 «0605cf90a61e5348»",
-          "src/engine/eew/eew-logger.ts:292 «5a56c4ce64c22e4b»",
-          "src/engine/eew/eew-logger.ts:327 «3f01cf95fb1b5522»",
-          "src/engine/eew/eew-logger.ts:395 «1f5d3ee13eb5c78c»",
-          "src/ui/eew-formatter.ts:259 «3f36aa5209fa4a1f»",
-          "src/ui/eew-formatter.ts:536 «077c34dba0e5d7b2»",
-          "src/ui/eew-formatter.ts:582 «8245d60c6c2a734e»",
-          "src/ui/eew-formatter.ts:603 «363587129596453a»",
-          "src/ui/eew-formatter.ts:609 «4e9e6f84d13e593f»",
-          "src/ui/eew-formatter.ts:668 «9b4a203df25f6f9c»",
-          "src/ui/eew-formatter.ts:687 «795881ec1270340a»",
-          "src/ui/eew-formatter.ts:735 «d9810158eff640d7»",
-          "docs/specs/reconstruction-p0-contracts.md:2375 «1f2661ac116d42b6»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:25 «d873647f121c5876»",
+          "reconstruction/src/domains/eew/eew.ts",
+          "src/dmdata/telegram-parser.ts",
+          "src/engine/eew/eew-logger.ts",
+          "src/ui/eew-formatter.ts",
+          "src/ui/formatter.ts",
+          "src/types.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
           "reconstruction/contracts/p3-eew-facts.types.ts"
         ]
       },
@@ -236,32 +211,19 @@
         "id": "P3-EWF-AC02",
         "requirement": "出る所と出ない所: (1) report が出るのは採った報（transition が activated・updated・released・cancelled）の outcome だけで、作るのは eew.ts:726 の 1 か所。(2) 出ない所: 取り直し（origin=recovery）の報（eew.ts:420 で outcome が無い）、unchanged（duplicate・stale）・capacityExceeded・取消だけの intent（cancelOnly、eew.ts:518）の return（outcome は []）、expiredOutcome（facts は今の 4 key のまま、eew.ts:390）。(3) report を EewCurrent・EewGate（noticeSource を含む）・currentSubject の view（eew-unit.ts:265〜266）・codec（eew-unit.ts:292）・decision・診断・通知の intent と payload・displayChanges に入れない。表示の wire の byte は変わらない（view-projector は outcome の facts から eventId だけを読む、view-projector.ts:784）。(4) codec の decode の後（再起動の後）は前の報の report が無く、再起動の後の最初の報は差分なし（旧築も activeFiles を memory にだけ持つ、eew-logger.ts:122・:236）。続けるかは C19 が決める。【P3-FINAL-REVIEW-FIX-001 の注記（R12）: P3-VAT-AC01 (4) で eew.ts:466 の行（EewCurrent の reportAreas）に helper の 2 か所目の呼び出しが足された。「作るのは eew.ts:726 の 1 か所」はその後の実装では helper を呼ぶ所が 2 か所と読む。採った報の outcome に report を出すのは今も :726 だけ】【P4-DISPLAY-WIRE-001 の注記（P4-DW-AC06 (2)、統合担当が改訂）: (3) の例外として、B0 は EewCurrent に震源名・M・深さ・震央の位置・検知だけの報・場所の文・未確認の印・maxLgInt を、EewReportArea に Kind/Code を足した。表示の wire の byte はその分だけ変わる。facts の report は今のまま outcome にだけ置く】",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:726 «84c24ffe39cdf683»",
-          "reconstruction/src/domains/eew/eew.ts:420 «600b090d43fc380f»",
-          "reconstruction/src/domains/eew/eew.ts:518 «c3a78a6d99fdff78»",
-          "reconstruction/src/domains/eew/eew.ts:390 «f41f2484a4b84cae»",
-          "reconstruction/src/units/eew/eew-unit.ts:265 «4dbd25b0326d331b»",
-          "reconstruction/src/units/eew/eew-unit.ts:266 «b686c37dcc26ca0d»",
-          "reconstruction/src/units/eew/eew-unit.ts:292 «643fa9ad24425a2b»",
-          "reconstruction/src/view-projector/view-projector.ts:784 «f7e1ce0c0002a23f»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/src/view-projector/view-projector.ts"
         ]
       },
       {
         "id": "P3-EWF-AC03",
         "requirement": "触る行と anchor・既存の試験: (1) eew.ts の変更は 3 つだけ。(a) :34 の行の末尾に import type { EewReportFacts } from \"../../../contracts/p3-eew-facts.types\"; を足す（:33 と同じ 1 行に 2 つの import の形）。(b) :726 の行の中身を書き換え、subjects の 1 件の facts に report を足す。(c) 材料を読む helper（EewReportFacts を返す function 宣言、export しない）を :780 と :781 の間に足す。ほかの行は中身も変えず、行を足すのは (c) だけ（:781 の export の行が下へずれる）。(2) 他の契約・spec が eew.ts を行で引く参照は full path で 75 件・短い名前で 62 件（grep -rnoE '(^|[^a-zA-Z/-])eew\\.ts:[0-9]+'、本契約を除く）、最大の行は :745。:726 より下を引く参照が 3 件ある（p3-eew-gate-evict.json:210→:745・:246→:728、p3-currency-coverage.json:472→:743）ので、:726 は 1 行のまま中身を書き換え、行を足さない、«anchor» の照合でも :34・:726・:781 の行を引く参照は 0 なので、付け直しが要る anchor は 0。(3) 試験は eew-unit.test.ts の最後の行の後にだけ足す（その file を行で引く参照は full path で 6 件・短い名前で 11 件、最大は :1604。付け直しは 0）。(4) 既存の試験の期待は変わらない: outcome の facts を比べる所は toMatchObject（:173・:652・:1197）か facts.prediction だけ（:588）で、:651 の toEqual は state.current[0]（EewCurrent は変えない）。測定の証拠 aux-ac15.json が固定するのは EewCurrent の key の集合で、outcome の形は ambiguous の行（facts の中は見ない）。(5) 契約の commit 単体では新しい型の file を足すだけで、既存の src・test の型検査を変えない。",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:33 «7ff03520309bc759»",
-          "reconstruction/src/domains/eew/eew.ts:34 «d6f3d6cd4e5853c6»",
-          "reconstruction/src/domains/eew/eew.ts:726 «84c24ffe39cdf683»",
-          "reconstruction/src/domains/eew/eew.ts:836 «3351a41cc8d96d26»",
-          "reconstruction/contracts/p3-eew-gate-evict.json:210 «16d4742d2543b1fe»",
-          "reconstruction/contracts/p3-eew-gate-evict.json:246 «6d434cf3c3a77271»",
-          "reconstruction/contracts/p3-currency-coverage.json:472 «b1df98d4af8f3db4»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:173 «f77b478ad2b5628c»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:588 «5d211631269d38fe»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:651 «e8fdd6913a2e4136»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:652 «8f7f1a71f2be56b4»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:1197 «3bfbffe2edaf0b4a»",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p3-eew-gate-evict.json",
+          "reconstruction/contracts/p3-currency-coverage.json",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
           "reconstruction/test/eew-e01/evidence/windows/p3-c4-formal-20261007/results/aux-ac15.json"
         ]
       },
@@ -269,20 +231,19 @@
         "id": "P3-EWF-AC04",
         "requirement": "計算量と大きさ（P3-EWF-RES-01・RES-02）: helper は Head/Headline、Body/Earthquake の子、Body/Intensity/Forecast の子を first・elements で読み、Forecast/Pref/Area を線形 1 回だけ回す。JSON.stringify・classifyMaterial（leafValues）の呼び直し・material.xml 全体の再帰の走査をしない。呼ぶのは採った報の return（:726）だけ。report の大きさに上限を足さない（採った報の XML の文字の部分集合で、展開後 10 MiB 以下、decode-material.ts:25）。state に残らないので保存の上限と世代の計量は変わらず、owner の worker から 1 回の postMessage で運ばれる（owner-worker.ts:15）。【P3-FINAL-REVIEW-FIX-001 の注記（R12）: 「呼ぶのは採った報の return（:726）だけ」は、P3-VAT-AC01 (4) で eew.ts:466 の行（EewCurrent の reportAreas）にも呼び出しが足されたので 2 か所と読む。どちらも採った報の 1 回の reduce の中で、計算量の読みは変わらない】",
         "evidenceRefs": [
-          "reconstruction/src/decode-material/decode-material.ts:25 «70f619fc62775eb6»",
-          "reconstruction/src/runtime/owner-worker.ts:15 «d3185b4345e2c2fa»",
-          "reconstruction/src/domains/eew/eew.ts:726 «84c24ffe39cdf683»"
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/runtime/owner-worker.ts",
+          "reconstruction/src/domains/eew/eew.ts"
         ]
       },
       {
         "id": "P3-EWF-AC05",
         "requirement": "dmdata の規約: report は EEW の内容で、dmdata の利用規約 15 項により personal 限定（14 項の非 EEW の二次利用とは別）。本契約は受信の記憶（1 step の outcome）に持つだけで、file・標準出力・SSE・診断・通知・保存のどれにも出さない（AC02 (3)）。外へ書くのは C19 のログの書き手で、既定 off の opt-in（dmdata.md:33）と置き場は C19 が条文にする。置き場は spec §10.2 の新旧の配置分離に沿い、旧築の logDir（process.cwd()/eew-logs、eew-logger.ts:22）と分ける（C19 への申し送り）。試験は気象庁の公開サンプル（37_01_01・37_01_03）と自作（77_01_30・77_02_01）の fixture だけを使い、dmdata から受けた原文を repo に足さない。",
         "evidenceRefs": [
-          "docs/specs/dmdata.md:33 «c7256d6be0d63cc4»",
-          "docs/specs/reconstruction-p0-contracts.md:2125 «4e1c4e98a8e3f94e»",
-          "src/engine/eew/eew-logger.ts:22 «91d4fda9dcaffb04»",
-          "reconstruction/contracts/p3-replay-cli.json:127 «d18640b02d1f211d»",
-          "docs/specs/reconstruction-p0-contracts.md:255 «750e39d1a1865a88»"
+          "docs/specs/dmdata.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/eew/eew-logger.ts",
+          "reconstruction/contracts/p3-replay-cli.json"
         ]
       }
     ],

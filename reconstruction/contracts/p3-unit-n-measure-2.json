@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "f549505b92bc7371bbe242ced013bd203ffe0d17",
-    "sha256": "754e0932ca5f9edbc057b5ae143dfcd49048deffcc75908a975fe7fc5e6e9da4",
+    "sha256": "2f6c019f695aa5c2bafc13d0ccc08620d478d5955abcff71e497a32f031b9616",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-NM2-D-DELAY",
@@ -149,29 +147,20 @@
         "id": "P3-NM2-AC01",
         "requirement": "続報を採用の経路に乗せる（Q-NM2-SOURCE）: (1) nankai-host.test.ts の中で、報の時刻を替える所は Control/DateTime（電文の最初の DateTime）も同じ時刻（UTC の Z 表記）へ進める。当てる所: bounded（setup の現況 6 件と VYSE51 160 件、区間 (4) の一括の期限回収）、区間 (1)・(2)・(3) の VYSE60 の続報、区間 (3) の VXSE53 の later（17 時台の報の時刻に合わせて Control/DateTime を 08 時台の Z へ） (2) 形は host 試験の中の 1 つの小さな関数（retime の後に Control/DateTime を置き換える）で、nankai-fixture.ts は変えない (3) 変えないもの: 各区間の窓・overlapped の判定・required・row の列、deliveryDelayMs（P3-NM2-D-DELAY=A の場合）。足す理由: 無いと続報が held になり、区間 (1) は却下の経路を測り、区間 (2)(3) の権は配送の完了からしか出ず、約 60.7 s で区間 (3) が止まる",
         "evidenceRefs": [
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:213 «71b77c43f97df0f6»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:246 «b65fb3b9b06a86ba»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:258 «365bd49fcd548e40»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:286 «e95616d7c140178f»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:308 «708fb7852dfdaa76»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:316 «8db3067d78ea81e2»",
-          "reconstruction/test/nankai-unit/nankai-fixture.ts:61 «077f97e8058f2465»",
-          "reconstruction/src/contracts-revision/version.ts:6 «dc9a3530fe5d43c2»",
-          "reconstruction/src/contracts-revision/version.ts:7 «b4114cd2e4a71493»",
-          "reconstruction/src/contracts-revision/version.ts:102 «286ade55e599c93b»",
-          "reconstruction/src/runtime/owner-runtime.ts:507 «63adcad8d045ce86»",
-          "reconstruction/src/runtime/owner-runtime.ts:509 «7820be847bd9d157»"
+          "reconstruction/test/nankai-unit/nankai-host.test.ts",
+          "reconstruction/test/nankai-unit/nankai-fixture.ts",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/src/runtime/owner-runtime.ts"
         ]
       },
       {
         "id": "P3-NM2-AC02",
         "requirement": "Mac の報告: FLEQ_C8_AC11=1 で nankai-host.test.ts を 5 回走らせ（区間 (1)〜(4) とも）、各回の rc と、区間ごとの overlappedCount/tried と主な列の max・median を出す。区間 (1) maxVyse60 は workBusyMs・decodeMs・reduceMs（採用の経路の値になったこと。host の generationRaised で、区間 (1) の続報が U-N の世代を上げたこと、区間 (3) の later の VXSE53 が U-Q の世代を上げたことを 1 回確かめる。later は固定の文字列の置き換えなので、ずれると採られないまま通る）、区間 (2) maxNankaiEncode は P3-UNIT-N-MEASURE-001 の AC03 の列（waitBehindEncodeMs・encodeMs・busyMs・encodeBytes と P3-NM-WAIT）で、前の値（Q-NM-IMPL）から変わったかを並べる、区間 (3) は止まらず通ることと grantGapMs・quakeEncodeMs・nankaiEncodeMs・injectToT2、区間 (4) は deadlineMs と injectToT2。どの値も約 40 ms を越えたら配送の前に作者へ報告する",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-unit-n-measure.json:65 «9c85c09a2cb3fc47»",
-          "reconstruction/contracts/p3-unit-n-measure.json:290 «d7ddc110d09b0b44»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:247 «978f53234c76af45»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:39 «25e9f619037a5045»",
-          "reconstruction/src/runtime/composition-root.ts:1147 «d8901fa45e61695f»"
+          "reconstruction/contracts/p3-unit-n-measure.json",
+          "reconstruction/test/nankai-unit/nankai-host.test.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       }
     ],

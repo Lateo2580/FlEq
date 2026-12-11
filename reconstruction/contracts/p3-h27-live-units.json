@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "6b2fb21d6a5ae06de4e24ff038a26b3146227ff0",
-    "sha256": "c058de216163c95ef2d8decfb4ed069aa50055fa48854759ad41440ef2aeeee2",
+    "sha256": "1685948492989eff0ee2ac8bb5c01073214b395eb2abf7ff787a7857772b36a4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-H27L-D-BASIS",
@@ -258,65 +256,53 @@
         "id": "P3-H27L-AC01",
         "requirement": "H27 の比べの基準（P3-H27L-D-BASIS=A・P3-H27L-D-EVICT=A）: U-R・U-N・U-V・U-T・U-L の採用の step で、候補の記録ごとに採用の直前の live（at.live）の同じ subject の記録と段を比べ、上がったものだけを今どおり選ぶ（段の読み・通知済みの版〔K8 の印〕の除外・unit に 1 件〔U-L は operation ごと〕・payload・channel は変えない）。open は、live に subject の記録が無いときだけ比べに使う（(4)、U-N を除く）。場面ごとの基準: (1) 候補の間に live が動かない: sameBase が通り、live の state は open と同じ欄を持つので結果は今と同じ (2) live が動いた（受信・期限・取消のどれか）: owner-host が候補の本文を最新の live に当て直してから採用し、当て直した候補と live を比べる。live の同じ subject の記録より上がる区域・河川・段が無い報は作らない（live で知らせた〔配った・配る途中の pending・容量で落とした のどれでも〕引上げと同じ段の報は、本文が新しくても古くても作らない。U-T は区域ごと、U-R は河川ごとに比べるので、新しい区域・河川を足した報は上がる） (3) live が open より下げた（引下げ・取消・期限）後に、それより新しい引上げの本文を拾ったら、下げた live と比べて 1 組作る (4) live の記録が見えない（取消・期限・終わり）なら、候補の引上げは全部上がった扱い。live に記録が無い（容量の退去・回収で消えた）なら、U-R・U-V・U-T・U-L は open の記録と比べ（P3-H27L-D-EVICT=A、今の振る舞いと同じ）、open にも無ければ全部上がった扱い。U-N は at.live だけ（現況が退去しない） (5) U-T では live で受けなかった同じ区分の続報は鳴らない（Q-H27L-UT-NORMAL）",
         "evidenceRefs": [
-          "reconstruction/src/units/flood/flood-unit.ts:764 «05ac5759da19cdfb»",
-          "reconstruction/src/units/flood/flood-unit.ts:776 «6cf323096092df2e»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:870 «6f22170636ec858d»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:887 «95d178cb4e5bfd22»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1676 «05ac5759da19cdfb»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1712 «ec198804e4a53827»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:967 «1491cc784333a9f1»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:969 «41ee49a509295b45»",
-          "reconstruction/src/runtime/owner-runtime.ts:663 «01831e52d61d5093»",
-          "reconstruction/src/runtime/owner-runtime.ts:729 «61454ecf7d8dcfd5»",
-          "reconstruction/src/runtime/owner-host.ts:225 «0f6799d1ae7251dd»",
-          "reconstruction/src/runtime/owner-host.ts:229 «ca17981f3cedd7ac»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:646 «9e07a9a2c73978ca»",
-          "reconstruction/contracts/p3-recovery.json:37 «068c7a8178ee75e7»"
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/contracts/p3-recovery.json"
         ]
       },
       {
         "id": "P3-H27L-AC02",
         "requirement": "二重鳴りを直す（調べの赤）: 低い段の報 a を live で受けた後に取り直しが開き、一覧が引上げの報 c（T0−1 分）を返す。本文を取る間に live で c と同じ段の報 b（T0−2 分、live の引上げの音）を受ける。直した後は採用で recovered の intent を作らず、採用の直前の intents（b の pending）がそのまま残る。列: (a) live で c を受けない（4 unit） (b) live で c も受ける（U-N・U-V・U-R。U-T は live の c が normal の updated を作り K8 の印で今も止まる）。今は (a)(b) とも recovered の 1 組が b の pending を同じ subject・channel の置換で替える（U-N は critical→info、U-V・U-R は warning→info、U-T は warning→recovered の warning。Q-H27L-DRAFT-FACTS (3)）。場面の段: U-T は津波注意報（62）→津波警報（51）、U-N は巨大地震注意（74_01_05）→巨大地震警戒（74_01_04）、U-V は浅間山のレベル 2→3（45_01_01 の Code 13 を 12 に替えた写し→原文）、U-R は code 30→40（16_02_01）",
         "evidenceRefs": [
-          "reconstruction/src/units/flood/flood-unit.ts:780 «584018822cb19dfb»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:891 «7e351bfde7218759»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1716 «0857a99b1392ab48»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:974 «d956c8b989dc356a»",
-          "reconstruction/src/runtime/owner-host.ts:229 «ca17981f3cedd7ac»"
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/runtime/owner-host.ts"
         ]
       },
       {
         "id": "P3-H27L-AC03",
         "requirement": "取り直しで初めて見た引上げは鳴る（基準を替えても鳴らなくならない）: 低い段の報 a を live で受けた後に取り直しが開き、一覧が引上げの報 c を返す。列: (a) 候補の間に live が動かない (b) 候補の間に live で a と同じ低い段の報 d（T0−2 分）を受ける。どちらも採用で recovered の intent が desktop と sound に 1 件ずつ（U-T は warning〔P3-REC-D-RAISE-SOUND の津波警報〕、U-N・U-V・U-R は info）。今のコードでも同じ（既存の P3-REC-T15〔U-T〕・P3-REC-T18〔U-N〕は (a) の形）",
         "evidenceRefs": [
-          "reconstruction/test/recovery/recovery-adopt.test.ts:126 «d9f0bbab4cc2a70e»",
-          "reconstruction/test/recovery/recovery-adopt.test.ts:829 «2eba89d84d07be9f»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1704 «5f780bfafb9e5852»"
+          "reconstruction/test/recovery/recovery-adopt.test.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts"
         ]
       },
       {
         "id": "P3-H27L-AC04",
         "requirement": "逆向き（AC01 の (3)、P3-H27L-D-BASIS の A と B・C が分かれる列）: 引上げの段の報 a（T0−4 分）を live で受けた後に取り直しが開き、一覧が同じ段の新しい報 c（T0−1 分）を返す。本文を取る間に live で低い段の報 d（T0−2 分、a より新しく c より古い）を受ける。採用で live=d と c を比べ、recovered の intent を desktop と sound に 1 件ずつ作る（U-T は warning、ほかは info）。今は open=a と比べて作らず、live の d の pending も候補の当て直しで外れるので、採用の後の intents が 0 件（何も鳴らない）",
         "evidenceRefs": [
-          "reconstruction/src/runtime/owner-host.ts:225 «0f6799d1ae7251dd»",
-          "reconstruction/src/runtime/owner-host.ts:229 «ca17981f3cedd7ac»",
-          "reconstruction/test/recovery/recovery-adopt.test.ts:197 «bbc38a02e13276ca»"
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/test/recovery/recovery-adopt.test.ts"
         ]
       },
       {
         "id": "P3-H27L-AC05",
         "requirement": "守り（P3-H27L-D-EVICT=A、起草レビュー r0 の P2）: U-R・U-V・U-T・U-L（P3-H27L-D-UL-GUARD=A）で、取り直しの間に live で記録が消えた subject の採用は鳴らさない（open の比べの今と同じ）。場面（U-L、今の main で鳴る）: normal の有効な記録 128 件で満杯、稚内の L5（通知済み）。open に稚内がある。取り直しの本文は稚内の L5。本文を待つ間に live で稚内の取消（取消版の記録）→ 別の官署の報（稚内の取消版が退去）。当て直しで稚内が active に戻るが、採用で recovered の intent を作らない。今の main（P3-UNIT-L-002 の at.live だけ）は info を desktop・sound に 1 件ずつ作る（Q-H27L-EVICT の (8)）。U-R でも同じ形を写しで確かめた（512 件、Q-H27L-EVICT の (1)）。A が active で戻ること自体は outOfScope",
         "evidenceRefs": [
-          "reconstruction/src/units/flood/flood-unit.ts:127 «4f6b9b5c694528bf»",
-          "reconstruction/src/units/flood/flood-unit.ts:379 «51fc5ee0c300a65d»",
-          "reconstruction/src/units/flood/flood-unit.ts:776 «6cf323096092df2e»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:179 «dce1f66a9d48f994»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:248 «27ee60c18155c859»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:969 «41ee49a509295b45»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:31 «de10a06bd1556940»",
-          "reconstruction/src/runtime/owner-host.ts:229 «ca17981f3cedd7ac»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:671 «e72e89f20cb2a2eb»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:672 «6cf323096092df2e»"
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts"
         ]
       }
     ],

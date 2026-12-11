@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "49e5e86c729645cf89270ceaca00ec8bc63a321021bbf234d825271d7d95e310",
+    "sha256": "701a6426a9d1bd1051e0acc4bb3a547146cbe4218df01059a5410a4aee61e5ea",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-UBV-D-CANCEL",
@@ -197,30 +195,17 @@
         "id": "P4-UBV-AC01",
         "requirement": "対応報の取消（P4-UBV-D-CANCEL=B）: VPBS50 の取消を採った受理（:482 の分岐）で、取消の報と結ぶ aliased の VPOA50 ごとに、取消を当てる前の values の中に、取消の報自身の subject（:393 の subject）と、線状降水帯の報の取消で移す元の親番の subject（:462 の from、C2）を除いて、その VPOA50 と結ぶ見えている active の VPBS50（K＋VPOA50 の EventID の全体、または VPOA50 の EventID の全体と一致する報。reportAt の :179 で EventID の全体を比べる）が 1 つでも残っていれば、VPOA50 は aliased のままにする（記録・表示の変化・通知を変えない）。残っていなければ今どおり無音の released にする（:487〜:489 の retainUntil の付け替えと、過ぎていたときの lapsed の形は変えない）。最後の 1 つの取消で出すことを保証するのは、取消の報の EventID から aliasOf（:185〜:186）で aliased の VPOA50 に届く場合に限る。最後の線状の報 J_a（EventID JPTK202608221709_202608221709、親番 normal/VPBS50/JPTK202608221709）を枝番の無い EventID J（JPTK202608221709）の取消で取り消すと、J_a のカードは消えるが、aliasOf(J) は VPOA50 の subject（EventID の全体）に届かず、VPOA50 は aliased のまま 0 枚になる。作者承認の残存 p4-ub-snow-branch-002.json:510 の (2)②（2026-12-03 12:55。K 付きの形で写しを走らせた値）と同じ族で、本契約では直さない（J の形は統合担当が読んだ値で、走らせていない。ヘルツ r2 総合レビューの P2、残存 (2)）。取消の報自身の通知は今どおり（H19、:501）。場面（カードの表 :28〜:34 と実走の表 :71〜:82 の B の列。17:09:01 KJ_a〔EventID KJPTK202608221709_202608221709、記録雨〕→ 17:09:02 VPOA50〔EventID JPTK202608221709_202608221709、aliased〕→ 17:09:03 J_a〔KJ_a の EventID を JPTK202608221709_202608221709 に替えた報〕の後）: ① 17:29 KJ_a の取消で J_a の 1 枚、取消の desktop・sound の 2 件 ② 17:29 J_a の取消で KJ_a の 1 枚、取消の 2 件 列 12（線状降水帯の形、17:29 J_a の取消）も ② と同じ 1 枚 残りの 1 つの取消（17:32）で VPOA50 の 1 枚、通知は取消の 2 件だけ（VPOA50 は鳴らない）。③'（記録の無い報の取消、r0 の契約適合のレビューの P2）: 17:09:01 J_a（記録雨）→ 17:09:02 VPOA50（J_a と結び aliased）→ 17:20 KJ_a の取消（KJ_a の記録は無い。全体に取消の記憶ができ、:501 で existing が無いので通知 0）の後も、J_a が見えているので VPOA50 は aliased のまま、J_a の 1 枚・通知 0（写しで走らせた値: 2026-12-08 の probe の C3'。今の main は 17:20 に VPOA50 が released で 2 枚、通知はどちらの形も 0。T05）。無いと: ① 同じ雨のカードが 2 枚残り、17:30 の VPOA50 の訂正で updated の desktop・sound が鳴る ② 17:29 に出た VPOA50 が 17:30 の訂正で鳴らずに消える（カード :40） ③' 今の main は :485〜:489 で aliasOf が K を除いた ID の VPOA50 を引き、:486 の条件だけで無音の released にするので、17:20 に VPOA50 が鳴らずに出て J_a と 2 枚",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:485 «125e2443a2e333b6»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:393 «484352efed7a2178»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:465 «dd67b8c690520908»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:179 «ad1b4595ee0ac180»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:490 «27aee939b553d4dc»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:492 «1320300bdc07ca6c»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:511 «d3cc0724f88442a5»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:58 «591e3b941beaca1b»",
-          "reconstruction/contracts/p3-briefing-unit.json:113 «62ef2d2a24d12b5f»",
-          "reconstruction/contracts/p3-briefing-unit.json:116 «066db27dcfbdece1»",
-          "docs/specs/reconstruction-p0-contracts.md:3046 «d827c421cada4e9c»"
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/contracts/p3-briefing-unit.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P4-UBV-AC02",
         "requirement": "VPOA50 を受けたときの結び付き（nextOf の :276〜:277）: counterpartOf（:183〜:184）は、K＋EventID の VPBS50 と EventID の全体が一致する VPBS50 のうち、見えている（:58 の visible）active の記録を返し、どちらも無ければ null を返す。今は K 付きの記録があれば状態によらずそれを返すので、K 付きの記録が取消の記憶（cancelled）で K 無しの報が見えていても held になる。本契約の後は aliased になる（:277 の条件と :278〜:279 の released・held の規則は変えない）。場面: ① の 17:30 VPOA50 の訂正（Control 08:30Z）は aliased のまま revisionOnly、カード 1 枚・通知 0（カードの実走の表 :80） ③ 17:09:01 J_a → 17:20 KJ_a の取消（KJ_a の記録は無い、記録の無い取消で全体に取消の記憶）→ 17:21 VPOA50 は aliased で、17:22:30 の期限処理でも J_a の 1 枚・通知 0（実走の表 :76〜:78）。無いと: ③ 17:21 に held（holdUntil は受理＋60 秒、:35）になり、期限処理で released と activated の desktop・sound（:593・:598）で 2 枚になる。① で AC01 だけを直すと、17:30 の訂正が held になり 60 秒後に鳴って出る（p4-ub-snow-branch-002.json の Q-UBS2-R2-REVIEW (1) の (a) と同じ穴）",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:276 «e8d856b25ec8b585»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:277 «2a1593363fbdf910»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:58 «591e3b941beaca1b»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:35 «bd685834780fe4ac»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:608 «c0411496ab2032eb»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:613 «da0ed3f167a5cdf9»",
-          "reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92»",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/contracts/p3-briefing-unit.json",
           "reconstruction/contracts/p4-ub-snow-branch-002.json"
         ]
       },
@@ -228,8 +213,7 @@
         "id": "P4-UBV-AC03",
         "requirement": "VPOA50 の候補 2 つ（P4-UBV-D-ALIASES=A、統合担当の決め）: aliasOf を K を除いた ID と EventID の全体の VPOA50 の最大 2 つを返す形にし、対応報が active になったとき（:476〜:480）は見つかった各 VPOA50 の held か見えている released を aliased にし（:478 の字のまま。T04 の後段）、対応報の取消（:485〜:490）では見つかった各 aliased の VPOA50 に AC01 の判定を当てる。場面（p4-ub-snow-branch-002.json の残存 (10)、ヘルツ thread 01a23a11 の P2）: EventID が KJPTK202608221709_202608221709 の VPOA50 が aliased で、K を除いた ID の VPOA50（JPTK202608221709_202608221709）が cancelled のとき、線状降水帯の K1（KJPTK…）の取消で KJPTK の VPOA50 が released になり、カードは VPOA50 の 1 枚（今は KJPTK の VPOA50 が aliased のまま、カード 0 枚。今の値は発注前点検で走らせた値、Q-UBV-ALIASES）。A の形の値は r0 の契約適合のレビューの子の報告で、統合担当は走らせていない（実装の T04 で確かめる）",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:481 «302ebec755e0209b»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:485 «125e2443a2e333b6»",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
           "reconstruction/contracts/p4-ub-snow-branch-002.json"
         ]
       },
@@ -237,27 +221,18 @@
         "id": "P4-UBV-AC04",
         "requirement": "変えないもの: (1) VPOA50 と結びうる VPBS50 の記録（記憶を含む）が 1 つで、取消がその記録に当たる場面と、その記録が 1 つの場面で VPOA50 を受けたときの移り方（今の試験 briefing-unit.test.ts:283〜:286・:684〜:686、snow-branch.test.ts:223 の P4-UBS2-T04 がそのまま通る。Q-UBV-GUARDS）。記録の無い報の取消は、結びうる記録が 1 つでも変わる（AC01 の ③'）。逆引きで VPOA50 が 2 候補（K を除いた ID の VPOA50 と EventID の全体の VPOA50）になる場面は、結びうる記録が 1 つで取消がその記録に当たっても AC03 のとおり変わる（T04 の 17:29 で KJPTK の VPOA50 が aliased から released、P4-UBV-D-ALIASES=A） (2) 保存の形と版（p3-briefing-unit-v8、欄は変えない）、通知 ID の形、取消の通知の判定（:501） (3) 対応報が退去で消えた後の aliased（P3-C12-EVICT-AFTER の (c)、p3-briefing-unit.json:403「続報か対応報の取消が来るまでaliasedのまま見えない」）。本契約の後は「最後の」対応報が見えなくなった後にも同じ形になる（表示の期限・置換・別の枝の上書き。Q-UBV-NONCANCEL、残存 (1) の (a)(b)）（2026-12-09 に P4-UB-VPOA50-NONCANCEL-001 で直した）。(d)（同じ :403「aliasedのVPOA50を退去した後は、対応報の取消で記録雨を見える形に戻せない」）: 本契約の後は、片方の取消の後に aliased のまま残る VPOA50 が容量の退去で消え、最後の取消の後も出ない場面に同じ字が当たる。aliased は記憶の段、見えている対応報は生きた記録の段で（evictOne の tier、:207）、VPOA50 が先に退去する。記憶の段の中は ReportDateTime の古い順、同じなら subject の順（:211）。場面の値と期限の処理（tick）の条件は残存 (1) の (c)（Q-UBV-EVICT、別の契約で直す）（2026-12-09 に P4-UB-EVICT-ORDER-001 で直した: 隠れた VPOA50 は見えている対応報の直前まで押し出さない） (4) 計算量（P4-UBV-RES-01）: 足すのは Map の引きだけで、全件の走査・直列化を足さない (5) 運用区分をまたいで結ばない（operationContract） (6) 電文の本質・値・意味を変えない（気象庁の留意事項 §3）。記録に入れる字は受けた報の値のまま",
         "evidenceRefs": [
-          "reconstruction/test/briefing-unit/briefing-unit.test.ts:283 «92bfbe8e85c645e1»",
-          "reconstruction/test/briefing-unit/briefing-unit.test.ts:686 «0ef00356d856f7df»",
-          "reconstruction/test/briefing-unit/snow-branch.test.ts:223 «6fcbcccc27c0487d»",
-          "reconstruction/contracts/p3-briefing-unit.json:403 «b92da2a6bc032957»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:511 «d3cc0724f88442a5»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:207 «f6aad026427007fa»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:211 «92cf335cc8047581»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:33 «e03057af8e6a011b»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:939 «973323028dc564f5»",
-          "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:396 «56db9fe246bd42d2»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:453 «e70b7eed491fb364»"
+          "reconstruction/test/briefing-unit/briefing-unit.test.ts",
+          "reconstruction/test/briefing-unit/snow-branch.test.ts",
+          "reconstruction/contracts/p3-briefing-unit.json:401 «b92da2a6bc032957»",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts"
         ]
       },
       {
         "id": "P4-UBV-AC05",
         "requirement": "行の決まり: (1) briefing-unit.ts は行を足し引きしない。変えてよいのは allowedPaths の行の中だけ（D-ALIASES=A: :183〜:186・:476〜:477・:485〜:486、B: :183〜:184・:486。どちらでも :483〜:484 のコメント）。コメントは「なぜ」と ID（P4-UBV-D-CANCEL=B、P4-UBV-D-ALIASES）だけを書く（AGENTS.md）。snow-branch.test.ts は末尾に describe を 1 つ足すだけ (2) 他の契約の «» が引く行は変えない: :277（p3-terminal-layout10・p3-weather-notice）、:478（p3-rain-recovery-cancel・p3-terminal-layout10）、:489（p3-expiry-form の 2 本・p4-ub-snow-branch-002）。:478 と :487〜:490 は、ループの変数を alias のまま使えば字が変わらない (3) 本契約の «» は実装が変える行（:183〜:186・:476〜:477・:483〜:486）を引かない (4) 実装の後に割れる他の契約の «» は 3 本（Q-UBV-CARD-CHECK (2)）: p3-rain-recovery-cancel.json:265 と p4-ub-snow-branch-002.json:333 の briefing-unit.ts:486、p4-ub-snow-branch-002.json:338 の briefing-unit.ts:183。check-contract の FAIL はこの 2 つの契約だけの見込みで、ほかの FAIL は列挙して報告する。行を足し引きしないので、ほかの «» はずれない。無いと: 行を足すと :486 より後を引く «»（:489 の 3 本ほか）がずれる",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:277 «2a1593363fbdf910»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:481 «302ebec755e0209b»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:492 «1320300bdc07ca6c»",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
           "reconstruction/contracts/p3-rain-recovery-cancel.json",
           "reconstruction/contracts/p4-ub-snow-branch-002.json"
         ]
@@ -268,8 +243,8 @@
         "evidenceRefs": [
           "reconstruction/contracts/p4-ub-snow-branch-002.json",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
-          "reconstruction/contracts/p3-expiry-form.json:589 «850d624bd632da01»",
-          "reconstruction/contracts/p3-briefing-unit.json:103 «964635124a1ebb92»",
+          "reconstruction/contracts/p3-expiry-form.json",
+          "reconstruction/contracts/p3-briefing-unit.json",
           "reconstruction/contracts/p3-rain-recovery-cancel.json"
         ]
       },

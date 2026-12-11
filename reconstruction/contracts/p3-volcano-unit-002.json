@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "a90a284e632b82a1cc92f7bc92f026aaccdb6e07",
-    "sha256": "14d208bdd093ed68b5591e56a6484c0b689579a9c7c7fe1e0690fcaf42ba2913",
+    "sha256": "7e4d51c832d57b8611e174d71a7bddcee29e5bc433077fccb6773f050674f70c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-UV2-D-WITHDRAW",
@@ -229,35 +227,27 @@
         "id": "P3-UV2-AC01",
         "requirement": "pending の撤回（P3-UV2-D-WITHDRAW=A）: (1) VFVO51 の火山 entry の採用が、採用の前に active だった警報を active でない記録にするとき、到着の時点で期限を過ぎていなくても、その警報の subject の pending を全部（両 channel・両 family）撤回する（取消と同じ置換、P3-C9-REPLACEMENT=A）。期限を過ぎた採用の撤回（P3-FINAL-AC04）は今のまま (2) 場面: 2020-05-22 13:55:30、13:03 発表の VFVO50（浅間山 306、Lv3 引上げ）を受け、warning「噴火警報（火口周辺）」が desktop（寿命 180 秒）と sound（60 秒）に pending。13:56:00 に VFVO51 の 306 の entry が Lv1 引下げで届く。今は警報が ended になっても warning 2 本が残り、配送されると引下げの後に Lv3 の警報の音と通知が出る。直した後は warning 2 本が外れ、残るのは VFVO51 の解説の info 2 本だけ (3) VFVO51 の解説の通知、entry の採否（P3-C9-VFVO51-ATOMIC）、記録の値は変えない",
         "evidenceRefs": [
-          "reconstruction/src/units/volcano/volcano-unit.ts:987 «15ba9cf67c2cb520»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1043 «379e066bb9e1e4c3»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1051 «38c954d51a5d4fdd»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1054 «3fd120ece2699029»",
-          "reconstruction/contracts/p3-volcano-unit.json:149 «99d740e631cc2a3b»",
-          "reconstruction/contracts/p3-final-adoption.json:303 «82a8e70383a8667a»"
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/contracts/p3-volcano-unit.json",
+          "reconstruction/contracts/p3-final-adoption.json"
         ]
       },
       {
         "id": "P3-UV2-AC02",
         "requirement": "陸の部分だけの取消（P3-UV2-D-LAND-CANCEL=B）: (1) VFVO50・VFVO51 の報（VFVO51 は火山 entry、VFVO50 の取消を除く）は marineKind を保ち、VFSV の報は取消でなければ marineKind をその報の区分にし、VFSV の取消で null にする（landKind の鏡、P3-C9-MARINE=A） (2) VFVO50 の取消（火山コードの無い取消を landEventId で結び付けたものを含む）は、marineSource があり、採用の前の記録が active で、marineKind が null でなく activeKind なら、警報を active のまま残し、kind を marineKind・level をその区分の段にする。残す事実と消す事実は P3-UV2-D-LAND-FACTS=A。source・landEventId は取消の版と EventID に進み、landKind は null。海上の印（marineUnconfirmed・marineNotice・marineUnreadable）は保ち、陸の未確認の印は取消の版で置き換え、陸の unreadable の印は消す事実に合わせて外す（警報全体の取消ではないので海上の側の印を外さない）。記録に source が無い（VFSV だけの）場面: 2017-01-03 12:00 に 46_01_01（桜島 506、周辺海域警戒）だけを受けた記録へ、12:10 に火山コードのある VFVO50 の取消が届くと、陸の部分は無いが海上が支えるので active・周辺海域警戒のまま残り、source・landEventId が取消の版と EventID に進む（今は cancelled）。取消の通知は今どおり出る (3) 海上が支えないときは今どおり警報全体を cancelled（P3-UV2-D-UNSUPPORTED=A） (4) pending: その subject の陸（VFVO50・VFVO51）の pending だけを撤回し、取消の intent が置き換えるのも陸の pending だけ。VFSV の pending は残る（P3-UV2-D-WITHDRAW-SIDE=A、2026-11-09 の作者の裁定）。取消の通知の文面と level は今のまま (5) 場面（P3-AUTH-T03 の三報）: 2026-01-01 10:00:00 の VFVO50（land A、浅間山 Lv3）で warning 2 本、10:00:01 の VFSV50（marine B、周辺海域警戒 36、海上警報 5200）の warning「噴火警報｜浅間山 / 周辺海域警戒」2 本が同じ subject・channel の陸の 2 本を置き換え、pending は海上の 2 本だけ。10:00:02 に EventID A の火山コードの無い VFVO50 の取消。今は警報が cancelled で画面から消え、pending は海上の 2 本も外れて「[取消] 噴火警報（火口周辺）（浅間山 10:00 発表）」の 2 本だけになる。直した後は警報が active・kind 周辺海域警戒（36）・marineAreas 5200 で画面に残り（見出しと対象市町村は消える）、pending は VFSV の warning 2 本と取消の 2 本（D-WITHDRAW-SIDE=A） (6) その後に EventID B の火山コードの無い VFSV の取消が来ると、今の海上の部分だけの取消の分岐で ended になる（陸の区分が null なので支えない） (7) 取消の後に復元を挟んでも同じ（marineKind は保存され、復元で戻る）",
         "evidenceRefs": [
-          "reconstruction/src/units/volcano/volcano-unit.ts:371 «10f908b8191cbb83»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:374 «7dad4b406a595387»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:375 «dc341d2e69ab640f»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:753 «fa298f72575b1598»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:757 «a5d9d0a2fce8b0d3»",
-          "reconstruction/contracts/p3-authority-evidence.json:36 «55d0572fd1a81d3c»",
-          "reconstruction/contracts/p3-authority-evidence.json:38 «41729f6066497cd1»",
-          "reconstruction/contracts/p3-volcano-unit.json:86 «e1091dd290294fea»"
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/contracts/p3-authority-evidence.json",
+          "reconstruction/contracts/p3-volcano-unit.json"
         ]
       },
       {
         "id": "P3-UV2-AC03",
         "requirement": "保存と codec: (1) VolcanoAlert に marineKind（VolcanoKind | null）を足し、schemaVersion を p3-volcano-unit-v8 に上げ、旧い版の一覧に足さない（P3-MIG-AC01・AC02）。v7 の slot は unknownSchema になり、その run では U-V を保存しない（消すのは配送の手順、artifactRequirements） (2) decode は marineKind を landKind と同じ値域で確かめ、marineSource が null なのに marineKind が非 null の記録、上限を超える code・name・condition を invalid にする。確かめた値を項目ごとに組み立てる（as で言い換えない） (3) 復旧不足の解決で ended にする記録も marineKind を保つ（landKind・identity と同じ、P3-AUTH-AC03 (5)） (4) 容量は P3-UV2-RES-01",
         "evidenceRefs": [
-          "reconstruction/src/units/volcano/volcano-unit.ts:1482 «099cbda0f875cc38»",
-          "reconstruction/contracts/p3-volcano-unit.types.ts:76 «0939fb8dbfe1e419»",
-          "reconstruction/contracts/p3-volcano-unit.json:338 «05090e9b0d48c6bf»"
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/contracts/p3-volcano-unit.types.ts",
+          "reconstruction/contracts/p3-volcano-unit.json:336 «05090e9b0d48c6bf»"
         ]
       }
     ],

@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "7bf652f1953809c5c9b0913828fb0c5a31cce2f7",
-    "sha256": "04643050877564051bf2e73057e68f1e5e3b59fedf79d04517bbcfdc4ac9e387",
+    "sha256": "08a21e55947f148e520e470d0693a229976b0dfa42a351278199c1e1252e9a33",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-UAK-D-PLACE",
@@ -250,78 +248,67 @@
         "id": "P4-UAK-AC01",
         "requirement": "区域ごとの種別の値（P4-UAK-D-PLACE・D-LAYER）。(1) reconstruction/contracts/p4-uw-area-kind.types.ts の WeatherCurrentAreaKinds を、府県の勝った行のうち active の行（activeCell と同じ述語: 復元して未確認・Code 無し・Code 00・解除・なしを除く）から作る。各要素は [層, 区域 Code, kinds] で、kinds はその区域の active の Kind/Code の重複なし・昇順（1 つ以上）。要素の集合と並びは、その公開形の areas と同じ（層の名前の字の昇順〔municipality → municipalityGroup → prefecture → primary → stormSurge〕、同じ層の中は Code の昇順。勝った行の並び〔WARNING_TYPES の番号の順〕とは層の順が違う） (2) 値は公開形（同じ勝った行の列）と 1 対 1 で、公開形の object が使い回されるとき（勝った行の列が前と同じ）は同じ値を使い、公開形が新しくなれば作り直す。持ち方は決めない（公開形と勝った行を持つ Entry に添える形を推す）。府県の公開形は publicArea の中でだけ作られ、areaKinds も同じ所で作るので、府県の公開形があって areaKinds が無いことは起きない。取り出す所に例外や空の代わりの値を足さない。口を 1 つ足すときは公開形と areaKinds の組を返す形にし、非 null 断言（!）で読まない (3) RuntimeDisplaySubject の U-W の行を、current が値なら areaKinds も値、current が null なら areaKinds も null の判別共用体にする（今の Readonly<{…}> に & (Readonly<{ current: WeatherCurrentPublicArea; areaKinds: WeatherCurrentAreaKinds }> | Readonly<{ current: null; areaKinds: null }>) を足す）。片方だけ null の行は型で作れない。p2-shared-runtime.types.ts は :213〜:214 の行の中と import の行だけで、:213（他の契約が引く）の字は変えず :214 の末尾に足す（試作の型検査で通った、表 §7） (4) 保存しない。codec・schemaVersion（v8 のまま）・checkpoint・復元の境界を変えない",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-current/weather-current-public.ts:115 «e5b4058391f6d7ba»",
-          "reconstruction/src/units/weather-current/weather-current-public.ts:125 «008936da62e2a054»",
-          "reconstruction/src/units/weather-current/weather-current-public.ts:118 «d4f7cb4e885c6b5a»",
-          "reconstruction/contracts/p3-uw-canon.types.ts:24 «2210128a84672507»",
-          "reconstruction/contracts/p3-uw-canon.types.ts:26 «7ff5f9da83de37cb»",
-          "reconstruction/contracts/p4-uw-area-kind.types.ts:6 «f1abc26a3e599cb5»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:214 «fd29f6cc8b9db8c5»",
-          "reconstruction/contracts/p2-weather-current-unit.types.ts:37 «94bc445bbab1692e»"
+          "reconstruction/src/units/weather-current/weather-current-public.ts",
+          "reconstruction/contracts/p3-uw-canon.types.ts",
+          "reconstruction/contracts/p4-uw-area-kind.types.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/contracts/p2-weather-current-unit.types.ts"
         ]
       },
       {
         "id": "P4-UAK-AC02",
         "requirement": "新しい経路の語彙（P4-UAK-D-FORM、P4-DV-AC02 の weatherCurrent.area）。(1) 語彙の areas の行は areaKinds だけを回して作る（current.areas を回して引かない。手で組んだ行の current.areas だけを替えた試験〔display-capacity.test.ts:267〜274〕でも投影が落ちない）。一覧 role areas（層ごとに 1 つ、sys は層）の行を [区域 Code, null, \"種別を昇順に半角の空白で区切った字\"]、cols を [\"kinds\"] にする。行の順・集合は今の areas の行と同じ（復元して未確認の行だけの府県は areas が空のまま） (2) phenomena・facts・head・texts・special は変えない。種別の字は phenomena の鍵（Kind/Code）で、名前は phenomena の行が持つ (3) projector は表示差分の current と areaKinds（WeatherCurrentVocabSource）から作り、view と owner の手元からは作らない。current が null の行（監視の行）だけ項目を作らず、府県の行で areaKinds を黙って空にする書き方（?? [] など）をしない（型が current の null と areaKinds の null を揃える）。項目の id・rev は公開形のまま (4) 詳細の part=item の成功応答は、snapshot と同じ関数・同じ areaKinds で同じ areas の一覧を返す（本文の全体が 65,536 byte を越えるときは今の規則どおり 503 responseTooLarge、AC06） (5) 型は VocabShapes の \"weatherCurrent.area\" の areas を VocabList<\"areas\", \"kinds\"> にする。ほかの種類の areas（U-B・U-M・U-Y）は変えない (6) 全部の行の kinds を種別ごとに数えた数が、その項目の phenomena の areaCount に等しい",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-vocab.ts:109 «585bfd10334ca540»",
-          "reconstruction/src/view-projector/display-vocab.ts:114 «361b671a7c81697c»",
-          "reconstruction/src/view-projector/display-wire.ts:764 «572f78141831d596»",
-          "reconstruction/src/view-projector/display-wire.ts:796 «de7a2085cb029867»",
-          "reconstruction/src/runtime/owner-runtime.ts:905 «613cd500c9b7f145»",
-          "reconstruction/contracts/p4-display-wire.types.ts:193 «5aa07fe7775fbcd3»",
-          "reconstruction/contracts/p4-uw-area-kind.types.ts:8 «9d6c7f653393fa52»"
+          "reconstruction/src/view-projector/display-vocab.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p4-uw-area-kind.types.ts"
         ]
       },
       {
         "id": "P4-UAK-AC03",
         "requirement": "古い対応を残さない（表 §3）。同じ府県に複数の報・訂正・取消・解除・なし・全国報の置き換え・VPNO50 の終了・退去・復元・取り直しのどの step でも、areaKinds はその step の後の府県の勝った行から作った値になる。特に、区域の集合と種別ごとの数が変わらないまま種別が別の区域へ移った続報でも、新しい公開形の object と版・表示差分・項目になる（今のコードの性質: 勝った行の列の比べ〔detailRow〕が Kind/Code を含むので、公開形の欄が全部同じでも新しい object になる。T02 が、府県の source を動かさない組で確かめる）",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-current/weather-current-public.ts:111 «f67ad638eb296f86»",
-          "reconstruction/src/units/weather-current/weather-current-public.ts:118 «d4f7cb4e885c6b5a»",
-          "reconstruction/src/units/weather-current/weather-current-public.ts:185 «1b1a700b3b2e4445»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:863 «200a8d3e0af8aa54»",
-          "reconstruction/contracts/p3-uw-canon.json:543 «027bd21517e9ba71»"
+          "reconstruction/src/units/weather-current/weather-current-public.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/contracts/p3-uw-canon.json"
         ]
       },
       {
         "id": "P4-UAK-AC04",
         "requirement": "受信経路の計算量（AGENTS.md、P3-UWC-AC09、P4-DV-AC06）。仕事を 4 つに分けて数える。(1) 対象の府県を選ぶ走査: その step で current が変わった報の before と after が載せる (operation, 府県) の和集合（weather-current-unit.ts の currents と areaKeys。報ごとの府県の集合は報の object の cache。全国報・VPNO50 の終了でも、変わった報が載せる府県だけで、その operation の全府県ではない。全国報に現れない partial だけの府県は触らない、既存 P3-UWC-T09） (2) 対象の府県の作り直し: 今の合わせのとおり（その operation の全国報の行と partial の行を読む）。本契約が足すのは、その府県の勝った行を 1 回走って層ごとに分け（勝った行は層の番号 → 区域 Code → Kind/Code の順なので同じ区域の行は隣り合う）、層の名前の順につなぐ分だけ（並べ直しは高々 5 層） (3) 変わった項目 K 件の作り直しと直列化（P4-DV-T03 の計数がそのまま効く） (4) 既存の N 件との並びの併合 1 回（今のまま）。区域ごとの集合の作り直し・全国の走査・全件×全件の走査・state や view の全体の直列化をしない。区域×種別の数に定数の上限は無い（今の areas と同じ性質）ことを成果物に書く。依存先の P3-UWC-AC09 (2)（全国報と VPNO50 の終了は、その operation の全府県を作り直す）の字より実装が狭い（変わった報の府県だけ）ので、本契約は実装の側を条件にする",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-current/weather-current-public.ts:185 «1b1a700b3b2e4445»",
-          "reconstruction/src/units/weather-current/weather-current-public.ts:118 «d4f7cb4e885c6b5a»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/src/units/weather-current/weather-current-public.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P4-UAK-AC05",
         "requirement": "旧の経路を変えない（P4-DW-D-LEGACY=A）。WeatherCurrentUnitView・公開形・要約・weatherTally・fixedBytes・/events の本文・通知・確認の scope・端末の読み手は変えない。公開形の鍵の集合（uw-canon-unit.test.ts の T05 の期待）と、snapshot-sse の試験の期待を変えない。display-wire.ts の urgentOf（種別だけの減りは待つ、Q-DC-URGENT-REMAINING）も変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-weather-current-unit.types.ts:85 «ecc2d5c29310daae»",
-          "reconstruction/src/view-projector/view-projector.ts:225 «df632f347d770f91»",
-          "reconstruction/src/view-projector/view-projector.ts:214 «09afc2f0651a8562»",
-          "reconstruction/src/view-projector/display-wire.ts:1096 «219408204dece296»",
-          "reconstruction/test/uw-canon/uw-canon-unit.test.ts:193 «02a86cd62190aa94»"
+          "reconstruction/contracts/p2-weather-current-unit.types.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/test/uw-canon/uw-canon-unit.test.ts"
         ]
       },
       {
         "id": "P4-UAK-AC06",
         "requirement": "容量（表 §5）。指定 corpus の値と今の規則に限る（全部の入力の上界は持たない。受理は XML の節点と本文の上限のほかに区域の件数の上限を持たず、今の areas も同じ）。(1) 指定 corpus（T01 の 2 通〔15_18_01_250630_VPWS50・synthetic_VPWS50_fukui_base〕の 2 段、T03 の 15_16_02_251222_VPWW57）で、U-W の包みは full で、新しい経路の snapshot は 1,048,576 byte 以下、各項目の part=item の応答は 65,536 byte 以下。synthetic_VPWS50_national_0907_1300・1302・training_0907_1301 の 3 通は、既存の E3（display-capacity-manifest.test.ts:508〜522）が最後の snapshot の full と 1,048,576 以下を見る範囲だけ（途中の 2 段と part=item は見ない）。18_00_01_260830_VPWW55_fukui_L5 と downgrade は値だけを T02 が見る。areas の一覧の増えは表 §5 の数（15_18_01_250630_VPWS50 で 53,841 → 78,434、＋24,593）で、試験は byte を固定の期待にせず full と上限だけを見る (2) 1 府県に 2,979 件以上の区域（7 桁の Code・各 1 種）が来る入力では、行だけで 65,536 を越える（包みの分があるので実際はもっと少ない件数で越える。3,000 件で 66,001 byte、script r1count.py）。越える応答は今の HTTP の規則どおり 503 responseTooLarge（P4-DW-RES-02、http-sse.ts の返す直前の検査）で、ページ分けも切り詰めもしない。1 MiB を越えたときの要約の順・分野の予算 65,536・要約の形は変えない (3) 統合担当が Mac mini で W1・W2 の採取物と M5 を数え直し、fixture ごとの実測の数と要約になる分野を配送の記録に書く（Q-UAK-DELIVERY）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-display-capacity-tables.md:29 «cad7e5710305f2d7»",
-          "reconstruction/contracts/p4-display-capacity-tables.md:181 «98977462e3598fca»",
-          "reconstruction/contracts/p4-display-capacity-tables.md:65 «c9adec14b22c0239»",
-          "reconstruction/test/display-wire/display-capacity-manifest.test.ts:508 «26ddbd5ba19ce0c3»"
+          "reconstruction/contracts/p4-display-capacity-tables.md",
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts"
         ]
       },
       {
         "id": "P4-UAK-AC07",
         "requirement": "最小実装・最小試験・範囲（AGENTS.md）。(1) 仕組みは型 2 つ（types の file）・府県の公開形と一緒に使い回す派生の値・表示差分の行の欄・語彙の 1 列・読み手 2 か所（projector・owner の part=item）だけ。外形（表示差分の areaKinds・語彙の kinds 列）・同じ公開形なら同じ値・保存しないことを求め、値の持ち方は決めない。新しい interface・設定・拡張点を足さない。無いと何が壊れるか: 型と値が無いと区分ごとのカードと設定した地域のカードが、どの区域にどの種別が出ているかを作れない (2) 試験は testMapping の 3 本で、どれに当たるかを成果物に 1 行で書く。既存の試験の期待は、shared-runtime.test.ts の U-W の行に areaKinds: null を足す 1 か所（型検査のため）のほかに変えない（表示差分の行の鍵や字を期待に持つ試験は、表 §7 の範囲で見つからなかった） (3) allowedPaths の中だけ（書く位置は表 §1・§4。weather-current-public.ts は「«» の最後の行 :293 より後に関数を足し、途中は行の中の書き換えだけ」、weather-current-unit.ts・display-wire.ts・display-vocab.ts・owner-runtime.ts・p2-shared-runtime.types.ts・p4-display-wire.types.ts は行の中だけ）。行の数を変えた file と、それで動く «» を成果物に列挙する (4) ほかの契約・計画の字は統合担当が配送で改める（表 §6）",
         "evidenceRefs": [
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:214 «fd29f6cc8b9db8c5»",
-          "reconstruction/test/shared-runtime/shared-runtime.test.ts:398 «f6bca27881a33331»",
-          "reconstruction/contracts/p4-display-wire.types.ts:193 «5aa07fe7775fbcd3»"
+          "AGENTS.md",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/test/shared-runtime/shared-runtime.test.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts"
         ]
       }
     ],

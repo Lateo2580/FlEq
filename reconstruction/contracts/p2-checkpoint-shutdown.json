@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "aab971a7a9b7bea7928f7e4172cdd81d5a8173c373d8f4865443f9cf5237ec37",
+    "sha256": "b10110a69db9da4969e5563e86ad2b7df951a538dfa108458c68264d6cfc7ecb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P2-A3-Q2",
@@ -358,8 +356,8 @@
         "id": "P2-A3-AC01",
         "requirement": "O07:15-18: U-E保存後の再起動でactive EEWを復活させず、元期限内のpending intentだけを再試行し（lastAttemptがstartedのものは通知したか不明として再試行しない、P3-NOTICE-LEDGER-001のP3-NL-AC08）期限を延長しない（soundの1回の鳴らし直しを除く、P3-NOTICE-LEDGER-001のP3-NL-AC06の(2)）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-order-plan.md:28 «1cb9d7da3ab62cca»",
-          "docs/specs/reconstruction-p0-contracts.md:462 «70acf0666dc458a3»",
+          "reconstruction/contracts/p2-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O07:15",
           "reconstruction/tools/corpus/sequences.json#expected:O07:16",
           "reconstruction/tools/corpus/sequences.json#expected:O07:17",
@@ -370,9 +368,8 @@
         "id": "P2-A3-AC02",
         "requirement": "P2-O10-CHECKPOINT-v2の31-40を順に実行する。U-F初期化→実fixture受理→g1保存→故障設定→取消g2→保存失敗→同じslotのg1復元→故障解除→取消再取得→最新保存を検収する。取消喪失可能区間を確認済みcurrentと混同しない。56-90はU-F/U-Wだけのwrite遅延・rename前後・ack喪失・単位固有失敗。旧U-V/export操作はsubset外。置換欠落の起草blockは解除、実行合格は別途必要。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1786 «87707d6e22ba7759»",
-          "docs/specs/reconstruction-p0-contracts.md:841 «2e8b93a723481674»",
-          "reconstruction/contracts/p2-order-plan.md:29 «35a6e87440bc3528»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md",
           "reconstruction/tools/corpus/sequences.json#expected:O10:35",
           "reconstruction/tools/corpus/sequences.json#expected:O10:39"
         ]
@@ -381,18 +378,16 @@
         "id": "P2-A3-AC03",
         "requirement": "E10: U-Wがsavedで期限前なら他単位の更新によるU-W全量encodeを0にする",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2061 «aeb1275bbe737682»",
-          "reconstruction/contracts/p2-order-plan.md:33 «1ffe57b99c02b9e8»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A3-AC04",
         "requirement": "E14: unitごとの書込み権で、各unitの中で試行可能な保存か照合を選び（P3-UNIT-WRITE-RIGHT-001のAC10(1)で改訂。前はunitをまたいで試行可能な最古dirtySinceを選ぶ）、正常単位を3秒以内にackし、終了済み失敗を1/2/4/8/10秒未満で再試行せず、単位固有失敗で他単位を飢餓にしない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2066 «9816b55af233a5a4»",
-          "docs/specs/reconstruction-p0-contracts.md:862 «b7be10b70d398bbf»",
-          "docs/specs/reconstruction-p0-contracts.md:865 «5f445c73a17df687»",
-          "reconstruction/contracts/p2-order-plan.md:308 «51292eacda58008b»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md",
           "reconstruction/tools/corpus/sequences.json#expected:O10:78"
         ]
       },
@@ -400,49 +395,36 @@
         "id": "P2-A3-AC05",
         "requirement": "E15: scheduleCheckpointは捕捉前にrunIdと単位別inputIds/retryReasonを受け、選択したunit/generationにattemptIdを発行してから捕捉・codec encodeを実行する。nullは試行なし・計測なし。成功はrequestとstage=encode/outcome=succeededの計測を返し、失敗はrequest=null、stage=encodeのfailed CheckpointResultとoutcome=failedの計測を返す。失敗結果も既存のRuntimeInput経由で適用し、executeCheckpointは呼ばない。encode区間は捕捉開始からenvelope生成・byte確定または失敗まで同じrunのNode単調時計で測る。完全な出力がないencode失敗ではbytesとencodedByteLengthを0（完成出力なし）とし、所要時間は実測値を残す。scheduleCheckpointの捕捉/encode計測とexecuteCheckpointのwrite以降の計測をrunId/attemptIdで結合し、unit/generation/inputIds/retryReasonの一致を検証する。encodeは成功・失敗とも捕捉側から一度だけ取り込み、実行済みencodeの再実行・時刻の復元・二重計上をしない。成功・失敗双方の全実行stageを全writeへ対応付け、帰属不能0、単位別encode回数・byte・worker占有を報告する。診断fieldの拡張で代用しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2067 «f867801b1fa94b3d»",
-          "docs/specs/reconstruction-p0-contracts.md:2099 «ad07bf43de94890d»",
-          "reconstruction/contracts/p2-order-plan.md:34 «f0251b4ca4fb0255»",
-          "reconstruction/contracts/p2-order-plan.md:310 «ebdc3b47863722fd»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A3-AC06",
         "requirement": "E20: 入力停止→mailbox収束→batch終了→副作用固定→全最終世代ack→worker終了の順と段階上限を守り、保存未確認のcode 0を0にする（停止扱いのownerの除外・最終保存の段の即時終了・その時点の単位でのE20の再検収はC3bでP3-C3B-AC03に置換。段の順序・段階上限・code 3→2→4・保存未確認のcode 0は0を保つ。P3-C3B-P2-CLAUSES）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:880 «f7b928f646165ca5»",
-          "docs/specs/reconstruction-p0-contracts.md:889 «b5001a1d03d84568»",
-          "docs/specs/reconstruction-p0-contracts.md:900 «0ee1ac317cc5543a»",
-          "docs/specs/reconstruction-p0-contracts.md:2072 «7ff1730a323b9563»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A3-AC07",
         "requirement": "E23: 診断queue・一行・保持上限を守り、同じ障害の初回＋反復件数への集約は一つの有界なqueue受付区間だけ、日別ファイルへの保存は追記だけ、7日または100MiBの回収は古い日別ファイル単位にする。保存済みファイルの再解析・反復集約・一時ファイル置換・置換残骸処理は要求しない。再起動後読取可能、秘密値露出0、sink失敗時の再帰増殖0にする。DiagnosticReadQuery/Resultのfilter・不正query・件数/byte上限を検収する。A1 InfrastructureDiagnosticReasonの保存11種・終了2種・sink2種を同じDiagnosticEventで配送し、checkpointEncodeFailed／checkpointWriteFailed／checkpointFileSyncFailed／checkpointCloseFailed／checkpointRenameFailed／checkpointDirectorySyncFailed／checkpointVerifyFailedの各段階reason（段の失敗と成否不明の診断は、errno の名前が取れれば component を checkpoint.<名前> にする、P3-WINDOWS-CI-001）、checkpointOverdueの未保存年齢3秒超、再試行・成否不明・復元拒否・終了未保存・sink故障・queue超過を検収する",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1217 «accefa759151aa6f»",
-          "docs/specs/reconstruction-p0-contracts.md:1218 «afc48304933f4bac»",
-          "docs/specs/reconstruction-p0-contracts.md:1219 «95b4e559b996e4be»",
-          "docs/specs/reconstruction-p0-contracts.md:1224 «b82d6df3269776d6»",
-          "docs/specs/reconstruction-p0-contracts.md:2075 «e3eb45bd13bcf07a»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A3-AC08",
         "requirement": "UnitCodecのencode→envelope全bytes自己hash→2slot→schema/hash検証→decodeの呼出主体と復元結果を固定し、hash改変・schema不一致・invalid payloadを拒否する。payload不変でgeneration 1→9、unit、schemaVersion、capturedAt各fieldだけを改変してもdigest不一致となり世代選択から除外する。I-U-* codecはunit担当所有、結線と再検収はA3所有。envelopeは取り直しの境界inputBoundary（P3-VERSION-MATERIAL-001のAC06）を持ち、自己hashと再直列化の照合に含める（P3-VM-AC09(8)により統合担当が改訂）。envelopeはH39の件数の欄losses（P3-NOTICE-LEDGER-001のP3-NL-AC14。ownerがcaptureで書き、行の無いときは欄を書かず、欄の無いenvelopeは空として読む）も持ち、自己hashと再直列化の照合に含める（P3-NL-AC18(2)により統合担当が改訂）。envelopeはH43のカードの欄unreadable（P3-UNREADABLE-MARK-001のP3-UM-AC11の(2)(6)。ownerがcaptureで書き、カードの無いときは欄を書かず、欄の無いenvelopeは空として読む。読み戻しはカードを項目ごとに確かめ、種類と理由の組・文字列の上限・枚数・原文の予算を外れたらそのslotをinvalidにする〔P3-UM-AC16の(3)(b)(4)〕）も持ち、自己hashと再直列化の照合に含める（P3-UM-AC18(6)により統合担当が改訂）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:334 «07df9b4ceb5650d7»",
-          "docs/specs/reconstruction-p0-contracts.md:351 «8bd801c6876cb0c1»",
-          "docs/specs/reconstruction-p0-contracts.md:835 «187d65da3382a48c»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A3-AC09",
         "requirement": "R21: 製品起動入口startRuntimeは各unitのrestoreUnitを一度読み、全結果を一つのstartup入力としてreduceRuntime(null, input)へ渡し、戻りstateだけを採用する。通常入力は起動完了後に受ける。restored世代gとcapturedAt、empty世代0、unavailable理由をA1へそのまま渡し、復元後のpersistenceをA3で合成しない。未知schema/世代矛盾などの既存slotを空stateで自動上書きせず（例外: P3-VERSION-MATERIAL-001のAC05の捨ててよい旧い版の一覧に載った版のslotは、P5の前だけ空stateから始めて上書きしてよい。一覧はC15の配送までに全unitで空にする（C15の発注1〔P3-MIG-AC01〕で空にし、以後足さない。P3-MIG-D-LIST-AFTER=A）。P3-VM-AC09(8)により統合担当が改訂）、受信継続とslot書込み可否を分離する。writerは古い世代と同世代異hashを無書込みで失敗させ、同世代同hashの再試行は区別する。世代の黙った補正はしない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:768 «c6fcdefce2d90c9f»",
-          "docs/specs/reconstruction-p0-contracts.md:770 «3fe91886fca8d1d6»",
-          "docs/specs/reconstruction-p0-contracts.md:808 «6f567d2a46e4bf30»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
@@ -464,8 +446,8 @@
         "id": "P2-A3-A8-LINK",
         "requirement": "A8結線は二段階。発注前: A1 P2-A1-PROBEのstartup→probe結果入力、三具体view/outcomes/displayChanges・restoration/confirmation・persistence/channel・切断時刻の受け渡しをcomposition rootで準備し、A1へのconnectionLost入力を検収する。A3はto*Viewを呼ばず型付き参照を再利用し、保存復元結果をcoverageVerifiedへ変換しない。A8配送後: 実projectSnapshotを呼び、probe前の初期snapshot、以後の更新、notice次期限を既存tickへ配線し、実HTTP/SSE・終了・復元・遅いclientを再検収する。先行修正でA8のstub/interface/brokerを作らない。理由: A8が無い段階の準備と実配線の検収を混同しない。 発注前準備には同stepのadmissionCounts固定9枠の引渡しと、bit不変の件数更新を落とさない起動条件も含める（admissionCountsの引渡しはP3-CURRENCY-COVERAGE-001で件数ごと廃止、配送のcommitでP3-CC-AC09により統合担当が改訂）。配送後はprojectSnapshotのrejected.stateも必ず次回previousへ保持し、公開snapshot/sequenceだけを維持する。",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-order-plan.md:28 «1cb9d7da3ab62cca»",
-          "docs/specs/reconstruction-p0-contracts.md:462 «70acf0666dc458a3»",
+          "reconstruction/contracts/p2-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O07:15",
           "reconstruction/tools/corpus/sequences.json#expected:O07:16",
           "reconstruction/tools/corpus/sequences.json#expected:O07:17",
@@ -542,7 +524,7 @@
         "testId": "P2-WIRE-T01",
         "purpose": "acceptance",
         "referenceIds": [
-          "reconstruction/contracts/p2-order-plan.md:93 «4e1f6c0999518399»",
+          "reconstruction/contracts/p2-order-plan.md",
           "reconstruction/contracts/p2-weather-current-unit.json"
         ],
         "behavior": "linked setのcomposition rootでparsed VPWW57をU-Wへ通し、view・保存・保存失敗中のcurrent維持・通常終了code 0を確認する。再起動は起動入口が未結線のため試験内で復元世代を引き継いで組み、復元直後の続報とcorrelationなしのrouted入力の最終保存を確認する（製品起動入口を通る⑧はA10 host結線試験P2-A10-T06で確認する）"
@@ -551,7 +533,7 @@
         "testId": "P2-WIRE-T02",
         "purpose": "acceptance",
         "referenceIds": [
-          "reconstruction/contracts/p2-order-plan.md:93 «4e1f6c0999518399»",
+          "reconstruction/contracts/p2-order-plan.md",
           "reconstruction/contracts/p2-eew-unit.json"
         ],
         "behavior": "parsed VXSE43がU-E currentになり、通常終了後もactive EEWが保存されずrestoreUnitはemptyで、再起動後の続報serial 2がcurrentになる。期限内pending intentの再試行はA7結線後のAC11で検収する"

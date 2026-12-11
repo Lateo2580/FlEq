@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "4a09aea96ea9381a59b94bae2e1b74b70b79fb49",
-    "sha256": "1276d9666d5a0ccee6da2f7c6349418c14eada2fd3115b639e8e95c5747e815a",
+    "sha256": "0862cbbb6ae43039d91f3937591b4f2a225da1e89beb8eaea4b37fd751b092fb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-UW4-D-FORM",
@@ -140,32 +138,21 @@
         "id": "P4-UW4-AC01",
         "requirement": "status の見出し（作者裁定 A、2026-12-08 07:51）: (1) 偽の dmdata の起動（cli.ts が FLEQ_WS_URL を空でない値で受け、replayWsFor が値を返して host が起きた起動。:371 の起動の行が出る起動と同じ）では、status（別名 stat）の出力の見出しの行（今「  dmdata.jp との接続:」が出る行）を「  偽の dmdata（npm run watch）との接続:」にする（頭の空白 2 つ、全角の括弧、末尾は半角のコロン。カード :58・:66 の A の字）。ほかの起動では「  dmdata.jp との接続:」のまま (2) ほかの行（見出しの前の空行・状態・socketId〔null なら出さない〕・繋ぎ直しの試行〔0 なら出さない〕・ミュート・末尾の空行）の字・条件・順は変えない (3) 渡し方（P4-UW4-D-PASS の統合担当の決め A）: repl.ts の ReplOptions に任意の欄 fakeDmdata?: boolean を足す（:273 の host の行の中。行末のコメントは「なぜ」と ID を日本語で）。cli.ts:374 の runRepl の呼び出しに fakeDmdata: Boolean(process.env.FLEQ_WS_URL) を足す（:371 と同じ条件。:374 は :371 と同じ else の中で host が起きた後なので、条件が真なら replayWsFor は値を返している〔:370 のコメント〕）。statusLines（:237）に boolean の引数を 1 つ足し、:238 の見出しの字をその値で選ぶ。:372 の呼び出しは options.fakeDmdata === true を渡す（:287 の分割代入の行は変えない）。欄が無いとき（試験の runRepl の呼び出し 9 か所: repl.test.ts 7・prompt.test.ts 1・prompt-repl.test.ts 1）は本物の字 (4) 行の数: repl.ts は 545 行、cli.ts は 412 行のまま。行を足さず消さない。中身が変わる行は repl.ts の :237・:238・:273・:372 と cli.ts:374 の 5 行だけ（«» で引かれた repl.ts の :239・:240・:282・:290 ほか、cli.ts の :371・:377 ほかは 1 byte も変えない。Q-UW4-REFS (3)） (5) 足す仕組みは欄 1 つと引数 1 つ（無いと: REPL は接続先を見分けられず、偽の dmdata の起動でも status が「dmdata.jp との接続:」と出て、2026-11-03 に起動の行で直した「dmdata に繋がった」という読み違い〔Q-RW2-AUTHOR-POLISH〕が status にだけ残る）。export・型・helper・定数を足さない。HostStatus・HostCommandPort・host.ts は変えない (6) 計算量: status 1 回に boolean の分岐 1 つだけ",
         "evidenceRefs": [
-          "reconstruction/src/cli/repl.ts:238 «17fc07d236d96b9b»",
-          "reconstruction/src/cli/repl.ts:239 «6ccc3d427a205a17»",
-          "reconstruction/src/cli/repl.ts:240 «457f77decc26b4f0»",
-          "reconstruction/src/cli/repl.ts:241 «7571da9f7cad8bc3»",
-          "reconstruction/src/cli/repl.ts:44 «301b5bebc6caf224»",
-          "reconstruction/src/cli/repl.ts:282 «4d1bbb0e22b25764»",
-          "reconstruction/src/cli/repl.ts:290 «45fbf9e03360dc13»",
-          "reconstruction/src/cli/cli.ts:371 «0b50b5e9f7bd9bbe»",
-          "reconstruction/src/cli/cli.ts:374 «9dad2ba2e167382b»",
-          "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
-          "reconstruction/src/cli/cli.ts:404 «fba470feb1e011e8»",
-          "reconstruction/src/host/host.ts:395 «4302f01a45d8e2c9»",
-          "reconstruction/src/host/host.ts:653 «9531ba1e392e2c62»",
-          "reconstruction/cli/watch.mjs:323 «0ebaa593fb1ce9d7»",
-          "reconstruction/contracts/p3-cli-repl.types.ts:79 «52e15eb371fb548f»",
-          "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»"
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/cli/watch.mjs",
+          "reconstruction/contracts/p3-cli-repl.types.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P4-UW4-AC02",
         "requirement": "試験（最小テスト、2 本、新しい helper・fixture・file を足さない）: (1) reconstruction/test/cli/cli.test.ts の末尾に describe「P4-USER-WORDS-004 …」を 1 つ足し、it を 2 つ置く（T01・T02）。file の中の startCli（:366）・writeAt・mocks.readline・mocks.startP2Host を使う (2) FLEQ_WS_URL は 2 本とも起こす前に vi.stubEnv で入れる（T01 は値、T02 は空の字。afterEach の vi.unstubAllEnvs が戻す）。設定の場所は settings.ts の configDirectory で XDG_CONFIG_HOME/fleq-next になり、beforeEach の tmp（os.tmpdir() の下の mkdtemp）を XDG_CONFIG_HOME にしているので、replayWsFor（cli.ts:402〜:409）の一時 directory の確かめを通る（writeAt が directory を作るので realpath も引ける）。T01 と T02 の設定は同じ（区分 eew.forecast を持つ）で、違いは FLEQ_WS_URL だけ。FLEQ_WS_URL が空でない起動は契約の一覧を取らない（cli.ts:344）。空の字は FLEQ_WS_URL が無いのと同じ扱い（:298・:326・:344・:371 は !process.env.FLEQ_WS_URL か process.env.FLEQ_WS_URL の真偽で見て、replayWsFor は空なら null〔:404〕）で、T02 は本物の dmdata.jp の起動として契約の一覧を mocks.exchange から取る（beforeEach の答え）。外への通信はしない（startP2Host と exchange は mock） (3) 既存の it・期待・行は 1 字も変えず、末尾へ足すだけ（cli.test.ts を引く他の契約の «» は :428 までで動かない、Q-UW4-REFS (5)）。repl.test.ts は変えず、:235 の (d)（REPL を直接起こし、欄を渡さない呼び出しで「  dmdata.jp との接続:」）が変えずに通ること (4) 追加した試験の対応: T01 は受入条件（AC01 (1) の偽の dmdata の見出し）、T02 は契約の境界（AC01 (1) の本物の dmdata.jp の起動は今の字）",
         "evidenceRefs": [
-          "reconstruction/test/cli/cli.test.ts:366 «d32054eadb700eeb»",
-          "reconstruction/test/cli/cli.test.ts:345 «4d0f0e3760f065c9»",
-          "reconstruction/test/cli/repl.test.ts:235 «2cef58f0941e9a3b»",
-          "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»"
+          "reconstruction/test/cli/cli.test.ts",
+          "reconstruction/test/cli/repl.test.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
@@ -176,7 +163,7 @@
           "reconstruction/contracts/p3-cli-repl.json",
           "reconstruction/contracts/p3-repl-closed.json",
           "reconstruction/contracts/p3-terminal-output.json",
-          "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       }
     ],

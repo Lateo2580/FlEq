@@ -1,11 +1,9 @@
 {
  "meta": {
   "draftedFromOid": "912e951aae9835dd0bf2f44a7424e3fe920481e9",
-  "sha256": "b4362327fcf922b84ae975db83ee6f6a193a834cffb6f7a3b85adc012c7923fc",
+  "sha256": "0749017c75a42f9a980fcafc162e958093712d823a518b6cd73b02e72bbc6f03",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-  "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-  "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-  "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+  "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
   "decisionBranches": [
    {
     "id": "P4-TET2-D-VERSION",
@@ -175,64 +173,53 @@
     "id": "P4-TET2-AC01",
     "requirement": "一覧の題名（台帳 138）: (1) buildDigest が digest の頭を組む所（recovery.ts:510 の行の中）で、title を bounded(head.title.replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]/g, \" \")) にする（1 字を半角の空白 1 字、P3-TCC-D-SUBSTITUTE=A と同じ字。替えてから bounded で切る） (2) headOf（:80）は変えない。ListHead の題名は生の字のままで、文字列でない title は今どおり invalid（:78） (3) 効き: 取り直しの一覧の行（format.ts:867）・ディスプレイの snapshot の digest（host.ts:591）・digest の byte（bounded〔:476〕は替えた後の字を数えるので、ESC 1 字は JSON の 6 byte から 1 byte になる。上限と数え方は変わらない、view-projector.ts:899）。bodyKey（:200、VPHW50・VPHW51 の subject の鍵）は生の題名を読むので変わらず、本文の側の鍵の題名（local-bulletins.ts の validKeyTitle）と同じ字を見続ける〔竜巻は例外: P3-LOCAL-TORNADO-KEY-001 で本文の側の鍵の題名は末尾の「（竜巻注意）」「（竜巻目撃）」を除き、bodyKey は生の題名のままなので、同じ型・官署で題の末尾だけが違う 2 報は取り直しで本文を 2 件取る。P3-LTK-AC05〕。digest の headline・reportDateTime（:511）は変えない（outOfScope） (4) 制御の字の無い題名は 1 字も変わらない (5) なぜのコメントは :510 の行末に 1 つ（題名は取り直しの一覧の行とディスプレイの digest へ字のまま出ること、bodyKey は一覧と本文で同じ字を見るので生の字のままにすること〔竜巻の鍵の例外は (3) と P3-LTK-AC05 にある。このコメントには書かない〕、台帳 138、P4-TERMINAL-EXTERNAL-TEXT-002、P3-TCC-D-SUBSTITUTE） (6) 計算量: digest に載せる頭 1 つ（DIGEST_HEADS が上限）に題名の長さに比例する置き換え 1 回 (7) 足す仕組みは無い（無いと: 一覧の題名の ESC が端末に生で書かれる）",
     "evidenceRefs": [
-     "reconstruction/src/recovery/recovery.ts:78 «f8caf109d062fa54»",
-     "reconstruction/src/recovery/recovery.ts:200 «45b6ce622f21305d»",
-     "reconstruction/src/recovery/recovery.ts:476 «b8303683c1000013»",
-     "reconstruction/src/recovery/recovery.ts:80 «483a738703dde796»",
-     "reconstruction/src/recovery/recovery.ts:511 «77fd09deb9b0a8be»",
-     "reconstruction/src/domains/local-bulletins/local-bulletins.ts:44 «a1d8452e873cadd9»",
-     "reconstruction/src/host/host.ts:591 «57bcacc5289ac442»",
-     "reconstruction/src/terminal/format.ts:867 «6da34a56b9d19776»",
-     "reconstruction/src/terminal/format.ts:207 «3aea20ed874869c9»",
-     "reconstruction/src/view-projector/view-projector.ts:899 «d7bbaeb7b232c98b»"
+     "reconstruction/src/recovery/recovery.ts",
+     "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+     "reconstruction/src/host/host.ts",
+     "reconstruction/src/terminal/format.ts",
+     "reconstruction/src/view-projector/view-projector.ts"
     ]
    },
    {
     "id": "P4-TET2-AC02",
     "requirement": "start の区分（台帳 139）: (1) acceptStart（host.ts:284 の行の中）で、startClassifications に入れる時だけ各区分を item.replace(<AC01 (1) と同じ字の組>, \" \") にする (2) 設定の区分との照合（dmdataSubscriptionNarrowed）と forecastGranted は替える前の字のまま（既知の区分の名前は制御の字を含まないので、替えても照合の結果は同じだが、照合を替えた字に寄せない） (3) 文字列の配列でない区分は今どおり start を受けない（:282） (4) 効き: status() の classifications（:655）→ 起動画面の「受信区分: ...」の行（output.ts:397 → format.ts:912）。missing は既知の名前から引くので変わらない。repl の status の行は区分を出さない (5) 制御の字の無い区分は 1 字も変わらない (6) なぜのコメントは :284 の行末に 1 つ（区分は「受信区分:」の行へ字のまま出ること、照合は替える前の字で行うこと、台帳 139、P4-TERMINAL-EXTERNAL-TEXT-002） (7) 足す仕組みは無い（無いと: start の frame の区分の ESC が起動画面に生で書かれる）",
     "evidenceRefs": [
-     "reconstruction/src/host/host.ts:73 «250c72537d35e895»",
-     "reconstruction/src/host/host.ts:282 «f1732e7c162f8244»",
-     "reconstruction/src/host/host.ts:655 «16d17ec2549f0341»",
-     "reconstruction/src/terminal/output.ts:397 «afcf148c92294947»",
-     "reconstruction/src/terminal/format.ts:912 «1853cfa4ff5c844e»"
+     "reconstruction/src/host/host.ts",
+     "reconstruction/src/terminal/output.ts",
+     "reconstruction/src/terminal/format.ts"
     ]
    },
    {
     "id": "P4-TET2-AC03",
     "requirement": "版（台帳 142、P4-TET2-D-VERSION=B）: (1) parts（update-check.ts:47 の行の中）の照合を /^(\\d+)\\.(\\d+)\\.(\\d+)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/ にし、照らす字は version.replace(/^v/, \"\")（trim を外す。trim は頭と末尾の TAB・VT・FF を落として照合を通し、found〔:73〕は生の字を返すので、TAB が版の行に出る） (2) 合わない版は今どおり newer が false（:52）で found が null、端末に行は出ない（output.ts:667） (3) 照らすのは current・latest の両方（npm の version〔:44〕・GitHub の tag_name〔:45〕・cache の latestVersion〔:80〕）。今までに cache に書いた合わない版は 24 時間の間 null を返し、その後に取り直す (4) 1.2.3 と v1.2.3 と 1.3.0-beta.1 は今と同じく通り、版の行は今と同じ字 (5) なぜのコメントは :47 の行末に 1 つ（版は版の行へ字のまま出るので、末尾まで semver の字だけの版に限ること、trim を使わない理由、P4-TET2-D-VERSION、台帳 142、P4-TERMINAL-EXTERNAL-TEXT-002） (6) 計算量: 照合は線形（D-VERSION の reason） (7) 足す仕組みは無い（無いと: registry・GitHub・cache の版の後ろの ESC が版の行に生で書かれる）。D-VERSION が A に決まったら (1) の照合を /^(\\d+)\\.(\\d+)\\.(\\d+)$/ にし、(4) と T03 の 1.3.0-beta.1 を「出さない」側に移す",
     "evidenceRefs": [
-     "reconstruction/src/terminal/update-check.ts:44 «3a5aefa0ab62b32e»",
-     "reconstruction/src/terminal/update-check.ts:45 «e59f8e502a197c70»",
-     "reconstruction/src/terminal/update-check.ts:52 «5c981f0da35c32c3»",
-     "reconstruction/src/terminal/update-check.ts:73 «ad8f15aae057dc0f»",
-     "reconstruction/src/terminal/update-check.ts:80 «0e7f2a17f3bb5c40»",
-     "reconstruction/src/terminal/output.ts:667 «5deab7b0837c9f16»",
-     "reconstruction/src/terminal/format.ts:901 «389b28086ede58d3»"
+     "reconstruction/src/terminal/update-check.ts",
+     "reconstruction/src/terminal/output.ts",
+     "reconstruction/src/terminal/format.ts"
     ]
    },
    {
     "id": "P4-TET2-AC04",
     "requirement": "変えないもの: (1) painter（color.ts:66）・format.ts・output.ts・decode-material.ts は変えない。XML の電文の出力は 1 字も変わらない (2) 行の数: recovery.ts 526 行・host.ts 685 行・update-check.ts 98 行のまま。3 file と 3 つの試験 file を引く他の契約の «» は 327 件（host.ts 271・recovery.ts 37・update-check.ts 4・host.test.ts 14・recovery.test.ts 1）で、変える 3 行（recovery.ts:510・host.ts:284・update-check.ts:47）を引くものは 0 件。試験は file の末尾に足すので行は動かない。付け直しは 0 個（起草の写しで、案を当てた木の check-contract が PASS） (3) 既存の試験の期待（expect の値）は変えない",
     "evidenceRefs": [
-     "reconstruction/src/terminal/color.ts:66 «2093fe5bc3895d94»",
-     "reconstruction/src/decode-material/decode-material.ts:110 «690114010dfd32bf»"
+     "reconstruction/src/terminal/color.ts",
+     "reconstruction/src/decode-material/decode-material.ts"
     ]
    },
    {
     "id": "P4-TET2-AC05",
     "requirement": "試験（各 1 本、実不具合の再発防止）: (1) P4-TET2-T01（台帳 138）を recovery.test.ts の末尾 (2) P4-TET2-T02（台帳 139）を host.test.ts の末尾 (3) P4-TET2-T03（台帳 142）を update-check.test.ts の末尾 (4) 歯: 製品の 3 行を直す前に戻した木で T01〜T03 が落ちる（Q-TET2-SUITE (4) の落ち方）ことを確かめて成果物に書く。製品と試験の戻しは残さない (5) 制御の字の無い字の出力が変わらないことは、既存の試験（取り直しの一覧〔digest.test.ts〕・起動画面〔startup.test.ts・host.test.ts の P3-TL7-T04 の区分〕・版の行〔update-check.test.ts の P3-TO-T14〕・corpus の端末の写し）が期待を変えずに緑であることで確かめ、試験を足さない",
     "evidenceRefs": [
-     "reconstruction/test/recovery/recovery.test.ts:62 «af509afccfe76c11»",
-     "reconstruction/test/host/host.test.ts:474 «ecfff9416c0d0c3c»",
-     "AGENTS.md:26 «2c223bbb66635b53»"
+     "reconstruction/test/recovery/recovery.test.ts",
+     "reconstruction/test/host/host.test.ts",
+     "AGENTS.md"
     ]
    },
    {
     "id": "P4-TET2-AC06",
     "requirement": "配送の後（統合担当、配送の commit で当てる。行を足さない）: (1) 原文の改訂（契約と docs/specs を「台帳 ?(138|139|142)」で git grep して当たるのは p3-final-review-fix.json の 3 行〔decisionBranches の P3-FRF-D-LEDGER138 の A・outOfScope の 1 つ目・AC の条文〕と p3-final-gate.json〔Q-FG-ORDER2B-PRECHECK の記録〕。決めと記録〔P3-FRF-D-LEDGER138 の A・p3-final-review-fix.json の AC の条文・p3-final-gate.json〕は改めない。p3-terminal-external-text.json は grep には当たらず〔台帳の番号を書いていない〕、中身〔138・139 と同じ字を outOfScope に書いた〕で選んだ）: (a) p3-final-review-fix.json の outOfScope の 1 つ目（台帳 138・139 は P4）の末尾に「【P4-TERMINAL-EXTERNAL-TEXT-002 で直した】」 (b) p3-terminal-external-text.json の outOfScope の 2 つ目（一覧の xmlReport.head.title）と 3 つ目（start の frame の classifications を書いた項）の末尾にそれぞれ「【P4-TERMINAL-EXTERNAL-TEXT-002 で直した（headline は端末に出ないので直さない）】」「【classifications は P4-TERMINAL-EXTERNAL-TEXT-002 で直した】」を足す (c) p3-terminal-output.json の P3-TO-AC13 の requirement（(1) の「確かめ方は旧築の update-checker の写し」）の末尾に「【照合は P4-TERMINAL-EXTERNAL-TEXT-002 で末尾まで固定（P4-TET2-D-VERSION=B）】」を足す。3 つの契約の meta.sha256 を取り直す。p3-terminal-output.json の行を引く «» は 27 件で、P3-TO-AC13 を引くのは p3-final-review-fix.json の 1 件（id の行を引き、改める requirement の行とは別の行）。ほかの 2 つの file の行を引く «» は p4-uw-recovery-cut.json の p3-final-review-fix.json:79・:360 の 2 件だけで、改める行（p3-final-review-fix.json の outOfScope の 1 つ目の行）とは別の行。行の中の書き換えなので付け直しは 0 個 (2) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ） (3) 台帳 138・139・142（repo 外）の局所修正の状態を「解消（P4-TERMINAL-EXTERNAL-TEXT-002）」に",
     "evidenceRefs": [
-     "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»"
+     "docs/specs/reconstruction-p0-contracts.md"
     ]
    }
   ],

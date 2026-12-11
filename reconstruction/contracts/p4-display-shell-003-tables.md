@@ -60,7 +60,7 @@
 
 ### 1.2 (b) 002 が暗さ 0.45 の出どころに引いた DS-CSS-18
 
-- 002 の JSON :286（reconstruction/contracts/p4-display-shell-002.json:286 «e157c6bd2690a859»）と 002 の表 :256（reconstruction/contracts/p4-display-shell-002-tables.md:256 «604f737c910c8b21»）は「暗さ 0.45（DS-OPEN-62・DS-CSS-18）」と書く。
+- 002 の JSON :286（reconstruction/contracts/p4-display-shell-002.json:284 «e157c6bd2690a859»）と 002 の表 :256（reconstruction/contracts/p4-display-shell-002-tables.md:256 «604f737c910c8b21»）は「暗さ 0.45（DS-OPEN-62・DS-CSS-18）」と書く。
 - DS-CSS-18（docs/specs/reconstruction-display-design.md:667 «0212e65083631790»）は圧縮の形の 1 行目 `fx-quake-line` の CSS の決まりで、0.45 は末尾の「暗くする値とずらす量は bundle.css に入れていない（暗くする値は 0.45 に決まった、DS-OPEN-62）」の記録に出るだけ。0.45 を決めた行は DS-LAYER-33（docs/specs/reconstruction-display-design.md:767 «40bf60e325fb6935»）と DS-OPEN-62（docs/specs/reconstruction-display-design.md:690 «6a10ed07675b8003»）。
 - 誤りとして、配送で 002 の 2 行の末尾に書き足す（§7.1）。001 が DS-CSS-18 を引く所（001 の JSON :520、001 の表 :33）はページの表示の字 30px（fx-card-pg）の出どころで、正しい。
 

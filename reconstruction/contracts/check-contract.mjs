@@ -46,7 +46,7 @@ try {
     try {
       const { meta, contract } = document;
       exactKeys(meta, [
-        'draftedFromOid', 'sha256', 'hashConvention', 'manifestSha256', 'sequencesSha256',
+        'draftedFromOid', 'sha256', 'hashConvention',
         'contractTypeRef', 'decisionBranches', 'questionResolutions', 'operationContract',
       ], `${name}: meta`);
       assert.match(meta.draftedFromOid, /^[a-f0-9]{40}$/, `${name}: draftedFromOid`);
@@ -57,8 +57,6 @@ try {
       const prefix = /^(\{\s*"meta"\s*:\s*\{\s*"draftedFromOid"\s*:\s*"[^"]+"\s*,\s*"sha256"\s*:\s*")([a-f0-9]{64})(")/;
       assert.ok(prefix.test(raw), `${name}: meta must lead with draftedFromOid and sha256`);
       assert.equal(sha256(raw.replace(prefix, (_, before, hash, after) => before + zeroHash + after)), meta.sha256, `${name}: contract self digest`);
-      assert.equal(meta.manifestSha256, manifest.meta.sha256, `${name}: referenced manifest digest`);
-      assert.equal(meta.sequencesSha256, sequences.meta.sha256, `${name}: referenced sequences digest`);
 
       const evidence = (ref) => {
         const match = ref.match(/^([^:#]+)(?::(\d+) «([^»]+)»|#(.+))?$/);

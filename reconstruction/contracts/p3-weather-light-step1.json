@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "e02a413fc240931f1830e966ac94dde1e27aa5f5",
-    "sha256": "96127d709c035c47136bdbac5e7b233b88fc0984f96e8ecb5dd349825da0f1e9",
+    "sha256": "c4c521e16e446906ce1edf76ec7974c61a7df43bb41e854401b7a28a7365358c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "D-WL1-STEP",
@@ -238,64 +236,55 @@
         "id": "P3-WL1-AC01",
         "requirement": "A1: parseTreeのXMLParserのoptionsに jPath: false を1つ足す。ほかのoptionとparseの回数（Bodyを読むXMLでfull parse 1回、P1-AC04）は変えない。出力の木（DecodedMaterial.xml）は全corpusと境界の入力で旧と同じ（AC06）。将来pathを使うcallbackを足すときは、jPathを見直すと1行のコメントで残す。無いと: 既定のjPath:trueで、text・開きタグ・属性ごとにMatcherのpathを文字列にする費用（MacのprofileでMatcher.toString 1件83ms、約15%）がそのまま残る",
         "evidenceRefs": [
-          "reconstruction/contracts/p1-parser-boundary.json:559 «4cae89a4f5209c86»",
-          "docs/specs/reconstruction-p0-contracts.md:2054 «726413a61a98e64b»",
-          "reconstruction/contracts/p3-order-plan.md:190 «edc8ef9af837dfd5»"
+          "reconstruction/contracts/p1-parser-boundary.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-WL1-AC02",
         "requirement": "A2（decode-material）: (1) xmlValueは&を含まないtextをそのまま返す近道を持ち、実体の表は呼出しごとに作らない (2) withinXmlLimitsの文字数え（textLength・CDATA・属性値）を、配列を作らずにcode pointを数える形にする。数は全ての文字列でArray.from(s).lengthと同じ（サロゲートペアは1、孤立サロゲートは1）。(3) 受理と拒否の集合・拒否の理由（xmlInvalid・xmlLimitExceeded）・上限の判定の位置（直前・一致・+1）・ParserDiagnosticのoperation（P1-AC15）・XmlTextとXmlAttributeの値（空白・CDATA・参照の展開、P1-AC06）は旧と同じ。無いと: limitsの段52msと、&の無い大半のtextにかかるxmlValueの置換（2回で約31ms）とArray.fromの配列（約7ms）が残る",
         "evidenceRefs": [
-          "reconstruction/contracts/p1-parser-boundary.json:46 «75d66f66d664fec3»",
-          "reconstruction/contracts/p1-parser-boundary.json:561 «0ad9ce09d06f5848»",
-          "reconstruction/contracts/p1-parser-boundary.json:570 «fda26eaf6b7681ae»"
+          "reconstruction/contracts/p1-parser-boundary.json"
         ]
       },
       {
         "id": "P3-WL1-AC03",
         "requirement": "A2（weatherCurrent）: validateMaterialとinspectIdentityは、同じKind（Status・Code・Name）とArea（Code）の子の一覧とscalarの値を、1回の呼出しの中で1回だけ求めて、欠落の判定・不正の判定・rowsの組立て・tokenの組立てで使い回す（呼出しをまたぐcacheは作らない。型・helperは足さない、関数の中の変数でよい）。reject()のtarget作りで、同じ入力のinspectIdentityを求め直さないようにしてもよい（targetは旧と同じ）。判定の順番（identityMissing→identityInvalid→requiredStructureMissing→requiredStructureInvalid、P2-A5-AC01）・欠落（要素が無い）と空（scalarが空文字）と子要素を含むscalar（null）の区別・Kindの順序・rowsの値（先頭ゼロのCodeは文字列のまま）・拒否のときのfreshnessの対象は旧と同じ。無いと: 最大VPWS50の意味づけ28.8msのうち約23msの構造検査が、同じKindのchildren.filterを繰り返す",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-weather-current-unit.json:356 «86eb55276d25bba1»"
+          "reconstruction/contracts/p2-weather-current-unit.json"
         ]
       },
       {
         "id": "P3-WL1-AC04",
         "requirement": "S1（受理時の容量の見積り）: historyのbyteは、外側 {...history, reports: []} のJSONのUTF-8 byteと、reportsの各snapshotのrecordBytes（既存のrecordByteCache）と区切りの和で数える。予約込みの計量Bの値は、全ての状態で旧のJSON.stringify(history)による値と同じ（P2-A5-AC13の実byte≤B・差は数値の予約の未使用分だけ、を保つ）。受理1回で、前の状態のhistoryにあったsnapshotをJSON.stringifyしない（P3-WL1-RES-01）。無いと: 最大VPWS50の受理ごとに、前の報告2本を含むhistory（JSONで約1.33MB）を文字列にし直す（Macで約5.4ms、Piでその数倍）。AC13の「変更した不変recordだけ再計量」とも食い違ったまま",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-weather-current-unit.json:461 «d222ffecf873259b»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/contracts/p2-weather-current-unit.json",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-WL1-AC05",
         "requirement": "S1（encode）: weatherCurrentUnitCodec.encodeから、payload全体のJSON.stringifyによるbyteの計量だけを除く（D-WL1-ENCODE-CHECKS=A、D-WL1-ENCODE-BOUND=A）。persistedValue（decodeと共用）は変えず、encode用の関数を別に置く。その関数は、persistedValueと同じ確かめを同じ順で残す: (1) 項目ごとの型の判定（既存のsnapshot・history・tombstone・freshness・unavailable・intent・nationalのkeyとoperationの一致。判定の関数は写さずに呼ぶ） (2) scopeの正規化（tombstone・freshness・unavailableのaffectedScopeとconfirmedScope）。出るpayloadのJSONは旧と同じにし、既に正規形のrecordは作り直さない（cacheのkeyを保つ） (3) P2-A5-AC04の件数・一意性の上限と、P2-A7-AC04のpending 128件・131072 byte (4) payloadのJSONのUTF-8 byteが16MiB以下であること。値は受理時と同じ要素ごとのcacheの和で正確に求め、旧のencoder.encode(JSON.stringify(result)).byteLengthと全ての状態で一致させる。(1)〜(4)のどれかに反すれば今と同じ文言（U-W checkpoint exceeds or violates its persisted boundary）で投げ、投げる条件の集合は旧と同じ（AC06(3)で比べる）。無いと: 保存のたびに（P3-UNIT-WRITE-RIGHT-001の後は受理のたびに）、payload全体（最大VPWS50を3回受けた状態で約3MB、16MiB付近で約16MB）をJSON化してUTF-8にする仕事が、sealEnvelopeの直列化とは別にもう1回走る（Macでencode 1回の約7割、Q-WL1-ENCODE-COST）（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2007 «4b2a085530cf8cb8»",
-          "docs/specs/reconstruction-p0-contracts.md:2012 «96edc4cec5855d14»",
-          "reconstruction/contracts/p2-weather-current-unit.json:381 «33381152f78f4cab»",
-          "docs/specs/reconstruction-p0-contracts.md:874 «f68a559d178d6dae»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-weather-current-unit.json"
         ]
       },
       {
         "id": "P3-WL1-AC06",
         "requirement": "同値性（D-WL1-EQUIVALENCE=A）: 使い捨ての比較の道具を、baseOidで作ったreconstruction/distと、変更後のreconstruction/distに同じ入力で当て、次がすべて一致することを示す（差0件）。(1) decodeMaterial: manifestのXML全件と境界の入力の組（先頭ゼロ、未知の正しいコード、CDATA（中に&と]]の手前の文字）、実体参照と文字参照、非BMP文字（そのものと参照）、CRLFとCR、空のtextと空要素、重複要素、子要素を含むscalar、属性の重複と大文字小文字、namespaceの接頭辞、途中で切れた文書、rootの外のtext、構造上限の直前・一致・+1）と、拒否の理由の順番を確かめる入力（16,385文字を超えるtextの末尾に裸の&または不正な文字参照があるもの、257文字以上で不正な参照を含む属性値）で、結果のkind・拒否の理由・ParserDiagnostic・materialのxml（XmlNodeの木）とmarks以外の項目 (2) U-W: P2-A5-T01とP2-A5-T03の全行の入力と状態、VPNO50のKind・Areasの欠落と不正、拒否のときのfreshnessの対象（target）、manifestの気象の電文（VPWS50・VPWW55〜61・VPNO50）の全件を空の状態と同じ官署のcurrentを持つ状態の両方に当てたもの、O04・O06の系列、最大VPWS50の続報（本文同じで時刻だけ新しい・一部の地域が変わる・全地域が変わる）・取消・VPNO50の終了・training／testを含む交差・容量の境界の付近（16MiBの手前）で、各受理のdecisions・diagnostics・intents・outcomes・displayChanges・confirmationEvidenceとstate（persistenceを含む） (3) 各状態のencodeの出力のJSON（文字列として一致）と投げる・投げないの別。今encodeが投げる件数・一意性の行（partial 129件・全国履歴3件・partial履歴9件・subject・history・inputId・intent idの重複・pendingの129件と131073 byte・型に合わないrecord）を含める。decode(encode)の状態と、その状態からさらに続報・取消を入れた結果。比較はmarksの所要時間だけを除き、snapshotのrestoredAtのsymbolは2つのdistで別のsymbolなので、descriptionで揃えて比べる。無いと: 速くするための直しが、受理・拒否の条件や保存の形を黙って変えても、既存の試験の当たっていない所では止まらない（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p1-parser-boundary.json:559 «4cae89a4f5209c86»",
-          "reconstruction/contracts/p2-weather-current-unit.json:356 «86eb55276d25bba1»",
-          "reconstruction/contracts/p2-weather-current-unit.json:381 «33381152f78f4cab»",
-          "reconstruction/contracts/p2-weather-current-unit.json:461 «d222ffecf873259b»",
-          "docs/specs/reconstruction-p0-contracts.md:1830 «964d8b6f65321973»"
+          "reconstruction/contracts/p1-parser-boundary.json",
+          "reconstruction/contracts/p2-weather-current-unit.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-WL1-AC07",
         "requirement": "性能の報告（合否の閾値にしない）: 実装者の機械で、baseOidのdistと変更後のdistを同じ手順で測り、前後を並べる。入力はe03Frame（reconstruction/test/eew-e01/frames.mjs、15_18_01_250630_VPWS50）で、OwnerHost.handleを同じthreadで続けて呼ぶ（強制GCなし）。warm-up 5件を捨て、続く20件の1件の時間のp50・p95・最大・四分位の幅を出す。あわせて、その後の状態のweatherCurrentUnitCodec.encode 1回の時間（p50、20回）、decodeMaterialとreduceの段の時間（p50）、1件の中のheapUsedの最大を参考として載せる。機械・Node・CPUの名前・負荷の有無を書く。Mac miniでの正式の前後比較とPiの段ごとの内訳は統合担当が行う（Q-WL1-PI-STAGES）。無いと: 段1で何がどれだけ減ったかと、段2で何を変えるべきかを数字で決められない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2054 «726413a61a98e64b»",
-          "docs/specs/reconstruction-p0-contracts.md:2056 «5468bd61c697fdf7»",
-          "docs/specs/reconstruction-p0-contracts.md:2067 «f867801b1fa94b3d»",
-          "docs/specs/reconstruction-p0-contracts.md:1164 «35c2ce4b7efb58fe»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       }
     ],

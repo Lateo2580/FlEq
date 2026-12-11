@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "ad640c6ba31d25b33db6ef561dd0da66ef2d0978",
-    "sha256": "80474154c5c1402f1d66d2b9432333b3bceffcfafa7e8703be39ee17a93b2160",
+    "sha256": "34427b7be979e6f5983c0d432a472195d79e6f5005a9138c588dc17bdf60e799",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-GIS-D-CITY-GAP",
@@ -553,204 +551,118 @@
         "id": "P4-GIS-AC01",
         "requirement": "【発注 1】既知コードの表を reconstruction/assets/gis/known-codes.v1.json に、形は reconstruction/contracts/p4-gis-assets.types.ts の KnownCodeTable で置く。(1) 欄と出どころ（地震火山関連コード表）: forecastLocalE＝sheet 24 の A〜B 列の 3 桁、city＝sheet 24 の D〜E 列の 7 桁と同じ行の A 列（所属の細分区域）、tsunamiArea と tsunamiAreaGroup＝sheet 31（AC02 (3) の分け方）。EEW の府県予報区（sheet 22、56）と都道府県（sheet 23、47）は B0 の表 §1.1 の既知コードに無く読み手がいないので入れない（区域名の表が要る契約が出たら発注 2 で同じ読み方で足す）。sheet は workbook.xml の sheet の name を trim して引く（「82 」のように末尾に空白の入る名前がある） (2) 名前は Name 列の字のまま。sharedStrings の rPh（ふりがな）は落とす（落とさないと「一覧イチラン」のように読みが付く）。&amp; などの実体参照と数値参照は 1 回だけ戻す（戻した字を参照として読み直さない、P4-GIS-ASSETS-002） (3) コードは字のまま持ち、数に直さない（先頭の 0 を落とさない。0123500 など）。値のある cell が 1 つも無い行（値の無い c の要素だけの行を含む）は飛ばし、値はあるのにコードの列が形に合わない行があれば止める（起草の probe では、飛ばす行が sheet 24 に 11・sheet 31 に 457、止める行は 0） (4) 各配列はコードの昇順。同じ入力から毎回同じ byte（JSON.stringify(table) に改行 1 つ）。schemaVersion は 1 (5) 所属は出どころにあるものだけ: city→細分区域だけを持つ。細分区域→EEW の府県予報区と、市区町村・細分区域→県は欄を作らない（静的な表が無い、p4-gis-assets-sources.md:52・:189。発注 2 の Q-G0-PREF-MEMBERSHIP）。無いと壊れる振る舞い: B0 の区域の規則（既知だけ塗り・行を出し、既知でないものは件数と印）と型の最大値の試験が、既知の区域の集合を持てない",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:113 «143428ef3875c6ab»",
-          "docs/specs/reconstruction-p0-contracts.md:1725 «7b6a82a6cd30afe3»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:51 «8baceba677d1b69f»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:52 «aa55f2476ad73b2d»",
-          "reconstruction/contracts/p4-gis-assets.types.ts:21 «30c766d74d9f7eaa»"
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-gis-assets-sources.md",
+          "reconstruction/contracts/p4-gis-assets.types.ts"
         ]
       },
       {
         "id": "P4-GIS-AC02",
         "requirement": "【発注 1】件数と表の中の整合。(1) 件数は点検 P2 で決めた版で数えた値を manifest の expectedCodeCount に書き、生成の script と試験がそれと照合する。R8.11.18 版（入力）と 2026-10-19 版で同じ値は forecastLocalE 188・city 1,894・tsunamiArea 66・tsunamiAreaGroup 32（AC05 の P2、起草の probe と p4-gis-assets-sources.md）。版の値がこれと違えば、増えた・消えたコードと名前を列挙して統合担当へ返し、そこで止める（blocked） (2) コードの形: 3 桁・7 桁・3 桁・3 桁の数字。各配列の中でコードは重ならない。city の同じコードが sheet 24 の複数の行で違う名前か違う細分区域を持てば、生成を止める（2026-10-19 版では 0 件） (3) 津波: 備考（D 列）が「津波予報区」で始まる行を tsunamiArea にする（完全一致だと 65 になる。120 は「津波予報区（領域表現としても使用）」）。備考が「結合表現」「領域表現」で始まる行を tsunamiAreaGroup にし、members は備考の括弧の中のコードを取る。members は全部 tsunamiArea にあること。どれにも当たらない備考の行があれば生成を止める (4) 表の中の未知 0 件: city の全行の forecastLocalE が forecastLocalE の表にあり、forecastLocalE の全コードに city が 1 つ以上ある。corpus の電文のコードとの照合は AC03（corpus には表に無いコードが意図して入っているので、ここで 0 件とは言わない）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-assets-sources.md:31 «ef8179eae17e7bb4»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:33 «530242af50c966d6»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:37 «07fe64974eec75e5»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:34 «24c14a05caa17925»",
-          "display/maps/quake/source.lock.json:20 «4e53f9a42f8d3ba6»",
-          "docs/specs/reconstruction-p0-contracts.md:1733 «254368c57eb01508»"
+          "reconstruction/contracts/p4-gis-assets-sources.md",
+          "display/maps/quake/source.lock.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P4-GIS-AC03",
         "requirement": "【発注 1】corpus 履歴。test/fixtures の file 名に VXSE・VTSE を含む xml の Body の中で、要素 City と Area の直下の Code のうち属性を持たず中身のあるもの（City は city、VXSE の Area は forecastLocalE、VTSE の Area は tsunamiArea と照合する）を拾う。対象は test/fixtures の下の directory まで含む全部。拾わないもの: 属性の付いた Code（48 件で、全部 Hypocenter の Area の Code type=\"震央地名\"。test/fixtures の直下で 41、selected_xml と telegram-foundation で 7）、空の Code（VTSE52 の沖合の区域など 5 件、コードの無い区域は B0 の表 §1.1 の名前の行）、Pref・Station の Code。この拾い方で表と照合し、表に無いものが次の一覧と一致すること（一覧の外が出たら試験が落ちる。一覧の中が消えても落ちる）。旧市町村（気象庁の 240613 版の例の電文が古いコードを持つ）: 32-35_01_03_240613_VXSE53 の 1936100・1936200・2213100・2213300・2213500・2213600・2213700・2236100・2250300・2348200・2360300、32-35_04_04_240613_VXSE53 の 4320100・4530100・4536200・4644300・4699900。手製と試験の区域: 77_01_30_260101_VXSE45_FINAL の 999、synthetic_VXSE53_station_values の 990・9900100、synthetic_phase4a_VXSE45_special の 990・991・992、synthetic_phase4a_VXSE51_special の 990・991、synthetic_phase4a_VXSE53_special の 990・9900100・9900200、synthetic_phase4a_VXSE62_special の 990・991・992（起草の probe、2026-10-19 版の表で数えた。版を替えて一覧が変われば、変わったコードを成果物に書き、増えた分は統合担当へ返す）。tsunamiAreaGroup の 32 のコードは Head の中にだけ出て、Body には 0 回であること（32-39_11_02_250206_VTSE41 の Headline など）。B0 はこの一覧のコードを既知でない区域に数える（spec §8.10 の LOD 7: 地図に出なかった情報を「対象なし」にしない）",
         "evidenceRefs": [
-          "test/fixtures/32-39_11_02_250206_VTSE41.xml:23 «365d99a136d127be»",
-          "test/fixtures/32-39_11_02_250206_VTSE41.xml:27 «544b169fc6c91a98»",
-          "test/fixtures/32-35_04_04_240613_VXSE53.xml:270 «b62ed38b5c60ba10»",
-          "docs/specs/reconstruction-p0-contracts.md:1737 «ceb163ceeb0f881a»"
+          "test/fixtures/32-39_11_02_250206_VTSE41.xml",
+          "test/fixtures/32-35_04_04_240613_VXSE53.xml",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P4-GIS-AC04",
         "requirement": "【発注 1】manifest（reconstruction/assets/gis/manifest.json）と利用条件。生成物ごとに 1 行: 入手元の URL（個別コード表の zip とそのページ）、版（コード表の公表日）、取得日、利用条件（気象庁ホームページの利用規約＝公共データ利用規約 第1.0版）、元 archive（zip）と入力の xlsx の sha256、元の file 名、変換の script の path と node の版、変換の引数、出力の path と sha256、表ごとの expectedCodeCount、既知の欠け・除外（発注 1 は無し、点検 P1 の結果は発注 2 の欄 geometryCheck に書く）、attribution の字。attribution の字は「出典：気象庁ホームページ（<個別コード表のページの URL>）の個別コード表（地震火山関連コード表、<版>）を加工して作成。加工：FlEq」の形で、画面と配布物はこの字を引く（置き場は P4-GIS-D-ATTRIBUTION）。dmdata の電文の再配信の条件と混ぜない。試験は出力の file の sha256 と入力の xlsx の sha256 が manifest と一致することを確かめる。無いと壊れる振る舞い: 版を替えたときに表と元資料の対応を確かめられず、利用条件の出典と加工の記載が配布物から抜ける",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1727 «0bc1409b1590c55f»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:74 «8cd91eb3416e8a66»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:79 «a47ebcf61a40a7d6»",
-          "reconstruction/contracts/p4-order-plan.md:228 «b1e3ef2520631828»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-gis-assets-sources.md",
+          "reconstruction/contracts/p4-order-plan.md"
         ]
       },
       {
         "id": "P4-GIS-AC05",
         "requirement": "【発注 1 の点検、統合担当が baseOid の割当の前に行う】P1 1,892 と 1,894（閉じた。統合担当が 2026-11-21 に確かめた、p4-gis-assets-sources.md の §6.3）: 20241128_AreaInformationCity_quake_GIS.zip は 153,820,798 byte・sha256 が lock の値と一致。dbf は地物 1,910、regioncode の異なり 1,894、空のコードの地物 16、重なり 0。1310300 港区と 1310800 江東区は 1 地物ずつある。発注 1 の表は変えない（P4-GIS-I-KNOWN-SOURCE=A。B0 の型の最大値は script の 1,894 のまま）。P4-GIS-D-CITY-GAP の条件は起きなかった。旧築の資材の 1,892 は旧築の build の側で落ちた数（発注 2 の点検、AC07）。manifest の geometryCheck にこの結果を書く。P2 版（閉じた。2026-11-21 18:1x に点検）: zip は https://xml.kishou.go.jp/jmaxml_20261118_Code.zip（tec_material.html の「コード管理表及び個別コード表」）、1,585,488 byte、sha256 194122222848f42d61a3461f79822d5b84d3dc4d1dc9d246cc5ffc7f07d47198。中の「地震火山関連コード表.xlsx」は 651,552 byte、sha256 5922b5509925af01b748c1cb4464f1c9a4069c5bf20ca023eacef9e6af67711e で、更新履歴の末尾は「R8.11.18 sheet 23 火山灰警報等の運用開始に伴う更新。」と「R8.11.18 sheet 83 火山灰警報等の運用開始に伴う新規コード表の追加。」の 2 行（R8.10.19 版の写しより 2 行多い）。sheet 24・31・82 を xlsx-probe の読み方で R8.10.19 版と比べ、件数は細分区域 188・市区町村 1,894・津波予報区 66・結合と領域の表現 32・火山 120 で同じ、コードの増減と名前・所属の変化は 0。版は R8.11.18（P4-GIS-I-CODE-VERSION、18:2x）とし、xlsx を reconstruction/assets/gis/source/code-20261118/earthquake-volcano-codes.xlsx に置いた（元の file 名「地震火山関連コード表.xlsx」は manifest に書く）。件数が AC02 の値と同じなので、B0 の script（p4-display-wire-max.mjs の 1894）と型の最大値の試験の数え直しは要らない。P3 spec の数の改訂: spec:1696・:1733 と D-AC13（spec:1850）の「1,892 区域」を、P1 の結果に合わせて「既知はコード表の N、形は M」の形に統合担当が行の中だけで直す（行を足さない、発注 1 の配送で当てる）。この 3 行を evidenceRefs で引く契約は本契約だけ（:1696・:1733、起草で grep。:1850 は 0 件）なので、配送で本契約の «» を付け直す",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-assets-sources.md:156 «02de6cd7264b2595»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:158 «322035c74224c9df»",
-          "display/maps/quake/source.lock.json:47 «8f06ef477b958969»",
-          "display/maps/quake/source.lock.json:51 «36e16afc5d4798af»",
-          "display/scripts/build-quake-map-assets.mjs:459 «6823e03097672ac4»",
-          "display/scripts/build-quake-map-assets.mjs:464 «0d0871e227c586f3»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:164 «48854b2d2dcc68f4»",
-          "docs/specs/reconstruction-p0-contracts.md:1696 «8a18ae48f8e8e49a»"
+          "reconstruction/contracts/p4-gis-assets-sources.md",
+          "display/maps/quake/source.lock.json",
+          "display/scripts/build-quake-map-assets.mjs",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P4-GIS-AC06",
         "requirement": "【発注 2】依存・再現・manifest。(1) 依存: mapshaper 0.7.49（P4-GIS-I-DEP=A。版はこの起草で決めた。向きの直し〔AC07 (3)〕の命令と keep-shapes の振る舞いを確かめたのがこの版の source と実行のため、p4-gis-assets-sources.md §7.2）。統合担当が AC12 の P4 で入れる。build-shapes.mjs は起動の時に node_modules/mapshaper/package.json の version が 0.7.49 でなければ止める (2) 入力: AC07 の表の 9 本の zip を引数の <archiveDir> から読み、変換の前に sha256 を manifest の layers.<層>.source.archiveSha256（AC12 の P1 の値）と照らし、違えば止める。.shp・.shx・.dbf が 1 つずつで .prj が無いこと（旧築の lock の archivePrjPolicy=absent を引き継ぐ）。dbf の字は UTF-8 で .cpg が無いので、mapshaper に encoding=utf8 を渡す（渡さないときの振る舞いは確かめていない）。zip の entry 名は UTF-8 の旗が無い cp932 で、weatherGroup・weatherCity・floodCity は shapefile が sub directory の中にあり、weatherCity は directory の名前と shapefile の名前が違うので、shapefileBaseName は entry の path の最後の要素から拡張子を除いた字で照らす（AC12 の P1、p4-gis-assets-sources.md §8.1）。点検は zip から取り出した shp を mapshaper に読ませたので、mapshaper が zip を直に読めるかは確かめていない。読めなければ作業 file を書かずに blocked で返す (3) 再現: 同じ入力から 2 回回して、書いた file の sha256 が全部同じ。生成物は JSON.stringify に改行 1 つで、地物・代表点・表の行はコードの昇順 (4) manifest（reconstruction/assets/gis/manifest.json）に足す欄: projection（AC09 (1)）。layers.<層>（AC07 の表の層ごと）に source〔url・page・version・retrievedAt・archive・archiveSha256・shapefileBaseName・codeField〕・license・sourceNotice・attribution・transform〔script・node・mapshaper・args.overview・args.zoom〕・geometryType〔polygon か polyline〕・featureCount〔archive の地物数〕・distinctCodeCount〔archive のコードの異なり〕・multiFeatureCodes〔同じコードの地物が 2 つ以上のコードとその数、spec の LOD 3 の重複の記録〕・expectedCodeCount・crsControlPoints・projectionTargetChecks・areaRatioMin〔overview・zoom ごとの最小の比とそのコード〕・knownGapsAndExclusions・outputs〔overview・zoom・anchors の path・sha256・bytes、overview と zoom は codeCount と vertexCount も〕。areaCodes・membership・tsunamiRegion の行は knownCodes の行と同じ欄（output・source・license・transform・expectedCodeCount・knownGapsAndExclusions・attribution）。build の script は manifest を書かない: 書いた file の sha256・bytes・codeCount・vertexCount・areaRatioMin・multiFeatureCodes を標準出力に出し、実装担当が manifest へ写す（P4-GIS-T04 が manifest と照らす）。knownGapsAndExclusions の要素は kind で分ける: gap〔code・name・reason、形の無い既知のコード〕・excludedFeature〔sourceCode・name・reason、除いた元の地物〕・reducedArea〔code・lod・ratio・reason、AC07 (4)〕。knownCodes の行の geometryCheck は消し、市区町村の層の行へ移す（読む所が 0 件、p4-gis-assets-sources.md §7.3。文字列でなく layers.city の source〔archive・archiveSha256〕・featureCount 1,910・distinctCodeCount 1,894・knownGapsAndExclusions〔空のコードの 16〕に分けて持つ。AC04・AC05 の「geometryCheck に書く」はこれで置き換える） (5) attribution は層ごとに「出典：気象庁ホームページ（https://www.data.jma.go.jp/developer/gis.html）の「<資材名>」を加工して作成。加工：FlEq」。areaCodes は発注 1 の knownCodes と同じ形で 2 つの xlsx を並べる。sourceNotice は気象庁の GIS のページの国土地理院の承認の表示の原文（p4-gis-assets-sources.md:102〜:103）をそのまま写し、FlEq が承認を得たと読める字を足さない（承認番号を画面や配布物に出す要は Q-G0-GSI-APPROVAL で、build の形は変わらない）。license は「気象庁ホームページの利用規約（公共データ利用規約 第1.0版）」。N03・W05 は使わない（P4-GIS-D-CITY-GAP=A・P4-GIS-D-RIVER-LINE=A）。無いと壊れる振る舞い（mapshaper）: 間引きと隣の区域と境を共有する形の保持を自前で持つことになり、LOD 2（別の区域へずれない）の確かめが重くなる。無いと壊れる振る舞い（sha256 と 2 回の照合）: 版や依存が替わっても生成物と元資料の対応を確かめられない",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:233 «0263166d18e48f4b»",
-          "reconstruction/contracts/p4-order-plan.md:720 «492cb69e55b3263e»",
-          "docs/specs/reconstruction-p0-contracts.md:1727 «0bc1409b1590c55f»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:252 «3ebc65fe2e033e27»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:103 «72a0701336a4691a»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:290 «6636b53ef4dc8c9c»"
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-gis-assets-sources.md"
         ]
       },
       {
         "id": "P4-GIS-AC07",
         "requirement": "【発注 2】層と coverage と向きの直し。(1) 層の表（層の id・資材・archive・コードの欄・形・既知の集合）: pref・地震情報／都道府県等・20190125_AreaInformationPrefectureEarthquake_GIS.zip・code・面・area-codes の prefecture（sheet 23、47）／forecastLocalE・地震情報／細分区域・20240520_AreaForecastLocalE_GIS.zip（sha256 は lock の 92f3c9a5…）・code・面・known-codes の forecastLocalE（188）／city・市町村等（地震津波関係）・20241128_AreaInformationCity_quake_GIS.zip（sha256 は lock の 56188bee…）・regioncode・面・known-codes の city（1,894）／tsunamiArea・津波予報区・20240520_AreaTsunami_GIS.zip・code・線（Q-G0-TSUNAMI-GEOM）・known-codes の tsunamiArea（66）／weatherPrefecture・府県予報区等・20190125_AreaForecastLocalM_prefecture_GIS.zip・code・面・area-codes の weatherPrefecture（64）／weatherPrimary・一次細分区域等・20190125_AreaForecastLocalM_1saibun_GIS.zip・code・面・weatherPrimary（142）／weatherGroup・市町村等をまとめた地域等・20230517_AreaForecastLocalM_matome_GIS.zip・code・面・weatherGroup（375）／weatherCity・市町村等（気象警報等）・20260226_AreaInformationCity_weather_GIS.zip（Q-G0-WEATHER-VERSION で選んだ）・regioncode・面・weatherCity（1,805）／floodCity・市町村等（指定河川洪水予報）・20241025_AreaInformationCity_river_GIS.zip・regioncode・面・floodCity（1,741、P4-GIS-D-FLOOD-AREA=A）。件数は R8.11.18 で数え直して 20261019 の表の値（p4-gis-assets-sources.md:30〜:48）と同じ（AC12 の P3、同 §8.3）。各層の zip の byte・sha256 とコードの欄の幅は AC12 の P1 の結果（同 §8.1）。市町村等（火山関係）の層は作らない（P4-GIS-D-VOLCANO-MAP=A） (2) coverage: 層ごとに、既知の集合の全部のコードが overview と zoom の両方で形を持つか、持たないものを manifest の knownGapsAndExclusions に kind「gap」で列挙する（AC12 の P1 が dbf で見つけた gap だけを書き、一覧の外で形の無い既知のコードが出たら止める）。archive のコードの無い地物と、既知の集合に無いコードの地物は kind「excludedFeature」で列挙し、一覧の外が出たら止める（旧築の lock の emptyCodeFeatureAllowlist に倣う。city の 16 と forecastLocalE の 6 は lock の names のまま。9 層の一覧は AC12 の P1 の結果で、gap は 9 層とも 0、p4-gis-assets-sources.md §8.1）。tsunamiArea はコード「0」の 4 地物（name「帰属未定1」〜「帰属未定4」、p4-gis-assets-sources.md §7.4）を理由「津波予報区に帰属しない線（コード 0 は sheet 31 に無い）」で除き、コード 0 で name がこの 4 つでない地物が出たら止める。floodCity で AC12 の P1 の一覧の外の gap が出たら、P4-GIS-D-FLOOD-AREA=A の前提（GIS の regioncode とコード表の K 列が同じ体系）が崩れるので、止めて統合担当へ返す (3) 向きの直し（実不具合: 旧築の build で港区・江東区が消え、大田区が欠片になった。archive の 3 区だけ本体の輪が反時計回りで、mapshaper は shapefile の輪の向きを直さず、-clean が穴として扱って消した、p4-gis-assets-sources.md §7.2）: 面の層は全部、読み込みの直後・-simplify の前に mapshaper の -clean rewind only-arcs を当てる（rewind は含む関係で外側を時計回り・穴を逆向きにする。only-arcs で重なりの解消と隙間埋めはしない）。-simplify の後に当てると、keep-shapes が反時計回りの本体の輪の点を戻し続けるので、3 区だけほぼ間引かれない。旧築の資材は直さない (4) 加工の後の照合（実不具合の検出）: 面の層で、向きを直した直後の地物の mapshaper の this.area を srcArea、overview と zoom の最後の段の後の this.area を outArea として、コードごとの合計の比 outArea/srcArea が 0.5 以上であること。下回るコードがあれば、コードと LOD と比を並べて止め、統合担当へ返す（統合担当が間引き率を上げるか、kind「reducedArea」で knownGapsAndExclusions に足すかを決める。1310300・1310800・1311100 は足さない）。P4-GIS-D-OVERVIEW-REDUCED=A（作者裁定 2026-11-22）で決めた: overview の 66 の（層, コード）は、実装担当が build の前に manifest の knownGapsAndExclusions へ kind「reducedArea」・lod「overview」・ratio（p4-gis-assets-sources.md §8.4 の値）で写す（city 18・tsunamiArea 12・weatherGroup 1・weatherCity 18・floodCity 17。一覧は §8.4 の (ii) の 5 行が正）。zoom の組は一覧に入れない。build で下回った（層, コード, LOD）の組が §8.4 の一覧と 1 組でも違えば（増えても減っても）、組を並べて止め、統合担当へ返す。build-shapes.mjs は manifest の kind「reducedArea」の code と lod の組を許す一覧として読み、一覧の外の組で下回れば止める（gap と excludedFeature も同じく manifest の一覧を読む）。コードの有無だけの照合では、大田区の欠片（向きを直した元の 62.46 km² の 1.2%）を形ありに数えてしまう。0.5 は起草の値で（AC12 の P8 (ii) では zoom は 9 層とも外れ 0、overview は 66 が外れた。overview の扱いは P4-GIS-D-OVERVIEW-REDUCED）、誤りの 3 区は 0・0・0.012、向きを直して全国の弧で 0.1% に間引いた起草の試しでは 0.979・0.66・0.923（同 §7.2、ほかの区域は AC12 の P8 で量る）。全国での比は build で量り、層と LOD ごとの最小の比とそのコードを標準出力に出し、実装担当が manifest の areaRatioMin へ写す。線の層（tsunamiArea）は面積の代わりに長さで照らす: 読み込みの直後の mapshaper の this.length（mapshaper.js:19145-19150、0.7.49）を srcLength、overview と zoom の最後の段の後の this.length を outLength として、コードごとの合計の比が 0.3 以上であること。下回れば面と同じく止めて統合担当へ返し、許すときは kind「reducedArea」（ratio は長さの比）に足す。「2 点以上の線」だけでは弧の端が残るので欠片を見つけられない。0.3 は起草の値で、海岸線は間引くと長さが縮むので面の 0.5 より低くした（AC12 の P8 で量る）。区間の境・島の線の描き方は M0（区域と線の対応は G0 が持つ） (5) CRS: lock の宣言（JGD2011、.prj なし）を manifest.projection に引き継ぐ。層ごとに 3 つの control point（北・中・南の地物の元の頂点、許容 0.00000005。forecastLocalE と city は lock の crsControlPoints、ほかは最初の build で向きを直した後・間引く前の頂点から選んで書く）を、間引く前の座標で照らす。全部の座標が経度 120〜155・緯度 20〜46 に入ること (6) 県の所属（Q-G0-PREF-MEMBERSHIP が AC12 の P5 で含む関係の形で閉じたときだけ）: city と forecastLocalE の各地物の向きを直した後・間引く前の this.innerX・this.innerY の点が、pref の向きを直した後・間引く前の形のどの県の中にあるかで 2 桁を決め（AC12 の P5 と同じ形で量る。同じコードの地物が複数あれば面積が最大の地物の点）、area-membership.v1.json（AreaMembershipTable）に書く。どの県にも入らないか 2 つに入るコードが出たら止める。forecastLocalE の県と、その forecastLocalE に属する city の県が違えば止める。名前やコードの先頭からは決めない (7) 区域コードの表: area-codes.v1.json（AreaCodeTable）を build-area-codes.mjs が作る。prefecture は地震火山関連コード表の sheet 23（発注 1 の入力の xlsx）、weather* と floodCity は気象の区域のコード表（AC12 の P3 で置く xlsx）から、発注 1 と同じ読み方（build-known-codes.mjs の unzip・sheetData を import、rPh を落とす、コードは字のまま、件数は manifest と照らす）で読む。sheet と列は AC12 の P3 の結果（p4-gis-assets-sources.md §8.3）に従い、見出しが違えば止める（見出しの行の探し方は P4-GIS-I-AREA-CODE-HEADER）。所属（weatherPrimary.prefecture・weatherGroup.primary・weatherCity.group）が空か、表に無いコードを指せば止める（区域名は描画の側で引く、計画 §5.3 の即断候補 C）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1720 «9d00197c5e5ae404»",
-          "docs/specs/reconstruction-p0-contracts.md:1721 «3c87a1a58035b69f»",
-          "docs/specs/reconstruction-p0-contracts.md:1724 «014de5bcd86ad48c»",
-          "display/maps/quake/source.lock.json:44 «f2d2b512027f5c49»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:41 «3ee0d52d863f5cb9»",
-          "reconstruction/contracts/p4-order-plan.md:723 «8812c66294b38f8f»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:247 «0c2775e33c8b59ee»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:250 «941274fc2308e406»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:251 «4c9a2924979bdc86»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:253 «5ac5ecca92860684»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:254 «ccd60502e3db80ba»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:257 «2a477757c83df444»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:266 «745bd4ac74c705b0»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:261 «98e957d19a02d04e»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:48 «bb783984e17d48b5»",
-          "display/maps/quake/source.lock.json:47 «8f06ef477b958969»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:291 «2194712c4945d218»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:293 «5b930e5c832a07fb»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:294 «ac6a1010a8e9b3bc»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:305 «b555380485622b9a»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:306 «64a4ee0f3787ca91»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:307 «cbfedfb8dd7eaea4»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "display/maps/quake/source.lock.json",
+          "reconstruction/contracts/p4-gis-assets-sources.md",
+          "reconstruction/contracts/p4-order-plan.md"
         ]
       },
       {
         "id": "P4-GIS-AC08",
         "requirement": "【発注 2】LOD の 1〜3・7。(1) 層ごとに overview（全体図用）と zoom 用を、同じ archive から別々に作る（zoom を overview から作り直さない、spec:1673）。間引きは mapshaper の -simplify <率> keep-shapes（線の層は keep-shapes なし）で、面の層はその後に -clean。起草の初期値は全層で overview 0.1%（旧築の値、display/scripts/build-quake-map-assets.mjs:157）、zoom 1%。値は層ごとに manifest の transform.args に書き、M0・PI の LOD 4〜6（spec:1734〜:1736）で改める。AC07 (4) で止まったときの率の変更は統合担当が決める。書き出しは GeoJSON（precision 0.00001、経緯度でおよそ 1 m）で、properties はコードだけ（AreaShapeLayer） (2) LOD を替えても各層のコードの集合が同じで、同じコードは同じ元の地物から作る（別の区域へずれない）。照合は AC07 (2) の coverage と (4) の面積の比を overview と zoom の両方に当て、overview と zoom のコードの集合が一致しなければ止める (3) 欠落・重複・空の geometry: 空の geometry の地物が出たら、コードと LOD を出して止める。同じコードの地物が複数あるのはよい（元の地物のまま）が、その数を manifest の multiFeatureCodes に残す。元資料の正当な除外は AC07 (2) の理由つきの一覧 (7) 形の無い既知のコードは knownGapsAndExclusions の kind「gap」で manifest に出し、M0 が「地図に出せない区域」として件数を出せる形にする（「対象なし」にしない）。無いと壊れる振る舞い（層ごとの 2 つの LOD）: 全体図と zoom が同じ間引きになり、spec §8.9 が改めるとした全層共通の固定値（-simplify 0.1% keep-shapes）に戻る",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1731 «d57fed2a6e2a0b3c»",
-          "docs/specs/reconstruction-p0-contracts.md:1732 «c8b379c441c3b04a»",
-          "docs/specs/reconstruction-p0-contracts.md:1733 «254368c57eb01508»",
-          "docs/specs/reconstruction-p0-contracts.md:1737 «ceb163ceeb0f881a»",
-          "docs/specs/reconstruction-p0-contracts.md:1673 «25bb675bf287880c»",
-          "display/scripts/build-quake-map-assets.mjs:157 «f5464a902888b783»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "display/scripts/build-quake-map-assets.mjs"
         ]
       },
       {
         "id": "P4-GIS-AC09",
         "requirement": "【発注 2】投影の値と代表点。(1) manifest.projection に、旧築の display/maps/quake/insets.v1.json の projectionInsetsVersion・viewBox・mainProjection・insets（id・label・geographicBounds・frame・labelPosition・projection）・referencePoints を値のまま写し、写し元の path と sha256、lock の projection（JGD2011・EPSG 6668・archivePrjPolicy absent）を添える（P4-GIS-I-PROJECTION=A。値を当てる関数は M0）。形と代表点は経緯度のまま（P4-GIS-I-SHAPE-FORM） (2) 代表点: 層ごと・コードごとに 1 つ。面の層は zoom の地物のうち面積が最大の地物の mapshaper の this.innerX・this.innerY（最大の輪の中の点で、重心が海や区域の外に出る形でも区域の中に置く）。this.innerX が null のとき（findAnchorPoint は形がつぶれた地物で null を返す、mapshaper.js:18564-18582）は、同じコードの次に面積の大きい地物で取り、全部 null なら止めて統合担当へ返す。線の層は最長の部分の真ん中の頂点（添字の中央）。bounds はそのコードの zoom の全部の地物の範囲 [西, 南, 東, 北]。複数の島と飛び地では bounds の中心と代表点が別になる（spec:1714）。<層>.anchors.v1.json（AreaAnchorTable）に書く (3) 面の層の代表点は、同じコードの overview の形の中にもあること（LOD を替えても代表点を変えない、spec:1675）。P4-GIS-D-ANCHOR-OVERVIEW=A（作者裁定 2026-11-22）で決めた: 代表点は zoom の点のまま 1 区域 1 点を保つ。overview の形の外に出てよい（層, コード）は p4-gis-assets-sources.md §8.4 の (iii) の 10 組（city の 1342100・1632100、weatherCity と floodCity の 1342100・1632100・2342400・2620800）で、実装担当が build の前に manifest の knownGapsAndExclusions へ kind「anchorOutsideOverview」で写す。一覧の外の組が外れたとき、また一覧の組が外れなくなったときは、コードと点を並べて止め、統合担当へ返す (4) 離島の inset の判定の control point: 層ごとに manifest の projectionTargetChecks に code と target（main・okinawa・ogasawara）を持ち、代表点がその inset の geographicBounds の中にあるか（main はどの inset の中でもない）を照らす。値（AC12 の P8 (iv) で 18 組とも代表点と照らして一致、p4-gis-assets-sources.md §8.4）: forecastLocalE 774→okinawa・359→ogasawara、city 4630400→okinawa・1342100→ogasawara、pref 47→okinawa・13→main、tsunamiArea 800→okinawa・321→ogasawara。weatherPrefecture 471000→okinawa・130000→main（小笠原の別のコードは無い）、weatherPrimary 471010→okinawa・130040→ogasawara、weatherGroup 471011→okinawa・130040→ogasawara、weatherCity と floodCity 4720100→okinawa・1342100→ogasawara（AC12 の P3、同 §8.3）。申し送り（M0）: 旧築は地物の外接矩形の中心で inset を 1 つ選んだ（display/scripts/build-quake-map-assets.mjs:266）が、pref の 13（本土と小笠原）と 46（本土と奄美）は 1 地物の中に main と inset の部分を持つので、M0 の関数は部分（輪）ごとに判定する。無いと壊れる振る舞い: 投影の値が無いと震央・火山・台風の点と区域の形が別の式でずれる（R49）。代表点が無いと名札と引き出し線が海の上や区域の外を指す（spec:1714）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:113 «143428ef3875c6ab»",
-          "docs/specs/reconstruction-p0-contracts.md:1711 «6e756d8232e7364c»",
-          "docs/specs/reconstruction-p0-contracts.md:1714 «9fb50d35e2308b0c»",
-          "display/maps/quake/insets.v1.json:6 «9759638c6e34ab64»",
-          "display/maps/quake/insets.v1.json:14 «223a766dbd30c472»",
-          "docs/specs/reconstruction-p0-contracts.md:1675 «35762619343ccf78»",
-          "display/scripts/build-quake-map-assets.mjs:266 «6528f1e271ed610e»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:311 «70df9fe40e453ff3»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:322 «42f34e422373dde0»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:321 «e9176b99ad2de6f0»"
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "display/maps/quake/insets.v1.json",
+          "display/scripts/build-quake-map-assets.mjs",
+          "reconstruction/contracts/p4-gis-assets-sources.md"
         ]
       },
       {
         "id": "P4-GIS-AC10",
         "requirement": "【発注 2】手に入らない資材の扱いは作者の分岐の裁定に従う: 火山（P4-GIS-D-VOLCANO-MAP=A: 電文の Coordinate の位置に点だけで、G0 は火山の資材を作らない。活火山分布の KML も防災情報の volcano_list.json も使わない。Q-GIS-VOLCANO-KML-TERMS は 2026-11-21 22:1x の作者裁定で閉じた〔利用条件が確かめられないので電文の Coordinate の位置のまま、気象庁への問い合わせは保留〕。計画:113 の「火山の位置と提供される警戒範囲」の字と spec:1722 は改めない）、河川の線と観測所（P4-GIS-D-RIVER-LINE）、洪水予報の区域（P4-GIS-D-FLOOD-AREA、A なので AC07 の floodCity の層）、市区町村→津波予報区（P4-GIS-D-TSUNAMI-REGION、A なので P4-GIS-AC11）。どの案でも、電文に無い警戒の半径を計算して描く・根拠なく県全域や市全域を塗る・名前の部分一致やコードの先頭一致で自動に当てはめる形の資材は作らない（公的な表の名前を 1 行ずつ照合して記録するのは当てはめに当たらない）。作者の分岐はどれも確定した（2026-11-21 17:51）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-assets-sources.md:216 «190940b805dddec8»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:226 «68a6f20c3c639718»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:182 «30b2ae3cb46356fd»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:183 «028f2cfd2526019f»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:185 «200f51d47f05c3e3»",
-          "docs/specs/reconstruction-p0-contracts.md:1722 «8a5776d2b41de8d7»",
-          "docs/specs/reconstruction-p0-contracts.md:1723 «ebeb35db0caee183»",
-          "test/fixtures/16_00_01_260603_VXKO70_kozagawa_l5.xml:118 «b110365c39bd7b9d»",
-          "test/fixtures/16_00_01_260603_VXKO70_kozagawa_l5.xml:130 «92612ad0753602fd»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:243 «f7313981da3005e7»"
+          "reconstruction/contracts/p4-gis-assets-sources.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "test/fixtures/16_00_01_260603_VXKO70_kozagawa_l5.xml"
         ]
       },
       {
         "id": "P4-GIS-AC11",
         "requirement": "【発注 2、P4-GIS-D-TSUNAMI-REGION=A のときだけ。ほかの発注 2 の AC と依存の裁定を待たない】市区町村→津波予報区の表。入力: 気象庁の「津波予報区に対応する市町村対応表」の PDF（版と sha256 は p4-gis-assets-sources.md の §6.1、repo に置く）（統合担当が AC12 の P6 で reconstruction/assets/gis/source/tsunami-shichouson/tsunami_shichouson.pdf に置く）と、実装担当が書くその転記 transcription.tsv（同じ directory、列は津波予報区名・都道府県名・市町村名、PDF の 1 項目 1 行、PDF のとおりの字）。build に PDF の解析を入れない。照合表 match.tsv（同じ directory、実装担当が書く）: （都道府県名、市町村名）を鍵に、7 桁のコード（sheet 24 の city）か「除外」と理由を 1 行ずつ持つ。完全一致した行も持つ。政令市は 1 区 1 行（区への展開を『市名で始まる区』の規則にしない）、北九州市は PDF が名指しした区だけ、2 つの予報区に分かれる市町村は両方の行。除外は理由つきの一覧（北方領土の 6 村: sheet 24 に 7 桁のコードが無い）。政令市・北九州市・北方領土の扱いは P4-GIS-I-TSUNAMI-CITY-DETAIL。出力: build-tsunami-region.mjs が転記・照合表・known-codes.v1.json から、7 桁 → 津波予報区のコード（66 のうち 1〜2）の表を reconstruction/assets/gis/tsunami-region.v1.json（CityTsunamiTable、行は city の昇順、tsunamiAreas はコードの昇順）に書き、manifest に AC04 と同じ欄を持つ。attribution の字は AC04 と同じ形で「出典：気象庁ホームページ（https://www.jma.go.jp/jma/kishou/know/jishin/joho/tsunami-yohoku.html）の「津波予報区に対応する市町村対応表」（令和８年３月26日時点）を加工して作成。加工：FlEq」（利用条件は公共データ利用規約 第1.0版、p4-gis-assets-sources.md:208）。受入: 転記の市町村名の項目が 675（PDF の 82 セルを読点で区切った数）。転記の全行が照合表の行か除外の一覧に当たり、一覧の外で照合できない行が 0。転記の津波予報区の名前は 66 と過不足なく一致。照合表の 7 桁は全部 city にある。市区町村→EEW の区域は発注 1 の city.forecastLocalE で、計画:113 の『市区町村→EEW の区域・津波予報区の表』はこの 2 つで揃う。無いと壊れる振る舞い: 地域設定（H50、spec:3094）が市区町村から津波予報区を引けない",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-assets-sources.md:202 «6924388a8a813250»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:205 «60442b2eec265b8d»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:208 «c089b02010b42c73»",
-          "reconstruction/contracts/p4-order-plan.md:113 «143428ef3875c6ab»",
-          "docs/specs/reconstruction-p0-contracts.md:3094 «825ec0860a56166e»"
+          "reconstruction/contracts/p4-gis-assets-sources.md",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P4-GIS-AC12",
         "requirement": "【発注 2 の点検、統合担当が baseOid の割当の前に行う】P1 資材: AC07 の表の zip（weatherCity は P2 で選んだ 1 本）を https://www.data.jma.go.jp/developer/gis/<file 名> から取り、byte・sha256・last-modified をこの AC に書き、repo の外の <archiveDir> に置く（forecastLocalE と city は lock の sha256 と一致すること）。zip ごとに .shp・.shx・.dbf が 1 つずつで .prj が無いこと、shapefile の名前、dbf のコードの欄の名前と幅、地物数、コードの異なり、コードの無い地物の name、既知の集合（AC07 (1)）に無いコードとその name、地物の無い既知のコードを dbf で数え、AC07 (2) の gap と excludedFeature の一覧としてこの AC に書く（city は AC05 の P1 で済み: 地物 1,910・異なり 1,894・空 16。tsunamiArea は p4-gis-assets-sources.md §7.4 で済み）。P2 気象警報の版: Q-G0-WEATHER-VERSION を閉じる。P3 区域コードの表の入力: jmaxml_20261118_Code.zip（AC05 の P2 の sha256 194122…）の中の AreaInformationCity と AreaForecastLocalM の xlsx を reconstruction/assets/gis/source/code-20261118/weather-area-codes.xlsx に置き、元の file 名と sha256 を書く。府県予報区等・一次細分区域等・市町村等をまとめた地域等のコードと名前と所属（関係表）、AreaInformationCity の気象警報の列（20261019 版の F 列）・まとめた地域等の列（E 列）・指定河川洪水予報の列（K 列）の sheet 名・見出し・列を表にしてこの AC に書き、件数（20261019 版で 64・142・375・1,805・1,741、p4-gis-assets-sources.md:38〜:48）を R8.11.18 で数え直す。地震火山関連コード表の sheet 23 も R8.11.18 で更新された（AC05 の P2 の更新履歴）ので、県の 47 のコードと名前を R8.11.18 の xlsx で数え直す（起草で読んだ R8.11.18 の sheet 23 は 01〜47 の 47 行）。気象警報の列が 1 でまとめた地域等の列が空か 0 の行を数え（20261019 版の全 2,082 行では 183 行が空か 0、p4-gis-assets-sources.md:43）、1 行でもあれば WeatherCityName.group と AC07 (7) の止め方を改めてから割り当てる。気象の 5 層の projectionTargetChecks の code（沖縄本島と小笠原）も書く。P4 依存: main で npm install --save-dev --save-exact mapshaper@0.7.49 を回し、package.json と package-lock.json の差が mapshaper とその依存だけであることを確かめて commit し、ゲートを回す。npm ci --ignore-scripts の後に node node_modules/mapshaper/bin/mapshaper -v が 0.7.49 を出すことも確かめる（旧築の display/package-lock.json の mapshaper とその依存で install の script を持つのは optional の better-sqlite3・msgpackr-extract だけ。CI は --ignore-scripts で入れる）。P5 県の所属: Q-G0-PREF-MEMBERSHIP を閉じる。P6 AC11 の PDF: tsunami_shichouson.pdf（sha256 95bff15a…、p4-gis-assets-sources.md:203）を reconstruction/assets/gis/source/tsunami-shichouson/ に置く。P7 decisionBranches の status「起草案」が 0 件であることを確かめる（P4-GIS-I-SHAPE-FORM は 2026-11-21 22:3x に A で確定した）。P8 下見: P1 の zip で 9 層に AC07 (3)(4) と AC08 (1) の初期値（overview 0.1%・zoom 1%）の mapshaper の段を当て、次をこの AC に書く。(i) 層ごとに -clean rewind only-arcs の前と後の this.area を比べ、値か符号が変わったコード（期待は city の 1310300・1310800・1311100 だけ。ほかが出たら止め、その層の向きを確かめてから割り当てる） (ii) 面の 8 層の面積の比が 0.5、tsunamiArea の長さの比が 0.3 を下回るコードと比 (iii) AC09 (3) の zoom の代表点が overview の形の外に出るコード (iv) AC09 (4) の projectionTargetChecks の全層の値（tsunamiArea の 800・321 を含む）を代表点と照らした結果。(ii)〜(iv) で外れたら、率・reducedArea・代表点の取り方・control point の値を決め、T05 の 0.5 倍と初期値を確かめてから割り当てる（起草の試しは 4 地物だけ、p4-gis-assets-sources.md §7.2）。P1〜P8 が済むまで発注 2 の baseOid を割り当てない（AC11 だけを先に発注するときは P6 だけで足りる）。無いと壊れる振る舞い: 実装担当が 1 GB 余りの zip を取れない環境で build を始め、sha256 と既知の一覧の照らし先が無いまま gap を自分で決める。点検の結果（2026-11-21 夜、子が Mac mini で集めた ~/dev/p4-g0o2-precheck-r0.md を p4-gis-assets-sources.md §8 に写した）: P1 済み（9 本の byte・sha256・last-modified は §8.1。forecastLocalE と city は lock の sha256 と一致し、.prj は全部 0。dbf のコードの欄と数、gap は 9 層とも 0、excludedFeature の一覧は §8.1。<archiveDir> は Mac mini の ~/dev/g0-archive〔2026-11-22 に統合担当が cp -c で置き、9 本の sha256 が §8.1 と一致〕） P2 済み（20260226 を選んだ。Q-G0-WEATHER-VERSION を閉じた） P3 済み（xlsx は 20261118_AreaInformationCity-AreaForecastLocalM.xlsx、385,082 byte、sha256 3c410605201b9250df2763ea77986e96553bb38655de4b4f646fd914e0ae96d6。sheet と見出しは §8.3。件数は 20261019 版と同じ 64・142・375・1,805・1,741、sheet 23 は 47。気象警報の列が 1 でまとめた地域等が空か 0 の行は 0 なので、WeatherCityName.group と AC07 (7) の止め方は改めない。気象の 5 層の control point は §8.3 と AC09 (4)。xlsx は 2026-11-22 に reconstruction/assets/gis/source/code-20261118/weather-area-codes.xlsx に置いた〔sha256 一致〕） P4 済み（2026-11-22。lockfile の差は mapshaper とその依存の追加 193 だけで、消えた・版が変わったパッケージは 0。mapshaper -v は 0.7.49。install の script を持つ better-sqlite3・msgpackr-extract は mapshaper の optional の依存で、旧築の display/package-lock.json にも入っている〔起草の「install の script は無い」は誤り〕。CI は --ignore-scripts で入れ、tag で動く release.yml だけが npm ci） P5 済み（全部ちょうど 1 県。Q-G0-PREF-MEMBERSHIP を閉じた） P6 済み（2026-11-22、reconstruction/assets/gis/source/tsunami-shichouson/tsunami_shichouson.pdf、233,109 byte、sha256 一致） P7 済み（2026-11-22、起草案 0。P8 から出た 5 本のうち作者の P4-GIS-D-OVERVIEW-REDUCED・P4-GIS-D-ANCHOR-OVERVIEW は 2026-11-22 06:5x の作者裁定で A、統合担当の 3 本は 2026-11-21 23:4x に確定） P8 済み（(i) 向きが変わったのは city の 1310300・1310800・1311100 だけ〔相対差 1e-9 で数えた。完全一致だと誤差で 33〜275 地物、P4-GIS-I-REWIND-TOLERANCE〕 (ii) zoom は 9 層とも外れ 0、overview は 66 が外れた〔P4-GIS-D-OVERVIEW-REDUCED〕 (iii) 4 コード〔P4-GIS-D-ANCHOR-OVERVIEW〕 (iv) 18 組とも一致。T05 の 0.5 倍は 3 区とも両方の LOD で満たす。weatherCity だけ交差と隙間が多い〔P4-GIS-I-WEATHER-CITY-REPAIR〕。生成物の byte は 2026-11-22 未明に量った: overview 0.1% の 9 層の合計 7,820,270 byte、zoom 1% の合計 32,536,353 byte〔~/dev/p4-g0o2-overview-rates.md〕）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-assets-sources.md:30 «51b101ad4dac4018»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:31 «ef8179eae17e7bb4»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:33 «530242af50c966d6»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:37 «07fe64974eec75e5»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:38 «05297dc012436785»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:39 «77dc56091a75d135»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:40 «77eec3a06d85be19»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:41 «3ee0d52d863f5cb9»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:43 «5690cdd32771f7f5»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:203 «40888db6cb864fe2»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:265 «033d99fcdda598f3»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:257 «2a477757c83df444»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:280 «bb7a8f856c6c8a90»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:281 «fa7f66056deb73ab»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:282 «85661d0f6d409e90»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:283 «9273f5e5060b43d7»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:284 «09bc9463280f2b50»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:285 «d1e240be3b091e4d»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:286 «33e300807dd60fe7»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:287 «bdd90d0cbaa15c27»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:288 «76f84d77e6dcec3b»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:299 «eeb043ea46580ce2»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:300 «b868257711496b18»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:304 «a38b225f265c9472»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:308 «94cee9ae3d1dd85f»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:309 «d3870289439782a0»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:310 «da51c29f641a6227»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:316 «12bedb6928d2de18»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:317 «c003e7c0af31eeed»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:323 «0eb572aed3e166a2»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:325 «70451b9dd54acf71»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:326 «25d0fd5cd36705f9»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:330 «de399208a2d84202»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:331 «900e726a3a81bd10»"
+          "reconstruction/contracts/p4-gis-assets-sources.md"
         ]
       },
       {
         "id": "P4-GIS-AC13",
         "requirement": "【発注 2 の配送、統合担当が行の中だけ直す（行を足さない）】原文の改訂（P4-GIS-I-PREF・P4-GIS-I-PROJECTION・P4-GIS-D-RIVER-LINE と AC05 の P1 の約束の段）。spec: (1) spec:421 の D01 の「都道府県 dissolve」を「都道府県は気象庁の都道府県等の GIS をそのまま使う」に、「既存 1,892 区域」を「1,894 区域」に (2) spec:1695 の AreaForecastLocalE の「県対応表を介して dissolve し、全体図の県輪郭を生成する」を、県の輪郭は都道府県等の GIS から作り細分区域の dissolve をしない形に (3) spec:1703 と :1705 の段落を同じ形に（名前の部分一致やコードの先頭から県を決めない約束は残し、所属は形の包含で確かめると書く） (4) spec:1724 の都道府県の行を「気象庁の都道府県等の GIS（2 桁、47）、所属は形の包含で確かめる」に。計画 p4-order-plan.md:113 の G0 の行: 直すのは (5)「47 県・1,892 区域」を 1,894 に (6)「河川・区間・観測点と洪水予報の区域」を「洪水予報の区域（市町村等〔指定河川洪水予報〕）」に（P4-GIS-D-RIVER-LINE=A で河川・区間・観測点は持たない） (7)「緯度経度→画面の投影 1 つ」を「投影の値（関数は M0）」に（P4-GIS-I-PROJECTION=A）。意図して残すのは「火山の位置と提供される警戒範囲」（P4-GIS-D-VOLCANO-MAP=A で G0 は火山の資材を作らないが、AC10 のとおり改めない）。spec:421・:1695・:1703・:1705 を «» で引く契約は無く、spec:1724 と計画:113 を引くのは本契約だけ（2026-11-21 の git grep）なので、配送で本契約の «» を付け直す。無いと壊れる振る舞い: 次の契約の起草が spec と計画の dissolve・1,892・河川の線・投影の字を読み、配送した資材と違う前提で書く。配送の記録（2026-11-22、統合担当）: (1)〜(7) を行の中だけで当て、本契約の «» を付け直した。実装担当が挙げた契約の字から外れた所 6 つ（mapshaper の呼び方・zip の名前の読み・build-known-codes.mjs の export・代表点と範囲を 5 桁に丸める・manifest に足した字・control point と範囲の照らし方）は、契約適合のレビューで全部採用とし、allowedPaths の 3 項を実物に合わせて改めた。統合担当の決め: P4-GIS-I-WEATHER-CITY-REPAIR=A の数は manifest の weatherCity の行の mapshaperRepair に記録した（overview の直せない交差 309・消した細い隙間 177、zoom 458・252）。tsunamiArea の multiFeatureCodes は残した地物だけで数える（{}。コード「0」の 4 地物は excludedFeature に載っている）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:421 «fd721826f213cd31»",
-          "docs/specs/reconstruction-p0-contracts.md:1695 «c1a24d6024ed970a»",
-          "docs/specs/reconstruction-p0-contracts.md:1703 «2b266f5749ddd203»",
-          "docs/specs/reconstruction-p0-contracts.md:1705 «ee8636857177c9a8»",
-          "docs/specs/reconstruction-p0-contracts.md:1724 «014de5bcd86ad48c»",
-          "reconstruction/contracts/p4-order-plan.md:113 «143428ef3875c6ab»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-order-plan.md"
         ]
       }
     ],

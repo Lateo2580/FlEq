@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "84c2c6269d3d841793ec0a285c4807d9a438897c",
-    "sha256": "d8c2fd115f8a1a510bf69018ce178b40d27a31e231127753f8ec53437c3f05e9",
+    "sha256": "f5b3ed51333c1c2f17ef7e49cf20dacfe54369269b1c777ebb90355aa275fabb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-DPM-D-WINDOW-SET",
@@ -305,70 +303,53 @@
         "id": "P3-DPM-AC01",
         "requirement": "道具の保存の器を製品から取る（定数の写しをやめる）: (1) runner.ts:194〜195 の BYTE_LIMITS を、runtimeUnits の 12 unit それぞれの linkedUnitCodecs[unit].maxEnvelopeBytes に替える（12 の codec が全部持つ値で、checkpoint.ts:223 が保存の最後の守りに使う）。runner.ts:15 の import の行は消さずに、AC02 の EVENT_LIMIT・LONG_PERIOD_LIMIT（seismic-unit）と SNAPSHOT_BYTES（view-projector）の import に入れ替える（行の数を保つ） (2) 結果の identity（runner.ts:308）に effectiveLimits を足す: unit ごとの maxEnvelopeBytes、U-Q の件数の上限（AC02）、snapshot の上限（AC02 の SNAPSHOT_BYTES）。足す理由: 測定のために上限を書き換えた checkout は gitHead（runner.ts:255）では見分けられない。effectiveLimits は決定的な値なので本体に置く（T02 の bodyHash の一致を崩さない） (3) 合否の式（runner.ts:534）と 4 条件は変えない。byte の使用率は今も判定に使わない (4) 無いと: 11-12 夜の N2・N3 で U-E.bytes が道具の古い上限 262,144 の 106% と出た（製品の器 2,190,935 の 12.7%）。U-T（道具 4,194,304・製品 11,354,432）・U-N（294,912・3,139,385）・U-F（33,554,432・製品は印と原文の予算を足した値）も同じ形",
         "evidenceRefs": [
-          "reconstruction/test/disaster/runner.ts:194 «f94bca981beba75f»",
-          "reconstruction/test/disaster/runner.ts:195 «848d0f7dcf7ea5fc»",
-          "reconstruction/test/disaster/runner.ts:15 «c6f4a16bbfca2fd7»",
-          "reconstruction/test/disaster/runner.ts:339 «614c08d3705c4c8c»",
-          "reconstruction/test/disaster/runner.ts:261 «977806efe5989306»",
-          "reconstruction/test/disaster/runner.ts:579 «622b9a2b3f5e5ae2»",
-          "reconstruction/src/checkpoint/checkpoint.ts:223 «79ffa012cb68d408»"
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts"
         ]
       },
       {
         "id": "P3-DPM-AC02",
         "requirement": "件数と snapshot の上限を製品から読む（P3-DPM-D-LIMIT-SOURCE=A）: (1) seismic-unit.ts の末尾（1689 行の後）に export { EVENT_LIMIT, LONG_PERIOD_LIMIT }; の 1 行を足し、view-projector.ts の末尾（935 行の後）に export { SNAPSHOT_BYTES }; の 1 行を足す。どちらも既存の行の中身と位置を変えず、製品の振る舞いを変えない (2) runner.ts:115 の U-Q.events の 512 と U-Q.longPeriods の 256 を、その export に替える (3) 他の unit の件数の上限（U-E の family 512・U-T・U-W・U-F・U-N）は手書きのまま（今回の測定で変えない。残存） (4) 無いと: 件数 768・1024 の build を測ったとき、道具が 512 を上限として使用率と 90% 越えを出す（11-12 夜に実際に起きた）",
         "evidenceRefs": [
-          "reconstruction/src/units/seismic/seismic-unit.ts:39 «23e2767de41415bd»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1709 «b850bb9aca0d01ab»",
-          "reconstruction/src/view-projector/view-projector.ts:35 «6dd7dad3794ebbb1»",
-          "reconstruction/test/disaster/runner.ts:115 «f3915799afc7d27a»"
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/test/disaster/runner.ts"
         ]
       },
       {
         "id": "P3-DPM-AC03",
         "requirement": "山の写し（1 段目の出力。P3-DPM-D-PEAK=A）: (1) runStage1 の RunOptions に peakOut?: string を足す。settled（runner.ts:382）の終わりで、unit ごとの最新の encode の bytes（観測の表の `${unit}.bytes` の current）の合計を数え、それまでの最大を越えたら、その時刻（仮想の wall）・合計・unit ごとの bytes と世代（encode の CheckpointMeasurement.generation）と、memoryFiles の Map の写しを覚える。Map の写しは値の参照だけ（memoryFiles の write は data.slice() で新しい配列を作り、閉じた後に書き換わらない、runner.ts:242〜245）。計量は unit の数に比例し、state を直列化しない (2) 結果の本体に peak（atMs・totalBytes・unit ごとの bytes と generation）を書く（決定的） (3) peakOut があれば、status が Pass か Fail の run の後に、Map の写しのうち state の directory（harness の stateDirectory を resolve したもの）の下の file を peakOut/state/ の下へ同じ相対 path で書き、peakOut/peak.json に schema（p3-disaster-peak-v1）・contractId・scenario・digest・gitHead・effectiveLimits・peak・その時点の snapshot の計量（山を更新した時は lastSnapshot の参照だけを覚え、peak.json を書く時に measureSnapshot を 1 回だけ呼ぶ。settle ごとに snapshot を直列化しない。参照が無ければ null）・file ごとの相対 path と bytes と sha256 を書く。state の directory の外の file は数だけ skippedFiles に書く。blocked の run は書かない (4) peakOut と checkpointFileSystem を一緒に渡したら Error（メモリの Map が無く写せない） (5) 正式の口（disaster.test.ts:441）は環境変数 FLEQ_DISASTER_PEAK_OUT を peakOut に渡す（無ければ今のまま）。足す理由: 2 段目が災害の日の最も重い state から本物の host を起こすため。無いと、Pi の保存・復元・EEW の待ちを空の state か手で組んだ state でしか測れない",
         "evidenceRefs": [
-          "reconstruction/test/disaster/runner.ts:420 «5b1d0bec8cfc5a1d»",
-          "reconstruction/test/disaster/runner.ts:243 «c51c6ab08c1a2083»",
-          "reconstruction/test/disaster/runner.ts:246 «c323941381ca230e»",
-          "reconstruction/test/disaster/runner.ts:367 «e73452581ba43ce3»",
-          "reconstruction/test/disaster/disaster.test.ts:442 «f04126d4d4a77c35»"
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/test/disaster/disaster.test.ts"
         ]
       },
       {
         "id": "P3-DPM-AC04",
         "requirement": "2 段目の測り手（P3-DPM-D-STAGE2=A。新しい file reconstruction/test/disaster/pi-measure.mjs、node で動き vitest・Chrome・Mac の path を使わない）: node reconstruction/test/disaster/pi-measure.mjs --peak <dir> --work <dir> --out <file> [--launches 5] [--probe-seconds 60] [--node <path>]。(1) 前提は dist（AGENTS.md の reconstruction ゲートの tsc 3 本）。host は host-launcher.mjs を子 process で起こし（run.mjs の startHost と同じ config の形: wsUrl・stateDirectory・diagnosticDirectory・obsPath・wallOriginMs・startedWallMs・notification \"silent\"・memEveryMs 1000）、投入は run.mjs の startInjector（wallNow を渡して start の time を送る、P3-CLOCK-CHECK-001 の時計の確かめ）。host-launcher.mjs・run.mjs・frames.mjs は変えない (2) 起動は launch 0（空の state）と launch 1..L（毎回 peak/state を work/launch-k/state へ写し直す。Linux なので cp -c は使わない）。wallOriginMs は peak.json の peak.atMs（host の壁時計は wallOriginMs＋子の performance.now、host-launcher.mjs:41）。fork から ready（host-launcher.mjs:75）までを readyMs として測る。復元の値は readyMs の山と空の両方を書く（差が復元の分の見積もり。Node の起動と dist の読み込みを含むため） (3) ready の後 probe-seconds の間: EEW（frames.mjs の eewVariant）を 200 ms ごとに 1 通。EventID は launch ごとに 5 つを順に回し、各 EventID は 1 秒に 1 報、Serial を 1 つずつ上げ、報の時刻は EventID ごとに max(前の報の時刻＋1000, wall) にする（run.mjs:505 の VTSE41 の形）（EEW の新旧は Control/DateTime で決まり〔P3-VM-AC03〕、同じ秒の続報は採られない見込みのため。family の 512 件〔10 分〕も越えない）。大きい unit を dirty にする入力を、probe の始め（t=0）から 5 秒ごとに U-T・U-Q・U-W・U-F の順に 1 通: U-T は 32-39_11_02_250206_VTSE41 の時刻を今の wall に寄せ EventID を替えた報、U-Q は 32-35_04_04_240613_VXSE53 の同じ形、U-W は 15_16_02_251222_VPWW57、U-F は 81_01_04_251222_VPWP50 の時刻を今の wall に寄せた報（官署は替えず、件数を増やさない）。投入の半ばで 1 回だけ run.mjs の stations30k の VXSE53（観測点 30,000、山の state では畳みが起きうる）。終わりに host を止め（{t:\"stop\"}）、obs の JSON Lines と診断の日別 file を読む。T4 のために SSE の /events を 1 本つないで読み捨てる (4) 集計（launch 1..L を併せた分布と launch ごとの値）: (a) 保存: kind checkpoint の measurement を unit × stage（encode・write・fileSync・close・rename・directorySync・verify）ごとに件数・p50・p90・最大の ms と bytes の最大。復元の後の最初の世代の保存は firstSave として分ける (b) EEW の待ち: 採られた EEW（その inputId の U-E の generationRaised がある）ごとに、投入→T0（startInjector の投入の時刻を launcher の clock 行で host の時計へ写す、aux-measures.mjs:28 の hostMsOf）・T0→T2・投入→T2・T2→T4（marker）。作者に報告する線（約 40 ms、P3-QC-AC11 (3)）は投入→T2 で、main の詰まり（大きい snapshot の直列化など）は投入→T0 に出る。標本を、投入の時刻（host の時計）が urgent の unit（unit-coverage.ts:16 の executionPlaces から引く）の encode の区間の中・seismic の encode の区間の中・どちらでもない、の 3 組に分け、組ごとに件数・p50・p99（100 件未満は観測最大と書く）・最大。採られなかった EEW と dirty の入力は数だけ書き、値から外す。送った EEW のうち採られたものが 9 割に届かなければ status blocked（probeNotAdopted。採られない投入で測った値を出さない） (c) RSS: mem の行の rss・heapUsed の最大と ready の直後の値 (d) publishSerialization の bytes と durationMs の最大 (e) 畳み: 診断の日別 file の seismicStationsFolded（INFO）の count の合計。INFO は列が溢れると先に捨てられるので、終了要約の file があればその droppedDiagnostics の INFO を並べる（無ければ null） (f) 復元の確かめ: 診断に checkpointRestoreRejected・checkpointSchemaDiscarded があれば status blocked（restoreRejected）で値を出さない。peak.json の unit ごとに、その launch の最初の保存の世代が peak の世代より大きければ restored、その launch で保存が無ければ unverified と書く（復元しただけでは保存しない unit がありうるため。owner-host.ts の restore は世代の帳簿を付けるだけ）。保存があったのに世代が peak の世代以下なら、その unit は復元されずに空から始まっている（両方の slot が無いと checkpoint.ts:173 が診断なしで empty を返す）。dirty の入力を当てる U-T・U-Q・U-W・U-F のどれかがこの形なら status blocked（restoreMissing）で値を出さない（空の state の値を山の値として出さない） (5) 結果は 1 file（frozen.js の sealSelfHash で自己 hash）。schema p3-disaster-pi-measure-result-v1、peak.json の scenario・digest・gitHead・effectiveLimits、測った機械（os.arch・cpus()[0].model・totalmem・Node の版）、launch ごとの値と併せた分布。合否は付けない（器を広げてよいかは、作者が値を見て、上限を変える契約で決める） (6) 上限の照合: 起動の前に、動かす dist の export（reconstruction/dist/src/units/seismic/seismic-unit.js の EVENT_LIMIT・LONG_PERIOD_LIMIT と seismicUnitCodec.maxEnvelopeBytes、reconstruction/dist/src/view-projector/view-projector.js の SNAPSHOT_BYTES、AC02）を peak.json の effectiveLimits と比べ、違えば status blocked（limitMismatch）。無いと、768 の山の写しを 512 の build で復元して測っても気づけない (7) 子が ready を 120 秒で返さない・途中で落ちる・injector.broken が立つ、のどれかで status blocked（hostFailed）。後始末で host が残っていれば、先に SIGTERM を送って最大 20 秒待ち、まだ残っていれば SIGKILL を送る（2026-11-14 の改訂。SIGKILL だけだと host が診断の日別 file と終了要約を書かず、blocked の理由を診断から分けられない。Q-DPM-WINDOW-20261114 (3)）。起動の中で blocked になった結果には、起動の番号（launch）、host の終わり方（hostExit: code と signal）、道具が送った signal（terminatedBy: SIGTERM・SIGKILL・null〔道具が送る前に host が終わった〕）、host が書いた WARN・ERROR の診断の reason ごとの数（hostReasons。mailboxRejectedItemLimit は host が投入に追いつかずに入力を断った印）を足す。limitMismatch と山の file の照合は起動の前なので、これらの欄を持たない。blocked の分け方とやり直しの回数は AC06 (5)。残存（2026-11-14）: この経路（後始末の SIGTERM と、blocked の結果の 4 欄）に repo の中の試験は無い〔→ 2026-11-15 夜、P3-PI-MEASURE-BLOCKED-TEST-001 の T01（reconstruction/test/disaster-blocked/pi-measure-blocked.test.ts、f1472061・6c8a5fda）で試験を足した。Mac mini のゲートと Pi〔Linux aarch64〕で通った。下の証拠不足の 2 件は残存のまま〕。根拠は手の確かめ 3 回（起草の確かめ〔R2S の小さい山で host を 4 秒 SIGSTOP し、blocked hostFailed・terminatedBy SIGTERM・hostReasons に mailboxRejectedItemLimit 2〕、ヘルツの新旧の比較〔直す前と後の pi-measure.mjs で同じ止め方をした結果の照合〕、Opus の結果の file の照合）。証拠不足で、どちらも分類には効かないもの 2 件: (i) 子の error の通知を host の終わりとして扱う所 (ii) host が自分で終わっても、exit の通知が後始末より遅れると terminatedBy が SIGTERM と書かれうる所。無いと: Pi で本物の worker と SD の上の保存・復元・EEW の待ち・RSS を測る口が無い（Q-DPM-PI）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/host-launcher.mjs:41 «4113ec73f724a47d»",
-          "reconstruction/test/eew-e01/host-launcher.mjs:57 «2edccdb967d3bc9e»",
-          "reconstruction/test/eew-e01/host-launcher.mjs:75 «fc00f83c8ca49387»",
-          "reconstruction/test/eew-e01/aux-measures.mjs:28 «8658990c3c001faa»",
-          "reconstruction/test/eew-e01/run.mjs:124 «efac49ec53682715»",
-          "reconstruction/test/eew-e01/run.mjs:1058 «aadf6cc2a5777cbf»",
-          "reconstruction/test/eew-e01/frames.mjs:47 «54e873cc2c9e22d4»",
-          "reconstruction/src/runtime/unit-coverage.ts:16 «d322b87ac6931d20»",
-          "reconstruction/src/checkpoint/checkpoint.ts:173 «564a91036c15104a»",
-          "reconstruction/test/eew-e01/run.mjs:505 «b7a1e36486a0b7c1»"
+          "reconstruction/test/eew-e01/host-launcher.mjs",
+          "reconstruction/test/eew-e01/aux-measures.mjs",
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/frames.mjs",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts"
         ]
       },
       {
         "id": "P3-DPM-AC05",
         "requirement": "地震の畳みの試験を今の器で畳みが起きる量に直す（P3-DPM-D-FOLD=A。seismic-host.test.ts の widest fold、373 行の it）: (1) 389 行の 17 件を、U-Q の encode の bytes（observations の kind checkpoint・U-Q・encode の最後の bytes）が seismicUnitCodec.maxEnvelopeBytes の 0.8 倍以上になるまで積む形に替える（上限 120 件、届かなければ Error）〔P3-SEISMIC-EVENT-LIMIT-001 で 0.9 倍にした。器 26,519,529 では 0.8 倍に観測点 30,000 の報を足しても器に届かず、畳みが起きなかった。0.9 倍は「0.8 倍以上」の内〕。0.8 は 11-12 夜の補助の測定（qc-measure-ac11.md: 512 で 40 件 12,540,391 byte／器 15,515,625、768 で 52 件 16,301,983／20,498,153 を先に入れ、観測点 30,000 の VXSE53 で畳みが起きた）から (2) host() の戻り値（157 行）に診断の directory を足し、試行ごとに h.stop() の後、日別 file の seismicStationsFolded の count を数えて行（rows）に folded と piled（積んだ件数）を足す。folded が 0 の試行があれば Error (3) seismicUnitCodec は it の中で const { seismicUnitCodec } = await import(\"../../src/units/seismic/seismic-unit\") と読む（import は 1〜14 行で、行を足せないため）。行の数を変えない（157 行と 385〜404 行の中で直す。後ろの 406・409・461・478 行は p3-seismic-host-expiry-test.json が «» で引く） (4) 無いと: 器を 15.5 MB に広げた後も 17 件のままで、畳みが 0 回のまま緑になり、畳みの最中の EEW の待ちを測らずに値を報告する（2026-11-12 夜に実際に起きた）",
         "evidenceRefs": [
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:373 «f8307b96c979e627»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:389 «87a0751b48003f41»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:403 «80d506a7d25c35e2»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:157 «b7ff60c3404f395d»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:146 «9b03d893503e5ce6»"
+          "reconstruction/test/seismic-unit/seismic-host.test.ts"
         ]
       },
       {
         "id": "P3-DPM-AC06",
         "requirement": "測定の手順（統合担当。道具の code に入れない）: (1) Mac mini の 1 段目: 測る commit（M。公開の origin/main にある 2858bd5d より後の commit で、窓の前に記録する。2026-11-14 の窓は 4088ea62）の使い捨ての checkout を 3 つ（c512 今の製品・c768 件数 768＋snapshot を広げた build・c1024 件数 1024＋snapshot を広げた build。書き換えは P3-DPM-D-OVERRIDE=A で、件数は seismic-unit.ts:39 の EVENT_LIMIT だけを変え、LONG_PERIOD_LIMIT は 256 のまま〔U-Q の maxEnvelopeBytes は 15,515,625・20,498,153・25,480,681、Q-DPM-WINDOW-PREP (2)〕。M に detached で置いた独立の clone を cp -cR で写し、linked worktree は写さない。checkout ごとに git diff --no-ext-diff --no-color --full-index --src-prefix=a/ --dst-prefix=b/ の sha256 を記録する）作り、tsc 3 本の後に N3 だけ（P3-DPM-D-WINDOW-SET=A）を FLEQ_DISASTER=1・FLEQ_DISASTER_SCENARIO=N3・FLEQ_DISASTER_DATA・FLEQ_DISASTER_DIGEST・FLEQ_DISASTER_OUT・FLEQ_DISASTER_PEAK_OUT で流す（p3-disaster-capacity.json の requiredCommands の形。正式の口は SCENARIO と OUT が無いと止まり、N3 は DATA が無いと dataMissing になる）。Mac mini の PEAK_OUT と OUT は checkout の外に置く（checkout を消しても peak.json と結果が残るように）。1 段目の前に、M で FLEQ_DPM_STAGE2=1 の T02b を回す（P3-DPM-D-T02-GATE）。snapshot を広げる値は、先に件数 768・1024 の build で snapshot を広げずに流した結果の snapshot の total（区切りの checkpoints・要約の遷移 summaryTransitions・山の peak.json の 3 か所。区切りの間の山は見ない）の最大を越える最小の 2 の冪の MiB とし、記録する（768 と 1024 で 1 つの値。最大が 1 MiB 未満なら 1 MiB で、view-projector.ts:35 を書き換えない、Q-DPM-WINDOW-PREP (3)。広げた後に tsc 3 本と diff の sha を取り直し、本番の 3 本の peak.json の digest が同じで gitHead が M であることを確かめる） (2) Pi: 窓の前（旧築を動かしたまま）に、置き場 ~/p3-bench の下へ 3 つの checkout（~/p3-bench/c512・c768・c1024。公開の main から git clone して M に detached で置き、Mac mini と同じ書き換えを当て、git rev-parse HEAD が peak.json の gitHead と、同じ形の git diff の sha256sum が Mac mini の記録と同じことを確かめる、Q-DPM-WINDOW-PREP (4)）を作り（npm ci --ignore-scripts と tsc 3 本、P3-PH-AC08 (1) の形）、build は 1 本ずつ行い、そのたびに MemAvailable を見る（旧築が動いている間）。Pi で動くことの確かめは、N3 の山を使わず、公開 fixture だけの小さい山（Mac mini の c512 で、採取物の要らない R2S を FLEQ_DISASTER=1・FLEQ_DISASTER_SCENARIO=R2S・FLEQ_DISASTER_OUT・FLEQ_DISASTER_PEAK_OUT で流して作る。山は U-T だけを持つ。T02a の山は scratch に書かれ afterAll が消すので運べない。Mac mini の c512 で同じ pi-measure を 1 回流して status が measured であることを確かめてから運ぶ。measured にならなければ Pi の窓に入らず、統合担当が止める。Pi の置き場は ~/p3-bench/peak-r2s・work-r2s・result-r2s.json、Q-DPM-WINDOW-PREP (1)）で、c512 の pi-measure.mjs --launches 1 --probe-seconds 5 を 1 回流して見る（値は捨てる）。pi-measure.mjs は観測点 30,000 の frame を必ず組み、5 秒の run でも投入の半ばに送るので、窓の前の確かめの run でも 30,000 の frame は入る。MemAvailable を見ながら流す（旧築が動いている間）。N3 の山の写しは scp で運ぶだけ（~/p3-bench/peak-c512・peak-c768・peak-c1024。file ごとの sha256 は pi-measure が起動の前に確かめる） (3) 窓（60 分、P3-DPM-RES-01。P3-PH-D-WINDOW の 2 時間ではない）: P3-PH-D-LEGACY=B と P3-PH-AC08 の手順（終わりの時刻を作者へ伝える・有効な警報が無いことを確かめる・旧築を止める〔tmux kill-session -t '=fleq'。node /home/liebe/fleq/dist/index.js の process が無く 7788 が listen していないことを確かめる、Q-DPM-WINDOW-PREP (9)〕・c512・c768・c1024 の順に、各 checkout で pi-measure.mjs --peak ~/p3-bench/peak-<名前> --work ~/p3-bench/work-<名前> --out ~/p3-bench/result-<名前>.json で測る・起こし直して〔tmux new -s fleq -d ~/bin/start-fleq.sh〕/healthz 200 と kiosk の clients を確かめる）。止める条件は P3-C4-AC09 のもの（MemAvailable 2 GiB 未満・swap の増え・新しい throttle。P3-PH-AC08 が引き継いだ形）で、当たったときと開始から 55 分に達したとき（旧築を起こし直す分を 60 分の中に残す）は pi-measure を止め、host-launcher.mjs の process が無いことを確かめ（残っていれば kill する。pi-measure.mjs に signal の後始末は無い）てから旧築を起こし直す（P3-C4-AC09 の「旧築を止めて測定を成立させない」は LEGACY=B の前の形、Q-DPM-WINDOW-PREP (5)）。MemAvailable・/proc/vmstat の pswpin と pswpout・vcgencmd は統合担当の shell の loop で同じ窓に取る（/proc/pressure は Pi の kernel で PSI が無効で空。psi=1 は入れず、止める条件に PSI を使わない、作者裁定 2026-11-14 朝、Q-DPM-WINDOW-PREP (8)） (4) 窓の後: 3 組の result を Mac へ戻して開けることを確かめてから、本契約の山（Pi の peak-c*、Mac mini の 1 段目と R2S の peakOut の state/）・Pi の work-c*・Pi の peak-r2s と work-r2s・Pi と Mac mini の c512・c768・c1024 を消す（窓を 60 分で切って組が残ったら次の窓まで残す。Mac mini の peak.json と結果の file は電文の中身を持たないので残す。~/p3-bench の前の契約の物〔fleq-rec・runs など〕には触らない、Q-DPM-WINDOW-PREP (7)）。結果の file と 1 段目の結果を作者への報告の材料にする。上限を変える契約（件数 768 か 1024、snapshot）はこの値の後に別に起草する (5) 測り直し（P3-DPM-D-REMEASURE=α、2026-11-14 作者裁定。(1)〜(4) のうち次に書かない所はそのまま使う）: (a) 組は c512（対照、今の製品）・c768・c1024。c768・c1024 の書き換えは seismic-unit.ts:39 の EVENT_LIMIT だけで、view-projector.ts:35 は書き換えない（snapshot 1 MiB。effectiveLimits の snapshotBytes は 1,048,576）。(1) の後半の X の決め方は使わない。8 MiB の組（Q-DPM-WINDOW-20261114）は測り直さない (b) M は、AC04 (7) の 2026-11-14 の改訂を入れて公開した main の commit。前の窓の山と checkout（gitHead 4088ea62）は使わず、(1) の手順で T02b と Mac mini の 1 段目を M で流し直し、(2) の手順で Pi の checkout を M で作る。1 段目の 3 本の結果（pass の 5 欄、要約の区間）を記録する (c) 窓は (3) と同じ順と flag（c512・c768・c1024、--launches 5 --probe-seconds 60）で流す (d) pi-measure の 1 回を 5 つに分ける。分類は結果の file だけでは決まらない（file にあるのは status と blocked の欄だけ）。窓の手順（run-window.sh）が、pi-measure の rc・止める合図（止める条件か 55 分）・55 分までの残り・同じ組の試行の履歴・c512 の判定を補って決める: measured／負荷（rc 0 で、status blocked の reason が probeNotAdopted か、hostFailed で hostReasons に mailboxRejectedItemLimit か mailboxRejectedByteLimit がある。host が投入に追いつかずに入力を断った）／その他の host の失敗（それ以外の hostFailed。ready の前に落ちた・接続しない・clock の行が無い・hostReasons が読めないなど）／道具か準備の不具合（rc が 0 でない、結果の file が無い、limitMismatch・restoreRejected・restoreMissing など、それ以外の blocked）／止めた（P3-C4-AC09 の止める条件か 55 分で pi-measure を止めた run）。負荷とその他の 1 回目は、その組を launch 0 から 1 回だけやり直す（work と結果の名前の後ろに -r2 を足す）。窓の始めから 55 分までの残りが 540 秒に満たなければ、やり直さずに undecided とする (e) 組の判定: 1 回目が measured なら measured。やり直しが measured なら measured とし、1 回目は偶発の詰まりとして、その blocked の launch・terminatedBy・hostReasons を併記する。2 回とも負荷なら blocked（Pi で追いつかない。測定の結果）。2 回とも落ちて片方でもその他なら blockedOther とし、上限のせいと読まずに作者へ報告する。不具合が出たら toolFault とし、窓の中ではやり直さず、窓の後に直して次の窓へ回す。止めた組は stopped で、次の窓へ回す。対照の c512 が measured（やり直しの後を含む）でなければ、c768・c1024 の blocked を上限のせいと読まず、その窓の結果は判定せずに作者へ報告する (f) やり直しが 1 回なのは: 2 回目で見るのは「同じ組が続けて落ちるか」で、Mac mini の taskpolicy -b で落ちた 1 本（空の state の launch 0。件数の上限と関わらない）は、同じ組の次の 2 本が measured だった。3 回目以降は 55 分に入らない (g) 所要の見込み: 1 組 6 起動で約 6.6 分（前の窓の c512 が 09:11:32〜09:18:09）、3 組で約 20 分、3 組とも 1 回目が終わり際に落ちてやり直すと約 40 分、旧築の停止と起こし直しが約 1 分。55 分（P3-DPM-RES-01 の 60 分から起こし直しの 5 分を除く）に入る。c768・c1024 の山は c512 より大きく（4088ea62 の N3 の 1 段目の合計の山 32,812,043 B と 31,298,427 B）、1 組がやや延びうる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-pi-harness.json:366 «9b9b658dd07ec5da»",
-          "reconstruction/contracts/p3-order-plan.md:547 «6210004ba3292953»",
-          "reconstruction/test/disaster/disaster.test.ts:436 «c39913882ddf9e1e»"
+          "reconstruction/contracts/p3-pi-harness.json",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/test/disaster/disaster.test.ts"
         ]
       }
     ],

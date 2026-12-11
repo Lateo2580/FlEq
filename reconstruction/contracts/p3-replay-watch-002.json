@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "91fc093bd8d0c1ace8e29328f6afbaeafadb701b",
-    "sha256": "153d215a9a1e275447c0f2899d1eae50e8d062f4f373f6e01ada256727fd2160",
+    "sha256": "3163571aefab6d5ccc5b647e8f52de77ed60d450268919eee1c255ce83318630",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-RW2-D-SHAPE",
@@ -400,11 +398,9 @@
         "id": "P3-RW2-AC01",
         "requirement": "【発注 1】 いつもの fleq の口と守り（D-SHAPE・D-CLI-LINES）: reconstruction/src/cli/cli.ts の startMonitor で、(1) 環境変数 FLEQ_WS_URL が空でない文字列なら startP2Host に dmdata の代わりに { wsUrl: <その値>, origin: \"replay\" } を渡す。他の引数（stateDirectory・diagnosticDirectory・displayPort・notificationGate・clock・observe）は今のまま。flag は足さない (2) FLEQ_WS_URL があるとき、settingsPaths().directory が os.tmpdir() の下でなければ Refusal「FLEQ_WS_URL は設定の場所が一時 directory の下のときだけ使えます（npm run watch から起こしてください）」で断る（終了 code 1、host を起こさない）。比べるのは両方の realpath（macOS の /var と /private/var を揃えるため。設定の場所が無ければ断る）で、path.relative が '' でも '..' 始まりでも絶対 path でもないときだけ下とみなす。無いと: 本番の fleq-next に偽の電文が保存され、本番の設定で鳴る（001 の T13 の代わり） (3) 守りは startMonitor の後に置く関数 1 つにまとめ、startP2Host の引数の dmdata の 1 行をその場で `...(<守りの関数>(paths) ?? { dmdata: ... })` の 1 行に置き換える。その try の catch の頭に `if (error instanceof Refusal) throw error;` を 1 行足す（無いと守りの Refusal が「FlEq の起動に失敗しました」に化ける）。344 行より前に行を足さない（import の名前は既存の :1・:2 の行にその場で足し、node:os の import は :1 の行の末尾に書く。D-CLI-LINES）。cli.ts は C18 の file なので直列合流で入れ、C18 発注 3 はこの上で起草する。apiKey・appName の要求（通常起動の検査）は変えず、watch が仮の値で満たす（AC02）",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:42 «a43e972375d56f84»",
-          "reconstruction/src/host/host.ts:581 «55fd8425a0e9b014»",
-          "reconstruction/src/cli/settings.ts:46 «941afcfe54092e44»",
-          "reconstruction/src/cli/settings.ts:37 «7a35f04b725adcdc»",
-          "reconstruction/contracts/p3-order-plan.md:124 «650a2128e6396b55»",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p3-replay-watch.json"
         ]
       },
@@ -412,36 +408,24 @@
         "id": "P3-RW2-AC02",
         "requirement": "【発注 1】 watch の起動（D-SHAPE・D-PORTS）: reconstruction/cli/watch.mjs を作り直し、export async function runWatch(argv) を残す（fleq.mjs の watch の振り分けは変えない）。順に (1) argv が空でなければ標準エラーに {\"error\":\"unexpectedArgument\"} を書いて 1 を返す（001 の flag を渡した人が黙って無視されないため） (2) FLEQ_WATCH_PORT（既定 7792、0〜65535 の 10 進）と FLEQ_WATCH_DISPLAY_PORT（既定 7791、1〜65535）を読み、外れたら {\"error\":\"portInvalid\",\"name\":<変数名>} で 1 (3) node:http の server 1 つを 127.0.0.1:<port> で開き、同じ server に ws の WebSocketServer({ server, verifyClient }) を載せる。EADDRINUSE なら {\"error\":\"portInUse\",\"port\":n}、ほかの失敗は {\"error\":\"listenFailed\",\"port\":n,\"message\":...} で 1（まだ何も作っていない） (4) mkdtempSync(join(tmpdir(), \"fleq-watch-\")) を作り、その下の fleq-next/config.json に { apiKey: \"watch\", appName: \"fleq-watch\", display: true, displayPort: <表示の port>, sound: false, mute: { until: null, rules: [] } } を書く（規則が空の無期限 mute は全部を止め、sound:false は音を止める。鳴らしたいときは REPL で mute off と sound on の両方を打つ。mute off だけでは音の通知は門の sound の段で止まったまま、repl.ts:321・:171、notification-gate.ts:58） (5) process.execPath で reconstruction/cli/fleq.mjs を引数なしで起こす。stdio は inherit、env は今の env に XDG_CONFIG_HOME=<一時 directory> と FLEQ_WS_URL=ws://127.0.0.1:<実の port>/ を足したもの（settings.ts は全 OS で XDG_CONFIG_HOME を先に見る） (6) 標準エラーに 1 行「fleq watch: http://127.0.0.1:<実の port>/（設定と保存: <一時 directory>）」を書く。標準出力には何も書かない（子の fleq と REPL が使う） (7) process.platform が darwin で process.stdin.isTTY のときだけ open でそのページを開く（無いと: 試験のたびにブラウザが開く）。open をいつ行うかは Q-RW2-IMPL-1 のとおり（host の最初の接続の後）。先頭に、なぜのコメントを 2 行（dmdata の代わりをして、いつもの fleq を子として起こすこと。製品の起動・保存・通知・停止をそのまま使うため）",
         "evidenceRefs": [
-          "reconstruction/src/cli/settings.ts:37 «7a35f04b725adcdc»",
-          "reconstruction/src/cli/settings.ts:152 «0b91e4d9c4f68711»",
-          "reconstruction/src/cli/settings.ts:115 «21985b6af900e76b»",
-          "reconstruction/src/cli/repl.ts:255 «f5460e64bc05561d»",
-          "reconstruction/src/cli/notification-gate.ts:67 «2035e81c5451c745»",
-          "reconstruction/src/cli/notification-gate.ts:58 «f68e9eabe533fdab»",
-          "reconstruction/src/cli/repl.ts:321 «d8094f0bf8aff1ec»",
-          "reconstruction/src/cli/repl.ts:171 «b638b89bfff921c7»",
-          "reconstruction/src/runtime/composition-root.ts:483 «f2c41f577db102f7»"
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P3-RW2-AC03",
         "requirement": "【発注 1】 状態と遷移（D-STOP・001 の D-CLOCK・D-GUARD）。状態は 3 つの組だけ: 子の fleq（alive・exited）、WS（none・open。current は今 frame を送る接続）、停止（no・yes）。遷移の表: [alive・none, Origin の無い upgrade] → open: current にし、start frame { type: \"start\", socketId: <接続ごとに 1 から増やす整数>, classifications: [], time: <今の ISO 文字列> } を送る（送らないと 30 秒で壁時計の根拠が unverified になる、host.ts:130）。[alive・open, Origin の無い upgrade] → open: 前の current を terminate し、新しい方を current にして start frame を送る（host の接続は 1 本なので、新しい方は host の繋ぎ直し）。[any, Origin 付きの upgrade] → 変わらず: verifyClient が拒む（ブラウザの WebSocket に CORS は効かない。host の client は Origin を付けない、host.ts:406）。[open, current の close・error] → none（host は 5 秒で繋ぎ直す、host.ts:659）。[open, 30 秒の timer] → open: current に { type: \"ping\", pingId: \"watch-<n>\" } を送る（無いと 90 秒で host が切る、host.ts:28・:300）。[open, POST /inject] → open: current に frame を送り 200。[none, POST /inject] → none: 503。[alive, SIGINT] → 変わらず（fleq が自分で止まる）。[alive, SIGTERM・SIGHUP] → 変わらず: 子へ同じ signal を送る。[alive, 子の exit・spawn の error] → exited・停止 yes: ping を止め、WS の client を terminate し、server を close と closeAllConnections で閉じ、子の終了 code（signal・error なら 1）で runWatch が resolve する。[停止 yes, 何でも] → 何もしない。host が返す pong とほかの frame は読まずに捨てる。この表の外に状態（キュー・待ち・期限）を持たない。ページの open は Q-RW2-IMPL-1 のとおり、[alive・none, Origin の無い upgrade] の初めての 1 回で行い、表の外に opened の 1 bit だけを持つ",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:130 «f45693862d044177»",
-          "reconstruction/src/host/host.ts:406 «99d0301e5b61f93b»",
-          "reconstruction/src/host/host.ts:659 «6838d5e0771027a7»",
-          "reconstruction/src/host/host.ts:28 «95afe7e89c680cb9»",
-          "reconstruction/src/host/host.ts:300 «94f6cf3277c4f863»"
+          "reconstruction/src/host/host.ts"
         ]
       },
       {
         "id": "P3-RW2-AC04",
         "requirement": "【発注 1】 HTTP の口（001 の D-RETIME・D-GUARD・D-VIEW）。どの要求も先に (1) Host が 127.0.0.1:<実の port> か localhost:<同じ port> でなければ 403 {\"error\":\"hostRejected\"} (2) Origin があって http://127.0.0.1:<port> か http://localhost:<port> でなければ 403 {\"error\":\"originRejected\"} (3) 要求先が URL として読めなければ 400 badRequest。GET / は text/html; charset=utf-8 の 1 枚（watch.mjs の中の文字列。外部の script・stylesheet を読まない）で、左に file を落とす枠・種類の欄・textarea・送るボタン・結果の行・表示の /snapshot へのリンク（D-VIEW）、右に表示 http://127.0.0.1:<表示の port>/ の iframe（http-sse.ts は frame-ancestors も X-Frame-Options も付けない）。file を落とすと中身を textarea に、種類の欄を file 名から /_(V[A-Z]{3}\\d{2}|WTJP\\d{2})/（frames.mjs:99 と同じ部分一致）で埋め、その本文は retime=1 で送る（落とした過去の電文は今へ寄せる）。結果の行は「送った」「fleq が繋がっていない」「拒否（<error>）」の 3 つ。POST /inject?type=&retime=: type は必須で /^(V[A-Z]{3}\\d{2}|WTJP\\d{2})$/（外れたら 400 typeRequired・typeInvalid）、retime は無いか \"1\" で寄せ、\"0\" で寄せず、ほかは 400 retimeInvalid。本文は生の XML で 8 MiB（8,388,608 bytes）まで（超えたら読むのをやめて 413 bodyTooLarge）。寄せるときは本文の最初の <ReportDateTime>（frames.mjs:119 の読みの写し）が Date.parse で有限でなければ 400 reportDateTimeMissing、今を秒に切り捨てた値との差で shiftTimestamps を掛け、例外なら 400 retimeFailed（1 件の不正な入力で常駐を落とさない、001 の T14）。current が open なら dataFrame(type, 本文) を送って 200 { sent: true, headType }、無ければ 503 { error: \"notConnected\" }。ほかの path は 404、ほかの method は 405。送った後の処理の結果は返さない（画面と /snapshot と fleq の端末で見る）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/frames.mjs:99 «5e33372db55faf23»",
-          "reconstruction/test/eew-e01/frames.mjs:119 «2892a4d4ba2ae168»",
-          "reconstruction/test/eew-e01/frames.mjs:23 «e2cb43dfef2cc22b»",
-          "reconstruction/test/eew-e01/frames.mjs:32 «33a0cb6f98e04b13»",
+          "reconstruction/test/eew-e01/frames.mjs",
           "reconstruction/contracts/p3-replay-watch.json"
         ]
       },
@@ -463,10 +447,9 @@
         "id": "P3-RW2-AC07",
         "requirement": "【発注 2】 ジェネレータの置き場と入口（D-AREA・D-CODES・D-FRAMES）: 新設の reconstruction/tools/telegram-gen/telegram-gen.mjs に export function generateTelegrams(input) と export function choices(family) の 2 つだけを置き、型の宣言は reconstruction/tools/telegram-gen/telegram-gen.d.mts（eew-e01 の .d.mts と同じ作法）。CLI は作らない。型の XML は fixtureIds の 13 本だけを frames.mjs の fixtureText で最初の呼出しに 1 回読み、Map に持つ。コード表は process.env.FLEQ_JMA_CODES が空でなければ、その path の xlsx を最初の呼出しに 1 回読む。読み取りは node だけで書き、依存を足さない（約 80 行）: (a) zip の末尾の End of Central Directory から central directory を読み、目当ての entry の local header を引いて、圧縮方式 8（deflate）は node:zlib の inflateRawSync で展開し、0（無圧縮）はそのまま使う。ほかの圧縮方式・暗号化（汎用 flag の bit 0）・zip64 は Error にする（コメント `shortcut: zip64・暗号化・deflate と無圧縮の外の圧縮方式は受けない。Excel の保存する xlsx がこれらを使うようになったら足す` を 1 行） (b) xl/workbook.xml の <sheet name=… r:id=…> と xl/_rels/workbook.xml.rels の Relationship の Id→Target から、シート名 \"22\"・\"23\"・\"24\"・\"41\"（D-TSUNAMI-AREA=A なので 31・35 は引かない）を file に引く（並びの番号では引かない。実物では \"24\" が sheet9.xml） (c) xl/sharedStrings.xml の <si> を順に読み、<rPh>（ふりがな）の中は飛ばし、<r> の中の <t> はつなぎ、&amp;・&lt;・&gt;・&quot;・&apos; と数値の文字参照を戻す (d) セルは <c r=\"B20\" t=\"s\"><v>（番号）</v></c> の形で、t=\"s\" なら <v> は sharedStrings の番号、無ければ <v> の値そのもの。空のセルは省かれるので、列は r の列の文字で合わせる（並びの位置で数えない） (e) 列の対応（実物の xlsx を読んで決めた列の文字。値は書かない）: シート 22・23・41 は A 列が Code・B 列が Name。シート 24 は A 列が細分区域の Code・B 列がその Name、D 列が市町村等の Code・E 列がその Name、G 列が震度観測点の Code・H 列がその Name（C・F・I 列はふりがなで読まない）。使う行は、シート 22 は A が 4 桁、23 は 2 桁、24 は A が 3 桁で D・G が 7 桁、41 は 3 桁の行だけ（見出し・空の行・備考の行を落とす）。シート 24 は 1 行が観測点 1 つで、A 列の細分区域の Code で区域に束ね、その中を D 列の市町村等の Code で束ね、G 列の観測点を行の順に並べる。同じ細分区域・市町村等の Code がまた出たとき、Name が前と同じなら同じ束に足し、違えば Error。同じ観測点の Code が 2 回出たら Error。シート 22・23・41 で同じ Code が 2 回出ても Error（実物ではどれも起きないことを起草時に数えた）。無いと（この読み取りが無いと）: xlsx を読む依存を足すか、抜き出した file を作ることになり、D-CODES の「資料と抜き出しを repo の外にも書かない」が守れない。。読めない・シートが無い・どれかのシートの行が 0・24 の行の欄が欠けるときは Error を投げる（黙って型の範囲へ落とさない）。抜き出した結果を file に書かない。choices(family) は { places: {code,name}[], areas: {code,name}[] } を返す。資料があるとき: places は震源を受ける分野（VXSE43・45・52・53 と津波 3 種）で震央地名 343 件、areas は VXSE51・53 で細分区域 188 件、VXSE43・45 で D-EEW-AREAS の 125 件。資料が無いとき: places は型に在る震央地名 3 件、areas は VXSE43・45 で 77_01_26 の 44 区域、VXSE51 で 32-35_07_01 の 37 区域、VXSE53 で 32-35_01_03 の 17 区域（Q-RW2-CODES (6)）。ほかの分野の areas は空。synth.ts・host.ts・http-sse.ts・replay.mjs・frames.mjs は変えない。先頭になぜのコメントを 2 行（watch へ注入する電文を作ること、骨組みは公開サンプルに限り、コード表は repo に入れず手元から読むこと） Q-RW2-IMPL-2 (3) のとおり、シート 24 で区域が 3 桁なのに市町村等・観測点が 7 桁でない行は Error にする。",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/frames.mjs:17 «1deb9824a910d22b»",
-          "reconstruction/test/disaster/synth.ts:39 «ed7be20ea8f47d93»",
-          "reconstruction/test/disaster/synth.ts:45 «fac9f1acfa4c888f»",
-          "reconstruction/cli/replay.mjs:11 «61c68a68792ae445»",
+          "reconstruction/test/eew-e01/frames.mjs",
+          "reconstruction/test/disaster/synth.ts",
+          "reconstruction/cli/replay.mjs",
           "reconstruction/tools/corpus/manifest.json"
         ]
       },
@@ -481,65 +464,49 @@
         "id": "P3-RW2-AC08",
         "requirement": "【発注 2】 入力と範囲の検査（草稿 AC02 を写して改める）: generateTelegrams は範囲外を例外にせず { kind: \"rejected\", reason, field } を返す。欄が無い・null・空文字は渡していない扱い。lat・lon・depthKm・magnitude・serial・reports は number で受ける。family は VXSE43・VXSE45・VXSE51・VXSE52・VXSE53・VTSE41・VTSE51・VTSE52（他は unknownFamily）。originTime は時差つき ISO 8601（秒未満は切り捨て、既定は秒に切り捨てた今。読めない・生成した時刻より後は originTimeInvalid、D-TIME）。placeCode は choices(family).places のコード（placeUnknown）、lat は 0〜90・lon は 0〜180 で小数 1 桁まで（coordinateOutOfRange）、depthKm は 0〜700 の整数（depthOutOfRange）、magnitude は 0.0〜9.9 の小数 1 桁まで（magnitudeOutOfRange）。maxInt は 1・2・3・4・5-・5+・6-・6+・7 で、VXSE51 は 3 以上・VXSE43 は 5- 以上（intensityOutOfRange）。areaCode は choices(family).areas のコード（areaUnknown）。serial は 1〜999 の整数で既定 1、列の最後の報の番号が 999 を超えても serialOutOfRange。reports は 1〜60（reportsOutOfRange）、end は none・final・cancel（endInvalid）。組合せ: VXSE51 に震源の欄、VXSE52 と津波 3 種に maxInt・areaCode、VXSE51・VXSE52・VTSE41 に serial、EEW 以外に reports・end を渡したら fieldNotInFamily。cancel=true に震源の欄・maxInt・areaCode・reports・end を添えたら cancelWithContent、VXSE52・VXSE53・VTSE52 の cancel は cancelTemplateMissing（D-CANCEL）。必須の欠け（取消でない VXSE52・53 と EEW の震源の欄〔placeCode・lat・lon・depthKm・magnitude〕、VXSE51・53 と EEW の maxInt・areaCode）は missingField。津波 3 種の震源の欄は任意。reason は閉じた一覧で、足すのは契約の改訂。無いと: 範囲外の値が parser の拒否になり、作った側の誤りか製品の誤りか見分けられない。Q-RW2-IMPL-2 (2)(10) のとおり、津波 3 種の震源の欄は渡すなら 5 つそろえ、欠ければ missingField。cancel が boolean でなければ fieldNotInFamily（field は cancel）〔P4-EEW-NO-INTENSITY-001 で parser は Body/Intensity の無い EEW を受けるようにした（eew.ts:191 は Intensity があって Forecast か全体の ForecastInt の無い報を断る）。generator が EEW の maxInt を必須にする決まりは変えない〕",
         "evidenceRefs": [
-          "reconstruction/src/domains/seismic/seismic.ts:21 «3b05587c2ec9938e»",
-          "reconstruction/src/domains/seismic/seismic.ts:147 «b3f3cdab9119dc3c»",
-          "reconstruction/src/domains/seismic/seismic.ts:160 «30ca2dcef270c650»",
-          "reconstruction/src/domains/seismic/seismic.ts:58 «bea708f11d7f8613»",
-          "reconstruction/src/domains/tsunami/tsunami.ts:225 «e08676bd75cb64dc»",
-          "reconstruction/src/domains/eew/eew.ts:191 «795586e02eea0b76»",
-          "reconstruction/src/domains/seismic/seismic.ts:213 «1b174318d79f0919»",
-          "reconstruction/test/eew-e01/frames.mjs:37 «c4b177f6972e7760»"
+          "reconstruction/src/domains/seismic/seismic.ts",
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/test/eew-e01/frames.mjs"
         ]
       },
       {
         "id": "P3-RW2-AC09",
         "requirement": "【発注 2】 書き換え（草稿 AC03 を写し、値は資料があればコード表から、無ければ型から入れる）: EventID（eventIdAt(起点)）・Serial（既定 1。VXSE51・VXSE52・VTSE41 は型の空の <Serial/> のまま）・ReportDateTime・TargetDateTime・Control/DateTime・Control/Status（常に通常、D-STATUS）・InfoType（取消のときだけ取消）を head() の写しで書き、型の時刻は placed() の写しで OriginTime が起点になるよう全体を動かす（D-TIME）。震源: Hypocenter/Area の Name と Code（type=震央地名）を選んだ震央地名にし、jmx_eb:Coordinate は +緯度+経度-深さm/ と型と同じ全角の description、Magnitude は値と description（緯度・経度・M は toFixed(1)）。EEW は ReduceName を選んだ Name にし、ReduceCode は型のまま、LandOrSea は消す（D-CODES）。最大震度と区域: EEW は Forecast の ForecastInt を maxInt、Forecast 直下の ForecastLgInt を 0 にし（型の 2 が残ると全部が長周期階級 2 になる）、Pref（資料があればシート 22 の 9pp0 の行、無ければ型のその区域の Pref）→ Area（選んだ細分区域）の 1 本に縮め、Area に ForecastInt と Category（VXSE43 は警報 Code 10、VXSE45 は予報 Code 00）を書く（eewBody の写し）。EEW の Headline の Information は消し、Text は「<震央地名>で地震」にする（型の Code 31 が残ると VXSE45 も警報になる、eew.ts:446）。VXSE51 は Observation を Pref（資料があればシート 23 の市町村コードの頭 2 桁の行、無ければ型のその区域の Pref）→ Area の 1 本に作り直し、Observation 直下・Pref・Area の MaxInt を maxInt に、Headline の Information を 1 Item にする（headlineItems の写し）。VXSE53 は Observation を Pref → Area → その区域の全市町村 → 各市町村の全震度観測点に作り直し（資料があればシート 23・24 から、無ければ型のその区域の部分木をそのまま使う）、要素の並びと属性は型の先頭の Pref・Area・City・IntensityStation に合わせ、Observation 直下・Pref・Area・City の MaxInt と観測点の Int をすべて maxInt にする。Headline の 2 つの Information は、細分区域の 1 Item と、その区域の全市町村を並べた 1 Item に作り直す。津波 3 種は D-TSUNAMI-AREA に従う（A なら Serial〔VTSE51・52〕・取消・EventID・時刻と、渡されたときの震源・M・深さだけ）。地震情報と津波の Headline の Text は型のまま。欄の組み合わせ（要素の有無・回数・並び）は地震火山関連の解説資料と型に合わせ、型に無い要素は足さない（EEW の最終報の NextAdvisory を除く、AC10）。無いと: 型の EventID と時刻が残り、2 本目からは重複や古い報として捨てられる。Q-RW2-IMPL-2 (4)(5) のとおり、VXSE53 の maxInt が 1・2 のときは Headline の Information を出さず、VXSE43 も Headline の Information を消す（解説資料 11-2(2) の形と違う。見出しの区域が選んだ区域と食い違わないため。記録だけ）【P4-PERSONA-WALK-TOOLS-001 の注記（2026-11-18、発注 3）: synth.ts の eewBody は、区域の ForecastLgInt を型の同じ予想震度の区域の値から取り Body の最大を区域の最大にし、区域の Category を筋書きの警報の区域で 10・ほかで 00 にする形に変わった（P4-PWT-AC06 (7)）。placed() と head() には本文の全角の日時の書き換えも足された。本 AC の生成器の決まり（Forecast 直下の ForecastLgInt を 0、VXSE43 は警報 Code 10・VXSE45 は予報 Code 00）は今のまま生成器の要件で、ここの『eewBody の写し』は 2026-11-14 の eewBody の形を指す】",
         "evidenceRefs": [
-          "reconstruction/test/disaster/synth.ts:29 «1cc48cf0cc53871b»",
-          "reconstruction/test/disaster/synth.ts:39 «ed7be20ea8f47d93»",
-          "reconstruction/test/disaster/synth.ts:45 «fac9f1acfa4c888f»",
-          "reconstruction/test/disaster/synth.ts:46 «617da94a8c5d29fb»",
-          "reconstruction/test/disaster/synth.ts:596 «7acc42be842d68fc»",
-          "reconstruction/test/disaster/synth.ts:308 «1d3bc67cac5f5fa8»",
-          "reconstruction/test/disaster/synth.ts:328 «77a76dd6ea97214c»",
-          "reconstruction/src/domains/eew/eew.ts:224 «f97c7c57cb7829b8»",
-          "reconstruction/src/domains/eew/eew.ts:446 «df787884833265fb»",
-          "reconstruction/src/domains/eew/eew.ts:448 «afaafcde30eca908»",
-          "reconstruction/src/domains/eew/eew.ts:811 «c8cfb468fabf9bb7»",
-          "reconstruction/src/domains/seismic/seismic.ts:137 «5a23f3c747730e7f»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:236 «41e93c6fc2fd05e0»"
+          "reconstruction/test/disaster/synth.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/domains/seismic/seismic.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts"
         ]
       },
       {
         "id": "P3-RW2-AC10",
         "requirement": "【発注 2】 EEW の続報列（草稿 AC04 のまま）: VXSE43・45 で reports=n のとき、Serial s..s＋n−1・同じ EventID・同じ OriginTime で、第 k 報の ReportDateTime と Control/DateTime が生成した時刻＋4 秒×(k−1) の n 報を順に返す（内容は全報同じ）。end=final は第 n 報の Body に NextAdvisory「この情報をもって、緊急地震速報：最終報とします。」を足す。end=cancel は第 n＋1 報として取消の型（37_01_03・77_01_33）から Serial s＋n・InfoType 取消・同じ EventID・生成した時刻＋4 秒×n の報を足す。単発の cancel=true は Serial（既定 1）の取消 1 報。無いと: 続報・最終報・取消を画面で試せない。Q-RW2-IMPL-2 (6) のとおり、最終報の NextAdvisory の文は公開サンプルに無い文",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:180 «febb29d41329b53e»",
-          "reconstruction/src/domains/eew/eew.ts:178 «598613e1d0ffc4da»",
-          "reconstruction/src/domains/eew/eew.ts:462 «6b7b561e144a4cde»",
-          "reconstruction/test/disaster/synth.ts:678 «d83b121804560e91»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/test/disaster/synth.ts"
         ]
       },
       {
         "id": "P3-RW2-AC11",
         "requirement": "【発注 2】 新築の parser を通ること（草稿 AC05 を写す）: 作った各分野 1 本ずつを reconstruction/test/telegram-gen/telegram-gen.test.ts の中で ingestXmlData（kind replay・origin replay）→ decodeMaterial に通し、地震 3 種は parseSeismic、津波 3 種は parseTsunami が accepted。EEW 2 種は reduceEewUnit に順に通し（clock はその報の ReportDateTime）、各報の decision が changed で、終端でない報の後は current にその subject がある。読み戻した値が入力と一致する: 震央地名の name と code・緯度・経度・深さ・M、VXSE51・53 の最大震度と区域（intensity.maxInt と、選んだ区域の item の maxInt）、VXSE53 の市町村が、その区域の市町村（資料が無いときは型のその区域の市町村）と同じ集合、EEW の facts.prediction.maximum と areas（選んだ区域の 1 件）、VXSE51 の TargetDateTime と VXSE52・53 の OriginTime が起点、Serial、EventID が eventIdAt(起点) で型と違う、operation が normal、VXSE45 の warningClass が forecast・VXSE43 が warning。津波 3 種は Serial（VTSE51・52）・EventID・operation に限る。無いと: 作った XML が製品に断られても気づかない",
         "evidenceRefs": [
-          "reconstruction/test/seismic-unit/seismic-fixture.ts:26 «6db669c1f49fac65»",
-          "reconstruction/src/decode-material/decode-material.ts:453 «03ddf7f652e974c4»",
-          "reconstruction/src/domains/seismic/seismic.ts:207 «faed547ede075396»",
-          "reconstruction/src/domains/tsunami/tsunami.ts:199 «2b87ae64dd9f2dd8»",
-          "reconstruction/src/units/eew/eew-unit.ts:301 «66d7eb8f4ffc477a»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:60 «9a91cda8d528a531»",
-          "reconstruction/src/domains/eew/eew.ts:783 «f21f9cdc18539ad5»",
-          "reconstruction/src/domains/eew/eew.ts:405 «a9e40c8bd99e9e4f»"
+          "reconstruction/test/seismic-unit/seismic-fixture.ts",
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/domains/seismic/seismic.ts",
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
+          "reconstruction/src/domains/eew/eew.ts"
         ]
       },
       {
         "id": "P3-RW2-AC12",
         "requirement": "【発注 2】 ページの「作る」と場面（D-TIME・D-SCENES）: watch.mjs に (1) generateTelegrams と choices の import (2) POST /generate（AC04 の Host・Origin の照合の後に置く。POST 以外は 405。本文は AC08 の入力の JSON で 64 KiB まで〔超えたら 413 bodyTooLarge〕、読めなければ 400 badRequest。成功は 200 { headType, eventId, originTime, reports: [{ serial, xml }] }、入力の拒否は 400 { error: <reason>, field }） (3) watch は起動の時（子を起こす前）に choices を 1 回呼び、Error なら標準エラーに {\"error\":\"codesUnreadable\",\"message\":...} を書いて 1 で終わる（FLEQ_JMA_CODES の誤りを最初の「作る」まで隠さない） (4) GET / の左に「作る」の欄（分野・起点・震央地名・緯度・経度・深さ・M・最大震度・区域・Serial・続報の数・終わり方〔なし・最終報・取消〕・取消）と、D-SCENES の場面のボタン（D-SCENE-AREA=C: 場面は流れだけを持ち、地域と震央は欄の今の値を使い、選んだ区域・震央地名・緯度・経度を localStorage に try/catch で覚えて開いたときに戻す。場面は「作る」の欄に値を入れて作り、続けて送るプリセットで、欄はその後も手で変えて作り直せる）。選択肢は choices から HTML を返すときに埋め、場面の値はページの JS の定数に持つ。資料を読んだときだけページに 1 行「区域・震央地名の値: 気象庁『地震火山関連コード表』（https://xml.kishou.go.jp/tec_material.html）を FlEq が加工して作成」を出す（Q-RW2-CODES (3)）。page の JS は選んだ分野で受ける欄だけを数値は Number にして送り、返った reports を retime=0 で第 1 報はすぐ・以後 4 秒おきに /inject へ順に送る（ページを閉じたら止まる）。起点の欄に応答の originTime を残す（Serial を進めて作り直しても同じ地震になる）。外部の道具は curl で /generate と /inject を叩く。/generate は状態を持たず、AC03 の表を変えない（例外は Q-RW2-IMPL-2 (11) の lastSecond 1 つ）。無いと: ブラウザだけで震源や区域を変えた電文を試せない。Q-RW2-IMPL-2 (1) のとおり、/generate が例外を投げたら 500 { error: \"generateFailed\" } を返し、常駐を落とさない。報の時刻と古い応答の捨て方・区域の覚え方は Q-RW2-IMPL-2 (7)(8)",
         "evidenceRefs": [
-          "reconstruction/src/contracts-revision/version.ts:102 «286ade55e599c93b»",
-          "reconstruction/test/eew-e01/frames.mjs:99 «5e33372db55faf23»",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/test/eew-e01/frames.mjs",
           "reconstruction/contracts/p3-replay-watch.json"
         ]
       },
@@ -548,20 +515,16 @@
         "requirement": "【発注 2】 型と公開の範囲（草稿 AC08 にコード表の扱いを足す）: 型は fixtureIds の 13 本（jmaPublished・publicApproved・byteIdentical）だけを使い、dmdata の EEW 原本・personal の corpus・dmdataCaptured の報を読まない。作った XML を repo の中（test/fixtures・manifest・sequences）へ書かない。コード表とそこから抜き出した値、作った XML を repo に書かない（D-CODES）。作った XML に気象庁が作ったかのような表示を足さない。origin=replay を operation:test と同一視しない（spec:651）",
         "evidenceRefs": [
           "reconstruction/tools/corpus/manifest.json",
-          "reconstruction/test/disaster/synth.ts:168 «cd33b172aaf6448a»",
-          "docs/specs/reconstruction-p0-contracts.md:651 «f1b501492ddebed2»"
+          "reconstruction/test/disaster/synth.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-RW2-AC14",
         "requirement": "計画と申し送り（統合担当）: (1) 起草の commit で、p3-order-plan.md の未コミットの草稿の小見出し「電文ジェネレータ」と表を消し、末尾に小見出し「注入の口の作り直し（2026-11-02 作者裁定）」と本契約の行と補い 3 つ（ジェネレータを吸わせたこと、cli.ts の直列合流と C18 発注 3 の順、脇レーンの所有の移り）を置く。633〜637 行（001 が引く）は変えない (2) 637 行の C19 への申し送り（watch.mjs に EEW ログの結線の 1 行を足す）は本契約の配送で要らなくなる: watch は host を起こさず、子の fleq が設定の場所（一時 directory の下）を使う。C19 の起草では watch.mjs を allowedPaths に入れない (3) spec は変えない（Q-RW2-SUPERSEDE）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:633 «d13d21d84ee90df8»",
-          "reconstruction/contracts/p3-order-plan.md:635 «6103cdda52360b23»",
-          "reconstruction/contracts/p3-order-plan.md:636 «7ee8e483840edc8a»",
-          "reconstruction/contracts/p3-order-plan.md:637 «c518f6ebf619e10f»",
-          "reconstruction/contracts/p3-order-plan.md:109 «84314275adb7de65»",
-          "docs/specs/reconstruction-p0-contracts.md:650 «5cea4232ff600572»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       }
     ],
@@ -614,7 +577,7 @@
         "purpose": "contractBoundary",
         "referenceIds": [
           "P3-RW2-AC03",
-          "reconstruction/src/host/host.ts:659 «6838d5e0771027a7»"
+          "reconstruction/src/host/host.ts"
         ],
         "behavior": "契約境界（001 の T06）。同じ port へ ws の client で origin http://evil.example を付けて繋ぐと、unexpected-response の status 401 になる（任意の error を合格にしない）。続けて、current を奪う前に固有の報（T01 と別の ReportDateTime の VXSE53）を 1 本注入し、それが /snapshot に出たことで host の接続を確かめる（起動直後の最初の接続を繋ぎ直しと取り違えないため）。その後に Origin を付けずに繋ぐと start frame（type start）を受け（001 の T10 が見ていた current の置き換え）、15 秒以内にその接続が watch に閉じられる（host が 5 秒で繋ぎ直して current を取り返す、host.ts:659。001 の T11 が見ていた繋ぎ直し）。その後の POST /inject は 200 sent"
       },
@@ -631,7 +594,7 @@
         "purpose": "contractBoundary",
         "referenceIds": [
           "P3-RW2-AC03",
-          "reconstruction/src/host/host.ts:28 «95afe7e89c680cb9»"
+          "reconstruction/src/host/host.ts"
         ],
         "behavior": "契約境界（001 の T12。host の 90 秒の切断）。起こして 95 秒待ち（この試験だけ timeout 150 秒）、POST /inject が 200 sent。quit で止めた後、<一時 directory>/fleq-next/diag/ の下のどの file にも connectionLivenessExpired が無い"
       },
@@ -726,16 +689,9 @@
         "referenceIds": [
           "P3-RW2-AC10",
           "P3-RW2-AC11",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1709 «b850bb9aca0d01ab»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1309 «7b2ea92c8eae2d25»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:101 «c65875e2c4e4f9b9»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:840 «ac2fe724dfda62c0»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:869 «2c478593c6bd7870»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1385 «17e6277a0b725595»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:395 «8347d528c026de1f»",
-          "reconstruction/src/domains/tsunami/tsunami.ts:245 «e74757e96611c97e»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:535 «a8e6e6ed3b383254»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:663 «df7aa51c821cf7dc»"
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/domains/tsunami/tsunami.ts"
         ],
         "behavior": "受入条件（D-CANCEL の 5 種）。reconstruction/test/telegram-gen/telegram-gen.test.ts の 1 つの it で、取消の型のある 5 種（VXSE43・VXSE45・VXSE51・VTSE41・VTSE51）を表で回す: 資料の無い状態で同じ originTime の通常報 1 本と cancel=true の取消 1 本を作り、同じ EventID であることを確かめてから、分野の unit（EEW は reduceEewUnit、VXSE51 は reduceSeismicUnit、津波は reduceTsunamiUnit。各 unit の既存の試験の fixture の組み方に倣う）に順に通す。通常報は拒否されない。取消の後に見る所は unit ごとに違う: EEW（VXSE43・45）は state.current のその subject が取消の current（terminal true）になる。地震（VXSE51）は state.earthquakes のその EventID の event の寄与がすべて effective=\"cancelled\" になり（active な寄与が無い、seismic-unit.ts:97）、cancelledSummary を持って一覧には残る（:815・:843・:1321 の listed）。津波予報（VTSE41）は state.forecasts のその subject の記録が effective=\"cancelled\"・areas が空になる（tsunami-unit.ts:395）。津波観測（VTSE51）は state.observations のその subject の記録が effective=\"cancelled\"・stations と estimations が空になる（tsunami.ts:245、tsunami-unit.ts:535・:663）。VXSE45 は T12 の end=cancel と重なるが、表の 1 行として残す"
       },

@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "242655947231062b5e92dc396858b66ffec427232be1dc026b294fb421fd86ea",
+    "sha256": "198b7f45f82fb8ff4aa7fa3f87d6763d60269f6f0c4a33efaed4f8aad1d22c65",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-VK-D-COUNT",
@@ -156,63 +154,52 @@
         "id": "P3-VK-AC01",
         "requirement": "府県予報区等の Item の Kind（P3-VK-D-COUNT=A・P3-VK-D-MIX=A・P3-VK-D-DUP=A）: validateMaterial の VPNO50 の発表・訂正の枝で、府県予報区等の Information（:157〜:158 で絞ったもの）の各 Item について (1) Kind が 1 つ以上なら、Kind の数では断らない (2) Kind が 0 なら今どおり requiredStructureMissing（:250） (3) 各 Kind の Code はちょうど 1 つで 2 桁の数字。外れれば今どおり requiredStructureInvalid（:257） (4) 同じ Item に同じ Code の Kind が 2 つ以上あれば requiredStructureInvalid (5) Code 00 の Kind があり、その Item の Kind が 2 つ以上なら、並びの順に依らず requiredStructureInvalid（[00, 33] も [33, 00] も断る） (6) 断る理由の順は今どおり、Missing の判定（:248〜:254）が先で、Invalid の判定（:255〜:258）が後。(4)(5) は Invalid の判定の中に置く (7) (1)〜(5) を通った Item で Code 00 の Kind は唯一の Kind なので、終了の Item を選ぶ :259（最初の Kind の Code を読む）は今の字のまま正しい",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-current/weather-current.ts:158 «7fb0ad3d83a86cdd»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:250 «2fccbe3a139a5edb»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:255 «1e841df310c2fd74»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:256 «d817ff7d628cbcc4»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:257 «b48cec8242b82381»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:259 «4c16d89177b27f80»"
+          "reconstruction/src/domains/weather-current/weather-current.ts"
         ]
       },
       {
         "id": "P3-VK-AC02",
         "requirement": "結果（P3-VK-D-COUNT=A）: (1) Code 00 を含まない報は、府県予報区等の Item の Kind が 2 つ以上でも accepted の ignored で、unit の decision は unchanged / noChange（REST の取り直し〔origin=recovery〕の入力は unchanged / stale。owner は noChange を held と読むので、取り直しでは確認を止めない stale にする。P3-REC-T11 の (b) と同じ）。U-W の state（tombstones・freshness・current）は変わらない。Kind が 1 つの今の報（expected:O03:10 の noChange）と同じ (2) その入力では、U-W に読めなかった報のカードを作らず（owner-runtime.ts:503 は断った decision があるときだけ作る）、損失の数（unreadableReport・unreadableDropped）も confirmationEvidence の unreadableReport（owner-runtime.ts:350、shared-runtime.ts:82）も積まない。端末は VPNO50 の報を出さない（material.ts:380、Q-TO5-VPNO50）ので、何も出さなかった入力の読めなかった報の帯（output.ts:625）も出ない (3) Code 00 の終了の後に、同じ官署の Kind が 2 つ以上の新しい報を受けても、鮮度の監視の記録（weather-current.ts:579）を作らず、view の freshnessSuspectCount は増えない (4) Code 00 が単独の Item を含む報の終了（tombstone・affectedScope・phenomena の ended）は今どおり（expected:O03:11） (5) AC01 の判定は府県予報区等の Item ごと（Kind の数・同じ Code・00 の単独は、その Item の Kind だけで見る）。府県予報区等の Item が 2 つ以上の報（解説資料で北海道・鹿児島は府県予報区等が府県と違い、Item は府県予報区等の数だけ出る）で、ある Item の Kind が [00]、別の Item の Kind が [33, 35] なら、今は報ごと requiredStructureInvalid、直した後は accepted の changed で、00 の Item の区域だけで終了する（墓標 1、affectedScope はその区域だけ、その区域の 3x の行を外す。Q-VK-DRAFT-FACTS (8)）。Kind が 1 つずつの [00] と [33] の報は今もそのとおりに終了し（spec:497 の区域解除の行）、本契約はその形を Kind が 2 つ以上の Item に広げるだけ。別の Item に同じ Code があっても、同じ Code の判定には数えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:498 «1c37b205849537a2»",
-          "docs/specs/reconstruction-p0-contracts.md:497 «3f8c9e3c41e06b37»",
-          "reconstruction/contracts/p3-local-bulletins-unit.json:12 «fabdb3c676b7ae9b»",
-          "reconstruction/src/display/chrome-eew/client.ts:147 «50b8cb8803df0b34»",
-          "docs/specs/cli-terminal-output.md:655 «c6d0cf90e3f2c91a»",
-          "reconstruction/src/runtime/owner-runtime.ts:503 «ffddaebe0086660f»",
-          "reconstruction/src/runtime/owner-runtime.ts:350 «44d98cb6643d2a1f»",
-          "reconstruction/src/runtime/shared-runtime.ts:82 «986fa3810bb532cb»",
-          "reconstruction/src/terminal/material.ts:380 «8617c91e33408feb»",
-          "reconstruction/src/terminal/output.ts:625 «a9fdf1f07ee9742b»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:579 «986dffefa87923d9»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:260 «8dab50163cbe4336»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-local-bulletins-unit.json",
+          "reconstruction/src/display/chrome-eew/client.ts",
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/runtime/shared-runtime.ts",
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts"
         ]
       },
       {
         "id": "P3-VK-AC03",
         "requirement": "変えないもの: (1) VPNO50 の取消（:246）、Item の Areas の数（1 つ）と Area の数（1 つ以上）、識別の検査（inspectIdentity）、candidateTarget (2) 府県予報区等以外の Information は今どおり読まない (3) VPWS50・VPWW の枝（:268 より後） (4) itemKinds は今どおり validateMaterial の中で 1 回だけ求め、判定で使い回す（P3-WL1-AC03、:240）。Item ごとの判定は Kind の数の 1 回の走査で、同じ Code の判定は Set の大きさと Kind の数の比べ。受信経路に全件×全件の走査を足さない（AGENTS.md §コーディング規約。Kind の数は特別警報の種別の数まで） (5) 保存の形・codec・view・wire・診断の語・端末の字。ただし --debug の行は対象の外: Kind が 2 つ以上で終了でない報の debug の行は「debug: VPNO50 input-N（U-W、出さない・採らなかった）」から、今の Kind が 1 つの報と同じ「debug: input-N（出さない・採らなかった）」に変わる（output.ts:633〜:635、Q-VK-DRAFT-FACTS (9)） (6) 運用区分の扱い",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-current/weather-current.ts:240 «5ccb576b85e2f9fc»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:246 «b53b3a7a22d98968»",
-          "reconstruction/src/terminal/output.ts:634 «4fe1edd5681081af»"
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/src/terminal/output.ts"
         ]
       },
       {
         "id": "P3-VK-AC04",
         "requirement": "行の決まり: (1) weather-current.ts は :256・:257 の行の中身だけを書き換え、行を足さず消さない。:258〜:265 は 1 字も変えない（:260 は p3-local-bulletins-unit.json:18 と p3-weather-other-office.json:277 が、:261 は p3-uw-canon.json:615 が «» で引く）。:256・:257 を «» で引く他の契約は 0（Q-VK-DRAFT-FACTS (6)）。理由の 1 行が要るなら同じ行の末尾に書く (2) 本契約の «» で実装の後に割れるのは weather-current.ts の :256 を引く 2 本（AC01・AC06）と :257 を引く 1 本（AC01）の 3 本で、配送で統合担当が付け直す(3) 試験は weather-current-unit.test.ts の末尾に it を足す。途中（vpnCases の :239 ほか）には足さない（この file を «» で引く他の契約の行は最大 :843 で、途中に足すと行が動く） (4) 既存の試験の期待は変えない。変える必要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-current/weather-current.ts:261 «b12210a04255f81e»",
-          "reconstruction/test/weather-current-unit/weather-current-unit.test.ts:239 «607451293a2c3f03»"
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/test/weather-current-unit/weather-current-unit.test.ts"
         ]
       },
       {
         "id": "P3-VK-AC05",
         "requirement": "配送で統合担当が当てる原文の改訂（実装担当は他の契約・spec の本文を編集しない）: (1) p2-weather-current-unit.json:141（familyTable の「VPNO50（P2の区域終了枝）」の行の invalid）の値の末尾に「。府県予報区等のItemのKindは1個以上が正規で、発表中の特別警報の種類数だけ出る（気象特別警報報知の解説資料。公式サンプル62_02_01_130906_VPNO50は4個）。Kindの数では断らない。同じItemに同じCodeのKindが2つ以上、またはCode=00のKindと他のKindが並ぶ（00は単独で出る）ときはrequiredStructureInvalid（P3-UW-VPNO50-KINDS-001）」を足す。行の中の書き換えで、行を足さない。:141 を «» で引く他の契約は 0（:138・:139 は p3-weather-other-office.json:275・:276 が引くので変えない）。p2-weather-current-unit.json の meta.sha256 を取り直す (2) 本契約の «»（weather-current.ts の :256 を引く AC01・AC06 の 2 本と :257 を引く AC01 の 1 本、p2-weather-current-unit.json:141 を引く AC05 の 1 本）を付け直し、本契約の sha256 を取り直す (3) 改めない行と理由: p2-weather-current-unit.json:138（required の「Item/Kind/Code=00」。終了の枝の必須の node で、Kind の数を書いていない）、:139（legalMissingOrEmpty）、P2-A5-AC01（:355。判定の順と原子性の字で、今も合う）、docs/specs/reconstruction-p0-contracts.md:498（区域解除以外の VPNO50 は U-W が受けて状態・通知を作らない。本契約でこの行に合う）、docs/specs/cli-terminal-output.md:655（VPNO50 は端末に出さない。正規の Kind が 2 つ以上の報も本契約でこの行に合う。形の崩れた VPNO50 の読めなかった報の帯は P3-TO-D-UNREADABLE のまま）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-weather-current-unit.json:136 «8e531ea411a7f8e7»",
-          "reconstruction/contracts/p2-weather-current-unit.json:138 «2a1209ecc887d0dd»",
-          "reconstruction/contracts/p2-weather-current-unit.json:141 «97ae19118b266da2»"
+          "reconstruction/contracts/p2-weather-current-unit.json"
         ]
       },
       {
         "id": "P3-VK-AC06",
         "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 新しい型・関数・file・設定の欄・診断の語を作らない。足す条件は AC01 の (4)（無いと [33, 33] の報が受けられ、今の結果が変わる）と (5)（無いと 00 と他の Kind が並ぶ報が受けられ、:259 が最初の Kind だけで終了かを決める）の 2 つで、Kind の数の条件は外す (2) 試験は T01（実不具合の再発防止）と T02（契約境界）の 2 つ。新しい fixture は作らず、manifest と sequences.json を変えない",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-current/weather-current.ts:256 «d817ff7d628cbcc4»"
+          "reconstruction/src/domains/weather-current/weather-current.ts"
         ]
       }
     ],

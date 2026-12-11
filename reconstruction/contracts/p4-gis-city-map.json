@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "a9dde7edc28e84a52816f87603c87075c5f0d971",
-    "sha256": "be5327f6a74c97cd054aeeca475ea14fc720a6a043bb16a120ed87de9dc176f7",
+    "sha256": "3a0e81ab9ed44cefb043b8da9d15fc8c6aef6a59a4fdc5f566fa769e22e7cd3d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-GCM-D-FORM",
@@ -211,106 +209,56 @@
         "id": "P4-GCM-AC01",
         "requirement": "出力の形（P4-GCM-D-FORM=A）。build-city-weather-map.mjs が reconstruction/assets/gis/city-weather-map.v1.json を書く。形は reconstruction/contracts/p4-gis-city-map.types.ts の CityWeatherMapTable（schemaVersion 1、rows）。(1) rows は known-codes.v1.json の city の 1,894 コードを 1 行ずつ、city の昇順。各行の weatherCities は area-codes.v1.json の weatherCity のコードと関係の種別の組で、コードの昇順 (2) 関係の 3 種の定義は表 §3（地震の区域の側から書く。same は S1 の同じ行、within は地震の区域が気象の区域 1 つの中、part は気象の区域が地震の区域の一部を受け持つ。part は包含の向きを決めない） (3) 行の不変条件: same 1 つ・within 1 つ・part 2 つ以上のどれか。違えば build が止める (4) weatherCity の 1,805 コードは全部、どれかの行の候補に出る。出ないコードがあれば止める (5) 出力は JSON.stringify に改行 1 つ。区域名は持たない（known-codes と area-codes から引く） (6) (3) の不変条件・(4) の被覆・manifest の expectedCodeCount（行 1,894・same 1,707・within 151・part 36）・T01 の読める値は P4-GCM-D-UNNAMED-ROWS=A のときの値。B・C の裁定なら、届かない気象の区域の集合・関係の意味・件数・T01 を改めてから baseOid を割り当てる。無いと壊れる振る舞い: 設定した地域のカード（C0）が、設定した市区町村（spec:3093、R0）に出ている気象の警報・注意報の行（表示設計 spec の DS-WARN-12・DS-WARN-16）を引けない。spec:3094 の字は EEW の区域と津波予報区だけで、気象の区域を書いていない（計画・spec の改訂は配送で統合担当）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3093 «c5ea3cce6918fb43»",
-          "docs/specs/reconstruction-p0-contracts.md:3094 «825ec0860a56166e»",
-          "docs/specs/reconstruction-display-design.md:551 «f1292ea8b3d66299»",
-          "docs/specs/reconstruction-display-design.md:601 «5456e7012acaf1c3»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:67 «d6b4a895a3ff580c»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:68 «e38aab3842c23953»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:69 «8c2339856e804b88»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:71 «d1abe72d3218c3ec»",
-          "reconstruction/contracts/p4-order-plan.md:127 «63aa00b8ea8c117a»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-gis-city-map-tables.md",
+          "reconstruction/contracts/p4-order-plan.md"
         ]
       },
       {
         "id": "P4-GCM-AC02",
         "requirement": "same の 1,707（P4-GCM-D-METHOD=A）。build は S1（weather-area-codes.xlsx の sheet「AreaInformationCity」、build-known-codes.mjs の workbook で読む。見出しは A「@code」の行で、B「コードが示す地域等」・C「@name」・F は build-area-codes.mjs と同じ字・N「@name」を確かめる）の各行のうち、F が 1 で N 列に字がある行を same の組（その行の @code → 同じ @code）として数える。名前は比べない（同じコードで C 列と N 列の名前が違う行が 147、表 §2.1）。N 列に字がある行の集合が known-codes の city と、F が 1 の行の集合が area-codes の weatherCity と過不足なく一致しなければ止める。same の行が照合表に出たら止める。期待は 1,707（manifest の expectedCodeCount）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-city-map-tables.md:13 «c518ec3d578db84f»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:14 «a04140c639271af4»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:37 «b19c3c0393a57893»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:40 «c03029a79504bb16»",
-          "reconstruction/tools/gis/build-area-codes.mjs:45 «843df9c875393889»",
-          "reconstruction/tools/gis/build-area-codes.mjs:50 «a30c519c6af1556c»"
+          "reconstruction/contracts/p4-gis-city-map-tables.md",
+          "reconstruction/tools/gis/build-area-codes.mjs"
         ]
       },
       {
         "id": "P4-GCM-AC03",
         "requirement": "転記・期待の一覧・照合表（P4-GCM-D-METHOD=A、P4-GIS-AC10 の範囲）。置き場と列は表 §6。(1) transcription.tsv（S2 の別表の 106 行）と expected-pairs.tsv（組の期待の一覧 232 行、列は 地震コード・気象コード・関係・根拠）は統合担当が AC06 の P6 で置き、実装担当は変えない。転記は AC06 の P1 で置いた html の別表から script で取り出し（build に html の解析を入れない）、期待の一覧は S1 と S2 の原文から照合表と別に書く。2 つの sha256 は P6 で統合担当が本 AC の末尾に書き足してから baseOid を割り当てる（起草の時点では未定） (2) match.tsv は実装担当が原文から書く。地震だけの 187 コードから出る組を 1 組 1 行（232 行）。列は 地震コード・気象コード・関係（within・part）・根拠（コード表B列・一覧表別表・形）・地震の字・気象の字 (3) build が確かめること: 地震コードは city にあって same でない、気象コードは weatherCity にあって same でない、地震の字は地震コードの S1 の B 列の字（前後の空白を落として）と同じ、気象の字は根拠がコード表B列なら気象コードの S1 の B 列の字と同じ、一覧表別表・形なら気象コードの S1 の C 列の @name と名称が完全に同じ転記の行の区域と同じ（名称が転記に 2 行あれば止める）、地震だけの 187 は全部 1 行以上を持つ、照合表の（地震コード, 気象コード, 関係, 根拠）の集合と期待の一覧の集合が重複なしで完全に一致する（どちらかに同じ組が 2 行あっても止める。津波の build-tsunami-region.mjs が転記の鍵と照合表の鍵を両方向の過不足で止める形に倣う）。違えば止める (4) 組の読み（どの字がどの組を支えるか）は実装担当と統合担当がそれぞれ原文から書き、build は名前の部分一致・コードの先頭一致・「のうち」の前後の割りで組を作らない（AC10、spec:1720）。起草の数え（表 §2.2・§10）: 根拠がコード表B列 156（相模原の 3 を含む）・一覧表別表 64・形 12（P4-GCM-D-UNNAMED-ROWS=A のとき）。形で点検する組は形の 12 と相模原の 3 の 15（AC04）。違えば報告に書く（build は根拠ごとの数を止めない。期待の一覧との一致が止める） (5) 名前が地震の市区町村と同じでコードが違う気象の部分 3 つ（表 §2.3 の羽幌町・郡山市・天栄村）は、名前でなくコードで書く (6) 照らしの分担: S1 の字は build が xlsx のセルと、S2 の字は build が転記と照らす。転記と html の一致は統合担当の P6 の取り出しが担い、その転記の sha256 を本 AC と manifest の transcriptionSha256 に固定する（T01 が file と manifest を照らす）。転記を変えるときは P6 の取り出しからやり直す。字・数・被覆が保たれる組の取り違え（郡山市 0720300 と天栄村 0734400 の部分 0720301・0734401 の入れ替えなど）は、(3) の期待の一覧との一致で止まる。(1) の sha256（AC06 の P6 で統合担当が書き足した、2026-11-26）: transcription.tsv 123e21cf36388ced2abee0be950d0c2ca4c274bb8a58d034d18b4decafb54613（106 行）、expected-pairs.tsv cd0946deaaa56aaa039bc907455fa01eff1c8376e7c03e257256f7185c916a9f（232 組）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-assets.json:679 «aa7890bb2a02fd47»",
-          "docs/specs/reconstruction-p0-contracts.md:1720 «9d00197c5e5ae404»",
-          "reconstruction/tools/gis/build-tsunami-region.mjs:3 «e1c0a03f8cac1ac1»",
-          "reconstruction/tools/gis/build-tsunami-region.mjs:48 «089fa1e300283851»",
-          "reconstruction/tools/gis/build-tsunami-region.mjs:62 «44ae696bc8b93b2d»",
-          "reconstruction/tools/gis/build-tsunami-region.mjs:71 «7a9f7b4bc5a9e7de»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:129 «c0304e76af9c3d5f»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:130 «cd6680db8530b25f»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:131 «85b20f9b47fb0932»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:135 «71779de28a28400b»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:137 «7e117989782d8164»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:51 «7f7699abff893fbd»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:167 «6d4d6139dcf66469»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:57 «94651b04700b6211»"
+          "reconstruction/contracts/p4-gis-assets.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/tools/gis/build-tsunami-region.mjs",
+          "reconstruction/contracts/p4-gis-city-map-tables.md"
         ]
       },
       {
         "id": "P4-GCM-AC04",
         "requirement": "【P4-GCM-D-UNNAMED-ROWS=A のとき。B・C の裁定なら、照合表と期待の一覧の 15 行・本 AC・AC01 の不変条件と被覆と件数・T01 を裁定の形に改めてから baseOid を割り当てる】形の確かめ（P4-GCM-D-SHAPE-CHECK=A、統合担当が AC06 の P3 で 1 回）。対象は字だけでは決まらない 12 区: 補集合の読み 6（0410200・0410300・2210200・2210300・2213800・2213900）、分割 3（0410100・0410400・2210100）、S1 と S2 が食い違う相模原 3（1415100・1415200・1415300）。(1) zoom の形: 表 §4 の方法（city.zoom.v1.json と weatherCity.zoom.v1.json、manifest の zoom の sha256 と同じこと、外接矩形の 60×60 のセルの中心、全輪の偶奇、どの区域にも入らない点・2 つ以上に入る点は候補の外） (2) 間引く前の形: 表 §4 の点検の本番の行（Mac mini の main の checkout の mapshaper 0.7.49、manifest の layers.city・layers.weatherCity の archive を source.archiveSha256 と照らし、build-shapes.mjs が県の所属で使う読み〔archive・encoding=utf8・transform.args.zoom の -simplify より前の引数・-o - format=geojson precision=0.0000001〕で GeoJSON にする。格子は 200×200） (3) 合格の条件（起草の決め、P4-GCM-D-SHAPE-CHECK）: (1)(2) の両方で、各区の照合表の候補の割合がどれも 0.05 以上、候補の外の割合の合計が 0.01 以下。割合は丸める前の点の数の比で比べる。中に入る点が 0 の区は止める。割合 0.01 未満の細片は、境の描き方の差と区別できないので候補の判定に使わない（この大きさより小さい候補の漏れは見逃す、表 §4 の下見の限り）。下見（zoom、60×60）の値は候補の最小 0.1321（0410100 → 0410001）、候補の外は 12 区とも 0。条件を満たさない値が出たら、その区の組を照合表と期待の一覧に書かず、点検を止めて blocked とする (4) 相模原は、(1)(2) の形が S1 の側（1415100 → 1415011、1415200・1415300 → 1415012）を支持したときだけ S1 の字で照合する（P4-GCM-D-UNNAMED-ROWS の A）。S2 の側を支持したら止めて、統合担当が作者へ戻す (5) manifest の knownGapsAndExclusions の kind「shapeCheck」の要素（city・weatherCity・basis・pointsZoom・shareZoom・pointsSource・shareSource。points は区の中に入る格子の点の数〔区ごと〕、share はその候補に入る点の比で表 §4 の小数 4 桁、Zoom は間引き 1% の形、Source は間引く前の形。build はこの 4 欄を見ない〔2026-11-26 配送で書き足した、契約適合のレビューの P3〕）の（city, weatherCity, basis）の集合は、照合表の根拠「形」の 12 行と、kind「sourceConflict」の cities（相模原の 3 コード）を地震コードに持つ 3 行の（地震コード, 気象コード, 根拠）の集合と、重複なしで完全に一致する（期待 15。津波の build-tsunami-region.mjs が excludedRow を manifest と並べ替えて完全一致で照らす形に倣う）。あわせて build は、kind「sourceConflict」の要素がちょうど 1 つで、その cities が相模原の 3 区の地震コード {1415100 相模原緑区, 1415200 相模原中央区, 1415300 相模原南区}（S1 の B 列「神奈川県相模原市のうち緑区」「…のうち中央区」「…のうち南区」、表 §4 の行）と重複なしで完全に一致することを確かめる（cities と shapeCheck を別の 3 行へ一緒に差し替えると、15 件と集合の一致が保たれたまま相模原の証跡が落ちるため）。build はこの 2 つの一致を確かめて止め、割合は計算し直さない。無いと壊れる振る舞い: 補集合の 6 区と分割の 3 区の組は字の読みだけに依り、相模原は 2 つの公的な資料のどちらを採ったかを確かめる手が無い",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-city-map-tables.md:75 «09450e52e45fb224»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:77 «867ecb6d4871bd50»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:78 «e0efe4f3dd6f6353»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:82 «0e1ac104e5b02f7b»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:85 «961d2510765c3122»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:86 «f23fad3f2f25c730»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:91 «5ff23fef73a4c00e»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:92 «5cb119d2db0e2d32»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:93 «c43480f342dd893b»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:96 «9ecba27ac6340256»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:97 «427f1c31cef884cb»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:98 «be56812c52deb97c»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:99 «42d832c5716223b0»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:163 «1b74bb641ee055e1»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:169 «4a48fddc5fccee6d»",
-          "docs/specs/reconstruction-p0-contracts.md:1724 «014de5bcd86ad48c»",
-          "reconstruction/assets/gis/manifest.json:878 «a61fce137350b76c»",
-          "reconstruction/assets/gis/manifest.json:1868 «abc4886501c4a14a»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:325 «70451b9dd54acf71»",
-          "reconstruction/tools/gis/build-shapes.mjs:281 «dcc45d9fe8a18441»",
-          "reconstruction/tools/gis/build-shapes.mjs:282 «2ad7db36ac3e620f»",
-          "reconstruction/tools/gis/build-tsunami-region.mjs:73 «3e4d0dc920bd25ee»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:136 «bd898471ad01d392»"
+          "reconstruction/contracts/p4-gis-city-map-tables.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/assets/gis/manifest.json",
+          "reconstruction/contracts/p4-gis-assets-sources.md",
+          "reconstruction/tools/gis/build-shapes.mjs",
+          "reconstruction/tools/gis/build-tsunami-region.mjs"
         ]
       },
       {
         "id": "P4-GCM-AC05",
         "requirement": "manifest と出典（spec:1727）。reconstruction/assets/gis/manifest.json の末尾（既存の membership の後）に cityWeatherMap を足し、欄は tsunamiRegion の行と同じ: output（path・sha256）、source は 2 要素の配列 [S1, S2]（areaCodes と同じく配列。津波の 1 要素の object とは違う）。S1 の要素は areaCodes の source の 2 つ目と同じ欄と値（url・page・version・retrievedAt・archiveSha256・inputPath・inputOriginalName・inputSha256）。S2 の要素の欄は url（https://www.jma.go.jp/jma/kishou/know/yougo_hp/shichoson_ichiran.html）・version（「令和8年5月29日現在」）・retrievedAt・inputPath（reconstruction/assets/gis/source/city-weather-map/shichoson_ichiran.html）・inputSha256・termsUrl（https://www.jma.go.jp/jma/kishou/info/coment.html）・termsSha256・transcriptionPath・transcriptionSha256・expectedPairsPath・expectedPairsSha256・matchPath・matchSha256 の 13 で、ほかの欄を足さない、license「気象庁ホームページの利用規約（公共データ利用規約 第1.0版）」、transform（script・node・args）、expectedCodeCount（rows 1,894・same 1,707・withinRows 151・partRows 36・matchRows 232・expectedPairs 232・transcriptionItems 106。P4-GCM-D-UNNAMED-ROWS=A のときの値）、knownGapsAndExclusions（kind「shapeCheck」15 要素〔AC04 (5)〕と、kind「sourceConflict」1 要素〔cities に相模原の 3 コード、S1 と S2 の字、採った側、表 §5〕）、attribution「出典：気象庁ホームページ（https://xml.kishou.go.jp/tec_material.html）の個別コード表（AreaInformationCity・AreaForecastLocalM コード表、R8.11.18）と、気象庁ホームページ（https://www.jma.go.jp/jma/kishou/know/yougo_hp/shichoson_ichiran.html）の「特別警報・危険警報・警報・注意報や天気予報の発表区域（細分区域等一覧表）」（令和8年5月29日現在）を加工して作成。加工：FlEq」。build は manifest を書かず（P4-GIS-ASSETS-001 の P4-GIS-AC06 (4) の前例どおり）、書いた file の sha256 を標準出力に出し、実装担当が manifest へ写す。入力と出力の sha256 の照合は P4-GCM-T01 の 1 か所だけ（build-tsunami-region.mjs の前例と同じく build は sha256 を見ない。artifactRequirements の build の止める理由にも sha256 を入れない）。既存の knownCodes・areaCodes・tsunamiRegion・projection・layers・membership の項目の値は変えない（membership の閉じの行にコンマが付くだけ）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1727 «0bc1409b1590c55f»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:12 «e77c175eb8025810»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:20 «96317f82962cc2d7»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:22 «65f252a087562d92»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:23 «f3108658e329a6ad»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:27 «61a53cd2b0f95254»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:15 «0eef4d53c1ab5f62»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:122 «28a8534aa5afad73»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-gis-city-map-tables.md"
         ]
       },
       {
         "id": "P4-GCM-AC06",
         "requirement": "【点検、統合担当が baseOid の割当の前に行う】P1 S2 と利用条件の取り直し: https://www.jma.go.jp/jma/kishou/know/yougo_hp/shichoson_ichiran.html を curl で取り、byte・sha256・last-modified を表に書き足し、reconstruction/assets/gis/source/city-weather-map/shichoson_ichiran.html に置く。sha256 が表 §1.2 の値と違えば、P2 の照らしをやり直してから置く。利用規約のページ https://www.jma.go.jp/jma/kishou/info/coment.html も curl で取り、表 §1.2 の原文（権利表記の記載がない限り公共データ利用規約に準拠する字、出典と加工の記載、適用外の 2 つ、気象業務法の 2 条）がそのままあることを確かめ、p4-gis-assets-sources.md の末尾に S2 の節として、byte・sha256・last-modified と原文を引いて足す（同じ file の §6.1 の津波の対応表と同じ書き方）。S2 の html に権利表記か別の利用ルールの明示が出た、または規約の字が変わって S2 が公共データ利用規約の下と読めなくなったら、baseOid を割り当てず、S2 を使うかを作者に問う（前例は Q-GIS-VOLCANO-KML-TERMS を作者の裁定で閉じた形。使わないと地震の市区町村 38 が候補なし、気象の市町村等 68 がどこからも引けない、表 §11）。P2 S1 と S2 の照らし: S2 の別表の名称 106 が全部、S1 の F=1 の @name に 1 つずつあること。S1 の B 列が参照文（「気象庁予報警報規程別表第四の二に示す「X」の区域」）の F=1 の行は字を比べず、「」の中の X が S1 の @name と同じで S2 の名称にあることだけを確かめる。S1 の B 列が地理の記述（都道府県名で始まる字）で S2 にも同じ名称の区域がある行は、両方から郡名（都道府県名の直後から最初の「郡」までの字）を落として比べ（この規則は郡山市のように名前に「郡」を含む字にも当たりうるが、両側に同じく当てるので比べの結果は変わらない。2026-11-26 の点検の 34 行で当たった行は 0）、字が違うのが表 §5 の 3 行（相模原市東部・西部、横浜市北部）だけであること。どれかが違えば表と期待の一覧を数え直す。P3 形の確かめ: AC04 の (1) を repo で、(2) を Mac mini で回し、12 区の点の数と割合（zoom と間引く前の両方）を表に書き足す（実装担当が manifest の shapeCheck へ写す）。条件を満たさない値が出たら baseOid を割り当てない。P4 decisionBranches の status「起草案」と「作者の裁定待ち」が 0 件。P5 fixture の照らし: 18_00_01_260830_VPWW55_fukui_L5 の Body の市町村等のコードが全部 weatherCity にあり、15_18_01_250630_VPWS50 の 15 コードが表 §7 と同じこと（範囲の外の事実で、表を変えない）。P6 転記と期待の一覧: P1 で置いた html の別表の 106 行（tr id の付いた行の 2 つの td）を script で取り出して transcription.tsv に置き、S1 と S2 の原文から照合表と別に expected-pairs.tsv（232 行、P4-GCM-D-UNNAMED-ROWS の裁定の形）を書いて置き、2 つの sha256 を AC03 の末尾に書き足す（AC03 (1)）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-gis-city-map-tables.md:19 «5bb10af3fce69c50»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:21 «590d0ae7199b804f»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:123 «efb8a9e4821e26d9»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:173 «389ee4a85379cb19»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:141 «afa86d9c3cd232ee»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:142 «49c910b86edcc071»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:99 «42d832c5716223b0»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:101 «c210ea5e5018135d»",
-          "reconstruction/contracts/p4-gis-city-map-tables.md:130 «cd6680db8530b25f»",
-          "reconstruction/contracts/p4-gis-assets-sources.md:298 «742a87fbeee0de32»"
+          "reconstruction/contracts/p4-gis-city-map-tables.md",
+          "reconstruction/contracts/p4-gis-assets-sources.md"
         ]
       }
     ],

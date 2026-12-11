@@ -1,10 +1,8 @@
 {
   "meta": {
     "draftedFromOid": "f130ed396687593783f92e10757ef9863dea0bc2",
-    "sha256": "755d005a06211f310c8f9bbc028830fd8eeaca797cdd5afc2794e1ec3f806a1b",
+    "sha256": "a824486cd1754081ac41a2b3e331b5c27864598ce5f8d8d5a6e91f2f7b73bc37",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -260,7 +258,7 @@
           "reconstruction/src/host/host.ts:166 «b747b81e2514721e»",
           "reconstruction/src/host/host.ts:167 «e110b2548c865519»",
           "reconstruction/src/runtime/composition-root.ts:2462 «89d351c384d4c301»",
-          "reconstruction/contracts/p3-typhoon-unit.json:435 «35816c13f4204db8»"
+          "reconstruction/contracts/p3-typhoon-unit.json:433 «35816c13f4204db8»"
         ]
       },
       {
@@ -269,7 +267,7 @@
         "evidenceRefs": [
           "reconstruction/test/eew-e01/windows.mjs:815 «d329605861c6b221»",
           "reconstruction/test/eew-e01/windows.mjs:827 «be25f0b3dc3f8751»",
-          "reconstruction/contracts/p3-e05p-classify.json:307 «48235922807bffb2»"
+          "reconstruction/contracts/p3-e05p-classify.json:305 «48235922807bffb2»"
         ]
       },
       {
@@ -286,7 +284,7 @@
           "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run1.json:12 «ec68d67df4e0b646»",
           "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run2.json:12 «945c337dcad5e892»",
           "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run3.json:12 «0364eb2db61367f9»",
-          "reconstruction/contracts/p3-typhoon-unit.json:442 «f64d9d1d8ff57f0e»",
+          "reconstruction/contracts/p3-typhoon-unit.json:440 «f64d9d1d8ff57f0e»",
           "reconstruction/src/host/host.ts:160 «ad74a6b1612d26c0»",
           "reconstruction/src/units/typhoon/typhoon-unit.ts:330 «4fbc5b688efa9382»",
           "reconstruction/src/units/typhoon/typhoon-unit.ts:333 «eade375e6c78af85»",

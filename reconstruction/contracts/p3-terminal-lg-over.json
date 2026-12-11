@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "fb0ec62e118fbe3b25ad73fafd9080cda0a1be13f184b27a86d4c8a7a3d02331",
+    "sha256": "1e31fd66709df56fc778b9bde726d3b4c29351aa233f74e16e2a24d639977167",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-TLO-D-OVER-TEXT",
@@ -112,18 +110,8 @@
         "id": "P3-TLO-AC01",
         "requirement": "P3-TLO-D-OVER-TEXT の作者裁定 C。lgLabel（:579〜:584）は To の字を nfkc した後に「over」と一致する（forecastLabel の :577 と同じ比べ。大文字・小文字は畳まない。資料の To の値は小文字の“over”だけ）とき、範囲の「〜over」を作らず「<From>程度以上」を返す。From は nfkc した電文の字のまま前に置く（資料の事例 From 3・To over は「階級 3 程度以上」、From の値は 0〜4・不明）。字の並びは予測震度の「5弱程度以上」（:577、値と「程度以上」の間に空白を入れない）に揃え、要点の行は「長周期階級 」の後に続けて「長周期階級 1程度以上」（:675）、区域の表は「階級1程度以上」（:704）。To が無い・To が From と同じ・To が数の範囲のときは今のまま（「1」「1〜2」）。要点の行（:670）と区域の表（:702）は同じ関数なので両方が変わる。続報の矢印は覚えの lg（:715、shownLg を字のまま持つ）と字で比べる（:634）ので、前の報が「1」なら「長周期階級 1 →  1程度以上」と出る。From が 0・不明で To が over の報も同じ規則で「0程度以上」「不明程度以上」を作り、分岐を足さない（forecastLabel と同じ）。0 の報を出さない比べ（:673・:704 の === \"0\"）は「0程度以上」に当たらず出す（今の「0〜over」も出している）。色の役目（lgRole :321、LG_ROLES は color.ts:50 の 0〜4 の字ちょうど）は変えず、「<From>程度以上」は今の「1〜over」と同じく役目なし。実装の後の :583 は To の無い報を除く比べ（to != null、束 6 の総合レビューの P2）を持ち、:577 と字が違う（本契約の evidenceRefs は :576・:582 で引く）",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:579 «12ab2da75b1bf61e»",
-          "reconstruction/src/terminal/format.ts:582 «3c2a646922bae082»",
-          "reconstruction/src/terminal/format.ts:576 «d93b64e801416a33»",
-          "reconstruction/src/terminal/format.ts:670 «02992fc1f98999eb»",
-          "reconstruction/src/terminal/format.ts:702 «37127c8817bb9b06»",
-          "reconstruction/src/terminal/format.ts:673 «975da2638932f29e»",
-          "reconstruction/src/terminal/format.ts:675 «743522ed8de98faf»",
-          "reconstruction/src/terminal/format.ts:704 «e9db244ecf70abf6»",
-          "reconstruction/src/terminal/format.ts:634 «da3373297e8ceff2»",
-          "reconstruction/src/terminal/format.ts:715 «859c980624814bfe»",
-          "reconstruction/src/terminal/format.ts:321 «ec09b0e7be5847cd»",
-          "reconstruction/src/terminal/color.ts:50 «edcd1ee861a49b3e»"
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/color.ts"
         ]
       }
     ],

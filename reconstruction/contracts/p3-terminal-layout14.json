@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "876e4fdf85b222a620429037d34584b2cbfe2830",
-    "sha256": "2a66b96e7303b43c4ba921bdc9fc2693e9109da2bb7585e05c95b9c1a57018c7",
+    "sha256": "6cc6db9da014aec36e2c31aa63e84a7eb33715b33af00de4238de73fd3ddd711",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [],
     "questionResolutions": [
       {
@@ -119,40 +117,23 @@
         "id": "P3-TL14-AC01",
         "requirement": "解除の材料の境界の試験（P3-TL12-AC02 (2)(3) の境界。material.ts の release の今の動きを試験で留める。コードは変えない）: (1) 名前の長さ: 区域（市町村等をまとめた地域等の層の Item の Area の Name）と解除の Kind の Name は、32 字なら載り、33 字なら載らずにその Item を others に 1 つ数える（RELEASE_NAME と fits は区域と Kind の Name で同じ）。Area の Name が 33 字でも解除の Kind を持たない Item は数えない (2) Code: 解除の Kind の Code が 2 桁の半角の数字でないもの（1 桁、3 桁、全角の数字、Code の要素が無い）は載らず、その Item を others に 1 つだけ数える（同じ Item に不正な Kind が 2 つあっても 1）。同じ Item の正しい解除の Kind は載る。Status が解除でない Kind は Code を見ない (3) 重複: 1 つの Item が同じ Code の解除の Kind を 2 つ持っても、その行の areas に区域は 1 回。間に別の Code の解除の Kind を挟んでも同じ。重複は others に数えない（根拠: 重複の比べは延べ 512 の比べより前。この順は本試験の対象にしない、起草レビュー P3-1）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-terminal-layout12.json:252 «4988fc3ae8e071eb»",
-          "reconstruction/src/terminal/material.ts:126 «3051b6e5fcd87918»",
-          "reconstruction/src/terminal/material.ts:127 «c57cc149cef4bb8c»",
-          "reconstruction/src/terminal/material.ts:129 «4b173fd78591e700»",
-          "reconstruction/src/terminal/material.ts:130 «dcf663029486bd13»",
-          "reconstruction/src/terminal/material.ts:136 «32fe4bdb644e4444»",
-          "reconstruction/src/terminal/material.ts:137 «03988ebbf992905d»",
-          "reconstruction/src/terminal/material.ts:138 «1a3b7871c316e8d6»",
-          "reconstruction/src/terminal/material.ts:140 «6eae464aac848eca»",
-          "reconstruction/src/terminal/material.ts:141 «4fb60d40fd781311»",
-          "reconstruction/src/terminal/material.ts:142 «5f5996169d90966f»",
-          "reconstruction/src/terminal/material.ts:147 «9d604e783f18b077»",
-          "reconstruction/test/terminal/terminal-fixture.ts:33 «84fe7dd94f75b609»"
+          "reconstruction/contracts/p3-terminal-layout12.json",
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/test/terminal/terminal-fixture.ts"
         ]
       },
       {
         "id": "P3-TL14-AC02",
         "requirement": "layout12.test.ts の形（012 の実装レビューの P3。期待の値は変えない）: (1) P3-TL12-T02 を 4 つの it に分ける: (a) 7 本の報の released の形 (b) 257 Item で areas 256・others 1 (c) 15_16_07 の VPWW61 の Status を全部解除にした報の 9 行 (d) 171 Item × 3 の延べ 513 で 512 を載せ others 1 (2) P3-TL12-T03 を (a)〜(f) の 6 つの it に分ける。(e)(f) が使う 257 区域の報は、その it の中で作る (3) 分けた it の expect の値は今のまま。it の名前は「T02 (a) …」の形にし、各 it の上にコメントの testId（「P3-TL12-T02 contractBoundary / AC02」など）を残す。分けるために要る helper（allReleased）は it の外へ出してよい (4) T01 の 2 つ目の検査（どの行にも「胆振地方」が無い）を除く。直前の全行一致が 5 行の字を固定し、その 5 行に「胆振地方」は無いので、同じことを 2 回見ている。P3-TL12-T01 の behavior の「どの行にも「胆振地方」の字が無い」は全行一致で見る（原文の改訂 (2) で書き足す）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-terminal-layout12.json:296 «da3ced7bd2cd3499»",
-          "reconstruction/contracts/p3-terminal-layout12.json:305 «70835a8cbbb03aa2»",
-          "reconstruction/contracts/p3-terminal-layout12.json:313 «3de7483da908a1fe»"
+          "reconstruction/contracts/p3-terminal-layout12.json"
         ]
       },
       {
         "id": "P3-TL14-AC03",
         "requirement": "spec §5.4 の短い形の総則の文（原文の改訂 (1)。統合担当が配送の commit で当てる。実装はしない）: docs/specs/cli-terminal-output.md:480 の 1 行を、基本の 4 つの行（帯・段の理由・見出し文・末尾）を残し、「表は出さない」を除き、後の契約で足した行（全国の月間火山概況の表・噴火速報の活動の文と市町村の表・全国の集約通報の表・解除の行）とまとめの形（降灰予報（定時）・時系列情報）を §5.4 の下の項へ案内する文に替える。行の数は変えない。見た目は変わらない（文を実装に合わせるだけ）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:651 «ecbcd59bd24b1841»",
-          "docs/specs/cli-terminal-output.md:654 «87b98d2ac4456b51»",
-          "docs/specs/cli-terminal-output.md:656 «9c66f8919dbc34b0»",
-          "docs/specs/cli-terminal-output.md:658 «e4191513f696567f»",
-          "docs/specs/cli-terminal-output.md:662 «5768731f8619d84e»",
-          "docs/specs/cli-terminal-output.md:664 «ed1a3339a338be08»"
+          "docs/specs/cli-terminal-output.md"
         ]
       }
     ],

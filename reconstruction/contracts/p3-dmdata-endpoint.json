@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "d2ce7158a4fef9be0ca2fef71077cc56b73beb23",
-    "sha256": "5e93523cd6ee00272d290750e00d542957f3c7ddcda7f49c1aa0a776fa72d02a",
+    "sha256": "c3508cd9aa16acdcc8651b8280b8947248c9c3dde1010ec19471e41f0b3f3a2a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-DE-D-FORGET",
@@ -182,60 +180,48 @@
         "id": "P3-DE-AC01",
         "requirement": "開いた後に切れた WS の host を避ける。場面: 21:00:00 の start が wss://ws003.api.dmdata.jp/v2/websocket?ticket=T1 を返し、WS が開いて start の frame を受ける → 21:00:05 dmdata が close 4503 で閉じる → 5 秒の待ち（P3-DC2-RES-01 の n=1）の後、21:00:10 の start が wss://ws003.api.dmdata.jp/v2/websocket?ticket=T2 を返す → host は wss://ws-tokyo.api.dmdata.jp/v2/websocket?ticket=T2 に繋ぐ: (1) close の handler に来た WS（open の後に dmdata が閉じた・回線が切れた・生存監視の terminate・error frame の terminate）は、その WS に使った URL の host 名を覚える（前の覚えを上書き） (2) dmdata の start が返した URL の host 名が覚えと同じで、次の表にあれば host 名だけを替える: ws001.api.dmdata.jp・ws002.api.dmdata.jp → ws-osaka.api.dmdata.jp、ws003.api.dmdata.jp・ws004.api.dmdata.jp → ws-tokyo.api.dmdata.jp (3) scheme・port・path・query（ticket）と protocol（dmdata.v2）は start の返事のまま (4) URL が読めなければ書き換えず、投げない",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:401 «0c50cca0e0ffc8a7»",
-          "reconstruction/src/host/host.ts:412 «66d8054b28b05571»",
-          "reconstruction/src/host/host.ts:418 «8d7b258aeef861d4»",
-          "reconstruction/src/host/host.ts:662 «2a06d2f65c4875f3»",
-          "src/dmdata/endpoint-selector.ts:21 «07527a2320312b00»",
-          "reconstruction/src/host/dmdata-rest.ts:131 «b61511ed46110d18»"
+          "reconstruction/src/host/host.ts",
+          "src/dmdata/endpoint-selector.ts",
+          "reconstruction/src/host/dmdata-rest.ts"
         ]
       },
       {
         "id": "P3-DE-AC02",
         "requirement": "開く前に失敗した WS の host も避ける。場面: 21:00:00 起動の最初の start が wss://ws001.api.dmdata.jp/v2/websocket?ticket=T1 を返し、接続が拒まれる（open の前の close） → 21:00:05 の start が wss://ws001.api.dmdata.jp/v2/websocket?ticket=T2 を返す → host は wss://ws-osaka.api.dmdata.jp/v2/websocket?ticket=T2 に繋ぐ: (1) open の前の close（拒否・handshake の 15 秒の時間切れ・101 以外の返事）も、その WS に使った URL の host 名を覚える (2) new WebSocket が投げた試行（例: start の URL が fragment を持つ）では、:401 で比べた時の消去を取り消さず、新しい失敗の host も覚えない（close が無い）。覚えは null のまま次の start へ進む (3) start の URL を解析できないときも、比べた時に覚えを消し、書き換えずにそのまま渡す（AC01 の (4)）",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:406 «99d0301e5b61f93b»",
-          "reconstruction/src/host/host.ts:413 «6b3cd7da512a7baa»",
-          "src/dmdata/endpoint-selector.ts:19 «42d3674331da2745»"
+          "reconstruction/src/host/host.ts",
+          "src/dmdata/endpoint-selector.ts"
         ]
       },
       {
         "id": "P3-DE-AC03",
         "requirement": "書き換えない場面: (1) start の host が覚えと違う: 21:00:05 ws003 の接続が切れる → 21:00:10 の start が ws004 を返す → ws004 のまま繋ぐ（host 単位） (2) 表に無い host: 21:00:05 ws.api.dmdata.jp の接続が切れる → 21:00:10 の start がまた ws.api.dmdata.jp を返す → そのまま。ws-tokyo・ws-osaka・未知の host も同じ (3) 起動の後まだ失敗が無い（覚えが null） (4) 覚えない切れ方: mailbox の溢れで host が自分から切った WS（close の handler が socket の違いで抜ける）、stop の後の close。{ wsUrl } の起動は start が無いので書き換えない (5) REST の失敗は覚えを変えない: 21:00:05 ws003 の接続が切れる → 21:00:10 の一覧が失敗 → 21:00:20 の start が ws003 を返す → ws-tokyo に替える",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:266 «1064da5fd9105685»",
-          "reconstruction/src/host/host.ts:414 «4f5ab210377cc07e»",
-          "reconstruction/src/host/host.ts:395 «4302f01a45d8e2c9»",
-          "src/dmdata/endpoint-selector.ts:171 «b15ad6ed7f42fd90»"
+          "reconstruction/src/host/host.ts",
+          "src/dmdata/endpoint-selector.ts"
         ]
       },
       {
         "id": "P3-DE-AC04",
         "requirement": "書き換えた先の後（P3-DE-D-FORGET=B）: (1) 覚えは start の URL を読んだその場で比べた後に消す（書き換えたかによらず）。場面: 21:00:10 書き換えた wss://ws-tokyo.api.dmdata.jp/… が開き start の frame を受ける → 21:30:00 その接続が切れる（覚えは ws-tokyo.api.dmdata.jp） → 60 秒以上続いた接続なので待ちは 5 秒（P3-DC2-D-RESET） → 21:30:05 の start が ws003 を返す → ws003 のまま繋ぐ（ws003 は覚えと違う） (2) 書き換えた先が開く前に失敗: 21:00:10 ws-tokyo が拒まれる（覚えは ws-tokyo.api.dmdata.jp） → 10 秒の待ち（n=2）の後、21:00:20 の start が ws003 を返す → ws003 のまま繋ぐ",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:409 «acbfdd5626223d7d»",
-          "reconstruction/src/host/host.ts:401 «0c50cca0e0ffc8a7»",
-          "reconstruction/src/host/host.ts:412 «66d8054b28b05571»"
+          "reconstruction/src/host/host.ts"
         ]
       },
       {
         "id": "P3-DE-AC05",
         "requirement": "覚えの中身と仕事の量: (1) 覚えるのは host 名の文字列 1 つか null。URL・ticket・API キーを覚えない（host.ts の「The URL may carry a credential: nothing here keeps it.」の約束を保つ） (2) プロセスの中だけで保存しない。HostStatus・診断・画面・通知に出さない（P3-DE-D-REASON=A） (3) onFrame に何も足さない。WS の試行 1 回に URL の読み 1 回・比べ 1 つ・表の引き 1 回、close 1 回に代入 1 つ（P3-DE-RES-01、AGENTS.md の受信経路の計算量）",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:405 «157e17b25516442a»",
-          "reconstruction/src/host/host.ts:212 «60447cb4cd386529»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/src/host/host.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-DE-AC06",
         "requirement": "行の決まり（他の契約の «» を割らない、Q-DE-ANCHORS）: (1) host.ts で中身を変える行は :212（let の行の末尾に覚えの変数を並べる）・:394（connect の let の行の末尾に、この試行で選んだ host 名の変数を並べる）・:401（start の URL を受けた後に覚えを読んで消し、書き換えた URL を url に、選んだ host 名を :394 の変数に入れる）・:412（close の handler の頭で、停止中でなく socket がその WS のときだけ、:394 の host 名を覚えに入れる。URL を解析し直さず ticket も持たない）の 4 行だけ (2) 行を足すのは :665（startP2Host の閉じ括弧）と :667（export）の間だけ（入口の表と書き換えの関数。module の評価が終わってから connect が走るので、ここの const も使える） (3) host.test.ts は末尾に足すだけ。ws の WebSocket は actual を継承した class で横取りし（node:worker_threads の mock と同じ形）、host が渡した URL を向け直す前の constructor の引数で記録し（向け直した実体の ws.url は 127.0.0.1 になる）、127.0.0.1 の試験の server へ向け直す。向け直しの指定と記録は試験ごとの後片付けで戻す。向け直しの指定が無い試験では素通しにし、他の試験の接続先を変えない。どの試験も 127.0.0.1 以外へ通信しない（P3-C2-AC09） (4) ほかの行を変える必要が出たら、変える前にその行と、その行を引く契約を報告する (5) 兄弟の起草 P3-DMDATA-NO-CONTRACT-001 も host.test.ts の末尾に試験を足し、host.ts の :664 の前に行を足す（その場合 :665・:667 がずれる）。行が重なったら、後に配送される側が自分の行と «» を付け直す",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:212 «60447cb4cd386529»",
-          "reconstruction/src/host/host.ts:401 «0c50cca0e0ffc8a7»",
-          "reconstruction/src/host/host.ts:412 «66d8054b28b05571»",
-          "reconstruction/src/host/host.ts:684 «1d90014f07afa358»",
-          "reconstruction/test/host/host.test.ts:48 «ea45db68c3812145»"
+          "reconstruction/src/host/host.ts",
+          "reconstruction/test/host/host.test.ts"
         ]
       }
     ],

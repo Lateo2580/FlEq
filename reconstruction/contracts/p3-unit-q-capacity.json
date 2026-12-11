@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "90f4b664bfe70efb50e36f00dfcd1ec17604000187a8d33d6e353a95c57ae277",
+    "sha256": "4f9ae04ed5e9fe0e051d2b5430fe0678f5583938a547edd2e37bf4a33ecc5c46",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-QC-D-CANCEL-LIST",
@@ -355,172 +353,142 @@
         "id": "P3-QC-AC01",
         "requirement": "守る線（H35、作者裁定 §7 の 2）: (1) 線: normal の記録のうち、event の公開事実（factsOf、観測点を含む寄与から導く）の全体 MaxInt の safety rank（I-U-Q.intensityScale）が 5 以上（5 弱以上。「震度５弱以上未入電」の range lower 5 を含む）か、event か長周期 subject の全体 MaxLgInt の階級が 2 以上。守る単位は operation・EventID（event と長周期を合わせて 1 つの地震）で、同じ operation・EventID の active の記録のどれかが線に当たっていれば、その EventID の active の記録を全部守る（判定は (2) の on で行う。Q-QC-DECIDED の (3)） (2) 守りの欄（r2 の D11、r3 で起点を EventID ごとに 1 つ、r4 で守りの判定を EventID ごとにした）: normal の event と長周期の記録は guard { from, on } を持つ。from は守りの起点で、operation・EventID ごとに 1 つ。記録を作る採用で、同じ operation・EventID の相手の記録（event なら長周期、長周期なら event。active・取消・期限切れの記憶のどれでも）があればその from を写し、無ければその採用の報の発生時刻（I-U-Q.originTime）、無いか読めなければその報の ReportDateTime にする。守る線に当たる前の採用から決め、記録を持つ間は動かさない（後の報で発生時刻が分かっても、守りが外れて再び成立しても、期限切れ・取消の記憶になって戻っても最初のまま）。無いと何が壊れるか: 初めて線に当たった採用で決めると、それより前に置き換えた報の時刻を復元できず（寄与は family ごとに置き換わる）、event と長周期で守る期間がずれる。on は自分の記録の根拠ごとの成立の bit（1: event の全体 MaxInt が 5 弱以上、2: 自分の記録の全体 MaxLgInt の階級が 2 以上〔event は VXSE53 の MaxLgInt、長周期は VXSE62〕）。on を保存する理由: 事実から毎回導くと、全体 MaxInt が unknown や欠けの続報で守りを失う。守るかは保存せず operation・EventID ごとに導く: 同じ operation・EventID の active の記録（active の寄与を持つ event と active の長周期）のどれかの on が 0 でなく、受信の時刻 < from＋24 時間なら、その EventID の active の記録を全部守る。相手の根拠を自分に写す印（r3 の bit 4）は保存しない（導ける値を保存すると、復元の境界で相手の根拠との食い違いを検査し、退去で根拠の記録が消えたときに順位を付け直す仕組みが要る） (3) 外れ方: (a) 受信の時刻が from＋24 時間を過ぎたら守らない（欄は残る）。その受信の入力の時計の根拠 basis（WallBasis。K10 が U-Q の入力に足す、P3-EXPIRY-FORM-001 の P3-EF-AC01 の (4)。省略は verified）が verified でない間（awaiting・unverified）は、from＋24 時間を過ぎたと見えても期限の内として扱い、守りを外さない（設計メモ :221「期限を確かめられない記録は期限の内と同じ通常の順位」。K10 が強震保持の解除を verified の時計でだけ当てるのと同じ。r7・r8。本契約は K10 の配送の後に入る、Q-QC-DECIDED の (5)） (b) 根拠の値が既知の値で線より下に下がった採用（例: 訂正で全体 MaxInt が既知の段階 3）では、その bit だけを外す（ほかの bit は残る）。取消の採用（r7・r8）では、guard は根拠の報を持たないので、値を比べる前に、根拠になれる active の寄与が残るかを bit ごとに見る（event の bit 1 は VXSE51 か VXSE53、event の bit 2 は VXSE53。長周期の subject は VXSE62 の報 1 つなので、その取消は (d)）。根拠になれる寄与が残らなければその bit を外す（VXSE52・VXSE61 だけが残っても保たない）。残れば、残った寄与の公開事実で判定し直す（線以上か、unknown・欠けなど (c) の値なら立てたまま、既知の値で線より下なら外す）。active の寄与が無くなれば (d) (c) unknown・欠け・range の上限なし・表に無い値の続報では bit を外さない (d) 期限切れ・取消の記憶になったら on を 0 にし、from は残す（AC08 の (1)）。記憶は active でないので EventID の守りの判定に入らない (4) 強震保持（震度 7、12 時間、I-U-Q.strongHold）は表示の事実のまま変えない。容量の保護は (1)〜(3) に置き換え、強震保持の事実の予算 HOLD_FACTS_BYTES と退去の第 5 段の打ち切り（seismic-unit.ts の fit）を外す (5) training/test は守らない（P3-C7-CAPACITY の operationContract） (6) 「守る線は保存せず事実から導く」（r0）は guard の欄の分だけ改めた。guard は decode と上界の式に入る（AC10・Q-QC-BYTES。1 記録 50 byte。r3 から守らない normal の記録も持つ） 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】守る線の値: 全体 MaxInt は VXSE53 で 1 回・値 1〜7（manual/地震火山関連_解説資料.txt:5297）、VXSE51 で 3〜7（manual/地震火山関連_解説資料.txt:4888）。「震度５弱以上未入電」は市町村の Condition で、市町村の最大震度が 4 以下か入電なしのときに出る（manual/地震火山関連_解説資料.txt:5374〜:5378）。これを全体 MaxInt の range の下限 5 として読むのは I-U-Q の導き方で、資料に記述なし。長周期地震動階級は VXSE62 の MaxLgInt（1 回・値 0〜4、manual/地震火山関連_解説資料.txt:5938）。VXSE53 の MaxLgInt（event の bit 2）は資料に記述なし（manual/地震火山関連_解説資料.txt:5270〜:5462 に無い）。守る単位の EventID は同じ地震でも一貫しない場合がある（manual/地震火山関連_解説資料.txt:1829〜:1830、jma-2026-head-control-list.txt:193）。起点に使う VXSE51 の TargetDateTime は最初の地震波の検知時刻（manual/地震火山関連_解説資料.txt:203）。取消は種類（情報名称）ごと（manual/地震火山関連_解説資料.txt:2050〜:2058）。24 時間と on の扱いは資料に記述なし",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:384 «b31598aec01f008f»",
-          "reconstruction/contracts/p3-persist-premises.md:262 «3b01d87726b3ad30»",
-          "reconstruction/contracts/p3-persist-premises.md:221 «0f800960ce0b4cd0»",
-          "docs/specs/reconstruction-p0-contracts.md:3062 «78dec9004c9496aa»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:69 «ebda797d76ae3016»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:669 «4550121a84059a8f»",
-          "reconstruction/contracts/p3-seismic-unit.json:298 «48a3d3db676cece7»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/contracts/p3-seismic-unit.json:296 «48a3d3db676cece7»"
         ]
       },
       {
         "id": "P3-QC-AC02",
         "requirement": "退去と畳みの順（設計メモ §4.3 :263、作者裁定 §7 の 2・5）: (0) 処理の順（r1、D8）: (a) 受けた報 1 件の encode が器 L を越える、または採用で RESERVE を越えるなら、何も畳まず退去せず capacityExceeded（印・失敗警報・title の時刻、P3-CURRENCY-COVERAGE-001）（P3-SEISMIC-RESERVE-CLOSE-001 で改訂: 採用の RESERVE の超過は (b)(c) の後に記憶を (4) の順で外して解き、外しきれないときだけ capacityExceeded） (b) 件数の超過を先に (4) の順で解き (c) 次に byte の超過を (1) の順で解く（今の fit の run の順と同じ）。byte の段では第 1・2 段を先に当て、その後に残った記録から EventID ごとの守り（P3-QC-AC01 の (2)）と第 3〜6 段の候補を 1 回だけ作る（r5）。第 1 段が K10 の保留で止まる記録（時計を確かめるまで active のまま残る、Q-QC-DECIDED の (5)）は、残った記録として守りの判定と候補に入る。無いと何が壊れるか: 第 1 段の前に並べると、第 1 段で守りの根拠の記録だけが消えた EventID の残りが守る記録の順位のまま残り、無保護なのに別の守る地震が先に畳まれ・退去される (1) byte の超過（器 L を越える）では、超過を実際に減らすものだけを必要な分だけ当てる: (1) retainUntil を過ぎた記録（根拠のある時計の条件は K10、Q-QC-DECIDED の (5)） (2) training/test の記録（normal の受理のときだけ。training/test の受理で normal を外さない） (3) 守らない normal の記録の観測点を畳む（P3-QC-AC03。古い順＝最新の採用報が古い順、受けている報〔target〕も最も新しいものとして含める） (4) 守らない normal の記録を記録ごと退去する（古い順。target は外さない。event と長周期を一つの順に並べる） (5) 守る記録の観測点を畳む（古い順、target を含む） (6) target が守る報のときだけ、守る地震を operation・EventID ごとにまとめて退去する（その EventID の active の記録を全部。from の古い順、同じ from は EventID の順。退去できるのは from が target の EventID の from より古い守る EventID だけで、target の EventID は外さない。r7: 古い守る地震の遅い報のために、より新しい守る地震を消さない。作者裁定 §7 の 2 の理由「新しい大きな地震ほど要る」:387。新しい守る報は (7) の場合を除いて必ず入る、作者裁定 §7 の 2）。EventID ごとにまとめるので、退去で残る記録の守りは変わらず、並べた順は案の途中で古くならない（r4）。target が守らない報なら (6) に入らず、第 5 段までで足りなければその報を capacityExceeded で断る（畳み・退去の案は確定しない、(5)。P3-QC-D-SMALL-PUSH=B） (7) 第 6 段で退去できる守る地震を全部当てても L を越えるときは、守る報でも畳み・退去の案を確定せず capacityExceeded で断る（作者裁定 §7 の 2 の「新しい報は必ず入る」の例外）。起きるのは、target と同じ operation・EventID の残す active の記録を畳んだ合計と、退去できない部分〔RESERVE の実際の byte・E・PENDING・FAILURE〕だけで L を越えるとき（r5、残存リスク (22)）と、target の EventID より from の古い守る地震を消しても足りないとき（r7、残存リスク (2)） (8) 印だけを置く fit（報を採らない: K7 の未確認の印を置く holdVersion と、拒否の印を置く refuse。seismic-unit.ts の両方の fit の呼び出し）は第 5 段で止め、第 6 段に入らない。収まらなければ今どおり印を置かず unit の未確認へ寄せる（r7。P3-CC-AC03 の「退去の適格性は採用と同じ」を U-Q ではこの分だけ狭める、P3-QC-AC14 の (5)）（印だけを置く fit は予約の外しにも入らない、P3-SEISMIC-RESERVE-CLOSE-001） (2) 取消記憶と期限切れの記憶（active の寄与の無い記録）は byte の超過では退去しない（RESERVE の式に入っている） (3) RESERVE を越える採用は記憶を外して採り、外しきれないときだけ capacityExceeded（P3-SEISMIC-RESERVE-CLOSE-001） (4) 件数の超過（event の 513 件目・長周期の 257 件目）では、同じ種類の中で: (1) retainUntil を過ぎた記録 (2) training/test (3) 期限切れの記憶（古い順） (4) 守らない normal の記録（古い順） (5) 取消記憶（古い順） (6) 守る記録（その種類の記録 1 件を、守る EventID の from の古い順で選ぶ。(1) の (6) と同じく from が target の EventID の from より古い守る EventID だけで、無ければ capacityExceeded。target の EventID は外さない。target が守らない報なら入らず capacityExceeded、P3-QC-D-SMALL-PUSH=B）。件数の段で消した記録の相手の守りは、後の byte の段で並べるときに残る記録の on から導き直す。畳みは件数を減らさないので当てない (5) 退去と畳みと採用は一回の参照交換で確定し、確定した退去だけを seismicCapacityEvicted（count）、畳んだ記録の数を seismicStationsFolded（count、INFO）で返す (6) 満杯のまま更新が続くときは、受信ごとに同じ手順で上から空ける（設計メモ :265） (7) 復元の境界: decode は同じ器と同じ RESERVE で上界を確かめる（今の P3-C7-AC05 の形）。保存できた state は読み戻せ、読み戻した後も同じ順が効く（:266）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:263 «86f2b23aca0b155b»",
-          "reconstruction/contracts/p3-persist-premises.md:265 «056aac105c2fef5b»",
-          "reconstruction/contracts/p3-persist-premises.md:266 «dfc7cff63767ab46»",
-          "reconstruction/contracts/p3-persist-premises.md:387 «75dc1fda22982fcd»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:691 «05763e314fcd9fc5»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:675 «6a59a402161e8896»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:694 «ea8d6da6d7e5bf3f»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:816 «9379000288c0b994»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1091 «70a64289aaf69c2d»",
-          "reconstruction/contracts/p3-currency-coverage.json:431 «d522c0361c738ff9»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/contracts/p3-currency-coverage.json"
         ]
       },
       {
         "id": "P3-QC-AC03",
         "requirement": "畳み（作者裁定 §7 の 5 の D、:406）: (1) 畳むとは、記録の観測点の要素（intensity.items の level が station の要素。VXSE53 の寄与と VXSE62 の長周期）を外し、都道府県・細分区域・市町村と全体の値・事実・取消・未確認・容量・通知の印・guard は残すこと (2) 指紋（r1、D5）: 畳む前に、外す観測点の要素の列（items の順のまま）の JSON の sha256 の先頭 16 桁を folded に保存する（folded: \"<16 桁の 16 進>\"）。無いと何が壊れるか: 同じ版の受け直しで観測点の中身を比べられず、K7・H14 の「同じ時刻で中身の違う報は未確認」が畳んだ記録で成り立たない。P4 は観測点の無い報と器の都合で外した報を見分けられない (3) 比べ方（r2、D13・D14）: (a) 畳んだ寄与・長周期と同じ版（compareVersion が same）の報は、まず K7 の「同じ時刻なら取消を優先」を当てる（取消と取消でない報が食い違えば取消が勝ち、指紋は比べない、stepVersion の ends と同じ） (b) 取消どうし・取消でないどうしだけ、観測点の要素を除いた中身と、報の観測点の要素の列の指紋が folded と一致するかで比べる。両方一致なら duplicate、どちらかが違えば今どおり未確認（held、seismicRevisionConflict） (c) 新しい版（newer）の報は、旧い寄与の folded と新しい報の観測点の要素の列の指紋を比べ、一致したときだけ観測点を除いて事実の変化を比べる（畳みで消えた観測点が戻っただけでは semantic にしない。semantic にしないのは事実の変化の判定だけで、通知の機会は分ける: 通常の発表は鳴らさず、訂正・取消は既存の通知条件に従う〔訂正は事実が同じでも通知、P3-UNIT-Q-001 の correction の行〕。r3）。一致しなければ今どおり観測点を含む事実の変化として比べる（観測点が変わっていれば semantic） (d) 新しい版の寄与は観測点を持ち、folded を持たない (4) 表示: event の畳みは view を変えない（view は観測点を載せない、I-U-Q.view）ので displayChanges を作らない。長周期の畳みは view の LongPeriodSubject が観測点を持つので、表示の差分として displayChanges に出す（例外。通知は作らず、change は revisionOnly） (5) 強震保持・当日履歴・守る線は全体の値で決まるので、畳みで変わらない (6) 診断 seismicStationsFolded を DiagnosticReason・LossReason（P3-QC-AC13）と persistent-diagnostic-sink の表に足し、H39 の U-Q の行（checkpoint.ts の lossReasons）に数える（Q-QC-DECIDED の (7)） 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】観測点は VXSE53 の IntensityStation（1 回以上、manual/地震火山関連_解説資料.txt:5427）と VXSE62 の長周期地震動観測点（1 回以上、manual/地震火山関連_解説資料.txt:6036）。同じ版は Control/DateTime（秒値まで有効、manual/地震火山関連_解説資料.txt:118〜:120）で比べ、最新の情報も Control/DateTime で探す（manual/地震火山関連_解説資料.txt:272〜:273）。訂正: InfoType の一般の規則（「独立した情報単位」の直前の最も新しい電文を訂正する、manual/地震火山関連_解説資料.txt:257〜:258）はあるが、運用整理表は VXSE51・52・53・61・62 の InfoType を「発表/取消」とし訂正を挙げない（jma-2026-head-control-list.txt:74・:75・:77・:83・:153）。訂正の通知の扱いの根拠は P3-UNIT-Q-001 の通知の条件と合成の fixture（synthetic_VXSE53_correction）。畳みと指紋は資料に記述なし",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:406 «bf5612e2a207109f»",
-          "reconstruction/contracts/p3-persist-premises.md:408 «166e4756485b6b36»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:255 «3458e4d4e2aa9395»",
-          "docs/specs/reconstruction-p0-contracts.md:3066 «35e93a2c45a24cc6»",
-          "reconstruction/contracts/p3-notice-ledger.json:669 «58e4094ff585a1a5»",
-          "reconstruction/contracts/p3-seismic-unit.json:194 «95a9ce1b29076de8»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p3-seismic-unit.json:192 «95a9ce1b29076de8»"
         ]
       },
       {
         "id": "P3-QC-AC04",
         "requirement": "N_guard の式と測定（設計メモ :264、§7 の 2 の「予約の量と N_guard の値は K11 で測ってから改めて出す」:390）: (1) 式: G＝L−E−RESERVE−PENDING−FAILURE−T_f（Q-QC-BYTES の (6)）。N_guard＝⌊G／(S＋1)⌋、N_keep＝⌊G／(S_f＋1)⌋。数は EventID の単位（同じ EventID の event と長周期を合わせて 1）。S は最大の実例の守る地震（bf35e8ea1825 の event〔VXSE51＋VXSE53＋VXSE61〕と f9786edc27df の長周期）の観測点つきの encode byte、S_f は畳んだ後、T_f は受け入れる守らない報 1 件を畳んだ後の byte の上限 (2) 保証（測れる条件）: 守る記録がどれも最大の実例以下の大きさで、受け入れる target を畳んだ後の大きさが T_f 以下で、target と同じ operation・EventID の残す active の記録を畳んだ合計と退去できない部分が L に収まるとき（r5。収まらなければ AC02 の (1) の (7) で断る）、守る地震の数が N_guard 以下なら守る記録は第 5 段にも第 6 段にも届かず、N_keep 以下なら第 6 段に届かない。N_keep は収容の保証で、退去が始まる厳密な件数ではない（実例より小さい地震ならもっと載る）。最大の実例より大きい地震（全国の観測点を持つ巨大地震など）では、守れる数はその大きさで割った値に減る (3) 実装は L・E・RESERVE・PENDING・FAILURE を codec の定数から、S・S_f・T_f を fixture の実際の encode から数え、N_guard・N_keep を報告する（起草の見積もりは N_guard 10、N_keep 26〜31） (4) 試験（P3-QC-T02、r2、D16）: 受信の前の state は件数・RESERVE・器 L の内に組み（N_guard 件の最大の実例の守る地震、pending の上限、守らない記録）、候補を足した採用の案の encode が L を越えることを byte で確かめてから受ける。守る記録は畳まれない。退去を期待する例（守る地震 N_keep＋1 件）は、第 1〜5 段を全部当てた後の案の byte がなお L を越えることを確かめ、最古の守る地震が記録ごと消える（target は守る報で組む。守らない報では第 6 段に入らない、P3-QC-D-SMALL-PUSH=B） (5) 測定（Q-QC-MEASURE、配送の後に統合担当）: 災害の日の道具（P3-DISASTER-CAPACITY-001）で N1・N2・N3 を配送の commit で測り、守る記録の最大の数と byte、畳み（seismicStationsFolded）の数と時刻、守る線に当たる EventID（合成の本震・M7 級余震・大きい余震）の欠けの有無、守らない地震の欠け、件数 512 に届いたかを作者に出す",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:264 «28f69b74904de055»",
-          "reconstruction/contracts/p3-persist-premises.md:390 «957a9e37a8116961»",
-          "reconstruction/contracts/p3-persist-premises.md:409 «3c68085839caea96»",
-          "reconstruction/contracts/p3-persist-premises.md:460 «ad10dae7cac16cfb»",
-          "reconstruction/contracts/p3-disaster-capacity.json:704 «d2a50e29fe30ea49»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-disaster-capacity.json"
         ]
       },
       {
         "id": "P3-QC-AC05",
         "requirement": "器と上界（今の型と codec の式、Q-QC-BYTES）: (1) 件数の上限は event 512・長周期 256 のまま（H36 は未充足のまま残す、設計メモ :267。Q-QC-H36。件数は P3-SEISMIC-EVENT-LIMIT-001 で作者裁定により event 1024 にした） (2) RESERVE（退去できない記録の上限）は今の 1,705,289 に、P3-QC-AC07 で足す欄の最悪の分（P3-QC-D-CANCEL-LIST=A の 190,464 と P3-QC-D-DAILY-MAX=A の 24,576、見積もり）を足す。guard（50 byte）は記憶にも残る（from を動かさないため、on は 0）ので 768×50＝38,400 を足す。期限切れの記憶はほかは取消記憶の項に収まる（strongHold・folded を持たない） (3) 器 L は RESERVE の増えと同じ分を足す（Q-QC-DECIDED の (1)、5,627,794、見積もり。P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして RESERVE 3,422,537・器 26,519,529）。HOLD_FACTS_BYTES は外す。folded（28 byte）は生きている記録にだけ付くので器に足さず S_f に入れる。守らない生きている記録の guard（50 byte、r3）は器の残りと T_f に入る (4) 値は実装の上界の試験で、読み戻しの上限いっぱいの欄（cancelledSummary を 1 文字 3 byte の 64 文字と 40 文字で埋め、counted を 2048 組・段階 1 桁、guard の from を最長の数・on を 3）を実際に encode して数え直し、見積もりと違えば配送の記録で作者に伝える（前例は K7 の発注 2b の器の裁定、p3-order-plan.md:558） (5) decode は今どおり上限を全部確かめる（P3-QC-AC10 の (2)）（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:267 «7aa039aaedf39e2b»",
-          "reconstruction/contracts/p3-persist-premises.md:321 «ce49b308a6174a68»",
-          "reconstruction/contracts/p3-order-plan.md:556 «88c712cf529c65ed»",
-          "reconstruction/contracts/p3-order-plan.md:558 «73c4395164a3713f»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:63 «8cb830971ba4bd10»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1660 «8f65a5c445bc7355»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/units/seismic/seismic-unit.ts"
         ]
       },
       {
         "id": "P3-QC-AC06",
         "requirement": "H08（spec:3035）: (1) 地震の報（VXSE51/52/53/61）の level は次の順で最初に当たるもの（r1、D2）: 取消なら cancel → 報自身の全体 MaxInt の safety rank が 5 以上か報自身の全体 MaxLgInt の階級（lgRank）が 2 以上なら critical → 報自身の全体 MaxInt が unknown なら info → safety rank が 4 なら warning → それ以外 normal（P3-C7-NOTICE-LEVELS=A の「報自身の値」のまま）。全体 MaxInt が unknown で全体 MaxLgInt が 2 の VXSE53 は critical (2) 長周期（VXSE62）: 取消は cancel、全体 MaxLgInt の階級が 2 以上なら critical、1 なら warning、それ以外 normal (3) 群は今どおり other（P3-C7-NOTICE-GROUP=A）。critical の U-Q の通知は保存 ack の待ちが最長 1 秒（P3-NL-DLV-01）で、EEW・津波緊急を追い越さない (4) 容量の拒否の失敗警報の段（D-FAILNOTICE=A の「warning 以上」）は式を変えず、5 弱以上の拒否は critical の失敗警報になる 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】値の範囲は MaxInt 1〜7（manual/地震火山関連_解説資料.txt:5297）、MaxLgInt 0〜4（manual/地震火山関連_解説資料.txt:5938）。VXSE52 と VXSE61 の内容部は Earthquake・Text・Comments で Intensity を持たない（manual/地震火山関連_解説資料.txt:4978・:5076・:5082、:5664・:5737・:5743）。VXSE53 の MaxLgInt は資料に記述なし。どの段階をどの音にするかは資料に記述なし（H08）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3035 «cffe9b9877228250»",
-          "reconstruction/contracts/p3-seismic-unit.json:12 «6414c1e18a42d0ba»",
-          "reconstruction/contracts/p3-seismic-unit.json:221 «76d82ded54e3861b»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:516 «836d766c19ad2d52»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:522 «8490a6e6e35b6b82»",
-          "reconstruction/contracts/p3-notice-ledger.json:304 «53e23ab43883d1e3»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b»",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/contracts/p3-notice-ledger.json"
         ]
       },
       {
         "id": "P3-QC-AC07",
         "requirement": "H18（spec:3045、設計メモ :268）: (1) 終端の判定（r1、D7）: 「取り消された地震」は、event の寄与が全部 effective cancelled のこと（allCancelled）。active の寄与か expired の寄与が 1 つでもあれば当たらない（例: 51 が期限切れ・53 が取消の event は、51 の報が取り消されていないので当たらない）。件数を引く条件・cancelledSummary を作る条件・decode の許す条件は、どれもこの 1 つの判定を使う (2) 件数: ある採用で allCancelled が偽から真になり、その EventID がその operation の当日の数えた集合にあれば、集合から外して件数を 1 減らす。後で取消でない新しい版が採られて allCancelled でなくなれば、今どおりもう一度数える。2048 件を越えて集合に入れずに数えた EventID の取消は引けない (3) 最大震度（P3-QC-D-DAILY-MAX=A）: 当日の数えた EventID を [EventID, 段階] の組の配列 counted にし、(2) で件数を引くとき、最大震度もその日に数えた取消でない地震の段階の中で数え直す（段階の表記 STAGE_LABEL の text で持つ）。2048 件を越えて数えた日は最大震度を下げない (4) 一覧（P3-QC-D-CANCEL-LIST=A）: 取消記憶だけの event を地震の一覧に取消の印 cancelledSummary を付けて残す（取消記憶と同じ期限まで。震源名は 64 文字で切り、発生時刻は 40 文字を越えれば null、cut・boundTime）。cancelledSummary は (2) と同じ採用で付け、中身は採用の前の公開事実の震源名・発生時刻（期限切れの記憶から取消になったときは事実が無いので両方 null）。allCancelled でなくなる採用で外す。画面へ届く道（r1、D10）: view の earthquakes に、active の event と cancelledSummary を持つ event を並べ、後者は事実を null・印 cancelledSummary を持つ EarthquakeEventView にする。取消になった採用の displayChanges は、after をその EarthquakeEventView の RuntimeDisplaySubject（current はその view、subjects は空で active に数えない）にする。確認の subjects（SubjectOutcome）は今どおり active の寄与だけ。snapshot は SeismicUnitView を今の形のまま運び（domain earthquake）、view-projector の U-Q の行は cancelledSummary を持つ view を active に数えない（activeCount に足さない。今は \"sources\" in current だけで 1 にする、view-projector.ts の U-Q の tally。P3-C7-SNAPSHOT の件数は active の event で数える。r7）。取消の描画と見分けは段 4・P4 (5) 今日の地震の一覧（recent）の取消の印は今どおり (6) expected:O01:53 の checks の「eventはviewに載らなくなり」「取消で件数・最大震度を減らさない」は本契約の形に改める（P3-QC-AC14 の (6)） 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】取消は「独立した情報単位」全体を取り消し、種類（情報名称）ごとに取消電文が出る（manual/地震火山関連_解説資料.txt:2050〜:2058。地震の独立した情報単位は情報名称・運用種別・地震識別番号の組、manual/地震火山関連_解説資料.txt:1749〜:1752、jma-2026-head-control-list.txt:194）ので、event の全 family が取消になって初めて地震全体の取消になる。取消の報は Earthquake・Intensity を持たない（manual/地震火山関連_解説資料.txt:4868・:5128・:5272〜:5273）。件数・最大震度・一覧の扱いは資料に記述なし",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3045 «c6d2c2b60f7ef757»",
-          "reconstruction/contracts/p3-persist-premises.md:268 «552fb20e493cab11»",
-          "reconstruction/contracts/p3-seismic-unit.json:40 «5d8e8b6985ec454b»",
-          "reconstruction/contracts/p3-seismic-unit.json:95 «8d80b8a16c90951d»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:453 «26b7a54e23b6609e»",
-          "src/engine/messages/daily-quake-counter.ts:60 «946667da9de79247»",
-          "reconstruction/src/view-projector/view-projector.ts:324 «f8ade7bb60c20f4e»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "src/engine/messages/daily-quake-counter.ts",
+          "reconstruction/src/view-projector/view-projector.ts"
         ]
       },
       {
         "id": "P3-QC-AC08",
         "requirement": "H23（spec:3050、設計メモ :227）: (1) event の retainUntil（最後の報＋24 時間）が来たら、記録ごと消さず、active の寄与を effective \"expired\" にして事実を捨てる（取消の寄与と同じく source・notice だけを残し、title は空文字、ほかは null。unconfirmed・unavailable・folded は外す。unconfirmed を期限で外すのは K7 が期限での解除を認めているため〔r2、D12〕。その後の undecidable で付く印は (4) の表のとおり容量の検査で扱う）。event の strongHold を外し、guard は on を 0 にして from を残す（r1 の O8・r2 の D11。decode の不変条件として active の寄与の無い記録は strongHold・unavailable を持たず、guard の on は 0）。event の retainUntil を6 時間（P3-QC-D-EXPIRED-MEMORY=A）先に延ばし、そこで記憶ごと消す。長周期も同じ（effective \"expired\"、最後の報＋36 時間で記憶に）。取消記憶だけの event・長周期は今どおり retainUntil で消す。時計を確かめるまで記憶への変換と記憶の回収を止める条件は、長さとは別に、先に配送される K10 が入れる。本契約はその条件の下で変換する（設計メモ :524、P3-CK-AC08 の (6)。Q-QC-DECIDED の (5)） (2) 期限切れの理由と最終更新の時刻: 理由は effective \"expired\"、最終更新の時刻はその寄与・長周期の source.reportDateTimeRaw（新しい欄を足さない。U-T の期限切れの観測と同じ形、K10 とそろえる、Q-QC-DECIDED の (5)）。期限の入力の step の outcome（deadlineApplied）に、期限切れにした寄与と長周期の SubjectOutcome（transition \"expired\"、source は最終更新の報）を載せる。通知は今どおり作らない（Q-NOTICE.generationTable の expiry） (3) 期限切れの記憶は view に載せない（見せ方は P4。H17 は段 4） (4) 記憶への報の遷移（r1、D4。受けた報を expired の寄与・長周期の source と K7 の compareVersion で比べる）: | 比べた結果 | 受けた報が取消でない | 受けた報が取消 | same | duplicate（記憶は事実を持たないので中身を比べない） | 採用して cancelled にする（同じ時刻の取消は取消でない報に勝つ、作者裁定 2026-10-21 昼。duplicate で遮らない）。H19 の取消の通知は印の証拠で決める | older | stale | stale | newer | 採用し、寄与は active に戻る（event は生きている記録に戻り retainUntil を最後の報＋24 時間で数え直す） | 採用して cancelled（H19 の取消の通知は印の証拠で決める） | undecidable（比べる時刻を欠く報） | K7 どおり手元の版を残して未確認の印を付ける（held）。印の byte は RESERVE に数え、越えれば印を置かず unit の未確認へ寄せる（今の holdVersion の fit） | 同じ | (5) 通知の印は記憶と同じに生きる（§7 の 1(c)）。記憶の間に届いた取消は、印の証拠が possible か unknown なら通知する（P3-NL-AC09、H19） (6) 当日履歴と期限の最小の cache は今どおり。期限切れにした変化は displayChanges（view から消える）に出る 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】地震の報は失効時刻を持たない（manual/地震火山関連_解説資料.txt:227〜:228）ので、24 時間・36 時間・6 時間は資料に記述なし。記憶への報の比べは Control/DateTime（manual/地震火山関連_解説資料.txt:118〜:120・:272〜:273） 【2026-11-07、P3-SEISMIC-EXPIRY-VIEW-001 の配送により統合担当が改訂】(1) の時計を確かめるまでの間、期限の来た記録は事実と守りを残したまま保留の印で view から外す（P3-SEV-AC01）。(1) の記憶への変換は verified のまま",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3050 «d0abeaaf28be0863»",
-          "reconstruction/contracts/p3-persist-premises.md:227 «7bf68e7cd8de0a64»",
-          "reconstruction/contracts/p3-persist-premises.md:378 «d165f36293334e13»",
-          "reconstruction/contracts/p3-seismic-unit.json:67 «5bec3040518d4cf4»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1209 «2007d795b17de253»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/src/units/seismic/seismic-unit.ts"
         ]
       },
       {
         "id": "P3-QC-AC09",
         "requirement": "設計メモ §13 の U-Q の 4 か所（H51、:511・:516）を受け取りに変える: (1) Serial の形の外（空でなく 10 桁以下の正整数でない、seismic.ts:244）: 報を受け、ReportRef の serialRaw を空文字にして WARN の requiredStructureInvalid を添える。EventID の欠け・形の外は今どおり identityMissing・identityInvalid で断る（識別） (2) VXSE53 の Observation の無い Intensity（:273）: Body/Earthquake があれば、その寄与の intensity を null にして受け、WARN の requiredStructureMissing を添える。Earthquake も無ければ読めるものが無いので今どおり断る (3) OriginTime・Hypocenter/Area/Name・Magnitude の欠け（:171）: 受け、欠けた値は今の hypocenterOf のとおり null・missing にして WARN の requiredStructureMissing を添える（推測で埋めない） (4) Pref・Area・City・IntensityStation の Name の欠け（:142）: 受け、name を空文字にして WARN の requiredStructureMissing を添える。同じ階層の code の重複は今どおり requiredStructureInvalid で断る (5) 読めない所の印と原文の欠片は K14（設計メモ §10）。本契約は原文の欄を足さない (6) 受けた報の通知・段・守る線・当日履歴は読めた値で決める（欠けた値は既知の段階でなく、守りを外さない、AC01 の (3)） 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】(1) Serial は VXSE53 と VXSE62 が n(1～)、VXSE51・52・61 は使わない（jma-2026-head-control-list.txt:74・:75・:77・:83・:153）。最新の情報は Serial でなく Control/DateTime で探す（manual/地震火山関連_解説資料.txt:272〜:273）ので、Serial を空にして受けても新旧の比べは資料どおり (2) Observation は Intensity の中に 1 回（manual/地震火山関連_解説資料.txt:5276）で、Observation の無い Intensity は資料の形の外 (3) OriginTime（manual/地震火山関連_解説資料.txt:5131）・震央地名の Name（manual/地震火山関連_解説資料.txt:5149）・Magnitude（manual/地震火山関連_解説資料.txt:5243）は Earthquake の中に各 1 回で、取消でない報の欠けは資料の形の外 (4) 都道府県などの名前は子要素 Name に書く（manual/地震火山関連_解説資料.txt:5308）ので、名前の欠けは資料の形の外。受け取りに変えるのは作者裁定（設計メモ §13）で、資料の形の外の報への備え",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:511 «10526fc76eff78d1»",
-          "reconstruction/contracts/p3-persist-premises.md:516 «eeb3c59348dfc086»",
-          "reconstruction/src/domains/seismic/seismic.ts:220 «4287166c96973b73»",
-          "reconstruction/src/domains/seismic/seismic.ts:266 «10dcd73685dd5c97»",
-          "reconstruction/src/domains/seismic/seismic.ts:143 «9bda2a00d921db4e»",
-          "reconstruction/src/domains/seismic/seismic.ts:121 «239e2999c9e8fe25»",
-          "docs/specs/reconstruction-p0-contracts.md:3204 «f55bbe1dc71546b1»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/src/domains/seismic/seismic.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-QC-AC10",
         "requirement": "保存の形・版・保存→復元（設計メモ :309、作者裁定「P5 の前は初期化してよい」）: (1) schemaVersion を p3-seismic-unit-v5 に上げ、v4 を discardableSchemaVersions（P3-VM-AC05）に足す。owner-runtime.ts の U-Q の初期 state（版と当日履歴の空の形）も合わせる。旧い形を読む移行は作らない (2) decode が足して確かめるもの: 寄与と長周期の effective は active・cancelled・expired。expired は cancelled と同じく事実を持たず title が空文字で、unavailable・folded を持たない。folded は 16 桁の 16 進で、active で intensity を持つ記録だけが持ち、その items に station が無い。guard は from が有限な数、on が 0〜3 の整数（bit 4 は保存しない、r4）で、normal の記録は必ず持ち、training/test の記録は持たない。同じ operation・EventID の event と長周期の guard の from は同じ。active の寄与の無い記録は strongHold・unavailable を持たず、guard の on は 0（from は持つ）。cancelledSummary は allCancelled（AC07 の (1)）の event だけが持ち、文字列は cut・boundTime の上限の内。counted は EventID の重複が無く、段階は 0〜9 の整数で 2048 組以下。上限（件数・RESERVE・器）は今どおり (3) 新しい形の保存→復元の試験（P3-X-C4）: 畳んだ event と長周期、期限切れの記憶、51 が expired・53 が cancelled の event、取消の一覧の印、当日の counted、guard を持つ守る地震（event と長周期で from を共有するもの）と on 0 の guard を持つ記憶を含む state を encode→JSON→decode し、同じ state と同じ次の退去の順になる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:309 «072a7927898ff921»",
-          "reconstruction/contracts/p3-persist-premises.md:438 «0b572eb74bd511a1»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1669 «71786c518c236331»",
-          "reconstruction/contracts/p3-seismic-unit.json:304 «22e37753670cc27f»",
-          "reconstruction/contracts/p3-seismic-unit.json:305 «315274711ddfb35f»",
-          "reconstruction/src/runtime/owner-runtime.ts:84 «db74c3e8393be8e5»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/contracts/p3-seismic-unit.json:302 «22e37753670cc27f»",
+          "reconstruction/contracts/p3-seismic-unit.json:303 «315274711ddfb35f»",
+          "reconstruction/src/runtime/owner-runtime.ts"
         ]
       },
       {
         "id": "P3-QC-AC11",
         "requirement": "受信経路の計算量と所要（AGENTS.md、Q-QC-COST）: (1) 受信 1 回で state 全体を直列化せず、全件×全件の走査をしない。畳む記録の byte は外す要素の byte の和で引く (2) 一括の畳みの上界（r1 の D8、r2 の D17 で Q-QC-COST・P3-QC-RES-03 とそろえた）: 1 回の受信で畳む byte の合計は「受信の前の state の観測点の要素の byte の和＋受けた報の観測点の要素の byte」以下で、受信の前の state は器 L 以下、受けた報は 1 件で L 以下（AC02 の (0)(a) の事前の検査を先に通す）なので 2L 以下。記録は 768 件以下。各記録は観測点が戻るまで 1 回しか畳まず、指紋の sha256 は畳む記録ごとに 1 回 (3) urgent での干渉の報告（P3-C7-AC12 の形、r2）: 受信の前の state と候補の両方が上限の内で、両方の側の畳みが要る合法な入力（器いっぱいに畳める観測点を持つ守らない記録を並べた state に、観測点で器の大きさに近い守らない VXSE53 を試験の中で組んで受ける）での受信と、期限切れの記憶への一括の変換（event 512・長周期 256。P3-SEISMIC-EVENT-LIMIT-001 で 1024＋256）の所要と、その処理中に投入した EEW の投入→T2 の待ちを Mac で報告する。Mac の待ちの最大が約 40 ms を越えたら配送の前に作者へ報告する。最大の実例（bf35e8ea1825）だけで測ったときは「実例の測定で、上界の確かめではない」と書く",
         "evidenceRefs": [
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "reconstruction/contracts/p3-persist-premises.md:304 «ff677893feced6d1»",
-          "reconstruction/contracts/p3-seismic-unit.json:815 «dd0ef1ca7de58efd»"
+          "AGENTS.md",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-seismic-unit.json"
         ]
       },
       {
         "id": "P3-QC-AC12",
         "requirement": "災害の日の道具の読み（P3-DISASTER-CAPACITY-001、期待例は変えない、設計メモ :309）: (1) reconstruction/test/disaster/runner.ts の BYTE_LIMITS の U-Q を seismicUnitCodec.maxEnvelopeBytes にする（今は 4,194,304 のままで、使用率を 125.6% と出す未確認の不整合、p3-order-plan.md:559） (2) 退去の件数の表と別に、U-Q の seismicStationsFolded の count を時刻ごとに数えて結果に書く（退去にも容量の欠けにも数えない） (3) 試験は道具の今の試験（reconstruction/test/disaster/）に境界例を 1 本足す（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:559 «036a201be6bf98eb»",
-          "reconstruction/test/disaster/runner.ts:194 «f94bca981beba75f»",
-          "reconstruction/test/disaster/runner.ts:32 «0549d7e3c3222352»",
-          "reconstruction/contracts/p3-disaster-capacity.json:406 «43cfc53f0a7fb1a0»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/contracts/p3-disaster-capacity.json"
         ]
       },
       {
         "id": "P3-QC-AC13",
         "requirement": "影響の範囲（最小）: (1) 公開の型の変更は p3-seismic-unit.types.ts（EarthquakeContribution と LongPeriodSubject の effective に \"expired\" と folded?、EarthquakeEvent と LongPeriodSubject の guard?、EarthquakeEvent と EarthquakeEventView の cancelledSummary?、SeismicDailyHistory の counted〔P3-QC-D-DAILY-MAX=A〕、schemaVersion v5）と、p2-shared-runtime.types.ts の DiagnosticReason と LossReason の union に seismicStationsFolded の 1 語（r1、D9）だけ (2) 足すものは「無いと何が壊れるか」を成果物に 1 行で書く。新しい helper は作らず、cut・boundTime・knownStage・safetyRank・lgRank・STAGE_LABEL・factsOf・indexOf・shownBytes・listBytes・compareVersion と今の fit の段の作りを使う (3) U-Q 以外の unit の reduce・codec・版は変えない (4) H39 の保存と読み戻しの境界: envelope の losses に seismicStationsFolded の行を持つ U-Q の世代の encode→decode と、LOSS_TALLY_MAX_BYTES が変わらないこと（7 語の最長の組に入らない）を確かめる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:479 «57059635896231e1»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:96 «89e1a77f78dbf9da»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:629 «c3904969d4614e9c»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:547 «5664a1747994b0b2»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts"
         ]
       },
       {
         "id": "P3-QC-AC14",
         "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、配送の commit で統合担当が改訂する。行の数を変えない書き方を優先する）: (1) P3-UNIT-Q-001: (a) P3-C7-NOTICE-LEVELS の A（:12）と Q-NOTICE.level（:221）に「（P3-UNIT-Q-CAPACITY-001 で改訂、H08: 取消→報自身の全体 MaxInt が 5 弱以上か全体 MaxLgInt の階級が 2 以上なら critical→全体 MaxInt が unknown なら info→震度 4 は warning。長周期は階級 2 以上 critical・1 warning。P3-QC-AC06）」を足し、P3-C7-T07 の behavior の level の式の行を同じ形に替える (b) P3-C7-CAPACITY の A（:76）と P3-C7-CAPACITY-BUDGET の A（:85）に「（P3-UNIT-Q-CAPACITY-001 で改訂: 退去と畳みの順は P3-QC-AC02、強震保持の事実の予算は守る線と guard〔P3-QC-AC01〕に置き換えて外した。器と RESERVE の値は P3-QC-AC05、保証は N_guard〔P3-QC-AC04〕）」を足す (c) P3-C7-CANCEL-SCOPE の A（:40）の「全寄与がcancelledになったeventはviewに載らない」と I-U-Q.view（:306）に「（P3-UNIT-Q-CAPACITY-001 で改訂: P3-QC-D-CANCEL-LIST の裁定、P3-QC-AC07 の (4)）」を足す (d) P3-C7-DAILY の A（:95）と P3-C7-AC04（:799）の「取消で減らさない」に「（P3-UNIT-Q-CAPACITY-001 で改訂、H18: 全寄与が取消になった地震を件数から引く。最大震度は P3-QC-D-DAILY-MAX の裁定、P3-QC-AC07）」を足し、P3-C7-DAILY の reason（:100）の「1件43 byte」に「（P3-QC-D-DAILY-MAX=A で [EventID, 段階] の組の 47 byte）」を、P3-C7-RET-04 の target に「（[EventID, 段階] の組、P3-QC-D-DAILY-MAX=A）」を添える (e) P3-C7-RETENTION の A（:67）と P3-C7-SEM-01・SEM-02・RET-01、I-U-Q.deadlines（:303）に「（P3-UNIT-Q-CAPACITY-001 で改訂、H23: 期限で事実を捨てて期限切れの記憶にし、6 時間残す〔P3-QC-D-EXPIRED-MEMORY=A〕。記憶も件数 512・256 に数える、P3-QC-AC08）」を足し、P3-C7-T11 の behavior の「eventの23時間59分と24時間」「長周期の35時間59分と36時間」の境界を「記憶への変換と記憶の終わり」に替える (f) P3-C7-VALUE-UNKNOWN の A（:113）の「拒否するのはQ-ENUM.familyTableの必須構造の欠落と…だけ」と Q-ENUM.priorityRule（:256）・familyTable に「（P3-UNIT-Q-CAPACITY-001 で改訂: 設計メモ §13 の 4 か所は受け取る、P3-QC-AC09）」を足す (g) P3-C7-LEGACY-DIFF の段階（:238）・保持の基準（:244）・当日地震履歴（:245）・容量（:246）の行に Q-QC-LEGACY の (1)〜(4) を足す (h) I-U-Q.capacityReserve（:310）・decode（:305）・persisted（:304）・computation（:309、畳みの byte の引き算と指紋）、P3-C7-RES-01 の limit（:722）、persistedFields、P3-C7-AC05（:815）・AC06・AC07 に、版 v5・欄・値（P3-QC-AC05・AC10）を添える (2) P3-NOTICE-LEDGER-001: P3-NL-AC14 の (3)（:669）の閉集合に「U-Q の seismicStationsFolded（P3-UNIT-Q-CAPACITY-001 の P3-QC-AC03）」を足す (3) P2-SHARED-RUNTIME-001: DiagnosticReason と LossReason（p2-shared-runtime.types.ts:533）の型の境界の AC と試験の閉集合に seismicStationsFolded を足す (4) P3-DISASTER-CAPACITY-001: P3-DC-AC04（:406）の (1) の「U-Q 4 MiB」を「U-Q は seismicUnitCodec.maxEnvelopeBytes」に、(3) に「U-Q の観測点の畳み（seismicStationsFolded）は退去と別の列」を足し、P3-DC-OPTIONS（:87）の U-Q の世代の行に「P3-UNIT-Q-CAPACITY-001 で D（観測点の畳み）と守る線を入れた」を添える。期待例は変えない (5) P3-CURRENCY-COVERAGE-001: P3-CC-AC03 の「退去の適格性は採用と同じ」に「（U-Q の印だけの fit は第 6 段に入らない、P3-UNIT-Q-CAPACITY-001 の P3-QC-AC02 の (1) の (8)）」を足す。ほかの本文は変えない（U-Q の拒否は 1 件で器を越える報・RESERVE を越え記憶を外しきれない採用〔P3-SEISMIC-RESERVE-CLOSE-001〕と、P3-QC-D-SMALL-PUSH=B で第 5 段までに収まらない守らない報と、同じ EventID の記録だけで器を越える守る報・より新しい守る地震を消さなければ入らない古い守る地震の遅い報〔P3-QC-AC02 の (1) の (7)〕に狭まる。失敗警報は H08 で critical になりうる）。読みを配送の記録に書く (6) sequences.json: expected:O01:52 の checks の「level=warning」を「level=critical（H08）」に、expected:O01:53 の checks の「eventはviewに載らなくなり」「取消で件数・最大震度を減らさない」を裁定の形に改め、sequences の meta.sha256 と全契約の meta.sequencesSha256 を付け直す（K8 の配送の前例） (7) spec §16 の H08・H18・H23・H35・H36 の運ぶ契約の欄に本契約の ID を足す（H36 は「未充足」と書き添える）。統合担当が main で別に行う (8) 設計メモに新しい節を足し、:264 の N_guard の値（実装の数え直しと Q-QC-MEASURE）、:267 の件数の読み（Q-QC-DISASTER の (5)）、:309・:438 の変える契約、K10 との合流と期限切れの形のそろえ（Q-QC-DECIDED の (5)）、§7 の 1(c) の地震の記憶の長さ（P3-QC-D-EXPIRED-MEMORY）を書く。§0〜§16 の行は書き換えない (9) 他の契約が引く行: 変える file（seismic-unit.ts・seismic.ts・p3-seismic-unit.types.ts・p2-shared-runtime.types.ts・owner-runtime.ts・checkpoint.ts・persistent-diagnostic-sink.ts・runner.ts）の行を anchor で引く他の契約と sequences の basisRefs は、発注前点検で数え、動いた行は配送の commit で付け直す（本文は書き換えない） (10) 配送の commit で本契約の publicTypes の行を足した型に合わせる（起草の時点では folded・guard・cancelledSummary・counted はまだ無い）（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-seismic-unit.json:12 «6414c1e18a42d0ba»",
-          "reconstruction/contracts/p3-seismic-unit.json:76 «18b39840fc364e91»",
-          "reconstruction/contracts/p3-seismic-unit.json:85 «85f38138f68ddce1»",
-          "reconstruction/contracts/p3-seismic-unit.json:238 «a40033dc8bd9e780»",
-          "reconstruction/contracts/p3-seismic-unit.json:246 «334ea8e90e3c1d00»",
-          "reconstruction/contracts/p3-seismic-unit.json:303 «db6a9e48accd314c»",
-          "reconstruction/contracts/p3-seismic-unit.json:309 «42251c3710913a67»",
-          "reconstruction/contracts/p3-seismic-unit.json:310 «400aa754eeec502b»",
-          "reconstruction/contracts/p3-seismic-unit.json:722 «7e4579ce3343feb7»",
-          "reconstruction/contracts/p3-notice-ledger.json:669 «58e4094ff585a1a5»",
-          "reconstruction/contracts/p3-disaster-capacity.json:87 «32855f95b9d8171e»",
-          "reconstruction/contracts/p3-persist-premises.md:347 «3362aa8218ae44a7»"
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/contracts/p3-seismic-unit.json:236 «a40033dc8bd9e780»",
+          "reconstruction/contracts/p3-seismic-unit.json:244 «334ea8e90e3c1d00»",
+          "reconstruction/contracts/p3-seismic-unit.json:301 «db6a9e48accd314c»",
+          "reconstruction/contracts/p3-seismic-unit.json:307 «42251c3710913a67»",
+          "reconstruction/contracts/p3-seismic-unit.json:308 «400aa754eeec502b»",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p3-disaster-capacity.json:85 «32855f95b9d8171e»",
+          "reconstruction/contracts/p3-persist-premises.md"
         ]
       }
     ],

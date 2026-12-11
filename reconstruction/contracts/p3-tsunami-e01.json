@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "2d1696da9cea2ea624248e00c494637f5bc5846f",
-    "sha256": "454555bd1bf5a87e0c4e9aca14b56b8236fc3a655258da1c18462f7b8939e554",
+    "sha256": "3dc8a587b9018028b9c382a72d5356ab24df77bb54b809a05dc180e0347afcd2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C6-POP-SHAPE",
@@ -431,24 +429,15 @@
         "id": "P3-C6-AC01",
         "requirement": "母集団の対応表（P3TsunamiPopulation・P3TsunamiPopulationCondition）: P3-C6-POP-SHAPE=A（作者裁定 2026-10-09）で、母集団は系列（escalation＝発令・引上げ・区域拡大、deescalation＝解除・降格）×条件（fixedBacklog・maxVpws50ParseStarted・maxWeatherCheckpointEncodeStarted・eewTogether）の8つで、すべてscope formal・origin T0〔P3-SEISMIC-PLACE-001 で衝突の参考の母集団を 1 つ足した: P3TsunamiCondition に maxVxse53Received、P3TsunamiCollisionPopulation（escalation:maxVxse53Received、発令の issued だけ、scope reference）、P3TsunamiEstablishment に primeSettledSentBeforeLargeFrameIngested、notEstablishedReason に largeFrameOrder、manifest に collisionPopulations。8 母集団の P3TsunamiPopulation と populations の鍵は変えず、collisionPopulations のある新しい manifest だけが求める〕。件数はwarm-up 100・1,000標本・3 run（spec:1118〜1119）で、正式標本は24,000件。条件の負荷・初期状態・引き金・成立の条件はP3-C6-CONDITIONS=AでC4の凍結manifestの同じ条件を継ぎ（inheritsC4Population）、AC06(3)の成立の条件を加える。C4との差（fixedBacklogの周期1,370→3,000msなど）はmanifestのdifferencesFromC4に書く。遷移のtemplateは5つ（O09:23・32・41・50・59の型〔P3-C5-E01-SERIESのtransitions〕。区域は311・312だけ）で、prime・targetのbodyはcorpusのsynthetic fixture（発令 synthetic_VTSE41_e01_released→311warning、引上げ 311warning→311major、区域拡大 311major→311major_312major、解除 311major_312warning→released、降格 311major_312warning→311warning_312advisory。templateのbodySha256はそのfixtureのsha256で、fixtureは書き換えない）、EventIDはtemplateに持たせず窓（母集団×run）の側に持つ（tsunamiEventIds・eewEventIds、14桁）。系列の中の遷移は試行ごとに順に回す。容量縮退の2母集団（spec:1137）は測らず、P3-C5-E01-SERIESのcapacityExpectationをmanifestのcapacityExpectation（status expectationOnly、引受先はP4の容量契約、D-P3-6）に写す。personal有効（O09:29等）はP4/P5、burst・詳細射影中（O09:30・31・39・40・48・49・57・58・66・67）はP3-C6-O09-REST=AでP4（計画§5.2）へ送り、C6に含めない。対応表（母集団ID↔spec§7.5の系列と条件↔C4の母集団ID↔O09の位置↔計画の行）をmanifestの草案に載せる。O09のC6分の版付きsubset（o09Subset）は位置13〜18・23〜26・32〜35・41〜44・50〜53・59〜62で、unmetの免除はしない（計画:40）。23〜26・32〜35・41〜44・50〜53・59〜62は入力をcorpusで充足したexpected（decision null。合否はこの契約の版付き結果で出す）、17・18はunmet（単発smokeとPi確認の入力で、正式母集団に入れない）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1118 «63335bec643675ba»",
-          "docs/specs/reconstruction-p0-contracts.md:1119 «602b2dfb3cc1795e»",
-          "docs/specs/reconstruction-p0-contracts.md:1131 «97e9cc25a1b97b6f»",
-          "docs/specs/reconstruction-p0-contracts.md:1133 «0a085841e24bbc6a»",
-          "docs/specs/reconstruction-p0-contracts.md:1135 «331287df22cee9ea»",
-          "docs/specs/reconstruction-p0-contracts.md:1137 «c06677d2196cd39e»",
-          "docs/specs/reconstruction-p0-contracts.md:2052 «d6ff68c7ef2b9b22»",
-          "reconstruction/contracts/p3-order-plan.md:40 «c4be59ca24a3e392»",
-          "reconstruction/contracts/p3-order-plan.md:73 «e02eb5bbe989309b»",
-          "reconstruction/contracts/p3-order-plan.md:203 «d3505cb6b3f9f653»",
-          "reconstruction/contracts/p3-tsunami-unit.json:274 «a2947cde95691a72»",
-          "reconstruction/contracts/p3-tsunami-unit.json:275 «3b718bb20018f2e2»",
-          "reconstruction/contracts/p3-tsunami-unit.json:276 «d5d3b4298289d668»",
-          "reconstruction/contracts/p3-tsunami-unit.json:277 «73465647117053c5»",
-          "reconstruction/contracts/p3-tsunami-unit.json:279 «b6134b488cf994e9»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-tsunami-unit.json:272 «a2947cde95691a72»",
+          "reconstruction/contracts/p3-tsunami-unit.json:273 «3b718bb20018f2e2»",
+          "reconstruction/contracts/p3-tsunami-unit.json:274 «d5d3b4298289d668»",
+          "reconstruction/contracts/p3-tsunami-unit.json:275 «73465647117053c5»",
+          "reconstruction/contracts/p3-tsunami-unit.json:277 «b6134b488cf994e9»",
           "reconstruction/tools/corpus/sequences.json#expected:O09:23",
           "reconstruction/tools/corpus/sequences.json#expected:O09:50",
-          "reconstruction/contracts/p3-order-plan.md:231 «d50b01ca53cff3d6»",
           "reconstruction/contracts/p3-tsunami-e01.types.ts"
         ]
       },
@@ -456,13 +445,8 @@
         "id": "P3-C6-AC02",
         "requirement": "集計と判定（spec§7.5、E01）: C4のsummarizeP3E01と同じ規則（judge.tsのtallyを母集団の型で一般化して共有したもの: 成立した試行だけからnearest-rankの分位点を[L_i, U_i]で出し、p99(U_i)≤250msかつ欠落0だけをPass、p99(L_i)>250msか欠落1以上をFail、それ以外は未確認）を母集団×runに当てる。合算も報告するが各runを救済しない。T6は、targetのT3-BINDINGの窓（C4と同じ: 同じ実行場所の次の入力のT2の行まで。U-TとU-Eは同じurgentなので、EEW同時ではVXSE45の後のVTSE41の窓になる）で公開された版のうち、fleq:p3:tsunami:T6-candidateでそのsubjectのpresent・areasがtemplateのexpectedPaintと一致する最初の候補の実paint（spec:1115。解除はpresent false〔旧表示の除去〕、降格は区分・色・点滅・文言の更新）。窓の中に一致する候補が無いか、T0から10秒までに無ければ欠落。overlapNotEstablished（C4の意味: 条件が成立しなかった正式の試行すべて。理由はprimeNotSettled・startOffset・eewOrder・conditionDeviation〔前景の条件逸脱、Q-C6-IMPL-AMEND〕に分けて数え、和が総数になる）の試行は標本に数えず、injectionFailuresと別に数えて報告し、Passを妨げない（spec:1133）。primeのT6も同じ規則で、primeのT3-BINDINGの窓でexpectedPrimePaintと一致する最初の候補とする（AC06(3)）。窓のstateBreaks（AC06(7)）が1件でもあれば、その窓は未確認。遷移ごとの標本数・欠落数・p50/p95/p99/maxの上界（byTransition）を報告し、遷移の値で系列の判定を変えない。mixedの報はtemplateに作らない（P3-C5-E01-SERIES）。P3TsunamiE01Verdictは8母集団の全runがPassのときだけPass、1つでもFailならFail、それ以外で未確認があれば未確認。EEW同時の試行のEEWのT0→T6は参考として別に出し、verdictに入れない。summarizeEewE01・summarizeP3E01の挙動と既存の試験は変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1115 «4d2fc2980fcced03»",
-          "docs/specs/reconstruction-p0-contracts.md:1121 «c45e4376d94f5013»",
-          "docs/specs/reconstruction-p0-contracts.md:1133 «0a085841e24bbc6a»",
-          "docs/specs/reconstruction-p0-contracts.md:1142 «f0743c498380a707»",
-          "docs/specs/reconstruction-p0-contracts.md:1143 «74f54e911312b3e8»",
-          "docs/specs/reconstruction-p0-contracts.md:2052 «d6ff68c7ef2b9b22»",
-          "reconstruction/contracts/p3-tsunami-unit.json:278 «210f658b7946ffb2»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-tsunami-unit.json:276 «210f658b7946ffb2»",
           "reconstruction/contracts/p3-tsunami-e01.types.ts"
         ]
       },
@@ -470,39 +454,20 @@
         "id": "P3-C6-AC03",
         "requirement": "津波の最小実描画（spec:1147、P3-C6-PAGE=A）: A9のページに、U-Tのfull view（snapshot.current.tsunami）のforecastsから津波の大カードと海岸線の層を足す。(1) 大カード: subjectごとに1枚。運用区分・EventID・発表時刻（A9のformatJst）・最高区分の見出しと、区域ごとの行（code・name・区分の名前・maxHeightの生表記・firstHeightの到達予想の生表記。未提供値は計算して埋めない）。枠と見出しは最高区分の色。(2) 塗りの規則: AC05の資材の矩形を、区分がmajorWarning・warning・unknown（P3-C5-KIND-ENUM=Bで警報の順位）・advisoryの区域だけ塗る。forecast・released・noneの区域とview外のsubjectは塗らない。同じcodeを複数のsubjectが塗るときは、codeごとに最高の区分（majorWarning＞warning＝unknown＞advisory）で1回だけ塗る。資材に無いcodeは塗らず、件数を「海岸線の資材なし n 区域」の1行で出す（spec§8.10の7と同じく対象なしにしない）。T6候補のareas（subjectをまたいでcodeごとに最高区分へまとめた後の、そのsubjectのcodeの塗った結果）とtemplateのexpectedPrimePaint・expectedPaintはこの規則で作る。(3) 色（JMAの法定3色、display-design-system.md:69）: 面（海岸線の矩形・カードの枠）はmajorWarning＝--c-tsunami-purple-bar（theme.css:53）、warning・unknown＝--c-jma-red-bar（theme.css:55）、advisory＝--c-yellow（theme.css:43）。文字はrole（theme.css:65〜67のrole-tsunamiMajor・Warning・Advisory）、見出しの面と文字はheader-tsunami*-container・on（theme.css:105〜107）、地は--bg・文字は--fg・資材なしの行は--fg-faint（theme.css:25・:32・:33）。tokenは実値まで解決してindex.htmlに写す（A9の錨: chrome-eew/index.html:7の注記と:32の段階ごとのclassで1回だけ決める形。区分→roleの対応はTsunamiPanel.svelte:98〜100に倣う）。(4) 点滅（spec:1598のT2）: majorWarningの海岸線の矩形だけをCSSのanimation（opacity 1↔0.4のsteps、1秒周期）で点滅させ、warning・advisoryは静止。motionの設定はmanifestのchrome.motionで固定する（reduced-motionはP4、計画§5.2）。(5) summary配送のときは旧カードと旧海岸線を除き、A9のbuildSummaryLineの1行を出す（無発令に見せない）。(6) EEWと津波はそれぞれの配送とcontentRevisionが変わった回だけ描き直し、片方の更新でもう片方を描き直さない（A9のeewContentChangedと同じ形）。(7) snapshotの境界検証にcurrent.tsunami（unit U-T、items 3行、full/summary、viewのforecastsのうち描画に使う項目）を足し、不正なら受けない。(8) A9のAC08（wire由来の文字列はtextContentだけ、禁止APIの静的検査0件、classは固定表から）とR38の固定文言をそのまま保つ。観測（VTSE51/52）の描画、hover・詳細・LOD・ページ送り・「今すぐ避難！」の帯・P4の意匠は作らない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1115 «4d2fc2980fcced03»",
-          "docs/specs/reconstruction-p0-contracts.md:1147 «73a0192a421e7aa9»",
-          "docs/specs/reconstruction-p0-contracts.md:1597 «2e96e09901094d1c»",
-          "docs/specs/reconstruction-p0-contracts.md:1598 «c7e1c1b9a235e9ef»",
-          "docs/specs/reconstruction-p0-contracts.md:1599 «0722710359a226ee»",
-          "docs/specs/display-design-system.md:69 «be9fa00dcf21c901»",
-          "display/frontend/src/lib/theme.css:25 «aad6fd2cfeab5bff»",
-          "display/frontend/src/lib/theme.css:32 «d033505a811fcb0e»",
-          "display/frontend/src/lib/theme.css:33 «dfafc5ffb63af87b»",
-          "display/frontend/src/lib/theme.css:43 «44fe559909927428»",
-          "display/frontend/src/lib/theme.css:53 «d84a792b8a84a850»",
-          "display/frontend/src/lib/theme.css:55 «6aef19250c2367c4»",
-          "display/frontend/src/lib/theme.css:65 «7588ef02d08f61a8»",
-          "display/frontend/src/lib/theme.css:66 «17c21c747a1365d2»",
-          "display/frontend/src/lib/theme.css:67 «58635064624e9cbe»",
-          "display/frontend/src/lib/theme.css:105 «340cc6be2989b29d»",
-          "display/frontend/src/lib/theme.css:106 «c829f0c80a7c141e»",
-          "display/frontend/src/lib/theme.css:107 «7c8c99ece15c4e1c»",
-          "reconstruction/src/display/chrome-eew/index.html:7 «29450dc31fc2cee4»",
-          "reconstruction/src/display/chrome-eew/index.html:32 «0933dfb60032c3e1»",
-          "display/frontend/src/components/TsunamiPanel.svelte:98 «a9c3cd146f55c96a»",
-          "display/frontend/src/components/TsunamiPanel.svelte:99 «b97269b2c7af8a57»",
-          "display/frontend/src/components/TsunamiPanel.svelte:100 «0f15b91f1be13704»",
-          "reconstruction/contracts/p3-tsunami-unit.json:130 «ba686084569a790f»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/display-design-system.md",
+          "display/frontend/src/lib/theme.css",
+          "reconstruction/src/display/chrome-eew/index.html",
+          "display/frontend/src/components/TsunamiPanel.svelte",
+          "reconstruction/contracts/p3-tsunami-unit.json"
         ]
       },
       {
         "id": "P3-C6-AC04",
         "requirement": "marker（A9の型を流用、A9のAC06）: T5はA9のfleq:p2:eew:T5をそのまま使う（snapshot 1枚につき1つ）。津波のT6候補は固定名fleq:p3:tsunami:T6-candidateで、detailはChromeTsunamiMarkerDetail（displayVersion・operation・subject・present・cardMarkerId・coastMarkerId・areas〔AC03(2)の規則でsubjectをまたいでまとめた後に塗った結果のうち、そのsubjectのcodeとareaClass〕）。カードと海岸線のDOM更新を終えた後の同じ更新の中で、full配送の各subjectに1つ出す。直前に描いていてこの更新でview外になったsubjectにはpresent false・areas空の候補を1つ出す（解除のT6の「旧表示の除去」を測るため）。時計probe（A9のrespondClockProbe）はそのまま使う。frozen.tsのparseChromeMarkerDetailに津波のdetailの検証を足す（A9のdetailの検証は変えない）。正式T6の認定・run/inputとの結合・paintEvidenceIdの付与はrunnerが行い、製品のSSE・HTTPに測定用のevent・endpointを足さない",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-chrome-eew.json:459 «82275f41dc47c3bf»",
-          "docs/specs/reconstruction-p0-contracts.md:1115 «4d2fc2980fcced03»",
-          "docs/specs/reconstruction-p0-contracts.md:1145 «275d23e44fd3e820»",
+          "reconstruction/contracts/p2-chrome-eew.json",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-tsunami-e01.types.ts"
         ]
       },
@@ -510,14 +475,10 @@
         "id": "P3-C6-AC05",
         "requirement": "最小海岸線資材（D-P3-4、作者裁定P3-C6-COAST-ASSET=A〔2026-10-09〕）: P3専用・固定・hash付き。canonical JSON（P3TsunamiCoastAsset。keyの順と空白なしを固定し、sha256をmanifestのcoastSha256とC6のsmoke条件に記録する。A9のgeometry.tsのcanonicalGeometryJsonと同じ作り）で、segmentsのcodeはC6の入力に現れる津波予報区code（合成templateの311・312と、公開fixture 32-39_11_02・32-39_11_09・32-39_11_11のBody/Tsunami/Forecast/ItemのArea/Codeの和集合。起草時の数えで51）。AC07(2)の32-39_12_02の15 codeは意図して入れない（資材に無いcodeの経路を確かめるため）。provenanceにはspec:1727の項目（入手元・版・取得日・利用条件・元archiveのhash・変換toolの版と引数・期待コード数51・既知の除外）を持たせる。出力hashは資材のbytesの中に置けないので、manifestのcoastSha256とC6のsmoke条件のcoastSha256に置く。入手元は「repo内で生成した模式図（地理の形を持たない）」・利用条件は「外部の資材を使わない」で、sourceArchiveSha256とretrievedAtはnull。資材・画面・結果に「P3の測定専用。正規の津波予報区GIS（N18、P4）ではない」と書き、P4のGIS合格・D-AC15・D-AC23と呼ばない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1607 «6e2100674b781a07»",
-          "docs/specs/reconstruction-p0-contracts.md:1721 «3c87a1a58035b69f»",
-          "docs/specs/reconstruction-p0-contracts.md:1727 «0bc1409b1590c55f»",
-          "docs/specs/reconstruction-p0-contracts.md:2941 «5504e8ce3a341da3»",
-          "reconstruction/contracts/p3-order-plan.md:201 «dbac4c72efe0b3be»",
-          "reconstruction/contracts/p3-order-plan.md:325 «86abe48ef632ad90»",
-          "reconstruction/contracts/p2-chrome-eew.json:30 «014c60b8a145de93»",
-          "display/maps/quake/source.lock.json:4 «3ab6f0a5b431f328»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p2-chrome-eew.json",
+          "display/maps/quake/source.lock.json",
           "reconstruction/contracts/p3-tsunami-e01.types.ts"
         ]
       },
@@ -525,10 +486,9 @@
         "id": "P3-C6-AC06",
         "requirement": "runnerの改修（既存のreconstruction/test/eew-e01のrunnerを広げる。新しいrunnerやbenchmark frameworkを作らない、P3-C4-RES-03）: (1) 試行はprime→targetの2報（P3-C6-TRIAL-RESET=A）。bodyは凍結したtemplate（AC01のsynthetic fixture）から作り、runnerが変えてよいのはEventID（窓のEventID）とReportDateTime・Serialと、それに整合する日時だけ（区域・区分は変えない。fixtureは書き換えない。Q-C6-IMPL-AMEND）。ReportDateTimeはsubjectごとに報ごとに1秒以上単調に増やす（VTSE41の新旧はReportDateTimeとInfoTypeだけで決まり、同じ秒・同じInfoTypeで中身が違う報はtsunamiRevisionConflictでstaleになる。tsunami-unit.ts）。EventIDは窓ごとに1つ（tsunamiEventIds）。(2) warm-upの100試行の後に、warm-upのEventIDの解除の報を送り、片付けを確かめてから正式の試行に入る: subjectが表示中ならpresent falseの候補で、既に表示外（最後のwarm-upのtargetが解除など）ならU-Tのdisplay changesが0なのでその報の世代のU-Tのackで確かめる（どちらも観測できなければその窓はBlocked）。(3) 成立の判定はC4の純関数を条件ごとの判別共用体（P3TsunamiEstablishment）へ広げた1つ。どの種類もprimeSettledを含む: primeのT6（primeのT3-BINDINGの窓でexpectedPrimePaintと一致する最初の候補、Chrome時計）をhost時計へ直した区間の上界がtargetのT0より前で、かつU-Tのack（観測kind checkpointGrantのresult acknowledged、generationがprimeの世代以上）がtargetのT0より前。区間がtargetのT0を跨ぐときは不成立。primeのT6を求めないのは、primeのU-Tのdisplay changesが0のときだけ（subjectがprimeの前も後もview外。今のtemplateでは窓の最初の発令系のprimeだけ）で、そのときはprimeの返信の行（processing）とU-Tのackで判定する。理由: subjectが前後とも表示中なら区域が同じでもdisplay changeが出てcontentRevisionが上がり（tsunami-unit.tsは参照の同一で比べる）、津波が描き直される。snapshotはprimeの採用とackのたびにpersistenceの変化で出るので、snapshotの有無では判定しない。primeSettledでtargetの標本からU-T自身の保存（primeの世代）との干渉を除く。primeSettledStartOffset（parse直後・encode直後）はC4のstartOffset（span population）も要る。primeSettledEewOrder（EEW同時）はVTSE41のT0がそのVXSE45のinputDone（そのinputIdのprocessingの行）以前であることも要る。不成立はC4と同じくoverlapNotEstablished（sampleIndexを振らない）として記録し、理由（primeNotSettled・startOffset・eewOrder・conditionDeviation〔Q-C6-IMPL-AMEND〕）ごとに数える。(4) targetの送出: 通常backlog・EEW同時はprimeの実送信からprimeLeadMsの後、parse直後・encode直後はC4の引き金の予測（母集団2の自己較正P3-C4-AC13(7)、triggerLeadMs）に合わせ、primeはそれよりprimeLeadMs前に送る（encode直後はUWRの後の版なので1秒のtickではなく、parse直後と同じ較正で「引き金を含むU-Wのencode開始−実送信」から予測する。Q-C6-IMPL-AMEND (10)）。EEW同時はVXSE45（窓ごとに1つのEventID、Serial＋1・予想A/B交互、C4のrunnerと同じ作り）の直後にVTSE41を送る。(5) 版の結び付けは実行場所ごとの行順の窓（P3-C4-T3-BINDING）のまま。解析はChromeのmarkを（版, subject, markの名前）の組で引く（今のanalysis.mjsは版ごとに候補を1つで上書きするので、EEWと津波・複数subjectの候補が同じ版で消える）。EEWの参考値はurgent×U-EのsubjectでT3と候補を結ぶ。(6) ping・stopCondition・Mac miniの手順・--windowsの規則・通知のreal backendとミュートはC4のまま。(7) 窓ごとのstateBreaks（U-Tの退去〔診断tsunamiCapacityEvicted〕・U-TとU-EのcapacityExceeded・tsunamiRevisionConflict・staleになったtarget）を数えて結果に出し、1件でもあればその窓は未確認とする（既知の初期状態が崩れるため）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-e01-reaccept.json:558 «1b08fa0233cd7b17»",
-          "docs/specs/reconstruction-p0-contracts.md:1133 «0a085841e24bbc6a»",
-          "docs/specs/reconstruction-p0-contracts.md:1135 «331287df22cee9ea»",
-          "reconstruction/contracts/p3-tsunami-unit.json:279 «b6134b488cf994e9»",
+          "reconstruction/contracts/p3-e01-reaccept.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-tsunami-unit.json:277 «b6134b488cf994e9»",
           "reconstruction/contracts/p3-tsunami-e01.types.ts"
         ]
       },
@@ -536,52 +496,40 @@
         "id": "P3-C6-AC07",
         "requirement": "単発の実Chrome smoke（A9のP2-A9-T02と同じ形、統合担当が実走する。子のsandboxはlistenできない）: smoke.mjsに条件ファイルと出力先を渡す引数を足し（既定は今のA9の条件ファイルと出力先のままで、A9の挙動と試験・commit済みのsmoke-result.jsonとpngを変えない）、C6はC6の条件ファイル（P3TsunamiSmokeConditions）と別の出力先で走らせる。前景Chrome・1440×900 CSS px・DPR 2で、(1) 5つの遷移のtemplateをprime→targetの順に流し、targetのたびにT6候補markerのpresent・areasがexpectedPaintと一致し、海岸線の矩形の中心pixelがAC03(3)の色であること（点滅はCDPのAnimation.setPlaybackRate 0で止めた状態で採る）、majorWarningの矩形だけにanimationがあり、解除でカードと矩形が消えること (2) 公開fixtureの32-39_11_02→32-39_11_09→32-39_11_11（O09:14〜16、EventID 20110311144640）を流し、カードの区域の行と海岸線が各報の区分に一致すること。続けて資材に無いcodeを持つ公開fixture 32-39_12_02（訓練。資材の和集合に無いcodeが15、110・240・341など）を単独で流し、そのcodeが塗られず「海岸線の資材なし 15 区域」の行が出ること（この確かめだけに使い、ほかの入力と組ませない。O09:20の訓練fixture 32-39_13_07はcodeがすべて資材の内側なので使えない）。同じcodeを2つのsubjectが塗るときは、通常の合成template 2本（別のEventIDで311を大津波警報と津波警報）を流し、codeごとの最高区分で塗られ、両方の候補のareasがまとめた後の値になること (3) EEW（VXSE43）と津波が同時に描かれ、片方の更新でもう片方のcontentRevisionが変わらないときは描き直さないこと (4) summary配送で旧カード・旧海岸線が消えること (5) A9のsmokeの全項目が変わらず通ること。結果はD-AC15・D-AC24の先行証拠として記録し、Passと報告しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1852 «6a30a97554c10a55»",
-          "docs/specs/reconstruction-p0-contracts.md:1861 «75e08d641a30c6f3»",
-          "docs/specs/reconstruction-p0-contracts.md:1145 «275d23e44fd3e820»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O09:14",
           "reconstruction/tools/corpus/sequences.json#expected:O09:16",
-          "reconstruction/contracts/p2-chrome-eew.json:526 «d3d0e9b04d42708a»"
+          "reconstruction/contracts/p2-chrome-eew.json"
         ]
       },
       {
         "id": "P3-C6-AC08",
         "requirement": "Mac miniの予備測定（manifest凍結の前、計画:159）: 速さに加えて証拠が成立することを確かめる。① 入力と時刻（prime→targetの投入IDとcallbackの対応、primeSettledと条件〔startOffset・EEW同時〕を合わせた成立率、時計区間の幅） ② 表示と判定（T6候補のareasとexpectedPaintの一致、点滅を含む実paint、欠落判定、集計の入力。大津波警報の点滅でChromeのtraceが増えるので、traceのブロックごとの大きさとdataLossを記録する） ③ 状態と保存（C4の初期状態〔U-Tの保存が無い〕から起動したときU-Tが空で始まること、warm-upの解除でpresent falseが出ること、窓の中のstateBreaksが0であること、primeのU-Tのackの時刻） ④ U-EとU-Tの同時dirty（C5から引き継いだ義務: P3-C5-AC11、P3-C5-WRITE-RIGHTの(7)、計画:218）: C4のE14の束の窓（P3-C4-AC13(3)）の各束にVTSE41（templateの版を進めた報）を足し、U-EとU-Tが同時にdirtyになったときのunitごとのdirty→ackを報告する（同時の成立はU-EとU-Tの組の区間〔起点〜ack〕の重なりで見る。U-F・U-Wの重なりは求めない、Q-C6-IMPL-AMEND (9)）（判定場所はPi・P5、Macの値は報告）。値から固定するもの: primeLeadMs、試行の周期（既定3,000ms。N/P/Cの再生時刻は変えない）、各窓のstopCondition（成立率は上の合わせた率。式はC4のP3-C4-FREEZE-DECISIONSの(2): maxAttempts＝100＋ceil(1,000÷Wilson下限×1.1)、maxDurationMs＝（初期化＋試行の所要×maxAttempts）×1.25）、parse直後・encode直後のtriggerLeadMs。成立率が低く窓に収まらない母集団は、所要と試行を報告し、凍結の前に統合担当が代替条件を固定する（spec:1133。凍結後は変えない、spec:1106）。正式の所要を窓ごとに積み、作者へ報告する。NO-GOのときの扱いは計画:159のまま",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:157 «8ad61a51e88bb9b0»",
-          "reconstruction/contracts/p3-order-plan.md:159 «d81307e8b66b9886»",
-          "reconstruction/contracts/p3-order-plan.md:218 «c60076e915feb659»",
-          "docs/specs/reconstruction-p0-contracts.md:1106 «531dc4a11a01dc61»",
-          "docs/specs/reconstruction-p0-contracts.md:1133 «0a085841e24bbc6a»",
-          "reconstruction/contracts/p3-e01-reaccept.json:226 «21a309d1f8520fb2»",
-          "reconstruction/contracts/p3-tsunami-unit.json:335 «1cc7edc14f8f6143»",
-          "reconstruction/contracts/p3-tsunami-unit.json:934 «f520ecc47cdb1a22»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-e01-reaccept.json",
+          "reconstruction/contracts/p3-tsunami-unit.json:333 «1cc7edc14f8f6143»",
+          "reconstruction/contracts/p3-tsunami-unit.json"
         ]
       },
       {
         "id": "P3-C6-AC09",
         "requirement": "Pi予備確認（D-P3-7のC6の短い確認、作者裁定P3-C6-PI-STAGE2=A〔2026-10-09〕）: Pi backend＋Mac miniのChrome（PiとMac miniを同じルーターに有線でつなぐ。直結ケーブルではない）で、発令系（通常backlog）・解除系（通常backlog）・EEW同時（EEWのT0→T6も記録）の3条件を、warm-upを別に30件程度×3回（P3-C4-RES-07）。100件未満のp99は「観測最大」と書く。記録はC4のAC09の区間（実送信→T0・T0→T2・T2→採用と射影・採用と射影→公開・T0→T6・実送信→T6）、時計区間の幅の分布（spec:1141〜1143の往復対応。別機械の単調時計を直接引き算しない）、通信経路、同じ窓のPiの/proc/pressure/{cpu,memory,io}とvcgencmd（統合担当のshellのloop）、threadごとのheapとプロセスのRSS。見るのは計画:187の5つと、urgentにU-Tを足した干渉（津波の処理中に届いたEEW、EEWの処理中に届いた津波の待ち）。継承する負荷と初期状態はC6のmanifestと同じ（C4の凍結manifestを継ぐ）で、記録はC6のmanifestIdに結ぶ（予備の --preliminary --tsunami は harness の 1 組を継ぐ草案〔P3-TSUNAMI-HARNESS-001 の P3-TH-AC02 (5)、manifestId は p3-c6-prelim-<時刻>〕で組み、初期状態は違う〔負荷は同じ値〕。記録は報告で p3-c6-formal-20261009 に結ぶ。P3-PI-HARNESS-001 の P3-PH-AC08 (6)）。Q-UWR-REMEASURE（P3-UNIT-WRITE-RIGHT-001、C4から移管されたPiの第2段）とは、Piの作業複製・時計の対応・有線LANの経路の準備を共有し、窓は重ねない。順序はQ-UWR-REMEASUREのPiの窓を先、C6の確認を後にする（C6の確認は書込み権の測り直しの後の製品で見るため）。この確認の窓はPiとMac miniの両方を測定機として扱い、両方でbuild・test・他レーンを走らせず、Mac miniの正式測定の窓と重ねない（計画:112）。Piの作業複製は公開fixtureだけ、旧築の保護はC4のAC09のまま（P3-PI-HARNESS-001 の窓は P3-PH-D-LEGACY=B（2026-10-28 作者裁定、窓の間は旧築を止める。手順は P3-PH-AC08））。異常が無ければ「この予備条件では再現せず」と書き、E01のPassと呼ばない。異常が出たら原因を分類して作者へ報告する（D-P3-9。後続の着手禁止条件にしない）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:112 «c81c3e4ab8b07d22»",
-          "reconstruction/contracts/p3-order-plan.md:185 «3ffd79bd1eb674c4»",
-          "reconstruction/contracts/p3-order-plan.md:186 «232d5e21c1e59cfe»",
-          "reconstruction/contracts/p3-order-plan.md:187 «30557e27fbc10ebf»",
-          "reconstruction/contracts/p3-order-plan.md:188 «1ba26093ab88cc11»",
-          "reconstruction/contracts/p3-order-plan.md:204 «6dbae61d532de8c8»",
-          "docs/specs/reconstruction-p0-contracts.md:1141 «6d9d63f029934dfb»",
-          "reconstruction/contracts/p3-e01-reaccept.json:142 «797865ff6f69daae»",
-          "reconstruction/contracts/p3-unit-write-right.json:541 «7bc86a013043441a»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-e01-reaccept.json",
+          "reconstruction/contracts/p3-unit-write-right.json"
         ]
       },
       {
         "id": "P3-C6-AC10",
         "requirement": "manifest凍結（予備測定の後、正式測定の前）: P3TsunamiE01Manifestを凍結し、self hashと使う全契約ID→meta.sha256を持たせる。固定するもの: 継承するC4の凍結manifest（inheritsManifestId p3-c4-formal-20261007）【P3-TSUNAMI-HARNESS-001（2026-10-27）で、harness の 1 組で凍結した C4 形の manifest（p3-sp-e01-20261027、frozen.ts の表 TSUNAMI_INHERITED_MANIFESTS）も継承元にできるようになった。どちらを継いだかは inheritsManifestId で表を引いて区別し、継承元の bytes は表の manifestSha256 で固め、harness の 1 組を継ぐときは contractSha256 に P3-MEASURE-HARNESS-001 を求める】とその負荷・初期状態のhash、differencesFromC4、5つのtemplate（遷移ごとの標本の割り当ては発令系333/333/334・解除系500/500で、判定器が照らす〔Q-C6-IMPL-AMEND (12)〕。区域はbody hashで固定したcorpusのfixtureの参照で満たす〔Q-C6-IMPL-AMEND〕。body hash・expectedSeries・expectedTransitions・expectedPrimePaint・expectedPaint）、8母集団の条件（establishmentの種類と条件の対応・primeLeadMs・triggerLeadMs・periodMs・stopCondition・tsunamiEventIds・eewEventIds）、warm-up・標本数・run数、ping、海岸線資材のcoastSha256とEEWのgeometrySha256、C6専用のsmoke条件（smokeConditionsRef。型はP3TsunamiSmokeConditionsでcoastSha256・templateのbody hashを持つ。manifestのsmokeConditionsSha256はこのC6のファイルのhash。A9のchrome-smoke-conditions.jsonはA10とC4の凍結manifestがself hashで固定しているので書き換えず、C6用の別ファイルをreconstruction/test/eew-e01/evidence/p3-tsunami/に作り、C6のmanifestだけが参照する）、Chromeの条件（版・前景・viewport・DPR・motion）、機械の役割と凍結時の実値、judgmentPlaces（E01の本番判定はPi backend＋実接続経路＋表示端末のChrome、P5）、capacityExpectation（期待だけ、P4）、o09Subset（AC01の位置、sequencesSha256はsequences.jsonのmeta.sha256）。結果を見てから母集団・除外条件を変えない（spec:1106）。凍結の前にCodexの総合レビュー（P3-C6-CODEX=Aの1回目）を通す。凍結後に条件を変えるとき（Blockedの後の条件の変更を含む）は新しいmanifestIdで、影響する母集団を全runとも測り直す（C4のadoption.mjsの版をまたぐ採用はC6に広げない）。照合はfrozen.tsのverifyFrozenP3Manifestと同じ形の関数1つで、既存のA10・C4の凍結manifestの検査は変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1104 «b93e705ab7397a04»",
-          "docs/specs/reconstruction-p0-contracts.md:1106 «531dc4a11a01dc61»",
-          "docs/specs/reconstruction-p0-contracts.md:1117 «aa21455d124a4e6d»",
-          "reconstruction/contracts/p3-order-plan.md:207 «68a0ce6993c90b5e»",
-          "reconstruction/contracts/p3-e01-reaccept.json:757 «de3ea7ee502cd62f»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-e01-reaccept.json",
           "reconstruction/contracts/p3-tsunami-e01.types.ts"
         ]
       },
@@ -589,13 +537,9 @@
         "id": "P3-C6-AC11",
         "requirement": "正式測定と結果: 凍結manifestで8母集団×3 runを測り、P3TsunamiE01Verdictと遷移ごとの報告を版付き結果に残す。分割の単位は窓（母集団×run）で日を跨いでよい。各窓は自分のwarm-upと初期状態から始め、窓ごとの最新attemptを使う。runnerの--windowsはBlocked・未実施の窓だけを再実行し、未確認の窓（時計の区間幅超過・stateBreaksなど）は同じmanifestでは取り直さない（P3-C4-AC11と同じ規則）。Blockedの原因を除くために条件を変えたときは、AC10のとおり新しいmanifestIdで影響する母集団を全runとも測り直し、旧と新の窓を混ぜない。測定の窓ではMac miniでbuild・test・他レーンを走らせない（計画:112）。unit test・予備測定・Pi予備確認・単発smokeを正式Passに代用しない。未達はP3-C6-FAIL-PATH=Aに従う（spec§7.6の帰属で分類して報告し、C6の中で直さない）。容量縮退の母集団は「未検収（期待値だけを固定、測定はP4の容量契約、D-P3-6）」、burst・詳細射影中は「未検収（引受先P4、P3-C6-O09-REST=A、計画§5.2）」と結果に書く。D-AC15・D-AC24はPassと報告しない（計画:40）。版付き結果（rawに基づく証拠・凍結manifest・機械検証の結果）をCodexの総合レビュー（P3-C6-CODEX=Aの2回目）に渡す。生データはMac・Mini・Piのローカルに置き、公開のActions・artifactに渡さない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:40 «c4be59ca24a3e392»",
-          "reconstruction/contracts/p3-order-plan.md:112 «c81c3e4ab8b07d22»",
-          "reconstruction/contracts/p3-e01-reaccept.json:757 «de3ea7ee502cd62f»",
-          "docs/specs/reconstruction-p0-contracts.md:1137 «c06677d2196cd39e»",
-          "docs/specs/reconstruction-p0-contracts.md:2614 «14a838a9ba869959»",
-          "reconstruction/contracts/p3-e01-reaccept.json:84 «916b8c487fa7525c»",
-          "reconstruction/contracts/p3-order-plan.md:231 «d50b01ca53cff3d6»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-e01-reaccept.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
@@ -603,7 +547,7 @@
         "requirement": "既存試験・最小実装・計算量: reconstructionのゲート（tsc 2本・vitest・shuffle・checker 3本）とchrome-eewのtscを通す。A9のchrome-eewの試験、A10・C4のeew-e01の試験（frozen.test.tsの凍結manifestの検査、judge.test.ts・p3.test.ts・adoption.test.tsを含む）は期待値を変えずに緑。期待値を変える必要が出たら変更前に一覧を報告する。足した仕組みごとに「無いと何が壊れるか」を成果物に1行で書く。製品のhost・runtime・unit・projectorのファイルに触れない（allowedPathsに無い）。ブラウザの受信経路で受信ごとに全subject×全区域の走査やsnapshot全体の直列化をしない（描き直しは変わった配送だけ、資材はcode→矩形のMapを1回作って引く）。runnerと解析は入力ID・place・（版, subject, mark名）でMapを引き、全標本×全標本の走査をしない",
         "evidenceRefs": [
           "AGENTS.md",
-          "reconstruction/contracts/p3-e01-reaccept.json:558 «1b08fa0233cd7b17»"
+          "reconstruction/contracts/p3-e01-reaccept.json"
         ]
       }
     ],

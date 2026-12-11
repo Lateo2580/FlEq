@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "99f1750438252299172447c0187ac2cdcf12a2b02c80f277fb997204df4bed76",
+    "sha256": "f342637179a4d2336bebd6d6d959acd3b238ed9a3879a0b85da80366e763840e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P2-ND2-D-FORM",
@@ -211,79 +209,57 @@
         "id": "P2-ND2-AC01",
         "requirement": "B の時刻（P2-ND2-D-BTIME）: B 以降の報の timer の loop（:190〜:192）を、A の timer の callback の中の lower の確かめ（:199〜:205）の後、A の受理（:206 の await accept(row.reports[0])）の直前へ移す。遅れの式（max(0, foreground.monotonicMs＋report.offsetMs − clock().monotonicMs)、:192）と offsetMs（:37 の 10）は変えない。timer は今と同じく timers の配列に積み、finally（:258）で取り消す。:190 のコメント『B's timer is registered against M0+10 BEFORE A/lower, never after close or A spawn.』は、新しい順（B の timer は lower の確かめの後、A の受理の前に張る。理由は lower の spawn が owner の採用の返事の後で、M0＋10 ms の B が lower の予約を捨てさせるため、P2-ND2-D-BTIME）に書き直す。lower の確かめが通らずに resolve した時（:203）は B の timer を張らない。A の受理が B の受理より先に始まる（generation の marker の clock で A ＜ B）。:198 のコメント『Background reservation/spawn must have completed in this dispatch.』は、同じ 1 行の中で『lower の 2 件は owner が予約を採った後に spawn 済みで、A を入れる時に close は未観測』の意味に直す（spawn は tick の dispatch の中ではない、P2-ND2-D-BTIME）。この列で確かめるのは 2 つ: (a) A が着いた時に走っている lower の 2 件を、上位の群の A が止める（p2-notification-delivery.json:173 の『A受理時lowerの両handleはclose未観測』、:77 の停止の確かめ） (b) B は A と同じ群の後続で、同じ群の順（A→B）と R32 の待ちを測る（AC07）。lower を止めるのは A で、B が停止を起こす因果はこの列では示せない。旧の Mac の記録（c2-macos.detail.json、2026-09-23）は A の受理 → lower 2 件に abort → B の受理 → lower の close の順で、直した後は A の受理 → abort → lower の close → B の受理の順にもなりうるが、どちらも (a) の条件（A の受理の時に close 未観測、abort から close まで 1 秒以内）を満たす",
         "evidenceRefs": [
-          "reconstruction/test/notification-delivery/real-backend.test.ts:202 «0ff67ad988af6627»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:203 «a79dfce78241fb27»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:204 «1db80419d7251adb»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:201 «0e1807705a80ddae»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:205 «ad3b5ed50a76fcf0»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:37 «35c8859d62c91bf4»",
-          "reconstruction/src/runtime/composition-root.ts:1281 «064f38fc06be1d45»",
-          "reconstruction/src/runtime/composition-root.ts:1283 «6e34a5ad16045c1a»",
-          "reconstruction/src/runtime/composition-root.ts:1277 «5e5b4c4e810fe788»",
-          "reconstruction/contracts/p2-notification-delivery.json:172 «35bdd5b8ca70b27f»",
-          "reconstruction/contracts/p2-notification-delivery.json:173 «8ef57919832d3541»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:194 «761815f0422278fb»"
+          "reconstruction/test/notification-delivery/real-backend.test.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p2-notification-delivery.json"
         ]
       },
       {
         "id": "P2-ND2-AC02",
         "requirement": "lower の確かめ（P2-ND2-D-GUARD）: :200 の competing の条件に、各 running の channel の試行の unit が U-W であること（value.attempt.unit === \"U-W\"）を足す。:199 の lower の拾い方、:203 の failure の文言、:204 の lowerAttemptIds への積み方は変えない。U-W でない running があれば competing は false で、failure は :203 の文言になる",
         "evidenceRefs": [
-          "reconstruction/test/notification-delivery/real-backend.test.ts:195 «429e73b2da10d8d0»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:196 «fac2c075c27c877f»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:199 «00d2ec044c92de51»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:77 «d87d4d4b3e87ec0c»"
+          "reconstruction/test/notification-delivery/real-backend.test.ts"
         ]
       },
       {
         "id": "P2-ND2-AC03",
         "requirement": "intent の拾い方（P2-ND2-D-INTENTS）: :179〜:182 の row.ownerAdoption の三項の分岐を外し、どの行も受理の inputDone の pendingIntents（受理の時の写し）から、row.unit の delta の intent のうち source.inputId が報の inputId のものを拾う（今の :179〜:181 の式）。:178 のコメントは T05 に限らない形に直す。row.ownerAdoption の型と値（C2 は false、T2 は true）と、T05 の (5) の照合（:223〜:232）は変えない。:31 のコメントの『ownerAdoption は T05 の行だけ true（受理の写しから intent を拾い、(5) を当てる）』は、受理の写しから拾うのはどの行も同じで、ownerAdoption は (5) を当てるかだけを選ぶ、の意味に同じ 1 行の中で直す。intent が 2 件でなければ :183 の failure のまま",
         "evidenceRefs": [
-          "reconstruction/test/notification-delivery/real-backend.test.ts:178 «85fa94da3da91f79»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:179 «7635ae02025be222»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:181 «d2d8a8eaf565ed1a»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:31 «d741367748edb10c»"
+          "reconstruction/test/notification-delivery/real-backend.test.ts"
         ]
       },
       {
         "id": "P2-ND2-AC04",
         "requirement": "行の決まり: (1) :1〜:40 の行の数を変えない（:31 は同じ行の中で直す）。p3-heat-sound-normal.json:192 が real-backend.test.ts:40 を «» で引く (2) 行を足す・消すのは AC01〜AC03・AC07 の分だけ（loop の移動、AC03 で三項を外して要らなくなる行、AC07 の確かめ）。:31 と :198 のコメントは同じ行の中で直す。:41 より後ろの行を «» で引く他の契約は起草の時点で 0。本契約の «» の付け直しは統合担当が配送で行う（AC06 の (3)） (3) judgeCompetition（:50〜:91）・T01 regression（:281〜:317）・it の 6 本の名前と門（:268〜:279）・t2 の行（:41〜:47）は変えない (4) 全 reconstruction の vitest の後に git diff --quiet -- reconstruction/src reconstruction/test/notification-delivery/evidence が rc 0（T01 regression は c2-macos-r32-reassessment.json を毎回書き直すので、判定が変われば差分に出る。p3-final-gate.json:1086 の発注 2b の (2) と同じ確かめ）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-heat-sound-normal.json:192 «85c7a9ebfc8ee7d4»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:40 «4e3e020a6c3a6d64»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:278 «2c89da471b00da90»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:294 «70d9955fbebff995»"
+          "reconstruction/contracts/p3-heat-sound-normal.json",
+          "reconstruction/test/notification-delivery/real-backend.test.ts"
         ]
       },
       {
         "id": "P2-ND2-AC05",
         "requirement": "偽の backend での確かめ（P2-ND2-D-FAKE の A、実装担当）: 作業の木を reconstruction/.dr-tmp/ の中へ cp -c・cp -cR で写した使い捨ての木で、spawn の executable が /usr/bin/osascript なら sleep 0.08、/usr/bin/afplay なら sleep 1.6 を起こす形に替え（ほかの executable は今のまま）、FLEQ_A7_C2=1 FLEQ_A7_C2_OS=macos で -t 'C2 macOS' を走らせる（macOS の機械で。写しの木の外の evidence は書かない）。替え方は、写しの real-backend.test.ts の vi.mock（:23〜:26）の中で替える形（発注 2b の確かめの形、sleep 2 で走った）か、写しの木だけの vitest の setupFiles で替える形（下調べの形、この値で走った）のどちらでもよい。発注 2b の形にこの値を当てた組は起草の時点で走らせていない。偽の backend は repo に足さず、写しの木で当てた置き換えの差分と、各回の marker の列（写しの c2-macos.detail.json の markers）を成果物に残す。(1) 直した後: 5 回走らせて 5 回とも rc 0、写しの c2-macos.detail.json が status pass、lowerAttemptIdsAtA が U-W:lower-desktop:1 と U-W:lower-sound:1、generation の marker の clock で A ＜ B、AC07 の確かめ（各 channel で B の入力の clock ＜ A の close の clock）が成り立つ。各回の A・B の受理、lower の spawn・close、A の close の M0 からの ms を成果物に書く (2) 対照の確かめ ①（AC02、時刻に頼らない形）: 写しで、A の timer の callback の中の lower の確かめ（:199）より前に B を受理して settle を待ち、U-E の試行が running の channel にある列を作る（両 channel の U-E の試行が spawn 済みで close 未観測であることを assert してから、その状態で比べる）。unit の条件のある版では blocked で reason が『required lower handles were not spawned and close-unobserved at A』、写しで unit の条件を外した版では『lower real close not confirmed』（直す前の main の理由、Q-ND2-SURVEY）になることを両方確かめる (3) 対照の確かめ ②（AC03、時刻に頼らない形）: 写しで、A の受理の後、A の desktop の試行の終わりを owner が採った返事を待ってから（h.sent の intentUpdate の要求のうち A の desktop の intent に disposition \"delivered\" の更新を持つものの requestId で、h.delivered の intentUpdateDone の adopted true を特定する。既存の :227〜:229 と同じ形） A の intent の ID を読み、受理の写し（inputDone の pendingIntents）からは 2 件、今の owner の配列（h.unit(row.unit).intents の source.inputId が A のもの）からは 2 件に足りないことを、同じ run の中で両方の読み方で数える。見込みと違えば、数と marker を添えて報告し、AC03 の理由を直すかを統合担当に返す (4) 写しの木は終わったら消す。写しでない木の evidence は変えない（AC04 の (4)）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-final-gate.json:1086 «e8a5107d31ad54ea»",
-          "reconstruction/contracts/p2-notification-delivery.json:187 «28745a33a169ff7c»"
+          "reconstruction/contracts/p3-final-gate.json",
+          "reconstruction/contracts/p2-notification-delivery.json"
         ]
       },
       {
         "id": "P2-ND2-AC07",
         "requirement": "B と A の競合の確かめ: 報が 2 本以上の行（C2）では、:221 の judgeCompetition の後、:222 の blocked の判定の前に、判定する各 channel（macOS は desktop と sound、Pi は sound）で、B の入力の clock（markers の kind generation・event \"B\" の clock.monotonicMs）が、同じ channel の A の試行（A の EventID に対応する attemptId）の close の clock（closeAt のその attemptId の値）より小さいことを確かめる。比べは clock の値で行い、marker の配列の順では見ない。A の close が無い・B の入力の clock が A の close 以上の channel が 1 つでもあれば、blocked で reason は『B did not arrive while A was running on <channel>』の形（競合が成り立たなかった）。各 channel の 2 つの clock は measure の record に残す（judgeCompetition の返り値の項目は増やさない、p3-final-gate.json:1086 の発注 2b の (2)）。報が 1 本の行（T2）では確かめない。無いと何が壊れるか: R32 の判定（r32-latency.cjs:7）は同じ channel の先行の待ちを除くだけなので、B が A の close の後に着いた run でも、先行の待ち 0・close から spawn まで 100 ms 以内で pass になり（例: desktop で A の close の 5 ms 後に B の受理、その 15 ms 後に B の spawn）、同じ群の競合（:160）を測らずに C2 が通る（統合担当の決め、実装のレビューの後: judgeCompetition が先に blocked を返したときはその reason を残し、AC07 の reason で上書きしない。どちらの場合も blocked で成功に数えず、2 つの clock は record.competitionClocks に残る。ヘルツ thread 01a24d83 の P3・契約適合の子の P3）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-notification-delivery.json:160 «8902da40a9d38e28»",
-          "reconstruction/test/notification-delivery/r32-latency.cjs:7 «e7b325f8c46476da»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:81 «9a955fbe64df2d38»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:220 «2cf35b0e759db51c»",
-          "reconstruction/test/notification-delivery/real-backend.test.ts:232 «98a22822eb73fff1»"
+          "reconstruction/contracts/p2-notification-delivery.json",
+          "reconstruction/test/notification-delivery/r32-latency.cjs",
+          "reconstruction/test/notification-delivery/real-backend.test.ts"
         ]
       },
       {
         "id": "P2-ND2-AC06",
         "requirement": "配送（統合担当）: (0) baseOid を付け、本契約の sha256 を取り直す (1) 原文の改訂（行を足さない。実装担当は他の契約の本文を編集しない）: p2-notification-delivery.json の P2-A7-E21-LOAD-v1 の C2 の offsets（:172）の『offset=0msの同一dispatchでlower2件をspawnした直後、closeを採用する前にAを受理。offset=10msでBを受理。』を、『offset=0ms の tick で lower2件の予約を出し、owner の採用の返事の後に spawn した後（P3-EXECUTION-SPLIT-001 の後の順）、close を採用する前に A を受理。B は A の受理の直前に timer を張り、offset=10ms と今の時刻の遅い方で受理する（今の製品では A の受理の後。competition〔:160〕の B の offset=10ms は C2 ではこの順で読む。P2-NOTIFICATION-DELIVERY-002 の P2-ND2-D-BTIME）』の意味に改め、A が着いた時に走っている lower を上位の群の A が止め、B は同じ群の順を測る（B が停止を起こす因果は C2 の列では示さない。各 channel で B の入力が A の close より前、AC07）ことを同じ行に書く。:158 と :160 は C1・R33 と共有するので改めない。:173 の initialState（A の受理の時に lower は close 未観測）、:174 の completion（R32 の判定と停止の確かめ）は本契約の後もそのまま成り立つので改めない (2) p3-final-gate.json の P3-FG-T05 の behavior（:995）の『M0 の同じ dispatch で lower の 2 件を spawn した直後』を、owner の採用の返事の後に spawn した後、の意味に改める（統合担当の決め、1 巡目のレビューの後に確定。T2 の試験の動きは変わらない。同じ行の『C2 の判定は変えない』は、『judgeCompetition の既存の判定は保ち、C2 には競合が成り立つ条件〔P2-NOTIFICATION-DELIVERY-002 の AC07〕を足す』の意味に同じ行の中で改める〔A の close → B の入力 → 100 ms 以内に B の spawn の列は、従来の pass から blocked になるため〕。『照合は T2 の行だけ』は本契約の後も成り立つ〔(5) の照合を変えないため〕）。p3-tsunami-unit.json:285 の T2 の background（P2-A7 の C2 と同じ 4 pending、lower 2 件を実行中）も変わらないので改めない。p3-final-gate.json:489（Q-FG-ORDER2B-PRECHECK、closed）にも同じ字『M0 の同じ dispatch で lower の 2 件を spawn した直後』があるが、2026-11-14 の点検の時点の記録なので改めない（p3-seq-o10-o06.json:326・:346・:354 が «» で引く） (3) 改訂で中身の変わる :172・:995 を引く «»（本契約の AC01・AC06 の分を含む。他の契約で :172 を «» で引くものは起草の時点で 0。:995 は p3-heat-sound-normal.json:183・p4-persona-walk-tools.json:395・:455 の 3 本が引くので付け直す）と、本契約が引く real-backend.test.ts の行のうち実装で中身か位置の変わった行の «» を付け直し、改訂した契約の sha256 を取り直す (4) 本物の取り直し（P2-ND2-D-RECORD）: 作者の在席の時に macOS の C2 を Mac mini で 1 回（p2-notification-delivery.json:187 の command。Terminal.app から起こし、FLEQ_C22_AC07 を unset する）、Pi の C2 を次の Pi の窓で 1 回走らせ、c2-<os>.json・c2-<os>.detail.json を往復の後の版の記録に書き換えて commit する。lower の spawn・A・B の受理の M0 からの ms と、AC07 の各 channel の B の入力の clock と A の close の clock を記録に残す（AC07 が欠けた run は blocked で、競合が成り立たなかった run として扱う）。blocked・fail なら書き換えた記録のまま理由を作者に報告し、成功に数えない (5) やりたいことリストの該当の項を完了へ送る（統合担当の決め、実装のレビューの後: 試験の spawn の記録〔real-backend.test.ts の notificationAdapter.run の spawning〕は試行ごとの最初の handle の spawn と close だけを残し、adapter が最初の player のプロセスを作れずに次の player へ進んだ〔adapter.ts の close の分岐〕ときは、実際に鳴った player の close を記録しない。この制約は本契約の前からある。Pi の C2 の記録は、判定する各試行で最初の sound の player が起動したこと〔fallback していないこと〕を確かめてから採る。確かめ方: detail.json の markers で、判定する各 sound の試行の kind spawn の executable がその Pi の sound の backend の 1 番目の player であり、同じ attemptId の kind close の code が負の値（プロセスを作れなかったときの値）でないこと。満たさない run は blocked として扱い成功に数えない。ヘルツ thread 01a24d83 の P2）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-notification-delivery.json:172 «35bdd5b8ca70b27f»",
-          "reconstruction/contracts/p2-notification-delivery.json:160 «8902da40a9d38e28»",
-          "reconstruction/contracts/p2-notification-delivery.json:174 «8df2a50d5ff44f7c»",
-          "reconstruction/contracts/p3-final-gate.json:995 «2ae9f1b8559255ea»",
-          "reconstruction/contracts/p3-tsunami-unit.json:285 «ab98a86c803463f5»",
-          "reconstruction/contracts/p3-final-gate.json:489 «3ec107a1848eebad»"
+          "reconstruction/contracts/p2-notification-delivery.json",
+          "reconstruction/contracts/p3-final-gate.json",
+          "reconstruction/contracts/p3-tsunami-unit.json:283 «ab98a86c803463f5»"
         ]
       }
     ],

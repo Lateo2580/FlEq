@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "7add684710a7e505d26b1afea816d4ebde359c7b438c59cd7d0ca3de3a097879",
+    "sha256": "c2d708e3d1626e60aed76a80382cc3f4a4adaef57fb4cbe47a39c2767be037af",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:3071 «7dd263cfeb1a5165»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-WS-D-ADDITION",
@@ -240,175 +238,101 @@
         "id": "P3-WS-AC01",
         "requirement": "付加事項で報を断らない（P3-WS-D-ADDITION=A、Q-WS-CAUSE、H51）: VPWP50の各PartのBaseとBase/Localの直下で、分岐Aの(a)（局所名Addition、refIDの有無によらない）と(b)（局所名が値の名前の集合に無く、periodとして欠けなく読めない要素〔refIDが無い・2個以上・解決できない、type属性が2個以上、子を持つ、同じ鍵のperiodが既にある〕と、Base・Localの空白でない地の文）はperiodにせず読み飛ばす（保存の形は変えない）。判定はvisitの中で、addへ渡す前（internとsharedの表に何も足す前）に行い、読み飛ばした要素はrefIDの欠け〔:216〕・解決〔:217〕・子を持つ値〔:229〜:230〕の検査に当てない。値の名前の集合はPARTS（:8〜:9）と並べて置く定数のSet 1つ（Significancy・Precipitation・WindDirection・WindSpeed・SnowfallDepth・WaveHeight・TidalLevel・Visibility・Humidity・PeakTime・CriteriaPeriod）。値の名前でrefIDを持たない要素は今どおりrequiredStructureMissing、値の名前でない要素でも欠けなく読めれば今どおりperiod。Base/Localの識別の子（Code・AreaName・Name）は今どおり値に数えない。受理した報のperiod・辞書・validUntil・effectiveは、同じ報からAdditionを除いた報と同じ（snapshotのJSONが一致する）。拒否の順（Q-ENUM.priorityRule）と、ほかの検査は変えない。ただし地の文や知らない子を読み飛ばした結果、必須の子が欠けて報全体が拒否になる所では、理由がrequiredStructureInvalidからrequiredStructureMissingに変わる（Q-WS-LEVELS、Q-WS-EXISTING-TESTS）",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:11 «cce388f2143fadc6»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:220 «1e2d2170f1ec73a3»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:221 «135ad5a01afb711d»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:222 «0852043357bb7b1b»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:237 «c982646406c2faea»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:253 «2ca242e71af35dbc»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:254 «d054d207fed1caf8»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:255 «334c2d03accba8c4»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:286 «fadf497851d88acf»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:136 «bc8acc63cafb2146»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:140 «8de3c667b016b665»"
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json"
         ]
       },
       {
         "id": "P3-WS-AC02",
         "requirement": "知らないものの読み飛ばしを黙らない（P3-WS-D-ADDITION=A、Q-WS-LEVELS）: inspectが報を受理したとき、(i) AC01の(b)で読み飛ばした要素と地の文の数が1以上ならINFO診断を1件（reason weatherTimeseriesElementSkipped、countはその数。Additionは数えない）、(ii) AC10で読み飛ばした外の階層の知らない子と地の文が1つ以上ならWARN診断を1件（reason weatherTimeseriesScopeUnclear、countは範囲の中のperiodの数）を、そのreceiveのstepで返す（どちらもcomponent weather-timeseries、unit U-F、inputId）。門の決定（stale・duplicate・容量の拒否capacityExceeded・changed）によらず同じで、unitのreceiveの早い戻り（weather-timeseries-unit.tsのunchangedと容量の拒否）でも同じものを足す。inspectが拒否した報では出さない。DiagnosticReasonの閉集合とpersistent-diagnostic-sinkの理由の表に2語を足す。無いと: 気象庁が新しい要素を足したとき、それを読まなかったことと、意味を変えうる外側か値の階層かの別が、どこにも残らない（H44の間はU-Fに印の欄が無い）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-shared-runtime.types.ts:331 «70968937060170fb»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:63 «0b3f82f2a4656d65»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:300 «e3dc48b3d46347a4»"
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts"
         ]
       },
       {
         "id": "P3-WS-AC03",
         "requirement": "意味の分からない危険度を警報なしにしない（P3-WS-D-UNKNOWN-SEVERITY=A）: U-Fの要約の各operationの行で、行のunknownCode（unknown・empty・missingの和）が1以上で、既知のCodeから決めた最高区分がnone・belowかnullなら、highestSeverityをnullにする。既知の最高区分がadvisory以上なら今の値のまま。unknownCode・activeCount・areaCountsは変えない。判定は行に既にある件数と既知の区分の参照だけで行い、subjectとperiodを走査し直さない（P3-UFP-AC04）。U-W・U-E・ほかの分野の行は変えない",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/view-projector.ts:98 «bccf00fbfcca3aa0»",
-          "reconstruction/src/view-projector/view-projector.ts:99 «77f8e976959cd365»",
-          "reconstruction/src/view-projector/view-projector.ts:270 «f0e7469dff70429b»",
-          "reconstruction/src/view-projector/view-projector.ts:271 «87c1ddda6a811cf6»",
-          "reconstruction/src/view-projector/view-projector.ts:542 «86e1c3a30390cc30»",
-          "reconstruction/src/view-projector/view-projector.ts:642 «9b605ed058616c2a»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:541 «dd60944ba8d3b141»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:542 «c145e1c4c106b10d»",
-          "reconstruction/contracts/p2-snapshot-sse.json:64 «f560477b65f5ae9d»",
-          "reconstruction/contracts/p2-snapshot-sse.json:68 «62080629b06dab7a»",
-          "reconstruction/contracts/p2-snapshot-sse.json:69 «9930c0e1ce1520e5»"
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/contracts/p2-snapshot-sse.json"
         ]
       },
       {
         "id": "P3-WS-AC04",
         "requirement": "台風の報を形の少しの違いで丸ごと失わない（P3-WS-D-TYPHOON=A、H51）: 分岐のAの(1)〜(7)を、その部分だけを落とすか欄をnullにしてcandidateのtruncatedをtrueにして受理する。(1)〜(3)の順: (i) 全部の時刻でDateTimeのtypeだけを読み、実況の数〔:301〕を今どおり数え（実況が無ければMissing、2個以上ならInvalid）、typeが表の外の時刻を落とす（typeの欠けか空の時刻は落とさず(ii)へ回す） (ii) 残りが25個以上なら、実況の時刻を文書のどこにあっても残し、ほかは文書の順で先から、合わせて24個を文書の順で残す (iii) 残す時刻にだけparseFrameを当て、:138〜:140の1つのifを、時刻として読めない条件（DateTimeの欠け・2個以上・形の外、typeの欠けか空、hoursが種類と合わない、Itemの欠け・2個以上）にまとめ、実況でない時刻ならその時刻を落とし、実況の時刻なら今どおりMissing・Invalid。落とした時刻・残さない時刻の名前・中心などを読まない。(4)は:144より後の欄の不備（optional・whole・pointの形の外、:109のNumber、:152の同じType、:170・:175の2個以上）をその時刻の中だけの記録で受け、欄をnullにしてtruncatedを立てる（:152は同じTypeのPropertyを全部無いものとする）。:194の同じtypeの域の2個以上は今どおりInvalid。台風呼称の節の名前（:330）も同じ。(5)は軸が3本以上の域のaxesを[]（codecは0本を受ける）にする。(6)は落とした節の地域を地域の集合の照合〔:393〕に入れない。同じNの節の重複〔:324〕は今どおりInvalid。(7)は:364〜:370の時間帯の検査を、外れた最初の時間帯で止めてslotCountをそこまでの数にする形に替え、時系列の各地域の値の数を元のTimeDefineの数と照合〔:380〕してから、読んだ時間帯の数の値だけでrefIDの照合〔:383〕とpeakを行う。slotCountが0なら拒否。確率の値の形の外〔:223〕と同じ節か時系列に重なる地域〔:354・:379〕は今どおりInvalid（K14〔P3-UNREADABLE-MARK-001〕の発注 4 から、これらと地域の集合の不一致・時系列の値の数・refID の外れは報の旗でなくその地域の不備として覚え、拒否の理由は今どおりのまま、拒否の結果に地域ごとの 5 日積算〔不備の地域は null〕を添える、P3-UM-AC14 の (1)）。1〜5日積算の節が各1個、Itemの数、地域の識別、地域の集合の一致の検査は今どおり。保存の上限（frames 24・axes 2・slotCount 64）と通知の規則は変えない",
         "evidenceRefs": [
-          "reconstruction/src/domains/typhoon/typhoon.ts:111 «ebdf1ae7d0a7a1d1»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:112 «72f711396d867788»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:136 «ef4a57d242dbc8ac»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:137 «8a73104ca5c56796»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:302 «9a4724e251648b1d»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:306 «21b857748f659958»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:321 «86c7192d2a3e0f95»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:334 «d8ff94d1054ce346»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:336 «6509d53c8a95a333»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:387 «e3f3980d7e67bc16»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:393 «594100b2896cacbd»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:409 «c2e5896c5e76b08b»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:412 «3a7300a27d919863»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:421 «7c79e6ad1a671b3a»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:442 «16c1b2ce589575ac»",
-          "reconstruction/src/units/codec-base.ts:18 «2d176df9bd29492e»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:701 «386765b0ed3fadfa»",
-          "reconstruction/contracts/p3-typhoon-unit.json:352 «28b728c920e887df»",
-          "reconstruction/contracts/p3-typhoon-unit.json:358 «af03e786dee34b37»",
-          "reconstruction/contracts/p3-typhoon-unit.json:440 «3c9b59cd1e3cca75»",
-          "reconstruction/contracts/p3-typhoon-unit.json:441 «8cb143a4d2b5f3bb»",
-          "reconstruction/contracts/p3-typhoon-unit.json:915 «82a1b22dcedf2e70»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:155 «5cf58eab3ec62706»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:197 «ab68efdc30d82239»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:228 «844490aedc0ee871»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:377 «b377aa8e7c54a3c2»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:390 «ae4f8d3adcd67621»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:392 «5e0aab8267f4f2ea»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:438 «44f162cde8b85498»",
-          "docs/specs/reconstruction-p0-contracts.md:3209 «f0f82f05f422b938»"
+          "reconstruction/src/domains/typhoon/typhoon.ts",
+          "reconstruction/src/units/codec-base.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/contracts/p3-typhoon-unit.json:350 «28b728c920e887df»",
+          "reconstruction/contracts/p3-typhoon-unit.json:356 «af03e786dee34b37»",
+          "reconstruction/contracts/p3-typhoon-unit.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-WS-AC05",
         "requirement": "今の形の報の結果を変えない（Q-WS-SCHEMA）: Additionも知らない要素も持たないU-Fのfixtureと、表の内側のU-Yのfixtureでは、decisions・outcomes・intents・state・codecのencodeのbyteが今と同じ。U-F・U-Yの永続の型・schemaVersion・codecを変えない（Q-WS-SCHEMA、D-ADDITION=A）。今ある試験がこれを確かめる: U-FはP3-UFP-T01（encodeのsha256・decisions・outcomes・intents・nextDeadline）とP3-UFP-T02（要約の行のdigest。AC03で行が変わる場合はQ-WS-EXISTING-TESTS）、U-YはP3-C14-T10（typhoon-corpus.test.tsの22の期待のstep）。基準値は変えずに緑のまま。期待値を変える既存の試験はQ-WS-EXISTING-TESTSで変える前に報告する",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:17 «948750e4d1b209b2»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:225 «bd87c88c0369446a»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.types.ts:45 «e84656f2b8801676»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:731 «ba50fb82ef51ba67»",
-          "reconstruction/src/checkpoint/checkpoint.ts:462 «b6fdb65e4e225b7d»",
-          "reconstruction/test/uf-public/uf-history.test.ts:192 «85825881864e0803»",
-          "reconstruction/test/uf-public/uf-history.test.ts:202 «9a26cef9f7727011»",
-          "reconstruction/test/typhoon-unit/typhoon-corpus.test.ts:30 «281e877c662ed2cd»"
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/contracts/p2-weather-timeseries-unit.types.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/test/uf-public/uf-history.test.ts",
+          "reconstruction/test/typhoon-unit/typhoon-corpus.test.ts"
         ]
       },
       {
         "id": "P3-WS-AC06",
         "requirement": "W1で効きを確かめる（Q-WS-REMEASURE、P3-DISASTER-CAPACITY-001のQ-DC-REMEASURE）: 配送のcommitを含むgitHeadで、W1の3日（x-2026-06-03・06-26・09-21、digestはce6906ce82231fd5…・5def07d4bfd39dc7…・7dfcba859ba93383…で、前の結果と同じ入力）を同じ道具（reconstruction/test/disaster/のFLEQ_DISASTERの正式のrun）で測り直し、(1) 3日ともrealInvalidに『VPWP50 rejected:』で始まる鍵が無い（前は133・265・149） (2) 3日とも期待例『VPWP50の官署のU-F subjectが全部ある』がok (3) U-F.bytesとU-F.subjectsの最大と時刻、U-Fの要約の有無を前の結果と並べる（前の最大は6,832,624・2,890,096・5,975,577 byte、38・16・33件）。09-21は前のFailがこの期待例だけだったので全体のPassを見込む（推測）。Passでなければ原因を書いて作者に出す。06-03・06-26のU-Wの容量の拒否は本契約の外（③）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-disaster-capacity.json:57 «7b2074451152d8b3»",
-          "reconstruction/contracts/p3-disaster-capacity.json:704 «d2a50e29fe30ea49»",
-          "reconstruction/test/disaster/runner.ts:535 «f7e985c22367465f»",
-          "reconstruction/test/disaster/scenario.ts:115 «c9c643316263b5a4»"
+          "reconstruction/contracts/p3-disaster-capacity.json:55 «7b2074451152d8b3»",
+          "reconstruction/contracts/p3-disaster-capacity.json",
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/test/disaster/scenario.ts"
         ]
       },
       {
         "id": "P3-WS-AC07",
         "requirement": "受信経路の計算量（Q-WS-COST、AGENTS.md）: 読み飛ばしと切り詰めは今の走査の中で要素ごとに定数の判定だけを足し、全件×全件の走査・state全体やsubject全体のJSON.stringifyを足さない。外の階層の範囲のperiodの数は祖先から渡す1つの真偽と、系列ごとの範囲のtimeIdの集合だけで数える（範囲のperiodを後から走査し直さない）。要約の規則はoperationの行ごとに定数の手間。U-Yの(1)(2)は、残さない時刻でDateTimeのtypeだけを読み（今の:301と同じ）、(7)は止めた時間帯から後と値を数えるだけで読まない",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:253 «2ca242e71af35dbc»",
-          "reconstruction/src/view-projector/view-projector.ts:642 «9b605ed058616c2a»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:302 «9a4724e251648b1d»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:387 «e3f3980d7e67bc16»"
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/domains/typhoon/typhoon.ts"
         ]
       },
       {
         "id": "P3-WS-AC08",
         "requirement": "改める他の条文と統合担当の記録。原文は重ねて読み替えず、配送のcommitで統合担当が改訂する（実装担当は他の契約・spec・計画の本文を編集しない）: (1) P2-WEATHER-TIMESERIES-UNIT-001: Q-ENUM.familyTable（TimeSeriesInfoが存在する行）のlegalMissingOrEmptyに『各PartのBase・Base/Local直下の (a) 局所名がAdditionの要素（付加事項。refIDの有無によらない）と、(b) 局所名が値の名前の集合（P3-WS-AC01のSet: Significancy・Precipitation・WindDirection・WindSpeed・SnowfallDepth・WaveHeight・TidalLevel・Visibility・Humidity・PeakTime・CriteriaPeriod）に無く、periodとして欠けなく読めない要素（refIDが無い・2個以上・解決できない、type属性が2個以上、子を持つ、同じ鍵のperiodが既にある）と、Base・Localの直下の空白でない地の文は、値のleafでなく、読み飛ばして報を受理する（(b)は診断weatherTimeseriesElementSkipped）』を足し、missingの『値leafの必須refID欠落』を『値の名前の集合の要素のrefID欠落』に限る。periodRuleの『値は…BaseまたはBase/Local配下』に同じ除外を足す。familyTableのinvalidから、Q-WS-LEVELSの外の階層の知らない子と地の文を除き、読み飛ばして受理し診断weatherTimeseriesScopeUnclearを出す規則として書く。P2-A6-AC04（p2-weather-timeseries-unit.json:428）の『O02:14の全periodと値集合を欠落なく保持する』に、(a)(b)とQ-WS-LEVELSで読み飛ばす要素はperiodにしない旨を足す。Q-VALUESのcloseの『表示で最低warningへ上げるかはP4/A8へ残す』とP2-A6-AC02の同じ字句を、P3-WS-D-UNKNOWN-SEVERITYの裁定の規則に替える (2) P2-SNAPSHOT-SSE-001: P2-A8-SUMMARY.severityのU-Fとemptyの『未知を最低warningに繰り上げない』に、裁定の規則（A、区分不明への規則）を足す (3) P2-SHARED-RUNTIME-001: DiagnosticReasonの閉集合（型境界のACと試験）にweatherTimeseriesElementSkippedとweatherTimeseriesScopeUnclearを足す (4) P3-UNIT-Y-001: Q-ENUM.familyTableの解析と確率のinvalidから、P3-WS-D-TYPHOONのAの(1)〜(7)で部分の切り捨てと欄のnullに替えた所を除いてtruncatedの規則として書き、P3-C14-PROB-VALIDATIONのAとP3-C14-RES（frames・axesの『reject beyond』）を合わせ、P3-C14-AC06の境界（時刻24/25・軸2/3）とP3-C14-T01（『DateTimeのtypeの表の外』『時刻25個』『軸3本』を拒否の例に挙げる）・P3-C14-T06（時刻24/25・軸2/3）の拒否の字句を受理＋truncatedに替え、P3-C14-T01・T06の『時間帯65個』『時系列の隙間』『3個目より後のPT6H』『時刻の中の欄の形の外』の拒否の字句も本契約のAの(4)(7)に合わせ（全部の時間帯がPT6H・値の範囲の外・同じtypeの域の2個以上は拒否のまま）、残存リスク(19)(20)を本契約の切り捨ての規則と、拒否のまま残す所（Q-WS-REJECTIONS）に書き直す (5) spec §16のH44の行と、p3-order-plan.mdの『形の違う気象電文の読み方』の行に本契約のIDを書き、移行の欄を確かめる（裁定の3つでは無し） (6) 構造的欠陥台帳89の局所修正の状態（repoの外、統合担当） (7) P2-WEATHER-TIMESERIES-UNIT-001のQ-VALUES.emptyMissingRuleの『最大危険度の計算へ加えない。表示はP4/A8で決める』を(1)と同じ規則に合わせる (8) P3-DISASTER-CAPACITY-001のQ-DC-REMEASURE.resolveByの配送の列に本契約を足す（影響する筋書きはW1・W2・N3） (9) spec §16.4のH51の『置き換えるもの』に本契約の改訂（Q-WS-LEVELS・残存リスク(1)(4)の置き換え）を書き、K14の契約の起草で、U-Fの読めない所と範囲の区分不明の印（本契約は診断だけ）、U-Yのtruncatedと、本契約で拒否のまま残した所（Q-WS-REJECTIONS）を、印の形と読めなかった電文のカード（H43）の入力に入れる（統合担当、段3）。p3-order-plan.md:514の『印と診断を付ける』を『診断を付け、U-Fの印の保存はK14』に直す（planの行は統合担当が直す）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:52 «f47bfa46d2264123»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:53 «9e9f7871909ba4ce»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:135 «6c46ee902cc9061f»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:136 «bc8acc63cafb2146»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:140 «8de3c667b016b665»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:411 «3da6a908327c86ae»",
-          "reconstruction/contracts/p2-snapshot-sse.json:68 «62080629b06dab7a»",
-          "reconstruction/contracts/p2-snapshot-sse.json:69 «9930c0e1ce1520e5»",
-          "reconstruction/contracts/p3-typhoon-unit.json:118 «22104363ed6bfed6»",
-          "reconstruction/contracts/p3-typhoon-unit.json:352 «28b728c920e887df»",
-          "reconstruction/contracts/p3-typhoon-unit.json:358 «af03e786dee34b37»",
-          "reconstruction/contracts/p3-typhoon-unit.json:440 «3c9b59cd1e3cca75»",
-          "reconstruction/contracts/p3-typhoon-unit.json:441 «8cb143a4d2b5f3bb»",
-          "reconstruction/contracts/p3-typhoon-unit.json:915 «82a1b22dcedf2e70»",
-          "reconstruction/contracts/p3-typhoon-unit.json:1056 «8cd4c37cbd67d7cb»",
-          "reconstruction/contracts/p3-typhoon-unit.json:1192 «e5e003ffd938a922»",
-          "reconstruction/contracts/p3-typhoon-unit.json:1232 «519a4dff25d47ccb»",
-          "docs/specs/reconstruction-p0-contracts.md:3071 «7dd263cfeb1a5165»",
-          "reconstruction/contracts/p3-order-plan.md:457 «40f593671ef0abda»",
-          "reconstruction/contracts/p3-order-plan.md:477 «422794effad56631»",
-          "reconstruction/contracts/p3-disaster-capacity.json:709 «fd294178e1cb86d1»",
-          "docs/specs/reconstruction-p0-contracts.md:3209 «f0f82f05f422b938»",
-          "reconstruction/contracts/p3-order-plan.md:514 «e204d84283a8f0ea»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:428 «edfc0612c1bd0f79»"
+          "reconstruction/contracts/p2-weather-timeseries-unit.json",
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "reconstruction/contracts/p3-typhoon-unit.json",
+          "reconstruction/contracts/p3-typhoon-unit.json:350 «28b728c920e887df»",
+          "reconstruction/contracts/p3-typhoon-unit.json:356 «af03e786dee34b37»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-disaster-capacity.json"
         ]
       },
       {
         "id": "P3-WS-AC09",
         "requirement": "最小実装・最小テスト: (1) 足す仕組みは診断の理由2語と、読み飛ばしの判定・外の階層の範囲のperiodの数え・要約の規則・U-Yの切り詰めだけ。ほかの型・層・helper・設定・保存の欄を足さない。足した仕組みごとに無いと何が壊れるかを1行 (2) 試験はtestMappingのP3-WS-T01〜T05に限る。U-Fの試験はpublicのfixtureに付加や未知の要素を試験の中で差し込んで作り、新しいfixture fileを足さない（manifestの件数を変えない） (3) reconstructionのゲート一式（tsc 3本・vitest・shuffle・checker 3本）を通す (4) 他の契約が引く行（Q-WS-PRECHECKの(3)）: 行の数を変えない書き方を優先する（p2-shared-runtime.types.tsは:303の同じ行の中で直す、persistent-diagnostic-sink.tsは:62より後に足す、weather-timeseries.tsは:235より上の行の数を変えない、typhoon-unit.test.tsは:214より上の行の数を変えない）。weather-timeseries-unit.tsとview-projector.tsは変える所より後を引くanchorが多いので、足す行は変える関数の中にとどめる。それでも動いた行を引くanchorは、統合担当が配送のcommitで行番号と各契約のmeta.sha256を付け直す（本文は書き換えない）",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:82 «77930c433792cec1»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:458 «f35fcf322d69470e»",
-          "reconstruction/src/view-projector/view-projector.ts:932 «76d9e0e79209d6c9»"
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts",
+          "reconstruction/src/domains/typhoon/typhoon.ts",
+          "reconstruction/src/view-projector/view-projector.ts"
         ]
       },
       {
         "id": "P3-WS-AC10",
         "requirement": "外の階層の知らない要素で報を断らない（Q-WS-LEVELS、H51）: Q-WS-LEVELSの階層と範囲の表のとおり、表に無い子要素と空白でない地の文を読まずに残りを今どおり読み、範囲の中の既知のCodeも範囲の外のperiodも今と同じにする（unknownに書き換えない）。範囲のperiodの数をWARN診断weatherTimeseriesScopeUnclearのcountにする（AC02）。Item・Areaの知らない子は:93の絞り込みと:102〜:103の識別の検査から外し（AreaのCodeの欠け・2個以上・数字でないは今どおり識別の拒否）、:110〜:111・:117〜:118・:159・:164〜:165・:172・:188・:197・:208〜:209・:228・:238の`invalid = true`と`continue`をやめて中を読む。知らないものだけの範囲（その階層に読み飛ばしたものがあって:195・:206・:213・:242の必須の子が欠けるItem・Kind・Property・Part）はmissingを立てず、periodを0のままWARN診断に数える。拒否は報全体のperiodが0件のときだけ:270で行い、:270は読み飛ばしたものがある報にも当てる。保存の形は変えない（範囲の印の保存はK14）。無いと: 気象庁が外側に要素を1つ足すだけで、その官署の時系列が全部見えなくなる（H51で置き換える残存リスク(1)）",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:96 «00c89d8b53e62052»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:102 «4fef6a929cca29bc»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:110 «b96be72936006503»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:133 «9dd8842664448ecd»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:164 «a5105e5cdfdd13f2»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:171 «cc1207d1831c1898»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:176 «9fd7a0eb7a195753»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:190 «0cc1617657aa5a52»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:199 «22acf0a2d2368059»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:209 «cd926663b60a6862»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:236 «94c0ac638242c610»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:245 «b50db31581603b26»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:250 «003e7f799d375c2d»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:267 «f613e7b4bcbf10e0»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:284 «1884fdcfaff2104f»",
-          "docs/specs/reconstruction-p0-contracts.md:3199 «f54703b68869368a»",
-          "docs/specs/reconstruction-p0-contracts.md:3192 «5c28b4bfdc60fbd0»"
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       }
     ],

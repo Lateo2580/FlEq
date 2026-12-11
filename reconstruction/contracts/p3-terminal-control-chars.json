@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "95612a629bc06e8aadc2732ad770ac5991de6b3e",
-    "sha256": "f890c6d50b19844413628bc49ae0bac555d08dc3fa817df36c8b987bf498d7f5",
+    "sha256": "34b660a6cf2770415c8f535bea0fca80f20163566b8d020010a56f4a73141232",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-TCC-D-SUBSTITUTE",
@@ -204,52 +202,40 @@
         "id": "P3-TCC-AC01",
         "requirement": "方式（Q-TCC-SITE・P3-TCC-D-SUBSTITUTE・P3-TCC-D-SCOPE・P3-TCC-D-PLACE=A）: (1) color.ts の painter が返す関数の頭の :64 の return (role, text) => { を return (role, raw) => { にし、その下になぜのコメントの行と、const text = raw の CR・U+007F〜U+009F・U+2028・U+2029 を 1 字ずつ D-SUBSTITUTE の字に替えた字列、の行を足す（D-SUBSTITUTE=A なら raw.replace(/[\\r\\u007f-\\u009f\\u2028\\u2029]/g, \" \")。元の :65 から後は text のまま）。替えるのは色の水準によらない（NO_COLOR・端末でない＝水準 0 でも替える。painter は水準 0 でも role が null でも同じ関数を返し、置き換えは色付けより前）。D-SCOPE=B なら字の組を CR・U+2028・U+2029 だけに）。D-SUBSTITUTE=B なら替える字を全角の空白にし、format.ts の WIDE の表の最初の行の頭に [0x000d, 0x000d], [0x007f, 0x009f], [0x2028, 0x2029] を足す（行の数を変えない。なぜのコメントに、対で保つことを書く）。D なら \"\" にし、charWidth でその字を 0 桁と数える【P3-TERMINAL-EXTERNAL-TEXT-001 で字の組の頭に \\n を足した】 (2) U+2028・U+2029 は TS の正規表現の中に生の字で書かず \\u のエスケープで書く（生の字は行の終わりとして読まれる） (3) なぜのコメントは関数の中の独立した行に書く（端末が CR などで前の字を上書きしうること、どの字も幅 1 桁と数えて組んであるので 1 桁の字に替えれば組みは変わらないこと、色の水準によらないこと、台帳 134、P3-TERMINAL-CONTROL-CHARS-001、D-SUBSTITUTE の ID）。output.ts のプロンプトの「TTY でなければ字を変えない」のコメントは色の符号のことで、本契約は output.ts を変えない（AGENTS.md の、既存のコメントは触った関数の中だけ合わせる）。P3-TP-AC10 の原文は AC04 (5) で統合担当が改める (4) 足す仕組みは無い（既にある関数の頭で字を替える 1 行。無いと: 生の CR などが端末へ届き、前の字を上書きする）。export・型・設定・helper を足さない (5) D-SUBSTITUTE が C に決まったときは置き場が欄ごとになるので、統合担当が本契約を改訂してから発注する。起草の写しの案（color.ts の差分、D-SUBSTITUTE=A・D-SCOPE=A の形）がこの形【TAB は P4-USER-WORDS-001 で painter の組に足した（P4-UW-D-TAB=A）】",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:1061 «755abe53d647e5dd»",
-          "reconstruction/src/terminal/format.ts:1070 «131c1afbb095e63e»",
-          "reconstruction/src/terminal/format.ts:291 «b2ffca6de531c382»",
-          "reconstruction/src/terminal/format.ts:67 «cdf2873d00c43c3b»",
-          "reconstruction/src/terminal/format.ts:1080 «bb4f5a69aa41ed79»",
-          "reconstruction/src/terminal/format.ts:1093 «4b146094438ae052»",
-          "reconstruction/src/terminal/format.ts:238 «c6e6f460a0ff2fe9»",
-          "reconstruction/src/terminal/format.ts:597 «47f4114356eb0a39»",
-          "reconstruction/src/terminal/format.ts:62 «8a169a8da4b6dea7»",
-          "reconstruction/src/terminal/color.ts:67 «603d774e89ab9f2a»",
-          "reconstruction/src/terminal/color.ts:77 «8b083af0b199cbbe»",
-          "reconstruction/src/terminal/output.ts:434 «55b032d3bd1df864»",
-          "reconstruction/src/terminal/prompt-current.ts:106 «07e18368c0733e31»",
-          "reconstruction/src/terminal/prompt-current.ts:109 «312851c17edb8673»",
-          "reconstruction/src/decode-material/decode-material.ts:91 «aae9ff3fc2b01cb1»",
-          "reconstruction/src/decode-material/decode-material.ts:110 «690114010dfd32bf»",
-          "reconstruction/src/decode-material/decode-material.ts:255 «afa6fb4e10e0f4c6»",
-          "docs/specs/cli-terminal-output.md:653 «d2ad9f5976facb80»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»"
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/color.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/src/decode-material/decode-material.ts",
+          "docs/specs/cli-terminal-output.md",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-TCC-AC02",
         "requirement": "試験: (1) P3-TCC-T01（regression、台帳 134 の実不具合）: eew.test.ts の末尾に自前の describe「P3-TCC-T01 端末の制御の字」を足し、その中に it を 1 つ置く（vitest の出力に本契約の ID で出る）。37_01_01 の行動の文「強い揺れに警戒してください。」の「に」と「警」の間に半角の空白を入れた報を、色あり 80 桁の terminal() で行にし（基準）、基準に「  強い揺れに 警戒してください。」（ESC を除いた形）があることを確かめる（行の途中なので、折り目と行末で起きる「本物の空白は捨て、替えた空白は残る」の差は出ない）。続けて同じ所に &#13;・U+0085・U+2028・U+2029・U+009B・U+007F を順に入れた報の行が、[入れた字, 行のどれかに替える字がある, 行] で [入れた字, false, 基準] と等しいこと（D-SUBSTITUTE=A。B・C・D に決まったときは基準と期待を改訂する）。試験の字列の U+2028・U+2029 などは \\u のエスケープで書く (2) 歯: 直す前の src の写しで T01 を回して落ちる（起草で &#13; の回に行に CR が残って落ちた）ことを確かめて成果物に書く。製品と試験の戻しは残さない",
         "evidenceRefs": [
-          "reconstruction/test/terminal/eew.test.ts:93 «7497b98318a783be»",
-          "reconstruction/test/terminal/terminal-fixture.ts:60 «5792a52e97228f24»",
-          "reconstruction/vitest.config.ts:6 «ec76e9c392f7555c»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "reconstruction/test/terminal/eew.test.ts",
+          "reconstruction/test/terminal/terminal-fixture.ts",
+          "reconstruction/vitest.config.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-TCC-AC03",
         "requirement": "同値（P3-TCC-D-EQUIVALENCE=A）: 作業開始時の確認（AGENTS.md の git status --porcelain が空）では、統合担当が置いた未追跡の reconstruction/.dr-tmp/ の 1 行だけを許す。置き場は作業木の未追跡の reconstruction/.dr-tmp/tcc/（統合担当が発注の時に起草の写しの capture.mjs を中身を変えずに写す。自分の 3 つ上を repo の根とし、隣の dist-old/・dist-new/ を読み、走るたびに隣へ run-<mode>-<時刻>/ の state・diag を作る）。変更の前に baseOid の src で dist-old を、変更の後に dist-new を tsc --outDir で作り、capture.mjs を引数なし・&#13;・u2028・u2029・u0085 の 5 回回す（どれも rc 0。capture.mjs は、処理されない入力・新の例外・新の出力の替える字・引数なしの不一致・反例の不一致 0 回・layoutDiff のどれかがあると rc 1 で終わる。DISTNEW は付けない）: (a) 引数なし: 本物の経路で corpus の telegramXml の全件を流し、旧と新の整形の字の不一致 0・例外 0・新の出力の替える字 0 (b) 4 つの反例: 旧と新が 1 回以上違い、新の出力の替える字 0、layoutDiff 0（旧の出力の替える字を D-SUBSTITUTE の字にした字列と新の出力が全件一致。D-SUBSTITUTE=A のとき）。起草の写しの件数（Q-TCC-PATH）: 297 件・batch 252・整形 1,512 回・673,962 字、反例の不一致 1,128・1,128・1,128・1,152 回。件数が違えば理由を書く。あわせて reconstruction/test/ の全試験が、既存の期待を変えずに緑で通る",
         "evidenceRefs": [
-          "reconstruction/src/terminal/material.ts:382 «a02ebdf86710ff20»",
-          "reconstruction/cli/replay.mjs:116 «cfcfba7abe4c7b38»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/cli/replay.mjs",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-TCC-AC04",
         "requirement": "配送の後（統合担当）: (1) color.ts は +2 行で、ほかの契約が引く «»（:62 まで）はずれず、付け直しは 0 個。D-SUBSTITUTE=B なら format.ts の行の数は変わらない (2) eew.test.ts の :93・:96 を引く «» はずれない (3) check-contract・check-sequences が PASS（WARN は baseOid=unassigned の契約だけ）。sequences.json・manifest.json は変えない (4) 台帳 134（repo 外）の局所修正の状態を「解消（P3-TERMINAL-CONTROL-CHARS-001）」に。outOfScope の 2 つ目（文でない欄の LF）を台帳の新しい項か 134 の追記に書く (5) 原文の改訂: p3-terminal-prompt.json の P3-TP-AC10 の requirement の末尾に「【P3-TERMINAL-CONTROL-CHARS-001 で改めた（配送の commit で当てた）】「NO_COLOR と端末でないときは字を変えない」は色の符号を足さないことで、電文の制御の字（CR・U+007F〜U+009F・U+2028・U+2029）は色の水準によらず半角の空白に替える（D-SUBSTITUTE の字）」を足し、その契約の meta.sha256 を取り直す",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:1064 «6d84249b53649bba»",
-          "reconstruction/tools/corpus/check-manifest.mjs:15 «8a0389790318ccfc»"
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/tools/corpus/check-manifest.mjs"
         ]
       }
     ],

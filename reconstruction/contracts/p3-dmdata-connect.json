@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "87fc5ed341ed3e7a735e0382533a56610f33636a",
-    "sha256": "33f96a0d90c7ae2917fefccda80884c8e94d384b96b7dd7365a27a49d55ef2b4",
+    "sha256": "8beaddd8e83f27896bed74c21b3e38bb10731470942f7298e1701ce1d4acd569",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "D-P3-3",
@@ -319,106 +317,86 @@
         "id": "P3-C2-AC01",
         "requirement": "live起動入口（P3-C2-ENTRY）: startP2Host({ dmdata, ... })は、表示server・composition rootの起動より前にDmdataSubscriptionを検査する（classificationsは1件以上・重複なし・DmdataClassificationの5区分のどれか。apiKeyは空でない）。appNameはcomposition rootのAppConfig.appNameへそのまま渡し、既存validateAppConfig（legacyAppName=\"fleq\"）で空と\"fleq\"を拒否する（検査を複製しない）。{ wsUrl }のときは従来どおりappName=\"fleq-p2\"。新しいreconstruction/src/host/dmdata-rest.tsに、dmdata REST v2（https://api.dmdata.jp/v2）のsocket一覧（GET /socket?status=<status>。呼び手はopenとwaitingを別々に取る）・socket start（POST /socket）・socket close（DELETE /socket/{id}）の3関数だけを置く。GET /socket?status=openを、時計が確かめられない間だけP3-CLOCK-CHECK-001の確かめに使う（起動の30秒に最大1回、以後10分に最大1回。応答のDateだけを読み、一覧の結果に応答のDateヘッダ〔無ければnull〕を添える）。一覧の応答に続き（nextToken等の次ページ）があれば、数え漏れを避けるためその一覧を失敗として扱う。DELETEの成功はHTTP 2xx（204の本文なしを含み、本文があればstatus=ok）またはHTTP 404。HTTP 401・403は他の失敗と区別して呼び手へ返す（P3-C2-RETRY）。認証はBasic（apiKey＋\":\"のbase64、旧築rest-client.ts:27）。socket startのbodyはclassifications・test=\"no\"・appName・formatMode=\"raw\"（旧築:528〜:532）。応答は境界で検査し、一覧はid（有限の整数）・appName（string|null）・status・classificationsだけへ射影して返し、ticket・ipAddressを持ち出さない。socket startの結果は成功・失敗・結果不明・容量の不足（409、P3-DMDATA-CONNECT-003 の P3-DC3-AC05）の4つで返す（結果不明はRES-05の条件）。socket startはwebsocket.id（有限の整数）・websocket.url（wss:の文字列）・websocket.protocol（string配列）を必須とし、WSはnew WebSocket(url, protocol, { handshakeTimeout })で開く（旧築ws-client.ts:373のsubprotocol）。新しい依存は足さない（node:httpsとws）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:59 «eba31a5256e845b8»",
-          "reconstruction/contracts/p3-order-plan.md:66 «64cfc2aa4b39c8ad»",
-          "src/dmdata/rest-client.ts:27 «b3519b4ce4f56cd6»",
-          "src/dmdata/rest-client.ts:532 «0eae4443947c405a»",
-          "src/dmdata/ws-client.ts:373 «1d745ecbf0969ffd»",
-          "docs/specs/reconstruction-p0-contracts.md:371 «cbb3821a792e26e6»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/dmdata/rest-client.ts",
+          "src/dmdata/ws-client.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C2-AC02",
         "requirement": "起動前の接続条件（spec§10.1）: 接続の各試行は次の順で行い、どこかで失敗したらWSを開かない。(1) socket一覧をstatus=openとstatus=waitingで別々に取る。どちらかが失敗なら試行を失敗にする（WARN dmdataSocketListFailed。所有・容量を判断できないので開始しない）。(2) 自分の前のsocket idがあり、(1)の一覧に残っていればDELETEする。成功（RES-02）で自分のidを忘れ、失敗なら試行を失敗にする（WARN dmdataSocketCloseFailed）。一覧に無ければDELETEせずにidを忘れる。(3) P3-DMDATA-CONNECT-003 の P3-DC3-AC02 の上限と数え（appNameを問わず(1)のopenの件数から(2)で消した自分のidを除いて数え、waitingは数えない）で、+1が上限を超えるなら試行を失敗にする（WARN dmdataConnectionCapacityExceeded）。(4) socket startし、返ったwebsocket.idを自分のsocketとして覚える。失敗なら試行を失敗にする（WARN dmdataSocketStartFailed）。結果不明ならWARN dmdataSocketStartUncertainを1行入れて試行を失敗にする（P3-DC2-D-BACKOFF の待ちの後の試行へ。idを受け取っていないsocketは採用もDELETEもしない、P3-C2-START-UNCERTAIN）。同じappNameの残留socketも含め、自分のid以外は数えるだけでDELETEしない（P3-C2-OWNERSHIP）。どの段でもRESTが401・403を返したらERROR dmdataAuthRejectedを1行入れて再試行を止める。{ dmdata }の初回の試行でstartP2Hostをrejectするのは、続けても直らない2つだけ（DmdataSubscription・appNameの不正はRESTの前に検出、RESTの401・403）。それ以外の初回の失敗（一覧の失敗・容量超過・startの失敗・結果不明・handshake失敗・WSのclose）はrejectせずにstartP2Hostを返し、connectionLost（acceptedThroughSequence=-1）を流してreconnectingを表示し、P3-DC2-D-BACKOFF の待ちで試行を続ける。{ wsUrl }は既存どおり初回接続の失敗でreject（P2-A10-AC12、AC10）。rejectするときは開いた資源と自分のsocketを閉じてから返す（既存のstop経路）。再接続の試行の失敗は、(1)〜(4)の失敗でも、WSの切断・handshake失敗でも、P3-DC2-D-BACKOFF の待ちの後に次の試行（RES-06）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2111 «3e1054b7e559720a»",
-          "docs/specs/reconstruction-p0-contracts.md:2113 «ea15bfae89f8c0f6»",
-          "docs/specs/reconstruction-p0-contracts.md:2115 «29e0fc94d0ee226f»",
-          "docs/specs/reconstruction-p0-contracts.md:2116 «9140257ae06ad486»",
-          "docs/specs/reconstruction-p0-contracts.md:2118 «75691bd1958ca8f7»",
-          "docs/specs/reconstruction-p0-contracts.md:2119 «7f4c7b621f03f534»",
-          "docs/specs/reconstruction-p0-contracts.md:2121 «c2721a371b9c863d»",
-          "src/dmdata/rest-client.ts:628 «5fa86eb1cc5d26f8»",
-          "src/types.ts:566 «58c1f21d72168466»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/dmdata/rest-client.ts",
+          "src/types.ts"
         ]
       },
       {
         "id": "P3-C2-AC03",
         "requirement": "接続1本と自分のsocketの寿命（R57）: 開いているか接続中のWSは常に1本以下、自分のdmdata socketは常に1つ以下（RES-01・RES-02）。接続試行は同時に1つで、試行の各await（REST・WS open）の後でstop()の開始を確かめ、stop()中ならWSを開かない。stop()は入口でclock()を1回取り、再接続timerを止めてWSを切った後、そのclockでshutdownRuntimeを始める。並行に、進行中の試行の決着を待ってから自分のsocketを1回DELETEする（idを受け取っていないsocketには触れない）。片付けのRESTは停止要求+30秒（spec:889の全体上限）で打ち切り、失敗・打切りはWARN dmdataSocketCloseFailed（sinkが使えないとき〔sinkUnavailable、host.ts の 507 行〕は秘密値なしの固定文1行をstderr）にする。stop()は両方の決着を待つ。片付けをshutdownRuntimeの前に直列に置かない（RES-07）。過負荷の自接続停止・通常切断・errorフレーム・生存期限切れはどれも同じclose経路でconnectionLostを1回流し、次の試行の(2)で前の自分のsocketを片付ける。旧築の接続とqueueを操作しない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:245 «0f7a4bde9f8dd8eb»",
-          "docs/specs/reconstruction-p0-contracts.md:2114 «487c96dbe3d33331»",
-          "docs/specs/reconstruction-p0-contracts.md:1077 «6258f9a620e93505»",
-          "docs/specs/reconstruction-p0-contracts.md:882 «bfff8478f1442e2a»",
-          "docs/specs/reconstruction-p0-contracts.md:889 «b5001a1d03d84568»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C2-AC04",
         "requirement": "生存監視とhandshake期限（台帳58、P3-C2-LIVENESS）: hostは現在のWSのopenと全frameの受信で最後の受信単調時刻（config.clockのmonotonicMs）を更新し、既存の1秒tickでその差が90秒以上なら、WARN connectionLivenessExpired（durationMs・countなし。経過は90秒以上と決まっており、値を入れるとsinkの反復集約が効かない）を診断へ入れて自分のWSをterminateする。closeは既存経路でconnectionLost→5秒後の再接続になる。handshakeはwsのhandshakeTimeout 15秒。WSごとのtimerや新しい状態機械を足さない。ローカルWS（{ wsUrl }）にも同じ規則を適用し、接続先で分岐しない。pingへのpong返送は既存のまま",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:246 «5efa7a3bfb581ac7»",
-          "src/dmdata/ws-client.ts:54 «9785d1df1d99ece5»",
-          "src/dmdata/ws-client.ts:589 «285f6de334789d8c»",
-          "docs/specs/reconstruction-p0-contracts.md:372 «88b96373c39dc725»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/dmdata/ws-client.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C2-AC05",
         "requirement": "start frameの記録（台帳58、P3-C2-START-RECORD）: 制御frameの既存の小frame経路（host.tsのpeek、16 KiB以下）で、type=startかつsocketIdが有限の整数かつclassificationsがstring配列のものを形の正しいstartとし、INFO dmdataSocketStarted（component=host、count=socketId）を1行入れる。{ dmdata }のときは、要求した購読区分のうちstartのclassificationsに無いものが1つ以上あればWARN dmdataSubscriptionNarrowed（countなし）を入れる。形の正しくないstartは既存の未知制御frameと同じenvelopeInvalidの診断で捨て、接続回復にしない。errorフレームはWARN dmdataErrorFrame（countなし）を入れてから既存どおりterminateする（code 4409 のerrorフレームはdmdataErrorFrameを書かずWARN dmdataConnectionCapacityExceededを入れる例外がある、P3-DMDATA-CONNECT-003 の P3-DC3-AC06。errorフレームのclose flagを見て切り分けるかは実接続の観測後に決める、Q-C2-DMDATA-BEHAVIOR）。足す診断reasonはdmdataSocketStarted・dmdataSubscriptionNarrowed・dmdataSocketListFailed・dmdataConnectionCapacityExceeded・dmdataSocketStartFailed・dmdataSocketStartUncertain・dmdataSocketCloseFailed・dmdataAuthRejected・dmdataErrorFrame・connectionLivenessExpiredの10個だけで、p2-shared-runtime.types.tsのInfrastructureDiagnosticReasonとpersistent-diagnostic-sink.tsの実行時reason一覧（diagnosticReasons）の両方へ足す。WARN・ERRORの診断にはcountもdurationMsも入れない（sinkはcountを反復件数に使い、値の違う行を別の失敗として数える）。実接続検証の証拠用に、制御frame（start・ping・error）の受信をconfig.observeへ{ kind: \"controlFrame\" }で出す（P3-C2-START-RECORD。p2-eew-e01.types.tsのP2HostObservationへこの1種類だけを足す。本番のobserveはnull）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:132 «4c136796d2617b7a»",
-          "docs/specs/reconstruction-p0-contracts.md:1211 «1db51524eccef065»",
-          "src/dmdata/ws-client.ts:497 «cd72bfb65e1091e8»",
-          "src/dmdata/ws-client.ts:466 «6e0f0e05d6e29416»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/dmdata/ws-client.ts"
         ]
       },
       {
         "id": "P3-C2-AC06",
         "requirement": "接続回復（台帳59、P3-C2-RECOVERY）: composition rootにrecordConnected(): voidを1つ足し、lostThroughSequenceをnullにするだけにする（disconnectedAt・lastInputAt・確認状態・RuntimeInputは変えない）。hostは現在のWSで形の正しいstartを受理したときだけ呼ぶ。openだけではconnectedに戻さない。既存の「lostThroughSequenceより後のparser完了で戻す」経路は残す。表示は次のtickのprojectionで反映し（DLV-01）、heartbeatの送出は要求しない（heartbeatのdataは接続状態を運ばない）。composition-root.tsの変更はこのメソッドの追加だけに限る",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:247 «925b97ef216a44b0»",
-          "reconstruction/contracts/p3-order-plan.md:130 «79fece62ff5144e8»",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:35 «b8788ab0cbced8cf»",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:215 «a724926c08e31d1e»",
-          "docs/specs/reconstruction-p0-contracts.md:1183 «6ed64babfc8a45df»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p2-snapshot-sse.types.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C2-AC07",
         "requirement": "共通受入口とT0（R63）: { dmdata }でもframe受信後はhost.tsの既存onFrame（T0取得→制御frameのpeek→recordInput→ingestXmlData→mailbox.enqueue）をそのまま通す。T0の取得より前に処理を足さず、生存監視の受信時刻はT0の後のclock()の値を使う。旧築ws-client.tsのhandleMessage（全frameのJSON parse）・isWsDataMessage・normalizeTelegramMessage（:536）とmetaの付け替えを持ち込まない。接続層でXMLのdecode・展開・正規化をしない。dmdata用の入力処理の分岐を作らない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1110 «c295f3e129f02f59»",
-          "docs/specs/reconstruction-p0-contracts.md:1072 «903f0b45eb75b9e6»",
-          "src/dmdata/ws-client.ts:536 «500111ba45bfa838»",
-          "reconstruction/contracts/p2-eew-e01.json:84 «cd92e639e6d933d1»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/dmdata/ws-client.ts",
+          "reconstruction/contracts/p2-eew-e01.json"
         ]
       },
       {
         "id": "P3-C2-AC08",
         "requirement": "秘密値: apiKey・Authorization header・ticket・ticket付きWS URL・ipAddressを、診断・snapshot・例外文（startP2Hostのrejectを含む）・観測・検証scriptの出力ファイルと標準出力へ出さない。REST・WSの失敗は固定文言（操作名とHTTP status程度）の例外か試行失敗の診断にし、応答本文や例外objectを丸ごと文字列化しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1226 «086e8c5d7c0f990f»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C2-AC09",
         "requirement": "実dmdata接続の検証（D-P3-3）: 実装者・契約適合レビュー子・品質レビュー子・独立レビューは、実dmdataへ接続しない・APIキーを読まない・検証scriptを実行しない。host試験はdmdata-rest.tsをvi.mockで差し替え、dmdata-rest.ts自身の境界試験（T08）はnode:httpsのrequestを差し替える。どの試験も127.0.0.1以外へ通信しない。実接続は、作者がQ-C2-LIVE-PRECONDITIONSの全項目を確認して実施時刻を決めた後に、次の分担で行う。APIキーは会話・agentの実行shell・ファイルのどこにも入れないので、キーを使う(2)だけを作者がagentの外の自分の端末で行い、統合担当は(1)(3)(4)を行う。(1) 統合担当がreconstructionのtscを通し、設定JSONを用意する。設定JSONはappName・classifications・stateDirectory・diagnosticDirectory・displayPort・outputPathだけを持ち、キーの欄を置かない。(2) 作者が自分の端末で環境変数DMDATA_API_KEYを設定し、node reconstruction/test/host/dmdata-live-check.mjs <設定JSON>を実行してSIGINTで止める。scriptはDMDATA_API_KEYが無ければ通信を一切せずに非0で終了する。scriptは製品の入力処理を持たず、次の秘密値なしの証拠だけを取ってoutputPathのファイルへ書く。(a) 製品dmdata-rest.tsの射影済み一覧（openとwaiting）を起動前・起動後・停止後に取る。(b) startP2Host({ dmdata, observe })のobserveで受けたcontrolFrame（frameType・monotonicMs・errorClose）とT0 markerの時刻だけを記録する（pingIdや本文は書かない）。(c) 起動中は10秒ごとに自分の表示serverの/snapshot（127.0.0.1）を取り、connection（state・disconnectedAt・lastInputAt）とsequenceだけを時刻付きで記録する（電文の中身は書かない）。(d) 終了状態と停止に要した時間。(3) 統合担当がoutputPathのファイルと診断ファイルを読んで判定する。判定項目と証拠: ①起動前の一覧（a）で+1が4以内 ②dmdataSocketStartedの診断が1行で、そのsocketIdが起動後の一覧（a）にopenであり、idを持つ自分のsocketが常に1つ以下・openとwaitingの合計が4以内（RES-02・RES-03）。idを受け取っていない同じappNameのsocket（結果不明のPOSTの残り）が一覧にあれば、Failにせず観測として別に記録する ③旧築のsocketのidが（a）の3回で同じで、作者がPiの旧築ログで検証時間内の切断が無いことを確かめる ④pingのcontrolFrame（b）が届き、その間隔（観測した最大値）を記録し、その間の/snapshot（c）が3分以上connectedのまま ⑤検証時間内にT0（b）があれば、その後の/snapshot（c）でlastInputAtが進みsequenceが増える（dataが来なければ未確認） ⑥任意: 回線を90秒超断って戻すと、診断のconnectionLivenessExpired→（a）に相当する再接続→startのcontrolFrame（b）→/snapshot（c）でdataを待たずconnected、自分のsocketは常に1つ（実施しなければ未確認） ⑦停止後の一覧（a）で自分のsocketがopenでもwaitingでもない ⑧error frameを受けたら（b）のerrorCloseを記録する（来なければ未確認） ⑨REST 429のRetry-Afterは取得手段を足さず未確認とする。証拠を取れなかった項目は未確認と記録し、関係する暫定値（RES-03・RES-04・RES-05・RES-06・DLV-02）は暫定のまま残す。(4) 各項目をPass／Fail／未確認でreconstruction/test/host/evidence/dmdata-live-<YYYYMMDD>.jsonへ記録する（outputPathの証拠・appName・診断の該当行。秘密値なし）。未実施・Fail・②③④⑦の未確認ではC2を完了にせず、最初の契約群（C0〜C4）も完了にしない。C2の実装と配送（AC01〜AC08・AC10）はこの検証を待たない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:200 «699b89be96834a9e»",
-          "reconstruction/contracts/p3-order-plan.md:322 «f256c8f5165830a0»",
-          "reconstruction/contracts/p3-order-plan.md:46 «e1c1cf45098ef3d0»",
-          "reconstruction/contracts/p3-order-plan.md:98 «d7539b44a689cd20»",
-          "docs/specs/reconstruction-p0-contracts.md:2146 «99e317cc8ef330f2»",
-          "docs/specs/reconstruction-p0-contracts.md:2117 «73979ca9f3217085»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C2-AC10",
         "requirement": "既存の保証を崩さない: P2-A10-T06（host.test.ts）とreconstruction/test/eew-e01/**の既存試験は{ wsUrl }のまま期待値を変えずに緑。既存試験の期待値を変える必要が出たら、変更前に理由を報告する。受信1回の処理に足すのは生存監視の受信時刻の代入1つだけで、全件走査・直列化を足さない",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-eew-e01.json:523 «ca53c15d5f0b22e3»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/contracts/p2-eew-e01.json",
+          "AGENTS.md"
         ]
       }
     ],

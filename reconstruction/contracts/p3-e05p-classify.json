@@ -1,10 +1,8 @@
 {
   "meta": {
     "draftedFromOid": "7d458fbfc4c126e18cd1881cf4a5cc1832b1a78a",
-    "sha256": "f7a333c984b70a67d637858096caf20b2404cee74b92bef44f8511fb9df2b4e8",
+    "sha256": "98a1400ac78e93aba0450d4098661f4de9f93cfc24ae4f91e4d928fa7c19e149",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -277,8 +275,8 @@
         "id": "P3-E05C-AC02",
         "requirement": "強制GC（probe-preload.mjs）: env FLEQ_MEM_GC（JSON: thresholdBytes・rearmBelowBytes・maxForced・baselineEveryMs）があるときだけGCをかける。processは--expose-gcで起動する（窓がstartHostのnodeArgsに足す。owner threadのgcの有無はAC01のgcAvailableとT02で確かめる）。決めるのはpublisherだけで、BroadcastChannel（node:worker_threads、unref）でowner 4本〔P3-SEISMIC-PLACE-001 で 4 本〕へ{id, reason, requestedAtMs}を送り、自分も同じ手順を踏む。各threadは1回の要求で3点を残す: 前の行（memoryUsage）→gc()（通常のmajor）→中の行→gc({type: 'major', execution: 'sync', flavor: 'last-resort'})→後の行を、1つのforcedGcの行（id・reason・requestedAtMs・startMs・各GCの所要・before・afterRegular・afterLastResort）にする（処理中のthreadは処理の後に受けるので、受けた遅れはrequestedAtMsとの差でそのまま残る）。2段にするのは、通常のgc()がheapを回収してもV8が解放したpageをOSへ返さないことが多く、RSSがほぼ残るから（P3-E05C-GC-PROBE）。RSSの戻り（AC03のr）はlast-resortの後で見て、通常のGCの後のRSSは報告だけにする。last-resortが効かない版（flavorを受けない、またはafterLastResortのheapTotal・rssがafterRegularより下がらない）はAC07(d)で見つける。そのときは分類の窓をblockedにして作者に戻す（rの意味が変わるため）。(1) 閾値: publisherの200msの行でrssがthresholdBytes以上で、armなら（初期はarm）reasonをthresholdとして送りdisarmする。閾値のGCは区切りのGCを2回受けた後（測定の開始の前の区切り、(3)）からだけ撃ち、それまではrssが閾値を越えても閾値のGCもcappedの行も出さず、armも外さない（rearmでarmに戻す更新は続ける。作者裁定Q-E05C-GC-ARM＝A、2026-10-12。充填の間に撃つと測定の前に床が下がり、測定の中の山が閾値に届かない）。rssがrearmBelowBytes（閾値−50MiB）未満に下がったらarmに戻す。1 runの閾値のGCはmaxForced回までで、超えた山はcappedの行だけ残す (2) 基準: baselineEveryMsごとに、rss＜rearmBelowBytesで直前の強制GC（閾値・基準・区切りのどれか。自然のGCは含めない）から10秒以上たっていればreasonをbaselineとして送る（満たさなければ次の200msの行で判定し直す） (3) 区切り: publisherはSIGUSR2を受けたらreasonをphaseとして送る。窓は充填の前と、静まりの後・E02のclientの起動の前に1回ずつ送る。FLEQ_MEM_GCの無いhostにはSIGUSR2を送らない（handlerが無いと既定の動作でprocessが終わる）。値は作者裁定（P3-E05C-THRESHOLD・P3-E05C-GC-CAP、どちらもA: 閾値380MiB・rearm 330MiB・20回・基準60秒）で、windows.mjsの定数1か所に置き、結果に写す。GCが山の形を変える影響（条文として固定する）: 閾値のGCは山の平らな部分（材料では処理の終わりから約8〜9秒）をその場で切るので、GCのrunのE05の最大・山の長さとE02の分位点はE05-Pと比べない（報告だけ）。gc()は呼んだthreadを止める（publisherの停止は/healthzの遅れに入る）。last-resortは通常の運転では起きない強いGC（weakの参照やcacheも捨てうる）で、そのrunの後の山の形・処理の時間も変えうる。基準のGCは山の前のgarbageを減らして山を低くしうるので、自然の山の形は観測だけのrun（FLEQ_MEM_GCなし）で見る。無いと: GCの後にheapUsedが戻るか（GC待ちか生きた値か）と、RSSが戻るか（V8が返すかallocatorが持ち続けるか）を分けられない（Q-WL2-E05Pの『--expose-gc後のRSS』）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-weather-light-step2.json:488 «b084586081363297»",
-          "reconstruction/contracts/p3-e01-reaccept.json:690 «96f7235b05605455»",
+          "reconstruction/contracts/p3-weather-light-step2.json:486 «b084586081363297»",
+          "reconstruction/contracts/p3-e01-reaccept.json:672 «96f7235b05605455»",
           "reconstruction/test/eew-e01/probe-preload.mjs:12 «68693d5e655b26c2»",
           "reconstruction/test/eew-e01/windows.mjs:215 «11b30e55260a51ea»",
           "reconstruction/test/eew-e01/run.mjs:204 «4c433595b5674dc8»",
@@ -289,8 +287,8 @@
         "id": "P3-E05C-AC03",
         "requirement": "判定表（窓を走らせる前に固定し、結果を見てから境界を変えない。C4のAC06の『条件が決まっていない分類を凍結manifestに入れると、結果を見てから条件を決めることになる』）。aux-measures.mjsに純粋な集計関数を1つ足し（preloadの行と定数を受け、山の行・runの分類・区切りのGCの値を返す）、窓がそれを呼ぶ。(1) 定義: RSSはpublisherの行のrss（process全体の値で、threadの値を足し合わせない）。山＝rssが閾値T以上の連続区間（始まり＝最初にT以上の行、終わり＝T−50MiB未満の最初の行）。分類するのは始まりが測定の窓（E02のclientのstartからendまで、hostの時計）の中にある山だけ（E05の判定区間と同じ。充填の間の山は分類しないが、閾値のGCの回数は測定の前と中を分けて出す、実装の後の契約適合レビューで追記 2026-10-11。Q-E05C-GC-ARM＝Aの後は、測定の前の閾値のGCは区切りの2回目からclientの起動までの間だけで、ふつうは0）、R_p＝区間の最大のrss、その時刻t_p。床＝山の始まりの前30秒のpublisherの行でrssが最小の行（時刻t_f、R_f）。時刻tの成分は4 threadそれぞれのt以前の最新の行から: U＝Σ heapUsed、V＝Σ(heapTotal−heapUsed)、X＝Σ external（arrayBuffersは内数で別に出す）、O＝rss−U−V−X。E＝R_p−R_f、ΔU・ΔV・ΔX・ΔOはt_pとt_fの差（足すとE）。GCのrunの山は、始まりの後の最初の閾値のGC（4 threadのforcedGcの行）について、g＝Σ(前のheapUsed−通常のGCの後のheapUsed)÷max(Σ前のheapUsed−U(t_f), 1MiB)（生きた値かどうかは通常のGCで見る。last-resortはcacheなども捨てうるので使わない）、r＝(publisherの前のrss−4 thread目のlast-resortの終わりから2,000ms以内の最小のrss)÷(publisherの前のrss−R_f)（通常のgc()はpageをOSへ返さないことが多いので、RSSの戻りはlast-resortの後で見る、AC02）。通常のGCの後のrssで同じ式にしたr_regと、5,000ms後のrssは報告だけ（r_regが小さくrが大きいのは、V8が持っていたpageが返った形） (2) 山の判定（上から最初に当たる行）: J0 未確認＝t_pで最新の行が1,000msより古いthreadがある（処理中で値が古い）、またはGCのrunで閾値のGCが無い（cappedかgcが無い）か4 thread分の行が揃わないかrの分母（publisherの前のrss−R_f）が1MiB未満（発注前点検で明記、Q-E05C-PRECHECK）／J1 GC待ち＝ΔU≥0.5E、かつGCのrunではg≥0.6かつr≥0.6／J2 heapの予約＝ΔV≥0.5E、かつGCのrunではr≥0.6／J3 allocator・native＝ΔX＋ΔO≥0.5E、またはGCのrunでg≥0.6かつr≤0.3（heapは戻ったのに、last-resortの後もRSSが残る）／J4 生きた値＝ΔU≥0.5E、かつGCのrunでg≤0.3（通常のGCの後もheapUsedが残る）／J5 混合＝どれにも当たらない（内訳の比を報告）。観測だけのrunにはgとrが無いので、J1とJ4は『heap使用が主（J1/J4）』の1つに読み、GCのrunで分ける。山の行には判定の境界までの距離（値−境界）を並べる: ΔU÷E−0.5・ΔV÷E−0.5・(ΔX＋ΔO)÷E−0.5、GCのrunではさらにg−0.6・g−0.3・r−0.6・r−0.3、どのrunでもt_pで最も古いthreadの行の古さ（ms）−1,000（残存リスク(8)） (3) runと窓の分類: runごとにJ0〜J5の山の数を並べ、観測だけのrunでは400MiBを越えた山の判定の内訳も必ず並べる。runの分類はJ0を除いた山で決める（山の数が同じ判定は番号の小さい方を先に並べる）: 最多の判定J_xが2/3以上で2番目の判定J_yが1/4未満ならJ_x、J_yが1/4以上なら（J_xの割合によらず）『混合（主J_x＋従J_y）』として両方の次の手を出す、どちらでもなければ（3つ以上に散る）混合（内訳の比）。J0が山の1/3を超えたか、山が1つも無いrunは未確認。材料では残り（RSS−Σheap）が主の形の山が、新のrun1で12中4、run2・run3で11中2あり（P3-E05C-MATERIAL(4)）、2/3だけで読むとこの形が消える。窓の分類＝GCの全runの分類が同じ（主＋従の組も同じ）で、観測だけの全runの最大のrssの山の主な成分（ΔU・ΔV・ΔX＋ΔOの最大）がそれ（混合（主＋従）なら主のJ_x）と合う（J1・J4↔ΔU、J2↔ΔV、J3↔ΔX＋ΔO）ならその分類、そうでなければ混合（作者へ）。窓が未確認（GCのrunのどれかが未確認、観測だけのrunの最大のrssの山がJ0、または行が揃わない）なら分類を出さない。原因（処理中のthreadが多い・行の欠け・gcが無い）を作者へ報告し、作者裁定で本契約を改訂して、新しいmanifestIdで観測の間隔・閾値のGCの時点を見直して測り直す（同じmanifestIdで未確認の窓を選び直さない。--windowsで再実行できるのはBlockedだけ） (4) ふだんのΣheapの差（C4より約+55MiB）の確かめ: GCのrunで、区切りのGC（充填の前L_pre、静まりの後L_post）と基準のGCの後のheapUsed（通常のGCの後）を、threadごとに時刻つきで出す。G_late＝測定の開始から300秒以後の、基準のGCの後の値の中央値。C4の比べる値は2つで、どちらもC4のE05-Pの測定の窓のtickの値（P3-E05C-MATERIAL(7)(8)、repoの外の材料から）: 開始の最小（urgent 8.9・weatherCurrent 14.5・deferred 9.6・publisher 21.8MiB）と、平ら（300秒以後の100秒ごとの最小の中央値: urgent 9.5・weatherCurrent 16.9・deferred 10.0・publisher 22.5MiB）。C4の値は自然のGCの後の最小で生きた値の上界なので、差は生きた差の下界。threadごとにS＝L_post−L_pre、D_start＝L_post−C4の開始の最小、D_late＝G_late−C4の平ら、Grow＝G_late−L_postを出す。判定（①〜③はどれか1つ、④は並べて出す）: ①GCの時機の差＝D_start＜20MiBかつD_late＜20MiB／②充填の状態の差＝D_start≥20MiBかつS≥D_start−10MiB（そのthreadのunitの状態の持ち方。U-Wの充填はharnessで変えていないので、weatherCurrentなら製品の側。urgentならK6のgateなどharnessと製品の両方が候補）／③固定の差＝D_start≥20MiBかつS＜D_start−10MiB（製品の側の常駐）。D_start＜20MiBでD_late≥20MiBなら①〜③のどれにも当てず、④で読む／④測定中に増える生きた値＝Grow≥10MiB（P負荷の入力で増えて残る値。材料のweatherCurrentの41.7→約59MiBの型）。①〜④のどれにも当たらないthread（例 D_start＜20MiB・D_late≥20MiB・Grow＜10MiB）は、S・D_start・D_late・Growの数値を並べて混合として作者へ回す。報告では、+55MiBを平らの差（Σ D_late）として、測定の開始の時点の差（Σ D_start、材料では約+40MiB）と書き分ける (5) 次の手の候補（判定から決め、どれを起こすかは作者裁定）: J1 GC待ち→①製品: weatherCurrentの大型処理（VPWS50）の確保を減らす（B04の『treeは処理後解放』の範囲で量を削る、WL2の後続）②製品の設定: ownerのWorkerのresourceLimits（世代の上限）で回収を早める案（host.ts、Piでは別に確かめる）③判定の定義: E05の上限を瞬間のRSSで測るかを作者に諮る（spec E05の改訂、作者裁定）／J2 heapの予約→②と③／J3 allocator・native→native・externalの内訳の窓（Mac mini〔macOSのmalloc〕とPi〔glibc〕で同じ窓）と、Buffer・externalを持つ製品の経路の契約／J4 生きた値→heap snapshotの窓で保持元を特定し、保持を減らす製品の契約／混合（主J_x＋従J_y）→J_xとJ_yの両方の候補／J5→内訳の比を作者に見せて裁定。(4)の②③④で生きた差なら、保持元の特定（heap snapshot。④は測定中の入力で増える保持として）を後続の候補に足す (6) 境界の数（0.5・0.6・0.3、1,000ms・2,000ms、20MiB・10MiB、2/3・1/4・1/3、300秒）は材料の山の大きさ（E 120〜180MiB、山のΔU +90〜+110MiB、残り+10〜+125MiB）から置いた起草の値で、作者が2026-10-11に承認した（Q-E05C-AUTHOR、残存リスク(8)）。無いと: 結果の後に分類の線を引くことになり、同じ結果から別の結論を選べる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-e01-reaccept.json:690 «96f7235b05605455»",
-          "reconstruction/contracts/p3-weather-light-step2.json:488 «b084586081363297»",
+          "reconstruction/contracts/p3-e01-reaccept.json:672 «96f7235b05605455»",
+          "reconstruction/contracts/p3-weather-light-step2.json:486 «b084586081363297»",
           "docs/specs/reconstruction-p0-contracts.md:2056 «5468bd61c697fdf7»",
           "reconstruction/test/eew-e01/evidence/windows/p3-mh-e05p-20261011/results/aux-e05-P-run1.json:12 «97a419f3024cba6a»",
           "reconstruction/test/eew-e01/evidence/windows/p3-mh-e05p-20261011/results/aux-e05-P-run2.json:12 «4fb37a029d3ce1ec»",
@@ -320,14 +318,14 @@
           "reconstruction/test/eew-e01/windows.mjs:180 «f1dbf7b7b5fb4419»",
           "reconstruction/test/eew-e01/run.mjs:1742 «adc008712a5092a6»",
           "reconstruction/test/eew-e01/run.mjs:1747 «a28b5d1ded306093»",
-          "reconstruction/contracts/p3-measure-harness.json:15 «cb4b004ea8b79611»"
+          "reconstruction/contracts/p3-measure-harness.json:13 «cb4b004ea8b79611»"
         ]
       },
       {
         "id": "P3-E05C-AC05",
         "requirement": "凍結と窓の構成（統合担当）: (1) 新しいmanifestId（例 p3-e05c-<日付>）で凍結する。作り方はP3-MH-AC06の型で、E05-Pの凍結manifest（evidence/p3-harness/manifest-e05p.json、p3-mh-e05p-20261011）を写し、変えるのはmanifestId、contractSha256（本契約の鍵を足し、全部の鍵の値を凍結の時点の各契約のmeta.sha256で取り直す。manifest-e05p.jsonのP3-MEASURE-HARNESS-001は33bc272e…で、今の契約は42b26fe1…〔dd94baf6のE14の直しで変わった〕。写したままだとrunnerの照合〔verifyContractHashes〕で止まる。runnerは鍵の全部を契約から引いて照合する）、auxiliary.E05.condition（本契約の窓の条件: 閾値・rearm・上限・基準の周期・run数と、分類の窓のE02・E05は報告だけ、を文で足す。frozen.tsはconditionの非空だけを見る）、smokeConditionDifferences（p3-mh-e05p-20261011からの差の1行）、機械の値（osVersionはos.release()とos.arch()を空白でつないだ値＝preflightと同じ式、device・nodeVersion・chrome.versionは同じ機械の予備のdraftから写す）だけで、sealSelfHashで封じる。置き場はevidence/p3-harness/manifest-e05c.json。frozen.ts・型・trial-setup・initial-stateは変えず、auxiliaryの鍵を増やさない (2) 窓の構成: --manifest <path> --windows e05c-observe-run1〜2とe05c-gc-run1〜2（各2、作者裁定P3-E05C-RUN-SPLIT=A）、Mac mini（E05-Pと同じ機械・独立checkout）、通知はreal backendで出力をミュート。E01・E02-P・E05-P・ownerHeapの窓は入れない (3) 所要の見込み: 1窓＝充填と確かめ約52秒＋静まり約15秒＋E02の1,000標本（1,000秒）＋停止で約18分（GCのrunは、区切りの待ち〔2回×最大10秒〕とGCの停止〔1回は各thread数十ms、P3-E05C-GC-PROBE〕で1分未満増える）。裁定A（観測2＋GC 2）で約75分、build・予備（AC07、約10分）・起動を足して約1.5時間 (4) C4（p3-c4-formal-20261007・p3-c4-formal-deadline-20261008）・MH（manifest-e05p.json・manifest-uwr.json）の凍結manifestとp3-mh-e05p-20261011の結果は書き換えず、結果はp3-e05c-<日付>のwindowsの下に置く。凍結から窓の終わりまで測るcheckoutのcommitを変えない。再実行はBlockedの窓だけ (5) 分類の結果（AC03の窓の分類・(4)の判定・次の手の候補）は統合担当が作者へ報告し、次の契約は作者裁定で起こす。結果を見てから判定表の境界を変えない（変えるなら本契約の改訂と新しいmanifestId）。無いと: 条件を決めない分類を結果の後に読むことになり、Q-WL2-E05Pの『条件を決めた別の窓』にならない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-measure-harness.json:371 «999c76dbd5bf8ee4»",
+          "reconstruction/contracts/p3-measure-harness.json:369 «999c76dbd5bf8ee4»",
           "reconstruction/test/eew-e01/evidence/p3-harness/manifest-e05p.json:3 «8187c5a02b8e2367»",
           "reconstruction/test/eew-e01/evidence/p3-harness/manifest-e05p.json:220 «b587352337dfe3a4»",
           "reconstruction/test/eew-e01/evidence/p3-harness/manifest-e05p.json:404 «80e65c348bc863f1»",
@@ -336,11 +334,11 @@
           "reconstruction/src/measurement/eew-e01/frozen.ts:422 «55710ba64a9bccd1»",
           "reconstruction/src/measurement/eew-e01/frozen.ts:459 «77110496ed4a623a»",
           "reconstruction/test/eew-e01/run.mjs:1768 «c4edc6f3aeccfd9a»",
-          "reconstruction/contracts/p3-weather-light-step2.json:477 «ca83cbea8fc2caf6»",
-          "reconstruction/contracts/p3-weather-light-step2.json:488 «b084586081363297»",
-          "reconstruction/contracts/p3-measure-harness.json:11 «e9ca342feffa0c5b»",
+          "reconstruction/contracts/p3-weather-light-step2.json:475 «ca83cbea8fc2caf6»",
+          "reconstruction/contracts/p3-weather-light-step2.json:486 «b084586081363297»",
+          "reconstruction/contracts/p3-measure-harness.json:9 «e9ca342feffa0c5b»",
           "reconstruction/test/eew-e01/evidence/p3-harness/manifest-e05p.json:17 «4a382cabfdfbbf4d»",
-          "reconstruction/contracts/p3-measure-harness.json:4 «4a12532ab0081c30»",
+          "reconstruction/contracts/p3-measure-harness.json:4 «8a35e8080992caa6»",
           "reconstruction/src/measurement/eew-e01/frozen.ts:171 «97a134ad9cb5b784»"
         ]
       },

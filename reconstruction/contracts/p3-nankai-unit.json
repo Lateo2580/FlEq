@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "aaa3b2d3d3cf4c6a492c475e9d78fe7e86fa181b",
-    "sha256": "42d0c56dfd696873412cf01e00695f55964410c4502bd4faa8846f7506ed7cdb",
+    "sha256": "b27f3950c0d381be6fa68971b0164eb5ed77468e0ca19a3fcf125a893affc229",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C8-INVESTIGATING",
@@ -687,105 +685,86 @@
         "id": "P3-C8-AC01",
         "requirement": "単位入力とcoverage: RuntimeUnitIdにU-N、unit表にUnitModule<「U-N」>の行、coverage表のVYSE50/51/52/60をready＋U-N、executionPlacesにU-N=urgent（I-U-N.runtimeRows）。VYSE50/51/52/60の入力はU-Nだけへ届き、一入力の変更は一回の参照交換で原子的に適用する。questionResolutions[Q-ENUM]の順で最初の一RejectionReasonだけを返し、rejectedはstate全体を不変にする。取消のBody縮退・InfoSerialの無い報・表に無いcodeは合法",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:511 «2c565ef25a043ddf»",
-          "docs/specs/reconstruction-p0-contracts.md:512 «956efb4bb14e96b6»",
-          "docs/specs/reconstruction-p0-contracts.md:597 «49edf29fa8fae5d5»",
-          "reconstruction/src/runtime/unit-coverage.ts:66 «1129f6348d54c04c»",
-          "src/engine/messages/route-catalog.ts:186 «1c88819e79efa0d8»",
-          "reconstruction/src/host/host.ts:38 «5bd01bfcb4ff01bb»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "src/engine/messages/route-catalog.ts",
+          "reconstruction/src/host/host.ts"
         ]
       },
       {
         "id": "P3-C8-AC02",
         "requirement": "現況と情報系列の分離（I-U-N.currentSemantics・informationSemantics、P3-C8-SUBJECTS・P3-C8-CODE-TABLE）: codeをXMLの文字列で表に引き、現況に効く報は系統の現況を最新の報で置き換え（巨大地震警戒・巨大地震注意、P3-C8-INVESTIGATING=Aの調査中。調査中はactiveの警戒・注意を置き換えない）、190はactiveのinvestigatingだけをended、表に無いcode・解説・定例は情報だけ。訂正はsourceと同じheadType・EventIDのときだけ現況に効き、古い報の訂正で現況を巻き戻さない。現況を変える報は現況が採用したときだけ情報系列に入り、現況がunchangedならその情報subjectも同じreasonのunchangedになる。VYSE60はP3-C8-VYSE60=Aで別の系統の現況（subsequentAdvisory）になり、南海トラフの現況を変えない。semanticとrevisionOnlyの区別、同じrevisionの訂正の採用、食い違いのstale＋nankaiRevisionConflict、normal/training/testの区分交差0",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:394 «2a6fc73451d7ced4»",
-          "docs/specs/reconstruction-p0-contracts.md:477 «ccaa9bd541ce098b»",
-          "docs/specs/reconstruction-p0-contracts.md:1448 «96e1f728d55f4329»",
-          "docs/specs/reconstruction-p0-contracts.md:1472 «5bbe65daadf9a2ed»",
-          "src/engine/display/nankai-status.ts:7 «8f38f9582ff7d158»",
-          "src/engine/display/nankai-status.ts:20 «3cef1d4720351299»",
-          "src/engine/display/standby-state-store.ts:2393 «50a77a0db6fec35a»",
-          "src/engine/presentation/processors/process-message.ts:506 «e9b541232d5f0ac1»",
-          "test/fixtures/selected_xml/74_01_04_200512_VYSE50.xml:70 «7bcfabe2c63751e8»",
-          "src/engine/messages/revision-family-registry.ts:458 «c246535688bd9bb4»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/display/nankai-status.ts",
+          "src/engine/display/standby-state-store.ts",
+          "src/engine/presentation/processors/process-message.ts",
+          "test/fixtures/selected_xml/74_01_04_200512_VYSE50.xml",
+          "src/engine/messages/revision-family-registry.ts"
         ]
       },
       {
         "id": "P3-C8-AC03",
         "requirement": "取消・終了・期限（P3-C8-CANCEL-SCOPE・P3-C8-RETENTION・P3-C8-CURRENT-EXPIRY）: 取消はheadType・EventIDで現況と情報subjectだけを取り消し、別のEventIDの取消は現況を変えない。未受信の対象の取消は記憶だけで鳴らない。取消以前の報はstaleで復活しない。現況はReportDateTime+7日でexpired、watermarkは+30日まで保持、情報は+7日で除く（P3-UNIT-N-SERIES-001 で改訂: 巨大地震警戒は 7 日で巨大地震注意へ移り 14 日で expired、情報は 7 日で expired の記憶にし 30 日で除く、P3-NS-AC03・AC04）。期限は元報の時刻から数え、再起動・再受信で延ばさない。到着の時点で期限を過ぎた報は採用して同じreduceで回収する",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "src/engine/display/standby-state-store.ts:2386 «9f087bdd6e9a91c4»",
-          "src/engine/presentation/processors/process-standby-foundation.ts:76 «8a6a8a567f778fad»",
-          "test/engine/telegram-foundation/phase3b-standby-domains.test.ts:210 «705c078730d3f850»",
-          "src/engine/display/standby-state-store.ts:115 «05e0ceb77c5394a4»",
-          "src/engine/messages/revision-family-registry.ts:154 «c6cf5576d8765e93»",
-          "src/engine/display/standby-registry.ts:31 «9abaab7a0ce66045»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/display/standby-state-store.ts",
+          "src/engine/presentation/processors/process-standby-foundation.ts",
+          "test/engine/telegram-foundation/phase3b-standby-domains.test.ts",
+          "src/engine/messages/revision-family-registry.ts",
+          "src/engine/display/standby-registry.ts"
         ]
       },
       {
         "id": "P3-C8-AC04",
         "requirement": "容量と受信1回の費用: P3-C8-CAPACITY=A（現況6件、情報64件と65件目の退去の順・nankaiCapacityEvicted、pending 128件・131,072 byte、終端記録98,304 byte、1世代262,144 byte）とI-U-N.capacityMeasurementの同時最大状態（234,927 byte、上界258,489 byte）を通す（spec:470）。capacityExceededを返さない。最大正常と+1の境界入力（Q-LIMIT）で確かめる。容量はI-U-N.computationどおり記録単位のencode byteの加算で数え、受信1回でstate全体を直列化せず、全件×全件の走査をしない（AGENTS.md「受信経路の計算量」、台帳47）（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）（P3-UNIT-N-SERIES-001 で改訂: 1 世代 2,621,440 byte〔P3-NS-RES-01〕、65 件目の退去の順は P3-NS-AC06 の (5)）（今の器は U-N 3,139,385 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:470 «815e6c46a5340ce4»",
-          "docs/specs/reconstruction-p0-contracts.md:477 «ccaa9bd541ce098b»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C8-AC05",
         "requirement": "保存と復元: PersistedNankaiUnitと唯一のcodec（schemaVersion p3-nankai-unit-v6、P3-UNIT-N-SERIES-001で上げた版、P3-NS-AC08の(1)）、I-U-N.persisted・I-U-N.decodeの検査（上限を全部、復元境界でも効かせる）とunavailable。情報系列は保存せず、復元の後は空（P3-UNIT-N-SERIES-001 で改訂: 情報系列は全文で保存し、復元で戻る、P3-NS-AC01・AC02）。新設schemaなのでC8に旧データ移行は無い（P3-C8-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報は復元した現況との差で決める（O07）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:477 «ccaa9bd541ce098b»",
-          "docs/specs/reconstruction-p0-contracts.md:512 «956efb4bb14e96b6»",
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C8-AC06",
         "requirement": "view・outcome・snapshot: NankaiUnitView、現況と情報subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-N行、addedScopesのU-Nの空（P3-C8-N2）、snapshotのdomain nankai（P3-C8-SNAPSHOT=A）を同じ採用結果から作る。active以外の現況と取消済みの情報を載せず、unavailable・未保存・再起動の空を「現況なし」に読み替えない。U-Nだけが変わった入力でもsnapshotが出し直される（view-projectorの比較・domainの列・byteの合計にU-Nが入る）。viewとsnapshotの情報は見出しだけで本文を載せず、情報64件と現況6件の合法最大のview（I-U-N.capacityMeasurementの359,380 byte）でsnapshotが1 MiBの内側に収まることを確かめる",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1472 «5bbe65daadf9a2ed»",
-          "reconstruction/contracts/p3-seismic-unit.json:148 «52525ff82a60caa3»",
-          "reconstruction/src/view-projector/view-projector.ts:36 «c47aa0d1f5b59833»",
-          "reconstruction/src/view-projector/view-projector.ts:906 «c42a191089542248»",
-          "src/engine/display/standby-state-store.ts:3203 «7af6c560b641723c»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "src/engine/display/standby-state-store.ts"
         ]
       },
       {
         "id": "P3-C8-AC07",
         "requirement": "Q-NOTICE南海トラフ分: generationTable・level（P3-C8-NOTICE-LEVELS=B）・overlap・transition・payload・timing・replacement（P3-C8-REPLACEMENT=A）・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ（P3-C8-TRAINING=A）。revisionOnly・duplicate・stale・期限・未受信の対象の取消では作らない。訂正は事実が同じでも作る",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:944 «1cc5cadfeb9a2665»",
-          "docs/specs/reconstruction-p0-contracts.md:973 «fafb3542a1028174»",
-          "docs/specs/reconstruction-p0-contracts.md:974 «5e4b6abaa9ac7542»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "src/engine/presentation/level-helpers.ts:311 «353366078841131c»",
-          "src/engine/notification/notifier.ts:489 «96449cac8ab4d9fe»",
-          "src/engine/notification/notifier.ts:494 «c86b4551af858fe5»",
-          "src/engine/messages/message-router.ts:534 «73bb268f8eb5e064»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/presentation/level-helpers.ts",
+          "src/engine/notification/notifier.ts",
+          "src/engine/messages/message-router.ts"
         ]
       },
       {
         "id": "P3-C8-AC08",
         "requirement": "優先群（P3-C8-NOTICE-GROUP=A）: U-Nのintent（criticalの巨大地震警戒を含む）はotherで、試行中の津波緊急・EEWを中断せず、同時にpendingのEEW・津波緊急より後に選ばれる。A7のgroup()は変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:951 «29e2b6869a8216ca»",
-          "reconstruction/contracts/p3-seismic-unit.json:57 «884ad0b7effcdfc4»",
-          "docs/specs/sound-design-system.md:46 «cbd92a61248d4886»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "docs/specs/sound-design-system.md"
         ]
       },
       {
         "id": "P3-C8-AC09",
         "requirement": "corpus: expectedDecisionsの17 step（expected:O01:69〜79、O02:50・52・54、O07:36・39・41。発注前点検（2026-10-09）でsynthetic 4本とサンプル電文から足した）を履歴oracleで通す。O07:37・38（保存→復元→直後の取消）とO07:42〜44（保存→復元→期限の非延長、時計はvalidUntilの1 ms前と到来）を同じ系列で確かめる。Q-LIMITの境界入力は試験内で作る（fixtureなし、T05）。E13: fixtureIdsの全正常のVYSE fixture（synthetic_VYSE50_no_earthquake_infoはQ-ENUMの拒否）で、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。unmetを免除しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:2064 «e2e2e4700050616c»",
-          "reconstruction/contracts/p3-order-plan.md:134 «28108775faec1446»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/tools/corpus/sequences.json#expected:O01:69",
           "reconstruction/tools/corpus/sequences.json#expected:O07:36"
         ]
@@ -794,40 +773,34 @@
         "id": "P3-C8-AC10",
         "requirement": "§13.3の9段をcomposition rootの一経路で: 保存失敗中の取消、古いack、通常終了、復元直後の続報（復元した現況との差で通知を決める）。current巻戻し0・最新dirty世代維持。checkpointの書込み権と同時dirtyはP3-UNIT-WRITE-RIGHT-001の規則のまま（unitごとの書込み権、P3-C8-WRITE-RIGHT）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "reconstruction/contracts/p3-order-plan.md:218 «c60076e915feb659»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C8-AC11",
         "requirement": "urgentでの干渉の報告（台帳63、P3-C8-INTERFERENCE）: urgentでU-Nが足す最も長い非中断処理の所要と、その処理中に投入したEEWの投入→T0・T0→T2の待ちをMacで報告する。正式E01ではない。Macの待ちの最大が約40ms（計画:239の速度差6.3倍）を超えたら配送の前に作者へ報告し、P3-C8-PLACEを見直す。U-N同居後のEEWの正式な再測定はspec:1129の後半とC22（計画:87）であることを報告に明記する。書込み権の出ない時間と受信前回収の遅れも報告する。同時dirtyの権のまとめ出しの最中のEEW（reevaluateがU-Q・U-T・U-E・U-N〔P3-SEISMIC-PLACE-001 で U-Q は seismic へ移した〕のcheckpointGrantを続けてpostし、U-Qの合法最大のencodeとU-Nのencodeが続く間に投入したEEW）の待ちの最大も報告する。C7のAC12（段2の後の測り直し、最大VXSE53の最中のEEWの投入→T2の最大29.64 ms）と並べて報告に書く【P3-UNIT-N-MEASURE-002（2026-10-26、Q-NM2-IMPL）: 続報を採る形で測ると、区間 (3) で U-Q と U-N の権はまとめて出ず、grantGapMs 約 9 ms（median 8.66〜9.06 ms、U-Q の encode の長さに近い）離れて出た。EEW は U-Q の encode の後ろに最大約 9.8 ms 待つ（U-Q を seismic へ移す前の測定）】【P3-HOST-FOLLOWUP-001（2026-10-27）: grantGapMs 約 9 ms は U-Q が urgent にいた時の値。P3-SEISMIC-PLACE-001 の後は U-Q の返信が記録されず区間 (3) が止まっていた（Q-HF-PRECHECK (4)(a)）。直した後（Mac（MacBook、--maxWorkers=1、既定の runs）の 5 回、値は max の幅）は区間 (3) が 20/20 で通り、U-N の encode（nankaiEncodeMs）1.06〜1.11 ms（1 回だけ 1.99）、EEW の投入→T2 1.09〜1.15 ms（1 回だけ 2.14）。U-Q の権は urgent の外（seismic の owner）へ出るので、EEW を待たせうるのは U-N の encode だけ。参考の grantGapMs は max 19.48〜33.14・median 18.10〜18.48 ms、grants 全回 1（値は p3-unit-n-measure-2.json の Q-NM2-IMPL）】",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:198 «1b569de66cbf27e2»",
-          "reconstruction/contracts/p3-order-plan.md:202 «6e6f60e66181b92a»",
-          "reconstruction/src/runtime/composition-root.ts:1497 «4b3e06f0acf52345»",
-          "reconstruction/contracts/p3-execution-boundary.md:12 «0591a1d3f867cb13»",
-          "docs/specs/reconstruction-p0-contracts.md:1027 «0d96b44aa295f022»",
-          "reconstruction/contracts/p3-order-plan.md:239 «a2dcbf55a796dfee»",
-          "reconstruction/contracts/p3-order-plan.md:87 «77d166f46b4ef4e7»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C8-AC12",
         "requirement": "R45（1 unit追加の型）の確認: 触ったfileと行を、adapter・意味・codec・射影・fixture期待値・coverage行・試験helperの区分で一覧にし、unit・domain・testのdirectoryの外で足した行・caseの数を書く（C5・C7の一覧と比べられる形）。型で漏れを止められない箇所（view-projectorの比較・domainの列・byteの合計・shellの件数、composition-rootのsnapshotInputのunitの照合）を別に挙げる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:108 «71876395a763cd04»",
-          "reconstruction/contracts/p3-order-plan.md:110 «be284b9936747da5»",
-          "reconstruction/src/runtime/composition-root.ts:226 «75cf2512443da992»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P3-C8-AC13",
         "requirement": "E22のU-N範囲を「対象外」として固定し（P3-C8-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: P3-C8-N2 は B〔窓の中の報を全部、受信の順に〕。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。H27 は採用の step の recoveryNotices: 期限を当てた後に見える現況の status の段〔調査中 1・巨大地震注意 2・巨大地震警戒 3、北海道三陸沖後発の線の後発地震注意 1、見えない現況と記録の無い線は 0〕が取り直しの起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がった現況のうち段の最も高い 1 件に info を 1 回〔P3-REC-D-N2-RAISE=A。記録の無い線から調査中への引上げも数える、統合担当の決め〕。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は p3-nankai-unit-v8〔v7 は捨ててよい版〕。受入は P3-C8-T10・P3-REC-T15・P3-REC-T18。P3-REC-AC12 により統合担当が改訂）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2205 «48db9eb076ee4278»",
-          "docs/specs/reconstruction-p0-contracts.md:2074 «643c123a1c57d2a8»",
-          "reconstruction/contracts/p3-order-plan.md:22 «7b800a876110a618»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       }
     ],

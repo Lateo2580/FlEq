@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "4f4a9a5203efdf9fc3e56b9604d7e81eb8ac8835",
-    "sha256": "3b0b51a45a1908d0338de1c8e9d50055b12ce95ea07f78a0d7ec910247087b56",
+    "sha256": "de73881af91359f7bc0489b4882286c60a3a15799cc85902bdcd23432be5ffe3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-DC-D-SUMMARY-ORDER",
@@ -311,12 +309,9 @@
         "id": "P4-DC-AC01",
         "requirement": "要約の選び（作者裁定 P4-DC-D-SUMMARY-ORDER=B、表 §2.1）: (1) 9 分野の full の和と NEW_PATH_FIXED_BOUND の和が 1,048,576 以下なら全体を数えない（今の近道のまま） (2) 全体を数えて 1,048,576 以下なら全部 full (3) 越えたら、包みが 65,536 を越えた 9 分野だけを U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、1 つごとに全体から full の byte を引いて要約の包みの実の byte を足し（上界 3,882 で代用しない）、1,048,576 以下になったら止める。65,536 以下の分野と保護 3 分野は要約にしない (4) 繰り返しは 9 回まで、全 subject の数え直しと全 state の直列化をしない (5) 次の公開で同じ式を最初から当てる（復帰の timer・履歴を持たない） (6) :866 のコメントを B の字に書き換える (7) 公開の上界は 1,048,576。990,242 は予算を越えた分野を全部要約にしたときだけ",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:1063 «9a92f96bb58f5dd2»",
-          "reconstruction/src/view-projector/display-wire.ts:1068 «7bc2896cb98ff782»",
-          "reconstruction/src/view-projector/display-wire.ts:1072 «7febc089d1870408»",
-          "docs/specs/reconstruction-p0-contracts.md:1396 «1fb28b24b1c20bd4»",
-          "docs/specs/reconstruction-p0-contracts.md:1399 «0cf9ee68c956003f»",
-          "reconstruction/contracts/p4-order-plan.md:314 «b5552b347baa4f75»",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
       },
@@ -324,9 +319,7 @@
         "id": "P4-DC-AC02",
         "requirement": "D-AC19・D-AC20・D-AC22 と O11:9 を新しい経路で（表 §2）: (1) 全体が 1,048,576 の直下・ちょうど・＋1 の 3 つの組と、65,536 を越えた分野が 2 つ以上ある組（複数分野の超過）で、全 snapshot が 1,048,576 以下、予算内の分野と共通部の内容の欠け 0、容量だけを理由に SSE を切らない (2) 1 分野を要約にしたまま別の分野を取消すと、次の snapshot で取消が出て、要約の分野の最小事実と共通部は残る (3) full → 要約 → full で、要約の間も分野の包みは要約の形（delivery と originalBytes）を持ち、新しい客は 1 通で同じ状態を読める (4) O11:9 のとおり、通常と訓練は別の subject にして組む",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1856 «a4ab7982527fdcb8»",
-          "docs/specs/reconstruction-p0-contracts.md:1857 «a2e37cced04be3f5»",
-          "docs/specs/reconstruction-p0-contracts.md:1859 «bc1faa1478699e50»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
@@ -335,15 +328,12 @@
         "id": "P4-DC-AC03",
         "requirement": "待つ・待たないの判定（統合担当の決め 3、表 §4.2）: projectDisplayWire は projected の結果に urgent を載せる。材料はその step の mergedByUnit の後の全差分で、次のどれか 1 つでもあれば true（OR。取消・解除の差分が通常の更新と同じ公開に重なっても取消を優先して待たない）: (1) U-E の差分 (2) U-Q の差分 (3) U-T の予報の差分で、before と after の areas の (code, areaClass)・unkeyedAreas の (name, kindCode の区分)・effective のどれかが違うもの（after が null を含む） (4) after が null で removal が cancelled か ended の差分 (5) U-W の府県の行で、before の current.areas にあって after の current.areas に無い [層, Code] がある差分（after が null のときは (4) の行で判定する）。区域の件数ではなく [層, Code] の集合の差で見るので、同じ数の A→B の置き換えも true、区域を保ったまま Kind だけ減ったときは false。ほかは false（表 §4.2 の待つ行）。worker.state は判定に使わない（停止の完了は AC04 (5)(b) の root の stopped）。費用は差分の数と差分の subject の区域の数に比例し、全 subject を見ない",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:889 «edbedf4c771ef0be»",
-          "reconstruction/src/view-projector/display-wire.ts:900 «3f28b557664feab4»",
-          "reconstruction/src/view-projector/display-wire.ts:497 «003ff06e75450980»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:346 «675969391841d0b7»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:829 «1ccfe20f1579df82»",
-          "reconstruction/contracts/p3-uw-canon.types.ts:23 «603c5957c24dd667»",
-          "reconstruction/contracts/p3-uw-canon.types.ts:24 «2210128a84672507»",
-          "docs/specs/reconstruction-p0-contracts.md:1145 «275d23e44fd3e820»",
-          "reconstruction/contracts/p4-order-plan.md:320 «ed4d56515b106bc4»",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/contracts/p3-uw-canon.types.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
       },
@@ -351,19 +341,13 @@
         "id": "P4-DC-AC04",
         "requirement": "保留（表 §4.3・§4.4、P4-DC-DLV-01・P4-DC-RET-01）: (1) composition root は :992 で publishWire に wire.urgent || stopped を渡し（stopped は :982 の state.shutdown.stage が completed）、結果が unchanged で stopped なら flushWire を呼ぶ（行の中） (2) http-sse の publishWire は urgent なら timer を止めてその snapshot を直列化 1 回で全 client に書き、保留と timer を空にする。urgent でなければ保留を置き換え、timer が無ければ 1,000ms の timer を張る（延ばさない） (3) timer の発火と flushWire は保留があれば直列化 1 回で全 client に書き、予約済みの timer を clearTimeout で取り消してから保留を空に戻す（flushWire は保留が無ければ何もしない。urgent の公開も同じく timer を取り消す） (4) heartbeat の latestVersion は最後に書いた snapshot の版 (5) イベント列の期待（「公開」の終点はサーバーの公開、publishWire・timer・flushWire が wireText を作る時点）: (a) 保留中に開いた詳細は 409 versionChanged、次の公開の版で開ける。次の公開から owner の照合までに同じ項目の続報が owner に入ると取り直しも 409 versionChanged（revision は続報の版）で、続報の公開の版で開ける（P4-DC-D-HOLD-DETAIL=A、P4-DISPLAY-CAPACITY-002） (b) owner が 1 つ先に止まり（監視が worker を stopped にする）→ 停止の要求 → 通常の更新が保留 → 停止の完了（表示が同じで unchanged）→ close の列で、停止の完了の root の project が保留を公開し、close の前に最後に作った wireText が保留の分を含む (c) 保留中につないだ客には最後に公開した snapshot（wireText）をそのまま書き、保留を先に公開しない。保留の分は 1 秒以内の次の公開で全客に届く（P4-DC-D-HOLD-CONNECT=B） (d) 緊急の公開は保留の分を含み、保留と timer を捨てる (e) 続く通常の更新は 1,000ms を越えて待たせず、発火の後の次の通常の更新は新しい窓（もう 1 回 1,000ms 以内）で公開する (6) client に届く sequence は増えるだけで飛ぶ（spec:1387 の置き換えと同じ） (7) 詰まっている客には drain の後に最新が届き（途中の版は上書きで飛ぶ）。表示を閉じるとき（host の closeServer）は、送信が待ちの客の drain の後の待ちの 1 通の書き込みの終わりと、書き込みの途中の bytes がある blocked でない客のその書き込みの終わり（drain を待たず、待ちの始まりの時点までに書いた write の callback を直ちに待つ）を期限（2,000ms。停止を始めた後は停止の要求から 30,000ms と worker の終了段の期限の早い方まで）まで待ち、setImmediate を 1 回待ってから切るので、停止の最後の snapshot の書き込みが終わる前に切られて取り消されうるのは、期限か既存の 5 秒の切断までに待ちの書き込みが終わらない客（blocked の客は drain の後の待ちの 1 通、書き込みの途中の bytes がある blocked でない客はその書き込み）、待つ間につないだ客だけ（残存。Pi〔Linux〕では走らせていない。P4-DISPLAY-CLOSE-FLUSH-001 で狭めた）（閉じるのは end。Mac の headless Chrome で確かめ、Pi の Chromium では走らせていない。書き込みが終わった後も届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）",
         "evidenceRefs": [
-          "reconstruction/src/runtime/composition-root.ts:143 «85f8cd15e6437efe»",
-          "reconstruction/src/runtime/composition-root.ts:982 «38ad5325a93cc186»",
-          "reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»",
-          "reconstruction/src/runtime/composition-root.ts:1786 «0b4b8d784265a3ba»",
-          "reconstruction/src/runtime/shared-runtime.ts:180 «0a9acb7e7ce84d26»",
-          "reconstruction/src/host/host.ts:536 «6a1da25a695ded94»",
-          "reconstruction/src/http-sse/http-sse.ts:264 «e3f539c48ff4fc49»",
-          "reconstruction/src/http-sse/http-sse.ts:161 «4510bdbbc4904e3e»",
-          "reconstruction/src/http-sse/http-sse.ts:258 «932fff4980f6c230»",
-          "docs/specs/reconstruction-p0-contracts.md:1387 «a0c8665912cd9df7»",
-          "docs/specs/reconstruction-p0-contracts.md:1390 «fe02c39d22b8ac89»",
-          "reconstruction/src/runtime/owner-runtime.ts:847 «44da29fae103fcf5»",
-          "reconstruction/contracts/p4-order-plan.md:321 «43f0ff2fcc977b67»",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/shared-runtime.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
       },
@@ -371,16 +355,9 @@
         "id": "P4-DC-AC05",
         "requirement": "遅い客の切断（統合担当の決め 4、P4-DC-D-SLOW-CLIENT、表 §5、O11:6、P4-DC-RES-02）: 新しい経路の client ごとに (i) 書き込みの詰まりの始まり（write が false を返した時刻、drain で消す）と (ii) 版の飛びの始まり（待ちの 1 通が書かれないまま次の版で上書きされた最初の時刻、drain の時点で待ちが空なら消す。drain で待ちを書いて true でも消す。前の drain からこの drain までの間に上書きが 1 回も無ければ消す。false なら (ii) は残し (i) をその時刻から数え直す）を持ち、どちらかが 5 秒続けば切る。待ちの間の新しい 1 通は待ちを置き換えるだけ。表 §5 の列の期待を満たす（上書きが続く客は (ii) で 5 秒、1 回の write が 5 秒 drain しない客は (i) で切る。毎回 drain して全部の版を送れている客〔大きい緊急の公開が drain の直前に 1 通ずつ来て write が毎回 false〕と、一度だけ版を飛ばした後に上書きの無い排出に戻った客と、大きな snapshot の健康な客は切らない。遅い 1 つがほかの client を待たせない）。旧の handleSse は変えない",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:24 «213b534838ef9531»",
-          "reconstruction/src/http-sse/http-sse.ts:325 «1a1f8f4336b548cd»",
-          "reconstruction/src/http-sse/http-sse.ts:326 «0e0bdda3c282d6e0»",
-          "reconstruction/src/http-sse/http-sse.ts:331 «67a057ed230acadf»",
-          "reconstruction/src/http-sse/http-sse.ts:345 «d7201f6971d748a9»",
-          "reconstruction/src/http-sse/http-sse.ts:348 «dc49f84f0138a70c»",
-          "reconstruction/src/http-sse/http-sse.ts:119 «afda0df50e7ce3d7»",
-          "docs/specs/reconstruction-p0-contracts.md:1389 «ab2ebb427b76d19c»",
-          "docs/specs/reconstruction-p0-contracts.md:1405 «8c29206ac41c0a18»",
-          "reconstruction/contracts/p4-order-plan.md:323 «0e824be46666d26c»",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
       },
@@ -388,16 +365,10 @@
         "id": "P4-DC-AC06",
         "requirement": "通常合法最大の manifest（E13a、P4-DC-D-E13A-DEF、表 §8）: (1) E1〜E6 を repo の入力で組んだ試験で、E1・E2 の 1 件の part=item の 1 応答が 65,536 以下、E3 の U-W が全体 1 MiB 以下で full のまま、E4 の U-E（同時の EventID は B0 のカードの上限まで）のカードの区域と合成の段・E5 の U-T（同時の EventID は B0 の津波の件数の上限まで）の予報区の行と区分の合成が期待の集合と一致し、eew.wire.omitted（p4-display-wire.types.ts の EewWire）・tsunami の omittedEvents・omittedUnkeyed が 0（欠け・誤値 0、要約と取得待ちを免除にしない）、E4b の最終報の前の通常の EEW を別々の EventID で B0 のカードの上限＋1 件にした組で、合成が全部の通常の報の区域ごとの最大と一致し、eew.wire.omitted が 1、カードは上限の枚数（B1 が主張するのは合成と omitted まで。E4b の EventID ごとの値は未裁定で、E13a の Pass に数えない〔spec:1865〕。配送の記録に書く。上限を越えた報の EventID ごとの値は E0 発注 1 の板、Q-DC-MANY-EVENTS の closed）、E6（保護 3 分野・通知・共通部は E13a の最大で組む。U-E は E4、U-T は E5。U-Q は B0 の行数の上限（区分ごとに 9 行〔P4-UQ-QUAKE-ROWS-001〕、既知の市町村 1,894 の合成、長周期の見出し 2 件）。9 分野は unit の受理を通した subject で、件数は unit の受理と保持の上限の内（U-B 256 系列〔上限〕・U-R 120 河川〔上限 512 の内〕・U-W は E3 の日）、通知は 64 件で製品の文、共通部は buildDigest の digest。要約の前に全体が 1,048,576 を越えることを確かめる（P4-DISPLAY-CAPACITY-002）。escape の最悪で組む 400,418 との組は、型の最大値の試験（P4-DW-AC04）と表 §2.1 の算術が持つ）で全体が 1,048,576 以下・要約は B の順で止まり・E4・E5 の期待集合は欠けない (2) 保護 3 分野は新しい経路で要約にならない（包みに delivery が無い）ことを、旧の経路が U-T・U-Q を要約にする入力（disaster.test.ts の P3-DC-T09 の組み方）で見る (3) E7（N1・N2・N3・W1 の 3 日・W2）は T06 が採取物の dir を環境変数で渡したときだけ流し、統合担当が Mac mini で流して新しい経路の要約 0・全体の最大を配送の記録に書く（r4 の量った値: N1 55,481・N2 72,667・N3 401,045・W1 と W2 の最大 372,121）。採取物が無ければ blocked で、Pass にしない (4) E8（W1 06-26 ＋ 訓練の写し、r4 §7）は repo に入れず、統合担当が r4 の道具で Mac mini で流して配送の記録に書く（量った値: 要約 0、全体の最大 726,105） (5) E13a の外の行（他分野の要約中の O09:8・27・36・45・54・63、対象自身の意図した超過の O09:21〔E4b のカードの上限＋1 件は入れない〕・28・37・46・55・64、津波との同時の O09:22）は PM が持ち、入力の受け渡しは Q-DC-PM-OVERFLOW-INPUTS",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2065 «67443c1d1be88906»",
-          "docs/specs/reconstruction-p0-contracts.md:1137 «c06677d2196cd39e»",
-          "docs/specs/reconstruction-p0-contracts.md:2048 «54e6ee9359f039ec»",
-          "docs/specs/reconstruction-p0-contracts.md:1341 «2a86d7b2b42bba77»",
-          "reconstruction/contracts/p4-order-plan.md:325 «8875aee6fa66ccac»",
-          "reconstruction/contracts/p4-order-plan.md:327 «4a748f3be7de2825»",
-          "reconstruction/contracts/p4-display-wire.types.ts:53 «be8bce85916c1286»",
-          "reconstruction/src/view-projector/display-wire.ts:322 «f069739698e4b365»",
-          "reconstruction/src/view-projector/display-wire.ts:380 «0e784bba134d4a2f»",
-          "docs/specs/reconstruction-p0-contracts.md:1865 «2961e3610d7ce08f»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-order-plan.md",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
       },
@@ -405,9 +376,7 @@
         "id": "P4-DC-AC07",
         "requirement": "648,158 の判定の定数（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001 で改訂）（統合担当の決め 5、表 §6）: NEW_PATH_FIXED_BOUND を display-wire.ts の末尾の export { … } の行で出し、node reconstruction/contracts/p4-display-wire-max.mjs の newPath.sum と等しいことを試験で見る（既存の試験と同じく execFileSync で script を読む）",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:741 «f7e965aebbd37766»",
-          "reconstruction/src/view-projector/display-wire.ts:1202 «f07e452fad051373»",
-          "reconstruction/src/view-projector/display-wire.ts:738 «f0ffdc8fb6d3d66f»",
+          "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/contracts/p4-display-wire-max.mjs",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
@@ -416,11 +385,8 @@
         "id": "P4-DC-AC08",
         "requirement": "既存の試験の扱い（AGENTS.md の「変更前に理由を報告」を本 AC で済ませる）: (1) P4-DV-T02（display-vocab.test.ts の「the summary rule of the nine domains」）の (b) の要約の分野の期待は B の順で決まる分野に変えてよい（今は 65,536 を越えた U-L・U-R・U-Y を全部要約と見る）。:297 の「967,258 以下」は「1,048,576 以下」に変える（B は途中で止まるので 967,258〔P4-EEW-DISPLAY-001 の後は 990,242〕は予算を越えた分野を全部要約にしたときだけの上界）。要約の包みの形・保護 3 分野に delivery が無いことの期待は変えない (2) 同じ file の P4-DV-T03 の要約から full への戻りの組と P4-DV-T06 の flood の要約の組は、B で要約にならなくなるなら、要約にする分野の組み方（どの分野を重くするか）を直してよい。見るもの（作り直し 0・activeCount）は変えない (3) display-wire-root.test.ts の harness の publishWire の lambda に urgent を通す書き換えは期待の変更でないので許す (4) display-wire-root.test.ts の「serves /events byte for byte … one serialization per publish」は、送った報の後に待つ側の公開が続くと、最後に射影した snapshot（t.wires.at(-1)）がまだ書かれていない。比べる相手を「最後に書かれた snapshot」に、JSON.stringify の数えを「書いた公開ごとに 1 回」に、heartbeat の latestVersion の比べを最後に書いた版に変えてよい（見るもの〔直列化の共有・/events の不変・heartbeat の間隔〕は変えない） (5) ほかの既存の試験の期待は変えない。変える要が出たら止めて報告する",
         "evidenceRefs": [
-          "reconstruction/test/display-wire/display-vocab.test.ts:271 «511a90439c2433d8»",
-          "reconstruction/test/display-wire/display-vocab.test.ts:287 «9cf5123bf3a13518»",
-          "reconstruction/test/display-wire/display-wire-root.test.ts:50 «9d473f60b6ce4d3d»",
-          "reconstruction/test/display-wire/display-wire-root.test.ts:164 «c069130f856fc3f0»",
-          "reconstruction/test/display-wire/display-vocab.test.ts:297 «65f535934980b4d5»",
+          "reconstruction/test/display-wire/display-vocab.test.ts",
+          "reconstruction/test/display-wire/display-wire-root.test.ts",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
       },
@@ -431,8 +397,8 @@
           "reconstruction/tools/corpus/sequences.json#unmet:O09:21",
           "reconstruction/tools/corpus/sequences.json#unmet:O09:28",
           "reconstruction/tools/corpus/sequences.json#unmet:O09:64",
-          "reconstruction/contracts/p4-order-plan.md:326 «b6556fa5802f3f54»",
-          "docs/specs/reconstruction-p0-contracts.md:3064 «79084e1c731015a0»",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
       },
@@ -440,7 +406,7 @@
         "id": "P4-DC-AC10",
         "requirement": "全部のカードの契約の 2 行（計画の原則）: 本契約は画面の字を足さない。呼びかけの文言を出さない（H10）、利用者の目に触れる字に開発の中の言い換えを使わない、は本契約の差分に字が無いことで満たす（試験の名前・コメントは利用者の目に触れない）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:19 «bf6fb04148702992»",
+          "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
       }
