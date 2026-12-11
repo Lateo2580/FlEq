@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ff0a197f8cb78bb0961ef72226084ede64a43043",
-    "sha256": "d08c2c00ca7d1c38e56e15160f311735778a757440beeed4b1d70e5df8e40015",
+    "sha256": "67b0e0e32bbbb27d3484c7a90561124c827384f7c22fe5d36d6fdba71a098926",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -28,9 +28,9 @@
         "B": "A に加えて、HEAD の commit の題に契約 ID と実装・配送の語がある契約だけにする",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め、2026-12-11 r1）",
-        "ruling": "A",
-        "reason": "B は P1・P2 の頃の commit の題に契約 ID が無いので、配送済みの P1-PARSER-BOUNDARY-001 などを外してしまう。A は新しい欄を足さない（作者裁定 A' の範囲）。E05 の 3 本は、windows.mjs の行の anchor を凍結 manifest の digest のために保つと契約に書いており、裁定の「凍結した測定の証拠」に入ると統合担当が読んだ（1 巡目のヘルツの指摘）。本契約は baseOid を割り当てた後も ID で外す",
+        "status": "起草案（統合担当が発注前点検で決める）",
+        "ruling": "",
+        "reason": "B は P1・P2 の頃の commit の題に契約 ID が無いので、配送済みの P1-PARSER-BOUNDARY-001 などを外してしまう。A は新しい欄を足さない（作者裁定 A' の範囲）。E05 の 3 本は windows.mjs を行で引き、凍結 manifest に契約の hash を持たれるので、裁定の「凍結した測定の証拠」に入ると統合担当が読んだ（1 巡目のヘルツの指摘。P3-E05Y-SPLIT-001 の行の約束の AC は、分類の窓・上乗せの窓の契約の digest が凍結 manifest に入っているのでその windows.mjs の anchor を書き換えない、と書く）。本契約は baseOid を割り当てた後も ID で外す",
         "affects": [
           "P4-CPR-AC02"
         ]
@@ -214,7 +214,7 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
       "対象の一覧と、手順 3 の 1 回目で写らなかった «» の一覧（どちらも script の出力）を統合担当が検収したことを、配送の記録に 1 行で書く。一覧そのものは契約に写さない",
       "最小実装: 仕組みを足さない。書き換えの script は使い捨てで repo に入れない",
-      "残存: (1) 地の文の «» は照らされないまま残り、行がずれても気づかない（今と同じ） (2) 除外の契約は今の照合のまま (3) sequences.json の «» は記録を畳む段で扱い直す (4) path だけの引用も file があるかは照らす（check-contract.mjs の evidence）ので、T0・FG などで file を消すか動かすと、その file を引く配送済みの契約の書き換えが要る (5) p3-repl-closed.json の地の文が p3-terminal-windows.json:277 を引く «» は ff0a197f の時点で既に外れていて、本契約でも直さない（AC04 (5)） (6) reconstruction/contracts/*.md の «» の無い「契約の JSON:行」の書き方は、手順 1・2 で行が動くとずれる（照らす道具は無い、今と同じ）"
+      "残存: (1) 地の文の «» は照らされないまま残り、行がずれても気づかない（今と同じ） (2) 除外の契約と、AC02 (3)(b) で残した行の引用（src の行を引くものを含む）は今の照合のまま (3) sequences.json の «» は記録を畳む段で扱い直す (4) path だけの引用も file があるかは照らす（check-contract.mjs の evidence）ので、T0・FG などで file を消すか動かすと、その file を引く配送済みの契約の書き換えが要る (5) p3-repl-closed.json の地の文が p3-terminal-windows.json:277 を引く «» は ff0a197f の時点で既に外れていて、本契約でも直さない（AC04 (5)） (6) reconstruction/contracts/*.md の «» の無い「契約の JSON:行」の書き方は、手順 1・2 で行が動くとずれる（照らす道具は無い、今と同じ） (7) 除外の P3-E05P-CLASSIFY-001 の evidenceRefs が引く p3-measure-harness.json の meta.sha256 の行は、手順 2 で値が変わり、手順 3 で新しい値の anchor に付け直す（凍結 manifest の値とは ff0a197f の時点で既に一致していない、Q-CPR-READERS (3)）"
     ],
     "unresolvedQuestions": [
       {
