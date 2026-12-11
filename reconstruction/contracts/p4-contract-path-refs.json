@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ff0a197f8cb78bb0961ef72226084ede64a43043",
-    "sha256": "3b98388cf4027c8557e6b6e19d3a3257bd8e25fbc4a7fb30cf521087b6849e31",
+    "sha256": "d08c2c00ca7d1c38e56e15160f311735778a757440beeed4b1d70e5df8e40015",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -9,58 +9,30 @@
     "decisionBranches": [
       {
         "id": "P4-CPR-D-SEQ",
-        "kind": "作者",
-        "A": "sequences.json の «» はそのまま残す。本契約の配送では、手順 1・2 で行のずれた契約の JSON を引く «» 1,248 個を、引いた行の中身で今の行へ付け直す（AC04）。check-sequences.mjs は変えない",
-        "B": "sequences.json の expectationBasis のうち契約の JSON を引く «» を path だけにする。check-sequences.mjs の basis の式（file:行 «anchor» を求める所）を、契約の JSON を指すときは path だけでも通るように変える",
+        "kind": "統合担当",
+        "A": "sequences.json の «» は残し、手順 3（AC04）で今の行へ付け直す。check-sequences.mjs は変えない",
+        "B": "sequences.json の expectationBasis のうち契約の JSON を引く «» を path だけにし、check-sequences.mjs の basis の式を、契約の JSON を指すときは path だけでも通るように変える",
         "recommended": "A",
         "provisional": "A",
-        "status": "未裁定（作者に問う）",
-        "ruling": "",
-        "reason": "check-sequences.mjs は expectationBasis に file:行 «anchor» を求め、引いた行を citedLine で照らす。手順 2 で全契約の meta が 2 行減るので、A でも B でも本契約の配送で 1,248 個の扱いが要る。A は中身で付け直すだけで済み、試しの木で手順 2 の後の 1,248 個は、どれも同じ anchor の行が 1 行だけあった（Q-CPR-DRYRUN）。B は checker をもう 1 本変える（裁定の範囲の外）。1,248 個のうち約 1,216 個は契約の questionResolutions・decisionBranches の行を引いており、記録を畳む段（監査 §10 の「記録」A）で引き先そのものが無くなる。そのときに path にするか、畳んだ後の AC を指すかを決めるほうが、引き先の形に合わせられる",
+        "status": "確定（統合担当の決め、2026-12-11 r1）",
+        "ruling": "A",
+        "reason": "check-sequences.mjs は expectationBasis に file:行 «anchor» を求め、引いた行を照らす。A は付け直すだけで、画面の出方も sequences.json の期待の中身も変わらない。B は checker をもう 1 本変える（作者裁定 A' の字の外）。sequences.json が引く契約の行の多くは questionResolutions・decisionBranches の行で、記録を畳む段（監査 §10 の「記録」A）で引き先が無くなるので、そのときに扱い直す",
         "affects": [
           "P4-CPR-AC04"
         ]
       },
       {
-        "id": "P4-CPR-D-PUBTYPES",
-        "kind": "作者",
-        "A": "publicTypes の照合（check-contract.mjs の、file の中に export type・interface があるかを見る assert）は残す",
-        "B": "その assert を消し、publicTypes は file があるかだけを見る（path だけの引用と同じ扱い。式の形の確かめと、空でないことの確かめは残す）。全契約に効く（配送済みかを checker は区別しない）",
-        "recommended": "B",
-        "provisional": "B",
-        "status": "未裁定（作者に問う）",
-        "ruling": "",
-        "reason": "publicTypes の 927 個は、どれも reconstruction/contracts/*.types.ts の型を指す。配送済みの契約が挙げた型も毎回今の HEAD で export を求めるので、契約の型の file から型を消す直しは、挙げた契約を全部書き換えないと通らない（行の引用と同じ形の縛り）。実装で型を使う所は tsc が確かめるので、B で落ちる確かめは「起草中の契約が挙げた型が今あるか」だけになる。checker に欄を足さず 1 行を消すだけで済む。本契約に入れると範囲が広がるので、作者に聞く",
-        "affects": [
-          "P4-CPR-AC01"
-        ]
-      },
-      {
         "id": "P4-CPR-D-DELIVERED",
         "kind": "統合担当",
-        "A": "配送済み＝baseOid が割り当て済み（checker が HEAD の祖先であることを確かめている）。そこから、本契約の配送の時点で配送を終えていない契約（実装中・発注が残るもの。統合担当が配送の前に名を挙げる。起草の時点で分かっているのは P4-EEW-DISPLAY-001、発注 1b が残る）と台帳 78 の 2 本（P3-MEASURE-HARNESS-001・P3-WEATHER-LIGHT-002）を除く",
+        "A": "配送済み＝baseOid が割り当て済み（checker が HEAD の祖先であることを確かめている）。そこから契約 ID で次を除く: 本契約、配送を終えていない契約（発注が残るもの。統合担当が配送の前に名を挙げる。起草の時点では P4-EEW-DISPLAY-001、発注 1b が残る）、凍結した測定の証拠の P3-MEASURE-HARNESS-001・P3-WEATHER-LIGHT-002（台帳 78）と P3-E05P-CLASSIFY-001・P3-E05P-TYPHOON-001・P3-E05Y-SPLIT-001（windows.mjs の行を引き、凍結 manifest に契約の hash を持たれる）",
         "B": "A に加えて、HEAD の commit の題に契約 ID と実装・配送の語がある契約だけにする",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当が発注前点検で決める）",
-        "ruling": "",
-        "reason": "B は P1・P2 の頃の commit の題に契約 ID が無いので、配送済みの P1-PARSER-BOUNDARY-001 などを外してしまう。A は新しい欄を足さない（作者裁定 A' の範囲）。除外は名で挙げるので、統合担当が対象の一覧（script の出力）を見て確かめられる。起草の時点で、P4 の複数の発注を持つ契約の全部が配送を終えたかは確かめていない",
+        "status": "確定（統合担当の決め、2026-12-11 r1）",
+        "ruling": "A",
+        "reason": "B は P1・P2 の頃の commit の題に契約 ID が無いので、配送済みの P1-PARSER-BOUNDARY-001 などを外してしまう。A は新しい欄を足さない（作者裁定 A' の範囲）。E05 の 3 本は、windows.mjs の行の anchor を凍結 manifest の digest のために保つと契約に書いており、裁定の「凍結した測定の証拠」に入ると統合担当が読んだ（1 巡目のヘルツの指摘）。本契約は baseOid を割り当てた後も ID で外す",
         "affects": [
           "P4-CPR-AC02"
-        ]
-      },
-      {
-        "id": "P4-CPR-D-RULE-PLACE",
-        "kind": "統合担当",
-        "A": "docs/specs/reconstruction-p0-contracts.md の §14 の「配送・公開・統合は、その作業契約で明示された担当が行う。」の行（起草の時点で :2834）の末尾に 1 文を書き足す（行を足さない）",
-        "B": "統合担当の配送の手順を書いた repo の外の記録に 1 文を足す（起草では読んでいない）",
-        "recommended": "A",
-        "provisional": "A",
-        "status": "起草案（統合担当が発注前点検で決める。B の記録を読んでから）",
-        "ruling": "",
-        "reason": "起草で探した範囲（spec・p3/p4 の計画・契約の付属の表）で、配送の担当を一般に書いた行はこの 1 行だけで、ほかは契約ごとの artifactRequirements にある。この行は §14 の実装担当向けの規約の雛形（コードブロック）の中にある。この行を引く «» は契約にも sequences.json にも無い。末尾に書き足せば行の数が変わらず、spec を引く sequences.json の «» もずれない。B は契約のレビューの目に入らない",
-        "affects": [
-          "P4-CPR-AC05"
         ]
       }
     ],
@@ -69,15 +41,21 @@
         "id": "Q-CPR-READERS",
         "status": "closed",
         "source": "統合担当の起草（2026-12-11、ff0a197f の木を git grep で読んだ）",
-        "closed": "(1) 契約の meta.manifestSha256・meta.sequencesSha256 を読むのは check-contract.mjs だけ（measurement の frozen.ts が読む manifestSha256・sequencesSha256 は凍結 manifest と o09Subset の自分の欄で、契約の meta ではない）。(2) 契約の evidenceRefs・referenceIds・contractTypeRef を読むのは、checker のほかに reconstruction/test/parser-boundary/report.mjs だけ（P1 の testMapping の referenceIds を報告の file に書き写す。照らさないので、path だけでも動く）。reconstruction/tools/corpus/README.md は P1 契約のこれらの欄を file:行 «anchor» の形と書いており、path だけも許す形とはずれる。試験が契約から読むのは questionResolutions（eew-e01/adoption.mjs・chrome-eew/smoke.mjs）、acceptanceChecks の requirement の字（smoke.mjs）、fixtureIds・expectedDecisions など。(3) 凍結 manifest の contractSha256 は、測った commit の契約の text と照らす（adoption.mjs は git show で測った commit の契約を読む）。ff0a197f の時点で、repo の凍結 manifest 22 本のどれも、今の契約の meta.sha256 と一致する値を持たない。手順 2 で台帳 78 の 2 本の meta.sha256 も変わる（その 2 本の引用は変えないが、meta の 2 行は消すので）。凍結 manifest とはもとから一致していないので、新しい不一致は生まれない。手順 3 で sequences.json の meta.sha256 も変わる。凍結 manifest の o09Subset.sequencesSha256 も測った commit の sequences.json で照らす（adoption.mjs）が、今の sequences.json を読む試験（eew-e01 の p3.test.ts など）は requiredCommands の vitest で確かめる",
+        "closed": "(1) 契約の meta.manifestSha256・meta.sequencesSha256 を読むのは check-contract.mjs だけ（measurement の frozen.ts が読む manifestSha256・sequencesSha256 は凍結 manifest と o09Subset の自分の欄で、契約の meta ではない）。(2) 契約の evidenceRefs・referenceIds・contractTypeRef を読むのは、checker のほかに reconstruction/test/parser-boundary/report.mjs だけ（P1 の testMapping の referenceIds を報告の file に書き写す。照らさないので、path だけでも動く）。reconstruction/tools/corpus/README.md は P1 契約のこれらの欄を file:行 «anchor» の形と書いており、path だけも許す形とはずれる。試験が契約から読むのは questionResolutions（eew-e01/adoption.mjs・chrome-eew/smoke.mjs）、acceptanceChecks の requirement の字（smoke.mjs）、fixtureIds・expectedDecisions など。(3) 凍結 manifest の contractSha256 は、測った commit の契約の text と照らす（adoption.mjs は git show で測った commit の契約を読む）。ff0a197f の時点で、repo の凍結 manifest 22 本のどれも、今の契約の meta.sha256 と一致する値を持たない。手順 2・3 で除外の契約の meta.sha256 も変わる（照らす欄の引用は変えないが、meta の 2 行を消し、契約の JSON を引く «» を付け直すので）。凍結 manifest とはもとから一致していないので、新しい不一致は生まれない。手順 3 で sequences.json の meta.sha256 も変わる。凍結 manifest の o09Subset.sequencesSha256 も測った commit の sequences.json で照らす（adoption.mjs）が、今の sequences.json を読む試験（eew-e01 の p3.test.ts など）は requiredCommands の vitest で確かめる",
         "remaining": "measurement の試験（reconstruction/test/eew-e01 の vitest）を手順 1〜3 の後に回して確かめるのは配送のとき（requiredCommands）"
       },
       {
         "id": "Q-CPR-DRYRUN",
         "status": "closed",
-        "source": "統合担当の起草（2026-12-11、ff0a197f の CoW の写しの木で、手順 1〜3 を使い捨ての script で当てた）",
-        "closed": "(1) 手順 1 だけ当てると、check-contract は除いた契約を含む 6 本が FAIL、check-sequences も FAIL（契約の JSON の行がずれる・字が変わるため）。(2) 手順 2 の後は、契約の JSON を引く «» が全部ずれる。手順 2 の後、checker が照らす欄の «» で契約の JSON を引くものと sequences.json の «» は、どれも同じ anchor の行が 1 行だけあった（付け直せる）。同じ anchor の行が無くなったのは地の文の 1 個（重複を消して配列の最後になった行の末尾の , が落ちた、AC04 (3)）。(3) reanchor-target.py だけで手順 3 を当てると、3 つの file で止まり、check-contract は 2 本 FAIL のまま残った。止まった所は、ff0a197f の時点で既に外れていた地の文の 1 個と、「引かれた行の中にも契約の JSON を引く «» があり、その «» を付け直すと引かれた行の字が変わる」行（ff0a197f で 7 行）。(4) 試しでは、«» の部分を除いた字で行を探す使い捨ての script で付け直し、check-manifest・check-sequences・check-contract の 3 本とも rc 0 になった。ただしこの探し方は、path だけにした行と字が同じになる行を取り違えることがある（地の文の 1 個で起きた）ので、配送の手順には使わない。(5) 手順 1 で、ほかの «» に引かれている引用を path にすると、引く側が付け直せない（AC02 (3)）",
-        "remaining": "写しの木の試しで、配送の commit ではない。配送では統合担当が同じ順で当て直し、対象の一覧と中身で探せない «» の一覧を script の出力で検収する"
+        "source": "統合担当の起草 r1（2026-12-11、82e8e4a5 の CoW の写しの木で、AC01〜AC05 を使い捨ての script で当てた）",
+        "closed": "(1) AC01 だけ、手順 1 だけ、手順 1・2 だけの木では、check-contract・check-sequences のどれかが FAIL する（r0 の試し）。(2) AC02 (3)(b) の判定は 2 回で変わらなくなった。(3) 手順 3 の 1 回目（diff の位置）で写らなかった «» は 2 個: 既に外れていた地の文の 1 個（p3-terminal-windows.json:277 を引く、変えない）と、(3)(b) で残した行が重複の削除で配列の最後になり末尾の , が落ちた行を引く地の文の 1 個。後者は同じ配列の同じ要素の新しい行へ手で付け直した。(4) その後、check-manifest・check-sequences・check-contract の 3 本とも rc 0。(5) 引いた行を中身だけで探す付け直しは、path にした行と字が同じになる行を取り違えることがある（r0 の試し）ので、手順 3 の 1 回目は位置で付け直す",
+        "remaining": "写しの木の試しで、配送の commit ではない。配送では統合担当が同じ順で当て直し、対象の一覧と写らなかった «» の一覧を script の出力で検収する"
+      },
+      {
+        "id": "Q-CPR-R1",
+        "status": "closed",
+        "source": "1 巡目のレビュー（ヘルツ NO-GO、Opus の子の条件付き GO、Gemini 推奨しない）を当てた統合担当の決め（2026-12-11 r1）",
+        "closed": "(1) r0 の P4-CPR-D-PUBTYPES を外した。publicTypes の照合は作者裁定 A' の字の外で、今のまま残す（ヘルツ: B は起草中の契約の型名の誤記も通す）。(2) r0 の P4-CPR-D-RULE-PLACE を外した。A の置き場（spec §14）は実装担当に渡す雛形の中なので、AC05 は p4-order-plan.md §3.3 に置く。p4-order-plan.md に配送の手順だけの節は無く、§3.3 が配送の進め方を書く所。(3) Gemini の「checker を baseOid で分け、契約を書き換えない」案は、checker に新しい照合を足すので作者裁定 A' の外として採らない"
       }
     ],
     "operationContract": {
@@ -88,7 +66,7 @@
   "contract": {
     "contractId": "P4-CONTRACT-PATH-REFS-001",
     "mode": "implementation",
-    "objective": "配送済みの契約の行の引用（«» つきの file:行）を path だけにし、契約の meta の manifest・sequences の digest の 2 欄と、それを照らす checker の 2 行を消す（作者裁定 2026-12-11 15:0x、選んだ字「A' 同じ方針で起草まで」。main に載せるかは別に聞く）。今の check-contract.mjs は配送済みの契約の引用も毎回 HEAD の行と照らすので、src に行を足すたびに古い契約の行番号を付け直すことになり、src にも「行を足さない」書き方が出ている。digest の 2 欄は fixture を足すたびに全契約を書き換える。根拠は Vault の Artifacts/FlEq/2026-12-11-新築の肥大の監査.md の §2 (b)(c) と §10（repo の外）。凍結した測定の証拠（台帳 78）と frozen の前提は対象から外す。電文の読み取り・画面・通知・保存は変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く。本契約は試験を足さない",
+    "objective": "配送済みの契約の行の引用（«» つきの file:行）を path だけにし、契約の meta の manifest・sequences の digest の 2 欄と、それを照らす checker の 2 行を消す（作者裁定 2026-12-11 15:0x、選んだ字「A' 同じ方針で起草まで」。main に載せるかは別に聞く）。今の check-contract.mjs は配送済みの契約の引用も毎回 HEAD の行と照らすので、src に行を足すたびに古い契約の行番号を付け直すことになり、src にも「行を足さない」書き方が出ている。digest の 2 欄は fixture を足すたびに全契約を書き換える。根拠は Vault の Artifacts/FlEq/2026-12-11-新築の肥大の監査.md の §2 (b)(c) と §10（repo の外）。凍結した測定の証拠（台帳 78 の 2 本と E05 の 3 本）と frozen の前提は対象から外す。電文の読み取り・画面・通知・保存は変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く。本契約は試験を足さない",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -102,13 +80,14 @@
       "reconstruction/src/measurement/eew-e01/frozen.ts",
       "reconstruction/test/eew-e01/adoption.mjs",
       "reconstruction/test/eew-e01/draft.mjs",
-      "reconstruction/test/chrome-eew/smoke.mjs"
+      "reconstruction/test/chrome-eew/smoke.mjs",
+      "reconstruction/contracts/p4-order-plan.md"
     ],
     "allowedPaths": [
-      "reconstruction/contracts/check-contract.mjs（AC01 の 2 か所だけ。P4-CPR-D-PUBTYPES=B のときは publicTypes の assert も）",
+      "reconstruction/contracts/check-contract.mjs（AC01 の 2 か所だけ）",
       "reconstruction/contracts/*.json（統合担当だけ: AC02〜AC04 の書き換えと meta.sha256 の取り直し）",
-      "reconstruction/tools/corpus/sequences.json（統合担当だけ: AC04 の «» の付け直しと meta.sha256 の取り直し）",
-      "docs/specs/reconstruction-p0-contracts.md（統合担当だけ: AC05 の 1 行の末尾）"
+      "reconstruction/contracts/*.md（統合担当だけ: AC04 の «» の付け直しと、p4-order-plan.md の AC05 の 1 行の末尾）",
+      "reconstruction/tools/corpus/sequences.json（統合担当だけ: AC04 の «» の付け直しと meta.sha256 の取り直し）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -154,8 +133,8 @@
       "なし"
     ],
     "outOfScope": [
-      "配送済みかを表す欄を契約に足すこと、checker に新しい照合を足すこと",
-      "台帳 78 の 2 本（P3-MEASURE-HARNESS-001・P3-WEATHER-LIGHT-002）の引用、発注が残る契約の引用、baseOid が unassigned の契約の引用",
+      "配送済みかを表す欄を契約に足すこと、checker に新しい照合を足すこと、publicTypes の照合（check-contract.mjs の export の assert）を変えること",
+      "除外の契約（P4-CPR-D-DELIVERED の A）と baseOid が unassigned の契約の、照らす欄の引用。除外は手順 1 にだけ効き、手順 2（AC03）と手順 3（AC04）は除外の契約にも当てる",
       "契約の地の文（requirement・closed・reason など、checker が照らさない欄）の «» を path だけにすること",
       "済んだ記録（questionResolutions・decisionBranches）を畳むこと（監査 §10 の「記録」A で、本契約の後）",
       "sequences.json の manifestSha256 の欄と check-sequences.mjs の照合",
@@ -165,28 +144,28 @@
     "acceptanceChecks": [
       {
         "id": "P4-CPR-AC01",
-        "requirement": "checker の差分（作者裁定 A' の 2 つ）: reconstruction/contracts/check-contract.mjs の meta の exactKeys の並び（起草の時点で :48〜:51）から 'manifestSha256'・'sequencesSha256' の 2 語を消し、meta.manifestSha256・meta.sequencesSha256 を manifest・sequences の meta.sha256 と照らす 2 行（起草の時点で :60〜:61）を消す。ほかの行は変えない。checker に欄・照合を足さない（P4-CPR-D-PUBTYPES=B と裁かれたときだけ、publicTypes の export の assert を消し、file を読む 1 行にする）",
+        "requirement": "checker の差分（作者裁定 A' の 2 つ）: reconstruction/contracts/check-contract.mjs の meta の exactKeys の並び（起草の時点で :48〜:51）から 'manifestSha256'・'sequencesSha256' の 2 語を消し、meta.manifestSha256・meta.sequencesSha256 を manifest・sequences の meta.sha256 と照らす 2 行（起草の時点で :60〜:61）を消す。ほかの行は変えない。checker に欄・照合を足さない",
         "evidenceRefs": [
           "reconstruction/contracts/check-contract.mjs"
         ]
       },
       {
         "id": "P4-CPR-AC02",
-        "requirement": "手順 1（配送済みの契約の行の引用を path だけにする 1 回の書き換え）: (1) 対象は P4-CPR-D-DELIVERED=A の契約。対象の一覧は統合担当が配送の前に checkout の未追跡の場所で回す使い捨ての script の出力（repo に入れない、本文に写さない）で、統合担当が除外の名と理由を確かめる。本契約は対象に入れない（baseOid が unassigned の間は自動で外れる）。(2) 対象の契約の meta.contractTypeRef・acceptanceChecks[].evidenceRefs・testMapping[].referenceIds の「file:行 «anchor»」を「file」にする。「file#expectedId」と、もとから path だけの引用は変えない。(3) 次の引用は変えない: (a) 引いた行が、status が frozen で始まる記録（questionResolutions・resourceLimits）の中にあるもの（frozen の前提を引く引用） (b) その引用の行そのものが、ほかの所（契約の JSON の字、sequences.json）の «» に引かれているもの（path にしない。ただし (4) や手順 3 でその行の字が変わることはある、AC04 (3)）。(4) 書き換えた後の 1 つの配列の中で同じ字が並んだら、先の 1 つを残して後を消す（check-contract の配列の重複の禁止を満たすため）。(5) この 3 つの欄の外は 1 byte も変えない（地の文の «» も変えない）。書き換えた契約の meta.sha256 を取り直す",
+        "requirement": "手順 1（配送済みの契約の行の引用を path だけにする 1 回の書き換え）: (1) 対象は P4-CPR-D-DELIVERED=A の契約（除外は契約 ID で当てる）。対象の一覧は統合担当が配送の前に checkout の未追跡の場所で回す使い捨ての script の出力（repo に入れない、本文に写さない）で、統合担当が除外の名と理由を確かめる。(2) 対象の契約の meta.contractTypeRef・acceptanceChecks[].evidenceRefs・testMapping[].referenceIds の「file:行 «anchor»」を「file」にする。「file#expectedId」と、もとから path だけの引用は変えない。(3) 次の引用は変えない: (a) 引いた行が、status が frozen で始まる記録（questionResolutions・resourceLimits）の中にあるもの（frozen の前提を引く引用） (b) その引用の行が、手順 1 の後にも残る «»（契約の JSON の字、reconstruction/contracts/*.md、sequences.json の «»。reconstruction/contracts/ を省いた書き方を含む）に引かれているもの。手順 1 で path にする引用の中の «» は残らない «» として数え、残す行が変わらなくなるまで判定を繰り返す。(4) 書き換えた後の 1 つの配列の中で同じ字が並んだら、先の 1 つを残して後を消す（check-contract の配列の重複の禁止を満たすため）。(5) この 3 つの欄の外は 1 byte も変えない（地の文の «» も変えない）。書き換えた契約の meta.sha256 を取り直す",
         "evidenceRefs": [
           "reconstruction/contracts/check-contract.mjs"
         ]
       },
       {
         "id": "P4-CPR-AC03",
-        "requirement": "手順 2: 全契約（本契約を含む）の meta から manifestSha256・sequencesSha256 の 2 行を消し、各契約の meta.sha256 を取り直す。meta の欄の順はほかは変えない（draftedFromOid・sha256 を先頭に置く checker の規約のまま）",
+        "requirement": "手順 2: 全契約（本契約と除外の契約を含む）の meta から manifestSha256・sequencesSha256 の 2 行を消し、各契約の meta.sha256 を取り直す。meta の欄の順はほかは変えない（draftedFromOid・sha256 を先頭に置く checker の規約のまま）",
         "evidenceRefs": [
           "reconstruction/contracts/check-contract.mjs"
         ]
       },
       {
         "id": "P4-CPR-AC04",
-        "requirement": "手順 3 と配送の順: (1) 手順 1 → 手順 2 → 手順 3 の順に当て、3 つを同じ push に入れる（手順 1・2 だけでは check-contract と check-sequences が FAIL する、Q-CPR-DRYRUN）。(2) 手順 3: 残った（path だけにしていない）«» のうち契約の JSON を引くものを、引いた行の中身で今の行へ付け直す。契約の JSON の中の «» は repo の外の道具 reanchor-target.py で、引かれた契約の file ごとに付け直す。sequences.json の «» は P4-CPR-D-SEQ=A なら同じ式（引いた行の中身で探す）で付け直し、sequences.json の meta.sha256 を取り直す。(3) 次の «» は道具で付け直せないので、script の出力で一覧にし、統合担当が手で新しい行と anchor を書くか path だけにする: (a) 引いた行の中にも契約の JSON を引く «» があり、手順 3 でその «» を付け直すと字が変わる行を引くもの (b) 引いた行が (2) の (b) で残した行で、(4) の重複の削除で配列の最後になり末尾の , が落ちたもの (c) 本契約の前から外れている地の文の «»（reanchor-target.py はこれに当たると止まる）。(4) 付け直した契約の meta.sha256 を取り直す。(5) 終わりに check-manifest・check-sequences・check-contract が 3 本とも rc 0",
+        "requirement": "手順 3 と配送の順: (1) AC01 と手順 1 → 手順 2 → 手順 3 を 1 つの commit にまとめ、その commit で check-manifest・check-sequences・check-contract が 3 本とも rc 0（AC01 だけ、手順 1・2 だけの commit はどれかが FAIL する、Q-CPR-DRYRUN）。(2) 対象: 契約の JSON（除外の契約を含む）・reconstruction/contracts/*.md・sequences.json の中の、契約の JSON か reconstruction/contracts/*.md の行を引く «»（reconstruction/contracts/ を省いた書き方を含む）。(3) 1 回目: 手順 1・2 の前と後の契約の JSON の行の diff で、引いた行の前の位置を後の位置へ写し、行番号だけを替える。前の木で既に外れていた «» と、diff で行が写らない «» は替えない。(4) 2 回目: 引いた行の中身が変わった «» の anchor を、今の行の中身で取り直す。取り直しで字の変わった行を引く «» もあるので、替わる «» が無くなるまで繰り返す。(5) (3) で写らなかった «» は script の出力で一覧にして統合担当に返し、統合担当が同じ記録・同じ項目の新しい行と anchor を手で書く（path だけにしない）。前の木で既に外れていた地の文の «» は変えない。(6) 書き換えた契約の JSON と sequences.json の meta.sha256 を取り直す",
         "evidenceRefs": [
           "reconstruction/contracts/check-contract.mjs",
           "reconstruction/tools/corpus/sequences.json"
@@ -194,9 +173,9 @@
       },
       {
         "id": "P4-CPR-AC05",
-        "requirement": "これからの配送: P4-CPR-D-RULE-PLACE=A の行の末尾に 1 文を書き足す。文は「配送の commit で、統合担当はその契約の meta.contractTypeRef・evidenceRefs・referenceIds の行の引用を path だけにする（frozen の前提を引く引用と、ほかの «» に引かれた行は残す）。」とする。行を足さない。新しい checker・欄は作らない。発注が残る契約は、最後の発注の配送の commit で当てる",
+        "requirement": "これからの配送: reconstruction/contracts/p4-order-plan.md の §3.3 の「節目以外では後続の着手が Codex を待たない（P3 の D-P3-10 と同じ）。」の行（起草の時点で :239。この行を引く «» は無い）の末尾に次の 1 文を書き足す（行を足さない）。「配送の commit で、統合担当はその契約の meta.contractTypeRef・evidenceRefs・referenceIds の行の引用を path だけにし（frozen の前提を引く引用と、残るほかの «» に引かれた行は残す）、同じ配列の重複を消し、残る «» を付け直して meta.sha256 を取り直す（P4-CONTRACT-PATH-REFS-001 の AC02〜AC04 と同じ。発注が残る契約は最後の発注の配送で当てる。本契約の後に main に載せる起草中の契約は、meta の manifestSha256・sequencesSha256 の 2 行を消してから載せる）。」新しい checker・欄は作らない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md"
+          "reconstruction/contracts/p4-order-plan.md"
         ]
       }
     ],
@@ -233,9 +212,9 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "対象の一覧と、中身で探せない «» の一覧（どちらも script の出力）を統合担当が検収したことを、配送の記録に 1 行で書く。一覧そのものは契約に写さない",
+      "対象の一覧と、手順 3 の 1 回目で写らなかった «» の一覧（どちらも script の出力）を統合担当が検収したことを、配送の記録に 1 行で書く。一覧そのものは契約に写さない",
       "最小実装: 仕組みを足さない。書き換えの script は使い捨てで repo に入れない",
-      "残存: (1) 地の文の «» は照らされないまま残り、行がずれても気づかない（今と同じ） (2) 発注が残る契約と台帳 78 の 2 本は今の照合のまま (3) P4-CPR-D-SEQ=A なら sequences.json の «» は記録を畳む段で扱い直す"
+      "残存: (1) 地の文の «» は照らされないまま残り、行がずれても気づかない（今と同じ） (2) 除外の契約は今の照合のまま (3) sequences.json の «» は記録を畳む段で扱い直す (4) path だけの引用も file があるかは照らす（check-contract.mjs の evidence）ので、T0・FG などで file を消すか動かすと、その file を引く配送済みの契約の書き換えが要る (5) p3-repl-closed.json の地の文が p3-terminal-windows.json:277 を引く «» は ff0a197f の時点で既に外れていて、本契約でも直さない（AC04 (5)） (6) reconstruction/contracts/*.md の «» の無い「契約の JSON:行」の書き方は、手順 1・2 で行が動くとずれる（照らす道具は無い、今と同じ）"
     ],
     "unresolvedQuestions": [
       {
@@ -247,8 +226,6 @@
         ],
         "resolveBy": "baseOid を割り当てる前",
         "requiredEvidence": [
-          "P4-CPR-D-SEQ の作者裁定",
-          "P4-CPR-D-PUBTYPES の作者裁定",
           "本契約を main に載せるかの作者の判断（裁定 A' は起草とレビューまで）"
         ]
       }
