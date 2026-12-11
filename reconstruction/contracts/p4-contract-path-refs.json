@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ff0a197f8cb78bb0961ef72226084ede64a43043",
-    "sha256": "8f4ebd7023e5716b43b0b5e993cdd197886b32c93defbbf2d11e9f9ab9f491fa",
+    "sha256": "4f5d0393c1bd682fec61d58fd72242fecb6b377039b210c8145b7fe770e6d882",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -48,7 +48,7 @@
         "id": "Q-CPR-DRYRUN",
         "status": "closed",
         "source": "統合担当の起草 r1（2026-12-11、82e8e4a5 の CoW の写しの木で、AC01〜AC05 を使い捨ての script で当てた）",
-        "closed": "(1) AC01 だけ、手順 1 だけ、手順 1・2 だけの木では、check-contract・check-sequences のどれかが FAIL する（r0 の試し）。(2) AC02 (3)(b) の判定は 2 回で変わらなくなった。(3) 手順 3 の 1 回目（diff の位置）で写らなかった «» は 2 個: 既に外れていた地の文の 1 個（p3-terminal-windows.json:277 を引く、変えない）と、(3)(b) で残した行が重複の削除で配列の最後になり末尾の , が落ちた行を引く地の文の 1 個。後者は同じ配列の同じ要素の新しい行へ手で付け直した。(4) その後、check-manifest・check-sequences・check-contract の 3 本とも rc 0。(5) 引いた行を中身だけで探す付け直しは、path にした行と字が同じになる行を取り違えることがある（r0 の試し）ので、手順 3 の 1 回目は位置で付け直す",
+        "closed": "(1) AC01 だけ、手順 1 だけ、手順 1・2 だけの木では、check-contract・check-sequences のどれかが FAIL する（r0 の試し）。(2) AC02 (3)(b) の判定は 2 回で変わらなくなった。(3) 手順 3 の 1 回目（diff の位置）で写らなかった «» は 2 個: 既に外れていた地の文の 1 個（p3-terminal-windows.json:277 を引く、変えない）と、(3)(b) で残した行が重複の削除で配列の最後になり末尾の , が落ちた行を引く地の文の 1 個。後者は同じ配列の同じ要素の新しい行へ手で付け直した。r2 の規則（checker が読む欄だけを引く側に数える）の試しでは、手直しは 5 個（同じ配列に残った同じ file の要素の行へ）と既に外れていた 1 個（変えない）。(4) その後、check-manifest・check-sequences・check-contract の 3 本とも rc 0。(5) 引いた行を中身だけで探す付け直しは、path にした行と字が同じになる行を取り違えることがある（r0 の試し）ので、手順 3 の 1 回目は位置で付け直す",
         "remaining": "写しの木の試しで、配送の commit ではない。配送では統合担当が同じ順で当て直し、対象の一覧と写らなかった «» の一覧を script の出力で検収する"
       },
       {
@@ -214,7 +214,7 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
       "対象の一覧と、手順 3 の 1 回目で写らなかった «» の一覧（どちらも script の出力）を統合担当が検収したことを、配送の記録に 1 行で書く。一覧そのものは契約に写さない",
       "最小実装: 仕組みを足さない。書き換えの script は使い捨てで repo に入れない",
-      "残存: (1) 地の文の «» は照らされないまま残り、行がずれても気づかない（今と同じ） (2) 除外の契約と、AC02 (3)(b) で残した行の引用（src の行を引くものを含む）は今の照合のまま (3) sequences.json の «» は記録を畳む段で扱い直す (4) path だけの引用も file があるかは照らす（check-contract.mjs の evidence）ので、T0・FG などで file を消すか動かすと、その file を引く配送済みの契約の書き換えが要る (5) p3-repl-closed.json の地の文が p3-terminal-windows.json:277 を引く «» は ff0a197f の時点で既に外れていて、本契約でも直さない（AC04 (5)） (6) reconstruction/contracts/*.md の «» の無い「契約の JSON:行」の書き方は、手順 1・2 で行が動くとずれる（照らす道具は無い、今と同じ） (7) 除外の P3-E05P-CLASSIFY-001 の evidenceRefs が引く p3-measure-harness.json の meta.sha256 の行は、手順 2 で値が変わり、手順 3 で新しい値の anchor に付け直す（凍結 manifest の値とは ff0a197f の時点で既に一致していない、Q-CPR-READERS (3)） (8) 配送で行の引用を path にし忘れても check-contract は通る（止めるのは meta の 2 欄の exactKeys だけ）。AC05 は p4-order-plan.md に置くので、P5 から後の契約には効かない"
+      "残存: (1) 地の文の «» は照らされないまま残り、行がずれても気づかない（今と同じ） (2) 除外の契約と、AC02 (3)(b) で残した行の引用（r2 の試しでは docs/specs を引く 4 行で、src の行を引くものは残らない）は今の照合のまま (3) sequences.json の «» は記録を畳む段で扱い直す (4) path だけの引用も file があるかは照らす（check-contract.mjs の evidence）ので、T0・FG などで file を消すか動かすと、その file を引く配送済みの契約の書き換えが要る (5) p3-repl-closed.json の地の文が p3-terminal-windows.json:277 を引く «» は ff0a197f の時点で既に外れていて、本契約でも直さない（AC04 (5)） (6) reconstruction/contracts/*.md の «» の無い「契約の JSON:行」の書き方は、手順 1・2 で行が動くとずれる（照らす道具は無い、今と同じ） (7) 除外の P3-E05P-CLASSIFY-001 の evidenceRefs が引く p3-measure-harness.json の meta.sha256 の行は、手順 2 で値が変わり、手順 3 で新しい値の anchor に付け直す（凍結 manifest の値とは ff0a197f の時点で既に一致していない、Q-CPR-READERS (3)） (8) 配送で行の引用を path にし忘れても check-contract は通る（止めるのは meta の 2 欄の exactKeys だけ）。AC05 は p4-order-plan.md に置くので、P5 から後の契約には効かない"
     ],
     "unresolvedQuestions": [
       {
