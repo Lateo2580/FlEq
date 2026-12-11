@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ff0a197f8cb78bb0961ef72226084ede64a43043",
-    "sha256": "4f5d0393c1bd682fec61d58fd72242fecb6b377039b210c8145b7fe770e6d882",
+    "sha256": "c149b814af211627cfccb8f00df295f8d81fe9473ad565f75554fd3a1aaba424",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -173,7 +173,7 @@
       },
       {
         "id": "P4-CPR-AC05",
-        "requirement": "これからの配送: reconstruction/contracts/p4-order-plan.md の §3.3 の「節目以外では後続の着手が Codex を待たない（P3 の D-P3-10 と同じ）。」の行（起草の時点で :239。この行を引く «» は無い）の末尾に次の 1 文を書き足す（行を足さない）。「配送の commit で、統合担当はその契約の meta.contractTypeRef・evidenceRefs・referenceIds の行の引用を path だけにし（frozen の前提を引く引用と、ほかの契約の meta.contractTypeRef・evidenceRefs・referenceIds か sequences.json の «» に引かれた行は残す）、同じ配列の重複を消し、残る «» を付け直して meta.sha256 を取り直す（P4-CONTRACT-PATH-REFS-001 の AC02〜AC04 と同じ。発注が残る契約は最後の発注の配送で当てる。これから測定の証拠として凍結する契約は、E05 と同じく凍結のときに対象から外す。本契約の後に main に載せる起草中の契約は、meta の manifestSha256・sequencesSha256 の 2 行を消してから載せる）。」新しい checker・欄は作らない",
+        "requirement": "これからの配送: reconstruction/contracts/p4-order-plan.md の §3.3 の「節目以外では後続の着手が Codex を待たない（P3 の D-P3-10 と同じ）。」の行（起草の時点で :239。この行を引く «» は無い）の末尾に次の 1 文を書き足す（行を足さない）。「配送の commit で、統合担当はその契約の meta.contractTypeRef・evidenceRefs・referenceIds の行の引用を path だけにし（frozen の前提を引く引用と、ほかの契約の meta.contractTypeRef・evidenceRefs・referenceIds か sequences.json の «» に引かれた行は残す）、同じ配列の重複を消し、残る «» を付け直して meta.sha256 を取り直す（P4-CONTRACT-PATH-REFS-001 の AC02〜AC04 と同じ。発注が残る契約は最後の発注の配送で当てる。測定の証拠として凍結する予定のある契約は、E05 と同じく配送の変換の対象から外す（配送が凍結より先に来ても行の引用を残す）。本契約の後に main に載せる起草中の契約は、meta の manifestSha256・sequencesSha256 の 2 行を消してから載せる）。」新しい checker・欄は作らない",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md"
         ]
