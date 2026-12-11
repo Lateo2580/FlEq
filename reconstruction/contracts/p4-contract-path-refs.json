@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ff0a197f8cb78bb0961ef72226084ede64a43043",
-    "sha256": "c149b814af211627cfccb8f00df295f8d81fe9473ad565f75554fd3a1aaba424",
+    "sha256": "53ca2e0256f779c3c44c3f38882a2fbf81a3ce0b3a27337d7e89ba98856f1656",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
@@ -28,8 +28,8 @@
         "B": "A に加えて、HEAD の commit の題に契約 ID と実装・配送の語がある契約だけにする",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当が発注前点検で決める）",
-        "ruling": "",
+        "status": "確定（統合担当、2026-12-11 発注前点検）",
+        "ruling": "A",
         "reason": "B は P1・P2 の頃の commit の題に契約 ID が無いので、配送済みの P1-PARSER-BOUNDARY-001 などを外してしまう。A は新しい欄を足さない（作者裁定 A' の範囲）。E05 の 3 本は windows.mjs を行で引き、凍結 manifest に契約の hash を持たれるので、裁定の「凍結した測定の証拠」に入ると統合担当が読んだ（1 巡目のヘルツの指摘。P3-E05Y-SPLIT-001 の行の約束の AC は、分類の窓・上乗せの窓の契約の digest が凍結 manifest に入っているのでその windows.mjs の anchor を書き換えない、と書く）。本契約は baseOid を割り当てた後も ID で外す。凍結 manifest に入る P3-SEISMIC-PLACE-001・P3-LIFETIME-AND-EEW-GATE-001 は、自分の引用を守る条文が無いので対象のままにする（統合担当の読み。測定の証拠は adoption.mjs が測った commit の契約を読むので壊れない）",
         "affects": [
           "P4-CPR-AC02"
@@ -56,6 +56,13 @@
         "status": "closed",
         "source": "1 巡目のレビュー（ヘルツ NO-GO、Opus の子の条件付き GO、Gemini 推奨しない）を当てた統合担当の決め（2026-12-11 r1）",
         "closed": "(1) r0 の P4-CPR-D-PUBTYPES を外した。publicTypes の照合は作者裁定 A' の字の外で、今のまま残す（ヘルツ: B は起草中の契約の型名の誤記も通す）。(2) r0 の P4-CPR-D-RULE-PLACE を外した。A の置き場（spec §14）は実装担当に渡す雛形の中なので、AC05 は p4-order-plan.md §3.3 に置く。p4-order-plan.md に配送の手順だけの節は無く、§3.3 が配送の進め方を書く所。(3) Gemini の「checker を baseOid で分け、契約を書き換えない」案は、checker に新しい照合を足すので作者裁定 A' の外として採らない"
+      },
+      {
+        "id": "Q-CPR-AUTHOR",
+        "status": "closed",
+        "source": "作者の言葉 2026-12-11 16:3x（ご主人が AskUserQuestion で選んだ選択肢の字。問いの字と選択肢の説明は統合担当〔親〕が書いた）",
+        "closed": "〔作〕行の照合の契約は「A ゲートまで、main は再度聞く (Recommended)」、配送の決まり AC05 は「A 入れる (Recommended)」。〔作〕が裏付けるのは 2 つの選択肢の字を選んだことまで。発注前点検（統合担当、2026-12-11）: P4-CPR-D-DELIVERED を A で確定した。配送を終えていない契約は、ff0a197f の履歴の commit の題で確かめて P4-EEW-DISPLAY-001（発注 1b が残る）の 1 本。baseOid は本契約の file を持つ r2 の最後の commit（11638055、ff0a197f の上）にした（ff0a197f は本契約の file を持たず、check-contract.mjs の git cat-file で止まる）",
+        "remaining": "main に載せるかは、ゲートの後に作者に再度聞く"
       }
     ],
     "operationContract": {
@@ -67,7 +74,7 @@
     "contractId": "P4-CONTRACT-PATH-REFS-001",
     "mode": "implementation",
     "objective": "配送済みの契約の行の引用（«» つきの file:行）を path だけにし、契約の meta の manifest・sequences の digest の 2 欄と、それを照らす checker の 2 行を消す（作者裁定 2026-12-11 15:0x、選んだ字「A' 同じ方針で起草まで」。main に載せるかは別に聞く）。今の check-contract.mjs は配送済みの契約の引用も毎回 HEAD の行と照らすので、src に行を足すたびに古い契約の行番号を付け直すことになり、src にも「行を足さない」書き方が出ている。digest の 2 欄は fixture を足すたびに全契約を書き換える。根拠は Vault の Artifacts/FlEq/2026-12-11-新築の肥大の監査.md の §2 (b)(c) と §10（repo の外）。凍結した測定の証拠（台帳 78 の 2 本と E05 の 3 本）と frozen の前提は対象から外す。電文の読み取り・画面・通知・保存は変えない。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く。本契約は試験を足さない",
-    "baseOid": "unassigned",
+    "baseOid": "116380559f8eccad85268b16d38ca21710e0b04a",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -216,20 +223,6 @@
       "最小実装: 仕組みを足さない。書き換えの script は使い捨てで repo に入れない",
       "残存: (1) 地の文の «» は照らされないまま残り、行がずれても気づかない（今と同じ） (2) 除外の契約と、AC02 (3)(b) で残した行の引用（r2 の試しでは docs/specs を引く 4 行で、src の行を引くものは残らない）は今の照合のまま (3) sequences.json の «» は記録を畳む段で扱い直す (4) path だけの引用も file があるかは照らす（check-contract.mjs の evidence）ので、T0・FG などで file を消すか動かすと、その file を引く配送済みの契約の書き換えが要る (5) p3-repl-closed.json の地の文が p3-terminal-windows.json:277 を引く «» は ff0a197f の時点で既に外れていて、本契約でも直さない（AC04 (5)） (6) reconstruction/contracts/*.md の «» の無い「契約の JSON:行」の書き方は、手順 1・2 で行が動くとずれる（照らす道具は無い、今と同じ） (7) 除外の P3-E05P-CLASSIFY-001 の evidenceRefs が引く p3-measure-harness.json の meta.sha256 の行は、手順 2 で値が変わり、手順 3 で新しい値の anchor に付け直す（凍結 manifest の値とは ff0a197f の時点で既に一致していない、Q-CPR-READERS (3)） (8) 配送で行の引用を path にし忘れても check-contract は通る（止めるのは meta の 2 欄の exactKeys だけ）。AC05 は p4-order-plan.md に置くので、P5 から後の契約には効かない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-CPR-AUTHOR",
-        "owner": "user",
-        "blocks": [
-          "P4-CPR-AC01",
-          "P4-CPR-AC04",
-          "P4-CPR-AC05"
-        ],
-        "resolveBy": "baseOid を割り当てる前",
-        "requiredEvidence": [
-          "本契約を main に載せるか、これからの配送で行の引用を path にする決まり（AC05）も入れるかの作者の判断（裁定 A' は起草とレビューまで）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
