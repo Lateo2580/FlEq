@@ -1,10 +1,8 @@
 {
   "meta": {
     "draftedFromOid": "e7440188a03355302dea96f68773497a834f1076",
-    "sha256": "9ade50933b938f4d4d0e758ad1bdf8e852966261c352b9131be8f0cd1a20e6e0",
+    "sha256": "9f838a07f8f36f3ff493d594d7826425d64cc17d333c4db6a66223bc7fad6edc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -280,8 +278,8 @@
           "reconstruction/test/eew-e01/windows.mjs:203 «ceeb57ed26a79770»",
           "reconstruction/src/domains/eew/eew.ts:539 «a0a1c46320224f8c»",
           "reconstruction/src/domains/eew/eew.ts:540 «533bdccc801402bd»",
-          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:430 «dddd02e05041ae59»",
-          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:558 «5381e7ef5b71152e»",
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:401 «dddd02e05041ae59»",
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:526 «5381e7ef5b71152e»",
           "reconstruction/test/eew-e01/e12-run.mjs:99 «4237bba2f4a5f589»"
         ]
       },
@@ -299,7 +297,7 @@
           "reconstruction/test/eew-e01/windows.mjs:681 «52fe27559ee72151»",
           "reconstruction/test/eew-e01/windows.mjs:778 «215d969732118225»",
           "reconstruction/test/eew-e01/windows.mjs:647 «2132c250851542af»",
-          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:72 «c03f231a18df7bb9»"
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:70 «c03f231a18df7bb9»"
         ]
       },
       {
@@ -323,8 +321,8 @@
           "reconstruction/src/runtime/composition-root.ts:966 «8ae52d9d693e7af3»",
           "reconstruction/src/host/host.ts:436 «8edb03cbaac4d5d9»",
           "reconstruction/src/host/host.ts:481 «ad819a23ad1211bf»",
-          "reconstruction/contracts/p3-tsunami-e01.json:140 «5ba34e07c2110ba7»",
-          "reconstruction/contracts/p3-unit-write-right.json:310 «1435b3b874c0acbe»",
+          "reconstruction/contracts/p3-tsunami-e01.json:138 «5ba34e07c2110ba7»",
+          "reconstruction/contracts/p3-unit-write-right.json:308 «1435b3b874c0acbe»",
           "reconstruction/test/eew-e01/run.mjs:57 «b37eec46bddb82f9»"
         ]
       },
@@ -332,13 +330,13 @@
         "id": "P3-MH-AC04",
         "requirement": "E14のowner側の区間の別報告（P3-UWR-AC08の「owner側の区間はmonotonicMs−ownerMonotonicMsとして別に報告する」）: 束ごと・unitごとに、その束の入力のgenerationRaisedの行のmonotonicMs−ownerMonotonicMsを求め、summarizeE14の結果にunitごとの分位点（p50・p99・max）と、ownerMonotonicMsが無いかnullの行の数（C4の凍結記録の形）を足す。数える束はdirty→ackと同じ成立（linked）した束（発注前点検で明記、Q-MH-PRECHECK）。owner側の区間はe14Bundleが既に引いた起点の行から取り、新しい索引を作らない。ownerMonotonicMsの無い行は0と数えない。dirty→ack・成立の判定（区間の重なり）・既存のfieldの値は変えない。UWRのallowedPathsはaux-measures.mjsとその試験を含み（outOfScopeもeew-e01/**のうちこの2つを除外から外している）、AC08の起点の付け替えは入ったが別報告の部分が実装されなかったので、本契約で足す。無いと: 測り直しのE14で、起点を早めた分（射影・返信の複製・配送）の大きさが見えず、C4のdirty→ackと新しいdirty→ackの差を読めない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-unit-write-right.json:380 «329401348c542c21»",
-          "reconstruction/contracts/p3-unit-write-right.json:312 «02a53fcf7bc48948»",
+          "reconstruction/contracts/p3-unit-write-right.json:371 «329401348c542c21»",
+          "reconstruction/contracts/p3-unit-write-right.json:310 «02a53fcf7bc48948»",
           "reconstruction/test/eew-e01/aux-measures.mjs:410 «812a5ad664b7c4c5»",
           "reconstruction/test/eew-e01/aux-measures.mjs:421 «d7ce74bc04a03c59»",
           "reconstruction/test/eew-e01/aux-measures.mjs:426 «52c240b3911f64ad»",
           "reconstruction/test/eew-e01/aux-measures.mjs:435 «9cb78adaba14f5c7»",
-          "reconstruction/contracts/p3-unit-write-right.json:159 «2ccb331424ae8c21»"
+          "reconstruction/contracts/p3-unit-write-right.json:157 «2ccb331424ae8c21»"
         ]
       },
       {
@@ -359,7 +357,7 @@
           "reconstruction/test/eew-e01/chrome.mjs:9 «dfb9c8b3d812a4fb»",
           "reconstruction/test/eew-e01/run.mjs:52 «cab6c91895dbfeb0»",
           "reconstruction/test/eew-e01/run.mjs:1628 «5a191d36fab5dd3b»",
-          "reconstruction/contracts/p3-weather-light-step2.json:487 «b4e1875e865b225c»",
+          "reconstruction/contracts/p3-weather-light-step2.json:485 «b4e1875e865b225c»",
           "reconstruction/test/eew-e01/run.mjs:1580 «764d61677bbfed34»",
           "reconstruction/test/eew-e01/draft.mjs:326 «c1c3f5ca48882b23»",
           "reconstruction/test/eew-e01/draft.mjs:328 «93464ea583f3067c»",
@@ -370,13 +368,13 @@
         "id": "P3-MH-AC06",
         "requirement": "測り直しのmanifestの作り方と凍結の手順（統合担当）。共通: 新しいmanifestIdで、inheritsManifestIdはa10-p2-20260930b、負荷N・P・CはA10のまま、trialSetupはAC05(1)の1組、o09Subset.sequencesSha256は今のsequences.jsonのmeta.sha256、contractSha256はAC05(3)、機械の値はAC05(4)。凍結の前に同じ機械で短い予備（--preliminary、件数を絞る。draftはAC05(6)の引数でAC05(1)の1組から作る）を走らせ、AC08の確かめを通してから凍結する。正式の窓は--manifestと--windows <id,...>で選ぶ。凍結の後に条件を変えるときは新しいmanifestId（P3-C4-AC10・AC11の規則）。凍結から正式の窓の終わりまで、測るcheckoutのcommitを変えない（載せた契約のfileのanchorの同期も含む。日を跨ぐ再開はresumeの照合gitHeadが止める）。C4（p3-c4-formal-20261007・p3-c4-formal-deadline-20261008）・C6（p3-c6-formal-20261009）・A10の凍結manifestと結果、e7440188のE05-Pのmanifest（p3-wl2-e05p-20261011b）は書き換えず、結果は新しいmanifestIdのwindowsの下に置く。(1) E05-P（Q-WL2-E05P）: 母集団の値はC4の凍結の値を写し、窓はe02-P-run1〜3とownerHeap-run1、上限400MiB。P3-MH-FULL-STATEがB・Dなら失効の前後の値を結果に並べる (2) Q-UWR-REMEASUREのMac miniの分: 窓はe14-run1（runCountはC4の凍結の値1のまま、束の数・間隔もC4のまま。C4のE14と同じ形で並べて書込み権の待ちの減り方を読むため。runを増やすと所要が束の数×20秒ずつ増え、C4と比べる値が増えない）、e07-N・e07-C、E01のmaxWeatherCheckpointEncodeStarted・maxForecastCheckpointSave・forecastDeadlineOverlap×3 run。3つの保存母集団のtriggerLeadMs・stopConditionはAC03(4)の予備の値で決め、C4の値との差（較正の引き金・tickの観測）を結果の報告に書く。ほかの3母集団の窓は--windowsに入れない。E14はAC04の別報告を出す (3) P3-C6-AC09のPi予備確認とQ-UWR-REMEASUREのPi第1・2段は、本契約の後も走らせられないので測り直しに含めない: runnerはhostをいつも手元で起動して127.0.0.1につなぎ（run.mjsのWebSocketServerとopenPage）、津波の窓はChromeが要り--backend-onlyを拒み、chromeVersion()はmacOSのpathを起動する。別機械のharness（hostをPiで起動、ChromeはMac mini、別機械の時計の往復対応、spec:1141〜1143）が先に要り、P3-C6-AC09の順序はUWRのPiの窓が先（P3-PI-HARNESS-001 で別機械の harness を作った〔2026-10-28〕: runner と host は Pi に置き、--chrome-cdp・--display-host〔予備だけ〕で表示を Pi の明示の IPv4 に開いて Mac mini の Chrome に CDP でつなぐ。投入側の WS は Pi の中の 127.0.0.1 のまま、run.mjs の表示の宛先は host の displayHost に替わった）。作者裁定（2026-10-11朝、残りは全部この後）は、Piの第2段とP3-C6-AC09については本契約で閉じない（残存リスク(9)、Q-MH-AUTHOR） (4) PiのE03（Q-WL2-PI-E03）: AC05(5)の形でchrome.versionは「none (backend-only)」、窓は--windows e03-run1,e03-run2,e03-run3、Nodeは--node、機械の値はPiの予備のdraftの値。通知は正式どおりreal backend（runnerは正式でsilentを拒む）で、notificationProbeはPiで--notification realの予備（E01 fixedBacklogの--backend-onlyの短いrun。runnerがrunの記録のchannelsからidleかunavailableを書く）の値を写し、Mac miniのidle/idleを写さない。音の出力はPiの機械の側でミュートし、方法を記録する。本番の判定はP5のまま（judgmentPlaces）。無いと: 測り直しが、照合の集合・機械の値・CLI・継承の照合のどれかで起動前に止まるか、凍結した条件の出所が記録に残らない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-weather-light-step2.json:484 «599ff705b3c93a0e»",
-          "reconstruction/contracts/p3-weather-light-step2.json:500 «2147993e6823d492»",
-          "reconstruction/contracts/p3-unit-write-right.json:541 «7bc86a013043441a»",
-          "reconstruction/contracts/p3-tsunami-e01.json:563 «9a3f220a37e93834»",
-          "reconstruction/contracts/p3-tsunami-e01.json:578 «da21a56fd09d98a5»",
-          "reconstruction/contracts/p3-e01-reaccept.json:745 «9beb1ed747d10836»",
-          "reconstruction/contracts/p3-e01-reaccept.json:757 «de3ea7ee502cd62f»",
+          "reconstruction/contracts/p3-weather-light-step2.json:482 «599ff705b3c93a0e»",
+          "reconstruction/contracts/p3-weather-light-step2.json:498 «2147993e6823d492»",
+          "reconstruction/contracts/p3-unit-write-right.json:527 «7bc86a013043441a»",
+          "reconstruction/contracts/p3-tsunami-e01.json:518 «9a3f220a37e93834»",
+          "reconstruction/contracts/p3-tsunami-e01.json:528 «da21a56fd09d98a5»",
+          "reconstruction/contracts/p3-e01-reaccept.json:707 «9beb1ed747d10836»",
+          "reconstruction/contracts/p3-e01-reaccept.json:716 «de3ea7ee502cd62f»",
           "reconstruction/src/measurement/eew-e01/frozen.ts:234 «ee57ddbb85e54f08»",
           "reconstruction/contracts/p3-order-plan.md:112 «c81c3e4ab8b07d22»",
           "reconstruction/test/eew-e01/run.mjs:125 «54e15e304f5de7b0»",
@@ -392,7 +390,7 @@
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/test/eew-e01/windows.mjs:290 «3d5565c3f01e6621»",
-          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:76 «bec5ee5fa27c2d45»"
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:74 «bec5ee5fa27c2d45»"
         ]
       },
       {
@@ -402,7 +400,7 @@
           "reconstruction/contracts/p3-order-plan.md:159 «d81307e8b66b9886»",
           "reconstruction/src/domains/eew/eew.ts:616 «e1d1a8112f8bf816»",
           "reconstruction/src/domains/eew/eew.ts:617 «55298bcafeb5d84e»",
-          "reconstruction/contracts/p3-tsunami-e01.json:140 «5ba34e07c2110ba7»"
+          "reconstruction/contracts/p3-tsunami-e01.json:138 «5ba34e07c2110ba7»"
         ]
       }
     ],

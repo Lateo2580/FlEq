@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "ad0f4b255d7c422d23421c516d1b6d5bf8ad21cc",
-    "sha256": "59523d4aae6bd50bf12c829371fd6702790acddb8f6d34964d4c9c784e113d18",
+    "sha256": "d09547a56b8ef301fe8757f9e1ce2629f80b361067ae7c812e1987db92dccd55",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C3B-OWNER-STOP",
@@ -456,91 +454,57 @@
         "id": "P3-C3B-AC01",
         "requirement": "ownerごとの停止監視（spec:1190〜1191、P3-C3B-PROBE・WORKER-VIEW）: publisherはowner 4本〔P3-SEISMIC-PLACE-001 で 4 本〕それぞれに固定の小さい記録（RES-01）を持ち、既存の1秒tickで判定する（時刻はhostの注入時計のmonotonicMs、P2と同じ）。stalled: そのownerの最古の未完了要求（checkpointGrantを除く。送出時刻は種類ごとの固定の枠［RES-01］に持ち、その最小を取る。返信は順不同になりうる）の送出から5秒以上経つ。unresponsive: そのownerに未完了要求（checkpointGrantを除く）があり、max(最後の返信, 最古の未完了要求の送出)から5秒以上どの返信も無い。idleのownerにもtickごとのdeadline要求（P3-C3A-DEADLINES）が届くので、その返信が1秒周期の進捗応答になる。これで「返信は来るが特定の要求が終わらない」はstalledだけ、「threadが黙った」は両方（表示はunresponsive）になる。deferredとweatherCurrentのownerのdetail（P3-UF-PUBLIC-001・P3-UW-CANON-001で改訂）の未完了もこの2つの述語に入る。checkpointGrantはどちらの述語にも数えない（I/Oの遅延は§5.8の10秒監視［checkpointUncertain］の担当）。平常時はtickごとにdeadlineが届くので、塞がったownerはdeadlineの未完了で検出でき、stop()の後にdeadlineの送出が止まっても、checkpointのI/O中の健全なownerを終了の段で外さない。stoppedはAC02。表示のDisplayWorkerViewはowner 4本の判定とmailbox.isStalled（stalledとして）の最悪値（stopped＞unresponsive＞stalled＞healthy）とし、時刻はP3-C3B-WORKER-VIEWのA（lastProgressAtはmailboxのlastProgressMonotonicMs、lastResponseAtは最悪のownerの最後の返信）、終了完了でstoppedにする既存の規則は変えない。mailbox.isStalledを残す理由: owner がすべてidleなのにpendingが振り分けられない、というpublisher側の滞留はownerの記録に現れず、mailboxの述語にしか出ない（停止済みの実行場所の項目はAC02でmailboxから外すので、この述語が停止で張り付くことは無い）。状態が変わったtickで既存のheartbeat()を即時に呼び、/healthzへ同じtickで、snapshotへ次のtickの射影で反映する（DLV-01）。healthyへ戻すのはそのownerの実際の返信だけで、SSEのheartbeat送出・WSの受信・tick自身では戻さない（spec:1198）。C2のWS生存監視とは互いの応答を判定の根拠にしない（実行境界メモ§5）。診断は状態に入ったときに1回だけ、WARN mailboxStalled（componentはstalledがowner.<place>、unresponsiveがowner.<place>.response、durationMs付き）を入れ、healthyへ戻った後は再発報できる（RES-04）。stop()の後はtickでの状態判定と発報をしない（終了の段の開始時の除外判定は、AC03でこの述語をその時点の記録に1回だけ当てる）。P2-A10-AC13の写像（tickでのrecordWorkerResponse）はこれで置き換え、mailboxのrecordWorkerResponseはownerの返信を受けたときに呼ぶ。新しい監視のthread・process・timerを足さない（spec:1185）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1183 «6ed64babfc8a45df»",
-          "docs/specs/reconstruction-p0-contracts.md:1185 «3ffa1a2a4f822e9c»",
-          "docs/specs/reconstruction-p0-contracts.md:1190 «174d8e21c85706f2»",
-          "docs/specs/reconstruction-p0-contracts.md:1191 «e214e88096eaa2ba»",
-          "docs/specs/reconstruction-p0-contracts.md:1198 «45d7a5dc731dd19b»",
-          "docs/specs/reconstruction-p0-contracts.md:1204 «ecac160837b1b82d»",
-          "reconstruction/contracts/p3-execution-boundary.md:46 «851fe48544a19964»",
-          "reconstruction/contracts/p3-execution-boundary.md:47 «9c1d497c188dae5d»",
-          "reconstruction/contracts/p3-order-plan.md:33 «ddf3ab45709aa2a4»",
-          "reconstruction/contracts/p3-order-plan.md:248 «6e469cc97e6514dd»",
-          "reconstruction/contracts/p3-order-plan.md:258 «beaf047ac7f9d773»",
-          "reconstruction/contracts/p3-execution-split.json:75 «c7d7824e8a3cb37d»",
-          "reconstruction/contracts/p2-eew-e01.json:534 «3129f12ec78ea755»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-execution-split.json",
+          "reconstruction/contracts/p2-eew-e01.json"
         ]
       },
       {
         "id": "P3-C3B-AC02",
         "requirement": "ownerの予期しない停止と塞がった実行場所の入力（P3-C3B-OWNER-STOP・DEAD-PLACE-INPUT・HUNG-PLACE-INPUT・DEAD-WRITE-RIGHT・AUTO-RESTART）: hostがownerFailed(place, cause)へ渡すerror・stop以外のexitで、publisherは例外を投げずにプロセスを続ける（P3-C3A-AC10の置換）。そのownerを停止済みにし、以後要求を送らず、停止後に届いた返信を業務状態へ採用しない（送り済みのdetailの1件がそのplace行きならそれと、未送出の待ちのうちそのplace行きのdetailだけにunavailableを返し、ほかのplace行きは待ちに残して次を送る。停止後のdetailDoneは捨てる。P3-UF-PUBLIC-001・P3-UW-CANON-001のQ-UWC-DETAIL-STOPで改訂）。errorとexitの両方が来ても停止の処理と診断は1回。ERROR ownerStopped（component owner.<place>、countはmailboxから外した件数）を1件入れる。表示はworker stopped（AC01の最悪値）で、そのunitのmirrorの最後のviewを残し、接続の表示は変えない（spec:1183）。入力: DEAD-PLACE-INPUTのA（その実行場所のpendingとin-flightを1回の走査でmailboxから外して未処理件数に持ち、以後の入力をenqueueの前に拒否する）。HUNG-PLACE-INPUT=Aなら、unresponsiveの実行場所への入力もその間は同じく拒否し、healthyに戻れば受け付ける。拒否の診断はRES-04の形（reason ownerStopped、componentは停止済みの拒否がowner.<place>、塞がりの拒否がowner.<place>.response。最初の1件はinputId付きのWARN、以後は件数の1件で、最初の1件の後に拒否が無ければ件数の行は出さない）。通知: そのownerのunitの通知予約（ownerの採用の返信待ち）はその場で無効化してchannelを空け、そのunitのpending intentをA7の選択の対象から外す。同じchannelで他unitの通知は続く。adapter起動済みの試行はpublisher側にあるので、ownerの停止と独立に完了させ、channelはadapterの完了で空ける（A7の既存の期限のまま）。その結果は採用先のownerが無いので捨て、WARN ownerStopped（component notification）を1行入れる。保存: そのunitへcheckpointGrantを送らない。書込み権を持っていたらDEAD-WRITE-RIGHTのA（解放しない）。ownerを再生成しない（RES-03）。他のownerの入力・期限・保存・公開とSSE・/healthzは続く。C3a配送後の実体での読み替え: 入力の拒否はhostのingestXmlDataの後・mailbox.enqueueの前（host.ts:282〜:288）で行い、lastAcceptedとT1は進めない。placeOfHeadTypeはready以外のheadTypeもdeferredへ振り分ける（unit-coverage.ts:169〜:171）ので、deferredの停止後はrouteIgnored・routeNotPorted・routeUnlistedになるはずの入力もownerStoppedで拒否される。停止時に、そのplaceのinFlightInputs（composition-root.ts:289）・intentRequestsとそのkeys（:290・:291）・そのunitのheldUpdates（:295）・そのunitを指すreservations（:294）を外し、そのunitのpendingIntentsをdeliveryState・reclaimExpired・selectDeliveryの対象（:635〜:642・:718〜:724・:764）から外す。adapter起動済みの試行の結果（notificationResult、:880〜:915）はそのunitへqueueUpdateしない。保存: grantの対象からCheckpointWriter.nextの既存のexcluded（checkpoint.ts:514〜:541、編集しない）で停止済みのunitを外す。C3aのhostはsaving（host.ts:379〜:382）の間driveCheckpointを呼ばないので、書込み権が外へ出ている間（停止済みのownerが権を持ったままの場合を含む）もtickごとにcheckpoint.nextの監視（checkpointOverdue・checkpointUncertain）を通す。通さないと、権を持ったownerが止まる・塞がると、DEAD-WRITE-RIGHTとAC01が頼るこの2つの診断がhostでは出ない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1198 «45d7a5dc731dd19b»",
-          "docs/specs/reconstruction-p0-contracts.md:1200 «28de3474a5f6cfe6»",
-          "docs/specs/reconstruction-p0-contracts.md:872 «b3b0c2329adfa0da»",
-          "docs/specs/reconstruction-p0-contracts.md:841 «2e8b93a723481674»",
-          "docs/specs/reconstruction-p0-contracts.md:883 «5baa8289c4baf94a»",
-          "docs/specs/reconstruction-p0-contracts.md:1031 «69127c89f41d3c74»",
-          "reconstruction/contracts/p3-execution-split.json:120 «0bb382c58c354ab3»",
-          "reconstruction/contracts/p3-execution-split.json:125 «fdd9d5a7caafe7de»",
-          "reconstruction/contracts/p3-execution-split.json:696 «7074531dd8c0c3a7»",
-          "reconstruction/contracts/p3-execution-split.json:566 «8745b8028259f722»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-split.json"
         ]
       },
       {
         "id": "P3-C3B-AC03",
         "requirement": "通常終了の順序・世代・code・期限（spec§5.9、E20のうちU-E・U-W・U-Fの単位。全単位はC22）: stop()の起点とC2の並行片付け（P3-C2-RES-07）は変えない。段は、入力受付終了→mailbox収束（生きている実行場所のin-flightの完了）→batch終了（各ownerへshutdownInput）→副作用固定（P3-C3A-AC09の(1)〜(4)とFINALIZE-TIMEOUT=A）→最終保存（固定済みownerのunitだけを、書込み権で1つずつ、retryAfterを待たずに）→終了要約の記録→owner 4本〔P3-SEISMIC-PLACE-001 で 4 本〕の終了（terminateしてexitを確かめる）の順で、各段の開始上限（DLV-02）を守り、前段の超過を後段へ足さない。「停止扱いのowner」は、停止済みのowner（どの段でも、停止を受けた時点で以後の待ちから外す）と、FINALIZE-UNHEALTHY=Aで副作用固定の段の開始時にunresponsiveだったowner（AC01の述語をその時点の記録に1回だけ当てる。stop()の後はtickで判定しないので、収束の段の間idleで要求の無かったownerはunresponsiveにならない）。停止扱いのownerにはshutdownInput・finalizeを送らず、(2)・(4)の待ちの対象から外して未固定とし、そのunitをunsavedUnitsに数える。最終保存の段（応答の無いownerの側はFINALIZE-UNHEALTHY=Aの場合）: 書込み権が停止扱いのownerにある間は他unitへgrantできないので、段を開始時に待たずに終え、結果はfailed（reason ownerStopped）、全対象unitをunsavedUnitsに数える（code 2）。収束の段: 停止済みのownerの未処理件数（停止時にmailboxから外したpendingとin-flight）が1以上なら、段の結果はfailed（reason ownerStopped）でcode 3とする。外したpendingとin-flightの件数は、以後に記録するすべての段のpendingのmailboxPending・mailboxInFlightにそれぞれ足す（要約のpendingInputs・inFlightInputsは最後に記録した段の値から取るので、外した件数がそのまま要約に出る。収束の段では既存のmailboxDrain:remainingInputsも付く）。code 0にしない場合を隠さない: 未固定のownerのunitはunsavedUnitsで、各unitの最終世代の確認はownerがcheckpointDoneで返したpersistence（C3aのAC06）で行う。要約を記録してからownerを終了し、終了処理の上限（5秒）までにexitしないthreadはworkersに数えてcode 4。複数の理由は3→2→4で選び、要約に全理由を残す（spec:900）。persistent-diagnostic-sink.tsの要約のreason許可パターン（:281）にfailed:ownerStoppedを足し、ディスク上のshutdown-summary.jsonにもその理由が残る（shutdown incompleteに潰れない）。stop()が返った後に、exitを確かめていないowner threadを黙って残さない（残ったら要約に数え、残存リスクに書く）。C3a配送後の実体での読み替え: C3aはmailboxDrainの結果を観測した直後に各ownerへshutdownInputを送る（composition-root.ts:1096〜:1099）ので、副作用固定の段の開始時の判定（FINALIZE-UNHEALTHY=Aの場合）はその送出の前に同じ時計（observedAt）で当て、外したownerにはshutdownInputも送らない。(2)の待ちはquiet()（:978〜:981）、(4)はfinalizeOwners（:985〜:1001）、最終保存はsaveFinalGenerations（:947〜:962。権の待ちは:950〜:952）、段の結果の上書きは既存のbatchFailedと同じ場所（:1088）、pendingへの加算は:1089〜:1090。外したownerの以後の返信は、C3aのlate()・countLate（:480〜:491）と同じく採用せずownerReplyLateに数え、現在のgrantIdに一致するcheckpointDoneは書込み権の解放にだけ使う（C3aのAC09のまま）。workersはC3aのまま、closeWorkerの段が期限内に終われば0、終わらなければ1で、owner 4本を1つに数える（:1035・:1073）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:880 «f7b928f646165ca5»",
-          "docs/specs/reconstruction-p0-contracts.md:882 «bfff8478f1442e2a»",
-          "docs/specs/reconstruction-p0-contracts.md:883 «5baa8289c4baf94a»",
-          "docs/specs/reconstruction-p0-contracts.md:884 «f4349ebe9917f61a»",
-          "docs/specs/reconstruction-p0-contracts.md:885 «46593c2b19823aa6»",
-          "docs/specs/reconstruction-p0-contracts.md:886 «5ccc49998d03e9c7»",
-          "docs/specs/reconstruction-p0-contracts.md:887 «f50cda702110e7c6»",
-          "docs/specs/reconstruction-p0-contracts.md:889 «b5001a1d03d84568»",
-          "docs/specs/reconstruction-p0-contracts.md:895 «27b19f4cde1e19ea»",
-          "docs/specs/reconstruction-p0-contracts.md:896 «23971da9984b80fb»",
-          "docs/specs/reconstruction-p0-contracts.md:897 «f5637316575c1f66»",
-          "docs/specs/reconstruction-p0-contracts.md:898 «8ec453fc247f2c24»",
-          "docs/specs/reconstruction-p0-contracts.md:900 «0ee1ac317cc5543a»",
-          "docs/specs/reconstruction-p0-contracts.md:2072 «7ff1730a323b9563»",
-          "reconstruction/contracts/p3-execution-split.json:685 «1ab394f0d4c773d9»",
-          "reconstruction/contracts/p3-execution-split.json:129 «d4a38fc7de1d9806»",
-          "reconstruction/contracts/p3-execution-split.json:134 «1c84f3b0ce68dac9»",
-          "reconstruction/contracts/p3-dmdata-connect.json:289 «ac89b1509e32f124»",
-          "reconstruction/contracts/p3-execution-boundary.md:48 «03fb41f056642dd7»",
-          "reconstruction/contracts/p3-order-plan.md:61 «90cd4b030c735359»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-split.json",
+          "reconstruction/contracts/p3-dmdata-connect.json",
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C3B-AC04",
         "requirement": "E07の計数の構造（P3-C3B-E07-WINDOW=A）: mailboxの全遷移（enqueue・takeNextでの振り分け・完了・取消。停止時に実行場所の項目を外す遷移を含む）で件数・byteの上限検査とhigh-water・違反回数が数えられ、待機年齢（enqueue→振り分け）と未完了年齢（→完了）が分かれる。件数が変わらない滞留も、ownerごとの判定（AC01）とmailboxの述語で上限判定し、次のdequeueまで隠さない（spec:2082）。入力停止後10秒以内に、ownerが生きている実行場所のpendingとin-flightが0になる。停止済みのownerの項目はmailboxから外れるが、未処理件数として数えて隠さない（AC03）。ownerがstalled・unresponsive・停止の間も、owner宛ての要求は種別ごとの上限（P3-C3A-RES-09）を超えず、停止済みのownerへは送らない。NとCの各60分の窓はC4のmanifestで測り、本契約ではE07をPassと呼ばない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2058 «c5a19c3c5d58ec9b»",
-          "docs/specs/reconstruction-p0-contracts.md:2082 «74aa393600c9b74b»",
-          "docs/specs/reconstruction-p0-contracts.md:1200 «28de3474a5f6cfe6»",
-          "reconstruction/contracts/p3-execution-split.json:543 «89c6ccb43cd4f4b3»",
-          "reconstruction/contracts/p3-order-plan.md:40 «c4be59ca24a3e392»",
-          "reconstruction/contracts/p3-order-plan.md:191 «60a0dd184764ac57»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-split.json",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C3B-AC05",
         "requirement": "E08（無変化tick）の再検収: 保存済みでintent・batch・I/Oが無く期限未到達の状態で、固定時計のtickを1,000回回すと、ownerの中のcanonical stateのclone・変更検出の直列化・JSON roundtripが0、publisherの内容snapshotの生成とcheckpointの書込みが0、worker状態は変わらずheartbeatの即時送出も0。境界を越える値（tickごとのdeadline要求とその返信、owner 4本〔P3-SEISMIC-PLACE-001 で 4 本〕ぶん）は別に数えて報告する。停止監視の判定はtickごとにownerあたり定数回の比較だけで、直列化・複製・走査を足さない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2059 «8ac7c45a9d2292ae»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "reconstruction/contracts/p3-order-plan.md:33 «ddf3ab45709aa2a4»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "AGENTS.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C3B-AC06",
         "requirement": "再検収と既存試験: reconstructionのゲート（tsc 2本・vitest・shuffle）を全部通す。C3a配送後の試験は期待値を変えずに通す。期待値を変えてよい理由は次の5つだけ（(a)〜(d)の対象は271db561で、(e)は6321e1e0で実測した）: (a) P3-C3A-T10（execution-split.test.ts:926、ownerFailedで例外、以後どのownerへも要求を送らない）を、例外を投げずにstoppedになり、以後そのownerにだけ要求を送らない期待へ。host.test.ts:935のP3-C3A-T10（ownerFailedを差し替え、stop()の外のexitが届き、stop()のexitは届かない）は、予期されたexitをendOwners以後に限る読み替え（publicFunctionsのstartP2Host）でも期待値を変えずに通る見込み (b) host.test.tsのstall試験（:312。C3aでもhost.test.tsに残り、本物のowner 4本〔P3-SEISMIC-PLACE-001 で 4 本〕のWorker.emitを差し替えて全ownerの全返信を保留する［:22〜:38］。入力はVPWW57でweatherCurrentへ行く）: 全返信の保留なので、weatherCurrentのownerはAC01でstalledとunresponsiveの両方になり、heartbeatの列は[\"stalled\"]から[\"unresponsive\"]へ（:326）、[\"stalled\", \"healthy\"]から[\"unresponsive\", \"healthy\"]へ（:334）、/healthzの値はstalledからunresponsiveへ（:329）変わる。診断の検査（:328）はmailboxStalledを含むことだけなので変えない（実際には既存のcomponent mailboxの分に、owner.weatherCurrentとowner.weatherCurrent.responseの各1件と、どのownerも5秒返信しないのでmailbox.workerの1件が加わる）。この試験はT01(4)（stalledだけ）を受け持たない (c) P2-A10-AC13の写像のうち、tick自身を生存応答とする前提の箇所（271db561では(b)のほかに該当する期待値は見つからない。integration/notification-wiring.test.ts:254は試験側でrecordWorkerResponseを呼ぶだけで期待値に関わらない） (d) P2-A3-T06のworker停止の場合で、本物のownerの停止によってcodeと要約の理由が変わる箇所（271db561のintegration/shutdown.test.ts:41の5つの場合［通常・未保存・mailboxの残り・batchの失敗・closeWorkerの失敗］にownerの停止は無く、該当は見つからない。worker停止の場合はT05(3)で新しく確かめる） (e) INTENT-RECLAIM=A（AC08）で、C3aのD3が変えた期待をD3の前へ戻す2試験: shared-runtime.test.ts:959（ownerへの最初の要求が128件のexpiredの更新で、受信がその後。新しいeventのintentはdesktop・soundの2件、firstReportNotifiedはtrue、deliveryRecordsはexpiredの128件）と:985（続報の受信より先に旧intent 2件がexpiredで回収され、走行中の試行はcause expiredで止まり、deliveryRecordsの2件はsupersededでなくexpired）。ほかに、入力の直前の回収で要求の順序・件数が変わる試験は、その入力のunitの期限切れintentが受信より先に回収されることだけが理由の場合に限る。変更前に該当試験の一覧を実測で確定して理由とともに報告する。これ以外の理由で期待値の変更が要る試験、またはallowedPathsの外の試験の変更が要る場合はblockedとして報告する（P3-NOTICE-LEDGER-001の後はdeliveryRecordsが無く、U-Eの終端のintentはintentsから外れて結果はEventIDの印に残る。(e)の2試験は終端の更新でintentsから外れることで確かめる、P3-NL-AC05）",
         "evidenceRefs": [
-          "AGENTS.md:26 «2c223bbb66635b53»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:411 «b7e8914d276157dd»",
-          "reconstruction/contracts/p2-mailbox.json:391 «356baf60631ee8a5»",
+          "AGENTS.md",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json",
+          "reconstruction/contracts/p2-mailbox.json",
           "reconstruction/tools/corpus/sequences.json#expected:O07:16",
           "reconstruction/tools/corpus/sequences.json#expected:O10:35",
           "reconstruction/tools/corpus/sequences.json#expected:O10:39"
@@ -550,22 +514,17 @@
         "id": "P3-C3B-AC07",
         "requirement": "最小実装と計算量: 足すのは、ownerごとの固定の記録3つ、tickの中の判定、ownerFailedの処理の置換、停止済みの実行場所（HUNG-PLACE-INPUT=Aなら塞がった実行場所も）の入力の拒否、mailboxの実行場所の項目を外す1メソッド、終了の段での停止扱いのownerの除外、入力の直前の通知期限の回収と保留時の入力の送出の遅延（AC08）、診断reason ownerStopped 1つとその要約の許可パターン、C3aの読み替えに伴う2点（hostの予期されたexitの境界をendOwners以後に移す、書込み権が外へ出ている間もtickごとにcheckpoint.nextの監視を通す。AC02）だけ。監視用のthread・process・timer、再起動の仕組み、ownerごとのmailbox、1実装のinterface・registry・汎用の状態機械を作らない。受信1回の処理に停止監視の費用を足さない（記録の更新は送出・返信ごとに定数、拒否の判定はheadType→実行場所の関数1回と印の参照1回）。実行場所の項目を外すのは停止1回につきmailboxの項目（最大128件）の1回の走査で、項目ごとに全体を走査し直さない。入力の直前の通知期限の回収は、入力1件につきその入力のunitのpending intent（最大128件）の1回の走査で、intentごとに全体を走査し直さず、直列化を足さない",
         "evidenceRefs": [
-          "AGENTS.md:24 «c1288cfa5b0d16dc»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "docs/specs/reconstruction-p0-contracts.md:2754 «ca820c00fc578c78»",
-          "docs/specs/reconstruction-p0-contracts.md:1185 «3ffa1a2a4f822e9c»"
+          "AGENTS.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C3B-AC08",
         "requirement": "入力の直前の通知期限の回収（P3-C3B-INTENT-RECLAIM=A、作者要望）: 製品の見え方は、壁時計が遅れていても、期限切れの通知予約が新しい地震の通知を妨げないこと（spec:989の「満杯時は期限切れを先に回収する」をowner 4本〔P3-SEISMIC-PLACE-001 で 4 本〕の配置で守る）。publisherはparser入力をownerへ送る直前に、その入力の実行場所のunitのpending intentのうちwallまたはmonotonicで期限を過ぎたもの（送出中の更新と予約のintentは除く。reclaimExpiredと同じ判定）をexpiredの更新として先に送り、ownerはその更新を受信より先に適用する。その更新が更新枠の使用中で保留されたら、その実行場所の保留中の更新が送出されるまでその入力の送出を遅らせる（mailboxのin-flightのまま。AC01の未完了要求の送出時刻は実際の送出で記録する。停止したownerの実行場所の遅らせた入力はAC02でin-flightとして外す）。期限を過ぎたintentが無ければ要求を足さない。tickごとの回収（入力が無くても1秒以内）、試行開始時の期限の照合、他unitの期限を入力の到着で前倒ししないこと（P3-C3A-DEADLINES=A）は変えない。owner・unit・OwnerRequest・OwnerReplyの型とP3-C3A-RES-09の要求の上限は変えない。費用はAC07のとおり、入力1件につきそのunitのpending intent（最大128件）の1回の走査。C3aのAC11(c)のD3（通知期限の受信前回収をしない）を本ACで置き換える（P3-C3B-P2-CLAUSES）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:989 «203b7c52af102513»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "reconstruction/contracts/p3-execution-split.json:674 «9e81bd7fad2794cd»",
-          "reconstruction/contracts/p3-execution-split.json:705 «bb993c8bb3e52411»",
-          "reconstruction/contracts/p3-execution-split.json:159 «5d0f618a2c1b3a6b»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-split.json",
+          "AGENTS.md"
         ]
       },
       {
@@ -575,9 +534,7 @@
           "reconstruction/contracts/p2-shared-runtime.json",
           "reconstruction/contracts/p2-checkpoint-shutdown.json",
           "reconstruction/test/checkpoint-shutdown/review-regressions.test.ts",
-          "docs/specs/reconstruction-p0-contracts.md:897 «f5637316575c1f66»",
-          "docs/specs/reconstruction-p0-contracts.md:898 «8ec453fc247f2c24»",
-          "docs/specs/reconstruction-p0-contracts.md:900 «0ee1ac317cc5543a»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       }
     ],

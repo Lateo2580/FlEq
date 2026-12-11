@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "560a2d7708e895733eb23416d64d25c7a6268272",
-    "sha256": "30cd2404e3fab3f9ad8c0956b67481dc793ceea2069bd9381b3965ec10e0e44f",
+    "sha256": "f6c4174fee318f1e1970d9f95fac05d899466b614431a60dab3d118ed1fef666",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-SEV-D-FORM",
@@ -214,8 +212,8 @@
         "id": "P3-SEV-AC01",
         "requirement": "印と表示（作者裁定 P3-SEV-D-FORM=A、Q-EF-RECALL の形）: (1) 欄: EarthquakeEvent と LongPeriodSubject に expiryPending?: true を足す。印は event の単位で、寄与には足さない（表示の期限 retainUntil が event に 1 つなので） (2) \"awaiting\" は今どおり何も当てない (3) \"unverified\": active の寄与を持ち印の無い記録のうち retainUntil が手元の wall 以下のものに印を付ける。event も長周期も同じ。deadline・restore・shutdown の入力と、受信の reduce の中の collect の全部 (4) 印を付けても変えないもの: 寄与と長周期の事実（震源・震度・観測点・津波のコメント）、strongHold、guard、notice、unconfirmed、unavailable、folded、unreadable、retainUntil (5) 印のある記録は view の earthquakes・longPeriods・subjects と semanticRevision から外れる。印を付けた step の displayChanges は after が null の変化で、contentRevision が進む。snapshot は view の写しなので別の直しを足さない (6) 当日の履歴 daily（dayKey・count・maxInt・counted・recent）は変えない。日の切替え・強震保持の解除・失敗の印の回収・intent の失効は今どおり verified でだけ当てる（P3-EF-AC04） (7) 印を付ける step は intent も outcome も作らない（強震保持の解除の outcome も出さない） (8) nextDeadline は根拠によらず今の全部の最小のまま（印のある記録は元の retainUntil の値）。当てるものが無い入力は同じ state の参照を返し世代を進めない。unverified の毎秒の期限要求は、当てる表示の期限が来ていなければ配列を作り直さない（P3-EF-AC02 (6)・AC11 (2)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3050 «d0abeaaf28be0863»",
-          "reconstruction/contracts/p3-persist-premises.md:219 «097c4e992b73935b»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/contracts/p3-expiry-form.json",
           "reconstruction/src/units/seismic/seismic-unit.ts"
         ]
@@ -233,7 +231,7 @@
         "id": "P3-SEV-AC03",
         "requirement": "verified への遷移（P3-EF-AC02 (3)(4)(7)、P3-QC-AC08）: (1) verified の deadline・restore の入力は、印のある記録を retainUntil と手元の wall の比べによらず今の期限切れの記憶の形へ移す。印は記憶に残さない (2) retainUntil が手元の wall 以下の記録では、移った結果は印を付けずに同じ wall の verified で collect を当てたときと同じ state（persistence と contentRevision を除く）。記憶の retainUntil は元の retainUntil＋6 時間で、それが手元の wall 以下なら同じ回で消える (3) expired の outcome（P3-QC-AC08 (2)）は記録を記憶へ移す step で、active の寄与と長周期につき 1 回だけ出す。印を付ける step では出さない。deadline・shutdown の入力は今の deadlineApplied・batchCompleted に載せ、restore の入力は recoveryApplied の subjects に載せる（今は空。印の無い期限切れの記録を restore で移したときも同じ。直後の期限要求では active の寄与が無いので重ならない）。受信の前の回収は deadline の入力なので同じに出す。adopt の中の collect は今どおり outcome に載せない（owner の経路では受信の前に回収が済む）(4) 移る step は intent を作らない。音も desktop も鳴らない（H23 の expiry は通知しない、Q-NOTICE.generationTable） (5) 印のある記録は見えていないので、移るだけの step の displayChanges は空で contentRevision を進めない（同じ step で日の切替えが当たれば今どおり進む）。保存の世代は進む (6) 根拠が verified に替わった最初の要求の評価は P3-EF-AC02 (7) の今の口のまま（足さない）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:223 «973ddc0f21f6d14e»",
+          "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/contracts/p3-expiry-form.json",
           "reconstruction/contracts/p3-unit-q-capacity.json",
           "reconstruction/src/units/landslide/landslide-unit.ts"
@@ -253,7 +251,7 @@
         "id": "P3-SEV-AC05",
         "requirement": "容量の段（P3-EF-AC03、P3-QC-AC02、裁定の「守りの状態を保つ」）: (1) guard は印で変えず、quakesOf は印のある記録も数える。unverified の守りの判定（from＋24 時間を過ぎても期限の内）は今どおり (2) 件数の超過: 印のある記録のうち守らないものは期限切れの記憶と同じ段（古い順、P3-EF-AC03 の見えない記録の段）、守るものは守る段のまま。判定の順は第 1・2 段、期限切れの記憶（3）、取消記憶（5）、守る（段に入らない）、印のある記録（3）、残り（4）で、段の番号は今のまま (3) byte の超過: 印のある記録は事実を持つので今の visible の記録の段（畳み→退去、守る記録は畳み→第 6 段）に入る。記憶の「byte の超過で退去しない」には入らない（事実の byte は RESERVE の式に無い） (4) 第 1 段は今どおり verified のときだけ (5) 畳みは印を外さず、畳んだ長周期の変化は表示の変化にならない（listed で落ちる）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:221 «0f800960ce0b4cd0»",
+          "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/contracts/p3-expiry-form.json",
           "reconstruction/contracts/p3-unit-q-capacity.json"
         ]
@@ -262,7 +260,7 @@
         "id": "P3-SEV-AC06",
         "requirement": "byte（P3-EF-AC10 (5)・AC11 の形、AGENTS.md の受信経路の計算量）: (1) 予約: 見えていて印の無い記録 1 件につき PENDING_MARK_BYTES を世代の byte に足す。受理と復元は同じ数え方を通る。印のある記録は実 byte（印の 21 byte を含む）で、予約は足さない。記憶と取消の記録には足さない（RESERVE は変えない） (2) 保存の上限を P3-SEV-RES-01 の値にする (3) 1 件の数えた byte は印の付け外しで同じ。退去は予約ごと引かれる（無いと: 退去した記録の予約が残り、余分な退去か拒否になる。P3-EF-AC10 (5) の U-T と同じ） (4) 印を付ける回に state 全体の直列化と全件の再計量を足さない。長周期を直列化し直さず、event は寄与の byte を数え直さない。印を付ける回は event 512・長周期 256 の線形 1 回（上限のある稀な一括処理、件数の上限は保持と decode の両方で効く）。当てる期限の無い毎秒の期限要求は O(1) (5) 無いと: 保存の上限いっぱいの状態で印が付くと、入力なしで世代が上限を越え、保存と復元が断られる",
         "evidenceRefs": [
-          "reconstruction/src/units/expiry.ts:15 «ceb1febbfae1ab06»",
+          "reconstruction/src/units/expiry.ts",
           "reconstruction/contracts/p3-expiry-form.json",
           "AGENTS.md"
         ]
@@ -296,7 +294,7 @@
         "requirement": "最小実装・最小テスト: (1) 足す仕組みは expiryPending の欄、表示に出るかの述語、保留と表示の最小の cachedMin、21 byte の予約だけ。ほかの型・層・helper・設定を足さない (2) 試験は testMapping の P3-SEV-T01〜T06 と、P3-EF-T02 の U-Q の行の書き換えに限る。新しい fixture file を足さない（変えた報は試験の中で inline に作る） (3) reconstruction のゲート一式を通す",
         "evidenceRefs": [
           "AGENTS.md",
-          "reconstruction/src/units/expiry.ts:15 «ceb1febbfae1ab06»"
+          "reconstruction/src/units/expiry.ts"
         ]
       }
     ],

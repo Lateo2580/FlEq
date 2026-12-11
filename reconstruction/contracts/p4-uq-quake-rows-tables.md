@@ -90,7 +90,7 @@
 
 | 案 | 中身 | 起きること |
 |---|---|---|
-| A v10 に上げ、v9 は読まない。v10 の decode は区分ごとに行が 9 以下・鍵の降順（§2.2 の同時刻の順）・EventID の一意を確かめ、外れたら invalid（推奨） | 前例 P4-DW-AC16（reconstruction/contracts/p4-display-wire.json:684 «842672aec9ad9da2»）と同じ。v9 の slot は一覧に無い版として unknownSchema で読まれ、その run で U-Q は保存しない（P3-MIG-AC01）。配送で、開発機の新築の U-Q-A.json・U-Q-B.json のうち v10 でない slot を作者の了承を得て消す（P3-MIG-AC02 (2)）。Pi は旧築なので消さない | v9 の 5 行（最後に受けた順）は読まれない。新築は未稼働で、P5 の前は保存の初期化を許す（作者の裁定 2026-10-20）。並びが崩れた・EventID が重なった保存を読むと、表示の行が規則の外になり、:481 の「その EventID の行を除く」が重なった行を両方消すので、境界で拒む。試験が手で組む当日履歴（seismic-capacity.test.ts:699・seismic-unit.test.ts:1160 は読めない字の発生時刻〔同じ鍵〕の行を EventID の昇順に並べる）は EventID の降順に組み直す |
+| A v10 に上げ、v9 は読まない。v10 の decode は区分ごとに行が 9 以下・鍵の降順（§2.2 の同時刻の順）・EventID の一意を確かめ、外れたら invalid（推奨） | 前例 P4-DW-AC16（reconstruction/contracts/p4-display-wire.json:648 «842672aec9ad9da2»）と同じ。v9 の slot は一覧に無い版として unknownSchema で読まれ、その run で U-Q は保存しない（P3-MIG-AC01）。配送で、開発機の新築の U-Q-A.json・U-Q-B.json のうち v10 でない slot を作者の了承を得て消す（P3-MIG-AC02 (2)）。Pi は旧築なので消さない | v9 の 5 行（最後に受けた順）は読まれない。新築は未稼働で、P5 の前は保存の初期化を許す（作者の裁定 2026-10-20）。並びが崩れた・EventID が重なった保存を読むと、表示の行が規則の外になり、:481 の「その EventID の行を除く」が重なった行を両方消すので、境界で拒む。試験が手で組む当日履歴（seismic-capacity.test.ts:699・seismic-unit.test.ts:1160 は読めない字の発生時刻〔同じ鍵〕の行を EventID の昇順に並べる）は EventID の降順に組み直す |
 | B v10 で decode は並びを確かめない | 保存は受けるたびに並べ直した列だけが書かれる | r0 の推奨。崩れた保存を読むと次の受信まで規則の外の並びが出る（ヘルツ P2） |
 | C v9 を読んで並べ直す（移行） | v9 の行に新しい欄の空の値を足して並べ直す | 旧い形を読む移行を作る（AC16 は作らなかった）。新しい欄の値は v9 から作れない |
 

@@ -236,7 +236,7 @@ Wave 7: PI 発注 2（T0・S1 発注 2・M0 発注 2・C0・C2・R0）→ PM 発
 
 B1 の容量の設計＋B0、S0＋S1（状態機械）、E0＋T0、PM の測定準備一式（正式測定の前）、PM の結果、FG。
 ほかの契約（G0・M0・C0〜C2・R0・N0・W0・X0・PI・P4-EEW-NO-INTENSITY-001）は Claude のゲートで配送を進め、数本ずつまとめて Codex に渡す。
-節目以外では後続の着手が Codex を待たない（P3 の D-P3-10 と同じ）。
+節目以外では後続の着手が Codex を待たない（P3 の D-P3-10 と同じ）。配送の commit で、統合担当はその契約の meta.contractTypeRef・evidenceRefs・referenceIds の行の引用を path だけにし（frozen の前提を引く引用と、ほかの契約の meta.contractTypeRef・evidenceRefs・referenceIds か sequences.json の «» に引かれた行は残す）、同じ配列の重複を消し、残る «» を付け直して meta.sha256 を取り直す（P4-CONTRACT-PATH-REFS-001 の AC02〜AC04 と同じ。発注が残る契約は最後の発注の配送で当てる。測定の証拠として凍結する予定のある契約は、E05 と同じく配送の変換の対象から外す（配送が凍結より先に来ても行の引用を残す）。本契約の後に main に載せる起草中の契約は、meta の manifestSha256・sequencesSha256 の 2 行を消してから載せる）。
 
 ## 4. 先に凍結する契約
 

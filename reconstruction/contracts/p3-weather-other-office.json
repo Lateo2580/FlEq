@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "9fb230402caee69eb4939f439b503ce6dfbb0145",
-    "sha256": "de32148f31e470757c8596289ed1a3046c06a134f7b790cf2f73f2e712d5662a",
+    "sha256": "00665cc67b9c1f300c748474426b91b402738cb288f91992f45d7b16c05cf187",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-WOO-D-BASE-FORM",
@@ -237,46 +235,35 @@
         "evidenceRefs": [
           "reconstruction/tools/corpus/manifest.json",
           "reconstruction/tools/corpus/check-manifest.mjs",
-          "reconstruction/contracts/p3-weather-notice.json:841 «1d748bb5fb03736a»",
-          "reconstruction/contracts/p3-final-gate.json:190 «8491ecf8eb18f054»",
-          "reconstruction/contracts/p3-final-gate.json:191 «b2f97e612b2b8e25»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:542 «4b5ba3e1977460af»"
+          "reconstruction/contracts/p3-weather-notice.json",
+          "reconstruction/contracts/p3-final-gate.json",
+          "reconstruction/src/domains/weather-current/weather-current.ts"
         ]
       },
       {
         "id": "P3-WOO-AC02",
-        "requirement": "O03:7・O03:9 の期待（P3-WOO-D-NOTICE=A）: (1) step: O03:7 は fixtureId を test__fixtures__synthetic_VPWS50_fukui_base、expectedRef を expected:O03:7 に、O03:9 は test__fixtures__synthetic_VPWW57_kyoto_partial・expected:O03:9 に替える。receivedAt・evaluatedAt・inputSource（replay）・operationExpected（normal）は変えない（受信は報の時刻と同じで check-sequences の「受信が報より前にならない」を満たす） (2) expectationBasis（step と record の basisRefs を同じにし、順もこのまま）: O03:7 は「L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03」（今の 1 本）「L1: docs/specs/reconstruction-p0-contracts.md:794 «fe4ee804270495ae» VPNO50 の区域終了で終了済みの特別警報を再露出させない」「L1: reconstruction/contracts/p3-weather-notice.json:617 «1415b3b52c81b648» P3-WN-AC02 上がった区域」「L2: test/fixtures/synthetic_VPWS50_fukui_base.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）」の 4 本。O03:9 は「L1: …md:1779 «739b40cc8a7f938f» O03」（今の 1 本目）「L1: reconstruction/contracts/p2-weather-current-unit.json:109 «02cd5774d58ba577» office は Control/EditorialOffice」「L1: reconstruction/contracts/p3-weather-notice.json:617 «1415b3b52c81b648» P3-WN-AC02 上がった区域」「L2: test/fixtures/synthetic_VPWW57_kyoto_partial.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）」の 4 本（今の 2 本目の福井 L5 の L2 は O03:9 の入力ではないので外す） (3) record（unmet → expected、expectedId も同じ値へ）: decision {kind: changed, change: semantic}・effective {kind: active}（同じ）、subjects は O03:7 が [{subject: normal/VPWS50/気象庁本庁, revision: {reportDateTimeRaw: 2026-08-30T06:50:00+09:00, serialRaw: null, infoTypeRaw: 発表}}]、O03:9 が [{subject: normal/VPWW57/京都地方気象台, revision: {2026-08-30T06:52:00+09:00, null, 発表}}]（office は EditorialOffice、p2-weather-current-unit.json:109。O03:2 の 168d3018 の直しと同じ字）、notices true、intents true、basisLevel 1、basisRefs は (2)、input null。checks は O03:7 が 4 本「同日同時有効base+複数partial合成。後続実福井材料と組み、所有外現象を維持。」（今の 1 本）「福井の区域（Code が 18 で始まる）の行は 06:51 の福井 L5 の Body と同じ（特別警報 33 を含む）。福井以外の区域は親（2019-10-12 の全国報）の値のまま。」「空の U-W で L5 に上がった区域があるので desktop＋音の 1 組（P3-WN-AC01・AC02）。福井の特別警報の行は O03:11 の VPNO50 の終了で外れ、O03:12〜14 で戻らない。福井以外の区域の現象は O03:14 まで変わらない（T01 の O03 の state の assert、P3-WOO-AC08）。」と運用区分の定型「運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。」。O03:9 が 4 本「各官署/typeの所有現象を保持。福井の終了で京都の所有外現象を全消去しない。」（今の 1 本）「京都の区域（Code が 26 で始まる）だけの報。福井の区域とは Code も先頭 2 桁も重ならず、O03:11 の終了（180000）と O03:14 の解除で京都の行と所有は変わらない（T01 の O03 の state の assert、P3-WOO-AC08）。」「全国 base の京都の行より上がった高潮危険警報（L4）で desktop の 1 件（P3-WN-AC01・AC02）。」と運用区分の定型 (4) 後ろの step の record（P3-WOO-D-NOTICE=A、r1）: expected:O03:10 の decision を null から {kind: unchanged, reason: noChange} に（decision の 1 行を既存の record と同じ字下げの 4 行に）、notices・intents を null から false に。expected:O03:8・O03:11・O03:14 の notices・intents を null から false に（行の中だけ）。expected:O03:14 の checks の 1 本目の「（O03:7 の VPWS50 base・O03:9 の VPWW57 京都、いずれも未充足）」の「いずれも未充足」を「P3-WEATHER-OTHER-OFFICE-001 の合成」に替える（行の中だけ）。expected:O03:12 の notices・intents は null のまま（Q-WOO-O03-12）。ほかの欄（O03:13 を含む）は変えない (5) 根拠: O03:7 は空の state（O03:6 の restart）への全国報で previous が無く changed/semantic、記録は段を持つ行があるので active。O03:9 は京都の subject の初報で同じ。O03:8・10・11・14 の通知と O03:10 の decision は P3-WOO-D-NOTICE の reason の条文。後ろの 6 step の decision・effective は今の字のまま、AC04 の読みで一致する（Q-WOO-PROBE の (2)・(8)）。checks の文のうち T01 の欄で比べない「福井の特別警報の行が戻らない」「福井以外と京都の現象を保つ」は AC08 の assert で確かめる",
+        "requirement": "O03:7・O03:9 の期待（P3-WOO-D-NOTICE=A）: (1) step: O03:7 は fixtureId を test__fixtures__synthetic_VPWS50_fukui_base、expectedRef を expected:O03:7 に、O03:9 は test__fixtures__synthetic_VPWW57_kyoto_partial・expected:O03:9 に替える。receivedAt・evaluatedAt・inputSource（replay）・operationExpected（normal）は変えない（受信は報の時刻と同じで check-sequences の「受信が報より前にならない」を満たす） (2) expectationBasis（step と record の basisRefs を同じにし、順もこのまま）: O03:7 は「L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03」（今の 1 本）「L1: docs/specs/reconstruction-p0-contracts.md:794 «fe4ee804270495ae» VPNO50 の区域終了で終了済みの特別警報を再露出させない」「L1: reconstruction/contracts/p3-weather-notice.json:610 «1415b3b52c81b648» P3-WN-AC02 上がった区域」「L2: test/fixtures/synthetic_VPWS50_fukui_base.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）」の 4 本。O03:9 は「L1: …md:1779 «739b40cc8a7f938f» O03」（今の 1 本目）「L1: reconstruction/contracts/p2-weather-current-unit.json:107 «02cd5774d58ba577» office は Control/EditorialOffice」「L1: reconstruction/contracts/p3-weather-notice.json:610 «1415b3b52c81b648» P3-WN-AC02 上がった区域」「L2: test/fixtures/synthetic_VPWW57_kyoto_partial.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）」の 4 本（今の 2 本目の福井 L5 の L2 は O03:9 の入力ではないので外す） (3) record（unmet → expected、expectedId も同じ値へ）: decision {kind: changed, change: semantic}・effective {kind: active}（同じ）、subjects は O03:7 が [{subject: normal/VPWS50/気象庁本庁, revision: {reportDateTimeRaw: 2026-08-30T06:50:00+09:00, serialRaw: null, infoTypeRaw: 発表}}]、O03:9 が [{subject: normal/VPWW57/京都地方気象台, revision: {2026-08-30T06:52:00+09:00, null, 発表}}]（office は EditorialOffice、p2-weather-current-unit.json:109。O03:2 の 168d3018 の直しと同じ字）、notices true、intents true、basisLevel 1、basisRefs は (2)、input null。checks は O03:7 が 4 本「同日同時有効base+複数partial合成。後続実福井材料と組み、所有外現象を維持。」（今の 1 本）「福井の区域（Code が 18 で始まる）の行は 06:51 の福井 L5 の Body と同じ（特別警報 33 を含む）。福井以外の区域は親（2019-10-12 の全国報）の値のまま。」「空の U-W で L5 に上がった区域があるので desktop＋音の 1 組（P3-WN-AC01・AC02）。福井の特別警報の行は O03:11 の VPNO50 の終了で外れ、O03:12〜14 で戻らない。福井以外の区域の現象は O03:14 まで変わらない（T01 の O03 の state の assert、P3-WOO-AC08）。」と運用区分の定型「運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。」。O03:9 が 4 本「各官署/typeの所有現象を保持。福井の終了で京都の所有外現象を全消去しない。」（今の 1 本）「京都の区域（Code が 26 で始まる）だけの報。福井の区域とは Code も先頭 2 桁も重ならず、O03:11 の終了（180000）と O03:14 の解除で京都の行と所有は変わらない（T01 の O03 の state の assert、P3-WOO-AC08）。」「全国 base の京都の行より上がった高潮危険警報（L4）で desktop の 1 件（P3-WN-AC01・AC02）。」と運用区分の定型 (4) 後ろの step の record（P3-WOO-D-NOTICE=A、r1）: expected:O03:10 の decision を null から {kind: unchanged, reason: noChange} に（decision の 1 行を既存の record と同じ字下げの 4 行に）、notices・intents を null から false に。expected:O03:8・O03:11・O03:14 の notices・intents を null から false に（行の中だけ）。expected:O03:14 の checks の 1 本目の「（O03:7 の VPWS50 base・O03:9 の VPWW57 京都、いずれも未充足）」の「いずれも未充足」を「P3-WEATHER-OTHER-OFFICE-001 の合成」に替える（行の中だけ）。expected:O03:12 の notices・intents は null のまま（Q-WOO-O03-12）。ほかの欄（O03:13 を含む）は変えない (5) 根拠: O03:7 は空の state（O03:6 の restart）への全国報で previous が無く changed/semantic、記録は段を持つ行があるので active。O03:9 は京都の subject の初報で同じ。O03:8・10・11・14 の通知と O03:10 の decision は P3-WOO-D-NOTICE の reason の条文。後ろの 6 step の decision・effective は今の字のまま、AC04 の読みで一致する（Q-WOO-PROBE の (2)・(8)）。checks の文のうち T01 の欄で比べない「福井の特別警報の行が戻らない」「福井以外と京都の現象を保つ」は AC08 の assert で確かめる",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f»",
-          "docs/specs/reconstruction-p0-contracts.md:794 «fe4ee804270495ae»",
-          "reconstruction/contracts/p2-weather-current-unit.json:109 «02cd5774d58ba577»",
-          "reconstruction/contracts/p3-weather-notice.json:602 «e9daf4832b807a44»",
-          "reconstruction/contracts/p3-weather-notice.json:617 «1415b3b52c81b648»",
-          "reconstruction/contracts/p3-final-gate.json:274 «a3f53f9086f1338b»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-weather-current-unit.json",
+          "reconstruction/contracts/p3-weather-notice.json",
+          "reconstruction/contracts/p3-final-gate.json"
         ]
       },
       {
         "id": "P3-WOO-AC03",
         "requirement": "C22 の T01 で 8 step が流れて一致する: (1) O03:7〜14 が flow の表に入り（unmet と、その後の dependsOnUnmet から外れる、oracle.test.ts:45・:53）、mismatches 0 のまま (2) oracle.test.ts の数（行の中だけ。群 2（P3-TIMESERIES-NEWER-EMPTY-001）の配送の後の値から）: unmet 87 → 85、dependsOnUnmet 6 → 0・flow 375 → 383、dependsOnUnmet の一覧は []（空）。withdrawn 10・injectFailure 44・afterInjectFailure 47（と action 別の [23, 11, 6, 4, 3]）・hollow 13（と一覧）・prepared 15 は変えない。今の木の :411 のコメントの末尾に「2026-11-13 の P3-WEATHER-OTHER-OFFICE-001 で O03:7・O03:9 に入力を足した。」を足す（AC04・AC08 で行を足すので、:411・:412・:415・:417 は :421・:422・:425・:427 になる） (3) T02 も緑のまま（O03:7・9 は U-W だけが変え、保存の inputIds に U-W だけで入る。試しで緑） (4) O03:7〜14 の actual が AC02 の期待と違うか、T01・T02 が落ちたら、期待も製品も変えずに actual・expected を添えて止めて報告する。起草では .dr-tmp の写しで (1)〜(3) を確かめた（Q-WOO-PROBE の (2)・(8)。群 2 を当てていない木なので、数は unmet 86・dependsOnUnmet 1〔O02:4〕・flow 381）",
         "evidenceRefs": [
-          "reconstruction/test/final-gate/oracle.test.ts:77 «c7a23bcb4c556234»",
-          "reconstruction/test/final-gate/oracle.test.ts:85 «727527e52dd61434»",
-          "reconstruction/test/final-gate/oracle.test.ts:482 «e1aa914683759a2f»",
-          "reconstruction/test/final-gate/oracle.test.ts:485 «1b02a2515649f505»"
+          "reconstruction/test/final-gate/oracle.test.ts"
         ]
       },
       {
         "id": "P3-WOO-AC04",
         "requirement": "T01 の読み方（P3-WOO-D-READING=A。試験の読みだけで、製品は変えない）: (1) effectiveOf の U-E の gate の行（今の :117）の直後に、次の 6 行（コメント 2 行と判定 4 行）を足す: VPNO50 の記録の行「if (unit === \"U-W\" && isRecord(record[\"source\"]) && record[\"source\"][\"family\"] === \"VPNO50\") return { kind: \"inactive\", cause: { kind: \"released\" } };」と、報の記録の行「const rows = unit === \"U-W\" && isRecord(record[\"phenomena\"]) ? Object.values(record[\"phenomena\"]).flatMap((value) => Array.isArray(value) ? value.filter(isRecord) : []) : null;」「if (rows != null && !rows.some((row) => typeof row[\"code\"] === \"string\" && row[\"code\"] !== \"00\" && row[\"status\"] !== \"解除\" && row[\"status\"] !== \"発表警報・注意報はなし\"))」「return { kind: \"inactive\", cause: { kind: rows.some((row) => row[\"status\"] === \"解除\" || row[\"code\"] === \"00\") ? \"released\" : \"noActiveItems\" } };」。コメントは「U-W の VPNO50 の記録は区域終了の墓標だけなので released。報の記録は段を持つ行（weather-current.ts の owned と同じ条件）が無ければ inactive で、解除の行があれば released、無ければ noActiveItems（P2-A5 の全項目が解除・なしの報は無発令）」の趣旨で、行番号を書かない（AGENTS.md のコメントの決まり）。無いと O03:11・O03:14 の effective（期待 inactive/released）が active と読まれ T01 が落ちる (2) revision を比べる条件（今の :303）の「!(made.decision === \"unchanged\" && made.reason === \"stale\")」を「!(made.decision === \"unchanged\" && (made.reason === \"stale\" || made.reason === \"noChange\"))」にし、revision のコメントの行（今の :291）の末尾に「noChange（意味を更新しない報、U-W の終了でない VPNO50）も同じ。」を足す。無いと O03:10 の revision（期待 10:57）が null と比べられ T01 が落ちる (3) 足した前後で流した step の (matched, fields) が変わるのは O03:10・O03:11・O03:14 の 3 step だけであることを、FLEQ_FINAL_GATE_OUT の flowed で確かめて成果物に書く（起草の試しでは 3 step だけ、Q-WOO-PROBE の (2)・P3-WOO-D-READING の reason）。ほかの step が変われば止めて報告する (4) (1) の 6 行と AC08 の行で、今の :118・:125・:233・:291・:303 は :124・:131・:242・:300・:312 になり、:303 は字も変わる（AC07 (3) の «» の付け直し）",
         "evidenceRefs": [
-          "reconstruction/test/final-gate/oracle.test.ts:149 «020ab9dc4cf30b49»",
-          "reconstruction/test/final-gate/oracle.test.ts:371 «3d60ff180164f361»",
-          "reconstruction/contracts/p2-weather-current-unit.json:115 «1772fe5c3b2eb16d»",
-          "reconstruction/contracts/p2-weather-current-unit.json:138 «2a1209ecc887d0dd»",
-          "reconstruction/contracts/p2-weather-current-unit.json:139 «5189384eb681f592»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:260 «8dab50163cbe4336»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:502 «fb9cf6ba19e7cd7f»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:586 «f5fd07d83be1001e»"
+          "reconstruction/test/final-gate/oracle.test.ts",
+          "reconstruction/contracts/p2-weather-current-unit.json",
+          "reconstruction/src/domains/weather-current/weather-current.ts"
         ]
       },
       {
@@ -284,14 +271,14 @@
         "requirement": "fixture の件数を数える既存の試験の期待を直す（理由: corpus に 2 本足すため。直す前の報告はこの条文で済ませる）: (1) P1-T01（p1-parser-boundary.test.ts:46〜:50）は群 2 の後の値から行 295 → 297、decoded 294 → 296、偽の decode で差の出る行 294 → 296（今の木なら 294 → 296・293 → 295・293 → 295）。新しい 2 本の分類は親と同じ（telegram.weather・VPWS50／VPWW57） (2) P2-A5-T05（weather-current-unit.test.ts:613）の U-W の family の fixture の数 14 → 16（試験は manifest の VPWS50・VPWW55・57〜61・VPNO50 を全部空の state に受け、unavailable 0 を確かめる。新しい 2 本も通ることを試しで確かめた） (3) ほかの fixture を全部回す試験（width.test.ts の P3-TL-T05、layout6.test.ts の P3-TL6-T04、digest.test.ts の P3-TL7-T02、旧築の weather-warning-fixture-coverage.test.ts ほか）は直さない見込み（Q-WOO-PROBE の (6)・(7)）。落ちたら試験名と旧・新の値を報告して止める",
         "evidenceRefs": [
           "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
-          "reconstruction/test/weather-current-unit/weather-current-unit.test.ts:613 «fd01876887ed09d8»"
+          "reconstruction/test/weather-current-unit/weather-current-unit.test.ts"
         ]
       },
       {
         "id": "P3-WOO-AC06",
         "requirement": "製品と保存を変えない: reconstruction/src/ と旧築（src/）を変えない。保存の形と版を変えない。AC02〜AC04 を満たすのに製品の変更が要ると分かったら、変えずに理由を書いて止める",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-current/weather-current.ts:548 «6990364a60d44243»"
+          "reconstruction/src/domains/weather-current/weather-current.ts"
         ]
       },
       {
@@ -306,13 +293,9 @@
         "id": "P3-WOO-AC08",
         "requirement": "O03 の中心要件を T01 の同じ実行で assert する（起草レビュー r0 のヘルツ P2。別の suite を作らない）: T01 の欄の比べは step の subject の decision・effective・revision・通知だけで、全国 base の終了の処理を壊しても 381 step・食い違い 0 のまま通る（Q-WOO-PROBE の (8)）。spec の O03（「所有現象を保持し、区域終了後に古いbaseを再露出しない」、spec:1779・:794）を次で確かめる (1) runGate の記録: GateRun の型に weather（expectedRef → その step の後の U-W の state、RuntimeUnitStates[\"U-W\"]）を足し、O03 の flow の step ごとに h.unit(\"U-W\") を残す（import の行に RuntimeUnitStates を足す。state は不変の値なので参照を残すだけ） (2) T01 の assert（mismatches の assert の前）: (a) 全国 base（national.normal）の福井の区域（scope token の Code が 18 で始まる）の行のうち Code が 3x の行の有無が、O03:7〜14 の順に [有, 有, 有, 有, 無, 無, 無, 無]（O03:11 の VPNO50 の終了で外れ、O03:12 の引下げ・O03:13 の古い L5・O03:14 の解除で戻らない。前の 4 つの「有」は空回りを防ぐ） (b) 全国 base の福井以外の区域の phenomena の組が O03:8〜14 の各 step で O03:7 と同じ (c) 京都の partial（normal/VPWW57/京都地方気象台）の phenomena と、ownership のうち京都の subject の項目の組が O03:10〜14 の各 step で O03:9 と同じ (d) O03:7 の福井以外の組と O03:9 の京都の phenomena・所有が空でない。3x の判定は製品の終了の外し方（/^3\\d$/、weather-current.ts の endSnapshot）と同じ字にする (3) 弾き（起草の写しの木で確かめた。発注でも製品を一時に変えた写しで 3 つとも落ちることを確かめ、成果物に書く。製品のコードの変更は残さない）: 全国 base を終了の対象から外す変異（applyEnding の national を currentEnded に通さない）→ (a) が [有×8] で落ちる。終了が区域を見ずに 3x・4x の行を外す変異 → (b) が O03:11 で落ちる。終了が別の官署の partial の現象を空にする変異 → (c) が O03:11 で落ちる。3 つとも T01 の欄の食い違いは 0 (4) 行: GateRun の型に 2 行（コメント 1・欄 1）、runGate に 2 行（Map の宣言と O03 の記録）、T01 に 13 行（コメント 2・関数 7 行・assert 4）。return と import は行の中。AC04 の 6 行と合わせて 23 行",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f»",
-          "docs/specs/reconstruction-p0-contracts.md:794 «fe4ee804270495ae»",
-          "reconstruction/test/final-gate/oracle.test.ts:209 «d09308bbd06ccfe5»",
-          "reconstruction/test/final-gate/oracle.test.ts:516 «c2217031eccc788c»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:520 «3f41c4108f80d38c»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:521 «0160e3e59ffc794e»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:548 «6990364a60d44243»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/test/final-gate/oracle.test.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts"
         ]
       }
     ],

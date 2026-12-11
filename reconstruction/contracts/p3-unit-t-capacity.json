@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "c471025434a1e8dc85798b3736aab5c29dcd78d4",
-    "sha256": "f84c184cf2caab38f6578c647711c1eb7e2c2702b1a41cecc93341084f18469e",
+    "sha256": "fcb185802a15ddf2cab81422f6110c1e5b7612a16ad78eb78bf16113a497d175",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-UTC-D-LIMIT",
@@ -29,7 +27,7 @@
         "provisional": "B（作者の裁定 B と同じ。本契約の中身は A・B のどちらでも同じ）",
         "status": "裁定済み（2026-12-09、作者。推奨 A の逆の B）。baseOid は親が割り当てる",
         "ruling": "B（2026-12-09、作者が AskUserQuestion で「通知を足す契約を起こす」と答えた）。【処理できていません】沖合の津波観測に関する情報（発表時刻）のデスクトップ通知を足す別の契約を起こす。通知の段と音はその契約で作者に聞く",
-        "reason": "場面（作り物）: 15:40、通常の運用で有効な沖合の津波観測（VTSE52）の観測点がちょうど上限の点数あり、沖合の family に退去の候補（有効でない観測と、訓練・試験の観測）はない。そこへ、ある観測の続報（新しい Serial）が届き、既存の観測点の最大波の高さの更新と、新しい観測点 1 点を同時に伝える。既存の点の高さの更新だけなら点数は増えない（同じ code の観測点は置き換え、tsunami-unit.ts:543〜:550）が、新しい 1 点で上限を 1 点越えるので、報ごと断られ、高さは 15:40 の前の値が残る。A: 報は断られ、unit の観測の高さと wire の区域ごとの観測の最大の高さは 15:40 の前の版のまま残る（今の新しい画面は観測の高さを描かない、P3-UTC-D-LIMIT の場面）。通知は出ない（観測の報は警報への引上げを含まないので、【処理できていません】の条件 tsunami-unit.ts:720 に入らない、:598）。同じ観測の前の版の desktop の通知がまだ出ておらず、書き換えた後の pending の件数と byte（予約込み）・世代の byte がそれぞれの上限の内のとき（書き換えは置き換えで件数は増えないので、件数が上限ちょうどでも付く）、その title の頭に【HH:MM 発表】が付く（:713・:733・:737）。B: 同じ時に「【処理できていません】沖合の津波観測に関する情報（15:40 発表）」の通知が 1 件出て（沖合の観測の通知の題は tsunami-unit.ts:157、【処理できていません】の題の組み方は :720〜:724）、観測の高さが古い可能性に気づける。今の動きの出どころ: 容量で断った報の通知は P3-CURRENCY-COVERAGE-001 の P3-CC-D-FAILNOTICE（status「確定」）で決めている。その A の文に「鳴らないもの: …注意報以下・観測・取消の報の拒否」がある（reconstruction/contracts/p3-currency-coverage.json:34 «35f3ae9f19af8508»）。ruling の欄（reconstruction/contracts/p3-currency-coverage.json:39 «5e654ef8534392a0»）は「…拒否した報の fresh の level が warning 以上なら、その level で鳴らす」と書き、観測には触れず、作者の原文も引いていない。B はこの A の文の観測の分を変える。推奨 A の理由: 今の動き（P3-CC-D-FAILNOTICE で決めた、観測の報の拒否は鳴らない形）を変えず、上限を 3,072 にすれば作り物の筋書きの最大（840 点）の 3.6 倍まで断られない。B は通知の段と音を決める別の契約が要る。B を選ぶ理由になりうるのは、観測点の上限 1,024 は統合担当が「どれも実運用では届かない値」として決めた（P3-C5-CAPACITY の ruling、2026-10-06 夜）が、その後の作り物の筋書き N2 で 1,024 の 82% に届いたこと（設計メモ :248）。観測の報は最大波の高さの更新を運び、断られると unit と wire に古い高さが残る。作者の 2026-10-17 の言葉（作業ノートの Session-log 2026-10-17-fleq-behavior-table-draft2.md :39〜:43）: 「重大情報の欠落は絶対にあってはならないこと」「地震情報ならまだしも津波情報で「処理できていない」旨のメッセージを当事者が読んだらもどかしくて堪らないと思う」。B は本契約の依頼の外で、起草の中で足した問い。 作者に見せる字: 問い「この続報の高さは A・B とも反映できない。旧画面の容量超過行に加え、発表時刻と未反映をデスクトップでも知らせる別契約を起こすか」。場面「15:40、沖合の観測点が上限ちょうどで退去候補がなく、続報が既存点の最高値更新と新規 1 点を同時に伝えるため、報ごと断られ、旧値が残る」。★A 起こさない（推奨）「今のまま。デスクトップ通知・音は出ず、chrome-eew の『処理できていない報がある（容量超過）』の 1 行（件数と時刻は出ない）だけが残る」。B 別契約を起こす「【処理できていません】沖合の津波観測に関する情報（15:40 発表）のデスクトップ通知を 1 件足す。段と音はその契約で別に裁定する」。推奨「A。今の動き（P3-CC-D-FAILNOTICE で決めた、観測の報の拒否は鳴らない形）を変えない。B は通知の段と音を決める別の契約が要る」。A の代償「断った続報の発表時刻と、高さが反映されていないことは、デスクトップ通知には出ない（chrome-eew の 1 行と、保存される取りこぼしの件数 H39 に残る）」。作者の 2026-10-17 の言葉 2 つを問いの横に並べる"
+        "reason": "場面（作り物）: 15:40、通常の運用で有効な沖合の津波観測（VTSE52）の観測点がちょうど上限の点数あり、沖合の family に退去の候補（有効でない観測と、訓練・試験の観測）はない。そこへ、ある観測の続報（新しい Serial）が届き、既存の観測点の最大波の高さの更新と、新しい観測点 1 点を同時に伝える。既存の点の高さの更新だけなら点数は増えない（同じ code の観測点は置き換え、tsunami-unit.ts:543〜:550）が、新しい 1 点で上限を 1 点越えるので、報ごと断られ、高さは 15:40 の前の値が残る。A: 報は断られ、unit の観測の高さと wire の区域ごとの観測の最大の高さは 15:40 の前の版のまま残る（今の新しい画面は観測の高さを描かない、P3-UTC-D-LIMIT の場面）。通知は出ない（観測の報は警報への引上げを含まないので、【処理できていません】の条件 tsunami-unit.ts:720 に入らない、:598）。同じ観測の前の版の desktop の通知がまだ出ておらず、書き換えた後の pending の件数と byte（予約込み）・世代の byte がそれぞれの上限の内のとき（書き換えは置き換えで件数は増えないので、件数が上限ちょうどでも付く）、その title の頭に【HH:MM 発表】が付く（:713・:733・:737）。B: 同じ時に「【処理できていません】沖合の津波観測に関する情報（15:40 発表）」の通知が 1 件出て（沖合の観測の通知の題は tsunami-unit.ts:157、【処理できていません】の題の組み方は :720〜:724）、観測の高さが古い可能性に気づける。今の動きの出どころ: 容量で断った報の通知は P3-CURRENCY-COVERAGE-001 の P3-CC-D-FAILNOTICE（status「確定」）で決めている。その A の文に「鳴らないもの: …注意報以下・観測・取消の報の拒否」がある（reconstruction/contracts/p3-currency-coverage.json:32 «35f3ae9f19af8508»）。ruling の欄（reconstruction/contracts/p3-currency-coverage.json:37 «5e654ef8534392a0»）は「…拒否した報の fresh の level が warning 以上なら、その level で鳴らす」と書き、観測には触れず、作者の原文も引いていない。B はこの A の文の観測の分を変える。推奨 A の理由: 今の動き（P3-CC-D-FAILNOTICE で決めた、観測の報の拒否は鳴らない形）を変えず、上限を 3,072 にすれば作り物の筋書きの最大（840 点）の 3.6 倍まで断られない。B は通知の段と音を決める別の契約が要る。B を選ぶ理由になりうるのは、観測点の上限 1,024 は統合担当が「どれも実運用では届かない値」として決めた（P3-C5-CAPACITY の ruling、2026-10-06 夜）が、その後の作り物の筋書き N2 で 1,024 の 82% に届いたこと（設計メモ :248）。観測の報は最大波の高さの更新を運び、断られると unit と wire に古い高さが残る。作者の 2026-10-17 の言葉（作業ノートの Session-log 2026-10-17-fleq-behavior-table-draft2.md :39〜:43）: 「重大情報の欠落は絶対にあってはならないこと」「地震情報ならまだしも津波情報で「処理できていない」旨のメッセージを当事者が読んだらもどかしくて堪らないと思う」。B は本契約の依頼の外で、起草の中で足した問い。 作者に見せる字: 問い「この続報の高さは A・B とも反映できない。旧画面の容量超過行に加え、発表時刻と未反映をデスクトップでも知らせる別契約を起こすか」。場面「15:40、沖合の観測点が上限ちょうどで退去候補がなく、続報が既存点の最高値更新と新規 1 点を同時に伝えるため、報ごと断られ、旧値が残る」。★A 起こさない（推奨）「今のまま。デスクトップ通知・音は出ず、chrome-eew の『処理できていない報がある（容量超過）』の 1 行（件数と時刻は出ない）だけが残る」。B 別契約を起こす「【処理できていません】沖合の津波観測に関する情報（15:40 発表）のデスクトップ通知を 1 件足す。段と音はその契約で別に裁定する」。推奨「A。今の動き（P3-CC-D-FAILNOTICE で決めた、観測の報の拒否は鳴らない形）を変えない。B は通知の段と音を決める別の契約が要る」。A の代償「断った続報の発表時刻と、高さが反映されていないことは、デスクトップ通知には出ない（chrome-eew の 1 行と、保存される取りこぼしの件数 H39 に残る）」。作者の 2026-10-17 の言葉 2 つを問いの横に並べる"
       },
       {
         "id": "P3-UTC-D-SCOPE",
@@ -80,7 +78,7 @@
         "id": "Q-UTC-ANCHORS",
         "status": "closed",
         "source": "起草（全契約の «» を grep した）。r0 の grep は p3-tsunami-unit.json の改める行を引く他の契約を拾い損ねていた（ヘルツ r0 の P1）ので、r1 で改める行ごとに repo 全体を git grep し直した。(3)〜(6) は発注前点検（統合担当の子、2026-12-09 09 時台、~/dev/fleq-utn の draft/ut-over-notice に main 4ebc5cfb を merge した c80f6106 の木。数えた script は作業ツリーの未追跡の .review/ に置き、確かめた後に消した）",
-        "closed": "配送で中身が変わる行を引く «»: (1) 他の契約: spec:575 を p3-tsunami-unit.json の P3-C5-AC04 が引く（reconstruction/contracts/p3-tsunami-unit.json:866 «eb51e64894462db7»）。p3-tsunami-unit.json:94 を p3-operation-capacity.json:268・:334 と p3-currency-coverage.json:507 が、p3-tsunami-unit.json:265 を p3-intent-update-reserve.json:249・:279 が引く（3 契約 5 か所）。p3-disaster-capacity.json:87・:406 を p3-unit-q-capacity.json（:495・:522）と p3-uw-canon.json（:624・:634）が引く。p3-tsunami-unit.json の :269・:768・:769・:863・:1014、p3-terminal-output.json:473、p3-expiry-form.json:547 を引く «» は本契約のほかに無い（r1 の git grep 0 件）。取り直す行（p3-operation-capacity.json:268・:334 など）を引く «» も無い（同 0 件） (2) 本契約: tsunami-unit.ts:33、tsunami-unit.test.ts:433、runner.ts:113・:208、spec:575、p3-order-plan.md:453、p3-tsunami-unit.json と p3-disaster-capacity.json の改める行を evidence に引くので、実装と配送でその «» は FAIL になり、配送の commit で取り直す（P3-UTC-AC06 の (9)）。tsunami-unit.ts:31・:37、runner.ts:105・:115・:206 は他の契約に引かれているが、配送はこれらの行の中身と行の数を変えない。sequences.json は spec:575 を引かない（grep 0 件）ので、spec の改訂で sequencesSha256 は変わらない (3) 載せ直し: draft/ut-over-notice dfdfe547 に main 4ebc5cfb（P4-UB-VPOA50-CANCEL-001 の実装と配送、P4-DISPLAY-CAPACITY-002 の E6、P4-UB-EVICT-ORDER-001 の実装と配送）を merge した（c80f6106）。衝突は無かった。c4710254..4ebc5cfb で本契約が引く file のうち変わったのは契約 12 本だけで、どれも同じ行の中の 1 行の置き換え（meta の sha256・sequencesSha256 の 2 行と、U-B を引く p3-expiry-form.json:495・:590、p3-operation-capacity.json:352）。tsunami-unit.ts・ほかの src・試験・runner.ts・spec・設計メモ・計画は c4710254 と同じ。本契約は meta.sequencesSha256 を main の sequences.json（e0ba675e…）にそろえた（sequences.json の差に O05 と spec:575 は無い） (4) «»: 本契約の «» 191 本を 1 本ずつ、引いた行の中身から計算し直し、全部一致した（付け直し 0 本）。«» の無い行の参照（tsunami-unit.ts の :157・:185・:220・:236〜:238・:257・:284・:498・:543〜:550・:598・:617・:712・:713・:720・:724・:733・:737・:751・:859・:953・:1202、notification-delivery.ts:53、chrome-eew/client.ts:112、owner-runtime.ts:414・:426、owner-host.ts:419、owner-worker.ts:15、material.ts:381〜:384、上の (1) と P3-UTC-AC06 の (5) が挙げる契約・設計メモ・計画の行、tsunami-unit.test.ts:271・:343・:347〜:352・:433・:743・:751・:753、notification-wiring.test.ts:337・:338・:346、runner.ts:105・:113・:115・:206・:208、spec:575）は開いて字を確かめ、直す所は無かった。P3-UNIT-T-OVER-NOTICE-001 の «» 134 本も同じ計算で全部一致した (5) 実装が変える行と、それを引く «»（reconstruction/contracts・docs・reconstruction/src・reconstruction/test・sequences.json の git 管理の file の「file:N «」を数えた）: 実装が変える行は tsunami-unit.ts:32・:33、tsunami-unit.test.ts:271・:343・:347〜:349・:351・:433・:743・:751・:753、notification-wiring.test.ts:338・:346、runner.ts:113・:208 で、どれも行の中だけ（行の数を変えない）。これらを引く «» は本契約の 4 本（tsunami-unit.ts:33・tsunami-unit.test.ts:433・runner.ts:113・:208）だけで、他の契約は 0 本。配送（P3-UTC-AC06 の (1)・(2)・(5)・(10)）で中身が変わる行（p3-tsunami-unit.json:94・:265・:269・:769・:771・:863・:866・:1014、spec:575、p3-order-plan.md:453、p3-disaster-capacity.json:87・:406、p3-terminal-output.json:473、p3-expiry-form.json:547）を引く «» は、他の契約に 10 本（上の (1) の 3 契約 5 本、p3-tsunami-unit.json:866 の 1 本、p3-unit-q-capacity.json・p3-uw-canon.json の 4 本）、本契約に 19 本（P3-UTC-AC06 の (9)、実装の 4 本と合わせて 23 本）。その他の契約の 10 本の行を引く «» は 0 本。P3-UNIT-T-OVER-NOTICE-001 も tsunami-unit.ts と tsunami-unit.test.ts を引く（今の木で、実装と配送が変える行を引く «» は 0 本）が、本契約の後に配送して行を足すので、その本数は通知の契約の配送の側で数える。通知の契約が «» で引く本契約の行（:31・:289・:384）は、本契約の配送で付け直す «» を持たないので変わらない (6) 前提: decisionBranches 4 本の status は「裁定済み」2 本・「確定」2 本で、「起草案」「裁定待ち」「未」は 0 本。kind「作者」の 2 本の ruling は作者の答えの字（「3,072 点 (Recommended)」「通知を足す契約を起こす」、AskUserQuestion の選択肢の字）を持つ（作者の答えの原文はこの checkout の外）。今日の main の変更（UB-VPOA50・DC2・EVICT）は U-B（briefing-unit.ts）と DC2 の試験だけで、本契約が引く他の契約の字は上の (3) の行のほか変わっていない。contracts・docs で観測点と 1,024 を並べて書く行は c4710254 と同じ 27 行で、新しい契約（p4-ub-vpoa50-cancel・p4-ub-evict-order・p4-display-capacity-002）には無い。DC2 の E6 の津波は VTSE41 3 報・VTSE51 1 報（観測点 66〜72 点）で上限に関わらず、DC2 が新しく引く tsunami-unit.ts:1139 は EventID の 14 桁の検査で、本契約の行と重ならない (7) Q-UTC-AUTHOR を閉じて unresolvedQuestions から外した（P3-UTC-D-LIMIT=A・P3-UTC-D-OVER-NOTICE=B は 2026-12-09 の作者の裁定）。閉じる前の resolveBy の字（そのまま残す）: 「作者が 2026-12-09 に P3-UTC-D-LIMIT を A、P3-UTC-D-OVER-NOTICE を B で裁定済み。baseOid の割り当ては親が行う」。questionResolutions に record を足さずここに置いたのは、行を足すと P3-UNIT-T-OVER-NOTICE-001 が引く本契約の :244・:289・:295・:384 がずれるため (8) baseOid を 7a78c7c1082b68f58ac4785d44f11186b4a44579（(3)〜(7) と requiredCommands の字を当てた commit）にした。checker 3 本はその木で rc 0・FAIL 0",
+        "closed": "配送で中身が変わる行を引く «»: (1) 他の契約: spec:575 を p3-tsunami-unit.json の P3-C5-AC04 が引く（reconstruction/contracts/p3-tsunami-unit.json:854 «5112d3857374e795»）。p3-tsunami-unit.json:94 を p3-operation-capacity.json:268・:334 と p3-currency-coverage.json:507 が、p3-tsunami-unit.json:265 を p3-intent-update-reserve.json:249・:279 が引く（3 契約 5 か所）。p3-disaster-capacity.json:87・:406 を p3-unit-q-capacity.json（:495・:522）と p3-uw-canon.json（:624・:634）が引く。p3-tsunami-unit.json の :269・:768・:769・:863・:1014、p3-terminal-output.json:473、p3-expiry-form.json:547 を引く «» は本契約のほかに無い（r1 の git grep 0 件）。取り直す行（p3-operation-capacity.json:268・:334 など）を引く «» も無い（同 0 件） (2) 本契約: tsunami-unit.ts:33、tsunami-unit.test.ts:433、runner.ts:113・:208、spec:575、p3-order-plan.md:453、p3-tsunami-unit.json と p3-disaster-capacity.json の改める行を evidence に引くので、実装と配送でその «» は FAIL になり、配送の commit で取り直す（P3-UTC-AC06 の (9)）。tsunami-unit.ts:31・:37、runner.ts:105・:115・:206 は他の契約に引かれているが、配送はこれらの行の中身と行の数を変えない。sequences.json は spec:575 を引かない（grep 0 件）ので、spec の改訂で sequencesSha256 は変わらない (3) 載せ直し: draft/ut-over-notice dfdfe547 に main 4ebc5cfb（P4-UB-VPOA50-CANCEL-001 の実装と配送、P4-DISPLAY-CAPACITY-002 の E6、P4-UB-EVICT-ORDER-001 の実装と配送）を merge した（c80f6106）。衝突は無かった。c4710254..4ebc5cfb で本契約が引く file のうち変わったのは契約 12 本だけで、どれも同じ行の中の 1 行の置き換え（meta の sha256・sequencesSha256 の 2 行と、U-B を引く p3-expiry-form.json:495・:590、p3-operation-capacity.json:352）。tsunami-unit.ts・ほかの src・試験・runner.ts・spec・設計メモ・計画は c4710254 と同じ。本契約は meta.sequencesSha256 を main の sequences.json（e0ba675e…）にそろえた（sequences.json の差に O05 と spec:575 は無い） (4) «»: 本契約の «» 191 本を 1 本ずつ、引いた行の中身から計算し直し、全部一致した（付け直し 0 本）。«» の無い行の参照（tsunami-unit.ts の :157・:185・:220・:236〜:238・:257・:284・:498・:543〜:550・:598・:617・:712・:713・:720・:724・:733・:737・:751・:859・:953・:1202、notification-delivery.ts:53、chrome-eew/client.ts:112、owner-runtime.ts:414・:426、owner-host.ts:419、owner-worker.ts:15、material.ts:381〜:384、上の (1) と P3-UTC-AC06 の (5) が挙げる契約・設計メモ・計画の行、tsunami-unit.test.ts:271・:343・:347〜:352・:433・:743・:751・:753、notification-wiring.test.ts:337・:338・:346、runner.ts:105・:113・:115・:206・:208、spec:575）は開いて字を確かめ、直す所は無かった。P3-UNIT-T-OVER-NOTICE-001 の «» 134 本も同じ計算で全部一致した (5) 実装が変える行と、それを引く «»（reconstruction/contracts・docs・reconstruction/src・reconstruction/test・sequences.json の git 管理の file の「file:N «」を数えた）: 実装が変える行は tsunami-unit.ts:32・:33、tsunami-unit.test.ts:271・:343・:347〜:349・:351・:433・:743・:751・:753、notification-wiring.test.ts:338・:346、runner.ts:113・:208 で、どれも行の中だけ（行の数を変えない）。これらを引く «» は本契約の 4 本（tsunami-unit.ts:33・tsunami-unit.test.ts:433・runner.ts:113・:208）だけで、他の契約は 0 本。配送（P3-UTC-AC06 の (1)・(2)・(5)・(10)）で中身が変わる行（p3-tsunami-unit.json:94・:265・:269・:769・:771・:863・:866・:1014、spec:575、p3-order-plan.md:453、p3-disaster-capacity.json:87・:406、p3-terminal-output.json:473、p3-expiry-form.json:547）を引く «» は、他の契約に 10 本（上の (1) の 3 契約 5 本、p3-tsunami-unit.json:866 の 1 本、p3-unit-q-capacity.json・p3-uw-canon.json の 4 本）、本契約に 19 本（P3-UTC-AC06 の (9)、実装の 4 本と合わせて 23 本）。その他の契約の 10 本の行を引く «» は 0 本。P3-UNIT-T-OVER-NOTICE-001 も tsunami-unit.ts と tsunami-unit.test.ts を引く（今の木で、実装と配送が変える行を引く «» は 0 本）が、本契約の後に配送して行を足すので、その本数は通知の契約の配送の側で数える。通知の契約が «» で引く本契約の行（:31・:289・:384）は、本契約の配送で付け直す «» を持たないので変わらない (6) 前提: decisionBranches 4 本の status は「裁定済み」2 本・「確定」2 本で、「起草案」「裁定待ち」「未」は 0 本。kind「作者」の 2 本の ruling は作者の答えの字（「3,072 点 (Recommended)」「通知を足す契約を起こす」、AskUserQuestion の選択肢の字）を持つ（作者の答えの原文はこの checkout の外）。今日の main の変更（UB-VPOA50・DC2・EVICT）は U-B（briefing-unit.ts）と DC2 の試験だけで、本契約が引く他の契約の字は上の (3) の行のほか変わっていない。contracts・docs で観測点と 1,024 を並べて書く行は c4710254 と同じ 27 行で、新しい契約（p4-ub-vpoa50-cancel・p4-ub-evict-order・p4-display-capacity-002）には無い。DC2 の E6 の津波は VTSE41 3 報・VTSE51 1 報（観測点 66〜72 点）で上限に関わらず、DC2 が新しく引く tsunami-unit.ts:1139 は EventID の 14 桁の検査で、本契約の行と重ならない (7) Q-UTC-AUTHOR を閉じて unresolvedQuestions から外した（P3-UTC-D-LIMIT=A・P3-UTC-D-OVER-NOTICE=B は 2026-12-09 の作者の裁定）。閉じる前の resolveBy の字（そのまま残す）: 「作者が 2026-12-09 に P3-UTC-D-LIMIT を A、P3-UTC-D-OVER-NOTICE を B で裁定済み。baseOid の割り当ては親が行う」。questionResolutions に record を足さずここに置いたのは、行を足すと P3-UNIT-T-OVER-NOTICE-001 が引く本契約の :244・:289・:295・:384 がずれるため (8) baseOid を 7a78c7c1082b68f58ac4785d44f11186b4a44579（(3)〜(7) と requiredCommands の字を当てた commit）にした。checker 3 本はその木で rc 0・FAIL 0",
         "remaining": "なし"
       },
       {
@@ -229,121 +227,79 @@
         "id": "P3-UTC-AC01",
         "requirement": "値（P3-UTC-D-LIMIT が A のとき）: tsunami-unit.ts の STATION_LIMIT を 3072 にする（VTSE51・VTSE52 の family ごと、通常・訓練・試験の合計）。FORECAST_LIMIT 512・OBSERVATION_LIMIT 512、世代の byte の上限 GENERATION_LIMIT（式は FORECAST_LIMIT と OBSERVATION_LIMIT だけを読み観測点の数に依らない、reconstruction/src/units/tsunami/tsunami-unit.ts:37 «632cae790ef4aa0a»。maxEnvelopeBytes は 11,354,432 のまま）、受理の fit（reconstruction/src/units/tsunami/tsunami-unit.ts:261 «ca1fd5ab35f35460»・reconstruction/src/units/tsunami/tsunami-unit.ts:285 «80f0a277dd7b0ab4»）と読み戻しの検査（reconstruction/src/units/tsunami/tsunami-unit.ts:1202 «c8991adec5400468»）が同じ定数を読む形、保存の版（reconstruction/src/units/tsunami/tsunami-unit.ts:31 «9990a6c0103131f7»、P3-UTC-D-VERSION=A）は変えない。行の数を変えない。:32 のコメントの行に「RET-02 は P3-UNIT-T-CAPACITY-001 で 3,072」を足してよい",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:33 «97eaf1b4a62594bd»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:37 «632cae790ef4aa0a»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:261 «ca1fd5ab35f35460»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:285 «80f0a277dd7b0ab4»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1202 «c8991adec5400468»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:31 «9990a6c0103131f7»",
-          "reconstruction/contracts/p3-persist-premises.md:274 «0ab7ae9c86e18e0e»",
-          "reconstruction/contracts/p3-persist-premises.md:310 «33925b04ab1b8629»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/contracts/p3-persist-premises.md"
         ]
       },
       {
         "id": "P3-UTC-AC02",
         "requirement": "器の byte: 観測点の数を上げても世代の上限は変えず、byte の検査（受理の fit と decode）はどちらも今どおり世代の合計で効く（reconstruction/src/units/tsunami/tsunami-unit.ts:1206 «5a780acca75b3e9f»）。合否は予約込みの世代の合計で決まる: 空の封筒（inputBoundary・losses・カードの最大を含む）と 62 byte の予約、各 subject の byte（観測は固定の欄と観測点・推定の加算と区切り、印の無い見える観測は期限切れの保留の印の予約を足す）、intents と配送の更新の予約、印の合計（reconstruction/src/units/tsunami/tsunami-unit.ts:61 «4790e5decfa843f9»・reconstruction/src/units/tsunami/tsunami-unit.ts:74 «fd7b92aed5ce26c0»・reconstruction/src/units/tsunami/tsunami-unit.ts:88 «ff7fedd219a70ced»）が GENERATION_LIMIT 11,354,432 以下。観測の記録だけの 4 MiB の上限は無い（4,194,304 は GENERATION_LIMIT の式の基の分で、予報・観測・intents が分け合う）。測った構成の実績（Q-UTC-PROBE、合否ではない）: 観測点 1 点の平均 479 byte の実電文の形で両 family 3,072 点のとき、観測の記録は 2,960,737 byte（4,194,304 の 70.6%）、世代は 3,100,711 byte で器の 27.3%。保証の条件（H35 の津波、設計メモ :274）: 受けた報の観測を採った後のその観測の観測点と、その観測以外の退去できない記録の観測点の合計が family ごと 3,072 点以下で、予約込みの世代の合計が GENERATION_LIMIT の内なら、観測の報は観測点の件数で断られない（受けた報の観測そのものは退去の候補に入らない〔reconstruction/src/units/tsunami/tsunami-unit.ts:276 «33b6c1d1890320dc»〕ので前の項だけで数える）。その観測以外の退去できない記録は、通常の運用の画面に出ている観測、受けた報が訓練・試験のときは通常の運用の記録すべて（画面に出ていないものも、reconstruction/src/units/tsunami/tsunami-unit.ts:236 «8b96891a08ba5e35»）。byte で断られたときの扱いは今どおり P3-CURRENCY-COVERAGE-001（予報の津波警報なら【処理できていません】の通知、reconstruction/src/units/tsunami/tsunami-unit.ts:720 «9befe47798694ff9»）",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:37 «632cae790ef4aa0a»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1206 «5a780acca75b3e9f»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:75 «cb6292b53525203f»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:61 «4790e5decfa843f9»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:74 «fd7b92aed5ce26c0»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:88 «ff7fedd219a70ced»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:236 «8b96891a08ba5e35»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:276 «33b6c1d1890320dc»",
-          "reconstruction/contracts/p3-persist-premises.md:274 «0ab7ae9c86e18e0e»",
-          "reconstruction/contracts/p3-notice-ledger.json:26 «16af81a399eb6ec1»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-notice-ledger.json"
         ]
       },
       {
         "id": "P3-UTC-AC03",
         "requirement": "受信経路の計算量（AGENTS.md）: 本契約は計算の経路を足さない。受理 1 回は今どおり、観測の記録ごとに観測点の数を length で数え（記録は family ごと 512 件まで、reconstruction/src/units/tsunami/tsunami-unit.ts:261 «ca1fd5ab35f35460» の上の行）、byte は記録・観測点ごとの cache の加算（reconstruction/src/units/tsunami/tsunami-unit.ts:75 «cb6292b53525203f»）で、state 全体を直列化しない（P3-C5-T04 の JSON.stringify の spy はそのまま通る）。受信 1 回は、受けた報の既存の観測の全点で code の Map を作り（reconstruction/src/units/tsunami/tsunami-unit.ts:498 «3f2690b71e67d7d4»）、読めない所の印を引き継ぐために前後の点をたどる（reconstruction/src/units/tsunami/tsunami-unit.ts:617 «c1375aeb86e128c4»）ので、その観測 1 つの点の数に比例する。表示が変わる受信では、画面に出ている観測の全点を含む view を作り（reconstruction/src/units/tsunami/tsunami-unit.ts:953 «6e18d5743d722fdd»）、owner の worker から main へ構造化複製で渡す（reconstruction/src/runtime/owner-host.ts:419 «e0baf553a81410c8»・reconstruction/src/runtime/owner-worker.ts:15 «d3185b4345e2c2fa»）ので、画面に出ている観測点の数に比例する（view は 1 点 約 341〜488 byte、Q-UTC-VIEW）。起草の測り（Q-UTC-PROBE）の 2.11・2.04・2.05 ms（1,024・2,048・3,072 点、中央、MacBook）は、1 つの観測 256 点の入力の形の reducer の時間で、view を worker から渡す時間を含まない。退去と拒否は上限ちょうどで 0.05〜0.06 ms。保存の encode（1.79→5.48 ms）と 1 スロットの読み戻し（6.51→21.64 ms）は保存の 1 世代に比例し、受信ごとではない。256 点より多い観測の受信、view の受け渡し、Pi は未測（Q-UTC-PI）",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:261 «ca1fd5ab35f35460»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:75 «cb6292b53525203f»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:498 «3f2690b71e67d7d4»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:617 «c1375aeb86e128c4»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:953 «6e18d5743d722fdd»",
-          "reconstruction/src/runtime/owner-host.ts:419 «e0baf553a81410c8»",
-          "reconstruction/src/runtime/owner-worker.ts:15 «d3185b4345e2c2fa»",
-          "reconstruction/contracts/p3-tsunami-unit.json:269 «323e4850ca39318e»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/runtime/owner-worker.ts",
+          "reconstruction/contracts/p3-tsunami-unit.json:267 «323e4850ca39318e»"
         ]
       },
       {
         "id": "P3-UTC-AC04",
         "requirement": "読み戻しの検査: decode は family ごとの観測点の合計を同じ STATION_LIMIT と比べる（reconstruction/src/units/tsunami/tsunami-unit.ts:1202 «c8991adec5400468»）。3,072 点は restored、3,073 点は invalid。起動は A・B の 2 スロットとも読み戻して decode まで確かめ（reconstruction/src/checkpoint/checkpoint.ts:167 «9db0bc9114bde563»・reconstruction/src/checkpoint/checkpoint.ts:480 «0e8127099404455e»）、有効なものの最新の世代を選ぶ（reconstruction/src/checkpoint/checkpoint.ts:197 «8cb7a21761e99aaa»）。invalid のスロットがあっても、もう一方が有効ならその世代が復元され、有効なスロットが一つも無ければ U-T の保存を使わずに始まる（片方が未作成〔初めての保存は 1 つのスロットだけに書く、reconstruction/src/checkpoint/checkpoint.ts:309 «d8c8c47fe3547576»〕でもう一方が invalid のときも含む、reconstruction/src/checkpoint/checkpoint.ts:186 «9c82ce3abff6a475»）。選んだ世代は owner で decode し直し（reconstruction/src/runtime/owner-runtime.ts:414 «0e8127099404455e»）、encode して（reconstruction/src/runtime/owner-runtime.ts:426 «0e9066ad56dc76fb»）unit の restore でもう一度 decode する（reconstruction/src/units/tsunami/tsunami-unit.ts:859 «51a4e2142e6a6391»）。起動の U-T の時間はこの全部で、測ったのは 1 スロットの読み戻しだけ（P3-UTC-RES-02）。版は上げない（P3-UTC-D-VERSION=A）ので、今の build が保存した state（1,024 点以下）はそのまま読み戻せる",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1202 «c8991adec5400468»",
-          "reconstruction/src/checkpoint/checkpoint.ts:167 «9db0bc9114bde563»",
-          "reconstruction/src/checkpoint/checkpoint.ts:197 «8cb7a21761e99aaa»",
-          "reconstruction/src/checkpoint/checkpoint.ts:480 «0e8127099404455e»",
-          "reconstruction/src/runtime/owner-runtime.ts:414 «0e8127099404455e»",
-          "reconstruction/src/runtime/owner-runtime.ts:426 «0e9066ad56dc76fb»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:859 «51a4e2142e6a6391»",
-          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts:433 «c7fe663a54274861»",
-          "reconstruction/contracts/p3-tsunami-unit.json:265 «b0e2926a539bf659»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts",
+          "reconstruction/contracts/p3-tsunami-unit.json:263 «b0e2926a539bf659»"
         ]
       },
       {
         "id": "P3-UTC-AC05",
         "requirement": "上限で落ちるものと残す順位（変えない、条文として書く）: 観測点が family ごと 3,072 点を越える受理では、同じ family で観測点を持つ観測の記録だけを候補に、(1) 回収の期限を過ぎた画面に出ていない記録（受けた報の時計の根拠が verified のときだけ） (2) 画面に出ていない記録（予報の終わった forecastEnded と、時計を確かめる前に期限の来た保留の観測）を古い順 (3) 訓練・試験の画面に出ている観測を古い順、の順に記録ごと退去する（reconstruction/src/units/tsunami/tsunami-unit.ts:285 «80f0a277dd7b0ab4»・reconstruction/src/units/tsunami/tsunami-unit.ts:237 «b4d3cc3b7cf8722f»・reconstruction/src/units/tsunami/tsunami-unit.ts:238 «9f38751af6226203»）。訓練・試験の報の受理では通常の運用の記録を（画面に出ていないものも）退去しない。通常の運用の画面に出ている観測と、受けた報の観測そのものは退去しない（reconstruction/src/units/tsunami/tsunami-unit.ts:236 «8b96891a08ba5e35»・reconstruction/src/units/tsunami/tsunami-unit.ts:276 «33b6c1d1890320dc»）。それだけで越える報は断る: 端末に 0 行、デスクトップ通知・音なし（P3-UNIT-T-OVER-NOTICE-001 で【処理できていません】の通知を足した）、unit の観測の高さと wire の区域ごとの観測の最大の高さは更新しない（今の新しい画面は観測の高さを描かないので、新しい画面にも何も出ない、Q-UTC-OVER の (6)）、chrome-eew に「[運用区分] 津波: 処理できていない報がある（容量超過）」の 1 行、H39 の取りこぼしの件数に 1（Q-UTC-OVER の (1)〜(6)）。断った報と同じ subject のまだ出ていない desktop の通知は、書き換えた後の pending の件数と byte（予約込み）・世代の byte がそれぞれの上限の内のときだけ title に【HH:MM 発表】が付く（件数は増えないので上限ちょうどでも付く、reconstruction/src/units/tsunami/tsunami-unit.ts:713 «2b8484daec68d724»・reconstruction/src/units/tsunami/tsunami-unit.ts:733 «9d658001e2514672»・reconstruction/src/units/tsunami/tsunami-unit.ts:737 «d864694d4d0615a2»）。残る順位: 通常の運用の画面に出ている観測 > 訓練・試験の画面に出ている観測 > 画面に出ていない観測。断った報の中身は unit に残らず、unit と wire の観測の高さは同じ観測の次の報が上限の内で採られるまで前の版のまま。知らせ方を変えるかは P3-UTC-D-OVER-NOTICE",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:285 «80f0a277dd7b0ab4»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:237 «b4d3cc3b7cf8722f»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:238 «9f38751af6226203»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:697 «3576a6f5b3d217fa»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:720 «9befe47798694ff9»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:598 «fdfae3ba03fac6aa»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:733 «9d658001e2514672»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:712 «1db2db80218738d4»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:737 «d864694d4d0615a2»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:236 «8b96891a08ba5e35»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:276 «33b6c1d1890320dc»",
-          "reconstruction/src/display/screen/cards.ts:5 «7d833957d2a56b5c»",
-          "reconstruction/src/display/screen/frame.ts:130 «26934966bfc0062f»",
-          "reconstruction/src/view-projector/display-wire.ts:596 «abe99f25d0c1129d»",
-          "reconstruction/src/terminal/material.ts:381 «2be327932f009c34»",
-          "reconstruction/src/display/chrome-eew/pure.ts:183 «4dab6ee5729e6036»",
-          "reconstruction/src/view-projector/display-wire.ts:1157 «8700dc2205b41c21»",
-          "reconstruction/contracts/p3-tsunami-unit.json:94 «9309e2f9bcd68fd7»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/display/screen/cards.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/display/chrome-eew/pure.ts",
+          "reconstruction/contracts/p3-tsunami-unit.json"
         ]
       },
       {
         "id": "P3-UTC-AC06",
-        "requirement": "【配送の commit、統合担当】原文を改める（重ねて読み替えず、行の数を変えない書き方を優先する）: (1) p3-tsunami-unit.json: P3-C5-CAPACITY の A（:94）の「station familyごと1024」の後に「（P3-UNIT-T-CAPACITY-001 で 3,072 に上げた、P3-UTC-AC01）」を足す。RET-02 の limit（:769）を 3072 にし、source に「、P3-UNIT-T-CAPACITY-001」を足す。I-U-T の decode（:265）の「station familyごと≤1024」を「≤3,072」、computation（:269）の「1024×1024」を「3,072×3,072」、P3-C5-AC04（:863）の「station familyごと1024」を「3,072」、P3-C5-T04 の behavior（:1014）の「stationの1023/1024/1025」を「3071/3072/3073」にし、それぞれに「（P3-UNIT-T-CAPACITY-001）」を足す。旧築との違いの行（「旧築は1024超のstationを…」）は旧築の値なので変えない。:94 と :265 の中身が変わるので、それを引く 3 契約 5 か所の «»（p3-operation-capacity.json:268・:334 と p3-currency-coverage.json:507 が :94 を、p3-intent-update-reserve.json:249・:279 が :265 を引く、Q-UTC-ANCHORS）を取り直し、3 契約の meta.sha256 も (7) で取り直す (2) spec reconstruction-p0-contracts.md:575 の「station最大1024」を「station最大3,072（P3-UNIT-T-CAPACITY-001）」にし、それを引く p3-tsunami-unit.json の P3-C5-AC04 の evidenceRefs の «» を取り直す（Q-UTC-ANCHORS） (3) 設計メモ p3-persist-premises.md の末尾に「## 22. K12 の配送で変わる読み（統合担当、P3-UNIT-T-CAPACITY-001 の P3-UTC-AC06 の (3)）」を足し、§4.4（:272・:274）の観測点の上限は 3,072（観測点 1 点は実測 479 byte、Q-UTC-PROBE）、§4.10（:310）と §8 の表（:439）の K12 は配送済み、を書く。既存の行は変えない (4) 計画 p3-order-plan.md:453 の「容量を先に取る」の行の最後の欄に「（津波の観測点の上限は K12 P3-UNIT-T-CAPACITY-001 で 3,072）」を足す (5) K12 を名前で書く 3 契約（reconstruction/contracts/p3-expiry-form.json:442 «c3b4602d16b67f9e»、reconstruction/contracts/p3-notice-ledger.json:416 «c811aa2dbe3e103a»、reconstruction/contracts/p3-unit-q-capacity.json:346 «63b3e699daa838e4»）と p3-notice-ledger.json:26 は本文を変えない（行き先の名前が実在の契約になる）。p3-disaster-capacity.json の道具の測るものの上限の列（reconstruction/contracts/p3-disaster-capacity.json:406 «43cfc53f0a7fb1a0»）の「観測点familyごと1,024」を「3,072（P3-UNIT-T-CAPACITY-001）」に、行き先の列（reconstruction/contracts/p3-disaster-capacity.json:87 «32855f95b9d8171e»）の「U-Tの観測点1,024: P3-C5-CAPACITY（p3-tsunami-unit.json）の上限」を「U-Tの観測点3,072: P3-UNIT-T-CAPACITY-001」にし（runner.ts と揃える、P3-UTC-AC07）、この 2 行を引く p3-unit-q-capacity.json と p3-uw-canon.json の «» を取り直す。変えない（時点の記録か別の上限）: 設計メモ :248・:249・:272 の測りの記録（§22 で読み替える）、p3-order-plan.md:72（C5 の時点の行）、p3-expiry-form.json:893（K10 の配送の時点の残りの記録で、その時点の値 1,024 を書いた行。上限の根拠ではない）、p3-disaster-capacity.json:45（測りの結果）、p3-terminal-output.json:272・:465・:470 と p3-terminal-oversize.json:374（端末の材料の一報あたりの上限 RES-02 の 1,024 で、unit の合計の上限とは別。3,072 の後も一報の端末の材料は 1,024 点で切られ、残りは省いた数で出る）。p3-expiry-form.json:547 と p3-terminal-output.json:473 は 1,024 を今の要件・根拠として書くので (10) で改める (6) p3-disaster-pi-measure.json:319 の「U-T は手書きのまま」は道具の手書きの値が 3_072 になるだけで、本文は変えない (7) 改めた各 file の meta.sha256 を hashConvention で取り直す (8) repo の外: 構造的欠陥台帳 167 に解消の日と commit を書き、行番号 material.ts:383〜384 を :381〜:382 に直す（Q-UTC-LEDGER-LINES）。バックログの K12 の項を完了へ送る。P3-UTC-D-SCOPE の B（1 つの Item に多くの観測点がある報の parse の時間、Q-UTC-PARSE）を台帳に足す (9) 本契約の evidenceRefs のうち、実装と (1)〜(5)・(10) で中身が変わる行（tsunami-unit.ts:33、tsunami-unit.test.ts:433、runner.ts:113・:208、spec:575、p3-order-plan.md:453、p3-tsunami-unit.json の (1) の行と (2) で «» を取り直す :866、p3-disaster-capacity.json の (5) の行、p3-terminal-output.json:473、p3-expiry-form.json:547）を引く «» は、配送の commit で統合担当が取り直し、本契約の meta.sha256 も取り直す（reanchor-target.py。本文は書き換えない） (10) 1,024 を今の根拠・要件として書く 2 行を改める: p3-terminal-output.json:473 の source の「津波の観測点の上限 1,024（spec:575）の上に置く」を「津波の観測点の端末独自の一報の上限 1,024（reconstruction/src/terminal/material.ts:13 «873d9bec9537fb51»。unit の合計の上限 spec:575 は P3-UNIT-T-CAPACITY-001 で 3,072 になった別の値）の上に置く」に、p3-expiry-form.json:547 の (5) の「観測点の件数の上限（family ごと 1,024）は保留の観測の観測点も今どおり数え」を「観測点の件数の上限（K12 の family ごと 3,072、P3-UNIT-T-CAPACITY-001）は保留の観測の観測点も今どおり数え」にする。この 2 行を引く «» は他の契約に無い（Q-UTC-ANCHORS）",
+        "requirement": "【配送の commit、統合担当】原文を改める（重ねて読み替えず、行の数を変えない書き方を優先する）: (1) p3-tsunami-unit.json: P3-C5-CAPACITY の A（:94）の「station familyごと1024」の後に「（P3-UNIT-T-CAPACITY-001 で 3,072 に上げた、P3-UTC-AC01）」を足す。RET-02 の limit（:769）を 3072 にし、source に「、P3-UNIT-T-CAPACITY-001」を足す。I-U-T の decode（:265）の「station familyごと≤1024」を「≤3,072」、computation（:269）の「1024×1024」を「3,072×3,072」、P3-C5-AC04（:863）の「station familyごと1024」を「3,072」、P3-C5-T04 の behavior（:1014）の「stationの1023/1024/1025」を「3071/3072/3073」にし、それぞれに「（P3-UNIT-T-CAPACITY-001）」を足す。旧築との違いの行（「旧築は1024超のstationを…」）は旧築の値なので変えない。:94 と :265 の中身が変わるので、それを引く 3 契約 5 か所の «»（p3-operation-capacity.json:268・:334 と p3-currency-coverage.json:507 が :94 を、p3-intent-update-reserve.json:249・:279 が :265 を引く、Q-UTC-ANCHORS）を取り直し、3 契約の meta.sha256 も (7) で取り直す (2) spec reconstruction-p0-contracts.md:575 の「station最大1024」を「station最大3,072（P3-UNIT-T-CAPACITY-001）」にし、それを引く p3-tsunami-unit.json の P3-C5-AC04 の evidenceRefs の «» を取り直す（Q-UTC-ANCHORS） (3) 設計メモ p3-persist-premises.md の末尾に「## 22. K12 の配送で変わる読み（統合担当、P3-UNIT-T-CAPACITY-001 の P3-UTC-AC06 の (3)）」を足し、§4.4（:272・:274）の観測点の上限は 3,072（観測点 1 点は実測 479 byte、Q-UTC-PROBE）、§4.10（:310）と §8 の表（:439）の K12 は配送済み、を書く。既存の行は変えない (4) 計画 p3-order-plan.md:453 の「容量を先に取る」の行の最後の欄に「（津波の観測点の上限は K12 P3-UNIT-T-CAPACITY-001 で 3,072）」を足す (5) K12 を名前で書く 3 契約（reconstruction/contracts/p3-expiry-form.json:440 «c3b4602d16b67f9e»、reconstruction/contracts/p3-notice-ledger.json:414 «c811aa2dbe3e103a»、reconstruction/contracts/p3-unit-q-capacity.json:344 «63b3e699daa838e4»）と p3-notice-ledger.json:26 は本文を変えない（行き先の名前が実在の契約になる）。p3-disaster-capacity.json の道具の測るものの上限の列（reconstruction/contracts/p3-disaster-capacity.json:389 «43cfc53f0a7fb1a0»）の「観測点familyごと1,024」を「3,072（P3-UNIT-T-CAPACITY-001）」に、行き先の列（reconstruction/contracts/p3-disaster-capacity.json:85 «32855f95b9d8171e»）の「U-Tの観測点1,024: P3-C5-CAPACITY（p3-tsunami-unit.json）の上限」を「U-Tの観測点3,072: P3-UNIT-T-CAPACITY-001」にし（runner.ts と揃える、P3-UTC-AC07）、この 2 行を引く p3-unit-q-capacity.json と p3-uw-canon.json の «» を取り直す。変えない（時点の記録か別の上限）: 設計メモ :248・:249・:272 の測りの記録（§22 で読み替える）、p3-order-plan.md:72（C5 の時点の行）、p3-expiry-form.json:893（K10 の配送の時点の残りの記録で、その時点の値 1,024 を書いた行。上限の根拠ではない）、p3-disaster-capacity.json:45（測りの結果）、p3-terminal-output.json:272・:465・:470 と p3-terminal-oversize.json:374（端末の材料の一報あたりの上限 RES-02 の 1,024 で、unit の合計の上限とは別。3,072 の後も一報の端末の材料は 1,024 点で切られ、残りは省いた数で出る）。p3-expiry-form.json:547 と p3-terminal-output.json:473 は 1,024 を今の要件・根拠として書くので (10) で改める (6) p3-disaster-pi-measure.json:319 の「U-T は手書きのまま」は道具の手書きの値が 3_072 になるだけで、本文は変えない (7) 改めた各 file の meta.sha256 を hashConvention で取り直す (8) repo の外: 構造的欠陥台帳 167 に解消の日と commit を書き、行番号 material.ts:383〜384 を :381〜:382 に直す（Q-UTC-LEDGER-LINES）。バックログの K12 の項を完了へ送る。P3-UTC-D-SCOPE の B（1 つの Item に多くの観測点がある報の parse の時間、Q-UTC-PARSE）を台帳に足す (9) 本契約の evidenceRefs のうち、実装と (1)〜(5)・(10) で中身が変わる行（tsunami-unit.ts:33、tsunami-unit.test.ts:433、runner.ts:113・:208、spec:575、p3-order-plan.md:453、p3-tsunami-unit.json の (1) の行と (2) で «» を取り直す :866、p3-disaster-capacity.json の (5) の行、p3-terminal-output.json:473、p3-expiry-form.json:547）を引く «» は、配送の commit で統合担当が取り直し、本契約の meta.sha256 も取り直す（reanchor-target.py。本文は書き換えない） (10) 1,024 を今の根拠・要件として書く 2 行を改める: p3-terminal-output.json:473 の source の「津波の観測点の上限 1,024（spec:575）の上に置く」を「津波の観測点の端末独自の一報の上限 1,024（reconstruction/src/terminal/material.ts:13 «873d9bec9537fb51»。unit の合計の上限 spec:575 は P3-UNIT-T-CAPACITY-001 で 3,072 になった別の値）の上に置く」に、p3-expiry-form.json:547 の (5) の「観測点の件数の上限（family ごと 1,024）は保留の観測の観測点も今どおり数え」を「観測点の件数の上限（K12 の family ごと 3,072、P3-UNIT-T-CAPACITY-001）は保留の観測の観測点も今どおり数え」にする。この 2 行を引く «» は他の契約に無い（Q-UTC-ANCHORS）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-tsunami-unit.json:94 «9309e2f9bcd68fd7»",
-          "reconstruction/contracts/p3-tsunami-unit.json:768 «d773152975d4c5df»",
-          "reconstruction/contracts/p3-tsunami-unit.json:769 «b27794e8e5102dcd»",
-          "reconstruction/contracts/p3-tsunami-unit.json:265 «b0e2926a539bf659»",
-          "reconstruction/contracts/p3-tsunami-unit.json:269 «323e4850ca39318e»",
-          "reconstruction/contracts/p3-tsunami-unit.json:863 «0d0ca1d3a2211fc4»",
-          "reconstruction/contracts/p3-tsunami-unit.json:1014 «8bdc479b013cb3f1»",
-          "reconstruction/contracts/p3-tsunami-unit.json:866 «eb51e64894462db7»",
-          "docs/specs/reconstruction-p0-contracts.md:575 «2f441ec8ff0bf6a3»",
-          "reconstruction/contracts/p3-persist-premises.md:272 «7e486866fd28c95c»",
-          "reconstruction/contracts/p3-persist-premises.md:310 «33925b04ab1b8629»",
-          "reconstruction/contracts/p3-persist-premises.md:439 «66233ee3cab6973b»",
-          "reconstruction/contracts/p3-order-plan.md:453 «0b9ffcb1e5aca809»",
-          "reconstruction/contracts/p3-expiry-form.json:442 «c3b4602d16b67f9e»",
-          "reconstruction/contracts/p3-notice-ledger.json:416 «c811aa2dbe3e103a»",
-          "reconstruction/contracts/p3-unit-q-capacity.json:346 «63b3e699daa838e4»",
-          "reconstruction/contracts/p3-notice-ledger.json:26 «16af81a399eb6ec1»",
-          "reconstruction/contracts/p3-disaster-pi-measure.json:319 «1f1ac662bd393f09»",
-          "reconstruction/contracts/p3-disaster-capacity.json:87 «32855f95b9d8171e»",
-          "reconstruction/contracts/p3-disaster-capacity.json:406 «43cfc53f0a7fb1a0»",
-          "reconstruction/contracts/p3-terminal-output.json:473 «274665b7bb5bdce1»",
-          "reconstruction/contracts/p3-expiry-form.json:547 «847d11c855d4a1af»",
-          "reconstruction/src/terminal/material.ts:13 «873d9bec9537fb51»"
+          "reconstruction/contracts/p3-tsunami-unit.json",
+          "reconstruction/contracts/p3-tsunami-unit.json:263 «b0e2926a539bf659»",
+          "reconstruction/contracts/p3-tsunami-unit.json:267 «323e4850ca39318e»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-expiry-form.json",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p3-unit-q-capacity.json",
+          "reconstruction/contracts/p3-disaster-pi-measure.json",
+          "reconstruction/contracts/p3-disaster-capacity.json:85 «32855f95b9d8171e»",
+          "reconstruction/contracts/p3-disaster-capacity.json",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "reconstruction/src/terminal/material.ts"
         ]
       },
       {
         "id": "P3-UTC-AC07",
         "requirement": "災害の日の道具: runner.ts:113 の U-T の観測点の使用率の分母 1_024 を 3_072 にし、:208 の 3 つ目の欄「P3-C5-CAPACITY の行き先の契約」を「P3-UNIT-T-CAPACITY-001」にする（無いと、3,072 の build を測ったとき道具が 1,024 を上限として使用率と 90% 越えを出す。P3-DPM の 11-12 夜の U-Q と同じ）。行の数を変えない。runner.ts:105・:115・:206 の行は変えない",
         "evidenceRefs": [
-          "reconstruction/test/disaster/runner.ts:113 «8c6073ef5646a0bb»",
-          "reconstruction/test/disaster/runner.ts:208 «ed15e14cfce757f3»",
-          "reconstruction/contracts/p3-disaster-pi-measure.json:319 «1f1ac662bd393f09»"
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/contracts/p3-disaster-pi-measure.json"
         ]
       }
     ],

@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "b53813fc51a22baba2174b89b79317613b878d05867a24a90c96fe05c36fe9d4",
+    "sha256": "1b66f75ca5587d4d5e07eab5fc5b383993c0d82d3dcc6efb56f6d0bb6dedf3e4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-DC-D-SUMMARY",
@@ -356,119 +354,86 @@
         "id": "P3-DC-AC01",
         "requirement": "筋書きの読み手（P3-DC-SCENARIOS）: 7筋書きを流す順のframeの列にする読み手をreconstruction/test/disaster/に置く。(1) 実電文（W1・W2・R1）は外部の採取物のdir（dmdata Archiveを無改変で展開したx-<date>/、telegrams.jsonと本文のfile）を引数で受け、telegrams.jsonのformat=xmlの行だけをreceivedTimeの順（同時刻はtelegrams.jsonの配列の順）に読み、本文のbytesを書き換えずに使う。headTypeはtelegrams.jsonのhead.type、仮想時計の時刻はreceivedTime (2) 筋書きのdigest: 実際に流す順の(receivedTime, headType, 本文のsha256)の列（合成のframeを含む）のsha256。同時刻の順は、実電文はtelegrams.jsonの配列の順、合成は合成器が出した順、N3の併せでは同時刻なら合成を先に置く。引数の期待のdigest（Q-DC-DATA）と違えば走らせずにblocked（digestMismatch）。採取物が無い筋書き（取得の前のR1）はblocked（dataMissing） (3) 合成（R2の後半・N1・N2・W2の鍵の埋め・R1のEEW）はP3-DC-AC02の合成器の出力を同じ形のframeにする。N3はN2とW1（2026-06-26）の列を時刻で併せる (4) mainの筋書きのEEWは合成だけ。結果のfileにEEWの本文と報ごとの時刻の列を書かない（件数と器の値だけ）。無いと: 実電文の順と時刻と書き換えが固定されず、telegrams.jsonの時刻や種類が替わっても同じdigestで別の負荷を測れてしまう",
         "evidenceRefs": [
-          "reconstruction/tools/corpus/rest-acquisition-plan.md:14 «0635a379cd998b36»",
-          "reconstruction/tools/corpus/rest-acquisition-plan.md:105 «9246e0ccbfd9be76»",
-          "reconstruction/test/execution-split/owner-harness.ts:225 «200f1519f14186b0»",
-          "reconstruction/src/runtime/unit-coverage.ts:36 «42405ed0619f5257»",
-          "reconstruction/src/runtime/unit-coverage.ts:37 «4c96b3a5f6fb6ab2»"
+          "reconstruction/tools/corpus/rest-acquisition-plan.md",
+          "reconstruction/test/execution-split/owner-harness.ts",
+          "reconstruction/src/runtime/unit-coverage.ts"
         ]
       },
       {
         "id": "P3-DC-AC02",
         "requirement": "合成器（P3-DC-SYNTH）: (1) 型はfixtureIdsの公開の電文だけ。型を最初に置く時刻はshiftTimestampsで決め、同じeventの続報では発生時刻（OriginTime）を動かさず、ReportDateTime・観測の時刻・到達時刻をそれぞれ書く。書き換えはEventID・Serial・ReportDateTime・観測と到達の時刻・区域と観測点の列・InfoTypeと、Control/Statusを通常にすること（訓練の型を通常に替える）に限る。EEWの型は気象庁の公開サンプル（37_01_01・77_01_01・77_01_26）だけ (2) 区域と観測点の数はP3-DC-SOURCES (8)のコード表の数を上界に使い、codeと名前は型に実在する値を先に使って、足りない分は同じ桁の合成のcodeと実在の名前に通し番号を付けた名前にする（起草時にunitのdecodeを読んだ範囲では製品は区域・観測点のcodeを表と照合しない。照合する所が見つかれば、その分野は実在のcodeを使う） (3) 数と時刻はP3-DC-SYNTHのとおりで、各値の出所の印（公式・上界・実例・推測）を合成器のsourceにも書く (4) 決まった規則と種（整数）だけで作り、同じ種なら同じbytes。合成器のsourceのsha256と種を結果に書く。無いと: 南海トラフと2011の後半は実電文が無く筋書きが作れず、続報で発生時刻が動くと強震保持の期限が変わって器が別の条件になる",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/frames.mjs:32 «33a0cb6f98e04b13»",
-          "reconstruction/contracts/p3-seismic-unit.json:294 «7e1861bc1c33c278»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:285 «5be87c0685329b41»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:286 «3dcb54e5d2face43»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:37 «632cae790ef4aa0a»"
+          "reconstruction/test/eew-e01/frames.mjs",
+          "reconstruction/contracts/p3-seismic-unit.json:292 «7e1861bc1c33c278»",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts"
         ]
       },
       {
         "id": "P3-DC-AC03",
         "requirement": "1段目の流し手（P3-DC-CLOCK）: (1) owner-harnessのharnessedRootに、仮想時計（clock）・観測の表（runtimeCalls.units）・displayのpublish（snapshotを受ける）・onMeasurements（保存のencodeのbytes）・必ず成功するメモリの保存のfile system・診断のfile system（fake）・即時にdeliveredを返す通知のadapterを渡してcomposition rootを作り、startHarnessで起動する。保存の失敗か再試行の予定が1件でも出たらblocked（checkpointFailed）で止める。製品のsetTimeout・clearTimeoutはfake timersにして仮想時計と同じ時刻で発火させ、timerのcallbackが呼んだtickもその時刻でsettleを終えてから先へ進む (2) tickはrunの始まりからの1秒の格子でだけ呼び、呼ぶたびにsettleまで待つ。何も来ない格子は飛ばしてよく、次のtickは次のframe・ownerのstateの期限・fake timersの次の満了のうち最も早い時刻以上の最初の格子（保存がすべて成功している前提。保存の再試行の時刻は飛ばし先に入れない）。frameは途中の格子を済ませてから時刻順にsubmitで入れてsettleまで待ち、入力の前にtickを足さない（受信の直前の回収は製品の規則のまま） (3) 1筋書き1 run、空のstateから始める（W2・N3は筋書きの中で前の日を流して作る） (4) 外部の採取物と大きい筋書きは、vitestのdescribe.runIf(process.env.FLEQ_DISASTER === \"1\")の口から、FLEQ_DISASTER_SCENARIO・FLEQ_DISASTER_DATA・FLEQ_DISASTER_DIGEST・FLEQ_DISASTER_OUTで走らせる。その試験のtimeoutはP3-DC-RES-01に余裕を足した値にし、予算を越えたら流し手が自分で止めてblocked（timeBudget）の結果のfileを書いてから終える（vitestのtimeoutで落ちて結果が無い状態にしない）。製品のsrcとowner-harness.tsは変えない。無いと: tickの期限要求が未返信のまま時計だけが進んで間の期限処理が省かれ、また8日の筋書きを1秒ごとに回すと所要が予算を越える",
         "evidenceRefs": [
-          "reconstruction/test/execution-split/owner-harness.ts:76 «3ac72961d4286306»",
-          "reconstruction/test/execution-split/owner-harness.ts:216 «080b090c4cb3ca1a»",
-          "reconstruction/test/execution-split/owner-harness.ts:236 «fd7c80ca051f2f9d»",
-          "reconstruction/test/execution-split/owner-harness.ts:72 «92d485f6dffa61d6»",
-          "reconstruction/src/runtime/composition-root.ts:948 «58f0aecdcdb34121»",
-          "reconstruction/src/runtime/composition-root.ts:949 «39f404990b4c2ef9»",
-          "reconstruction/src/runtime/composition-root.ts:950 «71f3e73d73b564c2»",
-          "reconstruction/src/runtime/owner-runtime.ts:44 «c0a3b81a85da74e2»",
-          "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
-          "reconstruction/test/integration/display-wiring.test.ts:130 «959983c9146f2dfa»",
-          "reconstruction/vitest.config.ts:6 «ec76e9c392f7555c»",
-          "reconstruction/src/runtime/composition-root.ts:142 «da19aa28db3b6c45»",
-          "reconstruction/src/checkpoint/checkpoint.ts:614 «e1ef5263c0b6ca25»",
-          "reconstruction/src/checkpoint/checkpoint.ts:618 «7fbc7ddee40d495d»",
-          "reconstruction/src/checkpoint/checkpoint.ts:66 «3f51a4d6e3948188»",
-          "reconstruction/src/runtime/composition-root.ts:642 «4abafaf8844b3aa7»",
-          "reconstruction/src/runtime/composition-root.ts:646 «11c6541c5cd2944f»",
-          "reconstruction/test/snapshot-sse/projection-fixture.ts:87 «b70fda78f149985c»",
-          "reconstruction/src/units/eew/eew-unit.ts:285 «815aa0cb2d10c8e3»",
-          "reconstruction/src/domains/eew/eew.ts:361 «a9e582856884de0d»",
-          "reconstruction/src/domains/eew/eew.ts:375 «1e6532fcd2a85780»"
+          "reconstruction/test/execution-split/owner-harness.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/test/integration/display-wiring.test.ts",
+          "reconstruction/vitest.config.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/test/snapshot-sse/projection-fixture.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/src/domains/eew/eew.ts"
         ]
       },
       {
         "id": "P3-DC-AC04",
         "requirement": "測るもの: runの中で次を数えて結果に書く。(1) 器の使用率: 件数の上限ごと（U-E: familyごとのsubject 512、U-T: 予報512・観測familyごと512・観測点familyごと3,072（P3-UNIT-T-CAPACITY-001）、U-Q: event 512・長周期256〔EVENT_LIMIT・LONG_PERIOD_LIMIT を製品から読む、P3-DISASTER-PI-MEASURE-001 の AC02。event は P3-SEISMIC-EVENT-LIMIT-001 で 1024〕、U-N: 現況6・情報64、U-W: normalのpartial 384・training/testのpartial 64、U-F: subject 512）の件数を、観測の表が受けたstep.stateから数える。保存のbyteはonMeasurementsのencodeのbytes（CheckpointMeasurement.bytes）をunitの世代の上限（各 unit の codec の maxEnvelopeBytes〔P3-DISASTER-PI-MEASURE-001 の AC01〕）で割る。上限ごとに最大の比・その時刻・その時の値を残し、90%を越えた上限を名指す (2) 拒否は2つの量に分ける（P3-DC-ORACLE (4)）: 入力単位の拒否（decisionのcapacityExceededと、そのstepで作られたunavailableの印〔U-W・U-FのcapacityExceededの印とU-T・U-Qの記録の印。印の付く拒否はdecisionがchangedで返る〕。入力ごと・unit・運用区分・時刻）と、未解消の拒否の状態（印の付いた記録の数と、確認状態のwholeがcapacityExceededのunit×運用区分の数の時系列と最大。累計ではない。P3-CURRENCY-COVERAGE-001の配送で返信のadmissionCountsが無くなったための読み替え、2026-10-15 統合担当） (3) 退去: 全運用区分の退去の件数を、P3-DC-ORACLE (3)の表のreasonのcountでunit・時刻ごとに足し、容量の欠け（P3-DC-AC05、normalだけ）と別の量として並べる。U-Fは診断を出さずに非normalのsubjectとlastKnownを削るので、U-Fの退去の件数は未計測（unmeasured）と書き、0と書かない。notificationCapacityEvictedは数えない（2段目）。U-Qの観測点の畳み（seismicStationsFolded）は退去と別の列（P3-UNIT-Q-CAPACITY-001 の P3-QC-AC03） (4) snapshot: publishされたsnapshotごとに分野のdelivery（full・summary）を見て、要約の始まりと終わりの時刻を分野ごとに残す。要約の時刻ごとに分野ごとのbyte（summaryのoriginalBytesとfullのviewのUTF-8のbyte）と、U-F・U-Wを除いた合計が1 MiBを越えるか（災害の情報だけで溢れたかの印）を書く (5) 結果のfileは1 runに1つで、frozen.tsからimportしたsealSelfHash（export済み）で封じ、gitHead・筋書きのdigest・合成器のsourceのsha256と種・P3-DC-PASSの判定・届いた上限ごとのP3-DC-OPTIONS・測ったcommitのreconstruction/contractsにあるP3-UF-PUBLIC-001とP3-CURRENCY-COVERAGE-001とU-Wの単位の契約のcontractIdとmeta.sha256を書く（配送の有無の確かめはQ-DC-REMEASURE）。書き先はFLEQ_DISASTER_OUTの1 fileだけで、試験はrepoの中に書かない。無いと: 器の最大とその時刻、入力ごとの拒否と残った拒否が筋書きごとに残らず、届いたかと溢れの原因を言えない（今の器は U-E 2,190,935・U-T 11,354,432・U-Q 15,515,625・U-N 3,139,385・U-W 16,870,999・U-F 36,851,287 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:552 «66224699b9d11746»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:37 «632cae790ef4aa0a»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:63 «8cb830971ba4bd10»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:33 «5799687c870a8850»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:664 «53a5d70f70645b11»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:45 «646c8b5ca91f8c03»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:22 «1cf52d92e0ca7cdd»",
-          "reconstruction/src/runtime/composition-root.ts:136 «9a24c78389b3cc16»",
-          "reconstruction/src/runtime/composition-root.ts:1554 «90b8604c422c63fa»",
-          "reconstruction/contracts/p3-execution-split.types.ts:110 «a2f6e82ae720f68e»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:477 «08eda6d3c0cd84ce»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:280 «fb853f496e34fbb6»",
-          "reconstruction/src/view-projector/view-projector.ts:904 «0f29de6d3afeedc3»",
-          "reconstruction/src/view-projector/view-projector.ts:906 «c42a191089542248»",
-          "reconstruction/src/measurement/eew-e01/frozen.ts:763 «64ef77c780d16b32»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:189 «49bd7937eeae2033»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:262 «f058e3a180f89e0c»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-execution-split.types.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/measurement/eew-e01/frozen.ts"
         ]
       },
       {
         "id": "P3-DC-AC05",
         "requirement": "照合（P3-DC-ORACLE、D2=A）: 正しい現況を作り直さない。(1) 観測の表でlinkedUnitTableの12 unitのreduceを結果を変えずに包み、stepごとに数える (2) 容量の欠け: stepのdiagnosticsに容量の退去のreason（P3-DC-ORACLE (3)の表）があるとき、そのunitのtoViewを前のstateとstep.stateで作り、全unit共通のUnitView.subjectsのsubjectが前にあって後に無いものを候補にする。候補のうち、後のstateの記録（intentと終端記録の欄を除く）にsubjectかsource.subjectがその値の要素が無いものだけを、subject・unit・運用区分・退去の時刻・入力・reason・本来の期限とともに容量の欠けとして記録し、後で期限が来ても消さない（後のstateに記録が残る解除・forecastEnded・取消は欠けではない）。normalで本来の期限が無いか退去の時刻より後のものを欠けに数える。容量の欠け0は、保存した現況全体（記憶・非active・非normal）が欠けていない保証ではない (3) 合成のframeの入力の結果を、採用・容量の拒否・不正に分ける。容量の拒否（decisionのcapacityExceeded、またはchangedでU-W・U-Fのunavailableの印）は入力単位の拒否として数えて後続を流し、筋書きをFailにする。不正（reduceが無い、容量以外のrejected、明示していないunchanged）だけを測定不成立（blocked、inputNotAdopted）としてrunを止める。実電文の不正は数えて報告する (4) 終わりの状態はP3-DC-SCENARIOSの手書きの期待例だけを、その時刻のstateとviewで確かめる。外れたら欠け。無いと: 区切りの間に退去して後で期限も過ぎた地震を見逃し、正しい解除や製品の正しい保持（津波の観測点の累積、U-Fの7日の回収）を欠けと誤り、測りたい容量の拒否で測定が止まり、合成の電文が不正のまま負荷不足を測ったことに気づかない",
         "evidenceRefs": [
-          "reconstruction/test/execution-split/owner-harness.ts:265 «bebbf0ef2ede7d75»",
-          "reconstruction/contracts/p3-unit-table.types.ts:26 «4a372479f4cdc901»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:194 «a763b418a1d2365e»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:303 «6937a8c8bda3acaa»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:321 «87b29b2756cc79e9»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:322 «350627aa0c8c0b86»",
-          "reconstruction/src/domains/eew/eew.ts:266 «a777a5aa32eb2368»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:42 «986ae9b33f93a294»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:498 «3f2690b71e67d7d4»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:73 «a3f5d5da552e2733»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:75 «7f665a2964cdce66»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:260 «0f7bc64f0b86acb0»",
-          "reconstruction/src/units/flood/flood-unit.ts:354 «db818200ef8649bd»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:412 «0661a8bf0d125d0a»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:947 «6334142030400210»",
-          "reconstruction/src/domains/eew/eew.ts:583 «3ec78c2aad9e3950»"
+          "reconstruction/test/execution-split/owner-harness.ts",
+          "reconstruction/contracts/p3-unit-table.types.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/src/units/flood/flood-unit.ts"
         ]
       },
       {
         "id": "P3-DC-AC06",
         "requirement": "合格の条件と報告（P3-DC-PASS・P3-DC-OPTIONS）: 筋書きごとにPass・Fail・blockedを結果に書く。Passは入力単位の拒否0・容量の欠け0（U-Qの退去を含む）・手書きの期待例が全部合う・P3-DC-D-SUMMARYの裁定の形の要約の扱い（作者裁定A': U-E・U-T・U-Qの要約0）の全部。器の使用率・未解消の拒否の状態・全運用区分の退去の件数（U-Fは未計測）は合否にしない。Passは保存した現況全体が欠けていない保証ではない（P3-DC-PASS）。Failのときは届いた上限ごとにP3-DC-OPTIONSの選択肢と行き先を結果に書き、統合担当が作者への判断の材料にする（閉じ方はP3-DC-D-CLOSEの裁定の形）。無いと: 器に届いた筋書きと、届いたときに作者へ何を出すかが結果から読めない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-seismic-unit.json:84 «d145e4f9fab8bf1c»",
-          "reconstruction/contracts/p3-tsunami-unit.json:93 «8d54ba011b4a2190»",
-          "reconstruction/contracts/p3-nankai-unit.json:92 «ebef307b81204d94»",
-          "reconstruction/contracts/p3-eew-gate-evict.json:51 «9600120f2da1f66a»",
-          "reconstruction/src/view-projector/view-projector.ts:35 «6dd7dad3794ebbb1»",
-          "reconstruction/src/view-projector/view-projector.ts:36 «c47aa0d1f5b59833»",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:64 «56746ded0a53e641»",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:87 «c796e88628564648»",
-          "reconstruction/src/view-projector/view-projector.ts:761 «25d8f1daebd55d26»",
-          "reconstruction/src/display/chrome-eew/client.ts:108 «c76935a75f9bdb47»"
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/contracts/p3-tsunami-unit.json",
+          "reconstruction/contracts/p3-nankai-unit.json",
+          "reconstruction/contracts/p3-eew-gate-evict.json",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p2-snapshot-sse.types.ts",
+          "reconstruction/src/display/chrome-eew/client.ts"
         ]
       },
       {
         "id": "P3-DC-AC07",
         "requirement": "最小実装・最小テスト・計算量: (1) 新しいfileはreconstruction/test/disaster/の下だけ。製品のsrc・契約の型・既存の試験・reconstruction/test/eew-e01/を変えない。足した仕組みごとに無いと何が壊れるかを1行 (2) 試験はtestMappingのT01〜T10に限る。外部の採取物と大きい筋書き（W1・W2・R1・N1・N2・N3）は既定のvitestのrunで走らせず、describe.runIfの口からだけ走らせる (3) 計算量はP3-DC-RES-02 (4) reconstructionのゲート一式（tsc 3本・vitest・shuffle・checker 3本）を通す。無いと: 測定の道具が製品の試験の時間と期待を変える",
         "evidenceRefs": [
-          "AGENTS.md:24 «c1288cfa5b0d16dc»",
-          "AGENTS.md:26 «2c223bbb66635b53»",
-          "reconstruction/test/landslide-unit/landslide-host.test.ts:211 «0910eacc36dbef29»"
+          "AGENTS.md",
+          "reconstruction/test/landslide-unit/landslide-host.test.ts"
         ]
       }
     ],

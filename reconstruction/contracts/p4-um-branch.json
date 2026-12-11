@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "5f6a3a83f97e743606625c77153580c5c309d85344942c0daece749a2dffbdf7",
+    "sha256": "502fa8be9319b9a544b3fea336d96eb1a8e90db483e9ff43708dfea41506966c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-UMB-D-WHOLE",
@@ -270,16 +268,9 @@
         "id": "P4-UMB-AC01",
         "requirement": "目的の場面を 20 秒の間隔で送る（P4-UMB-D-WHOLE=B〔作〕、表 §1.1、P4-UMB-D-FIXTURE=A。間隔は通知の期限 desktop 180 秒・sound 60 秒〔local-bulletins-unit.ts:57〕の内に寄せる。受信は intent の期限処理をしない〔intent を期限で外すのは deadline の処理だけ、:594・:604〕が、実機で起こりうる間隔で確かめるため）: 85_01_01_250630_VPFJ51 の ReportDateTime・Control/DateTime を 2023-09-07T10:00:00+09:00 にした親番 JPTK230120（Serial 7）を 10:00:00 に空の state へ送り、EventID を JPTK230120_202309071001・時刻 10:00:20・Serial 8 にした報（枝番 a）を 10:00:20 に送ると、U-M の transient の記録は subject normal/VPFJ51/JPTK230120（visibleUntil 13:00:00）と normal/VPFJ51/JPTK230120_202309071001（visibleUntil 13:00:20）の 2 件で両方 active。10:00:00 の記録は 10:00:20 の受理の前と同じ値。10:00:20 の受理の intents は desktop と sound の 2 件で transition は activated（前の記録が無いので見出し・区域・tags が同じでも作る、local-bulletins-unit.ts:482 の !was・:485）。受理の後の state.intents は [subject, channel] が 親番の desktop・sound と枝番 a の desktop・sound の 4 件で、10:00:00 の報の未配送の通知は残る（admit は同じ subject・channel の pending だけを置き換える、:262）。続けて EventID を JPTK230120_202309071002・時刻 10:00:40・Serial 9 にした報（枝番 b）を 10:00:40 に送ると、記録は 3 件で、枝番 a の記録は 10:00:40 の受理の前と同じ値（visibleUntil 13:00:20）。接尾の字は形だけで、時刻とは照らさない（実配信の _202606030041 も ReportDateTime 00:40、表 §1.2）。今のコード: 枝番の報は親番の subject の記録を引き（local-bulletins-unit.ts:402）、差し替える（:462）ので記録は 1 件。見出し・区域・tags が同じなので通知を作らず、state.intents は親番の 2 件のまま。無いと: 枝番の報が届くたびに、親番の見通しと前の枝番の速報が自分の期限より早く見えなくなる",
         "evidenceRefs": [
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:134 «8b3d116ffe127cb9»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:57 «25e9f619037a5045»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:402 «adfd9bbdf0bbbfd5»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:462 «e68dd1cb48e498c6»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:221 «0365c60cb8087874»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:482 «a656c2a8588ab9a4»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:485 «6c2c15d2000080b2»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:249 «b5121b5dfceb99bd»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:262 «262dfafef312b7d5»",
-          "docs/specs/reconstruction-p0-contracts.md:521 «da7c6c2fe5cc2e4e»",
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p4-um-branch-tables.md"
         ]
       },
@@ -287,10 +278,8 @@
         "id": "P4-UMB-AC02",
         "requirement": "取消（P3-C13-CANCEL-SCOPE=A のまま。P4-UMB-D-PARENT-CANCEL=A、表 §3）: (1) AC01 の 10:00:40 の state に、枝番 b の報（EventID JPTK230120_202309071002、ReportDateTime 10:00:40）を InfoType 取消・Control/DateTime 2023-09-07T10:00:50+09:00 にした報を 10:00:50 に送ると、normal/VPFJ51/JPTK230120_202309071002 だけが cancelled になり、親番と枝番 a の記録は active のまま。受理の intents は desktop と sound の 2 件で transition は cancelled（取消の subject の記録が見えていた、local-bulletins-unit.ts:478）。pending を撤回するのは取消の subject だけ（withdrawn、:444）で、受理の後の state.intents は [subject, channel, transition] が 親番の desktop・sound（activated）、枝番 a の desktop・sound（activated）、枝番 b の desktop・sound（cancelled）の 6 件（枝番 b の activated の 2 件は外れる） (2) 同じ 10:00:40 の state に、親番 JPTK230120（ReportDateTime 10:00:00）を InfoType 取消・Control/DateTime 10:00:50 にした報を 10:00:50 に送ると、親番の記録だけが cancelled になり、枝番 a と枝番 b の記録は active のまま(3) 取消より古い同じ EventID の報は stale（同じ subject の中だけ、今どおり）。今のコード: (1) の取消は親番の subject に当たり、記録 1 件が cancelled で、見えている枝番の速報は残らない。無いと: 1 つの枝番の報の取消で、同じ親番のほかの報が全部見えなくなる",
         "evidenceRefs": [
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:386 «a713c09b0aae9efb»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:444 «4071751c4f594d2e»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:478 «b33b5e4cd150fd22»",
-          "reconstruction/contracts/p3-local-bulletins-unit.json:192 «e1411bdb4de9dc12»",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/contracts/p3-local-bulletins-unit.json",
           "reconstruction/contracts/p4-um-branch-tables.md"
         ]
       },
@@ -298,74 +287,48 @@
         "id": "P4-UMB-AC03",
         "requirement": "判定（P4-UMB-D-JUDGE=A）: (1) local-bulletins.ts:133 の行の中で、transient のうち family が weatherExplanation の型（FAMILY_OF、local-bulletins.ts:25〜:27）は series を EventID の全体にする。ほかの transient（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）は今どおり最初の「_」より前、熱中症は今どおり全体 (2) :41 のコメントを、系列は 6 型が EventID の全体、ほかの transient が最初の「_」より前と書く字に、行の中で改める (3) EventID の確かめ（:131 の validEventId、「_」で始まる EventID は identityInvalid）は変えない (4) 6 型の代表の公式サンプル各 1 本の EventID に「_202501010000」を足した報の subject は `normal/${headType}/${元の EventID}_202501010000`。受信で今のままの 5 型（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）の公式サンプル各 1 本（VZSE40 は P3-C13-T04 の代表と同じ selected_xml/42_01_01_100514_VZSE40）に同じ接尾を足した報の subject は今どおり `normal/${headType}/${元の EventID}`。無いと: 6 型を選べず、ほかの型の系列まで変わる",
         "evidenceRefs": [
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:25 «aea36a2bad7fb179»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:27 «8fb5ce460429a3a8»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:132 «c4df71ef5330033d»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:134 «8b3d116ffe127cb9»",
-          "reconstruction/contracts/p3-local-bulletins-unit.json:174 «06058662d337c5dd»"
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+          "reconstruction/contracts/p3-local-bulletins-unit.json"
         ]
       },
       {
         "id": "P4-UMB-AC04",
         "requirement": "保存の読み戻し（P4-UMB-D-SCHEMA=A）: (1) local-bulletins-unit.ts:757 の行の中で、subjectParts は family が weatherExplanation の型の subject の残りを validEventId（local-bulletins.ts:43）で、ほかの transient を今どおり validSeries で確かめる。記録の subject と intent の subject（I-U-M.subjects の形）の両方がこの関数を通り、記録の source.subject は subject と同じ字でなければ拒まれる（:761） (2) AC01 の 10:00:40 の state（枝番の報の記録 2 件と、その pending の intent）を encode → JSON の往復 → decode すると restored で、transient の subject は 3 件とも同じ字（active は evidence になる、P3-C13-TRANSIENT-EVIDENCE）、intents の subject も同じ。restored の state に枝番 a の報を同じ時刻で送ると duplicate (3) 6 型それぞれで、枝番の報を受けた state が encode → JSON の往復 → decode で restored になり、記録の subject と source.subject が同じ字で戻る。受信で今のままの 5 型（VXSE56・VXSE60・VZSE40・VPZI50・VPCI50）は、接尾つきの報を受けても subject が親番なので今どおり往復する (4) 対象外の型（例 VXSE56）の保存の記録の subject と source.subject の両方に「_202501010000」を足した payload は、decode が invalid（:757 の validSeries が「_」を拒む） (5) 版の字 p3-local-bulletins-unit-v7 は変えない。前の版の保存（6 型の subject に「_」が無い）は今どおり読める。改訂の前の実装が保存した記録の扱いは P4-UMB-D-SCHEMA の reason のイベント列のとおりで、開発機の U-M の slot は配送で消す (6) 静的な byte の上界（local-bulletins-unit.ts:47 の MARK_GROWTH ほか）は変えない。transient の subject は VPAW51 の最長の形で数えていて、EventID の全体は系列と同じ 64 単位の上限（local-bulletins.ts:43）。今のコード: :757 は 6 型でも「_」を含む subject を拒み、その世代の slot の decode は invalid（:912）。もう一方の slot に読める世代があればそちらから戻り（checkpoint.ts:480・:481 で invalid の slot は候補から外れ、:197 で残りの最新の世代を選ぶ）、両方とも読めないときだけ unavailable（checkpoint.ts:186）。無いと: :133 だけを直すと、枝番の報を受けた後の世代の保存が読めず、再起動で古い世代に戻るか、両方の slot がそうなら U-M は unavailable になる",
         "evidenceRefs": [
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:739 «759356a2407b06a5»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:755 «d7e1f8a077015683»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:761 «74621fba45dc67c7»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:909 «283f973e82c5330c»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:912 «c213f472bf1608d9»",
-          "reconstruction/src/checkpoint/checkpoint.ts:186 «9c82ce3abff6a475»",
-          "reconstruction/src/checkpoint/checkpoint.ts:197 «8cb7a21761e99aaa»",
-          "reconstruction/src/checkpoint/checkpoint.ts:481 «58affb1ef56e7cfe»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:42 «9bbfc68f62be789a»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:43 «719bbe8991ef4d51»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:47 «e0a8bfd453fd462a»",
-          "reconstruction/contracts/p3-order-plan.md:501 «3b4f6a0bcd7043d2»"
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P4-UMB-AC05",
         "requirement": "出る所ごとの影響（表 §2。実装はしない、成果物の残存に書く）: (1) 画面: 新しいディスプレイは U-M のカードを描かない（cards.ts:5 の登録 0 本）ので変わらない (2) 表示の wire: item は見える記録ごとに 1 件（view は見える記録だけを載せる、local-bulletins-unit.ts:721。id は sha256([unit, operation, subject])、display-wire.ts:597・:601）で、枝番の報の記録の分だけ増える。これは U-M が full で配送されるときだけで、見える期限を過ぎた記録と取消の記録は item から消え、snapshot の全体が 1,048,576 byte を越え、U-M の包みが 65,536 byte を越えていて（display-wire.ts:866〜:877）、U-M の包みが summary になれば items の 3 行だけを送り、個別の item（wire.items）を送らない（display-wire.ts:776〜:779・:784）。描く所は今は無い (3) snapshot の集計: 記録ごとに active を数える（view-projector.ts:421）ので数が増え、transient は重大度に数えない（:420）ので重大度は変わらない (4) 通知: 未見の枝番の、見える期限の内の、訂正でない報は activated で作る（前の記録が無い、local-bulletins-unit.ts:482 の !was・:485。今は前の記録と比べて、題名を含む通知の対象の事実〔:196 の FACTS〕が変わったときだけ updated）。訂正の初報は updated（:485 の correction || was）、同じ版の再送は duplicate で通知なし（:424）、取り直し（recovery）で採った枝番の報は配送の intent を残さない（:490）。前の報の未配送の通知は置き換えない（admit は同じ subject・channel だけを置き換える、:262。違いが出るのは通知の期限 desktop 180 秒・sound 60 秒〔:57〕の内に次の報が届いたときだけ） (5) 遅れて届いた古い枝番の報（表 §1.1 の 10:50）: 今は stale で捨てる。後は自分の記録として採り、見える期限の内なら通知を作り、端末に 1 回出る（material.ts:381） (6) 変わらない: 起動時のまとめ（一覧の頭を数える、recovery.ts:500）、取り直しの本文の選び方（recovery.ts:201・:223 は既に EventID の全体）、通知の分野の設定、電文の字（題・見出し・区域・tags・EventID・Serial は受けた報の値のまま。気象庁の留意事項 §3）。無いと: 画面の今の 0 枚と、通知と端末の違いを区別できない",
         "evidenceRefs": [
-          "reconstruction/src/display/screen/cards.ts:5 «7d833957d2a56b5c»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:721 «ae4c346c0d003327»",
-          "reconstruction/src/view-projector/display-wire.ts:794 «f424dbd5cc47f1ef»",
-          "reconstruction/src/view-projector/display-wire.ts:798 «2264bc82c367b160»",
-          "reconstruction/src/view-projector/display-wire.ts:976 «746208ff204c4d7f»",
-          "reconstruction/src/view-projector/display-wire.ts:981 «d90946afaeda0e57»",
-          "reconstruction/src/view-projector/display-wire.ts:1074 «45e1cf7adc79b508»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:196 «b032748619142315»",
-          "reconstruction/src/view-projector/view-projector.ts:420 «74dab6c6a2c77f36»",
-          "reconstruction/src/view-projector/view-projector.ts:421 «d9db38c83ac1b2d1»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:424 «a97fbb338a0767bc»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:485 «6c2c15d2000080b2»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:490 «513906a578eeada9»",
-          "reconstruction/src/display/screen/client.ts:37 «82ea136026fc6390»",
-          "reconstruction/src/terminal/material.ts:381 «2be327932f009c34»",
-          "reconstruction/src/recovery/recovery.ts:201 «6be278cd3569095e»",
-          "reconstruction/src/recovery/recovery.ts:223 «7eb295756cc30c82»",
-          "reconstruction/src/recovery/recovery.ts:500 «dbdb2b1f6ef72539»",
-          "reconstruction/src/terminal/format.ts:848 «1a4d41b86661254e»"
+          "reconstruction/src/display/screen/cards.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/terminal/format.ts"
         ]
       },
       {
         "id": "P4-UMB-AC06",
         "requirement": "件数と計算量（P4-UMB-RES-01）: 判定は family の表の引き 1 回で、受信に走査・直列化・索引を足さない。枝番の報で増える記録は weatherExplanation の件数の上限 256（local-bulletins.ts:30。枠は family ごとで、運用区分をまたいで数える）と記憶の期限 36 時間の中に入り、上限に当たれば今の退去の順（evictOne、local-bulletins-unit.ts:155: retainUntil を過ぎた記録 → 見えない記録 → training/test の見える記録 → normal の見える記録、各 ReportDateTime の古い順）で退去する。ただし受ける報が training/test なら normal の記録は候補にしない（:159）ので、normal の 256 件で満杯のときに training の枝番の報が来ると、受けた記録自身を退去する。満杯のときに届いた、見える期限を過ぎた未見の枝番の報（subject に記録が無い）は、記録を作らず stale で、退去を起こさない（:441・:442）。採取（10 本の tar、採取日 10 日）の 6 型は重複を除いて VPFJ51 525・VPCJ51 133・VPZJ51 39・VMCJ55 4・VMCJ54 1・VMCJ53 0 通（計 702 通）で、うち枝番の報は 36 通（VPFJ51 22・VPZJ51 9・VPCJ51 5）、34 通が 2026-06-02〜03（判断カード:151〜:153・:225〜:234）。6 型の 36 時間あたりの記録の総数は採取の数がカードに無く、本契約では数えていない。無いと: 記録の増え方が上限に効くかを書かないと、退去が起きるかを判断できない",
         "evidenceRefs": [
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:30 «5448d70d91184a14»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:31 «7bb740ba02fdda43»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:155 «4ca9e687c7eb61db»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:159 «68845836f092ba69»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:441 «e433e17e6048446f»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:442 «13b521a7211cc37a»"
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts"
         ]
       },
       {
         "id": "P4-UMB-AC07",
         "requirement": "行の決まり: (1) local-bulletins.ts と local-bulletins-unit.ts は行を足し引きしない。変えてよいのは local-bulletins.ts の :41・:133 と local-bulletins-unit.ts の :757 の行の中だけ (2) 既存の local-bulletins-unit.test.ts は :280 と :286 の行の中を改め、T01〜T06 は末尾（今の最後の行 :921 の後）にだけ足す。:1〜:921 の行は足し引きしない（:110〜:827 の 12 行を他の契約が行番号で引き、うち 3 本は «»、P4-UMB-D-TESTFILE=B）。新しい試験の file は作らない（未追跡の file は配送の patch に入らない） (3) 変える行を «» で引く他の契約・sequences は 0 本（Q-UMB-ANCHORS、2026-12-07 07:2x の git grep）。実装の後に check-contract の FAIL が出たら列挙して報告する（見込みは 0 本） (4) 本契約の «» は、実装と配送が変える行を引かない。無いと: 行を足すと他の契約の «» と地の文の行番号がずれる",
         "evidenceRefs": [
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:134 «8b3d116ffe127cb9»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:755 «d7e1f8a077015683»"
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts"
         ]
       },
       {
@@ -374,8 +337,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-local-bulletins-unit.json",
           "reconstruction/contracts/p3-local-bulletins-unit.types.ts",
-          "reconstruction/contracts/p3-local-bulletins-unit.json:174 «06058662d337c5dd»",
-          "reconstruction/contracts/p4-ub-snow-branch.json:328 «896a8841b957e46b»"
+          "reconstruction/contracts/p4-ub-snow-branch.json"
         ]
       }
     ],

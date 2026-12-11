@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "87fc5ed341ed3e7a735e0382533a56610f33636a",
-    "sha256": "b650c4bc99dea48b0c478419e459854b845220261423e7c1d9e57eeaefaec3c6",
+    "sha256": "9375372903983461eed1c7e99d455af51417f3ee3e89377ce783b9f5f341f8c6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C0-TABLE-HOME",
@@ -251,8 +249,7 @@
         "id": "P3-C0-AC01",
         "requirement": "unit列の真実源を1つにする。reconstruction/src/runtime/unit-coverage.tsに `runtimeUnits = [\"U-E\", \"U-W\", \"U-F\"] as const` を1つだけ置き、RuntimeUnitId（p2-shared-runtime.types.ts:22）との双方向の網羅検査（列に無いid、idに無い列要素のどちらも型エラー）を付ける。87fc5ed3のunit列リテラル8か所（shared-runtime.ts:43、composition-root.ts:282・:310・:503・:545・:553、checkpoint.ts:171・:186）をこの列の参照へ置き換える。置き換えないもの: Record<RuntimeUnitId,…>・RuntimeViews・固定keyのobject literal（composition-root.ts:99-103等）は型が漏れを止めるので残す。persistent-diagnostic-sink.ts:39は12 UnitIdの全量（診断のunit field検証用）で実装済みunit列ではない。measurement/eew-e01/frozen.ts:141はA10の版付きtrial setup schemaのfield集合でC4の所有。UnitId・RuntimeUnitIdの値は変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:141 «fb6c6f287e207c71»",
-          "reconstruction/contracts/p3-order-plan.md:57 «e843060b3f1ca0b7»",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/src/runtime/shared-runtime.ts",
           "reconstruction/src/checkpoint/checkpoint.ts"
         ]
@@ -261,9 +258,8 @@
         "id": "P3-C0-AC02",
         "requirement": "unit表をp3-unit-table.types.tsのUnitModule<K>・UnitTableで固定する。eew-unit.ts・weather-current-unit.ts・weather-timeseries-unit.tsがそれぞれ自分のmodule値を `satisfies UnitModule<K>` でexportし、composition-root.tsの `linkedUnitTable = { \"U-E\": …, \"U-W\": …, \"U-F\": … } satisfies UnitTable` が3行だけを持つ。各fieldの値: reduce・toView・persistence（durable、既存codec）は既存関数をそのまま指す。confirmationScopeLimitはU-E 1024・U-W 1024・U-F 512（P2-A1-CONFIRMATION.bounds、現shared-runtime.ts:145）。withoutNormal・keepsWhileNormalHiddenは現:399-420の各unit枝（U-Wだけtransition=unavailableのsubjectをnormal遮蔽中も残す）、normalDisplaySubjectsは現:434-447の各unit枝（この3つはP3-CURRENCY-COVERAGE-001でnormalの公開の制限ごとUnitModuleから除いた、P3-CC-AC01(2)、配送のcommitでP3-CC-AC09により統合担当が改訂）、terminalIntents（U-Eだけ{kind:deliveryRecords}。P3-NOTICE-LEDGER-001のP3-NL-AC05の(3)で全unitが同じ扱いになりUnitModuleから消した）、reclaimDeadlineBeforeReceiveはU-Eだけtrue（現:926）を、式を変えずに移す。recoveryNotices?・recoveryChanges?は取り直しの採用の step の音と正味の表示の変化で、取り直しを持つ unit の行だけが持つ省略できる欄（P3-RECOVERY-001 の投影の直しの配送で統合担当が足した。owner-runtime が unit を import すると domain → shared-runtime → owner-runtime → unit の import の循環で読み込みが落ちる、台帳 104）。linkedRuntimeCallsは {units: linkedUnitTable, selectNotificationAttempt, applyNotificationResult}、linkedUnitCodecsは表のdurable行のcodecから作り別のリテラルcodec表を持たない（書き方はquestionResolutions P3-C0-NO-AS-FORMの許可形。Object.fromEntriesやloopで空objectを埋めない）。各fieldは現行の分岐1群に対応し、それ以外のfield（将来用・表示用）を足さない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:18 «97876f3f16d8a449»",
-          "docs/specs/reconstruction-p0-contracts.md:334 «07df9b4ceb5650d7»",
-          "docs/specs/reconstruction-p0-contracts.md:2754 «ca820c00fc578c78»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-unit-table.types.ts"
         ]
       },
@@ -271,8 +267,7 @@
         "id": "P3-C0-AC03",
         "requirement": "dispatcherと分岐の寄せ直し。reduceRuntimeの第3引数を必須のcalls: Readonly<{ units: UnitTable; codecs?; selectNotificationAttempt?; applyNotificationResult? }>とし、per-unitの6 field（reduceEewUnit・reduceWeatherCurrentUnit・reduceWeatherTimeseriesUnit・toEewView・toWeatherCurrentView・toWeatherTimeseriesView）を削る。unit reducerの呼出し（受信・期限・終了・intentUpdate＝現:593-603、復元＝現:529-540）はUnitJobを受ける網羅switch 1つ（defaultはneverへの代入）またはUnitTable注釈の表経由の呼出しに集約し、最後のelseが特定unitへ流れる分岐を残さない。shared-runtime.tsのunit変数分岐12か所（:89・:145・:401・:408・:434・:439・:442・:529・:533・:725・:727・:926）をunit列と表のfield参照へ置き換える。判別共用体の値で分ける19か所（shared-runtime.ts 8・view-projector.ts 11）は残す。「U-E/U-W/U-F reducer is not linked」の3例外は型で表現できなくなるので削る。`as`（as constを除く）を新たに足さない。復元の`as`式は9個（現:531-532・:535-536・:539-540）から1個以下にし、残すならCodecMapのJsonValue型が理由である旨を1行のcommentで書く。書き方はquestionResolutions P3-C0-NO-AS-FORMの3条件に従う",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:141 «fb6c6f287e207c71»",
-          "reconstruction/contracts/p3-order-plan.md:143 «d10e1ccffa6e6501»",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/src/runtime/shared-runtime.ts"
         ]
       },
@@ -280,7 +275,7 @@
         "id": "P3-C0-AC04",
         "requirement": "view-projector.tsのunit変数分岐2か所を同じfileのRecord<RuntimeUnitId,…>表へ寄せる。:442（U-Eだけwarning class別のevent数で数える）は数え方の表、:490（unavailable通知の文言）はunitごとの文言表とし、U-Eはunavailableを作らないので値をnullにして、nullのunitでunavailable通知を作ろうとしたら例外にする（現行はelseでU-Wの文言になる）。snapshotの出力bytesと既存のsnapshot-sse試験の期待値は変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:131 «3bca4505f61b9041»",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/src/view-projector/view-projector.ts"
         ]
       },
@@ -288,19 +283,15 @@
         "id": "P3-C0-AC05",
         "requirement": "coverage表と実行時の区別。unit-coverage.tsのcoverage表（`as const`、各行 `satisfies CoverageRow`）を正とし、specへは挿入しない。行はready 11（VXSE43/45→U-E、VPWS50・VPWW55/57/58/59/60/61・VPNO50→U-W、VPWP50→U-F）、ignored 10（VXSE44: R27、VXSE42: S3、VPWW53/54・VPZJ50・VPCJ50・VPFJ50・VMCJ50/51/52: 2028年頃終了予定＋内容重複、spec §4.3 ignore行）、notPorted 116（候補unit: U-Q 6＝VXSE47/51/52/53/61/62、U-M 16＝VXSE56/60・VZSE40・VPZJ51・VPCJ51・VPFJ51・VMCJ53/54/55・VPZI50・VPCI50・VPAW51・VPHW50/51・VXWW50・VPFT50、U-N 4＝VYSE50/51/52/60、U-T 3＝VTSE41/51/52、U-V 21＝VFVO50〜56・VFVO60・VFSV50〜61・VZVO40、U-L 1＝VPWW56、U-B 3＝VPOA50・VPBS50・VPBS51、U-Y 12＝VPTW60〜65・VPTA50〜55、U-R 50＝VXKO50〜89・VXSU50〜59）。reasonは1行の固定文で、notPortedは候補unitの移植待ち、S3由来の行はS3と書く。classifyHeadTypeは外部入力の文字列をown propertyだけで照合し（Object.hasOwnまたはMap）、継承key（toString等）をreadyにしない。照合は入力1件O(1)で表を走査しない。parser completionの扱い: ready→従来どおりunitのreceive（shutdown stageの条件も従来どおり）。ignored→envelope検証をせずrouteIgnored（INFO）を1件。notPorted→validateSemanticEnvelope、拒否なら既存の拒否診断だけ、受理ならrouteNotPorted（INFO、unit=候補unit）を1件。表に無い型→validateSemanticEnvelope、拒否なら既存の拒否診断だけ、受理ならrouteUnlisted（WARN）を1件。component=shared-runtime、inputIdを付ける。入力1件の診断は最大1件。区分の診断はshutdown.finalizationAtがnullの間はstageによらず出す（現行のparser completion処理全体が:920のfinalizationAt == nullの内側にあり、その外側は変えない）。drain後に届いたready入力は現行どおり（unitへ渡さず、envelope拒否時だけ診断）。parser拒否は従来どおり。DiagnosticReasonにrouteIgnored・routeNotPorted・routeUnlistedを足し、persistent-diagnostic-sink.tsのreason一覧にも足す（無いとsinkが読み戻しで捨てる）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:57 «e843060b3f1ca0b7»",
-          "docs/specs/reconstruction-p0-contracts.md:531 «7df01b9badcaada5»",
-          "docs/specs/reconstruction-p0-contracts.md:532 «69e9f6a97b6416be»",
-          "docs/specs/reconstruction-p0-contracts.md:495 «82cd6e657076d99e»",
-          "docs/specs/reconstruction-p0-contracts.md:1211 «1db51524eccef065»",
-          "docs/specs/reconstruction-p0-contracts.md:1222 «2f554684a08fece8»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C0-AC06",
         "requirement": "corpus manifestの全headType（null 17件を除く）がcoverage表の鍵に含まれ、含まれないものはちょうど[\"VFSVii\"]（questionResolutions P3-C0-MANIFEST-EXCEPTION）。manifestに行の無いheadTypeが増えても、例外集合が変わっても試験が落ちる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:143 «d10e1ccffa6e6501»",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/tools/corpus/manifest.json"
         ]
       },
@@ -308,8 +299,7 @@
         "id": "P3-C0-AC07",
         "requirement": "負の型検査6本（R43のprobeの型）をreconstruction/test/unit-table/type-contract.tsに@ts-expect-errorで置き、tsconfig.test.jsonの型検査で確かめる。N1: UnitTableにRuntimeUnitIdの行が欠ける。N2: 別unitのmoduleを別のkeyに置く。N3: persistenceを省く、またはdurableでcodecを省く。N4: UnitJobのunitと別unitのstate/inputを組む。N5: unit列がRuntimeUnitIdの要素を欠く（網羅検査）。N6: coverage行でreadyのunitがRuntimeUnitId以外（例U-T）、またはnotPorted/ignoredがreasonを欠く。正の検査として3つのlinked moduleが `satisfies UnitModule<K>` を通り、UnitJobのswitchで各caseのstate/inputが絞られることも同じfileに置く",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:57 «e843060b3f1ca0b7»",
-          "reconstruction/contracts/p3-order-plan.md:143 «d10e1ccffa6e6501»",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p3-unit-table.types.ts"
         ]
       },
@@ -317,19 +307,15 @@
         "id": "P3-C0-AC08",
         "requirement": "台帳52の実害3点。①未登録headTypeの黙殺（実行時の再現試験）: 期限が到来していないstate（drainingの入力では期限処理が走る、現:924-927・:947。既存のVXSE44試験はU-Eの期限が到来しておりchangedUnits=[\"U-E\"]になる、test/integration/unit-wiring.test.ts:396）で、実fixtureのdecode材料のうち、表に無いheadType（headTypeだけを\"VZZZ99\"に差し替え）はrouteUnlisted（WARN）1件、VTSE41（fixture 32-39_11_02_250206_VTSE41、O09:14の入力）はrouteNotPorted（unit=U-T）1件、VXSE44はrouteIgnored 1件を返し、3件ともunit state・views・changedUnits・保存世代を変えない。②復元のelseがU-Fへ流れる・③保存候補の直書き列は、3 unitの現行では正しく動いており4つ目のunitを足したときにだけ効くので、実行時の試験ではなく型検査を証拠にする: ②はN1（行の欠け）・N2（別keyのmodule）・N4（別unitのstate/input）、③はN3（persistence・codecの省略）・N5（unit列の欠け）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:34 «8a3fe7b489982786»",
-          "reconstruction/contracts/p3-order-plan.md:141 «fb6c6f287e207c71»",
-          "reconstruction/contracts/p3-order-plan.md:258 «beaf047ac7f9d773»"
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C0-AC09",
         "requirement": "既存3 unitの挙動不変とE08・E11不変。reconstructionの既存試験が全て緑で、--sequence.shuffleでも緑。E08（P2-A1-T01、固定時計の無変化tick）とE11（P2-A1-T02、全状態stringify・JSON roundtrip 0）はそのまま通る。既存試験の変更は (a) reduceRuntimeの第3引数をcalls.units形へ移すこと。第3引数を省いている呼出し（例 test/shared-runtime/shared-runtime.test.ts:493）も含む（stubはlinkedUnitTableの行をspreadして必要なfieldだけ差し替える。test専用のhelperは置いてよい）と (b) 次の期待値変更だけに限る: test/shared-runtime/shared-runtime.test.ts:534-536の入力0・1（route外のVXSE51）を[]から[\"routeNotPorted\"]へ、test/integration/unit-wiring.test.ts:399（VXSE44）を[]からrouteIgnored 1件へ、shared-runtime.test.ts:694の「U-E reducer is not linked」の行を削る（未結線を型で表現できないため）。ほかに期待値が変わる箇所が見つかったら、route外XMLの診断が増えたことだけが理由であるものに限って更新し、一覧に足す。それ以外の理由で期待値が変わるなら実装を止めてblockedで報告する。CIでもshuffleを回す: .github/workflows/test.ymlのreconstruction caseで、vitestの通常実行の次に `./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --sequence.shuffle` を1行足す（現状はengine-shuffleが旧築だけを回している）。ほかのjob・stepは変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:145 «b0ade453bec17497»",
-          "reconstruction/contracts/p3-order-plan.md:57 «e843060b3f1ca0b7»",
-          "docs/specs/reconstruction-p0-contracts.md:2059 «8ac7c45a9d2292ae»",
-          "docs/specs/reconstruction-p0-contracts.md:2062 «25bd4bb1cab285b6»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       }
     ],

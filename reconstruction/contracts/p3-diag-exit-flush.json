@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "da9344dde620ec512d7c59b4c7d165cb3e3f61a2",
-    "sha256": "43c042190a26b06a475c7f661f0723b551190b74e891f64a9c5d66c74243a607",
+    "sha256": "7eb5960ee122a4ef53154f3beae7e31bc1025293ed1a946413a52786802248c6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-DXF-D-PLACE",
@@ -179,78 +177,44 @@
         "id": "P3-DXF-AC01",
         "requirement": "CLI の終わりで待つ（目的。P3-DXF-D-PLACE=A、P3-DXF-D-LIMIT=A）: (1) cli.ts の finally の terminal.close（391 行）を、host が null でないとき、host.flushDiagnostics() の待ちと並べて両方を待つ形にする。flushDiagnostics の待ちは 1 秒の timer と race し、終わったら timer を clearTimeout する（P3-DXF-RES-01） (2) flushDiagnostics の reject は握る（finally から投げると return の code が例外に置き換わる。sink の flush は reject しない〔Q-DXF-MOUTH〕が、口の約束にしない） (3) host が null の枝（起動の前の Refusal、346 行の一覧を待つ間の終了の要求、startP2Host の失敗）は待たない（sink を持つ host が無い） (4) 待ちを始めるのは保存の待ち（381 行）の後なので、stop() が戻ってから保存の待ちが終わるまでに入った行も書き出す (5) 端末の行・音・終了の code・標準エラーの行は変えない。ふつうの終了が延びるのは書き出しの数 ms だけ (6) 行の決まり: 389 行より後だけを変える（Q-DXF-LINES）。1 秒の数は finally の中に置く（cli.ts の 26 行の SAVE_WAIT_MS の隣に定数を足すと、378〜388 行を引く «» がずれる）。コメントは「なぜ待つか（fleq.mjs の process.exit が書きかけの追記を捨てる）」と上限の根拠を 1 行で。無いと: 停止の後に入った診断が file にも標準エラーにも残らない（目的の場面、Q-DXF-CAUSE）",
         "evidenceRefs": [
-          "reconstruction/src/cli/cli.ts:378 «bfef1eb1e178699c»",
-          "reconstruction/src/cli/cli.ts:381 «9e814ba6be570a8b»",
-          "reconstruction/src/cli/cli.ts:389 «83b07cef61a625f5»",
-          "reconstruction/src/cli/cli.ts:394 «e644ea41ec7c178a»",
-          "reconstruction/src/cli/cli.ts:346 «44706cc6af2d9f60»",
-          "reconstruction/src/cli/cli.ts:26 «db6c6b0968a83728»",
-          "reconstruction/cli/fleq.mjs:22 «35f85fde5f5d2ad4»",
-          "reconstruction/src/terminal/output.ts:32 «2e2fd56b7ee57810»",
-          "reconstruction/src/terminal/output.ts:672 «6b10b13da9e8b4f7»",
-          "reconstruction/src/terminal/output.ts:701 «b3624f24bcb01332»",
-          "reconstruction/src/host/host.ts:492 «a736a60038d5d7a9»",
-          "reconstruction/src/host/dmdata-rest.ts:10 «66fb6f1c4bdd2011»",
-          "reconstruction/src/host/dmdata-rest.ts:111 «ddda2bb1f060c70d»",
-          "reconstruction/src/host/host.ts:505 «8a6439db0a05719b»",
-          "reconstruction/src/host/host.ts:506 «2e216ed79c0e253d»",
-          "reconstruction/src/host/host.ts:507 «92c48ac72476e3ed»",
-          "reconstruction/src/host/host.ts:525 «621db2621a2054e1»",
-          "reconstruction/src/host/host.ts:528 «d86c2345f8003ce4»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:339 «d3f0cfecdad3078b»",
-          "reconstruction/contracts/p3-dmdata-connect.json:288 «b46e216bddfa4255»",
-          "reconstruction/contracts/p3-execution-lifecycle.json:573 «b86d76def2d4aed9»"
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/cli/fleq.mjs",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/host/dmdata-rest.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/contracts/p3-dmdata-connect.json",
+          "reconstruction/contracts/p3-execution-lifecycle.json"
         ]
       },
       {
         "id": "P3-DXF-AC02",
         "requirement": "host から sink へ届く口（Q-DXF-MOUTH）: (1) startP2Host の戻りの型（host.ts の 75 行の 2 つの overload と 76 行の実装）を HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }> にする（displayPort が number の overload は今の & Readonly<{ displayPort: number }> も残す）。意味は 75 行の説明の中に句で足す: 呼んだ時点で診断の列にある行と書き出し中の行を、file へ書き終えるか、書けずに数えて捨てるか、sink が使えなくなるまで待つ。上限は持たず、呼び手が持つ。HostCommandPort は変えない（REPL の偽 host を変えないため） (2) host.ts の 664 行の return に flushDiagnostics: () => root.diagnostics.flush() を行の中で足す。sink の flush（191 行）は書き出し中の flush を待ってやり直し（193 行）、列が空になるまで繰り返す（236 行）。sink が使えないか列が空なら 195 行ですぐ戻る (3) sink と composition-root.ts は変えない（root の diagnostics は readonly で public、378 行） (4) REPL（repl.ts）は呼ばない。停止の前に呼んでも書き出しを待つだけで害は無い。無いと: CLI から sink へ届く道が無い（startP2Host の戻りは HostCommandPort だけ）",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:75 «e559015f1a1fe909»",
-          "reconstruction/src/host/host.ts:76 «e7862771c103f32a»",
-          "reconstruction/src/cli/cli.ts:324 «70b5c683b8d7e6b7»",
-          "reconstruction/contracts/p3-cli-repl.types.ts:99 «f348bcd22817f316»",
-          "reconstruction/src/host/host.ts:664 «b40a72b18584486d»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:191 «0c6b0912e04aa9e1»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:193 «60fb0857b074485b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:195 «0239dde84442af29»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:236 «8504367131b84b34»",
-          "reconstruction/src/runtime/composition-root.ts:378 «8e436efff206db85»",
-          "reconstruction/src/runtime/composition-root.ts:285 «0a195663ea53025a»"
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/contracts/p3-cli-repl.types.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P3-DXF-AC03",
         "requirement": "落ちる物（コードは足さず、残存として成果物に書く）: (1) 1 秒を越えた分: 今と同じく process.exit で捨てる。書きかけの行の残りは次の起動の追記が改行を前に足して切り離し（sink の 214 行）、読みは JSON にならない行を飛ばす（253 行）ので、ほかの行は壊れない。1 秒を使い切るのは disk が詰まったときだけ (2) 待ちが終わった後に入る行: owner を終わらせる待ちが期限で切れて残った owner（host.ts の 534 行）が後から送る返事の ownerReplyLate（composition-root.ts の 813 行）、worker の error の ownerStopped（host.ts の 171 行 → 707 行）、discard の返事の後の取り直しの WARN（2216 行、Q-DXF-WHICH (3)）。残った owner は要約の workers に数えてある (3) sink が使えない間の行（回収・要約の保存・読む口の失敗の後。追記の失敗では止まらない、P3-DIAG-SINK-RETRY-001）: 今と同じく数えて捨てる。dmdataSocketCloseFailed だけは 507 行で標準エラーに 1 行出る (4) 要約の .tmp: flush は列が空なら 195 行ですぐ戻り、期限で切れた後も続いている要約の書き込み（composition-root.ts の 1741・1797 行。within は切った後の作業を止めない、365 行）を待たない。列に行があればその書き出しは serial の順（sink の 307〜311 行）で要約の書き込みの後ろに並ぶが、上限 1 秒の中で待ち、越えた分は (1) に入る。要約の .tmp は診断の行ではなく、次の起動の掃除（sink の 370・379 行）が .tmp を消す。disk には前の回か今回の完全な要約が残る（1800 行） (5) CLI を通らない終わり方: fleq replay（replay.mjs の 138 行。{ wsUrl } なので host.ts の 489 行で DELETE をしない）、試験の host（host.test.ts の T09 は 778 行で行が出るまで待つ）、起動に失敗した host の停止（host.ts の 582 行。CLI に host が渡らない。最初の試みでは自分の socket が無く 496 行で ok）。どれも今と同じ（P3-DXF-D-PLACE の B を採らない代わり）",
         "evidenceRefs": [
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:214 «15ca423066d951f4»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:253 «550ad2cf1111bc75»",
-          "reconstruction/src/host/host.ts:534 «f2f542e8160951c6»",
-          "reconstruction/src/runtime/composition-root.ts:813 «0d3614b4cf3e67e3»",
-          "reconstruction/src/host/host.ts:171 «410cbfe3876cc1ba»",
-          "reconstruction/src/runtime/composition-root.ts:707 «a2c99f9d7827e668»",
-          "reconstruction/src/runtime/composition-root.ts:2333 «01724d3dcaa0cfb2»",
-          "reconstruction/src/runtime/composition-root.ts:1741 «1654f860eee11c8e»",
-          "reconstruction/src/runtime/composition-root.ts:1794 «b0bec508dea0b777»",
-          "reconstruction/src/runtime/composition-root.ts:1797 «17b4b0581f62d32b»",
-          "reconstruction/src/runtime/composition-root.ts:365 «b80fdb9e4866991b»",
-          "reconstruction/src/runtime/composition-root.ts:1800 «c8a8378d2affe445»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:370 «6528a8ce75afd588»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:379 «fe343d110416ffdf»",
-          "reconstruction/cli/replay.mjs:138 «afd073f5be8377d3»",
-          "reconstruction/src/host/host.ts:489 «0db4c4c38cc7cb0a»",
-          "reconstruction/test/host/host.test.ts:778 «dfc8db18df8d679d»",
-          "reconstruction/src/host/host.ts:582 «419e34ecf84a91fa»",
-          "reconstruction/src/host/host.ts:496 «dba452249f01284d»"
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/cli/replay.mjs",
+          "reconstruction/test/host/host.test.ts"
         ]
       },
       {
         "id": "P3-DXF-AC04",
         "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の数は変えない）: p3-repl-closed.json の 31 行（P3-RC-D-PLACE の reason）の「B: idle を待つのは host.stop() が終わった後で、host の診断の sink はもう閉じている。」は実物と合わない（sink に閉じる口は無く、列に入った行は終わりまで受け付ける。Q-DXF-CAUSE）。artifactRequirements の原文の改訂の文に置き換える。裁定 A の結論は変わらない（B のほかの理由〔reason の union と sink の reason の一覧の 2 file を足す、利用者は diag の file を読まない〕は残る）。同じ前提の文が p3-dmdata-connect.json の 289 行（P3-C2-RES-07 の scope「sinkが受け付ける間に入れ、閉じた後なら…stderrへ出す」）と 347 行（P3-C2-AC03 の「sinkが閉じた後なら…stderr」）にもある。実物の分かれ目は sink が行を断ったとき（sinkUnavailable、host.ts の 507 行）なので、行の中で「使えないとき」に書き換える（artifactRequirements の原文の改訂 (2)(3)）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-repl-closed.json:31 «249a1b96d8880c8b»",
-          "reconstruction/contracts/p3-dmdata-connect.json:289 «ac89b1509e32f124»",
-          "reconstruction/contracts/p3-dmdata-connect.json:347 «b7a531f4ac381a0c»"
+          "reconstruction/contracts/p3-repl-closed.json",
+          "reconstruction/contracts/p3-dmdata-connect.json"
         ]
       }
     ],

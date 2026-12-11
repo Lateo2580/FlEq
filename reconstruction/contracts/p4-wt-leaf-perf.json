@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "2092a5c9efe401028006f0911f5873b2d20fa3f1",
-    "sha256": "b7e2879a2adc41e94bf8c87ffe46f5620e76638cb3fb6a6d8f6d0310602f0109",
+    "sha256": "76e19e1451b66a34d257c76405a3aa036c88069dc725f592c19e8a32514fd220",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-WTL-D-FORM",
@@ -175,38 +173,32 @@
         "id": "P4-WTL-AC01",
         "requirement": "方式（P4-WTL-D-FORM=B）: weather-timeseries.ts の (1) :6 の import の leafValues を leafValue にする (2) :63 の compound の引数 leaves を外し、compound(node: XmlElement): WeatherTimeseriesValue にする (3) :64 の value を leafValue(part) ?? { kind: \"missing\" } にする（leafValue を直接呼ぶ） (4) :230 を compound(node) にする (5) :141〜:142 を日本語のなぜのコメント 2 行にする（値は P1 の式〔leafMaterialValue〕で、値を引く葉だけ直すこと。81_09_01_260605 の 2.3 MB の報で全部の葉を直すと約 20 ms かかること。Q-VALUES・P4-WT-LEAF-PERF-001。行の番号は書かない） (6) compound・inspect のほかの行と読む順は変えない。行の数を変えない。{ get } の object・構造の型・関数・export を足さない (7) 受信で leafValues を呼ばない: 変更の後の weather-timeseries.ts に leafValues の字が 0 個。xml-read.ts の leafValues と export は変えない",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:82 «77930c433792cec1»",
-          "reconstruction/src/decode-material/xml-read.ts:30 «74a23b6146a9cd34»",
-          "reconstruction/src/decode-material/xml-read.ts:45 «34e3e5dec2ce5c21»",
-          "reconstruction/src/decode-material/xml-read.ts:46 «25cea6747f10fba4»",
-          "reconstruction/src/decode-material/decode-material.ts:514 «becee0451fbaedcb»",
-          "reconstruction/src/domains/tsunami/tsunami.ts:251 «9649d514625422e7»",
-          "reconstruction/src/domains/volcano/volcano.ts:357 «09e91cfb43134be5»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»"
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts",
+          "reconstruction/src/decode-material/xml-read.ts",
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/domains/volcano/volcano.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P4-WTL-AC02",
         "requirement": "読み取り結果が同じ（P4-WTL-D-EQUIVALENCE=A）: 実装担当は、変更の前に baseOid の src で tsc --project reconstruction/tsconfig.json を回して reconstruction/dist を cp -cR で作業木の未追跡の reconstruction/.dr-tmp/wtl/dist-old に写し、AC01 を当てた後も同じく dist-new に写す。比べの script は実装担当が書き（置き場は reconstruction/.dr-tmp/wtl/、成果物に中身と出力を載せる）、2 つの dist の src/ingress/ingress.js・src/decode-material/decode-material.js・src/domains/weather-timeseries/weather-timeseries.js・src/units/weather-timeseries/weather-timeseries-unit.js を同じ process に require して比べる。成果物を書いたら reconstruction/.dr-tmp/wtl/ を消す。順は (a)〜(c) → (e) → (d)。(a) 対象の fixture は reconstruction/tools/corpus/manifest.json の fixtures のうち transport.headType が VPWP50 のもの全部（2092a5c9 で 14 件。path の名前では選ばない）。その全部に、元のままと 3 つの変形（v1 最初の Significancy の Name を空要素 <Name/> にする、v2 最初の Significancy の Name を外す、v3 最初の jmx_eb: の値の要素の中身を空にして condition=不明 の属性を足す。各変形は字列の置き換えで、置き換えが元の字列を 1 字も変えなかった報は除く。Name に子要素を入れる変形は使わない。:235〜:236 で invalid になり報全体が拒まれるので、値の比べに効かない）を当てた全ての報を、weather-timeseries-unit.test.ts の fixture と同じく headType VPWP50・receivedAt を試験の DATE（2026-06-05T17:00:00+09:00）にして、それぞれの dist の ingestXmlData と decodeMaterial で decode する（decode できない報は数えて除く）。inspect の結果、試験の empty() と同じ空の state からの reduceWeatherTimeseriesUnit の receive（clock は DATE）の戻り、その toWeatherTimeseriesView、JSON.stringify(weatherTimeseriesUnitCodec.encode(state)) の字列、および全ての報を manifest の順に 1 つの state へ積んだ各段の戻り・view・encode の字列を、util.isDeepStrictEqual で比べる（JSON にして比べない。-0 と 0、undefined と key の無いことを分ける）。所要の測りの値を持つ key があれば除き、除いた key を成果物に書く (b) 誤った変異 2 つを dist-new の写しに 1 つずつ入れ、それぞれ 1 件以上の不一致が出ること（比べが誤りを見つけられることの確かめ。0 件なら比べの軸を先に確かめる）。i（condition 属性を見ない）: xml-read.js の leafValue の中の呼び出しを leafMaterialValue({ ...node, attributes: node.attributes.filter((a) => a.name !== \"condition\") }) に替える。ii: weather-timeseries.js の compound の value で leafValue の戻りの代わりに常に undefined を使う (c) 合否: (a) で不一致 0、(b) で各変異の不一致 1 件以上。報・組・除いた報の件数を書く（起草では数えていない） (e) AC01 を当てて dist-new を写した後に、作業木の src の xml-read.ts の leafValue を (b) の i の形に一時に替え、weather-timeseries-unit.test.ts を回す（T02 は src を直接 import するので tsc は回さない）。T02 が落ちることを確かめてから元に戻し、(d) に進む前に、木が AC01 の状態に戻っていること（git diff が weather-timeseries.ts の AC01 の 6 行だけで、xml-read.ts の差が 0）を確かめる。T02 が落ちなければ製品をそれ以上変えずに止め、AC01 の patch と (e) の結果を渡して報告する（統合担当が P4-WTL-D-EQUIVALENCE を B に替えるかを決める） (d) (e) の後に、reconstruction/test/ の全試験が既存の期待を変えずに緑で通る（P1-T04 を含む）",
         "evidenceRefs": [
-          "reconstruction/src/decode-material/xml-read.ts:30 «74a23b6146a9cd34»",
-          "reconstruction/src/decode-material/decode-material.ts:427 «a093729e94ffcb8f»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:235 «c8a8b60a9d6d663b»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:236 «94c0ac638242c610»",
-          "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts:384 «414446832a6afb49»",
-          "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts:407 «cdb30415bf4189fd»",
-          "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts:412 «8d29be837c5b8a33»",
-          "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts:418 «b021ee28aa480ae8»",
-          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts:114 «a0627af19ee7fd16»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "reconstruction/src/decode-material/xml-read.ts",
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts",
+          "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts",
+          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P4-WTL-AC03",
         "requirement": "所要の記録（合否の条件にしない）: AC01 を当てて dist-new を写した後に、Mac mini（Q-WTL-REPRO と同じ機械。使えなければ機械の名前と Node の版を添える）で、ほかの重い処理を止め、AC02 の dist-old と dist-new を使う測りの script（置き場は reconstruction/.dr-tmp/wtl/）で、81_09_01_260605 の報を空の state へ reduceWeatherTimeseriesUnit で受ける所要を量る。dist-old と dist-new を別の process で交互に 3 回ずつ回し、各 process は空回し 2 回の後の 10 回の中央と最大を出す。old と new の各回の中央・最大と load average を並べて成果物に書く。起草の参考はバックログの 82.9 → 65.0 ms（Q-WTL-REPRO (2)）。new が old より短くなければ、その値のまま報告する（統合担当が P4-WTL-D-FORM を見直すかを決める）。Pi の値は測らない",
         "evidenceRefs": [
-          "reconstruction/src/decode-material/xml-read.ts:30 «74a23b6146a9cd34»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:82 «77930c433792cec1»"
+          "reconstruction/src/decode-material/xml-read.ts",
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts"
         ]
       },
       {
@@ -214,7 +206,7 @@
         "requirement": "«» と記録（統合担当が配送の commit で当てる。P4-WTL-D-FORM=B のとき）: (1) 行はずれず、中身の変わる 6 行を引くほかの契約の «» は 0 個なので、ほかの契約の付け直しは 0 個（Q-WTL-ANCHORS (2)） (2) 本契約の meta.sha256 を hashConvention で取り直し、check-manifest・check-sequences・check-contract が PASS（WARN は baseOid=unassigned の契約だけ）。sequences.json・manifest.json は変えない (3) 作業ノート（repo の外）のバックログ「新築の受信で全部の葉を走査する所が 3 つ残る」の項に、気象の時系列の分を直したこと（AC03 の前と後の中央）と、残り（tsunami・volcano）を書く",
         "evidenceRefs": [
           "reconstruction/contracts/p3-weather-shape.json",
-          "reconstruction/tools/corpus/check-manifest.mjs:15 «8a0389790318ccfc»"
+          "reconstruction/tools/corpus/check-manifest.mjs"
         ]
       }
     ],

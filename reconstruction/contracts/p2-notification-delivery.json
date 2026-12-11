@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "7887df8a7ab9975a30dd236e9ce91aa00365656332c166fcbe53cf8760a22271",
+    "sha256": "f39554134eeca1fd7ff86da91bc12eebb8ed4e053ed74094c52f68c5979da37d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P2-A7-IR03",
@@ -451,42 +449,36 @@
         "id": "P2-A7-AC01",
         "requirement": "IR03/E21のEEW部分: 通常運用EEW→通常運用津波緊急→その他の固定群、群内expiresAt→createdAt→intentId順を使い、通常再試行がEEW初回試行を追い越さない。津波緊急の意味生成と合格はP3に残す。群の判定はintentのpriorityGroup（P3-NOTICE-LEDGER-001のP3-NL-AC11）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:951 «29e2b6869a8216ca»",
-          "docs/specs/reconstruction-p0-contracts.md:2073 «060f0c204a8219fe»",
-          "reconstruction/contracts/p2-order-plan.md:309 «aa72527ba5dfd766»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A7-AC02",
         "requirement": "P2-A7-E21-LOAD-v1のC1人工競合、C2実backend競合、R33正式系列を区別して検収する。生成markerから初回adapter spawnまで保存予約・queue・停止・dispatch込みで各1秒以内。A7単体とA3結線後の最終判定を分け、timeout宣言/隔離/期限切れを成功に数えない。A7 questionResolutions[P2-A7-PRIVATE-EEW-EVIDENCE]に従いR33はprivate corpusで実行、公開環境ではblocked。 A7単体配送完了の必須証拠は公開試験・型検査・shuffle、20 WAV/レンダラhash、C1、指定OS別C2実backendであり、未検収はblocked。A3-AC11が保存予約からspawn、終了・復元・診断読取とC2/R33の最終結線を判定する。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:956 «26c466d1a7f4b166»",
-          "docs/specs/reconstruction-p0-contracts.md:987 «92c005f60b052cd8»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A7-AC03",
         "requirement": "P2-A7-ADAPTERに従い、上位到着/所有intent消失（期限失効を除きsuperseded）/失効/timeout/shutdownの理由をabortRequestsでA3へ渡す。runのPromiseだけがNotificationResultを一度返し、abortの戻り値は停止確認だけ。既存Linux/macOS実行ファイルをspawnしてhandle/closeを所有し、停止未確認ならchannel隔離、重ね呼出し0、遅い成功によるdelivered書換え0とする。desktopの表示差はP2-A7-DESKTOP-EXPERIENCEの裁定に従う。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:958 «618012b27b0cd8ad»",
-          "docs/specs/reconstruction-p0-contracts.md:960 «ed1339c17a231d35»",
-          "docs/specs/reconstruction-p0-contracts.md:962 «aa57e0ea5ddebeb1»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A7-AC04",
         "requirement": "channelごとの実行は1件。pending収容・期限切れ/終端回収・下位退去は新intent生成の所有unitが保存世代採用前に、U-E/U-W/U-Fそれぞれ128件/128KiBで原子的に行う。A7は退去済みstateから選択し、容量退去を意味上取消・R20正常採用根拠にしない。 U-Eの退去順はA4 Q-NOTICE.capacityを正本とし、U-W/U-Fに生成を要求しない。 期限mapはP2-A7-TIMEのpending一対一・両channel合計384値以下を保ち、終端/削除時に同じ採用で回収する。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:977 «0085767110e88e0d»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A7-AC05",
         "requirement": "所有unitの同じ世代にintentを採用して保存予約し、試行の開始を採った世代の保存ackを待ってから試行する（例外はP3-NOTICE-LEDGER-001のP3-NL-AC07の(3)。2026-10-22作者裁定で改訂、前は保存ackを待たず試行した）。有効結果をattemptId/intentId/operation/期限/置換状態で照合し、dirty正本は所有unitの更新結果とする。時計式と適用順はP2-A7-TIME。O07:16〜18のintents:nullの通知期待は契約側で検収する。O07:17は保存ack済み・配送保留。保存予約後・ack遅延中の試行は別の故障注入条件とする。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:972 «2c559aeb22305c9f»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O07:16"
         ]
       },
@@ -494,17 +486,15 @@
         "id": "P2-A7-AC06",
         "requirement": "soundはcheckout内根音表v1のweather/volcano/earthquake-eew/tsunami×info/normal/warning/critical/cancelだけをreconstruction/assets/sounds/<domain>-<level>.wavへ解決し、domain不明のfallbackを作らない。Linux probeと再生はffplay→paplay→aplayを同順にする（再生の同じ試行の中で列の次へ進むのはnotStartedのときだけ。deliveryはprobeで鳴ったbackendから始め、起動した後の失敗とtimeoutの後は列の次へ進める、P3-NOTICE-LEDGER-001のP3-NL-AC06の(3)・分岐P3-NL-D-SOUND-BACKENDの裁定B）。旧築assets/soundsとscripts/render-sounds.mjsは編集しない。生成WAVの全20ファイルのsha256と使用レンダラhashを配送証拠に固定する 旧スクリプトはimport/実行せず、合成式とWAV処理のみ最小移植。20本共通ピークで正規化し、生成コマンド・参照元hash・新生成器hash・20 WAV hashを配送証拠にする。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:944 «1cc5cadfeb9a2665»",
-          "docs/specs/sound-design-system.md:36 «5473e1a530cb2639»",
-          "docs/specs/sound-design-system.md:62 «48b4dd1b0d36d84e»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/sound-design-system.md"
         ]
       },
       {
         "id": "P2-A7-AC07",
         "requirement": "生成family・channel・文言の正本はA4 Q-NOTICE.generationTable/payloadRulesとEewNotificationPayload。A7は採用済みpayloadの音段階/タイトル/本文を変更せず使う。training/testのsound intentは生成されず、VPWP50も生成しない。3 unit共通配送の人工入力を各familyの生成合格に数えない。O10通知枝は局所故障系列でありO10全体/subset Passと呼ばない。",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-order-plan.md:82 «03b5fea7f849f4ed»",
-          "reconstruction/contracts/p2-order-plan.md:309 «aa72527ba5dfd766»"
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       }
     ],

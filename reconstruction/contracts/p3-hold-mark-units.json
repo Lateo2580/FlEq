@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "a90a284e632b82a1cc92f7bc92f026aaccdb6e07",
-    "sha256": "05ef06130f4041a261f51d84b16e06f099ede3e3e6dac35b30f901a258865475",
+    "sha256": "c20b472110e6be341cf7f1f074c7e6e49eadc834d5bb2f34a2ab774e4f0506a8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [],
     "questionResolutions": [
       {
@@ -189,84 +187,49 @@
         "id": "P3-HMU-AC01",
         "requirement": "hold の表示差分（U-R・U-L・U-B・U-M・U-Y の 5 unit、同じ形）。場面は 5 unit とも「手元の版と同じ Control/DateTime で InfoType を訂正にした写し（中身が違う）が届く」。試験では後着を手元の版の 1 ms 後に受ける（60 秒後だと通知の期限が 1 件来て、hold と別の変化が混ざる）（取消だと newer で採られて hold に入らないので訂正で受ける。P3-THM-AC01 と同じ形）。表: | unit | 手元の版（fixture の時刻で受ける） | 印の付く記録 | 直す行 | / | U-R | 2019-05-27 09:00 の指定河川洪水予報 VXKO50（16_02_01） | EventID の記録 | flood-unit.ts:339〜341 | / | U-L | 2020-06-22 23:00 の土砂災害警戒情報 VPWW56（15_16_01、稚内） | 官署の記録 | landslide-unit.ts:282〜285 | / | U-B | 2026-08-22 17:09 の東京都気象防災速報（記録的短時間大雨）VPBS50（phase6b の KJPTK） | 系列の記録 | briefing-unit.ts:407〜409 | / | U-M | 2024-08-11 05:00 の熱中症警戒情報 VPFT50（57_03_01、埼玉県） | heat の記録 | local-bulletins-unit.ts:427〜429（と unchanged の :408〜409） | / | U-Y | 2020-09-28 15:50 の台風解析 VPTW60（10_05_01） | analysis の記録 | typhoon-unit.ts:364〜366（と unchangedStep の :341〜342） |。手元の版は変わらず、後着の報の ReportRef が記録の unconfirmed に入る（P3-VM-AC03・AC04 のまま）。今は held の枝が changes を空で返すので、displayChanges が空で contentRevision が進まず、owner が view を出し直さない。印は state と保存には入るが、公開の view に載るのは保存→再起動の後になる。(1) held の枝は、印を付けた記録の [before, after] を changes に積む。before は印を付ける前の記録（existing・found.value・values[at]）、after は印を付けた記録（state に入れた object と同じ参照）。U-M・U-Y は unchanged・unchangedStep が changes を空にするので、helper に changes を渡せる形にするか、held の枝で結果を組む（helper を使うほかの呼び手の changes は空のまま） (2) 表示の判定は各 unit の reduce の今の式のまま。見える記録なら displayChanges が 1 件、contentRevision が 1 進み、owner が同じ受信の views にその unit の view を載せる。見えない記録（記憶・取消・期限切れ・expiryPending・U-Y の ended と zero・U-M の evidence など、各 unit の visible が外すもの）は before も after も見えないので displayChanges を出さず、contentRevision も進まない。印は state と保存に今どおり入る (3) 同じ印の再送（existing.unconfirmed === version.mark）と、版の比べが duplicate・older の受信は、今どおり changes が空で contentRevision も state も変わらない（U-L は :282 の 1 つの式が held 以外も通るので、held で印が変わったときだけ積む） (4) origin=recovery の held は今どおり印を置く前に noChange で返し、changes も空 (5) as は足さない。無いと: 印の付いた記録が view に載らないまま表示が続き、次の採用で view-projector のその unit の byte の積み上げが印の分だけ少なくなる（各 unit の tally の bytes は utf8(current) で印を含み、before の記録には印があるが、足した時の after には無かった。view-projector.ts の floodTally・landslideTally・briefingTally・localBulletinsTally・typhoonTally）",
         "evidenceRefs": [
-          "reconstruction/src/units/flood/flood-unit.ts:336 «a97fbb338a0767bc»",
-          "reconstruction/src/units/flood/flood-unit.ts:338 «1178aaec7786bb53»",
-          "reconstruction/src/units/flood/flood-unit.ts:575 «d6d6a7911c263667»",
-          "reconstruction/src/units/flood/flood-unit.ts:547 «16dc400cb23f95f4»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:281 «34b730bd22154525»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:280 «738f2cb9bf8dadfc»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:513 «d6d6a7911c263667»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:404 «a97fbb338a0767bc»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:406 «1178aaec7786bb53»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:750 «8f687a1804015c76»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:410 «db96286a9db52d58»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:424 «a97fbb338a0767bc»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:426 «1178aaec7786bb53»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:709 «8f687a1804015c76»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:361 «72cffd5f385426d3»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:363 «3d457a5b7d5c9c5c»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:629 «8f687a1804015c76»",
-          "reconstruction/src/contracts-revision/version.ts:102 «286ade55e599c93b»",
-          "reconstruction/src/runtime/owner-runtime.ts:307 «25365ae90f8fc771»",
-          "reconstruction/src/runtime/owner-runtime.ts:312 «be3f4e972d8f8f84»",
-          "reconstruction/src/view-projector/view-projector.ts:381 «4db4dd76dc0509b2»",
-          "reconstruction/src/view-projector/view-projector.ts:359 «8f7fc8ab79831951»",
-          "reconstruction/src/view-projector/view-projector.ts:402 «c163571bce76bc07»",
-          "reconstruction/src/view-projector/view-projector.ts:421 «d9db38c83ac1b2d1»",
-          "reconstruction/src/view-projector/view-projector.ts:435 «5084cf2b13991c9a»"
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/view-projector/view-projector.ts"
         ]
       },
       {
         "id": "P3-HMU-AC02",
         "requirement": "U-N の hold の表示差分（同じ形で、記録が 2 系列）。場面: 2020-05-12 16:32 の南海トラフ地震臨時情報（巨大地震注意、VYSE50 74_01_05）を手元に持ち、16:33 に同じ Control/DateTime で InfoType を訂正にした写しが届く。訂正は現況の source と同じ headType・EventID なので現況に効き（affectsCurrent）、情報 subject の版の比べが held で、現況にも同じ報の印を付ける（nankai-unit.ts:364〜372 の onInfo）。今は holdState が state だけを返し、呼ぶ 2 か所が changes を空で返す。(1) 印を付けた各記録（現況と情報 subject）の [before, after] を changes に積む。holdState に積む先を渡して :339 の replaceAt の所で積む形でも、呼ぶ所で印の前後を組む形でもよい。現況に効かない報（:374〜377）は情報 subject の 1 件だけ。現況に効く報で、情報 subject の版の比べは adopt でも現況の比べが held のとき（:364 の onInfo=false）は、今どおり現況だけに印を付けて情報 subject も採らずに返すので、積むのは現況の 1 件だけ (2) 見える記録ごとに displayChanges が 1 件（この場面は現況と情報 subject の 2 件）、contentRevision は 1 進む。情報 subject の after の current は headingOf の見出しで、unconfirmed が載る (3) AC01 の (2)〜(5) を U-N にも当てる（見えない記録は出さない、同じ印の再送は空、recovering は今どおり、as は足さない。tally は view-projector.ts の nankaiTally）",
         "evidenceRefs": [
-          "reconstruction/src/units/nankai/nankai-unit.ts:328 «31c85086d3f81b5e»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:335 «5ad7ef7dede7b744»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:343 «bcfc62dc9ad5a6c7»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:364 «1d77795439554fc9»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:366 «073887bec72c92a1»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:374 «1531743acb359938»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:699 «d6d6a7911c263667»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:717 «c18721f1f1905b1a»",
-          "reconstruction/src/view-projector/view-projector.ts:334 «7609c0151da188e2»"
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/view-projector/view-projector.ts"
         ]
       },
       {
         "id": "P3-HMU-AC03",
         "requirement": "変えないこと: (1) 通知: hold の intents と outcomes は今どおり 0 件で鳴らさない。決定は unchanged・stale、診断は各 unit の今の WARN のまま (2) 版の比べ: stepVersion・compareVersion・nextMark と印の外し方を変えない (3) 保存: 6 unit の schemaVersion・encode・decode・保存の上限を変えない。contentRevision は 6 unit とも保存しないので、開発機の保存の初期化は要らない (4) view の形: semanticRevision は印を含まないので変わらない。印は shown（と U-R の viewed、U-N の headingOf）がそのまま通すので to*View と displaySubject を変えない (5) 確認の状態: 6 unit とも confirmationEvidence を作らない（各 reduce の N2）ので変わらない (6) 画面（P3-THM-D-SHOW=A を当てる）: Chrome は 6 分野を描かないので変わらない。端末の prompt-current は U-N・U-R・U-L の view を読むが unconfirmed を読まないので、行の字は変わらない。変わるのは snapshot の 6 分野の view の JSON に印の付いた受信で unconfirmed が載ることと、その受信で snapshot が 1 回出し直されること (7) 受信経路の計算量（AGENTS.md）: held の枝は今も記録の一覧を 1 回なめて印を入れる（replaceAt か map）。足すのは記録 1 件（U-N は 2 件まで）の [before, after] と表示差分で、reduce のまとめと view の出し直し・tally は採用の受信と同じ経路の記録 1 件ごと。全件×全件の走査も state 全体の直列化も足さない。印の変わらない再送は AC01 の (3) で changes を積まない",
         "evidenceRefs": [
-          "reconstruction/src/contracts-revision/version.ts:105 «a9f7735039cb2773»",
-          "reconstruction/src/units/notice-mark.ts:164 «dd4ef5d14d102b12»",
-          "reconstruction/src/units/flood/flood-unit.ts:316 «52403cae844b2810»",
-          "reconstruction/src/units/flood/flood-unit.ts:591 «9653c6ed25bc8946»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:264 «06b4072fe63aa530»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:385 «f5bfbecb2f503005»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:309 «875854cc7fa7728f»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:255 «50227f5a8af51cd0»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:309 «81d644e1022c06a7»",
-          "reconstruction/src/terminal/prompt-current.ts:23 «f4c80ad4995f59d1»"
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/terminal/prompt-current.ts"
         ]
       },
       {
         "id": "P3-HMU-AC04",
         "requirement": "行の数と «»: 6 file とも行の数を変えない（後ろの行を他の契約が «» で引いている: flood-unit.ts は 7 契約、landslide-unit.ts は 8、briefing-unit.ts は 5、local-bulletins-unit.ts は 4、typhoon-unit.ts は 7、nankai-unit.ts は 13）。書き換えるのは allowedPaths の行だけで、U-T・U-V と同じく行の中に足す。直す行の近くで他の契約が引いている行は触らない: flood-unit.ts:328・:354、landslide-unit.ts:279・:293、briefing-unit.ts:421、local-bulletins-unit.ts:419、typhoon-unit.ts:337・:352・:357、nankai-unit.ts:335・:343（holdState の最後の行）・:355・:361・:362・:383・:384。書き換えた行が他の行と同じ字にならないこと（«» は 1 行だけに当たる必要がある）。統合担当の見込みでは、この形で割れる他の契約の «» は 0 件（起草の調べ: 直す行を «» で引く契約は無い）",
         "evidenceRefs": [
-          "reconstruction/src/units/flood/flood-unit.ts:328 «b6870a370007c3eb»",
-          "reconstruction/src/units/flood/flood-unit.ts:354 «db818200ef8649bd»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:279 «bc430b5ab35af311»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:293 «21b161b3941610ee»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:421 «a9466abd0ddd7d16»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:419 «bb46061917cd0844»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:337 «c595a873948e788f»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:352 «3936ae665dc52fc1»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:357 «3ca4da5b4c8b2813»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:335 «5ad7ef7dede7b744»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:343 «bcfc62dc9ad5a6c7»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:355 «f6b2a70cafbf10da»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:361 «df2f67d5a94d5fc7»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:362 «3341be4f50c52f0e»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:383 «f8fa899c41ba5f9f»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:384 «9afaf198f3441c39»"
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts"
         ]
       }
     ],

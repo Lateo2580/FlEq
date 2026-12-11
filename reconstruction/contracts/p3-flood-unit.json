@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "04fd2fb12c1e0650bf0d50145c3ea465d3f1c38d",
-    "sha256": "4ba13343cbc23822297e259f69cce425d176126735b29a1da6cedfa06f687af0",
+    "sha256": "bff0b6284b1beef03c509a5d0ad8c177e629eb52c219fe8cd770252e8de32e55",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C11-ACTIVE-EXPIRY",
@@ -798,123 +796,83 @@
         "id": "P3-C11-AC01",
         "requirement": "単位入力とcoverage: RuntimeUnitIdの実行時の一覧にU-R、unit表にUnitModule<「U-R」>の行、coverage表のVXKO50〜89・VXSU50〜59の50行をready＋U-R、executionPlacesにU-R（P3-C11-PLACE、I-U-R.runtimeRows）。洪水の入力はU-Rだけへ届き、一入力の変更は一回の参照交換で原子的に適用する。questionResolutions[Q-ENUM]の順で最初の一RejectionReasonだけを返し、rejectedはstate全体を不変にする。取消のBody・Headlineの欠落は合法",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:485 «ba2a41e3a4d013e4»",
-          "docs/specs/reconstruction-p0-contracts.md:525 «d6a0fd62cafb2b48»",
-          "docs/specs/reconstruction-p0-contracts.md:526 «2a6bdc1eecc7f89f»",
-          "docs/specs/reconstruction-p0-contracts.md:605 «94c9c00b2938587b»",
-          "docs/specs/reconstruction-p0-contracts.md:616 «ea3e5e78f369ae4f»",
-          "reconstruction/src/runtime/unit-coverage.ts:8 «58f9765d419bbc5a»",
-          "reconstruction/src/runtime/unit-coverage.ts:15 «0326746541bb8e67»",
-          "reconstruction/src/runtime/unit-coverage.ts:110 «3063c67e8d38a23c»",
-          "reconstruction/src/runtime/unit-coverage.ts:150 «4195e149678dbbf4»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/unit-coverage.ts"
         ]
       },
       {
         "id": "P3-C11-AC02",
         "requirement": "EventIDのcurrent（I-U-R.currentSemantics、P3-C11-SUBJECTS・P3-C11-FACTS・P3-C11-STATIONS・P3-C11-ACTIVE-LEVEL・P3-C11-UNKNOWN）: 河川のgroupとlevel、areaName、観測所の（code, name）とriverCodes（ChargeSectionごと、切り捨ての後の河川を指す）、R51の観測・予測のseries（timesの順、i=0が現況、値の無い点はnull）と基準水位5つ（無効はnull）、流量の観測所はdischarge、VXSUはseriesを作らない。新しい報はsubjectの事実を全部置き換え、ほかのsubjectの記録を変えない。レベル2だけの報はactive、全河川がcode 10ならended、記録の無いsubjectにはendedの記録（watermark）。kinds空の報は前の事実を保ってbasisReportDateTimeRawを持ち、記録が無ければkinds空のactiveを作る。kindsのある報は全観測所の値がnullでも解除にしない。semanticとrevisionOnlyの区別、normal/training/testの区分交差0",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:402 «daf0a793689748d4»",
-          "docs/specs/reconstruction-p0-contracts.md:485 «ba2a41e3a4d013e4»",
-          "docs/specs/reconstruction-p0-contracts.md:526 «2a6bdc1eecc7f89f»",
-          "docs/specs/reconstruction-p0-contracts.md:1468 «35085757904baccf»",
-          "docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225»",
-          "docs/specs/reconstruction-p0-contracts.md:534 «92491768609ba6ce»",
-          "reconstruction/contracts/p3-order-plan.md:228 «d38baf8a589a8802»",
-          "src/types.ts:2641 «072e965dd37272e1»",
-          "src/types.ts:2664 «7b3232f3a1931a93»",
-          "src/types.ts:2736 «701952a29dc95816»",
-          "src/engine/messages/revision-family-registry.ts:521 «bfaf28b1248731cb»",
-          "display/frontend/src/lib/flood-hydrograph.ts:38 «dfcf55061dd8b398»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/types.ts",
+          "src/engine/messages/revision-family-registry.ts",
+          "display/frontend/src/lib/flood-hydrograph.ts"
         ]
       },
       {
         "id": "P3-C11-AC03",
         "requirement": "版・取消・期限（Q-ENUM.revisionOrder・P3-C11-CANCEL-SCOPE・P3-C11-RETENTION・P3-C11-ACTIVE-EXPIRY）: ReportDateTime→Serial→InfoTypeの優先の順、同じ版の重複はduplicate・食い違いはstale＋floodRevisionConflict、取消はそのsubjectだけをcancelledにし前の事実を戻さない、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactiveに戻す、季節をまたいで使い回されたEventIDのSerial 1の新しい報は採用する。記録はretainUntil（sourceのReportDateTime+36時間）で除き（active は＋36 時間で expired の記憶に移し、記憶は元報＋42 時間で除く、P3-EF-AC05）、activeの回収ではdesktopだけで期限切れを1件知らせる（P3-C11-ACTIVE-EXPIRY=D）。受理の時点で+36時間を過ぎて届いた報は記録の有無によらずstateを変えない（unchanged/stale、view・通知・退去・保存世代の変化なし）。期限は元報の時刻から数え、再起動・再受信で延ばさない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:581 «7b2d080e5f044218»",
-          "docs/specs/reconstruction-p0-contracts.md:565 «639ef64454c2da04»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:2213 «9b0efc412a902593»",
-          "src/engine/messages/revision-family-registry.ts:510 «f65f9154050538db»",
-          "src/engine/messages/telegram-revision-gate.ts:1612 «9668517b4329cbcb»",
-          "src/engine/messages/flood-forecast-lifecycle.ts:20 «789a1b2a6c50b6cf»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/revision-family-registry.ts",
+          "src/engine/messages/telegram-revision-gate.ts",
+          "src/engine/messages/flood-forecast-lifecycle.ts"
         ]
       },
       {
         "id": "P3-C11-AC04",
         "requirement": "容量と受信1回の費用: P3-C11-CAPACITY=A（512 subjectと退去の順・floodCapacityEvicted）、P3-C11-BOUNDS=B（group 16・河川32・観測所20・点40・ChargeSection 4を超えた分の切り捨てとtruncated、groupは段階の低い方・観測所は現況の観測レベルの低い方から捨てる、Kind/Codeの重複は拒否）、pending 128件・「実byte＋予約」131,072・「実byte＋予約＋終端記録」229,376、1世代16,777,216 byteと、I-U-R.capacityMeasurementの同時最大状態（2,925,920 byte、上界16,654,688 byte（K7の発注2bの後は、印の無い上界がControl/DateTimeを足して16 MiBの内側、全512記録に上限いっぱいの印を付けた上界のstateのpayloadが16,916,487で、器17,019,904〔16 MiB＋512×474〕の内側。作者裁定2026-10-21夜、Q-VM-IMPL-2B））を通す（spec:470）。capacityExceededを返さない。最大正常と+1の境界入力（Q-LIMIT）で確かめる。intentUpdateでattempts・nextAttemptAtの桁が増えてもpendingの和が上限を超えず、受理とdecodeが同じ式で数える（台帳73）。容量は記録単位のencode byteの加算で数え、受信1回でstate全体を直列化せず、全件×全件の走査をしない（AGENTS.md「受信経路の計算量」、台帳47）（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）（今の器は U-R 19,388,503 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:470 «815e6c46a5340ce4»",
-          "docs/specs/reconstruction-p0-contracts.md:485 «ba2a41e3a4d013e4»",
-          "docs/specs/reconstruction-p0-contracts.md:581 «7b2d080e5f044218»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:344 «cab21d450b7db8ea»",
-          "src/engine/messages/revision-family-registry.ts:509 «9ed7cf79b679706b»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/engine/messages/revision-family-registry.ts"
         ]
       },
       {
         "id": "P3-C11-AC05",
         "requirement": "保存と復元: PersistedFloodUnitと唯一のcodec（schemaVersion p3-flood-unit-v6、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-R.persisted・I-U-R.decodeの検査（受理と同じ上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC11に旧データ移行は無い（P3-C11-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報・読めない報）は復元した記録との差で決め、subjectを名前・受信時刻から推測しない（O07）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:485 «ba2a41e3a4d013e4»",
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:997 «25cbec8574e24767»",
-          "docs/specs/reconstruction-p0-contracts.md:534 «92491768609ba6ce»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C11-AC06",
         "requirement": "view・outcome・snapshot: FloodUnitView、subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-R行、addedScopesのU-Rの空（P3-C11-N2）、snapshotのdomain flood（P3-C11-SNAPSHOT=A、highestSeverityは河川のlevel、nullとkinds空はunknown）を同じ採用結果から作る。active以外の記録を載せず、unavailable・未保存・再起動の空を「洪水予報なし」に読み替えない。U-Rだけが変わった入力でもsnapshotが出し直される（view-projectorの比較・domainの列・byteの合計にU-Rが入る）。実装後に、実配信の最大の日の状態（I-U-R.capacityMeasurement、10 EventID・19,964 byte）と512 subjectの状態でdomain floodのUTF-8 byteとfull/summaryの判定を測って報告し、実配信の最大の日の状態がsummaryに落ちたら配送の前に作者へ報告する。あわせて、domain floodがfullからsummaryへ落ちるEventIDの数の閾値（概算約33: 65,536 byteを実配信の最大の日の記録の平均約2.0 KBで割った値。実装のviewのbyteで測り直す）を報告し、作者とP4へ渡す",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/view-projector.ts:36 «c47aa0d1f5b59833»",
-          "reconstruction/src/view-projector/view-projector.ts:46 «513ff83e3efffcbc»",
-          "reconstruction/src/view-projector/view-projector.ts:58 «e28c24c638ff52fe»",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:53 «45d531fd83f0c3c0»",
-          "reconstruction/src/runtime/composition-root.ts:222 «9ed0037a4a82959a»",
-          "docs/specs/reconstruction-p0-contracts.md:485 «ba2a41e3a4d013e4»",
-          "docs/specs/reconstruction-p0-contracts.md:1468 «35085757904baccf»"
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p2-snapshot-sse.types.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C11-AC07",
         "requirement": "Q-NOTICE洪水分: generationTable・level（P3-C11-NOTICE-LEVELS=E）・overlap・transition・payload・timing・replacement（P3-C11-REPLACEMENT=A）・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ（P3-C11-TRAINING=A）。revisionOnly・duplicate・stale・noChange・期限・記憶だけの取消では作らない。訂正は事実が同じでも作る。記録の無いsubjectへの解除の報（inactiveAdoption）は作る。activeの記録の期限の回収でdesktopだけの期限切れを1件作る（P3-C11-ACTIVE-EXPIRY=D）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:944 «1cc5cadfeb9a2665»",
-          "docs/specs/reconstruction-p0-contracts.md:973 «fafb3542a1028174»",
-          "docs/specs/reconstruction-p0-contracts.md:974 «5e4b6abaa9ac7542»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "docs/specs/reconstruction-p0-contracts.md:997 «25cbec8574e24767»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/sound-design-system.md:44 «a365a81cf291faec»",
-          "docs/specs/sound-design-system.md:60 «d9d3f284b8c6d37e»",
-          "src/dmdata/flood-level.ts:55 «1b818e5b2e90b11e»",
-          "src/dmdata/flood-level.ts:63 «eec7cdd4831ec5d8»",
-          "src/engine/notification/notifier.ts:1070 «4c2cec7b0e2b5608»",
-          "src/engine/notification/notifier.ts:1095 «c8bfce82bb15c196»",
-          "src/engine/presentation/processors/process-flood-forecast.ts:175 «e040e77efaf6be12»",
-          "src/engine/messages/message-router.ts:590 «b28f9d0f5377993a»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/sound-design-system.md",
+          "src/dmdata/flood-level.ts",
+          "src/engine/notification/notifier.ts",
+          "src/engine/presentation/processors/process-flood-forecast.ts",
+          "src/engine/messages/message-router.ts"
         ]
       },
       {
         "id": "P3-C11-AC08",
         "requirement": "優先群（P3-C11-NOTICE-GROUP=A）: U-Rのintent（レベル5を含む）はotherで、試行中の津波緊急・EEWを中断せず、同時にpendingのEEW・津波緊急より後に選ばれる。A7のgroup()は変えない（P3-NOTICE-LEDGER-001の後は、群をownerがintentを作るときにpriorityGroupへ付け〔notice-mark.tsのpriorityGroupOf〕、A7のgroup()はそれを読むだけ、P3-NL-AC11の(2)(3)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:951 «29e2b6869a8216ca»",
-          "reconstruction/src/units/notice-mark.ts:100 «085550b0cc032fbb»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/units/notice-mark.ts"
         ]
       },
       {
         "id": "P3-C11-AC09",
         "requirement": "corpus: expectedDecisionsの18 step（expected:O01:42〜48・87・88、O02:24・25・48、O07:55・56・59〜61・63）を履歴oracleで通す。O01:41〜48は16_02_01→ReportDateTimeの新しい訂正（:43、Q-ENUM.revisionOrderで採用）→別EventIDのcode31→その同じrevisionの訂正（:45）→取消→重複→取消以前の報。O01:86〜88は実配信の続報の組（古座川、河川はレベル5のまま観測所の現況レベルの最大が4→5で、P3-C11-NOTICE-LEVELS=Eのcritical）。O02:25はkinds空・全水位欠測の報で前の事実とbasisReportDateTimeRawを保つ（P3-C11-UNKNOWN）。O07:54〜63は保存→復元→直後の読めない報・訂正・取消→期限（activeの記録の+36時間の expired の記憶への移行（記憶は元報＋42 時間で除く、P3-EF-AC05）でdesktopだけの期限切れ、取消の記憶の回収では作らない、P3-C11-ACTIVE-EXPIRY=D）→遅着（受理の時点でReportDateTime+36時間を過ぎた報はstateを変えない、lateRule）で、save・restart・advanceClockの制御stepを同じ系列で確かめる。訂正・読めない報はsynthetic、観測の上昇は実配信（発注前点検 2026-10-10、Q-C11-PRECHECK）。レベル2だけの報・全解除・記録の無いsubjectへの解除などの続報と期限の境界はsequencesに足さず、T02・T03・T06が試験内の入力で確かめる。E13: fixtureIdsの全正常の洪水fixture（29本）で、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。Q-LIMITの境界入力は試験内で作る（fixtureなし）。unmetを免除しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2064 «e2e2e4700050616c»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:402 «daf0a793689748d4»",
-          "reconstruction/contracts/p3-order-plan.md:250 «e7b5f7170b0d07ba»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/tools/corpus/sequences.json#expected:O01:45",
           "reconstruction/tools/corpus/sequences.json#expected:O01:88",
           "reconstruction/tools/corpus/sequences.json#expected:O02:25",
@@ -925,40 +883,31 @@
         "id": "P3-C11-AC10",
         "requirement": "§13.3の9段をcomposition rootの一経路で: 保存失敗中の取消（ENOSPCの間も取消をcurrentへ反映し前の世代へ巻き戻さない）、古いack、通常終了、復元直後の続報。current巻戻し0・最新dirty世代維持。checkpointの書込み権と同時dirtyはP3-UNIT-WRITE-RIGHT-001の規則のまま（P3-C11-WRITE-RIGHT、deferredのU-F・U-L・U-R）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:1786 «87707d6e22ba7759»",
-          "docs/specs/reconstruction-p0-contracts.md:2072 «7ff1730a323b9563»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C11-AC11",
         "requirement": "deferredでの干渉の報告（台帳63、P3-C11-INTERFERENCE）: U-Rが足す最も長い非中断処理の所要と、その処理中に投入したEEWの投入→T0・T0→T2の待ち、同居するU-F・U-Lとの待ち合いをMacで報告する。正式E01ではない。EEWの待ちの最大が約40ms（計画:239の速度差6.3倍）を超えたら配送の前に作者へ報告し、P3-C11-PLACEを見直す",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:198 «1b569de66cbf27e2»",
-          "reconstruction/contracts/p3-order-plan.md:202 «6e6f60e66181b92a»",
-          "reconstruction/contracts/p3-order-plan.md:239 «a2dcbf55a796dfee»",
-          "reconstruction/contracts/p3-order-plan.md:87 «77d166f46b4ef4e7»",
-          "docs/specs/reconstruction-p0-contracts.md:1027 «0d96b44aa295f022»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C11-AC12",
         "requirement": "R45（1 unit追加の型）の確認: 触ったfileと行を、adapter・意味・codec・射影・fixture期待値・coverage行・試験helperの区分で一覧にし、unit・domain・testのdirectoryの外で足した行・caseの数を書く（C5・C7〜C10の一覧と比べられる形）。型で漏れを止められない箇所（view-projectorの比較・domainの列・byteの合計・shellの件数、composition-rootのsnapshotInputのunitの照合）を別に挙げる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:108 «71876395a763cd04»",
-          "reconstruction/contracts/p3-order-plan.md:110 «be284b9936747da5»",
-          "reconstruction/src/runtime/composition-root.ts:222 «9ed0037a4a82959a»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P3-C11-AC13",
         "requirement": "E22のU-R範囲をP3-C11-N2で固定し（VXKO・VXSU の型×EventID ごとの最新、窓 42 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: live の音の段が取り直しの起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、採用の時点で active な記録のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は p3-flood-unit-v9〔v8 は捨ててよい版〕。U-R の例外: 取り直しの候補の受信前の回収で、基点（開いた時の live、当て直しでは今の live）でその subject が見えていなかった記録の期限切れは intent を作らない（採用の step の期限も同じ。基点は採用の直前の live、P3-RECOVERY-001 の投影の直しの配送で統合担当が改訂）。基点で見えていた記録は落とさず generationConflict になり、live の tick が通知する（FloodInput の deadline の recoveryBase?: FloodUnitState、flood-unit.ts の collect）。受入は P3-C11-T10・P3-REC-T15・P3-REC-T19。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2205 «48db9eb076ee4278»",
-          "docs/specs/reconstruction-p0-contracts.md:2074 «643c123a1c57d2a8»",
-          "docs/specs/reconstruction-p0-contracts.md:2925 «77444df5657359a8»",
-          "reconstruction/contracts/p3-order-plan.md:22 «7b800a876110a618»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       }
     ],

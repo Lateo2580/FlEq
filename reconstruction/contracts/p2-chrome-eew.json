@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "92dcdb3b04d86ac9821f560206a9ccb4d63a5d5c3b931661e052c31e3ec5639e",
+    "sha256": "771dd62ba548d05c8aa6d7b4ad60b51592733d84b8b3f2979ad3286874dc5fe5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P2-A9-D03",
@@ -413,27 +411,23 @@
         "id": "P2-A9-AC01",
         "requirement": "browser標準EventSourceでA8 DisplaySnapshotだけを受信し、streamId/sequence/schemaを検証する。新しい完全snapshotで全表示stateを置換し、旧版・差分・独自wire schemaを保持しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:422 «5171404bc422a49d»",
-          "docs/specs/reconstruction-p0-contracts.md:1298 «059f657d648c3ce8»",
-          "reconstruction/contracts/p2-order-plan.md:84 «910ae37b50d4dd9b»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A9-AC02",
         "requirement": "前景Chrome、1440×900 CSS px、DPR 2で、対象snapshotのEEW cardとその入力が実際に持つ予想震度区域が同じ更新で表示されたT5/T6候補marker（固定名はAC06）を出す。9区域paintはVXSE43の採用snapshotに限定する。VXSE45 expected:O09:12の区域集合は空で他報の9区域を補完せず、map空状態（旧塗り除去）のmarkerと全体予想最大震度3のcardを対応付ける。T6正式時刻はA10がChrome traceと画面記録で検証し、DOM更新やrAF callbackだけを実paint証拠にしない。取得元はA8が運ぶA4 EewUnitView.current[].predictionに統一し、全体最大はmaximum、区域なしはareaCoverage=noneとareas=[]、未知値はmaximum.from/toおよびareas[].intensity.from/toのMaterialValue.kind=unknownで区別する。ブラウザがA8の運ぶA4 EewUnitViewを直接読むのはP2の計測（E01）専用とし、P4ではB08がunitの意味viewを閉じた表示語彙へ射影したものだけをブラウザが読む形に置き換える。A9のブラウザ側の読み方をP4の手本にしない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1113 «b6dde3aea48408c0»",
-          "docs/specs/reconstruction-p0-contracts.md:1114 «3b78c4899d0524ef»",
-          "docs/specs/reconstruction-p0-contracts.md:1117 «aa21455d124a4e6d»",
-          "docs/specs/reconstruction-p0-contracts.md:1145 «275d23e44fd3e820»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A9-AC03",
         "requirement": "P2固定geometry正本はcanonical JSON {schemaVersion:p2-eew-minimal-geometry-v1, sourceFixtureId:test__fixtures__37_01_01_240613_VXSE43, areas:[622@[0,0,100,100],632@[100,0,100,100],752@[200,0,100,100],751@[0,100,100,100],621@[100,100,100,100],750@[200,100,100,100],620@[0,200,100,100],703@[100,200,100,100],592@[200,200,100,100]]} とし、sha256=f50229a67539b4c39be1c947fc69d7203cc22af020e4a568fe827c0c933f883fを照合する。各rect中心pixelとcard markerの期待severity tokenを単発smokeで確認する。codeは数値でなく文字列とし、meta.questionResolutions[P2-A9-GEOMETRY].paintExpectationsのfixture別From/To、表示token、severity token、中心pixelを正本とする。592はFrom=3/To=4、表示3〜4、上端severity token=4。VXSE43来歴のunconfirmedを原本確認済みへ変更しない。AC02と同じA4 predictionを参照し、区域codeはareas[].code、From/Toはareas[].intensity.from/to、全体最大の両端はmaximum.from/toを使う。qualifierは各MaterialValueのraw/range.boundと各intensity（maximumを含む）のcondition/descriptionを保持して解釈し、未知値・区域なしを既知震度や他報の区域へ補完しない",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-order-plan.md:218 «a84cd465ab774a65»",
-          "docs/specs/reconstruction-p0-contracts.md:427 «f67474caf19f0ab4»",
+          "reconstruction/contracts/p2-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O07:16"
         ]
       },
@@ -441,26 +435,22 @@
         "id": "P2-A9-AC04",
         "requirement": "full配送では現在有効なEEWのoperation・EventID・発表時刻・予想最大震度をcardに表示する。最新snapshotに存在しない対象のcardと地図寄与を除去し、残存対象を維持する。消失理由を推測して取消／終了の文言を生成しない（R59=A）。個別cardの必須項目はfull配送だけに適用する。summaryではoperation別にactiveCount・予報／警報区分・updatedAtと省略中である旨を出し、updatedAt=nullは時刻不明と表示してEventID・震度・区域を補完しない。summaryへ切り替わった時は旧地図塗りを除去する。表示中のtraining/test要約にも確認状態を添える。空card 0、unavailable/summaryを無発令に変換しない。metadataだけのsnapshotで全scene再初期化0を単発smokeの先行証拠として記録する。状態行（P3-CURRENCY-COVERAGE-001 P3-CC-AC06、D-SHOW=A、配送のcommitでP3-CC-AC09により統合担当が改訂）: EEWと津波のoperationごとのitemで、unconfirmed.capacityExceededとunavailable.capacityExceededの和が1以上なら『[通常] 緊急地震速報: 処理できていない報がある（容量超過）』（津波は『津波:』）を出す。件数は出さず、admissionは読まない。印のある津波の予報のcardはheadの前に『最終確認：』を付け、『HH:MM の情報を処理できていません』（印の報のJSTの時:分）の行を足す",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:425 «8c167706c5a0a9ab»",
-          "docs/specs/reconstruction-p0-contracts.md:1839 «6b9ddf567779f91e»",
-          "docs/specs/reconstruction-p0-contracts.md:1849 «e09bf4fe43b4fa7f»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A9-AC05",
         "requirement": "D-AC02/12/14/24はP2単発Chrome smokeの先行証拠だけを残し、全active EventID bounds、P4 GIS、E04/E25/E26、1000×3正式E01が未実施なら各IDをPassと報告しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1851 «ae122bc8689551ea»",
-          "docs/specs/reconstruction-p0-contracts.md:1861 «75e08d641a30c6f3»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A9-AC06",
         "requirement": "markEewSnapshotReceived/markEewPaintCandidateはperformance.markの固定名fleq:p2:eew:T5とfleq:p2:eew:T6-candidateだけを出し、detailはA10のChromeEewMarkerDetail（両者にDisplayVersion、候補にoperation/subject・card/mapの識別子・区域code列。区域なしの空mapも候補にする）とする。respondClockProbeはrunnerがCDP経由で呼び、Chrome側の受信時刻と返信直前時刻を同じprobeIdで返す。Node側送受信時刻・run/inputとの結合・paintEvidenceIdの付与・正式T6認定はA10が行い、候補時刻を正式T6と呼ばない。A9は製品SSE・HTTPへ測定用event/endpointを足さず、trace schemaを複製しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1116 «bd414d279043faf2»",
-          "docs/specs/reconstruction-p0-contracts.md:1141 «6d9d63f029934dfb»",
-          "reconstruction/contracts/p2-order-plan.md:143 «0f2520b7e131519f»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md",
           "reconstruction/contracts/p2-eew-e01.types.ts"
         ]
       },
@@ -468,42 +458,34 @@
         "id": "P2-A9-AC07",
         "requirement": "R38: 画面に固定文言「全国通知」を常時1か所表示する。意味は購読した全国のEEWを地域で絞らず表示・通知していることで、自宅への危険判定ではない。設定field・地域選択・文言の差し替え口を作らない。snapshot未受信・VXSE43・VXSE45・card除去後の全状態で同じ文言が出る。理由: 地域で絞らない現状を利用者が自宅向けの判定と誤読しないため（2026-09-23 作者裁定R38=A、外部要件照合I-08（repo外）を意図して外した扱い）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-order-plan.md:128 «92abf522f1c7fc0d»",
-          "reconstruction/contracts/p2-snapshot-sse.json:496 «9d4aca68f624519b»"
+          "reconstruction/contracts/p2-order-plan.md",
+          "reconstruction/contracts/p2-snapshot-sse.json"
         ]
       },
       {
         "id": "P2-A9-AC08",
         "requirement": "wire由来の文字列（EventID、operation、notice text/office、整形後の日時を含む）はDOMのtext node（textContent）だけで入れ、HTMLとして解釈させない。reconstruction/src/display/chrome-eew/**でinnerHTML/outerHTML/insertAdjacentHTML/document.write/DOMParser/createContextualFragment/on*属性の文字列組立て/wire値からのclass名・属性名・style文字列組立てを使わない（静的検査で0件）。severity tokenは固定表でclassへ写す。canvasを使う場合もwire由来の文字列をcanvasへ描かない（区域の塗りだけ）。同じ構造・同じ件数のsnapshotで表示文字列だけを<img src=x onerror=...>・<script>・&lt;・改行を含む値へ置換し、要素数不変・新規実行要素0・字面一致を確認する。A8の切詰め印[truncated:fieldLimit]は除去・再整形しない。理由: P4認証前でも受信内容を無条件に信頼しない（外部要件照合O-03、repo外）。A8のJSON化だけではHTML非解釈を証明しない",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-snapshot-sse.json:496 «9d4aca68f624519b»",
-          "reconstruction/contracts/p2-order-plan.md:128 «92abf522f1c7fc0d»",
-          "reconstruction/contracts/p2-snapshot-sse.json:343 «9495921d3220f9cb»"
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A9-AC09",
         "requirement": "R40〜R42のsnapshot項目を意匠なしの最小テキストで描く（2026-09-24作者裁定Q1=A）。(1) notices: 各VisibleNoticeのoperation・A8が生成したtext・官署名を一覧にし、training/testは明示する。textはtextContentで表示し、A9にkind→文言表を重複定義しない。sourceがnull、またはsource.officeがnullなら官署名を出さない。source.officeTruncated=trueなら切詰め済みと分かる印を添える。notice生成・期限計算・並べ替えはA8に任せA9で作らない。(2) channels: desktop/soundの2行でchecking=確認中、available=使用可、unavailable=使用不可、isolated=隔離中、failing=直前に失敗（2026-11-13 作者裁定、P3-NOTIFY-FAIL-RECOVER-001 の P3-NFR-D-LABEL）。availableを可聴の保証と書かない。(3) 接続/確認の1行: connection.state（connected/reconnecting/stopped）とdisconnectedAt（AC10の書式、null=未切断）、worker.state（stalled/unresponsive/stoppedは停止系として明示）、ブラウザ側SSE到達のstale、U-Eの確認状態snapshot.current.eew.items[i].confirmation.state（full/summaryの両配送にある）を出す。stale: 最終有効snapshot／名前付きheartbeatの受信から45秒無受信なら最大15秒周期の検査でstaleとし、旧EventSourceを閉じて再接続し、最新完全snapshotで置換する。背景から前景へ戻った時はtimerを待たず直ちに確認する。初回未受信の起点は接続開始時刻とする。heartbeatが運ぶ明示的なworker状態は反映するが、heartbeatや再接続が届いた事実だけでhealthy・確認済みに変えない。normal行は常に、training/test行はそのoperationのcardまたはnoticeを表示している間だけ出す。unconfirmed/partialを確認済みと書かない。stale中とworker停止中は現在の表示を「更新未確認の最終情報」と明示する。U-W/U-FはQ-NOTICE-UX=AどおりA8のunavailable noticeだけを描き、危険度上昇のnoticeを作らない。理由: A8が運ぶ未確認・通知不能・お知らせと、specの再同期を画面と接続で閉じる担当がないとP2の間これらが分からない",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:98 «b14beebdc83475d2»",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:58 «fd2ac8da3d1741d1»",
-          "reconstruction/contracts/p2-snapshot-sse.json:41 «fe443b0075eaa651»",
-          "reconstruction/contracts/p2-snapshot-sse.json:468 «f17ccb0bcca98310»",
-          "reconstruction/contracts/p2-snapshot-sse.json:475 «f0a8f1d35f2b7323»",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:80 «b731944200fafc30»",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:34 «24c063ef29bb6cf5»",
-          "docs/specs/reconstruction-p0-contracts.md:1189 «0bd907f4258206f3»",
-          "docs/specs/reconstruction-p0-contracts.md:1198 «45d7a5dc731dd19b»",
-          "docs/specs/reconstruction-p0-contracts.md:1202 «40765ac3f9f7889e»"
+          "reconstruction/contracts/p2-snapshot-sse.types.ts",
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A9-AC10",
         "requirement": "画面に出す日時はすべて日本時間のYYYY/MM/DD HH:mm:ss（ゼロ埋め24時間制、タイムゾーン表記なし）に整形する（2026-09-28ご主人裁定Q-SUMMARY-TIME=A）。変換はepoch msへ+32400000を足しDateのgetUTC*で各fieldを読む固定計算とし、Intl・端末のタイムゾーンに依存しない（Asia/Tokyo固定、日本に夏時間はない）。EEW cardの時刻は、eew配送がfullのときA4 EewCurrent.source.reportDateTimeRaw（報の発表時刻、A1検証済みのoffset付き日時）をepoch msへ解釈して整形し、summaryのときは該当operation行のitems[].updatedAt（A8がreportDateTimeRawから作るepoch ms）を整形する。updatedAt=nullや解釈できない値は「時刻不明」と出し、別の時刻で補わない。snapshot.generatedAtは出さない（2026-09-24作者裁定Q3=A）。summaryで個別cardが描けない場合もAC04どおり無発令に変換しない。理由: 受信遅延や端末設定があっても情報の時点を取り違えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-shared-runtime.types.ts:74 «b54d847410e0aa60»",
-          "reconstruction/contracts/p2-eew-unit.types.ts:37 «f77a40e79ba21087»",
-          "reconstruction/contracts/p2-snapshot-sse.json:72 «b271248a738b3b9c»"
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/contracts/p2-eew-unit.types.ts",
+          "reconstruction/contracts/p2-snapshot-sse.json"
         ]
       }
     ],

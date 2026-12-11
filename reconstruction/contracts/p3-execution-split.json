@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "d07d5ac73a2453c4f8475e39cf76afc98ba2c2d0",
-    "sha256": "6aa69405e95004d3eb2a052cde3502d85772855e718c55b2cf074b847d0ac336",
+    "sha256": "558ad5163b77acb5d023ba1489e077aa6ab76a568a239d91118b55a4d2b81b57",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "D-P3-1",
@@ -581,146 +579,108 @@
         "id": "P3-C3A-AC01",
         "requirement": "実行場所とowner（D-P3-1、P3-C3A-FORM・PLACE-COLUMN・NONREADY）: 起動時にworker_threadsのownerを4本（urgent・seismic・weatherCurrent・deferred〔P3-SEISMIC-PLACE-001 で 4 本〕）だけ作り、電文ごと・要求ごとに作らない。各ownerは自分の実行場所のunitについて、canonicalなunit state・期限（admissionはP3-CURRENCY-COVERAGE-001で除いた）・保存試行・世代の寄与入力・終端intentの記録・CheckpointCoordinatorのunit側（slotの記憶・同世代再試行の保持bytes・capture・encode・書込み・照合）と起動時のrestore・startup stepを持つ。publisherのthreadではdecodeMaterial・unitのreduce／toView・codecのencode／decode・checkpoint fileの書込みを呼ばない。実行場所の列はunit-coverage.tsのkeyed Record 1つ、headType→実行場所は同じfileの関数1つで、readyでない入力はdeferredへ送る。publisherは全ownerのrestoredを受けてから自分の状態を作り、owner生成とすべてのrestoreは、最初の接続試行（{ dmdata }ではRESTのlist・startを含む）より前に終える（P2-A3-AC09の意味を保つ）。ownerのworker entryはdistの1 fileで、hostがresolveRepoPathで指す。startP2Hostがどの経路でthrowしても（RuntimeCompositionRootのconstructorのthrowを含む）、それまでに生成したownerをすべて終了させてからrejectする",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:60 «166fda087f5c80b2»",
-          "reconstruction/contracts/p3-order-plan.md:198 «1b569de66cbf27e2»",
-          "reconstruction/contracts/p3-order-plan.md:217 «26169600f01ebd68»",
-          "reconstruction/contracts/p3-execution-boundary.md:11 «ad5afaebe1e4a129»",
-          "reconstruction/contracts/p3-execution-boundary.md:12 «0591a1d3f867cb13»",
-          "reconstruction/contracts/p3-execution-boundary.md:15 «fecf2363390805fb»",
-          "reconstruction/contracts/p3-execution-boundary.md:17 «1c592c4ecfb317f4»",
-          "docs/specs/reconstruction-p0-contracts.md:1031 «69127c89f41d3c74»",
-          "reconstruction/contracts/p3-order-plan.md:122 «a3833598bcdcbadc»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:441 «c4f88a5bd4c207fb»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json"
         ]
       },
       {
         "id": "P3-C3A-AC02",
         "requirement": "境界を越える値と時刻（台帳38、実行境界メモ§2、P3-C3A-CLOCK）: threadをまたぐのはOwnerStartData・OwnerRequest・OwnerReplyだけで、構造化複製できる素のデータに限り（関数・class instance・共有の可変参照を持たない）、各kindのfieldは型の定義どおり（SentClock の basis を含む）に限る。DecodedMaterial・XML node・unit stateの本体・CheckpointRequest（envelopeのpayload）・保存bytesは載せない（RES-06）。ParserMailboxItemはpublisher→ownerへ入力1件につき1回渡り、transferを使うならbyteOffset 0で全長を占めるArrayBufferだけを渡す。時刻は3つを分け、混ぜない（P3-C3A-CLOCK）: (1) 受信時刻＝WS受信callbackの壁時計（item.receivedAt、従来どおり）(2) 業務の時刻＝受理・期限・capture・ack・dirtySince・mailboxの完了照合の時刻で、要求のSentClockからclock＋（共有の実時計の現在値−sharedMs）として外挿する。ただし要求が固定の判断時刻を持つときは外挿せずそのまま使う: intentUpdateのdecisionClock（通知結果の更新は結果のcompletedAt、選択の更新は選択時の時計。unit入力のclockとしてP2と同じに渡し、期限前に完了した成功は後で届いてもdeliveredになる）、finalizeのcutoff。capturedAtは実際にcaptureした時刻、ackAtはdirectory syncの完了後にackを決めた時刻（win32 では syncDirectory が開かずに解決した後、P3-WINDOWS-CI-001） (3) 計測の時刻＝T2・decode・processingのmarks・CheckpointMeasurementの各段で、共有の実時計の現在値−publisherTimeOriginMsとしてpublisherの実単調時計（performance.now()）の基準へ換算し、注入時計のoffsetを足さない。publisherのT0・T1・T3・T4も同じ実単調時計。注入時計は実時間と同じ速さで進むとみなし、送出後の注入時計の飛びは次の要求から効く（この限界を成果物に書く）。ownerは自分のperformance.now()を他threadの値と直接比べない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-execution-boundary.md:24 «778675a95e83f912»",
-          "reconstruction/contracts/p3-execution-boundary.md:25 «7c66f6ded18dfbab»",
-          "reconstruction/contracts/p3-execution-boundary.md:28 «0312174a4bc58c9f»",
-          "reconstruction/contracts/p3-order-plan.md:149 «a8542d2933bd43a1»",
-          "docs/specs/reconstruction-p0-contracts.md:343 «2ffce7ab8bc76db8»",
-          "docs/specs/reconstruction-p0-contracts.md:648 «3661c5161d19f122»",
-          "docs/specs/reconstruction-p0-contracts.md:863 «b0df969f17745090»",
-          "docs/specs/reconstruction-p0-contracts.md:864 «6a7712e8d448213a»"
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C3A-AC03",
         "requirement": "mailboxの実行場所別dispatch（P2-MAILBOX-001の改訂）: 通常dataのin-flightは実行場所ごとに1件（RES-01）、件数・byteの上限・通常枠・予約枠は全体で1つのまま（RES-02）。parser itemの実行場所はenqueue時にheadTypeから決めてentryに持つ。takeNextはin-flightの無い実行場所のitemのうち、P2-A2-AC03の固定優先順（control→EEW候補→津波候補→その他、確認済みtraining／testを通常緊急候補より上にしない）で最上位を返し、同じ順序領域（P2-A2-CLASSIFICATIONの判定表）で先行するpendingがあるitemは返さない。同じheadTypeは同じ実行場所なので、場所ごとのin-flight 1件と先行pendingの判定で順序を保つ。completeはParserSettlementの識別子（messageId・runId・inputId・inputSequence・encodedByteLength・送出時刻以後の開始）で照合し、照合に失敗した完了・重複した完了はどの場所も解放しない。MailboxStatsのinFlightMessageIdはinFlightMessageIds（場所ごとのdata ID、最大4件〔P3-SEISMIC-PLACE-001 で 4 本〕）に置き換え、件数・byteの合計と停止判定の述語（P2-A2-AC05）は変えない。p2-mailbox.jsonは同じcommitで改訂する: objective（:159）・publicFunctionsのtakeNextとcomplete（:208・:209）・RES-07（:320〜:325）・artifactRequirementsのinFlightMessageIdの項（:517）を、行数を変えない置換で書き換え、:391（p2-eew-e01.json:538が引用）を動かさず、meta.sha256をhashConventionで再計算する",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-execution-boundary.md:40 «7c8fc4b78954915b»",
-          "reconstruction/contracts/p3-execution-boundary.md:41 «0a382771625566cf»",
-          "reconstruction/contracts/p3-execution-boundary.md:42 «c8aa4fca3790cbec»",
-          "reconstruction/contracts/p3-order-plan.md:64 «370938812e81e9be»",
-          "reconstruction/contracts/p3-order-plan.md:129 «a42b88b63f81ceec»",
-          "docs/specs/reconstruction-p0-contracts.md:1056 «5a36cc2957d9d9a9»",
-          "docs/specs/reconstruction-p0-contracts.md:1089 «7d583246228571ea»",
-          "docs/specs/reconstruction-p0-contracts.md:1094 «34b125d081cb34b2»"
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C3A-AC04",
         "requirement": "全文のJSON parseは1回（spec:1072、P3-C3A-PARSE-ONCE、RES-04）: C2配送後のhost.tsのonFrame（:229〜:279。d07d5ac7では:174〜:188の分岐）は16 KiB以下のframeを:235〜:255の分岐でpeekHead（:55〜:60、Buffer.toStringの寛容なdecode）でparseし、data frameならingestXmlDataが同じbytesをもう1回、fatalなTextDecoderでparseする。16 KiB以下は、peekでingressと同じfatalなUTF-8 decodeとJSON.parseを1回だけ行い、結果を成功（object）・失敗（不正UTF-8または不正JSON）・未実行（16 KiB超）の3つで区別する。制御frameの判定は成功のobjectだけで行い、失敗はdata経路へ回してingressが再parseせずにenvelopeInvalidで拒否する（入力として数える、従来の拒否結果と同じ）。16 KiB超はingressが1回parseする。T0の取得を先頭に保ち、C2の生存監視の受信時刻（lastFrameAtに注入時計のmonotonicMsを入れる。overload中・停止中のframeの早期returnの後、peekの前で、制御frameもdataも数える）と、ingressの受理・拒否・診断・ParserMailboxItemのfieldを変えない。制御frameの扱いはC2配送後の次のとおりで、変えない: ping→controlFrame観測（ping）の後、pingIdが文字列ならpongを返す。start→socketIdが整数のnumberでclassificationsが文字列の配列のときだけ、INFO dmdataSocketStarted（count＝socketId）、{ dmdata }の購読の分類が欠けていればWARN dmdataSubscriptionNarrowed、recordConnected、controlFrame観測（start）を行って終わる。形の崩れたstartは未知の制御typeと同じ扱い。pong→何もせず捨てる。error→WARN dmdataErrorFrame、controlFrame観測（error。errorCloseはcloseがbooleanならその値、それ以外はnull）、切断（terminate）。dataでない未知の文字列type→inputIdがunknown-controlのenvelopeInvalidとして記録し、入力に数えない。objectでないJSON値・typeが文字列でないobject・typeが\"data\"のものはdata経路。ingressJsonMsはそのframeで実際に行った1回のparseの区間を入れる。不正UTF-8を含む小さい制御形frame（従来はpeekが置換文字でparseし制御として扱いえた。C2配送後はstartの記録・recordConnected・controlFrame観測・dmdataErrorFrameもこれに当たる）の扱いが変わる点は成果物に書き、凍結時に統合担当が確認する。逆向きの変化として、UTF-8 BOM付きの制御形frameは従来は入力に数えられ、ingressがformatUnsupportedで拒否した。C3a後はpeekのTextDecoderがBOMを外すので制御として扱い、入力に数えない。dmdataはBOMを付けないので許容し、試験は足さない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1072 «903f0b45eb75b9e6»",
-          "reconstruction/contracts/p3-execution-boundary.md:27 «ed4456eecbd3dd10»",
-          "reconstruction/contracts/p3-order-plan.md:220 «8f752aac520fde50»",
-          "docs/specs/reconstruction-p0-contracts.md:1110 «c295f3e129f02f59»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C3A-AC05",
         "requirement": "checkpointの書込み権（P3-C3A-WRITE-RIGHT、RES-03）: publisherはmirrorのpersistenceから§5.8の選択をunitの中で行い（uncertainでなくdirtyかつretryAfter到達済みならmode=save、uncertainで再照合が到達したならmode=reconcile）、権の出ていない候補のunitそれぞれへcheckpointGrantを渡す（出す順は照合が先、次に最古のdirtySince、同時刻は固定UnitId順）。送出済みでinputDoneが未着の入力を持つ実行場所のunitと、停止したownerのunitには出さない（P3-UWR-AC02・P3-C3B-AC02）。ownerはgrantを適用する時点の現在世代をcaptureしてencodeし（同世代の再試行は保持したbytesとcapturedAtを再利用、C1）、C1と同じ順（tmp回収→open→write→sync→close→rename→syncDirectory）（win32 の syncDirectory は開かずに解決する、P3-WINDOWS-CI-001）で書き、結果を自unitへ適用してからcheckpointDoneを返す。dirtyでない・世代が既に保存済みならresult=nullで返す。publisherはunitの権をそのunitのcheckpointDoneでだけ解放する。区別: 書込みが終わっていない（停止未確認を含む）間はそのunitへ2件目をgrantしない（他unitの保存は待たない）。終了が確認できた失敗（encode・書込み・照合の失敗）はcheckpointDoneで権を返し、そのunitだけを再試行待ちにして他unitの保存を進める。uncertain（rename後・ack前）も操作が終われば権を返し、再照合はretryAfter到達後のmode=reconcileで行う。同じgrantIdのcheckpointDoneの2回目と、現在の権に一致しないcheckpointDoneはmirrorにもretryにも適用しない。publisherはretryAfter（1・2・4・8・10秒）・連続失敗回数・retryReasonとcheckpointRetryScheduled・checkpointOverdue（3秒）・10秒の監視（checkpointUncertain）の診断を持つ。通常終了の最終保存も同じ権で1つずつ行い（P3-UWR-AC07）、retryAfterを無視するかはpublisherが決める。ownerの中でもC1のP3-C1-RES-01（定常保存の読み直し0）とRES-03（直列化1回）を保つ。P3-VERSION-MATERIAL-001の発注1で、checkpointGrantに取り直しの境界inputBoundaryを足し（captureがenvelopeに書く）、OwnerReplyのrestoredのunitの要素に復元した境界inputBoundaryとsavesを足した（P3-VM-AC06、P3-VM-AC09(12)により統合担当が改訂）。書込み権をunitごとに1つへ改めた（D-P3-2=B、P3-UNIT-WRITE-RIGHT-001のAC10(1)により統合担当が改訂）。P3-FINAL-REVIEW-FIX-001 で、OwnerReply の restored に返信の段の lastInputSequence（その owner の保存から戻した input-N の最大の N）を足した（P3-FRF-AC02 (1)、P3-FRF-AC09 (7c) により統合担当が改訂）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-execution-boundary.md:32 «5fd390bc66770805»",
-          "reconstruction/contracts/p3-execution-boundary.md:33 «cc3592cbabff6989»",
-          "reconstruction/contracts/p3-execution-boundary.md:34 «9666149507f4d408»",
-          "reconstruction/contracts/p3-execution-boundary.md:35 «340e4dc2bfe880da»",
-          "docs/specs/reconstruction-p0-contracts.md:859 «8a40236838b7a43d»",
-          "docs/specs/reconstruction-p0-contracts.md:862 «b7be10b70d398bbf»",
-          "docs/specs/reconstruction-p0-contracts.md:865 «5f445c73a17df687»",
-          "docs/specs/reconstruction-p0-contracts.md:841 «2e8b93a723481674»",
-          "reconstruction/contracts/p3-order-plan.md:218 «c60076e915feb659»"
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C3A-AC06",
         "requirement": "保存完了でdirtyを無条件に消さない（手順1の⑤、P3-C3A-CHECKPOINT-ACK）: ownerはack世代が自分の現在世代と一致したときだけdirtySinceを消してsavedにし、captureの後に世代が進んでいればsavedGenerationだけを進めてpendingのままpostCaptureDirtySinceを新しいdirtySinceにする（d07d5ac7のshared-runtime.tsのcheckpointResult処理と同じ条件）。古い世代のackでcurrent・取消・intentを巻き戻さない。publisherはmirrorのpersistenceをownerの返信でだけ更新し、自分でdirtyを消さない。結果の適用はownerの直列処理の1入力として行い、I/Oのcallbackがstateを直接変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-execution-boundary.md:36 «a3058c3d8f54a94b»",
-          "reconstruction/contracts/p3-order-plan.md:151 «33dfb5a088ea1ece»",
-          "docs/specs/reconstruction-p0-contracts.md:866 «a822f26e85664a64»",
-          "docs/specs/reconstruction-p0-contracts.md:676 «2a94f20f4e770c22»"
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C3A-AC07",
         "requirement": "通知の採用と実行（P3-C3A-NOTIFY-ADOPT）: publisherはmirrorのpending intentとchannel状態でA7の選択・結果処理（selectNotificationAttempt・applyNotificationResult、期限切れの回収）を行う。A7の出力のうち、既に始まった試行に関わるもの（abortRequests・stopping）は即時に採用する。新しい試行を始めるchannelはA7の状態へ採用せず、予約（requestId・attemptId・channel・intent）として持ち、intentUpdateを所有ownerへ送る（channelごとに予約は1つ）。予約はmirrorが変わるたびにA7を同じ規則で再評価し、同じintentが選ばれる間だけ保つ。別のintentが選ばれた（上位の通知・取消・期限）とき、または終了要求（shutdownRequested）で無効化する。ownerは要求の全更新を採用するか1つも採用しない（intentが無い・識別子が違う・既に終端なら採用しない）。adopted=trueの返信が現在の予約のrequestIdに一致し、shutdown前でintentの期限内のときだけ、採用の世代の保存ackを待ってから（例外はP3-NOTICE-LEDGER-001のP3-NL-AC07の(3)。待つ間は予約を残し、呼ぶ時に開始の条件を確かめ直す）、A7の選択結果をそのchannelへ採用してadapterを1回呼ぶ（試行の期限はadapterを呼ぶ時に作る、P3-NOTICE-LEDGER-001のP3-NL-AC06の(4)）。それ以外の返信はownerの更新（mirror）だけを反映し、adapterの起動・channelの状態変更・他の予約の解除に使わない。採られた予約（lastAttempt started）を捨てるときは、lastAttemptをfailedに戻す更新を送る（P3-NOTICE-LEDGER-001のP3-NL-AC06の(5)）。通知結果（NotificationResult）を作らない。結果の採用（delivered・失敗・期限切れ）はpublisherがA7でchannelを先に確定し、intentの更新をdecisionClock＝結果のcompletedAtとともにownerへ送る。ownerはその固定時計でintentの期限を判定し（owner が処理した時刻では判定しない）、識別子・終端状態の再照合は従来どおり行う。同じintentに二重の試行を作らない。終端の採用確認はownerの中で、対象のintentがintentsに無く保存世代が進んだことで行う（P3-NOTICE-LEDGER-001のP3-NL-AC05の(3)。U-EのdeliveryRecordsは無くなった）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:948 «2329df574f1ba7a9»",
-          "docs/specs/reconstruction-p0-contracts.md:949 «a47c18ebcb6de837»",
-          "docs/specs/reconstruction-p0-contracts.md:953 «2d1702a30de1cc0c»",
-          "docs/specs/reconstruction-p0-contracts.md:958 «618012b27b0cd8ad»",
-          "docs/specs/reconstruction-p0-contracts.md:960 «ed1339c17a231d35»",
-          "reconstruction/contracts/p2-shared-runtime.json:570 «820d80e71d4972de»",
-          "reconstruction/contracts/p2-shared-runtime.json:751 «c6065fe573594293»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-shared-runtime.json"
         ]
       },
       {
         "id": "P3-C3A-AC08",
         "requirement": "publisherに残る単位横断の状態と順序（P3-C3A-CONFIRMATION-HOME・DEADLINES）: 確認状態（P3-CURRENCY-COVERAGE-001で容量の拒否の負の証拠も切断の境界によらず採る、P3-CC-AC02(2)）・restorationの表示・通知channelと通知期限（admissionCountsはP3-CURRENCY-COVERAGE-001で除き、mainは在送中の鍵だけでpendingを絞る、P3-CC-AC01(3)）・終了状態と終了要約・接続表示（C2のlostThroughSequenceとrecordConnected）をpublisherが持ち、snapshotはpublisherがmirrorから射影する。順序は3つを分ける: (1) 同じ順序領域の入力の順（mailbox、AC03）(2) owner内の適用順＝そのownerへの要求の順で、返信（checkpointDoneを含む）はすべて適用順に送る（同じportの順で足り、別の順序機構を足さない）(3) publisherの公開順＝返信を受けた順。owner間の中間snapshotの列（どのsequenceにどのunitの更新が載るか）がC3aの基底（baseOid。C2配送後の逐次実行）と一致することは求めない。検収するのは、すべての入力の処理が終わった後のmirror・snapshotの内容がAC11の(b)〜(e)の箇所を除きC3aの基底と同じであることと、各snapshotの不変条件（sequenceとsemanticRevisionが単調、各unitのviewはそのownerの適用順の接頭辞、同じunitのviewが古い版へ戻らない）である。期限は各ownerが自分のunitの分だけを適用する。変化の無い返信（unitsが空でoutcomes・displayChanges・diagnosticsも空）では射影・公開・mirrorの複製をしない（E08）。canonical stateのclone・変更検出の直列化・JSON roundtripは0（E11）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:149 «a8542d2933bd43a1»",
-          "docs/specs/reconstruction-p0-contracts.md:2059 «8ac7c45a9d2292ae»",
-          "docs/specs/reconstruction-p0-contracts.md:2062 «25bd4bb1cab285b6»",
-          "docs/specs/reconstruction-p0-contracts.md:345 «2c82d49de87fd563»",
-          "docs/specs/reconstruction-p0-contracts.md:1094 «34b125d081cb34b2»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C3A-AC09",
         "requirement": "終了の最小結線（順序と期限の検収はC3b）: 既存の段（stopInputAndDrainMailbox→finalizeNotificationDelivery→startFinalCheckpoints→closeRuntimeWorkers）を保ち、mailboxの収束は全実行場所のin-flightの完了を待つ。shutdownRequestedで通知の予約をすべて無効化する。mailboxDrainの結果の後に各ownerへshutdownInput（各unitの宣言した終了入力）を送る。sideEffectFinalizationの固定は次の順で行う（P3-C3A-FINALIZE-TIMEOUT）: (0) 保存ackを待っている予約と、停止の後に採用で返った送出済みの予約は、adapterを呼ばずにlastAttemptをfailedに戻す更新を送り、送出済みの要求の返信とheldUpdatesの解決を待つ（P3-NOTICE-LEDGER-001のP3-NL-AC07の(6)。この待ちも下の段の期限の内） (1) publisherはownerへの通常の状態変更要求（deadline・intentUpdate。入力はmailboxDrainで既に止まっている）の送出を止める。ownerは要求の処理時にだけ期限を適用し、独立のtimerを持たないので、これが期限適用の停止境界になる (2) 送出済みの要求の返信がすべてそろう（適用の完了）のを確かめる (3) その時点のpublisherの時計を、全ownerに共通の打切り時刻cutoffとして1つ決め、publisherも自分の通知期限をcutoffまで適用し、state.finalizationAtはcutoffの壁時計とする（意味上の打切り時刻で、finalizeDoneを受けた時刻とは区別する）(4) 全ownerへfinalize（cutoffを固定の時計として、cutoffまでの期限を適用し、cutoffより後の期限は適用せず次回起動で評価する。以後checkpointGrant以外の要求を受けない）を送り、finalizeDoneのappliedThroughがcutoffと一致したownerを固定済みとする。(2)と(4)の待ちは、段の開始時に決まった絶対期限（既存のsideEffectFinalizationの期限＝開始＋5秒と全体30秒の早い方）を共有し、待機ごとに再起算しない。期限に達したときは、段の結果をdeadlineExceededとして既存どおり最終保存の段へ進み、未固定のownerのunitは固定済みと扱わない（作者裁定P3-C3A-FINALIZE-TIMEOUT）。(2)で期限に達した場合はcutoffもfinalizeも実行しておらず、finalizationAtはnullのまま、全ownerを未固定、全unitを最終世代未確認とする。(4)で期限に達した場合はfinalizationAt＝cutoffで、appliedThroughが一致したownerだけが固定済みになり、そのunitは最終保存の対象になる。未固定のownerのunitには書込み権を渡さず（最終保存の対象から外す）、unsavedUnitsに数える（終了codeは既存の優先順3→2→4のまま決まり、code 0にしない）。期限の後に届いた未固定のownerの返信は、業務状態（mirror・確認状態・通知・最終保存の成功判定）へ採用しない（件数だけ診断に残す）。ただし現在の書込み権のgrantIdに一致するcheckpointDoneは、操作の終了の確認と書込み権の解放にだけ使い（AC05）、その終了を確認するまでは権を保持する。未固定のownerもworkerCloseで他と同じく終了させる。ownerごとの停止監視と止まったownerの扱いの詳細はC3b。最終保存は書込み権で行い、closeRuntimeWorkersで終了要約の保存後にowner 4本〔P3-SEISMIC-PLACE-001 で 4 本〕を終了させる。既存の終了試験（P2-A3-T06、integration/shutdown.test.tsなど）の期待値は変えない（FINALIZE-TIMEOUT=Aと逆の挙動を固定していた試験、shared-runtime.test.tsの該当とreview-regressions R28は除く。D4）。stopの後にowner threadを残さない（停止扱いのownerの除外・最終保存の段の即時終了・その時点の単位でのE20の再検収はC3bでP3-C3B-AC03に置換。段の順序・各段の開始上限・FINALIZE-TIMEOUT=Aの打ち切り・code 3→2→4・保存未確認のcode 0は0を保つ。P3-C3B-P2-CLAUSES）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:885 «46593c2b19823aa6»",
-          "docs/specs/reconstruction-p0-contracts.md:886 «5ccc49998d03e9c7»",
-          "docs/specs/reconstruction-p0-contracts.md:887 «f50cda702110e7c6»",
-          "reconstruction/contracts/p3-order-plan.md:61 «90cd4b030c735359»",
-          "reconstruction/contracts/p3-execution-boundary.md:48 «03fb41f056642dd7»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-execution-boundary.md"
         ]
       },
       {
         "id": "P3-C3A-AC10",
         "requirement": "ownerの予期しない停止（P3-C3A-OWNER-FAILURE、作者裁定A（2026-10-02）。暫定例外で期限はC3bの配送まで）: hostはowner threadのerror、またはstop以外でのexitをownerFailedへ渡し、publisherは例外として投げてプロセスを止める。以後その他のownerへ要求を送らず、止まったownerのまま入力の受付・connectedの表示を続けない。ownerを再生成しない。ownerごとの停止監視・停止表示（spec:1198）はC3bで、Aの間は未保証として成果物に書く（C3bでP3-C3B-AC02に置換: 例外を投げずにそのownerだけを停止済みにする。ownerを再生成しないこと、止まったownerのままconnectedで入力の処理を装わないことは保つ。P3-C3B-P2-CLAUSES）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1198 «45d7a5dc731dd19b»",
-          "docs/specs/reconstruction-p0-contracts.md:1200 «28de3474a5f6cfe6»",
-          "reconstruction/contracts/p3-order-plan.md:61 «90cd4b030c735359»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C3A-AC11",
         "requirement": "再検収と既存試験（E10・E14・O07・O10、P3-C3A-TEST-PATH）: reconstructionのゲート（tsc 2本・vitest・shuffle）を全部通す。E10（P2-A3-T03）・E14（P2-A3-T04）・O07:15〜18（P2-A3-T01）・O10（P2-A3-T02、C1のP3-C1-T01〜T05）・E08（P2-A1-T01）・E11（P2-A1-T02）は期待値を変えずに通す。試験はTEST-PATHの(1)〜(3)に分け、(1)の呼出し口の移し替えと(2)への移し替えは期待値の変更に数えない。期待値を変えてよい理由は次の6つだけ: (a) 実行場所ごとのin-flight（mailbox.test.tsの「P2-A2-T03 corpusHistory ... maximum O09 input remains in-flight while the EEW candidate waits」はVPWS50のin-flight中にEEW候補が取り出される期待へ変える。実行場所の違うitemを続けて取り出す試験も同じ）(b) 作者裁定P3-C3A-CLOCKがBになった場合の受理の時計 (c) 他unitの期限がparser入力の完了でなく次のdeadline要求で適用される（作者裁定P3-C3A-DEADLINES=Aの場合。unit-wiring.test.tsの「P2-A1-T12 contractBoundary / AC11: VXSE44 with an invalid date is ignored while deadlines still run」が候補。通知期限の受信前回収も行わない（D3、DEADLINES=Aと同じ向き。publisherは試行開始時に期限を照合し、期限切れのintentの試行を開始しない。D3はC3bでP3-C3B-AC08に置換し、その入力のunitの通知期限だけを入力の直前に回収する（他unitの期限を入力の到着で前倒ししないこと・試行開始時の期限の照合・tickごとの回収は保つ）、P3-C3B-P2-CLAUSES））(d) 通知の試行がownerの採用の返信の後に始まる (e) MailboxStatsのinFlightMessageIdがinFlightMessageIdsになった (f) 観測方法の変更: E08・E11のstructuredClone・JSON.stringifyの0はowner内のreducer呼出しに対して測り、境界のDTOの構造化複製は数えない。host.test.ts:296（C2配送後。d07d5ac7では:268）のstall試験（:288の「stall: unfinished work for 5 s ...」）はmain側のvi.mock（decode中のhook）が本物のownerへ届かないので、helperで返信を保留して同じ期待（heartbeatがstalled→healthy、mailboxStalledの診断）を確かめる形へ移す。ownerの返信を止める手段は試験側のnode:worker_threadsのvi.mockとし、製品に試験専用の注入口を足さない。vi.mock('node:worker_threads')はimportOriginalで本物のWorkerを包み、既定は素通しで、返信の保留はstall試験だけが切り替える（同fileのC2の試験とhost.test.ts:219の初回失敗試験は本物のownerを通る）。変更前に該当試験の一覧を実測で確定して理由とともに報告し、試験は削らずに同じ性質を確かめる形に直す。a〜fの外の置き換え（単一スレッドのA1採用の窓を前提にした回帰試験。c3a-u2-expectation-changes.mdの表）は統合担当が採った（2026-10-06）。これ以外の理由で期待値の変更が要る試験、またはallowedPathsの外（eew-e01・parser-boundary・chrome-eewのvitest試験）の変更が要る試験はblockedとして報告する",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2061 «aeb1275bbe737682»",
-          "docs/specs/reconstruction-p0-contracts.md:2066 «9816b55af233a5a4»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O07:16",
           "reconstruction/tools/corpus/sequences.json#expected:O10:35",
           "reconstruction/tools/corpus/sequences.json#expected:O10:39",
-          "reconstruction/contracts/p2-shared-runtime.json:488 «40cc23ac8c8cd9b1»",
-          "reconstruction/contracts/p3-order-plan.md:60 «166fda087f5c80b2»"
+          "reconstruction/contracts/p2-shared-runtime.json",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C3A-AC12",
         "requirement": "parseのpublisher外への移動（N7・IR06を構成として閉じる）: 本物のowner（distのworker entry）を使うhostで、最大VPWS50（O09:2の入力）のframeに続けてVXSE43のframeを送ると、VXSE43のT0とT2がVPWS50のdecode終了より前にあり、VXSE43のT3がVPWS50のinputDoneの採用（VPWS50の処理完了）より前にある。publisherのthreadでのdecodeMaterial・unitのreduceの呼出しは0。これはC4の衝突試験の前提の証拠で、E01のPassとは呼ばない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:241 «d718c9173cd9390a»",
-          "reconstruction/contracts/p3-order-plan.md:64 «370938812e81e9be»",
-          "docs/specs/reconstruction-p0-contracts.md:1111 «87b8c62477d732bb»",
-          "docs/specs/reconstruction-p0-contracts.md:2930 «e77e75060fa7578a»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O09:2"
         ]
       },
@@ -728,9 +688,8 @@
         "id": "P3-C3A-AC13",
         "requirement": "観測の意味を保つ（C4のrunnerの前提）: P2HostObservationの種類とfieldは変えない。T0・T1・T3・T4・publishSerializationはpublisher、T2はownerの処理開始、decodeはownerのdecodeの開始・終了で、時刻はすべてpublisherの実単調時計の基準で、注入時計のoffsetを含まない（AC02の(3)、P2-A10-AC03）。processingのstartedMonotonicMsはT2、endedMonotonicMsはpublisherが返信を採用し射影を終えた時刻、marksはownerの区間にingressJsonMs（publisher）とworkerTransferMs（T2−送出時刻）を入れる。checkpointの計測はownerの値をそのまま出す。reconstruction/test/eew-e01/**の試験は変更なしで緑",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1110 «c295f3e129f02f59»",
-          "docs/specs/reconstruction-p0-contracts.md:1111 «87b8c62477d732bb»",
-          "reconstruction/contracts/p3-order-plan.md:62 «77bdc4ba5db0bf63»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p2-eew-e01.types.ts"
         ]
       },
@@ -738,19 +697,17 @@
         "id": "P3-C3A-AC14",
         "requirement": "受信経路の計算量（台帳62と同型の点検を含む）: 受信1回の処理で、全件×全件の走査、mirror・intent全体・canonical stateの直列化・構造化複製、同じ集合の二重走査をしない。publisherが行うのは、mailboxの1回の走査（RES-08）、変わったunitのmirror entryの差し替え、既存の射影と公開用の直列化1回、A7の選択・結果処理の1回である。A7の線形な選択は既存のまま許す例外とし、その集合はmirrorのpending intent（unitごとに最大128件・128 KiB、P2-A7-RES-01・02、3 unitで最大384件）と通知期限（最大384件、P2-A7-RES-04）、回数は返信1件につき1回に限る（予約の再評価もこの1回に含める）。参照のcacheが外れたときに全量の計量・走査へ戻る経路を足さない。受信1回あたりのviewの複製回数とbyte（RES-07）は試験で計量して成果物に報告する",
         "evidenceRefs": [
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "reconstruction/contracts/p3-order-plan.md:255 «9bdb5730f282d9b4»",
-          "reconstruction/contracts/p3-order-plan.md:258 «beaf047ac7f9d773»",
-          "reconstruction/contracts/p2-notification-delivery.json:393 «f5ec72a9893bca2d»"
+          "AGENTS.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p2-notification-delivery.json"
         ]
       },
       {
         "id": "P3-C3A-AC15",
         "requirement": "owner宛て要求の有界性（RES-09）: owner宛てのcontrol要求はmailboxに数えず、種別ごとの固定上限で有界にする。deadlineは未完了1件までで、未完了の間のtickは送らず、次のtickで最新の時計を送る。intentUpdateはchannelごとに予約1件と結果の更新1件まで。checkpointGrantはそのownerのunitごとに1件（P3-UNIT-WRITE-RIGHT-001で全体1件から改訂）。detailはdeferred・weatherCurrent・urgentのownerに合わせて未完了1件まで（P3-UF-PUBLIC-001・P3-UW-CANON-001・P3-BULLETIN-TEXT-API-001で改訂）。ownerが返信しなくなっても要求は増えない。ownerはcheckpointのI/Oの完了を待つ間も後続の要求（入力・期限・intent更新）を処理する（checkpointDoneは操作が終わった時点の適用順で送る）。ただし非緊急のownerへは、publisherがそのownerのunitの保存中の留保（P3-UWR-AC04、1,000msまで）の間だけ次のparser入力を送らない（urgentは留保しない。P3-UNIT-WRITE-RIGHT-001のAC10(3)で改訂）。recovery〔open・adopt・discard〕はownerごとに未完了1件で、1要求に返信recoveryDoneが1つ〔opened・discarded・adopted・generationConflict・unsatisfied〕。publisherは返信を受けてから同じownerに次のrecoveryを送る（P3-RECOVERY-001の発注3、P3-REC-AC05により統合担当が改訂）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1056 «5a36cc2957d9d9a9»",
-          "docs/specs/reconstruction-p0-contracts.md:676 «2a94f20f4e770c22»",
-          "reconstruction/contracts/p3-execution-boundary.md:42 «c8aa4fca3790cbec»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-boundary.md"
         ]
       }
     ],

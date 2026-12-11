@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "a5a32d40196b65cdcfc6c5e9dbfe659e9aff72cc",
-    "sha256": "02d38220d8d1d3add264abb753032bc4c8a629d219135206758540878e0b50da",
+    "sha256": "115c844e3c762d267953806ab1c2c948e725074bbccbcfe0791038d929c96db2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-DCF-D-FLUSH",
@@ -214,15 +212,9 @@
         "id": "P4-DCF-AC01",
         "requirement": "詰まっていない客の最後の書き込みの終わりを期限まで待つ（P4-DCF-D-FLUSH=B〔作〕、P4-DCF-D-PATHS、表 §1 の S1〜S3）: closeServer のどの呼び手（起動の失敗 :201、開く途中の停止 :625、closeDisplay〔REPL と停止の finally〕）でも、closeServer の flushWire が書いた 1 通と、それより前に書いた 1 通は、読み続けていて blocked でない客に、その書き込みが終わるまで待ってから閉じる（届くことは保証しない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。S3（保留がある間の REPL の closeDisplay・停止の完了の前の例外）で今のコードは届かない",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:201 «f2f490431e326396»",
-          "reconstruction/src/host/host.ts:625 «95baa8c80cc2e4bc»",
-          "reconstruction/src/host/host.ts:607 «6f7a1c6714b9926d»",
-          "reconstruction/src/host/host.ts:608 «a8b1466c99e900fd»",
-          "reconstruction/src/http-sse/http-sse.ts:161 «4510bdbbc4904e3e»",
-          "reconstruction/src/http-sse/http-sse.ts:260 «320c9ba797bfa345»",
-          "reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»",
-          "reconstruction/src/runtime/composition-root.ts:1786 «0b4b8d784265a3ba»",
-          "reconstruction/src/runtime/composition-root.ts:1797 «17b4b0581f62d32b»",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/runtime/composition-root.ts",
           "reconstruction/contracts/p4-display-close-flush-tables.md"
         ]
       },
@@ -230,15 +222,8 @@
         "id": "P4-DCF-AC02",
         "requirement": "送信が待ちの客を待つ（表 §3）: (1) settleWire は呼ばれた時点（closeServer の flushWire の後）で wireClients を 1 回なめ、blocked が真の客（write が false を返し drain がまだ。:330・:348）と、blocked でなく response.writableLength が 0 より大きい客だけを待つ（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。waiting はその間だけ空でない（:327）。writableNeedDrain は読まない。待つ間につないだ客は待たない (2) 待つ客の待ちが終わるのは次のどちらかが先に起きた時: (a) 書き込みの終わり: その客の待ちの書き込みが済んだ時点（blocked の客は、その客の drain の後に openWire の drain の処理〔:345〜:349〕が waiting を書いて blocked が偽のとき。settleWire の drain の listener は openWire の listener より後に登録するので、呼ばれた時には waiting の write が済んでいる。P4-DCF2-D-UNBLOCKED=A で blocked でない客は、呼ばれた時点）までに書いた write の callback が全部返った時（P4-DCF2-D-HOW=A では、その時点で response.write(\"\", callback) を書き、その callback で終える。空の write の callback がそれより前の write の callback より後に来ることは v26.12.1 の実測で、source は読んでいない） (b) その客の close（遅い客の切断 :327・:331、客の切断）。その客の drain の後に blocked が真に戻ったとき（waiting の write がまた false）は (a) に当たらず、次の drain で (a) を当て直す。1 つの客の待ちは 1 回だけ終わる。(a) の callback が error（ECANCELED・destroy の後など）で返っても終わりとして数える。(a) と (b) が両方来ても、2 回目は何もしない（P4-DISPLAY-CLOSE-FLUSH-002 で改めた） (3) 全部の待つ客が終わるか期限（AC03）の早い方で待ちを終え、timer と listener を外し、その後に setImmediate を 1 回待ってから戻る（待つ客が 0 でも、期限が過ぎていても） (4) settleWire は客を切らず、保留・保留の timer・heartbeat・遅い客の timer を変えない。切るのは今の close（:259〜:261） (5) 表 §1 の S4（2 MB の公開の直後の 1 通が waiting に入った読み続けている客）では、最後の 1 通の書き込みが終わってから切る（届くことは保証しない。起草の実験 Q-DCF2-EXPERIMENT で欠け 0）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:327 «088f1535d85cec5e»",
-          "reconstruction/src/http-sse/http-sse.ts:330 «fe63be42a59f5d32»",
-          "reconstruction/src/http-sse/http-sse.ts:331 «67a057ed230acadf»",
-          "reconstruction/src/http-sse/http-sse.ts:345 «d7201f6971d748a9»",
-          "reconstruction/src/http-sse/http-sse.ts:348 «dc49f84f0138a70c»",
-          "reconstruction/src/http-sse/http-sse.ts:349 «fe5b07f812cdfda3»",
-          "reconstruction/src/http-sse/http-sse.ts:259 «2f21ef90938f67c1»",
-          "reconstruction/src/http-sse/http-sse.ts:260 «320c9ba797bfa345»",
-          "docs/specs/reconstruction-p0-contracts.md:1389 «ab2ebb427b76d19c»",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p4-display-close-flush-tables.md"
         ]
       },
@@ -246,22 +231,13 @@
         "id": "P4-DCF-AC03",
         "requirement": "期限（P4-DCF-DLV-01、P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）: (1) 期限は min(待ちの始まり + 2,000ms, stopByMs)。stopByMs が無ければ Infinity。timer の遅れは min(2,000, Math.ceil(stopByMs − performance.now()))（stopByMs が無ければちょうど 2,000。小数の遅れは偽の時計で切り捨てられるので切り上げる。http-sse.ts の serveDetail・serveWireDetail の期限と同じ扱い） (2) closeServer は settle を始める時点で、stopByMs に min(全体の上限 stopBy〔停止の要求の時刻 host.ts:517 の requestedReal＋STOP_LIMIT_MS〔host.ts:32〕。停止の前は Infinity〕, worker の終了段の実時間の期限 root?.workerCloseByRealMs〔composition-root.ts:1665。段が始まる前と root が未設定のときは Infinity〕) を渡す。始めた後に短くはしない（始めた後に始まる段の期限は settle の期限より後なので効かない、表 §2.3）。STOP-CAP=A なら全体の上限は停止の要求の後の全部の closeServer、B なら停止の finally の :536 の close だけ。並行の closeDisplay が先に始めた settle も段の期限で終わる。停止の finally の close の待ちは、worker の終了段の期限（段の開始＋5 秒と全体の期限の早い方、shared-runtime.ts:187・composition-root.ts:1715）と停止の全体の上限のどちらも越えない。段の期限を要約の保存（composition-root.ts:1741）などで使い切った停止では待たず、setImmediate の 1 回だけ (3) 期限が過ぎていれば待たず、setImmediate の 1 回だけ待つ (4) 待つ客が 0 なら timer を張らない (5) 遅い客を切る 5,000ms（http-sse.ts:24）と REPL の command の期限 5,000ms（repl.ts:14）より短い (6) 待つ客の全部の待ちが P4-DCF2-AC01 (2) で終わるか（書き込みの終わりか切断）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）、期限か、の先に起きた時点まで待つ。既存の遅い客の 5,000ms の timer（:327・:331）は変えないので、write が false になってから 3 秒より長くたっていた客は期限の前にその timer が切り（response の close で客を除く）、待ちはその客の close で終わる。受信の止まった客は、期限か既存の timer の早い方まで待ってから切られる",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:32 «9e07670e4c97697f»",
-          "reconstruction/src/host/host.ts:532 «8f1ea848425d15f1»",
-          "reconstruction/src/host/host.ts:534 «f2f542e8160951c6»",
-          "reconstruction/src/runtime/shared-runtime.ts:187 «42e33b10b796c045»",
-          "reconstruction/src/runtime/composition-root.ts:1665 «b871a8f9d6818159»",
-          "reconstruction/src/host/host.ts:103 «3073456a6e5b9765»",
-          "reconstruction/src/host/host.ts:174 «77f512a6335f91c7»",
-          "reconstruction/src/runtime/composition-root.ts:1715 «37c92610b5dfed85»",
-          "reconstruction/src/runtime/composition-root.ts:1741 «1654f860eee11c8e»",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/shared-runtime.ts",
+          "reconstruction/src/runtime/composition-root.ts",
           "reconstruction/test/checkpoint-shutdown/review-regressions.test.ts",
-          "reconstruction/src/http-sse/http-sse.ts:327 «088f1535d85cec5e»",
-          "reconstruction/src/http-sse/http-sse.ts:331 «67a057ed230acadf»",
-          "reconstruction/src/host/host.ts:589 «7f172fccc2943a05»",
-          "reconstruction/src/http-sse/http-sse.ts:24 «213b534838ef9531»",
-          "reconstruction/src/cli/repl.ts:14 «139c3c48fac641f6»",
-          "docs/specs/reconstruction-p0-contracts.md:889 «b5001a1d03d84568»",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/cli/repl.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p4-display-close-flush-tables.md"
         ]
       },
@@ -269,9 +245,8 @@
         "id": "P4-DCF-AC04",
         "requirement": "変えない所（表 §7）: (1) host.ts は行の中の書き換えだけで行を足さない。:607・:608・:609 は変えない (2) http-sse.ts は :417 より前に行を足さず、:269 と close・writeWire・openWire・publishWire・flushWire と export の一覧を変えない (3) HostCommandPort の closeDisplay() の形（p3-cli-repl.types.ts:104）を変えない (4) 既存の試験の期待は T01 の P4-DS-T09 (d) の足し算のほかに変えない。変える要が出たら止めて報告する (5) 費用は P4-DCF-RES-01 (6) check-contract で、ほかの契約の «» が全部 PASS する（:606 を引く S0 の表 :343 は md で checker が読まないので、配送で付け直す）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-cli-repl.types.ts:104 «f7c0c368eb050d44»",
-          "reconstruction/src/http-sse/http-sse.ts:22 «9c62c28002b73a89»",
-          "reconstruction/src/http-sse/http-sse.ts:355 «37aaf4e51c213ced»",
+          "reconstruction/contracts/p3-cli-repl.types.ts",
+          "reconstruction/src/http-sse/http-sse.ts",
           "reconstruction/contracts/p3-replay-watch.json",
           "reconstruction/contracts/p4-display-shell.json",
           "reconstruction/contracts/p4-display-close-flush-tables.md"

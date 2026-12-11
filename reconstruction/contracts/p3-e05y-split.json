@@ -1,10 +1,8 @@
 {
   "meta": {
     "draftedFromOid": "444de1a7cb8a90ecc7cfe150e91d742936508cae",
-    "sha256": "a73f251f50b40f53af28588bf0193e031a518767594920e88f13997cfb065944",
+    "sha256": "7f26ce118c5570b86facead1688dab98d3d0a3db865513adb4afc063661aae2a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -305,7 +303,7 @@
           "reconstruction/src/host/host.ts:187 «8eccbc77af0cc99f»",
           "reconstruction/test/eew-e01/run.mjs:173 «c90fda14b518a2ae»",
           "reconstruction/test/eew-e01/windows.mjs:927 «ad88bc23b721bcc8»",
-          "reconstruction/contracts/p3-e05p-classify.json:111 «65aa39594f59cdc0»",
+          "reconstruction/contracts/p3-e05p-classify.json:109 «65aa39594f59cdc0»",
           "reconstruction/test/eew-e01/windows.mjs:1089 «ef177aff8ba5a40a»",
           "reconstruction/test/eew-e01/windows.mjs:1160 «ad5fedfeff8925de»",
           "reconstruction/test/eew-e01/windows.mjs:1161 «9bcd9a7bac7347d7»",
@@ -349,7 +347,7 @@
           "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/e05y-P-run2.json:156 «c5aa840a80daf90f»",
           "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-ownerHeap-run1.json:14 «cf3338851aa56f20»",
           "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-ownerHeap-run1.json:169 «70f71f432b49159c»",
-          "reconstruction/contracts/p3-e05p-typhoon.json:284 «4eba5b5216b75213»",
+          "reconstruction/contracts/p3-e05p-typhoon.json:282 «4eba5b5216b75213»",
           "reconstruction/src/host/host.ts:160 «ad74a6b1612d26c0»",
           "reconstruction/src/units/typhoon/typhoon-unit.ts:310 «0bce41e8e8220b18»"
         ]

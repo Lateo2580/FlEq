@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "0ed0c626b17303cfa3e4b66821d7c5fa7d96fc03",
-    "sha256": "d1d8b1418c859ea7f567106afcbf5f661b39c3f3439b2684ae27e59b59c6b207",
+    "sha256": "75d91ba19267b327ff6a32178d21ed7185baad678a984b627f75f0e454a05afe",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-IUR-HELPER",
@@ -235,58 +233,57 @@
         "id": "P3-IUR-AC01",
         "requirement": "pendingの予算は予約込み、受理とdecodeで同じ式（台帳73、P3-IUR-RES-01）: U-T・U-Q・U-E・U-W・U-Fのpendingの131,072 byteの検査は、JSONのUTF-8の実byteにpendingごとの予約（max(0,16−attemptsのJSONの長さ)＋max(0,25−nextAttemptAtのJSONの長さ)＋3＋max(0,9−lastAttemptのJSONの長さ)〔nullからstartedへの伸び5、P3-NOTICE-LEDGER-001のP3-NL-AC06の(6)。replayed・expiresAtは伸びない〕）の和を足して数える。受理: U-Tはadmitのfits、U-Qはadmitのpoolの大きさと外すときの引き算（1件ごとに実byte＋1＋予約を引く）、U-Eはdomains/eew/eew.tsのfitsと下位の退去の引き算。decode・encode: U-T・U-Qのpersisted、U-Eのpersisted（encodeも同じ関数を通る）、U-WのpersistedValue（decode）とencodedValue（encode。P3-WL1-AC05の並びの同期を保つ）、U-Fのpersisted（encodeとdecodeが共有）。U-W・U-Fには受理の経路が無い。実装の地雷（Q-IUR-CODE-READ (8)）: 予約の和はlistBytesやnotificationArrayBytesの中に入れず、横で別に足す（U-QのlistBytesは配列だけで和をcacheするので、同じ配列を別のsize関数で数えると前の和が返る。eew.tsのnotificationArrayBytesはU-Eの世代の計量と共有で、そこへ予約を入れるとU-Eの世代に予約が混ざる）。件数128と退去の順・群・全採用か未採用は変えない。U-Eはdispositionがintentsの中で伸びない（終端はintentsから外れる。前はdeliveryRecordsへ移った、P3-NOTICE-LEDGER-001）が、同じ式で数え、1件3 byteの余りを許す（式を1つに保つ）。無いと: 上限ちょうどまで受理したpendingが配送の更新で伸び、U-T・U-Qは保存した世代を復元のdecodeが拒否し（正常な旧slotへ後退、無ければnoValidSlot）、U-E・U-W・U-Fはencodeが拒否して保存が失敗する",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:344 «cab21d450b7db8ea»",
-          "reconstruction/contracts/p3-nankai-unit.json:296 «11d1b802043a2d33»",
-          "reconstruction/contracts/p3-nankai-unit.json:297 «af3fe4ee1a81eeaa»",
-          "reconstruction/contracts/p3-tsunami-unit.json:207 «d31b9ee92b979154»",
-          "reconstruction/contracts/p2-eew-unit.json:188 «96f780f26ae0d2f6»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-nankai-unit.json",
+          "reconstruction/contracts/p3-tsunami-unit.json:205 «d31b9ee92b979154»",
+          "reconstruction/contracts/p2-eew-unit.json"
         ]
       },
       {
         "id": "P3-IUR-AC02",
         "requirement": "intentを含む世代の計量も予約込み（P3-IUR-GENERATION=A、P3-IUR-RES-02）: U-T・U-QのgenerationBytes（受理のfitとdecodeが共有）、U-WのreservedGenerationBytes（受理のfitNormalByByte）・encodedValue・persistedValue、U-Fのmeasure（受理のfits・evict、encode・decodeが共有）に、pendingの予約の和を足す。退去の手順・順・capacityExceededの条件は変えず、数える値だけが変わる。U-QのP3-C7-CAPACITY-BUDGETの同時最大状態（3,979,110 byte。K7の発注2aの後の器は5,270,185 byte）はdecodeが受けたまま（予約はpendingの131,072の内側）。U-E・U-Nの世代は変えない。無いと: 世代の上限の手前（最大5,376 byte以内）のstateが配送の更新で上限を越え、U-T・U-Qはdecodeが、U-W・U-Fはencodeが拒否する（今の器は U-T 11,354,432・U-Q 15,515,625・U-W 16,870,999・U-F 36,851,287 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-tsunami-unit.json:265 «b0e2926a539bf659»",
-          "reconstruction/contracts/p3-seismic-unit.json:305 «315274711ddfb35f»",
-          "reconstruction/contracts/p3-seismic-unit.json:310 «400aa754eeec502b»"
+          "reconstruction/contracts/p3-tsunami-unit.json:263 «b0e2926a539bf659»",
+          "reconstruction/contracts/p3-seismic-unit.json:303 «315274711ddfb35f»",
+          "reconstruction/contracts/p3-seismic-unit.json:308 «400aa754eeec502b»"
         ]
       },
       {
         "id": "P3-IUR-AC03",
         "requirement": "更新は予約込みの量を増やさない（intentUpdateに検査を足さない理由）: decodeが受けるattempts（0以上の安全な整数、JSONで16文字以下）とnextAttemptAt（有限の数、JSONで25文字以下）の範囲では、pendingのまま伸びる分は予約の減りと同じ長さで、終端になる分は元のpendingの実byte＋予約の内側（ownerは更新がpendingでないintentを指せば採用しない）。U-T・U-Q・U-E・U-Wのdecodeの値域（attempts・nextAttemptAtの確かめ）は今のまま変えず、U-Fは同じ値域を確かめるようにする（AC06）（作者裁定 2026-10-09、値域で縛らない）。既知の限界はC8と同じ: attemptsが安全な整数を超えた保存物はdecodeが拒否する（約9京回の更新が要る）。無いと: 受理とdecodeの式がそろっていても、式が値域の最長に届かなければ更新の後のdecodeが拒否する",
         "evidenceRefs": [
-          "reconstruction/src/runtime/owner-runtime.ts:551 «6af0a32f7c614e1c»",
-          "reconstruction/contracts/p3-nankai-unit.json:296 «11d1b802043a2d33»"
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p3-nankai-unit.json"
         ]
       },
       {
         "id": "P3-IUR-AC04",
         "requirement": "式は1か所（P3-IUR-HELPER=A、作者裁定）: deliveryGrowthをreconstruction/src/notification-delivery/delivery-growth.tsに置き、nankai-unit.ts・tsunami-unit.ts・seismic-unit.ts・eew-unit.ts・domains/eew/eew.ts・weather-current-unit.ts・weather-timeseries-unit.tsがimportする。nankai-unit.tsは自分の写しを消すだけで、U-Nの試験は期待値を変えずに緑。式の根拠のコメント（16・25・3の由来、作者裁定）は移した先に1つだけ置く。受信経路の手数はpendingの件数に比例し、intent・state全体を直列化しない（P3-IUR-RES-03）。無いと: 作者裁定の定数が7か所に写り、1か所の直し忘れで受理とdecodeが食い違う",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-nankai-unit.json:296 «11d1b802043a2d33»",
-          "reconstruction/contracts/p3-seismic-unit.json:163 «b16327981912dddc»",
-          "reconstruction/contracts/p3-order-plan.md:343 «fcdbac0d6b05a375»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/contracts/p3-nankai-unit.json",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/contracts/p3-order-plan.md",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-IUR-AC05",
         "requirement": "既存の約束の読み替え（本契約に記録し、他の契約の条文は編集しない。統合担当が計画§9と台帳73に記録する、Q-IUR-BASE）: (1) P2-EEW-UNIT-001のQ-NOTICE.capacityの「pendingを128件/131072 byte以内」、P2-NOTIFICATION-DELIVERY-001の「U-E/U-W/U-Fそれぞれ128件/128KiB」のU-E、P3-TSUNAMI-UNIT-001のQ-NOTICE.capacityとI-U-T.decode、P3-UNIT-Q-001のI-U-Q.decode、P2-WEATHER-CURRENT-UNIT-001・P2-WEATHER-TIMESERIES-UNIT-001のpendingの128件/131,072 byte（U-W・U-F）は、予約込みと読む (2) U-T・U-Qのdecodeの「encode後の世代≤4 MiB」、U-Wの16 MiB、U-Fの32 MiBの世代の上限は予約込みと読む (3) P3-UNIT-Q-001のI-U-Q.capacityReserveの「intentの上限は262,144 byte＝pending 131,072＋終端記録131,072」は変えない（pendingは予約込みで131,072、更新の後は終端が131,072を一時超えても和は262,144以下）。既存試験の期待値の変更（変更前の理由の報告を兼ねる）: eew-unit.test.tsのP2-A4-T11（受理のpendingを実byteでちょうど131,072にして+0は採用・+1は不採用）とP2-A4-T03（encodeのpendingを実byteでちょうど131,072）、weather-current-unit.test.tsのP3-WL1-T06（encodeのpendingを実byteでちょうど131,072にしてdecodeがrestored・+1はthrow）の3本は、境界を「実byte＋予約＝131,072」に置き直す（paddingから予約の和を引く）。+0は採用・+1は不採用という期待の形は変えない。無いと: 他の契約の条文と本契約が同じ境界について違うことを言い、既存試験が実byteの境界で落ちる（今の器は U-T 11,354,432・U-Q 15,515,625・U-W 16,870,999・U-F 36,851,287 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-eew-unit.json:188 «96f780f26ae0d2f6»",
-          "reconstruction/contracts/p2-notification-delivery.json:478 «4fba6740a3879e38»",
-          "reconstruction/contracts/p3-tsunami-unit.json:207 «d31b9ee92b979154»",
-          "reconstruction/contracts/p3-tsunami-unit.json:265 «b0e2926a539bf659»",
-          "reconstruction/contracts/p3-seismic-unit.json:305 «315274711ddfb35f»",
-          "reconstruction/contracts/p3-seismic-unit.json:310 «400aa754eeec502b»"
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/contracts/p2-notification-delivery.json",
+          "reconstruction/contracts/p3-tsunami-unit.json:205 «d31b9ee92b979154»",
+          "reconstruction/contracts/p3-tsunami-unit.json:263 «b0e2926a539bf659»",
+          "reconstruction/contracts/p3-seismic-unit.json:303 «315274711ddfb35f»",
+          "reconstruction/contracts/p3-seismic-unit.json:308 «400aa754eeec502b»"
         ]
       },
       {
         "id": "P3-IUR-AC06",
         "requirement": "本契約が触る関数のasの言い換えをやめる（P3-IUR-WEATHER=A、AGENTS.mdの外部データと保存データの読み戻し、Q-IUR-AS-SCOPE）。要素の同一性は保つ: U-Fのmeasureは要素のbyteをobjectの同一性でcacheし、persistedはencodeも通るので、要素を作り直すとcheckpointのencodeのたびに全要素（最大32 MiB）をstringifyし直す後退になる（今の試験では検出されない）。(1) weather-timeseries-unit.tsのpersisted: 組み立てるのは外側のobject（schemaVersion・subjects・gates・intentsの配列）だけ。subjects・gatesは今の確かめ（順序・内容とも変えない）を型の述語（value is …）の形にして通し、要素はそのまま使う（subjects・gatesの配列のas Record<string, unknown>[]とrow全体のasをやめる）。intentsもU-Wのintent()と同じ確かめの型の述語で通し、要素はそのまま使う（作り直すとsubjectsと同じ後退になる）: idが文字列、unitがU-F、subjectは文字列であることだけ（subjectsの`<operation>/VPWP50/…`の形で縛らない。shared-runtime.test.tsのP2-A1-T12がU-Fのintentを別の形のsubjectでencode→decodeする）、operation、sourceがReportRefでsubject・operationが一致、transition、channel、payloadがJSONの値のobject、createdAt・expiresAt・nextAttemptAtが有限の数でexpiresAt≥createdAt、attemptsが0以上の安全な整数、configRevisionが文字列、dispositionが4値。payloadの確かめのためにU-W（weather-current-unit.ts）のjson()の写しを1つweather-timeseries-unit.tsに置いてよい（artifactRequirementsの「helperを足さない」の例外） (2) weather-current-unit.tsのpersistedValue: national・ownershipの外側のrecordを、operationの鍵ごとにsnapshotの述語を通った値・値が文字列の鍵から組み立て、asをやめる。nationalのsnapshotの値はそのまま使う。persistedValueはdecodeだけが通り（encodeはencodedValue、P3-WL1-AC05。今asは無く、確かめの順はpersistedValueとそろえたまま）、外側のrecordを作り直してもencodeの計量のcacheは崩れない。受ける保存物の範囲は(1)のintentsのattempts・nextAttemptAtなどの確かめが増える分だけ狭まり、ほかは変えない。既存試験は期待値を変えずに緑の見込み（P2-A6-T03・A8-COSTのintentと、allowedPathsの外のshared-runtime.test.tsのP2-A1-T12のU-W・U-Fのintent［pending 128＋delivered 4,000をencode→decode］は(1)の確かめを満たす。U-W・U-Fのdecodeの表とroundtripの値は今の確かめを通る。起草時に読んだ。変える必要が出たら変更の前に理由を報告する）。触らない関数のasは扱わない。無いと: attemptsやnextAttemptAtが数でない保存物で予約の式（JSON.stringifyの長さ）が例外かでたらめな値になり、型に欄を足したときに確かめの足し忘れをコンパイラが止められない（今の器は U-F 36,851,287 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-notification-delivery.json:478 «4fba6740a3879e38»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/contracts/p2-notification-delivery.json",
+          "AGENTS.md"
         ]
       }
     ],

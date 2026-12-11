@@ -1,11 +1,9 @@
 {
  "meta": {
   "draftedFromOid": "7b94bfb192ee83b81c8eb7f9be9c1ec4989ae230",
-  "sha256": "1defe6f2146640e5fa61814b33c811573abe488891526e33e697a6ef2eaca85b",
+  "sha256": "fbe93c1d7e6e6243776fc3fc38547c7c008b496dd6cf5be8fc8d72d1b9d7e183",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-  "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-  "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-  "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+  "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
   "decisionBranches": [
    {
     "id": "P4-PWT5-D-FORM",
@@ -153,21 +151,11 @@
     "id": "P4-PWT5-AC01",
     "requirement": "R2S の全解除の行（P4-PWT5-D-RULE=A〔起草案〕）: (1) synth.ts の R2S の put41（:912）を、R2 の全解除（:932）と同じく、区分が forecast の行を除いてから release した行で組む（[...listed.values()].filter((row) => row.grade !== \"forecast\").map(release)）。:911 のコメントに、R2 の全解除と同じ規則で前が津波予報の区域の行を載せないこと（P4-PWT2-AC03 (4)⑤）を書き足す (2) R2S の synth:R2:VTSE41 の Forecast は 36 行（50/52 が 6、50/51 が 7、60/62 が 23）になり、Kind か LastKind が 71 の行は 0。題名「津波予報」、見出し「大津波警報・津波警報・津波注意報を解除しました。」、WarningComment（code 0107）は変わらない（Q-PWT5-DRAFT-FACTS (1)(4)） (3) 変わる報は R2S の synth:R2:VTSE41 の 1 通だけ（15,061 → 11,314 byte）。R2S の公開サンプルの 7 通、R2・N1・N2 の全報は byte で同じ (4) 行の決まり: synth.ts は :911・:912 の 2 行の中身だけを書き換え、行を足さず消さない（他の契約が synth.ts の :936・:942・:972・:974・:1003 を «» で引く）。無いと壊れる振る舞い: R2S の全解除が、公開の型にも corpus の実電文にも無い「津波注意報解除 60・LastKind 津波予報 71」の組を 15 行流し、002 の AC03 の「公開の型にある形だけを作る」と (4)⑤ の規則が R2 と R2S で食い違う",
     "evidenceRefs": [
-     "reconstruction/test/disaster/synth.ts:406 «743a42643b08e605»",
-     "reconstruction/test/disaster/synth.ts:426 «768d58c003713bd6»",
-     "reconstruction/test/disaster/synth.ts:435 «9ffb6b05958dd929»",
-     "reconstruction/test/disaster/synth.ts:436 «a6bbdb488022564d»",
-     "reconstruction/test/disaster/synth.ts:911 «4047ffa5fbea4df9»",
-     "reconstruction/test/disaster/synth.ts:912 «a401472da45cfc2f»",
-     "reconstruction/test/disaster/synth.ts:931 «a059e08d743f9732»",
-     "reconstruction/test/disaster/synth.ts:932 «95eca28d9a8c1eb6»",
-     "test/fixtures/38-39_02_01_250206_VTSE41.xml:14 «cc46a59565376c1e»",
-     "test/fixtures/38-39_02_01_250206_VTSE41.xml:118 «8351333c70f33338»",
-     "test/fixtures/38-39_02_04_250206_VTSE41.xml:14 «75b906567663c10b»",
-     "test/fixtures/38-39_02_04_250206_VTSE41.xml:20 «7ec9ff9721703baf»",
-     "test/fixtures/38-39_02_04_250206_VTSE41.xml:66 «1f6b22c26344f78d»",
-     "test/fixtures/32-39_13_07_250206_VTSE41.xml:99 «b73f6308d439beea»",
-     "test/fixtures/rest/telegram-body-vtse41-real.xml:34 «7ae0918516519368»",
+     "reconstruction/test/disaster/synth.ts",
+     "test/fixtures/38-39_02_01_250206_VTSE41.xml",
+     "test/fixtures/38-39_02_04_250206_VTSE41.xml",
+     "test/fixtures/32-39_13_07_250206_VTSE41.xml",
+     "test/fixtures/rest/telegram-body-vtse41-real.xml",
      "reconstruction/contracts/p4-persona-walk-tools2.json"
     ]
    },
@@ -176,16 +164,16 @@
     "requirement": "確かめ（P4-PWT5-D-TEST=A〔起草案〕）。persona-scenes.test.ts の P4-PWT2-T04 の (4)⑤ の 3 行（コメント・forecastRows・expect。7b94bfb1 では :893〜:895）を次に改める: (1) forecastRows（kinds の Kind の code が 71 の行を数える）は今のまま残し、3/12 20:20 の「0 より多い」に使う。同じ行に、報の中の Kind か LastKind の code が 71 の要素を数える式を 1 つ足し、0 を期待する全解除にだけ使う（今の forecastRows は 60/71 の行を数えない。Q-PWT5-DRAFT-FACTS (5)。20:20 まで LastKind を数えると 60/71 でも「0 より多い」が満たされて弱くなる） (2) expect の配列の 2 つ目（R2 の 3/13 17:58）を (1) の足した式で数え、3 つ目に synthesize(\"R2S\", 1) の synth:R2:VTSE41（1 通）を同じ式で数えて足し、期待を [true, 0, 0] にする。前の 2 つの期待の値は変えない (3) 直す前の synth.ts では [true, 0, 15] で落ちる（起草で写しに当てて確かめた） (4) コメントを、R2 と R2S の全解除に Kind 71 の行も LastKind 71 の行も無いことを見る字に改める",
     "evidenceRefs": [
      "reconstruction/test/final-gate/persona-scenes.test.ts",
-     "reconstruction/test/disaster/scenario.ts:173 «122a487c890c0ae4»"
+     "reconstruction/test/disaster/scenario.ts"
     ]
    },
    {
     "id": "P4-PWT5-AC03",
     "requirement": "変わらないもの: (1) R2S の報の件数・時刻・headType と、scenario.ts の R2S の期待例 4 件（期限の格子で VTSE51・VTSE52 が expired） (2) runStage1 の R2S の山（23,519 byte・2011-03-11T15:12 JST）と U-T の limits の値と時点（山も limits の最大も全解除より前。Q-PWT5-DRAFT-FACTS (6)）。起草で回したのは runStage1 の R2S と disaster.test.ts で、P3-PMB-T01（pi-measure-blocked.test.ts）は実装の後のゲートで回す。peak.json は digest を載せるので、その欄は (4) のとおり変わる。p4-display-capacity-tables.md の R2・R2S・N1・N2 の行の最大は N2 の値で、R2S の全解除は小さくなるだけなので変わらない (3) P4-PWT-T06 の (atMs, headType) の hash と r2End の期待（R2 だけを見る）は変わらない (4) R2S の digest（scenario.ts の digestOf）は全解除の本文が変わるので変わる（f5331b91… → 16bbf593…）。前の R2S の digest を記録した所は repo に無く、AC09 の formal の run とペルソナ歩きは R2S を流さない（Q-PWT5-DRAFT-FACTS (7)）ので、R2S の digest のために取り直す run は無い。ただし歩きの場面の run（persona-scenes.test.ts の P3-FG-T09 の AC09 の確かめ）は、AC09 の結果の gitHead から reconstruction/src・reconstruction/test/disaster に差分があれば blocked にする。本契約は reconstruction/test/disaster/synth.ts を変えるので、AC09 の筋書きの歩きは取り直すまで blocked になりうる（004 の配送と src の変更で既に同じ状態）。扱いは 004 の P4-PWT4-D-AC09-RETAKE（起草案 B）と同じで、本契約の配送では取り直さず、003 の AC02 (4) の取り直しに任せる",
     "evidenceRefs": [
-     "reconstruction/test/disaster/disaster.test.ts:100 «2a68a4c3c8dd0217»",
-     "reconstruction/test/disaster/runner.ts:449 «e47e618be152df2f»",
-     "reconstruction/contracts/p4-display-capacity-tables.md:61 «fb92750e4f64140d»",
+     "reconstruction/test/disaster/disaster.test.ts",
+     "reconstruction/test/disaster/runner.ts",
+     "reconstruction/contracts/p4-display-capacity-tables.md",
      "reconstruction/contracts/p4-persona-walk-tools3.json"
     ]
    },
@@ -202,7 +190,7 @@
     "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 仕組みは足さない（新しい関数・型・設定・export を作らない。:912 の式に絞り込みを 1 つ足すだけ） (2) 新しい it は足さない。P4-PWT2-T04 の (4)⑤ の確かめを広げる（P4-PWT5-D-TEST=A〔起草案〕）",
     "evidenceRefs": [
      "AGENTS.md",
-     "reconstruction/test/disaster/synth.ts:912 «a401472da45cfc2f»"
+     "reconstruction/test/disaster/synth.ts"
     ]
    }
   ],

@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "239a35f5648d32216a4933d3d5bd76550e6f1fbd",
-    "sha256": "f27e2f4eaae1e7b27abc54fb60970075e0927f43c2c2727643aade3043b53220",
+    "sha256": "048cd2c99448f540eeb294843d72c064839313788fd8ccb1ebd7c97bd12d8a2e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-FG-D-STAGE4",
@@ -792,27 +790,21 @@
         "id": "P3-FG-AC01",
         "requirement": "全 route の正常・取消・復元の oracle（spec:2614・:2664。発注 1、P3-FG-D-ORACLE=A）: (1) 流す step は sequences.json の O01〜O11 の expected: の step で、action ごとに決める。receive は fixture を持つものだけ（fixture の無い receive は unmet）。restart・recover・save・advanceClock は fixture の有無によらず流す。ただし (6) の injectFailure に頼る step は除く（239a35f5 で expected の restart 121〔fixture あり 10・なし 111〕・recover 23・save 26・advanceClock 25）。最終の形の結線（composition root の linkedRuntimeCalls と 12 unit の表、owner-harness の TEST-PATH）に step の順と評価の時計のまま流し、expectation の null でない欄（decision・effective・subjects・notices・intents）と一致することを確かめる。null の欄は一致に数えない (2) 正常・取消・復元（restart の step。recover は (6) で別表）を分けて数え、headType→unit の route ごとの件数を出す (3) 不一致は step ごとに actual と expected を出し、最初の不一致で止めない (4) 取り下げの step は流さず、合否から外して別の表に出す: O04:2・O06:29・O07:19〜26（旧築の保存物の fixture で起動する restart の step。decision は null で、期待は移行の扱い。計画:673）。P2 の置換の step（expected:O04:9・expected:O06:31、fixture なしの restart）は oracle に残す (5) 前提の unmet が満たされていない step（例: expected:O02:4 は unmet:O02:3 が前提で、P2-WEATHER-TIMESERIES-UNIT-001 が P2 の expectedDecisions から外した）は流さず、前提の unmet と並べて別の表に出し、一致に数えない。sequence の中で unmet の step より後にあり、その状態に頼る step を発注 1 で列挙する (6) expected の injectFailure（44: O09 20・O10 21・O11 2・O04 1）と、O10・O11 でそれに頼る後続の step（同じ sequence で injectFailure の後から、それを解く recover まで。recover を含む。239a35f5 で O10 42・O11 6 の計 48 step: recover 23 の全部〔再レビューが挙げた 2 step 以内の 19 と O10:8・38・88・97〕・receive 12・advanceClock 6・save 4・restart 3）は T01 で流さず、(5) と同じく別の表に出す。O09 の injectFailure は E01 の母集団の負荷の設定で recover で解かれないので、injectFailure だけを別表に出し、後続の receive・restart は意味の oracle として流す（負荷は採否と状態を変えない）。O04:4 の後続 O04:5〜8 は unmet（AC03）。expected の recover は全部が別表に入るので、T01 の復元は restart の step で数える。step ごとに、検収した契約と試験（O10 は保存の失敗・成否不明・遅い ack・通知の adapter・診断の sink を実の注入で確かめた P2-CHECKPOINT-SHUTDOWN-001・P3-CHECKPOINT-STEP1-001・P3-EXECUTION-SPLIT-001・P3-EXECUTION-LIFECYCLE-001・P2-NOTIFICATION-DELIVERY-001 などの試験、O09 は C4・C6 の測定の母集団、O11 は P4）か、行き先の無いことを書く。unit の corpus 試験には『injectFailure から recover までの save は書けなかったものとして、直前に保存できた世代を残す』模し方の先例がある（typhoon-corpus.test.ts:116、volcano-corpus.test.ts:83）。これは unit の state だけを比べるときに足りる形で、故障の種類（容量の不足・tmp の残り・成否不明・遅い ack・adapter・sink）を区別しない。T01 は結線の上で notices・intents まで比べ（O10 の injectFailure 11・recover 11 は notices・intents が null でない）、種類ごとの期待（例 O10:15『成否不明、再読込して世代を照合』）を一つの模し方で作ると、届かない期待を一致や不一致に化けさせるので使わない。故障の種類を step から機械で読む欄が sequences.json に無いのも理由。受け口を足すのは本契約の範囲の外 (7) O10 の U-V の step を含める（計画:87 の『O10 の U-V・export 分』から export 分を外した読み、:684） (8) :250 の受信の 16 列（O02:18〜48 のうち O02:39〜42 を除く、:685）が、fixture の headType で振り分けた unit の版付きの部分集合で閉じたかを、この試験の結果で確かめる。unit ごとの corpus 試験は残し、本 AC はそれを置き換えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2614 «14a838a9ba869959»",
-          "docs/specs/reconstruction-p0-contracts.md:2664 «f963cd8f76a100d3»",
-          "reconstruction/contracts/p3-order-plan.md:87 «77d166f46b4ef4e7»",
-          "reconstruction/contracts/p3-order-plan.md:250 «e7b5f7170b0d07ba»",
-          "reconstruction/contracts/p3-order-plan.md:673 «ec858d7f784e5f2e»",
-          "reconstruction/contracts/p3-order-plan.md:684 «2ddc508d874e98da»",
-          "reconstruction/contracts/p3-order-plan.md:685 «c8438065e93f3032»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/tools/corpus/sequences.json",
           "reconstruction/test/execution-split/owner-harness.ts",
-          "reconstruction/test/typhoon-unit/typhoon-corpus.test.ts:116 «8be084a37bf886d7»",
-          "reconstruction/test/volcano-unit/volcano-corpus.test.ts:83 «8be084a37bf886d7»"
+          "reconstruction/test/typhoon-unit/typhoon-corpus.test.ts",
+          "reconstruction/test/volcano-unit/volcano-corpus.test.ts"
         ]
       },
       {
         "id": "P3-FG-AC02",
         "requirement": "一入力一保存単位（spec:2614。発注 1）: (1) manifest の全 headType が unit 表の coverage（ready＋unit・not-ported＋理由・ignored＋理由）に 1 行ずつある (2) AC01 で流した各入力について、採られたとき世代を上げた unit が 1 つだけで、それが coverage の行の unit と一致する。保存の inputIds に同じ入力が 2 つの unit で現れない。期限と tick による世代は入力に数えない（P2-A3-T10 と同じ帰属） (3) 表に無い headType・not-ported・ignored は件数か診断で区別され、黙って捨てない（P3-UNIT-TABLE-001 の台帳 52 の 3 点が 12 unit の結線でも 0） (4) 共有資源の契約（spec:2664 の後半『共有資源の契約を検証する』）: AC01 の 12 unit の run の間、checkpoint の書込み権（unit ごとの in-flight 1 件、P3-UNIT-WRITE-RIGHT-001）と mailbox（実行場所ごとの通常 data の in-flight 1 件、件数・byte の上限は全体で 1 つ、同じ対象の順序と完了照合、P3-EXECUTION-SPLIT-001）の不変条件が破れないことを、run の記録で数える【P3-FINAL-REVIEW-FIX-001 の注記（R8）: T02 の (4) の 0 は、T01 の逐次の run（書込み権の in-flight と mailbox の in-flight の最大がどちらも 1）で数えた『重なりの無い run での 0』で、重なりのある列での破れを検出する力は無い】",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2614 «14a838a9ba869959»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-unit-table.json",
           "reconstruction/tools/corpus/manifest.json",
-          "docs/specs/reconstruction-p0-contracts.md:2664 «f963cd8f76a100d3»",
           "reconstruction/contracts/p3-unit-write-right.json",
           "reconstruction/contracts/p3-execution-split.json"
         ]
@@ -821,16 +813,12 @@
         "id": "P3-FG-AC03",
         "requirement": "unmet の帳簿（統合担当、発注 1、P3-FG-D-UNMET=A）: check-sequences の unmet を免除しない（計画:40・:673）。239a35f5 で 88。C22 の受入の時点の数を記録し、step ごとに行き先を 1 つだけ付けた表を成果物に出す: (a) 取り下げ（C15、:673）: O06:30 だけ（:673 が unmet の移行の step として挙げるのはこれだけ） (b) P1 の持ち物: O02:39〜42（:685） (c) P4/P5 へ送り済み（計画:40 の振り分けの全部）: O11:6〜10（:40、§5.2）。O09 の津波の P4 分 O09:30・31・39・40・48・49・57・58・66・67（:231、P3-C6-O09-REST=A）。personal 有効の母集団 O09:9（EEW）・29・38・47・56・65（津波の発令・引上げ・区域拡大・解除・降格、P4/P5）。容量縮退の母集団: EEW の O09:8（他分野 U-W の容量 summary 中）・21・22（spec:1129 の母集団 4、:40 の『EEW の容量縮退』）と、津波の O09:27・36・45・54・63（他分野容量縮退）・28・37・46・55・64（対象分野 fallback）。津波の 10 本は D-P3-6 で期待値だけを C5・C6 で固定し、測定は P4 の容量契約へ送った（p3-tsunami-e01.json:419 は C6 の範囲の外と書く）。unmet は入力が corpus に無いことで、それを作るのも測るのも P4 なので (d) でなく (c) に置く (d) 契約の試験が試験内の入力で確かめたか、契約が正式 Pass に数えないと書いたもの（契約 ID と試験 ID を書く）: O08:11〜13（P3-UNIT-V-001 の T04）、O06:2〜8（P2-SNAPSHOT-SSE-001）、O02:15〜17（P2-WEATHER-TIMESERIES-UNIT-001 の P2-A6-T03・T06）、O09:17・18（C6 の単発 smoke と Pi 確認の入力で正式母集団に入れない、p3-tsunami-e01.json:146・p3-tsunami-unit.json:365 が組で扱う） (e) 引き手の無いもの: O01:4・11、O02:3（P2-WEATHER-TIMESERIES-UNIT-001 は『入力が充足したら O02:4 を戻す』と書き、開いた義務のまま）、O03:7・9、O04:3（ふつうの全国の正常報。C15 の契約が移行直後の続報の入力に使っただけで、移行の step ではない）・5〜8、O06:11〜28、O09:3〜7・10（EEW の E01 母集団の負荷の型。C4 の manifest の o09Subset は位置 1・2・11・12 だけで、O09:3〜7 は載っていない）。起草の数（239a35f5、r2）: (a) 1・(b) 4・(c) 34・(d) 15・(e) 34、計 88。(e) から (c)(d) へ移す手順: step ごとに (1) expectedRef と範囲の書き方（O09:3〜10 の形を含む）で contracts と reconstruction/test（evidence の manifest を含む）を引く (2) O09 は計画:40 の振り分けに当てる: EEW の E01 の母集団は C4 の凍結 manifest の o09Subset に載っていれば (d)、main health・queue 待ち・固定優先順（E02・E07）は C3b・C4 の試験か測定がその負荷を確かめていれば (d)、詳細射影中の O09:10 は P4 の実体なら (c) (3) unit 契約の試験が同じ入力を試験内で作っていれば試験 ID を付けて (d) (4) どれにも当たらなければ (e) に残し、Q-FG-UNMET-ORPHAN で作者へ出す。合格は行き先の無い unmet 0",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:40 «c4be59ca24a3e392»",
-          "reconstruction/contracts/p3-order-plan.md:673 «ec858d7f784e5f2e»",
-          "reconstruction/contracts/p3-order-plan.md:685 «c8438065e93f3032»",
-          "reconstruction/contracts/p3-order-plan.md:231 «d50b01ca53cff3d6»",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/tools/corpus/check-sequences.mjs",
           "reconstruction/contracts/p3-volcano-unit.json",
           "reconstruction/contracts/p2-snapshot-sse.json",
-          "reconstruction/contracts/p3-tsunami-e01.json:146 «20b0628c54f19dd5»",
-          "reconstruction/contracts/p3-tsunami-unit.json:365 «a192e6f180181f74»",
-          "reconstruction/contracts/p3-tsunami-e01.json:419 «cb70de3d7841a1e3»",
+          "reconstruction/contracts/p3-tsunami-e01.json",
+          "reconstruction/contracts/p3-tsunami-unit.json",
           "reconstruction/test/eew-e01/evidence/p3-harness/manifest-dyl-e05y.json"
         ]
       },
@@ -838,22 +826,17 @@
         "id": "P3-FG-AC04",
         "requirement": "必須機能契約（spec:2614。統合担当、発注 1）: spec §11.2〜§11.4 で互換必須と書かれた行（CLI の引数・REPL の入口・端末の出力）を 1 行ずつ、検収した契約と AC か、廃止可・取り下げ・代替機能へ統合（例: volcanorepair の下位操作 rest は retry へ、計画:617）・P4 へ送った裁定に結ぶ表を作る。§11.5 の互換必須の『入出力例・設定移行・エラー・副作用を契約化する』（spec:2403）のうち設定移行は C18（P3-CLI-REPL-001 の §11.5 の設定移行）に結ぶ。volcanorepair（spec:2347・:2351）は P3-FG-D-VOLCANOREPAIR の裁定のとおり。backup は 2026-10-31 の作者裁定で廃止可（計画:617）。ブラウザ側の互換必須行（津波 chip 再放送・browser dim・reduced-motion）は P4（計画:232）。合格は結び先の無い行 0。作者の実端末の目視が残る行（C18 の AC28 (4)）は Q-FG-C18-VISUAL",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2614 «14a838a9ba869959»",
-          "docs/specs/reconstruction-p0-contracts.md:2347 «59362f92de1fecfe»",
-          "docs/specs/reconstruction-p0-contracts.md:2351 «0c213c9c36031317»",
-          "reconstruction/contracts/p3-order-plan.md:617 «ed5ceb754aae3164»",
-          "reconstruction/contracts/p3-order-plan.md:232 «422781f57763a10f»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p3-cli-repl.json",
-          "reconstruction/contracts/p3-terminal-output.json",
-          "docs/specs/reconstruction-p0-contracts.md:2403 «62d8feda0404521e»"
+          "reconstruction/contracts/p3-terminal-output.json"
         ]
       },
       {
         "id": "P3-FG-AC05",
         "requirement": "全単位の E20 と終了の再確認（spec:2072・:889）: (1)【発注 1、owner の停止の場面だけ発注 3】12 unit を全部 dirty にした状態で、E20 の 5 場面（通常終了、保存不能、owner の停止、batch 残存、終了中の遅い ack）を最終の形の結線で起こし、§5.9 の段の順・各 unit の最終世代の確認・終了 code が一致し、保存を確かめていない code 0 が 0。P2 の終了試験（P2-A3-T06）と C3b（P3-C3B-AC03、U-E・U-W・U-F の単位）と同じ条件を全 unit に広げる（spec:889 の『同じ条件で確認』）。owner は 4 本（P3-SEISMIC-PLACE-001）。owner の停止の場面は P3-OWNER-STOP-NOTICE-001 の配送の後に行う（urgent の owner を止めてから終え、段の順と code が P3-C3B-AC03 のままで、帯と通知は同契約の試験が見る。作り直しは P5 へ送ったので、作り直し中の停止は場面に入れない） (2)【発注 3】段ごとの開始上限（全体 30 秒、収束 10 秒、batch・通知 5 秒、最終保存 10 秒、終了処理 5 秒。前段の超過を後段へ足さない）に収まることを、最終の形で 12 unit が最大に近い器の状態から測る。起点の state は段 4 の P3-DISASTER-PI-MEASURE-001 の『山の写し』を使う。最終保存の段の所要を unit ごとと合計で記録する。Pi の値は AC08 の (3)",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2072 «7ff1730a323b9563»",
-          "docs/specs/reconstruction-p0-contracts.md:889 «b5001a1d03d84568»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-execution-lifecycle.json",
           "reconstruction/contracts/p2-checkpoint-shutdown.json",
           "reconstruction/test/integration/shutdown.test.ts"
@@ -863,35 +846,29 @@
         "id": "P3-FG-AC06",
         "requirement": "通知の故障隔離（spec:2614 の P3 分。E21・spec:962。発注 2）: 通知の channel（desktop・sound）ごとに、制御した adapter で成功・reject・timeout・abort 無視・遅い成功を起こし、通知を出す全 unit の intent（U-E・U-T・U-Q・U-N・U-V・U-W・U-L・U-B ほか、C20 の気象分を含む）で、(1) 停止を確かめられない adapter の隔離・無効化と、同じ実処理への重ね呼び 0 (2) 隔離中の intent は試行せず、期限で欠落を記録し、成功に数えない (3) 固定優先順（EEW→通常運用の津波緊急→その他）と満杯の採否 (4) ある channel の故障が他の channel と受理・保存を止めない、を確かめる。通知を出す unit は 11（U-E・U-T・U-Q・U-N・U-V・U-L・U-R・U-B・U-M・U-Y と、P3-WEATHER-NOTICE-001〔C20〕の U-W。U-F は通知を作らない）。担い手（同じ分岐を重ねて試さない、AGENTS.md の最小テスト）: 故障の種類ごとの振る舞いは unit を問わない（A7 は intent の priorityGroup で選び、unit を見ない）ので、既存の試験が持つ。遅い成功と abort 無視（停止未確認の隔離・重ね呼び 0・隔離中の後続は pending のまま）は P2-A7-T02（adapter.test.ts の T02 regression、notification-delivery.test.ts の T02 regression #3）と P2-A3-T11（notification-wiring.test.ts の『a resolved but unconfirmed stop remains an isolated shutdown attempt』）、reject は P3-NFR-T02 と P3-NL-T04 (e)、timeout は P2-A7-T02 の #1 と P3-NL-T04 (e)、隔離からの戻り（遅い close）は P3-NFR-T01・T05。(3) は、A7 が intent の priorityGroup だけで群を決める（notification-delivery.ts の group）ので、composition root の上の順は P2-A7-T01（EEW→その他）と P3-C5-T07（EEW→通常運用の津波緊急→その他）が、満杯の採否は unit ごとの pending 128 件の試験（P2-A4-T11〔U-E〕・P3-C7-T07〔U-Q〕・P3-C5-T06〔U-T〕・P3-C8-T04〔U-N〕・P3-C9-T05〔U-V〕・P3-C10-T04〔U-L〕・P3-C11-T04〔U-R〕・P3-C12-T05〔U-B〕・P3-C13-T06〔U-M〕・P3-C14-T06〔U-Y〕・P3-WN-T05〔U-W〕）と publisher の期限の表（P2-A7-T03・P3-C5-T10）が持つ。このうち P3-C13-T06 と P3-C14-T06 は欠落の数と残りの件数だけを比べ、どの intent を外したかを比べていないので、発注 2 で退去と残存の intent の期待を足す（試験は増やさない）。T04 が新しく確かめるのは、本物の 12 unit の表が作った intent で、channel をまたいで、受理と保存まで: 1 つの channel の adapter が abort を無視して隔離された後、(1) その channel の試行は 1 回だけ (2) その channel の後の intent は試行されず、期限で expired になって owner へ lossReason notificationExpired の終端の更新が送られ、その直後の owner の欠落の記録（losses）に載り、delivered に数えない (3) 各 unit の intent の群が U-E は normalEew、U-T は normalTsunamiEmergency（津波警報の報で。注意報は other、P3-NL-T05）、ほかは other (4) もう一方の channel では、owner が作った intent の全件に delivered の終端の更新が送られて owner に採られ（adapter の戻り値だけを配送成功の証拠にしない）、隔離の後に受けた全部の報が採られ、最後に全 12 unit の owner と publisher の写しの世代が一致して保存済みになる。desktop と sound のそれぞれを壊す。2026-11-13 の作者裁定（判断カードの §9、稀の群は承認せず直す）のうち、A6（通知の channel の隔離）と A10（失敗しても『使える』）を直す P3-NOTIFY-FAIL-RECOVER-001 は配送済み（実装 b55e31c9、原文の改訂 c91ea7bf）で、その後の形で検収する。T04 の偽の abort は 4 番目の引数（onLateStop）を呼ばない（閉じない player）。A16（永続の診断を捨てる）は P3-DIAG-SINK-RETRY-001 で配送済み（87c97a45）。C11（EEW の thread が落ちる）は、P3 では P3-OWNER-STOP-NOTICE-001（配送済み 5463f455）が止まったことを知らせ（AC05 で見る）、作り直しは P5 へ送った（作者 2026-11-13 19 時台。P3-OWNER-REBUILD-001 は保留）。owner の停止の知らせ（soundNotice・desktopNotice）と回線の切断の知らせ（desktopNotice）は A7 の channel を通らないので、本 AC の外。export と personal の consumer（§12.7）は P3 の外（計画:684）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2614 «14a838a9ba869959»",
-          "docs/specs/reconstruction-p0-contracts.md:2073 «060f0c204a8219fe»",
-          "docs/specs/reconstruction-p0-contracts.md:962 «aa57e0ea5ddebeb1»",
-          "reconstruction/contracts/p3-order-plan.md:684 «2ddc508d874e98da»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p2-notification-delivery.json",
           "reconstruction/contracts/p3-notice-ledger.json",
           "reconstruction/contracts/p3-notify-fail-recover.json",
-          "reconstruction/src/notification-delivery/notification-delivery.ts:20 «ffbac14987a87590»"
+          "reconstruction/src/notification-delivery/notification-delivery.ts"
         ]
       },
       {
         "id": "P3-FG-AC07",
         "requirement": "津波緊急の実 backend（IR03、計画:252。P3-C5-AC08 の T2。P3-FG-D-IR03-BACKEND=A、作者裁定 2026-11-13 昼）: 統合担当が P3-C5-E21-LOAD-T-v1 の T2 を実 backend で走らせ、macOS（Mac mini、発注 2）と Linux（Pi、発注 3。AC08 の窓の中で行う）を別に記録する。見るのは、各初回待ち≤暫定 1 秒、固定群（EEW→通常運用の津波緊急→その他）と同群の順、緊急の到着で下位の試行を abort し遅い成功で書き換えない、隔離・期限切れを成功に数えない。実際に音と desktop の通知が出るので、作者の在席の時刻に行う",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:252 «701212ffe2b12579»",
-          "reconstruction/contracts/p3-tsunami-unit.json:901 «225db1bd29ba1a7e»",
-          "docs/specs/reconstruction-p0-contracts.md:2073 «060f0c204a8219fe»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-tsunami-unit.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-FG-AC08",
         "requirement": "Pi の短い確認（D-P3-7、計画:87・:239。発注 3、P3-FG-D-PI-WINDOW=A、作者裁定 2026-11-13 昼）: P3-PH-AC08 の窓の手順で最終の形の新築を Pi で動かし、(1) 最も重い急ぐ unit の処理中（U-Q の最大の地震の報と、件数の上限の前後の退去）に投入した EEW の待ち (2) 12 unit を同時に dirty にした保存（書込み権の待ち・着手・encode・write・ack の分解、unit ごとの所要） (3) 通常終了（AC05 の段の所要） (4) は取らない（作り直しを P5 へ送ったため。作り直しの時間と、作り直しの間に投入した EEW の遅れは、P5 の作り直しの契約で取る）。見るのは計画 §4.5 の 5 つ（EEW が大型処理に追従して止まる、publisher が owner の完了を待つ、書込み権が戻らず他の単位が保存できない、RSS が上限を明らかに超える、queue が一方向に増える）。結果は『この予備条件では再現せず』か異常の分類で書き、Pass と呼ばない（計画:187）。同じ窓で AC07 の Pi の実走と、残り 3 点（T2→採用と射影・採用と射影→公開の分解の集計、P3-PH-AC08 の (3)(4)、Q-PH-MEASURE の requiredEvidence）を閉じ、:239 を閉じる結論の文（P3-E01-REACCEPT-001 の AC09 の 5 つそれぞれに、起きた／再現せず）を書く。Pi の PSI は作者が窓の前に psi=1 を入れれば取る",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:204 «6dbae61d532de8c8»",
-          "reconstruction/contracts/p3-order-plan.md:239 «a2dcbf55a796dfee»",
-          "reconstruction/contracts/p3-order-plan.md:187 «30557e27fbc10ebf»",
-          "reconstruction/contracts/p3-order-plan.md:188 «1ba26093ab88cc11»",
-          "reconstruction/contracts/p3-pi-harness.json:367 «e68fe2db7c42199f»",
-          "reconstruction/contracts/p3-pi-harness.json:515 «b1af47dd573bbd00»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-pi-harness.json",
           "reconstruction/contracts/p3-e01-reaccept.json"
         ]
       },
@@ -899,64 +876,47 @@
         "id": "P3-FG-AC09",
         "requirement": "災害の日（計画:492〜:496、作者裁定 判断 2。発注 3、P3-FG-D-STAGE4=A、作者裁定 2026-11-13 昼）: P3-DISASTER-CAPACITY-001 の道具（formal）で、最終の形の新築に W1 の 3 日・道具を直した W2・N1・N2・N3・R2 を流し、各筋書きの結果の pass の 3 欄（inputRejections 0〔入力単位の拒否〕・capacityLosses 0〔容量の欠け、U-Q の退去を含む〕・expectationsFailed 0〔手書きの期待例が全部合う〕）が全部 0 であることを読む。P3-DC-PASS の 4 つ目（U-E・U-T・U-Q の要約 0）は P4 へ持ち越した（2026-11-14 作者裁定 α、P3-DISASTER-PI-MEASURE-001 の P3-DPM-D-REMEASURE、計画の末尾の節「段 4 の上限の次の形」）。道具の合否の式（要約があれば Fail）は変えないので、結果の status は判定に使わず、要約の区間（pass.failingSummaries と summaries）は記録して P4 へ渡す。blocked は合格に数えない（:493）。R1 は Q-FG-R1（:494）。結果に流した電文の digest・測った commit・契約の版を残す（:495）。de25f61a の測り直し（Q-QC-MEASURE、N1〜N3 は要約と件数 512 で Fail）は記録で、合否に使わない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:492 «b28126ed179342cc»",
-          "reconstruction/contracts/p3-order-plan.md:493 «7626c9148c1d4f83»",
-          "reconstruction/contracts/p3-order-plan.md:494 «16bcd54a5442cc98»",
-          "reconstruction/contracts/p3-disaster-capacity.json:79 «046b5cfd49473e42»",
-          "reconstruction/contracts/p3-unit-q-capacity.json:681 «ee02e5bfefed3b85»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-disaster-capacity.json:77 «046b5cfd49473e42»",
+          "reconstruction/contracts/p3-unit-q-capacity.json"
         ]
       },
       {
         "id": "P3-FG-AC10",
         "requirement": "ペルソナ歩き（2026-10-28 の作者提案と裁定、計画:587〜:596 をそのまま。発注 3。AC09 の run には要約の区間があり〔P4 へ持ち越し、AC09〕、場面の snapshot に要約の画面が入りうる）: (1) 場面は手で書かない。AC09 の最終の形の run（W1・R2・N1〜N3）と試行 2 の場面（配信切断・再接続など）を最終の形の新築に流した記録から、決めた時刻ごとの通知の題名と本文・音の段・snapshot を機械で抜いて場面にする（試行 2 は振る舞い表の決まりから手で書いたので、処理の欠け〔来ない報・残る古い報・順の入れ替わり〕が演じ手の前に出なかった）【P4-PERSONA-WALK-TOOLS-001 の注記: AC09 の筋書きの場面の run は人物の契約で絞り、接続の層を足すので、AC09 の結果との照合は本体の hash でなく、絞る前の digest の一致と AC09 の gitHead からの src・test/disaster の無差分で行う（P4-PWT-D-T09-MATCH の作者の裁定）】 (2) 進め方は試行 2 と同じ: 進行役・演じ手・評価者を分け、裏の事実を渡さず、受け取り方を訊き、1 場面ずつ出す。P3 には画面が無いので、画面の欄は snapshot の中身を文字にしたもの（P3-FG-D-PERSONA-TERMINAL） (3) 演じ手は Claude・Codex・ChatGPT Pro の 3 系統。Pro への送信は作者が行う（P3-FG-D-PERSONA-PRO） (4) 評価者は演じ手の受け取りと内部の事実（その時刻に有効な警報など）を突き合わせ、ずれを『処理の欠け（P3 で直す）』『文言・配置（P4 へ送る）』『作者の受け入れ』に分ける (5) 合否（作者裁定 A）: ずれの 1 件ずつに行き先（直した・P4 へ送った・作者が受け入れた）が付くまで C22 を閉じない。演じ手の答えは仮説なので、答えそのものは合否の基準にしない（報告だけの B は選ばなかった） (6) 本物の画面での歩き直しは P5 の並走検収で行う",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:591 «6a31217e69c36fa7»",
-          "reconstruction/contracts/p3-order-plan.md:593 «a300e9982a2f1e90»",
-          "reconstruction/contracts/p3-order-plan.md:595 «73e1c27d1b11ba8b»",
-          "reconstruction/contracts/p3-order-plan.md:596 «af72fd02156f0d52»"
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-FG-AC11",
         "requirement": "§6 の移管の行（計画 :239〜:256 の 18 行。統合担当、発注 1、P3-FG-D-ROWS=A）: 各行を 1 つの区分に置く。計画:47 の 3 区分（再検収済み・作者裁定で P4/P5 へ再移管・作者裁定で取り下げ）に、C22 で検収する行を足す。起草案の判定は Q-FG-ROWS: 再検収済み・検収済み・解消 13（:240・:241・:242・:244〜:248・:251・:253〜:256）、再移管 1（:243 は P5、2026-11-13）、取り下げ 1（:249、2026-11-13）、C22 で検収 3（:239 は AC08、:250 は AC01・AC03、:252 は AC07）。記録の直し: p3-dmdata-connect.json の P2-A10-R63 の status を inProgress から closed へ（3fff76f5、reconstruction/test/host/evidence/dmdata-live-20261005.json の AC09）、作業ノートの台帳 49 の状態欄を解消へ。合格は区分の無い行 0 と、C22 で検収する 3 行がそれぞれの AC で閉じたこと",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:47 «b8fc6b10139ce7f9»",
-          "reconstruction/contracts/p3-order-plan.md:239 «a2dcbf55a796dfee»",
-          "reconstruction/contracts/p3-order-plan.md:243 «52f9ad444d4fba70»",
-          "reconstruction/contracts/p3-order-plan.md:249 «211df740817ad63a»",
-          "reconstruction/contracts/p3-order-plan.md:250 «e7b5f7170b0d07ba»",
-          "reconstruction/contracts/p3-order-plan.md:252 «701212ffe2b12579»",
-          "reconstruction/contracts/p3-dmdata-connect.json:94 «5dcc27da07cc93cc»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-dmdata-connect.json"
         ]
       },
       {
         "id": "P3-FG-AC12",
         "requirement": "C15 の取り下げと C21 の外出しの読みの表（統合担当、発注 1、P3-FG-D-STALE=A）: 数え方は reconstruction/contracts の *.json・*.md・*.ts の行で、正規表現 (?<![A-Za-z0-9_-])C15(?![0-9])|P3-MIGRATION-001|移行契約|移行器 に当たるもの（p3-order-plan.md・p3-migration.json・本契約を除く）。239a35f5 で 33 file・96 行。これと、C21 で実 adapter を検収するとした記述を、行を書き換えずに次の区分で読む。(K0) 配送済みの C15 の発注 1（951e3655、捨ててよい旧い版の一覧を空にした）を指し、今も正しい行（p2-checkpoint-shutdown.json:441、p2-shared-runtime.types.ts:555、p3-version-material.json:484、p3-persist-premises.md:67・:73・:86、p3-notice-ledger.json:900、p3-unreadable-mark.json:267・:830・:1006、p3-unit-n-series.json:514）→ そのまま読む。P3-MIG-D-LIST-AFTER=A は生きる決まり（計画:668） (K1) 旧築の保存から unit の候補を作る・移行未確認を報告するのは C15（unit 契約の outOfScope と申し送り、p3-persist-premises.md の C15）→ 取り下げ。旧築の保存は移さず、切替は C16 の起動時の取り直し（P3-REC-D-START-WINDOW=B）。30 日より前に出て今も有効な分は計画:610 の数えへ (K2) Q-MIGRATION と『P3 移行契約の前に旧 checkpoint の変換を検収』（p2-checkpoint-shutdown.json:709〜721、p2-weather-current-unit.json の Q-MIGRATION、p2-order-plan.md:215・:243）→ 取り下げ。step と期待は消さない（計画:673） (K3) volcanorepair は C18 の発注 4 で結線（p3-cli-repl.json:46・:47・:904、p3-migration.json:474、p3-volcano-unit.json:971）→ P3-FG-D-VOLCANOREPAIR=A（作者裁定 2026-11-13 昼）で取り下げ。発注 4 は作らない（計画:671） (K4) C15 の保留ブランチ・再開するときの申し送り（p3-uw-canon.json、p3-weather-notice.json など）→ 再開は無い。ブランチの削除は作者の ! (K5) 『C15 まで新築は本番で動かない』の推測（p3-notice-ledger.json:116 など）→ 本番で動き始めるのは P5 の並走と P6 の切替と読む (K6) 実 adapter での検収は C21・C22（p3-replay-cli.json:249、p3-replay-watch.json:323）→ 通知は C22 の AC06・AC07、export は P3 の外（計画:684） (K7) 旧築との切替・rollback の重複窓の受け手を C15 とした行（p3-notice-ledger.json:420、spec §6.6・H48 の別例外）→ spec:2617 の P6（切替・rollback、表示・通知の handoff）の受け手と読む (K8) 宛先の無くなった申し送り（C15 の起草で見直す・C15 の発注 2 の条文を改める、p3-revision-order.json:207・:264、p3-windows-ci.json:244・:408）→ 見直しも改訂も要らない。p3-revision-order.json の lastKnown の比較は、不足を作るのが C15 の移行器だけ（同:264）なので、取り下げで不足が生まれず、比較を見直す宛先が無い。p3-windows-ci.json の 2 行は移行器の条文の改訂で、移行器が作られないので消えた。発注 1 で 96 行の全部を区分に振った一覧を成果物に出し、区分に入らない行は作者に見せる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:673 «ec858d7f784e5f2e»",
-          "reconstruction/contracts/p3-order-plan.md:610 «2ade53248e27eeb1»",
-          "reconstruction/contracts/p3-order-plan.md:672 «cf732baddb269bfa»",
-          "reconstruction/contracts/p3-order-plan.md:684 «2ddc508d874e98da»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:709 «ab7a0a43e4cf8f01»",
-          "reconstruction/contracts/p3-cli-repl.json:46 «92f58ca7871cfbc0»",
-          "reconstruction/contracts/p3-cli-repl.json:904 «c98e144aa0817207»",
-          "reconstruction/contracts/p3-migration.json:474 «e6f37bb893a562e6»",
-          "reconstruction/contracts/p3-volcano-unit.json:971 «33c510356b31f094»",
-          "reconstruction/contracts/p3-replay-cli.json:249 «b60c516682af9908»",
-          "reconstruction/contracts/p3-replay-watch.json:323 «b1b78f963bde4d3e»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json",
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-migration.json",
+          "reconstruction/contracts/p3-volcano-unit.json",
+          "reconstruction/contracts/p3-replay-cli.json",
+          "reconstruction/contracts/p3-replay-watch.json",
           "reconstruction/contracts/p3-persist-premises.md",
-          "docs/specs/reconstruction-p0-contracts.md:2617 «d9d318c06bb309d4»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-FG-AC13",
         "requirement": "閉じ方（計画:47・:492、D-P3-10）: P3 の最終完了は、AC01〜AC12 の全部と、D-P3-10 の C22 の節目の Codex 総合レビュー（新規スレッド・read-only・Astra ultra、発注 3 の後に 1 回）と、統合担当のウルトラコード（Workflow の多段レビュー）の両方の GO で判定する（作者裁定 2026-11-15 昼に Astra high から改めた。Astra が ultra を受けることは 2026-11-15 夜に小さい exec で確かめた）。部分受入は無い（計画:684）。段 4 の前に走らせた AC05 (2)・AC08・AC09・AC10 の結果は記録で、合否に使わない。見つかった欠陥は別の契約で直し、直した後に影響する AC を最終の形で取り直す。personal 有効の O09/O10・PERS-1〜5・export の故障隔離は P5 の前に決め直す（spec:2616）ので、本契約の合否に入れない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:47 «b8fc6b10139ce7f9»",
-          "reconstruction/contracts/p3-order-plan.md:492 «b28126ed179342cc»",
-          "reconstruction/contracts/p3-order-plan.md:207 «68a0ce6993c90b5e»",
-          "reconstruction/contracts/p3-order-plan.md:684 «2ddc508d874e98da»",
-          "docs/specs/reconstruction-p0-contracts.md:2616 «19873b2ab8eb17ba»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       }
     ],

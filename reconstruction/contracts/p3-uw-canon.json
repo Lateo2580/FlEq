@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "4fc85cc035a23b1d91f9eaa4542c5097491000bd",
-    "sha256": "32578ad505c6d0567e2c4859a1dac2ec6fc6ec54823531b469567152389b7a14",
+    "sha256": "33fd525a3cc154f7091ae0288703b8f857d7dcac3684ab7f8a9def71e1bd976d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-UWC-D-ROOM",
@@ -493,174 +491,121 @@
         "id": "P3-UWC-AC01",
         "requirement": "件数の上限（P3-UWC-D-ROOM=A・D-KEYSPACE=A・D-NONNORMAL=A）。(1) 新しいpartialのsubjectを受けるとき、normalは今あるnormalのpartialの数が384以上なら容量のunavailable（今のaddUnavailable、lastKnown=null、WARN capacityRejected 1行）にし、何も退去させない。training・testは今あるtraining・testのpartialの合算が64以上なら、training・testのうち最も古い（compareEntryの順）partialを1件退去して受ける（INFO weatherCurrentCapacityEvicted count 1）。normalの数はtraining・testの上限に数えず、training・testの数はnormalの上限に数えない (2) 既にcurrentのあるsubjectの更新は件数を見ない（今どおり） (3) codecのdecodeとencodeは、normalのpartialが385件以上かtraining・testのpartialが65件以上の保存をinvalidにする（今の128件の守りを置き換える） (4) 場面の照合: 2026-06-03の12:44:23の盛岡のVPWW58（129個目のnormalのsubject）、15:16の宇都宮のVPWW61（129個目より後の鍵で、今は断られる17 subjectの1つ、Q-UWC-W1-FAIL）、21:35:06の網走のVPWW61（145個目）が採用される。385個目のnormalのsubject（58官署の外の官署名）だけが容量のunavailableになる（仕様どおりの欠け: 落ちるのは新しく来た鍵の外の官署のsubjectで、今あるnormalのpartialは残す） (5) 行の制約: weather-current.tsは:664と:665の中身だけを書き換え、:666（他の契約が引く）とそれより前に行を足さない。件数の数え方は受信1回でpartialの配列を1回走る（O(partial件数)）",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-current/weather-current.ts:664 «53a5d70f70645b11»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:665 «c67bf04253a36da5»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:666 «107712d22a266c72»",
-          "docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»",
-          "docs/specs/reconstruction-p0-contracts.md:395 «751ec1969e0fa655»",
-          "reconstruction/contracts/p3-persist-premises.md:292 «9366440124d371ba»"
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-persist-premises.md"
         ]
       },
       {
         "id": "P3-UWC-AC02",
         "requirement": "取消で戻せる深さ（P3-UWC-D-DEPTH=A）。(1) partialの履歴の深さを官署×familyごとに2（operationの合算、今の8を置き換える）にする。全国は今の2のまま。押し出しの順（normal以外の最古、normalの候補ならnormalの最古、normalだけの履歴へのtraining・testは前の版を残さず受ける）は今どおり (2) 1回の取消で1段戻る（今どおり）。同じsubjectに続けて2回の取消で2つ前の版に戻り、3回目は履歴が無いのでhistoryUnavailableのunavailable（今の印） (3) codecのdecodeとencodeは、同じ官署×familyのpartialの履歴が3件以上の保存をinvalidにする（今の8件の守りを置き換える） (4) 行の制約: weather-current.tsの:679の中身だけを書き換える",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-current/weather-current.ts:679 «a13e713587b728b7»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:636 «ab25e7bdf167d89b»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:638 «de12de6dba76255e»",
-          "reconstruction/contracts/p3-persist-premises.md:413 «49d6892d8fe4fb2c»",
-          "reconstruction/contracts/p3-persist-premises.md:411 «390eb712902a3b9f»"
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/contracts/p3-persist-premises.md"
         ]
       },
       {
         "id": "P3-UWC-AC03",
         "requirement": "byteの縮退の順（P3-UWC-D-BYTE-ORDER=A、作者裁定、Q-UWC-AUTHOR-2）。器（GENERATION_BYTES、約16.87 MB）は変えない。normalの受理が器に入らないとき、今の順（training・testの履歴→training・testのpartial→training・testの全国、weather-current-unit.ts:420〜:447）で外し、それでも入らなければ、新しい報を断る前にnormalの履歴（取消のための前の版）を最も古いもの（compareSnapshotの順）から1つずつ外す（外した数はINFO weatherCurrentCapacityEvictedのcountに足す）。費用（品質r1の証拠不足、AGENTS.mdの受信経路の計算量）: 今のfitNormalByByte（:425）は1件外すごとに全体を計り直し、全履歴を走って整列する。normalの段はこれを繰り返さない: 器を越えた分を1回計り、normalの履歴の版の候補を1回だけcompareSnapshotで整列し、古い順に外したときのbyteの減りを足して、越えた分に届いたところで止める。減りは保存の計量（weather-current-unit.ts:66〜:76のarrayBytes・historyBytes）と同じ式で、外す途中の数で数える: (a) 版を外してentryに版が残るとき、その版のbyte＋reportsの区切りの差分（版の数nからn−1へでmax(n−1,0)−max(n−2,0)） (b) 版を外してentryが空になるとき、(a)の代わりにentryのbyte（historyBytes、空の外枠を含む）＋historiesの区切りの差分（entryの数HからH−1へでmax(H−1,0)−max(H−2,0)） (c) その版でその系列（subject・operation）の最後の参照が消えるとき（current・ほかの履歴の版・墓標・unavailableのどれにも残らない。domainのseriesExistsと同じ集合）、その系列の印（unconfirmed）が孤児として消えるので、印のbyte＋unconfirmedの区切りの差分も、その系列で1回だけ足す。系列の参照の有無は、current・墓標・unavailableの系列のSetと系列ごとの履歴の版の数を段の初めに1回作って数える。(c)を数えないと、印の分で足りていたのに次の版まで外し、その版のsubjectの取消を戻せなくする（品質r2のP2-1）。外した版の集合で履歴の配列を1回作り直し、印の孤児（dropOrphanMark）も1回で除き、最後に1回だけ計り直す。計量の回数（reservedGenerationBytesの呼び出し）: normalの段の中は、越えた分を計る1回（training・testの段の最後の計量の値を使ってよく、そのときは0回）と外した後の1回の2回以下。外した後の計量で越えた分が残ったとき（数え違い）だけ、整列し直さずに残りの候補で同じ足し方を続け、続けるたびに計量を1回足す。(a)〜(c)が保存の計量と同じ式なら続けは起きない。呼び元の計量（:458〜:460の初回、:477の採用前の確かめ）はこの数に入れない（範囲の外で、今どおり）。費用は候補の整列1回＋外した数＋計量2回で、受信1回で全件×全件にならない。この段の手順は:533より後の補助の関数に置き、:420〜:447からはその関数を呼ぶだけにして行の数を保つ。training・testの3段（件数の上限で有界）は今の手順のまま。normalの履歴を全部外しても入らないときだけ、今どおり容量のunavailable→lastKnownを落とす→最後の拒否（:469〜:500）にする。normalのcurrent（全国とpartial）は器のために外さない。件数で断った入力はbyteのために退去しない（今どおり、:475）。版を外されたsubjectへの取消は残った版まで戻り、戻す版が無ければhistoryUnavailableのunavailable（P3-UWC-AC02(2)の印）になる。行の制約: :420〜:447の範囲で行の数を変えずに書き換える（:471以降は他の契約が引く）",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:420 «21fd5b83a374c887»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:443 «95d546a43295b339»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:444 «547d7bd3466e8836»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:475 «59ed3d62d2eb225e»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:45 «646c8b5ca91f8c03»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:425 «0cca053dad7325f0»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:66 «f868173bcdcd062f»"
+          "reconstruction/src/units/weather-current/weather-current-unit.ts"
         ]
       },
       {
         "id": "P3-UWC-AC04",
         "requirement": "全国報とpartialの合わせ（P3-UWC-D-MERGE=A・D-GROUP=A）。新しいfile reconstruction/src/units/weather-current/weather-current-public.tsに置く。(1) operationごと、府県（区域のCodeの先頭2桁）ごとに、区域（WARNING_TYPESのtypeと区域のCode）×Kind/Codeの行を1つに決める。全国報（national[operation]）が載せる区域は、全国報の行を基にし、compareVersion（P3-VM-AC03）で全国報よりnewerなpartialの行だけがCodeごとに上書きする（解除の行も上書きする）。全国報とpartialの比べでsame・undecidableなら全国報の行が残る。全国報が載せない区域はpartialの行だけで、その府県のpartialをcompareSnapshotの順（報時刻→operation→subject→inputId、weather-current-unit.ts:399〜:406、stateだけで決まる全順序）に見て、Codeごとに、勝っている行の報よりcompareVersionでnewerな報の行だけが置き換える（same・undecidableは前の勝者を残す。順がstateだけで決まるので復元の後も同じ勝者、Q-UWC-MERGE-TIEの(1)）。Codeの無い行は上書きしない。全国報よりnewerなpartialが語った区域（『なし』・解除だけの区域も）では、そのpartialの報の種類のCode（P3-UW-STALE-DOWNGRADE-001 の P3-USD-AC03 (2) の表）の全国報の行を外してから合わせる（作者裁定 2026-11-14、台帳 125）。全国報が無ければ全区域を後者の規則で決める (2) 復元して未確認の報（restoredAtの付いたcurrent）も合わせに入れ、勝った行に復元の印を付ける。公開形のareas・codesは復元の印の行を数えない（今の要約が復元のcurrentを数えないのと同じ、view-projector.ts:206〜:211） (3) 合わせはstateに保存しない（派生の値）。VPNO50のtombstoneは今どおり採用のときにcurrentへ当ててあるので、合わせでは当て直さない (4) 落ちるもの（仕様どおり）: partialが語った区域でも、表に無いCode（洪水・土砂・予約）の全国報の古い行は次の全国報まで残る（表のCodeは P3-UW-STALE-DOWNGRADE-001 で外す）。全国報より古いpartialの行は、全国報が載せる区域では出ない。(5) 勝つ行が0の府県は府県の行を作らない（公開形も詳細の索引の項も無く、前にあった府県の行はafter=nullのdisplayChangesで消える）。勝つ行が1つ以上なら、activeの区域が0でも府県の行を作る（Q-UWC-MERGE-TIEの(2)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3065 «ed278133911ef54d»",
-          "docs/specs/reconstruction-p0-contracts.md:513 «531a21c33012c7db»",
-          "docs/specs/reconstruction-p0-contracts.md:514 «aab61a031e12dc9e»",
-          "src/engine/messages/vpws50-state.ts:610 «631aff46cd258df0»",
-          "src/engine/messages/vpws50-state.ts:1189 «5a7a87c70700684c»",
-          "src/engine/messages/vpws50-state.ts:964 «b1234bdcfffcf2ae»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:399 «3b0a570498d2fade»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/vpws50-state.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts"
         ]
       },
       {
         "id": "P3-UWC-AC05",
         "requirement": "常に配る形（P3-UWC-D-PUBLIC=A・D-GROUP=A）。(1) WeatherCurrentUnitViewはnationalとpartialsの代わりにareas: readonly WeatherCurrentPublicArea[]（p3-uw-canon.types.ts）を持ち、snapshotの現象の本文を載せない。subjectsは府県のSubjectOutcome（transitionはcellCount＝restoredCellCountならrestoredUnconfirmed、ほかはactive、factsは{ prefecture }）とunavailableのSubjectOutcome（今のunavailableSubject）だけで、報のsubjectの現象をfactsに載せない。semanticRevisionとfreshnessSuspectCountは今どおり (2) U-WのRuntimeDisplaySubjectは、府県の行（subjectは`${operation}/area/${prefecture}`、currentは公開形、areaKindsはその公開形と1対1の区域ごとの種別〔P4-UW-AREA-KIND-001〕、unavailable・freshnessは空、currentActiveはfalse）と、報のsubjectの監視の行（currentはnull、areaKindsはnull、unavailableはreadonly WeatherCurrentPublicUnavailable[]〔lastKnownの本文の代わりにlastKnownRows〕、freshnessは今どおり、currentActiveはその報のsubjectのcurrent〔合わせの前、復元して未確認のものを除く〕にCodeが00でなく解除・なしでない行があるか〔今のweatherTallyのactiveと同じ述語〕）に分ける。監視の行は、ほかにcurrentScope（その報のsubjectのcurrent〔復元して未確認のものを含む〕のphenomenaの鍵＝区域のtokenの列）を持つ。府県の行のcurrentScopeは空。確認のscope（shared-runtime.tsのaddedScopes、:376〜:380）は、U-Wでは監視の行のcurrentScope・unavailableのaffectedScope・freshnessSuspectの記録のtargetから今どおり作り、府県の行からは作らない（今は表示の行のcurrent.phenomenaの鍵を読むので、府県の行〔phenomenaが無い〕と監視の行〔currentがnull〕に変えると型検査が落ちる）。鍵が合うことの場面: 京都のVPWW57を採用するstepで、受理の証拠（weather-current-unit.ts:705）はsubjectが報のsubject（normal/VPWW57/京都地方気象台）でtokenがその報のaffectedScope。監視の行normal/VPWW57/京都地方気象台のcurrentScopeから作るscopeは(U-W, normal, area, 同じ報のsubject, token)で、今と同じ鍵になる。監視の行は、その報のsubjectにcurrent・unavailable・freshnessのどれかがあるときに作る。displayChangesはこの2種の行で出し、rowChangesの比べは監視の行のcurrentActiveとcurrentScopeの変化も変化に数える (3) 公開形の欄はp3-uw-canon.types.tsの型のとおり。idはJSON.stringify([\"U-W\", operation, subject])のsha256の小文字hex64、revisionはその公開形のobjectを作ったstepのU-Wの内容版（P3-UFP前例のQ-UFP-REVISIONと同じ持ち方）。勝った行の列（詳細のareasの行の並び）と公開形の欄の両方が同じ府県は前のobjectを使い回し、displayChangesに出さず版も進めない。どちらかが変われば（詳細の本文だけの変化を含む）新しいobjectと版にする（Q-UWC-MERGE-TIEの(3)） (4) projectorのweatherTallyは府県の行からactive（areasが空でなければ1）・severities（codesのCodeをWEATHER_SEVERITYで引く）・unknownCode.unknown（表に無いCodeの区域の数）・areas（[層, Code]）・更新時刻（activeのときsourceで）を、監視の行からunavailableとfreshnessを今どおり数える。U-Wの要約の件数はactiveな府県の数になる（D-GROUPの裁定）。viewの大きさの計量（fixedBytesと行のbyteの和）がviewのUTF-8 JSONの長さと一致する（P2-A8の今の不変条件） (5) notice（Q-UWC-NOTICE）: weatherState（view-projector.ts:712〜:716）は、U-Wの監視の行（currentがnull）ではcurrentActiveをactiveとして読む。これで、直前にactiveだった報のsubjectにunavailableが新しく生じたstepで、U-Wのnotice（『気象警報の現況を確認できません』、targetIdは報のsubject、P2-A8-NOTICE、p2-snapshot-sse.json:84）が今どおり出る。noticeの判定（:841〜:856）・文言・TTLは変えない。snapshot-sse/corpus.test.ts:124〜:127の期待値は変えない（変化を組み立てる補助を新しい行の形に合わせるのはよい） (6) 行の制約: view-projector.tsはweatherTally（:201〜:249）を行の数を保って書き換え、fixedBytesのU-Wの3行（:456〜:458）とweatherState（:712〜:716）の中身を書き換えるだけ（:717・:843は他の契約が引く）。p2-shared-runtime.types.tsは:11〜:12のimportと:213〜:214のU-Wの行の中身だけ（:215は他の契約が引く）",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:625 «e586e1fa60d6ac42»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:628 «aff4d909ee7f80ba»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:629 «0360a5821d71b031»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:598 «cb140dc29a0602f0»",
-          "reconstruction/src/view-projector/view-projector.ts:201 «d331ee288fd93da6»",
-          "reconstruction/src/view-projector/view-projector.ts:209 «ddcb08e47ce363e3»",
-          "reconstruction/src/view-projector/view-projector.ts:456 «7611ce7db3f83f28»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:213 «089e1a823edf4eea»",
-          "reconstruction/src/view-projector/view-projector.ts:712 «0097da8b8b28a28e»",
-          "reconstruction/src/view-projector/view-projector.ts:852 «20ece50f084b8a80»",
-          "reconstruction/contracts/p2-snapshot-sse.json:84 «2364292c7a2bcba1»",
-          "reconstruction/src/display/chrome-eew/client.ts:152 «2e2c81dba608ae14»",
-          "reconstruction/test/snapshot-sse/corpus.test.ts:125 «987ede3cc62f5833»",
-          "reconstruction/src/runtime/shared-runtime.ts:376 «48cea98eabaa8181»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:799 «fe4a670749475aa2»"
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "reconstruction/src/display/chrome-eew/client.ts",
+          "reconstruction/test/snapshot-sse/corpus.test.ts",
+          "reconstruction/src/runtime/shared-runtime.ts"
         ]
       },
       {
         "id": "P3-UWC-AC06",
         "requirement": "詳細の口のownerの側（P3-UWC-D-PUBLIC=A）。weather-current-public.tsに、stateと要求から1ページを作る関数を置く。(1) part index: 府県の公開形（part areas、keyは府県の2桁）と、lastKnownを持つunavailable（part lastKnown、keyは報のsubjectのUTF-8で256 byte以下の先頭、keyTruncated）を(operation, part, key)の順で1ページ32件。revisionはU-Wのunitの内容版で、違えばversionChangedと今の版 (2) part areas: idの府県の勝った行を(Warningのtypeの順〔WARNING_TYPES〕, 区域Code, Kind/Code)で並べ、1ページ256行（page pは[256p, 256p+256)）。part lastKnown: idのunavailableのlastKnownの行を同じ順で並べる。詳細の行で長くなりうる欄はKind/Name（WeatherCurrentDetailRowのname）で、区域名は行に入らない。revisionはその府県の公開形かunavailableの版で、違えばversionChangedと今の版、idが無ければversionChangedとnull (3) 1応答は65,536 byte以下。数えるのはHTTPの本文（http-sse.ts:84のJSON.stringify({ streamId, ...answer })）の全部で、wrapper（id 64、revision・page・pageCount・rowCountは実の値、streamIdの欄は最大の78 byte〔streamIdは64文字以下、:45〕）＋置いた行＋省略した行の{ index, reason: pageBudget }を加算する。行は並びの順に見て、『その行を置き、そのページの残りの行を全部省略にしたときの総byte』が65,536以下なら置き、越えるなら省略にする（残りの省略の分はindexの桁から数え、ページの行の数に比例する1回の走査）。U-Fの固定の予約4,096 byte（P3-UFP-RES-03）は使わない: 256行のページでは省略の一覧だけで最大9,107 byte（index 0〜255）になり、品質r0の場面（先頭の行の配列61,440 byteと省略255件）では本文が70,782 byteになって上限を越える（r1のscriptで数えた。wrapperは273 byte）。pageCount＝max(1, ceil(行の数/256))で、pageがpageCount以上・負・整数でないものはinvalidRequest。途中で切ったJSONを返さない (4) ownerはstateも期限も動かさない（U-Fの詳細と同じ）。1ページを作る費用はその府県かunavailableの行の数に比例し、state全体を直列化しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1272 «41f5a81e741937a4»",
-          "docs/specs/reconstruction-p0-contracts.md:1274 «68581c201d0982b4»",
-          "docs/specs/reconstruction-p0-contracts.md:1276 «d10bb784033b3676»",
-          "reconstruction/src/runtime/owner-runtime.ts:737 «2be07572298cb171»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.types.ts:150 «03712bea0e1b6839»",
-          "reconstruction/src/http-sse/http-sse.ts:84 «b34c52a947c2f525»",
-          "reconstruction/src/http-sse/http-sse.ts:45 «5bc064858728933d»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p2-weather-timeseries-unit.types.ts",
+          "reconstruction/src/http-sse/http-sse.ts"
         ]
       },
       {
         "id": "P3-UWC-AC07",
         "requirement": "詳細の口のpublisherとHTTPの側（P3-UWC-D-DETAIL-PATH=A）。(1) RuntimeCompositionRoot.requestDetailはU-FとU-Wの要求を受ける（WeatherCurrentDetailRequestはunit: \"U-W\"で判別）。受け付けの8件・期限2秒・ownerへの1件はU-FとU-Wの合計（P3-UFP-RES-04・RES-06・RES-07を両方に当てる）。送り先は要求のunitの持ち主のplace（executionPlaces）で、送るのはpumpの後、そのplaceに入力の返信待ちも期限の返信待ちも無いとき。受付の時にそのplaceが止まっていればunavailable（requestDetail〔:1844〕は要求のunitの行き先のplaceだけを見る） (2) 停止はplaceごと（Q-UWC-DETAIL-STOP）: ownerFailed（composition-root.ts:687）は止まったplaceが何であってもfailDetails(place)を呼び、送り済みの1件（detailInFlight）がそのplace行きならunavailableで終わらせて空け、未送出の待ちのうちそのplace行きの要求だけをunavailableで終わらせ、ほかのplace行きの要求は待ちに残して次を送る（sendDetail）。sendDetail（:1897〜:1906）は先頭の要求の行き先のplaceが止まっていればその要求をunavailableで終わらせて次へ進み、ほかのplaceの停止では待ちを終わらせない。shutdownの要求（:1681）は今どおり全部をunavailableにする。DetailEntry（:2381〜:2382）は行き先のplaceと、U-FかU-Wの要求・応答の和を持ち、settleDetail（:1871）・detailDone（:1881）は和の応答を扱う。止まったownerの遅い返信は今どおり:631で捨てる。受付の枠は今どおりHTTPのdone（応答の完了か切断）で戻る (3) OwnerRequestのdetailとOwnerReplyのdetailDoneはU-WのrequestとresponseもU-Fと同じ欄で運ぶ（p3-execution-split.types.tsの:73と:142の中身。owner-host.ts:163は変えず、owner-runtime.tsのdetailOwnerがunitで振り分ける） (4) HTTP: GET /api/display/domains/U-W/detail?streamId=…&part=index&revision=…&page=… と &part=areas|lastKnown&id=…&revision=…&page=…。状態codeと本文・cache-control・1,024 byteの要求の上限・誤りの本文256 byteはU-Fと同じ（P3-UFP-AC08・RES-05・RES-09） (5) U-Fの詳細の振る舞い（reconstruction/test/uf-public/の試験）は変えない。例外はuf-detail-http.test.ts:94のU-Wの経路の404の期待だけで、経路ができるので400（invalidRequest）か別の無い経路の404にする（Q-UWC-EXISTING-TESTS） (6) 行の制約: host.tsは変えない（C18の発注2〔33a6f9cc〕とP3-DMDATA-CONNECT-002〔4014bf04〕が変えたfile。host.ts:98は詳細の口の型を推論するので変えずに済む）。http-sse.tsは:258以前に行を足さない（他の契約が:142〜:258の7行を引く。U-Wの型のimportは:19の既存のimportの行に足す。:30〜:86の詳細の型・読み取り・:82の応答の型は中身だけ、U-Wの経路の読み取りは:258より後のfileの末尾に足し、:208の1行で振り分ける）。composition-root.tsは行の数を変えない（:30・:687・:1835〜:1906・:2379〜:2382の中身だけ）",
         "evidenceRefs": [
-          "reconstruction/src/runtime/composition-root.ts:1840 «1a9c6ba4309647d8»",
-          "reconstruction/src/runtime/composition-root.ts:1905 «715200ba0dadd1f3»",
-          "reconstruction/src/http-sse/http-sse.ts:30 «d180596e60ff917d»",
-          "reconstruction/src/http-sse/http-sse.ts:208 «1f6ce3e7f773e806»",
-          "reconstruction/src/runtime/owner-host.ts:163 «95b43a894c5d3f14»",
-          "reconstruction/contracts/p3-execution-split.types.ts:73 «fc39ad626b804d9f»",
-          "reconstruction/contracts/p3-execution-split.types.ts:142 «f6049126e3e1a635»",
-          "reconstruction/src/runtime/composition-root.ts:687 «9c15477e6338b73e»",
-          "reconstruction/src/runtime/composition-root.ts:1899 «2f979307af0502cb»",
-          "reconstruction/src/runtime/composition-root.ts:2439 «4da7e576a9ec5a9a»",
-          "reconstruction/src/runtime/composition-root.ts:630 «daa25c869eb0c90c»",
-          "reconstruction/src/http-sse/http-sse.ts:82 «620803ef9d0b8c7e»",
-          "reconstruction/test/uf-public/uf-detail-http.test.ts:94 «a232842ea4bc4709»"
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/contracts/p3-execution-split.types.ts",
+          "reconstruction/test/uf-public/uf-detail-http.test.ts"
         ]
       },
       {
         "id": "P3-UWC-AC08",
         "requirement": "保存の形（P3-UWC-D-SCHEMA=A）。(1) schemaVersionをp2-weather-current-unit-v7にする（weather-current-unit.ts:42、p2-weather-current-unit.types.tsの3か所、owner-runtime.ts:80の初期state）。保存の欄は今と同じ（national・partials・histories・ownership・tombstones・freshness・unavailable・intents・unconfirmed） (2) v6の保存はinvalidとして読まず、新築の保存は初期化する（旧い版の読み方は作らない。codecの旧い版の一覧は持たない、P3-MIG-AC01・AC02のまま） (3) 新しい形の保存→復元の往復: normal 384件・training・test 64件のpartialと深さ2の履歴を持つstateがencode→decodeで同じstateに戻り、復元の後の合わせ（AC04）と公開形が復元前と同じ（復元の印を除く） (4) 府県の公開形・版・合わせの結果・詳細のページは保存しない",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:42 «56b74e5ca440b4e4»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:639 «367ff6a6f849cb03»",
-          "reconstruction/contracts/p3-order-plan.md:421 «f766a901db2c16ea»"
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-UWC-AC09",
         "requirement": "受信経路の計算量（AGENTS.md）。(1) 受信1回で作り直す府県は、そのstepでcurrentが変わった全ての報のsubjectのbeforeとafter（weather-current-unit.ts:691を過ぎた後のcurrentsに集まるもの全部: touchedで集まる分〔:671〜:675〕と、touchedに来ないunavailableの置き換え〔domainのaddUnavailable、unitのcapacityUnavailable・lastKnownを落とした分、:680〜:691〕の両方。採用・件数の退去〔weather-current.ts:667〕・byteの退去〔weather-current-unit.ts:440・:443〕・取消の戻し〔weather-current.ts:646〕・全国報の置き換え〔:702〕・VPNO50の終了〔:528〕を含む）の区域が属する(operation, 府県)の和集合だけ。partialの受信1回では実配信で1府県（退去が起きたstepは退去された報の府県も）。和集合から漏れると、退去した報の行が実行中の公開形に残り、保存と復元の後の公開形と割れる（品質r0のP2: trainingが64件で最古のAが府県18のCode03を持つとき、府県26の新しい報でAが退去されても府県18を作り直さないとCode03が残る）。費用はその府県の全国報の行とpartialの行の数＋partialの件数（府県の判定は報のobjectごとのcache）に比例する (2) 全国報の受信（約10分に1通）とVPNO50の終了も(1)と同じく、currentが変わった報のbeforeとafterが載せる(operation, 府県)だけを作り直す（全国報に現れないpartialだけの府県は触らない、T09。字は「そのoperationの全府県」だったのを、実装とT09に合わせてP4-UW-AREA-KIND-001の配送で改めた。費用は全国報の行の数＋partialの行の数に比例。府県ごとにpartial全部を走り直さず、1回の走査で府県に振り分ける） (3) 受信1回でstateやview全体をJSON.stringifyしない。公開形のbyteはprojectorが行ごとに数える（今どおり） (4) 試験はT09（作り直す府県の範囲と退去の府県）とT15（tombstoneの走査量）で確かめる (5) tombstoneの当て直し（品質r0のP2、P3-UWC-D-TOMBSTONE）: maskSnapshotWithTombstones（weather-current.ts:547〜:566）は、今はtombstone 1件ごとにapplyEnding（:561）を呼び、その中で全履歴の版（:540）・intents（:539）・ownership（:541）を回り、区域ごとにCodeの集合を配列で走る（:519）ので、受信1回がtombstoneの件数N×履歴の版の数Rになる。これを、当てるtombstone（同じoperationのVPNO50で、報時刻がその報以後のもの。今の:553〜:554と同じ）の区域のCodeを1回の走査で集め（完全一致のCodeのSetと、末尾0000のCodeの先頭2桁のSet）、その報のsnapshotの3xの行だけを1回で外す形に書き換える。結果は今と同じ（外す行の集合は当てる順に依らず、1件ずつ当てても全部を一度に当てても同じ。外す行が無ければ同じobjectを返す）。費用は『tombstoneの数＋当てる範囲のCodeの総数＋その報の行の数』で、履歴・intents・ownershipを読まない。VPNO50の終了報の採用（applyEnding、:511〜:545、品質r1のP2）も同じ形にする: 今は区域ごとに[...codes].some(...)でCodeの配列を作って走る（:519）ので、保持の区域の数R（全国・partial・履歴の区域、:531・:532・:540）×終了報のCodeの数C（読み取りに件数の上限が無い、:261）になる。完全一致のCodeのSetと末尾0000のCodeの先頭2桁のSetを1回作り、区域ごとにSetで照合する。費用は『C＋全国・partial・履歴の行の数』で、採用1回に1回。上限と数（区別する）: tombstoneの数の上界はD-TOMBSTONEの推測で最大348件（VPNO50の終了）と、取消・容量のtombstoneがsubjectに1件。Cの上界は無く、Setにしたので費用はCに線形。W1の3日でVPNO50のCode 00の報が出たのは1通（出現の数、Q-UWC-NOTES）で、処理の量の計測値ではない。処理の量はT15で、tombstoneの数・保持の区域の数に対する照合の回数として確かめる（時間の計測値はP3-UWC-AC11の実測で記録する）。行の制約: :511〜:566の中で行の数を保つ（後ろの:577・:579・:593・:615・:636・:637・:664・:666を他の契約が引く）",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:791 «a6d6a8443ed95ccf»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:563 «ed51524b294c9f09»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:747 «07e9315ecd3856bd»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:440 «f58a74a27608c041»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:565 «369b4250040f422e»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:529 «2ba90d4bffbc1274»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:552 «99301e30518d16ea»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:261 «b12210a04255f81e»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:520 «3f41c4108f80d38c»"
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-UWC-AC10",
         "requirement": "配送のcommitで統合担当が改める原文（実装担当は変えない）。(1) p3-disaster-capacity.json:57（W2の『×7 family（VPWW55・57〜61・VPNO50）』→6 family、『上界406』→348、区切りの『128・256・406』→『128・256・348』）・:87（行き先の『406鍵と取消の履歴』→本契約）・:406（U-Wの件数の上限『partial 128』→normal 384・training/test 64）・:508（T04の(a)『partial 128件』→384件） (2) reconstruction/test/disaster/synth.ts:718〜:723（W2_FAMILIESからVPNO50を外し、コメントの7 family・406を直す。行の数は変えない）、runner.ts:105（U-Wの件数の器を384と64の2つに）・:195（U-Wのbyteの器をweatherCurrentUnitCodec.maxEnvelopeBytesに。importは既存のimportの行に足して行を足さない）・:206（OPTIONSの文言） (3) p3-persist-premises.md:290（現状の行の後に本契約の値を書く）・:292（348〜406→348、上限384）・:295（見積もりの406の場合を外す） (4) p3-order-plan.md:421の『406鍵』→348鍵 (5) docs/specs/reconstruction-p0-contracts.md:572（partial128・partial履歴8→normal 384・training/test 64・partial履歴2）・:395（M06の『partial8』→2）・:514（『履歴8』→2）・:1782（O06の『partial履歴8』→2）・:2183（『partial8』→2）と、H38の行の行き先（:3065）を本契約に。詳細の口がU-Fだけを例外にしている行（:374・:380・:1238・:1247・:1264・:1336・:1337）を『U-F・U-W（P3-UF-PUBLIC-001・本契約）』に改める (6) p2-weather-current-unit.json:44・:84・:92・:194・:306・:307・:313・:314・:499・:551・:666・:695（partial128・履歴8の文言と上限の値。:44の『合算上限』と:307・:314の『combined』は、normalとtraining・testを分ける本契約の意味に書き直す。数の置き換えだけでは済まない）と、schemaVersionの記述（:381） (7) p3-uf-public.json:135（Q-UFP-UW-VIEWのremainingに本契約で閉じたことを書く）・:316（P3-UFP-RES-06の『deferredのownerだけ』→deferredとweatherCurrent、停止はplaceごと）・:457（P3-UFP-AC07(3)(6)の『deferredのownerへ送るdetail』→要求のunitの持ち主のplace）・:600（P3-UFP-T09の『ownerの停止でin-flightの1件と待ちの全部がunavailable』→止まったplace行きだけ） (8) p2-snapshot-sse.json:63（activeCountのU-Wは『activeな(operation, 府県)の数』、D-GROUP）・:357・:359（U-Wの件数の上限の値） (9) p3-execution-lifecycle.json:397（『detail〔deferredだけが使う〕』→deferredとweatherCurrentが使う）・:457（P3-C3B-AC01の『deferredのownerのdetail』→deferredとweatherCurrentのownerのdetail）・:476（停止したplace行きのdetailだけにunavailableを返す、Q-UWC-DETAIL-STOP） (10) p3-execution-split.json:543・:544（P3-C3A-RES-09の『detailはdeferredのownerだけ』→deferredとweatherCurrent）・:749（P3-C3A-AC15の同じ記述） (11) p2-shared-runtime.json:222（P2-A1-DISPLAY-CHANGES.portのU-Wの表示の行の形: 府県の行と監視の行〔currentActive・currentScope〕、P3-UWC-AC05(2)） (12) reconstruction/tools/corpus/sequences.jsonのO06の字: :17219の『partial履歴8』、:17292〜:17572の9行の『partial履歴8。9版目で上限一致、10版目で最古履歴を回収』、:17941の『partial128以下/各履歴8』を本契約の値（partial履歴2、normal 384・training/test 64）に改める どれも行の中身の書き換えで、行を足さない。付け直しはP3-UWC-AC12",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-disaster-capacity.json:57 «7b2074451152d8b3»",
-          "reconstruction/contracts/p3-disaster-capacity.json:87 «32855f95b9d8171e»",
-          "reconstruction/test/disaster/synth.ts:972 «67b299d1d325861b»",
-          "reconstruction/test/disaster/synth.ts:974 «101455386f246e47»",
-          "reconstruction/test/disaster/runner.ts:105 «6bf8a162699845f6»",
-          "reconstruction/test/disaster/runner.ts:195 «848d0f7dcf7ea5fc»",
-          "reconstruction/test/disaster/runner.ts:206 «b15251914ccb531e»",
-          "reconstruction/contracts/p3-persist-premises.md:295 «0b79b8ae90b1041b»",
-          "reconstruction/contracts/p2-weather-current-unit.json:306 «76ccbb8bfd08eba1»",
-          "reconstruction/contracts/p2-weather-current-unit.json:44 «d70b79fb94372372»",
-          "reconstruction/contracts/p3-uf-public.json:135 «4128f5771e2533d4»",
-          "reconstruction/contracts/p3-disaster-capacity.json:406 «43cfc53f0a7fb1a0»",
-          "docs/specs/reconstruction-p0-contracts.md:374 «0001ae85cb1f8266»",
-          "docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-          "reconstruction/contracts/p2-weather-current-unit.json:314 «cf21153acb0fdb94»",
-          "reconstruction/contracts/p2-snapshot-sse.json:63 «4b3cb4662662fb1a»",
-          "reconstruction/contracts/p3-execution-lifecycle.json:476 «a8f5dc99e3fe9828»",
-          "reconstruction/contracts/p3-uf-public.json:316 «8530914d5df9c932»",
-          "reconstruction/contracts/p3-uf-public.json:457 «143dddc906c09b73»",
-          "reconstruction/contracts/p3-execution-split.json:544 «0b59dd2d94d77761»",
-          "reconstruction/contracts/p3-execution-lifecycle.json:457 «28d6223d4a578752»",
-          "reconstruction/contracts/p2-shared-runtime.json:222 «6b0c711193df6d83»"
+          "reconstruction/contracts/p3-disaster-capacity.json:55 «7b2074451152d8b3»",
+          "reconstruction/contracts/p3-disaster-capacity.json:85 «32855f95b9d8171e»",
+          "reconstruction/test/disaster/synth.ts",
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p2-weather-current-unit.json",
+          "reconstruction/contracts/p3-uf-public.json",
+          "reconstruction/contracts/p3-disaster-capacity.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "reconstruction/contracts/p3-execution-lifecycle.json",
+          "reconstruction/contracts/p3-execution-split.json",
+          "reconstruction/contracts/p2-shared-runtime.json"
         ]
       },
       {
         "id": "P3-UWC-AC11",
         "requirement": "実装の後の実測（統合担当、配送の前、Mac mini）。順は 実装のpatch→AC10の(2)の道具の直し（runner.ts:105の件数の器を先に384と64へ。128のままだと06-03の145件が113%でFailと出る）→測り→配送。その木で、W1の3日（1日ずつ3 run）とW2（W1の3日の後に348鍵を埋める1 run）を流す。合格: (1) U-Wの入力の拒否（容量）が0件 (2) U-Wの保存（codecのencodeの実のbyte）の最大が器（GENERATION_BYTES）以下で、最大の値と比を記録する (3) 各区切りでU-Wのviewのbyte（projectorの数え）を記録し、snapshotの合計が1 MiB以下の区切りではU-Wがfullで配られる（要約の規則P2-A8-RES-06は変えない。他の分野で合計が1 MiBを越えた区切りでU-Wが要約になるのは規則どおりで、合否に数えない） (4) W1・W2の期待例（p3-disaster-capacity.jsonのP3-DC-SCENARIOS）は今どおり。どれかが満たせなければ配送せず、数と区切りの時刻を作者に報告する（器を広げるか、P3-UWC-D-BYTE-ORDERの順で足りるかを作者が決める）。推測の約11 MB（Q-UWC-SIZE）はここで実測に置き換える",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-disaster-capacity.json:57 «7b2074451152d8b3»",
-          "reconstruction/contracts/p3-order-plan.md:543 «24054c0441552dee»",
-          "reconstruction/contracts/p3-order-plan.md:559 «036a201be6bf98eb»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:45 «646c8b5ca91f8c03»"
+          "reconstruction/contracts/p3-disaster-capacity.json:55 «7b2074451152d8b3»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts"
         ]
       },
       {
         "id": "P3-UWC-AC12",
         "requirement": "anchorの付け直しの数（統合担当が配送のcommitで当てる。r2で数え直した。数えたscriptは起草の作業場所のcited_in.py・own_changed.pyで、repoに入れない）。実装で中身が変わる、他の契約が引く行: weather-current.ts:664（p3-disaster-capacity）、weather-current-unit.ts:42（p3-authority-evidence）、p3-execution-split.types.ts:142（p3-expiry-form）の3行3件。AC10の原文の改訂で変わる、他の契約が引く行: p3-disaster-capacity.json:57（p3-weather-shape）・:87・:406（どちらもp3-unit-q-capacity）、spec:374（p3-uf-public）・:380（p2-snapshot-sse・p3-uf-public）・:395（p2-weather-current-unit）・:572（p2-weather-current-unitが2件）・:1238・:1247・:1264・:1336・:1337（どれもp3-uf-public）・:1782（p2-weather-current-unit・p3-migrationが2件）、p2-weather-current-unit.json:381（p3-weather-light-step1が2件）、p2-snapshot-sse.json:63（p3-currency-coverage）、p3-execution-lifecycle.json:397（p3-uf-public）・:457（p3-seismic-place・p3-uf-public）・:476（p3-uf-public）、p3-execution-split.json:543（p3-execution-lifecycle・p3-uf-public）・:544（p3-mailbox-control）・:749（p3-mailbox-controlが2件・p3-uf-public・p3-unit-write-right）、p2-shared-runtime.json:222（p3-currency-coverage・p3-uf-public）の22行33件。合わせて25行36件（全契約のjsonが引く行と、allowedPathsで中身を書き換える範囲・AC10の行を突き合わせた。weather-current.ts:511〜:566・:679、weather-current-unit.ts:272・:298・:324・:363・:420〜:447・:534〜、view-projector.ts:201〜:249・:456〜:458・:712〜:716、composition-root.ts:30・:687・:1835〜:1906・:2379〜:2382、owner-runtime.ts:33・:80・:736〜:740、http-sse.ts:30〜:86・:208、shared-runtime.ts:376〜:380、p2-shared-runtime.types.ts:11〜:12・:213〜:214、runner.ts:105・:195・:206、synth.ts:718〜:723、p3-uf-public.json:135・:316・:457・:600、AC10の残りの行の中に、他の契約が引く行は無い）。本契約自身のevidenceで中身が変わりうる行は70行（allowedPathsの範囲とAC10の行に当たるもの）で、配送のcommitで中身が変わったものを付け直す。weatherTally（view-projector.ts:201〜:249）の行の数を保てなかったときは、その後ろの24行31件（:256〜:932、P3-EEW-FACTS-001が引く:784を含む）が加わり、applyEnding・maskSnapshotWithTombstones（weather-current.ts:511〜:566）の行の数を保てなかったときは:577〜:666の8行9件が加わるので、実装担当は保てなかったfileと行の数を報告する。C18が引くweather-current.ts:26とp2-weather-current-unit.json:390は変えない。契約の外の引用: AC10(5)のspec:572・:1782はsequences.jsonのO06のexpectationBasisとbasisRefsが計84件（:572を48件・:1782を36件）引くので、配送のcommitで付け直す。付け直しとAC10(12)でsequences.jsonのmeta.sha256が変わるので、check-contractが照らす全契約のmeta.sequencesSha256とmeta.sha256を取り直す（前例3e3c63df、p3-unit-q-capacity.json:124）。C15の保留ブランチ（p3-migration-o2-hold）もsequences.jsonを変えるので、後に入る側が取り直す",
         "evidenceRefs": [
-          "reconstruction/src/domains/weather-current/weather-current.ts:26 «79ff30c8b437a322»",
-          "reconstruction/contracts/p2-weather-current-unit.json:390 «bc3ff54d95b3835c»",
-          "reconstruction/src/view-projector/view-projector.ts:102 «850f0318c98a7301»"
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/contracts/p2-weather-current-unit.json",
+          "reconstruction/src/view-projector/view-projector.ts"
         ]
       }
     ],

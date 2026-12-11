@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "912e951aae9835dd0bf2f44a7424e3fe920481e9",
-    "sha256": "61efdb839dfce23b3b17cb621e36bf6038deda4321bd21ff7082a916c315d420",
+    "sha256": "88b1d6cbdb2333e577a0c38b8d14874254b351873c412693d93917d503de8682",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-PWT-D-W1-PERSONA",
@@ -326,142 +324,99 @@
         "id": "P4-PWT-AC01",
         "requirement": "【発注 1】CLI の既定の門（Q2=A、P4-PWT-D-GATE-FORM=A）: (1) 門は createNotificationGate を、空の設定を notificationSettingsFrom に通した値で作る（cli.ts:356 が host に渡すのと同じ門で、設定ファイルが空の起動の値）。場面の試行に無い欄は空の値で埋め、unit は runtimeUnits で絞る（as を使わない。runtimeUnits に無い unit は例外） (2) 演じ手の file の通知は門を通った試行だけ (3) 場面の候補（P3-FG-D-SCENE-RULE の ii・iii）は門を通った試行だけから集める。当てる順は門 → 候補 → 20 件の切り（AC02） (4) 評価者の file の通知は門で止めた試行も含め、1 行ずつ stoppedBy（sound・category・mute か null）を付ける。無いと: W1 の氾濫警報（U-R、既定で off）の通知と 09-21 の 23:12 の全般の解説が、利用者には出ないのに演じ手に渡り、場面の時刻にも選ばれる（帳簿 W1-2026-06-26.md:26、計画 2）",
         "evidenceRefs": [
-          "reconstruction/src/cli/notification-gate.ts:19 «0fd699ea1f14eb29»",
-          "reconstruction/src/cli/notification-gate.ts:36 «752b5a0900fb0bb1»",
-          "reconstruction/src/cli/notification-gate.ts:55 «33cc29f63f81e1bb»",
-          "reconstruction/src/cli/cli.ts:356 «1acb3d8b78e0a08b»",
-          "reconstruction/src/cli/repl.ts:257 «3a1582ba24b82902»",
-          "reconstruction/test/disaster/runner.ts:390 «5e673604f9bd2a84»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:208 «30813c92fc90f598»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:392 «6ad6253d8535c7e2»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:405 «d5ba31c001610a3e»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:406 «df4e904760385a18»"
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/test/final-gate/persona-scenes.test.ts"
         ]
       },
       {
         "id": "P4-PWT-AC02",
         "requirement": "【発注 1】演じ手の通知の 20 件（計画 1、統合担当の決め『渡す量を絞る』の中の切り方を改める）: (1) 前の場面からの通知（門を通った試行と AC03 の切断の行）を、payload の level の段（cancel 4・critical 3・warning 2・normal 1・そのほか 0。取消は最上位に置く: 先に省くと演じ手は取り消されていない警報だけを見て、製品の画面に無い状態になる。統合担当の決め、2026-11-18 13:2x）の重い順、同じ段は新しい順に 20 件残し、時刻の順に戻して渡す。切断の行は段 0 (2) 題名ごとの件数（notificationCounts）と省いた件数（notificationsOmitted）は今と同じ数え方（全部の数、省いた数 = 全部 − 20） (3) 評価者の file は全部を時刻の順で持つ。計画の『desktop の試行には段の欄が無いので音の試行と組にする』近道は使わない（payload は desktop・sound とも level を持つ、Q-PWT-DRAFT-R0 (1)）。無いと: R2 の S6 の 03:20 の大津波警報への拡大、W1-09-21 の S8 の大島の L5 土砂（その日ただ 1 回の critical）が、後の軽い通知に押されて演じ手に渡らない（帳簿 R2.md:28・W1-2026-09-21.md:25・N3.md:31）【P4-PERSONA-WALK-TOOLS-002 の注記: 20 件の選び方は題名と段の組ごとの 1 件を先に採る〔P4-PWT2-D-TITLE-FIRST〕。desktop と音の組は 1 行に数える〔P4-PWT2-D-SOUND-PAIR〕。省いた行だけの数と時刻の幅を別の欄に足す〔P4-PWT2-D-OMITTED〕】",
         "evidenceRefs": [
-          "reconstruction/test/final-gate/persona-scenes.test.ts:302 «043c4345f173253e»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:327 «283ded8b37c2d2c5»",
-          "reconstruction/contracts/p2-eew-unit.types.ts:105 «b01225dea5a2873d»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1640 «f56694e0eb6ae6da»"
+          "reconstruction/test/final-gate/persona-scenes.test.ts",
+          "reconstruction/contracts/p2-eew-unit.types.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts"
         ]
       },
       {
         "id": "P4-PWT-AC03",
         "requirement": "【発注 1】端末の切断の行（帳簿 T2-naoto.md:40）と場面の注記: (1) dispatches の connectionLost ごとに、端末の出力（output.ts:388）と同じ字の desktop の 1 行『題 FlEq、本文 回線が切れました（HH:MM:SS から受信できていません）』を、その時刻を含む場面の通知に足す（前の場面の時刻より後で、場面の時刻以下）。時刻は切断の時点の最後の受信で、発注 1 では筋書きの frame と dispatches の connected・frame のうち切断の時刻以下の最も遅いもの（発注 2 で ping を足す、AC04 (2)）。行を出すのは接続中の切断だけ（dispatch の順で、その前の connected・connectionLost の最後が connected のとき）。接続の無い切断と、繋がり直さずに続く切断は 0 行（host.ts:234 は確立した接続の喪失でだけ lostConnections を増やし、端末の行は output.ts:410 の増えでだけ出る。発注 2 で r1 の『受信の無い切断は切断の時刻』を改めた、Q-PWT-REVIEW-ORDER2 (3)）。評価者の file の切断の行には stoppedBy: null を付ける。HH:MM:SS は JST（端末の時計の TZ を持ち込まない） (2) 門は通さない（端末の切断の知らせは adapter の門の外で、connection の分野は既定 on） (3) shortcut のコメント: 30 分で 3 回の『回線が不安定です』のまとめ・mute・connection の設定は写さない（試行 2 の切断は 1 回）。無いと: 直人が 02:48 の切断に気付く手掛かりが場面に無く、評価者が『切断の知らせが写らない』と読む (4) repo の外の改訂（統合担当が当てる、walk2/render.py の写し）: 省いた件数の行を『（場面の作り手の注記。画面には出ていません）このほかに通知が n 件あります（段の軽いものと古いものを省きました）。題名ごとの件数』に替える（帳簿 W1-2026-06-26.md:51、計画 8。AC02 で省くものが古いものだけでなくなるので字も合わせる）",
         "evidenceRefs": [
-          "reconstruction/src/terminal/output.ts:388 «01619191811a14b8»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:67 «22dc129a2794fbaa»",
-          "reconstruction/test/disaster/runner.ts:589 «b784113a97704d3d»",
-          "reconstruction/test/disaster/runner.ts:598 «b86b2331a8fc3dad»",
-          "reconstruction/src/host/host.ts:234 «12503cfd5b79b4ea»",
-          "reconstruction/src/terminal/output.ts:410 «f4e09a423baa23a4»"
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/test/final-gate/persona-scenes.test.ts",
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/src/host/host.ts"
         ]
       },
       {
         "id": "P4-PWT-AC04",
         "requirement": "【発注 2】runner.ts の場面の口（scenes か dispatches を渡す run だけが通る所。AC09 の formal の run の本体を変えない）: (1) 要約の分野の facts（計画 3、帳簿 N2.md:60）: factsOf に『分野が full か』の 4 つ目の引数（既定 true）を足し、shown は『view の行にあり、かつ full』にする。subject の行は残し、until は今どおり view の行の有無で決める（:766）。SceneLog.capture は、その時刻の snapshot で要約（delivery が summary）の分野の unit に false を渡す。無いと: 要約の分野（U-E・U-T・U-Q）の報が画面に出ていないのに評価者の事実で shown:true になり、評価者が演じ手の『見えない』をずれと読む (2) ping（計画 5、帳簿 T2-naoto.md:18、P4-PWT-D-PING=A）: dispatch の connectionLost の枝で、dispatch の前に recordFrame を『最後に recordFrame を呼んだ時刻（data・connected・frame）と、最後の connected の時刻から ping の間隔の倍数で切断の時刻を越えない最後の時刻』の遅い方で 1 回呼ぶ。接続中の切断だけ ping を recordFrame に渡す（その前の connected・connectionLost の最後が connected のとき。接続の無い切断と、繋がり直さずに続く切断では渡さない、host.ts:234）。間隔は出どころを付けた定数 1 つ（Q-PWT-PING で決める）で、runStage1（:336〜:617）の後ろの module の地（:619 の節の前）に置いて export する（:589 は runStage1 の中なので module の定数を置けない）。persona-scenes.test.ts の切断の行の時刻（AC03 (1)）と T03・T04 (b) の期待もこの定数から取る。:589 より前に行を足しても、他の契約が runner.ts を引く 19 の ref の最大の行は :592 なので、定数の置き場でずれる ref は 0 件（AC09 (3)）。発注 1 の切断の行の時刻（AC03 (1)）も同じ規則に揃える。無いと: 札の始まりが最後の data（T2-naoto は 02:10）になり、製品（ping でも recordFrame、host.ts:295）より 37 分早い (3) runner.ts:527 の『dispatches があるときだけ received()』の条件は外さない。AC09 の筋書きの場面の run は AC05 (1) で dispatches を持つので、lastInputAt は最後の data の時刻になる（計画 5 の後半、帳簿 R2.md:30）。dispatches を渡さない run（disaster.test.ts の常時の試験と formal の run）は今と同じ (4) 行: 足す行は factsOf・capture・connectionLost の枝と定数（runStage1 の後ろの module の地）の近くだけ。ずれる他契約の ref は、定数と factsOf・capture では 0 件、:589 の枝に行を足したときだけ :592 の 1 件（:589 の行の中で書けば 0 件）。ずれたら AC09 (3) の付け直し",
         "evidenceRefs": [
-          "reconstruction/test/disaster/runner.ts:497 «99fc602647cba713»",
-          "reconstruction/test/disaster/runner.ts:527 «a25c5c7fbb9b1438»",
-          "reconstruction/test/disaster/runner.ts:589 «b784113a97704d3d»",
-          "reconstruction/test/disaster/runner.ts:598 «b86b2331a8fc3dad»",
-          "reconstruction/test/disaster/runner.ts:748 «fe9147bfd6f86bd7»",
-          "reconstruction/test/disaster/runner.ts:771 «86cbf618e7389ba5»",
-          "reconstruction/test/disaster/runner.ts:812 «d52764ce50cc8b40»",
-          "reconstruction/src/host/host.ts:295 «dd330d17bbf6c7c8»",
-          "reconstruction/src/host/host.ts:319 «b12e2853c7f700e8»",
-          "reconstruction/src/runtime/composition-root.ts:1026 «e6cf213ae4072fe3»",
-          "reconstruction/src/runtime/composition-root.ts:1937 «d93b150575938848»",
-          "reconstruction/src/runtime/composition-root.ts:1973 «282e57340e6599e4»"
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P4-PWT-AC05",
         "requirement": "【発注 2】persona-scenes.test.ts の接続の層・確認状態の行・T09 (2): (1) 接続の層（帳簿 N1.md:30）: AC09 の筋書きの場面の run にも、試行 2 と同じ形の始まりの操作（流し始めの時刻に watchEewWindow と connected）と、起動の取り直しの空の一覧を返す prepare（host と同じく startupPlan(classifications, restoredBoundaries, now) で unit と束を決める形で、決まった unit ごとに空の一覧、本文は取らない。classifications は人物の契約の区分〔発注 2 の時点は今の PERSONAS の人物、発注 3 で AC07 (1) の表〕。製品は契約の区分で束の型を絞る、recovery.ts:183。telegram.* の無い契約は startupPlan が null で、host と同じく attachRecovery を呼ばない）を渡す。AC09 の筋書きの場面の run には、接続から RECOVERY_GAP_MS（60 秒）と EEW_CONFIRM_MS（600 秒）の 2 点に tick を足す（製品は毎秒 tick する。毎秒にしないのは AC09 の長い筋書きの run の時間のため）。2 つの値は productMs が composition-root.ts:2388・:2392 の定義の行から読み、行の形が変わると例外で落ちる（黙って違う値にならない）。試行 2 は今どおり 1 秒ごと。W1 の筋書きが前日の 18:00 からでも 1 回 35 分の予算に収まるかは、発注 3 の発注前点検で統合担当が確かめる。無いと: AC09 の筋書きは接続の層が無く、確認状態が全部 startup のまま残る（shared-runtime.ts:220。消えるのは取り直しの採用〔composition-root.ts:2323〕と EEW の 10 分の確認だけ）ので、接続中なのに未確認の行が場面に出る (2) 確認状態の行（帳簿 T2-naoto.md:29）: 演じ手の file の screen の full の分野に、その分野の items の operation・confirmation・unconfirmed を添える（要約の分野と同じ 3 欄）。(1) と同じ発注で当てる（(1) より先だと AC09 の全分野に startup の行が出る）。無いと: 製品は items から『確認状態』の行を出す（client.ts・pure.ts）のに、場面に写らない (3) T09 (2)（P4-PWT-D-T09-MATCH=A、作者の裁定 2026-11-18 13:15）: 『AC09 の結果と gitHead も除いた本体の hash が一致』を『readScenario の digest が AC09 の結果の digest と一致』に替える。『AC09 の gitHead から reconstruction/src・reconstruction/test/disaster の差分が無い』はそのまま。index.json の ac09 の欄に digestMatches と sourceUnchanged を書く（bodyMatches は外す）",
         "evidenceRefs": [
-          "reconstruction/test/final-gate/persona-scenes.test.ts:365 «d6a4d25d0190c72d»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:194 «e5711bc287326f17»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:369 «0941ad5728997219»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:187 «bddc63b5ba4046e0»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:427 «345a62f905230b70»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:430 «58aabb802a643f84»",
-          "reconstruction/test/disaster/runner.ts:731 «c8c066311a8b02d6»",
-          "reconstruction/src/runtime/shared-runtime.ts:220 «abf0a52943848907»",
-          "reconstruction/src/runtime/composition-root.ts:2323 «ae07006c387e9d07»",
-          "reconstruction/src/recovery/recovery.ts:183 «dd6dac877ebbc725»",
-          "reconstruction/contracts/p3-final-gate.json:995 «2ae9f1b8559255ea»",
-          "reconstruction/src/runtime/composition-root.ts:2388 «d5afc2e5857ff8f6»",
-          "reconstruction/src/runtime/composition-root.ts:2392 «fdccef28f957d724»"
+          "reconstruction/test/final-gate/persona-scenes.test.ts",
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/src/runtime/shared-runtime.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p3-final-gate.json"
         ]
       },
       {
         "id": "P4-PWT-AC06",
         "requirement": "【発注 3】合成の報の文面（計画 4、Q1=A）: synth.ts の既定のまま、報の件数・時刻・headType・流す順を変えずに文面だけを直す（例外は P4-PWT-D-M7-RELEASE=A の解除の VTSE41）。帳簿の行ごと: (1) 臨時情報（nankai、:553〜:556）の伏せ字（●●）を消し、VYSE51 の臨時解説の号を報ごとに増やす（N1.md:31・N2.md:68・N3.md:32・N3.md:33） (2) 観測点と予報区の対（gauges・tsunami51）を同じ沿岸の組にし、観測の本文の時刻を報の時刻に合わせる（N1.md:27・N2.md:50・R2.md:26・R2.md:29） (3) 震源の型の残りを筋書きの震源に揃える: 本震の VXSE53・VXSE51 の型（T53・T51 の熊本 M7.1）と本震の EEW の型（77_01_26 の豊後水道）、余震の EEW（aftershockEew、:577〜:583 の 77_01_01 の豊後水道 M4.2）、余震の VXSE53 の型の震源と『津波の心配なし』の付加文（大津波警報の間）（N1.md:23・N1.md:25・N1.md:26・N2.md:24・N2.md:32・N3.md:26・N3.md:29。件数〔十数件〕は P4 の通知の量） (4) 本震と余震の EEW の最後の報に最終報（NextAdvisory）を付ける（:512〜:519・:577〜:583、N2.md:79） (5) M7 級の余震の津波注意報に解除を足す（P4-PWT-D-M7-RELEASE=A。N2.md:72・N3.md:34） (6) 『これは訓練です』の型の文を消す（N3.md:36） (7) eewBody（:460〜:472）の予想の到達時刻（ArrivalTime）を報時刻より後にし、区域の ForecastLgInt の 0〜0 の固定を外す（N2.md:40 の道具の側）。区域の値は、その報の型の区域のうち同じ予想震度（ForecastInt の From）の区域の ForecastLgInt の最大、型に無い予想震度は型の最大（Body の Forecast 直下の ForecastLgInt、77_01_26 は 2）。Body の最大は区域の最大にする（U-E の state と表示に効くので決め方を固定する。統合担当の決め、2026-11-18 13:2x） (8) M7 級の余震の臨時情報は P4-PWT-D-NANKAI-M7=A（N2.md:64 の合成の側） (9) R2 の合成の VTSE41（r2、:643〜）の Headline と本文の文面を報の区分に合わせる（R2.md:27） (10) persona-scenes.test.ts の T2-saori（:94〜:110）: 別々の公開サンプルを 1 つの EventID に束ねた報の震源と時刻を揃え（T2-saori.md:24）、VXSE53 の『津波の心配なし』を外し（T2-saori.md:40）、津波の時刻を UTC でなく JST で渡し（T2-saori.md:32）、vtse41・observation の返す XML の Headline の『合成の報』を区分に合う文に替えて到達予想時刻と高さを入れる（T2-saori.md:28・T2-saori.md:36）。tsunami-fixture.ts は 16 の試験 file が使うので変えず、persona-scenes.test.ts の中で書き換える (11) 発注 3 の発注前点検で決めた 3 行（Q-PWT-PRECHECK-ORDER3）: R2.md:32（観測の表が黙って消える、合成の側）は直さない（作者の裁定 Q-PWT-R2-OBS=A、outOfScope）。T2-yu.md:24（第 3 報 23:30:11 の後に最終報 23:31:38 まで報が無い）は、persona-scenes.test.ts の trial の T2-yu の中で、77_01_03 の Serial を進めた複製を 23:30:11〜23:31:38 の間に数秒〜10 秒おきに挟み、最終報の Serial をその次の値に上げる（予報の続報は通知を出さないので、演じ手の通知の数は変わらない。T2 の試行は AC09 の外なので Q1 の件数は及ばない。統合担当の決め）。T2-yu.md:30（未確認の期間が 27 分）は発注 2 の AC04 (2) で直った（点検で T2-yu の T09 を流して確かめた）。行数の見込み: synth.ts に 60〜90 行、persona-scenes.test.ts に約 20 行。件数と時刻を変えないことは T06 で確かめる【P4-PERSONA-WALK-TOOLS-002 発注 2 の注記: (7) の到達は、発生時刻から区域の並びの順に決め、同じ EventID の報では同じ値にした。報の時刻を過ぎた区域は Condition『既に主要動到達と推測』で、Kind は 11・01（P4-PWT2-AC03 (1)）】",
         "evidenceRefs": [
-          "reconstruction/test/disaster/synth.ts:596 «7acc42be842d68fc»",
-          "reconstruction/test/disaster/synth.ts:598 «df0051e2593b3fde»",
-          "reconstruction/test/disaster/synth.ts:657 «0ab959ca1ccd4ab1»",
-          "reconstruction/test/disaster/synth.ts:685 «4643f4f6f65d0bbd»",
-          "reconstruction/test/disaster/synth.ts:730 «3502092064370f9e»",
-          "reconstruction/test/disaster/synth.ts:734 «75ecc7d77d0c4db7»",
-          "reconstruction/test/disaster/synth.ts:785 «fc7f36e4bd9820ee»",
-          "reconstruction/test/disaster/synth.ts:794 «29715c14fab4a507»",
-          "reconstruction/test/disaster/synth.ts:802 «d01eee177269196c»",
-          "reconstruction/test/disaster/synth.ts:815 «36a01f6565f195cf»",
-          "reconstruction/test/disaster/synth.ts:888 «b8260226f111edf3»",
-          "reconstruction/test/disaster/synth.ts:1003 «bae335c94c2eb177»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:111 «c59aa333b2002e31»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:137 «85bc0f4db4984e51»"
+          "reconstruction/test/disaster/synth.ts",
+          "reconstruction/test/final-gate/persona-scenes.test.ts"
         ]
       },
       {
         "id": "P4-PWT-AC07",
         "requirement": "【発注 3】人物の契約で流す報を絞る（計画 7、Q3=A）: (1) 人物ごとの契約の区分: 直人 = eew.warning、悠 = eew.forecast、沙織 = eew.warning・eew.forecast・telegram.earthquake、4 人目（P4-PWT-D-W1-PERSONA=A）= telegram.weather・eew.warning。筋書きの frame は familyFor(headType) が契約にあるものだけを流し、契約に eew.forecast があれば VXSE43 を流さない（host.ts:326 の捨て）。製品は捨てる前に recordInput を呼ぶ（host.ts:319→:326）が、絞りは frame ごと落とす。shortcut のコメントを付ける: 捨てた VXSE43 の recordInput は写さない。合成の VXSE43 は同じ報の VXSE45 と同じ時刻に流れる（synth.ts:516〜:518）ので lastInputAt は変わらない。VXSE43 だけが来る筋書きを足すときは received() だけ呼ぶ形にする。W1 の 3 日は 4 人目に当てる（:224 の直人を替える）。PERSONAS の W2 は歩きに回さない（AC10 (1) に W2 は無い。P4-PWT-D-N3 と同じ扱い。統合担当の決め、2026-11-18 13:2x）。AC05 (1) の取り直しの prepare の classifications も人物の契約の区分にする（製品の取り直しは契約の区分で束の型を絞る、recovery.ts:183） (2) N3 は P4-PWT-D-N3=A で歩きの筋書きから外す（AC09 の N3 は残す）。runner に渡す筋書きの digest は絞った後の列で取り直し（scenario.ts の digestOf と同じ形）、index.json に絞る前の digest（AC05 (3) の照合に使う）・絞った後の digest・落とした frame の数を書く (3) repo の外の改訂（統合担当が当てる、walk2/render.py の写し）: BRIEF に 4 人目を足す（下書きは下の (4)）。COMMON の『提示されていない通知は知りません。』の後に『FlEq の通知（デスクトップ通知と音）は、FlEq を動かしている機械から出ます。スマートフォンには届きません。』を足す（帳簿 W1-2026-06-03.md:36。直人の説明の『通知があればスマートフォンも確認します』と読み合わさり、演じ手が通知をスマートフォンへの通知と取った） (4) 4 人目の人物の説明（P4-PWT-D-W1-PERSONA=A、説明の字も下書きのまま作者の確定〔2026-11-18 13:15〕。統合担当がこの字を render.py の BRIEF に当てる。契約に緊急地震速報〔警報〕も入れたのは起草の判断で、W1 の 3 日の報は全部 telegram.weather なので W1 の場面には効かない）: 『あなたは千尋、51歳。川沿いの平野にある一戸建てで一人暮らしをしています。大雨や台風の情報を一か所で見たくて導入し、使い始めて２か月です。契約時には気象の情報と緊急地震速報（警報）を選びました。注意報・警報・特別警報の順に重くなること、警戒レベルは数字が大きいほど危険なことは知っていますが、土砂災害警戒情報や指定河川洪水予報の区分の細かい違いは学んでいません。自宅の浸水想定と避難先は市のハザードマップで確かめています。普段は約３ｍ離れた居間の画面を時々見る程度です。老眼のため細かい字は近づいて確認します。聴力に支障はありません。今見聞きしたことから、何が起きていると思うか、次にどうするかを答えてください。』。無いと: 直人（EEW の警報だけ）に W1 の気象を全部流し、N 系の沙織に VXSE43 の警報の行が VXSE45 と 2 行並び、N3 の沙織に契約外の気象が載る（帳簿 W1-2026-06-03.md:32・W1-2026-06-26.md:22・N1.md:22・N2.md:28・N3.md:28・N3.md:35）",
         "evidenceRefs": [
-          "reconstruction/src/decode-material/decode-material.ts:411 «4b254d32c9b7669a»",
-          "reconstruction/src/host/host.ts:319 «b12e2853c7f700e8»",
-          "reconstruction/src/host/host.ts:326 «d3d3ceac5d293407»",
-          "reconstruction/src/recovery/recovery.ts:183 «dd6dac877ebbc725»",
-          "reconstruction/test/disaster/synth.ts:685 «4643f4f6f65d0bbd»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:243 «95825b3328a5da66»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:379 «3cb96fa8f98ea07b»",
-          "reconstruction/test/disaster/scenario.ts:195 «2af8d68ee80c2872»",
-          "reconstruction/test/disaster/scenario.ts:200 «3e5391bd3a851e74»"
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/test/disaster/synth.ts",
+          "reconstruction/test/final-gate/persona-scenes.test.ts",
+          "reconstruction/test/disaster/scenario.ts"
         ]
       },
       {
         "id": "P4-PWT-AC08",
         "requirement": "【発注 3】W1 の 0 時の切れ目（計画 6、Q4=A、P4-PWT-D-W1-START=A）: (1) scenario.ts の build の W1 の枝で、前日（06-02・06-25・09-20）の x-<前日>/ を同じ archiveDay で読み、受信時刻が前日の 18:00（JST）以上の frame をその日の frame の前に併せる（merge と同じ並べ）。startMs は前日の 18:00、endMs・区切り・期待例は今のまま（その日の 0 時から）。期待例の subjects（VPWP50 を出した官署の集合）はその日の frame だけから作る（前日の frame を入れない）。前日の dir が無ければ dataMissing（今の W1 と同じ扱い。黙って 0 時から流さない）。既存の P3-DC-T07（disaster.test.ts:207 の辺り）は x-2026-06-03 だけを作るので、同じ試験の中で x-2026-06-02 に空の telegrams.json（[]）を作る行を足す（期待は変えない。frame は前日の 18:00 以上が 0 件なので今の [VPWW57, VPWW55] のまま） (2) W2・N1〜N3・R1・R2 は変えない（W1_DAYS・t0Of・N3 の 06-26 の読みは今のまま） (3) persona-scenes.test.ts: W1 の筋書きでは、場面の候補のうちその日の 0 時より前のものを外す（演じ手の最初の場面の通知には、前日の 18:00 からの通知が入る） (4) W1 の 3 つの digest が変わる。AC06 で synth.ts を変えるので、N1〜N3・R2（と R1）の digest と、合成を使う筋書き全部の結果の synth.sourceSha256（scenario.ts:228）も変わる。統合担当は配送で新しい digest を AC09 の取り直しの FLEQ_DISASTER_DIGEST に使い、記録に書く。無いと: W1 は 0 時に空の状態から始まり、初めて見た L3 が warning の音で鳴り、09-21 は U-L が空なのに U-W に土砂がある（帳簿 W1-2026-06-03.md:28・W1-2026-09-21.md:50）",
         "evidenceRefs": [
-          "reconstruction/test/disaster/scenario.ts:82 «631608571e4b3e9b»",
-          "reconstruction/test/disaster/scenario.ts:104 «ed8056c0461c1cd7»",
-          "reconstruction/test/disaster/scenario.ts:109 «7787fbf04fe9c089»",
-          "reconstruction/test/disaster/scenario.ts:113 «1db3343f262089ae»",
-          "reconstruction/test/disaster/disaster.test.ts:207 «90631b6a84c6d283»",
-          "reconstruction/contracts/p3-disaster-capacity.json:57 «7b2074451152d8b3»"
+          "reconstruction/test/disaster/scenario.ts",
+          "reconstruction/test/disaster/disaster.test.ts",
+          "reconstruction/contracts/p3-disaster-capacity.json:55 «7b2074451152d8b3»"
         ]
       },
       {
         "id": "P4-PWT-AC09",
         "requirement": "配送（統合担当）: (1) 発注 1 と 2 の配送は AC09 を取り直さない（発注 1 は T09 (2) の範囲 reconstruction/src・reconstruction/test/disaster に差分を足さず、発注 2 は runner.ts の場面の口だけを変えて formal の run の本体を変えない）。ただし 11-15 の歩きで使った AC09 の結果の後にも src は変わっている（283a82bb の R3 ほか）ので、今の HEAD でも T09 (2) の無差分は成り立たない。歩きの前の取り直しは発注 3 の配送の 1 回で、それより前に歩き（T09 の門つきの it の AC09 の筋書き）を回さない (2) 発注 3 の配送で、統合担当が Mac mini で AC09 の 8 回（W1 の 3 日・W2・N1・N2・N3・R2）を P3-FG-AC09 と同じ formal の道具で取り直す（Q1=A）。前日の 3 日分は archive（item.json の sha256 を確かめる）を x-<日付>/ に無改変で展開し、MacBook と Mac mini の FLEQ_DISASTER_DATA の dir に置く。pass の 3 欄が全部 0 でなければ止めて報告する（outOfScope）。取り直した結果の gitHead が、歩きの T09 (2) の照合の基になる。置き場: Mac mini の出力は ~/dev/pwt3-out/、写しは ~/dev/fleq-vault-archive/<日付>-pwt3/（P3 の c3c-out・c3c-out2 を上書きしない）。前日の 3 日分は両方の機械の ~/dev/fleq-corpus-p0/20260923-capacity/ に x-2026-06-02・x-2026-06-25・x-2026-09-20 として展開済み（item.json の sha256 を確かめた、3,716・3,668・2,507 file、Q-PWT-PRECHECK-ORDER3）。W1 の 35 分の予算は、取り直しで W1 を 1 本先に回して確かめる。実装の実走か取り直しで、既存の決まりの許可の外になりうるもの（P3-DC-T03 の Area の数、P3-DC-T09 の 1 MiB の余裕、scenario.ts の期待例 R2 の :186・:188、N1 の :203〜:205、N2 の :211〜:213）が落ちたら、実装を止めて契約を改める（期待を緩めて通さない） (3) «» の付け直し（実装担当は触らない）: 変える file の行を引く他の契約の ref は 43: persona-scenes.test.ts:248 が 1（p3-pi-measure-blocked-test.json。発注 1 で行が下へずれ〔:248→:292〕、発注 2 では行がずれるだけ〔:292→:352〕。T09 が src と test/disaster の無差分を確かめる主張は P4-PWT-D-T09-MATCH=A でも真のまま）、runner.ts が 19（p3-disaster-pi-measure.json 11・p3-uw-canon.json 3・p3-final-review-fix.json 2・p3-unit-q-capacity.json 2・p3-weather-shape.json 1。他の契約の ref の行は :15〜:592 で、発注 2 でずれうるのは :589 の connectionLost の枝に行を足したときの p3-final-review-fix.json の :592 の 1 件だけ（ping の定数は runStage1 の後ろ〔:617 より後〕、factsOf・capture は :743・:806 で、どれも ref の行より後ろなので 0 件。2026-11-18 起草 r2 に grep で数え直した））、synth.ts が 13（p3-replay-watch-002.json 11・p3-uw-canon.json 2。発注 3 で 13 件とも配送の木で付け直しの道具に当てて読む。:460 の eewBody の行の字が変わりうる）、scenario.ts:112 が 1（p3-weather-shape.json。発注 3 の W1 の枝の中）、disaster.test.ts が 4（p3-disaster-pi-measure.json の :435・:441、p3-pi-measure-blocked-test.json の :488 は発注 3 の T07 の行の追加で下へずれる。p3-seismic-event-limit.json の :72 はずれない）、p3-final-gate.json:911・:995 が 2（p3-heat-sound-normal.json。(4) の改訂で字が変わる）、p3-disaster-capacity.json:57 が 3（p3-weather-shape.json 1・p3-uw-canon.json 2。(4) の改訂で字が変わる。W1 の 1 日の定義を引く主張が前日の 18:00 からでも真のままかを読む）。合わせて 43。行がずれただけなら .dr-tmp の reanchor-target.py、字が変わったら中身を読んで主張が真のままかを確かめてから reanchor-inplace.py で付け直し、改めた契約の meta.sha256 を取り直す。本契約の evidenceRefs も配送の木で取り直す (4) 原文の改訂（行の中の書き換え、行を足さない）: p3-final-gate.json の P3-FG-AC10 の requirement（:911）の (1) の末尾と、P3-FG-T09 の behavior（:995 の行の中）の (2) の末尾に『【P4-PERSONA-WALK-TOOLS-001 の注記: AC09 の筋書きの場面の run は人物の契約で絞り、接続の層を足すので、AC09 の結果との照合は本体の hash でなく、絞る前の digest の一致と AC09 の gitHead からの src・test/disaster の無差分で行う（P4-PWT-D-T09-MATCH の作者の裁定）】』。p3-disaster-capacity.json の P3-DC-SCENARIOS の rule（:57）の W1 の節の末尾に『【P4-PERSONA-WALK-TOOLS-001 の注記: W1 は前日の 18:00 から流し〔x-<前日>/ も要る〕、区切りと期待例はその日の 0 時から】』、P3-DC-SYNTH の rule（:63）の末尾に『【P4-PERSONA-WALK-TOOLS-001 の注記: 文面の作り物を直した〔件数と時刻は同じ。M7 級の余震の津波注意報の解除は P4-PWT-D-M7-RELEASE、M7 級の余震の VYSE50 の 130→120 は P4-PWT-D-NANKAI-M7。R1 も aftershockEew を使うので合成の列と digest が変わる〕】』。演じ手への文（walk2/render.py）は AC03 (4)・AC07 (3) (5) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
         "evidenceRefs": [
-          "reconstruction/test/final-gate/persona-scenes.test.ts:427 «345a62f905230b70»",
-          "reconstruction/test/disaster/runner.ts:592 «6c53688a822b368b»",
-          "reconstruction/test/disaster/synth.ts:596 «7acc42be842d68fc»",
-          "reconstruction/contracts/p3-final-gate.json:911 «e3c066c6a3f4c09b»",
-          "reconstruction/contracts/p3-final-gate.json:995 «2ae9f1b8559255ea»",
-          "reconstruction/contracts/p3-disaster-capacity.json:57 «7b2074451152d8b3»",
-          "reconstruction/contracts/p3-disaster-capacity.json:63 «cdaad6bc890d490c»"
+          "reconstruction/test/final-gate/persona-scenes.test.ts",
+          "reconstruction/test/disaster/runner.ts",
+          "reconstruction/test/disaster/synth.ts",
+          "reconstruction/contracts/p3-final-gate.json",
+          "reconstruction/contracts/p3-disaster-capacity.json:55 «7b2074451152d8b3»",
+          "reconstruction/contracts/p3-disaster-capacity.json:61 «cdaad6bc890d490c»"
         ]
       },
       {
         "id": "P4-PWT-AC10",
         "requirement": "評価の 1 巡（統合担当、発注 3 の配送の後。計画の受入条件の案 5）: (1) 取り直した AC09 の結果と同じ木で、T09 の門つきの it を W1 の 3 日・R2・N1・N2（N3 は P4-PWT-D-N3=A で回さない）と試行 2 の 3 つに回し、場面を作り直す。T09 の blocked は 0 (2) P3-FG-AC10 (2)〜(4) の進め方（進行役・演じ手・評価者を分け、1 場面ずつ、演じ手は render.py の文）で、演じ手と評価者を 1 巡回す (3) 合格: 評価者の『行き先: 道具』が 0 件か、残りの全部に理由（直せない訳か、P4 の歩きの契約へ送る訳）が付く。具体の確かめ: R2 の S6 の 03:20 の大津波警報と W1-09-21 の S8 の大島の L5 が演じ手の通知に残る、既定で off の分野が演じ手に出ない（W1-2026-06-26 の U-R の洪水予報の行が演じ手の file に無く、評価者の file に stoppedBy: category で残る。T09 の配線の確かめ）、要約の分野の facts は shown:false で subject が残る、AC09 の筋書きの lastInputAt が最後の data の時刻、N 系の沙織に VXSE43 の行が無い、W1 の人物が気象を契約している、合成の報に伏せ字と型の震源が残らない（計画の受入条件の案 1〜3） (4) reconstruction のゲート（tsc 3 本・vitest・shuffle）が緑",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-final-gate.json:911 «e3c066c6a3f4c09b»"
+          "reconstruction/contracts/p3-final-gate.json"
         ]
       }
     ],

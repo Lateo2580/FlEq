@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "bf95b8a365fdc82ff297e0dc91fa79a2a7ea7815",
-    "sha256": "cd53137ef18c0f6d7d1ed3e760760582b0d510f3255d676523cd56c1d1b55a05",
+    "sha256": "ba8728173b56ae0f31636ea6082d0150aca5e468129c9c2b934743bd36a51d41",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-LIFE-D-EEW",
@@ -296,146 +294,116 @@
         "id": "P3-LIFE-AC01",
         "requirement": "F01（U-Eの寿命）: 受理でgateを置くたびにretainUntil＝base＋86,400,000、currentを作る版はcurrentUntil＝base＋600,000とする。終端の版もcurrentを作る: 最終報はcurrentUntil＝base＋120,000、取消はEventIDにcurrentがあればbase＋600,000（P4-EEW-DISPLAY-001の表§3、AC01 (1)(2)）。currentUntilがnullなのは、currentを作らない版（currentの無いEventIDの取消、遅れた終端、OLDER-AFTER-TERMINALのB、REFINALのB）と、(c)(d)で消したsubject・期限でcurrentを除いたsubjectのgateとする。nextEewDeadlineは既存のpending intentのexpiresAtと印のretainUntil（P3-NOTICE-LEDGER-001でdeliveryRecordsを印に置き換えた、P3-NL-AC04）に加え、各gateのcurrentUntil（nullでない）とretainUntilの最小を返し、current/gateが残る限りnullにしない。deadline入力でclock.wallTimeMs≧currentUntilのcurrentを除き（gateは残しcurrentUntilをnull）、≧retainUntilのgateを除く。生きているcurrentの除去はdisplayChangesのbefore→null、decisionはchanged/semantic・currentEstablished=null、outcomeはdeadlineAppliedでtransition=\"expired\"とし、取消の表示・transition=\"cancelled\"・通知intentを作らない。終端のcurrentの期限は表示差分（before→null、理由は取消ならcancelled、最終報ならended）だけで、decision・outcomeを足さない（P4-EEW-DISPLAY-001の表§3の終端の期限の行、AC01 (6)）。gateの除去はdecision・outcomeを出さない。current・gateは非保存なので、これらの除去だけでは保存世代を進めない（intentの失効・記録の回収は従来どおり）。gateを除去しても印（latch）は消さず、evidenceUnknownUntilも延ばさない（P3-NOTICE-LEDGER-001のP3-NL-AC04の(6)。前はownerの無いlatchを解除・初期化しevidenceUnknownUntilを延ばした）。期限ちょうど（wall＝期限）で失効し、wall＝期限−1では残る。",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:295 «51f1dc3968334db6»",
-          "reconstruction/src/domains/eew/eew.ts:552 «66224699b9d11746»",
-          "reconstruction/src/domains/eew/eew.ts:583 «3ec78c2aad9e3950»",
-          "reconstruction/src/domains/eew/eew.ts:607 «8cf8503515b3efc1»",
-          "reconstruction/src/units/eew/eew-unit.ts:233 «49e8a8bf60caf9d6»",
-          "reconstruction/contracts/p2-eew-unit.json:210 «2e7bdfdff97cc1af»",
-          "reconstruction/contracts/p2-eew-unit.json:216 «a6ef516b8c0c2b17»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/contracts/p2-eew-unit.json"
         ]
       },
       {
         "id": "P3-LIFE-AC02",
         "requirement": "F01の閉鎖: 77_01_30_260101_VXSE45_FINALのEventIDを20260101000000＋i、ReportDateTimeを2026-01-01T10:00:00+09:00＋i×30秒（i=0..511）に替えた通常の最終報512件を各報時刻の時計で受理すると、gate 512・current 512（最終報のcurrent〔terminal true〕。受けた時に2分が過ぎていない物で、期限の入力で回収するまで残る、P4-EEW-DISPLAY-001）・pending intent 2（最後の報のdesktopとsound）で、nextDeadlineは終端のcurrentのcurrentUntilを含めた最も早い期限（最初の最終報のcurrentUntil 2026-01-01T10:02:00+09:00）。intentの15秒TTL（2026-01-01T14:15:45+09:00）のdeadlineでintentが失効した後のnextDeadlineは、残る最終報のcurrentの最も早いcurrentUntil（2026-01-01T14:16:00+09:00）。最初のgateのretainUntil（2026-01-02T10:00:00+09:00）の1 ms前の時計で、ReportDateTime＝その時計（horizon内）にした新しいEventIDの通常報は従来どおりcapacityExceeded（horizonの判定が容量より先なので、報時刻を寄せないとeewHorizonStaleになり容量に届かない）。最初のretainUntilちょうどのdeadlineでgateが1件減り、同じ時計の新しいEventIDの報（ReportDateTime＝その時計）がchanged/semanticで受理される。90日後のdeadlineではgate 0・current 0・nextDeadline null（監査F01の観測gate 512・nextDeadline null・capacityExceededの反転）。",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:295 «51f1dc3968334db6»",
-          "reconstruction/src/domains/eew/eew.ts:583 «3ec78c2aad9e3950»",
-          "reconstruction/contracts/p2-eew-unit.json:360 «85c850dde0d58f7e»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p2-eew-unit.json"
         ]
       },
       {
         "id": "P3-LIFE-AC03",
         "requirement": "horizonと時刻の扱い（P3-LIFE-D-LATE=A・P3-LIFE-D-SKEW=A）: (1) 判定順はvalidateCandidate→recoveryの未適用→版のolder（P3-VERSION-MATERIAL-001のcompareVersionのolder。Control/DateTimeが同じときだけSerialの小さい報をolder、P3-VM-D-SAMETIME=AのEEWの例外。P3-VM-AC09(2)により統合担当が改訂）→同版のstale/duplicate→horizon→容量→採用とし、duplicateとolderのreason（stale）を変えない。(2) gateの無いsubjectの報はbase＋600,000≦wallでunchanged/stale（stateは同一参照、intents/outcomes空。gateも印も無いEventIDの取消は、採らずに取消のintentと印だけを足す、P3-NOTICE-LEDGER-001のP3-NL-AC04の(5)）とし、診断を1件だけ出す: {level:\"WARN\", component:\"eew\", reason:\"eewHorizonStale\", inputId, unit:\"U-E\"}（既存の入力拒否の診断と同じ形で入力ごとに1件。続いた件数の集計は既存のdiagnostic sinkの出現回数に任せ、unitに計数・stateを足さない）。base＋600,000＞wall（＝599,999 ms前の報）は従来どおり採用し、この診断を出さない。(3) 既知subjectの取消はhorizon外でも採用し、currentの除去・同operation＋eventIdの旧pendingのsuperseded・R35の取消通知を従来どおり行う。既知subjectのhorizon外の取消は採用なので診断を出さない。既知subjectのhorizon外の非取消の版はunchanged/staleで、診断を出さない（hostの時計の進みでは最初の報から新規subjectとなり上の診断が出る）。(4) 時計を確かめた（basisがverifiedの）受信ではbase＝min(ReportDateTime, wall)、時計を確かめていない受信ではbase＝wall（P4-EEW-DISPLAY-001のAC02。統合担当の決め、2026-12-10、配送の改訂）。ReportDateTimeがwallより1時間未来の報も受理し、currentUntil＝wall＋600,000、retainUntil＝wall＋86,400,000とする。版の順序と同版の比較はcompareVersion（baseはReportDateTimeのまま。P3-VM-AC09(2)により統合担当が改訂）。",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:475 «d55b2c8e4e9e70d2»",
-          "reconstruction/src/runtime/owner-runtime.ts:118 «4b4c6774cb5a4b56»",
-          "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
-          "reconstruction/src/units/eew/eew-unit.ts:338 «973323028dc564f5»",
-          "docs/specs/reconstruction-p0-contracts.md:650 «5cea4232ff600572»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-LIFE-AC04",
         "requirement": "F17（同版訂正）: 77_01_30_260101_VXSE45_FINALのInfoTypeを訂正にし、全体・区域のForecastInt 4→3の版を空stateへ、続けて同じSerial・同じReportDateTime・同じ震源名とMで4→7の版を、どちらも報時刻の時計で受理する。2報目はchanged/semantic（従来はunchanged/duplicate）、訂正の最終報のcurrent（terminal true）が1件で、生きているcurrentは0（P4-EEW-DISPLAY-001）、gate 1、pendingはdesktop・soundの2件で本文「訂正: テスト震源 / M5.0 / 最大予測震度7」、1報目の2件はsupersededになる（P3-NOTICE-LEDGER-001の後はintentsから外れ、結果はEventIDの印に残る、P3-NL-AC05）。同じ4→7をもう一度送るとunchanged/duplicate。予測を変えず警報の判定（Q-NOTICE.payloadRules.warning、例えばHeadlineのKind Code 31の追加）だけを変えた同版・同時刻の訂正の最終報も、予報→警報の差としてchanged（従来はwarningClassの比較が終端で飛ばされduplicate）。比較材料は[予測全体, warningClass]のsha256（P3-LIFE-D-F17KEY）。currentがある場合の重複判定（直前currentの予測全体の同値とwarningClassの一致）は変えず、currentが無くgateがある場合だけgateの比較材料（P3-LIFE-D-F17KEY）で予測とwarningClassの差を判定する。gateは通知本文・予測全体・区域の配列を持たない。",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:460 «4fc2403a3608a88f»",
-          "reconstruction/src/domains/eew/eew.ts:461 «d3741060e43347e8»",
-          "reconstruction/src/domains/eew/eew.ts:475 «d55b2c8e4e9e70d2»",
-          "reconstruction/src/domains/eew/eew.ts:599 «b0942936e8d96798»",
-          "reconstruction/contracts/p2-eew-unit.json:218 «10cebe06fb6251af»",
-          "reconstruction/contracts/p2-eew-unit.types.ts:59 «917a8de8d29b7f5c»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/contracts/p2-eew-unit.types.ts"
         ]
       },
       {
         "id": "P3-LIFE-AC05",
         "requirement": "F11（U-Fの保持期限）: 受信でsubjectを採用するとき、retainUntil＝max(ReportDateTime＋604,800,000, 採用したsubjectのvalidUntil ?? −∞)とする（容量でunavailableを採用する場合はvalidUntil=nullなのでReportDateTime＋7日）。81_09_01_260605_VPWP50の全DurationをP10Dにした報は、validUntil＝retainUntil＝最終periodの終わりとなり、ReportDateTime＋7日のdeadlineでもactiveのままsubjectとgateが残る。validUntil−1ではactive、validUntilちょうどのdeadlineでは既存の規則どおりdecision changed/semantic・outcome deadlineApplied（effective noActiveItems）を出し、同じ手順の中でsubjectとgateを回収する（期限が一致するときもvalidUntilの失効を先に処理し、有効期間の後に7日を足さない）。validUntilがReportDateTime＋7日より前の報（実fixtureの3時間〜67時間の系列）は従来どおり（validUntilでnoActiveItems、ReportDateTime＋7日で回収）。各段階でencode→JSON→decodeがrestoredになる。",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:220 «452f18db560cfff3»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:137 «94dc4fe978fb5dd3»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:128 «e0a4a54ab3ca5140»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:242 «fe37dd1ffd636ef5»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:343 «c65d86bdce25607b»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:634 «fadca38e32211ea4»"
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json"
         ]
       },
       {
         "id": "P3-LIFE-AC06",
         "requirement": "U-Fの式の統一と既存の範囲: (1) receive・deadline（collect）・decodeで同じ式を使う。decodeのsubjectRowはretainUntilがReportDateTime＋7日と一致する、またはvalidUntil≠nullかつmax(ReportDateTime＋7日, validUntil)と一致する場合だけ受ける。前者は旧式で保存したsubject（validUntil＞ReportDateTime＋7日の旧値を含む）をそのまま読み、新式へ引き上げない。schemaの移行は無い。(2) 日時の上限は既存の範囲に合わせる: ReportDateTimeは既存のreportDateTimeの検証、validUntilは既存のinspect（TimeDefineの開始＋Durationが有限のDate）の範囲のままで狭めない。retainUntilはその範囲の有限numberで、JSONの往復で変わらない。(3) 未来skew: U-Fは既存どおりReportDateTimeを拒否せず生値で式に使う（decodeが式を再計算するため受信時刻で切り詰めない）。(4) 容量: 既存の512 subject・32 MiB・unavailable・capacityExceededの規則と退去順位を変えない。長いvalidUntilはsubjectの占有を延ばすが、同じ官署の次の報が採用されれば置き換わる。（今の器は U-F 36,851,287 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:409 «99bf89b958a06d85»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:22 «1cf52d92e0ca7cdd»",
-          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts:182 «ef82cd515267e875»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:358 «79cdbbfa9ad21414»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:428 «edfc0612c1bd0f79»"
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json"
         ]
       },
       {
         "id": "P3-LIFE-AC07",
         "requirement": "F14の保証範囲（D-HORIZON=A、条文だけ）: (1) U-E: 再受理horizonは10分（SEM-02）。gate（24時間）のある間は旧版の復活を防ぐ。gateの期限回収・容量退去・再起動（A1でgate非保存）の後は、horizon内（報の起点から10分未満）の旧報が新規subjectとして再び採用されうる（同じ版の再通知を含む）。(2) U-F: 新規受理で作るactiveはvalidUntilがwallより後のperiodを持つ報に限られる（既存のinspectと採用の規則）。保持期限がvalidUntil以上なので、有効中の旧報の復活は同じsubjectのgateが防ぐ。U-FはDurableでtrainingの容量退去の後だけ保証外。(3) U-T（津波予報のactive）・U-V（噴火警報のactive）など期限で消えないactiveを持つunitの再受理horizonは無制限とする。取消・版の記憶が保持される期間・容量・保存の範囲でのみ旧報の復活を防ぎ、期限GC・normal同士の容量退去・非永続stateの再起動の後に届いた古報は新規として受け入れうる。これは作者承認の残存リスクであり、この契約ではT/Vのコードを変えない。C12以降の新規unitは計画§9のパラメータ表のLifetime行でhorizonを明示する。",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:413 «6849f19804edf168»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:104 «ee67c3c47e745e7e»",
-          "reconstruction/contracts/p3-order-plan.md:379 «d7ffea3ecccbb72d»",
-          "docs/specs/reconstruction-p0-contracts.md:462 «70acf0666dc458a3»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-LIFE-AC08",
         "requirement": "延長しない・再起動A1: (1) U-Eのduplicate・stale・rejected・capacityExceeded・recoveryの未適用はstateを同一参照で返し（horizonの外と容量で採らない取消は、current・gateを変えずに取消のintentと印だけを足す、P3-NOTICE-LEDGER-001のP3-NL-AC04の(5)）、current/gateの期限を変えない。(2) restoreは従来どおりcurrent・gateを空で始め（P2-A4-AC08）、保存からcurrent/gateを作らない。再起動後の保証は報の起点からの10分のhorizonだけ（印のあるEventIDは、印の版より古い報をstaleにし、遅い取消を採る、P3-NL-AC04）（AC07(1)）。(3) U-Fの復元はdecodeした期限をそのまま使い、collectで到来済みの期限を適用する（P2-A6-SEM-01）。再送（同じReportRef）はduplicateでretainUntilを変えない。",
         "evidenceRefs": [
-          "reconstruction/src/units/eew/eew-unit.ts:296 «bc9a6b0d231d49e7»",
-          "reconstruction/contracts/p2-eew-unit.json:373 «7b6f64a3974ca83e»",
-          "reconstruction/contracts/p2-eew-unit.json:374 «3c39bc5d436ef7a6»",
-          "docs/specs/reconstruction-p0-contracts.md:474 «33206d8dd5ed3dee»"
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/contracts/p2-eew-unit.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-LIFE-AC09",
         "requirement": "既存条文の読み替え（旧契約の本文は変えない）: (1) P2-A4-AC06の「15秒の絶対TTL、familyごと三区分合算512 subject、取消・終端・shutdown」へcurrentの10分・gateの24時間の期限とdeadlineでの回収を足して読む。512の上限とRES-02の退去規則・capacityExceededの形は変えない（24時間内に512件を超えるnormal EventIDは従来どおりcapacityExceeded）。(2) P2-A4-AC02の「current失効」はSEM-01の失効を指す（retainedPredictionも除く）。(3) Q-NOTICE.duplicateCorrectionの「予測震度」の比較は、currentが無くgateがある場合はgateの比較材料で行う（AC04）。(4) Q-NOTICE.latchRules.lifetimeのlatchは印としてgateと別の寿命（P3-NOTICE-LEDGER-001のP3-NL-AC04の(6)）。evidenceUnknownUntilは復元の10分だけ（前は「最後のowner退去」とevidenceUnknownUntilの「回収」にgateの期限回収を含めた、AC01）。(5) P2-WEATHER-TIMESERIES-UNIT-001のP2-A6-RET-02（7日）とstorageRule「retainUntilはsubjectの最新採用報のReportDateTime＋7日」をP3-LIFE-RET-02の式へ、P2-A6-AC04の「7日retention」とcodecの検査をAC06へ読み替える。P2-A6-SEM-01（activeは原報のperiodで評価、7日をactive期限へ流用しない、復元で延長しない）は維持する。(6) P2-A4-AC10（R20）: 期限による失効・horizonのstaleはcurrentEstablished=nullで、根拠を作らない。",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-eew-unit.json:434 «634ff0769180b233»",
-          "reconstruction/contracts/p2-eew-unit.json:401 «b966e6e6ad5a6baa»",
-          "reconstruction/contracts/p2-eew-unit.json:218 «10cebe06fb6251af»",
-          "reconstruction/contracts/p2-eew-unit.json:210 «2e7bdfdff97cc1af»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:358 «79cdbbfa9ad21414»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:634 «fadca38e32211ea4»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:343 «c65d86bdce25607b»"
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json"
         ]
       },
       {
         "id": "P3-LIFE-AC10",
         "requirement": "既存試験の変更（変える前に差と理由を統合担当へ報告する）: 起草時の試作（寿命とhorizonだけを入れ、F17KEY・eewHorizonStale・U-Fの式は入れていない）でreconstructionのvitestは7ファイル19件が落ちた。試作から見込む期待値の変更はP2-A4-T13の1本（currentとgateの残るstateのnextDeadlineがnullでなくgate/currentの期限になる）。P2-A4-T11のR35境界は入力の変更に分類する（BASE_TIME＋616,000の新規subjectの報が報の起点から605,001 ms後でhorizon外になるので、報時刻を時計へ寄せ、evidenceUnknownUntilの端という境界の意味と期待値を保つ）。試作に入れていない部分を含め、ここに挙げていない期待値の変更が要る試験が出たら、変えずに止めて差と理由を統合担当へ報告する（AGENTS.md）。残りはEEWの報時刻（2024-04-17のfixture）と試験の時計（2024-06-13・2026-06-05など）の差が10分以上あることが原因で、報時刻か時計を寄せる入力の変更だけで期待値は変えない: eew-unit.test.tsのP2-A4-T06-R14、snapshot-sse/boundaries.test.tsのP2-A8-T07（11件）、cost.test.tsのP2-A8-T06、http-sse.test.tsのP2-A8-T05、execution-split/c4-measurement.test.tsのP3-C4-T10 K1、execution-split.test.tsのP3-C3A-T12、eew-e01/aux-measures.test.tsのP3-C4-T10 E14。共有の入力helper（projection-fixture.ts）を変える場合は、それを使う他の試験も緑であることを確かめる。delivery-fixture.tsの凍結したA4入力（eewEnvelope）は変えず、呼ぶ側の時計を寄せる。U-Fの既存試験は試作で落ちなかった。E01/C4の計測harnessの充填規則はP3-LIFE-D-HARNESS=Aにより申し送り（artifactRequirements）へ回す。",
         "evidenceRefs": [
-          "reconstruction/test/eew-unit/eew-unit.test.ts:260 «1b826d79e0291953»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:1318 «edd94ff0606b3b76»",
-          "reconstruction/test/snapshot-sse/cost.test.ts:17 «64414e21afe6bcb9»",
-          "reconstruction/test/eew-e01/aux-measures.test.ts:291 «4eca9a2dc8e471f2»",
-          "reconstruction/test/eew-e01/frames.mjs:138 «093a41fe5ebc308b»"
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
+          "reconstruction/test/snapshot-sse/cost.test.ts",
+          "reconstruction/test/eew-e01/aux-measures.test.ts",
+          "reconstruction/test/eew-e01/frames.mjs"
         ]
       },
       {
         "id": "P3-LIFE-AC11",
         "requirement": "最小実装と計算量: 新しい型・field・helperごとに「無いと何が壊れるか」を1行で示す（例: currentUntilが無いとcurrentの期限をnextDeadlineで出せずF01が残る。eewHorizonStaleが無いとhostの時計の進みで全EEWが黙って捨てられる）。gateの期限回収は共有の1関数で行う（latchの解除・evidenceUnknownUntilの延長はP3-NOTICE-LEDGER-001で無くなった、P3-NL-AC04の(6)）。RES-01を守り、全件×全件・state全体のJSON化・合計差分の帳簿を足さない。U-Fは既存のcollect・subjectDeadlineCacheの形を使う。既存試験の期待の変更はAC10で見込んだものに限り、それ以外が要るときは変えずに止めて報告する。",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:607 «8cf8503515b3efc1»",
-          "reconstruction/src/domains/eew/eew.ts:362 «a9f9a4e43769a0aa»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:137 «94dc4fe978fb5dd3»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts"
         ]
       },
       {
         "id": "P3-LIFE-AC12",
         "requirement": "横断不変条件とパラメータ表: この契約が満たすのはP3-X-C2（E/Fのactive・記憶・再受理・配送の寿命の分離、起点・期限境界の固定、再送・復元で延命しない、未来skew）、P3-X-C1のうちF17（同版訂正の識別を表示から分けてgateに残す）、P3-X-C3のうち期限の時制（失効・horizonのstaleでcurrentEstablished=null）、P3-X-C4のうちU-F（新しい式のstateが受信・期限・復元の後も保存・再decodeできる）、P3-X-C6のうちF17（訂正で旧pendingを差し替え、自然失効で取消の通知を作らない）。P3-X-C5（退去の適格性）は扱わない（K4）。パラメータ表のLifetime行: U-E＝生きているcurrent 起点＋10分・最終報のcurrent 起点＋2分・取消のcurrent 起点＋10分（起点は受けた時のbasisがverifiedでないreceiveでは受けた時刻、P4-EEW-DISPLAY-001）・gate 最後の版の起点＋24時間・horizon 10分・起点はmin(ReportDateTime, 受信時刻)・再起動後はhorizonだけの限定保証・容量忘却（RES-02の退去）後は保証外。U-F＝retainUntil max(ReportDateTime＋7日, validUntil)・activeはvalidUntilで失効・未来skewは既存どおり・再起動は保存から復元（延長なし）。Notification行: U-Eの自然失効は通知を作らない、F17の同版訂正はQ-NOTICE correctionで差し替え。",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:364 «5e1acee1ff023c32»",
-          "reconstruction/contracts/p3-order-plan.md:363 «8fe2a1f116ce15af»",
-          "reconstruction/contracts/p3-order-plan.md:365 «4bb3437bae54dd66»",
-          "reconstruction/contracts/p3-order-plan.md:366 «af5f3c236df89072»",
-          "reconstruction/contracts/p3-order-plan.md:368 «125e18c065822856»",
-          "reconstruction/contracts/p3-order-plan.md:348 «2aa034878016ecd6»"
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-LIFE-AC13",
         "requirement": "起動時の時計チェック（残存リスク(3)の条件、作者裁定2026-10-10）: (1) 比べる相手はdmdata WebSocket v2のstart frameのtime（サーバーがstartを送った時刻のISO 8601文字列。旧築の型src/types.ts WsStartMessage.timeが同じ仕様を写している）。host.tsは接続ごとに最初に届くstartをすでに小frameの経路で解析しており、AC13の診断は新しい通信を足さない。時計の確かめのためのREST（GET /socket?status=open）とDateヘッダの読みはP3-CLOCK-CHECK-001が足す。(2) 形の正しいstart（P3-C2-START-RECORDの判定、timeの有無で変えない）を受けるたびに1回、skew＝startを受けたときのclock().wallTimeMs − Date.parse(time) を測る。timeは「YYYY-MM-DDThh:mm:ss(.小数)?(Z|±hh:mm)」でDate.parseが有限のときだけ使う。|skew|≧300,000 msならERROR、60,000≦|skew|＜300,000ならWARN、＜60,000なら診断なし。reasonはskew＞0でhostClockAhead、skew＜0でhostClockBehind、component=\"host\"、count・durationMsは付けない（host.tsの既存の診断の流儀。同じ診断の繰り返しはsinkのcountが数える）。timeが無い・形が違う・Date.parseが有限でないときはWARN hostClockUnverifiedを1件。(3) 数値の根拠: 60秒はP3-LIFE-D-SKEWの起点の詰め（未来の報を受信時刻へ寄せる）が効き始め、版の時刻の比較がずれ始める目安。300秒はhorizon（600秒）の半分で、進みがEEWを捨てうる手前。往復と片道の遅れ（通常1秒未満）とtimeの秒の丸めはこの幅に含める。(4) ずれを見つけても受信・EEWの判定・接続を止めず、時刻を補正しない。startのtimeはP3-CLOCK-CHECK-001の確かめの物差しにもなる（時計は補正しない）。出口は既存の診断のsink（保存する診断の記録）だけで、ディスプレイに新しい要素を作らない。測るのはstartの制御frameの処理の中で、受信経路（dataの投入）に入れない。(5) 再接続ごとに同じ判定を行う（費用はstart 1件ごとの定数）。",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:280 «fc3a857a6d74fa2d»",
-          "reconstruction/src/host/host.ts:283 «1b1c46f5a7c98e4f»",
-          "reconstruction/src/host/host.ts:228 «2b486aba370f5fa1»",
-          "reconstruction/src/host/host.ts:52 «d550290865b3dfa7»",
-          "src/types.ts:576 «0ce12d8cfc86ded5»",
-          "reconstruction/contracts/p3-dmdata-connect.json:368 «833c08385b420406»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:50 «a9f7c76b22c3a12f»"
+          "reconstruction/src/host/host.ts",
+          "src/types.ts",
+          "reconstruction/contracts/p3-dmdata-connect.json",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts"
         ]
       }
     ],

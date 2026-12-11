@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "6c0fcf6019eca446611ae3df729d70b52ee5e298",
-    "sha256": "078b7c06bf66b0c8252ea05c34abdf0c8559deba6c6efd129bb989c02a7542a5",
+    "sha256": "32d6acd5f0009044f710fdb90fdb4ead67abb9af27d839b31b99c0183978868f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-TO-D-SPLIT",
@@ -503,20 +501,15 @@
         "id": "P3-TO-AC01",
         "requirement": "【発注 1】置き場と材料の口（P3-TO-D-MATERIAL・D-EXTRACT-PATH・D-ORIGIN・D-LINES）: (1) 新設の reconstruction/src/terminal/ と reconstruction/test/terminal/ を本契約が持つ。型は reconstruction/contracts/p3-terminal-output.types.ts (2) owner の側: terminal/material.ts に export function terminalReport(material: DecodedMaterial, unit: RuntimeUnitId): TerminalReport | null を置き、owner-host.ts の input の場合で、返信に載せる output の outcomes に、その入力の unit の kind accepted で change が semantic か revisionOnly の outcome があり（内容の同じ続報も旧築と同じく 1 報として出す〔VPWS50 は材料を作り定期要約に数えるが、前に出した報と同じなら端末の列に積まない、P3-TL8-AC04〕〔U-V の VFVO53 と U-B の VPOA50 は材料を作り定期要約に数えるが、端末の列に積む時を P3-TL10 で決める（まとめて出す・対応報を待つ・出さない）、P3-TL10-AC01・AC03〕。tsunami-unit・seismic-unit は内容の同じ報を revisionOnly にする）、material.origin が live か replay のときだけ 1 回呼ぶ（例外: P3-TL5-AC01 の満潮の報は outcome が無くても呼ぶ）。U-E は呼ばず null。結果は inputDone の返信の新しい欄 terminal: TerminalReport | null に載せる（p3-execution-split.types.ts の inputDone の型。recoveryInput の返信は null） (3) 読む要素（どれも XML の生の文字、無ければ null）: Head と Control の共通（TerminalHead: Control/Title・Head/Title・Head/Headline/Text・ReportDateTime・InfoType・Control/Status・EventID・Serial・Control/PublishingOffice。head の operation だけは XML の字でなく、decode が確かめた運用区分〔material.operation〕を写す、P3-TERMINAL-RAIN-EVICT-001）。地震（U-Q）: Body/Earthquake の Hypocenter/Area/Name と座標と Magnitude（description・condition 属性）、Body/Intensity/Observation の MaxInt・MaxLgInt と Pref/Area の Name・MaxInt・MaxLgInt（区域の段、市町村と観測点は読まない）、Comments/ForecastComment/Text、Comments/URI、Body/Text。津波（U-T）: Body/Earthquake の震源、Tsunami/Forecast/Item（Area/Name・Category/Kind/Name・FirstHeight の ArrivalTime と Condition・MaxHeight の TsunamiHeight と Condition・Station の Name と HighTideDateTime）、Tsunami/Observation/Item/Station（Name・FirstHeight の ArrivalTime・Initial・Condition・MaxHeight の DateTime・TsunamiHeight・Condition）、Tsunami/Estimation/Item（沖合の情報の沿岸で推定される津波）、Comments/WarningComment/Text、Body/Text。短い形（ほかの 9 unit）: 共通の欄と、対象（target）＝Body の文書の順で最初の Area/Name（南海トラフは null、VPWS50 は「全国」、P3-TL8-AC01。台風〔U-Y〕は Body の文書の順で最初の TyphoonNamePart から作る字〔「台風第1号（DAMREY）」か Remark の字〕、P3-TL9-AC05）と、帯の段（level、AC09）。読み方は decode-material/xml-read.ts の関数（P3-XML-READERS-001 の集約）を使い、新しい読み取りの関数の写しを作らない (4) publisher の側: host の config に欄 terminal?: TerminalSink を 1 つ足し（host.ts:44 の行の中身）、onInputDone（host.ts:182〜:193）で返信を渡す呼び出しを 1 つ足す（:192 の行の中身）。TerminalSink は返信を受けて O(1) で列に積むだけ（AC08）。host が入力 ID を振って owner に渡さなかった入力は inputDropped で受けて O(1) で列に積む（P3-TERMINAL-DEBUG-REJECT-001）。urgent の owner が止まったことは ownerStopped で受け、O(1) で列に積むほかに desktop と音の子を 1 回ずつ起こす（P3-OWNER-STOP-NOTICE-001）。端末が渡すのは返信の terminal〔地震の取消の報では、同じ返信の outcomes のうち unit U-Q の accepted の outcome の facts から取った震源名と発生時刻の 2 つの字を report の単位に足す、P3-TL9-AC02〕と、output の outcomes のうち unit U-E の outcome（facts.report を持つもの）と、output の units の view の unreadableCards のうち inputId がその入力のカード（P3-TO-D-UNREADABLE、作者裁定 A。発注 2） (5) 無いと: 地震・津波・短い形の端末の行に見出し文・震源・満潮時刻・発表した官署が出せない（Q-TO-FACTS）",
         "evidenceRefs": [
-          "reconstruction/src/runtime/owner-host.ts:121 «8f7955f32d3a74cf»",
-          "reconstruction/src/runtime/owner-host.ts:134 «da44b8a4aa43cad1»",
-          "reconstruction/src/runtime/owner-host.ts:193 «23accdf9096d56f5»",
-          "reconstruction/contracts/p3-execution-split.types.ts:122 «60744ac6cfe7149f»",
-          "reconstruction/src/runtime/composition-root.ts:138 «d2cdbb29215723fd»",
-          "reconstruction/src/runtime/composition-root.ts:941 «6ce06413a549c6e2»",
-          "reconstruction/src/host/host.ts:182 «26aeb254c6d4535e»",
-          "reconstruction/src/host/host.ts:44 «b1828b49ba6e9a26»",
-          "reconstruction/src/units/unreadable.ts:76 «f1c095536f67b7f0»",
-          "reconstruction/src/units/unreadable.ts:78 «0af6ef3947ad1c91»",
-          "reconstruction/src/decode-material/xml-read.ts:42 «f6750367c3eb6039»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:309 «0945856dde68b769»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:277 «22d0c9f83deb6a55»",
-          "docs/specs/reconstruction-p0-contracts.md:649 «bcc7fbb79d790552»",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/contracts/p3-execution-split.types.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/units/unreadable.ts",
+          "reconstruction/src/decode-material/xml-read.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-terminal-output.types.ts",
           "reconstruction/contracts/p3-eew-facts.types.ts"
         ]
@@ -525,69 +518,45 @@
         "id": "P3-TO-AC02",
         "requirement": "【発注 1】書き出しの列（O02、P3-TO-D-WRITER・D-DROP）: (1) terminal/output.ts に export function createTerminalOutput(options) を置く。作るのは writer の worker 1 本（起動先は resolveRepoPath(\"reconstruction/dist/src/terminal/writer-worker.js\")。reconstruction/tsconfig.json の rootDir は reconstruction、outDir は reconstruction/dist なので src/terminal/ の file は dist/src/terminal/ に出る。owner の worker〔host.ts:156〕と同じ形で、resolveRepoPath は path を補わない）と、main の側の列 1 つ。main の仕事は、材料（返信から取った TerminalReport・EEW の outcome・行の文字）を列に積むことと、worker の手が空いたら列の頭からまとめて 1 回 postMessage することだけ。整形（AC03〜AC07・AC09〜AC14）と書き込みは worker が行う。書き先は、fd 1 が TTY なら worker が O_WRONLY | O_NONBLOCK | O_NOCTTY で開き直した端末（Linux は readlinkSync('/proc/self/fd/1') の装置の path、/proc の無い macOS は /dev/tty。装置の path を開くと別の open file description になり、O_NONBLOCK が main の fd 1 に移らない）、pipe と file は fd 1。TTY でどちらも開けなければ fd 1 へは戻らず、(2) の EPIPE の後と同じ扱いにして、message listener の登録の後に 1 回だけ「この端末を書き込み用に開き直せないため、この端末には電文や返事を表示しません（受信と通知は続けます）」を出す。この警告は待たずに書けるときだけ出す（作者裁定、Q-TO-IMPL-1 (1)）: fd 2 が TTY なら Linux は /proc/self/fd/2 の装置の path を同じ形で開いて 1 回だけ書き、EAGAIN や開けないときは諦める。/proc の無い macOS は出さない。fd 2 が TTY でなければ fd 2 に 1 回だけ書き、失敗したら諦める。worker は標準出力にも標準エラーにも、blocking の TTY へ書かない。worker への in-flight は 1 回分（P3-TO-RES-01 の byte まで）で、worker の書き終わりの返事で次を送る (2) 書き先はどれも非 blocking（TTY は開き直した fd、pipe は libuv が非 blocking にした fd 1）。fs.writeSync が EAGAIN を投げたら、worker は Atomics.wait で 50 ms 待って同じ所から書き直す（main は待たない）。ほかの書き込みの失敗（EPIPE など、O10 の stdout の失敗）は、それ以後の書き出しをやめ、列を捨てて数えるだけにする（受信は止めない。worker の例外で process を落とさない） (3) 列は 1 本で、REPL の出力も電文と同じ単位として積む。上限は P3-TO-RES-01 の byte の 1 つ。超えたら種類によらず古い順に出力の単位を丸ごと落とし、上限より大きい 1 単位は積まずに落とし（D-DROP）、落とした数を数え（REPL の echo と prompt は数えない）、次に worker へ送る頭に「（表示が間に合わなかったため、N 件の表示を省きました）」の 1 行を置く (4) REPL の出力: createTerminalOutput が返す output（Writable。write は列に積むだけ、columns と rows は process.stdout の値を返し、process.stdout の resize を転送する）を repl.ts の createInterface の output にし（:425 の行の中身）、repl.ts の out（:68）と cli.ts の起動の後の行（:357〜:361）も列を通す。runRepl の options に欄 terminal を 1 つ足す（:282 の行の中身）。電文のブロックを書くときは、worker が今の行を消し（\\r と行の消去）、ブロックを書き、prompt と入力中の文字（main が積む時に readline の getPrompt と line を写す）を書き直す (5) 試験のために writer を差し替える口（options.write。既定は worker）を持つ。差し替えた writer は main で動き、返事を返さなければ列は進まない (6) 停止: cli.ts の終わり（stop の後）で close() を呼ぶ。close は列の残りを最長 1 秒書かせ、書き終わりの返事が来れば worker.terminate() を待つ。1 秒で返事が来なければ、worker.unref() と terminate() を呼ぶだけで待たずに resolve し、列の残りは捨てる。Node の process.exit は worker の thread を join するので、worker は write(2) の中で止まらない作り（(1) の非 blocking の書き先と (2) の Atomics.wait の待ち）にし、terminate がその待ちを止める（終了を延ばさない。Q-TO-IMPL-1 (1)） (7) 無いと: SSH の向こうの端末が止まったとき main の write(2) が止まり、受信と通知が止まる（D-WRITER）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
-          "docs/specs/reconstruction-p0-contracts.md:1786 «87707d6e22ba7759»",
-          "docs/specs/cli-terminal-output.md:28 «11fd6bdc660dca4c»",
-          "reconstruction/src/cli/repl.ts:425 «be0a038c457c3de2»",
-          "reconstruction/src/cli/repl.ts:68 «887c1ba3e75088ea»",
-          "reconstruction/src/cli/repl.ts:282 «4d1bbb0e22b25764»",
-          "reconstruction/src/cli/cli.ts:369 «e9f3366748ddf46e»",
-          "reconstruction/src/cli/cli.ts:374 «9dad2ba2e167382b»",
-          "reconstruction/src/host/host.ts:654 «2e82717c7bdadcab»",
-          "reconstruction/src/host/host.ts:156 «25188f036e0fbb6a»",
-          "reconstruction/cli/fleq.mjs:22 «35f85fde5f5d2ad4»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/cli/fleq.mjs"
         ]
       },
       {
         "id": "P3-TO-AC03",
         "requirement": "【発注 1】色（Q-TO-COLOR-1・Q-TO-COLOR-2）: (1) 色は root の依存の chalk 4.1.2 を worker の中で new chalk.Instance({ level }) にして付ける。新しい依存を足さない (2) level は main が起動の時に 1 回決めて worker へ渡す: 環境変数 NO_COLOR が空でない文字なら 0。標準出力が TTY でなければ chalk の判定（0）のまま。chalk の判定が 1 か 2 なら 3 に引き上げる（旧築の src/index.ts と同じ） (3) 色の役目と実際の色は spec の §3.1 の表を 1 つの表（terminal/ の 1 file の定数）に写し、震度の段と長周期の段も同じ表に持つ。整形の関数は役目の名前で色を引き、RGB を直に書かない (4) 色が 0 のとき、帯の文字と震度・階級の値は文字だけで読める（色だけで区別する所を作らない）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:68 «42c00299e9532d36»",
-          "docs/specs/cli-terminal-output.md:69 «400cb55bb2ac62a0»",
-          "docs/specs/cli-terminal-output.md:70 «0769597b7fd4a016»",
-          "docs/specs/cli-terminal-output.md:72 «2c6013084c8d15bb»",
-          "src/index.ts:13 «d90c3f46badd5886»",
-          "src/index.ts:14 «971313d1ce60168f»",
-          "src/ui/theme.ts:70 «e6d7229f0d7d2960»"
+          "docs/specs/cli-terminal-output.md",
+          "src/index.ts",
+          "src/ui/theme.ts"
         ]
       },
       {
         "id": "P3-TO-AC04",
         "requirement": "【発注 1】幅（Q-TO-W-1）: (1) 桁数は main が列に積む時ではなく worker へ送る時に process.stdout.columns を読み（無ければ 80）、送る単位ごとに worker へ渡す。途中で端末の大きさが変われば次の送りから合う (2) 桁の数え方: 全角（Unicode の East Asian Width が W か F）を 2 桁、ほかを 1 桁（罫線の ━ と ─ は 1 桁。spec の図の幅の数え方と同じ）。依存を足さず、範囲の表を持つ小さい関数 1 つ（shortcut のコメントで、表に無い字を 1 桁に数えること） (3) 60 桁以上は spec の図の形。罫線は min(桁数, 80) まで伸ばす。60 桁未満は、見出しの罫線から発表時刻を外して次の行に出し、表の 1 行を地域の行と値の行の 2 行に分ける (4) どちらの形でも、電文の文（見出し文・本文の引用）は桁数で折り返して字下げし、URL は折らずに 1 行で出す。地域の一覧は桁数で折り返し、2 行目から地域の列の位置まで字下げする。表の列は、足りなければ地域名の列だけを詰め（末尾を … にする）、震度・階級・高さ・時刻の列は詰めない。地域名を詰めても入らなければ、その表を 60 桁未満の形で出す (5) どの桁数でも、出す行は桁数を越えない（URL の行を除く）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:76 «75e2b0ba668251dc»",
-          "docs/specs/cli-terminal-output.md:88 «92a8bdfca2603b73»",
-          "docs/specs/cli-terminal-output.md:89 «02ee9a609c3acf74»",
-          "docs/specs/cli-terminal-output.md:84 «a8e55629cd091a19»",
-          "docs/specs/cli-terminal-output.md:92 «3df1432fba45cd3f»"
+          "docs/specs/cli-terminal-output.md"
         ]
       },
       {
         "id": "P3-TO-AC05",
         "requirement": "【発注 1】緊急地震速報（spec の §5.1、Q-TO-EEW-1〜8）: (1) 材料は U-E の outcome の facts（report・serial・terminal・warningClass・prediction）。帯の段は警報が warning、予報が caution、取消が cancel (2) 図の 5 つ（警報の第 2 報〔37_01_01 を 2 報目として〕・予報の第 1 報・取消・最終報・PLUM）の行と順に合わせる。見出し文が空の報は見出し文の行を出さず、震源の行を最大予測震度の行より先に出す。仮定震源の報は M と深さを出さず、到達予想時刻の欄に Condition を短くして出す。地域の一覧の無い報は表の見出しも出さない。長周期階級の無い報はその項目を出さない。最大予測震度の変化の理由が 9 の取消でない報は、仮定震源の報を除き、要点の震源の行の下に補足の薄い字で「PLUM法による予測震度変化」の 1 行を出す（P3-TL9-AC03） (3) 前の報の値と矢印（「4 →」）は、端末が EventID ごとに覚えた前の報の最大予測震度と違うときだけ出す（覚えは P3-TO-D-CANCEL-PHRASE と同じ 64 件の表） (4) 取消の 3 行目は P3-TO-D-CANCEL-PHRASE。文の形は旧築の eewCancelTargetPhrase に合わせる (5) 特殊値: M と深さは description・condition から旧築と同じ文字（例「M8を超える」「ごく浅い」「700km以上」）にし、全角の英数字は半角にする。値が読めないときは「不明」と出し、項目を落とさない（O02 の特殊値） (6) 設定した地域が一覧に無いときは何も足さない（Q-TO-EEW-5）。一覧に載るときの印は本契約で作らない（Q-TO-REGION-MARK）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:111 «614d80ddfaefefa4»",
-          "docs/specs/cli-terminal-output.md:171 «d924b518313925e5»",
-          "docs/specs/cli-terminal-output.md:172 «fb9b96e842fdb132»",
-          "docs/specs/cli-terminal-output.md:174 «db8e3948d749701b»",
-          "docs/specs/cli-terminal-output.md:209 «ce14131d2693c562»",
-          "docs/specs/cli-terminal-output.md:238 «234c32f4f6f99411»",
-          "src/utils/cancel-target-phrase.ts:37 «d077d1f3c66e689e»",
-          "reconstruction/contracts/p3-eew-facts.types.ts:20 «073c4c2293133123»"
+          "docs/specs/cli-terminal-output.md",
+          "src/utils/cancel-target-phrase.ts",
+          "reconstruction/contracts/p3-eew-facts.types.ts"
         ]
       },
       {
         "id": "P3-TO-AC06",
         "requirement": "【発注 1】地震（spec の §5.2、Q-TO-Q-1〜5、H08）: (1) 図の 5 つ（VXSE53・VXSE51・VXSE52・VXSE62・VXSE61）の行と順に合わせる。取消の報は取消の文の下の 3 行目に「取り消したのは <時刻><震源名>の地震の情報です」を出す（P3-TL9-AC02、§5.2 の取消の図）。地域は震度ごと（VXSE62 は長周期階級ごと、各地域の最大震度を括弧で）に 1 行にまとめ、全角の空白で区切る。震度 1・2 の地域も電文にあれば全部出す。ForecastComment の文は末尾の行の上。VXSE62 は URI と「長周期地震動についての詳しい情報は、以下のURL（気象庁ホームページ）からご確認ください」の 1 行。出さない定型文（揺れの目安の 5 行、VXSE61 の度単位の文）は出さない (2) 帯の段（H08）: 最大震度 5 弱以上か長周期地震動階級 2 以上は warning、最大震度 4 は caution、3 以下と震度の無い震源の情報は plain、取消（InfoType 取消）は cancel。境目は通知の音の段（P3-C7-NOTICE-LEVELS）と同じ値で、端末の側で 1 か所に書く (3) 特殊値（O02）: 契約が読む段の震度（Observation の MaxInt と Pref/Area の Area の MaxInt）の値だけを扱う（長周期階級の MaxLgInt は値の字をそのまま出し、空の値の condition は扱わない）。値が文字（例「5弱以上未入電」）ならその字のまま、要素はあるが値が空なら condition 属性の字（例「未入電」）を値の欄に出し、要素も condition も無ければ「不明」と出す。どの場合も区域の行を落とさない。M の不明は description の字（半角に寄せる）。市町村と観測点の段は読まない（AC01 (3)）ので、その段の特殊値は扱わない。Observation の MaxInt が「5弱以上未入電」（値の字か、値が空で condition の字）のときの帯の段は、H08 の 5 弱以上に当てて warning にする（危ない側に倒す）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:34 «e1f8abc010c1bb5c»",
-          "docs/specs/cli-terminal-output.md:36 «51107f93a2bcfafd»",
-          "docs/specs/cli-terminal-output.md:245 «1628470c3d202452»",
-          "docs/specs/cli-terminal-output.md:246 «5b5cabd37e49f3bf»",
-          "docs/specs/cli-terminal-output.md:300 «f44e19cef15a1885»",
-          "docs/specs/cli-terminal-output.md:344 «c4d15bf129c77a69»",
-          "docs/specs/cli-terminal-output.md:345 «660bc1f0d4bd5c75»",
-          "docs/specs/reconstruction-p0-contracts.md:3035 «cffe9b9877228250»",
+          "docs/specs/cli-terminal-output.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-terminal-output.types.ts"
         ]
       },
@@ -595,18 +564,15 @@
         "id": "P3-TO-AC07",
         "requirement": "【発注 1】津波（spec の §5.3、Q-TO-T-1〜4、監査 A1）: (1) 図の 3 つ（VTSE41・VTSE51・VTSE52）の行と順に合わせる。区分の名前はその区分の最初の行にだけ。到達予想時刻は時と分、発表の日と違う日だけ日を添える。津波予報（若干の海面変動）の地域は表の下に空白で区切って並べる。高さの無い行は欄を空ける。満潮時刻は地域ごとに観測点と時刻の組を並べる。観測した津波は観測点ごとに第 1 波とこれまでの最大波。沖合の観測は最大波の高さを、どの幅の形でも落とさない（60 桁未満の 2 行の形でも高さの欄を詰めない）。沿岸で推定される津波があれば観測点の表の下に津波警報の表と同じ形で出す (2) 帯の段（Q-TO-T-3）: 大津波警報を含む報は purple、津波警報を含む報は warning、津波注意報までは caution、津波予報だけと解除は plain、取消は cancel。区分は Kind の名前で見る (3) 観測の機器の種類（GPS波浪計、水圧計）は出さない",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:404 «f4c425831b8279b7»",
-          "docs/specs/cli-terminal-output.md:408 «ab33eabde89f446c»",
-          "docs/specs/cli-terminal-output.md:450 «e7820582e5ebfff1»",
-          "docs/specs/cli-terminal-output.md:472 «4b7b0658a2dfed30»"
+          "docs/specs/cli-terminal-output.md"
         ]
       },
       {
         "id": "P3-TO-AC08",
         "requirement": "【発注 1】計算量と大きさ（AGENTS.md の受信経路の計算量、P3-TO-RES-01〜03）: (1) publisher（main）の 1 回の受信の仕事は、返信の terminal の参照を列に積むこと、output の outcomes のうち U-E のものを探すこと（その返信の outcomes の数に比例）、地震の取消の報で同じ返信の outcomes から U-Q の facts の 2 つの字〔震源名と発生時刻〕を取ること（P3-TL9-AC06 (3)、U-E を探すのと同じ列を 1 回見る）、定期要約の数を 1 足すこと、全国の集約通報の表を覚えた 1 つと比べること（P3-TL8-AC04・AC05 (2)）、降灰予報（定時）のまとまり〔20 件までの並び〕と記録的短時間大雨の待ちの表〔Map、端末の上限 256〕に置く・外すこと（返信の U-B の accepted の subjects を 1 回見る。表が空で VPOA50 でもなければ見ない、P3-TL10-AC04 (1)）、気象警報・注意報時系列情報（VPWP50）のまとまり〔U-F の自分の記録の subject → 報の Map、64 件まで〕に置く・外すこと（VPWP50 の返信だけ、その返信の outcomes の U-F の accepted の subjects を 1 回見る。種類の合わせと官署の数えは束を出す時だけ、P3-TL11-AC05 (1)）だけで、整形・JSON.stringify・列全体の走査・全 unit の view の走査をしない。列の byte は積む時に 1 回だけ見積もる（U-F の VPWP50 は時系列のまとまりに置く時にも 1 回。P3-TERMINAL-OVERSIZE-001）（TerminalReport は件数の上限があるので件数から見積もり、文字列の長さを足す。JSON にしない） (2) owner の terminalReport は decode 済みの tree を 1 回だけ線形に辿る。（台風の暴風域に入る確率の府県の行は、scan の後に 5日積算と時系列の 2 つの節の Item の列を 1 回ずつ見る。P3-TERMINAL-LAYOUT-016 の P3-TL16-AC01 (5)）読む区域・観測点は P3-TO-RES-02 の件数まで（越えた数は omitted に数え、端末は「ほか N 件」の 1 行を出す） (3) 材料を作る時間を、配送の前に Mac で最も大きい fixture（VTSE41・VTSE51・VXSE53 と 18 の気象の最大）で測り、成果物に表で書く。どれかが 5 ms を越えたら配送の前に止めて報告する（owner の urgent の場所は津波を持つので、EEW の E01 の予算に効く）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
-          "reconstruction/src/host/host.ts:182 «26aeb254c6d4535e»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/host/host.ts",
           "AGENTS.md"
         ]
       },
@@ -614,101 +580,67 @@
         "id": "P3-TO-AC09",
         "requirement": "【発注 2】短い形（spec の §5.4、Q-TO-S-1〜3）と処理できなかった報: (1) 9 unit（weather-current・weather-timeseries・landslide・flood・local-bulletins・typhoon・briefing・volcano・nankai）は帯の行・見出し文・末尾の行の 3 つ。帯は Control/Title から「（Ｒ」と全角数字と「）」の版の印を除いた題名と、対象（AC01 (3) の target）と発表時刻〔VPFT50・VPAW51・VPWP50・VPWW55〜61 は Head/Title から版の印を除いた題名で対象を付けない。Head/Title が無いか空なら今の形（VPWW55〜61 は Control/Title から版の印を除いた題名だけで対象を付けない）、P3-TL9-AC01・P3-TL12-AC01〕。末尾は種類のコードと PublishingOffice のまま（電文の空白も電文のまま。VXKO70 は半角の空白で連名）。VPWP50 の同じ便の 2 件以上は P3-TL11-AC01・AC03 のまとめの形（帯は Control/Title から版の印を除いた題名と「 N件」、その下に種類の行、末尾は「VPWP50 ・ N 官署」）にする。見出し文が空の報は見出し文の行を出さない。取消でない VPWW55〜61 は、Kind の Status が「解除」のものを見出し文の行の下に「<Kind の Name> 解除」と区域の並びの解除の行で出す（P3-TL12-AC03）。EventID は出さない (2) 帯の段は Q-TO-S-2 の表を、owner の terminalReport が unit ごとの読み方で level にする（特別警報・警戒レベル 5 相当・噴火警戒レベル 4・5 と噴火速報・巨大地震警戒は purple、危険警報・警戒レベル 4 相当・土砂災害の危険警報・噴火警戒レベル 3・巨大地震注意と調査中は warning、警報・警戒レベル 3 相当・噴火警戒レベル 2・竜巻注意情報〔区域が全部なしの解除の報、Body の Kind が 1〜255 個で全部が Code「0」か Name「なし」の報は plain、P3-TL9-AC04〕・記録的短時間大雨情報は caution、注意報・解除・気象解説・台風・噴火予報・南海トラフ地震関連解説情報は plain、取消は cancel）。unit ごとに読む要素（Kind の Code・Name、噴火警戒レベルの Code、情報の種類）を表にして成果物に書き、表の各行に fixture の例を 1 つ当てる。purple の帯は罫線を紫、帯の文字を白の地に黒にする (3) 図の 4 つ（VPWW55 福井・VXKO70 古座川・VFVO50 浅間山・VYSE50）の行に合わせる (4) P3-TO-D-UNREADABLE（作者裁定 A）: 返信の unit の view の unreadableCards のうち inputId がその入力のカードを、帯「━ 処理できなかった電文 <種類のコード> ━…━ HH:MM:SS 発表 ━」（発表時刻が無ければ「受信」、帯は地の色なし）と「<題名> を処理できませんでした。」（題名が無ければ種類のコード）の 2 行で出す。unknownType のカード（unit の受け持ちの表に無い型と notPorted の型。owner が U-M の view に置く）は選ばず、端末に出さない（P3-TL13-AC02） (5) P3-TO-D-STATUS-MARK（作者裁定 A）: Control/Status が通常でない報（EEW は outcome の subject の operation が normal でない報）の帯の題名の後ろに「（訓練）」「（試験）」を付ける",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:480 «d24349a29a330afa»",
-          "docs/specs/cli-terminal-output.md:634 «ac0d75ec8384aca1»",
-          "docs/specs/cli-terminal-output.md:636 «7703bab93e52b358»",
-          "docs/specs/cli-terminal-output.md:637 «6f2e5004dc154f6f»",
-          "docs/specs/cli-terminal-output.md:638 «d8654378e356f57e»"
+          "docs/specs/cli-terminal-output.md"
         ]
       },
       {
         "id": "P3-TO-AC10",
         "requirement": "【発注 2】回線（spec の §6.1、Q-TO-C-1〜4、H24・H25・H29、P3-DC2-AC08 (7)）: (1) 端末は 1 秒ごとに host.status() を 1 回読み、前に読んだ値と比べる（変化を知らせる口は無い）。読む仕事は O(1) (2) 切れた: lostConnections が前の値より増えたら、増えた数だけ、spec の図の「━ 回線が切れました ━…━ HH:MM:SS ━」と「HH:MM:SS から受信できていません。自動で繋ぎ直しています。」を出す。時刻は HostStatus の新しい欄 lastLossFrameWallMs（切断の時点の最後の受信の wall。ping を含む）で、気付いた時刻は帯の右。lastFrameWallMs は読む前に新しい接続の frame で上書きされうる（切断の直後に手で retry した場合、host.ts:234 → :649 → :295）ので使わない。lastLossFrameWallMs は host の dispatchLost（host.ts:234 の行の中身）で lostConnections を増やすときに root.lastReceivedWallMs を写して固め、次の切断まで変えない（変数は :216 の行の中身に宣言、status() の戻りは :655 の行の中身に足す。型は p3-cli-repl.types.ts の HostStatus の :90 の行の中身に lastLossFrameWallMs: number | null）。2 回以上の切断が 1 回の読みの間に起きたら、行は増えた数だけ出し、時刻は最後の切断のもの (3) 戻った: connection が connected になり、前に切れた行を出していたら「── 回線が戻りました ── HH:MM:SS から HH:MM:SS まで（m 分 s 秒）受信できていませんでした ──」を 1 行（dmdata に繋ぐ起動では、start の受理〔HostStatus.classifications が入る〕を読んだ読み取りで出し、その読み取りで外れた区分の未契約の行を先に出す。P3-DMDATA-NO-CONTRACT-002 の P3-NC2-AC09、作者の裁定 P3-NC2-D-NOTICE-ORDER 2026-12-07 15:11） (4) デスクトップ通知: 切れるたびに「回線が切れました（HH:MM:SS から受信できていません）」を、音なしで adapter の desktopNotice（P3-TO-D-CONN-NOTIFY-PATH）で出す。30 分の中で 3 回目の切断は「回線が不安定です（30 分で 3 回切れました）」にし、その後 30 分続けて繋がるまで切断の通知を出さない（端末の行は切れるたびに出す）。覚える切断の時刻は直近 3 つだけ。止めるのは P3-TO-D-CONN-NOTIFY（作者裁定 A）のとおり、分野 connection が off のときと mute が効いている間（mute の rules の有無によらない）。分野 connection の key は C18 の発注 3 が足すので、それが配送されるまで（FleqSettings.notify は旧築の 18 分野の閉じた union で connection を持たない）は on として扱う。読むのは cli.ts が起動の時に作り通知の門と REPL に渡している通知の設定の object（notificationSettingsFrom の戻り、cli.ts:320）と同じもので、createTerminalOutput がその参照を受け、通知を出す時に O(1) で読む（設定 file を読み直さない、値の出どころを 2 つにしない） (5) 一度も繋がらない: 起動から lastFrameWallMs が null のまま lastFailure が null でない値になったら、spec の表の理由 6 種の文を出す。同じ理由は続けて出さず、理由が変わったときだけ出す。最初に受信したら以後出さない（noContract は P3-DMDATA-NO-CONTRACT-001 の AC04 (2) で受信の後も出す） (6) 入力の行の印（切断中・繋ぎ直しの回数）は TerminalControl.promptLabel が作る（P3-TO-D-PROMPT）。繋ぎ直しの回数は failedAttempts をそのまま使う（P3-DC2-AC02 (2)。C18 の status の表示と同じ数）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:677 «bfaf727f08ae9815»",
-          "docs/specs/cli-terminal-output.md:709 «e474b4a8e6a9575c»",
-          "docs/specs/cli-terminal-output.md:710 «b08e97c95a7cfea1»",
-          "docs/specs/cli-terminal-output.md:711 «262ab433019143b1»",
-          "docs/specs/cli-terminal-output.md:713 «a9149cb5b7f8c5bb»",
-          "docs/specs/reconstruction-p0-contracts.md:3051 «59cd1745f08d91fb»",
-          "docs/specs/reconstruction-p0-contracts.md:3052 «d186ebc6e48c2d73»",
-          "docs/specs/reconstruction-p0-contracts.md:3056 «ac7133d4f617fb1e»",
-          "docs/specs/reconstruction-p0-contracts.md:3128 «cadd3139a876de33»",
-          "docs/specs/reconstruction-p0-contracts.md:3132 «e5a25ca549961227»",
-          "reconstruction/src/host/host.ts:653 «9531ba1e392e2c62»",
-          "reconstruction/src/cli/cli.ts:320 «af49fbae123bea1e»",
-          "reconstruction/src/notification-delivery/adapter.ts:228 «51a3dfe295040a9b»",
+          "docs/specs/cli-terminal-output.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/notification-delivery/adapter.ts",
           "reconstruction/contracts/p3-dmdata-connect-002.json",
-          "reconstruction/src/host/host.ts:234 «12503cfd5b79b4ea»",
-          "reconstruction/src/host/host.ts:295 «dd330d17bbf6c7c8»",
-          "reconstruction/src/host/host.ts:649 «0233faeeb2eae147»",
-          "reconstruction/contracts/p3-cli-repl.types.ts:90 «841979bd8d2139ef»"
+          "reconstruction/contracts/p3-cli-repl.types.ts"
         ]
       },
       {
         "id": "P3-TO-AC11",
         "requirement": "【発注 2】定期要約（spec の §6.2、Q-TO-R-1、P3-TO-D-SUMMARY）: (1) 1 行だけ「── HH:MM〜HH:MM の受信 ── EEW n件 ・ 地震 n件（最大震度 x） ・ 津波 n件 ・ 南海トラフ n件 ・ 火山 n件 ・ 気象 n件」。0 件の分野は出さず、全部 0 件なら「受信なし」。sparkline は出さない (2) 間隔の初めの値は起動の summaryInterval（--summary-interval と設定、cli.ts の resolved）で、0 か無しなら出さない。変えるのは TerminalControl.setSummaryInterval（C18 の発注 3） (3) 数えるのは AC01 の口を通った報だけで、持つのは分野ごとの件数と最大震度の 7 つの数（受信 1 回で O(1)）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:741 «740944585e241d7d»",
-          "docs/specs/cli-terminal-output.md:742 «b0d3236657a8e7d9»",
-          "docs/specs/cli-terminal-output.md:743 «237b4283b3ac2f74»",
-          "docs/specs/cli-terminal-output.md:744 «b074478f0d03b3a5»",
-          "docs/specs/reconstruction-p0-contracts.md:2373 «ac89d7c7db5a4eba»"
+          "docs/specs/cli-terminal-output.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-TO-AC12",
         "requirement": "【発注 2】待機 tips（spec の §6.4）: (1) 旧築の src/tips/ の知識の tips を terminal/ の下へ写す（reconstruction の tsc の rootDir の外を import しない）。コマンドの tips（commands-basic・commands-advanced）は新築の REPL にある入口の分だけ残し、廃止した入口（history・mode・tablewidth・infotext・filter・focus・night・theme・layout・fold・limit・test・detail・colors・stats・contract・socket・backup）の分を除く。旧築の中の仕組みを説明する tool-internals の分野は、新築では正しくない文（再接続の待ち・通知の分野の数など）を含むので写さない（Q-TO-IMPL-2 (4)） (2) 補足の薄い字で、先頭を 2 字下げて 1 行（幅に入る tips の形。前に空行を 1 行置き、幅に入らない tips は句点で分け、まだ入らない文は幅の中の最後の読点「、」の後で折って続きの行を 4 桁下げる。P3-TL13-AC03）。既定の間隔は 30 分（設定の waitTipIntervalMin があればその値、0 は出さない）。最後に何かを出してから間隔の分だけ何も出していないときに 1 つ出す（入力の echo と入力の行の書き直しは「何かを出した」に数えない。C18 の発注 3 が入力の行を 1 秒ごとに書き直すため、P3-CLI-D-O3-PROMPT。--debug の行〔AC17〕も数えない。--debug は観察のための起動で、tips の出方を変えない。P3-TERMINAL-DEBUG-TIP-001）。降灰予報（定時）のまとまりと記録的短時間大雨の待ちの表に置いた報は、置いた時に「何かを出した」に数える（P3-TL10-AC01 (8)・AC03 (3)）。気象警報・注意報時系列情報のまとまりに置いた報も同じ（P3-TL11-AC01 (8)）。選び方は旧築の tip-shuffler の写し (3) 変えるのは TerminalControl.setTipInterval（C18 の発注 3）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:760 «5485498e6b19b2d9»",
-          "docs/specs/cli-terminal-output.md:761 «822124990edfc1bc»",
-          "docs/specs/cli-terminal-output.md:762 «2395fc891b7f9e24»",
-          "docs/specs/reconstruction-p0-contracts.md:2376 «38c375fdf78cd4ba»",
-          "src/tips/waiting-tips.ts:63 «c129b2195f56d66e»",
-          "src/tips/waiting-tips.ts:104 «2bb919e5bf3db43f»"
+          "docs/specs/cli-terminal-output.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/tips/waiting-tips.ts"
         ]
       },
       {
         "id": "P3-TO-AC13",
         "requirement": "【発注 2】起動時の update check（spec の §6.5、Q-TO-R-2）: (1) 確かめ方は旧築の update-checker の写し（npm の registry、失敗したら GitHub、24 時間の cache、環境変数 FLEQ_NO_UPDATE_CHECK で止める）。cache の置き場は settingsPaths().directory の下 (2) host の起動の後に非同期で 1 回だけ。起動と受信を待たせず、失敗は何も出さない (3) 新しい版があれば「新しい版があります: v<今> → v<新>  npm install -g <package.json の name>@latest」（コマンドの部分は補足の薄い字） (4) 環境変数 FLEQ_WS_URL がある起動（watch の子）では確かめない（試験と watch がネットに出ない）【照合は P4-TERMINAL-EXTERNAL-TEXT-002 で末尾まで固定（P4-TET2-D-VERSION=B）】",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:770 «1f3e79b4a3236e21»",
-          "docs/specs/cli-terminal-output.md:771 «948a0ce7ad8a6faa»",
-          "docs/specs/reconstruction-p0-contracts.md:2381 «bea5f823f929910d»",
-          "src/engine/startup/update-checker.ts:13 «96fa8de862d6018a»",
-          "src/engine/startup/update-checker.ts:28 «d6ab3a08b43214de»"
+          "docs/specs/cli-terminal-output.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/startup/update-checker.ts"
         ]
       },
       {
         "id": "P3-TO-AC14",
         "requirement": "【発注 2】起動時のまとめ（spec の §6.6、Q-TO-D-1、P3-TO-D-DIGEST）: (1) host の publishDisplay（host.ts:591 の行の中身）で、snapshot.recovery.digest が null でない最初の 1 回だけ端末へ渡す (2) 形は spec の図（分野の順は digest の units の順〔P3-REC-D-ORDER-AND-LIMIT=A の U-T → U-V → U-Q → … → U-Y〕、分野ごとに件数、新しい順の見出し 3 件、「ほか <種類のコード> n 件」。種類のコードは omitted の key〔headType〕のまま、2 つ以上なら全角の空白で並べる。題名を引く表は足さない〔作者裁定 Q-TO-D-2、2026-11-03〕）。unsatisfied の分野は「再取得に失敗しました」で 0 件と書かない。beforeWindow なら見出しの罫線の下に「7 日より前の情報は再取得していません」を薄い字で。時刻は reportDateTime、無ければ receivedAt (3) digest が作られない起動（{ wsUrl }、telegram.* を購読しない）では何も出さない 【P3-TERMINAL-LAYOUT-007 で改めた（配送の commit で当てた）】(2) の「ほか <種類のコード> n 件」は種類の題名にする（同じ題名は件数を足して多い順、表に無い種類は「その他」）。見出しの行は時刻と題名だけで見出し文を出さず、題名の末尾の [truncated:fieldLimit] は … にする。分野の名前は太字、件数は右揃え、0 件の分野は出さず、全部 0 件なら帯ごと出さない（Q-TO-D-2 の改め・Q-TO8-NO-CODE・Q-TO8-DIGEST、P3-TL7-AC01・AC02）",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:775 «4f03206b8e3158c5»",
-          "docs/specs/cli-terminal-output.md:794 «58fbb15371967449»",
-          "docs/specs/cli-terminal-output.md:795 «a1469d37c3316667»",
-          "docs/specs/cli-terminal-output.md:796 «ade324e936478549»",
-          "docs/specs/cli-terminal-output.md:797 «3e9467ef9bb2c3e7»",
-          "reconstruction/src/host/host.ts:591 «57bcacc5289ac442»",
-          "docs/specs/reconstruction-p0-contracts.md:3123 «3295135a55bc2849»",
-          "reconstruction/contracts/p3-recovery.types.ts:70 «d16fb1cb758aa091»"
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/src/host/host.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-recovery.types.ts"
         ]
       },
       {
         "id": "P3-TO-AC15",
         "requirement": "【発注 2】EEW ログ（spec の §7、P3-TO-D-LOGDIR、P3-EWF-AC05 の申し送り）: (1) 材料は U-E の outcome の facts.report。置き場は settingsPaths().directory の下の eew-logs、file の名前・見出し（「=== 緊急地震速報 EventID: <EventID> ===」と「記録開始: …」）・1 報のブロック・差分・取消のブロック・記録終了の行（「--- 記録終了 (<理由>) HH:MM:SS ---」）は旧築の eew-logger.ts（file 名 eew_<EventID>_<時刻>.log、buildReportBlock、closeEvent）の写し。閉じるきっかけは旧築と同じく、取消の報（理由「取消」）・最終報（「最終報」）・停止（「シャットダウン」。AC02 (6) の close の中で、開いている EventID を全部閉じ、同じ 1 秒の内で書き終わりを待つ）。旧築の「タイムアウト」（message-router.ts の EEW の追跡の期限）に当たる知らせは端末の口に無い（U-E の期限切れの outcome は deadlineDone の返信で、inputDone を通らない）ので、期限では閉じない。閉じたらその EventID を表から外し、その後の続報は旧築どおり見出しから書く。記録する欄は設定の eewLogFields（C18 の EewLogField の 12 個） (2) 既定は off。設定の eewLog が true のときと、TerminalControl.setEewLog(true, …) の後だけ書く (3) 書き込みは fs.promises.appendFile（追記で開き、無ければ作る）だけで、main を止めない。file を作り直さず、名前に接尾辞を足さない（旧築も報ごとに追記していたので書式は互換）。書き込みの鎖は全体で 1 本で、appendFile は一度に 1 つ、受けた順に走らせる（EventID ごとの順もこれで守る）。始めていない書き込みは 64 件までで、越えたら最も古い始めていない書き込みを捨てる（捨てた数は数えない。P4-AC13-REST-001、P4-AC13R-D-DROPPED=A）。始めた appendFile は取り消せないので最後まで走らせる。捨てるのは EventID を問わず最も古い書き込みなので、見出しや記録終了の行が捨てられたときは、その後の続報が見出しの無いまま同じ file に続く（書き込みが 64 件を越えて詰まったときだけ。Q-TO-IMPL-2 (2)）。EventID → path の表は 64 件まで（古い順に外す。旧築は上限なし）。閉じた EventID と表から外した EventID の続報は、旧築どおり見出しから、旧築の命名（eew_<EventID>_<秒までの時刻>.log）の path に書く。同じ秒で同じ path になるときは、旧築と同じく同じ file に追記で見出しから続く。(4) 取消の報は取消の文だけを書き、震源も仮定震源の印も書かない（Q-TO-L-1） (5) dmdata の規約で EEW は personal 限定。書くのは利用者の設定の場所だけで、repo・診断・標準出力の外へ写さない",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:831 «1897c3a144684fd5»",
-          "docs/specs/cli-terminal-output.md:833 «9bdf2bf317349f96»",
-          "docs/specs/reconstruction-p0-contracts.md:2375 «1f2661ac116d42b6»",
-          "src/engine/eew/eew-logger.ts:22 «91d4fda9dcaffb04»",
-          "src/engine/eew/eew-logger.ts:122 «a39558e208338732»",
-          "src/engine/eew/eew-logger.ts:219 «98317cbe1c9e8a1b»",
-          "src/engine/eew/eew-logger.ts:292 «5a56c4ce64c22e4b»",
+          "docs/specs/cli-terminal-output.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/eew/eew-logger.ts",
           "reconstruction/contracts/p3-eew-facts.json",
-          "src/engine/eew/eew-logger.ts:59 «0718f0c14418bba7»",
-          "src/engine/eew/eew-logger.ts:191 «30d948ec918874d1»",
-          "src/engine/eew/eew-logger.ts:262 «b7154216febe3910»",
-          "src/engine/messages/message-router.ts:913 «5f80dd8b5f1187c5»",
+          "src/engine/messages/message-router.ts",
           "src/engine/presentation/processors/process-eew.ts"
         ]
       },
@@ -716,7 +648,7 @@
         "id": "P3-TO-AC16",
         "requirement": "【発注 2】C18 の発注 3 への口（Q-TO-C18-ENTRIES、P3-TO-D-PROMPT）: createTerminalOutput の戻りに TerminalControl（p3-terminal-output.types.ts）を持たせる。setSummaryInterval(0〜) は次の区切りから効く。ただし 0 はその場で止め、数と区切りを捨てる（区切りに 1 行を出さない。2026-11-03 作者裁定 A、C18 の P3-CLI-D-O3-SUMMARY-OFF）。summaryNow は今の時間の要約を 1 行出して数を 0 にする（区切りを過ぎた直後なら、先に区切りを通して前の時間の要約を 1 行出し、2 行目は出さない。C18 の P3-CLI-AC27 (1)）。setTipInterval(0〜1440)。setEewLog は AC15 の (2)。clear は画面を消す制御の列（\\x1b[2J\\x1b[H）を書き出しの列に積む。promptLabel は「FlEq> 」を基にした文字を返し、切れている間（AC10）は「FlEq [切断中 HH:MM:SS から・繋ぎ直し n 回目]> 」、clock の elapsed・clock・uptime は旧築の prompt の時計の形（「FlEq [● HH:MM:SS]> 」など）。値の検査・設定の保存・REPL の返事の文は C18",
         "evidenceRefs": [
-          "reconstruction/src/cli/repl.ts:425 «be0a038c457c3de2»",
+          "reconstruction/src/cli/repl.ts",
           "reconstruction/contracts/p3-cli-repl.json",
           "reconstruction/contracts/p3-terminal-output.types.ts"
         ]
@@ -725,24 +657,17 @@
         "id": "P3-TO-AC17",
         "requirement": "【発注 2】--debug と lowmem: (1) 起動の --debug（C18 の発注 1 は CLI 自身の設定だけを標準エラーへ出す）のとき、端末は AC01 の口を通った入力ごとに「debug: <種類のコード> <入力 ID>（<unit>、出した｜出さない）」を薄い字の 1 行で出す（書き出しの列を通す）。出さない理由は「採らなかった」か「取り直し」の 2 つと、VPWS50 の「前と同じ」（P3-TL8-AC04 (8)）と、「まとめて出す」「対応報を待つ」「出さない・対応報あり」「出さない・待っていた報の取消」（P3-TL10-AC01 (8)・AC03）だけ。返信に種類のコードが無い入力は、種類のコードと unit を書かずに「debug: <入力 ID>（出さない・採らなかった）」の形にする（Q-TO-IMPL-2 (3)）。host が入力 ID を振って owner に渡さなかった入力（ingress の拒否、VXSE43 を捨てる、停止か無応答の owner への拒否、mailbox の拒否）は、TerminalSink の inputDropped で受けた時点に「debug: [<種類のコード> ]<入力 ID>（出さない・断った <reason>）」か「debug: VXSE43 <入力 ID>（出さない・捨てた）」を出す。通った入力の行は owner の返信の後なので、入力 ID の順は前後しうる（P3-TERMINAL-DEBUG-REJECT-001） (2) lowmem は P3-TO-D-LOWMEM のとおりコードを足さない。発注前点検で node --optimize-for-size のもとで worker の中の v8.getHeapStatistics と main の値の flag が同じに効くことを 1 回確かめ、記録する",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2382 «819786a9cb03a4b9»",
-          "reconstruction/src/cli/cli.ts:90 «d8d0e4505004389b»",
-          "reconstruction/src/cli/cli.ts:307 «6826729ae6278b43»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/cli/cli.ts"
         ]
       },
       {
         "id": "P3-TO-AC18",
         "requirement": "統合担当の改訂と申し送り: (1) spec:2373 の行を、行の数を変えずに「| 定期要約 | 時刻つきの 1 行（sparkline は 2026-11-01 作者裁定 Q-TO-R-1 で廃止） | `summary-tracker.test.ts:54–143`、`docs/specs/cli-terminal-output.md` §6.2 | 互換必須（2026-09-14 作者）。sparkline は廃止可（2026-11-01 作者） |」に置き換える（他の契約の «» は 0 件）。spec:3129 の文末の「何回で出すか」の句（C19 へ送った問い）を「30 分で 3 回（cli-terminal-output.md の Q-TO-C-3）。」に、spec:3172 を「- （決めた）「回線が不安定です」を出す回数（H25）: 30 分で 3 回（Q-TO-C-3）。」に置き換え、spec:3181 を「- （決めた）設定した地域が EEW の予測の一覧に無いときは何も出さない（16.2.1、cli-terminal-output.md の Q-TO-EEW-5）。」に置き換える（どれも他の契約の «» は 0 件）。spec:3131 は P3-DMDATA-CONNECT-002 が引くので変えない。置き換えは起草の commit で行い、同じ commit で本契約の «» のうち置き換えた行を引く 5 件（spec:2373 を引く AC11・AC18、:3129・:3172・:3181 を引く AC18）を付け直して meta.sha256 を取り直す (2) 計画 p3-order-plan.md: :84 の C19 の行に状態の句を書き足し、末尾に「端末の出力（2026-11-03）」の節を足した（:637 は変えない） (3) 本契約の配送で改める他の契約の条文: P3-CLI-REPL-001 の Q-CLI-SPLIT の【発注 3】に TerminalControl の名前と、P3-TO-D-CONN-NOTIFY（作者裁定 A）の分野 connection（key・REPL の読み替えの表の 1 行）を足し、「--debug の電文の側の表示も C19 と一緒に入れる」を、本契約の AC17 へ移したと改める（C18 の発注 3 は --debug の電文の側を持たない）。P3-CLI-REPL-001 の P3-CLI-AC16 の (7)（HostStatus の欄の定義）に lastLossFrameWallMs（AC10 (2)）を足す。P3-CLI-REPL-001 の Q-CLI-FACTS の (7) と P3-CLI-D-O2-TEXT の reason の「REPL の返事は…電文の表示の滞留の上限（B13、spec:382）の外」を、「REPL の返事も本契約の書き出しの列に入り、端末が詰まれば電文と同じく古い順に落ちうる（P3-TO-D-DROP）」に改める (4) 設定した地域の印は H50 の対応表の契約に送る（Q-TO-REGION-MARK）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2373 «ac89d7c7db5a4eba»",
-          "docs/specs/reconstruction-p0-contracts.md:3129 «69ea4310361f5ac9»",
-          "docs/specs/reconstruction-p0-contracts.md:3172 «f680ae6221156095»",
-          "docs/specs/reconstruction-p0-contracts.md:3131 «802c45797ba3d07c»",
-          "reconstruction/contracts/p3-order-plan.md:84 «cd7824517f8b7547»",
-          "reconstruction/contracts/p3-order-plan.md:637 «c518f6ebf619e10f»",
-          "reconstruction/contracts/p3-order-plan.md:647 «c7641c333f63618c»",
-          "docs/specs/cli-terminal-output.md:744 «b074478f0d03b3a5»",
-          "docs/specs/reconstruction-p0-contracts.md:3181 «a830d43064124352»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/cli-terminal-output.md",
           "reconstruction/contracts/p3-cli-repl.json"
         ]
       }
@@ -897,7 +822,7 @@
         "referenceIds": [
           "P3-TO-AC05",
           "P3-TO-AC06",
-          "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ],
         "behavior": "契約境界（spec:382 の B13「特殊値と取消を保持」、【発注 1】）。reconstruction/test/terminal/seismic.test.ts の 1 つの it で表を回す: synthetic_phase4a_VXSE51_special（Area の段に、値が空で condition「未入電」の MaxInt と、値が「5弱以上未入電」の MaxInt を持つ）は、2 つの区域がどちらも行に残り、値の欄が「未入電」と「5弱以上未入電」。32-35_10_01 の VXSE51 の取消は帯の段が cancel。M の不明（description「Ｍ８を超える巨大地震」）は T03 の VTSE41 の行が「M8を超える巨大地震」であることで見る。深さの特殊値は corpus に fixture が無いので、深さを文字にする関数に手書きの description（「ごく浅い」「７００ｋｍ以上」）を当てて「ごく浅い」「700km以上」"
       }

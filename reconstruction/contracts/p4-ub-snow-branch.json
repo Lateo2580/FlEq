@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "e7a7e9f056f7087befe1cdbe4defcb9a249cef69",
-    "sha256": "004f2c1c780e855e7bb7672e4c8531b4baa4c1b5cc13b87f17fd69a685ee9b31",
+    "sha256": "cd45fe176272194f2de1f9f4010f763b0289119e22d5468c709f90f86ee8ada2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-UBS-D-WHOLE",
@@ -335,38 +333,26 @@
         "id": "P4-UBS-AC01",
         "requirement": "目的の場面（P4-UBS-D-WHOLE=A〔作〕、カード:25〜:29 の場面を彦根の公式サンプルの形で写す、P4-UBS-D-FIXTURE=B）: 空の state に、82_01_03_241031_VPBS50 の EventID を JPOD240001_202401241028、ReportDateTime と Control/DateTime を 2024-01-24T10:28:00+09:00、Serial を 11、観測の地点（Station の Name・Code）を美浜町新庄・1057997 にした報を 10:28:00 に受けると、U-B の記録は subject normal/VPBS50/JPOD240001_202401241028 の active で、retainUntil は 12:28:00（元報の ReportDateTime＋2 時間、briefing-unit.ts:35）。同じ形で EventID を JPOD240001_202401241223、時刻を 12:23:00、Serial 12、地点を高浜町山中・1057996 にした報を 12:23:00 に受けると、新しい記録 normal/VPBS50/JPOD240001_202401241223（retainUntil 14:23:00）が足され、10:28 の記録は同じ値のまま残る。12:23:00〜12:27:59.999 の view には 2 件が載り、12:28:00 の期限処理（verified）で 10:28 の記録が view から外れる。12:23 の受理で作る通知は desktop と sound に 1 件ずつで、段は warning、transition は activated（表 §1 の N1）。今のコード: 12:23 の報は subject normal/VPBS50/JPOD240001 の記録の位置を引き（briefing-unit.ts:461）、その記録を差し替える（:492）。新しい記録の観測は新しい報の観測だけ（:274）なので、美浜町新庄の観測が消え、view は 1 件。無いと: 同じ親番の短時間大雪の報が 2 時間の内に続くと、前の地点の観測が自分の期限より早く画面へ渡らなくなる",
         "evidenceRefs": [
-          "reconstruction/src/domains/briefing/briefing.ts:70 «38fe9c4936c460da»",
-          "reconstruction/src/domains/briefing/briefing.ts:73 «6e550e7f0c08b046»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:35 «bd685834780fe4ac»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:464 «e0c825df85e073cc»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:495 «3a494e872069f1b7»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:274 «93fb3274ad714e8f»",
-          "reconstruction/contracts/p3-order-plan.md:540 «e669fad8909b31a4»"
+          "reconstruction/src/domains/briefing/briefing.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P4-UBS-AC02",
         "requirement": "判定（P4-UBS-D-MIXED・P4-UBS-D-PLACE）: (1) VPBS50 の系列は、:72 の whole（VPOA50 と取消）か、受理で採った items（LIMITS.items 4 件を越えた分を落とし〔briefing.ts:154・:156〕、区域の無い予測の item を除いた後〔:160〕）が 1 件以上で全部の種別が recordRain か shortSnow なら EventID の全体、ほかは「_」より前（briefing.ts:235 の行の中） (2) 親番のまま: 採った items が空の報、linearRainObserved・linearRainPredicted・unknown の item を 1 つでも含む報 (3) 種別は情報タグの Condition の表（briefing.ts:13 の KINDS）だけで決め、EventID の頭の字では見分けない (4) briefing-unit.ts:78 の allRecordRain は :504 の通知の段のためだけに残す。無いと: (1) が無いと AC01 が直らない",
         "evidenceRefs": [
-          "reconstruction/src/domains/briefing/briefing.ts:13 «89dff4ada9ad9e8c»",
-          "reconstruction/src/domains/briefing/briefing.ts:72 «ecda9005e1b051ee»",
-          "reconstruction/src/domains/briefing/briefing.ts:154 «e30221ff2eb28575»",
-          "reconstruction/src/domains/briefing/briefing.ts:156 «a69203fb7b3b983c»",
-          "reconstruction/src/domains/briefing/briefing.ts:160 «644bd0f3b31fe50f»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:78 «cf3eb36ff2e0f215»",
-          "reconstruction/contracts/p3-weather-notice.json:122 «8fc486675aa620ba»"
+          "reconstruction/src/domains/briefing/briefing.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/contracts/p3-weather-notice.json"
         ]
       },
       {
         "id": "P4-UBS-AC03",
         "requirement": "受理の全部の出口（表 reconstruction/contracts/p4-ub-snow-branch-tables.md の §0 の共通の規則 G1〜G6 と、§1・§2 の 45 マス）を、表のとおりに振る舞う。表から外れる振る舞いは発注の後に見つかったら止めて報告する。要点: (1) 移す（表 §1 の N5、D-MOVE=A）: 取消でない雨雪の報で、全体の記録が無く、親番に E の記録があるとき、版の比べ・通知の判定・通知の印の引き継ぎは親番の記録と行い、採ったら新しい記録を全体に置き親番の記録を同じ受理で外す。差分は G3 のとおり、移す元が見えていれば [親番 B→null replaced]、移す先が見えれば [全体 null→A] を別の項目で出す（1 つの組にまとめると、表示の変化の鍵が全体になり、親番のカードが外れたことが表示へ届かない。区域が全部除かれて見えない replaced の親番から移すときは全体の追加の 1 つだけ）。容量は G5: 移す元が比べる元なので退去せず、件数は変わらない。親番の pending は外す。手元の記録の未確認の印（unconfirmed）は ReportRef の subject を全体に書き換えて引き継ぐ (2) 採らないとき（duplicate・stale・held）は state を変えない。held の印は親番の記録に置き、ReportRef の subject を親番にする（読み戻しは ReportRef の subject が記録の subject と違うと payload を丸ごと拒む） (3) 取消（表 §2）: 全体に記録があれば当たり（C1）、無ければ記録の無い取消（C2・C3）。親番へは当てない（印を消すので、取消の当て先の条件 :567 の印の分は無くなる）。2026-12-03 に P4-UB-SNOW-BRANCH-002 で C2 を改め、親番の記録の EventID の全体が取消と同じなら全体へ移して当てる (4) 期限切れで先に返る出口（:421〜:430、表 §0 の G6）で移すとき（N5）: 移す元の親番の記録が見えなければ stale で state を変えない（:422。期限切れの記憶なら移さない）。見えれば親番と全体の pending を外し（:423 の行の中）、差分は [親番 B→null expired] と、移す先が見えるときは [全体 null→A]（:430 の行の中）。移す先は時計の 3 状態で変わる（:95〜:96）: verified は期限切れの記憶（見えない。記憶の期限も過ぎていれば置かない）、awaiting は active（見える）、unverified は保留の印 expiryPending つきの active（見えない）。鳴らさない。表の共通の規則（§0 の G1〜G6: 分類は受信時のタグ、通知と差分の条件、版の比べと held、容量、期限切れ）は今の処理のままで、マスはその上の差だけを書く (5) 通常の流れの変化（表 §3）: ① 発生 P_a ② 記録雨か短時間大雪へ訂正 ④ 同じ親番の発生 P_b で、今は ② の記録が ④ で上書きされ view 1 件、④ の通知は updated。後は ② が全体、④ が親番で view 2 件が各期限まで残り、④ の通知は activated（題・本文・段・channel は同じ）。② の待ちが残る間に ④ が来ると、今は ④ が ② を置き換えるが、後は両方が配られる。再送と取消の列: ③ の再送は duplicate、② の再送は取消の後は stale・取消の無い列では duplicate で鳴らない（今のコードの記録雨では 2 件目の cancelled、新しい active と通知が増える。表 §3） (6) 移す元を引く関数は :556 の空行の後、retarget の前に置く。retarget は線状の報で全体の記録があるときに全体を当て先にする処理（:564〜:565、D-FORWARD=A）だけを残す (7) VPBS50 の別枝の報は通知 ID の第 3 要素に記録の EventID の全体を持つ（briefing-unit.ts:313 の行の中、Q-UBS-IMPL-1）ので、同じ親番で同じ版の時刻でも別の通知 ID になり、旧い試行の配送の結果が新しい枝の通知を終わらせない（T05）。無いと: 親番の次の報が訂正した報の記録や取消の版を上書きし、同じ報の再送が別のカードになって鳴る",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:421 «a9466abd0ddd7d16»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:464 «e0c825df85e073cc»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:515 «0073439c5d20a32b»",
-          "reconstruction/test/expiry-form/expiry-form.test.ts:184 «62934aa552ae97cf»",
-          "reconstruction/test/expiry-form/expiry-form.test.ts:211 «65f6e8c672beb845»",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/test/expiry-form/expiry-form.test.ts",
           "reconstruction/contracts/p4-ub-snow-branch-tables.md"
         ]
       },
@@ -374,9 +360,8 @@
         "id": "P4-UBS-AC04",
         "requirement": "取消・訂正・次の報の場合の一覧（表に載らない時間の幅と保存の境）: (a) 短時間大雪の枝番の報の取消（D-CANCEL=A）: その報の記録だけを cancelled にし、取消の通知（段 cancel）を作る。同じ親番のほかの報の記録は残る（表 §2 の C1、T04） (b) 本契約の前の保存: 版が違うので読まれず、U-B は空で始まる（AC06）。前の保存の印つきの記録から始まる列は起きない (c) 線状降水帯の系列の記録の、最後の報の EventID の全体の取消は、P4-UB-SNOW-BRANCH-002 で記録を全体へ移して当て、鳴らす（H19、2026-12-03 の作者の答え。P3-EF-T06 の :217〜:223 を改めた） (d) 全体の側の種別の記録を線状降水帯へ直す訂正（D-FORWARD=A）: 記録は全体のまま中身が線状になる。後に同じ親番の線状の報が来ると親番に別に入り、同じ親番の線状降水帯のカードが自分の期限まで 2 枚並ぶ。その全体の記録への取消は当たってカードが消える（表 §1 の N6、P3-EF-T06 の :224〜:234 を改めた形） (e) 同じ親番の後の報（12:23）が来た後の、前の枝番の報（10:28）の訂正は自分の全体の記録に当たる（表 §1 の N6）。今のコードは親番の記録（12:23 の版）と比べて stale で捨てる (f) 枝番の無い報（EventID に「_」が無い）は全体と親番が同じ字なので、移すことも起きない。無いと: (d) を書かないと、同じ親番に線状のカードが 2 枚並ぶことが誤りに見える",
         "evidenceRefs": [
-          "reconstruction/src/domains/briefing/briefing.ts:72 «ecda9005e1b051ee»",
-          "reconstruction/test/expiry-form/expiry-form.test.ts:219 «4e67447cc50b74f8»",
-          "reconstruction/test/expiry-form/expiry-form.test.ts:222 «6420e07cdcf91150»",
+          "reconstruction/src/domains/briefing/briefing.ts",
+          "reconstruction/test/expiry-form/expiry-form.test.ts",
           "reconstruction/contracts/p4-ub-snow-branch-tables.md"
         ]
       },
@@ -384,46 +369,36 @@
         "id": "P4-UBS-AC05",
         "requirement": "変えないもの: (1) 線状降水帯は親番ごと。sequences の O02:44（item が unknown の彦根の報、subject normal/VPBS50/JPOD240001）と O03 の Y・H の期待は変わらない。P3-EF-T06（expiry-form.test.ts:164）の線状降水帯の行（:171 の YJPNB）も変わらない（:217〜:223 は P4-UB-SNOW-BRANCH-002 で改めた） (2) 通知の段: briefing-unit.ts:78 と :503・:504 は変えない。短時間大雪だけの報と、記録雨と短時間大雪の混ざる報は warning のまま（P3-WN-AC09 (2)） (3) 表示の期限（:35）・記憶の期限（:37）・件数の上限 256（:31） (4) 電文の本質・値・意味を変えない（気象庁の留意事項 §3）: 記録の題・Headline・観測・区域・EventID・Serial は受けた報の値のまま。変わるのは記録の数と置き場と、記録ごとの期限が自分の報の時刻で決まること (5) 画面と端末の字: 今の画面と端末は subject・series の字を描かない。表示の語彙の事実 series の値は全体の記録で EventID の全体になり、事実 inherited の値はいつも null（D-WIREFACT=A）。表示の形と版は変えない (6) VPOA50 と、記録雨の alias・相関待ちは変えない（alias は記録の EventID の全体で引くので、移った記録とも結ぶ。写しの P3-EF-T06 の :190〜:207 の列が緑）",
         "evidenceRefs": [
-          "reconstruction/test/expiry-form/expiry-form.test.ts:164 «ebdf72d830d5692b»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:78 «cf3eb36ff2e0f215»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:513 «c4001093f7d24beb»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:514 «c51497e929d45438»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:31 «a17c2482de520b10»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:37 «df0c8f03d7c1358e»",
-          "reconstruction/contracts/p3-weather-notice.json:122 «8fc486675aa620ba»",
-          "reconstruction/contracts/p3-briefing-unit.json:11 «dfc687985b849797»"
+          "reconstruction/test/expiry-form/expiry-form.test.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/contracts/p3-weather-notice.json",
+          "reconstruction/contracts/p3-briefing-unit.json"
         ]
       },
       {
         "id": "P4-UBS-AC06",
         "requirement": "保存（D-SCHEMA=B・D-INHERIT=B）: (1) 版を p3-briefing-unit-v8 にする。版の字は 8 か所（briefing-unit.ts:29、owner-runtime.ts:91、p3-briefing-unit.types.ts:119・:128・:171、briefing-fixture.ts:15、shared-runtime.test.ts:81、layout10.test.ts:359）。版の字を引く «» は本契約のほかに 0 本（2026-12-02 08:3x の git grep）。p3-hold-mark-units.json:172 の「p3-briefing-unit-v7」は過去の記録なので改めない (2) 欄 inherited を消す: Base の欄（:49・:67・:76）、作る所（:259〜:262）、読み戻しで欄 inherited を持つ行は拒む（:821〜:826）、型の欄（types.ts:84） (3) 前の版の保存: v7 の slot は版の一覧に無いので unknownSchema（checkpoint.ts:463）。どちらかの slot が unknownSchema なら U-B はその run で保存しない unit になる（:177〜:178）。両方が v7 なら checkpointRestoreRejected（ERROR）を 1 件残し空で始まる（:188〜:190）。v7 と v8 が混ざれば v8 を復元し、保存は止めたまま（:178・:197〜:199）で、このときも :178 で checkpointRestoreRejected（ERROR、:485〜:488）を 1 件残す。画面・端末・通知には出ない（Q-UBS-SCHEMA-BOOT） (4) 配送の手順（統合担当）: 開発機の新築の stateDirectory（Mac mini の ~/Library/Application Support/fleq-next/state/ ほか）の U-B-A.json・U-B-B.json のうち、slot の schemaVersion が p3-briefing-unit-v8 でないものを、統合担当が作者の了承を得て、新築を止めている間（v8 の最初の起動の前）に消す。今の版の slot は消さない。Pi は旧築なので消さない。起動の後に消しても、その run の保存の停止は解けない（前例 P3-UNIT-V-002 の配送の手順、P3-MIG-AC02 (1)(2)）。作者裁定 2026-10-20「P5 の前は初期化してよい」（p3-migration.json:94）の範囲。消さないと毎回の起動で U-B の保存が止まる。無いと: 印を消した後に前の保存の印つきの記録を読み、移す前提（雨雪に分類した報の記録は全体にあり、印は無い）が崩れる",
         "evidenceRefs": [
-          "reconstruction/src/checkpoint/checkpoint.ts:463 «6dc91675bd17df4e»",
-          "reconstruction/src/checkpoint/checkpoint.ts:178 «46ff3b1af5af6d7b»",
-          "reconstruction/src/checkpoint/checkpoint.ts:188 «0d7a23c67d3bc8ee»",
-          "reconstruction/src/checkpoint/checkpoint.ts:488 «33e05dd83e29d0a0»",
-          "reconstruction/src/recovery/recovery.ts:141 «4a4e7aa894e14da3»",
-          "reconstruction/contracts/p3-migration.json:94 «4bd99d77269ea680»"
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p3-migration.json"
         ]
       },
       {
         "id": "P4-UBS-AC07",
         "requirement": "計算量（P4-UBS-RES-01）: 判定は item の数に比例（4 以下）で受けた報 1 通に 1 回。移す元を引くのは subject の索引の引き 2 回（reportAt）で、外すのは edits に位置を 1 つ置くだけ。state の全体の走査・直列化・新しい索引は足さない。短時間大雪の報が報ごとの記録になって増える記録の数は、件数の上限 256 と退去の順（P3-C12-CAPACITY=A）の中に収まる（公式サンプルの福井の 4 通は 03:51・06:09・10:28・12:23 で、2 時間の内に重なるのは 10:28 と 12:23 の 1 組）。移すことは記録の数を増やさない",
         "evidenceRefs": [
-          "reconstruction/src/domains/briefing/briefing.ts:20 «98b645910aa93bd5»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:31 «a17c2482de520b10»",
-          "reconstruction/contracts/p3-persist-premises.md:501 «d365f25841c1b3ef»"
+          "reconstruction/src/domains/briefing/briefing.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/contracts/p3-persist-premises.md"
         ]
       },
       {
         "id": "P4-UBS-AC08",
         "requirement": "行の決まり: (1) briefing-unit.ts: :547 より前は行の数を変えない。中身を変えてよいのは :29（版）・:48・:49・:67・:76・:77（印の欄とコメント）・:259・:260・:262（印を作る所）・:391・:394・:407・:411・:462・:522（移すこと）・:423・:430（期限切れの出口）・:313（通知 ID の第 3 要素、Q-UBS-IMPL-1）だけ。:547 から後は行を足し引きしてよい。receiveCandidate の中に行を足す要が出たら、足す前に止めて報告する (2) briefing.ts は行を足さない (3) 付け直し（統合担当、配送）: 実装で中身が変わるかずれる他の契約の «» は 6 本（2026-12-02 08:4x の script .w02work/selfref.py で数えた）: p3-terminal-rain-evict.json:203（:430、中身が変わる）、p3-terminal-layout10.json:365（:596）、p3-weather-notice.json:704（:597）、p3-hold-mark-units.json:201（:714）、p3-version-material.json:426（:744）、p3-rain-recovery-cancel.json:198（:916）。ほかに変える行（types.ts・owner-runtime.ts:91・display-vocab.ts:237・試験の行・briefing.ts:235）を引く «» は 0 本 (4) 本契約の «» は、本契約が変えてよいとした行を引かない（自己参照 0 本、同じ script） (5) check-contract で、(3) のほかの «» が全部 PASS する。無いと: receiveCandidate の中に行を足すと、:404〜:538 の 19 行を引く «» と地の文の行番号がずれる",
         "evidenceRefs": [
-          "reconstruction/src/units/briefing/briefing-unit.ts:78 «cf3eb36ff2e0f215»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:513 «c4001093f7d24beb»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:514 «c51497e929d45438»",
-          "reconstruction/src/domains/briefing/briefing.ts:70 «38fe9c4936c460da»",
-          "reconstruction/src/domains/briefing/briefing.ts:73 «6e550e7f0c08b046»"
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/domains/briefing/briefing.ts"
         ]
       },
       {
@@ -432,7 +407,6 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-briefing-unit.json",
           "reconstruction/contracts/p3-expiry-form.json",
-          "reconstruction/contracts/p3-expiry-form.json:592 «a8a6b635b74732ca»",
           "reconstruction/contracts/p4-order-plan.md"
         ]
       }

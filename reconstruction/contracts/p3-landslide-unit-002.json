@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "0b4185c8ed55b69994f6079c490f3fdf736df60a",
-    "sha256": "667b9bd8f9e9a1451a40fed2831ebfae30a0c525bf563f0b80894e693b90d934",
+    "sha256": "e0d5e29170da7691f05872af739211f878f1841f9440c2f78d923ed269060d14",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-UL2-D-GAMMA",
@@ -189,34 +187,28 @@
         "id": "P3-UL2-AC01",
         "requirement": "H27 の比べの基準（P3-UL2-D-REACH=B・P3-UL2-D-LIVE-ONLY=A）: 採用の step で、候補の見える記録（採用の時点で期限前）ごとに、採用の直前の live（at.live）の同じ subject の記録と区域の段を比べ、上がった L4・L5 の区域があれば今どおり選ぶ（operation ごとに段の最も高い 1 件、通知済みの版〔K8 の印〕は除く、info、normal は desktop＋sound）。open は比べに使わない。場面ごとの基準: (1) 候補の間に live が動かない: owner-runtime の sameBase が通り、live の U-L の state は open と同じ欄を持つので、結果は今と同じ (2) live が動いた（受信・期限・取消のどれか）: owner-host が候補の本文を最新の live に当て直してから採用し、当て直した候補と live を比べる。live で L5 を知らせた（配った・配る途中の pending・容量で落とした のどれでも）官署に、取り直しの本文がその報と同じか古ければ duplicate か stale で候補の記録は live と同じになり、上がらないので作らない (3) live が open より上げて L5 を知らせた後、live でまた L4 に下がり、取り直しの本文がその L4 の報より新しい L5 なら、live=L4 と比べて info を作る。L4 の報より古い本文は stale で作らない (4) live で取消を受けて記録が cancelled（見えない）なら、live の記録の段は無いとして比べる（取消より新しい本文の L4・L5 は info、古い本文は stale で作らない） (5) live で期限が来て記録が expired か回収済みなら (4) と同じ (6) live に官署の記録が無いなら、候補の L4・L5 の区域は全部上がった扱い（open に記録が有っても同じ。open にも無ければ今と同じ。live の記録が容量の退去で消えた場合も含む。r1 でヘルツが確かめた: normal の取消の記録 1 件と training の active 127 件の後に normal を受けると、取消の記録が training より先に退去する）→ P3-H27-LIVE-UNITS-001（P3-H27L-D-UL-GUARD=A）で、live に記録が無く open に有る官署は open の記録と比べる（取消版が退去した官署の古い報で鳴らさない） (7) 候補の記録が見えないか期限を過ぎていれば今どおり選ばない",
         "evidenceRefs": [
-          "reconstruction/src/units/landslide/landslide-unit.ts:646 «9e07a9a2c73978ca»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:671 «e72e89f20cb2a2eb»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:672 «6cf323096092df2e»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:675 «1276c38ca832db78»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:677 «d01743aa0609acec»",
-          "reconstruction/src/runtime/owner-runtime.ts:663 «01831e52d61d5093»",
-          "reconstruction/src/runtime/owner-runtime.ts:729 «61454ecf7d8dcfd5»",
-          "reconstruction/src/runtime/owner-host.ts:225 «0f6799d1ae7251dd»",
-          "reconstruction/src/runtime/owner-host.ts:229 «ca17981f3cedd7ac»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:847 «fbd4b4a95ca7460b»",
-          "reconstruction/contracts/p3-recovery.json:37 «068c7a8178ee75e7»"
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/contracts/p3-recovery.json"
         ]
       },
       {
         "id": "P3-UL2-AC02",
         "requirement": "二重鳴りを直す（ヘルツの列）: 2026-10-28 11:57 に稚内で L4 の報 A を live で受け（warning の desktop）、取り直しが開く（open=A/L4）。一覧は 11:59 の L5 の報 C だけを返し、本文を取る間に live で 11:58 の L5（B、critical の desktop＋sound）と C（B と同じ段なので通知なし、印は B の版のまま）を受ける。採用のとき基点が変わったので候補の本文 C を最新の live に当て直し、C は duplicate。今は open=L4 と C=L5 を比べて info の desktop＋sound を作り、B の critical の pending 2 件を同じ subject・channel の置換で外す。直した後は H27 を作らず、B の critical の pending 2 件が残る",
         "evidenceRefs": [
-          "reconstruction/src/units/landslide/landslide-unit.ts:646 «9e07a9a2c73978ca»",
-          "reconstruction/src/runtime/owner-host.ts:229 «ca17981f3cedd7ac»",
-          "reconstruction/contracts/p3-weather-notice.json:400 «48262436a2bb56be»"
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/contracts/p3-weather-notice.json"
         ]
       },
       {
         "id": "P3-UL2-AC03",
         "requirement": "正しい引上げは鳴る（基準を替えても鳴らなくならない）: 稚内で 11:57 の L4 の報 A を live で受けた後に取り直しが開き（open=L4）、一覧が 11:59 の L5 の報 C を返す。本文を取る間に live で 11:58 の L4 の報 D（A と同じ段、通知なし）を受け、基点が変わったので C を最新の live に当て直す。採用で live=D/L4 と C=L5 を比べ、「宗谷地方土砂災害警報・注意報（…発表）」の info を desktop と sound に 1 件ずつ作る（今のコードでも同じ）。live が動かない場合（open=live=A/L4、取り直しで C/L5）も同じく info の 1 組。既存の recovery-projection.test.ts:226 の U-L の行は、記録の無い官署の L4 に H27 が出ることを見る（seed は宇都宮、本文は記録の無い稚内の L4）もので、同じ官署の L4→L5 は見ていない",
         "evidenceRefs": [
-          "reconstruction/src/units/landslide/landslide-unit.ts:677 «d01743aa0609acec»",
-          "reconstruction/test/recovery/recovery-projection.test.ts:226 «8daf82671a198252»"
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/test/recovery/recovery-projection.test.ts"
         ]
       }
     ],

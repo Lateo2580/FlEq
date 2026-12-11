@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "0b37f7668a6244f7d0b59a61f9f19c45e55fad1a",
-    "sha256": "bff6c5a6deb0de2f968f1bcb4426ddbc61ad00a8acbbcaaeec013a9c040971cc",
+    "sha256": "6adfc4594d25ea0acb41004904ea120a6dbffbd22a5b5eee9552d7379993577a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-PMB-D-PLACE",
@@ -161,44 +159,35 @@
         "id": "P3-PMB-AC01",
         "requirement": "試験の組み方: (1) 山は readScenario の R2S を runStage1 に peakOut つきで流して作る（runStage1 の結果の status が Pass であること）。一時の dir は os.tmpdir() の下に作り、afterAll で消す (2) pi-measure.mjs を子 process で --launches 1 --probe-seconds 15 で走らせる (3) launch-0/host-obs.jsonl に最初の \"point\":\"T2\" の行（投入が始まった印、道具の drain が見るのと同じ行）が出るまで待ち（上限 60 秒、越えたら Error）、道具の PID の直下の子を pgrep -P で引いて、ちょうど 1 本であることを確かめる（道具が spawn する子は host だけ、reconstruction/test/disaster/pi-measure.mjs:106） (4) host に SIGSTOP を送り、4 秒待って SIGCONT を送る。4 秒は手の確かめと同じ長さで、EEW は 200 ms ごとに送られ、T2 の行は投入の始まりの 250〜450 ms 後に見えるので、止めている間に 17 報以上が積もり、再開の時に予約の枠（RESERVED_ITEM_LIMIT 8、mailbox.ts:14・:108）を溢れて host が mailboxRejectedItemLimit で接続を切る（host.ts:270） (5) 試験が途中で落ちても、道具が終わっていなければ host に SIGCONT と SIGKILL を、道具に SIGKILL を送って残さない。道具が終わっていれば host は道具の後始末か disconnect で終わっているので、終わった PID には送らない (6) win32 では skip する（SIGSTOP・SIGCONT と pgrep が無い）。書き方は it.skipIf(process.platform === \"win32\") (7) it の timeout は 180 秒。止めても溢れない最も長い経路は T2 の待ち 60 秒＋投入 15 秒＋drain 10 秒＋stop の待ち（STOP_MS）60 秒＋SIGTERM の待ち 20 秒＋SIGKILL の待ち 2 秒＝167 秒で、これに runStage1（R2S、起草の確かめで 1 秒未満）を足して収まる",
         "evidenceRefs": [
-          "reconstruction/test/disaster/pi-measure.mjs:106 «1fa5c1d5eec71a06»",
-          "reconstruction/src/mailbox/mailbox.ts:14 «5821cfbc66285ebb»",
-          "reconstruction/src/mailbox/mailbox.ts:108 «8f0fbc13a56bdb83»",
-          "reconstruction/src/host/host.ts:270 «b92cdfb78dd0906b»",
-          "reconstruction/test/disaster/pi-measure.mjs:127 «19b0484796694132»",
-          "reconstruction/test/disaster/pi-measure.mjs:143 «8831db23406a0e35»",
-          "reconstruction/test/disaster/pi-measure.mjs:191 «c289cbcda8a07f64»",
-          "reconstruction/test/eew-e01/host-launcher.mjs:54 «de760db75ee5cea5»"
+          "reconstruction/test/disaster/pi-measure.mjs",
+          "reconstruction/src/mailbox/mailbox.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/test/eew-e01/host-launcher.mjs"
         ]
       },
       {
         "id": "P3-PMB-AC02",
         "requirement": "確かめる値: 道具の rc が 0（status が blocked でも結果を書けたら 0）で、結果の file が status \"blocked\"、blocked が reason \"hostFailed\"・launch 0・hostExit { code 0, signal null }・terminatedBy \"SIGTERM\"・hostReasons に mailboxRejectedItemLimit の欄を持つこと（hostReasons は出た reason だけを 1 以上で数えるので、欄の有無で見る。件数は固定しない）。hostExit の code 0 は、host が後始末の SIGTERM を受けて自分の stop で終えた印（host-launcher.mjs:74）。terminatedBy と hostExit は、後始末の SIGTERM を外すと SIGKILL の値に変わる（Q-PMB-PATH (2)）。hostReasons は SIGKILL でも mailboxRejectedItemLimit を持つので、SIGTERM の有無の確かめには使わない。所要は 1 本 約 5 秒（起草の確かめ、MacBook。上限は AC01 (7) の 180 秒）",
         "evidenceRefs": [
-          "reconstruction/test/disaster/pi-measure.mjs:29 «201bb9dbf759c899»",
-          "reconstruction/test/disaster/pi-measure.mjs:111 «9e9077ec90e6673a»",
-          "reconstruction/test/disaster/pi-measure.mjs:113 «c7763bea6dc61255»",
-          "reconstruction/test/disaster/pi-measure.mjs:158 «b270427f6bd9c476»",
-          "reconstruction/test/disaster/pi-measure.mjs:212 «72f103d0352193df»",
-          "reconstruction/test/disaster/pi-measure.mjs:214 «f16f7fa0846473f7»",
-          "reconstruction/test/eew-e01/host-launcher.mjs:74 «4fb53609300b479e»"
+          "reconstruction/test/disaster/pi-measure.mjs",
+          "reconstruction/test/eew-e01/host-launcher.mjs"
         ]
       },
       {
         "id": "P3-PMB-AC03",
         "requirement": "置き場と範囲: (1) 試験 file は reconstruction/test/disaster の外に置き（P3-PMB-D-PLACE）、git diff --quiet -- reconstruction/test/disaster reconstruction/src が rc 0 のままであること（P3-FINAL-GATE-001 の T09 が見る範囲、persona-scenes.test.ts:248） (2) vitest の include（reconstruction/vitest.config.ts:5）に入り、tsconfig.test.json の型検査に掛かる (3) 走らせ方は P3-PMB-D-GATE の裁定に従う（A なら既定のゲートで走り、B なら env の口で絞る）",
         "evidenceRefs": [
-          "reconstruction/test/final-gate/persona-scenes.test.ts:427 «345a62f905230b70»",
-          "reconstruction/vitest.config.ts:5 «913b7d6ec01edff3»",
-          "reconstruction/test/disaster/disaster.test.ts:489 «850f9400e931f94f»"
+          "reconstruction/test/final-gate/persona-scenes.test.ts",
+          "reconstruction/vitest.config.ts",
+          "reconstruction/test/disaster/disaster.test.ts"
         ]
       },
       {
         "id": "P3-PMB-AC04",
         "requirement": "配送（統合担当）: (0) baseOid を c7a0606a に付け、本契約の sha256 を取り直す (1) P3-PMB-D-GATE の裁定を受けてから入れる。A なら配送の前に Linux（Mac mini のゲートは macOS なので CI の reconstruction の job か Pi）で 1 回通ったことを確かめる (2) 原文の改訂（行を足さない）: p3-disaster-pi-measure.json の AC04 の requirement（:340）の (7) の「残存（2026-11-14）: この経路（後始末の SIGTERM と、blocked の結果の 4 欄）に repo の中の試験は無い。根拠は手の確かめ 3 回（…）」に、〔P3-PI-MEASURE-BLOCKED-TEST-001 の T01 で試験を足した（日付・commit）〕を添え、証拠不足の 2 件は残存のまま残す。改訂で中身の変わる :340 を引く anchor（本契約の P3-PMB-AC04 と他の契約）を付け直し、改訂した契約の sha256 を作り直す (3) やりたいことリストの該当の項を完了へ送る",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-disaster-pi-measure.json:340 «3dd740a213acf770»",
-          "reconstruction/src/runtime/composition-root.ts:2357 «b337e5954d4ab06d»"
+          "reconstruction/contracts/p3-disaster-pi-measure.json",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       }
     ],

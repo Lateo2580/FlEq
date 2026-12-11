@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "6b5714cdbce5c08845e905ff4fd66c90b53cb058",
-    "sha256": "dabb546db6b46fca9b6ce25f39900eba824b6c2ea142eba77624bb67f43b26d0",
+    "sha256": "503b8eb8ef17fb263f943f517d6015899c3d74cd2e1b391bc2abf11b894465c9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-XR-D-PLACE",
@@ -324,69 +322,63 @@
         "id": "P3-XR-AC01",
         "requirement": "XMLの読み取り関数を寄せる（D-PLACE=A）: reconstruction/src/decode-material/xml-read.tsを作り、localName・children・first・scalar・text（最初の1個）・blank・attribute（D-ATTRの裁定の形）・leafValuesをexportする。attributeを除き、本文はbaseOidの写しのどれかと字句で同じにする。attributeはD-ATTR=Aのとき新しい1つ（最初の1個の値をtrim、nodeがnullならnull）、Bのとき2つとも写しと字句で同じ。写しを消すfile: domainsのseismic・tsunami・nankai・volcano・flood・typhoon・briefing・local-bulletins・landslide・weather-timeseriesと、units/unreadable.tsのlocalName。weather-timeseries.tsの葉の対応（関数にしていない処理）は共有のleafValuesを呼ぶ1行に置き換える。tsunami.tsのtext・optionalText・soft・one、weather-timeseries.tsのfield・attr・ownText・foreign、unreadable.tsのchild・textOfは残す（D-TEXT=A、D-PLAINTEXT=A）。D-EXACT=Aではeew.tsとweather-current.tsを変えない。呼ぶ側の行は書き換えない（同じ名前でimportする）。importは既存のimportの行の末尾へ継ぐ（D-ANCHOR=A。classifyMaterialのimportが使われなくなる4 fileはその行を書き換える）。xml-read.tsのexportは末尾の「export { … }」の1つにまとめ、「export function」「export const」を書かない（flood.ts:346・unreadable.ts:346の書き方。P1-T04がreconstruction/srcの全文のその形を固定の一覧と照らす、p1-parser-boundary.test.ts:114）。xml-read.tsは状態を持たず、importは契約の型とclassifyMaterialだけ。なぜのコメントを1行書く（寄せた理由: 写しの直し忘れ、計画§9）。無いと: 11か所のlocalName・10か所のchildren／scalarの1か所だけを直したとき、型も試験も止めない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:343 «fcdbac0d6b05a375»",
-          "reconstruction/contracts/p3-seismic-unit.json:158 «49948ce2b568bdaa»",
-          "reconstruction/contracts/p1-parser-boundary.types.ts:45 «d93be56d8b2d46c5»",
-          "reconstruction/src/domains/tsunami/tsunami.ts:56 «c4266f3b73660b5b»",
-          "reconstruction/src/domains/eew/eew.ts:74 «b7e2a3b5fe9d2ba8»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:64 «b7e2a3b5fe9d2ba8»",
-          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts:114 «a0627af19ee7fd16»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/contracts/p1-parser-boundary.types.ts",
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-XR-AC02",
         "requirement": "codecの基本形を寄せる（D-CODEC=Aのとき。Bの裁定ならQ-XR-BASEで統合担当がこの項を削る）: reconstruction/src/units/codec-base.tsを作り、record・isText・bounded・count・finite・operationOf・list（limit = Infinityの既定付き）をexportする。units/*/*-unit.tsの12 fileから同じ振る舞いの写しを消してimportする。tsunami-unitはisText as textでimportし、呼ぶ側の行を変えない。encoder・bytes・commas・listBytes・byteCache・sumCacheとreportRefはunitごとに残す（D-CODECのreason）。共有の行（Record<RuntimeUnitId,…>・網羅switch）は直書きのまま（P3-C7-SHARED-ROWS）。units/unreadable.ts:224のrecord（同じ振る舞いのarrow）は寄せずに残す（unitのcodecではなく、写しの直し忘れの危険はoperationOfのような値の足し込みに無い）。codec-base.tsのexportはAC01と同じく末尾の「export { … }」の形にする。codec-base.tsは状態を持たず、importは契約の型だけ。無いと: Operationに値を足したとき9つのoperationOfのどれかを直し忘れると、そのunitの復元だけが黙って記録を断る",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:343 «fcdbac0d6b05a375»",
-          "reconstruction/contracts/p1-parser-boundary.types.ts:1 «76e55a1488faa68f»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:383 «21dfe5f018d09e19»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:156 «6a7b54bb0357038a»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:76 «342482a8812d21dc»",
-          "reconstruction/contracts/p3-seismic-unit.json:158 «49948ce2b568bdaa»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p1-parser-boundary.types.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-XR-AC03",
         "requirement": "前後の同値（D-EQUIVALENCE=A）: 変更の前にbaseOidでreconstruction/distを作ってrepoの外へ写し、変更後のdistと並べる使い捨てのscriptで、(1) manifestのtelegramXml全件（起草時292本）を1本ずつ、headTypeのplace（unit-coverage.tsのplaceOfHeadType）の初期のowner state（restoreOwnerの初期化、placeUnitsの分け方）から、同じ時計・同じrunIdでdecodeMaterial→receiveOwner（linkedUnitTable）へ通す (2) 全件をmanifestの順に、placeごとの1つのowner stateへ続けて通す（そのplaceのunitが受けるfixtureだけ）。各入力の後に、OwnerStep（state・changedUnits・generationInputIds・views・outcomes・displayChanges・confirmationEvidence・retiredEvents・diagnostics。decisionsと直接のintentsは持たない、owner-runtime.ts:56）と、unitの返したstep（decisions・intentsを含む。scriptの中でreceiveOwnerへ渡すunitの表の各unitの呼び出しを包み、返った値を採る）と、durableな各unitのcodecのencodeの結果と、そのdecodeの結果を比べ、差0を示す。encodeは文字列でなくobjectを返す（seismic-unit.ts:1617、tsunami-unit.ts:1229）ので、encodeの結果はJSON.stringifyした文字列で比べ（キーの順も比べる）、decodeにはその文字列をJSON.parseした値を渡し、前後の両側でdecodeの結果がkind \"restored\"であることも求める（両側がinvalidでも一致してしまうのを防ぐ）。比べ方: isDeepStrictEqualに加え、Mapは挿入順を保つためentriesの配列にして比べる。予期しない例外は前後のどちらで出ても即失敗（exit 1）とする。正の対照: baseとbaseで差0（同じdistで結果が決まることの確かめ）。負の対照: 変更後のdistの写しのxml-read.jsでscalarのtrimを外すと、差が1件以上出てexit 1になる。不正な保存データを拒む境界はAC03では確かめず、既存の試験に任せる（codecの検査の写しを寄せても、拒む入力はcorpusに無い）。あわせてreconstruction/test/の全試験が期待値を変えずに通常順と--sequence.shuffleの両方で緑。decode-material.tsは変えないのでtree-diffは回さない。無いと: 寄せた関数の字句の違い（trim・名前の比べ方・null）が出力を変えても、試験の件数の確かめだけでは素通りする",
         "evidenceRefs": [
-          "reconstruction/tools/parse-diff/tree-diff.mjs:1 «a4d8face01a67701»",
-          "reconstruction/src/runtime/owner-runtime.ts:56 «57b0af95d179dd93»",
-          "reconstruction/src/runtime/owner-runtime.ts:474 «13a1b8c62f951605»",
-          "reconstruction/src/runtime/composition-root.ts:84 «0384e986053acf74»",
-          "test/fixtures/synthetic_phase4a_VXSE45_special.xml:33 «aa07f7649709e138»",
-          "test/fixtures/synthetic_phase4a_VXSE45_special.xml:31 «7fa4038e85898a9f»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:1154 «0e57af234e0f3d20»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "reconstruction/tools/parse-diff/tree-diff.mjs",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "test/fixtures/synthetic_phase4a_VXSE45_special.xml",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-XR-AC04",
         "requirement": "anchorの付け直し（D-ANCHOR=A）: 配送のcommitで、統合担当が(1) 変えたsrcのfileを引く全ての「path:行 «anchor»」を、新しいfileで同じanchorの行が1つだけ見つかる行番号へ書き換える（anchor付きの参照だけ。anchorの無い本文の参照〔Q-XR-ANCHOR-COUNT(7)の94件・14契約と、消える行を引く1件〕はふだんのcommitでもずれるもので、本契約で付け直す根拠が無いので範囲外とし、配送の記録に「anchorの無い本文の参照は付け直していない」と書く） (2) 消えた行を引く参照（起草時はp3-weather-shape.json:301の1件）は、同じ中身の行をxml-read.ts・codec-base.tsで探し、pathと行番号を付け替える。同じ中身の行が無いときは、その契約の主張に合う行を選び、配送の記録に書く (3) 書き換えた契約のmeta.sha256をcheck-contractのactualで固定し直す (4) 前後で「契約のpathとanchorの組」の集合が(2)の付け替えを除いて同じで、変わったのは行番号だけであることを示す。付け直しの見込みはQ-XR-ANCHOR-COUNT(1)（推奨の裁定で本契約を含め160件・19契約。行の移動159件＋移設1件）。実装者はsrcの変更の後のcheck-contractのFAILの一覧（契約・参照・今のanchor）を成果物に出し、契約jsonは触らない。無いと: 写しを消して行がずれた参照が配送の後もFAILのまま残るか、手で直した行番号が別の行に当たる",
         "evidenceRefs": [
-          "reconstruction/tools/corpus/check-manifest.mjs:15 «8a0389790318ccfc»",
-          "reconstruction/contracts/p3-order-plan.md:343 «fcdbac0d6b05a375»"
+          "reconstruction/tools/corpus/check-manifest.mjs",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-XR-AC05",
         "requirement": "変えないもの: 各domainと各unitの公開の関数・型・export、decodeMaterial・classifyMaterialとdecode-material.ts、受理・拒否・理由・診断・intent・view・保存の形とbyte（例外はD-ATTR=Aの裁定のとき、seismic・tsunami・volcanoで前後に空白のある属性の値がtrimされること。seismic.ts:211〜213のtype・condition・description、tsunami.ts:113のcondition・description、tsunami.ts:134のconditionは表示の中身と保存のbyteが変わり、volcano.ts:147・:150のcodeTypeは選ばれる火山が変わる。corpusでは0件、Q-XR-REVIEW2(2)）、P1・P2・P3の契約の型（reconstruction/contracts/*.types.ts）、共有の行（Record<RuntimeUnitId,…>・網羅switch）、flood.tsの非XMLのhelperとそのimport。新しいmoduleは状態を持たず、moduleの変数に入力の値を溜めない。受信1回の仕事は今と同じ（関数の置き場が変わるだけで、走査の回数と直列化の回数を増やさない。leafValuesは今と同じく1入力に1回）。新しいnpm依存を足さない。無いと: 置き場を変えるだけの変更が、拒否・保存のbyte・受信の計算量を変えても気づけない",
         "evidenceRefs": [
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»",
-          "reconstruction/contracts/p3-seismic-unit.json:158 «49948ce2b568bdaa»",
-          "reconstruction/src/domains/eew/eew.ts:83 «bbd348120ac08e26»",
-          "reconstruction/src/domains/eew/eew.ts:116 «4ef7a001c7ac6573»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:77 «c4b7a0de80d84462»"
+          "AGENTS.md",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts"
         ]
       },
       {
         "id": "P3-XR-AC06",
         "requirement": "ゲート: reconstructionのtsc 3本（tsconfig.json・tsconfig.test.json・chrome-eew）、vitestの通常順と--sequence.shuffle、checker 3本（check-manifest・check-sequences・check-contract）、git diff --check、旧築のnpm run buildとnpm test。check-contractは実装者の時点ではAC04のずれのFAILだけが出ることを示し、配送のcommitの後は統合担当がexit 0を示す。無いと: 寄せた関数のimportの抜け・型の狭まり・試験の順序依存を配送の前に止められない",
         "evidenceRefs": [
-          "AGENTS.md:26 «2c223bbb66635b53»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»"
+          "AGENTS.md"
         ]
       }
     ],

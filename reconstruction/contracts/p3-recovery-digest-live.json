@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "d48ef4be3a4a29abf8647c25cc56217c2fca1ea2",
-    "sha256": "9b0d48b8d36f57bac3426aca895b4f5c77a76dad088cf65c9434815aa9743233",
+    "sha256": "86913dd57e3a5be36fc1d1a44b1aa2ea162a2e6ed8a0ef8e544624ff3c73f330",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-RDL-D-UPPER",
@@ -171,101 +169,59 @@
         "id": "P3-RDL-AC01",
         "requirement": "まとめから live で受けた id を外す（目的。P3-RDL-D-UPPER=A、P3-RDL-D-RANGE=A）: (1) showRecoveryDigest の 1923 行を this.recoveryDigest = buildDigest(results.map((result) => result.kind === \"listed\" && this.freshness != null ? { ...result, heads: this.freshness.ledger.withoutReceived(result.heads) } : result), starts); の形にする。unsatisfied の結果と、this.freshness が null の root（watchFreshness を呼ばない root。host では digest も null になる run）の結果はそのまま渡す。id は ListHead.id で、live の dmdataId と同じ id 空間（Q-REC-ID-MATCH） (2) 除くのは件数（omitted）を数える前: buildDigest の候補（recovery.ts の 500 行）と件数（502 行）は除いた後の heads から作られるので、見出しにも件数にも数えない。recovery.ts は変えない (3) results そのものは書き換えない（1922 行の walkDiagnostics と、attachRecovery が待つ辿りの結果は今のまま）。帳簿も書き換えない (4) 帳簿は showRecoveryDigest の 1 回の呼び出しの中だけで引き、後で引き直さない（Q-RDL-TIMING: その時は compare が 1 回も走っておらず、受信済みの id が全部残っている。周期が始まると compare が一致した id を消す） (5) 書き換えは 1923 行の中だけで、行を足さない（Q-RDL-LINES）。無いと: 起動を跨いで live で受けた報が、端末とディスプレイで live の本文とまとめの両方に出る（2026-11-11 21:53 の実例、Q-RDL-CAUSE） (6) まとめは snapshot の recovery.digest で、端末（host の publishDisplay から sink.digest）とディスプレイ（P4）が同じものを見る。両方で同じく外れる",
         "evidenceRefs": [
-          "reconstruction/src/runtime/composition-root.ts:1920 «9d9d9dc17a593e03»",
-          "reconstruction/src/runtime/composition-root.ts:1922 «6bcd61bd38cceea5»",
-          "reconstruction/src/runtime/composition-root.ts:1923 «8d3cdb6a5b2840b0»",
-          "reconstruction/src/recovery/recovery.ts:500 «dbdb2b1f6ef72539»",
-          "reconstruction/src/recovery/recovery.ts:502 «22d33025fe2003e1»",
-          "reconstruction/src/host/host.ts:342 «b340c2e586dcd39f»",
-          "reconstruction/src/host/host.ts:565 «3eca308c92b08c23»",
-          "reconstruction/src/host/host.ts:571 «3ebb5028b7648e38»",
-          "reconstruction/src/host/host.ts:575 «f321320124f779ab»",
-          "reconstruction/src/runtime/composition-root.ts:1947 «4811c3927376b613»",
-          "reconstruction/src/runtime/composition-root.ts:1999 «6cb7a6e2b5ed6786»",
-          "reconstruction/contracts/p3-recovery.types.ts:10 «3046801a00cfd5fd»",
-          "reconstruction/src/terminal/output.ts:643 «155e5fcdaf84094f»"
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/contracts/p3-recovery.types.ts",
+          "reconstruction/src/terminal/output.ts"
         ]
       },
       {
         "id": "P3-RDL-AC02",
         "requirement": "帳簿の読むだけの口（受信の hot path は変えない）: FreshnessLedger に withoutReceived(heads: readonly ListHead[]): readonly ListHead[] を 1 つ足す。受信済みの Map（22 行の receivedIds）の値のどれか（区分ごとの Map で 3 つ以下）に head.id がある頭を除いた配列を返す（頭ごとに O(区分の数) ＝ O(3)）。区分を見なくてよい理由: 帳簿の区分（composition-root.ts の recordLiveId）と一覧の区分（recovery.ts の一覧の濾し）は同じ headType から familyFor で決まり、dmdata の id は電文ごとに一意。受信済み・保留・件数・overflow のどれも書き換えない（無いと、まとめの側から帳簿の中を引けない。compare は一致した id を消すので代わりに使えない）。保留（pending）は見ない（まとめの時は空。Q-RDL-TIMING）。received・compare・expire・reset は変えない。showRecoveryDigest での引きは O(辿りの頭の数 × 3) を run に 1 回（P3-REC-AC16 の「上限のある一括処理」。頭の数は起動の辿りのページの上限 P3-REC-RES-02〔recovery.ts の PAGE_LIMIT 300、1 ページ 100 件〕で縛られる。RES-04 の 500 はまとめに載せる見出しの数で、頭の数の上限ではない）",
         "evidenceRefs": [
-          "reconstruction/src/recovery/watch.ts:22 «f7f33cb049da2965»",
-          "reconstruction/src/recovery/watch.ts:29 «0e75a2a3b508a675»",
-          "reconstruction/src/recovery/watch.ts:62 «537e6ce1a1d0fce1»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "reconstruction/src/runtime/composition-root.ts:1965 «8ffdbc159052c158»"
+          "reconstruction/src/recovery/watch.ts",
+          "AGENTS.md",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P3-RDL-AC03",
         "requirement": "外し損ね（どれも今の重複に戻るだけで、報は消えない。コードは足さず、残存として成果物に書く）: (1) RET-02 の上限: unit ごとの受信済みと保留の和が 4,096（watch.ts の 10 行）に達した後に live で受けた id は受信済みに足さない（35〜40 行の overflow の枝）。その報はまとめに残る (2) 帳簿の無い run: freshness が null（watchFreshness の 1955 行は購読の telegram.* が 0 なら作らず、host.ts の 550 行は config.dmdata が無い { wsUrl } の起動では呼ばない）。そのときは辿りの plan が空で walk が null になり（recovery.ts の 159 行）、まとめも null (3) まとめの前の切断: connectionLost の recoveryLost が帳簿を捨てる（composition-root.ts の 1976 行 → watch.ts の 106 行）。切断の前に live で受けた報はまとめに残る (4) まとめの後に live の frame が来た報: 帳簿を引くのは 1 回だけ（host.ts の 571 行。AC01 (4)）で、まとめは作り直さない（P3-REC-AC15 (4)） (5) WS と一覧の id が違う報（Q-REC-ID-MATCH の読みが外れたとき） (6) dmdataId が null の live の入力（composition-root.ts の 1963 行で帳簿に積まない）。なお、帳簿に積まない live の入力（host.ts の 326 行の捨てた VXSE43、334 行の owner の停止で断った入力、338 行の mailbox が断った入力）は外さないので、今のとおりまとめに残る",
         "evidenceRefs": [
-          "reconstruction/src/runtime/composition-root.ts:1955 «4d6604a64044397e»",
-          "reconstruction/src/host/host.ts:550 «c7836788574a24a9»",
-          "reconstruction/src/recovery/watch.ts:10 «71cd9b81f3486084»",
-          "reconstruction/src/recovery/watch.ts:35 «18127915f8924d19»",
-          "reconstruction/src/recovery/watch.ts:39 «69c3aa64586acfe4»",
-          "reconstruction/src/runtime/composition-root.ts:1963 «9eecf3364d9fac9b»",
-          "reconstruction/src/recovery/recovery.ts:159 «7eda4b273857742c»",
-          "reconstruction/src/runtime/composition-root.ts:1976 «07a5625524ff4a07»",
-          "reconstruction/src/recovery/watch.ts:106 «b25a8ae6136e75c0»",
-          "reconstruction/contracts/p3-recovery.json:574 «25c8282bebc83d92»",
-          "reconstruction/src/host/host.ts:326 «d3d3ceac5d293407»",
-          "reconstruction/src/host/host.ts:334 «92d9b7e49e6c8fab»",
-          "reconstruction/src/host/host.ts:338 «2ee9d053d381343e»"
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/recovery/watch.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p3-recovery.json"
         ]
       },
       {
         "id": "P3-RDL-AC04",
         "requirement": "外しすぎの側（何が落ちるか。P3-RDL-D-RANGE=A、作者の裁定 2026-11-12 11:30 ごろ）: 帳簿は mailbox に受け取らせた時点で積む（host.ts の 342 行、P3-REC-AC13 (8)）ので、端末に行を出さない報も入る。A ではそれらが起動のまとめからも消え、live にもまとめにも行が出ない。(A)〜(G) は、ずっと動いていたときに live で受けても端末に行を出さない報で、出方は「ずっと動いていたときと同じ」: (A) unit が採らない報: 重ねての配信・古い版・版が決まらない・期限切れ（outcome が accepted でないか deliveryOnly。material.ts の 381・382 行が端末の報を作らない）。unit が拒否した報と decode できなかった報（376 行）は、読めなかった報のカードがあるときだけ 1 行出る（output.ts の 623〜627 行） (B) VPNO50（気象特別警報報知）: 端末は常に出さない（material.ts の 380 行、Q-TO5-VPNO50。本文は VPWW の報で出る） (C) U-B の VPOA50（記録的短時間大雨情報）で、対応報があるもの（output.ts の 586 行「出さない・対応報あり」）と、待っていた報の取消（601 行「出さない・待っていた報の取消」） (D) VPWS50（全国の集約通報）で、前に積んだ報と同じもの（output.ts の 564 行「出さない・前と同じ」） (E) owner の停止で inputDone が来ないまま消える入力（composition-root.ts の ownerFailed の 688 行の mailbox.removePlace と 689 行。端末の行も出ない）と、停止の mailbox の drain の期限（10 秒、shared-runtime.ts の 140 行）までに owner へ送られずに終わった入力（期限の後は composition-root.ts の 844 行で pump が送らず、終了は ownerFailed を通らない。まとめの公開の後に停止しても同じ。ずっと動いていても同じ入力は出ずに終わる。実装のレビューでヘルツが挙げ、統合担当が作者の裁定 A の理由〔ずっと動いていても同じ報は消える〕から (E) に含めた、2026-11-12） (F) まとまり・待ちの中で、出る前に同じ subject の後の報に置き換えられた報と取消で外れた報（output.ts の 579 行の気象の時系列、552 行の時系列の取消、590 行の VPOA50 の待ち。後の報が出る） (G) 端末の列の上限で省いた報（output.ts の 264・265 行。「表示を省きました」の件数の行だけ出る）。(H) 起動の後だけの狭い道: 止まっていた間に出た報 Y の続報・訂正・取消 X が、保持の期限を過ぎて遅れて live で届き、手元の state に Y が無いとき。U-B は期限を過ぎた報で手元に見える記録が無ければ stale にする（briefing-unit.ts の 421・422 行。保持は ReportDateTime から 2 時間、対応報ありは 3 時間、35・84 行）。ずっと動いていれば Y の記録があり、425〜431 行で出る。U-M（local-bulletins-unit.ts の 442 行）と台風（typhoon-unit.ts の 375 行）は、遅れて届いた報に加えて保持の枠が満杯のときだけ stale。A ではこの X が live にもまとめにも出ず、まとめに Y だけが残る（Y の頭は帳簿に無いので残る）。代表の unit（U-F・U-T・U-Q・U-W）では手元に Y が無くても X を採るので起きない（Q-RDL-STARTUP (2)）。起動の取り直しの本文との順で落ちる道は無い（Q-RDL-STARTUP (1)、mailbox.ts の 41 行）",
         "evidenceRefs": [
-          "reconstruction/src/terminal/material.ts:372 «a923ec905dc0e7ce»",
-          "reconstruction/src/terminal/material.ts:376 «b967674c99b59d85»",
-          "reconstruction/src/terminal/material.ts:380 «8617c91e33408feb»",
-          "reconstruction/src/terminal/material.ts:381 «2be327932f009c34»",
-          "reconstruction/src/terminal/material.ts:382 «a02ebdf86710ff20»",
-          "reconstruction/src/terminal/output.ts:623 «07f462a25dc9550d»",
-          "reconstruction/src/terminal/output.ts:586 «ef72453e882ec620»",
-          "reconstruction/src/terminal/output.ts:601 «c164c53e8e357801»",
-          "reconstruction/src/terminal/output.ts:564 «bd0f40f2a2644c1c»",
-          "reconstruction/src/runtime/composition-root.ts:688 «0cc3b299e2d6de14»",
-          "reconstruction/src/runtime/composition-root.ts:689 «8f909af7dab8cff8»",
-          "reconstruction/src/terminal/output.ts:579 «0747654d6eb59387»",
-          "reconstruction/src/terminal/output.ts:552 «676eb58b15e7e19a»",
-          "reconstruction/src/terminal/output.ts:590 «54f2348cc3d31d82»",
-          "reconstruction/src/terminal/output.ts:264 «c6ecb3f87a3f0575»",
-          "reconstruction/src/terminal/output.ts:265 «9a734c65066e7201»",
-          "reconstruction/src/mailbox/mailbox.ts:41 «f11b5c268ad5732c»",
-          "reconstruction/src/runtime/composition-root.ts:2230 «4bb26e912fc9453f»",
-          "reconstruction/src/terminal/output.ts:634 «4fe1edd5681081af»",
-          "reconstruction/src/runtime/owner-host.ts:134 «da44b8a4aa43cad1»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:421 «a9466abd0ddd7d16»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:422 «0573d48dbb3021a5»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:35 «bd685834780fe4ac»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:84 «a5b72debcd2eb677»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:442 «13b521a7211cc37a»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:375 «75aff8b9b1068c7d»",
-          "reconstruction/src/contracts-revision/version.ts:94 «cff61db6f536fd3f»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:229 «0c4bf4cc6f7ce2d9»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:234 «bc430b5ab35af311»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:374 «3ca4da5b4c8b2813»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:857 «ca5b13d448917d11»",
-          "reconstruction/src/runtime/owner-host.ts:226 «719a77be126354a2»",
-          "reconstruction/src/runtime/owner-host.ts:193 «23accdf9096d56f5»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:593 «63571d9e910c4524»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:597 «e0bfbfbe9dc24a90»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:600 «d50f6744d7433d2b»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:608 «615259eb3829a86c»"
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/mailbox/mailbox.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts"
         ]
       },
       {
         "id": "P3-RDL-AC05",
         "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の数は変えない）: P3-REC-AC15 の本文（p3-recovery.json の 1155 行）にまとめの上端の一文を、P3-REC-RET-02 の target（892 行、今は「H41 の突き合わせ用」）に帳簿のもう 1 つの使い道を書き足す（artifactRequirements の原文の改訂 (1)(2)）。spec（reconstruction-p0-contracts.md の 3123 行の起動時のダイジェスト、cli-terminal-output.md の 775 行の「C16 のダイジェストの形をそのまま写す」）は範囲の言い方を持たないので変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-recovery.json:1155 «89fae1dcf031ae88»",
-          "docs/specs/reconstruction-p0-contracts.md:3123 «3295135a55bc2849»",
-          "docs/specs/cli-terminal-output.md:775 «4f03206b8e3158c5»"
+          "reconstruction/contracts/p3-recovery.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/cli-terminal-output.md"
         ]
       }
     ],

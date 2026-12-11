@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "12df9e8326c6f9020378eeadbb7a41c199ca4625301f7990e9338eade87d3cf3",
+    "sha256": "fdfbea9e1ccf33db2010a2532581ef206c8341a7496841cf569c5cd42ac31741",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:3134 «5e826dd4265997f1»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-VM-D-TABLE",
@@ -73,7 +71,7 @@
           "reconstruction/src/runtime/owner-runtime.ts:410 «890b0a8cddc63328»",
           "reconstruction/src/runtime/owner-host.ts:70 «c8c61640df663994»",
           "reconstruction/src/runtime/owner-host.ts:290 «50d2ca18fd95e5e1»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:441 «c4f88a5bd4c207fb»"
+          "reconstruction/contracts/p2-checkpoint-shutdown.json:425 «c4f88a5bd4c207fb»"
         ]
       },
       {
@@ -102,7 +100,7 @@
         "closed": "K9 P3-CLOCK-CHECK-001（時計、並行で起草中）との境目: 本契約は inputBoundary の受信時刻に basis（型 WallBasis）の欄を作る。basis は host が frame の entry を読んだ時点の wallBasis() の値を受信時刻と一緒に運んだもので、K9 の前は null（根拠を持たない、AC06）。basis の値（\"awaiting\"｜\"verified\"｜\"unverified\"。host の根拠の状態の判定、P3-CLOCK-CHECK-001 の P3-CK-AC01 の (3)・P3-CK-AC04）を書くのは K9。WallBasis の型は先に合流した側が置き、後の側は重ねて足さない（AC06）。K9 は版を上げない。両者が触る共通のもの（K9 の改訂の申告）: P2-SHARED-RUNTIME-001 の json と p2-shared-runtime.types.ts（本契約は ReportRef・CheckpointEnvelope・UnitCodec・DiagnosticReason・WallBasis、K9 は WallBasis と DiagnosticReason の notificationExpiredClockUnverified）、P3-LIFETIME-AND-EEW-GATE-001 の json と types（本契約は P3-LIFE-D-LATE と AC03 の Serial の stale、K9 は AC13 の (4) と残存リスク (3)）、P3-EXECUTION-SPLIT-001 の json と p3-execution-split.types.ts（本契約の checkpointGrant と restored の境界だけ。K9 は P3-EXECUTION-SPLIT・ClockReading・期限の入力を変えない）、composition-root.ts（本契約の発注 1 は未解決の列と書込み権、K9 は options.wallBasis と前回の通知の保留）、persistent-diagnostic-sink.ts（本契約は checkpointSchemaDiscarded、K9 は notificationExpiredClockUnverified）、host.ts（本契約は受信の材料と basis の写し、K9 は根拠の状態の判定）。これらの合流は統合担当が直列にする。順: 本契約の発注 1 → 発注 2a ∥ K9 → 発注 2b（K9 と並べてよい）→ K8。K8 P3-NOTICE-LEDGER-001 との境目: 本契約は通知の ID・印・保存 ack を待つ配送に触らない（intent の ID は今の世代番号のまま）。K8 は本契約の versionKey（比べる時刻と Control/DateTime の組）を印の鍵に使う。C16 P3-RECOVERY-001 との境目: 本契約は境界の意味と項目と publisher の未解決の列までで、穴を埋めたと publisher に伝える入力・一覧の辿り方・余白・dmdata 側の時刻の作り方は C16（Q-REC-ID-MATCH）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md:347 «3362aa8218ae44a7»",
-          "reconstruction/contracts/p3-recovery.json:574 «25c8282bebc83d92»"
+          "reconstruction/contracts/p3-recovery.json:572 «25c8282bebc83d92»"
         ]
       },
       {
@@ -413,174 +411,131 @@
         "id": "P3-VM-AC01",
         "requirement": "【発注 2a】比べる材料: DecodedMaterial に controlDateTimeRaw（Control/DateTime の文字列、無ければ空文字）を足し、decode-material で Control の子の DateTime から読む（今の ReportDateTime の読み方と同じ書き方）。ReportRef に controlDateTimeRaw を足し、全 domain の ReportRef の組立てで material から写す。各 unit の文字列の上限（例 U-N の LIMITS の reportDateTime 40）に controlDateTime を同じ値で足す。12 unit の codec の ReportRef の読み戻し（eew-unit.ts:37 ほか 11 か所）は 1 つの共有の関数に置き換え、unit ごとの追加の検査（subject・family・parts の一致）は今の位置に残す。無いと: 比べる材料が復元の後に無くなり、再起動のたびに比べ方が変わる（H14「保存と復元まで運ぶ」）",
         "evidenceRefs": [
-          "reconstruction/contracts/p1-parser-boundary.types.ts:96 «9aaede3558b2aacd»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:68 «edf494a4209b84d6»",
-          "reconstruction/src/decode-material/decode-material.ts:495 «76071c296440ae12»",
-          "reconstruction/src/units/eew/eew-unit.ts:40 «d724b0576b748700»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1024 «c54e90427dfcf389»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1408 «c54e90427dfcf389»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:733 «c54e90427dfcf389»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1407 «a9edac1936c9c251»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:539 «5e595b3cb9e6ca03»",
-          "reconstruction/src/units/flood/flood-unit.ts:607 «5e595b3cb9e6ca03»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:780 «5e595b3cb9e6ca03»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:759 «2399ef065255702a»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:672 «2399ef065255702a»",
-          "reconstruction/src/units/weather-current/weather-current-unit.ts:156 «72311d7f29152c1b»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:344 «f7f0c40f726ce42b»",
-          "docs/specs/reconstruction-p0-contracts.md:3041 «c7475242b1f1451a»"
+          "reconstruction/contracts/p1-parser-boundary.types.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-VM-AC02",
         "requirement": "【発注 2a】種類の表と版の鍵: reconstruction/src/contracts-revision/version.ts を 1 つ足し、(1) Head→Control の種類の定数の Set（P3-VM-D-TABLE=A の VPWS50・VPWW55・VPWW56・VPWW57・VPWW58・VPWW59・VPWW60・VPWW61・VPNO50（InfoKind 気象警報・注意報と気象特別警報報知）、VPWP50（気象警報・注意報時系列）、VPZJ51・VPCJ51・VPFJ51・VMCJ53・VMCJ54・VMCJ55・VPBS50・VPBS51（気象解説情報））、(2) 比べる関数 compareVersion(a, b)（a は手元の版の ReportRef か null、b は受けた報）: Set にある種類は Head/ReportDateTime、次に Control/DateTime を数値の時刻で比べ、ほかの種類は Control/DateTime だけで比べる。返り値は older・newer・same（同じ時刻）・undecidable（比べる時刻が空か時刻として読めず順が決まらない）の 4 つで、same の中身の比べは呼び手。a が null なら b の時刻が読めれば newer、読めなければ undecidable (3) versionKey(ref): 比べる時刻と Control/DateTime の組の文字列（K8 が通知の印の鍵に使う）。報番号・InfoType は使わない（P3-VM-D-SAMETIME=A）。ただし EEW（VXSE43〜45）は Serial を足す（P3-VM-D-SAMETIME=A の EEW の例外。無いと同じ秒の続報が同じ鍵になり、K8 の通知の印で #4・#5 が鳴らない）。K8 への申し送り: Serial を含む EEW の鍵の保存・復元・照合を K8 で確かめる（今の U-E は gate を復元せず eew-unit.ts:317、C16 も U-E の取り直しを対象外 p3-recovery.json:995）。時刻の欠け（P3-VM-D-MISSING=A、2026-10-20 作者裁定、H51）: b の比べる時刻が空か時刻として読めない（Control だけの種類の Control/DateTime、Head→Control の種類の Head/ReportDateTime、または Head が同じときの Control/DateTime）ときは undecidable。a の比べる時刻だけが読めない（A で採った時刻を確かめられなかった版、Head→Control の種類で Head で採った Control/DateTime の欠けた版）ときは newer（D-MISSING の A の (3)）。Head→Control の種類で Head が違えば、Control/DateTime が欠けても Head で順を決める。a と b が表の別の側の種類（Head→Control と Control だけ）なら、両方が持つ Control/DateTime だけで比べる。undecidable を same に混ぜないのは、same で中身が同じ報は duplicate になり、a が null の初めての報では same が使えないため。無いと: 12 の比較関数が種類の表を別々に持ち、表の直しが 12 か所に散る",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3134 «5e826dd4265997f1»",
-          "docs/specs/reconstruction-p0-contracts.md:3147 «a19260d1cf0d4046»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:857 «ca5b13d448917d11»",
-          "docs/specs/reconstruction-p0-contracts.md:3201 «61d7594e40aecdac»",
-          "reconstruction/contracts/p3-order-plan.md:515 «701af1e7733def87»",
-          "docs/specs/reconstruction-p0-contracts.md:3140 «ee9f06747736e457»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-VM-AC03",
         "requirement": "【発注 2a は U-E・U-T・U-Q・U-N・U-V、2b は U-L・U-R・U-B・U-M・U-Y・U-W・U-F】比べ方の置き換え: 各 unit の版の比較（seismic-unit.ts:518、nankai-unit.ts:127、volcano-unit.ts:183、landslide-unit.ts:117、tsunami-unit.ts:290 と観測の :436、flood-unit.ts:124、briefing-unit.ts:184、local-bulletins-unit.ts:366、typhoon-unit.ts:347、eew.ts:406 の Serial の stale、weather-current.ts:593 の同時刻、weather-timeseries-unit.ts:191）を AC02 の compareVersion に置き換える。比べる単位（系列）は今の watermark の単位のまま（U-V は subject×陸上／海上。陸上と海上の間で共有の kind・level を比べるときも compareVersion を使い、同じ Head/ReportDateTime で kind が食い違う組は Control/DateTime の後の方を採ったうえで今の volcanoRevisionConflict の WARN 診断を残す〔気象庁は 2 つの独立した情報単位の間の順を定めておらず、同時刻の食い違いは運用上の想定外のため。残存リスク (2)〕、U-Q は event の寄与の family ごと、U-T の観測は subject、ほかは subject）で、subject の鍵は変えない。older は今どおり stale。same で中身が同じなら今どおり duplicate。same で中身が違えば（取消かどうかが食い違う組は取消を採る。作者裁定 2026-10-21 昼、Q-VM-IMPL-2A。U-E では Serial の例外より先）、先に確定していた版を残し、その系列に未確認の印（AC04）を付け、今の食い違いの WARN 診断（seismicRevisionConflict など、U-W は今の freshness の monitor の unknown）を残す。undecidable（P3-VM-D-MISSING）は報を断らない。手元の版があれば版を残し（採らず、通知しない）、その系列に未確認の印を付け、WARN 診断（reason は今の欠けの requiredStructureMissing を使い、新しい reason を足さない）を出す。手元の版が無ければ、採って出し通知の規則どおりに鳴らす（WARN 診断を添える。P3-VM-D-MISSING=A、2026-10-20 作者裁定）。同じ報の組（P3-VM-D-SAME-REPORT=A）: 津波観測の fragment（Head/ReportDateTime・Serial・InfoType が同じ。tsunami-unit.ts:418 の今の鍵と同じ）は今の合成（tsunami-unit.ts:461 の同じ版の判定を「同じ報」の判定に読み替え、同じ報の中で値が食い違う fragment は今どおり手元の版を残して採らず（tsunami-unit.ts:429 の stale と tsunamiRevisionConflict）、加えて系列に未確認の印を付ける（H51 の「同じ時刻で中身が違う」）。InfoType の違う組は同じ報にせず、今の InfoType の順位（tsunami-unit.ts:436 の higher）を使わずに compareVersion で比べる。観測の記録に比べる用の Control/DateTime（採った同じ報の fragment の最大、P3-VM-D-SAME-REPORT=A）を持って保存し、別の報との比べに使う。同じ報の fragment が、内容が同じか手元の部分集合で今は duplicate になる報（tsunami-unit.ts:483）でも、食い違いが無く、より大きい Control/DateTime を持てば、比べる用の Control/DateTime だけを更新して保存する（通知を作らず、未確認の印も外さない）。無いと、本文の同じ fragment の着く順で基準が変わり、後の別の報の新旧が順で変わる。同じ報の追加の fragment の採用では未確認の印を外さない）、竜巻の対（Head/ReportDateTime・Serial・InfoType が同じ。P3-LOCAL-TORNADO-KEY-001 の後は、手元の記録が title を持つ〔見える記録と期限の保留中の記録〕なら、その title と Head/Title も同じ。題が違えば対にせず今の版の比べ）は今の head の順、降灰 VFVO54/55（Head/ReportDateTime と InfoType が同じ）は VFVO55 を採る。U-E は gate の Serial の比べを compareVersion に替え、compareVersion が same なら Serial の大きい方を newer、小さい方を older とし（P3-VM-D-SAMETIME=A の EEW の例外）、同じ版の予測の比べ（predictionKey）は Serial も同じときに行う。U-E の採用・stale・duplicate・未確認の印の付け外し（AC04）は、すべてこの例外を当てた後の判定を使う。Serial は U-E・U-R・U-B の今の値の検査（必須・数値）を残し、事実（第 N 報）としての表示も残す。無いと: H14 の「報番号を使わない」が満たせず、台帳 91（serial 37 の取消が serial 42 の後に届いて stale）が直らない",
         "evidenceRefs": [
-          "reconstruction/src/units/seismic/seismic-unit.ts:857 «ca5b13d448917d11»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:321 «991c56106aab071d»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:473 «991c56106aab071d»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:129 «843ba9a46877eeee»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:374 «3ca4da5b4c8b2813»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:505 «98704ee12eae464b»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:545 «9814d95b4bd8620e»",
-          "reconstruction/src/units/flood/flood-unit.ts:142 «169f3b6c42c0b0b2»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:222 «dc6542c31e7d8684»",
-          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts:419 «bb46061917cd0844»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:357 «3ca4da5b4c8b2813»",
-          "reconstruction/src/domains/eew/eew.ts:473 «9db3aa10ed859c05»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:593 «63571d9e910c4524»",
-          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts:229 «0c4bf4cc6f7ce2d9»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:797 «888e9532923608c2»",
-          "reconstruction/contracts/p3-persist-premises.md:63 «80b3b4d07acc2533»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:542 «bdb7633bb66e721b»",
-          "docs/specs/reconstruction-p0-contracts.md:3201 «61d7594e40aecdac»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:479 «794a7a625a173a1c»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:576 «98ac205ab2eff600»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:570 «7e792155840555cf»"
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-VM-AC04",
         "requirement": "【発注 2a・2b、AC03 と同じ unit の分け方】未確認の印: AC03 の same・中身違い、undecidable（手元の版があるとき）、同じ報の fragment の食い違いで付ける印と、P3-VM-D-MISSING=A の (3) で時刻の無い版を時刻の読める報で置き換えたときに付ける印を、その系列の記録の 1 項目（後着の報か、置き換えられた時刻の無い版の ReportRef、無ければ null）として state に持ち、保存して復元する。受けた報はまず手元の版と compareVersion で比べ（U-E は AC03 の Serial の例外を当てた後の判定で、以下の newer・same もそれを指す）、newer なら印の有無や中身によらず採用を判定する。印の外し方は印の ReportRef で 2 つに分かれる: (a) 比べる時刻の読める印（同じ時刻の食い違い）は newer の採用で外す (b) 比べる時刻が空か読めない印（時刻の無い報の印。undecidable の報と、D-MISSING=A の (3) で置き換えられた時刻の無い版）は、その報と後の報との順をどの newer でも確かめられないので、newer を採っても外さない。(b) を外すのは、(i) 取り直し（C16）で dmdata の一覧から正しい順を確かめたとき (ii) その系列の情報が期限か取消で消えたとき、だけ（→ 2026-10-28 午後の作者裁定 P3-REC-D-LIST-FORCE で、取り直しは一覧の順による強制の採用をしない。印は取り直しでは外さず、ふつうの版の比べで取消が採られるまで残りうる〔P3-RECOVERY-001 の AC05 (a)・T14〕）。どちらの印も再送では外さない（再送でも未確認を保つ）。印のある系列に印を付ける報（same で中身違い・undecidable）が来たとき、印と同じ versionKey なら印を書き換えず unchanged、違えば印をその報の ReportRef に書き換える。ただし (b) の印は (a) の印で書き換えない（時刻の無い報の印を失わないため）。同じ報の追加の fragment の採用は、比べる用の Control/DateTime が大きくなっても印を外さない。印の報の中身は保存しないので、印の報の再送と同じ時刻の別の中身は見分けない（見分けるには中身の指紋が要り、無くて壊れるものが無い）。codec は印の ReportRef を AC01 の共有の関数で確かめ、印の source.subject と operation が系列と同じでなければ invalid。保存の byte に印を入れ、各 unit の上界の式に「系列の数×ReportRef 1 件」を足す（AC08）。印の理由の欄は足さない（印の ReportRef の比べる時刻が空か読めなければ時刻の無い報の印〔(b)〕、読めれば同じ時刻の食い違い〔(a)〕と読める。(a)(b) の外し方もこれで分けるので、欄が無くて壊れるものが無い。理由の型と原文の欠片は K14、メモ §10）。画面へ送る形（view・snapshot の欄）は本契約の外（段 4）。無いと: 再起動で印が消え、先着の版が確定した版として出る（H14「未確認」）。注（K14〔P3-UNREADABLE-MARK-001〕の発注 4 の配送）: U-V の印を付ける hold〔volcano-unit.ts〕は state を差し替えるだけで changes を積まず、印が同じ受信の view に載らず保存・再起動の後に初めて見えたので、印を変えた記録の [before, after] を applied.changes に積む形に直した（呼ぶ 5 か所は変えない。定時の降灰は view に載らないので表示差分にならない、P3-UM-AC19 の (1)）。U-T の hold〔tsunami-unit.ts〕も P3-TSUNAMI-HOLD-MARK-001 で [before, after] を積む形に直した（2026-11-08）。U-R・U-L・U-B・U-M・U-Y・U-N の hold も P3-HOLD-MARK-UNITS-001 で印を付けた記録の [before, after] を積む形に直した",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3041 «c7475242b1f1451a»",
-          "reconstruction/contracts/p3-persist-premises.md:57 «992bcc7f291e7f68»",
-          "reconstruction/contracts/p3-persist-premises.md:479 «57059635896231e1»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-persist-premises.md"
         ]
       },
       {
         "id": "P3-VM-AC05",
         "requirement": "【発注 1】版の入口（作者裁定 2026-10-20、main f511b8b5）: UnitCodec に discardableSchemaVersions（その unit の捨ててよい旧い schemaVersion の列）を省略できる項目として足す（省略は空の一覧。無いと発注 1 で 12 codec を触ることになる）。checkpoint の復元は A・B の 2 slot を組で判定する: (1) 両方読めない（missing・壊れ）→ 今どおり (2) 片方が現行版、もう片方が捨ててよい旧い版 → 現行版の slot を復元し、旧い版の slot は次の保存で上書きしてよい (3) 片方が捨ててよい旧い版で、もう片方が missing・壊れ（読めない・hash の不一致）・捨ててよい旧い版のどれか→ empty（保存なし）を返し、owner は初期状態から始めて保存を続け、最初の保存で旧い slot を上書きする (4) どちらかが一覧に無い版（未来の版・知らない値）→ もう一方が読めても、その unit の保存をその run では禁止し（今の unavailable と同じ「保存しない」集合）、復元は読めた現行版の slot から行ってよい。一覧に無い版の slot を上書きしない。捨てたことは INFO 診断 checkpointSchemaDiscarded（unit と捨てた schemaVersion）を unit ごとに 1 件出す。owner の入口（owner-runtime.ts:291 の一致の検査）は empty と現行版だけを受けるので変えない。一覧の寿命: 一覧は P5 の前だけのもので、C15（P3-MIGRATION-001）の配送までに全 unit で空にして入口を閉じる（C15 の着手条件に「一覧が空」を足す、本契約の改める条文）。発注 1 では全 unit の一覧は空で、仕組みは試験用の codec で確かめる。発注 2a・2b が版を上げるときに旧い版を一覧に入れる。一覧の寿命の改め（P3-MIGRATION-001 の P3-MIG-AC16 (1)）: 一覧は C15 の発注 1（P3-MIG-AC01）で全 unit で空にした。計画の C15 の行では、一覧を空にする作業は C15 の最初の発注で、「一覧が全 unit で空」は C15 の着手条件ではなく完了の条件。以後、版を上げる契約は一覧に足さず、開発機の新築の保存（その unit の A・B の slot）を消す手順をその契約の配送に書く（P3-MIG-D-LIST-AFTER=A、P3-MIG-AC02）。無いと: 版を上げた unit が二度と保存されず（Q-VM-RESTORE-NOW）、旧い版のプログラムが新しい版の slot を上書きする（A/B の混在）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-shared-runtime.types.ts:554 «433c0e87dd508191»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:288 «82644f1fe52bdd0c»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:46 «29080c296cf7796d»",
-          "reconstruction/src/checkpoint/checkpoint.ts:462 «b6fdb65e4e225b7d»",
-          "reconstruction/src/checkpoint/checkpoint.ts:187 «54580fbdf7227547»",
-          "reconstruction/src/checkpoint/checkpoint.ts:197 «8cb7a21761e99aaa»",
-          "reconstruction/src/checkpoint/checkpoint.ts:309 «d8c8c47fe3547576»",
-          "reconstruction/src/runtime/owner-host.ts:290 «50d2ca18fd95e5e1»",
-          "reconstruction/src/runtime/owner-runtime.ts:410 «890b0a8cddc63328»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:441 «c4f88a5bd4c207fb»",
-          "reconstruction/contracts/p3-persist-premises.md:68 «b9ae66e7aeebf460»",
-          "reconstruction/contracts/p3-persist-premises.md:73 «d3b6566ab2207f32»",
-          "reconstruction/src/checkpoint/checkpoint.ts:173 «564a91036c15104a»"
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json",
+          "reconstruction/contracts/p3-persist-premises.md"
         ]
       },
       {
         "id": "P3-VM-AC06",
         "requirement": "【発注 1】取り直しの境界の項目: CheckpointEnvelope に inputBoundary を足す。中身は (1) receivedAt: 境界の位置の入力の受信時刻 { wallTimeMs, basis: WallBasis | null }。basis は host がその frame の entry を読んだのと同じ時点の wallBasis() の値で、受信時刻と一緒に入力の材料として運ぶ（境界を書く時点の値にしない。後で根拠の状態が変わっても、その入力の受信時刻の根拠は変わらない）。K9 の前は wallBasis() が無いので basis は null（根拠を持たない）。K9 の後は host の判定の値（P3-CLOCK-CHECK-001 の P3-CK-AC04）で、「wallBasis() の値」は host の根拠の状態（同 P3-CK-AC01 の (3)）と読む。省略時の \"verified\" に揃えないのは、それが試験・測定の注入した時計の意味で、本番の確かめていない手元の時計を「確かめた」と保存してしまうため。型 WallBasis（\"awaiting\"｜\"verified\"｜\"unverified\"、p2-shared-runtime.types.ts に export）は、K7 が K9 より先に合流するなら K7 がこの形で置き、K9 は重ねて足さない。K9 が先なら K7 は K9 の WallBasis をそのまま使い、自分では足さない。取り直しで境界を進めた位置は null、(2) dmdataTime: dmdata 側の時刻（本契約は常に null。値の作り方は C16、Q-REC-ID-MATCH）、(3) dmdataId: dmdata の電文 id（無ければ null）、(4) oldestHole: 最古の未解決の穴の種類（\"refused\"・\"disconnected\"・\"restarted\"、無ければ null）。境界の無い unit（初めての起動・初期化の直後で、まだ入力を処理していない）は inputBoundary を null にする。ParserMailboxItem に dmdataId を足し、ingress は WS の data の frame の id（文字列で 128 byte 以下、ほかは null）を写す。REST・replay は null（取り直しの入力の id は C16 が入れる）。envelope の版は上げない（CheckpointEnvelope に envelope の版の欄は無く、12 unit の版を上げると発注 1 の「一覧は空」と両立しない）。inputBoundary の無い旧い envelope は捨てずに読み、境界を null とする。readSlot の再直列化の照合（checkpoint.ts:462）と hashEnvelope は、欄の無い envelope を欄の無い形で照合する。null は「境界を確かめられない」で、初めての起動・初期化の直後と、欄の無い旧い envelope の両方を含む。CheckpointRequest・CheckpointResult・CheckpointMeasurement の型は変えない（実行境界メモ §7 の C1 の 2）: 境界は書込み権に載せて owner へ渡す: publisher の中の CheckpointGrant（checkpoint.ts:479）と、owner へ送る OwnerRequest の checkpointGrant（p3-execution-split.types.ts:68。composition-root.ts の送信は欄を列挙しているので、そこにも足す）に境界を足し、capture が envelope に書く。復元した envelope の境界は、OwnerReply の restored（p3-execution-split.types.ts:101）の unit ごとの restoration（RuntimeRestoration・RestoreUnitResult の restored）に載せて publisher へ返す。無いと: C16 が起点を持てず、境界を unit の codec に足すと C16 で 12 codec をもう一度開ける（メモ §5）",
         "evidenceRefs": [
-          "reconstruction/contracts/p2-shared-runtime.types.ts:535 «f12e9fac05b61c06»",
-          "reconstruction/contracts/p1-parser-boundary.types.ts:79 «99b3625fa58c7268»",
-          "reconstruction/src/ingress/ingress.ts:82 «d7375b3115968dbf»",
-          "reconstruction/src/checkpoint/checkpoint.ts:95 «d392fb1e4066cd2b»",
-          "reconstruction/src/checkpoint/checkpoint.ts:495 «04f79d8eb1684e76»",
-          "reconstruction/src/runtime/owner-host.ts:331 «f1e29b8991e7caad»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:340 «6efa363eddf72f79»",
-          "reconstruction/contracts/p3-persist-premises.md:144 «2ceab1141412b0f6»",
-          "reconstruction/contracts/p3-execution-split.types.ts:70 «40f7c160c2f5af7e»",
-          "reconstruction/contracts/p3-execution-split.types.ts:116 «a896029bd79113b7»",
-          "reconstruction/src/runtime/composition-root.ts:1514 «6f4ddb1bb79ac527»",
-          "reconstruction/src/checkpoint/checkpoint.ts:478 «f2df4d892cf6c2da»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:410 «442242ac46bb58a3»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:588 «91775f59fc97dbc2»"
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/contracts/p1-parser-boundary.types.ts",
+          "reconstruction/src/ingress/ingress.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-execution-split.types.ts",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P3-VM-AC07",
         "requirement": "【発注 1】境界の意味と publisher の未解決の列: unit ごとの境界 B は「受信の順（inputSequence）で B 以前の、その unit に振り分けた入力が、すべて処理され、その効果がこの世代に入っていると確かめられる位置」。publisher は unit ごとに未解決のものだけを持つ: (a) 処理待ち（その unit に振り分けて mailbox に入れ、まだ完了していない入力。mailbox の件数の上限 128 で有界）、(b) 断った入力（mailbox が overload で断った入力、host が停止した owner に断った入力 composition-root.ts:718）、(c) 切断の間（接続が切れた位置 lostThroughSequence の後ろ、全 unit）、(d) 再起動の間（復元した境界からこの run の最初の入力まで、全 unit）。(b)〜(d) は本文を取り直す unit（RECOVERABLE_UNITS）だけ。U-E・U-F は穴を置かず受信末尾で進み（断った入力も越える。この 2 unit の境界 B は受信した入力の位置）、再起動では復元した境界を受信末尾の材料にする（P3-RECOVERY-BOUNDARY-001）。decode で拒否した入力と、振り分け先の無い入力（ignored・unlisted）は解決済み。origin=recovery の入力は列に入れない。(b)〜(d) は区間（始まりと終わりの位置）で持ち、隣り合う区間はまとめ、区間の数は unit ごと 64（置き値）まで、超えたら新しい側の区間どうしをまとめる（最古の位置は失わない）。(b)〜(d) は本契約の中では解決しない（解決の入力は C16）。書込み権を出すとき、その unit の最古の未解決の位置の直前の入力を境界として渡す。未解決が無ければ、その unit に振り分けた入力のうち受信の順で最後のもの（受信末尾。未解決が無いので処理済みと保証できる）まで境界を進める。境界の材料（inputSequence・receivedAt〔受信時の basis を含む、AC06〕・dmdataId）は有界に持つ: unit ごとに受信末尾の材料を 1 つ、処理待ちの各入力と穴の各区間に「その直前にその unit に振り分けた入力の材料」を 1 つずつ（振り分けは受信の順なので、列に入れる時点で決まる）。持つ数は処理待ち 128＋区間 64＋1 で、完了した入力の材料は捨ててよい。区間をまとめるときは古い側の材料を残す。書込み権は parser 入力の処理中には出ない（実行境界メモ §3）ので、渡した位置までの入力は capture した state に入っている。優先度で後着が先に処理されても、先着の処理待ちが残る間は境界はその前で止まる。owner の入力 ID の記録（owner-host の ledger）は使わない。無いと: 優先度で先に処理した後着を境界にして保存し、待っていた先着を取り直しの範囲から落とす（メモ §2.4 の受信順 10 と 11 の例）",
         "evidenceRefs": [
-          "reconstruction/src/runtime/composition-root.ts:765 «a6507ee81b4fb217»",
-          "reconstruction/src/runtime/composition-root.ts:935 «d9ca8a096374d838»",
-          "reconstruction/src/runtime/composition-root.ts:1501 «90ced524d38d1efe»",
-          "reconstruction/src/host/host.ts:328 «0c05272de607230d»",
-          "reconstruction/src/host/host.ts:334 «92d9b7e49e6c8fab»",
-          "reconstruction/contracts/p3-persist-premises.md:140 «2f26078ea8843032»",
-          "reconstruction/contracts/p3-persist-premises.md:141 «642fa0fee91f1ede»",
-          "reconstruction/contracts/p3-persist-premises.md:142 «b0bb1f9f3b718590»",
-          "reconstruction/contracts/p3-persist-premises.md:145 «de5525f23ba34be4»"
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/contracts/p3-persist-premises.md"
         ]
       },
       {
         "id": "P3-VM-AC08",
         "requirement": "【発注 2a・2b】保存の形と上界: 発注 2a は全 12 unit の schemaVersion を 1 つ上げ（例 p3-seismic-unit-v1→v2）、旧い版を AC05 の一覧に入れる。発注 2b は未確認の印を足す 7 unit をもう 1 つ上げ、2a の版も一覧に入れる（発注 2a の印を足す 5 unit は 2a の 1 回で足りる）。旧い形を読む移行は作らない（作者裁定）。今ある旧い形の読み（移行A1: volcano-unit.ts:1200〜1220・:1350 と nankai-unit.ts:702 の鍵の無い保存、P3-CC-AC05 の tsunami・seismic の codec の鍵の無い保存）は、版を上げると読まれなくなるので消す。U-T の観測の記録には比べる用の Control/DateTime を足して保存する（P3-VM-D-SAME-REPORT=A）。各 unit の上界の式（例 U-Q の同時最大状態 3,979,110 byte、U-N の 258,489 byte、U-E の世代 256 KiB の検査）を ReportRef の約 45 byte と印の分で数え直し、予算を越える unit は報告して止める（予算を変えない。予算の見直しは K11〜K13・③）。新しい形の保存→復元の試験を unit ごとに残す（P3-X-C4）。無いと: 版を上げずに形を変えると、旧い slot を新しい codec が invalid として捨て、Q-VM-RESTORE-NOW と同じく保存されない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-persist-premises.md:434 «d44612fdef60c5b8»",
-          "reconstruction/contracts/p3-order-plan.md:501 «3b4f6a0bcd7043d2»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:1482 «099cbda0f875cc38»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:835 «1bb9755c4d635f0c»"
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts"
         ]
       },
       {
         "id": "P3-VM-AC09",
         "requirement": "【配送の commit、統合担当】改める条文（原文の改訂は配送の commit で行い、実装担当は変えない）: (1) P3-REVISION-ORDER-001 の P3-ORDER-D-ORDER=A・P3-ORDER-AC01（ReportDateTime→InfoType→Serial の辞書順）と P3-ORDER-AC04（5） を、本契約の AC02・AC03 で置き換える。P3-ORDER-D-MISSING（Serial の欠けは最小）と P3-ORDER-D-SCOPE（Serial を比べる範囲）は Serial を比べないので外す。P3-ORDER-AC02・T01（F02 の 6 順列）は最終が未確認の印つきになりうるので期待値を直し、P3-ORDER-AC03・T02（同時刻の InfoType の表）は全行を未確認の印（AC04）に直し、P3-ORDER-AC05（Q-ENUM.revisionOrder の読み替え）と P3-ORDER-AC08（版順の横断不変条件）は本契約の AC02〜AC04 を指すように直す (2) P3-LIFETIME-AND-EEW-GATE-001 の P3-LIFE-D-LATE=A と P3-LIFE-AC03(1) の「Serial の stale」を「compareVersion の older（Control/DateTime が同じときだけ Serial の小さい報を older、P3-VM-D-SAMETIME=A の EEW の例外）」に読み替える（horizon の判定の順は変えない） (3) P3-EEW-GATE-EVICT-001 の P3-EVICT-AC02 の B3（Serial が小さく報時刻が新しい報を時刻の逆転した異常データとする）を、Control/DateTime が新しければ newer として採る形に直す（台帳 91） (4) P3-TSUNAMI-UNIT-001 の P3-C5-OBS-MERGE（p3-tsunami-unit.json:67）と Q-ENUM.revisionOrder の VTSE51/52 の行: 「新しい revision（ReportDateTime、次に Serial）」を「同じ報（Head/ReportDateTime・Serial・InfoType）でない新しい版（compareVersion）」に、同じ revision での InfoType の優先（取消＞訂正＞発表、後着の上位だけ採用）を削って InfoType の違う組を compareVersion で比べる形に、「同じ revision の訂正は載った station だけを置き換える」を訂正は新しい版として採り Estimation を訂正の分で丸ごと置き換える形に直し、同じ報の fragment の比較基準（採った fragment の Control/DateTime の最大。本文が同じでも食い違いが無ければ更新、AC03）を足す (5) P3-UNIT-M-001 の P3-C13-TORNADO-PAIR の「同じ版（ReportDateTime・InfoType・Serial）」を「同じ報」に (6) P3-AUTHORITY-EVIDENCE-001 の P3-AUTH-D-SCHEMA=A（版を据え置いて鍵を足す）・P3-AUTH-AC06（移行A1、schemaVersion を据え置いて旧い形を読む）・P3-AUTH-AC09 の移行A1 の行と P3-AUTH-T05（nankai-unit.test.ts・volcano-unit.test.ts の旧保存の試験）を、本契約の AC05・AC08 で置き換え、T05 の旧保存の試験 2 本は消す (7) P3-CURRENCY-COVERAGE-001 の Q-CC-SCHEMA・P3-CC-AC05（v1 のまま鍵を足す）と P3-CC-T09（tsunami-unit.test.ts・seismic-unit.test.ts の鍵の無い旧保存の試験）を同じく置き換え、旧保存の部分を消す（印の encode→decode と不正な印の invalid の部分は残す） (8) P2-CHECKPOINT-SHUTDOWN-001 の P2-A3-AC09 の「未知 schema の slot を空 state で自動上書きしない」に、AC05 の捨ててよい旧い版の例外（P5 の前だけ）を足し、P2-A3-AC08 と persistedFields の envelope の項目に inputBoundary を足す (9) P2-SHARED-RUNTIME-001 の ReportRef・CheckpointEnvelope・UnitCodec・DiagnosticReason、P1-PARSER-BOUNDARY-001 の DecodedMaterial・ParserMailboxItem (10) spec 16.2.5 の「全 unit の永続 schema の移行が要る」（spec:3146）を「版を上げ、P5 の前の開発用の保存は初期化する（作者裁定 2026-10-20）」に (11) C15 P3-MIGRATION-001 の着手条件（plan §2 の C15 の行）に「捨ててよい旧い版の一覧が全 unit で空」を足す (12) P3-EXECUTION-SPLIT-001 の OwnerRequest の checkpointGrant と OwnerReply の restored に境界を足す（AC06） (13) P2-EEW-UNIT-001 の報番号の gate（Serial の小さい報を stale）を compareVersion の older に（Control/DateTime が同じときだけ Serial の小さい報を older、P3-VM-D-SAMETIME=A の EEW の例外） (14) P2-WEATHER-CURRENT-UNIT-001 の同時刻の後着（先着を保って stale・revisionOrder unknown）を未確認の印に (15) P2-WEATHER-TIMESERIES-UNIT-001 の「同時刻の取消は changed」を未確認の印に (16) P3-UNIT-L-001・P3-UNIT-R-001・P3-UNIT-B-001・P3-UNIT-Y-001 の Q-ENUM.revisionOrder と、U-Q・U-N・U-V の Q-ENUM.revisionOrder（P3-ORDER-AC05 の読み替え）を本契約の AC02〜AC04 に (17) 12 unit の契約の schemaVersion の文字列（例 p3-seismic-unit.json の p3-seismic-unit-v1）を AC08 で上げた版に (18) 他の契約が引く行（Q-VM-PRECHECK の (3)）: 本契約の allowedPaths の file を他の契約の anchor が 876 件引き（src と契約の型 618、test 258）、変える所より後を引くものが多い。行の数を変えない書き方を優先する（schemaVersion の文字列、DiagnosticReason の閉集合の行、persistent-diagnostic-sink.ts の理由の表は同じ行の中で直す。共有の比較・表・ReportRef の読み戻しは新しい file version.ts に置く）。各 unit の reportRef の写しを消す所など行の数が変わる所は避けられないので、動いた行を引く anchor は、統合担当が配送の commit で行番号と各契約の meta.sha256 を付け直す（本文は書き換えない）。測定の証拠（reconstruction/test/eew-e01/evidence/**）は変えない。本契約の json の行も P3-CLOCK-CHECK-001 が引く（:93・:102・:401・:503）ので、本契約の改訂で行が動いたときも同じ扱い",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-revision-order.json:12 «f8ea97e05b054bcf»",
-          "reconstruction/contracts/p3-revision-order.json:216 «6d247d1841fb09c0»",
-          "reconstruction/contracts/p3-revision-order.json:264 «3341e17306274437»",
-          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:56 «d64a02fd55807b3c»",
-          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:319 «ab1ddfb85dba4f0a»",
-          "reconstruction/contracts/p3-eew-gate-evict.json:219 «e50c23af5cc04e51»",
-          "reconstruction/contracts/p3-tsunami-unit.json:67 «355aee4c18970504»",
-          "reconstruction/contracts/p3-local-bulletins-unit.json:128 «07cdd9586dbaddfd»",
-          "reconstruction/contracts/p3-authority-evidence.json:330 «a9935dee3adaa308»",
-          "reconstruction/contracts/p3-authority-evidence.json:448 «153fac1d89de1f21»",
-          "reconstruction/contracts/p3-currency-coverage.json:114 «2494236b0bc1412e»",
-          "reconstruction/contracts/p3-currency-coverage.json:497 «5debfd9355622b1f»",
-          "reconstruction/contracts/p3-currency-coverage.json:713 «fc5c5e44dd936554»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:441 «c4f88a5bd4c207fb»",
-          "reconstruction/contracts/p2-checkpoint-shutdown.json:432 «bd243d5ec3e58476»",
-          "docs/specs/reconstruction-p0-contracts.md:3146 «433a9eb0d74a284a»",
-          "reconstruction/contracts/p3-revision-order.json:21 «c83e9ae96bd83ffc»",
-          "reconstruction/contracts/p3-revision-order.json:29 «aa2a891e5765809f»",
-          "reconstruction/contracts/p3-revision-order.json:231 «0f9bdb2160b74de9»",
-          "reconstruction/contracts/p3-revision-order.json:242 «4fd4f1f0a5f3e0fe»",
-          "reconstruction/contracts/p3-revision-order.json:274 «217d898d9852a204»",
-          "reconstruction/contracts/p3-revision-order.json:306 «ecb1403ebe2d7b6b»",
-          "reconstruction/contracts/p3-authority-evidence.json:28 «9791b381bf4e8c07»",
-          "reconstruction/contracts/p3-authority-evidence.json:392 «d1a4555949021439»",
-          "reconstruction/contracts/p3-execution-split.types.ts:70 «40f7c160c2f5af7e»",
-          "reconstruction/contracts/p2-eew-unit.json:229 «0e5ec258821cef60»",
-          "reconstruction/contracts/p2-weather-current-unit.json:170 «78050374544a8cde»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:632 «eff11c09f7df6a8c»",
-          "reconstruction/contracts/p3-landslide-unit.json:263 «320f44c912243868»",
-          "reconstruction/contracts/p3-flood-unit.json:309 «5a597ffa2531577e»",
-          "reconstruction/contracts/p3-briefing-unit.json:372 «697f0691ffef370d»",
-          "reconstruction/contracts/p3-typhoon-unit.json:361 «44ca7c3a684a854a»",
-          "reconstruction/contracts/p3-seismic-unit.json:304 «22e37753670cc27f»",
-          "reconstruction/contracts/p3-tsunami-unit.json:254 «43e68d72ff7c7e1b»"
+          "reconstruction/contracts/p3-revision-order.json",
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json",
+          "reconstruction/contracts/p3-eew-gate-evict.json",
+          "reconstruction/contracts/p3-tsunami-unit.json",
+          "reconstruction/contracts/p3-local-bulletins-unit.json",
+          "reconstruction/contracts/p3-authority-evidence.json",
+          "reconstruction/contracts/p3-currency-coverage.json",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-execution-split.types.ts",
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/contracts/p2-weather-current-unit.json",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json",
+          "reconstruction/contracts/p3-landslide-unit.json:261 «320f44c912243868»",
+          "reconstruction/contracts/p3-flood-unit.json:307 «5a597ffa2531577e»",
+          "reconstruction/contracts/p3-briefing-unit.json:370 «697f0691ffef370d»",
+          "reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87»",
+          "reconstruction/contracts/p3-seismic-unit.json:302 «22e37753670cc27f»",
+          "reconstruction/contracts/p3-tsunami-unit.json:252 «43e68d72ff7c7e1b»"
         ]
       }
     ],

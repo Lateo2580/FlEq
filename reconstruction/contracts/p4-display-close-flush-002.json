@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "c471025434a1e8dc85798b3736aab5c29dcd78d4",
-    "sha256": "0404eb476b85f5e6a1a8531458259d38a7a751f43ddf3a5c8223ebe6537d0a4f",
+    "sha256": "5f88d79ec8035c08bc390f32e83a610e59ebf45cc047105906d4304972ada6b0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-DCF2-D-FIX",
@@ -229,14 +227,7 @@
         "id": "P4-DCF2-AC01",
         "requirement": "1 つの客の待ちの終わり（P4-DCF-AC02 (1)(2) の改訂。P4-DCF2-D-FIX=A〔作〕、D-HOW、D-UNBLOCKED）: (1) 待つ客は settleWire が呼ばれた時（closeServer の flushWire の後）に wireClients を 1 回なめて決める。blocked が真の客（write が false を返し drain がまだ。http-sse.ts:330・:348）を待つ。D-UNBLOCKED=A なら、blocked でなく response.writableLength が 0 より大きい客も待つ。待つ間につないだ客は待たない (2) 待つ客の待ちが終わるのは次のどちらかが先に起きた時: (a) 書き込みの終わり: その客の待ちの書き込みが済んだ時点（blocked の客は、その客の drain の後に openWire の drain の処理〔:345〜:349〕が waiting を書いて blocked が偽のとき。settleWire の drain の listener は openWire の listener より後に登録するので、呼ばれた時には waiting の write が済んでいる。D-UNBLOCKED=A で blocked でない客は、呼ばれた時点）までに書いた write の callback が全部返った時（D-HOW=A では、その時点で response.write(\"\", callback) を書き、その callback で終える。空の write の callback がそれより前の write の callback より後に来ることは v26.12.1 の実測で、source は読んでいない） (b) その客の close（遅い客の切断 :327・:331、客の切断）。その客の drain の後に blocked が真に戻ったとき（waiting の write がまた false）は (a) に当たらず、次の drain で (a) を当て直す (3) 1 つの客の待ちは 1 回だけ終わる。(a) の callback が error（ECANCELED・destroy の後など）で返っても終わりとして数える。(a) と (b) が両方来ても、2 回目は何もしない (4) settleWire の待ちが終わった後（期限の後を含む）に来た callback・close は何もしない（timer を張らない、listener を足さない、待つ客の数を数え直さない） (5) 客ごとの待ちは互いに独立に並んで進み、順を持たない。待つ客の全部の待ちが終わるか期限（P4-DCF-AC03）の先に起きた時点で settleWire の待ちを終え、timer と listener を外し、setImmediate を 1 回待ってから戻る (6) 1 つの客の待ちが (a) で終わった後に、同じ客へ書いた分（heartbeat、待つ間の公開）は待たない (7) 守ること: settleWire が期限の前に戻るとき、待った客の全部で、待ちの書き込みが済んだ時点までに書いた write の callback が返っている（ok なら OS が引き受けた。error なら取り消された）か、その客は close している。期限で戻るときは、待ちを終えていない客の書き込みは終わっていないことがある (8) settleWire は客を切らず、保留・保留の timer・heartbeat・遅い客の timer を変えない（P4-DCF-AC02 (4) のまま）",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:268 «ae5daf0a9710b517»",
-          "reconstruction/src/http-sse/http-sse.ts:327 «088f1535d85cec5e»",
-          "reconstruction/src/http-sse/http-sse.ts:328 «a18837b3e5c852e6»",
-          "reconstruction/src/http-sse/http-sse.ts:330 «fe63be42a59f5d32»",
-          "reconstruction/src/http-sse/http-sse.ts:331 «67a057ed230acadf»",
-          "reconstruction/src/http-sse/http-sse.ts:345 «d7201f6971d748a9»",
-          "reconstruction/src/http-sse/http-sse.ts:348 «dc49f84f0138a70c»",
-          "reconstruction/src/http-sse/http-sse.ts:349 «fe5b07f812cdfda3»",
+          "reconstruction/src/http-sse/http-sse.ts",
           "reconstruction/contracts/p4-display-close-flush.json"
         ]
       },
@@ -244,11 +235,8 @@
         "id": "P4-DCF2-AC02",
         "requirement": "閉じ方（P4-DCF2-D-CUT=B、統合担当の決め 2026-12-09 07:49）: (1) close（http-sse.ts:258〜:261）の中で wire の客を response.end() で閉じる（:260 の行の中。旧の /events の客は destroy のまま）。end の後に同じ客へ write しない（close は heartbeat と保留の timer を先に止める、:259）。host の closeServer は close の直後に closeAllConnections を呼ぶ（変えない）ので、end の終わりの印が OS に渡る前に socket が切れることはありうる（Q-DCF2-CHROME の c では 180 回とも finish が来た。実験は server.close を呼ばない。host と同じ順の Node の客では 400 回とも finish、Q-DCF2-CLOSE-ALONE (3)） (2) 期限で待ちを終えた客の、書き込みが終わっていない 1 通は、その後の setImmediate 1 回の間に書き終わらなければ、close の end の後の server.close か closeAllConnections で取り消されうる（callback は ECANCELED。Q-DCF2-CHROME の形 d の欠けと同じ形）。書き込みが終わった（callback が ok の）1 通も、頁に届くことは保証しない（(1) の終わりの印の前に切れうる）（残存、AC04） (3) settleWire が戻った後に来た callback の error で、サーバーの process が落ちない（実測: 書き込みの途中の版 2 を destroy した形 a の ECANCELED と、書き込みの途中の空の write を destroy した 100 回の ECANCELED で、未処理の例外 0 回。Q-DCF2-EXPERIMENT の (1)(2)(5)）。host の closeServer の順（flushWire → settleWire → close → closeAllConnections、host.ts:606〜:608）は変えない (4) close の中に終了の上限（timer と強制切断）を足さない。読まない客で close が終わらないときに socket を切るのは呼び手の責務とする（統合担当の決め 2026-12-09 08:09、P4-DCF2-D-CUT の reason の書き足し）。製品で close を呼ぶのは closeServer（host.ts:607）だけで、:608 が同じ同期の処理で closeAllConnections を呼ぶ。単独で close を呼ぶ試験と smoke の後始末は変えない（Node v26.12.1 では end の後の server.close が読まない客の socket も切って終わった、Q-DCF2-CLOSE-ALONE (1)）",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:258 «932fff4980f6c230»",
-          "reconstruction/src/http-sse/http-sse.ts:259 «2f21ef90938f67c1»",
-          "reconstruction/src/host/host.ts:606 «5a39ddf9bd9f31cd»",
-          "reconstruction/src/host/host.ts:607 «6f7a1c6714b9926d»",
-          "reconstruction/src/host/host.ts:608 «a8b1466c99e900fd»",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/host/host.ts",
           "reconstruction/contracts/p4-display-close-flush.json"
         ]
       },
@@ -256,9 +244,8 @@
         "id": "P4-DCF2-AC03",
         "requirement": "変えない所: (1) 期限の値・数え方・stopByMs（P4-DCF-AC03 の全部。ただし :247 の (6) の終わりの条件の字は AC04 (7) で P4-DCF2-AC01 (2) に揃える。期限の算術は変えない） (2) http-sse.ts の :417 より前の行（:260 の行の中の wire の客の destroy を end にすることを除く）と、writeWire・openWire・publishWire・flushWire・export の一覧 (3) host.ts の全部 (4) 既存の試験の期待（P4-DCF-T03 を含む）。P4-DCF-T03 (c) は変えずに通る（2 回目の drain の後の待ちの終わりが、時計を進めずに来る）。変える要が出たら止めて報告する（P4-DCF-T01 は P4-DCF2-T02 の範囲だけ） (5) 費用は P4-DCF2-RES-01 (6) check-contract で、ほかの契約の «» が全部 PASS する（:260 を引く p4-display-close-flush.json の 2 本は、実装の後に FAIL し、配送で付け直す）",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:22 «9c62c28002b73a89»",
-          "reconstruction/src/http-sse/http-sse.ts:24 «213b534838ef9531»",
-          "reconstruction/src/host/host.ts:32 «9e07670e4c97697f»",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/host/host.ts",
           "reconstruction/contracts/p4-display-close-flush.json",
           "reconstruction/contracts/p4-display-shell.json",
           "reconstruction/contracts/p4-persona-walk-tools3.json"

@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "2d1696da9cea2ea624248e00c494637f5bc5846f",
-    "sha256": "2990b625682ae3e1f65b9911b133247652c3fe522cbaeafbcc3fe879e388c137",
+    "sha256": "ba60e7fd8c22134d670a53d42fb4bda513ce91cadc9c15659f4c54e73d14807f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C7-NOTICE-LEVELS",
@@ -764,153 +762,123 @@
         "id": "P3-C7-AC01",
         "requirement": "単位入力とcoverage: RuntimeUnitIdにU-Q、unit表にUnitModule<「U-Q」>の行、coverage表のVXSE51/52/53/61/62をready＋U-Q、executionPlacesにU-Q=urgent（I-U-Q.runtimeRows）〔P3-SEISMIC-PLACE-001 で U-Q は seismic へ移した〕。VXSE47はnotPortedのまま理由を替える（P3-C7-VXSE47）。VXSE51/52/53/61/62の入力はU-Qだけへ届き、一入力の変更は一回の参照交換で原子的に適用する。questionResolutions[Q-ENUM]の順で最初の一RejectionReasonだけを返し、rejectedはstate全体を不変にする。取消のBody縮退は合法",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:506 «ee415a43afffa740»",
-          "docs/specs/reconstruction-p0-contracts.md:507 «3b6086d383576c11»",
-          "docs/specs/reconstruction-p0-contracts.md:609 «996d1ffc74a90315»",
-          "docs/specs/reconstruction-p0-contracts.md:616 «ea3e5e78f369ae4f»",
-          "reconstruction/src/runtime/unit-coverage.ts:44 «f41d86dc1375f9a9»",
-          "reconstruction/src/runtime/unit-coverage.ts:45 «bee5d0cc50554238»",
-          "reconstruction/src/host/host.ts:38 «5bd01bfcb4ff01bb»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "reconstruction/src/host/host.ts"
         ]
       },
       {
         "id": "P3-C7-AC02",
         "requirement": "地震の意味: I-U-Q.earthquakeSemanticsとQ-ENUM.revisionOrderを実装する。familyごとのwatermarkと取消記憶、eventへの寄与の置換、公開事実の導出（震源61>53>52、震度53>51、ReportDateTime順）、semanticとrevisionOnlyの区別、同じrevisionの訂正の採用、食い違いのstale＋seismicRevisionConflict、familyだけの取消（P3-C7-CANCEL-SCOPE）、取消以前の報のstale、取消より新しい報の再採用、normal/training/testの区分交差0。遅れて届いた古いVXSE51はeventの事実を変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:391 «a8c152dfd0d4ed81»",
-          "docs/specs/reconstruction-p0-contracts.md:536 «7635107496620629»",
-          "docs/specs/reconstruction-p0-contracts.md:548 «80077c8e5be8ca21»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "src/engine/messages/revision-family-registry.ts:210 «0cb627beb4cfa013»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/revision-family-registry.ts"
         ]
       },
       {
         "id": "P3-C7-AC03",
         "requirement": "長周期の意味: I-U-Q.longPeriodSemantics。VXSE62は自分のsubject・watermark・取消・36時間の期限を持ち、同じEventIDのeventの寄与・取消・期限を変えない。長周期地震動階級を震度のrankと比べ・混ぜない。view・outcomeでEventIDにより関連付ける",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:392 «025027cdb0f06374»",
-          "docs/specs/reconstruction-p0-contracts.md:571 «f4e4cc09f866f774»",
-          "docs/specs/reconstruction-p0-contracts.md:595 «e72bf3443852f771»",
-          "src/engine/messages/revision-family-registry.ts:506 «2358d57d9dd32692»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/revision-family-registry.ts"
         ]
       },
       {
         "id": "P3-C7-AC04",
         "requirement": "強震保持と当日履歴: I-U-Q.strongHold（P3-C7-INTENSITY-CARRY=A。eventが導いた震度が7未満になったとき・震度を持つactiveの寄与が無くなったとき・untilの到来だけで外れ、VXSE52/61・遅れて届いた古い報・unknownの続報では外れず、untilを延ばさない）と、P3-C7-DAILY=A・P3-C7-DAILY-BASIS=B（件数・最大震度は受信時刻のJST暦日、recentは発生時刻のJST暦日、既知の段階の震度を持つeventを1件、取消で減らさない（P3-UNIT-Q-CAPACITY-001 で改訂、H18: 全寄与が取消になった地震を件数から引く。最大震度は P3-QC-D-DAILY-MAX の裁定、P3-QC-AC07）、recent は区分ごとに9行・発生の新しい順（P4-UQ-QUAKE-ROWS-001 で改訂、P4-UQR-RET-01）、countedEventIds 2048件、時計のJST 0時で空へ戻す）。震度の段階はI-U-Q.intensityScaleの1つの表で決める（P4-UQ-QUAKE-ROWS-002 で改めた: 件数・最大震度・counted も recent と同じく発生日で数える〔live は seismic-unit.ts:470 と同じ判定、recovery は発生時刻だけ〕。震度の分からない地震も 1 件〔組の段階 −1〕。作者の裁定 2026-11-27 17:29・2026-11-29 15:50）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:570 «c30aa20c62e5265e»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:2374 «8c3e980829b43664»",
-          "src/engine/display/quake-extreme-store.ts:34 «bbaa541b23b142ff»",
-          "src/engine/display/quake-extreme-store.ts:309 «9bf18eb1ffcaaf66»",
-          "src/engine/display/quake-observation-merge.ts:83 «3062cf4a9c2b19e1»",
-          "src/engine/messages/daily-quake-counter.ts:60 «946667da9de79247»",
-          "src/engine/display/constants.ts:6 «91109b4f120fed29»",
-          "src/utils/intensity.ts:13 «379abbadf455667d»",
-          "src/engine/messages/daily-quake-counter.ts:57 «1d66b4fe7f1ae9f2»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/display/quake-extreme-store.ts",
+          "src/engine/display/quake-observation-merge.ts",
+          "src/engine/messages/daily-quake-counter.ts",
+          "src/engine/display/constants.ts",
+          "src/utils/intensity.ts"
         ]
       },
       {
         "id": "P3-C7-AC05",
         "requirement": "容量と受信1回の費用: P3-C7-CAPACITY=A（event 512〔P3-SEISMIC-EVENT-LIMIT-001 で 1024〕、長周期256、4 MiB（K7の発注2aで5,270,185 byte）、退去できない記録の上限1,357,385 byte（K7の発注2aで1,470,281。P3-SEISMIC-EVENT-LIMIT-001 で件数の式にして件数 1024 で 2,509,129、RESERVE_BYTES 3,422,537）、eventと長周期の採用に同じ退去手順（byte超過では長周期も候補）、件数が満杯のときの最古の取消記憶だけの記録の退去、強震保持と取消記憶とnormalの保護、capacityExceededのstate・nextDeadline不変）と、P3-C7-CAPACITY-BUDGET=Aの同時最大状態（3,979,110 byte。K7の発注2aの後はControl/DateTimeと印を含めて器の内）を通す（spec:470）。当日履歴の深さの上限（recent 5・countedEventIds 2048）は容量の上限と別の規則で、capacityExceededにしない（台帳60）。最大正常と+1の境界入力（Q-LIMIT）で確かめる。容量はI-U-Q.computationどおりevent・寄与・subject・intent単位のencode byteの加算で数え、受信1回でstate全体を直列化せず、全件×全件の走査をしない（AGENTS.md「受信経路の計算量」、台帳47）（P3-UNIT-Q-CAPACITY-001 で改訂: 器 5,627,794・RESERVE 1,958,729、強震保持の事実の予算を外して守る線と畳みの順にした、P3-QC-AC01〜AC05）（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:475 «37212c339ccbf4a3»",
-          "docs/specs/reconstruction-p0-contracts.md:570 «c30aa20c62e5265e»",
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "src/engine/messages/telegram-revision-gate.ts:1384 «2e493cab640d62a2»",
-          "docs/specs/reconstruction-p0-contracts.md:470 «815e6c46a5340ce4»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/engine/messages/telegram-revision-gate.ts"
         ]
       },
       {
         "id": "P3-C7-AC06",
         "requirement": "保存と復元: PersistedSeismicUnitと唯一のcodec（schemaVersion p3-seismic-unit-v5、P3-UNIT-Q-CAPACITY-001で上げた版、P3-QC-AC10の(1)）、I-U-Q.persisted・I-U-Q.decodeの検査（上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC7に旧データ移行は無い（P3-C7-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報は復元したstateとの差で決める（O07）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:475 «37212c339ccbf4a3»",
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C7-AC07",
         "requirement": "view・outcome・snapshot: SeismicUnitView（観測点を載せない。Q-C7-IMPL-AMEND）、familyのsubjectごとのSubjectOutcome（factsにeventの公開事実）、RuntimeDisplaySubjectのU-Q行（subjectはeventの鍵）、addedScopesのU-Qの空（P3-C7-N2）、snapshotのdomain earthquake（P3-C7-SNAPSHOT=A）を同じ採用結果から作る。activeの寄与の無いeventを載せず（取消記憶だけの event は cancelledSummary を付けて載せ active に数えない、P3-UNIT-Q-CAPACITY-001 の P3-QC-AC07 の (4)）、unavailable・未保存・再起動の空を「地震なし」に読み替えない。津波の有無はVXSE52/53の新しい方から取り、どちらも無いときだけVXSE51から取ってtsunamiCommentFamily=VXSE51として評価と区別し、VXSE61からは取らない。欠落を「なし」にしない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1431 «f2dbd48c2d6aef10»",
-          "docs/specs/reconstruction-p0-contracts.md:1466 «08938ea11d651b63»",
-          "reconstruction/src/view-projector/view-projector.ts:56 «5a17c9e48f0764cf»",
-          "reconstruction/src/runtime/shared-runtime.ts:107 «d3e2db312235b52f»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/runtime/shared-runtime.ts"
         ]
       },
       {
         "id": "P3-C7-AC08",
         "requirement": "Q-NOTICE地震分: generationTable・level・overlap・payload・timing・replacement（P3-C7-REPLACEMENT=A）・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ（P3-C7-TRAINING=A）。revisionOnly・duplicate・stale・期限では作らない。訂正は事実が同じでも作る",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:944 «1cc5cadfeb9a2665»",
-          "docs/specs/reconstruction-p0-contracts.md:973 «fafb3542a1028174»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "src/engine/notification/notifier.ts:417 «b709723f7c56f967»",
-          "src/engine/notification/notifier.ts:511 «88062e8fe6c1c4ed»",
-          "src/engine/presentation/level-helpers.ts:288 «8490a6e6e35b6b82»",
-          "src/engine/presentation/level-helpers.ts:319 «0159a79fdeb3b09a»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/notification/notifier.ts",
+          "src/engine/presentation/level-helpers.ts"
         ]
       },
       {
         "id": "P3-C7-AC09",
         "requirement": "優先群（P3-C7-NOTICE-GROUP=A）: A7のgroup()をintent.unit=「U-E」でnormalEewにする。U-Qのintent（criticalの長周期を含む）はotherで、試行中の津波緊急・EEWを中断せず、EEW・津波緊急の後に選ばれる。U-EのintentのnormalEewと既存のA7の試験の期待は変わらない（P3-NOTICE-LEDGER-001の後は、群をownerがintentを作るときにpriorityGroupへ付け〔notice-mark.tsのpriorityGroupOf〕、A7のgroup()はそれを読むだけ、P3-NL-AC11の(2)(3)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:951 «29e2b6869a8216ca»",
-          "reconstruction/src/units/notice-mark.ts:99 «33e8294945bda7e8»",
-          "docs/specs/sound-design-system.md:46 «cbd92a61248d4886»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/units/notice-mark.ts",
+          "docs/specs/sound-design-system.md"
         ]
       },
       {
         "id": "P3-C7-AC10",
         "requirement": "corpus: expectedDecisionsの14 step（expected:O01:50〜55、O02:27・29・31・33・35・38、O07:2・5。O01:52〜54・O02:38・O07:5は発注前点検でsyntheticにより充足した）を履歴oracleで通す。O07:3・4（保存→復元、時計16:31:01で震度7と元の絶対期限を維持）を同じ系列で確かめる。Q-LIMITの境界入力は試験内で作る（fixtureなし、T05）。E13: fixtureIdsの全正常の地震・長周期fixtureで、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。unmetを免除しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:2064 «e2e2e4700050616c»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O01:50",
           "reconstruction/tools/corpus/sequences.json#expected:O07:2",
-          "reconstruction/contracts/p3-order-plan.md:250 «e7b5f7170b0d07ba»"
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C7-AC11",
         "requirement": "§13.3の9段をcomposition rootの一経路で: 保存失敗中の取消、古いack、通常終了、復元直後の続報（復元したstateとの差で通知を決める）。current巻戻し0・最新dirty世代維持。checkpointの書込み権と同時dirtyはP3-UNIT-WRITE-RIGHT-001の規則のまま（unitごとの書込み権、P3-C7-WRITE-RIGHT）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "reconstruction/contracts/p3-order-plan.md:218 «c60076e915feb659»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C7-AC12",
         "requirement": "urgentでの干渉の報告（台帳63、P3-C7-INTERFERENCE）: urgentでU-Qが足す最も長い非中断処理の所要と、その処理中に投入したEEWの投入→T0・T0→T2の待ちをMacで報告する。正式E01ではない。Macの待ちの最大が約40ms（計画:239の速度差6.3倍）を超えたら配送の前に作者へ報告し、P3-C7-PLACEを見直す。U-Q同居後のEEWの正式な再測定はspec:1129の後半（P5の最終構成で1〜4を再測定）とC22（計画:87）であることを報告に明記する。書込み権の出ない時間と受信前回収の遅れも報告する。C7実装の測定（Mac、軽量化段2（90e9aad4）とC6の入ったmain ae343ce6の上。投入側は別thread、重なりを測定区間で照合、Q-C7-IMPL-AMEND(6)）: 全試行の投入→T2の中央値・最大は、最大VXSE53が19.88・29.64 ms、最大VXSE62が18.01・21.74 ms、最大のU-Qの保存のencodeが8.42・8.82 ms、一括の期限回収（event 512・長周期256）が4.01・4.35 ms〔P3-SEISMIC-PLACE-001 で U-Q は seismic へ移した。移した後の干渉は P3-SP-AC07〕",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:198 «1b569de66cbf27e2»",
-          "reconstruction/contracts/p3-execution-boundary.md:12 «0591a1d3f867cb13»",
-          "docs/specs/reconstruction-p0-contracts.md:1027 «0d96b44aa295f022»",
-          "docs/specs/reconstruction-p0-contracts.md:1129 «bd2f411aa451df51»",
-          "reconstruction/contracts/p3-order-plan.md:239 «a2dcbf55a796dfee»",
-          "reconstruction/contracts/p3-order-plan.md:87 «77d166f46b4ef4e7»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-execution-boundary.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C7-AC13",
         "requirement": "R45（1 unit追加の型）の確認: 触ったfileと行を、adapter・意味・codec・射影・fixture期待値・coverage行・試験helper・A7の区分で一覧にし、unit・domain・testのdirectoryの外で足した行・caseの数を書く（P3-C7-SHARED-ROWS=A。C5の一覧と比べられる形）。行でない規則として、owner-runtime.tsのreduceUnitで「unitのcontentRevisionが変わったらviewを出し直す」を足した（統合担当承認、Q-C7-IMPL-AMEND(7)）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:108 «71876395a763cd04»",
-          "reconstruction/contracts/p3-order-plan.md:110 «be284b9936747da5»",
-          "reconstruction/src/runtime/composition-root.ts:1229 «cee278b81108e897»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P3-C7-AC14",
         "requirement": "E22のU-Q範囲を「対象外」として固定し（P3-C7-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: P3-C7-N2 は B。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。U-Q は H27 を鳴らさない〔P3-REC-D-N2-RAISE=A〕。当日の件数・最大震度は、取り直しの報では、counted に無い地震を、発生時刻〔recent と同じ originTime。ReportDateTime へ代えない〕が読めて受理の日のときだけ数え、一度数えたものは引かない〔live で数えた地震の取り直しの訂正は今どおり段を上げる。作者の裁定 2026-10-29 朝「数えない」、P3-RECOVERY-001 の発注 4c、Q-REC-PRECHECK-6。live は P3-C7-DAILY-BASIS=B の受信日のまま〕。受入は P3-C7-T07・P3-REC-T19・T22。P3-REC-AC12 により統合担当が改訂）（P4-UQ-QUAKE-ROWS-002 で live も発生日に改めた。recovery は ReportDateTime へ代えないまま）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2205 «48db9eb076ee4278»",
-          "docs/specs/reconstruction-p0-contracts.md:2074 «643c123a1c57d2a8»",
-          "reconstruction/contracts/p3-order-plan.md:22 «7b800a876110a618»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       }
     ],

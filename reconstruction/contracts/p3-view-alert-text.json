@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "08e00fdc4b6a4070c186f56253c3522050461051",
-    "sha256": "a792d955e65aad42b37a3e84ac70cbca45a113b5a6762baf11a784bb883430d9",
+    "sha256": "057716ad7342748eb2ea7ac26847744733bf9b419972d16ef7ad04d887934f18",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-VAT-D-Q1",
@@ -297,74 +295,69 @@
         "id": "P3-VAT-AC01",
         "requirement": "EEW の欄（P3-VAT-D-Q1・D-EEW-PLACE・D-EEW-NAME・D-RAW）: (1) EewCurrent に reportAreas: readonly EewReportArea[] を足す。値は同じ報の facts.report.areas と同じ（code・name・lgInt・arrivalTimeRaw、読み方は P3-EWF-AC01 のまま、字は電文のまま）。順と件数は prediction.areas と同じで、読み手は同じ添字で対応させる (2) 到達の条件（既に主要動到達と推測、ＰＬＵＭ法で推定）は今も prediction.areas[n].intensity.condition にあるので足さない (3) 区域の無い報は [] (4) eew.ts の変更は :466 の行だけで、行の末尾に reportAreas: eewReportFacts(body, headline, earthquake, forecast, candidate.cancelled, assumed).areas, を足す（P3-VAT-D-EEW-READ=A）。ほかの行は中身も数も変えない (5) toEewView・view-projector・chrome-eew（pure・client）・http-sse・mirror は変えない。足した欄は今の経路で snapshot まで届き、画面は読まない。無いと: Pi の view に到達予想と長周期階級が無く、P4 で画面を足しても出せない",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:783 «f21f9cdc18539ad5»",
-          "reconstruction/src/domains/eew/eew.ts:824 «9adcb650e1983598»",
-          "reconstruction/src/domains/eew/eew.ts:119 «99008412fd2440fc»",
-          "reconstruction/src/units/eew/eew-unit.ts:281 «90f7c1708cc5536d»",
-          "docs/specs/reconstruction-p0-contracts.md:1325 «03798747100a5ea9»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-VAT-AC02",
         "requirement": "EEW の置き換わりと消え方: (1) 採った続報で current の作り直しと一緒に置き換わる。到達時刻だけが違う続報は decision の change が revisionOnly のままで、view の reportAreas は新しい報の値になり contentRevision が進む (2) reportAreas は同じ版の比べ・predictionKey・predictionChanged・通知の判断に入れない (3) 取消・最終報では、終端の current（取消は reportAreas と予測の区域が空、最終報は報の中身）が currentUntil まで残り、その期限で消える。view には終端の current を入れないので、view の reportAreas は取消・最終報の時に消える（P4-EEW-DISPLAY-001 の P4-EEW-D-TERMINAL-CURRENT、表 §3）。期限・容量の退去では current と一緒に消え、残らない (4) 保存しない。eewUnitCodec と schemaVersion（p2-eew-unit-v5）は変えず、decode の後の current は今のまま [] (5) retainedPrediction の報の区域は持たない（reportAreas は常に最新の報）。無いと: 取り消した EEW の到達予想が画面に残るか、到達時刻の差で版の判断が変わる",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:462 «6b7b561e144a4cde»",
-          "reconstruction/src/units/eew/eew-unit.ts:292 «643fa9ad24425a2b»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/eew/eew-unit.ts"
         ]
       },
       {
         "id": "P3-VAT-AC03",
         "requirement": "足す前に引く（P3-VAT-D-EEW-SLIM）: (1) currentSubject の facts から prediction・retainedPrediction を除く（eew-unit.ts:267 の行を閉じ括弧だけにする。行の数は変えない） (2) EewCurrent の prediction・retainedPrediction と、受信の outcome の facts.prediction（eew.ts:405）は変えない (3) Q-VAT-MEASURE の手順の 188 区域の報 1 本（retainedPrediction=null）の包装込みの分野の byte は 54,771（view 単体 53,892）で、今の 63,044 より小さい。これは指定の合成の報の測定値で、収まることの保証ではない。188 は受理の上限でなく（1,001 区域の報も受理する）、既知の報の後の全区域不明の続報は retainedPrediction の分だけ大きく、同じ 188 区域で 85,252 byte になる（今は 120,280）。新しい制限は足さない (4) 分野が要約に落ちる条件（全体が 1 MiB を越え、かつ包装込みの分野が 65,536 byte を越える）と要約の形は変えない。要約に落ちると reportAreas も区域も全部落ち、残るのは件数・最上階級・区域数・時刻だけ。分野の中で欄だけを先に落とす段は作らない（報 1 本・保持値のある続報・2 本のどの形でも、収まる区域の数は今より増える）。H37（EEW・地震・津波を要約に落とさない）はまだ配送されておらず、配送の後は増えた byte が全体 1 MiB の内訳に効く。無いと: 指定の合成の 188 区域の報 1 本が 85,283 byte になり、全体が 1 MiB を越える日に今は full の EEW のカードと地図が消える",
         "evidenceRefs": [
-          "reconstruction/src/units/eew/eew-unit.ts:273 «38da221ecff47ec9»",
-          "reconstruction/src/domains/eew/eew.ts:405 «a9e40c8bd99e9e4f»",
-          "reconstruction/src/view-projector/view-projector.ts:483 «0923a1c0e02a37e8»",
-          "reconstruction/src/view-projector/view-projector.ts:904 «0f29de6d3afeedc3»",
-          "reconstruction/src/view-projector/view-projector.ts:906 «c42a191089542248»",
-          "docs/specs/reconstruction-p0-contracts.md:3064 «79084e1c731015a0»",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:339 «b6beb45ee009c3f1»"
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/test/eew-unit/eew-unit.test.ts"
         ]
       },
       {
         "id": "P3-VAT-AC04",
         "requirement": "津波の欄（P3-VAT-D-Q1・D-RAW・D-T-FAMILY・D-T-LIMIT）: (1) TsunamiForecastSubject に warningComment?: string を足す。文のある active の記録だけが鍵を持つ (2) parseTsunami が VTSE41 の発表・訂正で Body/Comments/WarningComment/Text を端末と同じ読み（最初の要素、前後の空白の trim）で読み、ForecastCandidate に載せる。文の字は改行・全角の空白を含めて変えない (3) 空か、要素が無いか、Text が子要素を持つときは文なしで、報は断らず診断も足さない（端末も出さない） (4) 4,096 字を越えたら頭から 4,095 字に … を付ける。切った位置が上位サロゲートなら、その 1 字も落とす (5) 取消の候補の文は null (6) VTSE51・52 は変えない (7) toTsunamiView・shown・view-projector・chrome-eew は変えない。鍵は今の経路で snapshot まで届き、画面は読まない。無いと: 14:49 の大津波警報で「東日本大震災クラスの津波が来襲します」の文が view に無く、P4 で画面を足しても出せない",
         "evidenceRefs": [
-          "reconstruction/src/terminal/material.ts:102 «d3926b31bdc6c931»",
-          "reconstruction/src/units/notice-mark.ts:164 «dd4ef5d14d102b12»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:947 «6334142030400210»",
-          "display/frontend/src/components/TsunamiPanel.svelte:610 «6765b5826b4a56c4»"
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "display/frontend/src/components/TsunamiPanel.svelte"
         ]
       },
       {
         "id": "P3-VAT-AC05",
         "requirement": "津波の置き換わりと消え方: (1) receiveForecast は next が active のときだけ鍵を置く（tsunami-unit.ts:414 の行）。採った続報で文は置き換わり、文の無い続報では鍵が無くなる (2) 解除（released）と取消の記録は鍵を持たない。解除の報の文（32-39_13_07 の「現在、大津波警報・津波警報・津波注意報を発表している沿岸はありません。」）も持たない (3) 文だけが違う続報は semantic にする（:468 の式に比べを足す。無いと outcome が revisionOnly になり、内容が変わった報が版だけの更新に見える） (4) 同じ版の比べには入れない。同じ版で文だけが違う報は今のまま先着を残す (5) 容量で断った報の印（unavailable）と未確認の印の記録は手元の文のまま（区域と同じ）。無いと: 解除の後も避難を促す文が記録に残るか、続報の文に変わらない",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:412 «0661a8bf0d125d0a»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:947 «6334142030400210»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts"
         ]
       },
       {
         "id": "P3-VAT-AC06",
         "requirement": "津波の保存（P3-VAT-D-T-SAVE・D-T-SCHEMA）: (1) 文は記録と一緒に保存する。encode は変えない (2) schemaVersion は p3-tsunami-unit-v9 のまま。鍵の無い保存は文なしと同じ意味で読め、移行も開発機の保存を消す手順も要らない (3) forecastSubject（codec）は鍵があるとき、文字列で、空でなく、4,096 字以下で、effective が active であることを確かめ、確かめた値を項目として組み立てる。外れたら記録は null（payload 全体が invalid）(4) GENERATION_LIMIT（今 11,354,432 byte）と件数の上限の値は変えない。byte は generationBytes の中で subjectBytes がそのまま数える。66 区域の記録は通知待ちなしで、文なしでも実物の大きさの文ありでも件数の上限 512 件まで収まり、文が全部 4,096 字の上界なら約 350 件で byte の上限に当たる（Q-VAT-MEASURE (6)。印・intent・予約が増えればその分だけ減る）。上限では文だけを落とさない。退去の順は P3-C5-CAPACITY のままで、収まらなければ報ごと断る (5) 再起動の後、取り直しの同じ版は duplicate で、文は保存した値のまま。旧築からの移行の道具は文を移さない（outOfScope）。無いと: 再起動の後に文の無い大津波警報が次の報まで続く",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1085 «4c2febd7762cd119»",
-          "src/engine/display/standby-persistence.ts:5745 «7e91b610d408fd1a»",
-          "reconstruction/contracts/p3-persist-premises.md:20 «26bffafeb63439f5»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "src/engine/display/standby-persistence.ts",
+          "reconstruction/contracts/p3-persist-premises.md"
         ]
       },
       {
         "id": "P3-VAT-AC07",
         "requirement": "触る行と anchor: (1) 行の数を変えない file: eew.ts・eew-unit.ts・tsunami.ts・tsunami-unit.ts・p2-eew-unit.types.ts・p3-eew-facts.types.ts。既存の行の末尾か空行に書き、reanchor-target.py は使わない（eew.ts:N の正規表現が process-eew.ts:N にも当たる）(2) 中身を変えてよい行: eew.ts:466、eew-unit.ts:267、p2-eew-unit.types.ts:17（末尾に EewReportArea の import type）・:47（末尾に欄）、p3-eew-facts.types.ts:4（view の説明を本契約に合わせる）、tsunami-unit.ts:414・:468・:1103〜:1106、tsunami.ts の «» に引かれていない行。«» に引かれた行は変えない (3) eew-unit.ts:267 を引く «» は p3-replay-watch-002.json の P3-RW2-AC11 の 1 件だけ。統合担当が配送の commit で eew.ts:405 へ替え、その契約の meta.sha256 を取り直す。その行を引く契約は無い (4) p3-tsunami-unit.types.ts は «» に引かれていない。無いと: 他の契約の «» が崩れて check-contract が落ちる",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:405 «a9e40c8bd99e9e4f»",
-          "reconstruction/contracts/p3-replay-watch-002.json:534 «3761580199f5f07d»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p3-replay-watch-002.json"
         ]
       },
       {
         "id": "P3-VAT-AC08",
         "requirement": "dmdata の規約: reportAreas は EEW の内容で、既にある prediction と同じ経路（host の表示の server から作者の Pi の Chrome へ）にだけ載る。公開の API・file・通知の payload・診断には出さない。試験は気象庁の公開サンプルと自作の fixture だけを使う。無いと: 利用規約 15 項の EEW の第三者への表示の線を、足した欄が越えたかどうかを確かめられない",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:783 «f21f9cdc18539ad5»"
+          "reconstruction/src/domains/eew/eew.ts"
         ]
       }
     ],

@@ -1,11 +1,9 @@
 {
  "meta": {
   "draftedFromOid": "dc805187ce91949a66f62c9deaf60096b988bc20",
-  "sha256": "e49fa67e6efbf6e646e3cecea8d5c312b9aa11e6d0b7263f54d3b6fc5857e01e",
+  "sha256": "180f9ca279ea05a64e85d91e1884c1a3fd1f9e4bdcb491987373febebef24c02",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-  "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-  "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-  "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+  "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
   "decisionBranches": [
    {
     "id": "P4-DW-D-OPERATION",
@@ -547,135 +545,101 @@
     "id": "P4-DW-AC01",
     "requirement": "表示の形と新しい経路（P4-DW-D-LEGACY=A・P4-DW-D-SCOPE-NARROW=A）: B0 は新しい file（reconstruction/contracts/p4-display-wire.types.ts・reconstruction/src/view-projector/display-wire.ts）に保護 3 分野の表示の形と射影を置き、新しい SSE の経路で display だけの、保護 3 分野と共通部の snapshot を配る。保護 3 分野は表 §1（AC02〜AC04）、共通部は今の snapshot の型の形のまま（connection・worker・persistence・recovery・channels・notices と版の欄、表 §12）。9 分野と H17・H39 の値は載せない（B0 の後の別の契約が足し、display の版を上げる）。上界は 400,418（RES-03、P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001 で改訂）で、縮退の規則を持たない。新しい snapshot に旧の current.<分野>.view を入れない。公開の判定は経路ごとに独立にする: 新しい射影は自分の前の snapshot と比べて変わったときだけ公開し、旧の projector の projected・unchanged・rejected に依らない（composition-root.ts の :986 で新しい射影を呼び、:992 で公開する。旧の公開 :997 は旧の projected の分岐 :993 の内側のまま、表 §3.2）。旧 /events は今の projector の出力のまま変えない（p2-snapshot-sse.types.ts・view-projector.ts は T0 まで変えない）。新しい描画の骨組みを別の path に出す最小の経路を http-sse.ts に作る（計画:229）。display の版が自分の版でないときは未知の payload を描かず非対応を出す（spec §8.3）。P4-DISPLAY-VOCAB-001 の後、新しい経路は 12 分野を載せ、版は v2（同契約の AC01）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:206 «d5151007cd739897»",
-     "reconstruction/contracts/p4-display-wire-tables.md:207 «ad8ac38c0b21ff66»",
-     "reconstruction/contracts/p4-display-wire-tables.md:215 «c1df82f2e8b78660»",
-     "reconstruction/contracts/p4-display-wire-tables.md:432 «94b21dc900de3a5f»",
-     "reconstruction/contracts/p4-order-plan.md:111 «152f2c3d7f56b71d»"
+     "reconstruction/contracts/p4-display-wire-tables.md",
+     "reconstruction/contracts/p4-order-plan.md"
     ]
    },
    {
     "id": "P4-DW-AC02",
     "requirement": "区域の扱い（表 §1.1）: 既知コード（細分区域・津波予報区・市区町村、G0 の表）だけを塗り、行を出す。同じ報の中の同じコードは最も重い段で 1 回数えて 1 行にまとめ、dupAreas に数える。既知でないコードは塗らず行も出さず、unknownAreas に件数を出し印を付け、詳細で読ませる（U-E・U-T は areas、U-Q は event）。地震は行・長周期の見出し・合成ごとに unknownAreas を持つ（合成は行に出ない地震も数える）。U-Q は parser が同じ階層の重複を断るので dupAreas を持たない。規則は display-wire.ts だけに置き、unit の view を入力にする（受理と復元で同じに効く）。parser と unit は区域のために変えない。既知でない区域を黙って外さない（H51、表 §1.1 の無いと壊れる振る舞い）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:33 «4981144a07370f86»",
-     "reconstruction/contracts/p4-display-wire-tables.md:35 «da93ad1ba0b127d5»",
-     "reconstruction/contracts/p4-display-wire-tables.md:34 «8bfdd5dc01a07949»",
-     "reconstruction/contracts/p4-display-wire-tables.md:38 «48a7363dc3a2bddb»"
+     "reconstruction/contracts/p4-display-wire-tables.md"
     ]
    },
    {
     "id": "P4-DW-AC03",
     "requirement": "型の上限・文字列の上限・有限のコード（表 §1.2・§1.3、P4-DW-D-STRING-SOURCE・P4-DW-D-CONDITION-CODE）: 件数の上限と、超えた分の画面と残す順を表 §1.2 のとおりにする（EEW のカード 6 枚・津波の EventID 3 件〔P4-DW-D-TSUNAMI-COUNT=A〕・コードなし予報区 8 行・閉じた観測の印は区分ごとに 4 件・今日の地震は区分ごとに 9 行〔P4-UQ-QUAKE-ROWS-001 の P4-UQR-RET-01〕・長周期の見出し 2 件）。EEW 6 枚・長周期・市区町村の塗りは板待ちの仮の数（E0-1・長周期・M0-1）で、後の契約が数を変えたら AC04 の試験で数え直す。EEW のカード 6 枚は運用区分をまたいで数え、6 枚とも最終報の前のとき、通常の報は訓練・試験のカードより先に入る（spec:1636、P4-DW-D-SEVENTH-OPERATION=A。外した報は件数だけ）。どの訓練・試験のカードを外すか（仮に出た順の最も古いもの）と、7 件目が訓練・試験の報か 6 枚とも通常の報のとき（仮に合成〔通常の報だけ〕と件数）は仮の規則で、E0-1 の板で決め直す（この値は spec r7 の行の写し。r8 で改め、P4-EEW-DISPLAY-001 で受ける）。最終報の出たカードと入れ替える規則（DS-LAYOUT-07）と、外した訓練・試験の報が後でカードへ戻るか・外れたカードの札の字は E0 が置く（E0-1 の板）。文字列の上限は escape 後の JSON の byte（引用符を除く、runtime-diagnostic.ts の boundedString と同じ単位）で、切るときは字の境で切り欄ごとに cut: true を付ける。WarningComment は 2,048 byte（P4-DW-D-TSUNAMI-COMMENT=A）、読めない報のカードの題 96 byte・見出し 384 byte で、どちらも {text, cut}（P4-DW-D-CARD-TEXT=A、保存の 1,536 byte は変えない）。段・区分・Condition・到達の状況は有限のコードで、表外の値は −2 か unknown と印（H51）。詳細の参照 ref は id 64・rev 64 の hex で、日次行の ref の rev は event があるときだけ（表 §5.6）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:50 «9c23d5a94924221d»",
-     "reconstruction/contracts/p4-display-wire-tables.md:54 «60bac92522eec114»",
-     "reconstruction/contracts/p4-display-wire-tables.md:58 «70a8c970c9c65b5c»",
-     "reconstruction/contracts/p4-display-wire-tables.md:60 «fbb3d5bc22c34c7a»",
-     "reconstruction/contracts/p4-display-wire-tables.md:63 «49889467a92a7ec2»",
-     "reconstruction/contracts/p4-display-wire-tables.md:87 «0df973a08cb6019b»"
+     "reconstruction/contracts/p4-display-wire-tables.md"
     ]
    },
    {
     "id": "P4-DW-AC04",
     "requirement": "型の最大値の試験（決め 4、D-H37-EXPECT を閉じる）: script p4-display-wire-max.mjs の組み方（同じ欄に入りうる値のうち直列化が最も長いもの〔null・false・負の番号を含む〕、上限いっぱいの字、最大の安全整数、operation は training、状態の印 4 語、EventID 40 byte、短いカードの題と見出しは {text, cut}）で、display-wire.ts の型と上限の表から最大の形の保護 3 分野（eew・tsunami・earthquake の wire と wrapper と読めない報のカード）を組み、JSON.stringify の UTF-8 byte が 262,144 以下であることを reconstruction/test の試験で示す。組は作者裁定の組（通常だけ塗る・津波 3 件・付加文 2,048 byte・カードを短く・市区町村の塗り）で、script では組 A短 203,810（余り 58,334、P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001 で改訂）。script は contracts に残して requiredCommands で回し、試験は script の出力の数と照らすだけにする。鍵の名前を決め直して数が表 §1.4 と食い違えば、成果物に書く",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:99 «563fd7a296573ca8»",
-     "reconstruction/contracts/p4-display-wire-max.mjs:112 «e88dd68396fab165»",
-     "reconstruction/contracts/p4-display-wire-tables.md:114 «78bbd951ab4beb50»",
-     "reconstruction/contracts/p4-order-plan.md:41 «c09403c8b4611cb5»"
+     "reconstruction/contracts/p4-display-wire-tables.md",
+     "reconstruction/contracts/p4-display-wire-max.mjs",
+     "reconstruction/contracts/p4-order-plan.md"
     ]
    },
    {
     "id": "P4-DW-AC05",
     "requirement": "P2-A8-COST の継承の計数と受信経路の計算量（計画:111 の検収 ID、AGENTS.md）: metadata だけの更新では内容の走査 0（view-projector.ts の参照の使い回しを保つ）、変わった subject だけを計量、要約→full で数え直さない、公開ごとの直列化は経路ごとに 1 回で各経路の全 client が共有。合成 1 枚の更新は表 §5.1 の 3 つを別々に数える: (1) 変わった subject の before と after の区域を読む回数、(2) 参照数が変わった既知区域ごとに段 10 を上から見て最大を引き直す回数（鍵 op|eewPaint|code|段 と op|eewPaint|code|?、applyRefs の 0 なら削除）、(3) 公開する配列を塗る区分ごとに既知区域の数で組む回数。容量付近の 1 件の更新・取消・metadata だけの更新・full への復帰で、ほかの EEW の区域を読まないことを試験で数える。ほかの合成も同じ形にする（表 §5.1 の 4〜6）: (4) 地震の合成（観測の震度・長周期）と (5) 津波の合成は、その step で変わった subject の before と after の区域だけを読み、参照数が変わった既知区域ごとに段を上から見て引き直す（event の数・EventID の数に比例しない）。(6) 閉じた観測の印の集合は、その step で変わった記録の before と after だけから足し引きし、全記録を走査しない。試験で数える回数: EEW の (1)〜(3)、地震・津波の合成で読んだ区域の数と引き直した既知区域の数、閉じた印で読んだ記録の数。全件×全件の走査と state・intent 全体の直列化をしない。rev の sha256 は表示差分のあった subject の object だけで作る。注記（配送）: 固定の上限の小さい欄（読めない報のカード〔分野ごとに 8 枚〕、共通部の persistence〔12 unit〕、分野の items〔3 行〕）は変更の検出で JSON にして比べる。上限が件数で効き、受信 1 回の手間が保持の件数に比例しないことはヘルツのレビューで確かめた",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:250 «af2372374141bd05»",
-     "reconstruction/contracts/p4-display-wire-tables.md:251 «1e5606d625908eb7»",
-     "reconstruction/contracts/p4-display-wire-tables.md:253 «85020ae7332f5d94»",
-     "reconstruction/contracts/p4-display-wire-tables.md:254 «21af22a18a687def»",
-     "reconstruction/contracts/p4-display-wire-tables.md:255 «a45df67df76672a1»",
-     "reconstruction/contracts/p4-display-wire-tables.md:209 «7c80f675a983074a»"
+     "reconstruction/contracts/p4-display-wire-tables.md"
     ]
    },
    {
     "id": "P4-DW-AC06",
     "requirement": "配送済み契約の原文改訂（B0 の配送で統合担当が当てる）: (1) P2-SNAPSHOT-SSE-001 の P2-A8-COST（p2-snapshot-sse.json:99 の「最終配送 JSON ≤ 1 MiB の直列化は一公開につき 1 回」）に、B0〜T0 の例外（経路ごとに 1 回、各経路の全 client が共有、計数は経路ごとと合計の両方、T0 で 1 回へ戻す）を足す。理由は「新築が Pi で動く前」ではなく、PI 発注 1 の Pi の段 1 は二重の射影の下で走る（段 1 の記録に書き、公開の費用に依る値は段 1 で決めない）。(2) P3-EEW-FACTS-001 の p3-eew-facts.json:237 の (3)「report を EewCurrent・…に入れない。表示の wire の byte は変わらない」に、B0 の例外（EewCurrent に震源名・M・深さ・震央の位置・検知だけの報・場所の文・未確認の印・maxLgInt を、EewReportArea に Kind/Code を足す。facts の report は今のまま outcome にだけ置く）を足す。(3) 版の字を書いた配送済みの条文（p3-seismic-expiry-view.json:194 の schemaVersion p3-seismic-unit-v8 など）と、U-Q の上界の字 283_209 を書いた条文（p3-seismic-event-limit.json:271 など）は改訂しない。その契約が版を上げた時の記録で、今の版の真実源は seismic-unit.ts の SCHEMA と型。283_209 は直さず MEMORY_GROWTH に足す（AC16）。器と予約の合計を書いた条文（p3-seismic-event-limit.json の器 26,519,529 の見込み、p3-disaster-pi-measure.json・p3-final-gate.json の測りの記録）も、その配送の時点の値の記録なので改訂しない（B0 の後の値は実装が dist の export で数えて成果物に書く）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:209 «7c80f675a983074a»",
-     "reconstruction/contracts/p4-display-wire-tables.md:226 «98ac1d10bccd8b94»",
-     "reconstruction/contracts/p4-display-wire-tables.md:232 «57c9623e9aeb4b3f»",
-     "reconstruction/contracts/p4-display-wire-tables.md:238 «b5fafb2eed28a66c»"
+     "reconstruction/contracts/p4-display-wire-tables.md"
     ]
    },
    {
     "id": "P4-DW-AC07",
     "requirement": "値が画面に届かない欄の族の表（表 §1.6）の直し 2 つ: (1) 津波の閉じた観測の印（closedObservations、運用区分・EventID・family・閉じた時刻。開ける part が無いので ref は持たない）を view に足し、tsunami-unit.ts の内容版を上げる条件に「閉じた印の集合が変わった」を足す（U-Q の当日履歴と同じ形）。期限待ち → expired と、保持期限での記録の削除でも view が出し直される。出す版・消す版は表 §5.5 のとおり。(2) EEW の held の報で gate に付く未確認の印を、current のある subject では current に写して changed を呼ぶ（P4-DW-D-EEW-UNCONFIRMED=A）。採用の版でも、gate の未確認の印を current に写す（eew.ts:596・:598 の行の中。印だけが変わる採用でも :596 の比べで表示差分が出る）。held の報の decision は unchanged（stale）のまま、current の版は前の版のまま（corpus O01:4・O01:11 の期待「current は O01:3 のまま」と同じ）で、変わるのは current の未確認の印と表示差分だけ。どちらも owner-runtime.ts の出し直しの条件（表示差分か内容版）に乗ることを試験で示す",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:140 «5753d5e17c8134cb»",
-     "reconstruction/contracts/p4-display-wire-tables.md:144 «857a637b2dc36957»",
-     "reconstruction/contracts/p4-display-wire-tables.md:280 «691a4693d583e1c1»",
-     "reconstruction/src/runtime/owner-runtime.ts:312 «be3f4e972d8f8f84»"
+     "reconstruction/contracts/p4-display-wire-tables.md",
+     "reconstruction/src/runtime/owner-runtime.ts"
     ]
    },
    {
     "id": "P4-DW-AC08",
     "requirement": "詳細の要求・応答・ページ（表 §2、配送済みの形に倣う）: 新しい part（U-E の areas、U-T の index・areas・stations・comment、U-Q の index・event、U-N・U-V・U-M の index、U-L・U-R・U-B・U-Y の index、読めない報のカードの raw）は、U-W の索引とページ（1 ページの件数を固定し、HTTP の本文を wrapper 込みで加算して数え、入らない項目は { index, reason: \"pageBudget\" } で省く、P3-UWC-AC06 (3)・P3-UWC-RES-05）と U-V・U-N の本文 1 件の形に倣う。要求は unit・part・id・revision・page（operation は id の sha256 に入るので要求に持たない。U-W の要求と同じ。索引の項目には operation を載せる）。id は sha256(JSON.stringify([unit, operation, subject])) の hex、rev はその part が返す view の object の JSON.stringify の sha256 の hex（返す内容が変われば変わる。読めない報のカードの raw だけは例外で id＝inputId・rev＝receivedAt、原文が外れたかは応答の rawDropped・rawCut で返す）。索引は分野の contentRevision で照合する。参照は part ごとに表 §2.3 の形のどれか 1 つで、混ぜない: view の object を返す part（U-E の areas、U-T の areas・stations・comment、U-Q の event、U-L・U-R・U-B・U-Y の項目）は id＝sha256・rev＝object の JSON の sha256。各分野の index は id を持たず revision＝分野の contentRevision。U-N・U-V の本文は配送済みの口のまま id＝view の生の subject・revision＝source の三つ組の JSON 配列の字（spec:1339 の 4）で、U-N・U-V の index の項目はこの id と revision をそのまま載せる（hash にしない）。U-M の本文の part は足さない（TransientCurrent に本文の欄が無く、計画:177 の行の契約の仕事）。U-Q の event の応答は、見出しの欄が 1 応答に入らないとき、その欄の値を外して欄の名を omittedFields に挙げる。長周期の見出しの ref も event の part で開く。応答の payload は分野ごとの DTO（今の view の該当の object、表 §2.2 の part の形）に固定し、表示語彙の行には変えない（P4-DW-D-DETAIL-PAYLOAD=B。変換は B0 の後の別の契約）。境界型は分野の DTO の union で、許可欄はそこに固定する（spec:1268）。本文の全体（streamId と wrapper 込み）が 65,536 byte を越えたら、返す直前に 503 と { streamId, kind: \"error\", reason: \"responseTooLarge\", revision: null } を返し、200 にしない。これは HTTP の層だけの応答で、worker との境界型 WireDetailResponse には足さない（P4-DW-D-RESPONSE-TOO-LARGE、境界の許可欄 spec:1268 を広げない最後の守り）。版が違えば 409 versionChanged、対象が消えていれば revision: null。要約になった U-N・U-V・U-M は part=index で最初の要求を組む。B0 は p3-execution-split.types.ts の detail・detailDone、composition-root.ts の DetailRequest・DetailResponse、http-sse.ts の DetailPort、owner-runtime.ts の detailOwner の union を全部作り、C1 は触らない。通常合法 corpus の全ページで省略 0 件（spec:1341、P3-UFP-T08 の前例）。9 分野の索引の項目と part=item・unreadable は P4-DISPLAY-VOCAB-001 が表示語彙に変えた（同契約の AC05・AC12）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:155 «1b9b2ba4815612dd»",
-     "reconstruction/contracts/p4-display-wire-tables.md:159 «cbdcc44767094613»",
-     "reconstruction/contracts/p4-display-wire-tables.md:173 «e86ba90cbeff6b78»",
-     "reconstruction/contracts/p4-display-wire-tables.md:165 «206dc9e982eeeb03»",
-     "reconstruction/src/units/weather-current/weather-current-public.ts:293 «79073a96e6013c8a»",
-     "docs/specs/reconstruction-p0-contracts.md:1341 «2a86d7b2b42bba77»",
-     "reconstruction/contracts/p4-display-wire-tables.md:192 «920abe155d5d1222»"
+     "reconstruction/contracts/p4-display-wire-tables.md",
+     "reconstruction/src/units/weather-current/weather-current-public.ts",
+     "docs/specs/reconstruction-p0-contracts.md"
     ]
    },
    {
     "id": "P4-DW-AC09",
     "requirement": "wire に足す値（計画 §4.1、表 §1.2・§5.4）: EEW のカードに震源名・M・深さ・震央の位置（Coordinate の生の字）・最大予測震度のみの報の場所の文と、検知だけの報の真偽 detectOnly（VXSE45・非取消・Intensity と全体の ForecastInt がある・区域 0 件・OriginTime が無い・非取消の Body/Text がある、を全部満たすときだけ真。1 つでも欠ければふつうの報として描き、Text を場所の文に使わない）。場所の文は Text の 2 行目の空白の並びの前を切り出し、切り出せないとき（2 行目が無い・空白の並びが無い・切り出した字が空）は null にして画面は場所の行を詰める（計画:257、作者裁定 2026-11-19）。切り出した字は 192 byte で切り cut の印を付ける。M・深さ・震央の位置（epi）は仮定震源の報で出さない（最終報のカードを含め wire が null で送る。A15b、P4-EEW-DISPLAY-001 の P4-EEW-D-ASSUMED-EPI=A、統合担当の決め 2026-12-09 夜）。大カードの区域の行に到達の状況のコード（Kind/Code の下 1 桁）。今日の地震の行に深さ・M の description・津波の評価の文（津波のコードの文だけ）・震度速報だけの行の最も強い地域のコード、運用区分ごとに当日の件数と最大震度（取消を除く、H18）。退去の理由・件数の不明・通知の結果の不明（H17・H39）の値は B0 の後の別の契約（P4-DW-D-SCOPE-NARROW）。新しい描画は区域名を G0 の表から引く（P4-DW-D-COMPOSITE）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:274 «225b707762089350»",
-     "reconstruction/contracts/p4-display-wire-tables.md:275 «7383c0c102416875»",
-     "reconstruction/contracts/p4-order-plan.md:255 «6f1704334f58fd36»",
-     "reconstruction/contracts/p4-order-plan.md:257 «baa609b63f4cf1a2»"
+     "reconstruction/contracts/p4-display-wire-tables.md",
+     "reconstruction/contracts/p4-order-plan.md"
     ]
    },
    {
     "id": "P4-DW-AC10",
     "requirement": "合成 1 枚と札の字: 合成は運用区分ごとに分け（spec:1636）、P4-DW-D-OPERATION=A で通常だけを塗る。段は塗りの値（To が数か字ならその値、To が over か欠けなら From。DS-EEW-09 の「札の色は下の値」）、既知の段が 1 つも無い区域だけ −1（「不明」で、塗りなしと分ける）。最大の段を持っていた地震の取消・期限切れ・退去で、その地震の区域だけを引き直す。札の字 A〜F と出ているカードは projector の state（保存しない）で、出た順・空いたら次の字へ・F の次は空いている一番前・0 枚で A から（DS-LAYOUT-06・08・10・11）。6 枚は区分をまたいで数え、6 枚とも最終報の前の 7 件目は AC03 の仮の規則（P4-DW-D-SEVENTH-OPERATION=A）。最終報の出たカードと入れ替える規則（DS-LAYOUT-07）は E0 が置く（P4-DW-D-LETTER）。2 件のときの上位 2 行は projector が作る（この値は spec r7 の行の写し。r8 で改め、P4-EEW-DISPLAY-001 で受ける）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:44 «c9fe666f2decb66a»",
-     "docs/specs/reconstruction-display-design.md:196 «5186e7040dae37d6»",
-     "docs/specs/reconstruction-display-design.md:198 «a6cb3fc5b7f4d176»",
-     "docs/specs/reconstruction-display-design.md:200 «f89aadbd3cd958f9»",
-     "docs/specs/reconstruction-display-design.md:201 «c167d55fb34a64d2»",
-     "docs/specs/reconstruction-display-design.md:339 «e5f6eeacfdcee45d»",
-     "docs/specs/reconstruction-p0-contracts.md:1636 «7170a9ceee817ac1»"
+     "reconstruction/contracts/p4-display-wire-tables.md",
+     "docs/specs/reconstruction-display-design.md",
+     "docs/specs/reconstruction-p0-contracts.md"
     ]
    },
    {
     "id": "P4-DW-AC11",
     "requirement": "負の検査: 新しい描画（reconstruction/src/display/ の chrome-eew 以外）が p2-snapshot-sse.types.ts の full.view を読まないこと、分野（unit）の名前で分岐しないこと（R46）を、型と import の検査の試験で示す。wire の字は text node でだけ入れる前提で、HTML・SVG path・投影後の座標・生 XML を wire 型に入れない（spec §8.1）",
     "evidenceRefs": [
-     "reconstruction/contracts/p2-snapshot-sse.types.ts:86 «0b1778d8708992fa»",
-     "reconstruction/contracts/p4-order-plan.md:247 «06a5e39d48ddc64f»"
+     "reconstruction/contracts/p2-snapshot-sse.types.ts",
+     "reconstruction/contracts/p4-order-plan.md"
     ]
    },
    {
     "id": "P4-DW-AC12",
     "requirement": "配送済みの契約の行参照: 変える file を «» で引く行は Q-DW-ANCHORS の数で、行を足さない書き方（表 §4、Q-DW-ANCHORS の「付け直し 0 の書き方」）にする。中身の変わる行の «» は統合担当が配送の時に付け直す（Q-DW-ANCHORS の 11 件。本契約の実装の木では、該当の契約が check-contract で FAIL するのは想定どおり。成果物に FAIL した契約と行を全部書く）。保存の形を変えるのは U-Q の daily.recent だけ（AC16）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:222 «801ffbbf8e5817d7»",
-     "reconstruction/contracts/p4-display-wire-tables.md:228 «03e7d25b90c8922c»",
-     "reconstruction/contracts/p4-display-wire-tables.md:233 «85613222888e42e2»"
+     "reconstruction/contracts/p4-display-wire-tables.md"
     ]
    },
    {
     "id": "P4-DW-AC13",
     "requirement": "最小実装・最小テスト・試験の隔離（AGENTS.md）: 仕組みを 1 つ足すときは無いと何が壊れるかを 1 行で示す。1 実装の interface・factory・汎用の layout solver・全詳細の cache・将来用の registry を足さない（計画 10〜12 行）。試験は受入条件・契約の境界・実際の不具合・corpus 履歴に限り、testMapping の各試験がどれに当たるかを成果物に書く。試験は XDG_CONFIG_HOME を一時の置き場へ向け、作者の設定に触れない。外への通信をしない。コメントは「なぜ」と根拠の ID を日本語で書き、行番号を書かない",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-order-plan.md:10 «1097b2ccdef9c7d5»",
+     "reconstruction/contracts/p4-order-plan.md",
      "AGENTS.md"
     ]
    },
@@ -683,11 +647,9 @@
     "id": "P4-DW-AC16",
     "requirement": "U-Q の保存の版上げ（P4-DW-D-QROW=A、P3-MIG-AC02 (2)、前例 P3-SEISMIC-EXPIRY-VIEW-001 の AC の (1)〜(4)）: (1) schemaVersion を p3-seismic-unit-v9 に上げる（seismic-unit.ts:36 の SCHEMA、型の :180・:192・:256、owner-runtime.ts:84 の U-Q の初期 state、試験の 3 か所〔seismic-fixture.ts・seismic-capacity.test.ts・shared-runtime.test.ts の版の字〕）。discardableSchemaVersions に足さず、旧い形を読む移行を作らない。(2) SeismicRecentQuake に depth（MaterialValue、magnitude と同じ 32 字の上限）・magnitudeDescription（32 字）・tsunamiComment（128 字）・strongest（区域コード 8 個）・omittedStrongest を足し、行を作る所（seismic-unit.ts の :477〜:479）で入れる。decode（:1593〜:1602 の recent）は新しい欄を項目ごとに確かめて組み立てる（確かめた後に全体を as で言い換えない）。上限の外は invalid。(3) 上界は «» 0 の行（:57〜:60）に増え分の定数を置いて MEMORY_GROWTH に足す。増え分は、復元の境界（:1590 の boundedValue と recent）が字の長さだけを確かめる単位に揃え、1 字を JSON の escape の最悪 6 byte で数える（表 §4 の U-Q の増え分。script の seismicRecent で 1 行 1,572 byte・15 行 23,580 byte。P4-UQ-QUAKE-ROWS-001 が区分ごとに 9 行・元の欄も 1 字 6 byte で数える形に改め、27 ×（1,673 ＋ 2,310）− 15 × 1,206 ＝ 89,451 byte（同契約の P4-UQR-AC04 (2)）。実装は sizeOf で同じ形を数える）。strongest の区域コードは decode が 1〜8 桁の数字かを確かめる。:63 の GENERATION_LIMIT と :69 の RESERVE_BYTES の行、283_209 は変えない。試験の写し seismic-unit.test.ts の MEMORY_GROWTH（:35）と seismic-capacity.test.ts の MEMORY_GROWTH（:23、:25 の RESERVE と :26 の EXPECTED_L が使う）に同じ増え分を足す。ほかに上界の数で期待が動く既存の試験があれば、変える前に試験名・旧の期待・理由を報告して止める。(4) 新しい欄のある行は encode→JSON→decode で同じ state になる。(5) 配送の手順は artifactRequirements（開発機の古い slot は作者の了承で消し、Pi は旧築なので消さない）",
     "evidenceRefs": [
-     "reconstruction/contracts/p4-display-wire-tables.md:233 «85613222888e42e2»",
-     "reconstruction/contracts/p4-display-wire-tables.md:242 «3874866fa4a729d7»",
-     "reconstruction/contracts/p4-display-wire-max.mjs:163 «4e1f3f645452ef37»",
-     "reconstruction/contracts/p3-seismic-expiry-view.json:272 «d7af8320c30b079e»",
-     "reconstruction/contracts/p3-seismic-expiry-view.json:435 «3b854b49f8e16d13»"
+     "reconstruction/contracts/p4-display-wire-tables.md",
+     "reconstruction/contracts/p4-display-wire-max.mjs",
+     "reconstruction/contracts/p3-seismic-expiry-view.json"
     ]
    }
   ],

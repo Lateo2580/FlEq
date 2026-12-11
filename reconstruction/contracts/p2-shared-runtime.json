@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "0606c0f0427c5fbe7c58bf55aa40354ca915195e2579e30855c6918d88b02850",
+    "sha256": "b1b8b44700bbefaa61a49947d00479b3912c90907f0d44176dd97a1b90d7cd22",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P2-D01",
@@ -487,24 +485,23 @@
         "id": "P2-A1-AC01",
         "requirement": "E08: 保存済みstate・副作用なし・期限前の固定時計tick 1,000回で全状態clone、変更検出stringify、checkpoint write、内容snapshot生成を各0にする",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2059 «8ac7c45a9d2292ae»",
-          "reconstruction/contracts/p2-order-plan.md:32 «14c0a7138b56025b»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A1-AC02",
         "requirement": "E11: 正常・取消・no-op・最大入力で変更検出の全状態stringifyとJSON roundtripを0にする",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2062 «25bd4bb1cab285b6»",
-          "docs/specs/reconstruction-p0-contracts.md:678 «9a30a0ed8e0ab826»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A1-AC03",
         "requirement": "O02: 共通検証をheadMissing→reportDateTimeMissing→reportDateTimeInvalidの順に行い、最初の一理由だけで拒否する。expected:O02:8のVPWP50 Head欠落はheadMissing、expected:O02:10のVXSE51不正日時はreportDateTimeInvalid。family検証はその後にidentityMissing→identityInvalid→requiredStructureMissing→requiredStructureInvalidの順で行い、rejectedでは業務state（current/gate/watermark/intent）を不変にする。FreshnessRecordは§7.8の監視記録として例外で、対象を検証できる場合だけA5のfreshnessRuleに従い記録する",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:733 «66e0af68048253c0»",
-          "reconstruction/contracts/p2-order-plan.md:47 «39d6099dd12b7f22»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md",
           "reconstruction/tools/corpus/sequences.json#expected:O02:8",
           "reconstruction/tools/corpus/sequences.json#expected:O02:10"
         ]
@@ -513,49 +510,44 @@
         "id": "P2-A1-AC04",
         "requirement": "確定operationをReportRefからUnitView・checkpointまで必須伝播し、normal/training/test間の取消・置換・coverage混入を0にする",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:668 «1c7ec8bbb7f61094»",
-          "reconstruction/contracts/p2-order-plan.md:314 «bf9892533111d5e4»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A1-AC05",
         "requirement": "E23型境界: DiagnosticEventは固定必須fieldと許可された任意fieldだけを持ち、raw/tokenを受け渡さない。純関数はDiagnosticDetails（reasonと有界な許可値）だけを返し、runtimeがclock.wallTimeMsとrunIdを付与する。DiagnosticReasonはparser10種＋operation4種＋意味拒否7種＋InfrastructureDiagnosticReason基盤23種＋容量退去2種（U-WのweatherCurrentCapacityEvicted・U-EのeewCapacityEvicted）（P3-CURRENCY-COVERAGE-001で容量の拒否capacityRejectedを1つ足した。容量でcurrentにできなかった受信の入力ごとに1行、A3永続sinkの固定allowlistにも足す、P3-CC-AC07、配送のcommitでP3-CC-AC09により統合担当が改訂）（P3-WEATHER-SHAPE-001でU-Fの読み飛ばしweatherTimeseriesElementSkipped〔INFO〕と外の階層の知らないものweatherTimeseriesScopeUnclear〔WARN〕の2つを、P3-CLOCK-CHECK-001で時計を確かめられずに鳴らさず捨てた前回の通知notificationExpiredClockUnverified〔INFO〕を1つ足した。どれもA3永続sinkの固定allowlistにも足す。時計の根拠の状態の共有の型WallBasis〔awaiting・verified・unverified〕はP3-VERSION-MATERIAL-001が置き、P3-CLOCK-CHECK-001のhostが値を決める。P3-WS-AC08(3)・P3-CK-AC08(3)により統合担当が改訂）（P3-VERSION-MATERIAL-001で保存の旧い版を捨てたINFO checkpointSchemaDiscardedを1つ足し、A3永続sinkの固定allowlistにも足した。P3-VM-AC09(9)により統合担当が改訂）（P3-NOTICE-LEDGER-001で通知したか不明notificationOutcomeUnknown〔INFO〕とU-Eの印の容量の退去noticeMarkEvicted〔INFO〕の2つを足し、A3永続sinkの固定allowlistにも足した。型の境界にNotificationIntentのlastAttempt・replayed・priorityGroup、NotificationIntentUpdateのlastAttempt・replayed・expiresAt・lossReason、NotificationResultのfailedのnotStarted、CheckpointEnvelopeのlosses、NoticeMark・FailureMark・LossTallyを足した。P3-NL-AC18(3)により統合担当が改訂）（P3-EXPIRY-FORM-001で12 unitの入力のreceive・deadline・restore・shutdownにbasis?: WallBasis〔省略はverified〕を足した、P3-EF-AC01。P3-EF-AC14(3)により統合担当が改訂）（P3-UNIT-Q-CAPACITY-001でU-Qの観測点の畳みseismicStationsFolded〔INFO〕を1つ足し、A3永続sinkの固定allowlistとLossReasonにも足した。P3-QC-AC14(3)により統合担当が改訂）（P3-RECOVERY-001の発注1で取り直しの一覧の失敗recoveryFetchFailed・量の上限recoveryLimit〔どちらもWARN、unitごと〕と401/403のrecoveryAuthRejected〔WARN、1回の辿りに1件〕の3つを足し、A3永続sinkの固定allowlistにも足した。同じ配送でp2-shared-runtime.types.tsのDiagnosticReasonの実物を数え直すと、足す前は96種で、元の『53種』は型の実物と合っていなかった。P3-REC-AC03・AC04により統合担当が改訂）（P3-RECOVERY-001の発注2で切れていた間のEEWの窓eewWindowUnverified〔WARN、札を外す時か停止の開始に1件〕を1つ足し、A3永続sinkの固定allowlistにも足した。型の実物を数えて100種。P3-REC-AC14(5)により統合担当が改訂）（P3-UNREADABLE-MARK-001の発注3で読めない報unreadableReport〔カードを作るたびに1件〕を1つ足し、A3永続sinkの固定allowlistにも足した。型の実物を数えて101種。P3-UM-AC11(5)(11)により統合担当が改訂）（P3-RECOVERY-001の発注3で取り直しの未充足の理由recoveryGenerationConflict・recoveryBaseMissing・recoveryClockEvidenceMissing・recoveryOwnerStopped〔どれもWARN、unitごとに1件。DiagnosticDetailsに理由の欄が無いので語で分ける〕の4つを足し、A3永続sinkの固定allowlistにも足した。型の実物を数えて105種。P3-REC-AC11により統合担当が改訂）（P3-CLI-REPL-001の発注2で、通知の門が止めた試行の記録notificationSuppressed〔INFO、試行ごとに1件。generationに設定の版、countに止めた段〕を足し、A3永続sinkの固定allowlistにも足した。型の実物を数えて106種。P3-CLI-AC20の(2)により統合担当が改訂）（P3-RECOVERY-READ-001で本文を取れてadoptedでなかった取り直しの未充足の理由recoveryNotAdopted〔WARN、unitごとに1件〕を1つ足し、A3永続sinkの固定allowlistにも足した。型の実物を数えて107種。P3-RECOVERY-READ-001の配送で統合担当が改訂）の計107種のunionで、parser projectionと保存11種・mailbox5種・終了2種・sink2種・snapshot超過3種を同じsinkへ配送できる。snapshot超過はsnapshotNoticeCapacityExceeded／snapshotCommonBudgetExceeded／snapshotStringLimitExceeded。保存失敗段階はcheckpointEncodeFailed／checkpointWriteFailed／checkpointFileSyncFailed／checkpointCloseFailed／checkpointRenameFailed／checkpointDirectorySyncFailed／checkpointVerifyFailed、mailbox拒否内訳はmailboxRejectedDraining／mailboxRejectedItemLimit／mailboxRejectedByteLimitとしてreason列挙値に織り込む。DiagnosticDetailsはspec §7.9の固定fieldだけを持ち、追加field・任意文字列reasonを禁止する A7の4 reason（notificationAttemptFailed/notificationExpired/notificationCapacityEvicted/notificationAdapterIsolated）だけを追加し、A3永続sinkの固定allowlistと読取結果まで一致させる。E21は失敗/timeout→AttemptFailed、期限到来→Expired、所有unitの容量退去→CapacityEvicted、停止未確認→AdapterIsolatedと対応し、取消/置換/遅い成功は状態と試行照合で扱う。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1211 «1db51524eccef065»",
-          "docs/specs/reconstruction-p0-contracts.md:1226 «086e8c5d7c0f990f»",
-          "docs/specs/reconstruction-p0-contracts.md:2075 «e3eb45bd13bcf07a»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A1-AC06",
         "requirement": "PublishedOutcomeはaccepted/batchCompleted/deadlineApplied/recoveryAdopted/recoveryAppliedのunion（P3-RECOVERY-001の発注3で取り直しの候補の採用recoveryAdopted〔generation・coverage・subjects。保存の復元のrecoveryAppliedとは別のkindで、unitは包みのRuntimePublishedOutcomeの側〕を足した。P3-REC-AC09により統合担当が改訂）。SubjectOutcomeが意味状態・複数subject・変更fieldを表し、UnitView.subjectsは現在の有界DTOでevent履歴ではない。各I-U-*が許可値/schemaを固定し非有限数・raw・未宣言fieldを拒否する",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2454 «331730e16216e0ba»",
-          "docs/specs/reconstruction-p0-contracts.md:2523 «3f4ab5e225afb478»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A1-AC07",
         "requirement": "FreshnessRecordの型と不変条件を固定する。operation/family/subject/影響範囲、候補/現在/疑っている出典、decision/reason、比較不明、現在revision、suspectと確認範囲を保持する。解除は同一対象・範囲の正常採用またはcoverage確認のみ。別対象受理・heartbeatでは解除せずcurrentを自動補修しない。判定と解除の実装・系列検収はA5が所有する",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1192 «aefcb1a8a916571c»",
-          "reconstruction/contracts/p2-order-plan.md:311 «dd8b1407bf8c8a19»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A1-AC08",
         "requirement": "R21: reduceRuntime(null, startup)だけが初期RuntimeStateを構築する。A3から一度だけ受けたU-E/U-W/U-FのRestoreUnitResultをunit/schema/payloadまで検証し、restored gは先にpersistenceをcurrent=saved=g、savedCapturedAt=envelope.capturedAt、savedAckAt=nullへ設定してからunit restoreへ渡す。restoreの期限回収が保存内容を変えればcurrentのみg+1、dirtySinceは起動入力のclock.monotonicMs。restore後にpersistenceを上書きしない。emptyは世代0で確認済み無発令と扱わず、unavailableは理由をrestorationへ残し空stateでslotを自動上書きしない。startup入力のnotificationChannelsはdesktop/soundそれぞれidleを必須とし、probe未完了の間は選択しない。A3のnotificationProbeCompletedでidleまたはunavailable(backendMissing)を採用してから選択する。unavailableが1以上ならprobe完了stepで{level:WARN,component:notification-delivery,reason:notificationAttemptFailed,count:unavailable channel数}を一件だけ記録し、後続選択では欠落診断を繰り返さない。起動前の通常入力と二度目のstartupを拒否する 起動probeの型・二段階化はP2-A1-PROBEを正本とする。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:768 «c6fcdefce2d90c9f»",
-          "docs/specs/reconstruction-p0-contracts.md:770 «3fe91886fca8d1d6»",
-          "docs/specs/reconstruction-p0-contracts.md:808 «6f567d2a46e4bf30»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A1-AC09",
         "requirement": "（P3-CURRENCY-COVERAGE-001で廃止: 拒否記録の枠・解除・normalの旧値利用制限を除き、P3-CC-AC01・AC02の形〔U-T・U-Qの印、印を付けない拒否のunit/operationの未確認〕に置き換えた。currentEstablishedの根拠と確認の証拠の口〔P2-A1-CONFIRMATION〕は残る。配送のcommitでP3-CC-AC09により統合担当が改訂）R20: Q-R20-CLEARに従い、unitのcapacityExceeded.rejectionとchanged.currentEstablishedを同じreduceRuntimeで採用し、固定unit×operation枠の有界records/overflowから未充足を公開・解除する。拒否報より厳密に新しい正常採用だけで確認されたscopeを減らし、残記録ゼロかつoverflowなしで解除する。U-Wの既存scope包含規則を再利用し、A1によるXML再解析と全域確認の新入力は作らない。normalだけの未充足表示・旧値利用制限、training/test分離、再起動の前回情報扱いを検収する",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:800 «e5ba1401b9062b87»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
@@ -577,8 +569,8 @@
         "id": "P2-A1-A8-LINK",
         "requirement": "A8発注前にP2-A1-CONFIRMATION/DISPLAY-CHANGES/PROBEの型と振る舞いを実装・検収する。初期三具体view、unit付きoutcome、metadata参照再利用、削除delta、起動/切断marker、証拠由来確認、警報区分の意味版をassert。A8本体のimport/呼出しはこの先行修正の完了条件にしない。理由: 公開口が未準備のままA8を発注しない。 P2-A1-ADMISSION-COUNTSの固定9枠を毎step供給し、bit不変の件数変化もA3へ引き渡す。",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2059 «8ac7c45a9d2292ae»",
-          "reconstruction/contracts/p2-order-plan.md:32 «14c0a7138b56025b»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-order-plan.md"
         ]
       }
     ],

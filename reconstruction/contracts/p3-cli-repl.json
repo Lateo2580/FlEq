@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "e4f5e9d3076a9fea28f9dfcd04e682c9b9430cce",
-    "sha256": "fb562f583cf1be65be1c1a725368b473a43667c548d894864db6f4e0ba345bda",
+    "sha256": "d1d4fd5933a84f2e4f8c500059d14a003af05185928f4dcd71ad37c93242aa3f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-CLI-D-SPLIT",
@@ -926,12 +924,10 @@
         "id": "P3-CLI-AC01",
         "requirement": "【発注 1】入口と置き場（P3-CLI-D-PLACE・P3-RP-D-ENTRY・P3-CLI-D-VERSION・P3-CLI-D-SILENT・P3-CLI-D-APIKEY）: 新しい file reconstruction/cli/fleq.mjs を入口にする。process.argv.slice(2) の先頭が replay なら ./replay.mjs を dynamic import して runReplay(残りの引数) を呼ぶ（1 行、C17 の P3-RP-D-ENTRY）。それ以外は、dotenv で cwd の .env を読み（1 行）、node:child_process の spawn を spawn(\"/usr/bin/true\", [], options) を呼ぶ関数へ替え（AC11）、その後に ../dist/src/cli/cli.js を dynamic import して runCli(引数) を呼ぶ。どちらも戻り値を終了 code にし、標準出力を書き終えてから process.exit(code) する（直接起動の判定は replay.mjs と同じく realpathSync(process.argv[1]) === import.meta.filename）。replay を先に振り分けるのは、replay の --out を commander に解釈させないためと、runner（reconstruction/test/eew-e01/frames.mjs）を通常起動で読み込まないため。本体は新しい directory reconstruction/src/cli/ の TS（cli.ts＝引数・下位コマンド・起動・init、settings.ts＝設定ファイルの場所・読み書き・検査・旧築の設定の移行）に置き、reconstruction/tsconfig.json の tsc で dist に出る。replay.mjs は 1 行も変えない。package.json の bin・files・version は変えない。--help の末尾に『replay <fixtureId...>  保存してある電文を流して画面の出方を確かめる（開発者向け、このリポジトリの中で使う）』の 1 行を足す。--version は root の package.json の version を commander の形で出す（repo の root を adapter.ts:15 と同じく __dirname から解いて readFileSync で読む。import しない）。なぜのコメントを先頭に 2 行（replay を先に振り分ける理由と、通知を止める理由）。無いと: spec §11.2 の互換必須の起動の入口が新築に無い",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:124 «650a2128e6396b55»",
-          "reconstruction/contracts/p3-order-plan.md:109 «84314275adb7de65»",
-          "reconstruction/contracts/p3-replay-cli.json:24 «452fed8c3787ae30»",
-          "docs/specs/reconstruction-p0-contracts.md:2280 «e608c89e8ab307d9»",
-          "docs/specs/reconstruction-p0-contracts.md:2308 «4a818a6dc262bcbd»",
-          "reconstruction/src/notification-delivery/adapter.ts:15 «0cc32759a12913f2»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-replay-cli.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/notification-delivery/adapter.ts",
           "reconstruction/cli/replay.mjs"
         ]
       },
@@ -939,42 +935,23 @@
         "id": "P3-CLI-AC02",
         "requirement": "【発注 1】起動の引数（§11.2 の互換必須 17 行、P3-CLI-D-INVALID・P3-CLI-D-DISPLAY・P3-CLI-D-APIKEY）: commander（root の依存）を exitOverride で使い、誤りの文は標準エラー・終了 code 1（--help・--version は 0）。17 行の扱い: (1) fleq → AC05 の通常起動 (2) --help・--version → 案内の文は旧築の文から廃止可の option（--keep-existing・--close-others・--mode・--filter・--template・--focus・--night）と旧 replay の 3 option を除く (3) init → AC07 (4)〜(8) config show・set・unset・path・keys → AC03 (9) -k/--api-key と DMDATA_API_KEY → 順は -k ＞ DMDATA_API_KEY（cwd の .env は fleq.mjs が読む、AC01）＞ 設定ファイルの apiKey (10) -c/--classifications → カンマで区切り前後の空白を除き、空の項は捨てる。残りが 0 件、または 5 区分のどれでもない字があれば有効な値の一覧とともに拒否する（host の購読の検査の例外に落とさない）。重複は最初の 1 つに寄せる。既定は設定ファイルの classifications、無ければ断る（P3-DMDATA-NO-CONTRACT-001 の AC02 (1)） (11) --test → AC06 (12) --summary-interval [分] → 値なしは 10、0 は止める、1〜1440 の 10 進の整数でなければ拒否。発注 1 では値を確かめて持つだけで、定期要約の表示は発注 3 (13) --display → AC05 の (4) (14) --display-port → 1〜65535 の 10 進の整数でなければ拒否。既定は設定ファイルの displayPort、無ければ 7789（P3-CLI-D-DISPLAY） (15) --display-bind → 127.0.0.1 だけ。ほかの値は『情報ディスプレイは、認証の仕組みができるまで 127.0.0.1 でしか開けません』の 1 行で拒否する（http-sse の RangeError を外へ出さない） (16) --display-token → 空でない文字列を受けて持つ。127.0.0.1 の間は使われない (17) --debug → CLI 自身の行（設定ファイルの path、各設定の出どころ〔引数・環境変数・設定ファイル・既定〕）を標準エラーへ出す。apiKey と displayToken の値は出さない。電文の側の debug の表示は発注 3。廃止可の option と旧 replay の option は登録せず、使うと commander の unknown option の誤りで code 1（spec:2404）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2279 «0527ea652fcfb815»",
-          "docs/specs/reconstruction-p0-contracts.md:2287 «10846a955d45bfee»",
-          "docs/specs/reconstruction-p0-contracts.md:2288 «c222547f5dcd1259»",
-          "docs/specs/reconstruction-p0-contracts.md:2296 «4e3a1158e8bd4b40»",
-          "docs/specs/reconstruction-p0-contracts.md:2298 «effbf422eb593c01»",
-          "docs/specs/reconstruction-p0-contracts.md:2299 «a8d409bc1c2e7aed»",
-          "docs/specs/reconstruction-p0-contracts.md:2300 «c34f5f20820975de»",
-          "docs/specs/reconstruction-p0-contracts.md:2301 «f807bce38f6c33dc»",
-          "docs/specs/reconstruction-p0-contracts.md:2302 «a33db6ba50be23c3»",
-          "docs/specs/reconstruction-p0-contracts.md:2404 «d58a60e5ed09a52d»",
-          "src/engine/startup/config-resolver.ts:51 «0bc9ef15cdb47e27»",
-          "src/engine/startup/config-resolver.ts:78 «640242d272d72268»",
-          "src/index.ts:5 «158fb6ccc9ae4bab»",
-          "src/types.ts:404 «95ff9647894ddf70»",
-          "reconstruction/src/http-sse/http-sse.ts:156 «4c335eb5a63bbcbf»",
-          "reconstruction/src/host/host.ts:93 «dcad702d2191a3e9»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/startup/config-resolver.ts",
+          "src/index.ts",
+          "src/types.ts",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/host/host.ts"
         ]
       },
       {
         "id": "P3-CLI-AC03",
         "requirement": "【発注 1】設定ファイル（P3-CLI-D-SETTINGS-PLACE・P3-CLI-D-KEYS・P3-CLI-D-INVALID・P3-CLI-D-WRITE）: (1) 場所: 旧築の resolveConfigDir と同じ規則で directory の名前だけ fleq-next にする（XDG_CONFIG_HOME があれば $XDG_CONFIG_HOME/fleq-next、無ければ macOS は ~/Library/Application Support/fleq-next、Windows は %APPDATA%/fleq-next、ほかは ~/.config/fleq-next）。設定は <dir>/config.json、電文の保存は <dir>/state、診断は <dir>/diag。新築の directory も今までの fleq の file の場所も、使うたびに process.env と os.homedir() から解く（module の読み込み時に定数にしない。旧築は CONFIG_DIR を定数にした。it ごとの vi.stubEnv を効かせるため） (2) 形: JSON の object 1 つで FleqSettings（p3-cli-repl.types.ts）の 17 欄だけ。読み戻しは欄ごとに型と範囲を確かめて組み立てる（全体を as で言い換えない、AGENTS.md）。JSON でない・object でない・知らない欄がある・値が範囲の外なら、file を変えずに『設定ファイル <path> の <key> が読めません: <理由>。直すか消してください』の 1 行で拒否 (3) 値の範囲: classifications は 5 区分の 1 件以上で重複なし、testMode は no/including/only、displayPort は 1〜65535、summaryInterval は 1〜1440、waitTipIntervalMin は 0〜1440、promptClock は elapsed/clock/uptime、bool の欄は true/false、notify・eewLogFields は型の名前の bool だけ、apiKey は空白だけでない文字列、displayToken は空でない、appName は UTF-8 で 1〜24 バイトで fleq でない（読み戻しの検査は形だけ。今までの fleq の設定の appName との照合は config set・init の [2/5]・通常起動の 3 か所だけで行う、P3-CLI-D-APPNAME。24 バイトは dmdata の socket start の資料（https://dmdata.jp/docs/reference/api/v2/socket.start/）の引数の表『appName いいえ String アプリケーション名を指定。最大24バイトまで』とエラーの表『400 The `appName` is up to 24 bytes.』。字の種類の制限は書いていない）、displayHost は 127.0.0.1、region は前後の空白を除いて空でない、regionScope は all/regionOnly (4) 書き込みは P3-CLI-D-WRITE の手順（pid と乱数の名前の一時 file、fsync、rename、directory の fsync、失敗で一時 file を消す）。rename の後の directory の fsync の失敗は書けた扱い（code 0）。directory は無ければ mode 0700 で作る。読み書きの失敗は『設定ファイル <path> を読めません（<code>）』『設定ファイル <path> を書けません（<code>）』の 1 行で code 1 (5) config set <key> <value>: key は apiKey・appName・classifications・testMode・display・displayPort・displayHost・displayToken・summaryInterval・promptClock・waitTipIntervalMin・sound・eewLog・region・regionScope の 15 個（notify・eewLogFields は REPL の側で、旧築の CONFIG_KEYS も持たない）。値の文字列の読み方: 数の欄は /^[0-9]+$/ の 10 進だけ、bool の欄は true か false だけ、classifications は AC02 の (10) と同じ区切り、文字列の欄はそのまま（region だけ前後の空白を除く）。key と値の検査は、設定ファイルの読みと移行より先に行い、外れたら何も書かずに理由と有効な値を出して code 1。この検査で読むのは、appName の値の検査に限った今までの fleq の設定 file だけ（読むだけで書かない。無い・読めない・appName の欄が無いときは fleq と照合する、P3-CLI-D-APPNAME）。知らない key（旧築の廃止可の key を含む）は『不明な設定キー: <key>』と有効な key の一覧で code 1。成功は『設定しました: <key>』 (6) config unset <key>: 同じ 15 個で、key の検査を先に行う。欄を消して書き、『削除しました: <key>』 (7) config show: 『Config: <path>』と、欄のある key ごとに『key = 値』と『# 説明』（旧築 printConfig の形）。apiKey と displayToken は先頭 4 字＋****＋末尾 4 字（8 字以下は ****、旧築 src/utils/secrets.ts:5。旧築は displayToken をそのまま出した）。欄が無ければ『(設定なし)』 (8) config path: path を 1 行。file を読まない (9) config keys: 15 個の key と説明。file を読まない。説明は旧築の CONFIG_KEYS の文を使い、appName は『dmdata の接続名。旧版の fleq やほかの端末と違う名前にします』、displayPort は『情報ディスプレイのポート (1〜65535、既定 7789)』、displayHost は『情報ディスプレイのバインド先 (今は 127.0.0.1 だけ)』、sound・eewLog・summaryInterval・promptClock・waitTipIntervalMin は末尾に『（今は保存だけで、まだ効きません）』、region と regionScope は AC08 の文。説明の文に『旧築』『新築』『発注』『P4』と抽象的な言い換え（窓・枠など）を使わない (10) show・set・unset は読めない file を変えずに拒否し、path・keys は file が壊れていても動く（直すための path を出せる）。【発注 2】で (9) の sound の説明から『（今は保存だけで、まだ効きません）』を外し、(4) の書き込みを非同期の 1 つの手順にし、(2) の欄に mute を足して 18 欄にする（AC17）。【発注 3】で (9) の summaryInterval・promptClock・waitTipIntervalMin・eewLog・eewLogFields の説明から『（今は保存だけで、まだ効きません）』を外す（AC26 (4)）",
         "evidenceRefs": [
-          "src/config.ts:33 «3ca25365b7113dfc»",
-          "src/config.ts:207 «2dc7d69e8cd12f38»",
-          "src/config.ts:242 «14bc7ccc658f7915»",
-          "src/config.ts:268 «b6f29287447b85d6»",
-          "src/utils/secrets.ts:5 «85fcbe74d6afd3f2»",
-          "reconstruction/contracts/p3-order-plan.md:197 «addac0c4fbd103a1»",
-          "reconstruction/src/checkpoint/checkpoint.ts:308 «133ea43332bb398a»",
-          "docs/specs/reconstruction-p0-contracts.md:487 «26bc9d04f32b86e9»",
-          "docs/specs/reconstruction-p0-contracts.md:2130 «8cf4dd35aafb48df»",
-          "docs/specs/reconstruction-p0-contracts.md:2282 «728158416a12a5a3»",
-          "docs/specs/reconstruction-p0-contracts.md:2283 «0b744e07fcbb0f59»",
-          "docs/specs/reconstruction-p0-contracts.md:2284 «f1684b37cf73e4ad»",
-          "docs/specs/reconstruction-p0-contracts.md:2285 «35eddca3112fe2c4»",
-          "docs/specs/reconstruction-p0-contracts.md:2286 «52f1f5abeac4d95c»",
+          "src/config.ts",
+          "src/utils/secrets.ts",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-cli-repl.types.ts"
         ]
       },
@@ -982,87 +959,63 @@
         "id": "P3-CLI-AC04",
         "requirement": "【発注 1】旧築の設定の移行（§11.5、P3-CLI-D-MIGRATE・P3-CLI-D-APPNAME・P3-CLI-D-BACKUP・P3-CLI-D-DISPLAY）: (1) いつ: 新しい config.json が無く、旧築の設定ファイル（旧築の resolveConfigDir の <dir>/config.json）があるとき。設定を読む下位コマンドが自分の入力の検査（引数、set・unset の key と値）を通った後に移行の結果を組み立て、その下位コマンドが書くときに一緒に 1 回で書く: 通常起動は鍵と appName の確かめ（AC05 の (2)）を通った後、show は組み立ててすぐ、set・unset は自分の変更を当てた結果を、init は保存の Y のときだけ。どこかで拒否・n になったら何も書かない。新しい file があれば旧築の file を移行のために読まない (2) 旧築の file は readFileSync の 1 回だけで、chmod・mkdir・copy・rename・書き込みをしない（旧築の権限の調整と旧パスからの移行コピー〔src/config.ts:67・:84〕を呼ばず写さない、spec:2138）。旧築の旧パス（dmdata-monitor、macOS・Windows の ~/.config/fleq）は見ない (3) 値の読み方は旧築の読み込みと同じ: classifications は文字列ならカンマで区切り、配列なら要素ごとに、5 区分の字だけを残し（src/config.ts:335・:341）、重複を最初の 1 つに寄せ、1 件以上なら写す。notify・eewLogFields は名前が型にあり値が bool の子だけを残し、1 つ以上なら写す（:437）。ほかの欄は AC03 の (3) で確かめ、外れた値の欄は写さない。どれも旧築が読み込みで捨てていた値なので、移行の後も同じ区分と分野で受ける (4) 写す key: apiKey・classifications・testMode・display・displayHost（127.0.0.1 のときだけ）・summaryInterval・promptClock・waitTipIntervalMin・notify・sound・eewLog・eewLogFields (5) 写さない key: appName（spec:2115〜:2117）・displayPort・displayToken（spec:2132・:2133）・backup（2026-10-31 作者、spec:2344）・maxReconnectDelaySec（繋ぎ直しの間隔は C2 の P3-C2-RETRY と spec 16.2.3 の延ばし方で決まり、設定にしない）・keepExistingConnections・tableWidth・infoFullText・displayMode・maxObservations・nightMode・truncation・weatherWarningStandardThreshold・weatherWarningWideThreshold・weatherWarningDetailMaxPerEntry・weatherWarningDetailMaxTotal と知らない key (6) 書いたら標準エラーに『旧版の fleq の設定 <path> から <n> 項目を引き継ぎました（引き継がなかった項目: …）』の 1 行 (7) 旧築の file が JSON でない・object でない・読めないときは何も写さず『旧版の fleq の設定ファイル <path> を読み込めないか、中身が設定の形でないため、設定を引き継ぎません』の 1 行を出し、新しい file が無いまま続ける（旧築も無視していた file で、利用者がこの起動に渡した入力ではない）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2403 «62d8feda0404521e»",
-          "docs/specs/reconstruction-p0-contracts.md:2138 «7471f6aa2c7d8cb5»",
-          "docs/specs/reconstruction-p0-contracts.md:2115 «29e0fc94d0ee226f»",
-          "docs/specs/reconstruction-p0-contracts.md:2116 «9140257ae06ad486»",
-          "docs/specs/reconstruction-p0-contracts.md:2132 «dd876c9fd9ac7a11»",
-          "docs/specs/reconstruction-p0-contracts.md:2133 «f130ee6ab5275087»",
-          "docs/specs/reconstruction-p0-contracts.md:2344 «a6888d1d7c78e4ac»",
-          "src/config.ts:67 «60d3444cce130436»",
-          "src/config.ts:84 «cd3b0e5da6b20051»",
-          "src/config.ts:335 «f1a68b7c4188fc56»",
-          "src/config.ts:341 «8eee14fa9a2db5be»",
-          "src/config.ts:437 «af9321667a8a02de»",
-          "src/config.ts:212 «5136ba9144efad71»",
-          "src/config.ts:222 «edc79f821682a303»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/config.ts"
         ]
       },
       {
         "id": "P3-CLI-AC05",
         "requirement": "【発注 1】通常起動（P3-CLI-D-APPNAME・P3-CLI-D-DISPLAY・P3-CLI-D-SIGNAL・P3-CLI-D-AUTH-MESSAGE）: (1) 順: 引数の検査 → 設定ファイルの読みと移行の組み立て（AC03・AC04）→ 鍵と appName の確かめ → 移行の書き込み → 終了の listener の登録 → 契約の一覧（P3-DMDATA-NO-CONTRACT-001 の AC02 (2)）→ startP2Host。設定ファイルは startP2Host の前に同期で 1 回だけ読み、実行中は読み直さない（受信を止める読みを作らない） (2) 鍵が無ければ旧築と同じ 4 つの方法（fleq init、fleq config set apiKey <key>、fleq --api-key <key>、DMDATA_API_KEY=<key>）を出して code 1。appName が無いとき、または今までの fleq の設定の appName と同じときは（空・24 バイト超・fleq は AC03 の (2) の設定ファイルの文で先に断られる）『dmdata の接続名（appName）を、旧版の fleq やほかの端末と違う名前で設定してください: fleq config set appName <名前>』で code 1 (3) startP2Host({ dmdata: { apiKey, appName, classifications（契約の一覧で外した後）, testMode }, stateDirectory: <dir>/state, diagnosticDirectory: <dir>/diag, displayPort, clock: () => ({ wallTimeMs: Date.now(), monotonicMs: performance.now() }), observe: null }) を同じプロセスで呼ぶ。cli.ts は ../host/host を静的に import する（dist の中では dist の host が読まれる。path を組んだ dynamic import にしない: T04 の vi.mock が効かなくなる。通知の止めは fleq.mjs が cli.js を読む前に済ませる、AC11）。clock は dmdata-live-check.mjs と同じ形。displayBind は渡さない (4) 情報ディスプレイ: display が on（--display か設定の display=true）なら displayPort（既定 7789）で開き、標準出力に『情報ディスプレイ: http://127.0.0.1:<port>/』の 1 行。off（既定）なら displayPort に 0 を渡し案内を出さない。そこに shortcut: のコメントを 1 行（今の host は表示の server を常に開く。off は案内しない 127.0.0.1 の port で代え、発注 2 の display on/off で host に開け閉めを足すときに置き換える） (5) startP2Host の reject: error.code が EADDRINUSE なら別の port を黙って選ばず『情報ディスプレイのポート <n> は使われています。--display-port で別の番号を指定してください』、message が \"dmdata authentication rejected\"（host.ts:583）なら『dmdata の認証に失敗しました。APIキーを確かめてください』、ほかは『FlEq の起動に失敗しました』で、どれも code 1。例外文はそのまま出さない。message との照合に shortcut: のコメントを 1 行（host の失敗が型になったら置き換える） (6) 起動できたら標準出力に『受信を始めました（区分: …、テスト電文: …）。通知と音はまだ出しません。終了は Ctrl+C』の 1 行。標準入力は読まない（REPL は発注 2） (7) 終了: SIGINT・SIGTERM（win32 以外は SIGHUP も）の listener を startP2Host の前に process.on で登録する。startP2Host が戻る前の要求は印を付けて停止の要求を abort し（{ dmdata } の起動では契約の一覧の GET と host に届く。FLEQ_WS_URL の起動には渡さない。P3-CLI-START-STOP-001）、戻った直後に印があれば stop() を待つ。戻った後は stop() を呼ぶ。2 回目以後は同じ stop() を待つだけ。ShutdownSummary.code を終了 code にし、runCli は戻る前（startP2Host の reject の後も）に自分の listener を外す。host の process.once はそのまま残る (8) apiKey・displayToken・ticket を標準出力・標準エラー・例外文に出さない（--debug も）。【発注 2】で、(4) の off の port 0 を displayPort null（AC16）に、(6) の 1 行を AC19 の (3) に置き換え、標準入力を REPL で読む（AC12）。(7) の終了は REPL の quit・exit・close も同じ要求にする（AC18） 【P3-TERMINAL-LAYOUT-007 で改めた（配送の commit で当てた）】(6) の 1 行は AC19 (3) を経て spec §6.7 の起動画面に替えた（P3-TL7-AC04）",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:513 «a2ad0b3b132c008c»",
-          "reconstruction/src/host/host.ts:539 «a9963aed8491915c»",
-          "reconstruction/src/host/host.ts:581 «55fd8425a0e9b014»",
-          "reconstruction/src/host/host.ts:583 «4af6c88c69026a5e»",
-          "src/engine/monitor/shutdown.ts:189 «80561a42560103c0»",
-          "reconstruction/test/host/dmdata-live-check.mjs:45 «0152c61b990f635b»",
-          "reconstruction/contracts/p3-execution-lifecycle.json:445 «64f41c13a3d515bb»",
-          "docs/specs/reconstruction-p0-contracts.md:2117 «73979ca9f3217085»",
-          "src/dmdata/rest-client.ts:629 «00d616632dd2ef75»"
+          "reconstruction/src/host/host.ts",
+          "src/engine/monitor/shutdown.ts",
+          "reconstruction/test/host/dmdata-live-check.mjs",
+          "reconstruction/contracts/p3-execution-lifecycle.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/dmdata/rest-client.ts"
         ]
       },
       {
         "id": "P3-CLI-AC06",
         "requirement": "【発注 1】--test（P3-CLI-D-TEST）: (1) DmdataSubscription（p3-dmdata-connect.types.ts）の classifications の欄（:14）の後に、省略可能な testMode?: DmdataTestMode の 1 行を足す（DmdataTestMode は同じ file の末尾に起草で置いた。file の先頭に import を足さない。ほかの行は変えない）。省略は従来どおり no。dmdata-rest.ts の startSocket（:121）の body の test: \"no\" の行を、同じ 1 行のまま test: subscription.testMode ?? \"no\" に改める（行数を変えない） (2) CLI は --test、無ければ設定ファイルの testMode、無ければ no を渡す。no/including/only 以外は拒否 (3) 運用区分の判定（parser）と R28=A の音の扱い（training・test の電文は区分付きの desktop 通知だけで音を鳴らさない、spec:2289）は変えない。host の購読の検査（host.ts:80〜:83）も変えない（CLI の境界を通った閉じた型の値だけが来る）",
         "evidenceRefs": [
-          "reconstruction/src/host/dmdata-rest.ts:121 «dcdacb846ddff8d5»",
-          "reconstruction/contracts/p3-dmdata-connect.types.ts:9 «29a5f95877529bb9»",
-          "reconstruction/contracts/p3-dmdata-connect.types.ts:14 «7063d64c799f6496»",
-          "reconstruction/contracts/p3-dmdata-connect.json:119 «663daf0a0a4d6e6c»",
-          "docs/specs/reconstruction-p0-contracts.md:2289 «cef4093803f043fc»"
+          "reconstruction/src/host/dmdata-rest.ts",
+          "reconstruction/contracts/p3-dmdata-connect.types.ts",
+          "reconstruction/contracts/p3-dmdata-connect.json",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-CLI-AC07",
         "requirement": "【発注 1】init（P3-CLI-D-INIT・P3-CLI-D-INVALID）: 旧築の runInit と同じ順の対話に接続名を足す。[1/5] APIキー（既存の値は先頭 4 字＋****＋末尾 4 字で見せ、空の Enter で維持。無ければ入力を求め、空は聞き直す）[2/5] 接続名 appName（既存の値は空の Enter で維持。不正な答えで聞き直した後も空の Enter で既存の値を保つ。無ければ入力を求める。空・UTF-8 で 24 バイトを超える値（『接続名は 24 バイトまでです（日本語は 1 字 3 バイト）』）・fleq・今までの fleq の設定の appName と同じ値は理由を出して聞き直す）[3/5] 契約確認（dmdata-rest.ts の export 済みの exchange で GET /contract を 1 回。items の isValid が true の classification を全部『契約済み: …』と出す（5 区分の外は識別子のまま。0 件なら旧築と同じ『契約済みの区分が見つかりません。』）。[4/5] の既定の決め方は変えない。失敗は『契約の確認ができませんでした。既定値を使います』で続け、応答本文と例外を出さない。items の項目の形が不正なときも失敗と同じ（P3-DMDATA-NO-CONTRACT-001 の AC02 (7)））[4/5] 受信区分（番号のスペース区切り。既定は既存の値、無ければ契約済みのうちの 5 区分、無ければ 5 区分全部。範囲の外の番号・数でない字は理由を出して聞き直す）[5/5] テスト電文（no/including/only の番号。不正は聞き直す）→『この内容で保存しますか? [Y/n]』→ Y なら、保存の直前に設定ファイルを読み直し、対話の始めに読んだ bytes（Buffer のまま比べる。無い file は null）と違えば何も書かず（移行の分も書かない）『設定ファイルが init の途中で変わりました。もう一度 fleq init を実行してください』で code 1。同じなら AC03 の (4) で保存（移行の結果も同じ 1 回で書く、AC04 の (1)）。n なら移行の分も含めて何も書かない。対話は node:readline の createInterface と question（callback の形、旧築と同じ）。色は付けない（端末の色は C19 の領分）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2281 «eab5575c761e5180»",
-          "src/engine/cli/cli-init.ts:152 «be81dabd5f52992f»",
-          "src/engine/cli/cli-init.ts:198 «8b0f355915f92e9f»",
-          "reconstruction/src/host/dmdata-rest.ts:140 «e8853655f7654a5c»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/cli/cli-init.ts",
+          "reconstruction/src/host/dmdata-rest.ts"
         ]
       },
       {
         "id": "P3-CLI-AC08",
         "requirement": "【発注 1】地域設定の key（H50、P3-CLI-D-REGION）: region と regionScope の 2 つ（FleqSettings）。既定は region 無し・regionScope all。region が無いときの regionOnly も拒まない（意味は P4）。旧築に無い key なので移行で写すものは無い。config keys の説明は、region が『自宅の市区町村（例: 栃木県宇都宮市）。今は書いた文字をそのまま保存し、まだ効きません』、regionScope が『設定した地域の外の情報の出し方: all＝全部出して「設定した地域は対象外」を添える、regionOnly＝設定した地域の情報だけを出す（今は保存だけで、まだ効きません）』。表示と音への効き（16.2.1 のしきい値・対象外の音・予測震度の大きな文字）は P4 と区域の対応表の契約で、C18 は持たない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3077 «7c4bf9096863058e»",
-          "docs/specs/reconstruction-p0-contracts.md:3095 «1053e71e36ffa100»",
-          "docs/specs/reconstruction-p0-contracts.md:3096 «038aa7a020f42a9f»",
-          "docs/specs/reconstruction-p0-contracts.md:3097 «3d9b703176aabc9d»",
-          "docs/specs/reconstruction-p0-contracts.md:3101 «aa95aab8bef783fe»",
-          "reconstruction/contracts/p3-notice-ledger.json:419 «7b7fc28c0b8f3628»",
-          "reconstruction/contracts/p3-notice-ledger.json:622 «bfd543aed7f5d699»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-notice-ledger.json"
         ]
       },
       {
         "id": "P3-CLI-AC09",
         "requirement": "【発注 1】境界の検査（spec:381、P3-CLI-D-INVALID）: 無効な入力（AC02 の拒否、AC03 の set・unset の拒否と読めない file、AC05 の (2)、AC07 の n と途中の変更の拒否）では、設定の directory・設定ファイル（移行の分を含む）・state・diag を作らず書かず、startP2Host を呼ばず、dmdata へ通信せず（AC07 の n は『書かない』の意味で、GET /contract は Y/n の前の [3/5] で済んでいる）、標準エラーに理由の 1 行と code 1（init の n は code 0 で何も書かない）。検査は CLI の境界の 2 か所（引数は commander の argParser、set・unset の key と値と設定ファイルの読み戻しは settings.ts の欄の検査 checkSettings。argParser も checkSettings を共有する）に置き、引数の誤りの文は commander の形『error: option '<引数>' argument '<値>' is invalid. <契約の 1 文>』の 1 行（契約の 1 文は末尾に入り、名前は --display-port などの引数名）。明示された -k は優先順位の解決の前に apiKey の検査を通し、空白だけなら code 1 で host を呼ばない（環境変数 DMDATA_API_KEY が空白だけのときは次の出どころへ回る）。host・parser の検査を写さない。旧築が警告して無視した入力（-c の未知の区分、--display-port の範囲外、--summary-interval の数でない値、設定ファイルの不正な値、init の不正な番号）は新築では拒否するか聞き直す",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:381 «d3c49bbd2a708894»",
-          "src/engine/startup/config-resolver.ts:31 «c755c64cd666371c»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/startup/config-resolver.ts"
         ]
       },
       {
         "id": "P3-CLI-AC10",
         "requirement": "【発注 1】spec・計画・型（統合担当、起草で当てた）: 計画:617（C15 の保留の節の C18 の行、被引用 0 件）に、volcanorepair の読み（C15 と一緒に保留、rest は retry へ、保留を解いたら C18 の発注 4）と C18 の分け方を、行数を変えずに書き足した。p3-dmdata-connect.types.ts の末尾に DmdataTestMode の型を 4 行（空行・コメント 2 行・型）で足した（行で引く参照 0 件）。新しい型の file reconstruction/contracts/p3-cli-repl.types.ts を置いた（実装では変えない。変える必要が出たら止めて報告する）。spec §11.3 の :2347・:2351 は p3-volcano-unit.json が、計画:464 は C17 の AC01 が anchor で引くので書き換えない。【発注 2】の起草では p3-cli-repl.types.ts の末尾側に独立の型（MuteRule・ReplCommand・ReplParse・NotificationGate・HostStatus・HostCommandPort）だけを足した（PersistedMute も足した）。FleqSettings の mute の 1 行は【発注 2】の実装が足す（AC17 の (1)）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:617 «ed5ceb754aae3164»",
-          "reconstruction/contracts/p3-order-plan.md:464 «fe0f3106ae6af703»",
-          "docs/specs/reconstruction-p0-contracts.md:2347 «59362f92de1fecfe»",
-          "docs/specs/reconstruction-p0-contracts.md:2351 «0c213c9c36031317»",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-cli-repl.types.ts",
           "reconstruction/contracts/p3-dmdata-connect.types.ts"
         ]
@@ -1071,39 +1024,22 @@
         "id": "P3-CLI-AC11",
         "requirement": "【発注 1】通知と音を出さない（P3-CLI-D-SILENT、spec §10.2 の通知の有効化状態）: fleq.mjs は replay でない起動で dist を読む前に、node:child_process の default export の spawn を (_executable, _argv, options) => spawn(\"/usr/bin/true\", [], options) へ替える（replay.mjs:90 と同じ形）。そこに shortcut: のコメントを 1 行: 発注 1 は notify・sound を効かせる仕組みが無いので OS の通知と音を出さない、発注 2 の notify・sound・mute で置き換える、win32 の adapter は spawn しない。host・composition root・adapter は変えない。設定の notify・sound は保存だけ受ける（AC03 の (9) の説明）。通常起動の 1 行（AC05 の (6)）で『通知と音はまだ出しません』と知らせる。無いと: 旧築と並走したとき通知と音が二重に出て、設定の sound=false も守れない。試験は置かない: 止めたことを確かめるには host を起こして通知を作らせる必要があり、host の { dmdata } の起動は dmdata へ繋ぐ（試験では繋がない、C2 の AC09）。同じ差し替えは C17 の replay.mjs:90 にあり、C17 の T01 がその経路を通している。【発注 2】で置き換える: spawn の差し替えを外し（AC19 の (1)）、notify・sound・mute を通知の門で効かせる（AC13）。黙るのをやめる配送では <dir>/state を作り直す（AC20 の (1)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2135 «74b178e85e37ee86»",
-          "docs/specs/reconstruction-p0-contracts.md:2408 «9c48ecb7e519afd2»",
-          "reconstruction/src/host/host.ts:42 «a43e972375d56f84»",
-          "reconstruction/src/runtime/composition-root.ts:452 «cd16aa4dc0715d5e»",
-          "reconstruction/src/notification-delivery/adapter.ts:134 «1e6a88a225ee9eb6»",
-          "reconstruction/cli/replay.mjs:90 «e02f05c4847f1a67»",
-          "reconstruction/src/notification-delivery/adapter.ts:157 «e42e16db6d76a6d5»",
-          "reconstruction/contracts/p3-order-plan.md:498 «1aac26053468e4aa»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/notification-delivery/adapter.ts",
+          "reconstruction/cli/replay.mjs",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-CLI-AC12",
         "requirement": "【発注 2】REPL と typed command（P3-CLI-D-O2-COMMAND・P3-CLI-D-O2-TEXT、spec:381、§11.3 の 12 行）: (1) 置き場は新しい file reconstruction/src/cli/repl.ts。通常起動（AC19）が startP2Host の戻りの後に 1 回だけ起こす。node:readline の createInterface（input は process.stdin、output は process.stdout）で、prompt は今までの fleq の TTY でないときの形の色なし『FlEq> 』（src/ui/repl.ts:303。時計付きの prompt は発注 3 の clock） (2) 1 行の読み: 前後の空白を除き、空なら何もしない（empty）。先頭の語を大文字小文字を区別せずに入口の名前か別名で引く: help・?、commands・cmds、status・stat、config・conf、notify・noti、sound・snd、mute、retry、display、quit・exit（旧築の COMMAND_ALIASES のうち 12 入口の分、info-handlers.ts:138）。残りは空白で区切る (3) typed command（ReplCommand）: help [<command> [<sub>]] と ? は help、commands [<語>] は commands、status・config・retry・quit・exit は引数を見ない（旧築と同じ）、notify は引数なしが show・all:on と aon が all true・all:off と aoff が all false・<分野> [on|off] が category（on・off が無ければ toggle。分野は 18 の名前を大文字小文字を区別せずに、または旧築の CATEGORY_ALIASES〔info-handlers.ts:159〕で引く）、sound は引数なしが null・on・off、mute は Q-CLI-O2-AUTHOR-3 の形で、引数なしが on（長さ null・条件なし）、off が off、<長さ> が on（長さあり・条件なし）、<条件> が on（長さ null・条件あり）、<長さ> <条件> が on（両方）。<長さ> は /^(\\d+)(s|m|h)$/ で 0 より大きく 24 時間（86400 秒）以下（旧築 settings-handlers.ts:65。旧築は上限を持たず、309 桁の数で Infinity になって解けなかった）。<条件> は <分野>:<段>[,<分野>:<段>…]（分野は notify と同じ引き方、段は normal・warning・critical、同じ組の重複は最初の 1 つに寄せる）。引数は 2 つまで、display は引数なしが status・on・off (4) 変えられない行は ReplParse の invalid にし、旧築の文の 1 行を出して何も変えない（spec:381）: 知らない入口は『  不明なコマンド: <語> (help で一覧を表示)』（src/ui/repl.ts:158）、12 入口の名前との編集距離が 2 以内の候補があれば『  不明なコマンド: <語> — もしかして: <候補>』（:156、? と exit は候補にしない）、知らない分野は『  不明なカテゴリ: <語> (有効: <18 分野をカンマと空白で>)』、notify <分野> の後の on・off でない語は『  使い方: notify <category> [on|off] / notify all:on / notify all:off』（旧築はこの形を toggle にしたが、無効な入力で状態を変えない）、sound の不正は『  on または off を指定してください。』、mute の長さの不正（形の外と 0）は『  無効な時間指定です。例: 30m, 1h, 90s』、24 時間を超える長さ（桁の多い数を含む）は『  ミュートは 24 時間（24h・1440m・86400s）までです。』、条件の不正（知らない分野・段、区切りの誤り）と引数の多すぎ・順の誤り（条件の後の長さ）は『  使い方: mute / mute <時間> / mute [<時間>] <category>:<normal|warning|critical>[,...] / mute off（時間の例: 30m, 1h, 90s）』、display の不正は『  使い方: display / display on / display off』 (5) 行は届いた順に 1 つずつ実行し、次の行は前の command の終わりか期限（P3-CLI-RES-03）を待つ。終了の要求（AC18）の後の行は実行しない (6) REPL の処理は同期の fs・child_process を使わない（受信を待たせない）。返事は標準出力へ、色を付けない。新しい file の export は末尾の export { … } にまとめる。【発注 3】で (3) の notify <分野> の on・off なしの toggle を、今の状態を見せるだけ（enabled null）に置き換え、notify all（:on・:off なし）を一覧にし、入口を 17 個にする（AC21・AC25 (2)）。(1) の prompt は AC23 に置き換える",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:381 «d3c49bbd2a708894»",
-          "docs/specs/reconstruction-p0-contracts.md:2314 «f1c8534e43afbeed»",
-          "docs/specs/reconstruction-p0-contracts.md:2315 «da6639a98bb0f1d2»",
-          "docs/specs/reconstruction-p0-contracts.md:2316 «4dbb7066b76072a5»",
-          "docs/specs/reconstruction-p0-contracts.md:2321 «6cb5a502e27f63e3»",
-          "docs/specs/reconstruction-p0-contracts.md:2322 «39c76f2eebef7036»",
-          "docs/specs/reconstruction-p0-contracts.md:2325 «ac62f68d2139b098»",
-          "docs/specs/reconstruction-p0-contracts.md:2336 «61da6407603d15f8»",
-          "docs/specs/reconstruction-p0-contracts.md:2339 «b551ba4f191d01e5»",
-          "docs/specs/reconstruction-p0-contracts.md:2345 «b3bff27009385608»",
-          "docs/specs/reconstruction-p0-contracts.md:2346 «65ee5cb4a7a7ee96»",
-          "docs/specs/reconstruction-p0-contracts.md:2348 «b3ac7cdfdfc5dae6»",
-          "docs/specs/reconstruction-p0-contracts.md:2349 «0d21e3c762cc32e1»",
-          "src/ui/repl.ts:303 «a82dda331490ffb6»",
-          "src/ui/repl.ts:156 «7359dd98632bc599»",
-          "src/ui/repl.ts:158 «3954e35effcc0928»",
-          "src/ui/repl-handlers/info-handlers.ts:138 «1477013c3eb1270f»",
-          "src/ui/repl-handlers/info-handlers.ts:159 «51f0779e9ab0c254»",
-          "src/ui/repl-handlers/settings-handlers.ts:65 «319c160677c690cd»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/ui/repl.ts",
+          "src/ui/repl-handlers/info-handlers.ts",
+          "src/ui/repl-handlers/settings-handlers.ts",
           "src/ui/repl-handlers/command-definitions.ts",
           "reconstruction/contracts/p3-cli-repl.types.ts"
         ]
@@ -1112,77 +1048,47 @@
         "id": "P3-CLI-AC13",
         "requirement": "【発注 2】通知の門（P3-CLI-D-O2-GATE・P3-CLI-D-O2-CATEGORY・P3-CLI-D-O2-CRITICAL・P3-CLI-D-O2-WEATHER-NOW、spec:2135・:2325・:3038）: (1) 分野の表（新しい file reconstruction/src/cli/notification-gate.ts）。受け手の契約と、その通知の段の ID: unit で決まるもの: U-E→eew（P2-EEW-UNIT-001 の P2-A4-NOTICE-SOUND と Q-NOTICE の level）、U-T→tsunami（P3-TSUNAMI-UNIT-001 の P3-C5-NOTICE-LEVELS）、U-N→nankaiTrough（P3-UNIT-N-001 の P3-C8-NOTICE-LEVELS）、U-V→volcano（P3-UNIT-V-001 の P3-C9-NOTICE-LEVELS）、U-L→weather（P3-UNIT-L-001 の P3-C10-NOTICE-LEVELS。土砂災害警戒情報 VPWW56。今までの fleq は VPWW56 を気象警報の通知として weather の分野で出した、message-router.ts:552・notifier.ts:573）、U-R→floodForecast（P3-UNIT-R-001 の P3-C11-NOTICE-LEVELS）、U-W→weather（P2-WEATHER-CURRENT-UNIT-001。intent を作るのは P3-WEATHER-NOTICE-001）、U-F→weatherWarningTimeseries（P2-WEATHER-TIMESERIES-UNIT-001。P2-A6-AC03 と P3-WEATHER-NOTICE-001 の P3-WN-D-UF=A で intent を作らない）。subject の 2 つ目で決まるもの: U-Q は VXSE62→lgObservation、VXSE51・VXSE52・VXSE53・VXSE61→earthquake、capacityRejected（容量の拒否の失敗警報、subject は <operation>/capacityRejected、seismic-unit.ts:1076。5 弱以上の拒否は critical、P3-QC-AC06 の (4)）→earthquake（P3-UNIT-Q-001 の P3-C7-NOTICE-LEVELS、P3-UNIT-Q-CAPACITY-001 の P3-QC-AC06 で改訂）。U-M は tornado→tornado、VPAW51→earlyWeather、VPFT50→heatAlert、VXSE56・VXSE60・VZSE40→seismicText、VPZI50・VPCI50→climateInfo、VPZJ51・VPCJ51・VPFJ51・VMCJ53・VMCJ54・VMCJ55→weatherExplanation（P3-UNIT-M-001 の P3-C13-NOTICE-LEVELS）。U-Y は typhoonAnalysis→typhoonAnalysis、typhoonProbability→typhoonProbability（P3-UNIT-Y-001 の P3-C14-NOTICE-LEVELS）。U-B は VPBS50→briefing（EventID が K で始まる系列は weather、P3-WEATHER-NOTICE-001 の P3-WN-D-RECORD-RAIN-CATEGORY=A）、VPOA50→weather（P3-UNIT-B-001 の P3-C12-NOTICE-LEVELS。今までの fleq は VPOA50 を weather の分野で通知した）。受け手の無い分野は weatherWarningTimeseries だけ（U-F は intent を作らない、P3-WN-D-UF=A）。表に無い unit・2 つ目の試行は分野なし (2) 欄の無い分野の既定: eew・earthquake・tsunami・seismicText・nankaiTrough・lgObservation・volcano・weather は on（weather は P3-CLI-D-O2-WEATHER-NOW の作者裁定 B で C20 の配送から、P3-WEATHER-NOTICE-001）、残りの 10 分野は off（旧築 src/types.ts:415〜:432、Q-CLI-O2-AUTHOR）。sound の既定は on。欄のある設定はその値 (3) 門の順（試行 1 つに 1 回。止めたら NotificationGateVerdict の allow false に段〔sound・category・mute〕と設定の版を載せる）: (a) channel が sound で sound が off なら false（段 sound） (b) 分野があり、その分野が off なら false（段 category。P3-CLI-D-O2-CRITICAL が B なら payload.level が critical の試行はここで止めない） (c) mute の間（AC15 の (1)）で、その mute に条件が無ければ false、条件があればどの条件（AC15 の (2)）にも当たらなければ false（段 mute）。分野の無い試行と、payload.level が info・cancel・5 つの外の試行は当たらない（取消も黙る、Q-CLI-O2-AUTHOR-3 の問い 2=A） (d) ほかは allow true。条件が分野の off と sound off を越えて鳴らすことは無い（Q-CLI-O2-AUTHOR） (4) 計算量は P3-CLI-RES-04。門は CLI のメモリの通知の設定をその場で読み、REPL の変更は次の試行から効く。設定の版は REPL で通知の設定（notify・sound・mute）を変えるたびに 1 足す (5) host の結線: P2HostConfig に省略可能な notificationGate?: NotificationGate を足し、RuntimeCompositionRoot の options に notificationAdapter を渡す（P3-CLI-D-O2-GATE）。allow false の試行は子を作らず、{ kind: \"delivered\", attemptId, intentId, channel, completedAt: clock() } を返し、INFO の診断 notificationSuppressed（component \"host\"、unit・attemptId、generation に settingsVersion、count に段の番号 sound 1・category 2・mute 3）を 1 件。門が投げたら allow true として扱う（鳴らす側に倒す）。門を渡さない起動は adapter の既定のまま (6) 試行の優先順・期限・中断・鳴らし直し・印の規則は変えない。新しい file の export は末尾の export { … }",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2135 «74b178e85e37ee86»",
-          "docs/specs/reconstruction-p0-contracts.md:2325 «ac62f68d2139b098»",
-          "docs/specs/reconstruction-p0-contracts.md:3038 «fc1a1fc607e6814f»",
-          "docs/specs/reconstruction-p0-contracts.md:3035 «cffe9b9877228250»",
-          "reconstruction/contracts/p2-eew-unit.json:30 «a76a1ad7d8b251e4»",
-          "reconstruction/contracts/p3-seismic-unit.json:12 «6414c1e18a42d0ba»",
-          "reconstruction/contracts/p3-unit-q-capacity.json:420 «ccb58ea1e217a9b4»",
-          "reconstruction/contracts/p3-tsunami-unit.json:12 «cb175a12cc36b88d»",
-          "reconstruction/contracts/p3-nankai-unit.json:30 «7ca60acebd72557a»",
-          "reconstruction/contracts/p3-volcano-unit.json:41 «58f20362a6524a09»",
-          "reconstruction/contracts/p3-landslide-unit.json:22 «23d2315506f124bc»",
-          "reconstruction/contracts/p3-flood-unit.json:24 «09d70963189a06b5»",
-          "reconstruction/contracts/p3-briefing-unit.json:45 «e30008f4d8a17b6a»",
-          "reconstruction/contracts/p3-local-bulletins-unit.json:72 «e754596cbee673ae»",
-          "reconstruction/contracts/p3-typhoon-unit.json:43 «24a357544ead9a8c»",
-          "reconstruction/contracts/p2-weather-current-unit.json:390 «bc3ff54d95b3835c»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:420 «8bdd44bcb281344a»",
-          "reconstruction/contracts/p3-order-plan.md:85 «16463eb15ec276c9»",
-          "reconstruction/src/domains/seismic/seismic.ts:215 «c0c6f6c7489d9b53»",
-          "reconstruction/src/domains/seismic/seismic.ts:230 «34777d82d4574d59»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:555 «9b34d3e53816eb8f»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:562 «a02b22933ee3d597»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1112 «e17fbd47d314a2ce»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:25 «aea36a2bad7fb179»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:127 «1f22a2bcb6f8df6b»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:128 «59a8f74c639a5a62»",
-          "reconstruction/src/domains/local-bulletins/local-bulletins.ts:134 «8b3d116ffe127cb9»",
-          "reconstruction/src/domains/typhoon/typhoon.ts:252 «af01e66f0ecc0db4»",
-          "reconstruction/src/domains/briefing/briefing.ts:67 «0465845b81e92312»",
-          "reconstruction/src/domains/briefing/briefing.ts:73 «6e550e7f0c08b046»",
-          "reconstruction/src/domains/landslide/landslide.ts:9 «43030d734d997342»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:26 «79ff30c8b437a322»",
-          "src/types.ts:415 «0c507c99d6959e35»",
-          "src/types.ts:422 «455c90d1e15c1a6d»",
-          "src/types.ts:432 «3bca4aa576e1a8e5»",
-          "src/engine/messages/message-router.ts:552 «2b9942107bfd124a»",
-          "src/engine/notification/notifier.ts:573 «36c29d500c61717e»",
-          "src/engine/notification/notifier.ts:1117 «cd109a52523523e7»",
-          "src/engine/notification/notifier.ts:1149 «0e506d6a3591bed4»",
-          "src/engine/notification/notifier.ts:1150 «43ec74da6ebebd85»",
-          "reconstruction/src/runtime/composition-root.ts:127 «5e3b7949f688d630»",
-          "reconstruction/src/runtime/composition-root.ts:452 «cd16aa4dc0715d5e»",
-          "reconstruction/src/notification-delivery/adapter.ts:157 «e42e16db6d76a6d5»",
-          "reconstruction/src/units/notice-mark.ts:77 «2a6c914488ce9228»",
-          "reconstruction/contracts/p2-notification-delivery.types.ts:14 «e5078eba5e68adce»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/contracts/p3-seismic-unit.json",
+          "reconstruction/contracts/p3-unit-q-capacity.json",
+          "reconstruction/contracts/p3-tsunami-unit.json",
+          "reconstruction/contracts/p3-nankai-unit.json",
+          "reconstruction/contracts/p3-volcano-unit.json",
+          "reconstruction/contracts/p3-landslide-unit.json",
+          "reconstruction/contracts/p3-flood-unit.json",
+          "reconstruction/contracts/p3-briefing-unit.json",
+          "reconstruction/contracts/p3-local-bulletins-unit.json",
+          "reconstruction/contracts/p3-typhoon-unit.json",
+          "reconstruction/contracts/p2-weather-current-unit.json",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/domains/seismic/seismic.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+          "reconstruction/src/domains/typhoon/typhoon.ts",
+          "reconstruction/src/domains/briefing/briefing.ts",
+          "reconstruction/src/domains/landslide/landslide.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "src/types.ts",
+          "src/engine/messages/message-router.ts",
+          "src/engine/notification/notifier.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/notification-delivery/adapter.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/contracts/p2-notification-delivery.types.ts"
         ]
       },
       {
         "id": "P3-CLI-AC14",
         "requirement": "【発注 2】返事の文（P3-CLI-D-O2-TEXT）: 今までの fleq の文を色なしで写す。写す元と変える所: (1) help・?: 旧築 handleHelp（info-handlers.ts:352）の 3 つの形（引数なしの案内、help <command>、help <command> <sub>）と『  不明なコマンド: <語>』『  不明なサブコマンド: <語> <語>』。説明・詳細・下位操作の文は旧築の command-definitions.ts の 12 入口の分（notify の詳細の分野の一覧は 18 分野のまま）。mute の詳細と下位操作は AC12 の (3) の形に書き換える（『mute: 時間の制限なしでミュート (mute off まで)』『mute <duration>: 指定時間ミュート (例: 30m, 1h, 90s)』『mute [<duration>] <category>:<normal|warning|critical>[,...]: 条件に当たる通知だけ鳴らしてミュート』『mute off: ミュート解除』）。引数なしの案内の例の行は『  例: help notify, commands settings』 (2) commands: 旧築 handleCommands（:267）の一覧の形（『  利用可能なコマンド:』、分類 info・status・settings・operation の見出し、下位操作のある入口の『+ 』、別名の添え、末尾の 2 行）と検索の形。並べるのは 12 入口から ? と exit を除いた 10 個。[値] の添えは旧築 getCurrentSettingValues（:176）の notify（『<on の数>/18 ON』、mute の間は『, ミュート中』を足す）・sound（ON・OFF）・mute（『残り <時間>』、長さが無ければ『mute off まで』、mute の間でなければ『なし』）の 3 つ (3) status: 旧築 handleStatus（:480）の形で、見出しの行、『  状態: 接続中』か『  状態: 切断』、id があれば socketId の行、failedAttempts が 1 以上なら繋ぎ直しの試行の行。見出しと後の 2 行の字は P4-USER-WORDS-001 で『  dmdata.jp との接続:』『  socketId: <id>』『  繋ぎ直しの試行: #<n>』に改訂（旧築は『  WebSocket 接続状態:』『  SocketID: 』『  再接続試行: 』のまま）。偽の dmdata〔FLEQ_WS_URL〕の起動の見出しは P4-USER-WORDS-004 で『  偽の dmdata（npm run watch）との接続:』に分けた。副回線の行は出さない。値は HostCommandPort.status()（connected が接続中、ほかは切断） (4) config: fleq config show と同じ出力（AC03 の (7)。AC17 の (6) で非同期に読む）。読むだけで、移行（AC04）の組み立てと書き込みを起こさない（通常起動の移行は起動の前に済んでいる）。読めないときは AC03 の (2)・(4) の文の 1 行。読み終える前に REPL が閉じたら一覧も読めない 1 行も出さない（P3-REPL-CLOSED-001） (5) notify: 旧築 handleNotify（settings-handlers.ts:100）の一覧（『  通知設定:』、mute の間は『  (ミュート中: 残り <時間>)』、18 分野ごとに名前を 14 字に詰めた後にラベルと ON・OFF と別名、使い方の行 settings-handlers.ts:130）と切替の返事（『  <ラベル> (<名前>): ON』か OFF、『  <ラベル> (<名前>): 既に ON です』か OFF、『  全通知を有効にしました』『  全通知を無効にしました』）。ラベルは旧築 NOTIFY_CATEGORY_LABELS（notifier.ts:203）。注記『  ※ critical (特別警報級) はカテゴリ OFF でも通知』（settings-handlers.ts:128）は P3-CLI-D-O2-CRITICAL が B のときだけ出す (6) sound: 旧築 handleSound（:415）の『  通知音: ON』か OFF と使い方の行、『  通知音を ON にしました。』『  通知音を OFF にしました。』 (7) mute: 旧築 handleMute（:568）の『  通知を <時間> ミュートしました。』（長さが無ければ『  通知をミュートしました (mute off まで)。』）の後に AC15 の (3) の注意文の 1 行、off は『  ミュートを解除しました。』（mute の間でなくても同じ、旧築と同じ）。時間の書き方は旧築 formatDuration（settings-handlers.ts:78）。旧築の引数なしの mute の状態の表示（『  ミュート中: 残り <時間>』『  ミュートなし』）は、引数なしが時間の制限なしの mute になったので無い（Q-CLI-O2-AUTHOR-3）。今の状態は notify の一覧の『  (ミュート中: 残り <時間>)』（長さが無ければ『  (ミュート中: mute off まで)』、条件があれば後に『、条件: <条件を (3) の書き方で>』）と commands の [値] で見る (8) retry: 旧築 handleRetry（operation-handlers.ts:223）の『  既に接続中です。』（connected）。started は P4-USER-WORDS-003 で『  繋ぎ直しを試行中...』に改訂（旧築は『  再接続を試行中...』のまま）。旧築に無い結果は、connecting が『  接続を試しています。』、draining が『  受信した情報の処理を終えてから繋ぎ直します。』、stopping が『  FlEq を終了している途中のため、繋ぎ直しません。』 (9) display: 旧築 handleDisplay（:238）と表示の controller の文。引数なしは閉じていれば『  情報ディスプレイは停止中です』、開いていれば『  情報ディスプレイ: 稼働中』『  ポート: <n>』『  接続クライアント: <n>』。on は opened が『  情報ディスプレイを起動しました (ポート <n>)』（controller.ts:77）、alreadyOpen が『  情報ディスプレイは既に稼働中です』（:45）、portInUse が『  情報ディスプレイのポート <n> は使われています』、failed が『  情報ディスプレイの起動に失敗しました』、stopping が『  FlEq を終了している途中のため、情報ディスプレイを起動しません。』（:63 から「詳細はログ」の括弧を除く。新築の CLI はログを持たない）。off は closed が『  情報ディスプレイを停止しました』（:105）、notOpen が『  情報ディスプレイは起動していません』 (10) quit・exit は文を出さない（旧築 handleQuit も出さない）。【発注 3】で (1) の引数なしの案内を commands の一覧に置き換え（AC25 (1)）、(2) の [値] に tipinterval・clock・eewlog を足し（AC22 (7)）、(3) の status にミュートの行を足し（AC25 (3)）、(5) の一覧を 19 分野にして notify <分野> の返事を AC25 (2) の 1 行に置き換える（AC24 (2)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2403 «62d8feda0404521e»",
-          "src/ui/repl-handlers/info-handlers.ts:352 «b0d5274c5f6c3b4c»",
-          "src/ui/repl-handlers/info-handlers.ts:267 «dd9aafcaafd37f86»",
-          "src/ui/repl-handlers/info-handlers.ts:176 «8952e13dc222a14c»",
-          "src/ui/repl-handlers/info-handlers.ts:480 «63c8d09aedba2d8f»",
-          "src/ui/repl-handlers/info-handlers.ts:522 «d1e389a36580c7af»",
-          "src/ui/repl-handlers/settings-handlers.ts:100 «690b12f320ce2096»",
-          "src/ui/repl-handlers/settings-handlers.ts:128 «6ddcc17f7cc286c5»",
-          "src/ui/repl-handlers/settings-handlers.ts:130 «9bbda26bcec0575c»",
-          "src/ui/repl-handlers/settings-handlers.ts:415 «f3cd254015465974»",
-          "src/ui/repl-handlers/settings-handlers.ts:568 «d2cba18133a73762»",
-          "src/ui/repl-handlers/settings-handlers.ts:78 «107d558cf2ae4d7d»",
-          "src/ui/repl-handlers/operation-handlers.ts:223 «51fca1234eba89df»",
-          "src/ui/repl-handlers/operation-handlers.ts:238 «58d01f89300080aa»",
-          "src/ui/repl-handlers/operation-handlers.ts:433 «624bd38e131465c7»",
-          "src/engine/display/controller.ts:45 «803fa8c5e360c6a7»",
-          "src/engine/display/controller.ts:63 «5c5f518a5140d9db»",
-          "src/engine/display/controller.ts:77 «d665de25e48412b5»",
-          "src/engine/display/controller.ts:105 «f52ca6b52fa788cb»",
-          "src/engine/notification/notifier.ts:203 «9ad4b4a9dad7bf21»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/ui/repl-handlers/info-handlers.ts",
+          "src/ui/repl-handlers/settings-handlers.ts",
+          "src/ui/repl-handlers/operation-handlers.ts",
+          "src/engine/display/controller.ts",
+          "src/engine/notification/notifier.ts",
           "src/ui/repl-handlers/command-definitions.ts"
         ]
       },
@@ -1190,31 +1096,19 @@
         "id": "P3-CLI-AC15",
         "requirement": "【発注 2】mute と条件（P3-CLI-D-O2-MUTE・Q-CLI-O2-AUTHOR-3・P3-CLI-D-O2-MUTE-PERSIST=B、spec:3106〜:3108）: (1) mute の on（AC12 の (3)）は、長さがあれば終わりの monotonic（今＋長さ）を、長さが無ければ「終わり無し」を、条件（無ければ空）と一緒に CLI の記憶に持ち、前の mute を終わりも条件も置き換える。mute off で解く。実行中は monotonic の終わりで解けた扱いにする（終わりに setTimeout を 1 つ置く。unref）。新しい mute・mute off・終わりのたびに前の timer を clearTimeout し、mute ごとに 1 足す世代の番号を持ち、timer の callback は自分の世代が今の世代と同じときだけ解く（古い timer が新しい mute を解かない）。終わりで欄を消す保存は保存の列に入り、列の最後の書き込みになる。終了の要求の後に来た終わりは、門では解けた扱いにし、欄を消す保存を列に入れて AC18 の (3) の待ちで書く（待ちの期限を過ぎて書けなくても、次の起動で until が過ぎていれば解けるので結果は同じ）。mute の on・off・終わりのたびに、設定ファイルの mute の欄（AC17 の (1)）を REPL の保存の列で書き換える（on は until に終わりの wall の時刻〔Date.now()＋長さ〕か null と rules、off と終わりは欄を消す）。起動のときは設定の mute の欄から始める（P3-CLI-D-O2-MUTE-PERSIST=B）: until が null なら mute off までの mute、until が今の wall より後なら残り（until − 今の wall。24 時間を超えるなら 24 時間〔時計が戻ったときに上限を越えて続けない〕）を monotonic の終わりにした mute、until が今の wall 以前なら解けた扱いで、起動の後に保存の列で欄を消す (2) 条件の無い mute の間は、門が全部の試行を止める（完全 mute、旧築 notifier.ts:1150 と同じ）。条件のある mute の間は、試行が条件のどれかに当たるときだけ通す。当たる＝門の表の分野が category と同じで、payload.level の順位（normal 1・warning 2・critical 3）が level の順位以上。条件はその mute と一緒に持ち越し（(1)）、初期値は無い (3) 注意文（mute の on の返事の後に 1 行、spec:3108）: 条件が無ければ『  ミュートの間は、通知も音も出ません。』、条件があれば『  ミュートの間も、次に当たる通知は鳴ります: <条件をラベル（段の言い方）で「、」でつなぐ>。』。段の言い方は critical が『最も重大な情報の音』、warning が『警報の音以上』、normal が『普通の音以上』（H 表の音の名前。critical は比喩の「重い」を外した、P4-UW-D-WORDS）。例: mute 1h earthquake:warning,eew:critical は『  ミュートの間も、次に当たる通知は鳴ります: 地震情報（警報の音以上）、緊急地震速報（最も重大な情報の音）。』 (4) mute の間の画面の印とバッジは P4。snapshot に mute を載せない【P3-FINAL-REVIEW-FIX-001 の注記（R11）: (1) の「終了の要求の後に来た終わりは…欄を消す保存を列に入れて AC18 の (3) の待ちで書く」は、配送 (6a) と P3-RC-AC03 (3)（閉じた REPL は新しい保存を要求しない）の後の実装で読み替える。readline の close で timer を clearTimeout し、閉じた後の終わりは保存を要求しない（repl.ts の close の処理）。次の起動で until が過ぎていれば解ける（(1) の括弧のとおり）ので結果は同じ】",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:3105 «7fc002a2c332f217»",
-          "docs/specs/reconstruction-p0-contracts.md:3106 «d8aa02c604cb21f8»",
-          "docs/specs/reconstruction-p0-contracts.md:3107 «7fe10a7d5eb34c40»",
-          "docs/specs/reconstruction-p0-contracts.md:3108 «edc62407f58d6a01»",
-          "docs/specs/reconstruction-p0-contracts.md:3109 «e6d26cd98b46bf3d»",
-          "docs/specs/reconstruction-p0-contracts.md:3110 «31c477a837bd1503»",
-          "src/engine/notification/notifier.ts:292 «4531eeeea5caec09»",
-          "src/engine/notification/notifier.ts:303 «50f0136479cf2343»",
-          "src/engine/notification/notifier.ts:1150 «43ec74da6ebebd85»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/notification/notifier.ts"
         ]
       },
       {
         "id": "P3-CLI-AC16",
         "requirement": "【発注 2】host の command port（P3-CLI-D-O2-DISPLAY・P3-CLI-D-O2-RETRY・P3-CLI-D-O2-SETTINGS-VERSION・P3-CLI-D-O2-HOST-LINES、spec:381）: (1) P2HostConfig の displayPort を number | null にし、notificationGate?: NotificationGate を足す。{ wsUrl } の呼び手（replay・測定・試験）は変えずに今の値で動く (2) startP2Host の戻り値を HostCommandPort（p3-cli-repl.types.ts）にする。displayPort は起動で開いた port か null (3) 起動: displayPort が null なら startDisplayServer を呼ばない。number なら今と同じく起動で開き、EADDRINUSE は今と同じく startP2Host の reject（P3-CLI-AC05 の (5)） (4) openDisplay(port): stop の後は stopping。開いていれば alreadyOpen と今の port。閉じていれば startDisplayServer を起動と同じ options（host は config.displayBind ?? \"127.0.0.1\"、worker・browserAssets・onMarker・onSerialize・detail）と渡された port で起こし、root が最後に publish した snapshot（あれば）と最新の worker の値を渡してから opened と開いた port。EADDRINUSE は portInUse、ほかの失敗は failed（例外を外へ投げない）。開いている途中に stop が始まったら、開けた server を閉じてから stopping。開いている途中の 2 つ目の openDisplay は 1 つ目の結果を待つ (5) closeDisplay(): 開いていなければ notOpen、開いていれば、表示の server の close() を呼んだ直後に、その node の http.Server（startDisplayServer の戻り値の server、http-sse.ts:243）の closeAllConnections() を呼び、close の終わりを待って closed（SSE の client は close() が切るが、/healthz・/snapshot・静的配信の普通の応答と keep-alive の接続は SSE の client の集合に入らず、close() だけでは切れない。node の標準の口を使い、http-sse.ts は変えない）。stop() の中の close（今の :536）と、起動の失敗の後の close（今の :201）も同じく closeAllConnections() を呼ぶ。openDisplay と closeDisplay は host の中で 1 本に並べ、閉じている途中に来た openDisplay はその close の終わりを待ち、順番が来たときに停止の状態を読み直して、stop が始まっていれば開かずに stopping を返し、始まっていなければ開く（返事は開いた結果。REPL の側の期限は P3-CLI-RES-03 で、過ぎたら AC12 の期限の文）。閉じている間の root の display.publish と setWorker は最新の 1 枚と値を持つだけにし、tick の heartbeat は呼ばない。stop() は開いている server だけを閉じる (6) reconnect()（同期）: stop の後は stopping、socket が OPEN なら connected、試みが走っているか socket が閉じかけ（CLOSING、close の event の前）なら試みを始めずに connecting（閉じ終われば close が張る timer が繋ぎ直す。配送の改訂、品質レビュー r0 の P2〔閉じかけの間の retry と遅れた close の timer で試みが 2 本になり、stop が片方しか片付けない〕と r1 の P3〔connected だと status の「切断」と食い違う〕）、overload の片付けを待っていれば draining。ほか（次の試みの timer を待っているか、authRejected の後で待ちが無い）は timer を止めて試みを始め started。試みを始める共通の入口（timer・reconnect・過負荷の片付けの後が通る）は、試みが走っている・socket がある・停止の後のどれかなら始めない（試みは同時に最大 1 本。配送の改訂、同じ P2）。繋がった後の取り直しは C16 の recordConnected（穴 c）のまま (7) status(): connection は socket が OPEN なら connected、試みが走っていれば connecting、ほかは disconnected。socketId は自分の socket の id（ownSocketId）。failedAttempts は繋ぎ直しの数 n（P3-DMDATA-CONNECT-002 の P3-DC2-D-COUNT。scheduleReconnect が新しい timer を張る時だけ 1 増やし、60 秒以上続いた確立した接続を失った時に 0 に戻す〔P3-DC2-D-RESET〕。{ wsUrl } は open で 0）で、確立している間（形の正しい start を受理してから失うまで。{ wsUrl } は open から）は 0（P3-DC2-AC02 の (2')）。lastFailure は最後に終わった接続の試みの失敗の理由（DmdataConnectFailure | null。形の正しい start の受理〔{ wsUrl } は open〕で null、P3-DC2-AC03）。lastFrameWallMs は ping を含む最後の frame の wall（起動から 1 つも受けていなければ null で、切断で消さない。P3-DC2-AC04）。lostConnections は確立した接続（start を受理した。{ wsUrl } は open した）を失った数（run の中で 0 から増えるだけ。P3-DC2-AC09）。display は開いていれば port と clientCount()、閉じていれば null (8) 診断の語: DiagnosticReason の p2-shared-runtime.types.ts:324 の行（| \"notificationOutcomeUnknown\" | \"noticeMarkEvicted\"）の末尾に | \"notificationSuppressed\" を、診断の sink の一覧の persistent-diagnostic-sink.ts:58 の行（\"notificationOutcomeUnknown\", \"noticeMarkEvicted\",）の末尾に \"notificationSuppressed\", を足す（どちらも行を足さず、anchor で引かれていない行。:331 は p3-weather-shape.json:260 が引くので使わない）。設定を変えた時の診断の行は作らない（P3-CLI-D-O2-SETTINGS-VERSION） (9) 行の決まりは P3-CLI-D-O2-HOST-LINES。host.ts の SIGINT・SIGTERM の once（:539・:540）と stop() の同じ Promise（:513）は変えない (10) 受信経路（onFrame）には何も足さない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:381 «d3c49bbd2a708894»",
-          "docs/specs/reconstruction-p0-contracts.md:487 «26bc9d04f32b86e9»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/host/host.ts",
-          "reconstruction/src/http-sse/http-sse.ts:142 «44e49f75401f6bbc»",
-          "reconstruction/src/http-sse/http-sse.ts:245 «df60732cd85b63d3»",
-          "reconstruction/src/http-sse/http-sse.ts:258 «932fff4980f6c230»",
-          "reconstruction/src/runtime/composition-root.ts:1030 «f8bedbb32fd5887c»",
-          "reconstruction/src/runtime/composition-root.ts:1032 «33032b2edef7b21f»",
-          "reconstruction/src/runtime/composition-root.ts:1039 «838835ae670bbb95»",
-          "reconstruction/contracts/p3-recovery.json:163 «8048ce85c0954547»",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-recovery.json",
           "reconstruction/contracts/p2-shared-runtime.types.ts",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
           "reconstruction/contracts/p3-cli-repl.types.ts"
@@ -1224,9 +1118,9 @@
         "id": "P3-CLI-AC17",
         "requirement": "【発注 2】設定と保存（P3-CLI-D-O2-WRITE・P3-CLI-D-KEYS・Q-CLI-O2-AUTHOR-3・P3-CLI-D-O2-MUTE-PERSIST=B、spec:487）: (1) 実装が p3-cli-repl.types.ts の FleqSettings の regionScope の行の後に mute?: PersistedMute の 1 行（「mute の終わりと条件。P3-CLI-D-O2-MUTE-PERSIST=B」のコメント 1 行を添える）を足し、settings.ts の欄の表（FIELDS）にも足して 18 欄にする（起草では FleqSettings を変えない。変えると設定の欄の表が全 key を要るので、契約の commit だけで tsc が落ちる。発注 1 の testMode? と同じ形）。読み戻し（checkSettings）は項目ごとに確かめて組み立てる（全体を as で言い換えない、AGENTS.md）: object で欄は until と rules の 2 つだけ、until は null か 0 以上の安全な整数、rules は配列で各要素が category（18 分野の名前）と level（normal・warning・critical）の 2 欄だけの object、同じ組の重複なし、最大 54 件。外れたら mute なしにせず、AC03 の (2) の文（『設定ファイル <path> の mute が読めません: <理由>。直すか消してください』）で断る（P3-CLI-D-INVALID と同じ。黙って mute を外すと、音を出せない所で鳴る） (2) config の key は 15 個のまま（mute は notify と同じく REPL の側で、config set・unset に足さない）。config show は mute の欄があれば『mute = mute off まで』か『mute = <終わりの時刻を手元の時刻で YYYY-MM-DD HH:MM> まで』に、条件があれば『（条件: <category>:<level>,…）』を足して 1 行で出し、説明は『ミュートの終わりと条件（REPL の mute で変える）』。config keys と show の sound と notify の説明から『（今は保存だけで、まだ効きません）』を外して旧築の説明だけにする（notify は配送の改訂。発注 2 で効くので） (3) 移行: 旧築に無い key で写すものは無い（AC04 の (4) は変えない） (4) 書き込みは P3-CLI-D-O2-WRITE の非同期の 1 つの手順。発注 1 の set・unset・init・通常起動の移行もそれを await し、文と code は AC03 の (4) のまま (5) REPL の保存（P3-CLI-D-O2-WRITE の列、P3-CLI-RES-02）: notify は REPL で変えた分野の欄だけ（all:on・all:off は 18 分野全部）、sound、mute（on は欄を書き、off と終わりは欄を消す、AC15 の (1)）。display は書かない。読み直した file が無ければ（REPL の間に消された）新しく作る。読めない・検査に通らないときは書かず『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』、書けないときは『  設定ファイル <path> を書けません（<code>）。この変更は今の実行にだけ効いています』の 1 行（REPL が閉じた後に分かった失敗は返事に出さず、AC18 (3) の終了の診断に渡す。P3-REPL-CLOSED-001）で、メモリの値は戻さない（旧築も警告だけで戻さない）。保存の結果は成功のときは出さない。終了の要求の後の保存の待ちは AC18 の (3) (6) REPL の config は設定ファイルを非同期に読む (7) 保存と読みは host の WS の callback の中で行わず、同期の fs を使わない。1 回の保存の JSON.stringify は設定 1 つで、受信の回数に比例しない。【発注 3】で (5) の REPL の保存の欄に waitTipIntervalMin・promptClock・eewLog・eewLogFields（変えた項目だけ）を足す（AC26 (3)。summary は P3-CLI-D-O3-SUMMARY-SAVE=A で書かない）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:487 «26bc9d04f32b86e9»",
-          "reconstruction/contracts/p3-order-plan.md:498 «1aac26053468e4aa»",
-          "src/engine/notification/notifier.ts:1187 «707de79a13635576»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/engine/notification/notifier.ts",
           "reconstruction/src/cli/settings.ts",
           "reconstruction/contracts/p3-cli-repl.types.ts"
         ]
@@ -1235,10 +1129,9 @@
         "id": "P3-CLI-AC18",
         "requirement": "【発注 2】終了（P3-CLI-D-O2-QUIT・P3-CLI-D-SIGNAL）: (1) quit・exit は readline を close する。close（Ctrl+C・Ctrl+D・標準入力の終わりを含む）の handler が、発注 1 の終了の要求（印と stop() の 1 本、AC05 の (7)）を出す。readline に SIGINT の listener を付けない (2) close の後の行は実行しない。SIGINT・SIGTERM・SIGHUP は発注 1 の listener のまま同じ stop() を待つ。2 回目以後の要求は待つだけで、新しく何もしない (3) 終了の要求の後は、REPL の保存の列（P3-CLI-D-O2-WRITE。走っている 1 本と「もう 1 回要る」の印の分）を、stop() と並べて待つ。stop() が終わった後も保存の列が終わっていなければ、さらに 5 秒（置き値、P3-CLI-RES-03）まで待つ。それでも終わらなければ標準エラーに『設定ファイル <path> に最後の変更が保存されたか確認できませんでした。fleq config show で設定を確かめてください』の 1 行を出す（rename が済んで directory の sync だけが残っているときは、次の起動で新しい値になりうるので、次の起動の状態を言い切らない、settings.ts の書き込みの手順）。runCli は戻る前に readline を閉じ、自分の listener を外す。終了の code は ShutdownSummary.code で、保存の列が期限までに終わらなかったときは、その code が 0 なら 1 にする（0 以外はそのまま）。fleq.mjs の process.exit はこの後なので、期限の内は rename の前の保存を残したまま終えない。期限の内に保存の列が終わり、REPL が閉じた後に分かった失敗があれば、標準エラーに P3-RC-AC02 (1) の 1 行を出し、code は 0 なら 1、0 以外はそのまま（P3-REPL-CLOSED-001）。stop() が reject で終わったときも、同じ保存の待ちと 1 行を通し、finally の後に同じ例外で runCli を reject させる（code の 0 は作らない。P3-STOP-SAVE-WAIT-001、P3-SSW-D-REJECT=A） (4) startP2Host が戻る前に来た要求は発注 1 のまま（REPL を起こさずに stop を待つ）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-execution-lifecycle.json:445 «64f41c13a3d515bb»",
-          "src/ui/repl.ts:193 «d49c2e377965161b»",
-          "src/engine/monitor/shutdown.ts:189 «80561a42560103c0»",
-          "src/ui/repl.ts:119 «db194d2a43d8cb5f»"
+          "reconstruction/contracts/p3-execution-lifecycle.json",
+          "src/ui/repl.ts",
+          "src/engine/monitor/shutdown.ts"
         ]
       },
       {
@@ -1247,41 +1140,28 @@
         "evidenceRefs": [
           "reconstruction/cli/fleq.mjs",
           "reconstruction/src/cli/cli.ts",
-          "docs/specs/reconstruction-p0-contracts.md:2408 «9c48ecb7e519afd2»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-CLI-AC20",
         "requirement": "【発注 2】配送の手順（統合担当）: (1) 黙るのをやめる配送（本発注の配送）では、発注 1 の fleq を動かした端末の新築の <dir>/state を作り直す（統合担当が中身を見てから作者に消すことを頼む。設定 config.json と diag、旧築の保存〔cwd の data/runtime〕と旧築の設定は触らない）。理由: 発注 1 の間に adapter が delivered と記録した通知（adapter.ts:157、spawn の差し替えで /usr/bin/true が exit 0）は印の evidence が possible で、黙るのをやめた後も同じ版は出し直されない。新築の保存は P5 の前は初期化してよい（計画:498 の作者裁定） (2) anchor の付け直しと原文の改訂: P3-CLI-D-O2-HOST-LINES の host.ts の 5 件。DiagnosticReason に 1 語を足すので、p2-shared-runtime.json:522 の「計105種」を「計106種」に直し、足した語と出どころ（P3-CLI-REPL-001 発注 2）をその文に足し、その行を «» で引く 1 件（p3-currency-coverage.json:567）を付け直す（前例 51b21455。p3-notice-ledger.json:116・p3-recovery.json:609・:649 は地の文で付け直さない）。計 6 件。語を足す行（p2-shared-runtime.types.ts:324・persistent-diagnostic-sink.ts:58）は引かれていない。実装が変える cli.ts・settings.ts・fleq.mjs を行で引く参照は、発注 2 の条文には無い（path だけで引く） (3) P3-CLI-D-O2-WEATHER-NOW が B なら、weather の既定を on に替える仕事を C20 の起草に渡す（C20 の契約に書いてから、本契約の記録に移管を書く）→ P3-WEATHER-NOTICE-001 の P3-WN-AC10 が受けた (4) 配送の後の確かめ（作者の手元）: 新しい fleq で notify all:off・sound off を打って、旧築の切替の手順（spec:2408）と同じく新築の側の通知と音が止まること",
         "evidenceRefs": [
-          "reconstruction/src/notification-delivery/adapter.ts:157 «e42e16db6d76a6d5»",
-          "reconstruction/contracts/p3-order-plan.md:498 «1aac26053468e4aa»",
-          "docs/specs/reconstruction-p0-contracts.md:2408 «9c48ecb7e519afd2»",
-          "reconstruction/src/units/notice-mark.ts:77 «2a6c914488ce9228»"
+          "reconstruction/src/notification-delivery/adapter.ts",
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/units/notice-mark.ts"
         ]
       },
       {
         "id": "P3-CLI-AC21",
         "requirement": "【発注 3】5 入口の読み（P3-CLI-D-O3-PLACE・P3-CLI-D-O3-INVALID・P3-CLI-D-O3-SHOW、spec:381、§11.3 の summary・eewlog・tipinterval・clock・clear の 5 行）: (1) 名前と別名（旧築 COMMAND_ALIASES）: summary、eewlog・ewlg、tipinterval・tint、clock、clear・cls。大文字小文字を区別しない。parseReplLine の 1 か所で TerminalReplCommand（p3-cli-repl.types.ts。実装が ReplCommand の :71 の行の中身に | TerminalReplCommand を足す）にする (2) summary: 引数なしは show、on は on（10 分、旧築の既定）、on <N> は on（N 分）、off、now。N は /^[0-9]+$/ で 1〜1440（設定の summaryInterval と同じ範囲） (3) eewlog: 引数なしは show、on・off は enabled、fields と fld は fields、fields <項目> [on|off]（fld も同じ）は field。項目は 12 の名前（EewLogField）を大文字小文字を区別せずに引く。on・off が無ければ enabled null（今の状態を見せるだけ、P3-CLI-D-O3-SHOW） (4) tipinterval: 引数なしは minutes null、<N> は N（/^[0-9]+$/ で 0〜1440） (5) clock: 引数なしは mode null（旧築どおり順に切り替える、P3-CLI-D-O3-CLOCK=B）、elapsed は elapsed、now は clock（設定の値の名前、旧築と同じ）、uptime は uptime (6) clear: 引数を見ない（旧築と同じ） (7) 変えられない行は ReplParse の invalid にし、旧築の文の 1 行（色なし）を出して何も変えない: summary の形の外と引数の多すぎは『  使い方: summary on [N] / summary off / summary now』、on の N の範囲の外と 10 進でない字は『  summary on の間隔は 1〜1440 の整数（分）で指定してください。』、eewlog の形の外は『  使い方: eewlog on/off / eewlog fields / eewlog fields <field> [on|off]』、知らない項目は『  不明な項目: <語> (有効: <12 項目をカンマと空白で>)』、tipinterval は『  tipinterval は 0〜1440 の整数を指定してください。』（引数の多すぎも）、clock は『  elapsed, now, uptime のいずれかを指定してください。』 (8) 入口の表の 5 行（help・commands・typo の候補が使う）: 旧築 command-definitions.ts の説明・詳細・下位操作と分類（summary・eewlog・tipinterval・clock は settings、clear は operation）を写す。eewlog の詳細の『eewlog fields <field>: 項目のトグル切替』は『eewlog fields <field>: 項目の今の状態を表示』に書き換える。clock の詳細と下位操作は旧築の文のまま（『clock: 経過時間→現在時刻→稼働時間をトグル切替』を含む、P3-CLI-D-O3-CLOCK=B）。typo の候補（AC12 (4)）は 17 入口から ? と exit を除いた 15 個 (9) 置き場は P3-CLI-D-O3-PLACE。新しい file の export は末尾の export { … } にまとめる",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:381 «d3c49bbd2a708894»",
-          "docs/specs/reconstruction-p0-contracts.md:2326 «1b42468d3f8ecc5e»",
-          "docs/specs/reconstruction-p0-contracts.md:2329 «333f7f54c3e92c9a»",
-          "docs/specs/reconstruction-p0-contracts.md:2333 «4b65477025f59f7c»",
-          "docs/specs/reconstruction-p0-contracts.md:2335 «fdbb3a9164f55d1a»",
-          "docs/specs/reconstruction-p0-contracts.md:2343 «e36767cfccc2899d»",
-          "src/ui/repl-handlers/command-definitions.ts:79 «e8311a4b2cf91da2»",
-          "src/ui/repl-handlers/command-definitions.ts:110 «178b62b42a20e846»",
-          "src/ui/repl-handlers/command-definitions.ts:129 «00d4c5fc2ac552e9»",
-          "src/ui/repl-handlers/command-definitions.ts:150 «75aa6bd360133933»",
-          "src/ui/repl-handlers/command-definitions.ts:243 «91d8cd5dfe8d6a3d»",
-          "src/ui/repl-handlers/info-handlers.ts:147 «5da3d4339d382d22»",
-          "src/ui/repl-handlers/info-handlers.ts:150 «80705de9b0d1e5c3»",
-          "src/ui/repl-handlers/info-handlers.ts:155 «ef37eedc1c9ac66f»",
-          "src/ui/repl-handlers/settings-handlers.ts:392 «99b8730987ff5ec8»",
-          "src/ui/repl-handlers/settings-handlers.ts:315 «6b48642991bb333b»",
-          "src/ui/repl-handlers/settings-handlers.ts:707 «4ed1e4ec4d85a3c0»",
-          "reconstruction/contracts/p3-terminal-output.json:210 «a51c4e7f617cbb87»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/ui/repl-handlers/command-definitions.ts",
+          "src/ui/repl-handlers/info-handlers.ts",
+          "src/ui/repl-handlers/settings-handlers.ts",
+          "reconstruction/contracts/p3-terminal-output.json",
           "reconstruction/contracts/p3-cli-repl.types.ts"
         ]
       },
@@ -1289,22 +1169,12 @@
         "id": "P3-CLI-AC22",
         "requirement": "【発注 3】5 入口の働きと返事の文（Q-CLI-SPLIT の【発注 3】、P3-TO-AC16、P3-CLI-D-O2-TEXT、P3-CLI-D-O3-SAVE）: (1) REPL は起動で受けた初めの値（AC26 (1)）から、定期要約の間隔（分。0 は止めている）・tips の間隔・時計の形・EEW ログの on/off と項目を持ち、5 入口で変える。値を変えたら、cli.ts が作った端末の出力の TerminalControl を同じ値で呼ぶ（P3-TO-AC16） (2) summary: show は『  定期要約: ON (<N>分間隔)』か『  定期要約: OFF』と『  使い方: summary on [N] / summary off / summary now』（旧築 handleSummary）。on は setSummaryInterval(N) と『  定期要約を ON にしました (<N>分間隔)。』、off は setSummaryInterval(0) と『  定期要約を OFF にしました。』、now は summaryNow() だけで返事の文は出さない（要約の 1 行が端末の列に出る、P3-TO-AC11）。間隔の変更は次の区切りから（P3-TO-D-SUMMARY）。off はその場で止め、今の時間の要約も出さない（P3-CLI-D-O3-SUMMARY-OFF=A、AC27 (5)）。summary on・off は設定ファイルに書かない（P3-CLI-D-O3-SUMMARY-SAVE=A） (3) eewlog: show は旧築 handleEewLog の形（空行、『  EEW ログ記録: ON』か OFF、ON なら空行と 5 つの群〔震源・規模・変化・予測概要・予測地域〕ごとに『  [<群>]』と項目の行『    <名前を 22 字に詰めて><ラベル>  ON』か OFF、空行、使い方の行、空行。ラベルと群は旧築 EEW_LOG_FIELD_LABELS・EEW_LOG_FIELD_GROUPS）。on・off は setEewLog(<on/off>, <今の項目>) と『  EEW ログ記録を ON にしました。』か OFF。fields は『  EEW ログ記録項目:』と群ごとの一覧（on/off によらない）。field の on・off は、今と同じなら『  <ラベル> (<名前>): 既に ON です』か OFF、違えば setEewLog(<今の on/off>, <変えた後の項目>) と『  <ラベル> (<名前>): ON』か OFF。field の enabled null は『  <ラベル> (<名前>): ON（変えるには eewlog fields <名前> on か off）』か OFF の 1 行で、何も変えない。欄の無い項目は on（旧築の既定 src/types.ts:436） (4) tipinterval: minutes null は『  待機中ヒント間隔: <N>分』と『  使い方: tipinterval <0〜1440> (0で無効)』。N は setTipInterval(N) と、0 なら『  待機中ヒントを無効化しました。』、ほかは『  待機中ヒント間隔を <N>分 に変更しました。』（旧築 handleTipInterval） (5) clock: elapsed・now・uptime は『  プロンプト時計を <経過時間|現在時刻|稼働時間> に変更しました。』を出して promptClock を保存する（旧築 handleClock。今と同じ形を指定しても、旧築どおり同じ文を出して保存する）。入力の行は AC23。mode null は旧築どおり、今の形の次の形（経過時間 → 現在時刻 → 稼働時間 → 経過時間）に変え、『  プロンプト時計を <ラベル> に切り替えました。』（旧築 settings-handlers.ts:284）を出し、引数ありと同じく promptClock を保存して入力の行に当てる（P3-CLI-D-O3-CLOCK=B） (6) clear: clear() だけで文を出さない（旧築 handleClear）。画面を消す制御の列は端末の列を通る (7) commands の [値]（AC14 (2) に足す。旧築 getCurrentSettingValues）: tipinterval は『無効』か『<N>分』、clock は『経過時間』『現在時刻』『稼働時間』、eewlog は『ON (<on の数>/12項目)』か『OFF』。summary は旧築も持たないので足さない (8) 5 入口も 1 行ずつの順（AC12 (5)）と同期の fs を使わない決まり（AC12 (6)）に従う。TerminalControl の呼び出しは同期で待ちが無い",
         "evidenceRefs": [
-          "src/ui/repl-handlers/settings-handlers.ts:357 «951379d37f363d7f»",
-          "src/ui/repl-handlers/settings-handlers.ts:400 «1b1a178df90d0a86»",
-          "src/ui/repl-handlers/settings-handlers.ts:598 «ed98020c2c7e5adc»",
-          "src/ui/repl-handlers/settings-handlers.ts:24 «30ee62d0ce02a676»",
-          "src/ui/repl-handlers/settings-handlers.ts:40 «078ab29f5a7a1a3d»",
-          "src/ui/repl-handlers/settings-handlers.ts:306 «78f0557b82a0005e»",
-          "src/ui/repl-handlers/settings-handlers.ts:268 «98d80c520a755f73»",
-          "src/ui/repl-handlers/settings-handlers.ts:300 «f7fec1bbce726169»",
-          "src/ui/repl-handlers/operation-handlers.ts:171 «cc2b323c46720753»",
-          "src/ui/repl-handlers/info-handlers.ts:203 «178b62b42a20e846»",
-          "src/ui/repl-handlers/info-handlers.ts:213 «00d4c5fc2ac552e9»",
-          "src/ui/repl-handlers/info-handlers.ts:230 «e8311a4b2cf91da2»",
-          "src/types.ts:436 «6445e703dbf7eba3»",
-          "reconstruction/contracts/p3-terminal-output.json:650 «40d5b30f5c1872c1»",
-          "docs/specs/cli-terminal-output.md:745 «8f639b4ef78e5729»",
-          "docs/specs/cli-terminal-output.md:760 «5485498e6b19b2d9»",
+          "src/ui/repl-handlers/settings-handlers.ts",
+          "src/ui/repl-handlers/operation-handlers.ts",
+          "src/ui/repl-handlers/info-handlers.ts",
+          "src/types.ts",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "docs/specs/cli-terminal-output.md",
           "reconstruction/contracts/p3-terminal-output.types.ts"
         ]
       },
@@ -1312,15 +1182,9 @@
         "id": "P3-CLI-AC23",
         "requirement": "【発注 3】入力の行（P3-CLI-D-O3-PROMPT・P3-TO-D-PROMPT、spec cli-terminal-output §6.1）: (1) 文字は、端末の出力の output の isTTY が true なら TerminalControl.promptLabel(<時計の形>)、そうでなければ『FlEq> 』のまま（旧築 src/ui/repl.ts:302 と同じ）。切れている間の印（『FlEq [切断中 HH:MM:SS から・繋ぎ直し n 回目]> 』）も promptLabel が返す (2) readline.prompt() を呼ぶ前に必ず setPrompt で (1) の文字を当てる（起動の最初・各 command の後。clock で形を変えた後の prompt は新しい形の文字） (3) TTY のときだけ、REPL は 1 秒ごとの timer（unref。REPL の close で止める）で (1) の文字を作って setPrompt で当てる（入力中の文字があっても当てる。電文のブロックの後に端末が書き直す入力の行は readline.getPrompt() を読む）。そのうえで次を全部満たすときだけ readline.prompt() で書き直す: (a) 前に書いた文字と違う (b) command が走っていない（1 行を受けてから、その返事を出して prompt を呼ぶまで） (c) 入力中の文字が空（readline.line が \"\"。旧築 :130 と同じ） (d) 端末の書き出しが終わっている（TerminalOutput.drained() が true。列が空で、worker へ送った単位の書き込み中〔inFlight〕でもない） (e) REPL が close していない (4) 書き直しは端末の列を echo の単位として通り（直に process.stdout へ書かない、P3-TO-AC02 (4)）、tips の待ちを延ばさない（AC27 (2)） (5) 計算量は P3-CLI-RES-05",
         "evidenceRefs": [
-          "docs/specs/cli-terminal-output.md:676 «2c890867ac553aaa»",
-          "docs/specs/cli-terminal-output.md:677 «bfaf727f08ae9815»",
-          "docs/specs/cli-terminal-output.md:690 «4f7e9bcfcee4a634»",
-          "docs/specs/cli-terminal-output.md:704 «e031c40283a6b5e9»",
-          "reconstruction/contracts/p3-terminal-output.json:135 «4df84d917a71bc1c»",
-          "reconstruction/contracts/p3-terminal-output.json:626 «2a762b56610b9dba»",
-          "src/ui/repl.ts:127 «fbc832de0b3f22a8»",
-          "src/ui/repl.ts:130 «1da5867822213444»",
-          "src/ui/repl.ts:302 «e948c9d15cf37cf3»",
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "src/ui/repl.ts",
           "reconstruction/src/terminal/output.ts"
         ]
       },
@@ -1328,8 +1192,7 @@
         "id": "P3-CLI-AC24",
         "requirement": "【発注 3】分野 connection（P3-TO-D-CONN-NOTIFY の作者裁定 A、P3-CLI-D-O3-CONN）: (1) 通知の設定と設定ファイルの notify の key に connection を足す（型は NotifyCategory、p3-cli-repl.types.ts。実装が FleqSettings の :47 の notify の行、ReplCommand の :65 の notify の category の型、notification-gate.ts の NotificationSettings の notify の欄の型を NotifyCategory にする）。欄が無ければ on。設定ファイルの notify の検査は connection の bool を受ける (2) REPL の notify の一覧は 19 行で、最後の行が connection（表示名『回線の切断』、AC14 (5) の形、別名なし）。notify connection [on|off] と notify all:on・all:off（19 分野）で変わり、保存は AC17 (5) の notify の欄のまま（変えた分野だけ）。『不明なカテゴリ』の有効な名前の一覧、notify の詳細の『カテゴリ: …』、commands の notify の [値]（『<on の数>/19 ON』）も 19 で数える (3) mute の条件（MuteRule）・設定ファイルの mute の欄の検査・通知の門の分野の表・旧築の設定の移行で読む notify の名前は 18 分野のまま。mute connection:<段> は条件の不正（AC12 (4) の mute の使い方の文）で断る (4) 通知の門（AC13）は connection を見ない（Q-CLI-SPLIT と C19 の P3-TO-D-CONN-NOTIFY の「読み替えの表の 1 行」は、P3-CLI-D-O3-CONN が REPL の notify の一覧の 1 行に置き換えた。門の分野の表は 18 のまま）。端末の側は output.ts の今の読み（notify の connection が false でなく、mute でない）のままで効く（Q-CLI-O3-FACTS (7)）。AC27 (4) でコメントと型の言い換えだけを直す",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-terminal-output.json:168 «b82a379b9443ca00»",
-          "reconstruction/contracts/p3-terminal-output.json:626 «2a762b56610b9dba»",
+          "reconstruction/contracts/p3-terminal-output.json",
           "reconstruction/contracts/p3-cli-repl.types.ts",
           "reconstruction/src/cli/notification-gate.ts",
           "reconstruction/src/cli/settings.ts"
@@ -1339,8 +1202,7 @@
         "id": "P3-CLI-AC25",
         "requirement": "【発注 3】作者裁定 Q-CLI-O3-AUTHOR（P3-CLI-D-O3-HELP・P3-CLI-D-O3-SHOW・P3-CLI-D-O3-STATUS）。発注 2 で配送した入口の振る舞いを変える: (1) 一覧は 1 つ: help（引数なし）・?（引数なし）・commands（引数なし）は、どれも AC14 (2) の commands の一覧（[値] つき、分類の見出し、末尾の 2 行）を出す。AC14 (1) の引数なしの短い案内の 6 行は無くす。help <command>・help <command> <sub>・? <command> は AC14 (1) の詳細のまま、commands <分類か語> は AC14 (2) の絞り込みと検索のまま。help の説明は『コマンド一覧と詳細を表示 (例: help notify)』、詳細は『help: コマンド一覧を表示 (commands と同じ)』『help <command>: コマンドの詳細を表示』『help <command> <sub>: サブコマンドの詳細を表示』の 3 行。commands の詳細の 1 行目は『引数なし: 全コマンドをカテゴリ別に一覧表示 (help と同じ)』 (2) 打つと入れ替わる形をやめ、今の状態を見せるだけにする: notify <分野>（on・off なし）は『  <ラベル> (<名前>): ON（変えるには notify <名前> on か off）』か OFF の 1 行で、通知の設定・設定の版・設定ファイルを変えない。notify all（:on・:off なし）は notify（引数なし）と同じ一覧。eewlog fields <項目> も同じ（AC22 (3)）。notify の詳細の『notify <category>: トグル切替』は『notify <category>: 今の状態を表示』に、下位操作『<category>』の『トグル切替 / on / off』は『今の状態の表示 / on / off』に書き換える。ReplCommand の notify の category の enabled は boolean | null（null が表示だけ。実装が p3-cli-repl.types.ts の :65 の行の中身を変える） (3) status: AC14 (3) の行の後（最後の空行の前）にミュートの 1 行: mute でなければ『  ミュート: なし』、mute の間は『  ミュート中: 残り <時間>』（長さが無ければ『  ミュート中: mute off まで』）に、条件があれば『、条件: <条件を AC15 (3) の書き方で>』を足す（notify の一覧の『(ミュート中: …)』と同じ言い方）。status の説明は『接続とミュートの状態を表示』、詳細は『接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。』 (4) 背景の方針: 1 つのコマンドには、名前から思い浮かべる 1 つの役割だけを持たせる（Q-CLI-O2-AUTHOR-3 と同じ考え）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2315 «da6639a98bb0f1d2»",
-          "docs/specs/reconstruction-p0-contracts.md:2316 «4dbb7066b76072a5»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/cli/repl.ts"
         ]
       },
@@ -1348,13 +1210,10 @@
         "id": "P3-CLI-AC26",
         "requirement": "【発注 3】起動の値と保存（P3-CLI-D-O3-SAVE・P3-CLI-D-KEYS、Q-TO-C18-ENTRIES (6)）: (1) --summary-interval の効き: 起動の値（引数＞設定の summaryInterval、値なしは 10、0 は止める、AC02 (12)）は C19 の配送で端末の出力に渡してある（cli.ts の createTerminalOutput の options、Q-TO-IMPL-2 (1)）。発注 3 はそれを変えず、同じ値を REPL の summary の初めの値にする。tips の間隔は設定の waitTipIntervalMin（無ければ 30、旧築 src/types.ts:413）、EEW ログは設定の eewLog（無ければ off）と eewLogFields、時計の形は設定の promptClock（無ければ elapsed、旧築 src/types.ts:412）から始める (2) cli.ts は runRepl に、端末の出力の control と drained と (1) の初めの値を渡す（cli.ts:362 の行の中身、P3-CLI-D-O3-LINES） (3) 保存する欄（AC17 (5) の列挙に足す）: tipinterval は waitTipIntervalMin、clock は promptClock、eewlog の on・off は eewLog、eewlog fields の on・off は eewLogFields の変えた項目の欄だけ。summary は書かない（P3-CLI-D-O3-SUMMARY-SAVE=A）。connection は notify の欄のまま。どれも FleqSettings と P3-CLI-D-KEYS にある key で、欄の数（18）と config の key（15）は変えない。値の検査は設定の欄の検査（checkSettings）と同じ範囲 (4) config keys と show の説明から、summaryInterval・promptClock・waitTipIntervalMin・eewLog・eewLogFields の『（今は保存だけで、まだ効きません）』を外す（AC03 (9)。region・regionScope の文は変えない） (5) REPL の保存の失敗の 1 行（AC17 (5) の 2 つの文）も、REPL の返事と同じ端末の列で出す（createSettingsSaver に返事の口を渡す。閉じる前に分かった失敗だけ。P3-REPL-CLOSED-001）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2296 «4e3a1158e8bd4b40»",
-          "src/ui/repl-handlers/settings-handlers.ts:283 «e260f06f903c0846»",
-          "src/ui/repl-handlers/settings-handlers.ts:398 «d8dd9e85dea874ce»",
-          "src/ui/repl-handlers/settings-handlers.ts:406 «8f99cac447ad6434»",
-          "src/types.ts:412 «406c6e3782fe4ccc»",
-          "src/types.ts:413 «e9d40da438488faf»",
-          "reconstruction/contracts/p3-terminal-output.json:280 «64c44075532682b4»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/ui/repl-handlers/settings-handlers.ts",
+          "src/types.ts",
+          "reconstruction/contracts/p3-terminal-output.json",
           "reconstruction/src/cli/cli.ts",
           "reconstruction/src/cli/settings.ts"
         ]
@@ -1363,9 +1222,8 @@
         "id": "P3-CLI-AC27",
         "requirement": "【発注 3】端末の出力と tips の直し（P3-CLI-D-O3-OUTPUT。C19 の file の output.ts・tips-data.ts）: (1) 区切りの直後に受けた報が前の時間の要約の行より先に出る（C19 の Q-TO-IMPL-2 (8) の残した P3）: inputDone の頭（返信の報を列に積む前）で roll を呼ぶ。inputDone は時刻を 1 回だけ読み、roll・count・lastReportWallMs に同じ値を渡す（count の中の roll は渡された時刻で区切りを見る。区切りの直前の受信が、報の後に次の時間として数えられる実不具合、品質レビュー r0 の F2、Q-CLI-O3-DELIVERY (2)）。summaryNow も同じく、先に roll(clock().wallTimeMs) を通す: 期限の過ぎた区切りがあれば、その要約の 1 行を今の要約とし（2 行目を出さない）、区切りを次へ進める。無ければ今の時間の要約を 1 行出して数を 0 にする（区切りは変えない）。無いと、区切りの直後に summary now を打ったとき、区切りが期限を過ぎたまま残り、次の tick が「21:30〜21:30 の受信 ── 受信なし」を余分に出す（品質レビュー r0 の P2） (2) tips の待ちの起点（lastOutputMs）は数える単位（echo 以外）を積んだときだけ動かす（readline の echo と入力の行の書き直しは動かさない。P3-TO-AC12 (2) の「最後に何かを出してから」の読み。--debug の行も動かさない〔P3-TERMINAL-DEBUG-TIP-001〕） (3) TerminalOutput に drained()（列が空で、worker へ送った単位の書き込みも終わっている。O(1)） を足す。held() は変えない（列に残る単位を数え、worker へ送った最後の単位の書き込み中〔inFlight〕も 0 になるので、空きの判定に使わない） (4) notifyAllowed（P3-TO-D-CONN-NOTIFY）: コメントの『C18 の発注 3 が足す。それまでは閉じた union に無いので on として読む』を『key が無ければ on』の旨に直し、string の index の型への言い換えを外して settings.notify.connection を読む（読みの結果は変わらない） (5) P3-CLI-D-O3-SUMMARY-OFF=A: setSummaryInterval(0) はその場で区切りを止め（今の時間の要約を出さない）、1 以上は今のまま次の区切りから効く (6) tips-data.ts のコマンドの tips の文（行の中身だけ、件数は変えない）: :34 は『Tip: mute だけを入力すると、mute off まで通知も音も止まります。今の状態は status で確認できます。』、:36 は『Tip: notify eew のように on / off を省略すると、そのカテゴリの今の状態を確認できます。』。:48 の clock の順の切り替えの文は P3-CLI-D-O3-CLOCK=B で今の入口と合うので変えない (7) 受信経路の仕事は (1) の比較 1 回だけ増える",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-terminal-output.json:280 «64c44075532682b4»",
-          "reconstruction/contracts/p3-terminal-output.json:168 «b82a379b9443ca00»",
-          "src/engine/monitor/monitor.ts:1294 «ee040fac30348e78»",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "src/engine/monitor/monitor.ts",
           "reconstruction/src/terminal/output.ts",
           "reconstruction/src/terminal/tips-data.ts"
         ]
@@ -1374,7 +1232,6 @@
         "id": "P3-CLI-AC28",
         "requirement": "【発注 3】配送の手順（統合担当）: (1) anchor の付け直し: 起草の commit で、本契約に発注 3 の条文を足すと、本契約の行を «» で引く他の契約の 7 件の行の番号がずれる（中身と anchor は変わらない）: p3-weather-notice.json の :784（p3-cli-repl.json:509 → :655）・:785（:1028 → :1239）・:791（:886 → :1097）、p3-dmdata-connect-002.json の :283・:339・:353・:379（:979 → :1190）。:384 は動かない。この付け直しは配送ではなく、起草を commit するときに同じ commit で当てる（当てないと check-contract が FAIL し、CI が赤になる）（2026-11-03 夜の作者裁定で分岐に ruling の 3 行を足した後の番号）。付け直した 2 つの契約は meta.sha256 を取り直す（self digest。.c18o3-work の写しで、付け直しと取り直しの後に 3 つの checker が rc 0 になることを確かめた）。配送で、cli.ts:362 を引く p3-terminal-output.json の 1 件（P3-CLI-D-O3-LINES）。ほかの共有 file の引かれた行は動かない想定で、check-contract の FAIL がそれ以外に出たら想定外として報告させる (2) spec の §11.3 の 3 行は、作者裁定 Q-CLI-O3-AUTHOR と P3-TO-D-CONN-NOTIFY に合わせて起草の commit 155bba2d で直した（行を足さない。配送で当て直さない）: :2314 の help の『command/subcommand詳細』を『一覧（commands と同じ、[値] と検索つき）、command/subcommand詳細』に、:2321 の status の『WS、socket ID、再接続』を『WS、socket ID、再接続、ミュートの状態（ミュート中か・残り・条件）』に、:2325 の notify の『category toggle/on/off、all:on/off』を『category の状態の表示/on/off、all:on/off、connection（回線の切断、既定 on）』にし、どれも裁定の日付（2026-11-03 作者）を添えた。その行を «» で引く 6 件（本契約の AC12 の :2314・:2321・:2325 と AC13 の :2325、p3-weather-notice.json の :2325 の 2 件）も同じ commit で付け直した（発注 3 の条文はこの 3 行を «» で引かない） (3) C19 の契約の文: P3-CLI-D-O3-SUMMARY-OFF=A なので、p3-terminal-output.json の P3-TO-AC16 の『setSummaryInterval(0〜) は次の区切りから効く』に『ただし 0 はその場で止め、数と区切りを捨てる（区切りに 1 行を出さない。…C18 の P3-CLI-D-O3-SUMMARY-OFF）』を、P3-TO-AC12 (2) に『入力の echo と入力の行の書き直しは「何かを出した」に数えない』（P3-CLI-D-O3-PROMPT。C18 の AC27 (2)）を 155bba2d で足し、P3-TO-AC16 の summaryNow に『区切りを過ぎた直後なら、先に区切りを通して前の時間の要約を 1 行出し、2 行目は出さない。C18 の P3-CLI-AC27 (1)』を a3de9460 で足した（どれも本契約は «» で引かない。配送で当て直さない）。P3-TO-D-CONN-NOTIFY の ruling に、読み替えの表の読み（P3-CLI-D-O3-CONN）を 1 句足した（5491f45e） (4) 配送の後の確かめ（作者の手元、TTY の端末）: 入力の行の時計が 1 秒ごとに進み、文字を打っている間は崩れず、clock now で現在時刻になること。回線を切ると入力の行が切断の印に変わり、戻ると元に戻ること",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-terminal-output.json:280 «64c44075532682b4»",
           "reconstruction/contracts/p3-terminal-output.json"
         ]
       }

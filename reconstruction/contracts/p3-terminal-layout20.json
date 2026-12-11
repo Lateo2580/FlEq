@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "3c5f353cc5c9657b81aec3afcc6a2d1f8a790c06",
-    "sha256": "79064eaad2dbaadb618f933ad22017c1f94346b607c29be5a5c679ec3feb35ef",
+    "sha256": "cf43c6bfc97e8f20acac0b22b241741c11ae50cf278de1ce131fa9ad2e98fce3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-TL20-D-RISK-COLOR",
@@ -206,24 +204,10 @@
         "id": "P3-TL20-AC01",
         "requirement": "1 件の形の種類の行の色（P3-TL20-D-RISK-COLOR=A、作者の裁定 2026-11-11）: (1) 対象は 1 件の形の種類の行（spanLines が作る 1 行目。P3-TL19-AC02 (2)）。「<type>（<nfkc(name)>）」の字だけに、Code の十の位で決めた役目を付ける: 5 は bandTop（白 #ffffff の地に黒の太字）、4 は bandPurple（紫 #b23ab2 の地に白の太字）、3 は ruleWarning（朱のリフト #e56910 の字）に seg の bold を立てる、2 は ruleCaution（黄 #f0e442 の字。bold は立てない）。それ以外の Code は役目なし（今のまま。material.ts の 181 行が Code を 2 桁の 20〜59 に絞るので今の材料からは来ない。専用の試験は作らない）。十の位 5・4 は seg の bold を立てない（bandTop・bandPurple の役目が太字を持つ。立てると paintSegs が strong を重ねて escape の byte が変わり、T01・T02 が落ちる）。十の位は Code の 1 字目で引く（areaLines の /^[45]/ と同じ読み。material.ts の scan が Code を 2 桁の 20〜59 に絞るので、実電文では 1 字目と十の位が割れない） (2) 時間帯（種類の字の直後の空白 2 桁から後）、帯の境で折った続きの行（spanLines の 2 行目から）、市町村等の行（areaLines）、「ほか n」には付けない。1 行目を「種類の字の seg（役目つき）」と「残りの seg（役目なし）」の 2 つにする（Line は seg を並べられ、paintSegs が seg ごとに塗る。1047 行） (3) 字は変えない: 前後に空白を足さない（震度 7 の solid のような色のときだけの詰めをしない）。wrapChars と physical は字ごとに幅を数えるので、折りの位置と字の並びは P3-TERMINAL-LAYOUT-019 のまま（layout17.test.ts の色 0 の期待はそのまま通る。Q-TL20-SAME-TEXT） (4) 種類の字が書き出しの physical で折れるとき（本文の幅が種類の字より狭いとき）は、wrapChars が字ごとに役目を保つので続きの行の種類の字も同じ役目で塗られ、続きの行の頭の空白 2 桁は役目なし。これを足す・消す処理は書かない（Q-TL20-WRAP。P3-TL20-D-WRAP-COLOR=A、統合担当の決め 2026-11-11。P3-TL20-T01 (d)） (5) 色の段が 0（NO_COLOR・パイプ・ファイル）は painter が色の段 0 の chalk の instance（color.ts の 62 行の new chalk.Instance({ level })）で塗り、level 0 の chalk は字をそのまま返すので escape が出ず、字は今と同じ (6) 役目は color.ts の ROLES の既存のものを使い、新しい役目を足さない（Q-TL20-ROLE。十の位 3 の形は EEW の震源の名前〔681 行〕と同じ「rule の役目＋bold」。int6Lower は使わない） (7) 足す仕組みは関数 1 つ（例 riskHead。{ type; name; code } を受けて、字「<type>（<nfkc(name)>）」と役目と bold を持つ Seg を返す。十の位から役目と bold への対応の表は関数の中か直前に置いてよい）。無いと何が壊れるか: 1 件の形（spanLines）と束（timeseries）で色と字の決まりが 2 か所に分かれ、片方だけ直すと P3-TL20-D-SERIES-SAME=A が崩れる（987・988 行のコメントがこの危険を書いている）。置き場は type RiskRow（995 行）の後で、export・型・file は足さない (8) 計算量（AGENTS.md の受信経路）: renderer の中で種類ごとに対応を 1 回引くだけ（32 種類まで）で、受信の main の仕事は変えない。場面: 81_02_01（宗谷地方、2026-06-05 17:00 発表）を 80 桁・色ありで描くと、「大雨浸水危険度（特別警報級）」が白の地に黒の太字、その後ろの「  夜のはじめ頃」は地の色のまま、次の行「  稚内市」も色なし、「土砂災害危険度（警戒レベル4相当）」が紫の地に白の太字で「  夜のはじめ頃〜夜遅く」は色なし",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:1000 «ece378da7a542760»",
-          "reconstruction/src/terminal/format.ts:1011 «c82dd085c1199a98»",
-          "reconstruction/src/terminal/format.ts:681 «3847a70d84173b18»",
-          "reconstruction/src/terminal/format.ts:89 «1bc012e697a81cf0»",
-          "reconstruction/src/terminal/format.ts:293 «bd58451a65e675df»",
-          "reconstruction/src/terminal/format.ts:1061 «755abe53d647e5dd»",
-          "reconstruction/src/terminal/color.ts:14 «19b95b2198d6dda1»",
-          "reconstruction/src/terminal/color.ts:15 «212369a305a9fa1e»",
-          "reconstruction/src/terminal/color.ts:16 «cd36d8ef25ca945f»",
-          "reconstruction/src/terminal/color.ts:62 «6238501706958cb0»",
-          "reconstruction/src/terminal/material.ts:181 «af85c4dbf4822bee»",
-          "docs/specs/cli-terminal-output.md:46 «ee9e9e12d6e69f44»",
-          "docs/specs/cli-terminal-output.md:48 «1659b37f9ada2df9»",
-          "docs/specs/cli-terminal-output.md:49 «c568f6835afbc5d2»",
-          "docs/specs/cli-terminal-output.md:50 «4c7209669f1508c6»",
-          "docs/specs/cli-terminal-output.md:60 «6966554ac2cf3c1e»",
-          "docs/specs/cli-terminal-output.md:664 «ed1a3339a338be08»",
-          "docs/specs/cli-terminal-output.md:948 «a2a677dd744725c3»",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/color.ts",
+          "reconstruction/src/terminal/material.ts",
+          "docs/specs/cli-terminal-output.md",
           "AGENTS.md"
         ]
       },
@@ -231,25 +215,19 @@
         "id": "P3-TL20-AC02",
         "requirement": "束の種類の並びの色と半角（P3-TL20-D-SERIES-SAME=A、作者の裁定 2026-11-11）: (1) 対象は timeseries の種類の並び（798 行の flow の項目）。各項目を AC01 (7) の関数で作る。字は「<type>（<nfkc(name)>）」（1 件の形と同じく nfkc〔208 行。NFKC の正規化と前後の空白の除き〕で全角の英数字・括弧・空白を半角に。type は今のまま）、役目と bold は AC01 (1) と同じ (2) 区切りの全角の空白（flow の 144 行）、折り方（組の境。1 組が本文の幅より長いときだけ組の中を wrapChars で折る）、並び（Code の大きい順、同じ Code は先に現れた順）、帯・末尾の行は変えない。区切りの空白と続きの行の頭には役目を付けない。1 組が組の中で折れるときの色は AC01 (4) と同じ (3) nfkc で字が狭くなる（「４」の 2 桁が「4」の 1 桁）ので、全角の数字の Name を持つ束は 1 行に入る組の数が今より増えうる（折りの位置が変わる）。fixture から作る risks の Name は全部半角（「警戒レベル4相当」など。起草の写しで 81_02_01・81_03_01・81_06_01・81_08_01・81_09_01 の riskRows を描いて確かめた）で、全角は試験が作った risks だけ（layout11.test.ts の 354 行）。気象庁の実物の段階の名前は「警戒レベル２未満」のように全角の数字（Q-TL19-STAGE-NAME の closed、p3-terminal-layout19.json の 171 行） (4) 色の段が 0 の字は (3) の半角のほかは今と同じ (5) 計算量: renderer の中で組ごとに 1 回（32 組まで）。場面: 2 件の束の risks が「大雨浸水危険度・特別警報級・50」「土砂災害危険度・警戒レベル４相当・41」「風危険度・警報級・30」「濃霧危険度・注意報級・20」なら、100 桁の帯の下は「大雨浸水危険度（特別警報級）　土砂災害危険度（警戒レベル4相当）　風危険度（警報級）」と「濃霧危険度（注意報級）」の 2 行で（「警戒レベル4相当」は半角）、色ありでは 4 つの組がそれぞれ白の地・紫の地・朱のリフトの太字・黄の字、全角の空白は色なし",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:798 «97d6ca93ae370622»",
-          "reconstruction/src/terminal/format.ts:144 «0d0f8f0023a36a89»",
-          "reconstruction/src/terminal/format.ts:208 «7c156f3e87d51fa0»",
-          "reconstruction/test/terminal/layout11.test.ts:354 «99566e31538e025a»",
-          "docs/specs/cli-terminal-output.md:940 «c85523c58f3604ba»"
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/test/terminal/layout11.test.ts",
+          "docs/specs/cli-terminal-output.md"
         ]
       },
       {
         "id": "P3-TL20-AC03",
         "requirement": "起動の帯の折り（P3-TL20-D-BANNER-WRAP=A、作者の依頼 2026-11-11）: (1) notice の case \"banner\"（905 行）で、1 行の字「<appName> v<version> — Project DM-D.S.S リアルタイム地震・津波情報モニター」の幅（width で測る。appName と version は実際の字）が ctx.total 以下なら今のまま（空行・役目 banner の 1 行・空行の 3 行） (2) 越えるなら、空行・役目 banner の「<appName> v<version>」・「  Project DM-D.S.S リアルタイム地震・津波情報モニター」（頭の空白 2 桁は役目なし、副題の字に役目 banner。P3-TL20-D-BANNER-SECOND=B、作者の裁定 2026-11-11。「 — 」は出さない）・空行の 4 行 (3) ctx.total は線の右端と同じ min(端末の桁数, 100)（createRenderer の render、1070 行）で、notice の行は今も paintLines の physical がこの幅で折る。幅を渡す仕組みは足さない（notice は既に ctx を受ける。Q-TL20-BANNER-WIDTH） (4) 2 行目が ctx.total に入らない幅（fleq-next v4.1.0 では 52 桁以下）と、1 行目が入らない幅は、今と同じく physical が字の境目で折り、続きの行を 2 桁下げる (5) 色の段が 0 は同じ字の行で escape なし (6) 前後の空行、端末の題名、区分の行、偽の dmdata の行は変えない (7) 1 行が 100 桁を越える appName は、100 桁より広い端末でも 2 行になる（今はその 1 行が 100 桁で字の境目で折れる。ctx.total の頭打ち。残存 (3)）。場面: appName fleq-next・版 4.1.0 の 1 行は 70 桁で、70 桁の端末では今の 1 行、69 桁では「fleq-next v4.1.0」（空色の地に黒の太字）と「  Project DM-D.S.S リアルタイム地震・津波情報モニター」（53 桁。字下げの 2 桁は地の色、副題の字は空色の地に黒の太字）の 2 行。80 桁（startup.test.ts の BANNER）では今の 1 行",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:908 «e3816b3a989d168e»",
-          "reconstruction/src/terminal/format.ts:1084 «69020a7f0c69befc»",
-          "reconstruction/src/terminal/format.ts:293 «bd58451a65e675df»",
-          "reconstruction/src/terminal/color.ts:21 «8a4239a8f6ba2839»",
-          "reconstruction/test/terminal/startup.test.ts:7 «6c90528626ec98ba»",
-          "docs/specs/cli-terminal-output.md:808 «d4c179ff8fba1682»",
-          "docs/specs/cli-terminal-output.md:821 «3078f955106b5fed»",
-          "docs/specs/cli-terminal-output.md:928 «2daf1aee99a17ad6»"
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/color.ts",
+          "reconstruction/test/terminal/startup.test.ts",
+          "docs/specs/cli-terminal-output.md"
         ]
       }
     ],

@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "b8ca889b4e0dfe8e816ae0fc99dc2778a9788c97",
-    "sha256": "6f59aebb22ec3e5024288609f95b6e1c294466d9dee556fc20ba725ac5d58e76",
+    "sha256": "411dcbad8d908017105c603a121888fc9f57d8409208bfac34f14781fda4604c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-RP-D-ORIGIN",
@@ -257,23 +255,18 @@
         "id": "P3-RP-AC01",
         "requirement": "入口と持ち主（D-ENTRY・D-RUNNER）: 新しいfile reconstruction/cli/replay.mjsを作り、export async function runReplay(argv: string[]): Promise<number>（戻り値は終了code）と、realpathSync(process.argv[1]) === import.meta.filenameのときだけprocess.argv.slice(2)でrunReplayを呼び、標準出力を書き終えてからprocess.exit(code)する最小の入口を置く（argv[1]をそのまま比べると、symlinkから起動したとき何も走らずexit 0になる。node 26で実測）。起動はnode reconstruction/cli/replay.mjs [--out <dir>] <fixtureId...>（flagが先、fixtureIdが後）。runnerからはframes.mjsのdataFrame・REPOだけをimportし（aux-measures.mjsはimportしない）、host-launcher.mjsは起こさない。reconstruction/test/eew-e01/**・reconstruction/src/measurement/**・旧築src/**は1行も変えない（変える必要が出たら、理由と変える行を引く契約の件数を報告して止める）。fleqの振り分け（bin）と配布の形は作らず、C18が吸う（計画:464のC18の行に書いた）。なぜのコメントを先頭に2行（検収用replayの公開口でrunnerを共有する理由、計画:82・spec:650）。無いと: spec:2308で互換必須とした検収用replayの公開口が無い",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:82 «f49d34cd2cb8ad4a»",
-          "reconstruction/contracts/p3-order-plan.md:124 «650a2128e6396b55»",
-          "docs/specs/reconstruction-p0-contracts.md:2308 «4a818a6dc262bcbd»",
-          "reconstruction/contracts/p3-dmdata-connect.json:21 «7a4f4463b46add97»",
-          "reconstruction/test/eew-e01/frames.mjs:23 «e2cb43dfef2cc22b»",
-          "reconstruction/contracts/p3-order-plan.md:464 «fe0f3106ae6af703»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-dmdata-connect.json",
+          "reconstruction/test/eew-e01/frames.mjs"
         ]
       },
       {
         "id": "P3-RP-AC02",
         "requirement": "境界の検査（D-INPUT・D-STATE、spec:381の無効入力で副作用0）: hostの起動とdirectoryの作成より前に、(1) flagは--outだけで1回、値があること (2) fixtureIdが1個以上 (3) REPOのreconstruction/tools/corpus/manifest.jsonがJSONでfixtures配列を持つ (4) 各fixtureIdがmanifestにあり、roleがtelegramXml、transport.headTypeが空でない文字列 (5) REPOからのpathのfileのbytesのsha256がmanifestのsha256と一致（fixtureIdとpathの対応はcheck-manifest.mjs:78、sha256の照合は:81が台帳の側で確かめる。pathの形は、manifestがrepoの中の信頼できるデータであることで守り、別に検査しない） (6) --outがあれば、その親directoryがあり、それ自体は無いか空のdirectory、を確かめる（mkdirはrecursiveにしない）。reportDateTimeRawの無い・不正な入力は拒まない（D-CLOCKで原点をDate.now()に代える）。1つでも外れたら何も作らずhostも起こさず、標準エラーにJSON 1行（{\"error\": <reason>, ...}）、標準出力は空、終了code 1。検査はこの境界の1か所だけに置き、内側（host・ingress・parser）の検査を写さない（headTypeの中身・XMLの形・運用区分の判定は製品の仕事）。manifestは1回読んでfixtureIdのMapを作る（入力ごとに全件を走査しない）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:381 «d3c49bbd2a708894»",
-          "docs/specs/reconstruction-p0-contracts.md:650 «5cea4232ff600572»",
-          "docs/specs/reconstruction-p0-contracts.md:2304 «a3d47e26ae41197f»",
-          "reconstruction/tools/corpus/check-manifest.mjs:78 «8612fdaedfc06dad»",
-          "reconstruction/tools/corpus/check-manifest.mjs:81 «4f14cb8f6bf854bc»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/tools/corpus/check-manifest.mjs",
           "reconstruction/tools/corpus/manifest.json"
         ]
       },
@@ -281,68 +274,49 @@
         "id": "P3-RP-AC03",
         "requirement": "製品経路とorigin（D-ORIGIN・D-RUNNER）: host.tsの:42（P2HostConfigの型）を同じ1行のまま、{ wsUrl: string; origin?: \"replay\"; dmdata?: never } | { dmdata: DmdataSubscription; wsUrl?: never; origin?: never }へ改め、:324を同じ1行のまま origin: config.origin ?? \"live\", kind: \"ws\", frame: bytes, parsed }); へ改める（host.tsのほかの行は変えない。行数を変えない）。replay.mjsは127.0.0.1のport 0でwsのWebSocketServerを開き、hostを読み込んだ後（AC05の差し替えの後）にstartP2Host({ wsUrl, origin: \"replay\", stateDirectory: <out>/state, diagnosticDirectory: <out>/diag, displayPort: 0, clock, observe })で同じプロセスに起動する。observeはkindがmarkerでpointがT2の観測のinputIdだけをSetに積む（入力の件数で上限、ほかの観測は捨てる）。接続を受けたら、start frame（{ type: \"start\", socketId: 1, classifications: [], time: <今の壁時計のISO文字列> }。run.mjs:177の形で、classificationsはhost.ts:282〜:284が文字列の配列かだけを見るので空）を1回送り、各入力をdataFrame(headType, bytes)で1件ずつ送る（AC04・AC06の順）。inputIdはhostの通し番号input-<n>（nは1から、start frameは数えない）。使う接続は最初の1本だけで、それが閉じたら（Ctrl-Cでhostが止まったときなど）待ちを打ち切って出力へ進み、繋ぎ直しで送り直さない",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:41 «c13e2af097d7670f»",
-          "reconstruction/src/host/host.ts:323 «1769f2d76c5f0cf3»",
-          "reconstruction/src/host/host.ts:166 «b747b81e2514721e»",
-          "reconstruction/src/host/host.ts:282 «f1732e7c162f8244»",
-          "reconstruction/src/host/host.ts:304 «d3f9f559ebe2eb0a»",
-          "reconstruction/test/eew-e01/run.mjs:177 «63ae549d2228ccd9»",
-          "reconstruction/test/eew-e01/frames.mjs:25 «3d191c64d1fa5fe2»",
-          "reconstruction/src/contracts-revision/version.ts:66 «6a2dfc99329867d9»",
-          "reconstruction/contracts/p1-parser-boundary.types.ts:3 «0df43bf3db657b76»",
-          "docs/specs/reconstruction-p0-contracts.md:642 «0bfabb5bb9dfcac8»",
-          "docs/specs/reconstruction-p0-contracts.md:651 «f1b501492ddebed2»"
+          "reconstruction/src/host/host.ts",
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/frames.mjs",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/contracts/p1-parser-boundary.types.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-RP-AC04",
         "requirement": "時計（D-CLOCK）: clockは() => ({ wallTimeMs: anchorWall + Math.trunc(performance.now() - anchorMono), monotonicMs: performance.now() })の形（1回のperformance.now()を両方に使う）。起動時のanchorWallは、入力の並びで最初にDate.parseが有限なdocumentTimes.reportDateTimeRawを持つものの値で、どの入力にも無ければDate.now()（manifestにはnullが3件、日時でない値が1件ある）。start frameを送った後、各入力を送る直前に、その入力のreportDateTimeRawのDate.parseが有限で今の壁時計より後なら、壁時計がその値になるようanchorWall・anchorMonoを付け直す（前へだけ）。値はmanifestから取り、XMLを読まない。shortcut:のコメントは要らない（入力ごとの付け直しはt05と同じ形）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/t05-corpus-replay.test.ts:59 «631ed11f53f97bde»",
-          "reconstruction/test/eew-e01/t05-corpus-replay.test.ts:65 «19ed4922cdb2a2ef»",
-          "reconstruction/test/eew-e01/host-launcher.mjs:41 «4113ec73f724a47d»",
-          "reconstruction/src/host/host.ts:130 «f45693862d044177»",
-          "reconstruction/src/host/host.ts:395 «4302f01a45d8e2c9»",
-          "docs/specs/reconstruction-p0-contracts.md:650 «5cea4232ff600572»",
-          "docs/specs/reconstruction-p0-contracts.md:1934 «e9bf4c61cea76a2a»",
-          "docs/specs/reconstruction-p0-contracts.md:2059 «8ac7c45a9d2292ae»"
+          "reconstruction/test/eew-e01/t05-corpus-replay.test.ts",
+          "reconstruction/test/eew-e01/host-launcher.mjs",
+          "reconstruction/src/host/host.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-RP-AC05",
         "requirement": "通知を止めることと保存先（D-SILENT・D-STATE）: hostのmoduleを読み込む前に（静的importにせず、差し替えの後のdynamic importで）node:child_processのspawnを、spawn(\"/usr/bin/true\", [], options)を呼ぶ関数へ替える（host-launcher.mjs:14〜:17と同じ）。そこにコメントを1行: win32 には /usr/bin/true が無いので、差し替えの次の行で win32 だけ差し替え先を node の -e \"\" にする（P3-NOTIFY-WINDOWS-001）。保存先は--outがあればそれ（無ければmkdirSyncで作る。recursiveにしない）、無ければmkdtempSync(join(tmpdir(), \"fleq-replay-\"))。その下にstate/とdiag/を使い、終わっても消さない",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/host-launcher.mjs:14 «720f7a3b15c43a9d»",
-          "reconstruction/test/eew-e01/host-launcher.mjs:16 «e02f05c4847f1a67»",
-          "reconstruction/test/eew-e01/host-launcher.mjs:19 «9aaf79e548eb638c»",
-          "reconstruction/test/eew-e01/t05-corpus-replay.test.ts:55 «46cb0cf3ffa223ee»",
-          "docs/specs/reconstruction-p0-contracts.md:650 «5cea4232ff600572»",
-          "reconstruction/src/notification-delivery/adapter.ts:59 «cbdc7e3ea56c2064»",
-          "reconstruction/src/notification-delivery/adapter.ts:205 «5ecf50df3ab82a44»"
+          "reconstruction/test/eew-e01/host-launcher.mjs",
+          "reconstruction/test/eew-e01/t05-corpus-replay.test.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/notification-delivery/adapter.ts"
         ]
       },
       {
         "id": "P3-RP-AC06",
         "requirement": "出力と終了（D-OUTPUT、§5.9とC3bの停止監視には触れない）: 入力をi番目（1から）送るたびにinput-<i>のT2がSetに入るまで待ち（200msごとに見る、60秒で打ち切り）、打ち切ったら残りを送らない。最後に（または打ち切ったら）http://127.0.0.1:<displayPort>/snapshotを1回GETしてJSONとして読み、host.stop()を1回呼び、WebSocketServerを閉じ、標準出力にJSON 1行 { schemaVersion: \"fleq-replay-v1\", notification: \"silent\", measured: true, clockOrigin: <壁時計の原点のms>, outDirectory, inputs: [{ fixtureId, sha256, inputId, processed }], snapshot, shutdown }（snapshotは取れなければnull、shutdownはstop()が返したShutdownSummary。notification・measuredはspec:650の「試験ごとに明示」で、observeを渡すのでownerはC4の測定の印付きで動く。起源の定数は載せず、T01がstateの側で確かめる）を書く。終了codeはshutdown.codeが0でなければその値、0で処理されない入力があれば1、どちらも無ければ0。startP2Hostがrejectしたら標準エラーにJSON 1行と終了code 1（作った保存先は残す）。stop()の段の順序・期限・codeの決め方、停止監視（spec:1190〜:1191）、hostのSIGINT・SIGTERMの扱い（host.ts:539）は変えない",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:513 «a2ad0b3b132c008c»",
-          "reconstruction/src/host/host.ts:539 «a9963aed8491915c»",
-          "reconstruction/src/host/host.ts:589 «7f172fccc2943a05»",
-          "docs/specs/reconstruction-p0-contracts.md:880 «f7b928f646165ca5»",
-          "docs/specs/reconstruction-p0-contracts.md:900 «0ee1ac317cc5543a»",
-          "reconstruction/src/host/host.ts:166 «b747b81e2514721e»",
-          "reconstruction/src/runtime/owner-host.ts:125 «b9175302b7397122»",
-          "docs/specs/reconstruction-p0-contracts.md:2306 «6d4ef4e6da57ae17»"
+          "reconstruction/src/host/host.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/owner-host.ts"
         ]
       },
       {
         "id": "P3-RP-AC07",
         "requirement": "spec・計画と規約（統合担当、起草で当てた）: spec:2308を行数を変えずに置換し「検収用replayの公開口 fleq replay <fixture...>（開発者CLI、checkoutの中で使う）は互換必須（新設、R10。P3-REPLAY-CLI-001）」を入れた（計画§4.4の行は時期を「C17の凍結時」とするが、起草のcommitで当てる。被引用0件）。計画:128のhost.tsの編集順にC17（型の1行とoriginの1行）を足した（被引用0件）。replayは手元のmanifestとfixtureを読むだけでcorpusを足さない。mainの受入は非EEWのpublicApprovedのfixtureで行い、EEWの分はpersonalのcheckoutで同じ入口を回す（Q-RP-TERMS）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2308 «4a818a6dc262bcbd»",
-          "reconstruction/contracts/p3-order-plan.md:128 «bf13ae05c7c8db2a»",
-          "reconstruction/contracts/p3-order-plan.md:174 «1be4788e9612d3bc»",
-          "reconstruction/contracts/p3-order-plan.md:254 «a0e0a431901f8fc3»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/tools/corpus/manifest.json"
         ]
       }
@@ -356,9 +330,8 @@
           "P3-RP-AC04",
           "P3-RP-AC05",
           "P3-RP-AC06",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:83 «199035509f8fedc1»",
-          "reconstruction/src/view-projector/view-projector.ts:44 «cb7d2a867e9fccad»",
-          "reconstruction/src/view-projector/view-projector.ts:639 «4c0932acf1788d13»"
+          "reconstruction/contracts/p2-snapshot-sse.types.ts",
+          "reconstruction/src/view-projector/view-projector.ts"
         ],
         "behavior": "reconstruction/test/replay-cli/replay-cli.test.tsで、node reconstruction/cli/replay.mjs --out <空の一時directory> test__fixtures__32-35_01_02_240613_VXSE52 test__fixtures__32-35_01_03_240613_VXSE53 を子プロセスで実行する（timeout 60秒）。終了code 0、標準出力のJSONのclockOrigin=Date.parse(\"2009-10-01T13:48:00+09:00\")・inputsの2件ともprocessed=trueでinputIdがinput-1・input-2、shutdown.code=0。2本とも本文が訓練（<Status>訓練</Status>）で、itemsは[normal, training, test]の固定順（p2-snapshot-sse.types.ts:83、view-projector.ts:44）なので、snapshot.current.earthquake.items[1]のupdatedAtがDate.parse(\"2009-10-01T13:50:00+09:00\")（VXSE53の報の時刻。updatedAtはReportRefの報の時刻から作る、view-projector.ts:639）。付け直しが前へ進んだことはDate.parse(snapshot.generatedAt) >= Date.parse(\"2009-10-01T13:50:00+09:00\")で見る。<out>/state/の下のfileのどれかに\"origin\":\"replay\"があり、\"origin\":\"live\"がどれにも無い（D-ORIGINの保存）。期待の形（earthquakeのitemsの値）が違ったら、期待を変える前に観測値と理由を報告する"
       },

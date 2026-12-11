@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "8f34d1e0e1a12ed01f3524dc6daf4853e9894b8a",
-    "sha256": "10bb15f467f8313ecc588dd9d77d509d9037c1326f2571dd2dddd8eea0fdf6d7",
+    "sha256": "23719c650d64aabebcbc597e47b079c397973f8f4f060aec734767876432367b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-PH-D-LEGACY",
@@ -254,130 +252,73 @@
         "id": "P3-PH-AC01",
         "requirement": "host の表示の server を測定の起動経路でだけ明示の IPv4 で開ける。製品の守りは弱めない: (1) http-sse.ts:142 の DisplayServerOptions.host を『\"127.0.0.1\" | \"::1\" | Readonly<{ measurementAddress: string }>』に広げる。:156 は、文字列なら今と同じく loopback 以外を RangeError、object なら measurementAddress が node:net の isIPv4 を通り \"0.0.0.0\" でないことを求め、外れれば RangeError（wildcard・名前・IPv6 を拒む。IPv6 を拒むのは runner が URL を『http://<address>:<port>/』で組むため）。:232 の listen は object のとき measurementAddress を渡す。:141 の注は『測定の起動経路が明示で渡す 1 つの IPv4 だけは例外（P3-PI-HARNESS-001）』と読める形に行の中で直す。isIPv4 の import は :4 の行の中で足す (2) host.ts:47 の P2HostConfig に省略可の displayBind?: Readonly<{ measurementAddress: string }> を行の中で足し、:93 の host を config.displayBind ?? \"127.0.0.1\" にする（行の中の置き換え） (3) host-launcher.mjs:46 は config.displayHost があるときだけ displayBind: { measurementAddress: config.displayHost } を渡す（行の中で足す） (4) 変えないもの: displayBind を渡さない呼び手（Q-PH-SOURCE (4) の試験と dmdata-live-check.mjs。t05-corpus-replay.test と dmdata-live-check.mjs は 127.0.0.1 の /snapshot を読む）の振る舞いと、P2-A8-T02（http-sse.test.ts:113 の『0.0.0.0』の文字列は広げた型にも入らないので @ts-expect-error と RangeError はそのまま効く。期待値を変えない） (5) 行の数: http-sse.ts は :165 より前、host.ts は全体、host-launcher.mjs は :75 より前の行の数を変えない（他の契約が引く行。P3-SEISMIC-PLACE-001 の http-sse.ts:165、P3-UF-PUBLIC-001 の :204、host.ts の :52〜:495 の 30 件余り、host-launcher.mjs の :50・:57）。足す理由: 無いと Mac mini の Chrome が Pi の host の表示へつなげない（loopback 専用）。object の形で分けるのは、文字列の bind を広げると P4 の認証の前に設定から外へ開ける口になる（P2-A8-AC14 の理由）ため。選ばなかった形: host-launcher に node:net の中継を置いて製品の src を触らない（測る経路に 1 hop 増え、T4→T6 に中継の遅れが入る）",
         "evidenceRefs": [
-          "reconstruction/src/http-sse/http-sse.ts:4 «9de3adc6d6e87fea»",
-          "reconstruction/src/http-sse/http-sse.ts:141 «8560d338e4607067»",
-          "reconstruction/src/http-sse/http-sse.ts:142 «44e49f75401f6bbc»",
-          "reconstruction/src/http-sse/http-sse.ts:156 «4c335eb5a63bbcbf»",
-          "reconstruction/src/http-sse/http-sse.ts:232 «8fbc11e774558249»",
-          "reconstruction/src/host/host.ts:47 «c2af6b73061c7434»",
-          "reconstruction/src/host/host.ts:93 «dcad702d2191a3e9»",
-          "reconstruction/test/eew-e01/host-launcher.mjs:46 «b1a566dd17f01cea»",
-          "reconstruction/test/snapshot-sse/http-sse.test.ts:113 «aa26eb16336f26e6»",
-          "reconstruction/contracts/p2-snapshot-sse.json:496 «9d4aca68f624519b»"
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/test/eew-e01/host-launcher.mjs",
+          "reconstruction/test/snapshot-sse/http-sse.test.ts",
+          "reconstruction/contracts/p2-snapshot-sse.json"
         ]
       },
       {
         "id": "P3-PH-AC02",
         "requirement": "chrome.mjs に遠隔の Chrome につなぐ形を足し、前面化の順を直す: (1) chromeVersion(cdp = null): cdp（\"<host>:<port>\"）を渡すと spawn せず http://<cdp>/json/version の Browser（\"Chrome/<版>\"）から版を取り、手元と同じ形（\"<版>\"、:61 の置き換えの後と同じ）で返す。渡さなければ今のまま（:58 の spawn） (2) openPage(url, scope, { motion, cdp }): cdp を渡すと手元に spawn せず（:72 を通らない）、/json/version の webSocketDebuggerUrl で browser につなぎ、窓ごとに Target.createBrowserContext で新しい context を作って Target.createTarget（about:blank、その context）で page を開く（手元の『窓ごとに新しい profile』の代わり。無いと前の窓の保存や cache が次の窓に残る）。page の ws は ws://<cdp>/devtools/page/<targetId>。close は Target.closeTarget と Target.disposeBrowserContext だけで、Chrome の process は止めない（Mac mini の道具が持つ）。scope.children には登録しない（孤児の確認の kill の相手が Pi に無い）。activation は \"remote\"（前面化は P3-PH-AC03 の道具が起動時に 1 回行う） (3) 遠隔のとき、窓の始めに SystemInfo.getInfo（browser の CDP）の commandLine が FLAGS（:11）の各要素と --remote-debugging-port を含むことを確かめ、欠ければ openPage を投げて止める（無いと Mac mini の Chrome が throttling を止める flag なしで起動されていても気づかない）。戻り値に remote: { cdp, product, userAgent, modelName, modelVersion } を足す（Browser.getVersion と SystemInfo.getInfo の値。手元のときは null） (4) :113 の Page.bringToFront を :114 の Page.navigate の後へ移す（手元・遠隔の両方。2026-10-27 夜の決め。全試行 hasFocus false の原因の候補で、効いたかは窓の記録の hasFocus で見る。成立は止めない、run.mjs の trialConditionDeviation のまま） (5) 変えないもの: 手元の起動の flag・profile・後始末・osascript（:131、macOS だけ）、probeClock（:147）の往復と採り方、tracing。:9 の CHROME の行（P3-MEASURE-HARNESS-001 が引く）の中身と位置。足す理由: 無いと Pi の runner は Chrome を手元に spawn しようとして ENOENT で止まる（P3-TSUNAMI-HARNESS-001 の穴 2 と同じ根。chrome.mjs:9 は macOS の path）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/chrome.mjs:9 «dfb9c8b3d812a4fb»",
-          "reconstruction/test/eew-e01/chrome.mjs:11 «ca4a0b53655cfa68»",
-          "reconstruction/test/eew-e01/chrome.mjs:59 «4205d2decfdcb2c9»",
-          "reconstruction/test/eew-e01/chrome.mjs:62 «cdaeebdc258ce6df»",
-          "reconstruction/test/eew-e01/chrome.mjs:131 «98624de7732af15b»",
-          "reconstruction/test/eew-e01/chrome.mjs:75 «1d052ebd57343588»",
-          "reconstruction/test/eew-e01/chrome.mjs:194 «b64b0f957b4b01c8»",
-          "reconstruction/test/eew-e01/chrome.mjs:192 «0bb9d9704f557ff3»",
-          "reconstruction/test/eew-e01/chrome.mjs:210 «3e952f98a9fd8000»",
-          "reconstruction/test/eew-e01/chrome.mjs:218 «d1926c2f82c04f83»",
-          "reconstruction/test/eew-e01/chrome.mjs:234 «b99c510c959b6754»"
+          "reconstruction/test/eew-e01/chrome.mjs"
         ]
       },
       {
         "id": "P3-PH-AC03",
         "requirement": "Mac mini の側の道具を 1 つ足す（reconstruction/test/eew-e01/chrome-remote.mjs、新しい file）: node reconstruction/test/eew-e01/chrome-remote.mjs --listen <Mac mini の tailscale の IPv4>:<port> --allow-from <Pi の tailscale の IPv4（100.78.235.111）>。(1) CHROME と FLAGS を chrome.mjs から import して（写さない。FLAGS は export に変える）、--remote-debugging-port=0・新しい --user-data-dir・FLAGS・about:blank で Chrome を起こし、DevToolsActivePort を読む（openPage の手元の起動と同じ読み方。共通にするなら chrome.mjs の中に 1 つの関数として置き、openPage の手元の振る舞いを変えない） (2) 起動の後に 1 回、chrome.mjs の activate（export に変える）で前面にし、結果を標準出力に書く。caffeinate -dims -w <自分の pid> を起こす (3) node:net で --listen の 1 つのアドレスだけに listen し（\"0.0.0.0\"・名前は拒む）、接続の remoteAddress が --allow-from と違えばすぐ destroy、同じなら 127.0.0.1:<DevTools の port> へ両向きに pipe する（CDP は認証を持たず、つないだ相手が Mac mini の Chrome を操れ file:// も読めるため。無いと tailnet の他の端末からも操れる） (4) 起動したら『cdp=<listen> chrome=<版>』を 1 行出す。SIGINT・SIGTERM で listen を閉じ、Chrome を Browser.close（5 秒で SIGKILL）で止め、profile を消す (5) Pi の runner からは --chrome-cdp <listen> で使う。この道具は測る値を作らない（試行・時計・記録は Pi の runner）。足す理由: 前景の Chrome の CDP は loopback に開くので、無いと Pi の runner が Mac mini の Chrome につなげない（--remote-debugging-address には頼らない）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/chrome.mjs:9 «dfb9c8b3d812a4fb»",
-          "reconstruction/test/eew-e01/chrome.mjs:11 «ca4a0b53655cfa68»",
-          "reconstruction/test/eew-e01/chrome.mjs:218 «d1926c2f82c04f83»"
+          "reconstruction/test/eew-e01/chrome.mjs"
         ]
       },
       {
         "id": "P3-PH-AC04",
         "requirement": "runner に別機械の形を足す（予備だけ）: (1) 引数 --chrome-cdp <host:port> と --display-host <IPv4> を足し、2 つは一緒にだけ受ける（片方だけなら parseArgs で拒む）。両方を :1580 の PRELIMINARY_ONLY に足す（--manifest と併用すると今の『allowed only with --preliminary』で止まる。別機械の値を正式の窓の記録にしない構造の守り） (2) startHost は launcher の config（:214）に displayHost を行の中で足し、戻り値（:243）に displayHost（既定 \"127.0.0.1\"）を足す。表示の宛先 :409・:411・:469 と windows.mjs:120・:334 の 127.0.0.1 を、その host の displayHost に替える（行の中の置き換え）。投入側の WS（:125・:166）は 127.0.0.1 のまま（Pi の中） (3) :411 の openPage と :1650・:1661 の chromeVersion に --chrome-cdp を渡す（:1661 の backend 単独は今のまま BACKEND_ONLY_CHROME）。これで Pi の --preliminary --tsunami（Chrome あり）の版の取得が ENOENT で止まらない (4) 予備の窓の記録（run-record）に remote を 1 つ足す: { cdp, displayHost, chrome: openPage の remote の値 }。手元のときは null。草案の manifest は今のまま: nodeVersion・osVersion・device は Pi の値（runner と host の機械）、chrome.version は Mac mini の Chrome の版（manifest の形・draft.mjs・tsunami.mjs は変えない） (5) Pi では今ある --node（Node 22 の path）と --runs-root（Pi の置き場）を渡す。caffeinate の spawn の失敗は今のまま無視する（:1698） (6) 行の数: run.mjs と windows.mjs は行の数を変えない（他の契約が全体にわたって引く。run.mjs は :49〜:1813 の 45 種類、windows.mjs は :17〜:1172 の 50 種類）。中身が変わる :409・:411（P3-MEASURE-HARNESS-001）・:1580（P3-E05P-CLASSIFY-001・P3-MEASURE-HARNESS-001）・:1650（P3-TSUNAMI-HARNESS-001）は統合担当が配送で anchor を付け直す。足す理由: 無いと Pi の runner は表示を 127.0.0.1 で開き、Mac mini の Chrome が届かない。予備だけに限るのは、2 台分の機械の照合（凍結 manifest・preflight・再開）を作らずに、別機械の値が Pass の記録に入らないことを守るため",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/run.mjs:125 «54e15e304f5de7b0»",
-          "reconstruction/test/eew-e01/run.mjs:204 «4c433595b5674dc8»",
-          "reconstruction/test/eew-e01/run.mjs:214 «8ef5f469fd70eea9»",
-          "reconstruction/test/eew-e01/run.mjs:243 «78a24689f03ea09d»",
-          "reconstruction/test/eew-e01/run.mjs:409 «605946131f4281da»",
-          "reconstruction/test/eew-e01/run.mjs:411 «478f6c3ae1b6058e»",
-          "reconstruction/test/eew-e01/run.mjs:469 «0af22150c1a17976»",
-          "reconstruction/test/eew-e01/run.mjs:1580 «764d61677bbfed34»",
-          "reconstruction/test/eew-e01/run.mjs:1650 «910323d4075c9cd3»",
-          "reconstruction/test/eew-e01/run.mjs:1661 «cdc003d21ab55a94»",
-          "reconstruction/test/eew-e01/run.mjs:1698 «cebcda45fb956556»",
-          "reconstruction/test/eew-e01/windows.mjs:120 «d711ee1578bafc74»",
-          "reconstruction/test/eew-e01/windows.mjs:334 «a64da153b01da1b7»"
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/windows.mjs"
         ]
       },
       {
         "id": "P3-PH-AC05",
         "requirement": "構造的欠陥台帳 77 を直す（作者裁定 A 2026-10-11、evidence/clock-refresh-dlv03.md:17 が本契約に送った）。spec:1141 の『開始時・終了時・実行中 30 秒ごとの往復測定』を、保証する所と超過を検出する所に分けて守る。間隔の基準は採用した往復の送信時刻（probeClock の atHrMs＝chosen.nodeSentHrMs、chrome.mjs:139・:154）で、lastProbeHr のような別の時刻で数えない: (1) 保証（往復を足す所）: run.mjs:731 の 29 秒の条件をやめ、毎回の試行の頭（:730 の trace の区切りの切り替えの後）で測る。:711 の lastProbeHr の再設定をやめ、初期化の待ち（:458 の 20 秒まで）の後、:709 の openBlock の前に 1 回測る（:430 の start からの間隔に初期化が入るため。毎回の頭の往復と分けるのは、初期化の終わりと k=0 の頭の間に :709 の openBlock〔Tracing.start の待ち〕が入り、分けないと 1 つの間隔に初期化と tracing の開始の両方が入るため）。:884 の 1,500 ms の後の end（:885）はそのまま。これで隣の往復の間に入るのは、1 回の試行（予定までの待ち・投入・描画の待ち 10 秒〔:818・:624〕・成立の判定の待ち〔:658・:860 の実投入から 11 秒〕）と区切りの切り替えだけになる (2) 保証できない待ち（超過として検出する所）: 区切りの切り替えの trace の読み出し（:702 の stopTracing。IO.read 1 回の期限が 60 秒、chrome.mjs:172）、静穏の待ち（:837〜:846。mark が来るたびに 1 秒延び、上限が無い）、CDP の要求の期限 30 秒（chrome.mjs:15）。これらが長いと試行の頭で測っても 30 秒を超えうる。runner の中で上限を作らず、(3) で検出する (3) 検出: analysis.mjs に probeIntervals(probes) を足す。窓の採用した往復を chosen.nodeSentHrMs の順に並べ、隣どうしの間隔の最大 maxMs、30 秒を超えた間隔の数 over30s、その前後の probeId を返す。E01 と津波の結果の JSON に clockProbeIntervals として載せる（配送の注: 結果の JSON の schemaVersion は据え置いた。今の読み手は知らない欄を読まないので壊れない。結果の形を厳しく照らす読み手を作るときは版を上げる。契約適合レビューの P3）。probeIntervalBlocked(intervals) は over30s > 0 なら理由の文字列（『clock probe interval <maxMs> ms > 30000 ms (DLV-03)』）、それ以外は null を返す (4) 正式の窓は、:1442 の frame 間隔の Blocked と同じ形で、probeIntervalBlocked が文字列を返したら Blocked にする（行の中で livenessBlocked と並べる）。予備は結果に載せるだけ (5) 変えないもの: PROBE_MAX_AGE_MS（analysis.mjs:13。各標本の最近傍の往復までの距離で、別の量）、nearestProbe（:153）、時計区間の幅の上限 5 ms（judge.ts:46）、probeClock の採り方。凍結済みの結果は書き換えない (6) 行の数: analysis.mjs に足す行は :111 より後に置く（p3-owner-ledger-bound.json:47 が本文で analysis.mjs:111 を引く） (7) 既存の試験（analysis.test.ts など）の期待値が変わるなら、変える前に理由を報告する。足す理由: 無いと間隔は試行の長さのぶん伸び（C6 の 24 窓で 3,152 区間のうち 1,563 が 30 秒超、最大 34.184 秒）、判定器は 30 秒を検査しない。別機械では往復の幅が広がるので、時機の守りが同じ機械より効く",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/run.mjs:430 «303f4c72b9d81129»",
-          "reconstruction/test/eew-e01/run.mjs:458 «93cf3c513232d89b»",
-          "reconstruction/test/eew-e01/run.mjs:624 «30ff778d3f98ba32»",
-          "reconstruction/test/eew-e01/run.mjs:658 «35baa217fc307992»",
-          "reconstruction/test/eew-e01/run.mjs:702 «afdb53d7a203cb12»",
-          "reconstruction/test/eew-e01/run.mjs:709 «8e318e753f756272»",
-          "reconstruction/test/eew-e01/run.mjs:711 «5be9e1bce8903f34»",
-          "reconstruction/test/eew-e01/run.mjs:730 «39a85e73029314ab»",
-          "reconstruction/test/eew-e01/run.mjs:731 «0c0eb91ee233e044»",
-          "reconstruction/test/eew-e01/run.mjs:818 «1cdd6e48d81a0e8b»",
-          "reconstruction/test/eew-e01/run.mjs:837 «860bf0dbc246d3cc»",
-          "reconstruction/test/eew-e01/run.mjs:860 «29eaffbecc34550e»",
-          "reconstruction/test/eew-e01/chrome.mjs:15 «4b9ce8385a1b73db»",
-          "reconstruction/test/eew-e01/chrome.mjs:226 «e2b4041eed4b3575»",
-          "reconstruction/test/eew-e01/chrome.mjs:241 «2399f21ad67a29b5»",
-          "reconstruction/test/eew-e01/chrome.mjs:259 «4f3ca99a91d0791a»",
-          "reconstruction/test/eew-e01/run.mjs:885 «3ff7ac011bad1e41»",
-          "reconstruction/test/eew-e01/run.mjs:1442 «b0599d8afdca9e8d»",
-          "reconstruction/test/eew-e01/analysis.mjs:13 «505aa620aac61558»",
-          "reconstruction/test/eew-e01/analysis.mjs:153 «d24ce91b2fd30260»",
-          "reconstruction/src/measurement/eew-e01/judge.ts:46 «2aa5cc3ef48edc8d»",
-          "docs/specs/reconstruction-p0-contracts.md:1141 «6d9d63f029934dfb»",
-          "docs/specs/reconstruction-p0-contracts.md:1142 «f0743c498380a707»",
-          "docs/specs/reconstruction-p0-contracts.md:1143 «74f54e911312b3e8»",
-          "reconstruction/test/eew-e01/evidence/clock-refresh-dlv03.md:17 «380af1819ba87af6»"
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/chrome.mjs",
+          "reconstruction/test/eew-e01/analysis.mjs",
+          "reconstruction/src/measurement/eew-e01/judge.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/test/eew-e01/evidence/clock-refresh-dlv03.md"
         ]
       },
       {
         "id": "P3-PH-AC06",
         "requirement": "aux-measures.mjs:247 の OWNER_UNITS を、実行場所の表 executionPlaces（unit-coverage.ts:15〜18、dist/src/runtime/unit-coverage.js）から組む（例: Object.entries(executionPlaces) を reduce して place → unit の配列にする。Object.groupBy は Node 21 からで、AGENTS.md は Node 20 も許すので使わない）。import は :6 の行の中に足す（host.ts:19 と同じく 1 行に 2 つの import を置く。新しい行を足すと :86・:349・:410〜:435・:550〜:551 の他の契約の行がずれる）。足す理由: 手で書いた表は urgent に U-T・U-N・U-V、deferred に U-L・U-R・U-B・U-M・U-Y が無く、その unit の owner の tmp の write が帰属できない（E15 の writeAttribution が照合の不一致にする）。2026-10-27 夜の決めは deferred の U-M・U-L・U-Y だったが、表から引けば 8 つとも埋まり、unit を足したときにまた欠けない（起草の訂正、Q-PH-SOURCE (7)）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/aux-measures.mjs:6 «dc598f278097558b»",
-          "reconstruction/test/eew-e01/aux-measures.mjs:247 «6879e57b12316b15»",
-          "reconstruction/src/runtime/unit-coverage.ts:16 «d322b87ac6931d20»",
-          "reconstruction/src/runtime/unit-coverage.ts:17 «edddd5a2cb786e2f»"
+          "reconstruction/test/eew-e01/aux-measures.mjs",
+          "reconstruction/src/runtime/unit-coverage.ts"
         ]
       },
       {
         "id": "P3-PH-AC07",
         "requirement": "正式の runner でも --runs-root を受ける（構造的欠陥台帳 103 の穴 1）: run.mjs:1580 の PRELIMINARY_ONLY から runs-root を外す（行の中）。:1578〜:1579 の注に『--runs-root は trace などの outDir だけを変え、正式の記録先（evidence、recordsDir）と再実行の制限は変えない』を行の中で足す。足す理由: 無いと正式の窓の trace の置き場が Mac の固定の path（:53 の RUNS_ROOT）から動かせない。記録先が変わらないので、再実行の制限（前回 Blocked の窓だけ）は迂回できない（:1725 の注と同じ）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/run.mjs:53 «8884c4a234e27784»",
-          "reconstruction/test/eew-e01/run.mjs:1580 «764d61677bbfed34»",
-          "reconstruction/test/eew-e01/run.mjs:1721 «078094b21f64e7b8»",
-          "reconstruction/test/eew-e01/run.mjs:1725 «091aca208209f4e4»"
+          "reconstruction/test/eew-e01/run.mjs"
         ]
       },
       {
         "id": "P3-PH-AC08",
         "requirement": "窓の手順（統合担当。道具の code に入れない。P3-PH-D-LEGACY=B・P3-PH-D-WINDOW・P3-PH-D-ALERTS・P3-PH-D-KIOSK の裁定の値で行う）: (1) 置き場: Pi の新築の checkout は ~/p3-bench/fleq-rec（公開の main から git clone し、測る commit に detached で置く。公開 fixture だけ。旧築の ~/fleq とその dist の同期と別の directory。台帳 63 の ~/p3-bench の前例）、記録は ~/p3-bench/runs（--runs-root）。Pi の上で npm ci --ignore-scripts と AGENTS.md の reconstruction ゲートの tsc 3 本を行う（Linux の cp に -c は無い。dist と node_modules を機械の間で共有しない）。Mac mini の chrome-remote.mjs は Mac mini の測定用の checkout を同じ commit にして使う。両方の HEAD を記録する (2) 窓の前: 終わりの時刻を決めて記録し作者へ伝える（P3-PH-D-WINDOW）。Pi の loopback から旧築の /events の最初の snapshot を取り（例 curl -sN --max-time 3 http://127.0.0.1:7788/events の最初の data 行）、P3-PH-D-ALERTS の項目のどれかが出ていれば始めない (3) 経路: Mac mini で route -n get 192.168.0.20 の interface が en0、tailscale ping 100.78.235.111 が direct（via 192.168.0.20:<port>）。Pi で tailscale ping <Mac mini の tailscale の IP> が direct で、via が Mac mini の en0 の IP。どちらかが Wi-Fi（en1、192.168.0.10）か DERP なら、窓の間 Mac mini の Wi-Fi を切って確かめ直し、それでも外れれば始めない。結果を記録する (4) Mac mini で chrome-remote.mjs を起こし、Pi から curl http://<listen>/json/version が 200、Mac mini 自身から同じ curl が拒まれる（--allow-from の確かめ）ことを記録する (5) 旧築を止める（統合担当か作者が Pi の旧築の運用の手順で行う）。node /home/liebe/fleq/dist/index.js の process が無く 7788 が listen していないことを確かめ、時刻を記録する。kiosk は P3-PH-D-KIOSK=A のとおり動かしたままにする (6) 窓: Pi で node reconstruction/test/eew-e01/run.mjs --preliminary --node \"$(command -v node)\" --runs-root ~/p3-bench/runs --chrome-cdp <listen> --display-host 100.78.235.111 ...。条件は各契約のまま: 第 2 段は Q-UWR-REMEASURE、C6 の確認は P3-C6-AC09（発令系・解除系の通常 backlog と EEW 同時の 3 条件、warm-up を別に 30 件程度×3 回）、第 1 段は --backend-only で --chrome-cdp・--display-host なし（P3-C4-AC09 の第 1 段の条件）。保存・期限回収の母集団の投入の前倒し（--save-lead-ms・--deadline-lead-ms、既定の 600・2,400 ms は Mac の所要）は、Pi で成立する値を予備で求めて渡し、使った値を記録する（P3-C4-AC09）。C6 の確認の --preliminary --tsunami は harness の 1 組を継ぐ草案（P3-TSUNAMI-HARNESS-001 の P3-TH-AC02 (5)、manifestId は p3-c6-prelim-<時刻>）で組まれ、P3-C6-AC09 の『C6 の manifest と同じ（C4 の凍結 manifest を継ぐ）』とは初期状態が違う（負荷は同じ値）。記録は報告に p3-c6-formal-20261009 を書いて結ぶ。測定機の扱い（計画:112）: 第 2 段と C6 の確認は Pi と Mac mini の両方を測定機とし、両方で build・test・他レーンを走らせない。第 1 段は Pi の中で完結するので Mac のレーンは止めない。Pi の /proc/pressure・vcgencmd・MemAvailable の loop と新築側の停止の条件は P3-C4-AC09 のまま。B の窓で取った Pi の資源の値は spec §10.6 の資源の判定の根拠にしない（旧築が止まった条件。spec:2234 の趣旨）。最初の窓の最初の数十試行で時計区間の幅の分布を見て、5 ms（judge.ts:46）を超える幅が出続けるなら止めて作者へ報告する（spec:1143 の『測定改善を先に』）。次の手の候補は Pi の ufw を開けて LAN の IP で直接つなぐこと（tailscale の暗号を外す。作者が ! で行う。本契約では変えない） (7) 窓の後（終わりの時刻に達したとき・止めたとき・異常のときも）: runner と chrome-remote.mjs を止め、旧築を起こし直し、Pi の loopback の /healthz が 200 であることを確かめる。kiosk は P3-PH-D-KIOSK=A のとおり動かしたままで、clients が 1 以上になる（kiosk がつなぎ直した）のを確かめ、60 秒で戻らなければ統合担当が kiosk を開き直す。時刻を記録する。Mac mini の Wi-Fi を切ったなら戻す (8) 順は Q-UWR-REMEASURE の第 1 段 → 第 2 段 → P3-C6-AC09（P3-C6-AC09 の順の決めのまま）。記録は各契約の申し送りの形（『この予備条件では再現せず』と書き、Pass と呼ばない）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:112 «c81c3e4ab8b07d22»",
-          "reconstruction/contracts/p3-order-plan.md:185 «3ffd79bd1eb674c4»",
-          "reconstruction/contracts/p3-order-plan.md:188 «1ba26093ab88cc11»",
-          "src/engine/display/http-server.ts:88 «4d1c2517f4ce3398»",
-          "src/engine/display/protocol.ts:1114 «e20a8a969cfea324»",
-          "src/engine/display/protocol.ts:1115 «a7f1da86358dccf5»",
-          "src/engine/display/protocol.ts:1125 «574fd88d6e51e547»",
-          "src/engine/display/protocol.ts:1137 «8475ca58e485e289»",
-          "reconstruction/contracts/p3-tsunami-e01.json:563 «9a3f220a37e93834»",
-          "reconstruction/contracts/p3-unit-write-right.json:541 «7bc86a013043441a»",
-          "reconstruction/src/measurement/eew-e01/judge.ts:46 «2aa5cc3ef48edc8d»",
-          "docs/specs/reconstruction-p0-contracts.md:1143 «74f54e911312b3e8»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/engine/display/http-server.ts",
+          "src/engine/display/protocol.ts",
+          "reconstruction/contracts/p3-tsunami-e01.json",
+          "reconstruction/contracts/p3-unit-write-right.json",
+          "reconstruction/src/measurement/eew-e01/judge.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       }
     ],

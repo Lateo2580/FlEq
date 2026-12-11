@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "05f7ebab9d46598283806bfb82ccd020e9333917",
-    "sha256": "204571cb7093c852473d235bf04274f2ec2eb3cf40f8a56c989a50c6770f8942",
+    "sha256": "81923dc0e601d356cb272498411d18eee9be614d432c3c16a29dec2dff1ec63c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-SHE-D-START",
@@ -147,50 +145,36 @@
         "id": "P3-SHE-AC01",
         "requirement": "時計を verified にする（P3-SHE-D-START の決めに従う。A なら bulk の it の中だけ）: host() を呼んだ直後、記録を組む前に（host は WebSocket を作る直前の読み〔host.ts:395〕から start を受けた読みまでの開きを gap とし、5 秒〔CLOCK_TOLERANCE_MS、:126〕を越えると確かめにならない〔:142・:143〕。time を小数つきにすると 1 秒の上乗せも掛からない。768 件の記録を組んだ後では 5 秒を越えうる）、投入側から dmdata の start の制御 frame（type \"start\"、整数の socketId、文字列の配列の classifications、time は startP2Host に渡したのと同じ clock() の wallTimeMs を小数つきの ISO 8601 にしたもの）を 1 つ送り、host の観測に controlFrame の frameType \"start\" が出るまで待つ。host は wsUrl の接続では WebSocket を作る直前の読みを startAsked にし（host.ts:395）、start を受けたその場で start.time と比べて確かめる（:304・:357）。確かめが無いと期限の要求の根拠は 30 秒の間 awaiting、その後 unverified（:126・:133）で、seismic-unit.ts の collect は回収しない（:1181・:1182）。start の frame の形は recovery-host.test.ts:122 と同じ。bulk の it の頭の注釈に、start を送る理由（期限を回収するのは verified の要求だけ、P3-CLOCK-CHECK-001）を足す。足すのは :408 の行の中にし、:406 と :409 を動かさない",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:395 «4302f01a45d8e2c9»",
-          "reconstruction/src/host/host.ts:304 «d3f9f559ebe2eb0a»",
-          "reconstruction/src/host/host.ts:357 «62e55e9bd315b2a7»",
-          "reconstruction/src/host/host.ts:126 «acb3c63cc9c303fc»",
-          "reconstruction/src/host/host.ts:133 «c974d51b9612a8f2»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1196 «0b625370dc798d71»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1197 «54aece613204d8ca»",
-          "reconstruction/test/recovery/recovery-host.test.ts:122 «6af60a5a76274aeb»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:406 «44350a1c363962d0»",
-          "reconstruction/src/host/host.ts:142 «c9fb04b510eaf8ff»",
-          "reconstruction/src/host/host.ts:143 «8a542ef2f9c8202d»"
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/test/recovery/recovery-host.test.ts",
+          "reconstruction/test/seismic-unit/seismic-host.test.ts"
         ]
       },
       {
         "id": "P3-SHE-AC02",
         "requirement": "場面の成立を確かめる（P3-SHE-D-GUARD の決めに従う。A なら次のとおり）: 試行ごとに (1) EEW・津波を投入する対の期限の要求（onDeadline が投入を起こした要求）の basis が \"verified\" であること。basis と要求の時計（clock.wallTimeMs）は publisher が要求に載せる欄（composition-root.ts:499）で、Worker の postMessage の差し替え（:48）から onDeadline に渡す。onDeadline が投入を起こすかの判定（:440 の due との比べ）は、要求を投げた後に読む clock() ではなく、この要求の clock.wallTimeMs で行う（tick は投げる前に時計を読む〔composition-root.ts:950・:966〕ので、due の直前に読んだ要求を投げた後の clock() が due を越えると、回収しない要求と対になり (3) が誤った Error を出す） (2) 対の deadlineDone の返信の output.outcomes（RuntimePublishedOutcome の配列、{ unit, outcome }）のうち outcome.kind が \"deadlineApplied\" のものの subjects で transition が \"expired\" のものが 768 件（寄与 512＋長周期 256）であること。返信は emit の差し替え（:54）で deadlineDone に output ごと記録し、数えるのは T2 と対の返信を待った後（測る区間の外）にする。構造を辿って数え、JSON.stringify で直列化しない（verified の回収の返信は約 1.9 MB〔起草の確かめで 1.91〜1.93 MB〕で、publisher の thread で直列化すると EEW の T2→T4 を遅らせうる）。数え終えたら、その試行の deadlineDone の要素の output を null にする（owners.deadlineDone は afterEach で空にされず、約 1.9 MB×10 試行が heap に残ると後の試行の T2→T4 に GC が掛かりうる） (3) (1)(2) のどちらかが外れたら、その試行の行を足す前に、basis と件数を入れた Error を投げる（数字を出さずに止める。record の measurement not established と同じ扱い）。件数は試行の行に expired として載せる",
         "evidenceRefs": [
-          "reconstruction/src/runtime/composition-root.ts:499 «3224ac866c2cf7a7»",
-          "reconstruction/src/runtime/owner-host.ts:139 «0b9748c1a6a5c28c»",
-          "reconstruction/src/runtime/owner-host.ts:140 «a36e13e3cdc3b833»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:172 «15274ed6cc0951df»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1257 «9c2bde3f1231cf57»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:48 «019d2ed3ecba61b8»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:54 «e31d1d7adf3066c9»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:461 «ad9bd36ee57f950d»",
-          "reconstruction/src/runtime/composition-root.ts:950 «71f3e73d73b564c2»",
-          "reconstruction/src/runtime/composition-root.ts:966 «8ae52d9d693e7af3»"
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/test/seismic-unit/seismic-host.test.ts"
         ]
       },
       {
         "id": "P3-SHE-AC03",
         "requirement": "試験の形を保つ: (1) :1〜:405 は行の数を変えない（行の中だけを直す）。p3-seismic-place.json が «» で引く :141・:218・:242・:373 の 4 行を動かさないため (2) 既存の期待を変えない: record の名前（bulkDeadline512And256・bulkDeadline512And256Tsunami）と成立の件数（Math.ceil(bulkRuns / 4)）、console の印（P3-C7-AC12-BULK-RAW・P3-C7-AC12-BULK）、試行の数の既定（FLEQ_C7_AC12_BULK_RUNS 10）、記録の組み方（event 512・長周期 256、100 件ずつ送る） (3) ほかの 3 つの it は変えない",
         "evidenceRefs": [
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:409 «038c0a1bb1f91d34»",
-          "reconstruction/test/seismic-unit/seismic-host.test.ts:478 «919a19ebad854334»",
-          "reconstruction/contracts/p3-seismic-place.json:410 «c9557cf45189337f»"
+          "reconstruction/test/seismic-unit/seismic-host.test.ts",
+          "reconstruction/contracts/p3-seismic-place.json"
         ]
       },
       {
         "id": "P3-SHE-AC04",
         "requirement": "配送（統合担当）: (1) 直した bulk の it を、P3-SP-AC07 の表を取ったのと同じ機械で 1 回走らせ（FLEQ_C7_AC12=1、-t \"bulk deadline\"、既定の 10 試行）、EEW・津波の deadlineMs・投入→T0・T0→T2・T2→T4 の中央・最大と expired の件数を報告する。T0→T2 の最大が約 40 ms を越えたら作者へ報告する（P3-SP-AC07 と同じ引き金、合格条件ではない） (2) 原文の改訂（行を足さない）: p3-seismic-place.json の :140 の「AC07 の一括の期限回収（event 512・長周期 256）の場面は、対になる期限の返信までが約 0.2 ms で、512・256 件の一括の回収に当たっていない（base の試し走らせでも 0.2 ms）。この場面は未確認で、場面の組み方は P3-UNIT-Q-CAPACITY-001 の範囲（やりたいことリストへ送る）」の後に、原因（Q-SHE-CAUSE: start を送らず根拠が awaiting・unverified、AC07 の表の一括の期限回収の値は回収しない経路の値）と本契約の値を〔P3-SEISMIC-HOST-EXPIRY-001 で …〕の形で添え、:141 の remaining の「AC07 の一括の期限回収の場面（未確認）はやりたいことリストへ」に本契約で閉じたことを添える。改訂で中身の変わる行を引く anchor を付け直し、改訂した契約の sha256 を作り直す。本契約の «» は、実装で中身が変わるかずれる seismic-host.test.ts の :48・:54・:440・:452 と、この改訂で中身の変わる p3-seismic-place.json の :140・:141 を付け直し、本契約の sha256 を取り直す (3) やりたいことリストの項を完了へ送り、構造的欠陥台帳の 100 の AC07 の場面に解消と日付を残す",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-seismic-place.json:140 «c5a157e619bd40b3»",
-          "reconstruction/contracts/p3-seismic-place.json:141 «2a61afdfb41d51e5»"
+          "reconstruction/contracts/p3-seismic-place.json"
         ]
       }
     ],

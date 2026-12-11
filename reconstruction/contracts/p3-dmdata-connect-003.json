@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "6e6d32eea6388dc31bac86a9bc1d4e54f1f9bc8fc84ad8d6426d1ddfe0708e72",
+    "sha256": "a912bd0cb91f9979d49e568e5fb364380618e243cf9033dbfd800dbde5311f4b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-DC3-D-FORM",
@@ -310,172 +308,102 @@
         "id": "P3-DC3-AC01",
         "requirement": "上限の読み（P3-DC3-D-SOURCE=A・P3-DC3-D-NULL-LIMIT=A）: (1) cli.ts の contractedClassifications（:187）の戻りを Readonly<{ classifications: string[]; connectionLimit: number | null }> | null にする。classifications は今の valid（:193〜:198 の読み。形の不正な項目で null を返す P3-NC-AC02 (7) も今のまま）。connectionLimit は isValid が true の項目の connectionCounts の和で、isValid が true の項目のどれかの connectionCounts が Number.isSafeInteger で 0 以上でなければ null（connectionCounts が無い・読めないことで一覧全体を失敗にしない。区分を外す仕事は今のまま）。和は :193 の行の末尾に並べる let に持ち、:196 の行の中身で足し、:198 で返す。:194（形の確かめ、P3-DMDATA-NO-CONTRACT-001 が引く）は変えない (2) 起動（:343〜:354）: :345 の contracted は :344 の block の中の const で :354 から読めないので、:343 の行の末尾に let connectionLimit: number | null = null を並べ、:348〜:349 の行の中身（一覧が null でないとき）で contracted.connectionLimit を代入し、:354 で null でなければ host に渡す dmdata に connectionLimit を足す。null なら足さない。設定の区分と有効な区分の共通部分が空なら今どおり :350 の Refusal で host を起こさない（cli.ts:349・:350。有効な区分が 0 件のときを含む。表 L8a）。共通部分があり、isValid が true の項目の connectionCounts の和が 0 なら connectionLimit 0 を渡す（0 を読めないと取り違えない。表 L8b）。端末の 2 行（:347）と区分の外し方（:349〜:350）は今のまま (3) init（runInit、:230〜:233）は classifications だけを読み、出す字を変えない (4) p3-dmdata-connect.types.ts の DmdataSubscription に connectionLimit?: number（省略は上限を読めなかった）を :15 の行の末尾に並べる（行を足さない。:24 を P3-DMDATA-NO-CONTRACT-001 が引く） (5) FLEQ_WS_URL の起動（偽の dmdata、一覧を取らない）は今のまま (6) 上限は起動の 1 回で読み、自動・手動の繋ぎ直しでは読み直さない。動いている間に契約を変えたら、新築を起こし直すまで古い値で数える（表 L14・L15、残存リスク (2)）。402 の後の契約の一覧の読み直し（P3-DMDATA-NO-CONTRACT-002）でも上限は改めない",
         "evidenceRefs": [
-          "reconstruction/src/cli/cli.ts:187 «871d0f713a2e5c77»",
-          "reconstruction/src/cli/cli.ts:193 «ee6d6ec1e7ebfabb»",
-          "reconstruction/src/cli/cli.ts:194 «bd615a491b264560»",
-          "reconstruction/src/cli/cli.ts:196 «576dda38a59a7b33»",
-          "reconstruction/src/cli/cli.ts:198 «8124a7c335ee7720»",
-          "reconstruction/src/cli/cli.ts:230 «04d9d0309f75ff1a»",
-          "reconstruction/src/cli/cli.ts:343 «b5fcb3f8d38ad615»",
-          "reconstruction/src/cli/cli.ts:345 «2dba8f7ece576b0b»",
-          "reconstruction/src/cli/cli.ts:347 «9877503086801763»",
-          "reconstruction/src/cli/cli.ts:349 «a066127ecdd45796»",
-          "reconstruction/src/cli/cli.ts:350 «6752b971ca92f261»",
-          "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
-          "reconstruction/contracts/p3-dmdata-connect.types.ts:9 «29a5f95877529bb9»",
-          "reconstruction/contracts/p3-dmdata-connect.types.ts:15 «44bc5266735956ca»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:80 «3f75d54a3a7d0e75»",
-          "src/types.ts:513 «2004f8f6c9fd91d2»",
-          "reconstruction/src/host/host.ts:649 «0233faeeb2eae147»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:23 «0a36359da520974a»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:30 «d64ac799c58e2ddc»"
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/contracts/p3-dmdata-connect.types.ts",
+          "reconstruction/contracts/p3-dmdata-no-contract.json",
+          "src/types.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/contracts/p3-dmdata-connect-003-tables.md"
         ]
       },
       {
         "id": "P3-DC3-AC02",
         "requirement": "数え方（P3-DC3-D-WAITING-AGE=C〔統合担当の確定 2026-12-07〕・P3-DC3-D-NULL-LIMIT=A）: host の startDmdataSocket の容量の確かめ（:384）を次に改める。上限＝dmdata.connectionLimit、無ければ SOCKET_LIMIT（:30 の 4 のまま、コメント :29 を『上限を読めないとき』に改める）。数え＝open の一覧（:368 の open）の項目の全部から released（:379）を除いた本数。waiting は数えない（dmdata は waiting を上限に数えない。2026-12-07 の 2 つの窓、Q-DC3-LIVE-RESULTS）。waiting の一覧は今どおり :368〜:369 で取り、一覧の失敗の扱い（:371〜:372）と、自分の前の id を探す所（:376 の listed は open と waiting の両方）は変えない（自分の socket は waiting でも DELETE する、P3-C2-OWNERSHIP）。waiting の一覧の取得をやめるかは別に決める（P3-DC3-D-WAITING-AGE の reason）。数え＋1 ＞ 上限なら今と同じ refused(\"failed\", \"dmdataConnectionCapacityExceeded\")。DELETE の 404 は今どおり成功（dmdata-rest.ts:113、P3-C2 の RES-02）: waiting への 404 は一覧に残るが dmdata は数えず、既に閉じた接続への 404 は一覧から消えている（V4）。どちらも成功と同じ扱い。閉じた接続への 404 に当たるのは、停止の DELETE（:499）と、試行の一覧に自分の id が出た後、DELETE（:377）の前にその接続が閉じたとき（動きは今のまま）。Date ヘッダと項目の start は読まない。timer・REST の呼び出し・await を足さず、受信経路（onFrame）にも何も足さない。比べは試行ごとに open の項目を数える 1 回（一覧は 100 件まで、P3-DC3-AC04）",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:29 «495ababf15c1c1e0»",
-          "reconstruction/src/host/host.ts:30 «fd578920227e43b3»",
-          "reconstruction/src/host/host.ts:373 «01418ca7dedeb4bd»",
-          "reconstruction/src/host/host.ts:376 «f66d5c8cf9ae9d79»",
-          "reconstruction/src/host/host.ts:384 «02d6d029ef06d772»",
-          "reconstruction/src/host/dmdata-rest.ts:97 «f37b806b4115b00d»",
-          "reconstruction/contracts/p3-dmdata-connect.json:255 «5c0b0589575992bd»",
-          "reconstruction/contracts/p3-dmdata-connect.json:564 «cabfad263490c8c4»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:16 «35220ceadd5b7a4a»",
-          "reconstruction/src/host/dmdata-rest.ts:113 «7f57ca797f03e93b»",
-          "reconstruction/src/host/host.ts:368 «d8770b1e9f36d4c7»"
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/host/dmdata-rest.ts",
+          "reconstruction/contracts/p3-dmdata-connect.json:253 «5c0b0589575992bd»",
+          "reconstruction/contracts/p3-dmdata-connect.json",
+          "reconstruction/contracts/p3-dmdata-connect-003-tables.md"
         ]
       },
       {
         "id": "P3-DC3-AC03",
         "requirement": "旧築と枠を分け合うとき（P3-DC3-D-LEGACY=A、作者の裁定 2026-12-07 08:00）: 旧築の分を前もって取り置かず、旧築の socket は一覧に出ている間だけ appName を問わず数える（今の P3-C2-OWNERSHIP の数え方のまま。新しい欄・設定を足さない）。旧築の繋ぎ直しの数秒の間に新築が最後の 1 本を取ると、旧築の POST が 409 で断られ繋がらないことがある（V5（2026-12-07）では上限を越えた POST は 409 で断られ、既にある接続は 15 秒切られなかった（1 回の観測））（表 L10、残存リスク (1)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2113 «ea15bfae89f8c0f6»",
-          "src/types.ts:406 «fe4c72a9b6c4bf9d»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:26 «3f1561a804bbace5»",
-          "reconstruction/test/host/evidence/dmdata-live-20261005.json:22 «5ff966109b22d8f8»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/types.ts",
+          "reconstruction/contracts/p3-dmdata-connect-003-tables.md",
+          "reconstruction/test/host/evidence/dmdata-live-20261005.json"
         ]
       },
       {
         "id": "P3-DC3-AC04",
         "requirement": "一覧（P3-DC3-D-PAGE=A）: (1) dmdata-rest.ts の listSockets の要求を /socket?status=<status>&limit=100 にする（:92）。nextToken があれば今どおり失敗（:97） (2) DmdataSocket（:13）と項目の射影（:101〜:104）は変えない（start は足さない。P3-DC3-D-WAITING-AGE=C で経過を読まない）。ticket・ipAddress は今どおり写さない (3) 時計の確かめの一覧（:448 の probeClock、status=open）も同じ listSockets を通るので limit=100 が付くが、date だけを読むので振る舞いは変わらない。recovery の一覧（exchange を直に使う）は変えない",
         "evidenceRefs": [
-          "reconstruction/src/host/dmdata-rest.ts:13 «fc60e6b89f182614»",
-          "reconstruction/src/host/dmdata-rest.ts:92 «f290b61adc373744»",
-          "reconstruction/src/host/dmdata-rest.ts:97 «f37b806b4115b00d»",
-          "reconstruction/src/host/dmdata-rest.ts:101 «d3501404ba688d24»",
-          "reconstruction/src/host/dmdata-rest.ts:104 «e486345d6a5ee4ac»",
-          "reconstruction/src/host/dmdata-rest.ts:102 «2aba878bfcee9c14»",
-          "reconstruction/src/host/host.ts:448 «ed521754c45a6143»"
+          "reconstruction/src/host/dmdata-rest.ts",
+          "reconstruction/src/host/host.ts"
         ]
       },
       {
         "id": "P3-DC3-AC05",
         "requirement": "socket start の 409（P3-DC3-D-409=A）: (1) dmdata-rest.ts の SocketStartResult（:19〜:20）に Readonly<{ kind: \"capacity\" }> を足し、startSocket の非 2xx の行（:126）で答えの status が 409 なら { kind: \"capacity\" } を返す（同じ行の中で。401・402・403 と他の非 2xx は今どおり refusal） (2) host の :388 で started.kind が capacity なら refused(\"failed\", \"dmdataConnectionCapacityExceeded\")（今の :384 の容量の断りと同じ。WARN dmdataConnectionCapacityExceeded 1 行、retryLater の failure は capacity、retryAfterMs は null〔answers を渡さない〕）。ownSocketId は覚えない（:386 は ok のときだけ） (3) 初回の試行の 409 は今の容量の断りと同じく reject せずに繋ぎ直しへ（:585〜:587）",
         "evidenceRefs": [
-          "reconstruction/src/host/dmdata-rest.ts:19 «19c9acb6b53ea909»",
-          "reconstruction/src/host/dmdata-rest.ts:20 «8e107c6a789d08b8»",
-          "reconstruction/src/host/dmdata-rest.ts:81 «d62c6e6692600344»",
-          "reconstruction/src/host/host.ts:363 «17dd220688acc103»",
-          "reconstruction/src/host/host.ts:366 «3ca67678bb8158a8»",
-          "reconstruction/src/host/host.ts:385 «e139b65525bc1d0e»",
-          "reconstruction/src/host/host.ts:388 «4a4b829071b1f4c1»"
+          "reconstruction/src/host/dmdata-rest.ts",
+          "reconstruction/src/host/host.ts"
         ]
       },
       {
         "id": "P3-DC3-AC06",
         "requirement": "WS の 4409（P3-DC3-D-4409=A）: (1) onFrame の error frame の所（:306〜:310）で、frame の code（top-level の code が数なら それ、error が object でその code が数なら それ）が 4409 なら、WARN dmdataErrorFrame（:307）は書かず、印がその WS でないときだけ WARN dmdataConnectionCapacityExceeded を 1 行入れてその WS を印に覚える。印がその WS なら WARN を書かない（ws は terminate の後も、同じ受信の中の残りの frame を close の前に message として渡し、:410 の socket === ws はまだ真なので、2 つ目の 4409 が onFrame に届く。表 §1.1 の probe で 20 回中 20 回）（印は host の let の行〔:217 の let overloaded の行の末尾。他の契約が引かない行〕に WebSocket | null の印を 1 つ並べる）。controlFrame の emit（:308）と terminate（:309）は今のまま。code の読みは module の末尾（:685 の後）に足す関数 1 つ（unknown を受け、as を使わない） (2) open の後の close の event の code が 4409 で、停止中でなく、socket === ws で、印がその WS でないなら、同じ WARN を 1 行入れて印に覚える。読むのは :411 の行の末尾に並べる close の listener 1 つ（:412 の listener より先に登録されるので先に走る。:412 は変えない）。open の前の close は ws が code を 1006 にするので 4409 にならず、:413 は変えない（V6） (3) open の後の close（:418）は、印がその WS なら lastFailure を capacity、ほかは今のまま network。読んだら印を null に戻す (4) 4409 以外の error frame と close code の扱い、open の前の close（:413）、接続先の覚え（:412 の failedHost、P3-DE-AC01 (1) は error frame の terminate の close も覚える）は変えない",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:306 «27b2ddf3d272d0be»",
-          "reconstruction/src/host/host.ts:307 «4f6c1fa7c3db1429»",
-          "reconstruction/src/host/host.ts:308 «0fdca810b8b754dc»",
-          "reconstruction/src/host/host.ts:411 «4bcebe405c556a55»",
-          "reconstruction/src/host/host.ts:412 «66d8054b28b05571»",
-          "reconstruction/src/host/host.ts:413 «6b3cd7da512a7baa»",
-          "reconstruction/src/host/host.ts:418 «8d7b258aeef861d4»",
-          "reconstruction/src/host/host.ts:685 «ab0e75107a0a187a»",
-          "src/dmdata/ws-client.ts:555 «8e7518476444e504»",
-          "src/dmdata/ws-client.ts:560 «3485eb11b9ebd9c9»",
-          "reconstruction/src/host/host.ts:410 «72ecb7db1ffa98f4»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:19 «0ca52e6eda595ec4»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:20 «d7a45506418ff934»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:33 «6b7c4a107696194b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:153 «0e44d374c93559c5»"
+          "reconstruction/src/host/host.ts",
+          "src/dmdata/ws-client.ts",
+          "reconstruction/contracts/p3-dmdata-connect-003-tables.md",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts"
         ]
       },
       {
         "id": "P3-DC3-AC07",
         "requirement": "状態と timer（起草で表 §1 の L1〜L13 をたどった結果）: (1) 本契約が足す状態は DmdataSubscription.connectionLimit（起動の 1 回の値）と 4409 の印（WS 1 つ分）だけ。timer・REST の呼び出し・await を足さない (2) P3-DC2-AC05 の不変条件（timer は高々 1 本、timer・試行・自分の WS は同時に 2 つ以上無い、stop() の後は timer を張らず数と理由を変えない）は、4409 の close も今の close と同じ経路（dispatchLost → scheduleReconnect、:253 の決まり）を通るので保たれる。stop() は socket を null にしてから terminate する（:522〜:524）ので、停止の後の close は :414 で抜け、:418 の印の読みに届かない。:411 の listener は停止中に WARN を書かない (3) 同じプロセスの接続が 2 本になる列は無い（表 §1 の 4 列目）。結果不明の POST が残した waiting は ticket を誰も持たないので open にならない（L1） (4) 手元の数えが外れる列（L2・L3・L9・L10・L15）では、上限を越えた POST か WS が dmdata に届きうる（コードから成立。L1 は数え違いが無い〔dmdata も waiting を数えない〕。L2 は open の一覧を読んだ後に open に移った socket を見落とす〔waiting は数えないので二度は数えない〕、L3 は DELETE の成功が枠への反映を示さない、L9 は 2 つのプロセスが同じ数秒に POST すると両方が ticket を得て、上限を越えるのは後から WS を開く時になる）。V5（2026-12-07）ではその POST は 409 で断られ、既にある 4 本は 15 秒切られなかった（1 回の観測。旧築のコメント src/dmdata/rest-client.ts:661 は他の端末の切断と書き、食い違う）。4409 は 409 で ticket が出ず未観測（V6）。L10 は P3-DC3-D-LEGACY=A（作者の裁定）では誰も止めない。V5・V7 で既にある 4 本（自分の fleq-probe）は切られなかった（窓の中に他の端末の socket は無かった）ので、AC・試験・allowedPaths は変えない（Q-DC3-LIVE-RESULTS） (5) 上限は起動の 1 回で読むので、契約を足した後は新築を起こし直すまで少ない側で数える（L14）",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:253 «b5c88d613d98209e»",
-          "reconstruction/src/host/host.ts:239 «741773806b2db564»",
-          "src/dmdata/rest-client.ts:661 «02de71260604c3b1»",
-          "reconstruction/contracts/p3-dmdata-connect-002.json:327 «75fd7d02c3e93ddb»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:8 «ba2e3034bdfc92b4»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:31 «7a646cf92dd1b979»",
-          "reconstruction/src/host/host.ts:368 «d8770b1e9f36d4c7»"
+          "reconstruction/src/host/host.ts",
+          "src/dmdata/rest-client.ts",
+          "reconstruction/contracts/p3-dmdata-connect-002.json",
+          "reconstruction/contracts/p3-dmdata-connect-003-tables.md"
         ]
       },
       {
         "id": "P3-DC3-AC08",
         "requirement": "行の決まり: (1) host.ts は行を足すのを module の末尾（:685 の後）だけにし、ほかは行の中身だけを書き換える。中身を変える行は :29・:30（コメントと既定の 4）、:217（印の let）、:307（4409 の WARN）、:384（上限と数え）、:388（capacity）、:411（close の listener）、:418（印の読み）の見込み。:413 は変えない (2) dmdata-rest.ts と cli.ts と p3-dmdata-connect.types.ts は行の数を変えない（cli.ts は :187・:193・:196・:198・:230〜:233・:343〜:354 の中身、types.ts は :15 の中身）。cli.ts の :194（P3-DMDATA-NO-CONTRACT-001 が引く形の確かめ）は変えない。:343 の行の末尾に connectionLimit の let を並べる（:343 を引く他の契約の «» は 0） (3) 実装の後に割れる他の契約の «»（2026-12-07 に reconstruction/contracts/ と docs/specs/ を数えた）: host.ts の :384（P3-DMDATA-CONNECT-002）、:388（P3-DMDATA-NO-CONTRACT-001）、:418（002 2 件・P3-DMDATA-ENDPOINT-001・NO-CONTRACT）、cli.ts の :187・:354（NO-CONTRACT）。cli.ts の :194 は変えないので割れない。cli.ts の :346（一覧を待つ間の終了の要求で host を起こさない行、P3-DIAG-EXIT-FLUSH-001 の p3-diag-exit-flush.json:186 が引く）も編集してよい :343〜:354 の中にあるが変えないので割れない。dmdata-rest.ts で中身を変える行（:19・:20・:92・:126）と types.ts:15 を引く他の契約の «» は 0。配送で統合担当が付け直す。ほかの FAIL は想定外として報告する (4) 試験は各 file の末尾に it を足す。既存の試験の期待を変えてよいのは AC10 の所だけ (5) 配送で AC09 の原文を改めると、その行を引く他の契約の «» 7 本（表 §3 の末尾、例 p3-dmdata-connect-002.json:385 → p3-dmdata-connect.json:332）も割れる。配送で統合担当が付け直す",
         "evidenceRefs": [
-          "reconstruction/src/host/host.ts:384 «02d6d029ef06d772»",
-          "reconstruction/src/host/host.ts:388 «4a4b829071b1f4c1»",
-          "reconstruction/src/host/host.ts:418 «8d7b258aeef861d4»",
-          "reconstruction/src/cli/cli.ts:187 «871d0f713a2e5c77»",
-          "reconstruction/src/cli/cli.ts:354 «2bfc8ade7f68847a»",
-          "reconstruction/contracts/p3-dmdata-endpoint.json:19 «6540ebd2638291ad»",
-          "reconstruction/src/cli/cli.ts:194 «bd615a491b264560»",
-          "reconstruction/src/cli/cli.ts:343 «b5fcb3f8d38ad615»",
-          "reconstruction/contracts/p3-dmdata-connect-002.json:385 «17499d702a13820d»",
-          "reconstruction/src/cli/cli.ts:346 «44706cc6af2d9f60»",
-          "reconstruction/contracts/p3-diag-exit-flush.json:186 «1a77579bf80aab46»"
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/contracts/p3-dmdata-endpoint.json",
+          "reconstruction/contracts/p3-dmdata-connect-002.json",
+          "reconstruction/contracts/p3-diag-exit-flush.json"
         ]
       },
       {
         "id": "P3-DC3-AC09",
         "requirement": "改める他の条文（配送の commit で統合担当が当てる。実装担当は他の契約・spec の本文を編集しない）: 表 §3 の 20 行（spec の :166・:2111・:2113、P3-DMDATA-CONNECT-001 の P3-C2-START-UNCERTAIN の A・objective・RES-02 の (i)・RES-03（:251 の target と :255 の scope）・AC01 の dmdata-rest.ts の説明・AC02 の (3)・AC05 の error frame・3 つの試験の字（:443 の旧 T02・:484・:493）・残存リスク、P3-DMDATA-CONNECT-002 の AC01 の Retry-After・AC03 の理由・試験の『4 本の上限』、P3-DMDATA-NO-CONTRACT-001 の P3-NC-D-LIST-FAIL・P3-NC-AC01 の refusal・P3-NC-AC02 の戻り・Q-NC-PARTIAL の上限）と、それらの行を引く他の契約の «» 7 本（表 §3 の末尾）。改めない 3 行（p3-dmdata-connect.json の :12・:71・:406）は表 §3 に理由を書いた。spec の :2113 は P3-DC3-D-LEGACY=A（作者の裁定。旧築の分を取り置かず、一覧に出ている間だけ数える）の形で書く。RES-03 は limit を『P3-DMDATA-CONNECT-003 の上限』にし、status は上限の読み方（P3-DC3-D-SOURCE・P3-DC3-D-NULL-LIMIT）の確定で決める（数えの形は 2026-12-07 に P3-DC3-D-WAITING-AGE=C で確定）、waiting は作って間もないものも期限切れのものも上限に数えられないと決まった（Q-DC3-LIVE-RESULTS））。409 の Retry-After を読まない例外（P3-DC2-AC01）は、V5（2026-12-07）の 409 に Retry-After が無かったので見直さない。Q-NC-PARTIAL は 2026-12-07 の窓で 402（Q-DC3-LIVE-RESULTS）で、表 §3 の :470 の行で結果を写す",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:166 «ff9a096352441508»",
-          "docs/specs/reconstruction-p0-contracts.md:2111 «3e1054b7e559720a»",
-          "docs/specs/reconstruction-p0-contracts.md:2113 «ea15bfae89f8c0f6»",
-          "docs/specs/reconstruction-p0-contracts.md:2119 «7f4c7b621f03f534»",
-          "reconstruction/contracts/p3-dmdata-connect.json:75 «eaa23bb71fc6b69c»",
-          "reconstruction/contracts/p3-dmdata-connect.json:125 «312440dc8466c6af»",
-          "reconstruction/contracts/p3-dmdata-connect.json:246 «e26ef020cae35328»",
-          "reconstruction/contracts/p3-dmdata-connect.json:255 «5c0b0589575992bd»",
-          "reconstruction/contracts/p3-dmdata-connect.json:320 «43acf195d27f88f8»",
-          "reconstruction/contracts/p3-dmdata-connect.json:332 «89880524ab2b9749»",
-          "reconstruction/contracts/p3-dmdata-connect.json:368 «833c08385b420406»",
-          "reconstruction/contracts/p3-dmdata-connect.json:484 «4941597b83b3a529»",
-          "reconstruction/contracts/p3-dmdata-connect.json:493 «2bd7c500de129a41»",
-          "reconstruction/contracts/p3-dmdata-connect.json:564 «cabfad263490c8c4»",
-          "reconstruction/contracts/p3-dmdata-connect-002.json:255 «f290bcc279c1d355»",
-          "reconstruction/contracts/p3-dmdata-connect-002.json:295 «525cd21b4e2b7949»",
-          "reconstruction/contracts/p3-dmdata-connect-002.json:424 «6124cc20663caf67»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:80 «3f75d54a3a7d0e75»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:260 «9c60b5f69b515ac3»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:271 «01e81e6e11fc9d10»",
-          "reconstruction/contracts/p3-dmdata-no-contract.json:147 «a59334455b992a67»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:75 «073136ec2836a028»",
-          "reconstruction/contracts/p3-dmdata-connect-003-tables.md:104 «dc946a93dac045a4»",
-          "reconstruction/contracts/p3-dmdata-connect.json:251 «023b9e4fa5c5620c»",
-          "reconstruction/contracts/p3-dmdata-connect.json:443 «af2367867a01c8d1»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-dmdata-connect.json",
+          "reconstruction/contracts/p3-dmdata-connect.json:253 «5c0b0589575992bd»",
+          "reconstruction/contracts/p3-dmdata-connect-002.json",
+          "reconstruction/contracts/p3-dmdata-no-contract.json",
+          "reconstruction/contracts/p3-dmdata-connect-003-tables.md",
+          "reconstruction/contracts/p3-dmdata-connect.json:249 «023b9e4fa5c5620c»"
         ]
       },
       {
         "id": "P3-DC3-AC10",
         "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: (1) 足す仕組みは connectionLimit の欄（無いと契約で決まる上限を host が知らない）、SocketStartResult の capacity（無いと 409 が一般の失敗になる）、4409 の印と code を読む関数（無いと 4409 が network になる）の 3 つだけ。上限の class・設定の欄・旧築の取り置きの欄（P3-DC3-D-LEGACY=A）・一覧の頁送りは作らない (2) 試験は T01〜T04 の 4 つ（受入条件 2・契約境界 2）。1 つの振る舞いに 1 つ (3) 既存の試験の期待を変えてよいのは次だけ（P3-DC3-D-WAITING-AGE=C で waiting を数えなくなるためと、一覧の path）: dmdata-rest.test.ts の一覧の試験の要求の path（:65 を /v2/socket?status=waiting&limit=100 に。:60 の projection は変えない）。host.test.ts の (a) P3-C2-T02 の failures の『four waiting sockets fill the capacity』（:555〜:556）を、ほかの app の open 4 本で埋める点に替える（名前も open に。期待の reason は今のまま） (b) lastFailure の試験の capacity の点（:1591）の waiting 4 本を、ほかの app の open 4 本に替える（期待の capacity は今のまま） (c) 結果不明の後の試験の容量の断りの点（:672）の open 3 本＋leftover の waiting に、ほかの app の open を 1 本足して 4 本にする（今は 3＋1＋1 > 4 で断るが、C では 3＋1 ≤ 4 で start を呼び、:675 の WARN の待ちと :676 の期待が外れる） (d) P3-C2-T02 の own の試験の others（:516）に、ほかの app の open を 1 本足して 3 本にする（今は others 2 本＋waiting 1 本＋自分の 21＋1 が 5 で、21 を外さない実装を落とす。C では waiting を数えないので、足さないと 2＋1＋1＝4 ≤ 4 で 21 を外さない実装も通る。:537 のコメントの「3 others」はそのまま合う） (e) コメント :515・:661 の waiting を数える旨（counted）を、数えない旨に合わせる（コメントだけ）。ほかの既存の試験は変えずに通る見込み（:663 の 1 回目の試行は open 2＋1 ≤ 4 で start のまま、:411 の socketOf は変えない）。変える必要が出たら、変える前に試験名・旧の期待・理由を報告して止める (4) 新しい file を作らない。export は今の末尾の export { … } に並べる",
         "evidenceRefs": [
-          "reconstruction/test/host/dmdata-rest.test.ts:65 «8c6b277595a76cbb»",
-          "reconstruction/test/host/host.test.ts:555 «08db04d75cac4308»",
-          "reconstruction/test/cli/cli.test.ts:428 «4d96788a858a1c48»",
-          "reconstruction/test/host/host.test.ts:516 «470c2126f731be81»",
-          "reconstruction/test/host/host.test.ts:672 «e236713e4df604e3»",
-          "reconstruction/test/host/host.test.ts:1591 «2048667b5e8891a0»"
+          "reconstruction/test/host/dmdata-rest.test.ts",
+          "reconstruction/test/host/host.test.ts",
+          "reconstruction/test/cli/cli.test.ts"
         ]
       }
     ],

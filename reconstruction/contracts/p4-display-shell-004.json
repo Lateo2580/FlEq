@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "910780e530dcacd5b5cc842e0f5b9d0513b6fad7",
-    "sha256": "75dda3392bb1ecfa2436ea7986086319fd017a84e8ba79b73f340b9173397268",
+    "sha256": "96a7ad32b5dfd080ea5b42881d6c7bcdd3fe3c9d9c83558a8a53216ddab945d9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-DS4-D-NO-WEEKDAY",
@@ -394,11 +392,7 @@
         "id": "P4-DS4-AC01",
         "requirement": "時計の字（time.ts・frame.ts・型、表 §1.2）: (1) clockText(epochMs: number, timeOnly: boolean) は Readonly<{ date: string; time: string; sec: string }> を返す。date は「YYYY/MM/DD」（timeOnly が真なら空の字）、time は「HH:MM」、sec は「SS」（0 埋め・24 時間制）。曜日は出さない（作者の裁定 2026-12-05 17:25「時計の秒についてですが、曜日を外してください。」）。秒の前のコロンは字に持たない（作者の裁定 2026-12-05 19:00「確かめ1はB、2と3は推奨で進めてください。」の確かめ 1 の B） (2) 日本時間は今と同じ計算（epoch ms に 32,400,000 を足して getUTC* で読む。Intl と端末の時差に依らない。P2-A9-AC10 の整形を保つ）。読めない値は { date: 「」, time: 「時刻不明」, sec: 「」 }（001 AC14 の「時刻不明」）。読めないのは、epochMs そのものか、それに 32,400,000 を足した値のどちらかが Date で表せないとき（NaN・Infinity・±8,640,000,000,000,000 ms の外。今の jst は足した後だけを確かめるので、-8,640,000,000,000,001 は足した後に Date で表せて字になる。clockText では足す前も確かめる）。日本時間の年が 0000〜9999 の外のときも読めない（年の箱は 4 つで、pad(年, 4) は 10000 年で 5 字になる。読めるのは JST 0000-01-01 00:00:00.000〔epoch -62,167,251,600,000〕から JST 9999-12-31 23:59:59.999〔epoch 253,402,268,399,999〕まで。どちらの外も Date では表せる） (3) ShellFrame の clock は { rect, date, time, sec }（p4-display-shell.types.ts:81 の行の中）。screenFrame の clock は clockText(nowMs, 時刻だけの形か) の 3 つと clockRect の矩形。時刻だけの形かは、左の列の緊急地震速報のカードが 3 枚で、かつ表示スケールが 100% のときで、今の S0 では置いた緊急地震速報のカードが 6 件か（frame.ts:126 の条件のまま。P4-DS4-D-SIX-CONDITION） (4) formatJst・formatJstTime（P4-ST-AC05）と time.ts の export の名前は変えない。time.ts の WEEKDAYS は使わない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:367 «7c8fd5d436b5682d»",
-          "docs/specs/reconstruction-display-design.md:370 «b351875ddd3fc4bf»",
-          "docs/specs/reconstruction-display-design.md:373 «f851ab6e0b36458a»",
-          "docs/specs/reconstruction-display-design.md:190 «c3205231294c7546»",
-          "docs/specs/reconstruction-display-design.md:890 «db0fd7495564f914»",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-004-tables.md"
         ]
       },
@@ -406,14 +400,7 @@
         "id": "P4-DS4-AC02",
         "requirement": "時計の DOM と CSS（形 B と数字の箱、表 §1.2・§2 の D-SEC-SPAN・D-DIGIT-SHIFT・D-DIGIT-DOM・D-DATE-EMPTY）: (1) index.html の #clock-time は秒の span `<span id=\"clock-sec\" class=\"fx-clock-sec\">` を 1 つ持つ（:53 の行の中）。数字の箱は main.ts が作る: 字の数字 1 字ごとに `<span class=\"fx-d\">`（中は数字 1 字の text node）を 1 つ置き、数字でない字（「/」「:」と「時刻不明」）は箱の外の text node にする。年月日と時刻の字があるとき、#clock-date の子は箱 4 つ・「/」・箱 2 つ・「/」・箱 2 つ（「YYYY/MM/DD」）、#clock-time の子は箱 2 つ・「:」・箱 2 つ・#clock-sec の順（「HH:MM」と秒）、#clock-sec の子は箱 2 つ（「SS」）。年月日が空のとき（時刻だけの形と「時刻不明」）、#clock-date は子を持たない（index.html:41 の :empty が効く。D-DATE-EMPTY）。「時刻不明」は箱に入れない（統合担当の決め、spec:881）: #clock-time の子は「時刻不明」の text node 1 つだけにし、#clock-sec を外す〔起読: 空の #clock-sec が残ると左の間 8px の分だけ字が中心から 4px 左へ寄り、spec:881 の「今の形のまま中央に出す」にならない〕。箱を作り直すのは形が変わる時だけで、毎秒は字の違う箱の text node の字だけを書く（D-DIGIT-DOM）。main.ts は #clock-date・#clock-time・#clock-sec の textContent に書かない（書くと中の箱と秒の span が消える） (2) CSS `.fx-clock-sec` は字 28px（tokens の clockText.sec → --clock-text-sec）、左の間 8px（tokens の space.s2 → --space-s2）。太さ 700・色 ink-clock・行の高さは #clock-time から受け、字の下端は inline の baseline で時分とそろう（spec:826・:859）。CSS `.fx-d` は display inline-block・幅 1ch・text-align center（DS-CSS-25、spec:926・:880）。1ch は字の大きさに従うので token を足さない（static.test.ts の「数字＋px」の禁止に当たらない） (3) 1920×1080 の 0〜5 件で、#clock-date は 30px、#clock-time は 56px、#clock-sec は 28px・左の margin 8px、#clock の上の内側 6px（年月日・時分の決まりは今のまま） (4) 画面に出る字は年月日・時分・秒の数字と「/」「:」と「時刻不明」だけ（001 AC14）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:826 «71ef8e045ffd9576»",
-          "docs/specs/reconstruction-display-design.md:859 «5af6bfc9a10663c7»",
-          "docs/specs/reconstruction-display-design.md:369 «3fdaccc244fafa73»",
-          "docs/specs/reconstruction-display-design.md:151 «dd81d38fc947f4c7»",
-          "docs/specs/reconstruction-display-design.md:392 «55e88ecce269bbfd»",
-          "docs/specs/reconstruction-display-design.md:880 «11bd6c0ca3eaecc0»",
-          "docs/specs/reconstruction-display-design.md:881 «abf43e52bb9841c5»",
-          "docs/specs/reconstruction-display-design.md:926 «5ca8fff4c2471bb0»",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-004-tables.md"
         ]
       },
@@ -421,8 +408,8 @@
         "id": "P4-DS4-AC03",
         "requirement": "毎秒の書き換え（main.ts、表 §3、D-TICK-PATH）: (1) timer は 1 本。tick は最初に、発火した自分の登録を破棄の表から外し（今の armClock の drop() と同じ）、その後で 1000 − r + 20 ms 後へ張り直す。r は Date.now() を 1000 で割った余りを 0〜999 にそろえた値で、((now % 1000) + 1000) % 1000（JS の % は負の数で負の余りを返すので、1970 年より前の時刻では待ちが 1000ms を越えて秒の境目を 1 つ飛ばす。例: now −1,500 で 1,520ms になり −980 の発火を飛ばす。そろえると 520ms）。Date.now() は有限の値として扱い、試験で置く __now も有限の値に限る（秒の境目の 20ms 後。毎回 Date.now() から測るので遅れは溜まらない。例: 06:58:29.780 に張り直す待ちは 240ms）。張った timer は破棄の表に登録し、pagehide の teardown で外れる（001 AC11 (1)）。発火済みの登録が破棄の表に残らない (2) tick は 1 つの Date.now() から clockText(その値, 最後に描いた frame の clock の矩形の幅が LAYOUT.clock.sixW と等しいか) の date・time・sec を作る（P4-DS4-D-TIME-ONLY-READ。時刻だけの形にするかを決めるのは frame.ts の clockRect の 1 か所だけで、main.ts は選ばれた幅を読む。件数の 6 を main.ts に持たない。frame の clock の date が空かでは決めない: 0 件で時刻が読めない間も date は空なので、時刻が戻った最初の tick が時刻だけの形と読んで年月日を書かず、次の rAF まで年月日が欠ける）。frame が無い間（起動の最初の render の前）は書かない。書く前に、date を今の #clock-date の字（textContent。箱と「/」を連ねた字）と、time を今の時分の字（#clock-time の子のうち #clock-sec を除いた子の字を連ねた字。字のある形では時分の箱 4 つとコロン、「時刻不明」の形では「時刻不明」。P4-DS4-D-TIME-COMPARE）と比べる。比べる字は DOM から読み、前の tick の字を覚える状態は足さない (3) どちらも同じなら、時分と秒の箱のうち字の違う箱の text node だけを書く（件数に依らず最大 6 つ）。screenFrame・shellSync・reduceShell・clipMiddle・drawCards・drawStatus・render を呼ばず、requestAnimationFrame を呼ばない (4) date か time が違えば（分の境目、日付の変わり目、間引きや端末の休止で秒・分・日を飛ばした後の tick を含む）、年月日・時分・秒の箱に date・time・sec を一緒に書き（字の違う箱だけで最大 14 つ。形が変わる時は AC02 (1) のとおり作り直す）、そのうえで requestFrame() を呼んで今までどおり全体を描き直す（例: 12/05 07:10:12 に止まり 12/06 07:10:40 に戻った tick は、時分が同じでも年月日が違うので年月日を書いて描き直す。23:59:59 → 00:00:00 の tick は、次の rAF を待たずにその tick で年月日を翌日の字にする）。snapshot・押下・ページの切替の描き直しは今のまま (5) tick は前の tick の字・回数・時刻を使わず毎回 Date.now() から字を作る。間引きで callback が遅れても、表示はその callback を実行した時の秒になる。visibilitychange など可視性の扱いと、前の tick を覚える状態は足さない（D-THROTTLE） (6) R52: tick は layout を読む API を呼ばない（001 AC11 (3)・P4-DS-RES-03 の 0 回のまま）。再接続とページの切替の後の listener・timer・EventSource の数は最初と同じ（001 AC11 (2)、timer は 1 本） (7) 001 AC08 (2)「main.ts は screenFrame が返した値だけを描く」の例外: 毎秒の tick の時計の字は、main.ts が time.ts から import した clockText の値を描く（screenFrame と同じ関数なので字の決まりは 1 か所）。ほかに main.ts が描く値は今までどおり screenFrame の値だけ。frame.ts の export は screenFrame と shellSync のまま（P4-ST-AC05 (3)）。001 の JSON :575 には字を当てない（p4-shell-types.json:332 が引く）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:71 «a4785e44d38a663e»",
-          "docs/specs/reconstruction-display-design.md:373 «f851ab6e0b36458a»",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-004-tables.md"
         ]
       },
@@ -430,11 +417,7 @@
         "id": "P4-DS4-AC04",
         "requirement": "時刻だけの時計（tokens.ts・clockRect・DOM、表 §1.3。条件は左の列の緊急地震速報のカードが 3 枚で表示スケール 100%、今の S0 では置いた 6 件のとき。P4-DS4-D-SIX-CONDITION）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (824, 960, 272, 80)。値は tokens.ts の LAYOUT.clock（sixX 824・sixW 272）から読む（layout.ts は変えない） (2) 6 件の frame の clock は date が空、time が「HH:MM」、sec が「SS」（時刻が読めないときは AC01 (2) の { date: 「」, time: 「時刻不明」, sec: 「」 }。毎秒の tick が時刻だけの形と読むのは clock の矩形の幅が sixW のときで、date が空かでは読まない。AC03 (2)） (3) DOM: 1920×1080 の 6 件で、#clock の style は left 824px・top 960px・width 272px・height 80px。#clock-date は子を持たず表示しない（003 の P4-DS3-D-DATE-HIDE と本契約の D-DATE-EMPTY。箱が 1 つでも残ると :empty が効かない）。#clock-time の子は箱 2 つ・「:」の text node・箱 2 つ・#clock-sec の順（時分の箱の字は「HH:MM」の数字）、#clock-sec の子は箱 2 つ（字は「SS」）。#clock-time の矩形の中心の x は 960 との差 1px 未満。時刻によらず、時分の先頭の箱の左端は同じ位置（「23:59 59」と「11:11 11」で差 0.5px 未満）で、#clock-time の幅は 268px（272 − 枠 2×2）以下 (4) 左右の内側 14px は CSS に置かない（003 AC02 (4) のまま。D-SIX-PAD） (5) 表示スケール 100%（倍率 1.0）の数（ほかの段は範囲の外）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:815 «eacd5c23c3f9ffa2»",
-          "docs/specs/reconstruction-display-design.md:881 «abf43e52bb9841c5»",
-          "docs/specs/reconstruction-display-design.md:368 «83f8f98b29d9c0e8»",
-          "docs/specs/reconstruction-display-design.md:214 «45523828c5bf80e1»",
-          "docs/specs/reconstruction-display-design.md:854 «004f8a3edb13b6b7»",
+          "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-004-tables.md"
         ]
       },

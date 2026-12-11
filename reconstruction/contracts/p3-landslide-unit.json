@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "0d271ae071a22e14a0a192b9f17320e9b44e3cbb",
-    "sha256": "df31229b601501ca7f548924ba5c89b09a867850eab60f8d072880495c1054fc",
+    "sha256": "dec0542e93e8f821798d1ff653227d2a52c3075655bad8000d9db370072c8655",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C10-ACTIVE-EXPIRY",
@@ -670,118 +668,87 @@
         "id": "P3-C10-AC01",
         "requirement": "単位入力とcoverage: RuntimeUnitIdの実行時の一覧にU-L、unit表にUnitModule<「U-L」>の行、coverage表のVPWW56をready＋U-L、executionPlacesにU-L（P3-C10-PLACE、I-U-L.runtimeRows）。VPWW56の入力はU-Lだけへ届き、一入力の変更は一回の参照交換で原子的に適用する。questionResolutions[Q-ENUM]の順で最初の一RejectionReasonだけを返し、rejectedはstate全体を不変にする。取消のBody/Warningの欠落・空は合法",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:479 «3ed5ef9a291c28b5»",
-          "docs/specs/reconstruction-p0-contracts.md:515 «b2d19a49aa46190a»",
-          "docs/specs/reconstruction-p0-contracts.md:599 «f0c2a2fedd6f32c0»",
-          "reconstruction/src/runtime/unit-coverage.ts:8 «58f9765d419bbc5a»",
-          "reconstruction/src/runtime/unit-coverage.ts:15 «0326746541bb8e67»",
-          "reconstruction/src/runtime/unit-coverage.ts:94 «88cdba85989457fd»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:151 «6bd033e915fa9e90»",
-          "reconstruction/contracts/p2-weather-current-unit.json:109 «02cd5774d58ba577»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/contracts/p2-weather-current-unit.json"
         ]
       },
       {
         "id": "P3-C10-AC02",
         "requirement": "官署のcurrent（I-U-L.currentSemantics、P3-C10-SUBJECTS・P3-C10-AREAS・P3-C10-ACTIVE-STATUS）: subjectはEditorialOfficeの官署で、事実はBody/Warning（市町村等）からKind/Codeのgroupと区域のcodeで作る。Status「解除」の区域はKind/Codeが解除された種別のままでもinactive、表に無い2桁のcodeはlevel nullのactive。新しい報は官署の事実を全部置き換え、ほかの官署の記録を変えない。activeの区域の無い報はactiveの記録をended、記録の無い官署にはendedの記録（watermark）。semanticとrevisionOnlyの区別、normal/training/testの区分交差0",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:396 «7c72311f890e6563»",
-          "docs/specs/reconstruction-p0-contracts.md:515 «b2d19a49aa46190a»",
-          "docs/specs/reconstruction-p0-contracts.md:599 «f0c2a2fedd6f32c0»",
-          "docs/specs/reconstruction-p0-contracts.md:534 «92491768609ba6ce»",
-          "reconstruction/contracts/p2-snapshot-sse.json:67 «a3f1c965a1d09c56»",
-          "reconstruction/src/view-projector/view-projector.ts:102 «850f0318c98a7301»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:35 «3a1f6e3168d4afc3»",
-          "test/fixtures/15_16_01_241031_VPWW56.xml:308 «2567a3af87a62e16»",
-          "src/dmdata/weather-warning-level.ts:107 «ee52073a9225e6a0»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "test/fixtures/15_16_01_241031_VPWW56.xml",
+          "src/dmdata/weather-warning-level.ts"
         ]
       },
       {
         "id": "P3-C10-AC03",
         "requirement": "版・取消・期限（Q-ENUM.revisionOrder・P3-C10-CANCEL-SCOPE・P3-C10-RETENTION・P3-C10-ACTIVE-EXPIRY）: ReportDateTime→Serial→InfoTypeの優先の順、同じ版の重複はduplicate・食い違いはstale＋landslideRevisionConflict、取消はその官署だけをcancelledにし前の事実を戻さない、記録の無い官署への取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactiveに戻す。inactiveの記録はsourceのReportDateTime+6時間で除き、activeの記録はsourceのReportDateTime+48時間で expired の記憶に移す（通知しない、P3-EF-AC05。P3-C10-ACTIVE-EXPIRY=C）。記録の無い官署に受理の時点で+6時間を過ぎて届いたactive相当の報はactiveにならず、viewに載らず鳴らない。期限は元報の時刻から数え、再起動・再受信で延ばさない（時計の根拠の当て方は P3-EF-AC02）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:573 «3c6e6724ffa08dbe»",
-          "docs/specs/reconstruction-p0-contracts.md:565 «639ef64454c2da04»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:2213 «9b0efc412a902593»",
-          "src/engine/messages/revision-family-registry.ts:794 «efbd87b81d0f6bdb»",
-          "src/engine/messages/revision-family-registry.ts:817 «4bbeeddf92d66a41»",
-          "src/engine/messages/vpww56-state.ts:20 «7c785986cff0c8cd»",
-          "src/engine/messages/telegram-revision-gate.ts:1612 «9668517b4329cbcb»",
-          "src/engine/display/standby-persistence-admission.ts:1306 «91a07ed16d5904f3»",
-          "src/engine/presentation/processors/process-weather.ts:331 «ba5a938025537a68»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/messages/revision-family-registry.ts",
+          "src/engine/messages/vpww56-state.ts",
+          "src/engine/messages/telegram-revision-gate.ts",
+          "src/engine/display/standby-persistence-admission.ts",
+          "src/engine/presentation/processors/process-weather.ts"
         ]
       },
       {
         "id": "P3-C10-AC04",
         "requirement": "容量と受信1回の費用: P3-C10-CAPACITY=A（128 subjectと退去の順・landslideCapacityEvicted、一報のItem 256・Kind/Codeの種類8、pending 128件・「実byte＋予約」131,072・「実byte＋予約＋終端記録」229,376、1世代2,097,152 byte）とI-U-L.capacityMeasurementの同時最大状態（293,040 byte、上界1,327,328 byte（K7の発注2bでControl/DateTimeと未確認の印を足して1,400,044、余り697,108、Q-VM-IMPL-2B））を通す（spec:470）。capacityExceededを返さない。最大正常と+1の境界入力（Q-LIMIT）で確かめる。intentUpdateでattempts・nextAttemptAtの桁が増えてもpendingの和が上限を超えず、受理とdecodeが同じ式で数える（台帳73）。容量は記録単位のencode byteの加算で数え、受信1回でstate全体を直列化せず、全件×全件の走査をしない（AGENTS.md「受信経路の計算量」、台帳47）（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）（今の器は U-L 2,857,943 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:470 «815e6c46a5340ce4»",
-          "docs/specs/reconstruction-p0-contracts.md:479 «3ed5ef9a291c28b5»",
-          "docs/specs/reconstruction-p0-contracts.md:573 «3c6e6724ffa08dbe»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:344 «cab21d450b7db8ea»",
-          "src/engine/messages/vpww56-state.ts:17 «10d452f00207656f»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/engine/messages/vpww56-state.ts"
         ]
       },
       {
         "id": "P3-C10-AC05",
         "requirement": "保存と復元: PersistedLandslideUnitと唯一のcodec（schemaVersion p3-landslide-unit-v6、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-L.persisted・I-U-L.decodeの検査（受理と同じ上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC10に旧データ移行は無い（P3-C10-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報）は復元した記録との差で決め、官署を名前・受信時刻から推測しない（O07）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:479 «3ed5ef9a291c28b5»",
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:997 «25cbec8574e24767»",
-          "docs/specs/reconstruction-p0-contracts.md:534 «92491768609ba6ce»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C10-AC06",
         "requirement": "view・outcome・snapshot: LandslideUnitView、subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-L行、addedScopesのU-Lの空（P3-C10-N2）、snapshotのdomain landslide（P3-C10-SNAPSHOT=A、highestSeverityはWEATHER_SEVERITY、区域はmunicipality）を同じ採用結果から作る。active以外の記録を載せず、unavailable・未保存・再起動の空を「警報なし」に読み替えない。U-Lだけが変わった入力でもsnapshotが出し直される（view-projectorの比較・domainの列・byteの合計にU-Lが入る）。実装後に、I-U-L.capacityMeasurementの同時最大状態（64官署・1,772区域）でdomain landslideのUTF-8 byteとfull/summaryの判定を測って報告し、summaryに落ちたら配送の前に作者へ報告する",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/view-projector.ts:36 «c47aa0d1f5b59833»",
-          "reconstruction/src/view-projector/view-projector.ts:58 «e28c24c638ff52fe»",
-          "reconstruction/src/view-projector/view-projector.ts:90 «ee0a6e3cbb07eb66»",
-          "reconstruction/contracts/p2-snapshot-sse.json:67 «a3f1c965a1d09c56»",
-          "reconstruction/src/runtime/composition-root.ts:222 «9ed0037a4a82959a»",
-          "docs/specs/reconstruction-p0-contracts.md:479 «3ed5ef9a291c28b5»"
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "reconstruction/src/runtime/composition-root.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C10-AC07",
         "requirement": "Q-NOTICE土砂分: generationTable・level（P3-C10-NOTICE-LEVELS=B）・overlap・transition・payload・timing・replacement（P3-C10-REPLACEMENT=A）・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ（P3-C10-TRAINING=A）。revisionOnly・duplicate・stale・noChange・期限・記憶だけの取消では作らない。訂正は事実が同じでも作る。記録の無い官署への解除の報（inactiveAdoption）は作る",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:944 «1cc5cadfeb9a2665»",
-          "docs/specs/reconstruction-p0-contracts.md:973 «fafb3542a1028174»",
-          "docs/specs/reconstruction-p0-contracts.md:974 «5e4b6abaa9ac7542»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "docs/specs/reconstruction-p0-contracts.md:997 «25cbec8574e24767»",
-          "docs/specs/sound-design-system.md:44 «a365a81cf291faec»",
-          "docs/specs/sound-design-system.md:60 «d9d3f284b8c6d37e»",
-          "src/dmdata/weather-warning-level.ts:231 «61aa653cd24038bc»",
-          "src/engine/presentation/level-helpers.ts:343 «4dc99f16df865f9f»",
-          "src/engine/notification/notifier.ts:573 «36c29d500c61717e»",
-          "src/engine/notification/notifier.ts:585 «ef8da4d6aae75b04»",
-          "src/engine/messages/message-router.ts:540 «4ef2c8db816fb9a3»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/sound-design-system.md",
+          "src/dmdata/weather-warning-level.ts",
+          "src/engine/presentation/level-helpers.ts",
+          "src/engine/notification/notifier.ts",
+          "src/engine/messages/message-router.ts"
         ]
       },
       {
         "id": "P3-C10-AC08",
         "requirement": "優先群（P3-C10-NOTICE-GROUP=A）: U-Lのintent（レベル5を含む）はotherで、試行中の津波緊急・EEWを中断せず、同時にpendingのEEW・津波緊急より後に選ばれる。A7のgroup()は変えない（P3-NOTICE-LEDGER-001の後は、群をownerがintentを作るときにpriorityGroupへ付け〔notice-mark.tsのpriorityGroupOf〕、A7のgroup()はそれを読むだけ、P3-NL-AC11の(2)(3)）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:951 «29e2b6869a8216ca»",
-          "reconstruction/src/units/notice-mark.ts:100 «085550b0cc032fbb»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/units/notice-mark.ts"
         ]
       },
       {
         "id": "P3-C10-AC09",
         "requirement": "corpus: expectedDecisionsの10 step（expected:O01:81〜85、O03:26、O07:46・49・50・53）を履歴oracleで通す。O01:80〜85は発表→同一revision訂正（事実が同じでも通知）→取消→重複→遅着、O07:45〜53は保存→復元→直後の訂正→取消→保存→復元→旧報で、restart・saveの制御stepを同じ系列で確かめる。O03:25・26は実配信の解除の報（Body/Warningの解除の区域はKind/Code 29のままStatus=解除）を記録の無い官署へ受ける。訂正・取消はsynthetic（発注前点検 2026-10-10、Q-C10-PRECHECK）。続報（引上げ・引下げ・事実の同じ報・全解除）と別の官署はsequencesに足さず、T02・T03が試験内の入力で確かめる。E13: fixtureIdsの全正常の土砂fixtureで、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。Q-LIMITの境界入力は試験内で作る（fixtureなし）。unmetを免除しない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2064 «e2e2e4700050616c»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:396 «7c72311f890e6563»",
+          "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O01:82",
           "reconstruction/tools/corpus/sequences.json#expected:O03:26",
           "reconstruction/tools/corpus/sequences.json#expected:O07:49"
@@ -791,40 +758,31 @@
         "id": "P3-C10-AC10",
         "requirement": "§13.3の9段をcomposition rootの一経路で: 保存失敗中の取消（ENOSPCの間も取消をcurrentへ反映し前の世代へ巻き戻さない）、古いack、通常終了、復元直後の続報。current巻戻し0・最新dirty世代維持。checkpointの書込み権と同時dirtyはP3-UNIT-WRITE-RIGHT-001の規則のまま（P3-C10-WRITE-RIGHT、deferredのU-F・U-L）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:1786 «87707d6e22ba7759»",
-          "docs/specs/reconstruction-p0-contracts.md:2072 «7ff1730a323b9563»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C10-AC11",
         "requirement": "deferredでの干渉の報告（台帳63、P3-C10-INTERFERENCE）: U-Lが足す最も長い非中断処理の所要と、その処理中に投入したEEWの投入→T0・T0→T2の待ち、同居するU-Fとの待ち合いをMacで報告する。正式E01ではない。EEWの待ちの最大が約40ms（計画:239の速度差6.3倍）を超えたら配送の前に作者へ報告し、P3-C10-PLACEを見直す",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:198 «1b569de66cbf27e2»",
-          "reconstruction/contracts/p3-order-plan.md:202 «6e6f60e66181b92a»",
-          "reconstruction/contracts/p3-order-plan.md:239 «a2dcbf55a796dfee»",
-          "reconstruction/contracts/p3-order-plan.md:87 «77d166f46b4ef4e7»",
-          "docs/specs/reconstruction-p0-contracts.md:1027 «0d96b44aa295f022»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C10-AC12",
         "requirement": "R45（1 unit追加の型）の確認: 触ったfileと行を、adapter・意味・codec・射影・fixture期待値・coverage行・試験helperの区分で一覧にし、unit・domain・testのdirectoryの外で足した行・caseの数を書く（C5・C7〜C9の一覧と比べられる形）。型で漏れを止められない箇所（view-projectorの比較・domainの列・byteの合計・shellの件数、composition-rootのsnapshotInputのunitの照合）を別に挙げる",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:108 «71876395a763cd04»",
-          "reconstruction/contracts/p3-order-plan.md:110 «be284b9936747da5»",
-          "reconstruction/src/runtime/composition-root.ts:222 «9ed0037a4a82959a»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/src/runtime/composition-root.ts"
         ]
       },
       {
         "id": "P3-C10-AC13",
         "requirement": "E22のU-L範囲をP3-C10-N2で固定し（VPWW56 の官署ごとの最新、窓 54 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: 区域ごとの段が取り直しの起点（P3-UNIT-L-002・P3-H27-LIVE-UNITS-001 で採用の直前の live、live に記録が無ければ起点）より上がった官署のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は p3-landslide-unit-v8〔v7 は捨ててよい版〕。受入は P3-C10-T10・P3-REC-T15。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2205 «48db9eb076ee4278»",
-          "docs/specs/reconstruction-p0-contracts.md:2074 «643c123a1c57d2a8»",
-          "docs/specs/reconstruction-p0-contracts.md:2925 «77444df5657359a8»",
-          "reconstruction/contracts/p3-order-plan.md:22 «7b800a876110a618»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       }
     ],

@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "3c9d983b2292ada62f413560aab79ab4418e9d56",
-    "sha256": "0fbb8591c32fe85576b3f6bd1185c07f2bd258a44568094af786d181c61596ac",
+    "sha256": "069e0076199ee1955cf07f37040682ee6d63cabedfe89b11d60f85ce9073abf6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-TRL-D-BREAK",
@@ -204,45 +202,38 @@
         "id": "P3-TRL-AC01",
         "requirement": "方式（Q-TRL-EQUIV・P3-TRL-D-BREAK・P3-TRL-D-PLACE=A）: (1) headlineSegs の :596 の replace(/\\s*\\n+\\s*/g, \"　\") を replace(/(?<!\\s)\\s*\\n+\\s*/g, \"　\") にする (2) :598 の正規表現の分割をやめ、部分の字で indexOf(\"で強い揺れ\") を 1 回取り、無ければ部分の全部を太字の名前、あればその前を太字の名前・そこからを残りにする（:599 の戻りの形はそのまま）。D-BREAK=A なら indexOf の前に、部分の CR・U+2028・U+2029 を含む空白の並びを全角空白 1 字に揃える（replace(/\\s+/g, 並びが /[\\r U+2028 U+2029]/ に合えば全角空白、合わなければ並びのまま)。B なら揃えない）。:597 の先頭の部分（震源の文のまま）は変えない (3) trimEnd の :1054 を replace(/(?<![ 　])[ 　]+$/, \"\") にする (4) shortSentence の :729 を replace(/(?<![ 　])[ 　]+(?=[、。])/g, \"\") にする (5) なぜのコメントは :594 と :724 の既存のコメント行の末尾、:1054 の行末に書く（後読みが無いと並びの開始位置ごとに読み直して 2 乗になること、旧の地方名の分割が null で batch ごと消したこと、地方名の部分の CR・U+2028・U+2029 を含む空白の並びを揃えること、台帳 132・133、P3-TERMINAL-REGEX-LINEAR-001、D-BREAK の ID）。U+2028・U+2029 は TS の正規表現の中に生の字で書かず \\u のエスケープで書く（生の字は行の終わりとして読まれる） (6) 足す仕組みは無い（関数・型・export・helper を足さず、行の中の書き換えだけ）。起草の写しの案（format.diff、D-BREAK=A の形）がこの形",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:595 «d0c7e425d0a815f3»",
-          "reconstruction/src/terminal/format.ts:597 «47f4114356eb0a39»",
-          "reconstruction/src/terminal/format.ts:697 «124ecdc31012caa7»",
-          "reconstruction/src/terminal/format.ts:726 «8a45ed7b825ac722»",
-          "reconstruction/src/terminal/format.ts:1051 «6ff5ae74a3b637fe»",
-          "reconstruction/src/terminal/format.ts:292 «3380973397d1c6f2»",
-          "reconstruction/src/terminal/writer-worker.ts:67 «2a21f969d578db8e»",
-          "reconstruction/src/decode-material/decode-material.ts:255 «afa6fb4e10e0f4c6»",
-          "docs/specs/cli-terminal-output.md:149 «d3182553c2af6c44»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»"
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/writer-worker.ts",
+          "reconstruction/src/decode-material/decode-material.ts",
+          "docs/specs/cli-terminal-output.md",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-TRL-AC02",
         "requirement": "試験（P3-TRL-RES-01）: (1) P3-TRL-T01（regression、台帳 132 の実不具合）: eew.test.ts の :97 の後に it を 1 つ足す。37_01_01 の見出し文の「四国」と「九州」の間の全角空白を、文字参照 &#13;・U+2028・U+2029 の 3 つに順に替えた報を eewUnits で通し、terminal() の行に D-BREAK=A なら「四国　九州　中国で強い揺れ」があること（B なら「四国」と替えた字と「九州　中国で強い揺れ」をつないだ行）。U+2028・U+2029 は試験の字列でも \\u のエスケープで書く (2) P3-TRL-T02（regression、台帳 133 の実不具合、P3-TRL-D-TIME-TEST=A のとき）: 続けて it を 1 つ足す。37_01_01 の見出し文を a＋半角空白 16,382 字＋a にした報を eewUnits で 1 回通し、新しい terminal() で 3 回整形して各回の前後を performance.now() で測り（最初の整形は JIT が冷えていて遅いので最小を採る）、assert 1 つで [3 回の最小 < 100 ms, 最後の整形の 2 行目] が [true, 帯の行 band(\"緊急地震速報（警報） 第1報\", \"23:14:59\")] であること（報が畳まれずに出たことを帯で確かめる。行の数は split の戻りが必ず 1 以上なので確かめにならない）。経過と行の全文を toEqual に入れない (3) 歯: 直す前の src の写しで T01・T02 を回して落ちる（起草で T01 は TypeError、T02 は最小でも 271〜318 ms で経過の側が false）ことを確かめて成果物に書く。製品と試験の戻しは残さない (4) 100 ms の根拠は P3-TRL-D-TIME-TEST の reason。起草の写しの試験の案（eew.test.diff）がこの形",
         "evidenceRefs": [
-          "reconstruction/test/terminal/eew.test.ts:93 «7497b98318a783be»",
-          "reconstruction/test/terminal/eew.test.ts:96 «c475f5fbe2286fd0»",
-          "reconstruction/test/terminal/terminal-fixture.ts:60 «5792a52e97228f24»",
-          "reconstruction/vitest.config.ts:6 «ec76e9c392f7555c»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "reconstruction/test/terminal/eew.test.ts",
+          "reconstruction/test/terminal/terminal-fixture.ts",
+          "reconstruction/vitest.config.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-TRL-AC03",
         "requirement": "同値（P3-TRL-D-EQUIVALENCE=A）: 作業開始時の確認（AGENTS.md の git status --porcelain が空）では、統合担当が置いた未追跡の reconstruction/.dr-tmp/ の 1 行だけを許す。置き場は作業木の未追跡の reconstruction/.dr-tmp/trl/（統合担当が発注の時に起草の写しの compare.mjs・capture.mjs・direct.mjs を中身を変えずに写す。どれも自分の 3 つ上を repo の根とし、隣の dist-old/・dist-new/ を読む。D-BREAK=B に決まったときは compare.mjs の expectA を B の期待〔揃えずに indexOf で分けた結果〕に替える）。変更の前に baseOid の src で dist-old を、変更の後に dist-new を tsc --outDir で作り、(a) compare.mjs 6 300000: 4 か所の網羅と乱数で、旧が投げない入力の不一致 0、旧が投げた入力は述語と全件で一致し新は投げず D-BREAK の期待と一致、誤った変異 m1〜m4 がそれぞれ網羅と乱数で 1 件以上を区別 (b) capture.mjs（ORDER=time）: 本物の経路で corpus の telegramXml の全件を流し、旧と新の整形の字の不一致 0・例外 0。粗い誤り g2・g3・g4 を当てた回はそれぞれ 1 件以上を区別（g1 と m1〜m4 は corpus では 0 件で、理由は Q-TRL-PATH (3)） (c) direct.mjs: 1 通ずつの整形で不一致 0（本物の経路ではない補い）。起草の写しの件数（Q-TRL-PROBE・Q-TRL-PATH）: 網羅 3,897,434・1,111,112・3,820,909 件、乱数 各 300,000 件、本物の経路 297 件・batch 252・整形 1,512 回、direct 292 件。件数が違えば理由を書く。あわせて reconstruction/test/ の全試験が、既存の期待を変えずに緑で通る",
         "evidenceRefs": [
-          "reconstruction/src/terminal/material.ts:382 «a02ebdf86710ff20»",
-          "reconstruction/src/terminal/material.ts:354 «c6214143c95abe49»",
-          "reconstruction/src/domains/eew/eew.ts:809 «2c9475c203a53d9b»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»"
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-TRL-AC04",
         "requirement": "配送の後（統合担当）: (1) P3-TRL-D-PLACE=A なら format.ts の行の数は変わらず、ほかの契約の «» の付け直しは 0 個。B に決まったときは、ずれる «»（:594 より後を引く 63 個、:1054 より後だけなら 4 個）を付け直しの道具で付け直し、付け直した契約の meta.sha256 を取り直す (2) eew.test.ts を引く «» は無い (3) check-contract・check-sequences が PASS（WARN は baseOid=unassigned の契約だけ）。sequences.json・manifest.json は変えない (4) 台帳 132・133（repo 外）の局所修正の状態を「解消（P3-TERMINAL-REGEX-LINEAR-001）」に。outOfScope の 2 つ目（textLines などの生の CR）を台帳の新しい項か 132 の追記に書く",
         "evidenceRefs": [
-          "reconstruction/src/terminal/format.ts:1053 «8eae97c627f24747»",
-          "reconstruction/tools/corpus/check-manifest.mjs:15 «8a0389790318ccfc»"
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/tools/corpus/check-manifest.mjs"
         ]
       }
     ],

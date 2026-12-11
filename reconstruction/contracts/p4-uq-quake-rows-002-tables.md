@@ -57,7 +57,7 @@
 | 新しい経路の上界 | reconstruction/src/view-projector/display-wire.ts:741 «f7e965aebbd37766» | 399_277 | 400_087（§5） |
 | 型 | reconstruction/contracts/p3-seismic-unit.types.ts:158 «93ef9ba0d065b7dc»・reconstruction/contracts/p4-display-wire.types.ts:78 «50dbf77c099f2393» | SeismicRecentQuake・EarthquakeRowWire | 行の中で欄を足す |
 
-- 0 時の切替え（reconstruction/src/units/seismic/seismic-unit.ts:1231 «6cdd96a1162334fe»、verified の期限だけ）と verified の受信の切替え（reconstruction/src/units/seismic/seismic-unit.ts:436 «e7310a321d102451»）は、件数・最大震度・counted・行を一度に空にする。本契約は変えない（§2.16）。:436 は reconstruction/contracts/p3-expiry-form.json:514 «5ebb67506205138a»、:1231 は reconstruction/contracts/p3-seismic-reserve-close.json:178 «6688320957ecad56» が引く。
+- 0 時の切替え（reconstruction/src/units/seismic/seismic-unit.ts:1231 «6cdd96a1162334fe»、verified の期限だけ）と verified の受信の切替え（reconstruction/src/units/seismic/seismic-unit.ts:436 «e7310a321d102451»）は、件数・最大震度・counted・行を一度に空にする。本契約は変えない（§2.16）。:436 は reconstruction/contracts/p3-expiry-form.json:497 «d91cf0397589bf34»、:1231 は reconstruction/contracts/p3-seismic-reserve-close.json:163 «d91cf0397589bf34» が引く。
 - 時計が verified でない受信（:436）は前の日の履歴を使い続け、判定の today は now の日になる。その間に今日に起きた地震は前の日の履歴に数えられ、行に入る（今もそう）。確かめた時計の切替えで消える（今もそう、変えない欠け、§2.16・§3.3 の 15'）。
 
 ## 2. 決めること
@@ -144,7 +144,7 @@
 | A live も recovery も :470 と同じ式（発生時刻、無ければ報の時刻、40 字を超えるか時差を明示した ISO の形でなければ通さない） | 件数と行が同じ値を読む | 作者の裁定の受入場面 P3-REC-T22 (a) の件数が 0 から 1 に変わる（下の箇条） |
 | ★B live は :470 と同じ式、recovery は発生時刻（`factsOf(after).originTimeRaw`）だけで、無ければ数えない | recovery では ReportDateTime へ代えない（P3-REC-AC12 の字） | recovery で受けた発生時刻の無い報だけの地震は、行に出て件数に入らない（行の :470 は報の時刻で代える） |
 
-- r0 は A を推奨し「代えないは統合担当の字」と書いたが、統合担当が 2026-11-29 に B へ改めた。「ReportDateTime へ代えない」は P3-REC-AC12（reconstruction/contracts/p3-recovery.json:1120 «e390c52374827cb9»）が「作者の裁定 2 件」の (1) に書く字で、判断カード 10 巡目の推奨の理由にも「取り直しの報の数え方（10 月 29 日の裁定「発生時刻が今日のときだけ数える」）とも同じ形になる」と書いて作者に出した。
+- r0 は A を推奨し「代えないは統合担当の字」と書いたが、統合担当が 2026-11-29 に B へ改めた。「ReportDateTime へ代えない」は P3-REC-AC12（reconstruction/contracts/p3-recovery.json:1098 «e390c52374827cb9»）が「作者の裁定 2 件」の (1) に書く字で、判断カード 10 巡目の推奨の理由にも「取り直しの報の数え方（10 月 29 日の裁定「発生時刻が今日のときだけ数える」）とも同じ形になる」と書いて作者に出した。
 - P3-REC-T22 (a) は、07:00 に取り直しで TargetDateTime の無い VXSE51（報の時刻 00:00:30）を受け、続けて同じ地震の前日 23:59 発生の VXSE53 を受ける場面で、件数 0 が作者の「数えない」の受入。A では VXSE51 が報の時刻で今日に数えられ、§2.10 の A で件数 1 が残る。B では件数 0 のまま。
 - B で残る食い違い（行に出て件数に入らない）は、recovery で受けた発生時刻の無い報だけの地震に限る。corpus の実物（合成でない）にこの形は無い: VXSE51 は 10 本とも TargetDateTime を持ち、取消でない VXSE52・VXSE53・VXSE61 で OriginTime の無いのは合成の synthetic_phase4a_VXSE53_special だけ（起草の子が 2026-11-29 に数えた）。live は :470 と同じ式なので、live では件数と行が食い違わない。
 - AC12 の「live は P3-C7-DAILY-BASIS=B の受信日のまま」は、後の裁定（10 巡目の B）で改まる。

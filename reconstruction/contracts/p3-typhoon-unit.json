@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "dcf8ea8c961e62549a537d72d5942394ebb2d6d2",
-    "sha256": "9e8f66e81b892fc793f48292e2d5aac741ba01dc67659b016d5a80c8dea90ec4",
+    "sha256": "9bb6d14dfed08c014b98be578d484bfebc52e98a14513ec56d36fb11082b44f7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-C14-EXPIRY",
@@ -65,7 +63,7 @@
         "recommended": "A",
         "provisional": "A",
         "ruling": "統合担当が発注前点検で確定（2026-10-13、Q-C14-PRECHECK）: A（deferred）。起草の読みを変える材料は無い。根拠: spec:1027はdeferredを「U-Fなど急がないunitと、readyでないheadTypeの入力」とし、D-P3-1は急ぐunitと急がないunitを同居させない（reconstruction/contracts/p3-order-plan.md:198 «1b569de66cbf27e2»）。U-Yの通知の群はother（P3-C14-NOTICE-GROUP）で、EEW・津波緊急より先には選ばれない。AC12の待ちの線は、EEW（urgent）が約40 ms（E01の250 msを計画:239の速度差約6.3倍で割った値、C12・C13と同じ）で、超えたら配送の前に作者へ報告しPLACEを見直す。U-Yの待ちとU-Yの後ろの待ちは約160 ms（C12の(18)・C13の(21)の実測の線）で、超過はP3-C14-INTERFERENCE-OVER=A（作者裁定）により残存リスク(14)として承認済み、PiはC22へ。C10〜C13のPLACEと同じ読み",
-        "reason": "今のVPTW60〜65・VPTA50〜55はnotPortedで、すでにdeferredで解凍・XML parseされている（spec:1027）。起草者が2026-10-13にMacで測った（reconstruction/distのdecodeMaterial、12回）: 1,849,665 byteのVPTA50（76_01_02）の解凍の手前からdecodeの終わりまで中央値36.1 ms・最大39.5 ms（76_01_01は中央値37.9・最大58.9 ms）、XML node 118,642（上限320,000）、生きた木は1通あたり8.8 MiB。57,369 byteのVPTW60は中央値1.1 ms・2,260 node。Pi（約6.3倍、計画:239）では確率の報のdecodeが約230 ms。deferredの最長はVPWP50（C13の実測で後ろの待ち最大161 ms、reconstruction/contracts/p3-local-bulletins-unit.json:449 «6226c642f75397d8»）で、確率の報はそれより短い見込み。Bの代償: U-Wの重い処理（VPWS50）と台風を同じ列に並べ、E05-PとU-Wの待ちに台風の1.85 MBが加わる"
+        "reason": "今のVPTW60〜65・VPTA50〜55はnotPortedで、すでにdeferredで解凍・XML parseされている（spec:1027）。起草者が2026-10-13にMacで測った（reconstruction/distのdecodeMaterial、12回）: 1,849,665 byteのVPTA50（76_01_02）の解凍の手前からdecodeの終わりまで中央値36.1 ms・最大39.5 ms（76_01_01は中央値37.9・最大58.9 ms）、XML node 118,642（上限320,000）、生きた木は1通あたり8.8 MiB。57,369 byteのVPTW60は中央値1.1 ms・2,260 node。Pi（約6.3倍、計画:239）では確率の報のdecodeが約230 ms。deferredの最長はVPWP50（C13の実測で後ろの待ち最大161 ms、reconstruction/contracts/p3-local-bulletins-unit.json:447 «6226c642f75397d8»）で、確率の報はそれより短い見込み。Bの代償: U-Wの重い処理（VPWS50）と台風を同じ列に並べ、E05-PとU-Wの待ちに台風の1.85 MBが加わる"
       },
       {
         "id": "P3-C14-INTERFERENCE-OVER",
@@ -75,7 +73,7 @@
         "recommended": "A",
         "provisional": "A",
         "ruling": "作者裁定A（2026-10-13朝、ご主人）、推奨どおり。採らなかったB・Cは分岐の記録として残すだけで、実装はAの形（deferredのまま、約160 msの超過は残存リスク(14)として承認し、PiはC22へ）だけを読む",
-        "reason": "計画:79は配置先のworkerの最長の非中断処理とその間の待ちを報告に求め、C13は線（約160 ms）を超えたら作者へ報告するとした。確率の報はdecodeだけでMacの中央値36〜38 ms・最大59 ms（起草者の計測、P3-C14-PLACE.reason）で、reduceを足すと数十ms。C13の実測では最大のVPWP50の後ろの竜巻注意情報（VPHW51）の待ちがMacで最大161.0 ms（reconstruction/contracts/p3-local-bulletins-unit.json:449 «6226c642f75397d8»）なので、同じ位置の確率の報の待ちはその値にdecodeの差を足した値になり、線をほぼ確実に超える。確率の報は1台風で1日4通で、待つのは天気・気象の急がない報だけ（EEW・津波・地震はurgent）。Aの代償: Piでは確率の報1通で同居のunitが数百ms待ちうる（推定、C22で確かめる）。B・Cの代償は各案の文のとおりで、Bは計画の作者裁定D-P3-1の変更、CはU-Wの待ちを増やす"
+        "reason": "計画:79は配置先のworkerの最長の非中断処理とその間の待ちを報告に求め、C13は線（約160 ms）を超えたら作者へ報告するとした。確率の報はdecodeだけでMacの中央値36〜38 ms・最大59 ms（起草者の計測、P3-C14-PLACE.reason）で、reduceを足すと数十ms。C13の実測では最大のVPWP50の後ろの竜巻注意情報（VPHW51）の待ちがMacで最大161.0 ms（reconstruction/contracts/p3-local-bulletins-unit.json:447 «6226c642f75397d8»）なので、同じ位置の確率の報の待ちはその値にdecodeの差を足した値になり、線をほぼ確実に超える。確率の報は1台風で1日4通で、待つのは天気・気象の急がない報だけ（EEW・津波・地震はurgent）。Aの代償: Piでは確率の報1通で同居のunitが数百ms待ちうる（推定、C22で確かめる）。B・Cの代償は各案の文のとおりで、Bは計画の作者裁定D-P3-1の変更、CはU-Wの待ちを増やす"
       },
       {
         "id": "P3-C14-SUBJECT",
@@ -137,7 +135,7 @@
         "B": "受信の時刻から数え、続報で延ばす",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "統合担当が起草で確定（spec:2213、reconstruction/contracts/p3-local-bulletins-unit.json:187 «047630007cd828de»、K3のD-OUTCOME=A）。Aの読み（配送時に統合担当が補った、Q-C14-IMPL-AMEND、Aの文はsequences.jsonが引くので変えない）: lateRule(2)で解析の終わりの報はendCause terminal（expiredよりP3-C14-TERMINALが先、終わりの事実を残す）",
+        "ruling": "統合担当が起草で確定（spec:2213、reconstruction/contracts/p3-local-bulletins-unit.json:185 «5b50de0e11c25bea»、K3のD-OUTCOME=A）。Aの読み（配送時に統合担当が補った、Q-C14-IMPL-AMEND、Aの文はsequences.jsonが引くので変えない）: lateRule(2)で解析の終わりの報はendCause terminal（expiredよりP3-C14-TERMINALが先、終わりの事実を残す）",
         "reason": "受信の時刻では再起動・遅着で期限が延び、O07の「期限非延長」を満たせない"
       },
       {
@@ -173,7 +171,7 @@
         "B": "置き換えずに全部残す",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "統合担当が起草で確定（C8〜C13のREPLACEMENT、reconstruction/contracts/p3-final-adoption.json:30 «32c621f71ca55ac4»）",
+        "ruling": "統合担当が起草で確定（C8〜C13のREPLACEMENT、reconstruction/contracts/p3-final-adoption.json:28 «32c621f71ca55ac4»）",
         "reason": "Bでは毎時の続報の古い音が後から鳴る"
       },
       {
@@ -358,7 +356,7 @@
             "invalid": "P3-C14-PROB-VALIDATIONの各外れ（P3-WEATHER-SHAPE-001のP3-WS-D-TYPHOON=Aで受理してtruncatedにした知らない節・1〜5日の外の節・外れた時間帯から後と、台風呼称の節の欄の不備〔欄をnull〕を除く。5日積算が全地域0なのに3時間ごとの値が1以上の報を含む、配送時に統合担当が補った、Q-C14-IMPL-AMEND）と、地域・府県予報区等のcodeが数字6桁でない（requiredStructureInvalid）。地域・時系列の欠けはrequiredStructureMissing"
           }
         ],
-        "revisionOrder": "subjectごとにP3-VERSION-MATERIAL-001のcompareVersion（Control/DateTimeだけで比べる。InfoTypeの順位とSerialは使わない、P3-VM-AC02・AC03）で比べる（K1のD-ORDER=A・D-MISSING=A〔reconstruction/contracts/p3-revision-order.json:12 «f8ea97e05b054bcf»〕を置き換えた）。同じControl/DateTimeで、見える記録ならInfoTypeと公開事実が同じ、見えない記録（記憶）なら正規化したInfoTypeと記憶の種類が同じならduplicate。同じ比べる時刻の取消は取消でない報より優先する（作者裁定2026-10-21昼、P3-VM-D-SAMETIMEを取消についてだけ改めた）。それ以外で違えば先着を保ってstale＋WARN診断typhoonRevisionConflictとし、そのsubjectに未確認の印を付ける（P3-VM-AC04）。比べる時刻の欠けた報はP3-VM-D-MISSING=A。取消以前の版はstale。版の比較は遅着の判定より先。気象庁のサンプル10_04_03と10_04_04（同じSerial 55・同じ時刻の発表で予報の値が違う）はControl/DateTimeで決まり（同じなら後着を印）、10_05_02と10_05_03（同じHead・Serialの訂正が2通）は10_05_03のControl/DateTimeが6分新しいので後着を新しい版として採る（O01:115）。P3-VM-AC09(16)により統合担当が改訂",
+        "revisionOrder": "subjectごとにP3-VERSION-MATERIAL-001のcompareVersion（Control/DateTimeだけで比べる。InfoTypeの順位とSerialは使わない、P3-VM-AC02・AC03）で比べる（K1のD-ORDER=A・D-MISSING=A〔reconstruction/contracts/p3-revision-order.json:10 «f8ea97e05b054bcf»〕を置き換えた）。同じControl/DateTimeで、見える記録ならInfoTypeと公開事実が同じ、見えない記録（記憶）なら正規化したInfoTypeと記憶の種類が同じならduplicate。同じ比べる時刻の取消は取消でない報より優先する（作者裁定2026-10-21昼、P3-VM-D-SAMETIMEを取消についてだけ改めた）。それ以外で違えば先着を保ってstale＋WARN診断typhoonRevisionConflictとし、そのsubjectに未確認の印を付ける（P3-VM-AC04）。比べる時刻の欠けた報はP3-VM-D-MISSING=A。取消以前の版はstale。版の比較は遅着の判定より先。気象庁のサンプル10_04_03と10_04_04（同じSerial 55・同じ時刻の発表で予報の値が違う）はControl/DateTimeで決まり（同じなら後着を印）、10_05_02と10_05_03（同じHead・Serialの訂正が2通）は10_05_03のControl/DateTimeが6分新しいので後着を新しい版として採る（O01:115）。P3-VM-AC09(16)により統合担当が改訂",
         "diagnosticReasons": "typhoonRevisionConflictとtyphoonCapacityEvictedの2つだけを足す（persistent-diagnostic-sink.tsの一覧にも足す）",
         "strictness": "外れた報は丸ごと拒否し、外れた時刻・地域だけを捨てて残りを採ることはしない。fixture 11本のうちsynthetic_VPTA50_duplicate_areaだけが拒否になる（起草時に構造を読んだ。実装でE13として確かめる）"
       },
@@ -383,22 +381,22 @@
       {
         "id": "P3-C14-EVICT-OPERATION",
         "status": "frozen（D-OPERATION=A・D-PAST-RETENTION=A・D-SELF-OUTCOME=AのU-Yへの当てはめ。C13のP3-C13-EVICT-OPERATIONと同じ形）",
-        "source": "reconstruction/contracts/p3-operation-capacity.json:252 «cf785260c7cec6af»・reconstruction/contracts/p3-operation-capacity.json:280 «d7c72753c45da2f2»、reconstruction/contracts/p3-operation-capacity-n.json:162 «163af11f4c23d44e»",
+        "source": "reconstruction/contracts/p3-operation-capacity.json:250 «cf785260c7cec6af»・reconstruction/contracts/p3-operation-capacity.json:265 «d7c72753c45da2f2»、reconstruction/contracts/p3-operation-capacity-n.json:160 «163af11f4c23d44e»",
         "rule": "(1) 退去の適格性は順位より前にoperationで決める。training/testの報はnormalの記録（記憶・retainUntilを過ぎた記録を含む）を退去しない (2) 候補が無ければ受けた記録自身を退去する（changed/revisionOnly・currentEstablished null、outcome [{accepted, revisionOnly, subjects: []}]、診断typhoonCapacityEvicted count 1、stateの参照と保存世代を変えず通知を作らない） (3) 自身を退去した取消はそのsubjectのpendingを全部supersededにし、intentsが変わったときだけ保存世代を進める (4) 退去は記録の無いsubjectの報だけで起き、遅着の報は退去を起こさない (5) P3-C14-TERMINALで終わらせる確率の記録は退去ではなく、件数を変えない",
         "reason": "training/testの流量で実災害の受理の判断を変えない（D-OPERATION=A）"
       },
       {
         "id": "P3-C14-EVICT-AFTER",
-        "status": "frozen（D-HORIZON=Aの保証範囲、reconstruction/contracts/p3-lifetime-and-eew-gate.json:29 «431e62dbf868de00»）",
+        "status": "frozen（D-HORIZON=Aの保証範囲、reconstruction/contracts/p3-lifetime-and-eew-gate.json:27 «431e62dbf868de00»）",
         "rule": "容量の退去で消えた記録が持っていた判断の材料は保証しない: (a) 取消・記憶を退去した後に届くより古い版の報は新しい記録として採られうる (b) 退去した記録のpendingは撤回しない（最長180秒） (c) 解析のterminalの記憶を退去すると、その後の同じTC番号の確率の報は見える（P3-C14-TERMINALの保証外）。どれもsliceの上限まで埋まったときだけ起きる"
       },
       {
         "id": "P3-C14-PARAMETERS",
         "status": "frozen（計画§9のunitごとのパラメータ表の8行を正本の条文IDで埋める）",
         "identityRevision": "operation（normal/training/test）。subject: 解析`${operation}/typhoonAnalysis/${EventID}`、確率`${operation}/typhoonProbability/${EventID}`（P3-C14-SUBJECT、iiは鍵に入れない）。branchは無い。取消key＝subject。比較tuple＝(ReportDateTime, InfoTypeの順位, Serial（欠落は最小）)（Q-ENUM.revisionOrder）。同版訂正は同じ時刻で発表より上位。同じ版・同じInfoTypeで事実が違えば先着を保ってstale＋typhoonRevisionConflict。先着が見えない記録（記憶）なら、記憶の種類が食い違う同じ版（解析は終わりの報かどうか、確率はzeroの記憶に全ゼロでない報）をstale＋typhoonRevisionConflict、ほかはduplicate。確率の記憶（ended）は同じ版の報と事実の種類を比べない（ended(terminal)はP3-C14-TERMINAL-LATEで全ゼロの報からもできるので区別できない。expiredのendedと全ゼロの同じ版は実配信でほぼ起きない）（配送時に統合担当が補った、Q-C14-IMPL-AMEND）。境界受入例: AC05（T05）",
-        "lifetime": "解析: active→ended＝activeUntil（P3-C14-EXPIRY=A、ReportDateTime＋12時間）か終わりの報（P3-C14-LIFECYCLE）、記憶＝ReportDateTime＋7日（SEM-01・SEM-02）。確率: active→ended＝activeUntil（P3-C14-EXPIRY=A、ReportDateTime＋12時間）か解析の終わり（P3-C14-TERMINAL）、記憶＝ReportDateTime＋7日（SEM-03・SEM-04）。配送: sound 60秒・desktop 180秒（SEM-05・SEM-06）。境界: wall＝期限で到来、期限−1では残る。再受理horizon＝記憶の期限（lateRule(1)）、見える期限の後は記憶としてだけ採る（lateRule(2)、満杯なら捨てる(3)）。再起動: 全記録を保存するので復元の後も同じ保証。未来skew: ReportDateTimeを拒否せず生値で寿命を数える（U-F・U-B・U-Mと同じ、reconstruction/contracts/p3-lifetime-and-eew-gate.json:47 «986a50c60571457a»）。境界受入例: AC02〜AC05（T02〜T05）",
+        "lifetime": "解析: active→ended＝activeUntil（P3-C14-EXPIRY=A、ReportDateTime＋12時間）か終わりの報（P3-C14-LIFECYCLE）、記憶＝ReportDateTime＋7日（SEM-01・SEM-02）。確率: active→ended＝activeUntil（P3-C14-EXPIRY=A、ReportDateTime＋12時間）か解析の終わり（P3-C14-TERMINAL）、記憶＝ReportDateTime＋7日（SEM-03・SEM-04）。配送: sound 60秒・desktop 180秒（SEM-05・SEM-06）。境界: wall＝期限で到来、期限−1では残る。再受理horizon＝記憶の期限（lateRule(1)）、見える期限の後は記憶としてだけ採る（lateRule(2)、満杯なら捨てる(3)）。再起動: 全記録を保存するので復元の後も同じ保証。未来skew: ReportDateTimeを拒否せず生値で寿命を数える（U-F・U-B・U-Mと同じ、reconstruction/contracts/p3-lifetime-and-eew-gate.json:45 «986a50c60571457a»）。境界受入例: AC02〜AC05（T02〜T05）",
         "persistence": "D（保存）: 解析・確率の全記録（sourceのReportRefが版と取消の受理の証拠、zeroが連続ゼロの判定）とintents。N: 索引・byteのcache、contentRevision・persistence、XMLの木、3時間ごとの40の値（P3-C14-PROB-FACTS=A）。schema: p3-typhoon-unit-v4の新設で移行は無い（P3-C14-MIGRATION）。期限の復元: retainUntil・activeUntilはdecodeの等式で確かめ、restoreで延ばさない。境界受入例: AC07・AC11（T07・T11）",
-        "adoptionOutcome": "最終の正規化の順: Q-ENUMの検証→origin=recoveryの未適用（P3-C14-N2）→版の比較→遅着の判定（lateRule）→P3-C14-TERMINALの引き当て（確率の報なら解析の記録、解析の終わりの報なら確率の記録）→事実の組立てと切り捨て→取消→容量→通知の生成と置換→結果。rejected・unchangedはstate全体を同じ参照で返す。時制（K3のD-OUTCOME=A・D-VANISHED=A、reconstruction/contracts/p3-final-adoption.json:267 «0fd93472c123c824»）: accepted.subjectsは最終の状態に記録が残るsubjectをその最終の記録で載せる（P3-C14-TERMINALで終わる確率のsubjectもendedの遷移で載せ、currentEstablishedはnull）。見える解析の無いまま確率の見える記録を終わらせる終わりの報（P3-C14-TERMINAL）のoutcomeのchangeはsemantic（I-U-Y.currentSemantics(5)の見える記録の出入り、配送時に統合担当が補った、Q-C14-IMPL-AMEND）。境界受入例: AC04・AC05・AC16（T04・T05・T14）",
+        "adoptionOutcome": "最終の正規化の順: Q-ENUMの検証→origin=recoveryの未適用（P3-C14-N2）→版の比較→遅着の判定（lateRule）→P3-C14-TERMINALの引き当て（確率の報なら解析の記録、解析の終わりの報なら確率の記録）→事実の組立てと切り捨て→取消→容量→通知の生成と置換→結果。rejected・unchangedはstate全体を同じ参照で返す。時制（K3のD-OUTCOME=A・D-VANISHED=A、reconstruction/contracts/p3-final-adoption.json:253 «0fd93472c123c824»）: accepted.subjectsは最終の状態に記録が残るsubjectをその最終の記録で載せる（P3-C14-TERMINALで終わる確率のsubjectもendedの遷移で載せ、currentEstablishedはnull）。見える解析の無いまま確率の見える記録を終わらせる終わりの報（P3-C14-TERMINAL）のoutcomeのchangeはsemantic（I-U-Y.currentSemantics(5)の見える記録の出入り、配送時に統合担当が補った、Q-C14-IMPL-AMEND）。境界受入例: AC04・AC05・AC16（T04・T05・T14）",
         "capacity": "件数: 解析64（spec:578）・確率64（P3-C14-PROB-FACTS=A、spec:579の改訂）（三区分合算、RET-01・RET-02）。byte: 1世代8,388,608（RES-01）、静的上界はI-U-Y.capacityReserve。配送: Q-NOTICE.capacity。退去の適格性と順位: P3-C14-EVICT-OPERATION・P3-C14-CAPACITY。受信1回の費用はRES-03。境界受入例: AC06・AC15・AC16（T06・T13・T14）（今の器は U-Y 9,346,079 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "fidelity": "identityは切らない（EventIDは形の外なら拒否）。短縮を許すfield: 文字列（I-U-Y.bounds）と確率の地域の件数（5日積算の低い方から捨てる）。切ったらtruncated=true。持たない情報: 3時間ごとの40の値（peakとその時間帯だけ）、ノット・海里・度分、Area/Circleの重複、Headline、InfoKind。下流への影響: P4は時間帯ごとの確率の地図を描けない。境界受入例: AC03・AC06（T03・T06）",
         "notification": "生成: Q-NOTICE.generationTable。撤回: P3-C14-REPLACEMENT（取消・遅着の記憶だけの採用・P3-C14-TERMINALで確率を終わらせるとき）。維持: delivered・expired、期限・退去で終わった記録のpending。channel・TTL: normalはdesktop＋sound、training/testはdesktopだけ。例外: 遅着・期限・restore・終了入力・連続ゼロは作らない、recoveryは適用しない。境界受入例: AC08・AC09（T08・T09）",
@@ -417,7 +415,7 @@
       },
       {
         "id": "P3-C14-RESIDUAL-RISKS",
-        "status": "(1)〜(21)は作者承認（2026-10-13朝、ご主人）。(1)は基準α、(3)〜(5)は基準βで基準ごとに一括で承認し、ほかは一覧のとおり1件ずつ承認した。群: ほぼ起きない2（(1)は基準α）・時計しだい3（全部基準β）・軽い7・重い2・未知7（計21）。基準α（件数の上限が実配信の同時の最大の10倍以上なら満杯の欠けを保証外）は(1)。基準β（分単位以上の時計のずれでだけ起き、K6のP3-LIFE-AC13の時計チェックで必ず診断に残る、reconstruction/contracts/p3-lifetime-and-eew-gate.json:430 «dddd02e05041ae59»）は(3)〜(5)。(6)(7)(13)の重さはP3-C14-EXPIRY=A・PROB-FACTS=A・TERMINAL=Aの値で書いた。(14)・(21)の実装後の追記（2026-10-13）も作者承認（2026-10-13夜、ご主人）。(21)は、今のE05-Pの負荷PにVPTA50が0通（台風の電文は3 KBのVPTW61が1 runに3通だけ）でU-Yの寄与が出ないと分かったので、VPTA50（約1.85 MB）を上乗せしたE05-Pの変種の窓を次の契約で起こし、C22の前にMac miniで測る（作者裁定C、2026-10-13夜）",
+        "status": "(1)〜(21)は作者承認（2026-10-13朝、ご主人）。(1)は基準α、(3)〜(5)は基準βで基準ごとに一括で承認し、ほかは一覧のとおり1件ずつ承認した。群: ほぼ起きない2（(1)は基準α）・時計しだい3（全部基準β）・軽い7・重い2・未知7（計21）。基準α（件数の上限が実配信の同時の最大の10倍以上なら満杯の欠けを保証外）は(1)。基準β（分単位以上の時計のずれでだけ起き、K6のP3-LIFE-AC13の時計チェックで必ず診断に残る、reconstruction/contracts/p3-lifetime-and-eew-gate.json:401 «dddd02e05041ae59»）は(3)〜(5)。(6)(7)(13)の重さはP3-C14-EXPIRY=A・PROB-FACTS=A・TERMINAL=Aの値で書いた。(14)・(21)の実装後の追記（2026-10-13）も作者承認（2026-10-13夜、ご主人）。(21)は、今のE05-Pの負荷PにVPTA50が0通（台風の電文は3 KBのVPTW61が1 runに3通だけ）でU-Yの寄与が出ないと分かったので、VPTA50（約1.85 MB）を上乗せしたE05-Pの変種の窓を次の契約で起こし、C22の前にMac miniで測る（作者裁定C、2026-10-13夜）",
         "items": [
           "【ほぼ起きない・α】(1) 解析64・確率64（P3-C14-PROB-FACTS=A）の満杯はtraining/testの記録が多いときだけ。同時に存在する台風等はiiの6枠で、実配信の同時の最大は2（2026-06-26、TC2608とTC2609）。64は32倍で基準αに当たる",
           "【ほぼ起きない】(2) TC番号の使い回しで別の台風が同じsubjectに来る。TC番号は西暦下2桁＋その年の通し番号で、記憶の7日の間に同じ番号は来ない",
@@ -977,142 +975,99 @@
         "id": "P3-C14-AC01",
         "requirement": "単位入力とcoverage（P3-C14-COVERAGE・I-U-Y.runtimeRows）: RuntimeUnitIdの実行時の一覧にU-Y、unit表にUnitModule<「U-Y」>の行、coverage表のVPTW60〜65・VPTA50〜55の12行をready＋U-Y、executionPlacesにU-Y＝deferred。U-Yの型の入力はU-Yだけへ届き、一入力の変更は一回の参照交換で原子的に適用する。Q-ENUMの順で最初の一RejectionReasonだけを返し、rejectedはstate全体を不変にする。取消のBodyの欠落は合法",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:400 «9f20fca1c0d3b5e1»",
-          "docs/specs/reconstruction-p0-contracts.md:401 «692c567df2a72455»",
-          "docs/specs/reconstruction-p0-contracts.md:483 «c68e945e24ebfc4a»",
-          "docs/specs/reconstruction-p0-contracts.md:523 «e4d54fbf307a2090»",
-          "docs/specs/reconstruction-p0-contracts.md:524 «de00d2d18c7b6d70»",
-          "docs/specs/reconstruction-p0-contracts.md:603 «b09e11f116933bf5»",
-          "docs/specs/reconstruction-p0-contracts.md:616 «ea3e5e78f369ae4f»",
-          "reconstruction/src/runtime/unit-coverage.ts:8 «58f9765d419bbc5a»",
-          "reconstruction/src/runtime/unit-coverage.ts:17 «edddd5a2cb786e2f»",
-          "reconstruction/src/runtime/unit-coverage.ts:98 «45012ac33bafc324»",
-          "reconstruction/src/runtime/unit-coverage.ts:104 «06e36402492e327e»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:31 «1ac262efc21a4235»",
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:173 «7b84dbb751b1faf2»",
-          "reconstruction/contracts/p3-order-plan.md:329 «26af230f231ebb9e»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C14-AC02",
         "requirement": "analysis slice（P3-C14-SUBJECT・ANALYSIS-FACTS・LIFECYCLE・EXPIRY）: TC番号ごとのsubject（iiを鍵に入れない、VPTW60とVPTW61に同じTC番号の報を流すと同じ記録）。全時刻の種類・時間・有効時刻、実況・推定の中心の緯度経度、予報円の中心の緯度経度と70%確率半径（km）、階級、移動、気圧、風、暴風域・強風域・暴風警戒域の軸（R50）。ノット・海里・度分を読まない。空タグはnull（0にしない）、Speedの空タグのconditionを持つ。Remarkが表の4つなら終わり（ended terminal）、ほかと表に無い文・階級LOWだけはactive。activeはP3-C14-EXPIRYの式でended、記録は+7日で除く。期限の1 ms前は残り、到来で移る。normal/training/testの区分交差0",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:400 «9f20fca1c0d3b5e1»",
-          "docs/specs/reconstruction-p0-contracts.md:551 «0eb7e7cc2dafbdde»",
-          "docs/specs/reconstruction-p0-contracts.md:578 «df48db5b424a267d»",
-          "docs/specs/reconstruction-p0-contracts.md:1469 «031b0eb271c6c7fa»",
-          "reconstruction/contracts/p3-order-plan.md:228 «d38baf8a589a8802»",
-          "test/fixtures/10_04_03_170913_VPTW60.xml:54 «87817c6350e7a169»",
-          "test/fixtures/10_05_05_200826_VPTW61.xml:36 «38fa4b7d470fc006»",
-          "src/dmdata/typhoon-analysis-parser.ts:153 «cd295f3d200db596»",
-          "src/engine/display/standby-state-store.ts:2498 «ec23191ba677967d»",
-          "src/engine/messages/revision-family-registry.ts:424 «c60074e6ff549756»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "test/fixtures/10_04_03_170913_VPTW60.xml",
+          "test/fixtures/10_05_05_200826_VPTW61.xml",
+          "src/dmdata/typhoon-analysis-parser.ts",
+          "src/engine/display/standby-state-store.ts",
+          "src/engine/messages/revision-family-registry.ts"
         ]
       },
       {
         "id": "P3-C14-AC03",
         "requirement": "probability slice（P3-C14-PROB-FACTS・PROB-VALIDATION・ZERO・EXPIRY）: 1以上の地域だけを地域ごとのdaily 5つ・peak・peakSlotと府県予報区等の表で持ち（3時間ごとの40の値は持たない）、maxFiveDayを持つ。節の地域の集合の不一致・重複・値の範囲外・最初のTimeDefineの形の外は報ごと拒否（synthetic_VPTA50_duplicate_areaはrequiredStructureInvalid）。知らない節と1〜5日の外の節は落とし、2個目より後のTimeDefineの形の外と65個目はそこで止めて、受理してtruncated。落としたものがあって1以上の地域が0件の報は拒否（P3-WEATHER-SHAPE-001のP3-WS-D-TYPHOON=Aの(6)(7)・Q-WS-IMPL）。全ゼロの報はzero（見えない）で、見える記録からのzeroだけを1回鳴らし、zeroの後のzeroはrevisionOnlyで鳴らさない（P3-C14-ZERO=A）。地域の無い報は拒否。activeはP3-C14-EXPIRYの式でended、記録は+7日で除く。地域が384を超える報は5日積算の低い方から捨て、採ると府県予報区等が97個目になる地域も飛ばしてtruncated（府県予報区等の表は採った地域をちょうど覆う）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:401 «692c567df2a72455»",
-          "docs/specs/reconstruction-p0-contracts.md:483 «c68e945e24ebfc4a»",
-          "docs/specs/reconstruction-p0-contracts.md:579 «c9c3aca2e1cb248b»",
-          "docs/specs/reconstruction-p0-contracts.md:731 «2054b0d946d1477b»",
-          "docs/specs/reconstruction-p0-contracts.md:1066 «a78286fb356909c5»",
-          "docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225»",
-          "test/fixtures/76_01_02_260531_VPTA50.xml:13 «402f824fffe773cb»",
-          "src/engine/display/project-typhoon-probability.ts:463 «4950e6606ef2c0c7»",
-          "src/engine/messages/typhoon-probability-state.ts:57 «91af8bfb1906dcc2»",
-          "src/engine/messages/revision-family-registry.ts:438 «ab17be5d51f73d15»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "test/fixtures/76_01_02_260531_VPTA50.xml",
+          "src/engine/display/project-typhoon-probability.ts",
+          "src/engine/messages/typhoon-probability-state.ts",
+          "src/engine/messages/revision-family-registry.ts"
         ]
       },
       {
         "id": "P3-C14-AC04",
         "requirement": "sliceをまたぐ終わり（P3-C14-TERMINAL=A）: 解析の終わりの報で同じoperation・TC番号の確率のactiveがended（terminal、無音）になり、そのsubjectのpendingが全部superseded、decisionsは解析と確率の2 subject（確率はchanged/semantic・currentEstablished null）、一回の参照交換。解析がterminalの間の確率の報は記憶だけ（ended、見せない・鳴らさない）。解析の新しい版がactiveになった後の確率の報は見える。解析の取消は確率を変えない。training/testの解析の終わりはnormalの確率を変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:551 «0eb7e7cc2dafbdde»",
-          "docs/specs/reconstruction-p0-contracts.md:400 «9f20fca1c0d3b5e1»",
-          "docs/specs/reconstruction-p0-contracts.md:616 «ea3e5e78f369ae4f»",
-          "src/engine/display/project-standby.ts:95 «d374b026da3ca5f0»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/display/project-standby.ts"
         ]
       },
       {
         "id": "P3-C14-AC05",
         "requirement": "版・取消・遅着（Q-ENUM.revisionOrder・P3-C14-CANCEL-SCOPE・P3-C14-RETENTION）: (ReportDateTime, InfoType, Serial)の順（Serial欠落は最小）、同じ版の重複はduplicate・食い違いはstale＋typhoonRevisionConflict、訂正の採用、取消はそのsubjectだけをcancelledにし、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactivated。記憶の期限を過ぎた報はunchanged/stale（参照と保存世代を変えず退去を起こさない）。見える期限を過ぎ記憶の期限の内側の新しい版は記憶としてだけ採り、前のactiveを終わらせpendingを0にする（changed/semantic、通知0）。満杯のsliceに記録の無いsubjectの遅着はunchanged/stale",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:2213 «9b0efc412a902593»",
-          "reconstruction/contracts/p3-revision-order.json:12 «f8ea97e05b054bcf»",
-          "reconstruction/contracts/p3-final-adoption.json:11 «5abedae21fce5ce6»",
-          "reconstruction/contracts/p3-final-adoption.json:20 «83ff5f0c68b86fee»",
-          "reconstruction/contracts/p3-final-adoption.json:30 «32c621f71ca55ac4»",
-          "reconstruction/contracts/p3-final-adoption.json:267 «0fd93472c123c824»",
-          "reconstruction/contracts/p3-local-bulletins-unit.json:187 «047630007cd828de»",
-          "reconstruction/contracts/p3-order-plan.md:370 «231992515371a332»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-revision-order.json",
+          "reconstruction/contracts/p3-final-adoption.json",
+          "reconstruction/contracts/p3-local-bulletins-unit.json",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C14-AC06",
         "requirement": "容量と受信1回の費用（P3-C14-CAPACITY・BOUNDS・PROB-FACTS）: sliceごとの件数の上限ちょうどと+1（normalの受理の退去の順、typhoonCapacityEvicted）、ほかのsliceの記録が退去されない、時刻24/25・軸2/3（25個目の時刻と3本目の軸は拒否でなく受理してtruncated、P3-WEATHER-SHAPE-001のP3-WS-D-TYPHOON=A）・地域384/385・府県予報区等96/97・文字列の上限ちょうどと+1（コードポイントの境界）、pendingの128/129件と「byte＋予約」の131,072/131,073、intentUpdateで桁が増えても和が上限の内側、終端記録の98,304 byteを超えた分の期限前の回収、静的上界の世代がencodeでき8,388,608以下。capacityExceededを返さない。保持上限付近で受信1回のencodeが記録単位の加算だけ（全体の直列化0、変えないsliceの配列の作り直し0）。1.85 MBの確率の報1通の処理の所要（decode・reduce・encode）を報告する（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）（今の器は U-Y 9,346,079 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:470 «815e6c46a5340ce4»",
-          "docs/specs/reconstruction-p0-contracts.md:483 «c68e945e24ebfc4a»",
-          "docs/specs/reconstruction-p0-contracts.md:578 «df48db5b424a267d»",
-          "docs/specs/reconstruction-p0-contracts.md:579 «c9c3aca2e1cb248b»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "src/engine/messages/revision-family-registry.ts:424 «c60074e6ff549756»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "src/engine/messages/revision-family-registry.ts"
         ]
       },
       {
         "id": "P3-C14-AC07",
         "requirement": "保存と復元とview: PersistedTyphoonUnitと唯一のcodec（p3-typhoon-unit-v6、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-Y.persisted・decodeの検査とunavailable。restore入力はI-U-Y.restore。TyphoonUnitView、subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-Y行、addedScopesのU-Yの空、snapshotのdomain typhoon（P3-C14-SNAPSHOT）を同じ採用結果から作り、ended・cancelled・zeroを載せない。実装後に、解析64・確率64 subjectの状態で(a) domainのbyteと65,536、(b) snapshot全体と1,048,576を分けて報告し、domainが65,536を超えるsubjectの数を作者とP4へ渡す",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:997 «25cbec8574e24767»",
-          "reconstruction/src/view-projector/view-projector.ts:36 «c47aa0d1f5b59833»",
-          "reconstruction/src/view-projector/view-projector.ts:56 «5a17c9e48f0764cf»",
-          "reconstruction/src/view-projector/view-projector.ts:74 «9ba76e26a91077ec»",
-          "reconstruction/contracts/p2-snapshot-sse.types.ts:53 «45d531fd83f0c3c0»",
-          "reconstruction/contracts/p2-shared-runtime.types.ts:31 «1ac262efc21a4235»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p2-snapshot-sse.types.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts"
         ]
       },
       {
         "id": "P3-C14-AC08",
         "requirement": "Q-NOTICE: generationTable・level（P3-C14-NOTICE-LEVELS）・silent・overlap・transition・payload・timing・replacement・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ。duplicate・stale・revisionOnly・期限・遅着・記憶だけの取消・連続ゼロ・P3-C14-TERMINALの確率の終わりでは作らない。位置だけの続報で作らない。訂正は事実が同じでも作る。title・bodyの接頭辞を切らない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:973 «fafb3542a1028174»",
-          "docs/specs/reconstruction-p0-contracts.md:974 «5e4b6abaa9ac7542»",
-          "docs/specs/reconstruction-p0-contracts.md:981 «f6dbd4291d01e07b»",
-          "docs/specs/reconstruction-p0-contracts.md:997 «25cbec8574e24767»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "src/engine/presentation/level-helpers.ts:555 «224f024b82b45754»",
-          "src/engine/presentation/level-helpers.ts:574 «bb6a28d6db1c5427»",
-          "src/engine/notification/notifier.ts:972 «7560be2051a3676a»",
-          "src/engine/notification/notifier.ts:1007 «d03daa4075b48b0c»",
-          "reconstruction/contracts/p3-order-plan.md:368 «125e18c065822856»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "src/engine/presentation/level-helpers.ts",
+          "src/engine/notification/notifier.ts",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C14-AC09",
         "requirement": "優先群（P3-C14-NOTICE-GROUP）: U-Yのintent（domain=weather）はotherで、試行中の津波緊急・EEWを中断せず、同時にpendingのEEW・津波緊急より後に選ばれる。A7のgroup()は変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:951 «29e2b6869a8216ca»",
-          "reconstruction/src/notification-delivery/notification-delivery.ts:18 «2e47c82d3355225b»",
-          "reconstruction/src/notification-delivery/notification-delivery.ts:6 «43553697972ebf30»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/notification-delivery/notification-delivery.ts"
         ]
       },
       {
         "id": "P3-C14-AC10",
         "requirement": "corpus: expectedDecisionsの22 step（確率: O02:19の非ゼロの採用、O02:20の見える記録からzero（info 1回）、O02:21の連続ゼロ（revisionOnly・通知0）、O02:22の地域の無い報の拒否、O02:58〜60の見える確率の後の低気圧化（P3-C14-TERMINAL）とその後の確率の報の記憶だけの採用、O01:121・122の発表→取消。解析: O01:113〜119のTC2001の発表→訂正→同じ版の2通目の訂正（stale＋typhoonRevisionConflict）→取消→取消の重複→取消の後の古い報→取消より新しい続報。保存: O07:72・75の保存→再起動→直後の訂正、O07:80・83の保存→再起動→直後の取消、O10:92・95の保存故障中の全ゼロの報）を履歴oracleで通し、制御step（O01:112・120、O02:18・57、O07:71・73・74・76〜79・81・82、O10:91・93・94・96〜98のrestart・save・advanceClock・injectFailure・recover。O07:77・78は見える期限の非延長）も同じ系列で確かめる（Q-C14-PRECHECKで足した）。E13: fixtureIdsの全正常fixture（17本から取消2本と拒否2本を除く13本）で、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。取消2本は記憶だけの取消として採り、拒否2本（synthetic_VPTA50_duplicate_areaとsynthetic_VPTA50_TC2606_noarea）は拒否。Q-LIMITの境界入力は試験内で作る。unmetを免除しない。1入力で複数subjectを変えるstep（O02:59）はsubjectごとにdecisionとrevisionを照合し、expected.effectiveも照合する（配送時に統合担当が補った、Q-C14-IMPL-AMEND）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2064 «e2e2e4700050616c»",
-          "docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225»",
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d»",
-          "docs/specs/reconstruction-p0-contracts.md:1786 «87707d6e22ba7759»",
-          "reconstruction/contracts/p3-order-plan.md:250 «e7b5f7170b0d07ba»",
-          "reconstruction/contracts/p2-weather-timeseries-unit.json:12 «c6dceb6c6d212f70»",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json",
           "reconstruction/tools/corpus/sequences.json#expected:O02:19",
           "reconstruction/tools/corpus/sequences.json#expected:O02:20",
           "reconstruction/tools/corpus/sequences.json#expected:O02:59",
@@ -1123,62 +1078,49 @@
         "id": "P3-C14-AC11",
         "requirement": "§13.3の9段をcomposition rootの一経路で: 保存失敗中の取消（ENOSPCの間も取消をcurrentへ反映し前の世代へ巻き戻さない）、保存失敗中の1.85 MBの確率の報、古いack、通常終了、復元直後の続報（復元した記録との差）。current巻戻し0・最新dirty世代維持。書込み権はP3-UNIT-WRITE-RIGHT-001の規則のまま（P3-C14-WRITE-RIGHT、deferredの6 unit）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:590 «bcafc751055476d3»",
-          "docs/specs/reconstruction-p0-contracts.md:884 «f4349ebe9917f61a»",
-          "docs/specs/reconstruction-p0-contracts.md:1786 «87707d6e22ba7759»",
-          "docs/specs/reconstruction-p0-contracts.md:2072 «7ff1730a323b9563»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C14-AC12",
         "requirement": "deferredでの干渉の報告（台帳63、P3-C14-INTERFERENCE）: U-Yが足す最も長い非中断処理の所要と、その処理中に投入したEEWの投入→T0・T0→T2の待ち、同居するU-F・U-L・U-R・U-B・U-Mとの待ち合いをMacで報告する。正式E01ではない。EEWの待ちの最大が約40 msを超えたら配送の前に作者へ報告し、P3-C14-PLACEを見直す。U-Yの待ちとU-Yの後ろの待ちの約160 msの超過の扱いはP3-C14-INTERFERENCE-OVER=A（超過は残存リスク(14)として承認済み、PiはC22へ）による",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:79 «5e837c0a19dee094»",
-          "reconstruction/contracts/p3-order-plan.md:198 «1b569de66cbf27e2»",
-          "reconstruction/contracts/p3-order-plan.md:202 «6e6f60e66181b92a»",
-          "reconstruction/contracts/p3-order-plan.md:239 «a2dcbf55a796dfee»",
-          "reconstruction/contracts/p3-order-plan.md:87 «77d166f46b4ef4e7»",
-          "docs/specs/reconstruction-p0-contracts.md:1027 «0d96b44aa295f022»",
-          "docs/specs/reconstruction-p0-contracts.md:1066 «a78286fb356909c5»",
-          "reconstruction/contracts/p3-lifetime-and-eew-gate.json:71 «58db32ca2f469b92»",
-          "reconstruction/contracts/p3-briefing-unit.json:63 «b17ba0d32eac3c95»"
+          "reconstruction/contracts/p3-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json",
+          "reconstruction/contracts/p3-briefing-unit.json"
         ]
       },
       {
         "id": "P3-C14-AC13",
         "requirement": "R45（1 unit追加の型）の確認: 触ったfileと行を、adapter・意味・codec・射影・fixture期待値・coverage行・試験helperの区分で一覧にし、unit・domain・testのdirectoryの外で足した行・caseの数を書く（C5・C7〜C13の一覧と比べられる形）。型で漏れを止められない箇所を別に挙げる。XMLの読み取り関数を写したかimportしたかを書く",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-order-plan.md:108 «71876395a763cd04»",
-          "reconstruction/contracts/p3-order-plan.md:110 «be284b9936747da5»",
-          "reconstruction/contracts/p3-order-plan.md:343 «fcdbac0d6b05a375»"
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C14-AC14",
         "requirement": "E22のU-Y範囲をP3-C14-N2で固定し（VPTW60〜65・VPTA50〜55 の EventID ごとの最新、窓 7 日）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。解析・確率の slice とも同じ。H27 は無し（カードだけ、P3-REC-D-N2-RAISE-4B=A）。受入は P3-C14-T12。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:2205 «48db9eb076ee4278»",
-          "docs/specs/reconstruction-p0-contracts.md:2074 «643c123a1c57d2a8»",
-          "docs/specs/reconstruction-p0-contracts.md:2925 «77444df5657359a8»"
+          "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P3-C14-AC15",
         "requirement": "最大の保存状態からの閉包（P3-X-C4）: decodeが通る最大の形（I-U-Y.capacityReserveの形）で解析64・確率64、pendingの実byte＋予約131,072、終端記録98,304のstateがdecodeでrestoredになり、そこから (i) 解析の続報 (ii) 確率の取消 (iii) 新しいsubjectの報による退去 (iv) intentUpdateで桁を伸ばす (v) 期限処理（見える期限・retainUntilの一括の到来） (vi) restore入力 (vii) P3-C14-TERMINALの終わりの報、のそれぞれの後にencode→JSON→decodeがrestoredで、世代が8,388,608以下かつ静的上界以下（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）（今の器は U-Y 9,346,079 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-codec-closure.json:238 «40cf45e065c4c5a0»",
-          "reconstruction/contracts/p3-authority-evidence.json:248 «aeec5b63ba5df525»",
-          "reconstruction/contracts/p3-order-plan.md:366 «af5f3c236df89072»"
+          "reconstruction/contracts/p3-codec-closure.json",
+          "reconstruction/contracts/p3-authority-evidence.json",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       },
       {
         "id": "P3-C14-AC16",
         "requirement": "退去のoperationの適格性と自身の退去（P3-C14-EVICT-OPERATION、K4・K4Nと同じ受入）: (a) 解析のnormalの見える記録63件＋normalのcancelledの記憶1件の満杯に、trainingの新しいTC番号の報を受けると、記憶は残り、受けた記録が自身を退去し（changed/revisionOnly・currentEstablished null・outcomes [{accepted, revisionOnly, subjects: []}]・診断count 1・intents空・保存世代不変）、続く取消より古いnormalの報はunchanged/stale (b) training 1件を含む満杯ではtrainingの記録だけが退去する (c) retainUntilを過ぎたnormalの記録もtrainingの受理で退去しない (d) 自身を退去したtrainingの取消はそのsubjectのpendingをsupersededにし、intentsが変わったときだけ保存世代を進める (e) 確率の満杯でも解析の記録は退去されない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-operation-capacity.json:252 «cf785260c7cec6af»",
-          "reconstruction/contracts/p3-operation-capacity.json:280 «d7c72753c45da2f2»",
-          "reconstruction/contracts/p3-operation-capacity-n.json:162 «163af11f4c23d44e»",
-          "reconstruction/contracts/p3-order-plan.md:367 «9713a94f11c5be56»"
+          "reconstruction/contracts/p3-operation-capacity.json",
+          "reconstruction/contracts/p3-operation-capacity-n.json",
+          "reconstruction/contracts/p3-order-plan.md"
         ]
       }
     ],

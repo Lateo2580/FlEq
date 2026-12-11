@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "235457ea9b1dcc379c7a2fcc71a33bdb4778d38e",
-    "sha256": "8246ad5f65135e4408b6735ad04a2417d6731055bcbbdee10f45ed8b478a91bf",
+    "sha256": "6e41f7214408e0d805a0b303ad8dba1488331a18eafdb0de9111d062b5e75162",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-NM-D-PHASE3",
@@ -163,36 +161,24 @@
         "id": "P3-NM-AC01",
         "requirement": "区間 (2) の投入の時点（Q-NM-SOURCE）: (1) postMessage の mock（今は区間 (4) のために urgent の deadline の送出で onUrgentDeadline を呼ぶ）に、urgent へ checkpointGrant を送った瞬間に呼ぶ hook を足し、その要求の unit と送出の時刻（posted に積んだのと同じ値）を引数で渡す（推奨。posted の末尾を読み直さない）。posted の記録にも unit を持たせる (2) 区間 (2) の各試行は、hook を置いてから VYSE60 の続報を送り、unit が U-N の最初の権で、別 thread の投入側へ EEW を 1 件渡す（区間 (4) の onUrgentDeadline と同じ形）。窓の始まりはその権の送出の時刻（hook の引数）、終わりはその後に始まった U-N の encode の終わり。U-N 以外の unit の権では投入しない (3) 変えないもの: overlapped の判定（投入時刻が [始まり, 終わり) に入るか）、required（ceil(runs/2)）、row の列（injectToT0・t0ToT2・injectToT2・busyMs・sendDelayAfterFreeMs・encodeMs・encodeBytes）、setup と deliveryDelayMs (4) 区間 (2) の注記の「続報で保存させ」は成り立っていない（setup の後の VYSE60 の続報は U-N の世代を上げず、権は deliveryDelayMs=2000 の配送の完了ごとの reevaluate から出る、Q-NM-SOURCE）。注記を実際の振る舞いに合わせ、続報を送るのは保存の引き金ではなく区間 (1)・(3) と同じ入力の形で試行を進めるためだと 1 行書く (5) 区間 (2) の row に 2 列を足す: waitBehindEncodeMs = max(0, encode の終わり − EEW の要求を urgent へ送った時刻)（posted のうち place が urgent で、入力 ID が EEW の行。見つからないときは null にして集計から外す。null が 1 件でも出たら「median が 0 より大きいので 20 件中 10 件以上が重なった」の読みは使わず、waitBehindEncodeMs が 0 より大きい件数を数えて報告する）と、slackMs = encode の終わり − injectedAt（P3-NM-D-UPPER-BOUND）。hook を足す理由: 無いと EEW の投入が権の送出より約 1.9 秒早く、0/20 overlapped で測定が成り立たない【P3-UNIT-N-MEASURE-002 で (4) の注記を書き直した: 続報は送信の時刻も進めるので採られて U-N の世代を上げ、その返信の後に権が出る】",
         "evidenceRefs": [
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:46 «4f5b54463a0843d6»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:247 «978f53234c76af45»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:271 «87147e44d45e8c8b»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:282 «785c7a716c3c0193»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:283 «f2e70d6096ae9198»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:294 «3a8200464fc0c202»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:298 «96565fcfa7a78c5c»",
-          "reconstruction/src/runtime/composition-root.ts:941 «6ce06413a549c6e2»",
-          "reconstruction/src/runtime/composition-root.ts:1514 «6f4ddb1bb79ac527»",
-          "reconstruction/contracts/p3-unit-n-series.json:423 «dcc7b75bde50fb7f»",
-          "reconstruction/contracts/p3-unit-n-series.json:116 «786417eadddc3896»"
+          "reconstruction/test/nankai-unit/nankai-host.test.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-unit-n-series.json"
         ]
       },
       {
         "id": "P3-NM-AC02",
         "requirement": "区間ごとの結果の出力: m.record が成り立った区間の results を、その場で 1 行 console.info する（後の区間が止まっても、成り立った区間の試行数・最大・中央値が残る）。成り立たない区間は今どおり数字を出さずに throw する。末尾の P3-C8-AC11-RAW・P3-C8-AC11 の行は今のまま。足す理由: 今は数字が末尾の 1 行だけなので、区間 (3) の止まり（Q-NM-PROBE）で区間 (2) の数字が出ない",
         "evidenceRefs": [
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:200 «858dc2e34b48b7fa»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:323 «180a5f3cf5e5235a»",
-          "reconstruction/test/nankai-unit/nankai-host.test.ts:335 «dcc62b490b9de283»"
+          "reconstruction/test/nankai-unit/nankai-host.test.ts"
         ]
       },
       {
         "id": "P3-NM-AC03",
         "requirement": "Mac の報告（P3-NS-AC09 の形、Q-NS-AC09 の requiredEvidence）: FLEQ_C8_AC11=1 で nankai-host.test.ts の \"longest U-N\" を 5 回走らせ、各回の maxNankaiEncode の overlappedCount/tried と、injectToT0・t0ToT2・injectToT2・busyMs・encodeMs・encodeBytes・waitBehindEncodeMs・slackMs の max・median を出す。EEW の待ちは waitBehindEncodeMs の実測と、上限 encodeMs（＋権の送出から encode の始まりまでの数十 µs。厳密な上限は busyMs〔権の送出→encode の終わり〕なので、busyMs の max を並べる）で答える（P3-NM-D-UPPER-BOUND。encode の後の write・fsync・rename は await の非同期で EEW を塞がない）。encodeBytes は host 試験が組む状態の値で、P3-NS-T04 の状態とは別（P3-NS-T04 の console の値を並べて書く）。最大が約 40 ms を越えたら配送の前に作者へ報告する。U-Q の合法最大の encode の最中の値（C7 の AC12）と並べる。各回の試験の全体の rc と、赤ならどの区間で止まったか（P3-NM-D-PHASE3=B では区間 (3) で rc=1 の見込み）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-unit-n-series.json:423 «dcc7b75bde50fb7f»",
-          "reconstruction/contracts/p3-unit-n-series.json:424 «e998f3472a43d1fa»",
-          "reconstruction/contracts/p3-unit-n-series.json:116 «786417eadddc3896»",
-          "reconstruction/contracts/p3-unit-n-notice.json:195 «8c6ba717eae1f7ce»"
+          "reconstruction/contracts/p3-unit-n-series.json",
+          "reconstruction/contracts/p3-unit-n-notice.json"
         ]
       }
     ],

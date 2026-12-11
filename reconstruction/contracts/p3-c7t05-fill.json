@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "d2ce7158a4fef9be0ca2fef71077cc56b73beb23",
-    "sha256": "0898a0ef85267662259ff87101e85bbd5f08e78ca850a4d99922fbec4001b9f6",
+    "sha256": "3b6feb04ab0bb69594e0b5ff39d0150711a85ba11c2b97208ad6619caeb32192",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [],
     "questionResolutions": [
       {
@@ -120,25 +118,23 @@
         "id": "P3-STF-AC01",
         "requirement": "byte の超過の下準備: (1) 境界の件数 n は、heavy(1) の state と heavy(1)〜heavy(2) の state の encode の byte の差（区切りを含む heavy 1 件分）から floor((seismicUnitCodec.maxEnvelopeBytes − lp(0) だけの state の byte) / 1 件分) で見積もり、そこから decode で restored なら 1 ずつ増やし invalid なら 1 ずつ減らして境界を決める（二分探索でもよい）。1 件目から heavy を積んで毎回 state 全体を encode・decode する loop は残さない（見積もりから始める walk はよい）。見積もりは出発点で、境界を決めるのは decode。式は decode の上乗せ（seismic-unit.ts の generationBytes の emptyEnvelopeBytes に入る INPUT_BOUNDARY_MAX_BYTES・LOSS_TALLY_MAX_BYTES・UNREADABLE_CARDS_MAX_BYTES）を数えないので、見積もり＝境界を expect にしない。起草の計測では見積もり 49＝境界 49 で、decode は境界の確かめを含めて数回 (2) heavy(1)〜heavy(n) と lp(0) の state の decode が restored、heavy(1)〜heavy(n+1) と lp(0) の state の decode が invalid であることを expect で確かめる（今の loop の break の条件を明示の assert にする）。walk の最後の 2 回の decode（n と n+1）の結果をこの expect に兼ねさせ、同じ約 15 MB の state の decode を重ねない (3) probe は heavy(1)〜heavy(n) と lp(0) の withEvents のまま残す（後続の byBytes〔heavy(1) の VXSE53 が畳まれる〕・trainingGiant・受信 1 回の直列化 0 の確かめが probe を使う） (4) P3-C7-T05 の後続の expect と、ほかの it は変えない。試験の名前と数は同じ (5) 下準備の encode・decode は JSON.stringify の spy の前に済ませ、spy の確かめ（受信 1 回で state 全体を直列化しない）の対象に入れない",
         "evidenceRefs": [
-          "reconstruction/test/seismic-unit/seismic-unit.test.ts:378 «b7d0d2e24c68e688»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:63 «8cb830971ba4bd10»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1669 «71786c518c236331»"
+          "reconstruction/test/seismic-unit/seismic-unit.test.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts"
         ]
       },
       {
         "id": "P3-STF-AC02",
         "requirement": "注の上限の出どころ: P3-C7-T05 の it の中の「4 MiB」の 3 か所を今の器に合わせる。器の大きさは定数の名前（seismicUnitCodec.maxEnvelopeBytes＝seismic-unit.ts の GENERATION_LIMIT。P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた）で書き、byte の数を書かない（器が広がるたびに注が古くなったのが今回の原因の 1 つ）。(1) byte の超過の下準備の注（「byte の超過（4 MiB）では…」）は器の名前に替える (2) 件数の境界の注（「32-35_04_04（寄与 約 38 KB）の 512 件は 4 MiB を超え…」）は今の器でも成り立つ（Q-STF-DRAFT-FACTS の (4)）ので「4 MiB」を器の名前に替える (3) 長周期の注（「f9786edc27df の 256 件は 4 MiB を超える」）は今の器では成り立たない（256 件で約 4.5 MB）。括弧の根拠（「f9786edc27df の 256 件は 4 MiB を超える」）を外す（統合担当の決め、起草レビュー r0。今の器では f9786edc27df でも数えられるので、別の根拠を書き足さない）",
         "evidenceRefs": [
-          "reconstruction/test/seismic-unit/seismic-unit.test.ts:378 «b7d0d2e24c68e688»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:63 «8cb830971ba4bd10»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1669 «71786c518c236331»"
+          "reconstruction/test/seismic-unit/seismic-unit.test.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts"
         ]
       },
       {
         "id": "P3-STF-AC03",
         "requirement": "所要: (1) 手元で P3-C7-T05 が 1.5 秒未満を目安にする（起草の手元 4,819ms、うち下準備 4,395ms）。requiredCommands の verbose の回の所要を前と後で成果物に書く。1.5 秒に届かなければ、所要の内訳（下準備・後続の確かめ）を添えて報告する (2) 全 reconstruction 試験と、順を変えた回（--sequence.shuffle）が緑 (3) Windows の CI（test-windows.yml の test-windows (reconstruction, node 22)）の job が success（統合担当が配送で確かめる。unresolvedQuestions の Q-STF-WINDOWS-RUN）",
         "evidenceRefs": [
-          "reconstruction/test/seismic-unit/seismic-unit.test.ts:378 «b7d0d2e24c68e688»",
+          "reconstruction/test/seismic-unit/seismic-unit.test.ts",
           ".github/workflows/test-windows.yml",
           "reconstruction/vitest.config.ts"
         ]

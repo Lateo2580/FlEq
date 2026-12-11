@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "0e417215cd8043a8fde243bec0d19c23c3b9035e",
-    "sha256": "8845f4aa45ca8acdbec7cbd0c09fb66930839a3f9b36f2df818fc5a7d68eb4e2",
+    "sha256": "b853695f169c280bb83d96f41adc05c68613a66b304c01650d4ce2ed8b35aa44",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-ESC-D-FORM",
@@ -209,36 +207,28 @@
         "evidenceRefs": [
           "reconstruction/tools/corpus/manifest.json",
           "reconstruction/tools/corpus/check-manifest.mjs",
-          "reconstruction/src/domains/eew/eew.ts:478 «8d7d092a3fec67e2»"
+          "reconstruction/src/domains/eew/eew.ts"
         ]
       },
       {
         "id": "P3-ESC-AC02",
-        "requirement": "O01:4・O01:11 の期待（P3-ESC-D-REASON=A）: (1) step: O01:4 は fixtureId を test__fixtures__synthetic_VXSE43_same_version_correction、expectedRef を expected:O01:4 に、O01:11 は test__fixtures__synthetic_VXSE45_same_version_correction・expected:O01:11 に替える。receivedAt・evaluatedAt・inputSource・operationExpected（normal）は変えない（receivedAt は親の ReportDateTime より後で check-sequences を満たす） (2) expectationBasis（step と record の basisRefs を同じにする）: 「L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01」「L1: reconstruction/contracts/p3-version-material.json:448 «717c945906ed52fd» P3-VM-AC03 same で中身が違えば先の版を残す」「L1: reconstruction/contracts/p2-eew-unit.json:479 «be91a5dcbb153d33» R37 発表→訂正を抑えるのは仮定震源の非表示 M 差だけ」「L2: <合成の path>:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）」の 4 本 (3) 旧 → 新: unmet:O01:4 の record（decision {kind changed, change null}、effective null、subjects [normal/O01/input.requiredに記した対象（未充足）、revision 全 null]、notices null、intents null、input {required…, acquisition REST見込み…}、checks「受理した訂正は表示差分なしでも通知判定。具体 change と通知有無は Q-REV/Q-NOTICE。」）→ expected:O01:4 の record: decision {kind: unchanged, reason: stale}、effective {kind: active}、subjects [{subject: normal/VXSE43/20240417231454, revision: {reportDateTimeRaw: 2024-04-17T23:15:10+09:00, serialRaw: 2, infoTypeRaw: 訂正}}]、notices false、intents false、basisLevel 1、input null。checks は「同じ版（Control/DateTime・Serial・ReportDateTime が O01:3 と同じ）の訂正で、InfoType だけが発表→訂正と食い違い、仮定震源でない報。先に確定した O01:3 の版を残して採らず（P3-VM-AC03 の same で中身が違う組。R37 の発表→訂正の例外は仮定震源の非表示 M 差だけ）、通知しない。gate に未確認の印（保存しない）を付け、current は O01:3 のまま。subjects.revision は報自身の比較 tuple。」と運用区分の定型の 2 本。unmet:O01:11 も同じ旧から → expected:O01:11 の record: decision {kind: unchanged, reason: stale}、effective {kind: active}、subjects [{subject: normal/VXSE45/20240417231454, revision: {reportDateTimeRaw: 2024-04-17T23:15:38+09:00, serialRaw: 26, infoTypeRaw: 訂正}}]、notices false、intents false、basisLevel 1、input null。checks は O01:3 を O01:10 に替えた同じ字と運用区分の定型 (4) 根拠: 製品は same（version.ts:90 の Serial も同じ）→ 中身の比べが InfoType の食い違いで偽（eew.ts:478、仮定震源どうしの訂正だけ例外）→ held（version.ts:102）→ unchanged/stale（eew.ts:495）。spec の O01 の行（:1777）の「受理済み訂正は表示差分なしでも通知判定」は受理した訂正の決まりで、この報は受理しない (5) 後ろの 6 step（expected:O01:5〜7・12〜14）の期待は変えない",
+        "requirement": "O01:4・O01:11 の期待（P3-ESC-D-REASON=A）: (1) step: O01:4 は fixtureId を test__fixtures__synthetic_VXSE43_same_version_correction、expectedRef を expected:O01:4 に、O01:11 は test__fixtures__synthetic_VXSE45_same_version_correction・expected:O01:11 に替える。receivedAt・evaluatedAt・inputSource・operationExpected（normal）は変えない（receivedAt は親の ReportDateTime より後で check-sequences を満たす） (2) expectationBasis（step と record の basisRefs を同じにする）: 「L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01」「L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03 same で中身が違えば先の版を残す」「L1: reconstruction/contracts/p2-eew-unit.json:465 «be91a5dcbb153d33» R37 発表→訂正を抑えるのは仮定震源の非表示 M 差だけ」「L2: <合成の path>:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）」の 4 本 (3) 旧 → 新: unmet:O01:4 の record（decision {kind changed, change null}、effective null、subjects [normal/O01/input.requiredに記した対象（未充足）、revision 全 null]、notices null、intents null、input {required…, acquisition REST見込み…}、checks「受理した訂正は表示差分なしでも通知判定。具体 change と通知有無は Q-REV/Q-NOTICE。」）→ expected:O01:4 の record: decision {kind: unchanged, reason: stale}、effective {kind: active}、subjects [{subject: normal/VXSE43/20240417231454, revision: {reportDateTimeRaw: 2024-04-17T23:15:10+09:00, serialRaw: 2, infoTypeRaw: 訂正}}]、notices false、intents false、basisLevel 1、input null。checks は「同じ版（Control/DateTime・Serial・ReportDateTime が O01:3 と同じ）の訂正で、InfoType だけが発表→訂正と食い違い、仮定震源でない報。先に確定した O01:3 の版を残して採らず（P3-VM-AC03 の same で中身が違う組。R37 の発表→訂正の例外は仮定震源の非表示 M 差だけ）、通知しない。gate に未確認の印（保存しない）を付け、current は O01:3 のまま。subjects.revision は報自身の比較 tuple。」と運用区分の定型の 2 本。unmet:O01:11 も同じ旧から → expected:O01:11 の record: decision {kind: unchanged, reason: stale}、effective {kind: active}、subjects [{subject: normal/VXSE45/20240417231454, revision: {reportDateTimeRaw: 2024-04-17T23:15:38+09:00, serialRaw: 26, infoTypeRaw: 訂正}}]、notices false、intents false、basisLevel 1、input null。checks は O01:3 を O01:10 に替えた同じ字と運用区分の定型 (4) 根拠: 製品は same（version.ts:90 の Serial も同じ）→ 中身の比べが InfoType の食い違いで偽（eew.ts:478、仮定震源どうしの訂正だけ例外）→ held（version.ts:102）→ unchanged/stale（eew.ts:495）。spec の O01 の行（:1777）の「受理済み訂正は表示差分なしでも通知判定」は受理した訂正の決まりで、この報は受理しない (5) 後ろの 6 step（expected:O01:5〜7・12〜14）の期待は変えない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6»",
-          "reconstruction/contracts/p3-version-material.json:448 «717c945906ed52fd»",
-          "reconstruction/contracts/p2-eew-unit.json:479 «be91a5dcbb153d33»",
-          "reconstruction/contracts/p2-eew-unit.json:556 «75e2a617600f8aad»",
-          "reconstruction/src/contracts-revision/version.ts:90 «239c1ef5af8af27e»",
-          "reconstruction/src/contracts-revision/version.ts:96 «1454e490399f6a5f»",
-          "reconstruction/src/contracts-revision/version.ts:102 «286ade55e599c93b»",
-          "reconstruction/src/domains/eew/eew.ts:478 «8d7d092a3fec67e2»",
-          "reconstruction/src/domains/eew/eew.ts:495 «60c99fd18b9fdf9b»",
-          "reconstruction/src/domains/eew/eew.ts:489 «606fb37c19d521ea»",
-          "reconstruction/contracts/p3-final-gate.json:180 «f253af6f9e078290»"
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-version-material.json",
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p3-final-gate.json"
         ]
       },
       {
         "id": "P3-ESC-AC03",
         "requirement": "C22 の T01 で 8 step が流れて一致する: (1) O01:4・5・6・7・11・12・13・14 が flow の表に入り（unmet の後の dependsOnUnmet から外れる、oracle.test.ts:45・:53）、mismatches 0 のまま (2) oracle.test.ts の数: unmet 90 → 88、dependsOnUnmet 13 → 7、flow 365 → 373、dependsOnUnmet の一覧は [O02:4, O03:8, O03:10, O03:11, O03:12, O03:13, O03:14]。withdrawn 10・injectFailure 44・afterInjectFailure 47（と action 別の [23, 11, 6, 4, 3]）・hollow 13・prepared 15 は変えない。:410 のコメントに「2026-11-13 の P3-EEW-SAME-CORRECTION-001 で O01:4・11 に入力を足した」を足す (3) T02 も緑のまま（見込み: 新しく流れる取消 O01:5・O01:12 は U-E だけが変え、保存の inputIds に入る。走らせて確かめていない） (4) O01:4・11 の actual が AC02 と違うか、O01:5〜7・12〜14 のどれかが (5) の直しの後も食い違うか、T02 が落ちたら、期待も製品も変えずに actual・expected を添えて止めて報告する (5) oracle の読みの直し（統合担当の決め、2026-11-13 起草レビュー r0 の Opus P1・ヘルツ P2-1。担い手は本契約）: U-E の取消の採用は current を [] にし、gates に terminal で InfoType 取消の gate を残す（eew.ts:599〜:605。P4-EEW-DISPLAY-001 の後は、EventID に current があれば取消の current〔terminal true、source は取消の報〕を作り、gate も残す〔P4-EEW-AC01 (2)〕。effectiveOf は current に終端の current があれば gate と同じ式〔取消なら cancelled、ほかは released〕で inactive と読む〔oracle.test.ts:149、P4-EEW-AC01 (9)〕。O01:5〜:7 の期待と数は変えない）。recordOf は current に無ければ gates を引き、effectiveOf は effective の欄の無い記録を active と読む（:117・:118）ので、O01:5〜7・12〜14 の effective が期待 inactive/cancelled に対し active になる（製品の誤りではない）。effectiveOf の :116（record == null の行）の直後、effective === undefined の判定より前に、unit が U-E で record が gate の記録（retainUntil を持つ記録。current に無く gates から引いたもの）なら { kind: inactive } を返し、cause は record.source.infoTypeRaw === \"取消\" なら cancelled、record.terminal === true なら released、ほかは expired とする 1 行を足す（無いと U-E の取消の後の effective を T01 で比べられない。品質レビューの P2 で、取消の terminal の gate だけを読む形からこの形に強めた〔配送の改訂、統合担当 2026-11-13〕。current を消す変異で O01:4・11 が落ちることを実装担当が確かめた）。:114 のコメントにこの読み〔U-E の gate は current が無いので取消なら cancelled・終わりなら released・ほかは expired〕を足す（行の中の書き足しで行の数は変えない）。起草レビューで Opus がこの直しを当てて流し、mismatches 0・T02 緑・数は unmet 88・dependsOnUnmet 7・flow 373・hollow 13・prepared 15 を確かめた",
         "evidenceRefs": [
-          "reconstruction/test/final-gate/oracle.test.ts:77 «c7a23bcb4c556234»",
-          "reconstruction/test/final-gate/oracle.test.ts:85 «727527e52dd61434»",
-          "reconstruction/test/final-gate/oracle.test.ts:371 «3d60ff180164f361»",
-          "reconstruction/test/final-gate/oracle.test.ts:156 «bfe87cf0fab19b4c»",
-          "reconstruction/src/domains/eew/eew.ts:599 «b0942936e8d96798»",
-          "reconstruction/contracts/p3-final-gate.json:822 «89a900a299a6e44b»"
+          "reconstruction/test/final-gate/oracle.test.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p3-final-gate.json"
         ]
       },
       {
@@ -246,16 +236,15 @@
         "requirement": "fixture の件数を数える既存の試験の期待を直す（理由: corpus に 2 本足すため。直す前の報告はこの条文で済ませる）: (1) P1-T01（p1-parser-boundary.test.ts:46〜:50）は行 292 → 294、decoded 291 → 293、偽の decode で差の出る行 291 → 293。新しい 2 本の分類は親と同じ（eew.warning・eew.forecast、documentTimes も同じ）で差 0 (2) P2-A4-T09（eew-unit.test.ts:1169）は fixtures 14 → 16、normalCorpus 12 → 14。新しい 2 本は空の state から採られ（手元の版が無いので adopt）、gate 1 件・view の active 1・codec の往復が通る。rejected 0・invalidSynthetic 2・semanticUnavailable 0 は変えない",
         "evidenceRefs": [
           "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
-          "reconstruction/test/eew-unit/eew-unit.test.ts",
-          "reconstruction/test/eew-unit/eew-unit.test.ts:1173 «2dfd6ef639261923»"
+          "reconstruction/test/eew-unit/eew-unit.test.ts"
         ]
       },
       {
         "id": "P3-ESC-AC05",
         "requirement": "製品と保存を変えない: reconstruction/src/ と旧築（src/）を変えない。保存の形と版を変えない。AC02・AC03 を満たすのに製品の変更が要ると分かったら、変えずに理由を書いて止める",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:478 «8d7d092a3fec67e2»",
-          "reconstruction/src/contracts-revision/version.ts:102 «286ade55e599c93b»"
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/contracts-revision/version.ts"
         ]
       },
       {

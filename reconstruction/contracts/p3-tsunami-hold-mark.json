@@ -1,11 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "4241a02dd87ac72b6a8b51fdf23899b12d49fc49",
-    "sha256": "2fc8878cde6f87cf8416827db44a0087c61a28804c8d80bd3f55ab5d32514dfe",
+    "sha256": "f7a1a30c1799976eb979dba85ab74ddf01e1e0647b1ec0e19bf9a4ffd5372a33",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "93eb07789e1809b513b910492ab9137fcefcf91bede9bbaf8925318ae83d46f6",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:382 «4a6174cc3258dd08»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-THM-D-SHOW",
@@ -162,20 +160,10 @@
         "id": "P3-THM-AC01",
         "requirement": "hold の表示差分。場面: 10:00 の VTSE41 を手元に持ち、10:02 に同じ Control/DateTime で InfoType を訂正にした写し（中身が違う）が届く（取消だと newer で採られて hold に入らないので訂正で受ける。unreadable-order4.test.ts の K7 の hold の列と同じ形）。手元の版は変わらず、後着の報の ReportRef が記録の unconfirmed に入る（P3-VM-AC03・AC04 のまま）。今は hold が退去の分だけを changes に返すので、displayChanges が空で contentRevision が進まず、owner が view を出し直さない。印は state と保存には入るが、公開の view に載るのは保存→再起動の後になる。(1) hold は印を付けた記録の [before, after] を changes に積む。before は印を付ける前の記録、after は印を付けた記録（fit は target を退去しないので、fit の返した配列の同じ subject の記録と同じ object）。fit の配列から .find し直して積む形でも、U-V の hold（volcano-unit.ts:490）と同じく作った object をそのまま積む形でもよい。退去の [item, null] は今どおり続けて積む (2) 呼び手は 3 つ（予報の版、観測の版、観測の fragment の食い違い）で、全部 hold を通るので直すのは hold の 1 か所 (3) 表示の判定は reduceTsunamiUnit の今の式のまま。見える記録なら displayChanges が 1 件、contentRevision が 1 進み、owner が同じ受信の views に U-T の view を載せる。見えない記録（解除・取消・forecastEnded・期限切れの保留の観測）は before も after も見えないので displayChanges を出さず、contentRevision も進まない。印は state と保存に今どおり入る (4) 同じ印の再送（found.unconfirmed === mark）は今どおり changes が空で、contentRevision も state も変わらない (5) 容量で fit が null のときは今どおり印を置かず uncovered (6) 書き換えるのは hold の marked の行と return の行だけで、tsunami-unit.ts の行の数を変えない。hold の中の行を引く «» は他の契約に無く、後ろの行は 13 の契約が引いている。volcano-unit.ts の hold と同じく行の中に足す。as は足さない。無いと: 印の付いた記録が view に載らないまま表示が続き、次の採用で view-projector の U-T の byte の積み上げが印の分だけ少なくなる（tsunamiTally の bytes は印を含み、before の記録には印があるが、足した時の after には無かった）。 (7) 原文の改訂: 配送で統合担当が P3-VM-AC04 の注（p3-version-material.json:475 の「U-T の hold〔tsunami-unit.ts〕は同じ形のまま（本契約の範囲で別に直す）」）に、本契約（P3-TSUNAMI-HOLD-MARK-001）で U-T の hold も [before, after] を積む形に直した旨を当てる。:475 を «» で引く契約は無いので行の中の書き換えで済む。K14 の Q-UM-IMPL-4 の remaining (2) は記録なので書き換えない",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:326 «ec41e8012bcc4dde»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:332 «2ea73e2f02471c34»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:338 «148cfd9a667f1b6d»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:276 «33b6c1d1890320dc»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:382 «0462df3e207f7c49»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:510 «1703a782dad88467»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:542 «bdb7633bb66e721b»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:130 «06ac885d3f2af355»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:928 «d6d6a7911c263667»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:943 «0b090a0844159bfb»",
-          "reconstruction/src/runtime/owner-runtime.ts:307 «25365ae90f8fc771»",
-          "reconstruction/src/runtime/owner-runtime.ts:312 «be3f4e972d8f8f84»",
-          "reconstruction/src/view-projector/view-projector.ts:285 «f7871bc3b24b07a6»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:490 «e13060a8df0a2ece»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
           "reconstruction/contracts/p3-unreadable-mark.json"
         ]
       },
@@ -183,23 +171,19 @@
         "id": "P3-THM-AC02",
         "requirement": "変えないこと: (1) 通知: hold の intents と outcomes は今どおり 0 件で鳴らさない。決定は unchanged・stale、診断は今の WARN のまま (2) 版の比べ: stepVersion・compareVersion・nextMark と印の外し方を変えない (3) 保存: schemaVersion は p3-tsunami-unit-v9 のまま、encode・decode・GENERATION_LIMIT を変えない。contentRevision は今どおり保存しないので、開発機の保存の初期化は要らない (4) view の形: semanticRevision は印を含まないので変わらない。印は shown がそのまま通すので toTsunamiView を変えない (5) 確認の状態: addedScopes は before と after の eventId が同じなので scope を足さない。retireConfirmation と retiredEvents は after が null のときだけ動く (6) 端末: inputTerminal は accepted の outcome で決まるので行が増えない (7) 受信経路の計算量: hold は今も記録の一覧を 1 回なめて fit を通す。足すのは同じ subject を 1 回引く分（作った object を積む形なら引かない）と表示差分 1 件で、view の出し直しと tally は採用の受信と同じ経路の記録 1 件ごと。全件×全件の走査も state 全体の直列化も足さない。印の変わらない再送は AC01 の (4) の早期の戻りで通らない",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:31 «9990a6c0103131f7»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:947 «6334142030400210»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:950 «783c1876ed348553»",
-          "reconstruction/src/units/notice-mark.ts:164 «dd4ef5d14d102b12»",
-          "reconstruction/src/contracts-revision/version.ts:105 «a9f7735039cb2773»",
-          "reconstruction/src/runtime/shared-runtime.ts:384 «fddd47d7bf303a78»",
-          "reconstruction/src/runtime/shared-runtime.ts:391 «dcf54628cb4076c1»",
-          "reconstruction/src/terminal/material.ts:381 «2be327932f009c34»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/src/runtime/shared-runtime.ts",
+          "reconstruction/src/terminal/material.ts"
         ]
       },
       {
         "id": "P3-THM-AC03",
         "requirement": "見え方（P3-THM-D-SHOW=A の裁定）: 端末と Chrome の文字と色は変わらない。buildTsunamiPaint は unconfirmed を読まない。変わるのは (1) snapshot の current.tsunami の view の JSON に、印の付いた受信で unconfirmed が載る (2) contentRevision が進むので tsunamiContentChanged が真になり、Chrome が津波のカードと海岸線を 1 回作り直す。同じ中身で作り直すので、見て分かるのは大津波警報の海岸線の点滅（tsu-blink）の位相が 1 回戻ることだけ。ふつうの続報の受信と同じ動き。(2) は表示側の動きなので unit の試験は置かない（P3-THM-T01 は (1) を受ける）。測定 e01 では tsunamiRevisionConflict が 1 件でもある窓は判定の段で未確認になる（judge.ts の TSUNAMI_STATE_BREAKS と窓ごとの broken）ので、hold で印が view に載っても測定の結果は変わらない",
         "evidenceRefs": [
-          "reconstruction/src/display/chrome-eew/pure.ts:265 «cff67546f26ea7b1»",
-          "reconstruction/src/display/chrome-eew/pure.ts:30 «2bb50705f07625a8»",
-          "reconstruction/src/display/chrome-eew/index.html:83 «3f71e4c05d0f5fcb»"
+          "reconstruction/src/display/chrome-eew/pure.ts",
+          "reconstruction/src/display/chrome-eew/index.html"
         ]
       }
     ],
@@ -219,7 +203,7 @@
         "purpose": "contractBoundary",
         "referenceIds": [
           "P3-THM-AC01",
-          "reconstruction/test/unreadable-mark/unreadable-order4.test.ts:261 «6a955250f05d8029»"
+          "reconstruction/test/unreadable-mark/unreadable-order4.test.ts"
         ],
         "behavior": "契約の境界。同じ後着の写しの再送は displayChanges が空で contentRevision も state も変わらない。32-39_13_07 の VTSE41（初めから released で view に出ない記録、P3-C5 の解除の試験と同じ fixture）に同じ Control/DateTime で InfoType を訂正にした写しを受けると、state に印が入り、displayChanges は空で contentRevision は据え置き、views に U-T は載らない"
       }
