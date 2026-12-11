@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ff0a197f8cb78bb0961ef72226084ede64a43043",
-    "sha256": "01797853f78a7bd2cb35c2b5ef72618b058f21d4614f178acf334e3ac1e00506",
+    "sha256": "a30c8790c1da197c77170e652152c2302f098630dfb01a773100219b82f2b4bf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -61,6 +61,13 @@
         "source": "作者の言葉 2026-12-11 16:3x（ご主人が AskUserQuestion で選んだ選択肢の字。問いの字と選択肢の説明は統合担当〔親〕が書いた）",
         "closed": "〔作〕行の照合の契約は「A ゲートまで、main は再度聞く (Recommended)」、配送の決まり AC05 は「A 入れる (Recommended)」。〔作〕が裏付けるのは 2 つの選択肢の字を選んだことまで。発注前点検（統合担当、2026-12-11）: P4-CPR-D-DELIVERED を A で確定した。配送を終えていない契約は、ff0a197f の履歴の commit の題で確かめて P4-EEW-DISPLAY-001（発注 1b が残る）の 1 本。baseOid は本契約の file を持つ r2 の最後の commit（11638055、ff0a197f の上）にした（ff0a197f は本契約の file を持たず、check-contract.mjs の git cat-file で止まる）",
         "remaining": "main に載せるかは、ゲートの後に作者に再度聞く"
+      },
+      {
+        "id": "Q-CPR-DELIVERY",
+        "status": "closed",
+        "source": "統合担当の配送の記録（2026-12-11 17:0x）",
+        "closed": "配送 commit 1f3cf682（発注前点検 d4d03b4f）。Mac mini のゲート 13 段 rc 0（tsc 4 本・reconstruction の vitest と shuffle・checker 3 本・build・npm test、328 秒）。ヘルツの総合レビュー 条件付き GO・P1 なし（thread 01a26418。条件は後続の N0 の AC12 と X0 の AC03 の字をそれぞれの発注前点検で直すこと）。作者の裁定（2026-12-11 17:0x、AskUserQuestion で選んだ字）: 「A main まで (Recommended)」。統合担当の検収: 対象 207 本・path にした引用 10,181・消した重複 5,294・frozen で残した 177・(3)(b) で残した 6・付け直し 1,582＋41・手直し 5、付け直しの前後の字の比べで違うのは残存 (7) の 1 件だけ",
+        "remaining": "main から personal への取り込みは別（p3-seismic-unit.json の衝突 2 か所は main 側を取る）"
       }
     ],
     "operationContract": {
