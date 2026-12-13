@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "bec88b508873f758b55940b879a2b7382826a0d410ae2bb77a848bdde6bb4a21",
+    "sha256": "3d565ce8b831a9fa3947d135599411a1b2829b4c1282bdc7f62e1d1cf4abaa68",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -244,7 +244,7 @@
       {
         "id": "P4-NTS-D-SEQUENCES",
         "kind": "統合担当",
-        "A": "R11・R13 が案に裁定されたら、統合担当が配送で sequences.json の expected:O08:17（題「東京都記録的短時間大雨情報（対応電文未確認）」）と expected:O07:62（題「[期限切れ] ○○川上流レベル３氾濫警報（継続）」）の字を新しい字に改め、全契約の meta.sequencesSha256 と meta.sha256 を取り直す",
+        "A": "R11・R13 が案に裁定されたら、統合担当が配送で sequences.json の expected:O08:17（題「東京都記録的短時間大雨情報（対応電文未確認）」）と expected:O07:62（題「[期限切れ] ○○川上流レベル３氾濫警報（継続）」）の字を新しい字に改め、sequences.json の meta.sha256 と、字を改めた契約の meta.sha256 を取り直す（契約の meta.sequencesSha256 は P4-CONTRACT-PATH-REFS-001 で消えた）",
         "B": "sequences.json の字は変えず、古い期待として残す",
         "recommended": "A",
         "provisional": "A",
@@ -395,7 +395,7 @@
       "reconstruction/assets/sounds/weather-critical.wav（発注 3 の AC09: 生成し直した 1 本だけ）",
       "docs/specs/sound-design-system.md（発注 3 の AC09: :56 の行の中だけ）",
       "reconstruction/test/ の各試験 file（testMapping の T01〜T07 の describe を file の末尾に足すことと、AC05 (8) の字の置き換えと、AC11 (5) で報告して承認を得た期待の書き換えだけ）",
-      "統合担当だけ（AC12、配送の commit）: AC12 (2) に挙げた契約 JSON（原文の改訂と meta.sha256）、AC12 (3) の «» の付け直し、reconstruction/tools/corpus/sequences.json と全契約の meta.sequencesSha256（P4-NTS-D-SEQUENCES=A のとき）、docs/specs/reconstruction-p0-contracts.md（H11 の L4 の分）、reconstruction/contracts/p4-order-plan.md（§2.1 の N0 の行）、本契約の questionResolutions"
+      "統合担当だけ（AC12、配送の commit）: AC12 (2) に挙げた契約 JSON（原文の改訂と meta.sha256）、AC12 (3) の «» の付け直し、reconstruction/tools/corpus/sequences.json（P4-NTS-D-SEQUENCES=A のとき）、docs/specs/reconstruction-p0-contracts.md（H11 の L4 の分）、reconstruction/contracts/p4-order-plan.md（§2.1 の N0 の行）、本契約の questionResolutions"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -596,7 +596,7 @@
       },
       {
         "id": "P4-NTS-AC12",
-        "requirement": "統合担当だけ（配送の commit）: (1) 各発注の配送で、作者の裁定のとおりに P4-NTS-D-TEXT の rows の表を作者へ見せた記録（日時・選んだ行）を questionResolutions に書く (2) 原文の改訂（裁定された行と分岐ごと。改訂した契約の meta.sha256 を取り直す）: R3 は P3-TSUNAMI-UNIT-001 の Q-NOTICE.payload の並び。R6 は p2-eew-unit.json の「仮定震源要素なら震源名と M を『仮定震源』一語に置き換え」「本文を作るときだけ震源名を仮定震源へ置換する」の 2 か所。R9 は p3-unreadable-mark.json・p3-recovery.json・p3-final-review-fix.json の字。R10 は p3-currency-coverage.json。R11 は p3-briefing-unit.json・p3-notice-ledger.json・p3-weather-notice.json・p3-terminal-layout10.json・p3-terminal-rain-evict.json。R12 は p3-currency-coverage.json・p3-seismic-unit.json・p3-tsunami-unit.json。R13 は p3-flood-unit.json（P3-C11-ACTIVE-EXPIRY=D の題の字）・p3-expiry-form.json。R7 を案にしたときは P3-NOTICE-LEDGER-001 の P3-NL-D-FINAL-OVERLAP。D-FLOOD-DEFAULT・D-FLOOD-OBSERVED は P3-UNIT-R-001 の P3-C11-NOTICE-LEVELS、P3-CLI-REPL-001 の Q-CLI-O2-AUTHOR の既定の分野、P3-WEATHER-NOTICE-001 の H11-SCOPE の「洪水は触らない」。D-L4-SOUND=B は P3-WEATHER-NOTICE-001 の AC08 と spec §16 の H11 の L4 の分。D-SOUND-CLASH=B は sound-design-system.md（AC09）。sequences.json は P4-NTS-D-SEQUENCES=A のとおり expected:O08:17（R11）と expected:O07:62（R13）の字を改め、全契約の meta.sequencesSha256 と meta.sha256 を取り直す (3) «» の付け直し: (a) 他の契約の行: notification-gate.ts:34（p3-weather-notice.json:714）、notification-gate.ts:36（p3-heat-sound-normal.json:157・p4-persona-walk-tools.json:330）、landslide-unit.ts:168（p3-weather-notice.json:688、D-L4-SOUND=B のとき）、flood-unit.ts:221（p3-unreadable-mark.json:670）と :379（p3-h27-live-units.json:311）（D-FLOOD-DEFAULT=B のとき）、R7 を案にしたときの eew.ts:687（p3-notice-ledger.json:652） (b) 本契約自身の evidenceRefs: 発注 1 の後は seismic-unit.ts:507・:538。発注 2 の後は tsunami-unit.ts:456・:459・:460・:178・:724・:733・:1003・:1232、seismic-unit.ts:774・:1119・:1129、eew.ts:677、eew-unit.ts:349、notice-mark.ts:224、briefing-unit.ts:40・:298、flood-unit.ts:436。発注 3 の後は notification-gate.ts:36、landslide-unit.ts:167、flood-unit.ts:190・:210・:221・:255・:378・:379、weather-current-notice.ts:260・:263、render-sounds.mjs:15、sound-design-system.md:56、tsunami-unit.test.ts:538・tsunami-unit.ts:468・:470。reconstruction 外の道具 reanchor-target.py で anchor の中身から付け直し、付け直した契約の meta.sha256 も取り直して check-contract・check-sequences を回す。列挙の外の FAIL は想定外として止める (4) バックログ: 「通知音の分野別化」を完了へ（Q-NTS-SOUND-DOMAIN）。「通知の出し直しと新しい報を文面で見分けられるようにする」は前提の訂正と講義の質問への答えを書いて完了へ（Q-NTS-R1-REMOVED の (a)）。「U-Q の通知の M」「洪水予報の既定」の項に配送の commit を刻む (5) 計画 p4-order-plan.md §2.1 の N0 の行に、監査カード §2 の 5 件を N0 で拾ったこと（W0 の行の外）を書き足す",
+        "requirement": "統合担当だけ（配送の commit）: (1) 各発注の配送で、作者の裁定のとおりに P4-NTS-D-TEXT の rows の表を作者へ見せた記録（日時・選んだ行）を questionResolutions に書く (2) 原文の改訂（裁定された行と分岐ごと。改訂した契約の meta.sha256 を取り直す）: R3 は P3-TSUNAMI-UNIT-001 の Q-NOTICE.payload の並び。R6 は p2-eew-unit.json の「仮定震源要素なら震源名と M を『仮定震源』一語に置き換え」「本文を作るときだけ震源名を仮定震源へ置換する」の 2 か所。R9 は p3-unreadable-mark.json・p3-recovery.json・p3-final-review-fix.json の字。R10 は p3-currency-coverage.json。R11 は p3-briefing-unit.json・p3-notice-ledger.json・p3-weather-notice.json・p3-terminal-layout10.json・p3-terminal-rain-evict.json。R12 は p3-currency-coverage.json・p3-seismic-unit.json・p3-tsunami-unit.json。R13 は p3-flood-unit.json（P3-C11-ACTIVE-EXPIRY=D の題の字）・p3-expiry-form.json。R7 を案にしたときは P3-NOTICE-LEDGER-001 の P3-NL-D-FINAL-OVERLAP。D-FLOOD-DEFAULT・D-FLOOD-OBSERVED は P3-UNIT-R-001 の P3-C11-NOTICE-LEVELS、P3-CLI-REPL-001 の Q-CLI-O2-AUTHOR の既定の分野、P3-WEATHER-NOTICE-001 の H11-SCOPE の「洪水は触らない」。D-L4-SOUND=B は P3-WEATHER-NOTICE-001 の AC08 と spec §16 の H11 の L4 の分。D-SOUND-CLASH=B は sound-design-system.md（AC09）。sequences.json は P4-NTS-D-SEQUENCES=A のとおり expected:O08:17（R11）と expected:O07:62（R13）の字を改め、sequences.json の meta.sha256 と、字を改めた契約の meta.sha256 を取り直す (3) «» の付け直し: (a) 他の契約の行: 0 件（main 88d681ee。起草の時の notification-gate.ts:34・:36、landslide-unit.ts:168、flood-unit.ts:221・:379、eew.ts:687 を引く ref は P4-CONTRACT-PATH-REFS-001 で path だけになった）。配送の木で、他の契約の meta.contractTypeRef・evidenceRefs・referenceIds に残っている行の引用だけを照合する (b) 本契約自身の evidenceRefs: 発注 1 の後は seismic-unit.ts:507・:538。発注 2 の後は tsunami-unit.ts:456・:459・:460・:178・:724・:733・:1003・:1232、seismic-unit.ts:774・:1119・:1129、eew.ts:677、eew-unit.ts:349、notice-mark.ts:224、briefing-unit.ts:40・:298、flood-unit.ts:436。発注 3 の後は notification-gate.ts:36、landslide-unit.ts:167、flood-unit.ts:190・:210・:221・:255・:378・:379、weather-current-notice.ts:260・:263、render-sounds.mjs:15、sound-design-system.md:56、tsunami-unit.test.ts:538・tsunami-unit.ts:468・:470。reconstruction 外の道具 reanchor-target.py で anchor の中身から付け直し、付け直した契約の meta.sha256 も取り直して check-contract・check-sequences を回す。列挙の外の FAIL は想定外として止める (4) バックログ: 「通知音の分野別化」を完了へ（Q-NTS-SOUND-DOMAIN）。「通知の出し直しと新しい報を文面で見分けられるようにする」は前提の訂正と講義の質問への答えを書いて完了へ（Q-NTS-R1-REMOVED の (a)）。「U-Q の通知の M」「洪水予報の既定」の項に配送の commit を刻む (5) 計画 p4-order-plan.md §2.1 の N0 の行に、監査カード §2 の 5 件を N0 で拾ったこと（W0 の行の外）を書き足す",
         "evidenceRefs": [
           "docs/specs/sound-design-system.md:56 «719883924cf13057»",
           "reconstruction/src/cli/notification-gate.ts:36 «752b5a0900fb0bb1»",
