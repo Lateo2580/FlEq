@@ -33,12 +33,12 @@
 | 数字の箱: 幅 1ch・字は中央。年月日・時分・秒に当てる（作者の裁定 2026-12-06 05:34・06:17）。組の中央寄せは残り、組の位置も動かない（spec:880） | docs/specs/reconstruction-display-design.md:880 «11bd6c0ca3eaecc0» | AC02・AC03・AC04 |
 | 「時刻不明」は箱に入れず中央に出す〔統決〕。Mac の実測（1ch・組の幅・余り）と、Pi では測っていないこと | docs/specs/reconstruction-display-design.md:881 «abf43e52bb9841c5» | AC02・AC04・§1.3 |
 | `.fx-d` は inline-block・幅 1ch・字は中央（bundle.css:182〜:183） | docs/specs/reconstruction-display-design.md:926 «5ca8fff4c2471bb0» | AC02 |
-| 時計を動かす条件の「6 件の間」を「左の列が 3 枚の間」に読み替え、列の中だけで詰める | docs/specs/reconstruction-display-design.md:890 «db0fd7495564f914» | AC01 (3)・AC04（D-SIX-CONDITION） |
+| 時計を動かす条件の「6 件の間」を「左の列が 3 枚の間」に読み替え、列の中だけで詰める | docs/specs/reconstruction-display-design.md:890 «ec7987621f21ab72» | AC01 (3)・AC04（D-SIX-CONDITION） |
 | 使う側が渡すもの「日本時間の年月日・時・分・秒」 | docs/specs/reconstruction-display-design.md:373 «f851ab6e0b36458a» | AC01・AC03 |
 | 秒は時分の後ろ、コロンなし、`space-2`（8px）空け、28px の太字、下端を時分とそろえる、class `.fx-clock-sec` | docs/specs/reconstruction-display-design.md:826 «71ef8e045ffd9576»、:859 «5af6bfc9a10663c7» | AC02 |
 | 年月日 30px、時分 56px の太字、秒 28px の太字 | docs/specs/reconstruction-display-design.md:369 «3fdaccc244fafa73»、:392 «55e88ecce269bbfd» | AC02 |
 | 秒 28px は 30px の決まりの例外 4 | docs/specs/reconstruction-display-design.md:151 «dd81d38fc947f4c7» | AC02 |
-| 時刻だけの箱（左の列が 3 枚で、かつ F が時計に重なる表示スケール。6 段では 100% だけ）: 中心 x 960・上 960・幅 272（x 824〜1096）・左右の余白 14・高さ 80 | docs/specs/reconstruction-display-design.md:815 «eacd5c23c3f9ffa2»、:368 «83f8f98b29d9c0e8»、:214 «45523828c5bf80e1» | AC04 |
+| 時刻だけの箱（左の列が 3 枚で、かつ F が時計に重なる表示スケール。6 段では 100% だけ）: 中心 x 960・上 960・幅 272（x 824〜1096）・左右の余白 14・高さ 80 | docs/specs/reconstruction-display-design.md:815 «eacd5c23c3f9ffa2»、:368 «e1f6feffbd76ba71»、:214 «45523828c5bf80e1» | AC04 |
 | `.fx-clock.is-time` は幅 272px・左右の内側 14px | docs/specs/reconstruction-display-design.md:854 «004f8a3edb13b6b7» | AC04（§2 の D-SIX-PAD） |
 | 倍率（表示スケール）の基点と、F が時計に重ならない段では動かさない決まり。DS-GAP-12（問い 4 が DS に写っていない食い違い）は r8 で解消 | docs/specs/reconstruction-display-design.md:722 «e0c991e1f0f9bb3d»、:865 «d2fe73eafb20f0e7» | 範囲の外（§6） |
 | 表示スケールの欄と段（100・90・80・70・60・50%） | docs/specs/reconstruction-display-design.md:885 «4f48ccf8f5ef446a»、:886 «2dacbb8fd8244c4f» | 範囲の外（§6）。本契約は 100% |
