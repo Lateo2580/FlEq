@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a10e052f856dd5bc73e91fb336fdf83aacf56b74",
-    "sha256": "915f92fc0223d53be781990b31c538fa0090e26d9f98486a2608ead1b2b6ddab",
+    "sha256": "337f0a0be027c6f09bc190f02c5ee1f556691f3700c9983a9fd1dac33b30162d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -542,7 +542,7 @@
         "referenceIds": [
           "P4-MAP-AC05"
         ],
-        "behavior": "受入条件。cards と報が 0・1・2・6 の入力で、× 印の数と芯の token（cards 1 は epicenter、2 以上は letter の eq-a〜eq-f）。通常の報 1 件と試験のカード 1 枚の場面（cards 2、reports は通常の報 1 件。試験の報は入力に入らない）で芯が letter の色（今の形、DS-OPEN-129）。name が null の名札なし、cards 2 以上で各名札に letter の札がある、名札が区域の字の箱と重ならず陸の形の外にある。detectOnly の報（epi あり）1 件だけで paints が空の入力で map・marks・title が空。detectOnly の報と通常の報の 2 件で、通常の報の × 印・名札・塗りが出て芯は letter の色。assumed の報は × 印も名札も無く塗りは出る。震央だけで paints が空の報（区域の一覧が無い報）は × 印・名札・札「予測震度」が出る。training が真の報 1 件だけで、芯が ink-muted、label.training が真、title が null。通常の報と訓練の報の 2 件（cards 2、reports 2 件）で、通常の報の芯は letter の色（今の形、DS-OPEN-129）、訓練の報の芯は ink-muted で名札に letter の札と札「訓練」、title は「予測震度」。表示スケール 100%・80%・70%・60%・50% の 5 段で、view は overviewView(その段)、columnEdges は { left: 580k, right: 1920−580k } を渡し、震央が右の列の左端の近くにある報の名札の右端が columnEdges.right−16 以下（70%・60%・50% は view が同じで columnEdges だけが違い、右端の上限は 1498・1556・1614）。名札が重なる位置に震央がある 2 件で、2 枚目の名札の上端が 1 枚目の下端＋8px で、名札どうしが重ならない。3 件で、3 枚目の名札が表 §3 の 6 の位置"
+        "behavior": "受入条件。cards と報が 0・1・2・6 の入力で、× 印の数と芯の token（cards 1 は epicenter、2 以上は letter の eq-a〜eq-f）。通常の報 1 件と試験のカード 1 枚の場面（cards 2、reports は通常の報 1 件。試験の報は入力に入らない）で芯が letter の色（今の形、DS-OPEN-129）。name が null の名札なし、cards 2 以上で各名札に letter の札がある、名札が区域の字の箱と重ならず陸の形の外にある。detectOnly の報（epi あり）1 件だけで paints が空の入力で map・marks・title が空。detectOnly の報と通常の報の 2 件で、通常の報の × 印・名札・塗りが出て芯は letter の色。assumed の報は × 印も名札も無く塗りは出る。震央だけで paints が空の報（区域の一覧が無い報）は × 印・名札・札「予測震度」が出る。training が真の報 1 件だけで、芯が ink-muted、label.training が真、title が null。通常の報と訓練の報の 2 件（cards 2、reports 2 件）で、通常の報の芯は letter の色（今の形、DS-OPEN-129）、訓練の報の芯は ink-muted で名札に letter の札と札「訓練」、title は「予測震度」。表示スケール 100%・80%・70%・60%・50% の 5 段で、view は overviewView(その段)、columnEdges は { left: 580k, right: 1920−580k } を渡し、震央が右の列の左端の近くにある報の名札の右端が columnEdges.right−16 以下。70%・60%・50% の 3 段で同じ震央（合成の経緯度 154, 44。3 段とも view が同じで × 印の x は 1626.96px、columnEdges.right−16 の 1498・1556・1614 のどれより右）の報を入れると、名札の右端は 3 段でそれぞれ 1498・1556・1614 に一致する（columnEdges を使わない実装はここで落ちる）。海の上で名札が重なる位置に震央がある 2 件で、2 枚目の名札の上端が 1 枚目の下端＋8px にちょうど一致し（2px 刻みに丸めない）、名札どうしが重ならない。2 枚目のその位置が陸か区域の字に掛かる入力では、2 枚目はさらに下がり、間は 8px より広い。3 件で、3 枚目の名札が表 §3 の 6 の位置"
       },
       {
         "testId": "P4-MAP-T05",
