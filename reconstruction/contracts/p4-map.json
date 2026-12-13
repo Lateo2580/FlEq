@@ -1,0 +1,800 @@
+{
+  "meta": {
+    "draftedFromOid": "dab8d7621bf744ea30f7537c07b2d16eb15721bc",
+    "sha256": "a87167c43eddb29a926ac3d9e03300a56188cecb8891daa2ec5da0081862cc14",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "decisionBranches": [
+      {
+        "id": "P4-MAP-D-SCOPE",
+        "kind": "統合担当",
+        "A": "発注 1 は、全部の表示種別×段の表（rank・色・地図に塗らない種別）を作り、描くのは緊急地震速報の予測震度の塗りと震央の × 印（予測の地図の決まり〔札「予測震度」、予測の × 印を変えない所、予測の間はほかを消す、最大予測震度のみの報を出さない〕と、全体図の海・陸・県境・海岸の線〔枠なし・列の間に固定〕を含む）",
+        "B": "表も描く範囲と同じく予測の分だけにする",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13。A・B の字は起草の字で、作者が選んだ選択肢ではない。根拠は作者の裁定 2026-12-11 21:17 の問い 3「表のとおり (Recommended)」と、それを写した表示設計 spec §19 の DS-MAP-40 と計画:121。描かない物のうち、気象の塗りは作者の裁定 2026-12-13 11:43「気象の塗りについては入れないようにしてください。」〔P4-MAP-D-WEATHER-FIRST〕、選んだ 1 件の分布・火山・台風は統合担当の決め 2026-12-13〔作者に聞いたのは気象の塗りだけ〕）",
+        "ruling": "A",
+        "reason": "表 §1・§2。DS-MAP-40 は「全部の表示種別×段の rank・色・地図に塗らない種別の表は発注 1 で作り、描くのはこの範囲だけ」とする。描かない行をどの契約が描くかは DS-OPEN-99"
+      },
+      {
+        "id": "P4-MAP-D-WEATHER-FIRST",
+        "kind": "作者",
+        "A": "気象の警報・注意報の塗りを発注 1 で描かない（DS-MAP-40 のまま。表 §2 の 38〜43 行は作り、描くのは後の契約）。利用者に出る差: 発注 1 の画面では気象の塗りが出ない",
+        "B": "気象の警報・注意報の塗り（DS-MAP-42・43・45・46・48・49）を発注 1 で描く（表 §4 の 1〜8 を足す）。利用者に出る差: 気象の塗りが早く出るが、発注 1 が大きくなり、塗る区域の層が 1 つ増える",
+        "C": "なし",
+        "recommended": "A（DS-MAP-40 の統合担当の決め）",
+        "provisional": "A",
+        "status": "確定（作者の裁定 2026-12-13 11:43「気象の塗りについては入れないようにしてください。」）",
+        "ruling": "A",
+        "reason": "気象の塗りは全体図の上の動かない塗りで、camera と操作に依らないので、B でも Pi の段 1 の値を待たない。B は層（weatherCity・weatherGroup）、token 2 つ、線の型、U-W の入力の読みが増え、計画:864 の見積もりの外になる。作者の答えが当たるのは気象の塗りだけで、選んだ 1 件の分布・火山・台風を描かないのは統合担当の決め（P4-MAP-D-SCOPE）"
+      },
+      {
+        "id": "P4-MAP-D-E0-BOUNDARY",
+        "kind": "統合担当",
+        "A": "M0 発注 1 は入力（MapForecastInput）を受けて出力（MapForecastLayer）を返す部品と、frame の map・marks・mapTitle を描く DOM を作る。入力は 2 つに分ける: 塗りは配送済みの wire の合成（EewWire.composites の通常の 1 枚、paints）、× 印・名札・札の色は今出ているカードの報（reports）とカードの枚数（cards）。最大予測震度のみの報の × 印・名札を出さない所は部品が単体で守り、paints はそのまま塗る（DS-MAP-64）。wire から入力を作り frame へつなぐのは E0 発注 2",
+        "B": "M0 発注 1 が wire の eew から frame の map・marks を埋める（E0 の outOfScope の字〔E0:957〕を書き換える）",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13。r6 で塗りの入力を合成に改めた: eew.ts:860〜:862 の detectOnly は予測区域が 0 件であることを条件に含むので、合成に最大予測震度のみの報の区域は入らない〔display-wire.test.ts:433〜:438〕。カードの報だけから塗ると、同じ EventID の VXSE45〔先〕と VXSE43〔後〕が両方生きているとき先の報だけにある区域が消える〔ヘルツの総合レビュー r5 の P1-1〕）",
+        "ruling": "A",
+        "reason": "E0:957 は地図の塗り・camera・marker を E0 発注 2 に置き、detectOnly で何を出さないかの判定も E0 発注 2 に申し送る。塗りは配送済みの合成を使い、× 印・名札は報ごとに受けて detectOnly の報を出さない部品にすると、E0 発注 2 は wire の値を渡してつなぎ、出力の条件で検収できる。入力の例は表 §5、E0 への申し送りは表 §6"
+      },
+      {
+        "id": "P4-MAP-D-INSETS",
+        "kind": "統合担当",
+        "A": "新しい画面は G0 の manifest.projection の insets を読まず、mainProjection だけを全部の形と点に当てる。輪ごとの inset の判定は作らない。G0 の JSON と manifest は変えない",
+        "B": "G0 を改める契約を起こし、manifest から insets を外す",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13。DS-OPEN-97 は M0 の起草で決めるとした）",
+        "ruling": "A",
+        "reason": "作者の裁定 2026-12-11 21:44「いつも枠なし」（DS-MAP-38）。画面の見た目・操作は変わらない（枠なしは作者の裁定で、この決めは G0 の資材をどう扱うかの書き方だけ）。G0 を改めると hash と配送済みの試験を動かす。G0 AC09 の申し送りと新築の spec :1665・N15 の扱いは表 §6（ヘルツの総合レビュー r4 の P2-4）"
+      },
+      {
+        "id": "P4-MAP-D-FIGURE-VALUES",
+        "kind": "統合担当",
+        "A": "裁定の label に無い px と色は、図の道具の値を表 §3 に仮に置いて実装し、Pi の段で決め直す。作者が図で見ていない値（× 印の箱、県境と細分区域の境の太さ）は Q-MAP-UNSEEN-VALUES で作者に聞く",
+        "B": "Pi の段で決まるまで実装しない",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13）。見ていない値の分は作者に移した",
+        "ruling": "A",
+        "reason": "計画 §4.5「値が決まるまでは、表示設計 spec に「Pi で決める」と書いた仮の値（試作の値）で実装する」。作者が図で見た値（全体図の箱・海岸の線）は見た形のままで、見ていない値は見た目が変わりうるので問いにした"
+      },
+      {
+        "id": "P4-MAP-D-TEXT-FIT",
+        "kind": "統合担当",
+        "A": "予測の区域の字は、区域の overview の形を写した外接が字の幅以上・高さ 24px 以上のときだけ出す（DS-MAP-33 の図の道具の条件）。置く点は G0 の anchors の代表点。字の幅は作者が見た図を作った道具の実測（24px で「1」15.13px、「2」「3」「4」「7」18.23px、「5弱」など 42.23px。表 §3 の 8。Pi の段で決め直す値）",
+        "B": "区域の形の中に字が入るかで数える",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13。DS-MAP-33 は「決まりにするのは統合担当の読み」とした）",
+        "ruling": "A",
+        "reason": "作者が見た M0 のページの図はこの条件で描いた（DS-MAP-33）。試験は、条件を満たす区域にだけ字が付くことと字どうしが重ならないことを照らし（図の道具 ncount.py:204 と同じ）、区域の数は照らさない（表 §3 の 8 は参考の数）。区域の形で数える案は DS-OPEN-104 に残る"
+      },
+      {
+        "id": "P4-MAP-D-SHAPES-ROUTE",
+        "kind": "統合担当",
+        "A": "GET /display/map/<層>.<overview|zoom|anchors>.v1.json（層は ShellAreaLayer の 9 つ）だけを wireAssets.mapDirectory から配り、ほかは 404。mapDirectory は wireAssets の任意の項目で、無ければ 404",
+        "B": "reconstruction/assets/gis/ の directory を丸ごと配る",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13）",
+        "ruling": "A",
+        "reason": "計画:230 は M0 発注 1 が http-sse.ts に足すのを形の資材の route と wireAssets の項目だけとする。名前を決まった 27 個に限ると、path の外へ出る名前を受けない。任意の項目にすると、wireAssets を作る今の試験を変えずに済む。画面の見た目・操作は変わらない（server の path の決め）"
+      },
+      {
+        "id": "P4-MAP-D-PROJECTION-IN-CODE",
+        "kind": "統合担当",
+        "A": "map.ts が mainProjection の値を持ち、試験で manifest.json の値と同じことを確かめる。manifest は配らない",
+        "B": "manifest.json も route で配り、画面が起動の時に読む",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13）",
+        "ruling": "A",
+        "reason": "画面が使うのは mainProjection の値だけ。area-names.ts と同じく、G0 の値を写して試験で照らす形にした（P4-SHELL-TYPES-001 の生成物の形）。画面の見た目・操作は変わらない（同じ値を当てる）"
+      },
+      {
+        "id": "P4-MAP-D-PROTOTYPE-PLACE",
+        "kind": "統合担当",
+        "A": "受信の試作 2 つと描画方式の測定は reconstruction/test/map/ の script とページに置き、製品の module の写しで動かす（test/screen/smoke.mjs と同じ形）。製品の /display は変えない",
+        "B": "製品の /display に試作の切り替えを置く",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13）",
+        "ruling": "A",
+        "reason": "計画:360・:603 は試作を並べて作者が見てから決めるとする。製品の画面の見た目・操作は変わらない（試作は製品の外のページ）"
+      },
+      {
+        "id": "P4-MAP-D-MEASURE-OPS",
+        "kind": "統合担当",
+        "A": "計画:358 の代表区域の層切替・drag・hit test・境界の品質の測定も、発注 1 の測定の script（AC09、製品の外の試作のページ）に入れ、Pi の段 1 に間に合わせる。製品の操作は作らない",
+        "B": "M0 発注 2 の後の段へ送る",
+        "C": "なし",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13。r5 までの Q-MAP-MEASURE-OPS を閉じた）",
+        "ruling": "A",
+        "reason": "計画:48・:204〜:206・:357〜:360 は、S1 発注 2・M0 発注 2 の前に Pi の段 1 で層切替・drag・hit test を試し、描画方式と camera の値を決める。B では材料が採用値を決めた後に届く（ヘルツの総合レビュー r5 の P2-5）。画面の見た目・操作は変わらない（製品の外のページ）"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "DS-OPEN-97",
+        "status": "closed",
+        "source": "統合担当の決め 2026-12-13（P4-MAP-D-INSETS）",
+        "closed": "新しい画面は insets を読まず mainProjection だけを当てる。G0 の JSON は変えない。G0 AC09 の申し送り（値を当てる関数）は project 1 つで受け、輪ごとの inset の判定は作らない。新築の spec :1665 の固定値と境界 fixture は、inset なしの宣言と AC02 の referencePoints・外接の試験で受ける。N15 の離島 inset の camera 規則は無くなる（表 §6）",
+        "remaining": "表示設計 spec の DS-OPEN-97 の行と新築の spec :1665・:2938 の字を閉じた形に改めるのは統合担当（文書の改訂）"
+      },
+      {
+        "id": "E0 との境（計画:122・E0:957 と DS-MAP-40）",
+        "status": "closed",
+        "source": "統合担当の決め 2026-12-13（P4-MAP-D-E0-BOUNDARY）と表示設計 spec r7 の DS-MAP-64",
+        "closed": "M0 発注 1 は部品で、最大予測震度のみの報を出さない出力の条件を単体で守る。E0 発注 2 は値をつなぎ、E0:957 の申し送りをその条件につないで検収する。E0 の JSON は変えない",
+        "remaining": "E0 発注 2 の起草で、E0 の条文にこの読みを書く。入力の例（同じ EventID の 2 種類の報・訓練・待ち・7 件目・押し出された報・合成の段）は表 §5"
+      },
+      {
+        "id": "種別をまたぐ displayRank（新築の spec :1433）",
+        "status": "closed",
+        "source": "統合担当の決め 2026-12-13（適合のレビューの読み）",
+        "closed": "発注 1 での扱いに限って閉じる: 発注 1 では種別の間の順を決めない。予測の塗りに当たる組は DS-MAP-51・57・60 で閉じていて、発注 1 が描くのは予測の行だけ。D-AC17 の全体は閉じていない",
+        "remaining": "Q-MAP-RANK-CROSS（D-AC17 を確かめるのはその契約）"
+      },
+      {
+        "id": "ヘルツの総合レビュー r4 の P2-5（D-AC17 の共有色）",
+        "status": "closed",
+        "source": "表示設計 spec r7 の DS-MAP-42・43・65",
+        "closed": "表 §2 の 41〜43 行の注に、地図とカードで色が違う 2 つを正しい出力として書いた。発注 1 はこの行を描かないので、検収するのは描く契約",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-MAP-UNCARDED（r4・r5 の問い）",
+        "status": "closed",
+        "source": "統合担当の決め 2026-12-13（P4-MAP-D-E0-BOUNDARY の r6 の改め）",
+        "closed": "塗りの入力を wire の合成にしたので、カードに出ていない報（待ち・7 件目・押し出された報）の区域は、合成に区域ごとの最大として入っていれば塗られる（計画:122 の E0 の行の 7 件目の決まり）。カードが無いので × 印と名札は出ない。入力の例は表 §5",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-MAP-WEATHER-FIRST",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-13 11:43「気象の塗りについては入れないようにしてください。」",
+        "closed": "P4-MAP-D-WEATHER-FIRST=A。気象の警報・注意報の塗りは発注 1 で描かない（表 §2 の 38〜43 行は作り、描くのは後の契約）",
+        "remaining": "表 §4 は、後の契約が気象の塗りを描くときの足し分として残す"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。地図の部品は運用区分を見ず、渡された入力をそのまま描く（訓練・試験の報を塗るかは入力を作る E0 発注 2 の側）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-MAP-001",
+    "mode": "implementation",
+    "objective": "M0 の発注 1（計画 §2.1 の M0 の行、表示設計 spec §19 の DS-MAP-40）。全部の表示種別×段の表（rank・色・地図に塗らない種別）を作る。全体図の海・陸・県境・海岸の線（枠なしで、そのときの表示スケールで左右の列の間に固定）、形の file を配る route、緊急地震速報の予測の地図の部品（細分区域の予測震度の塗りと区域の字、震央の × 印と名札、札「予測震度」、震度 7 の枠、最大予測震度のみの報を出さない出力の条件）を作る。値をつなぐのは E0 発注 2。Pi の段 1 で使う、受信で寄せる形・寄せない形の試作と描画方式の測定の script を置く。設計の表は reconstruction/contracts/p4-map-tables.md",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-map.json",
+      "reconstruction/contracts/p4-map-tables.md",
+      "reconstruction/contracts/p4-map.types.ts",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-shell-types.types.ts",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-display-wire-tables.md",
+      "reconstruction/contracts/p4-gis-assets.json",
+      "reconstruction/contracts/p4-gis-assets.types.ts",
+      "reconstruction/contracts/p4-eew-display.json",
+      "reconstruction/contracts/p4-order-plan.md",
+      "docs/specs/reconstruction-display-design.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/assets/gis/manifest.json",
+      "reconstruction/assets/gis/known-codes.v1.json",
+      "reconstruction/assets/gis/shapes/**",
+      "reconstruction/src/display/screen/**",
+      "reconstruction/src/http-sse/http-sse.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/test/screen/**",
+      "reconstruction/test/gis/**",
+      "test/fixtures/37_01_02_240613_VXSE43.xml",
+      "test/fixtures/32-35_04_04_240613_VXSE53.xml"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/map.ts（新しい純粋な file。AC02・AC04〜AC06・AC10）",
+      "reconstruction/src/display/screen/main.ts（S0 の所有。地図の層の DOM と形の file の取得だけ。統合担当が直列に合流する、計画:227）",
+      "reconstruction/src/display/screen/index.html（S0 の所有。地図の層の要素と style だけ）",
+      "reconstruction/src/display/screen/tokens.ts（S0 の所有。LAYOUT に地図の値〔表 §3〕を足すだけ。COLORS は変えない）",
+      "reconstruction/src/display/screen/frame.ts（S0 の所有。返す ShellFrame の :129 の行の中に mapTitle: null を足すだけ。:130 は動かさない、表 §6）",
+      "reconstruction/contracts/p4-display-shell.types.ts（S0 の所有。AC07 の欄を行の中で足すだけ）",
+      "reconstruction/src/http-sse/http-sse.ts（AC01 (2) の route と wireAssets の任意の項目 mapDirectory だけ、計画:230）",
+      "reconstruction/src/host/host.ts（:98 の wireAssets に mapDirectory を行の中で足すだけ。行を足さない）",
+      "reconstruction/test/map/**（新しい試験・smoke・試作・測定。testMapping）",
+      "reconstruction/test/screen/screen-fixture.ts（:18 の ShellFrame の literal に mapTitle: null を足す行の中だけ）",
+      "reconstruction/test/screen/**（AC07 で frame の期待の object に mapTitle: null を足す所だけ）",
+      "統合担当だけ（配送の commit）: reconstruction/contracts/p4-map.json・p4-map-tables.md・p4-map.types.ts、reconstruction/contracts/p4-display-wire-tables.md の :62・:63・:253 の字、行の引用が外れた契約の «» の付け直し（表 §6 の「行の引用が外れる契約」の行の手順）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-map.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D06",
+      "D07"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-GIS-ASSETS-001",
+      "P4-GIS-ASSETS-002",
+      "P4-DISPLAY-WIRE-001",
+      "P4-DISPLAY-CAPACITY-001",
+      "P4-QUAKE-COMMENTARY-TEXT-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-DISPLAY-SHELL-003",
+      "P4-DISPLAY-SHELL-004",
+      "P4-SHELL-TYPES-001",
+      "P3-INT7-COLOR-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-map.types.ts#MapDisplayScale",
+      "reconstruction/contracts/p4-map.types.ts#MapView",
+      "reconstruction/contracts/p4-map.types.ts#MapForecastReport",
+      "reconstruction/contracts/p4-map.types.ts#MapForecastInput",
+      "reconstruction/contracts/p4-map.types.ts#MapForecastLayer",
+      "reconstruction/contracts/p4-map.types.ts#MapKindRow",
+      "reconstruction/contracts/p4-gis-assets.types.ts#AreaShapeLayer",
+      "reconstruction/contracts/p4-gis-assets.types.ts#AreaAnchorTable",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellMapPaint",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellMapMark",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame",
+      "reconstruction/contracts/p4-shell-types.types.ts#ShellAreaLayer"
+    ],
+    "publicFunctions": [
+      "reconstruction/src/display/screen/map.ts の末尾の export { … } で出す（export function・export const にしない。P1-T04 が数える）: project(lon: number, lat: number): readonly [number, number]（mainProjection の viewBox の座標、AC02）、overviewView(scale: MapDisplayScale): MapView（AC02）、forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeLayer, anchors: AreaAnchorTable): MapForecastLayer（shape と anchors は forecastLocalE の overview と anchors、AC04〜AC06）、MAP_KINDS: readonly MapKindRow[]（表 §2、AC10）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ（d3-geo などを足さない。投影の式は map.ts に書く。依存を足すのは S0 か G0 だけ、計画 §3.2）"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43",
+      "test__fixtures__32-35_04_04_240613_VXSE53"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [
+      {
+        "id": "P4-MAP-RET-01",
+        "target": "画面が読んだ形の file（pref の overview、forecastLocalE の overview と anchors）",
+        "limit": 1,
+        "unit": "file ごとに 1 個（読んだ中身）",
+        "scope": "page を開いている間持つ。zoom の形と city の層は製品の画面で読まない（試作と測定の script だけが読む）",
+        "source": "表 §1、AC03 (5)"
+      }
+    ],
+    "resourceLimits": [
+      {
+        "id": "P4-MAP-RES-01",
+        "target": "製品の /display が起動の時に取る形の file",
+        "limit": "3 file・811,722 byte（pref.overview 337,632、forecastLocalE.overview 456,506、forecastLocalE.anchors 17,584。manifest.json の outputs の bytes）",
+        "unit": "byte",
+        "scope": "起動の 1 回。snapshot を受けるたびに取り直さない",
+        "source": "AC03 (5)"
+      },
+      {
+        "id": "P4-MAP-RES-02",
+        "target": "製品の地図の層の DOM の要素",
+        "limit": "形の要素は画面が読む file のコードの数以下（pref 47、forecastLocalE 188）。印は × 印と名札で 1 件に 2 つ以下（緊急地震速報は 6 件まで）と札 1 つ",
+        "unit": "要素",
+        "scope": "frame が替わっても形の要素を作り直さず、塗りの token だけを替える",
+        "source": "AC03 (6)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "画面が読んだ形の file の中身と地図の層の要素（page を閉じると消える）"
+    ],
+    "outOfScope": [
+      "wire の eew から MapForecastInput を作る所、frame の map・marks・mapTitle へつなぐ所、E0:957 の申し送りの検収: E0 発注 2（表 §5・§6）",
+      "予測での拡大とパン（DS-MAP-19）と、最大予測震度のみの報で地図を動かさない所（DS-MAP-64 の後半）: Q-MAP-EEW-CAMERA",
+      "2 層・県・wheel・drag・camera・hit test（N15、D-AC13、E25・E26）: M0 発注 2",
+      "表 §2 の 1〜9 行のほかの行を描くこと（気象の警報・注意報は後の契約〔作者 12-13 11:43〕。選んだ 1 件の分布〔観測の札・中を抜いた × 印・印の大きさを変えない所・観測の震度 7 の枠〕、津波、火山、台風は統合担当の決め 2026-12-13 で後の契約、DS-OPEN-99）",
+      "種別の間の順（Q-MAP-RANK-CROSS）と表 §2 の未決の行の答え（DS-OPEN-116・DS-OPEN-98・DS-OPEN-103・Q-MAP-LATER）",
+      "津波の線の層（予測の間も残す線、陸側の暗い線）: T0",
+      "受信で地図を寄せるかの製品の決まり（計画 §5.1 の D-RECEIPT-CAMERA）: Pi の段 1 と S1 発注 2。本契約は試作だけ",
+      "表示スケールの値を保存して画面へ届ける所: Q-MAP-SCALE-SOURCE",
+      "earthquake.composites・longPeriodComposites を画面が使わなくなった後の扱い（DS-MAP-49、DS-OPEN-104）: M0 発注 2",
+      "G0・E0 の JSON、表示設計 spec・新築の spec・計画の字の改め: 統合担当（表 §6）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-MAP-AC01",
+        "requirement": "置き場と形の file の route（P4-MAP-D-SHAPES-ROUTE=A）: (1) 地図の純粋な部品は reconstruction/src/display/screen/map.ts に置く。DOM と fetch を触るのは main.ts だけ（S0 の P4-DS-AC01 (1) のまま）。依存を足さない (2) GET /display/map/<層>.<overview|zoom|anchors>.v1.json（<層> は ShellAreaLayer の 9 つ）は、wireAssets.mapDirectory の同じ名前の file の中身を 200 で返す。ほかの名前（9 つに無い層、manifest.json、/ や .. を含む名前、v1 でない版）は 404。mapDirectory は wireAssets の任意の項目で、無いときも 404 (3) host は wireAssets に mapDirectory（reconstruction/assets/gis/shapes）を渡す。/display、/display/<name>.js、ほかの API の応答は変わらない (4) root・試験・screen の tsc が通る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-order-plan.md:230 «2356d78cca1b8156»",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/assets/gis/manifest.json"
+        ]
+      },
+      {
+        "id": "P4-MAP-AC02",
+        "requirement": "投影と全体図（DS-MAP-37〜39、P4-MAP-D-INSETS=A）。利用者に出る差: /display を開くと、日本の全部の陸（与那国島・波照間島から北方領土の東の端まで、伊豆諸島・小笠原を含む）が、沖縄・先島・小笠原も枠なしの実際の位置で、左右の列の間に出る。右の列にカードが出入りしても陸の位置と大きさは変わらない。(1) project は G0 の manifest.projection.mainProjection（conicConformal）を全部の形と点に当て、insets を読まない。経緯度 (137, 36) は (500, 320) に写る。経度が増えると x が増え、同じ経度で緯度が増えると y が減る (2) map.ts が持つ mainProjection の値は manifest.json の値と同じ (3) overviewView(scale) は表示スケールだけで決まる（カード・snapshot・時刻に依らない）。6 段のそれぞれで、pref の overview の全部の形を写した外接は表 §3 の 1 の箱の中にあり、縦か横の一方で箱の幅いっぱいになり、箱の中央に置かれる。MapView.scale を 1.3675 で割った値は表 §3 の 2 の値と小数 3 桁に丸めて一致する。一致しなければ、出た値と形の読み方の差を成果物に書いて止める (4) G0 の manifest.projection.referencePoints の 5 点は、6 段とも箱の中に写る（新築の spec :1665 の境界 fixture を inset なしで受ける。端の島は (3) の外接に入る、表 §6） (5) 表示スケールの値が届くまでは、/display は overviewView(100) で描く",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:964 «91b83dc6184dca36»",
+          "docs/specs/reconstruction-display-design.md:965 «4898621a46fffc3c»",
+          "docs/specs/reconstruction-display-design.md:886 «2dacbb8fd8244c4f»",
+          "docs/specs/reconstruction-display-design.md:1018 «d747694e18209a71»",
+          "docs/specs/reconstruction-p0-contracts.md:1665 «c3318d87c02f184e»",
+          "reconstruction/assets/gis/manifest.json",
+          "reconstruction/contracts/p4-map-tables.md"
+        ]
+      },
+      {
+        "id": "P4-MAP-AC03",
+        "requirement": "地図の層（DS-MAP-22、表 §3 の 3・7）: (1) 地図は画面全体の層で、カードと時計の下に描く。地図の上を押したときの S0 の動き（開いたカードを閉じるなど）は、地図の層が無いときと同じ (2) 海は ground-sea、陸は land、県境と海岸は line で、太さは表 §3 の 3 (3) frame の map と marks が空で mapTitle が null のときは、海・陸・県境・海岸の線だけが出る（配送の直後の /display はこの形。frame をつなぐのは E0 発注 2） (4) frame の map の塗りはその層の区域の形を陸の上に塗り、予測の塗りの間は塗った細分区域の境も引く。marks は塗りの上、mapTitle は上の中央で、状態の札が出ている間はその下 (5) 製品の画面が取る形の file は P4-MAP-RES-01 の 3 つだけで、起動の時に 1 回。取れなかったとき（404・通信の失敗）と、読んだ中身が G0 の形（AreaShapeLayer・AreaAnchorTable）でないときも、カード・時計・状態の札は今のとおり出て、地図は海の色のまま (6) frame が替わっても形の要素を作り直さない（P4-MAP-RES-02）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:527 «2c20d961ceccf4ae»",
+          "docs/specs/reconstruction-display-design.md:978 «30b1db080fb1e64f»",
+          "docs/specs/reconstruction-display-design.md:989 «584e21fcade02bad»",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-map-tables.md"
+        ]
+      },
+      {
+        "id": "P4-MAP-AC04",
+        "requirement": "予測震度の塗りと区域の字（forecastLayer、表 §2 の 1〜12 行と §2 の入力の例。DS-MAP-04 の緊急地震速報の分・11・12・32・33・41・60）: (1) input.paints（配送済みの wire の合成）の段 1〜9 の区域は、層 forecastLocalE・そのコード・表 §2 の token の ShellMapPaint になる。同じコードが 2 回来たら大きい段で 1 つ。paints は reports の中身に依らずそのまま塗る（合成に最大予測震度のみの報の区域は入らない、eew.ts:860〜:862。カードに出ていない報の区域も合成にあれば塗る）。表 §2 の 10〜12 行の段（0・−1・−2）、10、ほかの数と、G0 の forecastLocalE に無いコードは出力に入らない (2) 区域の字は表 §2 の段の字で、表 §3 の 8 の条件（外接の幅が字の幅以上・高さ 24px 以上）を満たす区域にだけ付き（ShellMapPaint.label に字・画面の位置・字の色の token。無ければ null）、字どうしは重ならない。24px で表示スケールに依らない。表示スケールを替えた後も、字の載る区域は替えた後の表示スケールの条件で決まる（例: 161 の「5弱」は 100% で出ず、90% に替えると出る）。重なったら強い震度を残し、同じなら区域の広い方を残す（DS-MAP-33）。字の色は §2 の入力の例のとおり。凡例は出さない (3) 出力の map は forecastLocalE の塗りだけ、marks は震央の × 印だけで、気象・火山・台風・長周期の物を含まない (4) 入力の報と区域の順を入れ替えても出力は同じ (5) 37_01_02 の報の予測の区域のコードを段つきで入れた paints で、塗る区域のコードの組が入力の段 1〜9 のコードの組と一致する",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:970 «4b06eaa9547ae77b»",
+          "docs/specs/reconstruction-display-design.md:971 «17021215a08275bb»",
+          "docs/specs/reconstruction-display-design.md:242 «230c53de0f6f3d3c»",
+          "docs/specs/reconstruction-display-design.md:249 «604dcb8fa26d85f3»",
+          "docs/specs/reconstruction-display-design.md:838 «967e4b26fea1a4e6»",
+          "docs/specs/reconstruction-display-design.md:839 «8c2fc99b2766a78f»",
+          "docs/specs/reconstruction-display-design.md:965 «4898621a46fffc3c»",
+          "docs/specs/reconstruction-display-design.md:999 «1d3553032fb29a71»",
+          "reconstruction/contracts/p4-map-tables.md"
+        ]
+      },
+      {
+        "id": "P4-MAP-AC05",
+        "requirement": "震央の × 印と名札、最大予測震度のみの報（DS-MAP-13〜18・54 の予測の × 印を変えない所・64）: (1) detectOnly でも assumed でもなく epi のある報 1 件ごとに、× 印が 1 つ（epi の位置）。芯の token は、入力の cards（画面に出ている緊急地震速報のカードの枚数。訓練・試験と最大予測震度のみの報のカードも数える。DS-MAP-17 はカードを数える）が 1 のとき epicenter、2 以上のときはその報の letter の eq-a〜eq-f。縁は ink-dark と ink（表 §3 の 5） (2) その報の name が null でなければ名札を海の上に出して × 印と線でつなぐ（DS-MAP-16）。名札は区域の字と重ならない。2 件以上のときは名札に letter の札を付ける。ShellMapMark の label の x・y は 1920×1080 の画面の px (3) detectOnly の報は、epi がそろっていても × 印・名札に出ない（DS-MAP-64 が抑えるのは最大予測震度のみの報に由来する表示と移動だけ）。塗りは paints のまま。同時に出ている別の報の表示は抑えない (4) assumed の報は × 印と名札を出さない（塗りは paints のまま。2 つが同時に真なら (3)）。予測震度の区域が無く震央だけある報（detectOnly・assumed とも偽）の × 印・名札・札「予測震度」は、仮に出す（Q-MAP-NO-AREA） (5) 出す報が無ければ marks は空 (6) 訓練・試験の報は reports に入らないので、× 印と名札も地図に出ない（統合担当の読み。作者の P4-DW-D-OPERATION=A の字は「地図には塗らない」。出すかは DS-OPEN-114 の問い）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:251 «8c71911ff7986874»",
+          "docs/specs/reconstruction-display-design.md:252 «e54ce85bc233c677»",
+          "docs/specs/reconstruction-display-design.md:254 «31361f88197290c7»",
+          "docs/specs/reconstruction-display-design.md:255 «1bfa3ce9cefb61c5»",
+          "docs/specs/reconstruction-display-design.md:990 «518bf6da159038ed»",
+          "docs/specs/reconstruction-display-design.md:1000 «cdcac61be628199e»",
+          "reconstruction/contracts/p4-eew-display.json:957 «5a64f462444b0de8»",
+          "reconstruction/contracts/p4-map-tables.md"
+        ]
+      },
+      {
+        "id": "P4-MAP-AC06",
+        "requirement": "札「予測震度」と震度 7 の枠（DS-MAP-53 の予測の分、DS-MAP-06）: (1) title は、出力の map か marks が 1 つ以上あるとき「予測震度」、両方空なら null（detectOnly の報だけで paints が空のときは null） (2) 段 9 の区域は int-7 で塗り、境の内側に、外から ink-dark の細線と int-7-edge の枠を付ける（表 §3 の 4。DS-MAP-06 の作者の裁定 2026-11-17 夜）。外側に描く形は Q-MAP-INT7-PREDICTION の答えで改める。DS:244（DS-MAP-06）は §19 の DS-MAP-55 で改められたが、予測の塗りは Q-MAP-INT7-PREDICTION の答えが出るまで改める前の形を使う",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:989 «584e21fcade02bad»",
+          "docs/specs/reconstruction-display-design.md:244 «3d1e564a00750b50»",
+          "docs/specs/reconstruction-display-design.md:991 «ac4c8bc984b56d45»",
+          "docs/specs/reconstruction-display-design.md:970 «4b06eaa9547ae77b»",
+          "reconstruction/contracts/p4-map-tables.md"
+        ]
+      },
+      {
+        "id": "P4-MAP-AC07",
+        "requirement": "型の足し分（S0 の所有の file。統合担当が直列に合流する、計画:227）: (1) p4-display-shell.types.ts の ShellMapPaint に label: { text: string; x: number; y: number; token: string } | null（token は字の色）、ShellMapMark に kind: \"eewEpicenter\"・letter: EewCardLetter | null・label: { text: string; x: number; y: number } | null、ShellFrame に mapTitle: string | null を、行の中で足す。x・y は 1920×1080 の画面の px。ほかの欄は変えない (2) frame.ts は :129 の行の中で mapTitle: null を返し（:130 は動かさない）、map・marks は空のまま (3) S0 の試験と screen-fixture.ts は、frame の literal と期待の object に mapTitle: null を足す所のほかは変えない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-order-plan.md:227 «bf70d2880e7bbf80»",
+          "reconstruction/contracts/p4-display-shell.types.ts",
+          "reconstruction/test/screen/screen-fixture.ts"
+        ]
+      },
+      {
+        "id": "P4-MAP-AC08",
+        "requirement": "受信の試作 2 つ（計画 §5.1 の D-RECEIPT-CAMERA、P4-MAP-D-PROTOTYPE-PLACE=A）: reconstruction/test/map/ に、製品の module の写しで 2 つの形を並べて出すページを置く。場面は計画 §5.1 の 14:05 の震度 4 の地震情報で、入力は fixture 32-35_04_04（VXSE53）の市区町村 67 区域の震度（震度 4 は鹿屋市 4620300・大崎町 4646800・肝付町 4649200・西之表市 4621300）を city の層に塗る合成の入力。67 区域のうち 4644300・4699900・4530100・4536200・4320100 の 5 区域は G0 の形に無い旧市町村コードで描けず（p4-gis-assets.json の既知の欠け）、描けるのは 62 区域。A: 全体図のまま、震度 4 の区域を短く光らせる。B: 描ける 62 区域の形の全体が表 §3 の 1 の箱に入るまで寄せ、決めた時間の後に全体図へ戻す。光らせる時間・寄せる時間・戻すまでの時間は試作の値で、ページに出す。利用者に出る差: 製品の /display は受信で地図を動かさない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-order-plan.md:360 «f0f602210be2038d»",
+          "reconstruction/contracts/p4-order-plan.md:603 «86e882ba8e7f2d27»",
+          "docs/specs/reconstruction-display-design.md:1027 «c13960b3ee06bd61»",
+          "test/fixtures/32-35_04_04_240613_VXSE53.xml"
+        ]
+      },
+      {
+        "id": "P4-MAP-AC09",
+        "requirement": "描画方式の測定（計画 §4.5 の段 1 の N13、P4-MAP-D-MEASURE-OPS=A）: reconstruction/test/map/ に、Pi の Chromium で開いて JSON を出す script と試作のページを置く（製品の操作は作らない）。出す値: (1) city の層（1,894 コード）の overview と zoom のそれぞれを SVG で描いたときの、形の file を読み終えてから最初の paint までの時間、全区域の塗りを替えてから次の paint までの時間、地図の層の DOM の要素の数 (2) 代表の県 1 つ（試作の値。ページに出す）で、全体図の pref の層からその県の city の zoom の層へ替える要求から最初の paint までの時間、drag の間の提示された frame の間隔、決めた点の hit test が返す区域のコードと zoom の形の点の内外の判定の一致、境界の品質を目で見る 100% の画面の撮影 (3) Chromium の版、innerWidth・innerHeight・devicePixelRatio。塗りは合成の入力（全区域に段を順に当てる）で、製品に city の塗りの決まりは足さない。合否は付けない（値は Pi の段 1 で表示設計 spec に写す）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-order-plan.md:358 «34927a16b75081ee»",
+          "reconstruction/assets/gis/manifest.json"
+        ]
+      },
+      {
+        "id": "P4-MAP-AC10",
+        "requirement": "全部の表示種別×段の表（DS-MAP-40、計画:121、新築の spec :1433）: (1) map.ts の MAP_KINDS（MapKindRow の配列）は表 §2 の 86 行を 1 行ずつ持ち、各行の欄（no・kind・level・target・token・status・order・question）が表 §2 と一致する (2) status が paint の行は token を持ち、valueOnly の行は token が null、noPaint・undecided の行は token も order も null。order は status に依らず、種別の中の順が決まっている行だけが持つ。undecided の行は question を持つ (3) 描く関数（発注 1 では forecastLayer）は undecided の行の段を出力に入れない。未決の行をほかの行の色や最低の順で描かない (4) 発注 1 が描くのは 1〜9 行だけ",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:970 «4b06eaa9547ae77b»",
+          "docs/specs/reconstruction-display-design.md:975 «7e12224894f34f94»",
+          "docs/specs/reconstruction-display-design.md:976 «b532a353e8f84d5a»",
+          "docs/specs/reconstruction-display-design.md:1013 «47b58481b88b402a»",
+          "docs/specs/reconstruction-p0-contracts.md:1433 «20e7d905eebe0933»",
+          "docs/specs/reconstruction-p0-contracts.md:1854 «c29e05aaab3440aa»",
+          "reconstruction/contracts/p4-order-plan.md:121 «f8b06f4e311a1eb5»",
+          "reconstruction/contracts/p4-map-tables.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-MAP-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-MAP-AC01"
+        ],
+        "behavior": "契約境界。startDisplayServer に wireAssets（mapDirectory つき）を渡し、9 層×3 種の名前が 200 で file と同じ byte を返し、9 つに無い層・manifest.json・..%2F を含む名前・v2 の名前が 404。mapDirectory の無い wireAssets でも 404。/display と /display/main.js の応答は今のまま"
+      },
+      {
+        "testId": "P4-MAP-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MAP-AC02"
+        ],
+        "behavior": "受入条件。project(137, 36) が (500, 320)、経度と緯度の向き、map.ts の mainProjection の値と manifest.json の値が同じ。6 段の overviewView で、pref の overview の外接が表 §3 の 1 の箱に入り、一方の向きで幅いっぱい、中央に置かれ、縮尺の比が表 §3 の 2 と小数 3 桁に丸めて一致する。referencePoints の 5 点が 6 段とも箱の中"
+      },
+      {
+        "testId": "P4-MAP-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MAP-AC04"
+        ],
+        "behavior": "受入条件。表 §2 の入力の例の 5 つで出力が例のとおり: 622・632 の 6強・6弱は塗りの token が int-6p・int-6m で label は 6 段とも null。161 の 5弱は 100% で label が null、90% で label が付く。100% の 622 に 4・632 に 3 で、残る字は 622 の「4」だけ。塗らない段とコードは出力に無い。字の色の token が例のとおり。入力の順を入れ替えても出力が同じ。37_01_02 の予測の区域のコードで、塗る区域の組が入力と一致し、出力に forecastLocalE 以外の層が無い。reports が detectOnly の報だけのとき、× 印・名札が出ず、paints だけを塗る（ほかに有効な通常の報が無い入力では合成は空なので map も空。paints を与えた試験の入力では paints のとおり塗る）。6 枚とも detectOnly で 7 件目の通常の報の区域が paints にある入力で、その区域が塗られる。全部の細分区域に段 4 と段 5 を入れた入力で、6 段の表示スケールのどれでも、字が付くのは表 §3 の 8 の条件（外接の幅が字の幅以上・高さ 24px 以上）を満たす区域だけで、字どうし（代表点が中心の、字の幅×24px の箱）が重ならない。区域の数は照らさない"
+      },
+      {
+        "testId": "P4-MAP-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MAP-AC05"
+        ],
+        "behavior": "受入条件。cards と報が 0・1・2・6 の入力で、× 印の数と芯の token（cards 1 は epicenter、2 以上は letter の eq-a〜eq-f）。通常の報 1 件と訓練のカード 1 枚の場面（cards 2、reports は通常の報 1 件）で芯が letter の色。name が null の名札なし、cards 2 以上で各名札に letter の札がある、名札が区域の字の箱と重ならず陸の形の外にある。detectOnly の報（epi あり）1 件だけで paints が空の入力で map・marks・title が空。detectOnly の報と通常の報の 2 件で、通常の報の × 印・名札・塗りが出て芯は letter の色。assumed の報は × 印も名札も無く塗りは出る。震央だけで paints が空の報は × 印・名札・札「予測震度」が出る（Q-MAP-NO-AREA の仮の形）"
+      },
+      {
+        "testId": "P4-MAP-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MAP-AC06"
+        ],
+        "behavior": "受入条件。入力が空のとき title は null、出す塗りか印が 1 つあれば「予測震度」。段 9 の区域の塗りの token が int-7（枠は T07 で、境の内側に ink-dark と int-7-edge があるのを見る）"
+      },
+      {
+        "testId": "P4-MAP-T06",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-MAP-AC07",
+          "P4-MAP-AC03"
+        ],
+        "behavior": "契約境界。screenFrame が map・marks は空、mapTitle は null を返す（S0 の frame の試験の期待と screen-fixture.ts:18 に mapTitle: null を足した形）"
+      },
+      {
+        "testId": "P4-MAP-T07",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MAP-AC02",
+          "P4-MAP-AC03",
+          "P4-MAP-AC04",
+          "P4-MAP-AC05",
+          "P4-MAP-AC06"
+        ],
+        "behavior": "受入条件（実 Chrome の smoke、統合担当が開発機で走らせる）。/display で、右の列のカードが 0 枚と 1 枚のときの陸の位置と大きさが同じで、overviewView(100) の位置。地図の層がカードの下にある。地図の上を押したときの S0 の動きが地図の層の無いときと同じ。海・陸・県境・海岸の要素の色と線の太さが表 §3 の 3。取った形の file が 3 つで、frame が替わっても形の要素は同じ DOM の要素のまま（作り直さない。要素に付けた印が残る）。mapDirectory を外した server と、形の file の中身を G0 の形でない JSON に替えた server の両方で、カードと時計が出る。frame を差し替えて 37_01_02 の予測の合成を描くと、塗り・細分区域の境・× 印・名札・札「予測震度」が出て、区域の字は 24px で色が label の token のとおり（ink・ink-dark）、凡例の要素は無い。状態の札を出すと札「予測震度」がその下へ動く。同じ合成の 571（島根県西部。外接 29.82×31.61px で「7」が載る）だけを段 9 に替えた入力で、571 に境の内側の ink-dark と int-7-edge の枠と ink の字「7」があり、同じ場面の 741 の「4」の字は ink-dark。表示スケールを 100% から 90% に替えると 161 の「5弱」の見え方が替わる（字の入力の例）"
+      },
+      {
+        "testId": "P4-MAP-T08",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MAP-AC08",
+          "P4-MAP-AC09"
+        ],
+        "behavior": "受入条件（統合担当が開発機で試しに走らせ、Pi の段 1 で使う）。試作のページが A と B を並べて出し、B が 32-35_04_04 の描ける 62 区域を箱に入れてから全体図に戻る。測定の script が AC09 の (1)〜(3) の値を全部持つ JSON を出す"
+      },
+      {
+        "testId": "P4-MAP-T09",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MAP-AC10"
+        ],
+        "behavior": "受入条件。p4-map-tables.md §2 の表の行（最初の欄が数の行）を読み、MAP_KINDS と行の数・各欄が一致する。paint の行は token あり、valueOnly の行は token が null、noPaint・undecided の行は token と order が null、undecided の行は question あり。forecastLayer に 10〜12 行の段を入れても出力に入らない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O01 の参照"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。main.ts・index.html・http-sse.ts・host.ts・frame.ts・型の file の字を変えた後もほかの契約の «» が通る（外れたら表 §6 の「行の引用が外れる契約」の行の手順）"
+      },
+      {
+        "command": "git diff --check",
+        "cwd": ".",
+        "target": "allowed_paths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型（p4-map.types.ts・p4-display-shell.types.ts）と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "全試験が読む dist/chrome-eew（C6 の tsunami.test.ts が読む）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "screen の DOM の型検査と dist（T07 が読む）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/map/ reconstruction/test/screen/",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "T01〜T06・T09"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/map/ reconstruction/test/screen/ reconstruction/test/display-wire/",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "server の route と frame の literal を触るので順を変えて回す（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（parser-boundary の P1-T04 を含む）"
+      },
+      {
+        "command": "node reconstruction/test/screen/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "S0 の実 Chrome の smoke が地図の層を足した後も通る（統合担当が開発機で走らせる）"
+      },
+      {
+        "command": "node reconstruction/test/map/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/map/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "T07・T08。実 Chrome は統合担当が開発機で走らせる（子の sandbox は listen できない）"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の build）"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の試験）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: decisionBranches と unresolvedQuestions を読む。発注は Q-MAP-LABEL-VALUES が閉じ、統合担当が baseOid を割り当ててから。Q-MAP-UNSEEN-VALUES・Q-MAP-INT7-PREDICTION が開いたままなら表 §3 の仮の値で実装する",
+      "最小実装: 足すのは map.ts の 3 つの関数と表、route 1 つ、型の欄、main.ts の地図の層の描画だけ。ほかに helper・型・設定・層を足すときは、無いと何が壊れるかを 1 行で成果物に書く",
+      "最小テスト: testMapping の 9 本のほかに足さない。追加した試験ごとに対応（受入条件・契約境界）を 1 行で書く",
+      "export の末尾形: 純粋な file の公開の関数と表は file の末尾の export { … } で出す（P1-T04）",
+      "行を足した file（main.ts・index.html・http-sse.ts・p4-display-shell.types.ts など）と、それを «» で引く契約を成果物に並べる（統合担当が表 §6 の「行の引用が外れる契約」の行の手順で付け直す）"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "DS-OPEN-116",
+        "owner": "user",
+        "blocks": [
+          "表 §2 の 10〜12 行（予測震度 0・不明 −1・表外 −2）",
+          "E0 発注 2 の入力の作り方"
+        ],
+        "resolveBy": "E0 発注 2 の起草の前",
+        "requiredEvidence": [
+          "表示設計 spec の DS-OPEN-116 の問いに、表外（−2）を足して聞く。利用者に出る差: 予想震度 0・不明・表外の区域を塗らないと、予測の無い区域と同じ陸の色に見える（wire の表:44 は −1 を塗りなしと分ける）",
+          "配送済みの合成では、表外の段 −2 は −1 と区別できない（既知の段が 1 つも無い区域だけ −1、wire の表:44）。−2 を −1 と同じ見せ方にするなら今の合成で足り、別に見せるなら wire の改訂が要る。部品単体で −2 を受ける試験（T03）は残す",
+          "予想震度 0 の色は計画 §5.2 の E0-3 にもある。答えを表 §2 の 10〜12 行に写す"
+        ]
+      },
+      {
+        "id": "DS-OPEN-114",
+        "owner": "user",
+        "blocks": [
+          "訓練・試験の報を地図にどう出すか（E0 発注 2 の入力の作り方、M0 発注 2 の行を押したときの形）"
+        ],
+        "resolveBy": "E0 発注 2 の起草の前",
+        "requiredEvidence": [
+          "表示設計 spec の DS-OPEN-114 の問い（訓練・試験の行を押したとき、分布を出すか、気象の塗りを消すか、地図を寄せるか）に、緊急地震速報の訓練・試験の報の × 印と名札を地図に出すかを足して聞く",
+          "配送済みの P4-DW-D-OPERATION=A（作者裁定 2026-11-21 08:24）の字は「訓練・試験の EEW・津波・地震はカードと行に区分の印で出し、地図には塗らない」。× 印と名札を出さないのは統合担当の読み（AC05 (6)）",
+          "利用者に出る差: 訓練の緊急地震速報のカードは出るが、地図には震央の × 印も名札も出ない"
+        ]
+      },
+      {
+        "id": "Q-MAP-UNSEEN-VALUES",
+        "owner": "user",
+        "blocks": [
+          "表 §3 の 3 の県境と予測の細分区域の境の太さ、表 §3 の 5 の × 印の箱の大きさ"
+        ],
+        "resolveBy": "Pi の段 1 か発注の前。答えが無ければ表 §3 の仮の値で実装する",
+        "requiredEvidence": [
+          "どれも作者が予測の地図の図で見ていない値。県境 2px は DS-MAP-45（気象の塗りの決まりで「地図全体に当てる」と書くが、DS-MAP-40 は DS-MAP-42〜52 を発注 1 で描かない）、細分区域の境は字が無い、× 印の箱 56px は観測の × 印（DS-MAP-54）の図の値",
+          "利用者に出る差: 予測の地図の線の太さと × 印の大きさが変わる。予測の地図の図にして作者に見せる"
+        ]
+      },
+      {
+        "id": "Q-MAP-INT7-PREDICTION",
+        "owner": "user",
+        "blocks": [
+          "表 §3 の 4（予測の塗りの震度 7 の枠）"
+        ],
+        "resolveBy": "Pi の段 1 か発注の前。答えが無ければ内側（表 §3 の 4）で実装する",
+        "requiredEvidence": [
+          "選択肢: A 内側のまま（DS-MAP-06 の作者の裁定 2026-11-17 夜。発注 1 の仮の形）／B 小さい区域は外側に描く（DS-MAP-55 を予測の塗りにも当てる。22:30 の問いは観測の分布の場面だった。どの大きさの区域から外側にするかは DS-MAP-55 が M0 の起草に任せた）",
+          "予測の全体図で A と B を描いて作者に見せる。外側に描いても紫が大半に残らない区域の検収（DS-OPEN-112）と一緒に聞く",
+          "利用者に出る差: A は小さい区域で紫が枠に埋もれる。B は隣の区域の塗りが減る"
+        ]
+      },
+      {
+        "id": "Q-MAP-NO-AREA",
+        "owner": "user",
+        "blocks": [
+          "予測震度の塗る区域が 1 つも無い報（震央だけ、0・不明・表外の区域だけ）の地図の見え方",
+          "後の契約が DS-MAP-60（予測の間はほかを消す）を当てる場面"
+        ],
+        "resolveBy": "E0 発注 2 の起草の前",
+        "requiredEvidence": [
+          "Intensity の無い報でも、震央があり detectOnly と assumed が偽になることがある（p4-eew-no-intensity.json）。発注 1 の仮の形は、× 印・名札と札「予測震度」を出す",
+          "作者の「予測震度だけ」（DS-MAP-60、2026-12-12 22:30）は予測震度を地図に出している場面への答えで、塗る区域が 1 つも無い場面で気象・火山・台風を消すかは読み取れない。× 印・名札・札を出すかと、ほかを消すかを作者に聞く",
+          "利用者に出る差: 札「予測震度」が出るのに塗りが無く、後の契約で気象の警報の塗りも消える"
+        ]
+      },
+      {
+        "id": "Q-MAP-LEFT-SHIFT",
+        "owner": "user",
+        "blocks": [
+          "緊急地震速報が 4 件以上のときの全体図の上の予測の地図の見え方"
+        ],
+        "resolveBy": "E0 発注 2 の起草の前か Pi の段 1",
+        "requiredEvidence": [
+          "DS-OPEN-96 の数え: 6 件で 100% のとき、石垣島・与那国島・西表島が全部、宮古島の 82.5% が、右へずれた左の列の下に入る。この場面の枠なしの図は作者に見せていない",
+          "図を作り、全体図のままでよいかを作者に聞く"
+        ]
+      },
+      {
+        "id": "Q-MAP-LABEL-OVERLAP",
+        "owner": "user",
+        "blocks": [
+          "右の列のカードの下に震央の名札が入る場面と、名札どうしが重なる場面の扱い（表 §3 の 6）"
+        ],
+        "resolveBy": "E0 発注 2 の起草の前か Pi の段 1",
+        "requiredEvidence": [
+          "作者はこの 2 つの場面を図で見ていない。名札を列の間へ動かすか・隠れたままでよいか、名札どうしの重なりを許すかを、図にして作者に聞く",
+          "利用者に出る差: 震央が右の列に近い地震で名札がカードの下に隠れて読めない。震央が近い 2 つの地震で名札が重なって読めない"
+        ]
+      },
+      {
+        "id": "Q-MAP-LABEL-VALUES",
+        "owner": "integrator",
+        "blocks": [
+          "表 §3 の 6（名札の字の大きさ・面・1 件のときの縁・つなぐ線）と 7（札「予測震度」の字の大きさ・面・ずらす量）"
+        ],
+        "resolveBy": "発注の前",
+        "requiredEvidence": [
+          "作者が図で見た予測の地図の名札と札（DS-MAP-53「震央の名札は今のまま」）の値を、図の道具（作業の記録 prep-1212）から写す。× 印と名札は地図の層の物なので表示スケールで縮めない（DS-SCALE-02、表 §3 の 6）"
+        ]
+      },
+      {
+        "id": "Q-MAP-EEW-CAMERA",
+        "owner": "integrator",
+        "blocks": [
+          "予測での拡大とパン（DS-MAP-19）と、最大予測震度のみの報で地図を動かさない所（DS-MAP-64）を持つ発注"
+        ],
+        "resolveBy": "E0 発注 2 と M0 発注 2 の起草の前",
+        "requiredEvidence": [
+          "DS-MAP-40 の列挙に DS-MAP-19 は無い。E0:957 は camera を E0 発注 2 に、計画:121 は camera と操作を M0 発注 2 に置く。どちらが持つかを決め、計画の行に書く"
+        ]
+      },
+      {
+        "id": "Q-MAP-RANK-CROSS",
+        "owner": "integrator",
+        "blocks": [
+          "表 §2 の種別の間の順（新築の spec :1433 の比較可能な displayRank）"
+        ],
+        "resolveBy": "比較できる順を閉じる契約: 予測の行のほかに 2 つ目の種別を同じ地図の場面に描く契約（M0 発注 2 か、気象を描く契約）。D-AC17 を確かめる発注も同じ契約",
+        "requiredEvidence": [
+          "作業の記録 prep-1211/notes/m0-rank-materials.md の決まっていない 14 組を、r7 の地図の場面の決まり（DS-MAP-49・50・51・57・60・64）で数え直す。予測の塗りに当たる組は閉じている。残る組のうち見た目に効く組は作者に聞く"
+        ]
+      },
+      {
+        "id": "Q-MAP-LATER",
+        "owner": "integrator",
+        "blocks": [
+          "表 §2 の未決の行のうち、問いの ID が Q-MAP-LATER の行（22・23・28・29・33〜37・84・85 行）"
+        ],
+        "resolveBy": "その行の種別を描く契約の起草の前",
+        "requiredEvidence": [
+          "見た目に効く行は、その契約の起草で作者に聞く。DS-OPEN-98・103・116 の行はそれぞれの問いで閉じる"
+        ]
+      },
+      {
+        "id": "Q-MAP-SHAPES-TO-FRAME",
+        "owner": "integrator",
+        "blocks": [
+          "E0 発注 2 が forecastLayer を frame へつなぐ所"
+        ],
+        "resolveBy": "E0 発注 2 の起草の前",
+        "requiredEvidence": [
+          "forecastLayer は細分区域の形と anchors と view を受けるが、screenFrame（ShellFrameInput）は形を受けない。main.ts が読んだ形を ShellFrameInput に足すか、forecastLayer を main.ts の側で呼ぶかを決める（S0 の所有の file を変えるので統合担当の直列）"
+        ]
+      },
+      {
+        "id": "Q-MAP-SCALE-SOURCE",
+        "owner": "integrator",
+        "blocks": [
+          "overviewView に渡す表示スケールの値（今は 100 のまま）"
+        ],
+        "resolveBy": "表示スケールの設定を持つ契約（R0 か設定の契約）の起草の前",
+        "requiredEvidence": [
+          "DS-SCALE-01 は値の保存先と受ける契約を決めていない。決まったら、その契約が overviewView へ値を渡す所を持つ"
+        ]
+      }
+    ]
+  }
+}
