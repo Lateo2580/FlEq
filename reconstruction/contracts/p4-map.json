@@ -1,7 +1,7 @@
 {
   "meta": {
-    "draftedFromOid": "dab8d7621bf744ea30f7537c07b2d16eb15721bc",
-    "sha256": "a87167c43eddb29a926ac3d9e03300a56188cecb8891daa2ec5da0081862cc14",
+    "draftedFromOid": "a10e052f856dd5bc73e91fb336fdf83aacf56b74",
+    "sha256": "c75b5dd7ef9d5ff894d4363518dbe3863d527cad9b803201fec5ed804ceb9d99",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -56,14 +56,26 @@
       {
         "id": "P4-MAP-D-FIGURE-VALUES",
         "kind": "統合担当",
-        "A": "裁定の label に無い px と色は、図の道具の値を表 §3 に仮に置いて実装し、Pi の段で決め直す。作者が図で見ていない値（× 印の箱、県境と細分区域の境の太さ）は Q-MAP-UNSEEN-VALUES で作者に聞く",
+        "A": "裁定の label に無い px と色は、図の道具の値を表 §3 の値として置いて実装し、Pi の段で決め直す。作者が予測の地図の図で見ていない値（× 印の箱 56px、県境 2px と細分区域の境 1px）も同じに扱う",
         "B": "Pi の段で決まるまで実装しない",
         "C": "なし",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め 2026-12-13）。見ていない値の分は作者に移した",
+        "status": "確定（統合担当の決め 2026-12-13。見ていない値は r11 で作者に聞く問い〔Q-MAP-UNSEEN-VALUES〕にしたが、統合担当の決め 2026-12-13 20:22〔判断のページに書いて見せた〕で、今の値を当てて Pi の画面で決め直す形に戻した。表示設計 spec の DS-OPEN-105）",
         "ruling": "A",
-        "reason": "計画 §4.5「値が決まるまでは、表示設計 spec に「Pi で決める」と書いた仮の値（試作の値）で実装する」。作者が図で見た値（全体図の箱・海岸の線）は見た形のままで、見ていない値は見た目が変わりうるので問いにした"
+        "reason": "計画 §4.5「値が決まるまでは、表示設計 spec に「Pi で決める」と書いた試作の値で実装する」。線の太さと × 印の大きさは Pi の画面で見え方を見てから決める方が確かで、発注 1 の出力の形（どの区域を塗り、どこに印を出すか）は変わらない"
+      },
+      {
+        "id": "P4-MAP-D-INT7-OUTSIDE",
+        "kind": "統合担当",
+        "A": "予測の塗りの段 9 の区域は、そのときの view で区域の overview の形を写した外接の短い辺が 30px 未満なら外側の枠、30px 以上なら内側の枠（表 §3 の 4）",
+        "B": "予測の塗りの段 9 の区域は、大きさに依らず全部外側の枠",
+        "C": "区域ごとに内側の枠を描いたときに残る紫の画素を数え、区域の半分未満なら外側（p1 の図の道具の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-13。外側にする区域の線引きは、作者の裁定 2026-12-13 20:22「案 B 小さい区域は外側 (Recommended)」を写した表示設計 spec の DS-MAP-77 が、統合担当が M0 の起草で決めるとした。30px は Pi の段 2 で DS-OPEN-112 の検収の条件と一緒に決め直す値）",
+        "ruling": "A",
+        "reason": "A は区域の形と view だけで決まり、試験で境の値（29.9px と 30px）を照らせる。全体図では 188 区域の多くが 30px 未満で、作業の記録 prep-1213/notes/p1-figures.md の「188 区域を全部 7 と仮定した数え」で、外接の短い辺 30px 未満は 80% で 162、100% で 187、内側の枠で紫が半分未満は 182・188 で、C と組がほぼ同じになる。B は作者の字「小さい区域は」より広い。C は描いた後の画素を数えるので、出力が描き方に依り、試験で境を照らせない"
       },
       {
         "id": "P4-MAP-D-TEXT-FIT",
@@ -168,17 +180,66 @@
         "source": "作者の裁定 2026-12-13 11:43「気象の塗りについては入れないようにしてください。」",
         "closed": "P4-MAP-D-WEATHER-FIRST=A。気象の警報・注意報の塗りは発注 1 で描かない（表 §2 の 38〜43 行は作り、描くのは後の契約）",
         "remaining": "表 §4 は、後の契約が気象の塗りを描くときの足し分として残す"
+      },
+      {
+        "id": "Q-MAP-INT7-PREDICTION",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-13 20:22「案 B 小さい区域は外側 (Recommended)」（表示設計 spec の DS-MAP-77）。線引きは統合担当の決め 2026-12-13（P4-MAP-D-INT7-OUTSIDE）",
+        "closed": "予測の塗りの段 9 の小さい区域は、枠を区域の境の外側に描く（AC06 (2)、表 §3 の 4）。利用者に出る差: 外側の枠に接する隣の区域の塗りが枠の分だけ減る。ほかの段 9 の区域とだけ接する区域には枠が出ない",
+        "remaining": "紫が区域の大半に残るかの検収の条件（DS-OPEN-112）は予測の地図にも当たり、Pi の段 2（表 §5）"
+      },
+      {
+        "id": "Q-MAP-NO-AREA",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-13 20:05「案 A 区域のある報と同じに消す」（表示設計 spec の DS-MAP-75）。当てる報の範囲は統合担当の決め 2026-12-13（作者が見た問いの字は、震央と最大予測震度だけがあって区域の一覧が無い緊急地震速報〔予報〕の報）",
+        "closed": "震央と最大予測震度があり、予測震度の区域の一覧が無い報は、区域のある報と同じに × 印・名札・札「予測震度」を出し、後の契約はその間ほかの層を消す（AC05 (4)、AC06 (1)、表 §1 の区域 0 件の報の表）",
+        "remaining": "最大予測震度も無い報・取消の報・仮定震源要素の報に当てるかは DS-OPEN-128（unresolvedQuestions）。最大予測震度のみの報は DS-MAP-64 のまま出さない"
+      },
+      {
+        "id": "DS-OPEN-116",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-13 20:22「不明は灰色の網掛け、0は灰色としましょう」・20:50「案 1 細かい斜めの線」（表示設計 spec の DS-MAP-78）。表外（−2）を不明と同じ網掛けにするのは統合担当の読み 2026-12-13（配送済みの wire で −1 と見分けられない）",
+        "closed": "予測震度 0 の区域は灰 line-region の面、不明（−1）と表外（−2）の区域は陸の地に line-region の斜めの線の網掛けで、どちらも区域の字を載せない（AC04 (1)(2)、表 §2 の 10〜12 行、表 §3 の 9）。網掛けの線・間・角度は選択肢の字で図の道具の値",
+        "remaining": "網掛けの線を区域に固定するか（DS-OPEN-126）。全体図の小さい区域での網掛けと灰の面の見分けは Pi の画面（DS-OPEN-105）"
+      },
+      {
+        "id": "DS-OPEN-114",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-13 20:05「カードと同じく無彩色の×印を足し、名札に訓練の文字を出しましょう」・20:50「案1でいいですが、訓練のチップと名札の枠線の余白がないため、チップを枠のサイズに合わせてください。」・20:57「案 1 札を枠にぴったり合わせる」（表示設計 spec の DS-MAP-76）。行を押したときは作者の裁定 2026-12-13 20:05「案 A 押しても変わらない」（DS-MAP-71）",
+        "closed": "訓練の緊急地震速報は、芯 ink-muted の × 印と、灰色の札「訓練」を付けた名札を出す（AC05 (6)）。予測震度は塗らず、札「予測震度」は出さず、後の契約はほかの層を消さない（AC06 (1)。統合担当の読みで、問いの文に書いて見せた）。訓練の行を押しても地図は変わらない（M0 発注 2・C0、表 §5）",
+        "remaining": "試験の報に当てるかと、訓練と通常の報が同時のときの残り（DS-OPEN-129、unresolvedQuestions）"
+      },
+      {
+        "id": "Q-MAP-UNSEEN-VALUES",
+        "status": "closed",
+        "source": "統合担当の決め 2026-12-13 20:22（判断のページに書いて見せた。作者の答えではない）",
+        "closed": "予測の地図の県境 2px・細分区域の境 1px と × 印の箱 56px は、今の値を当てて実装し、Pi の画面で決め直す（P4-MAP-D-FIGURE-VALUES、表 §3 の 3・5、表示設計 spec の DS-OPEN-105）",
+        "remaining": "Pi の段 1（表 §5）"
+      },
+      {
+        "id": "Q-MAP-LEFT-SHIFT",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-13 20:34「案 A 全体図のまま (Recommended)」（表示設計 spec の DS-MAP-79）",
+        "closed": "条文は足さない（全体図はカードの出入りで動かさない、AC02 (3) のまま）。利用者に出る差: 表示スケール 100%・緊急地震速報 5 件以上・津波あり・設定した地域のカードが短い日の組みで、右へずれた左の列のカードの下に先島が入る。80% では入らない（選択肢の字）",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-MAP-LABEL-OVERLAP",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-13 20:34「案 C 右の列の手前へ寄せる (Recommended)」・「案 B 2 枚目を下へずらす (Recommended)」（表示設計 spec の DS-MAP-80・81。16px と 8px は選択肢の字）",
+        "closed": "名札の右端は右の列の左端から 16px 以上内側。2 枚目の名札が 1 枚目と重なるときは 1 枚目の下端の 8px 下へずらす（AC05 (2)、表 §3 の 6）",
+        "remaining": "3 枚目以降・左の列の側・画面の下端・× 印どうしの重なり・名札の基本の置き場は DS-OPEN-125（unresolvedQuestions。発注 1 は表 §3 の 6 の仮の形で実装する）"
       }
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "運用区分の扱いを変えない。地図の部品は運用区分を見ず、渡された入力をそのまま描く（訓練・試験の報を塗るかは入力を作る E0 発注 2 の側）"
+      "rule": "運用区分の扱いを変えない。地図の部品が見る運用区分は、入力の報の training だけ（訓練の報の × 印の芯と名札の札「訓練」、AC05 (6)）。塗りは区分を見ず paints をそのまま描く（訓練・試験の報の区域は配送済みの合成に入らない、P4-DW-D-OPERATION=A）。試験の報を入力に入れないのは入力を作る E0 発注 2 の側（DS-OPEN-129）"
     }
   },
   "contract": {
     "contractId": "P4-MAP-001",
     "mode": "implementation",
-    "objective": "M0 の発注 1（計画 §2.1 の M0 の行、表示設計 spec §19 の DS-MAP-40）。全部の表示種別×段の表（rank・色・地図に塗らない種別）を作る。全体図の海・陸・県境・海岸の線（枠なしで、そのときの表示スケールで左右の列の間に固定）、形の file を配る route、緊急地震速報の予測の地図の部品（細分区域の予測震度の塗りと区域の字、震央の × 印と名札、札「予測震度」、震度 7 の枠、最大予測震度のみの報を出さない出力の条件）を作る。値をつなぐのは E0 発注 2。Pi の段 1 で使う、受信で寄せる形・寄せない形の試作と描画方式の測定の script を置く。設計の表は reconstruction/contracts/p4-map-tables.md",
+    "objective": "M0 の発注 1（計画 §2.1 の M0 の行、表示設計 spec §19 の DS-MAP-40）。全部の表示種別×段の表（rank・色・地図に塗らない種別）を作る。全体図の海・陸・県境・海岸の線（枠なしで、そのときの表示スケールで左右の列の間に固定）、形の file を配る route、緊急地震速報の予測の地図の部品（細分区域の予測震度の塗りと区域の字、予測震度 0 の灰の面と不明の網掛け、震央の × 印と名札〔訓練の報の無彩色の × 印と札「訓練」、右の列の手前へ寄せる名札、重なる名札をずらす所を含む〕、札「予測震度」、震度 7 の枠〔小さい区域は外側〕、最大予測震度のみの報を出さない出力の条件）を作る（表示設計 spec §20 の DS-MAP-75〜81 を含む）。値をつなぐのは E0 発注 2。Pi の段 1 で使う、受信で寄せる形・寄せない形の試作と描画方式の測定の script を置く。設計の表は reconstruction/contracts/p4-map-tables.md",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -212,7 +273,7 @@
       "reconstruction/src/display/screen/map.ts（新しい純粋な file。AC02・AC04〜AC06・AC10）",
       "reconstruction/src/display/screen/main.ts（S0 の所有。地図の層の DOM と形の file の取得だけ。統合担当が直列に合流する、計画:227）",
       "reconstruction/src/display/screen/index.html（S0 の所有。地図の層の要素と style だけ）",
-      "reconstruction/src/display/screen/tokens.ts（S0 の所有。LAYOUT に地図の値〔表 §3〕を足すだけ。COLORS は変えない）",
+      "reconstruction/src/display/screen/tokens.ts（S0 の所有。LAYOUT に地図の値〔表 §3〕を足し、COLORS に line-region（#767b80、表 §3 の 9）を 1 つ足すだけ。ほかの COLORS は変えない）",
       "reconstruction/src/display/screen/frame.ts（S0 の所有。返す ShellFrame の :129 の行の中に mapTitle: null を足すだけ。:130 は動かさない、表 §6）",
       "reconstruction/contracts/p4-display-shell.types.ts（S0 の所有。AC07 の欄を行の中で足すだけ）",
       "reconstruction/src/http-sse/http-sse.ts（AC01 (2) の route と wireAssets の任意の項目 mapDirectory だけ、計画:230）",
@@ -318,8 +379,9 @@
       "wire の eew から MapForecastInput を作る所、frame の map・marks・mapTitle へつなぐ所、E0:957 の申し送りの検収: E0 発注 2（表 §5・§6）",
       "予測での拡大とパン（DS-MAP-19）と、最大予測震度のみの報で地図を動かさない所（DS-MAP-64 の後半）: Q-MAP-EEW-CAMERA",
       "2 層・県・wheel・drag・camera・hit test（N15、D-AC13、E25・E26）: M0 発注 2",
-      "表 §2 の 1〜9 行のほかの行を描くこと（気象の警報・注意報は後の契約〔作者 12-13 11:43〕。選んだ 1 件の分布〔観測の札・中を抜いた × 印・印の大きさを変えない所・観測の震度 7 の枠〕、津波、火山、台風は統合担当の決め 2026-12-13 で後の契約、DS-OPEN-99）",
-      "種別の間の順（Q-MAP-RANK-CROSS）と表 §2 の未決の行の答え（DS-OPEN-116・DS-OPEN-98・DS-OPEN-103・Q-MAP-LATER）",
+      "表 §2 の 1〜12 行のほかの行を描くこと（気象の警報・注意報は後の契約〔作者 12-13 11:43〕。選んだ 1 件の分布〔観測の札・観測の × 印の 5 倍の境 DS-MAP-68・印の大きさを変えない所・観測の震度 7 の枠〕、津波、火山、台風〔押せる枠「予報円（台風第N号）」を含む〕、気象の凡例〔DS-MAP-82〕、津波の間の気象の塗り〔DS-MAP-83〕は統合担当の決め 2026-12-13 で後の契約、DS-OPEN-99。振り分けは表 §1）",
+      "地震 24時間のカードの行を押したときの形（震源だけ・震度速報だけ・遠地・訓練の行、DS-MAP-67・69〜71）と、震度速報と震源の両方があり市区町村ごとがまだ無い間の形（DS-OPEN-133）: M0 発注 2・C0（表 §5）",
+      "種別の間の順（Q-MAP-RANK-CROSS）と表 §2 の未決の行の答え（DS-OPEN-98・DS-OPEN-127・Q-MAP-LATER）",
       "津波の線の層（予測の間も残す線、陸側の暗い線）: T0",
       "受信で地図を寄せるかの製品の決まり（計画 §5.1 の D-RECEIPT-CAMERA）: Pi の段 1 と S1 発注 2。本契約は試作だけ",
       "表示スケールの値を保存して画面へ届ける所: Q-MAP-SCALE-SOURCE",
@@ -356,54 +418,60 @@
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:527 «2c20d961ceccf4ae»",
           "docs/specs/reconstruction-display-design.md:978 «30b1db080fb1e64f»",
-          "docs/specs/reconstruction-display-design.md:989 «584e21fcade02bad»",
+          "docs/specs/reconstruction-display-design.md:989 «da1c5c0ad6b44c60»",
           "reconstruction/src/display/screen/frame.ts",
           "reconstruction/contracts/p4-map-tables.md"
         ]
       },
       {
         "id": "P4-MAP-AC04",
-        "requirement": "予測震度の塗りと区域の字（forecastLayer、表 §2 の 1〜12 行と §2 の入力の例。DS-MAP-04 の緊急地震速報の分・11・12・32・33・41・60）: (1) input.paints（配送済みの wire の合成）の段 1〜9 の区域は、層 forecastLocalE・そのコード・表 §2 の token の ShellMapPaint になる。同じコードが 2 回来たら大きい段で 1 つ。paints は reports の中身に依らずそのまま塗る（合成に最大予測震度のみの報の区域は入らない、eew.ts:860〜:862。カードに出ていない報の区域も合成にあれば塗る）。表 §2 の 10〜12 行の段（0・−1・−2）、10、ほかの数と、G0 の forecastLocalE に無いコードは出力に入らない (2) 区域の字は表 §2 の段の字で、表 §3 の 8 の条件（外接の幅が字の幅以上・高さ 24px 以上）を満たす区域にだけ付き（ShellMapPaint.label に字・画面の位置・字の色の token。無ければ null）、字どうしは重ならない。24px で表示スケールに依らない。表示スケールを替えた後も、字の載る区域は替えた後の表示スケールの条件で決まる（例: 161 の「5弱」は 100% で出ず、90% に替えると出る）。重なったら強い震度を残し、同じなら区域の広い方を残す（DS-MAP-33）。字の色は §2 の入力の例のとおり。凡例は出さない (3) 出力の map は forecastLocalE の塗りだけ、marks は震央の × 印だけで、気象・火山・台風・長周期の物を含まない (4) 入力の報と区域の順を入れ替えても出力は同じ (5) 37_01_02 の報の予測の区域のコードを段つきで入れた paints で、塗る区域のコードの組が入力の段 1〜9 のコードの組と一致する",
+        "requirement": "予測震度の塗りと区域の字（forecastLayer、表 §2 の 1〜12 行と §2 の入力の例。DS-MAP-04 の緊急地震速報の分・11・12・32・33・41・60・78）: (1) input.paints（配送済みの wire の合成）の段 1〜9 の区域は、層 forecastLocalE・そのコード・表 §2 の token の ShellMapPaint（hatch は false）になる。段 0 の区域は token line-region・hatch false の灰の面、段 −1 と −2 の区域は token line-region・hatch true の網掛け（陸の地に line-region の斜めの線、表 §3 の 9）になる（作者の裁定 2026-12-13 20:22「不明は灰色の網掛け、0は灰色としましょう」・20:50「案 1 細かい斜めの線」。−2 は配送済みの合成では −1 で届き、部品に直に来たときも −1 と同じ形）。同じコードが 2 回来たら大きい段で 1 つ（0 と −1 なら 0）。paints は reports の中身に依らずそのまま塗る（合成に最大予測震度のみの報の区域は入らない、eew.ts:860〜:862。カードに出ていない報の区域も合成にあれば塗る）。段 10、ほかの数と、G0 の forecastLocalE に無いコードは出力に入らない。利用者に出る差: 予測震度 0 の区域は灰の面、不明の区域は灰の斜めの線になり、予測の無い区域（陸の色）と見分けられる (2) 区域の字は段 1〜9 の区域にだけ表 §2 の段の字で付き（段 0・−1・−2 の区域の label は null）、表 §3 の 8 の条件（外接の幅が字の幅以上・高さ 24px 以上）を満たす区域にだけ付き（ShellMapPaint.label に字・画面の位置・字の色の token。無ければ null）、字どうしは重ならない。24px で表示スケールに依らない。表示スケールを替えた後も、字の載る区域は替えた後の表示スケールの条件で決まる（例: 161 の「5弱」は 100% で出ず、90% に替えると出る）。重なったら強い震度を残し、同じなら区域の広い方を残す（DS-MAP-33）。字の色は §2 の入力の例のとおり。凡例は出さない (3) 出力の map は forecastLocalE の塗りだけ、marks は震央の × 印だけで、気象・火山・台風・長周期の物を含まない (4) 入力の報と区域の順を入れ替えても出力は同じ (5) 37_01_02 の報の予測の区域のコードを段つきで入れた paints で、塗る区域のコードの組が入力の段 1〜9 のコードの組と一致する",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:970 «4b06eaa9547ae77b»",
+          "docs/specs/reconstruction-display-design.md:970 «3141e7b4a8f630af»",
           "docs/specs/reconstruction-display-design.md:971 «17021215a08275bb»",
           "docs/specs/reconstruction-display-design.md:242 «230c53de0f6f3d3c»",
           "docs/specs/reconstruction-display-design.md:249 «604dcb8fa26d85f3»",
           "docs/specs/reconstruction-display-design.md:838 «967e4b26fea1a4e6»",
-          "docs/specs/reconstruction-display-design.md:839 «8c2fc99b2766a78f»",
+          "docs/specs/reconstruction-display-design.md:839 «fda049a3b90afa5a»",
           "docs/specs/reconstruction-display-design.md:965 «4898621a46fffc3c»",
-          "docs/specs/reconstruction-display-design.md:999 «1d3553032fb29a71»",
+          "docs/specs/reconstruction-display-design.md:999 «a83ed8ff13c6b850»",
+          "docs/specs/reconstruction-display-design.md:1083 «019d4d853a31da9a»",
           "reconstruction/contracts/p4-map-tables.md"
         ]
       },
       {
         "id": "P4-MAP-AC05",
-        "requirement": "震央の × 印と名札、最大予測震度のみの報（DS-MAP-13〜18・54 の予測の × 印を変えない所・64）: (1) detectOnly でも assumed でもなく epi のある報 1 件ごとに、× 印が 1 つ（epi の位置）。芯の token は、入力の cards（画面に出ている緊急地震速報のカードの枚数。訓練・試験と最大予測震度のみの報のカードも数える。DS-MAP-17 はカードを数える）が 1 のとき epicenter、2 以上のときはその報の letter の eq-a〜eq-f。縁は ink-dark と ink（表 §3 の 5） (2) その報の name が null でなければ名札を海の上に出して × 印と線でつなぐ（DS-MAP-16）。名札は区域の字と重ならない。2 件以上のときは名札に letter の札を付ける。ShellMapMark の label の x・y は 1920×1080 の画面の px (3) detectOnly の報は、epi がそろっていても × 印・名札に出ない（DS-MAP-64 が抑えるのは最大予測震度のみの報に由来する表示と移動だけ）。塗りは paints のまま。同時に出ている別の報の表示は抑えない (4) assumed の報は × 印と名札を出さない（塗りは paints のまま。2 つが同時に真なら (3)）。予測震度の区域が無く震央だけある報（detectOnly・assumed とも偽）の × 印・名札・札「予測震度」は、仮に出す（Q-MAP-NO-AREA） (5) 出す報が無ければ marks は空 (6) 訓練・試験の報は reports に入らないので、× 印と名札も地図に出ない（統合担当の読み。作者の P4-DW-D-OPERATION=A の字は「地図には塗らない」。出すかは DS-OPEN-114 の問い）",
+        "requirement": "震央の × 印と名札、最大予測震度のみの報、訓練の報（DS-MAP-13〜18・54 の予測の × 印を変えない所・64・75・76・80・81）: (1) detectOnly でも assumed でもなく epi のある報 1 件ごとに、× 印が 1 つ（epi の位置）。training が偽の報の芯の token は、入力の cards（画面に出ている緊急地震速報のカードの枚数。訓練・試験と最大予測震度のみの報のカードも数える。DS-MAP-17 はカードを数える）が 1 のとき epicenter、2 以上のときはその報の letter の eq-a〜eq-f。縁は ink-dark と ink（表 §3 の 5） (2) その報の name が null でなければ名札を海の上に出して × 印と線でつなぐ（DS-MAP-16）。名札は区域の字と重ならない。2 件以上のときは名札に letter の札を付ける。名札の右端は、そのときの表示スケールの右の列の左端（x 1920−580k、k は表示スケール÷100）から 16px 以上内側にあり、越える名札は横だけ左へ動かす（作者の裁定 2026-12-13 20:34「案 C 右の列の手前へ寄せる (Recommended)」）。名札どうしは重ならず、後に置く名札が先に置いた名札と重なるときは、その名札の下端の 8px 下へ下げる（作者の裁定 2026-12-13 20:34「案 B 2 枚目を下へずらす (Recommended)」。置く順は reports の letter の順。3 枚目以降も同じに下げるのは仮の形で DS-OPEN-125）。ShellMapMark の label の x・y は 1920×1080 の画面の px (3) detectOnly の報は、epi がそろっていても × 印・名札に出ない（DS-MAP-64 が抑えるのは最大予測震度のみの報に由来する表示と移動だけ）。塗りは paints のまま。同時に出ている別の報の表示は抑えない (4) assumed の報は × 印と名札を出さない（塗りは paints のまま。2 つが同時に真なら (3)）。detectOnly・assumed とも偽で epi があり、予測震度の区域の一覧が無い報（paints にその報の区域が無い）も、区域のある報と同じに × 印と名札を出す（作者の裁定 2026-12-13 20:05「案 A 区域のある報と同じに消す」。当てるのは震央と最大予測震度があり区域の一覧が無い報、DS-MAP-75）。最大予測震度も無い報は入力の欄で見分けられず同じ出力になる（仮の形、DS-OPEN-128） (5) 出す報が無ければ marks は空 (6) training が真の報（訓練の緊急地震速報）も (1)〜(4) と同じ条件で × 印と名札を出す（作者の裁定 2026-12-13 20:05「カードと同じく無彩色の×印を足し、名札に訓練の文字を出しましょう」）。芯の token は cards に依らず ink-muted で、縁は ink-dark と ink。名札の枠の色は ink-muted で、震源名の前に ink-muted の面の札「訓練」を置き、札の上と下は名札の枠に接し、letter の札が無いときは左も枠に接し、角の丸みは無い（作者の裁定 2026-12-13 20:50「案1でいいですが、訓練のチップと名札の枠線の余白がないため、チップを枠のサイズに合わせてください。」・20:57「案 1 札を枠にぴったり合わせる」）。letter の札があるときは、その右に置く。ShellMapMark の label.training は真。利用者に出る差: 訓練の緊急地震速報のカードが出ている間、地図に灰色の芯の × 印と札「訓練」の付いた名札が出る。試験の報は reports に入らず、地図に何も出ない（今の形、DS-OPEN-129）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:251 «8c71911ff7986874»",
           "docs/specs/reconstruction-display-design.md:252 «e54ce85bc233c677»",
           "docs/specs/reconstruction-display-design.md:254 «31361f88197290c7»",
           "docs/specs/reconstruction-display-design.md:255 «1bfa3ce9cefb61c5»",
-          "docs/specs/reconstruction-display-design.md:990 «518bf6da159038ed»",
+          "docs/specs/reconstruction-display-design.md:990 «6b676100d91ae51d»",
           "docs/specs/reconstruction-display-design.md:1000 «cdcac61be628199e»",
           "reconstruction/contracts/p4-eew-display.json:957 «5a64f462444b0de8»",
+          "docs/specs/reconstruction-display-design.md:1080 «33d7d568ee021c17»",
+          "docs/specs/reconstruction-display-design.md:1081 «759485a168d44d08»",
+          "docs/specs/reconstruction-display-design.md:1088 «598f53b1eaaf05c0»",
+          "docs/specs/reconstruction-display-design.md:1089 «1b8834a997d4509c»",
           "reconstruction/contracts/p4-map-tables.md"
         ]
       },
       {
         "id": "P4-MAP-AC06",
-        "requirement": "札「予測震度」と震度 7 の枠（DS-MAP-53 の予測の分、DS-MAP-06）: (1) title は、出力の map か marks が 1 つ以上あるとき「予測震度」、両方空なら null（detectOnly の報だけで paints が空のときは null） (2) 段 9 の区域は int-7 で塗り、境の内側に、外から ink-dark の細線と int-7-edge の枠を付ける（表 §3 の 4。DS-MAP-06 の作者の裁定 2026-11-17 夜）。外側に描く形は Q-MAP-INT7-PREDICTION の答えで改める。DS:244（DS-MAP-06）は §19 の DS-MAP-55 で改められたが、予測の塗りは Q-MAP-INT7-PREDICTION の答えが出るまで改める前の形を使う",
+        "requirement": "札「予測震度」と震度 7 の枠（DS-MAP-53 の予測の分、DS-MAP-06・75・76・77）: (1) title は、出力の map が 1 つ以上あるか、training が偽の報の × 印が 1 つ以上あるとき「予測震度」、ほかは null（detectOnly の報だけで paints が空のとき、訓練の報の × 印と名札だけのときは null。訓練の報で札を出さないのは統合担当の読みで、問いの文に書いて見せた、DS-MAP-76）。予測の間にほかの層を消す後の契約は、title が null でない間を「予測震度を地図に出している間」（DS-MAP-60・75）とする（表 §1） (2) 段 9 の区域は int-7 で塗る。そのときの view で区域の overview の形を写した外接の短い辺が 30px 未満の区域は int7Edge が outside で、区域の境の外側に、内から int-7-edge の枠と ink-dark の細線を付け、ほかの段 9 の区域と接する境には付けない（作者の裁定 2026-12-13 20:22「案 B 小さい区域は外側 (Recommended)」。線引きは P4-MAP-D-INT7-OUTSIDE）。30px 以上の区域は int7Edge が inside で、境の内側に、外から ink-dark の細線と int-7-edge の枠（DS-MAP-06 の作者の裁定 2026-11-17 夜）。段 9 でない区域の int7Edge は null。太さは表 §3 の 4。利用者に出る差: 外側の枠に接する隣の区域の塗りが枠の分だけ減り、ほかの段 9 の区域とだけ接する区域には枠が出ない",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:989 «584e21fcade02bad»",
+          "docs/specs/reconstruction-display-design.md:989 «da1c5c0ad6b44c60»",
           "docs/specs/reconstruction-display-design.md:244 «3d1e564a00750b50»",
-          "docs/specs/reconstruction-display-design.md:991 «ac4c8bc984b56d45»",
-          "docs/specs/reconstruction-display-design.md:970 «4b06eaa9547ae77b»",
+          "docs/specs/reconstruction-display-design.md:991 «6f54c4c978b141ee»",
+          "docs/specs/reconstruction-display-design.md:1082 «b79e7030092ddde9»",
+          "docs/specs/reconstruction-display-design.md:970 «3141e7b4a8f630af»",
           "reconstruction/contracts/p4-map-tables.md"
         ]
       },
       {
         "id": "P4-MAP-AC07",
-        "requirement": "型の足し分（S0 の所有の file。統合担当が直列に合流する、計画:227）: (1) p4-display-shell.types.ts の ShellMapPaint に label: { text: string; x: number; y: number; token: string } | null（token は字の色）、ShellMapMark に kind: \"eewEpicenter\"・letter: EewCardLetter | null・label: { text: string; x: number; y: number } | null、ShellFrame に mapTitle: string | null を、行の中で足す。x・y は 1920×1080 の画面の px。ほかの欄は変えない (2) frame.ts は :129 の行の中で mapTitle: null を返し（:130 は動かさない）、map・marks は空のまま (3) S0 の試験と screen-fixture.ts は、frame の literal と期待の object に mapTitle: null を足す所のほかは変えない",
+        "requirement": "型の足し分（S0 の所有の file。統合担当が直列に合流する、計画:227）: (1) p4-display-shell.types.ts の ShellMapPaint に label: { text: string; x: number; y: number; token: string } | null（token は字の色）・hatch: boolean（AC04 (1)）・int7Edge: \"inside\" | \"outside\" | null（AC06 (2)）、ShellMapMark に kind: \"eewEpicenter\"・letter: EewCardLetter | null・label: { text: string; x: number; y: number; training: boolean } | null（training は札「訓練」、AC05 (6)）、ShellFrame に mapTitle: string | null を、行の中で足す。x・y は 1920×1080 の画面の px。ほかの欄は変えない (2) frame.ts は :129 の行の中で mapTitle: null を返し（:130 は動かさない）、map・marks は空のまま (3) S0 の試験と screen-fixture.ts は、frame の literal と期待の object に mapTitle: null を足す所のほかは変えない",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md:227 «bf70d2880e7bbf80»",
           "reconstruction/contracts/p4-display-shell.types.ts",
@@ -430,12 +498,12 @@
       },
       {
         "id": "P4-MAP-AC10",
-        "requirement": "全部の表示種別×段の表（DS-MAP-40、計画:121、新築の spec :1433）: (1) map.ts の MAP_KINDS（MapKindRow の配列）は表 §2 の 86 行を 1 行ずつ持ち、各行の欄（no・kind・level・target・token・status・order・question）が表 §2 と一致する (2) status が paint の行は token を持ち、valueOnly の行は token が null、noPaint・undecided の行は token も order も null。order は status に依らず、種別の中の順が決まっている行だけが持つ。undecided の行は question を持つ (3) 描く関数（発注 1 では forecastLayer）は undecided の行の段を出力に入れない。未決の行をほかの行の色や最低の順で描かない (4) 発注 1 が描くのは 1〜9 行だけ",
+        "requirement": "全部の表示種別×段の表（DS-MAP-40、計画:121、新築の spec :1433）: (1) map.ts の MAP_KINDS（MapKindRow の配列）は表 §2 の 86 行を 1 行ずつ持ち、各行の欄（no・kind・level・target・token・status・order・question）が表 §2 と一致する (2) status が paint の行は token を持ち、valueOnly の行は token が null、noPaint・undecided の行は token も order も null。order は status に依らず、種別の中の順が決まっている行だけが持つ。undecided の行は question を持つ (3) 描く関数（発注 1 では forecastLayer）は undecided の行の段を出力に入れない。未決の行をほかの行の色や最低の順で描かない (4) 発注 1 が描くのは 1〜12 行だけ",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:970 «4b06eaa9547ae77b»",
+          "docs/specs/reconstruction-display-design.md:970 «3141e7b4a8f630af»",
           "docs/specs/reconstruction-display-design.md:975 «7e12224894f34f94»",
-          "docs/specs/reconstruction-display-design.md:976 «b532a353e8f84d5a»",
-          "docs/specs/reconstruction-display-design.md:1013 «47b58481b88b402a»",
+          "docs/specs/reconstruction-display-design.md:976 «f2e2883b130dcfca»",
+          "docs/specs/reconstruction-display-design.md:1013 «f1df9b9af40260e7»",
           "docs/specs/reconstruction-p0-contracts.md:1433 «20e7d905eebe0933»",
           "docs/specs/reconstruction-p0-contracts.md:1854 «c29e05aaab3440aa»",
           "reconstruction/contracts/p4-order-plan.md:121 «f8b06f4e311a1eb5»",
@@ -466,7 +534,7 @@
         "referenceIds": [
           "P4-MAP-AC04"
         ],
-        "behavior": "受入条件。表 §2 の入力の例の 5 つで出力が例のとおり: 622・632 の 6強・6弱は塗りの token が int-6p・int-6m で label は 6 段とも null。161 の 5弱は 100% で label が null、90% で label が付く。100% の 622 に 4・632 に 3 で、残る字は 622 の「4」だけ。塗らない段とコードは出力に無い。字の色の token が例のとおり。入力の順を入れ替えても出力が同じ。37_01_02 の予測の区域のコードで、塗る区域の組が入力と一致し、出力に forecastLocalE 以外の層が無い。reports が detectOnly の報だけのとき、× 印・名札が出ず、paints だけを塗る（ほかに有効な通常の報が無い入力では合成は空なので map も空。paints を与えた試験の入力では paints のとおり塗る）。6 枚とも detectOnly で 7 件目の通常の報の区域が paints にある入力で、その区域が塗られる。全部の細分区域に段 4 と段 5 を入れた入力で、6 段の表示スケールのどれでも、字が付くのは表 §3 の 8 の条件（外接の幅が字の幅以上・高さ 24px 以上）を満たす区域だけで、字どうし（代表点が中心の、字の幅×24px の箱）が重ならない。区域の数は照らさない"
+        "behavior": "受入条件。表 §2 の入力の例の 5 つで出力が例のとおり: 622・632 の 6強・6弱は塗りの token が int-6p・int-6m で label は 6 段とも null。161 の 5弱は 100% で label が null、90% で label が付く。100% の 622 に 4・632 に 3 で、残る字は 622 の「4」だけ。段 0 の区域は token line-region・hatch false、段 −1 と −2 の区域は token line-region・hatch true で、どれも label が null。同じコードに 0 と −1 が来たら段 0 の 1 つ。段 10 と G0 に無いコードは出力に無い。字の色の token が例のとおり。入力の順を入れ替えても出力が同じ。37_01_02 の予測の区域のコードで、塗る区域の組が入力と一致し、出力に forecastLocalE 以外の層が無い。reports が detectOnly の報だけのとき、× 印・名札が出ず、paints だけを塗る（ほかに有効な通常の報が無い入力では合成は空なので map も空。paints を与えた試験の入力では paints のとおり塗る）。6 枚とも detectOnly で 7 件目の通常の報の区域が paints にある入力で、その区域が塗られる。全部の細分区域に段 4 と段 5 を入れた入力で、6 段の表示スケールのどれでも、字が付くのは表 §3 の 8 の条件（外接の幅が字の幅以上・高さ 24px 以上）を満たす区域だけで、字どうし（代表点が中心の、字の幅×24px の箱）が重ならない。区域の数は照らさない"
       },
       {
         "testId": "P4-MAP-T04",
@@ -474,7 +542,7 @@
         "referenceIds": [
           "P4-MAP-AC05"
         ],
-        "behavior": "受入条件。cards と報が 0・1・2・6 の入力で、× 印の数と芯の token（cards 1 は epicenter、2 以上は letter の eq-a〜eq-f）。通常の報 1 件と訓練のカード 1 枚の場面（cards 2、reports は通常の報 1 件）で芯が letter の色。name が null の名札なし、cards 2 以上で各名札に letter の札がある、名札が区域の字の箱と重ならず陸の形の外にある。detectOnly の報（epi あり）1 件だけで paints が空の入力で map・marks・title が空。detectOnly の報と通常の報の 2 件で、通常の報の × 印・名札・塗りが出て芯は letter の色。assumed の報は × 印も名札も無く塗りは出る。震央だけで paints が空の報は × 印・名札・札「予測震度」が出る（Q-MAP-NO-AREA の仮の形）"
+        "behavior": "受入条件。cards と報が 0・1・2・6 の入力で、× 印の数と芯の token（cards 1 は epicenter、2 以上は letter の eq-a〜eq-f）。通常の報 1 件と訓練のカード 1 枚の場面（cards 2、reports は通常の報 1 件）で芯が letter の色。name が null の名札なし、cards 2 以上で各名札に letter の札がある、名札が区域の字の箱と重ならず陸の形の外にある。detectOnly の報（epi あり）1 件だけで paints が空の入力で map・marks・title が空。detectOnly の報と通常の報の 2 件で、通常の報の × 印・名札・塗りが出て芯は letter の色。assumed の報は × 印も名札も無く塗りは出る。震央だけで paints が空の報（区域の一覧が無い報）は × 印・名札・札「予測震度」が出る。training が真の報 1 件だけで、芯が ink-muted、label.training が真、title が null。通常の報と訓練の報の 2 件（cards 2）で、通常の報の芯は letter の色、訓練の報の芯は ink-muted、title は「予測震度」。表示スケール 100% と 80% で、震央が右の列の左端の近くにある報の名札の右端が 1920−580k−16 以下。名札が重なる位置に震央がある 2 件で、2 枚目の名札の上端が 1 枚目の下端＋8px で、名札どうしが重ならない"
       },
       {
         "testId": "P4-MAP-T05",
@@ -482,7 +550,7 @@
         "referenceIds": [
           "P4-MAP-AC06"
         ],
-        "behavior": "受入条件。入力が空のとき title は null、出す塗りか印が 1 つあれば「予測震度」。段 9 の区域の塗りの token が int-7（枠は T07 で、境の内側に ink-dark と int-7-edge があるのを見る）"
+        "behavior": "受入条件。入力が空のとき title は null、出す塗りか訓練でない報の印が 1 つあれば「予測震度」、段 0 の区域だけの paints でも「予測震度」。段 9 の区域の塗りの token が int-7 で、そのときの view で外接の短い辺が 30px 未満の区域は int7Edge が outside、30px 以上は inside（どちらに当たる区域も、試験が形と view から選ぶ）。段 9 でない区域は null（枠の見え方は T07）"
       },
       {
         "testId": "P4-MAP-T06",
@@ -503,7 +571,7 @@
           "P4-MAP-AC05",
           "P4-MAP-AC06"
         ],
-        "behavior": "受入条件（実 Chrome の smoke、統合担当が開発機で走らせる）。/display で、右の列のカードが 0 枚と 1 枚のときの陸の位置と大きさが同じで、overviewView(100) の位置。地図の層がカードの下にある。地図の上を押したときの S0 の動きが地図の層の無いときと同じ。海・陸・県境・海岸の要素の色と線の太さが表 §3 の 3。取った形の file が 3 つで、frame が替わっても形の要素は同じ DOM の要素のまま（作り直さない。要素に付けた印が残る）。mapDirectory を外した server と、形の file の中身を G0 の形でない JSON に替えた server の両方で、カードと時計が出る。frame を差し替えて 37_01_02 の予測の合成を描くと、塗り・細分区域の境・× 印・名札・札「予測震度」が出て、区域の字は 24px で色が label の token のとおり（ink・ink-dark）、凡例の要素は無い。状態の札を出すと札「予測震度」がその下へ動く。同じ合成の 571（島根県西部。外接 29.82×31.61px で「7」が載る）だけを段 9 に替えた入力で、571 に境の内側の ink-dark と int-7-edge の枠と ink の字「7」があり、同じ場面の 741 の「4」の字は ink-dark。表示スケールを 100% から 90% に替えると 161 の「5弱」の見え方が替わる（字の入力の例）"
+        "behavior": "受入条件（実 Chrome の smoke、統合担当が開発機で走らせる）。/display で、右の列のカードが 0 枚と 1 枚のときの陸の位置と大きさが同じで、overviewView(100) の位置。地図の層がカードの下にある。地図の上を押したときの S0 の動きが地図の層の無いときと同じ。海・陸・県境・海岸の要素の色と線の太さが表 §3 の 3。取った形の file が 3 つで、frame が替わっても形の要素は同じ DOM の要素のまま（作り直さない。要素に付けた印が残る）。mapDirectory を外した server と、形の file の中身を G0 の形でない JSON に替えた server の両方で、カードと時計が出る。frame を差し替えて 37_01_02 の予測の合成を描くと、塗り・細分区域の境・× 印・名札・札「予測震度」が出て、区域の字は 24px で色が label の token のとおり（ink・ink-dark）、凡例の要素は無い。状態の札を出すと札「予測震度」がその下へ動く。同じ合成の 571（島根県西部。100% の外接 29.82×31.61px で「7」が載る）だけを段 9 に替えた入力で、571 の境の外側に int-7-edge と ink-dark の枠と ink の字「7」があり、隣の区域の塗りが枠の分だけ減る。段 0 と段 −1 の区域を足した入力で、灰の面と斜めの線の網掛けが出て字が無い。訓練の報だけの入力で、灰色の芯の × 印と札「訓練」の付いた名札が出て、札「予測震度」が出ない。同じ場面の 741 の「4」の字は ink-dark。表示スケールを 100% から 90% に替えると 161 の「5弱」の見え方が替わる（字の入力の例）"
       },
       {
         "testId": "P4-MAP-T08",
@@ -520,7 +588,7 @@
         "referenceIds": [
           "P4-MAP-AC10"
         ],
-        "behavior": "受入条件。p4-map-tables.md §2 の表の行（最初の欄が数の行）を読み、MAP_KINDS と行の数・各欄が一致する。paint の行は token あり、valueOnly の行は token が null、noPaint・undecided の行は token と order が null、undecided の行は question あり。forecastLayer に 10〜12 行の段を入れても出力に入らない"
+        "behavior": "受入条件。p4-map-tables.md §2 の表の行（最初の欄が数の行）を読み、MAP_KINDS と行の数・各欄が一致する。paint の行は token あり、valueOnly の行は token が null、noPaint・undecided の行は token と order が null、undecided の行は question あり。forecastLayer に段 10 とほかの数を入れても出力に入らない"
       }
     ],
     "requiredCommands": [
@@ -632,7 +700,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches と unresolvedQuestions を読む。発注は Q-MAP-LABEL-VALUES が閉じ、統合担当が baseOid を割り当ててから。Q-MAP-UNSEEN-VALUES・Q-MAP-INT7-PREDICTION が開いたままなら表 §3 の仮の値で実装する",
+      "最初の作業: decisionBranches と unresolvedQuestions を読む。発注は Q-MAP-LABEL-VALUES が閉じ、統合担当が baseOid を割り当ててから。DS-OPEN-125・126・128・129 が開いたままなら、AC05 と表 §3 の仮の形で実装する",
       "最小実装: 足すのは map.ts の 3 つの関数と表、route 1 つ、型の欄、main.ts の地図の層の描画だけ。ほかに helper・型・設定・層を足すときは、無いと何が壊れるかを 1 行で成果物に書く",
       "最小テスト: testMapping の 9 本のほかに足さない。追加した試験ごとに対応（受入条件・契約境界）を 1 行で書く",
       "export の末尾形: 純粋な file の公開の関数と表は file の末尾の export { … } で出す（P1-T04）",
@@ -640,93 +708,56 @@
     ],
     "unresolvedQuestions": [
       {
-        "id": "DS-OPEN-116",
+        "id": "DS-OPEN-128",
         "owner": "user",
         "blocks": [
-          "表 §2 の 10〜12 行（予測震度 0・不明 −1・表外 −2）",
-          "E0 発注 2 の入力の作り方"
+          "区域 0 件の緊急地震速報のうち、作者の答え（DS-MAP-75）が当たらない種類の地図の見え方（表 §1 の区域 0 件の報の表の 2・4・5 行）",
+          "E0 発注 2 の入力の作り方（取消のカードの報を reports・cards に入れるか）"
         ],
         "resolveBy": "E0 発注 2 の起草の前",
         "requiredEvidence": [
-          "表示設計 spec の DS-OPEN-116 の問いに、表外（−2）を足して聞く。利用者に出る差: 予想震度 0・不明・表外の区域を塗らないと、予測の無い区域と同じ陸の色に見える（wire の表:44 は −1 を塗りなしと分ける）",
-          "配送済みの合成では、表外の段 −2 は −1 と区別できない（既知の段が 1 つも無い区域だけ −1、wire の表:44）。−2 を −1 と同じ見せ方にするなら今の合成で足り、別に見せるなら wire の改訂が要る。部品単体で −2 を受ける試験（T03）は残す",
-          "予想震度 0 の色は計画 §5.2 の E0-3 にもある。答えを表 §2 の 10〜12 行に写す"
+          "表示設計 spec の DS-OPEN-128。作者が見た 2026-12-13 20:05 の問いは、震央と最大予測震度だけがあって区域の一覧が無い報を指していた。最大予測震度も無い報・取消の報・仮定震源要素の報に当てるかは作者の字に無い",
+          "発注 1 の今の形: 最大予測震度も無い報は、入力の欄（detectOnly・assumed が偽、epi あり、paints に区域なし）で区域の一覧が無い報と見分けられず、× 印・名札・札「予測震度」が出て、後の契約はほかの層を消す。仮定震源要素の報で区域 0 件は何も出ず、title は null で、ほかの層は残る。取消の報は E0 発注 2 が reports に入れなければ何も出ない（DS-OPEN-80）",
+          "利用者に出る差: 最大予測震度も無い報の間、札「予測震度」が出るのに色の塗りが 1 つも無く、気象の塗りも消える。仮定震源要素の報で区域 0 件の間は、地図が来る前と同じ。答えで最大予測震度も無い報を分けるなら、MapForecastReport に最大予測震度の有無の欄が要る"
         ]
       },
       {
-        "id": "DS-OPEN-114",
+        "id": "DS-OPEN-129",
         "owner": "user",
         "blocks": [
-          "訓練・試験の報を地図にどう出すか（E0 発注 2 の入力の作り方、M0 発注 2 の行を押したときの形）"
+          "試験の緊急地震速報を地図に出すか（AC05 (6) の最後）",
+          "訓練と通常の報が同時のときの × 印の芯と、ほかの層の扱い"
         ],
         "resolveBy": "E0 発注 2 の起草の前",
         "requiredEvidence": [
-          "表示設計 spec の DS-OPEN-114 の問い（訓練・試験の行を押したとき、分布を出すか、気象の塗りを消すか、地図を寄せるか）に、緊急地震速報の訓練・試験の報の × 印と名札を地図に出すかを足して聞く",
-          "配送済みの P4-DW-D-OPERATION=A（作者裁定 2026-11-21 08:24）の字は「訓練・試験の EEW・津波・地震はカードと行に区分の印で出し、地図には塗らない」。× 印と名札を出さないのは統合担当の読み（AC05 (6)）",
-          "利用者に出る差: 訓練の緊急地震速報のカードは出るが、地図には震央の × 印も名札も出ない"
+          "表示設計 spec の DS-OPEN-129。作者の 2026-12-13 20:05・20:50・20:57 の答えは訓練の報への答え。試験の報に DS-MAP-76 を当てるかは決めていない",
+          "発注 1 の今の形: 試験の報は reports に入らず地図に何も出ない。訓練と通常の報が同時のときは、cards が 2 以上なので通常の報の芯は letter の色（DS-MAP-17 を当てた形。同時の図では作者は図の道具の形として見た）、訓練の報の芯は ink-muted、title は「予測震度」で後の契約はほかの層を消す",
+          "利用者に出る差: 試験のカードは出るが地図に震央が出ない。訓練と通常の報が同時の間、通常の報の × 印の芯が赤から札の色に替わる"
         ]
       },
       {
-        "id": "Q-MAP-UNSEEN-VALUES",
+        "id": "DS-OPEN-125",
         "owner": "user",
         "blocks": [
-          "表 §3 の 3 の県境と予測の細分区域の境の太さ、表 §3 の 5 の × 印の箱の大きさ"
+          "表 §3 の 6 の名札の置き方の仮の形（3 枚目以降、左の列の側、画面の下端、名札の基本の置き場）"
         ],
-        "resolveBy": "Pi の段 1 か発注の前。答えが無ければ表 §3 の仮の値で実装する",
+        "resolveBy": "Pi の段 1 か E0 発注 2 の起草の前。答えが無ければ表 §3 の 6 の仮の形で実装する",
         "requiredEvidence": [
-          "どれも作者が予測の地図の図で見ていない値。県境 2px は DS-MAP-45（気象の塗りの決まりで「地図全体に当てる」と書くが、DS-MAP-40 は DS-MAP-42〜52 を発注 1 で描かない）、細分区域の境は字が無い、× 印の箱 56px は観測の × 印（DS-MAP-54）の図の値",
-          "利用者に出る差: 予測の地図の線の太さと × 印の大きさが変わる。予測の地図の図にして作者に見せる"
+          "表示設計 spec の DS-OPEN-125。作者の答えは 2 枚目を 8px 下へ（DS-MAP-81）と右の列の手前へ 16px（DS-MAP-80）まで。名札を × 印の真下に置く形と陸をよける処理は図の道具の置き方",
+          "発注 1 の仮の形: 3 枚目以降も先に置いた全部の名札と重ならない所まで 8px ずつ下げる。名札の左端は左の列の右端（x 580k）から 16px 以上内側に寄せる。画面の下端を越える名札は動かさない",
+          "利用者に出る差: 震央が近い地震が 3 件以上あると名札が縦に長く並び、下の名札が画面の下端から出うる。× 印どうしの重なりは残る。訓練の札を入れた名札は幅が増え、陸を避ける動きが大きくなる"
         ]
       },
       {
-        "id": "Q-MAP-INT7-PREDICTION",
-        "owner": "user",
+        "id": "DS-OPEN-126",
+        "owner": "integrator",
         "blocks": [
-          "表 §3 の 4（予測の塗りの震度 7 の枠）"
+          "網掛けの線を区域に固定するか、画面の原点から引くか（表 §3 の 9）"
         ],
-        "resolveBy": "Pi の段 1 か発注の前。答えが無ければ内側（表 §3 の 4）で実装する",
+        "resolveBy": "地図を動かす発注（M0 発注 2）の起草の前と Pi の段 1",
         "requiredEvidence": [
-          "選択肢: A 内側のまま（DS-MAP-06 の作者の裁定 2026-11-17 夜。発注 1 の仮の形）／B 小さい区域は外側に描く（DS-MAP-55 を予測の塗りにも当てる。22:30 の問いは観測の分布の場面だった。どの大きさの区域から外側にするかは DS-MAP-55 が M0 の起草に任せた）",
-          "予測の全体図で A と B を描いて作者に見せる。外側に描いても紫が大半に残らない区域の検収（DS-OPEN-112）と一緒に聞く",
-          "利用者に出る差: A は小さい区域で紫が枠に埋もれる。B は隣の区域の塗りが減る"
-        ]
-      },
-      {
-        "id": "Q-MAP-NO-AREA",
-        "owner": "user",
-        "blocks": [
-          "予測震度の塗る区域が 1 つも無い報（震央だけ、0・不明・表外の区域だけ）の地図の見え方",
-          "後の契約が DS-MAP-60（予測の間はほかを消す）を当てる場面"
-        ],
-        "resolveBy": "E0 発注 2 の起草の前",
-        "requiredEvidence": [
-          "Intensity の無い報でも、震央があり detectOnly と assumed が偽になることがある（p4-eew-no-intensity.json）。発注 1 の仮の形は、× 印・名札と札「予測震度」を出す",
-          "作者の「予測震度だけ」（DS-MAP-60、2026-12-12 22:30）は予測震度を地図に出している場面への答えで、塗る区域が 1 つも無い場面で気象・火山・台風を消すかは読み取れない。× 印・名札・札を出すかと、ほかを消すかを作者に聞く",
-          "利用者に出る差: 札「予測震度」が出るのに塗りが無く、後の契約で気象の警報の塗りも消える"
-        ]
-      },
-      {
-        "id": "Q-MAP-LEFT-SHIFT",
-        "owner": "user",
-        "blocks": [
-          "緊急地震速報が 4 件以上のときの全体図の上の予測の地図の見え方"
-        ],
-        "resolveBy": "E0 発注 2 の起草の前か Pi の段 1",
-        "requiredEvidence": [
-          "DS-OPEN-96 の数え: 6 件で 100% のとき、石垣島・与那国島・西表島が全部、宮古島の 82.5% が、右へずれた左の列の下に入る。この場面の枠なしの図は作者に見せていない",
-          "図を作り、全体図のままでよいかを作者に聞く"
-        ]
-      },
-      {
-        "id": "Q-MAP-LABEL-OVERLAP",
-        "owner": "user",
-        "blocks": [
-          "右の列のカードの下に震央の名札が入る場面と、名札どうしが重なる場面の扱い（表 §3 の 6）"
-        ],
-        "resolveBy": "E0 発注 2 の起草の前か Pi の段 1",
-        "requiredEvidence": [
-          "作者はこの 2 つの場面を図で見ていない。名札を列の間へ動かすか・隠れたままでよいか、名札どうしの重なりを許すかを、図にして作者に聞く",
-          "利用者に出る差: 震央が右の列に近い地震で名札がカードの下に隠れて読めない。震央が近い 2 つの地震で名札が重なって読めない"
+          "表示設計 spec の DS-OPEN-126。発注 1 は地図を動かさないので、線の位置は画面の原点からの仮の形で、区域に対してずれない。地図を動かす発注で、動かしたときの見え方を図にして作者に見せる",
+          "全体図の小さい区域で網掛けと 0 の灰の面が見分けにくい所は、Pi の画面で見る（DS-OPEN-105）"
         ]
       },
       {
@@ -737,7 +768,7 @@
         ],
         "resolveBy": "発注の前",
         "requiredEvidence": [
-          "作者が図で見た予測の地図の名札と札（DS-MAP-53「震央の名札は今のまま」）の値を、図の道具（作業の記録 prep-1212）から写す。× 印と名札は地図の層の物なので表示スケールで縮めない（DS-SCALE-02、表 §3 の 6）"
+          "作者が図で見た予測の地図の名札と札（DS-MAP-53「震央の名札は今のまま」）の値を、図の道具（作業の記録 prep-1212）から写す。訓練の名札の値（札「訓練」の字の大きさ・札と震源名の間・名札の右の余白。図では「豊後水道」で 228×41.5px、作業の記録 prep-1213/notes/p3-figures.md の追加 trd）も同じに写す。× 印と名札は地図の層の物なので表示スケールで縮めない（DS-SCALE-02、表 §3 の 6）"
         ]
       },
       {
@@ -766,11 +797,11 @@
         "id": "Q-MAP-LATER",
         "owner": "integrator",
         "blocks": [
-          "表 §2 の未決の行のうち、問いの ID が Q-MAP-LATER の行（22・23・28・29・33〜37・84・85 行）"
+          "表 §2 の未決の行のうち、問いの ID が Q-MAP-LATER の行（22・23・28・29・33〜37・65・84・85 行）"
         ],
         "resolveBy": "その行の種別を描く契約の起草の前",
         "requiredEvidence": [
-          "見た目に効く行は、その契約の起草で作者に聞く。DS-OPEN-98・103・116 の行はそれぞれの問いで閉じる"
+          "見た目に効く行は、その契約の起草で作者に聞く。DS-OPEN-98・127 の行はそれぞれの問いで閉じる"
         ]
       },
       {
