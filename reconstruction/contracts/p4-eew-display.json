@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "d64cc3a80cf8c49443cc70fbea5501afec57aebfdb61afef392d7f092987a476",
+    "sha256": "c60e5afb3ba50e3c63bdb9aa8dc7f2fc745810da0d5edb2da8d861aac6539090",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -1110,9 +1110,9 @@
         "id": "P4-EEW-AC07",
         "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く。受信経路の計算量: 受信・期限 1 回の処理で全件×全件の走査をしない。U-E は今の 1 受信あたり保持要素の線形 1 回（P3-LIFE-RES-01）を越えない。wire の 7 件目・段・突き合わせは出ているカード 6 枚と待ち・受けた差分の数に比例する。1 回の公開の決め（表 §9.1 (h)）は U-E か U-Q の差分のあった EventID の数に比例し、消えたカードの一覧（AC03 (7)）はその EventID ごとに 1 回。1 回の公開の費用は、U-E と U-Q を選び出す前に読んだ全 unit の差分の数（display-wire.ts:816 の source.displayChanges の長さ）＋差分のあった異なる鍵の数＋空いた段を埋める時の待ちの読みの数の 3 項で（変えた鍵の直接の参照は鍵の数に、待ちからの補充の候補の走査は待ちの読みに入れる）、成果物の計数ではこの 3 項を別々に数え、閉じた印の畳み込み〔表 §9.1 (m) の 8〕の回数は U-E と U-Q の差分の数、鍵ごとの決めの回数は差分のあった異なる鍵の数と照らす（U-W の差分だけが M 個の公開では第 1 項が M、畳み込みと決めは 0。ヘルツ r9 の P2）。空いた段の無い公開（差分が 1 つの鍵だけで段が空かない公開を含む）で待ちの読みが 0 であることを試験で確かめる（空いた段の無い公開で待ちの件数に比例する読みをしない。ヘルツ r4 の P2）。期待を変える既存の試験は表 §5 のとおりで、表に無い期待を変えるときは変える前に試験名・旧の期待・理由を報告する",
         "evidenceRefs": [
-          "AGENTS.md:24 «c1288cfa5b0d16dc»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "AGENTS.md:26 «2c223bbb66635b53»",
+          "AGENTS.md:25 «c1288cfa5b0d16dc»",
+          "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
+          "AGENTS.md:27 «2c223bbb66635b53»",
           "reconstruction/contracts/p4-eew-display-tables.md:162 «de5a269480f3863c»",
           "reconstruction/contracts/p4-eew-display-tables.md:321 «1f28d993e2f4b06a»"
         ]

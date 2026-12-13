@@ -378,7 +378,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | reconstruction/tsconfig.json:16 «48e889c0729f24a8» | exclude に `"src/display/screen/**"` を行の中で足す（root の lib は ES2022 だけ） |
 | .github/workflows/test.yml:86 «c4082d0925f6e664» | 行の中に `&& ./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json` を続ける |
 | .github/workflows/test-windows.yml:49 «c4082d0925f6e664» | 同じ。:50 を P3-WINDOWS-CI-001 が引くので行を足さない |
-| AGENTS.md:16 «5b318b9d81eab4ca» | reconstruction ゲートの命令の列に screen の tsc を行の中で足す（:24〜:28 を多くの契約が引く） |
+| AGENTS.md:17 «5b318b9d81eab4ca» | reconstruction ゲートの命令の列に screen の tsc を行の中で足す（:24〜:28 を多くの契約が引く） |
 
 - package.json の watch の命令は変えない。
 

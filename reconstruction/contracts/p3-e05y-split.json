@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "444de1a7cb8a90ecc7cfe150e91d742936508cae",
-    "sha256": "7f26ce118c5570b86facead1688dab98d3d0a3db865513adb4afc063661aae2a",
+    "sha256": "bdc9a85113d8608a52e72d370f3b754e1739473622e338f9f5ddc87de93e4b1c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -356,9 +356,9 @@
         "id": "P3-E05S-AC06",
         "requirement": "最小実装・最小テスト・計算量・行の約束: reconstructionのゲート一式（tsc 3本・vitest・shuffle・checker 3本）を通す。既存試験の期待値と入力は変えない（変える必要が出たら変えずに止め、試験名・旧の期待・理由を統合担当へ報告する）。追加する試験はtestMappingのT01・T02に限り、1つの振る舞いに1つ。足す仕組みはAC01の印2つと窓の口、AC02の区間の関数1つとoutcome、AC03の並べる条件だけで、probe-preload.mjs・aux-measures.mjs・run.mjs・frozen.ts・draft.mjs・frames.mjs・製品のsrc・契約の型を変えず、設定file・新しいrunner・npm依存を作らない。windows.d.mtsに足すのはAC02(3)の関数の宣言1つ（無いと: T02がtestの型検査を通らず、TYPHOONのT02のようなReflect.getの回り道が要る）。計算量はP3-E05S-RES-02。行の約束: check-contract.mjsは引いた行を行番号とanchorの両方で照合し、anchorの文面が1行だけに合うことも見る。windows.mjsの行は分類の窓（P3-E05P-CLASSIFY-001、14行）・MH（P3-MEASURE-HARNESS-001、11行）・WL2（P3-WEATHER-LIGHT-002、1行）・上乗せの窓（P3-E05P-TYPHOON-001、14行）が引き（異なる行は34、最後は827行）、これらの契約のdigestは凍結manifestに入っているので、そのanchorは書き換えない。そのため ①827行までの行の数を変えない（足さない・消さない）。auxWindowsの新しい要素は上乗せの窓の要素（830行）の後、新しい定数・関数はファイルの末尾に置く ②中身を変えてよいのはどの契約も引かない行だけ（引く行: 29・36・50・66・89・90・180・181・203・207・215・220・290・323・326・330・331・336・353・355・356・357・360・376・442・497・622・647・681・778・814・815・824・827）。変える見込みは328・337・354・358行（idの付け方、pumpの作り方、outcomeの分岐）と、e05yPump・e05yOutcomeの中（900行以後、どの契約も引かない） ③他の契約のanchorの行と同じ文面（前後の空白を除く）の行を足さない ④openE02Host・e05cOutcome・phaseGcとprobe-preload.mjsは変えない ⑤p3.test.tsの行は他の契約は引かない（本契約のAC01が527・540行を引く）。T01・T02は540行より後に足すか、動いた本契約のanchorを⑥で同期する。windows.d.mtsの行はどの契約も引かない ⑥本契約が引く行（evidenceRefs）が実装で動いたら、本契約のanchorと自己digestを同期する。①〜⑤で書けないと分かったら、行を動かさずに止めて統合担当へ報告する",
         "evidenceRefs": [
-          "AGENTS.md:24 «c1288cfa5b0d16dc»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "AGENTS.md:25 «c1288cfa5b0d16dc»",
+          "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
+          "AGENTS.md:27 «2c223bbb66635b53»"
         ]
       },
       {

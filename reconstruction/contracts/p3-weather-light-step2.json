@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "27a4d43b8c12ca6d1167bcc238669d13df5ff505",
-    "sha256": "5170ab07dad9eccd7d19d6895b5bf8025a9404fbc4279dc55f69098ac0ff8932",
+    "sha256": "d02c89ba341af0e84f08fcfe601b2e8b3707ec0e2e554ba0c27f002f20e1dcef",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -278,8 +278,8 @@
           "reconstruction/contracts/p1-parser-boundary.json:557 «4cae89a4f5209c86»",
           "reconstruction/contracts/p3-weather-light-step1.json:222 «a2783f9a110fdf02»",
           "reconstruction/contracts/p3-order-plan.md:340 «f111c495db48d514»",
-          "AGENTS.md:24 «c1288cfa5b0d16dc»",
-          "AGENTS.md:27 «60c4c2ce4500aaca»"
+          "AGENTS.md:25 «c1288cfa5b0d16dc»",
+          "AGENTS.md:28 «60c4c2ce4500aaca»"
         ]
       },
       {
@@ -314,7 +314,7 @@
         "id": "P3-WL2-AC05",
         "requirement": "走査の回数と重複（D-WL2-SCANS=A、D-WL2-XMLVALUE=A）: 全文の走査はlimits・validate・木の組立ての3段のまま（P3-WL2-RES-02）。改行の正規化（\\r\\nと\\rをLF）は組立ての段の中（parsedAtの後）で、includes(\"\\r\")で\\rを含む文書だけ全文をreplaceする。実体の展開は組立ての中で1回だけ（Reportの部分木のXmlTextとXmlAttributeの値にxmlValue、CDATAは展開しない、Reportの外の値は展開しない）。limitsの数えのxmlValueはそのまま。text（コメントをまたいで繋がる）は区間のsliceでまとめ、1文字ずつ足さない。子と属性は文書順の配列へ直接入れ、FXPの中間の木・Object.entries・flatMapを作らない（改名の衝突をまとめるための属性のkeyの表は、属性のある要素だけでよい）。Reportの外の要素は木に作らず、旧と同じ例外の判定（名前・擬似属性のsanitize、棚の深さと空）と変な形の検出だけ行う。PIの区切りのずれの検出（D1）は、引用符を見た終わりと最初の?>の位置を比べるだけで、全文をもう一度走査しない。無いと: 中間の木の割り当て（dotの推定でdecode 1回 B0 879→A3 373MiB、境界のheapの下限149→89MiB）と、CRを含まない文書（最大VPWS50を含むcorpus全件）にかかる全文のreplace（写し1回）が残る",
         "evidenceRefs": [
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
+          "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
           "reconstruction/contracts/p3-weather-light-step1.json:222 «a2783f9a110fdf02»"
         ]
       },
@@ -342,7 +342,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p1-parser-boundary.json:557 «4cae89a4f5209c86»",
           "reconstruction/contracts/p1-parser-boundary.json:146 «29ee69fce610d025»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "AGENTS.md:27 «2c223bbb66635b53»"
         ]
       }
     ],

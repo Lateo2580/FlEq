@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f130ed396687593783f92e10757ef9863dea0bc2",
-    "sha256": "a824486cd1754081ac41a2b3e331b5c27864598ce5f8d8d5a6e91f2f7b73bc37",
+    "sha256": "aaa2fae54111211a3ebdebfdeff1cf5e9d9aae5e3a15e1403141d20e469922d9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -300,9 +300,9 @@
         "id": "P3-E05Y-AC06",
         "requirement": "最小実装・最小テスト・計算量: reconstructionのゲート一式（tsc 3本・vitest・shuffle・checker 3本）を通す。既存試験の期待値と入力は変えない（変える必要が出たら変えずに止め、試験名・旧の期待・理由を統合担当へ報告する）。追加する試験はtestMappingのT01・T02に限り、1つの振る舞いに1つ。足す仕組みはAC01の定数1つとreplayPumpの第5引数、AC02・AC03の窓の口と並べる条件だけで、新しい集計の関数（aux-measures.mjsへの追加）・設定file・新しいrunner・npm依存を作らない。AC02(4)の値をwindows.mjsの中で記録を1回なめて出す走査は、この禁止に当たらない。計算量はP3-E05Y-RES-02。行の約束（Q-E05Y-PRECHECK(3)）: check-contract.mjsは引いた行を行番号とanchorの両方で照合し、anchorの文面が1行だけに合うことも見る。windows.mjsの行は本契約のほかに分類の窓（P3-E05P-CLASSIFY-001、14行）・MH（P3-MEASURE-HARNESS-001、11行）・WL2（P3-WEATHER-LIGHT-STEP2-001、1行）が引き、その最後は824行で、これらの契約のdigestは凍結manifestに入っているので、そのanchorは書き換えない。そのため ①828行（auxWindowsの分類の窓の要素の終わり）までの行を足さない・消さない（824行までで行の数が変わると他の契約の行がずれる）。新しい定数・関数は829行以後（auxWindowsの配列の分類の窓の後の要素と、ファイルの末尾）に置く ②既存の行の中身を変えてよいのは、どの契約も引かない行と本契約だけが引く行（29・36・66・326・356・357・360・815・827。変える見込みは29と326）だけ。本契約のanchorの行を変えたら本契約のanchorを同期する。他の契約が引く行（e02Windowの中では323・330・331・336・353・355・376）は変えない ③anchorの行と同じ文面（前後の空白を除く）の行を足さない ④書き方: replayPumpの第5引数は29行に足し、2つの列を混ぜる処理（durationMsの違いの例外を含む）は30行（どの契約も引かない）から829行以後の関数を呼んで入れる。e02Windowは323行の引数を変えず、上乗せの窓は既存の第4引数に上乗せの印を渡して区別する（idは326行、hostの起動はopenE02Host〔829行以後、印のときはprobeを作らない〕、結果は358行〔どの契約も引かない〕の分岐でaux-e05y-P-run<k>.jsonを書いて返す）。336行のpumpの呼び出しは変えず、上乗せの窓では、どの契約も引かない行（例 337行）で、startHrを明示し上乗せを第5引数に渡したpumpを作り、342行の呼び出しをそのpumpに替える（336行のpumpは上乗せの窓では呼ばない。測定の間に呼ぶpumpは1本）。上乗せの入力のseqとinjectedHrMsは、そのpumpに渡すsend（host.sendを包み、返り値をそのまま返す）で拾う ⑤p3.test.tsの行はどの契約も引かない。①〜④で書けないと分かったら、行を動かさずに止めて統合担当へ報告する",
         "evidenceRefs": [
-          "AGENTS.md:24 «c1288cfa5b0d16dc»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "AGENTS.md:26 «2c223bbb66635b53»"
+          "AGENTS.md:25 «c1288cfa5b0d16dc»",
+          "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
+          "AGENTS.md:27 «2c223bbb66635b53»"
         ]
       },
       {

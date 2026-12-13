@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7d458fbfc4c126e18cd1881cf4a5cc1832b1a78a",
-    "sha256": "98a1400ac78e93aba0450d4098661f4de9f93cfc24ae4f91e4d928fa7c19e149",
+    "sha256": "c674f87c1a9ec82e8f61433d78a89e880f1a1dcc92ab61213ba86a807477beaf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -346,9 +346,9 @@
         "id": "P3-E05C-AC06",
         "requirement": "最小実装・最小テスト・計算量: reconstructionのゲート一式（tsc 3本・vitest・shuffle・checker 3本）を通す。既存試験の期待値と入力は変えない（変える必要が出たら変えずに止め、試験名・旧の期待・理由を統合担当へ報告する）。追加する試験はtestMappingのT01〜T03に限り、1つの振る舞いに1つ。足す仕組みは各ACの『無いと』の行に限り（preloadのenv 2つとSIGUSR2、分類の関数1つ、窓の口1つ）、汎用のsampler・設定file・新しいrunner・npm依存を作らない。製品のsrc・run.mjs・frozen.ts・draft.mjs・frames.mjs・契約の型を変えない（変えないと成り立たないと分かったら止めて報告する）。計算量: preloadの1行はmemoryUsage() 1回と配列への追加だけ。分類は行を時刻順に1回なめ、threadごとの直近の行を持ち回して各山の値を引く（山ごとに全行を走査し直さない）。runnerはpreloadのfileを集計のために窓の終わりに1回だけ、readProbeRowsと同じく1行ずつ読む（AC04(3)の区切りの待ちはctx.tailerで追記分だけを見る）",
         "evidenceRefs": [
-          "AGENTS.md:24 «c1288cfa5b0d16dc»",
-          "AGENTS.md:25 «b7f4c3a89b5bb3b2»",
-          "AGENTS.md:26 «2c223bbb66635b53»",
+          "AGENTS.md:25 «c1288cfa5b0d16dc»",
+          "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
+          "AGENTS.md:27 «2c223bbb66635b53»",
           "reconstruction/test/eew-e01/windows.mjs:50 «a95cbd5d70e061ec»"
         ]
       },
