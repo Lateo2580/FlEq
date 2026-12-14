@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "ac9824e84ad3deab09b67a93391877499bf3c927ac1e4a3aff57c6e9f92871d9",
+    "sha256": "04abfadb464da2b39265cfbcb8e123b1cd59012e450c3e3b84311e80ee07a4cb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -66,7 +66,7 @@
       {
         "id": "P4-UQR3-D-PAIR-TIME",
         "kind": "統合担当",
-        "A": "組を [EventID, 段階, 鍵の時刻 ms] にし、行を作り直す受信で、段階が変わらなくても同じ EventID の組の時刻を行の鍵の時刻に揃える（段階の引上げとは別）",
+        "A": "組を [EventID, 段階, 鍵の時刻 ms] にする。組の時刻の定めは表 §2.5（最後に揃えた鍵の時刻。行の退去では変えない）",
         "B": "件数を行から数える（組を持たない）",
         "recommended": "A",
         "provisional": "A",
@@ -77,7 +77,7 @@
       {
         "id": "P4-UQR3-D-MOVED-24",
         "kind": "統合担当",
-        "A": "数えた後に訂正で鍵の時刻が窓の外へ動いた地震は、組と行を前の鍵の時刻のまま残し、その 24 時間後に外す。行は作り直さず、段階は上げる",
+        "A": "数えた後に訂正で鍵の時刻が窓の外へ動いた地震は、行を前の鍵のまま残し（組の時刻も変わらない、表 §2.5）、その 24 時間後に外す。行は作り直さず、段階は上げる",
         "B": "窓の外へ動いたら組と行を外す",
         "recommended": "A",
         "provisional": "A",
@@ -392,7 +392,7 @@
       },
       {
         "id": "P4-UQR3-AC02",
-        "requirement": "件数と組（P4-UQR3-D-COUNT-CAP・D-PAIR-TIME・D-MOVED-24、002 の P4-UQR2-D-COUNT・D-COUNT-GATE・D-PAIR・D-DAY-READ・D-BOUNDED-STAGE は期間だけ替えてそのまま）。(1) 組は [EventID, 段階, 鍵の時刻 ms]。組を足すのは窓の判定 J24（live は行と同じ字、recovery は発生時刻だけ。recovery の数え方は P4-UQR3-D-RECOVERY-24〔作者に聞く〕）を通り採用の後の event が visible な採用で、組の数が 2,048 未満のときだけ (2) 件数は組の数（取消でない数えた地震の数）。保存の count・dayKey の欄を外す (3) 段階の引上げ・全取消で組を外して最大震度を数え直す規則は 002 のまま (4) 受信の後、取消でない行の組の時刻は、その行の鍵の時刻と等しい（I2）。行を作り直した受信では、段階が変わらなくても組の時刻を揃える（002 の P4-UQR2-AC02 (1) の「段階が上がるときだけ組を書き換える」を改める） (5) 数えた後に鍵の時刻が窓の外へ動いた地震は、組と行を前の時刻のまま残す（段階は上げる） (6) 利用者に出る差: 見出しの件数は発生から 24 時間の地震の数（DS-QROW-41）。24 時間に 2,049 件目からの地震は数えない（002 の P4-UQR2-AC02 (6) を改める）。訂正で発生時刻が 24 時間より前になった地震は、前の時刻の 24 時間後まで件数と行に残る。組の時刻の揃え（(4)）で利用者に出る差は無い",
+        "requirement": "件数と組（P4-UQR3-D-COUNT-CAP・D-PAIR-TIME・D-MOVED-24、002 の P4-UQR2-D-COUNT・D-COUNT-GATE・D-PAIR・D-DAY-READ・D-BOUNDED-STAGE は期間だけ替えてそのまま）。(1) 組は [EventID, 段階, 鍵の時刻 ms]。組を足すのは窓の判定 J24（live は行と同じ字、recovery は発生時刻だけ。recovery の数え方は P4-UQR3-D-RECOVERY-24〔作者に聞く〕）を通り採用の後の event が visible な採用で、組の数が 2,048 未満のときだけ (2) 件数は組の数（取消でない数えた地震の数）。保存の count・dayKey の欄を外す (3) 段階の引上げ・全取消で組を外して最大震度を数え直す規則は 002 のまま (4) 受信の後、取消でない行の組の時刻は、その行の鍵の時刻と等しい（I2）。組の時刻は表 §2.5 の定め（002 の P4-UQR2-AC02 (1) の「段階が上がるときだけ組を書き換える」を改める） (5) 数えた後に鍵の時刻が窓の外へ動いた地震は、行を前の鍵のまま残す（組の時刻も変わらない、表 §2.5。段階は上げる） (6) 利用者に出る差: 見出しの件数は発生から 24 時間の地震の数（DS-QROW-41）。24 時間に 2,049 件目からの地震は数えない（002 の P4-UQR2-AC02 (6) を改める）。訂正で発生時刻が 24 時間より前になった地震は、前の時刻の 24 時間後まで件数と行に残る。組の時刻の揃え（(4)）で利用者に出る差は無い",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/units/seismic/seismic-unit.ts:455 «ef3f36ff246eddc7»",
@@ -405,7 +405,7 @@
       },
       {
         "id": "P4-UQR3-AC03",
-        "requirement": "期限（P4-UQR3-D-WINDOW）。(1) 区分の次の期限 ＝ その区分の行と組の最も古い時刻 ＋ 86,400,000（行も組も無ければその区分の期限は無い）。0 時は期限にならない (2) 確かめた時計の期限の入力の後、時刻 ＋ 86,400,000 ≤ 今 の行と組は無く、最大震度は残りの組の既知の段階の最大（無ければ null）。時計を確かめていない間の期限の入力と、受信では、行も組も外れない（日の切替えは無くなる） (3) 1 回の期限の入力で外れるのは、区分ごとに高々 256（訓練・試験は 9）行と 2,048 組。上限のある一括処理として O(n) を許す（AGENTS.md） (4) view の semanticRevision の daily の分は件数だけ（日の字を持たない） (5) daily が変わった回は contentRevision が上がる（I8。今の形のまま。part: \"rows\" の版はこれに頼る） (6) 利用者に出る差: 行は 0 時でなく発生の 24 時間後に消える。時計を確かめるまで 24 時間より古い行が残る。30 時間止まった後は、時計を確かめた次の期限の入力で全部の行が外れ、カードが出なくなる（表 §3 の S9・S12）",
+        "requirement": "期限（P4-UQR3-D-WINDOW）。(1) 区分の次の期限 ＝ その区分の行と組の最も古い時刻 ＋ 86,400,000（行も組も無ければその区分の期限は無い）。0 時は期限にならない (2) 確かめた時計の期限の入力の後、時刻 ＋ 86,400,000 ≤ 今 の行と組は無く、最大震度は残りの組の既知の段階の最大（無ければ null）。時計を確かめていない間の期限の入力と、受信では、行も組も外れない（日の切替えは無くなる） (3) 1 回の期限の入力で外れるのは、区分ごとに高々 256（訓練・試験は 9）行と 2,048 組。上限のある一括処理として O(n) を許す（AGENTS.md） (4) view の semanticRevision の daily の分は件数だけ（日の字を持たない） (5) daily が変わった回は contentRevision が上がる（I8。今の形のまま。part: \"rows\" の版はこれに頼る） (6) 利用者に出る差: 行は 0 時でなく発生の 24 時間後に消える。時計を確かめるまで 24 時間より古い行が残る。30 時間止まった後は、止まった時刻が全部の行の鍵と組の時刻（表 §2.5）より後なら、時計を確かめた次の期限の入力で全部の行と組が外れ、カードが出なくなる（表 §3 の S9・S12）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/units/seismic/seismic-unit.ts:200 «03e44fb47cee65d5»",
@@ -517,7 +517,7 @@
           "P4-UQR3-AC03",
           "P4-UQR3-AC08"
         ],
-        "behavior": "受入条件（行と件数と期限、守る条件）。表 §3 の S1〜S10・S12〜S16 を、seismic-fixture.ts の vxse53 の EventID・ReportDateTime・OriginTime を替えた字で流し、各段の daily の行（EventID・cancelled・並び）・組（EventID・段階・時刻）・件数・最大震度・droppedOld が表のとおりで、各段の後に I1〜I9 が成り立ち、daily が変わった段で contentRevision が上がる（I8）。S4 は 300 件を流し、行 256・件数 290・組のある行 250・droppedOld 40。S13 はヘルツの反例の 7 段で、(7) の後 256／256／0、先頭の行が A"
+        "behavior": "受入条件（行と件数と期限、守る条件）。表 §3 の S1〜S10・S12〜S14・S16 を（S15 は流さない、表 §3）、seismic-fixture.ts の vxse53 の EventID・ReportDateTime・OriginTime を替えた字で流し、各段の daily の行（EventID・cancelled・並び）・組（EventID・段階・時刻）・件数・最大震度・droppedOld が表のとおりで、各段の後に I1〜I9 が成り立ち、daily が変わった段で contentRevision が上がる（I8）。S4 は 300 件を流し、行 256・件数 290・組のある行 250・droppedOld 40。S13 はヘルツの反例の 7 段で、(7) の後 256／256／0、先頭の行が A"
       },
       {
         "testId": "P4-UQR3-T02",
