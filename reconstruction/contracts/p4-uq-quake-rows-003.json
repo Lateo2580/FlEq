@@ -1,55 +1,55 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "0314d30a559a50f61321f4b15928be550019c153fc5b5939dfd07103b9690059",
+    "sha256": "00f16c371fe2bf1f5a20e8c648bb1a711034979219df167743e402ce3063c81f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-UQR3-D-WINDOW",
         "kind": "統合担当",
-        "A": "行と件数に入る地震は、鍵の時刻 k（P4-UQR-D-KEY の字）が 今 − 86,400,000 < k ≤ 今 ＋ 86,400,000 のもの。行と組の期限は k ＋ 86,400,000 で、外すのは確かめた時計の期限の入力だけ（受信では外さない）",
-        "B": "下の端だけ（k ＞ 今 − 86,400,000）。期限は同じ",
+        "A": "行と件数に入る地震は、鍵の時刻 k（P4-UQR-D-KEY の字）が 今 − 86,400,000 < k ≤ 報の時刻（ReportDateTime）のもの。行と組の期限は k ＋ 86,400,000 で、外すのは確かめた時計の期限の入力だけ（受信では外さない）",
+        "B": "上の端を 今 ＋ 86,400,000 にする（r1 の形）",
         "C": "発生 ≤ 今 ＜ 発生 ＋ 86,400,000（材料の点検 §5 の案）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
         "ruling": null,
-        "reason": "表 §2.1。C は時計が数分遅れている間に届いた地震を行にも件数にもしない（今の同じ日の判定より欠ける）。B は鍵が先の年の字の行が上限の 1 行と組 1 つを持ち続ける。外す入口を確かめた時計の期限の入力だけにするのは、今の日の切替え（時計を確かめていない間の期限の入力は印だけを付け、履歴に触れない）と同じ"
+        "reason": "表 §2.1。A の上の端で、行は記録より長く残らない（表 §0.1 の I9。記録は最新の報の時刻＋24 時間まで残る）。B は発生時刻が先の字の報で、行が記録より長く残る（記録が消えた後も 8 時間残る反例がある）。C は時計が数分遅れている間に届いた地震を行にも件数にもしない。利用者に出る差: 発生時刻が報の時刻より後の字の報（電文の誤り）は行にも件数にもならない。前の日の地震も発生から 24 時間は行と件数に残る"
       },
       {
         "id": "P4-UQR3-D-LIMIT",
-        "kind": "統合担当",
+        "kind": "作者",
         "A": "通常の行の上限 256（訓練・試験は 9 のまま、DS-QROW-52）",
         "B": "212",
         "C": "128",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。作者に聞く。統合担当は決めない）",
         "ruling": null,
-        "reason": "表 §2.2・§4。256 は統合担当の決め 2026-12-13 の起点（DS-QROW-42）。保存の増えは 1,088,249 byte（保存 1 世代の上限の 4.1%、予約の 30.9%）で、生きている記録の予算は変わらない。手元の実物の最大は 212 件"
+        "reason": "表 §2.2・§4。256 は統合担当の決め 2026-12-13 の起点（DS-QROW-42）。保存の増えは 1,094,393 byte（保存 1 世代の上限の 4.1%、予約の 31.1%）で、生きている記録の予算は変わらない。利用者に出る差: 上限を越える日は古い通常の行が外れる。手元の実物の最大の日（能登 2024-01-02、212 件）で外れる行は 256 と 212 なら 0、128 なら 76〜84"
       },
       {
         "id": "P4-UQR3-D-OVER",
         "kind": "作者",
-        "A": "見出しは全部の件数、開いたカードの最後のページに外れた古い行の数を 1 行",
-        "B": "持っている行の数を見出しに出す",
+        "A": "A 全部の件数＋最後に 1 行",
+        "B": "持っている行の数を見出しに出す形（DS-QROW-45 の「ほかの選択肢」の字）",
         "recommended": "A",
         "provisional": "A",
         "status": "確定（作者の裁定 2026-12-14 19:36「A 全部の件数＋最後に 1 行」、DS-QROW-45）",
         "ruling": "A",
-        "reason": "1 行の字と形は C0。1 行に出す数の数え方は P4-UQR3-D-DROPPED"
+        "reason": "1 行の字と形は C0。1 行に出す数の数え方は P4-UQR3-D-DROPPED（作者に聞く）"
       },
       {
         "id": "P4-UQR3-D-DROPPED",
-        "kind": "統合担当",
+        "kind": "作者",
         "A": "wire の droppedOld は、組のうち同じ EventID の行が無いものの数（上限で外れた、取消でない数えた地震の数）。外れた取消の行はどこにも数えない",
         "B": "上限で外れた行の数（取消の行を含む。外れた行を数える欄を保存に足す）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。作者に聞く。統合担当は決めない）",
         "ruling": null,
-        "reason": "表 §2.3・§3 の S4・S5。利用者に出る差: 外れた古い地震に全取消が混ざる日、A は 1 行の数が取消を除いた数になる（S4 で A は 40、B は 44）。A は見出しの件数 − 1 行の数 ＝ 持っている取消でない数えた行の数で、見出しの数え方（取消を除く）と揃う。B は外れた行の数を時刻つきで持つ欄が要る（24 時間で減らすため）"
+        "reason": "表 §2.3・§3 の S4・S5。利用者に出る差: 外れた古い地震に全取消が混ざる日、A は 1 行の数が取消を除いた数になる（S4 で A は「ほか 40 件」、B は「ほか 44 件」）。A は見出しの件数 − 1 行の数 ＝ 組のある行の数で、見出しの数え方（取消を除く）と揃う（揃わない場面は表 §0.1 の末尾）。B は見出しの件数と取消の数だけ合わず、外れた行を時刻つきで数える欄が保存に要る（24 時間で減らすため）"
       },
       {
         "id": "P4-UQR3-D-COUNT-CAP",
@@ -59,20 +59,20 @@
         "C": "越えた分の数と最も新しい鍵の時刻を別に持つ",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
         "ruling": null,
-        "reason": "表 §2.4。B は越えた分が時刻を持たず 24 時間で減らない。C は欄が 2 つ増えるが、24 時間に 2,048 件を越える見込みが無い（手元の実物の最大 212 件）"
+        "reason": "表 §2.4。B は越えた分が時刻を持たず 24 時間で減らない。C は欄が 2 つ増えるが、24 時間に 2,048 件を越える見込みが無い（手元の実物の最大 212 件）。利用者に出る差: 24 時間に 2,049 件目からの地震は見出しの件数に入らない（002 は件数だけ足していた）"
       },
       {
         "id": "P4-UQR3-D-PAIR-TIME",
         "kind": "統合担当",
-        "A": "組を [EventID, 段階, 鍵の時刻 ms] にし、行を作り直す受信で同じ EventID の組の時刻を行の鍵の時刻に揃える",
+        "A": "組を [EventID, 段階, 鍵の時刻 ms] にし、行を作り直す受信で、段階が変わらなくても同じ EventID の組の時刻を行の鍵の時刻に揃える（段階の引上げとは別）",
         "B": "件数を行から数える（組を持たない）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
         "ruling": null,
-        "reason": "表 §2.5。B は上限を越えた日に外れた地震を数えられない（D-OVER の見出しの件数が出せない）"
+        "reason": "表 §2.5。B は上限を越えた日に外れた地震を数えられない（D-OVER の見出しの件数が出せない）。利用者に出る差: 無い（件数と行が同じ時に減る）"
       },
       {
         "id": "P4-UQR3-D-MOVED-24",
@@ -81,9 +81,9 @@
         "B": "窓の外へ動いたら組と行を外す",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
         "ruling": null,
-        "reason": "表 §2.6。002 の P4-UQR2-D-MOVED=C（作者の裁定 2026-11-29 17:50）を 24 時間の窓に読み替えた統合担当の読み。B は 002 の裁定の向き（数えた地震を件数から引かない）と逆になる"
+        "reason": "表 §2.6。002 の P4-UQR2-D-MOVED=C（作者の裁定 2026-11-29 17:50）を 24 時間の窓に読み替えた統合担当の読み。B は 002 の裁定の向き（数えた地震を件数から引かない）と逆になる。利用者に出る差: 訂正で発生時刻が 24 時間より前になった地震は、前の時刻のまま、前の時刻の 24 時間後まで行と件数に残る"
       },
       {
         "id": "P4-UQR3-D-WIRE",
@@ -92,9 +92,9 @@
         "B": "案 2: 全部の行を wire に載せ、保護 3 分野の上限 262,144 を広げる",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（作者に聞く。統合担当は決めない。案 3〔開いたカードも載せた行だけ〕は作者の裁定 2026-12-13 20:19「案 B5 先頭 5 ページだけ」の残りの行は開いたカードで見られる、と合わないので外した）",
+        "status": "起草案（r2、2026-12-14。作者に聞く。統合担当は決めない）。案 3〔開いたカードも載せた行だけ〕は、作者の裁定 2026-12-13 20:19「案 B5 先頭 5 ページだけ」の選んだ案の字（統合担当の字、DS-QROW-43）の「残りの行は開いたカードでだけ見られる」と合わないので外した",
         "ruling": null,
-        "reason": "表 §2.7・§5。利用者に出る差: 案 1 は開いたカードで 56 行目から先へ送ると押してから応答まで遅れ、新しい地震で取り直す。案 1 も新しい経路の上界が 448,668 に広がり（002 の M5 の数えの 400,087 から ＋48,581）、1 MiB を越える公開は増える。要約になる分野は、002 の表 §5.2 の「U-F の余り 78,710」から引いて U-F だけで入る見込み（30,129 残る。量っていない）。案 2 は上界 825,011（＋424,924）で、U-F のほかの分野も要約の形になる見込み（量っていない）。開いたカードは遅れない。本文は案 1 で組んだ"
+        "reason": "表 §2.7・§5。利用者に出る差: 案 1 は開いたカードで 56 行目から先へ送ると押してから応答まで遅れ、新しい地震で取り直し、server に届かない間は 56 行目から先が出ない。案 1 も新しい経路の上界が 448,668 に広がり（M5 の土台の木の 400,087 から ＋48,581）、1 MiB を越える公開は増える。要約になる分野は、p4-quake-commentary-text.json の今の値「U-F の余り ≥ 76,256」から引いて U-F だけで入る見込み（27,675 残る。量っていない）。案 2 は開いたカードが遅れないが、上界 825,011（＋424,924）で U-F のほかの分野も要約の形になる見込みで、上界 ＋ 9 × 65,536 ＝ 1,414,835 が 1 MiB を越え、全公開を 1 MiB に収める今の証明が無くなるので、要約の条件の作り直しが要る。本文は案 1 で組んだ"
       },
       {
         "id": "P4-UQR3-D-WIRE-ROWS",
@@ -104,31 +104,31 @@
         "C": "60 行",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
         "ruling": null,
-        "reason": "表 §2.8・§5。55 は閉じたカードの先頭 5 ページのふつうの形の最大 50 と、圧縮の形の最大（1 ページ 11 行 × 5）を覆う。60 は保護 3 分野の余りが 1,489 byte。D-WIRE が B なら当たらない"
+        "reason": "表 §2.8・§5。55 は閉じたカードの先頭 5 ページのふつうの形の最大 50 と、圧縮の形の最大（1 ページ 11 行 × 5）を覆う見込み。60 は保護 3 分野の余りが 1,489 byte。D-WIRE が B なら当たらない。利用者に出る差: 先頭 5 ページに要る行が 55 を越える日（今の数えでは無い）は閉じたカードが 55 行までを出す"
       },
       {
         "id": "P4-UQR3-D-EDGE-24",
         "kind": "統合担当",
-        "A": "上限で外れた地震に後から報が来ても行は戻さない（件数には残る）",
-        "B": "後から来た報で行を戻し、いちばん古い行を外す",
+        "A": "上限の端は 001 の形: 今回の報で作った行は、持っている行と並べて上限の内に入れば入り（いちばん古い行が外れる）、入らなければ入らない。行が外れても全部の記録から選び直して補わない",
+        "B": "上限で外れた地震に後から報が来ても行は戻さない（r1 の形）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
         "ruling": null,
-        "reason": "表 §2.9。001 の P4-UQR-D-EDGE=A（作者の裁定 2026-11-26 18:38）を 256 行の端に読み替えた統合担当の読み"
+        "reason": "表 §2.9・§3 の S13。001 の P4-UQR-D-EDGE=A（作者の裁定 2026-11-26 18:38）と 001 の P4-UQR-AC01 (3)(4) を 256 行の端に読み替えた統合担当の読み。B は 001 の入れ直しの規則と食い違う（S13 の (7) で先頭の行が違う）。利用者に出る差: 外れた古い地震が訂正で新しい発生時刻になると、行に戻り、いちばん古い行が外れる"
       },
       {
         "id": "P4-UQR3-D-RECORD",
-        "kind": "統合担当",
+        "kind": "作者",
         "A": "記録の退去は変えない（容量の超過で記録が外れた行は残り、ref.rev が null で分布は開けない）",
-        "B": "行のある記録を退去の候補から外す",
+        "B": "行のある記録を退去の候補から外す（DS-OPEN-130 の統合担当の決めの案「行が残る間は記録も残す」）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。作者に聞く。統合担当は決めない）",
         "ruling": null,
-        "reason": "表 §2.10。B は畳んだ記録 1 件の最悪の byte × 最大 256 件を予約に足すか、足さずに越えたら新しい報を断る形になる。前者の数えは無く、後者は古い行のために新しい地震を断る。利用者に出る差（A）: byte の超過が起きた日、古い小さな地震の行を押しても分布が出ない"
+        "reason": "表 §2.10。A は DS-OPEN-130 の案を裏返す。理由: B は畳んだ記録 1 件の最悪の byte × 最大 256 件を予約に足すか、足さずに越えたら新しい報を断る形になり、前者の数えは無く、後者は古い行のために新しい地震を断る。期限だけで記録が行より先に消えることは I9（行は記録より長く残らない）で無くなった。利用者に出る差（A）: byte の超過が起きた日、古い小さな地震の行を押しても分布が出ない"
       },
       {
         "id": "P4-UQR3-D-RESTORE",
@@ -137,9 +137,9 @@
         "B": "v11 を読んで組の時刻を行の鍵から補う移行を作る",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
         "ruling": null,
-        "reason": "表 §2.11。001・002 の D-RESTORE=A と同じ（P3-MIG-AC02 (2)）。新築は未稼働で、Pi は旧築"
+        "reason": "表 §2.11。001・002 の D-RESTORE=A と同じ（P3-MIG-AC02 (2)、作者の裁定 2026-10-20「P5 の前は初期化してよい」）。新築は未稼働で、Pi は旧築。利用者に出る差: 古い slot を消すまでの開発機の起動では、U-Q を復元できないか（v11 だけ）、その run の U-Q の保存が止まる（v11 と v12 が並ぶ）"
       },
       {
         "id": "P4-UQR3-D-LEGACY",
@@ -148,9 +148,20 @@
         "B": "切らない",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
         "ruling": null,
-        "reason": "表 §2.12。274 行で daily の行は約 1.09 MB になる。A は旧の経路の行の最大を今と同じ 27 行に保つ。組は切らないので、旧の view の組は時刻の分 1 組 17 byte 増える（最大 104,448）。旧の経路は T0 で消える"
+        "reason": "表 §2.12。274 行で daily の行は約 1.09 MB になる。A は旧の経路の行の最大を今と同じ 27 行に保つ。組は切らないので、旧の view の組は時刻の分 1 組 18 byte 増える（最大 110,592）。旧の経路は T0 で消える。利用者に出る差: 新しい画面には無い"
+      },
+      {
+        "id": "P4-UQR3-D-FIXED-BYTES",
+        "kind": "統合担当",
+        "A": "分野の投影（新旧の両経路）で U-Q の固定の部分の byte を数えるとき、daily の全体を直列化せず、変わらない行・組を数え直さずに数える（直列化した値と同じ数）",
+        "B": "今のまま、表示の差分のある回に前と後の固定の部分を直列化する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "ruling": null,
+        "reason": "表 §2.14。B は 274 行・3 × 2,048 組で daily が約 1.2 MB になり、受信 1 回で 2 経路 × 前後 2 回を直列化する（AGENTS.md の受信経路の計算量に反する）。利用者に出る差: 無い（数える値は同じ）"
       },
       {
         "id": "P4-UQR3-D-WIRE-SHAPE",
@@ -159,9 +170,9 @@
         "B": "p4-display-wire-v4 に上げる",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r1、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
+        "status": "起草案（r2、2026-12-14。統合担当の決めの候補で、レビューの後に確定する）",
         "ruling": null,
-        "reason": "表 §2.13。002 の D-WIRE-SHAPE=A と同じ理由（行を読む描画 C0 はまだ無い）"
+        "reason": "表 §2.13。002 の D-WIRE-SHAPE=A と同じ理由（行を読む描画 C0 はまだ無い）。利用者に出る差: 無い"
       }
     ],
     "questionResolutions": [
@@ -169,7 +180,7 @@
         "id": "Q-UQR3-RULINGS",
         "status": "closed",
         "source": "作者の裁定 2026-12-13 19:09・20:19、2026-12-14 19:36・20:12・20:19・20:53（表示設計 spec §20・§21 の DS-QROW-40〜52・DS-MAP-66・98〜100・DS-LAYER-58）",
-        "closed": "003 が受けるのは「24 時間の全部」（DS-QROW-42）、「A 全部の件数＋最後に 1 行」（DS-QROW-45、P4-UQR3-D-OVER）、「0 時では消さない (Recommended)」（DS-MAP-66、行が 24 時間で外れる所まで）。統合担当の決め: 上限の起点 256（2026-12-13）、訓練と試験は 9 件のまま（DS-QROW-52、2026-12-14）。ほかの答え（名前・区切りの行・5 ページ・1 行・小見出し・押せる行・名前の箱・上の中央）は C0・S1・M0 の物（表 §6）",
+        "closed": "003 が受けるのは「24 時間の全部」（DS-QROW-42）、「A 全部の件数＋最後に 1 行」（DS-QROW-45、P4-UQR3-D-OVER）、「0 時では消さない (Recommended)」（DS-MAP-66、行が 24 時間で外れる所まで）、「案 A 新しい順に全部」（DS-QROW-47、wire の行の表示の順）、「イ 5 ページ目だけ 1 行」（DS-QROW-44、heldRows を wire に載せる所まで）、「A 圧縮でも先頭 5 ページ」（DS-QROW-46、wire の行の数 55 の根拠）。統合担当の決め: 上限の起点 256（2026-12-13）、訓練と試験は 9 件のまま（DS-QROW-52、2026-12-14）。ほかの答え（名前・区切りの行・5 ページ・1 行の字・小見出し・押せる行・名前の箱・上の中央）は C0・S1・M0 の物（表 §6）",
         "remaining": ""
       },
       {
@@ -188,7 +199,7 @@
   "contract": {
     "contractId": "P4-UQ-QUAKE-ROWS-003",
     "mode": "implementation",
-    "objective": "地震 24時間のカードの材料を改める（作者の裁定 2026-12-13 19:09「24 時間の全部」・「0 時では消さない (Recommended)」、2026-12-14 19:36「A 全部の件数＋最後に 1 行」、表示設計 spec の DS-QROW-41・42・45・52・DS-MAP-66）。U-Q の行と件数を、今日の区分ごとに 9 行・0 時で空にする形から、発生から 24 時間の行（通常の行の上限 256〔起草案〕、訓練・試験は 9）と 24 時間の件数に改め、保存の版を上げ、wire の行を閉じたカードの分に切って残りを版つきのページで配る（配信の分け方は作者に聞く起草案）。カードの字と形・ページ送りは決めない（C0・S1）。設計の表は reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
+    "objective": "地震 24時間のカードの材料を改める（作者の裁定 2026-12-13 19:09「24 時間の全部」・「0 時では消さない (Recommended)」、2026-12-14 19:36「A 全部の件数＋最後に 1 行」、表示設計 spec の DS-QROW-41・42・45・52・DS-MAP-66）。U-Q の行と件数を、今日の区分ごとに 9 行・0 時で空にする形から、発生から 24 時間の行（通常の行の上限 256〔作者に聞く起草案〕、訓練・試験は 9）と 24 時間の件数に改め、保存の版を上げ、wire の行を閉じたカードの分に切って残りを版つきのページで配る（配信の分け方は作者に聞く起草案）。カードの字と形・ページ送りは決めない（C0・S1）。設計の表は reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -201,8 +212,10 @@
       "reconstruction/contracts/p4-display-wire-max.mjs",
       "reconstruction/src/runtime/composition-root.ts",
       "reconstruction/src/http-sse/http-sse.ts",
+      "reconstruction/src/checkpoint/checkpoint.ts",
       "reconstruction/contracts/p3-seismic-unit.json",
       "reconstruction/contracts/p3-migration.json",
+      "reconstruction/contracts/p3-recovery.json",
       "reconstruction/contracts/p4-uq-quake-rows.json",
       "reconstruction/contracts/p4-uq-quake-rows-tables.md",
       "reconstruction/contracts/p4-uq-quake-rows-002.json",
@@ -210,6 +223,7 @@
       "reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
       "reconstruction/contracts/p4-display-wire-tables.md",
       "reconstruction/contracts/p4-display-capacity-tables.md",
+      "reconstruction/contracts/p4-quake-commentary-text.json",
       "docs/specs/reconstruction-display-design.md",
       "reconstruction/test/seismic-unit/**",
       "reconstruction/test/display-wire/**",
@@ -222,11 +236,14 @@
       "reconstruction/src/view-projector/display-wire.ts（quakeWire・quakeRow・NEW_PATH_FIXED_BOUND の所）",
       "reconstruction/contracts/p4-display-wire.types.ts（EarthquakeWire・WireDetailRequest・WireDetailResponse）",
       "reconstruction/contracts/p4-display-wire-max.mjs（地震の行の数・heldRows・droppedOld・seismicRecent）",
-      "reconstruction/src/runtime/owner-runtime.ts（版の字と part: \"rows\" の応答。組み立ての場所は Q-UQR3-ROWS-SITE の答えに従う）",
-      "reconstruction/src/view-projector/view-projector.ts（U-Q の projectDomain の所、D-LEGACY=A のとき）",
+      "reconstruction/src/runtime/owner-runtime.ts（版の字）",
+      "reconstruction/src/view-projector/view-projector.ts（U-Q の固定の部分の数え方〔D-FIXED-BYTES〕と、U-Q の projectDomain の所〔D-LEGACY=A のとき〕）",
+      "reconstruction/src/http-sse/http-sse.ts（詳細の要求の読み取りに part: \"rows\" を足す所）",
+      "reconstruction/src/runtime/composition-root.ts（part: \"rows\" の応答。組み立ての場所は Q-UQR3-ROWS-SITE の答えに従う）",
       "reconstruction/test/seismic-unit/quake-rows-003.test.ts（新しい file）",
       "reconstruction/test/seismic-unit/**・reconstruction/test/display-wire/**・reconstruction/test/shared-runtime/shared-runtime.test.ts（表 §8 の期待の所だけ）",
-      "統合担当だけ（配送の commit）: 表 §7 の改訂と «» の付け直し"
+      "統合担当だけ（配送の commit）: 表 §7 の改訂と «» の付け直し",
+      "この一覧は発注前の点検で見直す（Q-UQR3-ROWS-SITE の答えで変わりうる）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -290,8 +307,8 @@
         "target": "U-Q の行（SeismicDailyHistory.recent）",
         "limit": 256,
         "unit": "行（通常の区分。訓練・試験は 9）",
-        "scope": "鍵の時刻が窓の内の行（表 §2.1）。鍵の降順の先頭から上限まで。上限を越えるときは鍵の古い行から外れ、外れた行は戻らない。行は鍵の時刻 ＋ 86,400,000 を過ぎた確かめた時計の期限の入力で外れる。取消の行も 1 行に数える。落ちる物と残す順は表 §3 の S4〜S6・S10",
-        "source": "DS-QROW-42・52、P4-UQR3-D-LIMIT（起草案）"
+        "scope": "鍵の時刻が窓の内の行（表 §2.1）。鍵の降順の先頭から上限まで。上限を越えるときは鍵の古い行から外れる。外れた地震は、後の報で作った行が上限の内に並ぶときだけ戻る（表 §2.9）。行は鍵の時刻 ＋ 86,400,000 を過ぎた確かめた時計の期限の入力で外れる。取消の行も 1 行に数える。落ちる物と残す順は表 §3 の S4〜S6・S10・S13",
+        "source": "DS-QROW-42・52、P4-UQR3-D-LIMIT（作者に聞く起草案）"
       },
       {
         "id": "P4-UQR3-RET-02",
@@ -306,9 +323,9 @@
       {
         "id": "P4-UQR3-RES-01",
         "target": "U-Q の保存 1 世代（GENERATION_LIMIT）と予約 RESERVE_BYTES",
-        "limit": 27703373,
-        "unit": "UTF-8 JSON bytes（GENERATION_LIMIT。RESERVE_BYTES は 4,606,381。どちらも起草の計算）",
-        "scope": "RECENT_GROWTH を 89,451 から 1,073,252 に（274 行 × 3,983 − 15 × 1,206）、MEMORY_GROWTH の組の項を 1 組 5 から 22 byte に（＋104,448）した分だけ両方が広がる（表 §4）。実装の後に build から読んで報告する",
+        "limit": 27709517,
+        "unit": "UTF-8 JSON bytes（GENERATION_LIMIT。RESERVE_BYTES は 4,612,525。どちらも起草の計算）",
+        "scope": "RECENT_GROWTH を 89,451 から 1,073,252 に（274 行 × 3,983 − 15 × 1,206）、MEMORY_GROWTH の組の項を 1 組 5 から 23 byte に（＋110,592）した分だけ両方が広がる（表 §4）。実装の後に build から読んで報告する",
         "source": "表 §4"
       },
       {
@@ -344,14 +361,14 @@
     "outOfScope": [
       "カードの字と形: 見出しの名前「地震 24時間」・区切りの行・先頭 5 ページの送り・5 ページ目の 1 行・開いたカードの最後の 1 行の字・訓練の小見出し・押せる行の見分け・1 ページ 6 件・名前の箱・maxPages（C0、表 §6）",
       "自動のページ送りの一巡（S1）、分布を消す時と上の中央の表示（M0）",
-      "記録の退去の順（P4-UQR3-D-RECORD=A で変えない）",
+      "記録の退去の順（P4-UQR3-D-RECORD=A なら変えない。作者に聞く）",
       "作者の新しい要望（2026-12-14 21:1x、左右の列のカードの格納と、格納中の緊急の報の横からのトースト）",
       "受理（seismic.ts）、旧築（src/）、端末の表示"
     ],
     "acceptanceChecks": [
       {
         "id": "P4-UQR3-AC01",
-        "requirement": "行（P4-UQR3-D-WINDOW・D-LIMIT・D-EDGE-24、DS-QROW-42・52）。入力: 区分ごとの持っている行と、採用した報。出力: (1) 行は窓の判定 J24（表 §2.1）を通る報で作る・作り直す。全取消の印は今どおり窓の判定の外で付ける (2) 通常の行は 256 以下、訓練・試験の行は 9 以下。並びは今の鍵の降順（同じ鍵は EventID の降順、P4-UQR-D-KEY・D-TIE） (3) 上限を越えるときは、持っている行と作った行のうち鍵の古い側から外れる。外れた地震に後から報が来ても行は戻らない (4) 0 時では行を外さない。行は鍵の時刻 ＋ 86,400,000 を過ぎた確かめた時計の期限の入力で外れる（AC03） (5) 利用者に出る差: 前の日の地震も発生から 24 時間は行に残る。256 件を越える日は古い通常の行が外れ、訓練・試験は 10 件目から古い行が外れる",
+        "requirement": "行（P4-UQR3-D-WINDOW・D-LIMIT・D-EDGE-24、DS-QROW-42・52）。入力: 区分ごとの持っている行と、採用した報。出力: (1) 行は窓の判定 J24（表 §2.1、今 − 86,400,000 < 鍵 ≤ 報の時刻）を通る報で作る・作り直す。全取消の印は今どおり窓の判定の外で付ける (2) 通常の行は 256 以下、訓練・試験の行は 9 以下。並びは今の鍵の降順（同じ鍵は EventID の降順、P4-UQR-D-KEY・D-TIE） (3) 今回の報で作った行は、持っている行と並べて上限の内に入れば入り、上限を越えた分は鍵の古い側から外れる。上限の内に入らなければ入らず、持っている行は変わらない。行が外れても全部の記録から選び直して補わない（001 の P4-UQR-AC01 (3)(4) の形） (4) 0 時では行を外さない。行は鍵の時刻 ＋ 86,400,000 を過ぎた確かめた時計の期限の入力で外れる（AC03） (5) 利用者に出る差: 前の日の地震も発生から 24 時間は行に残る。256 件を越える日は古い通常の行が外れ、訓練・試験は 10 件目から古い行が外れる。外れた古い地震が訂正で新しい発生時刻になると行に戻る（表 §3 の S13）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/units/seismic/seismic-unit.ts:54 «87d4b6ed6bf60bc8»",
@@ -364,7 +381,7 @@
       },
       {
         "id": "P4-UQR3-AC02",
-        "requirement": "件数と組（P4-UQR3-D-COUNT-CAP・D-PAIR-TIME・D-MOVED-24、002 の P4-UQR2-D-COUNT・D-COUNT-GATE・D-PAIR・D-DAY-READ・D-BOUNDED-STAGE は期間だけ替えてそのまま）。(1) 組は [EventID, 段階, 鍵の時刻 ms]。組を足すのは窓の判定 J24（live は行と同じ字、recovery は発生時刻だけ）を通り採用の後の event が visible な採用で、組の数が 2,048 未満のときだけ (2) 件数は組の数（取消でない数えた地震の数）。保存の count・dayKey の欄を外す (3) 段階の引上げ・全取消で組を外して最大震度を数え直す規則は 002 のまま (4) 受信の後、取消でない行の組の時刻は、その行の鍵の時刻と等しい（I2） (5) 数えた後に鍵の時刻が窓の外へ動いた地震は、組と行を前の時刻のまま残す（段階は上げる）。(6) 利用者に出る差: 見出しの件数は発生から 24 時間の地震の数（DS-QROW-41）。24 時間に 2,049 件目からの地震は数えない",
+        "requirement": "件数と組（P4-UQR3-D-COUNT-CAP・D-PAIR-TIME・D-MOVED-24、002 の P4-UQR2-D-COUNT・D-COUNT-GATE・D-PAIR・D-DAY-READ・D-BOUNDED-STAGE は期間だけ替えてそのまま）。(1) 組は [EventID, 段階, 鍵の時刻 ms]。組を足すのは窓の判定 J24（live は行と同じ字、recovery は発生時刻だけ）を通り採用の後の event が visible な採用で、組の数が 2,048 未満のときだけ (2) 件数は組の数（取消でない数えた地震の数）。保存の count・dayKey の欄を外す (3) 段階の引上げ・全取消で組を外して最大震度を数え直す規則は 002 のまま (4) 受信の後、取消でない行の組の時刻は、その行の鍵の時刻と等しい（I2）。行を作り直した受信では、段階が変わらなくても組の時刻を揃える（002 の P4-UQR2-AC02 (1) の「段階が上がるときだけ組を書き換える」を改める） (5) 数えた後に鍵の時刻が窓の外へ動いた地震は、組と行を前の時刻のまま残す（段階は上げる） (6) 利用者に出る差: 見出しの件数は発生から 24 時間の地震の数（DS-QROW-41）。24 時間に 2,049 件目からの地震は数えない（002 の P4-UQR2-AC02 (6) を改める）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/units/seismic/seismic-unit.ts:455 «ef3f36ff246eddc7»",
@@ -377,7 +394,7 @@
       },
       {
         "id": "P4-UQR3-AC03",
-        "requirement": "期限（P4-UQR3-D-WINDOW）。(1) 区分の次の期限 ＝ その区分の行と組の最も古い時刻 ＋ 86,400,000（行も組も無ければその区分の期限は無い）。0 時は期限にならない (2) 確かめた時計の期限の入力の後、時刻 ＋ 86,400,000 ≤ 今 の行と組は無く、最大震度は残りの組の既知の段階の最大（無ければ null）。時計を確かめていない間の期限の入力と、受信では、行も組も外れない（日の切替えは無くなる） (3) 1 回の期限の入力で外れるのは、区分ごとに高々 256（訓練・試験は 9）行と 2,048 組。上限のある一括処理として O(n) を許す（AGENTS.md） (4) view の semanticRevision の daily の分は件数だけ（日の字を持たない） (5) daily が変わった回は contentRevision が上がる（今の形のまま。part: \"rows\" の版はこれに頼る） (6) 利用者に出る差: 行は 0 時でなく発生の 24 時間後に消える。30 時間止まった後は、時計を確かめた次の期限の入力で全部の行が外れ、カードが出なくなる（表 §3 の S9）",
+        "requirement": "期限（P4-UQR3-D-WINDOW）。(1) 区分の次の期限 ＝ その区分の行と組の最も古い時刻 ＋ 86,400,000（行も組も無ければその区分の期限は無い）。0 時は期限にならない (2) 確かめた時計の期限の入力の後、時刻 ＋ 86,400,000 ≤ 今 の行と組は無く、最大震度は残りの組の既知の段階の最大（無ければ null）。時計を確かめていない間の期限の入力と、受信では、行も組も外れない（日の切替えは無くなる） (3) 1 回の期限の入力で外れるのは、区分ごとに高々 256（訓練・試験は 9）行と 2,048 組。上限のある一括処理として O(n) を許す（AGENTS.md） (4) view の semanticRevision の daily の分は件数だけ（日の字を持たない） (5) daily が変わった回は contentRevision が上がる（I8。今の形のまま。part: \"rows\" の版はこれに頼る） (6) 利用者に出る差: 行は 0 時でなく発生の 24 時間後に消える。時計を確かめるまで 24 時間より古い行が残る。30 時間止まった後は、時計を確かめた次の期限の入力で全部の行が外れ、カードが出なくなる（表 §3 の S9・S12）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/units/seismic/seismic-unit.ts:200 «03e44fb47cee65d5»",
@@ -392,7 +409,7 @@
       },
       {
         "id": "P4-UQR3-AC04",
-        "requirement": "保存の版と予算（P4-UQR3-D-RESTORE・D-LIMIT、P3-MIG-AC02 (2)）。(1) schemaVersion を p3-seismic-unit-v12 にする（seismic-unit.ts・型・owner-runtime.ts の版の字・試験の版の字）。v11 は読まない (2) 保存 1 世代の上限と予約は、3 区分の行の上限の和（274）× 1 行の最悪 3,983 byte と、組の時刻の 17 byte × 3 区分 × 2,048 組の分だけ広がる。起草の計算で保存 1 世代の上限 27,703,373・予約 4,606,381（表 §4）。283_209 と、保存 1 世代の上限と予約の式の形は変えない (3) v12 の decode は表 §2.11 の確かめをし、外れたら invalid。行の期限が過ぎた保存は通す (4) 配送で開発機の新築の stateDirectory の U-Q の slot のうち v12 でないものを、作者の了承を得て消す（Pi は旧築なので消さない）",
+        "requirement": "保存の版と予算（P4-UQR3-D-RESTORE・D-LIMIT、P3-MIG-AC02 (2)、作者の裁定 2026-10-20「P5 の前は初期化してよい」）。(1) schemaVersion を p3-seismic-unit-v12 にする（seismic-unit.ts・型・owner-runtime.ts の版の字・試験の版の字）。v11 は旧い版の一覧に足さない (2) 保存 1 世代の上限と予約は、3 区分の行の上限の和（274）× 1 行の最悪 3,983 byte と、組の時刻の 18 byte × 3 区分 × 2,048 組の分だけ広がる。起草の計算で保存 1 世代の上限 27,709,517・予約 4,612,525（表 §4）。283_209 と、保存 1 世代の上限と予約の式の形は変えない (3) v12 の decode は表 §2.11 の確かめをし、外れたら invalid。行の期限が過ぎた保存は通す。受信で通る鍵の時刻（Date.parse の値、負を含む安全な整数）は、組の時刻として復元でも通る（表 §3 の S14） (4) 境界: v11 の payload は v12 の decode で invalid。slot が v11 だけなら unknownSchema で復元しない。v11 と v12 が並べば v12 から復元し、その run の U-Q の保存は止まる（今の checkpoint の規則のまま） (5) 配送で開発機の新築の stateDirectory の U-Q の slot のうち v12 でないものを、作者の了承を得て消す（Pi は旧築なので消さない）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/units/seismic/seismic-unit.ts:36 «d041f4104d2ee8bd»",
@@ -400,13 +417,15 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:63 «8cb830971ba4bd10»",
           "reconstruction/src/units/seismic/seismic-unit.ts:69 «ebda797d76ae3016»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1617 «4d5976ed5fdb24ce»",
+          "reconstruction/src/checkpoint/checkpoint.ts:178 «46ff3b1af5af6d7b»",
+          "reconstruction/src/checkpoint/checkpoint.ts:462 «b6fdb65e4e225b7d»",
           "reconstruction/contracts/p3-migration.json",
           "reconstruction/contracts/p4-uq-quake-rows-003-tables.md"
         ]
       },
       {
         "id": "P4-UQR3-AC05",
-        "requirement": "wire（P4-UQR3-D-WIRE〔起草案〕・D-WIRE-ROWS・D-OVER・D-WIRE-SHAPE）。(1) EarthquakeWire.rows は 3 区分を混ぜた表示の順（鍵の降順、同じ鍵は区分の順〔通常・訓練・試験〕、その中は EventID の降順）の先頭 55 行 (2) EarthquakeWire に heldRows（3 区分の持っている行の数）を、daily の要素に droppedOld（その区分の組のうち、同じ EventID の行が無いものの数、P4-UQR3-D-DROPPED）を足す。daily[].count は 24 時間の件数 (3) WireDetailRequest に { unit: \"U-Q\"; part: \"rows\"; revision; page } を、WireDetailResponse に WirePage<\"rows\", EarthquakeRowWire> を足す。revision は U-Q の contentRevision、1 ページ 32 行、ページ p は表示の順の 32p 番目から。版が違えば今の changed の応答 (4) 同じ版で、wire の行と part: \"rows\" の全部のページの行は、表示の順の全部の行と、行ごとに同じ値（ref・marks・maxLg を含む） (5) 行の ref.rev は今どおり同じ投影に記録があるときだけ (6) 利用者に出る差: 開いたカードで 56 行目から先は、押してから応答が来るまで遅れ、新しい地震が来ると取り直す",
+        "requirement": "wire（P4-UQR3-D-WIRE〔作者に聞く〕・D-WIRE-ROWS・D-OVER・D-DROPPED〔作者に聞く〕・D-WIRE-SHAPE）。(1) EarthquakeWire.rows は 3 区分を混ぜた表示の順（鍵の降順、同じ鍵は区分の順〔通常・訓練・試験〕、その中は EventID の降順。DS-QROW-47）の先頭 55 行 (2) EarthquakeWire に heldRows（3 区分の持っている行の数）を、daily の要素に droppedOld（D-DROPPED の数）を足す。daily[].count は 24 時間の件数 (3) WireDetailRequest に { unit: \"U-Q\"; part: \"rows\"; revision; page } を、WireDetailResponse に WirePage<\"rows\", EarthquakeRowWire> を足す。要求は id を持たない（id があれば今どおり 400）。streamId が今の stream と違えば今どおり versionChanged。revision は wire の投影の U-Q の contentRevision、1 ページ 32 行、ページ p は表示の順の 32p 番目から。版が違えば今の changed の応答 (4) 同じ版で、wire の行と part: \"rows\" の全部のページの行は、表示の順の全部の行と、行ごとに同じ値（ref・marks・maxLg を含む） (5) 行の ref.rev は今どおり同じ投影に記録があるときだけ (6) 利用者に出る差: 開いたカードで 56 行目から先は、押してから応答が来るまで遅れ、新しい地震が来ると取り直す。server に届かない間は 56 行目から先が出ない",
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/src/view-projector/display-wire.ts:692 «2ca9f74f17a5b581»",
@@ -417,36 +436,42 @@
           "reconstruction/contracts/p4-display-wire.types.ts:131 «9876ca346bc7b8e5»",
           "reconstruction/contracts/p4-display-wire.types.ts:161 «dc243d8dffb46cbd»",
           "reconstruction/src/runtime/owner-runtime.ts:1022 «6e49c976f1375685»",
+          "reconstruction/src/http-sse/http-sse.ts:381 «2ffed886e0558630»",
+          "reconstruction/src/runtime/composition-root.ts:1845 «21453d3b24b884a2»",
           "reconstruction/contracts/p4-uq-quake-rows-003-tables.md"
         ]
       },
       {
         "id": "P4-UQR3-AC06",
-        "requirement": "容量（表 §5、起草の計算）。(1) p4-display-wire-max.mjs の地震の行を 55、heldRows・droppedOld を足し、seismicRecent を 274 行にする。出力は U-Q 126,339・保護 3 分野（組 A短）252,060（余り 10,084）・新しい経路の上界 448,668 (2) NEW_PATH_FIXED_BOUND を script の newPath.sum に合わせる (3) 配送の前に統合担当が、量り直した M5 の公開（001 の Q-UQR-CAPACITY・002 の表 §5.2 と同じ入力）に実装の後の上界を足して数え直し、1 MiB を越えた公開の数・要約になる分野・収まらない公開を記録する。要約になる分野が U-F のほかに出るか、収まらない公開が 1 つでもあれば配送しない（001・002 と同じ止める条件） (4) part: \"rows\" の 1 応答は型の最大の 32 行で 65,536 に入る（pageBudget で外れる行が 0）",
+        "requirement": "容量（表 §5、起草の計算）。(1) p4-display-wire-max.mjs の地震の行を 55、heldRows・droppedOld を足し、seismicRecent を 274 行にする。出力は U-Q 126,339・保護 3 分野（組 A短）252,060（余り 10,084）・新しい経路の上界 448,668 (2) NEW_PATH_FIXED_BOUND を script の newPath.sum に合わせる (3) 配送の前に統合担当が、量り直した M5 の公開（土台は p4-quake-commentary-text.json の今の値）に実装の後の上界を足して数え直し、1 MiB を越えた公開の数・要約になる分野・収まらない公開を記録する。要約になる分野が U-F のほかに出るか、収まらない公開が 1 つでもあれば配送しない（001・002 と同じ止める条件） (4) part: \"rows\" の 1 応答は型の最大の 32 行で 65,536 に入る（pageBudget で外れる行が 0）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-wire-max.mjs",
           "reconstruction/contracts/p4-display-wire-max.mjs:94 «9cef2a2ab5183426»",
           "reconstruction/contracts/p4-display-wire-max.mjs:163 «4e1f3f645452ef37»",
           "reconstruction/src/view-projector/display-wire.ts:741 «f7e965aebbd37766»",
           "reconstruction/src/runtime/owner-runtime.ts:838 «5fe6028969b073ea»",
+          "reconstruction/contracts/p4-quake-commentary-text.json:158 «872a752a26142f53»",
           "reconstruction/contracts/p4-uq-quake-rows-003-tables.md"
         ]
       },
       {
         "id": "P4-UQR3-AC07",
-        "requirement": "受信経路の計算量（AGENTS.md）。(1) 受信 1 回で、持っている行・組の全体を並べ直さず、行・組・state の全体を直列化しない。受信 1 回の計算量は O(n)（n は区分の行 256 と組 2,048）で、全件 × 全件にしない (2) byte は、変わらない行・組の byte を数え直さずに数える（今の配列ごとの byte の足し引きの形） (3) wire の行は今どおり内容版が変わったときだけ組み、3 区分の表示の順は並んだ行の併合（O(n)）。part: \"rows\" の 1 応答で組む行は高々 32 (4) 受信 1 回と期限の入力 1 回の時間を、256 行・2,048 組の state で量って報告する",
+        "requirement": "受信経路の計算量（AGENTS.md、P4-UQR3-D-FIXED-BYTES）。(1) 受信 1 回で、持っている行・組の全体を並べ直さず、行・組・state の全体を直列化しない。受信 1 回の unit の計算量は O(n)（n は区分の行 256 と組 2,048）で、全件 × 全件にしない (2) byte は、変わらない行・組の byte を数え直さずに数える（今の配列ごとの byte の足し引きの形） (3) wire の行を組む計算は、内容版が変わった回だけで O(m)（m は 3 区分の行の和、最大 274）。part: \"rows\" の 1 応答の計算は O(32) (4) 分野の投影（新旧の両経路）は、U-Q の固定の部分の byte を daily の全体の直列化なしに数え、値は直列化した値と同じ (5) 受信 1 回（unit と両経路の投影を含む）と期限の入力 1 回の時間を、3 区分が上限まで埋まった state（行 274・組 6,144）で量って報告する",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/units/seismic/seismic-unit.ts:481 «4550283ee0f91bf6»",
           "reconstruction/src/units/seismic/seismic-unit.ts:140 «5a4eb033f356f74d»",
           "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/view-projector/view-projector.ts:463 «8c56caf1e30c6a7c»",
+          "reconstruction/src/view-projector/view-projector.ts:589 «b9ef6730e8b930f3»",
+          "reconstruction/src/view-projector/display-wire.ts:931 «f35769115b4c1188»",
           "AGENTS.md",
           "reconstruction/contracts/p4-uq-quake-rows-003-tables.md"
         ]
       },
       {
         "id": "P4-UQR3-AC08",
-        "requirement": "守る条件（表 §0.1 の I1〜I7）。受信・取消・期限・復元のどの後も、区分ごとの行と組について I1〜I7 が成り立つ（名指しの例外 E1・E2 を除く）。保証の範囲は 002 の AC09 と同じ（unit が到達できる state と、v12 の encoder が書いた保存を復元した state）",
+        "requirement": "守る条件（表 §0.1 の I1〜I9）。受信・取消・期限・復元のどの後も、区分ごとの行と組について I1〜I9 が成り立つ（名指しの例外 E1・E2 と、I7・I9 の名指しの例外を除く）。保証の範囲は 002 の AC09 と同じ（unit が到達できる state と、v12 の encoder が書いた保存を復元した state）。見出しの件数 − droppedOld ＝ 組のある行の数（表 §0.1 の末尾）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
           "reconstruction/contracts/p4-uq-quake-rows-002-tables.md"
@@ -464,7 +489,7 @@
       },
       {
         "id": "P4-UQR3-AC10",
-        "requirement": "最小実装・最小試験・範囲（AGENTS.md）。(1) 足す物は、組の時刻・wire の 2 欄・要求の種類 1 つ・定数の書き換え（版・上限・RECENT_GROWTH・MEMORY_GROWTH・NEW_PATH_FIXED_BOUND）・旧の経路の切り（D-LEGACY=A のとき）だけ。外す物は日の切替え（受信と期限の入力の両方）と、保存の dayKey・count の欄 (2) 新しい module・helper の file・設定を足さない (3) 試験は testMapping の 3 本だけ。既存の試験の期待を変えるのは表 §8 の所だけで、ほかが要るなら止めて報告する (4) 範囲に入れない: 表 §6 の C0・S1・M0 の物、作者の新しい要望（左右の列のカードの格納とトースト）",
+        "requirement": "最小実装・最小試験・範囲（AGENTS.md）。(1) 足す物は、組の時刻・wire の 2 欄・要求の種類 1 つ（読み取りの分岐と応答）・定数の書き換え（版・上限・RECENT_GROWTH・MEMORY_GROWTH・NEW_PATH_FIXED_BOUND）・U-Q の固定の部分の数え方（D-FIXED-BYTES）・旧の経路の切り（D-LEGACY=A のとき）だけ。外す物は日の切替え（受信と期限の入力の両方）と、保存の dayKey・count の欄 (2) 新しい module・helper の file・設定を足さない (3) 試験は testMapping の 3 本だけ。既存の試験の期待を変えるのは表 §8 の所だけで、ほかが要るなら止めて報告する (4) 範囲に入れない: 表 §6 の C0・S1・M0 の物、作者の新しい要望（左右の列のカードの格納とトースト）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
           "AGENTS.md"
@@ -481,7 +506,7 @@
           "P4-UQR3-AC03",
           "P4-UQR3-AC08"
         ],
-        "behavior": "受入条件（行と件数と期限、守る条件）。表 §3 の S1〜S10・S12 を、seismic-fixture.ts の vxse53 の EventID・ReportDateTime・OriginTime を替えた字で流し、各段の daily の行（EventID・cancelled・並び）・組（EventID・段階・時刻）・件数・最大震度が表のとおりで、各段の後に I1〜I7 が成り立つ。S4 は 300 件を流し、行 256・件数 290・取消でない行 250 になる"
+        "behavior": "受入条件（行と件数と期限、守る条件）。表 §3 の S1〜S10・S12〜S16 を、seismic-fixture.ts の vxse53 の EventID・ReportDateTime・OriginTime を替えた字で流し、各段の daily の行（EventID・cancelled・並び）・組（EventID・段階・時刻）・件数・最大震度・droppedOld が表のとおりで、各段の後に I1〜I9 が成り立ち、daily が変わった段で contentRevision が上がる（I8）。S4 は 300 件を流し、行 256・件数 290・組のある行 250・droppedOld 40。S13 はヘルツの反例の 7 段で、(7) の後 256／256／0、先頭の行が A"
       },
       {
         "testId": "P4-UQR3-T02",
@@ -490,9 +515,10 @@
           "P4-UQR3-AC04",
           "P4-UQR3-AC05",
           "P4-UQR3-AC06",
+          "P4-UQR3-AC07",
           "P4-UQR3-AC09"
         ],
-        "behavior": "契約の境界。(a) v12 の encode→JSON→decode で daily が同じ。v11 の slot は unknownSchema。通常の行 257・訓練の行 10・読めない鍵・組の時刻が負か小数の保存は invalid (b) 表 §3 の S11: 行 60 の state で wire の行が表示の順の先頭 55、heldRows 60、droppedOld、part: \"rows\" の page 0・1 の行を足すと表示の順の 60 行で値が wire の行と同じ。版が違えば changed (c) 型の最大の 32 行の part: \"rows\" の応答が 65,536 以下 (d) 旧の経路の U-Q の view の daily が区分ごとに 9 行以下"
+        "behavior": "契約の境界。(a) 保存: (a1) codec: v12 の encode→JSON→decode で daily が同じ。組の時刻 −1,000 も通る。v11 の payload・通常の行 257・訓練の行 10・読めない鍵・組の時刻が小数か安全な整数の外の payload は invalid (a2) slot が v11 だけ: unknownSchema で復元しない (a3) v11 と v12 が並ぶ: v12 から復元し、その run の U-Q の保存が止まる (b) 表 §3 の S11: 行 60 の state で wire の行が表示の順の先頭 55、heldRows 60。part: \"rows\" の page 0 が 32 行・page 1 が 28 行で、2 ページの 60 行が、試験の中で作った表示の順の 60 行の期待（56〜60 行目を含む、鍵・区分・EventID・cancelled・ref.id）と一致し、1〜55 行目は wire の行と同じ値。版が違えば changed (c) 型の最大の 32 行の part: \"rows\" の応答が 65,536 以下 (d) 旧の経路の U-Q の view の daily が区分ごとに 9 行以下 (e) HTTP の往復: 詳細の要求の URL に unit=U-Q・part=rows・revision・page・streamId を付け id を付けない要求が 200 で行を返す。id を付けると 400。前の stream の streamId は versionChanged (f) 分野の投影の U-Q の固定の部分の byte が、daily を直列化した値と同じ（行 274・組 6,144 の state と、その受信 1 回の後）"
       },
       {
         "testId": "P4-UQR3-T03",
@@ -589,9 +615,9 @@
       "最小実装: AC10 (1) の物だけ。ほかに helper・設定・抽象を足さない",
       "最小テスト: testMapping の 3 本のほかに足さない。各テストの対応（受入条件・契約境界・corpus 履歴）を 1 行で書く",
       "「«»」: 中身を変えた行と、動いた «» を列挙する。check-contract の FAIL の一覧を付ける",
-      "実行の後に、p4-display-wire-max.mjs の出力の U-Q・組 A短・newPath.sum と、maxEnvelopeBytes・RESERVE_BYTES の値と、AC07 (5) の受信 1 回の時間を報告する（表 §4・§5 の値は起草の計算）",
+      "実行の後に、p4-display-wire-max.mjs の出力の U-Q・組 A短・newPath.sum と、maxEnvelopeBytes・RESERVE_BYTES の値と、AC07 (5) の受信 1 回と期限の入力 1 回の時間を報告する（表 §4・§5 の値は起草の計算）",
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない",
-      "配送の前の数え直し（AC06 (3)）: 量り直した M5 の公開で 1 MiB を越えた数・要約になる分野・収まらない公開を Q-UQR3-DELIVERY に書く",
+      "配送の前の数え直し（AC06 (3)）: 量り直した M5 の公開で 1 MiB を越えた数・要約になる分野・収まらない公開を記録する",
       "配送の手順（統合担当）: (1) 表 §7 の改訂を当てる (2) «» を付け直す (3) U-Q の版上げ（P3-MIG-AC02 (2)）で開発機の v12 でない slot を作者の了承を得て消す"
     ],
     "unresolvedQuestions": [
@@ -609,13 +635,50 @@
         ]
       },
       {
+        "id": "Q-UQR3-LIMIT",
+        "owner": "user",
+        "blocks": [
+          "P4-UQR3-AC01",
+          "P4-UQR3-AC04",
+          "baseOid の割当"
+        ],
+        "resolveBy": "C0 の判断のページで、256・212・128 の外れる行と保存の増え（表 §2.2）を見せて聞く",
+        "requiredEvidence": [
+          "作者の答え（上限の値）"
+        ]
+      },
+      {
+        "id": "Q-UQR3-DROPPED",
+        "owner": "user",
+        "blocks": [
+          "P4-UQR3-AC05",
+          "baseOid の割当"
+        ],
+        "resolveBy": "C0 の判断のページで、取消の混ざる日の 1 行の数（表 §2.3、S4 の 40 と 44）を見せて聞く",
+        "requiredEvidence": [
+          "作者の答え（A か B）"
+        ]
+      },
+      {
+        "id": "Q-UQR3-RECORD",
+        "owner": "user",
+        "blocks": [
+          "baseOid の割当"
+        ],
+        "resolveBy": "C0 の判断のページで、行のある記録の退去（表 §2.10、DS-OPEN-130 の案を裏返す理由）を見せて聞く。B なら畳んだ記録 1 件の最悪の byte と、能登 2024-01-02 の 24 時間の記録を全部入れたときの世代の byte を数えてから契約を改める",
+        "requiredEvidence": [
+          "作者の答え（A か B）",
+          "B のとき: 畳んだ記録 1 件の最悪の byte と能登の日の世代の byte"
+        ]
+      },
+      {
         "id": "Q-UQR3-ROWS-SITE",
         "owner": "integrator",
         "blocks": [
           "P4-UQR3-AC05",
           "baseOid の割当"
         ],
-        "resolveBy": "発注前点検で composition-root.ts の投影の state と http-sse.ts の詳細の要求の経路を読み、part: \"rows\" の応答を組み立てる場所と、行の ref・marks・maxLg を wire と同じ値にする方法を決める",
+        "resolveBy": "発注前点検で、表 §2.8 の仮の形（composition-root の受付で streamId を照らした後、owner へ送らず wireProjection の地震の投影から答える）の受付の数え・2 秒の期限・切断の扱いが今の詳細の要求と同じになるかを確かめ、allowedPaths を見直す",
         "requiredEvidence": [
           "経路の file:行",
           "AC05 (4) を満たす組み立ての場所"
@@ -627,7 +690,7 @@
         "blocks": [
           "baseOid の割当"
         ],
-        "resolveBy": "レビュー（契約適合・品質）の後に、起草案の統合担当の決め 12 本を確定する",
+        "resolveBy": "レビュー（契約適合・品質）の後に、起草案の統合担当の決め 10 本を確定する",
         "requiredEvidence": [
           "レビューの記録",
           "decisionBranches の status"
