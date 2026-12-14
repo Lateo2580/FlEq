@@ -1,7 +1,7 @@
 {
   "meta": {
-    "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "04abfadb464da2b39265cfbcb8e123b1cd59012e450c3e3b84311e80ee07a4cb",
+    "draftedFromOid": "b555008b11754c0da9c2bc441874cf1bfb2762f9",
+    "sha256": "c3ba982c14b805b3bf3c2b79db978f9e9f71c65109f41ed8b4c9a8b76931512e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -25,8 +25,8 @@
         "C": "128",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r2、2026-12-14。作者に聞く。統合担当は決めない）",
-        "ruling": null,
+        "status": "確定（作者の裁定 2026-12-15 朝。作者の字は 「判断事項についてはすべて推奨で進め、publishとpushもどうぞ。」 だけで、判断カード「C0 地震 24時間」の推奨〔★〕を当てた）",
+        "ruling": "A",
         "reason": "表 §2.2・§4。256 は統合担当の決め 2026-12-13 の起点（DS-QROW-42）。保存の増えは 1,094,393 byte（保存 1 世代の上限の 4.1%、予約の 31.1%）で、生きている記録の予算は変わらない。利用者に出る差: 上限を越える日は古い通常の行が外れる。手元の実物の最大の日（能登 2024-01-02、212 件）で外れる行は 256 と 212 なら 0、128 なら 76〜84"
       },
       {
@@ -38,7 +38,7 @@
         "provisional": "A",
         "status": "確定（作者の裁定 2026-12-14 19:36「A 全部の件数＋最後に 1 行」、DS-QROW-45）",
         "ruling": "A",
-        "reason": "1 行の字と形は C0。1 行に出す数の数え方は P4-UQR3-D-DROPPED（作者に聞く）"
+        "reason": "1 行の字と形は C0。1 行に出す数の数え方は P4-UQR3-D-DROPPED（=A）"
       },
       {
         "id": "P4-UQR3-D-DROPPED",
@@ -47,8 +47,8 @@
         "B": "上限で外れた行の数（取消の行を含む。外れた行を数える欄を保存に足す）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r2、2026-12-14。作者に聞く。統合担当は決めない）",
-        "ruling": null,
+        "status": "確定（作者の裁定 2026-12-15 朝。作者の字は 「判断事項についてはすべて推奨で進め、publishとpushもどうぞ。」 だけで、判断カード「C0 地震 24時間」の推奨〔★〕を当てた）",
+        "ruling": "A",
         "reason": "表 §2.3・§3 の S4・S5。利用者に出る差: 外れた古い地震に全取消が混ざる日、A は 1 行の数が取消を除いた数になる（S4 で A は「ほか 40 件」、B は「ほか 44 件」）。A は見出しの件数 − 1 行の数 ＝ 組のある行の数で、見出しの数え方（取消を除く）と揃う（揃わない場面は表 §0.1 の末尾）。B は見出しの件数と取消の数だけ合わず、外れた行を時刻つきで数える欄が保存に要る（24 時間で減らすため）"
       },
       {
@@ -92,8 +92,8 @@
         "B": "案 2: 全部の行を wire に載せ、保護 3 分野の上限 262,144 を広げる",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r2、2026-12-14。作者に聞く。統合担当は決めない）。案 3〔開いたカードも載せた行だけ〕は、作者の裁定 2026-12-13 20:19「案 B5 先頭 5 ページだけ」の選んだ案の字（統合担当の字、DS-QROW-43）の「残りの行は開いたカードでだけ見られる」と合わないので外した",
-        "ruling": null,
+        "status": "確定（作者の裁定 2026-12-15 朝。作者の字は 「判断事項についてはすべて推奨で進め、publishとpushもどうぞ。」 だけで、判断カード「C0 地震 24時間」の推奨〔★〕を当てた）。案 3〔開いたカードも載せた行だけ〕は、作者の裁定 2026-12-13 20:19「案 B5 先頭 5 ページだけ」の選んだ案の字（統合担当の字、DS-QROW-43）の「残りの行は開いたカードでだけ見られる」と合わないので外した",
+        "ruling": "A",
         "reason": "表 §2.7・§5。利用者に出る差: 案 1 は開いたカードで 56 行目から先へ送ると押してから応答まで遅れ、新しい地震で取り直し、server に届かない間は 56 行目から先が出ない。案 1 も新しい経路の上界が 448,668 に広がり（M5 の土台の木の 400,087 から ＋48,581）、1 MiB を越える公開は増える。要約になる分野は、p4-quake-commentary-text.json の今の値「U-F の余り ≥ 76,256」から引いて U-F だけで入る見込み（27,675 残る。量っていない）。案 2 は開いたカードが遅れないが、上界 825,011（＋424,924）で U-F のほかの分野も要約の形になる見込みで、上界 ＋ 9 × 65,536 ＝ 1,414,835 が 1 MiB を越え、全公開を 1 MiB に収める今の証明が無くなるので、要約の条件の作り直しが要る。本文は案 1 で組んだ"
       },
       {
@@ -126,8 +126,8 @@
         "B": "行のある記録を退去の候補から外す（DS-OPEN-130 の統合担当の決めの案「行が残る間は記録も残す」）",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r2、2026-12-14。作者に聞く。統合担当は決めない）",
-        "ruling": null,
+        "status": "確定（作者の裁定 2026-12-15 朝。作者の字は 「判断事項についてはすべて推奨で進め、publishとpushもどうぞ。」 だけで、判断カード「C0 地震 24時間」の推奨〔★〕を当てた）",
+        "ruling": "A",
         "reason": "表 §2.10。A は DS-OPEN-130 の案を裏返す。理由: B は畳んだ記録 1 件の最悪の byte × 最大 256 件を予約に足すか、足さずに越えたら新しい報を断る形になり、前者の数えは無く、後者は古い行のために新しい地震を断る。期限だけで記録が行より先に消えることは、I9（行は記録より長く残らない）の名指しの例外 E3（同じ種類の後の報が前より前の ReportDateTime を持ち、行を作り直さなかったとき）を除いて無くなった。利用者に出る差（A）: byte の超過が起きた日、古い小さな地震の行を押しても分布が出ない"
       },
       {
@@ -170,8 +170,8 @@
         "B": "取り直しの報は今どおり、発生の JST 暦日が受理の日の地震だけを数える",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（r2、2026-12-14。作者に聞く。統合担当は決めない）",
-        "ruling": null,
+        "status": "確定（作者の裁定 2026-12-15 朝。作者の字は 「判断事項についてはすべて推奨で進め、publishとpushもどうぞ。」 だけで、判断カード「C0 地震 24時間」の推奨〔★〕を当てた）",
+        "ruling": "A",
         "reason": "表 §2.15。作者の裁定「数えない」（P3-RECOVERY-001 の Q-REC-PRECHECK-6 の N1）は当日の件数への答えで、24 時間の件数（DS-QROW-41）での読みが分かれる。利用者に出る差: A は再起動の後に取り直しで拾った前の日 23:59 発生の地震（翌 07:00）が件数に入る（live で受けた場合と同じ）。B は同じ地震が live なら入り、取り直しなら入らない"
       },
       {
@@ -200,6 +200,13 @@
         "source": "委譲文 2026-12-14 夜",
         "closed": "範囲に入れない: 作者の新しい要望（2026-12-14 21:1x、左右の列のカードの格納と、格納中の緊急の報の横からのトースト）",
         "remaining": ""
+      },
+      {
+        "id": "Q-UQR3-AUTHOR-1215",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-15 朝。作者の字は 「判断事項についてはすべて推奨で進め、publishとpushもどうぞ。」 だけで、判断カード「C0 地震 24時間」の推奨〔★〕を当てた",
+        "closed": "Q-UQR3-WIRE: D-WIRE=A（案 1、表 §2.7）。Q-UQR3-LIMIT: D-LIMIT=A（256、表 §2.2）。Q-UQR3-DROPPED: D-DROPPED=A（取消を除いて数える、表 §2.3）。Q-UQR3-RECOVERY: D-RECOVERY-24=A（24 時間の窓で数える、表 §2.15）。Q-UQR3-RECORD: D-RECORD=A（今の退去のまま、表 §2.10）で、B のための数えは要らなくなった",
+        "remaining": ""
       }
     ],
     "operationContract": {
@@ -210,7 +217,7 @@
   "contract": {
     "contractId": "P4-UQ-QUAKE-ROWS-003",
     "mode": "implementation",
-    "objective": "地震 24時間のカードの材料を改める（作者の裁定 2026-12-13 19:09「24 時間の全部」・「0 時では消さない (Recommended)」、2026-12-14 19:36「A 全部の件数＋最後に 1 行」、表示設計 spec の DS-QROW-41・42・45・52・DS-MAP-66）。U-Q の行と件数を、今日の区分ごとに 9 行・0 時で空にする形から、発生から 24 時間の行（通常の行の上限 256〔作者に聞く起草案〕、訓練・試験は 9）と 24 時間の件数に改め、保存の版を上げ、wire の行を閉じたカードの分に切って残りを版つきのページで配る（配信の分け方は作者に聞く起草案）。カードの字と形・ページ送りは決めない（C0・S1）。設計の表は reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
+    "objective": "地震 24時間のカードの材料を改める（作者の裁定 2026-12-13 19:09「24 時間の全部」・「0 時では消さない (Recommended)」、2026-12-14 19:36「A 全部の件数＋最後に 1 行」、表示設計 spec の DS-QROW-41・42・45・52・DS-MAP-66）。U-Q の行と件数を、今日の区分ごとに 9 行・0 時で空にする形から、発生から 24 時間の行（通常の行の上限 256、訓練・試験は 9）と 24 時間の件数に改め、保存の版を上げ、wire の行を閉じたカードの分に切って残りを版つきのページで配る（配信の分け方は D-WIRE=A）。カードの字と形・ページ送りは決めない（C0・S1）。設計の表は reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -319,7 +326,7 @@
         "limit": 256,
         "unit": "行（通常の区分。訓練・試験は 9）",
         "scope": "鍵の時刻が窓の内の行（表 §2.1）。鍵の降順の先頭から上限まで。上限を越えるときは鍵の古い行から外れる。外れた地震は、後の報で作った行が上限の内に並ぶときだけ戻る（表 §2.9）。行は鍵の時刻 ＋ 86,400,000 を過ぎた確かめた時計の期限の入力で外れる。取消の行も 1 行に数える。落ちる物と残す順は表 §3 の S4〜S6・S10・S13",
-        "source": "DS-QROW-42・52、P4-UQR3-D-LIMIT（作者に聞く起草案）"
+        "source": "DS-QROW-42・52、P4-UQR3-D-LIMIT（作者の裁定 2026-12-15 朝）"
       },
       {
         "id": "P4-UQR3-RET-02",
@@ -372,7 +379,7 @@
     "outOfScope": [
       "カードの字と形: 見出しの名前「地震 24時間」・区切りの行・先頭 5 ページの送り・5 ページ目の 1 行・開いたカードの最後の 1 行の字・訓練の小見出し・押せる行の見分け・1 ページ 6 件・名前の箱・maxPages（C0、表 §6）",
       "自動のページ送りの一巡（S1）、分布を消す時と上の中央の表示（M0）",
-      "記録の退去の順（P4-UQR3-D-RECORD=A なら変えない。作者に聞く）",
+      "記録の退去の順（P4-UQR3-D-RECORD=A で変えない）",
       "作者の新しい要望（2026-12-14 21:1x、左右の列のカードの格納と、格納中の緊急の報の横からのトースト）",
       "受理（seismic.ts）、旧築（src/）、端末の表示"
     ],
@@ -392,7 +399,7 @@
       },
       {
         "id": "P4-UQR3-AC02",
-        "requirement": "件数と組（P4-UQR3-D-COUNT-CAP・D-PAIR-TIME・D-MOVED-24、002 の P4-UQR2-D-COUNT・D-COUNT-GATE・D-PAIR・D-DAY-READ・D-BOUNDED-STAGE は期間だけ替えてそのまま）。(1) 組は [EventID, 段階, 鍵の時刻 ms]。組を足すのは窓の判定 J24（live は行と同じ字、recovery は発生時刻だけ。recovery の数え方は P4-UQR3-D-RECOVERY-24〔作者に聞く〕）を通り採用の後の event が visible な採用で、組の数が 2,048 未満のときだけ (2) 件数は組の数（取消でない数えた地震の数）。保存の count・dayKey の欄を外す (3) 段階の引上げ・全取消で組を外して最大震度を数え直す規則は 002 のまま (4) 受信の後、取消でない行の組の時刻は、その行の鍵の時刻と等しい（I2）。組の時刻は表 §2.5 の定め（002 の P4-UQR2-AC02 (1) の「段階が上がるときだけ組を書き換える」を改める） (5) 数えた後に鍵の時刻が窓の外へ動いた地震は、行を前の鍵のまま残す（組の時刻も変わらない、表 §2.5。段階は上げる） (6) 利用者に出る差: 見出しの件数は発生から 24 時間の地震の数（DS-QROW-41）。24 時間に 2,049 件目からの地震は数えない（002 の P4-UQR2-AC02 (6) を改める）。訂正で発生時刻が 24 時間より前になった地震は、前の時刻の 24 時間後まで件数と行に残る。組の時刻の揃え（(4)）で利用者に出る差は無い",
+        "requirement": "件数と組（P4-UQR3-D-COUNT-CAP・D-PAIR-TIME・D-MOVED-24、002 の P4-UQR2-D-COUNT・D-COUNT-GATE・D-PAIR・D-DAY-READ・D-BOUNDED-STAGE は期間だけ替えてそのまま）。(1) 組は [EventID, 段階, 鍵の時刻 ms]。組を足すのは窓の判定 J24（live は行と同じ字、recovery は発生時刻だけ。recovery の数え方は P4-UQR3-D-RECOVERY-24=A）を通り採用の後の event が visible な採用で、組の数が 2,048 未満のときだけ (2) 件数は組の数（取消でない数えた地震の数）。保存の count・dayKey の欄を外す (3) 段階の引上げ・全取消で組を外して最大震度を数え直す規則は 002 のまま (4) 受信の後、取消でない行の組の時刻は、その行の鍵の時刻と等しい（I2）。組の時刻は表 §2.5 の定め（002 の P4-UQR2-AC02 (1) の「段階が上がるときだけ組を書き換える」を改める） (5) 数えた後に鍵の時刻が窓の外へ動いた地震は、行を前の鍵のまま残す（組の時刻も変わらない、表 §2.5。段階は上げる） (6) 利用者に出る差: 見出しの件数は発生から 24 時間の地震の数（DS-QROW-41）。24 時間に 2,049 件目からの地震は数えない（002 の P4-UQR2-AC02 (6) を改める）。訂正で発生時刻が 24 時間より前になった地震は、前の時刻の 24 時間後まで件数と行に残る。組の時刻の揃え（(4)）で利用者に出る差は無い",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/units/seismic/seismic-unit.ts:455 «ef3f36ff246eddc7»",
@@ -436,7 +443,7 @@
       },
       {
         "id": "P4-UQR3-AC05",
-        "requirement": "wire（P4-UQR3-D-WIRE〔作者に聞く〕・D-WIRE-ROWS・D-OVER・D-DROPPED〔作者に聞く〕・D-WIRE-SHAPE）。(1) EarthquakeWire.rows は 3 区分を混ぜた表示の順（鍵の降順、同じ鍵は区分の順〔通常・訓練・試験〕、その中は EventID の降順。DS-QROW-47）の先頭 55 行 (2) EarthquakeWire に heldRows（3 区分の持っている行の数）を、daily の要素に droppedOld（D-DROPPED の数）を足す。daily[].count は 24 時間の件数 (3) WireDetailRequest に { unit: \"U-Q\"; part: \"rows\"; revision; page } を、WireDetailResponse に WirePage<\"rows\", EarthquakeRowWire> を足す。要求は id を持たない（id があれば今どおり 400）。streamId が今の stream と違えば今どおり versionChanged。revision は wire の投影の U-Q の contentRevision、1 ページ 32 行、ページ p は表示の順の 32p 番目から。版が違えば今の changed の応答 (4) 同じ版で、wire の行と part: \"rows\" の全部のページの行は、表示の順の全部の行と、行ごとに同じ値（ref・marks・maxLg を含む） (5) 行の ref.rev は今どおり同じ投影に記録があるときだけ (6) 利用者に出る差: 開いたカードで 56 行目から先は、押してから応答が来るまで遅れ、新しい地震が来ると取り直す。server に届かない間は 56 行目から先が出ない。先頭 5 ページに要る行が 55 を越える日（今の数えでは無い）は、閉じたカードが 55 行までを出す",
+        "requirement": "wire（P4-UQR3-D-WIRE=A・D-WIRE-ROWS・D-OVER・D-DROPPED=A・D-WIRE-SHAPE）。(1) EarthquakeWire.rows は 3 区分を混ぜた表示の順（鍵の降順、同じ鍵は区分の順〔通常・訓練・試験〕、その中は EventID の降順。DS-QROW-47）の先頭 55 行 (2) EarthquakeWire に heldRows（3 区分の持っている行の数）を、daily の要素に droppedOld（D-DROPPED の数）を足す。daily[].count は 24 時間の件数 (3) WireDetailRequest に { unit: \"U-Q\"; part: \"rows\"; revision; page } を、WireDetailResponse に WirePage<\"rows\", EarthquakeRowWire> を足す。要求は id を持たない（id があれば今どおり 400）。streamId が今の stream と違えば今どおり versionChanged。revision は wire の投影の U-Q の contentRevision、1 ページ 32 行、ページ p は表示の順の 32p 番目から。版が違えば今の changed の応答 (4) 同じ版で、wire の行と part: \"rows\" の全部のページの行は、表示の順の全部の行と、行ごとに同じ値（ref・marks・maxLg を含む） (5) 行の ref.rev は今どおり同じ投影に記録があるときだけ (6) 利用者に出る差: 開いたカードで 56 行目から先は、押してから応答が来るまで遅れ、新しい地震が来ると取り直す。server に届かない間は 56 行目から先が出ない。先頭 5 ページに要る行が 55 を越える日（今の数えでは無い）は、閉じたカードが 55 行までを出す",
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/src/view-projector/display-wire.ts:692 «2ca9f74f17a5b581»",
@@ -632,68 +639,6 @@
       "配送の手順（統合担当）: (1) 表 §7 の改訂を当てる (2) «» を付け直す (3) U-Q の版上げ（P3-MIG-AC02 (2)）で開発機の v12 でない slot を作者の了承を得て消す"
     ],
     "unresolvedQuestions": [
-      {
-        "id": "Q-UQR3-WIRE",
-        "owner": "user",
-        "blocks": [
-          "P4-UQR3-AC05",
-          "P4-UQR3-AC06",
-          "baseOid の割当"
-        ],
-        "resolveBy": "C0 の判断のページで、案 1・2 の利用者に出る差（表 §2.7）を見せて聞く",
-        "requiredEvidence": [
-          "作者の答え（案 1 か 2）"
-        ]
-      },
-      {
-        "id": "Q-UQR3-LIMIT",
-        "owner": "user",
-        "blocks": [
-          "P4-UQR3-AC01",
-          "P4-UQR3-AC04",
-          "baseOid の割当"
-        ],
-        "resolveBy": "C0 の判断のページで、256・212・128 の外れる行と保存の増え（表 §2.2）を見せて聞く",
-        "requiredEvidence": [
-          "作者の答え（上限の値）"
-        ]
-      },
-      {
-        "id": "Q-UQR3-DROPPED",
-        "owner": "user",
-        "blocks": [
-          "P4-UQR3-AC05",
-          "baseOid の割当"
-        ],
-        "resolveBy": "C0 の判断のページで、取消の混ざる日の 1 行の数（表 §2.3、S4 の 40 と 44）を見せて聞く",
-        "requiredEvidence": [
-          "作者の答え（A か B）"
-        ]
-      },
-      {
-        "id": "Q-UQR3-RECOVERY",
-        "owner": "user",
-        "blocks": [
-          "P4-UQR3-AC02",
-          "baseOid の割当"
-        ],
-        "resolveBy": "C0 の判断のページで、取り直しで拾った前の日の地震の数え方（表 §2.15）を見せて聞く",
-        "requiredEvidence": [
-          "作者の答え（A か B）"
-        ]
-      },
-      {
-        "id": "Q-UQR3-RECORD",
-        "owner": "user",
-        "blocks": [
-          "baseOid の割当"
-        ],
-        "resolveBy": "C0 の判断のページで、行のある記録の退去（表 §2.10、DS-OPEN-130 の案を裏返す理由）を見せて聞く。B なら畳んだ記録 1 件の最悪の byte と、能登 2024-01-02 の 24 時間の記録を全部入れたときの世代の byte を数えてから契約を改める",
-        "requiredEvidence": [
-          "作者の答え（A か B）",
-          "B のとき: 畳んだ記録 1 件の最悪の byte と能登の日の世代の byte"
-        ]
-      },
       {
         "id": "Q-UQR3-ROWS-SITE",
         "owner": "integrator",
