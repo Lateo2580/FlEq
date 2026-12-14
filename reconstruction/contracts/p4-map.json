@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "6ae8541b8ab5cc2edfc74e6491abbf3dbd1cd45062abd4b13610b411458bb7b3",
+    "sha256": "15594f7b91efa50b13a9cdef36e6c26e9c17bfbbf984dbc07534bd4c4a892f39",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -243,6 +243,13 @@
         "source": "試験の報は作者の裁定 2026-12-14 20:16「ア 地図に何も出さない」（表示設計 spec の DS-MAP-86）。同時と単独は統合担当の決め 2026-12-14（DS-MAP-89・91。判断のページに書いて見せた。作者の答えではない）",
         "closed": "試験の報は reports に入らず、地図に何も出ない（DS-MAP-86、AC05 (6)）。訓練と通常の報が同時のとき、通常の報の × 印の芯は letter の色。title は AC06 (1) の条件のとおりで、通常の報の × 印か塗りがある間だけ「予測震度」（後の契約は気象の塗りを消す。DS-MAP-89、AC05 (1)・AC06 (1)）。区域の一覧が無い訓練の報が単独のときは、訓練の決まりが先で title は null（後の契約は気象の塗りなどを残す。DS-MAP-91、AC06 (1)）",
         "remaining": "letter の札があるときの札「訓練」の置き場、出している観測の分布を訓練・試験・区域の無い報で解除するか、wire が訓練の報の震央を地図へ渡すかは DS-OPEN-129（unresolvedQuestions）"
+      },
+      {
+        "id": "Q-MAP-LABEL-VALUES",
+        "status": "closed",
+        "source": "統合担当の決め 2026-12-14（P4-MAP-D-FIGURE-VALUES=A をこの値にも当てる。作者が 2026-12-13 20:22 に答えた判断のページで見せた決めのまま）",
+        "closed": "作者の答えが決めた名札の値は 16px（DS-MAP-80）・8px（DS-MAP-81）・訓練の札が枠の上・下・左に接し角の丸みが無いこと（DS-MAP-76）だけ。ほかの名札と札「予測震度」の値（字の大きさ・面・縁・内側の余白・つなぐ線・訓練の札の大きさと間・状態の札の下へずらす量）は、DS の部品 `.fx-epicenter-name` と図の道具の値を表 §3 の 6・7 に置き、出どころを値ごとに書いた",
+        "remaining": "値は Pi の段 1 で決め直す（表 §5 の Pi の段 1 の行）"
       }
     ],
     "operationContract": {
@@ -725,7 +732,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches と unresolvedQuestions を読む。発注は Q-MAP-LABEL-VALUES が閉じ、統合担当が baseOid を割り当ててから。DS-OPEN-125・126・128・129、Q-MAP-INT7-SHARED-EDGE、Q-MAP-LABEL-COLUMN が開いたままなら、AC05・AC06 (2)・表 §3 の 6・表 §5 の E0 発注 2 の行の仮の形で実装する",
+      "最初の作業: decisionBranches と unresolvedQuestions を読む。発注は統合担当が baseOid を割り当ててから。DS-OPEN-125・126・128・129、Q-MAP-INT7-SHARED-EDGE、Q-MAP-LABEL-COLUMN が開いたままなら、AC05・AC06 (2)・表 §3 の 6・表 §5 の E0 発注 2 の行の仮の形で実装する",
       "最小実装: 足すのは map.ts の 3 つの関数と表、route 1 つ、型の欄、main.ts の地図の層の描画だけ。ほかに helper・型・設定・層を足すときは、無いと何が壊れるかを 1 行で成果物に書く",
       "最小テスト: testMapping の 9 本のほかに足さない。追加した試験ごとに対応（受入条件・契約境界）を 1 行で書く",
       "export の末尾形: 純粋な file の公開の関数と表は file の末尾の export { … } で出す（P1-T04）",
@@ -816,19 +823,6 @@
         "resolveBy": "表示設計 spec の DS-OPEN-143（M0 の起草で図にして確かめる）。E0 発注 2 の起草の前",
         "requiredEvidence": [
           "利用者に出る差: 取消のカードは 10 分残り、letter を持つ（display-wire.test.ts の (h) の試験で、生きたカード A と取消のカード B）。cards が表 §3 の 5 の定義（画面に出ているカードの枚数）のままなら、通常の報 1 件と取消のカード 1 枚の間は、残った通常の報の × 印の芯が epicenter ではなく letter の色になる（図に無い場面。2 件の間に大きい取消のカードへ札を付けるかは表示設計 spec の DS-OPEN-142 (8)）"
-        ]
-      },
-      {
-        "id": "Q-MAP-LABEL-VALUES",
-        "owner": "integrator",
-        "blocks": [
-          "表 §3 の 6 の名札（字の大きさ・面・1 件のときの縁・つなぐ線・内側の余白、訓練の札の大きさ・札と震源名の間・右の余白）と、7 の札「予測震度」（字の大きさ・面・状態の札の下へずらす量）の値"
-        ],
-        "resolveBy": "発注の前。作者の答えに無い値なので、統合担当が P4-MAP-D-FIGURE-VALUES=A（図の道具の値を置き、Pi の段で決め直す）をこの値に当てるか、作者に聞くかを決める",
-        "requiredEvidence": [
-          "作者の答えが決めた名札の値は、右の列の手前へ寄せる 16px（DS-MAP-80）、2 枚目を下げる 8px（DS-MAP-81）、訓練の札が名札の枠の上・下・左に接し角の丸みが無いこと（DS-MAP-76、作者の裁定 2026-12-13 20:57「案 1 札を枠にぴったり合わせる」）だけで、表 §3 の 6 に入っている",
-          "ふつうの名札と札「予測震度」は DS-MAP-53 で「今のまま（統合担当の形。作者は図で見た）」。訓練の名札の 228×41.5px は DS-MAP-76 で図の道具の値。値の候補と出どころ（DS の部品の値・図の道具の値・道具の都合）は作業の記録（repo 外）の M0 の発注前点検 §1 に並べた",
-          "× 印と名札は地図の層の物なので表示スケールで縮めない（DS-SCALE-02、表 §3 の 6）"
         ]
       },
       {
