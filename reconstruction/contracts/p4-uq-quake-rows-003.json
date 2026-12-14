@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b555008b11754c0da9c2bc441874cf1bfb2762f9",
-    "sha256": "c3ba982c14b805b3bf3c2b79db978f9e9f71c65109f41ed8b4c9a8b76931512e",
+    "sha256": "6717e62a31245c7ece6e3b76ce0286208bb7999af056dbc9cc7c193e2cc96372",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -43,7 +43,7 @@
       {
         "id": "P4-UQR3-D-DROPPED",
         "kind": "作者",
-        "A": "wire の droppedOld は、組のうち同じ EventID の行が無いものの数（上限で外れた、取消でない数えた地震の数）。外れた取消の行はどこにも数えない",
+        "A": "wire の droppedOld は、組のうち同じ EventID の行が無いものの数（上限で外れた、見出しの件数に入っている地震の数）。全取消で組が外れた地震の行は、外れてもどこにも数えない",
         "B": "上限で外れた行の数（取消の行を含む。外れた行を数える欄を保存に足す）",
         "recommended": "A",
         "provisional": "A",
