@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "5d66d278cfaad9ea525f1bd6713602875a307bc44ac7243ebda9a7a27d49f17b",
+    "sha256": "9c25f28237b96de4f1d381206a8ad0cfde9dc08efd13b6d6bd0cb97e58e3f646",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -326,7 +326,7 @@
         "target": "U-Q の当日履歴の行（SeismicDailyHistory.recent）",
         "limit": 9,
         "unit": "行（区分ごと）",
-        "scope": "発生の新しい順（鍵は P4-UQR-D-KEY、同時刻は P4-UQR-D-TIE）に並べた先頭の 9 行（選ぶ母集団は持っている行と今回の行で、外した地震の行は戻さない。P4-UQR-D-EDGE=A、作者の裁定 2026-11-26 18:38）。10 番目以降に並ぶ地震は持たない（入らず、新しい行を押し出さない）。取消の行も 1 行に数える。日の切替えで空へ戻す規則と件数・最大震度・counted（2048 組）は変えない（件数・最大震度・counted は P4-UQ-QUAKE-ROWS-002 で改めた: 発生日で数え、震度の分からない地震も 1 件）",
+        "scope": "発生の新しい順（鍵は P4-UQR-D-KEY、同時刻は P4-UQR-D-TIE）に並べた先頭の 9 行（選ぶ母集団は持っている行と今回の行で、外した地震の行は戻さない。P4-UQR-D-EDGE=A、作者の裁定 2026-11-26 18:38）。10 番目以降に並ぶ地震は持たない（入らず、新しい行を押し出さない）。取消の行も 1 行に数える。日の切替えで空へ戻す規則と件数・最大震度・counted（2048 組）は変えない（件数・最大震度・counted は P4-UQ-QUAKE-ROWS-002 で改めた: 発生日で数え、震度の分からない地震も 1 件）（P4-UQ-QUAKE-ROWS-003〔起草 r1、2026-12-14〕で改める: 行は発生から 24 時間・通常の行の上限 256〔起草案〕・訓練と試験は 9 行、0 時で空にしない）",
         "source": "作者の裁定 A17・B4、表 §3"
       }
     ],
@@ -413,7 +413,7 @@
       },
       {
         "id": "P4-UQR-AC05",
-        "requirement": "wire の上限と型の最大（P4-UQR-D-WIRE-CAP・D-VERSION）。(1) display-wire.ts:501 は変えない（区分ごとに 9 行、最大 27 行。別の上限を置かない） (2) p4-display-wire-max.mjs の地震の行に tsunamiCodes（\"9999\" を 4 個）・omittedTsunamiCodes（最大の安全整数）・depthBound（widest(null, \"lower\", \"upper\")）を足し、rows を 27 に、seismicRecent を { perRow, baseRow, rows: 27, reservedRows: 15, reservedRow: 1206, growth }（perRow は足した欄 7 つの 1 行 1,656、baseRow は元の欄の 1 行 2,310、growth ＝ 27 ×（perRow ＋ baseRow）− 15 × 1,206 ＝ 88,992）にする。出力は U-Q 77,279・組 A短 202,669（余り 59,475）・newPath.sum 399,277 (3) display-wire.ts:544 の NEW_PATH_FIXED_BOUND を 399_277 にする（display-capacity.test.ts:287 が script の newPath.sum と同じかを見る。下回ると 9 分野の和の近道が 1 MiB 越えを見落とす） (4) display-wire.test.ts の型の最大の試験（:68〜:73）を 27 行と新しい 3 欄で組み、期待は script と同じ数のまま。P4-DW-T12（:476〜:507）は script の新しい seismicRecent の形と足した欄 7 つで照らす (5) wire の schemaVersion は p4-display-wire-v3 のまま",
+        "requirement": "wire の上限と型の最大（P4-UQR-D-WIRE-CAP・D-VERSION）。(1) display-wire.ts:501 は変えない（区分ごとに 9 行、最大 27 行。別の上限を置かない） (2) p4-display-wire-max.mjs の地震の行に tsunamiCodes（\"9999\" を 4 個）・omittedTsunamiCodes（最大の安全整数）・depthBound（widest(null, \"lower\", \"upper\")）を足し、rows を 27 に、seismicRecent を { perRow, baseRow, rows: 27, reservedRows: 15, reservedRow: 1206, growth }（perRow は足した欄 7 つの 1 行 1,656、baseRow は元の欄の 1 行 2,310、growth ＝ 27 ×（perRow ＋ baseRow）− 15 × 1,206 ＝ 88,992）にする。出力は U-Q 77,279・組 A短 202,669（余り 59,475）・newPath.sum 399,277 (3) display-wire.ts:544 の NEW_PATH_FIXED_BOUND を 399_277 にする（display-capacity.test.ts:287 が script の newPath.sum と同じかを見る。下回ると 9 分野の和の近道が 1 MiB 越えを見落とす） (4) display-wire.test.ts の型の最大の試験（:68〜:73）を 27 行と新しい 3 欄で組み、期待は script と同じ数のまま。P4-DW-T12（:476〜:507）は script の新しい seismicRecent の形と足した欄 7 つで照らす (5) wire の schemaVersion は p4-display-wire-v3 のまま（P4-UQ-QUAKE-ROWS-003〔起草 r1、2026-12-14〕で改める: (1) の「wire に別の上限を置かない」は、配信の分け方〔003 の D-WIRE、作者に聞く〕の案 1 で wire の行を 55 行に切る形になる）",
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/contracts/p4-display-wire-max.mjs",
@@ -432,7 +432,7 @@
       },
       {
         "id": "P4-UQR-AC07",
-        "requirement": "受信経路の計算量（AGENTS.md）。受信 1 回で並べ直すのは、その区分の高々 9 行と作った 1 行だけ。全件の走査・当日履歴や state の全体の直列化を足さない。byte は今の historyBytes（行の配列ごとの cache）のまま数える。wire の行の組み立ては今どおり内容版が変わったときだけで、高々 27 行",
+        "requirement": "受信経路の計算量（AGENTS.md）。受信 1 回で並べ直すのは、その区分の高々 9 行と作った 1 行だけ。全件の走査・当日履歴や state の全体の直列化を足さない。byte は今の historyBytes（行の配列ごとの cache）のまま数える。wire の行の組み立ては今どおり内容版が変わったときだけで、高々 27 行（P4-UQ-QUAKE-ROWS-003〔起草 r1、2026-12-14〕で改める: 並べ直す行は 256 行になり、受信ごとに全部を並べ直さない形へ）",
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/src/units/seismic/seismic-unit.ts",
