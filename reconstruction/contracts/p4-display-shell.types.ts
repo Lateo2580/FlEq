@@ -50,7 +50,7 @@ export type ShellLayerResult = Readonly<{ top: readonly ShellPlacement[]; middle
 // 下がった緊急地震速報のカードは状態に持たず導く（左の列の場所は上がったカードに重なるもの、右の列の場所は右の列が上がっていれば全部、P4-DS2-D-FALL-ON-PAGE）。
 export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[] }>;
 // reduceShell の事象。press はその時の frame と押した点（1920×1080 の座標。相手は点に描かれた一番手前の面）。
-// sync は snapshot を採るたびと描く前に当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列）と、開けるカードがあるか、slot の無い右の列のカードがあるか（P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。
+// sync は snapshot を採るたびと描く前に当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列）と、開けるカードがあるか、slot の無い右の列のカードがあるか（P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。（→ P4-EEW-DISPLAY-002 で改める: 緊急地震速報のカードごとの報の区分を足す。AC07 (1)）
 export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }> | Readonly<{ kind: "sync"; eew: readonly string[]; openable: boolean; rightCards: boolean }>;
 
 export type ShellDomainKey = keyof DisplayWireSnapshot["current"];

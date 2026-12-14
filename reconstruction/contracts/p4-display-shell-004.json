@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "910780e530dcacd5b5cc842e0f5b9d0513b6fad7",
-    "sha256": "96a7ad32b5dfd080ea5b42881d6c7bcdd3fe3c9d9c83558a8a53216ddab945d9",
+    "sha256": "ea8b2085a5e31d67a4bd4fc037e2a916320ba6d4b772675b6cdbc219552f354f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -217,7 +217,7 @@
         "C": "なし",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め 2026-12-06 夜）",
+        "status": "確定（統合担当の決め 2026-12-06 夜）（→ P4-EEW-DISPLAY-002 で改める: 時計の条件は左の列の緊急地震速報のカードが 3 枚かで決める〔仮の形〕。AC04 (5)）",
         "ruling": "A",
         "reason": "spec r8 の :190・:214・:367〜:370・:815・:890（DS-LAYOUT-28）。今の S0 は件数で場所を割り直す: layout.ts の eewSlots は件数を 6 で切り、3〜6 件では 4 番目から左の列に置くので、左の列が 3 枚になるのは 6 件のときだけ（表 §1.3）。列の中だけで詰める形（DS-LAYOUT-28）が入ると、6 件より少ない間も左の列が 3 枚のまま残るので成り立たない。そのときは列の置き方を改める契約（E0〔P4-EEW-DISPLAY-001、計画:122〕の見込み。起草の子の読み）が時計の条件も改める。取消のカードを 3 枚に数えるかは E0 の未決。100% のほかの段は今の S0 に無い（範囲の外）。main.ts の scale（窓の大きさに合わせて画面全体を縮める倍率、main.ts:51〜:55。T10-f の 960×540 で 0.5）は表示スケールの設定とは別の物で、本契約の「100%」は表示スケールの設定の値を指す"
       },
@@ -377,7 +377,7 @@
     "nonPersistedFields": [],
     "outOfScope": [
       "表示スケールの 100% のほかの段（カードの層の倍率 DS-SCALE-01〜05）。F が時計に重なるかでの時計の置き場（重ならない段では左下に年月日つきのまま、DS-SCALE-02・DS-CLOCK-08）と、縮めた後の置き場。DS-GAP-12 は spec r8 で解消した（spec:865）。本契約の数は表示スケール 100%（倍率 1.0）の数。受ける契約は未定（P4-DS4-D-SIX-272）",
-      "左の列の緊急地震速報のカードの数え方の改め: 列の中だけで詰める形と右の列が 0 枚のときに列を移す形（DS-LAYOUT-28）、取消のカードを左の列の 3 枚に数えるか、時計の上の件数の箱（DS-LAYOUT-31・DS-CSS-26）。本契約は今の S0 の置き方（6 件のときだけ左の列が 3 枚）の上で時計の条件を書く（P4-DS4-D-SIX-CONDITION）。列の置き方を改める契約で時計の条件も改める（E0〔P4-EEW-DISPLAY-001、計画:122〕の見込み。起草の子の読み）",
+      "左の列の緊急地震速報のカードの数え方の改め: 列の中だけで詰める形と右の列が 0 枚のときに列を移す形（DS-LAYOUT-28）、取消のカードを左の列の 3 枚に数えるか、時計の上の件数の箱（DS-LAYOUT-31・DS-CSS-26）。本契約は今の S0 の置き方（6 件のときだけ左の列が 3 枚）の上で時計の条件を書く（P4-DS4-D-SIX-CONDITION）。列の置き方を改める契約で時計の条件も改める（E0〔P4-EEW-DISPLAY-001、計画:122〕の見込み。起草の子の読み）（→ P4-EEW-DISPLAY-002 で改める: 列の置き方を slot で決め、時計の条件も改める。AC04 (5)）",
       "地図の震度の凡例（DS-MAP-34、上 980・高さ 60・左右の列の間の中央）と 6 件の間の時刻だけの時計の重なり（凡例と残した震度分布の表示を今の案の置き場に置いた場面の実測で、横 102px・縦 60px。DS-OPEN-87、docs/specs/reconstruction-display-design.md:945 «6f01806534d2bb0d»。6 件の間に凡例を出すかは未決）。緊急地震速報の予測震度の塗りには凡例を出さず（DS-MAP-04、作者の裁定 2026-12-05 20:27 の問い 2 の ★）、緊急地震速報が来たときは分布と凡例を消す（DS-MAP-36）ので、6 件が出た時点では凡例は無い〔起読〕。6 件の間に今日の地震のカードを押して分布を出す場面は残り、凡例の置き場は地図（M0）の契約が受ける",
       "隠れたタブ・timer の間引きの扱い（visibilitychange など。P4-DS4-D-THROTTLE）",
       "DS の見本と tokens.json の古い字（clock の sample「23:15」、space-2 の usage。repo の外）",
@@ -415,7 +415,7 @@
       },
       {
         "id": "P4-DS4-AC04",
-        "requirement": "時刻だけの時計（tokens.ts・clockRect・DOM、表 §1.3。条件は左の列の緊急地震速報のカードが 3 枚で表示スケール 100%、今の S0 では置いた 6 件のとき。P4-DS4-D-SIX-CONDITION）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (824, 960, 272, 80)。値は tokens.ts の LAYOUT.clock（sixX 824・sixW 272）から読む（layout.ts は変えない） (2) 6 件の frame の clock は date が空、time が「HH:MM」、sec が「SS」（時刻が読めないときは AC01 (2) の { date: 「」, time: 「時刻不明」, sec: 「」 }。毎秒の tick が時刻だけの形と読むのは clock の矩形の幅が sixW のときで、date が空かでは読まない。AC03 (2)） (3) DOM: 1920×1080 の 6 件で、#clock の style は left 824px・top 960px・width 272px・height 80px。#clock-date は子を持たず表示しない（003 の P4-DS3-D-DATE-HIDE と本契約の D-DATE-EMPTY。箱が 1 つでも残ると :empty が効かない）。#clock-time の子は箱 2 つ・「:」の text node・箱 2 つ・#clock-sec の順（時分の箱の字は「HH:MM」の数字）、#clock-sec の子は箱 2 つ（字は「SS」）。#clock-time の矩形の中心の x は 960 との差 1px 未満。時刻によらず、時分の先頭の箱の左端は同じ位置（「23:59 59」と「11:11 11」で差 0.5px 未満）で、#clock-time の幅は 268px（272 − 枠 2×2）以下 (4) 左右の内側 14px は CSS に置かない（003 AC02 (4) のまま。D-SIX-PAD） (5) 表示スケール 100%（倍率 1.0）の数（ほかの段は範囲の外）",
+        "requirement": "時刻だけの時計（tokens.ts・clockRect・DOM、表 §1.3。条件は左の列の緊急地震速報のカードが 3 枚で表示スケール 100%、今の S0 では置いた 6 件のとき。P4-DS4-D-SIX-CONDITION）: (1) clockRect(count) は 0〜5 件で (40, 960, 540, 80)（今のまま）、6 件で (824, 960, 272, 80)。値は tokens.ts の LAYOUT.clock（sixX 824・sixW 272）から読む（layout.ts は変えない） (2) 6 件の frame の clock は date が空、time が「HH:MM」、sec が「SS」（時刻が読めないときは AC01 (2) の { date: 「」, time: 「時刻不明」, sec: 「」 }。毎秒の tick が時刻だけの形と読むのは clock の矩形の幅が sixW のときで、date が空かでは読まない。AC03 (2)） (3) DOM: 1920×1080 の 6 件で、#clock の style は left 824px・top 960px・width 272px・height 80px。#clock-date は子を持たず表示しない（003 の P4-DS3-D-DATE-HIDE と本契約の D-DATE-EMPTY。箱が 1 つでも残ると :empty が効かない）。#clock-time の子は箱 2 つ・「:」の text node・箱 2 つ・#clock-sec の順（時分の箱の字は「HH:MM」の数字）、#clock-sec の子は箱 2 つ（字は「SS」）。#clock-time の矩形の中心の x は 960 との差 1px 未満。時刻によらず、時分の先頭の箱の左端は同じ位置（「23:59 59」と「11:11 11」で差 0.5px 未満）で、#clock-time の幅は 268px（272 − 枠 2×2）以下 (4) 左右の内側 14px は CSS に置かない（003 AC02 (4) のまま。D-SIX-PAD） (5) 表示スケール 100%（倍率 1.0）の数（ほかの段は範囲の外）（→ P4-EEW-DISPLAY-002 で改める: 列の置き方を slot で決め、時計の条件も改める。AC04 (5)）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-004-tables.md"
