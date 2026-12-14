@@ -1,7 +1,7 @@
 {
   "meta": {
-    "draftedFromOid": "f6f1a5b52a71f9cabcffe7aaf6da82034013b77b",
-    "sha256": "9679f19f6a166cc0961a7f738b9f939c7ee3a6587a263ecea1db94b9f373011f",
+    "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
+    "sha256": "1aa06c32d46cedc2df77fa32961940711044252f7cf8e8269b558a6c318ba97b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -14,18 +14,18 @@
         "provisional": "A",
         "status": "確定（作者の裁定 2026-12-13 19:31）",
         "ruling": "A（作者の答えの字「案 2 取消のカードの下へ詰める」。選んだ案の字と間 17px は統合担当の字、spec の DS-LAYOUT-32）",
-        "reason": "P4-EEW-DISPLAY-001 の P4-EEW-D-FIGURE-D12 を閉じる。段の番号は変えないので 001 の AC04 (1) の R3 は改めない。取消のカードの下へ詰めて置いたかは wire の欄で運ぶ（P4-EEW2-D-PACKED-FIELD）。2 枚目を移したときの位置は答えの外（Q-EEW2-R3-SECOND）"
+        "reason": "P4-EEW-DISPLAY-001 の P4-EEW-D-FIGURE-D12 を閉じる。段の番号は変えないので 001 の AC04 (1) の R3 は改めない。置き場は wire の slot の under で運ぶ（P4-EEW2-D-PLACE-FIELD、表 §3.1 の 1 行目）。2 枚目は作者 2026-12-14 19:26 の「案イ D の下へ詰める」（Q-EEW2-R3-SECOND を閉じた）"
       },
       {
-        "id": "P4-EEW2-D-PACKED-FIELD",
+        "id": "P4-EEW2-D-PLACE-FIELD",
         "kind": "統合担当",
-        "A": "wire の各カードの slot に packed（R3 で左の列から右の列へ移した時に、すぐ上の段が取消のカードだったので、その下へ詰めて置いたか）を足す。projector が移した時に 1 回だけ決め、画面から外れるまで変えない",
-        "B": "画面がいまの並びから、詰めるカードかを推し量る（r2 の moved〔移ったか〕も、いまの並びから詰めるかを推す材料だった）",
+        "A": "wire の各カードの slot に moved（R3 で左の列から右の列へ移したカードか。真偽）と under（上端を決める取消のカード。{letter: その取消のカードの札の字, nth: 0 か 1} か null）を足す。projector が表 §3.1 の出来事の行でだけ書き換え、表に無い出来事では変えない。画面の上端は、under が null なら LAYOUT の決まった位置（形と段）、null でなければその札の取消のカードの下端＋17px＋nth×（322＋17）px。画面はいまの並びから置き場を推さない",
+        "B": "上端の px を wire に載せる／r3 の packed（移した時に取消のカードの下へ詰めたかの真偽 1 つ）",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め、2026-12-13 夜。ヘルツの r1 の P1-1 と r2 の P1、親の読み）",
-        "ruling": "A",
-        "reason": "無いと、R3 で移したカードと、右の列が取消のカードだけの時に新しく出たカードが同じ slot（右・段 1）になり、画面は D12 の置き場を当てるカードを見分けられない（display-wire.ts の rebalance と showEew はどちらも右の列の配列に足すだけ）。r2 の moved（移ったか）を詰める材料にすると、移した後に上のカードが取消になった時、取消の瞬間は動かさない決まり（DS-EEWS-16、作者 2026-12-04 19:33 の問い 2 の ★）と詰めが別の座標を出した（ヘルツの r2 の P1）。packed は移した時の出来事の事実なので、後から上のカードが取消になっても変わらず、画面は packed といまの配信の値だけで場所を 1 つに決める（表 §5.1 の S9・S9b・S16・S17・S18）。2 つの決まりは別の出来事への答え: D12 は移す時にそこに取消のカードが既にある場面、DS-EEWS-16 は取消の瞬間（親の読み・統合担当の読み）"
+        "status": "起草案（統合担当の確定待ち。r4 の値の形。上端を出来事の時に配信の側が決めて持つ形は統合担当の決め 2026-12-14 夜）",
+        "ruling": "起草案 A",
+        "reason": "無いと何が壊れるか: r3 の packed は、移した後に上の段へ別のカードが入って取消になると、上端が 718px（動かさない）か 655.5px（詰める）かが計算から一意に出なかった（ヘルツの r3 の P1）。作者 2026-12-14 19:26「案ア D は動かさない」で、置いた上端は後の並びから計算し直せない値になった。px で持てない理由: projector（src/view-projector）に px と LAYOUT の読みは 0 件（起草の grep）、px は tokens.ts だけに書く（P4-DS-AC04）、取消のカードの高さは画面が字から組む中身の高さ（DS-EEWS-19: 259.5px・297px）、表示スケールで値が変わる（DS-LAYOUT-34 の 248.5px は 80% で 306.8px）。この形で決まった 3 つが表せる: DS-LAYOUT-33（D は under null で 718px のまま、G の高さに依らない）、DS-EEWS-16（取消の A・D 316.5・E 655.5 の後に D が取消になっても、E は under A・nth 1 で D の高さに依らず 655.5px）、DS-LAYOUT-38（A の文が伸びると、under A・nth 0 の D が下端＋17px に付いて下がる）。moved は 20:51 の「案甲 取消の下へ詰める」が移したカードだけに当たるので要る。値の居場所: projector の状態（display-wire.ts の EewProjection）を composition-root.ts の wireProjection が持ち、保存しない。再接続は最後の snapshot をそのまま受ける（http-sse.ts の openWire）ので同じ値。owner の再起動では startRuntime の中で streamId を作り直し（composition-root.ts）、projectDisplayWire は streamId の違う前の状態を使わない（display-wire.ts）ので、全部のカードが新着になり under は null・moved は偽（P4-EEW-D-CARD-STATE と同じ、表 §3.1 の 12 行目。利用者に出る差: 移したカードが決まった位置へ動く）"
       },
       {
         "id": "P4-EEW2-D-BASE-IN-SHELL",
@@ -47,7 +47,7 @@
         "provisional": "A",
         "status": "確定（作者の裁定 2026-12-13 19:31）",
         "ruling": "A（作者の答えの字「下げた時の報と比べる」）",
-        "reason": "P4-EEW-D-FIGURE-D17 の D17a を閉じる。001 の recommended「同じ地震の前の報と比べ」は答えと違う側。設定した地域は R0 まで wire に来ない（P4-EEW-D-AREA-HALF）ので、地域の値の比べは R0 が受ける（P4-EEW2-D-REGION-R0）。予報→警報の比べの相手は作者の字の外（Q-EEW2-WARN-BASE）"
+        "reason": "P4-EEW-D-FIGURE-D17 の D17a を閉じる。001 の recommended「同じ地震の前の報と比べ」は答えと違う側。設定した地域は R0 まで wire に来ない（P4-EEW-D-AREA-HALF）ので、地域の値の比べは R0 が受ける（P4-EEW2-D-REGION-R0）。予報→警報の比べの相手は作者 2026-12-14 20:19「戻さない」（下げた時の報と比べる、DS-LAYER-55）"
       },
       {
         "id": "P4-EEW2-D-D17B",
@@ -133,9 +133,31 @@
         "B": "緊急地震速報のカードの数が 6 の間（配送済みの S0 のまま）",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め、2026-12-13 夜。ヘルツの r1 の P1-4）",
-        "ruling": "A（仮の形。作者の答えは Q-EEW2-CLOCK-PLACE）",
+        "status": "確定（統合担当の決め、2026-12-13 夜。ヘルツの r1 の P1-4。2026-12-14 の判断のページに書いて作者に見せた、spec の DS-CLOCK-12）",
+        "ruling": "A（統合担当の決め。作者の答えではない。Q-EEW2-CLOCK-PLACE を閉じた）",
         "reason": "配送済みの P4-DISPLAY-SHELL-004 は P4-DS4-D-SIX-CONDITION で「今の S0 で左の列が 3 枚になるのは 6 件のときだけ」を前提に件数で書き、「列の置き方を改める契約で時計の条件も改める」と outOfScope に書いた。本契約は場所を slot で決めるので、5 件以下でも左の列が 3 枚になる（右 B・C、左 D・E・F）。B のままだと時計が左下に戻り、100% で F の下 80px を覆う"
+      },
+      {
+        "id": "P4-EEW2-D-CANCEL-TO-SMALL",
+        "kind": "作者",
+        "A": "1 件のときの大きい形の取消のカードが出ている間に、出ているカードが 3 枚以上になったら、その公開の末尾で小さい形に組み直す（wire の cancel.form を one から small へ）",
+        "B": "大きい形のまま重ねる／重なるときだけ小さい形にする",
+        "recommended": "A（統合担当も同じ側）",
+        "provisional": "A",
+        "status": "確定（作者の裁定 2026-12-14 21:07）",
+        "ruling": "A（作者の答えの字「案ウ 3 件目が届いたら小さい形へ」。札 A が付くことは選択肢の字で統合担当の字、spec の DS-EEWS-22）",
+        "reason": "配送済みの P4-EEW-DISPLAY-001 の AC03 (1) の「form は初めて取消になった時の形で、解くまで変えない」（spec の DS-EEWS-17）の例外。2 件の間の札 A、3 件から 2 件に減った後、1 件から一度に 4 件以上になったときは Q-EEW2-CANCEL-FORM-OPEN"
+      },
+      {
+        "id": "P4-EEW2-D-CANCEL-ONE-HEIGHT",
+        "kind": "統合担当",
+        "A": "1 件のときの取消のカード（大きい形）の高さは中身の高さ（図は 310px）",
+        "B": "1000px（大カードの高さ）まで伸ばす",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（統合担当の確定待ち）",
+        "ruling": "起草案 A",
+        "reason": "spec の DS-EEWS-23 は「大きい取消のカードの高さを中身に合わせるか 1000px まで伸ばすかは決まりに無く、図は中身の高さ（E0 1b の起草で決める）」。B だと、作者 2026-12-14 19:26「案ア 決まった位置に置く」の G（548〜1040px）を覆う。小さい形も高さは中身（DS-EEWS-16）"
       },
       {
         "id": "P4-EEW2-D-CANCEL-LOWER",
@@ -162,7 +184,7 @@
       {
         "id": "P4-EEW2-D-WIRE-IN-1B",
         "kind": "統合担当",
-        "A": "K2・2 件のカードの行（ヘルツの指摘 01）・packed は本契約の条文で受け、配送済みの P4-DISPLAY-WIRE-001 の file には改めた印だけを足す。版は p4-display-wire-v3 のまま",
+        "A": "K2・2 件のカードの行（ヘルツの指摘 01）・置き場（slot の moved・under）は本契約の条文で受け、配送済みの P4-DISPLAY-WIRE-001 の file には改めた印だけを足す。版は p4-display-wire-v3 のまま",
         "B": "別の契約（P4-DISPLAY-WIRE-002）にする",
         "recommended": "A",
         "provisional": "A",
@@ -221,7 +243,13 @@
         "id": "Q-EEW2-DRAFT",
         "status": "closed",
         "source": "統合担当の起草（2026-12-13 夜、worktree ~/dev/fleq-e0-1b の f6f1a5b5 の上。r1 は a10e052f の上の 84ff4f72、r2 は f8f2c3e2、r3 はその上）。材料は作業の記録〔repo 外〕の 2026-12-13-E0-1b-起草の下調べ・2026-12-13-E0-1b-発注前点検",
-        "closed": "r1 のレビュー（ヘルツ thread NO-GO・P1 4・P2 9・作者に聞く物 3 組、Opus の子の契約適合 条件付き GO・P2 3・P3 10）を r2 で当てた（表 §0 の r2 の行）。r2 のヘルツの確かめ（NO-GO、前の 13 件のうち 11 件を閉じ、新しい P1 1・P2 2）を r3 で当てた: packed への定義し直し、基準は新しく下がるカードだけ、SHELL-002 の側の改訂の記録。親の決め: 契約は 1 本で別の file、S0 の file の改めのうち作者の答えから一意に出る物は本契約で受ける、K2 は cd を電文の字だけにする、測っていない値は仮の値で型の最大を不変条件に、作者に聞く物は owner user の未決の問いに仮の形か決まりを足さない側を書いて残す、取消のカードを下ろす条文は外す、時計は仮の形で受ける（r2 で改めた）"
+        "closed": "r1 のレビュー（ヘルツ thread NO-GO・P1 4・P2 9・作者に聞く物 3 組、Opus の子の契約適合 条件付き GO・P2 3・P3 10）を r2 で当てた（表 §0 の r2 の行）。r2 のヘルツの確かめ（NO-GO、前の 13 件のうち 11 件を閉じ、新しい P1 1・P2 2）を r3 で当てた: packed への定義し直し、基準は新しく下がるカードだけ、SHELL-002 の側の改訂の記録。親の決め: 契約は 1 本で別の file、S0 の file の改めのうち作者の答えから一意に出る物は本契約で受ける、K2 は cd を電文の字だけにする、測っていない値は仮の値で型の最大を不変条件に、作者に聞く物は owner user の未決の問いに仮の形か決まりを足さない側を書いて残す、取消のカードを下ろす条文は外す、時計は仮の形で受ける（r2 で改めた）。r3 のヘルツの確かめ（NO-GO、残りの P1 1・P2 1）を r4（2026-12-14 夜、写しの branch の a04c07b8 の上）で当てた: 作者の答え 2026-12-14 で、置き場を出来事の時に配信の側が持つ形（moved・under、P4-EEW2-D-PLACE-FIELD）と閉じた表（表 §3.1）に替え、P4-DISPLAY-SHELL-002 の I2 の印から開くときの解除を外した（AC06 (1) は左の列だけ）"
+      },
+      {
+        "id": "Q-EEW2-RULINGS-1214",
+        "status": "closed",
+        "source": "作者の裁定 2026-12-14 19:26・19:59・20:19・20:51・21:07（緊急地震速報のカードの置き場の判断のページ https://claude.ai/artifact/AWy5shSNa8iZm34rWbZhn6 、取消のカードが消えた後の置き直し https://claude.ai/artifact/BGspUZoKRvrqF5g8eVtmNu ほか。答えの字は渡しのハンドオフ 2026-12-14-fleq-visual-evening-handoff〔repo 外〕の 22〜51 行の「」の字のまま）と、同じページに書いて見せた統合担当の決め 5 件。spec §21 に写してある",
+        "closed": "作者の答え: 19:26「案ア D は動かさない」（DS-LAYOUT-33）・「案ア 決まった位置に置く」（DS-LAYOUT-34、Q-EEW2-D12-WIDEN の届いたカードの分）・「案イ D の下へ詰める」（DS-LAYOUT-35、Q-EEW2-R3-SECOND）・「案ア 閉じて D を上へ戻す」（DS-LAYER-54、Q-EEW2-RETURN-WHILE-OPEN）、19:59「案ア 小さい取消と同じ並び」（DS-EEWS-23、Q-EEW2-CANCEL-ONE-LAYOUT）・「案ア 空けたまま」（DS-EEW-23、Q-EEW2-NO-AREA-CARD）・「案ア 破線の枠の「不明」」（DS-EEW-24、Q-EEW2-NO-INTENSITY-LABEL）、20:19「戻さない」2 件（DS-LAYER-55、Q-EEW2-WARN-BASE。DS-LAYER-56、Q-EEW2-WARN-THEN-CANCEL）、20:51「案甲 取消の下へ詰める」（DS-LAYOUT-36）・「案甲 上端はそのまま下へ伸ばす」（DS-LAYOUT-37）、21:07「案ウ 3 件目が届いたら小さい形へ」（DS-EEWS-22、P4-EEW2-D-CANCEL-TO-SMALL）・「案ア D を下げる」（DS-LAYOUT-38。決まったのは伸びた取消のカードのすぐ下に詰めて置いたカードだけ）。統合担当の決め（作者の答えではない）: DS-CLOCK-12（Q-EEW2-CLOCK-PLACE）・DS-LAYER-57（Q-EEW2-RAISED-THEN-OPEN）・DS-EEW-25（Q-EEW2-PLUM-ZERO-PRIORITY）・DS-EEW-26（Q-EEW2-COND-WRAP の折る分）・DS-LAYOUT-39（3 件目の新着で G を 379px）。作者に見せていない読み（DS-OPEN-142）は決まりにせず Q-EEW2-PLACE-OPEN・Q-EEW2-CANCEL-FORM-OPEN に置いた。採らない物: ヘルツの置き場の案の 4（移した時の詰め方は引き継がない）と、その案での成立①② の 548px。作者の 20:51 の答えは 316.5px"
       }
     ],
     "operationContract": {
@@ -268,9 +296,9 @@
       "DS 版 51 の EewCard・EewCardSmall の README と tokens（repo 外。統合担当が委譲の環境に写して渡す）"
     ],
     "allowedPaths": [
-      "reconstruction/src/view-projector/display-wire.ts（区域の行の cd、2 件のカードの top の行の数、slot の packed、NEW_PATH_FIXED_BOUND。行の数は変えてよい。他の契約が引く行のずれは表 §6 で統合担当が付け直す）",
+      "reconstruction/src/view-projector/display-wire.ts（区域の行の cd、2 件のカードの top の行の数、slot の moved・under、取消のカードの形の組み直し、NEW_PATH_FIXED_BOUND。行の数は変えてよい。他の契約が引く行のずれは表 §6 で統合担当が付け直す）",
       "reconstruction/src/view-projector/display-vocab.ts（WIRE_LIMITS に condition を足す。:22・:29・:109・:114 は他の契約が引くので行を動かさない）",
-      "reconstruction/contracts/p4-display-wire.types.ts（EewAreaRow の cd の型、EewCardHeader の slot の packed、:46〜:49 のコメントの行の中だけ。:77・:78・:81・:100・:181・:248 は他の契約が引くので行を動かさない）",
+      "reconstruction/contracts/p4-display-wire.types.ts（EewAreaRow の cd の型、EewCardHeader の slot の moved・under、:46〜:49 のコメントの行の中だけ。:77・:78・:81・:100・:181・:248 は他の契約が引くので行を動かさない）",
       "reconstruction/contracts/p4-display-wire-max.mjs（LIMIT・CONDITION・eewHeader の slot・eewRow・2 件の top の行の中だけ。:38 は他の契約が引くので行を動かさない）",
       "reconstruction/contracts/p4-display-shell.types.ts（ShellState・ShellEvent の sync・ShellCard に AC04・AC07 の欄を足す。行の数は変えてよい。ずれは表 §6）",
       "reconstruction/src/display/screen/layout.ts（eewSlots・clockRect・placeLayers・reduceShell。行の数は変えてよい。ずれは表 §6）",
@@ -323,7 +351,7 @@
       "reconstruction/contracts/p4-display-shell.types.ts#ShellCard"
     ],
     "publicFunctions": [
-      "変える口: EewAreaRow.cd の型（電文の字の DisplayCutText か null）、EewCardHeader.slot の packed。ShellState と ShellEvent の sync に AC07 の報の区分と基準を足し、ShellCard に AC04 の場所を決める物を渡す（形は Q-EEW2-PRECHECK）。projectDisplayWire・screenFrame・shellSync・placeLayers・reduceShell・eewSlots・clockRect・paginateColumn の名前と export の一覧は変えない。CARD_SOURCES に緊急地震速報の entry を 1 本足す"
+      "変える口: EewAreaRow.cd の型（電文の字の DisplayCutText か null）、EewCardHeader.slot の moved・under。ShellState と ShellEvent の sync に AC07 の報の区分と基準を足し、ShellCard に AC04 の場所を決める物を渡す（形は Q-EEW2-PRECHECK）。projectDisplayWire・screenFrame・shellSync・placeLayers・reduceShell・eewSlots・clockRect・paginateColumn の名前と export の一覧は変えない。CARD_SOURCES に緊急地震速報の entry を 1 本足す"
     ],
     "allowedDependencies": [
       "既存の依存だけ"
@@ -350,7 +378,7 @@
         "target": "新しい経路の snapshot の保護 3 分野",
         "limit": 262144,
         "unit": "UTF-8 JSON bytes",
-        "scope": "型の最大値（P4-DW-RES-01 のまま）。cd の字・2 件の top の行の数（どちらも仮の値、表 §7）・slot の packed を入れた後の数を script で出す",
+        "scope": "型の最大値（P4-DW-RES-01 のまま）。cd の字・2 件の top の行の数（どちらも仮の値、表 §7）・slot の moved・under を入れた後の数を script で出す",
         "source": "AC03"
       },
       {
@@ -367,7 +395,7 @@
     "persistedFields": [],
     "nonPersistedFields": [
       "ShellState に足す報の区分と下げた時の基準（画面の状態。保存しない。再読み込みで空、再接続では残る）",
-      "EewAreaRow.cd の字・EewCardHeader.slot の packed（wire。保存しない。packed は owner の再起動で偽）"
+      "EewAreaRow.cd の字・EewCardHeader.slot の moved・under（wire。projector の状態で保存しない。再接続では同じ値、owner の再起動で偽・null。表 §3.1 の 11・12 行目）"
     ],
     "outOfScope": [
       "地図の塗り・× 印・名札・camera（予想震度 0 の区域の灰の面〔DS-MAP-78〕、区域の無い報の地図〔DS-MAP-75〕を含む）: 発注 2（P4-MAP-001）",
@@ -378,7 +406,7 @@
       "時間で戻すかと下げたカードの寿命（ページ L の案ウ）: 答えの外。spec の DS-LAYER-50 の残り",
       "値が無くなる続報のときに下げたカードを戻すか（spec の DS-OPEN-134 の (5)）、ずれた D と設定した地域の名前の箱の重なり、開いたカードに一部覆われた緊急地震速報のカードに名前の箱を出すか（DS-OPEN-134 の (6) の残り）: 決めない",
       "ページを送る動き（時間・押下）: S1。本契約はページの割りと表示だけ",
-      "U-E（eew.ts・eew-unit.ts）と wire の 7 件目・段・寿命の規則（P4-EEW-DISPLAY-001 のまま。packed を決めるほかは変えない）",
+      "U-E（eew.ts・eew-unit.ts）と wire の 7 件目・段・寿命の規則（P4-EEW-DISPLAY-001 のまま。置き場〔moved・under〕を決めることと、取消のカードの形を 3 枚目で組み直すこと〔P4-EEW2-D-CANCEL-TO-SMALL〕のほかは変えない）",
       "spec・DS・計画の字の改訂（表 §8）: 統合担当が配送で当てる"
     ],
     "acceptanceChecks": [
@@ -408,7 +436,7 @@
       },
       {
         "id": "P4-EEW2-AC03",
-        "requirement": "wire の大きさと版（表 §2.3）。不変条件: 型の最大の試験（display-wire.test.ts の P4-DW-T01）が 262,144 byte 以下で通る。数える形は、区域の行の cd が上限いっぱいの字、2 件のカードの top が TOP_ROWS 行、各カードの slot に packed を足した形（数え直しの手順は artifactRequirements）。起草の試算（表 §2.3、仮の値。cd 96 byte・top 16 行・packed）: eew の最大は 27,987 → 48,682、組 A短 の余り 58,334 → 37,639、newPath.sum 400,418 → 421,113。版は p4-display-wire-v3 のまま。新しい読み手（screen/client.ts）は版の字だけで見分けるので、wire の型を変える実装と画面の読み手は同じ配送で main に入れる",
+        "requirement": "wire の大きさと版（表 §2.3）。不変条件: 型の最大の試験（display-wire.test.ts の P4-DW-T01）が 262,144 byte 以下で通る。数える形は、区域の行の cd が上限いっぱいの字、2 件のカードの top が TOP_ROWS 行、各カードの slot に moved と under（{letter, nth} か null の長い方）を足した形（数え直しの手順は artifactRequirements）。起草の試算（表 §2.3、仮の値。cd 96 byte・top 16 行・moved・under）: eew の最大は 27,987 → 48,712、組 A短 の余り 58,334 → 37,609、newPath.sum 400,418 → 421,143。版は p4-display-wire-v3 のまま。新しい読み手（screen/client.ts）は版の字だけで見分けるので、wire の型を変える実装と画面の読み手は同じ配送で main に入れる",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-wire-max.mjs:26 «618975bd313285b9»",
           "reconstruction/contracts/p4-display-wire-max.mjs:54 «56c4f590a596d4a8»",
@@ -420,26 +448,41 @@
       },
       {
         "id": "P4-EEW2-AC04",
-        "requirement": "緊急地震速報のカードの場所と時計（S0 の eewSlots・clockRect と screenFrame、P4-EEW2-D-D12・PACKED-FIELD・CLOCK-PROVISIONAL、表 §3.1）。(1) 場所は wire の slot（列・段）と形（P4-EEW-DISPLAY-001 の R4: 出ているカードの数で 1 件・2 件・3 件以上）で決まり、カードの数の順では決めない。例（100%）: 右の列 A（段 0）と左の列 D（段 0）の 2 件は A が (1340, 40, 540, 492)、D が (40, 40, 540, 492)（分かれた 2 件は 492px、spec の DS-OPEN-84） (2) wire の slot に packed を足す。packed は、R3 で左の列から右の列へ移した時に、移した先のすぐ上の段が取消のカードなら真、ほかは偽で、projector が移した時に 1 回だけ決める。そのカードが画面から外れるまで変えない（後から上のカードが取消になっても、上のカードが消えて段が詰まっても）。新しく出たカード・待ちから出たカード・左の列のカードは偽。projector の状態で、再接続で全体を受けても同じ値。保存しないので owner の再起動の後は偽（P4-EEW-D-CARD-STATE と同じ） (3) 取消のカードの場所の上端は取消になる前の段のまま、高さは中身の行の高さの和（DS-EEWS-16・19: 短い字の組で 259.5px、長い字の組で 297px）。取消になった瞬間にほかのカードは動かない（DS-EEWS-16）。packed が真で、同じ列のすぐ上の段がいま取消のカードなら、上端はそのいちばん下の取消のカードの下端＋17px（作者の裁定 2026-12-13 19:31「案 2 取消のカードの下へ詰める」）。例（100%）: 取消の A が 40〜299.5 なら、移した D は 316.5〜808.5（2 件の形 492px）。長い字の組なら D は 354〜846。場所はこの欄といまの配信の値（slot・形・取消か）だけで決まり、出来事の順や再接続で変わらない (4) packed が偽のカードは、すぐ上が取消のカードでも今の段の位置（DS-EEWS-16、Q-EEW2-D12-WIDEN の仮の形）。packed が真でも、すぐ上の段が取消のカードでなくなったら今の段の位置 (5) 時計を下の中央の時刻だけの形にするのは、左の列の緊急地震速報のカードが 3 枚で表示スケール 100% の間（仮の形、P4-EEW2-D-CLOCK-PROVISIONAL・Q-EEW2-CLOCK-PLACE）。例（100%）: 右 B・C、左 D・E・F の 5 件で下の中央、右 A・B・C、左 D・E の 5 件で左下の年月日つき。P4-DISPLAY-SHELL-004 の時計の形（矩形・字）は変えない",
+        "requirement": "緊急地震速報のカードの場所と時計（S0 の eewSlots・clockRect と screenFrame、wire の slot と cancel.form。P4-EEW2-D-D12・PLACE-FIELD・CANCEL-TO-SMALL・CANCEL-ONE-HEIGHT・CLOCK-PROVISIONAL、表 §3.1）。(1) 上端と高さ: 列と段は wire の slot、形は出ているカードの数（P4-EEW-DISPLAY-001 の R4: 1 件・2 件・3 件以上）。上端は、slot の under が null なら LAYOUT の決まった位置（形と段）、null でなければその札の字の取消のカードの下端＋17px＋nth×（322＋17）px。高さは、取消でないカードは形の高さ（1000・492・322px）、取消のカードは中身の高さ（DS-EEWS-16・19、大きい形も中身の高さ、P4-EEW2-D-CANCEL-ONE-HEIGHT）。画面はいまの並びから置き場を推さない。例（100%）: 分かれた 2 件（右 A・左 D、どちらも段 0・under null）は A が (1340, 40, 540, 492)、D が (40, 40, 540, 492)（DS-OPEN-84） (2) 出来事と置き場: projector が slot の moved と under を書き換えるのは表 §3.1 の出来事の行だけで、升の値は表のとおり（升の出どころは [作]・[決]・[001] と、未決の [未]。[未] の升は Q-EEW2-PLACE-OPEN の仮の形）。不変条件: 表に無い出来事（取消になる・続報・押下・開く・ページ・再接続）では moved と under を変えない。under の札の字は、いつも同じ列に出ている取消のカードの字（指したカードが外れるか取消でなくなる出来事の行で必ず書き換える。札の字は使い回されるので）。左の列のカードは under null・moved 偽。値は projector の状態で保存しない。再接続で全体を受けても同じ値、owner の再起動の後は全部 null・偽（表 §3.1 の 11・12 行目） (3) 取消のカードの形: 大きい形（one）の取消のカードは、出ているカードが 3 枚以上になった公開の末尾で小さい形（small）にする（作者の裁定 2026-12-14 21:07「案ウ 3 件目が届いたら小さい形へ」、DS-EEWS-22。001 の AC03 (1) の「解くまで変えない」の例外）。2 件の間の札 A・3 件から 2 件に減った後・一度に 4 件以上は Q-EEW2-CANCEL-FORM-OPEN の仮の形 (4) 決まった升の入力と出力（100%。取消のカードの短い字の組 259.5px、表 §5.1 の行）: 取消の A（40〜299.5）の下へ R3 で移した D は under A・nth 0 で 316.5〜808.5（作者 2026-12-13 19:31「案 2 取消のカードの下へ詰める」。長い字の組なら 354〜846）。取消の A だけの右の列へ D・E を移すと D 316.5、E は under A・nth 1 で 655.5（2026-12-14 19:26「案イ D の下へ詰める」）。その後に D が取消になっても E は 655.5 のまま（DS-EEWS-16）。取消の A だけの右の列に届いた G は under null で 548〜1040（「案ア 決まった位置に置く」）。その後に 3 件目の H が届くと G は 379、H は 718（統合担当の決め、DS-LAYOUT-39）。A の取消・移した D（316.5）の右の列で、通常の G が訓練の D の前に入ると G 379・D 718（D は under null）、G が取消で短くなっても D は 718 のまま（「案ア D は動かさない」）。その後に上の A の取消が期限で外れると、D は残った G の取消の下へ（under G・nth 0、316.5。G の取消が先に外れても A の取消の下で 316.5、「案甲 取消の下へ詰める」）。A の取消・D（316.5）・E の取消で E の取消が外れると、D の上端は 316.5 のまま高さが 492 になる（「案甲 上端はそのまま下へ伸ばす」）。A の取消の文が 1 行（37.5px）伸びると、under A・nth 0 の D は 354 へ下がる（「案ア D を下げる」） (5) 時計を下の中央の時刻だけの形にするのは、左の列の緊急地震速報のカードが 3 枚で表示スケール 100% の間（統合担当の決め、DS-CLOCK-12）。例（100%）: 右 B・C、左 D・E・F の 5 件で下の中央、右 A・B・C、左 D・E の 5 件で左下の年月日つき。P4-DISPLAY-SHELL-004 の時計の形（矩形・字）は変えない",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:1055 «848c5731712790a5»",
-          "docs/specs/reconstruction-display-design.md:942 «bd85dfdf95208ef1»",
+          "docs/specs/reconstruction-display-design.md:1135 «90dd301e96b636d3»",
+          "docs/specs/reconstruction-display-design.md:1136 «dba84f70d86946a3»",
+          "docs/specs/reconstruction-display-design.md:1137 «7f8c75360a0cc6c8»",
+          "docs/specs/reconstruction-display-design.md:1138 «c005e718a2951f71»",
+          "docs/specs/reconstruction-display-design.md:1139 «8889290677fe82f3»",
+          "docs/specs/reconstruction-display-design.md:1140 «45c2f449c0344bea»",
+          "docs/specs/reconstruction-display-design.md:1141 «ee76be084b8f0df1»",
+          "docs/specs/reconstruction-display-design.md:1142 «6ee1c0a2cc0f547c»",
+          "docs/specs/reconstruction-display-design.md:1147 «c132670a9708ba8a»",
           "docs/specs/reconstruction-display-design.md:902 «30068eafed8f3511»",
           "docs/specs/reconstruction-display-design.md:905 «912ba6112316c6b0»",
-          "docs/specs/reconstruction-display-design.md:890 «ec7987621f21ab72»",
           "reconstruction/src/display/screen/layout.ts:26 «48f9de734b4bd083»",
           "reconstruction/src/display/screen/frame.ts:74 «2d5b7ccfc214b9f7»",
           "reconstruction/src/display/screen/frame.ts:126 «70548e7b74415fc8»",
-          "reconstruction/src/view-projector/display-wire.ts:413 «2cba055cfff77629»",
+          "reconstruction/src/view-projector/display-wire.ts:396 «1a1b027ff3a90053»",
+          "reconstruction/src/view-projector/display-wire.ts:414 «acff2284536b3c4d»",
+          "reconstruction/src/view-projector/display-wire.ts:377 «0dffba90880041d1»",
+          "reconstruction/src/view-projector/display-wire.ts:475 «e78f2a9c6217054f»",
+          "reconstruction/src/runtime/composition-root.ts:437 «73a0a58644b141b9»",
+          "reconstruction/src/runtime/composition-root.ts:587 «445a2eeb56638c45»",
+          "reconstruction/src/view-projector/display-wire.ts:1008 «d9a9a94416160ee6»",
+          "reconstruction/src/http-sse/http-sse.ts:209 «4262a13fd737862f»",
           "reconstruction/contracts/p4-display-shell-004.json:380 «04bc85d8f5c25b29»"
         ]
       },
       {
         "id": "P4-EEW2-AC06",
-        "requirement": "暗い今日の地震を押して開く（P4-EEW2-D-OPEN-DARK-QUAKE・D18A、表 §3.3）。入力と出力: (1) 左の列に緊急地震速報のカードがある間に、緊急地震速報のカードに覆われて暗い今日の地震のカードを押すと、開く（開いたカードは左の列の上端から 6 行、DS-LAYER-24）。左の列の上げた状態は空になる（仮の形、Q-EEW2-RAISED-THEN-OPEN） (2) 開いたカードに覆われた緊急地震速報のカードは、全体でも一部でも、中間の層へ下がって暗くなり（0.45）、中央寄りへ 96px ずれる。例（100%）: 4 件で D（40〜362）は x 136 へ。6 件で開いたカード 40〜857 のとき D・E は全体が、F（718〜1040）は上の 139px が覆われ、3 枚とも x 136〜676 に出る（作者の裁定 2026-12-13 19:31「案イ 96px ずらす」） (3) 左の列に緊急地震速報のカードがある間は、カードの数によらず（分かれた 2 件の右 A・左 D でも）、暗くない今日の地震を押しても何も変えない（DS-LAYER-23 のまま）。左の列に緊急地震速報のカードが無い間は、今のまま押すと開く (4) 開いている間に緊急地震速報のカードの組が変われば閉じ、上げた状態も空になる（DS-LAYER-21 のまま、ページ L の問い 2） (5) 下がってずれた緊急地震速報のカードの見えている所を押すと、開いたカードが閉じる（DS-LAYER-09: カードの外を押すと閉じ、暗いカードの上でも閉じる） (6) 押して上げたカードが緊急地震速報のカードを覆うときは今のまま（全体が覆われたときだけずらす、DS-LAYER-19・22）。不変条件: 開いたカードと最上層の緊急地震速報のカードは面で重ならない",
+        "requirement": "暗い今日の地震を押して開く（P4-EEW2-D-OPEN-DARK-QUAKE・D18A、表 §3.3）。入力と出力: (1) 左の列に緊急地震速報のカードがある間に、緊急地震速報のカードに覆われて暗い今日の地震のカードを押すと、開く（開いたカードは左の列の上端から 6 行、DS-LAYER-24）。左の列の上げた状態は空になる（統合担当の決め 2026-12-14、DS-LAYER-57）。右の列の上げた状態は変えない（統合担当の読み。DS-LAYER-57 の字は列を限っていない） (2) 開いたカードに覆われた緊急地震速報のカードは、全体でも一部でも、中間の層へ下がって暗くなり（0.45）、中央寄りへ 96px ずれる。例（100%）: 4 件で D（40〜362）は x 136 へ。6 件で開いたカード 40〜857 のとき D・E は全体が、F（718〜1040）は上の 139px が覆われ、3 枚とも x 136〜676 に出る（作者の裁定 2026-12-13 19:31「案イ 96px ずらす」） (3) 左の列に緊急地震速報のカードがある間は、カードの数によらず（分かれた 2 件の右 A・左 D でも）、暗くない今日の地震を押しても何も変えない（DS-LAYER-23 のまま）。左の列に緊急地震速報のカードが無い間は、今のまま押すと開く (4) 開いている間に緊急地震速報のカードの組が変われば閉じ、上げた状態も空になる（DS-LAYER-21 のまま、ページ L の問い 2） (5) 下がってずれた緊急地震速報のカードの見えている所を押すと、開いたカードが閉じる（DS-LAYER-09: カードの外を押すと閉じ、暗いカードの上でも閉じる） (6) 押して上げたカードが緊急地震速報のカードを覆うときは今のまま（全体が覆われたときだけずらす、DS-LAYER-19・22）。不変条件: 開いたカードと最上層の緊急地震速報のカードは面で重ならない",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:1124 «afe0043a72af32ef»",
           "docs/specs/reconstruction-display-design.md:1057 «d1f9cd5436513f4c»",
+          "docs/specs/reconstruction-display-design.md:1146 «430e236735ddfe82»",
           "docs/specs/reconstruction-display-design.md:709 «796275746b12c3d5»",
           "docs/specs/reconstruction-display-design.md:705 «a21dc29b44431b28»",
           "docs/specs/reconstruction-display-design.md:707 «686a483e3374a127»",
@@ -452,9 +495,12 @@
       },
       {
         "id": "P4-EEW2-AC07",
-        "requirement": "下げたカードを続報で戻す（P4-EEW2-D-RETURN-RULE・D17A・D17B・BASE-IN-SHELL・REGION-R0、表 §3.4）。状態を持つのは ShellState だけ。(1) sync は、緊急地震速報のカードごとに報の区分（予報・警報・取消）を運ぶ。ShellState は、緊急地震速報のカードの id の組か、どれかのカードの報の区分が変わった sync で新しい object になり、値の同じ sync（同じ公開をもう 1 回受けた、再接続で全体を受けた）では同じ object のまま。これで、描き直す前の古い画面への押下は効かない（DS-LAYER-23 の R2） (2) 基準: 暗いカードを押して上げた press で新しく下がる緊急地震速報のカードだけ、その時の報の区分を基準として持つ（統合担当の読み「下げた時の報」、DS-LAYER-50）。不変条件: 下がり続けているカードの基準は、ほかの列の押下や同じ列の別の押下で替えない（ヘルツの r2 の P2。例は表 §5.1 の S16） (3) 戻す: 上げたカードに覆われて下がっているカードのどれかが、基準で予報・今の報で警報になったら、右の列はそのページのカードが全部下りて A〜C が全部最上層へ戻る。左の列は、そのカードを覆っている上げたカードが下り、その上げたカードが覆っていたカードは全部戻る（例: 津波のカード 1 枚が D・E を下げているとき、D が警報になると津波のカードが下り、D と E が戻る。layers.test.ts の L12 の組）（作者の裁定 2026-12-13 19:31「左の列も戻す」）。今の報の区分が取消のときは戻さない（仮の形、Q-EEW2-WARN-THEN-CANCEL） (4) 基準が警報のカードは、予報 → 警報と続いても戻さない（仮の形、Q-EEW2-WARN-BASE） (5) 設定した地域の予測震度の比べ（作者の裁定 2026-12-13 19:31「下げた時の報と比べる」: 4 → 3 → 4 では戻らず、4 → 3 → 5弱 で戻る）は、地域が画面に来る R0 が受ける。本契約の試験の入力に地域は無い (6) 開いたカードの下に下がったカードが警報になったら、開いたカードが閉じ、そのカードは戻る（仮の形、統合担当の決め、Q-EEW2-RETURN-WHILE-OPEN） (7) カードの基準が空になるのは、そのカードが下がっていない状態に戻ったとき（戻す条件・押して下ろした・開いた・組の変わる sync）と、再読み込み（ShellState の初め）。再接続では残る。境: 画面が見るのは公開の末尾の snapshot なので、同じ公開の中で予報 → 警報 → 予報と変わった報は戻さない",
+        "requirement": "下げたカードを続報で戻す（P4-EEW2-D-RETURN-RULE・D17A・D17B・BASE-IN-SHELL・REGION-R0、表 §3.4）。状態を持つのは ShellState だけ。(1) sync は、緊急地震速報のカードごとに報の区分（予報・警報・取消）を運ぶ。ShellState は、緊急地震速報のカードの id の組か、どれかのカードの報の区分が変わった sync で新しい object になり、値の同じ sync（同じ公開をもう 1 回受けた、再接続で全体を受けた）では同じ object のまま。これで、描き直す前の古い画面への押下は効かない（DS-LAYER-23 の R2） (2) 基準: 暗いカードを押して上げた press で新しく下がる緊急地震速報のカードだけ、その時の報の区分を基準として持つ（統合担当の読み「下げた時の報」、DS-LAYER-50）。不変条件: 下がり続けているカードの基準は、ほかの列の押下や同じ列の別の押下で替えない（ヘルツの r2 の P2。例は表 §5.1 の S16） (3) 戻す: 上げたカードに覆われて下がっているカードのどれかが、基準で予報・今の報で警報になったら、右の列はそのページのカードが全部下りて A〜C が全部最上層へ戻る。左の列は、そのカードを覆っている上げたカードが下り、その上げたカードが覆っていたカードは全部戻る（例: 津波のカード 1 枚が D・E を下げているとき、D が警報になると津波のカードが下り、D と E が戻る。layers.test.ts の L12 の組）（作者の裁定 2026-12-13 19:31「左の列も戻す」）。今の報の区分が取消のときは戻さない（作者の裁定 2026-12-14 20:19「戻さない」、DS-LAYER-56） (4) 基準が警報のカードは、予報 → 警報と続いても戻さない（作者の裁定 2026-12-14 20:19「戻さない」、DS-LAYER-55） (5) 設定した地域の予測震度の比べ（作者の裁定 2026-12-13 19:31「下げた時の報と比べる」: 4 → 3 → 4 では戻らず、4 → 3 → 5弱 で戻る）は、地域が画面に来る R0 が受ける。本契約の試験の入力に地域は無い (6) 開いたカードの下に下がったカードが警報になったら、開いたカードが閉じ、そのカードは戻る（作者の裁定 2026-12-14 19:26「案ア 閉じて D を上へ戻す」、DS-LAYER-54） (7) カードの基準が空になるのは、そのカードが下がっていない状態に戻ったとき（戻す条件・押して下ろした・開いた・組の変わる sync）と、再読み込み（ShellState の初め）。再接続では残る。境: 画面が見るのは公開の末尾の snapshot なので、同じ公開の中で予報 → 警報 → 予報と変わった報は戻さない",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:1056 «d6f0d2c4baa5bbb0»",
+          "docs/specs/reconstruction-display-design.md:1143 «ed5728ce3c150419»",
+          "docs/specs/reconstruction-display-design.md:1144 «6112463ab5cefe3f»",
+          "docs/specs/reconstruction-display-design.md:1145 «0a3ddab8178ab6e9»",
           "docs/specs/reconstruction-display-design.md:707 «686a483e3374a127»",
           "docs/specs/reconstruction-display-design.md:673 «aa5ef1bc2ba201c5»",
           "reconstruction/src/display/screen/layout.ts:267 «e59402053dd44331»",
@@ -466,9 +512,10 @@
       },
       {
         "id": "P4-EEW2-AC08",
-        "requirement": "緊急地震速報のカードの source と描画（表 §4.1）。(1) screen/cards.ts の CARD_SOURCES に緊急地震速報の entry を 1 本足し（max 6）、snapshot の wire の cards から 1 枚ずつ場所つきの ShellCard を返す。カードの中の行と字と token と高さは、表 §4.1 の行ごとの入力例で「確かめる出力」の列のとおり。使う token の class と CSS は tokens.ts の TOKEN_CLASS と index.html の style に足す（各カードの契約が足す取り決め、tokens.ts の TOKEN_CLASS のコメント）。実際の描画は smoke.mjs の場面で確かめる（実 Chrome。親が開発機で回す） (2) 件数の箱（DS-LAYOUT-31）: 入力は wire の omitted（カードに出ていない EventID の数で、待ち・7 件目で外した報・通常の 7 件目のために外した訓練と試験の報を含む。P4-EEW-DISPLAY-001 の AC05 (7)）と出ているカードの数。出すのは、カードが 6 枚で omitted が 1 以上の間だけ（統合担当の読み、DS-LAYOUT-31）で、字は「緊急地震速報 ほか N 件」（N は omitted）。frame のどこで返すかは起草では読んでいない（Q-EEW2-PRECHECK）。最初の作業（Phase 0）: 表示設計 spec §8・§15〜§20 と DS 版 51 の EewCard・EewCardSmall の README・tokens を読み、使う token と倣う見本の行を成果物の最初に申告する",
+        "requirement": "緊急地震速報のカードの source と描画（表 §4.1）。(1) screen/cards.ts の CARD_SOURCES に緊急地震速報の entry を 1 本足し（max 6）、snapshot の wire の cards から 1 枚ずつ場所つきの ShellCard を返す。カードの中の行と字と token と高さは、表 §4.1 の行ごとの入力例で「確かめる出力」の列のとおり。1 件のときの取消のカード（大きい形）の中は小さい形と同じ並びを大カードの字の大きさで組み（作者の裁定 2026-12-14 19:59「案ア 小さい取消と同じ並び」、DS-EEWS-23）、高さは中身の高さ（P4-EEW2-D-CANCEL-ONE-HEIGHT）。使う token の class と CSS は tokens.ts の TOKEN_CLASS と index.html の style に足す（各カードの契約が足す取り決め、tokens.ts の TOKEN_CLASS のコメント）。実際の描画は smoke.mjs の場面で確かめる（実 Chrome。親が開発機で回す） (2) 件数の箱（DS-LAYOUT-31）: 入力は wire の omitted（カードに出ていない EventID の数で、待ち・7 件目で外した報・通常の 7 件目のために外した訓練と試験の報を含む。P4-EEW-DISPLAY-001 の AC05 (7)）と出ているカードの数。出すのは、カードが 6 枚で omitted が 1 以上の間だけ（統合担当の読み、DS-LAYOUT-31）で、字は「緊急地震速報 ほか N 件」（N は omitted）。frame のどこで返すかは起草では読んでいない（Q-EEW2-PRECHECK）。最初の作業（Phase 0）: 表示設計 spec §8・§15〜§20 と DS 版 51 の EewCard・EewCardSmall の README・tokens を読み、使う token と倣う見本の行を成果物の最初に申告する",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:331 «ebbd4fa1d756a28e»",
+          "docs/specs/reconstruction-display-design.md:1151 «384256fe5375bcf9»",
           "docs/specs/reconstruction-display-design.md:343 «0a9db43d4af7f827»",
           "docs/specs/reconstruction-display-design.md:355 «bfc52fa91f883525»",
           "docs/specs/reconstruction-display-design.md:893 «ef3d0e986d74c4d3»",
@@ -481,7 +528,7 @@
       },
       {
         "id": "P4-EEW2-AC09",
-        "requirement": "区域の行の札と字（表 §4.2）。(1) 仮定震源要素の報で、破線の札「−」は ks が 0 か 1 の区域だけ。ks が 9・null・−2 の区域は値の札（作者 2026-12-10 12:16 の推奨、2026-12-13 19:33「案 1 値を出す (Recommended)」） (2) 予想震度が 0 ちょうどの区域は、地なし・灰色の実線の枠に「0」（作者の裁定 2026-12-13 19:33「案ア 実線の枠の「0」」） (3) 震源のある報で ks が 9 の区域は、予想震度の値を出し、到達予想時刻の列を空ける（DS-EEW-07。空ける場所は P4-EEW2-D-PLUM-TIME-AT） (4) 仮定震源要素の報の一覧の見出しは「予測震度」で時刻の列を出さない（DS-EEW-08） (5) cd が null でない行は 2 行目に cd の字を出し、行は 75px（作者の裁定 2026-12-13 19:33「案 2 電文の字をそのまま出す」）。1 行に入らない字と切った字の形は Q-EEW2-COND-WRAP の仮の形 (6) 段が −1・−2 の行の札は Q-EEW2-UNKNOWN-LEVEL-LABEL の仮の形、(1) と (2)(6) が重なる行は Q-EEW2-PLUM-ZERO-PRIORITY の仮の形。入力例: 手製の 77_02_01 の写しに区分コードを足した合成（09・05・01）、77_02_01 そのまま（区分コードなし、Condition「ＰＬＵＭ法で推定」）、気象庁のサンプル 37_01_02（区分コード 19 の 3 区域）、予想震度 0 の区域を 1 つ持つ合成",
+        "requirement": "区域の行の札と字（表 §4.2）。(1) 仮定震源要素の報で、破線の札「−」は ks が 0 か 1 の区域だけ。ks が 9・null・−2 の区域は値の札（作者 2026-12-10 12:16 の推奨、2026-12-13 19:33「案 1 値を出す (Recommended)」） (2) 予想震度が 0 ちょうどの区域は、地なし・灰色の実線の枠に「0」（作者の裁定 2026-12-13 19:33「案ア 実線の枠の「0」」） (3) 震源のある報で ks が 9 の区域は、予想震度の値を出し、到達予想時刻の列を空ける（DS-EEW-07。空ける場所は P4-EEW2-D-PLUM-TIME-AT） (4) 仮定震源要素の報の一覧の見出しは「予測震度」で時刻の列を出さない（DS-EEW-08） (5) cd が null でない行は 2 行目に cd の字を出し、行は 75px（作者の裁定 2026-12-13 19:33「案 2 電文の字をそのまま出す」）。1 行に入らない字は折って行の高さを中身に合わせる（統合担当の決め 2026-12-14、DS-EEW-26）。切った字の印は Q-EEW2-COND-CUT の仮の形（付けない） (6) 段が −1・−2 の行の札は Q-EEW2-UNKNOWN-LEVEL-LABEL の仮の形、(1) と (2)(6) が重なる行（ks が 0・1 で予想震度が 0 か不明）は破線の札「−」（統合担当の決め 2026-12-14、DS-EEW-25）。入力例: 手製の 77_02_01 の写しに区分コードを足した合成（09・05・01）、77_02_01 そのまま（区分コードなし、Condition「ＰＬＵＭ法で推定」）、気象庁のサンプル 37_01_02（区分コード 19 の 3 区域）、予想震度 0 の区域を 1 つ持つ合成",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:336 «25e5c407ec964e9c»",
           "docs/specs/reconstruction-display-design.md:337 «14c6d44c149c8bd3»",
@@ -489,6 +536,8 @@
           "docs/specs/reconstruction-display-design.md:1058 «5753ae79ea5c51f7»",
           "docs/specs/reconstruction-display-design.md:1059 «2dfd3e6340689004»",
           "docs/specs/reconstruction-display-design.md:1060 «acf83d9bb6f735ec»",
+          "docs/specs/reconstruction-display-design.md:1154 «32551c69aafe4527»",
+          "docs/specs/reconstruction-display-design.md:1155 «268dd260dfca365c»",
           "docs/specs/reconstruction-display-design.md:334 «68bf9ae893b2c446»",
           "reconstruction/src/view-projector/display-wire.ts:85 «a613ca71e4c80072»"
         ]
@@ -505,9 +554,11 @@
       },
       {
         "id": "P4-EEW2-AC11",
-        "requirement": "区域の無い報と予測の無い報のカード（表 §4.4、spec の DS-OPEN-128）。どの形かは表 §4.4 の入力の欄の順で決まる（取消 → 最大予測震度のみの報 → 予測震度の無い報 → 区域 0 件の報）。(1) 最大予測震度があり区域の一覧だけが無い報と、仮定震源要素の報で区域 0 件の報は、最大予測震度の札に値を出し、地域名の欄と一覧の見出しを空ける（仮の形、Q-EEW2-NO-AREA-CARD） (2) 予測震度の無い報（P4-DW-D-NO-INTENSITY=A のふつうのカード）の最大予測震度の札は破線の札「不明」（仮の形、Q-EEW2-NO-INTENSITY-LABEL） (3) 最大予測震度のみの報（detectOnly）は、epi の有無によらず M・深さ・区域の一覧を出さず、場所の文を出す。場所の文が無い（place が null）ときは場所の行を詰める（DS-EEW-10・11・18、DS-EEWS-07・08） (4) 仮定震源要素の報は震源の行が「震源は調査中です」で M・深さを出さない（DS-EEW-05）",
+        "requirement": "区域の無い報と予測の無い報のカード（表 §4.4、spec の DS-OPEN-128）。どの形かは表 §4.4 の入力の欄の順で決まる（取消 → 最大予測震度のみの報 → 予測震度の無い報 → 区域 0 件の報）。(1) 最大予測震度があり区域の一覧だけが無い報と、仮定震源要素の報で区域 0 件の報は、最大予測震度の札に値を出し、地域名の欄と一覧の見出しを空ける（作者の裁定 2026-12-14 19:59「案ア 空けたまま」、DS-EEW-23） (2) 予測震度の無い報（P4-DW-D-NO-INTENSITY=A のふつうのカード）の最大予測震度の札は破線の札「不明」（作者の裁定 2026-12-14 19:59「案ア 破線の枠の「不明」」、DS-EEW-24） (3) 最大予測震度のみの報（detectOnly）は、epi の有無によらず M・深さ・区域の一覧を出さず、場所の文を出す。場所の文が無い（place が null）ときは場所の行を詰める（DS-EEW-10・11・18、DS-EEWS-07・08） (4) 仮定震源要素の報は震源の行が「震源は調査中です」で M・深さを出さない（DS-EEW-05）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:1113 «8967296226c703d6»",
+          "docs/specs/reconstruction-display-design.md:1152 «24502bf04275aa76»",
+          "docs/specs/reconstruction-display-design.md:1153 «367b90ad8dd4a064»",
           "docs/specs/reconstruction-display-design.md:340 «c4bfc80db31d4d0f»",
           "docs/specs/reconstruction-display-design.md:341 «f1b20211514c2d57»",
           "docs/specs/reconstruction-display-design.md:910 «20b64f28bcfa902f»",
@@ -518,7 +569,7 @@
       },
       {
         "id": "P4-EEW2-AC12",
-        "requirement": "最小実装・最小テスト・計算量（AGENTS.md §コーディング規約）。仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約の境界に限り、AC ごとに入力例を 1 つ以上、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く。dmdata で受信した緊急地震速報から数えた数・区域名つきの例は試験にも成果物にも書かない（気象庁のサンプル・手製の fixture・合成だけ）。計算量（表 §5.2）: 今ある費用（S0 の collect は登録した全部のカード、列の割りは本文の行、raised の絞り込み。P4-DISPLAY-SHELL-001・002 のまま）は変えない。足す費用は、カード 1 枚の行の組み立てが区域の行の数に比例、sync の報の区分の比べ・場所・時計・戻す判定・開く判定が出ている緊急地震速報のカードの数（6 以下）に比例、wire の packed は移す時に 1 回、cd と top は報ごとに 1 回で、P4-EEW-DISPLAY-001 の AC07 の 3 項を越えない。全件×全件 0。試験への割り当て: T01 は 001 の AC07 の計数（diffs・keys・folds・waitReads）が今の試験の値のまま、T03 は値の同じ sync で同じ object、T04 は行の数の多い報（188 区域の合成）で 1 枚の行の組み立てが区域の数に比例",
+        "requirement": "最小実装・最小テスト・計算量（AGENTS.md §コーディング規約）。仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約の境界に限り、AC ごとに入力例を 1 つ以上、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く。dmdata で受信した緊急地震速報から数えた数・区域名つきの例は試験にも成果物にも書かない（気象庁のサンプル・手製の fixture・合成だけ）。計算量（表 §5.2）: 今ある費用（S0 の collect は登録した全部のカード、列の割りは本文の行、raised の絞り込み。P4-DISPLAY-SHELL-001・002 のまま）は変えない。足す費用は、カード 1 枚の行の組み立てが区域の行の数に比例、sync の報の区分の比べ・場所・時計・戻す判定・開く判定が出ている緊急地震速報のカードの数（6 以下）に比例、wire の moved・under は表 §3.1 の出来事の時に出ているカードの数（6 以下）に比例、cd と top は報ごとに 1 回で、P4-EEW-DISPLAY-001 の AC07 の 3 項を越えない。全件×全件 0。試験への割り当て: T01 は 001 の AC07 の計数（diffs・keys・folds・waitReads）が今の試験の値のまま、T03 は値の同じ sync で同じ object、T04 は行の数の多い報（188 区域の合成）で 1 枚の行の組み立てが区域の数に比例",
         "evidenceRefs": [
           "AGENTS.md:25 «c1288cfa5b0d16dc»",
           "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
@@ -538,7 +589,7 @@
           "P4-EEW2-AC04",
           "P4-EEW2-AC12"
         ],
-        "behavior": "display-wire.test.ts に足す・改める。77_02_01 の区域 360 の cd が {text:「ＰＬＵＭ法で推定」, cut:false}、Condition の無い区域と空白だけの Condition が null、上限＋1 byte の字で cut:true。2 件のカードの一方が TOP_ROWS＋1 行の既知の区域を持つ合成で top が TOP_ROWS 行・重い順。packed: 表 §5.1 の S9 の列（R3 で取消の A の下へ移した D が真）、S9b（右の列が取消だけの時に新しく出たカードが偽）、S16（取消でない列へ移した D・E が偽、その後 D が取消になっても E は偽のまま）。型の最大の試験 P4-DW-T01 が 262,144 以下。001 の AC07 の計数の試験の値は変わらない"
+        "behavior": "display-wire.test.ts に足す・改める。77_02_01 の区域 360 の cd が {text:「ＰＬＵＭ法で推定」, cut:false}、Condition の無い区域と空白だけの Condition が null、上限＋1 byte の字で cut:true。2 件のカードの一方が TOP_ROWS＋1 行の既知の区域を持つ合成で top が TOP_ROWS 行・重い順。置き場（表 §3.1 の [作]・[決]・[001] の升）: 表 §5.1 の S9（移した D が moved 真・under {A, 0}）、S9b（取消だけの右の列に届いた G が moved 偽・under null）、S9c（D・E が under {A, 0}・{A, 1}、D が取消になっても E は {A, 1} のまま）、S16（空の右の列へ移した D・E が under null）、S17（再接続で同じ値）、S20〜S22（G が D の前に入ると D は under null、上の取消が外れると D は残った取消の under へ）、S24（3 件目で G・H は under null のまま）。表 §3.1 の [未] の升は仮の形を 1 つずつ（S18 ほか）。取消のカードの形: S26（大きい形の取消のカードが 3 枚目で small）。型の最大の試験 P4-DW-T01 が 262,144 以下。001 の AC07 の計数の試験の値は変わらない"
       },
       {
         "testId": "P4-EEW2-T02",
@@ -546,7 +597,7 @@
         "referenceIds": [
           "P4-EEW2-AC04"
         ],
-        "behavior": "screen の試験（layers.test.ts か frame.test.ts）に足す。表 §5.1 の S9（D12: packed の D が取消の A の下 316.5px）・S9b（packed が偽の新しいカードは 548px）・S16（移した後に D が取消になっても E は 548px のまま）・S17（S9 の後に再接続で全体を受けても D は 316.5px）・S18（S9 の後に A が期限で消えると D は段 0 の 40px）・S10（分かれた 2 件 492px）・S13（右 B・C、左 D・E・F の 5 件で時計が下の中央、右 A・B・C、左 D・E の 5 件で左下）の矩形と層"
+        "behavior": "screen の試験（layers.test.ts か frame.test.ts）に足す。表 §5.1 の S9（D 316.5px）・S9b（G 548px）・S9c（E 655.5px、D が取消になっても E は 655.5px）・S16（D 40px・E 548px、D が取消になっても E は 548px）・S17（再接続で D は 316.5px）・S20（G 379px・D 718px、G が取消で短くなっても D は 718px）・S21・S22（上の取消が外れて D は 316.5px）・S23（下の E の取消が外れて D は 316.5px のまま高さ 492px）・S24（G 379px・H 718px）・S25（A の取消の文が 1 行伸びて D は 354px）・S10（分かれた 2 件 492px）。[未] の升は仮の形（S18 の D は 40px の大カード）・S13（右 B・C、左 D・E・F の 5 件で時計が下の中央、右 A・B・C、左 D・E の 5 件で左下）の矩形と層"
       },
       {
         "testId": "P4-EEW2-T03",
@@ -683,142 +734,32 @@
       "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。baseOid の割り当ての前に、起草案の分岐 2 本が確定し、Q-EEW2-PRECHECK の項が決まっていること。owner user の問いは仮の形で実装する（blocks の字）",
       "描画の最初の作業（Phase 0）: 表示設計 spec §8・§15〜§20 と DS 版 51 の EewCard・EewCardSmall の README・tokens を読み、使う token と倣う見本の行（file:行）を成果物の最初に申告してから実装する（CLAUDE.md の display の委譲の定型）",
       "最小実装: 仕組み（型・層・抽象・設定・helper）を 1 つ足すときは、無いと何が壊れるかを 1 行で示す。実装が 1 つしかない interface、将来のための拡張点を作らない。最小テスト: testMapping の 4 本のほかに試験の file を足さない。各テストの対応（受入条件・契約の境界）を 1 行で書く",
-      "AC03 の数え直しの手順: display-vocab.ts の WIRE_LIMITS と p4-display-wire-max.mjs の LIMIT に condition を足し、script の eewRow の cd を上限いっぱいの字の cut、2 件の top を TOP_ROWS 行、eewHeader の slot に packed を足して回し、display-wire.ts の NEW_PATH_FIXED_BOUND を script の出力の newPath の値にする。出力の前と後（eew の最大、組 A短 の余り、newPath.sum）を成果物に書く",
+      "AC03 の数え直しの手順: display-vocab.ts の WIRE_LIMITS と p4-display-wire-max.mjs の LIMIT に condition を足し、script の eewRow の cd を上限いっぱいの字の cut、2 件の top を TOP_ROWS 行、eewHeader の slot に moved（真偽）と under（{letter, nth} か null の長い方）を足して回し、display-wire.ts の NEW_PATH_FIXED_BOUND を script の出力の newPath の値にする。出力の前と後（eew の最大、組 A短 の余り、newPath.sum）を成果物に書く",
       "check-contract の FAIL の一覧: 行を足した・字を変えた file を引く契約と行を全部書く（表 §6）。付け直しは統合担当",
       "既存の試験の期待を変えるのは表 §9 の行だけ。ほかに要れば、変える前に試験名・旧の期待・理由を報告して止める。試験は XDG_CONFIG_HOME を一時の置き場へ向ける",
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない。合成の電文は試験の中で今の書き方で作り、manifest に足さない"
     ],
     "unresolvedQuestions": [
       {
-        "id": "Q-EEW2-WARN-BASE",
+        "id": "Q-EEW2-PLACE-OPEN",
         "owner": "user",
         "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 下げた時の報が警報で、続報が予報 → 警報と続いたときに戻すか（AC07 (4)）"
+          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 表 §3.1 の [未] の升（AC04 (2)）。どれも under と moved を書き換える出来事の行で、条文は升ごとの仮の形"
         ],
-        "resolveBy": "Fable の親の一覧で作者に聞く。仮の形は決まりを足さない側（戻さない）",
+        "resolveBy": "Fable の親の一覧で作者に聞く（spec の DS-OPEN-142 の (1)(2)(4) と、DS-LAYOUT-38 で決めていない場面）。仮の形は表 §3.1 の [未] の升の字",
         "requiredEvidence": [
-          "作者の字。2026-12-13 19:31 の「下げた時の報と比べる」は設定した地域の予測震度の比べへの答えで、予報→警報の比べの相手は問いに無い。推し: 下げた時の報と比べる（19:31 と同じ形。仮の形と同じ）。直前の報と比べる形では、警報 → 予報 → 警報の 2 つ目の警報で戻る"
+          "作者の字。升（表 §3.1 の記号）: (a) 届いたカード（決まった位置）の上の取消のカードが外れて詰めるとき。仮の形は under null のまま決まった位置（DS-OPEN-142 (1) の読み） (b) 移したカードより上のカードが外れ、詰めた後のすぐ上が無いか取消でないカードのとき（S9c の後に A の取消が外れた D・E を含む）。仮の形は under null（1 枚なら先頭 40px の大カード、DS-OPEN-142 (2) の読み） (c) 取消のカードの文が短くなるとき。仮の形は under のまま（すぐ下のカードが下端＋17px に付いて上がる、DS-OPEN-142 (4) の読み） (d) 伸びた取消のカードのすぐ下でない詰めたカード（nth 1）。仮の形は under のまま（付いて下がる。重ねない） (e) 伸びた取消のカードの下の決まった位置のカードと重なるとき。仮の形は変えない（重なりうる） (f) 新着が移したカードの後ろに入るとき。仮の形は変えない (g) 移したカードの上の生きた移したカード（nth 0 の D）が外れたとき。仮の形は詰めた後のすぐ上で決め直す（すぐ上が取消のカードならその下 nth 0、無いか取消でなければ null） (h) 取消のカードが取消でない報へ戻るとき（ヘルツの証拠不足の 3 つ目）。仮の形は、戻ったカードを指す under を null にし、ほかは変えない（under が取消でないカードを指さないため） (i) 同じ公開の中で取消と外れが重なるとき（証拠不足の 1 つ目）。仮の形は差分の列の順に表の行を当てる (j) 移したカードが取消になった後に、その上のカードが外れたとき。仮の形は移したカードの行と同じ (k) 移したカードの上の届いた生きたカードが外れ、すぐ上が取消のカードになるとき（[X の取消・G・D（718）] で G が外れる）。仮の形は under {X, 0}（20:51 の答えは上の取消が外れたときだけ） (l) 移したカードの下の生きたカードが外れたとき。仮の形は変えない（20:51 問 2 と同じ側）。推し: どれも仮の形のまま"
         ]
       },
       {
-        "id": "Q-EEW2-RETURN-WHILE-OPEN",
+        "id": "Q-EEW2-CANCEL-FORM-OPEN",
         "owner": "user",
         "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 開いた今日の地震のカードの下に下がった緊急地震速報のカードの続報が、戻す条件に当たったとき（AC07 (6)）"
+          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 大きい形の取消のカードの組み直し（AC04 (3)、表 §3.1 の 7 行目）"
         ],
-        "resolveBy": "Fable の親の一覧で作者に聞く（spec の DS-OPEN-134 の (4) の後半）。仮の形は「開いたカードを閉じて、警報に変わったカードを戻す」（統合担当の決め。作者の答えではない）",
+        "resolveBy": "Fable の親の一覧で作者に聞く（spec の DS-OPEN-142 の (3) と DS-EEWS-22 の残り）。仮の形は決まりを足さない側",
         "requiredEvidence": [
-          "作者の字。仮の形は 2026-12-06 18:29 の問い 1（警報に変わったら戻す）・問い 2（開いている間に新しい速報が来たら閉じる）と同じ向き。推し: 仮の形のまま（A）。B は開いたまま戻さない形"
-        ]
-      },
-      {
-        "id": "Q-EEW2-CLOCK-PLACE",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 左の列のカードが 3 枚で、緊急地震速報のカードが 5 枚以下のときの時計（AC04 (5)）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に見せる。仮の形は P4-EEW2-D-CLOCK-PROVISIONAL（左の列が 3 枚の間は下の中央）",
-        "requiredEvidence": [
-          "作者の字。入力の例（100%）: 右 A・B・C、左 D・E・F の 6 件から A が消えると、右 B・C、左 D・E・F の 5 件になる（R2 は同じ列の中だけで詰める、DS-LAYOUT-28）。件数で決める形（配送済みの S0）だと時計は左下の年月日つき（540×80、上 960）に戻り、左の列の F（718〜1040）と重なる。spec の DS-LAYOUT-28 の「左の列が 3 枚の間」の読み替えは統合担当の字。推し: A（仮の形のまま）"
-        ]
-      },
-      {
-        "id": "Q-EEW2-D12-WIDEN",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: R3 の移し以外で、取消のカードの直下の段に入るカード（右の列が取消のカードだけの時に届いた新しいカード、取消のカードの下のカードが消えて詰めるとき）の場所（AC04 (4)）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に見せる。仮の形は決まりを足さない側（2 件・3 件以上の形の段の位置）",
-        "requiredEvidence": [
-          "作者の字。2026-12-13 19:31 の答えは R3 で移したカードの場面。推し: 取消のカードの下端＋17px（D12 と同じ形にそろう）"
-        ]
-      },
-      {
-        "id": "Q-EEW2-R3-SECOND",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: R3 で 2 枚を移すとき（取消 1 枚と左の 2 枚）の 2 枚目の位置（AC04 (3)）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に見せる。仮の形は決まりを足さない側（2 枚目は 3 件以上の形の段の位置。すぐ上の段は 1 枚目の生きているカードなので packed は偽）",
-        "requiredEvidence": [
-          "作者の字。推し: 1 枚目の下端＋17px（列の間と同じ）"
-        ]
-      },
-      {
-        "id": "Q-EEW2-WARN-THEN-CANCEL",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 下げたカードが同じ公開の中で予報 → 警報 → 取消になったとき（AC07 (3)）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に見せる。仮の形は戻さない（画面が見るのは公開の末尾の取消のカードで、報の区分は取消。取消のカードは戻す条件に数えない、統合担当の決め）",
-        "requiredEvidence": [
-          "作者の字。取消のカードの wire の warning は取消の前の勝ち手の区分を写す（P4-EEW-DISPLAY-001 の AC01 (2)）ので、区分を警報か予報かだけで比べると、予報で下げたカードが警報の取消になって戻る。推し: 仮の形（取消は戻さない）"
-        ]
-      },
-      {
-        "id": "Q-EEW2-PLUM-ZERO-PRIORITY",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 仮定震源要素の報で ks が 0・1 の区域の予想震度が 0 か不明（段 −1・−2）のときの札（AC09 (1)(2)(6)）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に見せる。仮の形は破線の札「−」（ks の決まりを先に当てる、統合担当の決め）",
-        "requiredEvidence": [
-          "作者の字。推し: 仮の形のまま"
-        ]
-      },
-      {
-        "id": "Q-EEW2-NO-AREA-CARD",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 最大予測震度があり区域の一覧だけが無い報と、仮定震源要素の報で区域 0 件の報のカードの地域名の欄と一覧の見出し（AC11 (1)、表 §4.4）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に聞く（spec の DS-OPEN-128）。仮の形は図の道具が置いた形（最大予測震度の札に値、地域名の欄と一覧の見出しは空ける）で、作者は図で見たが選んでいない",
-        "requiredEvidence": [
-          "作者の字。推し: 仮の形のまま（字を足さない。DS-EEW-02 は一覧が短くても高さを変えず中を空けたまま置く）"
-        ]
-      },
-      {
-        "id": "Q-EEW2-NO-INTENSITY-LABEL",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 予測震度の無い報（深さ 150km より深い・観測点 1 点）の、値を出さない最大予測震度の札の字と形（AC11 (2)）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に聞く。カードの種類は P4-DW-D-NO-INTENSITY=A（作者 2026-11-21 08:24）で決まっていて、札の字は「E0 の板」に残っている。仮の形は破線の札「不明」（DS-INT-07 と同じ形）",
-        "requiredEvidence": [
-          "作者の字。推し: 仮の形のまま"
-        ]
-      },
-      {
-        "id": "Q-EEW2-COND-WRAP",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 区域の Condition の字が 2 行目の 1 行に入らない長さのときの行の高さ（75px に固定するか、折って高さを中身に合わせるか）と、上限で切った字（cut が真）の印（AC09 (5)）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に聞く。資料どおりの電文では起きない（解説資料の値は「既に主要動到達と推測」だけ）。仮の形は折って高さを中身に合わせ、切った字に印を付けない",
-        "requiredEvidence": [
-          "作者の字。推し: 仮の形のまま（「そのまま出す」の字に近い）。切った字の見え方は spec に決まりが無い"
-        ]
-      },
-      {
-        "id": "Q-EEW2-CANCEL-ONE-LAYOUT",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 1 件のときの取消のカード（大きい形、form one）の中の並び（AC08 の表 §4.1）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に見せる。spec の大きい取消のカードには見本が無い（DS-EEWS-17 は大きい形の震源 36px だけ）。仮の形は小さい形（DS-EEWS-18）と同じ並びを大カードの字の大きさで組む形",
-        "requiredEvidence": [
-          "作者の字。推し: 仮の形のまま"
-        ]
-      },
-      {
-        "id": "Q-EEW2-RAISED-THEN-OPEN",
-        "owner": "user",
-        "blocks": [
-          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 左の列のカードを押して上げてから、暗い今日の地震を押して開いたときの、上げたカード（AC06 (1)）"
-        ],
-        "resolveBy": "Fable の親の一覧で作者に見せる。仮の形は、開くときに左の列の上げた状態を空にする（統合担当の決め。上げたカードと開いたカードがどちらも最上層に残ると覆いが重なり、中間の層の切り抜きが合わない〔main.ts の clipMiddle は evenodd で穴を開ける〕）",
-        "requiredEvidence": [
-          "作者の字。推し: 仮の形のまま"
+          "作者の字。(a) 2 件の間の大きい形の取消のカードに札 A を付けるか。仮の形は付けない（DS-EEWS-23 の「大きい形の取消のカードには札 A〜F の図形が無い」のまま） (b) 3 件目で小さい形にした取消のカードが 3 件から 2 件に減った後。仮の形は小さいまま（DS-OPEN-142 (3) の読み） (c) 1 件から一度に 4 件以上になった公開。仮の形は 3 枚以上になった公開の末尾で小さい形（DS-EEWS-22 と同じ側）。推し: どれも仮の形のまま"
         ]
       },
       {
@@ -827,9 +768,20 @@
         "blocks": [
           "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 緊急地震速報の区域の一覧で、予想震度の段が −1（不明）・−2（表外）の行の札（AC09 (6)）"
         ],
-        "resolveBy": "Fable の親の一覧で作者に見せる。仮の形は今日の地震の行の DS-INT-07 と同じ破線の札「不明」（統合担当の読み）",
+        "resolveBy": "Fable の親の一覧で作者に見せる。仮の形は今日の地震の行の DS-INT-07 と同じ破線の札「不明」（統合担当の読み。spec の DS-EEW-24 は札の表の図に今の形として載せただけで、問いにも決めにも書いていないと記す）",
         "requiredEvidence": [
           "作者の字。推し: 仮の形のまま"
+        ]
+      },
+      {
+        "id": "Q-EEW2-COND-CUT",
+        "owner": "user",
+        "blocks": [
+          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 区域の Condition の字を上限で切ったとき（cut が真）の印（AC09 (5)）"
+        ],
+        "resolveBy": "Fable の親の一覧で作者に聞く。資料どおりの電文では起きない。仮の形は印を付けない（決まりを足さない側）",
+        "requiredEvidence": [
+          "作者の字。折る形は DS-EEW-26（統合担当の決め 2026-12-14）で決まり、切った字の見え方は spec に決まりが無い。推し: 仮の形のまま"
         ]
       },
       {
@@ -841,8 +793,8 @@
         "resolveBy": "発注前の点検で統合担当が決める",
         "requiredEvidence": [
           "表 §7 の仮の値（WIRE_LIMITS.condition、TOP_ROWS）を測って決め、型の最大の script の出力が 262,144 以下であること",
-          "起草案の分岐 2 本（P4-EEW2-D-PLUM-TIME-AT・P4-EEW2-D-REGION-R0）の確定",
-          "AC04 で場所を決めるのに ShellCard へ渡す物（列・段・packed・形・取消のカードの高さ）と、今の ShellCard の slot（number）で足りるか。足りなければ p4-display-shell.types.ts の ShellCard の欄の足し方を決める。本起草では決めていない",
+          "起草案の分岐 4 本（P4-EEW2-D-PLACE-FIELD・P4-EEW2-D-CANCEL-ONE-HEIGHT・P4-EEW2-D-PLUM-TIME-AT・P4-EEW2-D-REGION-R0）の確定",
+          "AC04 で場所を決めるのに ShellCard へ渡す物（列・段・形・moved・under・札の字・取消のカードの高さ）と、今の ShellCard の slot（number）で足りるか。足りなければ p4-display-shell.types.ts の ShellCard の欄の足し方を決める。本起草では決めていない",
           "件数の箱（AC08 (2)）を frame のどこで返すか。本起草では読んでいない",
           "時計未確認の印の入力の担い手（outOfScope の行）",
           "発注を 2 つに分けるか（P4-EEW2-D-ONE-CONTRACT）"
