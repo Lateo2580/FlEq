@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "aa71c72bbc5b60cd92f2842458299ec62a6bbe4cc0d610c37b395b270b56e3e2",
+    "sha256": "c28425b54a5f7c5a7e6f52b60d0cfb9a41f8e1b53cf5a52711cffaa44c9d6b48",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -181,7 +181,7 @@
         "C": "—",
         "recommended": "—（図の問い）",
         "provisional": "—（図の問い）",
-        "status": "確定（作者の裁定 2026-12-13 19:31。段の番号は変えないので AC04 (1) の R3 は改めない。画素の位置は P4-EEW-DISPLAY-002 の AC04 (3)、分岐は P4-EEW2-D-D12）",
+        "status": "確定（作者の裁定 2026-12-13 19:31。段の番号は変えないので AC04 (1) の R3 は改めない。画素の位置は後の置き場の契約〔P4-EEW-DISPLAY-002 の Q-EEW2-PLACEMENT〕で、1b は決まった位置〔002 の AC04 (2)〕、分岐は P4-EEW2-D-D12）",
         "ruling": "「案 2 取消のカードの下へ詰める」（作者の答えの字）",
         "reason": "止める条文: AC04 の R3 は段の番号だけを決め、画素の位置は 1b。答えが「段の番号も変える」なら R3 を改める"
       },
@@ -753,7 +753,7 @@
         "id": "Q-EEW-FIGURE-D12",
         "status": "closed",
         "source": "P4-EEW-DISPLAY-002 の起草（2026-12-13 夜）。この記録は unresolvedQuestions から移した（元の blocks・resolveBy・requiredEvidence は下の欄に字のまま）",
-        "closed": "作者の裁定 2026-12-13 19:31「案 2 取消のカードの下へ詰める」。P4-EEW-DISPLAY-002 の P4-EEW2-D-D12・AC04 (3) で受ける",
+        "closed": "作者の裁定 2026-12-13 19:31「案 2 取消のカードの下へ詰める」。P4-EEW-DISPLAY-002 の P4-EEW2-D-D12 に記録し、後の置き場の契約で受ける（002 の Q-EEW2-PLACEMENT。1b は決まった位置）",
         "movedBlocks": [
           "発注 1b の移した後の位置",
           "答えが段の番号を変えるときの P4-EEW-AC04 (1) の R3"
