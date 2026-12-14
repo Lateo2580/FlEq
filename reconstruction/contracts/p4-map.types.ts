@@ -10,7 +10,7 @@ export type MapDisplayScale = 100 | 90 | 80 | 70 | 60 | 50;
 // mainProjection で写した viewBox の座標から画面の px へ: x' = scale·x + tx、y' = scale·y + ty。
 export type MapView = Readonly<{ scale: number; tx: number; ty: number }>;
 
-// 予測の地図の × 印・名札の入力の報 1 件（wire の EewCard の 1 枚から E0 発注 2 が作る。試験の報は入れない、DS-OPEN-129）。
+// 予測の地図の × 印・名札の入力の報 1 件（wire の EewCard の 1 枚から E0 発注 2 が作る。試験の報は入れない、DS-MAP-86）。
 // detectOnly は最大予測震度のみの報、assumed は仮定震源要素の報（2 つは同時に真になりうる、DS-MAP-64）。
 // training は訓練の報（× 印の芯を ink-muted にし、名札に札「訓練」を付ける、DS-MAP-76）。
 // id は wire のカードの operation と eventId を "<operation>/<eventId>" に並べた字で、出力の ShellMapMark.id にそのまま写す（運用区分が違えば同じ EventID でも別の id）。
@@ -22,9 +22,9 @@ export type MapForecastReport = Readonly<{
 
 // 予測の地図の入力。塗りと、× 印・名札の 2 つに分ける。
 // paints は配送済みの wire の合成（EewWire.composites の通常の 1 枚）の細分区域（forecastLocalE）の [コード, 段]（段の番号は DisplayLevel と同じ）。
-// reports は今出ている緊急地震速報のカードの報（訓練の報を含み、試験の報を除く。取消のカードの報を入れるかは決めていない、DS-OPEN-128）。
+// reports は今出ている緊急地震速報のカードの報（訓練の報を含み、試験の報を除く。取消のカードの報は epi が null で合成に区域が無く、入れても何も出ない、DS-MAP-85）。
 // cards は画面に出ている緊急地震速報のカードの枚数（訓練・試験と最大予測震度のみの報のカードも数える）。× 印の芯の色は cards で決める（DS-MAP-17）。
-// columnEdges は名札を収める左右の端の x（left は左の列のカードの右端、right は右の列のカードの左端、画面の px）。
+// columnEdges は名札を収める左右の端の x（left は左の列のカードの右端、right は右の列のカードの左端で、警報のカードがずれている間はずれたカードの左端、画面の px。DS-MAP-90 の仮の形）。
 // 表示スケール 70%・60%・50% は view が同じ値になるので、無いと名札を寄せる端を決められない（AC05 (2)）。
 export type MapForecastInput = Readonly<{
   paints: readonly DisplayPaint[]; cards: number; reports: readonly MapForecastReport[];
