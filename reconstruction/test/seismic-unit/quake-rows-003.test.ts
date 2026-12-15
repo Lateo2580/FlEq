@@ -377,6 +377,17 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
     expect(await serialized(() => projectSnapshot({ ...input, earthquake: view, displayChanges: step.displayChanges }, first.state))).toEqual([1, 1]);
   });
 
+  it("P4-UQR3-T02 contractBoundary / AC07 (2) AC09: when the rows grow from 9 to 10, the legacy path measures only the new row and pair", async () => {
+    const { input } = await baseInput();
+    const nine = fullState({ normal: 9, training: 0, test: 0 }, 9);
+    const first = projectSnapshot({ ...input, earthquake: structuredClone(toSeismicView(nine)) }, null);
+    const step = receive(nine, decodeXml(quake({ id: "20261214130000", at: D(14, "13:01:00"), origin: D(14, "13:00:00") }), "VXSE53"), clock(ms(14, "13:01:00")));
+    const view = structuredClone(toSeismicView(step.state));
+    // 変わった要素は 10 行目の新しい行 1（旧の経路の 9 行の先頭に入る）と新しい組 1。残る 8 行と 27 組（訓練・試験の 18 組を含む）は数え直さない。
+    expect([step.state.daily.normal.recent.length, await serialized(() => projectSnapshot({ ...input, earthquake: view, displayChanges: step.displayChanges }, first.state))])
+      .toEqual([10, [1, 1]]);
+  });
+
   // 契約境界 P4-UQR3-AC05 (3): 12:00:00 に受け付けの上限 8 を埋め、切断・完了・12:00:02 の期限・owner の停止が重なっても、枠は 1 回ずつ戻って 0 に戻る。
   it("P4-UQR3-T02 contractBoundary / AC05 (3): the 8 detail slots come back once each through disconnect, completion, the deadline and an owner stop", async () => {
     const { h, wires, send, advance } = await bootRows();
