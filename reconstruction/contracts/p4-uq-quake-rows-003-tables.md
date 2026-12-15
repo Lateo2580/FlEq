@@ -67,7 +67,7 @@
 
 ## 2. 決めること
 
-### 2.1 窓（D-WINDOW、統合担当の決めの候補）
+### 2.1 窓（D-WINDOW、統合担当の決め 2026-12-15: A）
 
 - J24: 鍵の時刻 k（P4-UQR-D-KEY の字を Date.parse した値。読めなければ通らない）について、`今 − 86,400,000 < k ≤ 報の時刻` かつ `k ≤ 今 ＋ 86,400,000`（報の時刻は、受けた報の ReportDateTime を Date.parse した値）。live の件数・行と recovery の件数の読み分け（002 の D-DAY-READ=B、recovery は発生時刻だけ）はそのまま。
 - 期限: 行も組も k ＋ 86,400,000。外すのは確かめた時計の期限の入力だけ（今の日の切替えと同じ入口、reconstruction/src/units/seismic/seismic-unit.ts:1197 «54aece613204d8ca»）。受信では外さない。
@@ -96,7 +96,7 @@
 
 落ちる物と残す順は §3 の場面 S4〜S6。
 
-### 2.4 2,048 組の後（D-COUNT-CAP、統合担当の決めの候補）
+### 2.4 2,048 組の後（D-COUNT-CAP、統合担当の決め 2026-12-15: A）
 
 | 案 | 中身 | 利用者に出る差 |
 |---|---|---|
@@ -104,7 +104,7 @@
 | B | 今のまま、組を足さずに件数だけ増やす | 越えた分の件数が時刻を持たないので 24 時間で減らない。採らない |
 | C | 越えた分の数と、越えた分の最も新しい鍵の時刻を別に持つ | 欄が 2 つ増える。2,048 件を越える日の見込みが無い |
 
-### 2.5 組の時刻（D-PAIR-TIME、統合担当の決めの候補）
+### 2.5 組の時刻（D-PAIR-TIME、統合担当の決め 2026-12-15: A）
 
 組を `[EventID, 段階, 鍵の時刻 ms]` にする。組の時刻の定め（この契約で 1 か所）: 組の時刻は最後に揃えた鍵の時刻で、揃えるのは、採用の後の event が visible で窓の判定 J24 を通った受信（組を足す受信と、行を作る・作り直す受信。段階が変わらなくても揃える）。行の退去（上限・期限）では変えない。002 の AC02 (1) は段階が上がるときだけ組を書き換えていた。件数を行から数える形は、上限を越えた日に数えられないので採らない。利用者に出る差: 無い（件数と行が同じ時に減る）。
 
@@ -125,7 +125,7 @@
 
 本文（AC05・AC06）は案 1 で組んである。
 
-### 2.8 案 1 の wire の行の数とページ（D-WIRE-ROWS、統合担当の決めの候補）
+### 2.8 案 1 の wire の行の数とページ（D-WIRE-ROWS、統合担当の決め 2026-12-15: A）
 
 - wire の行の数 W ＝ 55。3 区分を混ぜた表示の順（鍵の降順、同じ鍵は区分の順〔通常・訓練・試験〕、その中は EventID の降順）の先頭から。DS-QROW-47（作者の裁定 2026-12-14 19:36「案 A 新しい順に全部」、訓練の行も新しい順の所に入る）に合わせ、今の reconstruction/src/view-projector/display-wire.ts:698 «eb38d1c0e94f1e18» の区分の順の繋ぎを替える。
 - 55 の根拠: 閉じたカードの先頭 5 ページに入る行は、ふつうの形で最大 50（80%・設定した地域のカードなし、c2 の数え）。訓練の行は 81.5px でふつうの行の 95.5px より低い（c4 の数え）ので、訓練・試験の行が混ざる日は 50 を数行越えうる。圧縮の形の最大は 80%・地域のカードなしで 1 ページ 11 行（c3 の、道具で強いた数え。場面の決まりではこの組は圧縮にならない）で 5 ページ 55 行。55 はこの両方を覆う見込み（全部の組を数えてはいない）。
@@ -133,7 +133,7 @@
 - 利用者に出る差: 先頭 5 ページに要る行が 55 を越える日（今の数えでは無い）は、閉じたカードは 55 行までを出す（C0 で受ける）。開いたカードの 56 行目から先は応答を待つ。
 - 要求: `GET` の詳細の要求で `unit=U-Q&part=rows&revision=<10 進の字>&page=<番号>`、id は付けない（付ければ 400）。今の読み取り（reconstruction/src/http-sse/http-sse.ts:381 «2ffed886e0558630»）は index・losses のほかに id を要るので、`rows` を id なしで通す分岐を足す。streamId の照合（reconstruction/src/runtime/composition-root.ts:1845 «21453d3b24b884a2»、再起動で版の字が同じ値に戻っても前の stream の要求は `versionChanged`）は今の規則のまま。
 - 応答: `WirePage<"rows", EarthquakeRowWire>`。revision は wire の投影が持つ U-Q の contentRevision。1 ページ 32 行（`WIRE_INDEX_PAGE` と同じ数）、行は wire と同じ表示の順・同じ値で、ページ p は表示の順の 32p 番目から。1 行の最大 1,719 byte で 32 行 55,008 byte、1 応答の 65,536 に入る（`pageBudget` で外れる行は型の最大で 0）。274 行で 9 ページ。版が違えば今の `changed` の応答。
-- 応答を組み立てる場所（Q-UQR3-ROWS-SITE、仮の形）: 行の `marks`・`unknownAreas`・`ref.rev`・`maxLg` は wire の投影（display-wire.ts の地震の投影）から作る。投影の state は composition-root が持つ（reconstruction/src/runtime/composition-root.ts:437 «73a0a58644b141b9» の `wireProjection`）。詳細の要求は composition-root の受付（:1845）から unit の place の owner へ mailbox で送られ（reconstruction/src/runtime/composition-root.ts:1905 «715200ba0dadd1f3»）、owner は投影を持たない。仮の形: `part: "rows"` は composition-root の受付で streamId を照らした後、owner へ送らず `wireProjection` の地震の投影から答える。投影は内容版が変わったときに表示の順の全部の行を組んで持ち、wire はその先頭 55 行を載せる。受付の数え・2 秒の期限・切断の扱いが今の要求と同じになるかは、発注前の点検で確かめる。
+- 応答を組み立てる場所（Q-UQR3-ROWS-SITE、発注前点検 2026-12-15 で閉じた）: 行の `marks`・`unknownAreas`・`ref.rev`・`maxLg` は wire の投影（display-wire.ts の地震の投影）から作る。投影の state は composition-root が持つ（reconstruction/src/runtime/composition-root.ts:437 «73a0a58644b141b9» の `wireProjection`）。詳細の要求は composition-root の受付（:1845）から unit の place の owner へ mailbox で送られ（reconstruction/src/runtime/composition-root.ts:1905 «715200ba0dadd1f3»）、owner は投影を持たない。形: `part: "rows"` は composition-root の受付で streamId を照らした後、owner へ送らず `wireProjection` の地震の投影から答える。投影は内容版が変わったときに表示の順の全部の行を組んで持ち、wire はその先頭 55 行を載せる。受付の数え（上限 8）・2 秒の期限・切断の扱いは今の詳細の要求と同じ。違うのは owner の入力とほかの詳細の要求の後ろに並ばないこと（JSON の questionResolutions）。
 
 ### 2.9 外した行（D-EDGE-24、統合担当の読み）
 
@@ -147,14 +147,14 @@
 - A を推す理由（DS-OPEN-130 の案を裏返す理由）: B は、畳んだ記録 1 件の最悪の byte × 最大 256 件を予約に足すか、足さずに越えたら新しい報を断る（capacityExceeded）形になる。前者の数えは誰もしていない。後者は古い行のために新しい地震を断るので、新しい地震が出なくなる。期限だけで記録が行より先に消えることは、I9 の名指しの例外 E3 を除いて無くなった。
 - B を採るなら要った数え（Q-UQR3-RECORD。D-RECORD=A で要らなくなった）: 畳んだ後の記録 1 件の最悪の byte（市区町村の要素の最大）と、能登 2024-01-02 の 24 時間の記録を全部入れたときの世代の byte。
 
-### 2.11 保存の版（D-RESTORE、統合担当の決めの候補）
+### 2.11 保存の版（D-RESTORE、統合担当の決め 2026-12-15: A）
 
 - 版を p3-seismic-unit-v12 に上げる。旧い版の一覧（`discardableSchemaVersions`）には足さない（P3-MIG-D-LIST-AFTER=A、作者の裁定 2026-10-20「P5 の前は初期化してよい」の範囲、`reconstruction/contracts/p3-migration.json`）。
 - 3 つの境界（T02 (a)）: (1) codec: v11 の payload を v12 の decode に渡すと invalid。(2) slot が旧い版だけ: `unknownSchema` で復元できない（reconstruction/src/checkpoint/checkpoint.ts:462 «b6fdb65e4e225b7d»）。(3) 旧い版と v12 が並ぶ: v12 から復元するが、その run の保存は止まる（reconstruction/src/checkpoint/checkpoint.ts:178 «46ff3b1af5af6d7b»）。
 - 配送で開発機の新築の stateDirectory の U-Q の slot のうち v12 でないものを、作者の了承を得て消す（P3-MIG-AC02 (2)、001・002 と同じ。Pi は旧築なので消さない）。消す前に起動すると (2)(3) になる。
 - v12 の decode は、通常の行 ≤ 256・訓練と試験の行 ≤ 9、どの行の鍵も読めること、鍵の降順、EventID の一意、組の段階が −1 以上 10 未満の整数、組の時刻が安全な整数（負も通す、§2.1）、組の数 ≤ 2,048 を確かめ、外れたら invalid。行の期限が過ぎた保存は通し、次の確かめた時計の期限の入力で外す。
 
-### 2.12 旧の経路（D-LEGACY、統合担当の決めの候補）
+### 2.12 旧の経路（D-LEGACY、統合担当の決め 2026-12-15: A）
 
 旧の /events の U-Q の view は daily を丸ごと載せる（reconstruction/src/units/seismic/seismic-unit.ts:1392 «b2e1357512e060b2» の `daily: state.daily`、旧の projector は reconstruction/src/view-projector/view-projector.ts:799 «b66083ff9c611305»）。274 行で daily の行は約 1.09 MB になる。
 
@@ -163,15 +163,15 @@
 - A でも組は切らないので、旧の view の組は時刻の分 1 組 18 byte 増える（最大 3 × 2,048 × 18 ＝ 110,592）。
 - 旧の経路は T0 で消える。端末は daily を読まない（`reconstruction/src/terminal` に daily の読み手が無い、grep）。利用者に出る差: 新しい画面には無い。
 
-### 2.13 wire の版（D-WIRE-SHAPE、統合担当の決めの候補）
+### 2.13 wire の版（D-WIRE-SHAPE、統合担当の決め 2026-12-15: A）
 
 wire の schemaVersion は p4-display-wire-v3 のまま（002 の D-WIRE-SHAPE=A と同じ理由: 行を読む描画〔C0〕はまだ無い）。`daily[].count` の意味が「今日」から「24 時間」に替わる。
 
-### 2.14 分野の投影の固定の部分の計量（r2 で足した、統合担当の決めの候補）
+### 2.14 分野の投影の固定の部分の計量（r2 で足した、統合担当の決め 2026-12-15: A）
 
 - 今: 分野の投影（projectDomain、旧の経路の reconstruction/src/view-projector/view-projector.ts:799 «b66083ff9c611305» と新しい経路の reconstruction/src/view-projector/display-wire.ts:931 «f35769115b4c1188» の両方）は、表示の差分があるか view が替わった回（reconstruction/src/view-projector/view-projector.ts:571 «5c9a84c4195877a7» の早い戻りを通らない回）に、前と後の view の固定の部分（U-Q では subjects・earthquakes・longPeriods を除いた全部、daily を含む）を JSON にして数える（reconstruction/src/view-projector/view-projector.ts:589 «b9ef6730e8b930f3»・reconstruction/src/view-projector/view-projector.ts:649 «94314be9bf118295»・reconstruction/src/view-projector/view-projector.ts:463 «8c56caf1e30c6a7c»）。
 - 274 行・3 × 2,048 組で daily は約 1.2 MB になり、U-Q の daily が変わる受信 1 回で 2 経路 × 前後 2 回 ＝ 4 回直列化する。D-LEGACY=A で旧の経路の行を 9 行に切っても、組と新しい経路の 256 行は残る。
-- 決めの候補: U-Q の固定の部分の byte は、daily の区分ごとの履歴の byte を、変わらない行・組を数え直さずに数える（unit の中の今の数え方と同じ足し引き。直列化の値と同じ数になること）。量るのは投影込みの受信 1 回（AC07 (5)）。
+- 決め（A）: U-Q の固定の部分の byte は、daily の区分ごとの履歴の byte を、変わらない行・組を数え直さずに数える（unit の中の今の数え方と同じ足し引き。直列化の値と同じ数になること）。量るのは投影込みの受信 1 回（AC07 (5)）。
 
 ### 2.15 取り直しの報の件数（D-RECOVERY-24、作者の裁定 2026-12-15 朝: A、§10）
 
@@ -264,7 +264,7 @@ wire の schemaVersion は p4-display-wire-v3 のまま（002 の D-WIRE-SHAPE=A
 ## 8. 既存の試験で期待が変わる所（起草の見込み）
 
 - `reconstruction/test/seismic-unit/quake-rows.test.ts`・`quake-rows-002.test.ts`: 9 行・日の切替え・件数 ≥ 組・D-CARRY の段（行は開いていない）。
-- `reconstruction/test/seismic-unit/seismic-unit.test.ts`: reconstruction/test/seismic-unit/seismic-unit.test.ts:1276 «e55388bcc8dc2303»〜:1287（前の日の地震を取り直しと live で数えない、P3-REC-T22 の (a)(c)）は 24 時間の窓で期待が 1 件に変わる。ほかに版の字・`dayKey`。
+- `reconstruction/test/seismic-unit/seismic-unit.test.ts`: reconstruction/test/seismic-unit/seismic-unit.test.ts:1276 «e55388bcc8dc2303»〜:1287（前の日の地震を取り直しと live で数えない、P3-REC-T22 の (a)(c)）は 24 時間の窓で期待が 1 件に変わる。ほかに版の字・`dayKey`。reconstruction/test/seismic-unit/seismic-unit.test.ts:35 «069e97d06a0cb1ea» の `MEMORY_GROWTH` の写し（組の項 `3 * 2048 * 5`・行の項 `89_451`）は、§4 の起草の計算で組の項 `3 * 2048 * 23`・行の項 `1_073_252` に変わる。seismic-unit.ts の式に合わせ、build から読んだ値が違えば実装が数え直して報告する（RES-01）。
 - `seismic-capacity.test.ts`・`seismic-expiry-view.test.ts`: 版の字、`dayKey`、器の値（行は開いていない）。
 - `seismic-fixture.ts`・`display-wire-fixture.ts`・`shared-runtime.test.ts`: 版の字と空の履歴の形。
 - `display-wire.test.ts`: 型の最大の行と wire の行の並び。
@@ -280,9 +280,9 @@ wire の schemaVersion は p4-display-wire-v3 のまま（002 の D-WIRE-SHAPE=A
 ## 10. 未決
 
 - 作者の裁定 2026-12-15 朝（作者の字は 「判断事項についてはすべて推奨で進め、publishとpushもどうぞ。」 だけ。判断カード「C0 地震 24時間」の 5 問の推奨〔★〕を当てた）: D-WIRE=案 1（§2.7）、D-LIMIT=256（§2.2）、D-DROPPED=A（§2.3）、D-RECORD=A（§2.10）、D-RECOVERY-24=A（§2.15）。
-- Q-UQR3-ROWS-SITE（統合担当、発注前）: §2.8 の仮の形で、受付の数え・期限・切断の扱いを確かめる。
+- Q-UQR3-ROWS-SITE は発注前点検（2026-12-15）で §2.8 の形のまま閉じた（questionResolutions）。統合担当の決め 10 本も同じ点検で A に確定した（Q-UQR3-INTEGRATOR-RULINGS）。
 - Q-UQR3-RECORD は D-RECORD=A で要らなくなった（questionResolutions）。
-- allowedPaths は発注前の点検で見直す（r2 で http-sse.ts・composition-root.ts・view-projector.ts の分野の投影の所・seismic-unit.test.ts を足した）。
+- allowedPaths は発注前点検（2026-12-15）で見直した（r6、§13。r2 で http-sse.ts・composition-root.ts・view-projector.ts の分野の投影の所・seismic-unit.test.ts を足した）。
 
 ## 11. レビューの指摘と対応（r1 → r2）
 
@@ -312,3 +312,11 @@ wire の schemaVersion は p4-display-wire-v3 のまま（002 の D-WIRE-SHAPE=A
 | ヘルツ r3 P2 S15 の「行は取消の形」 | 主張を外した。行の形は 002 の B9 のまま、この契約で変えない（S15） |
 | ヘルツ r4 P2 §0.1 (a) の「行は取消の形で出る」 | S15 と同じく外した（§0.1） |
 | ヘルツ r4 P2 B9 の取消の印の行が上限で外れたとき | D-DROPPED=A の字を式に合わせた: 組の残る地震は「ほか N 件」に入り、全取消で組が外れた地震だけ数えない（§2.3） |
+
+## 13. r6（2026-12-15 発注前点検）
+
+| 指摘・答え | 対応 |
+|---|---|
+| 点検: 統合担当の決め 10 本が起草のまま | decisionBranches の 10 本を ruling A に。判断カードに載せた 6 本と内部だけの 4 本で status を書き分けた。Q-UQR3-INTEGRATOR-RULINGS を questionResolutions へ。§2 の見出し |
+| 点検: Q-UQR3-ROWS-SITE と allowedPaths の外の 4 か所 | §2.8 の形で閉じた。allowedPaths に noHistory・owner で rows を受けない所・owner-runtime.ts の 4 つの export・QuakeProjection と projectQuake の全部の行の欄を足し、「見直す」の行を外した。publicFunctions・AC05 (3)・AC10 (1)(2) |
+| 点検: seismic-unit.test.ts:35 の MEMORY_GROWTH が §8 に無い | §8 に足した |
