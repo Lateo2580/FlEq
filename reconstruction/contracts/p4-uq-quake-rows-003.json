@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b555008b11754c0da9c2bc441874cf1bfb2762f9",
-    "sha256": "3c912d996e9e3d6ed12336341cf48201cf22ad829c84e0a4013cf16c235e739c",
+    "sha256": "d29ad00b73d5f4fef32921208369cb830a0b85f28917d7ddfb5bf2945661390c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -232,7 +232,7 @@
     "contractId": "P4-UQ-QUAKE-ROWS-003",
     "mode": "implementation",
     "objective": "地震 24時間のカードの材料を改める（作者の裁定 2026-12-13 19:09「24 時間の全部」・「0 時では消さない (Recommended)」、2026-12-14 19:36「A 全部の件数＋最後に 1 行」、表示設計 spec の DS-QROW-41・42・45・52・DS-MAP-66）。U-Q の行と件数を、今日の区分ごとに 9 行・0 時で空にする形から、発生から 24 時間の行（通常の行の上限 256、訓練・試験は 9）と 24 時間の件数に改め、保存の版を上げ、wire の行を閉じたカードの分に切って残りを版つきのページで配る（配信の分け方は D-WIRE=A）。カードの字と形・ページ送りは決めない（C0・S1）。設計の表は reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
-    "baseOid": "fd5580a91936fb64fca73ea0d9b8fbaf4775a937",
+    "baseOid": "c6bcabff6de5f83acc7c6ec22ca78cc562573533",
     "cleanTreeRequired": true,
     "readPaths": [
       "reconstruction/src/units/seismic/seismic-unit.ts",
