@@ -1,11 +1,11 @@
 // P4-DISPLAY-SHELL-001（S0）描く値を返す純粋な関数（Q-PWT3-ROWS-FN）。DOM はこの値だけを描く（P4-DS-AC08）。
 
 import type {
-  ShellCard, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMiddle, ShellRect, ShellRow,
+  ShellCard, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMiddle, ShellRect, ShellRow, ShellState,
 } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { CARD_SOURCES } from "./cards.js";
-import { clockRect, eewSlots, paginateColumn, placeLayers } from "./layout.js";
+import { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell } from "./layout.js";
 import { clockText } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 
@@ -38,6 +38,23 @@ function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, 
   return { kind: "sync", eew: slotted.map((card) => card.id), report: slotted.map((card) => card.report),
     left: cards.filter((card) => card.slot == null && card.column === "left").map((card) => card.id), openable: cards.some((card) => card.opened != null),
     rightCards: cards.some((card) => card.slot == null && card.column === "right"), frame: null };
+}
+
+// 描く 1 回（main.ts の render）: sync を当て、組んだ frame の覆いで戻す判定と基準の外しを当て、下ろしたときだけ組み直す（P4-EEW2-AC07 (3)(7)）。
+// 返す frame の shell が次の状態
+function settleFrame(input: ShellFrameInput): ShellFrame {
+  const sync = shellSync(input.state, input.nowMs);
+  const shell = reduceShell(input.shell, sync);
+  const next = screenFrame({ ...input, shell });
+  const settled = reduceShell(shell, { ...sync, frame: next });
+  return settled === shell ? next : screenFrame({ ...input, shell: settled });
+}
+// snapshot を採った時の 1 回（合流しない、D3）。基準が予報で今の報が警報のカードがあれば、描くのを待たずに同じ列で戻す判定を当てる。
+// 待つと、描く前に届いた次の公開で予報へ戻ったとき警報を見ないまま描く（P4-EEW2-AC07 (6)、ヘルツの 3 巡目の P1）
+function receiveShell(input: ShellFrameInput): ShellState {
+  const shell = reduceShell(input.shell, shellSync(input.state, input.nowMs));
+  const due = shell.base.some((item) => item.report === "forecast" && shell.report[shell.eew.indexOf(item.id)] === "warning");
+  return due ? settleFrame({ ...input, shell }).shell : shell;
 }
 
 // 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央
@@ -135,7 +152,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const status = [...(state.unsupported ? [STATUS_UNSUPPORTED] : []), ...(state.detail?.status === "failed" ? [STATUS_DETAIL_FAILED] : [])];
-  const clock = clockRect(slotted.length, slotNumbers);
+  const clock = clockRect(eew.map((slot) => slot.rect));
   // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）。slot のカードがあるなら snapshot はある
   const omitted = slotted.length === EEW_LIMIT && state.snapshot != null ? state.snapshot.current.eew.wire.omitted : 0;
   return {
@@ -147,4 +164,4 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
 }
 
-export { screenFrame, shellSync };
+export { receiveShell, screenFrame, settleFrame, shellSync };

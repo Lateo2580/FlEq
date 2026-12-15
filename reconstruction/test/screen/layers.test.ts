@@ -23,9 +23,9 @@ describe("P4-DS-T02 eewSlots・clockRect・placeLayers L1〜L9", () => {
     expect(eewSlots(6).slice(3)).toEqual([rect(40, 40, 540, 322), rect(40, 379, 540, 322), rect(40, 718, 540, 322)]);
   });
 
-  it("clockRect は 0〜5 件で左 40、6 件で下の中央（824、幅 272）", () => {
-    for (const count of [0, 1, 2, 3, 4, 5]) expect(clockRect(count)).toEqual(rect(40, 960, 540, 80));
-    expect(clockRect(6)).toEqual(rect(824, 960, 272, 80));
+  it("clockRect は 0〜5 件の決まった位置で左 40、6 件で下の中央（824、幅 272）", () => {
+    for (const count of [0, 1, 2, 3, 4, 5]) expect(clockRect(eewSlots(count))).toEqual(rect(40, 960, 540, 80));
+    expect(clockRect(eewSlots(6))).toEqual(rect(824, 960, 272, 80));
   });
 
   it("eewSlots の 4・5 件は、4 件目から左の列の上端 40・379 に置く", () => {

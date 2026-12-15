@@ -4,7 +4,7 @@
 import type { ShellClientState, ShellColumn, ShellDrawCard, ShellFrame, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot } from "./client.js";
-import { screenFrame, shellSync } from "./frame.js";
+import { receiveShell, settleFrame } from "./frame.js";
 import { reduceShell } from "./layout.js";
 import { COLORS, LAYOUT, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
@@ -187,12 +187,8 @@ function drawStatus(status: readonly string[]): void {
 
 function render(): void {
   const now = Date.now();
-  const sync = shellSync(client, now);
-  shell = reduceShell(shell, sync);
-  let next = screenFrame({ state: client, nowMs: now, page, innerPage, shell });
-  // 戻す判定と基準の外しは描く frame の覆いで当て、下ろしたときだけ組み直す（P4-EEW2-AC07 (3)(7)）
-  const settled = reduceShell(shell, { ...sync, frame: next });
-  if (settled !== shell) { shell = settled; next = screenFrame({ state: client, nowMs: now, page, innerPage, shell }); }
+  const next = settleFrame({ state: client, nowMs: now, page, innerPage, shell });
+  shell = next.shell;
   clipMiddle(next.cover);
   drawCards(next.cards);
   const { rect } = next.clock;
@@ -465,7 +461,7 @@ function boot(): void {
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
     if (dropped != null) performance.clearMarks(markName("received", dropped));
     // snapshot を採るたびに sync を当てる（合流しない。D3）
-    shell = reduceShell(shell, shellSync(client, Date.now()));
+    shell = receiveShell({ state: client, nowMs: Date.now(), page, innerPage, shell });
     requestFrame();
   });
   armClock(Date.now());

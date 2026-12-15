@@ -11,12 +11,28 @@ const LABELS = ["0", "1", "2", "3", "4", "5弱", "5強", "6弱", "6強", "7"];
 const SHADES = ["zero", "i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7"];
 const INNER = LAYOUT.right.w - 2 * (E.padX + E.line);
 
-// 字の幅（em）。書体は字ごとに幅が違い（BIZ UDPGothic）、DOM を測らないので、字の種類ごとの幅で折れる行の数を出す。
-// 見積もりは使う太さ（400・700）の実の字の最大以上: 数字と空白は DS-GAP-09（30px で数字 22.80px、半角の空白 10.02px、全角の空白 20.00px）、
-// ほかの半角は Mac mini の Chrome で 1 字ずつ量った最大（700 の W 1.058em）、仮名・約物・漢字は 1em（同じ実測で全部 1.000）
-const glyph = (ch: string): number => (/[0-9]/.test(ch) ? 0.76 : ch === " " ? 0.334 : ch === "\u3000" ? 0.667 : /[\u0021-\u007e\uff61-\uff9f]/.test(ch) ? 1.06 : 1);
-// 行の数は描画と同じ折り方で数える: body の keep-all で空白の所で折り、1 行に入らない語は字の途中で折る（overflow-wrap: anywhere）
-function lines(text: string, size: number, width: number): number {
+// 字の幅（em）。書体は字ごとに幅が違い（BIZ UDPGothic）、DOM を測らないので、字の幅から折れる行の数を出す。
+// 量り方: 本物の書体（OFL の file）を Mac mini の Chrome に FontFace で入れ、2D の measureText（100px）で 1 字・1 文ずつ量った（2026-12-15）。
+// 字の決まった文はその幅（[400, 700]、小数 4 桁で切り上げ）。smoke が同じ書体で量り直し、表の値が実の幅以上かを確かめる
+type Weight = 400 | 700;
+const FIXED: ReadonlyMap<string, readonly [number, number]> = new Map<string, readonly [number, number]>([
+  ["緊急地震速報（警報）", [9, 9]], ["緊急地震速報（予報）", [9, 9]], ["訓練", [2, 2]], ["試験", [2, 2]], ["最大予測震度", [6, 6]],
+  ["予測震度と到達予想時刻", [10.94, 10.96]], ["予測震度", [4, 4]], ["震源は調査中です", [7.9205, 7.9703]], ["最終報", [3, 3]],
+  ["取消", [2, 2]], ["以上", [2, 2]], ["不明", [2, 2]], ["−", [0.8399, 0.8399]],
+  // 取消の電文の字（見出し、空なら本文。気象庁のサンプル 37_01_03・77_01_33 の字）
+  ["緊急地震速報（警報）を取り消します。", [16.2002, 16.3003]], ["先ほどの、緊急地震速報（警報）を取り消します。", [20.7706, 20.9004]],
+  ["先ほどの、緊急地震速報（地震動予報）を取り消します。", [23.7706, 23.9004]],
+]);
+// 字の変わる文は、字の種類ごとの最大（400 と 700 の大きい方）で見積もる。同じ量り方で U+0021〜007E・U+3041〜30FF・U+FF01〜FF9F・U+4E00〜9FFF を全部量った最大:
+// 数字 0.7598、半角の空白 0.3335、全角の空白 0.6665、英小文字 0.96（700 の m）、下の約物 0.6001、ほか（英大文字・記号・仮名・全角・漢字）1.0。
+// shortcut: U+302E・U+302F（1.6em）は電文に出ない字として 1.0 で数える。出る字の組が変われば量り直す
+const glyph = (ch: string): number => (/[0-9]/.test(ch) ? 0.76 : ch === " " ? 0.334 : ch === "\u3000" ? 0.667 : /[a-z]/.test(ch) ? 0.96
+  : /[、。，．・（）「」『』［］〔〕：；]/.test(ch) ? 0.601 : 1);
+// 行の数は描画と同じ折り方で数える: body の keep-all で空白の所で折り、1 行に入らない語は字の途中で折る（overflow-wrap: anywhere）。
+// 字の決まった文は、量った幅で 1 行に入るかだけを見る（入らなければ種類ごとの最大で数える）
+function lines(text: string, size: number, width: number, weight: Weight): number {
+  const fixed = FIXED.get(text);
+  if (fixed != null && fixed[weight === 400 ? 0 : 1] * size <= width) return 1;
   let count = 1, used = 0;
   for (const word of text.split(/(?<= )/)) {
     const widths = [...word].map((ch) => glyph(ch) * size);
@@ -24,6 +40,37 @@ function lines(text: string, size: number, width: number): number {
     for (const value of widths) { if (used > 0 && used + value > width) { count++; used = 0; } used += value; }
   }
   return count;
+}
+
+// 置き場に入らない字は、行の数に上限を置き、超えた分を「…」で切る（作者の裁定 2026-12-15 夜、e0-left-clock の問い 2 A）。
+// 字の行は字・大きさ・幅・太さと、行の数から行の高さを出す関数。count は上限で減らす
+type Words = { text: string; size: number; width: number; weight: Weight; count: number; height: (count: number) => number };
+const words = (text: string, size: number, width: number, weight: Weight, height: (count: number) => number): Words =>
+  ({ text, size, width, weight, height, count: lines(text, size, width, weight) });
+// shortcut: 字の数の 2 乗（cutText の上限 192 byte で 64 字まで）。字が長くなれば二分探しにする
+function shown(item: Words): string {
+  if (lines(item.text, item.size, item.width, item.weight) <= item.count) return item.text;
+  const chars = [...item.text];
+  for (let k = chars.length - 1; k > 0; k--) {
+    const head = `${chars.slice(0, k).join("")}…`;
+    if (lines(head, item.size, item.width, item.weight) <= item.count) return head;
+  }
+  return "…";
+}
+// 組んだ行の高さの和が limit を越えたら、字の行の数を多い物から 1 行ずつ減らして（同じ数なら後の字から）組み直す。1 行より減らさない。
+// 発表時刻と取消の時刻の行は字の行に入れないので、必ず残る（作者の裁定 2026-12-15 夜「発表時刻は必ず残す」）
+function fitted(build: () => ShellRow[], items: readonly (Words | null)[], limit: number): ShellRow[] {
+  const rows = build();
+  const list = items.filter((item): item is Words => item != null);
+  let excess = sum(rows) - limit;
+  if (excess <= 0 || list.length === 0) return rows;
+  while (excess > 0) {
+    const most = list.reduce((a, b) => (b.count >= a.count ? b : a));
+    if (most.count <= 1) break;
+    excess -= most.height(most.count) - most.height(most.count - 1);
+    most.count--;
+  }
+  return build();
 }
 
 const text = (value: string, token: string | null = null): ShellPart => ({ kind: "text", text: value, token });
@@ -67,8 +114,9 @@ const reportOf = (card: EewCard): ShellEewReport => (card.cancel != null ? "canc
 const frameToken = (card: EewCard, size: "big" | "small"): string =>
   `eew-${size}${card.cancel != null ? "-cancel" : operationLabel(card) != null ? "-train" : card.warning ? "" : "-forecast"}`;
 
-// 区域の行（DS-EEW-03・06〜08・20〜22・25・26）。札・区域名・時刻の列、cd があれば 2 行目。高さは行の間（gap）を含む
-function areaRow(card: EewCard, item: EewAreaRow, id: string, gap: number, size: "small" | "xs"): ShellRow {
+// 区域の行（DS-EEW-03・06〜08・20〜22・25・26）。札・区域名・時刻の列、cd があれば 2 行目。高さは行の間（gap）を含む。
+// 一覧の置き場（room）に入らない cd は行の数を減らして「…」で切る（問い 2 A。区域名は切らない。切らないと 2 件のカードは一覧が 1 行も出ない）
+function areaRow(card: EewCard, item: EewAreaRow, id: string, gap: number, size: "small" | "xs", room: number): ShellRow {
   const training = operationLabel(card) != null;
   const label = card.assumed && (item.ks === 0 || item.ks === 1) ? pending(size, "−") : chip(size, item.f, item.t, training);
   // 仮定震源要素の報は時刻の列を出さない。震源のある報で ks 9 の区域は列を空ける（P4-EEW2-D-PLUM-TIME-AT）
@@ -76,13 +124,15 @@ function areaRow(card: EewCard, item: EewAreaRow, id: string, gap: number, size:
   // 区域名と cd は同じ列（札と時刻の列と行の中の間を除いた幅。震源のある報の大カードで 488−72−10−10−140 = 256、DS-EEW-26・DS-CSS-08）
   const width = INNER - E.chip[size].w - E.row - (time == null ? 0 : E.row + E.area.time);
   const name = nameOf(item.c);
-  const cd = item.cd == null ? 0 : lines(item.cd.text, E.font.body, width);
   // 「以上」の 2 段の札は高さ 60（DS-INT-10。is-xs の 2 段は DS に無く、同じ高さを当てる）
   const chipHeight = label.kind === "group" && label.texts.length === 2 ? E.chip.small.tall : E.chip[size].h;
-  const height = Math.max(chipHeight, (lines(name, E.font.body, width) + cd) * E.area.text);
-  const texts: ShellPart[] = [label, group("eew-col", [[name, "eew-name"], ...(item.cd == null ? [] : [[item.cd.text, "eew-cd"] as [string, string]])])];
+  const nameLines = lines(name, E.font.body, width, 700);
+  const height = (count: number) => gap + Math.max(chipHeight, (nameLines + count) * E.area.text);
+  const cd = item.cd == null ? null : words(item.cd.text, E.font.body, width, 400, height);
+  if (cd != null) while (cd.count > 1 && cd.height(cd.count) > room) cd.count--;
+  const texts: ShellPart[] = [label, group("eew-col", [[name, "eew-name"], ...(cd == null ? [] : [[shown(cd), "eew-cd"] as [string, string]])])];
   if (time != null) texts.push(text(time, "eew-time"));
-  return row(gap + height, "eew-area", texts, id);
+  return row(height(cd?.count ?? 0), "eew-area", texts, id);
 }
 // 区切り線の行（線と線の下の内側）
 const rule = (big: boolean): ShellRow => row(E.rule.line + (big ? E.rule.big : E.rule.small), "eew-rule", []);
@@ -108,39 +158,45 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][]
   const region = card.detectOnly ? "" : rows[0] != null ? nameOf(rows[0].c) : minis[0] != null ? nameOf(minis[0][0]) : "";
   const maxChip = chip(big ? "large" : "mid", card.max.f, card.max.t, training != null);
   const trainTexts = training == null ? [] : [text(training, "eew-train")];
-  const head: ShellRow[] = [pad(size.top), ...headRows(card, size.head, big), pad(gap)];
-  if (big) {
-    // 大カードは「最大予測震度」の字の行（右端に「訓練」）、その下に札と地域（間 20px）（EewCard の preview:6・7・37、DS-EEW-19）
-    const width = INNER - E.chip.large.w - E.big.maxGap;
-    head.push(row(E.big.text, "eew-labelrow", [text("最大予測震度", "eew-label"), ...trainTexts]), pad(gap),
-      row(Math.max(E.chip.large.h, E.big.place * lines(region, E.font.region, width)), "eew-maxrow", [maxChip, text(region, "eew-region")]));
-  } else {
-    // 小さいカードは札の横に「最大予測震度」と地域の字（34px）。最大予測震度のみの報は地域の代わりに場所の文で、無ければ詰める（EewCardSmall の preview:14〜19、DS-EEWS-06〜08）。
-    // 「訓練」は「最大予測震度」の字の行の右端に入れ、地域の字は列の幅いっぱい（preview:163〜165）
-    const place = card.detectOnly ? card.place?.text ?? null : region;
-    const stack = group(training == null ? "eew-stack" : "eew-stack-train", [["最大予測震度", "eew-label"], ...(training == null ? [] : [[training, "eew-train"] as [string, string]]),
-      ...(place == null ? [] : [[place, "eew-region-small"] as [string, string]])]);
-    head.push(row(Math.max(E.chip.mid.h, E.small.text + (place == null ? 0 : E.small.region * lines(place, E.font.smallRegion, INNER - E.chip.mid.w - E.chip.gap))), "eew-maxrow", [maxChip, stack]));
-  }
+  // 字の行（置き場に入らなければ上限で減らす物）: 地域か場所の文、大カードの場所の文、震源、M・深さ
+  // 小さいカードの地域の字は札の横の列の幅いっぱい（preview:163〜165）。最大予測震度のみの報は地域の代わりに場所の文で、無ければ詰める（EewCardSmall の preview:14〜19、DS-EEWS-06〜08）
+  const place = big ? region : card.detectOnly ? card.place?.text ?? null : region;
+  const maxWords = place == null ? null : big
+    ? words(place, E.font.region, INNER - E.chip.large.w - E.big.maxGap, 700, (count) => Math.max(E.chip.large.h, E.big.place * count))
+    : words(place, E.font.smallRegion, INNER - E.chip.mid.w - E.chip.gap, 700, (count) => Math.max(E.chip.mid.h, E.small.text + E.small.region * count));
   // 最大予測震度のみの報の場所の文は、大カードでは札の下の行（DS-EEW-10）。無ければ詰める（DS-EEW-18、DS-EEWS-08）
-  if (big && card.detectOnly && card.place != null) head.push(row(E.big.place * lines(card.place.text, E.font.region, INNER), "eew-line", [text(card.place.text, "eew-place")]));
+  const placeWords = big && card.detectOnly && card.place != null ? words(card.place.text, E.font.region, INNER, 700, (count) => E.big.place * count) : null;
   // 震源と M・深さ: 大カードは区切り線の下に 36px と 32px（EewCard の preview）、小さいカードは 30px の 2 行（DS-CSS-09）
   const md = magDepth(card);
-  if (big) {
-    head.push(pad(gap), rule(true), row(E.big.hypo * lines(hypoText(card), E.font.hypo, INNER), "eew-line", [text(hypoText(card), "eew-hypo-big")]));
-    if (md != null) head.push(row(E.big.sub * lines(md, E.font.sub, INNER), "eew-line", [text(md, "eew-sub-big")]));
-  } else {
-    head.push(pad(gap), row(size.text * lines(hypoText(card), E.font.body, INNER), "eew-line", [text(hypoText(card), "eew-bold")]));
-    if (md != null) head.push(pad(gap), row(size.text * lines(md, E.font.body, INNER), "eew-line", [text(md, "eew-bold")]));
-  }
-  // 一覧は大カードと 2 件のカードだけ（DS-EEWS-06・10）。最大予測震度のみの報は出さない（DS-EEW-11）。区域が無ければ見出しを空ける（DS-EEW-23）
+  const hypoWords = big ? words(hypoText(card), E.font.hypo, INNER, 700, (count) => E.big.hypo * count) : words(hypoText(card), E.font.body, INNER, 700, (count) => size.text * count);
+  const mdWords = md == null ? null : big ? words(md, E.font.sub, INNER, 400, (count) => E.big.sub * count) : words(md, E.font.body, INNER, 700, (count) => size.text * count);
   const listed = !card.detectOnly && shape !== 3;
-  if (listed) head.push(pad(gap), rule(big), row(size.text, "eew-listhead", rows.length === 0 ? [] : [text(card.assumed ? "予測震度" : "予測震度と到達予想時刻", "eew-label")]));
+  const buildHead = (): ShellRow[] => {
+    const head: ShellRow[] = [pad(size.top), ...headRows(card, size.head, big), pad(gap)];
+    if (big && maxWords != null) {
+      // 大カードは「最大予測震度」の字の行（右端に「訓練」）、その下に札と地域（間 20px）（EewCard の preview:6・7・37、DS-EEW-19）
+      head.push(row(E.big.text, "eew-labelrow", [text("最大予測震度", "eew-label"), ...trainTexts]), pad(gap),
+        row(maxWords.height(maxWords.count), "eew-maxrow", [maxChip, text(shown(maxWords), "eew-region")]));
+    } else {
+      // 小さいカードは札の横に「最大予測震度」と地域の字（34px）。「訓練」は「最大予測震度」の字の行の右端
+      const stack = group(training == null ? "eew-stack" : "eew-stack-train", [["最大予測震度", "eew-label"], ...(training == null ? [] : [[training, "eew-train"] as [string, string]]),
+        ...(maxWords == null ? [] : [[shown(maxWords), "eew-region-small"] as [string, string]])]);
+      head.push(row(maxWords == null ? Math.max(E.chip.mid.h, E.small.text) : maxWords.height(maxWords.count), "eew-maxrow", [maxChip, stack]));
+    }
+    if (placeWords != null) head.push(row(placeWords.height(placeWords.count), "eew-line", [text(shown(placeWords), "eew-place")]));
+    if (big) head.push(pad(gap), rule(true), row(hypoWords.height(hypoWords.count), "eew-line", [text(shown(hypoWords), "eew-hypo-big")]));
+    else head.push(pad(gap), row(hypoWords.height(hypoWords.count), "eew-line", [text(shown(hypoWords), "eew-bold")]));
+    if (mdWords != null) head.push(...(big ? [] : [pad(gap)]), row(mdWords.height(mdWords.count), "eew-line", [text(shown(mdWords), big ? "eew-sub-big" : "eew-bold")]));
+    // 一覧は大カードと 2 件のカードだけ（DS-EEWS-06・10）。最大予測震度のみの報は出さない（DS-EEW-11）。区域が無ければ見出しを空ける（DS-EEW-23）
+    if (listed) head.push(pad(gap), rule(big), row(size.text, "eew-listhead", rows.length === 0 ? [] : [text(card.assumed ? "予測震度" : "予測震度と到達予想時刻", "eew-label")]));
+    return head;
+  };
+  const footHeight = big ? E.big.text + E.big.bottom : E.at.line + E.at.bottom + E.line;
+  const head = fitted(buildHead, [maxWords, placeWords, hypoWords, mdWords], height - footHeight);
   // 行の id は区域コード（同じ報の同じコードは wire が 1 行にまとめている）
   // 一覧の札は大カードが is-small（72×44）、2 件のカードが is-xs（64×40、EewCardSmall の preview:99）
-  const areas = listed ? rows.map((item) => areaRow(card, item, `${cardId(card)}:${item.c}`, gap, big ? "small" : "xs")) : [];
-  const footHeight = big ? E.big.text + E.big.bottom : E.at.line + E.at.bottom + E.line;
   const room = height - sum(head) - footHeight;
+  const areas = listed ? rows.map((item) => areaRow(card, item, `${cardId(card)}:${item.c}`, gap, big ? "small" : "xs", room)) : [];
   const bodies = big ? pages(areas, room) : [fill(areas, room)];
   return bodies.map((body, index) => {
     const time = big ? "eew-time-big" : "eew-time";
@@ -171,23 +227,23 @@ function pages(rows: readonly ShellRow[], room: number): ShellRow[][] {
 }
 
 // 取消のカード（DS-EEWS-18・23）。高さは中身（P4-EEW2-D-CANCEL-ONE-HEIGHT）。one は札 A〜F を出さない（Q-EEW2-CANCEL-FORM-OPEN の仮の形）
-function cancelRows(card: EewCard, one: boolean): ShellRow[] {
+function cancelRows(card: EewCard, one: boolean, height: number): ShellRow[] {
   const size = one ? E.big : E.small;
-  const hypo = `震源 ${card.hypo?.text ?? ""}`;
-  // 札「取消」の右の震源と元の報の発表時刻（.fx-quake-body）。大きい形は大カードの字（震源 36px、時刻 30px）、小さい形は 30px と 24px（DS-EEWS-18・23）
-  const hypoLines = lines(hypo, one ? E.font.hypo : E.font.body, INNER - E.chip.mid.w - E.chip.gap);
   const atLine = one ? E.at.big : E.at.line;
   const time = one ? "eew-time-big" : "eew-time";
-  const cancelHeight = Math.max(E.chip.mid.h, hypoLines * (one ? E.big.hypo : E.small.text) + E.stack + atLine);
-  const words = card.cancel?.text?.text ?? "";
+  // 札「取消」の右の震源と元の報の発表時刻（.fx-quake-body）。大きい形は大カードの字（震源 36px、時刻 30px）、小さい形は 30px と 24px（DS-EEWS-18・23）
+  const hypo = words(`震源 ${card.hypo?.text ?? ""}`, one ? E.font.hypo : E.font.body, INNER - E.chip.mid.w - E.chip.gap, 700,
+    (count) => Math.max(E.chip.mid.h, count * (one ? E.big.hypo : E.small.text) + E.stack + atLine));
+  const body = words(card.cancel?.text?.text ?? "", E.font.body, INNER, 400, (count) => E.small.text * count);
   // 見出しの行は札 A〜F（小さい形だけ）と見出しの字。報の番号は出さず、訓練の取消は右に「訓練」（DS-EEWS-18・21）
   const training = operationLabel(card);
   const headTexts: ShellPart[] = [...(one ? [] : [group(`eq-${card.letter.toLowerCase()}`, [[card.letter, null]])]), text(title(card), one ? "eew-title-big" : "eew-title"),
     ...(training == null ? [] : [text(training, "eew-train")])];
-  return [pad(size.top), row(size.head, "eew-head", headTexts), pad(size.gap),
-    row(cancelHeight, "eew-cancelrow", [group(`chip-mid-cancel`, [["取消", null]]), group("eew-stack", [[hypo, one ? "eew-hypo-big" : "eew-bold"], [`${clock(card.reportTime)} 発表`, time]])]),
-    pad(size.gap), rule(one), row(E.small.text * lines(words, E.font.body, INNER), "eew-text", [text(words)]),
-    pad(size.gap), row(atLine, "eew-at", [text(`${clock(card.cancel?.at ?? null, false)} 取消`, time)]), pad(size.bottom)];
+  // 高さは中身で、置き場（形の高さ）を越えるなら震源と本文の行の数を減らす（問い 2 A）
+  return fitted(() => [pad(size.top), row(size.head, "eew-head", headTexts), pad(size.gap),
+    row(hypo.height(hypo.count), "eew-cancelrow", [group(`chip-mid-cancel`, [["取消", null]]), group("eew-stack", [[shown(hypo), one ? "eew-hypo-big" : "eew-bold"], [`${clock(card.reportTime)} 発表`, time]])]),
+    pad(size.gap), rule(one), row(body.height(body.count), "eew-text", [text(shown(body))]),
+    pad(size.gap), row(atLine, "eew-at", [text(`${clock(card.cancel?.at ?? null, false)} 取消`, time)]), pad(size.bottom)], [hypo, body], height);
 }
 
 // カードの id は運用の区分と EventID（続報で変わらず、訓練と通常で重ならない。sync の組が報ごとに変わらないため）
@@ -199,13 +255,14 @@ const eewCards: ShellCardSource = (snapshot) => {
   return cards.map((card): ShellCard => {
     const slot = card.slot.column === "right" ? card.slot.row : 3 + card.slot.row;
     const base = { id: cardId(card), column: card.slot.column, place: 0, take: 0, slot, mayHide: false, report: reportOf(card), forms: [], opened: null };
+    const height = shape === 1 ? LAYOUT.eew.one.h : shape === 2 ? LAYOUT.eew.two.h : LAYOUT.eew.small.h;
     if (card.cancel != null) {
-      const rows = cancelRows(card, card.cancel.form === "one");
+      const rows = cancelRows(card, card.cancel.form === "one", height);
       return { ...base, token: frameToken(card, card.cancel.form === "one" ? "big" : "small"), inner: [rows], cancelHeight: sum(rows) };
     }
-    const [first, ...rest] = liveRows(card, shape === 1 ? LAYOUT.eew.one.h : shape === 2 ? LAYOUT.eew.two.h : LAYOUT.eew.small.h, shape);
+    const [first, ...rest] = liveRows(card, height, shape);
     return { ...base, token: frameToken(card, shape === 1 ? "big" : "small"), inner: [first, ...rest], cancelHeight: null };
   });
 };
 
-export { eewCards };
+export { eewCards, FIXED };

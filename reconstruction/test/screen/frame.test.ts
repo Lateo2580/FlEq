@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import type { ShellCard, ShellCardEntry, ShellClientState, ShellDetail, ShellFrameInput, ShellState } from "../../contracts/p4-display-shell.types";
-import { screenFrame, shellSync } from "../../src/display/screen/frame";
+import { receiveShell, screenFrame, settleFrame, shellSync } from "../../src/display/screen/frame";
 import { clockText, formatJst } from "../../src/display/screen/time";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
 import { reduceShell } from "../../src/display/screen/layout";
@@ -236,6 +236,13 @@ describe("P4-EEW2-T02 the fixed places of the EEW cards and the clock", () => {
     use(cards([eewCard("A", 0), eewCard("B", 1), eewCard("C", 2), eewCard("D", 3), eewCard("E", 4)]));
     expect(screenFrame(input(live)).clock).toEqual({ rect: rect(40, 960, 540, 80), date: "2026/11/25", time: "21:34", sec: "00" });
   });
+
+  it("作者の裁定 2026-12-15 夜（e0-left-clock の問い 1 A）: 左の列に 1 件の D は取消の間は左下の年月日つき、続報で生きた D（高さ 1000）が時計に重なると下の中央の時刻だけ", () => {
+    use(cards([eewCard("D", 3, "cancel", SHORT_CANCEL)]));
+    expect(screenFrame(input(live)).clock.rect).toEqual(rect(40, 960, 540, 80));
+    use(cards([eewCard("D", 3)]));
+    expect(screenFrame(input(live)).clock).toEqual({ rect: rect(824, 960, 272, 80), date: "", time: "21:34", sec: "00" });
+  });
 });
 
 // P4-EEW2-T03 受入条件（P4-EEW2-AC06・AC07）: reduceShell・screenFrame・shellSync の列で、表 §5.1 の S1〜S8・S12・S14・S15・S19・S27 を流す。
@@ -250,18 +257,13 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     let shell: ShellState = IDLE;
     let frame = screenFrame(input(live, { shell }));
     use({ source: () => list(), max: 12 });
-    // main.ts の描く 1 回と同じ列: sync → frame → 描いた frame で戻す判定 → 下ろしたときだけ組み直す
-    const sync = () => {
-      const event = shellSync(live, NOW);
-      shell = reduceShell(shell, event);
-      frame = screenFrame(input(live, { shell }));
-      const settled = reduceShell(shell, { ...event, frame });
-      if (settled !== shell) { shell = settled; frame = screenFrame(input(live, { shell })); }
-      return shell;
-    };
+    // main.ts の描く 1 回と同じ関数
+    const sync = () => { frame = settleFrame(input(live, { shell })); shell = frame.shell; return shell; };
+    // main.ts の snapshot を採った時の 1 回（描かない）
+    const publish = () => { shell = receiveShell(input(live, { shell })); return shell; };
     const press = (x: number, y: number) => { shell = reduceShell(shell, { kind: "press", frame, x, y }); frame = screenFrame(input(live, { shell })); return shell; };
     const at = (id: string) => find(frame, id);
-    return { sync, press, at, frame: () => frame, shell: () => shell };
+    return { sync, publish, press, at, frame: () => frame, shell: () => shell };
   };
   const reports = (values: Record<string, ShellCard["report"]>) => (id: string): ShellCard["report"] => values[id] ?? "forecast";
   const five = (report: (id: string) => ShellCard["report"]) => [...["A", "B", "C", "D", "E"].map((id, slot) => eewCard(id, slot, report(id))), home, tsunami, quake, warnCard];
@@ -444,16 +446,31 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     expect(screen.at("D")).toMatchObject({ layer: "top" });
   });
 
-  it("S4 相当: 左で下がった D が右の列へ移ると基準が外れ、警報になっても津波のカードを下ろさない", () => {
-    let report = reports({}), slotD = 3;
-    const screen = run(() => [eewCard("A", 0, report("A")), eewCard("D", slotD, report("D")), home, tsunami, quake]);
+  it("S4: 右 A・B、左 D で設定した地域を上げて D が下がり、A の取消の後に B が消えて D が右の段 1 へ移ると上げた状態と基準が空、D の警報では何も戻さない", () => {
+    let list = [eewCard("A", 0), eewCard("B", 1), eewCard("D", 3), home, tsunami, quake];
+    const screen = run(() => list);
     screen.sync();
-    screen.press(600, 500);
-    expect(screen.shell()).toMatchObject({ raised: ["tsunami"], base: [{ id: "D", report: "forecast" }] });
-    slotD = 1;
-    expect(screen.sync()).toMatchObject({ raised: ["tsunami"], base: [] });
-    report = reports({ D: "warning" });
-    expect(screen.sync()).toMatchObject({ raised: ["tsunami"], base: [] });
+    expect(screen.press(600, 100)).toMatchObject({ raised: ["home"], base: [{ id: "D", report: "forecast" }] });
+    list = [eewCard("A", 0, "cancel", SHORT_CANCEL), eewCard("B", 1), eewCard("D", 3), home, tsunami, quake];
+    expect(screen.sync()).toMatchObject({ raised: ["home"], base: [{ id: "D", report: "forecast" }] });
+    list = [eewCard("A", 0, "cancel", SHORT_CANCEL), eewCard("D", 1), home, tsunami, quake];
+    expect(screen.sync()).toMatchObject({ raised: [], base: [] });
+    expect(screen.at("D")).toMatchObject({ layer: "top", rect: rect(1340, 548, 540, 492) });
+    list = [eewCard("A", 0, "cancel", SHORT_CANCEL), eewCard("D", 1, "warning"), home, tsunami, quake];
+    expect(screen.sync()).toMatchObject({ raised: [], base: [] });
+  });
+
+  it("AC07 (6) 描く前に別々の公開が続けて届く: 開いて D・E・F が下がり、E の警報の公開と E の予報の公開の後の描く 1 回で閉じて戻る", () => {
+    let report = reports({});
+    const screen = run(() => [...["A", "B", "C", "D", "E", "F"].map((id, slot) => eewCard(id, slot, report(id))), home, tsunami, quake]);
+    screen.sync();
+    expect(screen.press(600, 800)).toMatchObject({ open: true });
+    report = reports({ E: "warning" });
+    screen.publish();
+    report = reports({});
+    screen.publish();
+    expect(screen.sync()).toMatchObject({ open: false, base: [] });
+    for (const id of ["D", "E", "F"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
   });
 
   it("消えたカード: 09:00 津波を上げて D・E が下がり、09:01 津波が消えると raised と基準が空、09:02 同じ id の津波が出直しても D・E は最上層", () => {
@@ -469,14 +486,16 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     expect([screen.at("D")?.layer, screen.at("E")?.layer]).toEqual(["top", "top"]);
   });
 
-  it("AC12: 上げた状態の受信 1 回は collect 3 回（snapshot を採った時の sync、描く前の sync、frame 1 つ）で、shellSync は frame を組まない", () => {
+  // 3 巡目の根 4 の再発防止（shellSync が frame を組み、受信 1 回で frame を 3 つ組んでいた）
+  it("上げた状態の受信 1 回は collect 3 回（snapshot を採った時の sync、描く前の sync、frame 1 つ）で、shellSync は frame を組まない", () => {
     let calls = 0;
     const screen = run(() => { calls++; return five(reports({})); });
     screen.sync();
     screen.press(600, 500);
     expect(screen.shell().raised).toEqual(["tsunami"]);
     calls = 0;
-    expect(reduceShell(screen.shell(), shellSync(live, NOW))).toBe(screen.shell());
+    const before = screen.shell();
+    expect(screen.publish()).toBe(before);
     expect(calls).toBe(1);
     screen.sync();
     expect(calls).toBe(3);

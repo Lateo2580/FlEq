@@ -12,9 +12,13 @@ import { startDisplayServer } from "../../dist/src/http-sse/http-sse.js";
 
 const repo = join(import.meta.dirname, "../../..");
 const CHROME = process.env.FLEQ_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+// 本物の書体（BIZ UDPGothic の BIZUDPGothic-Regular.ttf・Bold.ttf）の dir。書体の file は repo に入れない（P4-DS-D-FONT=A、S0 の表 §7.3）
+const FONT_DIR = process.env.FLEQ_SMOKE_FONT_DIR ?? null;
 const work = mkdtempSync(join(tmpdir(), "fleq-s0-smoke-"));
 const results = [];
 const check = (id, ok, detail) => { results.push({ id, status: ok ? "Pass" : "Fail", detail }); };
+// 出力の先頭に、どの書体で描いたかを置く（字の幅の場面は本物の書体でないと確かめにならない）
+results.push({ id: "書体", status: "Record", detail: FONT_DIR == null ? "代わりの書体（FLEQ_SMOKE_FONT_DIR が無い。字の幅の場面と固定の字の表は確かめにならない）" : `BIZ UDPGothic（${FONT_DIR} の file を FontFace で入れた）` });
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // ---- 試験用の module の dir（dist/screen の写し。差し替えは cards.js と main.js の 3 行）----
@@ -157,6 +161,15 @@ async function run() {
   await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: `http://127.0.0.1:${serverPort}/display` });
   await until(`document.getElementById("clock-time")?.textContent !== undefined`);
+  // 本物の書体を描く前に入れる（page を開くのはこの 1 回だけ）。入ったかは、無い書体の名前で量った幅と違うかで見る（document.fonts.check は無い書体でも true）
+  if (FONT_DIR != null) {
+    const b64 = (name) => readFileSync(join(FONT_DIR, `BIZUDPGothic-${name}.ttf`)).toString("base64");
+    const real = await evaluate(`(async () => { for (const [weight, data] of [["400", "${b64("Regular")}"], ["700", "${b64("Bold")}"]]) {
+      const face = new FontFace("BIZ UDPGothic", Uint8Array.from(atob(data), (x) => x.charCodeAt(0)), { weight }); await face.load(); document.fonts.add(face); }
+      const ctx = document.createElement("canvas").getContext("2d"), width = (family) => { ctx.font = "100px " + family; return ctx.measureText("緊急地震速報（警報）を取り消します。").width; };
+      return width("'BIZ UDPGothic'") !== width("'NoSuchFont123'"); })()`);
+    check("書体 BIZ UDPGothic が page に入った", real === true, "FontFace");
+  }
 
   // (e) 名前つきの snapshot の 1 通が画面に出る。2 ページ以上の列でページの表示の字と点、時計の位置が tokens.ts の値、カードの面の色はカード自身で
   server.publishWire(snapshot(1, plain()), true);
@@ -386,12 +399,23 @@ async function run() {
   server.publishWire(snapshot(48, ["一"]), true);
   check("P4-EEW2 0 件へ戻ると件数の箱は無い", await until(`document.querySelector(".fx-clock-more") === null`), "no fx-clock-more");
   server.publishWire(eewSnapshot(49, [eewCard(0, { rows: [area("412", 6), area("740", 9, "震".repeat(32), 1)] })], 0), true);
-  check("P4-EEW2 長い区域名と 96 byte の Condition の大カードの字が行からはみ出さない", await until(`document.querySelectorAll(".fx-eew .fx-eew-cd").length === 1`) && await probe(fits), "row overflow big");
+  // 一覧の 2 行が出て、Condition の字が切られずに出ていることも見る（出ないまま字のはみ出しだけを見ると Pass になった。ヘルツの 3 巡目の P2）
+  const listed = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:49", "mark").length === 1`)
+    && await evaluate(`document.querySelectorAll(".fx-eew .fx-eew-arearow").length === 2 && document.querySelector(".fx-eew .fx-eew-cd")?.textContent === ${JSON.stringify("震".repeat(32))}`);
+  check("P4-EEW2 長い区域名と 96 byte の Condition の大カードは一覧の 2 行が出て、字が行からはみ出さない", listed && await probe(fits), "list rows big");
+
+  // 固定の字の表（eew-cards.ts の FIXED）の幅が、本物の書体で量った幅以上か。代わりの書体では量らない
+  if (FONT_DIR != null) {
+    const short = await evaluate(`(async () => { const { FIXED } = await import("/display/eew-cards.js"); const ctx = document.createElement("canvas").getContext("2d");
+      const em = (weight, text) => { ctx.font = weight + " 100px 'BIZ UDPGothic'"; return ctx.measureText(text).width / 100; };
+      return [...FIXED].flatMap(([text, [w400, w700]]) => [[text, 400, w400, em(400, text)], [text, 700, w700, em(700, text)]]).filter(([, , table, real]) => table < real); })()`);
+    check("P4-EEW2 固定の字の表の幅が本物の書体の幅以上（400・700）", Array.isArray(short) && short.length === 0, JSON.stringify(short));
+  } else results.push({ id: "P4-EEW2 固定の字の表の幅が本物の書体の幅以上（400・700）", status: "Record", detail: "代わりの書体なので量らない" });
 
   // P4-EEW2 字の幅の見積もり: 欄ごとの byte の上限いっぱい（display-vocab.ts の WIRE_LIMITS）× 字の種類 × 訓練 × カードの形（1・2・3 件）。
-  // 照らすのは 3 つ: 行の DOM の高さ ≤ 宣言の高さ（scrollHeight ≤ clientHeight）、カードの下端 ≤ 置き場（最後の行の下端 ≤ カードの下端）、発表時刻が見える（カードの中で、行からはみ出さない）。
-  // 行の DOM が宣言より高い（見積もりが実の字より狭い）のは Fail で rc を赤にする。カードの下端を越える・発表時刻が見えない場面は直さず「Overflow」で一覧に残し、rc は赤にしない
-  // （何を切るかは作者の判断のカード。Q-EEW2-COND-CUT の仮の形のまま）
+  // 照らすのは 4 つ: 行の DOM の高さ ≤ 宣言の高さ（scrollHeight ≤ clientHeight）、カードの下端 ≤ 置き場（最後の行の下端 ≤ カードの下端）、発表時刻が見える（カードの中で、行からはみ出さない）、
+  // 欄の字が出ている（同じ字 5 字が続く所がカードにある。3 件の小さいカードは一覧を出さないので Condition だけ除く）。
+  // 置き場に入らない字は行の数に上限を置いて「…」で切る（作者の裁定 2026-12-15 夜、e0-left-clock の問い 2 A）ので、どれが欠けても Fail
   const KINDS = [["数字", "0"], ["英大文字", "W"], ["仮名", "ア"], ["漢字", "震"]];
   const full = (bytes, ch) => ch.repeat(Math.floor(bytes / Buffer.byteLength(ch)));
   const LIMIT = { hypo: 192, place: 192, cond: 96, cancel: 192, mag: 32, desc: 96 };
@@ -414,9 +438,9 @@ async function run() {
     server.publishWire(eewSnapshot(sequence, cards, 0), true);
     const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
     const read = painted ? await probe(limitRead) : null;
-    const estimated = read != null && read.length === count && read.every((card) => card.over === 0);
-    const placed = estimated && read.every((card) => card.below <= 0.5 && card.at);
-    results.push({ id: `P4-EEW2 上限 ${field} ${kindName}${training ? " 訓練" : ""} ${count} 件`, status: !estimated ? "Fail" : placed ? "Pass" : "Overflow", detail: JSON.stringify(read) });
+    const shown = field === "cond" && count === 3 ? true : await evaluate(`[...document.querySelectorAll(".fx-eew, .fx-eewc")].some((card) => card.textContent.includes(${JSON.stringify(ch.repeat(5))}))`);
+    const placed = read != null && read.length === count && read.every((card) => card.over === 0 && card.below <= 0.5 && card.at);
+    check(`P4-EEW2 上限 ${field} ${kindName}${training ? " 訓練" : ""} ${count} 件`, placed && shown, JSON.stringify({ shown, read }));
   }
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る

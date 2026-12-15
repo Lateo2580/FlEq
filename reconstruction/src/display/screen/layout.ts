@@ -37,11 +37,12 @@ function eewSlots(count: number, slots: readonly number[] = firstSlots(count)): 
   });
 }
 
-// 左の列の緊急地震速報のカードが 3 枚の間は下の中央の時刻だけの形（P4-EEW2-AC04 (5)、DS-CLOCK-12。表示スケール 100% だけ）
-const clockCentered = (count: number, slots: readonly number[] = firstSlots(count)): boolean => slots.slice(0, 6).filter((slot) => slot >= 3).length >= 3;
-function clockRect(count: number, slots?: readonly number[]): ShellRect {
+// 緊急地震速報のカード（取消は中身の高さ）のどれかが左下の時計と面で重なる間は、下の中央の時刻だけの形（P4-EEW2-AC04 (5)、DS-CLOCK-12、
+// 作者の裁定 2026-12-15 夜 e0-left-clock の問い 1 A。3 件以上の左の列の段 2、2 件の段 1、1 件の左の列のカード〔取消から生きた報に戻ったときなど〕が当たる。表示スケール 100% だけ）
+function clockRect(eew: readonly ShellRect[]): ShellRect {
   const { clock } = LAYOUT;
-  return clockCentered(count, slots) ? rect(clock.sixX, clock.y, clock.sixW, clock.h) : rect(clock.x, clock.y, clock.w, clock.h);
+  const corner = rect(clock.x, clock.y, clock.w, clock.h);
+  return eew.some((item) => overlaps(item, corner)) ? rect(clock.sixX, clock.y, clock.sixW, clock.h) : corner;
 }
 
 const shiftOf = (column: ShellColumn, r: ShellRect): ShellRect => rect(column === "left" ? r.x + LAYOUT.shift : r.x - LAYOUT.shift, r.y, r.w, r.h);

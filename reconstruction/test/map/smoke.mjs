@@ -33,7 +33,7 @@ const patch = (pattern, replacement) => {
   main = main.replace(pattern, replacement);
 };
 // frame の map・marks・mapTitle・status を window.__mapFrame で差し替える（値をつなぐ E0 発注 2 の前の検収）
-patch(/clipMiddle\(next\.cover\);/, (call) => `if (window.__mapFrame != null) next = { ...next, ...window.__mapFrame }; ${call}`);
+patch(/clipMiddle\(next\.cover\);/, (call) => `if (window.__mapFrame != null) Object.assign(next, window.__mapFrame); ${call}`);
 patch(/const view = overviewView\(mapScale\);/, "const view = overviewView(window.__mapScale ?? mapScale);");
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();");
 writeFileSync(join(modules, "main.js"), main);
