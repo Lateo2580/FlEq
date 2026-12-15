@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "152ba7fb4d12aa22fb750a4b1e3fa90906571abf",
-    "sha256": "c473e4823152858b54bef947cfd68432b60a119308738662e03cddb2a97f01de",
+    "sha256": "0505052d79be2f83384a95d5d993ad4e9f2a9970e5e461490d2033c1a81ec2f8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -913,7 +913,7 @@
         ],
         "resolveBy": "発注 3 の発注前点検",
         "requiredEvidence": [
-          "旧の countedEventIds は EventID だけで段階を持たない（daily-quake-counter.ts の DailyQuakePersistedV1）。新の counted は [EventID, 段階] で、取消のときの最大震度の数え直しと引上げで段階を読む（seismic-unit.ts の当日履歴の更新）。移すときの段階の決め方（recentQuakes の maxInt から作れる分と、作れない分）と、それで取消の後の当日の最大震度の出方が変わるか。P4-UQ-QUAKE-ROWS-002 で組に段階 −1（震度の分からない地震）が入り、件数・最大震度の日が発生日になった。旧の countedEventIds から移す件数と段階の意味が変わる。P4-UQ-QUAKE-ROWS-003 で組に鍵の時刻が入り〔[EventID, 段階, 鍵の時刻]〕、件数は発生から 24 時間の組の数になった。旧の当日の件数〔JST の暦日〕と数える期間が違う",
+          "旧の countedEventIds は EventID だけで段階を持たない（daily-quake-counter.ts の DailyQuakePersistedV1）。新の counted は [EventID, 段階] で、取消のときの最大震度の数え直しと引上げで段階を読む（seismic-unit.ts の当日履歴の更新）。移すときの段階の決め方（recentQuakes の maxInt から作れる分と、作れない分）と、それで取消の後の当日の最大震度の出方が変わるか。P4-UQ-QUAKE-ROWS-002 で組に段階 −1（震度の分からない地震）が入り、件数・最大震度の日が発生日になった。旧の countedEventIds から移す件数と段階の意味が変わる。（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
           "出方が変わるなら作者の判断カードにする"
         ]
       },
