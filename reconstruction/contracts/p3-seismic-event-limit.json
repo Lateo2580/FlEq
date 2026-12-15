@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ddf8240bd554e3619c1be64936c57236e4eb6f0",
-    "sha256": "a1ec3227c4b209504a2fdf97ecbb9ceb43da13f596fb73ce60603fe165926a2b",
+    "sha256": "384cdc69bba517fd0cc718b99a578eb6bc7f095fb395aa8f56a26ac5f33ddd95",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -266,7 +266,7 @@
         "requirement": "予約と器を件数の式にする（P3-SEL-D-RESERVE=B）: (1) seismic-unit.ts:69 の RESERVE_BYTES の頭の 1,470,281 は、512×1,833（取消記憶だけの event、p3-seismic-unit.json:310）＋256×530（取消記憶だけの長周期）＋3×94,403（当日履歴の上限、p3-seismic-unit.json:85）＋(512×4＋256)×49（K7 の発注 2a で取消記憶の ReportRef に足した controlDateTimeRaw の分）＝ 938,496＋135,680＋283,209＋112,896。これを EVENT_LIMIT×1,833＋LONG_PERIOD_LIMIT×530＋283,209＋(EVENT_LIMIT×4＋LONG_PERIOD_LIMIT)×49 の件数の式にする（512 のとき今と同じ値）。1024 で 2,509,129 で、増えは 512×1,833＋512×4×49 ＝ 938,496＋100,352 ＝ 1,038,848。NOTICE_GROWTH・MEMORY_GROWTH はもとから件数の式なので足し直さない (2) :63 の GENERATION_LIMIT に同じ増え（頭の件数の式 − 1,470,281）を足す（Q-QC-DECIDED (1)『退去できない記録の増えと同じ分だけ広げる』、seismic-unit.ts:61 のコメント）。器は 1024 で 26,519,529 の見込み。式は行の中で書き、行を足さない (3) 器は Pi で測った build（25,480,681）と変わるが、器は上限で state の持ち方は変えないので、同じ入力での state の大きさ（保存の encode の bytes）は変わらない。Pi の測り直しはしない（作者 2026-11-14 14:29 ごろ）。窓の山（effectiveLimits が 25,480,681）は pi-measure の照合（limitMismatch）で新しい build には復元できないので、記録の値を引くだけにする (4) 実装の後に確かめ、試験として残す（実不具合の再発防止、Q-SEL-RESERVE-RUN で再現した形。P3-SEISMIC-RESERVE-CLOSE-001 の後は、直す前の式でも受信は断られず回収の後も restored になり、代わりに予約を越えた分の控えが外れる〔Q-SEL-RESERVE-CLOSE (2)〕ので、試験の歯は seismicCapacityEvicted の期待に置く）: (a) 最悪の長さの取消記憶 EVENT_LIMIT 件＋長周期 LONG_PERIOD_LIMIT 件＋当日履歴の上限の state が decode で restored（reserveState〔seismic-capacity.test.ts:664〜、件数は P3-SEISMIC-RESERVE-CLOSE-001 で EVENT_LIMIT になった〕をそのまま使う。AC02 (2) の :476 の試験と同じでよい） (b) 受信: reserveState に新しい報を入れると、予約で断らず（capacityRejected にならず）、件数の超過として最古の記憶 1 件だけを退去して受理し、seismicCapacityEvicted の count が 1・event が EVENT_LIMIT 件・decode が restored（AC06 の式で件数の上限まで最悪の長さの記憶が予約に入り、予約の超過で控えを外さない）。直す前の式の写しでは count 549（event 293 件と長周期 256 件の全部）・event 732 件（Q-SEL-RESERVE-CLOSE (2)。P3-SEISMIC-RESERVE-CLOSE-001 の前の木では、記憶 838 件の state で 61 通目が capacityRejected、Q-SEL-RESERVE-RUN (1)） (c) 期限切れの回収: reserveState の記憶を EVENT_LIMIT−4 件にし、4 family の生きた地震 4 つを受けて期限で記憶にする。16 報の受信と回収のどこにも seismicCapacityEvicted が出ず（控えを外さない）、地震 4 つは期限切れの記憶で残り、event は EVENT_LIMIT 件、decode は restored。直す前の式の写しでは受信で計 546 件・回収で 3 件を外す（長周期 256 件の全部を含む。Q-SEL-RESERVE-CLOSE (2)。P3-SEISMIC-RESERVE-CLOSE-001 の前の木では回収の後に予約 2,384,147／2,383,689 で invalid、Q-SEL-RESERVE-RUN (1)）。(b)(c) は直す前の式に戻すと seismicCapacityEvicted の期待で落ちることを実装者が 1 回確かめて成果物に書く（起草の写しの結果は Q-SEL-RESERVE-CLOSE (2)） (5) 条文の改訂（統合担当、配送の commit、行の数を変えない）は artifactRequirements の原文の改訂 (5)",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
-          "reconstruction/contracts/p3-seismic-unit.json:308 «400aa754eeec502b»"
+          "reconstruction/contracts/p3-seismic-unit.json:308 «7df43c18ce6b7fa7»"
         ]
       }
     ],
