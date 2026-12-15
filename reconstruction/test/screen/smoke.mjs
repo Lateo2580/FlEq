@@ -433,14 +433,18 @@ async function run() {
       at: a != null && a.top >= c.top - 0.5 && a.bottom <= c.bottom + 0.5 && atRow.scrollHeight <= atRow.clientHeight + 1 }; })`;
   let sequence = 49;
   for (const [field, make] of Object.entries(FIELDS)) for (const [kindName, ch] of KINDS) for (const training of [false, true]) for (const count of [1, 2, 3]) {
-    const cards = Array.from({ length: count }, (_, i) => eewCard(i, { operation: training ? "training" : "normal", ...(i === 0 ? make(full(LIMIT[field], ch), count) : {}) }));
+    // 1 件は区域の一覧（412・622 を予測震度 4）を持つ大カード。一覧を出す報で 1 行も出なければ Fail（作者の裁定 2026-12-16 問い 2 A、ヘルツの 4 巡目の P2）
+    const cards = Array.from({ length: count }, (_, i) => eewCard(i, { operation: training ? "training" : "normal", ...(count === 1 ? { rows: [area("412", 4), area("622", 4)] } : {}),
+      ...(i === 0 ? make(full(LIMIT[field], ch), count) : {}) }));
+    const listed = count === 1 && field !== "place" && field !== "cancel";
     sequence += 1;
     server.publishWire(eewSnapshot(sequence, cards, 0), true);
     const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
     const read = painted ? await probe(limitRead) : null;
+    const rowsIn = listed ? await evaluate(`(() => { const c = document.querySelector(".fx-eew").getBoundingClientRect(); return [...document.querySelectorAll(".fx-eew .fx-eew-arearow")].filter((r) => r.getBoundingClientRect().bottom <= c.bottom + 0.5).length; })()`) : null;
     const shown = field === "cond" && count === 3 ? true : await evaluate(`[...document.querySelectorAll(".fx-eew, .fx-eewc")].some((card) => card.textContent.includes(${JSON.stringify(ch.repeat(5))}))`);
-    const placed = read != null && read.length === count && read.every((card) => card.over === 0 && card.below <= 0.5 && card.at);
-    check(`P4-EEW2 上限 ${field} ${kindName}${training ? " 訓練" : ""} ${count} 件`, placed && shown, JSON.stringify({ shown, read }));
+    const placed = read != null && read.length === count && read.every((card) => card.over === 0 && card.below <= 0.5 && card.at) && (!listed || rowsIn >= 1);
+    check(`P4-EEW2 上限 ${field} ${kindName}${training ? " 訓練" : ""} ${count} 件`, placed && shown, JSON.stringify({ shown, read, rowsIn }));
   }
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る

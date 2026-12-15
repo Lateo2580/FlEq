@@ -120,7 +120,7 @@ describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
   });
 
   it("件数の箱（screenFrame）: 6 枚で omitted 1・10 の矩形、omitted 0 と 5 枚以下で null", async () => {
-    const shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
+    const shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [] };
     const moreOf = async (count: number) => screenFrame({ state: { snapshot: await play(Array.from({ length: count }, (_, i) => synth(i + 1))), unsupported: false, changed: [], detail: null },
       nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell }).more;
     expect(await moreOf(7)).toEqual({ text: "緊急地震速報 ほか 1 件", rect: { x: 784.8, y: 863, w: 350.4, h: 80 } });
@@ -217,6 +217,16 @@ describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of 
     expect(areaOf(first)[2]).toBe(NAME(codes(1)[0]));
     expect(areaOf(first)[3]).toMatch(/^W+…$/);
     expect(bottom(card)).toBeLessThanOrEqual(AT_TOP);
+  });
+
+  // 作者の裁定 2026-12-16 問い 2 A の場面: 11:00 1 件、震源名 W 192 字、M6.6・深さ 40km、区域 412・622 を同じ予測震度 4。切らないと見出しが 910px で一覧が出ず、「1/2」がカードの下端の外に出た
+  it("大カードで見出しの字が置き場に入らないときは震源の行を減らして「…」で切り、一覧の 1 行と下の行がカードの中に残る", async () => {
+    const [big] = await cardsOf([synth(1, { hypocenter: "W".repeat(192), areas: [["412", "4", "4"], ["622", "4", "4"]],
+      body: (xml) => xml.replace(/-30000\//, "-40000/").replace(/>5\.8</, ">6.6<") })]);
+    expect(words(page(big)).find((value) => value.startsWith("震源"))).toMatch(/^震源 W+…$/);
+    expect(words(page(big))).toContain("M6.6 深さ 40km");
+    expect(areaRows(big).length).toBeGreaterThanOrEqual(1);
+    expect(big.inner?.every((rows) => height(rows) === 1000 && rows.at(-1)?.token === "eew-foot")).toBe(true);
   });
 
   it("大カードの一覧は入らない行を次のページへ送り、16 ページは点、17 ページは字だけ", async () => {

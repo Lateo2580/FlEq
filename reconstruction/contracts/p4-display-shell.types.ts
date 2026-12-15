@@ -51,15 +51,12 @@ export type ShellLayerResult = Readonly<{ top: readonly ShellPlacement[]; middle
 
 // 押したことで変わる状態。raised は左の列の上がったカードの id（DS-LAYER-06・15）、rightRaised は右の列のカードを全部上げているか（ページが送られても保つ、DS-LAYER-41・42）、rightCards は最後に見た右の列のカードがあるか（P4-DS2-D-EMPTY-SYNC）、eew は最後に見た緊急地震速報のカードの id の組（DS-LAYER-21）。
 // 下がった緊急地震速報のカードは状態に持たず導く（左の列の場所は上がったカードに重なるもの、右の列の場所は右の列が上がっていれば全部、P4-DS2-D-FALL-ON-PAGE）。
-// report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。base は押下で下げた緊急地震速報のカードの下げた時の報。覆う物は持たず、描いた frame の under から読む。
-// 基準は sync で運ばず、ここだけが持つ（P4-EEW2-D-BASE-IN-SHELL）。
-export type ShellBase = Readonly<{ id: string; report: ShellEewReport }>;
-export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[]; report: readonly (ShellEewReport | null)[];
-  base: readonly ShellBase[] }>;
+// report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。覆う物は持たず、描いた frame の under から読む。
+export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[]; report: readonly (ShellEewReport | null)[] }>;
 // reduceShell の事象。press はその時の frame と押した点（1920×1080 の座標。相手は点に描かれた一番手前の面）。
 // sync は snapshot を採るたびと描く前に当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列）と、開けるカードがあるか、slot の無い右の列のカードがあるか（P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。
 // left は集めた全部の slot の無い左の列のカードの id（消えたカードの id を raised から外す。S4 の「状態から消すのは E0」）。
-// frame はこの state で組んだ frame（描いた後の sync だけが渡し、ほかは null）。戻す判定と基準の外しは frame の under から読む（P4-EEW2-AC07 (3)(6)(7)）
+// frame はこの state で組んだ frame（描いた後の sync だけが渡し、ほかは null）。警報のカードを覆う物は frame の under から読む（P4-EEW2-AC07 (3)）
 export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }>
   | Readonly<{ kind: "sync"; eew: readonly string[]; report: readonly (ShellEewReport | null)[]; left: readonly string[]; openable: boolean; rightCards: boolean; frame: ShellFrame | null }>;
 
