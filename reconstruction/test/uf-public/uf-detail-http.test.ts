@@ -108,17 +108,21 @@ describe("P3-UFP-T10 acceptance: the detail path over HTTP", () => {
 
     it("closes a connection that stops draining an ok answer, once, and returns the slot once", async () => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      const fake = port(ok), response = new FakeResponse(false);
-      serve(fake, response);
-      await vi.advanceTimersByTimeAsync(1_999);
-      expect(response.status).toBe(200);
-      expect(response.destroyed).toBe(false);
-      expect(fake.done).not.toHaveBeenCalled();
-      await vi.advanceTimersByTimeAsync(1);
-      expect(response.destroyed).toBe(true);
-      expect(fake.done).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(5_000);
-      expect(fake.done).toHaveBeenCalledTimes(1);
+      // serveDetail は期限を performance.now からも引くので止める。本物のままだと混んだ runner で 1,999 ms の時点に切れる（P3-UFP-T10）。
+      const spy = vi.spyOn(performance, "now").mockReturnValue(0);
+      try {
+        const fake = port(ok), response = new FakeResponse(false);
+        serve(fake, response);
+        await vi.advanceTimersByTimeAsync(1_999);
+        expect(response.status).toBe(200);
+        expect(response.destroyed).toBe(false);
+        expect(fake.done).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(response.destroyed).toBe(true);
+        expect(fake.done).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(5_000);
+        expect(fake.done).toHaveBeenCalledTimes(1);
+      } finally { spy.mockRestore(); }
     });
 
     it("writes the root's timeout as 504 at the deadline, and closes at once when that is not drained either", async () => {
