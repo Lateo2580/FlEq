@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "caa897bcb876161190288573b6cc50bd41803d7fdffa8babaf322ed8cd5bbd89",
+    "sha256": "942c361fee8e742381ea84a4f97e630157d3f31e228f8741215f174bce960b17",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -221,7 +221,7 @@
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "区分（normal・training・test）ごとに 9 行で、並びと残す行も区分の中だけで決める。wire は normal・training・test の順に繋ぐ"
+      "rule": "区分（normal・training・test）ごとに 9 行で、並びと残す行も区分の中だけで決める。wire は normal・training・test の順に繋ぐ（P4-UQ-QUAKE-ROWS-003 で改めた: wire の行は 3 区分を混ぜて鍵の降順に並べ、同じ鍵は区分の順〔003 の AC05 (1)・DS-QROW-47〕）"
     }
   },
   "contract": {
@@ -372,7 +372,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-UQR-AC01",
-        "requirement": "行の数と並び（作者の裁定 A17・B4、P4-UQR-D-KEY・D-TIE）。(1) RECENT_LIMIT を 9 にする（区分ごとに数える形は変えない。P4-UQ-QUAKE-ROWS-003 で改めた: 通常 256・訓練と試験 9。(3)(4) の入れ直しの規則は 256 行の端にそのまま当て、受信ごとに全部を並べ直さず挿す位置を 1 回探す） (2) 並びの鍵は行の欄から Date.parse(originTimeRaw ?? reportDateTimeRaw)（両方 null か読めなければ最も古い扱い）、鍵の降順、同じ値は EventID の字（UTF-16 の順）の降順。:470 は、発生時刻が無ければ報の時刻で判定し、発生時刻が 40 字を超えれば今日の判定を通さない（行を作らず、ある行も触らない）。件数・最大震度・counted の :460 の判定（recovery は生の発生時刻）は変えない（表 §3 の 14''） (3) 行を作ったら（:471 の今日の判定と :474 の条件は今のまま）、その EventID の行を除いた行に作った行を足して (2) で並べ、先頭の 9 行を残す。作った行が 10 番目以降に並び、その EventID の行が前に無かったときは、recent の配列を前と同じ object のまま残す。取消は採用の後に active な寄与が残るかで分ける。全取消は今どおり、行があれば前の行に cancelled: true を付けて位置を変えず（:480）、行が無ければ作らない。一部取消は active の受信と同じで、採用の後の公開事実から行を作り直し、鍵も採用の後の facts から作る（行の外の地震が入る・行の中の地震が動くことがある、表 §3 の 11'・12'） (4) 表 §3 の 1〜14（5'・5''・11'・12'・14'・14'' を含む）の列で、行の並びが表のとおりになる。行の中の地震の訂正は、発生時刻が同じなら位置を変えず、発生時刻が変われば新しい鍵の位置へ動く。9 行の外の地震は、訂正で鍵が 9 行の内に入るときだけ入る (5) 並べる所は seismic-unit.ts の 1 か所だけ。display-wire.ts:501 は並べ直さず、通常・訓練・試験の順に繋ぐ (6) 件数・最大震度・counted・日の切替えの規則は変えない（(2)(6) の件数・最大震度の規則と、(3) の全取消は P4-UQ-QUAKE-ROWS-002 で改めた: 件数も発生日で数え、全取消の印は日の判定によらず取消でない行に付ける）",
+        "requirement": "行の数と並び（作者の裁定 A17・B4、P4-UQR-D-KEY・D-TIE）。(1) RECENT_LIMIT を 9 にする（区分ごとに数える形は変えない。P4-UQ-QUAKE-ROWS-003 で改めた: 通常 256・訓練と試験 9。(3)(4) の入れ直しの規則は 256 行の端にそのまま当て、受信 1 回の計算は O(区分の行 ≤ 256) で全件 × 全件にしない） (2) 並びの鍵は行の欄から Date.parse(originTimeRaw ?? reportDateTimeRaw)（両方 null か読めなければ最も古い扱い）、鍵の降順、同じ値は EventID の字（UTF-16 の順）の降順。:470 は、発生時刻が無ければ報の時刻で判定し、発生時刻が 40 字を超えれば今日の判定を通さない（行を作らず、ある行も触らない）。件数・最大震度・counted の :460 の判定（recovery は生の発生時刻）は変えない（表 §3 の 14''） (3) 行を作ったら（:471 の今日の判定と :474 の条件は今のまま）、その EventID の行を除いた行に作った行を足して (2) で並べ、先頭の 9 行を残す。作った行が 10 番目以降に並び、その EventID の行が前に無かったときは、recent の配列を前と同じ object のまま残す。取消は採用の後に active な寄与が残るかで分ける。全取消は今どおり、行があれば前の行に cancelled: true を付けて位置を変えず（:480）、行が無ければ作らない。一部取消は active の受信と同じで、採用の後の公開事実から行を作り直し、鍵も採用の後の facts から作る（行の外の地震が入る・行の中の地震が動くことがある、表 §3 の 11'・12'） (4) 表 §3 の 1〜14（5'・5''・11'・12'・14'・14'' を含む）の列で、行の並びが表のとおりになる。行の中の地震の訂正は、発生時刻が同じなら位置を変えず、発生時刻が変われば新しい鍵の位置へ動く。9 行の外の地震は、訂正で鍵が 9 行の内に入るときだけ入る (5) 並べる所は seismic-unit.ts の 1 か所だけ。display-wire.ts:501 は並べ直さず、通常・訓練・試験の順に繋ぐ (6) 件数・最大震度・counted・日の切替えの規則は変えない（(2)(6) の件数・最大震度の規則と、(3) の全取消は P4-UQ-QUAKE-ROWS-002 で改めた: 件数も発生日で数え、全取消の印は日の判定によらず取消でない行に付ける）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/view-projector/display-wire.ts",
@@ -432,7 +432,7 @@
       },
       {
         "id": "P4-UQR-AC07",
-        "requirement": "受信経路の計算量（AGENTS.md）。受信 1 回で並べ直すのは、その区分の高々 9 行と作った 1 行だけ。全件の走査・当日履歴や state の全体の直列化を足さない。byte は今の historyBytes（行の配列ごとの cache）のまま数える。wire の行の組み立ては今どおり内容版が変わったときだけで、高々 27 行（P4-UQ-QUAKE-ROWS-003 で改めた: 通常の行は 256 行になり、受信 1 回は全部を並べ直さず挿す位置を 1 回探す。wire の行の組み立ては内容版が変わったときだけで、表示の順の全部の行を組み、wire に載せるのは先頭 55 行〔003 の AC07・D-WIRE-ROWS〕）",
+        "requirement": "受信経路の計算量（AGENTS.md）。受信 1 回で並べ直すのは、その区分の高々 9 行と作った 1 行だけ。全件の走査・当日履歴や state の全体の直列化を足さない。byte は今の historyBytes（行の配列ごとの cache）のまま数える。wire の行の組み立ては今どおり内容版が変わったときだけで、高々 27 行（P4-UQ-QUAKE-ROWS-003 で改めた: 通常の行は 256 行になり、受信 1 回の計算は O(区分の行 ≤ 256)。wire の行の組み立ては内容版が変わった回だけで O(m ≤ 274)、wire に載せるのは先頭 55 行〔003 の AC07・D-WIRE-ROWS〕）",
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/src/units/seismic/seismic-unit.ts",
@@ -449,7 +449,7 @@
       },
       {
         "id": "P4-UQR-AC09",
-        "requirement": "旧の経路（P4-UQR-D-LEGACY、表 §6）。A のとき: toSeismicView と旧の projector（view-projector.ts の fixedBytes・要約の規則）は変えず、旧の /events の U-Q の view に区分ごとに 9 行と新しい 2 欄が出る。旧の U-Q の view の増えの上界は ＋48,852 byte（増えた 12 行 ×〔元の欄 2,310 ＋ 足した欄 1,656〕＋ 元の 15 行 × 84）で、旧の分野の予算 65,536 と要約の規則は今のまま（T0 で消える）。B のとき: 旧の projector が U-Q の view を旧の snapshot に入れる所（view-projector.ts:799 の行の中）で daily を区分ごとに先頭の 5 行と B0 までの欄に切る。toSeismicView では切らない（新しい経路の display-wire.ts:501 と :734 も同じ view を読むので、切ると新しい経路の 6〜9 行目が消える）。display-wire.ts:501 は変えない。どちらでも端末の表示は変わらない（P4-UQ-QUAKE-ROWS-003 で改めた: 旧の projector が U-Q の view を旧の snapshot に入れる所〔view-projector.ts:799 の行の中〕で daily の行を区分ごとに新しい 9 行に切る〔003 の D-LEGACY=A〕。toSeismicView では切らず、組は切らない）",
+        "requirement": "旧の経路（P4-UQR-D-LEGACY、表 §6）。A のとき: toSeismicView と旧の projector（view-projector.ts の fixedBytes・要約の規則）は変えず、旧の /events の U-Q の view に区分ごとに 9 行と新しい 2 欄が出る。旧の U-Q の view の増えの上界は ＋48,852 byte（増えた 12 行 ×〔元の欄 2,310 ＋ 足した欄 1,656〕＋ 元の 15 行 × 84）で、旧の分野の予算 65,536 と要約の規則は今のまま（T0 で消える）。B のとき: 旧の projector が U-Q の view を旧の snapshot に入れる所（view-projector.ts:799 の行の中）で daily を区分ごとに先頭の 5 行と B0 までの欄に切る。toSeismicView では切らない（新しい経路の display-wire.ts:501 と :734 も同じ view を読むので、切ると新しい経路の 6〜9 行目が消える）。display-wire.ts:501 は変えない。どちらでも端末の表示は変わらない（P4-UQ-QUAKE-ROWS-003 で改めた: 旧の projector が U-Q の view を旧の snapshot に入れる所で daily の行を区分ごとに新しい 9 行に切る〔003 の D-LEGACY=A〕。toSeismicView では切らず、組は切らない）",
         "evidenceRefs": [
           "reconstruction/src/view-projector/view-projector.ts",
           "reconstruction/src/units/seismic/seismic-unit.ts"

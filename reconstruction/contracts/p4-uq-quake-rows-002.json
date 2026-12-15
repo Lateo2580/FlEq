@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "34584be21481cc475a1cc7bc111d406b382b5c7c",
-    "sha256": "e5267d773f760e0459ece78e671b8dd0abea0ce7987be844ec75b2093d43812f",
+    "sha256": "4afc3db82fd98f0762c86d5db3a49f06745e3b79d2fac00a875c56dd39a878cf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -309,7 +309,7 @@
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "件数・最大震度・counted・行は区分（normal・training・test）ごとの当日履歴で数え、訓練・試験の報は normal の件数に入らない。wire は normal・training・test の順に繋ぐ"
+      "rule": "件数・最大震度・counted・行は区分（normal・training・test）ごとの当日履歴で数え、訓練・試験の報は normal の件数に入らない。wire は normal・training・test の順に繋ぐ（P4-UQ-QUAKE-ROWS-003 で改めた: wire の行は 3 区分を混ぜて鍵の降順に並べ、同じ鍵は区分の順〔003 の AC05 (1)・DS-QROW-47〕）"
     }
   },
   "contract": {

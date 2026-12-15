@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3434966e629f0c704447c8521ad897604ee285fd",
-    "sha256": "f8add9aed43b81854559ed9c7f91d398e489187e63821c29e84454392ac0f189",
+    "sha256": "9fcc31c4f84166854ae0f43de3697f96a4051b51c31746e3557ab50a8433ffca",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -512,7 +512,7 @@
         "referenceIds": [
           "P4-DV-AC04"
         ],
-        "behavior": "契約の境界。9 分野の包みを 65,536 byte の少し下と少し上の形（U-Y のカード 8 枚に区域列を持たせた形を含む）で組み、(a) 全体が 1,048,576 以下なら 65,536 を超えた分野も full のまま (b) 全体が超えたら 65,536 を超えた 9 分野だけ要約になり、要約は今の形でカードを持たず 3,882 byte 以下、保護 3 分野は要約にならない (c) どの組でも公開した snapshot の全体が 1,048,576 以下で、(b) の後は 1,038,492 以下。O09 の筋書きを流し（restart は sequences の指定どおり空の owner と新しい stream から。fixture の無い receive と injectFailure は流さない。P4-DISPLAY-VOCAB-002）、各公開が 1,048,576 以下"
+        "behavior": "契約の境界。9 分野の包みを 65,536 byte の少し下と少し上の形（U-Y のカード 8 枚に区域列を持たせた形を含む）で組み、(a) 全体が 1,048,576 以下なら 65,536 を超えた分野も full のまま (b) 全体が超えたら 65,536 を超えた 9 分野だけ要約になり、要約は今の形でカードを持たず 3,882 byte 以下、保護 3 分野は要約にならない (c) どの組でも公開した snapshot の全体が 1,048,576 以下（1,038,492〔上界 448,668 ＋ 9 × 65,536〕は、65,536 を超えた 9 分野を全部要約にしたときの上界。要約は全体が 1,048,576 以下になったら止まるので、途中で止まった組には当てない）。O09 の筋書きを流し（restart は sequences の指定どおり空の owner と新しい stream から。fixture の無い receive と injectFailure は流さない。P4-DISPLAY-VOCAB-002）、各公開が 1,048,576 以下"
       },
       {
         "testId": "P4-DV-T03",

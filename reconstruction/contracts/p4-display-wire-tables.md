@@ -171,7 +171,7 @@ owner は、表示差分があるか内容版が変わったときだけ view �
 |---|---|---|---|---|---|
 | eew（U-E） | U-W の `areas`（行のページ・pageBudget） | id・rev は §2.1。行は current の区域の全行（未知コード・重なった行・Condition の字） | 要約にしない（H37） | urgent | E0。印からの操作 |
 | tsunami（U-T） | 索引は U-W の `index`、予報区と観測点は U-W の `areas`、付加文は U-V・U-N の本文 1 件 | part は `index`・`areas`（既知・未知・コードなしの全行）・`stations`・`comment`。付加文は 4,096 字で、escape の最悪 24,576 byte でも 1 応答に入る | 要約にしない（H37） | urgent | T0。D-B0-TSUNAMI-DETAIL |
-| earthquake（U-Q） | 索引は U-W の `index`、震度の要素は U-W の `areas` | part は `index`・`event`（震度の要素と既知でない区域。U-Q の既知でない区域を読む part は `event` だけで、`areas` は置かない）。rev は event の object の JSON の sha256（§2.1）。r11: 長周期の見出しの `ref` も `event` の part で開く。`event` の応答は、見出しの欄が 1 応答に入らないとき、その欄の値を外して欄の名を `omittedFields` に挙げる | 要約にしない（H37） | seismic | C0 発注 2。行から開く操作 |
+| earthquake（U-Q） | 索引は U-W の `index`、震度の要素は U-W の `areas` | part は `index`・`event`（震度の要素と既知でない区域。U-Q の既知でない区域を読む part は `event` だけで、`areas` は置かない）。rev は event の object の JSON の sha256（§2.1）。r11: 長周期の見出しの `ref` も `event` の part で開く。`event` の応答は、見出しの欄が 1 応答に入らないとき、その欄の値を外して欄の名を `omittedFields` に挙げる。P4-UQ-QUAKE-ROWS-003 で `rows` を足した（id を持たず `revision`＝U-Q の contentRevision と `page`、1 ページ 32 行、owner に並ばず root が返す） | 要約にしない（H37） | seismic | C0 発注 2。行から開く操作 |
 | weatherCurrent（U-W） | 既存（P3-UW-CANON-001） | 無し | 既存（`part=index`・`revision=contentRevision`） | weatherCurrent | C0 |
 | weatherTimeseries（U-F） | 既存（P3-UF-PUBLIC-001） | 無し | 既存 | deferred | C1 |
 | nankai・volcano（U-N・U-V） | 本文は既存（P3-BULLETIN-TEXT-API-001）、索引は U-W の `index` | `part=index` を足す（要約に subject が無いため。subject と revision の組 約 170 byte × 64 件で要約 4 KiB に入らない、`nankai-unit.ts:31`・`volcano-unit.ts:35`） | `part=index`・`revision=contentRevision`・`page` | urgent | C1（C1-1）（P4-DISPLAY-VOCAB-001 の後: 9 分野の索引の項目と part=item・unreadable は表示語彙。同契約の表 §5） |
@@ -188,12 +188,12 @@ urgent の場所の詳細は、開始済みの射影の非中断区間も E01 �
 | part | id | revision | 参照を持つ所 |
 |---|---|---|---|
 | U-E の `areas`、U-T の `areas`・`stations`・`comment`、U-Q の `event`（長周期の見出しの `ref` もここで開く、r11）、U-L・U-R・U-B・U-Y の項目 | sha256(JSON.stringify([unit, operation, subject])) の hex | その part が返す view の object の JSON の sha256 の hex（§2.1） | snapshot のカード・見出し・行の `ref`（保護 3 分野）、索引の項目（U-L・U-R・U-B・U-Y）（P4-DISPLAY-VOCAB-001 の後: 9 分野の索引の項目と part=item・unreadable は表示語彙。同契約の表 §5） |
-| 各分野の `index`（U-T・U-Q・U-N・U-V・U-M・U-L・U-R・U-B・U-Y） | 持たない | 分野の contentRevision（U-W・U-F の index と同じ） | 分野の包みの contentRevision |
+| 各分野の `index`（U-T・U-Q・U-N・U-V・U-M・U-L・U-R・U-B・U-Y）、U-Q の `rows`（P4-UQ-QUAKE-ROWS-003 で足した） | 持たない | 分野の contentRevision（U-W・U-F の index と同じ） | 分野の包みの contentRevision |
 | U-N・U-V の本文 `text`（P3-BULLETIN-TEXT-API-001。U-M の本文は B0 で足さない、r11） | view の生の subject | view の source の inputId・reportDateTimeRaw・controlDateTimeRaw を順に並べた JSON 配列の字（spec:1339 の 4、`p3-bulletin-text-api.types.ts:3`〜`:7`） | U-N・U-V の `index` の項目が、この id と revision をそのまま載せる（hash にしない）（P4-DISPLAY-VOCAB-001 の後: 9 分野の索引の項目と part=item・unreadable は表示語彙。同契約の表 §5） |
 | 読めない報のカードの `raw` | カードの inputId | `receivedAt` | カードの欄 |
 | U-W・U-F の既存の part | 今のまま（P3-UW-CANON-001・P3-UF-PUBLIC-001） | 今のまま | 今のまま |
 
-結論: §2.2 の part だけで、どの要求も参照の出どころが 1 つに決まる。保護 3 分野の参照は新しい経路の snapshot にある。9 分野の index の最初の要求に要る contentRevision は、9 分野を新しい経路に載せる後の契約が wire に置く（それまで index の part は旧の `/events` の包みの contentRevision で引ける）。9 分野の index の part は B0 に残す（統合担当の決め 18:4x。計画 §3.2 で http-sse.ts の分野ごとの詳細の API は B0 が全部作り、C1 は触らない。後の契約に移すと http-sse.ts を触る契約が 1 本増える）。9 分野の index の最初の要求に要る contentRevision は、後の契約が新しい経路に載せるまで、旧 /events の包みから引く。
+結論: §2.2 の part だけで、どの要求も参照の出どころが 1 つに決まる（P4-UQ-QUAKE-ROWS-003 の後: U-Q の `rows` も index と同じく id を持たず、U-Q の contentRevision で引く。応答は root が返す）。保護 3 分野の参照は新しい経路の snapshot にある。9 分野の index の最初の要求に要る contentRevision は、9 分野を新しい経路に載せる後の契約が wire に置く（それまで index の part は旧の `/events` の包みの contentRevision で引ける）。9 分野の index の part は B0 に残す（統合担当の決め 18:4x。計画 §3.2 で http-sse.ts の分野ごとの詳細の API は B0 が全部作り、C1 は触らない。後の契約に移すと http-sse.ts を触る契約が 1 本増える）。9 分野の index の最初の要求に要る contentRevision は、後の契約が新しい経路に載せるまで、旧 /events の包みから引く。
 
 ## 3. 新旧の wire の切替点
 

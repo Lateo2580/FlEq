@@ -43,7 +43,7 @@
 | reconstruction/src/units/seismic/seismic-unit.ts:455 «5b5137ee29e8d978» | 件数の判定 `isToday`（JST の日が今日） | 窓の判定 J24（§2.1） |
 | reconstruction/src/units/seismic/seismic-unit.ts:465 «8f268f23d6641dd2» | 2,048 組で埋まった後は、組を足さずに件数だけ 1 増やす | 埋まった後の地震は数えない（§2.4） |
 | reconstruction/src/units/seismic/seismic-unit.ts:471 «a10be15eb62eb0b8» | 行は発生日が今日のときだけ作る | 窓の判定 J24 を通るときだけ作る |
-| reconstruction/src/units/seismic/seismic-unit.ts:481 «947e5ce75abb641f» | 受信ごとに行を全部並べ直し先頭 9 行に切る | 上限の 256 行で切る。全部を並べ直さない（AC07） |
+| reconstruction/src/units/seismic/seismic-unit.ts:481 «6704b90f5f6e9cbb» | 受信ごとに行を全部並べ直し先頭 9 行に切る | 上限の 256 行で切る。全部を並べ直さない（AC07） |
 | reconstruction/src/units/seismic/seismic-unit.ts:1231 «ca7b6bddccace129» | 期限の入力で、次の 0 時を過ぎた区分の履歴を空にする | 期限の来た行と組だけを外し、最大震度を組から数え直す |
 | reconstruction/src/units/seismic/seismic-unit.ts:1390 «90e06a02e5617810» | view の semanticRevision に dayKey と件数 | 件数（組の数）だけ |
 | reconstruction/src/units/seismic/seismic-unit.ts:1617 «d50d4090b740a938» | 復元は行 9 以下・組 2,048 以下・件数 ≥ 組の数 | §2.11 |
@@ -254,7 +254,7 @@ wire の schemaVersion は p4-display-wire-v3 のまま（002 の D-WIRE-SHAPE=A
 | P3-RECOVERY-001 | P3-REC-AC12、P3-REC-T22 (a)（reconstruction/contracts/p3-recovery.json:1367 «59a83421fe68f926»） | 作者の裁定「数えない」（Q-REC-PRECHECK-6 の N1。統合担当が条文にした形は、取り直しの報は発生の JST 暦日が受理の日の地震だけを当日の件数に足す）。数える期間を発生から 24 時間にした DS-QROW-41 の下での読みは、作者の裁定 2026-12-15 朝で D-RECOVERY-24=A（§2.15）。前の日 23:59 発生を翌 07:00 に取り直すと 1 件になる（S16）。発生時刻の無い取り直しを数えないのは変えない |
 | P4-DISPLAY-WIRE-001 | AC03（表 §1.2 の「区分ごとに 9 行」）、AC09（当日の件数）、AC16、表 §5.6、`WireDetailRequest` | 55 行・混ぜた順、24 時間の件数、`heldRows`・`droppedOld`、`part: "rows"` |
 | P4-DISPLAY-CAPACITY-001 | AC06（区分ごとに 9 行）、AC01・AC07 の `NEW_PATH_FIXED_BOUND` | 55 行、448,668 |
-| P4-DISPLAY-CAPACITY-002 | AC06（27 行） | 55 行 |
+| P4-DISPLAY-CAPACITY-002 | AC06（27 行） | 55 行（配送で当てなかった。理由は Q-UQR3-DELIVERY の (1)） |
 | P4-DISPLAY-SHELL-001 | AC05 (7)、AC08 (11) | C0 の発注で宣言（§6） |
 | 表示設計 spec | DS-QROW-45（1 行の数の数え方は D-DROPPED=A）、DS-OPEN-130（保存と配信の分け方と、記録が退去した行が残る。D-RECORD=A は DS-OPEN-130 の統合担当の決めの案を裏返す） | 作者の裁定 2026-12-15 朝の答えを写して閉じる |
 | P4 発注計画 | :124 の「区分ごとに 9 行」、計画 §2.3 の表（DS-OPEN-109） | 003 を足す |

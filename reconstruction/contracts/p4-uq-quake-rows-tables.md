@@ -21,7 +21,7 @@
 | 今日の判定 | reconstruction/src/units/seismic/seismic-unit.ts:470 «04309d73ae303ca1»・reconstruction/src/units/seismic/seismic-unit.ts:471 «a10be15eb62eb0b8» | 発生時刻（無ければ報の ReportDateTime）が受信日と同じときだけ行に入れる。読めなければ入れない（配送の後は、40 字を超えるか時差を明示した ISO の形〔`ISO_TIME`、:416〕でない発生時刻〔無ければ報の時刻〕の報は今日の判定を通さない。Q-UQR-ISO-TIME） | :470 で、40 字を超える発生時刻の報は今日の判定を通さない（行を作らず、ある行も触らない。D-KEY=A。判定と並びの鍵を同じ字にそろえる） |
 | 行の時刻の欄 | reconstruction/src/units/seismic/seismic-unit.ts:416 «470caddb3f83fb82»・reconstruction/src/units/seismic/seismic-unit.ts:476 «ae5d7bf973b11c83» | 発生時刻・報の時刻は 40 字を超えると null。報の時刻は行を作り直した報（最後に採った報）の値 | 変えない。並びの鍵はこの 2 つの欄から作る（§2.1）。報の時刻は受理が 25 字以内に限る（seismic.ts:58・:66）ので null にならない |
 | 行を作る所 | reconstruction/src/units/seismic/seismic-unit.ts:479 «e4a336a91427df0c» | 津波は評価の文だけ（VXSE52・VXSE53 の文、VXSE51 は null）、128 字で切る（配送の後はコードの組 `tsunamiCodes`・`omittedTsunamiCodes` も入れる） | 同じ所でコードの組を足す（§2.3） |
-| 行を入れて切る所 | reconstruction/src/units/seismic/seismic-unit.ts:481 «947e5ce75abb641f» | 作った行を先頭へ入れ、先頭の 5 行を残す（最後に受けた順。配送の後は発生の新しい順に並べて先頭の 9 行） | 並べ直して先頭の 9 行を残す（§3） |
+| 行を入れて切る所 | reconstruction/src/units/seismic/seismic-unit.ts:481 «6704b90f5f6e9cbb» | 作った行を先頭へ入れ、先頭の 5 行を残す（最後に受けた順。配送の後は発生の新しい順に並べて先頭の 9 行） | 並べ直して先頭の 9 行を残す（§3） |
 | 公開事実の津波の欄 | reconstruction/src/units/seismic/seismic-unit.ts:246 «142e88a6b31d85cb»・reconstruction/src/units/seismic/seismic-unit.ts:250 «7ecce1cc8e4edafa» | VXSE53・VXSE52 の新しい方、どちらも無ければ VXSE51 の寄与の固定付加文（コードの組と文） | 変えない。コードの組はこの寄与から取る |
 | 固定付加文の受理 | reconstruction/src/domains/seismic/seismic.ts:184 «ad38c48131d2f23d» | Code の字を空白で割った全部の字。件数・字の形の上限は無い | 変えない。行に写すときに上限を当てる（§2.3） |
 | 深さの受理 | reconstruction/src/domains/seismic/seismic.ts:161 «98d0ec818bf2681f»・reconstruction/src/domains/seismic/seismic.ts:163 «a8792c11809bf6f1» | description の「深さ N km 以上」は range lower、「未満」「以下」は range upper（2 つを区別しない）。数と食い違えば number のまま（depthConflict） | 変えない |
@@ -201,7 +201,7 @@ A `p4-display-wire-v3` のまま（推奨）。行を読む描画（C0）はま�
 
 ### 5.3 容量の表の 1,610 と a17count の 1,621 の差（11 公開）
 
-- a17count の 1,621・1,133,421 は、量り直す前の m2-M5.json（9 分野の和の最大 715,291）の全部の公開の U-W に、U-W の最大どうしの差 40,696（229,286 − 188,590）を一律に足した推計。容量の表の 1,610・1,133,457 は、量り直した M5（9 分野の和の最大は 07:40:59 の 756,023、reconstruction/contracts/p4-display-capacity-tables.md:64 «8edc171e36a95031»）に 377,434 を足した値で、統合担当の量り直し（§5.2）でも同じ 1,610・1,133,457 が出た。差は入力の違い（一律に足した推計と量り直した値）から出る。
+- a17count の 1,621・1,133,421 は、量り直す前の m2-M5.json（9 分野の和の最大 715,291）の全部の公開の U-W に、U-W の最大どうしの差 40,696（229,286 − 188,590）を一律に足した推計。容量の表の 1,610・1,133,457 は、量り直した M5（9 分野の和の最大は 07:40:59 の 756,023。c7bdd8dd の木の当時の値で、P4-QUAKE-COMMENTARY-TEXT-001 の Q-QCT-CAPACITY-M5 の remaining (2) に記録がある。今の reconstruction/contracts/p4-display-capacity-tables.md の §2.2 は 758,477）に 377,434 を足した値で、統合担当の量り直し（§5.2）でも同じ 1,610・1,133,457 が出た。差は入力の違い（一律に足した推計と量り直した値）から出る。
 
 ## 6. 旧の経路への影響（D-LEGACY）
 
