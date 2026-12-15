@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "15594f7b91efa50b13a9cdef36e6c26e9c17bfbbf984dbc07534bd4c4a892f39",
+    "sha256": "02a209fe487643ef20b79adade016f8bb4f29aa82f0ddc9efc0b9c5f4bfdbdb0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -261,7 +261,7 @@
     "contractId": "P4-MAP-001",
     "mode": "implementation",
     "objective": "M0 の発注 1（計画 §2.1 の M0 の行、表示設計 spec §19 の DS-MAP-40）。全部の表示種別×段の表（rank・色・地図に塗らない種別）を作る。全体図の海・陸・県境・海岸の線（枠なしで、そのときの表示スケールで左右の列の間に固定）、形の file を配る route、緊急地震速報の予測の地図の部品（細分区域の予測震度の塗りと区域の字、予測震度 0 の灰の面と不明の網掛け、震央の × 印と名札〔訓練の報の無彩色の × 印と札「訓練」、右の列の手前へ寄せる名札、重なる名札をずらす所を含む〕、札「予測震度」、震度 7 の枠〔小さい区域は外側〕、最大予測震度のみの報を出さない出力の条件）を作る（表示設計 spec §20 の DS-MAP-75〜81 を含む）。値をつなぐのは E0 発注 2。Pi の段 1 で使う、受信で寄せる形・寄せない形の試作と描画方式の測定の script を置く。設計の表は reconstruction/contracts/p4-map-tables.md",
-    "baseOid": "unassigned",
+    "baseOid": "c9531f6dba74017a4d783135ceb784f44a5c4d13",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
