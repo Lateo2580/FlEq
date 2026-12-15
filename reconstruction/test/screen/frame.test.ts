@@ -24,7 +24,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
   it("(a)(b) snapshot が無い・unsupported ならカード 0 で時計だけ、札は版が合わないときだけ。平常は札なし", () => {
     use(cards([card("c", "right", { forms: [form(90, rows(1))] })]));
     const none = screenFrame(input({ ...live, snapshot: null }));
-    expect(none).toMatchObject({ cards: [], status: [], map: [], marks: [], clock: { rect: rect(40, 960, 540, 80), date: "2026/11/25", time: "21:34", sec: "00" } });
+    expect(none).toMatchObject({ cards: [], status: [], map: [], marks: [], mapTitle: null, clock: { rect: rect(40, 960, 540, 80), date: "2026/11/25", time: "21:34", sec: "00" } });
     expect(screenFrame(input({ ...live, unsupported: true })).status).toEqual(["受け取った情報を表示できません"]);
     expect(screenFrame(input({ ...live, unsupported: true })).cards).toEqual([]);
     expect(screenFrame(input(live))).toMatchObject({ status: [], cards: [{ id: "c" }] });

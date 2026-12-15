@@ -95,7 +95,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     browserAssets: { htmlPath: resolveRepoPath("reconstruction/src/display/chrome-eew/index.html"),
       moduleDirectory: resolveRepoPath("reconstruction/dist/chrome-eew/src/display/chrome-eew") },
     onMarker: (marker, displayVersion) => emit({ kind: "marker", point: "T4", runId, displayVersion, monotonicMs: marker.monotonicMs }),
-    onSerialize: ({ version, bytes, durationMs }) => emit({ kind: "publishSerialization", displayVersion: version, bytes, durationMs }), detail: (request) => root.requestDetail(request), wireAssets: { htmlPath: resolveRepoPath("reconstruction/src/display/screen/index.html"), moduleDirectory: resolveRepoPath("reconstruction/dist/screen/src/display/screen") },
+    onSerialize: ({ version, bytes, durationMs }) => emit({ kind: "publishSerialization", displayVersion: version, bytes, durationMs }), detail: (request) => root.requestDetail(request), wireAssets: { htmlPath: resolveRepoPath("reconstruction/src/display/screen/index.html"), moduleDirectory: resolveRepoPath("reconstruction/dist/screen/src/display/screen"), mapDirectory: resolveRepoPath("reconstruction/assets/gis/shapes") },
   }); let displayQueue: Promise<unknown> = Promise.resolve(); if (config.displayPort != null) server = await startDisplayServer(displayOptions(config.displayPort)); // P3-CLI-D-O2-HOST-LINES: 表示と門の包みは startRuntime の間から呼ばれるので、読む変数はここで宣言する
 
   // P3-C3A-AC01: one resident owner thread per execution place (dist worker entry), created once here, never per input or request.

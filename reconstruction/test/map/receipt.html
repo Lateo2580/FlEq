@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>受信で寄せる形・寄せない形の試作（P4-MAP-AC08）</title>
+<style>
+  /* 試作のページ（製品の外）。製品の module の写し（/display/map.js・/display/tokens.js）で描く */
+  body { margin: 0; background: #000; color: #e8ecef; font: 20px "BIZ UDPGothic", sans-serif; }
+  #panels { display: flex; gap: 8px; }
+  .panel { flex: 1; }
+  .panel svg { display: block; width: 100%; aspect-ratio: 1920 / 1080; background: #0c1028; }
+  .panel h2 { margin: 4px 8px; font-size: 22px; }
+  #values { margin: 8px; }
+</style>
+</head>
+<body>
+<div id="panels">
+  <div class="panel"><h2>A 全体図のまま、震度 4 の区域を短く光らせる</h2><svg id="a" viewBox="0 0 1920 1080"></svg></div>
+  <div class="panel"><h2>B 描ける区域の全体を箱に入れるまで寄せ、時間の後に全体図へ戻す</h2><svg id="b" viewBox="0 0 1920 1080"></svg></div>
+</div>
+<div id="values"></div>
+<script type="module">
+import { overviewView, readShapes, shapePaths } from "/display/map.js";
+import { COLORS, LAYOUT } from "/display/tokens.js";
+
+// 試作の値（計画 §5.1 の D-RECEIPT-CAMERA。Pi の段 1 で見て決める）
+const FLASH_MS = 1500, ZOOM_MS = 800, HOLD_MS = 10000;
+document.getElementById("values").textContent = `光らせる時間 ${FLASH_MS}ms・寄せる時間 ${ZOOM_MS}ms・戻すまでの時間 ${HOLD_MS}ms（試作の値）`;
+const TOKEN = { 1: "int-1", 2: "int-2", 3: "int-3", 4: "int-4", 5: "int-5m", 6: "int-5p", 7: "int-6m", 8: "int-6p", 9: "int-7" };
+const NS = "http://www.w3.org/2000/svg";
+const view = overviewView(100);
+const load = async (name) => readShapes(await (await fetch(`/display/map/${name}.v1.json`)).json());
+const [pref, city] = await Promise.all([load("pref.overview"), load("city.overview")]);
+const log = { a: { colors: [], views: [] }, b: { views: [] }, drawn: 0, missing: [] };
+window.__receipt = log;
+
+function panel(id) {
+  const svg = document.getElementById(id), group = document.createElementNS(NS, "g");
+  const land = document.createElementNS(NS, "path");
+  land.setAttribute("d", shapePaths(pref, view).map((item) => item.d).join(""));
+  land.setAttribute("fill", COLORS.land);
+  land.setAttribute("stroke", COLORS.line);
+  group.append(land);
+  svg.append(group);
+  return { svg, group };
+}
+
+// cities は [コード, 段]（段は DisplayLevel と同じ）。strong は光らせる震度 4 の区域
+window.__receiptStart = (cities, strong) => {
+  const paths = new Map(shapePaths(city, view).map((item) => [item.code, item.d]));
+  const panels = { a: panel("a"), b: panel("b") };
+  const drawn = { a: new Map(), b: new Map() };
+  for (const [code, level] of cities) {
+    const d = paths.get(code);
+    if (d == null) { log.missing.push(code); continue; }
+    for (const key of ["a", "b"]) {
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", COLORS[TOKEN[level]]);
+      path.setAttribute("stroke", COLORS.line);
+      path.setAttribute("vector-effect", "non-scaling-stroke");
+      path.dataset.code = code;
+      panels[key].group.append(path);
+      drawn[key].set(code, path);
+    }
+  }
+  log.drawn = drawn.a.size;
+  const transform = (key) => panels[key].group.getAttribute("transform") ?? "";
+  // A: 震度 4 の区域の色を光らせる時間だけ ink に替えて戻す。view は替えない
+  const flash = strong.map((code) => drawn.a.get(code)).filter((path) => path != null);
+  const before = flash.map((path) => path.getAttribute("fill"));
+  const record = () => log.a.colors.push({ at: performance.now(), fills: flash.map((path) => path.getAttribute("fill")), transform: transform("a") });
+  record();
+  flash.forEach((path) => path.setAttribute("fill", COLORS.ink));
+  record();
+  setTimeout(() => { flash.forEach((path, i) => path.setAttribute("fill", before[i])); record(); }, FLASH_MS);
+  // B: 描けた区域の外接を表 §3 の 1 の箱（100%）へ入れるまで寄せ、HOLD_MS の後に全体図へ戻す
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const d of [...drawn.b.keys()].map((code) => paths.get(code))) for (const m of d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)) {
+    const x = Number(m[1]), y = Number(m[2]);
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  const column = LAYOUT.screen.w - LAYOUT.right.x, bx0 = column + LAYOUT.map.pad, bx1 = LAYOUT.screen.w - column - LAYOUT.map.pad, by0 = LAYOUT.edge, by1 = LAYOUT.screen.h - LAYOUT.edge;
+  const k = Math.min((bx1 - bx0) / (x1 - x0), (by1 - by0) / (y1 - y0));
+  const target = { k, dx: bx0 + (bx1 - bx0 - (x1 - x0) * k) / 2 - k * x0, dy: by0 + (by1 - by0 - (y1 - y0) * k) / 2 - k * y0 };
+  const home = { k: 1, dx: 0, dy: 0 };
+  log.b.target = { ...target, box: [x0, y0, x1, y1] };
+  const animate = (from, to, done) => {
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / ZOOM_MS), v = { k: from.k + (to.k - from.k) * t, dx: from.dx + (to.dx - from.dx) * t, dy: from.dy + (to.dy - from.dy) * t };
+      panels.b.group.setAttribute("transform", `matrix(${v.k} 0 0 ${v.k} ${v.dx} ${v.dy})`);
+      log.b.views.push({ at: now, ...v });
+      if (t < 1) requestAnimationFrame(step); else done?.();
+    };
+    requestAnimationFrame(step);
+  };
+  animate(home, target, () => setTimeout(() => animate(target, home), HOLD_MS));
+  return { FLASH_MS, ZOOM_MS, HOLD_MS };
+};
+window.__receiptReady = true;
+</script>
+</body>
+</html>

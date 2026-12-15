@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>描画方式の測定（P4-MAP-AC09）</title>
+<style>
+  /* 測定のページ（製品の外。製品の操作は作らない、P4-MAP-D-MEASURE-OPS）。製品の module の写しで SVG を描く */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1028; }
+  #map { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; }
+  #note { position: absolute; left: 8px; bottom: 8px; color: #e8ecef; font: 20px sans-serif; }
+</style>
+</head>
+<body>
+<svg id="map" viewBox="0 0 1920 1080"></svg>
+<div id="note"></div>
+<script type="module">
+import { overviewView, project, readShapes, shapePaths } from "/display/map.js";
+import { COLORS } from "/display/tokens.js";
+
+// 代表の県（試作の値。ページに出す）: 46 鹿児島県（計画 §5.1 の場面の県）
+const PREF = "46";
+document.getElementById("note").textContent = `代表の県 ${PREF}（試作の値）`;
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("map");
+const view = overviewView(100);
+const TOKENS = ["int-1", "int-2", "int-3", "int-4", "int-5m", "int-5p", "int-6m", "int-6p", "int-7"];
+const paint = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame((t) => done(t))));
+const read = async (name) => readShapes(await (await fetch(`/display/map/${name}.v1.json`)).json());
+
+function draw(paths, fill = COLORS.land) {
+  const group = document.createElementNS(NS, "g");
+  for (const { code, d } of paths) {
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", fill);
+    path.setAttribute("stroke", COLORS.line);
+    path.dataset.code = code;
+    group.append(path);
+  }
+  svg.replaceChildren(group);
+  return group;
+}
+
+// (1) city の層の overview と zoom: 読み終えてから最初の paint、全区域の塗りを替えてから次の paint、DOM の要素の数
+async function layer(lod) {
+  const shapes = await read(`city.${lod}`);
+  const t0 = performance.now();
+  const group = draw(shapePaths(shapes, view));
+  const firstPaintMs = (await paint()) - t0;
+  const t1 = performance.now();
+  [...group.children].forEach((path, i) => path.setAttribute("fill", COLORS[TOKENS[i % TOKENS.length]]));
+  const repaintMs = (await paint()) - t1;
+  return { codes: group.children.length, firstPaintMs, repaintMs, elements: svg.querySelectorAll("*").length + 1 };
+}
+
+// 点が区域の多角形の中にあるか（偶奇）。zoom の形の頂点を写して数える
+function inside(shape, code, x, y) {
+  let hit = false;
+  for (const feature of shape.features.filter((item) => item.properties.code === code)) {
+    const polys = feature.geometry.type === "Polygon" ? [feature.geometry.coordinates] : feature.geometry.coordinates;
+    for (const rings of polys) for (const ring of rings) {
+      const r = ring.map(([lon, lat]) => project(lon, lat));
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++)
+        if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) hit = !hit;
+    }
+  }
+  return hit;
+}
+
+window.__measure = async () => {
+  const overview = await layer("overview");
+  const zoom = await layer("zoom");
+  // (2) 全体図の pref の層から代表の県の city の zoom の層へ替える要求から最初の paint まで
+  draw(shapePaths(await read("pref.overview"), view));
+  await paint();
+  const t0 = performance.now();
+  const cityZoom = await read("city.zoom");
+  const own = { type: cityZoom.type, features: cityZoom.features.filter((item) => item.properties.code.startsWith(PREF)) };
+  // 県の city の外接を全体図の箱（100%）へ寄せる view
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const feature of own.features) for (const m of JSON.stringify(feature.geometry.coordinates).matchAll(/\[(-?[\d.]+),(-?[\d.]+)\]/g)) {
+    const [x, y] = project(Number(m[1]), Number(m[2]));
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  const s = Math.min(720 / (x1 - x0), 1000 / (y1 - y0));
+  const zoomed = { scale: s, tx: 600 + (720 - (x1 - x0) * s) / 2 - s * x0, ty: 40 + (1000 - (y1 - y0) * s) / 2 - s * y0 };
+  const group = draw(shapePaths(own, zoomed));
+  const switchMs = (await paint()) - t0;
+  // drag: 要求した点の列に合わせて group を動かし、提示された frame の間隔を数える（runner が mouse を動かす）
+  const intervals = [];
+  window.__dragLog = intervals;
+  let last = null, start = null, moving = false;
+  const tick = (t) => { if (last != null) intervals.push(t - last); last = t; if (moving) requestAnimationFrame(tick); };
+  window.addEventListener("pointerdown", (e) => { start = [e.clientX, e.clientY]; moving = true; last = null; requestAnimationFrame(tick); });
+  window.addEventListener("pointermove", (e) => { if (start != null) group.setAttribute("transform", `translate(${e.clientX - start[0]} ${e.clientY - start[1]})`); });
+  window.addEventListener("pointerup", () => { moving = false; start = null; group.removeAttribute("transform"); });
+  // hit test: 各区域の代表点（anchors）を画面に写し、elementFromPoint が返すコードと zoom の形の内外の判定を比べる
+  const anchors = (await (await fetch("/display/map/city.anchors.v1.json")).json()).anchors.filter((item) => item.code.startsWith(PREF)).slice(0, 20);
+  // viewBox は画面の中央に縦横の比を保って収まる（preserveAspectRatio の既定）
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080), ox = (innerWidth - 1920 * k) / 2, oy = (innerHeight - 1080 * k) / 2;
+  const hits = anchors.map(({ code, anchor }) => {
+    const [px, py] = project(anchor[0], anchor[1]);
+    const x = zoomed.scale * px + zoomed.tx, y = zoomed.scale * py + zoomed.ty;
+    const got = document.elementFromPoint(ox + x * k, oy + y * k)?.dataset?.code ?? null;
+    const own = inside(cityZoom, code, px, py);
+    return { code, x, y, returned: got, inside: own, match: (got === code) === own };
+  });
+  return { overview, zoom, pref: PREF, switchMs, hits, hitMatch: hits.every((item) => item.match) };
+};
+window.__measureReady = true;
+</script>
+</body>
+</html>

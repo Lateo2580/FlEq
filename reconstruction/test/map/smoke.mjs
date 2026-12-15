@@ -1,0 +1,209 @@
+// P4-MAP-T07・T08 実 Chrome の smoke（P4-MAP-AC02〜AC06・AC08・AC09）。node reconstruction/test/map/smoke.mjs
+// 統合担当が開発機で走らせる（子の sandbox は listen できない）。先に tsc の 4 本（reconstruction/dist と dist/screen を作る）が要る。
+// dist/screen の module を一時の dir へ写し、試験用のカードの登録（cards.js）と、frame・表示スケール・描き直しの入口を読む 3 か所だけを差し替える（製品の module は変えない）。
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { startDisplayServer } from "../../dist/src/http-sse/http-sse.js";
+import { openChrome, sleep } from "./chrome.mjs";
+import { measure, servePage } from "./measure.mjs";
+
+const repo = join(import.meta.dirname, "../../..");
+const SHAPES = join(repo, "reconstruction/assets/gis/shapes");
+const work = mkdtempSync(join(tmpdir(), "fleq-m0-smoke-"));
+const results = [];
+const check = (id, ok, detail) => { results.push({ id, status: ok ? "Pass" : "Fail", detail }); };
+
+// ---- 試験用の module の dir ----
+const modules = join(work, "modules");
+cpSync(join(repo, "reconstruction/dist/screen/src/display/screen"), modules, { recursive: true });
+// 右の列のカードの枚数を snapshot の smokeRight から取る
+writeFileSync(join(modules, "cards.js"), `
+const head = (text) => ({ id: null, height: 90, token: null, texts: [{ kind: "text", text, token: "ink" }], continuation: [] });
+const source = (snapshot) => Array.from({ length: snapshot.smokeRight ?? 0 }, (_, i) => ({ id: "r" + i, column: "right", place: i, take: i, slot: null, mayHide: false, opened: null, token: null, inner: null,
+  forms: [{ head: [head("カード " + i)], body: [], maxPages: null, minBodyRows: 0 }] }));
+const CARD_SOURCES = [{ source, max: 4 }];
+export { CARD_SOURCES };
+`);
+let main = readFileSync(join(modules, "main.js"), "utf8");
+const patch = (pattern, replacement) => {
+  if (!pattern.test(main)) throw new Error(`main.js に ${pattern} が無い（smoke の差し替え）`);
+  main = main.replace(pattern, replacement);
+};
+// frame の map・marks・mapTitle・status を window.__mapFrame で差し替える（値をつなぐ E0 発注 2 の前の検収）
+patch(/const next = screenFrame\(\{ state: client, nowMs: now, page, innerPage, shell \}\);/, (call) => `${call.replace("const next", "const base")} const next = window.__mapFrame == null ? base : { ...base, ...window.__mapFrame };`);
+patch(/const view = overviewView\(mapScale\);/, "const view = overviewView(window.__mapScale ?? mapScale);");
+patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();");
+writeFileSync(join(modules, "main.js"), main);
+
+// 形の file の中身を G0 の形でない JSON に替えた dir
+const broken = join(work, "broken");
+mkdirSync(broken);
+for (const name of ["pref.overview", "forecastLocalE.overview", "forecastLocalE.anchors"]) writeFileSync(join(broken, `${name}.v1.json`), JSON.stringify({ type: "Nope", features: "x" }));
+
+const UNITS = { eew: "U-E", tsunami: "U-T", earthquake: "U-Q", weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N",
+  volcano: "U-V", landslide: "U-L", flood: "U-R", briefing: "U-B", localBulletins: "U-M", typhoon: "U-Y" };
+const snapshot = (sequence, right) => ({ schemaVersion: "p4-display-wire-v3", streamId: "m0", sequence, semanticRevision: `s${sequence}`,
+  current: Object.fromEntries(Object.entries(UNITS).map(([key, unit]) => [key, { unit, contentRevision: `r${sequence}` }])), notices: [], smokeRight: right });
+const WORKER = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null };
+const serve = (mapDirectory) => startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER,
+  wireAssets: { htmlPath: join(repo, "reconstruction/src/display/screen/index.html"), moduleDirectory: modules, ...(mapDirectory == null ? {} : { mapDirectory }) } });
+
+// 37_01_02 の予測の区域（細分区域と To の段）
+const xml = readFileSync(join(repo, "test/fixtures/37_01_02_240613_VXSE43.xml"), "utf8");
+const LEVEL = { "1": 1, "2": 2, "3": 3, "4": 4, "5-": 5, "5+": 6, "6-": 7, "6+": 8, "7": 9 };
+const paints = [...xml.slice(xml.indexOf("<Body")).matchAll(/<Area><Name>[^<]*<\/Name><Code>(\d+)<\/Code>.*?<ForecastInt><From>[^<]*<\/From><To>([^<]*)<\/To>/g)].map((m) => [m[1], LEVEL[m[2]]]);
+const bungo = { id: "normal/20240417231454", letter: "A", detectOnly: false, assumed: false, training: false, epi: { lat: 33.2, lon: 132.4 }, name: "豊後水道" };
+
+let server = null, chrome = null;
+const servers = [];
+async function run() {
+  chrome = await openChrome();
+  const { evaluate, until, send } = chrome;
+  // ページの中で製品の module（/display/map.js）を読み、frame の差し替えの値を作る式
+  const layerIn = (scale, paintList, reports, cards) => `(async () => {
+    const map = await import("/display/map.js");
+    const load = async (name) => (await fetch("/display/map/" + name + ".v1.json")).json();
+    const shape = map.readShapes(await load("forecastLocalE.overview")), anchors = map.readAnchors(await load("forecastLocalE.anchors"));
+    const k = ${scale} / 100, out = map.forecastLayer({ paints: ${JSON.stringify(paintList)}, reports: ${JSON.stringify(reports)}, cards: ${cards}, columnEdges: { left: 580 * k, right: 1920 - 580 * k } }, map.overviewView(${scale}), shape, anchors);
+    window.__mapScale = ${scale};
+    window.__mapFrame = { map: out.map, marks: out.marks, mapTitle: out.title, ...(window.__status == null ? {} : { status: window.__status }) };
+    window.__requestFrame();
+    return true;
+  })()`;
+  const nextPaint = () => evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))");
+  const color = (selector, property) => evaluate(`(() => { const node = document.querySelector(${JSON.stringify(selector)}); return node == null ? null : getComputedStyle(node)[${JSON.stringify(property)}]; })()`);
+
+  // ---- 形の file のある server ----
+  server = await serve(SHAPES);
+  servers.push(server);
+  await chrome.open(`http://127.0.0.1:${server.port}/display`);
+  check("T07 形の要素ができる", await until(`(document.getElementById("map-land-shape")?.getAttribute("d") ?? "").length > 1000`, 15000), "#map-land-shape");
+  const resources = await evaluate(`performance.getEntriesByType("resource").map((entry) => new URL(entry.name).pathname).filter((path) => path.startsWith("/display/map/")).sort()`);
+  check("T07 取った形の file が 3 つ（P4-MAP-RES-01）", JSON.stringify(resources) === JSON.stringify(["/display/map/forecastLocalE.anchors.v1.json", "/display/map/forecastLocalE.overview.v1.json", "/display/map/pref.overview.v1.json"]), JSON.stringify(resources));
+  const expected = await evaluate(`(async () => { const map = await import("/display/map.js"); const pref = map.readShapes(await (await fetch("/display/map/pref.overview.v1.json")).json()); return map.shapePaths(pref, map.overviewView(100)).map((item) => item.d).join(""); })()`);
+  const landD = () => evaluate(`document.getElementById("map-land-shape").getAttribute("d")`);
+  server.publishWire(snapshot(1, 0), true);
+  await until(`document.querySelectorAll(".card").length === 0`);
+  const none = await landD();
+  server.publishWire(snapshot(2, 1), true);
+  await until(`document.querySelectorAll(".card").length === 1`);
+  const one = await landD();
+  check("T07 右の列のカード 0 枚と 1 枚で陸の位置と大きさが同じで overviewView(100)", none === one && one === expected, `${none.length}`);
+  check("T07 地図の層はカードの下", await evaluate(`(() => { const z = (id) => Number(getComputedStyle(document.getElementById(id)).zIndex); return z("map") < z("cards-middle") && z("map-marks") < z("cards-middle"); })()`), "z-index");
+  check("T07 カードの上を押した点の一番手前はカード", await evaluate(`document.elementsFromPoint(1500, 80)[0]?.closest(".card") != null`), "elementsFromPoint (1500, 80)");
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: 960, y: 540, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: 960, y: 540, button: "left", clickCount: 1 });
+  check("T07 地図の上を押してもカードは変わらない（S0 の動き）", await evaluate(`document.querySelectorAll(".card").length === 1 && !document.elementsFromPoint(960, 540).some((node) => node.closest("#map, #map-marks") != null && getComputedStyle(node).pointerEvents !== "none")`), "pointer-events");
+  const styles = await evaluate(`({ sea: getComputedStyle(document.body).backgroundColor, land: getComputedStyle(document.getElementById("map-land")).fill,
+    line: getComputedStyle(document.getElementById("map-lines")).stroke, pref: getComputedStyle(document.getElementById("map-lines")).strokeWidth,
+    region: getComputedStyle(document.querySelector("#map-regions > g")).strokeWidth })`);
+  check("T07 海・陸・県境・海岸の色と線の太さ（表 §3 の 3）", styles.sea === "rgb(12, 16, 40)" && styles.land === "rgb(49, 49, 51)" && styles.line === "rgb(176, 184, 191)" && styles.pref === "2px" && styles.region === "1px", JSON.stringify(styles));
+
+  // 37_01_02 の予測の合成
+  await evaluate(`document.getElementById("map-area-622").__smoke = true`);
+  await evaluate(layerIn(100, paints, [bungo], 1));
+  await nextPaint();
+  const drawn = await evaluate(`({ painted: [...document.querySelectorAll("#map-regions > g, #map-regions-7 > g")].filter((g) => g.getAttribute("display") === "inline").length,
+    labels: [...document.querySelectorAll(".map-label")].map((t) => [t.textContent, getComputedStyle(t).fontSize]), names: document.querySelectorAll(".map-name").length,
+    crosses: document.querySelectorAll("#map g[transform^='translate']").length, title: document.getElementById("map-title")?.textContent ?? null,
+    legend: document.querySelectorAll("[class*=legend]").length, same: document.getElementById("map-area-622").__smoke === true })`);
+  check("T07 塗り・× 印・名札・札「予測震度」、字は 24px、凡例なし", drawn.painted === paints.length && drawn.names === 1 && drawn.crosses === 1 && drawn.title === "予測震度"
+    && drawn.labels.length > 0 && drawn.labels.every(([, size]) => size === "24px") && drawn.legend === 0, JSON.stringify(drawn));
+  check("T07 frame が替わっても形の要素は同じ（P4-MAP-RES-02）", drawn.same, "__smoke");
+  check("T07 区域の字の色は token のとおり（741 の「4」は ink-dark）", await evaluate(`[...document.querySelectorAll(".map-label")].some((t) => t.textContent === "4" && getComputedStyle(t).fill === "rgb(0, 0, 0)")`), "fill");
+  const top = () => evaluate(`document.getElementById("map-title")?.style.top ?? null`);
+  const before = await top();
+  await evaluate(`window.__status = ["受け取った情報を表示できません"]; true`);
+  await evaluate(layerIn(100, paints, [bungo], 1));
+  await nextPaint();
+  const after = await top();
+  check("T07 状態の札が出ると札「予測震度」がその下へ", before === "40px" && parseFloat(after) > 40 + 37.5, `${before} → ${after}`);
+  await evaluate(`window.__status = null; true`);
+
+  // 571 だけ段 9、段 0 と段 −1 を足す
+  const seven = paints.map(([code, level]) => [code, code === "571" ? 9 : level]).concat([["400", 0], ["401", -1]]);
+  await evaluate(layerIn(100, seven, [bungo], 1));
+  await nextPaint();
+  const ring = await evaluate(`({ outside: [...document.querySelectorAll("#map use.map-int7-edge, #map use.map-int7-line")].map((u) => [u.getAttribute("href"), u.getAttribute("clip-path"), getComputedStyle(u).stroke]),
+    top: document.getElementById("map-area-571").parentNode.parentNode.id, seven: [...document.querySelectorAll(".map-label")].some((t) => t.textContent === "7" && getComputedStyle(t).fill === "rgb(232, 236, 239)"),
+    grey: getComputedStyle(document.getElementById("map-area-400").parentNode).fill, hatch: document.getElementById("map-area-401").parentNode.style.fill,
+    greyLabels: [...document.querySelectorAll(".map-label")].length })`);
+  check("T07 571 の外側に int-7-edge と ink-dark の枠、字「7」は ink", ring.top === "map-regions-7" && ring.seven && ring.outside.length === 2 && ring.outside.every(([href, clip]) => href === "#map-area-571" && clip == null)
+    && ring.outside.some(([, , stroke]) => stroke === "rgb(255, 230, 0)") && ring.outside.some(([, , stroke]) => stroke === "rgb(0, 0, 0)"), JSON.stringify(ring));
+  check("T07 段 0 は灰の面、段 −1 は網掛け", ring.grey === "rgb(118, 123, 128)" && ring.hatch.includes("map-hatch"), JSON.stringify([ring.grey, ring.hatch]));
+
+  // 訓練の報だけ
+  await evaluate(layerIn(100, [], [{ ...bungo, id: "training/1", training: true }], 1));
+  await nextPaint();
+  const training = await evaluate(`({ chip: document.querySelector(".map-name.training .map-training")?.textContent ?? null, title: document.getElementById("map-title"),
+    core: [...document.querySelectorAll("#map g[transform^='translate'] path")].map((p) => getComputedStyle(p).stroke) })`);
+  check("T07 訓練の報だけ: 灰色の芯の × 印と札「訓練」、札「予測震度」なし", training.chip === "訓練" && training.title == null && training.core[2] === "rgb(170, 179, 187)", JSON.stringify(training));
+
+  // 90% で 213 と周りの 5 区域を段 9
+  await evaluate(`document.getElementById("map-area-213").__smoke = true`);
+  await evaluate(layerIn(90, ["213", "210", "211", "212", "220", "233"].map((code) => [code, 9]), [], 0));
+  await nextPaint();
+  const group = await evaluate(`({ inside: [...document.querySelectorAll("#map use[clip-path]")].map((u) => u.getAttribute("href")),
+    outside: [...new Set([...document.querySelectorAll("#map use.map-int7-edge:not([clip-path])")].map((u) => u.getAttribute("href")))].sort(),
+    same: document.getElementById("map-area-213").__smoke === true })`);
+  check("T07 90% の 213 は内側の枠、ほかの 5 区域は外側の枠（6 区域の塗りが外側の枠の内の半分を隠す）", group.inside.every((href) => href === "#map-area-213") && group.inside.length === 2
+    && JSON.stringify(group.outside) === JSON.stringify(["#map-area-210", "#map-area-211", "#map-area-212", "#map-area-220", "#map-area-233"]), JSON.stringify(group));
+  check("T07 表示スケールを替えても形の要素は同じ", group.same, "__smoke");
+  // 161 の「5弱」: 100% で出ず 90% で出る
+  const fivelow = async (scale) => { await evaluate(layerIn(scale, [["161", 5]], [], 0)); await nextPaint(); return evaluate(`[...document.querySelectorAll(".map-label")].map((t) => t.textContent)`); };
+  const at100 = await fivelow(100), at90 = await fivelow(90);
+  check("T07 表示スケールを 100% から 90% に替えると 161 の「5弱」が出る", at100.length === 0 && JSON.stringify(at90) === JSON.stringify(["5弱"]), JSON.stringify([at100, at90]));
+
+  // ---- 形の file が無い server と、G0 の形でない server ----
+  for (const [name, directory] of [["mapDirectory なし", null], ["G0 の形でない JSON", broken]]) {
+    const other = await serve(directory);
+    servers.push(other);
+    await chrome.open(`http://127.0.0.1:${other.port}/display`);
+    await until(`document.getElementById("clock-time")?.textContent.length > 0`);
+    other.publishWire(snapshot(1, 1), true);
+    await until(`document.querySelectorAll(".card").length === 1`);
+    await sleep(500);
+    const state = await evaluate(`({ cards: document.querySelectorAll(".card").length, clock: document.getElementById("clock-time").textContent.length, map: document.getElementById("map").children.length })`);
+    check(`T07 ${name}: カードと時計は出て、地図は海の色だけ`, state.cards === 1 && state.clock > 0 && state.map === 0, JSON.stringify(state));
+  }
+
+  // ---- T08: 受信の試作 2 つと測定 ----
+  const receipt = await servePage("receipt.html");
+  servers.push(receipt);
+  await chrome.open(`http://127.0.0.1:${receipt.port}/display`);
+  await until("window.__receiptReady === true", 20000);
+  const city = readFileSync(join(repo, "test/fixtures/32-35_04_04_240613_VXSE53.xml"), "utf8");
+  const CITY_LEVEL = { "1": 1, "2": 2, "3": 3, "4": 4, "5-": 5, "5+": 6, "6-": 7, "6+": 8, "7": 9 };
+  const cities = [...city.matchAll(/<City><Name>[^<]*<\/Name><Code>(\d+)<\/Code><MaxInt>([^<]*)<\/MaxInt>/g)].map((m) => [m[1], CITY_LEVEL[m[2]]]);
+  const strong = cities.filter(([, level]) => level === 4).map(([code]) => code);
+  const times = await evaluate(`window.__receiptStart(${JSON.stringify(cities)}, ${JSON.stringify(strong)})`);
+  await sleep(times.FLASH_MS + times.ZOOM_MS + 500);
+  const flashed = await evaluate("window.__receipt");
+  const fills = flashed.a.colors.map((item) => item.fills.join(","));
+  check("T08 A: 震度 4 の 4 区域の色が替わってから戻り、view は替わらない", cities.length === 67 && strong.length === 4 && flashed.drawn === 62 && flashed.missing.length === 5
+    && fills.length === 3 && fills[0] !== fills[1] && fills[0] === fills[2] && flashed.a.colors.every((item) => item.transform === ""), JSON.stringify({ drawn: flashed.drawn, missing: flashed.missing, fills }));
+  await sleep(times.HOLD_MS + times.ZOOM_MS + 500);
+  const views = (await evaluate("window.__receipt")).b.views;
+  const peak = views.reduce((max, item) => Math.max(max, item.k), 0);
+  check("T08 B: 62 区域を箱に入れるまで寄せてから全体図に戻る", peak > 1 && views.at(-1)?.k === 1 && views.at(-1)?.dx === 0, JSON.stringify({ peak, last: views.at(-1) }));
+
+  const measured = await measure(chrome, `http://127.0.0.1:${(servers.push(await servePage("measure.html")), servers.at(-1).port)}/display`, { shot: join(work, "measure.png") });
+  const finite = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0;
+  check("T08 測定の JSON が AC09 の (1)〜(3) を持つ", [measured.overview.firstPaintMs, measured.overview.repaintMs, measured.zoom.firstPaintMs, measured.zoom.repaintMs, measured.switchMs, ...measured.dragIntervals].every(finite)
+    && measured.overview.elements >= 1 && measured.zoom.elements >= 1 && measured.dragIntervals.length > 0 && typeof measured.hitMatch === "boolean"
+    && typeof measured.chromium === "string" && measured.chromium.length > 0 && finite(measured.innerWidth) && finite(measured.devicePixelRatio), JSON.stringify({ ...measured, hits: measured.hits.length }));
+}
+
+try {
+  await run();
+} catch (error) {
+  results.push({ id: "smoke の実行", status: "Fail", detail: String(error?.stack ?? error) });
+} finally {
+  await chrome?.close();
+  for (const item of servers) await item.close().catch(() => {});
+  rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
+console.log(JSON.stringify(results, null, 2));
+process.exit(results.some((item) => item.status === "Fail") ? 1 : 0);

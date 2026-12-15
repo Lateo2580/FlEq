@@ -6,7 +6,7 @@ import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot } from "./client.js";
 import { screenFrame, shellSync } from "./frame.js";
 import { reduceShell } from "./layout.js";
-import { COLORS, LAYOUT, TOKEN_CLASS } from "./tokens.js";
+import { COLORS, LAYOUT, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
 const live = new Set<() => void>();
@@ -196,6 +196,7 @@ function render(): void {
   // 時計の字は frame の年月日・時分・秒を数字の箱へ入れるだけ
   writeClock(next.clock);
   drawStatus(next.status);
+  drawMap(next);
   for (const item of next.diagnostics) {
     const key = `${item.reason}:${item.entry}:${item.returned}:${item.max}`;
     if (!loggedDiagnostics.has(key)) { loggedDiagnostics.add(key); console.warn(item.reason, item); }
@@ -223,6 +224,165 @@ function requestFrame(): void {
 function nextPaint(task: () => void): void {
   const id = requestAnimationFrame(() => { drop(); task(); });
   const drop = track(() => cancelAnimationFrame(id));
+}
+
+// ---- 地図の層（P4-MAP-001）。形の要素は形の file を読んだ時に 1 回だけ作り、frame が替わっても塗りの token と印だけを替える（P4-MAP-RES-02） ----
+const SVG_NS = "http://www.w3.org/2000/svg";
+const mapEl = requireElement("map");
+const mapMarksEl = requireElement("map-marks");
+// 表示スケール（DS-SCALE-05）。値を届ける契約が決まるまでは 100（P4-MAP-AC02 (5)、Q-MAP-SCALE-SOURCE）
+let mapScale: MapDisplayScale = 100;
+let mapView: MapView | null = null;
+type MapLayers = { pref: AreaShapeLayer; areas: AreaShapeLayer; anchors: AreaAnchorTable; land: SVGPathElement; regions: SVGGElement; top: SVGGElement;
+  outside: SVGGElement; inside: SVGGElement; labels: SVGGElement; links: SVGGElement; region: Map<string, { group: SVGGElement; path: SVGPathElement }> };
+let mapLayers: MapLayers | null = null;
+let mapTitleEl: HTMLElement | null = null;
+const svg = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Readonly<Record<string, string | number>> = {}): SVGElementTagNameMap[K] => {
+  const node = document.createElementNS(SVG_NS, name);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+  return node;
+};
+// 色は COLORS にある token だけ（表に無い token は塗らない）
+const mapColor = (token: string): string | null => (Object.hasOwn(COLORS, token) ? `var(--c-${token})` : null);
+
+// 起動の時に 1 回、形の file を 3 つ取る（P4-MAP-RES-01）。取れないときと G0 の形でないときは地図を海の色のまま置く（P4-MAP-AC03 (5)）
+async function loadMap(): Promise<void> {
+  const controller = new AbortController();
+  const drop = track(() => controller.abort());
+  try {
+    const [pref, areas, anchors] = await Promise.all(["pref.overview", "forecastLocalE.overview", "forecastLocalE.anchors"].map(async (name) => {
+      const response = await fetch(`/display/map/${name}.v1.json`, { signal: controller.signal });
+      return response.ok ? response.json() : null;
+    }));
+    const prefShapes = readShapes(pref), areaShapes = readShapes(areas), anchorTable = readAnchors(anchors);
+    if (prefShapes == null || areaShapes == null || anchorTable == null) { console.warn("mapShapesInvalid"); return; }
+    buildMap(prefShapes, areaShapes, anchorTable);
+    requestFrame();
+  } catch (error) {
+    if (!controller.signal.aborted) console.warn("mapShapesUnavailable", error);
+  } finally {
+    drop();
+  }
+}
+
+// 層の順: 陸 → 塗り（段 9 でない区域）→ 震度 7 の外側の枠 → 段 9 の塗り（外側の枠の内の半分と、段 9 どうしの境の枠を隠す）→ 内側の枠 → 県境と海岸 → 区域の字 → × 印
+function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnchorTable): void {
+  const n = LAYOUT.map.hatch;
+  const pattern = svg("pattern", { id: "map-hatch", patternUnits: "userSpaceOnUse", width: n.line + n.gap, height: n.line + n.gap, patternTransform: "rotate(45)" });
+  pattern.append(svg("rect", { id: "map-hatch-ground", width: n.line + n.gap, height: n.line + n.gap }), svg("rect", { id: "map-hatch-line", width: n.line, height: n.line + n.gap }));
+  const land = svg("path", { id: "map-land-shape" });
+  const clip = svg("clipPath", { id: "map-land-clip" });
+  clip.append(svg("use", { href: "#map-land-shape" }));
+  const defs = svg("defs");
+  defs.append(pattern, clip);
+  const fill = svg("use", { id: "map-land", href: "#map-land-shape" });
+  const regions = svg("g", { id: "map-regions" }), outside = svg("g"), top = svg("g", { id: "map-regions-7" }), inside = svg("g");
+  // 県境は 2px の線を陸の形で切り抜き、海岸は内側の半分（1px）だけが残る（表 §3 の 3）
+  const lines = svg("use", { id: "map-lines", href: "#map-land-shape", "clip-path": "url(#map-land-clip)" });
+  const labels = svg("g"), links = svg("g");
+  const region = new Map<string, { group: SVGGElement; path: SVGPathElement }>();
+  for (const { code } of shapePaths(areas, overviewView(mapScale))) {
+    const group = svg("g", { display: "none" }), path = svg("path", { id: `map-area-${code}` });
+    group.append(path);
+    regions.append(group);
+    region.set(code, { group, path });
+  }
+  defs.append(land);
+  mapEl.setAttribute("viewBox", `0 0 ${LAYOUT.screen.w} ${LAYOUT.screen.h}`);
+  mapEl.replaceChildren(defs, fill, regions, outside, top, inside, lines, labels, links);
+  mapLayers = { pref, areas, anchors, land, regions, top, outside, inside, labels, links, region };
+  mapView = null;
+}
+
+// view が替わった時だけ、同じ要素の d を書き直す
+function shapeMap(layers: MapLayers, view: MapView): void {
+  layers.land.setAttribute("d", shapePaths(layers.pref, view).map((item) => item.d).join(""));
+  for (const { code, d } of shapePaths(layers.areas, view)) layers.region.get(code)?.path.setAttribute("d", d);
+  mapView = view;
+}
+
+function drawMap(next: ShellFrame): void {
+  const layers = mapLayers;
+  const view = overviewView(mapScale);
+  if (layers != null && (mapView == null || mapView.scale !== view.scale || mapView.tx !== view.tx || mapView.ty !== view.ty)) shapeMap(layers, view);
+  drawTitle(next.mapTitle, next.status.length);
+  if (layers == null) return;
+  const painted = new Map(next.map.filter((item) => item.layer === "forecastLocalE").map((item) => [item.code, item] as const));
+  const outside: SVGElement[] = [], inside: SVGElement[] = [], labels: SVGElement[] = [];
+  const edge = LAYOUT.map.int7.edge, line = LAYOUT.map.int7.line;
+  for (const [code, { group }] of layers.region) {
+    const item = painted.get(code), color = item == null ? null : item.hatch ? "url(#map-hatch)" : mapColor(item.token);
+    group.setAttribute("display", color == null ? "none" : "inline");
+    group.style.fill = color ?? "";
+    const parent = item?.int7Edge != null ? layers.top : layers.regions;
+    if (group.parentNode !== parent) parent.append(group);
+    const href = `#map-area-${code}`;
+    // 震度 7 の枠（表 §3 の 4）: 外側は外へ int-7-edge → ink-dark、内側は境から ink-dark → int-7-edge
+    if (item?.int7Edge === "outside") outside.push(svg("use", { href, class: "map-int7-line", "stroke-width": 2 * (edge + line) }), svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * edge }));
+    if (item?.int7Edge === "inside") {
+      const clip = svg("clipPath", { id: `map-clip-${code}` });
+      clip.append(svg("use", { href }));
+      inside.push(clip, svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * (edge + line), "clip-path": `url(#map-clip-${code})` }),
+        svg("use", { href, class: "map-int7-line", "stroke-width": 2 * line, "clip-path": `url(#map-clip-${code})` }));
+    }
+    if (item?.label != null) {
+      const text = svg("text", { class: "map-label", x: item.label.x, y: item.label.y });
+      text.style.fill = mapColor(item.label.token) ?? "";
+      text.textContent = item.label.text;
+      labels.push(text);
+    }
+  }
+  layers.outside.replaceChildren(...outside);
+  layers.inside.replaceChildren(...inside);
+  layers.labels.replaceChildren(...labels);
+  drawMarks(layers, next.marks, view);
+}
+
+// × 印・つなぐ線（SVG）と名札（HTML）。名札の位置は frame の値のまま（表 §3 の 6）
+function drawMarks(layers: MapLayers, marks: ShellFrame["marks"], view: MapView): void {
+  const m = LAYOUT.map.mark, arm = m.box / 2 - m.arm / (2 * Math.SQRT2);
+  const cross = `M${-arm} ${-arm}L${arm} ${arm}M${arm} ${-arm}L${-arm} ${arm}`;
+  const shapes: SVGElement[] = [], names: HTMLElement[] = [];
+  for (const mark of marks) {
+    const [ex, ey] = project(mark.lon, mark.lat);
+    const x = view.scale * ex + view.tx, y = view.scale * ey + view.ty;
+    if (mark.label != null) shapes.push(svg("line", { class: "map-link", x1: x, y1: y, x2: mark.label.x, y2: mark.label.y }));
+    const g = svg("g", { transform: `translate(${x} ${y})`, fill: "none", "stroke-linecap": "square" });
+    // 縁は内から ink-dark・ink、芯は token（表 §3 の 5）
+    for (const [token, width] of [["ink", m.arm], ["ink-dark", m.arm - 2 * m.edge], [mark.token, m.arm - 4 * m.edge]] as const) {
+      const path = svg("path", { d: cross, "stroke-width": width });
+      path.style.stroke = mapColor(token) ?? "";
+      g.append(path);
+    }
+    shapes.push(g);
+    if (mark.label == null) continue;
+    const name = document.createElement("div");
+    name.className = `map-name${mark.letter != null ? " eq" : ""}${mark.label.training ? " training" : ""}`;
+    name.style.left = px(mark.label.x);
+    name.style.top = px(mark.label.y);
+    if (mark.letter != null) {
+      const color = mapColor(`eq-${mark.letter.toLowerCase()}`) ?? "";
+      if (!mark.label.training) name.style.borderColor = color;
+      const chip = Object.assign(document.createElement("span"), { className: "map-eq", textContent: mark.letter });
+      chip.style.background = color;
+      name.append(chip);
+    }
+    if (mark.label.training) name.append(Object.assign(document.createElement("span"), { className: "map-training", textContent: "訓練" }));
+    name.append(Object.assign(document.createElement("span"), { textContent: mark.label.text }));
+    names.push(name);
+  }
+  layers.links.replaceChildren(...shapes);
+  mapMarksEl.replaceChildren(...names, ...(mapTitleEl == null ? [] : [mapTitleEl]));
+}
+
+// 札「予測震度」（表 §3 の 7）: 上の中央。状態の札が出ている間は、その下端（内側 s3・枠・字の行の高さから数える）＋16px
+function drawTitle(title: string | null, status: number): void {
+  if (title == null) { mapTitleEl?.remove(); mapTitleEl = null; return; }
+  mapTitleEl ??= Object.assign(document.createElement("div"), { id: "map-title" });
+  mapTitleEl.textContent = title;
+  mapTitleEl.style.top = px(status === 0 ? LAYOUT.status.top
+    : LAYOUT.status.top + 2 * (LAYOUT.card.border + LAYOUT.space.s3) + status * LAYOUT.map.name.line + LAYOUT.map.title.below);
+  if (mapTitleEl.parentNode !== mapMarksEl) mapMarksEl.append(mapTitleEl);
 }
 
 // ---- 時計の数字の箱（P4-DS4-D-DIGIT-DOM）: 数字 1 字ごとに .fx-d の箱、数字でない字（「/」「:」「時刻不明」）は箱の外の text node ----
@@ -304,6 +464,7 @@ function boot(): void {
     requestFrame();
   });
   armClock(Date.now());
+  void loadMap();
   requestFrame();
 }
 

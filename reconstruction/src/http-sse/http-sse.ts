@@ -148,7 +148,7 @@ type DisplayServerOptions = Readonly<{
   // AC15: A9 HTML entry and flat ES module directory, served same-origin; absent keeps the 3 endpoints only.
   browserAssets?: Readonly<{ htmlPath: string; moduleDirectory: string }>;
   // P3-UFP-AC08: 無ければ詳細の経路は出さない（404）。
-  detail?: DetailPort; wireAssets?: Readonly<{ htmlPath: string; moduleDirectory: string }>; // P4-DW-AC01: 新しい描画の骨組み（無ければ出さない）
+  detail?: DetailPort; wireAssets?: Readonly<{ htmlPath: string; moduleDirectory: string; mapDirectory?: string }>; // P4-DW-AC01: 新しい描画の骨組み（無ければ出さない）。P4-MAP-AC01 (2): mapDirectory は形の file の dir（無ければ /display/map/ は 404）
 }>;
 
 // The Node http owner of the latest snapshot and the ServerResponse objects (B11).
@@ -195,7 +195,7 @@ async function startDisplayServer(options: DisplayServerOptions) {
     const path = request.url?.split("?")[0];
     if (request.method !== "GET") return json(response, 405, JSON.stringify({ reason: "methodNotAllowed" }));
     const assets = options.browserAssets;
-    const wire = options.wireAssets, wireModule = wire == null || path == null ? null : WIRE_MODULE_PATH.exec(path)?.[1]; if (wire != null && path === WIRE_HTML_PATH) return asset(response, wire.htmlPath, "text/html; charset=utf-8"); if (wire != null && wireModule != null) return asset(response, join(wire.moduleDirectory, `${wireModule}.js`), "text/javascript; charset=utf-8"); if (assets != null && path === "/") return asset(response, assets.htmlPath, "text/html; charset=utf-8"); // P4-DW-AC01: 新しい描画の path
+    const wire = options.wireAssets, wireModule = wire == null || path == null ? null : WIRE_MODULE_PATH.exec(path)?.[1]; if (wire != null && path === WIRE_HTML_PATH) return asset(response, wire.htmlPath, "text/html; charset=utf-8"); if (wire != null && wireModule != null) return asset(response, join(wire.moduleDirectory, `${wireModule}.js`), "text/javascript; charset=utf-8"); const mapFile = wire?.mapDirectory == null || path == null ? null : WIRE_MAP_PATH.exec(path)?.[1]; if (wire?.mapDirectory != null && mapFile != null) return asset(response, join(wire.mapDirectory, mapFile), "application/json; charset=utf-8"); if (assets != null && path === "/") return asset(response, assets.htmlPath, "text/html; charset=utf-8"); // P4-DW-AC01: 新しい描画の path
     const moduleName = assets == null || path == null ? null : MODULE_PATH.exec(path)?.[1];
     if (assets != null && moduleName != null)
       return asset(response, join(assets.moduleDirectory, `${moduleName}.js`), "text/javascript; charset=utf-8");
@@ -444,3 +444,5 @@ async function settleWireClients(clients: ReadonlySet<WireClient>, stopByMs = In
   });
   await new Promise<void>((done) => setImmediate(done));
 }
+// P4-MAP-AC01 (2): 形の file の名前の白い表（9 層×3 種の v1 だけ）が path の確かめ。/ や .. や v1 でない版は一致しない。行を足さない書き方のため file の最後に置く
+const WIRE_MAP_PATH = /^\/display\/map\/((?:pref|forecastLocalE|city|tsunamiArea|weatherPrefecture|weatherPrimary|weatherGroup|weatherCity|floodCity)\.(?:overview|zoom|anchors)\.v1\.json)$/;

@@ -1,4 +1,4 @@
-import type { DisplayWireSnapshot, WireDetailRequest, WireDetailResponse } from "./p4-display-wire.types";
+import type { DisplayWireSnapshot, EewCardLetter, WireDetailRequest, WireDetailResponse } from "./p4-display-wire.types";
 import type { ShellAreaLayer, ShellPart } from "./p4-shell-types.types";
 
 // P4-DISPLAY-SHELL-001（S0）: 新しい画面（reconstruction/src/display/screen/）の骨組みの公開の型。
@@ -64,8 +64,8 @@ export type ShellDetailAnswer = WireDetailResponse | Readonly<{ kind: "failed"; 
 export type ShellClientState = Readonly<{ snapshot: DisplayWireSnapshot | null; unsupported: boolean; changed: readonly ShellDomainKey[]; detail: ShellDetail | null }>;
 
 // 地図の塗りの役目と印（M0 が埋める。S0 は空を返す、Q-PWT3-ROWS-FN）。
-export type ShellMapPaint = Readonly<{ layer: ShellAreaLayer; code: string; token: string }>;
-export type ShellMapMark = Readonly<{ id: string; lat: number; lon: number; token: string }>;
+export type ShellMapPaint = Readonly<{ layer: ShellAreaLayer; code: string; token: string; label: Readonly<{ text: string; x: number; y: number; token: string }> | null; hatch: boolean; int7Edge: "inside" | "outside" | null }>; // P4-MAP-AC07: label は区域の字（x・y は 1920×1080 の画面の px で字の箱の中心、token は字の色）、hatch は網掛け、int7Edge は震度 7 の枠
+export type ShellMapMark = Readonly<{ id: string; lat: number; lon: number; token: string; kind: "eewEpicenter"; letter: EewCardLetter | null; label: Readonly<{ text: string; x: number; y: number; training: boolean }> | null }>; // P4-MAP-AC07: token は × 印の芯、label は名札（x・y は画面の px で名札の箱の中心、training は札「訓練」）
 // 描く 1 枚。frame の cards は最上層（前から奥、開いたカードは先頭）、続けて中間の層（奥から手前）の順。openable は押して開けるカード。
 // under は下がった緊急地震速報のカードだけが持つ、そのカードを下げた上がったカードの id（ほかは空）。column は placement の列（P4-DS2-D-COLUMN-OF）。
 // mark はそのカードに描くページの表示（text は「2/4」の字、dots は点を描くか、at は見出しの行か、カードの下端の最後の行か。DS-PAGE-11・14、DS-QROW-21）。
@@ -81,7 +81,7 @@ export type ShellFrame = Readonly<{
   clock: Readonly<{ rect: ShellRect; date: string; time: string; sec: string }>; status: readonly string[];
   // eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで）。時計の件数は eew.length（clockRect の入力）。
   cards: readonly ShellDrawCard[]; cover: readonly ShellRect[]; pageCount: Readonly<Record<ShellColumn, number>>; innerPageCount: Readonly<Partial<Record<string, number>>>; eew: readonly string[];
-  map: readonly ShellMapPaint[]; marks: readonly ShellMapMark[];
+  map: readonly ShellMapPaint[]; marks: readonly ShellMapMark[]; mapTitle: string | null; // P4-MAP-AC07: 札「予測震度」（無ければ null）
   // source が max を越えて返したときの診断（越えるのは source の実装の誤り。前から max 枚を使う、P4-DS-D-CARD-BOUND）。
   diagnostics: readonly Readonly<{ reason: "cardSourceOverMax"; entry: number; returned: number; max: number }>[];
 }>;

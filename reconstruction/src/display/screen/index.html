@@ -48,10 +48,38 @@
   #status { position: absolute; left: var(--status-center-x); top: var(--status-top); transform: translateX(-50%); z-index: 3;
     padding: var(--space-s3); background: var(--c-surface); border: var(--card-border) solid var(--c-surface-edge);
     border-radius: var(--card-radius); white-space: nowrap; }
+  /* 地図の層（P4-MAP-AC03）: 画面全体で、カードと時計の下。押下は window の listener が受けるので、地図は押した点の相手にならない。
+     形の path は画面の px で持ち、線の太さは表 p4-map-tables.md §3 の値（tokens.ts の LAYOUT.map）。色は token の CSS の変数 */
+  #map, #map-marks { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); z-index: 0; pointer-events: none; }
+  #map-land { fill: var(--c-land); }
+  /* 県境の線を陸の形で切り抜くので、海岸は内側の半分だけが残る（県境 2 に対して海岸 1） */
+  #map-lines { fill: none; stroke: var(--c-line); stroke-width: var(--map-pref); }
+  /* 線は区域の g に置く（path に置くと、use で写した震度 7 の枠の線を上書きする） */
+  #map-regions > g, #map-regions-7 > g { stroke: var(--c-line); stroke-width: var(--map-region); }
+  #map-hatch-ground { fill: var(--c-land); }
+  #map-hatch-line { fill: var(--c-line-region); }
+  .map-int7-line { fill: none; stroke: var(--c-ink-dark); }
+  .map-int7-edge { fill: none; stroke: var(--c-int-7-edge); }
+  .map-label { font-size: var(--map-glyph-size); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .map-link { stroke: var(--c-line); stroke-width: var(--map-name-link); }
+  /* 名札と札「予測震度」（§3 の 6・7）。箱の大きさは字で決まり、x・y は箱の中心 */
+  .map-name, #map-title { position: absolute; box-sizing: border-box; display: flex; align-items: stretch; white-space: nowrap; background: var(--c-surface);
+    font-size: var(--map-name-text); font-weight: 700; line-height: var(--map-name-line); border: var(--map-name-border) solid var(--c-line); padding: 0 var(--map-name-pad); }
+  .map-name { transform: translate(-50%, -50%); }
+  .map-name.eq { border-width: var(--map-name-eq-border); padding: var(--map-name-eq-top) var(--map-name-eq-right) var(--map-name-eq-bottom) var(--map-name-eq-left); gap: var(--map-name-eq-gap); align-items: center; }
+  .map-name.training { border-color: var(--c-ink-muted); }
+  .map-name.training:not(.eq) { padding: 0 var(--map-name-training-right) 0 0; }
+  .map-eq { display: flex; align-items: center; justify-content: center; width: var(--map-name-eq-chip); height: var(--map-name-eq-chip-h); color: var(--c-ink-dark); }
+  .map-training { display: flex; align-items: center; justify-content: center; width: var(--map-name-training-chip); background: var(--c-ink-muted); color: var(--c-ink-dark); }
+  .map-name.training:not(.eq) .map-training { margin-right: var(--map-name-training-gap); }
+  .map-name.eq .map-training { align-self: stretch; margin: calc(-1 * var(--map-name-eq-top)) 0 calc(-1 * var(--map-name-eq-bottom)) 0; }
+  #map-title { left: var(--status-center-x); transform: translateX(-50%); }
 </style>
 </head>
 <body>
 <div id="screen">
+  <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="map-marks"></div>
   <div id="cards-middle"></div>
   <div id="cards-top"></div>
   <div id="clock"><span id="clock-date"></span><span id="clock-time"><span id="clock-sec" class="fx-clock-sec"></span></span></div>

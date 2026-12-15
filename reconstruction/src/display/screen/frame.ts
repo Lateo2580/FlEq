@@ -126,7 +126,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     shell, clock: { rect: clockRect(eew.length), ...clockText(nowMs, eew.length >= EEW_LIMIT) }, status,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
-    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id),
+    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id), mapTitle: null,
     map: [], marks: [], diagnostics,
   };
 }
