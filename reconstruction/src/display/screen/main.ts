@@ -187,7 +187,7 @@ function drawStatus(status: readonly string[]): void {
 
 function render(): void {
   const now = Date.now();
-  shell = reduceShell(shell, shellSync(client, now));
+  shell = reduceShell(shell, shellSync({ state: client, nowMs: now, page, innerPage, shell }));
   const next = screenFrame({ state: client, nowMs: now, page, innerPage, shell });
   clipMiddle(next.cover);
   drawCards(next.cards);
@@ -461,7 +461,7 @@ function boot(): void {
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
     if (dropped != null) performance.clearMarks(markName("received", dropped));
     // snapshot を採るたびに sync を当てる（合流しない。D3）
-    shell = reduceShell(shell, shellSync(client, Date.now()));
+    shell = reduceShell(shell, shellSync({ state: client, nowMs: Date.now(), page, innerPage, shell }));
     requestFrame();
   });
   armClock(Date.now());

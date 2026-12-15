@@ -99,7 +99,7 @@
   .fx-eew-text { font-size: var(--eew-card-font-body); }
   .fx-eew .fx-eew-arearow, .fx-eewc .fx-eew-arearow { padding-top: var(--eew-card-area-gap); }
   .fx-eew-name { font-size: var(--eew-card-font-body); font-weight: 700; overflow-wrap: anywhere; }
-  .fx-eew-cd { font-size: var(--eew-card-font-body); }
+  .fx-eew-cd { font-size: var(--eew-card-font-body); overflow-wrap: anywhere; }
   .fx-eew-arearow .fx-eewc-time { flex: none; width: var(--eew-card-area-time); text-align: right; font-size: var(--eew-card-font-body); color: var(--c-ink); }
   .fx-eew-listhead { align-items: flex-end; }
   .fx-rule { border-top: var(--card-divider) solid var(--c-divider); }
@@ -134,6 +134,14 @@
   .fx-clock-more { position: absolute; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--more-pad);
     white-space: nowrap; z-index: 3; background: var(--c-surface); border: var(--card-border) solid var(--c-surface-edge); border-radius: var(--card-radius);
     color: var(--c-ink-clock); font-size: var(--clock-text-date); font-weight: 400; }
+  /* 大カードの行の間・区切り線の幅・M と深さ・30px の時刻（DS-CSS-08、EewCard の preview）、取消のカードの札と震源の並び（.fx-quake・.fx-quake-body）、「以上」の小さい札 72×60（DS-INT-10） */
+  .fx-eew .fx-eew-arearow { padding-top: var(--eew-card-big-gap); }
+  .fx-eew .fx-rule, .fx-eewc .fx-rule { margin: 0 calc(var(--eew-card-pad-x) + var(--eew-card-line)); padding: 0; }
+  .fx-eew-sub { font-size: var(--eew-card-font-sub); }
+  .fx-eewc-time.is-big { font-size: var(--eew-card-font-body); }
+  .fx-eew-cardhead { justify-content: space-between; align-items: baseline; } .fx-eewc-b.is-big { font-size: var(--eew-card-font-small-region); }
+  .fx-eew-cancelrow { align-items: center; } .fx-eew-cancelrow .fx-eew-stack { gap: var(--eew-card-stack); }
+  .fx-int.is-small:has(> .fx-int-over) { height: var(--eew-card-chip-small-tall); }
 </style>
 </head>
 <body>

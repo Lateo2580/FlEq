@@ -72,17 +72,17 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     expect(frame.cards.map((item) => item.id)).toEqual(["quake", "e0", "e1"]);
     expect(frame.cards[0]).toMatchObject({ layer: "top", rect: rect(40, 145, 540, 717), openable: true });
     expect(find(frame, "e1")).toMatchObject({ layer: "top", rect: rect(1340, 548, 540, 492) });
-    expect(shellSync(live, NOW)).toEqual({ kind: "sync", eew: ["e0", "e1"], report: [null, null], openable: true, rightCards: false });
-    expect(shellSync({ ...live, unsupported: true }, NOW)).toEqual({ kind: "sync", eew: [], report: [], openable: false, rightCards: false });
+    expect(shellSync(input(live))).toEqual({ kind: "sync", eew: ["e0", "e1"], report: [null, null], cover: [[], []], openable: true, rightCards: false });
+    expect(shellSync(input({ ...live, unsupported: true }))).toEqual({ kind: "sync", eew: [], report: [], cover: [], openable: false, rightCards: false });
 
     // 集める順が slot の逆でも slot の順に並べ、6 までしか数えない
     use(cards([...slots].reverse(), 7));
-    expect(shellSync(live, NOW)).toEqual({ kind: "sync", eew: ["e0", "e1", "e2", "e3", "e4", "e5"], report: [null, null, null, null, null, null], openable: false, rightCards: false });
+    expect(shellSync(input(live))).toEqual({ kind: "sync", eew: ["e0", "e1", "e2", "e3", "e4", "e5"], report: [null, null, null, null, null, null], cover: [[], [], [], [], [], []], openable: false, rightCards: false });
     // max を越えた分は、slot のカードも opened のあるカードも使わない
     const extra = [card("a", "right", { slot: 0, forms: [form(100, [])] }), card("b", "right", { slot: 1, forms: [form(100, [])] }),
       card("c", "left", { slot: 2, forms: [form(100, [])], opened: { rect: rect(40, 145, 540, 717), rows: [] } })];
     use(cards(extra, 2));
-    expect(shellSync(live, NOW)).toEqual({ kind: "sync", eew: ["a", "b"], report: [null, null], openable: false, rightCards: false });
+    expect(shellSync(input(live))).toEqual({ kind: "sync", eew: ["a", "b"], report: [null, null], cover: [[], []], openable: false, rightCards: false });
     use(cards(slots.slice(0, 2), 2), cards([quake]));
 
     use(cards(slots, 7));
@@ -122,7 +122,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     const frame = screenFrame(input(live));
     expect(frame.cards.map((item) => item.id)).toEqual(["a", "b"]);
     expect(frame.diagnostics).toEqual([{ reason: "cardSourceOverMax", entry: 0, returned: 3, max: 2 }]);
-    expect(shellSync(live, NOW)).toMatchObject({ openable: false });
+    expect(shellSync(input(live))).toMatchObject({ openable: false });
   });
 
   it("(j) 詳細が failed の札は 1 つ、版が合わない札が先、loading と refetch では出ない", () => {
@@ -167,7 +167,7 @@ describe("P4-DS2-T03 screenFrame の右の列の上がった状態とページ",
 
   it("(a)〜(d) 右の列のずれて出た所を押すと今のページの右の列が全部上がり A〜C が全部下がり、ページを送っても上がったまま、左の列は raised の id だけ", () => {
     use(cards([slot("A", 0), slot("B", 1), slot("C", 2), S, W1, W2]));
-    const idle = reduceShell(IDLE, shellSync(live, NOW));
+    const idle = reduceShell(IDLE, shellSync(input(live)));
     expect(idle).toEqual({ ...IDLE, rightCards: true, eew: ["A", "B", "C"], report: [null, null, null] });
     const first = screenFrame(input(live, { shell: idle }));
     expect([find(first, "S")?.rect, find(first, "W1")?.rect]).toEqual([rect(1244, 40, 540, 90), rect(1244, 147, 540, 335.5)]);
@@ -250,7 +250,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     let shell: ShellState = IDLE;
     let frame = screenFrame(input(live, { shell }));
     use({ source: () => list(), max: 12 });
-    const sync = () => { shell = reduceShell(shell, shellSync(live, NOW)); frame = screenFrame(input(live, { shell })); return shell; };
+    const sync = () => { shell = reduceShell(shell, shellSync(input(live, { shell }))); frame = screenFrame(input(live, { shell })); return shell; };
     const press = (x: number, y: number) => { shell = reduceShell(shell, { kind: "press", frame, x, y }); frame = screenFrame(input(live, { shell })); return shell; };
     const at = (id: string) => find(frame, id);
     return { sync, press, at, frame: () => frame, shell: () => shell };
@@ -306,7 +306,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     again.press(600, 100);
     expect(again.shell().raised).toEqual(["tsunami", "home"]);
     report = reports({ E: "warning" });
-    expect(again.sync()).toMatchObject({ raised: ["home"], base: [{ id: "D", report: "forecast", by: ["home"] }] });
+    expect(again.sync()).toMatchObject({ raised: ["home"], base: [{ id: "D", report: "forecast" }] });
     expect(again.at("D")).toMatchObject({ layer: "middle", under: ["home"] });
     expect(again.at("E")).toMatchObject({ layer: "top" });
   });
@@ -319,7 +319,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     report = reports({});
     screen.sync();
     screen.press(1260, 300);
-    expect(screen.shell().base.find((item) => item.id === "D")).toEqual({ id: "D", report: "warning", by: ["tsunami"] });
+    expect(screen.shell().base.find((item) => item.id === "D")).toEqual({ id: "D", report: "warning" });
     report = reports({ D: "warning" });
     expect(screen.sync()).toMatchObject({ raised: ["tsunami"] });
     expect(screen.at("D")).toMatchObject({ layer: "middle", under: ["tsunami"] });
@@ -385,5 +385,75 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     const idle = split.sync();
     expect(split.at("quake")).toMatchObject({ dimmed: false });
     expect(split.press(300, 800)).toBe(idle);
+  });
+
+  // ヘルツの場面 a・b、短い開いたカード、S4 相当: 戻すかは下げた時に記録した覆いでなく、今の重なりで決める（AC07 (3)(6)(7)、AC06 (2)）
+  const abcde = (report: (id: string) => ShellCard["report"]) => ["A", "B", "C", "D", "E"].map((id, slot) => eewCard(id, slot, report(id)));
+
+  it("場面 a: 上げたカードの高さが変わって津波も D を覆うと、警報になった D を今覆う 2 枚を下ろし D・E が戻る", () => {
+    let report = reports({}), homeHeight = 323;
+    const screen = run(() => [...abcde(report), card("home", "left", { place: 0, take: 0, forms: [form(homeHeight, [])] }), tsunami, quake, warnCard]);
+    screen.sync();
+    screen.press(600, 100);
+    screen.press(600, 500);
+    expect([screen.at("D")?.under, screen.at("E")?.under]).toEqual([["home"], ["tsunami"]]);
+    homeHeight = 258.5;
+    screen.sync();
+    expect(screen.at("D")?.under).toEqual(["home", "tsunami"]);
+    report = reports({ D: "warning" });
+    expect(screen.sync()).toMatchObject({ raised: [], base: [] });
+    for (const id of ["D", "E"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
+  });
+
+  it("場面 b: 警報で下げた D は津波のカードが消えて戻ると基準が外れ、設定した地域のカードで予報の時に下げ直すと、警報で戻る", () => {
+    let report = reports({ D: "warning" }), withTsunami = true;
+    const screen = run(() => [...abcde(report), home, ...(withTsunami ? [tsunami] : []), quake, warnCard]);
+    screen.sync();
+    screen.press(600, 500);
+    expect(screen.shell().base).toContainEqual({ id: "D", report: "warning" });
+    withTsunami = false;
+    report = reports({});
+    expect(screen.sync().base).toEqual([]);
+    expect(screen.at("D")).toMatchObject({ layer: "top" });
+    screen.press(600, 100);
+    expect(screen.shell().base).toEqual([{ id: "D", report: "forecast" }]);
+    report = reports({ D: "warning" });
+    expect(screen.sync().raised).not.toContain("home");
+    expect(screen.at("D")).toMatchObject({ layer: "top" });
+  });
+
+  it("短い開いたカード: 覆われる D だけが下がって基準を持ち、E の警報では閉じず、D の警報で閉じる", () => {
+    const short = card("quake", "left", { place: 2, take: 2, mayHide: true, forms: [form(288.5, [])], opened: { rect: rect(40, 40, 540, 300), rows: [row(50, "open")] } });
+    let report = reports({});
+    const screen = run(() => [...abcde(report), home, tsunami, short, warnCard]);
+    screen.sync();
+    expect(screen.press(600, 800)).toMatchObject({ open: true, base: [{ id: "D", report: "forecast" }] });
+    expect([screen.at("D")?.layer, screen.at("E")?.layer]).toEqual(["middle", "top"]);
+    report = reports({ E: "warning" });
+    expect(screen.sync()).toMatchObject({ open: true });
+    report = reports({ D: "warning", E: "warning" });
+    expect(screen.sync()).toMatchObject({ open: false, base: [] });
+    expect(screen.at("D")).toMatchObject({ layer: "top" });
+  });
+
+  it("S4 相当: 左で下がった D が右の列へ移ると基準が外れ、警報になっても津波のカードを下ろさない", () => {
+    let report = reports({}), slotD = 3;
+    const screen = run(() => [eewCard("A", 0, report("A")), eewCard("D", slotD, report("D")), home, tsunami, quake]);
+    screen.sync();
+    screen.press(600, 500);
+    expect(screen.shell()).toMatchObject({ raised: ["tsunami"], base: [{ id: "D", report: "forecast" }] });
+    slotD = 1;
+    expect(screen.sync()).toMatchObject({ raised: ["tsunami"], base: [] });
+    report = reports({ D: "warning" });
+    expect(screen.sync()).toMatchObject({ raised: ["tsunami"], base: [] });
+  });
+
+  it("DS-LAYER-41: 右の列はそのページのカードが全部上がり、短い取消のカードに重ならないカードも最上層", () => {
+    const lower = card("R2", "right", { place: 1, take: 1, forms: [form(200, [])] });
+    const screen = run(() => [eewCard("A", 0, "cancel", 310), warnCard, lower]);
+    screen.sync();
+    expect(screen.at("R2")).toMatchObject({ layer: "middle", dimmed: false });
+    screen.press(1260, 300);
+    expect([screen.at("W")?.layer, screen.at("R2")?.layer, screen.at("A")?.layer]).toEqual(["top", "top", "middle"]);
   });
 });

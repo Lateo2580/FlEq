@@ -1249,11 +1249,13 @@ describe("P4-EEW2-T01 acceptance: the Condition text, the two-card rows and the 
     expect([rows.find((row) => row.c === "360")?.cd, rows.find((row) => row.c === "350")?.cd])
       .toEqual([{ text: "ＰＬＵＭ法で推定", cut: false }, { text: "既に主要動到達と推測", cut: false }]);
     const screen = await eewScreen();
-    const [none, blank, over] = codes.slice(0, 3);
-    const xml = live(1, 0, { areas: [[none, "4", "4"], [blank, "4", "4"], [over, "4", "4"]],
-      body: (body) => condition(over, "x".repeat(WIRE_LIMITS.condition + 1))(condition(blank, "　 ")(body)) });
+    const [none, blank, over, wide] = codes.slice(0, 4);
+    // wide は 1 byte の字の後に 3 byte の字を 32 字（97 byte）。96 byte に入らない最後の字を割らずに落とす
+    const xml = live(1, 0, { areas: [[none, "4", "4"], [blank, "4", "4"], [over, "4", "4"], [wide, "4", "4"]],
+      body: (body) => condition(wide, `x${"震".repeat(32)}`)(condition(over, "x".repeat(WIRE_LIMITS.condition + 1))(condition(blank, "　 ")(body))) });
     const synthetic = rowsOf(await screen.publish(screen.eew(xml)));
-    expect([none, blank, over].map((code) => synthetic.find((row) => row.c === code)?.cd)).toEqual([null, null, { text: "x".repeat(WIRE_LIMITS.condition), cut: true }]);
+    expect([none, blank, over, wide].map((code) => synthetic.find((row) => row.c === code)?.cd))
+      .toEqual([null, null, { text: "x".repeat(WIRE_LIMITS.condition), cut: true }, { text: `x${"震".repeat(31)}`, cut: true }]);
   });
 
   it("AC02: with two cards, top carries up to topRows known rows, heaviest first and in report order on ties; a cancel card (no rows) has an empty top", async () => {

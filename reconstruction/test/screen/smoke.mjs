@@ -380,11 +380,13 @@ async function run() {
   server.publishWire(eewSnapshot(46, [eewCard(0, { top: [area("740", 9, "既に主要動到達と推測", 1), area("750", 8), area("751", 0), area("752", 5)] }), cancelled(1)], 0), true);
   check("P4-EEW2 2 件と取消の小さい形が描かれる", await until(`document.querySelectorAll(".fx-eewc").length === 2 && !!document.querySelector(".fx-eewc.is-cancel")`), "fx-eewc");
   check("P4-EEW2 緊急地震速報のカードの字が行からはみ出さず、行の和がカードの高さ", await probe(fits), "row overflow");
-  server.publishWire(eewSnapshot(47, [0, 1, 2, 3, 4, 5].map((i) => eewCard(i)), 1), true);
+  server.publishWire(eewSnapshot(47, [0, 1, 2, 3, 4, 5].map((i) => eewCard(i, i === 1 ? { detectOnly: true, place: { text: "千葉県銚子市東方沖合付近", cut: false }, mag: null, depth: null } : {})), 1), true);
   check("P4-EEW2 6 件で待ち 1 件の件数の箱", await until(`document.querySelector(".fx-clock-more")?.textContent === "緊急地震速報 ほか 1 件" && document.querySelector(".fx-clock-more").style.top === "863px"`), "fx-clock-more");
-  check("P4-EEW2 6 件の小さいカードの字が行からはみ出さない", await probe(fits), "row overflow 6");
+  check("P4-EEW2 6 件の小さいカードの字が行からはみ出さない（最大予測震度のみの報の場所の文 12 字を含む）", await probe(fits), "row overflow 6");
   server.publishWire(snapshot(48, ["一"]), true);
   check("P4-EEW2 0 件へ戻ると件数の箱は無い", await until(`document.querySelector(".fx-clock-more") === null`), "no fx-clock-more");
+  server.publishWire(eewSnapshot(49, [eewCard(0, { rows: [area("412", 6), area("740", 9, "震".repeat(32), 1)] })], 0), true);
+  check("P4-EEW2 長い区域名と 96 byte の Condition の大カードの字が行からはみ出さない", await until(`document.querySelectorAll(".fx-eew .fx-eew-cd").length === 1`) && await probe(fits), "row overflow big");
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る
   server.publishWire(snapshot(50, ["一"]), true);

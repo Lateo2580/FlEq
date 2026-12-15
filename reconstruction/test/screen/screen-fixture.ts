@@ -15,7 +15,7 @@ const middle = (id: string, column: ShellColumn, r: ShellRect): ShellMiddle => (
 function frameOf(shell: ShellState, result: ShellLayerResult, openable: readonly string[] = []): ShellFrame {
   const draw = (placement: ShellLayerResult["top"][number]): ShellDrawCard => ({ ...placement, openable: openable.includes(placement.id), rows: [], mark: null, token: null });
   return { shell, clock: { rect: rect(40, 960, 540, 80), date: "", time: "", sec: "" }, status: [], cards: [...result.top, ...result.middle].map(draw), cover: result.cover,
-    pageCount: { left: 1, right: 1 }, innerPageCount: {}, eew: [], map: [], marks: [], mapTitle: null, more: null, diagnostics: [] };
+    pageCount: { left: 1, right: 1 }, innerPageCount: {}, eew: [], map: [], marks: [], mapTitle: null, more: null, opened: null, diagnostics: [] };
 }
 // 行の先頭の要素が字ならその字（束なら undefined）。字と束を kind で分けた型（P4-ST-D-PART）で試験が字を読む
 const textOf = (target: ShellRow | undefined): string | undefined => { const part = target?.texts[0]; return part?.kind === "text" ? part.text : undefined; };

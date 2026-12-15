@@ -5,7 +5,7 @@ import type {
 } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { CARD_SOURCES } from "./cards.js";
-import { clockRect, eewSlots, paginateColumn, placeLayers } from "./layout.js";
+import { clockRect, coversOf, eewSlots, paginateColumn, placeLayers } from "./layout.js";
 import { clockText } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 
@@ -31,10 +31,14 @@ function collect(state: ShellClientState, nowMs: number): { cards: ShellCard[]; 
 const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
   cards.filter((card) => card.slot != null).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)).slice(0, EEW_LIMIT);
 
-function shellSync(state: ShellClientState, nowMs: number): ShellEvent {
+// 入力は screenFrame と同じ。cover は描いている状態（input.shell）で組んだ frame の層から読む。上げた物も開いたカードも無ければ組まずに全部空（下がるカードが無い）
+function shellSync(input: ShellFrameInput): ShellEvent {
+  const { state, nowMs, shell } = input;
   const { cards } = collect(state, nowMs);
   const slotted = slotCards(cards);
-  return { kind: "sync", eew: slotted.map((card) => card.id), report: slotted.map((card) => card.report), openable: cards.some((card) => card.opened != null),
+  const eew = slotted.map((card) => card.id);
+  const cover = shell.open || shell.rightRaised || shell.raised.length > 0 ? coversOf(screenFrame(input).cards, eew, shell.open) : eew.map(() => []);
+  return { kind: "sync", eew, report: slotted.map((card) => card.report), cover, openable: cards.some((card) => card.opened != null),
     rightCards: cards.some((card) => card.slot == null && card.column === "right") };
 }
 
@@ -137,7 +141,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）。slot のカードがあるなら snapshot はある
   const omitted = slotted.length === EEW_LIMIT && state.snapshot != null ? state.snapshot.current.eew.wire.omitted : 0;
   return {
-    shell, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, status, more: omitted >= 1 ? moreBox(clock, omitted) : null,
+    shell, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, status, more: omitted >= 1 ? moreBox(clock, omitted) : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
     pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id), mapTitle: null,
