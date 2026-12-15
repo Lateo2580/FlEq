@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "02a209fe487643ef20b79adade016f8bb4f29aa82f0ddc9efc0b9c5f4bfdbdb0",
+    "sha256": "5fa70d9198959acc9939a9ad765ed86ba996eeb7a1de06cb379109dd53dc7e26",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -33,13 +33,13 @@
         "id": "P4-MAP-D-E0-BOUNDARY",
         "kind": "統合担当",
         "A": "M0 発注 1 は入力（MapForecastInput）を受けて出力（MapForecastLayer）を返す部品と、frame の map・marks・mapTitle を描く DOM を作る。入力は 2 つに分ける: 塗りは配送済みの wire の合成（EewWire.composites の通常の 1 枚、paints）、× 印・名札・札の色は今出ているカードの報（reports）とカードの枚数（cards）。最大予測震度のみの報の × 印・名札を出さない所は部品が単体で守り、paints はそのまま塗る（DS-MAP-64）。wire から入力を作り frame へつなぐのは E0 発注 2",
-        "B": "M0 発注 1 が wire の eew から frame の map・marks を埋める（E0 の outOfScope の字〔E0:957〕を書き換える）",
+        "B": "M0 発注 1 が wire の eew から frame の map・marks を埋める（E0 の outOfScope の字〔E0:1003〕を書き換える）",
         "C": "なし",
         "recommended": "A",
         "provisional": "A",
         "status": "確定（統合担当の決め 2026-12-13。r6 で塗りの入力を合成に改めた: eew.ts:860〜:862 の detectOnly は予測区域が 0 件であることを条件に含むので、合成に最大予測震度のみの報の区域は入らない〔display-wire.test.ts:433〜:438〕。カードの報だけから塗ると、同じ EventID の VXSE45〔先〕と VXSE43〔後〕が両方生きているとき先の報だけにある区域が消える〔ヘルツの総合レビュー r5 の P1-1〕）",
         "ruling": "A",
-        "reason": "E0:957 は地図の塗り・camera・marker を E0 発注 2 に置き、detectOnly で何を出さないかの判定も E0 発注 2 に申し送る。塗りは配送済みの合成を使い、× 印・名札は報ごとに受けて detectOnly の報を出さない部品にすると、E0 発注 2 は wire の値を渡してつなぎ、出力の条件で検収できる。入力の例は表 §5、E0 への申し送りは表 §6"
+        "reason": "E0:1003 は地図の塗り・camera・marker を E0 発注 2 に置き、detectOnly で何を出さないかの判定も E0 発注 2 に申し送る。塗りは配送済みの合成を使い、× 印・名札は報ごとに受けて detectOnly の報を出さない部品にすると、E0 発注 2 は wire の値を渡してつなぎ、出力の条件で検収できる。入力の例は表 §5、E0 への申し送りは表 §6"
       },
       {
         "id": "P4-MAP-D-INSETS",
@@ -147,10 +147,10 @@
         "remaining": "表示設計 spec の DS-OPEN-97 の行と新築の spec :1665・:2938 の字を閉じた形に改めるのは統合担当（文書の改訂）"
       },
       {
-        "id": "E0 との境（計画:122・E0:957 と DS-MAP-40）",
+        "id": "E0 との境（計画:122・E0:1003 と DS-MAP-40）",
         "status": "closed",
         "source": "統合担当の決め 2026-12-13（P4-MAP-D-E0-BOUNDARY）と表示設計 spec r7 の DS-MAP-64",
-        "closed": "M0 発注 1 は部品で、最大予測震度のみの報を出さない出力の条件を単体で守る。E0 発注 2 は値をつなぎ、E0:957 の申し送りをその条件につないで検収する。E0 の JSON は変えない",
+        "closed": "M0 発注 1 は部品で、最大予測震度のみの報を出さない出力の条件を単体で守る。E0 発注 2 は値をつなぎ、E0:1003 の申し送りをその条件につないで検収する。E0 の JSON は変えない",
         "remaining": "E0 発注 2 の起草で、E0 の条文にこの読みを書く。入力の例（同じ EventID の 2 種類の報・訓練・待ち・7 件目・押し出された報・合成の段）は表 §5"
       },
       {
@@ -397,7 +397,7 @@
       "画面が読んだ形の file の中身と地図の層の要素（page を閉じると消える）"
     ],
     "outOfScope": [
-      "wire の eew から MapForecastInput を作る所、frame の map・marks・mapTitle へつなぐ所、E0:957 の申し送りの検収: E0 発注 2（表 §5・§6）",
+      "wire の eew から MapForecastInput を作る所、frame の map・marks・mapTitle へつなぐ所、E0:1003 の申し送りの検収: E0 発注 2（表 §5・§6）",
       "予測での拡大とパン（DS-MAP-19）と、最大予測震度のみの報で地図を動かさない所（DS-MAP-64 の後半）: Q-MAP-EEW-CAMERA",
       "2 層・県・wheel・drag・camera・hit test（N15、D-AC13、E25・E26）: M0 発注 2",
       "表 §2 の 1〜12 行のほかの行を描くこと（気象の警報・注意報は後の契約〔作者 12-13 11:43〕。選んだ 1 件の分布〔観測の札・観測の × 印の 5 倍の境 DS-MAP-68・印の大きさを変えない所・観測の震度 7 の枠〕、津波、火山、台風〔押せる枠「予報円（台風第N号）」を含む〕、気象の凡例〔DS-MAP-82〕、津波の間の気象の塗り〔DS-MAP-83〕は統合担当の決め 2026-12-13 で後の契約、DS-OPEN-99。振り分けは表 §1）",
@@ -471,7 +471,7 @@
           "docs/specs/reconstruction-display-design.md:255 «7c09355766a6f0bf»",
           "docs/specs/reconstruction-display-design.md:990 «6b676100d91ae51d»",
           "docs/specs/reconstruction-display-design.md:1000 «e7002187df7ae7bf»",
-          "reconstruction/contracts/p4-eew-display.json:957 «5a64f462444b0de8»",
+          "reconstruction/contracts/p4-eew-display.json:1003 «5a64f462444b0de8»",
           "docs/specs/reconstruction-display-design.md:1080 «1c2a57293f846ba7»",
           "docs/specs/reconstruction-display-design.md:1081 «a75c7a21af4e1bdf»",
           "docs/specs/reconstruction-display-design.md:1088 «598f53b1eaaf05c0»",
@@ -833,7 +833,7 @@
         ],
         "resolveBy": "E0 発注 2 と M0 発注 2 の起草の前",
         "requiredEvidence": [
-          "DS-MAP-40 の列挙に DS-MAP-19 は無い。E0:957 は camera を E0 発注 2 に、計画:121 は camera と操作を M0 発注 2 に置く。どちらが持つかを決め、計画の行に書く"
+          "DS-MAP-40 の列挙に DS-MAP-19 は無い。E0:1003 は camera を E0 発注 2 に、計画:121 は camera と操作を M0 発注 2 に置く。どちらが持つかを決め、計画の行に書く"
         ]
       },
       {
