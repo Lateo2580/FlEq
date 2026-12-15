@@ -319,7 +319,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | S1 | 状態は「開いているか」「上がったカードの id の組（raised）」「最後に見た緊急地震速報のカードの id の組（eew）」だけ（P4-DISPLAY-SHELL-002 で改めた: raised は左の列、ほかに rightRaised・rightCards）。左の列に緊急地震速報のカードがあるかは eew の件数から導く | D1（統合担当の決め 2026-11-24 21:2x、作者の裁定 2026-11-25 18:50 で A、P4-DS-D-READINGS）、D3（統合担当の決め・読み（作者の裁定 2026-11-25 07:0x（「判断事項については、全て推奨で進めてください。」）、P4-DS-D-SECOND-GROUP=A で凍結））、DS-LAYER-23 |
 | S2 | 上がったカードの層と位置と下がるカードとずらしは placeLayers が決める（§3.1） | docs/specs/reconstruction-display-design.md:706 «e869d0c8d23f5515»（DS-LAYER-20） |
 | S3 | 下がったカードを押すと under の id を raised から外す。外した後に重なる上がったカードが無くなった緊急地震速報のカードは最上層へ戻り、上がっていたカードは中間の層の同じ位置へ戻る（押す前の重なりに戻る）（P4-DISPLAY-SHELL-002 で改めた: 右の列の下がったカードは rightRaised を偽にして右の列を全部戻す） | docs/specs/reconstruction-display-design.md:637 «60c9b01bf9c821e8»（文 2） |
-| S4 | raised の id が今のページの列のカードに無いときは無視する（状態から消すのは S1・E0。P4-DISPLAY-SHELL-002 で改めた: 左の列に限る。右の列は rightRaised で今のページのカード全部） | 統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定） |
+| S4 | raised の id が今のページの列のカードに無いときは無視する（状態から消すのは S1・E0。P4-DISPLAY-SHELL-002 で改めた: 左の列に限る。右の列は rightRaised で今のページのカード全部。→ P4-EEW-DISPLAY-002 で改める: 今の snapshot の左の列に無い id は sync で raised から外す、AC07 (8)） | 統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定） |
 | S5 | sync は snapshot を採るたびと描く前に当てる。組が変わったら raised を空にし閉じる。今日の地震のカードが無くなったら閉じる（P4-DISPLAY-SHELL-002 で改めた: 組が変わったら rightRaised も偽、右の列のカードが 0 枚になったら rightRaised を偽〔NEW-RIGHT=C〕） | docs/specs/reconstruction-display-design.md:707 «686a483e3374a127»、docs/specs/reconstruction-display-design.md:708 «3d64318e9dab29b0»（D3、根 A の 3・4） |
 | S6 | 押下は描いた frame とその shell の組に当てる。shell が今の state と同じ object でなければ変えない（reduceShell は変えないとき同じ object を返す） | docs/specs/reconstruction-display-design.md:709 «796275746b12c3d5»（DS-LAYER-23、R2） |
 
