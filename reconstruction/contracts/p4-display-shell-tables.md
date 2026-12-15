@@ -338,7 +338,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 |---|---|---|---|
 | reconstruction/src/host/host.ts:12 «6969316868aaa201» | http-sse の import と DisplaySnapshot の型の import | 行の中に DisplayWireSnapshot の型の import を足す | (2)(3) の型 |
 | :91（空の行） | — | `let latestWire: DisplayWireSnapshot \| null = null;` を置く | 表示の包みが読む変数は startRuntime より前に宣言する（reconstruction/src/host/host.ts:589 «7f172fccc2943a05»） |
-| reconstruction/src/host/host.ts:98 «f34663b3d66bc193» | displayOptions の onSerialize と detail | 行の中に wireAssets（htmlPath `reconstruction/src/display/screen/index.html`、moduleDirectory `reconstruction/dist/screen/src/display/screen`）を足す | http-sse は wireAssets があるときだけ /display を出す（reconstruction/src/http-sse/http-sse.ts:151 «e01014c2d3332698»、reconstruction/src/http-sse/http-sse.ts:198 «2983faaca6303652»） |
+| reconstruction/src/host/host.ts:98 «52e271abb5fe5d25» | displayOptions の onSerialize と detail | 行の中に wireAssets（htmlPath `reconstruction/src/display/screen/index.html`、moduleDirectory `reconstruction/dist/screen/src/display/screen`）を足す | http-sse は wireAssets があるときだけ /display を出す（reconstruction/src/http-sse/http-sse.ts:151 «853cc54e43d574a5»、reconstruction/src/http-sse/http-sse.ts:198 «c3622ace7b8654ed»） |
 | reconstruction/src/host/host.ts:180 «98e51eb62bd5aee7» | root へ渡す display の object の後半 | 行の中に publishWire（latestWire を置き換え、`server?.publishWire(snapshot, urgent)`）と flushWire（`server?.flushWire()`）を足す | root は display の publishWire?・flushWire? を呼ぶ（reconstruction/src/runtime/composition-root.ts:143 «85f8cd15e6437efe»、reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»）。今の host は渡していない（reconstruction/src/host/host.ts:179 «03be71ad623bc519»） |
 | reconstruction/src/host/host.ts:606 «5a39ddf9bd9f31cd» | closeServer の始まり | 行の中の `{` の後に `open.flushWire();` を足す（close の前に保留を、詰まっていない client に書く。P4-DISPLAY-CLOSE-FLUSH-001 で、flush の後に settleWire（待ちの客の drain を期限まで、setImmediate 1 回）を待つ形に改めた） | closeServer は停止の finally の closeDisplay（:536）、並行した closeDisplay（:633〜:640）、開く途中の停止（:625）、起動の失敗（:201）の全部の close の入口。http-sse の close は保留の timer を消して client を destroy する（reconstruction/src/http-sse/http-sse.ts:259 «2f21ef90938f67c1»・:260）ので、ここで flush しないと停止の完了の前の例外と並行した closeDisplay で保留が消える（ヘルツの指摘 6） |
 | reconstruction/src/host/host.ts:628 «1d458f7ec37e58f7» | 開き直しで worker の値を渡す | 行の中に `if (latestWire != null) opened.publishWire(latestWire, true);` を足す | openWire はつないだ客に最後に公開した 1 通だけを書く（reconstruction/src/http-sse/http-sse.ts:355 «37aaf4e51c213ced»）。urgent を偽にすると最大 1 秒は何も届かない |
@@ -384,7 +384,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 
 ### 7.3 書体（P4-DS-D-FONT=A、作者の裁定 2026-11-25 07:0x）
 
-- Pi に BIZ UDPGothic が無い（統合担当の調べ）。今の server は書体の file を配れない（reconstruction/src/http-sse/http-sse.ts:198 «2983faaca6303652»）。
+- Pi に BIZ UDPGothic が無い（統合担当の調べ）。今の server は書体の file を配れない（reconstruction/src/http-sse/http-sse.ts:198 «c3622ace7b8654ed»）。
 - A: Pi の OS に入れて font-family の名前で指す。字の幅の表（docs/specs/reconstruction-display-design.md:560 «0baad32d12b27928»）は Pi に入れた file から作り、file の sha256 を表に書く。OS の package の有無と版は確かめていない。
 - 実装は font-family の名前だけを書き、書体の file を repo に入れない。Pi の package の有無と版は Pi の配送の手順で確かめる。
 
