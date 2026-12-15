@@ -23,7 +23,7 @@ import corpus from "../../tools/corpus/sequences.json";
 import { baseInput, projected, wire } from "../display-wire/display-wire-fixture";
 import { envelope, harnessedRoot, manualAdapter, startHarness, submit } from "../execution-split/owner-harness";
 import type { Harness } from "../execution-split/owner-harness";
-import { clock, decodeFixture, decodeXml, emptyState, fixtureXml, receive, replaceTag, vxse53 } from "./seismic-fixture";
+import { clock, decodeFixture, decodeXml, emptyState, fixtureXml, receive, replaceTag, sentLater, vxse53 } from "./seismic-fixture";
 
 // P4-UQ-QUAKE-ROWS-003 の試験（T01〜T03）。場面は表 §3、守る条件は表 §0.1。
 
@@ -354,6 +354,15 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
     // 変わった要素は新しい行 1・新しい組 1（通常の区分。新しい行は旧の経路の 9 行に入る）。
     expect(await serialized(() => send("20990101113000", iso(AT - 15 * 60_000)))).toEqual([3, 3]);
   }, 60_000);
+
+  it("P4-UQR3-T02 contractBoundary / AC07 (2): a later send of the same report keeps the equal row and measures nothing again", async () => {
+    const xml = quake({ id: "20261214100000", at: D(14, "10:01:00"), origin: D(14, "10:00:00") });
+    const s = receive(emptyState(), decodeXml(xml, "VXSE53"), clock(ms(14, "10:01:30"))).state;
+    let next = s;
+    // 送信時刻だけが進んだ続報は新しい版として採るが、行と組の値は変わらない（変わった要素 0）。
+    const counts = await serialized(() => { next = receive(s, decodeXml(sentLater(xml, 5), "VXSE53"), clock(ms(14, "10:01:40"))).state; });
+    expect([next.contentRevision > s.contentRevision, next.daily.normal.recent[0] === s.daily.normal.recent[0], counts]).toEqual([true, true, [0, 0]]);
+  });
 
   it("P4-UQR3-T02 contractBoundary / AC07 (2): after the deadline takes one pair, the next receive measures only that pair and the new one", async () => {
     let s = emptyState();
