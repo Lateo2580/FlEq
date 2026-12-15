@@ -237,7 +237,7 @@ describe("P4-EEW2-T02 the fixed places of the EEW cards and the clock", () => {
     expect(screenFrame(input(live)).clock).toEqual({ rect: rect(40, 960, 540, 80), date: "2026/11/25", time: "21:34", sec: "00" });
   });
 
-  it("作者の裁定 2026-12-15 夜（e0-left-clock の問い 1 A）: 左の列に 1 件の D は取消の間は左下の年月日つき、続報で生きた D（高さ 1000）が時計に重なると下の中央の時刻だけ", () => {
+  it("AC04 (5)（2026-12-15 夜 e0-left-clock の問い 1 A、面の重なりは 2026-12-16 問い 3 A）: 左の列に 1 件の D は取消の間は左下の年月日つき、続報で生きた D（高さ 1000）が時計に重なると下の中央の時刻だけ", () => {
     use(cards([eewCard("D", 3, "cancel", SHORT_CANCEL)]));
     expect(screenFrame(input(live)).clock.rect).toEqual(rect(40, 960, 540, 80));
     use(cards([eewCard("D", 3)]));
@@ -338,6 +338,15 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     expect(screen.press(600, 500).raised).toEqual(["tsunami"]);
     expect(screen.sync()).toMatchObject({ raised: [] });
     for (const id of ["D", "E"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
+  });
+
+  // 作者の裁定 2026-12-16 問い 1 A の右の列の側（AC07 (2)、S33）
+  it("S33: A が警報の間に右の列を押して上げても、次の描く 1 回で右の列の上げた状態が空になり A〜C が最上層", () => {
+    const screen = run(() => five(reports({ A: "warning" })));
+    screen.sync();
+    expect(screen.press(1260, 300)).toMatchObject({ rightRaised: true });
+    expect(screen.sync()).toMatchObject({ rightRaised: false });
+    for (const id of ["A", "B", "C"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
   });
 
   it("S7・S15: 報の区分だけが変わった sync の後は旧い frame への押下が効かず、値の同じ sync は同じ object", () => {
