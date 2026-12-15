@@ -378,6 +378,16 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     expect(four.at("D")).toMatchObject({ layer: "middle", rect: rect(136, 40, 540, 322) });
   });
 
+  // 作者の裁定 2026-12-16 問い 1 A を開いたカードにも当てた読み（統合担当へ報告）: 開いたカードが警報の D に重なれば次の描く 1 回で閉じる
+  it("6 件で D が警報の間に暗い今日の地震を押しても、次の描く 1 回で閉じて D・E・F が最上層", () => {
+    const six = () => [...["A", "B", "C", "D", "E", "F"].map((id, slot) => eewCard(id, slot, reports({ D: "warning" })(id))), home, tsunami, quake, warnCard];
+    const screen = run(six);
+    screen.sync();
+    expect(screen.press(600, 800)).toMatchObject({ open: true });
+    expect(screen.sync()).toMatchObject({ open: false });
+    for (const id of ["D", "E", "F"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
+  });
+
   it("S6・S12: 開いている間に組が変われば閉じる。分かれた 2 件で暗くない今日の地震を押しても変えない", () => {
     let list = [...["A", "B", "C", "D", "E", "F"].map((id, slot) => eewCard(id, slot)), home, tsunami, quake];
     const screen = run(() => list);

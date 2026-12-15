@@ -195,8 +195,8 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][]
   // 行の id は区域コード（同じ報の同じコードは wire が 1 行にまとめている）
   // 一覧の札は大カードが is-small（72×44）、2 件のカードが is-xs（64×40、EewCardSmall の preview:99）
   const area = (item: EewAreaRow, room: number) => areaRow(card, item, `${cardId(card)}:${item.c}`, gap, big ? "small" : "xs", room);
-  // 一覧の 1 行目（cd は 1 行）の分を残して見出しの字の行を減らす（作者の裁定 2026-12-16 問い 2 A）。残さないと大カードは一覧もページの表示も出ない
-  const reserve = listed && rows.length > 0 ? area(rows[0], 0).height : 0;
+  // 大カードは一覧の 1 行目（cd は 1 行）の分を残して見出しの字の行を減らす（作者の裁定 2026-12-16 問い 2 A）。残さないと一覧もページの表示も出ない
+  const reserve = big && listed && rows.length > 0 ? area(rows[0], 0).height : 0;
   const head = fitted(buildHead, [maxWords, placeWords, hypoWords, mdWords], height - footHeight - reserve);
   const room = height - sum(head) - footHeight;
   const areas = listed ? rows.map((item) => area(item, room)) : [];
