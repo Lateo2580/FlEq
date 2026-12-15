@@ -2,7 +2,7 @@
 // 値は tokens.ts の LAYOUT だけから読む。決まりと出どころは表 p4-display-shell-tables.md（§3 層、§4 割り、§5 押下）。
 
 import type {
-  ShellCard, ShellCardForm, ShellCardSlice, ShellColumn, ShellColumnPage, ShellColumnPages, ShellEvent, ShellLayerInput, ShellLayerResult,
+  ShellBase, ShellCard, ShellCardForm, ShellCardSlice, ShellColumn, ShellColumnPage, ShellColumnPages, ShellDrawCard, ShellEvent, ShellLayerInput, ShellLayerResult,
   ShellMiddle, ShellPlacement, ShellRect, ShellRow, ShellState,
 } from "../../../contracts/p4-display-shell.types";
 import { LAYOUT } from "./tokens.js";
@@ -23,21 +23,29 @@ function covered(r: ShellRect, rects: readonly ShellRect[]): boolean {
   return true;
 }
 
-function eewSlots(count: number): readonly ShellRect[] {
+// slot の番号（0〜2 が右の列の段、3〜5 が左の列の段）の場所。省くと 0 から count−1。上端は形（出ているカードの数、1・2・3 以上）と列と段だけで決まる（P4-EEW2-AC04 (1)(2)）。
+// 高さは取消でないカードの形の高さで、取消のカードの中身の高さは frame.ts が当てる。
+const firstSlots = (count: number): number[] => Array.from({ length: count }, (_, i) => i);
+function eewSlots(count: number, slots: readonly number[] = firstSlots(count)): readonly ShellRect[] {
   const n = Math.min(Math.max(Math.trunc(count), 0), 6);
   const { right, left, eew } = LAYOUT;
-  if (n === 0) return [];
-  if (n === 1) return [rect(right.x, right.top, right.w, eew.one.h)];
-  if (n === 2) return [rect(right.x, right.top, right.w, eew.two.h), rect(right.x, right.top + eew.two.h + eew.two.gap, right.w, eew.two.h)];
-  return Array.from({ length: n }, (_, i) => rect(i < 3 ? right.x : left.x, eew.small.tops[i % 3], right.w, eew.small.h));
+  return slots.slice(0, n).map((slot) => {
+    const x = slot < 3 ? right.x : left.x, row = slot % 3;
+    if (n === 1) return rect(x, right.top, right.w, eew.one.h);
+    if (n === 2) return rect(x, row === 0 ? right.top : right.top + eew.two.h + eew.two.gap, right.w, eew.two.h);
+    return rect(x, eew.small.tops[row], right.w, eew.small.h);
+  });
 }
 
-function clockRect(count: number): ShellRect {
+// 左の列の緊急地震速報のカードが 3 枚の間は下の中央の時刻だけの形（P4-EEW2-AC04 (5)、DS-CLOCK-12。表示スケール 100% だけ）
+const clockCentered = (count: number, slots: readonly number[] = firstSlots(count)): boolean => slots.slice(0, 6).filter((slot) => slot >= 3).length >= 3;
+function clockRect(count: number, slots?: readonly number[]): ShellRect {
   const { clock } = LAYOUT;
-  return count >= 6 ? rect(clock.sixX, clock.y, clock.sixW, clock.h) : rect(clock.x, clock.y, clock.w, clock.h);
+  return clockCentered(count, slots) ? rect(clock.sixX, clock.y, clock.sixW, clock.h) : rect(clock.x, clock.y, clock.w, clock.h);
 }
 
 const shiftOf = (column: ShellColumn, r: ShellRect): ShellRect => rect(column === "left" ? r.x + LAYOUT.shift : r.x - LAYOUT.shift, r.y, r.w, r.h);
+const unshiftOf = (column: ShellColumn, r: ShellRect): ShellRect => rect(column === "left" ? r.x - LAYOUT.shift : r.x + LAYOUT.shift, r.y, r.w, r.h);
 
 // 表 §3.1 の 1〜9。緊急地震速報の場所・開いたカード・上がったカード・列のカードから、層・暗さ・ずらし・cover を決める。
 function placeLayers(input: ShellLayerInput): ShellLayerResult {
@@ -58,6 +66,8 @@ function placeLayers(input: ShellLayerInput): ShellLayerResult {
   // 右の列のカードが上がっている間は、右の列の場所を重なるかに依らず全部下げ、under は右の列の上がったカード全部（P4-DS2-D-FALL-ON-PAGE=B、P4-DS2-D-RIGHT-FALL）
   const raisedRight = raised.filter((item) => item.card.column === "right");
   const fallen = eew.flatMap((slot) => {
+    // 開いたカードに一部でも覆われた緊急地震速報のカードは、下がって暗く 96px ずれる（P4-EEW2-AC06 (2)、D18A）
+    if (open != null && overlaps(slot.rect, open.rect)) return [{ id: slot.id, layer: "middle" as const, rect: shiftOf(slot.column, slot.rect), dimmed: true, shifted: true, under: [open.id], column: slot.column }];
     const under = slot.column === "right" && raisedRight.length > 0 ? raisedRight : raised.filter((item) => overlaps(slot.rect, item.rect));
     if (under.length === 0) return [];
     const shifted = covered(slot.rect, under.map((item) => item.rect));
@@ -261,34 +271,88 @@ function build(column: ShellColumn, solved: Solved, limit: number, multi: boolea
 // ---- 押したときと sync（表 §5）----
 
 const sameIds = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((id) => b.includes(id));
+const reportOf = (state: ShellState, id: string): ShellState["report"][number] => state.report[state.eew.indexOf(id)] ?? null;
+
+// 覆う物が無くなった基準を外す（P4-EEW2-AC07 (7)）。外す物が無ければ同じ配列を返す
+function pruneBase(base: readonly ShellBase[], open: boolean, rightRaised: boolean, raised: readonly string[]): readonly ShellBase[] {
+  let changed = false;
+  const kept = base.flatMap((item): ShellBase[] => {
+    if (item.by === "right" || item.by === "open") { const keep = item.by === "right" ? rightRaised : open; changed ||= !keep; return keep ? [item] : []; }
+    const by = item.by.filter((id) => raised.includes(id));
+    if (by.length === item.by.length) return [item];
+    changed = true;
+    return by.length === 0 ? [] : [{ ...item, by }];
+  });
+  return changed ? kept : base;
+}
+
+// press の frame の緊急地震速報のカード（id が state.eew にある物）。rect はずらす前の場所、fallen は下がっているか
+const eewOfFrame = (state: ShellState, cards: readonly ShellDrawCard[]) => cards.filter((card) => state.eew.includes(card.id))
+  .map((card) => ({ id: card.id, column: card.column, rect: card.shifted ? unshiftOf(card.column, card.rect) : card.rect, fallen: card.layer === "middle" }));
 
 function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   if (event.kind === "sync") {
-    if (!sameIds(event.eew, state.eew)) return { open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew: event.eew };
-    const open = state.open && event.openable;
-    if (event.rightCards === state.rightCards) return open === state.open ? state : { ...state, open };
-    // 右の列のカードの有無が変われば新しい shell にして旧い frame への押下を止め、0 枚になれば右の列を戻す（P4-DS2-D-NEW-RIGHT=C、P4-DS2-D-EMPTY-SYNC=A）
-    return { ...state, open, rightCards: event.rightCards, rightRaised: event.rightCards && state.rightRaised };
+    if (!sameIds(event.eew, state.eew)) return { open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew: event.eew, report: event.report, base: [] };
+    const report = state.eew.map((id) => event.report[event.eew.indexOf(id)] ?? null);
+    const reportChanged = report.some((value, i) => value !== (state.report[i] ?? null));
+    // 右の列のカードが 0 枚になれば右の列を戻す（P4-DS2-D-EMPTY-SYNC=A）
+    let open = state.open && event.openable, rightRaised = event.rightCards && state.rightRaised, raised = state.raised;
+    // 下げた時の報が予報で、今の報が警報になったカードは、覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、下げた時に警報だったカードは戻さない (3)(4)）
+    for (const item of state.base) {
+      if (item.report !== "forecast" || report[state.eew.indexOf(item.id)] !== "warning") continue;
+      if (item.by === "right") rightRaised = false;
+      else if (item.by === "open") open = false;
+      else { const by = item.by; raised = raised.filter((id) => !by.includes(id)); }
+    }
+    const base = pruneBase(state.base, open, rightRaised, raised);
+    // 組・右の列のカードの有無・報の区分のどれかが変われば新しい object にして、旧い frame への押下を止める（P4-DS2-D-NEW-RIGHT=C、P4-EEW2-AC07 (1)）
+    if (!reportChanged && event.rightCards === state.rightCards && open === state.open && rightRaised === state.rightRaised && raised === state.raised && base === state.base) return state;
+    return { ...state, open, rightRaised, raised, rightCards: event.rightCards, report: reportChanged ? report : state.report, base };
   }
   // 描いた frame を組んだ時の状態と違えば効かない（R2、表 §5.2 の 1 行目）
   if (event.frame.shell !== state) return state;
   const { cards, cover } = event.frame;
   const hit = (card: { rect: ShellRect }) => contains(card.rect, event.x, event.y);
-  if (state.open) return cards.length > 0 && hit(cards[0]) ? state : { ...state, open: false };
+  // 開いている間は、開いたカードの外を押すと閉じる（暗いカードやずれた緊急地震速報のカードの上でも、DS-LAYER-09、P4-EEW2-AC06 (5)）
+  if (state.open) return cards.length > 0 && hit(cards[0]) ? state : { ...state, open: false, base: pruneBase(state.base, false, state.rightRaised, state.raised) };
   // 一番手前の面: 最上層は前から奥、中間の層は手前から奥。中間の層は cover の中なら当たらない
   const target = cards.find((card) => card.layer === "top" && hit(card))
     ?? [...cards].reverse().find((card) => card.layer === "middle" && hit(card) && !cover.some((q) => contains(q, event.x, event.y)));
   if (target == null || target.layer === "top") return state;
   // 右の列は列ごと上げ下げし、左の列は押した 1 枚（DS-LAYER-41）。下がったカードは押した場所の列だけを戻す（P4-DS2-D-FALLEN-COLUMN=A）
   if (target.under.length > 0) {
-    if (target.column === "right") return state.rightRaised ? { ...state, rightRaised: false } : state;
+    if (target.column === "right") return state.rightRaised ? { ...state, rightRaised: false, base: pruneBase(state.base, state.open, false, state.raised) } : state;
     const under = new Set(target.under);
     const raised = state.raised.filter((id) => !under.has(id));
-    return raised.length === state.raised.length ? state : { ...state, raised };
+    return raised.length === state.raised.length ? state : { ...state, raised, base: pruneBase(state.base, state.open, state.rightRaised, raised) };
   }
-  if (target.dimmed && target.column === "right") return state.rightRaised ? state : { ...state, rightRaised: true };
-  if (target.dimmed) return state.raised.includes(target.id) ? state : { ...state, raised: [...state.raised, target.id] };
-  if (target.openable && state.eew.length <= 3) return { ...state, open: true };
+  const eew = eewOfFrame(state, cards);
+  // 基準を採るのは、この押下で新しく下がるカードだけ（下がり続けているカードの基準は替えない、P4-EEW2-AC07 (2)）。報の区分が分からないカードは採らない
+  const fresh = (item: (typeof eew)[number], by: ShellBase["by"]): ShellBase[] => {
+    const report = reportOf(state, item.id);
+    return item.fallen || report == null || state.base.some((entry) => entry.id === item.id) ? [] : [{ id: item.id, report, by }];
+  };
+  if (target.dimmed && target.column === "right") {
+    if (state.rightRaised) return state;
+    return { ...state, rightRaised: true, base: [...state.base, ...eew.filter((item) => item.column === "right").flatMap((item) => fresh(item, "right"))] };
+  }
+  const leftEew = eew.filter((item) => item.column === "left");
+  // 緊急地震速報のカードに覆われて暗い今日の地震は開き、左の列の上げた状態を空にする（P4-EEW2-AC06 (1)、DS-LAYER-57）。
+  // shortcut: 開いたカードの矩形は press の frame に無いので、左の列の緊急地震速報のカードを全部「開いたカードの下」に数える。開いたカードが左の列の 2・3 段目に届かない短い形でも基準を持つ。開いた矩形を frame が運ぶようになったら重なりで絞る
+  if (target.dimmed && target.openable) {
+    const base = [...state.base.map((item) => (leftEew.some((left) => left.id === item.id) ? { ...item, by: "open" as const } : item)), ...leftEew.flatMap((item) => fresh(item, "open"))];
+    return { ...state, open: true, raised: [], base };
+  }
+  if (target.dimmed) {
+    if (state.raised.includes(target.id)) return state;
+    // 上げたカードに面で重なる左の列のカード: 下がっていれば覆う物に足し、新しく下がるなら基準を採る（P4-EEW2-AC07 (2)(3)）
+    const covered = leftEew.filter((item) => overlaps(item.rect, target.rect));
+    const base = [...state.base.map((item) => (typeof item.by !== "string" && covered.some((left) => left.id === item.id) ? { ...item, by: [...item.by, target.id] } : item)),
+      ...covered.flatMap((item) => fresh(item, [target.id]))];
+    return { ...state, raised: [...state.raised, target.id], base };
+  }
+  // 左の列に緊急地震速報のカードがある間は、暗くない今日の地震を押しても変えない（DS-LAYER-23、P4-EEW2-AC06 (3)）
+  if (target.openable && leftEew.length === 0) return { ...state, open: true };
   return state;
 }
 

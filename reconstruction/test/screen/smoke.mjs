@@ -20,7 +20,7 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // ---- 試験用の module の dir（dist/screen の写し。差し替えは cards.js と main.js の 3 行）----
 const modules = join(work, "modules");
 cpSync(join(repo, "reconstruction/dist/screen/src/display/screen"), modules, { recursive: true });
-writeFileSync(join(modules, "cards.js"), `
+writeFileSync(join(modules, "cards.js"), `import { eewCards } from "./eew-cards.js";
 const row = (height, text, token) => ({ id: null, height, token: null, texts: [{ kind: "text", text, token }], continuation: [] });
 const head = (text) => ({ id: null, height: 90, token: null, texts: [{ kind: "text", text, token: "ink" }], continuation: [] });
 const text = (value) => ({ kind: "text", text: value, token: "ink" });
@@ -36,7 +36,7 @@ const t04 = ({ groups, collide }) => [
     forms: [{ head: [head("札")], body: [], maxPages: null, minBodyRows: 0 }] },
 ];
 // 本文の字と slot のカードの数は snapshot の欄から取る（同じ構造・同じ件数で字だけを替える、AC09 (2)）
-const source = (snapshot) => snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
+const source = (snapshot) => snapshot.smokeEew === true ? eewCards(snapshot, 0) /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
   { id: "t1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null,
     forms: [{ head: [head("見出し")], body: (snapshot.smokeTexts ?? []).map((text, i) => row(100, text, i % 2 === 0 ? "ink" : "bogus-token")), maxPages: null, minBodyRows: 1 }] },
   ...Array.from({ length: snapshot.smokeSlots ?? 0 }, (_, i) => ({ id: "e" + i, column: "right", place: 0, take: 0, slot: i, mayHide: false, opened: null, token: null, inner: null,
@@ -74,7 +74,7 @@ writeFileSync(mainPath, main);
 const UNITS = { eew: "U-E", tsunami: "U-T", earthquake: "U-Q", weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N",
   volcano: "U-V", landslide: "U-L", flood: "U-R", briefing: "U-B", localBulletins: "U-M", typhoon: "U-Y" };
 const snapshot = (sequence, texts, slots = 0, streamId = "smoke") => ({ schemaVersion: "p4-display-wire-v3", streamId, sequence, semanticRevision: `s${sequence}`,
-  current: Object.fromEntries(Object.entries(UNITS).map(([key, unit]) => [key, { unit, contentRevision: `r${sequence}` }])), notices: [], smokeTexts: texts, smokeSlots: slots });
+  current: Object.fromEntries(Object.entries(UNITS).map(([key, unit]) => [key, { unit, contentRevision: `r${sequence}`, ...(key === "eew" ? { wire: { cards: [], composites: [], omitted: 0 } } : {}) }])), notices: [], smokeTexts: texts, smokeSlots: slots });
 const plain = (tag = "") => Array.from({ length: 30 }, (_, i) => `行${tag} ${i + 1}`);
 const WORKER = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null };
 const serve = (port) => startDisplayServer({ host: "127.0.0.1", port, worker: WORKER,
@@ -365,6 +365,26 @@ async function run() {
   server.publishWire(snapshot(45, ["一"]), true);
   check("P4-DS3-T02 0 件へ戻ると時計は左 40 で年月日つき", await until(`performance.getEntriesByName("fleq:s0:painted:smoke:45", "mark").length === 1 && document.getElementById("clock").style.left === "40px"
     && document.getElementById("clock-date").textContent !== "" && getComputedStyle(document.getElementById("clock-date")).display !== "none"`), "clock (40, 960)");
+
+  // P4-EEW2-AC08（E0 1b）: 製品の緊急地震速報の source の描画。2 件（区域の行に cd を含む）と取消の小さい形で字が行からはみ出さず、行の和がカードの高さ。6 件と待ち 1 件で件数の箱
+  const eewCard = (i, extra = {}) => ({ eventId: "2099010100000" + i, operation: "normal", letter: "ABCDEF"[i], warning: i === 0, serial: 3, final: false,
+    reportTime: "2099-01-01T09:00:10+09:00", max: { f: 7, t: 10 }, hypo: { text: "熊本県天草・芦北地方", cut: false }, mag: { v: "6.6", desc: null, cut: false },
+    depth: { v: "40", desc: null, cut: false }, epi: null, assumed: false, detectOnly: false, place: null, lg: { f: null, t: null }, unread: false, marks: [],
+    unknownAreas: 0, dupAreas: 0, ref: { id: "x" + i, rev: "y" }, cancel: null, slot: { column: i < 3 ? "right" : "left", row: i % 3 }, mini: [["740", 7]], ...extra });
+  const area = (c, f, cd = null, ks = 0) => ({ c, f, t: f, cd: cd == null ? null : { text: cd, cut: false }, ks, at: "2099-01-01T09:00:20+09:00", lg: { f: null, t: null } });
+  const cancelled = (i) => eewCard(i, { cancel: { at: "2099-01-01T09:01:00+09:00", text: { text: "先ほどの、緊急地震速報（地震動予報）を取り消します。", cut: false }, form: "small" } });
+  const eewSnapshot = (sequence, cards, omitted) => { const base = snapshot(sequence, []);
+    return { ...base, current: { ...base.current, eew: { ...base.current.eew, wire: { cards, composites: [], omitted } } }, smokeEew: true }; };
+  const fits = `[...document.querySelectorAll(".fx-eew, .fx-eewc")].every((card) => { const c = card.getBoundingClientRect(), rows = [...card.querySelectorAll(".row")];
+    return rows.every((r) => r.scrollHeight <= r.clientHeight + 1 && r.scrollWidth <= r.clientWidth + 1) && Math.abs(rows.at(-1).getBoundingClientRect().bottom - c.bottom) < 0.5; })`;
+  server.publishWire(eewSnapshot(46, [eewCard(0, { top: [area("740", 9, "既に主要動到達と推測", 1), area("750", 8), area("751", 0), area("752", 5)] }), cancelled(1)], 0), true);
+  check("P4-EEW2 2 件と取消の小さい形が描かれる", await until(`document.querySelectorAll(".fx-eewc").length === 2 && !!document.querySelector(".fx-eewc.is-cancel")`), "fx-eewc");
+  check("P4-EEW2 緊急地震速報のカードの字が行からはみ出さず、行の和がカードの高さ", await probe(fits), "row overflow");
+  server.publishWire(eewSnapshot(47, [0, 1, 2, 3, 4, 5].map((i) => eewCard(i)), 1), true);
+  check("P4-EEW2 6 件で待ち 1 件の件数の箱", await until(`document.querySelector(".fx-clock-more")?.textContent === "緊急地震速報 ほか 1 件" && document.querySelector(".fx-clock-more").style.top === "863px"`), "fx-clock-more");
+  check("P4-EEW2 6 件の小さいカードの字が行からはみ出さない", await probe(fits), "row overflow 6");
+  server.publishWire(snapshot(48, ["一"]), true);
+  check("P4-EEW2 0 件へ戻ると件数の箱は無い", await until(`document.querySelector(".fx-clock-more") === null`), "no fx-clock-more");
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る
   server.publishWire(snapshot(50, ["一"]), true);

@@ -8,7 +8,7 @@ const eewOf = (ids: readonly string[]): ShellMiddle[] => {
   const slots = eewSlots(ids.length);
   return ids.map((id, i) => middle(id, slots[i].x < 1000 ? "left" : "right", slots[i]));
 };
-const NONE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [] };
+const NONE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const home = middle("home", "left", rect(40, 40, 540, 258.5));
 const warn = middle("warn", "right", rect(1340, 40, 540, 543));
 const find = (result: ReturnType<typeof placeLayers>, id: string) => [...result.top, ...result.middle].find((item) => item.id === id);
@@ -100,7 +100,7 @@ describe("P4-DS-T11 placeLayers L11〜L14", () => {
   });
 
   it("L11 の下がった A を押すと、右の列が戻って A・B・C が最上層に戻り、警報は中間の層の (1244, …) に残る", () => {
-    const raised: ShellState = { open: false, raised: [], rightRaised: true, rightCards: true, eew: ["A", "B", "C"] };
+    const raised: ShellState = { open: false, raised: [], rightRaised: true, rightCards: true, eew: ["A", "B", "C"], report: [], base: [] };
     const input = { eew: eewOf(["A", "B", "C"]), middle: [warn] };
     const frame = frameOf(raised, place({ ...input, raised: ["warn"] }));
     const next = reduceShell(raised, { kind: "press", frame, x: 1850, y: 100 });
@@ -154,14 +154,14 @@ describe("P4-DS-T04 reduceShell の press Q1〜Q9", () => {
   });
 
   it("Q4・Q5: 下がった D は under を外し、暗い設定した地域は上がる", () => {
-    const state: ShellState = { open: false, raised: ["tsunami"], rightRaised: false, rightCards: false, eew: ["A", "B", "C", "D", "E"] };
+    const state: ShellState = { open: false, raised: ["tsunami"], rightRaised: false, rightCards: false, eew: ["A", "B", "C", "D", "E"], report: [], base: [] };
     const frame = l12(state);
     expect(press(state, frame, 60, 100).raised).toEqual([]);
     expect(press(state, frame, 600, 100).raised).toEqual(["tsunami", "home"]);
   });
 
   it("Q6・Q7: 開いたカードの中は変えず、外は閉じる", () => {
-    const state: ShellState = { open: true, raised: [], rightRaised: false, rightCards: false, eew: [] };
+    const state: ShellState = { open: true, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
     const frame = frameOf(state, place({ open: { id: "open", rect: rect(40, 145, 540, 717) }, middle: [home, tsunami] }));
     expect(press(state, frame, 300, 500)).toBe(state);
     expect(press(state, frame, 700, 300)).toEqual({ ...state, open: false });
@@ -180,24 +180,24 @@ describe("P4-DS-T04 reduceShell の press Q1〜Q9", () => {
 
 // T12 受入条件（D3・DS-LAYER-22）: sync と、状態が変わった後の旧い frame への押下。
 describe("P4-DS-T12 sync", () => {
-  const base: ShellState = { open: true, raised: ["x"], rightRaised: true, rightCards: true, eew: ["A"] };
-  const sync = (state: ShellState, eew: string[], openable = true, rightCards = true) => reduceShell(state, { kind: "sync", eew, openable, rightCards });
+  const base: ShellState = { open: true, raised: ["x"], rightRaised: true, rightCards: true, eew: ["A"], report: [], base: [] };
+  const sync = (state: ShellState, eew: string[], openable = true, rightCards = true) => reduceShell(state, { kind: "sync", eew, report: eew.map(() => null), openable, rightCards });
 
   it("組が増えると raised を空にして閉じ、同じ組（並びだけ違う組を含む）は変えない", () => {
-    expect(sync(base, ["A", "B"])).toEqual({ open: false, raised: [], rightRaised: false, rightCards: true, eew: ["A", "B"] });
+    expect(sync(base, ["A", "B"])).toEqual({ open: false, raised: [], rightRaised: false, rightCards: true, eew: ["A", "B"], report: [null, null], base: [] });
     expect(sync(base, ["A"])).toBe(base);
     const two: ShellState = { ...base, eew: ["A", "B"] };
     expect(sync(two, ["B", "A"])).toBe(two);
   });
 
   it("描く前に {A,B}・{A} と届いても raised は空、組が同じで openable が偽なら閉じる", () => {
-    const state: ShellState = { open: false, raised: ["x"], rightRaised: false, rightCards: true, eew: ["A"] };
+    const state: ShellState = { open: false, raised: ["x"], rightRaised: false, rightCards: true, eew: ["A"], report: [], base: [] };
     expect(sync(sync(state, ["A", "B"]), ["A"]).raised).toEqual([]);
     expect(sync(base, ["A"], false)).toEqual({ ...base, open: false });
   });
 
   it("状態が変わった後は、旧い frame への押下は効かない", () => {
-    const state: ShellState = { open: false, raised: ["x"], rightRaised: false, rightCards: true, eew: ["A"] };
+    const state: ShellState = { open: false, raised: ["x"], rightRaised: false, rightCards: true, eew: ["A"], report: [], base: [] };
     const old = frameOf(state, place({ eew: eewOf(["A"]), middle: [warn] }));
     const changed = sync(state, ["A", "B"]);
     expect(reduceShell(changed, { kind: "press", frame: old, x: 1260, y: 300 })).toBe(changed);
@@ -208,13 +208,13 @@ describe("P4-DS-T12 sync", () => {
 // P4-DS2-T02 受入条件（P4-DS2-AC03・AC04・AC01）: 右の列は列ごと上げ下げし、左の列の下がったカードでは右の列を戻さない。右の列のカードの有無が変わる sync。
 describe("P4-DS2-T02 reduceShell の列ごとの上げ下げと sync", () => {
   const press = (shell: ShellState, frame: ShellFrame, x: number, y: number) => reduceShell(shell, { kind: "press", frame, x, y });
-  const sync = (state: ShellState, rightCards: boolean) => reduceShell(state, { kind: "sync", eew: state.eew, openable: true, rightCards });
+  const sync = (state: ShellState, rightCards: boolean) => reduceShell(state, { kind: "sync", eew: state.eew, report: state.report, openable: true, rightCards });
 
   it("(b) 右の列が上がると A・B・C が全部下がり under は右の列の上がったカード全部、A・C は右の列だけ、D は左の列だけを戻す（#6・#7）", () => {
     const tsunami = middle("tsunami", "left", rect(40, 315.5, 540, 322));
     const r1 = middle("r1", "right", rect(1340, 40, 540, 543)), r2 = middle("r2", "right", rect(1340, 740, 540, 250));
     const input = { eew: eewOf(["A", "B", "C", "D", "E"]), middle: [home, tsunami, r1, r2] };
-    const state: ShellState = { open: false, raised: ["tsunami"], rightRaised: true, rightCards: true, eew: ["A", "B", "C", "D", "E"] };
+    const state: ShellState = { open: false, raised: ["tsunami"], rightRaised: true, rightCards: true, eew: ["A", "B", "C", "D", "E"], report: [], base: [] };
     const result = place({ ...input, raised: ["tsunami", "r1", "r2"] });
     for (const id of ["A", "B", "C"]) expect(find(result, id)).toMatchObject({ layer: "middle", under: ["r1", "r2"], column: "right" });
     for (const id of ["D", "E"]) expect(find(result, id)).toMatchObject({ layer: "middle", under: ["tsunami"], column: "left" });
@@ -226,7 +226,7 @@ describe("P4-DS2-T02 reduceShell の列ごとの上げ下げと sync", () => {
     for (const id of ["r1", "r2"]) expect(find(back, id)).toMatchObject({ layer: "middle", dimmed: true });
     expect(press(state, frame, 60, 100)).toEqual({ ...state, raised: [] });
     expect(press(state, frame, 1850, 1000)).toEqual({ ...state, rightRaised: false });
-    const pair: ShellState = { open: false, raised: [], rightRaised: true, rightCards: true, eew: ["A", "B", "C"] };
+    const pair: ShellState = { open: false, raised: [], rightRaised: true, rightCards: true, eew: ["A", "B", "C"], report: [], base: [] };
     const s1 = middle("s1", "right", rect(1340, 40, 540, 90)), w1 = middle("w1", "right", rect(1340, 147, 540, 335.5));
     const pairFrame = frameOf(pair, place({ eew: eewOf(["A", "B", "C"]), raised: ["s1", "w1"], middle: [s1, w1] }));
     expect(press(pair, pairFrame, 1500, 138)).toEqual({ ...pair, rightRaised: false });
@@ -237,7 +237,7 @@ describe("P4-DS2-T02 reduceShell の列ごとの上げ下げと sync", () => {
 
   it("(d) 組が同じで右の列のカードの有無が変わる sync は新しい shell を返し、0 枚なら右の列を戻し、旧い frame への押下は効かない（#4・#19・#20）", () => {
     const one = { eew: eewOf(["A"]), middle: [warn] };
-    const up: ShellState = { open: false, raised: [], rightRaised: true, rightCards: true, eew: ["A"] };
+    const up: ShellState = { open: false, raised: [], rightRaised: true, rightCards: true, eew: ["A"], report: [], base: [] };
     const upFrame = frameOf(up, place({ ...one, raised: ["warn"] }));
     expect(sync(up, true)).toBe(up);
     const emptied = sync(up, false);

@@ -14,7 +14,7 @@ const MS = Number.MAX_SAFE_INTEGER;
 const LIMIT = {
   eventId: 40, time: 40, hypocenter: 192, coordinate: 64, valueRaw: 32, description: 96, place: 192,
   firstWave: 48, height: 24, unkeyedName: 192, tsunamiEval: 384, cardTitle: 1536, cardHeadline: 1536,
-  cardTitleShort: 96, cardHeadlineShort: 384, comment: 2048, cancelText: 192,
+  cardTitleShort: 96, cardHeadlineShort: 384, comment: 2048, cancelText: 192, condition: 96,
   // unit が持つ 4,096 字（tsunami.ts:197）を、1 字が \u00XX の 6 byte に escape される最悪で数えた値。
   commentFull: 4096 * 6,
 };
@@ -23,7 +23,7 @@ const LEVEL = widest(null, -2, -1, 0, 9, 10); // 段の番号（§1.2）。欠�
 const MINI_LEVEL = widest(null, -2, -1, 19); // カードの最小の欄（以上は ＋10）
 const COMP_LEVEL = widest(-1, 9); // 合成（既知の最大の段、不明だけは −1）
 const ARRIVAL = widest(null, -2, 0, 1, 9); // 区域の Kind/Code の下 1 桁
-const CONDITION = widest(null, "arrived", "unknown");
+const CONDITION = { text: text(LIMIT.condition), cut: false }; // 区域の Condition の字（P4-EEW2-AC01）。cut は直列化の長い false で数える
 const TSUNAMI_CLASS = widest("majorWarning", "warning", "advisory", "forecast", "released", "none", "unknown");
 const MARKS = ["unconfirmed", "restored", "expiryPending", "capacityExceeded"];
 const BOOL = widest(true, false);
@@ -44,14 +44,14 @@ const eewHeader = {
   epi: nullable(cut(LIMIT.coordinate)), assumed: BOOL, detectOnly: BOOL, place: nullable(cut(LIMIT.place)),
   lg: { f: LEVEL, t: LEVEL }, unread: BOOL, marks: MARKS, unknownAreas: MS, dupAreas: MS, ref: REF, cancel: nullable({ at: text(LIMIT.time), text: cut(LIMIT.cancelText), form: "small" }), slot: { column: "right", row: 0 },
 };
-const eewRow = { c: "622", f: LEVEL, t: LEVEL, cd: CONDITION, ks: ARRIVAL, at: nullable(text(LIMIT.time)), lg: { f: LEVEL, t: LEVEL } };
+const eewRow = { c: "622", f: LEVEL, t: LEVEL, cd: nullable(CONDITION), ks: ARRIVAL, at: nullable(text(LIMIT.time)), lg: { f: LEVEL, t: LEVEL } };
 const eewMini = ["622", MINI_LEVEL];
 const subareaComposite = array(188, ["622", COMP_LEVEL]);
 const municipalityComposite = array(1894, ["2230600", COMP_LEVEL]);
 
 function eew(paintOperations) {
   const one = { cards: [{ ...eewHeader, rows: array(188, eewRow) }], composites: [subareaComposite], omitted: MS };
-  const two = { cards: array(2, { ...eewHeader, mini: array(188, eewMini), top: array(2, eewRow) }),
+  const two = { cards: array(2, { ...eewHeader, mini: array(188, eewMini), top: array(23, eewRow) }),
     composites: array(Math.min(2, paintOperations), subareaComposite), omitted: MS };
   const six = { cards: array(6, { ...eewHeader, mini: array(188, eewMini) }),
     composites: array(paintOperations, subareaComposite), omitted: MS };

@@ -1,0 +1,216 @@
+import { describe, expect, it } from "vitest";
+
+import type { RuntimeDisplayChange } from "../../contracts/p2-shared-runtime.types";
+import type { ShellCard, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
+import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+import { eewCards } from "../../src/display/screen/eew-cards";
+import { screenFrame } from "../../src/display/screen/frame";
+import { areaName } from "../../src/display/screen/area-names";
+import type { DisplayWireState } from "../../src/view-projector/display-wire";
+import type { EewArea } from "../display-wire/display-wire-fixture";
+import { eewStep, eewXml, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
+
+type Family = "VXSE43" | "VXSE45";
+type Input = readonly [xml: string, family: Family];
+
+// 公開を 1 回ずつ順に重ねる（取消は元の報を先に公開してから、P4-EEW2-T04）
+async function play(...publishes: readonly (readonly Input[])[]): Promise<DisplayWireSnapshot> {
+  let eew = emptyEew(), previous: DisplayWireState | null = null, snapshot: DisplayWireSnapshot | null = null;
+  for (const inputs of publishes) {
+    const changes: RuntimeDisplayChange[] = [];
+    for (const [xml, family] of inputs) { const step = eewStep(eew, xml, family); eew = step.state; changes.push(...step.displayChanges); }
+    const result = await wire({ eew }, changes, previous);
+    previous = result.state;
+    if (result.kind === "projected") snapshot = result.snapshot;
+  }
+  if (snapshot == null) throw new Error("no projected snapshot");
+  return snapshot;
+}
+const cardsOf = async (...publishes: readonly (readonly Input[])[]) => eewCards(await play(...publishes), 0);
+
+const PREFIX = "2099010100";
+const AT = (seconds: number) => new Date(Date.parse("2099-01-01T00:00:00+09:00") + seconds * 1000).toISOString().replace(".000Z", "+00:00");
+const synth = (index: number, options: Partial<Parameters<typeof eewXml>[0]> = {}): Input =>
+  [eewXml({ eventId: `${PREFIX}${String(index).padStart(4, "0")}`, at: AT(index), areas: [["622", "3", "3"]], ...options }), options.family ?? "VXSE43"];
+const withEvent = (xml: string, eventId: string) => xml.replace(/<EventID>[^<]*<\/EventID>/, `<EventID>${eventId}</EventID>`);
+const OTHER = "20240417999999";
+
+const page = (card: ShellCard, index = 0): readonly ShellRow[] => card.inner?.[index] ?? [];
+const height = (rows: readonly ShellRow[]) => rows.reduce((sum, row) => sum + row.height, 0);
+const words = (rows: readonly ShellRow[]) => rows.flatMap((row) => row.texts.flatMap((part) => (part.kind === "text" ? [part.text] : part.texts.map((text) => text.text))));
+const chips = (rows: readonly ShellRow[]) => rows.flatMap((row) => row.texts.flatMap((part) => (part.kind === "group" && /^(chip|eq)-/.test(part.token ?? "") ? [part.token] : [])));
+const areaRows = (card: ShellCard, index = 0) => page(card, index).filter((row) => row.token === "eew-area");
+const rowOf = (card: ShellCard, token: string) => page(card).find((row) => row.token === token);
+// 区域の行の [札の token, 札の字, 区域名, cd の字か null, 時刻の字か null]
+const areaOf = (row: ShellRow) => {
+  const [chip, col, time] = row.texts;
+  return [chip.kind === "group" ? chip.token : null, chip.kind === "group" ? chip.texts.map((text) => text.text).join("") : null,
+    col.kind === "group" ? col.texts[0].text : null, col.kind === "group" ? col.texts[1]?.text ?? null : null, time?.kind === "text" ? time.text : null];
+};
+const codes = (count: number) => Array.from({ length: 900 }, (_, i) => String(100 + i)).filter((code) => areaName("forecastLocalE", code) != null).slice(0, count);
+const NAME = (code: string) => areaName("forecastLocalE", code);
+
+// P4-EEW2-T04 受入条件（P4-EEW2-AC08）: カードの種類（表 §4.1）
+describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
+  it("大カード（37_01_02）: 高さ 1000、見出しは大きい警報の字、最大予測震度の札がいちばん大きい、「程度」と行動の文を出さない。続報で id は変わらない", async () => {
+    const [first] = await cardsOf([[fixture("77_01_01_240613_VXSE45"), "VXSE45"]]);
+    const [big] = await cardsOf([[fixture("77_01_01_240613_VXSE45"), "VXSE45"], [fixture("37_01_02_240613_VXSE43"), "VXSE43"]]);
+    expect(big.id).toBe(first.id);
+    expect([big.token, big.slot, big.report, big.cancelHeight]).toEqual(["eew-big", 0, "warning", null]);
+    expect(height(page(big))).toBe(1000);
+    expect(page(big)[1].texts).toEqual([{ kind: "text", text: "緊急地震速報（警報）", token: "eew-title-big" }, { kind: "text", text: "第2報", token: "eew-serial" }]);
+    expect(chips(page(big))[0]).toMatch(/^chip-large-/);
+    expect(words(page(big)).join("")).not.toMatch(/程度|警戒/);
+    // 37_01_02 の Magnitude 6.6 と Coordinate の深さ −40000（m）
+    expect(words(page(big))).toEqual(expect.arrayContaining(["23:15:10 発表", "震源 豊後水道", "M6.6 深さ 40km"]));
+  });
+
+  it("2 件（37_01_02 と、EventID を替えた 77_01_01）: 高さ 492、予報は is-forecast、札 A・B。3 件以上: 322 で一覧を出さない", async () => {
+    const two = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"], [withEvent(fixture("77_01_01_240613_VXSE45"), OTHER), "VXSE45"]]);
+    expect(two.map((card) => [card.token, card.slot, height(page(card)), chips(page(card))[0]])).toEqual([
+      ["eew-small", 0, 492, "eq-a"], ["eew-small-forecast", 1, 492, "eq-b"]]);
+    expect(rowOf(two[0], "eew-listhead")?.texts).toEqual([{ kind: "text", text: "予測震度と到達予想時刻", token: "eew-label" }]);
+    const three = await cardsOf([synth(1), synth(2), synth(3)]);
+    expect(three.map((card) => [height(page(card)), page(card).some((row) => row.token === "eew-listhead" || row.token === "eew-area")]))
+      .toEqual([[322, false], [322, false], [322, false]]);
+  });
+
+  it("取消: 1 件は大きい形（札なし、中身の高さ）、2 件の中の取消は小さい形で、短い字の組 259.5・長い字の組 297", async () => {
+    const [one] = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"]], [[fixture("37_01_03_240613_VXSE43"), "VXSE43"]]);
+    expect([one.token, one.report, one.cancelHeight]).toEqual(["eew-big-cancel", "cancel", height(page(one))]);
+    expect(chips(page(one))).toEqual(["chip-mid-cancel"]);
+    expect(words(page(one))).toEqual(["緊急地震速報（警報）", "取消", "震源 豊後水道", "23:15:10 発表", "緊急地震速報（警報）を取り消します。", "23:17 取消"]);
+    const short = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"], synth(1)], [[fixture("37_01_03_240613_VXSE43"), "VXSE43"]]);
+    const small = short.find((card) => card.report === "cancel")!;
+    expect([small.token, small.cancelHeight, chips(page(small))]).toEqual(["eew-small-cancel", 259.5, ["eq-a", "chip-mid-cancel"]]);
+    // 長い字の組: 震源名 10 字と予報の取消の本文（DS-EEWS-19）
+    const kumamoto = fixture("77_01_01_240613_VXSE45").replace(/(<Hypocenter><Area><Name>)[^<]*/, "$1熊本県天草・芦北地方");
+    const long = await cardsOf([[kumamoto, "VXSE45"], synth(1)],
+      [[fixture("77_01_33_240613_VXSE45"), "VXSE45"]]);
+    const longCancel = long.find((card) => card.report === "cancel")!;
+    expect([words(page(longCancel))[3], longCancel.cancelHeight]).toEqual(["震源 熊本県天草・芦北地方", 297]);
+  });
+
+  it("最終報: 小さいカードは「最終報」、大カードは「第N報・最終」。訓練は札を塗らず「訓練」を置き、訓練の取消は見出しの行に「訓練」", async () => {
+    const finalBody = (body: string) => `${body}<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory>`;
+    const [big] = await cardsOf([synth(1, { family: "VXSE45", body: finalBody })]);
+    expect(page(big)[1].texts[1]).toEqual({ kind: "text", text: "第1報・最終", token: "eew-serial" });
+    const two = await cardsOf([synth(1, { family: "VXSE45", body: finalBody }), synth(2)]);
+    expect(page(two[0])[1].texts[2]).toEqual({ kind: "text", text: "最終報", token: "eew-serial" });
+    const [train] = await cardsOf([synth(1, { status: "訓練", areas: [["622", "4", "4"]] })]);
+    expect([train.token, chips(page(train))[0], areaOf(areaRows(train)[0])[0]]).toEqual(["eew-big-train", "chip-large-train", "chip-small-train"]);
+    expect(rowOf(train, "eew-maxrow")?.texts.at(-1)).toEqual({ kind: "text", text: "訓練", token: "eew-train" });
+    const [cancelled] = await cardsOf([synth(1, { status: "訓練" })], [synth(1, { status: "訓練", serial: 2, cancel: true })]);
+    expect(page(cancelled)[1].texts.at(-1)).toEqual({ kind: "text", text: "訓練", token: "eew-train" });
+  });
+
+  it("件数の箱（screenFrame）: 6 枚で omitted 1・10 の矩形、omitted 0 と 5 枚以下で null", async () => {
+    const shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
+    const moreOf = async (count: number) => screenFrame({ state: { snapshot: await play(Array.from({ length: count }, (_, i) => synth(i + 1))), unsupported: false, changed: [], detail: null },
+      nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell }).more;
+    expect(await moreOf(7)).toEqual({ text: "緊急地震速報 ほか 1 件", rect: { x: 784.8, y: 863, w: 350.4, h: 80 } });
+    const ten = await moreOf(16);
+    expect([ten?.text, ten?.rect.x, ten?.rect.y, ten?.rect.w, ten?.rect.h].map((value) => (typeof value === "number" ? Math.round(value * 10) / 10 : value)))
+      .toEqual(["緊急地震速報 ほか 10 件", 773.4, 863, 373.2, 80]);
+    expect([await moreOf(6), await moreOf(5)]).toEqual([null, null]);
+  });
+});
+
+// P4-EEW2-T04 受入条件（P4-EEW2-AC09）: 区域の行の札と字（表 §4.2）
+describe("P4-EEW2-T04 AC09: the chips and texts of the area rows", () => {
+  const plum = fixture("77_02_01_260101_VXSE45_PLUM");
+  const kind = (code: string, kindCode: string) => (xml: string) =>
+    xml.replace(`<Code>${code}</Code>`, `<Code>${code}</Code><Category><Kind><Name>区分</Name><Code>${kindCode}</Code></Kind></Category>`);
+
+  it("77_02_01 そのまま: 仮定震源要素の報で区分コードの無い区域は値、Condition は 2 行目で行は 75、見出しは「予測震度」で時刻の列なし", async () => {
+    const [card] = await cardsOf([[plum, "VXSE45"]]);
+    const rows = areaRows(card);
+    // 区域名は G0 の表から引く（手製の fixture の区域名の字は使わない）
+    expect(rows.map(areaOf)).toEqual([["chip-small-i5m", "5弱", NAME("360"), "ＰＬＵＭ法で推定", null], ["chip-small-i4", "4", NAME("350"), "既に主要動到達と推測", null]]);
+    expect(rows.map((row) => row.height)).toEqual([8 + 75, 8 + 75]);
+    expect(rowOf(card, "eew-listhead")?.texts).toEqual([{ kind: "text", text: "予測震度", token: "eew-label" }]);
+    expect(words(page(card))).toContain("震源は調査中です");
+  });
+
+  it("区分コードを足した合成（09・05・01）: 09 と表外 05 は値、01 は破線の「−」。01 で予想震度 0 の区域も「−」", async () => {
+    const [card] = await cardsOf([[kind("360", "09")(kind("350", "01")(plum)), "VXSE45"]]);
+    expect(areaRows(card).map((row) => areaOf(row).slice(0, 2))).toEqual([["chip-small-i5m", "5弱"], ["chip-small-pending", "−"]]);
+    const [other] = await cardsOf([[kind("360", "05")(plum), "VXSE45"]]);
+    expect(areaOf(areaRows(other)[0]).slice(0, 2)).toEqual(["chip-small-i5m", "5弱"]);
+    const zero = kind("350", "01")(plum).replace("<ForecastInt><From>4</From><To>4</To></ForecastInt>", "<ForecastInt><From>0</From><To>0</To></ForecastInt>");
+    const [plumZero] = await cardsOf([[zero, "VXSE45"]]);
+    expect(areaOf(areaRows(plumZero).find((row) => areaOf(row)[2] === NAME("350"))!).slice(0, 2)).toEqual(["chip-small-pending", "−"]);
+  });
+
+  it("37_01_02（区分コード 19 の 3 区域）: 震源のある報で 19 の区域は値を出し時刻の列を空ける、ほかは到達予想時刻", async () => {
+    const [card] = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"]]);
+    const rows = (card.inner ?? []).flatMap((rows) => rows.filter((row) => row.token === "eew-area")).map(areaOf);
+    // 19 の区域（622・632・760）は ArrivalTime を持つが列を空ける。10 の区域（620）は到達予想時刻
+    const of = (code: string) => rows.find((row) => row[2] === NAME(code))!;
+    expect(["622", "632", "760"].map((code) => [String(of(code)[0]).startsWith("chip-small-i"), of(code)[4]])).toEqual([[true, ""], [true, ""], [true, ""]]);
+    expect(of("620")[4]).toBe("23:15:12");
+  });
+
+  it("予想震度 0 ちょうどの区域は実線の枠の「0」、段が不明の区域は破線の「不明」", async () => {
+    const [card] = await cardsOf([synth(1, { areas: [["622", "4", "4"], ["632", "0", "0"], ["631", "不明", "不明"]] })]);
+    expect(areaRows(card).map((row) => areaOf(row).slice(0, 2))).toEqual([["chip-small-i4", "4"], ["chip-small-zero", "0"], ["chip-small-pending", "不明"]]);
+  });
+});
+
+// P4-EEW2-T04 受入条件（P4-EEW2-AC10）: 行の数とページ（表 §4.3、100%）
+describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of the big card", () => {
+  const twoCard = async (areas: readonly EewArea[], body?: (xml: string) => string) => (await cardsOf([synth(1, { areas, body }), synth(2)]))[0];
+  const bottom = (card: ShellCard) => { const rows = page(card); const last = rows.map((row) => row.token).lastIndexOf("eew-area"); return height(rows.slice(0, last + 1)); };
+  // 発表時刻の行の上端（492 − 枠 4 − 下 10 − 字の行 30）
+  const AT_TOP = 448;
+  const conditions = (...list: string[]) => (xml: string) => list.reduce((text, code) =>
+    text.replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`), "$1<Condition>既に主要動到達と推測</Condition>"), xml);
+
+  it("44px の行だけの報は 3 行、75px の行を含む報は入るだけ、次の行を足すと発表時刻の上端を越える", async () => {
+    const areas = codes(8).map((code): EewArea => [code, "4", "4"]);
+    const only44 = await twoCard(areas);
+    expect(areaRows(only44)).toHaveLength(3);
+    expect(bottom(only44)).toBeLessThanOrEqual(AT_TOP);
+    expect(bottom(only44) + 8 + 44).toBeGreaterThan(AT_TOP);
+    const mixed = await twoCard(areas, conditions(areas[0][0], areas[1][0]));
+    expect(areaRows(mixed).map((row) => row.height)).toEqual([8 + 75, 8 + 75]);
+    // 75 の行 2 つで下端は 446.5（上端まで 1.5px）。ちょうど 448 になる組は宣言した高さの組では作れない（報告に記す）
+    expect(bottom(mixed)).toBe(446.5);
+    expect(bottom(mixed) + 8 + 44).toBeGreaterThan(AT_TOP);
+  });
+
+  it("大カードの一覧は入らない行を次のページへ送り、16 ページは点、17 ページは字だけ", async () => {
+    const [sixteen] = await cardsOf([synth(1, { areas: codes(160).map((code): EewArea => [code, "3", "3"]) })]);
+    expect(sixteen.inner).toHaveLength(16);
+    expect(page(sixteen, 15).at(-1)?.texts.slice(1).map((part) => (part.kind === "text" ? part.text : part.token))).toEqual(["16/16", "eew-dots"]);
+    expect(sixteen.inner?.every((rows) => height(rows) === 1000)).toBe(true);
+    const [seventeen] = await cardsOf([synth(1, { areas: codes(161).map((code): EewArea => [code, "3", "3"]) })]);
+    expect(seventeen.inner).toHaveLength(17);
+    expect(page(seventeen).at(-1)?.texts.slice(1)).toEqual([{ kind: "text", text: "1/17", token: "eew-time" }]);
+  });
+});
+
+// P4-EEW2-T04 受入条件（P4-EEW2-AC11）: 区域の無い報と予測の無い報（表 §4.4）
+describe("P4-EEW2-T04 AC11: reports without areas or predictions", () => {
+  const detect = (text: string) => (body: string) => `${body.replace(/<OriginTime>[^<]*<\/OriginTime>/, "")}<Text>${text}</Text>`;
+
+  it("最大予測震度のみの報: M・深さ・一覧を出さず場所の文を出し、場所が無ければ場所の行を詰める", async () => {
+    const [card] = await cardsOf([synth(1, { family: "VXSE45", areas: [], body: detect("強い揺れを検知\n千葉県銚子市付近　で検知") })]);
+    const text = words(page(card));
+    expect(text).toEqual(expect.arrayContaining(["千葉県銚子市付近", "震源は調査中です"]));
+    expect(page(card).some((row) => row.token === "eew-listhead" || row.token === "eew-area")).toBe(false);
+    expect(text.join("")).not.toMatch(/M5|深さ/);
+    const [none] = await cardsOf([synth(1, { family: "VXSE45", areas: [], body: detect("強い揺れを検知") })]);
+    expect(page(none).filter((row) => row.token === "eew-line")).toHaveLength(page(card).filter((row) => row.token === "eew-line").length - 1);
+  });
+
+  it("予測震度の無い報は破線の「不明」、区域 0 件の報は札に値を出し地域名と一覧の見出しを空ける", async () => {
+    const [noPrediction] = await cardsOf([synth(1, { body: (body) => body.replace(/<Intensity>[\s\S]*<\/Intensity>/, "") })]);
+    expect(page(noPrediction).find((row) => row.token === "eew-maxrow")?.texts[0]).toEqual({ kind: "group", token: "chip-large-pending", texts: [{ kind: "text", text: "不明", token: null }] });
+    const [empty] = await cardsOf([synth(1, { family: "VXSE45", areas: [] })]);
+    const maxRow = rowOf(empty, "eew-maxrow")!;
+    expect(maxRow.texts[0]).toMatchObject({ token: "chip-large-i5m" });
+    expect(maxRow.texts[1]).toEqual({ kind: "group", token: "eew-stack", texts: [{ kind: "text", text: "最大予測震度", token: "eew-label" }, { kind: "text", text: "", token: "eew-region" }] });
+    expect(rowOf(empty, "eew-listhead")?.texts).toEqual([]);
+  });
+});

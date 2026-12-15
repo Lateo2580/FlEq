@@ -74,6 +74,66 @@
   .map-name.training:not(.eq) .map-training { margin-right: var(--map-name-training-gap); }
   .map-name.eq .map-training { align-self: stretch; margin: calc(-1 * var(--map-name-eq-top)) 0 calc(-1 * var(--map-name-eq-bottom)) 0; }
   #map-title { left: var(--status-center-x); transform: translateX(-50%); }
+  /* 緊急地震速報のカード（P4-EEW2-AC08、DS-CSS-03・04・08〜11・27・28）。枠は .card の outline の太さと色を替える。高さは行の宣言の和で、字の大きさは tokens.ts の eewCard */
+  .fx-eew, .fx-eewc { outline-width: var(--eew-card-line); outline-offset: calc(-1 * var(--eew-card-line)); outline-color: var(--c-alert); }
+  .fx-eew.is-forecast, .fx-eewc.is-forecast { outline-color: var(--c-eew-forecast); }
+  .fx-eew.is-cancel, .fx-eewc.is-cancel { outline-color: var(--c-cancel); }
+  .fx-eew.is-train, .fx-eewc.is-train { outline-color: var(--c-ink-muted); }
+  .fx-eew .row, .fx-eewc .row { padding: 0 calc(var(--eew-card-pad-x) + var(--eew-card-line)); align-items: center; gap: var(--eew-card-chip-gap); }
+  .fx-eew .fx-eew-pad, .fx-eewc .fx-eew-pad { padding: 0; }
+  .fx-eew-title { flex: 1; font-size: var(--eew-card-font-small-head); font-weight: 700; color: var(--c-alert); white-space: nowrap; }
+  .fx-eew-title.is-big { font-size: var(--eew-card-font-head); }
+  .is-forecast .fx-eew-title { color: var(--c-eew-forecast); }
+  .is-train .fx-eew-title { color: var(--c-ink-muted); }
+  .is-cancel .fx-eew-title { color: var(--c-ink); }
+  .fx-eewc-b { font-size: var(--eew-card-font-body); font-weight: 700; }
+  .fx-eewc-label { font-size: var(--eew-card-font-body); color: var(--c-ink-muted); }
+  .fx-eew-area, .fx-eew-place { font-size: var(--eew-card-font-region); font-weight: 700; overflow-wrap: anywhere; }
+  .fx-eewc-area { flex: 1; min-width: 0; font-size: var(--eew-card-font-small-region); font-weight: 700; overflow-wrap: anywhere; }
+  .fx-eew-hypo { font-size: var(--eew-card-font-hypo); font-weight: 700; }
+  .fx-eewc-time { font-size: var(--eew-card-font-time); color: var(--c-ink-muted); white-space: nowrap; }
+  .fx-eew-stack, .fx-eew-col { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .fx-eew-train { margin-left: auto; padding: 0 var(--eew-card-train-pad); border-radius: var(--eew-card-train-radius); background: var(--c-ink-muted); color: var(--c-ink-dark);
+    font-size: var(--eew-card-font-train); font-weight: 700; }
+  .fx-eew-line, .fx-eew-text, .fx-eew-cancelrow, .fx-eew-arearow { align-items: flex-start; }
+  .fx-eew-text { font-size: var(--eew-card-font-body); }
+  .fx-eew .fx-eew-arearow, .fx-eewc .fx-eew-arearow { padding-top: var(--eew-card-area-gap); }
+  .fx-eew-name { font-size: var(--eew-card-font-body); font-weight: 700; overflow-wrap: anywhere; }
+  .fx-eew-cd { font-size: var(--eew-card-font-body); }
+  .fx-eew-arearow .fx-eewc-time { flex: none; width: var(--eew-card-area-time); text-align: right; font-size: var(--eew-card-font-body); color: var(--c-ink); }
+  .fx-eew-listhead { align-items: flex-end; }
+  .fx-rule { border-top: var(--card-divider) solid var(--c-divider); }
+  .fx-eewc-at, .fx-eew-foot { justify-content: flex-end; }
+  .fx-eew-foot { align-items: flex-start; }
+  .fx-eew-dots { display: flex; align-items: center; }
+  .fx-eq { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--eew-card-letter-w); height: var(--eew-card-letter-h);
+    border-radius: var(--card-radius); color: var(--c-ink-dark); font-size: var(--eew-card-font-body); font-weight: 700; }
+  .fx-eq.eq-a { background: var(--c-eq-a); } .fx-eq.eq-b { background: var(--c-eq-b); } .fx-eq.eq-c { background: var(--c-eq-c); }
+  .fx-eq.eq-d { background: var(--c-eq-d); } .fx-eq.eq-e { background: var(--c-eq-e); } .fx-eq.eq-f { background: var(--c-eq-f); }
+  /* 震度の札（DS-CSS-03・04、DS-INT-04・06・07・09、DS-EEW-19・20）。2 段の字は「以上」の札 */
+  .fx-int { display: inline-flex; flex: none; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;
+    border-radius: var(--card-radius); color: var(--c-ink-dark); font-weight: 700; line-height: 1; }
+  .fx-int.is-large { width: var(--eew-card-chip-large-w); height: var(--eew-card-chip-large-h); font-size: var(--eew-card-chip-large-text); }
+  .fx-int.is-mid { width: var(--eew-card-chip-mid-w); height: var(--eew-card-chip-mid-h); font-size: var(--eew-card-chip-mid-text); }
+  .fx-int.is-small { width: var(--eew-card-chip-small-w); height: var(--eew-card-chip-small-h); font-size: var(--eew-card-chip-small-text); }
+  .is-large .fx-int-top { font-size: var(--eew-card-chip-large-top); } .is-large .fx-int-over { font-size: var(--eew-card-chip-large-over); }
+  .is-mid .fx-int-top { font-size: var(--eew-card-chip-mid-top); } .is-mid .fx-int-over { font-size: var(--eew-card-chip-mid-over); }
+  .is-small .fx-int-top { font-size: var(--eew-card-chip-small-top); } .is-small .fx-int-over { font-size: var(--eew-card-chip-small-over); }
+  .fx-int.i1 { background: var(--c-int-1); } .fx-int.i2 { background: var(--c-int-2); } .fx-int.i4 { background: var(--c-int-4); }
+  .fx-int.i5m { background: var(--c-int-5m); } .fx-int.i5p { background: var(--c-int-5p); } .fx-int.i6m { background: var(--c-int-6m); }
+  .fx-int.i3 { background: var(--c-int-3); color: var(--c-ink); border: var(--eew-card-chip-border) solid var(--c-line); }
+  .fx-int.i6p { background: var(--c-int-6p); color: var(--c-ink); border: var(--eew-card-chip-border) solid var(--c-line); }
+  .fx-int.i7 { background: var(--c-int-7); color: var(--c-ink); border-style: solid; border-color: var(--c-int-7-edge); }
+  .fx-int.i7.is-large { border-width: var(--eew-card-chip-large-edge); } .fx-int.i7.is-mid { border-width: var(--eew-card-chip-mid-edge); }
+  .fx-int.i7.is-small { border-width: var(--eew-card-chip-small-edge); }
+  .fx-int.is-pending { border: var(--eew-card-chip-dash) dashed var(--c-ink-muted); color: var(--c-ink); font-size: var(--eew-card-chip-pending); }
+  .fx-int.is-zero { border: var(--eew-card-chip-dash) solid var(--c-ink-muted); color: var(--c-ink); }
+  .fx-int.is-train { border: var(--eew-card-chip-border) solid var(--c-ink-muted); color: var(--c-ink-muted); }
+  .fx-int.is-cancel { background: var(--c-cancel); font-size: var(--eew-card-chip-cancel); }
+  /* 時計の上の件数の箱（DS-CSS-26、DS-LAYOUT-31）。矩形は frame の more */
+  .fx-clock-more { position: absolute; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--more-pad);
+    white-space: nowrap; z-index: 3; background: var(--c-surface); border: var(--card-border) solid var(--c-surface-edge); border-radius: var(--card-radius);
+    color: var(--c-ink-clock); font-size: var(--clock-text-date); font-weight: 400; }
 </style>
 </head>
 <body>

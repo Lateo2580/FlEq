@@ -18,11 +18,14 @@ export type ShellRow = Readonly<{ id: string | null; height: number; token: stri
 // maxPages はページの数の上限（null は上限なし）。minBodyRows は最後を除く全部のページに入る本文の行の数の下限で、本文のある形は 1 以上（AC05 (7)(i)）。形を選ぶカードは左の列の 1 枚だけ（AC05 (7)(h)）。
 export type ShellCardForm = Readonly<{ head: readonly ShellRow[]; body: readonly ShellRow[]; maxPages: number | null; minBodyRows: number }>;
 // 登録したカードが返す 1 枚。place は列の上下の順（DS-LAYOUT-25）、take は高さを先に取る順（DS-PAGE-07）。
-// slot は最上層の緊急地震速報の場所の番号（0 から、eewSlots の順）で、null なら中間の層で列に入る。
+// slot は最上層の緊急地震速報の場所の列と段の番号（右の列の段 0〜2 が 0〜2、左の列の段 0〜2 が 3〜5。P4-EEW2-AC04 (1)）で、null なら中間の層で列に入る。
+// report は緊急地震速報のカードの報の区分（ほかのカードは null、P4-EEW2-AC07 (1)）、cancelHeight は取消のカードの中身の高さ（px。取消でないカードとほかのカードは null、AC04 (1)）。
 // mayHide は、どの形も入らないときに出さなくてよいカード（今日の地震だけ、DS-QROW-18）。
 // opened は押して開けるカード（今日の地震、DS-LAYER-08）だけが返す、開いたときの矩形と行（矩形の決め方は DS-OPEN-65、C0）。その列で place がいちばん後ろ（AC05 (7)(g)）。 token はカードの枠の class の鍵（字と同じ固定表）。inner はカードの中のページごとの行で、列の外に描くとき（緊急地震速報の場所・開いたカード）に番号のページを forms[0]・opened.rows の代わりに描く。ページが無ければ null、番号は S1 が持つ（P4-ST-D-INNER）。
+export type ShellEewReport = "forecast" | "warning" | "cancel";
 export type ShellCard = Readonly<{
   id: string; column: ShellColumn; place: number; take: number; slot: number | null; mayHide: boolean; token: string | null; inner: readonly [readonly ShellRow[], ...(readonly ShellRow[])[]] | null;
+  report: ShellEewReport | null; cancelHeight: number | null;
   forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null;
 }>;
 // カードの契約が cards.ts に 1 行で登録する関数（計画:227）。分野の包みは要約・取得待ちのまま渡す。
@@ -48,10 +51,15 @@ export type ShellLayerResult = Readonly<{ top: readonly ShellPlacement[]; middle
 
 // 押したことで変わる状態。raised は左の列の上がったカードの id（DS-LAYER-06・15）、rightRaised は右の列のカードを全部上げているか（ページが送られても保つ、DS-LAYER-41・42）、rightCards は最後に見た右の列のカードがあるか（P4-DS2-D-EMPTY-SYNC）、eew は最後に見た緊急地震速報のカードの id の組（DS-LAYER-21）。
 // 下がった緊急地震速報のカードは状態に持たず導く（左の列の場所は上がったカードに重なるもの、右の列の場所は右の列が上がっていれば全部、P4-DS2-D-FALL-ON-PAGE）。
-export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[] }>;
+// report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。base は押下で下げた緊急地震速報のカードの下げた時の報と、そのカードを覆う物（右の列の上げた状態、開いたカード、左の列の上げたカードの id）。
+// 基準は sync で運ばず、ここだけが持つ（P4-EEW2-D-BASE-IN-SHELL）。
+export type ShellBase = Readonly<{ id: string; report: ShellEewReport; by: "right" | "open" | readonly string[] }>;
+export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[]; report: readonly (ShellEewReport | null)[];
+  base: readonly ShellBase[] }>;
 // reduceShell の事象。press はその時の frame と押した点（1920×1080 の座標。相手は点に描かれた一番手前の面）。
-// sync は snapshot を採るたびと描く前に当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列）と、開けるカードがあるか、slot の無い右の列のカードがあるか（P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。（→ P4-EEW-DISPLAY-002 で改める: 緊急地震速報のカードごとの報の区分を足す。AC07 (1)）
-export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }> | Readonly<{ kind: "sync"; eew: readonly string[]; openable: boolean; rightCards: boolean }>;
+// sync は snapshot を採るたびと描く前に当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列）と、開けるカードがあるか、slot の無い右の列のカードがあるか（P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。
+export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }>
+  | Readonly<{ kind: "sync"; eew: readonly string[]; report: readonly (ShellEewReport | null)[]; openable: boolean; rightCards: boolean }>;
 
 export type ShellDomainKey = keyof DisplayWireSnapshot["current"];
 // 開いている詳細 1 件（D02）。refetch は対象分野の内容版か stream が変わったか、対象分野の unit が新しい snapshot に無いか、応答が 409 versionChanged だった。
@@ -82,6 +90,8 @@ export type ShellFrame = Readonly<{
   // eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで）。時計の件数は eew.length（clockRect の入力）。
   cards: readonly ShellDrawCard[]; cover: readonly ShellRect[]; pageCount: Readonly<Record<ShellColumn, number>>; innerPageCount: Readonly<Partial<Record<string, number>>>; eew: readonly string[];
   map: readonly ShellMapPaint[]; marks: readonly ShellMapMark[]; mapTitle: string | null; // P4-MAP-AC07: 札「予測震度」（無ければ null）
+  // 件数の箱（「緊急地震速報 ほか N 件」、DS-LAYOUT-31）。カードが 6 枚で omitted が 1 以上の間だけ、ほかは null（P4-EEW2-AC08 (2)）
+  more: Readonly<{ text: string; rect: ShellRect }> | null;
   // source が max を越えて返したときの診断（越えるのは source の実装の誤り。前から max 枚を使う、P4-DS-D-CARD-BOUND）。
   diagnostics: readonly Readonly<{ reason: "cardSourceOverMax"; entry: number; returned: number; max: number }>[];
 }>;

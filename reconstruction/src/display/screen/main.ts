@@ -56,7 +56,7 @@ function readViewport(): void {
 
 // ---- 状態 ----
 let client: ShellClientState = { snapshot: null, unsupported: false, changed: [], detail: null };
-let shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [] };
+let shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 // ページの番号を替えるのは S1（自動のページ送り）。S0 は 0 のまま
 const page: Record<ShellColumn, number> = { left: 0, right: 0 };
 // カードの中のページの番号（カードの id → 番号）を替えるのも S1。今は空で、全部のカードが 1 ページ目（P4-ST-AC04 (1)）
@@ -195,7 +195,7 @@ function render(): void {
   clockEl.style.left = px(rect.x); clockEl.style.top = px(rect.y); clockEl.style.width = px(rect.w); clockEl.style.height = px(rect.h);
   // 時計の字は frame の年月日・時分・秒を数字の箱へ入れるだけ
   writeClock(next.clock);
-  drawStatus(next.status);
+  drawStatus(next.status); drawMore(next.more);
   drawMap(next);
   for (const item of next.diagnostics) {
     const key = `${item.reason}:${item.entry}:${item.returned}:${item.max}`;
@@ -467,6 +467,16 @@ function boot(): void {
   armClock(Date.now());
   void loadMap();
   requestFrame();
+}
+
+// 時計の上の件数の箱（P4-EEW2-AC08 (2)）。出さない間は外す
+let moreEl: HTMLElement | null = null;
+function drawMore(more: ShellFrame["more"]): void {
+  if (more == null) { moreEl?.remove(); moreEl = null; return; }
+  moreEl ??= Object.assign(document.createElement("div"), { className: "fx-clock-more" });
+  moreEl.textContent = more.text;
+  moreEl.style.left = px(more.rect.x); moreEl.style.top = px(more.rect.y); moreEl.style.width = px(more.rect.w); moreEl.style.height = px(more.rect.h);
+  screenEl.append(moreEl);
 }
 
 boot();

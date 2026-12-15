@@ -1,7 +1,7 @@
 // P4-DISPLAY-SHELL-001（S0）描く値を返す純粋な関数（Q-PWT3-ROWS-FN）。DOM はこの値だけを描く（P4-DS-AC08）。
 
 import type {
-  ShellCard, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMiddle, ShellRow,
+  ShellCard, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMiddle, ShellRect, ShellRow,
 } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { CARD_SOURCES } from "./cards.js";
@@ -33,7 +33,16 @@ const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
 
 function shellSync(state: ShellClientState, nowMs: number): ShellEvent {
   const { cards } = collect(state, nowMs);
-  return { kind: "sync", eew: slotCards(cards).map((card) => card.id), openable: cards.some((card) => card.opened != null), rightCards: cards.some((card) => card.slot == null && card.column === "right") };
+  const slotted = slotCards(cards);
+  return { kind: "sync", eew: slotted.map((card) => card.id), report: slotted.map((card) => card.report), openable: cards.some((card) => card.opened != null),
+    rightCards: cards.some((card) => card.slot == null && card.column === "right") };
+}
+
+// 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央
+function moreBox(clock: ShellRect, omitted: number): ShellFrame["more"] {
+  const { more } = LAYOUT;
+  const w = more.w + more.digit * (String(omitted).length - 1);
+  return { text: `緊急地震速報 ほか ${omitted} 件`, rect: { x: clock.x + clock.w / 2 - w / 2, y: clock.y - more.gap - more.h, w, h: more.h } };
 }
 
 // ---- 割りの使い回し（AC08 (12)）: 列ごとに最後の 1 組。入力の全部が同じなら前の結果を返す。比べは行と字と束の数に比例 ----
@@ -71,8 +80,10 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   const { state, nowMs, shell } = input;
   const { cards, diagnostics } = collect(state, nowMs);
   const slotted = slotCards(cards);
-  const slots = eewSlots(slotted.length);
-  const eew: ShellMiddle[] = slotted.map((card, i) => ({ id: card.id, column: slots[i].x < LAYOUT.right.x ? "left" : "right", rect: slots[i] }));
+  const slotNumbers = slotted.map((card) => card.slot ?? 0);
+  const slots = eewSlots(slotted.length, slotNumbers);
+  // 場所の列は slot だけで決まり、取消のカードの高さは中身の高さ（P4-EEW2-AC04 (1)）
+  const eew: ShellMiddle[] = slotted.map((card, i) => ({ id: card.id, column: slotNumbers[i] < 3 ? "right" : "left", rect: { ...slots[i], h: card.cancelHeight ?? slots[i].h } }));
   const opener = shell.open ? cards.find((card) => card.opened != null) ?? null : null;
 
   const pages: Record<ShellColumn, ShellColumnPages> = { left: { pages: [] }, right: { pages: [] } };
@@ -122,8 +133,11 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const status = [...(state.unsupported ? [STATUS_UNSUPPORTED] : []), ...(state.detail?.status === "failed" ? [STATUS_DETAIL_FAILED] : [])];
+  const clock = clockRect(slotted.length, slotNumbers);
+  // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）。slot のカードがあるなら snapshot はある
+  const omitted = slotted.length === EEW_LIMIT && state.snapshot != null ? state.snapshot.current.eew.wire.omitted : 0;
   return {
-    shell, clock: { rect: clockRect(eew.length), ...clockText(nowMs, eew.length >= EEW_LIMIT) }, status,
+    shell, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, status, more: omitted >= 1 ? moreBox(clock, omitted) : null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
     pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id), mapTitle: null,

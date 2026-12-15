@@ -22,6 +22,26 @@ const LAYOUT = {
   // DS の間の値（DS-SIZE-10〜12）。行の左右の内側 s5、見出しの行の間 s4、行の区切りの下の内側 s3、状態の札の内側 s3
   space: { s2: 8, s3: 12, s4: 16, s5: 24 },
   clockText: { date: 30, time: 56, sec: 28, gap: 18, padTop: 6 },
+  // 件数の箱（DS-LAYOUT-31・DS-CSS-26）: 1 桁の幅、1 桁増えるごとの幅（Mac の Chrome の実測 2 点からの仮の式、P4-EEW2 表 §7）、時計との間、高さ、左右の内側
+  more: { w: 350.4, digit: 22.8, gap: 17, h: 80, pad: 14 },
+  // 緊急地震速報のカード（P4-EEW2-AC08〜AC11、DS-CSS-03・04・08・09・11・27・28）。行の高さは字の大きさ×1.25 と札の高さで、行の間は行の高さに入れる。
+  // 上下の内側は枠の 4px を足した値（枠は内側の outline で引くので行の高さの和がカードの高さ）。取消の小さい形は短い字の組で 259.5、長い組で 297（DS-EEWS-19）
+  eewCard: {
+    line: 4, padX: 22,
+    big: { top: 22, bottom: 24, gap: 12, head: 52.5, max: 140, text: 37.5, place: 50, hypo: 45 },
+    small: { top: 16, bottom: 16, gap: 10, twoGap: 8, head: 48, max: 72, text: 37.5 },
+    // 区域の行（DS-EEWS-10・DS-EEW-26）: 札 72×44 の行、字の 1 行、行の間、到達予想時刻の列の幅
+    area: { row: 44, text: 37.5, gap: 8, time: 140 },
+    // 発表時刻（DS-CSS-09: 右 22px・下 10px に 24px）と、取消のカードの区切り線の行（DS-CSS-27）と下の行
+    at: { line: 30, bottom: 10 }, rule: 30,
+    font: { head: 42, smallHead: 30, body: 30, region: 40, smallRegion: 34, hypo: 36, time: 24, train: 30 },
+    // 札（DS-CSS-03・04、DS-INT-09）: 大きさ、字、「以上」の 2 段の字、震度 7 の縁。small の 2 段の字は図の値が無く仮（Pi の段で決め直す）
+    chip: {
+      large: { w: 220, h: 140, text: 100, top: 84, over: 40, edge: 10 }, mid: { w: 96, h: 72, text: 48, top: 40, over: 22, edge: 6 },
+      small: { w: 72, h: 44, text: 30, top: 24, over: 14, edge: 4 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
+    },
+    letter: { w: 60, h: 48, gap: 12 }, train: { pad: 12, radius: 6 },
+  },
   // P4-MAP-001 の地図の値（表 p4-map-tables.md §3。図の道具の値で、Pi の段で決め直す）。全体図の箱は列の端から pad だけ内側（§3 の 1）
   map: {
     // 県境 pref は陸の形で切り抜くので、海岸はその半分の 1px になる（§3 の 3）
@@ -59,6 +79,19 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   ink: "t-ink", "ink-muted": "t-ink-muted",
   // 見出しの行・行の区切り（行の class）と、見出しの字・補足の字（DS-CSS-02、AC13 (3)）
   "row-head": "r-head", "row-divider": "r-divider", "text-head": "t-head", "text-sub": "t-sub",
+  // 緊急地震速報のカード（P4-EEW2-AC08）。カードの枠は大（fx-eew）・小（fx-eewc）と報の区分、行と字は eew-cards.ts の鍵
+  ...Object.fromEntries((["big", "small"] as const).flatMap((size) => ([["", ""], ["-forecast", " is-forecast"], ["-train", " is-train"], ["-cancel", " is-cancel"]] as const)
+    .map(([kind, modifier]) => [`eew-${size}${kind}`, `${size === "big" ? "fx-eew" : "fx-eewc"}${modifier}`]))),
+  "eew-pad": "fx-eew-pad", "eew-head": "fx-eew-head", "eew-maxrow": "fx-eew-maxrow", "eew-line": "fx-eew-line", "eew-listhead": "fx-eew-listhead",
+  "eew-area": "fx-eew-arearow", "eew-cancelrow": "fx-eew-cancelrow", "eew-rule": "fx-rule", "eew-text": "fx-eew-text", "eew-at": "fx-eewc-at", "eew-foot": "fx-eew-foot",
+  "eew-title": "fx-eew-title", "eew-title-big": "fx-eew-title is-big", "eew-serial": "fx-eewc-b", "eew-label": "fx-eewc-label", "eew-bold": "fx-eewc-b",
+  "eew-region": "fx-eew-area", "eew-region-small": "fx-eewc-area", "eew-place": "fx-eew-place", "eew-hypo-big": "fx-eew-hypo", "eew-time": "fx-eewc-time",
+  "eew-train": "fx-eew-train", "eew-cd": "fx-eew-cd", "eew-name": "fx-eew-name", "eew-col": "fx-eew-col", "eew-stack": "fx-eew-stack",
+  "eew-dots": "fx-eew-dots", "eew-dot": "dot", "eew-dot-on": "dot on", "chip-top": "fx-int-top", "chip-over": "fx-int-over",
+  ...Object.fromEntries((["a", "b", "c", "d", "e", "f"] as const).map((letter) => [`eq-${letter}`, `fx-eq eq-${letter}`])),
+  // 震度の札（DS-CSS-03・04）: 大きさ × 段・破線・0 ちょうど・訓練・取消
+  ...Object.fromEntries((["large", "mid", "small"] as const).flatMap((size) => ["i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7", "pending", "zero", "train", "cancel"]
+    .map((kind) => [`chip-${size}-${kind}`, `fx-int is-${size} ${kind.startsWith("i") ? kind : `is-${kind}`}`]))),
 };
 
 export { COLORS, LAYOUT, TOKEN_CLASS };

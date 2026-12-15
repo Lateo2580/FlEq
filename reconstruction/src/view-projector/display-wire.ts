@@ -31,7 +31,7 @@ const VERSION = "p4-display-wire-v3" as const;
 
 // 文字列の上限の表 WIRE_LIMITS と cutText は display-vocab.ts に 1 つだけ置く（owner も読むので、domain を読むこの file から移した、P4-DV-AC03）。
 // 件数の上限（表 §1.2。EEW 6 枚・今日の地震の行・長周期は板待ちの仮の数）。
-const WIRE_COUNTS = { eewCards: 6, tsunamiEvents: 3, unkeyed: 8, closed: 4, longPeriods: 2, quakeRows: 55 } as const; // quakeRows: P4-UQR3-D-WIRE-ROWS=A（閉じたカードの先頭 5 ページの分）
+const WIRE_COUNTS = { eewCards: 6, tsunamiEvents: 3, unkeyed: 8, closed: 4, longPeriods: 2, quakeRows: 55, topRows: 23 } as const; // quakeRows: P4-UQR3-D-WIRE-ROWS=A（閉じたカードの先頭 5 ページの分）。topRows: 2 件のカードの区域の行の上界（P4-EEW2-AC02、表 §7）
 const LETTERS: readonly EewCardLetter[] = ["A", "B", "C", "D", "E", "F"];
 // 津波の区分を上から見る順（既知の区分が unknown より先、P4-DW-AC02 の「既知の最大で塗る」）。
 const TSUNAMI_ORDER: readonly TsunamiAreaClass[] = ["majorWarning", "warning", "unknown", "advisory", "forecast", "released", "none"];
@@ -87,8 +87,8 @@ function arrival(kindCodeRaw: string | null): EewAreaRow["ks"] {
   const digit = /^\d{2}$/.exec(kindCodeRaw.trim())?.[0][1];
   return digit === "0" ? 0 : digit === "1" ? 1 : digit === "9" ? 9 : -2;
 }
-// Condition はコードで送る（P4-DW-D-CONDITION-CODE）。資料の値は 1 つだけで、表に無い値は unknown。
-const conditionCode = (value: string | null): EewAreaRow["cd"] => value == null ? null : value.trim() === "既に主要動到達と推測" ? "arrived" : "unknown";
+// Condition は電文の字のまま送る（両端の空白だけ除く。空なら null、P4-EEW2-D-CD-SHAPE）。
+const conditionText = (value: string | null): EewAreaRow["cd"] => { const text = value?.trim() ?? ""; return text === "" ? null : cutText(text, WIRE_LIMITS.condition); };
 function marksOf(record: Readonly<{ unconfirmed?: ReportRef; unavailable?: SubjectUnavailable | readonly SubjectUnavailable[]; expiryPending?: true }>): readonly DisplayStateMark[] {
   const marks: DisplayStateMark[] = [];
   if (record.unconfirmed != null) marks.push("unconfirmed");
@@ -187,7 +187,7 @@ function eewEntry(current: EewCurrent, counts: Counts): EewEntry {
     rowsSeen++;
     const report = current.reportAreas[index];
     const paint = paintLevel(area.intensity.from, area.intensity.to);
-    const row: EewAreaRow = { c: area.code, f: level(area.intensity.from), t: level(area.intensity.to), cd: conditionCode(area.intensity.condition),
+    const row: EewAreaRow = { c: area.code, f: level(area.intensity.from), t: level(area.intensity.to), cd: conditionText(area.intensity.condition),
       ks: arrival(report?.kindCodeRaw ?? null), at: bounded(report?.arrivalTimeRaw, WIRE_LIMITS.time),
       lg: { f: lgLevel(report?.lgInt?.from ?? null), t: lgLevel(report?.lgInt?.to ?? null) } };
     const found = byCode.get(area.code);
@@ -196,7 +196,7 @@ function eewEntry(current: EewCurrent, counts: Counts): EewEntry {
     if (heavier) byCode.set(area.code, { row, mini: miniLevel(area.intensity.from, area.intensity.to), paint, order: found?.order ?? index });
   });
   const kept = [...byCode.values()].sort((left, right) => left.order - right.order);
-  const top = [...kept].sort((left, right) => (right.paint ?? -3) - (left.paint ?? -3) || left.order - right.order).slice(0, 2).map((item) => item.row);
+  const top = [...kept].sort((left, right) => (right.paint ?? -3) - (left.paint ?? -3) || left.order - right.order).slice(0, WIRE_COUNTS.topRows).map((item) => item.row);
   const assumed = current.isAssumedHypocenter;
   const maximum: EewPredictionIntensity = current.prediction.maximum;
   return {
@@ -383,6 +383,8 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
       applyRefs(state.composite, 10, entry.paints, paint ? 1 : -1, changed);
     }
   }
+  // 出ているカードが 3 枚以上になった公開の末尾で、大きい形の取消のカードを小さい形にする（P4-EEW2-D-CANCEL-TO-SMALL）。差分の無い鍵にも当たるので shown（6 以下）を見る
+  if (state.shown.length >= 3) for (const key of state.shown) if (state.forms.get(key) === "one") state.forms.set(key, "small");
   if (state.letters.size === 0) state.last = -1;
   state.removals = removals;
   recompute(state.composite, state.values, changed, (slot) => slot, -1, counts);

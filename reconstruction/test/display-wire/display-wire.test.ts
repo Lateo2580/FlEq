@@ -49,11 +49,11 @@ describe("P4-DW-T01 contractBoundary: the protected three fit 262,144 bytes", ()
     const header: Omit<EewCardHeader, "letter"> = { eventId: x(WIRE_LIMITS.eventId), operation: "training", warning: false, serial: MS, final: false,
       reportTime: x(WIRE_LIMITS.time), max: fromTo, hypo: cut(WIRE_LIMITS.hypocenter), mag: value(), depth: value(), epi: cut(WIRE_LIMITS.coordinate),
       assumed: false, detectOnly: false, place: cut(WIRE_LIMITS.place), lg: fromTo, unread: false, marks, unknownAreas: MS, dupAreas: MS, ref , cancel: { at: x(WIRE_LIMITS.time), text: cut(WIRE_LIMITS.cancelText), form: "small" }, slot: { column: "right", row: 0 } }; // P4-EEW-T06
-    const row: EewAreaRow = { c: "622", f: null, t: null, cd: "arrived", ks: null, at: x(WIRE_LIMITS.time), lg: fromTo };
+    const row: EewAreaRow = { c: "622", f: null, t: null, cd: cut(WIRE_LIMITS.condition), ks: null, at: x(WIRE_LIMITS.time), lg: fromTo };
     const mini: readonly EewMini[] = Array.from({ length: subareas }, () => ["622", null] as const);
     const eewBytes = Math.max(...[1, 2, WIRE_COUNTS.eewCards].map((count): number => {
       const cards = Array.from({ length: count }, () => count === 1 ? { ...header, letter: "A" as const, rows: Array.from({ length: subareas }, () => row) }
-        : count === 2 ? { ...header, letter: "A" as const, mini, top: [row, row] } : { ...header, letter: "A" as const, mini });
+        : count === 2 ? { ...header, letter: "A" as const, mini, top: Array.from({ length: WIRE_COUNTS.topRows }, () => row) } : { ...header, letter: "A" as const, mini });
       const eew: EewWire = { cards, composites: [paint("622", subareas)], omitted: MS };
       return Buffer.byteLength(JSON.stringify(eew));
     }));
@@ -1233,5 +1233,48 @@ describe("P4-EEW-T04・T05 acceptance / P4-EEW-AC04・AC05: ヘルツの総合�
     await screen.publish(screen.eew(cancelOf(2, 10, { status: "訓練" })));
     const result = await screen.publish(screen.eew(live(3, 20)));
     expect(cardsOf(result).map((card) => [card[0], card[3]]).sort()).toEqual([["01", "right2"], ["02", "right1"], ["03", "right0"]]);
+  });
+});
+
+// P4-EEW2-T01 受入条件（P4-EEW2-AC01・AC02・AC04 (3)）: 区域の Condition の字、2 件のカードの区域の行、大きい形の取消のカードを 3 枚目で小さい形に。
+describe("P4-EEW2-T01 acceptance: the Condition text, the two-card rows and the cancel form at three cards", () => {
+  const codes = table.forecastLocalE.map((item) => item.code);
+  const condition = (code: string, text: string) => (xml: string) => xml.replace(`<Code>${code}</Code>`, `<Code>${code}</Code>`)
+    .replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`), `$1<Condition>${text}</Condition>`);
+  const rowsOf = (result: Shown, index = 0) => { const card = result.snapshot.current.eew.wire.cards[index]; return "rows" in card ? card.rows : "top" in card ? card.top ?? [] : []; };
+
+  it("AC01: the Condition is the report's text (77_02_01's 360 and 350), null when absent or blank, and cut at 96 bytes", async () => {
+    const plum = await eewScreen();
+    const rows = rowsOf(await plum.publish(plum.eew(fixture("77_02_01_260101_VXSE45_PLUM"), "VXSE45")));
+    expect([rows.find((row) => row.c === "360")?.cd, rows.find((row) => row.c === "350")?.cd])
+      .toEqual([{ text: "ＰＬＵＭ法で推定", cut: false }, { text: "既に主要動到達と推測", cut: false }]);
+    const screen = await eewScreen();
+    const [none, blank, over] = codes.slice(0, 3);
+    const xml = live(1, 0, { areas: [[none, "4", "4"], [blank, "4", "4"], [over, "4", "4"]],
+      body: (body) => condition(over, "x".repeat(WIRE_LIMITS.condition + 1))(condition(blank, "　 ")(body)) });
+    const synthetic = rowsOf(await screen.publish(screen.eew(xml)));
+    expect([none, blank, over].map((code) => synthetic.find((row) => row.c === code)?.cd)).toEqual([null, null, { text: "x".repeat(WIRE_LIMITS.condition), cut: true }]);
+  });
+
+  it("AC02: with two cards, top carries up to topRows known rows, heaviest first and in report order on ties; a cancel card (no rows) has an empty top", async () => {
+    const levels = ["1", "2", "3", "4", "5-", "5+", "6-", "6+", "7"];
+    const areas = codes.slice(0, WIRE_COUNTS.topRows + 1).map((code, i) => [code, levels[i % levels.length], levels[i % levels.length]] as const);
+    const screen = await eewScreen();
+    const one = await screen.publish(screen.eew(live(1, 0, { areas })));
+    expect(rowsOf(one)).toHaveLength(WIRE_COUNTS.topRows + 1);
+    await screen.publish(screen.eew(live(2, 1)));
+    // 取消のカードは区域の行を持たない（K＝0）
+    const two = await screen.publish(screen.eew(cancelOf(2, 2)));
+    const want = areas.map((area, i) => ({ code: area[0], rank: levels.indexOf(area[1]), i })).sort((a, b) => b.rank - a.rank || a.i - b.i).slice(0, WIRE_COUNTS.topRows).map((item) => item.code);
+    expect(rowsOf(two, 0).map((row) => row.c)).toEqual(want);
+    expect(rowsOf(two, 1)).toEqual([]);
+  });
+
+  it("AC04 (3) S26: a one-form cancel card stays one with two cards and becomes small at the end of the publish that shows three", async () => {
+    const screen = await eewScreen();
+    await screen.publish(screen.eew(live(1, 0)));
+    expect(cardsOf(await screen.publish(screen.eew(cancelOf(1, 10))))).toEqual([["01", "A", "cancel-one", "right0"]]);
+    expect(cardsOf(await screen.publish(screen.eew(live(2, 20))))[0]).toEqual(["01", "A", "cancel-one", "right0"]);
+    expect(cardsOf(await screen.publish(screen.eew(live(3, 30))))[0]).toEqual(["01", "A", "cancel-small", "right0"]);
   });
 });

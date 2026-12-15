@@ -43,10 +43,10 @@ export type EewCardHeader = Readonly<{
   epi: DisplayCutText | null; assumed: boolean; detectOnly: boolean; place: DisplayCutText | null; lg: DisplayFromTo; unread: boolean;
   marks: readonly DisplayStateMark[]; unknownAreas: number; dupAreas: number; ref: DisplayDetailRef; cancel: Readonly<{ at: string | null; text: DisplayCutText | null; form: "one" | "small" }> | null; slot: Readonly<{ column: "right" | "left"; row: 0 | 1 | 2 }>; // P4-EEW-AC03 (1)・AC04 (1)
 }>;
-// 区域の Condition はコード（P4-DW-D-CONDITION-CODE）、到達の状況は Kind/Code の下 1 桁（0・1・9、表外は −2）。
-export type EewAreaRow = Readonly<{ c: string; f: DisplayLevel; t: DisplayLevel; cd: "arrived" | "unknown" | null; ks: 0 | 1 | 9 | -2 | null;
+// 区域の Condition は電文の字（両端の空白を除き上限で切る。無いか空なら null、P4-EEW2-D-CD-SHAPE）、到達の状況は Kind/Code の下 1 桁（0・1・9、表外は −2）。
+export type EewAreaRow = Readonly<{ c: string; f: DisplayLevel; t: DisplayLevel; cd: DisplayCutText | null; ks: 0 | 1 | 9 | -2 | null;
   at: string | null; lg: DisplayFromTo }>;
-// 1 件のときは大カードの行、2 件以上のときは最小の欄（「以上」は ＋10）、2 件のときは上位 2 行も。
+// 1 件のときは大カードの行、2 件以上のときは最小の欄（「以上」は ＋10）、2 件のときは上位 WIRE_COUNTS.topRows 行も（P4-EEW2-AC02）。
 export type EewMini = readonly [code: string, level: DisplayLevel];
 export type EewCard = EewCardHeader & (Readonly<{ rows: readonly EewAreaRow[] }> | Readonly<{ mini: readonly EewMini[]; top?: readonly EewAreaRow[] }>);
 // composites は塗る区分ごとに 1 枚（P4-DW-D-OPERATION=A で通常の 1 枚だけ）。omitted はカードに出ない EEW の件数。
