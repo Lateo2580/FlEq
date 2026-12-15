@@ -10,15 +10,16 @@
 - r3（同じ夜、r2 の f8f2c3e2 の上）: r2 のヘルツの確かめ（NO-GO、新しい P1 1・P2 2）を当てた。移した印を、いまの並びから詰めるかを推す材料（moved）から、移した時に取消のカードの下へ詰めて置いたという出来事の事実（packed）に定義し直した。基準は新しく下がるカードだけが採る。P4-DISPLAY-SHELL-002 の側にも改訂の印を足した。
 - r4（2026-12-14 夜、写しの branch の a04c07b8 の上）: r3 のヘルツの確かめ（NO-GO、残りの P1 1・P2 1）と、作者の答え 2026-12-14 の 12 件・統合担当の決め 5 件（spec §21）を当てた。packed をやめ、置き場を出来事の時に projector が決めて持つ形（slot の moved・under、P4-EEW2-D-PLACE-FIELD）にし、書き換える出来事を閉じた表（§3.1）で書いた。P4-DISPLAY-SHELL-002 の I2 の印から「開くときの解除」を外した（AC06 (1) は左の列だけ）。
 - r5（2026-12-15 朝、r4 を main b555008b の上へ載せ直した 39e55783 の上）: r1〜r4 のヘルツの NO-GO は、移したカードを取消のカードの下へ詰めると置き場が 2 つの値に割れる同じ族だった。作者の答え 2026-12-15 朝（判断カード〔repo 外〕FlEq-E0-1b-置き場の進め方の推奨）を当て、置き場の条文（P4-EEW2-D-PLACE-FIELD・slot の moved・under・閉じた表）を外して決まった位置にした（§3.1、P4-EEW2-D-PLACEMENT-1214、Q-EEW2-PLACEMENT）。覆いを 1 つずつ見る形を AC07 (3) に書いた（P4-EEW2-D-COVER-EACH、§3.4・S27）。
+- r7（2026-12-15、main ec151ef2 の上へ載せ直した af1d990b の上）: 発注前点検（作業の記録〔repo 外〕の 2026-12-15-E0-1b-発注前点検）の「発注を止める物」を閉じた（questionResolutions の Q-EEW2-PRECHECK）。起草案の分岐 3 本を A で確定、§7 の値（condition 96 byte・TOP_ROWS 23）、ShellCard の 2 欄と slot の番号の意味（AC04 (1)・AC07 (1)）、件数の箱を ShellFrame の欄で返す形（AC08 (2)）、時計未確認の印は発注 1c（計画:122）、R0 への申し送り（計画:127）、発注は 1 回で配送も 1 回、M0 発注 1 の合流後に発注、§6 の file の列挙の漏れ。
 - r2 で当てたレビュー: ヘルツ（r1 NO-GO。P1 4・P2 9・作者に聞く物 3 組）と Opus の子の契約適合（条件付き GO。P2 3・P3 10）。状態を持つ場所を 2 つに決めた: 取消のカードの下へ詰めて置いた印は wire（projector、P4-EEW2-D-PACKED-FIELD。r4 で P4-EEW2-D-PLACE-FIELD に替え、r5 で外した）、下げた時の基準は ShellState（P4-EEW2-D-BASE-IN-SHELL）。
-- 契約は 1 本（P4-EEW2-D-ONE-CONTRACT）。実装の発注は 2 つに分ける案:
+- 契約は 1 本（P4-EEW2-D-ONE-CONTRACT）。実装の発注は 1 回で、配送も 1 回（統合担当の決め 2026-12-15 発注前点検。AC03 の字は変えない）。発注は M0 発注 1（P4-MAP-001）が main に入った後（allowedPaths が重なる）。下の表は AC と file とレビューの割り振り:
 
 | 発注 | AC | 触る file | レビュー |
 |---|---|---|---|
 | 1b-1 wire と S0 の状態 | AC01〜AC04・AC06・AC07（AC05 は欠番） | display-wire.ts・display-vocab.ts・p4-display-wire.types.ts・p4-display-wire-max.mjs・p4-display-shell.types.ts・layout.ts・frame.ts と試験 | 並行性・状態機械を含むので、品質のレビューはヘルツ（Astra high・新規・read-only）、契約適合は Opus の子 |
 | 1b-2 描画 | AC08〜AC11 | cards.ts・eew-cards.ts（新しい file）・tokens.ts・index.html・main.ts（要る時だけ）・smoke.mjs と試験 | Claude の 2 段 |
 
-- 1b-2 は 1b-1 の型（EewAreaRow.cd、ShellCard の場所）の後。1 本の発注にするときも、レビューの割り振りは同じ。AC12 は両方に当たる。
+- 1b-2 の作業は 1b-1 の型（EewAreaRow.cd、ShellCard の欄）の後。1 回の発注の中の順で、レビューの割り振りは表のまま。AC12 は両方に当たる。
 
 ## §1 作者の答えと分岐
 
@@ -74,7 +75,7 @@
 - 今の top は 2 行（`.slice(0, 2)`）。spec の DS-EEWS-10 は 2026-12-06 13:49 に「空いた分に入るだけ戻す」に改まっていて、wire の表の「r8 で改め、P4-EEW-DISPLAY-001 で受ける」に当たる条文は 001 に無かった（ヘルツの 2026-12-13 の指摘 01）。本契約は top を TOP_ROWS 行まで送り、画面が入るだけ採る（AC10）。
 - 置き場のための slot の欄（r4 の moved・under）は r5 で外した。slot は P4-EEW-DISPLAY-001 のまま（§3.1）。
 
-### §2.3 型の最大の試算（起草、仮の値）
+### §2.3 型の最大の試算（起草。値は §7 で決めた）
 
 `node reconstruction/contracts/p4-display-wire-max.mjs` を書き換えずに、標準入力で変えた形を回した。「rows 188 行に替える」の行は、2 件のカードの mini と top をやめて rows（188 行）に替えた形で数えた（mini を残して rows を足す形はもっと大きい）。
 
@@ -181,6 +182,8 @@
 | P4-DISPLAY-SHELL-004 の P4-DS4-D-SIX-CONDITION と outOfScope :380 | 時計は件数 6 で | 左の列が 3 枚で（AC04 (5)、統合担当の決め DS-CLOCK-12） |
 | testMapping :588（Q8・Q9） | 暗くない今日の地震は 4 件以上なら変えない | 左の列にカードがあれば変えない（Q8 の入力 4 件は同じ結果） |
 | p4-display-shell.types.ts:53 の sync のコメント | id の組と、開けるか、右の列のカードがあるか | 報の区分を足す（AC07 (1)） |
+| p4-display-shell.types.ts:21 の ShellCard の slot のコメント | 最上層の緊急地震速報の場所の番号（0 から、eewSlots の順） | 列と段の番号（右の列の段 0〜2 が 0〜2、左の列が 3〜5）。報の区分と取消のカードの中身の高さの欄を足す（AC04 (1)、AC07 (1)） |
+| ShellFrame（p4-display-shell.types.ts:79） | 時計の欄だけ | 件数の箱の欄を足す（AC08 (2)） |
 | 同じ object の不変条件（002 の I7） | sync は組か右の列のカードの有無か開いた状態が変わるときだけ新しい object | 報の区分が変わるときも新しい object。値の同じ sync は同じ object（AC07 (1)） |
 | P4-DISPLAY-SHELL-002 の AC01（p4-display-shell-002.json:294。表 §0.1 の I1・I2・I5・I6・I7、p4-display-shell-002-tables.md:31・:32・:35・:36・:37） | I1・I2: 上げた状態が外れるのは押下と組の変わる sync（と右の列の有無）だけ。I5: 下がったカードは状態に持たず、上がったカードとの重なりから導く。I7: sync は組・右の列の有無・開いた状態が変わるときだけ新しい object | I1 に、続報で戻す（AC07 (3)(6)）と開くときの解除（AC06 (1)、左の列だけ）を足す。I2 に、続報で戻す（AC07 (3)(6)）を足す（開くときの解除は右の列に当てない）。I5 に、開いたカードによる下げ（AC06 (2)）と、下がったカードの基準を状態に持つこと（AC07 (2)）を足す。I6 に、開いたカードに覆われて下がったカードは 96px ずれる（AC06 (2)、D18A）を入れる。I7 に報の区分の変わる sync を足す |
 | P4-DISPLAY-SHELL-002 の AC（p4-display-shell-002.json:319、表 :18・:240）の sync | 組が同じなら上げた状態を変えない（右の列の有無の例外だけ） | 報の区分が変わる sync は新しい object、戻す条件に当たれば上げた状態を下ろす（AC07 (1)(3)） |
@@ -200,7 +203,7 @@
 | 取消のカード（one・small） | DS-EEWS-15〜19 | 37_01_02 を受けてから 37_01_03（警報の取消）、77_01_01 を受けてから 77_01_33（予報の取消）を、1 件と 2 件で | small は 1 行目に札 A〜F と白い見出し、2 行目の左に札「取消」（96×72、字 32px）、その右に「震源 ＜震源名＞」（30px 太字）と元の報の発表時刻（24px）、区切り線、取消の電文の字（見出しの字、空なら本文）、最後の行の右に「HH:MM 取消」（24px）。枠は `cancel`。高さは中身（短い字の組 259.5px、長い字の組 297px）。形は取消になった時の one か small。one は出ているカードが 3 枚以上になった公開の末尾で small（AC04 (3)）。one の中は small と同じ並びを大カードの字の大きさで（作者 2026-12-14 19:59「案ア 小さい取消と同じ並び」）、高さは中身（P4-EEW2-D-CANCEL-ONE-HEIGHT、図は 310px） |
 | 最終報のカード | DS-EEWS-06 | 77_01_01 に NextAdvisory を足した合成 | 小さいカードは 1 行目の右が「最終報」（報の番号を出さない）。大カードは「第N報・最終」 |
 | 訓練のカード・訓練の取消 | DS-EEW-19・DS-EEWS-21 | Status を訓練に替えた合成 | 震度の札は塗らず枠線だけ（`.fx-int.is-train`）、「最大予測震度」の行の右端に塗りの「訓練」（灰色の地に黒い字、30px 太字、上下の余白 0）、カードの枠線と見出しの字は `ink-muted`（#aab3bb）。訓練の取消は見出しの行の右に「訓練」 |
-| 件数の箱 | DS-LAYOUT-31 | 7 件の合成（6 枚と、待ち 1 件） | 字「緊急地震速報 ほか 1 件」、30px・太さ 400、時計の箱と同じ token。カードが 6 枚で omitted が 1 以上の間だけ。N は omitted（待ち・7 件目で外した報・通常の 7 件目のために外した訓練と試験の報を含む）。frame のどこで返すかは起草では読んでいない（Q-EEW2-PRECHECK） |
+| 件数の箱 | DS-LAYOUT-31 | 7 件の合成（6 枚と、待ち 1 件） | 字「緊急地震速報 ほか 1 件」、30px・太さ 400、時計の箱と同じ token。カードが 6 枚で omitted が 1 以上の間だけ。N は omitted（待ち・7 件目で外した報・通常の 7 件目のために外した訓練と試験の報を含む）。ShellFrame の件数の箱の欄で返す。矩形は N＝1 で (784.8, 863, 350.4, 80)、幅は §7 の仮の式 |
 
 ### §4.2 区域の行の札と字（AC09）
 
@@ -218,7 +221,7 @@
 
 - 受入は表示スケール 100% だけ。2 件のカードの行の数は契約に書かない。1 行の行だけで組むと、100% で設定した地域の行があるカード 2 行・無いカード 3 行（spec の DS-EEWS-10、Mac の Chrome の実測）。80% の行の数は受入にせず、実測は後の発注（outOfScope。画面に表示スケールの入力が無い）。
 - 入力例: 44px の行だけ／75px の行を含む／最後の行の下端が発表時刻の上端とちょうど同じ。大カードのページ: 16 ページは点、17 ページは字だけ。
-- 時計未確認の印は本契約の外（outOfScope の行）。
+- 時計未確認の印は本契約の外（outOfScope の行。運ぶ口と描画は発注 1c、計画:122）。
 
 ### §4.4 区域の無い報（AC11）
 
@@ -278,16 +281,17 @@
 
 ## §6 «» の付け直し（統合担当、配送で）
 
-- 実装で行の数を変えてよい file（display-wire.ts・layout.ts・frame.ts・p4-display-shell.types.ts・main.ts）を引く «» は、check-contract の FAIL の一覧から付け直す。
+- 実装で行の数を変えてよい file（display-wire.ts・layout.ts・frame.ts・p4-display-shell.types.ts・main.ts・cards.ts・index.html・layers.test.ts・frame.test.ts・screen-fixture.ts・smoke.mjs）を引く «» は、check-contract の FAIL の一覧から付け直す。r7 で足した 6 つ（cards.ts〜smoke.mjs）も他の契約に引かれている（cards.ts は :5 の CARD_SOURCES の行に 1 本足すと字が変わる）。md の表と地の文の引用（frame.test.ts・screen-fixture.ts を引く物はこれだけ）は check-contract の FAIL に出ないので、全部の引用の外れが今の 41 本から増えないことを見て付け直す。
 - 行を動かさない file: p4-display-wire.types.ts（:77・:78・:81・:100・:181・:248）、p4-display-wire-max.mjs（:38）、display-vocab.ts（:22・:29・:109・:114）、tokens.ts（:11・:23・:24）。
 - 本契約の evidenceRefs が引く実装の行（display-wire.ts・layout.ts・frame.ts・main.ts・client.ts・tokens.ts）は、実装で字が変わる。配送の commit で付け直すか、実装の後の行に引き直す。
 
-## §7 仮の値（発注前の点検で測って決める）
+## §7 決めた値（発注前の点検 2026-12-15、統合担当の決め）
 
-| 名前 | 起草の仮の値 | 決め方 |
+| 名前 | 値 | 式と出どころ |
 |---|---|---|
-| WIRE_LIMITS.condition | 96 byte | 解説資料の値「既に主要動到達と推測」は 30 byte。手製の 77_02_01 の字が切れない値以上で、型の最大を越えない値 |
-| TOP_ROWS | 16 行 | 表示スケール 50%（DS-SCALE-05 の下限）の 2 件のカードに、設定した地域の行なし・1 行の行だけで入る行の数を、カードと行の寸法から算定し、それ以上。今の画面では測らない（表示スケールの入力が無い。80% の実測と同じく後の発注へ送る）。cd が 96 byte なら 79 行までは型の最大が増えない（§2.3） |
+| WIRE_LIMITS.condition | 96 byte | 解説資料の値「既に主要動到達と推測」は 30 byte、手製の 77_02_01 の「ＰＬＵＭ法で推定」は 24 byte で、どちらも切れない。WIRE_LIMITS の description・cardTitle と同じ大きさ。型の最大の script（cd 96 byte・top 23 行）は rc 0 で、eew の最大 48,667、組 A短 の余り 37,654、newPath.sum 421,098。入る上限は 296 byte（297 byte で組 A短 の余り −134、rc 1） |
+| TOP_ROWS | 23 行 | floor(((1080÷0.5 − 96)÷2)÷44) ＝ floor(1032÷44) ＝ 23。表示スケール 50%（DS-SCALE-05 の下限）の組む高さ 2160（DS-EEW-02 の H＝1080÷倍率）から上下の余白 40・40 と 2 枚の間 16（tokens.ts の LAYOUT.eew.two）を引いた 2 件のカード 1 枚の高さ 1032 を、44px の行（AC10）だけで埋めた上界。見出し・震源・発表時刻の高さを 0 と置くので、実際に入る行より多い。今の画面では測らない。cd が 96 byte なら 79 行までは型の最大が増えない（§2.3） |
+| 件数の箱の幅 | 350.4＋22.8×(N の桁数−1) px（仮の形。Pi の段で決め直す） | S0 は DOM を測らない。spec の DS-LAYOUT-31 の図の道具の実測 2 点（1 件 350.4px、10 件 373.2px。Mac の Chrome）を 1 桁ごとの差で結んだ式。高さ 80 と左右の内側 14px は DS-CSS-26。N が 3 桁以上の幅は実測に無い（式で延ばした値） |
 | 2 行の行が混ざるときの行の数 | 書かない | AC10 の不変条件で確かめる |
 
 ## §8 配送の原文の改訂（統合担当）
@@ -309,8 +313,10 @@
 | 表示設計 spec | §20 の末尾と :674・§20 の頭・DS-MAP-84・DS-OPEN-134 | DS-LAYER-53 を足し、ほかを改めた（この起草） |
 | 表示設計 spec | 2026-12-06 18:49 のページ B の問い 2・3 | §21 の DS-EEWS-24・25 に写した（写しの branch）。条文は後の発注（P4-EEW2-D-CANCEL-LOWER） |
 | 表示設計 spec | DS-LAYOUT-32〜38、DS-OPEN-142 の (18) | r5 で足す字（統合担当が写しの branch で）: E0 1b は置き場を後の置き場の契約まで受けず、決まった位置に置くこと。(18) は 2026-12-15 朝の答えのア（覆いを 1 つずつ見る）で閉じたこと |
-| 計画 `p4-order-plan.md` | R0 の行（:127） | D17a の設定した地域の予測震度の比べ（下げた時の報と比べる、作者 2026-12-13 19:31）を R0 が受けると足す（P4-EEW2-D-REGION-R0）。計画の «» で引かれている行は動かさない |
-| 計画 `p4-order-plan.md` | 時計未確認の印 | 担い手の契約を E0 か R0 の行に書く（outOfScope の行、発注前の点検） |
+| 計画 `p4-order-plan.md` | R0 の行（:127） | D17a の設定した地域の予測震度の比べ（下げた時の報と比べる、作者 2026-12-13 19:31）を R0 が受けること、そのとき ShellState と sync の型が変わることを足した（r7、P4-EEW2-D-REGION-R0）。行は足していない |
+| 計画 `p4-order-plan.md` | E0 の行（:122） | 時計未確認の印を画面へ運ぶ口と描画を発注 1c に置き、発注 1b の列挙から外した（r7）。行は足していない。:122 を引く 001 の evidenceRefs の «» を付け直し、001 の meta.sha256 を取り直した |
+| `p4-eew-display.json`（001）・`p4-eew-display-tables.md`（001 の表） | P4-EEW-D-CLOCK-MARK の A・ruling・reason、objective と outOfScope の描画の行の「時計未確認の印」、表 §1 の P4-EEW-D-CLOCK-MARK の行（:69） | 「発注 1b が描く」を発注 1c に改める（計画:122 の r7）。配送で統合担当が改める |
+| 表示設計 spec | DS-LAYOUT-31 | E0 1b の件数の箱の幅は、DOM を測らず実測 2 点からの式（§7）で置く仮の形で、Pi の段で決め直すことを足す |
 | DS | EewCard・EewCardSmall の README | 次の DS の版で DS-EEW-20〜22・DS-LAYER-53 を写す |
 | 型の最大の数を引く他の契約 | p4-display-capacity・p4-display-vocab・p4-display-wire の json と表、計画:223 | 実装の後の script の出力の値に改める（P4-EEW-DISPLAY-001 の Q-EEW-DELIVERY-1A の (5) と同じ一覧） |
 
@@ -323,4 +329,6 @@
 | 同じ file の ShellState の完全一致（:171） | `{ ...IDLE, rightCards, eew }` | 報の区分と基準の欄が足される |
 | `reconstruction/test/screen/layers.test.ts` の 2 件の場所（:21・:54 の `eewSlots(2)`） | 2 枚とも右の列 | slot で決まる形（AC04）に改める見込み。eewSlots の引数の形を変えるときだけ |
 | 同じ file の Q8（:170〜:178） | 暗くない今日の地震を 4 件で押すと同じ object | 変えない（AC06 (3)） |
+| `frame.test.ts:68`・`smoke.mjs:42` の slot のカードの入力（column は全部 "right"、slot は 0 から） | slot の順に eewSlots の場所 | 入力は変えない。場所の列は slot だけで決まり（AC04 (1)）、slot 0〜5 の場所は今の eewSlots(n) と同じ |
+| `screen-fixture.ts:11` の card の既定値、:18 の ShellFrame の literal | 今の欄だけ | ShellCard の 2 欄（報の区分・取消のカードの中身の高さ）を null で、ShellFrame の件数の箱の欄を null で足す |
 | 同じ file の L12・L13・L14（placeLayers に raised を渡す） | 上がったカードと下がった D・E | 変えない見込み（placeLayers の入力の形が同じなら）。ShellState の型が変われば、組み立ての所だけ |
