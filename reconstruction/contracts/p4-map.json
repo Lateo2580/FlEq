@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "88f189ff1503b76503a5dbfdef17b876714134a87d0d08e7c12e8ec4aa72c260",
+    "sha256": "934fc2deab79f2998942c7800cce07c477349513363e3341e46d897efd47d590",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -868,7 +868,8 @@
         ],
         "resolveBy": "E0 発注 2 の起草の前",
         "requiredEvidence": [
-          "forecastLayer は細分区域の形と anchors と view を受けるが、screenFrame（ShellFrameInput）は形を受けない。main.ts が読んだ形を ShellFrameInput に足すか、forecastLayer を main.ts の側で呼ぶかを決める（S0 の所有の file を変えるので統合担当の直列）"
+          "forecastLayer は細分区域の形と anchors と view を受けるが、screenFrame（ShellFrameInput）は形を受けない。main.ts が読んだ形を ShellFrameInput に足すか、forecastLayer を main.ts の側で呼ぶかを決める（S0 の所有の file を変えるので統合担当の直列）",
+          "M0 発注 1 のヘルツの総合レビューの P3（2026-12-15、直さず送る）: main.ts の drawMap は frame が替わるたびに 188 区域の塗り・枠・字を書き直し、forecastLayer は呼ぶたびに字の全組の比べ（区域 188 まで）と名札の 1px ずつの探しを走らせる。つなぐときは、予測が替わった時だけ forecastLayer を呼ぶか、呼ぶ頻度と時間を量って決める"
         ]
       },
       {
