@@ -1028,7 +1028,7 @@ function adopt(state: SeismicUnitState, candidate: SeismicCandidate, clock: Cloc
   const adopted: SeismicUnitState = { ...state, earthquakes: fitted.earthquakes, longPeriods: fitted.longPeriods, daily: proposal.daily,
     intents: notices.intents,
     persistence: stored ? dirty(state.persistence, clock.monotonicMs) : state.persistence };
-  const collected = due ? collect(adopted, clock, basis) : null;
+  const collected = due ? collect(adopted, clock, basis, false) : null; // P4-UQR3-AC03 (2): 行と組は期限の入力でだけ外す
   const next = collected?.state ?? adopted;
   // 結果は回収の後の state で決める（D-OUTCOME=A・D-VANISHED=A、P3-FINAL-AC02）。期限を過ぎた報の記録は最終の state に残らないので
   // accepted に載せず currentEstablished も null、change は前の表示が消えたかで決める。
@@ -1190,7 +1190,7 @@ function markPending(state: SeismicUnitState, clock: ClockReading): Readonly<{ s
 }
 
 // expired は期限切れの記憶にした寄与と長周期の outcome（transition "expired"、source は最終更新の報、P3-QC-AC08 (2)）。
-function collect(state: SeismicUnitState, clock: ClockReading, basis: WallBasis): Readonly<{ state: SeismicUnitState; changes: readonly Change[];
+function collect(state: SeismicUnitState, clock: ClockReading, basis: WallBasis, expireDaily = true): Readonly<{ state: SeismicUnitState; changes: readonly Change[];
   expiredIntents: number; expired: readonly SubjectOutcome[]; evicted?: number }> {
   const now = clock.wallTimeMs;
   if (basis === "awaiting") return { state, changes: [], expiredIntents: 0, expired: [] };
@@ -1228,7 +1228,7 @@ function collect(state: SeismicUnitState, clock: ClockReading, basis: WallBasis)
   let daily = state.daily;
   for (const operation of OPERATIONS) {
     const history = daily[operation];
-    if (historyDeadline(history) <= now) daily = { ...daily, [operation]: expireHistory(history, now) };
+    if (expireDaily && historyDeadline(history) <= now) daily = { ...daily, [operation]: expireHistory(history, now) };
   }
   // P3-SRC-AC01: 記憶へ移した回だけ（予約が増えるのはここだけ）、越えたら同じ回で古い記憶から外す。
   const victims = new Set(expired.length === 0 ? [] : overReserve([...aged, ...kept], reservedBytes(aged, kept, daily), now, true));

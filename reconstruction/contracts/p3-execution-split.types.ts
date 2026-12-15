@@ -95,7 +95,7 @@ export type OwnerUnitDelta = Readonly<{
   unit: RuntimeUnitId;
   persistence: PersistenceStatus;
   // null: unchanged in this step. A view is the unit's public view, never the unit state.
-  view: RuntimeUnitView | null;
+  view: RuntimeUnitView | null; quakeBytes?: readonly number[]; // P4-UQR3-AC07 (2): U-Q の view の区分ごとの組と行の配列の byte（owner で数え、root が clone 後の配列に結び付ける）
   // Pending intents only (at most 128 items / 128 KiB per unit, P2-A7-RES-01/02); terminal records stay in the owner.
   pendingIntents: readonly NotificationIntent[] | null; losses: readonly LossTally[] | null; // P4-RL-AC05 (1): unit の LossTally の行（null は変わらない、行の無い unit は []）
 }>;

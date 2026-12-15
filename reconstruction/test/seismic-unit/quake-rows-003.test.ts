@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
 import type { SeismicDailyHistory, SeismicInput, SeismicRecentQuake, SeismicUnitState } from "../../contracts/p3-seismic-unit.types";
@@ -195,6 +195,22 @@ const slots = (files: Readonly<Record<string, Uint8Array>>): CheckpointFileSyste
 const sha256 = (value: unknown) => createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
 
 const WORKER = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null } as const;
+const AT = Date.parse("2099-01-01T12:00:00+09:00");
+// owner を structuredClone で越える harness（worker を通した経路）。send は U-Q の報を 1 件流す。
+async function bootRows() {
+  const path = mkdtempSync(join(tmpdir(), "fleq-uqr3-"));
+  directories.push(path);
+  const wires: DisplayWireSnapshot[] = [];
+  let at = { wallTimeMs: AT, monotonicMs: 1 }, sequence = 0;
+  const h = harnessedRoot({ appName: "fleq-p2", legacyAppName: "fleq", stateDirectory: join(path, "state"), legacyStateDirectory: join(path, "old"),
+    diagnosticDirectory: join(path, "diagnostics") }, linkedUnitCodecs, { clock: () => at, notificationAdapter: manualAdapter().adapter,
+    display: { publish: () => {}, publishWire: (snapshot) => { wires.push(snapshot); }, flushWire: () => {} } });
+  harnesses.push(h);
+  await startHarness(h, "q3", at);
+  const send = (id: string, origin: string, training = false) => submit(h, envelope("q3", "VXSE53", `q3-${++sequence}`,
+    Buffer.from(quake({ id, at: iso(Date.parse(origin) + 20_000), origin, training })), at, sequence));
+  return { h, wires, send, advance: (ms: number) => { at = { wallTimeMs: at.wallTimeMs + ms, monotonicMs: at.monotonicMs + ms }; } };
+}
 const directories: string[] = [];
 const harnesses: Harness[] = [];
 afterEach(async () => {
@@ -263,35 +279,21 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
 
   // 契約境界 P4-UQR3-AC05 (3)(4): composition-root の part: "rows"（S11）と HTTP の往復。
   it("P4-UQR3-T02 contractBoundary / AC05 (b)(e): S11 pages through composition-root and the HTTP detail request", async () => {
-    const AT = Date.parse("2099-01-01T12:00:00+09:00");
-    const path = mkdtempSync(join(tmpdir(), "fleq-uqr3-"));
-    directories.push(path);
-    let h: Harness | null = null;
-    const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER, detail: (input) => h!.root.requestDetail(input) });
+    const { h, wires, send } = await bootRows();
+    const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER, detail: (input) => h.root.requestDetail(input) });
     try {
-      const wires: DisplayWireSnapshot[] = [];
-      const at = { wallTimeMs: AT, monotonicMs: 1 };
-      h = harnessedRoot({ appName: "fleq-p2", legacyAppName: "fleq", stateDirectory: join(path, "state"), legacyStateDirectory: join(path, "old"),
-        diagnosticDirectory: join(path, "diagnostics") }, linkedUnitCodecs, { clock: () => at, notificationAdapter: manualAdapter().adapter,
-        display: { publish: () => {}, publishWire: (snapshot) => { wires.push(snapshot); }, flushWire: () => {} } });
-      harnesses.push(h);
-      await startHarness(h, "q3", at);
       // S11: 通常 55 行と訓練 5 行（訓練は混ざった時刻、1 行は通常の行と同じ鍵）。
       const sent: { origin: string; operation: "normal" | "training"; id: string }[] = [];
       for (let index = 0; index < 55; index++) sent.push({ origin: iso(AT - (60 - index) * 60_000), operation: "normal", id: String(20990101100000 + index) });
       for (const [index, minutes] of [[0, 10], [1, 23], [2, 31], [3, 47], [4, 58]] as const)
         sent.push({ origin: iso(AT - minutes * 60_000 - (index === 0 ? 0 : 30_000)), operation: "training", id: String(20990101200000 + index) });
-      let sequence = 0;
-      for (const item of sent) {
-        const xml = quake({ id: item.id, at: iso(Date.parse(item.origin) + 20_000), origin: item.origin, training: item.operation === "training" });
-        await submit(h, envelope("q3", "VXSE53", `q3-${++sequence}`, Buffer.from(xml), at, sequence));
-      }
+      for (const item of sent) await send(item.id, item.origin, item.operation === "training");
       const order = (item: (typeof sent)[number]) => [-Date.parse(item.origin), item.operation === "normal" ? 0 : 1] as const;
       const expected = [...sent].sort((left, right) => order(left)[0] - order(right)[0] || order(left)[1] - order(right)[1] || (left.id < right.id ? 1 : -1))
         .map((item) => [item.origin, item.operation, item.id, false, sha256(["U-Q", item.operation, `${item.operation}/earthquake/${item.id}`])]);
       const shown = wires.at(-1)!, quakeDomain = shown.current.earthquake;
       const ask = async (detail: Readonly<{ revision: string; page: number }>, streamId = shown.streamId) => {
-        const asked = h!.root.requestDetail({ streamId, detail: { unit: "U-Q", part: "rows", ...detail } });
+        const asked = h.root.requestDetail({ streamId, detail: { unit: "U-Q", part: "rows", ...detail } });
         const response = await asked.response;
         asked.done();
         return response as WireDetailResponse;
@@ -324,6 +326,60 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
     } finally {
       await server.close();
     }
+  }, 60_000);
+
+  // 契約境界 P4-UQR3-AC03 (2): 記録の期限を過ぎて届いた報の受信は、ほかの地震の行と組を外さない（外すのは確かめた時計の期限の入力だけ）。
+  it("P4-UQR3-T02 contractBoundary / AC03 (2): a receive past its record's deadline leaves other rows and pairs to the deadline input", () => {
+    const A = "20261214100000", now = ms(15, "10:00:30");
+    const s = take(emptyState(), quake({ id: A, at: D(14, "10:01:00"), origin: D(14, "10:00:00") }));
+    const late = go(s, { kind: "receive", material: decodeXml(quake({ id: "20261214092900", at: D(14, "09:30:00"), origin: D(14, "09:29:00") }), "VXSE53"), clock: clock(now) });
+    expect([rows(late), pairs(late)]).toEqual([[[A, false]], [[A, 4, ms(14, "10:00:00")]]]);
+    expect(trio(tick(late, now))).toEqual([0, 0, 0]);
+  });
+
+  // 契約境界 P4-UQR3-AC07 (2): owner の state を structuredClone で越えた後も、変わっていない行・組の byte を数え直さない。
+  it("P4-UQR3-T02 contractBoundary / AC07 (2): through the owner's clone, one receive measures only the rows and pairs it changed", async () => {
+    const { h, send } = await bootRows();
+    for (let index = 0; index < 40; index++) await send(String(20990101100000 + index), iso(AT - (60 - index) * 60_000));
+    const spy = vi.spyOn(JSON, "stringify");
+    let values: unknown[] = [];
+    try { await send("20990101113000", iso(AT - 15 * 60_000)); values = spy.mock.calls.map(([value]) => value as unknown); } finally { spy.mockRestore(); }
+    const row = (value: unknown) => value != null && typeof value === "object" && "hypocenterName" in value && "eventId" in value;
+    const pair = (value: unknown) => Array.isArray(value) && value.length === 3 && typeof value[0] === "string" && typeof value[2] === "number";
+    // 新しい行と組の各 2 回（unit の予約の数えと owner の quakeArrayBytes）と、旧の経路の通常の 9 行（切った配列は毎回新しい、D-LEGACY）だけ。root で数え直すと 41 行・41 組の分が足される。
+    expect([values.filter(row).length, values.filter(pair).length]).toEqual([11, 2]);
+  }, 60_000);
+
+  // 契約境界 P4-UQR3-AC05 (3): 12:00:00 に受け付けの上限 8 を埋め、切断・完了・12:00:02 の期限・owner の停止が重なっても、枠は 1 回ずつ戻って 0 に戻る。
+  it("P4-UQR3-T02 contractBoundary / AC05 (3): the 8 detail slots come back once each through disconnect, completion, the deadline and an owner stop", async () => {
+    const { h, wires, send, advance } = await bootRows();
+    await send("20990101115000", iso(AT - 10 * 60_000));
+    const shown = wires.at(-1)!;
+    const rowsAt = () => h.root.requestDetail({ streamId: shown.streamId, detail: { unit: "U-Q", part: "rows", revision: shown.current.earthquake.contentRevision, page: 0 } });
+    const tsunamiAt = () => h.root.requestDetail({ streamId: shown.streamId, detail: { unit: "U-T", part: "index", revision: shown.current.tsunami.contentRevision, page: 0 } });
+    // 空いている枠の数: 9 件を頼み、busy でない数を数えて全部返す（8 を越えて受けたら数えが負に漏れている）。
+    const free = async () => { const asked = Array.from({ length: 9 }, rowsAt), answers = await Promise.all(asked.map((item) => item.response));
+      asked.forEach((item) => item.done()); return answers.filter((answer) => !(answer.kind === "error" && answer.reason === "busy")).length; };
+    const unhold = h.holdRequests((_place, request) => request.kind === "detail");
+    // 行 5 件（待たずに答える）、津波 2 件（urgent の owner）、気象の時系列 1 件（deferred の owner）。
+    const filled = [rowsAt(), rowsAt(), rowsAt(), rowsAt(), rowsAt(), tsunamiAt(), tsunamiAt(),
+      h.root.requestDetail({ streamId: shown.streamId, detail: { part: "index", revision: "0", page: 0 } })];
+    await h.settle();
+    const seen = [await free()];
+    filled[0].done(); filled[0].done(); // 応答を読む前の切断（二重の done）
+    seen.push(await free());
+    await filled[1].response; filled[1].done(); // 完了
+    seen.push(await free());
+    h.root.ownerFailed("deferred", new Error("stopped")); // owner の停止
+    const stopped = await filled[7].response; filled[7].done(); filled[7].done();
+    seen.push(await free());
+    advance(2_000); unhold(); h.releaseRequests("urgent"); await h.settle(); // 12:00:02 の期限の後に owner が答える
+    const late = await Promise.all(filled.slice(5, 7).map((item) => item.response)); filled.slice(5, 7).forEach((item) => { item.done(); item.done(); });
+    seen.push(await free());
+    filled.slice(2, 5).forEach((item) => { item.done(); item.done(); });
+    seen.push(await free());
+    expect([seen, stopped, late.map((answer) => answer.kind === "error" ? answer.reason : answer.kind)])
+      .toEqual([[0, 1, 2, 3, 5, 8], { kind: "error", reason: "unavailable", revision: null }, ["timeout", "timeout"]]);
   }, 60_000);
 });
 

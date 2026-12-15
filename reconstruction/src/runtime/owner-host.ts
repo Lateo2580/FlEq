@@ -21,7 +21,7 @@ import {
   receiveOwner, recoveryResult, refreshedViews, restoreOwner, sameBase, shutdownInputOwner,
 } from "./owner-runtime";
 import type { CandidateRemoval, OwnerState, OwnerStep } from "./owner-runtime";
-import { completeDiagnostic } from "./runtime-diagnostic";
+import { completeDiagnostic } from "./runtime-diagnostic"; import { quakeArrayBytes } from "../view-projector/view-projector";
 import { classifyHeadType } from "./unit-coverage";
 
 type OwnerHostOptions = Readonly<{
@@ -401,7 +401,7 @@ class OwnerHost {
 
   private delta(unit: RuntimeUnitId, view: RuntimeUnitView | null): OwnerUnitDelta {
     const state = this.state!;
-    return { unit, persistence: this.persistence(unit), view,
+    return { unit, persistence: this.persistence(unit), view, ...view?.unit === "U-Q" ? { quakeBytes: quakeArrayBytes(view.daily) } : {},
       pendingIntents: state.units[unit]!.intents === this.reported[unit] ? null : this.pending(unit), losses: state.losses[unit] === this.reportedLosses[unit] ? null : (this.reportedLosses[unit] = state.losses[unit]) ?? [] };
   }
 

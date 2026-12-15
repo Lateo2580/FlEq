@@ -321,7 +321,7 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
       .toMatchObject({ counted: [["20260801235900", 3, Date.parse("2026-08-01T23:58:00+09:00")]] });
     expect(day(receive(emptyState(), report("20260801235900", "2026-08-01T23:59:00+09:00", "2026-08-01T23:58:00+09:00"), clock(midnight)).state))
       .toMatchObject({ counted: [["20260801235900", 3, Date.parse("2026-08-01T23:58:00+09:00")]], recent: [{ eventId: "20260801235900" }] });
-    // 23 時 59 分発生・0 時 1 分着も窓の内なので、件数・最大震度・行に入る。23 時 59 分発生・0 時 1 分着は件数と最大震度が受信日に入り、recent には入らない。
+    // 23 時 59 分発生・0 時 1 分着も窓の内なので、件数・最大震度・行に入る（組の時刻は発生時刻。受信日で分けない、P4-UQR3-AC01）。
     const firstMinute = Date.parse("2026-08-02T00:01:00+09:00");
     const crossing = receive(emptyState(), report("20260801235901", "2026-08-02T00:01:00+09:00", "2026-08-01T23:59:00+09:00", "4"), clock(firstMinute));
     expect(day(crossing.state)).toMatchObject({ counted: [["20260801235901", 4, Date.parse("2026-08-01T23:59:00+09:00")]], maxInt: { value: 4 }, recent: [{ eventId: "20260801235901" }] });
