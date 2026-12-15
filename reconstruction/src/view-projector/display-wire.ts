@@ -740,7 +740,7 @@ const runtimeUnit = (value: string): UnitId | undefined => UNIT_IDS.find((unit) 
 const SNAPSHOT_BYTES = 1_048_576, DOMAIN_BUDGET = 65_536;
 // 保護 3 分野・通知・共通部の上界の和（p4-display-wire-max.mjs の newPath.sum、表 §4.1）。9 分野の full の和がこれと合わせて 1 MiB に届かない間は、
 // 全体を数えなくても要約にならないと決まる。届きうるときだけ全体を数える（稀な分岐。共通部と保護 3 分野の直列化は全公開の中で 1 回）。
-const NEW_PATH_FIXED_BOUND = 448_668;
+const NEW_PATH_FIXED_BOUND = 458_068;
 const VOCAB_KEYS = ["weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"] as const;
 type VocabKey = typeof VOCAB_KEYS[number];
 const VOCAB_UNIT: Readonly<Record<VocabKey, VocabUnit>> = { weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N", volcano: "U-V", landslide: "U-L",

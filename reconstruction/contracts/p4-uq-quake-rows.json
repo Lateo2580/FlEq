@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "942c361fee8e742381ea84a4f97e630157d3f31e228f8741215f174bce960b17",
+    "sha256": "c593d262b1ce23c4d21db68575a53d8b85c060ef7f023caae7fb4b8469fe8e6e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -413,7 +413,7 @@
       },
       {
         "id": "P4-UQR-AC05",
-        "requirement": "wire の上限と型の最大（P4-UQR-D-WIRE-CAP・D-VERSION）。(1) display-wire.ts:501 は変えない（区分ごとに 9 行、最大 27 行。別の上限を置かない） (2) p4-display-wire-max.mjs の地震の行に tsunamiCodes（\"9999\" を 4 個）・omittedTsunamiCodes（最大の安全整数）・depthBound（widest(null, \"lower\", \"upper\")）を足し、rows を 27 に、seismicRecent を { perRow, baseRow, rows: 27, reservedRows: 15, reservedRow: 1206, growth }（perRow は足した欄 7 つの 1 行 1,656、baseRow は元の欄の 1 行 2,310、growth ＝ 27 ×（perRow ＋ baseRow）− 15 × 1,206 ＝ 88,992）にする。出力は U-Q 77,279・組 A短 202,669（余り 59,475）・newPath.sum 399,277 (3) display-wire.ts:544 の NEW_PATH_FIXED_BOUND を 399_277 にする（display-capacity.test.ts:287 が script の newPath.sum と同じかを見る。下回ると 9 分野の和の近道が 1 MiB 越えを見落とす） (4) display-wire.test.ts の型の最大の試験（:68〜:73）を 27 行と新しい 3 欄で組み、期待は script と同じ数のまま。P4-DW-T12（:476〜:507）は script の新しい seismicRecent の形と足した欄 7 つで照らす (5) wire の schemaVersion は p4-display-wire-v3 のまま（P4-UQ-QUAKE-ROWS-003 で改めた: (1) の「区分ごとに 9 行、最大 27 行。別の上限を置かない」は、wire の行を 3 区分を混ぜた新しい順の先頭 55 行に切り、heldRows と daily[].droppedOld を足し、56 行目からは part: \"rows\" のページで取る形になった〔D-WIRE=案 1、作者の裁定 2026-12-15 朝〕。(2)(3) の数は script の rows 55・seismicRecent の rows 274 で、newPath.sum と NEW_PATH_FIXED_BOUND は 448,668）",
+        "requirement": "wire の上限と型の最大（P4-UQR-D-WIRE-CAP・D-VERSION）。(1) display-wire.ts:501 は変えない（区分ごとに 9 行、最大 27 行。別の上限を置かない） (2) p4-display-wire-max.mjs の地震の行に tsunamiCodes（\"9999\" を 4 個）・omittedTsunamiCodes（最大の安全整数）・depthBound（widest(null, \"lower\", \"upper\")）を足し、rows を 27 に、seismicRecent を { perRow, baseRow, rows: 27, reservedRows: 15, reservedRow: 1206, growth }（perRow は足した欄 7 つの 1 行 1,656、baseRow は元の欄の 1 行 2,310、growth ＝ 27 ×（perRow ＋ baseRow）− 15 × 1,206 ＝ 88,992）にする。出力は U-Q 77,279・組 A短 202,669（余り 59,475）・newPath.sum 399,277 (3) display-wire.ts:544 の NEW_PATH_FIXED_BOUND を 399_277 にする（display-capacity.test.ts:287 が script の newPath.sum と同じかを見る。下回ると 9 分野の和の近道が 1 MiB 越えを見落とす） (4) display-wire.test.ts の型の最大の試験（:68〜:73）を 27 行と新しい 3 欄で組み、期待は script と同じ数のまま。P4-DW-T12（:476〜:507）は script の新しい seismicRecent の形と足した欄 7 つで照らす (5) wire の schemaVersion は p4-display-wire-v3 のまま（P4-UQ-QUAKE-ROWS-003 で改めた: (1) の「区分ごとに 9 行、最大 27 行。別の上限を置かない」は、wire の行を 3 区分を混ぜた新しい順の先頭 55 行に切り、heldRows と daily[].droppedOld を足し、56 行目からは part: \"rows\" のページで取る形になった〔D-WIRE=案 1、作者の裁定 2026-12-15 朝〕。(2)(3) の数は script の rows 55・seismicRecent の rows 274 で、newPath.sum と NEW_PATH_FIXED_BOUND は 448,668。P4-EEW-DISPLAY-002 の後は 458,068）",
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/contracts/p4-display-wire-max.mjs",

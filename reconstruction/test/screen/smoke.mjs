@@ -398,11 +398,11 @@ async function run() {
   check("P4-EEW2 6 件の小さいカードの字が行からはみ出さない（最大予測震度のみの報の場所の文 12 字を含む）", await probe(fits), "row overflow 6");
   server.publishWire(snapshot(48, ["一"]), true);
   check("P4-EEW2 0 件へ戻ると件数の箱は無い", await until(`document.querySelector(".fx-clock-more") === null`), "no fx-clock-more");
-  server.publishWire(eewSnapshot(49, [eewCard(0, { rows: [area("412", 6), area("740", 9, "震".repeat(32), 1)] })], 0), true);
+  server.publishWire(eewSnapshot(49, [eewCard(0, { rows: [area("412", 6), area("740", 9, "震".repeat(12), 1)] })], 0), true);
   // 一覧の 2 行が出て、Condition の字が切られずに出ていることも見る（出ないまま字のはみ出しだけを見ると Pass になった。ヘルツの 3 巡目の P2）
   const listed = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:49", "mark").length === 1`)
-    && await evaluate(`document.querySelectorAll(".fx-eew .fx-eew-arearow").length === 2 && document.querySelector(".fx-eew .fx-eew-cd")?.textContent === ${JSON.stringify("震".repeat(32))}`);
-  check("P4-EEW2 長い区域名と 96 byte の Condition の大カードは一覧の 2 行が出て、字が行からはみ出さない", listed && await probe(fits), "list rows big");
+    && await evaluate(`document.querySelectorAll(".fx-eew .fx-eew-arearow").length === 2 && document.querySelector(".fx-eew .fx-eew-cd")?.textContent === ${JSON.stringify("震".repeat(12))}`);
+  check("P4-EEW2 長い区域名と 36 byte の Condition の大カードは一覧の 2 行が出て、字が行からはみ出さない", listed && await probe(fits), "list rows big");
 
   // 固定の字の表（eew-cards.ts の FIXED）の幅が、本物の書体で量った幅以上か。代わりの書体では量らない
   if (FONT_DIR != null) {
@@ -418,7 +418,7 @@ async function run() {
   // 置き場に入らない字は行の数に上限を置いて「…」で切る（作者の裁定 2026-12-15 夜、e0-left-clock の問い 2 A）ので、どれが欠けても Fail
   const KINDS = [["数字", "0"], ["英大文字", "W"], ["仮名", "ア"], ["漢字", "震"]];
   const full = (bytes, ch) => ch.repeat(Math.floor(bytes / Buffer.byteLength(ch)));
-  const LIMIT = { hypo: 192, place: 192, cond: 96, cancel: 192, mag: 32, desc: 96 };
+  const LIMIT = { hypo: 192, place: 192, cond: 36, cancel: 192, mag: 32, desc: 96 };
   const FIELDS = {
     hypo: (t) => ({ hypo: { text: t, cut: true } }),
     place: (t) => ({ detectOnly: true, place: { text: t, cut: true }, mag: null, depth: null }),

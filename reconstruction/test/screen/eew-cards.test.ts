@@ -169,12 +169,12 @@ describe("P4-EEW2-T04 AC09: the chips and texts of the area rows", () => {
 
   it("震源のある報の区域名と Condition の列は 256px（488−72−10−10−140、DS-CSS-08）で、入らない字は折って行の高さを中身に合わせる。「以上」の札の行は 60", async () => {
     const cond = (code: string, value: string) => (xml: string) => xml.replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`), `$1<Condition>${value}</Condition>`);
-    // 「既に主要動到達と推測」は 300px で 256px に入らず 2 行、270px の字（8 字と読点）も 2 行、96 byte の字（32 字）は 4 行（DS-EEW-26）
+    // 「既に主要動到達と推測」は 300px で 256px に入らず 2 行、270px の字（8 字と読点）も 2 行、36 byte の字（12 字、WIRE_LIMITS.condition の上限）は 2 行（DS-EEW-26）
     // 数字 12 字は DS-GAP-09 の実測（30px で 22.80px）で 273.6px、256px に入らず 2 行（ヘルツの P1:「0」14 字の見積もり 231px が実測 319.2px より小さかった）。11 字の 250.8px は 256px に 1 行で入る（行の中の間 16 の 244px なら 2 行）。「W」9 字は本物の書体の英大文字の最大 1.0em で 270px、2 行（smoke の英大文字の Fail）
     const [card] = await cardsOf([synth(1, { areas: [["622", "4", "4"], ["620", "4", "4"], ["632", "4", "4"], ["760", "5-", "over"], ["631", "4", "4"], ["621", "4", "4"], ["630", "4", "4"]],
-      body: (body) => cond("630", "W".repeat(9))(cond("621", "0".repeat(11))(cond("631", "0".repeat(12))(cond("632", "震".repeat(32))(cond("620", `${"震".repeat(8)}、`)(cond("622", "既に主要動到達と推測")(body)))))) })]);
+      body: (body) => cond("630", "W".repeat(9))(cond("621", "0".repeat(11))(cond("631", "0".repeat(12))(cond("632", "震".repeat(12))(cond("620", `${"震".repeat(8)}、`)(cond("622", "既に主要動到達と推測")(body)))))) })]);
     const of = (code: string) => (card.inner ?? []).flat().find((row) => row.token === "eew-area" && areaOf(row)[2] === NAME(code))!;
-    expect([of("622").height, of("620").height, of("632").height, of("760").height, of("631").height, of("621").height, of("630").height]).toEqual([12 + 3 * 37.5, 12 + 3 * 37.5, 12 + 5 * 37.5, 12 + 60, 12 + 3 * 37.5, 12 + 2 * 37.5, 12 + 3 * 37.5]);
+    expect([of("622").height, of("620").height, of("632").height, of("760").height, of("631").height, of("621").height, of("630").height]).toEqual([12 + 3 * 37.5, 12 + 3 * 37.5, 12 + 3 * 37.5, 12 + 60, 12 + 3 * 37.5, 12 + 2 * 37.5, 12 + 3 * 37.5]);
     expect(areaOf(of("760")).slice(0, 2)).toEqual(["chip-small-i5m", "5弱以上"]);
   });
 
@@ -208,13 +208,14 @@ describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of 
     expect(bottom(mixed) + 8 + 3 * 37.5).toBeGreaterThan(AT_TOP);
   });
 
-  // 作者の裁定 2026-12-15 夜（e0-left-clock の問い 2 A）。切らないと、いちばん強い区域の行が入らず一覧が 1 行も出なかった（ヘルツの 3 巡目の P2、smoke の 96 byte の Condition）
-  it("2 件のカードで一覧の置き場に入らない Condition（漢字 32 字）は行の数を減らして「…」で切り、いちばん強い区域の行が出る", async () => {
+  // 作者の裁定 2026-12-15 夜（e0-left-clock の問い 2 A）。切らないと、いちばん強い区域の行が入らず一覧が 1 行も出なかった（ヘルツの 3 巡目の P2、smoke の 96 byte の Condition）。
+  // C0 の後に condition を 36 byte にした（統合担当の決め 2026-12-15 夜）。上限いっぱいの字で幅が最大になるのは英大文字（1.0em）の 36 字
+  it("2 件のカードで一覧の置き場に入らない Condition（英大文字 36 字、36 byte）は行の数を減らして「…」で切り、いちばん強い区域の行が出る", async () => {
     const card = await twoCard(codes(2).map((code): EewArea => [code, "4", "4"]),
-      (xml) => xml.replace(new RegExp(`(<Code>${codes(1)[0]}</Code>[\\s\\S]*?</ForecastInt>)`), `$1<Condition>${"震".repeat(32)}</Condition>`));
+      (xml) => xml.replace(new RegExp(`(<Code>${codes(1)[0]}</Code>[\\s\\S]*?</ForecastInt>)`), `$1<Condition>${"W".repeat(36)}</Condition>`));
     const [first] = areaRows(card);
     expect(areaOf(first)[2]).toBe(NAME(codes(1)[0]));
-    expect(areaOf(first)[3]).toMatch(/^震+…$/);
+    expect(areaOf(first)[3]).toMatch(/^W+…$/);
     expect(bottom(card)).toBeLessThanOrEqual(AT_TOP);
   });
 

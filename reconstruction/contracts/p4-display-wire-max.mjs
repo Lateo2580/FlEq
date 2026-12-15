@@ -14,7 +14,7 @@ const MS = Number.MAX_SAFE_INTEGER;
 const LIMIT = {
   eventId: 40, time: 40, hypocenter: 192, coordinate: 64, valueRaw: 32, description: 96, place: 192,
   firstWave: 48, height: 24, unkeyedName: 192, tsunamiEval: 384, cardTitle: 1536, cardHeadline: 1536,
-  cardTitleShort: 96, cardHeadlineShort: 384, comment: 2048, cancelText: 192, condition: 96,
+  cardTitleShort: 96, cardHeadlineShort: 384, comment: 2048, cancelText: 192, condition: 36,
   // unit が持つ 4,096 字（tsunami.ts:197）を、1 字が \u00XX の 6 byte に escape される最悪で数えた値。
   commentFull: 4096 * 6,
 };
