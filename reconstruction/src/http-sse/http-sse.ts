@@ -368,7 +368,7 @@ function parseWireDetail(url: string): Readonly<{ streamId: string; detail: Wire
   if (streamId == null || !/^[\w-]{1,64}$/.test(streamId) || revision == null) return null;
   const page = pageText != null && /^\d{1,9}$/.test(pageText) ? Number(pageText) : null;
   const hex = (value: string | null): value is string => value != null && /^[0-9a-f]{64}$/.test(value);
-  const index = INDEX_UNITS.find((item) => item === unit), card = CARD_UNITS.find((item) => item === unit);
+  const index = INDEX_UNITS.find((item) => item === unit), card = CARD_UNITS.find((item) => item === unit); if (part === "rows") return unit === "U-Q" && page != null && !params.has("id") && /^\d{1,16}$/.test(revision) ? { streamId, detail: { unit, part, revision, page } } : null; // P4-UQR3-AC05 (3): id を持たない地震 24時間の行のページ（id を付けると 400）
   if (part === "index") return index != null && page != null && !params.has("id") && /^\d{1,16}$/.test(revision) ? { streamId, detail: { unit: index, part, revision, page } } : null;
   if (part === "raw") return card != null && id != null && validInputId(id) && /^-?\d{1,16}$/.test(revision) && !params.has("page") ? { streamId, detail: { unit: card, part, id, revision } } : null;
   // 9 分野の part=item・unreadable（P4-DV-AC12）。U-W・U-F の revision は公開形の 10 進の字なので、64 桁の hex の検査より前に分ける。

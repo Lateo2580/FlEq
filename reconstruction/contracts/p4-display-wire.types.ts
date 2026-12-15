@@ -81,8 +81,8 @@ export type EarthquakeRowWire = Readonly<{
 export type LongPeriodWire = Readonly<{ eventId: string; operation: Operation; reportTime: string | null; maxLg: DisplayLevel;
   marks: readonly DisplayStateMark[]; unknownAreas: number; ref: DisplayDetailRef }>;
 export type EarthquakeWire = Readonly<{
-  rows: readonly EarthquakeRowWire[];
-  daily: readonly Readonly<{ operation: Operation; count: number; maxInt: DisplayLevel }>[];
+  rows: readonly EarthquakeRowWire[]; heldRows: number; // P4-UQR3-AC05 (1)(2): rows は 3 区分を混ぜた表示の順の先頭 55 行、heldRows は 3 区分の持っている行の数（残りは part: "rows"）
+  daily: readonly Readonly<{ operation: Operation; count: number; maxInt: DisplayLevel; droppedOld: number }>[]; // count は 24 時間の件数、droppedOld は組のうち同じ EventID の行が無いものの数（P4-UQR3-D-DROPPED=A）
   composites: readonly Readonly<{ areas: readonly DisplayPaint[]; unknownAreas: number }>[];
   longPeriods: readonly LongPeriodWire[]; omittedLongPeriods: number;
   longPeriodComposites: readonly Readonly<{ areas: readonly DisplayPaint[]; unknownAreas: number }>[];
@@ -133,7 +133,7 @@ export type WireDetailRequest =
   | Readonly<{ unit: "U-E"; part: "areas"; id: string; revision: string; page: number }>
   | Readonly<{ unit: "U-T"; part: "areas" | "stations"; id: string; revision: string; page: number }>
   | Readonly<{ unit: "U-T"; part: "comment"; id: string; revision: string }>
-  | Readonly<{ unit: "U-Q"; part: "event"; id: string; revision: string; page: number }>
+  | Readonly<{ unit: "U-Q"; part: "event"; id: string; revision: string; page: number }> | Readonly<{ unit: "U-Q"; part: "rows"; revision: string; page: number }> // rows: 地震 24時間の行のページ（P4-UQR3-AC05 (3)、id を持たない。revision は U-Q の contentRevision）
   // 読めない報のカードの原文: id はカードの inputId、revision は receivedAt の 10 進（表 §2.3 の例外）。
   | Readonly<{ unit: RuntimeUnitId; part: "raw"; id: string; revision: string }>
   // 9 分野の切らない語彙の項目 1 件と、読めない印の部分の原文（P4-DV-AC12）。id と revision は snapshot の項目の id と rev。
@@ -163,7 +163,7 @@ export type WireDetailResponse =
   | Readonly<{ kind: "ok"; part: "index"; revision: string; page: number; pageCount: number; entryCount: number; entries: readonly WireIndexEntry[]; omitted: readonly WireIndexOmitted[] }>
   | (WirePage<"areas", EewAreaDetail | TsunamiForecastArea | TsunamiUnkeyedArea> & Readonly<{ id: string }>)
   | (WirePage<"stations", TsunamiStation> & Readonly<{ id: string }>)
-  | (WirePage<"event", SeismicIntensityItem> & Readonly<{ id: string; event: WireEventHeader | WireLongPeriodHeader; omittedFields: readonly WireOmittedField[] }>)
+  | (WirePage<"event", SeismicIntensityItem> & Readonly<{ id: string; event: WireEventHeader | WireLongPeriodHeader; omittedFields: readonly WireOmittedField[] }>) | WirePage<"rows", EarthquakeRowWire>
   | Readonly<{ kind: "ok"; part: "comment"; id: string; revision: string; text: string }>
   | Readonly<{ kind: "ok"; part: "raw"; id: string; revision: string; raw: string | null; rawCut: boolean; rawDropped: boolean }>
   | Readonly<{ kind: "ok"; part: "item"; id: string; revision: string; item: VocabItem }>

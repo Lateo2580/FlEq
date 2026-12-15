@@ -29,12 +29,12 @@ const from = (file: string, id: string, report: string, origin?: string, target 
 const at = (state: SeismicUnitState, material: ReturnType<typeof from>, ms: number) => receive(state, material, clock(ms)).state;
 const s52 = (id: string, report: string, origin: string) => from("33_12_01_240613_VXSE52", id, report, origin);
 const s61 = (id: string, report: string, origin: string) => from("telegram-foundation/phase7_5_VXSE61_20260728162718_d7e630bbb653", id, report, origin);
-const tick = (hm: string) => Date.parse(D27(hm));
+const tick = (hm: string) => Date.parse(D27(hm)), K26 = (hm: string) => Date.parse(D26(hm)); // K26・tick は組の時刻（P4-UQR3-D-PAIR-TIME）
 
-// 守る条件 I2〜I5（表 §0.1）。exempt は E1・E2（組を持たない行）。
+// 守る条件 I2〜I4（表 §0.1。I5 の件数 ≥ 組は 003 で件数 ＝ 組の数になった）。exempt は E1・E2（組を持たない行）。
 function holds(state: SeismicUnitState, exempt: ReadonlySet<string> = new Set()): void {
   const history = day(state), stages = new Map(history.counted.map(([id, stage]) => [id, stage]));
-  expect(history.count).toBeGreaterThanOrEqual(history.counted.length); // I5
+  expect(history.counted.every(([, , key]) => Number.isSafeInteger(key))).toBe(true); // 003 の組の時刻（P4-UQR3-AC02 (1)）
   expect(history.maxInt == null ? -1 : knownStage(history.maxInt) ?? -1).toBe(Math.max(-1, ...stages.values())); // I4
   for (const row of history.recent) {
     if (row.cancelled || exempt.has(row.eventId)) continue;
@@ -42,95 +42,95 @@ function holds(state: SeismicUnitState, exempt: ReadonlySet<string> = new Set())
     expect(stages.get(row.eventId)!).toBeGreaterThanOrEqual(knownStage(row.maxInt) ?? -1); // I3
   }
 }
-const shape = (state: SeismicUnitState) => ({ count: day(state).count, max: day(state).maxInt == null ? null : knownStage(day(state).maxInt!), counted: day(state).counted,
+const shape = (state: SeismicUnitState) => ({ count: day(state).counted.length, max: day(state).maxInt == null ? null : knownStage(day(state).maxInt!), counted: day(state).counted,
   rows: day(state).recent.map((row) => [row.eventId, row.cancelled, row.overseas, knownStage(row.maxInt)]) });
 
 describe("P4-UQ-QUAKE-ROWS-002", () => {
-  // 受入条件 P4-UQR2-AC02・AC03・AC07・AC09: 件数は取消を除いた今日の地震の数、日は起きた日、組の段階は 1 本の規則。表 §3.3 の場面。
+  // 受入条件 P4-UQR2-AC02・AC03・AC07・AC09: 件数は取消を除いた地震の数、組の段階は 1 本の規則。表 §3.3 の場面を 003 の 24 時間の窓（P4-UQR3-D-WINDOW）で読み直した期待。
   it("P4-UQR2-T01 acceptance / AC02・AC03・AC09: counts follow the day of occurrence and the stage rule", () => {
-    // 1: 23:58 発生・00:01 着は live も recovery も数えず行にも出ない（dayKey は null のまま）。
+    // 1: 23:58 発生・00:01 着は窓の内なので live も recovery も 1 件・行 1 本（P4-UQR3-D-RECOVERY-24=A）。
     const late = vxse53({ eventId: "20261126235800", at: D27("00:01"), origin: D26("23:58"), maxInt: "4" });
     for (const origin of ["replay", "recovery"] as const) {
       const state = feed(emptyState(), late, "VXSE53", origin);
-      expect([day(state).dayKey, day(state).count, day(state).maxInt, day(state).counted, day(state).recent]).toEqual([null, 0, null, [], []]);
+      expect(shape(state)).toEqual({ count: 1, max: 4, counted: [["20261126235800", 4, K26("23:58")]], rows: [["20261126235800", false, false, 4]] });
       holds(state);
     }
-    // 3: 23:59 の震度速報（TargetDateTime 23:58）は前の日の 1 件。0 時の期限で空になり、00:01 の前の日発生の報は新しい日に数えない。
+    // 3: 23:59 の震度速報（TargetDateTime 23:58）は 1 件。0 時の期限では外れず（P4-UQR3-AC03 (1)）、00:01 の前の日発生の報も数える。
     const flash = at(emptyState(), from("32-35_01_01_260824_VXSE51", "20261126235800", D26("23:59"), undefined, D26("23:58")), Date.parse(D26("23:59")));
     expect(shape(flash)).toMatchObject({ count: 1, max: 3 });
     holds(flash);
     const next = reduceSeismicUnit(flash, { kind: "deadline", clock: clock(Date.parse(D27("00:00"))) }).state;
     const crossed = feed(next, vxse53({ eventId: "20261126235801", at: D27("00:01"), origin: D26("23:58") }));
-    expect(shape(crossed)).toMatchObject({ count: 0, max: null, counted: [], rows: [] });
+    expect([next.daily === flash.daily, shape(crossed).count, shape(crossed).max, shape(crossed).rows.map(([id]) => id)]).toEqual([true, 2, 4, ["20261126235801", "20261126235800"]]);
     holds(crossed);
-    // 4: 前の日 23:30 に起きた遠地の報が 00:20 に着いても、今日の地震 1 件の件数 1・行 1 本のまま。
+    // 4: 前の日 23:30 に起きた遠地の報が 00:20 に着くと、窓の内なので件数 2・行 2 本。
     const today = feed(emptyState(), vxse53({ eventId: "20261127000500", at: D27("00:10"), origin: D27("00:05"), maxInt: "3" }));
     const far = at(today, from("32-35_01_03_100514_VXSE53", "20261126233000", D27("00:20"), D26("23:30")), Date.parse(D27("00:20")));
-    expect(shape(far)).toMatchObject({ count: 1, max: 3 });
-    expect(day(far).recent).toHaveLength(1);
+    expect(shape(far)).toMatchObject({ count: 2, max: 3 });
+    expect(day(far).recent).toHaveLength(2);
     holds(far);
     // 7: VXSE61 だけの今日の地震も 1 件（組 −1）。6: 同じ地震の VXSE52 だけ → 後の VXSE53（震度 4）で段階が上がる。
     const only61 = at(emptyState(), s61("20261127000000", D27("00:03"), D27("00:00")), tick("00:03"));
-    expect(shape(only61)).toMatchObject({ count: 1, max: null, counted: [["20261127000000", -1]] });
+    expect(shape(only61)).toMatchObject({ count: 1, max: null, counted: [["20261127000000", -1, tick("00:00")]] });
     holds(only61);
     const six = feed(at(emptyState(), s52("20261127000100", D27("00:01"), D27("00:00")), tick("00:01")), vxse53({ eventId: "20261127000100", at: D27("00:02"), origin: D27("00:00"), maxInt: "4" }));
-    expect(shape(six)).toMatchObject({ count: 1, max: 4, counted: [["20261127000100", 4]] });
+    expect(shape(six)).toMatchObject({ count: 1, max: 4, counted: [["20261127000100", 4, tick("00:00")]] });
     holds(six);
-    // 11: 数えた地震（震度 3）の発生日が 01:10 の訂正で前の日になり、01:20 の取り直しの訂正で震度 5弱: 件数 1・組 5・最大 5弱、行は最初の中身のまま（D-MOVED=C）。
+    // 11: 数えた地震（震度 3）の発生時刻が 01:10 の訂正で前の日 23:50（窓の内）になり、01:20 の取り直しの訂正で震度 5弱: 件数 1・組 5・最大 5弱、行と組の時刻は 23:50（窓の外へ動く場面は 003 の S7）。
     const id11 = "20261127010000";
     let moved = feed(emptyState(), vxse53({ eventId: id11, at: D27("01:01"), origin: D27("01:00"), maxInt: "3" }));
     moved = feed(moved, vxse53({ eventId: id11, at: D27("01:10"), origin: D26("23:50"), maxInt: "3", serial: 2, infoType: "訂正" }));
     moved = feed(moved, vxse53({ eventId: id11, at: D27("01:20"), origin: D26("23:50"), maxInt: "5-", serial: 3, infoType: "訂正" }), "VXSE53", "recovery");
-    expect(shape(moved)).toMatchObject({ count: 1, max: 5, counted: [[id11, 5]], rows: [[id11, false, false, 3]] });
+    expect(shape(moved)).toMatchObject({ count: 1, max: 5, counted: [[id11, 5, K26("23:50")]], rows: [[id11, false, false, 5]] });
     holds(moved);
     // 13・13': 発生時刻の無い震度速報（報の時刻が今日）は recovery では行だけ（E2）、live では 1 件。
     const noTarget = (origin: Origin) => decodeXml(replaceTag("ReportDateTime", "2026-11-27T00:00:30+09:00")(replaceTag("EventID", "20261127000030")(
       fixtureXml("32-35_01_01_260824_VXSE51").replace(/<TargetDateTime>[^<]*<\/TargetDateTime>/, ""))), "VXSE51", undefined, origin);
     const recovered = receive(emptyState(), noTarget("recovery"), clock(tick("00:01"))).state, liveOne = receive(emptyState(), noTarget("replay"), clock(tick("00:01"))).state;
     expect([shape(recovered).count, shape(recovered).counted, day(recovered).recent.length, knownStage(day(recovered).recent[0].maxInt)]).toEqual([0, [], 1, 3]);
-    expect([shape(liveOne).count, shape(liveOne).counted]).toEqual([1, [["20261127000030", 3]]]);
+    expect([shape(liveOne).count, shape(liveOne).counted]).toEqual([1, [["20261127000030", 3, Date.parse("2026-11-27T00:00:30+09:00")]]]);
     holds(recovered, new Set(["20261127000030"]));
     holds(liveOne);
-    // 17: 2,048 組の日の 2,049 件目は件数だけ足し、その全取消で件数は引かず行は取消の印だけ（E1）。
+    // 17: 2,048 組の後の地震は数えず（P4-UQR3-D-COUNT-CAP）、行には入り、その全取消で行は取消の印だけ（E1）。
     let full = emptyState();
     for (let index = 0; index < 2048; index++) full = feed(full, vxse53({ eventId: `2026112700${String(index).padStart(4, "0")}`, at: D27("12:01"), origin: D27("12:00"), maxInt: "1" }));
     const extra = "20261127120030", over = feed(full, vxse53({ eventId: extra, at: D27("12:31"), origin: D27("12:30"), maxInt: "1" }));
-    expect([day(over).count, day(over).counted.length]).toEqual([2049, 2048]);
+    expect([day(over).counted.length, day(over).counted.some(([id]) => id === extra), day(over).recent[0].eventId]).toEqual([2048, false, extra]);
     const gone = feed(over, vxse53({ eventId: extra, at: D27("12:40"), origin: D27("12:30"), serial: 2, infoType: "取消" }));
-    expect([day(gone).count, day(gone).counted.length, day(gone).recent.find((row) => row.eventId === extra)?.cancelled]).toEqual([2049, 2048, true]);
+    expect([day(gone).counted.length, day(gone).recent.find((row) => row.eventId === extra)?.cancelled]).toEqual([2048, true]);
     holds(gone);
-    // 19: 前日の VXSE53（recovery）→ 今日の VXSE52（段階は facts の 4）→ VXSE52 の取消（一部取消）→ VXSE53 の取消（全取消で組を外し行に印）→ 保存して復元。
+    // 19: 前日 23:55 の VXSE53（recovery、窓の内なので数える）→ 今日の VXSE52（段階は facts の 4）→ VXSE52 の取消（一部取消）→ VXSE53 の取消（全取消で組を外し行に印）→ 保存して復元。
     const id19 = "20261127000200";
     const recover = (state: SeismicUnitState, xml: string, ms: number) => receive(state, decodeXml(xml, "VXSE53", undefined, "recovery"), clock(ms)).state;
     let s = recover(emptyState(), vxse53({ eventId: id19, at: D26("23:57"), origin: D26("23:55"), maxInt: "4" }), tick("00:01"));
-    expect(shape(s)).toMatchObject({ count: 0, counted: [], rows: [] });
+    expect(shape(s)).toMatchObject({ count: 1, max: 4, counted: [[id19, 4, K26("23:55")]], rows: [[id19, false, false, 4]] });
     holds(s);
     s = at(s, s52(id19, D27("00:02"), D27("00:00")), tick("00:02"));
-    expect(shape(s)).toMatchObject({ count: 1, max: 4, counted: [[id19, 4]] });
+    expect(shape(s)).toMatchObject({ count: 1, max: 4, counted: [[id19, 4, tick("00:00")]] });
     holds(s);
     const withCancel = at(s, decodeFixture("33_12_01_240613_VXSE52", (xml) => cancelOf(replaceTag("ReportDateTime", D27("00:03"))(replaceTag("EventID", id19)(xml)))), tick("00:03"));
-    expect(shape(withCancel)).toEqual(shape(s));
+    expect(shape(withCancel)).toEqual({ ...shape(s), counted: [[id19, 4, K26("23:55")]] }); // 組の時刻は残った VXSE53 の鍵へ戻る（P4-UQR3-AC02 (4)）
     const all = recover(withCancel, vxse53({ eventId: id19, at: D26("23:58"), origin: D26("23:55"), serial: 2, infoType: "取消" }), tick("00:04"));
     expect(shape(all)).toMatchObject({ count: 0, max: null, counted: [], rows: [[id19, true, false, 4]] });
     holds(all);
     const back = seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(all))) as JsonValue);
     if (back.kind !== "restored") throw new Error(back.reason);
     expect(back.state.daily).toEqual(all.daily);
-    // 20: VXSE52（今日）→ 前日発生の VXSE53（震度 4、counted にあるので組と最大が上がる、行は変わらない）→ VXSE61（今日）で行の maxInt 4。
+    // 20: VXSE52（今日）→ 前日 23:55 発生の VXSE53（震度 4、窓の内なので組と最大が上がり行も作り直す）→ VXSE61（今日）で行の maxInt 4。
     const id20 = "20261127000300";
     let t20 = at(only61, s52(id20, D27("00:01"), D27("00:00")), tick("00:01"));
     t20 = feed(t20, vxse53({ eventId: id20, at: D27("00:02"), origin: D26("23:55"), maxInt: "4" }), "VXSE53", "recovery");
-    expect(shape(t20)).toMatchObject({ count: 2, max: 4, counted: [["20261127000000", -1], [id20, 4]] });
-    expect(day(t20).recent.find((row) => row.eventId === id20)?.maxInt).toEqual({ kind: "missing" });
+    expect(shape(t20)).toMatchObject({ count: 2, max: 4, counted: [["20261127000000", -1, tick("00:00")], [id20, 4, K26("23:55")]] });
+    expect(day(t20).recent.find((row) => row.eventId === id20)?.maxInt).toEqual({ kind: "number", value: 4, raw: "4" });
     t20 = at(t20, s61(id20, D27("00:03"), D27("00:00")), tick("00:03"));
-    expect(shape(t20)).toMatchObject({ count: 2, max: 4, counted: [["20261127000000", -1], [id20, 4]] });
+    expect(shape(t20)).toMatchObject({ count: 2, max: 4, counted: [["20261127000000", -1, tick("00:00")], [id20, 4, tick("00:00")]] });
     expect(knownStage(day(t20).recent.find((row) => row.eventId === id20)!.maxInt)).toBe(4);
     holds(t20);
     // 21: 32 字で切った後の値で段階を読む。(a) 空白 32 個＋「5-」は −1、(b)「4」＋空白 31 個＋「x」は 4。
     const wide = (id: string, maxInt: string) => feed(emptyState(), vxse53({ eventId: id, at: D27("12:01"), origin: D27("12:00"), maxInt }));
     const a = wide("20261127120100", `${" ".repeat(32)}5-`), b = wide("20261127120200", `4${" ".repeat(31)}x`);
-    expect([shape(a).count, shape(a).max, shape(a).counted]).toEqual([1, null, [["20261127120100", -1]]]);
-    expect([shape(b).count, shape(b).max, shape(b).counted]).toEqual([1, 4, [["20261127120200", 4]]]);
+    expect([shape(a).count, shape(a).max, shape(a).counted]).toEqual([1, null, [["20261127120100", -1, tick("12:00")]]]);
+    expect([shape(b).count, shape(b).max, shape(b).counted]).toEqual([1, 4, [["20261127120200", 4, tick("12:00")]]]);
     holds(a);
     holds(b);
     // 22: 全取消の後に Control/DateTime が新しい取消を受けても、採用されて件数・最大・組・行は変わらない。
@@ -145,32 +145,32 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
     holds(again);
     // B8: 取消済みの行を作り直さないので、daily は同じ参照のまま（記録そのものの版は進んでよい）。
     expect(again.daily.normal).toBe(cancelled.daily.normal);
-    // 15: 時計を確かめていない間（unverified）は前の日の履歴を使い続け、前の日の地震は数えず行にも入れない。
+    // 15: 時計を確かめていない間（unverified）の受信も窓の判定で数え、行も組も外さない（P4-UQR3-AC03 (2)）。
     const kept = feed(emptyState(), vxse53({ eventId: "20261126230000", at: D26("23:01"), origin: D26("22:55"), maxInt: "3" }));
     const unverified = reduceSeismicUnit(kept, { kind: "receive", clock: clock(tick("00:01")), basis: "unverified",
       material: decodeXml(vxse53({ eventId: "20261126235800", at: D27("00:01"), origin: D26("23:58"), maxInt: "4" }), "VXSE53") }).state;
-    expect(shape(unverified)).toEqual(shape(kept));
+    expect([shape(unverified).count, shape(unverified).rows.map(([id]) => id)]).toEqual([2, ["20261126235800", "20261126230000"]]);
     holds(unverified);
     // ヘルツの列: 今日 23:59:59 に、報時刻が昨日 23:59:58（24 時間保持を既に過ぎている）・発生が今日 00:00:00 の報を受ける → 同じ報時刻・ID の全取消 → その再送。
-    // event は残らず（採用と同じ reduce で回収）、取消済みの行は再送で作り直されないので daily は同じ参照・保存の世代は進まない。
+    // event は残らず（採用と同じ reduce で回収）。発生が報の時刻より後なので行にも件数にもならず（003 の S8 (a)）、再送で daily は同じ参照・保存の世代は進まない。
     const idH = "20261127000000", edge = Date.parse("2026-11-27T23:59:59+09:00");
     const sent = (state: SeismicUnitState, xml: string) => receive(state, decodeXml(xml, "VXSE53"), clock(edge));
     const h1 = sent(emptyState(), vxse53({ eventId: idH, at: "2026-11-26T23:59:58+09:00", origin: D27("00:00") })).state;
-    expect(shape(h1)).toMatchObject({ count: 1, max: 4, rows: [[idH, false, false, 4]] });
+    expect(shape(h1)).toMatchObject({ count: 0, max: null, rows: [] });
     const cancelH = vxse53({ eventId: idH, at: "2026-11-26T23:59:58+09:00", origin: D27("00:00"), serial: 2, infoType: "取消" });
     const h2 = sent(h1, cancelH).state, h3 = sent(h2, cancelH);
     expect(h2.earthquakes).toEqual([]);
-    expect(shape(h2)).toMatchObject({ count: 0, counted: [], rows: [[idH, true, false, 4]] });
+    expect(shape(h2)).toMatchObject({ count: 0, counted: [], rows: [] });
     expect([h3.state.daily.normal === h2.daily.normal, h3.state.persistence.currentGeneration]).toEqual([true, h2.persistence.currentGeneration]);
     holds(h2);
   }, 120_000);
 
-  // 契約境界 P4-UQR2-AC01・AC05: 保存の版 v11、行の overseas、組の段階 −1、件数は組の数以上。
-  it("P4-UQR2-T02 contractBoundary / AC01・AC05: v11 round trip and refusals", () => {
+  // 契約境界 P4-UQR2-AC01・AC05: 保存の版（003 で v12）、行の overseas、組の段階 −1、組の形（003 で時刻つき）。
+  it("P4-UQR2-T02 contractBoundary / AC01・AC05: v12 round trip and refusals", () => {
     const row = (index: number): SeismicRecentQuake => ({ eventId: `2026112700000${index}`, originTimeRaw: D27(`0${index}:00`), reportDateTimeRaw: D27(`0${index}:01`),
       hypocenterName: "合成震央", magnitude: { kind: "missing" }, maxInt: { kind: "missing" }, cancelled: false, depth: { kind: "missing" }, magnitudeDescription: null,
       tsunamiComment: null, strongest: [], omittedStrongest: 0, tsunamiCodes: [], omittedTsunamiCodes: 0, overseas: index % 2 === 0 });
-    const history = { dayKey: "2026-11-27", count: 12, maxInt: { kind: "text" as const, value: "7", raw: "7" }, counted: [["20261127000000", -1], ["20261127000001", 9]] as const,
+    const history = { maxInt: { kind: "text" as const, value: "7", raw: "7" }, counted: [["20261127000000", -1, tick("00:00")], ["20261127000001", 9, tick("01:00")]] as const,
       recent: [8, 7, 6, 5, 4, 3, 2, 1, 0].map(row) };
     const state: SeismicUnitState = { ...emptyState(), daily: { normal: history, training: history, test: history } };
     const payload = JSON.parse(JSON.stringify(seismicUnitCodec.encode(state))) as Record<string, JsonValue>;
@@ -181,16 +181,16 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
       daily: { ...state.daily, normal: { ...history, ...patch } } })) as JsonValue).kind;
     const withRow = (patch: Record<string, unknown>) => edited({ recent: [{ ...row(8), ...patch }] });
     expect([withRow({ overseas: undefined }), withRow({ overseas: "true" }), withRow({ overseas: null })]).toEqual(["invalid", "invalid", "invalid"]);
-    expect([edited({ counted: [["20261127000000", -2]] }), edited({ counted: [["20261127000000", 10]] }), edited({ counted: [["20261127000000", 0.5]] })]).toEqual(["invalid", "invalid", "invalid"]);
-    expect([edited({ count: 1 }), edited({ count: 2 })]).toEqual(["invalid", "restored"]);
-    expect(seismicUnitCodec.decode({ ...payload, schemaVersion: "p3-seismic-unit-v10" } as JsonValue).kind).toBe("invalid");
+    expect([edited({ counted: [["20261127000000", -2, 0]] }), edited({ counted: [["20261127000000", 10, 0]] }), edited({ counted: [["20261127000000", 0.5, 0]] })]).toEqual(["invalid", "invalid", "invalid"]);
+    expect([edited({ counted: [["20261127000000", -1]] }), edited({ counted: [["20261127000000", -1, 0]] })]).toEqual(["invalid", "restored"]); // v11 の組の形は断る
+    expect(seismicUnitCodec.decode({ ...payload, schemaVersion: "p3-seismic-unit-v11" } as JsonValue).kind).toBe("invalid");
   });
 
   // 契約境界 P4-UQR2-AC02 (3)・D-PAIR: 組の段階を −1 から上げた直後の state と、それを保存・復元した state とで、容量の境界の両側の採否が同じ。
   // 内部の byte の和が 1 byte ずれると、実の世代がちょうど器の上限のときの採否が復元した state と食い違う。
   it("P4-UQR2-T02 contractBoundary / AC02 (3): the counted byte sum after a stage raise matches the restored state at the capacity edge", () => {
     const limit = seismicUnitCodec.maxEnvelopeBytes!;
-    const generation = (state: SeismicUnitState) => serializedEnvelope({ schemaVersion: "p3-seismic-unit-v11", unit: "U-Q", generation: 0, capturedAt: 0,
+    const generation = (state: SeismicUnitState) => serializedEnvelope({ schemaVersion: "p3-seismic-unit-v12", unit: "U-Q", generation: 0, capturedAt: 0,
       payload: seismicUnitCodec.encode(state) as JsonValue, sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES
       + UNREADABLE_CARDS_MAX_BYTES + state.intents.filter((item) => item.disposition === "pending").reduce((sum, item) => sum + deliveryGrowth(item), 0)
       + state.earthquakes.filter((item) => item.expiryPending !== true && item.contributions.some((entry) => entry.effective === "active")).length * PENDING_MARK_BYTES;

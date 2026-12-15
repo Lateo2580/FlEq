@@ -61,7 +61,7 @@ import { tsunamiUnit } from "../units/tsunami/tsunami-unit";
 import { weatherCurrentUnit } from "../units/weather-current/weather-current-unit";
 import { weatherTimeseriesUnit } from "../units/weather-timeseries/weather-timeseries-unit";
 import { dateValue, projectSnapshot } from "../view-projector/view-projector";
-import { placeUnits } from "./owner-runtime";
+import { WIRE_INDEX_PAGE, placeUnits, wireChanged, wirePage } from "./owner-runtime";
 import { completeDiagnostic } from "./runtime-diagnostic";
 import {
   applyDeltas, confirmOutput, initialConfirmation, isEmptyOutput, lostConfirmation, observeStage, requestShutdown,
@@ -1844,7 +1844,7 @@ class RuntimeCompositionRoot {
     const place = executionPlaces["unit" in input.detail ? input.detail.unit : "U-F"]; if (this.current == null || this.state.shutdown.stage !== "running" || this.monitors[place].stopped) return refuse("unavailable");
     if (input.streamId !== this.streamId) return refuse("versionChanged");
     if (this.detailAccepted >= DETAIL_LIMIT) return refuse("busy");
-    this.detailAccepted += 1;
+    this.detailAccepted += 1; const detail = input.detail; if ("unit" in detail && detail.part === "rows") { const quake = this.wireProjection?.earthquake, rows = quake?.rows, revision = quake?.revision ?? null, paged = rows == null || revision !== detail.revision ? null : wirePage(detail.page, WIRE_INDEX_PAGE, rows, (pageCount) => ({ kind: "ok", part: "rows", revision, page: detail.page, pageCount })); let released = false; return { response: Promise.resolve<DetailResponse>(rows == null || revision == null ? { kind: "error", reason: "unavailable", revision: null } : revision !== detail.revision ? wireChanged(revision) : paged == null ? { kind: "error", reason: "invalidRequest", revision: null } : { kind: "ok", part: "rows", revision, page: detail.page, ...paged }), done: () => { if (!released) { released = true; this.detailAccepted -= 1; } } }; } // P4-UQR3-AC05 (3)・Q-UQR3-ROWS-SITE: rows は受付の数えに入れた後、owner へ送らず wire の投影から待たずに答える（枠は応答の完了か切断で 1 回だけ戻る）
     let resolve: (response: DetailResponse) => void = () => {};
     const response = new Promise<DetailResponse>((settle) => { resolve = settle; });
     // 期限は受付時の絶対時刻（注入時計の monotonic）で持つ。タイマーの実行順に頼らず、送出と返信の採用で時刻を照合する。

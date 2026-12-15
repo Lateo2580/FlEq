@@ -43,7 +43,7 @@ describe("P3-SEISMIC-EXPIRY-VIEW-001 the display expiry of U-Q", () => {
     expect(view.semanticRevision.includes(EVENT)).toBe(false);
     expect([state.earthquakes, state.longPeriods]).toEqual([seed.earthquakes.map((item) => ({ ...item, expiryPending: true })),
       seed.longPeriods.map((item) => ({ ...item, expiryPending: true }))]);
-    expect([state.daily === seed.daily, view.daily.normal.recent.length, view.daily.normal.count]).toEqual([true, 1, 1]);
+    expect([state.daily === seed.daily, view.daily.normal.recent.length, view.daily.normal.counted.length]).toEqual([true, 1, 1]);
     expect([state.intents === seed.intents, step.intents, step.outcomes, step.displayChanges.map((item) => item.after)]).toEqual([true, [], [], [null, null]]);
     expect([state.contentRevision, step.nextDeadline, state.persistence.currentGeneration]).toEqual([seed.contentRevision + 1, waiting.nextDeadline, seed.persistence.currentGeneration + 1]);
     expect(deadline(state, FAR + 1, "unverified").state).toBe(state);
@@ -104,7 +104,7 @@ describe("P3-SEISMIC-EXPIRY-VIEW-001 the display expiry of U-Q", () => {
       step.state.earthquakes[0].retainUntil, step.state.earthquakes[0].expiryPending];
     expect(outcomeOf(pendingOrder)).toEqual([["cancel", "cancel"], "cancelled", R + 30 * HOUR, undefined]);
     expect(outcomeOf(memoryOrder)).toEqual(outcomeOf(pendingOrder));
-    expect([toSeismicView(pendingOrder.state).earthquakes[0].cancelledSummary?.hypocenterName != null, pendingOrder.state.daily.normal.count]).toEqual([true, 0]);
+    expect([toSeismicView(pendingOrder.state).earthquakes[0].cancelledSummary?.hypocenterName != null, pendingOrder.state.daily.normal.counted.length]).toEqual([true, 0]);
     // heard でない報の取消は鳴らない。記憶の期限より後の取消も heard なら鳴る。
     expect(take(marked, sameTime(), wall, "unverified").intents).toEqual([]);
     expect(take(heard(marked), sameTime(), R + 31 * HOUR, "unverified").intents.map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);

@@ -74,14 +74,14 @@ type UnitInput = Extract<RuntimeUnitInputs[RuntimeUnitId], { kind: "receive" | "
 const encoder = new TextEncoder();
 const cleanPersistence: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0,
   savedCapturedAt: null, savedAckAt: null, dirtySince: null };
-const noHistory = { dayKey: null, count: 0, maxInt: null, counted: [], recent: [] } as const;
+const noHistory = { maxInt: null, counted: [], recent: [] } as const; // P4-UQR3-D-COUNT-CAP: dayKey・count は外した
 const initialUnits: RuntimeUnitStates = {
   "U-E": { schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [], unreadableNotices: [], persistence: cleanPersistence },
   "U-W": { schemaVersion: "p2-weather-current-unit-v8", contentRevision: 0, national: {}, partials: [], histories: [], ownership: {}, notices: [],
     tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [], persistence: cleanPersistence },
   "U-F": { schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [], gates: [], intents: [], persistence: cleanPersistence },
   "U-T": { schemaVersion: "p3-tsunami-unit-v9", contentRevision: 0, forecasts: [], observations: [], intents: [], failureMarks: [], unreadableNotices: [], persistence: cleanPersistence },
-  "U-Q": { schemaVersion: "p3-seismic-unit-v11", contentRevision: 0, earthquakes: [], longPeriods: [],
+  "U-Q": { schemaVersion: "p3-seismic-unit-v12", contentRevision: 0, earthquakes: [], longPeriods: [],
     daily: { normal: noHistory, training: noHistory, test: noHistory }, intents: [], failureMarks: [], persistence: cleanPersistence },
   "U-N": { schemaVersion: "p3-nankai-unit-v8", contentRevision: 0, currents: [], information: [], intents: [], persistence: cleanPersistence },
   "U-V": { schemaVersion: "p3-volcano-unit-v8", contentRevision: 0, alerts: [], eruptions: [], ashfalls: [], shortfalls: [],
@@ -771,7 +771,7 @@ function cardAreas(areas: CardAreas): Readonly<{ areas: CardAreas; dropped: bool
 
 export {
   adoptRecoveryOwner, capturedOwner, checkpointResultOwner, deadlineOwner, detailOwner, finalizeOwner, initialUnits, intentUpdateOwner, noteRemovals, ownerViews, recoveryResult, removalKey, sameBase,
-  placeUnits, receiveOwner, refreshedViews, reportDateTime, restoreOwner, shutdownInputOwner, validateSemanticEnvelope,
+  placeUnits, receiveOwner, refreshedViews, reportDateTime, restoreOwner, shutdownInputOwner, validateSemanticEnvelope, WIRE_INDEX_PAGE, wireChanged, wirePage, // 後の 3 つ: P4-UQR3-AC05 (3)・Q-UQR3-ROWS-SITE（composition-root が part: "rows" を同じ形のページで答える）
 };
 export type { CandidateRemoval, OwnerState, OwnerStep, ParserCompletion };
 
@@ -1018,7 +1018,7 @@ function wireDetail(state: OwnerState, request: WireDetailRequest): WireDetailRe
     if (String(card.receivedAt) !== request.revision) return wireChanged(String(card.receivedAt));
     return { kind: "ok", part: "raw", id: request.id, revision: request.revision, raw: card.raw, rawCut: card.rawCut, rawDropped: card.rawDropped === true };
   }
-  if (request.part === "item" || request.part === "unreadable") return vocabDetail(state, request); if (request.part === "losses") return lossDetail(state, request); // P4-RL-AC08 (7)
+  if (request.part === "item" || request.part === "unreadable") return vocabDetail(state, request); if (request.part === "losses") return lossDetail(state, request); if (request.part === "rows") return wireInvalid; // P4-RL-AC08 (7)。rows は composition-root が wire の投影から答え、owner には届かない（Q-UQR3-ROWS-SITE）
   if (request.part === "index") {
     if (request.unit !== "U-T" && request.unit !== "U-Q") return vocabIndex(state, { ...request, unit: request.unit });
     const index = wireIndex(state, request.unit);

@@ -33,7 +33,7 @@ import type { RawPlan } from "../unreadable";
 
 // P3-UNIT-Q-001（C7、I-U-Q）: U-Q の意味・当日履歴・通知・容量・codec・射影。
 
-const SCHEMA = "p3-seismic-unit-v11" as const;
+const SCHEMA = "p3-seismic-unit-v12" as const;
 const OPERATIONS = ["normal", "training", "test"] as const;
 // P3-C7-CAPACITY=A・P3-C7-RES-01・RET-01〜05。
 const EVENT_LIMIT = 1024, LONG_PERIOD_LIMIT = 256;
@@ -51,12 +51,12 @@ const HOLD_GROWTH = EVENT_LIMIT * EARTHQUAKE_FAMILIES.length * (sizeOf(`,"unconf
 // 強震保持の event にも残る）。外した終端 intent の予算 131,072（P3-NL-AC05 (2)）は器から引く。
 const MARK_BYTES = noticeMarkBytes("notice"), CONTRIBUTION_MARKS = EVENT_LIMIT * EARTHQUAKE_FAMILIES.length * MARK_BYTES;
 const NOTICE_GROWTH = CONTRIBUTION_MARKS + LONG_PERIOD_LIMIT * MARK_BYTES;
-const RECENT_LIMIT = 9, COUNTED_LIMIT = 2048;
+const RECENT_LIMIT: Readonly<Record<Operation, number>> = { normal: 256, training: 9, test: 9 }, COUNTED_LIMIT = 2048; // P4-UQR3-D-LIMIT=A（訓練・試験は 9 のまま、DS-QROW-52）
 // P3-QC-AC05 (2)(3)・Q-QC-BYTES (3): 退去できない記録に本契約が足す欄の最悪の分。取り消した地震の一覧の印（震源名 64 文字・発生時刻 40 文字を
 // 1 文字 3 byte）、当日の数えた組の段階（`["id",9]` は `"id"` より 4 byte 多い）、記憶にも残る守りの欄（from は有限な数の JSON の最長 25 文字）。
 const SUMMARY_BYTES = sizeOf(`,"cancelledSummary":${JSON.stringify({ hypocenterName: "あ".repeat(64), originTimeRaw: "あ".repeat(40) })}`);
-const GUARD_BYTES = sizeOf(`,"guard":${JSON.stringify({ from: -0.0000012345678901234567, on: 3 })}`); // P4-DW-AC16 (3)・P4-UQR-AC04 (2): 当日の行（区分ごとに 9 行）の全欄の上限いっぱいを、復元の境界と同じ字の長さの単位で 1 字 6 byte（escape の最悪）に数え、283_209 の中にある P3-C7 の当日の行（5 行×3 区分、1 行 1,206 byte）を引く
-const RECENT_GROWTH = OPERATIONS.length * RECENT_LIMIT * (sizeOf(JSON.stringify({ depth: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, magnitudeDescription: "\u0001".repeat(32), tsunamiComment: "\u0001".repeat(128), strongest: Array.from({ length: 8 }, () => "99999999"), omittedStrongest: Number.MAX_SAFE_INTEGER, tsunamiCodes: Array.from({ length: 4 }, () => "9999"), omittedTsunamiCodes: Number.MAX_SAFE_INTEGER, overseas: false })) - 1 + sizeOf(JSON.stringify({ eventId: "E".repeat(40), originTimeRaw: "\u0001".repeat(40), reportDateTimeRaw: "\u0001".repeat(40), hypocenterName: "\u0001".repeat(64), magnitude: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, maxInt: { kind: "fromTo", from: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, to: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) } }, cancelled: false })) + 1) - OPERATIONS.length * 5 * 1_206; const MEMORY_GROWTH = EVENT_LIMIT * SUMMARY_BYTES + OPERATIONS.length * COUNTED_LIMIT * (sizeOf('["",-1]') - sizeOf('""'))
+const GUARD_BYTES = sizeOf(`,"guard":${JSON.stringify({ from: -0.0000012345678901234567, on: 3 })}`); // P4-DW-AC16 (3)・P4-UQR-AC04 (2): 24 時間の行（P4-UQR3-RES-01: 通常 256・訓練と試験 9 行）の全欄の上限いっぱいを、復元の境界と同じ字の長さの単位で 1 字 6 byte（escape の最悪）に数え、283_209 の中にある P3-C7 の当日の行（5 行×3 区分、1 行 1,206 byte）を引く
+const RECENT_GROWTH = OPERATIONS.reduce((sum, operation) => sum + RECENT_LIMIT[operation], 0) * (sizeOf(JSON.stringify({ depth: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, magnitudeDescription: "\u0001".repeat(32), tsunamiComment: "\u0001".repeat(128), strongest: Array.from({ length: 8 }, () => "99999999"), omittedStrongest: Number.MAX_SAFE_INTEGER, tsunamiCodes: Array.from({ length: 4 }, () => "9999"), omittedTsunamiCodes: Number.MAX_SAFE_INTEGER, overseas: false })) - 1 + sizeOf(JSON.stringify({ eventId: "E".repeat(40), originTimeRaw: "\u0001".repeat(40), reportDateTimeRaw: "\u0001".repeat(40), hypocenterName: "\u0001".repeat(64), magnitude: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, maxInt: { kind: "fromTo", from: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) }, to: { kind: "text", value: "\u0001".repeat(32), raw: "\u0001".repeat(32) } }, cancelled: false })) + 1) - OPERATIONS.length * 5 * 1_206; const MEMORY_GROWTH = EVENT_LIMIT * SUMMARY_BYTES + OPERATIONS.length * COUNTED_LIMIT * (sizeOf('["",-1,-9007199254740991]') - sizeOf('""')) /* P4-UQR3-D-PAIR-TIME: 組の時刻は負も通すので符号を含む最長 */
   + (EVENT_LIMIT + LONG_PERIOD_LIMIT) * GUARD_BYTES + RECENT_GROWTH;
 // 4 MiB に、同時最大状態の Control/DateTime と印の分（121,513）と強震保持の増え分を足す。Q-QC-DECIDED (1): 退去できない記録の増えと同じ分だけ広げる。
 // P3-UM-RES-09: 読めない所の印（寄与 1024×4 と長周期 256 の全部）・原文の予算・カードの分も足す。P3-SEV-RES-01: 全部の記録に付く保留の印の分も足す。
@@ -189,16 +189,16 @@ const eventDeadline = (value: EarthquakeEvent) => Math.min(value.retainUntil, va
 // P3-EF-AC11 (2): 根拠で当てない種類を比べないよう、表示の期限と保留の記録の最小を別の cache で持つ（minOf は配列だけが鍵）。
 const displayMin = cachedMin<Shown>((item) => onScreen(item) ? item.retainUntil : Infinity);
 const pendingMin = cachedMin<Shown>((item) => item.expiryPending === true ? 0 : Infinity);
-// JST の暦日。dayKey の次の JST 0 時で当日履歴を空へ戻す（P3-C7-SEM-04）。
+// P4-UQR3-D-WINDOW・AC03: 行の期限は鍵の時刻、組の期限は組の時刻の＋24 時間で、区分の次の期限はその最小（0 時は期限にならない。最小は配列ごとに覚える、deadlineAt は毎 step 走る）。期限の入力は期限の来た行と組だけを外し（上限のある一括の O(n)）、外した組の段階が最大以上のときだけ残りの組から最大震度を数え直す（I4）。
 const JST_MS = 32_400_000;
-function dayKeyOf(ms: number): string {
-  return new Date(ms + JST_MS).toISOString().slice(0, 10);
-}
-function nextMidnight(dayKey: string): number {
-  return Date.parse(`${dayKey}T00:00:00Z`) - JST_MS + DAY_MS;
+const historyDeadline = (history: SeismicDailyHistory): number => Math.min(minOf(history.recent, rowMs), minOf(history.counted, (pair) => pair[2])) + DAY_MS;
+function expireHistory(history: SeismicDailyHistory, now: number): SeismicDailyHistory {
+  const recent = history.recent.filter((row) => rowMs(row) + DAY_MS > now), counted = history.counted.filter((pair) => pair[2] + DAY_MS > now), top = history.maxInt == null ? null : knownStage(history.maxInt);
+  const rest = top != null && history.counted.some((pair) => pair[2] + DAY_MS <= now && pair[1] >= top) ? counted.reduce((max, [, stage]) => Math.max(max, stage), -1) : null;
+  return { maxInt: rest == null ? history.maxInt : rest < 0 ? null : stageText(rest), counted: counted.length === history.counted.length ? history.counted : counted, recent: recent.length === history.recent.length ? history.recent : recent };
 }
 function dailyDeadline(daily: Daily): number {
-  return Math.min(...OPERATIONS.map((operation) => { const key = daily[operation].dayKey; return key == null ? Infinity : nextMidnight(key); }));
+  return Math.min(...OPERATIONS.map((operation) => historyDeadline(daily[operation])));
 }
 function deadlineAt(state: SeismicUnitState): number {
   return Math.min(minOf(state.earthquakes, eventDeadline), minOf(state.longPeriods, (item) => item.retainUntil),
@@ -397,7 +397,7 @@ function foldLongPeriod(value: LongPeriodSubject): LongPeriodSubject | null {
 
 // ---- 当日履歴（P3-C7-DAILY=A・P3-C7-DAILY-BASIS=B） ----
 
-const EMPTY_HISTORY: SeismicDailyHistory = { dayKey: null, count: 0, maxInt: null, counted: [], recent: [] };
+const EMPTY_HISTORY: SeismicDailyHistory = { maxInt: null, counted: [], recent: [] };
 const EMPTY_GENERATION = generationBytes([], [], { normal: EMPTY_HISTORY, training: EMPTY_HISTORY, test: EMPTY_HISTORY }, [], []);
 // 切り詰めでサロゲートの対を割らない（割ると JSON で \uXXXX の 6 byte になり、予約の式の 1 文字 3 byte を超える）。
 const cut = (value: string, limit: number) => {
@@ -413,7 +413,7 @@ function boundValue(value: MaterialValue): MaterialValue {
 function boundIntensity(value: SeismicIntensityValue): SeismicIntensityValue {
   return value.kind === "fromTo" ? { kind: "fromTo", from: boundValue(value.from), to: boundValue(value.to) } : boundValue(value);
 }
-const boundTime = (value: string | null) => value == null || value.length > 40 ? null : value; const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/; const byRecent = (a: SeismicRecentQuake, b: SeismicRecentQuake): number => { const [x, y] = [a, b].map((row) => ((text) => ((at) => Number.isFinite(at) ? at : -Infinity)(text != null && ISO_TIME.test(text) ? Date.parse(text) : Number.NaN))(row.originTimeRaw ?? row.reportDateTimeRaw)); return x > y ? -1 : x < y ? 1 : a.eventId > b.eventId ? -1 : a.eventId < b.eventId ? 1 : 0; }; // P4-UQR-D-KEY・D-TIE=A: 当日の行の並び。鍵は行の発生時刻（無ければ報の時刻）の降順で読めなければ最も古い、同じ鍵は EventID の字（UTF-16）の降順。時差を明示した ISO の形で、Date.parse が有限の値を返す字だけを読む（時差の無い字は process のタイムゾーンで読まれ、復元の並びの確かめが機械で変わる）。引き算にしない（読めない鍵どうしが NaN になる）
+const boundTime = (value: string | null) => value == null || value.length > 40 ? null : value; const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/; const rowMs = (row: SeismicRecentQuake): number => ((text) => ((at) => Number.isFinite(at) ? at : -Infinity)(text != null && ISO_TIME.test(text) ? Date.parse(text) : Number.NaN))(row.originTimeRaw ?? row.reportDateTimeRaw); const byRecent = (a: SeismicRecentQuake, b: SeismicRecentQuake): number => { const [x, y] = [rowMs(a), rowMs(b)]; return x > y ? -1 : x < y ? 1 : a.eventId > b.eventId ? -1 : a.eventId < b.eventId ? 1 : 0; }; // P4-UQR-D-KEY・D-TIE=A: 行の並び（rowMs は行の鍵で、行の期限と復元の確かめも読む）。鍵は行の発生時刻（無ければ報の時刻）の降順で読めなければ最も古い、同じ鍵は EventID の字（UTF-16）の降順。時差を明示した ISO の形で、Date.parse が有限の値を返す字だけを読む（時差の無い字は process のタイムゾーンで読まれ、復元の並びの確かめが機械で変わる）。引き算にしない（読めない鍵どうしが NaN になる）
 // counted（最大 2048 組）は配列に結び付けた索引で引く（受信ごとに配列を走査しない、I-U-Q.computation）。
 const countedCache = new WeakMap<Counted, ReadonlyMap<string, number>>();
 function countedIndex(values: Counted): ReadonlyMap<string, number> {
@@ -429,14 +429,14 @@ function withPairs(next: Counted, previous: Counted, added: Counted[number] | nu
 }
 const stageText = (stage: number): MaterialValue => ({ kind: "text", value: STAGE_LABEL[stage], raw: STAGE_LABEL[stage] });
 
-// P3-EF-AC04: 確かめていない時計（verified でない）の受信では日の切替えで履歴を空にしない（切替えは verified の期限で当てる）。
+// P4-UQR3-AC01〜AC03: 受信では行も組も外さない（外すのは確かめた時計の期限の入力だけ、expireHistory）。verified は読まない（日の切替えが無くなった）。
 function nextHistory(history: SeismicDailyHistory, candidate: EarthquakeCandidate, before: EarthquakeEvent | null, after: EarthquakeEvent,
   now: number, verified: boolean): SeismicDailyHistory {
-  const today = dayKeyOf(now);
-  const base = history.dayKey === today || !verified && history.dayKey != null ? history : { ...EMPTY_HISTORY, dayKey: today };
+  const report = reportMs(candidate.source); // 窓の判定 J24 の上の端（I9: 行は記録より長く残らない）
+  const base = history;
   let next = base;
-  // P3-QC-AC07 (2)(3): 寄与が全部取消になった採用で、その日に数えた地震なら件数を 1 引き、最大震度を数え直す。2048 組を越えて数えた日は
-  // 最大震度を下げない（越えた分の段階を持たない）。数え直しは外した段階がその日の最大と同じときだけ組を 1 回なめる（Q-QC-COST (4)）。
+  // P3-QC-AC07 (2)(3): 寄与が全部取消になった採用で、数えた地震なら組を外し（件数は組の数、P4-UQR3-D-COUNT-CAP）、最大震度を数え直す。
+  // 数え直しは外した段階が最大以上のときだけ組を 1 回なめる（Q-QC-COST (4)）。
   // 容量で退去された記録（before が null）の取消も、counted に残る地震なら引く（記録の無い取消に一覧の印は付けない、settled）。
   const at = (before == null || !allCancelled(before)) && allCancelled(after) ? countedIndex(base.counted).get(candidate.eventId) : undefined;
   if (at != null) {
@@ -444,31 +444,31 @@ function nextHistory(history: SeismicDailyHistory, candidate: EarthquakeCandidat
     const pairs = withPairs(base.counted.filter((_, index) => index !== at), base.counted, null, pair);
     const top = base.maxInt == null ? null : knownStage(base.maxInt);
     let maxInt = base.maxInt;
-    if (base.count <= base.counted.length && top != null && pair[1] >= top) {
+    if (top != null && pair[1] >= top) {
       const rest = pairs.reduce((max, [, stage]) => Math.max(max, stage), -1);
       maxInt = rest < 0 ? null : stageText(rest);
     }
-    next = { ...base, count: base.count - 1, maxInt, counted: pairs };
+    next = { ...base, maxInt, counted: pairs };
   }
-  // D-COUNT-GATE・D-DAY・D-MOVED=C: 採用の後の event が visible で、件数の日の判定（live は行と同じ式、recovery は発生時刻だけで ReportDateTime へ代えない、D-DAY-READ=B）を通るか EventID が counted にあるときだけ、数える・段階を上げる。
-  // 段階は 32 字で切った後の値から読み（D-BOUNDED-STAGE）、組の段階・候補・facts の最大を 1 本の規則 S にする（AC09 の I3・I4）。
-  const view = factsOf(after), readDay = (text: string) => text.length > 40 || !ISO_TIME.test(text) ? Number.NaN : Date.parse(text), isToday = (at: number) => Number.isFinite(at) && dayKeyOf(at) === today;
-  const origin = readDay(view.originTimeRaw ?? candidate.source.reportDateTimeRaw); // P4-UQR-D-KEY=A: 40 字を超える・時差の無い時刻は行の鍵と食い違うので、今日の判定を通さない
+  // D-COUNT-GATE・P4-UQR3-D-MOVED-24: 採用の後の event が visible で、窓の判定 J24（live は行と同じ鍵、recovery は発生時刻だけで ReportDateTime へ代えない、D-DAY-READ=B・P4-UQR3-D-RECOVERY-24=A）を通り組が 2,048 未満か、EventID が counted にあるときだけ、数える・段階を上げる（D-COUNT-CAP: 埋まった後の地震は数えない）。
+  // 段階は 32 字で切った後の値から読み（D-BOUNDED-STAGE）、組の段階・候補・facts の最大を 1 本の規則 S にする（AC09 の I3・I4）。組の時刻は J24 を通った受信で鍵の時刻に揃え、通らない受信では変えない（D-PAIR-TIME、表 §2.5）。
+  const view = factsOf(after), readDay = (text: string) => text.length > 40 || !ISO_TIME.test(text) ? Number.NaN : Date.parse(text), inWindow = (at: number) => Number.isFinite(at) && now - DAY_MS < at && at <= report && at <= now + DAY_MS;
+  const origin = readDay(view.originTimeRaw ?? candidate.source.reportDateTimeRaw); // P4-UQR-D-KEY=A: 40 字を超える・時差の無い時刻は行の鍵と食い違うので、窓の判定を通さない
   const read = (value: SeismicIntensityValue | undefined): readonly [number, MaterialValue | null] => {
     const bound = value == null ? null : boundIntensity(value), known = bound == null ? null : knownStage(bound);
     return bound == null || bound.kind === "fromTo" || known == null ? [-1, null] : [known, bound]; };
   const [candidateStage, candidateValue] = read(candidate.contribution.intensity?.maxInt), [factsStage, factsValue] = read(view.intensity?.maxInt), slot = countedIndex(base.counted).get(candidate.eventId);
-  if (visible(after) && (slot != null || isToday(candidate.source.origin === "recovery" ? readDay(view.originTimeRaw ?? "") : origin))) {
-    const known = slot == null ? -1 : base.counted[slot][1], top = Math.max(candidateStage, factsStage), stage = Math.max(known, top), higher = top > (base.maxInt == null ? -1 : knownStage(base.maxInt) ?? -1);
-    if (slot == null || higher || stage > known) {
+  if (visible(after) && (slot != null || base.counted.length < COUNTED_LIMIT && inWindow(candidate.source.origin === "recovery" ? readDay(view.originTimeRaw ?? "") : origin))) {
+    const known = slot == null ? -1 : base.counted[slot][1], top = Math.max(candidateStage, factsStage), stage = Math.max(known, top), higher = top > (base.maxInt == null ? -1 : knownStage(base.maxInt) ?? -1), time = slot == null || inWindow(origin) ? origin : base.counted[slot][2];
+    if (slot == null || higher || stage > known || time !== base.counted[slot][2]) {
       let pairs = base.counted;
-      if (slot == null && pairs.length < COUNTED_LIMIT) pairs = withPairs([...pairs, [candidate.eventId, stage]], pairs, [candidate.eventId, stage], null);
-      else if (slot != null && stage > known) pairs = withPairs(pairs.map((pair, index) => index === slot ? [candidate.eventId, stage] as const : pair), pairs, [candidate.eventId, stage], pairs[slot]);
-      next = { ...base, count: slot == null ? base.count + 1 : base.count, maxInt: higher ? (candidateStage >= factsStage ? candidateValue : factsValue) : base.maxInt, counted: pairs };
+      if (slot == null) pairs = withPairs([...pairs, [candidate.eventId, stage, time]], pairs, [candidate.eventId, stage, time], null);
+      else if (stage > known || time !== pairs[slot][2]) pairs = withPairs(pairs.map((pair, index) => index === slot ? [candidate.eventId, stage, time] as const : pair), pairs, [candidate.eventId, stage, time], pairs[slot]);
+      next = { ...base, maxInt: higher ? (candidateStage >= factsStage ? candidateValue : factsValue) : base.maxInt, counted: pairs };
     }
   }
-  // recent は event の発生日（無ければ報の ReportDateTime）が今日のときだけ、発生の新しい順に 9 行（P4-UQR-AC01）。全取消の印だけは日の判定の外で付ける（AC03 (3)）。
-  if (isToday(origin) || (before == null || !allCancelled(before)) && allCancelled(after)) {
+  // recent は鍵（発生時刻、無ければ報の時刻）が窓の内（J24）のときだけ作る・作り直す（P4-UQR3-AC01）。全取消の印だけは窓の判定の外で付ける（AC03 (3)）。
+  if (inWindow(origin) || (before == null || !allCancelled(before)) && allCancelled(after)) {
     const found = next.recent.find((item) => item.eventId === candidate.eventId);
     const active = visible(after);
     if (active || found != null && !found.cancelled) { // B8: 取消済みの行は作り直さない（daily の参照を替えず、保存の世代を進めない）
@@ -478,10 +478,10 @@ function nextHistory(history: SeismicDailyHistory, candidate: EarthquakeCandidat
         magnitude: boundValue(view.hypocenter?.magnitude ?? { kind: "missing" }), depth: boundValue(view.hypocenter?.depthKm ?? { kind: "missing" }), magnitudeDescription: view.hypocenter?.magnitudeDescription == null ? null : cut(view.hypocenter.magnitudeDescription, 32),
         maxInt: boundIntensity(view.intensity?.maxInt ?? { kind: "missing" }), tsunamiComment: view.tsunamiCommentFamily == null || view.tsunamiCommentFamily === "VXSE51" || view.tsunamiComment?.text == null ? null : cut(view.tsunamiComment.text, 128), ...((codes: readonly string[]) => ({ strongest: codes.slice(0, 8), omittedStrongest: Math.max(0, codes.length - 8) }))(view.sources.length === 0 || view.sources.some((item) => item.family !== "VXSE51") || view.intensity == null || view.intensity.maxInt.kind === "fromTo" ? [] : view.intensity.items.flatMap((item) => item.level === "area" && item.code != null && /^\d{1,8}$/.test(item.code) && item.maxInt.kind !== "fromTo" && view.intensity != null && view.intensity.maxInt.kind !== "fromTo" && knownStage(item.maxInt) != null && knownStage(item.maxInt) === knownStage(view.intensity.maxInt) ? [item.code] : [])), ...((codes: readonly string[]) => ((kept: readonly string[]) => ({ tsunamiCodes: kept, omittedTsunamiCodes: codes.length - kept.length }))(codes.filter((code) => /^\d{4}$/.test(code)).slice(0, 4)))(view.tsunamiComment?.codes ?? []), overseas: newest(after, ["VXSE53"], () => true)?.title === "遠地地震に関する情報", cancelled: !active } // P4-UQR-AC02 (2): 公開事実の寄与の固定付加文のコード（4 桁の数字を 4 個まで、残りは件数）。P4-DW-AC09: 震度速報だけの行の最も強い地域のコード（8 個まで、残りは件数）
         : { ...found, cancelled: true };
-      const sorted = [row, ...next.recent.filter((item) => item.eventId !== candidate.eventId)].sort(byRecent).slice(0, RECENT_LIMIT); if (found != null || sorted.includes(row)) next = { ...next, recent: sorted }; // P4-UQR-AC01 (3): 9 行に入らなかった新しい地震では当日履歴を作り替えない
+      const rest = next.recent.filter((item) => item.eventId !== candidate.eventId), index = rest.findIndex((item) => byRecent(row, item) < 0), place = index < 0 ? rest.length : index; if (place < RECENT_LIMIT[candidate.operation]) next = { ...next, recent: [...rest.slice(0, place), row, ...rest.slice(place)].slice(0, RECENT_LIMIT[candidate.operation]) }; // P4-UQR3-AC01 (3)・D-EDGE-24: 並べ直さず挿す位置を 1 回探す（AC07 (1)）。上限の内に入らない新しい地震では履歴を作り替えない
     }
   }
-  // 何も記録しなかった報は当日履歴を変えない（日付の切り替えは期限の入力で行う）。
+  // 何も記録しなかった報は当日履歴を変えない（行と組を外すのは期限の入力）。
   return next === base ? history : next;
 }
 
@@ -1227,8 +1227,8 @@ function collect(state: SeismicUnitState, clock: ClockReading, basis: WallBasis)
     });
   let daily = state.daily;
   for (const operation of OPERATIONS) {
-    const key = daily[operation].dayKey;
-    if (key != null && nextMidnight(key) <= now) daily = { ...daily, [operation]: EMPTY_HISTORY };
+    const history = daily[operation];
+    if (historyDeadline(history) <= now) daily = { ...daily, [operation]: expireHistory(history, now) };
   }
   // P3-SRC-AC01: 記憶へ移した回だけ（予約が増えるのはここだけ）、越えたら同じ回で古い記憶から外す。
   const victims = new Set(expired.length === 0 ? [] : overReserve([...aged, ...kept], reservedBytes(aged, kept, daily), now, true));
@@ -1338,7 +1338,7 @@ function receive(state: SeismicUnitState, input: Extract<SeismicInput, { kind: "
   const { candidate } = parsed;
   // P3-REC-AC12（C16 発注 4a）・P3-C7-N2: origin=recovery は候補の作成のときだけ owner から届く。意味を当てて intent を作らず（P3-REC-D-UNIT-ENTRANCE=A、
   // U-Q は H27 でも鳴らさない＝P3-REC-D-N2-RAISE=A。live と同じに作った intent は admit・refuse が外し、live なら置き換える古い pending だけを外す）、版が決まらなければ印を置かずに noChange で返す（owner がその結果を held にする、P3-REC-AC05 の (a)）。
-  // 当日の件数（Q-REC-PRECHECK-6 の N1、作者の裁定 2026-10-29 朝「数えない」）: 取り直しの報は counted に無い地震を発生時刻が今日のときだけ数え、一度数えたものは引かない（nextHistory。live は P4-UQR2-D-DAY で発生日の判定に改めた）。
+  // 当日の件数（Q-REC-PRECHECK-6 の N1、作者の裁定 2026-10-29 朝「数えない」）: 取り直しの報も live と同じ 24 時間の窓で数え（発生時刻だけで判定、P4-UQR3-D-RECOVERY-24=A）、一度数えたものは引かない（nextHistory）。
   const basis = input.basis ?? "verified";
   const result = candidate.kind === "earthquake" ? receiveEarthquake(state, candidate, input.clock, basis) : receiveLongPeriod(state, candidate, input.clock, basis);
   // P3-QC-AC09: §13 の 4 か所の WARN を受けた報の結果に添える。
@@ -1387,7 +1387,7 @@ function toSeismicView(state: SeismicUnitState): SeismicUnitView {
   const subjects = [...shownEvents, ...longPeriods].flatMap(shownOutcomes);
   return { unit: "U-Q", semanticRevision: [...subjects.map((item) => `${item.subject}:${item.source?.reportDateTimeRaw}:`
     + `${item.source?.serialRaw}:${item.source?.infoTypeRaw}`), ...OPERATIONS.map((operation) => `${operation}:`
-    + `${state.daily[operation].dayKey ?? ""}:${state.daily[operation].count}`)].sort().join("|"),
+    + `${state.daily[operation].counted.length}`)].sort().join("|"),
   contentRevision: String(state.contentRevision), subjects, earthquakes: shownEvents.map(eventView), longPeriods: longPeriods.map((item) => shown(item)),
   daily: state.daily };
 }
@@ -1601,23 +1601,23 @@ function recent(value: unknown): SeismicRecentQuake | null {
   return { eventId: row.eventId, originTimeRaw: row.originTimeRaw, reportDateTimeRaw: row.reportDateTimeRaw,
     hypocenterName: row.hypocenterName, magnitude, depth, magnitudeDescription: row.magnitudeDescription, maxInt, tsunamiComment: row.tsunamiComment, strongest, omittedStrongest: row.omittedStrongest, tsunamiCodes, omittedTsunamiCodes: row.omittedTsunamiCodes, overseas: row.overseas, cancelled: row.cancelled };
 }
-// [EventID, 段階]。段階は I-U-Q.intensityScale の rank（0〜9 の整数、P3-QC-D-DAILY-MAX=A）。
+// [EventID, 段階, 組の時刻 ms]。段階は I-U-Q.intensityScale の rank（0〜9 の整数、P3-QC-D-DAILY-MAX=A）。時刻は安全な整数で負も通す（受信で通る鍵の時刻、P4-UQR3-AC04 (3)）。
 function pair(value: unknown): Counted[number] | null {
-  if (!Array.isArray(value) || value.length !== 2) return null;
-  const [eventId, stage]: readonly unknown[] = value;
-  return isText(eventId) && validEventId(eventId) && typeof stage === "number" && Number.isInteger(stage) && stage >= -1 && stage < STAGE_LABEL.length
-    ? [eventId, stage] : null;
+  if (!Array.isArray(value) || value.length !== 3) return null;
+  const [eventId, stage, keyMs]: readonly unknown[] = value;
+  return isText(eventId) && validEventId(eventId) && typeof stage === "number" && Number.isInteger(stage) && stage >= -1 && stage < STAGE_LABEL.length && typeof keyMs === "number" && Number.isSafeInteger(keyMs)
+    ? [eventId, stage, keyMs] : null;
 }
-function history(value: unknown): SeismicDailyHistory | null {
+function history(value: unknown, limit: number): SeismicDailyHistory | null {
   const row = record(value);
   const pairs = list(row?.counted, pair);
   const rows = list(row?.recent, recent);
   const maxInt = row?.maxInt === null ? null : materialValue(row?.maxInt);
   if (row == null || pairs == null || rows == null || (row.maxInt !== null && (maxInt == null || !boundedValue(maxInt)))
-    || !Number.isSafeInteger(row.count) || Number(row.count) < 0 || rows.length > RECENT_LIMIT || pairs.length > COUNTED_LIMIT
-    || Number(row.count) < pairs.length || !unique(pairs.map(([eventId]) => eventId)) || !unique(rows.map((item) => item.eventId)) || rows.some((item, at) => at > 0 && byRecent(rows[at - 1], item) >= 0) || !(row.dayKey === null || isText(row.dayKey) && /^\d{4}-\d{2}-\d{2}$/.test(row.dayKey)
-      && Number.isFinite(nextMidnight(row.dayKey)))) return null;
-  return { dayKey: row.dayKey, count: Number(row.count), maxInt, counted: pairs, recent: rows };
+    || rows.length > limit || pairs.length > COUNTED_LIMIT || rows.some((item) => !Number.isFinite(rowMs(item)))
+    || !unique(pairs.map(([eventId]) => eventId)) || !unique(rows.map((item) => item.eventId)) || rows.some((item, at) => at > 0 && byRecent(rows[at - 1], item) >= 0)) return null;
+  // P4-UQR3-AC04 (3)・表 §2.11: 行と組の期限が過ぎた保存は通す（次の確かめた時計の期限の入力で外す）。
+  return { maxInt, counted: pairs, recent: rows };
 }
 const LEVEL_SET: readonly Level[] = ["info", "normal", "warning", "critical", "cancel"];
 function intent(value: unknown): SeismicIntent | null {
@@ -1645,7 +1645,7 @@ function persisted(value: unknown): PersistedSeismicUnit | null {
   const row = record(value), days = record(row?.daily);
   if (row == null || days == null || row.schemaVersion !== SCHEMA) return null;
   const earthquakes = list(row.earthquakes, event), longPeriods = list(row.longPeriods, longPeriod), intents = list(row.intents, intent);
-  const normal = history(days.normal), training = history(days.training), test = history(days.test), failureMarks = readFailureMarks(row.failureMarks);
+  const normal = history(days.normal, RECENT_LIMIT.normal), training = history(days.training, RECENT_LIMIT.training), test = history(days.test, RECENT_LIMIT.test), failureMarks = readFailureMarks(row.failureMarks);
   if (earthquakes == null || longPeriods == null || intents == null || normal == null || training == null || test == null || failureMarks == null
     || earthquakes.length > EVENT_LIMIT || longPeriods.length > LONG_PERIOD_LIMIT
     || !unique(earthquakes.map((entry) => eventKey(entry.operation, entry.eventId))) || !unique(longPeriods.map((entry) => entry.subject))

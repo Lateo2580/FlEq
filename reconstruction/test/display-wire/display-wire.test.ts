@@ -69,8 +69,8 @@ describe("P4-DW-T01 contractBoundary: the protected three fit 262,144 bytes", ()
       hypo: cut(WIRE_LIMITS.hypocenter), mag: value(), depth: value(), depthBound: "upper", maxInt: null, cancelled: false, overseas: false, maxLg: null, tsunami: cut(WIRE_LIMITS.tsunamiEval),
       strongest: Array.from({ length: 8 }, () => "99999999"), omittedStrongest: MS, tsunamiCodes: Array.from({ length: 4 }, () => "9999"), omittedTsunamiCodes: MS, marks, unknownAreas: MS, ref: { id: x(64), rev: x(64) } };
     const longPeriod: LongPeriodWire = { eventId: x(WIRE_LIMITS.eventId), operation: "training", reportTime: x(WIRE_LIMITS.time), maxLg: null, marks, unknownAreas: MS, ref };
-    // 今日の地震は区分ごとに 9 行（U-Q の recent の上限、P4-UQR-D-ROWS=A）で 27 行。
-    const quake: EarthquakeWire = { rows: Array.from({ length: 27 }, () => quakeRow), daily: Array.from({ length: 3 }, () => ({ operation: "training" as const, count: MS, maxInt: null })),
+    // 地震 24時間の行は 3 区分を混ぜた表示の順の先頭 55 行（P4-UQR3-D-WIRE-ROWS=A）。heldRows・droppedOld も型の最大で数える。
+    const quake: EarthquakeWire = { rows: Array.from({ length: WIRE_COUNTS.quakeRows }, () => quakeRow), heldRows: MS, daily: Array.from({ length: 3 }, () => ({ operation: "training" as const, count: MS, maxInt: null, droppedOld: MS })),
       composites: [{ areas: paint("2230600", cities), unknownAreas: MS }], longPeriods: [longPeriod, longPeriod], omittedLongPeriods: MS,
       longPeriodComposites: [{ areas: paint("622", subareas), unknownAreas: MS }] };
     // 分野の包み（unit・contentRevision・items 3 つ）と読めない報のカード 8 枚も型の最大の形で組む。
@@ -497,13 +497,13 @@ describe("P4-DW-T12 contractBoundary: the U-Q save version", () => {
     expect(over((row) => ({ ...row, depth: { kind: "text", value: "a", raw: "a".repeat(33) } }))).toBe("invalid");
     expect(over((row) => ({ ...row, omittedStrongest: -1 }))).toBe("invalid");
     expect(roundTrip({ ...encoded, schemaVersion: "p3-seismic-unit-v8" }).kind).toBe("invalid");
-    // 増え分は 1 字 6 byte で数えた 8 欄の上限いっぱい（script の seismicRecent）と同じ。
+    // 増え分は 1 字 6 byte で数えた 8 欄の上限いっぱい（script の seismicRecent、行は区分の上限の和 274、P4-UQR3-D-LIMIT）と同じ。
     const row = state.daily.training.recent[0];
     const { depth, magnitudeDescription, tsunamiComment, strongest, omittedStrongest, tsunamiCodes, omittedTsunamiCodes, overseas, ...rest } = row;
     const added = Buffer.byteLength(JSON.stringify(row)) - Buffer.byteLength(JSON.stringify(rest));
     const script: unknown = JSON.parse(execFileSync(process.execPath, ["reconstruction/contracts/p4-display-wire-max.mjs"], { encoding: "utf8" }));
     const recent = typeof script === "object" && script != null && "seismicRecent" in script ? script.seismicRecent : null;
-    expect(recent).toEqual({ perRow: added, baseRow: 2_310, rows: 27, reservedRows: 15, reservedRow: 1_206, growth: 27 * (added + 2_310) - 15 * 1_206 });
+    expect(recent).toEqual({ perRow: added, baseRow: 2_310, rows: 274, reservedRows: 15, reservedRow: 1_206, growth: 274 * (added + 2_310) - 15 * 1_206 });
     expect(toSeismicView(state).daily.training.recent[0].strongest).toHaveLength(8);
   });
 });

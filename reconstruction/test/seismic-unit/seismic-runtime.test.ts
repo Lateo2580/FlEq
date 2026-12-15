@@ -111,7 +111,7 @@ describe("P3-SEISMIC-EXPIRY-VIEW-001 through the seismic owner", () => {
     await tick(second, at(25 * HOUR, 2_000));
     const held = second.unit("U-Q");
     const view = second.root.state.mirror["U-Q"].view;
-    expect([active(), held.earthquakes[0].expiryPending, view.unit === "U-Q" && view.daily.normal.count]).toEqual([0, true, 1]);
+    expect([active(), held.earthquakes[0].expiryPending, view.unit === "U-Q" && view.daily.normal.counted.length]).toEqual([0, true, 1]);
     await save(second);
     // 確かめた時計で復元: 記憶へ移り、見えないまま、新しい通知を作らない。
     basis.value = "verified";

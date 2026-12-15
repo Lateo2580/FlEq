@@ -448,7 +448,7 @@ function typhoonTally(value: RuntimeDisplaySubject | null): Tally | null {
   return tally;
 }
 
-// View bytes excluding subject elements: scalar fields, keys, brackets and element separators.
+type QuakeView = Extract<AnyView, { unit: "U-Q" }>; const quakeBytes = new WeakMap<object, number>(); function cachedBytes(value: object, size: () => number): number { let found = quakeBytes.get(value); if (found == null) { found = size(); quakeBytes.set(value, found); } return found; } const listBytes = <T extends object>(values: readonly T[], each: (value: T) => number): number => cachedBytes(values, () => 2 + Math.max(values.length - 1, 0) + values.reduce((sum, item) => sum + each(item), 0)); const dailyBytes = (daily: QuakeView["daily"]): number => cachedBytes(daily, () => utf8({ ...daily, normal: 0, training: 0, test: 0 }) - 3 + OPERATIONS.reduce((sum, operation) => sum + cachedBytes(daily[operation], () => utf8({ ...daily[operation], counted: 0, recent: 0 }) - 2 + listBytes(daily[operation].counted, (pair) => cachedBytes(pair, () => utf8(pair))) + listBytes(daily[operation].recent, (row) => cachedBytes(row, () => utf8(row)))), 0)); const legacyViews = new WeakMap<QuakeView, QuakeView>(); function legacyQuake(view: QuakeView): QuakeView { let found = legacyViews.get(view); if (found == null) { found = OPERATIONS.every((operation) => view.daily[operation].recent.length <= 9) ? view : { ...view, daily: { normal: { ...view.daily.normal, recent: view.daily.normal.recent.slice(0, 9) }, training: { ...view.daily.training, recent: view.daily.training.recent.slice(0, 9) }, test: { ...view.daily.test, recent: view.daily.test.recent.slice(0, 9) } } }; legacyViews.set(view, found); } return found; } // P4-UQR3-D-FIXED-BYTES=A: U-Q の daily（最大 274 行・6,144 組）は丸ごと直列化せず、行・組・配列ごとに覚えた byte の和で数える（直列化した値と同じ数。前の view の daily は前の回に数えた値を使う）。P4-UQR3-D-LEGACY=A: 旧の /events の U-Q の view は区分ごとに新しい 9 行に切る（今と同じ最大 27 行。同じ入力の view には同じ切った view を返し、:571 の早い戻りを保つ。組は切らない）。View bytes excluding subject elements: scalar fields, keys, brackets and element separators.
 function fixedBytes(view: AnyView): number {
   const commas = (length: number) => Math.max(length - 1, 0);
   if (view.unit === "U-E")
@@ -460,7 +460,7 @@ function fixedBytes(view: AnyView): number {
     return utf8({ ...view, subjects: [], forecasts: [], observations: [] }) + commas(view.subjects.length)
       + commas(view.forecasts.length) + commas(view.observations.length);
   if (view.unit === "U-Q")
-    return utf8({ ...view, subjects: [], earthquakes: [], longPeriods: [] }) + commas(view.subjects.length)
+    return utf8({ ...view, subjects: [], earthquakes: [], longPeriods: [], daily: 0 }) - 1 + dailyBytes(view.daily) + commas(view.subjects.length)
       + commas(view.earthquakes.length) + commas(view.longPeriods.length);
   if (view.unit === "U-N")
     return utf8({ ...view, subjects: [], currents: [], information: [] }) + commas(view.subjects.length)
@@ -796,7 +796,7 @@ function projectSnapshot(input: SnapshotProjectionInput, previous: SnapshotProje
     byUnit("U-F"), meta("U-F"), noEvents, gates, timeseriesTally);
   const tsunami = projectDomain("U-T", previous?.domains.tsunami ?? null, input.tsunami, byUnit("U-T"), meta("U-T"),
     noEvents, gates, tsunamiTally);
-  const earthquake = projectDomain("U-Q", previous?.domains.earthquake ?? null, input.earthquake, byUnit("U-Q"), meta("U-Q"),
+  const earthquake = projectDomain("U-Q", previous?.domains.earthquake ?? null, legacyQuake(input.earthquake), byUnit("U-Q"), meta("U-Q"),
     noEvents, gates, seismicTally);
   const nankai = projectDomain("U-N", previous?.domains.nankai ?? null, input.nankai, byUnit("U-N"), meta("U-N"),
     noEvents, gates, nankaiTally);
