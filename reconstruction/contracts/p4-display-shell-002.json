@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ef9839e20848ab92149a593c8c8b9db3bf131c8f",
-    "sha256": "9d853a0d091846e34e09ed1f681714e6260c43c630d06d8f876591a904647be4",
+    "sha256": "59fc8325f85cc59aefe3ff439594796c9d4793ff8aa344619c1f00b4fcfd4a17",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -291,7 +291,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-DS2-AC01",
-        "requirement": "守る条件（表 §0.1 の I1〜I7）: press・sync・ページの番号の変化・snapshot の変化のどの後も成り立つ。I1 raised に入るのは開いていない間に今の state の frame で押した暗い左の列のカードの id だけで、外れるのは下がった左の列の緊急地震速報のカードの押下と組の変わる sync だけ。I2 rightRaised が真になるのは開いていない間に今の state の frame で暗い右の列のカードを押したときだけで、偽になるのは下がった右の列の緊急地震速報のカードの押下・組の変わる sync・右の列のカードの有無が真から偽に変わる sync（NEW-RIGHT=C）だけ（D〜F の押下では戻さない、FALLEN-COLUMN=A。ページの番号の変化・組と右の列のカードの有無が同じ sync・開く・閉じるでは変わらない）。I3 rightRaised が真で緊急地震速報が 1 件以上なら今のページの右の列のカードは全部最上層で暗くなく、右の列の緊急地震速報のカード A〜C は全部下がる（FALL-ON-PAGE=B）。偽なら右の列のカードは 1 枚も上がらない。I4 左の列のカードが上がるのは id が raised にあり今のページにあり場所に面で重なるときだけ。I5 下がったカードは状態に持たず毎回導く（左の列の場所は重なる上がったカード、右の列の場所は右の列のカードが上がっていれば全部）。under は 1 つの列のカードの id だけ（A〜C は右の列の上がったカード全部）。I6 列のカードの位置は覆い E だけで決まり（ずれる ⇔ 元の矩形が覆い E と面で重なる）、上がっていない列のカードは暗い ⇔ ずれている、上がったカードは暗くなくずれている、下がった緊急地震速報のカードはずれない。I7 変えないときは同じ object を返し、sync は組か右の列のカードの有無か開いた状態が変わるときだけ新しい object を返す（EMPTY-SYNC=A）。press は frame.shell が今の state と同じ object のときだけ効く（→ P4-EEW-DISPLAY-002 で改める: I1 に続報で戻す〔AC07 (3)(6)〕と開くときの解除〔AC06 (1)、左の列だけ〕と sync の left に無い id を外すこと〔AC07 (8)、S4〕、I2 に続報で戻す〔AC07 (3)(6)〕、I5 に開いたカードによる下げ〔AC06 (2)〕、I6 に開いたカードに覆われて下がったカードの 96px のずらし〔AC06 (2)、D18A〕、I7 に報の区分の変わる sync〔AC07 (1)〕を足す）",
+        "requirement": "守る条件（表 §0.1 の I1〜I7）: press・sync・ページの番号の変化・snapshot の変化のどの後も成り立つ。I1 raised に入るのは開いていない間に今の state の frame で押した暗い左の列のカードの id だけで、外れるのは下がった左の列の緊急地震速報のカードの押下と組の変わる sync だけ。I2 rightRaised が真になるのは開いていない間に今の state の frame で暗い右の列のカードを押したときだけで、偽になるのは下がった右の列の緊急地震速報のカードの押下・組の変わる sync・右の列のカードの有無が真から偽に変わる sync（NEW-RIGHT=C）だけ（D〜F の押下では戻さない、FALLEN-COLUMN=A。ページの番号の変化・組と右の列のカードの有無が同じ sync・開く・閉じるでは変わらない）。I3 rightRaised が真で緊急地震速報が 1 件以上なら今のページの右の列のカードは全部最上層で暗くなく、右の列の緊急地震速報のカード A〜C は全部下がる（FALL-ON-PAGE=B）。偽なら右の列のカードは 1 枚も上がらない。I4 左の列のカードが上がるのは id が raised にあり今のページにあり場所に面で重なるときだけ。I5 下がったカードは状態に持たず毎回導く（左の列の場所は重なる上がったカード、右の列の場所は右の列のカードが上がっていれば全部）。under は 1 つの列のカードの id だけ（A〜C は右の列の上がったカード全部）。I6 列のカードの位置は覆い E だけで決まり（ずれる ⇔ 元の矩形が覆い E と面で重なる）、上がっていない列のカードは暗い ⇔ ずれている、上がったカードは暗くなくずれている、下がった緊急地震速報のカードはずれない。I7 変えないときは同じ object を返し、sync は組か右の列のカードの有無か開いた状態が変わるときだけ新しい object を返す（EMPTY-SYNC=A）。press は frame.shell が今の state と同じ object のときだけ効く（→ P4-EEW-DISPLAY-002 で改める: I1 に続報で戻す〔AC07 (3)(6)〕と開くときの解除〔AC06 (1)、左の列だけ〕と sync の left に無い id を外すこと〔AC07 (8)、S4〕、I2 に続報で戻す〔AC07 (3)(6)〕、I5 に開いたカードによる下げ〔AC06 (2)〕と下がったカードの基準を状態に持つこと〔AC07 (2)〕、I6 に開いたカードに覆われて下がったカードの 96px のずらし〔AC06 (2)、D18A〕、I7 に報の区分の変わる sync〔AC07 (1)〕を足す）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md",
           "reconstruction/contracts/p4-display-shell-002-tables.md"
