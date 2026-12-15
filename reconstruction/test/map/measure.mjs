@@ -62,7 +62,10 @@ async function measure(chrome, url, { shot, emulate = true }) {
   const version = await chrome.send("Browser.getVersion");
   const png = await chrome.send("Page.captureScreenshot", { format: "png" });
   writeFileSync(shot, Buffer.from(png.data, "base64"));
-  return { ...values, overview: timed("overview"), zoom: timed("zoom"), switchMs: traced.painted("m0-switch", "m0-switch-change"), dragIntervals, chromium: version.product, ...screen, screenshot: shot };
+  return { ...values, overview: timed("overview"), zoom: timed("zoom"), switchMs: traced.painted("m0-switch", "m0-switch-change"), dragIntervals, chromium: version.product, ...screen, screenshot: shot,
+    // 数え方の限界（合否は付けず、Pi の段 1 で値と一緒に写す）
+    limits: ["mark の後の最初の DrawFrame は、その frame が測る変更のほかの描画（同じページのほかの要素の変化など）のためのものでも数える",
+      "drag の間隔は m0-drag-start と m0-drag-end の間の DrawFrame どうしの差だけで、押した時刻から最初の DrawFrame まで・最後の DrawFrame から離した時刻までの端の時間は数えない"] };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
