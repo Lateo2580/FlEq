@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "75d595704eceb42c312e6ab5106bf447873e90b62a218733b682926e0dcd1fbd",
+    "sha256": "0517c76a08e7cf99dd89753fe5e3d106fad9f652b87688c1fe4aeee450b05fe0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -346,7 +346,7 @@
       "reconstruction/contracts/p4-shell-types.types.ts#ShellAreaLayer"
     ],
     "publicFunctions": [
-      "reconstruction/src/display/screen/map.ts の末尾の export { … } で出す（export function・export const にしない。P1-T04 が数える）: project(lon: number, lat: number): readonly [number, number]（mainProjection の viewBox の座標、AC02）、overviewView(scale: MapDisplayScale): MapView（AC02）、forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeLayer, anchors: AreaAnchorTable): MapForecastLayer（shape と anchors は forecastLocalE の overview と anchors、AC04〜AC06）、MAP_KINDS: readonly MapKindRow[]（表 §2、AC10）"
+      "reconstruction/src/display/screen/map.ts の末尾の export { … } で出す（export function・export const にしない。P1-T04 が数える）: project(lon: number, lat: number): readonly [number, number]（mainProjection の viewBox の座標、AC02）、overviewView(scale: MapDisplayScale): MapView（AC02）、forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeLayer, anchors: AreaAnchorTable, land: AreaShapeLayer): MapForecastLayer（shape と anchors は forecastLocalE の overview と anchors、land は pref の overview で名札が陸に掛かるかの判定に使う、AC04〜AC06）、MAP_KINDS: readonly MapKindRow[]（表 §2、AC10）"
     ],
     "allowedDependencies": [
       "既存の依存だけ（d3-geo などを足さない。投影の式は map.ts に書く。依存を足すのは S0 か G0 だけ、計画 §3.2）"
@@ -776,7 +776,7 @@
           "契約の仮の形（表 §3 の 6 の「下の上限は置かない」）は、spec の DS-OPEN-125 の向き（画面の中に収めることを先にする形）と食い違う。画面の見た目に効く分岐なので、作者が図で答えるまで仮の形を変えない",
           "§21 で足した字: 震央が近い地震が 3 件以上のとき、島の形を避ける動きと重なると 80% で 6 枚中 3 枚・100% で 2 枚が画面の下から出る（作業の記録の prep-1214/notes/p4-figures.md）",
           "利用者に出る差: 仮の形では、震央が陸の近くにある地震の名札が × 印から下へ離れ、震央が近い地震が 3 件以上あると名札が縦に並び、下の名札が画面の下端から出うる。× 印どうしの重なりは残る",
-          "M0 発注 1 の実装のレビュー（2026-12-15）で分かった仮の形の差: (1) 名札が陸に掛かるかは forecastLocalE の形で判定するので、北方領土（国後・択捉・色丹。pref の 01 にはある）を陸と見ない。表示スケール 70% 以下で、択捉島南東沖の名札が北方領土の陸に載る。forecastLayer の shape に pref を足すかは、この問いと一緒に決める (2) 名札の幅は 1 字 30px で数える（画面の書体の仮名は全角より狭く、実の箱は計算より狭い） (3) 名札は 1px ずつ下へ探すので、宗谷地方北部の名札は 100% で × 印から 454px、80% で 593px 離れる"
+          "M0 発注 1 の実装のレビュー（2026-12-15）で分かった仮の形の差: (1) 名札が陸に掛かるかを forecastLocalE の形だけで判定すると北方領土（国後・択捉・色丹。pref の 01 にはある）を陸と見ないので、forecastLayer の引数 land（pref の形）でも判定する（ヘルツの総合レビュー 1 巡目の P1、統合担当の決め） (2) 名札の幅は 1 字 30px で数える（画面の書体の仮名は全角より狭く、実の箱は計算より狭い） (3) 名札は 1px ずつ下へ探すので、宗谷地方北部の名札は 100% で × 印から 454px、80% で 593px 離れる"
         ]
       },
       {
