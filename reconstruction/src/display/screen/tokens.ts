@@ -27,22 +27,24 @@ const LAYOUT = {
   // 緊急地震速報のカード（P4-EEW2-AC08〜AC11、DS-CSS-03・04・08・09・11・27・28）。行の高さは字の大きさ×1.25 と札の高さで、行の間は行の高さに入れる。
   // 上下の内側は枠の 4px を足した値（枠は内側の outline で引くので行の高さの和がカードの高さ）。取消の小さい形は短い字の組で 259.5、長い組で 297（DS-EEWS-19）
   eewCard: {
-    line: 4, padX: 22,
-    // 大カード（DS-CSS-08、EewCard の preview）: 行の間 space-3、見出し 42px、第N報 34px（serial）、震源 36px、M と深さ 32px（sub）、場所 40px の行
-    big: { top: 22, bottom: 24, gap: 12, head: 52.5, serial: 42.5, max: 140, text: 37.5, place: 50, hypo: 45, sub: 40 },
-    // 小さいカード（DS-CSS-09）: 最大予測震度のみの報の場所の文は 34px の行（region、DS-EEWS-07）
-    small: { top: 16, bottom: 16, gap: 10, twoGap: 8, head: 48, max: 72, text: 37.5, region: 42.5 },
-    // 区域の行（DS-EEWS-10・DS-EEW-26）: 札 72×44 の行、字の 1 行、2 件のカードの行の間（大カードは big.gap）、到達予想時刻の列の幅
-    area: { row: 44, text: 37.5, gap: 8, time: 140 },
+    // row は行の中の間（DS-CSS-08、bundle.css:63 の .fx-eew-row）
+    line: 4, padX: 22, row: 10,
+    // 大カード（DS-CSS-08、EewCard の preview）: 行の間 space-3、見出し 42px、第N報 34px（serial）、震源 36px、M と深さ 32px（sub）、地域と場所 40px の行、札と地域の間 20px（preview:7）
+    big: { top: 22, bottom: 24, gap: 12, head: 52.5, serial: 42.5, text: 37.5, place: 50, hypo: 45, sub: 40, maxGap: 20 },
+    // 小さいカード（DS-CSS-09）: 地域と最大予測震度のみの報の場所の文は 34px の行（region、DS-EEWS-06・07）
+    small: { top: 16, bottom: 16, gap: 10, twoGap: 8, head: 48, text: 37.5, region: 42.5 },
+    // 区域の行（DS-EEWS-10・DS-EEW-26）: 字の 1 行、2 件のカードの行の間（大カードは big.gap）、到達予想時刻の列の幅
+    area: { text: 37.5, gap: 8, time: 140 },
     // 発表時刻（DS-CSS-09: 右 22px・下 10px に 24px）。大きい形の取消のカードの 2 つの時刻は大カードの字 30px の行（big。DS に見本が無く、図の高さ 310px と合う読み、DS-EEWS-23）
     at: { line: 30, bottom: 10, big: 37.5 },
     // 区切り線（bundle.css の .fx-rule）: 線と線の下の内側（大カード space-3、小さいカード space-2）。取消のカードの震源と元の報の時刻の間は .fx-quake-body の space-1
     rule: { line: 2, big: 12, small: 8 }, stack: 4,
     font: { head: 42, smallHead: 30, body: 30, region: 40, smallRegion: 34, hypo: 36, sub: 32, time: 24, train: 30 },
-    // 札（DS-CSS-03・04、DS-INT-09〜11）: 大きさ、字、「以上」の 2 段の字、震度 7 の縁。small の「以上」の札は 72×60（tall）で 30px・22px（DS-INT-10）
+    // 札（DS-CSS-03・04、DS-INT-09〜11）: 大きさ、字、「以上」の 2 段の字、震度 7 の縁。small の「以上」の札は 72×60（tall）で 30px・22px（DS-INT-10）。
+    // xs は 2 件のカードの一覧の札（bundle.css:20、字と縁は small と同じ）。gap は札と字の列の間（小さいカードの最大予測震度の行 16px〔EewCardSmall の preview:14〕、取消の行 space-4）
     chip: {
       large: { w: 220, h: 140, text: 100, top: 84, over: 40, edge: 10 }, mid: { w: 96, h: 72, text: 48, top: 40, over: 22, edge: 6 },
-      small: { w: 72, h: 44, tall: 60, text: 30, top: 30, over: 22, edge: 4 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
+      small: { w: 72, h: 44, tall: 60, text: 30, top: 30, over: 22, edge: 4 }, xs: { w: 64, h: 40 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
     },
     letter: { w: 60, h: 48, gap: 12 }, train: { pad: 12, radius: 6 },
   },
@@ -86,15 +88,15 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   // 緊急地震速報のカード（P4-EEW2-AC08）。カードの枠は大（fx-eew）・小（fx-eewc）と報の区分、行と字は eew-cards.ts の鍵
   ...Object.fromEntries((["big", "small"] as const).flatMap((size) => ([["", ""], ["-forecast", " is-forecast"], ["-train", " is-train"], ["-cancel", " is-cancel"]] as const)
     .map(([kind, modifier]) => [`eew-${size}${kind}`, `${size === "big" ? "fx-eew" : "fx-eewc"}${modifier}`]))),
-  "eew-pad": "fx-eew-pad", "eew-head": "fx-eew-head", "eew-maxrow": "fx-eew-maxrow", "eew-line": "fx-eew-line", "eew-listhead": "fx-eew-listhead",
+  "eew-pad": "fx-eew-pad", "eew-head": "fx-eew-head", "eew-labelrow": "fx-eew-labelrow", "eew-maxrow": "fx-eew-maxrow", "eew-line": "fx-eew-line", "eew-listhead": "fx-eew-listhead",
   "eew-area": "fx-eew-arearow", "eew-cancelrow": "fx-eew-cancelrow", "eew-rule": "fx-rule", "eew-text": "fx-eew-text", "eew-at": "fx-eewc-at", "eew-foot": "fx-eew-foot",
   "eew-title": "fx-eew-title", "eew-title-big": "fx-eew-title is-big", "eew-serial": "fx-eewc-b", "eew-serial-big": "fx-eewc-b is-big", "eew-cardhead": "fx-eew-cardhead", "eew-label": "fx-eewc-label", "eew-bold": "fx-eewc-b",
   "eew-region": "fx-eew-area", "eew-region-small": "fx-eewc-area", "eew-place": "fx-eew-place", "eew-hypo-big": "fx-eew-hypo", "eew-sub-big": "fx-eew-sub", "eew-time": "fx-eewc-time", "eew-time-big": "fx-eewc-time is-big",
-  "eew-train": "fx-eew-train", "eew-cd": "fx-eew-cd", "eew-name": "fx-eew-name", "eew-col": "fx-eew-col", "eew-stack": "fx-eew-stack",
+  "eew-train": "fx-eew-train", "eew-cd": "fx-eew-cd", "eew-name": "fx-eew-name", "eew-col": "fx-eew-col", "eew-stack": "fx-eew-stack", "eew-stack-train": "fx-eew-stack fx-eew-trainstack",
   "eew-dots": "fx-eew-dots", "eew-dot": "dot", "eew-dot-on": "dot on", "chip-top": "fx-int-top", "chip-over": "fx-int-over",
   ...Object.fromEntries((["a", "b", "c", "d", "e", "f"] as const).map((letter) => [`eq-${letter}`, `fx-eq eq-${letter}`])),
   // 震度の札（DS-CSS-03・04）: 大きさ × 段・破線・0 ちょうど・訓練・取消
-  ...Object.fromEntries((["large", "mid", "small"] as const).flatMap((size) => ["i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7", "pending", "zero", "train", "cancel"]
+  ...Object.fromEntries((["large", "mid", "small", "xs"] as const).flatMap((size) => ["i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7", "pending", "zero", "train", "cancel"]
     .map((kind) => [`chip-${size}-${kind}`, `fx-int is-${size} ${kind.startsWith("i") ? kind : `is-${kind}`}`]))),
 };
 

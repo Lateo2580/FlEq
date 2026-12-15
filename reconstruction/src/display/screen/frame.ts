@@ -5,7 +5,7 @@ import type {
 } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { CARD_SOURCES } from "./cards.js";
-import { clockRect, coversOf, eewSlots, paginateColumn, placeLayers } from "./layout.js";
+import { clockRect, eewSlots, paginateColumn, placeLayers } from "./layout.js";
 import { clockText } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 
@@ -31,15 +31,13 @@ function collect(state: ShellClientState, nowMs: number): { cards: ShellCard[]; 
 const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
   cards.filter((card) => card.slot != null).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)).slice(0, EEW_LIMIT);
 
-// 入力は screenFrame と同じ。cover は描いている状態（input.shell）で組んだ frame の層から読む。上げた物も開いたカードも無ければ組まずに全部空（下がるカードが無い）
-function shellSync(input: ShellFrameInput): ShellEvent {
-  const { state, nowMs, shell } = input;
+// frame は組まない（frame は描く 1 回に 1 つ、P4-EEW2-AC12）。描いた frame を当てるのは main.ts が { ...sync, frame } で渡す
+function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, { kind: "sync" }> {
   const { cards } = collect(state, nowMs);
   const slotted = slotCards(cards);
-  const eew = slotted.map((card) => card.id);
-  const cover = shell.open || shell.rightRaised || shell.raised.length > 0 ? coversOf(screenFrame(input).cards, eew, shell.open) : eew.map(() => []);
-  return { kind: "sync", eew, report: slotted.map((card) => card.report), cover, openable: cards.some((card) => card.opened != null),
-    rightCards: cards.some((card) => card.slot == null && card.column === "right") };
+  return { kind: "sync", eew: slotted.map((card) => card.id), report: slotted.map((card) => card.report),
+    left: cards.filter((card) => card.slot == null && card.column === "left").map((card) => card.id), openable: cards.some((card) => card.opened != null),
+    rightCards: cards.some((card) => card.slot == null && card.column === "right"), frame: null };
 }
 
 // 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央

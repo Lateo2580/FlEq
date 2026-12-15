@@ -79,7 +79,7 @@
   .fx-eew.is-forecast, .fx-eewc.is-forecast { outline-color: var(--c-eew-forecast); }
   .fx-eew.is-cancel, .fx-eewc.is-cancel { outline-color: var(--c-cancel); }
   .fx-eew.is-train, .fx-eewc.is-train { outline-color: var(--c-ink-muted); }
-  .fx-eew .row, .fx-eewc .row { padding: 0 calc(var(--eew-card-pad-x) + var(--eew-card-line)); align-items: center; gap: var(--eew-card-chip-gap); }
+  .fx-eew .row, .fx-eewc .row { padding: 0 calc(var(--eew-card-pad-x) + var(--eew-card-line)); align-items: center; gap: var(--eew-card-row); }
   .fx-eew .fx-eew-pad, .fx-eewc .fx-eew-pad { padding: 0; }
   .fx-eew-title { flex: 1; font-size: var(--eew-card-font-small-head); font-weight: 700; color: var(--c-alert); white-space: nowrap; }
   .fx-eew-title.is-big { font-size: var(--eew-card-font-head); }
@@ -141,7 +141,20 @@
   .fx-eewc-time.is-big { font-size: var(--eew-card-font-body); }
   .fx-eew-cardhead { justify-content: space-between; align-items: baseline; } .fx-eewc-b.is-big { font-size: var(--eew-card-font-small-region); }
   .fx-eew-cancelrow { align-items: center; } .fx-eew-cancelrow .fx-eew-stack { gap: var(--eew-card-stack); }
-  .fx-int.is-small:has(> .fx-int-over) { height: var(--eew-card-chip-small-tall); }
+  .fx-int.is-small:has(> .fx-int-over), .fx-int.is-xs:has(> .fx-int-over) { height: var(--eew-card-chip-small-tall); }
+  .fx-int.is-xs { width: var(--eew-card-chip-xs-w); height: var(--eew-card-chip-xs-h); font-size: var(--eew-card-chip-small-text); }
+  .is-xs .fx-int-top { font-size: var(--eew-card-chip-small-top); } .is-xs .fx-int-over { font-size: var(--eew-card-chip-small-over); }
+  .fx-int.i7.is-xs { border-width: var(--eew-card-chip-small-edge); }
+  /* 札と地域の間は大カード 20px・小さいカード 16px、取消の行は 16px（EewCard の preview:7、EewCardSmall の preview:14、.fx-quake） */
+  .fx-eew .fx-eew-maxrow { gap: var(--eew-card-big-max-gap); }
+  .fx-eewc .fx-eew-maxrow, .fx-eew .fx-eew-cancelrow, .fx-eewc .fx-eew-cancelrow { gap: var(--eew-card-chip-gap); }
+  /* 大カードのページの表示の点の間は space-3（EewCard の preview:13） */
+  .fx-eew .fx-eew-foot { gap: var(--eew-card-big-gap); }
+  .fx-eew-maxrow .fx-eew-area { flex: 1; min-width: 0; }
+  /* 小さいカードの「訓練」は「最大予測震度」の字の行の右端、地域の字は次の行に列の幅いっぱい（EewCardSmall の preview:163〜165） */
+  .fx-eew-trainstack { flex-direction: row; flex-wrap: wrap; align-items: center; } .fx-eew-trainstack > .fx-eewc-label { flex: 1; } .fx-eew-trainstack > .fx-eewc-area { flex-basis: 100%; }
+  /* 行の数を見積もる字は、入らない語を字の途中で折る（eew-cards.ts の lines と同じ折り方。keep-all だけでは漢字と数字の続きが折れずに行の外へ出る） */
+  .fx-eew-hypo, .fx-eew-sub, .fx-eew-text, .fx-eew-line .fx-eewc-b, .fx-eew-cancelrow .fx-eewc-b { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>

@@ -181,7 +181,7 @@ describe("P4-DS-T04 reduceShell の press Q1〜Q9", () => {
 // T12 受入条件（D3・DS-LAYER-22）: sync と、状態が変わった後の旧い frame への押下。
 describe("P4-DS-T12 sync", () => {
   const base: ShellState = { open: true, raised: ["x"], rightRaised: true, rightCards: true, eew: ["A"], report: [], base: [] };
-  const sync = (state: ShellState, eew: string[], openable = true, rightCards = true) => reduceShell(state, { kind: "sync", eew, report: eew.map(() => null), cover: eew.map(() => []), openable, rightCards });
+  const sync = (state: ShellState, eew: string[], openable = true, rightCards = true) => reduceShell(state, { kind: "sync", eew, report: eew.map(() => null), left: state.raised, openable, rightCards, frame: null });
 
   it("組が増えると raised を空にして閉じ、同じ組（並びだけ違う組を含む）は変えない", () => {
     expect(sync(base, ["A", "B"])).toEqual({ open: false, raised: [], rightRaised: false, rightCards: true, eew: ["A", "B"], report: [null, null], base: [] });
@@ -208,7 +208,7 @@ describe("P4-DS-T12 sync", () => {
 // P4-DS2-T02 受入条件（P4-DS2-AC03・AC04・AC01）: 右の列は列ごと上げ下げし、左の列の下がったカードでは右の列を戻さない。右の列のカードの有無が変わる sync。
 describe("P4-DS2-T02 reduceShell の列ごとの上げ下げと sync", () => {
   const press = (shell: ShellState, frame: ShellFrame, x: number, y: number) => reduceShell(shell, { kind: "press", frame, x, y });
-  const sync = (state: ShellState, rightCards: boolean) => reduceShell(state, { kind: "sync", eew: state.eew, report: state.report, cover: state.eew.map(() => []), openable: true, rightCards });
+  const sync = (state: ShellState, rightCards: boolean) => reduceShell(state, { kind: "sync", eew: state.eew, report: state.report, left: state.raised, openable: true, rightCards, frame: null });
 
   it("(b) 右の列が上がると A・B・C が全部下がり under は右の列の上がったカード全部、A・C は右の列だけ、D は左の列だけを戻す（#6・#7）", () => {
     const tsunami = middle("tsunami", "left", rect(40, 315.5, 540, 322));

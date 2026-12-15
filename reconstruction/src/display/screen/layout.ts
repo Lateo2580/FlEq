@@ -2,7 +2,7 @@
 // 値は tokens.ts の LAYOUT だけから読む。決まりと出どころは表 p4-display-shell-tables.md（§3 層、§4 割り、§5 押下）。
 
 import type {
-  ShellBase, ShellCard, ShellCardForm, ShellCover, ShellCardSlice, ShellColumn, ShellColumnPage, ShellColumnPages, ShellDrawCard, ShellEvent, ShellLayerInput, ShellLayerResult,
+  ShellBase, ShellCard, ShellCardForm, ShellCardSlice, ShellColumn, ShellColumnPage, ShellColumnPages, ShellDrawCard, ShellEvent, ShellLayerInput, ShellLayerResult,
   ShellMiddle, ShellPlacement, ShellRect, ShellRow, ShellState,
 } from "../../../contracts/p4-display-shell.types";
 import { LAYOUT } from "./tokens.js";
@@ -274,7 +274,9 @@ function build(column: ShellColumn, solved: Solved, limit: number, multi: boolea
 const sameIds = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((id) => b.includes(id));
 const reportOf = (state: ShellState, id: string): ShellState["report"][number] => state.report[state.eew.indexOf(id)] ?? null;
 
-// frame の緊急地震速報のカードごとの今の覆い（eew の順）。中間の層に下がったカードだけ、右の列は右の列の上げた状態、開いている間の左の列は開いたカード、ほかは under（P4-EEW2-AC07 (3)(6)）
+// 緊急地震速報のカードを今覆っている物: 右の列の上げた状態、開いたカード、左の列の上げたカードの id（下がっていなければ空）
+type ShellCover = "right" | "open" | readonly string[];
+// frame の緊急地震速報のカードごとの今の覆い（eew の順）。中間の層に下がったカードだけ、右の列は右の列の上げた状態、開いている間の左の列は開いたカード（under は開いたカードの id）、ほかは under（P4-EEW2-AC07 (3)(6)）
 function coversOf(cards: readonly ShellDrawCard[], eew: readonly string[], open: boolean): ShellCover[] {
   const byId = new Map(cards.map((card) => [card.id, card] as const));
   return eew.map((id): ShellCover => {
@@ -303,17 +305,22 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
     const reportChanged = report.some((value, i) => value !== (state.report[i] ?? null));
     // 右の列のカードが 0 枚になれば右の列を戻す（P4-DS2-D-EMPTY-SYNC=A）
     let open = state.open && event.openable, rightRaised = event.rightCards && state.rightRaised;
+    // 消えたカードの id は raised から外す（S4 の「状態から消すのは S1・E0」。今のページに無いだけの id は残す、P4-DS2-D-LEFT-PAGE=A）
+    const left = new Set(event.left);
+    const lowered = new Set(state.raised.filter((id) => !left.has(id)));
+    // 戻す判定と基準の外しは、この state で組んだ frame の覆いから読む。frame が無い sync（snapshot を採った時・描く前）は覆いが分からないので触らない
+    const frame = event.frame != null && event.frame.shell === state ? event.frame : null;
+    const covers = frame == null ? [] : coversOf(frame.cards, state.eew, state.open);
     // 基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
-    const lowered = new Set<string>();
-    for (const item of state.base) {
+    if (frame != null) for (const item of state.base) {
       if (item.report !== "forecast" || report[state.eew.indexOf(item.id)] !== "warning") continue;
-      const cover = event.cover[event.eew.indexOf(item.id)] ?? [];
+      const cover = covers[state.eew.indexOf(item.id)] ?? [];
       if (cover === "right") rightRaised = false;
       else if (cover === "open") open = false;
       else for (const id of cover) lowered.add(id);
     }
     const raised = lowered.size === 0 ? state.raised : state.raised.filter((id) => !lowered.has(id));
-    const base = keepBase(state.base, event.eew, event.cover, open, rightRaised, lowered);
+    const base = frame == null ? state.base : keepBase(state.base, state.eew, covers, open, rightRaised, lowered);
     // 組・右の列のカードの有無・報の区分のどれかが変われば新しい object にして、旧い frame への押下を止める（P4-DS2-D-NEW-RIGHT=C、P4-EEW2-AC07 (1)）
     if (!reportChanged && event.rightCards === state.rightCards && open === state.open && rightRaised === state.rightRaised && raised === state.raised && base === state.base) return state;
     return { ...state, open, rightRaised, raised, rightCards: event.rightCards, report: reportChanged ? report : state.report, base };
@@ -365,4 +372,4 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   return state;
 }
 
-export { clockRect, coversOf, eewSlots, paginateColumn, placeLayers, reduceShell };
+export { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell };

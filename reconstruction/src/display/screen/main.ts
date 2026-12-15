@@ -187,8 +187,12 @@ function drawStatus(status: readonly string[]): void {
 
 function render(): void {
   const now = Date.now();
-  shell = reduceShell(shell, shellSync({ state: client, nowMs: now, page, innerPage, shell }));
-  const next = screenFrame({ state: client, nowMs: now, page, innerPage, shell });
+  const sync = shellSync(client, now);
+  shell = reduceShell(shell, sync);
+  let next = screenFrame({ state: client, nowMs: now, page, innerPage, shell });
+  // 戻す判定と基準の外しは描く frame の覆いで当て、下ろしたときだけ組み直す（P4-EEW2-AC07 (3)(7)）
+  const settled = reduceShell(shell, { ...sync, frame: next });
+  if (settled !== shell) { shell = settled; next = screenFrame({ state: client, nowMs: now, page, innerPage, shell }); }
   clipMiddle(next.cover);
   drawCards(next.cards);
   const { rect } = next.clock;
@@ -461,7 +465,7 @@ function boot(): void {
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
     if (dropped != null) performance.clearMarks(markName("received", dropped));
     // snapshot を採るたびに sync を当てる（合流しない。D3）
-    shell = reduceShell(shell, shellSync({ state: client, nowMs: Date.now(), page, innerPage, shell }));
+    shell = reduceShell(shell, shellSync(client, Date.now()));
     requestFrame();
   });
   armClock(Date.now());

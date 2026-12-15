@@ -388,8 +388,39 @@ async function run() {
   server.publishWire(eewSnapshot(49, [eewCard(0, { rows: [area("412", 6), area("740", 9, "震".repeat(32), 1)] })], 0), true);
   check("P4-EEW2 長い区域名と 96 byte の Condition の大カードの字が行からはみ出さない", await until(`document.querySelectorAll(".fx-eew .fx-eew-cd").length === 1`) && await probe(fits), "row overflow big");
 
+  // P4-EEW2 字の幅の見積もり: 欄ごとの byte の上限いっぱい（display-vocab.ts の WIRE_LIMITS）× 字の種類 × 訓練 × カードの形（1・2・3 件）。
+  // 照らすのは 3 つ: 行の DOM の高さ ≤ 宣言の高さ（scrollHeight ≤ clientHeight）、カードの下端 ≤ 置き場（最後の行の下端 ≤ カードの下端）、発表時刻が見える（カードの中で、行からはみ出さない）。
+  // 行の DOM が宣言より高い（見積もりが実の字より狭い）のは Fail で rc を赤にする。カードの下端を越える・発表時刻が見えない場面は直さず「Overflow」で一覧に残し、rc は赤にしない
+  // （何を切るかは作者の判断のカード。Q-EEW2-COND-CUT の仮の形のまま）
+  const KINDS = [["数字", "0"], ["英大文字", "W"], ["仮名", "ア"], ["漢字", "震"]];
+  const full = (bytes, ch) => ch.repeat(Math.floor(bytes / Buffer.byteLength(ch)));
+  const LIMIT = { hypo: 192, place: 192, cond: 96, cancel: 192, mag: 32, desc: 96 };
+  const FIELDS = {
+    hypo: (t) => ({ hypo: { text: t, cut: true } }),
+    place: (t) => ({ detectOnly: true, place: { text: t, cut: true }, mag: null, depth: null }),
+    cond: (t, count) => ({ [count === 1 ? "rows" : "top"]: [area("412", 6, t, 1), area("740", 5)] }),
+    mag: (t) => ({ mag: { v: t, desc: null, cut: true } }),
+    desc: (t) => ({ depth: { v: "x", desc: t, cut: true } }),
+    cancel: (t, count) => ({ cancel: { at: "2099-01-01T09:01:00+09:00", text: { text: t, cut: true }, form: count === 1 ? "one" : "small" } }),
+  };
+  const limitRead = `[...document.querySelectorAll(".fx-eew, .fx-eewc")].map((card) => { const c = card.getBoundingClientRect(), rows = [...card.querySelectorAll(".row")];
+    const at = [...card.querySelectorAll(".fx-eewc-time")].find((t) => /発表$/.test(t.textContent)), a = at?.getBoundingClientRect(), atRow = at?.closest(".row");
+    return { over: rows.filter((r) => r.scrollHeight > r.clientHeight + 1).length, below: Math.round((rows.at(-1).getBoundingClientRect().bottom - c.bottom) * 10) / 10,
+      at: a != null && a.top >= c.top - 0.5 && a.bottom <= c.bottom + 0.5 && atRow.scrollHeight <= atRow.clientHeight + 1 }; })`;
+  let sequence = 49;
+  for (const [field, make] of Object.entries(FIELDS)) for (const [kindName, ch] of KINDS) for (const training of [false, true]) for (const count of [1, 2, 3]) {
+    const cards = Array.from({ length: count }, (_, i) => eewCard(i, { operation: training ? "training" : "normal", ...(i === 0 ? make(full(LIMIT[field], ch), count) : {}) }));
+    sequence += 1;
+    server.publishWire(eewSnapshot(sequence, cards, 0), true);
+    const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+    const read = painted ? await probe(limitRead) : null;
+    const estimated = read != null && read.length === count && read.every((card) => card.over === 0);
+    const placed = estimated && read.every((card) => card.below <= 0.5 && card.at);
+    results.push({ id: `P4-EEW2 上限 ${field} ${kindName}${training ? " 訓練" : ""} ${count} 件`, status: !estimated ? "Fail" : placed ? "Pass" : "Overflow", detail: JSON.stringify(read) });
+  }
+
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る
-  server.publishWire(snapshot(50, ["一"]), true);
+  server.publishWire(snapshot(sequence + 1, ["一"]), true);
   const clockAt = `(() => { const r = document.getElementById("clock").getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; })()`;
   check("T10-f 1920×1080 で時計 (40, 960)", JSON.stringify(await probe(clockAt)) === "[40,960]", "clock");
   await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 540, deviceScaleFactor: 1, mobile: false });

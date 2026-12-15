@@ -11,9 +11,11 @@ const LABELS = ["0", "1", "2", "3", "4", "5弱", "5強", "6弱", "6強", "7"];
 const SHADES = ["zero", "i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7"];
 const INNER = LAYOUT.right.w - 2 * (E.padX + E.line);
 
-// 字の幅の見積もり（em）。書体は字ごとに幅が違い（BIZ UDPGothic）、DOM を測らないので、字の種類ごとの幅で折れる行の数を出す。
-// shortcut: 字の種類ごとの見積もりで、DS-EEWS-19 の 2 つの字の組（1 行・2 行）に合わせた値。Pi の段の実測で外れたら表に替える
-const glyph = (ch: string): number => (/[\u0020-\u007e]/.test(ch) ? 0.55 : /[、。，．・（）「」『』［］〔〕：；]/.test(ch) ? 0.5 : /[\u3041-\u30ff]/.test(ch) ? 0.85 : 1);
+// 字の幅（em）。書体は字ごとに幅が違い（BIZ UDPGothic）、DOM を測らないので、字の種類ごとの幅で折れる行の数を出す。
+// 数字と空白は DS-GAP-09 の実測（30px で数字 22.80px〔「1」の 18.91px より広い方〕、半角の空白 10.02px、全角の空白 20.00px）。ほかの半角は DS-TYPE-16 の上界 0.8em。
+// shortcut: 仮名 0.85em・約物 0.5em は字の種類ごとの実測が無く、DS-EEWS-19 の字の組（1 行・2 行）と DS-EEWS-06 の 508px に合う値。smoke の上限の場面で行からはみ出したら実測の表に替える
+const glyph = (ch: string): number => (/[0-9]/.test(ch) ? 0.76 : ch === " " ? 0.334 : ch === "\u3000" ? 0.667 : /[\u0021-\u007e\uff61-\uff9f]/.test(ch) ? 0.8
+  : /[、。，．・（）「」『』［］〔〕：；]/.test(ch) ? 0.5 : /[\u3041-\u30ff]/.test(ch) ? 0.85 : 1);
 // 行の数は描画と同じ折り方で数える: body の keep-all で空白の所で折り、1 行に入らない語は字の途中で折る（overflow-wrap: anywhere）
 function lines(text: string, size: number, width: number): number {
   let count = 1, used = 0;
@@ -36,14 +38,14 @@ const clock = (raw: string | null, seconds = true): string => /T(\d\d:\d\d)(:\d\
 
 // 段の札。to が over（10）なら from の段で 2 段、値が無いか不明・表外は破線の「不明」（DS-EEW-24、Q-EEW2-UNKNOWN-LEVEL-LABEL の仮の形）。
 // 0 ちょうどは実線の枠の「0」（DS-EEW-20）。訓練は塗らず枠だけ（DS-EEW-19）
-function chip(size: "large" | "mid" | "small", from: DisplayLevel, to: DisplayLevel, training: boolean): ShellPart {
+function chip(size: "large" | "mid" | "small" | "xs", from: DisplayLevel, to: DisplayLevel, training: boolean): ShellPart {
   const over = to === 10;
   const level = over ? from : to ?? from;
   if (level == null || level < 0 || level > 9) return group(`chip-${size}-pending`, [["不明", null]]);
   const kind = training && level > 0 ? "train" : SHADES[level];
   return over ? group(`chip-${size}-${kind}`, [[LABELS[level], "chip-top"], ["以上", "chip-over"]]) : group(`chip-${size}-${kind}`, [[LABELS[level], null]]);
 }
-const pending = (size: "large" | "mid" | "small", label: string): ShellPart => group(`chip-${size}-pending`, [[label, null]]);
+const pending = (size: "large" | "mid" | "small" | "xs", label: string): ShellPart => group(`chip-${size}-pending`, [[label, null]]);
 
 // 強い順（「以上」は下の段、DS-EEW-09・13）。同じ段は電文の順
 const strength = (item: EewAreaRow): number => (item.t === 10 ? item.f ?? -3 : item.t ?? item.f ?? -3);
@@ -67,17 +69,17 @@ const frameToken = (card: EewCard, size: "big" | "small"): string =>
   `eew-${size}${card.cancel != null ? "-cancel" : operationLabel(card) != null ? "-train" : card.warning ? "" : "-forecast"}`;
 
 // 区域の行（DS-EEW-03・06〜08・20〜22・25・26）。札・区域名・時刻の列、cd があれば 2 行目。高さは行の間（gap）を含む
-function areaRow(card: EewCard, item: EewAreaRow, id: string, gap: number): ShellRow {
+function areaRow(card: EewCard, item: EewAreaRow, id: string, gap: number, size: "small" | "xs"): ShellRow {
   const training = operationLabel(card) != null;
-  const label = card.assumed && (item.ks === 0 || item.ks === 1) ? pending("small", "−") : chip("small", item.f, item.t, training);
+  const label = card.assumed && (item.ks === 0 || item.ks === 1) ? pending(size, "−") : chip(size, item.f, item.t, training);
   // 仮定震源要素の報は時刻の列を出さない。震源のある報で ks 9 の区域は列を空ける（P4-EEW2-D-PLUM-TIME-AT）
   const time = card.assumed ? null : item.ks === 9 ? "" : clock(item.at);
-  // 区域名と cd は同じ列（札と時刻の列とそれぞれの間を除いた幅。震源のある報で 488−72−16−16−140 = 244、DS-EEW-26）
-  const width = INNER - E.chip.small.w - E.chip.gap - (time == null ? 0 : E.chip.gap + E.area.time);
+  // 区域名と cd は同じ列（札と時刻の列と行の中の間を除いた幅。震源のある報の大カードで 488−72−10−10−140 = 256、DS-EEW-26・DS-CSS-08）
+  const width = INNER - E.chip[size].w - E.row - (time == null ? 0 : E.row + E.area.time);
   const name = nameOf(item.c);
   const cd = item.cd == null ? 0 : lines(item.cd.text, E.font.body, width);
-  // 「以上」の 2 段の札は 72×60（DS-INT-10）
-  const chipHeight = label.kind === "group" && label.texts.length === 2 ? E.chip.small.tall : E.chip.small.h;
+  // 「以上」の 2 段の札は高さ 60（DS-INT-10。is-xs の 2 段は DS に無く、同じ高さを当てる）
+  const chipHeight = label.kind === "group" && label.texts.length === 2 ? E.chip.small.tall : E.chip[size].h;
   const height = Math.max(chipHeight, (lines(name, E.font.body, width) + cd) * E.area.text);
   const texts: ShellPart[] = [label, group("eew-col", [[name, "eew-name"], ...(item.cd == null ? [] : [[item.cd.text, "eew-cd"] as [string, string]])])];
   if (time != null) texts.push(text(time, "eew-time"));
@@ -105,31 +107,39 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][]
   const minis = "mini" in card ? [...card.mini].sort((a, b) => ((b[1] ?? -3) % 10) - ((a[1] ?? -3) % 10)) : [];
   // 地域は最大予測震度の区域の名前（いちばん強い行）。区域が無ければ空ける（DS-EEW-23）
   const region = card.detectOnly ? "" : rows[0] != null ? nameOf(rows[0].c) : minis[0] != null ? nameOf(minis[0][0]) : "";
-  const maxTexts: ShellPart[] = [chip(big ? "large" : "mid", card.max.f, card.max.t, training != null)];
-  // 小さいカードの最大予測震度のみの報は、札の横に「最大予測震度」と場所の文（34px、折れてよい）。行の高さは中身に合わせる（DS-EEWS-07・08）
-  const place = !big && card.detectOnly ? card.place?.text ?? null : null;
-  if (big) maxTexts.push(group("eew-stack", [["最大予測震度", "eew-label"], [region, "eew-region"]]));
-  else if (card.detectOnly) maxTexts.push(group("eew-stack", [["最大予測震度", "eew-label"], ...(place == null ? [] : [[place, "eew-region-small"] as [string, string]])]));
-  else maxTexts.push(text(region, "eew-region-small"));
-  if (training != null) maxTexts.push(text(training, "eew-train"));
-  const maxHeight = place == null ? size.max : Math.max(size.max, E.small.text + E.small.region * lines(place, E.font.smallRegion, INNER - E.chip.mid.w - E.chip.gap));
-  const head: ShellRow[] = [pad(size.top), ...headRows(card, size.head, big), pad(gap), row(maxHeight, "eew-maxrow", maxTexts)];
+  const maxChip = chip(big ? "large" : "mid", card.max.f, card.max.t, training != null);
+  const trainTexts = training == null ? [] : [text(training, "eew-train")];
+  const head: ShellRow[] = [pad(size.top), ...headRows(card, size.head, big), pad(gap)];
+  if (big) {
+    // 大カードは「最大予測震度」の字の行（右端に「訓練」）、その下に札と地域（間 20px）（EewCard の preview:6・7・37、DS-EEW-19）
+    const width = INNER - E.chip.large.w - E.big.maxGap;
+    head.push(row(E.big.text, "eew-labelrow", [text("最大予測震度", "eew-label"), ...trainTexts]), pad(gap),
+      row(Math.max(E.chip.large.h, E.big.place * lines(region, E.font.region, width)), "eew-maxrow", [maxChip, text(region, "eew-region")]));
+  } else {
+    // 小さいカードは札の横に「最大予測震度」と地域の字（34px）。最大予測震度のみの報は地域の代わりに場所の文で、無ければ詰める（EewCardSmall の preview:14〜19、DS-EEWS-06〜08）。
+    // 「訓練」は「最大予測震度」の字の行の右端に入れ、地域の字は列の幅いっぱい（preview:163〜165）
+    const place = card.detectOnly ? card.place?.text ?? null : region;
+    const stack = group(training == null ? "eew-stack" : "eew-stack-train", [["最大予測震度", "eew-label"], ...(training == null ? [] : [[training, "eew-train"] as [string, string]]),
+      ...(place == null ? [] : [[place, "eew-region-small"] as [string, string]])]);
+    head.push(row(Math.max(E.chip.mid.h, E.small.text + (place == null ? 0 : E.small.region * lines(place, E.font.smallRegion, INNER - E.chip.mid.w - E.chip.gap))), "eew-maxrow", [maxChip, stack]));
+  }
   // 最大予測震度のみの報の場所の文は、大カードでは札の下の行（DS-EEW-10）。無ければ詰める（DS-EEW-18、DS-EEWS-08）
   if (big && card.detectOnly && card.place != null) head.push(row(E.big.place * lines(card.place.text, E.font.region, INNER), "eew-line", [text(card.place.text, "eew-place")]));
   // 震源と M・深さ: 大カードは区切り線の下に 36px と 32px（EewCard の preview）、小さいカードは 30px の 2 行（DS-CSS-09）
   const md = magDepth(card);
   if (big) {
     head.push(pad(gap), rule(true), row(E.big.hypo * lines(hypoText(card), E.font.hypo, INNER), "eew-line", [text(hypoText(card), "eew-hypo-big")]));
-    if (md != null) head.push(row(E.big.sub, "eew-line", [text(md, "eew-sub-big")]));
+    if (md != null) head.push(row(E.big.sub * lines(md, E.font.sub, INNER), "eew-line", [text(md, "eew-sub-big")]));
   } else {
     head.push(pad(gap), row(size.text * lines(hypoText(card), E.font.body, INNER), "eew-line", [text(hypoText(card), "eew-bold")]));
-    if (md != null) head.push(pad(gap), row(size.text, "eew-line", [text(md, "eew-bold")]));
+    if (md != null) head.push(pad(gap), row(size.text * lines(md, E.font.body, INNER), "eew-line", [text(md, "eew-bold")]));
   }
   // 一覧は大カードと 2 件のカードだけ（DS-EEWS-06・10）。最大予測震度のみの報は出さない（DS-EEW-11）。区域が無ければ見出しを空ける（DS-EEW-23）
   const listed = !card.detectOnly && shape !== 3;
   if (listed) head.push(pad(gap), rule(big), row(size.text, "eew-listhead", rows.length === 0 ? [] : [text(card.assumed ? "予測震度" : "予測震度と到達予想時刻", "eew-label")]));
   // 行の id は区域コード（同じ報の同じコードは wire が 1 行にまとめている）
-  const areas = listed ? rows.map((item) => areaRow(card, item, `${cardId(card)}:${item.c}`, gap)) : [];
+  // 一覧の札は大カードが is-small（72×44）、2 件のカードが is-xs（64×40、EewCardSmall の preview:99）
+  const areas = listed ? rows.map((item) => areaRow(card, item, `${cardId(card)}:${item.c}`, gap, big ? "small" : "xs")) : [];
   const footHeight = big ? E.big.text + E.big.bottom : E.at.line + E.at.bottom + E.line;
   const room = height - sum(head) - footHeight;
   const bodies = big ? pages(areas, room) : [fill(areas, room)];
