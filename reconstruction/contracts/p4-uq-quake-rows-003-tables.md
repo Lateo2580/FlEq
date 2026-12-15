@@ -318,5 +318,6 @@ wire の schemaVersion は p4-display-wire-v3 のまま（002 の D-WIRE-SHAPE=A
 | 指摘・答え | 対応 |
 |---|---|
 | 点検: 統合担当の決め 10 本が起草のまま | decisionBranches の 10 本を ruling A に。判断カードに載せた 6 本と内部だけの 4 本で status を書き分けた。Q-UQR3-INTEGRATOR-RULINGS を questionResolutions へ。§2 の見出し |
-| 点検: Q-UQR3-ROWS-SITE と allowedPaths の外の 4 か所 | §2.8 の形で閉じた。allowedPaths に noHistory・owner で rows を受けない所・owner-runtime.ts の 4 つの export・QuakeProjection と projectQuake の全部の行の欄を足し、「見直す」の行を外した。publicFunctions・AC05 (3)・AC10 (1)(2) |
+| 点検: Q-UQR3-ROWS-SITE と allowedPaths の外の 4 か所 | §2.8 の形で閉じた。allowedPaths に noHistory・owner で rows を受けない所・owner-runtime.ts の 3 つの export（wirePage・wireChanged・WIRE_INDEX_PAGE。WIRE_RESPONSE_BYTES は wirePage が当てるので出さない、ヘルツ r6）・QuakeProjection と projectQuake の全部の行の欄を足し、「見直す」の行を外した。publicFunctions・AC05 (3)・AC10 (1)(2) |
+| ヘルツ r6 P2 v12 の型の版 | allowedPaths の p3-seismic-unit.types.ts の括弧に、SeismicUnitState・PersistedSeismicUnit・SeismicUnitCodec の schemaVersion を v12 にする所を足した |
 | 点検: seismic-unit.test.ts:35 の MEMORY_GROWTH が §8 に無い | §8 に足した |

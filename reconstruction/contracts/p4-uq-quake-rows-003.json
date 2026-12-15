@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b555008b11754c0da9c2bc441874cf1bfb2762f9",
-    "sha256": "6c569b5d1f66c05be9ef55ec1316b5a8c71702b8b6db38a013c5dce643a6ddd3",
+    "sha256": "42818216f1ec319d327218d535ece8bdd5452165a42845a9673c64f33745313d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -264,11 +264,11 @@
     ],
     "allowedPaths": [
       "reconstruction/src/units/seismic/seismic-unit.ts（行の数を変えない書き方を先に試す。動いた «» は成果物に列挙する）",
-      "reconstruction/contracts/p3-seismic-unit.types.ts（SeismicDailyHistory の欄と注記）",
+      "reconstruction/contracts/p3-seismic-unit.types.ts（SeismicDailyHistory の欄と注記、SeismicUnitState・PersistedSeismicUnit・SeismicUnitCodec の schemaVersion を v12 にする所）",
       "reconstruction/src/view-projector/display-wire.ts（quakeWire・quakeRow・NEW_PATH_FIXED_BOUND の所と、QuakeProjection に表示の順の全部の行の欄を足して projectQuake で組む所）",
       "reconstruction/contracts/p4-display-wire.types.ts（EarthquakeWire・WireDetailRequest・WireDetailResponse）",
       "reconstruction/contracts/p4-display-wire-max.mjs（地震の行の数・heldRows・droppedOld・seismicRecent）",
-      "reconstruction/src/runtime/owner-runtime.ts（版の字、空の履歴 noHistory〔dayKey・count を外す〕、wireDetail の U-Q の分岐の前で part: \"rows\" を受けない所〔owner に届いたら invalidRequest〕、末尾の export に wirePage・wireChanged・WIRE_INDEX_PAGE・WIRE_RESPONSE_BYTES を足す所）",
+      "reconstruction/src/runtime/owner-runtime.ts（版の字、空の履歴 noHistory〔dayKey・count を外す〕、wireDetail の U-Q の分岐の前で part: \"rows\" を受けない所〔owner に届いたら invalidRequest〕、末尾の export に wirePage・wireChanged・WIRE_INDEX_PAGE を足す所）",
       "reconstruction/src/view-projector/view-projector.ts（U-Q の固定の部分の数え方〔D-FIXED-BYTES〕と、U-Q の projectDomain の所〔D-LEGACY=A のとき〕）",
       "reconstruction/src/http-sse/http-sse.ts（詳細の要求の読み取りに part: \"rows\" を足す所）",
       "reconstruction/src/runtime/composition-root.ts（requestDetail の受付で part: \"rows\" に答える所〔Q-UQR3-ROWS-SITE〕と、owner-runtime.ts からの import の行）",
@@ -311,7 +311,7 @@
       "reconstruction/contracts/p4-display-wire.types.ts#WireDetailResponse"
     ],
     "publicFunctions": [
-      "新しい公開関数を足さない。owner-runtime.ts の既存の wirePage・wireChanged・WIRE_INDEX_PAGE・WIRE_RESPONSE_BYTES を composition-root から使う export だけを足す（名前と中身を変えない）。display-wire.ts の export（NEW_PATH_FIXED_BOUND ほか）は名前を変えない"
+      "新しい公開関数を足さない。owner-runtime.ts の既存の wirePage・wireChanged・WIRE_INDEX_PAGE を composition-root から使う export だけを足す（名前と中身を変えない）。display-wire.ts の export（NEW_PATH_FIXED_BOUND ほか）は名前を変えない"
     ],
     "allowedDependencies": [
       "既存の依存だけ"
@@ -520,7 +520,7 @@
       },
       {
         "id": "P4-UQR3-AC10",
-        "requirement": "最小実装・最小試験・範囲（AGENTS.md）。(1) 足す物は、組の時刻・wire の 2 欄・要求の種類 1 つ（読み取りの分岐・composition-root の応答・owner で受けない所）・地震の投影の表示の順の全部の行の欄・owner-runtime.ts の 4 つの export・定数の書き換え（版・上限・RECENT_GROWTH・MEMORY_GROWTH・NEW_PATH_FIXED_BOUND）・U-Q の固定の部分の数え方（D-FIXED-BYTES）・旧の経路の切り（D-LEGACY=A のとき）だけ。外す物は日の切替え（受信と期限の入力の両方）と、保存の dayKey・count の欄 (2) 新しい module・helper の file・設定を足さない。export を足すのは owner-runtime.ts の wirePage・wireChanged・WIRE_INDEX_PAGE・WIRE_RESPONSE_BYTES だけ（写して 2 つ目の paging を作らない） (3) 試験は testMapping の 3 本だけ。既存の試験の期待を変えるのは表 §8 の所だけで、ほかが要るなら止めて報告する (4) 範囲に入れない: 表 §6 の C0・S1・M0 の物、作者の新しい要望（左右の列のカードの格納とトースト）",
+        "requirement": "最小実装・最小試験・範囲（AGENTS.md）。(1) 足す物は、組の時刻・wire の 2 欄・要求の種類 1 つ（読み取りの分岐・composition-root の応答・owner で受けない所）・地震の投影の表示の順の全部の行の欄・owner-runtime.ts の 3 つの export・定数の書き換え（版・上限・RECENT_GROWTH・MEMORY_GROWTH・NEW_PATH_FIXED_BOUND）・U-Q の固定の部分の数え方（D-FIXED-BYTES）・旧の経路の切り（D-LEGACY=A のとき）だけ。外す物は日の切替え（受信と期限の入力の両方）と、保存の dayKey・count の欄 (2) 新しい module・helper の file・設定を足さない。export を足すのは owner-runtime.ts の wirePage・wireChanged・WIRE_INDEX_PAGE だけ（写して 2 つ目の paging を作らない） (3) 試験は testMapping の 3 本だけ。既存の試験の期待を変えるのは表 §8 の所だけで、ほかが要るなら止めて報告する (4) 範囲に入れない: 表 §6 の C0・S1・M0 の物、作者の新しい要望（左右の列のカードの格納とトースト）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
           "AGENTS.md"
