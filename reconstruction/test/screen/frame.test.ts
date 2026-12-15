@@ -243,6 +243,16 @@ describe("P4-EEW2-T02 the fixed places of the EEW cards and the clock", () => {
     use(cards([eewCard("D", 3)]));
     expect(screenFrame(input(live)).clock).toEqual({ rect: rect(824, 960, 272, 80), date: "", time: "21:34", sec: "00" });
   });
+
+  // AC04 (5) の境: 右の列が空で左の列に取消の D・E が残り（R3 は取消を移さない）、E が生きた報に戻ると 2 件の形の段 1（548〜1040）が時計に重なる
+  it("2 件の形の左の列の段 1 の E が取消の間は左下の年月日つき、生きた報に戻ると下の中央の時刻だけ", () => {
+    use(cards([eewCard("D", 3, "cancel", SHORT_CANCEL), eewCard("E", 4, "cancel", SHORT_CANCEL)]));
+    expect(screenFrame(input(live)).clock.rect).toEqual(rect(40, 960, 540, 80));
+    use(cards([eewCard("D", 3, "cancel", SHORT_CANCEL), eewCard("E", 4)]));
+    const frame = screenFrame(input(live));
+    expect(find(frame, "E")?.rect).toEqual(rect(40, 548, 540, 492));
+    expect(frame.clock.rect).toEqual(rect(824, 960, 272, 80));
+  });
 });
 
 // P4-EEW2-T03 受入条件（P4-EEW2-AC06・AC07）: reduceShell・screenFrame・shellSync の列で、表 §5.1 の S1〜S8・S12・S14・S15・S19・S27 を流す。
@@ -473,13 +483,13 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     expect(screen.sync()).toMatchObject({ raised: [] });
   });
 
-  it("AC07 (6) 描く前に別々の公開が続けて届く: 開いて D・E・F が下がり、E の警報の公開と E の予報の公開の後の描く 1 回で閉じて戻る", () => {
+  it("S28 描く前に別々の公開が続けて届く: 開いて D・E・F が下がり、E の警報の公開を受けた時に閉じ、E の予報の公開の後の描く 1 回でも閉じたまま戻る", () => {
     let report = reports({});
     const screen = run(() => [...["A", "B", "C", "D", "E", "F"].map((id, slot) => eewCard(id, slot, report(id))), home, tsunami, quake]);
     screen.sync();
     expect(screen.press(600, 800)).toMatchObject({ open: true });
     report = reports({ E: "warning" });
-    screen.publish();
+    expect(screen.publish()).toMatchObject({ open: false });
     report = reports({});
     screen.publish();
     expect(screen.sync()).toMatchObject({ open: false });
