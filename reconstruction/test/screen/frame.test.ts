@@ -12,7 +12,7 @@ vi.mock("../../src/display/screen/cards", () => ({ get CARD_SOURCES() { return r
 // 要約の形（delivery summary）の分野の包みを持つ snapshot
 const snapshot = { schemaVersion: "p4-display-wire-v3", streamId: "a", sequence: 1, current: { weatherCurrent: { unit: "U-W", contentRevision: "r", delivery: "summary", items: [] }, eew: { wire: { omitted: 0 } } } } as unknown as DisplayWireSnapshot;
 const live: ShellClientState = { snapshot, unsupported: false, changed: [], detail: null };
-const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [] };
+const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const NOW = Date.UTC(2026, 10, 25, 12, 34);
 const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, ...extra });
 const use = (...sources: ShellCardEntry[]) => { registry.list = sources; };
@@ -68,7 +68,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     const slots = Array.from({ length: 7 }, (_, i) => card(`e${i}`, "right", { slot: i, forms: [form(100, [])] }));
     const quake = card("quake", "left", { mayHide: true, forms: [form(90, rows(2))], opened: { rect: rect(40, 145, 540, 717), rows: [row(50, "open")] } });
     use(cards(slots.slice(0, 2), 2), cards([quake]));
-    const frame = screenFrame(input(live, { shell: { open: true, raised: [], rightRaised: false, rightCards: false, eew: ["e0", "e1"], report: [] } }));
+    const frame = screenFrame(input(live, { shell: { open: true, raised: [], rightRaised: false, rightCards: false, eew: ["e0", "e1"], report: [], base: [] } }));
     expect(frame.cards.map((item) => item.id)).toEqual(["quake", "e0", "e1"]);
     expect(frame.cards[0]).toMatchObject({ layer: "top", rect: rect(40, 145, 540, 717), openable: true });
     expect(find(frame, "e1")).toMatchObject({ layer: "top", rect: rect(1340, 548, 540, 492) });
@@ -289,11 +289,11 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     // 第5報（予報のまま）。1 回の公開の中で予報 → 警報 → 予報と変わっても、画面が見るのは末尾の予報
     expect(screen.sync()).toBe(raised);
     report = reports({ B: "warning" });
-    expect(screen.sync()).toMatchObject({ rightRaised: false });
+    expect(screen.sync()).toMatchObject({ rightRaised: false, base: [] });
     for (const id of ["A", "B", "C"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
   });
 
-  it("S3・S4: 取消では戻らず、組が変われば上げた状態が空になり、新しいカードの続報では何も戻らない", () => {
+  it("S3・S4: 取消では戻らず、組が変われば上げた状態と基準が空になり、新しいカードの続報では何も戻らない", () => {
     let list: ShellCard[] = [eewCard("A", 0), eewCard("B", 1), eewCard("C", 2), warnCard];
     const screen = run(() => list);
     screen.sync();
@@ -301,9 +301,9 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     list = [eewCard("A", 0, "cancel", SHORT_CANCEL), eewCard("B", 1), eewCard("C", 2), warnCard];
     expect(screen.sync()).toMatchObject({ rightRaised: true });
     list = [eewCard("B", 0), eewCard("C", 1), eewCard("G", 2), warnCard];
-    expect(screen.sync()).toMatchObject({ rightRaised: false, raised: [] });
+    expect(screen.sync()).toMatchObject({ rightRaised: false, raised: [], base: [] });
     list = [eewCard("B", 0), eewCard("C", 1), eewCard("G", 2, "warning"), warnCard];
-    expect(screen.sync()).toMatchObject({ rightRaised: false });
+    expect(screen.sync()).toMatchObject({ rightRaised: false, base: [] });
   });
 
   it("S14・S27: 左の列は、警報になったカードを覆う上げたカードだけを下ろし、ほかに覆われたカードは下がったまま", () => {
@@ -315,7 +315,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     for (const id of ["D", "E"]) expect(screen.at(id)).toMatchObject({ layer: "middle", under: ["tsunami"] });
     // S14: D が警報になると津波のカードが下りて D・E が戻る
     report = reports({ D: "warning" });
-    expect(screen.sync()).toMatchObject({ raised: [] });
+    expect(screen.sync()).toMatchObject({ raised: [], base: [] });
     for (const id of ["D", "E"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
 
     // S27: 津波が D・E を、設定した地域が D を覆う組で E が警報になると、津波だけが下りて D は設定した地域の下に残る
@@ -326,30 +326,26 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     again.press(600, 100);
     expect(again.shell().raised).toEqual(["tsunami", "home"]);
     report = reports({ E: "warning" });
-    expect(again.sync()).toMatchObject({ raised: ["home"] });
+    expect(again.sync()).toMatchObject({ raised: ["home"], base: [{ id: "D", report: "forecast" }] });
     expect(again.at("D")).toMatchObject({ layer: "middle", under: ["home"] });
     expect(again.at("E")).toMatchObject({ layer: "top" });
   });
 
-  // 作者の裁定 2026-12-16 問い 1 A: 警報のカードを必ず手前にする（押して上げた時の報を覚えない）
-  it("S19: 警報の D の上に津波のカードを押して上げても、次の描く 1 回で津波が下りて D が手前", () => {
-    const screen = run(() => five(reports({ D: "warning" })));
+  it("S19: 警報の時に下げた D は、予報を経て警報になっても戻らず、右の列の押下でも基準は替わらない", () => {
+    let report = reports({ D: "warning" });
+    const screen = run(() => five(report));
     screen.sync();
-    expect(screen.press(600, 500).raised).toEqual(["tsunami"]);
-    expect(screen.sync()).toMatchObject({ raised: [] });
-    for (const id of ["D", "E"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
+    screen.press(600, 500);
+    report = reports({});
+    screen.sync();
+    screen.press(1260, 300);
+    expect(screen.shell().base.find((item) => item.id === "D")).toEqual({ id: "D", report: "warning", by: "tsunami" });
+    report = reports({ D: "warning" });
+    expect(screen.sync()).toMatchObject({ raised: ["tsunami"] });
+    expect(screen.at("D")).toMatchObject({ layer: "middle", under: ["tsunami"] });
   });
 
-  // 作者の裁定 2026-12-16 問い 1 A の右の列の側（AC07 (2)、S33）
-  it("S33: A が警報の間に右の列を押して上げても、次の描く 1 回で右の列の上げた状態が空になり A〜C が最上層", () => {
-    const screen = run(() => five(reports({ A: "warning" })));
-    screen.sync();
-    expect(screen.press(1260, 300)).toMatchObject({ rightRaised: true });
-    expect(screen.sync()).toMatchObject({ rightRaised: false });
-    for (const id of ["A", "B", "C"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
-  });
-
-  it("S7・S15: 報の区分だけが変わった sync の後は旧い frame への押下が効かず、値の同じ sync は同じ object", () => {
+  it("S7・S15: 報の区分だけが変わった sync の後は旧い frame への押下が効かず、値の同じ sync は同じ object で基準も残る", () => {
     let report = reports({});
     const screen = run(() => five(report));
     screen.sync();
@@ -361,7 +357,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     report = reports({ A: "warning" });
     const changed = screen.sync();
     expect(changed).not.toBe(pressed);
-    expect(changed.raised).toBe(pressed.raised);
+    expect(changed.base).toBe(pressed.base);
     expect(reduceShell(changed, { kind: "press", frame: old, x: 600, y: 100 })).toBe(changed);
   });
 
@@ -388,7 +384,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     const closing = run(six);
     closing.sync();
     closing.press(600, 800);
-    expect(closing.press(650, 100)).toMatchObject({ open: false });
+    expect(closing.press(650, 100)).toMatchObject({ open: false, base: [] });
 
     const first = card("quake", "left", { place: 0, take: 0, mayHide: true, forms: [form(288.5, [])], opened: { rect: OPENED, rows: [row(50, "open")] } });
     const four = run(() => [...["A", "B", "C", "D"].map((id, slot) => eewCard(id, slot)), first]);
@@ -397,23 +393,13 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     expect(four.at("D")).toMatchObject({ layer: "middle", rect: rect(136, 40, 540, 322) });
   });
 
-  // 作者の裁定 2026-12-16 問い 1 A を開いたカードにも当てた読み（統合担当へ報告）: 開いたカードが警報の D に重なれば次の描く 1 回で閉じる
-  it("6 件で D が警報の間に暗い今日の地震を押しても、次の描く 1 回で閉じて D・E・F が最上層", () => {
-    const six = () => [...["A", "B", "C", "D", "E", "F"].map((id, slot) => eewCard(id, slot, reports({ D: "warning" })(id))), home, tsunami, quake, warnCard];
-    const screen = run(six);
-    screen.sync();
-    expect(screen.press(600, 800)).toMatchObject({ open: true });
-    expect(screen.sync()).toMatchObject({ open: false });
-    for (const id of ["D", "E", "F"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
-  });
-
   it("S6・S12: 開いている間に組が変われば閉じる。分かれた 2 件で暗くない今日の地震を押しても変えない", () => {
     let list = [...["A", "B", "C", "D", "E", "F"].map((id, slot) => eewCard(id, slot)), home, tsunami, quake];
     const screen = run(() => list);
     screen.sync();
     screen.press(600, 800);
     list = [...["A", "B", "C", "D", "E", "G"].map((id, slot) => eewCard(id, slot, id === "G" ? "warning" : "forecast")), home, tsunami, quake];
-    expect(screen.sync()).toMatchObject({ open: false, raised: [] });
+    expect(screen.sync()).toMatchObject({ open: false, raised: [], base: [] });
 
     const split = run(() => [eewCard("A", 0), eewCard("D", 3), home, tsunami, quake]);
     const idle = split.sync();
@@ -421,7 +407,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     expect(split.press(300, 800)).toBe(idle);
   });
 
-  // ヘルツの場面 a・b、短い開いたカード、S4 相当: 戻すかは今の報と今の重なりで決める（AC07 (3)(6)、AC06 (2)）
+  // ヘルツの場面 a・b、短い開いたカード、S4 相当: 戻すかは下げた時に記録した覆いでなく、今の重なりで決める（AC07 (3)(6)(7)、AC06 (2)）
   const abcde = (report: (id: string) => ShellCard["report"]) => ["A", "B", "C", "D", "E"].map((id, slot) => eewCard(id, slot, report(id)));
 
   it("場面 a: 上げたカードの高さが変わって津波も D を覆うと、警報になった D を今覆う 2 枚を下ろし D・E が戻る", () => {
@@ -435,61 +421,78 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     screen.sync();
     expect(screen.at("D")?.under).toEqual(["home", "tsunami"]);
     report = reports({ D: "warning" });
-    expect(screen.sync()).toMatchObject({ raised: [] });
+    expect(screen.sync()).toMatchObject({ raised: [], base: [] });
     for (const id of ["D", "E"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
   });
 
-  // 4 巡目の問い 1 の場面（10:00〜10:01.005）: 上げた津波が設定した地域の高さで下へ移って D の重なりが解け、戻ると同時に D が警報。間に描いても描かなくても D が手前
-  it("場面 b: 上げた津波が D から外れて戻る時に D が警報になると、間に描く 1 回があってもなくても津波が下りる", () => {
-    for (const drawn of [true, false]) {
-      let report = reports({}), homeHeight = 258.5;
-      const screen = run(() => [...abcde(report), card("home", "left", { place: 0, take: 0, forms: [form(homeHeight, [])] }), tsunami, quake, warnCard]);
-      screen.sync();
-      screen.press(600, 500);
-      homeHeight = 323;
-      if (drawn) screen.sync(); else screen.publish();
-      homeHeight = 258.5;
-      report = reports({ D: "warning" });
-      screen.publish();
-      expect(screen.sync().raised).toEqual([]);
-      expect(screen.at("D")).toMatchObject({ layer: "top" });
-    }
-    let report = reports({});
-    const screen = run(() => [...abcde(report), home, tsunami, quake, warnCard]);
+  it("場面 b: 警報で下げた D は津波のカードが消えて戻ると基準が外れ、設定した地域のカードで予報の時に下げ直すと、警報で戻る", () => {
+    let report = reports({ D: "warning" }), withTsunami = true;
+    const screen = run(() => [...abcde(report), home, ...(withTsunami ? [tsunami] : []), quake, warnCard]);
     screen.sync();
+    screen.press(600, 500);
+    expect(screen.shell().base).toContainEqual({ id: "D", report: "warning", by: "tsunami" });
+    withTsunami = false;
+    report = reports({});
+    expect(screen.sync().base).toEqual([]);
+    expect(screen.at("D")).toMatchObject({ layer: "top" });
     screen.press(600, 100);
-    expect(screen.at("D")).toMatchObject({ layer: "middle", under: ["home"] });
+    expect(screen.shell().base).toEqual([{ id: "D", report: "forecast", by: "home" }]);
     report = reports({ D: "warning" });
     expect(screen.sync().raised).not.toContain("home");
     expect(screen.at("D")).toMatchObject({ layer: "top" });
   });
 
-  it("短い開いたカード: 覆われる D だけが下がり、E の警報では閉じず、D の警報で閉じる", () => {
+  // ヘルツの 4 巡目の P1-1（S31）: 10:00 津波を上げて予報の D・E が下がる → 10:01.000 設定した地域が 323px に伸び D の上の重なりが解ける →
+  // 10:01.005 258.5px に戻り D が警報。間に描く 1 回があってもなくても、予報の時に下げた D は戻る（DS-LAYER-50）
+  for (const drawn of [true, false]) it(`S31: 重なりが一時的に解ける間に描く 1 回が${drawn ? "ある" : "ない"}とき、予報の時に下げた D が警報になると津波が下りる`, () => {
+    let report = reports({}), homeHeight = 258.5;
+    const screen = run(() => [...abcde(report), card("home", "left", { place: 0, take: 0, forms: [form(homeHeight, [])] }), tsunami, quake, warnCard]);
+    screen.sync();
+    screen.press(600, 500);
+    homeHeight = 323;
+    if (drawn) screen.sync(); else screen.publish();
+    homeHeight = 258.5;
+    report = reports({ D: "warning" });
+    screen.publish();
+    expect(screen.sync().raised).toEqual([]);
+    expect(screen.at("D")).toMatchObject({ layer: "top" });
+  });
+
+  // ページ L の問い 3 案イ（DS-LAYER-53）: 開いたカードは警報の D に重なってもよい（作者 2026-12-16 08:1x「案イを保つ」、S32）
+  it("S32: 6 件で D が警報の間に暗い今日の地震を押すと開き、D は下がって x 136、次の描く 1 回でも開いたまま", () => {
+    const screen = run(() => [...["A", "B", "C", "D", "E", "F"].map((id, slot) => eewCard(id, slot, reports({ D: "warning" })(id))), home, tsunami, quake, warnCard]);
+    screen.sync();
+    expect(screen.press(600, 800)).toMatchObject({ open: true });
+    expect(screen.sync()).toMatchObject({ open: true });
+    expect(screen.at("D")).toMatchObject({ layer: "middle", shifted: true, rect: rect(136, 40, 540, 322) });
+  });
+
+  it("短い開いたカード: 覆われる D だけが下がって基準を持ち、E の警報では閉じず、D の警報で閉じる", () => {
     const short = card("quake", "left", { place: 2, take: 2, mayHide: true, forms: [form(288.5, [])], opened: { rect: rect(40, 40, 540, 300), rows: [row(50, "open")] } });
     let report = reports({});
     const screen = run(() => [...abcde(report), home, tsunami, short, warnCard]);
     screen.sync();
-    expect(screen.press(600, 800)).toMatchObject({ open: true });
+    expect(screen.press(600, 800)).toMatchObject({ open: true, base: [{ id: "D", report: "forecast" }] });
     expect([screen.at("D")?.layer, screen.at("E")?.layer]).toEqual(["middle", "top"]);
     report = reports({ E: "warning" });
     expect(screen.sync()).toMatchObject({ open: true });
     report = reports({ D: "warning", E: "warning" });
-    expect(screen.sync()).toMatchObject({ open: false });
+    expect(screen.sync()).toMatchObject({ open: false, base: [] });
     expect(screen.at("D")).toMatchObject({ layer: "top" });
   });
 
-  it("S4: 右 A・B、左 D で設定した地域を上げて D が下がり、A の取消の後に B が消えて D が右の段 1 へ移ると上げた状態が空、D の警報では何も戻さない", () => {
+  it("S4: 右 A・B、左 D で設定した地域を上げて D が下がり、A の取消の後に B が消えて D が右の段 1 へ移ると上げた状態と基準が空、D の警報では何も戻さない", () => {
     let list = [eewCard("A", 0), eewCard("B", 1), eewCard("D", 3), home, tsunami, quake];
     const screen = run(() => list);
     screen.sync();
-    expect(screen.press(600, 100)).toMatchObject({ raised: ["home"] });
+    expect(screen.press(600, 100)).toMatchObject({ raised: ["home"], base: [{ id: "D", report: "forecast" }] });
     list = [eewCard("A", 0, "cancel", SHORT_CANCEL), eewCard("B", 1), eewCard("D", 3), home, tsunami, quake];
-    expect(screen.sync()).toMatchObject({ raised: ["home"] });
+    expect(screen.sync()).toMatchObject({ raised: ["home"], base: [{ id: "D", report: "forecast" }] });
     list = [eewCard("A", 0, "cancel", SHORT_CANCEL), eewCard("D", 1), home, tsunami, quake];
-    expect(screen.sync()).toMatchObject({ raised: [] });
+    expect(screen.sync()).toMatchObject({ raised: [], base: [] });
     expect(screen.at("D")).toMatchObject({ layer: "top", rect: rect(1340, 548, 540, 492) });
     list = [eewCard("A", 0, "cancel", SHORT_CANCEL), eewCard("D", 1, "warning"), home, tsunami, quake];
-    expect(screen.sync()).toMatchObject({ raised: [] });
+    expect(screen.sync()).toMatchObject({ raised: [], base: [] });
   });
 
   it("S28 描く前に別々の公開が続けて届く: 開いて D・E・F が下がり、E の警報の公開を受けた時に閉じ、E の予報の公開の後の描く 1 回でも閉じたまま戻る", () => {
@@ -501,20 +504,20 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     expect(screen.publish()).toMatchObject({ open: false });
     report = reports({});
     screen.publish();
-    expect(screen.sync()).toMatchObject({ open: false });
+    expect(screen.sync()).toMatchObject({ open: false, base: [] });
     for (const id of ["D", "E", "F"]) expect(screen.at(id)).toMatchObject({ layer: "top" });
   });
 
-  it("消えたカード: 09:00 津波を上げて D・E が下がり、09:01 津波が消えると raised が空、09:02 同じ id の津波が出直しても D・E は最上層", () => {
+  it("消えたカード: 09:00 津波を上げて D・E が下がり、09:01 津波が消えると raised と基準が空、09:02 同じ id の津波が出直しても D・E は最上層", () => {
     let withTsunami = true;
     const screen = run(() => [...abcde(reports({})), home, ...(withTsunami ? [tsunami] : []), quake, warnCard]);
     screen.sync();
     screen.press(600, 500);
-    expect(screen.shell()).toMatchObject({ raised: ["tsunami"] });
+    expect(screen.shell()).toMatchObject({ raised: ["tsunami"], base: [{ id: "D", report: "forecast" }, { id: "E", report: "forecast" }] });
     withTsunami = false;
-    expect(screen.sync()).toMatchObject({ raised: [] });
+    expect(screen.sync()).toMatchObject({ raised: [], base: [] });
     withTsunami = true;
-    expect(screen.sync()).toMatchObject({ raised: [] });
+    expect(screen.sync()).toMatchObject({ raised: [], base: [] });
     expect([screen.at("D")?.layer, screen.at("E")?.layer]).toEqual(["top", "top"]);
   });
 

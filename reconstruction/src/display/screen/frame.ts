@@ -40,7 +40,7 @@ function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, 
     rightCards: cards.some((card) => card.slot == null && card.column === "right"), frame: null };
 }
 
-// 描く 1 回（main.ts の render）: sync を当て、組んだ frame で警報のカードを覆う物を下ろし、下ろしたときだけ組み直す（P4-EEW2-AC07 (3)）。
+// 描く 1 回（main.ts の render）: sync を当て、組んだ frame の覆いで戻す判定と基準の外しを当て、下ろしたときだけ組み直す（P4-EEW2-AC07 (3)(7)）。
 // 返す frame の shell が次の状態
 function settleFrame(input: ShellFrameInput): ShellFrame {
   const sync = shellSync(input.state, input.nowMs);
@@ -49,11 +49,11 @@ function settleFrame(input: ShellFrameInput): ShellFrame {
   const settled = reduceShell(shell, { ...sync, frame: next });
   return settled === shell ? next : screenFrame({ ...input, shell: settled });
 }
-// snapshot を採った時の 1 回（合流しない、D3）。警報のカードと、上げた・開いた物が両方あれば、描くのを待たずに覆う物を下ろす。
+// snapshot を採った時の 1 回（合流しない、D3）。基準が予報で今の報が警報のカードがあれば、描くのを待たずに同じ列で戻す判定を当てる。
 // 待つと、描く前に届いた次の公開で予報へ戻ったとき警報を見ないまま描く（P4-EEW2-AC07 (6)、ヘルツの 3 巡目の P1）
 function receiveShell(input: ShellFrameInput): ShellState {
   const shell = reduceShell(input.shell, shellSync(input.state, input.nowMs));
-  const due = shell.report.includes("warning") && (shell.open || shell.rightRaised || shell.raised.length > 0);
+  const due = shell.base.some((item) => item.report === "forecast" && shell.report[shell.eew.indexOf(item.id)] === "warning");
   return due ? settleFrame({ ...input, shell }).shell : shell;
 }
 
