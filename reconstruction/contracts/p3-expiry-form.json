@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "dc6f57ddfd7a5502a755a9cdb58f864cc55276dde0a3e50e7540886a57331470",
+    "sha256": "6f865ef80ab07de1559efd58fe509e65418e6b470539713bfddbe35fee299a6a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -490,7 +490,7 @@
       },
       {
         "id": "P3-EF-AC04",
-        "requirement": "【発注 1】U-E・U-Q・U-N・U-W・U-F の範囲（設計メモ §14 の :524、Q-EF-SCOPE）: 期限の形は変えず（U-Q は K11、U-N の二段は K13、U-E は EEW の閉じ方、U-W は ③）、AC02・AC03 の根拠の当て方を入れる: U-E は intent の失効（eew-unit.ts:140、復元の :179）と印の回収（:240）。U-Q は記録の回収（seismic-unit.ts:835）と失敗の印の回収を止め、強震保持の解除（:836）と当日の履歴の切替えも verified の時計でだけ当てる。受信の側の切替え（:290、手元の時計の「今日」と dayKey が違えば履歴を空にする）も同じで、unverified の受信では履歴を空にせず、切替えは verified になってから当てる（無いと: 確かめていない時計で今日の件数と最大震度が消える）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01 による）（unverified では当てずに記録をそのまま保つ。無いと: 確かめていない時計で強震保持が外れ、退去で守る段〔:482〕から通常の段へ落ちる。設計メモ :221、AC02 の (1)）。U-N は現況の expired（表示）を AC02 の (2)(3) の形（保留の印、AC05）で当て、現況と情報の回収（nankai-unit.ts:487）を止める。U-W は intent の失効だけ。U-F は validUntil の表示の期限切れを保留の印の形で当て、記憶（noActiveItems＋lapsed、AC05 の (6)）への移行と retainUntil の回収（weather-timeseries-unit.ts:100）を verified に限る。印の分の byte は受理と復元の境界で予約する（AC10 の (5)）。U-E の current・gate の寿命（eew.ts の reclaimEewLifetime）と時計未確認の間の EEW（分岐 P3-CK-D-UNVERIFIED-EEW=A）は EEW の閉じ方の契約のまま 【気象庁の資料との照合（2026-10-25、Q-EF-JMA）】U-F の VPWP50 は ValidDateTime を持たず（jma-2026-head-control-list.txt:157）、validUntil の表示の期限は資料に記述なし（P2-A6 の決め）。U-N の VYSE50〜52 も持たない（jma-2026-head-control-list.txt:142・:145、K13 の Q-NS-JMA）。強震保持と当日の履歴は資料に記述なし 【2026-11-07、P3-SEISMIC-EXPIRY-VIEW-001 の配送により統合担当が改訂】U-Q は unverified でも表示の期限切れだけを保留の印で当てる（事実・守り・当日の履歴は残す。記憶への移行・回収・強震保持の解除・日の切替えは verified のまま）",
+        "requirement": "【発注 1】U-E・U-Q・U-N・U-W・U-F の範囲（設計メモ §14 の :524、Q-EF-SCOPE）: 期限の形は変えず（U-Q は K11、U-N の二段は K13、U-E は EEW の閉じ方、U-W は ③）、AC02・AC03 の根拠の当て方を入れる: U-E は intent の失効（eew-unit.ts:140、復元の :179）と印の回収（:240）。U-Q は記録の回収（seismic-unit.ts:835）と失敗の印の回収を止め、強震保持の解除（:836）と当日の履歴の切替えも verified の時計でだけ当てる。受信の側の切替え（:290、手元の時計の「今日」と dayKey が違えば履歴を空にする）も同じで、unverified の受信では履歴を空にせず、切替えは verified になってから当てる（無いと: 確かめていない時計で今日の件数と最大震度が消える）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）（unverified では当てずに記録をそのまま保つ。無いと: 確かめていない時計で強震保持が外れ、退去で守る段〔:482〕から通常の段へ落ちる。設計メモ :221、AC02 の (1)）。U-N は現況の expired（表示）を AC02 の (2)(3) の形（保留の印、AC05）で当て、現況と情報の回収（nankai-unit.ts:487）を止める。U-W は intent の失効だけ。U-F は validUntil の表示の期限切れを保留の印の形で当て、記憶（noActiveItems＋lapsed、AC05 の (6)）への移行と retainUntil の回収（weather-timeseries-unit.ts:100）を verified に限る。印の分の byte は受理と復元の境界で予約する（AC10 の (5)）。U-E の current・gate の寿命（eew.ts の reclaimEewLifetime）と時計未確認の間の EEW（分岐 P3-CK-D-UNVERIFIED-EEW=A）は EEW の閉じ方の契約のまま 【気象庁の資料との照合（2026-10-25、Q-EF-JMA）】U-F の VPWP50 は ValidDateTime を持たず（jma-2026-head-control-list.txt:157）、validUntil の表示の期限は資料に記述なし（P2-A6 の決め）。U-N の VYSE50〜52 も持たない（jma-2026-head-control-list.txt:142・:145、K13 の Q-NS-JMA）。強震保持と当日の履歴は資料に記述なし 【2026-11-07、P3-SEISMIC-EXPIRY-VIEW-001 の配送により統合担当が改訂】U-Q は unverified でも表示の期限切れだけを保留の印で当てる（事実・守り・当日の履歴は残す。記憶への移行・回収・強震保持の解除・日の切替えは verified のまま）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/src/units/eew/eew-unit.ts",

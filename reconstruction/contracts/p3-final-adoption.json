@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e0d3f0f1201414533b87ab91ededa7bf8bbf5459",
-    "sha256": "9769db0851b35b3abfde6580ee70e3ca35cae00b6eb4e678b34d8d99320e476c",
+    "sha256": "3311624670a44260773b996dff3d71d41f949a3d22ae5b0262f29b89433d9a88",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -299,7 +299,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-seismic-unit.json",
           "reconstruction/contracts/p3-seismic-unit.json:226 «6d9cc710a984a7cb»",
-          "reconstruction/contracts/p3-seismic-unit.json:308 «7df43c18ce6b7fa7»",
+          "reconstruction/contracts/p3-seismic-unit.json:308 «349934f6ae9588ef»",
           "reconstruction/contracts/p3-nankai-unit.json",
           "reconstruction/contracts/p3-volcano-unit.json",
           "reconstruction/contracts/p3-volcano-unit.json:246 «782a63e4c50a5c02»",

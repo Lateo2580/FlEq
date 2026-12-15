@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "9b18ff2db0457e4661fc07516bb8dbdb9a1757ece1d94f206176e124c19bde6a",
+    "sha256": "33b3970ac1836b5b6c5a6c0263ebfe672b5f57c513fbf579fa9177d83469da5f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -356,7 +356,7 @@
           "reconstruction/contracts/p3-persist-premises.md",
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/units/seismic/seismic-unit.ts",
-          "reconstruction/contracts/p3-seismic-unit.json:296 «65c59aac6b31e084»"
+          "reconstruction/contracts/p3-seismic-unit.json:296 «75660d95aae1bf4a»"
         ]
       },
       {
@@ -444,8 +444,8 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/src/units/seismic/seismic-unit.ts",
-          "reconstruction/contracts/p3-seismic-unit.json:302 «4bd7140668b8ee07»",
-          "reconstruction/contracts/p3-seismic-unit.json:303 «74ac4b90acd96a78»",
+          "reconstruction/contracts/p3-seismic-unit.json:302 «b7d97088f28acaba»",
+          "reconstruction/contracts/p3-seismic-unit.json:303 «c4af7164c458485d»",
           "reconstruction/src/runtime/owner-runtime.ts"
         ]
       },
@@ -485,7 +485,7 @@
           "reconstruction/contracts/p3-seismic-unit.json:244 «334ea8e90e3c1d00»",
           "reconstruction/contracts/p3-seismic-unit.json:301 «4f99377abb1a8a42»",
           "reconstruction/contracts/p3-seismic-unit.json:307 «42251c3710913a67»",
-          "reconstruction/contracts/p3-seismic-unit.json:308 «7df43c18ce6b7fa7»",
+          "reconstruction/contracts/p3-seismic-unit.json:308 «349934f6ae9588ef»",
           "reconstruction/contracts/p3-notice-ledger.json",
           "reconstruction/contracts/p3-disaster-capacity.json:85 «32855f95b9d8171e»",
           "reconstruction/contracts/p3-persist-premises.md"
