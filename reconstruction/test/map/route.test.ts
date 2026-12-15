@@ -60,7 +60,12 @@ function get(port: number, path: string): Promise<{ status: number; type: string
 
 describe("P4-MAP-T01 形の file の route（AC01）", () => {
   it("9 層×3 種の v1 は file と同じ byte、ほかの名前と mapDirectory の無い wireAssets は 404、/display は今のまま", async () => {
-    const wire = { htmlPath: join(SCREEN, "index.html"), moduleDirectory: SCREEN };
+    // moduleDirectory には main.js だけを置き、/display/<name>.js が地図の route を足した後もその file を返すかを見る
+    const modules = await fileSystem.mkdtemp(join(tmpdir(), "fleq-m0-modules-"));
+    cleanups.push(() => fileSystem.rm(modules, { recursive: true, force: true }));
+    const script = "export const marker = \"m0-route\";\n";
+    await fileSystem.writeFile(join(modules, "main.js"), script);
+    const wire = { htmlPath: join(SCREEN, "index.html"), moduleDirectory: modules };
     const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: healthy, wireAssets: { ...wire, mapDirectory: SHAPES } });
     cleanups.push(() => server.close());
     for (const layer of LAYERS) for (const kind of ["overview", "zoom", "anchors"]) {
@@ -73,8 +78,8 @@ describe("P4-MAP-T01 形の file の route（AC01）", () => {
       expect((await get(server.port, path)).status, path).toBe(404);
     const html = await get(server.port, "/display");
     expect([html.status, html.body.equals(readFileSync(join(SCREEN, "index.html")))]).toEqual([200, true]);
-    // /display/<name>.js は moduleDirectory の file（ここでは無いので 404 のまま）
-    expect((await get(server.port, "/display/main.js")).status).toBe(404);
+    const main = await get(server.port, "/display/main.js");
+    expect([main.status, main.body.toString("utf8")]).toEqual([200, script]);
 
     const plain = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: healthy, wireAssets: wire });
     cleanups.push(() => plain.close());

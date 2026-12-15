@@ -2,6 +2,7 @@
 // Pi の Chromium で開いて JSON を出す（FLEQ_CHROME で Chromium の実行 file、FLEQ_HEADLESS=0 で画面に出す、--real で画面の大きさを替えない）。
 // 先に tsc（reconstruction/tsconfig.json と screen の tsconfig）が要る。合否は付けない（値は Pi の段 1 で表示設計 spec に写す）。
 import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -36,7 +37,8 @@ async function measure(chrome, url, { shot, emulate = true }) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const shotIndex = process.argv.indexOf("--shot");
-  const shot = shotIndex > 0 ? process.argv[shotIndex + 1] : `map-measure-${Date.now()}.png`;
+  // --shot が無ければ一時の dir に書く（repo に png を残さない）
+  const shot = shotIndex > 0 ? process.argv[shotIndex + 1] : join(tmpdir(), `map-measure-${Date.now()}.png`);
   const server = await servePage("measure.html");
   const chrome = await openChrome({ headless: process.env.FLEQ_HEADLESS !== "0" });
   try {

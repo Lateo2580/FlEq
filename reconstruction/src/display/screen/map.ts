@@ -214,6 +214,7 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
     return [{ code, level, size: area.size, text: row.level, token: row.token ?? "", x, y, box: boxAt(x, y, width, LAYOUT.map.glyph.size) }];
   }).sort((a, b) => b.level - a.level || b.size - a.size || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
   const labels = new Map<string, (typeof fits)[number]>();
+  // 全組の比べは区域の数（forecastLocalE の 188）までで、予測が替わった時だけ走る（受信ごとではない）ので O(n²) のままにする
   for (const fit of fits) if (![...labels.values()].some((placed) => overlaps(placed.box, fit.box))) labels.set(fit.code, fit);
 
   const map: ShellMapPaint[] = codes.map((code) => {
@@ -246,6 +247,7 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
     let cy = my + LAYOUT.map.mark.box / 2 + n.below + h / 2;
     const previous = placed.at(-1);
     if (previous != null && overlaps(boxAt(cx, cy, w, h), previous)) cy = previous.y1 + n.gap + h / 2;
+    // 区域の形と字は限られた範囲にあり、cy は毎回 1px 以上増えるので、その下端を越えれば必ず抜ける（名札は 6 枚まで・1 枚あたり地図の高さの px 数ほどの回数）
     for (;;) {
       const box = boxAt(cx, cy, w, h), other = placed.find((item) => overlaps(item, box));
       if (other != null) { cy = other.y1 + n.gap + h / 2; continue; }

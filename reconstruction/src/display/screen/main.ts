@@ -281,7 +281,7 @@ function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnch
   const lines = svg("use", { id: "map-lines", href: "#map-land-shape", "clip-path": "url(#map-land-clip)" });
   const labels = svg("g"), links = svg("g");
   const region = new Map<string, { group: SVGGElement; path: SVGPathElement }>();
-  for (const { code } of shapePaths(areas, overviewView(mapScale))) {
+  for (const code of new Set(areas.features.map((feature) => feature.properties.code))) {
     const group = svg("g", { display: "none" }), path = svg("path", { id: `map-area-${code}` });
     group.append(path);
     regions.append(group);
@@ -340,16 +340,17 @@ function drawMap(next: ShellFrame): void {
 
 // × 印・つなぐ線（SVG）と名札（HTML）。名札の位置は frame の値のまま（表 §3 の 6）
 function drawMarks(layers: MapLayers, marks: ShellFrame["marks"], view: MapView): void {
-  const m = LAYOUT.map.mark, arm = m.box / 2 - m.arm / (2 * Math.SQRT2);
+  // 腕の端は丸めた線の端（半径 ring/2）が箱 56px の辺に届く所。DS の .fx-epicenter と図の道具の × 印（腕 ±16・線の端 round）に合わせる
+  const m = LAYOUT.map.mark, arm = (m.box - m.ring) / 2;
   const cross = `M${-arm} ${-arm}L${arm} ${arm}M${arm} ${-arm}L${-arm} ${arm}`;
   const shapes: SVGElement[] = [], names: HTMLElement[] = [];
   for (const mark of marks) {
     const [ex, ey] = project(mark.lon, mark.lat);
     const x = view.scale * ex + view.tx, y = view.scale * ey + view.ty;
     if (mark.label != null) shapes.push(svg("line", { class: "map-link", x1: x, y1: y, x2: mark.label.x, y2: mark.label.y }));
-    const g = svg("g", { transform: `translate(${x} ${y})`, fill: "none", "stroke-linecap": "square" });
+    const g = svg("g", { transform: `translate(${x} ${y})`, fill: "none", "stroke-linecap": "round" });
     // 縁は内から ink-dark・ink、芯は token（表 §3 の 5）
-    for (const [token, width] of [["ink", m.arm], ["ink-dark", m.arm - 2 * m.edge], [mark.token, m.arm - 4 * m.edge]] as const) {
+    for (const [token, width] of [["ink", m.ring], ["ink-dark", m.halo], [mark.token, m.core]] as const) {
       const path = svg("path", { d: cross, "stroke-width": width });
       path.style.stroke = mapColor(token) ?? "";
       g.append(path);

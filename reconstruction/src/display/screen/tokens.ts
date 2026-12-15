@@ -32,7 +32,7 @@ const LAYOUT = {
     // 区域の字（§3 の 8）。字の幅は図の道具の実測（「1」、ほかの 1 字、2 字）
     glyph: { size: 24, one: 15.13, digit: 18.23, pair: 42.23 },
     // × 印（§3 の 5、DS-MAP-54 の図の値）: 箱、腕の太さ、縁の太さ
-    mark: { box: 56, arm: 24, edge: 3 },
+    mark: { box: 56, ring: 24, halo: 18, core: 10 },
     // 名札（§3 の 6）。eq の札は地震の札 fx-eq（DS-CSS-11）の大きさを仮に当てた
     name: { text: 30, line: 37.5, border: 2, pad: 6, below: 40, gap: 8, column: 16, link: 2,
       eq: { border: 3, chip: 60, chipH: 48, gap: 8, top: 2, right: 8, bottom: 2, left: 2 }, training: { chip: 84, gap: 8, right: 12 } },
