@@ -1,8 +1,8 @@
-import { readFile } from "node:fs";
+import { readFile, realpath } from "node:fs";
 import { createServer } from "node:http";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { isIPv4, type AddressInfo } from "node:net";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { performance } from "node:perf_hooks";
 
 import type {
@@ -195,7 +195,7 @@ async function startDisplayServer(options: DisplayServerOptions) {
     const path = request.url?.split("?")[0];
     if (request.method !== "GET") return json(response, 405, JSON.stringify({ reason: "methodNotAllowed" }));
     const assets = options.browserAssets;
-    const wire = options.wireAssets, wireModule = wire == null || path == null ? null : WIRE_MODULE_PATH.exec(path)?.[1]; if (wire != null && path === WIRE_HTML_PATH) return asset(response, wire.htmlPath, "text/html; charset=utf-8"); if (wire != null && wireModule != null) return asset(response, join(wire.moduleDirectory, `${wireModule}.js`), "text/javascript; charset=utf-8"); const mapFile = wire?.mapDirectory == null || path == null ? null : WIRE_MAP_PATH.exec(path)?.[1]; if (wire?.mapDirectory != null && mapFile != null) return asset(response, join(wire.mapDirectory, mapFile), "application/json; charset=utf-8"); if (assets != null && path === "/") return asset(response, assets.htmlPath, "text/html; charset=utf-8"); // P4-DW-AC01: 新しい描画の path
+    const wire = options.wireAssets, wireModule = wire == null || path == null ? null : WIRE_MODULE_PATH.exec(path)?.[1]; if (wire != null && path === WIRE_HTML_PATH) return asset(response, wire.htmlPath, "text/html; charset=utf-8"); if (wire != null && wireModule != null) return asset(response, join(wire.moduleDirectory, `${wireModule}.js`), "text/javascript; charset=utf-8"); const mapFile = wire?.mapDirectory == null || path == null ? null : WIRE_MAP_PATH.exec(path)?.[1]; if (wire?.mapDirectory != null && mapFile != null) return insideFile(wire.mapDirectory, mapFile, (file) => asset(response, file, "application/json; charset=utf-8"), () => json(response, 404, JSON.stringify({ reason: "notFound" }))); if (assets != null && path === "/") return asset(response, assets.htmlPath, "text/html; charset=utf-8"); // P4-DW-AC01: 新しい描画の path
     const moduleName = assets == null || path == null ? null : MODULE_PATH.exec(path)?.[1];
     if (assets != null && moduleName != null)
       return asset(response, join(assets.moduleDirectory, `${moduleName}.js`), "text/javascript; charset=utf-8");
@@ -446,3 +446,10 @@ async function settleWireClients(clients: ReadonlySet<WireClient>, stopByMs = In
 }
 // P4-MAP-AC01 (2): 形の file の名前の白い表（9 層×3 種の v1 だけ）が path の確かめ。/ や .. や v1 でない版は一致しない。行を足さない書き方のため file の最後に置く
 const WIRE_MAP_PATH = /^\/display\/map\/((?:pref|forecastLocalE|city|tsunamiArea|weatherPrefecture|weatherPrimary|weatherGroup|weatherCity|floodCity)\.(?:overview|zoom|anchors)\.v1\.json)$/;
+// P4-MAP-AC01 (2): 名前が白い表に合っても、file が symlink で mapDirectory の外を指すなら 404。実の path が dir の中にあるかを確かめてから読む
+function insideFile(directory: string, name: string, found: (file: string) => void, missing: () => void): void {
+  realpath(directory, (rootError, root) => realpath(join(directory, name), (error, file) => {
+    if (rootError != null || error != null || !file.startsWith(root + sep)) return missing();
+    found(file);
+  }));
+}

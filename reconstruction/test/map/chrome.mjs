@@ -34,8 +34,10 @@ async function openChrome({ headless = true } = {}) {
     await new Promise((done) => socket.once("open", done));
   } catch (error) { await close(); throw error; }
   let nextId = 0;
-  const waiting = new Map();
-  socket.on("message", (raw) => { const message = JSON.parse(raw.toString()); waiting.get(message.id)?.(message); });
+  const waiting = new Map(), listeners = new Set();
+  socket.on("message", (raw) => { const message = JSON.parse(raw.toString()); waiting.get(message.id)?.(message); for (const listener of listeners) listener(message); });
+  // CDP の event（id の無い message）を受ける。戻り値で外す
+  const listen = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
   const send = (method, params = {}) => new Promise((done, fail) => {
     const id = ++nextId;
     waiting.set(id, (message) => { waiting.delete(id); if (message.error != null) fail(new Error(message.error.message)); else done(message.result); });
@@ -54,7 +56,7 @@ async function openChrome({ headless = true } = {}) {
     if (emulate) await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
     await send("Page.navigate", { url });
   };
-  return { send, evaluate, until, open, close };
+  return { send, evaluate, until, open, close, listen };
 }
 
 export { openChrome, sleep };

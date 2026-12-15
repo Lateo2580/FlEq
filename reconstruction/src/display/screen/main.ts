@@ -265,7 +265,7 @@ async function loadMap(): Promise<void> {
   }
 }
 
-// 層の順: 陸 → 塗り（段 9 でない区域）→ 震度 7 の外側の枠 → 段 9 の塗り（外側の枠の内の半分と、段 9 どうしの境の枠を隠す）→ 内側の枠 → 県境と海岸 → 区域の字 → × 印
+// 層の順: 陸 → 塗り（段 9 でない区域）→ 県境と海岸 → 震度 7 の外側の枠 → 段 9 の塗り（外側の枠の内の半分と、段 9 どうしの境の枠を隠す）→ 内側の枠 → 区域の字 → × 印。震度 7 の枠は県境の線に覆わせない（表 §3 の 4）
 function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnchorTable): void {
   const n = LAYOUT.map.hatch;
   const pattern = svg("pattern", { id: "map-hatch", patternUnits: "userSpaceOnUse", width: n.line + n.gap, height: n.line + n.gap, patternTransform: "rotate(45)" });
@@ -289,7 +289,7 @@ function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnch
   }
   defs.append(land);
   mapEl.setAttribute("viewBox", `0 0 ${LAYOUT.screen.w} ${LAYOUT.screen.h}`);
-  mapEl.replaceChildren(defs, fill, regions, outside, top, inside, lines, labels, links);
+  mapEl.replaceChildren(defs, fill, regions, lines, outside, top, inside, labels, links);
   mapLayers = { pref, areas, anchors, land, regions, top, outside, inside, labels, links, region };
   mapView = null;
 }

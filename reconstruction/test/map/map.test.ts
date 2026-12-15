@@ -28,17 +28,17 @@ const report = (id: string, letter: Report["letter"], extra: Partial<Report> = {
   ({ id: `normal/${id}`, letter, detectOnly: false, assumed: false, training: false, epi: { lat: 33.2, lon: 132.4 }, name: "豊後水道", ...extra });
 const input = (paints: readonly DisplayPaint[], reports: readonly Report[] = [], cards = reports.length, scale: MapDisplayScale = 100): MapForecastInput =>
   ({ paints, reports, cards, columnEdges: columns(scale) });
-const layer = (value: MapForecastInput, scale: MapDisplayScale = 100) => forecastLayer(value, overviewView(scale), shape, anchors);
+const layer = (value: MapForecastInput, scale: MapDisplayScale = 100) => forecastLayer(value, overviewView(scale), shape, anchors, pref);
 const paintOf = (out: ReturnType<typeof layer>, code: string) => out.map.find((item) => item.code === code);
 
-// 陸の判定は試験の側で独立に持つ（箱の中の 2px ごとの点が区域の多角形の中にあるか、偶奇）
+// 陸の判定は試験の側で独立に持つ（箱の中の 2px ごとの点が区域か県の多角形の中にあるか、偶奇は層ごと）。県の形は北方領土を含む
 function onLand(view: MapView, box: { x0: number; y0: number; x1: number; y1: number }): boolean {
-  const rings = shape.features.flatMap((feature) => {
+  const layers = [shape, pref].map((layer) => layer.features.flatMap((feature) => {
     const c = feature.geometry.coordinates;
     const polys = feature.geometry.type === "Polygon" ? [c] : c;
     return polys.flatMap((poly) => (Array.isArray(poly) ? poly : []).map((r) => points(Array.isArray(r) ? r : []).map(([lon, lat]) => toScreen(view, lon, lat))));
-  });
-  for (let x = box.x0; x <= box.x1; x += 2) for (let y = box.y0; y <= box.y1; y += 2) {
+  }));
+  for (let x = box.x0; x <= box.x1; x += 2) for (let y = box.y0; y <= box.y1; y += 2) for (const rings of layers) {
     let inside = false;
     for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++)
       if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) inside = !inside;
@@ -207,6 +207,9 @@ describe("P4-MAP-T04 × 印と名札（AC05）", () => {
       const label = out.marks[0].label;
       expect(label != null && label.x + 136 / 2 <= columns(scale).right - 16 + 1e-9, `${scale}`).toBe(true);
     }
+    // 50% の択捉島南東沖: 名札は北方領土（pref の 01 にだけある島）にも掛からない
+    const kuril = layer(input([], [report("k", "A", { epi: { lat: 45.4, lon: 149.8 }, name: "択捉島南東沖" })], 1, 50), 50).marks[0].label;
+    expect(kuril != null && !onLand(overviewView(50), nameBox(kuril, 30 * 6 + 12 + 4, 41.5))).toBe(true);
     for (const [scale, right] of [[70, 1498], [60, 1556], [50, 1614]] as const) {
       expect(toScreen(overviewView(scale), 154, 44)[0]).toBeCloseTo(1626.96, 2);
       const label = layer(input([], [report("e", "A", { epi: { lat: 44, lon: 154 } })], 1, scale), scale).marks[0].label;
@@ -250,6 +253,20 @@ describe("P4-MAP-T05 札「予測震度」と震度 7 の枠（AC06）", () => {
     expect(paintOf(small, "622")?.int7Edge).toBeNull();
     const group = layer(input(["213", "210", "211", "212", "220", "233"].map((code) => [code, 9]), [], 0, 90), 90);
     expect(Object.fromEntries(group.map.map((item) => [item.code, item.int7Edge]))).toEqual({ 213: "inside", 210: "outside", 211: "outside", 212: "outside", 220: "outside", 233: "outside" });
+  });
+});
+
+describe("P4-MAP-AC03 (5) 形の file の読み戻しの境界", () => {
+  it("座標・代表点・範囲に数でない要素や余分な要素がある file と、代表点が 0 件の file は null", () => {
+    const area = { type: "Feature", properties: { code: "100" }, geometry: { type: "Polygon", coordinates: [[[141, 43], [142, 43], [142, 44], [141, 43]]] } };
+    const shapes = (coordinate: unknown[]) => ({ type: "FeatureCollection", features: [{ ...area, geometry: { type: "Polygon", coordinates: [[coordinate, [142, 43], [142, 44], [141, 43]]] } }] });
+    expect(readShapes(shapes([141, 43]))).not.toBeNull();
+    expect(readShapes(shapes([141, 43, "x"]))).toBeNull();
+    const table = (anchor: unknown[], bounds: unknown[] = [141, 43, 142, 44]) => ({ schemaVersion: 1, layer: "forecastLocalE", anchors: [{ code: "100", anchor, bounds }] });
+    expect(readAnchors(table([141.5, 43.5]))).not.toBeNull();
+    expect(readAnchors(table([141.5, 43.5, "x"]))).toBeNull();
+    expect(readAnchors(table([141.5, 43.5], [141, 43, 142, "x"]))).toBeNull();
+    expect(readAnchors({ schemaVersion: 1, layer: "forecastLocalE", anchors: [] })).toBeNull();
   });
 });
 

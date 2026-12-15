@@ -87,6 +87,22 @@ describe("P4-MAP-T01 形の file の route（AC01）", () => {
     expect((await get(plain.port, "/display")).status).toBe(200);
   });
 
+  it("許した名前でも mapDirectory の外を指す symlink は 404、中を指す symlink は 200", async () => {
+    const root = await fileSystem.mkdtemp(join(tmpdir(), "fleq-m0-link-"));
+    cleanups.push(() => fileSystem.rm(root, { recursive: true, force: true }));
+    const shapes = join(root, "shapes");
+    await fileSystem.mkdir(shapes);
+    await fileSystem.writeFile(join(root, "outside.json"), "{\"secret\":1}");
+    await fileSystem.writeFile(join(shapes, "real.json"), "{\"inside\":1}");
+    await fileSystem.symlink(join(root, "outside.json"), join(shapes, "pref.overview.v1.json"));
+    await fileSystem.symlink(join(shapes, "real.json"), join(shapes, "pref.zoom.v1.json"));
+    const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: healthy, wireAssets: { htmlPath: join(SCREEN, "index.html"), moduleDirectory: SCREEN, mapDirectory: shapes } });
+    cleanups.push(() => server.close());
+    expect((await get(server.port, "/display/map/pref.overview.v1.json")).status).toBe(404);
+    const inside = await get(server.port, "/display/map/pref.zoom.v1.json");
+    expect([inside.status, inside.body.toString("utf8")]).toEqual([200, "{\"inside\":1}"]);
+  });
+
   it("host は wireAssets に reconstruction/assets/gis/shapes を渡す", async () => {
     const path = await fileSystem.mkdtemp(join(tmpdir(), "fleq-m0-host-"));
     cleanups.push(() => fileSystem.rm(path, { recursive: true, force: true }));

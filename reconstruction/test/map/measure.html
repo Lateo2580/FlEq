@@ -24,7 +24,8 @@ const NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("map");
 const view = overviewView(100);
 const TOKENS = ["int-1", "int-2", "int-3", "int-4", "int-5m", "int-5p", "int-6m", "int-6p", "int-7"];
-const paint = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame((t) => done(t))));
+// 時間は measure.mjs が Chrome の描画 trace から数える（ここで置く mark の後の最初の commit の後の DrawFrame）。rAF は次の段へ進む待ちにだけ使う
+const nextFrames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
 const read = async (name) => readShapes(await (await fetch(`/display/map/${name}.v1.json`)).json());
 
 function draw(paths, fill = COLORS.land) {
@@ -41,16 +42,16 @@ function draw(paths, fill = COLORS.land) {
   return group;
 }
 
-// (1) city の層の overview と zoom: 読み終えてから最初の paint、全区域の塗りを替えてから次の paint、DOM の要素の数
+// (1) city の層の overview と zoom: 読み終えてから最初の paint（mark m0-<lod>-draw）、全区域の塗りを替えてから次の paint（m0-<lod>-repaint）、DOM の要素の数
 async function layer(lod) {
   const shapes = await read(`city.${lod}`);
-  const t0 = performance.now();
+  performance.mark(`m0-${lod}-draw`);
   const group = draw(shapePaths(shapes, view));
-  const firstPaintMs = (await paint()) - t0;
-  const t1 = performance.now();
+  await nextFrames();
+  performance.mark(`m0-${lod}-repaint`);
   [...group.children].forEach((path, i) => path.setAttribute("fill", COLORS[TOKENS[i % TOKENS.length]]));
-  const repaintMs = (await paint()) - t1;
-  return { codes: group.children.length, firstPaintMs, repaintMs, elements: svg.querySelectorAll("*").length + 1 };
+  await nextFrames();
+  return { codes: group.children.length, elements: svg.querySelectorAll("*").length + 1 };
 }
 
 // 点が区域の多角形の中にあるか（偶奇）。zoom の形の頂点を写して数える
@@ -72,8 +73,9 @@ window.__measure = async () => {
   const zoom = await layer("zoom");
   // (2) 全体図の pref の層から代表の県の city の zoom の層へ替える要求から最初の paint まで
   draw(shapePaths(await read("pref.overview"), view));
-  await paint();
-  const t0 = performance.now();
+  await nextFrames();
+  // 替える要求の時刻（m0-switch）と、DOM を替える直前（m0-switch-change）。読む間に別の frame が出ても、替えた後の commit から数える
+  performance.mark("m0-switch");
   const cityZoom = await read("city.zoom");
   const own = { type: cityZoom.type, features: cityZoom.features.filter((item) => item.properties.code.startsWith(PREF)) };
   // 県の city の外接を全体図の箱（100%）へ寄せる view
@@ -84,16 +86,14 @@ window.__measure = async () => {
   }
   const s = Math.min(720 / (x1 - x0), 1000 / (y1 - y0));
   const zoomed = { scale: s, tx: 600 + (720 - (x1 - x0) * s) / 2 - s * x0, ty: 40 + (1000 - (y1 - y0) * s) / 2 - s * y0 };
+  performance.mark("m0-switch-change");
   const group = draw(shapePaths(own, zoomed));
-  const switchMs = (await paint()) - t0;
-  // drag: 要求した点の列に合わせて group を動かし、提示された frame の間隔を数える（runner が mouse を動かす）
-  const intervals = [];
-  window.__dragLog = intervals;
-  let last = null, start = null, moving = false;
-  const tick = (t) => { if (last != null) intervals.push(t - last); last = t; if (moving) requestAnimationFrame(tick); };
-  window.addEventListener("pointerdown", (e) => { start = [e.clientX, e.clientY]; moving = true; last = null; requestAnimationFrame(tick); });
+  await nextFrames();
+  // drag: 要求した点の列に合わせて group を動かす（runner が mouse を動かす）。提示された frame の間隔は m0-drag-start〜m0-drag-end の間の DrawFrame から数える
+  let start = null;
+  window.addEventListener("pointerdown", (e) => { start = [e.clientX, e.clientY]; performance.mark("m0-drag-start"); });
   window.addEventListener("pointermove", (e) => { if (start != null) group.setAttribute("transform", `translate(${e.clientX - start[0]} ${e.clientY - start[1]})`); });
-  window.addEventListener("pointerup", () => { moving = false; start = null; group.removeAttribute("transform"); });
+  window.addEventListener("pointerup", () => { start = null; group.removeAttribute("transform"); performance.mark("m0-drag-end"); });
   // hit test: 各区域の代表点（anchors）を画面に写し、elementFromPoint が返すコードと zoom の形の内外の判定を比べる
   const anchors = (await (await fetch("/display/map/city.anchors.v1.json")).json()).anchors.filter((item) => item.code.startsWith(PREF)).slice(0, 20);
   // viewBox は画面の中央に縦横の比を保って収まる（preserveAspectRatio の既定）
@@ -105,7 +105,7 @@ window.__measure = async () => {
     const own = inside(cityZoom, code, px, py);
     return { code, x, y, returned: got, inside: own, match: (got === code) === own };
   });
-  return { overview, zoom, pref: PREF, switchMs, hits, hitMatch: hits.every((item) => item.match) };
+  return { overview, zoom, pref: PREF, hits, hitMatch: hits.every((item) => item.match) };
 };
 window.__measureReady = true;
 </script>

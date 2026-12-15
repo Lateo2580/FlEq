@@ -44,7 +44,7 @@ type Point = readonly [number, number];
 type Polygon = readonly (readonly Point[])[];
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === "object" && value != null && !Array.isArray(value);
 const point = (value: unknown): Point | null =>
-  Array.isArray(value) && value.length >= 2 && typeof value[0] === "number" && typeof value[1] === "number" && Number.isFinite(value[0]) && Number.isFinite(value[1]) ? [value[0], value[1]] : null;
+  Array.isArray(value) && value.length === 2 && typeof value[0] === "number" && typeof value[1] === "number" && Number.isFinite(value[0]) && Number.isFinite(value[1]) ? [value[0], value[1]] : null;
 function ring(value: unknown): Point[] | null {
   if (!Array.isArray(value) || value.length < 3) return null;
   const out: Point[] = [];
@@ -81,13 +81,14 @@ function readShapes(value: unknown): AreaShapeLayer | null {
 }
 
 function readAnchors(value: unknown): AreaAnchorTable | null {
-  if (!isRecord(value) || typeof value.schemaVersion !== "number" || typeof value.layer !== "string" || !Array.isArray(value.anchors)) return null;
+  if (!isRecord(value) || typeof value.schemaVersion !== "number" || typeof value.layer !== "string" || !Array.isArray(value.anchors) || value.anchors.length === 0) return null;
   const anchors: AreaAnchorTable["anchors"][number][] = [];
   for (const item of value.anchors) {
-    if (!isRecord(item) || typeof item.code !== "string" || !Array.isArray(item.bounds) || !item.bounds.every((n) => typeof n === "number")) return null;
-    const anchor = point(item.anchor);
-    if (anchor == null) return null;
-    anchors.push({ code: item.code, anchor: [anchor[0], anchor[1]], bounds: item.bounds.filter((n): n is number => typeof n === "number") });
+    // bounds は G0 の [西, 南, 東, 北]。代表点と同じく、数でない要素や余分な要素があれば形の file ごと拒む
+    if (!isRecord(item) || typeof item.code !== "string" || !Array.isArray(item.bounds) || item.bounds.length !== 4) return null;
+    const anchor = point(item.anchor), low = point(item.bounds.slice(0, 2)), high = point(item.bounds.slice(2));
+    if (anchor == null || low == null || high == null) return null;
+    anchors.push({ code: item.code, anchor: [anchor[0], anchor[1]], bounds: [low[0], low[1], high[0], high[1]] });
   }
   return { schemaVersion: value.schemaVersion, layer: value.layer, anchors };
 }
@@ -159,7 +160,7 @@ function nameSize(text: string, lettered: boolean, training: boolean): readonly 
   return [training ? n.training.chip + n.training.gap + chars + n.training.right + 2 * n.border : chars + 2 * n.pad + 2 * n.border, n.line + 2 * n.border];
 }
 
-// 画面の px の箱が陸（形の層の区域）に掛かるか。外接で先に絞る
+// 画面の px の箱が形の層の区域に掛かるか。外接で先に絞る
 function hitsLand(box: Box, areas: ReadonlyMap<string, Area>, view: MapView): boolean {
   const b: Box = { x0: (box.x0 - view.tx) / view.scale, y0: (box.y0 - view.ty) / view.scale, x1: (box.x1 - view.tx) / view.scale, y1: (box.y1 - view.ty) / view.scale };
   for (const area of areas.values()) {
@@ -191,8 +192,9 @@ function segmentHitsBox(ax: number, ay: number, px: number, py: number, b: Box):
   return true;
 }
 
-function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeLayer, anchors: AreaAnchorTable): MapForecastLayer {
-  const areas = areasOf(shape);
+// land は pref の形。名札が陸に掛かるかを見るのに使う（forecastLocalE の区域に無い北方領土も陸に数える）
+function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeLayer, anchors: AreaAnchorTable, land: AreaShapeLayer): MapForecastLayer {
+  const areas = areasOf(shape), prefs = areasOf(land);
   const anchorOf = new Map(anchors.anchors.map((item) => [item.code, item.anchor] as const));
   // 同じコードは大きい段で 1 つ（0 と −1 なら 0、AC04 (1)）。表に無い段と形の層に無いコードは入れない
   const levels = new Map<string, number>();
@@ -247,11 +249,11 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
     let cy = my + LAYOUT.map.mark.box / 2 + n.below + h / 2;
     const previous = placed.at(-1);
     if (previous != null && overlaps(boxAt(cx, cy, w, h), previous)) cy = previous.y1 + n.gap + h / 2;
-    // 区域の形と字は限られた範囲にあり、cy は毎回 1px 以上増えるので、その下端を越えれば必ず抜ける（名札は 6 枚まで・1 枚あたり地図の高さの px 数ほどの回数）
+    // 区域・県の形と字は限られた範囲にあり、cy は毎回 1px 以上増えるので、その下端を越えれば必ず抜ける（名札は 6 枚まで・1 枚あたり地図の高さの px 数ほどの回数）
     for (;;) {
       const box = boxAt(cx, cy, w, h), other = placed.find((item) => overlaps(item, box));
       if (other != null) { cy = other.y1 + n.gap + h / 2; continue; }
-      if (!textBoxes.some((item) => overlaps(item, box)) && !hitsLand(box, areas, view)) break;
+      if (!textBoxes.some((item) => overlaps(item, box)) && !hitsLand(box, areas, view) && !hitsLand(box, prefs, view)) break;
       cy += 1;
     }
     placed.push(boxAt(cx, cy, w, h));
