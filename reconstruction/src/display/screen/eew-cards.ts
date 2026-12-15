@@ -12,10 +12,9 @@ const SHADES = ["zero", "i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7"
 const INNER = LAYOUT.right.w - 2 * (E.padX + E.line);
 
 // 字の幅（em）。書体は字ごとに幅が違い（BIZ UDPGothic）、DOM を測らないので、字の種類ごとの幅で折れる行の数を出す。
-// 数字と空白は DS-GAP-09 の実測（30px で数字 22.80px〔「1」の 18.91px より広い方〕、半角の空白 10.02px、全角の空白 20.00px）。ほかの半角は DS-TYPE-16 の上界 0.8em。
-// shortcut: 仮名 0.85em・約物 0.5em は字の種類ごとの実測が無く、DS-EEWS-19 の字の組（1 行・2 行）と DS-EEWS-06 の 508px に合う値。smoke の上限の場面で行からはみ出したら実測の表に替える
-const glyph = (ch: string): number => (/[0-9]/.test(ch) ? 0.76 : ch === " " ? 0.334 : ch === "\u3000" ? 0.667 : /[\u0021-\u007e\uff61-\uff9f]/.test(ch) ? 0.8
-  : /[、。，．・（）「」『』［］〔〕：；]/.test(ch) ? 0.5 : /[\u3041-\u30ff]/.test(ch) ? 0.85 : 1);
+// 見積もりは使う太さ（400・700）の実の字の最大以上: 数字と空白は DS-GAP-09（30px で数字 22.80px、半角の空白 10.02px、全角の空白 20.00px）、
+// ほかの半角は Mac mini の Chrome で 1 字ずつ量った最大（700 の W 1.058em）、仮名・約物・漢字は 1em（同じ実測で全部 1.000）
+const glyph = (ch: string): number => (/[0-9]/.test(ch) ? 0.76 : ch === " " ? 0.334 : ch === "\u3000" ? 0.667 : /[\u0021-\u007e\uff61-\uff9f]/.test(ch) ? 1.06 : 1);
 // 行の数は描画と同じ折り方で数える: body の keep-all で空白の所で折り、1 行に入らない語は字の途中で折る（overflow-wrap: anywhere）
 function lines(text: string, size: number, width: number): number {
   let count = 1, used = 0;

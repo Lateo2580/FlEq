@@ -33,7 +33,7 @@ const patch = (pattern, replacement) => {
   main = main.replace(pattern, replacement);
 };
 // frame の map・marks・mapTitle・status を window.__mapFrame で差し替える（値をつなぐ E0 発注 2 の前の検収）
-patch(/const next = screenFrame\(\{ state: client, nowMs: now, page, innerPage, shell \}\);/, (call) => `${call.replace("const next", "const base")} const next = window.__mapFrame == null ? base : { ...base, ...window.__mapFrame };`);
+patch(/clipMiddle\(next\.cover\);/, (call) => `if (window.__mapFrame != null) next = { ...next, ...window.__mapFrame }; ${call}`);
 patch(/const view = overviewView\(mapScale\);/, "const view = overviewView(window.__mapScale ?? mapScale);");
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();");
 writeFileSync(join(modules, "main.js"), main);
