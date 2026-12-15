@@ -141,11 +141,11 @@ describe("P3-C3A execution split (TEST-PATH (2): publisher with in-process owner
       if (!("output" in reply)) continue;
       expect(Object.keys(reply.output).sort()).toEqual(outputKeys);
       for (const delta of reply.output.units) {
-        expect(Object.keys(delta).sort()).toEqual([...deltaKeys, ...reply.kind === "restored" ? ["restoration"] : [], ...delta.unit === "U-Q" ? ["quakeBytes"] : []].sort()); // quakeBytes: P4-UQR3-AC07 (2)
+        expect(Object.keys(delta).sort()).toEqual(reply.kind === "restored" ? [...deltaKeys, "restoration"].sort() : deltaKeys);
         expect((delta.pendingIntents ?? []).every((intent) => intent.disposition === "pending")).toBe(true);
       }
       if (reply.kind === "restored") for (const unit of reply.units)
-        expect(Object.keys(unit).sort()).toEqual([...deltaKeys, "inputBoundary", "restoration", "saves", ...unit.unit === "U-Q" ? ["quakeBytes"] : []].sort());
+        expect(Object.keys(unit).sort()).toEqual([...deltaKeys, "inputBoundary", "restoration", "saves"].sort());
     }
     expect([...seen].sort()).toEqual(["checkpointDone", "checkpointGrant", "deadline", "deadlineDone", "input", "inputDone",
       "intentUpdate", "intentUpdateDone", "restore", "restored"]);

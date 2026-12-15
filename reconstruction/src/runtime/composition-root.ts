@@ -60,7 +60,7 @@ import { typhoonUnit } from "../units/typhoon/typhoon-unit";
 import { tsunamiUnit } from "../units/tsunami/tsunami-unit";
 import { weatherCurrentUnit } from "../units/weather-current/weather-current-unit";
 import { weatherTimeseriesUnit } from "../units/weather-timeseries/weather-timeseries-unit";
-import { dateValue, projectSnapshot, quakeArrayBytes } from "../view-projector/view-projector";
+import { dateValue, projectSnapshot } from "../view-projector/view-projector";
 import { WIRE_INDEX_PAGE, placeUnits, wireChanged, wirePage } from "./owner-runtime";
 import { completeDiagnostic } from "./runtime-diagnostic";
 import {
@@ -818,7 +818,7 @@ class RuntimeCompositionRoot {
   private absorb(place: ExecutionPlace, output: OwnerOutput, evidenceSequence: number | null, clock: ClockReading): boolean {
     if (this.late(place) || isEmptyOutput(output)) return false;
     const state = this.state;
-    if (this.measuring != null) reflectUnsaved(this.measuring, state.mirror, output.units); for (const unit of output.units) if (unit.view?.unit === "U-Q" && unit.quakeBytes != null) quakeArrayBytes(unit.view.daily, unit.quakeBytes);
+    if (this.measuring != null) reflectUnsaved(this.measuring, state.mirror, output.units);
     this.current = { ...state, mirror: applyDeltas(state.mirror, output.units),
       confirmation: confirmOutput(state.confirmation, this.units, output, clock, evidenceSequence) };
     // P3-REC-AC09 (1)(2): unit×operation ごとの最後の負の証拠の入力番号（absorb ごとに O(証拠)）。

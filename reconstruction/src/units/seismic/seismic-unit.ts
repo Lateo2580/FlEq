@@ -195,7 +195,7 @@ const historyDeadline = (history: SeismicDailyHistory): number => Math.min(minOf
 function expireHistory(history: SeismicDailyHistory, now: number): SeismicDailyHistory {
   const recent = history.recent.filter((row) => rowMs(row) + DAY_MS > now), counted = history.counted.filter((pair) => pair[2] + DAY_MS > now), top = history.maxInt == null ? null : knownStage(history.maxInt);
   const rest = top != null && history.counted.some((pair) => pair[2] + DAY_MS <= now && pair[1] >= top) ? counted.reduce((max, [, stage]) => Math.max(max, stage), -1) : null;
-  return { maxInt: rest == null ? history.maxInt : rest < 0 ? null : stageText(rest), counted: counted.length === history.counted.length ? history.counted : counted, recent: recent.length === history.recent.length ? history.recent : recent };
+  if (counted.length !== history.counted.length) sumCache.set(counted, countedBytes(history.counted) - history.counted.reduce((sum, pair) => pair[2] + DAY_MS > now ? sum : sum + pairBytes(pair), 0) - commas(history.counted.length) + commas(counted.length)); return { maxInt: rest == null ? history.maxInt : rest < 0 ? null : stageText(rest), counted: counted.length === history.counted.length ? history.counted : counted, recent: recent.length === history.recent.length ? history.recent : recent }; // AC07 (2): 残った組は数え直さず、外した組の byte を引く
 }
 function dailyDeadline(daily: Daily): number {
   return Math.min(...OPERATIONS.map((operation) => historyDeadline(daily[operation])));

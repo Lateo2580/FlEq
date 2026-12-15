@@ -189,6 +189,15 @@ function fullState(rowsOf: Readonly<Record<(typeof OPS)[number], number>>, pairC
     recent: Array.from({ length: count }, (_, index) => ({ ...template, eventId: String(20261214000000 + count - index), originTimeRaw: iso(ms(14, "12:00:00") - index * 1_000) })) });
   return { ...emptyState(), daily: { normal: history("normal", rowsOf.normal), training: history("training", rowsOf.training), test: history("test", rowsOf.test) } };
 }
+// run の間の JSON.stringify のうち、地震 24時間の行（SeismicRecentQuake）と数えた組（[EventID, 段階, 時刻]）の数。
+async function serialized(run: () => unknown): Promise<readonly [number, number]> {
+  const spy = vi.spyOn(JSON, "stringify");
+  let values: unknown[] = [];
+  try { await run(); values = spy.mock.calls.map(([value]) => value as unknown); } finally { spy.mockRestore(); }
+  const row = (value: unknown) => value != null && typeof value === "object" && "hypocenterName" in value && "eventId" in value;
+  const pair = (value: unknown) => Array.isArray(value) && value.length === 3 && typeof value[0] === "string" && typeof value[2] === "number";
+  return [values.filter(row).length, values.filter(pair).length];
+}
 // 読むだけの checkpoint の file system（slot の名前 → 中身）。
 const slots = (files: Readonly<Record<string, Uint8Array>>): CheckpointFileSystem => ({ readFile: (path) => files[path.split(/[\\/]/).at(-1) ?? ""] ?? null,
   unlinkSync: () => {}, mkdir: async () => {}, open: async () => { throw new Error("read only"); }, rename: async () => {}, syncDirectory: async () => {} });
@@ -337,18 +346,36 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
     expect(trio(tick(late, now))).toEqual([0, 0, 0]);
   });
 
-  // 契約境界 P4-UQR3-AC07 (2): owner の state を structuredClone で越えた後も、変わっていない行・組の byte を数え直さない。
-  it("P4-UQR3-T02 contractBoundary / AC07 (2): through the owner's clone, one receive measures only the rows and pairs it changed", async () => {
+  // 契約境界 P4-UQR3-AC07 (2): 変わらない行・組の byte を数え直さない。期待は「変わった要素の数 × 数える所の数」で書く。
+  // 数える所は unit の予約（owner）・新しい経路の投影・旧の経路の投影の 3 つ（root の 2 つは structuredClone の後の view を数える）。
+  it("P4-UQR3-T02 contractBoundary / AC07 (2): through the owner's clone, one new quake is measured once per counting site", async () => {
     const { h, send } = await bootRows();
     for (let index = 0; index < 40; index++) await send(String(20990101100000 + index), iso(AT - (60 - index) * 60_000));
-    const spy = vi.spyOn(JSON, "stringify");
-    let values: unknown[] = [];
-    try { await send("20990101113000", iso(AT - 15 * 60_000)); values = spy.mock.calls.map(([value]) => value as unknown); } finally { spy.mockRestore(); }
-    const row = (value: unknown) => value != null && typeof value === "object" && "hypocenterName" in value && "eventId" in value;
-    const pair = (value: unknown) => Array.isArray(value) && value.length === 3 && typeof value[0] === "string" && typeof value[2] === "number";
-    // 新しい行と組の各 2 回（unit の予約の数えと owner の quakeArrayBytes）と、旧の経路の通常の 9 行（切った配列は毎回新しい、D-LEGACY）だけ。root で数え直すと 41 行・41 組の分が足される。
-    expect([values.filter(row).length, values.filter(pair).length]).toEqual([11, 2]);
+    // 変わった要素は新しい行 1・新しい組 1（通常の区分。新しい行は旧の経路の 9 行に入る）。
+    expect(await serialized(() => send("20990101113000", iso(AT - 15 * 60_000)))).toEqual([3, 3]);
   }, 60_000);
+
+  it("P4-UQR3-T02 contractBoundary / AC07 (2): after the deadline takes one pair, the next receive measures only that pair and the new one", async () => {
+    let s = emptyState();
+    for (let index = 0; index < 40; index++)
+      s = receive(s, decodeXml(quake({ id: String(20261214000000 + index), at: iso(ms(14, "00:01:00") + index * 60_000), origin: iso(ms(14, "00:00:00") + index * 60_000) }), "VXSE53"), clock(ms(14, "12:00:00"))).state;
+    const due = ms(15, "00:00:00");
+    // 期限の入力で外れるのは最も古い 1 行・1 組。その組の byte を引く 1 回だけ数える（行は外すだけ）。続く受信で変わるのは新しい行 1・組 1 で、残った 39 組は数え直さない。
+    let expired = s;
+    const deadline = await serialized(() => { expired = reduceSeismicUnit(s, { kind: "deadline", clock: clock(due) }).state; });
+    const next = await serialized(() => receive(expired, decodeXml(quake({ id: "20261215000100", at: D(15, "00:02:00"), origin: D(15, "00:01:00") }), "VXSE53"), clock(due + 60_000)));
+    expect([trio(expired), deadline, next]).toEqual([[39, 39, 0], [0, 1], [1, 1]]);
+  });
+
+  it("P4-UQR3-T02 contractBoundary / AC07 (2) AC09: the legacy path's cut 9 rows are not re-measured across a structuredClone", async () => {
+    const { input } = await baseInput();
+    const big = fullState({ normal: 256, training: 9, test: 9 }, 2047); // 組は上限の 1 つ手前（新しい地震が組に入る）
+    const first = projectSnapshot({ ...input, earthquake: structuredClone(toSeismicView(big)) }, null);
+    const step = receive(big, decodeXml(quake({ id: "20261214130000", at: D(14, "13:01:00"), origin: D(14, "13:00:00") }), "VXSE53"), clock(ms(14, "13:01:00")));
+    const view = structuredClone(toSeismicView(step.state));
+    // 変わった要素は新しい行 1（通常の 9 行の先頭に入る）と新しい組 1。ほかの 26 行・6,141 組は数え直さない。
+    expect(await serialized(() => projectSnapshot({ ...input, earthquake: view, displayChanges: step.displayChanges }, first.state))).toEqual([1, 1]);
+  });
 
   // 契約境界 P4-UQR3-AC05 (3): 12:00:00 に受け付けの上限 8 を埋め、切断・完了・12:00:02 の期限・owner の停止が重なっても、枠は 1 回ずつ戻って 0 に戻る。
   it("P4-UQR3-T02 contractBoundary / AC05 (3): the 8 detail slots come back once each through disconnect, completion, the deadline and an owner stop", async () => {
