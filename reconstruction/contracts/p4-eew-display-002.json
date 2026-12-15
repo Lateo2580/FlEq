@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "1efad8c72d23ea0de44bf2467f3ab33b42570bfefaa90c01232d8ed534506a3d",
+    "sha256": "f09f98e8cb9d691a0002ba90d648a0c00aac47198ae935284b9ca737b88a44d4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -284,7 +284,7 @@
     "contractId": "P4-EEW-DISPLAY-002",
     "mode": "implementation",
     "objective": "E0 発注 1b（計画:122）: 緊急地震速報のカードの描画（大小のカード・取消のカードの中の形・札・区域名・件数の箱）と、その描画に要る wire（区域の Condition の字、2 件のカードの区域の行）と S0 の状態と配置（wire の slot と形による決まった位置と時計、取消のカードの高さ、暗い今日の地震を押して開く形、下げたカードを続報で戻す形）を入れ、試験で固める。作者の裁定 2026-12-13 19:31・19:33 の 7 件（うち D12 は後の置き場の契約へ送り、1b は決まった位置）と 2026-12-06 18:29 のページ L の答えと 2026-12-15 朝の答えを当てる（表 §1）。移したカードを取消のカードの下へ詰める置き場（後の置き場の契約）・取消のカードを下ろす形・時計未確認の印・地図の塗りと × 印・設定した地域は本契約の外（outOfScope）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約の境界に限り、各テストがどれに当たるかを成果物に 1 行で書く。設計の表は reconstruction/contracts/p4-eew-display-002-tables.md",
-    "baseOid": "unassigned",
+    "baseOid": "ca8d77c041d4775723afff016df33e757b4a3456",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
