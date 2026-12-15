@@ -132,7 +132,8 @@ async function run() {
   await evaluate(layerIn(100, paints, [bungo], 1));
   await nextPaint();
   const after = await top(), bottom = await statusBottom();
-  check("T07 状態の札が出ると札「予測震度」はその下端＋16px", before === "40px" && bottom != null && Math.abs(parseFloat(after) - (bottom + 16)) < 0.5, `${before} → ${after}、状態の札の下端 ${bottom}`);
+  // offsetTop・offsetHeight は整数に丸めて返す（状態の札の高さ 65.5px は 66 になる）ので、1px まで許す
+  check("T07 状態の札が出ると札「予測震度」はその下端＋16px", before === "40px" && bottom != null && Math.abs(parseFloat(after) - (bottom + 16)) <= 1, `${before} → ${after}、状態の札の下端 ${bottom}`);
   await evaluate(`window.__status = null; true`);
 
   // 571 だけ段 9、段 0 と段 −1 を足す

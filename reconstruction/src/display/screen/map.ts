@@ -214,7 +214,7 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
     return [{ code, level, size: area.size, text: row.level, token: row.token ?? "", x, y, box: boxAt(x, y, width, LAYOUT.map.glyph.size) }];
   }).sort((a, b) => b.level - a.level || b.size - a.size || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
   const labels = new Map<string, (typeof fits)[number]>();
-  // 全組の比べは区域の数（forecastLocalE の 188）までで、予測が替わった時だけ走る（受信ごとではない）ので O(n²) のままにする
+  // 全組の比べは区域の数（forecastLocalE の 188）までなので O(n²) のままにする。forecastLayer を呼ぶ頻度は E0 発注 2 が決める（Q-MAP-SHAPES-TO-FRAME）
   for (const fit of fits) if (![...labels.values()].some((placed) => overlaps(placed.box, fit.box))) labels.set(fit.code, fit);
 
   const map: ShellMapPaint[] = codes.map((code) => {
