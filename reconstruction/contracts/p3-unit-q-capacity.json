@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "4f9ae04ed5e9fe0e051d2b5430fe0678f5583938a547edd2e37bf4a33ecc5c46",
+    "sha256": "0f701ce0878a2101627b04fc4f215a643f0a415b6b0448738dc4187fd4a91f84",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -483,7 +483,7 @@
           "reconstruction/contracts/p3-seismic-unit.json",
           "reconstruction/contracts/p3-seismic-unit.json:236 «a40033dc8bd9e780»",
           "reconstruction/contracts/p3-seismic-unit.json:244 «334ea8e90e3c1d00»",
-          "reconstruction/contracts/p3-seismic-unit.json:301 «db6a9e48accd314c»",
+          "reconstruction/contracts/p3-seismic-unit.json:301 «4f99377abb1a8a42»",
           "reconstruction/contracts/p3-seismic-unit.json:307 «42251c3710913a67»",
           "reconstruction/contracts/p3-seismic-unit.json:308 «400aa754eeec502b»",
           "reconstruction/contracts/p3-notice-ledger.json",

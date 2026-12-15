@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "def1670f74b03f9ef81aec86fae024d1f12f587618774c754147b5f946ac93d7",
+    "sha256": "0fd9832a2421f2e013e78264beecbed2c52cd4741651e887ec1173d39671f657",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -1145,7 +1145,7 @@
         "id": "P4-EEW-AC06",
         "requirement": "wire の大きさと版: display-vocab.ts の WIRE_LIMITS に cancelText 192（JSON の escape 後の UTF-8 byte、今の cutText）を足し、p4-display-wire-max.mjs の LIMIT にも同じ値を足す。p4-display-wire-max.mjs の eewHeader に cancel（at は今の時刻の上限、text は 192 byte いっぱいの escape の後の最長、form は small）と slot（column は right）を足して数え直し、display-wire.ts の NEW_PATH_FIXED_BOUND を script の出力の newPath の値にし、型の最大の試験（display-wire.test.ts の P4-DW-T01）が 262,144 以下で通る。版は p4-display-wire-v3 のまま（P4-EEW-D-WIRE-VERSION）。script の出力の前と後の数を成果物に書く",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:741 «f7e965aebbd37766»",
+          "reconstruction/src/view-projector/display-wire.ts:741 «a3b4d4fa00c8139b»",
           "reconstruction/contracts/p4-display-wire-max.mjs:38 «39281b8c2193933c»",
           "reconstruction/contracts/p4-display-wire.types.ts:100 «97acae2a45f702ce»",
           "reconstruction/src/view-projector/display-vocab.ts:22 «1bcf7c6615a2f960»",
