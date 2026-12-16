@@ -152,7 +152,7 @@ U-W の府県の行の [層, Code] の集合の差は、統合担当の決め 3 
 ## 6. 590,508 の判定の定数（統合担当の決め 5）
 
 - 今: `display-wire.ts` の `NEW_PATH_FIXED_BOUND = 458_068`（:743、P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002 で改訂）は script の `newPath.sum` の写しで、script か B0 の型が変わっても止まらない。
-- 直し: file の末尾の `export { … }` の行（:962）で `NEW_PATH_FIXED_BOUND` を出し（export const にしない。P1-T04 が数える）、試験で script の `newPath.sum` と等しいことを見る。script は B0 の型の最大値の試験（P4-DW-AC04）が型と照らしているので、型・script・定数の 3 つが鎖になる。
+- 直し: file の末尾の `export { … }` の行（display-wire.ts:1204）で `NEW_PATH_FIXED_BOUND` を出し（export const にしない。P1-T04 が数える）、試験で script の `newPath.sum` と等しいことを見る。script は B0 の型の最大値の試験（P4-DW-AC04）が型と照らしているので、型・script・定数の 3 つが鎖になる。
 - 無いと壊れる振る舞い: 保護 3 分野・通知・共通部の上界が増えても定数が古いまま残り、全体を数えずに 1 MiB を越える公開が出る。
 
 ## 7. 意図した超過の期待（計画 §4.3 の 7、統合担当の決め 2）
