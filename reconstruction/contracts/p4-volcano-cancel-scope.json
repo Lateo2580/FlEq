@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ccb0c15a148caad3d99291fc4111864badfcf7de",
-    "sha256": "d2e1c4aaab83cc3c98869551e5154c9a4f236c1b27772b4758efa934e16ae168",
+    "sha256": "6b5c0b009dbaa9f04a1c880662ae53e8e705d89d7c8d3c341732ca3f2cd287ab",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -32,8 +32,8 @@
         "kind": "作者",
         "A": "降灰の速報と詳細を別々に出す。12:40 速報 → 12:51 詳細では、速報の期限（13:31）までカード 2 枚（速報・詳細）。12:52 に詳細が取り消されると速報 1 枚が 13:31 まで",
         "B": "読む時に隠す: 同じ運用区分・同じ火山の詳細が active で、その Head/ReportDateTime が速報と同じか新しい間は、速報を view と画面に出さない。12:40 速報 → 12:51 詳細はカード 1 枚。詳細が取消・期限切れで外れたら、期限内の速報を通知なしで出し直す（S3 の 12:52 の後に速報 1 枚が 13:31 まで）。記録が変わらないまま表示が変わるので、表示の変化を作る所（volcano-unit.ts の reduceVolcanoUnit の :1357〜:1369、復元の :1327、取り直しの recoveryChanges の :1735〜:1749、view の :1381、owner-runtime.ts:916）の全部に兄弟の記録を見る判定が要る",
-        "C": "書く時に置き換える（表 §3）: 詳細を採ると、同じ運用区分・同じ火山の active の速報で Head/ReportDateTime が詳細と同じか古いものを、事実を捨てた形にし、カードは表示の変化の理由 replaced で外す。詳細と同じか古い速報の発表・訂正は stale。12:40 速報 → 12:51 詳細はカード 1 枚。詳細の取消の後は 0 枚（S3、今と同じ）。次の噴火の速報（詳細より新しい）は 2 枚（S4）",
-        "recommended": "C",
+        "C": "（r0 の案。r0 の表 §3 の字）書く時に置き換える: 詳細を採ると、同じ運用区分・同じ火山の active の速報で Head/ReportDateTime が詳細と同じか古いものを、事実を捨てた形にし、カードは表示の変化の理由 replaced で外す。詳細と同じか古い速報の発表・訂正は stale。12:40 速報 → 12:51 詳細はカード 1 枚。詳細の取消の後は 0 枚（S3、今と同じ）。次の噴火の速報（詳細より新しい）は 2 枚（S4）",
+        "recommended": "A",
         "provisional": "A",
         "status": "確定（作者裁定 2026-12-16 09:1x。08:2x の C を覆した）",
         "ruling": "A（作者の裁定 2026-12-16 09:1x、AskUserQuestion で選んだ選択肢の字「両方出すに変える」。08:2x の C を覆した。聞き直しの理由は Q-VCS-ASH-PAIR-HISTORY）",
@@ -70,7 +70,7 @@
         "id": "Q-VCS-ASH-PAIR-HISTORY",
         "status": "closed",
         "source": "2026-12-16 08:2x・09:1x の作者の裁定（統合担当の依頼文から写した）と 1 巡目のレビュー",
-        "closed": "08:2x に作者が P4-VCS-D-ASH-PAIR=C（詳細が速報を置き換える）を選び、r0 は表 §3 に置き換え・stale・replaced の 3 つの仕組みを持った。1 巡目のレビュー（ヘルツの r0 の P2-12）で、公開サンプル 66_01_02 の速報は「小さな噴石が風に流されて降るおそれがあります」（test/fixtures/66_01_02_210514_VFVO54.xml:22、要素は :175 の「小さな噴石の落下」）を持ち 66_01_03 の詳細は持たないので、置き換えると速報の期限（13:31）より 40 分早く画面から消えること（速報だけが持つ要素は ~/research/fleq-jma-premises/sources/manual/地震火山関連_解説資料.txt:6836）、取り直しでは型ごとの最新だけを取るので置き換えが起きず、受け続けた場合と見え方が分かれることが出た。09:1x に作者が聞き直しで A（両方出す）に変えた。r1 で表 §3 の 3 つの仕組みを外し、§2 の列を A で書き直した",
+        "closed": "起草（r0）の推奨は C だった。08:2x に作者が P4-VCS-D-ASH-PAIR=C（詳細が速報を置き換える）を選び、r0 は表 §3 に置き換え・stale・replaced の 3 つの仕組みを持った。1 巡目のレビュー（ヘルツの r0 の P2-12）で、公開サンプル 66_01_02 の速報は「小さな噴石が風に流されて降るおそれがあります」（test/fixtures/66_01_02_210514_VFVO54.xml:22、要素は :175 の「小さな噴石の落下」）を持ち 66_01_03 の詳細は持たないので、置き換えると速報の期限（13:31）より 40 分早く画面から消えること（速報だけが持つ要素は ~/research/fleq-jma-premises/sources/manual/地震火山関連_解説資料.txt:6836）、取り直しでは型ごとの最新だけを取るので置き換えが起きず、受け続けた場合と見え方が分かれることが出た。09:1x に作者が聞き直しで A（両方出す）に変えた。r1 で表 §3 の 3 つの仕組みを外し、§2 の列を A で書き直した",
         "remaining": "なし"
       },
       {
@@ -78,7 +78,7 @@
         "status": "open",
         "source": "2026-12-16 起草",
         "closed": "",
-        "remaining": "統合担当の配送の commit: (1) 旧い規則の字に出どころを指す定型の 1 文「（P4-VOLCANO-CANCEL-SCOPE-001 で改めた。噴火・降灰の記録と取消の範囲は報の種類ごとで、P4-VOLCANO-CANCEL-SCOPE-001 の AC01（記録と取消）・AC02（降灰の速報と詳細をそれぞれの期限まで出す）・AC03（保存）による）」を、行を足さずに足す: P3-UNIT-V-001 の P3-C9-SUBJECTS の A、P3-C9-ERUPTION-SUBJECT の A、P3-C9-CANCEL-SCOPE の A（(2)）、I-U-V の revisionOrder・eruptionSemantics・ashfallSemantics、P3-UNIT-V-001 の降灰と定時の AC（p3-volcano-unit.json:1011 の「VFVO54/55は共通の系列で…」）、P3-VERSION-MATERIAL-001 の P3-VM-D-SAME-REPORT の A（(3)）と比べ方の置き換えの AC（p3-version-material.json:443 の「降灰 VFVO54/55 … は VFVO55 を採る」）、p3-volcano-unit.types.ts の噴火と降灰の注（基点の :93・:118）、P3-AUTHORITY-EVIDENCE-001 の「U-Vの降灰（VFVO54・VFVO55は1つの版の系列）…」（p3-authority-evidence.json:242） (2) 中身の変わった行を引く «» の付け直し（p3-revision-order.json が引く p3-volcano-unit.json:332 ほか、配送の時点で check-contract の FAIL を数える） (2b) sequences.json が旧い契約の 4 行を expectationBasis・basisRefs の 27 組（延べ 54 か所）で引くので、(1)(2) の後に付け直し、sequences.json の meta.sha256 を取り直して check-sequences を通す (3) 開発機の新築の stateDirectory の U-V の v8 の slot を消す（P3-MIG-AC02 (2)、作者の了承の後）。(4) integrationContractIds は I-U-V（docs/specs/reconstruction-p0-contracts.md:604 の「三系列、火山 identity、取消」）。spec 本体の字は本契約で変えない"
+        "remaining": "統合担当の配送の commit: (1) 旧い規則の字に出どころを指す定型の 1 文「（P4-VOLCANO-CANCEL-SCOPE-001 で改めた。噴火・降灰の記録と取消の範囲は報の種類ごとで、P4-VOLCANO-CANCEL-SCOPE-001 の AC01（記録と取消）・AC02（降灰の速報と詳細をそれぞれの期限まで出す）・AC03（保存）による）」を、行を足さずに足す: P3-UNIT-V-001 の P3-C9-SUBJECTS の A、P3-C9-ERUPTION-SUBJECT の A、P3-C9-CANCEL-SCOPE の A（(2)）、I-U-V の revisionOrder・eruptionSemantics・ashfallSemantics、P3-UNIT-V-001 の降灰と定時の AC（p3-volcano-unit.json:1011 の「VFVO54/55は共通の系列で…」）、P3-VERSION-MATERIAL-001 の P3-VM-D-SAME-REPORT の A（(3)）と比べ方の置き換えの AC（p3-version-material.json:443 の「降灰 VFVO54/55 … は VFVO55 を採る」）、p3-volcano-unit.types.ts の噴火と降灰の注（基点の :93・:118）、P3-AUTHORITY-EVIDENCE-001 の「U-Vの降灰（VFVO54・VFVO55は1つの版の系列）…」（p3-authority-evidence.json:242） (2) 中身の変わった行を引く «» の付け直し（p3-revision-order.json が引く p3-volcano-unit.json:332 ほか、配送の時点で check-contract の FAIL を数える） (2b) sequences.json が旧い契約の 4 行を expectationBasis・basisRefs の 27 組（延べ 54 か所）で引くので、(1)(2) の後に付け直し、sequences.json の meta.sha256 を取り直して check-sequences を通す (3) 開発機の新築の stateDirectory の U-V の v8 の slot を消す（P3-MIG-AC02 (2)、作者の了承の後）。(4) integrationContractIds は I-U-V（docs/specs/reconstruction-p0-contracts.md:604 の「三系列、火山 identity、取消」）。spec 本体の字は本契約で変えない。(5) 降灰の不足（P3-C9-SHORTFALL=A、volcano-unit.ts の liveShortfalls）は照合に報の種類を見ないので、後の速報が詳細の不足を外す形だが、今の src に降灰の不足を作る所は無く利用者に出る差が無いので本契約では変えない。将来、降灰の不足を作る契約では照合に報の種類を足す（統合担当の決め 2026-12-16）"
       }
     ],
     "operationContract": {
@@ -126,7 +126,7 @@
       "reconstruction/tools/corpus/sequences.json（表 §6 の expectation の字と meta.sha256 だけ）",
       "reconstruction/test/volcano-unit/volcano-cancel-scope.test.ts（新規。P4-VCS-T02〜T05）",
       "reconstruction/test/volcano-unit/volcano-unit.test.ts・reconstruction/test/volcano-unit/volcano-corpus.test.ts・reconstruction/test/volcano-unit/volcano-fixture.ts・reconstruction/test/recovery/recovery-projection.test.ts・reconstruction/test/shared-runtime/shared-runtime.test.ts（表 §5 の期待と字だけ。変える前に報告する）",
-      "統合担当だけ（配送の commit。実装担当は触らない）: reconstruction/contracts/p3-volcano-unit.json・reconstruction/contracts/p3-version-material.json・reconstruction/contracts/p3-volcano-unit.types.ts の注（:93・:118）（Q-VCS-DELIVERY (1)）と、«» の付け直し（同 (2)）"
+      "統合担当だけ（配送の commit。実装担当は触らない）: reconstruction/contracts/p3-volcano-unit.json・reconstruction/contracts/p3-version-material.json・reconstruction/contracts/p3-authority-evidence.json（:242）・reconstruction/contracts/p3-volcano-unit.types.ts の注（:93・:118）（Q-VCS-DELIVERY (1)）と、«» の付け直し（同 (2)）、reconstruction/tools/corpus/sequences.json の expectationBasis・basisRefs の付け直しと meta.sha256（同 (2b)）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -204,7 +204,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-VCS-AC01",
-        "requirement": "記録と取消の範囲（P4-VCS-D-SCOPE=A・P4-VCS-D-RECORD=A）: (1) 噴火速報・噴火観測報・降灰予報の速報・詳細は、表 §1 の subject の記録に入る。1 通の報が変えるのは自分の種類の subject の記録だけ (2) 取消は自分の種類の記録だけを cancelled にし、撤回する pending は自分の種類の subject の分だけ。違う種類の記録の事実・effective・通知の印・pending は変わらない（期限と容量による退去は本項の外、表 §4） (3) 新しい報の intent が置き換える pending も自分の種類の subject の分だけで、違う種類の未配送の intent は両方とも配る（S5） (4) 火山コードの無い降灰の取消は、同じ運用区分・同じ種類の降灰の記録のうち eventId の一致が 1 件のときその記録に結び付く。0 件・2 件以上は今の P3-EF-AC13 (6)・P3-REC-AC05 (a) の形（S6） (5) 同じ種類の報どうしの比べは今のまま、違う種類の報どうしは比べない（表 §3） (6) 噴火観測報の記録は噴火の記録として扱う: 同じ EventID の別の種類の記録が無い state で噴火観測報を受けたとき、その報の decision・change・currentEstablished・通知・表示の変化（displayChanges の before・after）は、subject の字のほかは今の main の同じ入力と同じ (7) 表 §2 の S1〜S6・S3'・S6' の「本契約の後」の列のとおりになる。無いと: 片方の種類の取消で、もう片方の身を守る情報（降灰の詳細の予報・噴火観測報）が画面から消える",
+        "requirement": "記録と取消の範囲（P4-VCS-D-SCOPE=A・P4-VCS-D-RECORD=A）: (1) 噴火速報・噴火観測報・降灰予報の速報・詳細は、表 §1 の subject の記録に入る。1 通の報が変えるのは自分の種類の subject の記録だけ (2) 取消は自分の種類の記録だけを cancelled にし、撤回する pending は自分の種類の subject の分だけ。違う種類の記録の事実・effective・通知の印・pending は変わらない（期限と容量による退去は本項の外、表 §4） (3) 新しい報の intent が置き換える pending も自分の種類の subject の分だけで、違う種類の未配送の intent は両方とも配る（S5。未配送の intent の件数と byte の上限〔admit〕は種類をまたいで共有するので、満杯なら片方が外れる。表 §4 と同じく本項の外） (4) 火山コードの無い降灰の取消は、同じ運用区分・同じ種類の降灰の記録のうち eventId の一致が 1 件のときその記録に結び付く。0 件・2 件以上は今の P3-EF-AC13 (6)・P3-REC-AC05 (a) の形（S6） (5) 同じ種類の報どうしの比べは今のまま、違う種類の報どうしは比べない（表 §3） (6) 噴火観測報の記録は噴火の記録として扱う: 同じ EventID の別の種類の記録が無い state で噴火観測報を受けたとき、その報の decision・change・currentEstablished・通知・表示の変化（displayChanges の before・after）は、subject の字のほかは今の main の同じ入力と同じ (7) 表 §2 の S1〜S6・S3'・S6' の「本契約の後」の列のとおりになる。無いと: 片方の種類の取消で、もう片方の身を守る情報（降灰の詳細の予報・噴火観測報）が画面から消える",
         "evidenceRefs": [
           "reconstruction/contracts/p4-volcano-cancel-scope-tables.md",
           "reconstruction/src/units/volcano/volcano-unit.ts",
@@ -294,7 +294,7 @@
           "P4-VCS-AC02",
           "P4-VCS-AC03"
         ],
-        "behavior": "契約境界。(i) 表 §2 の S5 を両順で渡し、どちらも view.ashfalls に速報と詳細の両方があり、両方の subject の未配送の通知が並ぶ（片方の受信でもう片方の通知が撤回・置き換えされない） (ii) S6: 詳細だけの state に速報の取消を live と取り直し（origin recovery）で渡し、どちらも詳細が active のまま（受け方は P3-EF-AC13 (6)・P3-REC-AC05 (a) の今の形） (iii) S3': 空の state に速報 12:40 と詳細の取消 12:52 を取り直しで渡し、view.ashfalls が速報だけ (iv) codec: 噴火観測報の記録とその source の両方の subject を同じ `volcano:eruption/` の形に替えた v9 の保存（family と subject の不一致）と、schemaVersion が v8 の保存を、どちらも読まない"
+        "behavior": "契約境界。(i) 表 §2 の S5 を両順で渡し、どちらも view.ashfalls に速報と詳細の両方があり、両方の subject の未配送の通知が並ぶ（片方の受信でもう片方の通知が撤回・置き換えされない） (ii) S6: 詳細だけの state に速報の取消を live と取り直し（origin recovery）で渡し、どちらも詳細が active のまま（受け方は P3-EF-AC13 (6)・P3-REC-AC05 (a) の今の形） (iii) S3': 空の state に、詳細の取消 12:52、その後に速報 66_01_02 の再送（12:52）の順で取り直しで渡し、view.ashfalls が速報だけで通知が作られない (iv) codec: 噴火観測報の記録とその source の両方の subject を同じ `volcano:eruption/` の形に替えた v9 の保存（family と subject の不一致）と、schemaVersion が v8 の保存を、どちらも読まない"
       },
       {
         "testId": "P4-VCS-T06",
@@ -324,22 +324,58 @@
         "behavior": "volcano-unit.test.ts の budgetState（既存、表 §5 の 3 行目）。seed の family を VFVO56・VFVO55 に替え、subject の字と byte を変えない"
       },
       {
-        "testId": "P4-VCS-T09",
+        "testId": "P4-VCS-T09a",
         "purpose": "contractBoundary",
         "referenceIds": [
           "P4-VCS-AC05",
           "P4-VCS-AC01"
         ],
-        "behavior": "volcano-unit.test.ts・volcano-corpus.test.ts・recovery-projection.test.ts の VFVO52・VFVO54 の subject の字（既存、表 §5 の 4 行目）を §1 の字に改める"
+        "behavior": "volcano-unit.test.ts の VFVO52・VFVO54 の subject の字（既存、表 §5 の 4 行目）を §1 の字に改める"
       },
       {
-        "testId": "P4-VCS-T10",
+        "testId": "P4-VCS-T09b",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-VCS-AC05",
+          "P4-VCS-AC01"
+        ],
+        "behavior": "volcano-corpus.test.ts の VFVO52・VFVO54 の subject の字（既存、表 §5 の 4 行目）を §1 の字に改める"
+      },
+      {
+        "testId": "P4-VCS-T09c",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-VCS-AC05",
+          "P4-VCS-AC01"
+        ],
+        "behavior": "recovery-projection.test.ts の VFVO52・VFVO54 の subject の字（既存、表 §5 の 4 行目）を §1 の字に改める"
+      },
+      {
+        "testId": "P4-VCS-T10a",
         "purpose": "contractBoundary",
         "referenceIds": [
           "P4-VCS-AC05",
           "P4-VCS-AC03"
         ],
-        "behavior": "volcano-unit.test.ts・volcano-fixture.ts・shared-runtime.test.ts の schemaVersion の字（既存、表 §5 の 5 行目）を v9 に改める"
+        "behavior": "volcano-unit.test.ts の schemaVersion の字（既存、表 §5 の 5 行目）を v9 に改める"
+      },
+      {
+        "testId": "P4-VCS-T10b",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-VCS-AC05",
+          "P4-VCS-AC03"
+        ],
+        "behavior": "volcano-fixture.ts の schemaVersion の字（既存、表 §5 の 5 行目）を v9 に改める"
+      },
+      {
+        "testId": "P4-VCS-T10c",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-VCS-AC05",
+          "P4-VCS-AC03"
+        ],
+        "behavior": "shared-runtime.test.ts の schemaVersion の字（既存、表 §5 の 5 行目）を v9 に改める"
       }
     ],
     "requiredCommands": [
