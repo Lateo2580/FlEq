@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ccb0c15a148caad3d99291fc4111864badfcf7de",
-    "sha256": "6b5c0b009dbaa9f04a1c880662ae53e8e705d89d7c8d3c341732ca3f2cd287ab",
+    "sha256": "54c7dc7b0c3f66719e2ff913545c12653a7b33bfbfba4c77daca73b6d25b5fb8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -303,7 +303,7 @@
           "P4-VCS-AC05",
           "P4-VCS-AC02"
         ],
-        "behavior": "volcano-unit.test.ts の「降灰: 同じ時刻・同じ InfoType の VFVO54…」の段（既存、表 §5 の 1 行目）。同じ報の対の期待を P4-VCS-D-ASH-PAIR=A に合わせて改める"
+        "behavior": "reconstruction/test/volcano-unit/volcano-unit.test.ts の P3-ORDER-T02（既存、表 §5 の 1 行目「降灰: 同じ時刻・同じ InfoType の VFVO54…」の段）。同じ報の対の期待を P4-VCS-D-ASH-PAIR=A に合わせて改める"
       },
       {
         "testId": "P4-VCS-T07",
@@ -312,7 +312,7 @@
           "P4-VCS-AC05",
           "P4-VCS-AC02"
         ],
-        "behavior": "volcano-unit.test.ts の P3-C9-T04 の降灰の段（既存、表 §5 の 2 行目）。速報と詳細が別の記録になる形に改める"
+        "behavior": "reconstruction/test/volcano-unit/volcano-unit.test.ts の P3-C9-T04（既存、表 §5 の 2 行目）。降灰の段を、速報と詳細が別の記録になる形に改める"
       },
       {
         "testId": "P4-VCS-T08",
@@ -321,7 +321,7 @@
           "P4-VCS-AC05",
           "P4-VCS-AC03"
         ],
-        "behavior": "volcano-unit.test.ts の budgetState（既存、表 §5 の 3 行目）。seed の family を VFVO56・VFVO55 に替え、subject の字と byte を変えない"
+        "behavior": "reconstruction/test/volcano-unit/volcano-unit.test.ts の helper の budgetState（既存、表 §5 の 3 行目。使う試験は P3-C9-T05・P3-CODEC-T01・P3-CODEC-T02 ほか）。seed の family を VFVO56・VFVO55 に替え、subject の字と byte を変えない。使う試験の期待は変えない"
       },
       {
         "testId": "P4-VCS-T09a",
@@ -330,7 +330,7 @@
           "P4-VCS-AC05",
           "P4-VCS-AC01"
         ],
-        "behavior": "volcano-unit.test.ts の VFVO52・VFVO54 の subject の字（既存、表 §5 の 4 行目）を §1 の字に改める"
+        "behavior": "reconstruction/test/volcano-unit/volcano-unit.test.ts の P3-C9-T01（既存、表 §5 の 4 行目）。43_01_01（VFVO52）の requiredStructureInvalid の診断の subject の字を §1 の字に改める"
       },
       {
         "testId": "P4-VCS-T09b",
@@ -339,7 +339,7 @@
           "P4-VCS-AC05",
           "P4-VCS-AC01"
         ],
-        "behavior": "volcano-corpus.test.ts の VFVO52・VFVO54 の subject の字（既存、表 §5 の 4 行目）を §1 の字に改める"
+        "behavior": "reconstruction/test/volcano-unit/volcano-unit.test.ts の P3-C9-T05（既存、表 §5 の 4 行目）。43_01_01（VFVO52）から作る 128 件の噴火の記録・訓練の報・seed の intent の subject の字を §1 の字に改める"
       },
       {
         "testId": "P4-VCS-T09c",
@@ -348,7 +348,25 @@
           "P4-VCS-AC05",
           "P4-VCS-AC01"
         ],
-        "behavior": "recovery-projection.test.ts の VFVO52・VFVO54 の subject の字（既存、表 §5 の 4 行目）を §1 の字に改める"
+        "behavior": "reconstruction/test/volcano-unit/volcano-unit.test.ts の P4-RL-T01（既存、表 §5 の 4 行目）。43_01_01（VFVO52）から作る 128 件の噴火の記録の subject の字を §1 の字に改める"
+      },
+      {
+        "testId": "P4-VCS-T09d",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-VCS-AC05",
+          "P4-VCS-AC01"
+        ],
+        "behavior": "reconstruction/test/volcano-unit/volcano-corpus.test.ts の P3-C9-T09（既存、表 §5 の 4 行目）。VFVO52 の 2 件（20200522144900_306・20200522143900_306）の subject の字を §1 の字に改める（VFVO56 の 20140927120000_312 は変えない）"
+      },
+      {
+        "testId": "P4-VCS-T09e",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-VCS-AC05",
+          "P4-VCS-AC01"
+        ],
+        "behavior": "reconstruction/test/recovery/recovery-projection.test.ts の T21-2 (b) U-V（既存、表 §5 の 4 行目）。期限の列の VFVO54（66_01_02）と VFVO52（43_01_01）の subject の字を §1 の字に改める"
       },
       {
         "testId": "P4-VCS-T10a",
@@ -357,7 +375,7 @@
           "P4-VCS-AC05",
           "P4-VCS-AC03"
         ],
-        "behavior": "volcano-unit.test.ts の schemaVersion の字（既存、表 §5 の 5 行目）を v9 に改める"
+        "behavior": "reconstruction/test/volcano-unit/volcano-unit.test.ts の helper の generation（既存、表 §5 の 5 行目。使う試験は P3-CODEC-T01・P3-CODEC-T02）。schemaVersion の字を v9 に改める。使う試験の期待は変えない"
       },
       {
         "testId": "P4-VCS-T10b",
@@ -366,7 +384,7 @@
           "P4-VCS-AC05",
           "P4-VCS-AC03"
         ],
-        "behavior": "volcano-fixture.ts の schemaVersion の字（既存、表 §5 の 5 行目）を v9 に改める"
+        "behavior": "reconstruction/test/volcano-unit/volcano-fixture.ts の helper の emptyState（既存、表 §5 の 5 行目）。schemaVersion の字を v9 に改める。使う試験の期待は変えない"
       },
       {
         "testId": "P4-VCS-T10c",
@@ -375,7 +393,7 @@
           "P4-VCS-AC05",
           "P4-VCS-AC03"
         ],
-        "behavior": "shared-runtime.test.ts の schemaVersion の字（既存、表 §5 の 5 行目）を v9 に改める"
+        "behavior": "reconstruction/test/shared-runtime/shared-runtime.test.ts の helper の initialState（既存、表 §5 の 5 行目）。U-V の schemaVersion の字を v9 に改める。使う試験の期待は変えない"
       }
     ],
     "requiredCommands": [

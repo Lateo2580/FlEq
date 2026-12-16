@@ -64,10 +64,10 @@
 
 | file と試験 | 変わる理由 |
 |---|---|
-| reconstruction/test/volcano-unit/volcano-unit.test.ts の「降灰: 同じ時刻・同じ InfoType の VFVO54…」の段（基点の :973〜:980） | 同じ報の降灰の対を 1 記録にまとめる期待（P3-VM-D-SAME-REPORT (3)）を本契約で改める |
+| reconstruction/test/volcano-unit/volcano-unit.test.ts の P3-ORDER-T02 の「降灰: 同じ時刻・同じ InfoType の VFVO54…」の段（基点の :973〜:980） | 同じ報の降灰の対を 1 記録にまとめる期待（P3-VM-D-SAME-REPORT (3)）を本契約で改める |
 | 同 file の P3-C9-T04 の降灰の段（基点の :236〜:245） | 速報と詳細が別の記録になる |
 | 同 file の budgetState（基点の :1120〜:1133） | seed の記録の source の family が VFVO52（噴火の subject）・VFVO54（降灰の subject）で、v9 の codec の family と subject の照合に合わない。seed の family を VFVO56・VFVO55 に替え、subject の字と byte を変えない |
-| 同 file・reconstruction/test/volcano-unit/volcano-corpus.test.ts・reconstruction/test/recovery/recovery-projection.test.ts の VFVO52・VFVO54 の subject の字 | P4-VCS-D-SUBJECT |
+| 同 file の P3-C9-T01・P3-C9-T05・P4-RL-T01、reconstruction/test/volcano-unit/volcano-corpus.test.ts の P3-C9-T09、reconstruction/test/recovery/recovery-projection.test.ts の T21-2 (b) U-V の VFVO52・VFVO54 の subject の字 | P4-VCS-D-SUBJECT |
 | volcano-unit.test.ts・reconstruction/test/volcano-unit/volcano-fixture.ts・reconstruction/test/shared-runtime/shared-runtime.test.ts の p3-volcano-unit-v8 | §4 の v9 |
 
 - 既存の試験で変わるのは 5 file（新しい試験 file を入れて 6 file）。表に無い既存の試験（容量の境界の F08 ほか）が落ちたら、期待を変えずに止めて報告する。
