@@ -219,6 +219,13 @@ describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of 
     expect(bottom(card)).toBeLessThanOrEqual(AT_TOP);
   });
 
+  // 作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」: 2 件の形で震源名が上限いっぱい（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4（e0-fit-r5 の P2-1）
+  for (const hypocenter of ["震".repeat(64), "W".repeat(192)]) it(`2 件の形で震源名 ${hypocenter.length} 字でも震源の行を「…」で切り、一覧の 1 行が発表時刻の行より上に出る`, async () => {
+    const [card] = await cardsOf([synth(1, { hypocenter, areas: [["412", "4", "4"], ["622", "4", "4"]] }), synth(2)]);
+    expect(areaRows(card).length).toBeGreaterThanOrEqual(1);
+    expect(height(page(card))).toBe(492);
+  });
+
   // 作者の裁定 2026-12-16 問い 2 A の場面: 11:00 1 件、震源名 W 192 字、M6.6・深さ 40km、区域 412・622 を同じ予測震度 4。切らないと見出しが 910px で一覧が出ず、「1/2」がカードの下端の外に出た
   it("大カードで見出しの字が置き場に入らないときは震源の行を減らして「…」で切り、一覧の 1 行と下の行がカードの中に残る", async () => {
     const [big] = await cardsOf([synth(1, { hypocenter: "W".repeat(192), areas: [["412", "4", "4"], ["622", "4", "4"]],

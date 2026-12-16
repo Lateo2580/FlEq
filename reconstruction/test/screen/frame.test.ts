@@ -462,12 +462,12 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
 
   // 性質（P4-EEW2-AC07 (7)）: 受けた公開と押下の列が同じなら、間に描く 1 回を挟んでも終わりの raised・open・層が同じ。列ごとに終わりの期待も見る。
   // 押す前は必ず描く（押下は描いた frame に当たる）。列: 既存の S 場面、ヘルツの 5 巡目の 3 列のうち状態の 2 列、e0-fit-r5 の場面 A・B（B はヘルツの 1 列目と同じ）
-  type Env = { report: (id: string) => ShellCard["report"]; homeHeight: number; openHeight: number };
+  type Env = { report: (id: string) => ShellCard["report"]; homeHeight: number; openHeight: number; tsunami: boolean };
   type Step = ((env: Env) => void) | readonly [number, number];
   const warn = (ids: string) => (env: Env) => { env.report = reports(Object.fromEntries([...ids].map((id) => [id, "warning"]))); };
   const grow = (homeHeight: number, ids = "") => (env: Env) => { env.homeHeight = homeHeight; warn(ids)(env); };
   const openTo = (openHeight: number, ids = "") => (env: Env) => { env.openHeight = openHeight; warn(ids)(env); };
-  const scenes: readonly { name: string; six?: boolean; quake?: number; steps: readonly Step[]; end: Record<string, unknown> }[] = [
+  const scenes: readonly { name: string; six?: boolean; quake?: number; other?: boolean; steps: readonly Step[]; end: Record<string, unknown> }[] = [
     { name: "S1・S2・S8 右の列を上げ、B の警報で戻る", steps: [[1260, 300], warn("B")], end: { rightRaised: false, layer: { A: "top", B: "top", C: "top" } } },
     { name: "S14 津波を上げ、D の警報で戻る", steps: [[600, 500], warn("D")], end: { raised: [], layer: { D: "top", E: "top" } } },
     { name: "S27 津波と設定した地域を上げ、E の警報で津波だけ下りる", steps: [[600, 500], [600, 100], warn("E")], end: { raised: ["home"], layer: { D: "middle", E: "top" } } },
@@ -478,13 +478,18 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     { name: "ヘルツ 1・場面 B: 覆いが解けて警報の D を設定した地域で下げ直すと、次の公開でも下りない", steps: [[600, 500], grow(323, "D"), [600, 100], grow(323, "D")], end: { raised: ["tsunami", "home"], layer: { D: "middle" } } },
     { name: "場面 A: 6 件・今日の地震 200px で覆いが解けて警報の D を開いたカードで下げ直すと、次の公開でも閉じない", six: true, quake: 200, steps: [[600, 500], grow(323, "D"), [600, 800], grow(323, "D")], end: { open: true, layer: { D: "middle" } } },
     { name: "ヘルツ 2: 開いたカードが 300px に縮んで E の覆いが解け、817px に戻って E が警報", steps: [[600, 800], openTo(300), openTo(817, "E")], end: { open: false, layer: { D: "top", E: "top" } } },
+    { name: "S39 ヘルツ 6 巡目: 津波で D・E を下げ、300px の今日の地震を開いて D だけ覆い、817px と E の警報が同時", steps: [[600, 500], openTo(300), [600, 800], openTo(817, "E")], end: { open: false, layer: { E: "top" } } },
+    { name: "S38 押していない E を開いたカードが伸びて覆い、E が警報になると閉じる", steps: [openTo(300), [600, 800], openTo(817), openTo(817, "E")], end: { open: false, layer: { D: "top", E: "top" } } },
+    { name: "S37 津波と X を上げ、津波が消えて D が見え、D が警報、X が D を覆うと X が下りる", other: true,
+      steps: [[600, 800], [600, 500], (env) => { env.tsunami = false; env.homeHeight = 400; }, warn("D"), grow(258.5, "D")], end: { raised: [], layer: { D: "top" } } },
   ];
   for (const scene of scenes) it(`性質: ${scene.name}`, () => {
     const ends = [true, false].map((every) => {
-      const env: Env = { report: reports({}), homeHeight: 258.5, openHeight: 817 };
+      const env: Env = { report: reports({}), homeHeight: 258.5, openHeight: 817, tsunami: true };
       const opened = () => card("quake", "left", { place: 2, take: 2, mayHide: true, forms: [form(scene.quake ?? 288.5, [])], opened: { rect: rect(40, 40, 540, env.openHeight), rows: [row(50, "open")] } });
       const screen = run(() => [...(scene.six ? "ABCDEF" : "ABCDE").split("").map((id, slot) => eewCard(id, slot, env.report(id))),
-        card("home", "left", { place: 0, take: 0, forms: [form(env.homeHeight, [])] }), tsunami, opened(), warnCard]);
+        card("home", "left", { place: 0, take: 0, forms: [form(env.homeHeight, [])] }), ...(env.tsunami ? [tsunami] : []),
+        scene.other ? card("other", "left", { place: 2, take: 2, forms: [form(288.5, [])] }) : opened(), warnCard]);
       screen.sync();
       for (const step of scene.steps) {
         if (typeof step === "function") { step(env); screen.publish(); if (every) screen.draw(); } else { screen.draw(); screen.press(step[0], step[1]); }

@@ -312,8 +312,16 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
     const frame = event.frame != null && event.frame.shell === state ? event.frame : null;
     const covers = frame == null ? [] : coversOf(frame.cards, state.eew, state.open);
     // 基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
+    // 押していないのに覆われたカード（上げたカード・開いたカードが伸びて新しく覆った）も、押して下げたカードと同じに、受けた時の前の報を基準にする
+    // （作者の答え 2026-12-16 12:1x「前に出す（開いたカードを閉じる）」、AC07 (7) の (d)）
+    const known = new Set(state.base.map((item) => item.id));
+    const added = state.eew.flatMap((id, i): ShellBase[] => {
+      const cover = covers[i] ?? [], before = state.report[i] ?? null;
+      return known.has(id) || before == null || (cover !== "right" && cover !== "open" && cover.length === 0) ? [] : [{ id, report: before }];
+    });
+    const all = added.length === 0 ? state.base : [...state.base, ...added];
     const fired = new Set<string>();
-    if (frame != null) for (const item of state.base) {
+    if (frame != null) for (const item of all) {
       if (item.report !== "forecast" || report[state.eew.indexOf(item.id)] !== "warning") continue;
       const cover = covers[state.eew.indexOf(item.id)] ?? [];
       // 今覆う物が無ければ下ろす物も無いので、基準は残す（また覆われた時に戻す、S31）
@@ -324,7 +332,7 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
       else for (const id of cover) lowered.add(id);
     }
     const raised = lowered.size === 0 ? state.raised : state.raised.filter((id) => !lowered.has(id));
-    const base = frame == null ? state.base : liveBase(fired.size === 0 ? state.base : state.base.filter((item) => !fired.has(item.id)), frame.cards, open, rightRaised, raised);
+    const base = frame == null ? state.base : liveBase(fired.size === 0 ? all : all.filter((item) => !fired.has(item.id)), frame.cards, open, rightRaised, raised);
     // 組・右の列のカードの有無・報の区分のどれかが変われば新しい object にして、旧い frame への押下を止める（P4-DS2-D-NEW-RIGHT=C、P4-EEW2-AC07 (1)）
     if (!reportChanged && event.rightCards === state.rightCards && open === state.open && rightRaised === state.rightRaised && raised === state.raised && base === state.base) return state;
     return { ...state, open, rightRaised, raised, rightCards: event.rightCards, report: reportChanged ? report : state.report, base };
@@ -358,12 +366,10 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   }
   const leftEew = eew.filter((item) => item.column === "left");
   // 緊急地震速報のカードに覆われて暗い今日の地震は開き、左の列の上げた状態を空にする（P4-EEW2-AC06 (1)、DS-LAYER-57）。
-  // 開いたカードに面で重なる左の列のカードが下がり（AC06 (2)）、ほかの左の列のカードは上げた物が無くなって戻るので基準を外す（AC07 (7)）
+  // 開いたカードに面で重なる左の列のカードが下がる（AC06 (2)）。ほかの左の列のカードの基準は、開いている間は残す（AC07 (7) の (c)、ヘルツの 6 巡目の P1）
   if (target.dimmed && target.openable) {
     const opened = event.frame.opened;
-    const under = leftEew.filter((item) => opened != null && overlaps(item.rect, opened));
-    const returned = new Set(leftEew.filter((item) => !under.includes(item)).map((item) => item.id));
-    return { ...state, open: true, raised: [], base: fresh(under, state.base.filter((entry) => !returned.has(entry.id))) };
+    return { ...state, open: true, raised: [], base: fresh(leftEew.filter((item) => opened != null && overlaps(item.rect, opened))) };
   }
   if (target.dimmed) {
     if (state.raised.includes(target.id)) return state;

@@ -457,7 +457,7 @@ async function run() {
     check(`P4-EEW2 大カードの区域 ${order.join("・")} の順・412 だけ Condition で、行がカードの中に入り一覧が 1 行以上出る`, painted && rowsIn >= 1 && await probe(fits), JSON.stringify({ rowsIn }));
   }
   // e0-fit-r5 の P2-1: 2 件の形で長い震源名（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4、相手はふつうの 1 件。
-  // 取り置きを 2 件の形へ広げるかは作者の答え待ちなので、判定を付けず一覧の行の数と下端（カードの上端から）を値で残す
+  // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。一覧の行がカードの中に 1 行以上出れば Pass
   for (const [kindName, hypo] of [["漢字 64 字", "震".repeat(64)], ["英大文字 192 字", "W".repeat(192)]]) {
     sequence += 1;
     server.publishWire(eewSnapshot(sequence, [eewCard(0, { hypo: { text: hypo, cut: true }, top: [area("412", 4), area("622", 4)] }), eewCard(1)], 0), true);
@@ -465,7 +465,7 @@ async function run() {
     const value = painted ? await probe(`(() => { const card = [...document.querySelectorAll(".fx-eewc")].find((k) => k.textContent.includes(${JSON.stringify(hypo.slice(0, 5))}));
       if (card == null) return null; const c = card.getBoundingClientRect(), rows = [...card.querySelectorAll(".fx-eew-arearow")];
       return { rows: rows.length, bottom: rows.length === 0 ? null : Math.round((rows.at(-1).getBoundingClientRect().bottom - c.top) * 10) / 10, height: Math.round(c.height * 10) / 10 }; })()`) : null;
-    results.push({ id: `P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 の一覧（値だけ）`, status: "Record", detail: JSON.stringify({ painted, value }) });
+    check(`P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 で一覧が 1 行以上カードの中に出る`, painted && value != null && value.rows >= 1 && value.bottom <= value.height + 0.5, JSON.stringify({ painted, value }));
   }
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る

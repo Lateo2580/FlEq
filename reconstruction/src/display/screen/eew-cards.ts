@@ -195,9 +195,9 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][]
   // 行の id は区域コード（同じ報の同じコードは wire が 1 行にまとめている）
   // 一覧の札は大カードが is-small（72×44）、2 件のカードが is-xs（64×40、EewCardSmall の preview:99）
   const area = (item: EewAreaRow, room: number) => areaRow(card, item, `${cardId(card)}:${item.c}`, gap, big ? "small" : "xs", room);
-  // 大カードは一覧の 1 行（Condition は 1 行）の分を残して見出しの字の行を減らす（作者の裁定 2026-12-16 問い 2 A）。残さないと一覧もページの表示も出ない。
-  // ページ割りは 1 ページに 1 行は置くので、どの行も入るよう全部の行の最小の高さの最大を残す（先頭の行だけだと、後のページの高い行でページの表示が切れる、ヘルツの 5 巡目の P1）
-  const reserve = big && listed ? Math.max(0, ...rows.map((item) => area(item, 0).height)) : 0;
+  // 一覧の 1 行（Condition は 1 行）の分を残して見出しの字の行を減らす（大カードは作者の裁定 2026-12-16 問い 2 A、2 件の形は 12:1x「2 件の形も 1 行は残す」）。残さないと一覧が出ない。
+  // 大カードのページ割りは 1 ページに 1 行は置くので全部の行の最小の高さの最大（ヘルツの 5 巡目の P1）、2 件の形は先頭から入るだけ載せるので先頭の行の分
+  const reserve = listed ? Math.max(0, ...(big ? rows : rows.slice(0, 1)).map((item) => area(item, 0).height)) : 0;
   const head = fitted(buildHead, [maxWords, placeWords, hypoWords, mdWords], height - footHeight - reserve);
   const room = height - sum(head) - footHeight;
   const areas = listed ? rows.map((item) => area(item, room)) : [];
