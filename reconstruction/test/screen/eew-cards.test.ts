@@ -222,7 +222,9 @@ describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of 
   // 作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」: 2 件の形で震源名が上限いっぱい（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4（e0-fit-r5 の P2-1）
   for (const hypocenter of ["震".repeat(64), "W".repeat(192)]) it(`2 件の形で震源名 ${hypocenter.length} 字でも震源の行を「…」で切り、一覧の 1 行が発表時刻の行より上に出る`, async () => {
     const [card] = await cardsOf([synth(1, { hypocenter, areas: [["412", "4", "4"], ["622", "4", "4"]] }), synth(2)]);
+    expect(words(page(card)).find((value) => value.startsWith("震源"))).toMatch(/…$/);
     expect(areaRows(card).length).toBeGreaterThanOrEqual(1);
+    expect(bottom(card)).toBeLessThanOrEqual(AT_TOP);
     expect(height(page(card))).toBe(492);
   });
 

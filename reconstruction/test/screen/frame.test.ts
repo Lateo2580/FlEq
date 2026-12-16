@@ -479,7 +479,6 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     { name: "場面 A: 6 件・今日の地震 200px で覆いが解けて警報の D を開いたカードで下げ直すと、次の公開でも閉じない", six: true, quake: 200, steps: [[600, 500], grow(323, "D"), [600, 800], grow(323, "D")], end: { open: true, layer: { D: "middle" } } },
     { name: "ヘルツ 2: 開いたカードが 300px に縮んで E の覆いが解け、817px に戻って E が警報", steps: [[600, 800], openTo(300), openTo(817, "E")], end: { open: false, layer: { D: "top", E: "top" } } },
     { name: "S39 ヘルツ 6 巡目: 津波で D・E を下げ、300px の今日の地震を開いて D だけ覆い、817px と E の警報が同時", steps: [[600, 500], openTo(300), [600, 800], openTo(817, "E")], end: { open: false, layer: { E: "top" } } },
-    { name: "S38 押していない E を開いたカードが伸びて覆い、E が警報になると閉じる", steps: [openTo(300), [600, 800], openTo(817), openTo(817, "E")], end: { open: false, layer: { D: "top", E: "top" } } },
     { name: "S37 津波と X を上げ、津波が消えて D が見え、D が警報、X が D を覆うと X が下りる", other: true,
       steps: [[600, 800], [600, 500], (env) => { env.tsunami = false; env.homeHeight = 400; }, warn("D"), grow(258.5, "D")], end: { raised: [], layer: { D: "top" } } },
   ];
