@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "a96f077cbf2c96db89492c589fc7fee31a855b335e3181644d93fb1f7d93e120",
+    "sha256": "bf14122adb9e91df4b02b2cc74baacd44da3eeeb84a56dfd87c534a073f6330e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -343,7 +343,7 @@
       "reconstruction/src/display/screen/eew-cards.ts（新しい file。緊急地震速報のカードの source）",
       "reconstruction/src/display/screen/tokens.ts（TOKEN_CLASS に緊急地震速報のカードの token を足す、緊急地震速報のカードと件数の箱に要る宣言値。:11・:23・:24 は他の契約が引くので行を動かさない。この行番号は M0 発注 1 の合流後の行で読み直す）",
       "reconstruction/src/display/screen/index.html（style に緊急地震速報のカードの class と件数の箱の class〔DS-CSS-26 の .fx-clock-more〕を足す）",
-      "reconstruction/src/display/screen/main.ts（描画に要る時と、snapshot を受けるたびに receiveShell を呼ぶ所〔AC07 (1)(7)〕。押下の流れは変えない）",
+      "reconstruction/src/display/screen/main.ts（snapshot を受けるたびに receiveShell を呼ぶ所と、描く 1 回で screenFrame だけを呼ぶ所〔AC07 (1)(7)〕。押下の流れは変えない）",
       "reconstruction/test/display-wire/display-wire.test.ts",
       "reconstruction/test/screen/layers.test.ts",
       "reconstruction/test/screen/frame.test.ts",

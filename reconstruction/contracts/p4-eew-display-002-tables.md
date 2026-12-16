@@ -380,4 +380,5 @@ allowedPaths の外の変更（配送で統合担当が確かめる）:
 
 - `reconstruction/test/map/smoke.mjs:36`: main.ts の差し替えの形を今の main.ts に合わせた（fe92180f で `next = { ...next, ...window.__mapFrame }`、396c5cc9 で `next` が const になったので `Object.assign(next, window.__mapFrame)`）。
 - `reconstruction/test/screen/shell-types.test.ts`: ShellState の literal 3 か所に報の区分と基準の欄を足した（4 回目の直しまでの分）。
+- `reconstruction/contracts/p4-persona-walk-tools3.json`: 引用の行を :317 から :330 へ付け直した «»。
 - `reconstruction/test/screen/smoke.mjs:440`: 1 件の上限の場面に区域の一覧の行（412・622 を予測震度 4）を足した。加えて、大カードの区域 622・412 の順と逆の順（412 だけ Condition）の 2 場面と、2 件の形の長い震源名（漢字 64 字・英大文字 192 字）の 2 場面（判定なし、一覧の行の数と下端を値で残す）を足した。
