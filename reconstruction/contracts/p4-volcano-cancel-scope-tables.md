@@ -1,10 +1,11 @@
-# P4-VOLCANO-CANCEL-SCOPE-001 の設計の表 r0（起草）
+# P4-VOLCANO-CANCEL-SCOPE-001 の設計の表 r1
 
 - 起草: 2026-12-16。基点 ccb0c15a148caad3d99291fc4111864badfcf7de（main）。行番号はこの木の値。
+- r1: 2026-12-16、1 巡目のレビュー（ヘルツ NO-GO・Opus の子 NO-GO・Gemini 条件付きで推奨）と、作者の P4-VCS-D-ASH-PAIR の聞き直し（09:1x、C → A）を当てた。r0 の §3（詳細の採用で速報を置き換える仕組み・stale の条件・replaced）は全部外した。
 - 出どころ: 構造的欠陥台帳 191（作業ノートの `FlEq-構造的欠陥台帳.md` の「## 191.」）。気象庁の資料では Title・EditorialOffice・Status・EventID の組が同じ一連の報が 1 つの「独立した情報単位」で（`~/research/fleq-jma-premises/sources/jma-2013-xml-guide.txt:396`〜`:398`）、取消はその情報単位の全体に効く（同 `:441`〜`:442`）。噴火速報（VFVO56）と噴火観測報（VFVO52）、降灰予報の速報（VFVO54）と詳細（VFVO55）は Title が違うので別の情報単位。降灰の速報は噴火の 5〜10 分後、詳細は 20〜30 分後に出る（同じ所の `jmbsc-denbun-datalist.txt:81`・`:83`）。
-- 作者の裁定: P4-VCS-D-SCOPE=A（2026-12-16 06:57「判断事項については、すべて推奨でお願いします。」、帯の volc-191 の推奨 A「始める（報の種類が違う報は取消で消えない形）」）。P4-VCS-D-RECORD=A「種類ごとに分ける」・P4-VCS-D-ASH-PAIR=C「詳細が速報を置き換える」（2026-12-16 08:2x、AskUserQuestion）。本表の §2 の列はこの 3 件で当てた結果。
-- 記号: 報の種類＝ family（VFVO52・VFVO54・VFVO55・VFVO56）。時刻は日本時間の Head/ReportDateTime、版の比べは Control/DateTime（P3-VM-AC02）。カード＝表示の部品に出る U-V の噴火・降灰の 1 件（記録 1 件がカード 1 枚。owner-runtime.ts の U-V の部品の作り方は変えない）。
-- 「今の main」の列は、S1・S2 が台帳 191 の Mac mini の写しでの再現、S3 が sequences.json の今の期待、S4〜S6 は走らせていないコードの読み。
+- 作者の裁定: P4-VCS-D-SCOPE=A（2026-12-16 06:57「判断事項については、すべて推奨でお願いします。」、帯の volc-191 の推奨 A「始める（報の種類が違う報は取消で消えない形）」）。P4-VCS-D-RECORD=A「種類ごとに分ける」（08:2x、AskUserQuestion）。P4-VCS-D-ASH-PAIR=A「両方出すに変える」（09:1x、AskUserQuestion。08:2x の C を覆した。経緯は契約の Q-VCS-ASH-PAIR-HISTORY）。本表の §2 の列はこの 3 件で当てた結果。
+- 記号: 報の種類＝ family（VFVO52・VFVO54・VFVO55・VFVO56）。時刻は日本時間の Head/ReportDateTime、版の比べは Control/DateTime（P3-VM-AC02）。「受信」の時刻は reducer に渡す時計（wall）。カード＝表示の部品に出る U-V の噴火・降灰の 1 件（記録 1 件がカード 1 枚。噴火は owner-runtime.ts:915、降灰は :916。変えない）。
+- 「今の main」の列は、S1・S2 が台帳 191 の Mac mini の写しでの再現、S3 が sequences.json の今の期待、ほかは走らせていないコードの読み。「本契約の後」の列は、直した後のコードを走らせていない推論。
 
 ## 1. subject（P4-VCS-D-SUBJECT=A、起草案）
 
@@ -15,53 +16,58 @@
 | 降灰予報（詳細）VFVO55 | `${operation}/volcano:ashfall/${火山コード}` | 同じ（変えない） |
 | 降灰予報（速報）VFVO54 | `${operation}/volcano:ashfall/${火山コード}`（VFVO55 と共通） | `${operation}/VFVO54/${火山コード}` |
 
-- 噴火の記録はどちらの種類も view.eruptions、降灰の記録はどちらの種類も view.ashfalls に入る（slice は変えない）。記録の欄の形（VolcanoEruption・VolcanoAshfall）は変えない。変わるのは subject の字と、1 つの火山・1 つの EventID に記録が最大 2 件になること。
-- 取消は、自分の種類の subject の記録だけを取り消す。撤回する pending（P3-C9-REPLACEMENT）も自分の種類の subject の分だけ。
-- 火山コードの無い降灰の取消（P3-C9-CANCEL-SCOPE (2)）は、同じ運用区分・同じ種類の降灰の記録のうち eventId の一致が 1 件のときだけ、その記録に結び付く。別の種類の記録は数えない（数えると速報と詳細の 2 件が一致し、結び付くはずの取消が WARN で受け取られるだけになる）。
-- 同じ種類で同じ subject の報どうしの比べ（P3-VM-AC02・AC03、取消の優先）は変えない。違う種類どうしの関係は §3 だけ。
-- volcano の subject の字を「/」で割って読む所は volcano-unit.ts の subjectOperation（:1399）だけ（2026-12-16 に src と tools を grep）。表示の側（display-wire.ts:779）は flash の欄で噴火と降灰を分け、subject の字を読まない。
+- 噴火の記録はどちらの種類も view.eruptions・噴火の slice・噴火の欄（表示の変化の比べ、受理の結果）で扱い、降灰の記録はどちらの種類も view.ashfalls・降灰の slice・降灰の欄で扱う。VFVO52 の報の decision・change・currentEstablished・通知・表示の変化は、subject の字のほかは今の main の同じ入力と同じ（契約の AC01 (6)）。
+- 記録の欄の形（VolcanoEruption・VolcanoAshfall）は変えない。変わるのは subject の字と、1 つの火山・1 つの EventID の記録が最大 2 件になること。
+- volcano の subject の字を「/」で割って読む所は volcano-unit.ts の subjectOperation（:1399）。subject の字に「/volcano:eruption/」を含むかで噴火と降灰を分ける所が :242・:1115・:1124 にある（どう直すかは実装担当が決める）。通知の分野の判定（notification-gate.ts:20）は U-V を unit で volcano に決め、:42 の subject の分割は U-B の分岐にだけ使う。表示の側（display-wire.ts:779）は flash の欄で噴火と降灰を分け、subject の字を読まない。
 
 ## 2. 列（今の main と本契約の後）
 
-| 列 | 入力（実例か合成か） | 今の main（ccb0c15a） | 本契約の後 |
+| 列 | 入力（受信の時刻。実例か合成か） | 今の main（ccb0c15a） | 本契約の後 |
 |---|---|---|---|
-| S1 台帳 (1) | 12:00 噴火速報 67_01_01（御嶽山 312、EventID 20140927120000_312、公開サンプル）→ 12:01 噴火観測報（**合成**: 43_01_01 の EventID を 20140927120000_312、ReportDateTime を 2014-09-27T12:00:00+09:00、Control/DateTime を 2014-09-27T03:01:00Z、火山コードを 312 に替えた）→ 12:10 噴火速報の取消 67_01_04（公開サンプル） | 12:01 で記録 1 件が観測報に置き換わり、カードは観測報の 1 枚。12:10 の取消で記録は cancelled、噴火のカードは 0 枚。取消の通知 1 件 | 12:01 で記録 2 件、カード 2 枚（速報・観測報）。観測報の通知は自分の subject の activated で、速報の pending を置き換えない。12:10 で速報の記録だけ cancelled、カードは観測報の 1 枚（12:00 の 1 日後まで）。取消の通知 1 件（速報）。観測報の pending は撤回しない |
-| S2 台帳 (2) | 12:40 降灰予報（速報）66_01_02（桜島 506、公開サンプル）→ 12:51 降灰予報（詳細）66_01_03（公開サンプル）→ 12:55 速報の取消（**合成**: synthetic_VFVO55_cancel の Control/Title と Head/Title の「降灰予報（詳細）」を「降灰予報（速報）」、Control/DateTime を 2021-05-14T03:55:00Z、ReportDateTime を 2021-05-14T12:55:00+09:00 に替え、headType VFVO54 で渡す） | 12:51 で詳細が速報を置き換え、カード 1 枚。12:55 の取消で記録は cancelled、降灰のカード 0 枚（詳細の予報は 19:00 まで） | 12:51 で詳細を採り、速報の記録は §3 で置き換え（カードは replaced で外れ、詳細の 1 枚）。12:55 で速報の記録だけ cancelled。詳細のカード 1 枚が 19:00 まで残る。取消の通知 1 件（速報は 12:40 に通知したので P3-NL-AC09 (1) のとおり鳴る） |
-| S3 corpus O01:35〜:40 | 12:40 速報 66_01_02 → 12:51 詳細 66_01_03 → 12:51 詳細の訂正 synthetic_VFVO55_correction → 12:52 詳細の取消 synthetic_VFVO55_cancel（2 回）→ 12:52 速報 66_01_02 の再送（公開サンプル 2 通と合成 2 通） | 12:52 の取消で記録 cancelled、カード 0 枚。速報の再送は stale | 12:52 の取消で詳細の記録だけ cancelled、カード 0 枚（速報は 12:51 に置き換え済みで出直さない。今と同じ見え方）。速報の再送は、置き換えた速報の記録と同じ版なので duplicate |
-| S4 新しい噴火の速報 | 12:51 詳細 A 66_01_03 → 13:35 速報 B（**合成**: 66_01_02 の ReportDateTime・Control/DateTime・予報の期間の時刻を 55 分後へずらした）→ 13:40 速報 B の取消（**合成**: S2 の取消の時刻を 13:40・04:40:00Z に替えた） | 13:35 で B が A を置き換え、カード 1 枚（速報 B）。13:40 の取消でカード 0 枚（A の詳細は 19:00 まで） | 13:35 で記録 2 件、カード 2 枚（詳細 A、速報 B。B は A より新しいので §3 の stale に当たらない）。13:40 で B だけ cancelled、カード 1 枚（詳細 A） |
-| S5 同じ報の対 | 12:51 速報（**合成**: 66_01_02 の ReportDateTime と Control/DateTime を 66_01_03 と同じにした。volcano-unit.test.ts の同じ報の試験の形）と 12:51 詳細 66_01_03 を両順で | 両順とも記録 1 件（詳細）。速報が後なら stale | 速報 → 詳細: 詳細を採り速報を置き換え、カード 1 枚（詳細）。詳細 → 速報: 速報は stale、記録も通知も作らない（今と同じ） |
-| S6 結び付く相手の無い取消 | 12:51 詳細 66_01_03 だけを受けた後、S2 の速報の取消（**合成**） | 結び付く記録 1 件（詳細）を取り消す。降灰のカード 0 枚 | 同じ種類（速報）の記録が無いので、手元の記録を変えずに受け取り（unchanged/noChange、subject は空）、WARN requiredStructureMissing 1 件（P3-EF-AC13 (6) の 0 件の形）。詳細のカード 1 枚が残る |
+| S1 台帳 (1) | 受信 12:00:12 噴火速報 67_01_01（御嶽山 312、EventID 20140927120000_312、Control/DateTime 03:00:12Z、公開サンプル）→ 受信 12:01:00 噴火観測報（**合成**: 43_01_01 の EventID を 20140927120000_312、ReportDateTime を 2014-09-27T12:00:00+09:00、Control/DateTime を 2014-09-27T03:01:00Z、火山コードを 312 に替えた）→ 受信 12:01:30 噴火速報の取消（**合成**: 67_01_04 の Control/DateTime を 2014-09-27T03:01:30Z、ReportDateTime を 2014-09-27T12:01:00+09:00 に替えた） | 12:01:00 で記録 1 件が観測報に置き換わり、カードは観測報の 1 枚。12:01:30 の取消で記録は cancelled、噴火のカードは 0 枚。取消の通知 1 件 | 12:01:00 で記録 2 件、カード 2 枚。観測報の intent は自分の subject（desktop 12:04:00 まで・sound 12:02:00 まで）で、速報の pending を置き換えない。12:01:30 で速報の記録だけ cancelled、カードは観測報の 1 枚（12:00 の 1 日後まで）。取消の intent は速報の subject の desktop・sound の 2 件。撤回されるのは速報の subject の pending だけで、観測報の 2 件は 12:01:30 に残る |
+| S1' 失効 | S1 の後、時計を 12:02:00・12:04:00 へ進める（期限の処理、verified） | — | 観測報の sound は 12:02:00、desktop は 12:04:00 に今の intent の期限（desktop 180 秒・sound 60 秒）で外れる。取消による撤回とは別で、カードは残る |
+| S2 台帳 (2) | 受信 12:40 降灰予報（速報）66_01_02（桜島 506、公開サンプル）→ 受信 12:51 降灰予報（詳細）66_01_03（公開サンプル）→ 受信 12:55 速報の取消（**合成**: synthetic_VFVO55_cancel の Control/Title と Head/Title の「降灰予報（詳細）」を「降灰予報（速報）」、Control/DateTime を 2021-05-14T03:55:00Z、ReportDateTime を 2021-05-14T12:55:00+09:00 に替え、headType VFVO54 で渡す） | 12:51 で詳細が速報を置き換え、カード 1 枚。12:55 の取消で記録は cancelled、降灰のカード 0 枚（詳細の予報は 19:00 まで） | 12:51 で記録 2 件、カード 2 枚（速報 13:31 まで・詳細 19:00 まで）。詳細の通知は自分の subject の activated で、速報の pending を置き換えない（両方配る）。12:55 で速報の記録だけ cancelled、カードは詳細の 1 枚。取消の通知 1 件（desktop・sound の intent 2 件。速報の記録が active だったので、通知の証拠の有無によらず P3-NL-AC09 (1) のとおり鳴る） |
+| S3 corpus O01:35〜:40 | 受信 12:40 速報 66_01_02 → 12:51 詳細 66_01_03 → 12:51 詳細の訂正 synthetic_VFVO55_correction → 12:52 詳細の取消 synthetic_VFVO55_cancel（2 回）→ 12:52 速報 66_01_02 の再送（公開サンプル 2 通と合成 2 通） | 12:52 の取消で記録 cancelled、カード 0 枚。速報の再送は stale | 12:51 からカード 2 枚。12:52 の取消で詳細の記録だけ cancelled、カードは速報の 1 枚（13:31 まで）。速報の再送は duplicate（effective active、通知 0） |
+| S3' 取り直し | S3 と同じ報が dmdata にあり、空の state から取り直す（U-V の取り直しの型は VFVO50・VFVO54・VFVO55、一覧の頭の `${運用区分}/${型}/${EventID}` ごとに最新の 1 件、recovery.ts:34・:195〜:201・:219〜:228） | 取るのは速報 12:40 と詳細の取消 12:52。速報を採った記録が取消で cancelled、カード 0 枚（受け続けた場合と同じ） | 取るのは同じ 2 通。速報の記録 active、詳細の取消は結び付く記録が無いので stale（取り直しは WARN を出さない、P3-REC-AC05 (a)）。カードは速報の 1 枚（13:31 まで）で、受け続けた場合の 12:52 の後と同じ。違いは詳細の取消の記憶が残らないことだけ（画面に出ない） |
+| S4 新しい噴火の速報 | 受信 12:51 詳細 A 66_01_03 → 13:35 速報 B（**合成**: 66_01_02 の ReportDateTime・Control/DateTime・予報の期間の時刻を 55 分後へずらした）→ 13:40 速報 B の取消（**合成**: S2 の取消の時刻を 13:40・04:40:00Z に替えた） | 13:35 で B が A を置き換え、カード 1 枚（速報 B）。13:40 の取消でカード 0 枚（A の詳細は 19:00 まで） | 13:35 で記録 2 件、カード 2 枚。13:40 で B だけ cancelled、カードは詳細 A の 1 枚 |
+| S5 同じ報の対 | 受信 12:51 速報（**合成**: 66_01_02 の ReportDateTime と Control/DateTime を 66_01_03 と同じにした。volcano-unit.test.ts の同じ報の試験の形）と 12:51 詳細 66_01_03 を両順で | 両順とも記録 1 件（詳細）。速報が後なら stale | 両順とも記録 2 件・カード 2 枚。どちらの報も changed/semantic で採り、それぞれ通知する |
+| S6 結び付く相手の無い取消 | 受信 12:51 詳細 66_01_03 だけ → 12:55 S2 の速報の取消（**合成**、火山コード無し） | 結び付く記録 1 件（詳細）を取り消す。降灰のカード 0 枚 | 同じ種類（速報）の記録が無いので、手元の記録を変えずに受け取る（live は unchanged/noChange・subject 空・WARN requiredStructureMissing 1 件、取り直しは unchanged/stale・WARN なし。P3-EF-AC13 (6)・P3-REC-AC05 (a) の今の形）。詳細のカード 1 枚が残る |
+| S6' 取消が先に届く | 受信 12:55 S2 の速報の取消（火山コード無し、降灰の記録 0 件）→ 受信 12:56 速報 66_01_02（遅れて届いた、取り消された元の報） | 取消は S6 と同じ形で受け取り、記憶を残さない。12:56 の速報は採られ、カード 1 枚（13:31 まで） | 同じ（P3-C9-CANCEL-SCOPE (3) の「警報・降灰の速報詳細は結び付く記録が無ければ記憶を作らない」を変えない）。取り直しでは一覧の速報の最新が取消なので元の報を取らず、この形は live で遅れて届いたときだけ起きる |
 
-- synthetic_VFVO55_cancel は火山コードを持たない（`<Code>` が 0 個）。S2・S3・S4・S6 の取消はどれも火山コードの無い取消で、§1 の同じ種類の eventId の一致で結び付く。
-- 入力例 6 列のうち、実配信の電文だけで組める列は無い。公開サンプル（気象庁の XML サンプル zip と全 bytes が一致、manifest の jmaPublished）の対は S2・S3 の 66_01_02 → 66_01_03（EventID がどちらも 506）。噴火の同じ EventID の速報と観測報の対は corpus に無い（43_04_01・43_04_02 は実配信の VFVO52 だが、同じ EventID の VFVO56 は無い）。降灰の速報の取消は corpus に無い。
+- synthetic_VFVO55_cancel は火山コードを持たない（`<Code>` が 0 個）。S2・S3・S4・S6 の取消は火山コードの無い取消で、§1 の同じ種類の eventId の一致で結び付く。
+- 入力例は S1〜S6 の 6 列と、S1'・S3'・S6' の 3 つの補い。実配信の電文だけで組める列は無い。公開サンプル（気象庁の XML サンプル zip と全 bytes が一致、manifest の jmaPublished）の対は S2・S3 の 66_01_02 → 66_01_03（EventID がどちらも 506）。噴火の同じ EventID の速報と観測報の対は corpus に無い（43_04_01・43_04_02 は実配信の VFVO52 だが、同じ EventID の VFVO56 は無い）。降灰の速報の取消は corpus に無い。
 - 合成の入力は試験の file の中で既存の fixture の字から作り、fixture の file を足さない。
 
-## 3. 降灰の速報と詳細の関係（P4-VCS-D-ASH-PAIR=C、作者裁定 2026-12-16 08:2x）
+## 3. 同じ種類・違う種類の報の結果
 
-| 受けた報 | 手元の記録 | 結果 |
+| 届いた報 | 手元の同じ subject の記録 | 結果 |
 |---|---|---|
-| 詳細の発表・訂正を採る | 同じ運用区分・同じ火山の active の速報で、Head/ReportDateTime が詳細と同じか古い | 速報の記録は事実を捨てた形（期限切れと同じ形、effective expired）になり、カードは表示の変化の理由 replaced で外れる。速報の subject の pending は撤回する（今の同じ subject の置き換えと同じ結果）。速報の側の通知は作らない。詳細の通知は今どおり |
-| 同上 | 速報の Head/ReportDateTime が詳細より新しい（S4 の B の後に A の訂正が来るなど） | 速報は変えない |
-| 速報の発表・訂正 | 同じ運用区分・同じ火山の active の詳細で、Head/ReportDateTime が速報と同じか新しい | unchanged/stale。記録も通知も作らない（今の同じ subject の stale と同じ） |
-| 速報の取消 | どれでも | §1 のとおり速報の記録だけに効く。上の行の stale に当てない |
-| 詳細の取消・期限切れ・退去 | 置き換えた速報 | 出直さない（今と同じ） |
+| 同じ種類の同じ版（Control/DateTime が同じ、中身が同じ） | どれでも | unchanged/duplicate。通知 0（今のまま） |
+| 同じ種類の同じ版で中身が違う | active | 今の版を残し WARN volcanoRevisionConflict（今のまま） |
+| 同じ種類の新しい版の発表・訂正 | どれでも | 採る（訂正も Control/DateTime の順で、InfoType の順位は使わない、P3-VM-AC02）。今のまま |
+| 同じ種類の古い版 | どれでも | unchanged/stale（今のまま） |
+| 同じ種類の同じ時刻の取消 | 取消でない版 | 取消を採る（作者裁定 2026-10-21 昼、今のまま） |
+| 違う種類の報（発表・訂正・取消のどれも） | 違う種類の記録 | 比べない。違う種類の記録の事実・effective・通知の印・pending は変わらない |
 
-- 表示の側の replaced の扱い（EEW・weather-current と同じ理由）は変えない。
-- 置き換えた速報の記録は、ほかの inactive の記録と同じく retainUntil（ReportDateTime＋7 日）まで残り、同じ版の再送を duplicate にする。
+- 違う種類どうしの置き換え・抑止・優先は無い。降灰の速報と詳細は、それぞれ自分の期限（予報の終わり）までカードを出す（P4-VCS-D-ASH-PAIR=A）。
 
-## 4. 保存の形
+## 4. 保存の形と上限
 
-- schemaVersion を p3-volcano-unit-v8 から p3-volcano-unit-v9 に上げる（subject の字が変わり、v8 の codec の subject の検査〔volcano-unit.ts:1523・:1571〕では v9 の記録を読めないため）。v8 の保存は P3-MIG-AC01 のとおり一覧に足さず、unknownSchema で読まない。配送で開発機の U-V の v8 の slot を消す（P3-MIG-AC02 (2)、作者の了承の後に統合担当が消す）。新築は P5 前（2026-10-20 裁定）。
-- 記録の欄・上限（slice ごとに 128 件、保存 1 世代の byte の上限）は変えない。1 つの火山の降灰の記録が最大 2 件、1 つの EventID の噴火の記録が最大 2 件になる分、128 件に早く届く。上限の退去の順（P3-C9-CAPACITY）は変えない。
+- schemaVersion を p3-volcano-unit-v8 から p3-volcano-unit-v9 に上げる（subject の字が変わり、v8 の codec の subject の検査〔volcano-unit.ts:1523・:1571〕では v9 の記録を読めないため）。型の字（p3-volcano-unit.types.ts:216・:232・:278）も v9 にする。v8 の保存は P3-MIG-AC01 のとおり一覧に足さず、unknownSchema で読まない。配送で開発機の U-V の v8 の slot を消す（P3-MIG-AC02 (2)、作者の了承の後に統合担当が消す。片方の slot が残ると U-V の保存がその run で止まる）。新築は P5 前（2026-10-20 裁定）。
+- 記録の欄・上限（slice ごとに 128 件、保存 1 世代の byte の上限）は変えない。
+- 記録の数: 降灰の subject は火山と種類ごとなので、1 つの火山の降灰の記録は最大 2 件（今は 1 件）。噴火の subject は EventID と種類ごとなので、同じ分の速報と観測報の組だけ 1 件増える。
+- 上限で落ちるもの（退去の順は P3-C9-CAPACITY のまま変えない）: 降灰の slice に 128 件あるときに新しい subject の記録を足すと、(1) retainUntil を過ぎた記録 (2) active でない記録 (3) 訓練・試験の記録 (4) 通常の active の記録、の順に、それぞれ ReportDateTime の古いものから 1 件を退去する。降灰の記録は inactive でも ReportDateTime＋7 日残るので、7 日の間に降灰の報を出した（火山・種類）の組が 128 を超えると、最も古い inactive の記録から外れる（表示には出ていない）。(4) に届くのは 128 件の全部が通常の active のとき、つまり速報と詳細を合わせて 128 件の予報が同時に有効なときだけで、そのときは最も古い有効な予報のカードが理由 evicted で消える。今の 1 件の形では同じ状態に 128 の火山が要り、本契約の後は 64 の火山で届く。
 
 ## 5. 試験の期待が変わる既存の試験（実装の前に報告する）
 
 | file | 今の期待 | 本契約の後 | 理由 |
 |---|---|---|---|
-| reconstruction/test/volcano-unit/volcano-unit.test.ts の「降灰: 同じ時刻・同じ InfoType の VFVO54…」の段（基点の :973〜:980） | 両順とも ashfalls の family が ["VFVO55"] | 速報 → 詳細の順は記録 2 件（置き換えた速報と詳細）。詳細 → 速報の順は今のまま（stale、記録 1 件）。verdict は今のまま | 同じ報の対を 1 記録にまとめる P3-VM-D-SAME-REPORT (3) を、記録を分けて §3 で置き換える形に改める |
-| 同 file の P3-C9-T04 の ashfalls[0] を詳細と読む所（基点の :236〜:245） | ashfalls[0] が詳細 | 詳細は subject で引く。同じ時刻の速報は今どおり stale | 同上 |
-| 同 file・volcano-corpus.test.ts・recovery-projection.test.ts の VFVO52・VFVO54 の subject の字 | `volcano:eruption/`・`volcano:ashfall/` | §1 の字 | P4-VCS-D-SUBJECT |
-| volcano-unit.test.ts・volcano-fixture.ts・shared-runtime.test.ts の p3-volcano-unit-v8 | v8 | v9 | §4 |
+| reconstruction/test/volcano-unit/volcano-unit.test.ts の「降灰: 同じ時刻・同じ InfoType の VFVO54…」の段（基点の :973〜:980） | 両順とも verdict は後の報が VFVO55 なら changed・VFVO54 なら stale、ashfalls の family が ["VFVO55"] | 両順とも verdict は ["changed"]、記録 2 件（VFVO54 と VFVO55） | P3-VM-D-SAME-REPORT (3) を本契約で改める |
+| 同 file の P3-C9-T04 の降灰の段（基点の :236〜:245） | ashfalls[0] が詳細、同じ時刻の速報は stale | 詳細は subject で引く。同じ時刻の速報は changed/semantic で自分の記録になる | 同上 |
+| 同 file・reconstruction/test/volcano-unit/volcano-corpus.test.ts・reconstruction/test/recovery/recovery-projection.test.ts の VFVO52・VFVO54 の subject の字 | `volcano:eruption/`・`volcano:ashfall/` | §1 の字 | P4-VCS-D-SUBJECT |
+| volcano-unit.test.ts・reconstruction/test/volcano-unit/volcano-fixture.ts・reconstruction/test/shared-runtime/shared-runtime.test.ts の p3-volcano-unit-v8 | v8 | v9 | §4 |
+
+- 既存の試験で変わるのは 5 file（新しい試験 file を入れて 6 file）。容量の境界の試験（volcano-unit.test.ts:772〜:782 の F08 ほか）は subject の字が短くなる記録で byte が変わりうる。落ちたら期待を変えずに止めて報告する（成否は走らせていないので分からない）。
 
 ## 6. sequences.json の改め（実装担当、同じ patch）
 
@@ -69,7 +75,10 @@
 |---|---|---|
 | expected:O01:26・:27・:28・:57・:58・:59・:60、expected:O02:37（synthetic_phase5c_plume_3000m_or_more は VFVO52） | subject `normal/volcano:eruption/<EventID>` | subject `normal/VFVO52/<EventID>`。decision・effective・notices・intents は変えない |
 | expected:O01:35 | subject `normal/volcano:ashfall/506` | subject `normal/VFVO54/506`。ほかは変えない |
-| expected:O01:36〜:39 | subject `normal/volcano:ashfall/506` | 変えない（:36 の受信の decisions の先頭は詳細の subject。速報の置き換えの decision は先頭に来ない） |
-| expected:O01:40 | unchanged/stale、effective inactive（cancelled）、checks「前段unmet取消の充足が前提。古い速報で復活0。」 | subject `normal/VFVO54/506`、unchanged/duplicate、effective inactive（cause expired）、checks「12:51 の詳細で置き換えた速報の記録と同じ版。カードは出ない。再送で通知 0。」 |
+| expected:O01:36 | checks「同火山・対象開始12:31の詳細variant。…」 | subject・decision は変えない。checks の 1 つ目の末尾に「速報の記録（:35）は別の記録で残り、13:31 まで出る。」を足す |
+| expected:O01:37 | checks「同じrevision（12:51・Serial 1・VFVO55）の訂正はInfoTypeの優先で採用し、…」 | checks の頭を「Control/DateTime（03:51:30Z）が :36（03:51:00Z）より新しいので訂正を採用し（P3-VM-AC02、InfoType の順位は使わない）、」に改める。ほかは変えない |
+| expected:O01:38 | checks「…降灰の記録のうちeventIdが506と一致する記録が一つだけなので…54/55の共通系列で以後の速報・詳細の旧報を止める。…」、通知の checks「同じsubjectの未配送のintentは両channelともsupersededにする」 | 1 つ目を「火山コードの無い降灰の詳細の取消は、詳細の記録のうちeventIdが506と一致する記録が一つだけなので、桜島506の詳細を取り消す（P3-C9-CANCEL-SCOPE=Aの(2)、種類の違う速報の記録は数えない）。取消記憶（ReportDateTime+7日）は詳細の subject にだけ残り、速報の記録（:35）は変えない。警報・噴火は不変。」に改める。通知の checks は「詳細の subject の未配送の intent だけ」と改める |
+| expected:O01:39 | subject `normal/volcano:ashfall/506` | 変えない |
+| expected:O01:40 | unchanged/stale、effective inactive（cancelled）、checks「前段unmet取消の充足が前提。古い速報で復活0。」 | subject `normal/VFVO54/506`、unchanged/duplicate、effective active、checks「速報の記録は取り消されていない（12:52 の取消は詳細の情報単位だけ）。13:31 まで出る。再送で通知 0。」 |
 
-- 他の step の字・順・時計は変えない。meta.sha256 を取り直す。sequences.json の meta.baseOid・manifestSha256 は変えない。effective の cause の expired は check-sequences.mjs が受ける値（released・cancelled・noActiveItems・expired）。
+- subject を改める step は 10（O01 の 9 と O02:37）、checks を改める step は 4（:36・:37・:38・:40）。他の step の字・順・時計は変えない。meta.sha256 を取り直す。sequences.json の meta.baseOid・manifestSha256 は変えない。
