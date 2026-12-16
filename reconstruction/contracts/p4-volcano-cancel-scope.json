@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ccb0c15a148caad3d99291fc4111864badfcf7de",
-    "sha256": "54c7dc7b0c3f66719e2ff913545c12653a7b33bfbfba4c77daca73b6d25b5fb8",
+    "sha256": "34e5e7077a5190761046a85062869c6ef61e0243ba407ad08a48bdf030aba764",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -71,6 +71,13 @@
         "status": "closed",
         "source": "2026-12-16 08:2x・09:1x の作者の裁定（統合担当の依頼文から写した）と 1 巡目のレビュー",
         "closed": "起草（r0）の推奨は C だった。08:2x に作者が P4-VCS-D-ASH-PAIR=C（詳細が速報を置き換える）を選び、r0 は表 §3 に置き換え・stale・replaced の 3 つの仕組みを持った。1 巡目のレビュー（ヘルツの r0 の P2-12）で、公開サンプル 66_01_02 の速報は「小さな噴石が風に流されて降るおそれがあります」（test/fixtures/66_01_02_210514_VFVO54.xml:22、要素は :175 の「小さな噴石の落下」）を持ち 66_01_03 の詳細は持たないので、置き換えると速報の期限（13:31）より 40 分早く画面から消えること（速報だけが持つ要素は ~/research/fleq-jma-premises/sources/manual/地震火山関連_解説資料.txt:6836）、取り直しでは型ごとの最新だけを取るので置き換えが起きず、受け続けた場合と見え方が分かれることが出た。09:1x に作者が聞き直しで A（両方出す）に変えた。r1 で表 §3 の 3 つの仕組みを外し、§2 の列を A で書き直した",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-VCS-CAPACITY",
+        "status": "closed",
+        "source": "2026-12-16 10:3x の作者の裁定（統合担当の依頼文から写した）",
+        "closed": "上限 128 件のまま（作者の裁定 2026-12-16 10:3x、AskUserQuestion で選んだ label「128 件のままでよい」）。降灰の有効な予報のカードが上限で押し出されるのに要る火山は 128→64、噴火速報の取消の記憶が有効な観測報のカードを押し出す場面がある、を見せた上での答え。気象庁の活火山は 111（気象庁「活火山とは」2024-04 の記述）。表 §4",
         "remaining": "なし"
       },
       {
