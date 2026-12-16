@@ -31,7 +31,7 @@ function collect(state: ShellClientState, nowMs: number): { cards: ShellCard[]; 
 const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
   cards.filter((card) => card.slot != null).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)).slice(0, EEW_LIMIT);
 
-// frame は組まない（frame は描く 1 回に 1 つ、P4-EEW2-AC12）。描いた frame を当てるのは main.ts が { ...sync, frame } で渡す
+// frame は組まない（P4-EEW2-AC12）。覆いを読む frame を当てるのは receiveShell が { ...sync, frame } で渡す
 function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, { kind: "sync" }> {
   const { cards } = collect(state, nowMs);
   const slotted = slotCards(cards);
@@ -40,21 +40,12 @@ function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, 
     rightCards: cards.some((card) => card.slot == null && card.column === "right"), frame: null };
 }
 
-// 描く 1 回（main.ts の render）: sync を当て、組んだ frame の覆いで戻す判定と基準の外しを当て、下ろしたときだけ組み直す（P4-EEW2-AC07 (3)(7)）。
-// 返す frame の shell が次の状態
-function settleFrame(input: ShellFrameInput): ShellFrame {
+// snapshot を採った時の 1 回（合流しない、D3）。状態を変えるのは受けた時と押した時だけで、描く 1 回（screenFrame）は状態を変えない。
+// 基準があれば、受けた時の frame の覆いで戻す判定と基準の外しを当てる（P4-EEW2-AC07 (3)(6)(7)）。描く時に当てると、描く時機で結果が変わる（ヘルツの 5 巡目の P1）
+function receiveShell(input: ShellFrameInput): ShellState {
   const sync = shellSync(input.state, input.nowMs);
   const shell = reduceShell(input.shell, sync);
-  const next = screenFrame({ ...input, shell });
-  const settled = reduceShell(shell, { ...sync, frame: next });
-  return settled === shell ? next : screenFrame({ ...input, shell: settled });
-}
-// snapshot を採った時の 1 回（合流しない、D3）。基準が予報で今の報が警報のカードがあれば、描くのを待たずに同じ列で戻す判定を当てる。
-// 待つと、描く前に届いた次の公開で予報へ戻ったとき警報を見ないまま描く（P4-EEW2-AC07 (6)、ヘルツの 3 巡目の P1）
-function receiveShell(input: ShellFrameInput): ShellState {
-  const shell = reduceShell(input.shell, shellSync(input.state, input.nowMs));
-  const due = shell.base.some((item) => item.report === "forecast" && shell.report[shell.eew.indexOf(item.id)] === "warning");
-  return due ? settleFrame({ ...input, shell }).shell : shell;
+  return shell.base.length === 0 ? shell : reduceShell(shell, { ...sync, frame: screenFrame({ ...input, shell }) });
 }
 
 // 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央
@@ -164,4 +155,4 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
 }
 
-export { receiveShell, screenFrame, settleFrame, shellSync };
+export { receiveShell, screenFrame, shellSync };

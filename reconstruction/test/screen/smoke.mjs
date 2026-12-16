@@ -447,6 +447,27 @@ async function run() {
     check(`P4-EEW2 上限 ${field} ${kindName}${training ? " 訓練" : ""} ${count} 件`, placed && shown, JSON.stringify({ shown, read, rowsIn }));
   }
 
+  // ヘルツの 5 巡目の P1: 大カードで区域 622・412 の順と逆の順、412 だけ Condition（36 byte）。どちらも 1 ページ目の行がカードの中で、一覧が 1 行以上出る。
+  // 2 ページ目は S0 では送れない（main.ts の innerPage は空）ので、2 ページ目の高さは eew-cards.test.ts の試験が見る
+  for (const order of [["622", "412"], ["412", "622"]]) {
+    sequence += 1;
+    server.publishWire(eewSnapshot(sequence, [eewCard(0, { hypo: { text: "W".repeat(192), cut: true }, rows: order.map((c) => area(c, 4, c === "412" ? "W".repeat(36) : null)) })], 0), true);
+    const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+    const rowsIn = painted ? await evaluate(`(() => { const c = document.querySelector(".fx-eew").getBoundingClientRect(); return [...document.querySelectorAll(".fx-eew .fx-eew-arearow")].filter((r) => r.getBoundingClientRect().bottom <= c.bottom + 0.5).length; })()`) : null;
+    check(`P4-EEW2 大カードの区域 ${order.join("・")} の順・412 だけ Condition で、行がカードの中に入り一覧が 1 行以上出る`, painted && rowsIn >= 1 && await probe(fits), JSON.stringify({ rowsIn }));
+  }
+  // e0-fit-r5 の P2-1: 2 件の形で長い震源名（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4、相手はふつうの 1 件。
+  // 取り置きを 2 件の形へ広げるかは作者の答え待ちなので、判定を付けず一覧の行の数と下端（カードの上端から）を値で残す
+  for (const [kindName, hypo] of [["漢字 64 字", "震".repeat(64)], ["英大文字 192 字", "W".repeat(192)]]) {
+    sequence += 1;
+    server.publishWire(eewSnapshot(sequence, [eewCard(0, { hypo: { text: hypo, cut: true }, top: [area("412", 4), area("622", 4)] }), eewCard(1)], 0), true);
+    const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+    const value = painted ? await probe(`(() => { const card = [...document.querySelectorAll(".fx-eewc")].find((k) => k.textContent.includes(${JSON.stringify(hypo.slice(0, 5))}));
+      if (card == null) return null; const c = card.getBoundingClientRect(), rows = [...card.querySelectorAll(".fx-eew-arearow")];
+      return { rows: rows.length, bottom: rows.length === 0 ? null : Math.round((rows.at(-1).getBoundingClientRect().bottom - c.top) * 10) / 10, height: Math.round(c.height * 10) / 10 }; })()`) : null;
+    results.push({ id: `P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 の一覧（値だけ）`, status: "Record", detail: JSON.stringify({ painted, value }) });
+  }
+
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る
   server.publishWire(snapshot(sequence + 1, ["一"]), true);
   const clockAt = `(() => { const r = document.getElementById("clock").getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; })()`;

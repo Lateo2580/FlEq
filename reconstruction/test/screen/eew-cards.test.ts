@@ -229,6 +229,17 @@ describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of 
     expect(big.inner?.every((rows) => height(rows) === 1000 && rows.at(-1)?.token === "eew-foot")).toBe(true);
   });
 
+  // ヘルツの 5 巡目の P1: 12:00 同じ場面で区域 622・412 の順、412 だけ Condition あり。先頭の行の分だけ残すと、2 ページ目の 412（124.5px）で「2/2」がカードの下端の外に出た。順を逆にしても同じ
+  for (const order of [["622", "412"], ["412", "622"]]) it(`大カードで区域 ${order.join("・")} の順、412 だけ Condition があっても、どのページも行がカードの中に入りページの表示が残る`, async () => {
+    const [big] = await cardsOf([synth(1, { hypocenter: "W".repeat(192), areas: order.map((code): EewArea => [code, "4", "4"]),
+      body: (xml) => xml.replace(/-30000\//, "-40000/").replace(/>5\.8</, ">6.6<").replace(/(<Code>412<\/Code>[\s\S]*?<\/ForecastInt>)/, `$1<Condition>${"W".repeat(36)}</Condition>`) })]);
+    expect((big.inner ?? []).flatMap((rows) => rows.filter((row) => row.token === "eew-area"))).toHaveLength(2);
+    for (const rows of big.inner ?? []) {
+      expect(height(rows)).toBe(1000);
+      expect(rows.at(-1)?.token).toBe("eew-foot");
+    }
+  });
+
   it("大カードの一覧は入らない行を次のページへ送り、16 ページは点、17 ページは字だけ", async () => {
     const [sixteen] = await cardsOf([synth(1, { areas: codes(112).map((code): EewArea => [code, "3", "3"]) })]);
     expect(sixteen.inner).toHaveLength(16);

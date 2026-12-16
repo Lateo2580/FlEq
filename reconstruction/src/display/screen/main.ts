@@ -4,7 +4,7 @@
 import type { ShellClientState, ShellColumn, ShellDrawCard, ShellFrame, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot } from "./client.js";
-import { receiveShell, settleFrame } from "./frame.js";
+import { receiveShell, screenFrame } from "./frame.js";
 import { reduceShell } from "./layout.js";
 import { COLORS, LAYOUT, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
@@ -57,7 +57,7 @@ function readViewport(): void {
 // ---- 状態 ----
 let client: ShellClientState = { snapshot: null, unsupported: false, changed: [], detail: null };
 let shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
-// ページの番号を替えるのは S1（自動のページ送り）。S0 は 0 のまま
+// ページの番号を替えるのは S1（自動のページ送り）。S0 は 0 のまま。ページを送る処理を足すときは、送った後に receiveShell と同じく覆いで戻す判定を当てる（描く 1 回は状態を変えない、P4-EEW2-AC07 (7)）
 const page: Record<ShellColumn, number> = { left: 0, right: 0 };
 // カードの中のページの番号（カードの id → 番号）を替えるのも S1。今は空で、全部のカードが 1 ページ目（P4-ST-AC04 (1)）
 const innerPage: Readonly<Partial<Record<string, number>>> = {};
@@ -187,8 +187,7 @@ function drawStatus(status: readonly string[]): void {
 
 function render(): void {
   const now = Date.now();
-  const next = settleFrame({ state: client, nowMs: now, page, innerPage, shell });
-  shell = next.shell;
+  const next = screenFrame({ state: client, nowMs: now, page, innerPage, shell });
   clipMiddle(next.cover);
   drawCards(next.cards);
   const { rect } = next.clock;

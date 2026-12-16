@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import type { ShellCard, ShellCardEntry, ShellClientState, ShellDetail, ShellFrameInput, ShellState } from "../../contracts/p4-display-shell.types";
-import { receiveShell, screenFrame, settleFrame, shellSync } from "../../src/display/screen/frame";
+import { receiveShell, screenFrame, shellSync } from "../../src/display/screen/frame";
 import { clockText, formatJst } from "../../src/display/screen/time";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
 import { reduceShell } from "../../src/display/screen/layout";
@@ -267,13 +267,15 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     let shell: ShellState = IDLE;
     let frame = screenFrame(input(live, { shell }));
     use({ source: () => list(), max: 12 });
-    // main.ts の描く 1 回と同じ関数
-    const sync = () => { frame = settleFrame(input(live, { shell })); shell = frame.shell; return shell; };
+    // 受けて描く（main.ts の snapshot の受けと描く 1 回）
+    const sync = () => { shell = receiveShell(input(live, { shell })); frame = screenFrame(input(live, { shell })); return shell; };
+    // 描く 1 回だけ（状態を変えない）
+    const draw = () => { frame = screenFrame(input(live, { shell })); return shell; };
     // main.ts の snapshot を採った時の 1 回（描かない）
     const publish = () => { shell = receiveShell(input(live, { shell })); return shell; };
     const press = (x: number, y: number) => { shell = reduceShell(shell, { kind: "press", frame, x, y }); frame = screenFrame(input(live, { shell })); return shell; };
     const at = (id: string) => find(frame, id);
-    return { sync, publish, press, at, frame: () => frame, shell: () => shell };
+    return { sync, publish, draw, press, at, frame: () => frame, shell: () => shell };
   };
   const reports = (values: Record<string, ShellCard["report"]>) => (id: string): ShellCard["report"] => values[id] ?? "forecast";
   const five = (report: (id: string) => ShellCard["report"]) => [...["A", "B", "C", "D", "E"].map((id, slot) => eewCard(id, slot, report(id))), home, tsunami, quake, warnCard];
@@ -339,7 +341,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     report = reports({});
     screen.sync();
     screen.press(1260, 300);
-    expect(screen.shell().base.find((item) => item.id === "D")).toEqual({ id: "D", report: "warning", by: "tsunami" });
+    expect(screen.shell().base.find((item) => item.id === "D")).toEqual({ id: "D", report: "warning" });
     report = reports({ D: "warning" });
     expect(screen.sync()).toMatchObject({ raised: ["tsunami"] });
     expect(screen.at("D")).toMatchObject({ layer: "middle", under: ["tsunami"] });
@@ -430,32 +432,69 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     const screen = run(() => [...abcde(report), home, ...(withTsunami ? [tsunami] : []), quake, warnCard]);
     screen.sync();
     screen.press(600, 500);
-    expect(screen.shell().base).toContainEqual({ id: "D", report: "warning", by: "tsunami" });
+    expect(screen.shell().base).toContainEqual({ id: "D", report: "warning" });
     withTsunami = false;
     report = reports({});
     expect(screen.sync().base).toEqual([]);
     expect(screen.at("D")).toMatchObject({ layer: "top" });
     screen.press(600, 100);
-    expect(screen.shell().base).toEqual([{ id: "D", report: "forecast", by: "home" }]);
+    expect(screen.shell().base).toEqual([{ id: "D", report: "forecast" }]);
     report = reports({ D: "warning" });
     expect(screen.sync().raised).not.toContain("home");
     expect(screen.at("D")).toMatchObject({ layer: "top" });
   });
 
-  // ヘルツの 4 巡目の P1-1（S31）: 10:00 津波を上げて予報の D・E が下がる → 10:01.000 設定した地域が 323px に伸び D の上の重なりが解ける →
-  // 10:01.005 258.5px に戻り D が警報。間に描く 1 回があってもなくても、予報の時に下げた D は戻る（DS-LAYER-50）
-  for (const drawn of [true, false]) it(`S31: 重なりが一時的に解ける間に描く 1 回が${drawn ? "ある" : "ない"}とき、予報の時に下げた D が警報になると津波が下りる`, () => {
+  // ヘルツの 4 巡目の P1-1（S31）の準備: 10:00 津波を上げて予報の D・E が下がる → 10:01.000 設定した地域が 323px に伸び、描いた直後に D は最上層 →
+  // 10:01.005 258.5px に戻り D が警報。予報の時に下げた D は戻る（DS-LAYER-50）
+  it("S31: 重なりが一時的に解けて D が最上層に出ても、予報の時に下げた D が警報になると津波が下りる", () => {
     let report = reports({}), homeHeight = 258.5;
     const screen = run(() => [...abcde(report), card("home", "left", { place: 0, take: 0, forms: [form(homeHeight, [])] }), tsunami, quake, warnCard]);
     screen.sync();
     screen.press(600, 500);
     homeHeight = 323;
-    if (drawn) screen.sync(); else screen.publish();
+    screen.sync();
+    expect(screen.at("D")).toMatchObject({ layer: "top" });
     homeHeight = 258.5;
     report = reports({ D: "warning" });
-    screen.publish();
     expect(screen.sync().raised).toEqual([]);
     expect(screen.at("D")).toMatchObject({ layer: "top" });
+  });
+
+  // 性質（P4-EEW2-AC07 (7)）: 受けた公開と押下の列が同じなら、間に描く 1 回を挟んでも終わりの raised・open・層が同じ。列ごとに終わりの期待も見る。
+  // 押す前は必ず描く（押下は描いた frame に当たる）。列: 既存の S 場面、ヘルツの 5 巡目の 3 列のうち状態の 2 列、e0-fit-r5 の場面 A・B（B はヘルツの 1 列目と同じ）
+  type Env = { report: (id: string) => ShellCard["report"]; homeHeight: number; openHeight: number };
+  type Step = ((env: Env) => void) | readonly [number, number];
+  const warn = (ids: string) => (env: Env) => { env.report = reports(Object.fromEntries([...ids].map((id) => [id, "warning"]))); };
+  const grow = (homeHeight: number, ids = "") => (env: Env) => { env.homeHeight = homeHeight; warn(ids)(env); };
+  const openTo = (openHeight: number, ids = "") => (env: Env) => { env.openHeight = openHeight; warn(ids)(env); };
+  const scenes: readonly { name: string; six?: boolean; quake?: number; steps: readonly Step[]; end: Record<string, unknown> }[] = [
+    { name: "S1・S2・S8 右の列を上げ、B の警報で戻る", steps: [[1260, 300], warn("B")], end: { rightRaised: false, layer: { A: "top", B: "top", C: "top" } } },
+    { name: "S14 津波を上げ、D の警報で戻る", steps: [[600, 500], warn("D")], end: { raised: [], layer: { D: "top", E: "top" } } },
+    { name: "S27 津波と設定した地域を上げ、E の警報で津波だけ下りる", steps: [[600, 500], [600, 100], warn("E")], end: { raised: ["home"], layer: { D: "middle", E: "top" } } },
+    { name: "S19 警報の時に下げた D は戻らない", steps: [warn("D"), [600, 500], warn(""), [1260, 300], warn("D")], end: { raised: ["tsunami"], layer: { D: "middle" } } },
+    { name: "S5 開いて E の警報で閉じる", six: true, steps: [[600, 500], [1260, 300], [600, 800], warn("E")], end: { open: false, layer: { D: "top", E: "top", F: "top" } } },
+    { name: "S28 開いて E の警報、続けて予報", six: true, steps: [[600, 800], warn("E"), warn("")], end: { open: false, layer: { D: "top", E: "top", F: "top" } } },
+    { name: "S31 重なりが一時的に解ける", steps: [[600, 500], grow(323), grow(258.5, "D")], end: { raised: [], layer: { D: "top" } } },
+    { name: "ヘルツ 1・場面 B: 覆いが解けて警報の D を設定した地域で下げ直すと、次の公開でも下りない", steps: [[600, 500], grow(323, "D"), [600, 100], grow(323, "D")], end: { raised: ["tsunami", "home"], layer: { D: "middle" } } },
+    { name: "場面 A: 6 件・今日の地震 200px で覆いが解けて警報の D を開いたカードで下げ直すと、次の公開でも閉じない", six: true, quake: 200, steps: [[600, 500], grow(323, "D"), [600, 800], grow(323, "D")], end: { open: true, layer: { D: "middle" } } },
+    { name: "ヘルツ 2: 開いたカードが 300px に縮んで E の覆いが解け、817px に戻って E が警報", steps: [[600, 800], openTo(300), openTo(817, "E")], end: { open: false, layer: { D: "top", E: "top" } } },
+  ];
+  for (const scene of scenes) it(`性質: ${scene.name}`, () => {
+    const ends = [true, false].map((every) => {
+      const env: Env = { report: reports({}), homeHeight: 258.5, openHeight: 817 };
+      const opened = () => card("quake", "left", { place: 2, take: 2, mayHide: true, forms: [form(scene.quake ?? 288.5, [])], opened: { rect: rect(40, 40, 540, env.openHeight), rows: [row(50, "open")] } });
+      const screen = run(() => [...(scene.six ? "ABCDEF" : "ABCDE").split("").map((id, slot) => eewCard(id, slot, env.report(id))),
+        card("home", "left", { place: 0, take: 0, forms: [form(env.homeHeight, [])] }), tsunami, opened(), warnCard]);
+      screen.sync();
+      for (const step of scene.steps) {
+        if (typeof step === "function") { step(env); screen.publish(); if (every) screen.draw(); } else { screen.draw(); screen.press(step[0], step[1]); }
+      }
+      screen.draw();
+      const { raised, open, rightRaised } = screen.shell();
+      return { raised, open, rightRaised, layer: Object.fromEntries(screen.frame().cards.map((item) => [item.id, item.layer])) };
+    });
+    expect(ends[0]).toEqual(ends[1]);
+    expect(ends[0]).toMatchObject(scene.end);
   });
 
   // ページ L の問い 3 案イ（DS-LAYER-53）: 開いたカードは警報の D に重なってもよい（作者 2026-12-16 08:1x「案イを保つ」、S32）
@@ -522,7 +561,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
   });
 
   // 3 巡目の根 4 の再発防止（shellSync が frame を組み、受信 1 回で frame を 3 つ組んでいた）
-  it("上げた状態の受信 1 回は collect 3 回（snapshot を採った時の sync、描く前の sync、frame 1 つ）で、shellSync は frame を組まない", () => {
+  it("上げた状態の受信 1 回は collect 3 回（snapshot を採った時の sync、覆いを読む frame 1 つ、描く frame 1 つ）で、shellSync は frame を組まない", () => {
     let calls = 0;
     const screen = run(() => { calls++; return five(reports({})); });
     screen.sync();
@@ -531,8 +570,8 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     calls = 0;
     const before = screen.shell();
     expect(screen.publish()).toBe(before);
-    expect(calls).toBe(1);
-    screen.sync();
+    expect(calls).toBe(2);
+    screen.draw();
     expect(calls).toBe(3);
   });
 
