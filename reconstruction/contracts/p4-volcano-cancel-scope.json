@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ccb0c15a148caad3d99291fc4111864badfcf7de",
-    "sha256": "34e5e7077a5190761046a85062869c6ef61e0243ba407ad08a48bdf030aba764",
+    "sha256": "ee463714d844eafd658389ac628180157e40940a5a67ca3e78d246b023e57bea",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -97,7 +97,7 @@
     "contractId": "P4-VOLCANO-CANCEL-SCOPE-001",
     "mode": "implementation",
     "objective": "噴火速報と噴火観測報、降灰予報の速報と詳細は、気象庁では Title の違う別の情報単位なのに、新築の U-V は 1 つの記録にまとめ、片方の取消でもう片方の表示も消す（構造的欠陥台帳 191）。報の種類ごとに記録を分け（P4-VCS-D-RECORD）、取消は自分の種類の記録だけに効かせる（P4-VCS-D-SCOPE）。降灰の速報と詳細は、それぞれ自分の期限までカードを出す（P4-VCS-D-ASH-PAIR）",
-    "baseOid": "unassigned",
+    "baseOid": "52f62e3241fa54f639831d3a190adc7bc3cd8177",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
