@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4e8e3ab8b58b7cbf8fe7c653767d6633cb51fe2",
-    "sha256": "2253be9941350579445e7aa349d70b9c2095378f09b1fca585aac8e59d259d9e",
+    "sha256": "08d691f003af8add71af25b6fe97558c7fbe291fe4f0b1d85ed6115764a48e9d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -239,7 +239,7 @@
     ],
     "outOfScope": [
       "U-Nの情報の本文・見出しの保存と、復元の後の情報のview（作者裁定で要件にしない）",
-      "U-Vの降灰（VFVO54・VFVO55は1つの版の系列）・定時の降灰の火山コードの無い取消のidentity（1記録1 identityのまま）",
+      "U-Vの降灰（VFVO54・VFVO55は1つの版の系列）・定時の降灰の火山コードの無い取消のidentity（1記録1 identityのまま）（P4-VOLCANO-CANCEL-SCOPE-001 で改めた。噴火・降灰の記録と取消の範囲は報の種類ごとで、P4-VOLCANO-CANCEL-SCOPE-001 の AC01（記録と取消）・AC02（降灰の速報と詳細をそれぞれの期限まで出す）・AC03（保存）による）",
       "U-Wのunavailableの解除の規則、coverageConfirmedによる疑義の解除（既存の包含coverageの規則のまま）、U-Wのcodec・予算（形を変えないので変更なし）",
       "checkpoint.ts・owner-runtime.ts・p2-shared-runtime.types.tsの変更（P3-AUTH-D-SCHEMA=Aにより不要）",
       "K3〜K6（最終採用・退去の適格性・寿命）、Vの陸の取消の効き方の変更（P3-AUTH-D-LAND-CANCEL=Aにより変えない。P3-UNIT-V-002 で変えた）",

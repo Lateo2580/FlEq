@@ -90,7 +90,7 @@ export type VolcanoAlert = Readonly<{
   | Readonly<{ effective: "ended" | "cancelled" }>
 );
 
-// 噴火（M15、D）。subject = `${operation}/volcano:eruption/${eventId}`（VFVO52・VFVO56 で共通、P3-C9-ERUPTION-SUBJECT）。
+// 噴火（M15、D）。subject = `${operation}/volcano:eruption/${eventId}`（VFVO52・VFVO56 で共通、P3-C9-ERUPTION-SUBJECT）。（P4-VOLCANO-CANCEL-SCOPE-001 で改めた。噴火・降灰の記録と取消の範囲は報の種類ごとで、P4-VOLCANO-CANCEL-SCOPE-001 の AC01（記録と取消）・AC02（降灰の速報と詳細をそれぞれの期限まで出す）・AC03（保存）による）
 // volcanoCode は報の火山コード（EventID からは推測しない）。null は未受信の対象の取消の記憶だけ。
 // validUntil は source の ReportDateTime + 86,400,000 ms（旧築 volcano-state.ts の DAY_MS）。
 type VolcanoEruptionFacts = Readonly<{
@@ -115,7 +115,7 @@ export type VolcanoEruption = VolcanoRecordBase & (
   | Readonly<{ volcanoCode: string | null; effective: "cancelled" | "expired" }>
 );
 
-// 降灰予報の速報・詳細（M16、D）。subject = `${operation}/volcano:ashfall/${volcanoCode}`、VFVO54/55 の共通系列。
+// 降灰予報の速報・詳細（M16、D）。subject = `${operation}/volcano:ashfall/${volcanoCode}`、VFVO54/55 の共通系列。（P4-VOLCANO-CANCEL-SCOPE-001 で改めた。噴火・降灰の記録と取消の範囲は報の種類ごとで、P4-VOLCANO-CANCEL-SCOPE-001 の AC01（記録と取消）・AC02（降灰の速報と詳細をそれぞれの期限まで出す）・AC03（保存）による）
 // forecastEndsAt の到来で expired（旧築 sweep の forecastEndsAtMs）。group と地域の形は旧築 volcano-ashfall-projector.ts の投影。
 export type VolcanoAshfallGroup = Readonly<{
   hazardClass: "ballistic" | "ash" | "unknown";

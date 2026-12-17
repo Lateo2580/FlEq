@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "12bf178cf06ba30b452baaaa0cbc899118d7b6db4f4d3b55e49bb5df0277aed1",
+    "sha256": "8f5eb59cbfbf11e5ee28bc5389d2cfbcf4d18bd5870a4e0e2dc4f3fb34240415",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -254,7 +254,7 @@
           "expectedRef": "expected:O01:4",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03 same で中身が違えば先の版を残す",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03 same で中身が違えば先の版を残す",
             "L1: reconstruction/contracts/p2-eew-unit.json:465 «be91a5dcbb153d33» R37 発表→訂正を抑えるのは仮定震源の非表示 M 差だけ",
             "L2: test/fixtures/synthetic_VXSE43_same_version_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -361,7 +361,7 @@
           "expectedRef": "expected:O01:11",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03 same で中身が違えば先の版を残す",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03 same で中身が違えば先の版を残す",
             "L1: reconstruction/contracts/p2-eew-unit.json:465 «be91a5dcbb153d33» R37 発表→訂正を抑えるのは仮定震源の非表示 M 差だけ",
             "L2: test/fixtures/synthetic_VXSE45_same_version_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -453,7 +453,7 @@
           "expectedRef": "expected:O01:17",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
             "L2: test/fixtures/67_01_02_140927_VFVO56.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -469,7 +469,7 @@
           "expectedRef": "expected:O01:18",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-volcano-unit.json:213 «b30345c3f5e298d2» Q-NOTICE correction",
             "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
             "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
@@ -608,8 +608,8 @@
           "expectedRef": "expected:O01:27",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:10 «e0978cd010ea1cd2» P3-C9-ERUPTION-SUBJECT=A（作者裁定）",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:10 «39791ac2f02ec966» P3-C9-ERUPTION-SUBJECT=A（作者裁定）",
             "L1: reconstruction/contracts/p3-volcano-unit.json:213 «b30345c3f5e298d2» Q-NOTICE correction",
             "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
             "L2: test/fixtures/43_02_01_200522_VFVO52.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -627,8 +627,8 @@
           "expectedRef": "expected:O01:28",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:94 «a23cec5f9c0eabb9» P3-C9-CANCEL-SCOPE=A",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:94 «7b6cd4ebd77f21fa» P3-C9-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-volcano-unit.json:224 «a956c82ad9504c9f» Q-NOTICE cancellation",
             "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
             "L2: test/fixtures/43_03_01_200522_VFVO52.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -646,7 +646,7 @@
           "expectedRef": "expected:O01:29",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-volcano-unit.json:339 «6fb47491ac41a9d0» I-U-V alertSemantics",
             "L1: reconstruction/contracts/p3-volcano-unit.json:191 «cc60f7acce13a3b1» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
@@ -665,7 +665,7 @@
           "expectedRef": "expected:O01:30",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-volcano-unit.json:213 «b30345c3f5e298d2» Q-NOTICE correction",
             "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
             "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
@@ -684,8 +684,8 @@
           "expectedRef": "expected:O01:31",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:94 «a23cec5f9c0eabb9» P3-C9-CANCEL-SCOPE=A",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:94 «7b6cd4ebd77f21fa» P3-C9-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-volcano-unit.json:85 «bf19e9ee43b8d1a6» P3-C9-MARINE=A（作者裁定）",
             "L1: reconstruction/contracts/p3-volcano-unit.json:224 «a956c82ad9504c9f» Q-NOTICE cancellation",
             "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
@@ -704,7 +704,7 @@
           "expectedRef": "expected:O01:32",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
             "L2: test/fixtures/synthetic_VFVO50_cancel.xml:1 «2829d7cd59093588» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -780,7 +780,7 @@
           "expectedRef": "expected:O01:37",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-volcano-unit.json:213 «b30345c3f5e298d2» Q-NOTICE correction",
             "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
             "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
@@ -799,8 +799,8 @@
           "expectedRef": "expected:O01:38",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:94 «a23cec5f9c0eabb9» P3-C9-CANCEL-SCOPE=A",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:94 «7b6cd4ebd77f21fa» P3-C9-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-volcano-unit.json:224 «a956c82ad9504c9f» Q-NOTICE cancellation",
             "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
             "L2: test/fixtures/synthetic_VFVO55_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
@@ -818,7 +818,7 @@
           "expectedRef": "expected:O01:39",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
             "L2: test/fixtures/synthetic_VFVO55_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -2137,7 +2137,7 @@
           "expectedRef": "expected:O01:115",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:360 «68a26227b03eae9f» Q-ENUM diagnosticReasons",
             "L2: test/fixtures/10_05_03_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文（jmaxml_20260917_Samples.zipの同名ファイルと全bytes一致、manifest参照）"
@@ -2155,7 +2155,7 @@
           "expectedRef": "expected:O01:116",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:299 «ffb35451d9d33e16» Q-NOTICE cancellation",
@@ -2176,7 +2176,7 @@
           "expectedRef": "expected:O01:117",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L2: test/fixtures/synthetic_VPTW60_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -2193,7 +2193,7 @@
           "expectedRef": "expected:O01:118",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L2: test/fixtures/10_05_01_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -2211,7 +2211,7 @@
           "expectedRef": "expected:O01:119",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:222 «d28aed04f03f172c» Q-NOTICE analysisAppear",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:309 «bc2f44d718c8d613» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -2321,7 +2321,7 @@
           "expectedRef": "expected:O01:125",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:299 «ffb35451d9d33e16» Q-NOTICE cancellation",
@@ -2342,7 +2342,7 @@
           "expectedRef": "expected:O01:126",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L2: test/fixtures/10_05_01_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -2360,7 +2360,7 @@
           "expectedRef": "expected:O01:127",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:222 «d28aed04f03f172c» Q-NOTICE analysisAppear",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:309 «bc2f44d718c8d613» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -3603,7 +3603,7 @@
           "expectedRef": "expected:O03:17",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:10 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:370 «697f0691ffef370d» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-briefing-unit.json:119 «e20de1b8649d10a2» P3-C12-CANCEL-SCOPE=A",
@@ -3821,7 +3821,7 @@
           "expectedRef": "expected:O03:29",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:10 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:370 «697f0691ffef370d» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-briefing-unit.json:119 «e20de1b8649d10a2» P3-C12-CANCEL-SCOPE=A",
@@ -11909,7 +11909,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03 same で中身が違えば先の版を残す",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03 same で中身が違えば先の版を残す",
         "L1: reconstruction/contracts/p2-eew-unit.json:465 «be91a5dcbb153d33» R37 発表→訂正を抑えるのは仮定震源の非表示 M 差だけ",
         "L2: test/fixtures/synthetic_VXSE43_same_version_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
@@ -12146,7 +12146,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03 same で中身が違えば先の版を残す",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03 same で中身が違えば先の版を残す",
         "L1: reconstruction/contracts/p2-eew-unit.json:465 «be91a5dcbb153d33» R37 発表→訂正を抑えるのは仮定震源の非表示 M 差だけ",
         "L2: test/fixtures/synthetic_VXSE45_same_version_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
@@ -12349,7 +12349,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
         "L2: test/fixtures/67_01_02_140927_VFVO56.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -12385,7 +12385,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-volcano-unit.json:213 «b30345c3f5e298d2» Q-NOTICE correction",
         "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
         "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
@@ -12693,8 +12693,8 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:10 «e0978cd010ea1cd2» P3-C9-ERUPTION-SUBJECT=A（作者裁定）",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:10 «39791ac2f02ec966» P3-C9-ERUPTION-SUBJECT=A（作者裁定）",
         "L1: reconstruction/contracts/p3-volcano-unit.json:213 «b30345c3f5e298d2» Q-NOTICE correction",
         "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
         "L2: test/fixtures/43_02_01_200522_VFVO52.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -12736,8 +12736,8 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:94 «a23cec5f9c0eabb9» P3-C9-CANCEL-SCOPE=A",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:94 «7b6cd4ebd77f21fa» P3-C9-CANCEL-SCOPE=A",
         "L1: reconstruction/contracts/p3-volcano-unit.json:224 «a956c82ad9504c9f» Q-NOTICE cancellation",
         "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
         "L2: test/fixtures/43_03_01_200522_VFVO52.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -12776,7 +12776,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-volcano-unit.json:339 «6fb47491ac41a9d0» I-U-V alertSemantics",
         "L1: reconstruction/contracts/p3-volcano-unit.json:191 «cc60f7acce13a3b1» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
@@ -12816,7 +12816,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-volcano-unit.json:213 «b30345c3f5e298d2» Q-NOTICE correction",
         "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
         "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
@@ -12858,8 +12858,8 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:94 «a23cec5f9c0eabb9» P3-C9-CANCEL-SCOPE=A",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:94 «7b6cd4ebd77f21fa» P3-C9-CANCEL-SCOPE=A",
         "L1: reconstruction/contracts/p3-volcano-unit.json:85 «bf19e9ee43b8d1a6» P3-C9-MARINE=A（作者裁定）",
         "L1: reconstruction/contracts/p3-volcano-unit.json:224 «a956c82ad9504c9f» Q-NOTICE cancellation",
         "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
@@ -12901,7 +12901,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
         "L2: test/fixtures/synthetic_VFVO50_cancel.xml:1 «2829d7cd59093588» 合成入力（manifest synthetic、配信原本ではない）"
       ],
       "input": null,
@@ -13062,7 +13062,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-volcano-unit.json:213 «b30345c3f5e298d2» Q-NOTICE correction",
         "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
         "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
@@ -13105,8 +13105,8 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:94 «a23cec5f9c0eabb9» P3-C9-CANCEL-SCOPE=A",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:94 «7b6cd4ebd77f21fa» P3-C9-CANCEL-SCOPE=A",
         "L1: reconstruction/contracts/p3-volcano-unit.json:224 «a956c82ad9504c9f» Q-NOTICE cancellation",
         "L1: reconstruction/contracts/p3-volcano-unit.json:148 «e947bd30f53ef573» P3-C9-REPLACEMENT=A",
         "L2: test/fixtures/synthetic_VFVO55_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
@@ -13147,7 +13147,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «a7aadc822ee9cd23» Q-ENUM revisionOrder",
+        "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
         "L2: test/fixtures/synthetic_VFVO55_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
       "input": null,
@@ -15771,7 +15771,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:10 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:370 «697f0691ffef370d» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-briefing-unit.json:119 «e20de1b8649d10a2» P3-C12-CANCEL-SCOPE=A",
@@ -26937,7 +26937,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:360 «68a26227b03eae9f» Q-ENUM diagnosticReasons",
         "L2: test/fixtures/10_05_03_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文（jmaxml_20260917_Samples.zipの同名ファイルと全bytes一致、manifest参照）"
@@ -26975,7 +26975,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:299 «ffb35451d9d33e16» Q-NOTICE cancellation",
@@ -27016,7 +27016,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
         "L2: test/fixtures/synthetic_VPTW60_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
@@ -27052,7 +27052,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
         "L2: test/fixtures/10_05_01_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -27089,7 +27089,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:222 «d28aed04f03f172c» Q-NOTICE analysisAppear",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:309 «bc2f44d718c8d613» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -27786,7 +27786,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:299 «ffb35451d9d33e16» Q-NOTICE cancellation",
@@ -27830,7 +27830,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
         "L2: test/fixtures/10_05_01_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -27867,7 +27867,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:222 «d28aed04f03f172c» Q-NOTICE analysisAppear",
         "L1: reconstruction/contracts/p3-typhoon-unit.json:309 «bc2f44d718c8d613» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -27967,7 +27967,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
-        "L1: reconstruction/contracts/p3-version-material.json:443 «717c945906ed52fd» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+        "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:10 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
         "L1: reconstruction/contracts/p3-briefing-unit.json:370 «697f0691ffef370d» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-briefing-unit.json:119 «e20de1b8649d10a2» P3-C12-CANCEL-SCOPE=A",

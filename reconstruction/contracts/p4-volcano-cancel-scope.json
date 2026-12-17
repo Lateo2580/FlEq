@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ccb0c15a148caad3d99291fc4111864badfcf7de",
-    "sha256": "ee463714d844eafd658389ac628180157e40940a5a67ca3e78d246b023e57bea",
+    "sha256": "12004edb260246688754e5994ab298d8b3ca0ac9fc0b285f9aad6d481d3be902",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -82,10 +82,10 @@
       },
       {
         "id": "Q-VCS-DELIVERY",
-        "status": "open",
+        "status": "open（(1)・(2)・(2b) は 2026-12-17 の配送の commit で当てた。(3) は作者の了承の後に統合担当が行う。(4)・(5) は本契約で変えないと決めた項）",
         "source": "2026-12-16 起草",
-        "closed": "",
-        "remaining": "統合担当の配送の commit: (1) 旧い規則の字に出どころを指す定型の 1 文「（P4-VOLCANO-CANCEL-SCOPE-001 で改めた。噴火・降灰の記録と取消の範囲は報の種類ごとで、P4-VOLCANO-CANCEL-SCOPE-001 の AC01（記録と取消）・AC02（降灰の速報と詳細をそれぞれの期限まで出す）・AC03（保存）による）」を、行を足さずに足す: P3-UNIT-V-001 の P3-C9-SUBJECTS の A、P3-C9-ERUPTION-SUBJECT の A、P3-C9-CANCEL-SCOPE の A（(2)）、I-U-V の revisionOrder・eruptionSemantics・ashfallSemantics、P3-UNIT-V-001 の降灰と定時の AC（p3-volcano-unit.json:1011 の「VFVO54/55は共通の系列で…」）、P3-VERSION-MATERIAL-001 の P3-VM-D-SAME-REPORT の A（(3)）と比べ方の置き換えの AC（p3-version-material.json:443 の「降灰 VFVO54/55 … は VFVO55 を採る」）、p3-volcano-unit.types.ts の噴火と降灰の注（基点の :93・:118）、P3-AUTHORITY-EVIDENCE-001 の「U-Vの降灰（VFVO54・VFVO55は1つの版の系列）…」（p3-authority-evidence.json:242） (2) 中身の変わった行を引く «» の付け直し（p3-revision-order.json が引く p3-volcano-unit.json:332 ほか、配送の時点で check-contract の FAIL を数える） (2b) sequences.json が旧い契約の 4 行を expectationBasis・basisRefs の 27 組（延べ 54 か所）で引くので、(1)(2) の後に付け直し、sequences.json の meta.sha256 を取り直して check-sequences を通す (3) 開発機の新築の stateDirectory の U-V の v8 の slot を消す（P3-MIG-AC02 (2)、作者の了承の後）。(4) integrationContractIds は I-U-V（docs/specs/reconstruction-p0-contracts.md:604 の「三系列、火山 identity、取消」）。spec 本体の字は本契約で変えない。(5) 降灰の不足（P3-C9-SHORTFALL=A、volcano-unit.ts の liveShortfalls）は照合に報の種類を見ないので、後の速報が詳細の不足を外す形だが、今の src に降灰の不足を作る所は無く利用者に出る差が無いので本契約では変えない。将来、降灰の不足を作る契約では照合に報の種類を足す（統合担当の決め 2026-12-16）"
+        "closed": "2026-12-17 の配送の commit で当てた: (1) 定型の 1 文「（P4-VOLCANO-CANCEL-SCOPE-001 で改めた。噴火・降灰の記録と取消の範囲は報の種類ごとで、P4-VOLCANO-CANCEL-SCOPE-001 の AC01（記録と取消）・AC02（降灰の速報と詳細をそれぞれの期限まで出す）・AC03（保存）による）」を、行を足さずに 12 か所へ足した。p3-volcano-unit.json の P3-C9-ERUPTION-SUBJECT の A（:10、末尾）・P3-C9-SUBJECTS の A（:67、末尾）・P3-C9-CANCEL-SCOPE の A（:94、(2) の直後）・I-U-V の revisionOrder（:332、降灰の速報詳細の文の直後）・eruptionSemantics（:340、末尾）・ashfallSemantics（:341、末尾）・降灰と定時の AC（:1011、「VFVO54/55は共通の系列で…」の文の直後）、p3-version-material.json の P3-VM-D-SAME-REPORT の A（:19、(3) の直後）・比べ方の置き換えの AC（:443、降灰の文の直後）、p3-volcano-unit.types.ts の噴火と降灰の注（:93・:118、行の末尾）、p3-authority-evidence.json:242（末尾）。契約適合のレビューの P3 で、p3-expiry-form.json の AC02 (4)（:465、(4) の直後）と残存リスク (18)（:804、(18) の直後）にも同じ 1 文を足した (2) 中身の変わった行を引く «» を付け直した: p3-revision-order.json が引く p3-volcano-unit.json:332 の 1 か所、p3-eew-same-correction.json が引く p3-version-material.json:443 の 1 か所。付け直した 2 file の行をさらに引く所は無い（全 file の «» を走査） (2b) sequences.json が引く 4 行（p3-volcano-unit.json の :10・:94・:332、p3-version-material.json の :443）の expectationBasis・basisRefs の延べ 54 か所を付け直し、meta.sha256 を取り直した。変えた契約の JSON の meta.sha256 も取り直した",
+        "remaining": "統合担当の配送の commit: (3) 開発機の新築の stateDirectory の U-V の v8 の slot を消す（P3-MIG-AC02 (2)、作者の了承の後）。(4) integrationContractIds は I-U-V（docs/specs/reconstruction-p0-contracts.md:604 の「三系列、火山 identity、取消」）。spec 本体の字は本契約で変えない。(5) 降灰の不足（P3-C9-SHORTFALL=A、volcano-unit.ts の liveShortfalls）は照合に報の種類を見ないので、後の速報が詳細の不足を外す形だが、今の src に降灰の不足を作る所は無く利用者に出る差が無いので本契約では変えない。将来、降灰の不足を作る契約では照合に報の種類を足す（統合担当の決め 2026-12-16）"
       }
     ],
     "operationContract": {
@@ -382,7 +382,7 @@
           "P4-VCS-AC05",
           "P4-VCS-AC03"
         ],
-        "behavior": "reconstruction/test/volcano-unit/volcano-unit.test.ts の helper の generation（既存、表 §5 の 5 行目。使う試験は P3-CODEC-T01・P3-CODEC-T02）。schemaVersion の字を v9 に改める。使う試験の期待は変えない"
+        "behavior": "reconstruction/test/volcano-unit/volcano-unit.test.ts の helper の generation（既存、表 §5 の 5 行目。使う試験は P3-CODEC-T01・P3-CODEC-T02 ほか）。schemaVersion の字を v9 に改める。使う試験の期待は変えない"
       },
       {
         "testId": "P4-VCS-T10b",
