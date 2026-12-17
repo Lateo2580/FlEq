@@ -1,0 +1,389 @@
+{
+  "meta": {
+    "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
+    "sha256": "837f77a78bbb4aa70fb08cd1d6347f6303929d6db3db60905846011f3caca961",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-EFR-D-ONE-CONTRACT",
+        "kind": "統合担当",
+        "A": "「前に出す」と台帳 192 を 1 本の契約にし、受入条件は AC01（前に出す）と AC02（描く前の押下）に分ける。AC02 は main.ts と smoke.mjs だけ、AC01 は layout.ts・frame.ts・frame.test.ts だけを触る",
+        "B": "2 本の契約に分ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-17）",
+        "ruling": "A",
+        "reason": "触る関数（receiveShell・reduceShell と、snapshot を受ける所・押下の入口）と不変条件（描く 1 回の有無で終わりが同じ、DS-LAYER-23）が同じ。192 には作者に聞く分岐が無い。NO-GO が 2 巡続いたら、AC02・P4-EFR-T05・P4-EFR-D-STALE-PRESS と main.ts・smoke.mjs の allowedPaths を外して別の契約に移せる（AC01 の試験は押下を描いた後に置き、AC02 に頼らない。表 §0）"
+      },
+      {
+        "id": "P4-EFR-D-FRONT",
+        "kind": "作者",
+        "A": "押していないのに、開いたカードに覆われて暗くなった緊急地震速報のカードが警報になったら、開いたカードを閉じてそのカードを前に出す",
+        "B": "覆ったカードの下で暗いまま（E0 1b の outOfScope の形、今の main）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の答え 2026-12-16 12:1x、時期は 12:3x）",
+        "ruling": "A（作者が 2026-12-16 12:1x の問い〔AskUserQuestion〕で選んだ label「前に出す（開いたカードを閉じる）」。入れる時期は 12:3x に選んだ label「「前に出す」を別の契約に送る」で本契約に送った。問いの例と選択肢の説明は統合担当の字で、P4-EEW-DISPLAY-002 の Q-EEW2-RULINGS-1216-NOON の (2)）",
+        "reason": "表 §2.2 の F1。開いたカードが伸びて新しく覆ったカードも、押して下げたカードと同じに扱う"
+      },
+      {
+        "id": "P4-EFR-D-RAISED-COVER",
+        "kind": "作者",
+        "A": "押して上げたカード（暗くなっていたのを押して出したカード）が、続報で伸びて緊急地震速報のカードを新しく覆い、そのカードが後で警報になった場合も前に出す。上げたカードは下がる",
+        "B": "開いたカードの場合だけ前に出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の答え 2026-12-17 20:23 より前）",
+        "ruling": "A（作者が 2026-12-17 20:23 より前の問い〔AskUserQuestion〕で選んだ label「前に出す」。問いの例は統合担当の字で「11:00 暗くなっていた地震のカードを押して前に出す → 11:02 その地震のカードが続報で縦に伸び、予報の緊急地震速報のカード D を覆って D が暗くなる → 11:03 D が警報になる」）",
+        "reason": "表 §2.2 の F3・F6。問いの例の「地震のカード」は、今日の地震（地震 24時間）のカードなら押すと開く（P4-EEW2-AC06 (1)）ので、F3 は設定した地域のカードで組んだ（表 §1 の注）"
+      },
+      {
+        "id": "P4-EFR-D-WARN-WHEN-COVERED",
+        "kind": "作者",
+        "A": "開いたカードに覆われた時点でもう警報だったカードは、その後の続報で予報 → 警報と変わっても前に出さない。比べる相手は覆われた時の報（押して上げたカードが覆った場合に同じに当てるのは統合担当の決め、P4-EFR-D-BEFORE-REPORT）",
+        "B": "直前の報と比べて前に出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の答え 2026-12-17 20:23 より前）",
+        "ruling": "A（作者が 2026-12-17 20:23 より前の問い〔AskUserQuestion〕で選んだ label「前に出さない」。問いの例は統合担当の字で「11:00 警報のカード E がある → 11:01 開いたカードが続報で縦に伸びて E を覆い、E が暗くなる → 11:05 E の続報が予報になる → 11:08 また警報になる」）",
+        "reason": "表 §2.2 の F4。押して下げたカードの DS-LAYER-55（作者 2026-12-14 20:19「戻さない」）と同じ向き"
+      },
+      {
+        "id": "P4-EFR-D-BEFORE-REPORT",
+        "kind": "統合担当",
+        "A": "受信で新しく下がったカードの基準は、その公開を受ける前に ShellState が持っていた報。覆うのと報の変化が同じ公開に入っても同じ。取消は戻す条件に数えない",
+        "B": "その公開を受けた後の報を基準にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-17）",
+        "ruling": "A",
+        "reason": "A は、覆われる直前に画面に出ていた報と比べる形で、押下で下げた時の報（押下は描いた画面に当たる）と同じ向き。B では、覆うのと警報が同じ公開に入ると基準が警報になり前に出ない（ヘルツの E0 1b 7 巡目の P1-1、表 §2.2 の F2）。A の代わりに出る差: 覆うのと警報 → 予報が同じ公開に入ると、後で警報になっても前に出ない（F5）。基準は覆いが解けても残るので、予報で覆われ、覆いが解けた間に警報になり、また覆われると前に出る（F7。E0 1b の S37 の作者の答え「X を下ろして D を前に」と同じ形で、統合担当の読み）。F5・F7 は作者に見せる（Q-EFR-RECEIVE-BASE-EDGES）。取消は押下で下げた取消のカードと同じ扱い（DS-LAYER-56）"
+      },
+      {
+        "id": "P4-EFR-D-STALE-PRESS",
+        "kind": "統合担当",
+        "A": "受けた snapshot をまだ描いていない間の押下は何も変えない（DS-LAYER-23 の「snapshot を受けて状態が変わっていたら、次に描くまでの押下は何も変えない」をそのまま満たす）",
+        "B": "押した時にその場で今の状態から画面を組み直して判定する（6 巡目の判断カードの選択肢 B、台帳 192 の「再構成での扱い」の候補）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-17）",
+        "ruling": "A",
+        "reason": "B は DS-LAYER-23 と食い違い、利用者がまだ見ていない並びに押下を当てる。A の利用者に出る差は、新しい snapshot を受けてから描き直すまでに押した 1 回が何も起こさないこと（表 §3）。DS-LAYER-23 の「状態」は画面の受けた状態（main.ts の client）と読む（統合担当の読み）。ShellState が同じ object のままの受信でも当てる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-EFR-DRAFT-FACTS",
+        "status": "closed",
+        "source": "2026-12-17 起草（draft/eew-front、main 234f6152 の木を読んだ。走らせていない）",
+        "closed": "(1) 基準を採るのは press だけ: reduceShell の press の枝の fresh（layout.ts の press の枝の終わりの近く）が、押す直前に最上層で報の区分のあるカードだけ採る。sync の枝は基準を足さない。(2) receiveShell（frame.ts の :45〜:49）は sync を 1 回当て、基準が空なら覆いを読む frame を組まない（:48 の shell.base.length === 0）。基準があれば、1 回目の reduce の後の ShellState で frame を組み、2 回目の reduce に渡す。2 回目の reduce の state.report は 1 回目で更新済み（受ける前の報は input.shell にだけ残る）。(3) sync の枝は、組・報の区分・右の列のカードの有無・開いた状態・上げた状態・基準のどれも変わらなければ同じ object を返す（layout.ts の reduceShell の sync の枝の終わり）。press の枝は frame.shell が今の state と違えば効かない（layout.ts の press の枝の頭）。(4) main.ts は押下で今の frame と reduceShell を呼び（:444 «e813fd663dd5ca30»）、snapshot を受けると acceptSnapshot が状態を変えた時だけ receiveShell を呼んで requestFrame（:451〜:465）、描く 1 回で frame を替える（render）。受けてから描くまでの押下は前の frame に当たる。(5) 消えたカードの id は sync で raised から外す（layout.ts の reduceShell の sync の枝、P4-EEW2-AC07 (8)）。台帳 192 の「今の main（ccb0c15a）は外す処理がそもそも無い」は E0 1b の前の木の話で、234f6152 では外す。残るのは描く前の押下の形（表 §3 の F9）。(6) 7 回目の受信時の基準（68830424）は 0c212cab で外した。今の main では押していないのに覆われたカードは暗いまま（P4-EEW-DISPLAY-002 の outOfScope）。(7) 製品の緊急地震速報のカードは報の区分を必ず持つ（eew-cards.ts:113 «53e64adcf2ed637b»）。(8) 画面の純な module は window・requestAnimationFrame などを読まない（test/screen/static.test.ts）ので、描く前かを知るのは main.ts だけ。(9) smoke（test/screen/smoke.mjs・test/map/smoke.mjs）は main.js の字を正規表現で差し替える（表 §6 の末尾）",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-EFR-RULINGS",
+        "status": "closed",
+        "source": "作者が 2026-12-16 12:1x・12:3x・10:4x と 2026-12-17 20:23 より前の問い（AskUserQuestion）で選んだ label（統合担当の依頼文から写した）",
+        "closed": "作者の字は選んだ label だけで、問いの文と例・選択肢の説明は統合担当の字。12-16 12:1x「前に出す（開いたカードを閉じる）」（P4-EFR-D-FRONT）、12:3x「「前に出す」を別の契約に送る」、10:4x「X を下ろして D を前に」（E0 1b の AC07 (7) の (c) で入れ済み、本契約は変えない）、12-17「前に出す」（P4-EFR-D-RAISED-COVER）、12-17「前に出さない」（P4-EFR-D-WARN-WHEN-COVERED）。spec §24 の DS-LAYER-60〜64 に写した",
+        "remaining": "なし"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験の緊急地震速報のカードも、通常のカードと同じく前に出す規則に入る（P4-EEW-DISPLAY-002 の operationContract のまま）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-FRONT-001",
+    "mode": "implementation",
+    "objective": "押していないのに覆われた緊急地震速報のカード（開いたカード・押して上げたカードが続報で伸びるか動いて新しく覆ったカード）が、覆われた時に予報で後で警報になったら、覆う物を下ろして前に出す（作者の答え 2026-12-16 12:1x・2026-12-17、AC01）。受けた snapshot をまだ描いていない間の押下は何も変えない（構造的欠陥台帳 192、DS-LAYER-23、AC02）",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-eew-front.json",
+      "reconstruction/contracts/p4-eew-front-tables.md",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-display-002-tables.md",
+      "reconstruction/contracts/p4-display-shell-002.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/src/display/screen/**",
+      "reconstruction/test/screen/**",
+      "reconstruction/test/map/smoke.mjs"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/layout.ts（「押したときと sync」の節だけ。行の数は変えてよい。:29・:89 は他の契約が引くので、節より上を変えない。ずれは表 §6 で統合担当が付け直す）",
+      "reconstruction/src/display/screen/frame.ts（receiveShell だけ。行の数は変えてよい。:18 は変えない。ずれは表 §6）",
+      "reconstruction/src/display/screen/main.ts（snapshot の listener の中だけ。:444 より上の行を足さず消さず字を変えない〔:53・:139・:444 を他の契約が引く〕。smoke の差し替えが読む字〔表 §6 の末尾〕を変えない）",
+      "reconstruction/contracts/p4-display-shell.types.ts（:54 の base のコメントと、要るときだけ :64 の sync に省ける欄を 1 つ。どちらも行の中だけで、行を足さない）",
+      "reconstruction/test/screen/frame.test.ts（P4-EFR-T01〜T04 を T03 の describe に足す）",
+      "reconstruction/test/screen/smoke.mjs（P4-EFR-T05 を :330 より後に足す。試験用のカードの登録〔:27〜:50〕は変えない）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: 表 §8 の原文の改訂（p4-eew-display-002.json・表）と、表 §6 の «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-eew-front.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D04",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-EEW-DISPLAY-002",
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellState",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellBase",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellEvent"
+    ],
+    "publicFunctions": [
+      "口の名前は変えない（receiveShell・reduceShell・screenFrame・shellSync）。ShellState の型は変えない（base の意味だけ、押下か受信で新しく下がった時の報に広がる）。受ける前の報を 2 回目の reduce へ渡すのに要るなら、ShellEvent の sync に省ける欄（optional）を 1 つ足してよい（:64 の行の中）。shellSync と既存の試験の sync の literal はその欄を入れない（frame.test.ts の shellSync の完全一致 :75・:76・:80・:85 と layers.test.ts の :184・:211 の literal を変えないため）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_01_240613_VXSE45"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "ShellState の基準（画面の状態。保存しない。再読み込みで空、再接続では残る。P4-EEW-DISPLAY-002 のまま）"
+    ],
+    "outOfScope": [
+      "基準の寿命と戻す時に下ろす物（P4-EEW2-AC07 (3)(6)(7) の (a)〜(c)・(8)）。本契約は基準を採る出来事を足すだけで、外す出来事と戻す条件は変えない",
+      "設定した地域の予測震度の比べ（P4-EEW2-AC07 (5)）: R0",
+      "時間で戻すかと下げたカードの寿命（ページ L の案ウ）: 答えの外（DS-LAYER-50 の残り）",
+      "ページを送る動き（時間・押下）: S1。ページを送ると、受信なしで覆いが変わる。その時の基準は次の受信で採る（受ける前の報）",
+      "取消のカードを下ろす（DS-EEWS-15、P4-EEW2-D-CANCEL-LOWER）: 後の発注",
+      "押下を描いた画面に当てる決まりのほかの押下の規則（P4-DISPLAY-SHELL-002・P4-EEW2-AC06 のまま）",
+      "spec・DS・E0 1b の契約の字の改訂（表 §8）: 統合担当が配送で当てる。spec §24 はこの起草で足した",
+      "旧築（src/）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-EFR-AC01",
+        "requirement": "押していないのに覆われた緊急地震速報のカードを前に出す（P4-EFR-D-FRONT・RAISED-COVER・WARN-WHEN-COVERED・BEFORE-REPORT、表 §2）。入力と出力: (1) 受信で新しく下がった緊急地震速報のカード（その公開を受けて組んだ画面で中間の層にあり、基準を持たないもの。覆う物は開いたカード・押して上げたカード・右の列の上げた状態のどれでもよい）は、その公開を受ける前に ShellState が持っていた報の区分を基準に持つ。押下で新しく下がるカードの基準（P4-EEW2-AC07 (2)）は変えない。基準を採る出来事はこの 2 つだけ (2) 基準を持った後は、押下で下げたカードと同じ決まりで前に出る（P4-EEW2-AC07 (3)(6) の戻す条件と下ろす物、(7) の寿命のまま）。表 §2.1 の行: 覆われる前が予報なら、後で警報の公開を受けた時に覆う物が下りて前に出る（F1・F3・F6）。覆うのと警報が同じ公開でも、その公開を受けた時に前に出る（F2）。覆われる前が警報なら、予報 → 警報と変わっても前に出ない（F4）。覆うのと警報 → 予報が同じ公開なら、後で警報になっても前に出ない（F5）。覆われる前が取消なら前に出ない。予報で覆われ、覆いが解けた間に警報になり、また覆われると前に出る（F7） (3) 上げたカードの id が残り、基準がどれも無い間に、その上げたカードが動いて予報のカードを新しく覆っても同じ（F6、ヘルツの E0 1b 7 巡目の P1-2）。不変条件: (a) 受けた公開と押下の列が同じで、押下が描いた後なら、公開と公開の間に描く 1 回を挟んでも挟まなくても、終わりの上げた状態・開いた状態・層は同じ（P4-EEW2-AC07 (7) と同じ） (b) 同じ公開をもう 1 回受けると ShellState は同じ object（P4-EEW2-AC07 (1)、S15） (c) 開いたカードと最上層の緊急地震速報のカードは面で重ならない（P4-EEW2-AC06 のまま）。利用者に出る差（今の main との差）: F1・F2・F3・F6 で、押していないのに覆われて暗いままだったカードが、警報になった時に前に出る（覆っていた開いたカードは閉じ、上げたカードは下がる）。無いと: 開いたカードや上げたカードの伸びで暗くなった緊急地震速報のカードが警報になっても、手前のカードの下で暗いまま残る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-eew-front-tables.md",
+          "docs/specs/reconstruction-display-design.md:1056 «d6f0d2c4baa5bbb0»",
+          "docs/specs/reconstruction-display-design.md:1144 «6112463ab5cefe3f»",
+          "docs/specs/reconstruction-display-design.md:1145 «0a3ddab8178ab6e9»",
+          "docs/specs/reconstruction-display-design.md:1146 «430e236735ddfe82»",
+          "docs/specs/reconstruction-display-design.md:1235 «bcaaf1c269c6916f»",
+          "reconstruction/contracts/p4-eew-display-002-tables.md:62 «40801d0f26310276»",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/eew-cards.ts:113 «53e64adcf2ed637b»"
+        ]
+      },
+      {
+        "id": "P4-EFR-AC02",
+        "requirement": "描く前の押下（P4-EFR-D-STALE-PRESS、構造的欠陥台帳 192、表 §3）。入力と出力: (1) 画面が snapshot を受けて状態（main.ts の client）が変わった後、次に描くまでの押下は、ShellState を変えない。ShellState が同じ object のままの受信の後も同じ (2) 描いた後の押下は今のまま（描いた frame と ShellState に当てる、DS-LAYER-23） (3) 受けた snapshot で状態が変わらなかった受信（acceptSnapshot が同じ状態を返す）は押下に効かない。不変条件: 押下が当たるカードは、利用者が画面で見ている並び（最後に描いた frame）で、その frame を組んだ後に受けた snapshot が無い。利用者に出る差: 新しい snapshot を受けてから画面を描き直すまでに押した 1 回は何も起きない（もう一度押せば効く）。表 §3 の F9 で、消えた津波のカードの所を描く前に押しても、出直した津波のカードは上がらず、D・E は最上層のまま。無いと: 消えたカードの id が上げたカードの一覧に入り、次の公開で同じ id のカードが出直すと、押していないのに最上層に出て緊急地震速報のカードを下げる",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-eew-front-tables.md",
+          "docs/specs/reconstruction-display-design.md:709 «796275746b12c3d5»",
+          "reconstruction/src/display/screen/main.ts:444 «e813fd663dd5ca30»",
+          "reconstruction/src/display/screen/layout.ts"
+        ]
+      },
+      {
+        "id": "P4-EFR-AC03",
+        "requirement": "最小実装・最小テスト・計算量（AGENTS.md §コーディング規約、表 §5）。仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは testMapping の 5 本だけで、追加した各テストがどれに当たるかを成果物に 1 行で書く。計算量は試験で判定せず、発注の後のコードのレビューで見る: 受信で覆いを読む frame は 1 受信に 1 つまで（今の E0 1b の形）。上げた状態・開いた状態・基準のどれも無い受信と、緊急地震速報のカードが無い受信は、今どおり collect 1 回で frame を組まない（どれも覆われるカードが無い）。基準を採るのは緊急地震速報のカードの数（6 以下）に比例。押下の入口の描く前かの判定は O(1)。全件×全件 0。本 AC は試験に割り当てない",
+        "evidenceRefs": [
+          "AGENTS.md:25 «c1288cfa5b0d16dc»",
+          "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
+          "AGENTS.md:27 «2c223bbb66635b53»",
+          "reconstruction/src/display/screen/frame.ts:18 «8e1466b96be17523»"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-EFR-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EFR-AC01"
+        ],
+        "behavior": "実不具合（ヘルツの E0 1b 7 巡目の P1-1）。frame.test.ts の T03 の性質の試験（scenes の列を描く 1 回の有無の 2 通りで流し、終わりが同じかと期待を見る）に表 §2.2 の F2 を足す: 予報 5 件で 300px の開いたカード（D だけを覆う）→ 817px への伸びと E の警報が同じ公開 → 終わりは open が false、D・E が top"
+      },
+      {
+        "testId": "P4-EFR-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EFR-AC01"
+        ],
+        "behavior": "実不具合（ヘルツの E0 1b 7 巡目の P1-2）。表 §2.2 の F6 を、Mac mini の hz7-p12-probe.test.ts と同じ組（設定した地域 323→400→258.5px、津波 258.5px、X 200→288.5px）で流す。11:03 の後に raised が []、D が top。11:02 の後に D・E が X の下で middle。描く 1 回の有無の 2 通りで終わりが同じ（T01 と同じ性質の試験の列に入れてよい）"
+      },
+      {
+        "testId": "P4-EFR-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-EFR-AC01"
+        ],
+        "behavior": "受入条件（作者の答え）。性質の試験の列に表 §2.2 の F1（12-16 12:1x。終わりは open が false、D・E が top）・F3（12-17「前に出す」。終わりは raised が []、D・E が top）・F4（12-17「前に出さない」。終わりは open が true、E が middle）を足す。F1 は 10:01 の後に E が middle で open が true のことも見る"
+      },
+      {
+        "testId": "P4-EFR-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-EFR-AC01"
+        ],
+        "behavior": "契約境界。(i) 表 §2.2 の F5（覆うのと警報 → 予報が同じ公開。終わりは open が true、E が middle）を性質の試験の列に足す (ii) F1 の 10:01 の公開をもう 1 回受けると ShellState が同じ object（不変条件 (b)） (iii) 表 §2.2 の F7（終わりは open が false、E が top）を性質の試験の列に足す"
+      },
+      {
+        "testId": "P4-EFR-T05",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EFR-AC02"
+        ],
+        "behavior": "実不具合（構造的欠陥台帳 192 の仕組み。台帳の列そのもの〔表 §3 の F9、左の列の津波〕は smoke の試験用のカードに無いので、同じ仕組みの F8 で見る）。smoke.mjs に表 §3 の F8 を足す（:330 より後、C1 の場面と同じ試験用のカード）: 暗い右の列のカードが出ている画面で、page 側の requestAnimationFrame を止め、同じ組で右の列のカードの本文の字だけ替えた snapshot を公開し、受けたこと（performance の received の印）を待ってから右の列のカードの所を押す。requestAnimationFrame を戻して描いた後、右の列が上がっていない（緊急 0 の親が #cards-top）。続けて同じ所を押すと上がる（押下の入口が生きていることの対照）。smoke は統合担当が開発機で走らせるので、直す前の木で止めた間の押下で右の列が上がること（赤）を確かめるのも統合担当"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O01 の参照（sequences.json を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。行を変えた file を引く契約の FAIL は成果物に列挙し、統合担当が表 §6 で付け直す"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順（画面の部品）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/screen/",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/",
+        "stage": "implementation",
+        "purpose": "本契約の試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/screen/",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/",
+        "stage": "implementation",
+        "purpose": "module スコープの状態（frame.ts の割りの使い回し）を通るので順を変えて回す"
+      },
+      {
+        "command": "FLEQ_SMOKE_FONT_DIR=<書体の dir> node reconstruction/test/screen/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "P4-EFR-T05 と、main.ts を変えた後の既存の場面。統合担当が開発機で走らせる（子の sandbox は listen できない）。<書体の dir> は P4-EEW-DISPLAY-002 の同じ行のとおり"
+      },
+      {
+        "command": "node reconstruction/test/map/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/map/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "main.js の字を差し替える地図の smoke が、main.ts を変えた後も始まる（表 §6 の末尾）。統合担当が開発機で走らせる"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す（Q-EFR-RECEIVE-BASE-EDGES は仮の形で実装し、止めない）。次に、直す前の木（baseOid）で T01・T02・T03 の F1 を書いて走らせ、終わりが期待と違う（E が暗いまま、F6 は D が X の下）ことを確かめて報告する。違えば止めて報告する。直した後に表 §2.2 のどれかの列が期待と違えば、コードも期待も合わせずに止めて、列・時刻・欄・実の値を報告する（表の期待は、直した後のコードを走らせていない推論）",
+      "最小実装・最小テスト: testMapping の 5 本のほかに試験を足さない。新しい helper・型・欄は、無いと何が壊れるかを 1 行で示せるものだけ。各テストの対応（受入条件・契約境界・実不具合）を 1 行で書く",
+      "既存の試験の期待は変えない（表 §7）。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する。試験は XDG_CONFIG_HOME を一時の置き場へ向ける",
+      "check-contract の FAIL の一覧: 行を足した・字を変えた file を引く契約と行を全部書く（表 §6）。付け直しは統合担当",
+      "参考（実装の手順の指定ではない）: AC01 の (1) は、receiveShell の 1 回目の reduce で state.report が更新されるので、受ける前の報（input.shell の report）を 2 回目の reduce に渡す形が要る（7 回目は 2 回目の reduce の state.report を読み、P1-1 になった）。(3) は frame.ts:48 の条件を広げる形。S29（上げたカードが消える）のように、基準があって上げた状態も開いた状態も残らない受信でも、今どおり frame を組む（組まないと基準が外れない）。AC02 は main.ts の snapshot の listener で、描くまで押下を通さない印を置く形。時計の tick（armClock）と描く 1 回（render）の動きは変えない（P4-DISPLAY-SHELL-004 の時計の決まり）",
+      "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-EFR-BASEOID",
+        "owner": "integrator",
+        "blocks": [
+          "発注"
+        ],
+        "resolveBy": "本契約の file を commit した後に、統合担当が baseOid を割り当てる（check-contract は baseOid の木に本契約の file を求める）",
+        "requiredEvidence": [
+          "git cat-file -e <baseOid>:reconstruction/contracts/p4-eew-front.json の成功"
+        ]
+      },
+      {
+        "id": "Q-EFR-RECEIVE-BASE-EDGES",
+        "owner": "user",
+        "blocks": [
+          "仮の形で実装し、作者の答えで直す（実装は止めない）。当たる所: 表 §2.2 の F5 と F7（P4-EFR-D-BEFORE-REPORT の A）"
+        ],
+        "resolveBy": "判断の一覧で作者に見せる。場面は統合担当の字。(a) F5: 11:00 警報の E がある → 11:01 開いたカードが伸びて E を覆い、同じ時に E の続報が予報になる → 11:02 E がまた警報になる。仮の形は前に出さない（覆われる直前に画面に出ていた警報と比べる）。ほかの選択肢は前に出す（覆われた公開の後の予報と比べる） (b) F7: 10:00 開いたカードが伸びて予報の E を覆う → 10:01 開いたカードが縮んで E が見える → 10:02 E が警報（覆う物が無いので何も起きない）→ 10:03 開いたカードがまた伸びて警報の E を覆う。仮の形は前に出す（最初に覆われた時の予報と比べる。E0 1b の S37 の作者の答え「X を下ろして D を前に」と同じ形）。ほかの選択肢は前に出さない（また覆われた時にもう警報だった、と読む形。12-17「前に出さない」の字に近い）",
+        "requiredEvidence": [
+          "作者の字。推し: (a)(b) とも仮の形のまま（押して下げたカードの決まり〔DS-LAYER-55・62〕と同じ向き）"
+        ]
+      }
+    ]
+  }
+}
