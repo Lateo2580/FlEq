@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "3f36b82d1d0b5b6e9042b51663a64e69a6c00c807c2731577582b96a00229126",
+    "sha256": "12bf178cf06ba30b452baaaa0cbc899118d7b6db4f4d3b55e49bb5df0277aed1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -12646,7 +12646,7 @@
       },
       "subjects": [
         {
-          "subject": "normal/volcano:eruption/20200522144900_306",
+          "subject": "normal/VFVO52/20200522144900_306",
           "revision": {
             "reportDateTimeRaw": "2020-05-22T14:49:00+09:00",
             "serialRaw": "1",
@@ -12680,7 +12680,7 @@
       },
       "subjects": [
         {
-          "subject": "normal/volcano:eruption/20200522143900_306",
+          "subject": "normal/VFVO52/20200522143900_306",
           "revision": {
             "reportDateTimeRaw": "2020-05-22T14:52:00+09:00",
             "serialRaw": "1",
@@ -12723,7 +12723,7 @@
       },
       "subjects": [
         {
-          "subject": "normal/volcano:eruption/20200522143900_306",
+          "subject": "normal/VFVO52/20200522143900_306",
           "revision": {
             "reportDateTimeRaw": "2020-05-22T14:53:00+09:00",
             "serialRaw": "1",
@@ -12981,7 +12981,7 @@
       },
       "subjects": [
         {
-          "subject": "normal/volcano:ashfall/506",
+          "subject": "normal/VFVO54/506",
           "revision": {
             "reportDateTimeRaw": "2021-05-14T12:40:00+09:00",
             "serialRaw": "1",
@@ -13032,7 +13032,7 @@
       ],
       "input": null,
       "checks": [
-        "同火山・対象開始12:31の詳細variant。期限19:00、熊本4321500など追加区域を保持。",
+        "同火山・対象開始12:31の詳細variant。期限19:00、熊本4321500など追加区域を保持。速報の記録（:35）は別の記録で残り、13:31 まで出る。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -13070,7 +13070,7 @@
       ],
       "input": null,
       "checks": [
-        "同じrevision（12:51・Serial 1・VFVO55）の訂正はInfoTypeの優先で採用し、Headlineが変わるのでsemantic（Q-ENUM.revisionOrder）。予報の期間・groupは:36と同じで、期限（予報の終わり19:00）は変わらない。警報・噴火は不変。",
+        "Control/DateTime（03:51:30Z）が :36（03:51:00Z）より新しいので訂正を採用し（P3-VM-AC02、InfoType の順位は使わない）、Headlineが変わるのでsemantic（Q-ENUM.revisionOrder）。予報の期間・groupは:36と同じで、期限（予報の終わり19:00）は変わらない。警報・噴火は不変。",
         "通知: correction、desktop＋sound、level=normal（降灰予報（詳細）VFVO55、P3-C9-NOTICE-LEVELS=C）。同じsubject・channelの未配送のintent（:36）はsupersededにする（P3-C9-REPLACEMENT=A）。",
         "66_01_02・66_01_03は気象庁のサンプル電文で、506の訂正・取消は試験用のsynthetic（実際の系列ではない）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
@@ -13113,8 +13113,8 @@
       ],
       "input": null,
       "checks": [
-        "火山コードの無い降灰の取消は、降灰の記録のうちeventIdが506と一致する記録が一つだけなので、桜島506の降灰を取り消す（P3-C9-CANCEL-SCOPE=Aの(2)）。取消記憶（ReportDateTime+7日）を残し、54/55の共通系列で以後の速報・詳細の旧報を止める。警報・噴火は不変。",
-        "通知: cancellation（取消の前に降灰がactive）、desktop＋sound、level=cancel。同じsubjectの未配送のintentは両channelともsupersededにする（P3-C9-REPLACEMENT=A）。",
+        "火山コードの無い降灰の詳細の取消は、詳細の記録のうちeventIdが506と一致する記録が一つだけなので、桜島506の詳細を取り消す（P3-C9-CANCEL-SCOPE=Aの(2)、種類の違う速報の記録は数えない）。取消記憶（ReportDateTime+7日）は詳細の subject にだけ残り、速報の記録（:35）は変えない。警報・噴火は不変。",
+        "通知: cancellation（取消の前に降灰がactive）、desktop＋sound、level=cancel。詳細の subject の未配送の intent だけを両channelともsupersededにする（P3-C9-REPLACEMENT=A）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -13162,17 +13162,14 @@
       "position": 40,
       "decision": {
         "kind": "unchanged",
-        "reason": "stale"
+        "reason": "duplicate"
       },
       "effective": {
-        "kind": "inactive",
-        "cause": {
-          "kind": "cancelled"
-        }
+        "kind": "active"
       },
       "subjects": [
         {
-          "subject": "normal/volcano:ashfall/506",
+          "subject": "normal/VFVO54/506",
           "revision": {
             "reportDateTimeRaw": "2021-05-14T12:40:00+09:00",
             "serialRaw": "1",
@@ -13189,7 +13186,7 @@
       ],
       "input": null,
       "checks": [
-        "前段unmet取消の充足が前提。古い速報で復活0。",
+        "速報の記録は取り消されていない（12:52 の取消は詳細の情報単位だけ）。13:31 まで出る。再送で通知 0。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -14859,7 +14856,7 @@
       },
       "subjects": [
         {
-          "subject": "normal/volcano:eruption/20260810090000_306",
+          "subject": "normal/VFVO52/20260810090000_306",
           "revision": {
             "reportDateTimeRaw": "2026-08-10T09:00:00+09:00",
             "serialRaw": "1",
@@ -22662,7 +22659,7 @@
       },
       "subjects": [
         {
-          "subject": "normal/volcano:eruption/20260807015800_506",
+          "subject": "normal/VFVO52/20260807015800_506",
           "revision": {
             "reportDateTimeRaw": "2026-08-07T01:58:00+09:00",
             "serialRaw": "1",
@@ -22696,7 +22693,7 @@
       },
       "subjects": [
         {
-          "subject": "normal/volcano:eruption/20260807015800_506",
+          "subject": "normal/VFVO52/20260807015800_506",
           "revision": {
             "reportDateTimeRaw": "2026-08-07T02:07:00+09:00",
             "serialRaw": "1",
@@ -22730,7 +22727,7 @@
       },
       "subjects": [
         {
-          "subject": "normal/volcano:eruption/20260807015800_506",
+          "subject": "normal/VFVO52/20260807015800_506",
           "revision": {
             "reportDateTimeRaw": "2026-08-07T02:07:00+09:00",
             "serialRaw": "1",
@@ -22764,7 +22761,7 @@
       },
       "subjects": [
         {
-          "subject": "normal/volcano:eruption/20260807015800_506",
+          "subject": "normal/VFVO52/20260807015800_506",
           "revision": {
             "reportDateTimeRaw": "2026-08-07T01:58:00+09:00",
             "serialRaw": "1",

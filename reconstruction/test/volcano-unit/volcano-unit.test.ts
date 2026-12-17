@@ -45,7 +45,7 @@ const roundTrip = (state: VolcanoUnitState) => volcanoUnitCodec.decode(JSON.pars
 const tick = (state: VolcanoUnitState, wallTimeMs: number, monotonicMs = 0) =>
   reduceVolcanoUnit(state, { kind: "deadline", clock: clock(wallTimeMs, monotonicMs) });
 // 保存 1 世代の byte（checkpoint envelope の JSON＋generation/capturedAt の 62 byte の予約）と、pending の配送予約を足した値（P3-CODEC-RES-01）。
-const generation = (state: VolcanoUnitState) => Buffer.byteLength(JSON.stringify({ schemaVersion: "p3-volcano-unit-v8", unit: "U-V",
+const generation = (state: VolcanoUnitState) => Buffer.byteLength(JSON.stringify({ schemaVersion: "p3-volcano-unit-v9", unit: "U-V",
   generation: 0, capturedAt: 0, payload: volcanoUnitCodec.encode(state), sha256: "0".repeat(64) })) + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES;
 const reserved = (state: VolcanoUnitState) => generation(state) + pending(state).reduce((sum, item) => sum + deliveryGrowth(item), 0);
 const emptyOwner = (now: ReturnType<typeof clock>) => restoreOwner({ runId: "run", place: "urgent", clock: now, restored: { "U-E": { kind: "empty" },
@@ -86,7 +86,7 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       [xml.replaceAll("<Code>13</Code>", "<Code>123456789</Code>"), `requiredStructureInvalid ${ALERT}`],
       // 存在が妥当性より先（Q-ENUM.priorityRule）: Kind の重複より火山コードの欠落。
       [xml.replaceAll("<Code>13</Code>", "<Code>13</Code><Code>13</Code>").replaceAll("<Code>306</Code>", ""), "requiredStructureMissing"],
-      [replaceTag("InfoType", "不明")(fixtureXml(F.o1)), "requiredStructureInvalid normal/volcano:eruption/20200522144900_306", "VFVO52"],
+      [replaceTag("InfoType", "不明")(fixtureXml(F.o1)), "requiredStructureInvalid normal/VFVO52/20200522144900_306", "VFVO52"],
     ];
     expect(cases.map(([source, , headType]) => reject(source, headType))).toEqual(cases.map(([, reason]) => reason));
     // 64 byte の EventID と 8 byte の code は合法。保存する inputId の上限（64 文字）を超える入力は identityInvalid。
@@ -239,10 +239,13 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     const [rapid, detail] = chain([F.rapid, F.detail]);
     expect(rapid.state.ashfalls[0]).toMatchObject({ effective: "active", variant: "VFVO54", forecastEndsAt: at("2021-05-14T13:31:00+09:00"),
       groups: [{ hazardClass: "ballistic", ashCode: "75" }, { hazardClass: "ash", ashCode: "72", areaCount: 1 }] });
-    expect(detail.state.ashfalls[0]).toMatchObject({ variant: "VFVO55", forecastEndsAt: at("2021-05-14T19:00:00+09:00") });
-    // 同じ版は VFVO55 > VFVO54。
+    // 速報と詳細は別の記録で、それぞれ自分の予報の終わりまで残る（P4-VCS-D-RECORD=A・P4-VCS-D-ASH-PAIR=A）。
+    expect(detail.state.ashfalls).toMatchObject([{ variant: "VFVO54", forecastEndsAt: at("2021-05-14T13:31:00+09:00") },
+      { variant: "VFVO55", forecastEndsAt: at("2021-05-14T19:00:00+09:00") }]);
+    // 違う種類の報は比べない: 詳細と同じ時刻の速報は速報の記録だけを進め、詳細の記録を変えない。
     const same = (xml: string) => retime("2021-05-14T12:51:00+09:00")(xml);
-    expect(shape(send(detail.state, F.rapid, same))[0].slice(1)).toEqual(["unchanged", "stale"]);
+    const sameTime = send(detail.state, F.rapid, same);
+    expect([shape(sameTime).map((item) => item.slice(0, 2)), sameTime.state.ashfalls[1]]).toEqual([[["normal/VFVO54/506", "changed"]], detail.state.ashfalls[1]]);
     expect(shape(send(send(emptyState(), F.rapid, same).state, F.detail))[0].slice(1)).toEqual(["changed", "semantic"]);
     // 投影の上限 +1（期間 25・期間あたりの地域 257・延べ 2,049・49 時間の期間）は requiredStructureInvalid で拒否する。
     const report = at("2021-05-14T12:40:00+09:00");
@@ -339,7 +342,7 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     if (seed.effective !== "active") throw new Error("inactive seed");
     const eruption = (index: number, patch: Partial<{ operation: Operation; minutes: number; retainUntil: number; cancelled: boolean }> = {}):
       VolcanoEruption => {
-      const operation = patch.operation ?? "normal", eventId = `E${String(index).padStart(5, "0")}`, subject = `${operation}/volcano:eruption/${eventId}`;
+      const operation = patch.operation ?? "normal", eventId = `E${String(index).padStart(5, "0")}`, subject = `${operation}/VFVO52/${eventId}`;
       const reported = now - (patch.minutes ?? 200 - index) * 60_000;
       const source = { ...seed.source, operation, subject, reportDateTimeRaw: iso(reported) };
       return patch.cancelled ? { subject, operation, eventId, source, retainUntil: patch.retainUntil ?? reported + 2 * DAY, volcanoCode: "306",
@@ -368,7 +371,7 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     expect(evicted).toEqual([eruption(3).subject, eruption(2).subject, eruption(1, { operation: "training" }).subject, eruption(0).subject]);
     // normal の active だけの満杯に training の報を受けたら、その記録自身を退去する（normal を退去させない）。
     const self = receive(filled(full), report("T1", "訓練"), clock(now));
-    expect([shape(self), self.state.eruptions, self.intents, self.diagnostics]).toEqual([[["training/volcano:eruption/T1", "changed", "revisionOnly"]],
+    expect([shape(self), self.state.eruptions, self.intents, self.diagnostics]).toEqual([[["training/VFVO52/T1", "changed", "revisionOnly"]],
       full, [], [{ level: "INFO", component: "volcano", reason: "volcanoCapacityEvicted", unit: "U-V", count: 1 }]]);
     // 自身の退去の結果は最終の状態の時制（P3-OPCAP-AC02）: accepted に載せず currentEstablished は null、保存世代は進めない。
     expect([self.decisions[0], self.outcomes, self.state.persistence]).toEqual([expect.objectContaining({ currentEstablished: null }),
@@ -405,7 +408,7 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     const reported = at("2020-05-22T14:49:00+09:00");
     const template = send(emptyState(), F.o1).intents[0];
     const seeded = (count: number, pad = 0): VolcanoIntent[] => Array.from({ length: count }, (_, index) => ({ ...template, id: `seed-${index}`,
-      subject: `normal/volcano:eruption/S${index}`, source: { ...template.source, subject: `normal/volcano:eruption/S${index}` },
+      subject: `normal/VFVO52/S${index}`, source: { ...template.source, subject: `normal/VFVO52/S${index}` },
       payload: { ...template.payload, body: index === 0 ? "x".repeat(1 + pad) : "x" }, createdAt: reported - 1000, expiresAt: reported + 179_000 }));
     const fits = send({ ...emptyState(), intents: seeded(126) }, F.o1);
     expect([fits.intents.length, pending(fits.state).length, fits.diagnostics]).toEqual([2, 128, []]);
@@ -970,13 +973,13 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
         item.decision === "unchanged" && item.reason === "stale"), late.headType).toBe(true);
       expect(step.diagnostics, late.headType).toMatchObject([{ level: "WARN", reason: "volcanoRevisionConflict" }]);
     }
-    // 降灰: 同じ時刻・同じ InfoType の VFVO54（Serial 5）と VFVO55（Serial 1）は、Serial によらず両順とも VFVO55。
+    // 降灰: 同じ時刻・同じ InfoType の VFVO54（Serial 5）と VFVO55（Serial 1）は別の記録で、両順とも両方を採る（P4-VCS-D-ASH-PAIR=A）。
     const ashAt = at("2021-05-14T12:51:00+09:00");
     const ash = [decodeFixture(F.rapid, (xml) => replaceTag("Serial", "5")(retime("2021-05-14T12:51:00+09:00")(xml))), decodeFixture(F.detail)];
     for (const [early, late] of [ash, [...ash].reverse()]) {
       const step = receive(receive(emptyState(), early, clock(ashAt)).state, late, clock(ashAt));
       expect([verdict(step), step.state.ashfalls.map((item) => item.source.family)], late.headType)
-        .toEqual([[late.headType === "VFVO55" ? "changed" : "stale"], ["VFVO55"]]);
+        .toEqual([["changed"], [early.headType, late.headType]]);
     }
   });
 
@@ -1120,7 +1123,7 @@ function budgetState(bounded: boolean): VolcanoUnitState {
   const eruptions = Array.from({ length: 128 }, (_, index): VolcanoEruption => {
     const subject = `${operation(index)}/volcano:eruption/${eventId(index)}`;
     const base = { ...real.eruption, subject, operation: operation(index), eventId: eventId(index), volcanoCode: code(index),
-      source: ref(subject, "VFVO52", operation(index)), retainUntil: reported + 2 * DAY, validUntil: reported + DAY };
+      source: ref(subject, "VFVO56", operation(index)), retainUntil: reported + 2 * DAY, validUntil: reported + DAY };
     return bounded ? { ...base, notice: LONGEST_NOTICE, volcanoName: wide(32), phenomenon: { code: "12345678", name: wide(16) }, eventDateTimeRaw: "+".repeat(40),
       craterName: wide(32), plumeAboveCrater: value(wide(32)), plumeAboveSeaLevel: value(wide(32)), plumeDirection: wide(16), headline: wide(256),
       municipalities: Array.from({ length: 128 }, (_, item) => `${"7".repeat(12)}${String(item).padStart(4, "0")}`) } : base;
@@ -1130,7 +1133,7 @@ function budgetState(bounded: boolean): VolcanoUnitState {
   const ashfalls = Array.from({ length: 128 }, (_, index) => {
     const subject = `${operation(index)}/volcano:ashfall/${code(index)}`;
     const base = { ...real.ashfall, subject, operation: operation(index), volcanoCode: code(index), eventId: eventId(index),
-      source: ref(subject, "VFVO54", operation(index), ashAt), retainUntil: ashAt + 7 * DAY };
+      source: ref(subject, "VFVO55", operation(index), ashAt), retainUntil: ashAt + 7 * DAY };
     return bounded ? { ...base, notice: LONGEST_NOTICE, volcanoName: wide(32), headline: wide(256), forecastStartsAt: reported, forecastEndsAt: reported + 3_600_000,
       groups: Array.from({ length: 8 }, (_, group) => ({ hazardClass: "unknown" as const, ashCode: `7${String(group).padStart(7, "0")}`, ashName: wide(32),
         areaCount: 2_048, omittedAreaCount: 2_045, topAreas: Array.from({ length: 3 }, (_, area) => ({ code: `${"6".repeat(12)}${group}${area}00`,
@@ -1495,7 +1498,7 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-V removals are evicted, expired (also c
   const now = at("2020-05-22T15:00:00+09:00"), seed = send(emptyState(), F.o1).state.eruptions[0];
   if (seed.effective !== "active") throw new Error("inactive seed");
   const full: VolcanoUnitState = { ...emptyState(), eruptions: Array.from({ length: 128 }, (_, index): VolcanoEruption => {
-    const eventId = `E${String(index).padStart(5, "0")}`, subject = `normal/volcano:eruption/${eventId}`, reported = now - (200 - index) * 60_000;
+    const eventId = `E${String(index).padStart(5, "0")}`, subject = `normal/VFVO52/${eventId}`, reported = now - (200 - index) * 60_000;
     return { ...seed, subject, eventId, source: { ...seed.source, subject, reportDateTimeRaw: iso(reported) }, retainUntil: reported + 2 * DAY, validUntil: reported + DAY };
   }) };
   const pushed = receive(full, decodeFixture(F.o1, (xml) => retime("2020-05-22T15:00:00+09:00")(replaceTag("EventID", "N1")(xml))), clock(now));

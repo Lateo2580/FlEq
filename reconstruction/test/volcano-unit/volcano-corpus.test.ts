@@ -24,7 +24,7 @@ describe("P3-UNIT-V-001 U-V corpus history", () => {
     // :17 は同じ版の食い違い（WARN）。:27 は浅間山の噴火の記録が 2 件、:28 は 143900_306 だけを取り消す。
     expect(o01[2].diagnostics).toMatchObject([{ level: "WARN", reason: "volcanoRevisionConflict" }]);
     expect(o01[12].state.eruptions.map((item) => [item.subject, item.effective])).toEqual([
-      ["normal/volcano:eruption/20200522144900_306", "active"], ["normal/volcano:eruption/20200522143900_306", "active"]]);
+      ["normal/VFVO52/20200522144900_306", "active"], ["normal/VFVO52/20200522143900_306", "active"]]);
     expect(o01[13].state.eruptions.map((item) => item.effective)).toEqual(["active", "cancelled"]);
     expect(o01[12].intents.map((item) => item.payload.level)).toEqual(["normal", "normal"]);
     // :29・:30 は継続で区分の code 13 が同じなので info、:31 の火山コードの無い取消は 306 だけを取り消し 315 を変えない。

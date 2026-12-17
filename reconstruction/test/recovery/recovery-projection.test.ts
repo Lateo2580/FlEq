@@ -212,7 +212,7 @@ const ROWS: readonly Row[] = [
   { unit: "U-V", adopted: ["normal/volcano:alert/306"], raise: true,
     updated: { "normal/volcano:alert/306": B }, updateSent: 2,
     // 噴火警報（alerts）の active は期限で消えないので、期限の列は空でない live の噴火（報時刻＋1 日）・降灰（予報の終わり）・解説で見る。
-    expired: { "normal/VFVO51/350": GONE, "normal/volcano:ashfall/506": GONE, "normal/volcano:eruption/20200522144900_306": GONE }, expirySent: 0,
+    expired: { "normal/VFVO51/350": GONE, "normal/VFVO54/506": GONE, "normal/VFVO52/20200522144900_306": GONE }, expirySent: 0,
     cancelled: { "normal/volcano:alert/306": GONE }, cancelSent: 2,
     expiry: 2 * DAY,
     // 噴火（VFVO52）・降灰（VFVO54）・解説（VFVO51）の slice に 1 件ずつ（差分の関数が slice を落とすと参照の照合で落ちる）。

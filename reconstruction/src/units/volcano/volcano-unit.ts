@@ -30,7 +30,7 @@ import type { CompareColumn } from "../unreadable";
 
 // P3-UNIT-V-001（C9、I-U-V）: U-V の三 slice・定時・batch・解説・復旧不足・通知・容量・codec・射影。
 
-const SCHEMA = "p3-volcano-unit-v8" as const;
+const SCHEMA = "p3-volcano-unit-v9" as const;
 // P3-C9-CAPACITY=A・P3-C9-RES-01・RET-01〜06。世代の上限は P3-CODEC-D-LIMIT=A（K5、当初 4 MiB）。
 const SLICE_LIMIT = 128, BULLETIN_LIMIT = 64, SHORTFALL_LIMIT = 128, BATCH_LIMIT = 20;
 // P3-UM-RES-09: 器は保存する記録の印（警報は陸と海の 2 つで一覧の欄 municipalities・marineAreas、噴火は municipalities、降灰は欄なし）と
@@ -147,8 +147,9 @@ function indexOf(values: readonly Shown[], subject: string): number | undefined 
   return index.get(subject);
 }
 // 火山コードの無い取消の照合（P3-C9-CANCEL-SCOPE=A の (2)）。運用区分と eventId ごとの記録の位置。警報は family の側ごとの
-// identity（land・marine）を鍵にする（1 記録に鍵 2 つまで、P3-AUTH-AC03(3)）。
-const eventKeys = (item: Shown): readonly string[] => !isAlert(item) ? [item.eventId]
+// identity（land・marine）を鍵にする（1 記録に鍵 2 つまで、P3-AUTH-AC03(3)）。警報でない記録は報の種類（記録の source の family）も鍵に入れ、
+// 違う種類の記録に結び付けない（P4-VCS-AC01 (4)）。
+const eventKeys = (item: Shown): readonly string[] => !isAlert(item) ? [`${item.source.family}\n${item.eventId}`]
   : [...item.landEventId == null ? [] : [`land\n${item.landEventId}`], ...item.marineEventId == null ? [] : [`marine\n${item.marineEventId}`]];
 const eventCache = new WeakMap<readonly Shown[], ReadonlyMap<string, readonly number[]>>();
 function eventMatches(values: readonly Shown[], operation: Operation, key: string): readonly number[] {
@@ -203,10 +204,7 @@ function upsert<T extends Shown>(values: readonly T[], value: T, limit: number, 
 // ---- 版の比較（Q-ENUM.revisionOrder） ----
 
 // P3-VM-AC03: 系列ごとに compareVersion で比べる（報番号・InfoType の順位は使わない）。同じ版の中身には InfoType を含める。
-// 降灰の速報・詳細（VFVO54/55）で Head/ReportDateTime と InfoType が同じ組は同じ報で、VFVO55 を採る（P3-VM-D-SAME-REPORT=A の (3)）。
-const sameAshfallReport = (ref: ReportRef, source: ReportRef): boolean => ref.family !== source.family
-  && [ref.family, source.family].every((family) => family === "VFVO54" || family === "VFVO55")
-  && reportMs(ref) === reportMs(source) && ref.infoTypeRaw === source.infoTypeRaw;
+// 系列は報の種類ごと（P4-VCS-D-RECORD=A）なので、違う種類の報どうしは比べない。
 // 通知の印（P3-NL-AC02）も中身の比べに入れない。読めない所の印（P3-UM-AC01）も入れない（原文の予算で原文を外した記録を同じ版の再送で食い違いにしない）。
 const withoutSource = (value: Shown) => ({ ...value, source: null, marineSource: null, retainUntil: 0, unconfirmed: null, marineUnconfirmed: null,
   notice: null, marineNotice: null, expiryPending: null, unreadable: null, marineUnreadable: null, prevention: null }); // P3-RDT-AC02 (7): 防災事項も入れない
@@ -239,7 +237,7 @@ function changed(before: Shown | null, after: Shown | null, fields: readonly str
   return left == null && right == null ? [] : fields.filter((field) => !isDeepStrictEqual(read(left, field), read(right, field)));
 }
 const fieldsOf = (value: Shown): readonly string[] => isAlert(value) ? ALERT_FIELDS : isBulletin(value) ? BULLETIN_FIELDS
-  : "topAshName" in value ? SCHEDULED_FIELDS : value.subject.includes("/volcano:eruption/") ? ERUPTION_FIELDS : ASHFALL_FIELDS;
+  : "topAshName" in value ? SCHEDULED_FIELDS : eruptionFamily(value) ? ERUPTION_FIELDS : ASHFALL_FIELDS;
 
 // P3-UM-AC04: 通知を作るかの判定の比べ（ほかの使い道は changed のまま、Q-UM-PRECHECK-2 (8)(d)）。名前の欄は (name, scope) で分ける
 // （(8)(b)）。(i) は ONE、(ii) は LIST、kind・phenomenon は name だけを (name, kind) の欄にして残りは今の比べ。(iii) 区域の種別名
@@ -412,8 +410,15 @@ function judgeAlert(candidate: VolcanoCandidate, existing: VolcanoAlert | null, 
 
 // ---- 噴火・降灰・定時・解説の記録 ----
 
+// P4-VCS-D-SUBJECT=A: 噴火観測報と降灰予報（速報）は自分の family の subject に、噴火速報と降灰予報（詳細）は今の字のまま。
+const eruptionSubject = (candidate: Candidate<"eruption">) =>
+  `${candidate.operation}/${candidate.family === "VFVO52" ? "VFVO52" : "volcano:eruption"}/${candidate.eventId}`;
+const ashfallSubject = (candidate: Candidate<"ashfall">, code: string) =>
+  `${candidate.operation}/${candidate.family === "VFVO54" ? "VFVO54" : "volcano:ashfall"}/${code}`;
+// 噴火の slice の記録か（噴火と降灰の取消・期限切れの記録は欄が同じなので、source の family で分ける）。
+const eruptionFamily = (value: VolcanoEruption | VolcanoAshfall) => value.source.family === "VFVO52" || value.source.family === "VFVO56";
 function eruptionOf(candidate: Candidate<"eruption">, existing: VolcanoEruption | null): VolcanoEruption {
-  const subject = `${candidate.operation}/volcano:eruption/${candidate.eventId}`;
+  const subject = eruptionSubject(candidate);
   const ms = candidate.reportDateTimeMs;
   const base = { subject, operation: candidate.operation, eventId: candidate.eventId, source: { ...candidate.source, subject },
     retainUntil: ms + ERUPTION_RETAIN_MS };
@@ -463,11 +468,6 @@ type Verdict<T> = Readonly<{ kind: "adopt"; next: T; missing: boolean }>
 function judge<T extends Exclude<Shown, VolcanoAlert>>(candidate: VolcanoCandidate, existing: T | null, built: T): Verdict<T> {
   // P3-NL-AC02 (2)(4): 通知の印は記録へ引き継ぐ。
   const next = existing?.notice == null ? built : { ...built, notice: existing.notice };
-  // 同じ報の速報と詳細は詳細を採り、印は外さない。期限切れの保留の印も外さない（同じ報の対の後着で見える状態に戻さない、P3-EF-AC02 (4)）。
-  if (existing != null && sameAshfallReport(next.source, existing.source)) return candidate.family === "VFVO55"
-    ? { kind: "adopt", next: { ...next, ...existing.unconfirmed == null ? {} : { unconfirmed: existing.unconfirmed },
-      ...pending(existing) && next.effective === "active" ? { expiryPending: true } : {} }, missing: false }
-    : { kind: "unchanged", reason: "stale", held: null };
   // expired は事実を捨てた記録なので、同じ版の再受信は事実を比べずに duplicate。ただし取消でない版への同じ時刻の取消は勝つ
   // （作者裁定 2026-10-21 昼）。
   const version = stepVersion(existing == null ? null : { version: existing.source, source: existing.source,
@@ -792,7 +792,7 @@ function alertLevel(kind: VolcanoKind, before: ActiveAlert | null): Level {
 
 function receiveEruption(state: VolcanoUnitState, candidate: Candidate<"eruption">, now: number, verified: boolean): Applied {
   const applied = emptyApplied(state, verified);
-  const subject = `${candidate.operation}/volcano:eruption/${candidate.eventId}`;
+  const subject = eruptionSubject(candidate);
   const index = indexOf(state.eruptions, subject);
   const existing = index == null ? null : state.eruptions[index];
   const verdict = judge(candidate, existing, eruptionOf(candidate, existing));
@@ -831,7 +831,7 @@ function receiveAshfall(state: VolcanoUnitState, candidate: Candidate<"ashfall">
   const now = clock.wallTimeMs;
   const code = codeOf(state.ashfalls, candidate);
   if (code == null) return noTarget(applied, candidate, { values: state.ashfalls, store: (ashfalls) => ({ ...applied.state, ashfalls }) });
-  const subject = `${candidate.operation}/volcano:ashfall/${code}`;
+  const subject = ashfallSubject(candidate, code);
   const index = indexOf(state.ashfalls, subject);
   const existing = index == null ? null : state.ashfalls[index];
   const verdict = judge(candidate, existing, ashfallOf(candidate, subject, code));
@@ -1112,7 +1112,7 @@ function finish(state: VolcanoUnitState, applied: Applied, clock: ClockReading, 
 // 印を付け直した後の同じ subject の記録（表示の変化の after を state の記録に揃える）。
 function noticeRecord(state: VolcanoUnitState, value: Shown): Shown {
   const values: readonly Shown[] = isAlert(value) ? state.alerts : isBulletin(value) ? state.bulletins : "topAshName" in value
-    ? state.scheduledAshfalls : value.subject.includes("/volcano:eruption/") ? state.eruptions : state.ashfalls;
+    ? state.scheduledAshfalls : eruptionFamily(value) ? state.eruptions : state.ashfalls;
   return values[indexOf(values, value.subject) ?? -1] ?? value;
 }
 
@@ -1121,7 +1121,7 @@ function noticeRecord(state: VolcanoUnitState, value: Shown): Shown {
 // ponytail: 回収のある受理だけで、触れた subject ごとに slice の索引を引く（1 入力の subject は VFVO51 の entry 128 まで、P3-FINAL-RES-01）。
 function settle(applied: Applied, state: VolcanoUnitState): void {
   const slice = (value: Shown): readonly Shown[] => isAlert(value) ? state.alerts : isBulletin(value) ? state.bulletins
-    : "topAshName" in value ? state.scheduledAshfalls : value.subject.includes("/volcano:eruption/") ? state.eruptions : state.ashfalls;
+    : "topAshName" in value ? state.scheduledAshfalls : eruptionFamily(value) ? state.eruptions : state.ashfalls;
   const finals = new Map<string, Readonly<{ before: Shown | null; after: Shown; last: Shown | null }>>();
   for (const [before, after] of applied.changes) if (after != null) {
     const values = slice(after);
@@ -1399,9 +1399,9 @@ function subjectOperation(subject: string): Operation | null {
   const [operation, middle, last, ...rest] = subject.split("/");
   const op = operationOf(operation);
   if (op == null || rest.length !== 0 || last == null) return null;
-  const valid = middle === "volcano:alert" || middle === "volcano:ashfall" ? validVolcanoCode(last)
+  const valid = middle === "volcano:alert" || middle === "volcano:ashfall" || middle === "VFVO54" ? validVolcanoCode(last)
     : middle === "VFVO53" ? last === "batch" || validVolcanoCode(last)
-    : middle === "volcano:eruption" || middle === "VFVO51" || middle === "VFVO60" || middle === "VZVO40" ? validEventId(last) : false;
+    : middle === "volcano:eruption" || middle === "VFVO52" || middle === "VFVO51" || middle === "VFVO60" || middle === "VZVO40" ? validEventId(last) : false;
   return valid ? op : null;
 }
 function reportRef(value: unknown, subject: string, families: (family: string) => boolean): ReportRef | null {
@@ -1519,10 +1519,12 @@ function alertRecord(value: unknown): VolcanoAlert | null {
 function eruptionRecord(value: unknown): VolcanoEruption | null {
   const row = record(value);
   const operation = operationOf(row?.operation);
-  if (row == null || operation == null || !isText(row.eventId) || !validEventId(row.eventId)
-    || row.subject !== `${operation}/volcano:eruption/${row.eventId}`) return null;
-  const subject = row.subject;
-  const families = (family: string) => family === "VFVO52" || family === "VFVO56";
+  if (row == null || operation == null || !isText(row.eventId) || !validEventId(row.eventId)) return null;
+  // P4-VCS-AC03 (2): subject の形と記録の family（source と印）を合わせる。
+  const observed = row.subject === `${operation}/VFVO52/${row.eventId}`;
+  const subject = `${operation}/${observed ? "VFVO52" : "volcano:eruption"}/${row.eventId}`;
+  if (row.subject !== subject) return null;
+  const families = (family: string) => family === (observed ? "VFVO52" : "VFVO56");
   const source = reportRef(row.source, subject, families), mark = markOf(row, "unconfirmed", subject, families, true);
   const notice = "notice" in row ? readNoticeMark(row.notice) : undefined;
   if (source == null || mark === undefined || notice === null || row.retainUntil !== reportMs(source) + ERUPTION_RETAIN_MS) return null;
@@ -1568,9 +1570,12 @@ function ashfallRecord(value: unknown): VolcanoAshfall | null {
   const row = record(value);
   const operation = operationOf(row?.operation);
   if (row == null || operation == null || !isText(row.volcanoCode) || !validVolcanoCode(row.volcanoCode) || !isText(row.eventId)
-    || !validEventId(row.eventId) || row.subject !== `${operation}/volcano:ashfall/${row.volcanoCode}`) return null;
-  const subject = row.subject;
-  const families = (family: string) => family === "VFVO54" || family === "VFVO55";
+    || !validEventId(row.eventId)) return null;
+  // P4-VCS-AC03 (2): subject の形と記録の family（source と印）を合わせる。
+  const rapid = row.subject === `${operation}/VFVO54/${row.volcanoCode}`;
+  const subject = `${operation}/${rapid ? "VFVO54" : "volcano:ashfall"}/${row.volcanoCode}`;
+  if (row.subject !== subject) return null;
+  const families = (family: string) => family === (rapid ? "VFVO54" : "VFVO55");
   const source = reportRef(row.source, subject, families), mark = markOf(row, "unconfirmed", subject, families, true);
   const notice = "notice" in row ? readNoticeMark(row.notice) : undefined;
   if (source == null || mark === undefined || notice === null || row.retainUntil !== reportMs(source) + ASHFALL_RETAIN_MS) return null;
@@ -1680,7 +1685,7 @@ const volcanoUnit = {
 // ---- 取消の相手が決まらない（P3-UM-AC19、H51 の表の 4 行目） ----
 
 const eventKey = (candidate: VolcanoCandidate): string =>
-  candidate.slice !== "alert" ? candidate.eventId : `${isMarine(candidate.family) ? "marine" : "land"}\n${candidate.eventId}`;
+  candidate.slice !== "alert" ? `${candidate.family}\n${candidate.eventId}` : `${isMarine(candidate.family) ? "marine" : "land"}\n${candidate.eventId}`;
 // (1): eventId の当たる 2 件以上の記録（警報・降灰予報）の全部に「決められなかった」の印（取消の報の ReportRef で subject を記録の subject に
 // 替える。海上の警報は marineUnconfirmed）を付け、記録ごとの subject の決定と [before, after] を積む（subject が空の決定は receive の早期 return で
 // state ごと捨てられ、changes が無いと印が保存・再起動の後の view で初めて見える）。通知は作らない。

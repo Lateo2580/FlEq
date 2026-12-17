@@ -265,7 +265,7 @@ function parseVolcano(material: DecodedMaterial): ParseResult {
   let serialRaw = material.serialRaw.trim();
   if (!validEventId(eventId)) return reject("identityInvalid");
   const op = material.operation;
-  if (family === "VFVO52" || family === "VFVO56") subject = `${op}/volcano:eruption/${eventId}`;
+  if (family === "VFVO52" || family === "VFVO56") subject = `${op}/${family === "VFVO52" ? "VFVO52" : "volcano:eruption"}/${eventId}`;
   if (family === "VFVO51" || family === "VFVO60" || family === "VZVO40") subject = `${op}/${family}/${eventId}`;
   // P3-UM-AC01 (2): 同じ所を印の part にもする（WARN は所ごとに 1 件のまま、part は (site, scope) ごと）。
   const warnings = new Map<string, "requiredStructureMissing" | "requiredStructureInvalid">();
@@ -279,7 +279,7 @@ function parseVolcano(material: DecodedMaterial): ParseResult {
   // P3-EF-AC13 (5): 形の外の Serial は空にして受ける（新旧に Serial を使わない、K7）。
   if (!validSerial(serialRaw)) { warn("serial", "requiredStructureInvalid", first(first(material.xml, "Head"), "Serial") ?? first(material.xml, "Head")); serialRaw = ""; }
   const identified = (code: string): string => {
-    subject = family === "VFVO53" ? `${op}/VFVO53/${code}` : family === "VFVO54" || family === "VFVO55" ? `${op}/volcano:ashfall/${code}`
+    subject = family === "VFVO53" ? `${op}/VFVO53/${code}` : family === "VFVO54" ? `${op}/VFVO54/${code}` : family === "VFVO55" ? `${op}/volcano:ashfall/${code}`
       : family === "VFVO50" || isMarine(family) ? `${op}/volcano:alert/${code}` : subject;
     return code;
   };
