@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "8a4ca1ca8b9b7764410bba0e36cfbd78e701a4bafc06796b81c51a6dcb08d80e",
+    "sha256": "0d589749e93c49cc57dde8b4adc797f24600d8c8852df94b6c24f7aecc7502d0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -322,7 +322,7 @@
     "contractId": "P4-NOTICE-TEXT-SOUND-001",
     "mode": "implementation",
     "objective": "desktop の通知の題と本文と音を、利用者が通知だけで読み分けられる形に直す（計画 p4-order-plan.md の脇の N0）。(1) U-Q の通知が「Ｍ８を超える巨大地震」を「M不明」と出す（3 回目の歩きの族 N）。端末と EEW と同じく description を出す (2) 津波の通知の区域の並び・EEW の仮定震源の地名と、監査カード §2 の desktop の 5 件の字を、作者へ 1 件ずつ見せる表（P4-NTS-D-TEXT の rows）のとおりに直す (3) 洪水予報（L4・L5）が既定の門で止まり、氾濫特別警報も鳴らない。既定と U-R の通知の範囲とレベル 4 の音を作者の裁定で決め直す (4) 気象の critical の音が地震・EEW の warning と同じ 3 音で、L5 の音を地震と取り違える (5) 同じ中身の津波の続報が毎回鳴る（数えてから決める）。発注 1（U-Q の M の字。AC01）、発注 2（題と本文の字。AC02・AC04・AC05）、発注 3（音と既定と量。AC07〜AC10）の 3 つに割る（P4-NTS-D-ORDER）。r0 の AC03（津波の引下げの題）と AC06（出し直しの印）は r1 で外した（Q-NTS-R1-REMOVED）。各発注は自分の AC と testMapping の行だけを持ち、作者の分岐 1 つが他の発注を止めない。字は電文の値と意味を変えない（作者 2026-11-07）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "221ca3c9d8bf8e4eac9947b2f70dd44fe7bc1c95",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
