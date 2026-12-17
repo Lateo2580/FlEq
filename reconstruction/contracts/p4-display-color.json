@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "279fa64af56f64737ca2358f23954cddf386d3731491252f3786e49271b4afb7",
+    "sha256": "e5d4fa8544d78cf16eedd58d7155a0a58464670a45653ca7f86f9dd06eb67685",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -115,7 +115,7 @@
     "contractId": "P4-DISPLAY-COLOR-001",
     "mode": "implementation",
     "objective": "新築の表示の色を、表示設計 spec §23（2026-12-16 夜の配色の組み直し）の値に替える。tokens.ts の COLORS の 25 色を新しい値にし（13 色はそのまま、COLORS に無い 8 色は足さない）、緊急地震速報の予測の地図の区域の境の線を、塗りの token ごとの線の色の表（表 §2）で引く。同じ場所の線は 1 本で、違う段の境は重い段の線の色、県境と海岸の線と震度 7 の枠が手前、区域の境の線は海の上に出ない",
-    "baseOid": "8dddacad732d62f42d929d421c502f7d6f80f8f8",
+    "baseOid": "227d6008dc82146288dbc95399141acbe5253f3c",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
