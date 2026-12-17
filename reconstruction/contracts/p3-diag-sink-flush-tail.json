@@ -1,10 +1,8 @@
 {
   "meta": {
     "draftedFromOid": "e893c1489f779a7dd3833dbaa6a62ff5002a91f9",
-    "sha256": "5ff1132d98edd8e2e9240b8f52856298da06653f44fb1fef1c02507aa63c2667",
+    "sha256": "885c9da055b57a455500da78897019ff0551acf35beeabcfbb074dbfa4fb6430",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
-    "sequencesSha256": "76e8a88f416c1206874215d53ab299d4ec47ec2244ee2db9ff1b023e5001b73b",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
       {
@@ -171,16 +169,16 @@
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:339 «d3f0cfecdad3078b»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:308 «b8afd451da3371c0»",
           "reconstruction/test/checkpoint-shutdown/diagnostic.test.ts:161 «90dec7b255b3df67»",
-          "reconstruction/contracts/p3-diag-exit-flush.json:207 «2f2d6221de9c9c13»"
+          "reconstruction/contracts/p3-diag-exit-flush.json:192 «2f2d6221de9c9c13»"
         ]
       },
       {
         "id": "P3-DSFT-AC02",
         "requirement": "D-PROMISE=B のとき（作者が B を選んだとき）: sink と試験は変えず、実装の発注はしない。統合担当が artifactRequirements の改訂 B 組（P3-DXF の 52・207 行を今の動きの字に、224 行の P3-DXF-AC03 の (2) に checkpointDone の道を足し、製品で届く列が未確認であることを添えて (6) を足す）を配送の commit で当て、«» を付け直す。試験は足さない（今の動きを写す試験は、場面 iii の欠けを約束として固める）。無いと: P3-DXF の 52・207 行の「列が空になるまで繰り返す」が実コードと合わないまま残り、場面 iii の形（製品で届くかは未確認）が P3-DXF-AC03 のどこにも書かれない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-diag-exit-flush.json:52 «528f1539aeba5119»",
-          "reconstruction/contracts/p3-diag-exit-flush.json:207 «2f2d6221de9c9c13»",
-          "reconstruction/contracts/p3-diag-exit-flush.json:224 «10766527d5c8b1e6»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:50 «528f1539aeba5119»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:192 «2f2d6221de9c9c13»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:203 «10766527d5c8b1e6»",
           "reconstruction/src/cli/cli.ts:393 «b235e08d54bc5420»"
         ]
       },
@@ -213,9 +211,9 @@
         "id": "P3-DSFT-AC04",
         "requirement": "他の契約の文（実装はしない。原文の改訂として統合担当が配送の commit で当てる。行の数は変えない）: p3-diag-exit-flush.json の 52 行（Q-DXF-MOUTH の closed）と 207 行（P3-DXF-AC02 (2)）は、236 行を「列が空になるまで繰り返す」と書く。実コードは自分で取ったまとまりの後に列だけを見て、自動の flush に取られた行を待たずに戻る（Q-DSFT-CAUSE (1)）ので、どちらの案でも字を替える。A なら改訂 A 組、B なら改訂 B 組を当てる。P3-DXF-AC02 (1) と host.ts の 75 行の説明（呼んだ時点の列の行と書き出し中の行を待つ）は下限としてどちらの案でも正しいので変えない。P3-DXF-AC03 (2)（CLI の待ちが終わった後に入る行の一覧）には、どちらの組でも、残った owner の失敗の checkpointDone（host.ts の 169 行の root.receive → composition-root.ts の 1548 行）で 1553 行の late() の判定より前に 1552 行の checkpoint.done() が出す保存の失敗の診断（checkpoint.ts の 610 行）を足す（ヘルツ r0・r1、Q-DSFT-PATH (2)）。A のとき (6) を足さない理由: A が広げるのは待ちの最後の確かめの時点までに入った行だけで、待ちの後に入った行は (2) のとおり今と同じく落ち、場面 iii の欠けは A では起きない",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-diag-exit-flush.json:52 «528f1539aeba5119»",
-          "reconstruction/contracts/p3-diag-exit-flush.json:207 «2f2d6221de9c9c13»",
-          "reconstruction/contracts/p3-diag-exit-flush.json:224 «10766527d5c8b1e6»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:50 «528f1539aeba5119»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:192 «2f2d6221de9c9c13»",
+          "reconstruction/contracts/p3-diag-exit-flush.json:203 «10766527d5c8b1e6»",
           "reconstruction/src/host/host.ts:75 «e559015f1a1fe909»",
           "reconstruction/src/host/host.ts:664 «b40a72b18584486d»",
           "reconstruction/src/host/host.ts:169 «2781c6b1893c1adf»",
