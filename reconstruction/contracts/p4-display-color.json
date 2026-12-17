@@ -1,0 +1,421 @@
+{
+  "meta": {
+    "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
+    "sha256": "fac4a484f5d583ca3250f7fb9caed70046fcdff03e25c420e4a216e936338d20",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-COLOR-D-MISSING-TOKENS",
+        "kind": "統合担当",
+        "A": "COLORS に無い 8 色（DS-TOKEN-39 の map-advisory・volcano-5・volcano-4・volcano-3・volcano-2・typhoon-storm・typhoon-gale と、DS-TOKEN-40 の open-edge）は本契約で足さない。値の真実源は §23 の表で、気象・火山・台風の塗りの発注が新しい値で足す",
+        "B": "§23 の 46 色を全部 COLORS に置く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-17）",
+        "ruling": "A（統合担当の決め 2026-12-17、起草の依頼文）",
+        "reason": "8 色を使う実装が製品に無い（地図が塗るのは forecastLocalE の段 1〜9・0・−1・−2 だけで、map.ts の MAP_KINDS の気象・火山・台風の行は描かない）。足しても画面に出る差は無く、使わない値が tokens.ts に増える"
+      },
+      {
+        "id": "P4-COLOR-D-EDGE-TABLE",
+        "kind": "統合担当",
+        "A": "塗りの token ごとに区域の境の線の色の hex を表で持つ（表 §2）。製品のコードは式から計算しない",
+        "B": "図の道具の式（相対輝度 0.24 を境に ×0.72 か #e9ebf1 を 32% 混ぜる）を製品のコードに書き、塗りの色から計算する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-17）",
+        "ruling": "A（統合担当の決め 2026-12-17、起草の依頼文。DS-OPEN-152 の「token に書くか式で作るか」の答え）",
+        "reason": "式は相対輝度 0.24 で向きが入れ替わり、lv3 #f54635 の相対輝度が 0.24050 で境との差が 0.0005 しかない。相対輝度の計算の丸め方で線の色が変わる。表なら値が 1 つに決まり、試験が字で照らせる"
+      },
+      {
+        "id": "P4-COLOR-D-GREY-EDGE",
+        "kind": "統合担当",
+        "A": "予測震度 0 の灰の面と、不明（−1）・表外（−2）の網掛けの区域の境は、表 §2 の line-region の行 #999eac（同じ式で作った値）",
+        "B": "今のまま line（新しい値 #b1b7c8）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-17。作者は図でも Pi でも見ていない値で、Pi の画面で決め直す）",
+        "ruling": "A（統合担当の決め 2026-12-17、起草の依頼文。DS-OPEN-152 の残りの答え）",
+        "reason": "DS-MAP-105 は予測の塗りの区域の境を塗りと同じ色みの線にし、灰の面と網掛けの境だけを DS-OPEN-152 に残した。A は同じ式の値で、ほかの段と描き方がそろう。作者の裁定ではない。DS-OPEN-151 の「予測震度 0 の灰の面と不明の網掛け（line-region の新しい値）」で Pi の画面で見る"
+      },
+      {
+        "id": "P4-COLOR-D-WIDTH",
+        "kind": "統合担当",
+        "A": "予測の地図の区域の境の太さは今の 1px（LAYOUT.map.region）のまま。県境 2px・海岸 1px も変えない",
+        "B": "図の道具の 0.8px にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-17）",
+        "ruling": "A（統合担当の決め 2026-12-17、起草の依頼文）",
+        "reason": "DS-MAP-105 は予測の地図の太さを「区域の境の 1px（図の道具の値）」と書く。0.8px は DS-MAP-104 の市町村の境（気象の塗り・観測の震度の分布）の図の道具の値で、その発注が製品の描き方で決める（DS-OPEN-152）"
+      },
+      {
+        "id": "P4-COLOR-D-INT7-LINE",
+        "kind": "統合担当",
+        "A": "段 9 の区域の境でも AC03 の (b)(c) のとおり境の線（重い側の int-7 の行 #cd5eb0）を引き、震度 7 の枠をその手前に描く。境の 1px の線のうち枠の帯に掛からない側の 0.5px に #cd5eb0 が出る（外側の枠の区域では区域の中の側、内側の枠の区域では隣の区域か陸の側）",
+        "B": "段 9 の区域の境には境の線の色を出さない。境の両側 0.5px ずつの帯には、震度 7 の枠の色と、帯の側の塗り（段 9 の側は int-7、隣の側は隣の区域の塗りか陸）だけが出る",
+        "recommended": "B",
+        "provisional": "B",
+        "status": "確定（統合担当の決め 2026-12-17）",
+        "ruling": "B（統合担当の決め 2026-12-17。理由: DS-MAP-104 の「震度7 の枠がある所は枠を手前に描く」に合い、A との差は 0.5px の帯の色だけ）",
+        "reason": "DS-MAP-104 の「違う段の区域の境は重い段の色から」と「震度7 の枠（黒い細線と黄）がある所は枠を手前に描く」をそのまま重ねると A。依頼文の (d) の「枠だけが見え」は B。利用者に出る差は、段 9 の区域の境に沿う幅 0.5px の帯が #cd5eb0 になるか、塗りの色になるかだけ。どちらでも枠の帯（P4-MAP-001 の表 §3 の 4 の黄 2px・黒 1px）の中は枠の色"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-COLOR-DRAFT-FACTS",
+        "status": "closed",
+        "source": "2026-12-17 起草（draft/color-contract、main 234f6152 の木を読んだ。走らせていない）",
+        "closed": "(1) COLORS は tokens.ts の const COLORS の 38 色で、表 §1 の「今」の 25 色は DS-TOKEN-39 の「前」と、残りの 13 色は DS-TOKEN-40 の値と字が一致する（2026-12-17 に python で照らした）。(2) main.ts は起動の時に COLORS の全部を --c-<名前> の CSS の変数へ入れる（基点の :47）。地図の色は mapColor が COLORS にある token だけを var(--c-<token>) で返す（基点の :245）。(3) 地図の層の順は buildMap の replaceChildren（基点の :291）で、defs・陸・#map-regions（段 9 でない区域の g）・#map-lines（県境と海岸）・外側の枠・#map-regions-7（段 9 の区域の g）・内側の枠・区域の字・× 印の線。#map-lines だけが陸の形の clip-path を持ち、区域の g は切り抜かない。drawMap は int7Edge のある区域の g を #map-regions-7 へ、ほかを #map-regions へ移す（移すときは末尾に付く）。(4) 区域の境の線は index.html の `#map-regions > g, #map-regions-7 > g` の stroke（`line`、太さ --map-region 1px。基点の :58）で、区域ごとに外周を引く。県境は 2px の線を陸の形で切り抜き、海岸は内側の 1px が残る（基点の :56）。(5) ShellMapPaint（p4-display-shell.types.ts）は layer・code・token・label・hatch・int7Edge を持ち、段の数は持たない。段 1〜9 の token は int-1〜int-7 で 1 対 1、段 0・−1・−2 は同じ line-region（map.ts の MAP_KINDS の 1〜12 行）なので、段の重さは token から引ける。map.ts と型の file は変えずに済む。(6) 区域の字の色は map.ts の INK_ON（int-3・int-6p・int-7 の上は ink、ほかは ink-dark）。(7) static.test.ts は index.html の style に px と色の字を許さない。(8) smoke.mjs の古い色の字は表 §4 の 8 か所。(9) 図の道具の式（m0base.py の EG）は forecastLocalE の区域の線にだけ当たり、0.24 を超えれば各値 ×0.72、以下なら各値 ×0.68＋(233, 235, 241)×0.32 を round する",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-COLOR-EDGE-VALUES",
+        "status": "closed",
+        "source": "2026-12-17 起草（統合担当が依頼文に書いた 13 行を、起草で m0base.py の EG と同じ式で計算し直した）",
+        "closed": "13 行とも依頼文の値と一致した（表 §2）。相対輝度 0.24 の近くは lv3 の 0.24050（×0.72 の側）と int-6m の 0.21987（混ぜる側）",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-COLOR-REFS",
+        "status": "closed",
+        "source": "2026-12-17 起草（reconstruction/contracts・docs・reconstruction/tools/corpus/sequences.json を grep）",
+        "closed": "(1) tokens.ts・main.ts・index.html の行を «» で引くのは表 §6 の 15 行（AC05 で固定するのは JSON の 6 本だけ）。JSON（check-contract が照らす）は tokens.ts:83・main.ts:53・:139・:444・index.html:19・:22 の 6 本で、今の字と合う。md の表の index.html:36・:39・:42 は合い、tokens.ts:11・:23・:24・main.ts:197・:228・index.html:53 は本契約の前から合わない（旧版の記録の表）。(2) 表 §7 で改める行（p4-map-tables.md の 149・151・152・169・180・189・225、p4-display-shell-tables.md:41、p4-order-plan.md:178、p4-eew-display-002-tables.md:230）を «» で引く所は 0 件。(3) smoke.mjs と map.test.ts の行を «» で引く所は 0 件（p4-eew-display-002-tables.md:389 が smoke.mjs:36 を地の文で引く）。(4) reconstruction/contracts の中の古い色の値は、hex で p4-map-tables.md の 149・151・180・189・225、p4-map.json:297、p4-order-plan.md:178、p4-eew-display-002-tables.md:230、10 進で p4-map-tables.md:152（火山と台風）。152 は依頼の一覧に無く、起草で表 §7 に足した",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-COLOR-INT7-LINE",
+        "status": "closed",
+        "source": "2026-12-17 起草の後の統合担当の返事",
+        "closed": "P4-COLOR-D-INT7-LINE を B に確定した（統合担当の決め 2026-12-17）。段 9 の区域の境には境の線の色を出さず、枠の帯に掛からない側の 0.5px は帯の側の塗り（AC03 (d)、表 §3）",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-COLOR-DELIVERY",
+        "status": "open",
+        "source": "2026-12-17 起草",
+        "closed": "",
+        "remaining": "統合担当の配送の commit: (1) 表 §7 の行を改める（p4-map.json:297 は書き換えない） (2) DS-OPEN-152 のうち「token に書くか式で作るか」と、予測震度 0 の灰の面と不明の網掛けの区域の境の色は本契約で決めた（P4-COLOR-D-EDGE-TABLE・P4-COLOR-D-GREY-EDGE）。spec に写すかは統合担当が決める（本契約の patch は spec の字を変えない） (3) 実装の後に check-contract で本契約の AC05 の 15 本と、ほかの契約の «» が通ることを確かめる"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。色は運用区分を見ない。訓練の報の × 印の芯と名札の札「訓練」の色は ink-muted の新しい値になるだけで、どの報にどの token を当てるかは P4-MAP-001 の AC05 (6) のまま"
+    }
+  },
+  "contract": {
+    "contractId": "P4-DISPLAY-COLOR-001",
+    "mode": "implementation",
+    "objective": "新築の表示の色を、表示設計 spec §23（2026-12-16 夜の配色の組み直し）の値に替える。tokens.ts の COLORS の 25 色を新しい値にし（13 色はそのまま、COLORS に無い 8 色は足さない）、緊急地震速報の予測の地図の区域の境の線を、塗りの token ごとの線の色の表（表 §2）で引く。同じ場所の線は 1 本で、違う段の境は重い段の線の色、県境と海岸の線と震度 7 の枠が手前、区域の境の線は海の上に出ない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-display-color.json",
+      "reconstruction/contracts/p4-display-color-tables.md",
+      "reconstruction/contracts/p4-map.json",
+      "reconstruction/contracts/p4-map-tables.md",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/src/display/screen/**",
+      "reconstruction/test/map/**",
+      "reconstruction/test/screen/static.test.ts",
+      "reconstruction/assets/gis/shapes/forecastLocalE.overview.v1.json",
+      "reconstruction/assets/gis/shapes/pref.overview.v1.json",
+      "reconstruction/assets/gis/known-codes.v1.json",
+      "test/fixtures/37_01_02_240613_VXSE43.xml"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/tokens.ts（COLORS の 25 色の値を今の行の中で替えるのと、TOKEN_CLASS の宣言〔基点の 84〜101 行〕より後ろに境の線の表〔表 §2 の「置く」の 10 行〕を足すだけ。83 行より前で行の数を変えない。LAYOUT と TOKEN_CLASS は変えない）",
+      "reconstruction/src/display/screen/main.ts（地図の層の区域の境の線の色・描く順・切り抜きと、境の線の表を CSS の変数か style へ入れる所だけ。444 行より前で行の数を変えない、表 §6）",
+      "reconstruction/src/display/screen/index.html（地図の層の style〔基点の 53 行より後ろ〕だけ。22 行より前で行の数を変えない。style に色の字を書かない）",
+      "reconstruction/test/map/smoke.mjs（表 §4 の古い色の字 8 か所と、AC03 の (b)(c)(d)(e) の画素の check だけ。36 行より前で行の数を変えない）",
+      "reconstruction/test/map/color.test.ts（新規。P4-COLOR-T01・T02）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: 表 §7 の行（p4-map-tables.md・p4-display-shell-tables.md・p4-order-plan.md・p4-eew-display-002-tables.md）と、reconstruction/contracts/p4-display-color.json・p4-display-color-tables.md"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-display-color.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D05",
+      "D07"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-MAP-001",
+      "P4-DISPLAY-SHELL-001",
+      "P3-INT7-COLOR-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellMapPaint"
+    ],
+    "publicFunctions": [
+      "口は変えない（map.ts の export と ShellMapPaint の欄のまま。tokens.ts の export に境の線の表を 1 つ足すのは実装担当が決める）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "旧築（display/frontend/ の theme.css、docs/specs/display-design-system.md）",
+      "端末の配色（reconstruction/src/terminal）",
+      "reconstruction/test/map/measure.html・receipt.html の直書きの色（試験の道具）",
+      "気象・火山・台風・観測の震度の塗りの実装（COLORS に無い 8 色を足すこと、市町村の境の線の 0.8px を含む）",
+      "地図を動かすこと（拡大・パン）",
+      "夜の減光の掛け方（DS-COLOR-09。変えない）",
+      "map.ts（MAP_KINDS・forecastLayer・INK_ON）と型の file（ShellMapPaint）の変更",
+      "spec 本体の編集"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-COLOR-AC01",
+        "requirement": "COLORS の値（DS-TOKEN-39・40、表 §1）: (1) tokens.ts の COLORS は 38 色のまま（足さず消さない）。表 §1 の 25 色は DS-TOKEN-39 の表の「後」の値、ほかの 13 色は DS-TOKEN-40 の値（今の値のまま） (2) DS-TOKEN-39・40 にあって COLORS に無い 8 色は足さない（P4-COLOR-D-MISSING-TOKENS） (3) token の名前と、どの札・塗り・線・字・枠にどの token を使うかは変えない。利用者に出る差: カードの枠（surface-edge）・行の区切り（divider）・字（ink・ink-muted）・時計の字（ink-clock）・震度の札と予測の地図の塗り（int-1〜int-7、震度 7 の黄の縁 int-7-edge）・緊急地震速報（警報）の枠（alert）・陸（land）・県境と海岸の線と名札の枠（line）・灰の面と網掛け（line-region）が §23 の値で出る。夜の減光の掛け方（DS-COLOR-09）は変えない。無いと: §23 の配色が画面に出ない",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:1257 «7704d89359b23e94»",
+          "docs/specs/reconstruction-display-design.md:1294 «9069523963a5d3b5»",
+          "docs/specs/reconstruction-display-design.md:1299 «67c778fe0a952d25»",
+          "docs/specs/reconstruction-display-design.md:90 «bb0d981e8b1db6b9»",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/contracts/p4-display-color-tables.md"
+        ]
+      },
+      {
+        "id": "P4-COLOR-AC02",
+        "requirement": "区域の境の線の表（P4-COLOR-D-EDGE-TABLE・P4-COLOR-D-GREY-EDGE、表 §2）: (1) tokens.ts に、塗りの token から区域の境の線の色（hex）を引く表を置く。行は表 §2 の「置く」の 10 行（int-1〜int-7 の 9 段と line-region）と同じで、多くも少なくもない。lv5・lv4・lv3 の 3 行は置かない (2) 製品のコードは境の線の色を塗りの色から計算しない (3) 表は tokens.ts の TOKEN_CLASS の宣言（基点の 84〜101 行）より後ろに置く。表の名前と、CSS の変数にするならその名前に -edge を使わず（int-7-edge は震度 7 の黄の枠の token）、COLORS の名前と重ねない (4) px と色の字は tokens.ts だけに書く（P4-DS-AC04）。index.html の style に色の字を書かない。無いと: 境の線の色が相対輝度の丸めで変わる（lv3 の 0.24050）か、色の値が tokens.ts の外に散る",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:1304 «76468dafb383af24»",
+          "docs/specs/reconstruction-display-design.md:1313 «7403637c64fcf278»",
+          "reconstruction/test/screen/static.test.ts:34 «a9a9cef0b37f014b»",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-display-color-tables.md"
+        ]
+      },
+      {
+        "id": "P4-COLOR-AC03",
+        "requirement": "予測の地図の区域の境（DS-MAP-104・105・48、表 §3）。予測の地図（forecastLocalE の塗り）を描いた画面で、同じ場所に出る線は 1 本で: (a) 同じ段の区域どうしの境は、その段の境の線の色（例: 751 大分県中部と 752 大分県南部〔どちらも 5弱〕の境は #b7820c） (b) 違う段の区域が隣り合う境は、重い段の境の線の色。段の重さは 1〜9 が震度の順で、0・−1・−2 は 1〜9 のどれより軽い（例: 752 大分県南部〔5弱〕と 753 大分県西部〔4〕の境、760 宮崎県北部平野部〔5弱〕と 761 宮崎県北部山沿い〔4〕の境は #b7820c。今の製品は区域ごとに外周を 1px で引き、後に描いた要素の線が残るので、色だけを替えて描き方を今のままにすると、この 2 つの境は 4 の線の色 #b0a360 になる〔表 §3、コードを読んだ推論で Chrome では見ていない〕） (c) 塗った区域と、塗っていない陸との境は、塗った区域の境の線の色（例: 571 島根県西部〔4〕と塗らない 570 島根県東部の境は #b0a360）。段 0 の灰の面と段 −1・−2 の網掛けの区域は line-region の行 #999eac（P4-COLOR-D-GREY-EDGE） (d) 段 9（震度 7）の区域の境には境の線の色を出さない（P4-COLOR-D-INT7-LINE=B）。境の両側 0.5px ずつの帯には、震度 7 の枠（int-7-edge と ink-dark。外側・内側の形と幅は P4-MAP-001 の表 §3 の 4 のまま）の色と、帯の側の塗り（段 9 の側は int-7、隣の側は隣の区域の塗りか陸）だけが出る（DS-MAP-104 の「震度7 の枠がある所は枠を手前に描く」。例: 571 だけを段 9 にした 100% の外側の枠の画面で、571 の境から外へ 0〜2px が #ffd84a、2〜3px が #000000、境から内へ 0〜0.5px が int-7 #c01c92） (e) 県境と海岸の線は line の新しい値 #b1b7c8 で、区域の境の線より手前（DS-MAP-48 の順）。区域の境の線の色は陸の形の外（海の上）に出ない（例: 571 の海岸の外は ground-sea #0c1028） (f) 区域の字の色は今の割り当てのまま（int-3・int-6p・int-7 の上は ink、ほかは ink-dark。DS-TOKEN-41）。無いと: 震度 1 が広がる場面で境が見えない（DS-OPEN-150）か、違う段の境が軽い段の色で出て段の境が読み違えられる",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md:1303 «3ddb474200a0b9f1»",
+          "docs/specs/reconstruction-display-design.md:1304 «76468dafb383af24»",
+          "docs/specs/reconstruction-display-design.md:981 «897c1df13e333df8»",
+          "docs/specs/reconstruction-display-design.md:244 «3d1e564a00750b50»",
+          "docs/specs/reconstruction-display-design.md:1082 «9ee16bfc70465b92»",
+          "docs/specs/reconstruction-display-design.md:1295 «aa711f381edf4910»",
+          "reconstruction/src/display/screen/map.ts:150 «17a8677eced322f8»",
+          "reconstruction/contracts/p4-map-tables.md",
+          "reconstruction/contracts/p4-display-color-tables.md",
+          "test/fixtures/37_01_02_240613_VXSE43.xml"
+        ]
+      },
+      {
+        "id": "P4-COLOR-AC04",
+        "requirement": "変えない物（P4-COLOR-D-WIDTH）: (1) 予測の地図の区域の境は 1px、県境 2px、海岸 1px（LAYOUT.map の値のまま） (2) 震度 7 の枠の形・幅・外側と内側の線引き（P4-MAP-001 の AC06 (2)）、網掛けの線 2px・間 6px（同 表 §3 の 9） (3) map.ts の MAP_KINDS・forecastLayer・INK_ON と ShellMapPaint の欄（p4-map-tables.md §2 の token の欄は変わらず、P4-MAP-T09 は通るまま） (4) 夜の減光（LAYOUT.dim 0.45 と brightness の掛け方、DS-COLOR-09）。無いと: 色の契約で、P4-MAP-001 と DS-COLOR-09 の決まり（太さ・枠・減光）が動く",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-map.json",
+          "reconstruction/contracts/p4-map-tables.md",
+          "reconstruction/src/display/screen/map.ts:150 «17a8677eced322f8»",
+          "docs/specs/reconstruction-display-design.md:90 «bb0d981e8b1db6b9»"
+        ]
+      },
+      {
+        "id": "P4-COLOR-AC05",
+        "requirement": "ほかの契約の JSON が «» で引く行（表 §6）: 実装の後も、tokens.ts:83・main.ts:53・:139・:444・index.html:19・:22 の 6 行の中身と行の番号は基点のまま。tokens.ts は 83 行より前で、main.ts は 444 行より前で、index.html は 22 行より前で行の数を変えない（行を足すなら同じ数を除く）。md の表だけが引く行は固定しない（表 §6）。無いと: P4-EEW-DISPLAY-002・P4-PERSONA-WALK-TOOLS-003 の «» が外れて check-contract が落ちる",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/tokens.ts:83 «979a1033a2353a26»",
+          "reconstruction/src/display/screen/main.ts:53 «1708cb05cc38a26b»",
+          "reconstruction/src/display/screen/main.ts:139 «590e548c379ec224»",
+          "reconstruction/src/display/screen/main.ts:444 «e813fd663dd5ca30»",
+          "reconstruction/src/display/screen/index.html:19 «ad38a13e13fba024»",
+          "reconstruction/src/display/screen/index.html:22 «54a7602dc93dcf36»"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-COLOR-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-COLOR-AC01"
+        ],
+        "behavior": "受入条件（vitest、reconstruction/test/map/color.test.ts）。表示設計 spec の DS-TOKEN-39 の表の行（token の欄と「後」の欄）と DS-TOKEN-40 の行の字を読み、COLORS の名前が 38 で、COLORS の各 token の値が DS-TOKEN-39 の「後」か DS-TOKEN-40 の値と同じ。DS-TOKEN-39 から当たるのが 25、DS-TOKEN-40 から 13、COLORS に無いのは表 §1 の 8 色だけ。期待は spec の字から取り、tokens.ts から作らない"
+      },
+      {
+        "testId": "P4-COLOR-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-COLOR-AC02"
+        ],
+        "behavior": "受入条件（同じ file）。p4-display-color-tables.md §2 の表の行を読み、製品の境の線の表の token と hex の組が「置く」の 10 行と同じ（多くも少なくもない）。期待は契約の表の字から取る"
+      },
+      {
+        "testId": "P4-COLOR-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-COLOR-AC03",
+          "P4-COLOR-AC01"
+        ],
+        "behavior": "受入条件（実 Chrome の smoke、reconstruction/test/map/smoke.mjs の T07。統合担当が開発機で走らせる。子の sandbox は listen できない）。表 §4 の 8 か所の字を新しい値にし、37_01_02 の合成を reports を空・cards を 0 にした入力（× 印と名札を出さない。今の smoke の layerIn(100, …, [], 0) の形）で 100% で描いた画面で、画素で 1 つずつ: (b) 752 と 753 の境の上で、県境の線と区域の字から離れた点が #b7820c（色だけを替えて描き方を今のままにした場合は #b0a360。基点の木では線が全部 line の #b0b8bf） (c) 571 と 570 の境の上の点が #b0a360 (d) 571 だけを段 9 にした画面で、571 の境から外へ 0〜0.5px の点（今の framePoints が避けている帯）が int-7-edge #ffd84a (e) 571 の海岸で、区域の形と陸の形が同じ頂点を持ちほかの区域と共有しない所（571 の頂点 119 のうち 32）の陸の外 0.5px 以内の点が ground-sea #0c1028。色の比べは今の near（各値 ±16）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O01 の参照（本契約は sequences.json を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。本契約の AC05 の 6 本とほかの契約の «» が、tokens.ts・main.ts・index.html を変えた後も通る"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist（Mac mini で統合担当が回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査（color.test.ts を含む。Mac mini で統合担当が回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "全試験が読む dist/chrome-eew（Mac mini で統合担当が回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "screen の DOM の型検査と dist（T07 が読む。Mac mini で統合担当が回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/map/ reconstruction/test/screen/",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "P4-COLOR-T01・T02 と、P4-MAP-001 の T01〜T06・T09、S0 の static.test.ts"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/map/ reconstruction/test/screen/ reconstruction/test/display-wire/",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "順を変えて回す（AGENTS.md。Mac mini で統合担当が回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で統合担当が回す）"
+      },
+      {
+        "command": "node reconstruction/test/screen/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "S0 の実 Chrome の smoke が色を替えた後も通る（統合担当が回す）"
+      },
+      {
+        "command": "node reconstruction/test/map/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/map/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "P4-COLOR-T03 と P4-MAP-001 の T07・T08（統合担当が回す。子の sandbox は listen できない）"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の build）"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の試験）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: decisionBranches の ruling を読む。ruling に「未」があれば着手せず blocked で返す（5 件とも確定）。次に、直す前の木（baseOid）で color.test.ts を書いて走らせ、T01 が表 §1 の 25 色で落ち、T02 が境の線の表が無いことで落ちるのを確かめて報告する。違う理由で落ちたら止めて報告する",
+      "既存の試験の期待を変えるのは smoke.mjs の表 §4 の 8 か所だけ。変える前に、行・今の字・後の字を報告する。ほかの既存の試験（map.test.ts・screen の試験）が落ちたら、期待を変えずに止めて報告する",
+      "最小実装・最小テスト: 新しい helper・型・定数は、無いと何が壊れるかを 1 行で示せるものだけ（境の線の表は AC02 で要る）。追加した試験ごとに対応（受入条件・契約境界・実不具合・corpus 履歴）を 1 行で書く",
+      "行の制約（表 §6）: tokens.ts は 83 行より前、main.ts は 444 行より前、index.html は 22 行より前で、行の数を変えない（AC05）。smoke.mjs は 36 行より前で行の数を変えない（地の文の引用）。index.html の style に px と色の字を書かない（static.test.ts）",
+      "参考（実装の手順の指定ではない）: ShellMapPaint は段の数を持たないが、段 1〜9 の token は int-1〜int-7 で 1 対 1、段 0・−1・−2 は同じ line-region なので、段の重さは token から引ける（Q-COLOR-DRAFT-FACTS (5)）。map.ts と型の file を変える要が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-COLOR-BASEOID",
+        "owner": "integrator",
+        "blocks": [
+          "発注"
+        ],
+        "resolveBy": "本契約の file を commit した後に、統合担当が baseOid を割り当てる（check-contract は baseOid の木に本契約の file を求める）",
+        "requiredEvidence": [
+          "git cat-file -e <baseOid>:reconstruction/contracts/p4-display-color.json の成功"
+        ]
+      },
+      {
+        "id": "Q-COLOR-PI-VIEW",
+        "owner": "user",
+        "blocks": [
+          "DS-OPEN-151 を閉じること（実装と配送は止めない）"
+        ],
+        "resolveBy": "実装の後に、作者が Pi の画面で DS-OPEN-151 の物（明るくした震度 1、新しい境の線を当てた緊急地震速報の地図、予測震度 0 の灰の面と不明の網掛けほか）を DS-OPEN-105 と一緒に見る",
+        "requiredEvidence": [
+          "作者の答えの字と時刻"
+        ]
+      }
+    ]
+  }
+}
