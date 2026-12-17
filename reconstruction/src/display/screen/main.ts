@@ -6,7 +6,7 @@ import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot } from "./client.js";
 import { receiveShell, screenFrame } from "./frame.js";
 import { reduceShell } from "./layout.js";
-import { COLORS, LAYOUT, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
+import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
 const live = new Set<() => void>();
@@ -231,7 +231,7 @@ const mapEl = requireElement("map");
 const mapMarksEl = requireElement("map-marks");
 // 表示スケール（DS-SCALE-05）。値を届ける契約が決まるまでは 100（P4-MAP-AC02 (5)、Q-MAP-SCALE-SOURCE）
 let mapScale: MapDisplayScale = 100;
-let mapView: MapView | null = null;
+let mapView: MapView | null = null, mapOrder = "";
 type MapLayers = { pref: AreaShapeLayer; areas: AreaShapeLayer; anchors: AreaAnchorTable; land: SVGPathElement; regions: SVGGElement; top: SVGGElement;
   outside: SVGGElement; inside: SVGGElement; labels: SVGGElement; links: SVGGElement; region: Map<string, { group: SVGGElement; path: SVGPathElement }> };
 let mapLayers: MapLayers | null = null;
@@ -264,7 +264,7 @@ async function loadMap(): Promise<void> {
   }
 }
 
-// 層の順: 陸 → 塗り（段 9 でない区域）→ 県境と海岸 → 震度 7 の外側の枠 → 段 9 の塗り（外側の枠の内の半分と、段 9 どうしの境の枠を隠す）→ 内側の枠 → 区域の字 → × 印。震度 7 の枠は県境の線に覆わせない（表 §3 の 4）
+// 層の順: 陸 → 塗り（段 9 でない区域）→ 県境と海岸 → 震度 7 の外側の枠 → 段 9 の塗り（外側の枠の内の半分と、段 9 どうしの境の枠を隠す）→ 段 9 の境の線と内側の枠 → 区域の字 → × 印。震度 7 の枠は県境の線に覆わせない（表 §3 の 4）。段 9 でない区域は陸の形で切り抜き、区域の境の線を海の上に出さない（P4-COLOR-AC03 (e)）
 function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnchorTable): void {
   const n = LAYOUT.map.hatch;
   const pattern = svg("pattern", { id: "map-hatch", patternUnits: "userSpaceOnUse", width: n.line + n.gap, height: n.line + n.gap, patternTransform: "rotate(45)" });
@@ -275,7 +275,7 @@ function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnch
   const defs = svg("defs");
   defs.append(pattern, clip);
   const fill = svg("use", { id: "map-land", href: "#map-land-shape" });
-  const regions = svg("g", { id: "map-regions" }), outside = svg("g"), top = svg("g", { id: "map-regions-7" }), inside = svg("g");
+  const regions = svg("g", { id: "map-regions", "clip-path": "url(#map-land-clip)" }), outside = svg("g"), top = svg("g", { id: "map-regions-7" }), inside = svg("g");
   // 県境は 2px の線を陸の形で切り抜き、海岸は内側の半分（1px）だけが残る（表 §3 の 3）
   const lines = svg("use", { id: "map-lines", href: "#map-land-shape", "clip-path": "url(#map-land-clip)" });
   const labels = svg("g"), links = svg("g");
@@ -290,7 +290,7 @@ function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnch
   mapEl.setAttribute("viewBox", `0 0 ${LAYOUT.screen.w} ${LAYOUT.screen.h}`);
   mapEl.replaceChildren(defs, fill, regions, lines, outside, top, inside, labels, links);
   mapLayers = { pref, areas, anchors, land, regions, top, outside, inside, labels, links, region };
-  mapView = null;
+  mapView = null; mapOrder = "";
 }
 
 // view が替わった時だけ、同じ要素の d を書き直す
@@ -307,22 +307,19 @@ function drawMap(next: ShellFrame): void {
   drawTitle(next.mapTitle, next.status.length);
   if (layers == null) return;
   const painted = new Map(next.map.filter((item) => item.layer === "forecastLocalE").map((item) => [item.code, item] as const));
-  const outside: SVGElement[] = [], inside: SVGElement[] = [], labels: SVGElement[] = [];
-  const edge = LAYOUT.map.int7.edge, line = LAYOUT.map.int7.line;
+  const outside: SVGElement[] = [], inside: SVGElement[] = [], labels: SVGElement[] = [], edge = LAYOUT.map.int7.edge, line = LAYOUT.map.int7.line;
   for (const [code, { group }] of layers.region) {
     const item = painted.get(code), color = item == null ? null : item.hatch ? "url(#map-hatch)" : mapColor(item.token);
     group.setAttribute("display", color == null ? "none" : "inline");
-    group.style.fill = color ?? "";
-    const parent = item?.int7Edge != null ? layers.top : layers.regions;
-    if (group.parentNode !== parent) parent.append(group);
+    group.style.fill = color ?? ""; group.style.stroke = item == null ? "" : item.int7Edge != null ? "none" : REGION_LINE[item.token] ?? "";
     const href = `#map-area-${code}`;
-    // 震度 7 の枠（表 §3 の 4）: 外側は外へ int-7-edge → ink-dark、内側は境から ink-dark → int-7-edge
+    // 震度 7 の枠（表 §3 の 4）: 外側は外へ int-7-edge → ink-dark、内側は境から ink-dark → int-7-edge。段 9 の区域の境の線は g に置かず、自分の形で切り抜いた use で内側の 0.5px だけに引き、枠はその手前（P4-COLOR-D-INT7-LINE=C）
     if (item?.int7Edge === "outside") outside.push(svg("use", { href, class: "map-int7-line", "stroke-width": 2 * (edge + line) }), svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * edge }));
-    if (item?.int7Edge === "inside") {
-      const clip = svg("clipPath", { id: `map-clip-${code}` });
-      clip.append(svg("use", { href }));
-      inside.push(clip, svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * (edge + line), "clip-path": `url(#map-clip-${code})` }),
-        svg("use", { href, class: "map-int7-line", "stroke-width": 2 * line, "clip-path": `url(#map-clip-${code})` }));
+    if (item?.int7Edge != null) {
+      const clip = svg("clipPath", { id: `map-clip-${code}` }), own = svg("use", { href, fill: "none", "stroke-width": LAYOUT.map.region, "clip-path": `url(#map-clip-${code})` });
+      clip.append(svg("use", { href })); own.style.stroke = REGION_LINE["int-7"] ?? "";
+      inside.push(clip, own, ...(item.int7Edge === "inside" ? [svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * (edge + line), "clip-path": `url(#map-clip-${code})` }),
+        svg("use", { href, class: "map-int7-line", "stroke-width": 2 * line, "clip-path": `url(#map-clip-${code})` })] : []));
     }
     if (item?.label != null) {
       const text = svg("text", { class: "map-label", x: item.label.x, y: item.label.y });
@@ -331,6 +328,9 @@ function drawMap(next: ShellFrame): void {
       labels.push(text);
     }
   }
+  // 塗った区域を軽い段から順に重ね、違う段の境に重い段の線を残す（P4-COLOR-AC03 (b)）。段 9 は #map-regions-7 へ。並びが替わった時だけ動かす（毎秒の描き直しで DOM を触らない）
+  const ranks = Object.keys(REGION_LINE), order = [...painted.values()].sort((a, b) => ranks.indexOf(a.token) - ranks.indexOf(b.token)), key = order.map((item) => `${item.code}:${item.int7Edge ?? ""}`).join();
+  if (key !== mapOrder) { mapOrder = key; for (const item of order) { const group = layers.region.get(item.code)?.group; if (group != null) (item.int7Edge != null ? layers.top : layers.regions).append(group); } }
   layers.outside.replaceChildren(...outside);
   layers.inside.replaceChildren(...inside);
   layers.labels.replaceChildren(...labels);

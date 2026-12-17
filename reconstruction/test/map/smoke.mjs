@@ -128,6 +128,55 @@ async function run() {
     return { points, colors: [await pixel(points.first.x, points.first.y), await pixel(points.second.x, points.second.y)] };
   };
   const frameDetail = (found) => found.colors == null ? `候補なし ${JSON.stringify(found.points)}` : JSON.stringify(found);
+  // P4-COLOR-T03: 区域の境の線の色を見る点を実の形から選ぶ（表 p4-display-color-tables.md §3）。a の形の 0.5px 以上の辺の中点から、法線の向きへ 0.25px の 2 点（a の側と外の側）を使う。
+  // shared は a と b が共有する辺で、2 点とも共有する辺の線から 0.1〜0.4px、a・b のほかの辺とほかの塗った区域の線から 0.75px、県の線から 1.5px 離れる（その 1px の線の色だけが出る点）。
+  // out は a の外と内で、a の線から 0.1〜0.4px。coast は両端が陸の頂点でほかの区域と共有しない辺の、陸の外（陸の線から 0.1px 以上）で a の線から 0.1〜0.4px の点。
+  // どの点も ±0.1px の 5 点で同じ条件を満たし、カード・時計・名札に掛からない。区域の字は edgePixels が隠す。見つからなければ null
+  const edgePoints = (a, b, mode) => evaluate(`(() => {
+    const NS = "http://www.w3.org/2000/svg", A = document.getElementById("map-area-${a}"), B = document.getElementById("map-area-${b}"), land = document.getElementById("map-land-shape"), mode = ${JSON.stringify(mode)};
+    const made = [], probe = (d, width) => { const path = document.createElementNS(NS, "path"); path.setAttribute("d", d); path.setAttribute("fill", "none"); path.setAttribute("stroke", "black"); path.setAttribute("stroke-width", width); document.querySelector("#map defs").append(path); made.push(path); return path; };
+    const fill = (path, x, y) => path != null && path.isPointInFill(new DOMPoint(x, y)), stroke = (path, x, y) => path.isPointInStroke(new DOMPoint(x, y));
+    const vertices = (path) => path.getAttribute("d").split(/[MLZ]/).filter(Boolean);
+    const segments = (path) => path.getAttribute("d").split("M").filter(Boolean).flatMap((r) => { const v = r.replace("Z", "").split("L"); return v.slice(0, -1).map((p, i) => [p, v[i + 1]]); });
+    const piece = (list) => list.map(([p, q]) => "M" + p + "L" + q).join("") || "M0 0";
+    const painted = [...document.querySelectorAll("#map-regions > g, #map-regions-7 > g")].filter((g) => g.getAttribute("display") === "inline").map((g) => g.firstChild).filter((p) => p !== A && p !== B);
+    const inA = new Set(vertices(A)), inB = new Set(B == null ? [] : vertices(B)), landPoints = new Set(vertices(land));
+    const otherPoints = new Set([...document.querySelectorAll("#map-regions path, #map-regions-7 path")].filter((p) => p !== A).flatMap(vertices));
+    const common = segments(A).filter(([p, q]) => inB.has(p) && inB.has(q));
+    const line = mode === "shared" ? piece(common) : A.getAttribute("d"), band = probe(line, 0.8), touch = probe(line, 0.2), coastTouch = probe(land.getAttribute("d"), 0.2), pref = probe(land.getAttribute("d"), 3);
+    // 塗らない区域の g は display が none なので、a と b の中かは defs に置いた同じ d の path で見る
+    const shapeA = probe(A.getAttribute("d"), 0), shapeB = B == null ? null : probe(B.getAttribute("d"), 0);
+    const block = mode !== "shared" ? null : probe(piece([...segments(A).filter(([p, q]) => !(inB.has(p) && inB.has(q))), ...(B == null ? [] : segments(B)).filter(([p, q]) => !(inA.has(p) && inA.has(q))),
+      ...painted.flatMap(segments)]), 1.5);
+    // 地図の層は pointer-events が none で elementFromPoint に出ないので、上に重なる要素は矩形で避ける
+    const covers = [...document.querySelectorAll(".card, #clock, #status, .fx-clock-more, #map-marks > *")].map((node) => node.getBoundingClientRect());
+    const clear = (x, y) => covers.every((r) => x < r.left || x > r.right || y < r.top || y > r.bottom);
+    const steady = ([x, y], test) => clear(x, y) && [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].every(([dx, dy]) => test(x + dx, y + dy) && stroke(band, x + dx, y + dy) && !stroke(touch, x + dx, y + dy));
+    const alone = (x, y) => !stroke(block, x, y) && !stroke(pref, x, y);
+    const tests = { shared: [(x, y) => fill(shapeA, x, y) && !fill(shapeB, x, y) && alone(x, y), (x, y) => fill(shapeB, x, y) && !fill(shapeA, x, y) && alone(x, y)],
+      out: [(x, y) => fill(shapeA, x, y), (x, y) => !fill(shapeA, x, y)], coast: [() => true, (x, y) => !fill(shapeA, x, y) && !fill(land, x, y) && !stroke(coastTouch, x, y)] }[mode];
+    let found = null;
+    for (const [p, q] of mode === "shared" ? common : segments(A)) {
+      if (found != null) break;
+      if (mode === "coast" && ![p, q].every((v) => landPoints.has(v) && !otherPoints.has(v))) continue;
+      const [px, py] = p.split(" ").map(Number), [qx, qy] = q.split(" ").map(Number), length = Math.hypot(qx - px, qy - py);
+      if (length < 0.5) continue;
+      const mx = (px + qx) / 2, my = (py + qy) / 2, nx = -(qy - py) / length * 0.25, ny = (qx - px) / length * 0.25;
+      const [inner, outer] = fill(shapeA, mx + nx, my + ny) ? [[mx + nx, my + ny], [mx - nx, my - ny]] : [[mx - nx, my - ny], [mx + nx, my + ny]];
+      if (steady(inner, tests[0]) && steady(outer, tests[1])) found = { inner: { x: inner[0], y: inner[1] }, outer: { x: outer[0], y: outer[1] } };
+    }
+    for (const path of made) path.remove();
+    return found; })()`);
+  // 2 点（a の側・外の側）の画素。候補が無ければ colors は null で、check は Fail。
+  // 区域の字は狭い区域の境に載る（90% の 213 と 212 は境の上下に「7」と「4」）ので、点を選んで撮る間だけ style で隠す（毎秒の描き直しで字が作り直されても隠れたまま。字の色は T07 の別の check が見る）
+  const edgePixels = async (a, b, mode) => {
+    await evaluate(`document.head.append(Object.assign(document.createElement("style"), { id: "smoke-no-label", textContent: ".map-label { visibility: hidden; }" })); true`);
+    await nextPaint();
+    const points = await edgePoints(a, b, mode);
+    const colors = points == null ? null : [await pixel(points.inner.x, points.inner.y), await pixel(points.outer.x, points.outer.y)];
+    await evaluate(`document.getElementById("smoke-no-label").remove(); true`);
+    return { points, colors };
+  };
   const color = (selector, property) => evaluate(`(() => { const node = document.querySelector(${JSON.stringify(selector)}); return node == null ? null : getComputedStyle(node)[${JSON.stringify(property)}]; })()`);
 
   // ---- 形の file のある server ----
@@ -156,7 +205,7 @@ async function run() {
   const styles = await evaluate(`({ sea: getComputedStyle(document.body).backgroundColor, land: getComputedStyle(document.getElementById("map-land")).fill,
     line: getComputedStyle(document.getElementById("map-lines")).stroke, pref: getComputedStyle(document.getElementById("map-lines")).strokeWidth,
     region: getComputedStyle(document.querySelector("#map-regions > g")).strokeWidth })`);
-  check("T07 海・陸・県境・海岸の色と線の太さ（表 §3 の 3）", styles.sea === "rgb(12, 16, 40)" && styles.land === "rgb(49, 49, 51)" && styles.line === "rgb(176, 184, 191)" && styles.pref === "2px" && styles.region === "1px", JSON.stringify(styles));
+  check("T07 海・陸・県境・海岸の色と線の太さ（表 §3 の 3）", styles.sea === "rgb(12, 16, 40)" && styles.land === "rgb(44, 49, 61)" && styles.line === "rgb(177, 183, 200)" && styles.pref === "2px" && styles.region === "1px", JSON.stringify(styles));
 
   // 37_01_02 の予測の合成
   await evaluate(`document.getElementById("map-area-622").__smoke = true`);
@@ -191,23 +240,35 @@ async function run() {
   check("T07 状態の札が出ると札「予測震度」はその下端＋16px", before === "40px" && bottom != null && Math.abs(parseFloat(after) - (bottom + 16)) <= 1, `${before} → ${after}、状態の札の下端 ${bottom}`);
   await evaluate(`window.__status = null; true`);
 
+  // P4-COLOR-T03 (b)(c)(e): × 印と名札を出さない 37_01_02 の合成（100%）。違う段の境は重い段の線、塗らない陸との境は塗った区域の線、海岸の外に区域の線を出さない
+  await evaluate(layerIn(100, paints, [], 0));
+  await nextPaint();
+  const heavier = await edgePixels("752", "753", "shared");
+  check("T03 (b) 752（5弱）と 753（4）の境の 1px は両側とも 5弱の線 #b7820c", heavier.colors != null && heavier.colors.every((rgb) => near(rgb, [183, 130, 12])), JSON.stringify(heavier));
+  const unpainted = await edgePixels("571", "570", "shared");
+  check("T03 (c) 571（4）と塗らない 570 の境の 1px は両側とも 4 の線 #b0a360", unpainted.colors != null && unpainted.colors.every((rgb) => near(rgb, [176, 163, 96])), JSON.stringify(unpainted));
+  const coast = await edgePixels("571", null, "coast");
+  check("T03 (e) 571 の海岸の外 0.25px は海 ground-sea（区域の線を陸の形で切る）", coast.colors != null && near(coast.colors[1], [12, 16, 40]), JSON.stringify(coast));
+
   // 571 だけ段 9、段 0 と段 −1 を足す
   const seven = paints.map(([code, level]) => [code, code === "571" ? 9 : level]).concat([["400", 0], ["401", -1]]);
   await evaluate(layerIn(100, seven, [bungo], 1));
   await nextPaint();
   const ring = await evaluate(`({ outside: [...document.querySelectorAll("#map use.map-int7-edge, #map use.map-int7-line")].map((u) => [u.getAttribute("href"), u.getAttribute("clip-path"), getComputedStyle(u).stroke]),
-    top: document.getElementById("map-area-571").parentNode.parentNode.id, seven: [...document.querySelectorAll(".map-label")].some((t) => t.textContent === "7" && getComputedStyle(t).fill === "rgb(232, 236, 239)"),
+    top: document.getElementById("map-area-571").parentNode.parentNode.id, seven: [...document.querySelectorAll(".map-label")].some((t) => t.textContent === "7" && getComputedStyle(t).fill === "rgb(233, 235, 241)"),
     grey: getComputedStyle(document.getElementById("map-area-400").parentNode).fill, hatch: document.getElementById("map-area-401").parentNode.style.fill,
     greyLabels: window.__mapFrame.map.filter((p) => p.code === "400" || p.code === "401").map((p) => p.label),
     labels: [document.querySelectorAll(".map-label").length, window.__mapFrame.map.filter((p) => p.label != null).length] })`);
   check("T07 571 の外側に int-7-edge と ink-dark の枠、字「7」は ink", ring.top === "map-regions-7" && ring.seven && ring.outside.length === 2 && ring.outside.every(([href, clip]) => href === "#map-area-571" && clip == null)
-    && ring.outside.some(([, , stroke]) => stroke === "rgb(255, 230, 0)") && ring.outside.some(([, , stroke]) => stroke === "rgb(0, 0, 0)"), JSON.stringify(ring));
-  check("T07 段 0 は灰の面、段 −1 は網掛け", ring.grey === "rgb(118, 123, 128)" && ring.hatch.includes("map-hatch"), JSON.stringify([ring.grey, ring.hatch]));
+    && ring.outside.some(([, , stroke]) => stroke === "rgb(255, 216, 74)") && ring.outside.some(([, , stroke]) => stroke === "rgb(0, 0, 0)"), JSON.stringify(ring));
+  check("T07 段 0 は灰の面、段 −1 は網掛け", ring.grey === "rgb(115, 122, 140)" && ring.hatch.includes("map-hatch"), JSON.stringify([ring.grey, ring.hatch]));
   // 571 だけを塗り、県の線が通る所の外を画素で見る: 外へ 0〜2px が int-7-edge、2〜3px が ink-dark（表 §3 の 4。枠は県境・海岸の線より手前）
   await evaluate(layerIn(100, [["571", 9]], [], 0));
   await nextPaint();
   const outer = await framePixels("571", false);
-  check("T07 571 の外側の枠は画素で int-7-edge → ink-dark、県の線より手前", outer.colors != null && near(outer.colors[0], [255, 230, 0]) && near(outer.colors[1], [0, 0, 0]), frameDetail(outer));
+  check("T07 571 の外側の枠は画素で int-7-edge → ink-dark、県の線より手前", outer.colors != null && near(outer.colors[0], [255, 216, 74]) && near(outer.colors[1], [0, 0, 0]), frameDetail(outer));
+  const own = await edgePixels("571", null, "out");
+  check("T03 (d2) 571 の境から外へ 0.25px は int-7-edge、内へ 0.25px は段 9 の線 #cd5eb0（線は自分の形で切る）", own.colors != null && near(own.colors[0], [205, 94, 176]) && near(own.colors[1], [255, 216, 74]), JSON.stringify(own));
   check("T07 段 0・−1 の区域に字は無く、描いた字の数は frame の字の数", JSON.stringify(ring.greyLabels) === JSON.stringify([null, null]) && ring.labels[0] === ring.labels[1], JSON.stringify([ring.greyLabels, ring.labels]));
 
   // 訓練の報だけ
@@ -215,7 +276,7 @@ async function run() {
   await nextPaint();
   const training = await evaluate(`({ chip: document.querySelector(".map-name.training .map-training")?.textContent ?? null, title: document.getElementById("map-title"),
     core: [...document.querySelectorAll("#map g[transform^='translate'] path")].map((p) => getComputedStyle(p).stroke) })`);
-  check("T07 訓練の報だけ: 灰色の芯の × 印と札「訓練」、札「予測震度」なし", training.chip === "訓練" && training.title == null && training.core[2] === "rgb(170, 179, 187)", JSON.stringify(training));
+  check("T07 訓練の報だけ: 灰色の芯の × 印と札「訓練」、札「予測震度」なし", training.chip === "訓練" && training.title == null && training.core[2] === "rgb(172, 178, 192)", JSON.stringify(training));
 
   // 90% で 213 と周りの 5 区域を段 9
   await evaluate(`document.getElementById("map-area-213").__smoke = true`);
@@ -230,7 +291,14 @@ async function run() {
   check("T07 表示スケールを替えても形の要素は同じ", group.same, "__smoke");
   // 213 の県の線が通る所の内を画素で見る: 内へ 0〜1px が ink-dark、1〜3px が int-7-edge（枠は県境の 2px の線より手前）
   const inner = await framePixels("213", true);
-  check("T07 90% の 213 の内側の枠は画素で ink-dark → int-7-edge、県の線より手前", inner.colors != null && near(inner.colors[0], [0, 0, 0]) && near(inner.colors[1], [255, 230, 0]), frameDetail(inner));
+  check("T07 90% の 213 の内側の枠は画素で ink-dark → int-7-edge、県の線より手前", inner.colors != null && near(inner.colors[0], [0, 0, 0]) && near(inner.colors[1], [255, 216, 74]), frameDetail(inner));
+  const sevens = await edgePixels("210", "212", "shared");
+  check("T03 (d1) 90% の段 9 どうしの 210 と 212 の境は両側とも #cd5eb0", sevens.colors != null && sevens.colors.every((rgb) => near(rgb, [205, 94, 176])), JSON.stringify(sevens));
+  // 90% で 213 を段 9（内側の枠）、212 を段 4: 境の 212 の側 0.25px は 212 の線、213 の側は内側の枠の ink-dark（(d3)）
+  await evaluate(layerIn(90, [["213", 9], ["212", 4]], [], 0));
+  await nextPaint();
+  const beside = await edgePixels("213", "212", "shared");
+  check("T03 (d4) 90% の 213（段 9）と 212（段 4）の境は 212 の側が #b0a360、213 の側が ink-dark", beside.colors != null && near(beside.colors[0], [0, 0, 0]) && near(beside.colors[1], [176, 163, 96]), JSON.stringify(beside));
   // 161 の「5弱」: 100% で出ず 90% で出る
   const fivelow = async (scale) => { await evaluate(layerIn(scale, [["161", 5]], [], 0)); await nextPaint(); return evaluate(`[...document.querySelectorAll(".map-label")].map((t) => t.textContent)`); };
   const at100 = await fivelow(100), at90 = await fivelow(90);

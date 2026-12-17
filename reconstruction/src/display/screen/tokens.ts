@@ -68,15 +68,15 @@ const LAYOUT = {
 } as const;
 
 const COLORS = {
-  "ground-sea": "#0c1028", land: "#313133", line: "#b0b8bf", surface: "#141723", "surface-edge": "#3d414f", divider: "#313133",
-  ink: "#e8ecef", "ink-muted": "#aab3bb", "ink-dark": "#000000", "ink-clock": "#c9ced3",
-  lv5: "#0c000c", lv4: "#aa00aa", lv3: "#ff2800", lv2: "#f2e700",
-  "int-7": "#b40068", "int-7-edge": "#ffe600", "int-6p": "#a50021", "int-6m": "#ff2800", "int-5p": "#ff9900", "int-5m": "#ffe600",
-  "int-4": "#fae696", "int-3": "#0041ff", "int-2": "#00aaff", "int-1": "#f2f2ff",
-  "tsunami-major": "#c800ff", "tsunami-warning": "#ff2800", "tsunami-advisory": "#faf500",
+  "ground-sea": "#0c1028", land: "#2c313d", line: "#b1b7c8", surface: "#141723", "surface-edge": "#3b4152", divider: "#2c313d",
+  ink: "#e9ebf1", "ink-muted": "#acb2c0", "ink-dark": "#000000", "ink-clock": "#cacdd7",
+  lv5: "#0c000c", lv4: "#ac2bc4", lv3: "#f54635", lv2: "#fbc629",
+  "int-7": "#c01c92", "int-7-edge": "#ffd84a", "int-6p": "#cc1447", "int-6m": "#f33820", "int-5p": "#f88207", "int-5m": "#feb510",
+  "int-4": "#f4e386", "int-3": "#2c62d5", "int-2": "#4a9bcb", "int-1": "#d8dce7",
+  "tsunami-major": "#d363fb", "tsunami-warning": "#ff755c", "tsunami-advisory": "#f9db38",
   epicenter: "#ff1744", cancel: "#cc79a7",
   "eq-a": "#ffffff", "eq-b": "#2ec4b6", "eq-c": "#ff9ad5", "eq-d": "#a4e057", "eq-e": "#a698ff", "eq-f": "#c08a5a",
-  alert: "#ff2800", "eew-forecast": "#d9b400", "line-region": "#767b80",
+  alert: "#f33820", "eew-forecast": "#d9b400", "line-region": "#737a8c",
 } as const;
 
 // ShellText の token から class への固定表。表に無い token には class を付けない（P2-A9-AC08、P4-DS-AC09 (1)）。
@@ -100,4 +100,11 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
     .map((kind) => [`chip-${size}-${kind}`, `fx-int is-${size} ${kind.startsWith("i") ? kind : `is-${kind}`}`]))),
 };
 
-export { COLORS, LAYOUT, TOKEN_CLASS };
+// 予測の地図の区域の境の線の色（P4-COLOR-D-EDGE-TABLE、表 p4-display-color-tables.md §2）。塗りの色から計算しない（相対輝度 0.24 の境で丸めにより向きが変わるため）。
+// 鍵は塗りの token。並びは軽い段から重い段の順で、main.ts はこの順に区域を重ね、違う段の境に重い段の線を残す（DS-MAP-104）
+const REGION_LINE: Readonly<Record<string, string>> = {
+  "line-region": "#999eac", "int-1": "#9c9ea6", "int-2": "#357092", "int-3": "#688ede", "int-4": "#b0a360",
+  "int-5m": "#b7820c", "int-5p": "#b35e05", "int-6m": "#f07163", "int-6p": "#d5597d", "int-7": "#cd5eb0",
+};
+
+export { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS };
