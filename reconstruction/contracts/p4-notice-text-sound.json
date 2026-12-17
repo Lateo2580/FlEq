@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "0a34f1eb607f6229f988c7a9378a150ccab027b32300ba67966df0f39e5cc3e0",
+    "sha256": "8a4ca1ca8b9b7764410bba0e36cfbd78e701a4bafc06796b81c51a6dcb08d80e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -678,6 +678,13 @@
         "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
         "stage": "implementation",
         "purpose": "reconstruction の型検査の一式"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction の型検査の一式（reconstruction/dist/screen を作る。host の試験が /display/main.js を読むので、無いと全体の vitest が落ちる。2026-11-25 にゲートへ足された段で、12-17 の発注前点検の取り直しで見つけた）"
       },
       {
         "command": "XDG_CONFIG_HOME=\"$(mktemp -d)\" ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
