@@ -38,7 +38,7 @@
 | ページの点（dots） | on 16・off 12・line 2・gap 12 | docs/specs/reconstruction-display-design.md:541 «a9764eece767ec92» | spec の字（DS-PAGE-08） |
 | ずらす量 | 96 | docs/specs/reconstruction-display-design.md:638 «7d80b4b0c557dcae» | 作者の裁定 21:59（「また、ずらす量は96pxにしてください。」） |
 | 暗くする値 | 案 0.6（凍結しない）。P4-DISPLAY-SHELL-003 で 0.45（DS-LAYER-33、作者の裁定 2026-11-27 18:40・2026-11-28 10:12） | docs/specs/reconstruction-display-design.md:690 «6a10ed07675b8003» | 案。C0 で決める |
-| 色 | DS-TOKEN-01〜37 の名前と値 | docs/specs/reconstruction-display-design.md:107 «e411e95be207a058» 〜 docs/specs/reconstruction-display-design.md:143 «e674c373891fc5d7» | spec の字 |
+| 色 | DS-TOKEN-01〜37 の名前と値。値の後の決まりは §23（P4-DISPLAY-COLOR-001）: 25 色は DS-TOKEN-39、そのままの 13 色は DS-TOKEN-40 | docs/specs/reconstruction-display-design.md:107 «e411e95be207a058» 〜 docs/specs/reconstruction-display-design.md:143 «e674c373891fc5d7»、docs/specs/reconstruction-display-design.md:1257 «7704d89359b23e94»（DS-TOKEN-39）、docs/specs/reconstruction-display-design.md:1294 «9069523963a5d3b5»（DS-TOKEN-40） | spec の字 |
 
 - 暗くする形は、明るさを下げてカードの面は不透明のままにする（CSS の不透明度で透かさない）。
   出どころは作者の 2026-11-23 21:2x の案の字「影のように明るさを下げる」と、DS-MAP-22 の「面は不透明」（docs/specs/reconstruction-display-design.md:527 «2c20d961ceccf4ae»）。
