@@ -22,10 +22,14 @@
 | EventID | `2099010109` ＋ 4 桁（区分の番号 × 9 ＋ 通し番号） | 55 通で互いに違う。VXSE62 の 2 通とも違う |
 | VXSE62 | 2 通（通常、EventID の 4 桁は 0020・0021） | 2 通（EventID だけ VXSE53 と重ならない値に替えてよい） |
 | 地震の群の通数／E6 の全体 | 29 ／ 546 | 57 ／ 574 |
+| 地震の群の受信の幅（先頭の報時刻から） | 1.0〜3.8 秒、次の群の先頭は 4 秒後 | 1.0〜6.6 秒、次の群の先頭は 7 秒後 |
+| 最後の受信（START から） | 約 286.3 秒 | 約 289.3 秒 |
 | wire の rows | 27 行 | 55 行（上限ちょうど） |
 | wire の heldRows | 27 | 55 |
 
 - 持つ行の上限は通常 256・訓練 9・試験 9（`reconstruction/src/units/seismic/seismic-unit.ts:54 «21cd39e6999a9aa8»`、P4-UQR3-D-LIMIT=A）。訓練・試験は上限ちょうど。
+- 受信の時刻は試験の時計（display-capacity-manifest.test.ts の :400 と :409）から計算した（導いた・流していない）。1 通の受信は、前の受信の 100 ms 後・報時刻の 1 秒後・Control/DateTime の 1 秒後の最も遅い時刻で、次の群の先頭は最後の受信の次の整数秒。写しの Control/DateTime は、VTSE51（32-39_11_03）が報時刻の 46 秒後、VPBS50（82_01_01）が 55 秒後で、ほかの群の写しは報時刻と同じ。群の先頭は E4 0・E5 2・地震 50・U-B 54・U-R 136・E3 149・VPWW57 の初報 271・取消 279 秒で、最後の受信は 286.3 秒。55 行では地震の群の最後の受信が 3.8 秒から 6.6 秒になり、U-B から後の 5 群が 3 秒ずつ後ろへ動く（E3 は群の中の 0・60・120 秒の差を保つ）。
+- 3 秒動いても、EEW の現在の表示の 600 秒（`reconstruction/src/domains/eew/eew.ts` の :266 の CURRENT_MS と :602）の内で、U-W の通知の 60 秒（`reconstruction/src/view-projector/view-projector.ts` の :45 の TTL）は VPWW57 の群と最後の受信が同じ幅だけ動くので、期待は変わらない。EEW の受信（1.0〜1.5 秒）から最後の受信まで約 289 秒で、600 秒の内。
 - wire の行の上限は 55（`reconstruction/src/view-projector/display-wire.ts:34 «e2945bc0fab0eedd»`、P4-UQR3-D-WIRE-ROWS=A）。heldRows は 3 区分を合わせた持つ行の数（同じ file の `:700 «766d08493f4af5d7»`）。
 
 ## 2. 既存の試験の期待を変える所
@@ -37,28 +41,28 @@
 ## 3. 変えない期待と見込み
 
 E6 の it の expect のうち、地震の行の 1 つ（§2）のほかは字も値も変えない。
-どれも 55 行の入力では量っていない。
+根拠の列の「読んだ・変わらない」は 234f6152 の行を開いて確かめた読みで、55 行の入力では量っていない。
 落ちたら期待を合わせずに止める（P4-DC4-AC03）。
 
 | expect（今の行） | 期待 | 見込みの根拠 |
 |---|---|---|
-| :575〜:577 | 件数 [256, 120, 64, 64, 64] | 地震の群の外の件数。地震の報が通知を作るかと、通知の上限 64 にどの通知が残るかは読んでいない（地震の群は VPWW57 の 128 通より前に流れる） |
-| :580〜:581 | digest は 11 unit がそれぞれ 3 件・omitted の値が [1]、進み具合が null でない | omitted は一覧の候補の headType ごとの数（`reconstruction/src/recovery/recovery.ts` の :501〜:502）。試験の偽の一覧は live の frame も台帳に積み（:403）、運用区分が通常の報を返す（:314）。足す通常の 28 通が digest の候補に入るかは読んでいない |
-| :587 | 要約の前の全体 > 1,048,576 | 量った: 27 行で 1,624,906（002 の AC04 (7)、2026-12-08）。行を足すと増えるだけ |
-| :589〜:590 | 要約は B の順で [briefing, flood]、U-W は full で 65,536 を越える | 導いた: 足す 28 行は 1 行が型の最大 1,719 byte（`p4-uq-quake-rows-003-tables.md:135` の §2 の「1 行の最大」）を越えないので、U-Q の増えは 28 × 1,719 ＝ 48,132 以下。27 行の E6 の全体 383,232（002 の AC04 (7)）に足すと 431,364 以下。briefing だけを要約にした全体は約 1.22 MB で 1 MiB を越える（資料 §3 の導いた値） |
+| :575〜:577 | 件数 [256, 120, 64, 64, 64] | 読んだ・変わらない: 画面の通知を作るのは U-E（新しい報・警報への切り替え）と U-W・U-F の取れなくなった知らせだけで、U-Q の報は通知を作らない（`view-projector.ts` の :828〜:855）。件数は地震の群の外 |
+| :580〜:581 | digest は 11 unit がそれぞれ 3 件・omitted の値が [1]、進み具合が null でない | 読んだ・変わらない: digest は起動の辿りの結果で 1 回作り（`host.ts` の :564・:568〜:571、:575 は辿りの後の freshness の開始）、live で受けた id は数える前に除く（`composition-root.ts` の :1923 の withoutReceived）。unit の順と要求の間は `recovery.ts` の :16・:20。omitted は候補の headType ごとの数（同じ file の :501〜:502） |
+| :587 | 要約の前の全体 > 1,048,576 | 量った: 27 行で 1,624,906（002 の P4-DC2-AC05 (7)、`p4-display-capacity-002.json` の :292、2026-12-08）。行を足すと増えるだけ |
+| :589〜:590 | 要約は B の順で [briefing, flood]、U-W は full で 65,536 を越える | 導いた: 足す 28 行は 1 行が型の最大 1,719 byte（`p4-uq-quake-rows-003-tables.md:135` の §2 の「1 行の最大」）を越えないので、U-Q の増えは 28 × 1,719 ＝ 48,132 以下。27 行の E6 の全体 383,232（002 の P4-DC2-AC05 (7)）に足すと 431,364 以下。briefing だけを要約にした全体は約 1.22 MB で 1 MiB を越える（資料 §3 の導いた値）。読んだ・変わらない: 要約は 9 分野を B の順に見て、全体が 1,048,576 以下になった所で止め、65,536 以下の分野は飛ばす（`display-wire.ts` の :1074〜:1078）。地震は保護分野で、この繰り返しの外 |
 | :591 | 全体 ≦ 1,048,576 | 同上（431,364 以下） |
-| :592 | 長周期 2 件・omittedLongPeriods 0 | VXSE62 の 2 通は変えない |
-| :593〜:594 | E4・E5 の期待集合 | 地震の群の外 |
-| :599〜:600 | 地震の合成は市町村 1,894・unknownAreas 0 | 合成は区域ごとの最大で、足す 28 通は市町村を持たない |
+| :592 | 長周期 2 件・omittedLongPeriods 0 | 読んだ・変わらない: 長周期は VXSE62 の記録だけから並べ（`display-wire.ts` の :664〜:671）、wire はその先頭 2 件と残りの数（:704〜:705）。VXSE62 の 2 通は変えない |
+| :593〜:594 | E4・E5 の期待集合 | 読んだ・変わらない: 地震の群の外。EEW のカードは受信から 600 秒まで現在の表示に残り（`eew.ts` の :266・:602）、最後の公開が 3 秒動いても（§1）その内 |
+| :599〜:600 | 地震の合成は市町村 1,894・unknownAreas 0 | 読んだ・変わらない: 合成は通常の報の市町村の塗りを足し合わせる（`display-wire.ts` の :658〜:662）。市町村の要素の無い報は塗りも既知でない区域も足さない（:627〜:631）。足す 28 通は市町村を持たない |
 | :601〜:602 | 津波の観測の 66 区域 | 地震の群の外 |
 
 ## 4. 変える範囲と «»
 
 | file | 変える所 | 行の数 | 引かれ方 |
 |---|---|---|---|
-| `reconstruction/test/display-wire/display-capacity-manifest.test.ts` | :242〜:243（コメント）、:246〜:253（quakeInputs）、:595〜:598（地震の行の期待とコメント） | :1〜:594 は変えない。:595〜:598 は変えてよい | «» で引く行は 0 本（234f6152 の reconstruction/ と docs/ を python で数えた）。«» でない字の引用: `p4-uw-area-kind.json` が E3 の it を :508〜:522、P4-DISPLAY-CAPACITY-002 の Q-DC2-DELIVERY (1) が :589 |
+| `reconstruction/test/display-wire/display-capacity-manifest.test.ts` | :242〜:243（コメント）、:246〜:253（quakeInputs）、:595〜:598（地震の行の期待とコメント） | :1〜:594 は変えない（配送済みの契約の字〔JSON と md〕の行番号の引用を古くしないため）。:595〜:598 は変えてよい | «» で引く行は 0 本（234f6152 の reconstruction/ と docs/ を python で数えた）。«» でない字の引用: `p4-uw-area-kind.json` が E3 の it を :508〜:522、P4-DISPLAY-CAPACITY-002 の Q-DC2-DELIVERY (1) が :589 |
 | `reconstruction/src/**` と `reconstruction/test/seismic-unit/seismic-fixture.ts` | 変えない | — | 本契約の «» は `seismic-unit.ts:54`、`display-wire.ts:34`・`:700`、`seismic-fixture.ts:72` を引く。実装はどれも動かさない |
-| 表 §6 の 5 file | 配送で統合担当が行の中を書き換える | 変えない | ほかの契約がこれらの file を «» で引くのは `p4-display-capacity.json:453`、`p4-display-capacity-tables.md` の :29・:65・:181 の 4 本で、書き換える行と別。本契約も `p4-uq-quake-rows-003.json:447` を «» で引く。⑥ は同じ file の :229 なので、行を足すと本契約の check-contract が FAIL する。付け直しは 0 本 |
+| 表 §6 の 5 file（⑦⑧ は ③④ と同じ p4-display-capacity-002.json） | 配送で統合担当が行の中を書き換える | 変えない | ほかの契約がこれらの file を «» で引くのは `p4-display-capacity.json:453`、`p4-display-capacity-tables.md` の :29・:65・:181 の 4 本で、書き換える行と別。本契約も `p4-uq-quake-rows-003.json:447` を «» で引く。⑥ は同じ file の :229 なので、行を足すと本契約の check-contract が FAIL する。付け直しは 0 本 |
 
 ## 5. 時間
 
@@ -69,9 +73,14 @@ E6 の it の expect のうち、地震の行の 1 つ（§2）のほかは字�
 | Mac mini のゲートの E6 | 27.6〜28.58 秒 | 量った（バックログ :616 と、試験の file の :347 のコメント） |
 | E6_TIMEOUT_MS ／ 本体の待ち | 120,000 ／ 115,000（E6_TIMEOUT_MS − 5,000） | 作者裁定「120 秒のままにする」（2026-12-09、002 の Q-DC2-DELIVERY (8)） |
 | 55 行の入力（574 通）の E6 の実時間 | 量っていない。最初の作業で量る（P4-DC4-AC04） | — |
-| 止まる条件 | Mac mini で、直した木の最大 ÷ baseOid の木の最大 ＞ 1.547（115,000 ÷ 74,298）。この比で CI の最大 74,298 ms を伸ばすと本体の待ち 115,000 に届く、つまり余りを使い切る所で、統合担当はもっと手前で止めてよい | 導いた |
+| CI の node 24 の E6（同じ commit の 6 本） | 36,397〜74,298 ms | 量った（002 の Q-DC2-DELIVERY (8)） |
+| 見込みの比 | 574 ÷ 546 ≒ 1.051（74,298 × 1.051 ≒ 78,100 ms） | 導いた（通数の比、量っていない） |
+| 理論上の限度 | 1.547（115,000 ÷ 74,298。CI の最大をこの比で伸ばすと本体の待ちの余りが 0） | 導いた |
+| 止まる条件 | Mac mini で 2 つの木を交互に 3 回ずつ流した中央値の比 ＞ 1.20 | 統合担当の決め（2026-12-17）。CI の揺れが 1.547 より大きく、1.547 では止める決まりが働く前に CI が赤になりうるため |
+| 量りの命令 | 各木で `./node_modules/.bin/tsc --project reconstruction/tsconfig.json` の後に `./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts reconstruction/test/display-wire/display-capacity-manifest.test.ts -t 'E6:' --maxWorkers=2` | — |
 
 - 前例: CI の node 24 で E6 が 53 秒の期限に届かず main が赤になった（バックログ :619、2026-12-09）。
+- 2026-12-09 の作者裁定「120 秒のままにする」は 546 通の E6 で受けた危険で、足す 28 通の分は含まない。
 
 ## 6. 配送で統合担当が当てる原文の改訂
 
@@ -86,9 +95,12 @@ E6 の it の expect のうち、地震の行の 1 つ（§2）のほかは字�
 | ④ | `p4-display-capacity-002.json` :330（P4-DC2-T02 の behavior） | 地震の 27 行〔P4-UQ-QUAKE-ROWS-003 の後も E6 の組は 27 行〕 | 地震の 55 行〔通常 37・訓練 9・試験 9、heldRows 55。P4-DISPLAY-CAPACITY-004 で 27 行から改めた〕 |
 | ⑤ | `p4-uq-quake-rows-003-tables.md` :257（表 §7） | 55 行（配送で当てなかった。理由は Q-UQR3-DELIVERY の (1)） | 55 行（C0 の配送では当てなかった。理由は Q-UQR3-DELIVERY の (1)。P4-DISPLAY-CAPACITY-004 で通常 37・訓練 9・試験 9 の 55 行にした） |
 | ⑥ | `p4-uq-quake-rows-003.json` :229（Q-UQR3-DELIVERY の closed (1)） | （55 行で照らす仕事は統合担当がバックログに足す） | （55 行で照らす仕事は統合担当がバックログに足す。後に P4-DISPLAY-CAPACITY-004 で当てた） |
+| ⑦ | `p4-display-capacity-002.json` :147（002 の operationContract の rule） | 地震の VXSE53 は通常・訓練・試験 9 通ずつ（display-capacity-manifest.test.ts の quakeInputs。市町村は通常の報だけ） | 地震の VXSE53 は通常・訓練・試験 9 通ずつ〔P4-DISPLAY-CAPACITY-004 で通常 37・訓練 9・試験 9 に改めた〕（display-capacity-manifest.test.ts の quakeInputs。市町村は通常の報だけ） |
+| ⑧ | `p4-display-capacity-002.json` :292（P4-DC2-AC05 (1)） | 地震 29（VXSE53 27・VXSE62 2） | 地震 29（VXSE53 27・VXSE62 2〔P4-DISPLAY-CAPACITY-004 で地震 57・VXSE53 55 に改めた〕） |
 
+- ⑦⑧ の行を «» で引く行は無い（234f6152 の reconstruction/ と docs/ で `p4-display-capacity-002.json:<行> «` を数えて 0 本）。
 - 当てた後に `p4-display-capacity.json`・`p4-display-capacity-002.json`・`p4-uq-quake-rows-003.json` の meta.sha256 を取り直す。
-- 002 の AC04 (7) の量った値（27 行、2026-12-08）は配送の記録なので改めない。
+- 002 の P4-DC2-AC05 (7)（:292）の量った値（27 行、2026-12-08）は配送の記録なので改めない。
 
 ## 7. 55 行で量った値（配送で書く）
 
@@ -102,6 +114,8 @@ E6 の it の expect のうち、地震の行の 1 つ（§2）のほかは字�
 ## 8. 資料と今の main で違っていた所
 
 - 資料の行番号の木（66866488）と 234f6152 で、E6 の試験の file の差は 0 行。資料の引く行は全部同じ位置にあった。
+- 資料 §3・§6 の「002 の AC04 (7) の量った値（1,624,906・383,232）」は、002 の P4-DC2-AC05 (7)（`p4-display-capacity-002.json` の :292）にある。
+- 統合担当の r2 の依頼の「最後の公開は START から約 186 秒後 → 約 189 秒後」は、002 の P4-DC2-AC05 (4) の記録（最後は 13:03:05.3）と合うが、その記録は受信の時計に Control/DateTime を入れる前（4 巡目）の形。今の試験（:400、P4-DC2-AC06 (2)）の時計では、VTSE51 と VPBS50 の写しの Control/DateTime で約 286 秒後から約 289 秒後になる（計算）。3 秒動くことと、期待が変わらないことは同じ。
 - 資料 §3 の上界 1,038,492（448,668 ＋ 9 × 65,536）は C0 の木の値。234f6152 の NEW_PATH_FIXED_BOUND は 458,068（`display-wire.ts:743`）で、上界は 1,047,892（001 の表 §2.1 の :52 と同じ）。
 - 資料 §3 の「U-Q の増えは 48,250 以下」は C0 の上界の増え（行の分 48,132 と heldRows・droppedOld の 118）。足す 28 行の分は 48,132 以下で、本表 §3 はこちらを使った。
 - 資料の `display-wire.ts:34` の path は `reconstruction/src/view-projector/display-wire.ts`。
