@@ -1,0 +1,302 @@
+{
+  "meta": {
+    "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
+    "sha256": "c677ed41746e46ac91e47dfb192d6e477eed56a845c8de0f2ed7ed340d50a2ad",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-DC4-D-INPUT",
+        "kind": "統合担当",
+        "A": "E6 の地震の報は VXSE53 の通常 37・訓練 9・試験 9 の 55 通で、発生時刻と報時刻はどれも今と同じ。wire の rows は 55 行、heldRows は 55（wire の行の上限ちょうど）。E6 の通数は 546 から 574",
+        "B": "55 行を越える組（例: 通常 64・訓練 9・試験 9 の 82 通、発生時刻を 1 分ずつずらす）。wire の rows は表示の順の先頭 55 行、heldRows は 82。E6 の通数は 601",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-17 20:2x）",
+        "ruling": "A（統合担当の決め、2026-12-17 20:2x。資料 2026-12-15-E6を55行で照らす下調べ §8.4 の推奨どおり）",
+        "reason": "wire はどちらも 55 行で、byte の形は同じ。B が足す「56 行目は wire に載らない」は P4-UQR3-T02 の S11（quake-rows-003.test.ts）がもう確かめていて、B は通数が A より 27 多く、E6 の時間の上限への余りを削るだけになる。利用者に出る差はどちらも無い（試験と契約の字だけ）"
+      },
+      {
+        "id": "P4-DC4-D-FORM",
+        "kind": "統合担当",
+        "A": "新しい契約（本契約）にする。P4-DISPLAY-CAPACITY-002 の AC04 (7) の量った値（27 行、2026-12-08）は配送の記録のまま残し、55 行で量った値は本契約の Q-DC4-DELIVERY に書く",
+        "B": "P4-DISPLAY-CAPACITY-002 の原文を改訂する。002 の配送の記録と改訂の後の字が同じ file に並ぶ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-17 20:2x）",
+        "ruling": "A（統合担当の決め、2026-12-17 20:2x。資料 §8.4 の推奨どおり）",
+        "reason": "002 は 2026-12-09 に配送して閉じている。量った値の記録（27 行の全体 383,232）を改訂の後の字と混ぜずに残せる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-DC4-SOURCES",
+        "status": "closed",
+        "source": "起草（2026-12-17、main 234f6152 の木、branch draft/e6-55）。資料 ~/Obsidian/Liebe/Artifacts/FlEq/資料/2026-12-15-E6を55行で照らす下調べ.md（全文。行番号は deliver/c0-quake24 66866488 の木）、バックログ FlEq-やりたいことリスト.md の :28〜:29・:616〜:619",
+        "closed": "234f6152 で開いて確かめた行: display-capacity-manifest.test.ts の :242〜:280・:343〜:412・:570〜:603（66866488 との差は 0 行、git diff --stat が空）、display-capacity-manifest.test.ts の :305〜:320・:356〜:372（偽の一覧と台帳）、seismic-unit.ts の :54（RECENT_LIMIT）と :416 の byRecent、display-wire.ts の :34（WIRE_COUNTS.quakeRows 55）・:682〜:698（quakeRow）・:699 の先頭・:700（rows と heldRows）・:743（NEW_PATH_FIXED_BOUND 458,068）、display-wire.test.ts の :70〜:74、seismic-fixture.ts の :67〜:75、quake-rows-003.test.ts の :288〜:315、recovery.ts の :494〜:504（digest の omitted）、p4-display-capacity-tables.md の :44〜:56、p4-order-plan.md の :239、p4-contract-path-refs.json の acceptanceChecks、p4-uq-quake-rows-003.json の :229・:447、p4-uq-quake-rows-003-tables.md の :257、p4-display-capacity.json の :366、p4-display-capacity-tables.md の :185、p4-display-capacity-002.json の :303・:330 と Q-DC2-DELIVERY (8)・AC06 (7)。資料と違っていた所は表 §8",
+        "remaining": "",
+        "reason": "読んでいない行を条文に書かない（作者裁定 2026-12-11）"
+      },
+      {
+        "id": "Q-DC4-ID",
+        "status": "closed",
+        "source": "起草（2026-12-17）。git for-each-ref の refs/heads と refs/remotes の 331 本の各 branch で、git ls-tree の reconstruction/contracts/ の file 名と、git grep の contractId を数えた",
+        "closed": "P4-DISPLAY-CAPACITY-001 は 177 本、-002 は 96 本、-003 は draft/flood-summary の 1 本（p4-display-capacity-003.json、起草中）にあった。-004〜-009 と P4-DC4-・Q-DC4- の字はどの branch の reconstruction/・docs/ にも無い。空いている最小の番号の 004 にした。分岐と受入の ID の頭は P4-DC4-・Q-DC4-（P4-DC3- は 003 の起草が使う）。ほかの作業木の commit していない file は見えない",
+        "remaining": "",
+        "reason": "統合担当の指示（git log --all と git grep $(git rev-list --all) に頼らず branch ごとに確かめる）"
+      },
+      {
+        "id": "Q-DC4-DELIVERY",
+        "status": "open",
+        "source": "本契約の配送",
+        "closed": "",
+        "remaining": "(1) 表 §6 の原文の改訂 ①〜⑥ を当て、p4-display-capacity.json・p4-display-capacity-002.json・p4-uq-quake-rows-003.json の meta.sha256 を取り直す (2) 実装担当の量った値（AC04 の時間、T01 の console.info の parts）と、CI の E6 の入る 4 job の E6 の ms をここに書く (3) バックログの :28〜:29 を閉じる",
+        "reason": "P4-DC4-AC06"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない（製品のコードを変えない）。E6 の地震の報は通常 37・訓練 9・試験 9 で、訓練・試験の報は今と同じく WS の形の frame の head.test と control の status で送る（P4-DISPLAY-CAPACITY-002 の AC06 (2) の形のまま）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-DISPLAY-CAPACITY-004",
+    "mode": "implementation",
+    "objective": "C0（P4-UQ-QUAKE-ROWS-003）で wire の地震の行の上限は 55 行になったが、E6（P4-DISPLAY-CAPACITY-002 の P4-DC2-T02、他分野と同時の最大を本物の host に通す試験）の地震の行は区分ごとに 9 行の 27 行のまま。E6 の地震の入力を通常 37・訓練 9・試験 9 の 55 通にし、最後の snapshot の地震の行が 55 行で欠けも誤値も無いことを確かめる。1 MiB に入ることの保証は今までどおり算術（P4-DISPLAY-CAPACITY-001 の表 §2.1）と型の最大の試験（P4-DW-AC04）が持ち、本契約はそれを試験に置き換えない。製品のコードは変えない。利用者に出る差は無い",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-display-capacity-004.json",
+      "reconstruction/contracts/p4-display-capacity-004-tables.md",
+      "reconstruction/contracts/p4-display-capacity-002.json",
+      "reconstruction/contracts/p4-display-capacity.json",
+      "reconstruction/contracts/p4-display-capacity-tables.md",
+      "reconstruction/contracts/p4-uq-quake-rows-003.json",
+      "reconstruction/contracts/p4-uq-quake-rows-003-tables.md",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/src/**",
+      "reconstruction/test/**",
+      "test/fixtures/**",
+      "reconstruction/tsconfig.json",
+      "reconstruction/tsconfig.test.json",
+      "reconstruction/vitest.config.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/test/display-wire/display-capacity-manifest.test.ts（E6 の地震の部品のコメント〔今の :242〜:243〕、quakeInputs〔:246〜:253〕、E6 の it の地震の行の期待とそのコメント〔:595〜:598〕の中だけ。:1〜:594 の行の数を変えない〔P4-DC4-AC05〕。ほかの it・部品・E6_TIMEOUT_MS は変えない。新しい file は作らない）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-display-capacity-004.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B08",
+      "B11"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-CAPACITY-002",
+      "P4-UQ-QUAKE-ROWS-003"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayWireSnapshot"
+    ],
+    "publicFunctions": [
+      "変えない（製品のコードを変えない。試験は今の E6 と同じ口を使う）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__synthetic_phase4a_VXSE62_special"
+    ],
+    "sequenceIds": [
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "製品のコード（reconstruction/src）",
+      "1 MiB の上界の算術（P4-DISPLAY-CAPACITY-001 の表 §2.1）と、55 行の型の最大の試験（P4-DW-AC04、display-wire.test.ts と p4-display-wire-max.mjs）",
+      "56 行目から後の形（wire に載らない行と part: 「rows」 の 2 ページ目。P4-UQR3-T02 の S11 が持つ）と、droppedOld が 0 でない形（P4-DC4-D-INPUT の B）",
+      "wire の地震の行の並び（P4-UQ-QUAKE-ROWS-003 の AC05 (1) とその試験が持つ）",
+      "E6_TIMEOUT_MS と本体の待ちの値（Q-DC2-DELIVERY (8) の作者裁定「120 秒のままにする」）",
+      "P4-DISPLAY-CAPACITY-002 の AC04 (7) の量った値（2026-12-08 の配送の記録。改めない）",
+      "E6 のほかの群（E4・E5・U-B・U-R・U-W・通知）の入力と、E1〜E5・E4b・(2) の it",
+      "要約の順と上限の見直し（P4-DISPLAY-CAPACITY-003 として draft/flood-summary で起草中。そちらが B の順を選ぶと同じ試験の file の B_ORDER と E6 の期待が変わるので、配送は前後に並べる）",
+      "spec 本体の編集"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-DC4-AC01",
+        "requirement": "入力（P4-DC4-D-INPUT=A）。E6 の地震の群を次の形にする。(1) VXSE53 は通常 37・訓練 9・試験 9 の 55 通。どの報も報時刻と発生時刻は今と同じ atMs（群の先頭の時刻） (2) 既知の市町村 1,894 を持つ報は、今と同じ通常の 9 通だけ。足す通常の 28 通は市町村を持たない (3) 55 通の EventID は互いに違う。長周期の VXSE62 の 2 通（運用区分は通常）の EventID は、どの VXSE53 の EventID とも違う（同じ区分・同じ EventID の VXSE62 は地震の行の maxLg に結び付く、display-wire.ts の quakeRow。今の番号の振り方のまま通常を 37 通にすると、VXSE62 の 2 通と重なる） (4) VXSE62 の 2 通は今の写しのまま（EventID だけは (3) を満たす値に替えてよい） (5) 地震の群は 57 通、E6 の全体は 574 通（今の 546 に 28 を足す）。ほかの 7 つの群の入力と順は変えない",
+        "evidenceRefs": [
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts",
+          "reconstruction/test/seismic-unit/seismic-fixture.ts:72 «06ca5fa9aedad26f»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:54 «21cd39e6999a9aa8»"
+        ]
+      },
+      {
+        "id": "P4-DC4-AC02",
+        "requirement": "期待を変える所（地震の行）。最後の snapshot の current.earthquake.wire で (1) rows の [operation, eventId] を並べ替えた配列が、AC01 の 55 通の [区分, EventID] を並べ替えた配列と等しい（55 件で、欠けも余りも無い） (2) heldRows は 55。境界: rows の数は wire の行の上限 55（WIRE_COUNTS.quakeRows）ちょうどで、訓練・試験の 9 行は持つ行の上限（RECENT_LIMIT の訓練・試験 9）ちょうど。並びは照らさない。今の期待（区分ごとに 9 行の 27 件の集合）はこの期待に置き換える。置き換える理由は表 §2",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts:34 «e2945bc0fab0eedd»",
+          "reconstruction/src/view-projector/display-wire.ts:700 «766d08493f4af5d7»",
+          "reconstruction/contracts/p4-uq-quake-rows-003.json:447 «1483317c1ccf94ff»",
+          "reconstruction/contracts/p4-display-capacity-004-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DC4-AC03",
+        "requirement": "変えない期待（表 §3）。E6 の it のほかの expect は字も値も変えない: 件数（U-B 256・U-R 120・U-W の履歴の無い取消 64・通知 64・そのうち U-W の VPWW57 64）、digest と進み具合、要約の前の全体 > 1,048,576、要約は B の順で [briefing, flood]・U-W は full で 65,536 を越える、全体 ≦ 1,048,576、長周期 2 件・omittedLongPeriods 0、E4・E5 の期待集合、地震の合成（市町村 1,894・unknownAreas 0）、津波の観測の 66 区域。これらは 55 行の入力で量っていない（表 §3 の見込み）。どれかが落ちたら、期待も入力も合わせずに止め、落ちた expect・今の値・期待を報告する",
+        "evidenceRefs": [
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts",
+          "reconstruction/contracts/p4-display-capacity-004-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DC4-AC04",
+        "requirement": "時間（表 §5）。E6_TIMEOUT_MS（120,000）と本体の待ち（E6_TIMEOUT_MS − 5,000）は変えない。55 行の入力での E6 の実時間は量っていない。最初の作業で、Mac mini で baseOid の木と直した木の E6 の it だけを同じ形（vitest の 1 file、同じ --maxWorkers）で 3 回ずつ流し、各回の ms と、直した木の最大 ÷ baseOid の木の最大 × 74,298（CI の node 24 で見込む E6 の ms）を 115,000 と並べて報告する。直した木の最大 ÷ baseOid の木の最大が 1.547（115,000 ÷ 74,298 ＝ 1.5478 の小数 4 桁目を切り捨てた値。CI の 12 本の最大 74,298 ms〔node 24〕に対する本体の待ちの余り）を越えたら、試験を変えずに止めて報告する",
+        "evidenceRefs": [
+          "reconstruction/test/display-wire/display-capacity-manifest.test.ts",
+          "reconstruction/contracts/p4-display-capacity-002.json",
+          "reconstruction/contracts/p4-display-capacity-004-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DC4-AC05",
+        "requirement": "変える範囲（表 §4）。(1) reconstruction/src の変更は 0 行 (2) display-capacity-manifest.test.ts で変えるのは allowedPaths の 3 か所の中だけ (3) :1〜:594 の行の数を変えない（p4-uw-area-kind.json の字が E3 の it を :508〜:522、P4-DISPLAY-CAPACITY-002 の Q-DC2-DELIVERY (1) が E6 の期待を :589 で引く。どちらも «» ではない）。:595〜:598 の行の数は変えてよい。この file の行を «» で引く行は 234f6152 の木で 0 本",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-uw-area-kind.json",
+          "reconstruction/contracts/p4-display-capacity-002.json",
+          "reconstruction/contracts/p4-display-capacity-004-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DC4-AC06",
+        "requirement": "配送（統合担当）。(1) 表 §6 の原文の改訂 ①〜⑥（P4-DISPLAY-CAPACITY-001 の AC06 (1) と表 §8 の E6 の行、P4-DISPLAY-CAPACITY-002 の AC06 (5) と P4-DC2-T02 の behavior、P4-UQ-QUAKE-ROWS-003 の表 §7 と Q-UQR3-DELIVERY の (1)）を行の中の書き換えで当て、3 つの JSON の meta.sha256 を取り直す。«» の付け直しは 0 本（これらの file を «» で引く 4 本〔p4-display-capacity.json:453、p4-display-capacity-tables.md の :29・:65・:181〕は書き換える行と別で、行の数も変わらない） (2) Q-DC4-DELIVERY に AC04 の ms、T01 の console.info の parts、CI の E6 の入る 4 job の E6 の ms を書く (3) 本契約の evidenceRefs と referenceIds の行の引用は、配送の commit で p4-order-plan.md の §3.3（:239）の規則のとおり path だけにする（P4-CONTRACT-PATH-REFS-001）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-capacity.json",
+          "reconstruction/contracts/p4-display-capacity-tables.md",
+          "reconstruction/contracts/p4-display-capacity-002.json",
+          "reconstruction/contracts/p4-uq-quake-rows-003.json",
+          "reconstruction/contracts/p4-uq-quake-rows-003-tables.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-DC4-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DC4-AC01",
+          "P4-DC4-AC02",
+          "P4-DC4-AC03"
+        ],
+        "behavior": "display-capacity-manifest.test.ts の P4-DC-T06 の E6 の it（P4-DC2-T02）の入力を AC01 にし、地震の行の期待を AC02 に置き換える。it は足さず、名前の字も変えない。ほかの期待（AC03）はそのまま通る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash の検査（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequences の検査（本契約は変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約の検査。実装は契約の file を変えないので、実装の前後で同じ結果になる"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と型の検査、dist の生成（vitest より先）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "reconstruction ゲートの定型（AGENTS.md）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "新築の試験の全件"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "順序を変えても通ること（manifest の試験は vi.hoisted の seen と module の sequence を共有する）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "tsc・vitest・時間の量りは Mac mini で回す（MacBook では回さない）",
+      "git diff --stat で reconstruction/src の変更が 0 行。display-capacity-manifest.test.ts の :1〜:594 の行の数が変わっていないこと（git diff の hunk の頭で示す）",
+      "最初の作業: AC04 の量り（baseOid の木と直した木の E6 を 3 回ずつ、各回の ms）。止まる条件に当たったかどうか",
+      "T01 が狙った理由で落ちること: 直した試験のまま、display-wire.ts の WIRE_COUNTS.quakeRows を 54 にした実装（commit しない）で E6 の it を流し、AC02 の expect で落ちることを vitest の rc と失敗の行で示す。戻した後の rc も書く",
+      "T01 の console.info の parts（common・notices・earthquake・total・full）と要約になった分野",
+      "既存の試験の期待を変えた所は表 §2 の 1 行だけ。表 §2 に無い期待が落ちたら AC03 のとおり止める",
+      "追加・変更した試験の対応を 1 行（P4-DC4-T01 受入条件）",
+      "最小実装・最小テスト: 新しい it・helper・定数は足さない。仕組みを足すときは、無いと何が壊れるかを 1 行で示す"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-DC4-BASEOID",
+        "owner": "integrator",
+        "blocks": [
+          "発注"
+        ],
+        "resolveBy": "本契約の file を commit した後に、統合担当が baseOid を割り当てる（check-contract は baseOid の木に本契約の file を求める）",
+        "requiredEvidence": [
+          "git cat-file -e <baseOid>:reconstruction/contracts/p4-display-capacity-004.json の成功"
+        ]
+      }
+    ]
+  }
+}
