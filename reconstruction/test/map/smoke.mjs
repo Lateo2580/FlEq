@@ -130,7 +130,7 @@ async function run() {
   const frameDetail = (found) => found.colors == null ? `候補なし ${JSON.stringify(found.points)}` : JSON.stringify(found);
   // P4-COLOR-T03: 区域の境の線の色を見る点を実の形から選ぶ（表 p4-display-color-tables.md §3）。a の形の 0.5px 以上の辺の中点から、法線の向きへ 0.25px の 2 点（a の側と外の側）を使う。
   // shared は a と b が共有する辺で、2 点とも共有する辺の線から 0.1〜0.4px、a・b のほかの辺とほかの塗った区域の線から 0.75px、県の線から 1.5px 離れる（その 1px の線の色だけが出る点）。
-  // out は a の外と内で、a の線から 0.1〜0.4px。coast は両端が陸の頂点でほかの区域と共有しない辺の、陸の外（陸の線から 0.1px 以上）で a の線から 0.1〜0.4px の点。
+  // out は a の外と内（内は陸の中。段 9 の線は陸の形でも切る）で、a の線から 0.1〜0.4px。coast は両端が陸の頂点でほかの区域と共有しない辺の、陸の外（陸の線から 0.1px 以上）で a の線から 0.1〜0.4px の点。
   // どの点も ±0.1px の 5 点で同じ条件を満たし、カード・時計・名札に掛からない。区域の字は edgePixels が隠す。見つからなければ null
   const edgePoints = (a, b, mode) => evaluate(`(() => {
     const NS = "http://www.w3.org/2000/svg", A = document.getElementById("map-area-${a}"), B = document.getElementById("map-area-${b}"), land = document.getElementById("map-land-shape"), mode = ${JSON.stringify(mode)};
@@ -154,7 +154,7 @@ async function run() {
     const steady = ([x, y], test) => clear(x, y) && [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].every(([dx, dy]) => test(x + dx, y + dy) && stroke(band, x + dx, y + dy) && !stroke(touch, x + dx, y + dy));
     const alone = (x, y) => !stroke(block, x, y) && !stroke(pref, x, y);
     const tests = { shared: [(x, y) => fill(shapeA, x, y) && !fill(shapeB, x, y) && alone(x, y), (x, y) => fill(shapeB, x, y) && !fill(shapeA, x, y) && alone(x, y)],
-      out: [(x, y) => fill(shapeA, x, y), (x, y) => !fill(shapeA, x, y)], coast: [() => true, (x, y) => !fill(shapeA, x, y) && !fill(land, x, y) && !stroke(coastTouch, x, y)] }[mode];
+      out: [(x, y) => fill(shapeA, x, y) && fill(land, x, y), (x, y) => !fill(shapeA, x, y)], coast: [() => true, (x, y) => !fill(shapeA, x, y) && !fill(land, x, y) && !stroke(coastTouch, x, y)] }[mode];
     let found = null;
     for (const [p, q] of mode === "shared" ? common : segments(A)) {
       if (found != null) break;

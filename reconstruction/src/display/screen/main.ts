@@ -313,12 +313,12 @@ function drawMap(next: ShellFrame): void {
     group.setAttribute("display", color == null ? "none" : "inline");
     group.style.fill = color ?? ""; group.style.stroke = item == null ? "" : item.int7Edge != null ? "none" : REGION_LINE[item.token] ?? "";
     const href = `#map-area-${code}`;
-    // 震度 7 の枠（表 §3 の 4）: 外側は外へ int-7-edge → ink-dark、内側は境から ink-dark → int-7-edge。段 9 の区域の境の線は g に置かず、自分の形で切り抜いた use で内側の 0.5px だけに引き、枠はその手前（P4-COLOR-D-INT7-LINE=C）
+    // 震度 7 の枠（表 §3 の 4）: 外側は外へ int-7-edge → ink-dark、内側は境から ink-dark → int-7-edge。段 9 の区域の境の線は g に置かず、自分の形で切り抜いた use で内側の 0.5px だけに引き（陸の形でも切り、海の上に出さない。P4-COLOR-AC03 (e)）、枠はその手前（P4-COLOR-D-INT7-LINE=C）
     if (item?.int7Edge === "outside") outside.push(svg("use", { href, class: "map-int7-line", "stroke-width": 2 * (edge + line) }), svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * edge }));
     if (item?.int7Edge != null) {
-      const clip = svg("clipPath", { id: `map-clip-${code}` }), own = svg("use", { href, fill: "none", "stroke-width": LAYOUT.map.region, "clip-path": `url(#map-clip-${code})` });
-      clip.append(svg("use", { href })); own.style.stroke = REGION_LINE["int-7"] ?? "";
-      inside.push(clip, own, ...(item.int7Edge === "inside" ? [svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * (edge + line), "clip-path": `url(#map-clip-${code})` }),
+      const clip = svg("clipPath", { id: `map-clip-${code}` }), own = svg("use", { href, fill: "none", "stroke-width": LAYOUT.map.region, "clip-path": `url(#map-clip-${code})` }), ashore = svg("g", { "clip-path": "url(#map-land-clip)" });
+      clip.append(svg("use", { href })); own.style.stroke = REGION_LINE[item.token] ?? ""; ashore.append(own);
+      inside.push(clip, ashore, ...(item.int7Edge === "inside" ? [svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * (edge + line), "clip-path": `url(#map-clip-${code})` }),
         svg("use", { href, class: "map-int7-line", "stroke-width": 2 * line, "clip-path": `url(#map-clip-${code})` })] : []));
     }
     if (item?.label != null) {

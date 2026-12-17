@@ -33,8 +33,9 @@ describe("P4-COLOR-T01 COLORS は §23 の値", () => {
 
 // 受入条件 P4-COLOR-AC02（表 §2 の「置く」の 10 行）
 describe("P4-COLOR-T02 区域の境の線の表は契約の表 §2 の「置く」の行", () => {
-  it("token と hex の組が「置く」の 10 行と同じ（多くも少なくもない）", () => {
-    const rows = lines("reconstruction/contracts/p4-display-color-tables.md").flatMap((line) => {
+  it("token と hex の組が「置く」の 10 行と同じ（多くも少なくもない）で、鍵は軽い段から重い段の順", () => {
+    const table = lines("reconstruction/contracts/p4-display-color-tables.md");
+    const rows = table.flatMap((line) => {
       const row = /^\| ([a-z0-9-]+) \| #[0-9a-f]{6} \| (#[0-9a-f]{6}) \| [0-9.]+ \| (置く|置かない) \|$/.exec(line);
       return row == null ? [] : [{ token: row[1], line: row[2], put: row[3] === "置く" }];
     });
@@ -42,5 +43,9 @@ describe("P4-COLOR-T02 区域の境の線の表は契約の表 §2 の「置く�
     const expected = rows.filter((row) => row.put).map((row) => [row.token, row.line]).sort();
     expect(expected).toHaveLength(10);
     expect(Object.entries(REGION_LINE).sort()).toEqual(expected);
+    // main.ts は鍵の並びを段の重さに使う。表 §3 の「段の重さ」: 段 0・−1・−2（その行の token）がいちばん軽く、段 1〜9 は震度の順（表 §2 の int の行の順）
+    const weight = table.find((line) => line.startsWith("- 段の重さ: ")) ?? "", lightest = /同じ `([a-z-]+)` の行/.exec(weight)?.[1];
+    expect([weight.includes("段 1〜9 は震度の順") && weight.includes("段 0・−1・−2 は段 1〜9 のどれより軽く"), lightest]).toEqual([true, "line-region"]);
+    expect(Object.keys(REGION_LINE)).toEqual([lightest, ...rows.filter((row) => row.put && row.token !== lightest).map((row) => row.token)]);
   });
 });
