@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "2087959aada1636718f8a36f2af9056ccbe47e50bba1bd99e61ef9bd03553f0f",
+    "sha256": "caec78740c76b2c7b713505bc45eb483f7282678421cdbabeeda9da0bc9bcb1d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -55,10 +55,10 @@
       },
       {
         "id": "Q-DC4-DELIVERY",
-        "status": "open",
-        "source": "本契約の配送",
-        "closed": "",
-        "remaining": "(1) 表 §6 の原文の改訂 ①〜⑧ を当て、p4-display-capacity.json・p4-display-capacity-002.json・p4-uq-quake-rows-003.json の meta.sha256 を取り直す (2) 実装担当の量った値（AC04 の時間、T01 の console.info の parts）と、CI の E6 の入る 4 job の E6 の ms をここに書く (3) バックログの :28〜:29 を閉じる",
+        "status": "一部 closed（2026-12-17 の配送の commit で、AC06 (1) の改訂 ①〜⑧、AC06 (3) の行の引用、AC06 (2) のうち AC04 の量りと T01 の parts を当てた。CI の ms とバックログは remaining）",
+        "source": "統合担当の配送の commit（2026-12-17、impl/e6-55 の 20075278 の上。実装は 20075278 で、試験 1 file・src 0 行）",
+        "closed": "(1) 表 §6 の原文の改訂 ①〜⑧ を表の後の字のとおり行の中で当てた（行の数は変えていない。今の字はどれも各 file に 1 か所だった）: ① p4-display-capacity.json の :366、② p4-display-capacity-tables.md の :185、③④⑦⑧ p4-display-capacity-002.json の :303・:330・:147・:292、⑤ p4-uq-quake-rows-003-tables.md の :257、⑥ p4-uq-quake-rows-003.json の :229。p4-display-capacity.json・p4-display-capacity-002.json・p4-uq-quake-rows-003.json と本契約の meta.sha256 を取り直した。これらの file を «» で引く行（p4-display-capacity.json:453、p4-display-capacity-tables.md の :29・:65・:181）は書き換えた行と別で、付け直した «» は 0 本 (2) 行の引用（AC06 (3)、p4-order-plan.md の §3.3）: 本契約の evidenceRefs の行の引用 5 本（seismic-fixture.ts:72・seismic-unit.ts:54・display-wire.ts:34・display-wire.ts:700・p4-uq-quake-rows-003.json:447）を path だけにし、同じ配列の重複 1 本（AC02 の display-wire.ts）を消した。meta.contractTypeRef と referenceIds に行の引用は無かった。本契約の JSON の行を «» で引く所は 0 本 (3) AC04 の量り（統合担当、Mac mini、2026-12-17）: A＝baseOid fb470e52 の木、B＝直した木 20075278。A→B の交互に 3 回ずつ流し、各木で先に ./node_modules/.bin/tsc --project reconstruction/tsconfig.json を回した。命令は ./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts reconstruction/test/display-wire/display-capacity-manifest.test.ts -t 'E6:' --maxWorkers=2 --reporter=verbose。vitest の命令全体の wall time は A 19,221・18,742・18,716 ms、B 20,687・20,748・20,211 ms で、中央値の比 1.104。E6 の試験の行の ms（verbose の行）は A 17,695・17,516・17,559、B 19,110・19,539・19,046 で、中央値 17,559 と 19,110、比 1.088。比の判定は試験の行の ms で行った（CI の最大 74,298 ms は Q-DC2-DELIVERY (8) の、同じ試験の行の ms の単位）。74,298 × 1.088 ≒ 80,850 ms で、本体の待ち 115,000 ms の内。止める比 1.20 を下回った (4) T01 が狙った理由で落ちること: display-wire.ts の WIRE_COUNTS.quakeRows を 54 にした木（commit していない）で、E6 の it が display-capacity-manifest.test.ts の :597 の expect で落ちた（expected 54 件 to deeply equal 55 件）。戻すと rc 0 (5) B の木の T01 の console.info（[P4-DC-T06 E6] の行）: common 19,103・digest 13,712・notices 30,286・eew 18,191・tsunami 26,446・earthquake 67,118・losses 1,993・progress 589・total 404,118・full 1,645,792・fixed 161,173。total は表 §3 の導いた上限 431,364 の内。要約になった分野は :589〜:590 の expect（B の順で [briefing, flood]、U-W は full）が B の木で緑 (6) B の木のゲート 13 段は rc 0 (7) 後の契約に送る記録（レビューの P3、品質）: 試験の地震の行の期待は 55 を数字で直に書いていて、WIRE_COUNTS.quakeRows や訓練・試験の持つ行の上限が上がっても緑のまま残る。直すには display-capacity-manifest.test.ts の :26 の import の行を変える要があり、本契約の AC05 の範囲（変えてよいのは allowedPaths の 3 か所）の外なので、次にこの file を触る契約で WIRE_COUNTS.quakeRows と比べる形にする",
+        "remaining": "(1) CI の E6 の入る 4 job の E6 の ms をここに書く（配送の後） (2) バックログの :28〜:29 を閉じる",
         "reason": "P4-DC4-AC06"
       }
     ],
@@ -153,17 +153,16 @@
         "requirement": "入力（P4-DC4-D-INPUT=A）。E6 の地震の群を次の形にする。(1) VXSE53 は通常 37・訓練 9・試験 9 の 55 通。どの報も報時刻と発生時刻は今と同じ atMs（群の先頭の時刻） (2) 既知の市町村 1,894 を持つ報は、今と同じ通常の 9 通だけ。足す通常の 28 通は市町村を持たない (3) 55 通の EventID は互いに違う。長周期の VXSE62 の 2 通（運用区分は通常）の EventID は、どの VXSE53 の EventID とも違う（同じ区分・同じ EventID の VXSE62 は地震の行の maxLg に結び付く、display-wire.ts の quakeRow。今の番号の振り方のまま通常を 37 通にすると、VXSE62 の 2 通と重なる） (4) VXSE62 の 2 通は今の写しのまま（EventID だけは (3) を満たす値に替えてよい） (5) 地震の群は 57 通、E6 の全体は 574 通（今の 546 に 28 を足す）。ほかの 7 つの群の中身と順は変えない。地震の群が 2.8 秒長くなり、群の先頭は次の整数秒へ動くので、地震の群より後の 5 群の報の時刻は 3 秒後ろへ動く（最後の受信は START から約 286 秒後から約 289 秒後へ、計算。表 §1）。EEW の現在の表示の 600 秒（eew.ts の CURRENT_MS）と U-W の通知の 60 秒（view-projector.ts の TTL）に照らして、期待は変わらない",
         "evidenceRefs": [
           "reconstruction/test/display-wire/display-capacity-manifest.test.ts",
-          "reconstruction/test/seismic-unit/seismic-fixture.ts:72 «06ca5fa9aedad26f»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:54 «21cd39e6999a9aa8»"
+          "reconstruction/test/seismic-unit/seismic-fixture.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts"
         ]
       },
       {
         "id": "P4-DC4-AC02",
         "requirement": "期待を変える所（地震の行）。最後の snapshot の current.earthquake.wire で (1) rows の [operation, eventId] を並べ替えた配列が、AC01 の 55 通の [区分, EventID] を並べ替えた配列と等しい（55 件で、欠けも余りも無い） (2) heldRows は 55。境界: rows の数は wire の行の上限 55（WIRE_COUNTS.quakeRows）ちょうどで、訓練・試験の 9 行は持つ行の上限（RECENT_LIMIT の訓練・試験 9）ちょうど。並びは照らさない。今の期待（区分ごとに 9 行の 27 件の集合）はこの期待に置き換える。置き換える理由は表 §2",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:34 «e2945bc0fab0eedd»",
-          "reconstruction/src/view-projector/display-wire.ts:700 «766d08493f4af5d7»",
-          "reconstruction/contracts/p4-uq-quake-rows-003.json:447 «1483317c1ccf94ff»",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-uq-quake-rows-003.json",
           "reconstruction/contracts/p4-display-capacity-004-tables.md"
         ]
       },

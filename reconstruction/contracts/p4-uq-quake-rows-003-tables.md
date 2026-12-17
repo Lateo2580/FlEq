@@ -254,7 +254,7 @@ wire の schemaVersion は p4-display-wire-v3 のまま（002 の D-WIRE-SHAPE=A
 | P3-RECOVERY-001 | P3-REC-AC12、P3-REC-T22 (a)（reconstruction/contracts/p3-recovery.json:1367 «59a83421fe68f926»） | 作者の裁定「数えない」（Q-REC-PRECHECK-6 の N1。統合担当が条文にした形は、取り直しの報は発生の JST 暦日が受理の日の地震だけを当日の件数に足す）。数える期間を発生から 24 時間にした DS-QROW-41 の下での読みは、作者の裁定 2026-12-15 朝で D-RECOVERY-24=A（§2.15）。前の日 23:59 発生を翌 07:00 に取り直すと 1 件になる（S16）。発生時刻の無い取り直しを数えないのは変えない |
 | P4-DISPLAY-WIRE-001 | AC03（表 §1.2 の「区分ごとに 9 行」）、AC09（当日の件数）、AC16、表 §5.6、`WireDetailRequest` | 55 行・混ぜた順、24 時間の件数、`heldRows`・`droppedOld`、`part: "rows"` |
 | P4-DISPLAY-CAPACITY-001 | AC06（区分ごとに 9 行）、AC01・AC07 の `NEW_PATH_FIXED_BOUND` | 55 行、448,668 |
-| P4-DISPLAY-CAPACITY-002 | AC06（27 行） | 55 行（配送で当てなかった。理由は Q-UQR3-DELIVERY の (1)） |
+| P4-DISPLAY-CAPACITY-002 | AC06（27 行） | 55 行（C0 の配送では当てなかった。理由は Q-UQR3-DELIVERY の (1)。P4-DISPLAY-CAPACITY-004 で通常 37・訓練 9・試験 9 の 55 行にした） |
 | P4-DISPLAY-SHELL-001 | AC05 (7)、AC08 (11) | C0 の発注で宣言（§6） |
 | 表示設計 spec | DS-QROW-45（1 行の数の数え方は D-DROPPED=A）、DS-OPEN-130（保存と配信の分け方と、記録が退去した行が残る。D-RECORD=A は DS-OPEN-130 の統合担当の決めの案を裏返す） | 作者の裁定 2026-12-15 朝の答えを写して閉じる |
 | P4 発注計画 | :124 の「区分ごとに 9 行」、計画 §2.3 の表（DS-OPEN-109） | 003 を足す |
