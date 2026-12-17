@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "f12fde95eb3894a918a16a4d7e842e6a771e0ab82b01d26291084e1c75e19805",
+    "sha256": "2087959aada1636718f8a36f2af9056ccbe47e50bba1bd99e61ef9bd03553f0f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -33,7 +33,7 @@
         "id": "Q-DC4-SOURCES",
         "status": "closed",
         "source": "起草（2026-12-17、main 234f6152 の木、branch draft/e6-55）。資料 ~/Obsidian/Liebe/Artifacts/FlEq/資料/2026-12-15-E6を55行で照らす下調べ.md（全文。行番号は deliver/c0-quake24 66866488 の木）、バックログ FlEq-やりたいことリスト.md の :28〜:29・:616〜:619",
-        "closed": "234f6152 で開いて確かめた行: display-capacity-manifest.test.ts の :242〜:280・:343〜:412・:570〜:603（66866488 との差は 0 行、git diff --stat が空）、display-capacity-manifest.test.ts の :305〜:320・:356〜:372（偽の一覧と台帳）、seismic-unit.ts の :54（RECENT_LIMIT）と :416 の byRecent、display-wire.ts の :34（WIRE_COUNTS.quakeRows 55）・:682〜:698（quakeRow）・:699 の先頭・:700（rows と heldRows）・:743（NEW_PATH_FIXED_BOUND 458,068）、display-wire.test.ts の :70〜:74、seismic-fixture.ts の :67〜:75、quake-rows-003.test.ts の :288〜:315、recovery.ts の :494〜:504（digest の omitted）、p4-display-capacity-tables.md の :44〜:56、p4-order-plan.md の :239、p4-contract-path-refs.json の acceptanceChecks、p4-uq-quake-rows-003.json の :229・:447、p4-uq-quake-rows-003-tables.md の :257、p4-display-capacity.json の :366、p4-display-capacity-tables.md の :185、p4-display-capacity-002.json の :303・:330 と Q-DC2-DELIVERY (8)・AC06 (7)。資料と違っていた所は表 §8",
+        "closed": "234f6152 で開いて確かめた行: display-capacity-manifest.test.ts の :242〜:280・:343〜:412・:570〜:603（66866488 との差は 0 行、git diff --stat が空）、display-capacity-manifest.test.ts の :305〜:320・:356〜:372（偽の一覧と台帳）、seismic-unit.ts の :54（RECENT_LIMIT）と :416 の byRecent、display-wire.ts の :34（WIRE_COUNTS.quakeRows 55）・:682〜:698（quakeRow）・:699 の先頭・:700（rows と heldRows）・:743（NEW_PATH_FIXED_BOUND 458,068）、display-wire.test.ts の :70〜:74、seismic-fixture.ts の :67〜:75、quake-rows-003.test.ts の :288〜:315、recovery.ts の :494〜:504（digest の omitted）、p4-display-capacity-tables.md の :44〜:56、p4-order-plan.md の :239、p4-contract-path-refs.json の acceptanceChecks、p4-uq-quake-rows-003.json の :229・:447、p4-uq-quake-rows-003-tables.md の :257、p4-display-capacity.json の :366、p4-display-capacity-tables.md の :185、p4-display-capacity-002.json の :147・:292・:303・:330 と Q-DC2-DELIVERY (8)・AC06 (7)。r2 で足した行: view-projector.ts の :45・:828〜:855、host.ts の :564・:568〜:571・:575、composition-root.ts の :1923、recovery.ts の :16・:20・:501〜:502、display-wire.ts の :627〜:631・:658〜:662・:664〜:671・:704〜:705・:1074〜:1078、eew.ts の :265〜:266・:602。資料と違っていた所は表 §8",
         "remaining": "",
         "reason": "読んでいない行を条文に書かない（作者裁定 2026-12-11）"
       },
