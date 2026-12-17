@@ -33,6 +33,9 @@ const rapidCancel = (control = "2021-05-14T03:55:00Z", report = "2021-05-14T12:5
   decodeXml(replaceTag("DateTime", control)(retime(report)(fixtureXml(DETAIL_CANCEL_XML).replaceAll("降灰予報（詳細）", "降灰予報（速報）"))),
     "VFVO54", undefined, origin);
 
+// 同じ報の速報（合成）: 66_01_02 の ReportDateTime と Control/DateTime を 66_01_03 と同じにした（表 §2 の S5）。
+const sameReport = () => decodeFixture(RAPID_XML, (xml) => replaceTag("DateTime", "2021-05-14T03:51:00Z")(retime("2021-05-14T12:51:00+09:00")(xml)));
+
 describe("P4-VOLCANO-CANCEL-SCOPE-001", () => {
   // 実不具合: 構造的欠陥台帳 191 の (1)。噴火速報の取消で、同じ EventID の噴火観測報のカードが消えていた。
   it("P4-VCS-T02 regression / AC01: a flash cancel leaves the observation report of the same EventID", () => {
@@ -72,34 +75,50 @@ describe("P4-VOLCANO-CANCEL-SCOPE-001", () => {
       after1: [`${DETAIL}:VFVO55@${detailEnd}`, `${RAPID}:VFVO54@${rapidEnd + 55 * 60_000}`], after2: [`${DETAIL}:VFVO55@${detailEnd}`] });
   });
 
-  // 契約境界: 同じ報の対（S5）、結び付く相手の無い取消（S6）、取り直し（S3'）、codec の subject と family・版（AC03）。
-  it("P4-VCS-T05 contractBoundary / AC01・AC02・AC03: same-report pair, unmatched cancel, recovery and the v9 codec", () => {
-    // (i) S5: 速報（合成、ReportDateTime と Control/DateTime を 66_01_03 と同じにした）と詳細を両順で。
-    const sameReport = () => decodeFixture(RAPID_XML, (xml) => replaceTag("DateTime", "2021-05-14T03:51:00Z")(retime("2021-05-14T12:51:00+09:00")(xml)));
+  // 契約境界: 表 §2 の S5（同じ報の速報と詳細）。両順とも両方のカードと両方の未配送の通知が残る。
+  it("P4-VCS-T05 (i) contractBoundary / AC01・AC02: a same-report rapid and detail pair keeps both cards and both notices", () => {
     for (const order of [[sameReport, () => decodeFixture(DETAIL_XML)], [() => decodeFixture(DETAIL_XML), sameReport]]) {
       const first = step(emptyState(), order[0](), "2021-05-14T12:51:00+09:00"), second = step(first.state, order[1](), "2021-05-14T12:51:00+09:00");
       expect([ashfalls(second.state).sort(), pendingOf(second.state).sort()]).toEqual([
         [`${RAPID}:VFVO54@${rapidEnd}`, `${DETAIL}:VFVO55@${detailEnd}`].sort(),
         [`${DETAIL}:desktop:normal`, `${DETAIL}:sound:normal`, `${RAPID}:desktop:warning`, `${RAPID}:sound:warning`].sort()]);
     }
-    // (ii) S6: 詳細だけの state に速報の取消（火山コード無し）を live と取り直しで渡す。
+  });
+
+  // 契約境界: 表 §2 の S6。詳細だけの state に速報の取消（火山コード無し）を live と取り直しで渡す（P3-EF-AC13 (6)・P3-REC-AC05 (a) の今の形）。
+  it("P4-VCS-T05 (ii) contractBoundary / AC01: a rapid cancel without a rapid record leaves the detail, live and in recovery", () => {
     const detailOnly = step(emptyState(), decodeFixture(DETAIL_XML), "2021-05-14T12:51:00+09:00").state;
-    for (const origin of ["replay", "recovery"] as const) {
+    for (const [origin, reason, diagnostics] of [["replay", "noChange", ["WARN:requiredStructureMissing"]], ["recovery", "stale", []]] as const) {
       const result = step(detailOnly, rapidCancel(undefined, undefined, origin), "2021-05-14T12:55:00+09:00");
       // 結び付く相手が無いので取消の記憶も作らない（P3-C9-CANCEL-SCOPE (3)）。
-      expect([result.state.ashfalls, fresh(result)], origin).toEqual([detailOnly.ashfalls, []]);
+      expect([result.state.ashfalls, fresh(result), result.decisions.map((item) => [item.subject, item.decision, "reason" in item ? item.reason : null]),
+        result.diagnostics.map((item) => `${item.level}:${item.reason}`)], origin).toEqual([detailOnly.ashfalls, [], [["", "unchanged", reason]], diagnostics]);
     }
-    // (iii) S3': 空の state に詳細の取消 12:52、その後に速報 66_01_02 の再送（12:52）を取り直しで渡す。
+  });
+
+  // 契約境界: 表 §2 の S3'。空の state に詳細の取消 12:52、その後に速報 66_01_02 の再送（12:52）を取り直しで渡す。
+  it("P4-VCS-T05 (iii) contractBoundary / AC02: recovery of a detail cancel then the rapid report shows the rapid card silently", () => {
     const cancelFirst = step(emptyState(), decodeXml(fixtureXml(DETAIL_CANCEL_XML), "VFVO55", undefined, "recovery"), "2021-05-14T12:52:00+09:00");
     const resent = step(cancelFirst.state, decodeXml(fixtureXml(RAPID_XML), "VFVO54", undefined, "recovery"), "2021-05-14T12:52:00+09:00");
     expect([ashfalls(resent.state), fresh(cancelFirst), fresh(resent), resent.state.intents]).toEqual([[`${RAPID}:VFVO54@${rapidEnd}`], [], [], []]);
-    // (iv) codec: 噴火観測報の記録を持つ v9 の保存は読み、subject を噴火速報の形に替えた行と v8 の保存は読まない。
-    const encoded = volcanoUnitCodec.encode(step(emptyState(), observed(), "2014-09-27T12:01:00+09:00").state);
+  });
+
+  // 契約境界: AC03 (1)(2)。v9 の保存は読み、記録・通知の subject の形と family、flash・variant と family の合わない行と v8 の保存は読まない。
+  it("P4-VCS-T05 (iv) contractBoundary / AC03: the v9 codec rejects rows whose subject, flash or variant disagree with the family", () => {
     const decoded = (value: object) => volcanoUnitCodec.decode(JSON.parse(JSON.stringify(value)) as JsonValue).kind;
-    expect([volcanoUnitCodec.schemaVersion, encoded.eruptions.map((item) => item.subject), decoded(encoded)])
-      .toEqual(["p3-volcano-unit-v9", [OBSERVED], "restored"]);
-    expect(decoded({ ...encoded, eruptions: encoded.eruptions.map((item) => ({ ...item, subject: FLASH, source: { ...item.source, subject: FLASH } })) }))
+    const eruption = volcanoUnitCodec.encode(step(emptyState(), observed(), "2014-09-27T12:01:00+09:00").state);
+    const pair = volcanoUnitCodec.encode(step(step(emptyState(), sameReport(), "2021-05-14T12:51:00+09:00").state,
+      decodeFixture(DETAIL_XML), "2021-05-14T12:51:00+09:00").state);
+    expect([volcanoUnitCodec.schemaVersion, eruption.eruptions.map((item) => item.subject), decoded(eruption), pair.ashfalls.map((item) => item.subject),
+      pair.intents.map((item) => item.subject).sort(), decoded(pair)])
+      .toEqual(["p3-volcano-unit-v9", [OBSERVED], "restored", [RAPID, DETAIL], [RAPID, RAPID, DETAIL, DETAIL], "restored"]);
+    expect(decoded({ ...eruption, eruptions: eruption.eruptions.map((item) => ({ ...item, subject: FLASH, source: { ...item.source, subject: FLASH } })) }))
       .toBe("invalid");
-    expect(decoded({ ...encoded, schemaVersion: "p3-volcano-unit-v8" })).toBe("invalid");
+    expect(decoded({ ...eruption, eruptions: eruption.eruptions.map((item) => ({ ...item, flash: true })) })).toBe("invalid");
+    expect(decoded({ ...pair, ashfalls: pair.ashfalls.map((item) => item.subject === RAPID ? { ...item, variant: "VFVO55" } : item) })).toBe("invalid");
+    // 詳細の通知に速報の subject を持たせた行（読むと速報の取消で詳細の pending も消える）。
+    expect(decoded({ ...pair, intents: pair.intents.map((item) => item.subject === DETAIL ? { ...item, subject: RAPID, source: { ...item.source, subject: RAPID } } : item) }))
+      .toBe("invalid");
+    expect(decoded({ ...eruption, schemaVersion: "p3-volcano-unit-v8" })).toBe("invalid");
   });
 });

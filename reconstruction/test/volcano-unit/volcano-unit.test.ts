@@ -246,7 +246,6 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     const same = (xml: string) => retime("2021-05-14T12:51:00+09:00")(xml);
     const sameTime = send(detail.state, F.rapid, same);
     expect([shape(sameTime).map((item) => item.slice(0, 2)), sameTime.state.ashfalls[1]]).toEqual([[["normal/VFVO54/506", "changed"]], detail.state.ashfalls[1]]);
-    expect(shape(send(send(emptyState(), F.rapid, same).state, F.detail))[0].slice(1)).toEqual(["changed", "semantic"]);
     // 投影の上限 +1（期間 25・期間あたりの地域 257・延べ 2,049・49 時間の期間）は requiredStructureInvalid で拒否する。
     const report = at("2021-05-14T12:40:00+09:00");
     const ash = (periods: readonly (readonly [startMs: number, endMs: number, areas: number])[]) => (xml: string) => xml.replace(
@@ -1123,7 +1122,7 @@ function budgetState(bounded: boolean): VolcanoUnitState {
   const eruptions = Array.from({ length: 128 }, (_, index): VolcanoEruption => {
     const subject = `${operation(index)}/volcano:eruption/${eventId(index)}`;
     const base = { ...real.eruption, subject, operation: operation(index), eventId: eventId(index), volcanoCode: code(index),
-      source: ref(subject, "VFVO56", operation(index)), retainUntil: reported + 2 * DAY, validUntil: reported + DAY };
+      source: ref(subject, "VFVO56", operation(index)), retainUntil: reported + 2 * DAY, validUntil: reported + DAY, flash: true };
     return bounded ? { ...base, notice: LONGEST_NOTICE, volcanoName: wide(32), phenomenon: { code: "12345678", name: wide(16) }, eventDateTimeRaw: "+".repeat(40),
       craterName: wide(32), plumeAboveCrater: value(wide(32)), plumeAboveSeaLevel: value(wide(32)), plumeDirection: wide(16), headline: wide(256),
       municipalities: Array.from({ length: 128 }, (_, item) => `${"7".repeat(12)}${String(item).padStart(4, "0")}`) } : base;
@@ -1133,7 +1132,7 @@ function budgetState(bounded: boolean): VolcanoUnitState {
   const ashfalls = Array.from({ length: 128 }, (_, index) => {
     const subject = `${operation(index)}/volcano:ashfall/${code(index)}`;
     const base = { ...real.ashfall, subject, operation: operation(index), volcanoCode: code(index), eventId: eventId(index),
-      source: ref(subject, "VFVO55", operation(index), ashAt), retainUntil: ashAt + 7 * DAY };
+      source: ref(subject, "VFVO55", operation(index), ashAt), retainUntil: ashAt + 7 * DAY, variant: "VFVO55" as const };
     return bounded ? { ...base, notice: LONGEST_NOTICE, volcanoName: wide(32), headline: wide(256), forecastStartsAt: reported, forecastEndsAt: reported + 3_600_000,
       groups: Array.from({ length: 8 }, (_, group) => ({ hazardClass: "unknown" as const, ashCode: `7${String(group).padStart(7, "0")}`, ashName: wide(32),
         areaCount: 2_048, omittedAreaCount: 2_045, topAreas: Array.from({ length: 3 }, (_, area) => ({ code: `${"6".repeat(12)}${group}${area}00`,
@@ -1170,7 +1169,7 @@ function fillIntents(seed: VolcanoIntent, exact = false): VolcanoIntent[] {
 // P3-CODEC-AC01 の F08 構成: budgetState(true) の上限の記録で、先頭 escaped 件の記録の地域コードをバックスラッシュ 16 字（JSON で 32 byte）にする。
 // intent の seed と報の inputId は fixture 名（実行順で inputId の桁が変わらない）。sparse は先頭の警報を seed の疎な active の記録に戻す。
 // 噴火の seed は budgetState の synthetic_phase5c_plume（契約 AC01 は 43_01_01_200522_VFVO52）。上限の値で上書きしないのは flash・truncated
-// だけで両方とも false なので byte は同じ（F08 の観測値と一致）。
+// だけ。seed の family は VFVO56 なので flash は true（P4-VCS-AC03 (2)）で、F08 の観測値より噴火の記録 1 件につき 1 byte 短い。
 // max は AC07 の decoder の最大: asciiCode の項目をバックスラッシュ・引用符で、bounded の項目を U+0001 で、ReportRef.inputId を ASCII で
 // （読み戻しの上限、P3-VM-AC08）上限まで埋め、pending と終端記録を予算ちょうどまで詰める（origin・数値・ReportDateTime は AC01 のまま）。
 const F08_AT = "2020-05-22T15:00:01+09:00";

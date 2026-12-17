@@ -1404,6 +1404,10 @@ function subjectOperation(subject: string): Operation | null {
     : middle === "volcano:eruption" || middle === "VFVO52" || middle === "VFVO51" || middle === "VFVO60" || middle === "VZVO40" ? validEventId(last) : false;
   return valid ? op : null;
 }
+// P4-VCS-AC03 (2): 噴火・降灰の 4 種類の subject は記録と通知の source の family を 1 つに決める（ほかの subject は family で絞らない）。
+const SUBJECT_FAMILY: ReadonlyMap<string, string> = new Map([["volcano:eruption", "VFVO56"], ["VFVO52", "VFVO52"], ["volcano:ashfall", "VFVO55"],
+  ["VFVO54", "VFVO54"]]);
+const subjectFamily = (subject: string) => (family: string) => (SUBJECT_FAMILY.get(subject.split("/")[1]) ?? family) === family;
 function reportRef(value: unknown, subject: string, families: (family: string) => boolean): ReportRef | null {
   const ref = readReportRef(value, LIMITS.controlDateTime), family = familyOf(ref?.family);
   return ref == null || family == null || !families(family) || ref.subject !== subject
@@ -1520,11 +1524,11 @@ function eruptionRecord(value: unknown): VolcanoEruption | null {
   const row = record(value);
   const operation = operationOf(row?.operation);
   if (row == null || operation == null || !isText(row.eventId) || !validEventId(row.eventId)) return null;
-  // P4-VCS-AC03 (2): subject の形と記録の family（source と印）を合わせる。
+  // P4-VCS-AC03 (2): subject の形と記録の family（source・印・flash）を合わせる。
   const observed = row.subject === `${operation}/VFVO52/${row.eventId}`;
   const subject = `${operation}/${observed ? "VFVO52" : "volcano:eruption"}/${row.eventId}`;
   if (row.subject !== subject) return null;
-  const families = (family: string) => family === (observed ? "VFVO52" : "VFVO56");
+  const families = subjectFamily(subject);
   const source = reportRef(row.source, subject, families), mark = markOf(row, "unconfirmed", subject, families, true);
   const notice = "notice" in row ? readNoticeMark(row.notice) : undefined;
   if (source == null || mark === undefined || notice === null || row.retainUntil !== reportMs(source) + ERUPTION_RETAIN_MS) return null;
@@ -1540,7 +1544,7 @@ function eruptionRecord(value: unknown): VolcanoEruption | null {
   const municipalities = list(row.municipalities, (code) => ascii(code, LIMITS.areaCode) ? code : null, LIMITS.eruptionAreas);
   if (!isText(row.volcanoCode) || !validVolcanoCode(row.volcanoCode) || phenomenon == null || !ascii(phenomenon.code, LIMITS.code)
     || !bounded(phenomenon.name, BOUNDS.phenomenon) || crater == null || seaLevel == null || municipalities == null
-    || !bounded(row.volcanoName, BOUNDS.volcanoName) || typeof row.flash !== "boolean"
+    || !bounded(row.volcanoName, BOUNDS.volcanoName) || row.flash !== !observed
     || !(row.eventDateTimeRaw === null || ascii(row.eventDateTimeRaw, LIMITS.eventDateTime)) || !boundedOrNull(row.craterName, BOUNDS.crater)
     || !boundedOrNull(row.plumeDirection, BOUNDS.direction) || !boundedOrNull(row.headline, BOUNDS.headline)
     || typeof row.truncated !== "boolean" || row.validUntil !== reportMs(source) + ERUPTION_VALID_MS) return null;
@@ -1571,11 +1575,11 @@ function ashfallRecord(value: unknown): VolcanoAshfall | null {
   const operation = operationOf(row?.operation);
   if (row == null || operation == null || !isText(row.volcanoCode) || !validVolcanoCode(row.volcanoCode) || !isText(row.eventId)
     || !validEventId(row.eventId)) return null;
-  // P4-VCS-AC03 (2): subject の形と記録の family（source と印）を合わせる。
+  // P4-VCS-AC03 (2): subject の形と記録の family（source・印・variant）を合わせる。
   const rapid = row.subject === `${operation}/VFVO54/${row.volcanoCode}`;
   const subject = `${operation}/${rapid ? "VFVO54" : "volcano:ashfall"}/${row.volcanoCode}`;
   if (row.subject !== subject) return null;
-  const families = (family: string) => family === (rapid ? "VFVO54" : "VFVO55");
+  const families = subjectFamily(subject), variant = rapid ? "VFVO54" as const : "VFVO55" as const;
   const source = reportRef(row.source, subject, families), mark = markOf(row, "unconfirmed", subject, families, true);
   const notice = "notice" in row ? readNoticeMark(row.notice) : undefined;
   if (source == null || mark === undefined || notice === null || row.retainUntil !== reportMs(source) + ASHFALL_RETAIN_MS) return null;
@@ -1592,11 +1596,11 @@ function ashfallRecord(value: unknown): VolcanoAshfall | null {
     || row.forecastEndsAt > at + ASH.spanMs) return null;
   const starts = row.forecastStartsAt, ends = row.forecastEndsAt;
   const groups = list(row.groups, (entry) => ashGroupRecord(entry, starts, ends), ASH.groups);
-  if (groups == null || (row.variant !== "VFVO54" && row.variant !== "VFVO55") || !bounded(row.volcanoName, BOUNDS.volcanoName)
+  if (groups == null || row.variant !== variant || !bounded(row.volcanoName, BOUNDS.volcanoName)
     || !boundedOrNull(row.headline, BOUNDS.headline) || !count(row.omittedGroupCount) || typeof row.truncated !== "boolean") return null;
   const lapsed = pendingOf(row), unreadable = unreadableOf(row, "unreadable");
   if (lapsed == null || unreadable == null) return null;
-  return { ...base, effective: "active", volcanoName: row.volcanoName, variant: row.variant, headline: row.headline, forecastStartsAt: starts,
+  return { ...base, effective: "active", volcanoName: row.volcanoName, variant, headline: row.headline, forecastStartsAt: starts,
     forecastEndsAt: ends, groups, omittedGroupCount: row.omittedGroupCount, truncated: row.truncated, ...lapsed, ...unreadable };
 }
 const SHORTFALL_REASONS = ["provenanceMissing", "sliceCorrupt", "gateCorrupt", "operationUnknown", "terminalQuarantine"] as const;
@@ -1620,7 +1624,7 @@ const LEVEL_SET: readonly Level[] = ["info", "normal", "warning", "critical", "c
 function intentRecord(value: unknown): VolcanoIntent | null {
   const row = record(value), payload = record(row?.payload);
   const operation = operationOf(row?.operation);
-  const source = isText(row?.subject) ? reportRef(row.source, row.subject, () => true) : null;
+  const source = isText(row?.subject) ? reportRef(row.source, row.subject, subjectFamily(row.subject)) : null;
   const level = LEVEL_SET.find((entry) => entry === payload?.level);
   const channel = row?.channel === "desktop" || row?.channel === "sound" ? row.channel : null;
   const transition = (["activated", "updated", "cancelled", "released", "expired"] as const).find((entry) => entry === row?.transition);
