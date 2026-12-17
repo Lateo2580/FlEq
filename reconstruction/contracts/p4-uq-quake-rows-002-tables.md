@@ -403,8 +403,8 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 
 ### 8.2 «» の付け直し（配送の commit、統合担当）
 
-- 実装で中身が変わる行を引く «»（001 の外）: seismic-unit.ts:453（p3-unit-q-capacity.json:438）、:464（p3-seismic-reserve-close.json:205）、owner-runtime.ts:84（p3-unit-q-capacity.json:476）、display-wire.ts:544（p4-display-capacity.json:408）。001 の «» は :474 も足す。
-- 001 の JSON と表の «»: seismic-unit.ts の :36・:59・:470・:471・:479・:1599、display-wire.ts の :490・:491・:501・:544、型の :77・:158、max の script の :86、試験の行（seismic-unit.test.ts:35、seismic-capacity.test.ts:419、display-wire.test.ts:73・:506）、表 :148 の :460。
+- 実装で中身が変わる行を引く «»（001 の外）: seismic-unit.ts:453（p3-unit-q-capacity.json:438）、:464（p3-seismic-reserve-close.json:205）、owner-runtime.ts:84（p3-unit-q-capacity.json:476）、display-wire.ts の NEW_PATH_FIXED_BOUND（p4-display-capacity.json:408）。001 の «» は :474 も足す。
+- 001 の JSON と表の «»: seismic-unit.ts の :36・:59・:470・:471・:479・:1599、display-wire.ts の quakeRow の深さと津波の 2 行・quakeWire・NEW_PATH_FIXED_BOUND、型の :77・:158、max の script の :86、試験の行（seismic-unit.test.ts:35、seismic-capacity.test.ts:419、display-wire.test.ts:73・:506）、表 :148 の :460。
 - §8.1 で字を変える行を引く «»: p3-seismic-unit.json:95（1 本）・:298（1 本）ほか、配送の前に `git grep` で数える。
 - 本契約の JSON と表の «» のうち、実装と §8.1 で中身が変わる行。
 - :63・:69・:1617 は変えないので、引く契約の «» は動かない。

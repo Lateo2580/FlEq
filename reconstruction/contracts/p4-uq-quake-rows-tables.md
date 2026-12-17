@@ -34,7 +34,7 @@
 | 型 | reconstruction/contracts/p3-seismic-unit.types.ts:158 «93ef9ba0d065b7dc»・reconstruction/contracts/p4-display-wire.types.ts:77 «8adfaac075f93c76» | SeismicRecentQuake・EarthquakeRowWire | 行の中で欄を足す |
 | 旧の経路の view | reconstruction/src/view-projector/view-projector.ts:463 «4313e921cab2b69e» | U-Q の view の daily（recent を含む）を full の固定の部分として数える | 旧の /events の行の数と欄は D-LEGACY で決める（§6）。並びはどちらの案でも発生の新しい順 |
 
-- `daily.recent` を読む所は、reconstruction/src の grep（`\.recent\b`・`recent\[`）で seismic-unit.ts のほかに display-wire.ts:501 だけ。reconstruction/src/cli・reconstruction/src/terminal に `daily` を読む行は無い（grep）。端末の画面は変わらない。
+- `daily.recent` を読む所は、reconstruction/src の grep（`\.recent\b`・`recent\[`）で seismic-unit.ts のほかに display-wire.ts の quakeWire だけ。reconstruction/src/cli・reconstruction/src/terminal に `daily` を読む行は無い（grep）。端末の画面は変わらない。
 
 ## 2. 決めること（統合担当の案。D-EDGE のほかは 2026-11-26 18:20 に統合担当が A で確定）
 
@@ -183,7 +183,7 @@ A `p4-display-wire-v3` のまま（推奨）。行を読む描画（C0）はま�
 
 - 新しい欄で wire の 1 行が 105 byte 増える（27 行で 2,835）。
 - 区分ごとに塗る組 R短（作者の選んだ組ではない）は余りが 10,389 → −11,454 になる。作者の選んだ組は A短（p4-display-wire.json の P4-DW-AC04）。
-- `NEW_PATH_FIXED_BOUND`（display-wire.ts:544）は 399,277 にする。display-capacity.test.ts:287 の試験が script の newPath.sum と同じかを見るので、script と一緒に変える。
+- `NEW_PATH_FIXED_BOUND`（display-wire.ts）は 399,277 にする。display-capacity.test.ts:287 の試験が script の newPath.sum と同じかを見るので、script と一緒に変える。
 
 ### 5.2 M5 の導いた組（量り直した M5）
 
@@ -210,10 +210,10 @@ A `p4-display-wire-v3` のまま（推奨）。行を読む描画（C0）はま�
 | 案 | 中身 | 旧の U-Q の view の増え（上界、1 字 6 byte） | 前例 |
 |---|---|---|---|
 | A 旧の view にも 9 行と新しい 2 欄をそのまま出す（推奨） | view の形を変えない | ＋48,852（増えた 12 行 ×〔元の欄 2,310 ＋ 足した欄 1,656〕＋ 元の 15 行 × 新しい 2 欄 84） | P4-DW-AC16（B0 が行に足した欄は旧にも出た） |
-| B 旧の view は区分ごとに先頭の 5 行と B0 までの欄に切る | 旧の projector が U-Q の view を旧の snapshot に入れる所（reconstruction/src/view-projector/view-projector.ts:799 «dfd67e946867f9e7»）で切る。toSeismicView では切らない（新しい経路の display-wire.ts:501・:734 も同じ view を読むので、toSeismicView で切ると新しい経路の 6〜9 行目が消える） | 0（並びは変わる） | P4-UAK-D-PLACE=A（旧の経路の出力を変えない側） |
+| B 旧の view は区分ごとに先頭の 5 行と B0 までの欄に切る | 旧の projector が U-Q の view を旧の snapshot に入れる所（reconstruction/src/view-projector/view-projector.ts:799 «dfd67e946867f9e7»）で切る。toSeismicView では切らない（新しい経路の display-wire.ts の quakeWire と projectItems の U-Q の projectDomain も同じ view を読むので、toSeismicView で切ると新しい経路の 6〜9 行目が消える） | 0（並びは変わる） | P4-UAK-D-PLACE=A（旧の経路の出力を変えない側） |
 
 - A の根拠: 旧の経路は T0 で消え、端末は daily を読まない。旧の U-Q は分野の予算 65,536 を既に越えうる（N2・N3 の旧の経路は U-Q を要約にしている、p4-display-capacity-tables.md の §2.2 の下の段落）ので、旧の要約の組が変わるのは旧の全体が 1 MiB を越える公開だけ。B は旧のためだけに投影の処理を足す。
-- 旧の要約の規則・計量の式（fixedBytes）はどちらの案でも変えない。B を選ぶときは allowedPaths に view-projector.ts の :799 の行の中を足し、display-wire.ts:501 は変えない（AC09）。
+- 旧の要約の規則・計量の式（fixedBytes）はどちらの案でも変えない。B を選ぶときは allowedPaths に view-projector.ts の :799 の行の中を足し、display-wire.ts の quakeWire は変えない（AC09）。
 - 端末（reconstruction/src/cli・reconstruction/src/terminal）は daily を読まない（grep 0 件）ので、端末の画面は変わらない。
 - 試験の道具 reconstruction/test/disaster/runner.ts:657〜:658 は、旧の view の earthquake.recent の先頭 4 行を記録の画面の量として残す。行の並びが変わるので、記録に出る 4 行の中身が変わりうる。
 
@@ -267,8 +267,8 @@ A `p4-display-wire-v3` のまま（推奨）。行を読む描画（C0）はま�
 ### 8.4 «» の付け直し（配送の commit、統合担当）
 
 - §8.1 で字を変える行を引く «»（11 本）: p4-display-wire-tables.md:60（p4-display-wire.json:574）、:99（p4-display-wire.json:583）、:206（p4-display-wire.json:550・p4-display-vocab.json:488）、:242（p4-display-wire.json:687）。p4-display-vocab-tables.md:219（p4-display-vocab.json:441）、:226（p4-display-vocab.json:442）。p4-display-capacity-tables.md:65（p4-uw-area-kind.json:313・p4-uw-area-kind-tables.md:115）。p4-order-plan.md:124（p4-display-shell-tables.md:488）、:223（p4-uw-area-kind-tables.md:69）。
-- 実装で中身が変わる行を引く «»（3 本）: reconstruction/src/view-projector/display-wire.ts:544（p4-display-capacity.json:408）、reconstruction/src/runtime/owner-runtime.ts:84（p3-unit-q-capacity.json:476）、reconstruction/contracts/p4-display-wire-max.mjs:163（p4-display-wire.json:688）。
-- 本契約の JSON と表の «» のうち、実装と §8.1 で中身が変わる行（seismic-unit.ts の :36・:54・:59・:470・:479・:481・:1599、display-wire.ts の :490・:491・:544、型の :77・:158、max の script の :86・:94・:163、owner-runtime.ts:84、試験の行、p4-display-capacity-tables.md の :28・:65、p4-display-wire-tables.md の :60・:99・:242、p4-display-wire.json:684、計画の 4 行）。
+- 実装で中身が変わる行を引く «»（3 本）: reconstruction/src/view-projector/display-wire.ts の NEW_PATH_FIXED_BOUND（p4-display-capacity.json:408）、reconstruction/src/runtime/owner-runtime.ts:84（p3-unit-q-capacity.json:476）、reconstruction/contracts/p4-display-wire-max.mjs:163（p4-display-wire.json:688）。
+- 本契約の JSON と表の «» のうち、実装と §8.1 で中身が変わる行（seismic-unit.ts の :36・:54・:59・:470・:479・:481・:1599、display-wire.ts の quakeRow の深さと津波の 2 行と NEW_PATH_FIXED_BOUND、型の :77・:158、max の script の :86・:94・:163、owner-runtime.ts:84、試験の行、p4-display-capacity-tables.md の :28・:65、p4-display-wire-tables.md の :60・:99・:242、p4-display-wire.json:684、計画の 4 行）。
 - p3-seismic-unit.json:310・:305 は §8.2 で字を変えないので、引く 10 本は動かない。:63・:69 を引く契約（p3-c7t05-fill・p3-currency-coverage・p3-disaster-capacity・p3-seismic-event-limit・p3-unit-q-capacity・p3-seismic-reserve-close）の «» も、行の字を変えないので動かない。
 - 旧築（src/）は改める対象にしない。
 

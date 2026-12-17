@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a5a32d40196b65cdcfc6c5e9dbfe659e9aff72cc",
-    "sha256": "115c844e3c762d267953806ab1c2c948e725074bbccbcfe0791038d929c96db2",
+    "sha256": "b14f457fa5642bd860051cba7beba30dec7f7ae72f0afa671d072f9d048b4593",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -102,7 +102,7 @@
   "contract": {
     "contractId": "P4-DISPLAY-CLOSE-FLUSH-001",
     "mode": "implementation",
-    "objective": "P4-DISPLAY-CAPACITY-001 の AC04 (7) の残存（停止の最後の snapshot が close までに詰まった客へ届かないことはありうる）を狭める改訂。host の closeServer は flushWire の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（blocked）だけを drain するか切れるまで期限つきで待ち、その後に setImmediate を 1 回待つ（ここまでが判断カードの推奨 B で、作者の言葉 2026-12-01 22:2x で採った）（P4-DISPLAY-CLOSE-FLUSH-002 で、書き込みの途中の bytes がある客にも広げた。足した客は drain を待たず、その書き込みの終わりか切断まで同じ期限で待つ）。期限の値 2,000ms と、停止を始めた後の上限（停止の要求から STOP_LIMIT_MS と worker の終了段の期限の早い方）は統合担当の起草案（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）。読み続けている客には最後の 1 通が届き、受信の止まった客だけ期限まで待つ。画面の見た目は変わらない。設計の表は reconstruction/contracts/p4-display-close-flush-tables.md",
+    "objective": "P4-DISPLAY-CAPACITY-001 の AC04 (7) の残存（停止の最後の snapshot が close までに詰まった客へ届かないことはありうる）を狭める改訂。host の closeServer は flushWire の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（blocked）だけを drain するか切れるまで期限つきで待ち、その後に setImmediate を 1 回待つ（ここまでが判断カードの推奨 B で、作者の言葉 2026-12-01 22:2x で採った）（P4-DISPLAY-CLOSE-FLUSH-002 で、書き込みの途中の bytes がある客にも広げた。足した客は drain を待たず、その書き込みの終わりか切断まで同じ期限で待つ）。期限の値 2,000ms と、停止を始めた後の上限（停止の要求から STOP_LIMIT_MS と worker の終了段の期限の早い方）は統合担当の起草案（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP）。停止の最後の 1 通について、読み続けている客には、書き込みが終わってから接続を切る。届くことは保証しない。書き込みが終わらない客の 1 通は取り消されうる。画面の見た目は変わらない。設計の表は reconstruction/contracts/p4-display-close-flush-tables.md",
     "baseOid": "6bc51a1e58e3bc293d649391bf46b4df1390e731",
     "cleanTreeRequired": true,
     "readPaths": [

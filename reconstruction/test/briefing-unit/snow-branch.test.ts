@@ -427,7 +427,7 @@ describe("P4-UB-VPOA50-NONCANCEL-001 a VPOA50 is released when its linked VPBS50
       const other = receive(otherMaterial);
       const parentOf = (state: BriefingUnitState) => { const parent = recordOf(state, J_PARENT); return [parent?.effective, parent != null && "eventId" in parent ? parent.eventId : null]; };
       expect([parentOf(same.state), recordOf(same.state, OA_WHOLE) === recordOf(linked, OA_WHOLE), same.displayChanges.filter((item) => item.subject === OA_WHOLE), sameLookups,
-        parentOf(other.state), effectiveOf(other.state, OA_WHOLE), lookups() > 0]).toEqual([
+        parentOf(other.state), effectiveOf(other.state, OA_WHOLE), other.displayChanges.some((item) => item.subject === OA_WHOLE)]).toEqual([
         ["active", J], true, [], 0,
         ["active", "JPTK202608221709_202608221740"], "released", true]);
     } finally { get.mockRestore(); }

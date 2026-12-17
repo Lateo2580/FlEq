@@ -14,7 +14,7 @@
 - host の closeServer（`reconstruction/src/host/host.ts` の :606〜:610）は、`flushWire` の後、接続を切る前に、新しい経路の客のうち送信が待ちの客（`blocked`）だけを、drain するか切れるまで期限つきで待ち、その後に `setImmediate` を 1 回待つ（ここまでが判断カードの推奨 B で、P4-DCF-D-FLUSH=B〔作〕）（P4-DISPLAY-CLOSE-FLUSH-002 で、書き込みの途中の bytes がある客にも広げた。足した客は drain を待たず、その書き込みの終わりか切断まで同じ期限で待つ）。
 - 期限の値は待ちの始まりから 2,000ms。停止を始めた後は、停止の要求から `STOP_LIMIT_MS`（30,000ms）と worker の終了段の期限（`root.workerCloseByRealMs`、composition-root.ts:1665）の早い方を越えない。closeServer は settle を始める時点でこの 2 つを読む（P4-DCF-D-LIMIT・P4-DCF-D-STOP-CAP、〔起案〕）。
 - 待ちは http-sse の新しい口 `settleWire` に置く（客の組と `blocked` は http-sse が持つ）。closeServer は閉じ方の全部の入口なので、停止・REPL の closeDisplay・起動の失敗・開く途中の停止の全部に当たる（P4-DCF-D-PLACE・P4-DCF-D-PATHS、〔起案〕）。
-- 画面の見た目は変わらない。届く 1 通が増えるだけ。
+- 画面の見た目は変わらない。書き終えてから切る客が増えるだけで、届くことは保証しない。
 
 ## 1. 場面と今のコードの答え
 

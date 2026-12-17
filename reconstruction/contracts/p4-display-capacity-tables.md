@@ -43,7 +43,7 @@
 
 ### 2.1 規則
 
-1. 9 分野の full の和 V と 458,068（NEW_PATH_FIXED_BOUND、P4-EEW-DISPLAY-002 の後）を足して 1,048,576 以下なら、全体を数えずに全部 full（今の近道、`display-wire.ts` の :869）。
+1. 9 分野の full の和 V と 458,068（NEW_PATH_FIXED_BOUND、P4-EEW-DISPLAY-002 の後）を足して 1,048,576 以下なら、全体を数えずに全部 full（今の近道、`display-wire.ts` の projectDisplayWire の `vocabTotal + NEW_PATH_FIXED_BOUND > SNAPSHOT_BYTES` の判定）。
 2. 越えうるときは全体 T を数える（今の `commonBytes`・`protectedBytes`・V の和、:870〜:871）。T ≦ 1,048,576 なら全部 full。
 3. T が越えたら、包みが 65,536 を越えた 9 分野だけを、U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にする。1 つ要約にするたびに T から その分野の full の byte を引き、その分野の要約の包みの実の byte（`vocabDomain` が作る要約の object の JSON の UTF-8、上界 3,882）を足す。T が 1,048,576 以下になったら止める。65,536 以下の分野は要約にしない。保護 3 分野は要約にしない（H37）。
 4. 次の公開で同じ式を最初から当てる（復帰の周期 timer・履歴・全状態の clone を作らない、spec:1399）。
@@ -217,7 +217,7 @@ U-W の府県の行の [層, Code] の集合の差は、統合担当の決め 3 
 | `reconstruction/test/`（新しい試験の file と、既存の試験の差分の組み立て） | testMapping | `runner.ts` は 34 本が引くので変えない。`display-wire-root.test.ts` の :161 を P4-DISPLAY-VOCAB-001 が引く（:50 と :164 の試験を書き換えて行が動いたら付け直す） | 新しい file に置く |
 
 - 直列（計画 §3.2）: `display-wire.ts` は B0 → P4-DISPLAY-VOCAB-001 → P4-REMOVAL-LOSS-001 → B1 → E0 発注 1。`http-sse.ts` は B0 → VOCAB → P4-REMOVAL-LOSS-001（part=losses）→ B1 → R0 → T0。
-- 配送済みの契約の字を変えるもの（統合担当、配送の commit。契約の allowedPaths の統合担当の項と同じ）: P4-DISPLAY-VOCAB-001 の P4-DV-D-SUMMARY-RULE（A の字）・P4-DV-RES-01 の scope・P4-DV-RES-03 の scope（公開の上界は 1,048,576、967,258 は予算を越えた分野を全部要約にしたときだけ）・AC04 の要約の規則の字、① の表 §4.2、`display-wire.ts:866` のコメント（実装が書き換える）。P4-DISPLAY-WIRE-001 の RES-03 の注記（VOCAB の後の規則を B に）。
+- 配送済みの契約の字を変えるもの（統合担当、配送の commit。契約の allowedPaths の統合担当の項と同じ）: P4-DISPLAY-VOCAB-001 の P4-DV-D-SUMMARY-RULE（A の字）・P4-DV-RES-01 の scope・P4-DV-RES-03 の scope（公開の上界は 1,048,576、967,258 は予算を越えた分野を全部要約にしたときだけ）・AC04 の要約の規則の字、① の表 §4.2、`display-wire.ts` の projectDisplayWire の要約の規則のコメント（実装が書き換える）。P4-DISPLAY-WIRE-001 の RES-03 の注記（VOCAB の後の規則を B に）。
 
 ## 11. 確かめた所と未決
 
