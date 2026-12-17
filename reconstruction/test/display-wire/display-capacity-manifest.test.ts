@@ -239,17 +239,17 @@ function expectE5(snapshot: DisplayWireSnapshot) {
   expect([...tsunami.composites[0].forecast].sort()).toEqual(composite.sort());
 }
 
-// E6 の部品。U-Q は B0 の最大の形の数（区分ごとに 9 行の 27 行、通常の報が既知の市町村 1,894 を全部持つ合成の段、長周期の見出し 2 件〔B0 の表の上限〕）。
-// 長周期は synthetic_phase4a_VXSE62_special の写しの EventID と時刻を替えた 2 件。29 通とも報時刻は atMs。
+// E6 の部品。U-Q は wire の地震の行の上限 55 行の組（通常 37・訓練 9・試験 9〔P4-DC4-D-INPUT=A。訓練・試験は持つ行の上限 9 ちょうど〕、通常の先頭 9 通が既知の市町村 1,894 を全部持つ合成の段、長周期の見出し 2 件〔B0 の表の上限〕）。
+// 長周期は synthetic_phase4a_VXSE62_special の写しの EventID と時刻を替えた 2 件（EventID は VXSE53 と重ねない。同じ区分・同じ EventID だと行の maxLg に結び付く）。57 通とも報時刻は atMs。
 type Inputs = readonly (readonly [xml: string, headType: string])[];
 const CITY_INT = ["1", "2", "3", "4", "5-"] as const;
 function quakeInputs(atMs: number): Inputs {
   const cities = table.city.map(({ code }, index) => `<City><Name>市${code}</Name><Code>${code}</Code><MaxInt>${CITY_INT[index % CITY_INT.length]}</MaxInt></City>`).join("");
   const at = new Date(atMs).toISOString().replace(/\.\d{3}Z$/, "+00:00");
   const lg = fixture("synthetic_phase4a_VXSE62_special"), lgAt = Date.parse("2026-08-01T21:02:00+09:00");
-  return [...(["通常", "訓練", "試験"] as const).flatMap((operation, kind) => Array.from({ length: 9 }, (_, index) => [vxse53({
-    eventId: `2099010109${String(kind * 9 + index).padStart(4, "0")}`, at, maxInt: "5-", operation, city: operation === "通常" ? cities : "" }), "VXSE53"] as const)),
-  ...[0, 1].map((index) => [shiftTimestamps(lg, atMs - lgAt).replace(/<EventID>[^<]*<\/EventID>/, `<EventID>2099010109${String(20 + index).padStart(4, "0")}</EventID>`), "VXSE62"] as const)];
+  return [...(["通常", "訓練", "試験"] as const).flatMap((operation, kind) => Array.from({ length: kind === 0 ? 37 : 9 }, (_, index) => [vxse53({
+    eventId: `2099010109${String(kind * 100 + index).padStart(4, "0")}`, at, maxInt: "5-", operation, city: kind === 0 && index < 9 ? cities : "" }), "VXSE53"] as const)),
+  ...[0, 1].map((index) => [shiftTimestamps(lg, atMs - lgAt).replace(/<EventID>[^<]*<\/EventID>/, `<EventID>2099010109${String(300 + index).padStart(4, "0")}</EventID>`), "VXSE62"] as const)];
 }
 // E6 の 9 分野（P4-DC2-D-COUNT=A）: repo の fixture の写しの subject の鍵だけを替え、件数は unit の受理と保持の上限の内で取る。U-B は VPBS50 の EventID の
 // 系列の部（「_」より前）を替えた 256 通（briefing-unit.ts の CURRENT_LIMIT）、U-R は VXKO50 の EventID を替えた 120 河川（上限 512 の内）、U-W は E3 の 3 通。
@@ -592,10 +592,10 @@ describe("P4-DC-T06 acceptance: the normal legal maximum (E13a)", () => {
     expect([snapshot.current.earthquake.wire.longPeriods.length, snapshot.current.earthquake.wire.omittedLongPeriods]).toEqual([2, 0]);
     expectE4(snapshot);
     expectE5(snapshot);
-    // 保護分野の集合（4 巡目の P3 4、001 の AC06 (1) の「欠け・誤値 0」）: 地震の区分ごとの 9 行の 27 行と市町村 1,894 の合成、津波の観測の 66 区域。
+    // 保護分野の集合（4 巡目の P3 4、001 の AC06 (1) の「欠け・誤値 0」、P4-DC4-AC02）: 地震の wire の上限 55 行ちょうどの行（並びは照らさない）と市町村 1,894 の合成、津波の観測の 66 区域。
     const quake = snapshot.current.earthquake.wire;
-    expect(quake.rows.map((row) => [row.operation, row.eventId]).sort()).toEqual((["normal", "training", "test"] as const)
-      .flatMap((operation, kind) => Array.from({ length: 9 }, (_, index) => [operation, `2099010109${String(kind * 9 + index).padStart(4, "0")}`])).sort());
+    expect([quake.rows.map((row) => [row.operation, row.eventId]).sort(), quake.heldRows]).toEqual([(["normal", "training", "test"] as const)
+      .flatMap((operation, kind) => Array.from({ length: kind === 0 ? 37 : 9 }, (_, index) => [operation, `2099010109${String(kind * 100 + index).padStart(4, "0")}`])).sort(), 55]);
     expect(quake.composites.map((composite) => [[...composite.areas].sort(), composite.unknownAreas]))
       .toEqual([[table.city.map(({ code }, index) => [code, STAGE[CITY_INT[index % CITY_INT.length]]]).sort(), 0]]);
     expect(snapshot.current.tsunami.wire.composites.map((composite) => [...composite.observed].sort()))
