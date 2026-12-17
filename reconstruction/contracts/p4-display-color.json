@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "a8c97845f668890c4e72ec2f67c3c85d2b2e09470f6a9003e98c64c59f813a18",
+    "sha256": "3051c85d9dfe351be266551eff30e44378bc99cc2ee40991866e37748441ff21",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -96,7 +96,7 @@
         "status": "open",
         "source": "2026-12-17 起草",
         "closed": "",
-        "remaining": "統合担当の配送の commit: (1) 表 §7 の行を改める（p4-map.json:297 は書き換えない） (2) DS-OPEN-152 のうち「token に書くか式で作るか」と、予測震度 0 の灰の面と不明の網掛けの区域の境の色は本契約で決めた（P4-COLOR-D-EDGE-TABLE・P4-COLOR-D-GREY-EDGE）。spec に写すかは統合担当が決める（本契約の patch は spec の字を変えない） (3) 実装の後に check-contract で本契約の AC05 の 15 本と、ほかの契約の «» が通ることを確かめる"
+        "remaining": "統合担当の配送の commit: (1) 表 §7 の行を改める（p4-map.json:297 は書き換えない） (2) DS-OPEN-152 のうち「token に書くか式で作るか」と、予測震度 0 の灰の面と不明の網掛けの区域の境の色は本契約で決めた（P4-COLOR-D-EDGE-TABLE・P4-COLOR-D-GREY-EDGE）。spec に写すかは統合担当が決める（本契約の patch は spec の字を変えない） (3) 実装の後に check-contract で本契約の AC05 が引く 6 行と表 §6 の 15 行、ほかの契約の «» が通ることを確かめる"
       },
       {
         "id": "Q-COLOR-BASEOID",
@@ -138,7 +138,7 @@
       "reconstruction/src/display/screen/tokens.ts（COLORS の 25 色の値を今の行の中で替えるのと、TOKEN_CLASS の宣言〔基点の 84〜101 行〕より後ろに境の線の表〔表 §2 の「置く」の 10 行〕を足すだけ。83 行より前で行の数を変えない。LAYOUT と TOKEN_CLASS は変えない）",
       "reconstruction/src/display/screen/main.ts（地図の層の区域の境の線の色・描く順・切り抜きと、境の線の表を CSS の変数か style へ入れる所だけ。444 行より前で行の数を変えない、表 §6）",
       "reconstruction/src/display/screen/index.html（地図の層の style〔基点の 53 行より後ろ〕だけ。22 行より前で行の数を変えない。style に色の字を書かない）",
-      "reconstruction/test/map/smoke.mjs（表 §4 の古い色の字 8 か所と、AC03 の (b)(c)(d)(e) の画素の check だけ。36 行より前で行の数を変えない）",
+      "reconstruction/test/map/smoke.mjs（表 §4 の古い色の字 8 か所と、AC03 の (b)(c)(d1)(d2)(d4)(e) の画素の check だけ。36 行より前で行の数を変えない）",
       "reconstruction/test/map/color.test.ts（新規。P4-COLOR-T01・T02）",
       "統合担当だけ（配送の commit。実装担当は触らない）: 表 §7 の行（p4-map-tables.md・p4-display-shell-tables.md・p4-order-plan.md・p4-eew-display-002-tables.md）と、reconstruction/contracts/p4-display-color.json・p4-display-color-tables.md"
     ],
@@ -399,7 +399,7 @@
       "最初の作業: decisionBranches の ruling を読む。ruling に「未」があれば着手せず blocked で返す（5 件とも確定）。次に、直す前の木（baseOid）で color.test.ts を書いて走らせ、T01 が表 §1 の 25 色で落ち、T02 が境の線の表が無いことで落ちるのを確かめて報告する。違う理由で落ちたら止めて報告する",
       "既存の試験の期待を変えるのは smoke.mjs の表 §4 の 8 か所だけ。変える前に、行・今の字・後の字を報告する。ほかの既存の試験（map.test.ts・screen の試験）が落ちたら、期待を変えずに止めて報告する",
       "最小実装・最小テスト: 新しい helper・型・定数は、無いと何が壊れるかを 1 行で示せるものだけ（境の線の表は AC02 で要る）。追加した試験ごとに対応（受入条件・契約境界・実不具合・corpus 履歴）を 1 行で書く",
-      "行の制約（表 §6）: tokens.ts は 83 行より前、main.ts は 444 行より前、index.html は 22 行より前で、行の数を変えない（AC05）。smoke.mjs は 36 行より前で行の数を変えない（地の文の引用）。index.html の style に px と色の字を書かない（static.test.ts）。smoke が製品の形に頼る所: smoke.mjs:37 が main.ts の `const view = overviewView(mapScale);` の行を正規表現で差し替える。:156〜:159 が `#map-regions > g` の stroke-width を、:165 が `#map-regions > g, #map-regions-7 > g` の直の子で display が inline の数を見る。:199 が `parentNode.parentNode.id === \"map-regions-7\"` を見る。これらの形を変えるなら、smoke の同じ所を同じ発注で直す（smoke.mjs は allowedPaths にある）",
+      "行の制約（表 §6）: tokens.ts は 83 行より前、main.ts は 444 行より前、index.html は 22 行より前で、行の数を変えない（AC05）。smoke.mjs は 36 行より前で行の数を変えない（地の文の引用）。index.html の style に px と色の字を書かない（static.test.ts）。smoke が製品の形に頼る所: smoke.mjs:37 が main.ts の `const view = overviewView(mapScale);` の行を正規表現で差し替える。:156〜:159 が `#map-regions > g` の stroke-width を、:165 が `#map-regions > g, #map-regions-7 > g` の直の子で display が inline の数を見る。:199・:203 が `parentNode.parentNode.id === \"map-regions-7\"` を見る。これらの形は変えない（smoke.mjs を直してよいのは allowedPaths に書いた所だけ）",
       "参考（実装の手順の指定ではない）: ShellMapPaint は段の数を持たないが、段 1〜9 の token は int-1〜int-7 で 1 対 1、段 0・−1・−2 は同じ line-region なので、段の重さは token から引ける（Q-COLOR-DRAFT-FACTS (5)）。map.ts と型の file を変える要が出たら、変えずに止めて報告する"
     ],
     "unresolvedQuestions": [
