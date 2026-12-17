@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "6f16201f0133c905e4e921f2c8338e0094ee107e9c98c8b7dad63182016be828",
+    "sha256": "c41fba2b46f35f3321b81461d065e06dcb4409c902211477ff318e7316c5a8f1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -173,7 +173,7 @@
     "contractId": "P4-EEW-FRONT-001",
     "mode": "implementation",
     "objective": "押していないのに覆われた緊急地震速報のカード（開いたカード・押して上げたカードが続報で伸びるか動いて新しく覆ったカード）が、覆われた時に予報で後で警報になったら、覆う物を下ろして前に出す（作者の答え 2026-12-16 12:1x・2026-12-17、AC01）。受けた snapshot をまだ描いていない間の押下は何も変えない（構造的欠陥台帳 192、DS-LAYER-23、AC02）",
-    "baseOid": "140c21d04de642c2b8e8e23087c2ae5b511adf94",
+    "baseOid": "0690ab1a39ae502b3d9b034ea875ffefba99d9e1",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
