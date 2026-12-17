@@ -7,7 +7,7 @@ px の値は frame.test.ts の T03 の組（左の列: 設定した地域 40〜2
 ## §0 起草の記録と発注の分け
 
 - r0: 2026-12-17、main 234f6152 の上（branch draft/eew-front）。材料: やりたいことリストの「押していないのに覆われた緊急地震速報のカードが警報になったら前に出す」、構造的欠陥台帳 192、E0 1b（P4-EEW-DISPLAY-002）の 7 巡目のヘルツの返事（`.tmp-impl/e0-hz-r7.out`、P1 2 件）、0c212cab で外した 7 回目の受信時の基準（68830424 の layout.ts の差分）。
-- r1: c7b63b50 で commit、93b3db0b で baseOid を c7b63b50 に割り当て（統合担当）。
+- r1: c7b63b50 で commit、93b3db0b で baseOid を c7b63b50 に割り当て（統合担当）。色と E6 の上へ載せ直して、baseOid を 140c21d0 に割り当て直した（2026-12-17 21:4x）。
 - r2: 2026-12-17、93b3db0b の上。1 巡目のレビュー 3 本（ヘルツ 条件付き GO〔`.tmp-impl/front-hz-r1.out`、P2 5・P3 2〕、契約のレビューの子 条件付き GO、Gemini 条件付きで推奨）と統合担当の決め A〜C を当てた。F7 は統合担当の読み（P4-EFR-D-KEEP-UNCOVERED）。F2 と F5 は 1 つの問い（P4-EFR-D-BEFORE-REPORT のア・イ・ウ）。r3（同じ夜）: 作者の答え「配信を受ける前の区分とする」でアに確定し、Q-EFR-RECEIVE-BASE-EDGES を閉じた。取消（P4-EFR-D-CANCEL）と、同じ受信で覆う物が下りたカード（P4-EFR-D-NO-BASE-WHEN-LOWERED、Gemini）を分岐にした。AC02 の不変条件を「client が変わった受信が無い」にそろえ、main.ts の :445 の行の中を allowedPaths に入れた。場面 F10〜F14 を足した。Q-EFR-BASEOID を閉じた。
 - r4（同じ夜、e2f02647 の上）: 2 巡目のレビュー（ヘルツ 条件付き GO〔`.tmp-impl/front-hz-r2.out`、P2 1・P3 1〕、子 条件付き GO）と統合担当の決め 1〜3 を当てた。台帳 192 の直しの形を名指した（listener の中で、client が変わった受信だけ shell を新しい object に置き換える。:445 の許しは外した）。F11・F12 は作者に聞く（Q-EFR-CANCEL-THEN-WARN、仮の形は前に出さない）。
 - r5（同じ夜）: 作者の答え 2026-12-17 21:28 より前「前に出す」で P4-EFR-D-CANCEL を確定し（仮の形を覆した）、Q-EFR-CANCEL-THEN-WARN を閉じた。F11・F12 で E が前に出る。押して下げた取消のカードは変えない。

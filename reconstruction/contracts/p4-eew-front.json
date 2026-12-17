@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "073ae2552c49d8f12d41602cd5776bcf7c4192883e9a42c8248361846f398f28",
+    "sha256": "6fb43c5a809b85d0a44e6501a3c110045fecf65c596f2aa68c9bd72317f60d72",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -125,7 +125,7 @@
         "id": "Q-EFR-BASEOID",
         "status": "closed",
         "source": "統合担当 2026-12-17（c7b63b50 で起草を commit、93b3db0b で baseOid を割り当てた）",
-        "closed": "baseOid は c7b63b50（起草の commit）。実装の checkout は c7b63b50 の上に作る。配る契約の字は r2 を commit した版で、統合担当が発注の時に委譲の環境へ写す（c7b63b50 の木の契約は r1 の字）",
+        "closed": "baseOid は 140c21d0（色と E6 の上へ載せ直した後の起草の commit。載せ直す前は c7b63b50、2026-12-17 21:4x に割り当て直した）。実装の checkout は、この契約の今の字（r7、レビュー 4 巡目でヘルツ・子とも GO）を含む main の木の上に作る。baseOid の木の契約は r1 の字なので、統合担当が発注の時に今の字の契約を委譲の環境に置く",
         "remaining": "なし"
       },
       {
