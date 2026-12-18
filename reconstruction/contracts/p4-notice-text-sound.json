@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "0d589749e93c49cc57dde8b4adc797f24600d8c8852df94b6c24f7aecc7502d0",
+    "sha256": "64efbf293f255a4b73de23294efa53f0473f6d182fb6cf6a370b428103fefc88",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -311,6 +311,12 @@
         "status": "closed",
         "source": "作者の聞き比べ（2026-11-21 17:1x、作者「候補Bでお願いします！」）。候補は repo の外の ~/dev/fleq-vault-archive/2026-11-21-sound-clash/（生成器 make.mjs sha256 19bb82e1…、候補 B の WAV sha256 af51b2c8…）",
         "closed": "P4-NTS-D-SOUND-CLASH=B の 1 本は候補 B: 気象の critical の和音を D♭5-E5-A♭5 にする。生成の式は render-sounds.mjs と同じで、weather の critical だけ短三和音 [0, 3, 7] に足す半音を 12 から 13 に替える（根音 C4 261.63 Hz の 13・16・20 半音上）。地震・EEW の warning（C5-E♭5-G5）とも、ほかの 3 分野の warning・critical とも 1 音も重ならない。候補のピークは製品の 20 本のピーク（tsunami-critical の 0.9238）を越えず、ほかの 19 本の sha256 は変わらない見込み（AC09 (2) で生成の前後を比べて確かめる）"
+      },
+      {
+        "id": "Q-NTS-ORDER1-SHOWN",
+        "status": "closed",
+        "source": "発注 1 の配送（2026-12-18 20:12、AskUserQuestion。作者「この表記で入れる」）",
+        "closed": "AC12 (1): 発注 1 の配送で、P4-NTS-D-TEXT の R1・R2 の表を作者へ見せ、案のとおりの行を選んだ。見せた字（試験の actual）: R1 は「岐阜県美濃中西部 / M不明」→「岐阜県美濃中西部 / M8を超える巨大地震」（33_12_01_240613_VXSE52）、description の無い不明は「合成海域 / M不明」のまま（synthetic_phase5a_magnitude_unknown）、R2 は「合成震央 / M3 / 最大震度0」→「合成震央 / M3.0 / 最大震度0」（synthetic_VXSE53_station_values）。AC12 (3)(b) の発注 1 の 2 本（seismic-unit.ts:507・:538）は配送の commit で付け直した"
       }
     ],
     "operationContract": {
@@ -491,8 +497,8 @@
         "id": "P4-NTS-AC01",
         "requirement": "発注 1。U-Q の通知の M の字（P4-NTS-D-TEXT の R1・R2、P4-NTS-D-M-RULE=A）: (1) seismic-unit.ts の magnitudeLabel を、規模が kind unknown で description（hypocenter.magnitudeDescription）が NFKC・trim の後に空でなければその字を 32 字で切って返し、空か null なら「M不明」を返す形にする。kind number は「M」＋value.toFixed(1)（7.0 は「M7.0」）。missing・empty は null、range と text は今の字のまま (2) 呼び出し（:538）で hypocenter.magnitudeDescription を渡す。長周期（VXSE62）の本文は M を出さないので変えない (3) 書き換えるのは magnitudeLabel の宣言の行・unknown の行・number の行と :538 の行の中だけで、行を足さず消さない（1,710 行のまま） (4) 効き: 33_12_01_240613_VXSE52（気象庁サンプル）の desktop の本文が「M8を超える巨大地震」を含み、synthetic_phase5a_magnitude_unknown（description 無し）は今どおり「M不明」、synthetic_VXSE53_station_values（Ｍ３．０）は「M3.0」 (5) intent の payload の body は保存されるので、器の最悪の計算（P3-UNIT-Q-CAPACITY-001）が通知の本文の最大を数えているなら、増える分（description 32 字）がその中に入ることを確かめて成果物に書く。入らなければ止めて報告する (6) なぜのコメントは magnitudeLabel の宣言の行末に 1 つ（端末の magnitudeText と同じ規則、telegram-foundation.md の「巨大 Magnitude は description を表示源」、32 字は器の上限で今の description は 10 字、P4-NOTICE-TEXT-SOUND-001）",
         "evidenceRefs": [
-          "reconstruction/src/units/seismic/seismic-unit.ts:507 «fdda67333ceb0aef»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:538 «5a3adc91fb7c8bcf»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:507 «517dc8015437704d»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:538 «e486e5fee5bc7418»",
           "reconstruction/contracts/p3-seismic-unit.types.ts:44 «74371dbd11975aab»",
           "reconstruction/src/terminal/format.ts:328 «3c54fc05519ed1c0»",
           "reconstruction/src/domains/eew/eew.ts:434 «2b46943f689acf61»",
