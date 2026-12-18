@@ -45,7 +45,7 @@ function tsunamiReport(runId: string, clock: ClockReading) {
 type Channels = Extract<RuntimeInput, { kind: "notificationProbeCompleted" }>["channels"];
 
 async function runtime(gateSettings: NotificationSettings | null, options: Readonly<{ channels?: Channels; seeds?: ReturnType<typeof seeded>;
-  config?: Awaited<ReturnType<typeof settings>> }> = {}) {
+  config?: Awaited<ReturnType<typeof settings>>; probeLater?: boolean }> = {}) {
   let now = at(-100);
   const notices = manualAdapter();
   const config = options.config ?? await settings();
@@ -53,9 +53,9 @@ async function runtime(gateSettings: NotificationSettings | null, options: Reado
     ...(options.seeds == null ? {} : { runtimeCalls: { ...calls, units: options.seeds.units } }),
     ...(gateSettings == null ? {} : { notificationGate: createNotificationGate(gateSettings, () => now) }) });
   await startHarness(h, "nga", now, false);
-  h.root.dispatch({ kind: "notificationProbeCompleted", channels: options.channels ?? idleChannels, clock: now });
-  await h.settle();
-  return { h, notices, config,
+  const probe = async (time: ClockReading) => { now = time; h.root.dispatch({ kind: "notificationProbeCompleted", channels: options.channels ?? idleChannels, clock: now }); await h.settle(); };
+  if (options.probeLater !== true) await probe(now);
+  return { h, notices, config, probe,
     async send(time: ClockReading, ...inputs: ((runId: string, clock: ClockReading) => ReturnType<typeof envelope>)[]) {
       now = time; await submit(h, ...inputs.map((input) => input(h.root.state.runId, time)));
     },
@@ -177,11 +177,29 @@ describe("P4-NOTIFY-GATE-ABORT-001 外へ出ない上の群の通知は選択の
     ["(c) EventID A と B", off(), (s: NotificationSettings) => { s.notify.eew = true; s.version += 1; }],
     ["(d) A が鳴っている間にオフにして B", { notify: {}, sound: true, mute: null, version: 0 } satisfies NotificationSettings,
       (s: NotificationSettings) => { s.notify.eew = true; s.version += 1; }],
+    ["(a) A の予約の返事を待つ間にオフにして戻す", { notify: {}, sound: true, mute: null, version: 0 } satisfies NotificationSettings,
+      (s: NotificationSettings) => { s.notify.eew = true; s.version += 1; }],
   ] as const)("P4-NGA-T05 acceptance / AC04: %s", async (name, initial, turnOn) => {
     const gate: NotificationSettings = { ...initial, notify: { ...initial.notify } };
     const r = await runtime(gate);
     let running: NotificationAttempt[];
-    if (name.startsWith("(d)")) {
+    if (name.includes("予約")) {
+      // 予約（lastAttempt started）の返事を owner から publisher へ渡さずに止める。
+      const unhold = r.h.hold((_place, reply) => reply.kind === "intentUpdateDone");
+      await r.send(at(0), forecast(EEW_A));
+      const reserved = r.updates("U-E").filter((update) => update.lastAttempt === "started").map((update) => update.id).sort();
+      expect(reserved).toHaveLength(2);
+      gate.notify.eew = false; gate.version += 1;
+      await r.tick(at(500));
+      // 返事を待つ間は終えない（mirror の attempts・lastAttempt が owner より古い）。
+      expect(r.updates("U-E").filter((update) => update.disposition === "delivered")).toEqual([]);
+      unhold();
+      r.h.release();
+      await r.h.settle();
+      // 返事の後の選択で終え、adapter は呼ばない。
+      expect(r.updates("U-E").filter((update) => update.disposition === "delivered").map((update) => update.id).sort()).toEqual(reserved);
+      running = [];
+    } else if (name.startsWith("(d)")) {
       await r.send(at(0), forecast(EEW_A));
       running = r.started("U-E");
       expect(running.map((attempt) => attempt.channel).sort()).toEqual(["desktop", "sound"]);
@@ -199,7 +217,7 @@ describe("P4-NOTIFY-GATE-ABORT-001 外へ出ない上の群の通知は選択の
     await r.tick(at(5_000));
     expect(r.notices.aborts).toEqual([]);
     expect(r.notices.runs.map((run) => run.attempt.attemptId).sort()).toEqual(running.map((attempt) => attempt.attemptId).sort());
-    expect(r.updates(running[0].unit).filter((update) => update.disposition === "delivered").map((update) => update.id).sort())
+    if (running.length !== 0) expect(r.updates(running[0].unit).filter((update) => update.disposition === "delivered").map((update) => update.id).sort())
       .toEqual(expect.arrayContaining(running.map((attempt) => attempt.intentId)));
   });
 
@@ -220,7 +238,7 @@ describe("P4-NOTIFY-GATE-ABORT-001 外へ出ない上の群の通知は選択の
   });
 
   // 契約境界 AC03 (1)・AC04 (i): 候補に入らない intent は選択の前に終えない。
-  it("P4-NGA-T08 contractBoundary / AC03・AC04: unavailable の音と、時計の確かめを待つ復元の EEW は終えない", async () => {
+  it("P4-NGA-T08 contractBoundary / AC03・AC04: unavailable の音と時計の確かめを待つ復元の EEW は終えず、probe の前のオフの EEW は終える", async () => {
     // (1) 音の backend が無い起動: オフの EEW のデスクトップは終わり、音は今どおり期限で終わる。
     const r = await runtime(off(), { channels: { desktop: { kind: "idle" }, sound: { kind: "unavailable", reason: "backendMissing" } } });
     await r.send(at(100), forecast(EEW_A));
@@ -228,6 +246,15 @@ describe("P4-NOTIFY-GATE-ABORT-001 外へ出ない上の群の通知は選択の
     expect(r.h.root.state.mirror["U-E"].pendingIntents.map((intent) => intent.channel)).toEqual(["sound"]);
     await r.tick(at(20_000));
     expect(r.updates("U-E").map((update) => [update.disposition, update.lossReason])).toEqual([["delivered", null], ["expired", "notificationExpired"]]);
+
+    // (3) probe の前に届いたオフの EEW は probe を待たずに終わり、probe の前にオンへ戻しても probe の後に adapter に届かない。
+    const gateBefore = off();
+    const early = await runtime(gateBefore, { probeLater: true });
+    await early.send(at(100), forecast(EEW_A));
+    expect(early.updates("U-E").filter((update) => update.disposition === "delivered")).toHaveLength(2);
+    gateBefore.notify.eew = true; gateBefore.version += 1;
+    await early.probe(at(3_000));
+    expect(early.notices.runs).toEqual([]);
 
     // (2) 時計の確かめを待つ間（held）の復元の EEW は終わらず、その間にオンにすると確かめの後の選択で adapter に届く。
     const config = await settings();

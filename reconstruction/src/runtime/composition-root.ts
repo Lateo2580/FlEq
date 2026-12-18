@@ -1229,8 +1229,8 @@ class RuntimeCompositionRoot {
     if (Object.keys(deadlines.desktop).length + Object.keys(deadlines.sound).length > runtimeUnits.length * 128)
       throw new RangeError("notification deadline capacity exceeded");
     let selectedState = { ...before, deadlines: changedDeadline ? deadlines : before.deadlines };
-    if (changedDeadline) this.current = { ...this.state, notificationDeadlines: deadlines };
-    if (!this.state.notificationProbeComplete) return; selectedState = this.endSuppressed(selectedState, clock); // P4-NGA-D-WHERE=A
+    if (changedDeadline) this.current = { ...this.state, notificationDeadlines: deadlines }; selectedState = this.endSuppressed(selectedState, clock); // P4-NGA-D-WHERE=A: probe の前に届いた外へ出ない intent も、後で設定が戻る前に終える
+    if (!this.state.notificationProbeComplete) return;
     const select = this.notificationCalls.selectNotificationAttempt;
     if (select == null) {
       if (before.intents.length !== 0) throw new Error("A7 selection is not linked");
@@ -2407,10 +2407,11 @@ class RuntimeCompositionRoot {
     const stages = { sound: 1, category: 2, mute: 3 } as const;
     const ended = new Set<NotificationIntent>(), reserved = this.reservedKeys();
     for (const intent of state.intents) {
-      const deadline = state.deadlines[intent.channel][intentKey(intent)];
+      if (intent.priorityGroup === "other") continue;
+      const key = intentKey(intent), deadline = state.deadlines[intent.channel][key];
       // 候補の条件は selectNotificationAttempt の走査と同じ（期限の内・再試行の時刻・unavailable でない・sound は normal だけ）。予約の返信を
       // 待つ intent は、失効の回収と同じく送らない（mirror の attempts・lastAttempt が owner より古い。返信の後の選択で終える）。
-      if (intent.priorityGroup === "other" || intent.disposition !== "pending" || deadline == null || reserved.has(intentKey(intent))
+      if (intent.disposition !== "pending" || deadline == null || reserved.has(key)
         || state.channels[intent.channel].kind === "unavailable" || clock.monotonicMs < deadline.retryAtMonotonicMs
         || clock.wallTimeMs >= intent.expiresAt || clock.monotonicMs >= deadline.expiresAtMonotonicMs
         || intent.operation !== "normal" && intent.channel === "sound" || this.attempting(intent)) continue;
@@ -2421,8 +2422,9 @@ class RuntimeCompositionRoot {
       ended.add(intent);
       // AC03 (9): intent 1 つに 1 つの更新。今の門で止めた delivered と同じ形（lossReason なし、印の証拠は owner の採用で possible）。
       this.queueUpdate({ unit: runtimeUnits.find((unit) => unit === intent.unit)!, channel: intent.channel, decisionClock: clock,
-        keys: [intentKey(intent)], updates: [updateOf({ ...intent, disposition: "delivered" })] });
-      this.channelFailing[intent.channel] = false; // AC03 (5): P3-NFR-D-SET=A・P3-NFR-D-MUTE=A
+        keys: [key], updates: [updateOf({ ...intent, disposition: "delivered" })] });
+      // AC03 (5): P3-NFR-D-SET=A・P3-NFR-D-MUTE=A。probe の前は channel が仮の idle なので、使えるかが決まる前に印を動かさない（probe の結果に任せる）。
+      if (this.state.notificationProbeComplete) this.channelFailing[intent.channel] = false;
       this.enqueueDiagnostic(completeDiagnostic({ level: "INFO", component: "host", reason: "notificationSuppressed", unit: intent.unit,
         generation: verdict.settingsVersion, count: stages[verdict.stage] }, clock, this.state.runId));
     }

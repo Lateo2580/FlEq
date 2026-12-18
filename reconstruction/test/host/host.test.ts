@@ -1524,18 +1524,26 @@ describe("P3-CLI-REPL-001 発注 2 の host の command port（P3-CLI-T13 contra
 
   // 契約境界 P4-NGA-AC03 (2)(3): host は受けた門を root の options にも渡し、root が選択の前に終えた EEW は adapter を呼ばない。
   it("P4-NGA-T06 contractBoundary / AC03: 門は root の options にも渡り、門が投げれば EEW は adapter に届き、門なしは undefined", async () => {
-    const eewOff: NonNullable<P2HostConfig["notificationGate"]> = (attempt) => attempt.unit === "U-E" ? { allow: false, stage: "category", settingsVersion: 4 } : { allow: true };
+    // U-E（上の群）は root が選択の前に、U-T の津波注意報（群 other）は host の adapter の前の門で止まる。
+    const off: NonNullable<P2HostConfig["notificationGate"]> = (attempt) => attempt.unit === "U-E" || attempt.unit === "U-T"
+      ? { allow: false, stage: "category", settingsVersion: 4 } : { allow: true };
     const server = await localServer();
     const dirs = await directories();
-    const host = await begin(server.url, dirs, { notificationGate: eewOff });
-    expect(roots.options!.notificationGate).toBe(eewOff);
+    const host = await begin(server.url, dirs, { notificationGate: off });
+    expect(roots.options!.notificationGate).toBe(off);
     await until(() => server.sockets.length === 1);
+    server.sockets[0].send(dataFrame("VTSE41", text("synthetic_VTSE41_e01_311warning").replace("<Kind><Name>津波警報</Name><Code>51</Code>",
+      "<Kind><Name>津波注意報</Name><Code>62</Code>")));
     server.sockets[0].send(dataFrame("VXSE43", vxse43));
-    await until(async () => (await diagnostics(dirs.diagnosticDirectory)).includes("notificationSuppressed"));
+    const suppressed = async () => (await diagnostics(dirs.diagnosticDirectory)).split("\n").filter((text) => text.includes("notificationSuppressed"))
+      .map((text): Record<string, unknown> => JSON.parse(text));
+    await until(async () => { const lines = await suppressed(); return lines.some((line) => line.unit === "U-E") && lines.some((line) => line.unit === "U-T"); });
     expect(deliveries.delivered).toBe(0);
-    const line = (await diagnostics(dirs.diagnosticDirectory)).split("\n").find((text) => text.includes("notificationSuppressed"))!;
-    expect(JSON.parse(line)).toMatchObject({ level: "INFO", component: "host", reason: "notificationSuppressed", unit: "U-E", generation: 4, count: 2 });
-    expect(JSON.parse(line)).not.toHaveProperty("attemptId");
+    for (const line of await suppressed()) {
+      expect(line).toMatchObject({ level: "INFO", component: "host", reason: "notificationSuppressed", generation: 4, count: 2 });
+      // 試行の無い root の終わりは attemptId を持たず、adapter の前の門は持つ。
+      expect("attemptId" in line).toBe(line.unit === "U-T");
+    }
     await host.stop();
 
     const thrower = await localServer();
