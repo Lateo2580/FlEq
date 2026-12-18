@@ -1,14 +1,14 @@
 {
   "meta": {
     "draftedFromOid": "5101ef7de682b62734ce231be085a155f20442ba",
-    "sha256": "da4f057ef7dd9f813ffe4c5754cd16343b28cfccca23e86b5e94365e3f25bf77",
+    "sha256": "5aa4fb3b7e55d7ea4b4e6770b3833e49bb9b093b757cfb3fec62bbd12f47ca05",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P4-NGA-D-WHERE",
         "kind": "統合担当",
-        "A": "composition root が選択の前に門を読み、今の選択が候補として数える pending の intent（selectDelivery が選択に渡す state と選択の条件のまま。ただし走っている試行〔running・stopping〕の intent は除く。境界の場面は P4-NGA-T05 (d)・T08）のうち、門が外へ出ないと答えた上の群（緊急地震速報と津波の緊急、intent の priorityGroup が normalEew か normalTsunamiEmergency）のものを、その場で delivered で終える（owner へ今の intent の更新と同じ形で 1 回送る）。選択はその intent を見ないので、下の群の試行を中断しない。下の群（other）の通知は今のまま（adapter の前の門で止まる）",
+        "A": "composition root が選択の前に門を読み、今の選択が候補として数える pending の intent（selectDelivery が選択に渡す state と選択の条件のまま。ただし走っている試行〔running・stopping〕の intent と、予約の返事を待っている intent〔返事の後の選択で門を読む、AC03 (1)〕は除く。境界の場面は P4-NGA-T05 (d)・T08）のうち、門が外へ出ないと答えた上の群（緊急地震速報と津波の緊急、intent の priorityGroup が normalEew か normalTsunamiEmergency）のものを、その場で delivered で終える（owner へ今の intent の更新と同じ形で 1 回送る）。選択はその intent を見ないので、下の群の試行を中断しない。下の群（other）の通知は今のまま（adapter の前の門で止まる）",
         "B": "（r0〜r2）中断を決めるときだけ門を通し、外へ出ない intent は pending に残して channel が空いた後に adapter の前の門で止める",
         "C": "（退ける）門を、通知の予定（intent）を作る所へ移す。REPL で設定を変えたとき既にある未配送には効かないので今の門も残り、判定が 2 か所になる",
         "recommended": "A",
@@ -132,10 +132,11 @@
       "reconstruction/contracts/p3-tsunami-unit.json"
     ],
     "allowedPaths": [
-      "reconstruction/src/runtime/composition-root.ts（CompositionOptions と constructor と selectDelivery の行の中、新しい private method は class の最後の method の後〔main 6ad47c81 で :2399 の class の閉じ括弧の前〕だけ。それより上には行を足さず消さない〔行の中の書き換えは可〕。evidenceRefs で «» つきで引かれる :143・:365・:463・:646・:813・:966・:986・:992・:1121・:1203・:1239・:1352・:1552・:1716・:1741・:1775・:1794・:1797 は字も変えない。class の最後に行を足すとずれる :2477〔P3-E05P-TYPHOON-001。6ad47c81 で :2462 から付け直し済み〕などの付け直しは統合担当。ずれた行は成果物に書く。selectDelivery・CompositionOptions・constructor と class の終わりより後の行を散文で引く契約〔p3-notice-regen の :1205・:1213・:1219・:1223、p3-clock-check の :263、p3-notify-fail-recover の :113・:238、p3-notice-ledger の :114・:130、p3-cli-repl の :127・:131・:452、p4-display-capacity-002 の :446、p4-persona-walk-tools の :2403、p4-tsunami-multi-event の :2405（同じ file の別の行に旧い番号 :2390 が残る。指す行は同じ :2405）、p4-display-wire-tables.md・p4-order-plan.md の :2438（6ad47c81 では :2453 の行を指す旧い番号）、p4-display-vocab の :2462・:2497 と p4-display-vocab-tables.md の :2505（6ad47c81 では :2477・:2512・:2520 を指す旧い番号）〕は、引かれた行の意味を変えない。変えたか行がずれたら成果物に書く）",
-      "reconstruction/src/host/host.ts（RuntimeCompositionRoot の options を組む行〔:179〕の中だけ。行を足さず消さない。gatedAdapter は変えない。gatedAdapter の行を散文で引く p3-replay-watch.json の :28・:388 と p3-notify-fail-recover.json の :39・:63・:141 の意味を変えない〔変えたら成果物に書く〕。:179 は表の file〔p4-display-shell-tables.md〕が «» で引くので、字を変えたら成果物に書き、付け直しは統合担当）",
+      "reconstruction/src/runtime/composition-root.ts（CompositionOptions と constructor と selectDelivery の行の中、新しい private method は class の最後の method の後〔main 6ad47c81 で :2399 の class の閉じ括弧の前。実装の後は :2399〜:2430 に足し、class の閉じ括弧は :2431〕だけ。それより上には行を足さず消さない〔行の中の書き換えは可〕。evidenceRefs で «» つきで引かれる :143・:365・:463・:646・:813・:966・:986・:992・:1121・:1203・:1239・:1352・:1552・:1716・:1741・:1775・:1794・:1797 は字も変えない。class の最後に行を足すとずれる :2477〔P3-E05P-TYPHOON-001。6ad47c81 で :2462 から付け直し済み。実装の後は :2509、f99390f7 で付け直し済み〕などの付け直しは統合担当。ずれた行は成果物に書く。selectDelivery・CompositionOptions・constructor と class の終わりより後の行を散文で引く契約〔p3-notice-regen の :1205・:1213・:1219・:1223、p3-clock-check の :263、p3-notify-fail-recover の :113・:238、p3-notice-ledger の :114・:130、p3-cli-repl の :127・:131・:452、p4-display-capacity-002 の :446、p4-persona-walk-tools の :2403・:2407〔配送で :2435・:2439 に付け直した〕、p4-tsunami-multi-event の :2405（同じ file の別の行に旧い番号 :2390 が残る。指す行は同じ :2405。配送で :2437 に付け直した。:2390 は reason の記録なので残す）、p4-display-wire-tables.md・p4-order-plan.md の :2438（6ad47c81 では :2453 の行を指す旧い番号。配送で詳細の union の今の行 :2485 に付け直した）、p4-display-vocab の :2462・:2497 と p4-display-vocab-tables.md の :2505（6ad47c81 では :2477・:2512・:2520 を指す旧い番号。配送で今の :2509・:2544 と notices の行 :2553 に付け直した）〕は、引かれた行の意味を変えない。変えたか行がずれたら成果物に書く）",
+      "reconstruction/src/host/host.ts（RuntimeCompositionRoot の options を組む行〔:179〕の中だけ。行を足さず消さない。gatedAdapter は変えない。gatedAdapter の行を散文で引く p3-replay-watch.json の :28・:388 と p3-notify-fail-recover.json の :39・:63・:141 の意味を変えない〔変えたら成果物に書く〕。:179 は表の file〔p4-display-shell-tables.md〕が «» で引くので、字を変えたら成果物に書き、付け直しは統合担当。配送で «70546fc46d529e96» に付け直した）",
       "reconstruction/contracts/p3-cli-repl.types.ts（NotificationGate の行の引数の型と、その上の 2 行のコメントの中だけ。行を足さない。コメントの字は P4-NGA-AC03 (2) のとおり）",
       "reconstruction/test/notification-delivery/gate-abort.test.ts（新しい file。P4-NGA-T01〜T05・T07〜T09）",
+      "reconstruction/test/final-gate/persona-scenes.test.ts（門の引数を 4 欄に絞ったので、詰めていた空の欄を外すだけ。期待は変えない。統合担当の決め、2026-12-19、実装のレビューを受けて）",
       "reconstruction/test/host/host.test.ts（P4-NGA-T06 を「P3-CLI-REPL-001 発注 2 の host の command port」の describe の末尾に足す）",
       "統合担当だけ（配送の commit。実装担当は触らない）: P4-NGA-AC05 の原文の改訂と、check-contract の FAIL になった «» の付け直し"
     ],
@@ -191,6 +192,15 @@
         "unit": "回",
         "scope": "選択 1 回（composition root の selectDelivery 1 回）",
         "source": "AGENTS.md の受信経路の計算量、P3-CLI-RES-04。無いと: 通知 1 件ごとの選択に、下の群まで含めた pending の全件の門の重さが乗る"
+      },
+      {
+        "id": "P4-NGA-RES-03",
+        "target": "オフの後の一括の終わり（選択の前に終える上の群の intent が多いとき。RES-02 は r1 の旧い字で使った番号なので使わない）",
+        "limit": "一括の終わりから全部の返事が owner に採られるまでが件数の 2 乗。終える更新は intent 1 つに 1 つ（AC03 (9)）で、同じ owner・channel の更新は 1 つずつ送り残りは heldUpdates で待ち（composition-root.ts の queueUpdate）、返事 1 つごとに待っている更新の列を 1 回なめ直す（flushHeldUpdates）。件数の上限は U-E・U-T の pending の上限 128 件ずつ（unit ごと）。上限の稀な一括の処理として O(N²) を許す（AGENTS.md の受信経路の計算量）",
+        "unit": "回",
+        "scope": "オフの後の一括の終わり 1 回（終えた intent の全部の返事が採られるまで）",
+        "measurement": "2026-12-19 08:2x、MacBook、HEAD 494424df、owner-harness の実の A1・A7 の道（owner は同じ process、worker の thread をまたぐ分と実の file の書き込みは入らない）。EEW A の desktop と sound の試行を走らせたまま別の EventID の EEW を k 報ためてオフにし、tick 1 回から最後の intentUpdateDone までの performance.now の差: pending 2 件（k=1）0.6・0.8・1.1 ms、16 件 2.8・3.0・3.1 ms、64 件 15.6・16.3・16.3 ms、126 件（上限、running の 2 件と合わせて U-E の 128 件）42.0・43.4・47.2 ms。selectDelivery はおよそ N+3 回、更新と返事は intent 1 つに 1 回ずつ。実の worker の thread をまたぐぶんは長くなる",
+        "source": "統合担当の決め（2026-12-19、実装のレビューを受けて）。無いと: 2 乗になることと上限が契約に無く、件数が増えたときの重さを確かめられない"
       }
     ],
     "workDeadline": null,
@@ -205,7 +215,9 @@
       "下の群（other）の外へ出ない通知: 今のまま adapter の前の門で止まる。中断の理由にならないので、選択の前に外さない",
       "群の決め方（P3-NL-AC11 の priorityGroup）、群の中の順、期限、鳴らし直しの規則（P3-NL-AC06 (2)）、試行の期限（sound 10 秒・desktop 5 秒）と停止の確かめ（1 秒）",
       "notification-delivery.ts（A7）・adapter.ts・cli/notification-gate.ts の判定の中身。設定で外へ出る上位の中断（P2-A7-IR03 のまま）",
-      "旧築（src/）、test/fixtures、sequences.json、manifest"
+      "旧築（src/）、test/fixtures、sequences.json、manifest",
+      "残る差（統合担当の決め、2026-12-19、実装のレビューを受けて）: オンの時に届いて予約に入った上の群の報は、予約の返事を待つ間にオフ→オンと戻すと鳴る（返事の後の選択で門を読む、AC03 (1)）。オフの間に届いた報ではないので作者の決め（P4-NGA-D-RECHECK=A）の外で、直す前と同じ動き",
+      "残る差（統合担当の決め、2026-12-19、実装のレビューを受けて）: mute が時間で明けるちょうどの時に、同じ選択の中でデスクトップ通知の門と音の門が読む時刻がずれ、デスクトップは止まり音は出ることがある（門は読むたびに今の時計を読む、notification-gate.ts:51〜:52・:63）"
     ],
     "acceptanceChecks": [
       {
@@ -232,7 +244,7 @@
       },
       {
         "id": "P4-NGA-AC03",
-        "requirement": "境界と不変条件: (1) 選択の前に終えるのは、今の選択が候補として数える pending の intent（selectDelivery が選択に渡す state と選択の条件のまま。ただし走っている試行〔running・stopping〕の intent は除く。境界の場面は P4-NGA-T05 (d)・T08）のうち、門が外へ出ないと答えた上の群（緊急地震速報と津波の緊急、intent の priorityGroup が normalEew か normalTsunamiEmergency）のものだけ。候補に入らない intent と走っている試行の intent は今と同じ道で終わる（例: 音の backend が無い起動では、オフの EEW の音は今どおり期限で終わる。鳴っている EEW の試行は、オフにしても今どおり最後まで続く）。場面: `notify eew off`。21:00:00.000 大雨の気象警報の音（群 other）が鳴る → 21:00:00.100 EEW の予報と千葉県内房の大津波警報の intent が同時に届く。気象警報の音は大津波警報で中断され、EEW は何も出さずに終わり、大津波警報の音が鳴る (2) host の結線: 門を受けた起動では、root の options に製品の門（cli.ts が渡す notificationGate）が渡る。門が投げた intent は外へ出るとして扱い、選択の前に終えない（今と同じ向き、P3-CLI-AC13 (5) の「鳴らす側に倒す」）。p3-cli-repl.types.ts の NotificationGate の上のコメントの「host は試行を adapter へ渡す直前に 1 回だけ聞き」は「host は試行を adapter へ渡す直前に聞く。composition root も選択の前に上の群の pending の intent に聞き、外へ出ないと答えた intent をその場で delivered で終える（P4-NOTIFY-GATE-ABORT-001）」に改める (3) 選択の前に終えた intent の notificationSuppressed は intent 1 つに 1 件で、形は今の門の診断と同じ（INFO、component host、unit、generation に設定の版、count に段の番号）。試行が無いので attemptId は書かない (4) 答えは intent ごと（channel は intent の欄）: sound off で EEW の音は終わっても、EEW のデスクトップ通知が外へ出るなら、走っている大津波警報のデスクトップの試行は今どおり中断される (5) channelFailing（音声通知の「直前に失敗」）は、選択の前に終えた intent の channel でも、今の門で止めた delivered と同じく下ろす（P3-NFR-D-SET=A・P3-NFR-D-MUTE=A） (6) 利用者に見えない差（今の門で止めた形との差）: 予約、attempts の増加、lastAttempt started の保存、保存の ack の待ちが無い。測定の notificationAdoption の行が出ない (7) 利用者に見える差（良くなる向き）: 下の群の予約が保存の待ちの間に外へ出ない EEW が来ても、予約は取り替えられず遅れない（Q-NGA-PRESTART） (8) 計算量は P4-NGA-RES-01 (9) 終える更新は intent 1 つに 1 つの更新として owner へ送る（同じ更新に複数の intent を入れない）。同じ unit で同時に終える intent のうち 1 つが取消・置換などで先に外れても、ほかの intent の終わりは採られる",
+        "requirement": "境界と不変条件: (1) 選択の前に終えるのは、今の選択が候補として数える pending の intent（selectDelivery が選択に渡す state と選択の条件のまま。ただし走っている試行〔running・stopping〕の intent は除く。予約の返事を待っている intent も除き、返事の後の選択で門を読む〔そのまま終えると owner の attempts と mirror が食い違い、更新が採られない。notice-mark.ts:82・owner-runtime.ts:559〜:565。統合担当の決め、2026-12-19、実装のレビューを受けて〕。境界の場面は P4-NGA-T05 (d)・T08）のうち、門が外へ出ないと答えた上の群（緊急地震速報と津波の緊急、intent の priorityGroup が normalEew か normalTsunamiEmergency）のものだけ。候補に入らない intent と走っている試行の intent は今と同じ道で終わる（例: 音の backend が無い起動では、オフの EEW の音は今どおり期限で終わる。鳴っている EEW の試行は、オフにしても今どおり最後まで続く）。場面: `notify eew off`。21:00:00.000 大雨の気象警報の音（群 other）が鳴る → 21:00:00.100 EEW の予報と千葉県内房の大津波警報の intent が同時に届く。気象警報の音は大津波警報で中断され、EEW は何も出さずに終わり、大津波警報の音が鳴る (2) host の結線: 門を受けた起動では、root の options に製品の門（cli.ts が渡す notificationGate）が渡る。門が投げた intent は外へ出るとして扱い、選択の前に終えない（今と同じ向き、P3-CLI-AC13 (5) の「鳴らす側に倒す」）。p3-cli-repl.types.ts の NotificationGate の上のコメントの「host は試行を adapter へ渡す直前に 1 回だけ聞き」は「host は試行を adapter へ渡す直前に聞く。composition root も選択の前に上の群の pending の intent に聞き、外へ出ないと答えた intent をその場で delivered で終える（P4-NOTIFY-GATE-ABORT-001）」に改める (3) 選択の前に終えた intent の notificationSuppressed は intent 1 つに 1 件で、形は今の門の診断と同じ（INFO、component host、unit、generation に設定の版、count に段の番号）。試行が無いので attemptId は書かない (4) 答えは intent ごと（channel は intent の欄）: sound off で EEW の音は終わっても、EEW のデスクトップ通知が外へ出るなら、走っている大津波警報のデスクトップの試行は今どおり中断される (5) channelFailing（音声通知の「直前に失敗」）は、選択の前に終えた intent の channel でも、今の門で止めた delivered と同じく下ろす（P3-NFR-D-SET=A・P3-NFR-D-MUTE=A） (6) 利用者に見えない差（今の門で止めた形との差）: 予約、attempts の増加、lastAttempt started の保存、保存の ack の待ちが無い。測定の notificationAdoption の行が出ない (7) 利用者に見える差（良くなる向き）: 下の群の予約が保存の待ちの間に外へ出ない EEW が来ても、予約は取り替えられず遅れない（Q-NGA-PRESTART） (8) 計算量は P4-NGA-RES-01 (9) 終える更新は intent 1 つに 1 つの更新として owner へ送る（同じ更新に複数の intent を入れない）。同じ unit で同時に終える intent のうち 1 つが取消・置換などで先に外れても、ほかの intent の終わりは採られる",
         "evidenceRefs": [
           "reconstruction/contracts/p3-cli-repl.json",
           "reconstruction/contracts/p3-cli-repl.types.ts",

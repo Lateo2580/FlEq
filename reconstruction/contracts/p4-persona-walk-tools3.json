@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "b276db2d3b2b8708f7af5eabb01525ea9dff35e20cbe53174575c91147909a20",
+    "sha256": "81331af417aaa2124bf6feaa5e98246a69998de45aa96061e38d35b3f0f3446f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -274,7 +274,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-final-gate.json:148 «2643b7929c5ca422»",
           "reconstruction/contracts/p4-persona-walk-tools.json:462 «3364a3e5ff509c02»",
-          "reconstruction/contracts/p4-persona-walk-tools.json:364 «8a782f539f985a3e»"
+          "reconstruction/contracts/p4-persona-walk-tools.json:364 «6559afae4f844137»"
         ]
       }
     ],

@@ -1,13 +1,13 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "f39554134eeca1fd7ff86da91bc12eebb8ed4e053ed74094c52f68c5979da37d",
+    "sha256": "d027120b6dfbff54e405ac42978e0a43dc5d03720da98b68e600f9c38d659cc9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P2-A7-IR03",
-        "A": "通常運用EEW、通常運用津波緊急、その他の固定3群とし、上位到着時は下位試行をabortする（P3-NOTICE-LEDGER-001で改訂: 群はownerがintentに付けたpriorityGroupを読む、P3-NL-AC11）",
+        "A": "通常運用EEW、通常運用津波緊急、その他の固定3群とし、上位到着時は下位試行をabortする（P3-NOTICE-LEDGER-001で改訂: 群はownerがintentに付けたpriorityGroupを読む、P3-NL-AC11）。上位到着は、設定（通知の門）で外へ出る上位の到着と読む。外へ出ない上位は選択の前に終わり、下位試行を abort しない（P4-NOTIFY-GATE-ABORT-001、統合担当の読み（05:4x「すべて推奨で」））",
         "B": "通常再試行を先着順のまま続ける",
         "recommended": "A",
         "provisional": "A",
@@ -343,7 +343,7 @@
         "unit": "seconds",
         "clock": "monotonic",
         "status": "provisional",
-        "scope": "includes save (with the wait for the save acknowledgement of the generation that recorded the attempt start: at most 1 s for EEW, tsunami and critical, 10 s otherwise, no wait while saving fails; P3-NOTICE-LEDGER-001 P3-NL-DLV-01, DLV-02), queue, abort-stop and dispatch cost",
+        "scope": "includes save (with the wait for the save acknowledgement of the generation that recorded the attempt start: at most 1 s for EEW, tsunami and critical, 10 s otherwise, no wait while saving fails; P3-NOTICE-LEDGER-001 P3-NL-DLV-01, DLV-02), queue, abort-stop and dispatch cost。設定で外へ出ない緊急の intent は選択の前に終わり、数えない（P4-NOTIFY-GATE-ABORT-001）",
         "source": "§6.3/E21"
       },
       {
@@ -462,7 +462,7 @@
       },
       {
         "id": "P2-A7-AC03",
-        "requirement": "P2-A7-ADAPTERに従い、上位到着/所有intent消失（期限失効を除きsuperseded）/失効/timeout/shutdownの理由をabortRequestsでA3へ渡す。runのPromiseだけがNotificationResultを一度返し、abortの戻り値は停止確認だけ。既存Linux/macOS実行ファイルをspawnしてhandle/closeを所有し、停止未確認ならchannel隔離、重ね呼出し0、遅い成功によるdelivered書換え0とする。desktopの表示差はP2-A7-DESKTOP-EXPERIENCEの裁定に従う。",
+        "requirement": "P2-A7-ADAPTERに従い、上位到着（設定〔通知の門〕で外へ出る上位の到着。外へ出ない上位は選択の前に終わり、下位試行を abort しない、P4-NOTIFY-GATE-ABORT-001）/所有intent消失（期限失効を除きsuperseded）/失効/timeout/shutdownの理由をabortRequestsでA3へ渡す。runのPromiseだけがNotificationResultを一度返し、abortの戻り値は停止確認だけ。既存Linux/macOS実行ファイルをspawnしてhandle/closeを所有し、停止未確認ならchannel隔離、重ね呼出し0、遅い成功によるdelivered書換え0とする。desktopの表示差はP2-A7-DESKTOP-EXPERIENCEの裁定に従う。",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]

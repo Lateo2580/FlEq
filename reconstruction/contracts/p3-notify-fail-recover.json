@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "84c2c6269d3d841793ec0a285c4807d9a438897c",
-    "sha256": "757b317b52a8dd008d5412515b6ebfb57f457f6eedd0bf02bdc6ce73188b2814",
+    "sha256": "c0ce94fb812546506d9a8f9f6f1f098a10383796fc3a61509f53eb00a26149ad",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -88,7 +88,7 @@
       {
         "id": "P3-NFR-D-SET",
         "kind": "統合担当",
-        "A": "A7 が結果の照合で notificationAttemptFailed（attemptId がその結果と同じ）を出した試行で立て、結果の kind が delivered の試行で下ろす。ほかの結果（上位群・置換・期限・停止の中断）では変えない",
+        "A": "A7 が結果の照合で notificationAttemptFailed（attemptId がその結果と同じ）を出した試行で立て、結果の kind が delivered の試行で下ろす（選択の前に門で終えた上の群の intent でも下ろす、P4-NOTIFY-GATE-ABORT-001）。ほかの結果（上位群・置換・期限・停止の中断）では変えない",
         "B": "intent が聞かれずに終わったとき（notificationOutcomeUnknown か、notStarted の繰り返しの末の期限）だけ立てる",
         "recommended": "A",
         "provisional": "A",
@@ -318,7 +318,7 @@
       },
       {
         "id": "P3-NFR-AC03",
-        "requirement": "直近の試行が失敗で終わった channel を wire で failing と出す（目的の A10。P3-NFR-D-SET=A・D-BIT-HOME=A・D-SCHEMA=A）: 場面: 20:00 Pi の PulseAudio が落ちる → 21:00:00 EEW の音の試行が paplay の exit 1（adapterRejected）で終わる → 21:00:01 鳴らし直しも失敗し notificationOutcomeUnknown → 21:40 PulseAudio が戻った後の次の音が delivered。(1) 印: root は channel ごとの boolean（2361 行と 2362 行の間に足す private の field、初めは両方 false）を持つ。notificationResult の running・stopping の分岐（1448 行の中）で、A7 の step.diagnostics にその結果の attemptId の notificationAttemptFailed があれば立て、無くて結果の kind が delivered なら下ろす。ほかの結果（上位群・置換・期限・停止の中断、隔離中の channel の結果）では変えない。印は隔離の前の値を引き継ぐ（隔離と、遅い close で戻ることでは変えない）。期限と重なった時間切れ（intent の期限まで試行の期限〔sound 10 秒・desktop 5 秒、notification-delivery.ts:25〕を切ってから選ばれた試行は timeoutAt が期限と同じになる、notification-delivery.ts:83）は、A7 が isExpired（:106〜107）に当てて notificationAttemptFailed を出さないので、期限の中断として数え、印を変えない (2) 渡し方: snapshotInput の 7 番目の引数（219 行。省略は両方 false）→ SnapshotProjectionInput.channelFailing（240 行、types の 149 行）。製品の呼び出し（985 行）は必ず this の印を渡す (3) 表示: view-projector の channel()（744・746 行）は probe の前は checking、unavailable と isolated は同じ名前、それ以外で印が立っていれば failing、立っていなければ available（強さは checking ＞ unavailable ＞ isolated ＞ failing ＞ available）。DisplayChannelView に failing を足す（types の 78 行）(4) 場面では 21:00:00 の結果の後に sound が failing（直す前は available）、21:01 の時点も failing、21:40 の delivered の後は available。時間切れ（A7 が失敗に数えるもの）で隔離して遅い close で戻った channel は failing。上位群の中断で隔離して戻った channel と、期限と重なった時間切れで隔離して戻った channel は、隔離の前の印のまま（前の試行が delivered なら available、adapterRejected などの失敗なら failing）（P3-NFR-D-TIMEOUT-AFTER=A と (1) の引き継ぎ）(5) 印が変わると snapshot の channels が変わり、comparable（view-projector.ts:754）に入っているので新しい snapshot が出る。印の変化だけで新しい仕組みは要らない (6) 受信の hot path の仕事は変えない。結果 1 件ごとに step.diagnostics（多くて 3 件）を 1 回見るだけで、全件×全件の走査も state の直列化もしない (7) 試験 T02 は直す前のコードで (4) の failing の期待で落ちる（今は available）。無いと: PulseAudio が落ちた夜に、画面は「使える」と出し続け、EEW の音が鳴らないことに気づけない",
+        "requirement": "直近の試行が失敗で終わった channel を wire で failing と出す（目的の A10。P3-NFR-D-SET=A・D-BIT-HOME=A・D-SCHEMA=A）: 場面: 20:00 Pi の PulseAudio が落ちる → 21:00:00 EEW の音の試行が paplay の exit 1（adapterRejected）で終わる → 21:00:01 鳴らし直しも失敗し notificationOutcomeUnknown → 21:40 PulseAudio が戻った後の次の音が delivered。(1) 印: root は channel ごとの boolean（2361 行と 2362 行の間に足す private の field、初めは両方 false）を持つ。notificationResult の running・stopping の分岐（1448 行の中）で、A7 の step.diagnostics にその結果の attemptId の notificationAttemptFailed があれば立て、無くて結果の kind が delivered なら下ろす。試行の結果を経ず、選択の前に門で終えた上の群の intent の channel でも下ろす（P4-NOTIFY-GATE-ABORT-001 の AC03 (5)）。ほかの結果（上位群・置換・期限・停止の中断、隔離中の channel の結果）では変えない。印は隔離の前の値を引き継ぐ（隔離と、遅い close で戻ることでは変えない）。期限と重なった時間切れ（intent の期限まで試行の期限〔sound 10 秒・desktop 5 秒、notification-delivery.ts:25〕を切ってから選ばれた試行は timeoutAt が期限と同じになる、notification-delivery.ts:83）は、A7 が isExpired（:106〜107）に当てて notificationAttemptFailed を出さないので、期限の中断として数え、印を変えない (2) 渡し方: snapshotInput の 7 番目の引数（219 行。省略は両方 false）→ SnapshotProjectionInput.channelFailing（240 行、types の 149 行）。製品の呼び出し（985 行）は必ず this の印を渡す (3) 表示: view-projector の channel()（744・746 行）は probe の前は checking、unavailable と isolated は同じ名前、それ以外で印が立っていれば failing、立っていなければ available（強さは checking ＞ unavailable ＞ isolated ＞ failing ＞ available）。DisplayChannelView に failing を足す（types の 78 行）(4) 場面では 21:00:00 の結果の後に sound が failing（直す前は available）、21:01 の時点も failing、21:40 の delivered の後は available。時間切れ（A7 が失敗に数えるもの）で隔離して遅い close で戻った channel は failing。上位群の中断で隔離して戻った channel と、期限と重なった時間切れで隔離して戻った channel は、隔離の前の印のまま（前の試行が delivered なら available、adapterRejected などの失敗なら failing）（P3-NFR-D-TIMEOUT-AFTER=A と (1) の引き継ぎ）(5) 印が変わると snapshot の channels が変わり、comparable（view-projector.ts:754）に入っているので新しい snapshot が出る。印の変化だけで新しい仕組みは要らない (6) 受信の hot path の仕事は変えない（選択の前の上の群の走査は P4-NGA-RES-01 で数える）。結果 1 件ごとに step.diagnostics（多くて 3 件）を 1 回見るだけで、全件×全件の走査も state の直列化もしない (7) 試験 T02 は直す前のコードで (4) の failing の期待で落ちる（今は available）。無いと: PulseAudio が落ちた夜に、画面は「使える」と出し続け、EEW の音が鳴らないことに気づけない",
         "evidenceRefs": [
           "reconstruction/src/view-projector/view-projector.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts",
