@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e893c1489f779a7dd3833dbaa6a62ff5002a91f9",
-    "sha256": "8e42ed925e159c593df11754da34e39ec666f0f0fefda198c1bfe260a0984076",
+    "sha256": "48f47edfc5fc952bcfed8191ededdcc600fd0decd732181789c4d2161f28e029",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -184,7 +184,7 @@
       },
       {
         "id": "P3-DSFT-AC03",
-        "requirement": "両案の影響（コードは足さず、作者の判断カードの材料と、選んだ案の残存として成果物に書く）: (1) 停止の要約の保存の場面は Q-DSFT-MEASURE の表（M1・M2）を正とする。言い切ってよいのは表の行で裏の取れることだけ（M1 は A・B で同じ。M2 の差は初回の要約の残り・reasons・段の中の closeWorker で、標準エラーの行数・終了 code・終わりの時刻は同じ） (2) 場面 iii（CLI の終わり。製品で届く列は未確認で、表の外）: 21:00:30.000 に stop() が戻り、保存の待ちも済む。21:00:30.001 に CLI の flush を呼ぶ（列に行 A）。21:00:30.002 に残った owner の遅い返事で ownerReplyLate（行 B）が入る。B（今の動き）: 行 B は 1 秒の上限の内でも終了時に失われうる（改訂 B 組で P3-DXF-AC03 (6) に書く）。A: CLI の flush は行 B の書き終わりを待ってから戻る。1 秒の上限（P3-DXF-RES-01）の内 (3) 上限: A のとき、書き出しの間に次の行が入るたびに flush の待ちが延びる。CLI は 1 秒、要約の保存は段の期限（5 秒、全体の期限で短くなる）で切れ、切れた後も flush は裏で続く（Q-DSFT-LIVE (2)）。結果が変わるのに、行が期限まで入り続ける必要は無い（M2 は行が 3 つ）",
+        "requirement": "両案の影響（コードは足さず、作者の判断カードの材料と、選んだ案の残存として成果物に書く）: (1) 停止の要約の保存の場面は Q-DSFT-MEASURE の表（M1・M2）を正とする。言い切ってよいのは表の行で裏の取れることだけ（M1 は A・B で同じ。M2 の差は初回の要約の残り・reasons・段の中の closeWorker で、標準エラーの行数・終了 code・終わりの時刻は同じ） (2) 場面 iii（CLI の終わり。製品で届く列は未確認で、表の外）: 21:00:30.000 に stop() が戻り、保存の待ちも済む。21:00:30.001 に CLI の flush を呼ぶ（列に行 A）。21:00:30.002 に残った owner の遅い返事で ownerReplyLate（行 B）が入る。B（今の動き）: 行 B は 1 秒の上限の内でも終了時に失われうる（改訂 B 組で P3-DXF-AC03 (6) に書く）。A: 行 A の追記中に行 B が入り、両行の追記が 1 秒の上限（P3-DXF-RES-01）の内に成功するとき、CLI の flush は行 B の書き終わりを待ってから戻り、行 B は残る (3) 上限: A のとき、書き出しの間に次の行が入るたびに flush の待ちが延びる。CLI は 1 秒、要約の保存は段の期限（5 秒、全体の期限で短くなる）で切れ、切れた後も flush は裏で続く（Q-DSFT-LIVE (2)）。結果が変わるのに、行が期限まで入り続ける必要は無い（M2 は行が 3 つ）",
         "evidenceRefs": [
           "reconstruction/src/runtime/shared-runtime.ts:208 «8182f070ff89daae»",
           "reconstruction/src/runtime/shared-runtime.ts:187 «42e33b10b796c045»",
