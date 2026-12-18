@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "38831d5951781a669358c214cba6a506b60c28b3",
-    "sha256": "f23c33290584e66279bace439e21321490633d20ff80a6e53ed2552b9dc8046b",
+    "sha256": "5db0abc423c09b4e49c43eb3d18eacf0586189463427c771122fce53b8825e8b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -180,7 +180,7 @@
       "地震（seismic.ts）・EEW（eew.ts）・長周期地震動の観測情報の EventID の検査（P4-TME-D-SCOPE=A）",
       "並びの全部の番号を画面・通知に出すこと。端末の末尾の EventID は今の Head/EventID の字のまま（P4-TME-AC06）",
       "津波の電文の Body/Earthquake（震源・M）を読むこと（読み通し T-10、N0 の範囲の外の論点）",
-      "取り直しの一覧のキー（recovery.ts:201 の bodyKey）と本文の上限 300（composition-root.ts:2390）。P4-TME-D-RECOVERY-KEY=A で変えない: recovery.ts:82 が EventID の字をそのまま頭に持つので「A」と「A B」は別のキーのままで、同じ地震の並びの報 1 通分だけ本文が多い。今の main でも並びの報の本文を取る（取ってから断る）ので、本文の数は今の main と同じ（Q-TME-DRAFT-FACTS (3)、分岐の reason）",
+      "取り直しの一覧のキー（recovery.ts:201 の bodyKey）と本文の上限 300（composition-root.ts:2405）。P4-TME-D-RECOVERY-KEY=A で変えない: recovery.ts:82 が EventID の字をそのまま頭に持つので「A」と「A B」は別のキーのままで、同じ地震の並びの報 1 通分だけ本文が多い。今の main でも並びの報の本文を取る（取ってから断る）ので、本文の数は今の main と同じ（Q-TME-DRAFT-FACTS (3)、分岐の reason）",
       "VTSE41 の若干の海面変動の有効期限（T0）と、active の注意報が期限を持たないこと（読み通し T-02 の後半。本契約は解除の報が断られない所まで）",
       "U-T の保存の形式・codec・schemaVersion、wire と view の型",
       "旧築（src/）",

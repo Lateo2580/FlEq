@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "50e0f11d6f9ce62fd9078edba44bb2eddc261da5a5b47e6f3b50d7a4c07c7c86",
+    "sha256": "73d2736a7c0c8a7e510f92def444d1001e1491b0f0974e8f2256ea847e35fae1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -236,7 +236,7 @@
       },
       {
         "id": "P3-CSTOP-AC02",
-        "requirement": "止めた後の最初の試行と起動の辿り（P3-CSTOP-D-WALK=A・P3-CSTOP-D-WSURL=A）: (1) connect の先頭（:393 の行 let url: string; の頭）に、stopping が null でなければ \"stopped\" を返す確かめを置く（:393 の行の中身だけ）。startDmdataSocket は先頭（:368）で停止を確かめずに一覧 2 本を送るので、無いと時期 (ii) で一覧 2 本が出る。2 回目以後の試行は startConnect（:244）と reconnect が先に停止を確かめるので、効くのは :579 の最初の試行だけ。:579 の行は他の契約の «» 3 本が引くので変えない (2) :560 の条件（config.dmdata != null && walk != null）に stopping == null を足す（:560 の行の中身だけ）。停止の後に起動の辿り（walkList、:564）と取り直し（root.attachRecovery、composition-root.ts:2073〜:2083）を始めない。:543・:548・:550・:558・:559 はそのまま (3) { wsUrl } の起動で stopRequest を abort しておくと、最初の試行が \"stopped\" になり :581 が今どおり reject する（{ wsUrl } は最初の試行が opened でなければ reject、P2-A10-AC12）。CLI は { wsUrl } に stopRequest を渡さない（AC03 (3)）ので、FLEQ_WS_URL の起動の端末と終了 code は今のまま",
+        "requirement": "止めた後の最初の試行と起動の辿り（P3-CSTOP-D-WALK=A・P3-CSTOP-D-WSURL=A）: (1) connect の先頭（:393 の行 let url: string; の頭）に、stopping が null でなければ \"stopped\" を返す確かめを置く（:393 の行の中身だけ）。startDmdataSocket は先頭（:368）で停止を確かめずに一覧 2 本を送るので、無いと時期 (ii) で一覧 2 本が出る。2 回目以後の試行は startConnect（:244）と reconnect が先に停止を確かめるので、効くのは :579 の最初の試行だけ。:579 の行は他の契約の «» 3 本が引くので変えない (2) :560 の条件（config.dmdata != null && walk != null）に stopping == null を足す（:560 の行の中身だけ）。停止の後に起動の辿り（walkList、:564）と取り直し（root.attachRecovery、composition-root.ts:2077〜:2087）を始めない。:543・:548・:550・:558・:559 はそのまま (3) { wsUrl } の起動で stopRequest を abort しておくと、最初の試行が \"stopped\" になり :581 が今どおり reject する（{ wsUrl } は最初の試行が opened でなければ reject、P2-A10-AC12）。CLI は { wsUrl } に stopRequest を渡さない（AC03 (3)）ので、FLEQ_WS_URL の起動の端末と終了 code は今のまま",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts",
           "reconstruction/src/runtime/composition-root.ts",

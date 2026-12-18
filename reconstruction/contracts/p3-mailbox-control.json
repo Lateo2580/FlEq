@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6e152f854c4e2545d3a7fddd1a4a0bec964e60be",
-    "sha256": "769e20dcb92e6fbf290726054f6db8ce58afc785229f2bc2327e6a9ffafa3533",
+    "sha256": "0fc5cd0cb7e82d2f01bbfafc4dade1738b522bd1a112b54011369ec604eaa7a4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -118,7 +118,7 @@
     ],
     "publicFunctions": [
       "Mailbox#complete(completion: ParserSettlement): MailboxStats（control の完了を受ける形を消す。parser の照合は今どおり ParserSettlement の識別子で、不一致・重複はどの実行場所も解放しない）",
-      "Mailbox の他の公開 method（enqueue・takeNext・cancel・removePlace・beginDrain・stats・recordWorkerResponse・isStalled・drainDiagnostics）は名前・引数・戻りの型を変えない（MailboxStats の 2 欄が消えるだけ）"
+      "Mailbox の他の公開 method（enqueue・takeNext・cancel・removePlace・beginDrain・stats・recordWorkerResponse・isStalled・drainDiagnostics）は名前・引数・戻りの型を変えない（MailboxStats の 2 欄が消えるだけ）。P3-EEW-CONFIRM-001 で removePlace の戻りに欄 eew（外した入力に U-E の入力があったか）を 1 つ足した"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない。新しい module・helper file を足さない"

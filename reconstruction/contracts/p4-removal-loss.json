@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "37fbd7f3cf6a175af75067c0ad34efb590b1971d",
-    "sha256": "373dc8794bac6fe165edbde807d0b332ef9bb4fbb4ce77ef3024f60915f7cdd6",
+    "sha256": "d5c757cef724e9b2b3d26744e3383591bc43c4b44482cb5c1c054e1b65669409",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -320,7 +320,7 @@
       "取消のあとも残る表示（U-Q の取消済みの地震 H18、U-F の取消の記録）の印の描き方。残る間は消えていないので removal は付かない",
       "保存の失敗の置き場（spec 16.3 の案）",
       "H17 の「事由を添える」のうち、取消の報そのものの字（Headline・本文）を添えること。本契約の removal は消え方の区分だけ（Q-RL-H17-REASON-TEXT）",
-      "取り直しの確認の判定（composition-root.ts:2320）と hasHole の意味（P4-RL-D-HOLE=B）",
+      "取り直しの確認の判定（composition-root.ts:2324）と hasHole の意味（P4-RL-D-HOLE=B）",
       "通知の字と音（N0）、EEW のカードの寿命と遷移（E0。E0 は本契約の removal を読む）",
       "旧築（src/）と test/fixtures",
       "spec 本体の編集"

@@ -136,7 +136,7 @@
 ### 2.3 件数の分からない欠け（hasHole をそのまま読まない）
 
 - 事実（ヘルツの返事の 1 (g)、事実の表の確かめ 1）: 接続の無い回の採用で `confirmable` の印が付いた後に新しい拒否が来ると、`hole()` の `oldestHole ??= opened`（`checkpoint.ts:903`）が古い印を残し、`hasHole`（`:887`）は偽のまま。H39 が hasHole を読むと、次の取り直しの採用まで欠けを 0 件と出す。
-- 扱い（P4-RL-D-HOLE=B）: InputBoundaries に unit ごとの「印の後に開いた穴」の印を足し、`hole()` で oldestHole が confirmable のときに立て、`resolve()` と `advanceHole()` で下ろす。H39 の読み手は `hasHole(unit) || 印` を読む。確認を出す判定（`composition-root.ts:2320`）と `hasHole` は変えない。
+- 扱い（P4-RL-D-HOLE=B）: InputBoundaries に unit ごとの「印の後に開いた穴」の印を足し、`hole()` で oldestHole が confirmable のときに立て、`resolve()` と `advanceHole()` で下ろす。H39 の読み手は `hasHole(unit) || 印` を読む。確認を出す判定（`composition-root.ts:2324`）と `hasHole` は変えない。
 - 採らなかった A（`hole()` が confirmable を外し、hasHole の意味を変える）は、確かめ 1 の「証拠不足の 1 点」（settleAdopted と recoveryAdopted の間の await）も閉じるが、P3-RB-AC07 (3) の振る舞いを変える。採るなら構造的欠陥台帳の項として別に扱う。
 
 ### 2.4 H28 の未確認の区間を H39 へ

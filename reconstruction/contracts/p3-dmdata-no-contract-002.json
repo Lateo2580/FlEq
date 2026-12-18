@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61e485645be4d0fab9520b1f1b9a13420135188f",
-    "sha256": "f1cda92e3917e5d3c501b8b23a22b868a6489b0eca10e8917be1878f39f4271e",
+    "sha256": "5f673a709371e1f97faf70c7050278dc3baedf8b6338ea9efe5a569574d5e751",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -270,7 +270,7 @@
       "繋ぎ直しのたびに未契約の行を出すこと（同じ絞り方のまま繋ぎ直した確立では出さない、P3-NC2-D-NOTICE-SHAPE）。接続の行と区分の行を繋ぎ直しで出すこと（P3-TL7-D-SESSION-ONCE のまま）",
       "契約を足したとき・外した区分を契約し直したときに、402 を待たずに区分を広げ直すこと（読み直すのは 402 の後だけ。P3-NC2-D-RECONTRACT=A〔作者の裁定〕。繋がっている間に戻すには一覧を決まった間隔で読む仕組みが要る）",
       "読み直しで上限（connectionLimit）を改めること（P3-NC2-D-LIMIT の B）",
-      "取り直しの辿り・鮮度の帳簿・EEW の札が使う区分（host.ts:548・:550・:559〜:561 の config.dmdata.classifications のまま）",
+      "取り直しの辿り・鮮度の帳簿・EEW の札が使う区分（host.ts:548・:550・:559〜:561 の config.dmdata.classifications のまま）。U-E の 10 分の確認は接続の start の区分で決める（P3-EEW-CONFIRM-001）",
       "端末の noContract の文の字（format.ts:818。P3-NC2-D-WHEN=B〔作者の裁定〕で今のまま）と未契約の行の字（format.ts:911。AC09 の行も同じ字）",
       "新しい診断の語・DmdataConnectFailure の値（P3-NC-D-DIAG と同じ）",
       "close code（4807 ほか）を読むこと（P3-NC-D-CLOSE-4807）",
@@ -319,7 +319,7 @@
       },
       {
         "id": "P3-NC2-AC05",
-        "requirement": "変えないもの: (1) 区分の絞りは socket.start に送る区分だけ。取り直しの辿り・鮮度の帳簿・EEW の札（host.ts:548・:550・:559〜:561）は起動の区分 config.dmdata.classifications のまま (2) 端末の noContract の文と出し方（format.ts:818 の FAILURE_TEXT.noContract、output.ts:403。P3-NC2-D-WHEN=B で字は今のまま）。最初の確立の区分の行（output.ts:395〜:397、未契約の行・接続の行・区分の行ほか）は今どおり最初の確立の 1 回だけ。繋ぎ直しで足すのは AC09 の未契約の行だけ (3) 上限（P3-DC3-AC01・AC02）、401・403 の扱い、診断の語、通知、永続 schema（narrowed は保存しない） (4) { wsUrl } の起動と、contracts を渡さない呼び手（既存の試験と npm run watch）は今のまま読み直さない (5) 外した区分を契約し直しても、402 が来るまで narrowed のまま（P3-NC2-D-RECONTRACT=A〔作者の裁定〕。広げ直すのは次の 402 の読み直しか、起こし直し。読み直しは起動の区分から絞る、P3-NC2-D-BASE=A）",
+        "requirement": "変えないもの: (1) 区分の絞りは socket.start に送る区分だけ。取り直しの辿り・鮮度の帳簿・EEW の札（host.ts:548・:550・:559〜:561）は起動の区分 config.dmdata.classifications のまま。U-E の 10 分の確認は接続の start の区分で決める（P3-EEW-CONFIRM-001）。H28 の表示（札）は起動の区分のまま (2) 端末の noContract の文と出し方（format.ts:818 の FAILURE_TEXT.noContract、output.ts:403。P3-NC2-D-WHEN=B で字は今のまま）。最初の確立の区分の行（output.ts:395〜:397、未契約の行・接続の行・区分の行ほか）は今どおり最初の確立の 1 回だけ。繋ぎ直しで足すのは AC09 の未契約の行だけ (3) 上限（P3-DC3-AC01・AC02）、401・403 の扱い、診断の語、通知、永続 schema（narrowed は保存しない） (4) { wsUrl } の起動と、contracts を渡さない呼び手（既存の試験と npm run watch）は今のまま読み直さない (5) 外した区分を契約し直しても、402 が来るまで narrowed のまま（P3-NC2-D-RECONTRACT=A〔作者の裁定〕。広げ直すのは次の 402 の読み直しか、起こし直し。読み直しは起動の区分から絞る、P3-NC2-D-BASE=A）",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts",
           "docs/specs/cli-terminal-output.md"

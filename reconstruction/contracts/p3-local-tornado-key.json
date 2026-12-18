@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "552574ec83bcd2efea49df13111eb889955615001790f21a4974c35dc836b1b9",
+    "sha256": "049faf01ff84011320ea1b4ebd524f63ea315d004e2a5f7d032886534ee581e0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -250,7 +250,7 @@
       },
       {
         "id": "P3-LTK-AC05",
-        "requirement": "取り直しの鍵の例外（束 6 の再確認の P1・P2、統合担当の決め）: (1) 竜巻（VPHW50・VPHW51）では、一覧の鍵（local-bulletins.ts:127、AC01 (1) の末尾の「（竜巻注意）」「（竜巻目撃）」を除いた題）と取り直しの鍵（recovery.ts:200 の bodyKey、`${operation}/${headType}/${官署}/${生の題}`）は揃わない。recovery.ts は変えない（main 2092a5c9 の字のまま） (2) 理由: 取り直しは一覧の頭だけで鍵ごとに受信の遅い 1 件を選ぶ（recovery.ts:226）が、頭だけでは版の順（発表と解除の Control/DateTime、version.ts:36）と本文の検査（P3-C13-TORNADO-SUBJECT の 64 単位の上限、xml-read.ts:17 の trim）を決められず、鍵をまとめると有効な報を失う経路がある。例: 同じ VPHW50・官署で Control/DateTime 13:21 の発表「…（竜巻目撃）」→ 13:19 の解除「…（竜巻注意）」の順に受けると、両方の本文を当てれば解除は stale で記録は active のままなのに、まとめた鍵は後の解除だけを取り、空の状態からの復元で ended になる（local-bulletins-unit.ts:338）。60 字の題の報の後に同じ題へ「（竜巻注意）」を足した 66 字の報があると、まとめた鍵は後者だけを選び、本文の 64 単位の上限で後者は identityInvalid になり、前者も取らない。題の末尾の空白（「…（竜巻目撃） 」と「…（竜巻注意）」）でも、まとめた鍵と本文の鍵がまた分かれる (3) 予算への影響: 同じ型・官署で題の末尾だけが違う組 1 つにつき、取り直しは本文を 1 件多く使う（残りが足りなければ U-M が recoveryLimit、composition-root.ts:2162〜:2163）。製品の動きは main 2092a5c9 と同じ (4) P4-TET2-AC01（p4-terminal-external-text2.json:176）の「bodyKey は本文の側の鍵の題名と同じ字を見続ける」は、竜巻ではこの例外による",
+        "requirement": "取り直しの鍵の例外（束 6 の再確認の P1・P2、統合担当の決め）: (1) 竜巻（VPHW50・VPHW51）では、一覧の鍵（local-bulletins.ts:127、AC01 (1) の末尾の「（竜巻注意）」「（竜巻目撃）」を除いた題）と取り直しの鍵（recovery.ts:200 の bodyKey、`${operation}/${headType}/${官署}/${生の題}`）は揃わない。recovery.ts は変えない（main 2092a5c9 の字のまま） (2) 理由: 取り直しは一覧の頭だけで鍵ごとに受信の遅い 1 件を選ぶ（recovery.ts:226）が、頭だけでは版の順（発表と解除の Control/DateTime、version.ts:36）と本文の検査（P3-C13-TORNADO-SUBJECT の 64 単位の上限、xml-read.ts:17 の trim）を決められず、鍵をまとめると有効な報を失う経路がある。例: 同じ VPHW50・官署で Control/DateTime 13:21 の発表「…（竜巻目撃）」→ 13:19 の解除「…（竜巻注意）」の順に受けると、両方の本文を当てれば解除は stale で記録は active のままなのに、まとめた鍵は後の解除だけを取り、空の状態からの復元で ended になる（local-bulletins-unit.ts:338）。60 字の題の報の後に同じ題へ「（竜巻注意）」を足した 66 字の報があると、まとめた鍵は後者だけを選び、本文の 64 単位の上限で後者は identityInvalid になり、前者も取らない。題の末尾の空白（「…（竜巻目撃） 」と「…（竜巻注意）」）でも、まとめた鍵と本文の鍵がまた分かれる (3) 予算への影響: 同じ型・官署で題の末尾だけが違う組 1 つにつき、取り直しは本文を 1 件多く使う（残りが足りなければ U-M が recoveryLimit、composition-root.ts:2166〜:2167）。製品の動きは main 2092a5c9 と同じ (4) P4-TET2-AC01（p4-terminal-external-text2.json:176）の「bodyKey は本文の側の鍵の題名と同じ字を見続ける」は、竜巻ではこの例外による",
         "evidenceRefs": [
           "reconstruction/src/recovery/recovery.ts",
           "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
