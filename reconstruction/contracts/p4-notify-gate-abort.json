@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "5101ef7de682b62734ce231be085a155f20442ba",
-    "sha256": "752211547316d8e786dfb511d3ccca0c7f1c98510cda4e2ee893dc7108762df5",
+    "sha256": "da4f057ef7dd9f813ffe4c5754cd16343b28cfccca23e86b5e94365e3f25bf77",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -105,7 +105,7 @@
     "contractId": "P4-NOTIFY-GATE-ABORT-001",
     "mode": "implementation",
     "objective": "設定（notify・sound・mute）で外へ出ない上の群（緊急地震速報と津波の緊急、intent の priorityGroup が normalEew か normalTsunamiEmergency）の通知を、選択の前にその場で終え、鳴っている下の群の通知の試行を中断させない（構造的欠陥台帳 201、外部レポートの B1。直す向きは 統合担当の読み（05:4x「すべて推奨で」））。`notify eew off` で大津波警報の音が鳴っている間に EEW が届いても、大津波警報のデスクトップ通知は出て、音は途中で切れない。オフの間に届いた EEW は、後で通知をオンに戻しても mute が明けても、デスクトップ通知も音も出さない（作者裁定 2026-12-19 06:56）。終わり方（delivered・notificationSuppressed・印の証拠 possible・取消の通知の条件）は今の門で止めた通知と同じ。設定で外へ出る上位の通知は今どおり中断する（P2-A7-IR03 に読みを足す）",
-    "baseOid": "unassigned",
+    "baseOid": "7ab0d2d3af1fef3f7f447e1f0bb514a18ccb09c2",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
