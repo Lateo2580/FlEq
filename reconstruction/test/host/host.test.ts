@@ -2575,17 +2575,21 @@ it("P3-ECF-T01: EEW の区分の無い start で繋がった dmdata の接続は
   rest.start = opened(server.url, 71);
   rest.close = async () => ({ kind: "ok" });
   // 起動の区分は subscription（EEW の 2 つ）のまま。telegram.* を足すと起動の辿りが本物の一覧の REST へ出る（dmdata-rest の mock の外）。
-  const host = await startDmdata(dirs);
+  const observations: P2HostObservation[] = [];
+  const host = await startDmdata(dirs, observations);
   await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1);
   server.sockets[0].send(JSON.stringify({ type: "start", socketId: 71, classifications: ["telegram.volcano"], time: startTime() }));
-  await until(() => host.status().connection === "connected");
+  // connected は WS の OPEN だけで立つので、start を受理したこと（status の区分）を待つ。
+  await until(() => host.status().classifications?.join() === "telegram.volcano");
   // frame が 90 秒届かないと host が切るので、60 秒ごとに ping を送って 11 分進める。
   for (let ping = 1; ping <= 11; ping += 1) {
     skew.ms += 60_000;
     server.sockets[0].send(JSON.stringify({ type: "ping", pingId: `ecf-${ping}` }));
     await until(() => server.received.length === ping);
   }
-  await pause(1_300);
+  // 11 分進めた後の host の tick を待つ（tick の行は同じ tick の root.tick の直前に出るので、行が見えた時には root.tick も済んでいる）。
+  const advanced = performance.now();
+  await until(() => observations.some((o) => o.kind === "mailbox" && o.trigger === "tick" && o.monotonicMs > advanced));
   expect([server.sockets.length, server.sockets[0].readyState]).toEqual([1, 1]);
   expect((await hostLines(dirs.diagnosticDirectory)).filter((line) => line.reason === "connectionLivenessExpired")).toEqual([]);
   expect((await snapshot(host.displayPort)).current.eew.items[0].confirmation.state).toBe("unconfirmed");

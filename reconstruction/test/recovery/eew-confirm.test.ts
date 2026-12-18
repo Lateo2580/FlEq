@@ -260,8 +260,10 @@ describe("P3-ECF-T07 contractBoundary: the later of the connection and the owner
     await t.hang("07:09:45");
     t.refuse("07:09:59");
     await t.resume("07:10:00");
+    await t.tick("07:19:59");
+    expect(t.both()).toEqual(["unconfirmed", "unconfirmed"]);
     await t.tick("07:20:00");
-    expect(t.both()).toEqual(["unconfirmed", "confirmed"]);
+    expect([t.both(), t.confirmedAt("training")]).toEqual([["unconfirmed", "confirmed"], at("07:20:00")]);
   });
 
   it("(vi) a refusal for the stopped owner: unconfirmed for the rest of the run, across a reconnection", async () => {
