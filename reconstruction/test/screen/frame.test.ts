@@ -497,7 +497,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     { name: "P4-EFR-T02 F6: X と津波を上げ、津波が E の警報で下り、X が伸びて D・E を新しく覆い、D の警報で X が下りる", list: withX,
       steps: [set({ homeHeight: 323 }), [600, 800], [600, 500], set({ homeHeight: 400 }, { E: "warning" }), set({ tsunami: false, homeHeight: 258.5, size: { X: 288.5 } }, { E: "warning" }),
         set({}, { D: "warning", E: "warning" })],
-      mid: { 3: { raised: ["X"], base: [] }, 4: { raised: ["X"], layer: { D: "middle", E: "middle" } } }, end: { raised: [], layer: { D: "top" } } },
+      mid: { 3: { raised: ["X"], base: [] }, 4: { raised: ["X"], base: [{ id: "D", report: "forecast" }, { id: "E", report: "warning" }], layer: { D: "middle", E: "middle" } } }, end: { raised: [], layer: { D: "top" } } },
     { name: "P4-EFR-T03 F1: 300px で開いて D だけを覆い、817px に伸びて E を覆い、E の警報で閉じる", steps: [openTo(300), [600, 800], openTo(817), warn("E")],
       mid: { 2: { open: true, layer: { E: "middle" } } }, end: { open: false, layer: { D: "top", E: "top" } } },
     { name: "P4-EFR-T03 F3: 設定した地域を上げて D を下げ、伸びて E も覆い、E の警報で下りる", list: homeOnly, steps: [[600, 100], grow(400), warn("E")],
@@ -533,9 +533,9 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
       screen.sync();
       scene.steps.forEach((step, k) => {
         if (typeof step === "function") { step(env); screen.publish(); if (every) screen.draw(); } else { screen.draw(); screen.press(step[0], step[1]); }
-        // 途中の確かめは別に組んだ frame で読む（screenFrame は状態を変えず、押下が当たる frame も替えない）
+        // 途中の確かめは描く側だけで、その回に描いた frame で読む（描かない側で frame を組むと、受信の間に割りの計算を挟む）
         const mid = scene.mid?.[k];
-        if (mid != null) expect(look(screenFrame(input(live, { shell: screen.shell() }))), `step ${k}`).toMatchObject(mid);
+        if (mid != null && every) expect(look(screen.frame()), `step ${k}`).toMatchObject(mid);
       });
       screen.draw();
       return look(screen.frame());

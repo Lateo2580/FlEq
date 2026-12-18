@@ -315,16 +315,20 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
     // 受信で新しく下がったカード（今覆われていて基準が無い）は、受ける前の報で基準を採る。取消は予報と同じに扱う（P4-EFR-AC01 (1)、D-BEFORE-REPORT・D-CANCEL）。
     // before は state.eew の順（組が同じ受信だけが frame と一緒に渡す）。報の区分が分からないカードは採らない
     const before = event.before ?? [];
+    // 照合は受信 1 回に 1 つずつ作る id→添字と基準の id で行う（全件×全件にしない、AGENTS.md §受信経路の計算量）
+    const at = new Map(frame == null ? [] : state.eew.map((id, i) => [id, i] as const));
+    const hasBase = new Set(frame == null ? [] : state.base.map((item) => item.id));
     const taken = frame == null ? [] : state.eew.flatMap((id, i): ShellBase[] => {
       const was = before[i] ?? null;
-      return was == null || !isCovered(covers[i]) || state.base.some((item) => item.id === id) ? [] : [{ id, report: was === "cancel" ? "forecast" : was }];
+      return was == null || !isCovered(covers[i]) || hasBase.has(id) ? [] : [{ id, report: was === "cancel" ? "forecast" : was }];
     });
     const all = taken.length === 0 ? state.base : [...state.base, ...taken];
     // 基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
     const fired = new Set<string>();
     if (frame != null) for (const item of all) {
-      if (item.report !== "forecast" || report[state.eew.indexOf(item.id)] !== "warning") continue;
-      const cover = covers[state.eew.indexOf(item.id)] ?? [];
+      const i = at.get(item.id) ?? -1;
+      if (item.report !== "forecast" || report[i] !== "warning") continue;
+      const cover = covers[i] ?? [];
       // 今覆う物が無ければ下ろす物も無いので、基準は残す（また覆われた時に戻す、S31）
       if (!isCovered(cover)) continue;
       fired.add(item.id);
@@ -334,7 +338,7 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
     }
     // この受信で採った基準は、覆う物が同じ受信で全部下りたら残さない（画面では一度も覆われていない、P4-EFR-D-NO-BASE-WHEN-LOWERED）
     const stillCovered = (cover: ShellCover) => cover === "right" ? rightRaised : cover === "open" ? open : cover.some((id) => !lowered.has(id));
-    const dropped = new Set([...fired, ...taken.filter((item) => !stillCovered(covers[state.eew.indexOf(item.id)])).map((item) => item.id)]);
+    const dropped = new Set([...fired, ...taken.filter((item) => !stillCovered(covers[at.get(item.id) ?? -1] ?? [])).map((item) => item.id)]);
     const raised = lowered.size === 0 ? state.raised : state.raised.filter((id) => !lowered.has(id));
     const base = frame == null ? state.base : liveBase(dropped.size === 0 ? all : all.filter((item) => !dropped.has(item.id)), frame.cards, open, rightRaised, raised);
     // 組・右の列のカードの有無・報の区分のどれかが変われば新しい object にして、旧い frame への押下を止める（P4-DS2-D-NEW-RIGHT=C、P4-EEW2-AC07 (1)）
