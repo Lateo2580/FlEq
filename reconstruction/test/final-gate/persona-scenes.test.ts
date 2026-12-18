@@ -259,11 +259,11 @@ const bodyHash = (text: string): string => {
 // P4-PWT-AC01（Q2=A）: 歩きの通知は、CLI が既定の設定（設定ファイルが空）で host に渡す門を通るものだけ。既定の設定は mute が無いので時計を読まない。
 const fixedClock = () => ({ wallTimeMs: 0, monotonicMs: 0 });
 const defaultGate = createNotificationGate(notificationSettingsFrom({}, fixedClock), fixedClock);
-// 門で止めた段（通れば null）。門が読むのは channel・unit・subject・payload の level だけなので、場面の試行に無い欄は空の値で埋める。
+// 門で止めた段（通れば null）。門が読むのは channel・unit・subject・payload の level だけ（P4-NOTIFY-GATE-ABORT-001 で引数をその 4 欄に絞った）。
 function stoppedAt(attempt: SceneAttempt): "sound" | "category" | "mute" | null {
   const unit = runtimeUnits.find((item) => item === attempt.unit);
   if (unit == null) throw new Error(`unknown unit ${attempt.unit}`);
-  const verdict = defaultGate({ ...attempt, unit, attemptId: "", intentId: "", operation: "normal", selectedAtMonotonicMs: 0, timeoutAtMonotonicMs: 0, expiresAt: 0 });
+  const verdict = defaultGate({ ...attempt, unit });
   return verdict.allow ? null : verdict.stage;
 }
 const passed = (attempt: SceneAttempt): boolean => stoppedAt(attempt) == null;
