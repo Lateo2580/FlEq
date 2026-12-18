@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "4560f77497b852d3a86edf556313fc99de66d009a36a9a7de7f6c3294420dfb4",
+    "sha256": "ca4e6617f186ead294c8719f2f37afa6b32a8a4dab1f2ee5c93baa1a88984668",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -41,7 +41,7 @@
       {
         "id": "P4-EEW2-D-BASE-IN-SHELL",
         "kind": "統合担当",
-        "A": "下げた時の報の区分（比べる基準）は ShellState だけが持つ。基準を取るのは、暗いカードを押して上げる press と暗い今日の地震を押して開く press で新しく下がるカード。受信で新しく下がったカードも（P4-EEW-FRONT-001 の AC01 (1)）（P4-EEW-FRONT-001 で改めた）。値はその時の ShellState が持つ今の報の区分。sync が運ぶのは今の報の区分だけで、基準は運ばない",
+        "A": "下げた時の報の区分（比べる基準）は ShellState だけが持つ。基準を取るのは、暗いカードを押して上げる press と暗い今日の地震を押して開く press で新しく下がるカード。受信で新しく下がったカードも（P4-EEW-FRONT-001 の AC01 (1)）（P4-EEW-FRONT-001 で改めた）。押下で新しく下がったカードは押した時の報、受信で新しく下がったカードは P4-EEW-FRONT-001 の AC01 (1) に定める値を基準とする（P4-EEW-FRONT-001 で改めた）。sync は基準を運ばない",
         "B": "基準を wire（projector）が持つ",
         "recommended": "A",
         "provisional": "A",
@@ -400,7 +400,7 @@
       "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame"
     ],
     "publicFunctions": [
-      "変える口: EewAreaRow.cd の型（電文の字の DisplayCutText か null）。ShellEvent の sync に AC07 の今の報の区分を、ShellState に報の区分と下げた時の基準を足し（基準は ShellState だけが持ち、下げた時の報の区分を持つ）、ShellCard に報の区分（緊急地震速報のカードだけが持ち、ほかは null。shellSync はここから AC07 (1) の区分を作る）と取消のカードの中身の高さ（px。取消でないカードと緊急地震速報でないカードは null）の 2 欄を足し、slot の番号を列と段にする（AC04 (1)）。ShellEvent の sync に集めた左の列のカードの id の組（left）と、snapshot を採った時に組んだ frame（frame。基準があるか、上げた状態・開いた状態が残る受信で receiveShell が渡し（P4-EEW-FRONT-001 の AC01 (3)・AC03）（P4-EEW-FRONT-001 で改めた）、ほかは null）を足す（AC07 (1)(7)(8)）。ShellFrame に件数の箱の欄（字と矩形。出さない間は null、AC08 (2)）と開いたカードの矩形の欄（opened。開く press が下がるカードを決める、AC06 (2)）を足す。ShellCardSource の返す型（ShellCard の配列）は変えない。projectDisplayWire・screenFrame・shellSync・placeLayers・reduceShell・eewSlots・clockRect・paginateColumn の名前は変えない。clockRect の引数は緊急地震速報のカードの矩形の列に改める（AC04 (5)）。frame.ts に receiveShell（snapshot を採った時の 1 回）を足して export し、main.ts は snapshot を採るたびにこれを呼ぶ。描く 1 回は screenFrame を呼ぶだけで ShellState を変えない（AC07 (1)(7)）。eew-cards.ts は固定の字の幅の表 FIXED を export する（smoke が量り直す、AC08 (4)）。CARD_SOURCES に緊急地震速報の entry を 1 本足す"
+      "変える口: EewAreaRow.cd の型（電文の字の DisplayCutText か null）。ShellEvent の sync に AC07 の今の報の区分を、ShellState に報の区分と下げた時の基準を足し（基準は ShellState だけが持ち、基準の値は AC07 (2)(3)(6) による。P4-EEW-FRONT-001 で改めた）、ShellCard に報の区分（緊急地震速報のカードだけが持ち、ほかは null。shellSync はここから AC07 (1) の区分を作る）と取消のカードの中身の高さ（px。取消でないカードと緊急地震速報でないカードは null）の 2 欄を足し、slot の番号を列と段にする（AC04 (1)）。ShellEvent の sync に集めた左の列のカードの id の組（left）と、snapshot を採った時に組んだ frame（frame。基準があるか、上げた状態・開いた状態が残る受信で receiveShell が渡し（P4-EEW-FRONT-001 の AC01 (3)・AC03）（P4-EEW-FRONT-001 で改めた）、ほかは null）を足す（AC07 (1)(7)(8)）。ShellFrame に件数の箱の欄（字と矩形。出さない間は null、AC08 (2)）と開いたカードの矩形の欄（opened。開く press が下がるカードを決める、AC06 (2)）を足す。ShellCardSource の返す型（ShellCard の配列）は変えない。projectDisplayWire・screenFrame・shellSync・placeLayers・reduceShell・eewSlots・clockRect・paginateColumn の名前は変えない。clockRect の引数は緊急地震速報のカードの矩形の列に改める（AC04 (5)）。frame.ts に receiveShell（snapshot を採った時の 1 回）を足して export し、main.ts は snapshot を採るたびにこれを呼ぶ。描く 1 回は screenFrame を呼ぶだけで ShellState を変えない（AC07 (1)(7)）。eew-cards.ts は固定の字の幅の表 FIXED を export する（smoke が量り直す、AC08 (4)）。CARD_SOURCES に緊急地震速報の entry を 1 本足す"
     ],
     "allowedDependencies": [
       "既存の依存だけ"
@@ -460,7 +460,7 @@
       "移したカードを取消のカードの下へ詰める置き場（作者 2026-12-13 19:31・2026-12-14 の答え、P4-EEW2-D-PLACEMENT-1214）: 後の置き場の契約（Q-EEW2-PLACEMENT）。本契約は決まった位置（AC04 (2)）",
       "spec・DS・計画の字の改訂（表 §8）: 統合担当が配送で当てる",
       "受信から次に描くまでの間の押下が古い画面に当たる件（ヘルツの 6 巡目の P1-2。今の main にもっと広い形であり、本契約で増えていない）: 構造的欠陥台帳 192、P4-EEW-FRONT-001 が受ける（P4-EEW-FRONT-001 で改めた）",
-      "開いたカードが受信で新しく覆った、押していないカード（上げたカードが覆った分も同じに扱うかは統合担当の読みで、別の契約で決める）が警報になったときに前に出すこと（作者の答え 2026-12-16 12:1x「前に出す（開いたカードを閉じる）」）は P4-EEW-FRONT-001 が受ける（P4-EEW-FRONT-001 で改めた）。作者の裁定 2026-12-16 12:3x（AskUserQuestion で選んだ label「「前に出す」を別の契約に送る」）。それまでは、そのカードは覆ったカードの下で暗いまま"
+      "開いたカードと押して上げたカードが受信で新しく覆った、押していないカードが警報になったときに前に出すこと（作者の答え 2026-12-16 12:1x「前に出す（開いたカードを閉じる）」）は P4-EEW-FRONT-001 が受ける（P4-EEW-FRONT-001 で改めた）。作者の裁定 2026-12-16 12:3x（AskUserQuestion で選んだ label「「前に出す」を別の契約に送る」）。E0 1b の配送の時点では、そのカードは覆ったカードの下で暗いままだった"
     ],
     "acceptanceChecks": [
       {
