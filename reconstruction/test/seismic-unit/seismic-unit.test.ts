@@ -1361,3 +1361,11 @@ it("P4-UQ-REDUCE-PERF-002 P4-UQR2-T01 contractBoundary / P4-UQR2-AC02: 名前の
     [["WARN", "requiredStructureInvalid"], ["WARN", "requiredStructureMissing"]],
     [["serial", null], ["hypocenter", null], ...Array.from({ length: 14 }, (_, index) => ["name", String(9900100 + index)])], true]);
 });
+
+describe("P4-NOTICE-TEXT-SOUND-001 P4-NTS-T01 regression / P4-NTS-AC01: U-Q の通知の M の字", () => {
+  it("巨大地震の description・description の無い不明・数値の規模を desktop の本文に出す", () => {
+    const body = (file: string) => send(emptyState(), file).intents.find((item) => item.channel === "desktop")?.payload.body;
+    const bodies = ["33_12_01_240613_VXSE52", "synthetic_phase5a_magnitude_unknown", "synthetic_VXSE53_station_values"].map(body);
+    expect([bodies[0]?.includes("M8を超える巨大地震"), bodies[1]?.includes("M不明"), bodies[2]?.includes("M3.0"), bodies]).toEqual([true, true, true, bodies]);
+  });
+});

@@ -502,11 +502,11 @@ function intensityLabel(value: SeismicIntensityValue, scale: "intensity" | "lg")
   const from = label(value.from), to = label(value.to);
   return from != null && to != null ? `${from}〜${to}` : from ?? to;
 }
-function magnitudeLabel(value: MaterialValue): string | null {
+function magnitudeLabel(value: MaterialValue, description: string | null): string | null { // 端末の magnitudeText と同じ規則（telegram-foundation.md の「巨大 Magnitude は description を表示源」）。32 字は器の上限で今の description は 10 字（P4-NOTICE-TEXT-SOUND-001）
   if (value.kind === "missing" || value.kind === "empty") return null;
-  if (value.kind === "unknown") return "M不明";
+  if (value.kind === "unknown") { const text = (description ?? "").normalize("NFKC").trim(); return text === "" ? "M不明" : cut(text, 32); }
   if (value.kind === "range") return `M${value.value}${value.bound === "lower" ? "以上" : "以下"}`;
-  return `M${value.kind === "number" ? value.value : value.raw.trim()}`;
+  return `M${value.kind === "number" ? value.value.toFixed(1) : value.raw.trim()}`;
 }
 // P3-C7-NOTICE-LEVELS=A: その報自身の全体 MaxInt（長周期は全体 MaxLgInt）で決める。P3-QC-AC06（H08）: 5 弱以上か長周期階級 2 以上は critical。
 function levelOf(candidate: SeismicCandidate): Level {
@@ -535,7 +535,7 @@ function payloadOf(candidate: SeismicCandidate, cancelled: Cancelled | null): Se
   const parts = candidate.kind === "longPeriod"
     ? [hypocenter?.name ?? null, intensity == null ? null : intensityLabel(intensity.maxLgInt, "lg"), maxInt]
       .map((part, index) => part == null || index === 0 ? part : `${index === 1 ? "長周期階級" : "最大震度"}${part}`)
-    : [hypocenter?.name ?? null, hypocenter == null ? null : magnitudeLabel(hypocenter.magnitude),
+    : [hypocenter?.name ?? null, hypocenter == null ? null : magnitudeLabel(hypocenter.magnitude, hypocenter.magnitudeDescription),
       maxInt == null ? null : `最大震度${maxInt}`];
   const joined = parts.filter((part): part is string => part != null && part !== "").join(" / ");
   // 部品が無ければ地震は Headline、それも無ければ Head/Title。長周期は旧築どおり Head/Title に落ちる。
