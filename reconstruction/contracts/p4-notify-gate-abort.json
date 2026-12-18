@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "5101ef7de682b62734ce231be085a155f20442ba",
-    "sha256": "2d2489c29e7c209aa844797ecf2a23b7f9750749ae15cb304477a4f1bc26c842",
+    "sha256": "752211547316d8e786dfb511d3ccca0c7f1c98510cda4e2ee893dc7108762df5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -132,7 +132,7 @@
       "reconstruction/contracts/p3-tsunami-unit.json"
     ],
     "allowedPaths": [
-      "reconstruction/src/runtime/composition-root.ts（CompositionOptions と constructor と selectDelivery の行の中、新しい private method は class の最後の method の後〔class の閉じ括弧の前〕だけ。それより上には行を足さず消さない〔行の中の書き換えは可〕。evidenceRefs で «» つきで引かれる :143・:365・:463・:646・:813・:966・:986・:992・:1121・:1203・:1239・:1352・:1552・:1716・:1741・:1775・:1794・:1797 は字も変えない。class の最後に行を足すとずれる :2462〔P3-E05P-TYPHOON-001〕などの付け直しは統合担当。ずれた行は成果物に書く。selectDelivery・CompositionOptions・constructor と class の終わりより後の行を散文で引く契約〔p3-notice-regen の :1205・:1213・:1219・:1223、p3-clock-check の :263、p3-notify-fail-recover の :113・:238、p3-notice-ledger の :114・:130、p3-cli-repl の :127・:131・:452、p4-display-capacity-002 の :446、p4-persona-walk-tools の :2388、p4-tsunami-multi-event の :2390、p4-display-wire-tables.md・p4-order-plan.md の :2438、p4-display-vocab の :2497・:2505〕は、引かれた行の意味を変えない。変えたか行がずれたら成果物に書く）",
+      "reconstruction/src/runtime/composition-root.ts（CompositionOptions と constructor と selectDelivery の行の中、新しい private method は class の最後の method の後〔main 6ad47c81 で :2399 の class の閉じ括弧の前〕だけ。それより上には行を足さず消さない〔行の中の書き換えは可〕。evidenceRefs で «» つきで引かれる :143・:365・:463・:646・:813・:966・:986・:992・:1121・:1203・:1239・:1352・:1552・:1716・:1741・:1775・:1794・:1797 は字も変えない。class の最後に行を足すとずれる :2477〔P3-E05P-TYPHOON-001。6ad47c81 で :2462 から付け直し済み〕などの付け直しは統合担当。ずれた行は成果物に書く。selectDelivery・CompositionOptions・constructor と class の終わりより後の行を散文で引く契約〔p3-notice-regen の :1205・:1213・:1219・:1223、p3-clock-check の :263、p3-notify-fail-recover の :113・:238、p3-notice-ledger の :114・:130、p3-cli-repl の :127・:131・:452、p4-display-capacity-002 の :446、p4-persona-walk-tools の :2403、p4-tsunami-multi-event の :2405（同じ file の別の行に旧い番号 :2390 が残る。指す行は同じ :2405）、p4-display-wire-tables.md・p4-order-plan.md の :2438（6ad47c81 では :2453 の行を指す旧い番号）、p4-display-vocab の :2462・:2497 と p4-display-vocab-tables.md の :2505（6ad47c81 では :2477・:2512・:2520 を指す旧い番号）〕は、引かれた行の意味を変えない。変えたか行がずれたら成果物に書く）",
       "reconstruction/src/host/host.ts（RuntimeCompositionRoot の options を組む行〔:179〕の中だけ。行を足さず消さない。gatedAdapter は変えない。gatedAdapter の行を散文で引く p3-replay-watch.json の :28・:388 と p3-notify-fail-recover.json の :39・:63・:141 の意味を変えない〔変えたら成果物に書く〕。:179 は表の file〔p4-display-shell-tables.md〕が «» で引くので、字を変えたら成果物に書き、付け直しは統合担当）",
       "reconstruction/contracts/p3-cli-repl.types.ts（NotificationGate の行の引数の型と、その上の 2 行のコメントの中だけ。行を足さない。コメントの字は P4-NGA-AC03 (2) のとおり）",
       "reconstruction/test/notification-delivery/gate-abort.test.ts（新しい file。P4-NGA-T01〜T05・T07〜T09）",
