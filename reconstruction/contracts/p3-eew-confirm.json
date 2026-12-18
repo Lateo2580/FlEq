@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2f938615d124b0bee9fb5e3531865286a5992a3e",
-    "sha256": "d7dda51b5be53aa83565064b30f35114775e2e7d5068fbf657261a89a52fb127",
+    "sha256": "96f8ad8cd8514c33b844c865e069e2a7a5b3de8d7fcebedbdc583fb76b094db7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -118,7 +118,7 @@
     "contractId": "P3-EEW-CONFIRM-001",
     "mode": "implementation",
     "objective": "緊急地震速報（U-E）の 10 分の確認（P3-REC-D-EEW-CONFIRM=B）が、EEW を受けられなかった間を数えて「確認済み」になる 3 件を直す。A2（構造的欠陥台帳 195）: 402 の後の読み直しで dmdata が EEW の区分を許さなくなった接続でも、起動の設定の区分を見て 10 分で確認済みになる（AC01）。A1（台帳 194）: 急ぐ側の owner が応答しない間に host が断った EEW がカードにも欠けの表示にも出ず、確認済みになり、確認済みのまま残る（AC02）。台帳 213: 急ぐ側の owner が停止した時に mailbox から外した EEW も同じく確認済みになる（AC07）。どれも「U-E の報を受けられる状態が途切れずに 10 分続いたときだけ確認済み」にする（AC03）。H28 の表示・断ること自体・U-E に穴を置かない決まりは変えない（AC04）",
-    "baseOid": "unassigned",
+    "baseOid": "877eb226fcfed526ef45a7ecf5e4603673a8dcf4",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
