@@ -502,7 +502,7 @@ function intensityLabel(value: SeismicIntensityValue, scale: "intensity" | "lg")
   const from = label(value.from), to = label(value.to);
   return from != null && to != null ? `${from}〜${to}` : from ?? to;
 }
-function magnitudeLabel(value: MaterialValue, description: string | null): string | null { // 端末の magnitudeText と同じ規則（telegram-foundation.md の「巨大 Magnitude は description を表示源」）。32 字は器の上限で今の description は 10 字（P4-NOTICE-TEXT-SOUND-001）
+function magnitudeLabel(value: MaterialValue, description: string | null): string | null { // kind が unknown のときは端末の magnitudeText と同じく description を出す（telegram-foundation.md の「巨大 Magnitude は description を表示源」）。32 字は器の上限で今の description は 10 字（P4-NOTICE-TEXT-SOUND-001）
   if (value.kind === "missing" || value.kind === "empty") return null;
   if (value.kind === "unknown") { const text = (description ?? "").normalize("NFKC").trim(); return text === "" ? "M不明" : cut(text, 32); }
   if (value.kind === "range") return `M${value.value}${value.bound === "lower" ? "以上" : "以下"}`;
