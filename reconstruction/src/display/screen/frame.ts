@@ -41,11 +41,14 @@ function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, 
 }
 
 // snapshot を採った時の 1 回（合流しない、D3）。状態を変えるのは受けた時と押した時だけで、描く 1 回（screenFrame）は状態を変えない。
-// 基準があれば、受けた時の frame の覆いで戻す判定と基準の外しを当てる（P4-EEW2-AC07 (3)(6)(7)）。描く時に当てると、描く時機で結果が変わる（ヘルツの 5 巡目の P1）
+// 覆う物（基準・開いた状態・上げた状態）があれば、受けた時の frame の覆いで、受信で新しく下がったカードの基準の採り・戻す判定・基準の外しを当てる
+// （P4-EEW2-AC07 (3)(6)(7)、P4-EFR-AC01）。描く時に当てると、描く時機で結果が変わる（ヘルツの 5 巡目の P1）。
+// 受ける前の報は 1 回目の reduce で上書きされるので before で渡す（P4-EFR-D-BEFORE-REPORT）。組が変わった受信は 1 回目で全部空になり、ここで frame を組まない
 function receiveShell(input: ShellFrameInput): ShellState {
   const sync = shellSync(input.state, input.nowMs);
   const shell = reduceShell(input.shell, sync);
-  return shell.base.length === 0 ? shell : reduceShell(shell, { ...sync, frame: screenFrame({ ...input, shell }) });
+  const covering = shell.base.length > 0 || shell.open || shell.rightRaised || shell.raised.length > 0;
+  return shell.eew.length === 0 || !covering ? shell : reduceShell(shell, { ...sync, before: input.shell.report, frame: screenFrame({ ...input, shell }) });
 }
 
 // 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央

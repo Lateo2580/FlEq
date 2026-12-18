@@ -459,8 +459,8 @@ function boot(): void {
     // 描画の止まる間（隠れた tab）も印を溜めない
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
     if (dropped != null) performance.clearMarks(markName("received", dropped));
-    // snapshot を採るたびに sync を当てる（合流しない。D3）
-    shell = receiveShell({ state: client, nowMs: Date.now(), page, innerPage, shell });
+    // snapshot を採るたびに sync を当てる（合流しない。D3）。client が変わった受信は shell を新しい object にし、次に描くまで押下を止める（P4-EFR-AC02、DS-LAYER-23）
+    shell = { ...receiveShell({ state: client, nowMs: Date.now(), page, innerPage, shell }) };
     requestFrame();
   });
   armClock(Date.now());

@@ -58,7 +58,7 @@ const patch = (pattern, replacement) => {
 patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale, y: event\.clientY \/ scale \}\)/, (call) => `(window.__press = { x: event.clientX / scale, y: event.clientY / scale }, ${call})`);
 patch(/const page = \{ left: 0, right: 0 \};/, "const page = window.__page = { left: 0, right: 0 };");
 patch(/const MARK_KEEP = 64;/, "const MARK_KEEP = 2;"); // 追い出しを少ない版で起こす
-patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();");
+patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();"); patch(/listen\(source, "snapshot", \(event\) => \{/, (head) => `${head} window.__snaps = (window.__snaps ?? 0) + 1;`); // P4-EFR-T05: listener に入った数（早い return の前）
 // P4-DS4-T03 の計器（写しの module だけ、製品は変えない）: render() の入口の数と、計算・描画の関数の入口の数
 patch(/function render\(\) \{/, "function render() { window.__renders = (window.__renders ?? 0) + 1;");
 const tally = (name) => (head) => `${head} window.__calls = window.__calls ?? {}; window.__calls.${name} = (window.__calls.${name} ?? 0) + 1;`;
@@ -340,6 +340,39 @@ async function run() {
   await click(1830, 100);
   check("T10-c1 下がったカードを押すと戻る", await until(`(${parentOf("見出し")}) === "cards-middle" && (${parentOf("緊急 0")}) === "cards-top"`, 3000), "戻した後の親");
   check("T10-c1 戻した後の間に中間の層のカードがまたある", await evaluate(`document.elementsFromPoint(1500, 370).some((node) => node.closest("#cards-middle .card")) && !document.elementsFromPoint(1500, 200).some((node) => node.closest("#cards-middle .card"))`), "elementsFromPoint (1500, 370)・(1500, 200)");
+
+  // P4-EFR-T05（P4-EFR-AC02、表 §3 の F8 と対照 1・2）: client が変わった snapshot をまだ描いていない間の押下は何も変えない。C1 と同じ試験用のカードを別の streamId で組む。
+  // rAF は page 側で止めて callback を溜め、戻す時に溜めた順に呼ぶ。listener の処理の終わりは、listener の頭に差し込んだ数（window.__snaps）の増えで見る（listener は同期で走る）
+  const t05 = (sequence, tag) => snapshot(sequence, ["一", "二", "三", "四", "五"].map((value) => value + tag), 3, "smoke-t05");
+  const deliver = async (wire) => { const n = await evaluate(`window.__snaps ?? 0`); server.publishWire(wire, true); return until(`(window.__snaps ?? 0) > ${n}`, 5000); };
+  // 予約された rAF が無いのを見るのと止めるのを 1 つの evaluate で行う（間に時計の tick の rAF が入らない）
+  const hold = () => until(`window.__count().frames === 0 && (() => { window.__held = []; window.__raf = window.requestAnimationFrame;
+    window.requestAnimationFrame = (fn) => { window.__held.push(fn); return -1; }; return true; })()`, 3000);
+  const release = () => evaluate(`(() => { if (window.__raf == null) return false; window.requestAnimationFrame = window.__raf; window.__raf = null;
+    for (const fn of window.__held.splice(0)) fn(performance.now()); return true; })()`);
+  // 押下が pointerdown の handler に届いたことは、差し替えた press の印（window.__press）で見る
+  const pressGap = async () => { await evaluate(`window.__press = null; true`); await click(1500, 370); return until(`window.__press != null`, 3000); };
+  const rightAt = () => evaluate(parentOf("見出し"));
+  const lowerRight = async () => { await click(1830, 100); return until(`(${parentOf("見出し")}) === "cards-middle"`, 3000); };
+  server.publishWire(t05(1, ""), true);
+  const f8 = { ready: await until(`performance.getEntriesByName("fleq:s0:painted:smoke-t05:1", "mark").length === 1 && (${parentOf("見出し")}) === "cards-middle"`) };
+  // (i) F8: 本文の字だけ替えた snapshot を受け、描く前に押す → 描いた後も右の列は上がらない。続けて押すと上がる（押下の入口が生きていることの対照）
+  Object.assign(f8, { held: await hold(), received: await deliver(t05(2, "改")), pressed: await pressGap() });
+  Object.assign(f8, { released: await release(), before: await rightAt(), eew: await evaluate(parentOf("緊急 0")), again: await pressGap() });
+  f8.after = await until(`(${parentOf("見出し")}) === "cards-top"`, 3000);
+  check("P4-EFR-T05 (i) F8: 本文だけ替わった snapshot を描く前の押下は右の列を上げず、描いた後の押下は上げる",
+    f8.ready && f8.held && f8.received && f8.pressed && f8.released && f8.before === "cards-middle" && f8.eew === "cards-top" && f8.again && f8.after, JSON.stringify(f8));
+  // (ii) ヘルツの 2 巡目の ②〜④: 描いた後に止め、本文だけ変えた n を受け、同じ n をもう一度受けてから押す → 描いた後も上げ下げは変わらない
+  const hz = { lowered: await lowerRight(), held: await hold(), changed: await deliver(t05(3, "再")), again: await deliver(t05(3, "再")), pressed: await pressGap() };
+  Object.assign(hz, { released: await release(), after: await rightAt() });
+  check("P4-EFR-T05 (ii) 本文だけ替わった n を受け、描かずに同じ n をもう一度受けた後の押下は何も変えない",
+    hz.lowered && hz.held && hz.changed && hz.again && hz.pressed && hz.released && hz.after === "cards-middle", JSON.stringify(hz));
+  // (iii) 描いた後の再受信: 今の snapshot と同じ streamId・sequence をもう一度受けてから押す → 描いた後に右の列が上がっている
+  const same = { held: await hold(), again: await deliver(t05(3, "再")), pressed: await pressGap() };
+  Object.assign(same, { released: await release(), after: await until(`(${parentOf("見出し")}) === "cards-top"`, 3000) });
+  check("P4-EFR-T05 (iii) 描いた後に同じ streamId・sequence をもう一度受けた後の押下は効く",
+    same.held && same.again && same.pressed && same.released && same.after, JSON.stringify(same));
+  check("P4-EFR-T05 終わりに右の列を戻す", await lowerRight(), "#cards-middle");
 
   // T04（P4-ST-AC03）: 束の中の字の差し替え、鍵の衝突、束とカードの token の class
   const t04Snapshot = (sequence, groups, collide) => ({ ...snapshot(sequence, []), smokeT04: { groups, collide } });

@@ -51,7 +51,7 @@ export type ShellLayerResult = Readonly<{ top: readonly ShellPlacement[]; middle
 
 // 押したことで変わる状態。raised は左の列の上がったカードの id（DS-LAYER-06・15）、rightRaised は右の列のカードを全部上げているか（ページが送られても保つ、DS-LAYER-41・42）、rightCards は最後に見た右の列のカードがあるか（P4-DS2-D-EMPTY-SYNC）、eew は最後に見た緊急地震速報のカードの id の組（DS-LAYER-21）。
 // 下がった緊急地震速報のカードは状態に持たず導く（左の列の場所は上がったカードに重なるもの、右の列の場所は右の列が上がっていれば全部、P4-DS2-D-FALL-ON-PAGE）。
-// report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。base は押下で下げた緊急地震速報のカードの下げた時の報。覆う物は持たず、受けた時に組んだ frame の under から読む。
+// report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。base は押下で下げた緊急地震速報のカードの下げた時の報か、受信で新しく下がったカードの前に出す判定に使う値（受ける前の報、sync の before。取消なら予報、P4-EFR-AC01 (1)）。覆う物は持たず、受けた時に組んだ frame の under から読む。
 // 基準は sync で運ばず、ここだけが持つ（P4-EEW2-D-BASE-IN-SHELL）。
 export type ShellBase = Readonly<{ id: string; report: ShellEewReport }>;
 export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[]; report: readonly (ShellEewReport | null)[];
@@ -61,7 +61,7 @@ export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; ri
 // left は集めた全部の slot の無い左の列のカードの id（消えたカードの id を raised から外す。S4 の「状態から消すのは E0」）。
 // frame はこの state で組んだ frame（受けた時の receiveShell だけが渡し、ほかは null）。戻す判定と基準の外しは frame の under から読む（P4-EEW2-AC07 (3)(6)(7)）
 export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }>
-  | Readonly<{ kind: "sync"; eew: readonly string[]; report: readonly (ShellEewReport | null)[]; left: readonly string[]; openable: boolean; rightCards: boolean; frame: ShellFrame | null }>;
+  | Readonly<{ kind: "sync"; eew: readonly string[]; report: readonly (ShellEewReport | null)[]; left: readonly string[]; openable: boolean; rightCards: boolean; frame: ShellFrame | null; before?: readonly (ShellEewReport | null)[] }>; // before は受ける前の ShellState の report（frame と一緒に receiveShell だけが渡す）
 
 export type ShellDomainKey = keyof DisplayWireSnapshot["current"];
 // 開いている詳細 1 件（D02）。refetch は対象分野の内容版か stream が変わったか、対象分野の unit が新しい snapshot に無いか、応答が 409 versionChanged だった。
