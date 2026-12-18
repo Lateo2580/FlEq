@@ -685,7 +685,7 @@ class RuntimeCompositionRoot {
     const clock = this.clock();
     this.endRefusals(place, clock);
     monitor.stopped = true; this.failDetails(place);
-    monitor.removed = this.mailbox.removePlace(place);
+    const removed = monitor.removed = this.mailbox.removePlace(place);
     this.inFlightInputs.delete(place);
     this.delayedInputs.delete(place);
     this.holdSince.delete(place);
@@ -706,7 +706,7 @@ class RuntimeCompositionRoot {
     }
     this.enqueueDiagnostic(completeDiagnostic({ level: "ERROR", component: `owner.${place}`, reason: "ownerStopped",
       count: monitor.removed.pending + monitor.removed.inFlight }, clock, this.state.runId));
-    this.recoveryOwnerStopped(units);
+    this.recoveryOwnerStopped(units); if (removed.eew) this.holdEew(clock); // P3-ECF-AC07: 停止で外した入力に U-E の入力があった
     this.wake();
     this.evaluateDelivery(clock);
     this.project([], [], clock); return clock;
@@ -744,7 +744,7 @@ class RuntimeCompositionRoot {
         }
         if (judged === "healthy") {
           monitor.stalledReported = monitor.unresponsiveReported = false;
-          this.endRefusals(place, clock);
+          this.endRefusals(place, clock); if (place === executionPlaces["U-E"] && this.eewResumedMs === Infinity) this.eewResumedMs = now; // P3-ECF-AC03 (1)(b): 断りの後に戻った時
         }
       }
       monitor.judged = judged;
@@ -774,7 +774,7 @@ class RuntimeCompositionRoot {
         inputId }, clock, this.state.runId));
     }
     // P3-REC-AC02 (1): host が断った入力（穴 b）は取り直しのきっかけ（停止した owner の unit は requestRecovery が外す）。
-    this.recoveryRefused(headType);
+    this.recoveryRefused(headType); const row = classifyHeadType(headType); if (row.status === "ready" && row.unit === "U-E") this.holdEew(clock); // P3-ECF-AC02: 断った U-E の入力
     return true;
   }
 
@@ -1027,15 +1027,15 @@ class RuntimeCompositionRoot {
 
   // P3-C2-AC06: a well-formed start on the current WS ends reconnecting without waiting for data; confirmation state stays.
   // P3-REC-AC14 (1)・AC13 (1): start の frame の wall が札の終わりの正本（inputDone の reconnected は処理の完了の時刻で遅い）。H41 の周期を許す。
-  recordConnected(firstFrameWallMs: number): void {
+  recordConnected(firstFrameWallMs: number, eew = true): void {
     // P3-REC-AC02 (1): 切れた後の繋がり直し（穴 c）は取り直しのきっかけ。最初の接続も、一覧を引き始めた後に繋がるので 1 回辿る（firstConnectWanted、P3-RR-AC03）。
     const reconnected = this.disconnectedAt != null && !this.socketStarted;
     this.lostThroughSequence = null;
     this.socketStarted = true;
     const now = this.clock().monotonicMs;
     this.eewWindow?.connected(firstFrameWallMs, now);
-    // P3-REC-AC09 (4): U-E の確認の 10 分は繋がりから数える（切断で外す）。
-    if (this.eewWindow != null) this.eewConfirm = { sinceMs: now, epoch: this.state.confirmation.epoch, afterSequence: this.currentSequence() };
+    // P3-REC-AC09 (4)・P3-ECF-AC01: U-E の確認の 10 分は EEW を受けられる接続の繋がりから数える（切断で外す）。eew は dmdata の起動で start の区分に EEW があるか（省くのは { wsUrl } の起動）。
+    this.eewConfirm = this.eewWindow != null && eew ? { sinceMs: now, epoch: this.state.confirmation.epoch, afterSequence: this.currentSequence(), done: false } : null;
     if (reconnected || this.firstConnectWanted) this.requestRecovery(RECOVERABLE_UNITS, null);
     this.firstConnectWanted = false;
   }
@@ -2054,7 +2054,11 @@ class RuntimeCompositionRoot {
   private readonly bodies = new Map<number, Body>();
   private slotsHeld = 0;
   private recoveryCount = 0;
-  private eewConfirm: Readonly<{ sinceMs: number; epoch: number; afterSequence: number }> | null = null;
+  // done: この接続で確認を出した（P3-REC-AC09 (4) の 1 回。U-E の入力の断り・停止での取り外しで下ろす、P3-ECF-AC02 (2)）。
+  private eewConfirm: Readonly<{ sinceMs: number; epoch: number; afterSequence: number; done: boolean }> | null = null;
+  // P3-ECF-AC03 (1)(b): 最後に U-E の入力を断った・停止で外した後に、急ぐ側の owner が healthy に戻った時（monotonic）。断りが無ければ -Infinity、
+  // 戻るまでは Infinity（停止した owner は戻らない）。切断をまたいで持つ。
+  private eewResumedMs = -Infinity;
   // P3-REC-AC02（統合担当の決め、発注 3 の r0 Opus P2-1）: 起動の一覧を最初の接続より前に引き始めた run は、最初の start も取り直しのきっかけ
   // （一覧を引き終えてから繋がるまでに出た報は、一覧にも live にも無い）。
   private firstConnectWanted = false;
@@ -2344,14 +2348,25 @@ class RuntimeCompositionRoot {
     if (sequence > (this.negatives.get(key) ?? -Infinity)) this.negatives.set(key, sequence);
   }
 
-  // P3-REC-AC09 (4)・D-EEW-CONFIRM=B: 繋がりから 10 分、切断が無ければ U-E の normal・training に 1 回。その接続の後に負の証拠のある operation は出さない。
+  // P3-REC-AC09 (4)・D-EEW-CONFIRM=B・P3-ECF-AC03 (1): 繋がりと owner の戻りの遅い方から 10 分、切断が無ければ U-E の normal・training に 1 回。
+  // その接続の後に負の証拠のある operation は出さない（境界は繋がりのまま、AC03 (2)）。
   private confirmEew(clock: ClockReading): void {
     const confirm = this.eewConfirm;
-    if (confirm == null || clock.monotonicMs - confirm.sinceMs < EEW_CONFIRM_MS) return;
-    this.eewConfirm = null;
+    if (confirm == null || confirm.done || clock.monotonicMs - Math.max(confirm.sinceMs, this.eewResumedMs) < EEW_CONFIRM_MS) return;
+    this.eewConfirm = { ...confirm, done: true };
     const scopes = confirmedOperations.filter((operation) => (this.negatives.get(`U-E/${operation}`) ?? -Infinity) <= confirm.afterSequence)
       .map((operation) => ({ unit: "U-E" as const, kind: "unit" as const, operation }));
     if (scopes.length !== 0) this.dispatch({ kind: "coverageVerified", runId: this.state.runId, epoch: confirm.epoch, scopes, clock });
+  }
+
+  // P3-ECF-AC02・AC07・D-REASON=A: U-E の入力を断ったか停止で外した。急ぐ側の owner が healthy に戻るまで 10 分を数えず、U-E の normal・training を
+  // freshnessSuspect で外す（D-OPERATION=A、確認済みの後でも）。外して公開を組み直すのは戻るまでに 1 回（AC05）。EEW を購読しない run の U-E は確認しないので触らない。
+  private holdEew(clock: ClockReading): void {
+    if (this.eewWindow == null || this.eewResumedMs === Infinity) return;
+    this.eewResumedMs = Infinity;
+    if (this.eewConfirm != null) this.eewConfirm = { ...this.eewConfirm, done: false };
+    this.dispatch({ kind: "freshnessSuspected", runId: this.state.runId, epoch: this.state.confirmation.epoch, clock,
+      scopes: confirmedOperations.map((operation) => ({ unit: "U-E" as const, kind: "unit" as const, operation })) });
   }
 
   // P3-REC-AC14 (5): 札の窓を WARN の履歴に 1 件。timestamp は窓の終わり、durationMs は窓の長さ、同じ行を畳ませないよう count 1 を明示する。

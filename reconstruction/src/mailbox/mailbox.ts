@@ -185,15 +185,15 @@ class Mailbox {
 
   // P3-C3B-DEAD-PLACE-INPUT: a stopped owner's items leave in one pass. Pending ones count as cancelled; the in-flight
   // one counts as neither (it was not completed), so a late completion for it releases nothing.
-  removePlace(place: ExecutionPlace): Readonly<{ pending: number; inFlight: number }> {
-    let kept = 0;
-    for (const entry of this.pending) if (entry.place !== place) this.pending[kept++] = entry;
+  removePlace(place: ExecutionPlace): Readonly<{ pending: number; inFlight: number; eew: boolean }> {
+    let kept = 0, eew = this.parserInFlight.get(place)?.envelope.priorityReason === "eewCandidate"; // eew: 外した入力（待ち・処理中）に U-E の入力があった（P3-ECF-AC07）。eewCandidate は host が VXSE43・VXSE45 にだけ付ける
+    for (const entry of this.pending) if (entry.place !== place) this.pending[kept++] = entry; else eew ||= entry.envelope.priorityReason === "eewCandidate";
     const pending = this.pending.length - kept;
     this.pending.length = kept;
     const inFlight = this.parserInFlight.delete(place) ? 1 : 0;
     this.cancelled += pending;
     this.checkLimits();
-    return { pending, inFlight };
+    return { pending, inFlight, eew };
   }
 
   beginDrain(nowMonotonicMs: number): MailboxStats {

@@ -411,7 +411,7 @@ export type RuntimeRestoration = Readonly<Record<RuntimeUnitId,
 
 // P2-A1-CONFIRMATION: restoration success never establishes current completeness.
 // capacityExceeded: 容量の拒否で報を 1 つ取りこぼした unit/operation（P3-CC-AC02）。scopeCapacity（確認の記録を畳んだ印）とは別。
-// freshnessSuspect: 一覧にあって live で受けていない報があった unit/operation（H41、P3-REC-AC13 (3)、順位は P3-REC-D-SUSPECT-RANK=A）。
+// freshnessSuspect: 一覧にあって live で受けていない報があった unit/operation（H41、P3-REC-AC13 (3)、順位は P3-REC-D-SUSPECT-RANK=A）。host が断った U-E の入力と、停止した owner から外した U-E の入力（P3-EEW-CONFIRM-001）。
 // unreadableReport: unit が断った読めない報があった unit/operation（P3-UM-AC13、語の順位は P3-REC-D-SUSPECT-RANK=A、capacityExceeded だけ上書きしない）。
 export type UnconfirmedReason = "startup" | "disconnected" | "scopeCapacity" | "scopeRetired" | "capacityExceeded" | "freshnessSuspect" | "unreadableReport";
 export type ConfirmationScope = Readonly<{ operation: Operation }> & (

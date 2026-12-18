@@ -2566,3 +2566,27 @@ it("P3-CSTOP-T02: host が SIGINT・SIGTERM を聞き始める前に abort し�
   expect([rest.calls, server.sockets.length, attach.mock.calls.length]).toEqual([[], 0, 0]);
   expect((await host.stop()).code).toBe(0);
 });
+
+// P3-ECF-T01 regression（P3-EEW-CONFIRM-001 の AC01、構造的欠陥台帳 195）
+it("P3-ECF-T01: EEW の区分の無い start で繋がった dmdata の接続は、ping で保って 10 分を過ぎても U-E の normal を確認済みにしない", async () => {
+  const server = await localServer();
+  const dirs = await directories();
+  rest.list = listing([]);
+  rest.start = opened(server.url, 71);
+  rest.close = async () => ({ kind: "ok" });
+  // 起動の区分は subscription（EEW の 2 つ）のまま。telegram.* を足すと起動の辿りが本物の一覧の REST へ出る（dmdata-rest の mock の外）。
+  const host = await startDmdata(dirs);
+  await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1);
+  server.sockets[0].send(JSON.stringify({ type: "start", socketId: 71, classifications: ["telegram.volcano"], time: startTime() }));
+  await until(() => host.status().connection === "connected");
+  // frame が 90 秒届かないと host が切るので、60 秒ごとに ping を送って 11 分進める。
+  for (let ping = 1; ping <= 11; ping += 1) {
+    skew.ms += 60_000;
+    server.sockets[0].send(JSON.stringify({ type: "ping", pingId: `ecf-${ping}` }));
+    await until(() => server.received.length === ping);
+  }
+  await pause(1_300);
+  expect([server.sockets.length, server.sockets[0].readyState]).toEqual([1, 1]);
+  expect((await hostLines(dirs.diagnosticDirectory)).filter((line) => line.reason === "connectionLivenessExpired")).toEqual([]);
+  expect((await snapshot(host.displayPort)).current.eew.items[0].confirmation.state).toBe("unconfirmed");
+});

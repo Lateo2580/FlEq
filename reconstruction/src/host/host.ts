@@ -282,7 +282,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     if (typeof socketId !== "number" || !Number.isInteger(socketId) || !isStrings(classifications)) return false;
     note("INFO", "dmdataSocketStarted", socketId);
     if (config.dmdata?.classifications.some((item) => !classifications.includes(item))) note("WARN", "dmdataSubscriptionNarrowed"); forecastGranted = config.dmdata != null && classifications.includes("eew.forecast"); startClassifications = classifications.map((item) => item.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")); if (config.dmdata != null) { const before = lastStart; if (before != null) { const dropped = config.dmdata.classifications.filter((item) => before.includes(item) && !classifications.includes(item)); if (dropped.length > 0) dropCounts = { ...dropCounts, ...Object.fromEntries(dropped.map((item) => [item, (dropCounts[item] ?? 0) + 1])) }; } lastStart = classifications; } // 区分は起動画面の「区分:」の行へ字のまま出るので制御の字を半角の空白に替える。照合は替える前の字で行う（台帳 139、P4-TERMINAL-EXTERNAL-TEXT-002）
-    root.recordConnected(wallTimeMs); // P3-REC-AC14 (1): 札の終わりは新しい WS の最初の frame の wall
+    root.recordConnected(wallTimeMs, config.dmdata == null ? undefined : classifications.some((item) => item === "eew.forecast" || item === "eew.warning")); // P3-REC-AC14 (1): 札の終わりは新しい WS の最初の frame の wall。P3-ECF-AC01: dmdata の起動では、この接続の start の区分に EEW があるか
     emit({ kind: "controlFrame", frameType: "start", monotonicMs: t0, errorClose: null });
     lastFailure = null; establishedAt = lastFrameAt; return true; // P3-DC2-AC03 (4)・AC09 (2): onFrame がこの frame の entry の monotonic を lastFrameAt に書いた直後なので同じ時計の同じ読み
   }
