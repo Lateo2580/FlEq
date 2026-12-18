@@ -1,0 +1,402 @@
+{
+  "meta": {
+    "draftedFromOid": "5101ef7de682b62734ce231be085a155f20442ba",
+    "sha256": "48f37931b063a21e6cffbfe4199cfb39e355e936f770661616d87e948b9d44c7",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-NGA-D-WHERE",
+        "kind": "作者",
+        "A": "中断を決めるときだけ設定の判定（通知の門）を通す。設定で外へ出ない通知は、鳴っている下の群の試行を中断する理由にしない。外へ出ない通知そのものは今と同じく、channel が空いたときに選ばれ、adapter の前の門で止まり delivered で終わる",
+        "B": "選択で門を通し、外へ出ない通知は候補にせず、その場で delivered で終える（unit の記録へ返す処理を composition root に足す）",
+        "C": "（退ける）門を、通知の予定（intent）を作る所へ移す。REPL で設定を変えたとき既にある未配送には効かないので今の門も残り、判定が 2 か所になる。P3-CLI-AC13 (4)「REPL の変更は次の試行から効く」とも合わない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 05:4x）",
+        "ruling": "作者裁定 A（2026-12-19 05:4x「判断事項についてはすべて推奨で進めていただきたい」。推奨は作業ノート（repo 外）の 2026-12-18 の直し方の下調べ（通知と画面）の B1 の案 A。問いと選択肢の字は統合担当）",
+        "reason": "変わるのは中断を決める 1 か所で、門で止めた通知の終わり方（delivered、印の証拠 possible、取消の通知が作られる条件）は今のまま。B は composition root の結果の戻し方（P3-NOTICE-LEDGER-001）まで変わる"
+      },
+      {
+        "id": "P4-NGA-D-IR03",
+        "kind": "作者",
+        "A": "P2-A7-IR03 の A の字「上位到着時は下位試行をabortする」を覆さず、「上位到着」を「設定で外へ出る上位の到着」と読む 1 文を足す。外へ出る EEW・津波緊急は今どおり下の群を中断する",
+        "B": "IR03 の字を改めて、上位の中断そのものをやめる（緊急の初回が下の群の試行の終わりを待つ）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 05:4x）",
+        "ruling": "作者裁定 A（2026-12-19 05:4x「判断事項についてはすべて推奨で進めていただきたい」。下調べの B1 の案 A の「P2-A7-IR03 は「上位到着」を「外へ出る上位の到着」と読む 1 文を足す」を含む）。IR03 の ruling の字は「作者裁定R9とIR03対応表によりA」、A の字は「通常運用EEW、通常運用津波緊急、その他の固定3群とし、上位到着時は下位試行をabortする（P3-NOTICE-LEDGER-001で改訂: 群はownerがintentに付けたpriorityGroupを読む、P3-NL-AC11）」（括弧の中は統合担当が後で足した字）。B の選択肢と「覆さず読みを足す」の分け方は統合担当の字で、作者が受けた推奨の字は「P2-A7-IR03 は「上位到着」を「外へ出る上位の到着」と読む 1 文を足す」と「裁定の目的（再試行が緊急の初回を追い越さない）は変えない。作者に見せる」。R9 の出どころは Q-NGA-R9-SOURCE",
+        "reason": "読みを足す。覆さない。IR03 の reason「通常再試行が緊急初回試行を追い越す経路を閉じる」は変わらない（外へ出る緊急の初回は今どおり下の群を中断して先に出る）。字の範囲は狭まる: 設定で外へ出ない上位の到着では中断しない。外へ出ない上位はどの channel にも出ないので、追い越される「緊急初回試行」がそもそも無い"
+      },
+      {
+        "id": "P4-NGA-D-GATE-REVISE",
+        "kind": "統合担当",
+        "A": "P3-CLI-D-O2-GATE の A の「composition root・notification-delivery.ts・adapter.ts は変えない」を「composition root・adapter.ts は変えない。notification-delivery.ts の選択は中断を決めるときだけ門の答えを受ける（P4-NOTIFY-GATE-ABORT-001）」に改める。門が false の試行を adapter の前で delivered で終える形は変えない",
+        "B": "GATE の字を残し、選択を包む関数を host の側だけで組む（選択の中の中断の判定を host が写して持つ）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-19 起草）",
+        "ruling": "統合担当の決め（2026-12-19 起草、P3-CLI-D-O2-GATE は統合担当の決めなので統合担当が改める）",
+        "reason": "B は中断の判定が 2 か所になる。GATE が B を退けた理由「intent が pending のまま残るので、分野を on に戻した直後や mute が明けたときに TTL の内の古い通知が遅れて鳴る」とは、A はぶつからない: 外へ出ない通知は候補に残り、channel が空いた次の選択で今と同じ形で終わる。待つのは走っている試行の残り（P4-NGA-AC03 の (5)）だけ"
+      },
+      {
+        "id": "P4-NGA-D-RECHECK",
+        "kind": "統合担当",
+        "A": "中断の判定は選択のたびに門を読み直す。外へ出ない EEW が待つ間に `notify eew on` や mute の終わりで外へ出るようになったら、次の選択（遅くとも host の tick 1 秒）で下の群の試行を中断し、EEW が先に出る",
+        "B": "一度「中断しない」と決めた上位の通知は、走っている試行が終わるまで中断の理由にしない（下調べの字「その間に notify eew on にすると EEW は大津波警報の後で鳴る」のとおり）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案",
+        "ruling": "起草案（統合担当の推奨 A。作者が 05:4x に受けた下調べの B1 の字は B の形なので、作者に見せるかを親が決める。Q-NGA-RECHECK）",
+        "reason": "A は新しい状態を持たない（選択 1 回の中で門を読むだけ）。外へ出るようになった EEW が下の群を中断するのは IR03 の字のまま。場面: 21:00:00.000 大津波警報の音とデスクトップ通知が始まる（`notify eew off`）→ 21:00:00.100 EEW の予報（中断しない）→ 21:00:03.000 `notify eew on`。A: 21:00:04.000 までの選択で大津波警報の音とデスクトップ通知が中断され、EEW の通知と音が出る（大津波警報の音は 1 回だけ鳴らし直し、デスクトップは出たか分からないまま終わる。今の EEW が on の時と同じ）。B: 大津波警報の音が終わった後に EEW の通知と音が出る（作られてから最長 15 秒の内）。B には走っている試行ごとに「中断しないと決めた intent」を覚える欄が要る"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-NGA-DRAFT-FACTS",
+        "status": "closed",
+        "source": "2026-12-19 起草（draft/b1-contract、main 5101ef7d の木を読んだ。走らせていない）",
+        "closed": "(1) 中断は selectNotificationAttempt が running の channel について abortRequests に higherPriority を出すときに起きる。composition root の channel の状態が running になるのは adapter を呼んだ時（composition-root.ts の startReserved）で、予約の保存の待ち（U-E・U-T・critical は 1,000 ms、P3-NL-AC07）の間は idle のまま。この間に来た上位は中断ではなく予約の取り替え（dropWaiting。adapter を呼んでいないので lastAttempt は failed に戻り、普通に選び直される）になる (2) 門（cli/notification-gate.ts の createNotificationGate）が読む欄は unit・subject・channel・payload.level だけで、NotificationIntent にも同じ欄がある (3) host は門を gatedAdapter で adapter の run に包む（host.ts）。composition root は選択を差し替える欄 notificationCalls を options に持ち（composition-root.ts の NotificationCalls）、渡すと既定の 2 つの関数をまとめて置き換えるので、渡すときは applyNotificationResult も一緒に渡す (4) EEW の intent の期限は作ってから 15,000 ms（domains/eew/eew.ts の intentsOf、units/eew/eew-unit.ts の読めない報も同じ）。試行の期限は sound 10,000 ms・desktop 5,000 ms（notification-delivery.ts の ATTEMPT_TIMEOUT_MS、adapter を呼んだ時に作り直す）、中断・期限の後の停止の確かめは 1,000 ms (5) 印の証拠は、予約の採用（lastAttempt started）か delivered の採用で possible に上がる（units/notice-mark.ts の updateEvidence、U-E は eew-unit.ts の raiseNotices）。EEW の取消の通知は証拠が unattempted でなければ作る（domains/eew/eew.ts の notify の cancelled の枝と cancelOnly）。U-T の取消も、取消の前に active だったか heard（証拠が unattempted でない）で作る（units/tsunami/tsunami-unit.ts）"
+      },
+      {
+        "id": "Q-NGA-UNCHECKED-EVIDENCE",
+        "status": "closed",
+        "source": "下調べの「確かめていない所」の B1 の行（「止まる EEW が大津波警報の後まで待つ間に期限（音 60 秒）を過ぎた場合、通知の印の段が「出したかもしれない」でなく「試していない」のままになり、その EEW の取消の通知が作られない…印の段を読む他の処理は確かめていない」）",
+        "closed": "コードを読んで閉じた。(1) 下調べの「音 60 秒」は再現の試験の作り値で、製品の EEW の intent の期限は 15,000 ms（Q-NGA-DRAFT-FACTS の (4)） (2) 外へ出ない EEW が待つのは走っている下の群の試行の残りだけ: sound は adapter を呼んでから 10,000 ms、desktop は 5,000 ms で期限になり、停止の確かめは 1,000 ms。その後の選択では EEW の群が最上位なので EEW が先に選ばれ、予約の採用で印の証拠が possible になる。作られてから採用までの最長は約 11,000 ms（sound）で 15,000 ms より短い (3) 案 A で新しく待つのは、上の群（normalEew・normalTsunamiEmergency）の intent、つまり U-E と U-T の intent だけ。U-T の intent の期限は sound 60,000 ms・desktop 180,000 ms（tsunami-unit.ts の TTL）で、上の約 11,000 ms より長い。案 A が足す待ちは (2) の長さだけで、それより長く待つ理由（channel の isolated・unavailable、時計の保留、owner の停止など）は今も同じに効き、本契約は変えない (4) U-E の取消の通知は印の証拠が unattempted でなければ作る（domains/eew/eew.ts）。U-T の取消は取消の前に active だったか heard（tsunami-unit.ts の取消の 2 か所）。どちらも本契約は証拠の上げ方を変えない"
+      },
+      {
+        "id": "Q-NGA-PRESTART",
+        "status": "closed",
+        "source": "2026-12-19 起草（相談役の指摘で composition root の予約の道を読んだ）",
+        "closed": "下の群の試行が adapter を呼ぶ前（予約の保存の待ち、最長 1,000 ms〔U-T・critical〕か 10,000 ms〔ほか〕）に外へ出ない EEW が来ると、今も案 A でも EEW が先に選ばれ（idle の選択は変えない）、下の群の予約は adapter を呼ばずに捨てられて選び直される。EEW は門で delivered で終わり、その後に下の群が始まる。利用者に出る差: 大津波警報の通知と音は遅れて始まる。遅れの長さは測っていない（EEW の予約の保存の待ち〔U-E は 1,000 ms まで〕のほか、大津波警報の予約は選び直されて保存の待ちを始め直し、EEW の報が 2 つ続けばそのたびに先に選ばれる）。spec §6.3 の初回 1 秒の目標はこの待ちも含めて数える。欠けない（adapter を呼んでいないので「出たか分からない」にならない）。本契約はこの道を変えない（outOfScope）。変えるには idle の選択でも門を読むことになり、P4-NGA-D-WHERE の B（外へ出ない通知を選択で終える）に近づく"
+      },
+      {
+        "id": "Q-NGA-R9-SOURCE",
+        "status": "closed",
+        "source": "2026-12-19 起草",
+        "closed": "git grep（docs/・reconstruction/contracts/ の *.md と *.json、R9 の後に数字が続かないもの）と作業ノート（repo 外）の grep で探した。R9 は 1 つの裁定の字ではなく、作業ノートの全面再構成の進捗に「2026-09-17 朝: R9 全部 A（ご主人）——P2 発注計画の D1 10 契約直列／…／D9 …」とある P2 の発注計画の決めの組への答えで、その行に中断の字は無い。中断の字は p2-notification-delivery.json の P2-A7-IR03 の A（「上位到着時は下位試行をabortする」）と ruling「作者裁定R9とIR03対応表によりA」にある。契約はこの 2 つの字を引く（P4-NGA-D-IR03）。p3-final-review-fix.json・p4-ac13-rest.json の R9 は別の申し送りの番号"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験の intent の群は other のまま（P3-NL-AC11）で、本契約の中断の判定もその群で読む。訓練・試験の EEW は sound を作らない（P2-A7-D07）ままで、desktop だけが本契約の判定に入る"
+    }
+  },
+  "contract": {
+    "contractId": "P4-NOTIFY-GATE-ABORT-001",
+    "mode": "implementation",
+    "objective": "設定（notify・sound・mute）で外へ出ない通知が、鳴っている下の群の通知の試行を中断しないようにする（構造的欠陥台帳 201、外部レポートの B1、作者裁定 2026-12-19 05:4x「判断事項についてはすべて推奨で進めていただきたい」）。`notify eew off` で大津波警報の音が鳴っている間に EEW が届いても、大津波警報のデスクトップ通知は出て、音は途中で切れない。設定で外へ出る上位の通知は今どおり中断する（P2-A7-IR03 に読みを足す）",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-notify-gate-abort.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p3-cli-repl.types.ts",
+      "reconstruction/contracts/p2-notification-delivery.json",
+      "reconstruction/contracts/p2-notification-delivery.types.ts",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/src/notification-delivery/notification-delivery.ts",
+      "reconstruction/src/cli/notification-gate.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/test/notification-delivery/notification-delivery.test.ts",
+      "reconstruction/test/host/host.test.ts",
+      "reconstruction/test/cli/repl.test.ts",
+      "docs/specs/reconstruction-p0-contracts.md"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/notification-delivery/notification-delivery.ts（selectNotificationAttempt の中だけ。行を足さず消さない〔行の中の書き換えは可〕。evidenceRefs で «» つきで引かれる :15・:79・:130〔P4-NOTICE-TEXT-SOUND-001・P4-EEW-DISPLAY-001〕は字も変えない。散文で引かれる :9・:10・:39・:53・:103・:144 は行の位置が変わらなければ付け直さなくてよい。cli/ も host/ も import しない）",
+      "reconstruction/src/host/host.ts（RuntimeCompositionRoot の options を組む行〔:179〕と gatedAdapter と import の行だけ。行を足さず消さない〔行の中の書き換えは可〕。evidenceRefs で «» つきで引かれる :75・:158・:160・:166・:167・:169・:187・:344・:429・:436・:481・:534・:664 は字も変えない。:12・:179 は表の file〔p4-display-shell-tables.md・p4-uq-quake-rows-002-tables.md、check-contract は照らさない〕が «» で引くので、変えたら成果物に書き、付け直しは統合担当。包みが読んでよい変数は P3-CLI-D-O2-HOST-LINES の決まりのまま）",
+      "reconstruction/contracts/p3-cli-repl.types.ts（NotificationGate の行の引数の型と、その上の 2 行のコメントの中だけ。行を足さない）",
+      "reconstruction/test/notification-delivery/gate-abort.test.ts（新しい file。P4-NGA-T01〜T05）",
+      "reconstruction/test/host/host.test.ts（P4-NGA-T06 を「P3-CLI-REPL-001 発注 2 の host の command port」の describe の末尾に足す）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-NGA-AC05 の原文の改訂と、check-contract の FAIL になった «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-notify-gate-abort.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B09",
+      "B12"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-NOTIFICATION-DELIVERY-001",
+      "P3-CLI-REPL-001",
+      "P3-NOTICE-LEDGER-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-cli-repl.types.ts#NotificationGate",
+      "reconstruction/contracts/p2-notification-delivery.types.ts#NotificationSelection",
+      "reconstruction/contracts/p2-notification-delivery.types.ts#NotificationDeliveryState"
+    ],
+    "publicFunctions": [
+      "selectNotificationAttempt に省ける 3 つ目の引数を 1 つ足す: intent を受けて、設定で外へ出るなら true を返す関数。省いたときは全部の intent を外へ出るものとして扱い、出力は今と同じ（P2 の試験と、門を渡さない起動〔replay・測定・試験〕は変わらない）。NotificationSelection・NotificationDeliveryState の型は変えない",
+      "NotificationGate の引数の型を、門が読む欄（unit・subject・channel・payload）だけを持つ形（NotificationAttempt の Pick）に広げる。NotificationAttempt も NotificationIntent もそのまま渡せる。NotificationGateVerdict と createNotificationGate の形は変えない",
+      "startP2Host・P2HostConfig の形は変えない。host は notificationGate を受けた起動でだけ、composition root の options の notificationCalls に、門の答えを 3 つ目の引数に渡す選択と今の applyNotificationResult を渡す。門を受けない起動は notificationCalls を渡さない（今のまま）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_01_240613_VXSE43",
+      "test__fixtures__32-39_11_02_250206_VTSE41"
+    ],
+    "sequenceIds": [
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-NGA-RES-01",
+        "target": "中断を決めるときの門の読み",
+        "limit": "選択 1 回で門を読むのは、running の channel で、走っている試行より上の群の pending の候補（その channel の、再試行の時刻に届いたもの）だけで、候補 1 つに 1 回まで。idle・stopping・isolated・unavailable の channel と、上の群の候補が無い running の channel では読まない。門 1 回の重さは P3-CLI-RES-04 のまま（表の引き 1 回と条件の走査 1 回）。intent の全件の比べ合わせ（全件×全件）と JSON.stringify をしない",
+        "unit": "回",
+        "scope": "selectNotificationAttempt の呼び出し 1 回",
+        "source": "AGENTS.md の受信経路の計算量、P3-CLI-RES-04。無いと: 通知 1 件ごとの idle の選択にも門の重さが乗る"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "中断を決めるときに読んだ門の答え（選択 1 回の中だけで使い、NotificationDeliveryState にも保存にも残さない）"
+    ],
+    "outOfScope": [
+      "門で止めた通知の終わり方（adapter の前で delivered、notificationSuppressed の診断、印の証拠 possible、取消の通知が作られる条件）: P3-CLI-D-O2-GATE・P3-CLI-AC13 (5) のまま",
+      "門で止めた通知で音の channel が「使用可」に戻ること（外部レポートの R1 §3.2）: 作者裁定 P3-NFR-D-MUTE=A（2026-11-13）のまま",
+      "mute・notify・sound の返事と起動の 1 行の注意文（外部レポートの D1、P3-CLI-AC15 (3)・AC19 (3)）: 別の契約。本契約は門の判定の中身（P3-CLI-AC13 (1)〜(3)）を変えない",
+      "大津波警報の続報の置き換えで critical が消える件（台帳 202、外部レポートの B2、P3-C5-REPLACEMENT）: 同じ selectNotificationAttempt の superseded の中断だが、本契約は higherPriority の中断だけを扱う",
+      "下の群の試行が adapter を呼ぶ前（予約の保存の待ち）に来た外へ出ない上位: 今と同じく先に選ばれ、下の群は遅れて始まる（欠けない。遅れの長さは測っていない、Q-NGA-PRESTART）。idle の選択は変えない",
+      "群の決め方（P3-NL-AC11 の priorityGroup）、群の中の順、期限、鳴らし直しの規則（P3-NL-AC06 (2)）、試行の期限（sound 10 秒・desktop 5 秒）と停止の確かめ（1 秒）",
+      "composition root・adapter.ts・cli/notification-gate.ts の判定の中身。設定で外へ出る上位の中断（P2-A7-IR03 のまま）",
+      "旧築（src/）、test/fixtures、sequences.json、manifest"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-NGA-AC01",
+        "requirement": "設定で外へ出ない上位の通知は、走っている下の群の試行を中断しない（P4-NGA-D-WHERE=A・P4-NGA-D-IR03=A）。場面 1（`notify eew off`）: 21:00:00.000 千葉県内房の大津波警報（U-T、群 normalTsunamiEmergency、段 critical）のデスクトップ通知と音の試行が始まる → 21:00:00.100 EEW の予報（U-E、群 normalEew）のデスクトップと音の intent → 21:00:01.200 EEW の警報の intent。場面 2: 同じ列を `mute` の条件 tsunami:critical（EEW は mute の段で止まる）で。利用者から見えること: 大津波警報のデスクトップ通知が 1 件出て、最も重大な情報の音（tsunami-critical）が途中で切れずに鳴る。EEW のデスクトップ通知と音は 0 件。入力と出力: 21:00:00.100 と 21:00:01.200 の選択の abortRequests は空。大津波警報の 2 つの intent は結果どおりに終わり（delivered）、notificationOutcomeUnknown は 0 件、音の鳴らし直しは使わない。EEW の intent は大津波警報のその channel の試行が終わった後の選択で選ばれ、門で止まり（段 category か mute）delivered で終わる。EEW の intent は期限（作ってから 15,000 ms）の内に選ばれ、印の証拠は今と同じく possible になる。利用者に出る差（今の main との差）: 今は 21:00:00.100 に大津波警報のデスクトップ通知が出たか分からないまま終わり、音は途中で切れて 1 回だけ鳴らし直し、21:00:01.200 にもう一度切れて終わる（再現の試験 audit-g3-b1）。同じ形で、外へ出ない EEW・津波緊急は、鳴っている気象などの通知（群 other）も中断しなくなる。無いと: EEW を切っている利用者に、最も重大な津波の通知が届かない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-notification-delivery.json",
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/notification-delivery/notification-delivery.ts",
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/domains/eew/eew.ts"
+        ]
+      },
+      {
+        "id": "P4-NGA-AC02",
+        "requirement": "比べの場面（今と変わらない）: 設定を変えていない（EEW は on、mute なし）同じ列（P4-NGA-AC01 の場面 1 の時刻）。利用者から見えること: 今どおり 21:00:00.100 に EEW のデスクトップ通知と音が先に出る。入力と出力: 21:00:00.100 の選択は、大津波警報のデスクトップと音の両方の試行に higherPriority の中断を出す。中断の後の大津波警報の終わり方（デスクトップは notificationOutcomeUnknown、音は 1 回だけ鳴らし直し）は P3-NL-AC06 (2) のまま。門を渡さない起動（replay・測定・試験）と、3 つ目の引数を省いた selectNotificationAttempt の出力も今と同じ",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-notification-delivery.json",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/src/notification-delivery/notification-delivery.ts"
+        ]
+      },
+      {
+        "id": "P4-NGA-AC03",
+        "requirement": "境界と不変条件: (1) 中断の判定は channel ごとに、走っている試行より上の群で、設定で外へ出る pending の候補が 1 つでもあるかで決まる。一番上の候補が外へ出ないときでも、その下に外へ出る上位があれば中断する。場面: `notify eew off`。21:00:00.000 大雨の気象警報の音（群 other）が鳴る → 21:00:00.100 EEW の予報と千葉県内房の大津波警報の intent が同時に届く。気象警報の音は中断され、その後の選択で EEW が先に選ばれて門で止まり、続けて大津波警報の音が鳴る（EEW の群が上なので先に選ばれるのは今と同じ） (2) host の結線: 門を受けた起動では、host が選択に渡す門の読みは製品の門（cli.ts が渡す notificationGate）の答えで、門が投げたら外へ出るとして返す（中断する、今と同じ。P3-CLI-AC13 (5) の「鳴らす側に倒す」と同じ向き）。門を受けない起動の選択は今と同じ (3) 中断を決めるときに門を読んでも、notificationSuppressed の診断は出さない（診断は adapter の前の門で止めたときだけ、P3-CLI-AC13 (5) のまま）。選択の diagnostics も今と同じ (4) 門は intent ごとに読む（channel は intent の欄）: sound off で EEW の音が外へ出ないときも、EEW のデスクトップ通知が外へ出るなら、走っている大津波警報のデスクトップの試行は今どおり中断される (5) 外へ出ない上位が待つのは、走っている試行の残り（adapter を呼んでから sound 10,000 ms・desktop 5,000 ms）と停止の確かめ（1,000 ms）だけで、EEW の期限 15,000 ms より短い（Q-NGA-UNCHECKED-EVIDENCE）。待つ間も intent は pending のまま候補に残り、channel が空いた後の選択で今と同じ形で終わる (6) 計算量は P4-NGA-RES-01",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/notification-delivery/notification-delivery.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/units/notice-mark.ts"
+        ]
+      },
+      {
+        "id": "P4-NGA-AC04",
+        "requirement": "【起草案 P4-NGA-D-RECHECK=A】設定が待つ間に変わったとき: 中断の判定は選択のたびに門を読み直す。場面: `notify eew off`。21:00:00.000 大津波警報の音とデスクトップ通知が始まる → 21:00:00.100 EEW の予報（中断しない） → 21:00:03.000 `notify eew on`（設定の版が 1 上がる）。21:00:03.000 の後の最初の選択（遅くとも host の tick 1 秒）で、大津波警報の試行に higherPriority の中断が出て、EEW の通知と音が出る。mute が待つ間に終わったときも同じ。逆向き（中断を出した後、adapter を呼ぶ前に `notify eew off`）は今と同じで、中断は取り消さず、EEW は adapter の前の門で止まる",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/notification-delivery/notification-delivery.ts",
+          "reconstruction/src/host/host.ts"
+        ]
+      },
+      {
+        "id": "P4-NGA-AC05",
+        "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、配送の commit で統合担当が改訂する。行の数を変えない書き方を優先する）: (1) P2-NOTIFICATION-DELIVERY-001: P2-A7-IR03 の A の末尾に「上位到着は、設定（通知の門）で外へ出る上位の到着と読む。外へ出ない上位は下位試行を abort しない（P4-NOTIFY-GATE-ABORT-001、作者 2026-12-19 05:4x）」を足す。ruling と reason は変えない。P2-A7-AC03 の「上位到着」にも同じ読みを括弧で足す (2) P3-CLI-REPL-001: P3-CLI-D-O2-GATE の A の「composition root・notification-delivery.ts・adapter.ts は変えない」を P4-NGA-D-GATE-REVISE の A の字に改める。P3-CLI-AC13 (3) の「試行 1 つに 1 回」に「（adapter の前。ほかに、選択が中断を決めるときに候補 1 つに 1 回、P4-NGA-RES-01）」を足す。(4) の「REPL の変更は次の試行から効く」に「中断の判定は次の選択から（P4-NGA-AC04）」を足す。(5) の結線に「門を受けた起動では、options の notificationCalls に門の答えを渡す選択を渡す」を足す。(6) の「試行の優先順・期限・中断・鳴らし直し・印の規則は変えない」に「中断は、設定で外へ出ない上位では起こさない（P4-NOTIFY-GATE-ABORT-001）」を足す。P3-CLI-RES-04 の scope に「と、選択 1 回の中断の判定（P4-NGA-RES-01）」を足す (3) docs/specs/reconstruction-p0-contracts.md の §6.3 の「緊急 intent 到着時に下位群を実行中なら、その試行結果を無効化して abort を要求する」の文の後に「設定（notify・sound・mute）で外へ出ない緊急 intent は abort の理由にしない（P4-NOTIFY-GATE-ABORT-001）」を足す (4) P4-NGA-D-RECHECK が B に決まったら、AC04・T05 と、(2) の (4) に足す字を改める",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-notification-delivery.json",
+          "reconstruction/contracts/p3-cli-repl.json",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      },
+      {
+        "id": "P4-NGA-AC06",
+        "requirement": "最小実装・最小テスト: 足す仕組みは selectNotificationAttempt の省ける引数 1 つ（無いと: 選択が設定を知る経路が無い）と、NotificationGate の引数の型の広げ（無いと: intent を門に渡すのに試行の形を作るか as で言い換えることになる）と、host の notificationCalls の結線（無いと: 製品の起動で選択に門が届かない）だけ。新しい state の欄・診断・設定は作らない。試験は testMapping の 6 本（testId の数）だけで、各試験の対応（受入条件・契約境界・実不具合）を 1 行で書く。既存の試験の期待は変えない",
+        "evidenceRefs": [
+          "AGENTS.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-NGA-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NGA-AC01"
+        ],
+        "behavior": "実不具合（台帳 201、外部レポートの B1）。gate-abort.test.ts で selectNotificationAttempt と applyNotificationResult を直に呼び、3 つ目の引数に createNotificationGate（notify の eew を false）の答えを渡す。列は AC01 の場面 1（統合担当が発注に再現の試験 audit-g3-b1.test.ts の写しを添える。添えた写しは試験の元に使ってよい）。EEW の intent の期限は製品と同じ 15,000 ms にする。場面 1 の列（0・100・1,200 ms）を流し、大津波警報の試行の結果は delivered で返す（デスクトップは 300 ms、音は 8,000 ms）。期待: 100 ms と 1,200 ms の選択の abortRequests が空、大津波警報の 2 つの intent が delivered、notificationOutcomeUnknown が 0 件、EEW の試行は大津波警報のその channel の結果の後に選ばれ、門が allow false（段 category）を返し、EEW の intent が期限の前に delivered で終わる。直す前の木で同じ試験が落ちることを確かめてから直す"
+      },
+      {
+        "testId": "P4-NGA-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NGA-AC01"
+        ],
+        "behavior": "T01 と同じ列を、mute の条件 tsunami:critical（終わり無し）の門で流す。期待は T01 と同じで、EEW を止める段が mute"
+      },
+      {
+        "testId": "P4-NGA-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NGA-AC02"
+        ],
+        "behavior": "比べの場面。T01 と同じ列を、設定を変えていない門（createNotificationGate の既定）で流す。期待: 100 ms の選択が大津波警報のデスクトップと音の両方に higherPriority の中断を出す。3 つ目の引数を省いたときの abortRequests も同じ"
+      },
+      {
+        "testId": "P4-NGA-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NGA-AC03"
+        ],
+        "behavior": "AC03 の (1)(4): `notify eew off` で、気象の音（群 other）が走っている所へ EEW と大津波警報の音の intent を同時に入れると higherPriority の中断が出る（一番上の EEW が外へ出なくても、その下の外へ出る上位で中断する）。sound off の門で、大津波警報のデスクトップの試行が running の所へ EEW のデスクトップの intent を入れると、そのデスクトップの試行に中断が出る"
+      },
+      {
+        "testId": "P4-NGA-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NGA-AC04"
+        ],
+        "behavior": "【起草案 P4-NGA-D-RECHECK=A】T01 の列の 100 ms の後、3,000 ms に同じ設定の object の notify の eew を true に変え（REPL と同じく門はその場で読む）、3,000 ms の選択で大津波警報の試行に higherPriority の中断が出る"
+      },
+      {
+        "testId": "P4-NGA-T06",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NGA-AC03"
+        ],
+        "behavior": "AC03 の (2)、host の結線。host.test.ts の begin で、U-E だけを止める notificationGate を渡して起動し、試験が掴む roots.options の notificationCalls の selectNotificationAttempt に、大津波警報の音が running で EEW の音の intent が pending の state を渡すと abortRequests が空。門が投げる notificationGate では higherPriority の中断が出る。notificationGate を渡さない起動では notificationCalls が undefined（今のまま）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O10 の参照（sequences.json を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。行を変えた file を «» で引く契約の FAIL は成果物に列挙し、統合担当が付け直す"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査（NotificationGate の型の広げが既存の試験の型を壊さない）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/notification-delivery/ reconstruction/test/host/ reconstruction/test/cli/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "本契約の試験と近くの試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/notification-delivery/ reconstruction/test/host/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "T05 は設定の object を試験の中で書き換え、T06 は host.test.ts の module スコープの roots を読むので順を変えて回す（Mac mini で回す）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す（P4-NGA-D-RECHECK の「起草案」は統合担当が発注の前に確定させる）。次に、直す前の木（baseOid）で T01 を書いて走らせ、100 ms の選択に higherPriority の中断が出て落ちることを確かめて報告する。落ち方が違えば止めて報告する",
+      "最小実装・最小テスト（P4-NGA-AC06）: testMapping の 6 本のほかに試験を足さない。新しい helper・型・欄は、無いと何が壊れるかを 1 行で示せるものだけ。各試験の対応を 1 行で書く",
+      "既存の試験の期待は変えない。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する。試験は XDG_CONFIG_HOME を一時の置き場へ向ける",
+      "check-contract の FAIL の一覧: 行を足した・字を変えた file を «» で引く契約と行を全部書く。付け直しは統合担当",
+      "参考・非拘束（実装の手順の指定ではない）: 中断の判定は、running の channel で上の群の候補のうち外へ出るものの最上位を、今の best と同じ順（earlier）で探す形がある。idle の channel の選択（best）は変えない。host の門の答えの読み（投げたら外へ出る扱い）は gatedAdapter の try と同じ向きにする",
+      "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-NGA-RECHECK",
+        "owner": "user",
+        "blocks": [
+          "P4-NGA-AC04",
+          "P4-NGA-T05"
+        ],
+        "resolveBy": "発注の前。作者に見せるかは統合担当が決める（下調べの字は B の形で、作者はその字を含む推奨を 05:4x に受けた）",
+        "requiredEvidence": [
+          "P4-NGA-D-RECHECK の A・B の場面（reason の字）と、それぞれで大津波警報のデスクトップ通知と音がどうなるか",
+          "B を採るなら、走っている試行ごとに覚える欄の置き場（NotificationDeliveryState か composition root）と、その欄が保存に乗らないこと"
+        ]
+      }
+    ]
+  }
+}
