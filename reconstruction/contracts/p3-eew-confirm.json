@@ -1,92 +1,111 @@
 {
   "meta": {
     "draftedFromOid": "2f938615d124b0bee9fb5e3531865286a5992a3e",
-    "sha256": "6b014b0fcbabcde809894dc6b7f5644731b7a467c0ab0a910885aee1b0dc9db9",
+    "sha256": "910d1c9ce72902199d5257fbb10ff6b8c06e604ddf6dec12bc8b9421fbdba098",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-ECF-D-ONE-CONTRACT",
         "kind": "統合担当",
-        "A": "外部レポートの指摘 A2（構造的欠陥台帳 195）と A1（台帳 194）を 1 本の契約にし、受入条件は AC01（接続の区分）と AC02（断った EEW）に分け、両方に当たる不変条件と境界を AC03 に置く",
+        "A": "外部レポートの指摘 A2（構造的欠陥台帳 195）と A1（台帳 194）を 1 本の契約にし、受入条件は AC01（接続の区分）と AC02（断った EEW）に分け、両方に当たる不変条件と境界を AC03 に置く。急ぐ側の owner の停止で外した U-E の入力（台帳 213）も A1 と同じ決まりの別の入口として AC07 に入れる",
         "B": "2 本の契約に分ける",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め 2026-12-19。下調べ〔作業ノートの 資料/2026-12-18-直し方の下調べ-受信と確認状態.md〕の「A2 の案 A と 1 本の契約にまとめるのがよい」）",
+        "status": "確定（統合担当の決め 2026-12-19。下調べ〔作業ノートの 資料/2026-12-18-直し方の下調べ-受信と確認状態.md〕の「A2 の案 A と 1 本の契約にまとめるのがよい」。台帳 213 は r1 で統合担当が足した）",
         "ruling": "A（統合担当）",
-        "reason": "どちらも U-E の 10 分の確認（P3-REC-D-EEW-CONFIRM=B）の前提「10 分のあいだ EEW を受けられていた」が崩れているのに確認済みになる件で、直す所（publisher の 10 分の数えの起点と、数えを始める条件）が同じ。分けると同じ数えを 2 回直し、起点の決め（AC03 の遅い方）が 2 本にまたがる"
+        "reason": "どれも U-E の 10 分の確認（P3-REC-D-EEW-CONFIRM=B）の前提「10 分のあいだ EEW を受けられていた」が崩れているのに確認済みになる件で、直す所（10 分の数えの起点と、数えを始める条件）が同じ。分けると同じ数えを何回も直し、起点の決め（AC03 の遅い方）が契約をまたぐ"
       },
       {
         "id": "P3-ECF-D-A2",
-        "kind": "作者",
+        "kind": "統合担当の読み（作者の答え 2026-12-19 05:4x）",
         "A": "10 分の確認を、今の接続で dmdata が許した区分で決める。dmdata の起動では、その接続の start の区分に eew.forecast か eew.warning がある接続だけで 10 分を数える。H28 の表示（契約の字で札）は今どおり起動の区分で作り、10 分で外す",
         "B": "A に加えて、chrome-eew の確認の行を「受信していない」ことを示す字にする（字は作者が決める）",
         "C": "区分が狭まっている間、H28 の表示を出したままにする",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（作者 2026-12-19 05:4x）",
-        "ruling": "A（作者 2026-12-19 05:4x「判断事項についてはすべて推奨で進めていただきたい」。A・B・C の字と推奨 A は統合担当の下調べ〔資料/2026-12-18-直し方の下調べ-受信と確認状態.md の A2〕の字で、作者の字は上の 1 文だけ）",
+        "status": "確定（統合担当の読み、作者の答え 2026-12-19 05:4x による）",
+        "ruling": "A（作者が 2026-12-19 05:4x に「判断事項についてはすべて推奨で進めていただきたいため、ハンドオフの整理とwrap-upをお願いします！」と答えた。答えた問いは前の走行の報告の「外部レポートの指摘 21 件の直す順と受入の役: 推奨はヘルツの見立ての順（A2 → A1 → B1 → B2 → A3 → B3）で、契約をまたいで利用者に見える結果を確かめる役を置く。下調べ 4 本に案と推奨がある」。案 A を採るのは、この問いの「下調べ 4 本に案と推奨がある」からの統合担当の読み。A・B・C の字は下調べ〔資料/2026-12-18-直し方の下調べ-受信と確認状態.md の A2〕の案を統合担当がまとめた字で、作者の字は上の 1 文だけ）",
         "ifNotChosen": "B は画面の字を新しく決めるので、状態の表示を決める後の契約（下調べの C2）で一緒に決める。C は P3-REC-D-EEW-WINDOW=A（作者裁定 2026-10-27、H28 は 10 分で外す）に触れる",
         "reason": "確認済みと誤って出す所を、P3-REC-D-EEW-CONFIRM=B（作者の裁定、2026-10-28 昼）を覆さずに条件を 1 つ足して閉じる。B の選択肢の字「札の無い接続なら繋がってから 10 分」を「EEW を受けられる接続なら」に狭める。今の P3-REC-AC09 (4) も、同じ形で「購読に EEW が無い run では出さない」を足している"
       },
       {
         "id": "P3-ECF-D-A1",
-        "kind": "作者",
+        "kind": "統合担当の読み（作者の答え 2026-12-19 05:4x）",
         "A": "host が U-E への入力（VXSE43・VXSE45）を断ったら、U-E の確認を外す（確認済みの後でも外す）。数え直しは、断った後に急ぐ側の owner が応答を戻した時から 10 分。断る入力が 1 件も無かった無応答は数えない",
         "B": "A に加えて、断った区間を H28 の表示に出す",
         "C": "応答しない owner でも EEW だけは断らず mailbox に積む",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（作者 2026-12-19 05:4x）",
-        "ruling": "A（作者 2026-12-19 05:4x「判断事項についてはすべて推奨で進めていただきたい」。A・B・C の字と推奨 A は統合担当の下調べ〔資料/2026-12-18-直し方の下調べ-受信と確認状態.md の A1〕の字で、作者の字は上の 1 文だけ）",
+        "status": "確定（統合担当の読み、作者の答え 2026-12-19 05:4x による）",
+        "ruling": "A（P3-ECF-D-A2 の ruling と同じ作者の答えと問いからの統合担当の読み。A・B・C の字は下調べ〔資料/2026-12-18-直し方の下調べ-受信と確認状態.md の A1〕の案を統合担当がまとめた字）",
         "ifNotChosen": "B は H28 の表示を 1 枚とした P3-REC-D-EEW-WINDOW-OVERLAP=A（作者の裁定 2026-10-28）と、H28 の見せ方（P4）に触れる。C は P3-C3B-HUNG-PLACE-INPUT=A（作者裁定 2026-10-06、応答しない owner への入力は断る）に触れ、停止した owner では確認の誤りが残る",
         "reason": "数え直しの起点を断った時にしないのは、owner が応答しないまま 10 分たつと、断り続けているのに確認済みになるため（下調べの A1 の案 A）。P3-REC-D-EEW-CONFIRM=B は覆さず、「断った報のある接続では、応答が戻って 10 分たつまで確認済みにしない」を足す。P3-C3B-HUNG-PLACE-INPUT=A（断る）と P3-RB-D-UF=B（U-E に穴を置かない）は変えない"
       },
       {
+        "id": "P3-ECF-D-OPERATION",
+        "kind": "作者",
+        "A": "断った U-E の入力の運用区分は決まっていないので、断り 1 件で U-E の normal と training の両方の確認を外す（訓練の EEW を断っても「通常確認状態」は未確認に戻る）",
+        "B": "断った入力の envelope の区分で、どちらか 1 つだけを外す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の裁定 2026-12-19 06:40）",
+        "ruling": "A（作者が 2026-12-19 06:40 の問い〔AskUserQuestion〕で選んだ label「通常報も未確認に（推奨）」。問いの字は統合担当の字で「場面: 7:00 に新築が dmdata へ接続する。7:09:52 に、緊急地震速報を処理する部分が応答しなくなる。7:09:59 に訓練の緊急地震速報が届き、新築は受け付けずに捨てる。このとき、通常報の確認の行も「通常確認状態: 未確認」に戻しますか？」）",
+        "ifNotChosen": "B では、断った時点では本文を照合していない envelope の区分だけで確認を選ぶことになり、本文を読まずに envelope の区分だけで意味状態を更新しない決まり（reconstruction-p0-contracts.md の運用区分の判定）に触れる",
+        "reason": "断る時点の入力は本文の照合の前で、運用区分は envelope の根拠だけで確定していない"
+      },
+      {
         "id": "P3-ECF-D-REASON",
         "kind": "統合担当",
-        "A": "断りで U-E の確認を外すときの未確認の語に、既存の freshnessSuspect を使う（UnconfirmedReason に語を足さない）。p2-shared-runtime.types.ts の freshnessSuspect のコメントの行に「host が断った U-E の入力（P3-EEW-CONFIRM-001）」を足す",
+        "A": "断り（AC02）と停止で外した入力（AC07）で U-E の確認を外すときは、既存の語 freshnessSuspect と既存の入力 freshnessSuspected を使う（UnconfirmedReason の語と RuntimeInput の kind を足さない）。語の順位は今の P3-REC-D-SUSPECT-RANK=A のまま（capacityExceeded は上書きしない）。p2-shared-runtime.types.ts の freshnessSuspect のコメントの行に「host が断った U-E の入力と、停止した owner から外した U-E の入力（P3-EEW-CONFIRM-001）」を足す",
         "B": "UnconfirmedReason に新しい語（例 ownerRefused）を足す。view-projector.ts の UNCONFIRMED_KEYS、p2-snapshot-sse.json の summary の上界 3,882（鍵 1 つ分の増え）と P2-A8-T07 の測り直し、p4-display-wire-max.mjs の WRAPPER、3,882（3882）を字で持つ contracts の下の file（grep で 10）の改訂が要る",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（統合担当が発注前点検で確定する）",
-        "ruling": "未（起草案 A）",
+        "status": "確定（統合担当の決め 2026-12-19、r1。利用者に出る差が無い）",
+        "ruling": "A（統合担当）",
         "ifNotChosen": "B では利用者に出る差は A と同じ（chrome-eew は capacityExceeded のほかの語を区別せず「未確認」と出す、pure.ts の buildConfirmationLine と buildCapacityExceededLine）で、snapshot の上界と 10 file の数を改める作業だけが増える",
-        "reason": "利用者に出る差が無い。capacityExceeded は chrome-eew に「処理できていない報がある（容量超過）」と出て誤るので使わない（下調べの A1）。freshnessSuspect の定義「一覧にあって live で受けていない報があった」は、断った報（受けたが処理していない報）にいちばん近い。U-E は鮮度の帳簿に入らない（recordLiveId が U-E を外す）ので、U-E の slot に今この語が付く経路は無く、H41 の判定と混ざらない。無いと何が壊れるか: 語が無いと確認済みの slot を未確認へ戻せない（coverageVerified のほかに whole を付ける口が要る）"
+        "reason": "利用者に出る差が無い。capacityExceeded は chrome-eew に「処理できていない報がある（容量超過）」と出て誤るので使わない（下調べの A1）。freshnessSuspect の定義「一覧にあってliveで受けていない報があった」は、断った報（受けたが処理していない報）にいちばん近い。U-E は鮮度の帳簿に入らないので、U-E の slot に今この語が付く経路は無く、H41 の判定と混ざらない。無いと何が壊れるか: 語と入力が無いと確認済みの slot を未確認へ戻せない"
       }
     ],
     "questionResolutions": [
       {
         "id": "Q-ECF-DRAFT-FACTS",
         "status": "closed",
-        "source": "2026-12-19 起草（worktree draft/a2a1-contract、main 2f938615 の木を読んだ。走らせていない）",
-        "closed": "(1) host.ts: 起動で、dmdata の設定の区分に eew.forecast か eew.warning があるか、{ wsUrl } の起動なら watchEewWindow を 1 回呼ぶ。start の frame を受けると acceptStart が forecastGranted（dmdata の起動で start の区分に eew.forecast があるか）と startClassifications を入れ、root.recordConnected(wall) を呼ぶ。区分は recordConnected に渡していない (2) composition-root.ts: recordConnected は eewWindow があれば、接続ごとに 10 分の数え（eewConfirm）を始める。confirmEew は 1 秒の tick の中で 10 分を見て、その接続の後に U-E の負の証拠（capacityExceeded・unreadableReport）の無い運用区分（normal・training）に coverageVerified を出す。切断（recoveryLost）で数えを捨てる。refuseInput は停止した owner と応答しない owner への入力を断り、診断と recoveryRefused だけを行い、確認には触れない。応答しない owner が healthy に戻るのは monitorOwners（host の 1 秒の tick で root.tick の後に呼ぶ）で、そこで断りの区間を閉じる（endRefusals）。停止した owner は run の間戻らない (3) shared-runtime.ts: lostConfirmation（切断）は全 slot の whole を disconnected にし、確認済みの scope の数を 0 にする。freshnessSuspected の入力（suspectFreshness）は epoch が今と同じなら、slot の whole を freshnessSuspect にし（capacityExceeded は上書きしない）、確認済みの scope の数はそのまま。verifyCoverage は unit の scope の whole と scope を全部外し、confirmedAt を入れる (4) view-projector.ts の confirmationState: 未確認の語の数が 0 なら confirmed、確認済みの scope があれば partial、無ければ unconfirmed。U-E の確認済みの scope は受理した EEW の event（eew-unit.ts の acceptedReport）。chrome-eew の確認の行は「<運用区分>確認状態: 確認済み (HH:MM)・一部確認・未確認」（pure.ts の buildConfirmationLine） (5) H28 の表示（snapshot の recovery.eewUnverified）は chrome-eew・端末のどちらも描かない（src/display と src/terminal を grep） (6) 端末の未契約の行の <区分の名前> は cli.ts の CLASSIFICATION_LABELS（eew.forecast は「緊急地震速報（予報）」、telegram.volcano は「火山に関する電文」） (7) 断る時点の入力は ParserMailboxItem で、運用区分は envelope の根拠（headTest・envelopeStatus）だけで確定していない（p1-parser-boundary.types.ts） (8) 確認済みの後に受理した EEW: confirmOutput が表示の変化の scope を whole の語で置き、受理の証拠（acceptedReport）で同じ scope を確認済みに置き直す（shared-runtime.ts の updateScopes）。その後に whole だけを外すと、確認済みの scope が残って partial になる (9) ownerFailed は停止した owner の mailbox の入力と処理中の入力を外して ERROR ownerStopped に数え、確認には触れない。confirmEew は owner の状態を見ない (10) dispatch と tick は毎回 project（snapshot と wire の組み直し）を呼ぶ",
+        "source": "2026-12-19 起草（worktree draft/a2a1-contract、main 2f938615 の木を読んだ。走らせていない）。r1 で、コードの言い直しを外し、契約が頼る利用者に見える事実だけを残した",
+        "closed": "(1) chrome-eew の確認の行の字は「<運用区分>確認状態: 確認済み (YYYY/MM/DD HH:MM:SS)」「…: 一部確認」「…: 未確認」（pure.ts の buildConfirmationLine と formatJst）。normal の行はいつも出し、training の行は訓練のカードなどがある間だけ出る。U-E の確認済みの報のカードがあり、U-E 全体が未確認のときは「一部確認」 (2) H28 の表示（snapshot の recovery.eewUnverified）は chrome-eew・端末のどちらも描かない（src/display と src/terminal を grep） (3) 端末の未契約の行の <区分の名前> は cli.ts の CLASSIFICATION_LABELS（eew.forecast は「緊急地震速報（予報）」、telegram.volcano は「火山に関する電文」） (4) 急ぐ側の owner が応答しない間と停止した後は、chrome-eew の上に「更新未確認の最終情報」が出る（pure.ts の staleBanner） (5) host の接続は frame が 90 秒届かないと切れる（host.ts の LIVENESS_MS）",
         "remaining": "なし"
       },
       {
         "id": "Q-ECF-RULINGS",
         "status": "closed",
-        "source": "作者 2026-12-19 05:4x（統合担当の依頼文から写した）",
-        "closed": "作者の字は「判断事項についてはすべて推奨で進めていただきたい」の 1 文だけ。これが掛かるのは、外部レポートの指摘 21 件をヘルツの見立ての順（A2 → A1 → …）で直すことと、下調べの推奨（A2 の案 A・A1 の案 A）。案の字・推奨の理由・受入の場面は統合担当の下調べの字。P3-ECF-D-REASON は作者の裁定の外で、利用者に出る差が無いので統合担当が決める",
+        "source": "作者 2026-12-19 05:4x と 06:40（統合担当の依頼文から写した）",
+        "closed": "(1) 05:4x の作者の字は「判断事項についてはすべて推奨で進めていただきたいため、ハンドオフの整理とwrap-upをお願いします！」。答えた問いは前の走行の報告の「外部レポートの指摘 21 件の直す順と受入の役: 推奨はヘルツの見立ての順（A2 → A1 → B1 → B2 → A3 → B3）で、契約をまたいで利用者に見える結果を確かめる役を置く。下調べ 4 本に案と推奨がある」。この答えで決まったのは直す順（A2・A1 を先に）と受入の役（AC06 の (8)）。A2・A1 の案 A の採用は「下調べ 4 本に案と推奨がある」からの統合担当の読み（P3-ECF-D-A2・D-A1）。案の字・推奨の理由・受入の場面は統合担当の下調べの字 (2) 06:40 の作者の答えは P3-ECF-D-OPERATION=A（label「通常報も未確認に（推奨）」） (3) P3-ECF-D-REASON と台帳 213 を足したこと（P3-ECF-D-ONE-CONTRACT）は作者の裁定の外で、統合担当の決め",
         "remaining": "なし"
       },
       {
         "id": "Q-ECF-BASEOID",
         "status": "closed",
         "source": "統合担当 2026-12-19 起草",
-        "closed": "baseOid は、この契約の字を含む commit を作った後に、次の commit で割り当てる（前例 P4-EEW-FRONT-001 の Q-EFR-BASEOID）。起草の木は 2f938615 で、この file はその木に無いので、check-contract の cat-file が通らない。それまでは unassigned（check-contract は WARN で rc 0）",
+        "closed": "baseOid は、この契約の字を含む commit を作った後に、次の commit で割り当てる（前例 P4-EEW-FRONT-001 の Q-EFR-BASEOID）。それまでは unassigned（check-contract は WARN で rc 0）",
         "remaining": "割り当ては統合担当"
+      },
+      {
+        "id": "Q-ECF-R1-REVIEW",
+        "status": "closed",
+        "source": "1 巡目のレビュー 3 本の指摘と作者の裁定 06:40 を統合担当がまとめた依頼（2026-12-19）",
+        "closed": "r1 で当てた: P3-REC-AC09 (4) の「札が外れる tick と同じ時」「1 回」とのぶつかりを AC06 (1) に足した。停止した owner の場面の断定を「確認済みに戻らない」に替えた（AC03 (vi)(vii)）。数え直しの起点と、接続の後の負の証拠の境界を分けた（AC03 の不変条件と (ii)〜(v)）。D-REASON を A で確定し、語の順位を不変条件に置いた。T01 は接続を保つ前提を書いた。確認の行の時刻の字を formatJst の形にした。停止で外した U-E の入力を AC07 に足した。手順を写した字と参考の実装の手順を外した。AC06 の引用の一覧を足した",
+        "remaining": "なし"
       }
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "U-E の 10 分の確認が出す運用区分は今どおり normal と training で、test は startup のまま（P3-REC-AC09 (4)）。host が断る入力は本文の照合の前で運用区分が決まっていない（envelope の区分だけで意味状態を更新しない、reconstruction-p0-contracts.md の運用区分の判定）ので、断り 1 件は U-E の normal と training の両方の確認を外す。例: 訓練の EEW を断っても「通常確認状態」は未確認になる"
+      "rule": "U-E の 10 分の確認が出す運用区分は今どおり normal と training で、test は startup のまま（P3-REC-AC09 (4)）。断り（AC02）と停止で外した入力（AC07）は 1 件で U-E の normal と training の両方の確認を外す（P3-ECF-D-OPERATION=A、作者の裁定 2026-12-19 06:40）。例: 訓練の EEW を断っても「通常確認状態」は未確認になる"
     }
   },
   "contract": {
     "contractId": "P3-EEW-CONFIRM-001",
     "mode": "implementation",
-    "objective": "緊急地震速報（U-E）の 10 分の確認（P3-REC-D-EEW-CONFIRM=B）が、EEW を受けられなかった間を数えて「確認済み」になる 2 件を直す。A2（構造的欠陥台帳 195）: 402 の後の読み直しで dmdata が EEW の区分を許さなくなった接続でも、起動の設定の区分を見て 10 分で確認済みになる（AC01）。A1（台帳 194）: 急ぐ側の owner が応答しない間に host が断った EEW がカードにも欠けの表示にも出ず、確認済みになり、確認済みのまま残る（AC02）。どちらも「U-E の報を受けられる状態が途切れずに 10 分続いたときだけ確認済み」にする（AC03）。H28 の表示・断ること自体・U-E に穴を置かない決まりは変えない（AC04）",
+    "objective": "緊急地震速報（U-E）の 10 分の確認（P3-REC-D-EEW-CONFIRM=B）が、EEW を受けられなかった間を数えて「確認済み」になる 3 件を直す。A2（構造的欠陥台帳 195）: 402 の後の読み直しで dmdata が EEW の区分を許さなくなった接続でも、起動の設定の区分を見て 10 分で確認済みになる（AC01）。A1（台帳 194）: 急ぐ側の owner が応答しない間に host が断った EEW がカードにも欠けの表示にも出ず、確認済みになり、確認済みのまま残る（AC02）。台帳 213: 急ぐ側の owner が停止した時に mailbox から外した EEW も同じく確認済みになる（AC07）。どれも「U-E の報を受けられる状態が途切れずに 10 分続いたときだけ確認済み」にする（AC03）。H28 の表示・断ること自体・U-E に穴を置かない決まりは変えない（AC04）",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -97,12 +116,14 @@
       "reconstruction/contracts/p3-notice-ledger.json",
       "reconstruction/contracts/p3-recovery-boundary.json",
       "reconstruction/contracts/p3-execution-lifecycle.json",
+      "reconstruction/contracts/p3-mailbox-control.json",
       "reconstruction/contracts/p3-eew-drop43.json",
       "reconstruction/contracts/p2-shared-runtime.types.ts",
       "reconstruction/contracts/p2-snapshot-sse.types.ts",
       "reconstruction/src/host/host.ts",
       "reconstruction/src/runtime/composition-root.ts",
       "reconstruction/src/runtime/shared-runtime.ts",
+      "reconstruction/src/mailbox/mailbox.ts",
       "reconstruction/src/view-projector/view-projector.ts",
       "reconstruction/src/display/chrome-eew/pure.ts",
       "reconstruction/src/runtime/unit-coverage.ts",
@@ -113,10 +134,11 @@
     ],
     "allowedPaths": [
       "reconstruction/src/host/host.ts（acceptStart の root.recordConnected を呼ぶ行の中だけ。行を足さず消さない〔host.ts の行は他の契約が字で引く〕。forecastGranted の決め、起動の watchEewWindow の行、取り直し・鮮度の帳簿の区分の行は変えない）",
-      "reconstruction/src/runtime/composition-root.ts（recordConnected・refuseInput・confirmEew と、それらが使う private の欄、monitorOwners の healthy に戻る所だけ。行の数は変えてよい。«» で引く契約の FAIL は成果物に列挙し、付け直しは統合担当）",
-      "reconstruction/contracts/p2-shared-runtime.types.ts（P3-ECF-D-REASON=A のとき、freshnessSuspect の意味を書いたコメントの行の中だけ。行を足さない。型は変えない）",
+      "reconstruction/src/runtime/composition-root.ts（recordConnected・refuseInput・confirmEew・ownerFailed・monitorOwners と、それらが使う private の欄だけ。行の数は変えてよい。«» で引く契約の FAIL は成果物に列挙し、付け直しは統合担当）",
+      "reconstruction/src/mailbox/mailbox.ts（AC07 のために要るときだけ、removePlace の中と戻りの型。名前と引数は変えない。removePlace より後の行を引く契約は 2026-12-19 の grep で 0）",
+      "reconstruction/contracts/p2-shared-runtime.types.ts（freshnessSuspect の意味を書いたコメントの行の中だけ、P3-ECF-D-REASON=A。行を足さない。型は変えない）",
       "reconstruction/test/host/host.test.ts（末尾への P3-ECF-T01 の追加だけ）",
-      "reconstruction/test/recovery/eew-confirm.test.ts（新設。P3-ECF-T02〜T07）"
+      "reconstruction/test/recovery/eew-confirm.test.ts（新設。P3-ECF-T02〜T08）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -129,7 +151,8 @@
     ],
     "moduleIds": [
       "B02",
-      "B03"
+      "B03",
+      "B05"
     ],
     "integrationContractIds": [],
     "dependsOnContractIds": [
@@ -143,11 +166,13 @@
     "publicTypes": [
       "reconstruction/contracts/p2-shared-runtime.types.ts#UnconfirmedReason",
       "reconstruction/contracts/p2-shared-runtime.types.ts#RuntimeConfirmation",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#RuntimeInput",
       "reconstruction/contracts/p2-snapshot-sse.types.ts#DisplayConfirmationView"
     ],
     "publicFunctions": [
-      "root の recordConnected に、省ける引数を 1 つ足してよい（その接続で EEW を受けられるか。省いたら今どおり数える。{ wsUrl } の起動と同じ扱い）。host は acceptStart で、dmdata の起動ならその接続の start の区分に eew.forecast か eew.warning があるかを渡し、{ wsUrl } の起動では渡さない（P3-REC-AC09 (4) の「{ wsUrl } の起動は購読が分からないので出す」のまま）。無いと何が壊れるか: root は接続ごとの区分を知らず、起動の区分で 10 分を数える（A2）。既存の試験の recordConnected の呼び出し（25 か所）は書き換えない",
-      "refuseInput・confirmEew・watchEewWindow・dispatch・monitorOwners の口の形は変えない。RuntimeInput・PublisherInput の kind と UnconfirmedReason の語は足さない（P3-ECF-D-REASON=A のとき）。新しい export・timer・設定は足さない"
+      "root の recordConnected に、省ける引数を 1 つ足してよい（その接続で EEW を受けられるか。省いたら今どおり数える。{ wsUrl } の起動と同じ扱い）。host は dmdata の起動ではその接続の start の区分で決めた値を渡し、{ wsUrl } の起動では渡さない（P3-REC-AC09 (4) の「{ wsUrl } の起動は購読が分からないので出す」のまま）。無いと何が壊れるか: root は接続ごとの区分を知らず、起動の区分で 10 分を数える（A2）。既存の試験の recordConnected の呼び出し（25 か所）は書き換えない",
+      "mailbox の removePlace の戻りに欄を 1 つ足してよい（外した入力に U-E の入力があったか。AC07 で要るときだけ）。無いと何が壊れるか: root は停止で外した入力の種類を知らず、外した EEW で確認を外せない（台帳 213）",
+      "refuseInput・confirmEew・watchEewWindow・dispatch・monitorOwners・ownerFailed の口の形は変えない。RuntimeInput・PublisherInput の kind と UnconfirmedReason の語は足さない（P3-ECF-D-REASON=A）。新しい export・timer・設定は足さない"
     ],
     "allowedDependencies": [
       "既存の依存だけ"
@@ -168,25 +193,24 @@
     "persistenceUnits": [],
     "persistedFields": [],
     "nonPersistedFields": [
-      "U-E の 10 分の数えの起点と、断った後に owner の応答が戻るのを待っている印（publisher の run の中の値。保存しない。起動では U-E は startup から数え直す、P2-A1-CONFIRMATION のまま）"
+      "U-E の 10 分の数えの起点と、断った後に owner の応答が戻るのを待っている状態（publisher の run の中の値。保存しない。起動では U-E は startup から数え直す、P2-A1-CONFIRMATION のまま）"
     ],
     "outOfScope": [
       "外部レポートの指摘 R1 §3.1（台帳 196、予報の後に警報だけの区分になると警報の通知が 0 件）。別の契約",
       "chrome-eew の確認の行に「受信していない」ことを示す字を足すこと（P3-ECF-D-A2 の B）。状態の表示を決める後の契約（下調べの C2）で決める",
       "H28 の表示（snapshot の recovery.eewUnverified）の作り方・両端・10 分で外すこと（P3-REC-AC14、P3-REC-D-EEW-WINDOW=A）と、断った区間を H28 の表示に出すこと（P3-ECF-D-A1 の B）。H28 の表示は今どおり起動の区分で作る",
-      "応答しない owner・停止した owner への入力を断ること自体（P3-C3B-HUNG-PLACE-INPUT=A・P3-C3B-DEAD-PLACE-INPUT=A）、断りの診断 ownerStopped、--debug の端末の行（P3-TDR-AC01 (3)）",
+      "応答しない owner・停止した owner への入力を断ること自体（P3-C3B-HUNG-PLACE-INPUT=A・P3-C3B-DEAD-PLACE-INPUT=A）、断りと停止の診断 ownerStopped、--debug の端末の行（P3-TDR-AC01 (3)）",
       "mailbox が満ちた時の断り（host.ts の overload。接続を切るので切断として 10 分を数え直す）と、停止の後の draining の断り",
-      "U-E に穴を置かないこと（P3-RB-D-UF=B）と checkpoint の boundaries.refused。断った入力の中身はどの経路でも取り直さない（P3-REC-D-UF-BASE=C）",
-      "急ぐ側の owner が停止した時に mailbox から外した入力と処理中の入力（ownerFailed の removePlace。ERROR ownerStopped の count に数える）。断りではないので本契約では確認を外さない。外した中に EEW があれば見落とした報になりうる（例: 7:00:00 に繋がり、7:05:00 に owner が停止した時に mailbox に EEW が 1 件あった。7:10:00 に確認済み (07:10) になる）。A1 と同じ症状で、別に扱う（統合担当が台帳へ送る）",
+      "U-E に穴を置かないこと（P3-RB-D-UF=B）と checkpoint の境界。断った入力・外した入力の中身はどの経路でも取り直さない（P3-REC-D-UF-BASE=C）",
       "VXSE43 を使わずに捨てること（eew.forecast を許された接続の VXSE43、P3-ED43-D-DROP=A）。断りではないので確認を外さない",
       "取り直しの辿り・鮮度の帳簿が使う区分（起動の区分 config.dmdata.classifications のまま、P3-NC2-AC05 (1)）と、端末の未契約の黄の行（P3-NC2-AC09）",
       "津波など U-E のほかの unit の確認（U-E の 10 分の確認だけを変える）",
-      "急ぐ側の owner が停止した後、U-E への入力を 1 件も断っていないときの確認（今どおり 10 分で確認済み。上の removePlace の件を除けば、断りの無い間に見落とした報は無い。AC02 (3) と同じ考え）"
+      "急ぐ側の owner が停止した時に U-E の入力を外さず、その後も U-E の入力を断っていないときの確認（今どおり 10 分で確認済み。見落とした EEW が無いため、AC02 (3) と同じ考え）"
     ],
     "acceptanceChecks": [
       {
         "id": "P3-ECF-AC01",
-        "requirement": "接続の区分（A2、構造的欠陥台帳 195、P3-ECF-D-A2=A）。入力と出力: (1) dmdata の起動では、U-E の 10 分の確認を数えるのは、その接続の start の frame の区分に eew.forecast か eew.warning がある接続だけ。どちらか 1 つあれば数える。無い接続では、その接続が続く間 U-E は確認済みにならない（切断の時の「未確認」や起動の時の「未確認」のまま）。run の最初の接続も同じ（起動の 402 の読み直しで EEW の区分が外れた接続） (2) { wsUrl } の起動は今どおり、start の区分によらず数える（P3-REC-AC09 (4) の字のまま） (3) 後の接続で EEW の区分が戻れば、その接続の始まりから 10 分で確認済みになる (4) H28 の表示は今どおり起動の区分で作り、繋がり直してから 10 分で外す。端末の未契約の黄の行（P3-NC2-AC09）も今のまま。利用者に出る差は chrome-eew の確認の行だけ。受入の場面（起動の区分は eew.forecast と telegram.volcano。chrome-eew の U-E のカードは無い）: 場面 1: 9:50 に dmdata の EEW の契約が外れ、9:59 に回線が切れる。10:00 に繋ぎ直すと、402 の後の読み直しで start の区分が telegram.volcano だけになる。端末に黄の行「緊急地震速報（予報） は未契約のため受信できません」が出る。10:10 を過ぎても chrome-eew の確認の行は「通常確認状態: 未確認」のまま（今は 10:10 に「通常確認状態: 確認済み (10:10)」になる）。場面 2: EEW を契約し直した後、11:00 の繋ぎ直しで別の区分の 402 が出て、起動の区分から絞り直した読み直しで eew.forecast を含む区分で繋がった（P3-NC2-D-RECONTRACT=A の「別の区分を外して次に 402 が出たとき」）。11:10 に「通常確認状態: 確認済み (11:10)」になる。起こし直したときも同じ形（10:30 に起こし直して EEW を含む区分で繋がれば 10:40 に確認済み）。場面 3（比べ）: 最初から EEW を含む区分で 7:00:05 に繋がる。7:10:05 に「通常確認状態: 確認済み (07:10)」になる（今と同じ）",
+        "requirement": "接続の区分（A2、構造的欠陥台帳 195、P3-ECF-D-A2=A）。入力と出力: (1) dmdata の起動では、U-E の 10 分の確認を数えるのは、その接続の start の frame の区分に eew.forecast か eew.warning がある接続だけ。どちらか 1 つあれば数える。無い接続では、その接続が続く間 U-E は確認済みにならない（切断の時の未確認や起動の時の未確認のまま）。run の最初の接続も同じ（起動の 402 の読み直しで EEW の区分が外れた接続） (2) { wsUrl } の起動は今どおり、start の区分によらず数える（P3-REC-AC09 (4) の字のまま） (3) 後の接続で EEW の区分が戻れば、その接続の始まりから 10 分で確認済みになる (4) H28 の表示は今どおり起動の区分で作り、繋がり直してから 10 分で外す。端末の未契約の黄の行（P3-NC2-AC09）も今のまま。利用者に出る差は chrome-eew の確認の行だけ。受入の場面（2026/12/19。起動の区分は eew.forecast と telegram.volcano。chrome-eew の U-E のカードは無い。確認の行の時刻の字は formatJst の形）: 場面 1: 9:50 に dmdata の EEW の契約が外れ、9:59 に回線が切れる。10:00:00 に繋ぎ直すと、402 の後の読み直しで start の区分が telegram.volcano だけになる。端末に黄の行「緊急地震速報（予報） は未契約のため受信できません」が出る。10:10 を過ぎても chrome-eew の確認の行は「通常確認状態: 未確認」のまま（今は 10:10:00 に「通常確認状態: 確認済み (2026/12/19 10:10:00)」になる）。場面 2: 火山の契約は残したまま EEW を契約し直した。11:00:00 の繋ぎ直しで別の区分の 402 が出て、起動の区分から絞り直した読み直しで eew.forecast と telegram.volcano の区分で繋がった（P3-NC2-D-RECONTRACT=A の「別の区分を外して次に 402 が出たとき」）。11:10:00 に「通常確認状態: 確認済み (2026/12/19 11:10:00)」になる。起こし直したときも同じ形（10:30:00 に起こし直して EEW を含む区分で繋がれば 10:40:00 に確認済み）。場面 3（比べ）: 最初から EEW を含む区分で 7:00:05 に繋がる。7:10:05 に「通常確認状態: 確認済み (2026/12/19 07:10:05)」になる（今と同じ）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-recovery.json",
           "reconstruction/contracts/p3-dmdata-no-contract-002.json",
@@ -198,7 +222,7 @@
       },
       {
         "id": "P3-ECF-AC02",
-        "requirement": "断った EEW（A1、構造的欠陥台帳 194、P3-ECF-D-A1=A）。入力と出力: (1) host が U-E への入力（VXSE43・VXSE45）を断ると（停止した急ぐ側の owner と、応答しない急ぐ側の owner への入力。refuseInput が断ったもの）、その時点で U-E の normal と training の確認を外す。確認済みの後でも外す。未確認の語は P3-ECF-D-REASON の語 (2) 外した後は、急ぐ側の owner が healthy に戻った時（host がその owner への入力を再び受け付ける時）から 10 分、切断も次の断りも無く過ぎたときに確認済みになる。数えている間に U-E への入力をまた断れば、外して数え直す (3) 急ぐ側の owner が応答しなかったが、その間に U-E への入力を 1 件も断らなかった（EEW が届かなかった）ときは、確認を外さず数え直さない（見落とした報が無いため） (4) U-E のほかの入力（津波など、同じ急ぐ側の owner への入力）の断りでは U-E の確認を外さない。受入の場面（7:00:00 に EEW を含む区分で繋がる。断る前に U-E のカードは無い）: 場面 1: 7:09:52 に急ぐ側の owner が応答しなくなり、chrome-eew に「更新未確認の最終情報」が出る。7:09:59 に届いた EEW の警報（VXSE45）を host が断る。7:10:00 に応答が戻る。7:10:00 を過ぎても確認の行は「通常確認状態: 未確認」のまま、7:19:59 も未確認で、7:20:00 に「通常確認状態: 確認済み (07:20)」になる（今は 7:10:00 に確認済み (07:10)）。断った報はカードにも欠けの表示にも出ない（今のまま）。場面 2: 7:10:00 に確認済み (07:10) になった後、7:11:52 に owner が応答しなくなり、7:11:59 に EEW を断る。確認の行は 7:11:59 に「通常確認状態: 未確認」へ変わる（今は確認済みのまま）。7:12:00 に応答が戻り、7:22:00 に「通常確認状態: 確認済み (07:22)」になる。場面 3: 7:09:52〜7:10:00 に owner が応答しなかったが、その間に EEW は届かなかった。7:10:00 に「通常確認状態: 確認済み (07:10)」になる（今と同じ）。場面 4（比べ）: 7:09:59 の警報を断らずに受けた。カードが 1 枚出て、7:10:00 に「通常確認状態: 確認済み (07:10)」になる（今と同じ）",
+        "requirement": "断った EEW（A1、構造的欠陥台帳 194、P3-ECF-D-A1=A）。入力と出力: (1) host が U-E への入力（VXSE43・VXSE45）を断ると（停止した急ぐ側の owner と、応答しない急ぐ側の owner への入力の断り）、その時点で U-E の normal と training の確認を外す（P3-ECF-D-OPERATION=A）。確認済みの後でも外す。語は P3-ECF-D-REASON=A (2) 外した後は、急ぐ側の owner が healthy に戻った時（host がその owner への入力を再び受け付ける時）から 10 分、切断も次の断りも無く過ぎたときに確認済みになる（AC03 の不変条件の (b)）。数えている間に U-E への入力をまた断れば、外して数え直す (3) 急ぐ側の owner が応答しなかったが、その間に U-E への入力を 1 件も断らなかった（EEW が届かなかった）ときは、確認を外さず数え直さない（見落とした報が無いため） (4) U-E のほかの入力（津波など、同じ急ぐ側の owner への入力）の断りでは U-E の確認を外さない。受入の場面（2026/12/19 7:00:00 に EEW を含む区分で繋がる。断る前に U-E のカードは無い）: 場面 1: 7:09:52 に急ぐ側の owner が応答しなくなり、chrome-eew に「更新未確認の最終情報」が出る。7:09:59 に届いた EEW の警報（VXSE45）を host が断る。7:10:00 に応答が戻る。7:10:00 を過ぎても確認の行は「通常確認状態: 未確認」のまま、7:19:59 も未確認で、7:20:00 に「通常確認状態: 確認済み (2026/12/19 07:20:00)」になる（今は 7:10:00 に確認済み）。断った報はカードにも欠けの表示にも出ない（今のまま）。場面 2: 7:10:00 に確認済みになった後、7:11:52 に owner が応答しなくなり、7:11:59 に EEW を断る。確認の行は 7:11:59 に「通常確認状態: 未確認」へ変わる（今は確認済みのまま）。7:12:00 に応答が戻り、7:22:00 に「通常確認状態: 確認済み (2026/12/19 07:22:00)」になる。場面 3: 7:09:52〜7:10:00 に owner が応答しなかったが、その間に EEW は届かなかった。7:10:00 に「通常確認状態: 確認済み (2026/12/19 07:10:00)」になる（今と同じ）。場面 4（比べ）: 7:09:59 の警報を断らずに受けた。カードが 1 枚出て、7:10:00 に「通常確認状態: 確認済み (2026/12/19 07:10:00)」になる（今と同じ）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-recovery.json",
           "reconstruction/contracts/p3-execution-lifecycle.json",
@@ -210,18 +234,19 @@
       },
       {
         "id": "P3-ECF-AC03",
-        "requirement": "U-E の確認の不変条件と境界（AC01 と AC02 の両方に当たる）。不変条件: U-E の normal と training に coverageVerified を出すのは、次の 2 つの時刻の遅い方から 10 分（host の monotonic、既存の 1 秒の tick で見る）、切断も U-E への入力の断りも無く過ぎた時だけ。(a) EEW を受けられる接続（AC01 の (1)(2)）の始まり (b) run の中で最後に U-E への入力を断った後、急ぐ側の owner が healthy に戻った時（断りが無ければ (b) は無い）。(b) が来ない間（owner が停止したまま・応答しないまま）は出さない。その接続の後に U-E の負の証拠（capacityExceeded・unreadableReport）がある運用区分には出さない（P3-REC-AC09 (4) のまま）。境界の場面: (i) 切断をまたぐ: 7:00:00 に繋がり、7:09:52 に owner が応答しなくなり、7:09:59 に EEW を断る。7:10:30 に回線が切れ、7:11:00 に EEW を含む区分で繋がり直したが owner はまだ応答しない。7:12:00 に応答が戻る。7:21:59 は「通常確認状態: 未確認」、7:22:00 に「確認済み (07:22)」 (ii) 停止した owner: 7:09:59 に停止した急ぐ側の owner への EEW を断る。その run の間、確認の行は「通常確認状態: 未確認」のまま（例 7:40 も未確認）。繋がり直しても確認済みにならない (iii) 確認済みの報のカードがある時の断り: 7:10:00 に確認済みになり、7:11:00 に EEW を受けてカードが出た後、7:11:59 に別の EEW を断ると、確認の行は「通常確認状態: 一部確認」（view-projector の確認の状態の決め方のまま。カードの報は確認済みで、U-E 全体は未確認） (iv) eew.forecast を許された接続で捨てた VXSE43（P3-ED43-D-DROP=A）と mailbox が満ちた時の断り（overload）は、この断りに数えない（overload は切断として数え直す、今のまま）",
+        "requirement": "U-E の確認の不変条件と境界（AC01・AC02・AC07 に当たる）。不変条件: (1) U-E の normal と training に coverageVerified を出すのは、次の 2 つの時刻の遅い方から 10 分（host の monotonic、既存の 1 秒の tick で見る）、切断も U-E の入力の断り・停止での取り外し（AC07）も無く過ぎた時だけ。(a) EEW を受けられる接続（AC01 の (1)(2)）の始まり (b) run の中で最後に U-E の入力を断った後、急ぐ側の owner が healthy に戻った時（断りが無ければ (b) は無い）。(b) が来ない間（owner が停止したまま・応答しないまま）と、AC07 で外した後は出さない (2) 負の証拠の境界は (b) では動かない: その接続の始まりより後に U-E の capacityExceeded・unreadableReport がある運用区分には、その接続の間は出さない（P3-REC-AC09 (4) のまま）。断りは、接続の間ずっと効くこの負の証拠とは別の扱いで、(b) から 10 分で効かなくなる (3) 確認を外すときの語の順位は P3-REC-D-SUSPECT-RANK=A のまま。U-E の slot に capacityExceeded が付いていれば上書きせず、chrome-eew の「[通常] 緊急地震速報: 処理できていない報がある（容量超過）」の行は残る (4) 確認済みに戻らない間に U-E の確認済みの報のカードがあれば、確認の行は「一部確認」（view-projector の確認の状態の決め方のまま）。境界の場面（2026/12/19。断りの前に U-E のカードは無い。(vii) を除く）: (i) 切断をまたぐ: 7:00:00 に繋がり、7:09:52 に owner が応答しなくなり、7:09:59 に EEW を断る。7:10:30 に回線が切れ、7:11:00 に EEW を含む区分で繋がり直したが owner はまだ応答しない。7:12:00 に応答が戻る。7:21:59 は「通常確認状態: 未確認」、7:22:00 に確認済み（遅い方は (b)） (ii) 切れている間に応答が戻る: 7:09:59 に断り、7:10:30 に切れ、7:11:00 に（切れたまま）応答が戻り、7:15:00 に EEW を含む区分で繋がる。7:24:59 は未確認、7:25:00 に確認済み（遅い方は (a)） (iii) 応答しないまま: 7:09:59 に断り、7:30:00 まで owner が応答しない。7:30:00 も未確認（繋がりから 10 分も断りから 10 分も過ぎたが出さない） (iv) A1 と A2 が重なる: 7:09:59 に断り、7:10:30 に切れ、7:11:00 に 402 の後の読み直しで telegram.volcano だけの区分で繋がり、7:12:00 に応答が戻る。7:22:00 を過ぎても未確認 (v) 接続の後の負の証拠: 7:00:00 に繋がり、7:05:00 に読めない通常の EEW（U-E の normal の unreadableReport）、7:09:59 に断り、7:10:00 に応答が戻る。7:20:00 に training は確認済み、normal は未確認のまま（次の接続まで） (vi) 停止した owner への断り: 7:09:59 に停止した急ぐ側の owner への EEW を断る。その run の間、確認の行は確認済みに戻らない（例 7:40:00 も「通常確認状態: 未確認」。繋がり直しても戻らない） (vii) 確認済みの報のカードがある時: 7:10:00 に確認済み、7:11:00 に通常の EEW を受けてカードが出る。7:11:30 に急ぐ側の owner が停止し（U-E の入力は mailbox に無い）、7:11:59 に別の EEW を断る。確認の行は「通常確認状態: 一部確認」になり、その run の間確認済みに戻らない (viii) eew.forecast を許された接続で捨てた VXSE43（P3-ED43-D-DROP=A）と mailbox が満ちた時の断り（overload）は、この断りに数えない（overload は切断として数え直す、今のまま）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-recovery.json",
           "reconstruction/contracts/p3-execution-lifecycle.json",
           "reconstruction/contracts/p3-eew-drop43.json",
           "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/shared-runtime.ts",
           "reconstruction/src/view-projector/view-projector.ts"
         ]
       },
       {
         "id": "P3-ECF-AC04",
-        "requirement": "変えないもの: (1) H28 の表示の作り方と 10 分（P3-REC-AC14、P3-REC-D-EEW-WINDOW=A）と、その履歴の WARN eewWindowUnverified (2) 断ること自体と断りの診断・端末の行（P3-C3B-HUNG-PLACE-INPUT=A・P3-C3B-DEAD-PLACE-INPUT=A・P3-TDR-AC01 (3)）。host の断りの行（refuseInput → boundaries.refused → inputDropped）の順と中身 (3) U-E に穴を置かない（P3-RB-D-UF=B）。checkpoint の境界は変えない (4) 取り直し・鮮度の帳簿の区分と端末の未契約の行（P3-NC2-AC05 (1) の取り直し・鮮度の帳簿・H28 の表示の行、P3-NC2-AC09） (5) forecastGranted と VXSE43 を捨てる決め（P3-ED43-D-SOURCE=A） (6) 取り直しの採用での確認（P3-REC-AC09 (1)(2)(3)(5)）と、ほかの unit の確認 (7) snapshot と chrome-eew の形（DisplayConfirmationView・buildConfirmationLine の字）。P3-ECF-D-REASON=A なら UnconfirmedReason・UNCONFIRMED_KEYS・snapshot の上界も変えない",
+        "requirement": "変えないもの: (1) H28 の表示の作り方と 10 分（P3-REC-AC14、P3-REC-D-EEW-WINDOW=A）と、その履歴の WARN eewWindowUnverified (2) 断ることと停止の扱い自体、断りと停止の診断（WARN・ERROR ownerStopped の行と数）、checkpoint の境界、端末の行（P3-C3B-HUNG-PLACE-INPUT=A・P3-C3B-DEAD-PLACE-INPUT=A・P3-TDR-AC01 (3)） (3) U-E に穴を置かない（P3-RB-D-UF=B） (4) 取り直し・鮮度の帳簿の区分と端末の未契約の行（P3-NC2-AC05 (1) の取り直し・鮮度の帳簿・H28 の表示の行、P3-NC2-AC09） (5) forecastGranted と VXSE43 を捨てる決め（P3-ED43-D-SOURCE=A） (6) 取り直しの採用での確認（P3-REC-AC09 (1)(2)(3)(5)）と、ほかの unit の確認 (7) snapshot と chrome-eew の形（DisplayConfirmationView・buildConfirmationLine の字）、UnconfirmedReason・UNCONFIRMED_KEYS・snapshot の上界（P3-ECF-D-REASON=A）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-recovery.json",
           "reconstruction/contracts/p3-execution-lifecycle.json",
@@ -233,7 +258,7 @@
       },
       {
         "id": "P3-ECF-AC05",
-        "requirement": "最小実装・最小テスト・計算量（AGENTS.md §コーディング規約）。仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは testMapping の新しい 7 本だけ（testId の数。1 つの testId の中で場面ごとに it を作るのはよい）で、追加した各テストがどれに当たるかを成果物に 1 行で書く。計算量（受信経路）: U-E の確認を外す断り（確認がまだ外れていない時の 1 件）は、U-E の 2 つの slot を外して公開を 1 回組み直す（組み直しは 1 秒の tick ごとの公開と同じ処理）。同じ区間の 2 件目からの断りは確認を変えないので、印を置き直すだけで公開を組み直さない（応答しない間に EEW の続報が何十件届いても、組み直しは 1 回）。新しい timer は作らず、既存の 1 秒の tick で 10 分を見る。start の frame 1 つに区分の照合 1 回（start の区分の数に比例）",
+        "requirement": "最小実装・最小テスト・上限（AGENTS.md §コーディング規約）。仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは testMapping の新しい 8 本だけ（testId の数。1 つの testId の中で場面ごとに it を作るのはよい）で、追加した各テストがどれに当たるかを成果物に 1 行で書く。上限: 急ぐ側の owner が応答しない 1 つの区間（または停止の後）で断りが何件続いても、断りで確認を外して公開を組み直すのは 1 回（応答しない間に EEW の続報が何十件届いても 1 回）。新しい timer は作らず、既存の 1 秒の tick で 10 分を見る。受信 1 回で state の走査・直列化を足さない",
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/src/runtime/composition-root.ts"
@@ -241,12 +266,25 @@
       },
       {
         "id": "P3-ECF-AC06",
-        "requirement": "配送で統合担当が原文を改訂する項目（実装では変えない。配送の commit で当て、meta.sha256 を取り直す）: (1) p3-recovery.json の P3-REC-AC09 (4): 「購読に eew.forecast も eew.warning も無い run では U-E に coverageVerified を出さない」を「dmdata の起動では、その接続の start の区分に eew.forecast も eew.warning も無い接続では 10 分を数えない」に替え、負の証拠に「host が断った U-E の入力（断った後は owner が healthy に戻った時から 10 分）」を足し、P3-EEW-CONFIRM-001 の AC01〜AC03 を引く (2) p3-recovery.json の P3-REC-AC14 (3) の後に「起動の購読に EEW があり、繋ぎ直しで EEW の区分が外れた接続でも H28 の表示は作る。その間の確認の行は未確認のまま（P3-EEW-CONFIRM-001 の AC01）」を足す（「受けていない種類を『未確認』と言わない」は H28 の表示についての字で、確認の行には当てない） (3) p3-dmdata-no-contract-002.json の P3-NC2-AC05 (1) と outOfScope の同じ行: 「取り直しの辿り・鮮度の帳簿・EEW の札は起動の区分のまま」に「U-E の 10 分の確認は接続の start の区分で決める（P3-EEW-CONFIRM-001）」を足す。H28 の表示（札）は起動の区分のまま (4) p3-notice-ledger.json の P3-NL-AC14 (8): 「mailbox・host が断った入力は … 取り直しの境界の穴」に「host が断った U-E の入力は穴ではなく U-E の確認を外す（P3-RB-D-UF=B で U-E に穴は無い、P3-EEW-CONFIRM-001 の AC02）」を足す (5) P3-ECF-D-REASON=A なら、p2-shared-runtime.json の freshnessSuspect の意味の字（「一覧にあって live で受けていない報があった unit」）に同じ追記を当てる (6) composition-root.ts・host.ts の行を «» で引く契約（実装の成果物の FAIL の一覧から）と、行を字で引く契約の付け直し。host.ts は行の数を変えないので字の引用は動かない。composition-root.ts の字の引用（2026-12-19 の grep）: p3-cli-repl.json（:1030〜:1039・:1032・:1039 の recordConnected）、p3-dmdata-connect-002.json（:1032）、p3-owner-stop-notice.json（:765〜:779 の refuseInput）、p3-recovery-boundary.json（:1039・:2072）、p3-recovery-read.json（:1031・:2027・:2294・:2309）、p3-recovery.json（:1039）。改訂の要らない引用（grep で見た）: p3-currency-coverage.json の「U-E の 10 分」は容量の未確認の話で、本契約で字は変わらない。p4-persona-walk-tools.json の T05 の「U-E は 600 秒の tick で確かめる」は、試験の root が recordConnected を引数を省いて呼ぶので今のまま成り立つ (7) 構造的欠陥台帳の 194・195 に解消の日付と契約の ID を書く（作業ノート） (8) 利用者に見える結果の確かめ（2026-12-19 の作者の裁定「すべて推奨で」の、契約をまたいで利用者に見える結果を確かめる役。置き方は統合担当の決め）: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、契約の文を読まずに AC01〜AC03 の場面を試験か電文の再生で動かし、確認の行・端末の行に出た字を時刻つきで並べる。同じ確認の行を出すほかの契約の場面（切断の lostConfirmation、未契約の黄の行、H28 の表示の 10 分）も同じ run で動かし、字が食い違わないことを見る",
+        "requirement": "配送で統合担当が原文を改訂する項目（実装では変えない。配送の commit で当て、meta.sha256 を取り直す。過去の作者の裁定の原文は残し、添え書きで本契約を引く）: (1) p3-recovery.json の P3-REC-AC09 (4)（JSON の 1074 行）: 「購読に eew.forecast も eew.warning も無い run では U-E に coverageVerified を出さない」を「dmdata の起動では、その接続の start の区分に eew.forecast も eew.warning も無い接続では 10 分を数えない」に替える。「札〔AC14〕がある接続では札が外れる tick と同じ時」に「（EEW を受けられる接続で、その接続の後に U-E の入力の断りも停止での取り外しも無いときだけ）」の限りを足し、「1 回」を「数えの起点ごとに 1 回（断りの後の数え直しでもう 1 回出る）」にする。U-E の入力の断りと停止での取り外しは、接続の間ずっと効く負の証拠（capacityExceeded・unreadableReport）とは別の扱いで、owner が healthy に戻って 10 分で効かなくなる、と書き、P3-EEW-CONFIRM-001 の AC01〜AC03・AC07 を引く (2) p3-recovery.json の P3-REC-D-EEW-CONFIRM（JSON の 307・313 行）: B の字と ifNotChosen の「札が外れると同時に確認済みに戻る」は作者の原文なので残し、status か reason の末尾に「EEW を受けられない接続と、U-E の入力を断った後・停止で外した後は P3-EEW-CONFIRM-001 が限る」の添え書きを足す (3) p3-recovery.json の outOfScope（JSON の 993 行）の「繋がって 10 分で coverageVerified」に「（EEW を受けられる接続で、断りの後は owner が戻ってから。P3-EEW-CONFIRM-001）」を足す (4) p3-recovery.json の publicFunctions（JSON の 840 行）の recordConnected(firstFrameWallMs: number) に、省ける引数（その接続で EEW を受けられるか、P3-EEW-CONFIRM-001）を足した旨を書く (5) p3-recovery.json の T18 の behavior（JSON の 1330 行）の「札がある接続では札が外れる tick と同じ時に出る」に「（EEW を受けられる接続で断りの無いとき）」を足す。T18 の場面と試験は変えない (6) p3-recovery.json の P3-REC-AC14 (3) の後に「起動の購読に EEW があり、繋ぎ直しで EEW の区分が外れた接続でも H28 の表示は作る。その間の確認の行は未確認のまま（P3-EEW-CONFIRM-001 の AC01）」を足す（「受けていない種類を『未確認』と言わない」は H28 の表示についての字で、確認の行には当てない） (7) p3-dmdata-no-contract-002.json の P3-NC2-AC05 (1) と outOfScope の同じ行: 「取り直しの辿り・鮮度の帳簿・EEW の札は起動の区分のまま」に「U-E の 10 分の確認は接続の start の区分で決める（P3-EEW-CONFIRM-001）」を足す。H28 の表示（札）は起動の区分のまま (8) p3-notice-ledger.json の P3-NL-AC14 (8): 「mailbox・host が断った入力」を 2 つに分けて書く。mailbox が満ちた時の断り（overload）は今のまま。host が停止・応答しない owner への入力を断ったもの（host.ts の refuseInput の行）は、U-E の入力なら穴ではなく U-E の確認を外す（P3-RB-D-UF=B で U-E に穴は無い、P3-EEW-CONFIRM-001 の AC02）。ほかの unit は今のまま穴。U-E の overload は切断として確認を外す（今のまま） (9) p2-shared-runtime.json の freshnessSuspected の字「一覧にあってliveで受けていない報があったunit/operationに疑いを置くだけで確認にはしない」に「host が断った U-E の入力と、停止した急ぐ側の owner から外した U-E の入力にも置く（P3-EEW-CONFIRM-001、P3-ECF-D-REASON=A）」を足す (10) p4-display-capacity-002.json の E6 の (0) の「freshnessSuspected の数」に、E6 の区間で急ぐ側の owner が応答しないか停止して U-E の入力を断るか外したときは、その分も入る旨を添える (11) p3-mailbox-control.json の「removePlace … は名前・引数・戻りの型を変えない」に、本契約で戻りに欄を 1 つ足した旨を添える（足したときだけ） (12) 行の引用の付け直し: composition-root.ts・host.ts・mailbox.ts の行を «» で引く契約（実装の成果物の FAIL の一覧から）と、行を字で引く契約。host.ts は行の数を変えないので字の引用は動かない。composition-root.ts の字の引用（2026-12-19 の grep）: p3-cli-repl.json（:1030〜:1039・:1032・:1039 の recordConnected）、p3-dmdata-connect-002.json（:1032）、p3-owner-stop-notice.json（:765〜:779 の refuseInput）、p3-recovery-boundary.json（:1039・:2072）、p3-recovery-read.json（:1031・:2027・:2294・:2309）、p3-recovery.json（:1039）、p3-final-gate.json（JSON の 487 行）、p3-terminal-debug-reject.json（JSON の 27 行）、p4-removal-loss.json（JSON の 61・323 行）、p3-recovery-digest-live.json（ownerFailed の 689 行）。配送のときに、実装で変えた位置より後の行を引く字を grep し直す。改訂の要らない引用（grep で見た）: p3-currency-coverage.json の「U-E の 10 分」は容量の未確認の話。p4-persona-walk-tools.json の T05 の「U-E は 600 秒の tick で確かめる」は、試験の root が recordConnected を引数を省いて呼ぶので今のまま成り立つ (13) 構造的欠陥台帳の 194・195・213 に解消の日付と契約の ID を書く（作業ノート） (14) 利用者に見える結果の確かめ（2026-12-19 05:4x の作者の答えの「契約をまたいで利用者に見える結果を確かめる役」。置き方は統合担当の決め）: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、契約の文を読まずに AC01〜AC03・AC07 の場面を試験か電文の再生で動かし、確認の行・端末の行に出た字を時刻つきで並べる。同じ確認の行を出すほかの契約の場面（切断の未確認、未契約の黄の行、H28 の表示の 10 分）も同じ run で動かし、字が食い違わないことを見る",
         "evidenceRefs": [
           "reconstruction/contracts/p3-recovery.json",
           "reconstruction/contracts/p3-dmdata-no-contract-002.json",
           "reconstruction/contracts/p3-notice-ledger.json",
-          "reconstruction/contracts/p3-recovery-boundary.json"
+          "reconstruction/contracts/p3-recovery-boundary.json",
+          "reconstruction/contracts/p2-shared-runtime.json",
+          "reconstruction/contracts/p4-display-capacity-002.json",
+          "reconstruction/contracts/p3-mailbox-control.json"
+        ]
+      },
+      {
+        "id": "P3-ECF-AC07",
+        "requirement": "停止で外した EEW（構造的欠陥台帳 213、P3-ECF-D-A1=A の決まりの別の入口）。入力と出力: (1) 急ぐ側の owner が停止した時に、mailbox に待っていた U-E の入力か、その owner が処理中だった U-E の入力を外したら、その時点で U-E の normal と training の確認を外す（P3-ECF-D-OPERATION=A・D-REASON=A）。停止した owner は戻らないので、その run の間確認済みに戻らない（AC03 の (1)） (2) 外した入力に U-E の入力が無ければ確認を外さない（津波などだけを外したとき） (3) 停止の診断（ERROR ownerStopped と外した数）は今のまま。受入の場面（2026/12/19 7:00:00 に EEW を含む区分で繋がる。U-E のカードは無い）: 場面 1: 7:04:59 に EEW の警報（VXSE45）を受け、急ぐ側の owner がそれを処理している 7:05:00 に owner が停止する。chrome-eew に「更新未確認の最終情報」が出る。確認の行は 7:05:00 から「通常確認状態: 未確認」のまま、7:10:00 も 7:40:00 も未確認（今は 7:10:00 に確認済み）。場面 2（比べ）: 7:05:00 に owner が停止したが、外した入力は津波の報だけだった。7:10:00 に「通常確認状態: 確認済み (2026/12/19 07:10:00)」になる（今と同じ）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-execution-lifecycle.json",
+          "reconstruction/contracts/p3-mailbox-control.json",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/mailbox/mailbox.ts"
         ]
       }
     ],
@@ -257,7 +295,7 @@
         "referenceIds": [
           "P3-ECF-AC01"
         ],
-        "behavior": "実不具合（A2、台帳 195）。host.test.ts の dmdata の起動の harness（startDmdata・opened などの今ある形）で、起動の区分を eew.forecast と telegram.volcano にし、start の frame の区分を telegram.volcano だけにして繋ぐ。host の時計を 10 分と少し進めた後、snapshot の U-E の normal の confirmation.state が unconfirmed（chrome-eew の「通常確認状態: 未確認」）。直す前の木では confirmed になることを最初に確かめる"
+        "behavior": "実不具合（A2、台帳 195）。host.test.ts の dmdata の起動の harness（startDmdata・opened などの今ある形）で、起動の区分を eew.forecast と telegram.volcano にし、start の frame の区分を telegram.volcano だけにして繋ぐ。前提: 試験の間、接続を保つ。frame が 90 秒届かないと host が切る（Q-ECF-DRAFT-FACTS の (5)）ので、時計を進める間に 90 秒より短い間で ping の frame を送る（host.test.ts の P3-C2-T03 の「pings under 90 s keep the WS」の形）。接続が保たれたこと（切断の診断 connectionLivenessExpired が無く、socket が 1 本のまま）を確かめてから、10 分と少し進めた後に snapshot の U-E の normal の confirmation.state が unconfirmed。直す前の木では、同じ前提で confirmed になることを最初に確かめる"
       },
       {
         "testId": "P3-ECF-T02",
@@ -265,7 +303,7 @@
         "referenceIds": [
           "P3-ECF-AC01"
         ],
-        "behavior": "受入（AC01 の場面 2）。root の試験（recovery-adopt.test.ts の setup と同じ形）で、watchEewWindow の後、EEW を受けられない接続（recordConnected の足した引数）で 10 分を越えて未確認、切断の後に EEW を受けられる接続で繋がり、その 10 分後に U-E の normal と training が確認済み、confirmedAt がその時刻。場面 3 は既存の P3-REC-T18 が見る（変えない）"
+        "behavior": "受入（AC01 の場面 2）。root の試験で、watchEewWindow の後、EEW を受けられない接続（recordConnected の足した引数）で 10 分を越えて未確認、切断の後に EEW を受けられる接続で繋がり、その 10 分後に U-E の normal と training の whole が null、confirmedAt がその時刻。場面 3 は既存の P3-REC-T18 が見る（変えない）"
       },
       {
         "testId": "P3-ECF-T03",
@@ -273,7 +311,7 @@
         "referenceIds": [
           "P3-ECF-AC02"
         ],
-        "behavior": "実不具合（A1、台帳 194、確認の前の断り）。owner-harness の harnessedRoot・hold・release で急ぐ側の owner を応答しなくし、host の断りの行と同じく refuseInput と checkpoint.boundaries.refused を呼ぶ（組み方は artifactRequirements の参考の試験の組み方）。AC02 の場面 1 の時刻で、応答が戻った後の 7:19:59 まで U-E の normal が未確認、7:20:00 に確認済み。時刻は場面の字に合わせる（T0 を 07:00:00 JST にし、buildConfirmationLine で「通常確認状態: 確認済み (07:20)」を見てよい）。直す前の木では 7:10:00 に確認済みになることを最初に確かめる"
+        "behavior": "実不具合（A1、台帳 194、確認の前の断り）。AC02 の場面 1 の時刻で、応答が戻った後の 7:19:59 まで U-E の normal と training が未確認、7:20:00 に whole が null で confirmedAt が 7:20:00。直す前の木では 7:10:00 に確認済みになることを最初に確かめる"
       },
       {
         "testId": "P3-ECF-T04",
@@ -289,7 +327,7 @@
         "referenceIds": [
           "P3-ECF-AC02"
         ],
-        "behavior": "受入（AC02 の場面 3）。7:09:52〜7:10:00 に急ぐ側の owner が応答しないが断りは無い。7:10:00 に U-E の normal が確認済み (07:10)"
+        "behavior": "受入（AC02 の場面 3）。7:09:52〜7:10:00 に急ぐ側の owner が応答しないが断りは無い。7:10:00 に U-E の normal が確認済み"
       },
       {
         "testId": "P3-ECF-T06",
@@ -297,7 +335,7 @@
         "referenceIds": [
           "P3-ECF-AC02"
         ],
-        "behavior": "受入（AC02 の場面 4、比べ）。7:09:59 に fixture test__fixtures__77_01_04_240613_VXSE45 を受けて U-E の current が 1 件、7:10:00 に U-E の normal が確認済み (07:10)"
+        "behavior": "受入（AC02 の場面 4、比べ）。7:09:59 に fixture test__fixtures__77_01_04_240613_VXSE45 を受けて U-E の current が 1 件、7:10:00 に U-E の normal が確認済み"
       },
       {
         "testId": "P3-ECF-T07",
@@ -305,7 +343,15 @@
         "referenceIds": [
           "P3-ECF-AC03"
         ],
-        "behavior": "契約境界（AC03 の境界の場面）。(i) 断り → 切断 → 応答しないままの繋がり直し → 応答が戻る: 7:21:59 は未確認、7:22:00 に確認済み (ii) 停止した owner（ownerFailed）への断り: 30 分進めても、繋がり直しても未確認 (iii) 確認済みの後に VXSE45 を受けてカードが出た後の断り: confirmation.state が partial（「通常確認状態: 一部確認」） (iv) 同じ急ぐ側の owner への VTSE41 の断りでは U-E の確認は外れない（AC02 (4)）"
+        "behavior": "契約境界（AC03 の境界の場面 (i)〜(viii) を 1 つずつ it にする）。誤った実装が通らないことを狙う列: (i) は起点を断った時にした実装（7:19:59 に確認済み）と、繋がり直しから数えた実装（7:21:00 に確認済み）を落とす。(ii) は (b) だけで数えた実装（7:21:00 に確認済み）を落とす。(iii) は断りから 10 分で数えた実装を落とす。(iv) は (b) だけで数えた実装を落とす。(v) は数え直しで負の証拠の境界を応答が戻った時へ動かした実装（7:20:00 に normal が確認済み）を落とす。(vi) は 7:40:00 に未確認。(vii) は confirmation.state が partial で、7:40:00 も partial。(viii) は捨てた VXSE43 と overload で確認が今のまま。(v) の unreadableReport は、EventID を外した通常の VXSE43（unit が断って U-E の normal に負の証拠を付ける報。unreadable-order4.test.ts の訓練の VXSE43 と同じ作り方で Status は通常のまま）を受けて作る"
+      },
+      {
+        "testId": "P3-ECF-T08",
+        "purpose": "regression",
+        "referenceIds": [
+          "P3-ECF-AC07"
+        ],
+        "behavior": "実不具合（台帳 213）。AC07 の場面 1: 急ぐ側の返信を止めて VXSE45 を処理中にし、ownerFailed(\"urgent\", …) で停止させる。7:10:00 も 7:40:00 も U-E の normal と training が未確認。場面 2（比べ）: 外した入力が VTSE41 だけなら 7:10:00 に確認済み。直す前の木では場面 1 が 7:10:00 に確認済みになることを最初に確かめる"
       },
       {
         "testId": "P3-REC-T18（既存、変えない）",
@@ -314,6 +360,14 @@
           "P3-ECF-AC01"
         ],
         "behavior": "AC01 の場面 3（比べ）。recordConnected を引数を省いて呼ぶので、今の期待のまま通る（繋がりの 10 分後に normal と training が確認済み、10 分の中の切断で disconnected）"
+      },
+      {
+        "testId": "P3-REC-T05（既存、変えない）",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P3-ECF-AC03"
+        ],
+        "behavior": "AC03 の (3) の語の順位。freshnessSuspected の入力が capacityExceeded を上書きしない（watch.test.ts の suspicion rank の試験）。P3-ECF-D-REASON=A で同じ入力を使うので、今の期待のまま通る"
       }
     ],
     "requiredCommands": [
@@ -336,7 +390,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約。行を変えた file を引く契約の FAIL は成果物に列挙し、統合担当が付け直す（AC06 の (6)）"
+        "purpose": "全契約。行を変えた file を引く契約の FAIL は成果物に列挙し、統合担当が付け直す（AC06 の (12)）"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
@@ -371,7 +425,7 @@
         "cwd": ".",
         "target": "reconstruction/test/recovery/ と reconstruction/test/host/host.test.ts",
         "stage": "implementation",
-        "purpose": "本契約の試験と既存の P3-REC-T18（Mac mini で回す）"
+        "purpose": "本契約の試験と既存の P3-REC-T18・P3-REC-T05（Mac mini で回す）"
       },
       {
         "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
@@ -385,7 +439,7 @@
         "cwd": ".",
         "target": "reconstruction/test/recovery/",
         "stage": "implementation",
-        "purpose": "publisher の run の中の状態（数えの起点と印）を通るので順を変えて回す"
+        "purpose": "publisher の run の中の状態（数えの起点）を通るので順を変えて回す"
       },
       {
         "command": "git diff --check -- <allowed_paths>",
@@ -397,27 +451,13 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01・T03・T04 を書いて走らせ、今の動き（T01 は 10 分で confirmed、T03 は 7:10:00 に確認済み、T04 は確認済みのまま）で落ちることを確かめて報告する。違えば止めて報告する（A2 は再現の試験が無く、コードを読んだだけの見立て）",
-      "最小実装・最小テスト: testMapping の新しい 7 本（P3-ECF-T01〜T07）のほかに試験を足さない。新しい helper・型・欄は、無いと何が壊れるかを 1 行で示せるものだけ。各テストの対応（受入条件・契約境界・実不具合）を 1 行で書く",
-      "既存の試験の期待は変えない（P3-REC-T18 を含む）。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する。試験は XDG_CONFIG_HOME を一時の置き場へ向ける",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01・T03・T04・T08 を書いて走らせ、今の動き（T01 は接続を保ったまま 10 分で confirmed、T03 は 7:10:00 に確認済み、T04 は確認済みのまま、T08 は場面 1 が 7:10:00 に確認済み）で落ちることを確かめて報告する。違えば止めて報告する（A2 は再現の試験が無く、コードを読んだだけの見立て）",
+      "最小実装・最小テスト: testMapping の新しい 8 本（P3-ECF-T01〜T08）のほかに試験を足さない。新しい helper・型・欄は、無いと何が壊れるかを 1 行で示せるものだけ。各テストの対応（受入条件・契約境界・実不具合）を 1 行で書く",
+      "既存の試験の期待は変えない（P3-REC-T18・P3-REC-T05 を含む）。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する。試験は XDG_CONFIG_HOME を一時の置き場へ向ける",
       "check-contract の FAIL の一覧: 行を足した・字を変えた file を引く契約と行を全部書く。host.ts の行の数を変えていないことも書く。付け直しは統合担当",
-      "参考・非拘束（実装の手順の指定ではない）: A2 は、host の acceptStart で forecastGranted の隣にある start の区分から「EEW を受けられるか」を作り、recordConnected の省ける引数で渡し、受けられない接続では 10 分の数えを始めない形が小さい。A1 は、refuseInput が U-E の入力を断った時に、印がまだ無ければ、その時点の epoch で U-E の normal と training の whole を外し（P3-ECF-D-REASON=A なら既存の freshnessSuspected の入力をそのまま使える。dispatch は毎回公開を組み直すので、印のある間の 2 件目からは呼ばない、AC05）、10 分の数えを捨てて「応答待ち」の印を置き、monitorOwners がその owner を healthy に戻した時に印を外して数えを始め直す形が小さい。停止した owner では印が外れない。試験の組み方（T03〜T07。監査の再現の試験はこの checkout に無い）: owner-harness の harnessedRoot と startHarness で root を作り、attachSequence・watchEewWindow・recordConnected を呼ぶ。h.hold((place) => place === \"urgent\") で急ぐ側の返信を止め、1 秒ずつ 7 回、時計を進めて root.tick と root.setWorker(root.monitorOwners(now)) を呼ぶと応答しないと判じられる。断りは host の行と同じく root.refuseInput(inputId, \"VXSE45\", now) が true なら root.checkpoint.boundaries.refused(item, null) を呼ぶ（item は envelope(runId, \"VXSE45\", inputId, 本文, now, 番号).payload.item）。止めた返信は hold の戻りの関数と h.release() と h.settle() で戻し、時計を進めずに tick と monitorOwners を 1 回呼ぶと healthy になる。U-E の確認は root.state.confirmation.units[\"U-E\"].normal の whole（null が確認済み）と confirmedAt で見る",
+      "試験の組み方（T02〜T08。監査の再現の試験はこの checkout に無い。手順の参考で、期待は AC の場面が決める）: owner-harness の harnessedRoot と startHarness で root を作り、attachSequence・watchEewWindow・recordConnected を呼ぶ。h.hold((place) => place === \"urgent\") で急ぐ側の返信を止め、1 秒ずつ 7 回、時計を進めて root.tick と root.setWorker(root.monitorOwners(now)) を呼ぶと応答しないと判じられる（host の 1 秒の tick と同じ順）。断りは host の行と同じく root.refuseInput(inputId, \"VXSE45\", now) が true なら root.checkpoint.boundaries.refused(item, null) を呼ぶ（item は envelope(runId, \"VXSE45\", inputId, 本文, now, 番号).payload.item）。止めた返信は hold の戻りの関数と h.release() と h.settle() で戻し、時計を進めずに tick と monitorOwners を 1 回呼ぶと healthy になる。停止は root.ownerFailed(\"urgent\", error)。U-E の確認は root.state.confirmation.units[\"U-E\"] の normal・training の whole（null が確認済み）と confirmedAt で見る。確認の行の字を見るときは buildConfirmationLine の出す formatJst の形（YYYY/MM/DD HH:MM:SS）で比べる",
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "P3-ECF-D-REASON",
-        "owner": "integrator",
-        "blocks": [
-          "P3-ECF-AC02",
-          "P3-ECF-AC04"
-        ],
-        "resolveBy": "発注前点検で統合担当が確定する（起草案 A）",
-        "requiredEvidence": [
-          "A なら p2-shared-runtime.types.ts の freshnessSuspect のコメントと p2-shared-runtime.json の字の改訂（AC06 の (5)）だけで済むこと",
-          "B なら p2-snapshot-sse.json の上界 3,882 と P2-A8-T07、p4-display-wire-max.mjs、3,882 を字で持つ contracts の下の file の改訂の範囲を allowedPaths に足すこと"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
