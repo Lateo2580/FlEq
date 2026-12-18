@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
@@ -139,11 +139,12 @@ describe("P3-ECF-T03 regression: an EEW refused before the confirmation (AC02 sc
     const t = await setup();
     t.connect("07:00:00");
     await t.hang("07:09:45");
-    expect(t.refuse("07:09:59")).toBe(true);
-    // AC05: 同じ区間の断りが続いても公開を組み直さない。
-    const published = t.snapshots.length;
-    for (let index = 0; index < 20; index += 1) expect(t.refuse("07:09:59")).toBe(true);
-    expect(t.snapshots.length).toBe(published);
+    // AC05: 応答しない 1 つの区間で断りが 21 件続いても、確認を外して射影を組み直すのは 1 回（root の射影の呼び出しを数える。
+    // 公開の数では、同じ結果を射影が捨てるので重ねた組み直しが見えない）。
+    const projected = vi.spyOn(t.h.root as unknown as { project: (...args: unknown[]) => void }, "project");
+    for (let index = 0; index < 21; index += 1) expect(t.refuse("07:09:59")).toBe(true);
+    expect(projected).toHaveBeenCalledTimes(1);
+    projected.mockRestore();
     await t.resume("07:10:00");
     expect(t.both()).toEqual(["unconfirmed", "unconfirmed"]);
     await t.tick("07:19:59");
@@ -297,7 +298,7 @@ describe("P3-ECF-T07 contractBoundary: the later of the connection and the owner
     t.connect("07:00:00");
     await t.tick("07:10:00");
     // host の overload の行が root に渡すのは recoveryRefused と boundaries.refused だけ（refuseInput を通らない）。
-    // forecastGranted の接続で捨てる VXSE43 は root に何も渡さない。
+    // forecastGranted の接続で捨てる VXSE43 は host.test.ts の P3-ECF-T01（比べ）が host を通して見る。
     t.move("07:11:00");
     t.h.root.recoveryRefused("VXSE45");
     expect(t.both()).toEqual(["confirmed", "confirmed"]);

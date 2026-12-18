@@ -2594,3 +2594,39 @@ it("P3-ECF-T01: EEW の区分の無い start で繋がった dmdata の接続は
   expect((await hostLines(dirs.diagnosticDirectory)).filter((line) => line.reason === "connectionLivenessExpired")).toEqual([]);
   expect((await snapshot(host.displayPort)).current.eew.items[0].confirmation.state).toBe("unconfirmed");
 });
+
+// P3-ECF-T01（比べ）: EEW の区分の有る接続は 10 分で確認済みになり、eew.forecast を許された接続で捨てた VXSE43 では外れない（AC01 (1)・AC03 (viii)）
+it("P3-ECF-T01 (比べ): EEW の区分で繋がった接続は 10 分後に U-E の normal が確認済み、その後に捨てた VXSE43 でも確認済みのまま", async () => {
+  const server = await localServer();
+  const dirs = await directories();
+  rest.list = listing([]);
+  rest.start = opened(server.url, 72);
+  rest.close = async () => ({ kind: "ok" });
+  const observations: P2HostObservation[] = [];
+  const host = await startDmdata(dirs, observations);
+  await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1);
+  server.sockets[0].send(JSON.stringify({ type: "start", socketId: 72, classifications: ["eew.forecast", "eew.warning"], time: startTime() }));
+  await until(() => host.status().classifications?.join() === "eew.forecast,eew.warning");
+  // tick の行は同じ tick の root.tick の直前に同期で出るので、行が見えた時には root.tick も済んでいる。
+  const ticked = async () => {
+    const after = performance.now();
+    await until(() => observations.some((o) => o.kind === "mailbox" && o.trigger === "tick" && o.monotonicMs > after));
+  };
+  for (let ping = 1; ping <= 11; ping += 1) {
+    skew.ms += 60_000;
+    server.sockets[0].send(JSON.stringify({ type: "ping", pingId: `ecf-${ping}` }));
+    await until(() => server.received.length === ping);
+  }
+  await ticked();
+  expect((await snapshot(host.displayPort)).current.eew.items[0].confirmation.state).toBe("confirmed");
+  // VXSE43 は受けた frame の処理の中で同期に捨てる（T0 の印は出て、mailbox に入れた T1 の印は出ない）。
+  server.sockets[0].send(dataFrame("VXSE43", vxse43));
+  await until(() => observations.some((o) => o.kind === "marker" && o.point === "T0"));
+  const dropped = observations.find((o) => o.kind === "marker" && o.point === "T0");
+  const droppedId = dropped?.kind === "marker" && "inputId" in dropped ? dropped.inputId : null;
+  expect(droppedId).not.toBeNull();
+  await ticked();
+  expect(observations.some((o) => o.kind === "marker" && o.point === "T1" && "inputId" in o && o.inputId === droppedId)).toBe(false);
+  expect([server.sockets.length, server.sockets[0].readyState]).toEqual([1, 1]);
+  expect((await snapshot(host.displayPort)).current.eew.items[0].confirmation.state).toBe("confirmed");
+});
