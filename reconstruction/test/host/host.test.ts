@@ -1521,6 +1521,33 @@ describe("P3-CLI-REPL-001 発注 2 の host の command port（P3-CLI-T13 contra
     await pause(300);
     expect(raws.filter((raw) => !raw.destroyed && !raw.readableEnded)).toEqual([]);
   });
+
+  // 契約境界 P4-NGA-AC03 (2)(3): host は受けた門を root の options にも渡し、root が選択の前に終えた EEW は adapter を呼ばない。
+  it("P4-NGA-T06 contractBoundary / AC03: 門は root の options にも渡り、門が投げれば EEW は adapter に届き、門なしは undefined", async () => {
+    const eewOff: NonNullable<P2HostConfig["notificationGate"]> = (attempt) => attempt.unit === "U-E" ? { allow: false, stage: "category", settingsVersion: 4 } : { allow: true };
+    const server = await localServer();
+    const dirs = await directories();
+    const host = await begin(server.url, dirs, { notificationGate: eewOff });
+    expect(roots.options!.notificationGate).toBe(eewOff);
+    await until(() => server.sockets.length === 1);
+    server.sockets[0].send(dataFrame("VXSE43", vxse43));
+    await until(async () => (await diagnostics(dirs.diagnosticDirectory)).includes("notificationSuppressed"));
+    expect(deliveries.delivered).toBe(0);
+    const line = (await diagnostics(dirs.diagnosticDirectory)).split("\n").find((text) => text.includes("notificationSuppressed"))!;
+    expect(JSON.parse(line)).toMatchObject({ level: "INFO", component: "host", reason: "notificationSuppressed", unit: "U-E", generation: 4, count: 2 });
+    expect(JSON.parse(line)).not.toHaveProperty("attemptId");
+    await host.stop();
+
+    const thrower = await localServer();
+    await begin(thrower.url, await directories(), { notificationGate: () => { throw new Error("gate"); } });
+    await until(() => thrower.sockets.length === 1);
+    thrower.sockets[0].send(dataFrame("VXSE43", vxse43));
+    await until(() => deliveries.delivered > 0);
+
+    const plain = await localServer();
+    await begin(plain.url, await directories());
+    expect(roots.options!.notificationGate).toBeUndefined();
+  });
 });
 
 describe("P3-DMDATA-CONNECT-002 繋ぎ直しの待ち・繋がらない理由・最後の frame の時刻・切断の数", () => {

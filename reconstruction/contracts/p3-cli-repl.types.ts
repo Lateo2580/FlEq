@@ -71,10 +71,10 @@ export type ReplCommand =
   | Readonly<{ kind: "quit" }> | TerminalReplCommand;
 export type ReplParse = Readonly<{ kind: "empty" }> | Readonly<{ kind: "command"; command: ReplCommand }> | Readonly<{ kind: "invalid"; message: string }>;
 
-// 【発注 2】通知の門（P3-CLI-D-O2-GATE）。host は試行を adapter へ渡す直前に 1 回だけ聞き、allow が false なら子を作らずに delivered で終える。
+// 【発注 2】通知の門（P3-CLI-D-O2-GATE）。host は試行を adapter へ渡す直前に聞く。composition root も選択の前に上の群の pending の intent に聞き、外へ出ないと答えた intent をその場で delivered で終える（P4-NOTIFY-GATE-ABORT-001）。host は allow が false なら子を作らずに delivered で終える。
 // stage は止めた段、settingsVersion は判定した時の通知の設定の版（起動から REPL で通知の設定を変えた回数、起動は 0）。spec:487 の説明に使う（P3-CLI-D-O2-SETTINGS-VERSION）。
 export type NotificationGateVerdict = Readonly<{ allow: true }> | Readonly<{ allow: false; stage: "sound" | "category" | "mute"; settingsVersion: number }>;
-export type NotificationGate = (attempt: NotificationAttempt) => NotificationGateVerdict;
+export type NotificationGate = (attempt: Pick<NotificationAttempt, "unit" | "subject" | "channel" | "payload">) => NotificationGateVerdict;
 
 export type HostStatus = Readonly<{
   connection: "connected" | "connecting" | "disconnected";

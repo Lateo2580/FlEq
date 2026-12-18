@@ -128,7 +128,7 @@ type CompositionOptions = Readonly<{
     run: (attempt: NotificationAttempt, clock: () => ClockReading, soundBackend?: SoundBackend) => Promise<NotificationResult>;
     abort: (request: NotificationAbortRequest, stopByMonotonicMs: number, clock: () => ClockReading, onLateStop?: (observation: StopObservation) => void) => Promise<unknown>;
   }>;
-  notificationCalls?: NotificationCalls;
+  notificationCalls?: NotificationCalls; notificationGate?: import("../../contracts/p3-cli-repl.types").NotificationGate; // P4-NGA-AC03 (2): 省くと選択の前に門を読まない（replay・測定・試験）
   // Confirmation scope limits come from the unit rows; the publisher never calls a unit reducer.
   units?: UnitTable;
   shutdownHooks?: ShutdownHooks;
@@ -448,7 +448,7 @@ class RuntimeCompositionRoot {
     this.sharedNow = options.sharedNow ?? sharedClock;
     this.units = options.units ?? linkedUnitTable;
     this.shutdownHooks = options.shutdownHooks ?? {};
-    this.notificationCalls = options.notificationCalls ?? { selectNotificationAttempt, applyNotificationResult };
+    this.notificationCalls = options.notificationCalls ?? { selectNotificationAttempt, applyNotificationResult }; this.notificationGate = options.notificationGate;
     this.notificationAdapter = options.notificationAdapter ?? { run: runNotificationAttempt, abort: abortNotificationAttempt };
     this.onMeasurements = options.onMeasurements ?? (() => {});
     this.onInputDone = options.onInputDone ?? (() => {});
@@ -1228,9 +1228,9 @@ class RuntimeCompositionRoot {
     // P3-C5-AC14: pending の上限は unit ごとに 128（P2-A7-RES-01）なので、表は最大で runtimeUnits の数×128。
     if (Object.keys(deadlines.desktop).length + Object.keys(deadlines.sound).length > runtimeUnits.length * 128)
       throw new RangeError("notification deadline capacity exceeded");
-    const selectedState = { ...before, deadlines: changedDeadline ? deadlines : before.deadlines };
+    let selectedState = { ...before, deadlines: changedDeadline ? deadlines : before.deadlines };
     if (changedDeadline) this.current = { ...this.state, notificationDeadlines: deadlines };
-    if (!this.state.notificationProbeComplete) return;
+    if (!this.state.notificationProbeComplete) return; selectedState = this.endSuppressed(selectedState, clock); // P4-NGA-D-WHERE=A
     const select = this.notificationCalls.selectNotificationAttempt;
     if (select == null) {
       if (before.intents.length !== 0) throw new Error("A7 selection is not linked");
@@ -2395,6 +2395,38 @@ class RuntimeCompositionRoot {
       if (this.onNotificationDispatchFailure != null) this.onNotificationDispatchFailure(error);
       else void Promise.reject(error);
     }
+  }
+
+  private notificationGate: import("../../contracts/p3-cli-repl.types").NotificationGate | undefined;
+
+  // P4-NGA-D-WHERE=A: 選択が候補に数える上の群の pending のうち、門が外へ出ないと答えた intent を選択の前に delivered で終え、選択に渡さない。
+  // 外へ出ない上位が下の群の試行を中断しない（P4-NGA-D-IR03=A）。走っている試行の intent は終えない（AC03 (1)）。門の読みは候補 1 つに 1 回（P4-NGA-RES-01）。
+  private endSuppressed(state: NotificationDeliveryState, clock: ClockReading): NotificationDeliveryState {
+    const gate = this.notificationGate;
+    if (gate == null) return state;
+    const stages = { sound: 1, category: 2, mute: 3 } as const;
+    const ended = new Set<NotificationIntent>(), reserved = this.reservedKeys();
+    for (const intent of state.intents) {
+      const deadline = state.deadlines[intent.channel][intentKey(intent)];
+      // 候補の条件は selectNotificationAttempt の走査と同じ（期限の内・再試行の時刻・unavailable でない・sound は normal だけ）。予約の返信を
+      // 待つ intent は、失効の回収と同じく送らない（mirror の attempts・lastAttempt が owner より古い。返信の後の選択で終える）。
+      if (intent.priorityGroup === "other" || intent.disposition !== "pending" || deadline == null || reserved.has(intentKey(intent))
+        || state.channels[intent.channel].kind === "unavailable" || clock.monotonicMs < deadline.retryAtMonotonicMs
+        || clock.wallTimeMs >= intent.expiresAt || clock.monotonicMs >= deadline.expiresAtMonotonicMs
+        || intent.operation !== "normal" && intent.channel === "sound" || this.attempting(intent)) continue;
+      let verdict: ReturnType<typeof gate>;
+      // 門が投げたら外へ出る側に倒す（P3-CLI-AC13 (5)、host の包みと同じ）。
+      try { verdict = gate(intent); } catch { continue; }
+      if (verdict.allow) continue;
+      ended.add(intent);
+      // AC03 (9): intent 1 つに 1 つの更新。今の門で止めた delivered と同じ形（lossReason なし、印の証拠は owner の採用で possible）。
+      this.queueUpdate({ unit: runtimeUnits.find((unit) => unit === intent.unit)!, channel: intent.channel, decisionClock: clock,
+        keys: [intentKey(intent)], updates: [updateOf({ ...intent, disposition: "delivered" })] });
+      this.channelFailing[intent.channel] = false; // AC03 (5): P3-NFR-D-SET=A・P3-NFR-D-MUTE=A
+      this.enqueueDiagnostic(completeDiagnostic({ level: "INFO", component: "host", reason: "notificationSuppressed", unit: intent.unit,
+        generation: verdict.settingsVersion, count: stages[verdict.stage] }, clock, this.state.runId));
+    }
+    return ended.size === 0 ? state : { ...state, intents: state.intents.filter((intent) => !ended.has(intent)) };
   }
 }
 
