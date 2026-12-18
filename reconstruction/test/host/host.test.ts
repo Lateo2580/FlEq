@@ -328,7 +328,14 @@ describe("P2-A10-T06 host wiring (AC12, AC13)", () => {
     await until(() => server.sockets[0].readyState === 3);
     owners.hold = false;
     for (const deliver of owners.held.splice(0)) deliver();
-    await until(() => server.sockets.length === 2);
+    // CI の 8 秒切れ（12-18）は記録から筋を分けられなかった。切れたら最後の mailbox の観測を失敗の文に載せる（T06 案 A）。
+    await until(() => server.sockets.length === 2).catch((error: Error) => {
+      const mailboxes = observations.filter((o) => o.kind === "mailbox").slice(-2);
+      const decodes = observations.filter((o) => o.kind === "decode");
+      const { connection, failedAttempts, lastFailure } = host.status();
+      throw new Error(`${error.message} at ${performance.now()}: last mailboxes ${JSON.stringify(mailboxes)}, decode ${decodes.length} (last ended ${
+        decodes.at(-1)?.endedMonotonicMs}), held ${owners.held.length}, connection ${connection} failedAttempts ${failedAttempts} lastFailure ${lastFailure}`);
+    });
     const decodedBeforeReconnect = observations.filter((o) => o.kind === "decode").length;
     await until(async () => (await diagnostics(dirs.diagnosticDirectory)).includes('"component":"host"'));
     const boundary = (await diagnostics(dirs.diagnosticDirectory)).split("\n").filter((line) => line.includes('"component":"host"'));
