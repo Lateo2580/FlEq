@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "5101ef7de682b62734ce231be085a155f20442ba",
-    "sha256": "352e01fff6e16a6b2076d5e30af229539aaf87c960c4e7c2577ae3b3e32e3169",
+    "sha256": "d2e84b7f86b0ca8a70d62c4eb68675e2a0a64640490d6d67793c9cd66b088b46",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -188,7 +188,7 @@
       {
         "id": "P4-NGA-RES-01",
         "target": "選択の前の門の読み",
-        "limit": "選択 1 回の前に門を読むのは、上の群（緊急地震速報と津波の緊急、intent の priorityGroup が normalEew か normalTsunamiEmergency）の pending の intent 1 つに 1 回まで（U-E・U-T の pending の上限 128 件ずつの和で 256 回以下）。この読みは選択 1 回につき上の群の pending を 1 回なめる O(N)（N ≤ 256）で、P3-CLI-RES-04 の「intent の全件の走査をしない」（門 1 回の中の決まり）とは別に数える。門 1 回の重さは P3-CLI-RES-04 のまま。全件×全件の比べ合わせと JSON.stringify をしない",
+        "limit": "選択 1 回の前に門を読むのは、上の群（緊急地震速報と津波の緊急、intent の priorityGroup が normalEew か normalTsunamiEmergency）の pending の intent 1 つに 1 回まで（U-E・U-T の pending の上限 128 件ずつの和で 256 回以下）。この読みは選択 1 回につき上の群の pending を 1 回なめる O(N)（N ≤ 256）で、P3-CLI-RES-04 の「intent の全件の走査をしない」（門 1 回の中の決まり）とは別に数える。門 1 回の重さは P3-CLI-RES-04 のまま。全件×全件の比べ合わせと、state・intent の全体の直列化（JSON.stringify での計量・変更検出）をしない（intent 1 つの鍵を作る既存の intentKey は、上の群の候補 1 つに 1 回だけ作って使い回す）",
         "unit": "回",
         "scope": "選択 1 回（composition root の selectDelivery 1 回）",
         "source": "AGENTS.md の受信経路の計算量、P3-CLI-RES-04。無いと: 通知 1 件ごとの選択に、下の群まで含めた pending の全件の門の重さが乗る"
