@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "dc805187ce91949a66f62c9deaf60096b988bc20",
-  "sha256": "ffd7fd7486950481fc55a6d6d6b83c9465d6c04745a66bc92d505d45230733d6",
+  "sha256": "746eab58b94111f5c78568f2a700d5511ff2c6fb94719475d3a859cecc87e760",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
   "decisionBranches": [
@@ -407,7 +407,7 @@
    "reconstruction/contracts/p4-display-wire.types.ts（新しい file。保護 3 分野の表示の形・共通部・詳細の要求と応答の別名）",
    "reconstruction/src/view-projector/display-wire.ts（新しい file。区域の規則・合成・札の字・文字列の上限の表・共通部の写し・射影。9 分野の語彙は B0 の後の契約がこの file に直列で足す）",
    "reconstruction/src/http-sse/http-sse.ts（行の中: :35〔DetailPort の別名〕・:160〔新しい経路の clients・latest の宣言を行の末尾に〕・:198〜:201〔新しい描画の path〕・:209〔新しい SSE の経路と新しい詳細の経路を /events の 404 の判定の前に〕・:36・:82・:151〔詳細の口の型と答えの union・options の詳細の口。:82 は 1 ref〔p3-uw-canon〕で付け直し〕。行を足すのは :258 より後だけ。:208 は変えない）",
-   "reconstruction/src/runtime/composition-root.ts（行の中: :143〔display の口に新しい経路の公開〕・:437〔新しい射影の state の field〕・:986〔新しい射影を呼ぶ〕・:992〔新しい経路へ公開。旧の projected の分岐 :993〜:998 の外〕・:2485〔DetailRequest・DetailResponse〕・:1601〔停止の確定の差分を持つ〕。関数を足すのは :2509 より後だけ。:985・:993〜:998 は変えない）",
+   "reconstruction/src/runtime/composition-root.ts（行の中: :143〔display の口に新しい経路の公開〕・:437〔新しい射影の state の field〕・:986〔新しい射影を呼ぶ〕・:992〔新しい経路へ公開。旧の projected の分岐 :993〜:998 の外〕・:2487〔DetailRequest・DetailResponse〕・:1601〔停止の確定の差分を持つ〕。関数を足すのは :2511 より後だけ。:985・:993〜:998 は変えない）",
    "reconstruction/src/runtime/owner-runtime.ts（:737 の行の中、:84 の行の中〔U-Q の初期 state の版の字〕、file の最後の振り分けの関数）",
    "reconstruction/contracts/p3-execution-split.types.ts（:73・:142 の行の中で別名を足す）",
    "reconstruction/contracts/p2-eew-unit.types.ts（:47 の行の末尾）",

@@ -163,7 +163,7 @@ owner は、表示差分があるか内容版が変わったときだけ view �
   - 費用: hash を作るのは表示差分のあった subject だけで、projector は今もその object の byte を数えるために直列化している（`view-projector.ts:185` の `utf8(current)` など）。受信経路の計算量の族は増えない。
 - **原文**（確かめ (iii)）: U-E の未知区域・未知 Condition は H43 と同じ `raw` からは読めない。受理した EEW の原文は保存しない（`eew-unit.ts:20`）。読むのは current の view の区域の全行（未知コードと Condition の字を含む）で、U-W の `areas` に倣う。カードに要るのは `ref`（id と rev）で、byte は §1.4 に入れた。
 - 運用区分: id の sha256 に operation が入るので、同じ EventID が区分ごとにある U-T（`p3-tsunami-unit.types.ts:63`〜`:67`）でも区分の対象に届く。索引の項目にも operation を載せる（U-W の索引と同じ）。要求は operation を持たない（U-W の要求 `p3-uw-canon.types.ts:47`〜`:49` と同じ。対象は id で決まる）。
-- B0 の所有に入れる union: `p3-execution-split.types.ts:73`・`:142`、`composition-root.ts:2485`、`http-sse.ts:35`〜`:36`、`owner-runtime.ts:737`。`composition-root.ts:1844` は `unit` で場所を選ぶので変えない。
+- B0 の所有に入れる union: `p3-execution-split.types.ts:73`・`:142`、`composition-root.ts:2487`、`http-sse.ts:35`〜`:36`、`owner-runtime.ts:737`。`composition-root.ts:1844` は `unit` で場所を選ぶので変えない。
 
 ### 2.2 分野ごとの表（倣う形と差分）
 
@@ -322,7 +322,7 @@ metadata だけの更新は今の参照の使い回し（`view-projector.ts:571`
 | §3.2 の snapshot の型と projector の行（計画:223） | 「B0（新しい file）→ B1 → E0 発注 1（`display-wire.ts` の札の字と選ぶ規則だけ）→ T0（旧の経路と旧の出力の撤去・版上げ）」。C2 は外す（描画の directory だけを触る） | D-B0-LETTER=A、T0 の旧形撤去。計画:193 で E0 発注 1 と C2 は並走するが、別の file なので並走できる |
 | §3.2 の `http-sse.ts` の行（計画:230） | 「B0 → B1 → R0 → T0」 | T0 が旧の経路を消す。R0 は Wave 4、T0 は Wave 6 |
 | §3.2 の unit の view 型の行（計画:224）と `eew.ts` | 「B0 → 台帳 98 の契約 → E0 発注 1」を `eew.ts`・`p2-eew-unit.types.ts`・`p2-eew-unit.json` の直列に | 同じ file を触る |
-| §3.2 に行を足す: `composition-root.ts:2485`・`owner-runtime.ts`（`detailOwner`）・`p2-snapshot-sse.json`（P2-A8-COST） | B0 の所有。P2-A8-COST の例外は T0 で消す | 詳細の union を B0 が全部作る。移行中の例外 |
+| §3.2 に行を足す: `composition-root.ts:2487`・`owner-runtime.ts`（`detailOwner`）・`p2-snapshot-sse.json`（P2-A8-COST） | B0 の所有。P2-A8-COST の例外は T0 で消す | 詳細の union を B0 が全部作る。移行中の例外 |
 | §3.1 の Wave | B0 実装の前に G0 の既知コードの表。台帳 98 は B0 の後・E0 発注 1 の前。T0 に旧の経路の撤去と版上げ。PI 発注 1 の段 1 は二重の射影の下で走ると書く | §1.1、§3.2 |
 | §2.1 の B0 の依存 | 「G0 の既知コードの表」を足す | §1.1 |
 | §3.1 の新旧の切替点（計画:209「ほかの 10 分野は B0 の配送で表示語彙だけにする」） | 「旧 `/events` は 12 分野とも今の出力のまま T0 まで残す。B0 の新しい経路は保護 3 分野と共通部だけ。9 分野の語彙と H17・H39 の値は B0 の後の別の契約（名前は統合担当が決める）が Wave 3 の前に `display-wire.ts` の直列で足し、display の版を上げる」 | r8 の範囲の絞り（統合担当の決め 18:3x）。I-B0-LEGACY=A で旧の経路を分けたので、旧の側から分野を外さない |
