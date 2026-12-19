@@ -187,7 +187,7 @@ describe("P4-TERMINAL-WORDS-001 訂正の報の題名", () => {
   // 番号を進める。InfoType だけを替えた報は、同じ版で中身が違うので unit が保留して出さない（Q-TW-FACTS (6)）。
   const fifth = (xml: string): string => corrected(xml).replace("<Serial>4</Serial>", "<Serial>5</Serial>");
 
-  it("P4-TW-T02 acceptance / AC02・AC03: 題名の末尾に「訂正」が付き、次の報には残らない。56 桁で訓練・最終報と重なると時刻は次の行で、20 行に届いて再掲が付く", () => {
+  it("P4-TW-T02 acceptance / AC02・AC03: 題名の末尾に「訂正」が題名と同じ色と太さで付き、次の報には残らない。56 桁で訓練・最終報と重なると時刻は次の行で、20 行に届いて再掲が付く", () => {
     const print = terminal();
     expect(eewUnits([FOURTH, { path: FOURTH, transform: fifth }, "77_01_26_240613_VXSE45.xml"]).map((units) => print(units)[1])).toEqual([
       band("緊急地震速報（警報） 第4報", "23:14:59"), band("緊急地震速報（警報） 第5報 訂正", "23:14:59"), band("緊急地震速報（警報） 第26報", "23:15:38")]);
@@ -196,6 +196,10 @@ describe("P4-TERMINAL-WORDS-001 訂正の報の題名", () => {
     const narrow = terminal(56, 3)(eewUnits([{ path: FOURTH, transform: trainingFinal }])[0]).map((text) => plain(text).trim());
     expect([...narrow.slice(1, 3), ...narrow.slice(-3)]).toEqual(["緊急地震速報（警報）（訓練） 第5報 最終報 訂正", "23:14:59 発表",
       "最大予測震度 5弱  愛媛県南予", "強い揺れに警戒してください。（23:14:59 発表・訓練）", "VXSE45 ・ ID 20240417231454"]);
+    // 色あり: 題名の頭から「訂正」まで 1 つの太字の並び（予報は塗らない帯、警報は塗る帯）。
+    const colored = (path: string, transform: (xml: string) => string): string => terminal(80, 3)(eewUnits([{ path, transform }])[0])[1];
+    expect(colored("77_01_01_240613_VXSE45.xml", corrected)).toContain("\x1b[1m緊急地震速報（予報） 第1報 訂正\x1b[22m");
+    expect(colored(FOURTH, fifth)).toContain("\x1b[1m 緊急地震速報（警報） 第5報 訂正 ");
   });
 
   it("P4-TW-T03 contractBoundary / AC04・AC02: VXSE45 の後の VXSE43 は訂正でも出ず、VXSE45 を受けていない端末では「訂正」が付いて出る。地震の訂正の題名には付かない", () => {
