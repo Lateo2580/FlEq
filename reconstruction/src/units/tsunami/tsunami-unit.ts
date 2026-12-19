@@ -200,8 +200,13 @@ function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[
     const rank = groupRank(intent);
     const live = pending.filter((item) => !superseded.has(item) && !evicted.has(item));
     const replaced = live.filter((item) => item.subject === intent.subject && item.channel === intent.channel && groupRank(item) >= rank);
+    // P4-TRL-AC01・AC04 (1)(2)(3): live の続報が同じ channel の緊急群の未配送を置き換えるときは、その段との重いほうを保つ（緊急群を置き換えるのは緊急群の続報だけ〔同群以上〕。容量もこの形で数える、AC04 (5)）。取り直しの採用の音には当てない（P4-TRL-D-RECOVERY=A）。
+    let level = intent.payload.level;
+    if (!sounding && level !== "cancel")
+      for (const item of replaced) if (groupRank(item) === 1 && item.payload.level !== "cancel") level = maxLevel(level, item.payload.level);
+    const entry = level === intent.payload.level ? intent : { ...intent, payload: { ...intent.payload, level } };
     const kept = live.filter((item) => !replaced.includes(item));
-    const values = [...kept, ...admitted, intent];
+    const values = [...kept, ...admitted, entry];
     const out: TsunamiIntent[] = [];
     // 予約込みの byte は初回に数え、退去のたびに 1 件分を引く（受理 1 回を O(pending) に保つ、P3-IUR-RES-03）。
     let count = values.length, size = listBytes(values) + reserve(values);
@@ -221,7 +226,7 @@ function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[
     }
     for (const item of replaced) superseded.add(item);
     for (const item of out) evicted.add(item);
-    admitted.push(intent);
+    admitted.push(entry);
   }
   // P3-NL-AC05 (1): 置換・退去した intent は intents から外す（結果は系列の印に残る）。
   const intents = [...current.filter((item) => !superseded.has(item) && !evicted.has(item)), ...admitted];
