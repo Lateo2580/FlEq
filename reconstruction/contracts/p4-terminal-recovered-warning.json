@@ -1,0 +1,531 @@
+{
+  "meta": {
+    "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
+    "sha256": "379d23e60d6003d06fc565ef9f10d2bd3d909fa9fa12c0b9ed3222bbe46a25c5",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TR-D-START",
+        "kind": "作者",
+        "question": "始めてよいか",
+        "A": "切断中の警報を端末に出す直しから",
+        "B": "小さい 2 つから",
+        "C": "まだ始めない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝）",
+        "ruling": "作者の答え「A: 切断中の警報から」（作業ノート（repo 外）の 2026-12-20 朝の答え「端末で警報が落ちる 3 か所（term）」 の 1）",
+        "reason": "元の裁定は 2026-12-11 夕の「すべて推奨にして」で、問い 2 の推奨 A「取り直しで採った報のうち、津波警報以上・特別警報・噴火警報（入力の行の現況に出る段）だけは、端末にもブロックを出す。ほかの取り直しの報は今どおり出さない」"
+      },
+      {
+        "id": "P4-TR-D-RELEASE",
+        "kind": "作者",
+        "question": "切断中に解除まで済んでいたら、解除も出すか",
+        "A": "出す",
+        "B": "出さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝）",
+        "ruling": "作者の答え「出す」（作業ノート（repo 外）の 2026-12-20 朝の答え「端末で警報が落ちる 3 か所（term）」 の 2）",
+        "reason": "出さないと、端末の最後の報が津波警報のまま残る。報の字や前の記録から対象の段の解除と分からない報の扱いは Q-TR-UNSEEN、解除でなく段が下がった報の扱いは Q-TR-LOWERED"
+      },
+      {
+        "id": "P4-TR-D-RANGE",
+        "kind": "作者",
+        "question": "洪水と土砂のレベル 5・南海トラフも出すか",
+        "A": "出す",
+        "B": "答え済みの範囲だけ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝）",
+        "ruling": "作者の答え「出す」（作業ノート（repo 外）の 2026-12-20 朝の答え「端末で警報が落ちる 3 か所（term）」 の 3）",
+        "reason": "入力の行の現況は、この 3 つも字で出している。北海道・三陸沖後発地震注意情報は問いの字に無いので Q-TR-VYSE60 に置く"
+      },
+      {
+        "id": "P4-TR-D-PATH",
+        "kind": "統合担当",
+        "A": "取り直しの採用の返信に、出す報の材料を載せる。取り直しの本文 1 件ごとの返信は今のまま材料を持たない",
+        "B": "本文 1 件ごとの返信に材料を載せ、端末が採用まで持つ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の推し（統合担当の確かめ待ち）",
+        "ruling": "起草時の推し。画面の差は無い",
+        "reason": "P3-RAIN-RECOVERY-CANCEL-001 の cancelled と同じ運び方で、採用の返信は既に端末へ届いている（host.ts を変えない）。B は、採用されなかった報を捨てる処理が端末にも要る"
+      },
+      {
+        "id": "P4-TR-D-NATIONAL",
+        "kind": "統合担当",
+        "A": "取り直しで出した全国の集約通報も「最後に出した報」として覚え、次の同じ報を出さない。取り直しの報は、通知を作ったかによらず比べる",
+        "B": "取り直しの報は比べずに出し、覚えも変えない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の推し（統合担当の確かめ待ち）",
+        "ruling": "起草時の推し",
+        "reason": "画面に最後に出ている表と次の報を比べる、という今の決まりの意味のまま。B は、繋ぎ直しの直後に同じ表が 2 つ並ぶ"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-TR-FACTS",
+        "status": "closed",
+        "source": "2026-12-20 起草（main 1b06e45d の木。使い捨ての試験 2 本を 1 本ずつ走らせて消した。製品の file は変えていない）",
+        "closed": "(1) 取り直しの本文の返信は端末の材料が null で、採用の返信は端末へ届いているが、端末は待ちの取消を外すことだけに使う (2) live で受けた津波警報と同じ本文を取り直すと、採用の結果は adopted だが unit の結果（outcome）は 0 件。気象の特別警報でも同じ。だから「unit が新しく採った報」で選べば、切断の直前に出した報は二度出ない (3) 津波・火山・気象・土砂・洪水は、同じ系列（運用区分・電文の種類・EventID か官署）で最新の 1 通の本文だけを取る。切断中に警報と解除の両方が出ると、取れるのは解除だけ。南海トラフは全部取る (4) 記録が無い所へ「警報解除」だけを取り直すと、unit は採るが表示の変化は 0 件。解除は、前の記録だけでは拾えず、報の字も見る必要がある (5) 津波警報→津波注意報、津波警報→（見ていない注意報）→津波注意報解除、大雨特別警報→大雨危険警報は、どれも unit の表示の変化に前の段が載る (6) 前の区分（LastKind）は repo の見本では津波 VTSE41・火山 VFVO50・気象 VPWW55 にあり、洪水 VXKO の 27 本には無い。取消の報は区分を持たない (7) 取り直す電文は、津波が VTSE41 だけ、火山が VFVO50・54・55 だけ。津波の観測の報と噴火速報 VFVO56 は本文を取らない (8) 本文は前の要求の終わりから 7.5 秒以上空けて 1 通ずつ取り、1 回の取り直しは 300 通まで、次の取り直しは前の終わりから 60 秒以上後。採用は unit ごとで、津波・火山・地震・南海トラフ・気象・土砂・洪水の順 (9) 起動の取り直しも、切れていないのに届かなかった報の取り直しも、同じ採用の返信を通る"
+      },
+      {
+        "id": "Q-TR-BLOCK",
+        "status": "closed",
+        "source": "2026-12-20 起草（端末の整形器に見本を 80 桁で通した）",
+        "closed": "題名の行は今も発表の時刻を出す（例「━ 大津波警報・津波警報・津波注意報・津波予報 ━…━ 14:49:00 発表 ━」）。日付は出ない。警報解除の報は「大津波警報・津波警報を解除しました。」と地域の表が出て、題名は警報の時と同じ字（合成の見本）。1 報の見積もりは 32-39_11_02 の VTSE41 で 10,594 byte、ほかは 1,100 byte 以下"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験の報を端末に出すかは Q-TR-TRAINING"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TERMINAL-RECOVERED-WARNING-001",
+    "mode": "implementation",
+    "objective": "受信が切れているあいだに出た身を守る報（津波警報以上・特別警報・噴火警報・洪水と土砂のレベル 5・南海トラフ）と、その解除を、繋ぎ直しの取り直しで採った時に端末にも 1 報ずつ出す。今は、音・通知と入力の行の字だけが出て、区域・高さ・到達予想は次の報まで端末に出ない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-terminal-recovered-warning.json",
+      "reconstruction/contracts/p3-terminal-output.json",
+      "reconstruction/contracts/p3-rain-recovery-cancel.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p3-terminal-prompt.json",
+      "reconstruction/contracts/p3-terminal-layout8.json",
+      "reconstruction/contracts/p3-execution-split.types.ts",
+      "reconstruction/contracts/p3-terminal-output.types.ts",
+      "reconstruction/src/runtime/owner-host.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/recovery/recovery.ts",
+      "reconstruction/src/terminal/material.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/src/terminal/prompt-current.ts",
+      "reconstruction/test/recovery/recovery-adopt.test.ts",
+      "reconstruction/test/terminal/material.test.ts",
+      "reconstruction/test/terminal/layout10.test.ts",
+      "docs/specs/cli-terminal-output.md"
+    ],
+    "allowedPaths": [
+      "reconstruction/contracts/p3-execution-split.types.ts（採用の返信 adopted に、端末に出す報の欄を 1 つ足すだけ。行の中、行の数を変えない）",
+      "reconstruction/src/runtime/owner-host.ts（取り直しの候補と採用の返信の行の中だけ。行の数を変えない。多くの契約が行番号で引くため）",
+      "reconstruction/src/terminal/material.ts（対象の報かを決める関数と材料を作る入口。足す行は末尾の export の直前に置く）",
+      "reconstruction/src/terminal/prompt-current.ts（段の表を material.ts からも使うときの export だけ。入力の行の字は変えない）",
+      "reconstruction/src/terminal/output.ts（採用の返信を受ける所の行の中だけ。行の数を変えない）",
+      "reconstruction/src/terminal/format.ts（Q-TR-MARK の答えが A か B のときの題名の行だけ）",
+      "reconstruction/test/recovery/recovery-adopt.test.ts（末尾に P4-TR-T01〜T03 を足すだけ。import の追加は可）",
+      "reconstruction/test/terminal/layout10.test.ts（採用の返信の見本に、足した欄を書くだけ。期待は変えない）",
+      "統合担当だけ（配送の commit）: P4-TR-AC06 の原文の改訂と、その契約の meta.sha256"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B12",
+      "B13"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-TERMINAL-OUTPUT-001",
+      "P3-RECOVERY-001",
+      "P3-RAIN-RECOVERY-CANCEL-001",
+      "P3-EXECUTION-SPLIT-001",
+      "P3-TERMINAL-PROMPT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-execution-split.types.ts#RecoveryOutcome",
+      "reconstruction/contracts/p3-terminal-output.types.ts#TerminalReport"
+    ],
+    "publicFunctions": [
+      "変えない（createTerminalOutput の引数と、TerminalSink の recoveryDone の引数の形は同じ。返信の中の欄が 1 つ増える）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__38-39_02_01_250206_VTSE41",
+      "test__fixtures__synthetic_VTSE41_e01_released",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_downgrade",
+      "test__fixtures__45_01_01_200522_VFVO50",
+      "test__fixtures__45_02_01_200522_VFVO50",
+      "test__fixtures__16_11_01_260312_VXKO50",
+      "test__fixtures__selected_xml__74_01_04_200512_VYSE50",
+      "test__fixtures__15_16_01_241031_VPWW56"
+    ],
+    "sequenceIds": [
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-TR-RES-01",
+        "target": "採用の返信に載せる報",
+        "limit": "対象の報だけ。1 回の取り直しの本文 300 通（P3-REC-RES-03）と 1 報の件数の上限（P3-TO-RES-02）の内。新しい上限は足さない（Q-TR-ORDER の答えが B のときだけ足す）。端末の列の 1 MiB（P3-TO-RES-01）はそのまま",
+        "unit": "報",
+        "scope": "unit ごとの採用 1 回",
+        "source": "P3-REC-RES-03、P3-TO-RES-01・RES-02"
+      },
+      {
+        "id": "P4-TR-RES-02",
+        "target": "緊急地震速報と同じ worker で材料を作る時間",
+        "limit": "1 報 5 ms（P3-TO-AC08 (3)）。当て直しは本文 28 通までの今の上限のまま、全体で 50 ms の内",
+        "unit": "ms",
+        "scope": "津波・火山・南海トラフの本文 1 通と、当て直し 1 回",
+        "source": "P3-TO-AC08 (3)、P3-REC-RES-08（P3-REC-D-REAPPLY-SHAPE=A）。当て直しの時間は起草では測っていない"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（保存に触れない）"
+    ],
+    "nonPersistedFields": [
+      "採用の返信の、端末に出す報の欄"
+    ],
+    "outOfScope": [
+      "取り直す本文の選び方と順・間隔・上限（切断中に警報と解除の両方が出たとき、警報の本文は取らない）",
+      "本文を取らない電文: 津波の観測の報（VTSE51・VTSE52）、噴火速報（VFVO56）、緊急地震速報",
+      "対象の外の取り直しの報（地震、津波注意報、レベル 4 以下、台風など）を出すこと",
+      "取り直しに失敗したときの表示",
+      "端末の列が詰まったときの落とし方と、津波の観測点の上限（同じ判断カードの問い 1・3。別の契約）",
+      "記録的短時間大雨の待ち（P3-RRC-D-ALIAS=A のまま）",
+      "通知・音・情報ディスプレイ・旧築（src/）・保存の形"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TR-AC01",
+        "requirement": "切断中に出た対象の報が端末に出る（P4-TR-D-START=A・D-RANGE=A）。場面: 14:48 に受信が切れる → 14:49 に大津波警報（32-39_11_02）→ 14:52 に繋ぎ直す → 津波の取り直しが採用された時。前: 通知と音が出て、入力の行に「大津波警報 岩手県」などが出るが、電文のブロックは出ない。後: それに加えて、「━ 大津波警報・津波警報・津波注意報・津波予報 ━…━ 14:49:00 発表 ━」から始まる、区域・高さ・到達予想の入ったブロックが 1 つ出る。対象は、報が今の状態として次のどれかを持つもの: 大津波警報・津波警報・区分の読めない津波の区域、気象の特別警報、噴火警戒レベル 4・5 か同じ重さの噴火警報（Kind の Code 14・15・24・25）、洪水のレベル 5、土砂のレベル 5、南海トラフ地震臨時情報の調査中・巨大地震注意・巨大地震警戒。ブロックの字は、同じ報を live で受けた時と同じ（取り直しの印だけ Q-TR-MARK の答えに従う。記録の容量の断りの 1 行も live と同じ）。出す時はその unit の採用の時で、繋ぎ直した直後ではない（本文を 1 通ずつ 7.5 秒以上空けて取るため）",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-TR-AC02",
+        "requirement": "切断中に解除された対象の報も端末に出る（P4-TR-D-RELEASE=A）。場面 (1): 14:49 に大津波警報を live で受けて端末に出ている → 15:20 に切断 → 17:30 に解除か取消 → 17:40 に繋ぎ直す。前: 端末の最後の津波のブロックは大津波警報のまま。後: 解除（取消なら取消）のブロックが 1 つ出る。途中の「注意報へ切り替え」を見ていなくて、届いたのが「津波注意報解除」でも出す。場面 (2): 14:48 に切断 → 14:49 に津波警報 → 16:00 に「警報解除」→ 16:05 に繋ぎ直す。取れる本文は解除の 1 通だけなので、端末には解除のブロックだけが出て、警報のブロックは出ない（答えの「出す」は解除のこと。警報の本文も取りに行くかは Q-TR-UNSEEN）。決まり: 取り直しの前に対象の段だった区域・府県・火山・河川・現況を、その報が無くしたとき、または、報そのものが対象の段からの解除だと書いているとき（津波の「警報解除」、前の区分が対象の段で今は解除の報）に出す。同じ府県の別の現象の報のように、対象の段を変えない報は出さない。対象の段から下の段へ切り替わっただけの報は Q-TR-LOWERED、報の字からも前の記録からも分からない解除は Q-TR-UNSEEN の答えに従う",
+        "evidenceRefs": [
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/src/recovery/recovery.ts"
+        ]
+      },
+      {
+        "id": "P4-TR-AC03",
+        "requirement": "出さないもの。(1) 対象の外の報: 津波注意報だけの報、警戒レベル 4 以下、噴火警戒レベル 3 以下、地震・台風・解説などは今のまま 0 行 (2) 二度出さない: live で端末に出した報と同じ報を取り直しても 0 行。同じ取り直しをやり直しても、前に出した報は 0 行。live で先に新しい報を受けた系列の、古い報は 0 行 (3) 採用されなかった取り直し（捨てた・基点が変わって当て直せない・本文が取れない・停止）では 0 行。後の取り直しで採用されれば、その時に 1 回出る (4) 取り直しの間に live の報が入って当て直したときは、当て直した結果で新しく採った報だけを出す。前の当てで選んだ報は残さない (5) 全国の集約通報が最後に出した物と同じなら出さない決まり（P3-TL8-AC04）は、取り直しの報にも同じに効く（P4-TR-D-NATIONAL=A）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/contracts/p3-rain-recovery-cancel.json",
+          "reconstruction/contracts/p3-terminal-layout8.json"
+        ]
+      },
+      {
+        "id": "P4-TR-AC04",
+        "requirement": "変わらないもの。通知と音（数・字・段・時刻）、情報ディスプレイ、入力の行の字、起動時のまとめ、記録的短時間大雨の待ち、保存、取り直しの確認の結果は、直す前と同じ。解除のブロックが出ても新しい音や通知は作らない。live の報のブロックと順も同じ",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/test/recovery/recovery-adopt.test.ts",
+          "reconstruction/test/terminal/prompt-current.test.ts"
+        ]
+      },
+      {
+        "id": "P4-TR-AC05",
+        "requirement": "重さ。受信 1 回の処理に仕事を足さない（材料を作るのは取り直しの本文だけ、端末の仕事は採用の返信の報の数に比例）。対象の外の報の材料は作らない。P4-TR-RES-02 を Mac mini で、津波の見本で最も大きい VTSE41 と、当て直し 28 通で測って成果物に書く。越えたら配送の前に止めて報告する",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      },
+      {
+        "id": "P4-TR-AC06",
+        "requirement": "原文の改訂（統合担当が配送の commit で当てる。実装担当は触らない）。「取り直しの報は端末に出さない」を「対象の報と解除だけ、採用の時に出す」に改める所: p3-terminal-output.json の P3-TO-D-ORIGIN・AC01 (2)・outOfScope、p3-rain-recovery-cancel.json の AC04 (6)・AC05 の (b)(c)(g) の理由の句（動きは同じ）、cli-terminal-output.md の全国の集約通報の行（Q-TO9-VPWS50-REPEAT。取り直しで出した報も比べる相手になる）と §9.5 の「取り直しで受けた報は本文を端末に出さない」。Q-TR-SUMMARY の答えが B なら P3-TO-AC11 の「取り直しは数えない」も。本文 1 件ごとの返信の材料が null であること（P3-TO-T08、P3-TL5-AC01 (3)）は変えない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-terminal-output.json",
+          "reconstruction/contracts/p3-rain-recovery-cancel.json",
+          "reconstruction/contracts/p3-terminal-layout5.json",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TR-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TR-AC01",
+          "P4-TR-AC02"
+        ],
+        "behavior": "実不具合の場面。recovery-adopt.test.ts の組み立て（製品の publisher と owner、偽物は一覧と本文だけ）の採用の返信を、本物の端末に渡して行を見る。時計は見本の発表の直後に置く（(a) は 2011-03-11、setup の startMs）。(a) 記録なし → 大津波警報（32-39_11_02 の実物の本文）を取り直す: ブロックが 1 つで、区域・高さ・到達予想の行がある。直す前は 0 (b)〜(e) の本文は、その file の合成の VTSE41（区域の Code・名前・区分だけ）で作る。取消は InfoType を書き換える。(b) live で津波警報 → 「警報解除」を取り直す: 解除のブロックが 1 つ (c) live で津波警報 → 「津波注意報解除」を取り直す: 1 つ (d) 記録なし → 「警報解除」だけ: 1 つ (e) live で津波警報 → 取消を取り直す: 取消のブロックが 1 つ"
+      },
+      {
+        "testId": "P4-TR-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TR-AC01",
+          "P4-TR-AC03"
+        ],
+        "behavior": "範囲の表を 1 つの it で回す。出る: 大雨特別警報（fukui_L5）、噴火警戒レベル 5（45_02_01）、洪水のレベル 5（16_11_01）、土砂のレベル 5（見本が無いので 15_16_01 の VPWW56 の Code を 39 に書き換える）、南海トラフの巨大地震警戒（74_01_04）。出ない: 津波注意報だけ（38-39_02_01）、噴火警戒レベル 3（45_01_01）、記録なしで受けた大雨危険警報への切り替えのうち Q-TR-LOWERED の答えで出さない側"
+      },
+      {
+        "testId": "P4-TR-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TR-AC03",
+          "P4-TR-AC04"
+        ],
+        "behavior": "二度出さないことと採用。(a) live で出した津波警報と同じ本文を取り直す: 0 (b) 本文の応答を止めている間に、同じ系列の新しい報を live で受け、止めていた古い警報を返す: 採用は当て直しで adopted、端末には live の 1 つだけ。当て直しの前に集めた報を空にしない誤りで落ちるのを 1 回見る (c) 当て直せずに捨てた取り直し: 0。(a)〜(c) で通知の intent の数は直す前と同じ"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O09 の参照（変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約と «» の引用"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/recovery/recovery-adopt.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/recovery/recovery-adopt.test.ts",
+        "stage": "implementation",
+        "purpose": "P4-TR-T01〜T03 と、既存の採用の試験"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/terminal/layout10.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/terminal/layout10.test.ts",
+        "stage": "implementation",
+        "purpose": "大雨の待ち（既存の期待のまま）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/terminal/material.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/terminal/material.test.ts",
+        "stage": "implementation",
+        "purpose": "本文 1 件ごとの返信の材料が null のまま"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/recovery/recovery-adopt.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/recovery/recovery-adopt.test.ts",
+        "stage": "implementation",
+        "purpose": "it を足したので順を変えて回す（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で回す）"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（Mac mini のゲートで受け持つ）"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（Mac mini のゲートで受け持つ）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "<allowed_paths>",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "T01 (a) は直す前の木で落ちるのを見て、落ちた字を報告に書く。P4-TR-AC05 の 2 つの測りを表で書く",
+      "最小実装・最小テスト: testMapping の 3 つのほかに試験を足さず、既存の試験の期待を変えない。仕組みを足すときは、無いと何が壊れるかを 1 行で書く",
+      "品質のレビューは Codex（新規スレッド・read-only・Astra high）。取り直しの候補と当て直しに触れるため"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-TR-STARTUP",
+        "owner": "user",
+        "blocks": [
+          "P4-TR-AC01",
+          "P4-TR-AC02"
+        ],
+        "resolveBy": "実装の発注の前（baseOid を割り当てる前）",
+        "requiredEvidence": [
+          "場面: 14:40 に FlEq を止め、14:49 に大津波警報が出て、14:55 に起動する。今は起動時のまとめに時刻と題名が 1 行出て、入力の行に「大津波警報 岩手県」が出るが、高さと到達予想は出ない。初めて動かす機械か長く止めた後なら、津波は 7 日前、火山と南海トラフは 30 日前までの報が対象になり、済んだ解除も出うる。回線は切れていないのに届かなかった報を、後の突き合わせで拾った時も同じ処理を通る",
+          "★A: どの取り直しでも同じ決まりで出す",
+          "B: 起動の時だけ、今も続いている物を出し、解除は出さない",
+          "C: 繋ぎ直しの時だけ出す",
+          "推しの理由: 起動した時に続いている大津波警報の高さと到達予想が読める。きっかけを見分ける仕組みを足さずに済む"
+        ]
+      },
+      {
+        "id": "Q-TR-MARK",
+        "owner": "user",
+        "blocks": [
+          "P4-TR-AC01"
+        ],
+        "resolveBy": "実装の発注の前（baseOid を割り当てる前）",
+        "requiredEvidence": [
+          "場面: 14:52 に繋ぎ直し、その少し後に（秒数は測っていない）「━ 大津波警報・津波警報・… ━━ 14:49:00 発表 ━」のブロックが出る。発表の時刻は今も題名の行に出るが、取り直した報とは書いていない。前の日の報でも日付は出ない",
+          "★A: 題名の末尾に「（再取得）」を足す。例「大津波警報・津波警報・津波注意報・津波予報（再取得） ━━ 14:49:00 発表」",
+          "B: A に加えて、今日でない報は時刻の前に日を足す。例「10日 14:49:00 発表」",
+          "C: 何も足さない（発表の時刻だけで分かる）",
+          "推しの理由: 今届いた報と見分けが付く。「再取得」は起動時のまとめの「再取得に失敗しました」と同じ語。見本の字は起草の案で、作者には未提示"
+        ]
+      },
+      {
+        "id": "Q-TR-LOWERED",
+        "owner": "user",
+        "blocks": [
+          "P4-TR-AC02"
+        ],
+        "resolveBy": "実装の発注の前（baseOid を割り当てる前）",
+        "requiredEvidence": [
+          "場面: 14:49 に大津波警報が端末に出ている。15:20 に切断、17:00 に津波注意報へ切り替わり、17:10 に繋ぎ直す。解除ではないので、答えの「出す」に入るかが決まっていない。気象の特別警報から危険警報、洪水のレベル 5 から 4、噴火警戒レベル 5 から 3 も同じ",
+          "★A: 出す。端末に注意報のブロックが出る",
+          "B: 出さない。端末の最後の津波のブロックは大津波警報のまま",
+          "推しの理由: 解除を出す理由（端末に古い警報が残る）と同じ。切断中に特別警報が出て危険警報に下がった場合も、電文に前の区分が書いてあれば出す"
+        ]
+      },
+      {
+        "id": "Q-TR-UNSEEN",
+        "owner": "user",
+        "blocks": [
+          "P4-TR-AC02"
+        ],
+        "resolveBy": "実装の発注の前（baseOid を割り当てる前）",
+        "requiredEvidence": [
+          "場面 1: 14:48 に切断、14:49 に津波警報、16:00 に警報解除、16:05 に繋ぎ直す。作者の答えのとおり解除は出す。ただし、取り直しは同じ系列の最後の 1 通しか本文を取らないので、端末に出るのは解除だけで、警報のブロックは出ない。この事実は、答えをもらった時に見せていない",
+          "場面 2: 02:00 に切断、03:20 に洪水のレベル 5、05:00 にレベル 3 へ下がり、05:10 に繋ぎ直す。洪水の電文は前のレベルを項目に持たないので、最後の 1 通からはレベル 5 だったことが分からず、何も出ない。切断中に津波警報が出てそのまま取消になった時と、警報・注意報・注意報解除まで全部済んだ時も同じ",
+          "★A: 最後の 1 通だけで決める。場面 1 は解除だけが出て、場面 2 は何も出ない",
+          "B: 途中の本文も取り、警報と解除を両方出す。1 通ごとに 7.5 秒以上かかる。取り直す本文の選び方（recovery.ts）を変えるので、この契約の範囲が広がり、起草中の P4-RECOVERY-VERSION-PICK-001・P4-RECOVERY-RETRY-TIMER-001 と同じ file を触る",
+          "推しの理由: 場面 2 は端末に元の警報が出ていないので、古い警報が残ることは無い。続いている警報が出るのを、済んだ警報の本文の取得で遅らせない"
+        ]
+      },
+      {
+        "id": "Q-TR-VYSE60",
+        "owner": "user",
+        "blocks": [
+          "P4-TR-AC01"
+        ],
+        "resolveBy": "実装の発注の前（baseOid を割り当てる前）",
+        "requiredEvidence": [
+          "場面: 切断中に北海道・三陸沖後発地震注意情報が出た。南海トラフではないので答えの字に無いが、入力の行には南海トラフの巨大地震注意と同じ重さで出る",
+          "★A: 出す",
+          "B: 出さない",
+          "推しの理由: 2026-12-11 の裁定の「入力の行の現況に出る段」にそろう"
+        ]
+      },
+      {
+        "id": "Q-TR-TRAINING",
+        "owner": "user",
+        "blocks": [
+          "P4-TR-AC03"
+        ],
+        "resolveBy": "実装の発注の前（baseOid を割り当てる前）",
+        "requiredEvidence": [
+          "場面: 10:00 の訓練の大津波警報が切断中に出た。live なら「（訓練）」の付いたブロックが出る。入力の行の現況は訓練と試験を出さない",
+          "★A: 出さない",
+          "B: 「（訓練）」を付けて出す",
+          "推しの理由: 2026-12-11 の裁定の「入力の行の現況に出る段」にそろう"
+        ]
+      },
+      {
+        "id": "Q-TR-ORDER",
+        "owner": "user",
+        "blocks": [
+          "P4-TR-AC01"
+        ],
+        "resolveBy": "実装の発注の前（baseOid を割り当てる前）",
+        "requiredEvidence": [
+          "場面: 切断中に大津波警報（14:49）と、3 つの県の特別警報（14:30〜14:50）が出た。採用は津波、火山、南海トラフ、気象、土砂、洪水の順で、気象は全部の本文がそろってからまとめて出る。14:52 の繋ぎ直しの後に live の報が先に出て、その下に 14:49 の報が出ることもある。南海トラフだけは途中の報も全部取るので、調査中と巨大地震警戒が続けて 2 つ出る",
+          "★A: 採用の順に 1 報ずつ全部出す。分野の中は届いた順。件数の上限は足さず、今の 1 MiB の上限だけ",
+          "B: 分野ごとに 5 報までにし、残りは「ほか N 件」",
+          "C: 全部の分野がそろうまで待ち、発表の順に並べる",
+          "推しの理由: 津波が最も早く出る。C は気象の本文が多いと津波が何分も遅れる"
+        ]
+      },
+      {
+        "id": "Q-TR-SUMMARY",
+        "owner": "user",
+        "blocks": [
+          "P4-TR-AC04"
+        ],
+        "resolveBy": "実装の発注の前（baseOid を割り当てる前）",
+        "requiredEvidence": [
+          "場面: 10 分ごとの要約を使っていて、14:52 に取り直した津波のブロックが出た後、15:00 に「── 14:50〜15:00 の受信 ── 受信なし」と出る。入力の行の、最後の報からの経過時間も 14:52 で 0 に戻らない。--debug では、取り直しの本文の行に「出さない・取り直し」と出た後でブロックが出る",
+          "★A: 3 つとも今のまま（取り直しは受信に数えない）",
+          "B: 端末に出した報は件数に数え、経過時間も戻す",
+          "推しの理由: 要約も経過時間も「今受けた報」の字で、P3-TO-AC11 が取り直しは数えないと決めている"
+        ]
+      }
+    ]
+  }
+}
