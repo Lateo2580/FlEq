@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "38831d5951781a669358c214cba6a506b60c28b3",
-    "sha256": "f5bfba00507525d979ad5fe890ad69256fbc6b268aae8d7e492ec44675c27407",
+    "sha256": "69db477ea08fc2b463435ec68132ff5368b118a07e6798718fd55403ccd4c56c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -207,7 +207,7 @@
       },
       {
         "id": "P4-TME-AC03",
-        "requirement": "取消（共通別紙ウの例 2）: 番号 1 つの報（38-39_02_01）の記録は、並び（20151114055157 20151114061750）を持つ VTSE41 の取消 1 通で cancelled（区域 0 件）になる。間に並びの解除（38-39_02_04）を挟んでも同じ記録に届く。取消の通知は今の条件（tsunami-unit.ts:447: 取消の前に active だったか、系列の印に通知の証拠がある〔evidence が unattempted でない〕、P3-NL-AC09 (1)）のまま変えない: _01 の直後の取消は通知し、_04 の解除の後の取消は _01 の通知を試みた印（possible）があれば通知し、試みていなければ通知しない",
+        "requirement": "取消（共通別紙ウの例 2）: 番号 1 つの報（38-39_02_01）の記録は、並び（20151114055157 20151114061750）を持つ VTSE41 の取消 1 通で cancelled（区域 0 件）になる。間に並びの解除（38-39_02_04）を挟んでも同じ記録に届く。取消の通知は今の条件（tsunami-unit.ts:452: 取消の前に active だったか、系列の印に通知の証拠がある〔evidence が unattempted でない〕、P3-NL-AC09 (1)）のまま変えない: _01 の直後の取消は通知し、_04 の解除の後の取消は _01 の通知を試みた印（possible）があれば通知し、試みていなければ通知しない",
         "evidenceRefs": [
           "reconstruction/src/units/tsunami/tsunami-unit.ts",
           "reconstruction/src/domains/tsunami/tsunami.ts",
@@ -225,7 +225,7 @@
       },
       {
         "id": "P4-TME-AC05",
-        "requirement": "変えないものと統合担当の改訂: (1) 記録の eventId が 14 桁の番号 1 つのままなので、codec の検査（tsunami-unit.ts:1090・:1139・:1144）、確認の範囲（shared-runtime.ts:107）、wire の eventId の上限（display-vocab.ts:22、P4-DISPLAY-VOCAB-001 で display-wire.ts から移った）、観測と予報の結び付き（tsunami-unit.ts:271・:431・:518）を変えない。変える要が出たら止めて報告する (2) tsunami-unit.ts・p3-tsunami-unit.types.ts・既存の試験の期待を変えない (3) 統合担当が配送の commit で p3-tsunami-unit.json の行の中を改める: :232 の「EventID妥当性（14桁の数字）」を「EventID妥当性（14桁の数字を空白で並べた 1 つ以上。鍵は先頭の番号、P4-TSUNAMI-MULTI-EVENT-001）」の趣旨に、:260 の subjects の末尾に「eventId は Head/EventID の並びの先頭の番号（P4-TSUNAMI-MULTI-EVENT-001）」を、:988 の「14桁でない」を「14桁の数字の並びでない」に。meta.sha256 を取り直し、:232・:260 を引く «»（本契約を含む）を付け直す。同じ配送の commit で p3-terminal-layout2.json:352 と p4-order-plan.md の :179・:226 を行の中だけで改める（allowedPaths の配送の項 (2)(3)）",
+        "requirement": "変えないものと統合担当の改訂: (1) 記録の eventId が 14 桁の番号 1 つのままなので、codec の検査（tsunami-unit.ts:1095・:1144・:1149）、確認の範囲（shared-runtime.ts:107）、wire の eventId の上限（display-vocab.ts:22、P4-DISPLAY-VOCAB-001 で display-wire.ts から移った）、観測と予報の結び付き（tsunami-unit.ts:276・:436・:523）を変えない。変える要が出たら止めて報告する (2) tsunami-unit.ts・p3-tsunami-unit.types.ts・既存の試験の期待を変えない (3) 統合担当が配送の commit で p3-tsunami-unit.json の行の中を改める: :232 の「EventID妥当性（14桁の数字）」を「EventID妥当性（14桁の数字を空白で並べた 1 つ以上。鍵は先頭の番号、P4-TSUNAMI-MULTI-EVENT-001）」の趣旨に、:260 の subjects の末尾に「eventId は Head/EventID の並びの先頭の番号（P4-TSUNAMI-MULTI-EVENT-001）」を、:988 の「14桁でない」を「14桁の数字の並びでない」に。meta.sha256 を取り直し、:232・:260 を引く «»（本契約を含む）を付け直す。同じ配送の commit で p3-terminal-layout2.json:352 と p4-order-plan.md の :179・:226 を行の中だけで改める（allowedPaths の配送の項 (2)(3)）",
         "evidenceRefs": [
           "reconstruction/src/units/tsunami/tsunami-unit.ts",
           "reconstruction/src/runtime/shared-runtime.ts",

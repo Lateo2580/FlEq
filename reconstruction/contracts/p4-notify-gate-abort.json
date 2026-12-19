@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "5101ef7de682b62734ce231be085a155f20442ba",
-    "sha256": "d2e84b7f86b0ca8a70d62c4eb68675e2a0a64640490d6d67793c9cd66b088b46",
+    "sha256": "c0518a1232f1330673c97b8a9f7e85456aabf8400ac50173077b77f9c7a8e4a6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -211,7 +211,7 @@
       "門で止めた通知の終わり方（delivered、notificationSuppressed の診断、印の証拠 possible、取消の通知が作られる条件、channelFailing の下ろし方）: P3-CLI-D-O2-GATE・P3-CLI-AC13 (5)・P3-NFR-D-SET・P3-NFR-D-MUTE のまま。本契約は、上の群の intent が門で止まる時点を、adapter の前から選択の前へ移すだけ",
       "門で止めた通知で音の channel が「使用可」に戻ること（外部レポートの R1 §3.2）: 作者裁定 P3-NFR-D-MUTE=A（2026-11-13）のまま。選択の前に終えた上の群の intent でも同じに下ろす（AC03 (5)）",
       "mute・notify・sound の返事と起動の 1 行の注意文（外部レポートの D1、P3-CLI-AC15 (3)・AC19 (3)、台帳 207）: 別の契約。本契約は門の判定の中身（P3-CLI-AC13 (1)〜(3) の分野の表・既定・段の順）を変えない。AC13 (3)・(5)・(6) に足す字（AC05 (3)）は、門を読む時と回数の字で、判定の中身ではない",
-      "大津波警報の続報の置き換えで critical が消える件（台帳 202、外部レポートの B2、P3-C5-REPLACEMENT）: 同じ selectNotificationAttempt の superseded の中断で、本契約は扱わない。走っている試行と同じ群の続報（大津波警報の続報）は本契約の中断に当たらない",
+      "大津波警報の続報の置き換えで critical が消える件（台帳 202、外部レポートの B2、P3-C5-REPLACEMENT）: 同じ selectNotificationAttempt の superseded の中断で、本契約は扱わない。走っている試行と同じ群の続報（大津波警報の続報）は本契約の中断に当たらない（P4-TSUNAMI-REPLACE-LEVEL-001 で直す）",
       "下の群（other）の外へ出ない通知: 今のまま adapter の前の門で止まる。中断の理由にならないので、選択の前に外さない",
       "群の決め方（P3-NL-AC11 の priorityGroup）、群の中の順、期限、鳴らし直しの規則（P3-NL-AC06 (2)）、試行の期限（sound 10 秒・desktop 5 秒）と停止の確かめ（1 秒）",
       "notification-delivery.ts（A7）・adapter.ts・cli/notification-gate.ts の判定の中身。設定で外へ出る上位の中断（P2-A7-IR03 のまま）",
@@ -258,7 +258,7 @@
       },
       {
         "id": "P4-NGA-AC04",
-        "requirement": "作者裁定 P4-NGA-D-RECHECK=A（2026-12-19 06:56「オンに戻しても出さない」）: オフの間に届いた上の群の通知は、後で設定が変わっても、デスクトップ通知も音も出さない。場面と利用者から見えること（再起動を挟まない）: (a) `notify eew off`。21:00:00.000 大津波警報のデスクトップ通知と音が始まる → 21:00:00.100 EEW の予報（EventID A） → 21:00:03.000 `notify eew on`。大津波警報のデスクトップ通知が 1 件出て、音は最後まで鳴る。EEW の予報のデスクトップ通知と音は 0 件 (b) mute の条件 tsunami:critical を 3 分でかけ、21:00:03.000 に時間で明ける。結果は (a) と同じ (c) オフの間に 21:00:00.100 に EventID A、21:00:00.200 に EventID B の予報。21:00:03.000 にオン。どちらも出ない (d) 21:00:00.000 に EEW の予報（EventID A）の音が鳴っている間に `notify eew off` → 21:00:02.000 に EventID B の予報 → 21:00:03.000 にオン。A は走っている試行の intent なので終えず、中断もされずに鳴り終わる。B は届いた時に終わり、出ない（統合担当の読み、P4-NGA-D-RECHECK の reason） (e) (a) の後、21:00:04.000 に EventID A の続報で EEW の unit が新しい intent を作るもの（例: 初めての警報）が届く。新しい intent は外へ出るので、P2-A7-IR03 のとおり大津波警報の試行を中断し、EEW の警報のデスクトップ通知と音が出る。新しい intent を作らない続報なら何も出ない（今と同じ） (f) 21:00:04.000 に届いたのが大津波警報の続報（走っている試行と同じ群）なら、本契約の中断に当たらず、置き換えは P3-C5-REPLACEMENT のまま。再起動を挟む場面: (g) (a) の EEW の delivered が保存された後に再起動し、オンで起動する。EEW は戻らず、出ない (h) delivered が保存される前に再起動すると、EEW は pending で戻り、時計の確かめの後に起動の時の設定で読まれる（オンなら期限の内で鳴る）。残る差として持つ: delivered が保存されていなければ、EEW は期限の内に戻りうる。今の idle の道でも、予約の採用が保存される前の再起動で同じことが起きる (i) 時計の確かめを待つ間（held）の復元の EEW は選択に入らず、確かめの後に、その時の設定で読まれる。場面: オフで起動し、時計の再保留の間にオン、確かめの後に EEW は期限の内なら出る（(h) と同じ残る差）",
+        "requirement": "作者裁定 P4-NGA-D-RECHECK=A（2026-12-19 06:56「オンに戻しても出さない」）: オフの間に届いた上の群の通知は、後で設定が変わっても、デスクトップ通知も音も出さない。場面と利用者から見えること（再起動を挟まない）: (a) `notify eew off`。21:00:00.000 大津波警報のデスクトップ通知と音が始まる → 21:00:00.100 EEW の予報（EventID A） → 21:00:03.000 `notify eew on`。大津波警報のデスクトップ通知が 1 件出て、音は最後まで鳴る。EEW の予報のデスクトップ通知と音は 0 件 (b) mute の条件 tsunami:critical を 3 分でかけ、21:00:03.000 に時間で明ける。結果は (a) と同じ (c) オフの間に 21:00:00.100 に EventID A、21:00:00.200 に EventID B の予報。21:00:03.000 にオン。どちらも出ない (d) 21:00:00.000 に EEW の予報（EventID A）の音が鳴っている間に `notify eew off` → 21:00:02.000 に EventID B の予報 → 21:00:03.000 にオン。A は走っている試行の intent なので終えず、中断もされずに鳴り終わる。B は届いた時に終わり、出ない（統合担当の読み、P4-NGA-D-RECHECK の reason） (e) (a) の後、21:00:04.000 に EventID A の続報で EEW の unit が新しい intent を作るもの（例: 初めての警報）が届く。新しい intent は外へ出るので、P2-A7-IR03 のとおり大津波警報の試行を中断し、EEW の警報のデスクトップ通知と音が出る。新しい intent を作らない続報なら何も出ない（今と同じ） (f) 21:00:04.000 に届いたのが大津波警報の続報（走っている試行と同じ群）なら、本契約の中断に当たらず、置き換えは P3-C5-REPLACEMENT のまま（置き換えの段は P4-TSUNAMI-REPLACE-LEVEL-001）。再起動を挟む場面: (g) (a) の EEW の delivered が保存された後に再起動し、オンで起動する。EEW は戻らず、出ない (h) delivered が保存される前に再起動すると、EEW は pending で戻り、時計の確かめの後に起動の時の設定で読まれる（オンなら期限の内で鳴る）。残る差として持つ: delivered が保存されていなければ、EEW は期限の内に戻りうる。今の idle の道でも、予約の採用が保存される前の再起動で同じことが起きる (i) 時計の確かめを待つ間（held）の復元の EEW は選択に入らず、確かめの後に、その時の設定で読まれる。場面: オフで起動し、時計の再保留の間にオン、確かめの後に EEW は期限の内なら出る（(h) と同じ残る差）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-cli-repl.json",
           "reconstruction/contracts/p3-clock-check.json",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c471025434a1e8dc85798b3736aab5c29dcd78d4",
-    "sha256": "b768fb3bfa0619d272a69282473fd487aeea5a2750a26624b2bfe37af80181ef",
+    "sha256": "f9301e7455dd615259180024d17e29ca931e22353160a497a8fca4dd5ac4fd37",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -58,7 +58,7 @@
         "status": "closed",
         "source": "起草の写し（draft/k12-station-capacity の作業木 c4710254、.review/ の vitest の設定で tsunami-unit.ts の STATION_LIMIT の行だけを読み込み時に 3072 へ書き換えた。src は変えていない。測りの file は起草の後に消した）",
         "closed": "測り（Q-UTC-PROBE、MacBook Apple M5・Node v26.12.1、2026-12-09 07:31〜07:32、load average 2.3〜2.6、vitest 1 process・--maxWorkers=1、各 20 回〔空回し 3 回の後〕の中央／最大、ms）: 観測点 family ごと 1,024 点・2,048 点・3,072 点（両 family、1 subject 256 点、Item 8 点ずつ）で、(i) 既存の subject の次の Serial（256 点、1 点の高さだけ変える）の受信 1 回 2.11／3.97・2.04／2.85・2.05／3.00 (ii) 読み戻した state への最初の同じ受信 2.13／3.17・2.06／3.17・2.18／3.43（decode の検査〔tsunami-unit.ts の generationBytes〕が byte の cache を埋めるので (i) と同じ） (iii) 一報で N 点を空の state へ 7.90／8.25・15.44／23.60・23.63／33.26 (iv) 保存の encode〔hashEnvelope、中で sealEnvelope が 1 回直列化して sha256 を取る〕1.79／1.98・3.51／4.09・5.48／6.00 (v) 読み戻し〔checkpoint.ts の readSlot と同じ順: 0 で埋めた byte の sha256、JSON.parse、封筒を直列化し直した字との照合、codec.decode〕6.51／12.49・14.21／22.54・21.64／32.01 (vi) 上限ちょうどで新しい 1 点の報を断る 0.05／0.08、training の subject を退去して採る 0.06／0.07。今の上限 1,024 の build で 1,024 点: (i) 2.14／2.93 (ii) 2.12／2.81 (iii) 7.89／10.72 (iv) 1.76／2.32 (v) 6.63／10.57（値の変更だけでは 1,024 点の時間は変わらない）。保存の byte（2 family の合計）: 観測の記録 986,906・1,973,825・2,960,737、世代 1,097,202・2,098,967・3,100,711（器 11,354,432）。観測点 1 点の平均 479 byte。ファイルへの書込みと fsync は測っていない。Pi は未測。観測点の形は fixture 32-39_11_10_250206_VTSE51 と 32-39_12_05_250206_VTSE52 の最も長い Station（高さ・センサー・時刻を持つ形）を code と名前だけ替えて複製した。上限の効きは同じ設定で確かめた（3,072 の build で一報 3,072 点は changed、3,073 点は capacityExceeded。1,024 の build で 1,024 点は changed、1,025 点は capacityExceeded）",
-        "remaining": "Pi の値とファイルへの書込み・fsync の時間（Q-UTC-PI）。(i)〜(iii) は 1 つの観測 256 点の入力の形の reducer の時間で、1 つの観測に 256 点より多い観測点がある報の受信 1 回（既存の観測の全点で Map を作り、前後の点をたどる、tsunami-unit.ts:498・:617）は測っていない。(v) は 1 スロットの読み戻しで、起動全体（A・B の 2 スロットの読み戻し、選んだ世代の decode〔owner-runtime.ts:414〕・encode〔:426〕と unit の restore の decode〔tsunami-unit.ts:859〕）の時間は測っていない。新しい画面へ送る側（display-wire.ts の observationEntry が変わった観測の観測点を全部たどる）と、表示が変わる受信で画面に出ている観測の全点を含む view が owner の worker から渡る（tsunami-unit.ts:953、owner-host.ts:419、owner-worker.ts:15）時間は測っていない（view の byte は Q-UTC-VIEW）"
+        "remaining": "Pi の値とファイルへの書込み・fsync の時間（Q-UTC-PI）。(i)〜(iii) は 1 つの観測 256 点の入力の形の reducer の時間で、1 つの観測に 256 点より多い観測点がある報の受信 1 回（既存の観測の全点で Map を作り、前後の点をたどる、tsunami-unit.ts:503・:622）は測っていない。(v) は 1 スロットの読み戻しで、起動全体（A・B の 2 スロットの読み戻し、選んだ世代の decode〔owner-runtime.ts:414〕・encode〔:426〕と unit の restore の decode〔tsunami-unit.ts:864〕）の時間は測っていない。新しい画面へ送る側（display-wire.ts の observationEntry が変わった観測の観測点を全部たどる）と、表示が変わる受信で画面に出ている観測の全点を含む view が owner の worker から渡る（tsunami-unit.ts:958、owner-host.ts:419、owner-worker.ts:15）時間は測っていない（view の byte は Q-UTC-VIEW）"
       },
       {
         "id": "Q-UTC-PARSE",

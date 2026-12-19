@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dd76d3a0fbb3497c5adcb7afb6444cfd736c9a66",
-    "sha256": "2622ac78fefbe615c198c511efd36465a2473d54d2d6c7dbf5ac27b70d218f9e",
+    "sha256": "634a21e7d2fcd99e85a544e6c9a7d488c5e0ef95947a779faab62fec9ea924d9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -48,7 +48,7 @@
         "provisional": "A",
         "status": "確定（統合担当の決め、起草 2026-12-09）",
         "ruling": "起草で A（統合担当、2026-12-09。起草の依頼の『この契約の配送はこの直しの後になる見込み』に合わせた）",
-        "reason": "2 つの契約は同じ行（notice-mark.ts:46・:47、tsunami-unit.ts:722）を変える。P3-UNIT-T-OVER-NOTICE-001 は failureNoticeId の末尾に任意の観測の subject を足す（reconstruction/contracts/p3-unit-t-over-notice.json:243 «96798c65d6f39c18»）。A なら id の並びは [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject（観測の拒否だけ）] になり、その契約の『要素の数が違うので観測の拒否の id は予報の拒否の id と一致しない』は 6 と 5 で保たれる。拒否の時刻だけでは同じ ms に処理した観測と予報の拒否が分かれないので、その契約の 5 つ目（観測の subject）は本契約の後も要る。本契約の配送の commit が main の P3-UNIT-T-OVER-NOTICE-001 に当てるのは «» の付け直しだけ（check-contract が求める）で、本文は変えない（本文を main で変えると作業 clone の写しとぶつかる。本文の直しはその契約の起草のし直し、Q-NRG-OVER）。main の写しと作業 clone の写しは 26 行違う（2026-12-09 の git diff --stat）"
+        "reason": "2 つの契約は同じ行（notice-mark.ts:46・:47、tsunami-unit.ts:722）を変える。P3-UNIT-T-OVER-NOTICE-001 は failureNoticeId の末尾に任意の観測の subject を足す（reconstruction/contracts/p3-unit-t-over-notice.json:243 «6ed932d7b7462b4b»）。A なら id の並びは [unit, 固定の subject, 版のキー, channel, 拒否の時刻, 観測の subject（観測の拒否だけ）] になり、その契約の『要素の数が違うので観測の拒否の id は予報の拒否の id と一致しない』は 6 と 5 で保たれる。拒否の時刻だけでは同じ ms に処理した観測と予報の拒否が分かれないので、その契約の 5 つ目（観測の subject）は本契約の後も要る。本契約の配送の commit が main の P3-UNIT-T-OVER-NOTICE-001 に当てるのは «» の付け直しだけ（check-contract が求める）で、本文は変えない（本文を main で変えると作業 clone の写しとぶつかる。本文の直しはその契約の起草のし直し、Q-NRG-OVER）。main の写しと作業 clone の写しは 26 行違う（2026-12-09 の git diff --stat）"
       },
       {
         "id": "P3-NRG-D-TEST",
@@ -196,7 +196,7 @@
       "reconstruction/contracts/p2-shared-runtime.types.ts#NotificationIntentUpdate"
     ],
     "publicFunctions": [
-      "D-FIX=A: notice-mark.ts の failureNoticeId に末尾の引数を 1 つ足す（必須。呼ぶのは tsunami-unit.ts:722 と seismic-unit.ts:1117 の 2 か所だけ）。export を足さない。reduceTsunamiUnit・tsunamiUnitCodec・seismic の reducer と codec・publisher・A7 の signature と型は変えない"
+      "D-FIX=A: notice-mark.ts の failureNoticeId に末尾の引数を 1 つ足す（必須。呼ぶのは tsunami-unit.ts:727 と seismic-unit.ts:1117 の 2 か所だけ）。export を足さない。reduceTsunamiUnit・tsunamiUnitCodec・seismic の reducer と codec・publisher・A7 の signature と型は変えない"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -266,7 +266,7 @@
       },
       {
         "id": "P3-NRG-AC04",
-        "requirement": "【配送の commit、統合担当】原文を改める。旧裁定・承認の記録の字は消さず、現行の要件への参照を括弧で足す（行の中で足し、行の数を変えない）。順は (1)(2) の原文の改訂 → (3) 一段目の付け直し → (4) 二段目の付け直し → (5) hash の取り直し → (6) repo の外。 (1) p3-notice-ledger.json:431 の P3-NL-AC01 の (4) の『JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel])』の直後に『（末尾に拒否の受信の時計の wallTimeMs を足す、P3-NOTICE-REGEN-001）』 (2) p3-currency-coverage.json:593 の P3-CC-AC10 の (3) の同じ字の直後に同じ括弧 (3) 一段目の付け直し（他の契約が実装と (1)(2) で変わる行を引く «»）: notice-mark.ts:46・:47 と tsunami-unit.ts:722 と seismic-unit.ts:1117 を引く P3-UNIT-T-OVER-NOTICE-001 の :66・:107・:188・:244・:253・:254・:260、owner-harness.ts:316（ずれた後の行）を引く p3-seq-o10-o06.json:303、(1) の行を引く P3-UNIT-T-OVER-NOTICE-001 の :114・:316 と p4-ub-snow-branch-002.json:366、(2) の行を引く P3-UNIT-T-OVER-NOTICE-001 の :114・:308 と p3-weather-notice.json:794。P3-UNIT-T-OVER-NOTICE-001 は «» だけを付け直し、本文は変えない（P3-NRG-D-ORDER） (4) 二段目の付け直し（(3) の後）: (3) で中身が変わる p3-weather-notice.json:794 を引く P3-UNIT-T-OVER-NOTICE-001 の :114・:312。本契約の «» のうち中身が変わる行を引くもの（notice-mark.ts:45〜:47、tsunami-unit.ts:722、seismic-unit.ts:1117、tsunami-unit.test.ts:860、owner-harness.ts:288・:316 と、中身は変わらず行がずれる owner-harness.ts:310（P3-NRG-D-TEST の reason）・import を足したときの tsunami-runtime.test.ts:93（同じ reason）、p3-notice-ledger.json:431、p3-currency-coverage.json:593）。三段目は無い（Q-NRG-ANCHORS）。reanchor-target.py で中身から付け直し、本文は書き換えない (5) 最後に、改めた各 file（p3-notice-ledger.json・p3-currency-coverage.json・p3-unit-t-over-notice.json・p3-seq-o10-o06.json・p4-ub-snow-branch-002.json・p3-weather-notice.json・本契約）の meta.sha256 を hashConvention で取り直す (6) repo の外: 構造的欠陥台帳 169 に『解消』と日付・配送の commit を足す。バックログに P3-UNIT-T-OVER-NOTICE-001 の起草のし直し（Q-NRG-OVER）を足す。D-FIX=A のときは、構造的欠陥台帳とバックログに残存リスク (3) の X・Y の列（ふつうの intent が同じ id で作り直され、古い期限の行で試行されずに消える）を新しい項目として足す",
+        "requirement": "【配送の commit、統合担当】原文を改める。旧裁定・承認の記録の字は消さず、現行の要件への参照を括弧で足す（行の中で足し、行の数を変えない）。順は (1)(2) の原文の改訂 → (3) 一段目の付け直し → (4) 二段目の付け直し → (5) hash の取り直し → (6) repo の外。 (1) p3-notice-ledger.json:431 の P3-NL-AC01 の (4) の『JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel])』の直後に『（末尾に拒否の受信の時計の wallTimeMs を足す、P3-NOTICE-REGEN-001）』 (2) p3-currency-coverage.json:593 の P3-CC-AC10 の (3) の同じ字の直後に同じ括弧 (3) 一段目の付け直し（他の契約が実装と (1)(2) で変わる行を引く «»）: notice-mark.ts:46・:47 と tsunami-unit.ts:727 と seismic-unit.ts:1117 を引く P3-UNIT-T-OVER-NOTICE-001 の :66・:107・:188・:244・:253・:254・:260、owner-harness.ts:316（ずれた後の行）を引く p3-seq-o10-o06.json:303、(1) の行を引く P3-UNIT-T-OVER-NOTICE-001 の :114・:316 と p4-ub-snow-branch-002.json:366、(2) の行を引く P3-UNIT-T-OVER-NOTICE-001 の :114・:308 と p3-weather-notice.json:794。P3-UNIT-T-OVER-NOTICE-001 は «» だけを付け直し、本文は変えない（P3-NRG-D-ORDER） (4) 二段目の付け直し（(3) の後）: (3) で中身が変わる p3-weather-notice.json:794 を引く P3-UNIT-T-OVER-NOTICE-001 の :114・:312。本契約の «» のうち中身が変わる行を引くもの（notice-mark.ts:45〜:47、tsunami-unit.ts:727、seismic-unit.ts:1117、tsunami-unit.test.ts:860、owner-harness.ts:288・:316 と、中身は変わらず行がずれる owner-harness.ts:310（P3-NRG-D-TEST の reason）・import を足したときの tsunami-runtime.test.ts:93（同じ reason）、p3-notice-ledger.json:431、p3-currency-coverage.json:593）。三段目は無い（Q-NRG-ANCHORS）。reanchor-target.py で中身から付け直し、本文は書き換えない (5) 最後に、改めた各 file（p3-notice-ledger.json・p3-currency-coverage.json・p3-unit-t-over-notice.json・p3-seq-o10-o06.json・p4-ub-snow-branch-002.json・p3-weather-notice.json・本契約）の meta.sha256 を hashConvention で取り直す (6) repo の外: 構造的欠陥台帳 169 に『解消』と日付・配送の commit を足す。バックログに P3-UNIT-T-OVER-NOTICE-001 の起草のし直し（Q-NRG-OVER）を足す。D-FIX=A のときは、構造的欠陥台帳とバックログに残存リスク (3) の X・Y の列（ふつうの intent が同じ id で作り直され、古い期限の行で試行されずに消える）を新しい項目として足す",
         "evidenceRefs": [
           "reconstruction/contracts/p3-notice-ledger.json",
           "reconstruction/contracts/p3-currency-coverage.json",
@@ -329,7 +329,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約の検査。実装の段では、notice-mark.ts:45〜:47・tsunami-unit.ts:722・seismic-unit.ts:1117・tsunami-unit.test.ts:860・owner-harness.ts:267・:288・:316 を引く «»（本契約・P3-UNIT-T-OVER-NOTICE-001・P3-SEQ-O10-O06-001）の FAIL は想定内で、統合担当が配送の commit で付け直す（P3-NRG-AC04 の (3)(4)）。ほかの FAIL は想定外として報告する"
+        "purpose": "全契約の検査。実装の段では、notice-mark.ts:45〜:47・tsunami-unit.ts:727・seismic-unit.ts:1117・tsunami-unit.test.ts:860・owner-harness.ts:267・:288・:316 を引く «»（本契約・P3-UNIT-T-OVER-NOTICE-001・P3-SEQ-O10-O06-001）の FAIL は想定内で、統合担当が配送の commit で付け直す（P3-NRG-AC04 の (3)(4)）。ほかの FAIL は想定外として報告する"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",

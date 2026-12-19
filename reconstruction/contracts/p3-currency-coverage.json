@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "a99808d4935466bb35a499f41cbd40b1868f9768e791fe4a66edd33ca046fa84",
+    "sha256": "e421d63a5288796da883fb14472063b0a66ddd23f127ff7692d41fa9fc21a14b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -497,7 +497,7 @@
           "reconstruction/contracts/p2-eew-unit.json",
           "reconstruction/contracts/p2-weather-current-unit.json",
           "reconstruction/contracts/p2-weather-timeseries-unit.json",
-          "reconstruction/contracts/p3-tsunami-unit.json:202 «441da2ec4c1bd9bb»",
+          "reconstruction/contracts/p3-tsunami-unit.json:202 «0ed3ac85974e78e7»",
           "reconstruction/contracts/p3-seismic-unit.json",
           "reconstruction/contracts/p3-unit-table.json",
           "reconstruction/contracts/p3-execution-split.json",

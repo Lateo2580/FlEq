@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "8f5eb59cbfbf11e5ee28bc5389d2cfbcf4d18bd5870a4e0e2dc4f3fb34240415",
+    "sha256": "5b874d8a98a4d0d757af17f051bc14b9664dbe96831aaa2317b54cb11b05c32c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -1192,7 +1192,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:144 «c21a8479a57628b3» Q-NOTICE escalation",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/32-39_11_02_250206_VTSE41.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -1209,7 +1209,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:144 «c21a8479a57628b3» Q-NOTICE escalation",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/32-39_11_09_250206_VTSE41.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -1227,7 +1227,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:252 «43e68d72ff7c7e1b» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:166 «7f25e429950cfac0» Q-NOTICE continuation",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VTSE41_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -1244,7 +1244,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:177 «b70e6934093e1246» Q-NOTICE cancellation",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VTSE41_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -5214,7 +5214,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:144 «c21a8479a57628b3» Q-NOTICE escalation",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/32-39_11_09_250206_VTSE41.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -5263,7 +5263,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:207 «f57c130108d70252» Q-NOTICE restart",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:166 «7f25e429950cfac0» Q-NOTICE continuation",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VTSE41_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -5311,7 +5311,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:177 «b70e6934093e1246» Q-NOTICE cancellation",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VTSE41_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -22831,7 +22831,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-tsunami-unit.json:144 «c21a8479a57628b3» Q-NOTICE escalation",
-        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/32-39_11_02_250206_VTSE41.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -22867,7 +22867,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-tsunami-unit.json:144 «c21a8479a57628b3» Q-NOTICE escalation",
-        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/32-39_11_09_250206_VTSE41.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -22904,7 +22904,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-tsunami-unit.json:252 «43e68d72ff7c7e1b» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-tsunami-unit.json:166 «7f25e429950cfac0» Q-NOTICE continuation",
-        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/synthetic_VTSE41_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
       "input": null,
@@ -22943,7 +22943,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-tsunami-unit.json:177 «b70e6934093e1246» Q-NOTICE cancellation",
-        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/synthetic_VTSE41_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
       "input": null,
@@ -23077,7 +23077,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
         "L1: reconstruction/contracts/p3-tsunami-unit.json:144 «c21a8479a57628b3» Q-NOTICE escalation",
-        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/32-39_11_09_250206_VTSE41.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -23159,7 +23159,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
         "L1: reconstruction/contracts/p3-tsunami-unit.json:207 «f57c130108d70252» Q-NOTICE restart",
         "L1: reconstruction/contracts/p3-tsunami-unit.json:166 «7f25e429950cfac0» Q-NOTICE continuation",
-        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/synthetic_VTSE41_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
       "input": null,
@@ -23243,7 +23243,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
         "L1: reconstruction/contracts/p3-tsunami-unit.json:177 «b70e6934093e1246» Q-NOTICE cancellation",
-        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «ae156ddc44d461f8» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+        "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/synthetic_VTSE41_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
       "input": null,
