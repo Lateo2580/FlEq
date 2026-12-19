@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
-    "sha256": "c13100cb1e75c0c86b1546b56a20b8fbf5f60cadb5b5eef04baf2cd5cdaf98d4",
+    "sha256": "330fd33d81056a407f1211aa7367273398d95f92fee650da04cbc5fa00c13301",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -67,14 +67,14 @@
       {
         "id": "P4-TMK-D-VPBS-TARGET",
         "kind": "作者",
-        "question": "気象防災速報の題名の後ろに、区域の名前を付けるか",
-        "A": "付けない",
-        "B": "題名の後ろに今の名前を残す",
+        "question": "気象防災速報の題名の後ろに、区域の名前を付けるか（取消の時はどうするか）",
+        "A": "取消だけ残す。取消でない報（発表・訂正）には付けない",
+        "B": "取消にも付けない",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（作者、2026-12-20 朝の 3 回目の問い）",
-        "ruling": "A。作者の答え「付けない」（2026-12-20 朝の 3 回目の問い）。警報・注意報と同じ形",
-        "reason": "場面: 17:09:00 に東京都の記録的短時間大雨（北区と板橋区）が届く。今「府県気象防災速報 北区」、後「東京都気象防災速報（記録的短時間大雨）」。今の名前は電文の最初の 1 つだけで、板橋区が抜けている。区域の名前は帯のすぐ下の見出し文にある"
+        "status": "確定（作者、2026-12-20 朝。r1 のレビューの後に取消を訊き直した）",
+        "ruling": "A。作者の答え「取消だけ残す」（2026-12-20 朝）。前の問いの答え「付けない」は、取消でない報について生きている。取消の時は、電文の本文（Body）の最初の区域名を今と同じ所（「 取消」の後ろ）に残す",
+        "reason": "場面: 東京都の記録的短時間大雨が 17:09:00（北区・板橋区）、17:17:00（板橋区）、17:27:00（豊島区）に 3 報届き、最後の報だけが取り消される。記録的短時間大雨は報ごとに別の記録なので、先の 2 報は生きている。取消の本文は「東京都気象防災速報を取り消します。」だけで区域名が無く、帯に「豊島区」が無いと 3 報とも取り消されたと読める。前の問いの時の根拠「区域の名前は見出し文にある」は、取消では成り立たなかった。取消でない報は見出し文に区域名がある"
       },
       {
         "id": "P4-TMK-D-VPBS-WRAP",
@@ -109,7 +109,7 @@
         "recommended": "A",
         "provisional": "A",
         "status": "確定（作者、2026-12-20 朝の 3 回目の問い）",
-        "ruling": "A。作者の答え「5強を上に」（2026-12-20 朝の 3 回目の問い）。本契約はこの並びを「上の値で比べ、同じなら下の値で比べる」と書く。2 段以上の幅（「4〜5強」は「5弱」より上）は問いの字に無く、同じ決まりを延ばした物で、作者の答えではない。実の電文の fixture にも無い",
+        "ruling": "A。作者の答え「5強を上に」（2026-12-20 朝の 3 回目の問い）。本契約はこの並びを「上の値で比べ、同じなら下の値で比べる」と書く。「4〜5強」の位置（「5弱」と「5弱程度以上」より上）は、作者の答えを同じ考えで延ばした物で、作者に見せた字には無い。実の電文の fixture にも無い",
         "reason": "場面: 23:15:38 の 77_01_26。「5弱〜5強」の 2 行の下に「5強 高知県西部」が来る今の並びが、問いの元"
       },
       {
@@ -121,7 +121,7 @@
         "recommended": "A",
         "provisional": "A",
         "status": "確定（作者、2026-12-20 朝の 3 回目の問い）",
-        "ruling": "A。作者の答え「「5弱」のすぐ上」（2026-12-20 朝の 3 回目の問い）。ほかの段の「程度以上」も、書いてある値のすぐ上",
+        "ruling": "A。作者の答え「「5弱」のすぐ上」（2026-12-20 朝の 3 回目の問い）。5弱のほかの「程度以上」の位置（書いてある値のすぐ上）は、作者の答えを同じ考えで延ばした物で、作者に見せた字には無い",
         "reason": "字の色（書いてある値の色）と並びが合う。実の電文の fixture には無い"
       },
       {
@@ -149,6 +149,30 @@
         "reason": "今の動きを変えない。例: 77_01_26 の「4」の 26 区域は今の並びのまま"
       },
       {
+        "id": "P4-TMK-D-EEW-PARTIAL",
+        "kind": "統合担当",
+        "question": "上の値か下の値の片方だけが読めない区域（「不明〜7」「5弱〜不明」）の置き場",
+        "A": "両方とも読めない区域と同じく表の最後。その中は電文の並びのまま",
+        "B": "読める方の値で並べる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20、r1 のレビューの後）",
+        "ruling": "A（統合担当の決め。作者には聞いていない）",
+        "reason": "実の電文の fixture には無いが、U-E は片側だけ「不明」の報を受ける（eew-unit.test.ts の From「不明」・To「7」の見本）。強い値が最後に回る差は P4-TMK-AC03 の「残る差」"
+      },
+      {
+        "id": "P4-TMK-D-MARK-SOURCE",
+        "kind": "統合担当",
+        "question": "訓練・試験の印を何から決めるか",
+        "A": "decode が確かめた運用区分（head.operation）。帯・末尾の行・再掲の 3 つとも",
+        "B": "電文の Control/Status の生の字（今の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20、r1 のレビューの後）",
+        "ruling": "A（統合担当の決め。作者には聞いていない）。緊急地震速報は今も運用区分で決めている。まとめと比べの鍵（降灰予報、時系列情報、全国の集約通報、津波の前の報の覚え）も運用区分にするのは起草で足した: まとめの帯は 1 報目の区分から作るので、鍵が生の字のままだと、通常の報の束に訓練の火山が印なしで入りうる",
+        "reason": "場面: 06:51:00 に Control/Status を「training」と書いた福井の L5 が届く。decode は「訓練」と同じ区分で受けるが、今の端末は日本語の字だけを見るので、帯にも印が無い。別の名前空間の Status が前にある報では、decode と端末が別の要素を読み、訓練の報に印が無い、通常の報に印が付く、の両方が起きる（P3-TERMINAL-RAIN-EVICT の P3-TRE の鍵の決めと同じ根拠）。実の電文の字は「通常」「訓練」「試験」だけなので、出る字は変わらない"
+      },
+      {
         "id": "P4-TMK-D-FORM",
         "kind": "統合担当",
         "A": "新しい契約 P4-TERMINAL-MARKS-001 を 1 本立て、4 件を 1 つの発注にする。配送済みの契約と spec の改訂は P4-TMK-AC05 に前と後の字を列挙し、配送の commit で統合担当が当てる",
@@ -157,7 +181,7 @@
         "provisional": "A",
         "status": "確定（統合担当、2026-12-20 の起草の依頼）",
         "ruling": "A（統合担当の委譲文が契約 1 本の起草を頼んだ）",
-        "reason": "P4-TERMINAL-WORDS-001 は配送済み。4 件とも端末の字だけで、製品の file は 2 つ"
+        "reason": "P4-TERMINAL-WORDS-001 は配送済み。4 件とも端末の字だけで、製品の file は 3 つ"
       }
     ],
     "questionResolutions": [
@@ -165,30 +189,36 @@
         "id": "Q-TMK-FACTS",
         "status": "closed",
         "source": "2026-12-20 の起草（branch day20/marks、main 1b06e45d の木。直しを読み込みの時だけ当てた整形と当てない整形を、同じ電文で比べた。製品の file は変えていない）",
-        "closed": "(1) 印: test/fixtures の 244 報（緊急地震速報を除く）を訓練・試験に書き換え（235 報。残りは書き換える字が無いか元から訓練）、34・56・80・130 桁で流した。直す前は末尾の行に印の付く報が 0、直した後は全部に付く。元から Status が訓練の 13 報は書き換えなくても印が付き、通常の報の末尾の行は 1 字も変わらない。行の増え方は P4-TMK-AC01 の「残る差」 (2) help: 変わるのは 3 行だけ（P4-TMK-AC02） (3) 並び: 緊急地震速報の実の fixture で幅のある値は隣り合う段の幅（3〜4・4〜5弱・5弱〜5強）だけ。「程度以上」と読めない値は合成でだけ見た。ForecastInt の要素の無い区域を持つ報は unit が受けず端末に出ない。要素が空か To だけの区域は受けて、端末の予測震度の欄は今も空になる (4) 帯: VPBS50 の fixture 23 報の Head/Title は 4 つの現象（短時間大雪・線状降水帯発生・線状降水帯直前予測・記録的短時間大雨）と、括弧の無い合成の「滋賀県気象防災速報」。Head/Title の無い VPBS50 は U-B が拒む (5) 期待が変わる既存の試験は P4-TMK-AC06 の 4 本。直しを当てて期待の変わらなかった file: test/terminal の eew・short・layout・layout2〜6・layout8〜13・layout15〜17・layout20・width・color・output・oversize・digest・summary・connection・material・prompt-current・prompt-repl・eew-log・owner-stop と test/cli/repl (6) 確かめていない試験: 起草の木に reconstruction/dist が無く、windows・rain-recovery-cancel は module が無くて落ちる。stall は直しを当てない木でも ECONNREFUSED で落ちる（原因は調べていない）。host・recovery とほかの folder の試験は動かしていない。どれもゲートで見る"
+        "closed": "(1) 印: test/fixtures の緊急地震速報のほかの 272 報を、訓練・試験・training・test・normal に書き換えて 80 桁で流した。末尾の行の印は、直す前が 0、直した後は normal のほかの全部。帯の印は、訓練・試験では 272 報とも前と同じ、training・test では前が 0 で後が 272、再掲の印も同じ（前 0、後 20）。緊急地震速報の 14 報の帯は変わらない。書き換えない fixture で Control/Status が訓練の報は 6、試験の報（合成）は 7 で、この 13 報の末尾の行に印が付き、ほかの報の末尾の行は 1 字も変わらない。行の増え方は P4-TMK-AC01 の「残る差」 (2) help: 変わるのは 3 行だけ（P4-TMK-AC02） (3) 並び: 緊急地震速報の実の fixture で幅のある値は隣り合う段の幅（3〜4・4〜5弱・5弱〜5強）だけ。「程度以上」と読めない値は合成でだけ見た。ForecastInt の要素の無い区域を持つ報は unit が受けず端末に出ない。要素が空か To だけの区域は受けて、端末の予測震度の欄は今も空になる (4) 帯: VPBS50 の fixture 23 報の Head/Title は 4 つの現象（短時間大雪・線状降水帯発生・線状降水帯直前予測・記録的短時間大雨）と、括弧の無い合成の「滋賀県気象防災速報」。Head/Title の無い VPBS50 は U-B が拒む。取消の見本は合成だけ (5) 期待が変わる既存の試験は P4-TMK-AC06 の 4 本。r2 の形（P4-TMK-D-MARK-SOURCE とまとめの鍵も入れた形）を当てて test/terminal の 26 file・221 本（capacity-note・color・digest・eew・layout・layout2〜6・layout8〜13・layout15〜17・layout20・oversize・seismic・short・summary・tsunami・width）を走らせ、落ちたのはこの 4 本だけ。r1 の形で期待が変わらず、r2 の形では走らせていない file: connection・material・prompt-current・prompt-repl・eew-log・owner-stop と test/cli/repl (6) 確かめていない試験: 起草の木に reconstruction/dist が無く、windows・rain-recovery-cancel は module が無くて落ちる。stall は直しを当てない木でも ECONNREFUSED で落ちる（原因は調べていない）。host・recovery とほかの folder の試験は動かしていない。どれもゲートで見る"
       },
       {
         "id": "Q-TMK-REFS",
         "status": "closed",
         "source": "2026-12-20 の起草、1b06e45d の木の grep",
-        "closed": "(1) format.ts の行を «» で引くのは 7 か所（:328・:682・:735・:805・:832・:860・:865。引く契約は p4-notice-text-sound・p3-terminal-layout9・p3-terminal-layout10・p3-terminal-layout12・p3-terminal-recovery-wording）。本契約は行を足さず、この 7 行の字も変えない。行を足さずに書けることは、直しの前と後で行の数が同じことを機械で比べて確かめた (2) repl.ts の行を «» で引くのは 3 か所（:44・:55・:238）。本契約が変えるのは下位操作の一覧を作る 1 行（:218）の中だけ (3) spec の :794・:795 と p3-terminal-output.json の :627 も p3-terminal-recovery-wording に引かれている。P4-TMK-AC05 の改訂は行の中だけで、この 3 行を変えない。baseOid を割り当てる時と配送の commit の前に、その時の main で数え直す"
+        "closed": "(1) format.ts の行を «» で引くのは 7 か所（:328・:682・:735・:805・:832・:860・:865。引く契約は p4-notice-text-sound・p3-terminal-layout9・p3-terminal-layout10・p3-terminal-layout12・p3-terminal-recovery-wording）。本契約はこの 7 行の字を変えず、:865 までに行を足さない・消さない。予測震度の順を決める小さな関数は、:865 より後ろになら足してよい（引く行はずれない）。output.ts の行を «» で引く契約は 0 (2) repl.ts の行を «» で引くのは 3 か所（:44・:55・:238）。本契約が変えるのは下位操作の一覧を作る 1 行（:218）の中だけ (3) spec の :794・:795 と p3-terminal-output.json の :627 も p3-terminal-recovery-wording に引かれている。P4-TMK-AC05 の改訂は行の中だけで、この 3 行を変えない。baseOid を割り当てる時と配送の commit の前に、その時の main で数え直す"
       },
       {
         "id": "Q-TMK-OVERLAP",
         "status": "closed",
         "source": "2026-12-20 の起草",
         "closed": "印を付けない 2 種類（処理できなかった報、起動時の取り直しのまとめ）は題名にも印が無い。資料の表が台帳 220 に分けた物で、本契約に入れない"
+      },
+      {
+        "id": "Q-TMK-OPERATION",
+        "status": "closed",
+        "source": "2026-12-20、r1 のレビューの後。decode と端末の整形を、書き換えた福井の L5（18_00_01）で動かした",
+        "closed": "運用区分と生の字が食い違う報で、印がどう変わるか。(1) 字が変わる報は 2 種類だけで、どちらも合成: 「training」「test」と書いた報（前は印なし、後は印あり）と、別の名前空間の Status が Control/Status の前にある報（前は前にある方の字、後は decode の区分） (2) envelope か head の test だけが立ち Control/Status が「通常」の報、test が偽で Control/Status が「訓練」の報は、decode が operationMismatch で断る。Status が無い・空の報は operationMissing、読めない字（「演習」）や前後に空白のある「 訓練 」は operationInvalid。どれも端末の整形に届かないので、前も後も同じ (3) まとめの鍵（合成、同じ発表時刻の降灰予報 2 報）: 「訓練」と「training」は、前が 2 つのブロック、後は「降灰予報（定時）（訓練） 2火山」の 1 つ。通常と、名前空間つきの訓練は、前が印の無い「2火山」の 1 つ、後は通常と訓練の 2 つのブロック。鍵を生の字のままにすると、印の出どころを替えても後者は直らない"
       }
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "運用区分の扱いを変えない。題名の訓練・試験の印は P3-TO-D-STATUS-MARK のままで、末尾の行に同じ字を足す（P4-TMK-AC01）。並びと題名は運用区分によらず同じ"
+      "rule": "運用区分の値と決め方（decode）を変えない。端末の訓練・試験の印と、まとめの鍵を、Control/Status の生の字でなく decode が確かめた運用区分から取る（P4-TMK-D-MARK-SOURCE）。並びと題名は運用区分によらず同じ"
     }
   },
   "contract": {
     "contractId": "P4-TERMINAL-MARKS-001",
     "mode": "implementation",
-    "objective": "新築の端末の字を 4 つ直す（作者の 2026-12-20 朝の答え）。(1) 緊急地震速報のほかの訓練・試験の報の末尾の行の最後に「 ・ 訓練」「 ・ 試験」を付ける。場面: 訓練の大雨特別警報の後に通常の報が届くと、題名の行が画面の外へ出て、残った行が本物の警報に見える (2) `help <command>` の下位操作の一覧で、長い見出しの後に空白を 1 つ置く。場面: `help notify` で『<category>今の状態の表示』とつながって出る (3) 緊急地震速報の表の区域を、予測震度の強い順に並べる。場面: 23:15:38 の第 26 報で「5弱〜5強」の 2 行の下に「5強 高知県西部」が来る (4) 気象防災速報（VPBS50）の帯に電文の題名を出す。場面: 06:13:13 に滋賀県の短時間大雪の報が届くと、帯が「府県気象防災速報」で、どの県の何の速報か分からない",
+    "objective": "新築の端末の字を 4 つ直す（作者の 2026-12-20 朝の答え）。(1) 緊急地震速報のほかの訓練・試験の報の末尾の行の最後に「 ・ 訓練」「 ・ 試験」を付ける。場面: 訓練の大雨特別警報の後に通常の報が届くと、題名の行が画面の外へ出て、残った行が本物の警報に見える (2) `help <command>` の下位操作の一覧で、長い見出しの後に空白を 1 つ置く。場面: `help notify` で『<category>今の状態の表示』とつながって出る (3) 緊急地震速報の表の区域を、予測震度の強い順に並べる。場面: 23:15:38 の第 26 報で「5弱〜5強」の 2 行の下に「5強 高知県西部」が来る (4) 気象防災速報（VPBS50）の帯に電文の題名を出し、取消の報だけ最初の区域名を残す。場面: 06:13:13 に滋賀県の短時間大雪の報が届くと、帯が「府県気象防災速報」で、どの県の何の速報か分からない",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -214,19 +244,27 @@
       "reconstruction/test/terminal/capacity-note.test.ts",
       "reconstruction/test/cli/repl.test.ts",
       "docs/specs/cli-terminal-output.md",
-      "reconstruction/vitest.config.ts"
+      "reconstruction/vitest.config.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/test/terminal/layout10.test.ts",
+      "reconstruction/contracts/p3-terminal-capacity-note.json",
+      "reconstruction/src/contracts-revision/operation.ts",
+      "reconstruction/contracts/p3-terminal-layout8.json",
+      "reconstruction/contracts/p4-tsunami-multi-event.json"
     ],
     "allowedPaths": [
-      "reconstruction/src/terminal/format.ts（末尾の行を作る所、緊急地震速報の表の行を作る所、短い形の題名を選ぶ所の、行の中だけ。行を足さない・消さない。:328・:682・:735・:805・:832・:860・:865 の字を変えない）",
+      "reconstruction/src/terminal/format.ts（末尾の行・帯の印・再掲の印を作る所、津波の前の報の覚えの鍵、緊急地震速報の表の行を作る所、短い形の題名と対象を選ぶ所の、行の中だけ。:865 までに行を足さない・消さない。:865 より後ろに、予測震度の順を決める小さな関数を足してよい。:328・:682・:735・:805・:832・:860・:865 の字を変えない）",
+      "reconstruction/src/terminal/output.ts（全国の集約通報の比べ、降灰予報と時系列情報のまとめの鍵の、head.status を運用区分に替える所だけ。行を足さない・消さない）",
       "reconstruction/src/cli/repl.ts（help の下位操作の一覧の 1 行を作る行の、行の中だけ。行を足さない・消さない）",
       "reconstruction/test/terminal/layout.test.ts（末尾に P4-TMK-T01 を足すだけ。import は頭の行の中で足す）",
       "reconstruction/test/cli/repl.test.ts（末尾に P4-TMK-T02 を足すだけ）",
       "reconstruction/test/terminal/eew.test.ts（末尾に P4-TMK-T03 を足すだけ）",
       "reconstruction/test/terminal/layout15.test.ts（末尾に P4-TMK-T04 を足すだけ）",
+      "reconstruction/test/terminal/layout10.test.ts（末尾に P4-TMK-T05 を足すだけ）",
       "reconstruction/test/terminal/seismic.test.ts（:33・:64 の末尾の行の字だけ、P4-TMK-AC06 (1)）",
       "reconstruction/test/terminal/tsunami.test.ts（:197 の末尾の行の字だけ、P4-TMK-AC06 (2)）",
       "reconstruction/test/terminal/capacity-note.test.ts（:31・:44 の末尾の行の字だけ、P4-TMK-AC06 (3)(4)）",
-      "統合担当だけ（配送の commit。実装担当は触らない）: P4-TMK-AC05 の原文の改訂（契約 7 本と docs/specs/cli-terminal-output.md、7 本の meta.sha256）"
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-TMK-AC05 の原文の改訂（契約 10 本と docs/specs/cli-terminal-output.md、10 本の meta.sha256）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -250,7 +288,10 @@
       "P3-TERMINAL-LAYOUT-010",
       "P3-TERMINAL-LAYOUT-011",
       "P3-TERMINAL-LAYOUT-012",
-      "P4-TERMINAL-WORDS-001"
+      "P4-TERMINAL-WORDS-001",
+      "P3-TERMINAL-CAPACITY-NOTE-001",
+      "P3-TERMINAL-LAYOUT-008",
+      "P4-TSUNAMI-MULTI-EVENT-001"
     ],
     "publicTypes": [
       "reconstruction/contracts/p3-terminal-output.types.ts#TerminalReport"
@@ -273,7 +314,12 @@
       "test__fixtures__77_01_26_240613_VXSE45",
       "test__fixtures__82_01_01_260324_VPBS50",
       "test__fixtures__82_01_03_241031_VPBS50",
-      "test__fixtures__synthetic_VPBS50_KJPTK_cancel"
+      "test__fixtures__synthetic_VPBS50_KJPTK_cancel",
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__synthetic_VPBS50_KJPTK_correction",
+      "test__fixtures__phase6b_VPBS50_KJPTK202608221709_202608221709",
+      "test__fixtures__phase6b_VPBS50_KJPTK202608221709_202608221717",
+      "test__fixtures__phase6b_VPBS50_KJPTK202608221709_202608221727"
     ],
     "sequenceIds": [
       "O01"
@@ -294,6 +340,7 @@
     ],
     "outOfScope": [
       "処理できなかった報と、起動時の取り直しのまとめの訓練の印（題名にも無い。台帳 220）",
+      "運用区分の決め方（decode の Status の読み方と、envelope・head の test との突き合わせ）と、TerminalHead の status の欄",
       "緊急地震速報の報の末尾の行（P4-TERMINAL-WORDS-001 で配送済み）",
       "help の説明の字（`notify all` の説明など）",
       "帯の決まり（P3-TL-AC02 (3)）、末尾の再掲の決まり（P3-TL-AC08・P3-TL2-AC05）、字の折り方。題名も官署の名前も縮めない",
@@ -305,11 +352,13 @@
     "acceptanceChecks": [
       {
         "id": "P4-TMK-AC01",
-        "requirement": "訓練・試験の報は、末尾の行の最後に印が付く（P4-TMK-D-TRAINING=A・P4-TMK-D-TEST-MARK=A）。範囲: 帯の題名に「（訓練）」「（試験）」が付く報のうち、緊急地震速報を除く全部（地震、津波、短い形の報、降灰予報〔定時〕のまとめ、気象警報・注意報時系列情報のまとめ。取消の報も入る）。不変条件: 題名に印の付く報と、末尾の行に印の付く報は一致し、字も同じ（訓練は「 ・ 訓練」、試験は「 ・ 試験」）。字の色は末尾の行と同じ薄い字。56 桁と 80 桁で同じ字: (1) 訓練の VPWW55（福井）は、前「VPWW55 ・ 福井地方気象台」 後「VPWW55 ・ 福井地方気象台 ・ 訓練」 (2) 訓練の VXSE53 は、前「VXSE53 ・ ID 20091001134500」 後「VXSE53 ・ ID 20091001134500 ・ 訓練」 (3) 訓練の降灰予報のまとめは「VFVO53 ・ 気象庁 ・ 訓練」、試験の時系列情報のまとめは「VPWP50 ・ 2 官署 ・ 試験」。場面: 訓練の大雨特別警報（VPWW55）の後に通常の報が届き、題名の行が画面の外へ出ても、残った最後の行に「訓練」がある。変わらない所: 通常の報の全部の行、緊急地震速報の報、帯・要点・表・再掲、末尾の行の後に付く容量の 1 行（P3-TERMINAL-CAPACITY-NOTE-001）。付けない所: 処理できなかった報、起動時の取り直しのまとめ、定期要約（題名にも印が無い）。残る差（作者が受け入れた、P4-TMK-D-TRAINING-WRAP）: 印の 7 桁で末尾の行が折れ、報が 1 行増える桁がある。訓練に書き換えた報を 35〜130 桁で数えると、56 桁と 67 桁以上（80 桁を含む）では 0。35〜55 桁では桁ごとに 4〜19 報、57〜64 桁（色ありは 66 桁まで）では官署の名前の長い洪水予報 VXKO70（古座川）の 2 報。増えるのは 1 行まで。例（60 桁、合成）: 05:35:00 に、訓練に書き換えた 16_00_01 が届くと、今の 1 行「VXKO70 ・ 和歌山県東牟婁振興局串本建設部 和歌山地方気象台」が「… 和歌山地方気象台 ・」「訓練」の 2 行になる。34 桁以下では「訓」と「練」が別の行に割れる報がある",
+        "requirement": "訓練・試験の報は、末尾の行の最後に印が付く（P4-TMK-D-TRAINING=A・P4-TMK-D-TEST-MARK=A）。範囲: 帯の題名に「（訓練）」「（試験）」が付く報のうち、緊急地震速報を除く全部（地震、津波、短い形の報、降灰予報〔定時〕のまとめ、気象警報・注意報時系列情報のまとめ。取消の報も入る）。不変条件: 帯・末尾の行・再掲の印は、どれも decode が確かめた運用区分で決まり、3 つが食い違わない（緊急地震速報も同じ、P4-TMK-D-MARK-SOURCE）。訓練は「 ・ 訓練」、試験は「 ・ 試験」で、通常の報に「 ・ 通常」は出ない。1 つのまとめに入る報の運用区分は同じで、区分の違う報は別のブロックに出る。字の色は末尾の行と同じ薄い字。56 桁と 80 桁で同じ字: (1) 訓練の VPWW55（福井）は、前「VPWW55 ・ 福井地方気象台」 後「VPWW55 ・ 福井地方気象台 ・ 訓練」 (2) 訓練の VXSE53 は、前「VXSE53 ・ ID 20091001134500」 後「VXSE53 ・ ID 20091001134500 ・ 訓練」 (3) 訓練の降灰予報のまとめは「VFVO53 ・ 気象庁 ・ 訓練」、試験の時系列情報のまとめは「VPWP50 ・ 2 官署 ・ 試験」 (4) Control/Status を「training」と書いた福井の報（合成）は、前「━ 福井県大雨警報・注意報 ━…」「VPWW55 ・ 福井地方気象台」 後「━ 福井県大雨警報・注意報（訓練） ━…」「VPWW55 ・ 福井地方気象台 ・ 訓練」。場面: 訓練の大雨特別警報（VPWW55）の後に通常の報が届き、題名の行が画面の外へ出ても、残った最後の行に「訓練」がある。変わらない所: 通常の報の全部の行、緊急地震速報の報、「訓練」「試験」と書いた報の帯・要点・表・再掲の字（再掲が新しく付く報は「残る差」）、末尾の行の後に付く容量の 1 行（P3-TERMINAL-CAPACITY-NOTE-001）。付けない所: 処理できなかった報、起動時の取り直しのまとめ、定期要約（題名にも印が無い）。残る差: (1) 作者が受け入れた折れ（P4-TMK-D-TRAINING-WRAP）。印は 8 桁で、末尾の行が折れて 1 行増える桁がある（下の例の続きの行は、頭の字下げを省いて書く）。訓練に書き換えた 249 報（緊急地震速報と VPBS50 を除く）を 35〜130 桁で数えると、56 桁と 67 桁以上（80 桁を含む）では 0。35〜55 桁では桁ごとに 4〜23 報、57〜64 桁（色ありは 66 桁まで）では官署の名前の長い洪水予報 VXKO70（古座川）の 2 報。例（合成）: 05:35:00 に、訓練に書き換えた 16_00_01 が届くと、60 桁・色なしでは「… 和歌山地方気象台 ・」「訓練」、63・64 桁・色なしと 65・66 桁・色ありでは「… 和歌山地方気象台 ・ 訓」「練」の 2 行になる。地震の「VXSE53 ・ ID 20091001134500 ・ 訓練」は 33・34 桁で「訓」と「練」に分かれる (2) 帯から末尾の行までが 19 行だった地震・津波の報は、末尾の行が折れると 20 行に届き、再掲も新しく付く（決まりは P3-TL-AC08 のままで変えない。作者の問いの字には無く、P4-TW-AC03 (7) と同じ扱い）。末尾の行が折れ始めるのは、地震と ID が 1 つの津波で 27〜34 桁、ID が 2 つの津波で 42〜49 桁。例（30 桁、合成）: 11:59:00 に、訓練に書き換えた synthetic_VTSE41_e01_311major_312warning が届くと、19 行が 23 行になり、末尾が「大津波警報 1地域  千葉県内房」「津波警報 1地域（11:59:00 発表」「  ・訓練）」「VTSE41 ・ ID 20260101115800 ・」「  訓練」（字下げも画面の字）になる",
         "evidenceRefs": [
           "reconstruction/contracts/p3-terminal-layout.json",
           "reconstruction/contracts/p4-terminal-words.json",
-          "reconstruction/src/terminal/format.ts"
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/contracts-revision/operation.ts"
         ]
       },
       {
@@ -322,7 +371,7 @@
       },
       {
         "id": "P4-TMK-AC03",
-        "requirement": "緊急地震速報の表の区域を、予測震度の強い順に並べる（P4-TMK-D-EEW-ORDER=A）。並び: (1) 上の値の強い順（7、6強、6弱、5強、5弱、4、3）。上の値が同じなら下の値の強い順で、「5強」「5弱〜5強」「5弱」「4〜5弱」「4」になる（P4-TMK-D-EEW-RANGE）。「程度以上」は、書いてある値のすぐ上（「5弱〜5強」「5弱程度以上」「5弱」、P4-TMK-D-EEW-OVER）。予測震度が不明か、欄が空の区域は表の最後（P4-TMK-D-EEW-UNKNOWN）。予測震度の字が同じ区域どうしと、不明・空の区域どうしは電文の並びのまま（統合担当の決め、P4-TMK-D-EEW-TIE） (2) 行の中の字（予測震度・地域・到達予想時刻・長周期階級）と色は、区域ごとに今と同じ組のまま。並べ替えで区域と値の組は入れ替わらない (3) 区域の数、報の行の数、列の幅、表の見出しは変わらない。地域と値を 2 行に分ける狭い桁（30 桁）でも同じ順 (4) 要点の「最大予測震度」の行と末尾の再掲の地域名は、今の字と並びのまま。前の報と比べる矢印も変わらない (5) 変わらない所: 地震の震度の表、デスクトップ通知、音、情報ディスプレイ、緊急地震速報のログファイル。例: 77_01_26 の表の上の 10 行は 6弱 愛媛県南予、5強 高知県西部、5弱〜5強 大分県南部、5弱〜5強 愛媛県中予、5弱 大分県中部、5弱 宮崎県北部平野部、4〜5弱 大分県北部、4〜5弱 愛媛県東予、4〜5弱 山口県東部、4〜5弱 広島県南西部。残る差（作者の答え「表の最後」のとおり）: 電文が「5弱以上未入電」とだけ書いた区域は、今と同じく欄が空のまま、表の最後に出る（合成だけ。実の電文の fixture には無い）",
+        "requirement": "緊急地震速報の表の区域を、予測震度の強い順に並べる（P4-TMK-D-EEW-ORDER=A）。並び: (1) 上の値の強い順（7、6強、6弱、5強、5弱、4、3、2、1、0）。上の値が同じなら下の値の強い順で、「5強」「5弱〜5強」「5弱」「4〜5弱」「4」になる（P4-TMK-D-EEW-RANGE）。「程度以上」は、書いてある値のすぐ上（「5弱〜5強」「5弱程度以上」「5弱」、P4-TMK-D-EEW-OVER）。予測震度が不明か、欄が空の区域は表の最後（P4-TMK-D-EEW-UNKNOWN）で、上の値か下の値の片方だけが読めない区域（「不明〜7」「5弱〜不明」）も同じ所に置く（P4-TMK-D-EEW-PARTIAL）。「0」は読める値で、「1」の下、不明の上。予測震度の字が同じ区域どうしと、最後に置く区域どうしは電文の並びのまま（P4-TMK-D-EEW-TIE） (2) 行の中の字（予測震度・地域・到達予想時刻・長周期階級）と色は、区域ごとに今と同じ組のまま。並べ替えで区域と値の組は入れ替わらない (3) 区域の数、報の行の数、列の幅、表の見出しは変わらない。地域と値を 2 行に分ける狭い桁（30 桁）でも同じ順 (4) 要点の「最大予測震度」の行と末尾の再掲の地域名は、今の字と並びのまま。前の報と比べる矢印も変わらない (5) 変わらない所: 地震の震度の表、デスクトップ通知、音、情報ディスプレイ、緊急地震速報のログファイル。例: 77_01_26 の表の上の 10 行は 6弱 愛媛県南予、5強 高知県西部、5弱〜5強 大分県南部、5弱〜5強 愛媛県中予、5弱 大分県中部、5弱 宮崎県北部平野部、4〜5弱 大分県北部、4〜5弱 愛媛県東予、4〜5弱 山口県東部、4〜5弱 広島県南西部。残る差（作者の答え「表の最後」のとおり）: 電文が「5弱以上未入電」とだけ書いた区域は、今と同じく欄が空のまま、表の最後に出る（合成だけ。実の電文の fixture には無い）。残る差（統合担当の決め、P4-TMK-D-EEW-PARTIAL。合成だけ）: 23:15:38 の 77_01_26 の愛媛県南予を「不明〜7」に書き換えた報は、前は表の 1 行目、後は 44 行目（表の最後）。字の色は 7 の色のまま。80 桁で 55 行の報なので、40 行の端末に残るのは前が表の下の方で「不明〜7」は流れ、後は最後に見える。56 行より高い端末では、前は先頭、後は 43 区域の下になる",
         "evidenceRefs": [
           "reconstruction/contracts/p3-terminal-output.json",
           "reconstruction/src/terminal/format.ts",
@@ -331,7 +380,7 @@
       },
       {
         "id": "P4-TMK-AC04",
-        "requirement": "気象防災速報（VPBS50）の帯の題名を、電文の Head/Title にする（P4-TMK-D-VPBS-TITLE=A。形は P3-TL12-AC01 (1) の警報・注意報と同じで、対象を付けない、P4-TMK-D-VPBS-TARGET）。種類ごとの前と後（80 桁。時刻は今と同じ行）: (1) 短時間大雪（82_01_03）: 前「府県気象防災速報」 後「滋賀県気象防災速報（短時間大雪）」 (2) 線状降水帯発生（82_01_01）: 前「府県気象防災速報 北西部」 後「千葉県気象防災速報（線状降水帯発生）」 (3) 線状降水帯直前予測（82_03_01）: 前「府県気象防災速報 福岡地方」 後「福岡県気象防災速報（線状降水帯直前予測）」 (4) 記録的短時間大雨（phase6b の KJPTK、17:09）: 前「府県気象防災速報 北区」 後「東京都気象防災速報（記録的短時間大雨）」 (5) 取消（synthetic_VPBS50_KJPTK_cancel）: 前「府県気象防災速報 取消 豊島区」 後「東京都気象防災速報（記録的短時間大雨） 取消」。Head/Title の無いか空の VPBS50 は U-B が拒み、端末の整形は採った報だけを受けるので、この帯には来ない（今と同じく「処理できなかった電文 VPBS50」の側）。訓練・試験の印と「 取消」の付け方は警報・注意報と同じ。変わらない所: 帯の色の段、見出し文、末尾の行（訓練・試験の印は AC01）、記録的短時間大雨情報（VPOA50）の帯、起動時の取り直しのまとめの名前、通知と情報ディスプレイの字。残る差（作者が受け入れた、P4-TMK-D-VPBS-WRAP）: 80 桁では 1 行も増えない。56 桁では、時刻が次の行へ移って 1 行増える報がある。実の電文 16 のうち、色なしで 11（記録的短時間大雨 7、線状降水帯直前予測 4）、色ありで 5（線状降水帯直前予測 4 と、網走・北見・紋別地方の記録的短時間大雨）。例（56 桁・色なし）: 17:09:00 の東京都の報は、今の 1 行が「━ 東京都気象防災速報（記録的短時間大雨） ━…」「17:09:00 発表」の 2 行になる。短時間大雪と線状降水帯発生は 56 桁で増えない。訓練の報は題名に「（訓練）」も付き、訓練に書き換えた網走・北見・紋別地方の報（合成）は 56 桁で題名が 2 行に割れて 7 行から 10 行になる",
+        "requirement": "気象防災速報（VPBS50）の帯の題名を、電文の Head/Title にする（P4-TMK-D-VPBS-TITLE=A。形は P3-TL12-AC01 (1) の警報・注意報と同じ）。発表と訂正の報には区域の名前を付けず、取消の報だけ、電文の本文（Body）の最初の区域名を今と同じ「 取消」の後ろに残す（P4-TMK-D-VPBS-TARGET）。種類ごとの前と後（80 桁。時刻は今と同じ行）: (1) 短時間大雪（82_01_03）: 前「府県気象防災速報」 後「滋賀県気象防災速報（短時間大雪）」 (2) 線状降水帯発生（82_01_01）: 前「府県気象防災速報 北西部」 後「千葉県気象防災速報（線状降水帯発生）」 (3) 線状降水帯直前予測（82_03_01）: 前「府県気象防災速報 福岡地方」 後「福岡県気象防災速報（線状降水帯直前予測）」 (4) 記録的短時間大雨（phase6b の KJPTK、17:09）: 前「府県気象防災速報 北区」 後「東京都気象防災速報（記録的短時間大雨）」 (5) 取消（synthetic_VPBS50_KJPTK_cancel）: 前「府県気象防災速報 取消 豊島区」 後「東京都気象防災速報（記録的短時間大雨） 取消 豊島区」 (6) 訂正（synthetic_VPBS50_KJPTK_correction）: 前「府県気象防災速報 豊島区」 後「東京都気象防災速報（記録的短時間大雨）」。場面: 東京都の報が 17:09:00（北区・板橋区）、17:17:00（板橋区）、17:27:00（豊島区）に届き、17:29:46 に最後の報の取消が届く → 取消の帯の「豊島区」で、どの報の取消かが読める。Head/Title の無いか空の VPBS50 は U-B が拒み、端末の整形は採った報だけを受けるので、この帯には来ない（今と同じく「処理できなかった電文 VPBS50」の側）。訓練・試験の印と「 取消」の付け方は警報・注意報と同じ。変わらない所: 帯の色の段、見出し文、末尾の行（訓練・試験の印は AC01）、記録的短時間大雨情報（VPOA50）の帯、起動時の取り直しのまとめの名前、通知と情報ディスプレイの字。残る差（作者が受け入れた、P4-TMK-D-VPBS-WRAP）: 80 桁では 1 行も増えない。56 桁では、時刻が次の行へ移って 1 行増える報がある。実の電文 16 のうち、色なしで 11（記録的短時間大雨 7、線状降水帯直前予測 4）、色ありで 5（線状降水帯直前予測 4 と、網走・北見・紋別地方の記録的短時間大雨）。例（56 桁・色なし）: 17:09:00 の東京都の報は、今の 1 行が「━ 東京都気象防災速報（記録的短時間大雨） ━…」「17:09:00 発表」の 2 行になる。取消の豊島区の報は 56 桁で、色の有無によらず「東京都気象防災速報（記録的短時間大雨） 取消 豊島区」と「17:27:00 発表」の 2 行（前は 1 行）。56 桁と 80 桁で「発表」の字が落ちる報は、fixture 23 報では前も後も 0。塗る帯（色あり）で「発表」だけが落ちる桁は、17:09:00 の東京都の報で前が 32〜36 桁、後が 49〜53 桁に移る（今の帯の決まりのまま。作者の問いの字には無い）。短時間大雪と線状降水帯発生は 56 桁で増えない。訓練の報は題名に「（訓練）」も付き、訓練に書き換えた実の電文 16 は 56 桁で全部が 1 行以上増える。訓練に書き換えた網走・北見・紋別地方の報（合成）は 56 桁で題名が 2 行に割れて 7 行から 10 行になる。取消の電文の Body に区域が無い報（合成の synthetic_VPBS50_cancel）は、今と同じく名前が付かず「滋賀県気象防災速報 取消」になる。実の電文の取消は fixture に無い",
         "evidenceRefs": [
           "reconstruction/contracts/p3-terminal-layout12.json",
           "reconstruction/contracts/p3-terminal-layout9.json",
@@ -342,25 +391,29 @@
       },
       {
         "id": "P4-TMK-AC05",
-        "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、本契約の配送の commit で統合担当が改訂する。どれも行の中の置き換えで、行を足さない・消さない。「前」の字はどれも 1b06e45d の木の file に 1 か所だけ）: (1) P3-TL-AC01（p3-terminal-layout.json）: 前「（訓練・試験の緊急地震速報は最後に「 ・ 訓練」「 ・ 試験」、P4-TERMINAL-WORDS-001）、短い形は「種類のコード ・ 官署」にする。」 後「、短い形は「種類のコード ・ 官署」にし、訓練・試験の報はどの形も最後に「 ・ 訓練」「 ・ 試験」を付ける（P4-TERMINAL-WORDS-001・P4-TERMINAL-MARKS-001）。」 (2) P3-TO-AC09 (1) の末尾の行（p3-terminal-output.json）: 前「末尾は種類のコードと PublishingOffice のまま（電文の空白も」 後「末尾は種類のコードと PublishingOffice のままで、訓練・試験の報は最後に「 ・ 訓練」「 ・ 試験」を付ける（P4-TERMINAL-MARKS-001。電文の空白も」 (3) P3-TO-AC09 (1) の帯（p3-terminal-output.json）: 前「〔VPFT50・VPAW51・VPWP50・VPWW55〜61 は Head/Title」 後「〔VPFT50・VPAW51・VPWP50・VPWW55〜61・VPBS50（P4-TERMINAL-MARKS-001。Head/Title の無い VPBS50 は U-B が拒むので、この帯に来ない）は Head/Title」 (4) P3-TO-AC05 (2)（p3-terminal-output.json）: 前「地域の一覧の無い報は表の見出しも出さない。」 後「地域の一覧は予測震度の強い順に並べる（P4-TERMINAL-MARKS-001）。地域の一覧の無い報は表の見出しも出さない。」 (5) P3-TL9-AC01 (1)（p3-terminal-layout9.json）: 前「（Head/Title が無いか空の報も対象を付けない、P3-TL12-AC01）」 後「（Head/Title が無いか空の報も対象を付けない、P3-TL12-AC01）。VPBS50 も帯の題名を Head/Title にして対象を付けない（P4-TERMINAL-MARKS-001。Head/Title の無い VPBS50 は U-B が拒むので、この帯に来ない）」 (6) P3-TL10-AC01 (5)（p3-terminal-layout10.json）: 前「（「VFVO53 ・ <1 報目の PublishingOffice>」）」 後「（「VFVO53 ・ <1 報目の PublishingOffice>」。訓練・試験のまとまりは最後に「 ・ 訓練」「 ・ 試験」、P4-TERMINAL-MARKS-001）」 (7) P3-TL11-AC03 (4)（p3-terminal-layout11.json）: 前「官署の名前は出さない (5) 見出し文」 後「官署の名前は出さない。訓練・試験の束は最後に「 ・ 訓練」「 ・ 試験」（P4-TERMINAL-MARKS-001） (5) 見出し文」 (8) P3-CLI-AC14 (1)（p3-cli-repl.json）: 前「12 入口の分（notify の詳細の分野の一覧は 19 分野）。」 後「12 入口の分（notify の詳細の分野の一覧は 19 分野）。下位操作の一覧は、どの名前の後にも空白を 1 つ以上置く（P4-TERMINAL-MARKS-001）。」 (9) P3-CLI-D-O2-TEXT の A の数（p3-cli-repl.json）: 前「旧築から変えるのは次の 5 つだけ」 後「旧築から変えるのは次の 6 つだけ」 (10) P3-CLI-D-O2-TEXT の A の列挙（p3-cli-repl.json）: 前「14 字以上の分野の名前の後に空白を 1 つ置く（P4-TERMINAL-WORDS-001）。」 後「14 字以上の分野の名前の後に空白を 1 つ置く（P4-TERMINAL-WORDS-001）、help <command> の下位操作の一覧で 10 字以上の名前の後に空白を 1 つ置く（P4-TERMINAL-MARKS-001）。」 (11) P4-TW-AC03 (7)（p4-terminal-words.json）: 前「地震・津波・そのほかの報の末尾の行は変えない。残る差: 」 後「地震・津波・そのほかの報の末尾の行は本契約では変えない（P4-TERMINAL-MARKS-001 で同じ印を付けた）。残る差（P4-TERMINAL-MARKS-001 の前まで）: 」 (12) spec §5.0 の末尾の行の項（:117）（cli-terminal-output.md）: 前「訓練・試験の緊急地震速報は、最後に「 ・ 訓練」「 ・ 試験」を付ける（帯が流れた後に実の報に見えないように、P4-TERMINAL-WORDS-001）。」 後「訓練・試験の報は、短い形とまとめも含めて、最後に「 ・ 訓練」「 ・ 試験」を付ける（帯が流れた後に実の報に見えないように、P4-TERMINAL-WORDS-001・P4-TERMINAL-MARKS-001）。処理できなかった報と起動時のまとめには付けない。」 (13) spec §5.1 の地域の一覧の項（:171）（cli-terminal-output.md）: 前「- 地域の一覧は、電文に載る地域を全部出す（Q-TO-EEW-3）。」 後「- 地域の一覧は、電文に載る地域を全部、予測震度の強い順に出す（Q-TO-EEW-3、P4-TERMINAL-MARKS-001）。幅のある値は上の値で比べ、同じなら下の値で比べる（5強、5弱〜5強、5弱、4〜5弱、4 の順）。「程度以上」は書いてある値のすぐ上、不明か欄が空の区域は最後、同じ値の中は電文の順。」 (14) spec §5.4 の対象の例外（:635）（cli-terminal-output.md）: 前「（P3-TL15-D-UM-TITLE、P3-TERMINAL-LAYOUT-015）、全国の集約通報は「全国」」 後「（P3-TL15-D-UM-TITLE、P3-TERMINAL-LAYOUT-015）、気象防災速報（VPBS50）も Head/Title を題名にして対象を付けない（P4-TERMINAL-MARKS-001）、全国の集約通報は「全国」」 (15) spec §8 の Q-TO-EEW-3（:843）（cli-terminal-output.md）: 前「| 電文に載る全地域（震度 3 以上） |」 後「| 電文に載る全地域（震度 3 以上）。並びは予測震度の強い順（2026-12-20 作者、P4-TERMINAL-MARKS-001） |」 (16) spec §8 の Q-TO10-HEAD-TITLE（:931）（cli-terminal-output.md）: 前「Head/Title が空か無い報は今の形。気象警報・注意報時系列情報の 2 件以上のまとめは」 後「Head/Title が空か無い報は今の形。気象防災速報（VPBS50）も Head/Title を題名にする（2026-12-20 作者、P4-TERMINAL-MARKS-001）。気象警報・注意報時系列情報の 2 件以上のまとめは」 (17) 改めた契約の meta.sha256 を取り直す: p3-terminal-layout.json・p3-terminal-output.json・p3-terminal-layout9.json・p3-terminal-layout10.json・p3-terminal-layout11.json・p3-cli-repl.json・p4-terminal-words.json (18) 変えない: spec §5.2・§5.3 の図の末尾の行。図は訓練の fixture を通常の報として描いていて、題名にも印が無い",
+        "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、本契約の配送の commit で統合担当が改訂する。どれも行の中の置き換えで、行を足さない・消さない。「前」の字はどれも 1b06e45d の木の file に 1 か所だけ）: (1) P3-TL-AC01（p3-terminal-layout.json）: 前「（訓練・試験の緊急地震速報は最後に「 ・ 訓練」「 ・ 試験」、P4-TERMINAL-WORDS-001）、短い形は「種類のコード ・ 官署」にする。」 後「、短い形は「種類のコード ・ 官署」にし、処理できなかった報を除く訓練・試験の報は、どの形も最後に「 ・ 訓練」「 ・ 試験」を付ける（P4-TERMINAL-WORDS-001・P4-TERMINAL-MARKS-001）。」 (2) P3-TO-AC09 (1) の末尾の行（p3-terminal-output.json）: 前「末尾は種類のコードと PublishingOffice のまま（電文の空白も」 後「末尾は種類のコードと PublishingOffice のままで、訓練・試験の報は最後に「 ・ 訓練」「 ・ 試験」を付ける（P4-TERMINAL-MARKS-001。電文の空白も」 (3) P3-TO-AC09 (1) の帯（p3-terminal-output.json）: 前「〔VPFT50・VPAW51・VPWP50・VPWW55〜61 は Head/Title」 後「〔VPFT50・VPAW51・VPWP50・VPWW55〜61・VPBS50（P4-TERMINAL-MARKS-001。VPBS50 の取消だけは、「 取消」の後ろに最初の Area の名前を残す。Head/Title の無い VPBS50 は U-B が拒むので、この帯に来ない）は Head/Title」 (4) P3-TO-AC05 (2)（p3-terminal-output.json）: 前「地域の一覧の無い報は表の見出しも出さない。」 後「地域の一覧は予測震度の強い順に並べる（P4-TERMINAL-MARKS-001）。地域の一覧の無い報は表の見出しも出さない。」 (5) P3-TL9-AC01 (1)（p3-terminal-layout9.json）: 前「（Head/Title が無いか空の報も対象を付けない、P3-TL12-AC01）」 後「（Head/Title が無いか空の報も対象を付けない、P3-TL12-AC01）。VPBS50 も帯の題名を Head/Title にして対象を付けない（P4-TERMINAL-MARKS-001。VPBS50 の取消だけは、「 取消」の後ろに最初の Area の名前を残す。Head/Title の無い VPBS50 は U-B が拒むので、この帯に来ない）」 (6) P3-TL10-AC01 (5)（p3-terminal-layout10.json）: 前「（「VFVO53 ・ <1 報目の PublishingOffice>」）」 後「（「VFVO53 ・ <1 報目の PublishingOffice>」。訓練・試験のまとまりは最後に「 ・ 訓練」「 ・ 試験」、P4-TERMINAL-MARKS-001）」 (7) P3-TL11-AC03 (4)（p3-terminal-layout11.json）: 前「官署の名前は出さない (5) 見出し文」 後「官署の名前は出さない。訓練・試験の束は最後に「 ・ 訓練」「 ・ 試験」（P4-TERMINAL-MARKS-001） (5) 見出し文」 (8) P3-CLI-AC14 (1)（p3-cli-repl.json）: 前「12 入口の分（notify の詳細の分野の一覧は 19 分野）。」 後「12 入口の分（notify の詳細の分野の一覧は 19 分野）。下位操作の一覧は、どの名前の後にも空白を 1 つ以上置く（P4-TERMINAL-MARKS-001）。」 (9) P3-CLI-D-O2-TEXT の A の数（p3-cli-repl.json）: 前「旧築から変えるのは次の 5 つだけ」 後「旧築から変えるのは次の 6 つだけ」 (10) P3-CLI-D-O2-TEXT の A の列挙（p3-cli-repl.json）: 前「14 字以上の分野の名前の後に空白を 1 つ置く（P4-TERMINAL-WORDS-001）。」 後「14 字以上の分野の名前の後に空白を 1 つ置く（P4-TERMINAL-WORDS-001）、help <command> の下位操作の一覧で 10 字以上の名前の後に空白を 1 つ置く（P4-TERMINAL-MARKS-001）。」 (11) P4-TW-AC03 (7)（p4-terminal-words.json）: 前「地震・津波・そのほかの報の末尾の行は変えない。残る差: 」 後「地震・津波・そのほかの報の末尾の行は本契約では変えない（P4-TERMINAL-MARKS-001 で同じ印を付けた）。残る差（P4-TERMINAL-MARKS-001 の前まで）: 」 (12) spec §5.0 の末尾の行の項（:117）（cli-terminal-output.md）: 前「訓練・試験の緊急地震速報は、最後に「 ・ 訓練」「 ・ 試験」を付ける（帯が流れた後に実の報に見えないように、P4-TERMINAL-WORDS-001）。」 後「訓練・試験の報は、短い形とまとめも含めて、最後に「 ・ 訓練」「 ・ 試験」を付ける（帯が流れた後に実の報に見えないように、P4-TERMINAL-WORDS-001・P4-TERMINAL-MARKS-001）。処理できなかった報と起動時のまとめには付けない。」 (13) spec §5.1 の地域の一覧の項（:171）（cli-terminal-output.md）: 前「- 地域の一覧は、電文に載る地域を全部出す（Q-TO-EEW-3）。」 後「- 地域の一覧は、電文に載る地域を全部、予測震度の強い順に出す（Q-TO-EEW-3、P4-TERMINAL-MARKS-001）。幅のある値は上の値で比べ、同じなら下の値で比べる（5強、5弱〜5強、5弱、4〜5弱、4 の順）。「程度以上」は書いてある値のすぐ上、不明か欄が空の区域と、上と下の値の片方だけが不明の区域は最後、同じ値の中は電文の順。」 (14) spec §5.4 の対象の例外（:635）（cli-terminal-output.md）: 前「（P3-TL15-D-UM-TITLE、P3-TERMINAL-LAYOUT-015）、全国の集約通報は「全国」」 後「（P3-TL15-D-UM-TITLE、P3-TERMINAL-LAYOUT-015）、気象防災速報（VPBS50）も Head/Title を題名にして対象を付けず、取消だけは「 取消」の後ろに最初の区域名を残す（P4-TERMINAL-MARKS-001）、全国の集約通報は「全国」」 (15) spec §8 の Q-TO-EEW-3（:843）（cli-terminal-output.md）: 前「| 電文に載る全地域（震度 3 以上） |」 後「| 電文に載る全地域（震度 3 以上）。並びは予測震度の強い順（2026-12-20 作者、P4-TERMINAL-MARKS-001） |」 (16) spec §8 の Q-TO10-HEAD-TITLE（:931）（cli-terminal-output.md）: 前「Head/Title が空か無い報は今の形。気象警報・注意報時系列情報の 2 件以上のまとめは」 後「Head/Title が空か無い報は今の形。気象防災速報（VPBS50）も Head/Title を題名にし、取消だけは最初の区域名を残す（2026-12-20 作者、P4-TERMINAL-MARKS-001）。気象警報・注意報時系列情報の 2 件以上のまとめは」 (17) P3-TO-AC09 (5)（p3-terminal-output.json）: 前「Control/Status が通常でない報（EEW は outcome の subject の operation が normal でない報）の帯の題名の後ろに」 後「decode が確かめた運用区分が通常でない報（EEW は outcome の subject の operation、ほかは head.operation。Control/Status の生の字では見分けない、P4-TERMINAL-MARKS-001）の帯の題名の後ろに」 (18) P3-TO-D-STATUS-MARK の reason（p3-terminal-output.json）: 前「（VTSE52 の図の「＊＊＊これは訓練です＊＊＊」は見出し文の字）」 後「（VTSE52 の図の「＊＊＊これは訓練です＊＊＊」は見出し文の字）。A の「Control/Status が「通常」でない報」は、decode が確かめた運用区分で見分ける（統合担当の決め、P4-TERMINAL-MARKS-001 の P4-TMK-D-MARK-SOURCE）」 (19) 地震の図の試験（:693）（p3-terminal-output.json）: 前「整形した行が図の行と一致する。VXSE53 の帯の段が warning」 後「整形した行が図の行と一致する（訓練の報の末尾の行の「 ・ 訓練」は図に無い、P4-TERMINAL-MARKS-001）。VXSE53 の帯の段が warning」 (20) 津波の図の試験（:702）（p3-terminal-output.json）: 前「（図の「（この後…）」は実物の行）、VTSE41 の帯の段が purple」 後「（図の「（この後…）」は実物の行。訓練の VTSE52 の末尾の行の「 ・ 訓練」は図に無い、P4-TERMINAL-MARKS-001）、VTSE41 の帯の段が purple」 (21) 地震の図の試験（:316）（p3-terminal-layout.json）: 前「（帯の（訓練）の印、線の長さ、地域の折り位置は」 後「（帯の（訓練）の印、末尾の行の「 ・ 訓練」（P4-TERMINAL-MARKS-001）、線の長さ、地域の折り位置は」 (22) 津波の図の試験（:325）（p3-terminal-layout.json）: 前「（帯の（訓練）の印、線の長さ、図で省略した地域、」 後「（帯の（訓練）の印、末尾の行の「 ・ 訓練」（P4-TERMINAL-MARKS-001）、線の長さ、図で省略した地域、」 (23) P3-TCN-AC02 の場面（p3-terminal-capacity-note.json）: 前「次に薄い字の「VXSE53 ・ ID 20091001134500」」 後「次に薄い字の「VXSE53 ・ ID 20091001134500 ・ 訓練」（P4-TERMINAL-MARKS-001）」 (24) P3-TCN-T01 (a)（p3-terminal-capacity-note.json）: 前「「VXSE53 ・ ID 20091001134500」の行の直後の行が」 後「「VXSE53 ・ ID 20091001134500 ・ 訓練」の行の直後の行が」 (25) P3-TCN-T02（p3-terminal-capacity-note.json）: 前「p(\"dim\", \"VXSE53 ・ ID 20091001134500\")」 後「p(\"dim\", \"VXSE53 ・ ID 20091001134500 ・ 訓練\")」 (26) spec §5.4 の題名の段落（:658）（cli-terminal-output.md）: 前「段の理由の行は、Head/Title を題名にした報（この項の 4 つ）では」 後「気象防災速報（VPBS50）も、帯の題名を Head/Title にし、対象を付けない（P4-TERMINAL-MARKS-001、2026-12-20 作者。例「東京都気象防災速報（記録的短時間大雨）」）。取消だけは、「 取消」の後ろに電文の最初の区域名を残す（「東京都気象防災速報（記録的短時間大雨） 取消 豊島区」。取消の文には区域名が無く、同じ都県の別の報と見分けられないため）。段の理由の行は、Head/Title を題名にした報（この項の 5 つ）では」 (27) P3-TL8-AC04 (1)（p3-terminal-layout8.json）: 前「段・Control/Status・表の行・読まなかった Item の数がすべて同じなら」 後「段・運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）・表の行・読まなかった Item の数がすべて同じなら」 (28) P3-TL10-AC01 の鍵（p3-terminal-layout10.json）: 前「鍵〔ReportDateTime の生の字と Control/Status〕」 後「鍵〔ReportDateTime の生の字と運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）。この項の「Control/Status が同じ」も運用区分で見る〕」 (29) P3-TL11-AC01 の鍵（p3-terminal-layout11.json）: 前「鍵〔ReportDateTime の生の字と Control/Status〕」 後「鍵〔ReportDateTime の生の字と運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）〕」 (30) P4-TME-AC06 の鍵（p4-tsunami-multi-event.json）: 前「消すキーは Control/Status と並びの先頭の番号」 後「消すキーは運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）と並びの先頭の番号」 (31) spec §5.4 の全国の集約通報（:657）（cli-terminal-output.md）: 前「帯の段、Control/Status、表の行」 後「帯の段、運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）、表の行」 (32) spec §5.4 の降灰予報のまとめ（:662）（cli-terminal-output.md）: 前「発表時刻と Control/Status が同じ報を 1 つにまとめ（」 後「発表時刻と運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）が同じ報を 1 つにまとめ（」 (33) spec §5.4 の時系列情報のまとめ（:664）（cli-terminal-output.md）: 前「発表時刻と Control/Status が同じ報を 1 つにまとめる（Q-TO12」 後「発表時刻と運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）が同じ報を 1 つにまとめる（Q-TO12」 (34) 改めた契約 10 本の meta.sha256 を取り直す: p3-cli-repl.json・p3-terminal-capacity-note.json・p3-terminal-layout.json・p3-terminal-layout10.json・p3-terminal-layout11.json・p3-terminal-layout8.json・p3-terminal-layout9.json・p3-terminal-output.json・p4-terminal-words.json・p4-tsunami-multi-event.json (35) 変えない: spec §5.2・§5.3 の図の末尾の行（図は訓練の fixture を通常の報として描いていて、題名にも印が無い）。改めた条文と同じ契約・同じ項の中に残る「Control/Status が同じ」「Control/Status の違う」「Control/Status の印」と、layout12・13・15・16・17 の「Control/Status の印」「鍵の Control/Status」は、改めた条文の運用区分として読む（実の電文の字では、どちらで読んでも同じ）。p3-terminal-rain-evict.json（待ちの鍵は今も head.operation で、:28 の根拠も変わらない）",
         "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-terminal-capacity-note.json",
           "reconstruction/contracts/p3-terminal-layout.json",
-          "reconstruction/contracts/p3-terminal-output.json",
-          "reconstruction/contracts/p3-terminal-layout9.json",
           "reconstruction/contracts/p3-terminal-layout10.json",
           "reconstruction/contracts/p3-terminal-layout11.json",
-          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-terminal-layout8.json",
+          "reconstruction/contracts/p3-terminal-layout9.json",
+          "reconstruction/contracts/p3-terminal-output.json",
           "reconstruction/contracts/p4-terminal-words.json",
+          "reconstruction/contracts/p4-tsunami-multi-event.json",
           "docs/specs/cli-terminal-output.md"
         ]
       },
       {
         "id": "P4-TMK-AC06",
-        "requirement": "最小実装・最小テスト: 製品の file は format.ts と repl.ts の 2 つで、行を足さない・消さない（Q-TMK-REFS）。export・型・設定・新しい module は足さない。試験は testMapping の 4 本だけ。期待が変わる既存の試験は次の 4 本で、どれも元の fixture が訓練の報。変えるのは末尾の行の字だけ: (1) seismic.test.ts「5 つの fixture が図の形の行になり、VXSE53 の帯は warning」: 今「VXSE53 ・ ID 20091001134500」（:33）と「VXSE52 ・ ID 20091001134500」（:64）、後はどちらも最後に「 ・ 訓練」 (2) tsunami.test.ts「沖合の津波観測に関する情報（VTSE52）は図の行で、観測の機器の種類を出さない」: 今「VTSE52 ・ ID 20160901071000」（:197）、後「VTSE52 ・ ID 20160901071000 ・ 訓練」 (3) capacity-note.test.ts「印の outcome の地震・津波の報は末尾の行の直後に 1 行が付き、普通の採用には付かない」: 今、探す字が「VXSE53 ・ ID 20091001134500」（:31）、後「VXSE53 ・ ID 20091001134500 ・ 訓練」 (4) capacity-note.test.ts「色ありでは警報の段の縦線の後に warn の字で、末尾の行の後に出る」: 今「VXSE53 ・ ID 20091001134500」（:44）、後「VXSE53 ・ ID 20091001134500 ・ 訓練」。この 4 本の字だけを変えた写しは、直しを当てた整形で通った。項目 2〜4 で期待が変わる既存の試験は、動かした範囲（Q-TMK-FACTS (5)）に無い。ほかの試験が落ちたら、期待を変えずに止めて報告する",
+        "requirement": "最小実装・最小テスト: 製品の file は format.ts・output.ts・repl.ts の 3 つ。format.ts は :865 までに行を足さない・消さない（予測震度の順を決める小さな関数は、その後ろになら足してよい、Q-TMK-REFS）。output.ts はまとめと比べの鍵を生の字から運用区分に替えるだけで、repl.ts は 1 行の中だけ。export・型・設定・新しい module は足さない。試験は testMapping の 5 本だけ。期待が変わる既存の試験は次の 4 本で、どれも元の fixture が訓練の報。変えるのは末尾の行の字だけ: (1) seismic.test.ts「5 つの fixture が図の形の行になり、VXSE53 の帯は warning」: 今「VXSE53 ・ ID 20091001134500」（:33）と「VXSE52 ・ ID 20091001134500」（:64）、後はどちらも最後に「 ・ 訓練」 (2) tsunami.test.ts「沖合の津波観測に関する情報（VTSE52）は図の行で、観測の機器の種類を出さない」: 今「VTSE52 ・ ID 20160901071000」（:197）、後「VTSE52 ・ ID 20160901071000 ・ 訓練」 (3) capacity-note.test.ts「印の outcome の地震・津波の報は末尾の行の直後に 1 行が付き、普通の採用には付かない」: 今、探す字が「VXSE53 ・ ID 20091001134500」（:31）、後「VXSE53 ・ ID 20091001134500 ・ 訓練」 (4) capacity-note.test.ts「色ありでは警報の段の縦線の後に warn の字で、末尾の行の後に出る」: 今「VXSE53 ・ ID 20091001134500」（:44）、後「VXSE53 ・ ID 20091001134500 ・ 訓練」。この 4 本の字だけを変えた写しは、直しを当てた整形で通った。項目 2〜4 で期待が変わる既存の試験は、動かした範囲（Q-TMK-FACTS (5)）に無い。ほかの試験が落ちたら、期待を変えずに止めて報告する",
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/src/terminal/format.ts",
           "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/terminal/output.ts",
           "reconstruction/test/terminal/seismic.test.ts",
           "reconstruction/test/terminal/tsunami.test.ts",
           "reconstruction/test/terminal/capacity-note.test.ts"
@@ -368,7 +421,7 @@
       },
       {
         "id": "P4-TMK-AC07",
-        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、次の場面を製品の端末の整形と REPL で動かし、出た行を時刻つきで並べる。渡す入力は、端末の桁数と色・打つ字・届く報（file と書き換える所）と時刻だけで、期待の字は渡さない。(S1) 56 桁・80 桁。18_00_01 の福井の L5 を訓練にした報、その後に通常の報 2 つ (S2) 80 桁。32-35_01_03 の VXSE53 と 32-39_12_05 の VTSE52（どちらも元から訓練）、通常の synthetic_VXSE53_cancel (S3) `help notify`・`help mute`・`help tipinterval`・`help display` (S4) 56 桁・80 桁。77_01_26 と 77_02_02 (S5) 80 桁。77_01_04 の予測震度を、電文の順に 不明・欄が空（To だけ）・4・5弱・5弱程度以上・5弱〜5強・5強 に書き換えた報 (S6) 56 桁・80 桁、色なしと色あり。82_01_01・82_01_02・82_01_03・82_03_01・phase6b の KJPTK 17:09・synthetic_VPBS50_KJPTK_cancel。統合担当は並べた行を AC01〜AC04 と、作者の答えの字に照らす。違いが 1 つでもあれば配送しない",
+        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、次の場面を製品の端末の整形と REPL で動かし、出た行を時刻つきで並べる。渡す入力は、端末の桁数と色・打つ字・届く報（file と書き換える所）と時刻だけで、期待の字は渡さない。(S1) 56 桁・80 桁。18_00_01 の福井の L5 を訓練にした報、その後に通常の報 2 つ。続けて、同じ福井の報の Control/Status を training と test に書き換えた 2 報 (S2) 80 桁。32-35_01_03 の VXSE53 と 32-39_12_05 の VTSE52（どちらも元から訓練）、通常の synthetic_VXSE53_cancel (S3) `help notify`・`help mute`・`help tipinterval`・`help display` (S4) 56 桁・80 桁。77_01_26 と 77_02_02 (S5) 30 桁・80 桁。77_01_04 の予測震度を、電文の順に 不明・欄が空（To だけ）・不明〜7・0・5弱・5弱程度以上・4〜5強・5強 に書き換えた報 (S6) 56 桁・80 桁、色なしと色あり。82_01_01・82_01_02・82_01_03・82_03_01・最後に東京都の 4 報を続けて: phase6b の KJPTK の 17:09・17:17・17:27 の発表と、17:27 の報の取消 synthetic_VPBS50_KJPTK_cancel。統合担当は並べた行を AC01〜AC04 と、作者の答えの字に照らす。違いが 1 つでもあれば配送しない",
         "evidenceRefs": [
           "reconstruction/test/terminal/terminal-fixture.ts",
           "reconstruction/contracts/p3-terminal-output.json"
@@ -382,7 +435,7 @@
         "referenceIds": [
           "P4-TMK-AC01"
         ],
-        "behavior": "作者の答え「A: 最後の行に「・ 訓練」」。layout.test.ts の末尾に 1 本。同じ VPWW55（福井の L5）を通常・訓練・試験で流した末尾の行、訓練の降灰予報のまとめ、試験の時系列情報のまとめ、訓練の地震の取消の末尾の行が AC01 の字と等しい。地震と津波の発表の報は AC06 の期待の改訂で見る。直す前の木では訓練の VPWW55 で落ちる。落とす実装: 通常の報にも字を付ける実装、まとめか取消だけ付け忘れる実装"
+        "behavior": "作者の答え「A: 最後の行に「・ 訓練」」と、統合担当の決め P4-TMK-D-MARK-SOURCE。layout.test.ts の末尾に 1 本。同じ VPWW55（福井の L5）を通常・訓練・試験で流した末尾の行、訓練の降灰予報のまとめ、試験の時系列情報のまとめ、訓練の地震の取消の末尾の行が AC01 の字と等しい。英字の入力: 32-39_11_02 の VTSE41 の Control/Status を training に書き換えた報（80 桁）で、帯が「大津波警報・津波警報・津波注意報・津波予報（訓練）」、再掲の最後が「ただちに避難してください。（14:49:00 発表・訓練）」、末尾の行が「VTSE41 ・ ID 20110311144640 ・ 訓練」。地震と津波の「訓練」の報は AC06 の期待の改訂で見る。直す前の木では訓練の VPWW55 で落ちる。落とす実装: 通常の報に「 ・ 通常」を付ける実装、まとめか取消だけ付け忘れる実装、印を生の字から決める実装"
       },
       {
         "testId": "P4-TMK-T02",
@@ -398,7 +451,7 @@
         "referenceIds": [
           "P4-TMK-AC03"
         ],
-        "behavior": "作者の答え「強い順に並べ替える」「5強を上に」「「5弱」のすぐ上」「表の最後」。eew.test.ts の末尾に 1 本、報は 2 つ。(1) 77_01_26 の表の上の 10 行の予測震度と地域の組が AC03 の例の並びで、要点の行は「最大予測震度 6弱  愛媛県南予」のまま (2) 77_01_04 の Forecast の区域の頭の 6 つの予測震度を、電文の順に 愛媛県南予=不明（From も To も「不明」）、高知県西部=空（From の要素が無く To は over）、大分県南部=5弱、大分県中部=5弱程度以上（From 5-・To over）、愛媛県中予=4〜5強（From 4・To 5+）、大分県北部=5強 に書き換えた合成の報。残りの 3 つは元のまま。表は 5強 大分県北部、4〜5強 愛媛県中予、5弱程度以上 大分県中部、5弱 大分県南部、4 愛媛県東予、4 山口県東部、3〜4 広島県南西部、不明 愛媛県南予、（空）高知県西部 の順。直す前の木では (1) の 2 行目と (2) の 1 行目で落ちる。落とす実装: 下の値だけで比べる、上の値だけで比べる、下の値を先に比べる、「程度以上」を先頭に置く、「程度以上」を書いてある値と同じに扱う、不明を先頭に置く、空を先頭に置く（どれも (2)）、幅のある方を上に置く（(1) と (2)）、同じ値を名前の順にする（(1)）、値だけを並べ替えて地域と組がずれる実装"
+        "behavior": "作者の答え「強い順に並べ替える」「5強を上に」「「5弱」のすぐ上」「表の最後」と、統合担当の決め（片側だけ不明は最後、同じ値は電文の順）。「4〜5強」の位置は、作者の答えを同じ考えで延ばした物。eew.test.ts の末尾に 1 本、報は 2 つで、期待は行の全体（予測震度・地域・到達予想時刻・長周期階級）。(1) 77_01_26、80 桁。表の上の 10 行が 6弱 愛媛県南予 23:15:04 階級1／5強 高知県西部 23:15:05 階級1／5弱〜5強 大分県南部 到達と推測 階級1／5弱〜5強 愛媛県中予 到達と推測／5弱 大分県中部 到達と推測 階級2／5弱 宮崎県北部平野部 23:15:10 階級1／4〜5弱 大分県北部 到達と推測 階級1／4〜5弱 愛媛県東予 到達と推測／4〜5弱 山口県東部 到達と推測 階級1／4〜5弱 広島県南西部 到達と推測 階級1。要点の行は「最大予測震度 6弱  愛媛県南予」のまま (2) 77_01_04 の Forecast の区域の頭の 8 つを、電文の順に 愛媛県南予=不明（From も To も「不明」）、高知県西部=空（From の要素が無く To は over）、大分県南部=不明〜7（From「不明」・To 7）、大分県中部=0、愛媛県中予=5弱、大分県北部=5弱程度以上（From 5-・To over）、愛媛県東予=4〜5強（From 4・To 5+）、山口県東部=5強 に書き換えた合成の報。広島県南西部は元の 3〜4。80 桁の表が 5強 山口県東部 23:15:13／4〜5強 愛媛県東予 23:15:13／5弱程度以上 大分県北部 23:15:09／5弱 愛媛県中予 23:15:08／3〜4 広島県南西部 23:15:19／0 大分県中部 23:15:04 階級1／不明 愛媛県南予 到達と推測／（空） 高知県西部 23:15:02／不明〜7 大分県南部 23:15:03。30 桁では同じ順の 18 行で、「山口県東部」「  5強  23:15:13」「愛媛県東予」「  4〜5強  23:15:13」「大分県北部」「  5弱程度以上  23:15:09」「愛媛県中予」「  5弱  23:15:08」「広島県南西部」「  3〜4  23:15:19」「大分県中部」「  0  23:15:04  階級1」「愛媛県南予」「  不明  到達と推測」「高知県西部」「  23:15:02」「大分県南部」「  不明〜7  23:15:03」。直す前の木では (1) も (2) も落ちる。落とす実装（どれも起草で当てて落ちるのを見た）: (2) だけで落ちる — 下の値だけで比べる、下の値を先に比べる、「程度以上」を先頭に置く、「程度以上」を書いてある値と同じに扱う、読めない値を先頭に置く、空だけ先頭に置く、片側だけ不明を読める方の値で置く、0 を読めない値と同じに扱う。(1) だけで落ちる — 同じ値を名前の順にする。両方で落ちる — 上の値だけで比べる、幅のある方を上に置く、到達予想時刻か長周期階級を元の行に残す"
       },
       {
         "testId": "P4-TMK-T04",
@@ -406,7 +459,15 @@
         "referenceIds": [
           "P4-TMK-AC04"
         ],
-        "behavior": "作者の答え「電文の題名を出す」。layout15.test.ts の末尾に 1 本。82_01_03（短時間大雪）・82_01_01（線状降水帯発生。今は区域の名前が付く側）・synthetic_VPBS50_KJPTK_cancel（記録的短時間大雨の取消）の帯の行が AC04 の後の字。直す前の木では 1 つ目で落ちる"
+        "behavior": "作者の答え「電文の題名を出す」。layout15.test.ts の末尾に 1 本。82_01_03（短時間大雪）・82_01_01（線状降水帯発生。今は区域の名前が付く側）・synthetic_VPBS50_KJPTK_cancel（取消。後ろに「 取消 豊島区」）・synthetic_VPBS50_KJPTK_correction（訂正。区域の名前は付かない）の帯の行が AC04 の後の字（80 桁）。直す前の木では 1 つ目で落ちる"
+      },
+      {
+        "testId": "P4-TMK-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TMK-AC01"
+        ],
+        "behavior": "まとめの鍵が運用区分。layout10.test.ts の末尾に 1 本。同じ発表時刻の降灰予報（定時）2 報を、1 つは Control/Status を訓練、もう 1 つは training に書き換えて続けて渡すと、「降灰予報（定時）（訓練） 2火山」の 1 つのブロックになり、末尾の行が「VFVO53 ・ 気象庁 ・ 訓練」。直す前の木と、印だけを直して鍵を生の字のままにした実装では 2 つのブロックになって落ちる"
       }
     ],
     "requiredCommands": [
@@ -429,7 +490,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約。実装は行の中の書き換えだけなので、実装の後も FAIL は 0 のこと。配送の改訂（P4-TMK-AC05）の後も PASS のこと"
+        "purpose": "全契約。«» で引かれる行をずらさないので、実装の後も FAIL は 0 のこと。配送の改訂（P4-TMK-AC05）の後も PASS のこと"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
@@ -511,10 +572,11 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: unresolvedQuestions が空で、baseOid が割り当て済みなことを確かめる。空でなければ着手せず blocked で返す。次に、直す前の木（baseOid）で T01〜T04 を書いて走らせ、testMapping に書いた所で落ちるのを確かめて報告する。落ち方が違えば止めて報告する",
-      "最小実装・最小テスト（P4-TMK-AC06）: testMapping の 4 本のほかに試験を足さない。各試験の対応を 1 行で書く",
+      "最初の作業: unresolvedQuestions が空で、baseOid が割り当て済みなことを確かめる。空でなければ着手せず blocked で返す。次に、直す前の木（baseOid）で T01〜T05 を書いて走らせ、testMapping に書いた所で落ちるのを確かめて報告する。落ち方が違えば止めて報告する",
+      "実装の注意: 通常の報に「 ・ 通常」を出さない（末尾の行を作る所へ Control/Status の生の字をそのまま渡すと、通常の報の全部に付く）",
+      "最小実装・最小テスト（P4-TMK-AC06）: testMapping の 5 本のほかに試験を足さない。各試験の対応を 1 行で書く",
       "既存の試験の期待は P4-TMK-AC06 の 4 本だけを、書いてある字に変える。ほかが落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する",
-      "format.ts と repl.ts の wc -l が直す前と同じことを書く",
+      "output.ts と repl.ts の wc -l が直す前と同じこと、format.ts の :865 までの行の数が直す前と同じことを書く",
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
     ],
     "unresolvedQuestions": []
