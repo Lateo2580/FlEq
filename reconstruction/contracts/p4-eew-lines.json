@@ -1,0 +1,333 @@
+{
+  "meta": {
+    "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
+    "sha256": "9da300ca7e7c71a84ed8dc1863dd112e7155217082860ecc55f2f8ce486a0750",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-EEWL-D-ORDER",
+        "kind": "作者",
+        "A": "行切れを先に直し、文字間隔はその後",
+        "B": "文字間隔の契約の中で一緒に直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝の 4 回目の答え）",
+        "ruling": "A。作者の答え「行切れを先に直す」。問いの文（統合担当の字）に「「、」や「。」の後で折る形は残るが、長い文では折れる位置が今と変わることがある」と書いた",
+        "reason": "字の間の契約（P4-LETTER-SPACING-001 の起草）は、画面が折る字を計算に 1 つずつ足す形で 3 巡続けて止まった"
+      },
+      {
+        "id": "P4-EEWL-D-ONE",
+        "kind": "統合担当",
+        "A": "計算が行（字の列）を決め、その行を改行でつないだ字を画面に出す。画面には折らせない",
+        "B": "画面が折る字を計算の折れ目に足していく",
+        "C": "A の形で、折れ目は今の半角の空白だけのままにする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "折り方が 2 つあると、画面だけが折る字が 1 つ残るたびに最後の行が切れる（B。ゼロ幅の空白で止まった）。C は差分がいちばん小さいが、文が語の途中で折れ、行の頭に「、」「。」が来る。作者への問いに書いた「「、」や「。」の後で折る形は残る」に反する"
+      },
+      {
+        "id": "P4-EEWL-D-BREAK",
+        "kind": "統合担当",
+        "A": "折れ目は、空白と閉じる約物の後に、始めの括弧の前を足す",
+        "B": "折れ目は、空白と閉じる約物の後だけ（測定に使った試作の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20）",
+        "ruling": "A（統合担当の決め。作者には聞いていない）",
+        "reason": "B だと、気象庁のサンプル 77_01_33 の取消の本文「先ほどの、緊急地震速報（地震動予報）を取り消します。」が 2 行から 3 行になり、今の試験のカードの高さ（347.5・392.5・297）が変わる（試算と試験の走行で確かめた）。作った取消の文 100 本で、今の計算より行が増えるのは A が 47 本、B が 52 本"
+      },
+      {
+        "id": "P4-EEWL-D-HEAD",
+        "kind": "統合担当",
+        "A": "1 行に入らない語を途中で折る時も、閉じる約物を前の字から離さない（約物 3 字まで）。幅を越えないことが先",
+        "B": "語の途中の折りは字ごとのままにする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20）",
+        "ruling": "A（統合担当の決め。作者には聞いていない）",
+        "reason": "B だと、折れ目の無い 17 字目が「。」の文で、次の行が「。」だけになる。約物だけが続く字では、離さないと幅を越えるので 3 字で止める"
+      },
+      {
+        "id": "P4-EEWL-D-EARLY-CUT",
+        "kind": "作者",
+        "A": "このまま出す。3 件以上並ぶ時、今は全部見えている取消の本文の終わりが「…」になる文がある（作った 100 本のうち 5 本）",
+        "B": "先に仮名の幅を 1 字ずつ量り直してから出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝の 6 回目の答え）",
+        "ruling": "A。作者の答え「取り消しの「…」についてはこのまま出してください。」。配送の許しは含まない（実装とレビューの後に別に訊く）",
+        "reason": "事実（起草の試算）: 100 本のうち、3 件の形で新しく「…」が付くのは 9 本。うち 5 本は今の画面で 2 行に全部見えている（「緊急地震速報（警報）を取り消します。」の後に 10〜15 字の文が付く 3 本と、前に 11〜12 字の前置きが付く 2 本。この文が量った幅で 1 行に入ることと、画面が「。」「、」の後で折る測定から出した。画面では見ていない）。残る 4 本のうち例の「誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。」は今 3 行描いて最後の行が切れている。ほかの 3 本の今の描画は見ていない。字の間 −0.04em を足した同じ計算では 9 本が 3 本に減り、5 本は含まれない"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。緊急地震速報のカードの字の折り方だけを変える"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-LINES-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報のカードで、本文の最後の行が切れうる不具合を直す（構造的欠陥台帳 223）。今は、行の高さを出す計算と、画面の折り方が別で、画面だけが折る字（「、」「。」括弧・全角の空白・タブ・改行・ゼロ幅の空白など）があると、描いた行が計算の行より多くなる。作った取消の文 100 本のうち 34 本で起きる（本物の書体、Mac mini の Chrome、2026-12-19 夜の測定）。行を決める所を計算 1 つにし、画面には折らせない。",
+    "baseOid": "9428c12c5e2cc34b4e43817db9ff1a1287aff4e2",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-eew-lines.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-display-002-tables.md",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/smoke.mjs"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/eew-cards.ts（行の計算・words・shown・areaRow の区域名と、その上のコメントだけ。:113 を «» で引く契約が 1 つあるので、そこより前の行の数を変えない）",
+      "reconstruction/src/display/screen/index.html（緊急地震速報の字の折り方の指定とそのコメントだけ。:91 から後ろ。行の数を変えない: :19〜:53 を «» で引く契約がある）",
+      "reconstruction/test/screen/eew-cards.test.ts（P4-EEWL-T01 を足し、P4-EEWL-AC07 (1) の 3 つの期待を改める）",
+      "reconstruction/test/screen/smoke.mjs（P4-EEWL-T02 を足し、P4-EEWL-AC07 (1) の 1 つの期待を改める。足す所は、上限の場面の読み取り limitRead（:463）の行の中と、緊急地震速報の場面の後で、画面を 960×540 にする (f) の前。:330 までを «» で引く契約がある）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-EEWL-AC06 の字の改め（reconstruction/contracts/p4-eew-display-002.json と meta.sha256、docs/specs/reconstruction-display-design.md）と、check-contract の FAIL になった «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-eew-lines.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D05",
+      "D07"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-EEW-DISPLAY-002",
+      "P4-DISPLAY-SHELL-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCard"
+    ],
+    "publicFunctions": [
+      "eewCards・FIXED の引数と戻りの型は変えない。export を足さない。ShellCard の行の字（text）に、行の区切りの改行が入りうるようになる（緊急地震速報のカードだけ）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43",
+      "test__fixtures__37_01_03_240613_VXSE43",
+      "test__fixtures__77_01_33_240613_VXSE45"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "字の間（−0.04em）。この契約の後の契約で入れる（作者の答え「行切れを先に直す」）",
+      "緊急地震速報のほかのカードの折り方（地震・津波・警報など）",
+      "仮名ごとの幅を量って、計算の幅を実際に近づけること（P4-EEWL-D-EARLY-CUT=A）",
+      "電文の字の上限（WIRE_LIMITS）と、上限で切った字の印（Q-EEW2-COND-CUT）",
+      "結合文字や絵文字の組の途中で行が分かれること（行の数は違わない。気象庁の電文の文には出ない字）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-EEWL-AC01",
+        "requirement": "不変条件。緊急地震速報のカードの長さの変わる字（取消の本文・区域の Condition・震源・M と深さ・場所の文・区域名。大・2 件・3 件以上・取消の大小の形の全部）は、計算で決めた行が、そのまま画面の行になる。(1) 描いた行の数と、どの字がどの行にあるかが、計算の行と同じ (2) 行の高さと「…」で切る所も、同じ計算の行から出る (3) (1)(2) はどの字が電文に来ても成り立つ。計算が知らない字でも、画面は折らない（字に white-space: pre を掛ける。折りも許す pre-line・pre-wrap は使わない。実の幅が計算の幅より狭い字では見分けが付かないので T02 で計算後の値を見る） (4) 計算の幅で、どの行も欄の幅を越えない。計算の幅が実際より狭い字（eew-cards.ts の shortcut にある U+302E・U+302F と、書体に無い字）では、右端が欠けうるが、行の数は違わない (5) DOM を測らない（作者の裁定 2026-12-15 21:0x、判断カード e0-review-r3 の A のまま）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/contracts/p4-eew-display-002.json"
+        ]
+      },
+      {
+        "id": "P4-EEWL-AC02",
+        "requirement": "空白の扱い。U+0009〜U+000D・U+0020・U+0085・U+2028・U+2029 は、続いていても半角の空白 1 つとして出し、数える（画面の今の見え方と同じ。改行をそのまま出すと計算に無い行が 1 つ増える）。全角の空白は半角にせず、続きもまとめない。行の最後の空白（半角・全角）は幅に数えず、出さない。字の全体の前と後ろの空白も出さない。なので、折った後の行は空白から始まらない（画面の今の見え方と同じ。漢字 16 字＋全角の空白＋漢字 5 字 → 漢字 16 字の行と漢字 5 字の行）。例: 取消の本文「震〔タブ〕〔改行〕震〔U+2028〕震〔半角の空白 2 つ〕震」→ 1 行「震 震 震 震」、1 件の取消のカードの高さ 310",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-EEWL-AC03",
+        "requirement": "折れる所（P4-EEWL-D-BREAK・D-HEAD）。(1) 空白（半角・全角）か閉じる約物（、。，．・）」』］〕！？）の後か、始めの括弧（（「『［〔）の前で折る。閉じる約物と空白が続く間と、始めの括弧が続く間では折らない。閉じる約物と始めの括弧の間では折る（「緊急地震速報を取り消します。｜（誤報のため）」） (2) 折れ目から折れ目までの字が行の残りに入らなければ、新しい行から始める。新しい行でも 1 行に入らない時だけ、その途中で折る（「誤報のため、」＋漢字 20 字 →「誤報のため、」「漢字 16 字」「漢字 4 字」） (3) 折って新しく作った行の頭に閉じる約物は来ない。例外は、約物が 4 字以上続く字だけと、空白と約物の続きが 1 行に入らない字（幅を越えないことが先。空白も字として途中で折り、行の頭の空白は出さない。「震」＋全角の空白 24 字＋「。」→「震」「。」の 2 行）。元の字の 1 字目が約物の時は、そのまま 1 行目の頭に出る (4) 決まった文が量った幅で 1 行に入れば 1 行（今のまま）。例（取消の本文、欄の幅 488px、字 30px）: 「誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。」→「誤報のため、緊急地震速報（警報）」「を取り消します。」「強い揺れは来ません。」の 3 行。漢字 16 字＋「。」→ 漢字 15 字の行と「震。」の行。「。」28 字 → 2 行で、どの行も 27 字以下",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-EEWL-AC04",
+        "requirement": "変わらない物。(1) 予報の細分区域 188 の名前の行の数（幅 6 通り: 40px/248、34px/376、30px/256・264・406・414）。2 行になるのは 40px/248 で 35 区域、30px/256・264 で「山梨県東部・富士五湖」だけ。折れる所は「山梨県東部・｜富士五湖」「山梨県中・｜西部」「熊本県天草・｜芦北」と、ほかの 32 は漢字 6 字の後で、今の画面と同じ（漢字の幅 1.0em と、画面が「・」の後で折る測定から出した。画面では見ていない） (2) 気象庁のサンプルの取消の本文 3 種の行の数・折れる所・高さ: 「緊急地震速報（警報）を取り消します。」1 行、「先ほどの、緊急地震速報（警報）｜を取り消します。」2 行、「先ほどの、緊急地震速報｜（地震動予報）を取り消します。」2 行 (3) Condition「既に主要動到達と推測」は 30px/256・264 で 2 行、406・414 で 1 行。「ＰＬＵＭ法で推定」は 1 行。前の字が 2 行になる時の折れる所は「既に主要動到達と｜推測」に決まる。今の画面の折れる所は仮名の実の幅で決まり、264 では「推」まで 1 行目に入りうる（検収で前後を見る） (4) 今の試験にある高さの期待の全部 (5) 報の番号・時刻・見出し・札の字の折り方（これらの class には掛けない。「第N報」と共用の class は、震源と M・深さの行と取消の行の中だけに掛ける）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/test/screen/eew-cards.test.ts",
+          "reconstruction/assets/gis/known-codes.v1.json"
+        ]
+      },
+      {
+        "id": "P4-EEWL-AC05",
+        "requirement": "変わる物。上の決まった文ではない、長い自由な文の折れる所と行の数。作った取消の文 100 本の試算で、（前置き 5: 無し／誤報のため、／先ほど発表した、／システムの障害により、／１４時４９分に発表した、。文 4: 緊急地震速報（警報）を取り消します。／緊急地震速報は、取り消します。／緊急地震速報（警報）は誤りでしたので、取り消します。／緊急地震速報（地震動予報）は、誤って発表されたものです。。後ろの文 5: 無し／強い揺れは来ません。／この地震による揺れの心配はありません。／今後の情報に注意してください。／ご迷惑をおかけしました。）1 件と 2 件の形の高さは 53 本が今のまま、45 本が 37.5px、2 本が 75px 高くなる。3 件以上の形は、置き場が 322px なので高さは 100 本とも今のまま（98 本が 297、1 行に入る 2 本が 259.5）で、「…」の付く文が 75 本から 84 本に増える（増える 9 本の扱いは P4-EEWL-D-EARLY-CUT）。行が減る字もある: 中黒の後で折れて、今より 1 行少なくなる（合成の震源名「山梨県東部・富士五湖地方」の 36px/376 で 3 → 2 行。188 区域の名前そのまま・「地方」つき・「東方沖」つきを震源名にした 2,256 通りで 4 通り）。大カードの区域の Condition でも「、」の後で折れて増える（「震震、」＋漢字 9 字の 256px で 2 → 3 行）。例: 14:49 に警報、14:50 に本文「誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。」の取消が届く。今は 2 行と数えて 3 行描くので、「強い揺れは来ません。」の行が切れる。直した後は、1 件の時は高さ 347.5 → 385 で 3 行とも出る。2 件の時に取り消されたら（小さい形）297 → 334.5 で 3 行とも出る。3 件の時は高さ 297 のままで「誤報のため、緊急地震速報（警報）｜を取り消します。強い揺れは来ま…」の 2 行。残る差（気象庁のサンプルにある字では起きない。長い字を作った時だけ。配送の前に作者に見せる）: (i) 大カードの区域の Condition の行が増えると、一覧の置き場に入る区域が減る。大カードは残りが次のページへ移り（ページの自動送りはまだ無いので、1 ページ目に入らない区域は読めない）、2 件の形は後ろの区域が出ない (ii) 大きい形のまま置き場が狭くなった取消（1 件の時に取り消され、後から別の地震の報が届いた時）でも、本文の行が増えて「…」が新しく付くことがある (iii) 取消のカードが高くなり、下端が時計の形を替える境（frame.ts の決まり）を越えると、時計の年月日が出なくなることがある (iv) 震源の名前や場所の文が長く、行が増えた時も同じ: 大カードは一覧の最後の区域が次のページへ移り、2 件の小さい取消では、今まで全部見えていた震源の名前に「…」が付くことがある（行の多い字から減らす今の決まり） (v)「…」で切った時に、確保した行より 1 行少なく描き、下に 1 行分の空きが出ることがある（字は欠けない）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-EEWL-AC06",
+        "requirement": "ほかの契約と仕様の字の改め（統合担当が配送の commit で、行の中の置き換えで当てる。行を足さない）。(1) p4-eew-display-002.json の P4-EEW2-AC08 (4) の「行の数は DOM を測らず、字の幅から数え、描いた行の数より少なく数えない（作者の裁定 2026-12-15 21:0x、判断カード e0-review-r3 の A。U+302E・U+302F〔幅 1.6em〕だけは電文に出ない字として 1.0em で数える eew-cards.ts の shortcut で、この 2 字を含む字では少なく数えうる）。」→「行は DOM を測らず、字の幅から決め、決めた行をそのまま画面の行にする（作者の裁定 2026-12-15 21:0x、判断カード e0-review-r3 の A。行の決め方は P4-EEW-LINES-001。U+302E・U+302F〔幅 1.6em〕だけは電文に出ない字として 1.0em で数える eew-cards.ts の shortcut で、この 2 字を含む行は右端が欠けうる）。」 (2) 同じ AC08 の (3) は字を変えない（「行の数を減らし、超えた分を「…」で切る」の決まりと入力例の行の数・高さは、直した後も同じ） (3) 表示設計の DS-CSS-15 の「`fx-warn-areas`、`fx-eewc-area`、`fx-eew-area`）にだけ掛ける。」→「`fx-warn-areas`）にだけ掛ける。緊急地震速報のカードの字は、計算で決めた行をそのまま出し、画面には折らせない（P4-EEW-LINES-001）。」 (4) 表示設計の DS-TYPE-07 の「収まらないときの例外は §13 の DS-FIT-01〜06」→「収まらないときの例外は §13 の DS-FIT-01〜06、緊急地震速報のカードは P4-EEW-LINES-001」 (5) DS-FIT-06 の「コード表の名前と付加文では起きないことを試験で確かめる」→「コード表の名前と付加文では起きないことを試験で確かめる。緊急地震速報のカードは計算で折る（P4-EEW-LINES-001。40px の区域名のうち 32 は漢字 6 字の後で折れる）」 (6) DS-FIT-02・DS-EEW-26 は字を変えない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-EEWL-AC07",
+        "requirement": "試験の改めと、差分の小ささ。(1) 期待を変える今の試験は 4 つで、どれも行の間に改行が入るだけの差（高さと行の数は変えない）。eew-cards.test.ts の「2 件のカードで一覧の置き場に入らない Condition」「大カードで見出しの字が置き場に入らないとき」「置き場に入らない字: 3 件の小さいカードの場所の文 34 字」の 3 つと、screen/smoke.mjs の「長い区域名と 36 byte の Condition の大カード」（漢字 12 字の照らし）。eew-cards.ts を読む vitest の file は eew-cards.test.ts だけ（frame.test.ts と shell-types.test.ts は読まない）。改行を除いた字を今の期待と照らす形にする（震源名が W 192 字の期待だけは、「震源」の直後の改行を半角の空白に戻して照らす。そこは空白で折れて、行の最後の空白を出さないため） (2) 仕組み（型・helper・設定・token）を足さない。画面へ渡す字の型は文字列のまま (3) 1 枚のカードの計算量は、今と同じ、字の数の 2 乗の上限（eew-cards.ts の shortcut のまま） (4) 字の間（−0.04em）は入れない",
+        "evidenceRefs": [
+          "reconstruction/test/screen/eew-cards.test.ts",
+          "reconstruction/test/screen/smoke.mjs",
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-EEWL-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-EEWL-AC02",
+          "P4-EEWL-AC03",
+          "P4-EEWL-AC04",
+          "P4-EEWL-AC05"
+        ],
+        "behavior": "契約境界と実不具合。eew-cards.test.ts に、取消の本文を替えた表の it を 1 つ足し、[行の字の列, カードの高さ] を照らす。10 行: (a)「誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。」1 件 → 3 行・385 (b) 同じ本文で 3 件 → 2 行で「…」・297 (c) 77_01_33 の本文の字、1 件 →「先ほどの、緊急地震速報」「（地震動予報）を取り消します。」・347.5 (d) AC02 の例 → 1 行・310 (e) 漢字 16 字＋「。」→ 漢字 15 字と「震。」・347.5 (f)「。」28 字 → 2 行、どの行も 27 字以下・347.5 (g)「誤報のため、」＋漢字 20 字 →「誤報のため、」・漢字 16 字・漢字 4 字・385 (h) 漢字 15 字＋「」。」」（約物 3 字）→ 漢字 14 字と「震」。」」・347.5 (i) AC03 (3) の「震」＋全角の空白 24 字＋「。」→「震」「。」・347.5 (j) 漢字 10 字＋全角の空白＋漢字 10 字 → 漢字 10 字・漢字 10 字・347.5（空白で折らないと 16 字と 4 字になる）。今の木では 10 行とも行の字の列の違いで落ちる。入らない語を前の行の残りに続けると (g)、始めの括弧の前の折れ目を外すと (c)、空白をそろえないと (d)、約物を離すと (e) が落ちる（どれも起草の時に走らせて見た）。行の数を減らす側の今の it 3 つは AC07 (1) の形で残す"
+      },
+      {
+        "testId": "P4-EEWL-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EEWL-AC01",
+          "P4-EEWL-AC04"
+        ],
+        "behavior": "実不具合の再発防止。screen/smoke.mjs で描いた行を照らす。(1) 行の照らし、場面は 4 つ: 1 件の取消の本文に (a)「誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。」 (b) 半角の「i」40 字、(c) 小さい形の取消の震源の名前「山梨県東部・富士五湖東方沖」（欄 376px、「震源 山梨県東部・」「富士五湖東方沖」の 2 行）、(d) 大カードの区域の Condition「震震、震震震震震震震震震」（36 byte、欄 256px）と、40px の区域名「山梨県東部・富士五湖」と、一覧の同じ区域名（30px、欄 256px）。期待の行の字の列は試験に字で書く（描いた結果や製品の計算から取らない）。どの行も、改行を除いた字の Range の矩形が 1 つ以上あり、1 つの行の中の上端は 1 つにそろい、次の行の上端は前の行より下にあり（違う上端が行の数だけある）、欄（取消の本文は行の内側、取消の震源は .fx-eew-stack、一覧の区域名と Condition は .fx-eew-col、40px の区域名は最大予測震度の行 .fx-eew-maxrow の内側）の右端と行の箱の下端を越えない (2) 折らせない指定の照らし: 緊急地震速報のカードの、改行を含む字と、長さの変わる字の class（AC01 の一覧の全部）で、getComputedStyle の white-space が pre。上限の場面の読み取り（limitRead）にも足す。「第N報」・時刻・見出しは今のまま。戻して落ちること: 改行を渡さず画面に折らせる今の形で (a)、normal に戻すと (b) と (2)、pre-wrap・pre-line に戻すと (2)、1 つの class から指定を外すと (2)"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O01 の参照（変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。行の数を変えないので «» の FAIL は 0 のはず。出たら成果物に列挙する"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "画面の dist"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/screen/",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/",
+        "stage": "implementation",
+        "purpose": "本契約の試験"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験"
+      },
+      {
+        "command": "FLEQ_SMOKE_FONT_DIR=<書体の dir> node reconstruction/test/screen/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "T02 と、今ある緊急地震速報の場面。統合担当が開発機で走らせる（子の sandbox は listen できない）。<書体の dir> は BIZ UDPGothic の 2 file を置いた dir で、書体の file は repo に入れない"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の build）"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "test/",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の試験）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: P4-EEWL-T01 を先に足し、直す前の木で落ちるのを確かめて報告する",
+      "P4-EEWL-AC07 (1) の 4 つのほかに期待が変わる試験が出たら、変えずに止めて報告する",
+      "検収（統合担当）: T02 の (a) と (b) が、試験の行にある戻し方で落ちるのを、写しで 1 つずつ見る。AC04 (1) の 188 区域と AC05 の 100 本は、起草の時の数と同じかを使い捨ての script で数え直す（試験にはしない）。「既に主要動到達と推測」の折れる所（大カードの 256px と 2 件の形の 264px）を、直す前と後の画面で並べ、違えば作者に見せる"
+    ],
+    "unresolvedQuestions": []
+  }
+}

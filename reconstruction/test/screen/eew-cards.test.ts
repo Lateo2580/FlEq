@@ -215,7 +215,7 @@ describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of 
       (xml) => xml.replace(new RegExp(`(<Code>${codes(1)[0]}</Code>[\\s\\S]*?</ForecastInt>)`), `$1<Condition>${"W".repeat(36)}</Condition>`));
     const [first] = areaRows(card);
     expect(areaOf(first)[2]).toBe(NAME(codes(1)[0]));
-    expect(areaOf(first)[3]).toMatch(/^W+…$/);
+    expect(areaOf(first)[3]?.replaceAll("\n", "")).toMatch(/^W+…$/);
     expect(bottom(card)).toBeLessThanOrEqual(AT_TOP);
   });
 
@@ -232,7 +232,8 @@ describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of 
   it("大カードで見出しの字が置き場に入らないときは震源の行を減らして「…」で切り、一覧の 1 行と下の行がカードの中に残る", async () => {
     const [big] = await cardsOf([synth(1, { hypocenter: "W".repeat(192), areas: [["412", "4", "4"], ["622", "4", "4"]],
       body: (xml) => xml.replace(/-30000\//, "-40000/").replace(/>5\.8</, ">6.6<") })]);
-    expect(words(page(big)).find((value) => value.startsWith("震源"))).toMatch(/^震源 W+…$/);
+    // 「震源」の後の空白で折れ、行の最後の空白は出ない（P4-EEWL-AC07 (1)）
+    expect(words(page(big)).find((value) => value.startsWith("震源"))?.replace("震源\n", "震源 ").replaceAll("\n", "")).toMatch(/^震源 W+…$/);
     expect(words(page(big))).toContain("M6.6 深さ 40km");
     expect(areaRows(big).length).toBeGreaterThanOrEqual(1);
     expect(big.inner?.every((rows) => height(rows) === 1000 && rows.at(-1)?.token === "eew-foot")).toBe(true);
@@ -291,13 +292,14 @@ describe("P4-EEW2-T04 AC11: reports without areas or predictions", () => {
     const place = "東".repeat(34);
     const [detectOnly] = await cardsOf([synth(1, { family: "VXSE45", areas: [], body: detect(`強い揺れを検知\n${place}　で検知`) }), synth(2), synth(3)]);
     const region = rowOf(detectOnly, "eew-maxrow")!.texts[1];
-    expect([height(page(detectOnly)), rowOf(detectOnly, "eew-maxrow")!.height, region.kind === "group" ? region.texts[1].text : null])
+    expect([height(page(detectOnly)), rowOf(detectOnly, "eew-maxrow")!.height, region.kind === "group" ? region.texts[1].text.replaceAll("\n", "") : null])
       .toEqual([322, 122.5, `${"東".repeat(21)}…`]);
     expect(words([page(detectOnly).at(-1)!])[0]).toMatch(/ 発表$/);
     const long = fixture("37_01_03_240613_VXSE43").replace("緊急地震速報（警報）を取り消します。", "取".repeat(64));
     const three = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"], synth(1), synth(2)], [[long, "VXSE43"]]);
     const cancel = three.find((card) => card.report === "cancel")!;
-    expect([cancel.cancelHeight, rowOf(cancel, "eew-text")!.texts[0]]).toEqual([297, { kind: "text", text: `${"取".repeat(31)}…`, token: null }]);
+    const cut = rowOf(cancel, "eew-text")!;
+    expect([cancel.cancelHeight, { ...cut.texts[0], text: words([cut])[0].replaceAll("\n", "") }]).toEqual([297, { kind: "text", text: `${"取".repeat(31)}…`, token: null }]);
     expect(words(page(cancel)).at(-1)).toBe("23:17 取消");
   });
 
@@ -309,5 +311,42 @@ describe("P4-EEW2-T04 AC11: reports without areas or predictions", () => {
     expect(maxRow.texts[0]).toMatchObject({ token: "chip-large-i5m" });
     expect(maxRow.texts[1]).toEqual({ kind: "text", text: "", token: "eew-region" });
     expect(rowOf(empty, "eew-listhead")?.texts).toEqual([]);
+  });
+});
+
+// P4-EEWL-T01 受入条件（P4-EEWL-AC02〜AC05）: 取消の本文の [行の字の列, カードの高さ]。欄は 488px、字は 30px
+describe("P4-EEWL-T01 AC02-AC05: the lines of the cancel text are the lines the card shows", () => {
+  it("計算で決めた行が改行で区切られて出て、カードの高さはその行の数から出る", async () => {
+    const sample = fixture("37_01_03_240613_VXSE43");
+    const cancelOf = async (body: string, others: readonly Input[] = []) => {
+      const cards = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"], ...others], [[sample.replace("緊急地震速報（警報）を取り消します。", body), "VXSE43"]]);
+      const card = cards.find((item) => item.report === "cancel")!;
+      return [words([rowOf(card, "eew-text")!])[0].split("\n"), card.cancelHeight] as const;
+    };
+    const mistaken = "誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。";
+    const [marks, marksHeight] = await cancelOf("。".repeat(28));
+    expect({
+      a: await cancelOf(mistaken),
+      b: await cancelOf(mistaken, [synth(1), synth(2)]),
+      c: await cancelOf("先ほどの、緊急地震速報（地震動予報）を取り消します。"),
+      d: await cancelOf("震\t\n震\u2028震  震"),
+      e: await cancelOf(`${"震".repeat(16)}。`),
+      f: [marks.length, marks.every((line) => line.length <= 27), marks.join(""), marksHeight],
+      g: await cancelOf(`誤報のため、${"震".repeat(20)}`),
+      h: await cancelOf(`${"震".repeat(15)}」。」`),
+      i: await cancelOf(`震${"\u3000".repeat(24)}。`),
+      j: await cancelOf(`${"震".repeat(10)}\u3000${"震".repeat(10)}`),
+    }).toEqual({
+      a: [["誤報のため、緊急地震速報（警報）", "を取り消します。", "強い揺れは来ません。"], 385],
+      b: [["誤報のため、緊急地震速報（警報）", "を取り消します。強い揺れは来ま…"], 297],
+      c: [["先ほどの、緊急地震速報", "（地震動予報）を取り消します。"], 347.5],
+      d: [["震 震 震 震"], 310],
+      e: [["震".repeat(15), "震。"], 347.5],
+      f: [2, true, "。".repeat(28), 347.5],
+      g: [["誤報のため、", "震".repeat(16), "震".repeat(4)], 385],
+      h: [["震".repeat(14), "震」。」"], 347.5],
+      i: [["震", "。"], 347.5],
+      j: [["震".repeat(10), "震".repeat(10)], 347.5],
+    });
   });
 });
