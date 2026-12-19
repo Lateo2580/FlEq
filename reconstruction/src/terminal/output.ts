@@ -78,11 +78,11 @@ function estimate(value: unknown): number {
 }
 const counted = (unit: TerminalUnit): boolean => unit.kind !== "echo";
 type ShortReport = Extract<TerminalReport, { kind: "short" }>;
-// P3-TL8-AC04 (1)・AC05 (2): 全国の集約通報の帯と表に出す値（段・Control/Status・表の行・読まなかった予報区の数）が同じか。行と名前の数に比例するだけ。
+// P3-TL8-AC04 (1)・AC05 (2): 全国の集約通報の帯と表に出す値（段・運用区分・表の行・読まなかった予報区の数）が同じか。行と名前の数に比例するだけ。
 // 注意報だけの報は行の予報区が空なので Kind の名前の並びだけを比べる（AC03 (1)）。
 function sameNational(before: ShortReport, now: ShortReport): boolean {
   const left = before.national, right = now.national;
-  return left != null && right != null && before.level === now.level && before.head.status === now.head.status && left.others === right.others
+  return left != null && right != null && before.level === now.level && before.head.operation === now.head.operation && left.others === right.others
     && left.rows.length === right.rows.length && left.rows.every((row, index) => {
       const other = right.rows[index];
       return row.label === other.label && row.areas.length === other.areas.length && row.areas.every((name, at) => name === other.areas[at]);
@@ -165,12 +165,12 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   let lastOutputMs = clock().monotonicMs;
   // P3-TL8-AC04 (4)(7)・D-MEMORY: 最後に積んだ全国の集約通報の参照（保存しない）。push の前に置き、push がその単位を落としたら消す。
   let national: ShortReport | null = null;
-  // P3-TL10-AC01 (1)(9): 降灰予報（定時）のまとまり（保存しない。回線・取り直し・clear では消さない）。鍵は ReportDateTime の生の字と Control/Status、時刻は monotonic。
+  // P3-TL10-AC01 (1)(9): 降灰予報（定時）のまとまり（保存しない。回線・取り直し・clear では消さない）。鍵は ReportDateTime の生の字と運用区分、時刻は monotonic。
   let ash: { reports: ShortReport[]; reportDateTimeRaw: string | null; status: string | null; firstMs: number; lastMs: number } | null = null;
   // P3-TL10-AC03 (3)(6): held の VPOA50 の待ちの表（subject → 報と期限〔monotonic〕）。置いた順が期限の順で、置き換えは位置と期限を保つ（Map.set）。
   const rain = new Map<string, { report: ShortReport; dueMs: number }>();
   // P3-TL11-AC01 (1)(9): 気象警報・注意報時系列情報のまとまり（保存しない。降灰のまとまりと別で、同時にありうる）。reports は U-F の自分の記録の subject → 報で、
-  // 挿入順が束の並び。鍵は ReportDateTime の生の字と Control/Status、時刻は monotonic。
+  // 挿入順が束の並び。鍵は ReportDateTime の生の字と運用区分、時刻は monotonic。
   let series: { reports: Map<string, ShortReport>; reportDateTimeRaw: string | null; status: string | null; firstMs: number; lastMs: number } | null = null;
   const fail = () => {
     if (failed) return;
@@ -552,20 +552,20 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           if (timeline.head.infoType === "取消" && series != null && mine != null && series.reports.delete(mine) && series.reports.size === 0) series = null;
         }
         if (ashfall != null && ashfall.head.infoType === "取消") {
-          // (6): 同じ火山・同じ Control/Status の報を並びから外す（20 までの並び）。
-          if (ash != null && ash.status === ashfall.head.status) {
+          // (6): 同じ火山・同じ運用区分の報を並びから外す（20 までの並び）。
+          if (ash != null && ash.status === ashfall.head.operation) {
             ash.reports = ash.reports.filter((item) => item.head.eventId !== ashfall.head.eventId);
             if (ash.reports.length === 0) ash = null;
           }
-        } else if (volcano != null && ash != null && (volcano.head.headType === "VFVO54" || volcano.head.headType === "VFVO55") && volcano.head.status === ash.status) {
-          // (4)・D-ASH-INTERRUPT=A: 鍵と同じ Control/Status の降灰予報（速報・詳細）の前にまとまりを出す。
+        } else if (volcano != null && ash != null && (volcano.head.headType === "VFVO54" || volcano.head.headType === "VFVO55") && volcano.head.operation === ash.status) {
+          // (4)・D-ASH-INTERRUPT=A: 鍵と同じ運用区分の降灰予報（速報・詳細）の前にまとまりを出す。
           flushAsh();
         }
         if (nationwide != null && national != null && sameNational(national, nationwide) && !rang(reply)) repeated = taken;
         else if (ashfall != null && ashfall.head.infoType !== "取消") {
           // (1)〜(4): 鍵が違えば先に出し、同じ火山は前の報を外して最後に置き、20 になったらその場で出す。tips の待ちの起点は置いた時に動かす（(8)）。
-          if (ash != null && (ash.reportDateTimeRaw !== ashfall.head.reportDateTimeRaw || ash.status !== ashfall.head.status)) flushAsh();
-          if (ash == null) ash = { reports: [], reportDateTimeRaw: ashfall.head.reportDateTimeRaw, status: ashfall.head.status, firstMs: now.monotonicMs, lastMs: now.monotonicMs };
+          if (ash != null && (ash.reportDateTimeRaw !== ashfall.head.reportDateTimeRaw || ash.status !== ashfall.head.operation)) flushAsh();
+          if (ash == null) ash = { reports: [], reportDateTimeRaw: ashfall.head.reportDateTimeRaw, status: ashfall.head.operation, firstMs: now.monotonicMs, lastMs: now.monotonicMs };
           ash.reports = [...ash.reports.filter((item) => item.head.eventId !== ashfall.head.eventId), ashfall];
           ash.lastMs = now.monotonicMs;
           lastOutputMs = now.monotonicMs;
@@ -574,8 +574,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         } else if (timeline != null && timeline.head.infoType !== "取消" && mine != null) {
           // P3-TL11-AC01 (2)〜(4): 鍵が違えば先に出し、同じ subject は前の報を外して最後に置き（Map.set は位置を保つので delete してから）、64 件でその場で出す。
           // 自分の記録の subject が無い報（taken が U-F の accepted を要るので起きない）は下の else ですぐ積む。
-          if (series != null && (series.reportDateTimeRaw !== timeline.head.reportDateTimeRaw || series.status !== timeline.head.status)) flushSeries();
-          if (series == null) series = { reports: new Map(), reportDateTimeRaw: timeline.head.reportDateTimeRaw, status: timeline.head.status, firstMs: now.monotonicMs, lastMs: now.monotonicMs };
+          if (series != null && (series.reportDateTimeRaw !== timeline.head.reportDateTimeRaw || series.status !== timeline.head.operation)) flushSeries();
+          if (series == null) series = { reports: new Map(), reportDateTimeRaw: timeline.head.reportDateTimeRaw, status: timeline.head.operation, firstMs: now.monotonicMs, lastMs: now.monotonicMs };
           series.reports.delete(mine);
           // P3-TOV-AC03 (1)・D-HOLD=A: 1 MiB を越える報は riskRows だけを除いた写しで置く（束には数え、1 件なら flushSeries で数える）。無いと出せない材料を 64 件まで持つ。
           series.reports.set(mine, estimate(timeline) > QUEUE_BYTES ? { ...timeline, riskRows: null } : timeline);

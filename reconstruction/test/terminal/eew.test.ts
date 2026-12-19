@@ -216,3 +216,57 @@ describe("P4-TERMINAL-WORDS-001 訂正の報の題名", () => {
     expect(terminal()([reportUnit(reportOf("synthetic_VXSE53_correction.xml", "U-Q"))])[1]).toBe(band("震源・震度に関する情報", "16:35:00"));
   });
 });
+
+describe("P4-TERMINAL-MARKS-001 緊急地震速報の表の並び", () => {
+  it("P4-TMK-T03 acceptance / AC03: 区域は予測震度の強い順で、同じ値は電文の順。行の中の組は変わらない", () => {
+    const big = terminal()(eewUnits(["77_01_26_240613_VXSE45.xml"])[0]);
+    expect.soft(big.slice(big.findIndex((text) => text.startsWith("予測震度 ")) + 1).slice(0, 10)).toEqual([
+      "6弱         愛媛県南予        23:15:04      階級1",
+      "5強         高知県西部        23:15:05      階級1",
+      "5弱〜5強    大分県南部        到達と推測    階級1",
+      "5弱〜5強    愛媛県中予        到達と推測",
+      "5弱         大分県中部        到達と推測    階級2",
+      "5弱         宮崎県北部平野部  23:15:10      階級1",
+      "4〜5弱      大分県北部        到達と推測    階級1",
+      "4〜5弱      愛媛県東予        到達と推測",
+      "4〜5弱      山口県東部        到達と推測    階級1",
+      "4〜5弱      広島県南西部      到達と推測    階級1"]);
+    expect.soft(big).toContain("最大予測震度 6弱  愛媛県南予");
+
+    // 実の電文に無い値（不明・空・片側だけ不明・程度以上・0）は、区域ごとの ForecastInt を書き換えた合成の報で見る。
+    const values: readonly (readonly [string, string])[] = [["愛媛県南予", "<From>不明</From><To>不明</To>"], ["高知県西部", "<To>over</To>"],
+      ["大分県南部", "<From>不明</From><To>7</To>"], ["大分県中部", "<From>0</From><To>0</To>"], ["愛媛県中予", "<From>5-</From><To>5-</To>"],
+      ["大分県北部", "<From>5-</From><To>over</To>"], ["愛媛県東予", "<From>4</From><To>5+</To>"], ["山口県東部", "<From>5+</From><To>5+</To>"],
+      ["広島県南西部", "<From>5-</From><To>不明</To>"]];
+    const transform = (xml: string): string => {
+      const at = xml.indexOf("<Forecast>");
+      return xml.slice(0, at) + values.reduce((body, [name, value]) => {
+        const next = body.replace(new RegExp(`(<Name>${name}</Name>.*?<ForecastInt>).*?(</ForecastInt>)`, "s"), `$1${value}$2`);
+        expect(next).not.toBe(body);
+        return next;
+      }, xml.slice(at));
+    };
+    const [mixed] = eewUnits([{ path: "77_01_04_240613_VXSE45.xml", transform }]);
+    const wide = terminal()(mixed), narrow = terminal(30)(mixed);
+    expect.soft(wide.slice(wide.findIndex((text) => text.startsWith("予測震度 ")) + 1).slice(0, 9)).toEqual([
+      "不明〜7      大分県南部    23:15:03",
+      "5強          山口県東部    23:15:13",
+      "4〜5強       愛媛県東予    23:15:13",
+      "5弱程度以上  大分県北部    23:15:09",
+      "5弱          愛媛県中予    23:15:08",
+      "5弱〜不明    広島県南西部  23:15:19",
+      "0            大分県中部    23:15:04      階級1",
+      "不明         愛媛県南予    到達と推測",
+      "             高知県西部    23:15:02"]);
+    expect.soft(narrow.slice(narrow.indexOf("大分県南部")).slice(0, 18)).toEqual([
+      "大分県南部", "  不明〜7  23:15:03",
+      "山口県東部", "  5強  23:15:13",
+      "愛媛県東予", "  4〜5強  23:15:13",
+      "大分県北部", "  5弱程度以上  23:15:09",
+      "愛媛県中予", "  5弱  23:15:08",
+      "広島県南西部", "  5弱〜不明  23:15:19",
+      "大分県中部", "  0  23:15:04  階級1",
+      "愛媛県南予", "  不明  到達と推測",
+      "高知県西部", "  23:15:02"]);
+  });
+});
