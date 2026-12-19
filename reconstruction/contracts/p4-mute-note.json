@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "82edbf587f3025990c3f712d27e1ad4783358c35b9f70fd5a2a8a4e25b4cbc83",
+    "sha256": "f4acc3a350e83acd53624acb1325093cda9d0813ad6e2b35465af5bf9950a4bd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -96,7 +96,7 @@
     "contractId": "P4-MUTE-NOTE-001",
     "mode": "implementation",
     "objective": "CLI の mute の注意文（mute の返事の 2 行目と、起動し直した時の 1 行の後半）を、今の通知の設定（notify の分野の ON・OFF と sound）で門が実際に通すものから書き、条件のある mute の間に notify・sound を変えて注意文の字が変わるときは、その返事の後にも注意文を 1 行出す（構造的欠陥台帳 207、外部レポートの D1。直す向きは統合担当の決め P4-MN-D-FIX=A、字は作者に見せる P4-MN-D-WORDS）。場面: 23:00 `notify eew off` → 23:00:10 `mute eew:critical`。今は返事に『  ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。』と出るが、23:10 の緊急地震速報の警報（段 critical）は通知も音も出ない。直した後は返事が出ないことを書く。門の判定（P3-CLI-AC13 (3)、作者裁定 Q-CLI-O2-AUTHOR・P3-CLI-D-O2-CRITICAL=A）と、通知・音の出方は変えない",
-    "baseOid": "unassigned",
+    "baseOid": "349de191062e29f48cf810c7adb7cb34fa8e0018",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

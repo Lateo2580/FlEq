@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "6522a1e7fe479a6be31da272fe229d024de2c02e8fe3ba8ee160225c3bec8b34",
+    "sha256": "21bc0030214769cb698da8cb169251723aee5936ae8fcc6f960335d272c3fb9e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -73,7 +73,7 @@
     "contractId": "P4-REPL-SAVE-OVERLAY-001",
     "mode": "implementation",
     "objective": "REPL の設定の保存が、この起動で前に保存できた欄を、別の欄を保存するたびに書き直すのをやめる（構造的欠陥台帳 208、外部レポートの D2。直し方は下調べの案 A で、採るのは作者の裁定 P4-RSO-D-FIX=A）。10:00 に REPL で sound off、10:05 に別の端末で fleq config set sound true、10:10 に REPL で clock now と打っても、設定ファイルの sound は true のままで、次の起動で通知音が鳴る。今のまま: 保存で重ねる欄の列挙（P3-CLI-AC17 (5)・AC26 (3)）、保存の失敗の扱いと 2 つの文、保存の直列と「もう 1 回要る」の印、保存ごとの読み直し、書き込みの手順（P3-CLI-D-WRITE）、メモリの値と通知の門、終了の待ちと診断（P3-CLI-AC18 (3)・P3-REPL-CLOSED-001）",
-    "baseOid": "unassigned",
+    "baseOid": "9349fb590ec0da085baa5986dcd487077ccb8570",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
