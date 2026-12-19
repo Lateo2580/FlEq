@@ -9,6 +9,7 @@ import type { TsunamiIntent, TsunamiUnitState, TsunamiUnitStep } from "../../con
 import { createNotificationGate } from "../../src/cli/notification-gate";
 import type { NotificationSettings } from "../../src/cli/notification-gate";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
+import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
 import { recoveryNotices } from "../../src/units/tsunami/tsunami-unit";
 import { envelope, harnessedRoot as ownedRoot, manualAdapter, startHarness, submit } from "../execution-split/owner-harness";
 import type { Harness } from "../execution-split/owner-harness";
@@ -30,7 +31,7 @@ const xmlOf = (at: string, areas: Areas, options: { infoType?: "発表" | "取�
 
 const tick = (second: number) => clock(4_070_908_800_000 + second * 1_000, second);
 const raw = (second: number) => new Date(4_070_908_800_000 + second * 1_000).toISOString().replace(".000Z", "Z");
-const send = (state: TsunamiUnitState, second: number, areas: Areas, options: Parameters<typeof xmlOf>[2] = {}, origin: "replay" | "recovery" = "replay") =>
+const send = (state: TsunamiUnitState, second: number, areas: Areas, options: Parameters<typeof xmlOf>[2] = {}, origin: "live" | "replay" | "recovery" = "replay") =>
   receive(state, decodeXml(xmlOf(raw(second), areas, options), "VTSE41", undefined, origin), tick(second));
 const pending = (state: TsunamiUnitState) => state.intents.filter((item) => item.disposition === "pending").map((item) => `${item.channel}:${item.payload.level}`);
 const levels = (step: TsunamiUnitStep) => step.intents.map((item) => `${item.channel}:${item.payload.level}`);
@@ -38,14 +39,15 @@ const delivered = (state: TsunamiUnitState, channels: readonly ("desktop" | "sou
   intentUpdate: state.intents.filter((item) => channels.includes(item.channel)).map((item) => ({ ...item, attempts: 1, disposition: "delivered" as const, lossReason: null })) }).state;
 // 段のほかは直す前の木と同じ続報（AC04 (2)）。
 const shape = (item: TsunamiIntent) => ({ id: item.id, title: item.payload.title, body: item.payload.body, expiresAt: item.expiresAt, group: item.priorityGroup });
-const major = () => send(emptyState(), 0, MAJOR).state;
+const major = (origin: "live" | "replay" = "replay") => send(emptyState(), 0, MAJOR, {}, origin).state;
 // 出し終えた後の続報（P3-C5-NOTICE-LEVELS の式の段だけで決まる続報）。
 const formula = () => send(delivered(major(), ["desktop", "sound"], 1), 2, EXPANDED);
 
 describe("P4-TSUNAMI-REPLACE-LEVEL-001 unit", () => {
   // 実不具合（台帳 202、外部レポートの B2）。受入条件 AC01・AC02。
   it("P4-TRL-T01 regression / AC01・AC02: 区域拡大の続報が未配送の大津波警報を置き換えても critical のまま、mute tsunami:critical の門を通る", () => {
-    const step = send(major(), 2, EXPANDED);
+    // live の受信（dmdata から届いた報）で確かめる。ほかの unit の試験は replay。
+    const step = send(major("live"), 2, EXPANDED, {}, "live");
     const notices = step.state.intents.filter((item) => item.disposition === "pending");
     expect(notices.map((item) => [item.channel, item.payload.level, item.priorityGroup, item.payload.title])).toEqual([
       ["desktop", "critical", "normalTsunamiEmergency", "大津波警報"], ["sound", "critical", "normalTsunamiEmergency", "大津波警報"]]);
@@ -92,15 +94,23 @@ describe("P4-TSUNAMI-REPLACE-LEVEL-001 unit", () => {
 
     // (e1) 件数だけ満杯: 続報が同じ系列の desktop・sound を置き換えるので 128 件のまま入り、critical。
     const seed = live.intents[0];
+    const other = "normal/VTSE41/20980101000001";
     const filler = (count: number, body: string) => Array.from({ length: count }, (_, index): TsunamiIntent => ({ ...seed,
-      id: `filler-${index}`, subject: "normal/VTSE41/20980101000001", payload: { ...seed.payload, body } }));
+      id: `filler-${index}`, subject: other, source: { ...seed.source, subject: other }, payload: { ...seed.payload, body } }));
     const full = send({ ...live, intents: [...live.intents, ...filler(126, "試験")] }, 2, EXPANDED);
     expect([levels(full), full.state.intents.length, full.diagnostics]).toEqual([["desktop:critical", "sound:critical"], 128, []]);
     expect(full.intents.map(shape)).toEqual(base);
-    // (e2) byte の上限で断る: 続報は入らず、古い critical が残る。
-    const heavy = send({ ...live, intents: [...live.intents, ...filler(1, "x".repeat(131_072))] }, 2, EXPANDED);
+    // (e2) byte の上限で断る（容量は引き継いだ段の形で数える、AC04 (5)）: desktop の続報を収める形が、予約込みで warning なら
+    // 131,072 byte ちょうど、critical なら 131,073 byte になる入力。続報は入らず、古い critical が残る（先例 P3-IUR-T01）。
+    const next = decodeXml(xmlOf(raw(2), EXPANDED), "VTSE41");
+    const [warned] = receive(delivered(live, ["desktop", "sound"], 1), next, tick(2)).intents;
+    const sized = (items: readonly TsunamiIntent[]) => Buffer.byteLength(JSON.stringify(items)) + items.reduce((sum, item) => sum + deliveryGrowth(item), 0);
+    const form = (pad: number, level: "warning" | "critical") => [live.intents[1], ...filler(1, "x".repeat(pad)), { ...warned, payload: { ...warned.payload, level } }];
+    const pad = 131_072 - sized(form(0, "warning"));
+    expect([sized(form(pad, "warning")), sized(form(pad, "critical"))]).toEqual([131_072, 131_073]);
+    const heavy = receive({ ...live, intents: [...live.intents, ...filler(1, "x".repeat(pad))] }, next, tick(2));
     expect(heavy.intents).toEqual([]);
-    expect(heavy.state.intents.slice(0, 2)).toEqual(live.intents);
+    expect(heavy.state.intents).toEqual([...live.intents, ...filler(1, "x".repeat(pad))]);
     expect(heavy.diagnostics).toMatchObject([{ reason: "notificationCapacityEvicted", count: 2 }]);
   });
 });

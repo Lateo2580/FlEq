@@ -22,7 +22,7 @@ function clock(wallTimeMs: number, monotonicMs = 0): ClockReading {
 }
 
 let sequence = 0;
-function decodeXml(xml: string, headType: string, inputId = `input-${++sequence}`, origin: "replay" | "recovery" = "replay"): DecodedMaterial {
+function decodeXml(xml: string, headType: string, inputId = `input-${++sequence}`, origin: "live" | "replay" | "recovery" = "replay"): DecodedMaterial {
   const entered = ingestXmlData({ inputId, inputSequence: 1, receivedAt: 0, origin, kind: "replay", headType, body: Buffer.from(xml) });
   if (entered.kind !== "accepted") throw new Error(entered.diagnostic.reason);
   const decoded = decodeMaterial(entered.item);
