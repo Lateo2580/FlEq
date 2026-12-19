@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "21bc0030214769cb698da8cb169251723aee5936ae8fcc6f960335d272c3fb9e",
+    "sha256": "923ca3dda3af222136eddeed7f374b9bc9a8562835c38683f5fe8386e147406b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -14,7 +14,7 @@
         "recommended": "A",
         "provisional": "A",
         "status": "確定（作者、2026-12-19 16:25 まで）",
-        "ruling": "A（作者が 2026-12-19 16:24 の問い〔AskUserQuestion〕で選んだ label「案 A で直す（推奨）」。選択肢の説明は統合担当の字で「時計や表示の変更で、別の端末で直した設定が巻き戻らなくなる。上の (1)〜(3) の差を受け入れる。」。問いの字も統合担当の字で「D2（別の端末で直した設定が巻き戻る）を直す案 A で直しますか？」。問いに並べた「案 A で新しく変わる出方」の (1)〜(3) は P4-RSO-AC04 (8) に、「案 A でも今と同じまま残るもの」の 2 つは AC04 (7) の (i)(ii) に写した。(8) の場面の字は統合担当の字で、問いの字に無い前提（(2)(3) で B を A の 10:00 の保存の後に起動する順、(3) の初めの設定ファイルの eew false）と「起動し直すまでメモリのまま」の文を足した。AC04 (7) の (iii) は問いに並べていない（今と同じ動き）。問いと答えの原文は作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の D2。作者に見せた選択肢は「案 A で直す（推奨）」と「直さない」の 2 つで、この分岐の A・B・C の字は下調べの案を統合担当がまとめた字。P4-RSO-AC05 (1) の P3-CLI-D-O2-WRITE の改めは、この裁定による）",
+        "ruling": "A（作者が 2026-12-19 16:24 の問い〔AskUserQuestion〕で選んだ label「案 A で直す（推奨）」。選択肢の説明は統合担当の字で「時計や表示の変更で、別の端末で直した設定が巻き戻らなくなる。上の (1)〜(3) の差を受け入れる。」。問いの字も統合担当の字で「D2（別の端末で直した設定が巻き戻る）を直す案 A で直しますか？」。問いに並べた「案 A で新しく変わる出方」の (1)〜(3) は P4-RSO-AC04 (8) に、「案 A でも今と同じまま残るもの」の 2 つは AC04 (7) の (i)(ii) に写した。(8) の場面の字は統合担当の字で、問いの字に無い前提（(2)(3) で B を A の 10:00 の保存の後に起動する順、(3) の初めの設定ファイルの eew false）と「起動し直すまでメモリのまま」の文を足した。AC04 (7) の (iii) は問いに並べていない（今と同じ動き）。(8) の (3) は、後の P4-RSO-D-NOTIFY-EEW-ON=A で今と同じ結果に改めた（この ruling の label と問いの字は変えない）。問いと答えの原文は作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の D2。作者に見せた選択肢は「案 A で直す（推奨）」と「直さない」の 2 つで、この分岐の A・B・C の字は下調べの案を統合担当がまとめた字。P4-RSO-AC05 (1) の P3-CLI-D-O2-WRITE の改めは、この裁定による）。後の P4-RSO-D-SOUND-NOTIFY-KEEP と P4-RSO-D-FIELDS で、案 A を当てる欄は waitTipIntervalMin・promptClock・eewLog の 3 つになった",
         "reason": "書けた欄を書き直さないので、別の端末の fleq config set・unset の変更を、REPL が後で別の欄を保存するときに消さない（P3-CLI-D-O2-WRITE の reason「読み直して重ねるのは、別の端末の fleq config set の欄を REPL の古い中身で消さないため」と同じ向き）。失敗した変更は次の保存で書くので、今より書かれる物が減らない（P3-REPL-CLOSED-001 の P3-RC-AC03 (2)「最後の変更は保存できた」を保つ）。B では、10:00 の sound off の保存が失敗し 10:10 の clock now の保存が成功すると、sound off がどこにも書かれない。外部レポートの合格条件案「保存成功した変更だけを消し込む。保存中に同じ項目を再編集した分と保存失敗分は残す。別項目の操作で他の保存済み設定を再適用しない」に合うのは A"
       },
       {
@@ -27,9 +27,82 @@
         "recommended": "B（資料の label の「（推奨）」）",
         "provisional": "B",
         "status": "確定（作者、2026-12-19 17:12 までに）",
-        "ruling": "B（作者が 2026-12-19 17:12 までに選んだ label「mute を消した変更だけ今と同じ（推奨）」。question と A・B・C は、作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の「## 3 回目」の「### D2」の問いと選択肢の字を写した（資料の並びは B・A・C の順）。条文は P4-RSO-AC04 (1)(2)(9)。選択肢の字の「期限切れで消した変更」には、起動のときに終わりを過ぎていた mute を起動の後に消す変更（repl.ts:535）も入れて読む（統合担当の読み。どちらも mute の期限が過ぎて欄を消す変更）。前提の訂正のうち作者に見せた物と見せていない物は Q-RSO-AUTHOR-PREMISES）",
-        "detailOfB": "mute の欄を消した変更（mute off・mute の期限・起動の後の過ぎた mute の削除）だけは、書けた後も後の保存のたびに mute の欄を消す（今と同じ）。mute を置いた変更（mute・mute <長さ>・条件つき）は案 A のまま、書けたら後の保存で書かない。入出力: 場面 (a) の 10:10 の保存は mute の欄を消し、10:11 の起動にミュートは無い（今と同じ）。代わりに残る差（今と同じ動き）: 10:00 に A で mute off を打った後（または A の mute が期限で明けた後）、10:05 に REPL B か手の書き換えで置いた mute は、10:10 に A で別の欄（clock now など）を保存すると消え、起動し直すとミュートは無い（mute の削除にだけ D2 の巻き戻りが残る）。変わらないもの: AC04 (8) (1)（10:40 の B の保存は 10:10 に書けた B の mute を書き戻さない）、AC01 (3)、T01 (4)、T03。効かないもの: 場面 (b) の eewlog fields と AC04 (8) (2)(3) の notify。B を採るときに直す字: AC04 (1)(2) と Q-RSO-UNCHECKED (2) に mute の削除の決まりを足す、AC05 (1) の P3-CLI-D-O2-WRITE の改めの字に同じ決まりを添える、T01 (6) の期待を「mute の欄が無い」にする（直す前の木でも通る行になり、T01 の behavior と artifactRequirements の「7 行とも落ちる」「7 行が落ち」は (6) を除く行になる）。コードの範囲: settings.ts の createSettingsSaver と repl.ts の changed の行（allowedPaths の中）で取れる（r2 で統合担当が起こした B の中身。r3 で一覧の字を全部当てた）",
+        "ruling": "B（作者が 2026-12-19 17:12 までに選んだ label「mute を消した変更だけ今と同じ（推奨）」。question と A・B・C は、作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の「## 3 回目」の「### D2」の問いと選択肢の字を写した（資料の並びは B・A・C の順）。条文は P4-RSO-AC04 (1)(2)(9)。選択肢の字の「期限切れで消した変更」には、起動のときに終わりを過ぎていた mute を起動の後に消す変更（repl.ts:535）も入れて読む（統合担当の読み。どちらも mute の期限が過ぎて欄を消す変更）。前提の訂正のうち作者に見せた物と見せていない物は Q-RSO-AUTHOR-PREMISES）後の P4-RSO-D-SOUND-NOTIFY-KEEP で、notify・mute・sound は今と同じに戻した。後の P4-RSO-D-FIELDS で、「EEW ログの場面は案 A のまま」の eewLogFields も今と同じに戻した。",
+        "detailOfB": "mute の欄を消した変更（mute off・mute の期限・起動の後の過ぎた mute の削除）だけは、書けた後も後の保存のたびに mute の欄を消す（今と同じ）。mute を置いた変更（mute・mute <長さ>・条件つき）は案 A のまま、書けたら後の保存で書かない。入出力: 場面 (a) の 10:10 の保存は mute の欄を消し、10:11 の起動にミュートは無い（今と同じ）。代わりに残る差（今と同じ動き）: 10:00 に A で mute off を打った後（または A の mute が期限で明けた後）、10:05 に REPL B か手の書き換えで置いた mute は、10:10 に A で別の欄（clock now など）を保存すると消え、起動し直すとミュートは無い（mute の削除にだけ D2 の巻き戻りが残る）。変わらないもの: AC04 (8) (1)（10:40 の B の保存は 10:10 に書けた B の mute を書き戻さない）、AC01 (3)、T01 (4)、T03。効かないもの: 場面 (b) の eewlog fields と AC04 (8) (2)(3) の notify（(3) は後の P4-RSO-D-NOTIFY-EEW-ON で別の例外にした）。B を採るときに直す字: AC04 (1)(2) と Q-RSO-UNCHECKED (2) に mute の削除の決まりを足す、AC05 (1) の P3-CLI-D-O2-WRITE の改めの字に同じ決まりを添える、T01 (6) の期待を「mute の欄が無い」にする（直す前の木でも通る行になり、T01 の behavior と artifactRequirements の「7 行とも落ちる」「7 行が落ち」は (6) を除く行になる）。コードの範囲: settings.ts の createSettingsSaver と repl.ts の changed の行（allowedPaths の中）で取れる（r2 で統合担当が起こした B の中身。r3 で一覧の字を全部当てた）。r6 の注記: 「mute を置いた変更は案 A のまま、書けたら後の保存で書かない」と T01 (8) の値は、後の P4-RSO-D-SOUND-SIDE で AC04 (2) の例外（設定ファイルの方が多く出す時だけ残す）に替えた。mute の削除を書き続ける結果は同じ",
         "reason": "事実（a05f9912 で行を開いた）: repl.ts:139 は引数なしの mute を期限なし・条件なしにする。:321〜:326 の mute off は、A の mute の有無によらず changed.mute を null にして保存を要求する（場面 (a) は「既に」の返事も起動の順も要らない）。settings.ts:373 は overlay の mute が null なら欄を消し、:374 は値なら置く。案 A では 10:00 に書けた A の削除は 10:10 の保存に入らず、B の mute が残る。repl.ts:255 は until が null の mute を期限なしとして戻し、cli.ts:372 が repl.ts:264 の『ミュート中です（mute off まで）。』を起動で出す。notification-gate.ts:62〜:67 は条件の無い mute で緊急地震速報の critical も止める。場面 (b) は repl.ts:474〜:483（:478 の「既に」で保存しない）。EEW ログの M値・深さの行は、起動の値の eewLogFields で magnitude が false でない時だけ書く（terminal/eew-log.ts:69・:117）。2 巡目のヘルツのレビューの P2（(a)）と P3（(b)）"
+      },
+      {
+        "id": "P4-RSO-D-NOTIFY-EEW-ON",
+        "kind": "作者",
+        "question": "D2: 同じ機械で FlEq を 2 つ同時に起動している時だけの場面。FlEq 2 で後から打った notify eew off を、ミュートと同じく FlEq 1 の保存で ON に戻しますか？（FlEq 1 で on → 後に起動した FlEq 2 で off → FlEq 1 で clock now → 起動し直す）",
+        "A": "「Yes、ON に戻す」: 「今と同じ。起動し直すと緊急地震速報の通知が出る。リーベならこれ。理由（既にある決まり）: ミュートを消した変更は後の保存でも消したままにする、と 17:12 に決めた。音と通知が出る側を残す決めと同じになる。」",
+        "B": "「No、OFF を残す」: 「今の案のまま。最後に保存した FlEq 2 の OFF が残り、起動し直すと緊急地震速報の通知が出ない。」",
+        "recommended": "A（資料の A の説明の「リーベならこれ」。label に「（推奨）」は無い）",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 の 5 回目〔17:55 までに〕）",
+        "ruling": "A（作者が選んだ label「Yes、ON に戻す」。question と A・B は、作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の「## 5 回目」の「### D2（後から打った notify eew off）」の聞き直しの原文と選択肢の原文を写した。初めの問いの原文は REPL 1・REPL 2 の字で、作者の問い返し「質問ですが、REPLの複数端末からの操作とはどのようなシチュエーションなのでしょうか？」の後に FlEq 1・FlEq 2 の字で聞き直した。条文は P4-RSO-AC04 (2) の例外の notify と (8) (3)。答えの範囲は緊急地震速報の通知（notify eew）で FlEq 1 が打った ON。後の P4-RSO-D-SOUND-SIDE で全部の分野と mute に広げた）後の P4-RSO-D-SOUND-NOTIFY-KEEP で、notify・mute・sound は今と同じに戻した。",
+        "reason": "16:24 に作者が受け入れた AC04 (8) (3) の「OFF のまま残り、起動し直すと緊急地震速報の通知が出ない」を、今と同じ「ON に戻る」へ改める。向きは P4-RSO-D-REVERSE-MUTE=B と同じで、別の FlEq の後の保存と REPL の保存が食い違う時に、起動し直した後に通知が出る側を残す。逆向き（AC04 (8) (2)、REPL の OFF が別の FlEq の後の ON を消さない）は案 A のまま"
+      },
+      {
+        "id": "P4-RSO-D-SOUND-SIDE",
+        "kind": "作者",
+        "question": "D2: 同じ機械で FlEq を 2 つ起動している時、notify と mute は、音と通知が出る側の値を残しますか？",
+        "A": "「出る側を残す」: 「ほかの分野の ON と、緊急地震速報を鳴らす条件つきのミュートも戻る。代わりに FlEq 2 で意図して打った OFF も FlEq 1 の次の保存で ON に戻る。リーベならこれ。理由（既にある決まり）: 17:12 と 17:5x の答えと同じく、音と通知が出る値を残す。」",
+        "B": "「緊急地震速報の ON だけ」: 「ほかは最後に保存した値が残る。FlEq 1 の mute eew:critical の後に FlEq 2 で条件の無い mute を打つと、FlEq 1 が保存しても緊急地震速報は鳴らない（今は鳴る）。」",
+        "recommended": "A（資料の A の説明の「リーベならこれ」。label に「（推奨）」は無い）",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 18:15 までに）",
+        "ruling": "A（作者が選んだ label「出る側を残す」。question と A・B は、作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の「## 6 回目」の「### D2」の問いと選択肢の原文を写した。条文は P4-RSO-AC04 (2) の例外と (10)・(11)。A の代わりの差の場面は同じ節のチャットに書いた場面で、AC04 (11) に写した。r6 で条文を「今と同じく REPL の値を書き、設定ファイルの方が多く出す時だけ残す」の 1 文にした（r5 の「決まらない組は設定ファイルを残す」は答えの字に無く、緊急地震速報が今より鳴らない列を作ったので外した）。比べられない mute の組（AC04 (10)）は今と同じ結果で、作者に見せていない統合担当の読み。sound はこの問いの外で、Q-RSO-SOUND-FIELD で聞く）後の P4-RSO-D-SOUND-NOTIFY-KEEP で、notify・mute・sound は今と同じに戻した。",
+        "reason": "P4-RSO-D-REVERSE-MUTE=B と P4-RSO-D-NOTIFY-EEW-ON=A と同じ向きで、2 つの FlEq の保存が食い違う時に、起動し直した後に音と通知が出る値を残す。r4 のヘルツの P1（FlEq 1 の mute eew:critical の後に FlEq 2 の条件の無い mute、FlEq 1 の保存の後に緊急地震速報が鳴らない）と P2（notify eew on の後の all:on で例外が外れる）は、この決まりで今と同じ結果になる"
+      },
+      {
+        "id": "P4-RSO-D-SOUND-NOTIFY-KEEP",
+        "kind": "作者",
+        "question": "D2（別の端末で変えた設定が REPL の保存で上書きされる件）: 音と通知の設定（notify・mute・sound）は今のままにして、ほかの設定だけ直しますか？",
+        "A": "「音と通知は今のまま」: 「時計や表示などは上書きされなくなる。音と通知は今までどおりで、別の端末の変更は REPL の保存で元に戻る。緊急地震速報が今より出なくなる場面は無い。リーベならこれ。理由（数えた値）: 音と通知の設定は今と同じ値を書くので、出なくなる場面が 0 になる。」",
+        "B": "「D2 を入れない」: 「今のまま。どの設定も、別の端末の変更が REPL の保存で上書きされる。」",
+        "recommended": "A（資料の A の説明の「リーベならこれ」。label に「（推奨）」は無い）",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 19:28 までに）",
+        "ruling": "A（作者が選んだ label「音と通知は今のまま」。question と A・B は、作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の「## 7 回目」の「### D2」の問いと選択肢の原文を写した。条文は P4-RSO-AC01・AC04 (1)(2)(7) (iv)・AC08、試験は T05。案 A を当てる欄は waitTipIntervalMin・promptClock・eewLog・eewLogFields。P4-RSO-D-REVERSE-MUTE・P4-RSO-D-NOTIFY-EEW-ON・P4-RSO-D-SOUND-SIDE の条文と、Q-RSO-SOUND-FIELD は、この裁定で外した）。後の P4-RSO-D-FIELDS で、案 A を当てる欄から eewLogFields を外した。A の字「緊急地震速報が今より出なくなる場面は無い」には、作者が受け入れた例外がある（P4-RSO-AC08 と同じ分け方: 値が原因の例外は、2 つの process のほぼ同時の保存の P4-RSO-AC04 (10) (c)、P4-RSO-D-CONCURRENT-SAVE-ACCEPT=A。fleq init の成否を通じた差は P4-RSO-AC04 (10) (a)(b)、P4-RSO-D-INIT-ACCEPT=A）",
+        "reason": "notify・mute・sound に別の端末の値を残す決まりを足すと、r5・r6 の 2 巡続けて、ヘルツが緊急地震速報が今より出ない並びを見つけた（r5 の P1 は sound、r6 の P1 は 2 本）。この 3 つを今と同じ値で書けば、その並びは 0 になる。代わりに、別の端末で変えた notify・mute・sound が REPL の保存で戻る今の動きが残る（AC04 (7) (iv)、作者に見せた場面）"
+      },
+      {
+        "id": "P4-RSO-D-FIELDS",
+        "kind": "作者",
+        "question": "EEW ログに記録する項目（eewlog fields）は、直さず今のままでよいですか？",
+        "A": "「Yes、今のまま」: 「別の端末で変えた項目は、REPL の保存で元に戻る。緊急地震速報の音が今より出なくなる場面は増えない。リーベならこれ。理由（数えた値）: 音が出なくなる場面が 0 のまま。」",
+        "B": "「No、項目も直す」: 「別の端末で変えた項目が残る。代わりに、REPL で sound on にした後で別の端末が sound を OFF にすると、eewlog fields を打っても音が ON に戻らない場面ができる（今は戻る）。」",
+        "recommended": "A（資料の A の説明の「リーベならこれ」。label に「（推奨）」は無い）",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 19:47 までに）",
+        "ruling": "A（作者が選んだ label「Yes、今のまま」。question と A・B は、作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の「## 8 回目」の「### D2（eewLogFields）」の問いと選択肢の原文を写した。eewLogFields は案 A から外し、今と同じく REPL が変えた項目を保存のたびに書く。案 A を当てるのは waitTipIntervalMin・promptClock・eewLog の 3 欄。経緯: r8 で統合担当が決め、19:28 の答えの「ほかの設定だけ直しますか？」より直す範囲を狭くするので 19:38 にチャットで知らせ、その後の問いで作者が答えた。条文は P4-RSO-AC04 (1)(2)(7) (v)(9)、試験は T01 と T05 (8)）",
+        "reason": "支えは、作者が 7 回目の問いで選んだ字（P4-RSO-D-SOUND-NOTIFY-KEEP の A）「緊急地震速報が今より出なくなる場面は無い」。この字と、8 回目の問いで選んだ字（この分岐の A）「音が出なくなる場面が 0 のまま」には、作者が受け入れた例外がある（P4-RSO-AC08 と同じ分け方: 値が原因の例外は、2 つの process のほぼ同時の保存の P4-RSO-AC04 (10) (c)、P4-RSO-D-CONCURRENT-SAVE-ACCEPT=A。fleq init の成否を通じた差は P4-RSO-AC04 (10) (a)(b)、P4-RSO-D-INIT-ACCEPT=A）。eewLogFields にも案 A を当てると、ヘルツ r7 の P1 の列でこの字が破れるので、「ほかの設定だけ直す」よりこちらを優先した。eewlog fields <項目> は今と同じ値を打つと『既に ON です』などで保存しないので、eewLogFields に案 A を当てると、起動し直した後のメモリの項目が今と違い、後で打つ eewlog fields が保存するかどうかまで今と変わる。保存しないと、その保存で書くはずだった sound・mute の書き戻りが起きず、緊急地震速報の音や通知が今より出ない並びができる（ヘルツ r7 の P1: eewlog fields magnitude off → 手で magnitude true → clock now → 起動し直す → sound on → 別の端末で fleq config set sound false → eewlog fields magnitude on。今は保存して sound true、r7 は保存せず sound false）。ほかの 3 欄は REPL で今と同じ値を打っても保存するので、この経路は無い"
+      },
+      {
+        "id": "P4-RSO-D-INIT-ACCEPT",
+        "kind": "作者",
+        "question": "fleq init の確認待ちの間に設定が変わった時の、成功と中止の差（場面 2）を受け入れますか？",
+        "A": "「Yes、受け入れる」: 「別の端末の変更が残っていれば init は中止になり、やり直しが要る。リーベならこれ。理由（既にある決まり）: init は、途中で設定が変わったら中止する作りになっている。」",
+        "B": "「No、この修正を適用しない」: 「今のまま。時計・表示の間隔・EEW ログの on/off も、別の端末で変えた値が REPL の保存で元に戻る。」",
+        "recommended": "A（資料の A の説明の「リーベならこれ」。label に「（推奨）」は無い）",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 19:47 までに）",
+        "ruling": "A（作者が選んだ label「Yes、受け入れる」。question と A・B は、作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の「## 8 回目」の「### D2（fleq init の成否）」の問いと選択肢の原文を写した。チャットの場面 2 に書いたのは、今は成功する init が中止になる列〔AC04 (10) (b) と同じ形〕と、「逆に、今は中止になる形が成功することもある」の 1 文〔(10) (a)〕。(10) (c) の競り合いはこの時は見せていないので、この答えに入れない。後の P4-RSO-D-CONCURRENT-SAVE-ACCEPT で聞いた）",
+        "reason": "別の端末の変更が REPL の保存で消えなくなるので、init が照らす設定ファイルの中身が今と変わり、成功と中止が入れ替わる。init の照合の決まり（途中で変わったら断る）は変えない"
+      },
+      {
+        "id": "P4-RSO-D-CONCURRENT-SAVE-ACCEPT",
+        "kind": "作者",
+        "question": "ほぼ同時の保存で変更が消える場面が、今と変わること（場面 2）を受け入れますか？",
+        "scene": "**場面 2（問い 2）: 2 つのプログラムが、ほぼ同時に設定を保存した時**\n\n後から書いた側が、先の変更を古い値で上書きする。これは今もある。\n- 例: `fleq init` で Y を押した直後、書き終わるまでのごく短い間に、REPL の `sound on` が保存される。init が古い OFF で上書きするので、FlEq を起動し直すと緊急地震速報も音が出ない。REPL が次に設定を保存すれば ON に戻る。`notify` と `mute` も同じ。\n\nD2 の修正で、次の 2 つが変わる。\n- この上書きが、今は起きない場面で起きることがある。逆に、今は起きる場面で起きなくなることもある。\n- 時計・表示の間隔・EEW ログの on/off は、上書きされると、REPL が次に保存しても戻らない（今は戻る）。\n\n前の問いで「緊急地震速報の音が今より出なくなる場面は 0」と書いたけれど、これがその例外になる。ごめんね。確認のやり方を増やす直しも調べたけれど、全部は防げず、関係ない保存でも init が中止になるので勧めない。",
+        "A": "「Yes、受け入れる」: 「別の端末で変えた時計・表示の間隔・EEW ログの on/off が、REPL の保存で消えなくなる。ほぼ同時の保存では、sound の ON が消える場面が今と変わる。リーベならこれ。理由（数えた値）: 重なるのは init が書き終わるまでのごく短い間だけで、sound は REPL の次の保存で戻る。」",
+        "B": "「No、D2 の修正を適用しない」: 「今のまま。別の端末で変えた時計・表示の間隔・EEW ログの on/off は、REPL の保存で元に戻る。」",
+        "recommended": "A（資料の A の説明の「リーベならこれ」。label に「（推奨）」は無い）",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 19:57 までに）",
+        "ruling": "A（作者が選んだ label「Yes、受け入れる」。question・A・B と scene〔問いの前にチャットに書いた場面 2〕は、作業ノート（repo 外）の資料/2026-12-19-夕方の問いと答え.md の「## 9 回目」の原文を写した。条文は P4-RSO-AC04 (10) (c) と AC08）",
+        "reason": "設定ファイルに錠は無く、後から書いた側が古い値で全体を上書きする競り合いは今もある。案 A は REPL の保存が書く中身を変えるので、競り合いが起きる場面と、上書きされた後に戻る欄が今と変わる"
       }
     ],
     "questionResolutions": [
@@ -43,7 +116,7 @@
         "id": "Q-RSO-UNCHECKED",
         "status": "closed",
         "source": "下調べの「確かめていない」の D2 の 2 行（「同じ欄を保存の途中で変えたとき（保存が走っている間の sound on → sound off）、案 A の版の数で取りこぼさないかは、手で組んでいない。」「mute の欄（起動で終わりを過ぎた mute を消す repl.ts:535 の保存）が案 A で同じに扱えるかは、コードを読んだだけ。」）",
-        "closed": "(1) 保存の途中で同じ欄をまた変えたとき: 入出力を P4-RSO-AC04 (2) に置き、P4-RSO-T03 (b)（rename の後の directory の sync で止めた間に sound on → sound off）で確かめる。値が同じなら外す形と、成功したら全部外す形は T03 (b) で落ち、成功の後に別の欄の変更があれば全部残す形は T03 (a) で落ちる (2) mute: 期限の timer と起動の後の過ぎた mute の削除も、ほかの REPL の変更と同じに changed の mute に当てて保存を要求する（repl.ts の arm の timer と runRepl の末尾）。mute は欄 1 つとして扱い、on の値も削除も 1 つの変更（P4-RSO-AC04 (1)）。ただし削除の変更は、書けた後も次に mute を置く変更まで後の保存で欄を消す（P4-RSO-D-REVERSE-MUTE=B、P4-RSO-AC04 (2) の例外）"
+        "closed": "(1) 保存の途中で同じ欄をまた変えたとき: 入出力を P4-RSO-AC04 (2) に置き、P4-RSO-T03 (b)（rename の後の directory の sync で止めた間に eewlog on → eewlog off）で確かめる。値が同じなら外す形と、成功したら全部外す形は T03 (b) で落ち、成功の後に別の欄の変更があれば全部残す形は T03 (a) で落ちる (2) mute: 期限の timer と起動の後の過ぎた mute の削除も、ほかの REPL の変更と同じに changed の mute に当てて保存を要求する（repl.ts の arm の timer と runRepl の末尾）。mute は欄 1 つとして扱い、on の値も削除も 1 つの変更（P4-RSO-AC04 (1)）。ただし削除の変更は、書けた後も次に mute を置く変更まで後の保存で欄を消す（P4-RSO-D-REVERSE-MUTE=B、P4-RSO-AC04 (2) の例外の mute）。r7 の注記: mute は後の P4-RSO-D-SOUND-NOTIFY-KEEP で案 A を当てない欄にした（今と同じく、REPL が変えた mute を保存のたびに書く）"
       },
       {
         "id": "Q-RSO-EXISTING-TESTS",
@@ -61,7 +134,7 @@
         "id": "Q-RSO-AUTHOR-PREMISES",
         "status": "closed",
         "source": "2026-12-19 r2（2 巡目の適合の子の P3 とヘルツの「ほかの確認」。a05f9912 で repl.ts:389・:478・:321〜:326 を開いた。走らせていない）",
-        "closed": "作者に見せた D2 の問いの字（作業ノート〔repo 外〕の資料/2026-12-19-夕方の問いと答え.md の D2）の前提の訂正。P4-RSO-D-FIX の ruling は変えない。作者に見せたか（r3、資料の「## 3 回目」の「### D2」の問いの字で照らした）: (1) は見せた（P4-RSO-D-REVERSE-MUTE の問いの「16:24 の (2)(3) の前提の訂正」、2026-12-19 17:12 までに）。(2) の手の書き換えと (3) は見せていない。(2) は (8) の受け入れた結果と同じ向きで、(3) は今と同じ動きなので、統合担当の記録とする。r2 で起こした字: (1)「問いの (2) は、B を A の 10:00 の保存より後に起動した時だけ起きます。(3) はそれに加えて、A を起動した時の設定で緊急地震速報の通知が OFF だった時だけ起きます。起きた時の結果は問いの字のとおりで、受け入れた結果は変わりません。」 (2)「問いでは『REPL を 2 つ同時に開いている時だけ』と書きましたが、REPL を開いている間に設定ファイルを手で書き換えた時も同じ形になります。」 (3)「問いに並べていない、今と同じ動きが 1 つあります。REPL で続けて 2 つ変えた直後に別の端末が設定ファイルを読めない中身にすると『保存しません』と出ますが、2 つの変更は書けています（REPL を閉じた後なら終了の 1 行と終了コード 1）。」 根拠: 字 (1) の問いの (2) は、A の 10:08 の notify eew off が『既に OFF です』になるのに、A のメモリが OFF で、B のメモリが 10:05 に ON へ変わる必要がある（repl.ts:389 の「既に」は保存しない）。B を A の 10:00 の保存の前に起動すると B のメモリは ON で、10:05 の notify eew on が『既に ON です』になり保存しない。問いの (3) は、初めの eew が false でないと A の 10:00 の notify eew on が『既に ON です』になり保存しない。字 (2) は P4-RSO-AC04 (8) の見出し。字 (3) は P4-RSO-AC04 (7) (iii)"
+        "closed": "作者に見せた D2 の問いの字（作業ノート〔repo 外〕の資料/2026-12-19-夕方の問いと答え.md の D2）の前提の訂正。P4-RSO-D-FIX の ruling は変えない。作者に見せたか（r3、資料の「## 3 回目」の「### D2」の問いの字で照らした）: (1) は見せた（P4-RSO-D-REVERSE-MUTE の問いの「16:24 の (2)(3) の前提の訂正」、2026-12-19 17:12 までに）。(2) の手の書き換えと (3) は見せていない。(2) は (8) の受け入れた結果と同じ向きで、(3) は今と同じ動きなので、統合担当の記録とする。r2 で起こした字: (1)「問いの (2) は、B を A の 10:00 の保存より後に起動した時だけ起きます。(3) はそれに加えて、A を起動した時の設定で緊急地震速報の通知が OFF だった時だけ起きます。起きた時の結果は問いの字のとおりで、受け入れた結果は変わりません。」 (2)「問いでは『REPL を 2 つ同時に開いている時だけ』と書きましたが、REPL を開いている間に設定ファイルを手で書き換えた時も同じ形になります。」 (3)「問いに並べていない、今と同じ動きが 1 つあります。REPL で続けて 2 つ変えた直後に別の端末が設定ファイルを読めない中身にすると『保存しません』と出ますが、2 つの変更は書けています（REPL を閉じた後なら終了の 1 行と終了コード 1）。」 根拠: 字 (1) の問いの (2) は、A の 10:08 の notify eew off が『既に OFF です』になるのに、A のメモリが OFF で、B のメモリが 10:05 に ON へ変わる必要がある（repl.ts:389 の「既に」は保存しない）。B を A の 10:00 の保存の前に起動すると B のメモリは ON で、10:05 の notify eew on が『既に ON です』になり保存しない。問いの (3) は、初めの eew が false でないと A の 10:00 の notify eew on が『既に ON です』になり保存しない。字 (2) は P4-RSO-AC04 (8) の見出し。字 (3) は P4-RSO-AC04 (7) (iii)。問いの (3) の場面の結果は、後の P4-RSO-D-NOTIFY-EEW-ON=A で今と同じ（ON に戻る）に改めた。前提の訂正 (1) はそのまま当たる"
       }
     ],
     "operationContract": {
@@ -72,7 +145,7 @@
   "contract": {
     "contractId": "P4-REPL-SAVE-OVERLAY-001",
     "mode": "implementation",
-    "objective": "REPL の設定の保存が、この起動で前に保存できた欄を、別の欄を保存するたびに書き直すのをやめる（構造的欠陥台帳 208、外部レポートの D2。直し方は下調べの案 A で、採るのは作者の裁定 P4-RSO-D-FIX=A）。10:00 に REPL で sound off、10:05 に別の端末で fleq config set sound true、10:10 に REPL で clock now と打っても、設定ファイルの sound は true のままで、次の起動で通知音が鳴る。今のまま: 保存で重ねる欄の列挙（P3-CLI-AC17 (5)・AC26 (3)）、保存の失敗の扱いと 2 つの文、保存の直列と「もう 1 回要る」の印、保存ごとの読み直し、書き込みの手順（P3-CLI-D-WRITE）、メモリの値と通知の門、終了の待ちと診断（P3-CLI-AC18 (3)・P3-REPL-CLOSED-001）",
+    "objective": "REPL の設定の保存が、この起動で前に保存できた欄を、別の欄を保存するたびに書き直すのをやめる（構造的欠陥台帳 208、外部レポートの D2。直し方は下調べの案 A で、採るのは作者の裁定 P4-RSO-D-FIX=A）。当てる欄は waitTipIntervalMin・promptClock・eewLog の 3 つで、notify・eewLogFields・mute・sound は今のまま（P4-RSO-D-SOUND-NOTIFY-KEEP=A、P4-RSO-D-FIELDS）。10:00 に REPL で eewlog off、10:05 に別の端末で fleq config set eewLog true、10:10 に REPL で clock now と打っても、設定ファイルの eewLog は true のままで、次の起動で EEW ログを記録する。今のまま: 保存で重ねる欄の列挙（P3-CLI-AC17 (5)・AC26 (3)）、notify・eewLogFields・mute・sound の書き方、保存の失敗の扱いと 2 つの文、保存の直列と「もう 1 回要る」の印、保存ごとの読み直し、書き込みの手順（P3-CLI-D-WRITE）、メモリの値と通知の門、終了の待ちと診断（P3-CLI-AC18 (3)・P3-REPL-CLOSED-001）",
     "baseOid": "9349fb590ec0da085baa5986dcd487077ccb8570",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -90,9 +163,9 @@
       "reconstruction/test/cli/cli.test.ts"
     ],
     "allowedPaths": [
-      "reconstruction/src/cli/settings.ts（ReplOverlay の型・overlaid・createSettingsSaver〔main 182c59ff で :359〜:402〕と、その上の説明のコメントの中だけ。:361・:386 のコメントの書き直しを含む。行を足してよい。足した位置と数を成果物に書く）",
-      "reconstruction/src/cli/repl.ts（runRepl の changed と保存の列を作る所〔main 182c59ff で :288〜:290、:288 のコメントの書き直しを含む〕と、REPL の変更を changed に当てる行〔:308・:314・:323・:331・:397・:468・:480・:492・:501・:535〕の中だけ。行の中の書き換えを優先する。行を足したら、足した位置と数を成果物に書く）",
-      "reconstruction/test/cli/repl.test.ts（末尾への P4-RSO-T01・T04 の追加だけ。既存の行を変えない）",
+      "reconstruction/src/cli/settings.ts（ReplOverlay の型・overlaid・createSettingsSaver と、その上の説明のコメントの中だけ。コメントの書き直しを含む。行を足してよい。足した位置と数を成果物に書く）",
+      "reconstruction/src/cli/repl.ts（runRepl の changed と保存の列を作る所〔すぐ上のコメントの書き直しを含む〕と、REPL の変更を changed に当てる行〔main 26f63e9b で 10 行: mute の期限・changeNotify・mute off・mute の on・sound・eewlog の on/off・eewlog fields・tipinterval・clock・起動の後の過ぎた mute の削除〕の中だけ。行の中の書き換えを優先する。行を足したら、足した位置と数を成果物に書く）",
+      "reconstruction/test/cli/repl.test.ts（末尾への P4-RSO-T01・T04・T05 の追加だけ。既存の行を変えない）",
       "reconstruction/test/cli/cli.test.ts（末尾への P4-RSO-T02・T03 の追加だけ。既存の writes の止め〔vi.hoisted と node:fs/promises の vi.mock〕と startCli・writeAt・readConfig をそのまま使い、既存の行を変えない）",
       "統合担当だけ（配送の commit。実装担当は触らない）: P4-RSO-AC05 の原文の改訂、p3-cli-repl.json の meta.sha256 の取り直し、«» の無い行の引用の付け直し"
     ],
@@ -151,12 +224,13 @@
       "fleq config set・unset・init の書き込みと、その文（P3-CLI-AC03 (4)）",
       "保存の失敗の再試行（失敗した欄は、次に REPL で何かを変えたときの保存で書く。今と同じ）",
       "fixtureIds・sequenceIds は check-contract が空を許さないので P3-REPL-CLOSED-001 と同じ物を置く。本契約は電文に関わらない",
-      "旧築（src/）、test/fixtures、sequences.json、manifest"
+      "旧築（src/）、test/fixtures、sequences.json、manifest",
+      "notify・eewLogFields・mute・sound の保存の書き方（P4-RSO-D-SOUND-NOTIFY-KEEP=A、P4-RSO-D-FIELDS。今と同じく、この起動で REPL が変えた分野・項目・欄を保存のたびに REPL の値で書く）"
     ],
     "acceptanceChecks": [
       {
         "id": "P4-RSO-AC01",
-        "requirement": "保存が書けた欄は、後の別の欄の保存で書き直さない（P4-RSO-D-FIX=A）。場面（設定ファイルは apiKey などのほかに sound の欄が無い）: 10:00:00 REPL で sound off。返事『  通知音を OFF にしました。』、保存が成功し設定ファイルは sound false → 10:05:00 別の端末で fleq config set sound true。『設定しました: sound』、設定ファイルは sound true → 10:10:00 REPL で clock now。返事『  プロンプト時計を 現在時刻 に変更しました。』。利用者から見えること: 10:10 の保存の後、別の端末の fleq config show は『sound = true』と『promptClock = clock』を出す。fleq を起動し直すと REPL の sound は『  通知音: ON』で、通知音が鳴る。起動し直すまでの REPL は、今どおり 10:00 に打った OFF のまま（REPL の sound は『  通知音: OFF』、通知音は鳴らない）。同じ形の場面: (1) 10:05 に別の端末で fleq config unset sound（『削除しました: sound』）→ 10:10 の保存の後も sound の欄は無い (2) 10:00 に REPL で notify eew off、10:05 に設定ファイルの notify の eew を手で true に → 10:10 に REPL で notify tsunami off → 保存の後の notify は eew true・tsunami false (3) 10:00 に REPL で mute 1h、10:05 に設定ファイルの mute を手で消す → 10:10 の保存の後も mute の欄は無く、起動し直すと mute は無い (4) 10:05 に設定ファイルが消された → 10:10 の保存は promptClock の欄だけの設定ファイルを作る。入力と出力: 1 回の保存が書くのは、まだ書けていない欄だけ。利用者に出る差（今の main との差）: 今は 10:10 の保存が 10:00 の sound false を書き直し、起動し直すと音が鳴らない（再現の試験 g5 audit-D2）。(1) では sound false が戻り、(2) では eew false が戻り、(3) では mute 1h が戻り、(4) では sound false と promptClock clock の 2 欄の file になる。無いと: 別の端末で直した設定が、REPL で別の欄を変えたときに黙って消える",
+        "requirement": "保存が書けた欄は、後の別の欄の保存で書き直さない（P4-RSO-D-FIX=A。当てる欄は waitTipIntervalMin・promptClock・eewLog。notify・eewLogFields・mute・sound は P4-RSO-D-SOUND-NOTIFY-KEEP=A と P4-RSO-D-FIELDS で今と同じ、AC08）。場面（設定ファイルは apiKey などのほかに eewLog の欄が無い）: 10:00:00 REPL で eewlog off。返事『  EEW ログ記録を OFF にしました。』、保存が成功し設定ファイルは eewLog false → 10:05:00 別の端末で fleq config set eewLog true。『設定しました: eewLog』、設定ファイルは eewLog true → 10:10:00 REPL で clock now。返事『  プロンプト時計を 現在時刻 に変更しました。』。利用者から見えること: 10:10 の保存の後、別の端末の fleq config show は『eewLog = true』と『promptClock = clock』を出す。fleq を起動し直すと EEW ログを記録する。起動し直すまでの REPL は、今どおり 10:00 に打った OFF のまま。同じ形の場面: (1) 10:05 に別の端末で fleq config unset eewLog（『削除しました: eewLog』）→ 10:10 の保存の後も eewLog の欄は無い (2) 10:00 に REPL で clock now、10:05 に別の端末で fleq config set promptClock elapsed → 10:10 に REPL で tipinterval 10 → 保存の後の promptClock は elapsed (3) 10:00 に REPL で tipinterval 10（『  待機中ヒント間隔を 10分 に変更しました。』）、10:05 に別の端末で fleq config set waitTipIntervalMin 30 → 10:10 の保存の後の waitTipIntervalMin は 30 (4)（統合担当の字。作者には見せていない）10:05 に設定ファイルが消された → 10:10 の保存は promptClock の欄だけの設定ファイルを作る。入力と出力: 1 回の保存が書くのは、案 A を当てる欄のうちまだ書けていない欄と、この起動で REPL が変えた notify の分野・eewLogFields の項目・mute・sound（今と同じ）。利用者に出る差（今の main との差）: 今は 10:10 の保存が 10:00 の eewLog false を書き直し、起動し直すと EEW ログを記録しない。(1) では eewLog false が戻り、(2) では clock が戻り、(3) では 10 が戻り、(4) では eewLog false と promptClock clock の 2 欄の file になる。無いと: 別の端末で直した時計・ヒント・EEW ログの設定が、REPL で別の欄を変えたときに黙って消える",
         "evidenceRefs": [
           "reconstruction/src/cli/settings.ts",
           "reconstruction/src/cli/repl.ts",
@@ -165,7 +239,7 @@
       },
       {
         "id": "P4-RSO-AC02",
-        "requirement": "保存が失敗した欄は、後の保存で書く（今と同じ。案 B の形の直しを止める）。場面（読めない側）: 10:00:00 設定ファイルが JSON の途中で切れていて、REPL で sound off。返事『  通知音を OFF にしました。』と『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』→ 10:05:00 利用者が設定ファイルを直す（sound の欄は無い）→ 10:10:00 REPL で clock now。利用者から見えること: 10:10 の保存の後、fleq config show は『sound = false』と『promptClock = clock』を出す。書けない側（『  設定ファイル <path> を書けません（<code>）。この変更は今の実行にだけ効いています』で終わった保存）も同じで、書けるようになった後の保存が sound false を書く。利用者に出る差（今の main との差）: 無い。無いと: 失敗した変更が、後の保存でも設定ファイルに書かれない（失敗の文は「今の実行には効いています」と言い、次の起動で消える）",
+        "requirement": "保存が失敗した欄は、後の保存で書く（今と同じ。案 B の形の直しを止める）。場面（読めない側）: 10:00:00 設定ファイルが JSON の途中で切れていて、REPL で eewlog off。返事『  EEW ログ記録を OFF にしました。』と『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』→ 10:05:00 利用者が設定ファイルを直す（eewLog の欄は無い）→ 10:10:00 REPL で clock now。利用者から見えること: 10:10 の保存の後、fleq config show は『eewLog = false』と『promptClock = clock』を出す。書けない側（『  設定ファイル <path> を書けません（<code>）。この変更は今の実行にだけ効いています』で終わった保存）も同じで、書けるようになった後の保存が eewLog false を書く。利用者に出る差（今の main との差）: 無い。無いと: 失敗した変更が、後の保存でも設定ファイルに書かれない（失敗の文は「今の実行には効いています」と言い、次の起動で消える）",
         "evidenceRefs": [
           "reconstruction/src/cli/settings.ts",
           "reconstruction/contracts/p3-repl-closed.json"
@@ -173,7 +247,7 @@
       },
       {
         "id": "P4-RSO-AC03",
-        "requirement": "比べの場面（利用者に見える結果は今と変わらない）: (1) REPL で sound を触らない: 10:05:00 別の端末で fleq config set sound true → 10:10:00 REPL で clock now。保存の後の fleq config show は『sound = true』（今と同じ。再現の試験 g5 audit-D2 の対照） (2) REPL で後からまた変える: 10:00:00 REPL で sound off（保存）→ 10:05:00 別の端末で fleq config set sound true → 10:08:00 REPL でまた sound off（返事『  通知音を OFF にしました。』）→ 保存の後の fleq config show は『sound = false』。後で REPL で打った変更は、別の端末の前の変更の上に書く (3) 1 回の起動で続けて変えた欄は、全部書く: 設定ファイルが region だけのとき、notify eew off と sound off を続けて打つと、保存の後の設定ファイルは region・notify { eew: false }・sound false（P3-CLI-T11 (c) のまま）",
+        "requirement": "比べの場面（利用者に見える結果は今と変わらない）: (1) REPL で eewLog を触らない: 10:05:00 別の端末で fleq config set eewLog true → 10:10:00 REPL で clock now。保存の後の fleq config show は『eewLog = true』（今と同じ） (2) REPL で後からまた変える: 10:00:00 REPL で eewlog off（保存）→ 10:05:00 別の端末で fleq config set eewLog true → 10:08:00 REPL でまた eewlog off（返事『  EEW ログ記録を OFF にしました。』）→ 保存の後の fleq config show は『eewLog = false』。後で REPL で打った変更は、別の端末の前の変更の上に書く (3) 1 回の起動で続けて変えた欄は、全部書く: 設定ファイルが region だけのとき、notify eew off と sound off を続けて打つと、保存の後の設定ファイルは region・notify { eew: false }・sound false（P3-CLI-T11 (c) のまま）",
         "evidenceRefs": [
           "reconstruction/src/cli/settings.ts",
           "reconstruction/test/cli/repl.test.ts"
@@ -181,7 +255,7 @@
       },
       {
         "id": "P4-RSO-AC04",
-        "requirement": "境界と不変条件: (1) 欄の単位: notify は分野ごと、eewLogFields は項目ごと、sound・waitTipIntervalMin・promptClock・eewLog は欄ごと、mute は欄 1 つ（mute の on の値と、mute off・期限・起動の後の過ぎた mute の削除は、どれも mute の欄への 1 つの変更）。列挙は P3-CLI-AC17 (5)・AC26 (3) のまま (2) 入出力（変更は、REPL が欄を変えて保存を要求したもの。notify <分野> と eewlog fields <項目> で今と同じ値を打つと『既に ON です』などを出して保存を要求しないので、変更に入らない。今と同じ）: 成功した保存は、値を取った時点でまだ書けていない欄を全部、その時点のメモリの値で書く（今と同じ）。欄は、その欄の最後の変更の後に値を取った保存が成功するまで、書けていないまま残る（値が前と同じ変更でも同じ）。書けた欄は、後の保存で書かない（新しい）。例外（P4-RSO-D-REVERSE-MUTE=B）: mute の欄を消した変更（mute off・mute の期限・起動の後の過ぎた mute の削除）は、保存が書けても書けていないまま残す。その後の成功した保存は、REPL が次に mute を置く変更（mute・mute <長さ>・条件つき）を打つまで、どれも設定ファイルの mute の欄を消す（今と同じ）。mute を置いた変更は他の欄と同じで、書けたら後の保存で書かない。場面 (c): 10:00 REPL で mute off（保存）→ 10:05 別の端末が設定ファイルに mute { until: null, rules: [] } を置く → 10:10 REPL で clock now → 保存の後の設定ファイルに mute の欄は無い（今と同じ）。場面 (d): 10:00 REPL で mute off（保存）→ 10:01 REPL で mute 1h（保存）→ 10:05 別の端末が設定ファイルの mute を { until: null, rules: [] } にする → 10:10 REPL で clock now → 保存の後の mute は { until: null, rules: [] } のまま（mute を置いた変更が書けた後は、その前の mute off の削除も書かない）。場面 (a): 10:00:00.000 REPL で sound off → 保存が sound false を rename し、directory の sync を待つ間の 10:00:00.020 に別の端末が sound true を書き、10:00:00.030 に REPL で clock now → 保存の後の設定ファイルは sound true・promptClock clock。場面 (b): (a) と同じ間に別の端末が sound true を書き、その後 10:00:00.030 に REPL で sound on、10:00:00.040 に sound off → 保存の後の設定ファイルは sound false (3) 書けた: 書き込みの手順が成功した保存（rename の後の directory の sync の失敗も、P3-CLI-D-WRITE の書けた扱い）。読めない（読み直しが読めない・検査に通らない）と書けない（rename までの失敗）は書けていない (4) REPL が閉じた後に走る保存（閉じる前に要求した分）も同じ扱い。閉じた REPL は新しい保存を要求しない（P3-REPL-CLOSED-001 のまま） (5) 端末に出る行は変えない: REPL の返事、保存の失敗の 2 つの文、成功のときの無言、閉じた後に分かった失敗の終了の診断（P3-RC-AC02・AC03）、期限の 1 行（P3-CLI-AC18 (3)） (6) 1 回の保存は、設定 1 つの読み直し 1 回・JSON.stringify 1 回・書き込みの手順 1 回のまま（P3-CLI-RES-02）。書けた欄を外す手間は列挙の欄の数に比例し、受信の回数に比例しない。保存は host の WS の callback の外のまま (7) 残る差（今と同じ動き。直さない）: (i) 10:00 設定ファイルが読めず sound off の保存が『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』で終わる → 10:05 利用者が設定ファイルを直し、fleq config set sound true → 10:10 REPL で clock now → 設定ファイルは sound false（AC02 の決まりの結果。文は「保存しません」と言うが後の保存で書く） (ii) 10:00:00.000 REPL で sound off → 保存が読み直しを終えて書いている途中の 10:00:00.010 に、別の端末の fleq config set sound true が書き終える → 10:00:00.020 に REPL の保存が rename → 設定ファイルは sound false（P3-CLI-D-O2-WRITE の残存リスク） (iii) 10:00:00.000 REPL で sound off → 保存が設定ファイルを読み直している間の 10:00:00.005 に REPL で clock now → その保存が sound false・promptClock clock を書く → 続くもう 1 回の保存（書けていない欄は無い）の読み直しの前に、別の端末が設定ファイルを読めない中身にする → REPL に『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』が出るが、2 つの変更は書けている。REPL が閉じた後なら終了の 1 行『設定ファイル <path> を読めないので、最後の変更を保存できませんでした』と code 1（P3-RC-AC02・AC03 のまま。今は 2 回目の保存が 2 欄を書き直そうとして同じ行を出す） (8) 作者が受け入れた、今と変わる出方（P4-RSO-D-FIX の ruling。作者に見せた問いの字は「REPL を 2 つ同時に開いている時だけ」。同じ設定ファイルを使う fleq の REPL を 2 つ同時に開いている時のほか、REPL を開いている間に設定ファイルを手で書き換えた時も同じ形になる〔統合担当の字。作者には見せていない、統合担当の記録は Q-RSO-AUTHOR-PREMISES〕）: (1) 10:00 REPL A で mute 30m（保存、終わりは 10:30）→ 10:10 REPL B で mute 2h（保存、終わりは 12:10）→ 10:30 A の mute の期限で A が設定ファイルの mute の欄を消す → 10:40 B で clock now → 設定ファイルに mute の欄は無い。10:41 に起動し直すと mute は無く、通知と音が出うる（今は 10:40 の保存が B の mute を書き戻し、起動し直しても 12:10 まで mute が続く）。B 自身は起動し直すまで、メモリの mute で 12:10 までミュートのまま (2) 設定ファイルの notify に eew の欄が無い（既定の ON）。A を起動し、10:00 A で notify eew off（保存、設定ファイルは eew false）→ その後に B を起動し（B の eew は OFF）、10:05 B で notify eew on（保存、eew true）→ 10:08 A で notify eew off。返事『  緊急地震速報 (eew): 既に OFF です』で保存しない → 10:10 A で clock now → 設定ファイルの eew は true のまま（今は 10:10 の保存が eew false を書き戻す）。起動し直すと緊急地震速報の通知が出る。A は起動し直すまでメモリの OFF のまま (3) (2) の on と off を入れ替えた場面: 設定ファイルの notify の eew が false で A を起動し、10:00 A で notify eew on（保存、eew true）→ その後に B を起動し（B の eew は ON）、10:05 B で notify eew off（保存、eew false）→ 10:08 A で notify eew on。返事『  緊急地震速報 (eew): 既に ON です』で保存しない → 10:10 A で clock now → 設定ファイルの eew は false のまま（今は 10:10 の保存が eew true を書き戻す）。起動し直すと緊急地震速報の通知が出ない。A は起動し直すまでメモリの ON のまま。(2)(3) とも、案 A では設定ファイルに最後に保存された値が残る（作者に見せた問いの字） (9) 作者が 3 回目の問いで見て決めた場面（P4-RSO-D-REVERSE-MUTE=B、2026-12-19 17:12 までに。(8) と同じく、REPL を 2 つ同時に開いている時か、REPL を開いている間に設定ファイルを手で書き換えた時）: (a) 今と同じ結果: 10:00 REPL A で mute off（返事『  ミュートを解除しました。』、保存。A の mute の有無によらず保存する）→ 10:05 REPL B で mute（返事『  通知をミュートしました (mute off まで)。』、保存、設定ファイルの mute は { until: null, rules: [] }）→ 10:10 A で clock now → 10:11 fleq を起動し直す → 10:10 の保存が mute の欄を消し、10:11 の起動にミュートは無い（今と同じ。(2) の例外による。案 A のままなら mute が残り、10:11 の起動で『ミュート中です（mute off まで）。』と出て、mute off を打つまで緊急地震速報を含むどの通知も音も出なかった）。残る差（今と同じ動き。直さない）: REPL A で mute off を打った後（A の mute が期限で明けた後、A が起動の後に過ぎた mute を消した後も同じ）に REPL B か手の書き換えで置いた mute は、A が mute を置き直すまでは、A が別の設定を保存すると消え、起動し直すとミュートは無い。B は起動し直すまでメモリの mute のまま (b) 案 A のまま残る差（作者が受け入れた。P4-RSO-D-REVERSE-MUTE=B の字「EEW ログの場面は案 A のまま」）: EEW ログを ON にし、設定ファイルの eewLogFields に magnitude が無い（既定の ON）。A を起動し、10:00 A で eewlog fields magnitude off（返事『  M値・深さ (magnitude): OFF』、保存、magnitude false）→ その後に B を起動し（B の magnitude は OFF）、10:05 B で eewlog fields magnitude on（保存、magnitude true）→ 10:08 A で eewlog fields magnitude off。返事『  M値・深さ (magnitude): 既に OFF です』で保存しない → 10:10 A で clock now → 10:11 起動し直す → 設定ファイルの magnitude は true のままで、10:11 の起動の後の EEW ログに M値・深さが入る（今は 10:10 の保存が magnitude false を書き戻し、起動し直した後の EEW ログに M値・深さが入らない）。A は起動し直すまでメモリの OFF のまま。on と off を入れ替えた場面（初めの magnitude が false）では、今は ON に戻り、案 A では OFF のまま残る。前提は (8) (2)(3) と同じ",
+        "requirement": "境界と不変条件: (1) 案 A を当てる欄: waitTipIntervalMin・promptClock・eewLog の 3 つ、欄ごと（P3-CLI-AC17 (5)・AC26 (3) の列挙のうち、settings.ts の ReplOverlay の notify・eewLogFields・mute・sound を除く 3 つ）。notify（分野ごと）・eewLogFields（項目ごと）・mute（欄 1 つ）・sound は当てない（P4-RSO-D-SOUND-NOTIFY-KEEP=A、P4-RSO-D-FIELDS）。列挙は P3-CLI-AC17 (5)・AC26 (3) のまま (2) 入出力（変更は、REPL が欄を変えて保存を要求したもの。notify <分野> と eewlog fields <項目> で今と同じ値を打つと『既に ON です』などを出して保存を要求しないので、変更に入らない。今と同じ）: 成功した保存は、値を取った時点でまだ書けていない欄を全部、その時点のメモリの値で書く（今と同じ）。欄は、その欄の最後の変更の後に値を取った保存が成功するまで、書けていないまま残る（値が前と同じ変更でも同じ）。案 A を当てる欄は、書けたら後の保存で書かない（新しい）。notify・eewLogFields・mute・sound は、この起動で REPL が変えた分野・項目・欄を、成功した保存のたびに REPL のメモリの値で書く（今と同じ。mute off と期限で消した mute は欄を消す）。場面 (a): 10:00:00.000 REPL で eewlog off → 保存が eewLog false を rename し、directory の sync を待つ間の 10:00:00.020 に別の端末が eewLog true を書き、10:00:00.030 に REPL で clock now → 保存の後の設定ファイルは eewLog true・promptClock clock。場面 (b): (a) と同じ間に別の端末が eewLog true を書き、その後 10:00:00.030 に REPL で eewlog on、10:00:00.040 に eewlog off → 保存の後の設定ファイルは eewLog false (3) 書けた: 書き込みの手順が成功した保存（rename の後の directory の sync の失敗も、P3-CLI-D-WRITE の書けた扱い）。読めない（読み直しが読めない・検査に通らない）と書けない（rename までの失敗）は書けていない (4) REPL が閉じた後に走る保存（閉じる前に要求した分）も同じ扱い。閉じた REPL は新しい保存を要求しない（P3-REPL-CLOSED-001 のまま） (5) 端末に出る行は変えない: REPL の返事、保存の失敗の 2 つの文、成功のときの無言、閉じた後に分かった失敗の終了の診断（P3-RC-AC02・AC03）、期限の 1 行（P3-CLI-AC18 (3)） (6) 1 回の保存は、設定 1 つの読み直し 1 回・JSON.stringify 1 回・書き込みの手順 1 回のまま（P3-CLI-RES-02）。書けた欄を外す手間は列挙の欄の数に比例し、受信の回数に比例しない。保存は host の WS の callback の外のまま (7) 残る差（今と同じ動き。直さない）: (i) 10:00 設定ファイルが読めず eewlog off の保存が『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』で終わる → 10:05 利用者が設定ファイルを直し、fleq config set eewLog true → 10:10 REPL で clock now → 設定ファイルは eewLog false（AC02 の決まりの結果。文は「保存しません」と言うが後の保存で書く） (ii) 10:00:00.000 REPL で eewlog off → 保存が読み直しを終えて書いている途中の 10:00:00.010 に、別の端末の fleq config set eewLog true が書き終える → 10:00:00.020 に REPL の保存が rename → 設定ファイルは eewLog false（P3-CLI-D-O2-WRITE の残存リスク） (iii) 10:00:00.000 REPL で eewlog off → 保存が設定ファイルを読み直している間の 10:00:00.005 に REPL で clock now → その保存が eewLog false・promptClock clock を書く → 続くもう 1 回の保存（書けていない欄は無い）の読み直しの前に、別の端末が設定ファイルを読めない中身にする → REPL に『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』が出るが、2 つの変更は書けている。REPL が閉じた後なら終了の 1 行『設定ファイル <path> を読めないので、最後の変更を保存できませんでした』と code 1（P3-RC-AC02・AC03 のまま。今は 2 回目の保存が 2 欄を書き直そうとして同じ行を出す） (iv) 作者に見せた、音と通知の巻き戻り（P4-RSO-D-SOUND-NOTIFY-KEEP=A の選択肢の字「別の端末の変更は REPL の保存で元に戻る」。場面は作業ノート〔repo 外〕の資料/2026-12-19-夕方の問いと答え.md の「## 7 回目」のチャットに書いた場面）: 10:00 REPL で sound off（保存）→ 10:05 別の端末で fleq config set sound true → 10:10 REPL で clock now → 設定ファイルの sound は false に戻り、起動し直すと通知音が鳴らない（今と同じ。外部レポートの D2 の初めの場面のうち、sound の分は直さない）。この起動で REPL が変えた notify の分野と mute も、別の FlEq の REPL か手の書き換えの値が、REPL の次の保存（mute の期限の保存を含む）で REPL の値に戻る（今と同じ。notify と mute は fleq config set の対象外）。REPL が変えていない分野・欄は書かない（今と同じ） (v) 今と同じに戻った eewLogFields（P4-RSO-D-FIELDS。作者が 2026-12-19 19:47 までに「Yes、今のまま」と答えた）: 17:12 に作者が受け入れた「EEW ログの場面は案 A のまま」の場面（A で eewlog fields magnitude off → B で magnitude on → A で eewlog fields magnitude off は『既に OFF です』で保存しない → A で clock now）は、今と同じく A の保存が magnitude false を書き戻し、起動し直した後の EEW ログに M値・深さが入らない。別の端末や手の書き換えで変えた項目も、REPL がこの起動で変えた項目なら REPL の保存で戻る（今と同じ） (8) 16:24 に作者に見せた「案 A で新しく変わる出方」の (1)〜(3) は、どれも mute と notify の場面で、P4-RSO-D-SOUND-NOTIFY-KEEP=A で今と同じ結果に戻った (9) 案 A で今と変わる出方（eewLog・waitTipIntervalMin・promptClock。同じ設定ファイルを使う fleq を 2 つ同時に起動している時か、REPL を起動している間に別の端末で fleq config set・unset を打つか設定ファイルを手で書き換えた時）: 両方向とも、別の端末の後の値が残る。(a) 記録が増える向き（AC01 の場面）: 10:00 REPL で eewlog off → 10:05 別の端末で fleq config set eewLog true → 10:10 REPL で clock now → 10:11 起動し直すと EEW ログを記録する（今は記録しない） (b) 記録が減る向き（統合担当の字。作者には見せていない。16:24 の「別の端末で直した設定が巻き戻らなくなる」の範囲）: 10:00 REPL で eewlog on（返事『  EEW ログ記録を ON にしました。』、保存、eewLog true）→ 10:05 別の端末で fleq config unset eewLog（『削除しました: eewLog』。eewLog の既定は OFF）→ 10:10 REPL で clock now → 10:11 起動し直すと EEW ログを記録しない（今は 10:10 の保存が eewLog true を書き戻し、記録する）。REPL は起動し直すまでメモリの ON のまま。waitTipIntervalMin・promptClock も、別の端末の後の値が両方向で残る。この 3 欄は REPL で今と同じ値を打っても保存する（eewlog on・off、tipinterval <分>、clock）ので、16:24 の (2)(3) の形（『既に』で保存しない打ち直し）は起きず、打ち直せば REPL の値を書く。『既に』で保存しない eewlog fields の経路は (v) で今と同じ (c) 起動し直した後の、引数なしの clock（統合担当の字。作者には見せていない）: 設定ファイルの promptClock が elapsed で REPL を起動し、10:00 REPL で clock now（保存、promptClock clock）→ 10:05 別の端末で fleq config set promptClock elapsed → 10:10 REPL で tipinterval 10 → 10:11 起動し直す → 10:12 REPL で clock（引数なし、次の形へ切り替える）→ 返事は『  プロンプト時計を 現在時刻 に切り替えました。』で、保存の後の promptClock は clock（今は 10:10 の保存が clock を書き戻すので、返事は『  プロンプト時計を 稼働時間 に切り替えました。』、保存の後は uptime）。起動し直した時の値が違うので、同じ字を打っても次に保存する値が違う (d) 同じ REPL の config（統合担当の字。作者には見せていない）: AC01 の場面の 10:10 の保存の直後に、同じ REPL で config と打つと、設定ファイルの『eewLog = true』を出す（今は 10:10 の保存が書き戻した『eewLog = false』）。動いている EEW ログの記録と eewlog の表示は、どちらも OFF のまま。promptClock・waitTipIntervalMin も、config は別の端末の後の値を出し、動いている時計とヒントは起動し直すまで REPL で打った値のまま (10) fleq init の成否と、ほぼ同時の保存（今と変わる。(a)(b) の成功と中止の差は P4-RSO-D-INIT-ACCEPT=A、(c) は P4-RSO-D-CONCURRENT-SAVE-ACCEPT=A で、作者が受け入れた）。(a) 今は断る init が成功する向き（作者に見せたのは「逆に、今は中止になる形が成功することもある」の 1 文。列は統合担当の字）: 設定ファイルの promptClock が clock で REPL を起動し、10:00 REPL で eewlog off（保存、eewLog false）→ 10:05 別の端末で fleq config set eewLog true → 10:06 別の端末で fleq init を始め、『この内容で保存しますか? [Y/n]: 』で待つ → 10:07 REPL で clock now → 10:08 init で Y。直した後は、10:07 の保存が書く中身が 10:05 の後の設定ファイルと同じバイト列なら、init は『設定を保存しました。』で終わる（今は 10:07 の保存が eewLog false を書き戻して設定ファイルが変わるので、init は『設定ファイルが init の途中で変わりました。もう一度 fleq init を実行してください』で断る）。10:07 の保存で消える変更は無いので、10:08 の照合の時点で、init が古い内容で上書きする変更も無い (b) 今は成功する init が断られる向き: 設定ファイルの promptClock が clock で REPL を起動し、10:00 REPL で eewlog off（保存、eewLog false）→ 10:05 別の端末で fleq init を始め、『この内容で保存しますか? [Y/n]: 』で待つ → 10:06 さらに別の端末で fleq config set eewLog true → 10:07 REPL で clock now → 10:08 init で Y。直した後は eewLog true が残って設定ファイルが 10:05 と違うので、init は『設定ファイルが init の途中で変わりました。もう一度 fleq init を実行してください』で断る（今は 10:07 の保存が eewLog false を書き戻して 10:05 と同じバイト列になるので、init は成功し、10:06 の変更は残らない）。断られた init で入れた API キー・接続名・受信区分・テスト電文の変更は、init をやり直すまで保存されない（受信区分を足すつもりだったなら、やり直すまで起動し直してもその区分は届かない。この 1 文は統合担当の字で、作者に見せたのは「やり直しが要る」まで） (c) ほぼ同時の保存（P4-RSO-D-CONCURRENT-SAVE-ACCEPT=A）。仕組み: 2 つの process（REPL・fleq init・fleq config set など）がほぼ同時に設定を読んで書くと、後から書いた側が、先に読んだ古い値で設定ファイルの全体を上書きし、先の変更が消える。設定ファイルに錠は無く、今もある。今との差は 2 つ: 差 1 は、どの場面で起きるか。今は起きない場面で起きることも、今は起きる場面で起きなくなることもある。差 2 は、上書きされた後に戻る欄。waitTipIntervalMin・promptClock・eewLog は、書けた後なら、REPL が次に別の欄を保存しても REPL の値に戻らない（今は戻る。REPL で打ち直せば書く）。REPL がこの起動で変えた notify の分野・eewLogFields の項目・mute・sound は、今と同じく REPL の次の保存で戻る。戻る前に起動し直すと、上書きした側の値で動く（sound false なら緊急地震速報も音が出ない）。例 1: 作者に見せたのは、init で Y を押した直後、init が書き終わる前に REPL の sound on が保存されると、init が古い OFF で上書きする、今もある、まで。次は統合担当の字（差 1 の、今は起きない場面で起きる側）: 設定ファイルの sound が false で (a) の列を進んでこの形になると、直した後は init が古い sound false で上書きし、今は init が断られて sound true が残る。(a) の形でない列では、今も直した後も上書きする。例 2（作者に見せた仕組みに入る、統合担当の例。差 1 の、今は起きる場面で起きなくなる側）: 設定ファイルの sound が true で (b) の列を進み、init で Y を押した直後に REPL の sound off が保存される → 今は init が古い sound true で上書きし、起動し直すと音が出る。直した後は init が断られて sound false が残り、起動し直すと音が出ない（sound off は REPL で打った値）。例 3（同じく統合担当の例。差 2）: 別の端末の fleq config set region <地域> が設定ファイルの eewLog false を読む → REPL の eewlog on が保存される → region の保存が eewLog false を書き戻す → REPL で clock now → 直した後は eewLog false のまま（今は clock now の保存で eewLog true に戻る）。init の照合に設定ファイルの更新時刻と inode を足す案は採らない: 競り合いは全部は消えず、同じ値の fleq config set でも init が中止になる新しい差が出る",
         "evidenceRefs": [
           "reconstruction/src/cli/settings.ts",
           "reconstruction/src/cli/repl.ts",
@@ -191,7 +265,7 @@
       },
       {
         "id": "P4-RSO-AC05",
-        "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、配送の commit で統合担当が改訂する。どれも行の中の書き換えで、行を足さない）: (1) P3-CLI-REPL-001 の P3-CLI-D-O2-WRITE: A の「checkSettings を通った中身に、REPL の持つ欄を重ねて書く（重ねる欄は AC17 の (5) が唯一の列挙）」を「checkSettings を通った中身に、REPL の持つ欄のうちまだ書けていない欄を重ねて書く（重ねる欄は AC17 の (5) が唯一の列挙。書けた欄を外す決まりと、mute の欄を消した変更を外さない例外は P4-REPL-SAVE-OVERLAY-001 の P4-RSO-AC04）」に。reason の「読み直して重ねるのは、別の端末の fleq config set の欄を REPL の古い中身で消さないため。」の後に「書けた欄を後の保存で書き直さないのも同じ理由（P4-REPL-SAVE-OVERLAY-001、台帳 208）。」を足す。ruling と status は変えない (2) P3-CLI-REPL-001 の P3-CLI-AC17 の (5) の「読み直した file が無ければ（REPL の間に消された）新しく作る。」を「読み直した file が無ければ（REPL の間に消された）、まだ書けていない欄だけで新しく作る。書けた欄は後の保存で書き直さない（P4-REPL-SAVE-OVERLAY-001）。」に。同じ (5) の「all:on・all:off は 18 分野全部」を「all:on・all:off は 19 分野全部、P3-CLI-AC24 (2)」に（P3-CLI-D-O3-CONN で connection を足した後に残った字。起草 r0 のレビューの P3） (3) p3-cli-repl.json の meta.sha256 を取り直す (4) «» の付け直し: (1)(2) で字を変える行と、実装で変わる settings.ts・repl.ts の行を «» で引く物は main 182c59ff で 0 件（Q-RSO-ANCHORS (1)）。実装が settings.ts・repl.ts に行を足したら、成果物に書かせた足した位置と数で、«» の無い行の引用（Q-RSO-ANCHORS (2)(3) の file）を grep し、今の木の行を指すものを付け直す。«» の無い引用はずれても check-contract で落ちない (5) 変えない: P3-CLI-AC26 (3) の列挙、P3-CLI-D-WRITE、P3-CLI-D-O3-SAVE、P3-CLI-RES-02、P3-CLI-T11 の behavior、P3-REPL-CLOSED-001 の条文",
+        "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、配送の commit で統合担当が改訂する。どれも行の中の書き換えで、行を足さない）: (1) P3-CLI-REPL-001 の P3-CLI-D-O2-WRITE: A の「checkSettings を通った中身に、REPL の持つ欄を重ねて書く（重ねる欄は AC17 の (5) が唯一の列挙）」を「checkSettings を通った中身に、REPL の持つ欄のうち、まだ書けていない欄と、REPL が変えた notify の分野・eewLogFields の項目・mute・sound を重ねて書く（重ねる欄は AC17 の (5) が唯一の列挙。書けた欄を外すのは waitTipIntervalMin・promptClock・eewLog だけで、P4-REPL-SAVE-OVERLAY-001 の P4-RSO-AC04）」に。reason の「読み直して重ねるのは、別の端末の fleq config set の欄を REPL の古い中身で消さないため。」の後に「書けた欄を後の保存で書き直さないのも同じ理由（P4-REPL-SAVE-OVERLAY-001、台帳 208）。」を足す。ruling と status は変えない (2) P3-CLI-REPL-001 の P3-CLI-AC17 の (5) の「読み直した file が無ければ（REPL の間に消された）新しく作る。」を「読み直した file が無ければ（REPL の間に消された）、まだ書けていない欄と、REPL が変えた notify の分野・eewLogFields の項目・mute・sound で新しく作る。ほかの書けた欄は後の保存で書き直さない（P4-REPL-SAVE-OVERLAY-001 の P4-RSO-AC04 (2)）。」に。同じ (5) の「all:on・all:off は 18 分野全部」を「all:on・all:off は 19 分野全部、P3-CLI-AC24 (2)」に（P3-CLI-D-O3-CONN で connection を足した後に残った字。起草 r0 のレビューの P3） (3) p3-cli-repl.json の meta.sha256 を取り直す (4) «» の付け直し: (1)(2) で字を変える行と、実装で変わる settings.ts・repl.ts の行を «» で引く物は main 26f63e9b で 0 件（repl.ts を «» で引くのは p4-user-words-003〜005 で、どれも runRepl より前の行）。baseOid を割り当てる時と配送の commit の前に、その時の main で grep し直す。実装が settings.ts・repl.ts に行を足したら、成果物に書かせた足した位置と数で、«» の無い行の引用（Q-RSO-ANCHORS (2)(3) の file）を grep し、今の木の行を指すものを付け直す。«» の無い引用はずれても check-contract で落ちない (5) 変えない: P3-CLI-AC26 (3) の列挙、P3-CLI-D-WRITE、P3-CLI-D-O3-SAVE、P3-CLI-RES-02、P3-CLI-T11 の behavior、P3-REPL-CLOSED-001 の条文",
         "evidenceRefs": [
           "reconstruction/contracts/p3-cli-repl.json",
           "reconstruction/contracts/p3-repl-closed.json"
@@ -199,17 +273,25 @@
       },
       {
         "id": "P4-RSO-AC06",
-        "requirement": "最小実装・最小テスト: 足す仕組みは、欄ごとの「まだ書けていない」の覚え 1 つ。保存の途中の変更を見分けられる形にする（無いと: 書けた欄を後の保存が書き直す〔T01〕、または保存の途中で打ち直した欄を取りこぼす〔T03 (b)〕）。mute の欄を消した変更は、書けてもその覚えから外さない（P4-RSO-D-REVERSE-MUTE=B。無いと: 別の端末が置いた mute が起動し直した後に残る〔T01 (6)〕。mute を置き直した後まで削除を残すと、別の端末が後で置いた mute を消し続ける〔T01 (8)〕）。型・設定の欄・端末の文・診断・export を足さない。試験は testMapping の 4 本（testId の数）だけで、各試験の対応（受入条件・契約境界・実不具合）を 1 行で書く。既存の試験の期待は変えない（Q-RSO-EXISTING-TESTS）",
+        "requirement": "最小実装・最小テスト: 足す仕組みは、案 A を当てる 3 つの欄の「まだ書けていない」の覚え 1 つ。保存の途中の変更を見分けられる形にする（無いと: 書けた欄を後の保存が書き直す〔T01〕、または保存の途中で打ち直した欄を取りこぼす〔T03 (b)〕）。notify・eewLogFields・mute・sound はこの覚えに入れず、今と同じく REPL が変えた分野・項目・欄を保存のたびに書く（無いと: 音と通知の設定が今と違う値になる〔T05〕。eewLogFields を入れると、後の eewlog fields が保存するかが今と変わる〔T05 (8)〕）。型・設定の欄・端末の文・診断・export を足さない。試験は testMapping の 5 本（testId の数）だけで、各試験の対応（受入条件・契約境界・実不具合）を 1 行で書く。既存の試験の期待は変えない（Q-RSO-EXISTING-TESTS）",
         "evidenceRefs": [
           "AGENTS.md"
         ]
       },
       {
         "id": "P4-RSO-AC07",
-        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、AC01〜AC03 の場面と AC04 (2) の場面 (a) を動かし、各時刻に端末に出た行（REPL の返事、別の端末の fleq config set・unset の行、fleq config show の sound・promptClock・notify・mute の行）と、起動し直した後の REPL の sound の返事を時刻つきで並べる。REPL は cli.test.ts の startCli の形（host は偽物、XDG_CONFIG_HOME は一時の置き場）で起こし、別の端末の操作は同じ XDG_CONFIG_HOME を渡した別の process の node reconstruction/cli/fleq.mjs config set sound true・config unset sound・config show で行う（設定ファイルへの直の書き込みで代えない。AC01 (2)(3)(4) の手での書き換えと消去は file への直の書き込みでよい）。統合担当が渡す入力は、時刻ごとの打つ字と設定ファイルへの操作（AC02 の壊す・直す、AC01 の手での書き換えと消去）と設定ファイルの初めの中身だけ。初めの中身は、どの場面も場面に書いた欄に起動に要る欄（apiKey・appName・classifications。P4-RSO-T02 の初めの中身と同じ）を足した物にする（startCli は、これらが無いと起動を断り REPL が開かない。AC03 (3) の「region だけ」は起動に要る欄と region にし、保存の後の設定ファイルも起動に要る欄を足した形で照らす）。AC02 の読めない設定ファイルは、REPL を起こした後に壊す（P3-RC-T02 の形）。AC01 (4) は 10:10 の保存の後の設定ファイルが promptClock だけになり起動に要る欄が無いので、起動し直しは並べず fleq config show の行までにする。AC04 (2) の場面 (a) は保存を rename の後で止める所の指定も渡す（cli.test.ts の writes の止め）。fleq.mjs は reconstruction/dist を読むので、先に AGENTS.md のゲートの tsc を走らせる。統合担当は並べた結果を AC01〜AC04 の「利用者から見えること」と照らし、違いがあれば配送しない",
+        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、AC01〜AC03 の場面と AC04 (2) の場面 (a) を動かし、各時刻に端末に出た行（REPL の返事、別の端末の fleq config set・unset の行、fleq config show の eewLog・promptClock・waitTipIntervalMin の行）と、起動し直した後に REPL で eewlog を打った返事を時刻つきで並べる。REPL は cli.test.ts の startCli の形（host は偽物、XDG_CONFIG_HOME は一時の置き場）で起こし、別の端末の操作は同じ XDG_CONFIG_HOME を渡した別の process の node reconstruction/cli/fleq.mjs config set eewLog true・config unset eewLog・config set waitTipIntervalMin 30・config set promptClock elapsed・config show で行う（設定ファイルへの直の書き込みで代えない。AC01 (4) の消去は file への直の書き込みでよい）。統合担当が渡す入力は、時刻ごとの打つ字と設定ファイルへの操作（AC02 の壊す・直す、AC01 (4) の消去）と設定ファイルの初めの中身だけ。初めの中身は、どの場面も場面に書いた欄に起動に要る欄（apiKey・appName・classifications。P4-RSO-T02 の初めの中身と同じ）を足した物にする（startCli は、これらが無いと起動を断り REPL が開かない。AC03 (3) の「region だけ」は起動に要る欄と region にし、保存の後の設定ファイルも起動に要る欄を足した形で照らす）。AC02 の読めない設定ファイルは、REPL を起こした後に壊す（P3-RC-T02 の形）。AC01 (4) は 10:10 の保存の後の設定ファイルが promptClock だけになり起動に要る欄が無いので、起動し直しは並べず fleq config show の行までにする。AC04 (2) の場面 (a) は保存を rename の後で止める所の指定も渡す（cli.test.ts の writes の止め）。fleq.mjs は reconstruction/dist を読むので、先に AGENTS.md のゲートの tsc を走らせる。統合担当は並べた結果を AC01〜AC04 の「利用者から見えること」と照らし、違いがあれば配送しない。AC08 の notify・mute・sound は T05 で確かめ、ここでは並べない",
         "evidenceRefs": [
           "reconstruction/test/cli/cli.test.ts",
           "reconstruction/cli/fleq.mjs"
+        ]
+      },
+      {
+        "id": "P4-RSO-AC08",
+        "requirement": "境界（P4-RSO-D-SOUND-NOTIFY-KEEP=A）: notify・mute・sound は直す前と後で同じ値を書く。入出力: 2 つの process の読み書きが重ならない限り（重なる時は AC04 (10) (c)）、REPL の変更と別の端末・手の書き換えのどの並びでも、成功した保存の後の設定ファイルの notify・mute・sound の欄は、今の保存（この起動で REPL が変えた notify の分野・mute・sound を REPL のメモリの値で重ねる）と同じ。だから緊急地震速報を含め、notify・mute・sound の値が原因で、今は出るのに直した後は出ない通知と音は無い（例外は AC04 (10) で、どれも作者が受け入れた。fleq init の成否を通じた差は (a)(b)、ほぼ同時の保存で sound・notify・mute が古い値に戻り、緊急地震速報が今より出なくなりうる差は (c)）。eewLogFields も今と同じなので（P4-RSO-D-FIELDS）、読み書きが重ならない限り、REPL の打つ字が保存を要求するかどうかも今と同じ。無いと: r5・r6 のように、別の端末の値を残す決まりが、緊急地震速報が今より出ない並びを作る（ヘルツの r5・r6 の P1）。eewLogFields に案 A を当てると、後の eewlog fields が保存せず sound・mute の書き戻りが消える（ヘルツの r7 の P1）",
+        "evidenceRefs": [
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/src/cli/repl.ts"
         ]
       }
     ],
@@ -221,7 +303,7 @@
           "P4-RSO-AC01",
           "P4-RSO-AC04"
         ],
-        "behavior": "repl.test.ts の末尾で、runRepl（設定ファイルは region だけ）の it.each。T16 の t16 は repl.test.ts:350 の describe の中にあり末尾の試験からは呼べないので、:36 の writeConfig・:72 の type・:292 の terminalOptions（と :57 の fakeClock・:61 の settingsOf・:62 の fakeHost・:283 の fakeControl）で同じ形に組み直す。実不具合（台帳 208、外部レポートの D2）。各行: REPL で 1 つ目の変更を打ち、idle を待つ → 設定ファイルを直に書き換える（別の端末の代わり）→ REPL で clock now、idle を待つ → 設定ファイルを読む。行: (1) sound off → sound true を足す → sound true・promptClock clock (2) sound off → sound の欄を消す → sound の欄が無い (3) notify eew off → notify を { eew: true } に → clock ではなく notify tsunami off → notify は { eew: true, tsunami: false }（notify を分野ごとに扱うかを見る） (4) mute 1h → mute の欄を消す → mute の欄が無い (5) sound off → 設定ファイルを消す → 設定ファイルは { promptClock: \"clock\" } だけ (6) mute off → mute { until: null, rules: [] } を足す → mute の欄が無い（mute の欄を消した変更は、書けた後の保存でも mute の欄を消すかを見る。AC04 (2) の例外、P4-RSO-D-REVERSE-MUTE=B。直す前の木でも通る。例外を入れず案 A だけで直すと mute が残って落ちる） (7) eewlog fields magnitude off → eewLogFields を { magnitude: true } に → clock ではなく eewlog fields hypocenter off → eewLogFields は { magnitude: true, hypocenter: false }（eewLogFields を項目ごとに扱うかを見る。AC04 (1)） (8) mute off、idle、mute 1h（1 つ目の変更を 2 つ打つ）→ mute を { until: null, rules: [] } に → mute は { until: null, rules: [] } のまま（mute を置いた変更が書けた後は、その前の mute off の削除も書かないかを見る。AC04 (2) の場面 (d)。mute の削除を一度書いたら後の保存で消し続ける形で落ちる）。直す前の木で (6) を除く 7 行が落ち、(6) は通る（(1)(2)(5) は sound false、(3) は eew false、(4) は mute が残る、(7) は magnitude false、(8) は mute が 1h の値）ことを確かめてから直す。統合担当が発注に再現の試験 g5 audit-D2 の写しを添える"
+        "behavior": "repl.test.ts の末尾で、runRepl（設定ファイルは region だけ）の it.each。T16 の t16 は発注 3 の describe の中にあり末尾の試験からは呼べないので、file の上の段にある writeConfig・type・terminalOptions（と fakeClock・settingsOf・fakeHost・fakeControl）で同じ形に組み直す。実不具合（台帳 208、外部レポートの D2）。各行: REPL で 1 つ目の変更を打ち、idle を待つ → 設定ファイルを直に書き換える（別の端末の代わり）→ REPL で clock now、idle を待つ → 設定ファイルを読む。行（案 A を当てる 3 つの欄だけ。AC04 (1)）: (1) eewlog off → eewLog true を足す → eewLog true・promptClock clock (2) eewlog off → eewLog の欄を消す → eewLog の欄が無い (3) tipinterval 10 → waitTipIntervalMin を 30 に → waitTipIntervalMin は 30 (4) eewlog off → 設定ファイルを消す → 設定ファイルは { promptClock: \"clock\" } だけ (5) clock now → promptClock を elapsed に → clock ではなく tipinterval 10 → promptClock は elapsed。直す前の木で 5 行とも落ちる（(1)(2)(4) は eewLog false、(3) は 10、(5) は clock）ことを確かめてから直す。統合担当が再現の試験 g5 audit-D2 の写し（sound の形）を eewLog の形に直して発注に添える"
       },
       {
         "testId": "P4-RSO-T02",
@@ -229,7 +311,7 @@
         "referenceIds": [
           "P4-RSO-AC02"
         ],
-        "behavior": "cli.test.ts の末尾で、startCli（設定ファイルは apiKey・appName・classifications）の試験。(a) 読めない: 設定ファイルを『{』にして sound off、標準出力に『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』（P3-RC-T02 (b) と同じ形）→ 設定ファイルを初めの中身に直す → clock now → quit → 設定ファイルは初めの中身・sound false・promptClock clock (b) 書けない: 既存の writes の止め（write）で一時 file の書き込みを止めた間に、設定ファイルの場所を空でない directory にし（P3-RC-T04 と同じ形。読み直しは止める前に済んでいる）→ 止めを外し（writes.release()）、writes.stall を null にして rename を失敗させ → 標準出力に『  設定ファイル <path> を書けません（<code>）。この変更は今の実行にだけ効いています』を待つ → directory を消して初めの中身を書く → clock now → quit → (a) と同じ中身。直す前の木でも通る（案 B の形の直しで落ちる）"
+        "behavior": "cli.test.ts の末尾で、startCli（設定ファイルは apiKey・appName・classifications）の試験。(a) 読めない: 設定ファイルを『{』にして eewlog off、標準出力に『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』（P3-RC-T02 (b) と同じ形）→ 設定ファイルを初めの中身に直す → clock now → quit → 設定ファイルは初めの中身・eewLog false・promptClock clock (b) 書けない: 既存の writes の止め（write）で一時 file の書き込みを止めた間に、設定ファイルの場所を空でない directory にし（P3-RC-T04 と同じ形。読み直しは止める前に済んでいる）→ 止めを外し（writes.release()）、writes.stall を null にして rename を失敗させ → 標準出力に『  設定ファイル <path> を書けません（<code>）。この変更は今の実行にだけ効いています』を待つ → directory を消して初めの中身を書く → clock now → quit → (a) と同じ中身。直す前の木でも通る（案 B の形の直しで落ちる）"
       },
       {
         "testId": "P4-RSO-T03",
@@ -237,7 +319,7 @@
         "referenceIds": [
           "P4-RSO-AC04"
         ],
-        "behavior": "cli.test.ts の末尾で、startCli と既存の writes の止め（directorySync）を使う試験。win32 では流さない（設定の保存は directory を開かない。既存の「保存が期限までに終わらなければ」の試験と同じ扱い）。どちらも: REPL で sound off → 保存が rename の後の directory の sync で止まる → 設定ファイルを直に書き換えて sound true にする（別の端末の代わり。fleq config set は同じ止めに掛かるので使わない）→ 次の行を打つ → 止めを外し、writes.stall を null にして保存の終わりを待つ → 設定ファイルを読む。(a) clock now → sound true・promptClock clock（直す前の木では sound false で落ちる） (b) sound on、sound off → sound false（直す前の木でも通る。値が同じなら外す形と、成功したら全部外す形で落ちる）。quit で終える"
+        "behavior": "cli.test.ts の末尾で、startCli と既存の writes の止め（directorySync）を使う試験。win32 では流さない（設定の保存は directory を開かない。既存の「保存が期限までに終わらなければ」の試験と同じ扱い）。どちらも: REPL で eewlog off → 保存が rename の後の directory の sync で止まる → 設定ファイルを直に書き換えて eewLog true にする（別の端末の代わり。fleq config set は同じ止めに掛かるので使わない）→ 次の行を打つ → 止めを外し、writes.stall を null にして保存の終わりを待つ → 設定ファイルを読む。(a) clock now → eewLog true・promptClock clock（直す前の木では eewLog false で落ちる） (b) eewlog on、eewlog off → eewLog false（直す前の木でも通る。値が同じなら外す形と、成功したら全部外す形で落ちる）。quit で終える"
       },
       {
         "testId": "P4-RSO-T04",
@@ -245,7 +327,15 @@
         "referenceIds": [
           "P4-RSO-AC03"
         ],
-        "behavior": "repl.test.ts の末尾で、runRepl の試験（組み方は P4-RSO-T01 と同じ）。(1) 設定ファイルが region だけ → 設定ファイルに sound true を足す → clock now → sound true (2) sound off、idle → 設定ファイルに sound true を書く → sound off、idle → sound false。直す前の木でも通る。AC03 (3) は P3-CLI-T11 (c) が確かめるので足さない"
+        "behavior": "repl.test.ts の末尾で、runRepl の試験（組み方は P4-RSO-T01 と同じ）。(1) 設定ファイルが region だけ → 設定ファイルに eewLog true を足す → clock now → eewLog true (2) eewlog off、idle → 設定ファイルに eewLog true を書く → eewlog off、idle → eewLog false。直す前の木でも通る。AC03 (3) は P3-CLI-T11 (c) が確かめるので足さない"
+      },
+      {
+        "testId": "P4-RSO-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RSO-AC08"
+        ],
+        "behavior": "repl.test.ts の末尾で、runRepl の it.each（組み方は P4-RSO-T01 と同じ。初めの notify はメモリも settingsOf で設定ファイルと同じにする）。各行: REPL で notify・mute・sound の変更を打ち（(8) は行に書いた並び）、idle を待つ → 設定ファイルの同じ欄を別の値に書き換える → REPL で clock now、idle → 設定ファイルを読む。期待はどの行も REPL の値（(7) の未変更の分野を除く。今と同じ）。行: (1) sound off → sound true に → sound false (2) 設定ファイルとメモリの eew が false、notify eew on → eew false に → eew true (3) notify eew off → eew true に → eew false (4) mute eew:critical → mute を { until: null, rules: [] } に → { until: null, rules: [eew:critical] } (5) mute off → mute { until: null, rules: [] } を足す → mute の欄が無い (6) mute 1h → mute の欄を消す → mute 1h の値 (7) 設定ファイルとメモリの notify が { eew: false, earthquake: true }、notify eew on、idle、notify tsunami off → 設定ファイルの notify を { eew: false, earthquake: false, tsunami: false } に → notify は { eew: true, earthquake: false, tsunami: false }（変更済みの eew は REPL の値、未変更の earthquake は設定ファイルの値。ヘルツ r7・r8 の P2） (8) 1 回目の runRepl で eewlog fields magnitude off、await repl.idle()（最初の保存が終わる前に書き換えると、案 A の誤実装でも通る。ヘルツ r8 の P2）→ 設定ファイルの eewLogFields を { magnitude: true } に → clock now、idle、閉じる → 設定ファイルの中身で 2 回目の runRepl を起こす（起動し直し）→ sound on、idle → 設定ファイルの sound を false に（別の端末の fleq config set sound false の代わり）→ eewlog fields magnitude on、idle → sound true（今と同じ。ヘルツ r7 の P1）。直す前の木で 8 行とも通る。案 A を notify・mute・sound にも当てると 8 行とも落ち、notify を分野ごとでなくメモリの全体で重ねると (7) が earthquake true で落ち、最後に変えた分野だけを重ねると (7) が eew false で落ち、eewLogFields に案 A を当てると (8) が sound false で落ちる"
       }
     ],
     "requiredCommands": [
@@ -268,7 +358,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約。settings.ts・repl.ts を «» で引く物は 0 件なので、実装の後に FAIL は出ない想定。出たら想定外として報告する"
+        "purpose": "全契約。実装で変わる settings.ts・repl.ts の行を «» で引く物は main 26f63e9b で 0 件なので、実装の後に FAIL は出ない想定。出たら想定外として報告する"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
@@ -329,15 +419,15 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01 と T03 (a) を書いて走らせ、T01 の (6) を除く 7 行が P4-RSO-T01 の behavior に書いた値で落ちて (6) が通り、T03 (a) が sound false で落ちることを確かめて報告する。落ち方が違えば止めて報告する",
-      "最小実装・最小テスト（P4-RSO-AC06）: testMapping の 4 本のほかに試験を足さない。各試験の対応を 1 行で書く",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01 と T03 (a) を書いて走らせ、T01 の 5 行が P4-RSO-T01 の behavior に書いた値で落ち、T03 (a) が eewLog false で落ちることを確かめて報告する。落ち方が違えば止めて報告する",
+      "最小実装・最小テスト（P4-RSO-AC06）: testMapping の 5 本のほかに試験を足さない。各試験の対応を 1 行で書く",
       "既存の試験の期待は変えない。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する。試験は XDG_CONFIG_HOME を一時の置き場へ向ける（両 file の既存の beforeEach のまま）",
-      "settings.ts・repl.ts に足した行の位置と数の一覧（P4-RSO-AC05 (4) で統合担当が «» の無い引用を付け直すため）。repl.ts の行の数が変わらなければ「545 行のまま」と書く",
-      "参考・非拘束（実装の手順の指定ではない）: 保存が値を取った時点で欄ごとの変更の数を控え、書けた後に、控えた後に変わっていない欄だけを外す形がある（mute の値が削除の時は外さない）。REPL の変更を changed に当てる 10 行は、どれも直後に保存を要求する",
-      "コメントは「なぜ」だけを契約 ID で書く（settings.ts の :361・:386 と repl.ts の :288 の、今の「この起動で変えた欄だけを重ねる」の字を本契約に合わせる）",
+      "settings.ts・repl.ts に足した行の位置と数の一覧（P4-RSO-AC05 (4) で統合担当が «» の無い引用を付け直すため）。repl.ts の行の数が変わらなければ、baseOid の木の行の数を添えて「変わらない」と書く",
+      "参考・非拘束（実装の手順の指定ではない）: 保存が値を取った時点で欄ごとの変更の数を控え、書けた後に、控えた後に変わっていない欄だけを外す形がある（外すのは waitTipIntervalMin・promptClock・eewLog だけ。notify・eewLogFields・mute・sound は外さない）。REPL の変更を changed に当てる 10 行は、どれも直後に保存を要求する",
+      "コメントは「なぜ」だけを契約 ID で書く（settings.ts の ReplOverlay の上・createSettingsSaver の中と、repl.ts の runRepl の changed の上の、今の「この起動で変えた欄だけを重ねる」の字を本契約に合わせる）",
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない",
       "書けていない欄が無くても、要求された保存は、読み直しから最後まで走らせる（今と同じ、P4-RSO-AC04 (7)(iii)）",
-      "残存リスク: P4-RSO-AC04 (7) の 3 つ（今と同じ動き）、(8) の 3 つ（作者が受け入れた今との差）、(9) の (a) の残る差（今と同じ動き）と (b)（作者が受け入れた今との差。P4-RSO-D-REVERSE-MUTE=B）。T03 は win32 で流さない"
+      "残存リスク: P4-RSO-AC04 (7) の 4 つ（今と同じ動き。(iv) は別の端末で変えた sound・notify・mute が REPL の保存で戻る、作者に見せた場面）と (v)（eewLogFields は今と同じ）、(9)（eewLog・waitTipIntervalMin・promptClock で、別の端末の後の値が両方向で残る。(b) の記録が減る向きと (c) の引数なしの clock、(d) の config の表示は統合担当の字）、(10)（fleq init の確認待ちの間の保存で、今は断る init が成功し、今は成功する init が断られうる。(a)(b) は作者が受け入れた、P4-RSO-D-INIT-ACCEPT=A。(c) のほぼ同時の保存も作者が受け入れた、P4-RSO-D-CONCURRENT-SAVE-ACCEPT=A）。T03 は win32 で流さない"
     ],
     "unresolvedQuestions": []
   }
