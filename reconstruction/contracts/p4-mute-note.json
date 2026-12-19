@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "f7137d739593ebdc9bcc424ba9ec19285793a57c7204045f1b9b340dbc9c2196",
+    "sha256": "82edbf587f3025990c3f712d27e1ad4783358c35b9f70fd5a2a8a4e25b4cbc83",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -83,8 +83,8 @@
       {
         "id": "Q-MN-WORDS",
         "status": "closed",
-        "source": "資料〔作業ノート、repo 外〕の 2026-12-19 夕方の問いと答えの 1 回目の D1（16:25 まで、P4-MN-D-WORDS）と 3 回目の D1（17:12 まで、P4-MN-D-WORDS-R2）",
-        "closed": "P4-MN-D-WORDS=A と P4-MN-D-WORDS-R2=A で閉じた。実装の字は P4-MN-AC05 (6) の M0〜M5・S1〜S5 のまま、並びは P4-MN-AC05 (5)。作者が受け入れた残る差: (a)〔イ〕23:00 `notify eew off`、23:00:10 `mute eew:critical`（M3『…通知も音も出ません…』）の後、23:30 に処理担当が止まるとデスクトップ通知『緊急地震速報などの処理が止まりました。FlEq を起動し直してください。』と音が出る (h)〔ニ〕20:59 `mute eew:critical`、21:00 に警報の音が鳴り始め、21:00:00.100 の `notify eew off` の後に M3 が出ても音は最後まで続く（`sound off` なら M4『…音は鳴りません…』と食い違う） (d)〔ホ〕sound off でも段は音の名前で書く (f)〔ホ〕16:25 の問いの『通知がオンのままの時の字は今と同じ』は sound ON の時だけ。今の字にもある食い違いで、どの選択肢でも残ると作者に見せたもの: (b)〔ロ〕mute weather:warning の M1『鳴ります』でも分野 weather のレベル 4（大雨などの危険警報と、土砂災害警戒情報）だけが上がる報は音が出ない (g)〔ロ〕条件の分野がその段の通知を作らない組でも『鳴ります』 (c)〔ハ〕デスクトップ通知の出し先が使えない起動では M4『出ます』でも出ない。資料の問いの字に無いもの: M2・M5・S1〜S5 の全文、並びの決め（出る組を先に、出ない組を後に）、(e)〔ホ〕sound off で条件の分野が全部 OFF なら M3（『出ます』の字にならない）"
+        "source": "資料〔作業ノート、repo 外〕の 2026-12-19 夕方の問いと答えの 1 回目の D1（16:25 まで、P4-MN-D-WORDS）と 3 回目の D1（17:12 まで、P4-MN-D-WORDS-R2）と 4 回目（17:22 まで、M0〜M5・S1〜S5 の全文・並びの決め・16:24 の説明の訂正をチャットに写して聞いた）",
+        "closed": "P4-MN-D-WORDS=A と P4-MN-D-WORDS-R2=A で閉じた。実装の字は P4-MN-AC05 (6) の M0〜M5・S1〜S5 のまま、並びは P4-MN-AC05 (5)。作者が受け入れた残る差: (a)〔イ〕23:00 `notify eew off`、23:00:10 `mute eew:critical`（M3『…通知も音も出ません…』）の後、23:30 に処理担当が止まるとデスクトップ通知『緊急地震速報などの処理が止まりました。FlEq を起動し直してください。』と音が出る (h)〔ニ〕20:59 `mute eew:critical`、21:00 に警報の音が鳴り始め、21:00:00.100 の `notify eew off` の後に M3 が出ても音は最後まで続く（`sound off` なら M4『…音は鳴りません…』と食い違う） (d)〔ホ〕sound off でも段は音の名前で書く (f)〔ホ〕16:25 の問いの『通知がオンのままの時の字は今と同じ』は sound ON の時だけ。今の字にもある食い違いで、どの選択肢でも残ると作者に見せたもの: (b)〔ロ〕mute weather:warning の M1『鳴ります』でも分野 weather のレベル 4（大雨などの危険警報と、土砂災害警戒情報）だけが上がる報は音が出ない (g)〔ロ〕条件の分野がその段の通知を作らない組でも『鳴ります』 (c)〔ハ〕デスクトップ通知の出し先が使えない起動では M4『出ます』でも出ない。資料の問いの字に無いもの: M2・M5・S1〜S5 の全文、並びの決め（出る組を先に、出ない組を後に）、(e)〔ホ〕sound off で条件の分野が全部 OFF なら M3（『出ます』の字にならない） 4 回目: 問いの字に無かった M2・M5・S1〜S5 の全文、並びの決め、sound off でも条件の分野が全部 notify OFF なら M3 になる訂正を作者に見せ、作者は 17:22 までに「どうぞ。」と答えた。"
       }
     ],
     "operationContract": {
