@@ -195,7 +195,7 @@ describe("P4-TERMINAL-WORDS-001 訂正の報の題名", () => {
       .replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>");
     const narrow = terminal(56, 3)(eewUnits([{ path: FOURTH, transform: trainingFinal }])[0]).map((text) => plain(text).trim());
     expect([...narrow.slice(1, 3), ...narrow.slice(-3)]).toEqual(["緊急地震速報（警報）（訓練） 第5報 最終報 訂正", "23:14:59 発表",
-      "最大予測震度 5弱  愛媛県南予", "強い揺れに警戒してください。（23:14:59 発表・訓練）", "VXSE45 ・ ID 20240417231454"]);
+      "最大予測震度 5弱  愛媛県南予", "強い揺れに警戒してください。（23:14:59 発表・訓練）", "VXSE45 ・ ID 20240417231454 ・ 訓練"]);
     // 色あり: 題名の頭から「訂正」まで 1 つの太字の並び（予報は塗らない帯、警報は塗る帯）。
     const colored = (path: string, transform: (xml: string) => string): string => terminal(80, 3)(eewUnits([{ path, transform }])[0])[1];
     expect(colored("77_01_01_240613_VXSE45.xml", corrected)).toContain("\x1b[1m緊急地震速報（予報） 第1報 訂正\x1b[22m");

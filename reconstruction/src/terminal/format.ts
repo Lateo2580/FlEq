@@ -233,7 +233,7 @@ function band(title: string, roles: BandRoles, time: string | null, ctx: Ctx, la
 }
 // 区切りの罫線は本文の右端ではなく帯の右端まで引く（縦線の 2 桁の分を本文から引いてあるので、本文の幅で引けば帯の右端に揃う）。
 const separator = (ctx: Ctx): Line => line(seg("─".repeat(ctx.body), "dim"));
-const footer = (headType: string, eventId: string | null): Line => line(seg(eventId == null || eventId === "" ? headType : `${headType} ・ ID ${eventId}`, "dim"));
+const footer = (headType: string, eventId: string | null, status: string | null = null): Line => line(seg(`${headType}${eventId == null || eventId === "" ? "" : ` ・ ID ${eventId}`}${status == null ? "" : ` ・ ${status}`}`, "dim"));
 // 電文の文（見出し文・本文の引用）: 改行ごとの段落を、1 行に入ればそのまま、入らなければ句点で分ける。それでも入らない文は書き出す時に字の境目で折る（AC09）。
 const textLines = (text: string | null, room: number, bold = false): Line[] => text == null ? [] : text.split(/\n+/).map((part) => part.trim()).filter((part) => part !== "")
   .flatMap((part) => width(part) <= room ? [part] : part.split(/(?<=。)/).map((piece) => piece.trim()).filter((piece) => piece !== "")).map((part) => line(seg(part, null, bold)));
@@ -649,7 +649,7 @@ function eew(subject: SubjectOutcome, memory: Memory, ctx: Ctx, nowMs: number, s
   // 最大予測震度の字に 7 を含む報（7、7程度以上、6強〜7）は最も重い段（P3-TL2-AC01）。濃さを変えるのは警報と予報の帯だけ（P3-TL10-AC02 (3)）。
   const level = cancel ? "cancel" : max.includes("7") ? "top" : warning ? "warning" : "caution";
   const roles = shaded && (level === "warning" || level === "caution") ? EEW_SHADES[level][shade % EEW_SHADES[level].length] : BAND_ROLES[level];
-  const bandLines = band(title, roles, time, ctx), tail = footer(family, eventId);
+  const bandLines = band(title, roles, time, ctx), tail = footer(family, eventId, status); // 印は末尾にも。低い端末で題名の行が流れると実の報に見える（P4-TW-AC03 (7)）
   const headline = string(report?.headline) ?? "";
   // 同じ operation・EventID で VXSE45 を受けた後の VXSE43 と、2 通目以降の取消を畳む（旧築 eew-tracker の hasSeen45、P3-TL2-AC10）。
   const fold = cancel ? known?.cancelShown === true : family === "VXSE43" && known?.seen45 === true;
