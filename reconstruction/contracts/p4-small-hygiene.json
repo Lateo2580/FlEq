@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "18ce571fb11d605797764b266b4497079deb98fa",
-    "sha256": "865de478a8a1f2bc8e0eb09886f4f056306f4b2a3a8b2431093626be0eb76943",
+    "sha256": "2e2206d2b755edf111e1ee6c73602eebf470b341bde4f7407aa840e5d97f23fd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -40,7 +40,7 @@
     "contractId": "P4-SMALL-HYGIENE-001",
     "mode": "implementation",
     "objective": "利用者に見える差の無い小さい直し 3 件。(1) 続報の音が、鳴っている音の中断の結果より先に始まる誤りを、今の試験は見つけられない。照合を 1 つ足す。(2) 情報ディスプレイのポートが使用中で開けないたびに、heartbeat の timer が 1 つ残る（台帳 151）。残らないようにする。(3) EEW ログのコメントが旧築の動きと違う。実際の動きに合わせる",
-    "baseOid": "unassigned",
+    "baseOid": "2926967c52fe4f4dc18eaec580f573a3733ac5db",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
