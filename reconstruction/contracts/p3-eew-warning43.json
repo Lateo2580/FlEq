@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "9722deec39936cc07acf115291e4880e29e1f74381942fd63459282631ce88e5",
+    "sha256": "c4b5b889b7ddd65a06e7a31bd8bfa079d674ec9224339f4bef26479e7acc74b4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -216,7 +216,7 @@
     "contractId": "P3-EEW-WARNING43-001",
     "mode": "implementation",
     "objective": "緊急地震速報（U-E）で、同じ地震の予報の電文（VXSE45）を採った後に届いた警報の電文（VXSE43）が警報への切替でも通知を作らない件を、最初の切替の報に限って直す（外部レポートの指摘 R1 §3.1、構造的欠陥台帳 196、作者裁定 P3-EW43-D-FIRST-SWITCH=A）。予報と警報の両方の区分で繋がっていた接続が警報の区分だけに繋ぎ直された後と、区分の読めない起動で VXSE45 の警報の版が届かなかった時に、警報の音とデスクトップ通知が 0 件になる。その EventID で警報の通知をまだ作っておらず、取消か最終報を採った事実も無いときの、取消・訂正・最終報でない VXSE43 に警報の通知を作る（AC01）。事実は EventID の記録に保存し、戻らない（AC02）。続報・訂正・最終報・取消と最終報の後・端末の畳み・カードは今のまま（AC03）",
-    "baseOid": "unassigned",
+    "baseOid": "93d28320008df88311140fc0458c1db065316587",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
