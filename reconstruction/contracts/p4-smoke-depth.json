@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "18ce571fb11d605797764b266b4497079deb98fa",
-    "sha256": "1ee67f2755dfa86c53cf44a123ed53a2e33cc272aeef5a0165cb6584009fd949",
+    "sha256": "6d2397a51c027ad5e3fb7d5719f1a963930fc601560a540226e76cac523ecd4d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -33,13 +33,13 @@
         "id": "Q-SMD-FACTS",
         "status": "closed",
         "source": "2026-12-20 起草（main 18ce571f の木を読み、一時の試験 1 本を手元で走らせた。試験の file は消した）",
-        "closed": "(1) 今の字: 深さの値 \"40\" は :418 の 1 か所だけで、カードには「M6.6 深さ 0km」と出る。\"-40000\" なら「M6.6 深さ 40km」 (2) smoke.mjs に「深さ」「km」の字は 0 件で、直す期待の字は無い。今 Fail にもなっていない (3) 実物の字: test/fixtures の直下の VXSE43・VXSE45 の 16 file にある Coordinate 12 個は、どれも深さの成分が負の m（-10000・-30000・-40000・-50000） (4) 置き場への影響: smoke が eewCard を使う 151 の場面（欄の上限 144、2 件と取消、6 件、長い区域名、区域の順 2、2 件の長い震源名 2）を eewCards に \"40\" と \"-40000\" で渡して比べ、違いは「深さ 0km」が「深さ 40km」になることだけだった。行の数・高さ・切る位置は 151 とも同じ。「深さ 0km」を含むのは 127 の場面。実 Chrome の smoke は走らせていない（P4-SMD-T01 で統合担当が走らせる） (5) :460 の desc の場面（値 \"x\" と説明の字）は、数でない深さの字の幅を見る入力なので変えない"
+        "closed": "(1) 今の字: 深さの値 \"40\" は :418 の 1 か所だけで、カードには「M6.6 深さ 0km」と出る。\"-40000\" なら「M6.6 深さ 40km」 (2) smoke.mjs に「深さ」「km」の字は 0 件で、直す期待の字は無い。今 Fail にもなっていない (3) 実物の字: test/fixtures の直下の VXSE43・VXSE45 の 16 file にある Coordinate 12 個は、どれも深さの成分が負の m（-10000・-30000・-40000・-50000） (4) 置き場への影響: smoke が eewCard を使う 151 の場面（欄の上限 144、2 件と取消、6 件、長い区域名、区域の順 2、2 件の長い震源名 2）を eewCards に \"40\" と \"-40000\" で渡して比べ、違いは「深さ 0km」が「深さ 40km」になることだけだった。行の数・高さ・切る位置は 151 とも同じ。「深さ 0km」を含むのは 127 の場面。実 Chrome の smoke は走らせていない（P4-SMD-T01 で統合担当が走らせる） (5) :460 の desc の場面（値 \"x\" と説明の字）は、製品が desc にいつも null を渡す（display-wire.ts）ので配信では来ない組だが、数でない深さの字の幅の上限を見る入力なので変えない"
       },
       {
         "id": "Q-SMD-LINE-REFS",
         "status": "closed",
         "source": "2026-12-20 起草（git grep、reconstruction/ と docs/）",
-        "closed": "screen/smoke.mjs の行を «» で引く字は 8 か所（:180・:206・:208・:211・:219・:224・:244・:330）で、:418 を引く字は «» の有無によらず 0。行の数を変えないので付け直しは 0"
+        "closed": "screen/smoke.mjs:行 と «» を続けて書いた引用は 8 か所（:180・:206・:208・:211・:219・:224・:244・:330）で、:418 を引く字は «» の有無によらず 0。行の数を変えないので付け直しは 0"
       },
       {
         "id": "Q-SMD-PARALLEL",
@@ -125,10 +125,11 @@
     "acceptanceChecks": [
       {
         "id": "P4-SMD-AC01",
-        "requirement": "入力の値: smoke.mjs の eewCard の深さの値は \"-40000\"。このカードは M6.6 と合わせて「M6.6 深さ 40km」と出る（今は「M6.6 深さ 0km」）。深さを null か説明の字に差し替える場面の入力は変えない",
+        "requirement": "入力の値: smoke.mjs の eewCard の深さの値は \"-40000\"。このカードは M6.6 と合わせて「M6.6 深さ 40km」と出る（今は「M6.6 深さ 0km」）。守る物は差分の 1 行と、既存の P4-EEW2-T04（eew-cards.test.ts、電文から「M6.6 深さ 40km」を作る）で、smoke はこの字を見ない。深さを null か説明の字に差し替える場面の入力は変えない",
         "evidenceRefs": [
           "reconstruction/test/screen/smoke.mjs",
           "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/test/screen/eew-cards.test.ts",
           "test/fixtures/37_01_02_240613_VXSE43.xml",
           "reconstruction/contracts/p4-eew-display-002.json"
         ]
@@ -150,7 +151,7 @@
           "P4-SMD-AC01",
           "P4-SMD-AC02"
         ],
-        "behavior": "新しい試験は足さない。既にある smoke を本物の書体（FLEQ_SMOKE_FONT_DIR）で、直す前の木と直した木で 1 回ずつ走らせる。期待: どちらも exit code 0・Fail 0 で、結果の id の並びと status が同じ。違えば入力も条件も変えずに止めて、違った id と detail を報告する"
+        "behavior": "受け持つのは AC02（AC01 は差分と P4-EEW2-T04 で見る）。新しい試験は足さない。既にある smoke を本物の書体（FLEQ_SMOKE_FONT_DIR）で、直す前の木と直した木で 1 回ずつ走らせる。期待: どちらも exit code 0・Fail 0 で、結果の id の並びと status が同じ。違えば入力も条件も変えずに止めて、違った id と detail を報告する"
       }
     ],
     "requiredCommands": [
