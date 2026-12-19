@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c663cccb610219a326b14c1c47c788a5c366d0da",
-    "sha256": "c2a87fca57d23c9dc616b8a7f74ee2963d72ad60c8938be997cdad29634157ab",
+    "sha256": "e207a7326be7e64c305b4310c90646fe47a26485a57c3b532b492d5c466afbca",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -98,7 +98,7 @@
     "contractId": "P4-TSUNAMI-REPLACE-LEVEL-001",
     "mode": "implementation",
     "objective": "大津波警報の続く間に別の区域へ津波警報が広がる報（緊急群の続報）を live で受け、同じ報の系列のまだ出し終えていない大津波警報の通知（緊急群の critical）を置き換えるとき、続報の通知を critical のままにする（構造的欠陥台帳 202、外部レポートの B2。直すことと P3-C5-NOTICE-LEVELS への例外は作者裁定 P4-TRL-D-FIX=A〔2026-12-19 09:27、AskUserQuestion〕。下調べの案 A を緊急群どうしの置き換えに絞って採る）。千葉県内房の大津波警報の音（約 0.66 秒）が鳴っている最中に東京湾内湾へ津波警報が広がっても、続報の音は最も重大な情報の音（tsunami-critical）のままで、警報の音に替わらない。今のまま: 置き換え（古い pending を外す）そのもの、取消、区分の最大が下がる報で緊急群の pending を先に外す扱い（作者の字は 2026-10-29 の「保存待ちの古い音を残さない」〔Q-REC-IMPL-4a の remaining の欄〕。区分の最大が下がる報に絞ったのは統合担当〔Q-REC-PRECHECK-6 の N2 の「統合担当の絞り」〕）、緊急群でない置き換え、取り直しの採用で足す音、通知の選択と中断",
-    "baseOid": "unassigned",
+    "baseOid": "225493db4643a781333b854d6e23a7ef2d64846a",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
