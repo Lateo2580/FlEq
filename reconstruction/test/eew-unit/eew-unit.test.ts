@@ -2254,6 +2254,11 @@ describe("P3-EEW-WARNING43-001 the first switch report after a VXSE45 (R1 §3.1)
       .replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, "<ReportDateTime>2024-04-17T23:18:01+09:00</ReportDateTime>")
       .replace("<Serial>2</Serial>", "<Serial>4</Serial>"), "ew43-renewed-2"), Date.parse("2024-04-17T23:18:01+09:00"));
     expect([renewed, followUp].map((step) => [step.decisions[0]?.decision, step.intents.length])).toEqual([["changed", 0], ["changed", 0]]);
+    // 取消の intent だけを作る経路（horizon の外の取消、P3-NL-AC04 (5)）も取消の事実を立てる（P3-EW43-AC02 (1)）。
+    const lateCancel = receive(p4Delivered(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")), 0), decodeFixture("37_01_03_240613_VXSE43", "VXSE43"), Date.parse("2024-04-17T23:27:00+09:00"));
+    const afterLateCancel = receive(lateCancel.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml.replace(/<DateTime>[^<]*<\/DateTime>/, "<DateTime>2024-04-17T14:27:01Z</DateTime>")
+      .replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, "<ReportDateTime>2024-04-17T23:27:01+09:00</ReportDateTime>").replace("<Serial>1</Serial>", "<Serial>3</Serial>"), "ew43-after-late-cancel"), Date.parse("2024-04-17T23:27:01+09:00"));
+    expect([lateCancel.decisions[0]?.decision, lateCancel.intents.length, afterLateCancel.decisions[0]?.decision, afterLateCancel.intents.length]).toEqual(["unchanged", 2, "changed", 0]);
   });
 
   it("P3-EW43-T12 contractBoundary / AC02,AC03: a VXSE43 after the VXSE45 final report stays silent (場面 8)", () => {
