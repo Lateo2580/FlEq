@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c663cccb610219a326b14c1c47c788a5c366d0da",
-    "sha256": "4f07b563f59ebe561a149c13cf086e5082042bd71d22b75cb47c208b1444972a",
+    "sha256": "e308e4e8cc33871626757da8d43a656113ac4428b829cb18eb09df6733d6f999",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -179,7 +179,8 @@
       "取り直しの候補を作るときの置き換えと、取り直しの採用で足す音の段: 今のまま（P4-TRL-D-RECOVERY=A、作者裁定 2026-12-19 09:27、AskUserQuestion）",
       "通知の選択・中断・鳴らし直し・試行の期限（notification-delivery.ts、P2-A7-IR03・P2-A7-AC03・P3-NL-AC06）、予約の保存の待ち（P3-NL-AC07）、通知の門と P4-NOTIFY-GATE-ABORT-001 の選択の前の門",
       "容量の拒否の失敗警報（P3-CC-D-FAILNOTICE）と、拒否した系列の desktop の題の書き換え",
-      "旧築（src/）、test/fixtures、sequences.json、manifest"
+      "旧築（src/）、test/fixtures、sequences.json、manifest",
+      "配送の例外（統合担当の決め 2026-12-19、総合レビューの P3）: reconstruction/tools/corpus/sequences.json は変えない決まりだが、AC05 で p3-tsunami-unit.json の :198 の字を変えたので、それを «» で引く 14 か所の付け直しと meta.sha256 の取り直しだけは配送の担当が当てる（期待の中身は変えない。36de9b10）"
     ],
     "acceptanceChecks": [
       {
