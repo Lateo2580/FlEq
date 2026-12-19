@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "39103936b4f48b0b9e2a668ed1e55af17553828b8fb745a27ca3ca09fead93ea",
+    "sha256": "82efd53550ac1bf2ed9aac6b0ef542eb1d1f12dbe4dc05a0526319a85d0d2936",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -35,8 +35,8 @@
         "C": "発表時刻の字の要素が字の行の箱（448〜478px）に入ることを縛る（7px ほどのずれは通る）",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（直すことは作者の答え 2026-12-19、直し方の案 A は統合担当の決め）。採るのは Q-R1T-ROW-TOP が閉じてから",
-        "ruling": "直すことは作者の答え（2026-12-19 16:24 に出した問い「R1 §5.2・§5.3: 対象のコードや設定が壊れても成功のまま通りうる、試験と CI の 3 か所を直しますか？」の (c)「地震カードの発表時刻の行の位置を数で確かめる検査が外れたまま。」に、16:25 までに答え「直す（推奨）」。問いと答えの原文は Vault の Artifacts/FlEq/資料/2026-12-19-夕方の問いと答え.md の「### R1 §5.2・§5.3」、repo の外）。台帳 212 の「再構成での扱い」の字「直すかは作者と決める」（2026-12-18）の決めはこの答え。作者に見せた選択肢の字は「(c) は、ぼくが先に 1 回測って、置き場の計算どおり（カードの上端から 448px）なら採る。外れたら (c) だけ決め直す。」で、作者の答えが (c) の案 A に掛かるのは 448px どおりのときだけ。直し方は統合担当の決め（2026-12-19 起草）。外部レポートの R1 §5.3、構造的欠陥台帳 212。下調べの推奨の案 A を採る。下調べの字「ただし、この行の上端が本当に 448 かを、親が smoke を 1 回走らせて確かめてから採る。」に従い、発注は Q-R1T-ROW-TOP（unresolvedQuestions）が閉じてから",
+        "status": "確定（直すことは作者の答え 2026-12-19、直し方の案 A は統合担当の決め）。Q-R1T-ROW-TOP が 2026-12-19 16:44 までに閉じて（2 場面とも 448.0px）採った",
+        "ruling": "直すことは作者の答え（2026-12-19 16:24 に出した問い「R1 §5.2・§5.3: 対象のコードや設定が壊れても成功のまま通りうる、試験と CI の 3 か所を直しますか？」の (c)「地震カードの発表時刻の行の位置を数で確かめる検査が外れたまま。」に、16:25 までに答え「直す（推奨）」。問いと答えの原文は Vault の Artifacts/FlEq/資料/2026-12-19-夕方の問いと答え.md の「### R1 §5.2・§5.3」、repo の外）。台帳 212 の「再構成での扱い」の字「直すかは作者と決める」（2026-12-18）の決めはこの答え。作者に見せた選択肢の字は「(c) は、ぼくが先に 1 回測って、置き場の計算どおり（カードの上端から 448px）なら採る。外れたら (c) だけ決め直す。」で、作者の答えが (c) の案 A に掛かるのは 448px どおりのときだけ。直し方は統合担当の決め（2026-12-19 起草）。外部レポートの R1 §5.3、構造的欠陥台帳 212。下調べの推奨の案 A を採る。下調べの字「ただし、この行の上端が本当に 448 かを、親が smoke を 1 回走らせて確かめてから採る。」に従い、発注は Q-R1T-ROW-TOP が閉じてから。Q-R1T-ROW-TOP は 2026-12-19 16:44 までに閉じた（2 場面とも 448.0px、questionResolutions）",
         "reason": "期待値は置き場のモデルの式から来て、検査する画面の出力から作らない。書体に依らない。発表時刻の行の上端が動く変化（上の行が伸びる、行の並びが崩れる、発表時刻の行の高さが変わる）で落ちる。2ad44da4 は、モデルの 448 が字の行の上端で DOM の字の要素の上端（実測 455px）と違うので 448 との一致を外し、「行の箱は DOM に要素が無いので量らない」とした。30px の字の行には要素が無いが、44px の発表時刻の行には要素がある（main.ts の rowNode が class row と height を付けた div を作る。smoke の limitRead はすでに at.closest(\".row\") でこの要素を取る）。行の中での字の上下は縛らない（P4-R1T-AC03 (3) の残る差）"
       }
     ],
@@ -45,7 +45,7 @@
         "id": "Q-R1T-DRAFT-FACTS",
         "status": "closed",
         "source": "2026-12-19 起草（draft/r1-tests-contract、main 182c59ff の木を読んだ。走らせていない）",
-        "closed": "(1) seismic-unit.test.ts の P3-C7-T06 は、400 桁の 9＋以上の最大震度の maxInt が range で値が有限でないときだけ context.skip() を呼び、その後に maxInt が text であることと encode・JSON・decode の往復が restored であることを確かめる。上のコメントは「ae343ce6 の P1 は value=Infinity の range にするので、その版では skip する」。decode-material.ts の materialValue は有限の数だけを range・number にし、p1-parser-boundary.test.ts は桁あふれの境界が text になることを確かめる。CI でこの skip が 0 件なのは下調べの字で、起草では走らせていない (2) test.yml の Test の step は shell を書かず（ubuntu-latest、bash -e）、test-windows.yml は defaults で shell: bash。どちらも reconstruction の分で chrome-eew の tsc と screen の tsc を && でつないだ 1 行（test.yml の :86、test-windows.yml の :49）。bash -e は && の左の失敗では止まらない。test.yml は push・pull_request・workflow_dispatch、test-windows.yml は workflow_dispatch だけで回る。直前のコメント（test.yml）は chrome-eew の dist を vitest より先に作る理由 (3) smoke.mjs の 2 件の形の長い震源名の 2 場面の検査は 2ad44da4 の形（発表時刻の字の要素の atTop >= -0.5 かつ atBottom <= height + 0.5、一覧の最後の行の下端 <= atTop + 0.5、「…」、一覧 1 行以上）。発表時刻の行の高さ 44 は eew-cards.ts の footHeight（tokens.ts の eewCard.at.line 30 + at.bottom 10 + line 4）。eew-cards.test.ts の AT_TOP は 448（コメント「492 − 枠 4 − 下 10 − 字の行 30」）、2 件の形のカードの高さは 492（同じ file の 2 件の試験）。行の中は index.html の .fx-eewc .row が align-items: center。カードの枠は内側の outline（tokens.ts のコメント「枠は内側の outline で引くので行の高さの和がカードの高さ」） (4) smoke は CI の workflow に入っていない（test.yml・test-windows.yml に smoke の字が無い）。smoke は統合担当が開発機で走らせる（子の sandbox は listen できない、smoke.mjs の冒頭のコメント）"
+        "closed": "(1) seismic-unit.test.ts の P3-C7-T06 は、400 桁の 9＋以上の最大震度の maxInt が range で値が有限でないときだけ context.skip() を呼び、その後に maxInt が text であることと encode・JSON・decode の往復が restored であることを確かめる。上のコメントは「ae343ce6 の P1 は value=Infinity の range にするので、その版では skip する」。decode-material.ts の materialValue は有限の数だけを range・number にし、p1-parser-boundary.test.ts は桁あふれの境界が text になることを確かめる。CI でこの skip が 0 件なのは下調べの字で、起草では走らせていない (2) test.yml の Test の step は shell を書かず（ubuntu-latest、bash -e）、test-windows.yml は defaults で shell: bash。どちらも reconstruction の分で chrome-eew の tsc と screen の tsc を && でつないだ 1 行（test.yml の :86、test-windows.yml の :49）。bash -e は && の左の失敗では止まらない。test.yml は push・pull_request・workflow_dispatch、test-windows.yml は workflow_dispatch だけで回る。直前のコメント（test.yml）は chrome-eew の dist を vitest より先に作る理由。今は host.test.ts:164（P4-DS-T09 (a)）が dist/screen の main.js を読むので、chrome-eew の tsc が失敗すると && の右の screen の tsc が走らず（dist は追跡外）、CI は赤になる (3) smoke.mjs の 2 件の形の長い震源名の 2 場面の検査は 2ad44da4 の形（発表時刻の字の要素の atTop >= -0.5 かつ atBottom <= height + 0.5、一覧の最後の行の下端 <= atTop + 0.5、「…」、一覧 1 行以上）。発表時刻の行の高さ 44 は eew-cards.ts の footHeight（tokens.ts の eewCard.at.line 30 + at.bottom 10 + line 4）。eew-cards.test.ts の AT_TOP は 448（コメント「492 − 枠 4 − 下 10 − 字の行 30」）、2 件の形のカードの高さは 492（同じ file の 2 件の試験）。行の中は index.html の .fx-eewc .row が align-items: center。カードの枠は内側の outline（tokens.ts のコメント「枠は内側の outline で引くので行の高さの和がカードの高さ」） (4) smoke は CI の workflow に入っていない（test.yml・test-windows.yml に smoke の字が無い）。smoke は統合担当が開発機で走らせる（子の sandbox は listen できない、smoke.mjs の冒頭のコメント）"
       },
       {
         "id": "Q-R1T-LINE-REFS",
@@ -58,6 +58,12 @@
         "status": "closed",
         "source": "2026-12-19 起草（読んだ範囲: seismic-unit.test.ts の P3-C7-T06、smoke.mjs の大カードの区域の順の 2 場面と 2 件の形の長い震源名の 2 場面、eew-cards.test.ts の AT_TOP の試験、test.yml・test-windows.yml の Test の step）",
         "closed": "期待が変わる所は P4-R1T-AC05 の 3 つだけ。eew-cards.test.ts の AT_TOP の試験、p1-parser-boundary.test.ts の桁あふれの期待、smoke の大カードの区域の順の 2 場面と limitRead の場面は変えない"
+      },
+      {
+        "id": "Q-R1T-ROW-TOP",
+        "status": "closed",
+        "source": "2026-12-19 16:44 までに、統合担当が Mac mini の ~/dev/fleq-trl2-gate（182c59ff、clean。追跡外は .gate-logs/ だけ）で、requiredCommands の preparation の smoke を 1 回走らせた。smoke.mjs の写しは、2 件の形の長い震源名の 2 場面の probe に rowTop（発表時刻の字を包む行のカードの上端からの上端）を足しただけで、check は変えず、測った後に消した。FLEQ_SMOKE_FONT_DIR=~/dev/fleq-e01b4-gate/.tmp-font。記録は Mac mini の ~/dev/rowtop-1219.json（repo の外）",
+        "closed": "smoke の rc 0。書体の Record は「BIZ UDPGothic（…/.tmp-font の file を FontFace で入れた）」で、「書体 BIZ UDPGothic が page に入った」は Pass。漢字 64 字の場面: rowTop 448.0・height 492・atTop 455・Pass。英大文字 192 字の場面: rowTop 448.0・height 492・atTop 455・Pass。2 場面とも 448±1 なので、P4-R1T-D-SMOKE の A を採る（作者に見せた条件「置き場の計算どおり（カードの上端から 448px）なら採る」どおり）"
       }
     ],
     "operationContract": {
@@ -168,7 +174,7 @@
       },
       {
         "id": "P4-R1T-AC02",
-        "requirement": "R1 §5.2 (d)、台帳 211（P4-R1T-D-CI=A）。不変条件: test.yml と test-windows.yml の Test の step の reconstruction の分で、tsc の命令はどれも 1 行に 1 つで、&& や || の左に置かない。4 本の tsc と vitest の順は今のまま（chrome-eew の dist を vitest より先に作る、test.yml のコメントの理由）。(1) 入出力: chrome-eew の tsc が失敗すると（型の誤り、終了コード 0 以外）、その行で step が失敗して終わり、screen の tsc と vitest は走らない。screen の tsc の失敗も同じ (2) 歯（統合担当、配送の前）: chrome-eew の src に型の誤りを 1 つ入れた使い捨ての写しで、Test の step の run の字（matrix.suite を reconstruction の 1 つの値に置いた形）を bash -ex で走らせ、最後に走った行を見る。型の誤りは、契約が «» で引く行の字と位置を変えない所に入れる（file の末尾に足すなど。run の字は tsc の前に check-contract を走らせるので、引かれた行が動くと checker で止まり、歯の確かめにならない）。直す前の字では chrome-eew の tsc の失敗の後も次の行（screen の tsc）へ進み、直した字では chrome-eew の tsc の行が最後に走った行で、終了コードは 0 以外。test.yml と test-windows.yml の両方の字で見る。screen の側の型の誤りは直す前の字でも止まるので、歯の確かめにしない (3) 配送の後: test.yml の CI が main で success。test-windows.yml は統合担当が main で手で起動し（P3-WINDOWS-CI-001 の Q-WCI-WINDOWS-RUN と同じ起動）、reconstruction の job が success",
+        "requirement": "R1 §5.2 (d)、台帳 211（P4-R1T-D-CI=A）。不変条件: test.yml と test-windows.yml の Test の step の reconstruction の分で、tsc の命令はどれも 1 行に 1 つで、&& や || の左に置かない。4 本の tsc と vitest の順は今のまま（chrome-eew の dist を vitest より先に作る、test.yml のコメントの理由）。(1) 入出力: chrome-eew の tsc が失敗すると（型の誤り、終了コード 0 以外）、その行で step が失敗して終わり、screen の tsc と vitest は走らない。screen の tsc の失敗も同じ (2) 歯（統合担当、配送の前）: chrome-eew の src に型の誤りを 1 つ入れた使い捨ての写しで、Test の step の run の字（matrix.suite を、test.yml は case の reconstruction-* に当たる reconstruction-1 か reconstruction-2、test-windows.yml は reconstruction に置いた形）を bash -ex で走らせ、最後に走った行を見る。型の誤りは chrome-eew の main.ts に、契約が «» で引く行の字と位置を変えない所に入れる（file の末尾に足すなど。pure.ts は reconstruction/test/chrome-eew/pure.test.ts が import するので、先の tsconfig.test.json の型検査で止まりうる。run の字は tsc の前に check-contract を走らせるので、引かれた行が動くと checker で止まり、歯の確かめにならない）。直す前の字では、chrome-eew の tsc が失敗すると、同じ行の && の右の screen の tsc は走らず、次の行（test.yml は shuffle=\"\"、test-windows.yml は vitest）へ進み、直した字では chrome-eew の tsc の行が最後に走った行で、終了コードは 0 以外。test.yml と test-windows.yml の両方の字で見る。screen の側の型の誤りは直す前の字でも止まるので、歯の確かめにしない (3) 配送の後: test.yml の CI が main で success。test-windows.yml は統合担当が main で手で起動し（P3-WINDOWS-CI-001 の Q-WCI-WINDOWS-RUN と同じ起動）、reconstruction の job が success",
         "evidenceRefs": [
           ".github/workflows/test.yml",
           ".github/workflows/test-windows.yml",
@@ -221,7 +227,7 @@
       },
       {
         "id": "P4-R1T-AC07",
-        "requirement": "最小実装・最小テスト: 足す仕組みは無い。試験の file・it・helper・設定を足さない。変えるのは、P3-C7-T06 の skip の分岐を外す所（無いと: 桁あふれが無限の range に戻っても緑のまま）、workflow の 2 行（無いと: chrome-eew の型の誤りが、それを読む試験が無くなると緑のまま）、smoke の 2 場面の条件（無いと: 発表時刻の行が動いても smoke が通る）の 3 つだけ。各変更の対応（受入条件・契約境界・実不具合）を成果物に 1 行で書く",
+        "requirement": "最小実装・最小テスト: 足す仕組みは無い。試験の file・it・helper・設定を足さない。変えるのは、P3-C7-T06 の skip の分岐を外す所（無いと: 桁あふれが無限の range に戻っても緑のまま）、workflow の 2 行（無いと: chrome-eew の型の誤りが、dist/screen を読む試験〔host.test.ts:164 の P4-DS-T09 (a)〕が無くなると緑のまま）、smoke の 2 場面の条件（無いと: 発表時刻の行が動いても smoke が通る）の 3 つだけ。各変更の対応（受入条件・契約境界・実不具合）を成果物に 1 行で書く",
         "evidenceRefs": [
           "AGENTS.md"
         ]
@@ -335,6 +341,20 @@
         "purpose": "T03。統合担当が開発機で走らせる（子の sandbox は listen できない）。実装担当は smoke を書いて、走らせていないことを成果物に書く。2 件の形の 2 場面が Pass で、詳細に行の上端が出る"
       },
       {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（コード実装）。統合担当の Mac mini のゲート（12 段）で回す"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（コード実装）。統合担当の Mac mini のゲート（12 段）で回す"
+      },
+      {
         "command": "git diff --check -- <allowed_paths>",
         "cwd": ".",
         "target": "<allowed_paths>",
@@ -351,21 +371,6 @@
       "check-contract の結果を付ける。行の字を変えた所を «» で引く契約があれば、契約と行を全部書く（Q-R1T-LINE-REFS では 0 件）",
       "製品の file（reconstruction/src・src・display・package.json・package-lock.json・tsconfig の各 file）、旧築、test/fixtures、sequences.json、manifest を変えない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-R1T-ROW-TOP",
-        "owner": "integrator",
-        "blocks": [
-          "P4-R1T-AC03",
-          "P4-R1T-T03"
-        ],
-        "resolveBy": "発注の前（baseOid の割り当ての前）。統合担当が開発機で requiredCommands の preparation の smoke を 1 回走らせる",
-        "requiredEvidence": [
-          "2 場面それぞれの、発表時刻の字を包む行のカードの上端からの上端（px、小数 1 桁）と、カードの高さ",
-          "smoke の出力の先頭の書体の記録（BIZ UDPGothic で描いたこと）",
-          "2 場面とも 448±1 なら閉じて questionResolutions へ移す。外れたら P4-R1T-D-SMOKE を決め直す（期待値を実測に合わせない）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
