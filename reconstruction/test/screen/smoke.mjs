@@ -490,20 +490,22 @@ async function run() {
     check(`P4-EEW2 大カードの区域 ${order.join("・")} の順・412 だけ Condition で、行がカードの中に入り一覧が 1 行以上出る`, painted && rowsIn >= 1 && await probe(fits), JSON.stringify({ rowsIn }));
   }
   // e0-fit-r5 の P2-1: 2 件の形で長い震源名（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4、相手はふつうの 1 件。
-  // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。震源の字が「…」で切れ、一覧の行が 1 行以上、最後の行の下端が発表時刻の字の上端より上で、発表時刻の字がカードの中なら Pass。
-  // 置き場のモデルの 448px は字の行の箱の上端で、DOM の字の要素の上端（実測 455px）とは違い、行の箱は DOM に要素が無いので量らない。448 との一致は eew-cards.test.ts の AT_TOP が見る
+  // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。震源の字が「…」で切れ、一覧の行が 1 行以上、最後の行の下端が発表時刻の字の上端より上で、発表時刻の字がカードの中で、発表時刻の字を包む行（.row）の上端がカードの上端から 448±1px なら Pass。
+  // 448 は置き場のモデルの数（2 件の形のカードの高さ 492 − 発表時刻の行の高さ 44、eew-cards.test.ts の AT_TOP と同じ）で、画面の実測から作らない（P4-R1-TESTS-001）。行の中の字の上下（実測 455px）は縛らない
   for (const [kindName, hypo] of [["漢字 64 字", "震".repeat(64)], ["英大文字 192 字", "W".repeat(192)]]) {
     sequence += 1;
     server.publishWire(eewSnapshot(sequence, [eewCard(0, { hypo: { text: hypo, cut: true }, top: [area("412", 4), area("622", 4)] }), eewCard(1)], 0), true);
     const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
     const value = painted ? await probe(`(() => { const card = [...document.querySelectorAll(".fx-eewc")].find((k) => k.textContent.includes(${JSON.stringify(hypo.slice(0, 5))}));
       if (card == null) return null; const c = card.getBoundingClientRect(), rows = [...card.querySelectorAll(".fx-eew-arearow")];
-      const at = [...card.querySelectorAll(".fx-eewc-time")].find((t) => /発表$/.test(t.textContent));
+      const at = [...card.querySelectorAll(".fx-eewc-time")].find((t) => /発表$/.test(t.textContent)), atRow = at?.closest(".row");
       return { rows: rows.length, bottom: rows.length === 0 ? null : Math.round((rows.at(-1).getBoundingClientRect().bottom - c.top) * 10) / 10,
         atTop: at == null ? null : Math.round((at.getBoundingClientRect().top - c.top) * 10) / 10, atBottom: at == null ? null : Math.round((at.getBoundingClientRect().bottom - c.top) * 10) / 10,
+        rowTop: atRow == null ? null : Math.round((atRow.getBoundingClientRect().top - c.top) * 10) / 10,
         height: Math.round(c.height * 10) / 10, cut: card.textContent.includes("…") }; })()`) : null;
     check(`P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 で震源が「…」で切れ、一覧が 1 行以上、発表時刻の字より上に出る`,
-      painted && value != null && value.cut && value.rows >= 1 && value.atTop != null && value.atTop >= -0.5 && value.atBottom <= value.height + 0.5 && value.bottom <= value.atTop + 0.5, JSON.stringify({ painted, value }));
+      painted && value != null && value.cut && value.rows >= 1 && value.atTop != null && value.atTop >= -0.5 && value.atBottom <= value.height + 0.5 && value.bottom <= value.atTop + 0.5
+        && value.rowTop != null && Math.abs(value.rowTop - 448) <= 1, JSON.stringify({ painted, value }));
   }
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る

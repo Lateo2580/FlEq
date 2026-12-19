@@ -624,12 +624,10 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
   });
 
   // 契約境界: 桁あふれの範囲（400 桁の 9＋以上）は P1 の materialValue が text に落とし（main 81649a97）、保存と復元を通る。
-  // ae343ce6 の P1 は value=Infinity の range にするので、その版では skip する（統合担当が 81649a97 の上で通ることを確かめる）。
-  it("P3-C7-T06 contractBoundary / AC06: an overflowing range value is kept as P1 text and survives encode, JSON and decode", (context) => {
+  it("P3-C7-T06 contractBoundary / AC06: an overflowing range value is kept as P1 text and survives encode, JSON and decode", () => {
     const at = clock(Date.parse("2099-01-01T09:00:00+09:00"));
     const step = receive(emptyState(), decodeXml(vxse53({ at: "2099-01-01T09:00:00+09:00", maxInt: `${"9".repeat(400)}以上` }), "VXSE53"), at);
     const maxInt = eventOf(step.state, "20990101000000")!.contributions[0].intensity!.maxInt;
-    if (maxInt.kind === "range" && !Number.isFinite(maxInt.value)) context.skip();
     expect(maxInt).toMatchObject({ kind: "text" });
     expect(seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(step.state))) as JsonValue).kind).toBe("restored");
   });
