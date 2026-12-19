@@ -28,7 +28,7 @@ async function shown(path: string, unit: RuntimeUnitId, transition?: string): Pr
 describe("P3-TCN-T01 記録に入らなかった続報の 1 行（AC01・AC02）", () => {
   it("印の outcome の地震・津波の報は末尾の行の直後に 1 行が付き、普通の採用には付かない", async () => {
     const marked = await shown("32-35_01_03_240613_VXSE53.xml", "U-Q");
-    expect(marked[marked.indexOf("VXSE53 ・ ID 20091001134500") + 1]).toBe(NOTE);
+    expect(marked[marked.indexOf("VXSE53 ・ ID 20091001134500 ・ 訓練") + 1]).toBe(NOTE);
     const adopted = await shown("32-35_01_03_240613_VXSE53.xml", "U-Q", "active");
     expect(adopted).not.toContain(NOTE);
     expect(adopted).toEqual(marked.filter((line) => line !== NOTE));
@@ -41,7 +41,7 @@ describe("P3-TCN-T02 1 行の色（AC02 (2)）", () => {
   it("色ありでは警報の段の縦線の後に warn の字で、末尾の行の後に出る", () => {
     const p = painter(3);
     const lines = terminal(80, 3)([{ kind: "report", report: reportOf("32-35_01_03_240613_VXSE53.xml", "U-Q"), prompt: null, unrecorded: true }]);
-    expect(lines.slice(-2)).toEqual([p("barWarning", " ") + " " + p("dim", "VXSE53 ・ ID 20091001134500"),
+    expect(lines.slice(-2)).toEqual([p("barWarning", " ") + " " + p("dim", "VXSE53 ・ ID 20091001134500 ・ 訓練"),
       p("barWarning", " ") + " " + p("warn", NOTE)]);
   });
 });

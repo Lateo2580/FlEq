@@ -30,7 +30,7 @@ describe("P3-TL-T03 地震（spec §5.2 の図）", () => {
       "3       伊豆大島　新島　長野県南部　愛知県東部　愛知県西部",
       rule(),
       "１日１３時４５分ころ、地震がありました。各地の震度をお知らせします。",
-      "VXSE53 ・ ID 20091001134500",
+      "VXSE53 ・ ID 20091001134500 ・ 訓練",
     ]);
     expect(seismicLevel(seismic("32-35_01_03_240613_VXSE53.xml"))).toBe("warning");
     expect(print("32-35_07_01_100915_VXSE51.xml")).toEqual([
@@ -61,7 +61,7 @@ describe("P3-TL-T03 地震（spec §5.2 の図）", () => {
       "この地震による津波の心配はありません。",
       rule(),
       "１日１３時４５分ころ、地震がありました。",
-      "VXSE52 ・ ID 20091001134500",
+      "VXSE52 ・ ID 20091001134500 ・ 訓練",
     ]);
     expect(print("selected_xml/78_01_01_240613_VXSE62.xml")).toEqual([
       "",
