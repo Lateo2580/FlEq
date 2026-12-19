@@ -736,7 +736,7 @@ function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx)
   // VPWW では府県予報区等の層の最初の Item、気象解説では報の一部の区域で、どちらも報の対象でないので、Head/Title が空か無い報でも対象を付けない。
   const vpww = /^(VPWW(5[5-9]|6[01])|VP[ZCF]J51)$/.test(head.headType);
   const own = (head.headType === "VPFT50" || head.headType === "VPAW51" || head.headType === "VPWP50" || head.headType === "VPBS50" || vpww) && head.title != null && head.title !== "" ? head.title : null;
-  const target = (own == null && !vpww) || (head.headType === "VPBS50" && head.infoType === "取消") ? report.target : null; // 気象防災速報の取消の文には区域名が無く、同じ都県の別の報と見分けられない（P4-TMK-AC04）
+  const target = (own == null && !vpww) || (head.headType === "VPBS50" && (head.infoType === "取消" || (head.headline ?? "").trim() === "")) ? report.target : null; // 気象防災速報の取消の文と、見出し文の無い報には区域名が無く、同じ都県の別の報と見分けられない（P4-TMK-AC04）
   // 版の印「（Ｒ０６）」「（Ｈ３０）」は題名から除く（Q-TO-S-1、P3-TL13-AC01）。
   const base = (own ?? head.controlTitle ?? head.title ?? head.headType).replace(/（[ＲＨ][０-９]+）/g, "");
   const title = `${base}${statusMark(mark)}${head.infoType === "取消" ? " 取消" : ""}${target == null || target === "" ? "" : ` ${target}`}`;

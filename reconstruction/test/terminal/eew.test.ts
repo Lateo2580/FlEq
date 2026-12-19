@@ -231,7 +231,7 @@ describe("P4-TERMINAL-MARKS-001 緊急地震速報の表の並び", () => {
       "4〜5弱      愛媛県東予        到達と推測",
       "4〜5弱      山口県東部        到達と推測    階級1",
       "4〜5弱      広島県南西部      到達と推測    階級1"]);
-    expect.soft(big).toContain("最大予測震度 6弱  愛媛県南予");
+    expect.soft(big[2]).toBe("最大予測震度 6弱  愛媛県南予"); // 要点の行（末尾の再掲にも同じ字があるので場所で見る）
 
     // 実の電文に無い値（不明・空・片側だけ不明・程度以上・0）は、区域ごとの ForecastInt を書き換えた合成の報で見る。
     const values: readonly (readonly [string, string])[] = [["愛媛県南予", "<From>不明</From><To>不明</To>"], ["高知県西部", "<To>over</To>"],
