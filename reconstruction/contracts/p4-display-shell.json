@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "5e1bf82bcc1ff131b122ac4a59156b1243e23c0267b8d2c048ad6695629ec1f6",
+    "sha256": "3cae325860c81d96713024effc768b1eae043cf62f88a5058eaee85c857f5324",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -397,7 +397,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-DS-AC01",
-        "requirement": "置き場と build（P4-DS-D-MODULE-PATH=A、統合担当の決め 2026-11-24 21:1x、表 §7）: (1) 新しい画面の file は reconstruction/src/display/screen/ の 1 つの directory に平らに置く（index.html、tsconfig.json、DOM の入口 main.ts、純粋な tokens.ts・layout.ts・client.ts・frame.ts・cards.ts、P4-SHELL-TYPES-001 が足した純粋な time.ts と生成物の area-names.ts）。名前は [a-z0-9-]+ と拡張子だけ（http-sse.ts:323 の 1 階層の名前で配れる形）。DOM・EventSource・performance を触るのは main.ts だけで、ほかの file は DOM の型を参照しない（vitest が import する。p2-chrome-eew.json の DOM の型の分け方と同じ） (2) screen/tsconfig.json は chrome-eew の tsconfig と同じ形（lib に DOM、rootDir は reconstruction/、outDir は reconstruction/dist/screen）で、module は reconstruction/dist/screen/src/display/screen/ に平らに並ぶ (3) reconstruction/tsconfig.json の :16 の exclude に \"src/display/screen/**\" を 1 つ足す（root の tsc は DOM の lib を持たない） (4) screen の tsc を、test.yml の :86・test-windows.yml の :49・AGENTS.md の :16 の chrome-eew の tsc に行の中で続ける（行を足さない） (5) index.html は /display/main.js を module で読み、CSS は index.html の中の style に置く（server が配るのは /display の html と /display/<name>.js だけ、http-sse.ts:198）。px と色は tokens.ts の値を main.ts が起動の時に 1 回だけ CSS の変数に入れ、CSS に px と色の字を直に書かない (6) ページの番号を外から替える公開物は置かない（カードの中のページの番号 innerPage も同じ、P4-SHELL-TYPES-001 の AC04 (1)。番号を替えるのは S1。統合担当の決め 2026-11-25 21:3x、r10-items.md の #17）",
+        "requirement": "置き場と build（P4-DS-D-MODULE-PATH=A、統合担当の決め 2026-11-24 21:1x、表 §7）: (1) 新しい画面の file は reconstruction/src/display/screen/ の 1 つの directory に平らに置く（index.html、tsconfig.json、DOM の入口 main.ts、純粋な tokens.ts・layout.ts・client.ts・frame.ts・cards.ts、P4-SHELL-TYPES-001 が足した純粋な time.ts と生成物の area-names.ts）。名前は [a-z0-9-]+ と拡張子だけ（http-sse.ts:323 の 1 階層の名前で配れる形）。DOM・EventSource・performance を触るのは main.ts だけで、ほかの file は DOM の型を参照しない（vitest が import する。p2-chrome-eew.json の DOM の型の分け方と同じ） (2) screen/tsconfig.json は chrome-eew の tsconfig と同じ形（lib に DOM、rootDir は reconstruction/、outDir は reconstruction/dist/screen）で、module は reconstruction/dist/screen/src/display/screen/ に平らに並ぶ (3) reconstruction/tsconfig.json の :16 の exclude に \"src/display/screen/**\" を 1 つ足す（root の tsc は DOM の lib を持たない） (4) screen の tsc を、test.yml の :86・test-windows.yml の :49・AGENTS.md の :16 の chrome-eew の tsc に行の中で続ける（行を足さない）（test.yml・test-windows.yml の 2 本は P4-R1-TESTS-001 で 2 行に分けた） (5) index.html は /display/main.js を module で読み、CSS は index.html の中の style に置く（server が配るのは /display の html と /display/<name>.js だけ、http-sse.ts:198）。px と色は tokens.ts の値を main.ts が起動の時に 1 回だけ CSS の変数に入れ、CSS に px と色の字を直に書かない (6) ページの番号を外から替える公開物は置かない（カードの中のページの番号 innerPage も同じ、P4-SHELL-TYPES-001 の AC04 (1)。番号を替えるのは S1。統合担当の決め 2026-11-25 21:3x、r10-items.md の #17）",
         "evidenceRefs": [
           "reconstruction/src/http-sse/http-sse.ts",
           "reconstruction/src/display/chrome-eew/tsconfig.json",
