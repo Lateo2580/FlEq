@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
+    "sha256": "5ff26f281eade406359dde0b78147eaabf7e6f481b1899d7a9d0a7d4afeaf881",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-MN-D-FIX",
+        "kind": "統合担当",
+        "A": "mute の注意文を、今の通知の設定（notify の分野の ON・OFF と sound）で門が実際に通すものから書く。条件の組ごとに、鳴る（デスクトップ通知と音）・音なしで出る（デスクトップ通知だけ）・出ない、のどれかを書く。mute の後に notify・sound を変えても同じ食い違いが起きるので、notify・sound の返事の後にも注意文を出す（P4-MN-D-REPEAT）。門の判定（P3-CLI-AC13 (3)）は変えない（下調べの案 A）",
+        "B": "注意文を設定に依らない固定の字にする（下調べの案 B）。『  ミュートの間も、次に当たる通知は、ミュートでは止めません: <条件>。分野の off と sound off はミュートと別に効きます。』。実際に出るかは利用者が notify の一覧と照らして読む",
+        "C": "（退ける）門を注意文に合わせ、条件で分野の off と sound off を越えて鳴らす。作者裁定 Q-CLI-O2-AUTHOR（分野の off と notify all:off と sound off は条件があっても黙る）と P3-CLI-D-O2-CRITICAL=A（分野を off にした通知は critical でも出さない）に反する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-19 11:4x の起草。利用者に見える字は P4-MN-D-WORDS で作者に聞く）",
+        "ruling": "統合担当の決め（下調べ〔作業ノート、repo 外〕の 2026-12-18 の直し方の下調べ〔通知と画面〕の D1 の推奨の案 A を採った）。作者の 2026-12-19 05:4x の字「判断事項についてはすべて推奨で進めていただきたいため、ハンドオフの整理とwrap-upをお願いします！」が掛かるのは下調べの別の 6 件で、D1 は入っていない。構造的欠陥台帳（作業ノート、repo 外）の 207 は「直すかは作者と決める」と書くので、直すかどうかも P4-MN-D-WORDS の問いの選択肢 C（今のまま）で作者に聞く",
+        "reason": "spec §16.2.2（docs/specs/reconstruction-p0-contracts.md の「ミュートにする操作のときに注意文を出す（…条件があれば何が鳴るか）」）の「何が鳴るか」を、作者の裁定どおりの門と同じ答えで出せる。B は「何が鳴るか」を利用者に読み解かせる。C は作者の裁定 2 つに反する。場面: 23:00 `notify eew off` → 23:00:10 `mute eew:critical`。今は返事に「鳴ります: 緊急地震速報（最も重大な情報の音）」と出て、23:10 の緊急地震速報の警報（段 critical）は通知も音も出ない。A では返事が「出ない」と書き、23:10 の結果と合う"
+      },
+      {
+        "id": "P4-MN-D-REPEAT",
+        "kind": "統合担当",
+        "A": "条件のある mute の間に notify（分野の on・off、all:on・all:off）か sound（on・off）で設定を変えたとき、変更の前と後で注意文の字が変わるときだけ、今の返事の行の後に、変更の後の注意文を 1 行出す",
+        "B": "条件のある mute の間は、notify・sound の変更のたびに注意文を 1 行出す",
+        "C": "notify・sound の返事には出さない（mute の返事と起動の 1 行だけを直す）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-19 11:4x の起草）",
+        "ruling": "統合担当の決め（下調べの案 A の「notify・sound の返事にも、mute の条件のうち出なくなるものを 1 行で書く」を、出るようになった向きも含めて、字が変わるときだけに絞った）",
+        "reason": "C は先に mute、後で `notify eew off` の場面で今と同じ食い違いが残る（下調べの直ったと言える場面の 4 つ目）。B は条件に関わらない分野（例: mute eew:critical の間の `notify weather off`）でも同じ行が出る。A は条件に関わる変更（向きは問わない）だけに出る"
+      },
+      {
+        "id": "P4-MN-D-WORDS",
+        "kind": "作者",
+        "question": "場面: 23:00 に `notify eew off`（緊急地震速報の通知をオフ）と打つ。23:00:10 に `mute eew:critical`（ミュートの間も、緊急地震速報の最も重大な情報だけは通す）と打つ。23:10 に緊急地震速報の警報が届いても、通知も音も出ない（2026-10-31 に作者が選んだ決め〔分野をオフにした通知は、最も重大な情報でも出さない〕のまま）。ところが今は、23:00:10 の返事に『ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。』と出る。端末に出る字の前と後（直す案）: (1) mute の返事 前『ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。』 後『ミュートの間は、通知も音も出ません。条件の 緊急地震速報（最も重大な情報の音）は notify で OFF です。』 (2) 23:20 に起動し直した時の 1 行 前『ミュート中です（mute off まで）。次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。』 後『ミュート中です（mute off まで）。条件の 緊急地震速報（最も重大な情報の音）は notify で OFF なので、通知も音も出ません。』 (3) 22:00 に `mute 1h eew:critical,earthquake:warning`、22:05 に `notify eew off` 前『緊急地震速報 (eew): OFF』の 1 行だけ 後 その下に『ミュートの間も、次に当たる通知は鳴ります: 地震情報（警報の音以上）。緊急地震速報（最も重大な情報の音）は notify で OFF なので出ません。』 (4) 21:00 に `sound off`、21:00:10 に `mute 1h tsunami:critical` 前『ミュートの間も、次に当たる通知は鳴ります: 津波情報（最も重大な情報の音）。』 後『ミュートの間も、次に当たる通知は出ます（sound off なので音は鳴りません）: 津波情報（最も重大な情報の音）。』。21:10 に `sound on` 前『通知音を ON にしました。』の 1 行だけ 後 その下に『ミュートの間も、次に当たる通知は鳴ります: 津波情報（最も重大な情報の音）。』 (5) 何も設定していない（竜巻注意情報は最初からオフ）で `mute tornado:warning` 前『…鳴ります: 竜巻注意情報（警報の音以上）。』 後『ミュートの間は、通知も音も出ません。条件の 竜巻注意情報（警報の音以上）は notify で OFF です。』。変わらない字: 通知をオンのまま `mute eew:critical` の返事（今と同じ『…鳴ります: 緊急地震速報（最も重大な情報の音）。』）、条件の無い mute の返事、notify の一覧と status の「条件: …」。直した後も残る差: notify の一覧と status は、出ない条件も区別せずに並べる。訓練・試験の報は音を作らないので、「鳴ります」と書いた条件でも音は出ない。音の出し先が使えない起動でも、注意文は設定だけを見て書く。help の mute の説明「条件に当たる通知だけ鳴らしてミュート」は変えない。sound off でも条件の段は音の名前（例「最も重大な情報の音」）で書く。気象警報・注意報時系列は notify で ON にしても通知を作る所が無いので鳴らないが「鳴ります」と出る。mute が時間で明けたときは何も出さない。どうしますか？",
+        "A": "起草案の字にする（推奨）。字の全部は P4-MN-AC01〜AC05 の「後」の字（返事の 2 行目の 6 通り M0〜M5 と、起動の 1 行の後半の 5 通り S1〜S5。P4-MN-AC05 (6) の表）",
+        "B": "設定に依らない固定の字にする（P4-MN-D-FIX の B の字）。返事の 2 行目は『  ミュートの間も、次に当たる通知は、ミュートでは止めません: <条件>。分野の off と sound off はミュートと別に効きます。』、起動の 1 行の後半も同じ字。notify・sound の返事には何も足さない",
+        "C": "今のまま（直さない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "未（起草案。作者に見せる問い。発注前点検の前に決める）",
+        "ruling": "未",
+        "reason": "字は利用者が端末で読むので、作者に見せて決める（統合担当の依頼）。A は spec §16.2.2 の「何が鳴るか」を門と同じ答えで書く。B は字が 1 つで済むが、出るかを利用者が notify の一覧で読み解く。C は台帳 207 の食い違いが残る。A の字のうち、通知も音も出る組だけの場合（M1・S1）と条件の無い場合（M0）は今の字のままにしたので、比べの場面（P4-MN-AC06）と既存の試験の期待は変わらない"
+      },
+      {
+        "id": "P4-MN-D-FORM",
+        "kind": "統合担当",
+        "A": "新しい契約 P4-MUTE-NOTE-001 を立てる。配送済みの P3-CLI-REPL-001 の条文は書き換えず、要る改訂は本契約の AC07 に列挙して、本契約の配送の commit で統合担当が当てる",
+        "B": "P3-CLI-REPL-001 に発注を足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-19 の起草の依頼）",
+        "ruling": "A（統合担当の委譲文が D1 を直す契約の起草を頼んだ、2026-12-19）",
+        "reason": "P3-CLI-REPL-001 は配送済み（baseOid c02a1298）で、配送済みの baseOid と記録に unassigned の条文を混ぜない。P4-NOTIFY-GATE-ABORT-001 と同じ形"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-MN-FACTS",
+        "status": "closed",
+        "source": "2026-12-19 起草（worktree の draft/d1-contract、main 182c59ff の木を読んだ。走らせたのは check-contract だけ）",
+        "closed": "(1) 注意文が出る所は 2 つ: mute の返事の 2 行目（repl.ts の mute の処理）と、起動の 1 行の後半（repl.ts の muteStartLine。cli.ts は muteStartLine(notification, clock) を呼んで出すだけで、渡す notification は門と同じ通知の設定の object なので notify と sound を持つ）。どちらも条件の並びを rulesText（<ラベル>（<段の言い方>）を「、」でつなぐ）で書き、分野の ON・OFF と sound を見ない (2) notify の切替の返事『  <ラベル> (<名前>): ON』か OFF、『  全通知を有効にしました』『  全通知を無効にしました』、sound の返事『  通知音を ON にしました。』か OFF は repl.ts の run の notify・sound の case にある。下調べの「AC12 の該当の項」は P3-CLI-AC14 の (5)(6) だった (3) 門（cli/notification-gate.ts の createNotificationGate）の順は sound → 分野 → mute。分野の ON・OFF は notifyEnabled（欄の無い分野は既定、既定 ON は 8 分野）。mute の条件は分野と段の順位で当たる (4) 緊急地震速報の段: domains/eew/eew.ts で、警報は critical、予報は warning、最終報だけの続報は normal（本契約の場面の「警報（段 critical）」はこれ）。通常運用の報は desktop と sound の 2 つの intent を作り、訓練・試験は desktop だけ（同じ file の channels）。音の file は段の名前で選ぶ（notification-delivery.ts の resolveSoundAsset、earthquake-eew-critical）。入力の行のミュートの表示は条件つきでも『ミュート中（条件つき）』で条件の中身を出さない（test/terminal/connection.test.ts の P3-TL-T09 の期待） (5) 注意文の字を見る試験は reconstruction/test の中で 3 か所: repl.test.ts の P3-CLI-T11 (a) の条件の無い mute の返事、同じ (b) の『  ミュートの間も、次に当たる通知は鳴ります: 地震情報（警報の音以上）。』（既定の設定、earthquake は既定 ON、sound ON）、replay-watch/watch.test.ts の『ミュート中です（mute off まで）。』を含むかの照らし。grep の語は「鳴ります」「ミュートの間」「ミュート中です」「通知音を」「全通知を」 (6) repl.ts と repl.test.ts を «» で引く契約・spec は 0 本（LC_ALL=C の grep、reconstruction/ と docs/）。cli.ts の :393・:394 は p3-diag-sink-flush-tail.json が «» で引くが、本契約は cli.ts を変えない。repl.ts を地の文の行の番号で引く配送済みの契約（p3-cli-repl・p3-repl-closed・p3-terminal-output・p4-user-words・p4-user-words-003〜005 など）は記録で、付け直さない。spec の §11 の表は repl.test.ts の行を地の文で引くので、試験は新しい file に置く (7) P4-NOTIFY-GATE-ABORT-001（B1、今朝 main）は門を読む時（選択の前）を変え、門の答えの中身は変えていない。本契約の注意文は門の答えに合わせるので、B1 の場面（`notify eew off` で大津波警報が鳴っている所へ緊急地震速報）とは食い違わない。B1 の outOfScope と AC07 は D1 を「別の契約」と書く (8) 台帳 207 の再現の試験 audit-D1（g5）はこの木に無い（git grep 0 件）。中身は読んでいない"
+      },
+      {
+        "id": "Q-MN-SOURCE",
+        "status": "closed",
+        "source": "下調べ（作業ノート、repo 外）の 2026-12-18 の直し方の下調べ（通知と画面）の D1 の節、構造的欠陥台帳（作業ノート、repo 外）の 207",
+        "closed": "下調べの条文の出どころ（P3-CLI-AC15 (3)・AC19 (3)・AC13 (3)(d)、Q-CLI-O2-AUTHOR、P3-CLI-D-O2-CRITICAL、spec §16.2.2）は p3-cli-repl.json と spec で同じ字を確かめた。下調べの「notify・sound の返事の条文（AC12 の該当の項。項の番号は確かめていない）」は P3-CLI-AC14 の (5)(6)。台帳 207 の見える差（23:00 に `notify eew off`・`mute eew:critical` で「鳴ります」と出て、23:10 の震度 6 弱の EEW は通知も音も出ない）は本契約の AC01 の場面にした。段は Q-MN-FACTS (4) のとおり入力で「警報（段 critical）」と書いた"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。注意文は門（P3-CLI-AC13 (3)）が通すかを書くだけで、運用区分の決め（R28=A、P3-CLI-REPL-001 の operationContract。訓練・試験の EEW は sound を作らない、P2-A7-D07）を書き足さない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-MUTE-NOTE-001",
+    "mode": "implementation",
+    "objective": "CLI の mute の注意文（mute の返事の 2 行目と、起動し直した時の 1 行の後半）を、今の通知の設定（notify の分野の ON・OFF と sound）で門が実際に通すものから書き、条件のある mute の間に notify・sound を変えて注意文の字が変わるときは、その返事の後にも注意文を 1 行出す（構造的欠陥台帳 207、外部レポートの D1。直す向きは統合担当の決め P4-MN-D-FIX=A、字は作者に見せる P4-MN-D-WORDS）。場面: 23:00 `notify eew off` → 23:00:10 `mute eew:critical`。今は返事に『  ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。』と出るが、23:10 の緊急地震速報の警報（段 critical）は通知も音も出ない。直した後は返事が出ないことを書く。門の判定（P3-CLI-AC13 (3)、作者裁定 Q-CLI-O2-AUTHOR・P3-CLI-D-O2-CRITICAL=A）と、通知・音の出方は変えない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-mute-note.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p3-cli-repl.types.ts",
+      "reconstruction/contracts/p4-notify-gate-abort.json",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/src/cli/notification-gate.ts",
+      "reconstruction/src/cli/cli.ts",
+      "reconstruction/test/cli/repl.test.ts",
+      "reconstruction/test/replay-watch/watch.test.ts",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/vitest.config.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/cli/repl.ts（注意文を作る関数を rulesText の近くに 1 つ足すこと、muteStartLine の戻りの字、mute の処理の注意文の行、run の notify と sound の case の中で返事の行の後に注意文を出すこと。行を足してよい。182c59ff でこの file を «» で引く契約・spec は 0 本〔Q-MN-FACTS (6)〕。地の文で行を引く配送済みの契約は記録なので付け直さない。ずれた行の範囲は成果物に書く）",
+      "reconstruction/test/cli/mute-note.test.ts（新しい file。P4-MN-T01〜T06。readline の fake と設定の置き場の隔離〔XDG_CONFIG_HOME〕は repl.test.ts の形を写す）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-MN-AC07 の原文の改訂（reconstruction/contracts/p3-cli-repl.json、reconstruction/contracts/p4-notify-gate-abort.json、docs/specs/reconstruction-p0-contracts.md、各 meta.sha256）と、check-contract の FAIL になった «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-mute-note.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B12"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-CLI-REPL-001",
+      "P4-NOTIFY-GATE-ABORT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-cli-repl.types.ts#MuteRule"
+    ],
+    "publicFunctions": [
+      "口は変えない。muteStartLine・runRepl・parseReplLine・notificationSettingsFrom の引数と戻りの形、createNotificationGate・notifyEnabled・muteActive、NotificationSettings・MuteRule・ReplCommand の型は変えない。export を足さない。cli.ts は変えない（muteStartLine に渡す設定が既に notify と sound を持つ）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-35_01_02_240613_VXSE52"
+    ],
+    "sequenceIds": [
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（設定ファイルの形と、保存する欄を変えない）"
+    ],
+    "nonPersistedFields": [
+      "なし"
+    ],
+    "outOfScope": [
+      "門の判定（P3-CLI-AC13 (1)〜(3)、分野の表・既定・段の順、mute の条件の当たり方）と、通知・音の出方。作者裁定 Q-CLI-O2-AUTHOR・P3-CLI-D-O2-CRITICAL=A のまま",
+      "門を読む時と、外へ出ない上の群の通知の終わり方（P4-NOTIFY-GATE-ABORT-001）",
+      "notify の一覧の『(ミュート中: …、条件: …)』と status の『ミュート中: …、条件: …』（P3-CLI-AC14 (7)・AC25 (3)）。条件をそのまま並べ、出ない条件も区別しない（残る差。notify の一覧では同じ一覧の分野の行に ON・OFF が出る）。入力の行の表示『ミュート中（条件つき）』（P3-TL-AC10、connection.test.ts の P3-TL-T09）は条件の中身を出さないので変えない",
+      "訓練・試験の報（R28=A。緊急地震速報は domains/eew/eew.ts で訓練・試験なら desktop の intent だけを作る）: 注意文が「鳴ります」と書いた条件でも音は出ない（残る差。注意文は運用区分を書かない）。音の出し先が使えない起動（P4-NOTIFY-GATE-ABORT-001 の T08 の (1) の場面）でも注意文は設定だけを見て書く（残る差）",
+      "help の mute の説明と詳細（『条件に当たる通知だけ鳴らしてミュート』、P3-CLI-AC14 (1)）",
+      "段の言い方（『普通の音以上』『警報の音以上』『最も重大な情報の音』、P4-UW-D-WORDS）。sound off の注意文でも音の名前のまま（残る差）",
+      "受け手の無い分野（weatherWarningTimeseries。U-F は intent を作らない、P3-WN-D-UF=A）: notify で ON にして条件にすると、門は通すが通知は作られない。注意文は門の答えに合わせて「鳴ります」と出す（残る差。既定は OFF なので、何もしなければ「出ない」側に入る）。条件の分野・段の通知をその分野が実際に作るかは注意文に書かない（「次に当たる通知は」の言い方のまま）",
+      "mute が時間で明けた時の知らせ（今も出さない）。起動の 1 行は起動の時の設定で 1 回だけ出す（今のまま）",
+      "設定ファイルの書き換えで通知の設定を作り直すこと（P3-CLI-AC19 (4) のまま、実行中に読み直さない）",
+      "旧築（src/）、test/fixtures、sequences.json、manifest"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-MN-AC01",
+        "requirement": "実不具合（台帳 207、外部レポートの D1）。場面（設定ファイルは空、sound ON）: 23:00:00 `notify eew off` → 『  緊急地震速報 (eew): OFF』（今と同じ。mute が無いので注意文は足さない） → 23:00:10 `mute eew:critical` → 1 行目『  通知をミュートしました (mute off まで)。』（今と同じ）、2 行目 前『  ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。』 後（起草案 M3、P4-MN-D-WORDS）『  ミュートの間は、通知も音も出ません。条件の 緊急地震速報（最も重大な情報の音）は notify で OFF です。』 → 23:10:00 緊急地震速報の警報の第 1 報（段 critical）: デスクトップ通知 0 件、音 0 回（今と同じ。門は分野の段 category で止める）。利用者に出る差: 返事が 23:10 の結果と合う。無いと: 緊急地震速報を頼りに mute した利用者が、鳴らないことに気づかない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/src/domains/eew/eew.ts"
+        ]
+      },
+      {
+        "id": "P4-MN-AC02",
+        "requirement": "起動し直した時の 1 行（P3-CLI-AC19 (3)）。場面: AC01 の後、23:20:00 に quit、23:21:00 に起動する（設定ファイルに notify の eew が false、mute の until が null、条件が eew:critical）。前『ミュート中です（mute off まで）。次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。』 後（起草案 S3）『ミュート中です（mute off まで）。条件の 緊急地震速報（最も重大な情報の音）は notify で OFF なので、通知も音も出ません。』。前半の『ミュート中です（…）。』（時間つきは『ミュート中です（<M月D日 HH:MM> まで。解除は mute off）。』）は今のまま。条件の無い mute は今のまま前半だけ",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/cli.ts"
+        ]
+      },
+      {
+        "id": "P4-MN-AC03",
+        "requirement": "mute の後に notify を変える（P4-MN-D-REPEAT=A）。場面（設定ファイルは空、sound ON）: 22:00:00 `mute 1h eew:critical,earthquake:warning` → 『  通知を 1時間 ミュートしました。』『  ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）、地震情報（警報の音以上）。』（今と同じ） → 22:05:00 `notify eew off` → 『  緊急地震速報 (eew): OFF』の後に、前は何も無い、後（起草案 M2）『  ミュートの間も、次に当たる通知は鳴ります: 地震情報（警報の音以上）。緊急地震速報（最も重大な情報の音）は notify で OFF なので出ません。』 → 22:06:00 `notify weather off` → 『  気象警報・注意報 (weather): OFF』だけ（注意文の字が変わらないので足さない。今と同じ） → 22:07:00 `notify all:off` → 『  全通知を無効にしました』の後に（起草案 M3）『  ミュートの間は、通知も音も出ません。条件の 緊急地震速報（最も重大な情報の音）、地震情報（警報の音以上）は notify で OFF です。』 → 22:08:00 `notify eew on` → 『  緊急地震速報 (eew): ON』の後に（起草案 M2）『  ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。地震情報（警報の音以上）は notify で OFF なので出ません。』 → 22:10:00 緊急地震速報の警報（段 critical）: デスクトップ通知 1 件、最も重大な情報の音 1 回（門を通る。今と同じ）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/notification-gate.ts"
+        ]
+      },
+      {
+        "id": "P4-MN-AC04",
+        "requirement": "sound と注意文。場面（設定ファイルは空）: 21:00:00 `sound off` → 『  通知音を OFF にしました。』（mute が無いので足さない） → 21:00:10 `mute 1h tsunami:critical` → 『  通知を 1時間 ミュートしました。』、2 行目 前『  ミュートの間も、次に当たる通知は鳴ります: 津波情報（最も重大な情報の音）。』 後（起草案 M4）『  ミュートの間も、次に当たる通知は出ます（sound off なので音は鳴りません）: 津波情報（最も重大な情報の音）。』 → 21:05:00 千葉県内房の大津波警報（段 critical）: デスクトップ通知 1 件、音 0 回（今と同じ） → 21:10:00 `sound on` → 『  通知音を ON にしました。』の後に、前は何も無い、後（起草案 M1、今の字と同じ）『  ミュートの間も、次に当たる通知は鳴ります: 津波情報（最も重大な情報の音）。』。sound off で条件の分野にも OFF があれば（起草案 M5）『  ミュートの間も、次に当たる通知は出ます（sound off なので音は鳴りません）: <音なしで出る組>。<出ない組> は notify で OFF なので出ません。』",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/notification-gate.ts"
+        ]
+      },
+      {
+        "id": "P4-MN-AC05",
+        "requirement": "境界と不変条件: (1) 欄の無い既定 OFF の分野: 設定ファイルが空の起動で `mute tornado:warning` → 前『  ミュートの間も、次に当たる通知は鳴ります: 竜巻注意情報（警報の音以上）。』 後（起草案 M3）『  ミュートの間は、通知も音も出ません。条件の 竜巻注意情報（警報の音以上）は notify で OFF です。』（「切っています」と書かないのは、利用者が切っていない既定の OFF があるため） (2) 条件の無い mute: `mute 30m` の 2 行目は『  ミュートの間は、通知も音も出ません。』（M0、今と同じ）。その間の notify・sound の返事に行を足さない (3) mute が無い時と、mute が時間で明けた後の notify・sound の返事に行を足さない (4) 設定を変えない返事（『  <ラベル> (<名前>): 既に OFF です』、`notify <分野>` の見せるだけの 1 行、`notify` の一覧、`sound` の表示）と、条件の分野に関わらない変更（例 `notify connection off`、mute eew:critical の間の `notify weather off`）に行を足さない。足すのは、条件のある mute の間で、変更の前と後で注意文の字が変わるときの 1 行だけで、置き場は今の返事の行のすぐ後 (5) 不変条件: 注意文の条件の組ごとの書き分けは、同じ時の門の答えと同じ。「鳴ります」の組は、その分野でその段のデスクトップ通知と音の両方を門が通す組。「出ます（…音は鳴りません）」の組は、デスクトップ通知だけを通す組。「出ません」「OFF です」の組は、両方を止める組。組の並びは mute の引数の順のまま、各組の字は今の書き方（<ラベル>（<段の言い方>）、組の間は「、」） (6) 起草案の字の全部（P4-MN-D-WORDS の A。<鳴る>・<音なし>・<出ない> は、その組を (5) の書き方で並べた字）: 返事の 2 行目 M0（条件なし）『  ミュートの間は、通知も音も出ません。』（今のまま）。M1（sound ON、全部の組の分野が ON）『  ミュートの間も、次に当たる通知は鳴ります: <鳴る>。』（今のまま）。M2（sound ON、ON と OFF が混ざる）『  ミュートの間も、次に当たる通知は鳴ります: <鳴る>。<出ない> は notify で OFF なので出ません。』。M3（全部の組の分野が OFF。sound は問わない）『  ミュートの間は、通知も音も出ません。条件の <出ない> は notify で OFF です。』。M4（sound OFF、全部の組の分野が ON）『  ミュートの間も、次に当たる通知は出ます（sound off なので音は鳴りません）: <音なし>。』。M5（sound OFF、ON と OFF が混ざる）M4 の字の後に『<出ない> は notify で OFF なので出ません。』。起動の 1 行の後半（前半の『ミュート中です（…）。』の後）: S1『次に当たる通知は鳴ります: <鳴る>。』（今のまま）。S2『次に当たる通知は鳴ります: <鳴る>。<出ない> は notify で OFF なので出ません。』。S3『条件の <出ない> は notify で OFF なので、通知も音も出ません。』。S4『次に当たる通知は出ます（sound off なので音は鳴りません）: <音なし>。』。S5 S4 の字の後に『<出ない> は notify で OFF なので出ません。』。notify・sound の返事の後の 1 行は、その時の M1〜M5 の字",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/notification-gate.ts"
+        ]
+      },
+      {
+        "id": "P4-MN-AC06",
+        "requirement": "比べの場面（利用者に見える結果は今と変わらない）: 設定ファイルは空（緊急地震速報は既定 ON、sound ON）。23:00:10 `mute eew:critical` → 『  通知をミュートしました (mute off まで)。』『  ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。』（今と同じ字） → 23:10:00 緊急地震速報の警報の第 1 報（段 critical）: デスクトップ通知 1 件、最も重大な情報の音 1 回（今と同じ） → 23:20 に起動し直すと『ミュート中です（mute off まで）。次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。』（今と同じ）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/notification-gate.ts"
+        ]
+      },
+      {
+        "id": "P4-MN-AC07",
+        "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、配送の commit で統合担当が改訂する。字は P4-MN-D-WORDS の答えに合わせる）: (1) P3-CLI-REPL-001 の P3-CLI-AC15 (3): 『条件があれば『  ミュートの間も、次に当たる通知は鳴ります: <…>。』』の所を、「条件があれば、条件の組を今の notify の分野の ON・OFF と sound で書き分けた字（P4-MUTE-NOTE-001 の AC05 (6) の M1〜M5）」に改める。段の言い方と例の字（mute 1h earthquake:warning,eew:critical）は残す (2) 同じ契約の P3-CLI-AC19 (3): 『次に当たる通知は鳴ります: <条件を AC15 の (3) の書き方で>。』を「条件の組を書き分けた後半（P4-MUTE-NOTE-001 の AC05 (6) の S1〜S5）」に改める (3) 同じ契約の P3-CLI-AC14 (5) の切替の返事と (6) の sound の返事の後に「条件のある mute の間に、変更の前と後で注意文の字が変わるときは、返事の行の後に注意文を 1 行（P4-MUTE-NOTE-001）」を足す。(7) の mute の返事は AC15 (3) を引くので触らない (4) 同じ契約の P3-CLI-D-O2-TEXT の A の「旧築から変えるのは次の 4 つだけ」の 3 つ目「旧築に無い 16.2.2 の条件と注意文（AC15）」に「（notify・sound の返事の後の注意文を含む、P4-MUTE-NOTE-001）」を足す (5) docs/specs/reconstruction-p0-contracts.md の §16.2.2 の「ミュートにする操作のときに注意文を出す（条件が無ければ通知も音も出ないこと、条件があれば何が鳴るか）。」の後に「何が鳴るかは、分野の ON・OFF と sound を引いた結果で書き、ミュートの間に notify・sound を変えて中身が変わるときは、その返事の後にも出す（P4-MUTE-NOTE-001）。」を足す (6) P4-NOTIFY-GATE-ABORT-001 の outOfScope の D1 の項の「別の契約」と、P4-NGA-AC07 の「別の契約で直す」に「（P4-MUTE-NOTE-001）」を足す。P3-CLI-AC13 (3)(d) と P3-CLI-AC25 (2)(3) は改めない（門の判定と、見せるだけの返事・status の字は変えない）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p4-notify-gate-abort.json",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      },
+      {
+        "id": "P4-MN-AC08",
+        "requirement": "最小実装・最小テスト: 足す仕組みは、条件と今の通知の設定から注意文の字を作る関数 1 つ（mute の返事・起動の 1 行・notify と sound の返事の 3 か所から呼ぶ。無いと: 3 か所の字と書き分けがずれる）。分野の ON・OFF は今の notifyEnabled を使う（門と同じ答えを使い、判定を写さない）。新しい型・欄・設定・export・依存は作らない。試験は testMapping の 6 本だけで、各試験の対応（受入条件・契約境界・実不具合）を 1 行で書く。既存の試験の期待は変えない（起草案の字では repl.test.ts の P3-CLI-T11 (a)(b) と watch.test.ts の照らしは今の字のまま通る。作者が M0・M1 か起動の 1 行の前半の字を替えたときだけ、その期待が変わる。P4-MN-AC09 の表）",
+        "evidenceRefs": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "id": "P4-MN-AC09",
+        "requirement": "既存の試験の期待が変わる所（182c59ff の木。Q-MN-FACTS (5)）: 起草案の字（P4-MN-D-WORDS の A）では 0 か所。作者が別の字を選んだときに変わる所: (a) M0 の字を替えたら repl.test.ts の P3-CLI-T11 (a)『  ミュートの間は、通知も音も出ません。』 (b) M1 の字を替えたら同じ試験の (b)『  ミュートの間も、次に当たる通知は鳴ります: 地震情報（警報の音以上）。』（B を選んだら変わる） (c) 起動の 1 行の前半『ミュート中です（mute off まで）。』を替えたら replay-watch/watch.test.ts の P3-RW2-T01 の照らし（本契約は前半を替えない）。C を選んだら本契約は配送しない",
+        "evidenceRefs": [
+          "reconstruction/test/cli/repl.test.ts",
+          "reconstruction/test/replay-watch/watch.test.ts"
+        ]
+      },
+      {
+        "id": "P4-MN-AC10",
+        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、AC01〜AC06 の場面（統合担当が時刻と設定と打つ行と届く報だけを渡す）を製品の REPL と門で動かし、端末に出た字と、デスクトップ通知と音に何が出たか（門の答え、または host の adapter に届いた試行）を時刻つきで並べる。同じ run で、P4-NOTIFY-GATE-ABORT-001 の場面（`notify eew off` で mute tsunami:critical、21:00:00 大津波警報、21:00:00.100 緊急地震速報）も動かし、注意文の字と実の出方を並べる。統合担当は並べた結果を AC01〜AC06 の字と「デスクトップ通知・音」と照らし、注意文が「鳴る」「出る」と書いた組が出ない、または「出ない」と書いた組が出る所が 1 つでもあれば配送しない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p4-notify-gate-abort.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-MN-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-MN-AC01"
+        ],
+        "behavior": "実不具合（台帳 207）。mute-note.test.ts で、runRepl と同じ設定の object の createNotificationGate を並べ、AC01 の打つ行（`notify eew off`、`mute eew:critical`）を流す。期待: mute の返事の 2 行目が M3 の字、U-E の段 critical のデスクトップと音の試行に門が allow false（段 category）。直す前の木（baseOid）で同じ試験が、2 行目が『…鳴ります: 緊急地震速報（最も重大な情報の音）。』であることで落ちるのを確かめてから直す。統合担当が発注に再現の試験 audit-D1 の写しを添える"
+      },
+      {
+        "testId": "P4-MN-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MN-AC02"
+        ],
+        "behavior": "AC02。muteStartLine に、notify の eew が false・mute（終わり無し、条件 eew:critical）の設定を渡すと S3 の字、時間つきの mute では前半が『ミュート中です（<M月D日 HH:MM> まで。解除は mute off）。』のまま後半が S3。直す前の木で落ちる"
+      },
+      {
+        "testId": "P4-MN-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MN-AC03"
+        ],
+        "behavior": "AC03 の打つ行を順に流し、各返事の字（M1 → `notify eew off` の後に M2 → `notify weather off` は 1 行だけ → `notify all:off` の後に M3 → `notify eew on` の後に M2）と、最後の設定で U-E の段 critical のデスクトップと音に門が allow true を見る。直す前の木で落ちる"
+      },
+      {
+        "testId": "P4-MN-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MN-AC04"
+        ],
+        "behavior": "AC04。`sound off` → `mute 1h tsunami:critical` の 2 行目が M4、U-T の段 critical のデスクトップは allow true・音は allow false（段 sound）。`sound on` の返事の後に M1。条件に OFF の分野を足した mute（例 tsunami:critical,tornado:warning）で M5。直す前の木で落ちる"
+      },
+      {
+        "testId": "P4-MN-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-MN-AC05"
+        ],
+        "behavior": "AC05 の (1)〜(4)。(1) 空の設定で `mute tornado:warning` が M3 (2) `mute 30m` の 2 行目が M0 のままで、その後の `notify eew off`・`sound off` に行が足されない (3) mute の無い時と、条件のある mute が時間で明けた後（偽の時計を進める）の `notify eew off` に行が足されない (4) 条件のある mute の間の『既に OFF です』、`notify eew`、`notify`、`sound`、`notify connection off` に行が足されない。直す前の木では (1) で落ちる"
+      },
+      {
+        "testId": "P4-MN-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-MN-AC06"
+        ],
+        "behavior": "比べの場面 AC06。空の設定で `mute eew:critical` の 2 行目が今と同じ M1 の字、muteStartLine が今と同じ字、U-E の段 critical のデスクトップと音に門が allow true。直す前の木でも通る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O10 の参照（sequences.json を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。repl.ts を «» で引く契約は 0 本なので、実装で FAIL が出たら成果物に列挙する"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/cli/ reconstruction/test/replay-watch/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "本契約の試験と、注意文の字を見る既存の試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/cli/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "新しい file は module スコープの readline の fake と stdout を it の間で使い回すので順を変えて回す（Mac mini で回す）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01 を書いて走らせ、mute の返事の 2 行目が『…鳴ります: 緊急地震速報（最も重大な情報の音）。』であることで落ちるのを確かめて報告する。落ち方が違えば止めて報告する",
+      "最小実装・最小テスト（P4-MN-AC08）: testMapping の 6 本のほかに試験を足さない。各試験の対応を 1 行で書く",
+      "既存の試験の期待は変えない。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する。試験は XDG_CONFIG_HOME を一時の置き場へ向ける",
+      "repl.ts でずれた行の範囲を書く（地の文で行を引く配送済みの契約は記録なので付け直さない）",
+      "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-MN-WORDS",
+        "owner": "user",
+        "blocks": [
+          "P4-MN-AC01",
+          "P4-MN-AC02",
+          "P4-MN-AC03",
+          "P4-MN-AC04",
+          "P4-MN-AC05",
+          "P4-MN-AC07",
+          "P4-MN-AC09",
+          "P4-MN-T01",
+          "P4-MN-T02",
+          "P4-MN-T03",
+          "P4-MN-T04",
+          "P4-MN-T05"
+        ],
+        "resolveBy": "発注前点検の前（baseOid を割り当てる前）に、P4-MN-D-WORDS の question の字で作者に聞く（AskUserQuestion）。答えの字を ruling に写し、B か C なら本契約の AC と試験を書き直すか取り下げる",
+        "requiredEvidence": [
+          "作者に見せた問いの字（時刻つきの場面、端末に出る字の前と後、残る差）",
+          "作者の答えの字と時刻"
+        ]
+      }
+    ]
+  }
+}
