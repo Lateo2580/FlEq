@@ -358,7 +358,7 @@ function showLines(settings: FleqSettings): string[] {
 
 // ── REPL の保存の列（P3-CLI-D-O2-WRITE、P3-CLI-RES-02） ──
 
-// REPL がこの起動で変えた欄だけ（AC17 (5)・AC26 (3) が唯一の列挙）。notify・eewLogFields は変えた key だけ、ほかは undefined が「変えていない」、mute の null は欄を消す。
+// REPL がこの起動で変えた欄だけ（AC17 (5)・AC26 (3) が唯一の列挙）。notify・eewLogFields は変えた key だけ、sound・mute は undefined が「変えていない」、mute の null は欄を消す。
 // value で包む 3 欄は、書けたら外すので undefined は「書けていない変更が無い」（P4-RSO-AC04 (1)(2)）。変更のたびに新しい object にし、保存の途中の打ち直しを同じ値でも見分ける。
 type ReplOverlay = Readonly<{ notify: NonNullable<FleqSettings["notify"]>; eewLogFields: NonNullable<FleqSettings["eewLogFields"]>; sound?: boolean;
   mute?: PersistedMute | null }> & { waitTipIntervalMin?: { value: number }; promptClock?: { value: FleqSettings["promptClock"] }; eewLog?: { value: boolean } };

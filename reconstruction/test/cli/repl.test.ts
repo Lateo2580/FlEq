@@ -690,7 +690,13 @@ describe("P4-REPL-SAVE-OVERLAY-001 REPL の保存が重ねる欄", () => {
       const { notify, eewLogFields = {} } = checked.settings, options = terminalOptions();
       const repl = runRepl({ host: fakeHost(), settings: settingsOf({ ...notify }), savedMute: undefined, displayPort: 7789, clock, onClose: () => {},
         terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...options, initial: { ...options.initial, eewLogFields } });
-      for (const line of lines) { await type(line); await repl.idle(); }
+      for (const line of lines) {
+        const unsaved = readFileSync(configFile(), "utf8");
+        await type(line);
+        await repl.idle();
+        // 保存が失敗していると、書けた欄の扱いを確かめないまま合格しうる。保存は整形して書くので、値が同じ「mute off」でも中身の字が変わる。
+        expect(readFileSync(configFile(), "utf8"), `${line} の保存`).not.toBe(unsaved);
+      }
       const edited = edit(readConfig());
       if (edited == null) rmSync(configFile()); else writeConfig(edited);
       await type(last);
