@@ -501,7 +501,7 @@ async function run() {
       const at = [...card.querySelectorAll(".fx-eewc-time")].find((t) => /発表$/.test(t.textContent)), atRow = at?.closest(".row");
       return { rows: rows.length, bottom: rows.length === 0 ? null : Math.round((rows.at(-1).getBoundingClientRect().bottom - c.top) * 10) / 10,
         atTop: at == null ? null : Math.round((at.getBoundingClientRect().top - c.top) * 10) / 10, atBottom: at == null ? null : Math.round((at.getBoundingClientRect().bottom - c.top) * 10) / 10,
-        rowTop: atRow == null ? null : Math.round((atRow.getBoundingClientRect().top - c.top) * 10) / 10,
+        rowTop: atRow == null ? null : atRow.getBoundingClientRect().top - c.top,
         height: Math.round(c.height * 10) / 10, cut: card.textContent.includes("…") }; })()`) : null;
     check(`P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 で震源が「…」で切れ、一覧が 1 行以上、発表時刻の字より上に出る`,
       painted && value != null && value.cut && value.rows >= 1 && value.atTop != null && value.atTop >= -0.5 && value.atBottom <= value.height + 0.5 && value.bottom <= value.atTop + 0.5
