@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "8d1f3efff6028d8f66175473ddbec64ecefb0843c810cc0d104971d84b9777bd",
+    "sha256": "6522a1e7fe479a6be31da272fe229d024de2c02e8fe3ba8ee160225c3bec8b34",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -229,7 +229,7 @@
         "referenceIds": [
           "P4-RSO-AC02"
         ],
-        "behavior": "cli.test.ts の末尾で、startCli（設定ファイルは apiKey・appName・classifications）の試験。(a) 読めない: 設定ファイルを『{』にして sound off、標準出力に『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』（P3-RC-T02 (b) と同じ形）→ 設定ファイルを初めの中身に直す → clock now → quit → 設定ファイルは初めの中身・sound false・promptClock clock (b) 書けない: 既存の writes の止め（write）で一時 file の書き込みを止めた間に、設定ファイルの場所を空でない directory にして rename を失敗させ（P3-RC-T04 と同じ形。読み直しは止める前に済んでいる）、標準出力に『  設定ファイル <path> を書けません（<code>）。この変更は今の実行にだけ効いています』→ 止めを外し（writes.release()）、writes.stall を null にし、directory を消して初めの中身を書く → clock now → quit → (a) と同じ中身。直す前の木でも通る（案 B の形の直しで落ちる）"
+        "behavior": "cli.test.ts の末尾で、startCli（設定ファイルは apiKey・appName・classifications）の試験。(a) 読めない: 設定ファイルを『{』にして sound off、標準出力に『  設定ファイル <path> を読めないので、この変更は保存しません（今の実行には効いています）』（P3-RC-T02 (b) と同じ形）→ 設定ファイルを初めの中身に直す → clock now → quit → 設定ファイルは初めの中身・sound false・promptClock clock (b) 書けない: 既存の writes の止め（write）で一時 file の書き込みを止めた間に、設定ファイルの場所を空でない directory にし（P3-RC-T04 と同じ形。読み直しは止める前に済んでいる）→ 止めを外し（writes.release()）、writes.stall を null にして rename を失敗させ → 標準出力に『  設定ファイル <path> を書けません（<code>）。この変更は今の実行にだけ効いています』を待つ → directory を消して初めの中身を書く → clock now → quit → (a) と同じ中身。直す前の木でも通る（案 B の形の直しで落ちる）"
       },
       {
         "testId": "P4-RSO-T03",
