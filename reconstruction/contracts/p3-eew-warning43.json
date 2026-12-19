@@ -1,0 +1,386 @@
+{
+  "meta": {
+    "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
+    "sha256": "2673a60cb456764d10ba4a279e75a7288d3591cce5e36838cecb5a1687d9c3d4",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P3-EW43-D-PLAN",
+        "kind": "統合担当",
+        "A": "警報への切替（その EventID でまだ警報の通知を収めていない警報の電文）と危険が増した続報には、「VXSE45 を採った後の同じ EventID の VXSE43 は通知候補外」を当てない（通知だけ。端末の行は P3-EW43-D-TERMINAL）",
+        "B": "A に加えて、端末にも VXSE43 の警報の行を出す（P3-EW43-D-TERMINAL の B と同じ。作者に聞くので、この分岐では選ばない）",
+        "C": "直さず、残る欠けとして記録する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2026-12-19。下調べ〔作業ノートの 資料/2026-12-18-直し方の下調べ-受信と確認状態.md の R1 §3.1〕の推奨の案 A。作者の 2026-12-19 05:4x の「すべて推奨で」の字が掛かるのは別の 6 件で、R1 §3.1 は入っていない）",
+        "ruling": "A（統合担当）",
+        "ifNotChosen": "C では、予報の区分も受けていた接続が警報の区分だけに繋ぎ直された後と、区分の読めない起動で VXSE45 の警報が届かなかった時に、緊急地震速報の警報の音とデスクトップ通知が 0 件のまま（構造的欠陥台帳 196）",
+        "reason": "失うのが緊急地震速報の警報の音とデスクトップ通知で、直しは U-E の通知を作るかの判定と P2-EEW-UNIT-001 の generationRule の字に収まる。「VXSE45 を採った後の VXSE43 は通知候補外」を決めた作者の裁定は見つからなかった（探した範囲: p2-eew-unit.json の Q-NOTICE の source・reason と、p2-notification-delivery.json の R27 の字「VXSE44 入口無視、operation＋EventID latch で第1報/警報各一回」。出どころは旧築の hasSeen45、docs/specs/engine.md の EewTracker の節）。A は R27 の「EventID ごとに警報 1 回」を保つ（EventID の記録〔警報を通知した・通知した最大予測震度・通知した警報区域〕を 2 つの電文で共有しているため、後の報は区域か最大予測震度が増えたときだけ鳴る）。作者が取消で選んだ P4-EEW-D-CROSS-FAMILY-SOUND=B（取消には VXSE45 の抑止を当てない）と同じ形の緩め"
+      },
+      {
+        "id": "P3-EW43-D-OVERLAP",
+        "kind": "統合担当",
+        "A": "VXSE45 を採った後の VXSE43 が訂正か最終報でも、警報への切替か危険が増した続報に当たれば通知を作る（題・音の段・本文は今の規則: 訂正は題に「[訂正] 」、最終報は本文の頭に「最終報: 」、音の段は critical）。どちらにも当たらない訂正・最終報は今どおり通知を作らない",
+        "B": "VXSE45 を採った後の VXSE43 の訂正と最終報は、警報への切替や危険が増した続報に当たっても今どおり通知を作らない",
+        "recommended": "A",
+        "provisional": "A（起草の仮置き）",
+        "status": "起草案（統合担当が確定する。下調べの案 A の「訂正と最終報は今どおり鳴らない」は、切替にも危険増にも当たらない訂正・最終報のことと読み、当たるものを A にした。委譲を受けた起草では決めない）",
+        "ruling": "未（統合担当。起草案は A）",
+        "ifNotChosen": "B では、警報の区分だけに繋ぎ直された後、その地震で最初に届いた警報の電文が最終報か訂正だったときに、警報の音とデスクトップ通知が 0 件のまま残る",
+        "reason": "第 1 報・警報への切替・危険が増した続報に当たる最終報はその報の音で鳴らす、という作者の裁定 P3-NL-D-FINAL-OVERLAP=A と同じ形になる。2 回鳴らないことは EventID の記録で守られる（通知すると警報を通知した印と区域・最大予測震度が記録に入り、同じ内容の後の報では切替にも危険増にも当たらない）。予報の電文（VXSE45）の訂正と最終報は今も記録を見ずに通知を作る（今のまま、本契約は変えない）"
+      },
+      {
+        "id": "P3-EW43-D-TERMINAL",
+        "kind": "作者",
+        "A": "端末は今のまま（同じ EventID で VXSE45 を受けた後の VXSE43 の行は出さない、Q-TO3-EEW-FOLD）",
+        "B": "VXSE45 を受けた後の VXSE43 でも、その地震の警報の行をまだ端末に出していなければ、端末に警報の行を出す（Q-TO3-EEW-FOLD に例外を 1 つ足す）",
+        "recommended": "A（起草の見立て。作者に聞く）",
+        "provisional": "—（起草案。作者の答えまで発注しない）",
+        "status": "起草案（作者に聞く。下調べの「端末の行（案 B）は作者に聞く」）",
+        "ruling": "未（作者）",
+        "question": "場面: 予報と警報の両方の区分で dmdata に繋がっている。23:14:57 に緊急地震速報の予報（豊後水道、最大予測震度 3）が届き、予報の音とデスクトップ通知が出て、端末に予報の行が出る。その後の繋ぎ直しで、dmdata が警報の区分だけを許す。23:14:59 に同じ地震の警報（愛媛県南予など 9 区域、最大予測震度 5弱）が届く。今回の直しで、警報の音とデスクトップ通知「緊急地震速報（警報）」が 1 回出る（今は音も通知も出ない）。chrome-eew のカードは今も直した後も警報になる。端末には警報の行が出ない（2026-11-05 に決めた「同じ地震で予報の電文を受けた後の警報の電文は、端末に出さない」のまま）。23:15:10 に、警報の区域が 35 区域に広がり最大予測震度が 6弱 になる続報が届くと、音とデスクトップ通知「続報: …」が出る（今は出ない）が、端末の行は出ない。端末にも警報の行を出しますか？ ★A 端末は今のまま（起草の推奨）: 端末の履歴には 23:14:57 の予報の行だけが残る。警報と続報は、音・デスクトップ通知・chrome-eew のカードで分かる。 B 端末にも出す: 23:14:59 に警報の行、23:15:10 に続報の行が出る。ただし、両方の電文が届く起動（URL を直接指定した起動と記録の再生）で、23:14:59 に警報の電文が先に、同じ時刻の予報の電文の警報の版が後に届くと、同じ警報の行が 2 行並ぶ（今は 1 行）。 A・B のどちらでも残る差: (1) 警報の区分だけの接続のまま、23:16:00 に区域も最大予測震度も増えていない警報の電文の最終報が届くと、音もデスクトップ通知も出ない（予報の区分も受けていれば、予報の電文の最終報で普通の音とデスクトップ通知「最終報: …」が出る）。訂正の報も同じ。 (2) 両方の電文が届く起動では、23:14:59 に警報の電文が予報の電文の警報の版より先に着くと、警報の音とデスクトップ通知は先に着いた警報の電文で 1 回出て、予報の電文の版では出ない（今は予報の電文の版で 1 回）。23:15:10 の警報の電文の続報で「続報: …」が 1 回出て、23:15:38 の同じ内容の予報の電文では出ない（今は 23:15:38 に 1 回）。 (3) 両方の電文が届く起動で、同じ時刻の 2 つの電文のうち後に着いた方の区域か最大予測震度が先に着いた方より多いときは、警報の音とデスクトップ通知が今より 1 回多い（先の電文で 1 回、後の電文で「続報: …」がもう 1 回。今は後の予報の電文で 1 回だけ）",
+        "ifNotChosen": "B を選んだら、AC を 1 つ足し、allowedPaths に reconstruction/src/terminal/format.ts（EEW の行を畳む所だけ）と reconstruction/test/terminal/layout2.test.ts（「VXSE45 の後の VXSE43 は出さず、VXSE43 が先なら続く VXSE45 も出る」の試験の期待）を足し、docs/specs/cli-terminal-output.md の Q-TO3-EEW-FOLD の行と P3-TERMINAL-LAYOUT-002 の P3-TL2-AC10 を改訂の項目に足す（起草案。format.ts は畳む条件の行〔VXSE45 を受けた後の VXSE43 と 2 通目以降の取消を畳む〕だけを読んだ）",
+        "reason": "端末の行は作者の裁定 Q-TO3-EEW-FOLD（2026-11-05）に触れる。A では端末の履歴に警報の行が無いが、警報は音・デスクトップ通知・chrome-eew のカードに出る。B では、端末の今の決まり（VXSE43 が先なら続く VXSE45 も出す、layout2.test.ts の試験）と合わせると、両方の電文が届く起動で同じ警報が 2 行になる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-EW43-DRAFT-FACTS",
+        "status": "closed",
+        "source": "2026-12-19 起草（worktree draft/r1-31-contract、main 182c59ff の木を読んだ。走らせていない）",
+        "closed": "(1) 起きる場面: eew.forecast を許された dmdata の接続では host が VXSE43 を捨てて U-E に届かない（P3-ED43-D-DROP=A、区分は接続ごとの start の frame で読む P3-ED43-D-SOURCE=A）。差が出るのは、eew.warning だけを許された接続と、区分の読めない起動（{ wsUrl }・replay）だけ (2) fixture の値（XML を読んだ）: 77_01_01_240613_VXSE45 は 23:14:57・第 1 報・予報（警報区域 0、最大予測震度 3）。37_01_01_240613_VXSE43 は 23:14:59・第 1 報・警報区域 9（592・620・621・622・632・703・750・751・752）・最大予測震度 5弱。77_01_04_240613_VXSE45 は 23:14:59・第 4 報・警報区域と最大予測震度が 37_01_01 と同じ。37_01_02_240613_VXSE43 は 23:15:10・第 2 報・警報区域 35・最大予測震度 6弱。77_01_26_240613_VXSE45 は 23:15:38・第 26 報・警報区域と最大予測震度が 37_01_02 と同じ。どれも EventID 20240417231454 (3) 通知の題と段: 予報は「緊急地震速報（予報）」で段 warning、警報は「緊急地震速報（警報）」で段 critical、危険が増した続報は本文の頭に「続報: 」、最終報だけに当たる報は段 normal（P3-NL-AC12）。normal は desktop と sound、training・test は desktop だけ（P2-EEW-UNIT-001 の generationTable） (4) 端末: 同じ operation・EventID で VXSE45 を受けた後の VXSE43 の行は畳む（reconstruction/src/terminal/format.ts の畳む条件の行、P3-TL2-AC10、Q-TO3-EEW-FOLD）。VXSE43 が先なら続く VXSE45 は出る（reconstruction/test/terminal/layout2.test.ts の試験） (5) 画面の notice（P2-A8 の eewWarning）は display の差分から作られ、U-E の intent を見ない（corpus.test.ts の「VXSE45→VXSE43 of one event upgrades to eewWarning」は今の木で intent の無い VXSE43 で eewWarning を出す） (6) 外部レポートの再現の試験 audit-r1-3-1（2 件）はこの checkout に無い（main 2f938615 で Mac mini で回した記録が作業ノートにある）",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-EW43-EXISTING-TESTS",
+        "status": "closed",
+        "source": "2026-12-19 起草。reconstruction/test の下で VXSE43 と VXSE45 の両方の字を含む it を拾い、VXSE45 を採った（VXSE43 の fixture を VXSE45 として読む形を含む）後の同じ EventID の取消でない VXSE43 について intent・音・印を見る試験を読んだ（走らせていない）",
+        "closed": "期待が変わる既存の試験は 1 か所: eew-unit.test.ts の「P2-A4-T11 contractBoundary / AC11: accepted notices replace pending by event and keep operation separate」の中の、37_01_01 を VXSE43 で通知した後に同じ内容を VXSE45 として採った state（cross）へ 37_01_02 の VXSE43 を受けて intent が空、の行（expect(receive(cross.state, second).intents).toEqual([])）。37_01_02 は警報区域が増え最大予測震度が上がるので、直した後は危険が増した続報として desktop と sound の 2 件（段 critical、本文の頭「続報: 」）になる。変わらないと読んだもの: 同じ it の crossCancel（取消、証拠が unattempted）、eew-unit.test.ts の S1・S4b（VXSE45 の後の VXSE43 の最終報。直した後は警報への切替として通知を作るが、試験は current と差分だけを見る）、P4-EEW の p4Report の試験（VXSE45 の後の VXSE43 は取消か、stale か、印に警報が記録済み）、P3-NL-T03・P3-EVICT-T03・P4-ENI-T01・T02、display-wire・screen・snapshot-sse の試験（intent を見ない）、terminal の試験（端末は変えない）、final-gate の persona（予報の契約には VXSE43 を流さず、警報だけの契約には VXSE45 を流さない）、corpus の O01（VXSE43 と VXSE45 の間に restart がある）",
+        "remaining": "読んで変わらないと読んだが走らせていないもの: eew-e01/frames.test.ts の「連続 3 周期は…保持量を変えない」（cycleC の VXSE43 の Serial 2 を、充填で VXSE45 を採った EventID の +0〜+2 へ送る。充填の最初の EventID の VXSE43 の警報の通知は収まっていると読んだので切替に当たらないが、収まった件数は数えていない。通知が作られると pending が gate の退去を止めうる）、disaster の N 系（Q-EW43-MEASURE (1)）と pi-measure の EEW の待ちの標本の数。実装の全試験の run で確かめる（artifactRequirements）"
+      },
+      {
+        "id": "Q-EW43-MEASURE",
+        "status": "closed",
+        "source": "2026-12-19 起草。reconstruction/test/eew-e01/frames.mjs と disaster/synth.ts を読んだ（走らせていない）",
+        "closed": "(1) disaster の N 系の筋書き（synth.ts）は、第 1・5・10 報の VXSE43 を同じ時刻の VXSE45 の前に置く。第 5・10 報では、直す前は VXSE45 が危険が増した続報で鳴り、直した後は先に着く VXSE43 が鳴って VXSE45 は鳴らない（回数は同じと読んだ。disaster.test.ts は 2 つの run を比べる形で、通知の数を固定の値と比べない） (2) 測定の充填（frames.mjs）は EventID ごとに VXSE43 を VXSE45 の前に置くので、充填そのものは変わらない。cycleC は、充填で VXSE45 を採った EventID へ VXSE43 の Serial 2 を送る。予測は変種 A・B とも最大予測震度・警報区域が増えないので危険が増した続報には当たらないが、充填の VXSE43 の警報の通知が通知の上限で収められなかった EventID では、直した後は警報への切替として通知を作りうる（今は作らない）",
+        "remaining": "(2) は測り直すときに確かめる。P3-MEASURE-HARNESS-001 の P3-MH-FULL-STATE の reason の「通知は firstReportNotified・vxse45Accepted の後なので出ない見込み」は採らなかった A の字で、改めない"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-EEW-UNIT-001#Q-NOTICE.generationTable",
+      "rule": "運用区分ごとの通知の channel は今のまま（normal は desktop と sound、training・test は desktop だけ）。本契約の例外は運用区分ごとの EventID の記録で決め、訓練の報と通常の報は混ざらない"
+    }
+  },
+  "contract": {
+    "contractId": "P3-EEW-WARNING43-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報（U-E）で、同じ地震の予報の電文（VXSE45）を採った後に届いた警報の電文（VXSE43）が、警報への切替でも危険が増した続報でも通知を作らない件を直す（外部レポートの指摘 R1 §3.1、構造的欠陥台帳 196）。予報と警報の両方の区分で繋がっていた接続が警報の区分だけに繋ぎ直された後と、区分の読めない起動で VXSE45 の警報の版が届かなかった時に、警報の音とデスクトップ通知が 0 件になる。警報への切替と危険が増した続報には「VXSE45 を採った後の VXSE43 は通知候補外」を当てない（AC01・AC02）。EventID ごとに警報 1 回（R27）・取消・端末の畳み・画面は変えない（AC03）",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p3-eew-warning43.json",
+      "reconstruction/contracts/p2-eew-unit.json",
+      "reconstruction/contracts/p2-eew-unit.types.ts",
+      "reconstruction/contracts/p3-eew-drop43.json",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/contracts/p4-eew-display.json",
+      "reconstruction/contracts/p3-eew-confirm.json",
+      "reconstruction/src/domains/eew/eew.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/test/eew-unit/eew-unit.test.ts",
+      "docs/specs/cli-terminal-output.md"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/domains/eew/eew.ts（通知を作るかを決める 3 つの式〔notify・eligibleNotice・hazardIncrease の機会を opportunity に足す行〕の中だけ。行を足さず消さない〔後ろの行を他の契約が «» で引く〕。EventID の記録の更新・題・本文・音の段・current・gate は変えない）",
+      "reconstruction/test/eew-unit/eew-unit.test.ts（AC04 の一覧の 1 行〔P2-A4-T11 の cross の後の 37_01_02 の期待〕の書き換えと、末尾への P3-EW43-T01〜T07 の追加だけ）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p3-eew-warning43.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M01"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-EEW-UNIT-001",
+      "P3-EEW-DROP43-001",
+      "P3-NOTICE-LEDGER-001",
+      "P4-EEW-DISPLAY-001",
+      "P3-EEW-CONFIRM-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-eew-unit.types.ts#EewNoticeMark",
+      "reconstruction/contracts/p2-eew-unit.types.ts#EewNotificationPayload"
+    ],
+    "publicFunctions": [
+      "reduceEewUnit の口・EewNoticeMark の欄・EewNotificationPayload の形は変えない。新しい export・欄・設定は足さない。無いと何が壊れるか: 変えるのは通知を作るかの判定だけで、EventID の記録の今の欄（警報を通知した・通知した最大予測震度・通知した警報区域・VXSE45 を採った）で足りる"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__77_01_04_240613_VXSE45",
+      "test__fixtures__77_01_26_240613_VXSE45",
+      "test__fixtures__37_01_01_240613_VXSE43",
+      "test__fixtures__37_01_02_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "なし（EventID の記録 EewNoticeMark の欄と保存の形は変えない）"
+    ],
+    "outOfScope": [
+      "端末の行（P3-EW43-D-TERMINAL。B を選んだら足す）",
+      "host が eew.forecast を許された接続で VXSE43 を捨てること（P3-ED43-D-DROP=A）と、区分を接続ごとの start で読むこと（P3-ED43-D-SOURCE=A）",
+      "取消の通知（P4-EEW-D-CROSS-FAMILY-SOUND=B のまま）",
+      "VXSE43 を先に採った後の VXSE45 の通知の判定（今のまま）",
+      "予報の電文（VXSE45）の訂正・最終報が EventID の記録を見ずに通知を作ること（今のまま）",
+      "VXSE45 を採った後の VXSE43 で、警報への切替にも危険が増した続報にも当たらない訂正・最終報（今どおり通知を作らない）",
+      "EventID の記録の形・保存・codec、current・gate・寿命、chrome-eew のカード、画面の notice（P2-A8 の eewWarning）",
+      "U-E の 10 分の確認（P3-EEW-CONFIRM-001）",
+      "旧築（src/）",
+      "VXSE44（新築で扱わない、P2-A4-AC01）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P3-EW43-AC01",
+        "requirement": "警報への切替（P3-EW43-D-PLAN=A）。入力と出力: (1) 同じ運用区分・EventID で VXSE45 を採った後に採った VXSE43（取消でない）が、その EventID でまだ警報の通知を収めていない報なら、警報の通知を作る。channel・題・音の段・本文は今の警報の規則のまま（normal は desktop と sound、training・test は desktop だけ。題「緊急地震速報（警報）」、段 critical） (2) 不変条件（R27、EventID ごとに警報 1 回）: 警報の通知を収めた後の同じ EventID の報は、どちらの電文でも、通知した最大予測震度を超えるか通知していない警報区域が加わったときだけ警報の通知を作る（AC02）。VXSE45 の第 1 報（予報）の通知が通知の上限で収められなかった EventID でも、後の VXSE43 は (1) で警報の通知を作る (3) 利用者に出る差は音とデスクトップ通知だけ。chrome-eew のカード・画面・端末の行は今のまま。受入の場面（fixture の時刻。EventID 20240417231454）: 場面 1: 予報と警報の両方の区分で繋がっている。23:14:57 に予報（VXSE45 第 1 報、最大予測震度 3）が届き、予報の音とデスクトップ通知「緊急地震速報（予報）」が 1 回出る。繋ぎ直しで警報の区分だけになる。23:14:59 に警報（VXSE43 第 1 報、愛媛県南予など 9 区域、最大予測震度 5弱）が届き、警報の音とデスクトップ通知「緊急地震速報（警報）」が 1 回出る（今は 0 件）。chrome-eew のカードは今どおり警報。端末に警報の行は出ない（今どおり、P3-EW43-D-TERMINAL）。訓練の報で同じ順に届くと、23:14:59 にデスクトップ通知「【訓練】緊急地震速報（警報）」が 1 回出て音は出ない。場面 2（2 回鳴らない）: 場面 1 の後、予報の区分が戻った接続で、同じ 23:14:59 の予報の電文の第 4 報（警報の版、同じ 9 区域・5弱）が届く（区分の読めない起動で 3 つの報が続けて届いても同じ）。音もデスクトップ通知も出ない（今は 23:14:59 の警報の電文で 0 件、この第 4 報で警報の音とデスクトップ通知が 1 回。警報の通知の回数は直す前も後も 1 回で、鳴る報が警報の電文に移る）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/contracts/p3-eew-drop43.json",
+          "reconstruction/src/domains/eew/eew.ts"
+        ]
+      },
+      {
+        "id": "P3-EW43-AC02",
+        "requirement": "危険が増した続報（P3-EW43-D-PLAN=A）。入力と出力: (1) 同じ運用区分・EventID で VXSE45 を採った後に採った VXSE43（取消でない）が、その EventID で警報の通知を収めた後の報で、最大予測震度が通知した最大を超えるか、通知していない警報区域（Kind の Code 10〜19 の区域）が加わるなら、危険が増した続報の通知を作る。channel・題・段・本文は今の規則のまま（本文の頭に「続報: 」、段 critical） (2) 下がって戻る・同じ区域の再出現では作らない（今のまま）。受入の場面: 場面 3: 場面 1 の後、23:15:10 に警報の第 2 報（VXSE43、35 区域、最大予測震度 6弱）が届き、警報の音とデスクトップ通知（本文の頭「続報: 」）が 1 回出る（今は 0 件）。端末に続報の行は出ない（今どおり）。場面 4（両方の電文が届く起動）: 区分の読めない起動で、23:14:57 に予報（VXSE45 第 1 報）で予報の音と通知、23:14:59 に予報の電文の第 4 報（警報の版）で警報の音とデスクトップ通知が 1 回ずつ出る。23:15:10 に警報の電文の第 2 報（35 区域・6弱）が届き、「続報: 」の警報の音とデスクトップ通知が 1 回出る（今は 0 件）。23:15:38 に予報の電文の第 26 報（同じ 35 区域・6弱）が届いても、音もデスクトップ通知も出ない（今はここで「続報: 」が 1 回。回数は同じで、鳴る時刻が 23:15:38 から 23:15:10 へ早まる）。端末の行は今と同じ（警報の電文の行は出ない）。境界: 同じ時刻の 2 つの電文のうち後に着いた方の区域か最大予測震度が先の方より多ければ、後の方でもう 1 回「続報: 」が出る（AC02 (1) のまま。今は後の予報の電文で 1 回だけ）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/src/domains/eew/eew.ts"
+        ]
+      },
+      {
+        "id": "P3-EW43-AC03",
+        "requirement": "変えないものと境界。入力と出力: (1) VXSE45 を採った後の VXSE43 で、警報への切替にも危険が増した続報にも当たらない報は、訂正・最終報を含めて今どおり通知を作らない (2) 訂正・最終報でも、警報への切替か危険が増した続報に当たれば通知を作る（P3-EW43-D-OVERLAP の起草案 A。訂正は題に「[訂正] 」、最終報は本文の頭に「最終報: 」、段 critical。P3-NL-D-FINAL-OVERLAP=A と同じ形） (3) 取消の通知・VXSE43 を先に採った後の VXSE45 の通知・予報の電文の訂正と最終報の通知は今のまま (4) EventID の記録の欄と保存の形、current・gate、chrome-eew のカード、画面の notice、端末の行（P3-EW43-D-TERMINAL が A の間）は変えない (5) eew.forecast を許された dmdata の接続では VXSE43 は U-E に届かない（P3-ED43-D-DROP=A）ので、その接続では差が出ない。受入の場面: 場面 5（比べ、今と同じ）: 区分の読めない起動で、23:14:57 に予報（VXSE45 第 1 報）で予報の音と通知、23:14:59 に予報の電文の第 4 報（警報の版、9 区域・5弱）で警報の音とデスクトップ通知が 1 回ずつ出る。続いて同じ 23:14:59 の警報の電文の第 1 報（同じ 9 区域・5弱）が届くが、音もデスクトップ通知も出ない（今と同じ）。端末の行も今と同じ。場面 6（最終報）: 23:14:57 に予報（VXSE45 第 1 報）で予報の音と通知。繋ぎ直しで警報の区分だけになり、23:14:59 にその地震の最初の警報の電文が最終報（第 1 報の内容に NextAdvisory を足した報）で届く。警報の音とデスクトップ通知が 1 回出て、本文の頭は「最終報: 」（今は 0 件）。端末に最終報の行は出ない（今どおり）。場面 7（最終報、今と同じ）: 場面 5 の後、同じ 9 区域・5弱 の警報の電文の最終報が届く。音もデスクトップ通知も出ない（今と同じ。予報の電文の最終報なら普通の音とデスクトップ通知「最終報: …」が出る、今のまま）。端末の行も今と同じ",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/contracts/p3-eew-drop43.json",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P3-EW43-AC04",
+        "requirement": "配送で統合担当が原文を改訂する項目と、期待が変わる既存の試験（実装では (5) のほかを変えない。配送の commit で当て、meta.sha256 を取り直す。過去の作者の裁定の原文は残し、添え書きで本契約を引く）: (1) p2-eew-unit.json の Q-NOTICE の generationRule: 「VXSE45を意味受理した後の同event VXSE43は通知候補外」に「ただし、その EventID でまだ警報を通知していない報（警報への切替）と、危険が増した続報は候補にする。訂正・最終報は、そのどちらかに当たるときだけ候補にする。取消は P4-EEW-D-CROSS-FAMILY-SOUND=B（P3-EEW-WARNING43-001）」を足し、括弧の「eew.warning だけの接続と区分の読めない起動では今のまま」を「eew.warning だけの接続と区分の読めない起動では、この候補外と P3-EEW-WARNING43-001 の例外が当たる」に替える (2) 同じ file の generationTable の hazardIncrease の行の condition: 「VXSE45採用後のVXSE43候補除外（…）と他機会との一報一組を守る」を「VXSE45 採用後の VXSE43 の候補除外は当てない（P3-EEW-WARNING43-001）。他機会との一報一組を守る」に替える (3) 同じ file の warningUpgrade の行の condition の「共通generationRuleを満たし」に「（VXSE45 採用後の VXSE43 も、その EventID で警報を通知していなければ満たす。P3-EEW-WARNING43-001）」を足す。firstReport の行は改めない（VXSE43 はいつも警報なので warningUpgrade の行で候補になる） (4) p3-eew-drop43.json の outOfScope の「端末の畳み（P3-TL2-AC10）と通知の規則（eligibleNotice）は変えない」に「（通知の規則は後で P3-EEW-WARNING43-001 が変えた）」を添える (5) 期待が変わる既存の試験（実装の patch で変える、この 1 か所だけ）: eew-unit.test.ts の P2-A4-T11（accepted notices replace pending by event and keep operation separate）の expect(receive(cross.state, second).intents).toEqual([]) を、desktop と sound の 2 件（段 critical、本文の頭「続報: 」）に替える。理由: cross は 37_01_01 の VXSE43 を通知した後に同じ内容を VXSE45 で採った state で、37_01_02 は警報区域が増え最大予測震度が上がる危険が増した続報（AC02 (1)） (6) 行の引用の付け直し: eew.ts の行を «» で引く契約のうち、実装で字の変わった行を引くもの（2026-12-19 の grep で、:616 と :617 を p3-measure-harness.json と p4-eew-display.json が引く。:673 を引く契約は無い）。行の数は変えないので、ほかの行の引用は動かない。p4-eew-display.json の P4-EEW-D-CROSS-FAMILY-SOUND の字「eew.ts:617 の VXSE45 の抑止」は改めない（取消の話で、:617 の位置は変わらない） (7) 構造的欠陥台帳 196 に解消の日付と契約の ID を書く（作業ノート） (8) 改訂の要らない引用（2026-12-19 に「区分の読めない起動では今のまま」を grep した）: p2-snapshot-sse.json の P2-A8-NOTICE.eew・P2-A8-AC09・P2-A8-T05 の括弧（画面の notice と試験の前提の話で、U-E の intent を見ない）、p3-notice-ledger.json の P3-NL-AC04 (4) の括弧（family をまたぐ重複の抑止は latch の規則で行う、の字は本契約の後も成り立つ。例外は latch の規則の中に置く） (9) P3-EW43-D-TERMINAL が B なら、docs/specs/cli-terminal-output.md の Q-TO3-EEW-FOLD の行と P3-TERMINAL-LAYOUT-002 の P3-TL2-AC10 を改訂し、reconstruction/test/terminal/layout2.test.ts の「VXSE45 の後の VXSE43 は出さず、VXSE43 が先なら続く VXSE45 も出る」の期待が変わる（起草案）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/contracts/p3-eew-drop43.json",
+          "reconstruction/contracts/p3-measure-harness.json",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/test/eew-unit/eew-unit.test.ts"
+        ]
+      },
+      {
+        "id": "P3-EW43-AC05",
+        "requirement": "利用者に見える結果の確かめ（配送の前、置き方は統合担当の決め。P3-EEW-CONFIRM-001 の AC06 (14) と同じ形）: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、契約の文を読まずに場面 1〜7（AC01〜AC03） を U-E の試験か電文の再生で動かし、出たデスクトップ通知の題と本文の頭・音の段・chrome-eew のカードの区分（警報・予報）・端末の行の有無を時刻つきで並べる。同じ地震の報を扱うほかの契約の場面（eew.forecast を許された接続で VXSE43 を捨てる P3-ED43-T01、警報の区分だけの契約で VXSE43 だけが届く筋書き、取消の音の回数の表 §9.3）も同じ run で動かし、出方が今と食い違わないことを見る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-eew-confirm.json",
+          "reconstruction/contracts/p3-eew-drop43.json",
+          "reconstruction/contracts/p4-eew-display.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P3-EW43-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P3-EW43-AC01"
+        ],
+        "behavior": "実不具合（R1 §3.1、台帳 196）。場面 1: 空の state に 77_01_01（VXSE45）を受け、intent が desktop と sound の段 warning・題「緊急地震速報（予報）」。続けて 37_01_01（VXSE43）を受け、intent が desktop と sound の 2 件、段 critical、題「緊急地震速報（警報）」。訓練（withOperation で training）で同じ 2 報を受けると、37_01_01 で desktop だけ 1 件、題「【訓練】緊急地震速報（警報）」。直す前の木では 37_01_01 の intent が 0 件で落ちる"
+      },
+      {
+        "testId": "P3-EW43-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P3-EW43-AC01"
+        ],
+        "behavior": "場面 2（2 回鳴らない）: T01 の normal の state に 77_01_04（VXSE45 第 4 報）を受け、intent が 0 件。各手の intent の数を [2, 2, 0] で並べて比べる。直す前の木では [2, 0, 2] で落ちる"
+      },
+      {
+        "testId": "P3-EW43-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P3-EW43-AC02"
+        ],
+        "behavior": "場面 3: 77_01_01 → 37_01_01 → 37_01_02（VXSE43 第 2 報）。37_01_02 の intent が desktop と sound の 2 件、段 critical、本文の頭「続報: 」。直す前の木では 0 件で落ちる"
+      },
+      {
+        "testId": "P3-EW43-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P3-EW43-AC02"
+        ],
+        "behavior": "場面 4: 77_01_01 → 77_01_04 → 37_01_02 → 77_01_26（VXSE45 第 26 報）。各手の intent の数が [2, 2, 2, 0] で、3 手目の本文の頭が「続報: 」。直す前の木では [2, 2, 0, 2] で落ちる"
+      },
+      {
+        "testId": "P3-EW43-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P3-EW43-AC03"
+        ],
+        "behavior": "場面 5（比べ）: 77_01_01 → 77_01_04 → 37_01_01。各手の intent の数が [2, 2, 0]（直す前の木でも通る）"
+      },
+      {
+        "testId": "P3-EW43-T06",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P3-EW43-AC03"
+        ],
+        "behavior": "場面 6（最終報が警報への切替）。最終報は 37_01_01 の Body の末尾に NextAdvisory を足して作る（eew-unit.test.ts の p4Report の final と同じ足し方）。77_01_01 → 最終報の 37_01_01。最終報の intent が desktop と sound の 2 件、段 critical、本文が「最終報: 」を含む。直す前の木では 0 件で落ちる"
+      },
+      {
+        "testId": "P3-EW43-T07",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P3-EW43-AC03"
+        ],
+        "behavior": "場面 7（切替にも危険増にも当たらない最終報）: 77_01_01 → 77_01_04 → 最終報の 37_01_01（T06 と同じ作り方）。最終報の intent が 0 件（直す前の木でも通る）"
+      },
+      {
+        "testId": "P2-A4-T11（既存、期待を 1 か所変える）",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P3-EW43-AC02",
+          "P3-EW43-AC04"
+        ],
+        "behavior": "AC04 (5) の 1 行。cross の state に 37_01_02 を受けた intent を [] から desktop と sound の 2 件（段 critical、本文の頭「続報: 」）に替える。同じ it のほかの期待は変えない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O01 の参照（sequences.json を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。eew.ts の字の変わった行を引く契約の FAIL は成果物に列挙し、統合担当が付け直す（AC04 (6)）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/eew-unit/",
+        "cwd": ".",
+        "target": "reconstruction/test/eew-unit/",
+        "stage": "implementation",
+        "purpose": "本契約の試験と P2-A4-T11（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で回す）。Q-EW43-EXISTING-TESTS で変わらないと読んだ試験を走らせて確かめる"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowed_paths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01〜T04 と T06 を書いて走らせ、今の動き（T01 は 37_01_01 で 0 件、T02 は [2, 0, 2]、T03 は 0 件、T04 は [2, 2, 0, 2]、T06 は 0 件）で落ちることと、T05・T07 が通ることを確かめて報告する。違えば止めて報告する（外部レポートの再現の試験はこの checkout に無く、場面の期待は fixture の XML とコードを読んだ見立て）",
+      "最小実装・最小テスト: testMapping の新しい 7 本（P3-EW43-T01〜T07）のほかに試験を足さない。新しい helper・型・欄は足さない（eew-unit.test.ts の emptyState・decodeFixture・receive・withOperation・sentLater を使う）。各テストの対応（受入条件・契約境界・実不具合）を 1 行で書く",
+      "既存の試験の期待で変えてよいのは AC04 (5) の 1 行だけ。ほかの既存の試験が落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する",
+      "check-contract の FAIL の一覧: 字を変えた eew.ts の行を引く契約と行を全部書く。eew.ts の行の数を変えていないことも書く。付け直しは統合担当",
+      "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "P3-EW43-D-TERMINAL",
+        "owner": "user",
+        "blocks": [
+          "発注（baseOid の割り当て）",
+          "B を選んだときの端末の AC と allowedPaths"
+        ],
+        "resolveBy": "発注の前に作者に聞く（問いの字は meta.decisionBranches の P3-EW43-D-TERMINAL の question）",
+        "requiredEvidence": [
+          "作者の答え（A か B）の字と日時"
+        ]
+      },
+      {
+        "id": "P3-EW43-D-OVERLAP",
+        "owner": "integrator",
+        "blocks": [
+          "発注（baseOid の割り当て）",
+          "P3-EW43-AC03 (2) と P3-EW43-T06"
+        ],
+        "resolveBy": "発注前点検で統合担当が A か B を確定する",
+        "requiredEvidence": [
+          "統合担当の決めの字と日時"
+        ]
+      }
+    ]
+  }
+}
