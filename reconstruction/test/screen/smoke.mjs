@@ -415,7 +415,7 @@ async function run() {
   // P4-EEW2-AC08（E0 1b）: 製品の緊急地震速報の source の描画。2 件（区域の行に cd を含む）と取消の小さい形で字が行からはみ出さず、行の和がカードの高さ。6 件と待ち 1 件で件数の箱
   const eewCard = (i, extra = {}) => ({ eventId: "2099010100000" + i, operation: "normal", letter: "ABCDEF"[i], warning: i === 0, serial: 3, final: false,
     reportTime: "2099-01-01T09:00:10+09:00", max: { f: 7, t: 10 }, hypo: { text: "熊本県天草・芦北地方", cut: false }, mag: { v: "6.6", desc: null, cut: false },
-    depth: { v: "40", desc: null, cut: false }, epi: null, assumed: false, detectOnly: false, place: null, lg: { f: null, t: null }, unread: false, marks: [],
+    depth: { v: "-40000", desc: null, cut: false }, epi: null, assumed: false, detectOnly: false, place: null, lg: { f: null, t: null }, unread: false, marks: [],
     unknownAreas: 0, dupAreas: 0, ref: { id: "x" + i, rev: "y" }, cancel: null, slot: { column: i < 3 ? "right" : "left", row: i % 3 }, mini: [["740", 7]], ...extra });
   const area = (c, f, cd = null, ks = 0) => ({ c, f, t: f, cd: cd == null ? null : { text: cd, cut: false }, ks, at: "2099-01-01T09:00:20+09:00", lg: { f: null, t: null } });
   const cancelled = (i) => eewCard(i, { cancel: { at: "2099-01-01T09:01:00+09:00", text: { text: "先ほどの、緊急地震速報（地震動予報）を取り消します。", cut: false }, form: "small" } });
