@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e7440188a03355302dea96f68773497a834f1076",
-    "sha256": "9f838a07f8f36f3ff493d594d7826425d64cc17d333c4db6a66223bc7fad6edc",
+    "sha256": "d9ea3afe0889db5d039f2a08054078f86fc4a909152bb0b012c41d17ecfda837",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -399,7 +399,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md:159 «d81307e8b66b9886»",
           "reconstruction/src/domains/eew/eew.ts:616 «e1d1a8112f8bf816»",
-          "reconstruction/src/domains/eew/eew.ts:617 «55298bcafeb5d84e»",
+          "reconstruction/src/domains/eew/eew.ts:617 «207ab0a55c831cc1»",
           "reconstruction/contracts/p3-tsunami-e01.json:138 «5ba34e07c2110ba7»"
         ]
       }

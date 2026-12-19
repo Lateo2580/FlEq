@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "024a8de5e3e0e25ce1562a9204a9f842f7af6ca4",
-    "sha256": "9c75806d189a3190ffc47ed20dff65c6e59aeeb99ddce41125260ff3537a4a23",
+    "sha256": "326afcbec116084010d269aed68d9c7448a1a4a9071d50e34d7693a158474fd6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -172,7 +172,7 @@
       "U-E の state・view・intent・保存の形・codec",
       "EEW の取り直し（U-E は辿らない。後で辿るようにする契約は、取り直しの本文にも同じ規則を当てる）",
       "VXSE44（新築で扱わない、P2-A4-AC01）",
-      "端末の畳み（P3-TL2-AC10）と通知の規則（eligibleNotice）は変えない",
+      "端末の畳み（P3-TL2-AC10）と通知の規則（eligibleNotice）は変えない（通知の規則は後で P3-EEW-WARNING43-001 が変えた）",
       "spec 本体の編集（起草で I-U-E の行に書き足した）"
     ],
     "acceptanceChecks": [

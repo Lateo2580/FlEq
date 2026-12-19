@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "9a8580b7e9923879d660ccd66206606165efd22fc927f0fcac22dcd2d9cccfe7",
+    "sha256": "9703cbb6337162558e622085c669dbeaf1103fd3b853cfeec2007084191370ac",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -123,7 +123,7 @@
           },
           {
             "opportunity": "warningUpgrade",
-            "condition": "共通generationRuleを満たし、旧築と同じ警報判定がtrueかつwarningNotified=false。初回警報と同じ報ならoverlapにより一組にまとめる",
+            "condition": "共通generationRuleを満たし（VXSE45 採用後の VXSE43 は、(1) の例外に当たるときだけ満たす。P3-EEW-WARNING43-001）、旧築と同じ警報判定がtrueかつwarningNotified=false。初回警報と同じ報ならoverlapにより一組にまとめる",
             "normalChannels": [
               "desktop",
               "sound"
@@ -183,8 +183,8 @@
           }
         ],
         "overlap": "一つの受理報が複数機会を満たしても各channel最大1 intentとする。取消を優先し、それ以外はpayloadRulesの訂正接頭辞を適用する。",
-        "capacity": "保存世代採用前にQ-NOTICE.generationTableの置換と新intent集合を合わせた候補を作り、三区分・両channelのpendingをJSON UTF-8で128件/131072 byte以内にする。上位新intentの収容に必要なら下位群をA7選択順の逆順で必要分だけ退去する。同群以上を退去しない。通常機会は対象channel集合を全採用できた場合だけ置換/退去を確定し、未採用なら古いpendingを維持する。有効取消による両channelのsupersededは収容可否と独立に確定する。退去はnotificationCapacityEvictedと件数を返し、意味取消/R20正常採用根拠にしない。終端の記録は持たない（pendingでなくなったintentはintentsから外し、結果はEventIDごとの印に残す）。世代の上限は2,097,152 byte（P3-NOTICE-LEDGER-001のP3-NL-AC04・AC05）。（今の器は U-E 2,190,935 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
-        "generationRule": "EventIDはA4が意味境界で検証した14桁eventIdを使う。operation＋eventIdはfamilyを含むsubjectとは別keyで、両familyの通知を束ねる。VXSE45を意味受理した後の同event VXSE43は通知候補外（区分を読めた dmdata の接続で eew.forecast を受けていれば、VXSE43 は host で捨てて U-E に届かない。eew.warning だけの接続と区分の読めない起動では今のまま。P3-EEW-DROP43-001）。通常の続報が通知機会を満たさなければ既存pendingを維持する。origin=recoveryの入力はP3の候補採用実装まではcurrent/gate/latch/intent/records/persistenceへ適用しない。意味検証後にstate同一参照、decision=unchanged/reason=noChange、intents/outcomes空で未適用を返す。recoveryの適用はP3の候補採用契約で行う。。intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形（JSON.stringify([unit, subject, 系列, 版の鍵, 遷移, channel])。系列は空文字、版の鍵はversionKeyでSerialを含む）で保存の世代番号を含まない",
+        "capacity": "保存世代採用前にQ-NOTICE.generationTableの置換と新intent集合を合わせた候補を作り、三区分・両channelのpendingをJSON UTF-8で128件/131072 byte以内にする。上位新intentの収容に必要なら下位群をA7選択順の逆順で必要分だけ退去する。同群以上を退去しない。通常機会は対象channel集合を全採用できた場合だけ置換/退去を確定し、未採用なら古いpendingを維持する。有効取消による両channelのsupersededは収容可否と独立に確定する。退去はnotificationCapacityEvictedと件数を返し、意味取消/R20正常採用根拠にしない。終端の記録は持たない（pendingでなくなったintentはintentsから外し、結果はEventIDごとの印に残す）。世代の上限は2,162,688 byte（P3-NOTICE-LEDGER-001のP3-NL-AC04・AC05、P3-EEW-WARNING43-001 で上げた）。（今の器は U-E 2,256,471 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げ、P3-EEW-WARNING43-001 で上げた）",
+        "generationRule": "EventIDはA4が意味境界で検証した14桁eventIdを使う。operation＋eventIdはfamilyを含むsubjectとは別keyで、両familyの通知を束ねる。VXSE45を意味受理した後の同event VXSE43は通知候補外（区分を読めた dmdata の接続で eew.forecast を受けていれば、VXSE43 は host で捨てて U-E に届かない。eew.warning だけの接続と区分の読めない起動では、この候補外と P3-EEW-WARNING43-001 の例外が当たる。P3-EEW-DROP43-001）。ただし、その EventID でまだ警報の通知を作っておらず、取消か最終報を採った事実も無いときの、取消・訂正・最終報でない VXSE43 は候補にする（P3-EEW-WARNING43-001）。取消の通知は P4-EEW-D-CROSS-FAMILY-SOUND=B。通常の続報が通知機会を満たさなければ既存pendingを維持する。origin=recoveryの入力はP3の候補採用実装まではcurrent/gate/latch/intent/records/persistenceへ適用しない。意味検証後にstate同一参照、decision=unchanged/reason=noChange、intents/outcomes空で未適用を返す。recoveryの適用はP3の候補採用契約で行う。。intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形（JSON.stringify([unit, subject, 系列, 版の鍵, 遷移, channel])。系列は空文字、版の鍵はversionKeyでSerialを含む）で保存の世代番号を含まない",
         "replacementRationale": "統合担当決定: 旧築は即時送信で待ち行列を持たず、15秒TTL内に古い予報を遅れて鳴らす価値はないため、各channelの最新採用一件を残す。通知機会のない続報はこの決定の対象外。",
         "payloadRules": {
           "typeRef": "reconstruction/contracts/p2-eew-unit.types.ts#EewNotificationPayload",
@@ -344,8 +344,8 @@
       {
         "id": "P2-A4-RES-01",
         "target": "U-E encoded generation",
-        "limit": 2190935,
-        "unit": "UTF-8 bytes; 2,097,152 から、P3-UNREADABLE-MARK-001 の RES-09 で広げた（カード 8 枚の分 93,783、P3-UM-AC03 の (6)）",
+        "limit": 2256471,
+        "unit": "UTF-8 bytes; 2,097,152（P3-EEW-WARNING43-001 で 2,162,688 に）から、P3-UNREADABLE-MARK-001 の RES-09 で広げた（カード 8 枚の分 93,783、P3-UM-AC03 の (6)）",
         "scope": "pending intents and per-EventID notice marks (at most 2,048, P3-NOTICE-LEDGER-001 P3-NL-AC04; the minimal delivery records were removed)",
         "source": "§4.2（P3-NOTICE-LEDGER-001のP3-NL-AC04の(8)で256 KiBから広げた）"
       },
@@ -409,7 +409,7 @@
       },
       {
         "id": "P2-A4-AC04",
-        "requirement": "PersistedEewUnitとschemaVersion=p2-eew-unit-v4（P3-NOTICE-LEDGER-001で上げた版、P3-NL-AC15の(1)。v1〜v3は捨ててよい版）の唯一のcodecを用い、active current/gateをencodeせず（latchはEventIDごとの印noticesとして保存する、P3-NL-AC04）、2,097,152 byte境界（P3-NL-AC04の(8)、当初256KiB）を安全に拒否する（今の器は U-E 2,190,935 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+        "requirement": "PersistedEewUnitとschemaVersion=p2-eew-unit-v4（P3-NOTICE-LEDGER-001で上げた版、P3-NL-AC15の(1)。v1〜v3は捨ててよい版）の唯一のcodecを用い、active current/gateをencodeせず（latchはEventIDごとの印noticesとして保存する、P3-NL-AC04）、2,162,688 byte境界（P3-NL-AC04の(8)、当初256KiB、P3-EEW-WARNING43-001 で上げた）を安全に拒否する（今の器は U-E 2,256,471 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げ、P3-EEW-WARNING43-001 で上げた）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]

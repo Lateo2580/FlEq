@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "84c2c6269d3d841793ec0a285c4807d9a438897c",
-    "sha256": "f5b3ed51333c1c2f17ef7e49cf20dacfe54369269b1c777ebb90355aa275fabb",
+    "sha256": "cb7773c614cc498df3575097faf50cb594fc52ddce423a9c496f58f25dc0323e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -301,7 +301,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-DPM-AC01",
-        "requirement": "道具の保存の器を製品から取る（定数の写しをやめる）: (1) runner.ts:194〜195 の BYTE_LIMITS を、runtimeUnits の 12 unit それぞれの linkedUnitCodecs[unit].maxEnvelopeBytes に替える（12 の codec が全部持つ値で、checkpoint.ts:223 が保存の最後の守りに使う）。runner.ts:15 の import の行は消さずに、AC02 の EVENT_LIMIT・LONG_PERIOD_LIMIT（seismic-unit）と SNAPSHOT_BYTES（view-projector）の import に入れ替える（行の数を保つ） (2) 結果の identity（runner.ts:308）に effectiveLimits を足す: unit ごとの maxEnvelopeBytes、U-Q の件数の上限（AC02）、snapshot の上限（AC02 の SNAPSHOT_BYTES）。足す理由: 測定のために上限を書き換えた checkout は gitHead（runner.ts:255）では見分けられない。effectiveLimits は決定的な値なので本体に置く（T02 の bodyHash の一致を崩さない） (3) 合否の式（runner.ts:534）と 4 条件は変えない。byte の使用率は今も判定に使わない (4) 無いと: 11-12 夜の N2・N3 で U-E.bytes が道具の古い上限 262,144 の 106% と出た（製品の器 2,190,935 の 12.7%）。U-T（道具 4,194,304・製品 11,354,432）・U-N（294,912・3,139,385）・U-F（33,554,432・製品は印と原文の予算を足した値）も同じ形",
+        "requirement": "道具の保存の器を製品から取る（定数の写しをやめる）: (1) runner.ts:194〜195 の BYTE_LIMITS を、runtimeUnits の 12 unit それぞれの linkedUnitCodecs[unit].maxEnvelopeBytes に替える（12 の codec が全部持つ値で、checkpoint.ts:223 が保存の最後の守りに使う）。runner.ts:15 の import の行は消さずに、AC02 の EVENT_LIMIT・LONG_PERIOD_LIMIT（seismic-unit）と SNAPSHOT_BYTES（view-projector）の import に入れ替える（行の数を保つ） (2) 結果の identity（runner.ts:308）に effectiveLimits を足す: unit ごとの maxEnvelopeBytes、U-Q の件数の上限（AC02）、snapshot の上限（AC02 の SNAPSHOT_BYTES）。足す理由: 測定のために上限を書き換えた checkout は gitHead（runner.ts:255）では見分けられない。effectiveLimits は決定的な値なので本体に置く（T02 の bodyHash の一致を崩さない） (3) 合否の式（runner.ts:534）と 4 条件は変えない。byte の使用率は今も判定に使わない (4) 無いと: 11-12 夜の N2・N3 で U-E.bytes が道具の古い上限 262,144 の 106% と出た（製品の器 2,256,471 の 12.7%。12.7% は測った時の器 2,190,935 との比で、器は P3-EEW-WARNING43-001 で上げた）。U-T（道具 4,194,304・製品 11,354,432）・U-N（294,912・3,139,385）・U-F（33,554,432・製品は印と原文の予算を足した値）も同じ形",
         "evidenceRefs": [
           "reconstruction/test/disaster/runner.ts",
           "reconstruction/src/checkpoint/checkpoint.ts"
