@@ -641,7 +641,7 @@ function eew(subject: SubjectOutcome, memory: Memory, ctx: Ctx, nowMs: number, s
   const warning = facts.warningClass === "warning", cancel = subject.informationType === "取消";
   const status = subject.operation === "training" ? "訓練" : subject.operation === "test" ? "試験" : null;
   const serial = typeof facts.serial === "number" ? facts.serial : null;
-  const title = `緊急地震速報（${warning ? "警報" : "予報"}）${status == null ? "" : `（${status}）`}${cancel ? " 取消" : `${serial == null ? "" : ` 第${serial}報`}${facts.terminal === true ? " 最終報" : ""}`}`;
+  const title = `緊急地震速報（${warning ? "警報" : "予報"}）${status == null ? "" : `（${status}）`}${cancel ? " 取消" : `${serial == null ? "" : ` 第${serial}報`}${facts.terminal === true ? " 最終報" : ""}${subject.informationType === "訂正" ? " 訂正" : ""}`}`;
   const time = clockOf(subject.source?.reportDateTimeRaw), key = eventId == null ? null : `${subject.operation}/${family}/${eventId}`;
   const prediction = record(facts.prediction), max = forecastLabel(prediction?.maximum) ?? "不明";
   const eventKey = eventId == null ? null : `${subject.operation}/${eventId}`, known = eventKey == null ? undefined : memory.events.get(eventKey);
