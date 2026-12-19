@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "c64960a9d12c46d0cd8f9fd8334a76314ccdef5af5413b502455a241f1e58769",
+    "sha256": "98b5ec44ffd276e9a081fd5a999bb25c681063d06fa8f97f019acd4bf6d22d8b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -60,14 +60,27 @@
       {
         "id": "P3-EW43-D-STORE",
         "kind": "統合担当",
-        "A": "(i) 印の件数の上限（今は 2,048 件、eew-unit.ts の NOTICE_LIMIT と P3-NL-AC04 (7)）を、欄を足した最長の印で保存 1 世代が今の上限（2,097,152 byte、カードの分は別）に収まる最大の件数へ下げる（件数は実装担当が数えて報告する） (ii) 保存の版（p2-eew-unit-v5）は上げず、欄の無い古い保存は読み戻しで受けない（初期化）",
-        "B": "(i) 保存 1 世代の上限（GENERATION_BYTES）を欄の分だけ上げ、件数は 2,048 のまま (ii) 保存の版を上げる（字 p2-eew-unit-v5 を持つ型・src・試験の fixture と契約 4 本が範囲に入る）",
+        "A": "印の件数の上限（2,048 件、P3-NL-AC04 (7)）を、欄を足した最長の印で保存 1 世代が今の上限 2,097,152 byte に収まる件数へ下げる",
+        "B": "保存 1 世代の上限（P3-NL-RES-03 の 2,097,152 byte。カードの分は別、P3-UM-RES-09）を、P3-NL-AC04 (8) の 64 KiB の倍数の決まりで 1 段上の 2,162,688 byte に上げ、件数は 2,048 のまま。保存の版（p2-eew-unit-v5）は上げず、欄の無い古い保存は読み戻しで受けない（初期化、AC02 (4)）",
+        "C": "欄を足さず、既存の欄（notifiedMaximumRank）に -2 を入れて事実を表す",
+        "recommended": "B",
+        "provisional": "B",
+        "status": "確定（統合担当の決め 2026-12-19 17:35。2,097,152 は統合担当の置き値で、作者の裁定ではない: p3-notice-ledger.json:365 の P3-NL-RES-03 の source「…の切り上げ（置き値）」と、P3-NL-AC04 (8) の「2,097,152 byte（置き値。…64 KiB の倍数に切り上げ）」。p2-eew-unit.json の P2-A4-RES-01 は P3-NL-AC04 (8) を引く）",
+        "ruling": "B（統合担当、2026-12-19 17:35）",
+        "ifNotChosen": "A では、24 時間の内に印のある EventID が下げた件数を超える日に、古い印を捨てた EventID の取消の通知が 2 回出うる（確かめの子の読み）。C は型で不正な状態を表せなくする決まり（CLAUDE.md の type-system-discipline）に反する",
+        "reason": "数え（確かめの子が試験の式で出した値。r3 の a5d1212d の後）: 今の式の値は 2,086,720 byte、上限 2,097,152 との余りは 10,432 byte で、欄 1 つ（1 字の名前の真偽でも 1 件 10 byte 以上）× 2,048 件は入らない。B の上限 2,162,688 では余りが 75,968 byte になり、足した欄が 1 件 37 byte 以下〔（954＋欄の byte）× 2,048＋intent の上限 131,072＋式のほかの項 ≤ 2,162,688、つまり 2,086,720＋2,048 × 欄の byte ≤ 2,162,688〕なら 2,048 件で入る。B で利用者に見える差は無い（保存の file が最大で 65,536 byte 大きくなりうるだけ）。古い保存の初期化は作者裁定 2026-10-20「P5 の前は初期化してよい」（P3-MIGRATION-001 の P3-MIG-D-LIST-AFTER=A の字）の範囲"
+      },
+      {
+        "id": "P3-EW43-D-FINAL-AFTER-SWITCH",
+        "kind": "作者",
+        "A": "受け入れる（P3-EW43-AC04 (4) の差を残して直す）",
+        "B": "直さない（P3-EW43-D-PLAN を C にする）",
         "recommended": "A",
-        "provisional": "A（起草の仮置き）",
-        "status": "起草案（統合担当が発注前点検で確定する。委譲を受けた起草では決めない）",
-        "ruling": "未（統合担当。起草案は A）",
-        "ifNotChosen": "B では、上限の字 2,097,152 を引く契約（P3-VM-AC05・AC06 ほか）と、版の字を持つ 15 file（2026-12-19 の grep）が配送の範囲に入る",
-        "reason": "数え（eew-unit.test.ts の印の最長の世代の試験の式を読んだ。走らせていない）: 最長の印 954 byte × 2,048 件＋intent の上限 131,072 byte＝2,084,864 byte で、上限 2,097,152 との差 12,288 byte から losses・inputBoundary・envelope の外側を引いた残りしかない。欄 1 つは、1 字の名前の真偽でも 1 件 10 byte 以上、2,048 件で 20,480 byte 以上になり、今の上限に入らない。A で利用者に出る差: 24 時間の内に印のある EventID が下げた件数を超えると、gate・current・pending の無い古い印が今より早く捨てられ、noticeMarkEvicted が出る。古い保存の初期化は作者裁定 2026-10-20「P5 の前は初期化してよい」（P3-MIGRATION-001 の P3-MIG-D-LIST-AFTER=A の字）の範囲"
+        "provisional": "—（起草案。作者の答えまで発注しない）",
+        "status": "起草案（作者に聞く。17:12 の問いの字に無い、鳴る回数が増える差。統合担当がヘルツの 3 巡目の後に、R1 §3.1 の確かめと一緒に聞く）",
+        "ruling": "未（作者）",
+        "ifNotChosen": "B では台帳 196 の欠けが残る",
+        "reason": "差の中身は P3-EW43-AC04 (4)（確かめの子がコードどおり起きると確かめた）。予報の電文の訂正・最終報が記録を見ずに通知を作る今の規則（P3-NL-D-FINAL-OVERLAP=A）から出るので、本契約の範囲では消せない"
       }
     ],
     "questionResolutions": [
@@ -82,7 +95,7 @@
         "id": "Q-EW43-EXISTING-TESTS",
         "status": "closed",
         "source": "2026-12-19 起草、r3 で読み直した（走らせていない）。reconstruction/test の下で VXSE43 と VXSE45 の両方の字を含む it と、EewNoticeMark の値を直に書く所（vxse45Accepted の字を grep）を読んだ",
-        "closed": "r3 で期待か値が変わる既存の試験: (a) eew-unit.test.ts の印の最長の世代の試験（「P3-NL-AC04 (7)(8): 印は 2,048 件まで」の注のある it。最長の印 longest と markBytes の 954、2,048 件と longest(2_048) の invalid）。欄の分と P3-EW43-D-STORE の件数で値が変わる (b) eew-unit.test.ts の 2,048 件の印 mark を直に書く所（「(5) 2,048 件の印があるときの新しい EventID の採用」の注の後）と、reconstruction/test/integration/unit-wiring.test.ts の U-E の notices を直に書く所（「P3-NL-AC04 (6): 期限の来た U-E の記録は通知の印」の注の後）。足す欄の値を書き足す。r1・r2 で変わるとした P2-A4-T11 の cross の後の 37_01_02 の期待は、r3 では変わらない（cross は警報の通知を作った後なので緩めの外）。変わらないと読んだもの: 同じ it の crossCancel、S1・S4b（遅れた VXSE43 の最終報は r3 で今のまま）、P4-EEW の p4Report の試験、P3-NL-T03・P3-EVICT-T03・P4-ENI-T01・T02、display-wire・screen・snapshot-sse の試験（intent を見ない）、terminal の試験、final-gate の persona、corpus の O01",
+        "closed": "r3 で期待か値が変わる既存の試験: (a) eew-unit.test.ts の印の最長の世代の試験（「P3-NL-AC04 (7)(8): 印は 2,048 件まで」の注のある it。最長の印 longest と markBytes の 954、2,048 件と longest(2_048) の invalid）。欄の分と上限 2,162,688（P3-EW43-D-STORE=B）で値が変わる (b) eew-unit.test.ts の 2,048 件の印 mark を直に書く所（「(5) 2,048 件の印があるときの新しい EventID の採用」の注の後）と、reconstruction/test/integration/unit-wiring.test.ts の U-E の notices を直に書く所（「P3-NL-AC04 (6): 期限の来た U-E の記録は通知の印」の注の後）。足す欄の値を書き足す。r1・r2 で変わるとした P2-A4-T11 の cross の後の 37_01_02 の期待は、r3 では変わらない（cross は警報の通知を作った後なので緩めの外）。変わらないと読んだもの: 同じ it の crossCancel、S1・S4b（遅れた VXSE43 の最終報は r3 で今のまま）、P4-EEW の p4Report の試験、P3-NL-T03・P3-EVICT-T03・P4-ENI-T01・T02、display-wire・screen・snapshot-sse の試験（intent を見ない）、terminal の試験、final-gate の persona、corpus の O01",
         "remaining": "読んで変わらないと読んだが走らせていないもの: eew-e01/frames.test.ts の「連続 3 周期は…保持量を変えない」、disaster の N 系、pi-measure の EEW の待ちの標本の数。実装の全試験の run で確かめる（artifactRequirements）"
       },
       {
@@ -158,7 +171,7 @@
     ],
     "allowedPaths": [
       "reconstruction/src/domains/eew/eew.ts（通知を作るかを決める式と、EventID の記録〔EewNoticeMark〕を作る 2 か所〔採用の後と、取消の intent だけを作る所〕と、記録の比べ〔sameMark〕の中だけ。行の数を変えない〔後ろの行を他の契約が «» で引く。足す欄は既存の行の中に書く〕。題・本文・音の段・current・gate・版の比べは変えない）",
-      "reconstruction/src/units/eew/eew-unit.ts（EventID の記録の読み戻し〔noticeMark〕と、P3-EW43-D-STORE の (i) の件数の値だけ）",
+      "reconstruction/src/units/eew/eew-unit.ts（EventID の記録の読み戻し〔noticeMark〕と、保存 1 世代の上限 GENERATION_BYTES の 1 行〔2,097,152 を 2,162,688 に、P3-EW43-D-STORE=B〕だけ。行の数を変えない）",
       "reconstruction/contracts/p2-eew-unit.types.ts（EewNoticeMark に欄を 1 つ足すだけ。行の数を変えない〔:93・:104 を他の契約が引く〕）",
       "reconstruction/test/eew-unit/eew-unit.test.ts（P3-EW43-AC05 (5) の既存の試験の値と、末尾への P3-EW43-T01〜T15 の追加だけ）",
       "reconstruction/test/integration/unit-wiring.test.ts（P3-EW43-AC05 (5) の U-E の notices の値に、足す欄を書き足すだけ）"
@@ -245,7 +258,7 @@
       },
       {
         "id": "P3-EW43-AC02",
-        "requirement": "取消・最終報を採った事実（P3-EW43-D-PLAN=A）。入力と出力: (1) EventID の記録（運用区分・EventID ごと）に真偽の欄を 1 つ足す。その EventID の取消か最終報を、どちらの電文（VXSE43・VXSE45）でも採ったとき、または取消の intent だけを作ったとき（P3-NL-AC04 (5)）に真になる (2) 不変条件: 一度真になった欄は、その記録がある間、後のどの報でも偽に戻らない (3) 欄は保存し、起動し直した後の復元でも真のまま (4) 欄の無い古い保存は読み戻しで受けず、U-E は印の無い状態から始まる（初期化。P3-EW43-D-STORE の (ii)、作者裁定 2026-10-20「P5 の前は初期化してよい」） (5) 保存 1 世代の最長は、欄を足した後も今の上限の内に入る（P3-EW43-D-STORE の (i)。件数と byte を数えて成果物に書く） (6) 欄は通知を作るかの判定（AC01 (1)）にだけ使い、題・本文・段・カードには使わない。境界: 記録が件数の上限で捨てられた EventID では欄も消える（ほかの欄と同じ、P3-NL-AC04 (5)）",
+        "requirement": "取消・最終報を採った事実（P3-EW43-D-PLAN=A）。入力と出力: (1) EventID の記録（運用区分・EventID ごと）に真偽の欄を 1 つ足す。その EventID の取消か最終報を、どちらの電文（VXSE43・VXSE45）でも採ったとき、または取消の intent だけを作ったとき（P3-NL-AC04 (5)）に真になる (2) 不変条件: 一度真になった欄は、その記録がある間、後のどの報でも偽に戻らない (3) 欄は保存し、起動し直した後の復元でも真のまま (4) 欄の無い古い保存は読み戻しで受けず、U-E は印の無い状態から始まる（初期化。保存の版は上げない、P3-EW43-D-STORE=B、作者裁定 2026-10-20「P5 の前は初期化してよい」） (5) 保存 1 世代の上限を 2,097,152 から 2,162,688 byte（カードの分は別、P3-UM-RES-09）に上げ（P3-EW43-D-STORE=B）、印の件数は 2,048 のまま。境界: 欄を足した最長の印 2,048 件＋pending の上限（予約込み 131,072）＋H39 の欄＋envelope と inputBoundary の上限が 2,162,688 以下（今の式の値 2,086,720 に 2,048 × 欄の byte を足した値。欄が 1 件 37 byte 以下なら入る）。2,048 件の内の印は今どおり捨てない (6) 欄は通知を作るかの判定（AC01 (1)）にだけ使い、題・本文・段・カードには使わない。境界: 記録が件数の上限で捨てられた EventID では欄も消える（ほかの欄と同じ、P3-NL-AC04 (5)）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-notice-ledger.json",
           "reconstruction/contracts/p3-migration.json",
@@ -264,7 +277,7 @@
       },
       {
         "id": "P3-EW43-AC04",
-        "requirement": "作者が受け入れた差と、残る差（今の規則から出る。本契約は門・置き換え・VXSE45 の規則を変えない）: (1) 作者が 17:12 に受けた 1（門で止めた最初の切替の後）: 区分の読めない起動で、23:14:57 に予報。23:14:58 に対象を指定しない mute を打ち、23:14:59 の警報の電文の第 1 報は鳴らない（記録は警報を通知済みになる）。mute を解いた後に同じ地震の予報の電文の警報の版（第 4 報）が届いても、音もデスクトップ通知も出ない（今は第 4 報で警報の音と通知が 1 回）。notify eew off の間も同じ。sound off の間は 23:14:59 にデスクトップ通知は出て、sound を戻した後の第 4 報で音が出ない (2) 作者が 17:12 に受けた 2（置き換え）: 23:14:59 に別の地震の音が鳴っている間に警報の電文の第 1 報が届き、警報の音とデスクトップ通知が待ちになる。続けて同じ内容（9 区域・5弱）の予報の電文の最終報が届くと、待ちの警報の通知はこの最終報の通知に置き換わり、普通の音（段 normal）と「最終報: …」だけが出る（今は最終報で警報の音と「最終報: …」） (3) 作者が 16:25 に受けた (3) の残り: 警報の電文で最初の切替の報が鳴った後、同じ時刻の予報の電文の版の最大予測震度が高いか、通知していない警報区域があると（区域の数が同じ入替でも）、予報の電文で「続報: …」がもう 1 回出る（今は予報の電文の版で警報の音が 1 回だけ）。区域の入替の形は 16:24 の問いの字（「区域が広い」）に無い (4) 作者に見せていない残る差（統合担当が作者に聞くかを決める）: 警報の電文で最初の切替の報が鳴った後（音を出し終えた後）、同じ内容の予報の電文が最終報で届くと、普通の音と「最終報: …」がもう 1 回出る（今は最終報で警報の音が 1 回だけ）。訂正で届くと「[訂正] 緊急地震速報（警報）」で警報の音がもう 1 回出る（今は訂正の 1 回だけ） (5) 作者が 16:25 に受けた (1): 警報の区分だけの接続で、区域も最大予測震度も増えない警報の電文の最終報・訂正は音も通知も出ない（今のまま）",
+        "requirement": "作者が受け入れた差と、残る差（今の規則から出る。本契約は門・置き換え・VXSE45 の規則を変えない）: (1) 作者が 17:12 に受けた 1（門で止めた最初の切替の後）: 区分の読めない起動で、23:14:57 に予報。23:14:58 に対象を指定しない mute を打ち、23:14:59 の警報の電文の第 1 報は鳴らない（記録は警報を通知済みになる）。mute を解いた後に同じ地震の予報の電文の警報の版（第 4 報）が届いても、音もデスクトップ通知も出ない（今は第 4 報で警報の音と通知が 1 回）。notify eew off の間も同じ。sound off の間は 23:14:59 にデスクトップ通知は出て、sound を戻した後の第 4 報で音が出ない (2) 作者が 17:12 に受けた 2（置き換え）: 23:14:59 に別の地震の音が鳴っている間に警報の電文の第 1 報が届き、警報の音とデスクトップ通知が待ちになる。続けて同じ内容（9 区域・5弱）の予報の電文の最終報が届くと、待ちの警報の通知はこの最終報の通知に置き換わり、普通の音（段 normal）と「最終報: …」だけが出る（今は最終報で警報の音と「最終報: …」） (3) 作者が 16:25 に受けた (3) の残り: 警報の電文で最初の切替の報が鳴った後、同じ時刻の予報の電文の版の最大予測震度が高いか、通知していない警報区域があると（区域の数が同じ入替でも）、予報の電文で「続報: …」がもう 1 回出る（今は予報の電文の版で警報の音が 1 回だけ）。区域の入替の形は 16:24 の問いの字（「区域が広い」）に無い (4) 作者に見せていない残る差（P3-EW43-D-FINAL-AFTER-SWITCH で作者に聞く。確かめの子がコードどおり起きると確かめた）: 警報の電文で最初の切替の報が鳴った後（音を出し終えた後）、同じ内容の予報の電文が最終報で届くと、普通の音と「最終報: …」がもう 1 回出る（今は最終報で警報の音が 1 回だけ）。訂正で届くと「[訂正] 緊急地震速報（警報）」で警報の音がもう 1 回出る（今は訂正の 1 回だけ） (5) 作者が 16:25 に受けた (1): 警報の区分だけの接続で、区域も最大予測震度も増えない警報の電文の最終報・訂正は音も通知も出ない（今のまま）",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/src/cli/notification-gate.ts"
@@ -272,7 +285,7 @@
       },
       {
         "id": "P3-EW43-AC05",
-        "requirement": "配送で統合担当が原文を改訂する項目と、期待が変わる既存の試験（実装では (5) のほかを変えない。配送の commit で当て、meta.sha256 を取り直す。過去の作者の裁定の原文は残し、添え書きで本契約を引く）: (1) p2-eew-unit.json の Q-NOTICE の generationRule: 「VXSE45を意味受理した後の同event VXSE43は通知候補外」に「ただし、その EventID でまだ警報の通知を作っておらず、取消か最終報を採った事実も無いときの、取消・訂正・最終報でない VXSE43 は候補にする（P3-EEW-WARNING43-001）。取消の通知は P4-EEW-D-CROSS-FAMILY-SOUND=B」を足し、括弧の「eew.warning だけの接続と区分の読めない起動では今のまま」を「eew.warning だけの接続と区分の読めない起動では、この候補外と P3-EEW-WARNING43-001 の例外が当たる」に替える (2) 同じ file の generationTable の warningUpgrade の行の condition の「共通generationRuleを満たし」に「（VXSE45 採用後の VXSE43 は、(1) の例外に当たるときだけ満たす。P3-EEW-WARNING43-001）」を足す。hazardIncrease・firstReport の行は改めない (3) p3-notice-ledger.json の P3-NL-AC04 (1) の印の欄の一覧に、取消か最終報を採った事実の欄（P3-EEW-WARNING43-001）を添える。P3-EW43-D-STORE の (i) が A なら P3-NL-AC04 (7) の 2,048 件を新しい件数に替え、添え書きで本契約を引く (4) p3-eew-drop43.json の outOfScope の「端末の畳み（P3-TL2-AC10）と通知の規則（eligibleNotice）は変えない」に「（通知の規則は後で P3-EEW-WARNING43-001 が変えた）」を添える (5) 期待か値が変わる既存の試験（実装の patch で変える、この 3 か所だけ）: eew-unit.test.ts の印の最長の世代の試験（longest・markBytes・2,048 件の値）、eew-unit.test.ts の 2,048 件の印 mark を直に書く所、unit-wiring.test.ts の U-E の notices を直に書く所（Q-EW43-EXISTING-TESTS (a)(b)） (6) 行の引用の付け直し: check-contract の FAIL を見て、実装で字の変わった行を «» で引く契約を付け直す（eew.ts と p2-eew-unit.types.ts は行の数を変えない） (7) 構造的欠陥台帳 196 に解消の日付と契約の ID を書く（作業ノート） (8) 開発機の新築の保存の U-E を消す手順を配送の手順に書く（P3-MIG-D-LIST-AFTER=A の形。P3-EW43-D-STORE の (ii) が A なら版は上げない）",
+        "requirement": "配送で統合担当が原文を改訂する項目と、期待が変わる既存の試験（実装では (5) のほかを変えない。配送の commit で当て、meta.sha256 を取り直す。過去の作者の裁定の原文は残し、添え書きで本契約を引く）: (1) p2-eew-unit.json の Q-NOTICE の generationRule: 「VXSE45を意味受理した後の同event VXSE43は通知候補外」に「ただし、その EventID でまだ警報の通知を作っておらず、取消か最終報を採った事実も無いときの、取消・訂正・最終報でない VXSE43 は候補にする（P3-EEW-WARNING43-001）。取消の通知は P4-EEW-D-CROSS-FAMILY-SOUND=B」を足し、括弧の「eew.warning だけの接続と区分の読めない起動では今のまま」を「eew.warning だけの接続と区分の読めない起動では、この候補外と P3-EEW-WARNING43-001 の例外が当たる」に替える (2) 同じ file の generationTable の warningUpgrade の行の condition の「共通generationRuleを満たし」に「（VXSE45 採用後の VXSE43 は、(1) の例外に当たるときだけ満たす。P3-EEW-WARNING43-001）」を足す。hazardIncrease・firstReport の行は改めない (3) p3-notice-ledger.json の P3-NL-AC04 (1) の印の欄の一覧に、取消か最終報を採った事実の欄（P3-EEW-WARNING43-001）を添える。保存 1 世代の上限 2,097,152 を 2,162,688 に改める（P3-EW43-D-STORE=B、添え書きで本契約を引く。過去の記録〔questionResolutions〕の字は改めない）: p3-notice-ledger.json の P3-NL-RES-03 の limit と source、P3-NL-AC04 (8)、P3-NL-AC18 と P3-NL-T03 の 2,097,152 を引く字。p2-eew-unit.json の P2-A4-RES-01 の limit（2,190,935 を 2,162,688＋カードの分〔P3-UM-RES-09 の 93,783〕＝2,256,471 に）と unit の字、P2-A4-AC04 と Q-NOTICE の 2,097,152 を引く字。p3-unreadable-mark.json の P3-UM-RES-09 の 2,097,152 を引く字。p3-intent-update-reserve.json の outOfScope の 2,097,152 を引く字。p3-version-material.json の Q-VM-PRECHECK-2B は過去の記録なので改めない (4) p3-eew-drop43.json の outOfScope の「端末の畳み（P3-TL2-AC10）と通知の規則（eligibleNotice）は変えない」に「（通知の規則は後で P3-EEW-WARNING43-001 が変えた）」を添える (5) 期待か値が変わる既存の試験（実装の patch で変える、この 3 か所だけ）: eew-unit.test.ts の印の最長の世代の試験（longest・markBytes・2,048 件の値）、eew-unit.test.ts の 2,048 件の印 mark を直に書く所、unit-wiring.test.ts の U-E の notices を直に書く所（Q-EW43-EXISTING-TESTS (a)(b)） (6) 行の引用の付け直し: check-contract の FAIL を見て、実装で字の変わった行を «» で引く契約を付け直す（eew.ts と p2-eew-unit.types.ts は行の数を変えない） (7) 構造的欠陥台帳 196 に解消の日付と契約の ID を書く（作業ノート） (8) 開発機の新築の保存の U-E を消す手順を配送の手順に書く（P3-MIG-D-LIST-AFTER=A の形。版は上げない、P3-EW43-D-STORE=B）",
         "evidenceRefs": [
           "reconstruction/contracts/p2-eew-unit.json",
           "reconstruction/contracts/p3-notice-ledger.json",
@@ -339,7 +352,7 @@
         "referenceIds": [
           "P3-EW43-AC02"
         ],
-        "behavior": "欄の無い古い保存（P3-EW43-D-STORE の (ii)）: 今の形の印（足す欄が無い）を 1 件持つ保存を eewUnitCodec で decode し、AC02 (4) の出方（受けず、U-E は印の無い状態から始まる）になる。直す前の木では受けて restored になるので落ちる"
+        "behavior": "欄の無い古い保存（P3-EW43-D-STORE=B、版は上げない）: 今の形の印（足す欄が無い）を 1 件持つ保存を eewUnitCodec で decode し、AC02 (4) の出方（受けず、U-E は印の無い状態から始まる）になる。直す前の木では受けて restored になるので落ちる"
       },
       {
         "testId": "P3-EW43-T07",
@@ -491,24 +504,23 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で (a) 欄の無い今の保存を decode したときの出方と、restore で受けない保存を渡したときに U-E が印の無い状態から始まるか（起動が止まらないか）を確かめて報告する。U-E が空から始まらない形なら止めて報告する (b) T01〜T15 を書いて走らせ、testMapping の各 behavior に書いた直す前の動きで落ちること（T01〜T04・T06・T07・T14・T15）と、通ること（T05・T08〜T13）を確かめて報告する。違えば止めて報告する（外部レポートの再現の試験はこの checkout に無く、場面の期待は fixture の XML とコードを読んだ見立て）",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で (a) 欄の無い今の保存を decode したときの出方と、restore で受けない保存を渡したときに U-E が印の無い状態から始まるか（起動が止まらないか）を確かめて報告する。U-E が空から始まらない形なら止めて報告する (b) Mac mini のゲートで、上限を数える試験（eew-unit.test.ts の印の最長の世代の試験）の式の値を走らせて出し、今の余り（2,097,152 − 式の値、確かめの子の値は 10,432 byte）と、欄を足した後の 2,162,688 との余りを報告する。欄を足した式の値が 2,162,688 を超えるなら止めて報告する (c) T01〜T15 を書いて走らせ、testMapping の各 behavior に書いた直す前の動きで落ちること（T01〜T04・T06・T07・T14・T15）と、通ること（T05・T08〜T13）を確かめて報告する。違えば止めて報告する（外部レポートの再現の試験はこの checkout に無く、場面の期待は fixture の XML とコードを読んだ見立て）",
       "最小実装・最小テスト: testMapping の新しい 15 本（P3-EW43-T01〜T15）のほかに試験を足さない。新しい helper・型は足さない（eew-unit.test.ts の emptyState・decodeFixture・receive・withOperation・sentLater・pendingIntent・eewUnitCodec を使う）。各テストの対応（受入条件・契約境界・実不具合）を 1 行で書く",
-      "保存の上界: 欄を足した最長の印の byte、P3-EW43-D-STORE の (i) で決めた件数、保存 1 世代の最長の byte と上限との差を数えて成果物に書く",
+      "保存の上界: 欄を足した最長の印の byte、印 2,048 件の保存 1 世代の最長の byte と新しい上限 2,162,688 との差を、上限を数える試験の式の値で成果物に書く（P3-EW43-AC02 (5)）",
       "既存の試験の期待で変えてよいのは AC05 (5) の 3 か所だけ。ほかの既存の試験が落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する",
       "check-contract の FAIL の一覧: 字を変えた行を引く契約と行を全部書く。eew.ts と p2-eew-unit.types.ts の行の数を変えていないことも書く。付け直しは統合担当",
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
     ],
     "unresolvedQuestions": [
       {
-        "id": "P3-EW43-D-STORE",
-        "owner": "integrator",
+        "id": "P3-EW43-D-FINAL-AFTER-SWITCH",
+        "owner": "user",
         "blocks": [
-          "発注（baseOid の割り当て）",
-          "P3-EW43-AC02 (4)(5) と P3-EW43-T06"
+          "発注（baseOid の割り当て）"
         ],
-        "resolveBy": "発注前点検で統合担当が A か B を確定する",
+        "resolveBy": "ヘルツの 3 巡目の後に、R1 §3.1 の確かめと一緒に作者に聞く（差は P3-EW43-AC04 (4)）",
         "requiredEvidence": [
-          "統合担当の決めの字と日時"
+          "作者の答え（A か B）の字と日時"
         ]
       }
     ]
