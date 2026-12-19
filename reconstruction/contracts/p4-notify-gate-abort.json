@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "5101ef7de682b62734ce231be085a155f20442ba",
-    "sha256": "c0518a1232f1330673c97b8a9f7e85456aabf8400ac50173077b77f9c7a8e4a6",
+    "sha256": "69d037ac0b1e42a28056d98c588a6ab12fd2ed40ff920794086bc44c61f222f7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -210,7 +210,7 @@
     "outOfScope": [
       "門で止めた通知の終わり方（delivered、notificationSuppressed の診断、印の証拠 possible、取消の通知が作られる条件、channelFailing の下ろし方）: P3-CLI-D-O2-GATE・P3-CLI-AC13 (5)・P3-NFR-D-SET・P3-NFR-D-MUTE のまま。本契約は、上の群の intent が門で止まる時点を、adapter の前から選択の前へ移すだけ",
       "門で止めた通知で音の channel が「使用可」に戻ること（外部レポートの R1 §3.2）: 作者裁定 P3-NFR-D-MUTE=A（2026-11-13）のまま。選択の前に終えた上の群の intent でも同じに下ろす（AC03 (5)）",
-      "mute・notify・sound の返事と起動の 1 行の注意文（外部レポートの D1、P3-CLI-AC15 (3)・AC19 (3)、台帳 207）: 別の契約。本契約は門の判定の中身（P3-CLI-AC13 (1)〜(3) の分野の表・既定・段の順）を変えない。AC13 (3)・(5)・(6) に足す字（AC05 (3)）は、門を読む時と回数の字で、判定の中身ではない",
+      "mute・notify・sound の返事と起動の 1 行の注意文（外部レポートの D1、P3-CLI-AC15 (3)・AC19 (3)、台帳 207）: 別の契約（P4-MUTE-NOTE-001）。本契約は門の判定の中身（P3-CLI-AC13 (1)〜(3) の分野の表・既定・段の順）を変えない。AC13 (3)・(5)・(6) に足す字（AC05 (3)）は、門を読む時と回数の字で、判定の中身ではない",
       "大津波警報の続報の置き換えで critical が消える件（台帳 202、外部レポートの B2、P3-C5-REPLACEMENT）: 同じ selectNotificationAttempt の superseded の中断で、本契約は扱わない。走っている試行と同じ群の続報（大津波警報の続報）は本契約の中断に当たらない（P4-TSUNAMI-REPLACE-LEVEL-001 で直す）",
       "下の群（other）の外へ出ない通知: 今のまま adapter の前の門で止まる。中断の理由にならないので、選択の前に外さない",
       "群の決め方（P3-NL-AC11 の priorityGroup）、群の中の順、期限、鳴らし直しの規則（P3-NL-AC06 (2)）、試行の期限（sound 10 秒・desktop 5 秒）と停止の確かめ（1 秒）",
@@ -288,7 +288,7 @@
       },
       {
         "id": "P4-NGA-AC07",
-        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、AC01〜AC04 の場面（統合担当が時刻と設定と届く報だけを渡す）を試験で動かし、デスクトップ通知と音に何が出たかを時刻つきで並べる。同じ run で、同じ通知を出すほかの契約の場面（EEW が on の時の中断〔P2-A7-IR03〕、mute〔P3-CLI-AC15〕、外部レポートの D1 の mute の返事の「鳴ります」の文〔P3-CLI-AC15 (3)〕）も動かし、並べた結果どうしの食い違いを見る。D1 の返事の文と動きの食い違いは既知（台帳 207、別の契約で直す）で、配送の判定に入れない。統合担当は並べた結果を AC01〜AC04 の「利用者から見えること」と照らし、違いがあれば配送しない",
+        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、AC01〜AC04 の場面（統合担当が時刻と設定と届く報だけを渡す）を試験で動かし、デスクトップ通知と音に何が出たかを時刻つきで並べる。同じ run で、同じ通知を出すほかの契約の場面（EEW が on の時の中断〔P2-A7-IR03〕、mute〔P3-CLI-AC15〕、外部レポートの D1 の mute の返事の「鳴ります」の文〔P3-CLI-AC15 (3)〕）も動かし、並べた結果どうしの食い違いを見る。D1 の返事の文と動きの食い違いは既知（台帳 207、別の契約で直す（P4-MUTE-NOTE-001））で、配送の判定に入れない。統合担当は並べた結果を AC01〜AC04 の「利用者から見えること」と照らし、違いがあれば配送しない",
         "evidenceRefs": [
           "reconstruction/contracts/p3-cli-repl.json",
           "reconstruction/contracts/p2-notification-delivery.json"
