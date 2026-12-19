@@ -1,0 +1,349 @@
+{
+  "meta": {
+    "draftedFromOid": "2b19e7dc1278adf410b40c1e0babb5b8e1dda5f3",
+    "sha256": "76dbb0be543fbb194d2146d298fe1b423699b77b3c66b98c4807abc34530f9b9",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-IKH-D-FIX",
+        "kind": "統合担当",
+        "A": "新築だけ、標準入力が端末のとき、[1/5] で打った字を画面に書かない。Enter の改行だけを出す（下調べの案 A）",
+        "B": "新築と旧築の両方を同じ形に直す（下調べの案 B）。旧築の分は npm のリリースと Pi への配送が要る",
+        "C": "（退ける）コードを変えず、案内に「録画中は打たない」と書く。打った字は端末に出たまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の読み、2026-12-19 の起草の依頼）",
+        "ruling": "作者の 2026-12-19 05:4x の字は「判断事項についてはすべて推奨で進めていただきたいため、ハンドオフの整理とwrap-upをお願いします！」。この字を、下調べ（作業ノート、repo 外の 2026-12-18 の直し方の下調べ〔設定と試験〕の「R1 §6」）の推奨の案 A に当てたのは統合担当の読み。旧築は触らない",
+        "reason": "打ったキーの全文が、端末の表示と、画面の録画・配信・端末の記録に残る（構造的欠陥台帳 210、外部レポートの R1 §6）。新築はまだ公開していないので、直るのは切替の後の利用者で、いま npm の版を使う利用者の画面は変わらない"
+      },
+      {
+        "id": "P4-IKH-D-WORDS",
+        "kind": "作者",
+        "question": "[1/5] で打っても画面に何も出なくなる。問いの字に「入力は表示されません」を足すか",
+        "A": "今の字のまま。『APIキー: 』",
+        "B": "足す。『APIキー（入力は表示されません）: 』",
+        "recommended": "B",
+        "provisional": "A",
+        "status": "未（起草案。朝に作者へ聞く問い。発注前点検の前に決める）",
+        "ruling": "未",
+        "reason": "字が出ないと、貼り付けが届いていないように見える。B なら打つ前に分かる。本契約は今の字のまま（A）で書いてあり、B なら P4-IKH-AC01 の問いの字と P4-IKH-T01 の字だけを替える"
+      },
+      {
+        "id": "P4-IKH-D-STDIN-PIPE",
+        "kind": "作者",
+        "question": "標準入力がパイプで標準出力が端末のとき（キーを別の命令から渡す `… | fleq init`）、今はキーの全文が画面に出る。これも隠すか",
+        "A": "今のまま。キーの全文が画面に出る",
+        "B": "隠す。標準入力が何であっても [1/5] の答えを画面に出さない",
+        "recommended": "B",
+        "provisional": "A",
+        "status": "未（起草案。朝に作者へ聞く問い。発注前点検の前に決める）",
+        "ruling": "未",
+        "reason": "下調べの案 A は「端末でないとき（パイプ）は今のまま（readline はもともと字を書かない）」と書いたが、擬似端末で動かすと字が出た（Q-IKH-FACTS (4)）。案 A の字は「標準入力が端末のときだけ」なので、本契約は今のまま（A）にした"
+      },
+      {
+        "id": "P4-IKH-D-PIPE-SUSPEND",
+        "kind": "作者",
+        "question": "標準出力をパイプに渡した `fleq init | tee log` の [1/5] で Ctrl+Z を打つと、直した後は 1 回ではシェルに戻らず、もう 1 回の Ctrl+Z で戻る。fg で戻しても init は続かない。受け入れるか",
+        "A": "受け入れる",
+        "B": "今と同じ（1 回で止まり、fg で続く）に保つ。中断と再開の処理を足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "未（起草案。朝に作者へ聞く問い。発注前点検の前に決める）",
+        "ruling": "未",
+        "reason": "標準出力が端末のとき（ふつうの fleq init）は、今も fg の後に init が続かず、差は無い。差が出るのは標準出力をパイプに渡して [1/5] で中断したときだけ（Q-IKH-FACTS (6)）"
+      },
+      {
+        "id": "P4-IKH-D-PIPE-INTERRUPT",
+        "kind": "統合担当",
+        "A": "標準出力が端末でないときの [1/5] の Ctrl+C は、今と同じく SIGINT で終わらせる",
+        "B": "標準出力が端末のときと同じ終わり方（Node の警告の行と code 13）にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-19 の起草）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "今の `fleq init | tee log` の Ctrl+C は警告を出さずに終わる。字を出さないために端末の字の返しを止めると、Ctrl+C が SIGINT にならず、Node の警告と file の場所が画面に出るようになる。作者の答えにも既存の条文にも無い差なので、今の終わり方を残す"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-IKH-FACTS",
+        "status": "closed",
+        "source": "2026-12-19 夜の起草（worktree の night19/key、main 2b19e7dc）。擬似端末で、今の形と試しの形を node 26.12.1 と 22.23.2 で動かした。キーは DUMMY-KEY-123、契約の確認は通信しない偽物、設定の置き場は一時の directory",
+        "closed": "動かしたのは手元にあった前の build の reconstruction/dist で、[2/5] の説明の字などが今の source と違う。runInit の [1/5] まで（[2/5] の見出しより前）は今の source と同じ処理で、字も同じ（型を除いて比べた）。node 26 と 22 で、出た字・終了 code・保存された値に差は無かった（Ctrl+Z と fg の場面だけ、init が終わった後にシェルが受け取った字の並びが回ごとに変わった。3 回ずつ流し、init が出した字は同じ）。(1) 今の形: 1 字ずつ打っても貼り付けても、キーの全文が端末に出る (2) 今の形: [2/5] の問いで ↑ を打つとキーの全文が『接続名: 』の後に出る。[1/5] で Ctrl+U で消した字は、[2/5] の Ctrl+Y で出る。1 つの readline のまま書き出しだけを止める形では、この 2 つが残った。[1/5] の readline を閉じて [2/5] から別の readline にした試しの形では出なかった (3) 書き出しを止めた output を渡し terminal を指定しない形では、端末そのものが字を返し、キーの全文が端末に出た。この字は process.stdout を通らないので、標準出力だけを見る試験は通ってしまう。違いは、標準入力の setRawMode(true) が呼ばれたかに出る (4) 標準入力がパイプで標準出力が端末のとき、今の形はキーの全文を端末に出す (5) 標準出力がパイプ（| tee log）か file（> log）で標準入力が端末のとき、今の形はキーの全文が端末に出て、log には入らない。試しの形ではどちらにも出ない (6) [1/5] の Ctrl+C: 標準出力が端末なら、今の形も試しの形も Node の警告『Warning: Detected unsettled top-level await at …』を出して code 13。標準出力がパイプなら、今の形は SIGINT で終わり警告は出ない。[1/5] の Ctrl+Z: 標準出力が端末なら、どちらの形も fg の後に init が続かず code 13 の警告で終わる。標準出力がパイプなら、今の形は 1 回で止まり fg で続く。試しの形は 2 回目で止まり、fg の後に警告で終わる。fg の後に打った残りの字は、どの形もシェルに渡って画面に出うる (7) Backspace・←・Ctrl+A・Ctrl+E・Ctrl+L・端末の幅の変更・幅 10 桁でも、試しの形は問いの字を描き直さず、打った字も桁も出さず、保存されたキーは DUMMY-KEY-123 だった。標準出力がパイプのとき、← は今の形では制御の字のままキーに入り、試しの形では訂正として効く。Backspace はどちらも効く (8) キー・Enter・REST を 1 回で貼り付けると、今の形は REST が [2/5] の入力に残り（接続名は test-n19REST になった）、試しの形は残らない (9) 起動の直後、[1/5] の問いが出る前に打った字は、今の形も試しの形も、端末そのものが返して全文が出る (10) P4-IKH-T01・T02 の組み方（偽の端末）を node 26 の script で動かした: 今の形は 2 本とも落ち、試しの形は 2 本とも通る。1 つの readline のまま書き出しだけを止める形は T02 が落ち、terminal を指定しない形は T01 が落ちる"
+      },
+      {
+        "id": "Q-IKH-ANCHORS",
+        "status": "closed",
+        "source": "2026-12-19 の起草で reconstruction と docs を grep した（main 2b19e7dc）",
+        "closed": "(1) cli.ts の行を «» で引くのは p3-diag-sink-flush-tail.json の 2 件（:393・:394）で、runInit より後ろ (2) «» の無い cli.ts:<行> の引用で、runInit の始まり（:201）以後を指すものは、p3-cli-repl.json・p3-cli-start-stop.json・p4-user-words-004.json など 18 の file にある。ほかの file の古い行を指すものも混じる。行の数を変えなければ、どれも動かない (3) p3-cli-repl.json の P3-CLI-AC07 の requirement の行（:990）を引く物は、«» あり・なしとも 0 件"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。fleq init の [1/5] で端末に出る字だけを変え、受信・通知・門・host は変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-INIT-KEY-HIDE-001",
+    "mode": "implementation",
+    "objective": "新築の fleq init の [1/5] で打った API キーを、端末にも標準出力にも出さない（構造的欠陥台帳 210、外部レポートの R1 §6、P4-IKH-D-FIX=A）。標準入力が端末のときだけ当てる。今のまま: 5 段の順と問いの字、キーの読み方と保存される値、確認の行の伏せ字（先頭 4 字＋****＋末尾 4 字）、[2/5] 以後の問いの出方、終わり方、標準入力がパイプのときの動き、旧築",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p4-init-key-hide.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/src/cli/cli.ts",
+      "reconstruction/src/cli/settings.ts",
+      "reconstruction/cli/fleq.mjs",
+      "reconstruction/test/cli/cli.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/cli/cli.ts（runInit の中と、import の行の中だけ。行を足さず消さない、P4-IKH-AC07）",
+      "reconstruction/test/cli/init-key.test.ts（新しい file。P4-IKH-T01・T02 だけ）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-IKH-AC07 の原文の改訂と p3-cli-repl.json の meta.sha256 の取り直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-init-key-hide.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-CLI-REPL-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-cli-repl.types.ts#FleqSettings"
+    ],
+    "publicFunctions": [
+      "runCli の引数と戻りは変えない。新しい export は足さない",
+      "settings.ts（mask・checkSettings・commitSettings）と fleq.mjs は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存と node:stream（打った字を書き出さない出力先に使うとき）だけ。新しい npm 依存は足さない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-35_01_02_240613_VXSE52"
+    ],
+    "sequenceIds": [
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "[1/5] で打った字は、今と同じく、保存の Y の後の設定ファイルの apiKey のほかに書かない"
+    ],
+    "outOfScope": [
+      "旧築（src/engine/cli/cli-init.ts）。同じ形でキーが出るが、P4-IKH-D-FIX=A で触らない",
+      "fleq config set apiKey <キー>・-k <キー> で、キーがシェルの履歴に残ること",
+      "標準入力がパイプのとき（P4-IKH-D-STDIN-PIPE の答えまで今のまま）",
+      "[1/5] の問いが出る前に打った字。init が端末の設定を変える前に端末そのものが返す字で、今と同じく出る（Q-IKH-FACTS (9)）",
+      "[1/5] で Ctrl+Z を打って中断した後、init が終わってからシェルが受け取った字（今と同じく画面に出うる。Q-IKH-FACTS (6)）",
+      "標準出力が端末のときに Ctrl+C・Ctrl+D で出る Node の警告と code 13（今と同じ。[1/5] だけの動きではない）",
+      "確認の行と『現在: 』の行の伏せ字の形（mask）",
+      "fixtureIds・sequenceIds は check-contract が空を許さないので P3-REPL-CLOSED-001 と同じ物を置く。本契約は電文に関わらない",
+      "test/fixtures、sequences.json、manifest"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-IKH-AC01",
+        "requirement": "標準入力が端末のとき、[1/5] で打った字を端末にも標準出力にも出さない（P4-IKH-D-FIX=A）。場面: 10:00:00 端末で fleq init → 10:00:02 『APIキー: 』の後に DUMMY-KEY-123 を貼り付けて Enter。端末に出るのは『APIキー: 』と Enter の改行だけで、今と同じく空の行を 1 つ挟んで『[2/5] 接続名（appName）』が続く。打った字の一部も、字の数も（伏せ字の *、動いたカーソル）出さない。不変条件: 1 字ずつ打つ・貼り付ける・Backspace や ← で直す・Ctrl+L・端末の幅の変更のどれでも同じで、[1/5] の問いの字は描き直さない。空の Enter で聞き直すとき（『APIキーは必須です。』の後の問い）も同じ。問いの字が出た時には、端末そのものが字を返す設定も切れている（切る前に問いを出すと、すぐに貼り付けた字が出る）。問いの字は今のまま『APIキー: 』（P4-IKH-D-WORDS の答えまで）。利用者に出る差: 今は DUMMY-KEY-123 の全文が『APIキー: 』の後に出て、画面の録画・配信・端末の記録に残る",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts"
+        ]
+      },
+      {
+        "id": "P4-IKH-AC02",
+        "requirement": "[1/5] で打った字は、[2/5] 以後の問いでも出ない。場面: 10:00:02 に [1/5] で DUMMY-KEY-123 と Enter → 10:00:05 に『接続名: 』で ↑ を打つ、または Ctrl+Y を打つ。『接続名: 』の後は空のまま。利用者に出る差: 今は ↑ でキーの全文が、[1/5] で Ctrl+U で消した字は Ctrl+Y で『接続名: 』の後に出る。[2/5] 以後の、その段で打った字の出方・↑・訂正のキーは今と同じ。無いと: [1/5] で隠した字が、次の問いのキー操作 1 つで画面に出る。決めないこと: Enter の後に続けて貼り付けた字（キー・Enter・REST の REST）が [2/5] の入力に残るか。今は残って接続名の一部になり、試しの形では消えた（Q-IKH-FACTS (8)）。どちらでもよい",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts"
+        ]
+      },
+      {
+        "id": "P4-IKH-AC03",
+        "requirement": "キーの読み方と保存は今と同じ（P3-CLI-AC07）。境界: (1) 訂正のキーは隠している間も効く。DUMMY-KEY-12X・Backspace・3・Enter で、保存される apiKey は DUMMY-KEY-123 (2) 前後の空白は除く (3) 今のキーがあれば『現在: OLDD****9999』の形の行を出し、空の Enter で維持する (4) 今のキーが無く空なら『APIキーは必須です。』を出して聞き直す (5) 確認の行は『APIキー: DUMM****-123』の形 (6) 保存の Y の後の設定ファイルの中身。利用者に出る差: 無い。打った字が出ないので、打ち間違いに気づけるのは (5) の行になる",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/contracts/p3-cli-repl.json"
+        ]
+      },
+      {
+        "id": "P4-IKH-AC04",
+        "requirement": "終わり方は今と同じ。(1) 標準出力が端末のとき、[1/5] の Ctrl+C と、空の入力での Ctrl+D は、今と同じ字と終了 code で終わり、設定を書かない (2) 標準出力が端末でないとき、[1/5] の Ctrl+C は今と同じく SIGINT で終わり、Node の警告を出さない（P4-IKH-D-PIPE-INTERRUPT=A。端末が返す『^C』の 2 字は、打った字と同じく出なくなる） (3) 最後まで進んだとき、Ctrl+C、Ctrl+D のどれで終わっても、終わった後の端末は、打った字が見える設定に戻っている。無いと: (2) は fleq init | tee log の Ctrl+C で Node の警告と file の場所が画面に出る。(3) は init の後のシェルで打った字が見えない",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/cli/fleq.mjs"
+        ]
+      },
+      {
+        "id": "P4-IKH-AC05",
+        "requirement": "標準入力か標準出力が端末でないとき。(1) 標準入力が端末で標準出力がパイプか file（fleq init | tee log、fleq init > log）: [1/5] で打った字は端末にも log にも出ない。log の『APIキー: 』の後には改行が 1 つ入る（今は入らず『APIキー: 』の次の行が [2/5] の見出しになる。直した後は空の行が 1 つ挟まり、端末で見る形と同じになる）。[2/5] 以後は今と同じ (2) 標準入力がパイプ: 今と同じ。答えを読んで保存し、標準出力が端末ならキーの全文が出る（P4-IKH-D-STDIN-PIPE の答えまで）。利用者に出る残りの差: (1) の [1/5] だけで、← の訂正が効くようになり（今は制御の字のままキーに入る）、Ctrl+Z は 2 回打つまでシェルに戻らず fg の後に init が続かない（P4-IKH-D-PIPE-SUSPEND の答えまで）",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts"
+        ]
+      },
+      {
+        "id": "P4-IKH-AC06",
+        "requirement": "最小実装・最小テスト: 足す仕組みは、[1/5] で打った字を書き出さない出力先 1 つ（無いと: キーの全文が出る、T01）と、標準出力が端末でないときの Ctrl+C の 1 つ（無いと: P4-IKH-AC04 (2) の警告が出る）。設定の欄・引数・型・export を足さない。試験は testMapping の 2 本だけで、各試験の対応（受入条件・契約境界・実不具合）を 1 行で書く。既存の試験の期待は変えない",
+        "evidenceRefs": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "id": "P4-IKH-AC07",
+        "requirement": "行の決まりと、配送で統合担当が当てる原文の改訂。(1) cli.ts は行を足さず消さない（後ろの行を «» で引く 2 件と、番号だけで引く多くの引用がずれるため、Q-IKH-ANCHORS） (2) P3-CLI-REPL-001 の P3-CLI-AC07 の「[1/5] APIキー（既存の値は先頭 4 字＋****＋末尾 4 字で見せ、空の Enter で維持。無ければ入力を求め、空は聞き直す）」を「[1/5] APIキー（既存の値は先頭 4 字＋****＋末尾 4 字で見せ、空の Enter で維持。無ければ入力を求め、空は聞き直す。標準入力が端末のとき、打った字は端末にも標準出力にも出さず、Enter の改行だけを出す。[2/5] 以後の問いでも出さない、P4-INIT-KEY-HIDE-001）」に。行の中の書き換えで、行を足さない。同じ条文の「対話は node:readline の createInterface と question（callback の形、旧築と同じ）」と 5 段の順（P3-CLI-D-INIT）は変えない (3) p3-cli-repl.json の meta.sha256 を取り直す (4) baseOid を割り当てる時と配送の commit の前に、P3-CLI-AC07 の行と cli.ts の行を引く «» を、その時の main で grep し直す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-diag-sink-flush-tail.json"
+        ]
+      },
+      {
+        "id": "P4-IKH-AC08",
+        "requirement": "【配送の前、統合担当】本物の擬似端末での確かめ。試験の偽の端末は、端末そのものが返す字を出さないので、実装の木の build（Mac mini）を擬似端末で 1 回ずつ動かし、端末に出た byte の全部を記録する。実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに走らせて、出た字・終了 code・終わった後の stty -a の echo と icanon・設定ファイルの中身を並べる。安全の決まり: cwd・HOME・XDG_CONFIG_HOME は空の一時の directory、キーは DUMMY-KEY-123 だけ、[3/5] の契約の確認は通信しない偽物に替えた写しを使う。渡す場面（字は、前の問いの字が出てから送る）: (a) キーと Enter を 1 回で送り、接続名 test-n19、Enter、Enter、Y (b) DUMMY-KEY-12X・Backspace・3・Enter から (a) の続き (c) [2/5] で ↑ を送ってから Ctrl+U・test-n19 (d) [1/5] でキー・Ctrl+U・キー・Enter、[2/5] で Ctrl+Y・Ctrl+U・test-n19 (e) キーの途中で端末の幅を 80 から 40 に変える (f) キーの後に Ctrl+C (g) fleq init | tee log で (a) と (f)。統合担当が照らす期待: どの場面も端末の byte と log に DUMMY-KEY-123 も、その 5 字以上続く一部も無い（確認の行の DUMM****-123 は別）。(a)〜(e) と (g) の (a) は apiKey が DUMMY-KEY-123・appName が test-n19、(f) は直す前の木と同じ code で設定ファイルが無い、(g) の (f) は SIGINT で終わり警告の行が無い。どの場面も echo と icanon が on。Node 22 と、その時の最新の Node の両方で走らせ、違いがあれば配送しない",
+        "evidenceRefs": [
+          "reconstruction/cli/fleq.mjs",
+          "reconstruction/src/cli/cli.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-IKH-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-IKH-AC01",
+          "P4-IKH-AC03"
+        ],
+        "behavior": "reconstruction/test/cli/init-key.test.ts（新しい file。cli.test.ts は node:readline を file の全体で mock しているので、そこでは本物の readline を通らない）。実不具合（台帳 210）。node:readline は本物のまま、dmdata-rest の exchange だけを vi.mock し、process.stdin を isTTY true と setRawMode の記録を持つ PassThrough に、process.stdout を isTTY true と write の記録に替えて runCli([\"init\"]) を呼ぶ。XDG_CONFIG_HOME と HOME は一時の directory。DUMMY-KEY-12X・Backspace・3・Enter・test-n19・Enter・Enter・Enter・Y を、それぞれの問いの字が出てから送る。期待: 戻りは 0、設定ファイルの apiKey は DUMMY-KEY-123、書き出した字の全部に『DUMMY』が無い、『APIキー: 』から『[2/5]』までの字がちょうど『APIキー: 』と改行 2 つ、setRawMode(true) の記録が『APIキー: 』の書き出しより前にある。最後の期待は、端末そのものが字を返す形（Q-IKH-FACTS (3)）を落とすため。直す前の木では『DUMMY』が出て落ちる"
+      },
+      {
+        "testId": "P4-IKH-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-IKH-AC02"
+        ],
+        "behavior": "reconstruction/test/cli/init-key.test.ts。T01 と同じ組み方で、[1/5] に DUMMY-KEY-123・Ctrl+U・DUMMY-KEY-123・Enter を 1 回で送り、『接続名: 』の後に ↑・Ctrl+U・Ctrl+Y・Ctrl+U・test-n19・Enter を送って最後まで進める。期待: 書き出した字の全部に DUMMY-KEY-123 が無い、設定ファイルの appName は test-n19。1 つの readline のまま書き出しだけを止める形では、↑ でキーが出て落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O10 の参照（sequences.json を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。cli.ts の行の数が変わると p3-diag-sink-flush-tail.json の «» が FAIL になる"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/cli/ reconstruction/test/terminal/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "本契約の試験と近くの試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/cli/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "process.stdin・process.stdout・環境変数を差し替えるので順を変えて回す（Mac mini で回す）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01 と T02 を書いて走らせ、どちらもキーの字が出て落ちることを確かめて報告する。落ち方が違えば止めて報告する",
+      "cli.ts の行の数が baseOid の木と同じであることを、数を添えて書く",
+      "参考・非拘束（実装の手順の指定ではない）: [1/5] だけを別の readline（書き出しを捨てる node:stream の Writable を output に渡し、terminal: true を明示する）で聞いて閉じ、[2/5] から今の readline を作る形がある。問いの字と Enter の改行は標準出力へ直に書く。擬似端末で動かした試しはこの形（Q-IKH-FACTS）",
+      "コメントは「なぜ」だけを契約 ID で書く（terminal を明示する理由と、[2/5] から別の readline にする理由）",
+      "残存リスク: [1/5] の問いが出る前に打った字は今と同じく出る。P4-IKH-AC05 の残りの差。擬似端末の確かめは自動の試験に入れない（CI の道具を足さないため。配送の前に AC08 で 1 回走らせる）。Windows の端末では動かしていない"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-IKH-AUTHOR",
+        "owner": "user",
+        "blocks": [
+          "P4-IKH-AC01",
+          "P4-IKH-AC05",
+          "P4-IKH-T01"
+        ],
+        "resolveBy": "発注前点検の前（baseOid を割り当てる前）に、P4-IKH-D-WORDS・P4-IKH-D-STDIN-PIPE・P4-IKH-D-PIPE-SUSPEND の question の字で作者に聞く。答えの字を ruling に写し、provisional と違う答えなら、結び付いた条文と試験を書き直す",
+        "requiredEvidence": [
+          "作者に見せた問いの字（端末に出る字の前と後）",
+          "作者の答えの字と時刻"
+        ]
+      }
+    ]
+  }
+}
