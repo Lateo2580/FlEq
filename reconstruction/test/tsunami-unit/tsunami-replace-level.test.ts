@@ -155,7 +155,7 @@ async function runtime(gate: NotificationSettings | null) {
     now = at(1_000);
     await submit(h, report(areas)(h.root.state.runId, now));
     expect([notices.aborts, causes]).toEqual([[sound.attemptId], ["superseded"]]);
-    // 中断の結果が届く前に続報の音を始めない（P4-TRL-T02・P2-A7-RES-03。無いと、音が重なっても下の照合は通る）。
+    // 中断の結果が届く前に続報の音を始めない（P4-SH-T01・P4-TRL-T02・P2-A7-RES-03。無いと、音が重なっても下の照合は通る）。
     expect(started().filter((attempt) => attempt.channel === "sound").map((attempt) => attempt.attemptId)).toEqual([sound.attemptId]);
     await finish(sound, at(1_050), "aborted");
     return { desktop, next: started().slice(2) };

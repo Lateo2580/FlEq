@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "18ce571fb11d605797764b266b4497079deb98fa",
-    "sha256": "2e2206d2b755edf111e1ee6c73602eebf470b341bde4f7407aa840e5d97f23fd",
+    "sha256": "c9228f1cbd8f6bed66a4ac6d2a97d0af8a8e32221c0bec4ead78265b78918fb7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -162,7 +162,7 @@
         "referenceIds": [
           "P4-SH-AC02"
         ],
-        "behavior": "実不具合（台帳 151）。http-sse.test.ts で、開いているサーバーと同じポートで startDisplayServer を呼ぶ。期待: EADDRINUSE で失敗し、その間に作られて消されていない setInterval の timer が 0。直す前は 1。実時間の待ちは使わない"
+        "behavior": "実不具合（台帳 151）。http-sse.test.ts で、開いているサーバーと同じポートで startDisplayServer を呼ぶ。期待: EADDRINUSE で失敗し、その間に作られて消されていない setInterval の timer が 0。直す前は 1。実時間の待ちは使わない。閉じた時に timer が消えることは、close の行（:259）を変えないことを差分で見る"
       }
     ],
     "requiredCommands": [
