@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "draftedFromOid": "0a2402fd4ce257e64bd6ef7bd59120868d16249c",
+    "sha256": "d9df1c53edcccc603fadb7c972e76462744b56e3e76780b1f13beb6f4358caf2",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TW-D-CORRECTION",
+        "kind": "作者",
+        "question": "「緊急地震速報の訂正の報で、端末の題名の行の末尾に「訂正」を出しますか？（本文の問い 4）」",
+        "A": "「出す」— 選択肢の字は「「緊急地震速報（警報） 第5報 訂正」。字の色は題名と同じです。通知には今も「[訂正]」が出ていて、旧築の端末も「訂正」を出していました。リーベならこちらです。」",
+        "B": "「出さない（今のまま）」— 選択肢の字は「端末の題名は「緊急地震速報（警報） 第5報」のままです。」",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 22:27 の答え）",
+        "ruling": "A。作者の答え「出す」（2026-12-19 22:27。作者の答えの原文は、資料〔作業ノート、repo 外〕の 2026-12-19 夜の問いと答えの 2 回目の問い 4）",
+        "reason": "場面: 23:15:01 に緊急地震速報の訂正の報（第 5 報）が届くと、通知は「[訂正] 緊急地震速報（警報）」と出るのに、端末の題名は「緊急地震速報（警報） 第5報」で、訂正と分からない。作者に本文で見せたこと: 字の色は題名と同じ、地震・津波・そのほかの題名には今回は足さない、手元の電文で訂正の緊急地震速報は合成の 2 通だけで気象庁のサンプルには 0 通"
+      },
+      {
+        "id": "P4-TW-D-ORDER",
+        "kind": "統合担当",
+        "A": "題名の中の並びは、訓練・試験の印 → 報の番号 → 最終報 → 訂正。全部付くと「緊急地震速報（警報）（訓練） 第5報 最終報 訂正」",
+        "B": "「訂正」を訓練・試験の印のすぐ後（報の番号の前）に置く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-19 夜の起草の依頼）",
+        "ruling": "A（統合担当の委譲文。資料の同じ項の「本文に書いたこと」に「見本の形。本文には書いていない」とあり、最終報・訓練と重なったときの並びは作者に見せていない）",
+        "reason": "作者が選んだ字「緊急地震速報（警報） 第5報 訂正」は末尾に置く形で、問いの文も「題名の行の末尾に」。今ある印と番号の並び（P3-TO-D-STATUS-MARK=A、P3-TO-AC05 (2) の最終報の図）は動かない"
+      },
+      {
+        "id": "P4-TW-D-NOTIFY-SPACE",
+        "kind": "統合担当",
+        "A": "notify の一覧で、名前を 13 字にそろえた後に空白を必ず 1 つ置く。変わるのは 14 字以上の 4 行だけ（下調べの案 A）",
+        "B": "いちばん長い 24 字に合わせて 26 字にそろえる。19 行とも日本語の始まりがそろうが、短い名前の 15 行も空白が 12 字ずつ増え、既存の試験 P3-CLI-T16 (g) の期待が変わる（下調べの案 B）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-19 夜の起草の依頼）",
+        "ruling": "A（統合担当の委譲文が下調べの案 A を指した。作者には聞いていない。空白だけの直しのため）",
+        "reason": "14 字ちょうどより長い名前に空白が足されず、名前と日本語がつながって読めない（20:04 の場面）。A は残りの 15 行が 1 字も変わらない。4 行の日本語の始まりがそろわない点は残る（outOfScope）"
+      },
+      {
+        "id": "P4-TW-D-COUNT-WORDS",
+        "kind": "統合担当",
+        "A": "p3-cli-repl.json に残った「18 分野」の古い字のうち、P3-CLI-AC24 (2) が「19 で数える」と決めた 4 か所（AC12 (4) の 1 か所、AC14 (1)(2)(5) の 3 か所）を 19 に直す（下調べの 3 の案 A）",
+        "B": "AC12 (4) の 1 か所だけを直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-19 夜の起草の依頼）",
+        "ruling": "A（統合担当の委譲文が下調べの 3 の案 A の表を指した）",
+        "reason": "コード（NOTIFY_KEYS は 18 分野と connection の 19）と画面の字は既に 19 で、契約の字だけが発注 3 の前のまま。4 か所とも理由が同じで、AC14 (5) は P4-TW-D-NOTIFY-SPACE でも触る"
+      },
+      {
+        "id": "P4-TW-D-FORM",
+        "kind": "統合担当",
+        "A": "新しい契約 P4-TERMINAL-WORDS-001 を 1 本立てる。配送済みの契約と spec の改訂は P4-TW-AC05 に前と後の字を列挙し、本契約の配送の commit で統合担当が当てる",
+        "B": "P3-CLI-REPL-001 と P3-TERMINAL-OUTPUT-001 に、それぞれ発注を足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-19 夜の起草の依頼）",
+        "ruling": "A（統合担当の委譲文が契約 1 本の起草を頼んだ）",
+        "reason": "P4-MUTE-NOTE-001・P4-REPL-SAVE-OVERLAY-001 と同じ形。どれも端末の字の小さな直しで、2 file の 1 行ずつで済む"
+      },
+      {
+        "id": "P4-TW-D-TRAINING-MARK",
+        "kind": "作者",
+        "question": "「高さ 19 行の端末で、訓練の緊急地震速報の題名が画面の外へ流れ、本物の警報に見えます。どうしますか？」",
+        "A": "「エ: 最後の行に足す」— 選択肢の字は「報の最後の行を「VXSE45 ・ ID 20240417231454 ・ 訓練」とする。最後の行は流れずに残る。選べばそのまま配送する」",
+        "B": "ほかの選択肢: 「ア: 時刻の行に添える」「イ: 受け入れる」「ウ: 「訂正」を出さない」",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝の答え）",
+        "ruling": "A。作者の答え「エ: 最後の行に足す」（2026-12-20 06:3x）。Q-TW-TRAINING-MARK を閉じる。試験の報の「 ・ 試験」は、問いの字には無く、同じ形にした統合担当の決め",
+        "reason": "場面（56 桁×19 行・色なし）: 23:14:59 に 77_01_04 を訓練・訂正にした報（最終報でない）が届く → 前は 18 行で「（訓練）」が画面に残る。後は 19 行で題名の行が流れ、「23:14:59 発表」から下だけが残る。「強い揺れに警戒してください。」は見えるが訓練の字はどこにも無く、20 行に届かないので再掲も付かない。この形の実装は cc16c1f7、試験は T02"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-TW-FACTS",
+        "status": "closed",
+        "source": "2026-12-19 夜の起草（branch night19/words、main 2b19e7dc の木を読み、下の (4)〜(6) は試験の整形器〔terminal-fixture.ts の terminal〕と REPL の試験を、直しを読み込み時だけ当てた形と当てない形で動かした。製品の file は変えていない）",
+        "closed": "(1) notify の一覧の 1 行は repl.ts の notifyLines が作り、名前を 14 字にそろえて表示名を続ける。14 字以上の名前は weatherWarningTimeseries（24 字）・weatherExplanation（18 字）・typhoonProbability（18 字）・typhoonAnalysis（15 字）の 4 つ。ちょうど 14 字の名前は無い。13 字の lgObservation・floodForecast は今も空白 1 つ (2) 緊急地震速報の題名は format.ts の eew() が 1 か所で作り、帯だけに出る（再掲・定期要約・緊急地震速報のログファイルには出ない）。地震・津波・そのほかの題名は別の所で作る (3) 端末に届く InfoType は SubjectOutcome の informationType（電文の字のまま）。通知の「[訂正]」も同じ字が「訂正」かで決まる (4) 直しを当てた形で緑のまま通った既存の試験（1 file ずつ）: test/terminal の eew・eew-log・width・digest・layout2・layout6・layout10・layout13 と test/cli/repl.test.ts。この 9 file で期待が変わる試験は 0 本。ほかの試験は動かしていない（ゲートで見る） (5) 帯の決まり（P3-TL-AC02 (3)）を 56 桁で当てた結果は P4-TW-AC03 の (1)〜(4)。再掲が新しく付く組を、緊急地震速報の fixture 16 本から取消を除いた報 × 通常・訓練・試験 × 最終報の有無 × 色の有無 × 40〜130 桁で数えた: 付いたのは 19 行の 2 本（37_01_01・77_01_04、どちらも警報で地域 9 つ）だけで、桁は、色ありで 訓練か試験・訂正が 45〜49 桁、訓練か試験・最終報・訂正が 52〜56 桁、色なしで 訂正だけが 46〜49 桁、最終報・訂正が 53〜57 桁、訓練か試験・最終報・訂正が 61〜65 桁。どれも時刻が次の行へ移る桁と同じ。地域の数を 1〜40 に変えた 77_01_26 では、予報（塗らない帯）の最終報・訂正と訓練・訂正も 56 桁で 19 行から 21 行になる (6) 同じ報の InfoType だけを訂正に替えて元の報の後に流すと、同じ版（Control/DateTime と報の番号が同じ）で中身の違う報として unit が採らずに保留し（held）、手元の版に未確認の印を付ける。端末には何も出ない。仮定の震源の報で中身も同じなら、同じ報（duplicate）として捨てる（合成の 2 通は元の 37_01_02・77_01_26 と InfoType だけが違うので、元の報の後に流すとこれに当たる）。報の番号を進めた訂正か、Control/DateTime が後の訂正は採られて出る"
+      },
+      {
+        "id": "Q-TW-REFS",
+        "status": "closed",
+        "source": "2026-12-19 夜の起草、2b19e7dc の木の git grep",
+        "closed": "(1) p3-cli-repl.json を「file:行」で引く契約・表はあるが、本契約が字を変える :330・:1037・:1084 を引く物は 0 件。«» で引く物は file の全体で 0 件 (2) p3-terminal-output.json:547 を引く物は 0 件 (3) cli-terminal-output.md:145 を引く物は 0 件 (4) repl.ts:358・format.ts:644 を引く物は 0 件。ほかの行を «» で引く物は、format.ts が 7 本（:328・:682・:735・:805・:832・:860・:865）、repl.ts が 3 本（:44・:55・:238）。本契約は行の中の書き換えだけなので、どれもずれない。repl.test.ts と eew.test.ts を «» で引く物は 0 件 (5) 「18 分野」を今の一覧の数として書いた字は、p3-cli-repl.json の 4 か所のほかに無い。p4-notice-text-sound.json の「18 分野」は旧築の書き込み、p4-repl-save-overlay.json は配送済みの改訂の記録、p3-terminal-output.json:588（P3-TO-AC10、回線）は発注 3 が connection を足す前の間のこと、settings.ts と notification-gate.ts のコメントは connection を除く 18 分野（ミュートの条件・移行・門）で、どれも正しい"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。題名の訓練・試験の印は P3-TO-D-STATUS-MARK のままで、緊急地震速報の末尾の行にも同じ区分の字を足す（P4-TW-AC03 (7)）。訂正の字は運用区分によらず同じに付ける"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TERMINAL-WORDS-001",
+    "mode": "implementation",
+    "objective": "新築の端末の字を 3 つ直す。(1) `notify` の一覧で、名前が 14 字以上の 4 行（weatherWarningTimeseries・weatherExplanation・typhoonProbability・typhoonAnalysis）の名前と日本語の間に空白を 1 つ置く。場面: 20:04 に `notify` と打つと『  weatherWarningTimeseries気象警報・注意報時系列  OFF (wwt)』と、名前と日本語がつながって出る (2) P3-CLI-REPL-001 の条文に残った「18 分野」の字 4 か所を、コードと P3-CLI-AC24 (2) の 19 に合わせる（画面の字は変わらない。配送の改訂だけ） (3) 緊急地震速報の訂正の報で、端末の題名の末尾に「訂正」を出す（作者の答え「出す」、2026-12-19 22:27）。場面: 23:15:01 に第 5 報が訂正で届くと、通知は「[訂正] 緊急地震速報（警報）」なのに、端末は「緊急地震速報（警報） 第5報」と出る",
+    "baseOid": "6bf558d5e0a51554a5d75acbc0ca94dd264c23a7",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-terminal-words.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p3-terminal-output.json",
+      "reconstruction/contracts/p3-terminal-layout.json",
+      "reconstruction/contracts/p3-terminal-layout2.json",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/test/cli/repl.test.ts",
+      "reconstruction/test/terminal/eew.test.ts",
+      "reconstruction/test/terminal/terminal-fixture.ts",
+      "docs/specs/cli-terminal-output.md",
+      "reconstruction/vitest.config.ts",
+      "reconstruction/src/domains/eew/eew.ts",
+      "reconstruction/src/contracts-revision/version.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/cli/repl.ts（notify の一覧の 1 行を作る行の、行の中だけ。行を足さない・消さない）",
+      "reconstruction/src/terminal/format.ts（緊急地震速報の題名を作る行と、末尾の行を作る footer()・その緊急地震速報の呼び出しの 2 行〔P4-TW-AC03 (7)〕の、行の中だけ。行を足さない・消さない。:682 を他の契約が «» で引く）",
+      "reconstruction/test/cli/repl.test.ts（末尾に P4-TW-T01 を足すだけ。既存の行と期待は変えない）",
+      "reconstruction/test/terminal/eew.test.ts（末尾に P4-TW-T02・T03 を足すだけ。既存の行と期待は変えない。terminal-fixture.ts の import に名前を足すのは頭の import の行の中で行う）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-TW-AC05 の原文の改訂（reconstruction/contracts/p3-cli-repl.json、reconstruction/contracts/p3-terminal-output.json、reconstruction/contracts/p3-terminal-layout.json、docs/specs/cli-terminal-output.md、3 契約の meta.sha256）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-terminal-words.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B12",
+      "B13"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-CLI-REPL-001",
+      "P3-TERMINAL-OUTPUT-001",
+      "P3-TERMINAL-LAYOUT-001",
+      "P3-TERMINAL-LAYOUT-002"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-cli-repl.types.ts#NotifyCategory"
+    ],
+    "publicFunctions": [
+      "口は変えない。runRepl・createRenderer の引数と戻りの形、NotifyCategory・SubjectOutcome の型は変えない。export を足さない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43",
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__77_01_04_240613_VXSE45",
+      "test__fixtures__77_01_26_240613_VXSE45",
+      "test__fixtures__synthetic_VXSE53_correction"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（保存の形を変えない）"
+    ],
+    "nonPersistedFields": [
+      "なし"
+    ],
+    "outOfScope": [
+      "緊急地震速報の取消が 2 通続いたときの、2 通目の通知の字（「23:17 発表の緊急地震速報（警報）を取り消しました」）。直さない（作者の答え「直さない（今のまま）」、2026-12-19 22:29）",
+      "地震・津波・そのほかの題名の「訂正」（作者に本文で「今回は足さない」と見せた）",
+      "取消の報の題名と、端末に出さない報の決まり（P3-TL2-AC10）、unit が訂正の報を採るかの決まり",
+      "帯の決まり（P3-TL-AC02 (3)）と、末尾の再掲の決まり（P3-TL-AC08・P3-TL2-AC05）。題名が長くなって時刻が次の行へ移る組・再掲が新しく付く報・題名が折れる桁は P4-TW-AC03 のとおりで、題名を縮めない",
+      "デスクトップ通知・音・情報ディスプレイの字",
+      "notify の一覧の 4 行の日本語の始まりをほかの行とそろえること（P4-TW-D-NOTIFY-SPACE の B）。ミュートの条件が受ける分野（connection を除く 18）",
+      "旧築（src/）の notify の一覧（同じ 4 行がつながる）と、test/fixtures・manifest.json・sequences.json",
+      "fixtureIds は試験 3 本が読む電文、sequenceIds は check-contract の形式の欄で、本契約は fixture も sequence も変えない"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TW-AC01",
+        "requirement": "notify の一覧で、名前と日本語の間に必ず空白がある（P4-TW-D-NOTIFY-SPACE=A）。場面（設定ファイルに notify の欄が無い）: 20:04 に `notify` と打つ → 4 行だけが変わる: (1) 前『  weatherWarningTimeseries気象警報・注意報時系列  OFF (wwt)』 後『  weatherWarningTimeseries 気象警報・注意報時系列  OFF (wwt)』 (2) 前『  weatherExplanation気象解説情報  OFF (we)』 後『  weatherExplanation 気象解説情報  OFF (we)』 (3) 前『  typhoonAnalysis台風解析・予報情報  OFF (ta)』 後『  typhoonAnalysis 台風解析・予報情報  OFF (ta)』 (4) 前『  typhoonProbability台風の暴風域に入る確率  OFF』 後『  typhoonProbability 台風の暴風域に入る確率  OFF』。残りの 15 行は 1 字も変わらない（例『  eew           緊急地震速報  ON』『  connection    回線の切断  ON』）。境界: 13 字の lgObservation・floodForecast は前も後も空白 1 つ。不変条件: 一覧のどの行も、名前の後の空白は 1 つ以上で、名前は切らない。並び・ON と OFF・別名・見出し・ミュートの行・使い方の行は今のまま。`notify all` は同じ一覧を出す（P3-CLI-AC25 (2)）。4 行は 1 桁長くなり、いちばん長い weatherWarningTimeseries の行は 59 桁から 60 桁になる（56 桁の端末では今も折れる。59 桁の端末では新しく 1 桁折れる）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/repl.ts"
+        ]
+      },
+      {
+        "id": "P4-TW-AC02",
+        "requirement": "緊急地震速報の訂正の報は、端末の題名の末尾に「 訂正」が付く（P4-TW-D-CORRECTION=A、作者の答え「出す」）。場面（130 桁）: 23:14:59 に VXSE45 の第 4 報（77_01_04）→ 題名「緊急地震速報（警報） 第4報」（今と同じ） → 23:15:01 に同じ地震の第 5 報が InfoType「訂正」で届く → 題名 前「緊急地震速報（警報） 第5報」 後「緊急地震速報（警報） 第5報 訂正」 → 23:15:38 に訂正でない第 26 報（77_01_26）→ 「緊急地震速報（警報） 第26報」（今と同じ。前の報が訂正だったことは後の報に残らない）。決まり: (1) 付けるのは、端末に出る緊急地震速報の報のうち、電文の InfoType の字が「訂正」の報だけ。予報・警報、VXSE43・VXSE45、訓練・試験で同じ (2) 並びは、訓練・試験の印 → 報の番号 → 最終報 → 訂正（P4-TW-D-ORDER=A）。例: 「緊急地震速報（予報） 第1報 訂正」「緊急地震速報（予報） 第30報 最終報 訂正」「緊急地震速報（警報）（訓練） 第5報 最終報 訂正」 (3) 「訂正」の字の色と太さは題名のほかの字と同じ（塗る帯は黒の太字、塗らない帯は予報の字の色の太字） (4) 帯の下の行（最大予測震度・震源・矢印・表・末尾の行）の字は訂正でも今のまま。例外は 2 つで、題名が伸びて帯の行が増えるか、末尾の行が折れて（34 桁以下の端末）、報の行の数が 20 行に届いたときだけ、末尾の再掲が新しく付く（P4-TW-AC03 (5)(7)）。訓練・試験の報は、訂正かによらず末尾の行に印が付く（P4-TW-AC03 (7)）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-terminal-output.json",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/domains/eew/eew.ts"
+        ]
+      },
+      {
+        "id": "P4-TW-AC03",
+        "requirement": "題名が 5 桁伸びたときの時刻の置き場は、今の帯の決まり（P3-TL-AC02 (3)。1 行に入れば時刻も同じ行、塗る帯は入らなければ「発表」を落とし、それでも入らなければ時刻を次の行）のまま。決まりは変えず、題名だけが伸びる。56 桁の端末で、報の番号が 1〜2 桁の報に見える差（塗る帯は色ありの警報と最も重い段。塗らない帯は予報と、色なしの全部）: (1) 訂正だけ: 差は「 訂正」の字だけ。時刻は今と同じ行 (2) 最終報・訂正: 塗る帯は時刻が今と同じ行。塗らない帯は、今は同じ行の時刻（「12:00:30 発表」）が次の行へ移る (3) 訓練か試験・訂正: 塗る帯は今と同じ行。塗らない帯は時刻が次の行へ移る (4) 訓練か試験・最終報・訂正: 塗る帯は、今は「発表」を落として同じ行にある時刻が次の行へ移り、「23:14:59 発表」と「発表」も付く。塗らない帯は今も時刻が次の行なので、差は「 訂正」の字だけ。実例（56 桁・色あり）: 77_01_30（予報・第 30 報・最終報）を訂正にした報は、前「━ 緊急地震速報（予報） 第30報 最終報 ━━━ 12:00:30 発表 ━」の 1 行が、後は題名の行と「12:00:30 発表」の 2 行。(5) 残る差、再掲: 上の (2)〜(4) のうち時刻が次の行へ移る組は、帯から末尾の行までが 1 行増える。直す前が 19 行の報では 20 行になり、末尾の行の上に再掲が付く（決まりは P3-TL-AC08・P3-TL2-AC05 (3) のままで、変えない）。再掲の中身は、行動の文のある報で最大予測震度の行と発表時刻つきの行動の文、行動の文の無い予報で発表時刻つきの最大予測震度の行。再掲の行の数は決まった数ではない: 地域名と発表時刻（訓練・試験は「・訓練」「・試験」も）を含む実の幅が端末に入らなければ、その行も折れて増える。例（56 桁、予報・行動の文なし。77_01_30 の訂正で、予測震度 4 の地域を 10、先頭の地域名を全角 6 字にした報）: 前 19 行、後 22 行で、再掲の「最大予測震度 4  鹿児島県薩摩　ほか 9 地域（12:00:30 発表）」は 58 桁なので 2 行に折れる。例（56 桁・色あり、AC07 の S5 の報）: 前 19 行、後 22 行で、末尾は「最大予測震度 5弱  愛媛県南予」「強い揺れに警戒してください。（23:14:59 発表・訓練）」「VXSE45 ・ ID 20240417231454 ・ 訓練」。直す前が 20 行以上の報は今も再掲があり、18 行以下の報には付かない（帯が 1 行増える桁で） (6) 残る差、狭い端末: 帯の幅に題名が入らない桁では、今の決まりどおり題名を字の境目で折るので、「訂正」の 2 字が 2 行に分かれることがある。例（40 桁・色あり）: 訓練の警報の第 5 報の訂正は、1 行目が「緊急地震速報（警報）（訓練） 第5報 訂」、2 行目が「正」、3 行目が「23:14:59 発表」（前は題名の行と時刻の行の 2 行）。題名が 2 行になる桁では帯が 2 行以上増えることもあり、18 行の報にも再掲が付きうる。題名を縮めたり、折る場所を変えたりはしない。67 桁以上の端末では、報の番号が 2 桁までならどの組でも時刻の置き場も行の数も変わらず、(5)・(6) は起きない (7) 訓練・試験の緊急地震速報は、末尾の行の最後に「 ・ 訓練」「 ・ 試験」を付ける（例「VXSE45 ・ ID 20240417231454 ・ 訓練」。字の色は末尾の行と同じ薄い字）。訂正でない報・最終報・取消の報でも同じで、通常の報の末尾の行は今のまま。場面（56 桁×19 行・色なし・入力の行 1 行）: 77_01_04 を訓練・訂正にした報（最終報でない）は 19 行で、題名の行が画面の上へ流れても、末尾の行の「訓練」が残る。行の数は 35 桁以上の端末で変わらない。34 桁以下の端末では、印の分で末尾の行が折れて 1 行増えることがある（前から 2 行に折れていて変わらない桁もある。例: 26 桁）。そのとき「訓」と「練」が別の行に分かれることがあり（33・34 桁）、19 行の報は 20 行に届いて再掲も新しく付く。地震・津波・そのほかの報の末尾の行は変えない。残る差: 訓練の地震・津波・そのほかの報では、題名の行が流れると印が残らない組が今と同じにある（例: 津波の VTSE52 は 24 行の端末でも起きる）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-terminal-layout.json",
+          "reconstruction/contracts/p3-terminal-layout2.json",
+          "reconstruction/src/terminal/format.ts",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-TW-AC04",
+        "requirement": "「訂正」を付けない所（どれも今の字のまま）: (1) 取消の報は「緊急地震速報（警報） 取消」か「緊急地震速報（予報） 取消」（例: 77_01_33 は「緊急地震速報（予報） 取消」）。訓練・試験の取消では、運用の印は今のまま残る（例: 訓練の 77_01_33 は「緊急地震速報（予報）（訓練） 取消」、P3-TO-AC09 (5)） (2) 端末に出さない報: 同じ地震で VXSE45 を受けた後の VXSE43 は、訂正でも出さない（P3-TL2-AC10）。手元と同じ版の訂正は、unit が未確認として保留するか同じ報として捨てるので、端末に出ない（Q-TW-FACTS (6)。採る・採らないの決まりは変えない） (3) 地震・津波・そのほかの題名。例: 訂正の VXSE53（synthetic_VXSE53_correction）は「震源・震度に関する情報」、訂正の VTSE41（synthetic_VTSE41_correction）は「大津波警報・津波警報・津波注意報・津波予報」（作者に本文で「今回は足さない」と見せた） (4) デスクトップ通知・音・情報ディスプレイの画面・緊急地震速報のログファイル・定期要約",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-terminal-layout2.json",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/contracts-revision/version.ts"
+        ]
+      },
+      {
+        "id": "P4-TW-AC05",
+        "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、本契約の配送の commit で統合担当が改訂する。どれも行の中の置き換えで、行を足さない・消さない。「前」の字はどれも 2b19e7dc の木の file に 1 か所だけ）: (1) p3-cli-repl.json の P3-CLI-AC12 の (4)（:1037）: 前「(有効: <18 分野をカンマと空白で>)」 後「(有効: <19 分野をカンマと空白で>)」 (2) 同 P3-CLI-AC14 の (1)（:1084）: 前「notify の詳細の分野の一覧は 18 分野のまま」 後「notify の詳細の分野の一覧は 19 分野」 (3) 同 (2)（:1084）: 前「<on の数>/18 ON」 後「<on の数>/19 ON」 (4) 同 (5)（:1084）: 前「18 分野ごとに名前を 14 字に詰めた後にラベルと ON・OFF と別名」 後「19 分野ごとに名前を 13 字にそろえて空白を 1 つ置いた後に（14 字以上の名前は切らない、P4-TERMINAL-WORDS-001）ラベルと ON・OFF と別名」 (5) 同 P3-CLI-D-O2-TEXT の A（:330。旧築の字から変える所の列挙に、空白の 1 つを足す）: 前「旧築から変えるのは次の 4 つだけ」 後「旧築から変えるのは次の 5 つだけ」、前「P3-CLI-D-O2-CRITICAL の裁定に合わない注記を出さない。CLI 表示設計 spec」 後「P3-CLI-D-O2-CRITICAL の裁定に合わない注記を出さない、notify の一覧で 14 字以上の分野の名前の後に空白を 1 つ置く（P4-TERMINAL-WORDS-001）。CLI 表示設計 spec」 (6) p3-terminal-output.json の P3-TO-AC05 の (2)（:547）: 前「PLUM）の行と順に合わせる。見出し文が空の報は」 後「PLUM）の行と順に合わせる。InfoType が「訂正」の報は、帯の題名の末尾に「 訂正」を付ける（並びは訓練・試験の印、報の番号、最終報、訂正。P4-TERMINAL-WORDS-001）。見出し文が空の報は」 (7) docs/specs/cli-terminal-output.md の §5.1 の色の表の帯の行（:145）: 前「警報の色の地に黒の太字（予報は注意の色の字と罫線）」 後「警報の色の地に黒の太字（予報は注意の色の字と罫線）。訂正の報は題名の末尾に「 訂正」が付き、字の色は題名と同じ（P4-TERMINAL-WORDS-001、2026-12-19 の作者の答え）」 (8) p3-cli-repl.json と p3-terminal-output.json の meta.sha256 を取り直す。行の数は p3-cli-repl.json が 1515 行（wc -l）のまま。別の契約（D3、端末の停止の表示）が同じ p3-cli-repl.json の別の行を先に変えていたら、その時の main で「前」の字が 1 か所だけかを数え直してから当てる (9) 変えない: 同じ file のほかの「18」（P3-CLI-AC12 (3) の「分野は 18 の名前を」、P3-CLI-AC24 (3) などの connection を除く 18 分野、旧築の設定の 18 分野、設定の欄と REPL の入口の数、行番号と ID）。P3-CLI-AC24・AC25 の条文。P3-CLI-AC14 の末尾の【発注 3】の「(5) の一覧を 19 分野にして」（(5) の字が 19 になった後も同じ意味で、発注 3 が変えた所の記録として残す） (10) p3-terminal-layout.json の P3-TL-AC01（:215）: 前「末尾の行は「種類のコード ・ ID …」、短い形は」 後「末尾の行は「種類のコード ・ ID …」（訓練・試験の緊急地震速報は最後に「 ・ 訓練」「 ・ 試験」、P4-TERMINAL-WORDS-001）、短い形は」。meta.sha256 も取り直す (11) docs/specs/cli-terminal-output.md の §5.0 の末尾の行の項（:117）: 前「時刻に見えないように名前を付ける）。」 後「時刻に見えないように名前を付ける）。訓練・試験の緊急地震速報は、最後に「 ・ 訓練」「 ・ 試験」を付ける（帯が流れた後に実の報に見えないように、P4-TERMINAL-WORDS-001）。」 (12) «» の付け直しは 0 件の見込み（Q-TW-REFS）。baseOid を割り当てる時と配送の commit の前に、その時の main で数え直す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-TW-AC06",
+        "requirement": "最小実装・最小テスト: 変えるのは repl.ts の一覧の行を作る 1 行と、format.ts の緊急地震速報の題名を作る 1 行と末尾の行を作る 2 行（P4-TW-AC03 (7)）の、行の中だけ（起草で、一覧の行と題名の行の 2 か所だけの直しを読み込み時に当て、T01〜T03 の形の試験が、当てない木では落ち、当てた木では通るのを見た）。足す仕組み（型・関数・定数・設定・export）は無い。試験は testMapping の 3 本だけ。既存の試験の期待は変えない（Q-TW-FACTS (4)）",
+        "evidenceRefs": [
+          "AGENTS.md",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/terminal/format.ts"
+        ]
+      },
+      {
+        "id": "P4-TW-AC07",
+        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、次の 8 場面を製品の REPL と端末の整形で動かし、端末に出た行を時刻つきで並べる。統合担当が渡す入力は、設定・端末の桁数と色・打つ字・届く報（file と書き換える所）と時刻だけで、期待の字は渡さない。場面: (S1) 設定に notify の欄なし。20:04 `notify`（19 行の全部） (S2) 同じ設定。20:05 `notify weatherWarningTimeseries on`、20:06 `notify all`、20:07 `notify bogus`、20:08 `commands`、20:09 `help notify` (S3) 130 桁・色あり。23:14:59 77_01_04、23:15:01 77_01_04 の Serial を 5・InfoType を訂正にした報、23:15:38 77_01_26、23:17:00 77_01_33（取消） (S4) 130 桁・色あり。77_01_01 の InfoType を訂正にした報（予報） (S5) 56 桁・色あり。77_01_04 の Status を訓練・Serial を 5・InfoType を訂正にし、Body の末尾に NextAdvisory（最終報の文）を足した報 (S6) 56 桁・色あり。77_01_30 の InfoType を訂正にした報（予報・最終報） (S7) 130 桁。77_01_04 の後に、37_01_02 の InfoType を訂正にした報（VXSE43） (S8) 130 桁。synthetic_VXSE53_correction（地震の訂正）と synthetic_VTSE41_correction（津波の訂正）。S3〜S6 は、同じ時刻のデスクトップ通知の題も並べる。統合担当は並べた行を AC01〜AC04 の字と照らす: S1 は 4 行に空白があり残りの 15 行が今と同じ、S2 の一覧・有効な名前・[値]・`help notify` の「カテゴリ: …」は、どれも connection まで 19 で数える、S3 は第 5 報だけに「訂正」、S5・S6 は時刻が次の行、S5 は末尾の行の上に再掲の 2 行（P4-TW-AC03 (5)）が付いて末尾の行の最後が「 ・ 訓練」、S6 はどちらも付かない、S7 は 2 通目が出ない、S8 に「訂正」は無い。違いが 1 つでもあれば配送しない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "reconstruction/test/terminal/eew.test.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TW-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TW-AC01"
+        ],
+        "behavior": "実不具合の再発防止（名前と日本語がつながる）。repl.test.ts の末尾に 1 本。notify の欄の無い設定で `notify` と打ち、一覧の 19 行のうち AC01 の 4 行と、境界の lgObservation（13 字）の行『  lgObservation 長周期地震動  ON (lgob)』が、書いた字と等しいことを見る。直す前の木では 4 行で落ち、lgObservation の行は通る"
+      },
+      {
+        "testId": "P4-TW-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TW-AC02",
+          "P4-TW-AC03"
+        ],
+        "behavior": "作者の答え「出す」と並び。eew.test.ts の末尾に 1 本。(a) 80 桁・色なしの同じ端末に 77_01_04、Serial を 5・InfoType を訂正にした 77_01_04、77_01_26 を順に流し、帯が「緊急地震速報（警報） 第4報」「緊急地震速報（警報） 第5報 訂正」「緊急地震速報（警報） 第26報」 (b) 56 桁・色ありで、訓練・第 5 報・最終報・訂正の報の題名の行が「緊急地震速報（警報）（訓練） 第5報 最終報 訂正」、次の行が「23:14:59 発表」（行の前後の空白を除いて比べる）、末尾の 3 行が再掲の 2 行と種類の行（P4-TW-AC03 (5) の例の字）。56 桁・色なしで、最終報でない訓練の第 5 報の訂正が 20 行（先頭の空行を含む）で終わり、再掲は無く、最後の行が「VXSE45 ・ ID 20240417231454 ・ 訓練」（P4-TW-AC03 (7)） (c) 80 桁・色ありで、訂正にした 77_01_01（予報・第 1 報）と (a) の第 5 報（警報）の帯が、題名の頭から「訂正」まで 1 つの太字の並び（途中に装飾の切り替えが無い、P4-TW-AC02 (1)(3)）。直す前の木では (a) の 2 通目で落ちる。落とす実装: 予報に「訂正」を付けない実装、「訂正」だけを薄い字にする実装、末尾の行の印を最終報だけに付ける実装"
+      },
+      {
+        "testId": "P4-TW-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TW-AC04",
+          "P4-TW-AC02"
+        ],
+        "behavior": "付けない所。eew.test.ts の末尾に 1 本。77_01_04 の後の、InfoType を訂正にした 37_01_02（VXSE43）は何も出ない。同じ VXSE43 の訂正を、VXSE45 を受けていない別の端末に流すと、帯が「緊急地震速報（警報） 第2報 訂正」（付ける側の対。P4-TW-AC02 (1) の種類によらない）。synthetic_VXSE53_correction の帯は「震源・震度に関する情報」のまま。直す前の木では別の端末の照合で落ちる。落とす実装: VXSE45 だけに「訂正」を付ける実装、畳む VXSE43 の訂正を出す実装、地震の題名にも足す実装"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequences.json を変えない確かめ"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。実装は行の中の書き換えだけなので、実装の後も FAIL は 0 のこと。出たら成果物に列挙して止める。配送の改訂（AC05）の後も PASS のこと"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/cli/ reconstruction/test/terminal/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "本契約の試験と、一覧・題名の字を見る既存の試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/cli/ reconstruction/test/terminal/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "repl.test.ts と eew.test.ts に it を足すので順を変えて回す（Mac mini で回す）。seed を成果物に書く"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の build）。統合担当の Mac mini のゲート（12 段）で受け持つ"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の試験）。統合担当の Mac mini のゲート（12 段）で受け持つ"
+      },
+      {
+        "command": "npm run test:shuffle",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の順を変えた root の試験。統合担当が Mac mini で回す"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01〜T03 を書いて走らせ、T01 が 4 行の空白で、T02 が 2 通目の題名に「訂正」が無いことで、T03 が別の端末の VXSE43 の題名に「訂正」が無いことで落ちるのを確かめて報告する。落ち方が違えば止めて報告する",
+      "最小実装・最小テスト（P4-TW-AC06）: testMapping の 3 本のほかに試験を足さない。各試験の対応を 1 行で書く",
+      "既存の試験の期待は変えない。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する",
+      "repl.ts と format.ts の行の数が変わっていないこと（直す前と後の wc -l）と、それぞれの git diff の hunk が 1 行だけなことを書く",
+      "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
+    ],
+    "unresolvedQuestions": []
+  }
+}

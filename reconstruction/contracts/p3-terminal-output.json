@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6c0fcf6019eca446611ae3df729d70b52ee5e298",
-    "sha256": "32d6acd5f0009044f710fdb90fdb4ead67abb9af27d839b31b99c0183978868f",
+    "sha256": "3328a98ee1dc7164448d0b3341b5ac368e8a8a0bb892a67b9c266a8251f796df",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -544,7 +544,7 @@
       },
       {
         "id": "P3-TO-AC05",
-        "requirement": "【発注 1】緊急地震速報（spec の §5.1、Q-TO-EEW-1〜8）: (1) 材料は U-E の outcome の facts（report・serial・terminal・warningClass・prediction）。帯の段は警報が warning、予報が caution、取消が cancel (2) 図の 5 つ（警報の第 2 報〔37_01_01 を 2 報目として〕・予報の第 1 報・取消・最終報・PLUM）の行と順に合わせる。見出し文が空の報は見出し文の行を出さず、震源の行を最大予測震度の行より先に出す。仮定震源の報は M と深さを出さず、到達予想時刻の欄に Condition を短くして出す。地域の一覧の無い報は表の見出しも出さない。長周期階級の無い報はその項目を出さない。最大予測震度の変化の理由が 9 の取消でない報は、仮定震源の報を除き、要点の震源の行の下に補足の薄い字で「PLUM法による予測震度変化」の 1 行を出す（P3-TL9-AC03） (3) 前の報の値と矢印（「4 →」）は、端末が EventID ごとに覚えた前の報の最大予測震度と違うときだけ出す（覚えは P3-TO-D-CANCEL-PHRASE と同じ 64 件の表） (4) 取消の 3 行目は P3-TO-D-CANCEL-PHRASE。文の形は旧築の eewCancelTargetPhrase に合わせる (5) 特殊値: M と深さは description・condition から旧築と同じ文字（例「M8を超える」「ごく浅い」「700km以上」）にし、全角の英数字は半角にする。値が読めないときは「不明」と出し、項目を落とさない（O02 の特殊値） (6) 設定した地域が一覧に無いときは何も足さない（Q-TO-EEW-5）。一覧に載るときの印は本契約で作らない（Q-TO-REGION-MARK）",
+        "requirement": "【発注 1】緊急地震速報（spec の §5.1、Q-TO-EEW-1〜8）: (1) 材料は U-E の outcome の facts（report・serial・terminal・warningClass・prediction）。帯の段は警報が warning、予報が caution、取消が cancel (2) 図の 5 つ（警報の第 2 報〔37_01_01 を 2 報目として〕・予報の第 1 報・取消・最終報・PLUM）の行と順に合わせる。InfoType が「訂正」の報は、帯の題名の末尾に「 訂正」を付ける（並びは訓練・試験の印、報の番号、最終報、訂正。P4-TERMINAL-WORDS-001）。見出し文が空の報は見出し文の行を出さず、震源の行を最大予測震度の行より先に出す。仮定震源の報は M と深さを出さず、到達予想時刻の欄に Condition を短くして出す。地域の一覧の無い報は表の見出しも出さない。長周期階級の無い報はその項目を出さない。最大予測震度の変化の理由が 9 の取消でない報は、仮定震源の報を除き、要点の震源の行の下に補足の薄い字で「PLUM法による予測震度変化」の 1 行を出す（P3-TL9-AC03） (3) 前の報の値と矢印（「4 →」）は、端末が EventID ごとに覚えた前の報の最大予測震度と違うときだけ出す（覚えは P3-TO-D-CANCEL-PHRASE と同じ 64 件の表） (4) 取消の 3 行目は P3-TO-D-CANCEL-PHRASE。文の形は旧築の eewCancelTargetPhrase に合わせる (5) 特殊値: M と深さは description・condition から旧築と同じ文字（例「M8を超える」「ごく浅い」「700km以上」）にし、全角の英数字は半角にする。値が読めないときは「不明」と出し、項目を落とさない（O02 の特殊値） (6) 設定した地域が一覧に無いときは何も足さない（Q-TO-EEW-5）。一覧に載るときの印は本契約で作らない（Q-TO-REGION-MARK）",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md",
           "src/utils/cancel-target-phrase.ts",

@@ -355,7 +355,7 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
     lines.push("");
     for (const category of NOTIFY_KEYS) {
       const alias = [...CATEGORY_ALIASES].find(([, value]) => value === category)?.[0];
-      lines.push(`  ${category.padEnd(14)}${LABELS[category]}  ${notifyEnabled(settings, category) ? "ON" : "OFF"}${alias != null ? ` (${alias})` : ""}`);
+      lines.push(`  ${category.padEnd(13)} ${LABELS[category]}  ${notifyEnabled(settings, category) ? "ON" : "OFF"}${alias != null ? ` (${alias})` : ""}`);
     }
     lines.push("", NOTIFY_USAGE, "");
     return lines;
