@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
-    "sha256": "368fe84645a575fa781d75677cd3aeba182f3206400aab7e63fc4a373f2ad26e",
+    "sha256": "0c382da41e1a58e5952ddcc986211388f04d740d1be752850c51c9d456546b4b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -72,7 +72,7 @@
     "contractId": "P4-EEW-LINES-001",
     "mode": "implementation",
     "objective": "緊急地震速報のカードで、本文の最後の行が切れうる不具合を直す（構造的欠陥台帳 223）。今は、行の高さを出す計算と、画面の折り方が別で、画面だけが折る字（「、」「。」括弧・全角の空白・タブ・改行・ゼロ幅の空白など）があると、描いた行が計算の行より多くなる。作った取消の文 100 本のうち 34 本で起きる（本物の書体、Mac mini の Chrome、2026-12-19 夜の測定）。行を決める所を計算 1 つにし、画面には折らせない。",
-    "baseOid": "unassigned",
+    "baseOid": "9428c12c5e2cc34b4e43817db9ff1a1287aff4e2",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
