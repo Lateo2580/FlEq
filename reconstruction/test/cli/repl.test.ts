@@ -674,3 +674,62 @@ describe("P4-MUTE-NOTE-001 mute の注意文を門が通すものから書く", 
     repl.close();
   });
 });
+
+describe("P4-REPL-SAVE-OVERLAY-001 REPL の保存が重ねる欄", () => {
+  type Config = Record<string, unknown>;
+  // 1 回の起動: lines を 1 行ずつ打って保存を待つ → 別の端末の代わりに設定ファイルを書き換える（null は消す）→ last を打って保存を待つ。
+  type Session = readonly [lines: readonly string[], edit: (file: Config) => Config | null, last: string];
+  const REGION = { region: "栃木県宇都宮市" };
+  const CRITICAL = [{ category: "eew", level: "critical" }];
+  const { now, clock } = fakeClock();
+  const play = async (before: Config, ...sessions: readonly Session[]): Promise<Config> => {
+    writeConfig(before);
+    for (const [lines, edit, last] of sessions) {
+      const checked = checkSettings(readConfig());
+      if (!checked.ok) throw new Error(checked.reason);
+      const { notify, eewLogFields = {} } = checked.settings, options = terminalOptions();
+      const repl = runRepl({ host: fakeHost(), settings: settingsOf({ ...notify }), savedMute: undefined, displayPort: 7789, clock, onClose: () => {},
+        terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...options, initial: { ...options.initial, eewLogFields } });
+      for (const line of lines) { await type(line); await repl.idle(); }
+      const edited = edit(readConfig());
+      if (edited == null) rmSync(configFile()); else writeConfig(edited);
+      await type(last);
+      await repl.idle();
+      repl.close();
+    }
+    return readConfig();
+  };
+
+  // P4-RSO-T01 regression (AC01・AC04): 実不具合（台帳 208）の再発防止。書けた欄を、後の別の欄の保存が書き直していた。
+  it.each<readonly [string, Session, Config]>([
+    ["(1) eewLog を true に", [["eewlog off"], (file) => ({ ...file, eewLog: true }), "clock now"], { ...REGION, eewLog: true, promptClock: "clock" }],
+    ["(2) eewLog の欄を消す", [["eewlog off"], () => REGION, "clock now"], { ...REGION, promptClock: "clock" }],
+    ["(3) waitTipIntervalMin を 30 に", [["tipinterval 10"], (file) => ({ ...file, waitTipIntervalMin: 30 }), "clock now"], { ...REGION, waitTipIntervalMin: 30, promptClock: "clock" }],
+    ["(4) 設定ファイルを消す", [["eewlog off"], () => null, "clock now"], { promptClock: "clock" }],
+    ["(5) promptClock を elapsed に", [["clock now"], (file) => ({ ...file, promptClock: "elapsed" }), "tipinterval 10"], { ...REGION, promptClock: "elapsed", waitTipIntervalMin: 10 }],
+  ])("P4-RSO-T01 書けた欄の後の別の端末の変更は、別の欄の保存の後も残る: %s", async (_name, session, after) => {
+    expect(await play(REGION, session)).toEqual(after);
+  });
+
+  // P4-RSO-T04 acceptance (AC03): 比べの場面。REPL が触らない欄は残り、後で打ち直した値は別の端末の前の変更の上に書く。
+  it("P4-RSO-T04 触らない欄は別の端末の値のまま、打ち直した欄は REPL の値になる", async () => {
+    expect(await play(REGION, [[], (file) => ({ ...file, eewLog: true }), "clock now"])).toEqual({ ...REGION, eewLog: true, promptClock: "clock" });
+    expect(await play(REGION, [["eewlog off"], (file) => ({ ...file, eewLog: true }), "eewlog off"])).toEqual({ ...REGION, eewLog: false });
+  });
+
+  // P4-RSO-T05 contractBoundary (AC08): notify・mute・sound は直す前と同じく、REPL が変えた分を保存のたびに書く。(8) は eewLogFields も同じであること。
+  it.each<readonly [string, Config, readonly Session[], Config]>([
+    ["(1) sound off", {}, [[["sound off"], (file) => ({ ...file, sound: true }), "clock now"]], { sound: false }],
+    ["(2) notify eew on", { notify: { eew: false } }, [[["notify eew on"], (file) => ({ ...file, notify: { eew: false } }), "clock now"]], { notify: { eew: true } }],
+    ["(3) notify eew off", {}, [[["notify eew off"], (file) => ({ ...file, notify: { eew: true } }), "clock now"]], { notify: { eew: false } }],
+    ["(4) mute eew:critical", {}, [[["mute eew:critical"], (file) => ({ ...file, mute: { until: null, rules: [] } }), "clock now"]], { mute: { until: null, rules: CRITICAL } }],
+    ["(5) mute off", {}, [[["mute off"], (file) => ({ ...file, mute: { until: null, rules: [] } }), "clock now"]], {}],
+    ["(6) mute 1h", {}, [[["mute 1h"], () => REGION, "clock now"]], { mute: { until: now.wallTimeMs + 3_600_000, rules: [] } }],
+    ["(7) notify の変えた分野と変えない分野", { notify: { eew: false, earthquake: true } },
+      [[["notify eew on", "notify tsunami off"], (file) => ({ ...file, notify: { eew: false, earthquake: false, tsunami: false } }), "clock now"]], { notify: { eew: true, earthquake: false, tsunami: false } }],
+    ["(8) 起動し直した後の eewlog fields が sound を書く", {}, [[["eewlog fields magnitude off"], (file) => ({ ...file, eewLogFields: { magnitude: true } }), "clock now"],
+      [["sound on"], (file) => ({ ...file, sound: false }), "eewlog fields magnitude on"]], { eewLogFields: { magnitude: true }, sound: true }],
+  ])("P4-RSO-T05 notify・mute・sound は REPL の値を書く: %s", async (_name, before, sessions, after) => {
+    expect(await play({ ...REGION, ...before }, ...sessions)).toEqual({ ...REGION, promptClock: "clock", ...after });
+  });
+});

@@ -703,3 +703,63 @@ describe("P4-USER-WORDS-004 偽の dmdata の起動の status の見出し", () 
     expect(stdout).not.toContain("偽の dmdata");
   });
 });
+
+describe("P4-REPL-SAVE-OVERLAY-001 保存の失敗と、保存の途中の変更", () => {
+  const BASE = { apiKey: "k0", appName: "fleq-new-test", classifications: ["eew.forecast"] };
+  const stallAt = (stall: "write" | "directorySync") => { writes.stall = stall; writes.reached = false; writes.gate = new Promise<void>((done) => { writes.release = done; }); };
+  const reached = async () => { while (!writes.reached) await new Promise((done) => setImmediate(done)); };
+
+  // P4-RSO-T02 contractBoundary (AC02): 失敗した保存の欄は、直った後の別の欄の保存で書く。
+  it("P4-RSO-T02 読めない・書けないで終わった保存の欄は、次の保存で書く", async () => {
+    const saveClock = async (result: Promise<number>) => {
+      writeAt(join(tmp, "fleq-next"), BASE);
+      mocks.readline!.line("clock now");
+      mocks.readline!.line("quit");
+      expect(await result).toBe(0);
+      expect(readConfig()).toEqual({ ...BASE, eewLog: false, promptClock: "clock" });
+    };
+    // (a) 読めない
+    writeAt(join(tmp, "fleq-next"), BASE);
+    let { result } = await startCli();
+    writeFileSync(configFile(), "{");
+    mocks.readline!.line("eewlog off");
+    await vi.waitFor(() => expect(stdout).toContain(`  設定ファイル ${configFile()} を読めないので、この変更は保存しません（今の実行には効いています）\n`));
+    await saveClock(result);
+    // (b) 書けない（rename を空でない directory へ向ける、P3-RC-T04 と同じ）
+    writeAt(join(tmp, "fleq-next"), BASE);
+    ({ result } = await startCli());
+    stallAt("write");
+    mocks.readline!.line("eewlog off");
+    await reached();
+    rmSync(configFile());
+    mkdirSync(join(configFile(), "x"), { recursive: true });
+    writes.release();
+    writes.stall = null;
+    await vi.waitFor(() => expect(stdout).toMatch(/ を書けません（E[A-Z]+）。この変更は今の実行にだけ効いています\n/));
+    expect(stdout).toContain(`  設定ファイル ${configFile()} を書けません（`);
+    rmSync(configFile(), { recursive: true });
+    await saveClock(result);
+  });
+
+  // P4-RSO-T03 contractBoundary (AC04 (2)): rename の後の directory の sync で止めた間の変更。win32 の設定の保存は directory を開かない（P3-CLI-D-WRITE）。
+  it.skipIf(process.platform === "win32").each<readonly [string, readonly string[], string, Record<string, unknown>]>([
+    ["(a) 別の欄の変更は、書けた欄を書き直さない", ["clock now"], "  プロンプト時計を 現在時刻 に変更しました。\n", { eewLog: true, promptClock: "clock" }],
+    ["(b) 同じ欄の打ち直しは、値が同じでも次の保存で書く", ["eewlog on", "eewlog off"], "  EEW ログ記録を OFF にしました。\n", { eewLog: false }],
+  ])("P4-RSO-T03 保存の途中: %s", async (_name, lines, lastReply, after) => {
+    writeAt(join(tmp, "fleq-next"), BASE);
+    const { result } = await startCli();
+    stallAt("directorySync");
+    mocks.readline!.line("eewlog off");
+    await reached();
+    expect(readConfig()).toEqual({ ...BASE, eewLog: false });
+    writeAt(join(tmp, "fleq-next"), { ...BASE, eewLog: true });
+    stdout = "";
+    for (const line of lines) mocks.readline!.line(line);
+    await vi.waitFor(() => expect(stdout).toContain(lastReply));
+    writes.release();
+    writes.stall = null;
+    mocks.readline!.line("quit");
+    expect(await result).toBe(0);
+    expect(readConfig()).toEqual({ ...BASE, ...after });
+  });
+});

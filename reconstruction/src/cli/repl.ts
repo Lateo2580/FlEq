@@ -293,8 +293,8 @@ type ReplOptions = Readonly<{
 /** REPL を起こす。close は readline を閉じ（以後の行は実行しない）、idle は保存の列が空になるのを待ち、閉じた後に分かった保存の失敗の 1 行か null を返す（P3-RC-AC02 (3)）。 */
 function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promise<string | null> }> {
   const { host, settings, clock } = options;
-  // AC17 (5): この起動で REPL が変えた欄だけを保存で重ねる。
-  const changed: { notify: Partial<Record<NotifyCategory, boolean>>; eewLogFields: Partial<Record<EewLogField, boolean>>; sound?: boolean; mute?: PersistedMute | null; waitTipIntervalMin?: number; promptClock?: TerminalValues["clock"]; eewLog?: boolean } = { notify: {}, eewLogFields: {} };
+  // AC17 (5): この起動で REPL が変えた欄だけを保存で重ねる。value で包む 3 欄は、書けたら保存の列が外す（P4-RSO-AC04 (2)）。
+  const changed: { notify: Partial<Record<NotifyCategory, boolean>>; eewLogFields: Partial<Record<EewLogField, boolean>>; sound?: boolean; mute?: PersistedMute | null; waitTipIntervalMin?: { value: number }; promptClock?: { value: TerminalValues["clock"] }; eewLog?: { value: boolean } } = { notify: {}, eewLogFields: {} };
   const saver = createSettingsSaver(() => changed, options.terminal.line, () => closed);
   let closed = false;
   let chain: Promise<void> = Promise.resolve();
@@ -483,7 +483,7 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
         const { action } = parsed;
         if (action.kind === "enabled") {
           values.eewLog = action.enabled;
-          changed.eewLog = action.enabled;
+          changed.eewLog = { value: action.enabled };
           control.setEewLog(values.eewLog, values.eewLogFields);
           saver.request();
           out(`  EEW ログ記録を ${onOff(action.enabled)} にしました。`);
@@ -507,7 +507,7 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
       case "tipinterval":
         if (parsed.minutes == null) { out(`  待機中ヒント間隔: ${values.tipMinutes}分`); out(TIP_USAGE); return; }
         values.tipMinutes = parsed.minutes;
-        changed.waitTipIntervalMin = parsed.minutes;
+        changed.waitTipIntervalMin = { value: parsed.minutes };
         control.setTipInterval(parsed.minutes);
         saver.request();
         out(parsed.minutes === 0 ? "  待機中ヒントを無効化しました。" : `  待機中ヒント間隔を ${parsed.minutes}分 に変更しました。`);
@@ -516,7 +516,7 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
         // P3-CLI-D-O3-CLOCK=B: 引数なしは旧築どおり次の形へ。入力の行には command の後の prompt で当たる。
         const mode = parsed.mode ?? CLOCK_NEXT[values.clock];
         values.clock = mode;
-        changed.promptClock = mode;
+        changed.promptClock = { value: mode };
         saver.request();
         out(`  プロンプト時計を ${CLOCK_LABELS[mode]} に${parsed.mode == null ? "切り替えました" : "変更しました"}。`);
         return;

@@ -359,17 +359,18 @@ function showLines(settings: FleqSettings): string[] {
 // ── REPL の保存の列（P3-CLI-D-O2-WRITE、P3-CLI-RES-02） ──
 
 // REPL がこの起動で変えた欄だけ（AC17 (5)・AC26 (3) が唯一の列挙）。notify・eewLogFields は変えた key だけ、ほかは undefined が「変えていない」、mute の null は欄を消す。
+// value で包む 3 欄は、書けたら外すので undefined は「書けていない変更が無い」（P4-RSO-AC04 (1)(2)）。変更のたびに新しい object にし、保存の途中の打ち直しを同じ値でも見分ける。
 type ReplOverlay = Readonly<{ notify: NonNullable<FleqSettings["notify"]>; eewLogFields: NonNullable<FleqSettings["eewLogFields"]>; sound?: boolean;
-  mute?: PersistedMute | null; waitTipIntervalMin?: number; promptClock?: FleqSettings["promptClock"]; eewLog?: boolean }>;
+  mute?: PersistedMute | null }> & { waitTipIntervalMin?: { value: number }; promptClock?: { value: FleqSettings["promptClock"] }; eewLog?: { value: boolean } };
 
 function overlaid(base: FleqSettings, overlay: ReplOverlay): FleqSettings {
   const next: Out = { ...base };
   if (Object.keys(overlay.notify).length > 0) next.notify = { ...base.notify, ...overlay.notify };
   if (Object.keys(overlay.eewLogFields).length > 0) next.eewLogFields = { ...base.eewLogFields, ...overlay.eewLogFields };
   if (overlay.sound !== undefined) next.sound = overlay.sound;
-  if (overlay.waitTipIntervalMin !== undefined) next.waitTipIntervalMin = overlay.waitTipIntervalMin;
-  if (overlay.promptClock !== undefined) next.promptClock = overlay.promptClock;
-  if (overlay.eewLog !== undefined) next.eewLog = overlay.eewLog;
+  if (overlay.waitTipIntervalMin !== undefined) next.waitTipIntervalMin = overlay.waitTipIntervalMin.value;
+  if (overlay.promptClock !== undefined) next.promptClock = overlay.promptClock.value;
+  if (overlay.eewLog !== undefined) next.eewLog = overlay.eewLog.value;
   if (overlay.mute === null) delete next.mute;
   else if (overlay.mute !== undefined) next.mute = overlay.mute;
   return next;
@@ -389,8 +390,11 @@ function createSettingsSaver(overlay: () => ReplOverlay, reply: (line: string) =
     const { file } = settingsPaths();
     const read = await rereadSettings();
     if (read.kind === "unreadable") { report(`  設定ファイル ${file} を読めないので、この変更は保存しません（今の実行には効いています）`, `設定ファイル ${file} を読めないので、最後の変更を保存できませんでした`); return; }
-    const failed = await writeSettings(overlaid(read.settings ?? {}, overlay()));
+    const live = overlay(), taken = { ...live };
+    const failed = await writeSettings(overlaid(read.settings ?? {}, taken));
     if (failed != null) report(`  設定ファイル ${file} を書けません（${failed}）。この変更は今の実行にだけ効いています`, `設定ファイル ${file} に最後の変更を保存できませんでした（${failed}）`);
+    // P4-RSO-AC04 (2): 書けた欄を後の保存で書き直すと、別の端末の後の変更が消える。値を取った後に打ち直した欄は残す。
+    else for (const key of ["waitTipIntervalMin", "promptClock", "eewLog"] as const) if (live[key] === taken[key]) delete live[key];
   };
   const request = () => {
     if (running != null) { again = true; return; }
