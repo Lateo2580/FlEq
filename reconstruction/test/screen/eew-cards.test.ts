@@ -333,8 +333,9 @@ describe("P4-EEWL-T01 AC02-AC05: the lines of the cancel text are the lines the 
       e: await cancelOf(`${"震".repeat(16)}。`),
       f: [marks.length, marks.every((line) => line.length <= 27), marks.join(""), marksHeight],
       g: await cancelOf(`誤報のため、${"震".repeat(20)}`),
-      h: await cancelOf(`${"震".repeat(16)}」。」`),
+      h: await cancelOf(`${"震".repeat(15)}」。」`),
       i: await cancelOf(`震${"\u3000".repeat(24)}。`),
+      j: await cancelOf(`${"震".repeat(10)}\u3000${"震".repeat(10)}`),
     }).toEqual({
       a: [["誤報のため、緊急地震速報（警報）", "を取り消します。", "強い揺れは来ません。"], 385],
       b: [["誤報のため、緊急地震速報（警報）", "を取り消します。強い揺れは来ま…"], 297],
@@ -343,8 +344,9 @@ describe("P4-EEWL-T01 AC02-AC05: the lines of the cancel text are the lines the 
       e: [["震".repeat(15), "震。"], 347.5],
       f: [2, true, "。".repeat(28), 347.5],
       g: [["誤報のため、", "震".repeat(16), "震".repeat(4)], 385],
-      h: [["震".repeat(15), "震」。」"], 347.5],
+      h: [["震".repeat(14), "震」。」"], 347.5],
       i: [["震", "。"], 347.5],
+      j: [["震".repeat(10), "震".repeat(10)], 347.5],
     });
   });
 });

@@ -50,7 +50,7 @@ function lines(text: string, size: number, width: number, weight: Weight): strin
 type Words = { text: string; size: number; width: number; weight: Weight; count: number; height: (count: number) => number };
 const words = (text: string, size: number, width: number, weight: Weight, height: (count: number) => number): Words =>
   ({ text, size, width, weight, height, count: lines(text, size, width, weight).length });
-// shortcut: 字の数の 2 乗（cutText の上限 192 byte で 64 字まで）。字が長くなれば二分探しにする
+// shortcut: 字の数の 2 乗（cutText の上限 192 byte で漢字 64 字・英字 192 字まで）。字が長くなれば二分探しにする
 function shown(item: Words): string {
   const chars = [...item.text];
   let rows = lines(item.text, item.size, item.width, item.weight);

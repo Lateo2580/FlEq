@@ -526,7 +526,7 @@ async function run() {
     ["取消の本文（半角の i 40 字）", cancelText("i".repeat(40)), [[BODY, ".row", ["iiiiiiiiiiiiiiii", "iiiiiiiiiiiiiiii", "iiiiiiii"]]]],
     ["小さい形の取消の震源", [{ ...cancelled(0), hypo: { text: "山梨県東部・富士五湖東方沖", cut: false } }, eewCard(1)], [[".fx-eewc.is-cancel .fx-eew-cancelrow .fx-eewc-b", ".fx-eew-stack", ["震源 山梨県東部・", "富士五湖東方沖"]]]],
     ["大カードの Condition と 40px の区域名", [eewCard(0, { rows: [area("412", 6), area("740", 5, "震震、震震震震震震震震震")] })],
-      [[".fx-eew .fx-eew-cd", ".fx-eew-col", ["震震、", "震震震震震震震震", "震"]], [".fx-eew-maxrow .fx-eew-area", ".fx-eew-maxrow", ["山梨県東部・", "富士五湖"]]]],
+      [[".fx-eew .fx-eew-cd", ".fx-eew-col", ["震震、", "震震震震震震震震", "震"]], [".fx-eew-maxrow .fx-eew-area", ".fx-eew-maxrow", ["山梨県東部・", "富士五湖"]], [".fx-eew .fx-eew-name", ".fx-eew-col", ["山梨県東部・", "富士五湖"]]]],
   ]) {
     sequence += 1;
     server.publishWire(eewSnapshot(sequence, cards, 0), true);
