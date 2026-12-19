@@ -314,3 +314,12 @@ describe("P2-A8-T08 contractBoundary (AC15)", () => {
     await until(() => clients.every((client) => client.frames.length === 1));
   });
 });
+
+// P4-SMALL-HYGIENE-001（台帳 151）: ポートが使用中の間に開き直すたび、heartbeat の timer が 1 つずつ残っていた。
+it("P4-SH-T02 regression / P4-SH-AC02: listen に失敗したら、繰り返しの timer を残さない", async () => {
+  const held = await serve();
+  const made = vi.spyOn(globalThis, "setInterval"), cleared = vi.spyOn(globalThis, "clearInterval");
+  await expect(startDisplayServer({ host: "127.0.0.1", port: held.port, worker: healthy })).rejects.toMatchObject({ code: "EADDRINUSE" });
+  const left = made.mock.results.filter(({ value }) => !cleared.mock.calls.some(([timer]) => timer === value));
+  expect(left).toHaveLength(0);
+});

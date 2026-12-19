@@ -157,7 +157,7 @@ async function startDisplayServer(options: DisplayServerOptions) {
   let latest: DisplaySnapshot | null = null;
   let latestJson = "";
   let worker = options.worker;
-  const clients = new Set<Client>(); const wireClients = new Set<WireClient>(); let wireText: string | null = null, wireVersion: DisplayVersion | null = null, wireHeld: DisplayWireSnapshot | null = null, wireHoldTimer: NodeJS.Timeout | null = null; const wireBeat = setInterval(() => beatWire(wireClients, { worker, latestVersion: wireVersion, emittedAt: Date.now() }), HEARTBEAT_MS); wireBeat.unref(); // P4-DW-D-LEGACY=A: 新しい経路の client と最後の 1 通（直列化は公開ごとに 1 回）。保留は最後に射影した 1 個と 1,000ms の timer（P4-DC-RET-01）。heartbeat は旧の /events と同じ間隔（無受信の判定を同じに効かせる）
+  const clients = new Set<Client>(); const wireClients = new Set<WireClient>(); let wireText: string | null = null, wireVersion: DisplayVersion | null = null, wireHeld: DisplayWireSnapshot | null = null, wireHoldTimer: NodeJS.Timeout | null = null; // P4-DW-D-LEGACY=A: 新しい経路の client と最後の 1 通（直列化は公開ごとに 1 回）。保留は最後に射影した 1 個と 1,000ms の timer（P4-DC-RET-01）
   const sendWire = (snapshot: DisplayWireSnapshot): void => { if (wireHoldTimer != null) clearTimeout(wireHoldTimer); wireHoldTimer = null; wireHeld = null; wireText = `event: snapshot\nid: ${snapshot.sequence}\ndata: ${JSON.stringify(snapshot)}\n\n`; wireVersion = { streamId: snapshot.streamId, semanticRevision: snapshot.semanticRevision, sequence: snapshot.sequence }; for (const client of wireClients) writeWire(client, wireText); }, flushWire = (): void => { if (wireHeld != null) sendWire(wireHeld); }; // P4-DC-AC04 (3): サーバーの公開（wireText を作る時点）。直列化は公開ごとに 1 回で全 client が共有する（P2-A8-COST）。予約済みの timer は取り消してから保留を空に戻す（取り消した timer は close の後に発火しない）
   const deliver = (client: Client, input: SseClientInput) => {
     const transition = handleSse(client.state, input, performance.now());
@@ -237,7 +237,7 @@ async function startDisplayServer(options: DisplayServerOptions) {
   const address: AddressInfo | string | null = server.address();
   if (address == null || typeof address === "string") throw new Error("display server has no TCP address");
   const interval = setInterval(heartbeat, HEARTBEAT_MS);
-  interval.unref();
+  interval.unref(); const wireBeat = setInterval(() => beatWire(wireClients, { worker, latestVersion: wireVersion, emittedAt: Date.now() }), HEARTBEAT_MS); wireBeat.unref(); // 新しい経路の heartbeat は旧の /events と同じ間隔（無受信の判定を同じに効かせる）。listen の前に作ると、失敗したときに消す所が無い（P4-SH-AC02）
 
   return {
     server,
