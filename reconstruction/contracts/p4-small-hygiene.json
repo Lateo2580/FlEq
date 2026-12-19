@@ -1,0 +1,289 @@
+{
+  "meta": {
+    "draftedFromOid": "18ce571fb11d605797764b266b4497079deb98fa",
+    "sha256": "865de478a8a1f2bc8e0eb09886f4f056306f4b2a3a8b2431093626be0eb76943",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SH-D-TIMER",
+        "kind": "統合担当",
+        "A": "新しい経路の heartbeat の timer を、旧の経路の timer と同じく listen の成功の後に作る",
+        "B": "今の所で作り、listen に失敗したら消す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20）",
+        "ruling": "統合担当の決めで A。構造的欠陥台帳（作業ノート、repo 外）の 151 は「http-sse.ts を次に変える契約（計画の直列では R0）で」直すと書いていたが、置き場を本契約に替えた",
+        "reason": "A は旧の timer と同じ形で、失敗の時に消す処理を足さずに済む"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-SH-FACTS",
+        "status": "closed",
+        "source": "2026-12-20 起草と実装（main 18ce571f の木。手元で試験の file を 1 本ずつ走らせた）",
+        "closed": "(1) 中断の試験の穴: 製品に「中断を求めたら、結果を待たずにその channel を空きにして次を選ぶ」誤りを一時に入れると、今の tsunami-replace-level.test.ts は 9 本とも通った。足した照合では P4-TRL-T02 の (a)(b) と P4-TRL-T03 が、音の試行が 2 件（大津波警報の報と続報）あることで落ちた。誤りは戻した (2) timer: 直す前の http-sse.ts では、使用中のポートで開くと timer が 1 つ残り、P4-SH-T02 が落ちた (3) 直す前の木で wireBeat を書いた所は、作る :160 と消す :259 の 2 つだけ。:259 は戻り値の close の中で、listen を待った後（:230〜:236 の後）にしか呼べない。客の登録（:209）と送信（:161）は wireBeat を読まない (4) 旧築の段: eew-tracker.ts の retainKnownEewForecastSafetyRank は、上限の分かる低い段を受ければ下がるので、「これまでの最大の段」ではない"
+      },
+      {
+        "id": "Q-SH-LINE-REFS",
+        "status": "closed",
+        "source": "2026-12-20（git grep、reconstruction/ と docs/）",
+        "closed": "変える file を «» で引く字のうち、変える行を引く物は 0: http-sse.ts は :33・:151・:161・:198・:209・:259・:264・:298・:321・:323・:355・:372・:381 が引かれ、変える :160・:240 は無い。p4-order-plan.md の :829、eew-log.ts、試験の 2 file も 0。製品と計画の file は行の数を変えないので、付け直しは 0。«» の無い引用で :160 を引く p4-shell-types.json の Q-ST-PHASE0 と、コメントの古い字を写した p3-terminal-output.json の closed は、その時の記録なので変えない"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-SMALL-HYGIENE-001",
+    "mode": "implementation",
+    "objective": "利用者に見える差の無い小さい直し 3 件。(1) 続報の音が、鳴っている音の中断の結果より先に始まる誤りを、今の試験は見つけられない。照合を 1 つ足す。(2) 情報ディスプレイのポートが使用中で開けないたびに、heartbeat の timer が 1 つ残る（台帳 151）。残らないようにする。(3) EEW ログのコメントが旧築の動きと違う。実際の動きに合わせる",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-small-hygiene.json",
+      "reconstruction/contracts/p4-tsunami-replace-level.json",
+      "reconstruction/contracts/p2-notification-delivery.json",
+      "reconstruction/test/tsunami-unit/tsunami-replace-level.test.ts",
+      "reconstruction/test/snapshot-sse/http-sse.test.ts",
+      "reconstruction/src/http-sse/http-sse.ts",
+      "reconstruction/src/terminal/eew-log.ts",
+      "reconstruction/contracts/p4-order-plan.md",
+      "src/engine/eew/eew-tracker.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/test/tsunami-unit/tsunami-replace-level.test.ts（scene の、中断の要求の照合の直後に 1 つ足すだけ）",
+      "reconstruction/test/snapshot-sse/http-sse.test.ts（末尾に P4-SH-T02 を足すだけ）",
+      "reconstruction/src/http-sse/http-sse.ts（:160 と :240 の行の中だけ。行の数を変えない）",
+      "reconstruction/src/terminal/eew-log.ts（最大予測震度の変化の shortcut のコメント 1 行だけ）",
+      "reconstruction/contracts/p4-order-plan.md（:829 の「新築のコメント」の句だけ。行の数を変えない）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B09",
+      "B11",
+      "B13"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-TSUNAMI-REPLACE-LEVEL-001",
+      "P2-NOTIFICATION-DELIVERY-001",
+      "P2-SNAPSHOT-SSE-001",
+      "P4-DISPLAY-WIRE-001",
+      "P3-TERMINAL-OUTPUT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-snapshot-sse.types.ts#DisplayWorkerView"
+    ],
+    "publicFunctions": [
+      "変えない（startDisplayServer の引数・戻り値・失敗の時の error も同じ）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41"
+    ],
+    "sequenceIds": [
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（保存に触れない）"
+    ],
+    "nonPersistedFields": [
+      "なし"
+    ],
+    "outOfScope": [
+      "通知の選択・中断・再開の動き（製品は正しく、試験だけを足す）",
+      "heartbeat の間隔 15 秒と中身、開けなかった時の返事（portInUse・failed）と端末の字",
+      "EEW ログの字と、変化を比べる相手（前の報の段のまま。旧築との差は計画 p4-order-plan.md の B7 のとおり P5 で扱う）",
+      "旧築（src/）、test/fixtures、sequences.json、manifest"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SH-AC01",
+        "requirement": "大津波警報の音が鳴っている間に続報を受けて中断を求めた後、中断の結果が届くまで、U-T の音の試行は元の 1 件だけ。続報の音は結果の後に始まる（P4-TRL-T02 の「中断の結果の後に選ばれる続報の sound の試行」、P2-A7-RES-03 の channel ごとに 1 件）。製品の動きは今と同じ",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-tsunami-replace-level.json",
+          "reconstruction/contracts/p2-notification-delivery.json",
+          "reconstruction/test/tsunami-unit/tsunami-replace-level.test.ts"
+        ]
+      },
+      {
+        "id": "P4-SH-AC02",
+        "requirement": "使用中のポートで表示のサーバーを開くと、今と同じ error（EADDRINUSE）で失敗し、繰り返しの timer は 1 つも残らない。開けたときは、新旧どちらの経路にも今と同じ 15 秒ごとに heartbeat が届き、close で timer が消える",
+        "evidenceRefs": [
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/test/snapshot-sse/http-sse.test.ts",
+          "reconstruction/test/display-wire/display-wire-root.test.ts"
+        ]
+      },
+      {
+        "id": "P4-SH-AC03",
+        "requirement": "EEW ログの shortcut のコメントと計画の B7 の句が、旧築の動き（上限の分からない低下と段の分からない報では前の段を保つ、上限の分かる低い段を受ければ下げる、予測震度の評価が無い報で消す）と合う。EEW ログの出力は今と同じ",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/eew-log.ts",
+          "src/engine/eew/eew-tracker.ts",
+          "reconstruction/contracts/p4-order-plan.md",
+          "reconstruction/test/terminal/eew-log.test.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SH-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-SH-AC01"
+        ],
+        "behavior": "tsunami-replace-level.test.ts の scene（P4-TRL-T02 の (a)(b) と P4-TRL-T03 が使う）に照合を 1 つ足す。中断の要求を確かめた直後、古い音を終える前に、U-T の音の試行の ID が元の 1 件だけ。中断の結果を待たずに続報の音を始める製品では、試行が 2 件で落ちる"
+      },
+      {
+        "testId": "P4-SH-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-SH-AC02"
+        ],
+        "behavior": "実不具合（台帳 151）。http-sse.test.ts で、開いているサーバーと同じポートで startDisplayServer を呼ぶ。期待: EADDRINUSE で失敗し、その間に作られて消されていない setInterval の timer が 0。直す前は 1。実時間の待ちは使わない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O09 の参照（変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約と «» の引用"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/tsunami-unit/tsunami-replace-level.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/tsunami-unit/tsunami-replace-level.test.ts",
+        "stage": "implementation",
+        "purpose": "P4-SH-T01"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/snapshot-sse/http-sse.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/snapshot-sse/http-sse.test.ts",
+        "stage": "implementation",
+        "purpose": "P4-SH-T02"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/display-wire/display-wire-root.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/display-wire/display-wire-root.test.ts",
+        "stage": "implementation",
+        "purpose": "AC02 の新旧の heartbeat（既存の試験）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/terminal/eew-log.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/terminal/eew-log.test.ts",
+        "stage": "implementation",
+        "purpose": "AC03 のログの出力（既存の試験）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/snapshot-sse/http-sse.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/snapshot-sse/http-sse.test.ts",
+        "stage": "implementation",
+        "purpose": "it を足したので順を変えて回す（Mac mini で回す）"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（Mac mini のゲートで受け持つ）"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（Mac mini のゲートで受け持つ）"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "<allowed_paths>",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "T01 は、中断の結果を待たずに次の音を始める誤りを製品に一時に入れて落ちるのを見てから戻す。T02 は、直す前の http-sse.ts で落ちるのを見る。落ちた字を報告に書く",
+      "最小実装・最小テスト: testMapping の 2 つのほかに試験を足さず、既存の試験の期待を変えない"
+    ],
+    "unresolvedQuestions": []
+  }
+}
