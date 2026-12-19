@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
-    "sha256": "c953645146ec334548a0f69b58dcf154ced9ce302ba6fedaeb0f423dcb162701",
+    "sha256": "f22930c75351a8c62298c6a289e1b76c75d1ed5091d795dd124fd4cc97fe21cd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -390,7 +390,7 @@
     "contractId": "P4-TERMINAL-RECOVERED-WARNING-001",
     "mode": "implementation",
     "objective": "受信が切れているあいだに出た身を守る報（津波警報以上・特別警報・噴火警報・洪水と土砂のレベル 5・南海トラフ・北海道と三陸沖の後発地震注意情報）と、その解除・段の下がりを、取り直しで採った時に端末にも 1 報ずつ出す。今は、音・通知と入力の行の字だけが出て、区域・高さ・到達予想は次の報まで端末に出ない",
-    "baseOid": "unassigned",
+    "baseOid": "4c2d64f4ec986ac7f90833288ea2df57367cbf55",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
