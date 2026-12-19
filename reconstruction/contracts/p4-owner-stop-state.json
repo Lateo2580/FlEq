@@ -1,0 +1,486 @@
+{
+  "meta": {
+    "draftedFromOid": "2b19e7dc1278adf410b40c1e0babb5b8e1dda5f3",
+    "sha256": "dddb5484359145da5684635c87b51a23d537aa1cfaea46cfaac17a460559a33a",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-OSS-D-FIX",
+        "kind": "統合担当",
+        "A": "止まったことを出力の列の外に持ち、入力の行と status に出し続ける（下調べの案 A）。帯・デスクトップ通知・音の 1 回は今のまま",
+        "B": "出力の列が単位を省いた後に、停止の帯をもう 1 回積む（下調べの案 B）。status は「接続中」のまま",
+        "C": "（退ける）停止の帯だけを列から落とさない。P3-TO-D-DROP（種類によらず古い単位から落とす）に戻り、種類で分ける規則を足すことになる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当。作者の 22:27・22:29 の答えは、A の形の字を選ぶ問いへの答え）",
+        "ruling": "統合担当の決め。直すかどうかだけを聞いた問いは無い。作者は A の形を前提にした 3 つの問い（P4-OSS-D-ORDER・D-NARROW-56・D-STATUS）に答えた",
+        "reason": "B は status が「接続中」だけのままで、帯が流れた後に端末を見た人に止まったことが伝わらない。A は切断の字と同じ置き方"
+      },
+      {
+        "id": "P4-OSS-D-ORDER",
+        "kind": "作者",
+        "question": "切断と、緊急地震速報などの処理の停止が重なったとき、入力の行（プロンプト）にはどちらを先に書きますか？（本文の問い 2）",
+        "A": "停止を先に書く — 56 桁では「FlEq [21:12:00 から 緊急処理停止・切断中]>」。リーベならこちらです。停止は FlEq を起動し直すまで直りません。切断は自動で繋がり直します。",
+        "B": "切断を先に書く — 56 桁では「FlEq [21:14:30 から 切断中・緊急処理停止]>」。今の切断中の表示が先頭に残り、切断の始まった時刻が読めます。",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 22:27）",
+        "ruling": "A（作者が選んだ label「停止を先に書く」。問いと選択肢の字は 作業ノート（repo 外）の資料/2026-12-19-夜の問いと答え.md の 2 回目の問い 2 から写した）",
+        "reason": "選択肢の説明の字のとおり"
+      },
+      {
+        "id": "P4-OSS-D-NARROW-56",
+        "kind": "作者",
+        "question": "56 桁の端末で停止と切断が重なった間、切断の始まった時刻が入力の行から消えます。この形でよいですか？（本文の問い 1）",
+        "A": "はい（このまま） — 「FlEq [21:12:00 から 緊急処理停止・切断中]>」。停止の時刻が入力の行に残り、切断の時刻は消えます。",
+        "B": "いいえ（時刻を入れ替える） — 「FlEq [緊急処理停止・21:14:30 から 切断中]>」。切断の時刻が入力の行に残り、停止の時刻は status で読みます。",
+        "recommended": "なし（確かめの問い。原文のどちらの選択肢にもリーベの推奨は無い）",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 22:29）",
+        "ruling": "A（作者が選んだ label「はい（このまま）」。同じ資料の 3 回目の問い 1。本文に「status にも切断の時刻は出ない」と書いた）",
+        "reason": "P4-OSS-D-ORDER の答えの確かめ"
+      },
+      {
+        "id": "P4-OSS-D-STATUS",
+        "kind": "作者",
+        "question": "status に足す停止中の行は、どちらの書き方にしますか？（本文の問い 3）",
+        "A": "2 行で書く — 「緊急地震速報などの処理: 21:12:00 から停止中」「FlEq を起動し直してください。」。止まったときに出る知らせと同じ言い方です。リーベならこちらです。",
+        "B": "1 行で書く — 「緊急処理: 21:12:00 から停止中。起動し直してください」。行が 1 つ少なくなります。",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 22:27）",
+        "ruling": "A（作者が選んだ label「2 行で書く」。同じ資料の 2 回目の問い 3。置き場は「ミュート」の行のすぐ上で、本文の code block で見せた）",
+        "reason": "選択肢の説明の字のとおり"
+      },
+      {
+        "id": "P4-OSS-D-COLOR",
+        "kind": "統合担当",
+        "A": "停止の字は、切断の字・停止の帯と同じ役目 connLost。新しい色と太字を足さない",
+        "B": "「緊急処理停止」だけ太字にする（見本の色案 2）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当。作者の問いの本文には書いていない）",
+        "ruling": "統合担当の決め（同じ資料の 2 回目の問い 2 の「字の色は、切断の字と停止の知らせと同じ色（リーベの決め。本文には書いていない）」）",
+        "reason": "P3-OSN-D-COLOR=A と P3-TP-AC10 の「切断の字は connLost」と同じ色。入力の行の太字は項目の区分の字だけ（P3-TP-AC10）"
+      },
+      {
+        "id": "P4-OSS-D-MUTE-DETAIL",
+        "kind": "統合担当",
+        "A": "停止中のミュートの字は「ミュート中」だけにする。期限（21:30 まで）と「（条件つき）」は、切断中と同じく入力の行に出さず、status のミュートの行で読む",
+        "B": "桁に入る間は期限と「（条件つき）」も出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（作者に見せていない。Q-OSS-SHOW）",
+        "ruling": "未（統合担当の起草案。見本 term.txt の (c')「緊急処理停止・ミュート中」の形で、P3-TL-AC10 の切断中の決まりに倣った。作者に見せた本文の残る差の一覧には、この差は無い）",
+        "reason": "切断中のミュートと同じ字になる。B は停止＋条件つき＋期限の字が 56 桁に入らず、さらに短い形が要る"
+      },
+      {
+        "id": "P4-OSS-D-MANY-ITEMS",
+        "kind": "統合担当",
+        "A": "停止と切断が重なり、「緊急処理停止・切断中」を付けると桁に入らない項目が 1 つでもあるときは、全部の項目の枠を今の字（「切断中」）のままにし、停止は最後の枠にだけ出す。項目が N 件なら、停止の字が出るのは 5×(N+1) 秒のうち 5 秒",
+        "B": "そのとき、項目の枠の「切断中」を 1 つおきに「停止中」に替える。切断の字が出ない 5 秒ができ、P3-TP-D-NARROW（作者、2026-11-07。切断が見えなくなる瞬間を作らない）に反する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（作者に見せたのは項目 1 件の「10 秒のうち 5 秒」だけ。Q-OSS-SHOW）",
+        "ruling": "未（統合担当の起草案。見本 term.txt の「重なり・項目が入らないときの案」を、項目が 2 件以上のときにも当てた）",
+        "reason": "P3-TP-AC05 (5)「切れている間は『切断中』が入る」を残す。例: 56 桁で大津波警報が北海道太平洋沿岸中部・青森県太平洋沿岸・岩手県の 3 件なら 20 秒のうち 5 秒"
+      },
+      {
+        "id": "P4-OSS-D-SECONDS-56",
+        "kind": "統合担当",
+        "A": "停止の時刻は項目があるときも HH:MM:SS にする。56 桁で停止だけ＋大津波警報 3 件は、項目の枠から時刻が外れ（『FlEq [緊急処理停止 大津波警報 岩手県 1/3]> 』）、時刻の枠が最後に 1 つ増えて 4 枠になる。停止の時刻が出るのは 20 秒のうち 5 秒、「緊急処理停止」の字は 20 秒ずっと出る",
+        "B": "項目があるときだけ停止の時刻を HH:MM にする。見本 term.txt のとおり 3 枠の全部に時刻が出る（『FlEq [21:12 から 緊急処理停止 大津波警報 岩手県 1/3]> 』、幅 54）。項目の有無で時刻の形が変わる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草案（作者に見せていない。Q-OSS-SHOW）",
+        "ruling": "未（統合担当の起草案。作者に見せた本文は、項目が無いときの字を HH:MM:SS で書いた。秒を足すと幅が 57 になり、見本の 3 枠の形が 56 桁に入らなくなる）",
+        "reason": "切断の字・停止の帯・status と同じ時刻の形にする。どの枠にも「緊急処理停止」の字は残る"
+      },
+      {
+        "id": "P4-OSS-D-WIDTH-80",
+        "kind": "統合担当",
+        "A": "80 桁で停止と切断が重なり項目があるときは、項目の枠を『緊急処理停止・切断中 <項目>』にし、停止と切断の時刻と繋ぎ直しの回数は最後の枠に全部書く",
+        "B": "短い形『21:12:00 から 緊急処理停止・切断中 <項目>』で回す（大津波警報 岩手県 1/3 で幅 65）。停止の時刻が全部の枠に出る代わりに、切断の時刻と回数が入力の行のどこにも出ない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当。作者に見せた本文と見本は 56 桁と 130 桁だけで、80 桁の項目ありは見せていない）",
+        "ruling": "統合担当の決め",
+        "reason": "今の切断中＋項目の回り方（P3-TP-AC05 (2)）と同じ形で、桁に入る情報を落とさない"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-OSS-FACTS",
+        "status": "closed",
+        "source": "2026-12-19 起草（worktree の night19/d3、main 2b19e7dc の木を読んだ）",
+        "closed": "(1) owner の停止の印は composition-root.ts の ownerFailed だけが立て、下ろす所は無い。2 回目の呼び出しは null を返す。Node の thread の例外は error と exit の 2 回 host の ownerFailed を呼ぶ (2) startRuntime の前の停止は起動を失敗させる。host は startRuntime の戻りのすぐ後に「始まった」の印を立てる (3) 帯を端末へ渡す条件は、始まった後・place が urgent・その place の初めての停止・終了の段が running の 4 つ（host.ts） (4) 端末は host.status() を attach の時と 1 秒ごとに読み、入力の行の字はその読みから作る。status の返事は打った時の host.status() を読む (5) 切断の字も同じ読みから作り、出力の列には入らない (6) HostStatus を厳密な等しさで比べる既存の試験は無い（host.test.ts は toMatchObject）"
+      },
+      {
+        "id": "Q-OSS-WIDTHS",
+        "status": "closed",
+        "source": "2026-12-19 起草。今の promptFrame（prompt-current.ts）に本契約の字を渡す使い捨ての試験を 1 file だけ手元で走らせ、56・80・130 桁 × 項目 6 通り × 停止・切断・ミュートの 4 組の字と幅を出した",
+        "closed": "全部の組の出力は p4-owner-stop-state-tables.md に残し、AC02・AC03 の字と幅はそこから写した。今の promptFrame は変えずに全部の字が出た（停止だけは「緊急処理停止」と「停止中」、重なりは「緊急処理停止・切断中」と「切断中」を、項目の枠の頭の 2 段に渡す形）。見本 term.txt と変わる所: 停止の時刻を HH:MM:SS にしたので、56 桁の停止だけ＋大津波警報 3 件は時刻つきの 3 枠（54）から、「緊急処理停止」の 3 枠と最後の枠の 4 枠になり（時刻つきは 57）、重なりの最後の枠（54）は 57 になって切断の時刻を外した"
+      },
+      {
+        "id": "Q-OSS-ANCHORS",
+        "status": "closed",
+        "source": "2026-12-19 起草（起点 2b19e7dc の reconstruction/ と docs/ を grep。同じ式で host.ts 39 件・repl.ts 3 件が数えられることを確かめた）",
+        "closed": "変える行を «» で引く契約・spec は 0 件。file ごとの «»: host.ts 39 件（変える ownerFailed と status() の行は含まない。後ろの行を引く物があるので行を足さない）、repl.ts 3 件（:44・:55・:238。statusLines より前）、output.ts・prompt-current.ts・p3-cli-repl.types.ts・p3-cli-repl.json・p3-terminal-prompt.json・p3-terminal-layout.json・p3-owner-stop-notice.json・cli-terminal-output.md と、試験 4 file は 0 件"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。止める処理（ownerFailed の中身）・自動で作り直さないこと（P3-C3B-AUTO-RESTART=A）・通知と音・終了の段と code も変えない。変わるのは、急ぐ側の owner が止まった後の入力の行の字と、status の 2 行だけ"
+    }
+  },
+  "contract": {
+    "contractId": "P4-OWNER-STOP-STATE-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報・津波・南海トラフ・火山の処理（急ぐ側の owner）が止まった後、止まっていることを端末の入力の行と status に、起動し直すまで出し続ける（構造的欠陥台帳 204、外部レポートの D3。字は作者の答え P4-OSS-D-ORDER・D-NARROW-56・D-STATUS）。今は、止まったときの帯が 1 回出るだけで、帯が流れるか出力の列の上限で落ちると、入力の行は時計、status は「接続中」のままになる。帯・デスクトップ通知・音の 1 回（P3-OSN-AC02）と、断った緊急地震速報を 1 報ずつ出さないことは変えない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-owner-stop-state.json",
+      "reconstruction/contracts/p4-owner-stop-state-tables.md",
+      "reconstruction/contracts/p3-owner-stop-notice.json",
+      "reconstruction/contracts/p3-terminal-prompt.json",
+      "reconstruction/contracts/p3-terminal-layout.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p3-cli-repl.types.ts",
+      "docs/specs/cli-terminal-output.md",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/terminal/prompt-current.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/test/host/host.test.ts",
+      "reconstruction/test/terminal/owner-stop.test.ts",
+      "reconstruction/test/terminal/prompt-current.test.ts",
+      "reconstruction/test/terminal/terminal-fixture.ts",
+      "reconstruction/test/cli/repl.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/contracts/p3-cli-repl.types.ts（HostStatus の任意の欄 urgentStoppedWallMs 1 つ。dropCounts のある行の中に足し、行を足さない）",
+      "reconstruction/src/host/host.ts（ownerFailed の中の、帯を端末へ渡す行と、status() の戻りの行と、変数の宣言を足す既存の宣言の行の中だけ。行を足さない）",
+      "reconstruction/src/terminal/output.ts（promptLabel の中だけ。行を足したら、足した位置と数を成果物に書く）",
+      "reconstruction/src/terminal/prompt-current.ts（PromptForms のコメントの中だけ。promptFrame の動きは変えない）",
+      "reconstruction/src/cli/repl.ts（statusLines の中と、時刻の字に format.ts の localClock を使うための import だけ。import は既存の行の中に足し、statusLines より前に行を足さない）",
+      "reconstruction/test/host/host.test.ts（P3-OWNER-STOP-NOTICE-001 の describe の中に P4-OSS-T01 を足すだけ）",
+      "reconstruction/test/terminal/prompt-current.test.ts（末尾に P4-OSS-T02・T03 を足すだけ。import の追加は可）",
+      "reconstruction/test/terminal/owner-stop.test.ts（末尾に P4-OSS-T04 を足すだけ。import の追加は可）",
+      "reconstruction/test/cli/repl.test.ts（末尾に P4-OSS-T05 を足すだけ）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-OSS-AC07 の原文の改訂（p3-owner-stop-notice.json・p3-cli-repl.json・p3-terminal-prompt.json・p3-terminal-layout.json・cli-terminal-output.md と、各契約の meta.sha256）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-owner-stop-state.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B12",
+      "B13"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-OWNER-STOP-NOTICE-001",
+      "P3-TERMINAL-PROMPT-001",
+      "P3-CLI-REPL-001",
+      "P3-TERMINAL-OUTPUT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-cli-repl.types.ts#HostStatus"
+    ],
+    "publicFunctions": [
+      "HostStatus に任意の欄 urgentStoppedWallMs?: number を 1 つ足す。HostCommandPort・TerminalSink（ownerStopped を含む）・TerminalControl の promptLabel・PromptForms・runRepl の引数と戻りの形は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__selected_xml__74_01_04_200512_VYSE50"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "急ぐ側の owner が止まった時刻（1 回の起動の中だけ。state にも設定ファイルにも診断にも書き足さず、起動し直すと無い）"
+    ],
+    "outOfScope": [
+      "止まった owner の作り直し（P5）と、止まった後の電文を処理すること",
+      "急ぐ側でない owner（seismic・weatherCurrent・deferred）の停止と、応答が無いだけの owner の知らせ（P3-OWNER-STOP-NOTICE-001 の outOfScope のまま）",
+      "帯・デスクトップ通知・音（P3-OSN-AC02）を変えること、出し直すこと",
+      "止まった後に断った緊急地震速報を、--debug でないときに端末へ出すこと",
+      "help の一覧の status の説明『接続とミュートの状態を表示』と help status の詳細の字（作者の答えに無い。P3-CLI-D-O3-STATUS のまま）",
+      "停止の時刻に日付を付けること（切断の字と同じ HH:MM:SS。日をまたいでも時刻だけが出る）",
+      "ディスプレイの画面（今の worker の状態の表示のまま）",
+      "停止していない間の入力の行と status の字、TTY でないときの入力の行",
+      "現況の項目の選び方・並び・5 秒の回り方（P3-TP-AC01〜AC03）と、折り返した行が画面に残る残存（P3-TP-AC05 (9)）",
+      "旧築（src/）、test/fixtures、sequences.json、manifest"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-OSS-AC01",
+        "requirement": "止まったことは、起動し直すまで消えない 1 つの時刻として持つ。場面（台帳 204）: 全部をミュート中、21:12:00 に急ぐ側（urgent）の owner（緊急地震速報・津波・南海トラフ・火山）が落ちる → 帯が出力の列に積まれる（デスクトップ通知と音は P3-OSN-D-MUTE=A で出ない） → 端末の書き出しが詰まっている間に 1 MiB を越える出力が続き、帯が列から落ちて『（表示が間に合わなかったため、N 件の表示を省きました）』だけが出る → 21:15 の緊急地震速報は断られ、端末に何も出ない（今のまま） → 21:16 に端末を見る。前: 入力の行は『FlEq [● 21:16:00 ミュート中]> 』（時計を clock の形にしたとき）、status は『状態: 接続中』だけ。後: 入力の行は『FlEq [21:12:00 から 緊急処理停止・ミュート中]> 』、status に停止の 2 行（AC04）。不変条件: (1) 帯の 2 行目・入力の行・status の停止の時刻は同じ値（ERROR ownerStopped と同じ読み、P3-OSN-AC01 (4)） (2) 入力の行と status に停止が出るのは、P3-OSN-AC01 が帯を端末へ渡す停止のときだけで、その停止では必ず出る (3) 出た後は、出力の省略・ミュートの開始と解除・切断と繋ぎ直し・後に続く error と exit・ほかの owner の停止のどれでも、消えず、時刻も変わらない。消えるのは FlEq を起動し直したときだけ（止まった owner は作り直さない、P3-C3B-AUTO-RESTART=A） (4) 境界: startRuntime が終わる前の停止は起動の失敗で、入力の行は出ない（今のまま）。起動が終わった後・端末が host に繋がる前の停止は、最初の入力の行から出る。停止を求めた後（quit・Ctrl+C）の停止と、急ぐ側でない owner（seismic・weatherCurrent・deferred）の停止と、応答が無いだけの owner では出ない（P3-OSN-AC01 (3) と同じ） (5) 画面に出る速さは切断の字と同じ（端末が host の状態を 1 秒ごとに読んだ後の、最初の書き直し。入力中の字がある間などの見送りは P3-TP-AC03 (3) のまま）。無いと: 帯が流れるか落ちた後に端末を見た人は、緊急地震速報が出なくなったことを知れない",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p3-owner-stop-notice.json"
+        ]
+      },
+      {
+        "id": "P4-OSS-AC02",
+        "requirement": "入力の行、現況の項目（大津波警報など）が無いとき。字の表。停止 21:12:00、切断 21:14:30、繋ぎ直し 3 回目。括弧の数は表示の幅で、「収まる」は P3-TP-AC05 (1) と同じく幅が桁数より小さいこと。 出どころは、〔答〕作者の答え、〔本文〕その問いの本文に書いた形と残る差、〔見本〕term.txt の字（時刻は HH:MM。本文の決めで HH:MM:SS にし、幅は時刻 1 つにつき 3 増える）、〔条文〕。(a) 停止だけ、56・80・130 桁とも『FlEq [21:12:00 から 緊急処理停止]> 』(35)〔本文〕 (b) 停止・ミュート中、56・80・130 桁とも『FlEq [21:12:00 から 緊急処理停止・ミュート中]> 』(47)〔見本 (c')。P4-OSS-D-MUTE-DETAIL の起草案〕 (c) 停止・切断、80・130 桁『FlEq [21:12:00 から 緊急処理停止・21:14:30 から 切断中・繋ぎ直し 3 回目]> 』(74)〔答「停止を先に書く」、本文「130 桁では…時刻と繋ぎ直しの回数を全部書ける」。80 桁は収まるので同じ字〕 (d) 停止・切断、56 桁『FlEq [21:12:00 から 緊急処理停止・切断中]> 』(43)〔答「はい（このまま）」〕 (e) 停止・切断・ミュート中、80・130 桁『FlEq [21:12:00 から 緊急処理停止・21:14:30 から 切断中・ミュート中]> 』(69)〔答「停止を先に書く」と P3-TL-AC10 の切断中の字〕 (f) 停止・切断・ミュート中、56 桁『FlEq [21:12:00 から 緊急処理停止・切断中・ミュート中]> 』(55)〔見本 (d1) 最悪の組〕。決まり: 重なりは、(c)(e) の長い形が収まればその字、収まらなければ (d)(f) の短い形（短い形も収まらない桁では端末が折る）。境界: (c) の字は 75 桁で長い形、74 桁で短い形。切断の時刻が無ければ『--:--:--』（今のまま）。停止中は回線の印（● と ○）と時計を出さず、clock・elapsed・uptime の 3 つの形で同じ字〔本文「停止中は、入力の行から ● と時計が消える（切断中と同じ）」。まだ一度も繋がっていない間の『○ --:--:--』も同じに扱う（統合担当の読み）〕。繋がり直すと (a) か (b) に戻る。停止していない間の字は、P3-TP-AC04 (1) のまま、どの桁でも 1 字も変わらない。TTY でないときの『FlEq> 』も今のまま。全部の組の字と幅と出どころは p4-owner-stop-state-tables.md",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-owner-stop-state-tables.md",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/contracts/p3-terminal-layout.json",
+          "reconstruction/contracts/p3-terminal-prompt.json"
+        ]
+      },
+      {
+        "id": "P4-OSS-AC03",
+        "requirement": "入力の行、現況の項目があるとき。字の表。停止 21:12:00、切断 21:14:30、繋ぎ直し 3 回目。括弧の数は表示の幅で、「収まる」は P3-TP-AC05 (1) と同じく幅が桁数より小さいこと。 <項目> は今の字（区分・地域名・2 件以上なら番号）。(1) その桁の AC02 の字の後ろに <項目> を足した字が、全部の項目で収まれば、その字で回す（枠を足さない。P3-TP-AC04 (2)・AC05 (1)）: 130 桁は、動かした項目 5 通り（Q-OSS-WIDTHS。最も長い字で 117）では、停止・切断・ミュートのどの組でもこの形（大津波警報 3 件で停止と切断は『FlEq [21:12:00 から 緊急処理停止・21:14:30 から 切断中・繋ぎ直し 3 回目 大津波警報 岩手県 1/3]> 』(96)、南海トラフ地震臨時情報（巨大地震警戒）1 件で (113)）。80 桁は、停止だけ（大津波警報 3 件 (57)、巨大地震警戒 1 件 (74)）と、停止・ミュート中の大津波警報 3 件 (69)。56 桁は、停止だけの大津波警報 岩手県 1 件 (53) (2) 収まらなければ、項目の枠は停止の短い字と <項目>、最後に番号の無い枠を 1 つ足し、5 秒ごとに回す（P3-TP-AC03・AC05 (2)(4) の切断中と同じ回り方）。最後の枠の字: 停止だけ『FlEq [緊急処理停止 21:12:00 から]> 』(35)〔見本の枠 2/2〕、停止・ミュート中『FlEq [緊急処理停止 21:12:00 から・ミュート中]> 』(47)、停止・切断は収まれば『FlEq [緊急処理停止 21:12:00 から・切断中 21:14:30 から・繋ぎ直し 3 回目]> 』(74)、収まらなければ『FlEq [緊急処理停止 21:12:00 から・切断中]> 』(43)、ミュート中も重なれば『…・切断中 21:14:30 から・ミュート中]> 』(69) か『FlEq [緊急処理停止 21:12:00 から・切断中・ミュート中]> 』(55)。見本の枠 2/2『緊急処理停止 21:12 から・切断中 21:14:30 から』は停止の時刻が HH:MM で、秒まで書くと 57 で 56 桁に収まらないので、切断の時刻を外す〔答「はい（このまま）」と同じ外し方〕 (3) 停止だけ（ミュート中を含む）の項目の枠: 『FlEq [緊急処理停止 <項目>]> 』〔字は見本の「狭い字」。56 桁の大津波警報 3 件は、見本では時刻つきの 3 枠（HH:MM で 54）で、秒を足すと 57 になり収まらない。P4-OSS-D-SECONDS-56 の起草案〕。56 桁の大津波警報 岩手県 1/3 は (43)、80 桁の停止・ミュート中と巨大地震警戒は (60)。これで収まらない項目が 1 つでもあれば、全部の項目の枠を『FlEq [停止中 <項目>]> 』にする。56 桁の巨大地震警戒は (54)〔本文「停止の字は「停止中」の 3 字になる」〕。56 桁で長い津波の地域名（『大津波警報 北海道太平洋沿岸中部 1/3』(51)）があるときも同じ（本文は南海トラフだけを例に書いた。統合担当の読み） (4) 停止と切断の重なりの項目の枠: 『FlEq [緊急処理停止・切断中 <項目>]> 』〔見本 (d1)〕。56 桁の大津波警報 岩手県 1/3 は (51)、80 桁の巨大地震警戒は (68)〔80 桁は P4-OSS-D-WIDTH-80〕。これで収まらない項目が 1 つでもあれば、全部の項目の枠を今の『FlEq [切断中 <項目>]> 』にし、停止は最後の枠だけに出る。56 桁の巨大地震警戒 1 件は (54) と最後の枠で、停止が出るのは 10 秒のうち 5 秒〔本文〕。項目が N 件なら 5×(N+1) 秒のうち 5 秒（P4-OSS-D-MANY-ITEMS の起草案） (5) どの枠の字にも、切れている間は「切断中」が入る（P3-TP-AC05 (5) のまま）。切れていない間は、どの枠の字にも「緊急処理停止」か「停止中」が入る (6) (3)(4) の一番短い字でも収まらない項目は端末が折る（今の切断中と同じ残存、P3-TP-AC05 (9)。56 桁で巨大地震警戒を含む 2 件以上 (58)）。項目は止まる前の最後の値のまま出る（P3-TERMINAL-PROMPT-001 の outOfScope「owner が止まった unit」のまま）。56・80・130 桁の全部の組の枠の字と幅と出どころは p4-owner-stop-state-tables.md",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-owner-stop-state-tables.md",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/contracts/p3-terminal-prompt.json"
+        ]
+      },
+      {
+        "id": "P4-OSS-AC04",
+        "requirement": "status（別名 stat）。止まっている間は、ミュートの行のすぐ上に 2 行を足す（P4-OSS-D-STATUS=A）。場面: 21:12:00 に急ぐ側の owner が止まり、21:15 に status を打つ（接続中、socketId 25031、ミュートなし）→『（空行）』『  dmdata.jp との接続:』『  状態: 接続中』『  socketId: 25031』『  緊急地震速報などの処理: 21:12:00 から停止中』『  FlEq を起動し直してください。』『  ミュート: なし』『（空行）』。2 行の幅は 45 と 31 で 56 桁で折れない。色は付けない。TTY でないときも同じ。切断中も置き場は同じで、切断の時刻は出さない（本文に書いた残る差）。止まっていない間の status は今と 1 字も変わらない。help の一覧の説明『接続とミュートの状態を表示』と help status の詳細は変えない（作者の答えに無い）",
+        "evidenceRefs": [
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/contracts/p3-cli-repl.types.ts",
+          "reconstruction/contracts/p3-cli-repl.json"
+        ]
+      },
+      {
+        "id": "P4-OSS-AC05",
+        "requirement": "色: 停止の字は、AC02・AC03 のどの形でも、切断の字と同じ役目 connLost 1 つで塗る（停止・切断・ミュート中の字を分けて塗らない）。太字にしない。項目の字と番号の色は P3-TP-AC10 のまま。NO_COLOR と端末でないときは符号を付けない（P4-OSS-D-COLOR）",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p3-terminal-prompt.json"
+        ]
+      },
+      {
+        "id": "P4-OSS-AC06",
+        "requirement": "今のまま変えないこと: 帯・デスクトップ通知・音は止まったときの 1 回だけ（P3-OSN-AC02。ミュートを解いても出し直さない）。止まった後に断った緊急地震速報を 1 報ずつ端末に出さない（--debug の行だけ。本文の「1 報ずつ端末に出すことはしない（リーベの決め）」）。出力の列の上限と落とし方（P3-TO-D-DROP）。終了の段と code。受信 1 回ごとの仕事は増えない（停止の時刻を読むのは、端末の 1 秒ごとの読みと status を打ったときだけ）",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p3-owner-stop-notice.json"
+        ]
+      },
+      {
+        "id": "P4-OSS-AC07",
+        "requirement": "【配送の commit、統合担当】改める他の条文（どれも行の中の置き換えで、行を足さない。spec の末尾への書き足しだけ例外）。(1) p3-owner-stop-notice.json の P3-OSN-AC02: 前「ミュートは呼ばれた時の時計で 1 回だけ判じ、後で mute が解けても出し直さない」→ 後「ミュートは呼ばれた時の時計で 1 回だけ判じ、後で mute が解けても出し直さない（止まっていることは P4-OWNER-STOP-STATE-001 が入力の行と status に出し続ける）」 (2) p3-cli-repl.json の P3-CLI-AC25 (3): 前「『、条件: <条件を AC15 (3) の書き方で>』を足す（notify の一覧の『(ミュート中: …)』と同じ言い方）。」→ 後「『、条件: <条件を AC15 (3) の書き方で>』を足す（notify の一覧の『(ミュート中: …)』と同じ言い方）。急ぐ側の owner が止まっている間は、ミュートの行のすぐ上に『  緊急地震速報などの処理: <HH:MM:SS> から停止中』『  FlEq を起動し直してください。』の 2 行（P4-OWNER-STOP-STATE-001）。」。P3-CLI-D-O3-STATUS（status の説明の字を決めた作者裁定）と P3-CLI-AC14 は変えない（説明の字を替えないため。P3-CLI-AC14 の行と P3-CLI-AC12 の行は P4-TERMINAL-WORDS-001 が先に置き換える） (3) p3-terminal-prompt.json の P3-TP-AC04 (1): 前「今のまま 1 字も変えない（P3-TL-T09 ほか既存の試験の期待を変えない）」→ 後「今のまま 1 字も変えない（P3-TL-T09 ほか既存の試験の期待を変えない。急ぐ側の owner が止まっている間の字だけは P4-OWNER-STOP-STATE-001 の AC02）」 (4) 同じ契約の P3-TP-AC05: 前「入らないとき（Q-TO6-NARROW）: (1) 桁数は」→ 後「入らないとき（Q-TO6-NARROW。急ぐ側の owner が止まっている間の枠の字と数は P4-OWNER-STOP-STATE-001 の AC03 で、その間も (1)(5)(6) は同じ）: (1) 桁数は」 (5) 同じ契約の P3-TP-AC10: 前「番号は dim、切断の字は connLost で出す。」→ 後「番号は dim、切断の字と停止の字（P4-OWNER-STOP-STATE-001）は connLost で出す。」 (6) p3-terminal-layout.json の P3-TL-AC10: 前「切断中は「HH:MM:SS から 切断中・ミュート中」（繋ぎ直しの回数と期限と条件を外す）」→ 後「切断中は「HH:MM:SS から 切断中・ミュート中」（繋ぎ直しの回数と期限と条件を外す。急ぐ側の owner が止まっている間は P4-OWNER-STOP-STATE-001 の AC02）」 (7) docs/specs/cli-terminal-output.md §9.1: 前「- 載せる情報が無いときの入力の行は、§6.1 の字のまま変えない。」→ 後「- 載せる情報が無いときの入力の行は、§6.1 の字のまま変えない（処理が止まっている間の字は §11）。」。§9.4: 前「- 枠を足すのは切断中と、繋がっている間のミュート中だけ。」→ 後「- 枠を足すのは切断中と、繋がっている間のミュート中と、処理が止まっている間（§11）だけ。」 (8) 同じ spec の §11 の末尾に続けて、AC02・AC03 の 56 桁と 130 桁の字の図、AC04 の status の図、色の役目を足す (9) 字を替えた契約の meta.sha256 を取り直す。(1)〜(7) の前の字は、起点 2b19e7dc でどれもその file に 1 か所ずつある。先に入る契約（P4-TERMINAL-WORDS-001 など）で字が替わっていれば、配送の時に前の字を数え直し、意味を変えずに今の字へ当てる",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-owner-stop-notice.json",
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-terminal-prompt.json",
+          "reconstruction/contracts/p3-terminal-layout.json",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-OSS-AC08",
+        "requirement": "最小実装・最小テスト: 足す仕組みは、HostStatus の任意の欄 urgentStoppedWallMs（急ぐ側の owner が止まった壁時計の時刻。止まっていなければ無い）1 つ。入力の行と status はどちらもこの欄を読む（無いと: 端末と REPL が別々に時刻を覚え、attach の前の停止を片方が落とす）。任意にするのは、HostStatus を組む既存の試験を変えないため（同じ型の dropCounts と同じ扱い）。新しい timer・設定・診断の reason・色の役目・export を足さない。試験は testMapping の 5 本だけで、既存の試験の期待は変えない",
+        "evidenceRefs": [
+          "AGENTS.md",
+          "reconstruction/contracts/p3-cli-repl.types.ts"
+        ]
+      },
+      {
+        "id": "P4-OSS-AC09",
+        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、次の 9 つの場面を製品の host・端末の出力・REPL で動かし、端末に出た行・入力の行・status の返事を時刻つきで並べる。統合担当が渡すのは、時刻ごとの出来事・打つ字・桁数・届ける電文だけで、期待の字は渡さない。場面: (1) 56 桁、全部をミュート。端末の書き出しを止める → 21:12 に急ぐ側の owner を止める → 1 MiB を越える行を出す → 書き出しを戻す → 入力の行、status → mute off → 入力の行、status (2) 56 桁、何も無い状態で急ぐ側の owner を止める → 入力の行、status → 緊急地震速報を 1 報届ける → 端末に出た行、入力の行 (3) (2) の後に回線を切る → 入力の行、status → 回線を戻す → 入力の行 (4) 130 桁で、停止の後に切断、さらに mute 30m → 入力の行 (5) 56 桁、大津波警報 3 地域の報（32-39_11_02_250206_VTSE41）の後に停止 → 入力の行を 20 秒、切断 → 20 秒 (6) 56 桁、南海トラフ地震臨時情報（巨大地震警戒）の報（selected_xml/74_01_04_200512_VYSE50）の後に停止 → 入力の行を 10 秒、切断 → 10 秒 (7) deferred の owner だけを止める → 入力の行、status (8) 停止なしで、切断・ミュートの入力の行を 56 桁と 130 桁で（直す前の木でも動かし、並べて比べる） (9) 標準出力が端末でない起動で停止 → 入力の行、status。止める道具（起点 2b19e7dc で読んだ）: 製品の CLI・npm run watch には owner を止める操作が無い。host.test.ts は node:worker_threads の Worker を vi.mock で差し替えて動いている owner の thread を控え、workerData の place が urgent の物に terminate()（exit が出る）か emit(\"error\") をする（P3-OSN-T01 の stopHost。file の中の関数で export は無い）。本物の host と本物の端末の出力は prompt-host.test.ts が、本物の端末の出力と runRepl は prompt-repl.test.ts が繋いでいるが、host・端末・runRepl の 3 つと owner の停止を 1 つに組んだ試験は無い（cli.test.ts は startP2Host と createTerminalOutput の両方を vi.mock で差し替える）。確かめの子は、この 3 file の組み方を合わせた使い捨ての試験 file を使い捨ての clone に作って動かす（配送に入れない。製品に止める口を足さない）。書き出しを止めるのは createTerminalOutput の write の done を呼ばない形、回線を切るのは試験の WebSocket の server の側、桁と TTY は process.stdout の columns と isTTY。統合担当は並べた結果を AC01〜AC04・AC06 の字と照らし（繋ぎ直しの回数と時刻は場面の実の値で読む）、違いがあれば配送しない",
+        "evidenceRefs": [
+          "reconstruction/test/host/host.test.ts",
+          "reconstruction/test/terminal/prompt-host.test.ts",
+          "reconstruction/test/terminal/prompt-repl.test.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-OSS-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-OSS-AC01"
+        ],
+        "behavior": "host.test.ts の P3-OWNER-STOP-NOTICE-001 の describe の中（P3-OSN-T01 の後。stopHost と ownerStopLine をそのまま使う）。deferred を止めた後の host.status() に停止の時刻が無い → urgent に error、続けて terminate（2 回の呼び出し）→ host.status() の停止の時刻が、sink に 1 回渡った値・ERROR ownerStopped の timestamp と同じ。別の host で stop() を求めた後の error では時刻が無い。直す前の木で落ちる"
+      },
+      {
+        "testId": "P4-OSS-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-OSS-AC02",
+          "P4-OSS-AC05"
+        ],
+        "behavior": "prompt-current.test.ts の末尾。項目の無い端末で、停止だけ・＋ミュート（期限と条件つき）・＋切断・＋切断とミュートの 4 組を 56・80・130 桁で、AC02 (a)〜(f) の字と照らす。(c) の字の 75 桁と 74 桁の境目、繋がり直した後に (a) へ戻ること、clock・elapsed・uptime で同じ字、色ありの端末で括弧の中の字の全部が connLost 1 つで塗られることも見る。直す前の木で落ちる"
+      },
+      {
+        "testId": "P4-OSS-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-OSS-AC03"
+        ],
+        "behavior": "prompt-current.test.ts の末尾。56 桁で 1 周の枠の字を全部照らす: 大津波警報 3 件（TSUNAMI）の停止だけ（4 枠）と停止・切断（4 枠）、巨大地震警戒 1 件（WARNING）の停止だけ（「停止中」と最後の枠）と停止・切断・ミュート（「切断中」と最後の枠）。80 桁で大津波警報 3 件の停止だけ（3 枠、時刻つき）と停止・切断（最後の枠が長い形）。直す前の木で落ちる"
+      },
+      {
+        "testId": "P4-OSS-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-OSS-AC01"
+        ],
+        "behavior": "owner-stop.test.ts。実不具合（台帳 204）。書き出しの done を呼ばない端末に、条件なしのミュートで ownerStopped を渡し、host の状態に停止の時刻を入れ、1 MiB を越える行を積んでから書き出しを戻す。期待: 出た字に『件の表示を省きました』があり、停止の帯の見出しが無く、入力の行は『FlEq [21:12:00 から 緊急処理停止・ミュート中]> 』。ミュートを解くと『FlEq [21:12:00 から 緊急処理停止]> 』。直す前の木で、入力の行が時計の字であることで落ちる"
+      },
+      {
+        "testId": "P4-OSS-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-OSS-AC04"
+        ],
+        "behavior": "repl.test.ts の末尾。停止の時刻を持つ host で status を打ち、出力の全部の行が AC04 の並び（停止の 2 行がミュートの行のすぐ上）。切断中（試行 2）でも同じ置き場。直す前の木で落ちる。停止の無い status の字は既存の P3-CLI-T11 (d) が見る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "sequence の参照（sequences.json を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。変える行を «» で引く物は起点で 0 件なので、行を足さなければ FAIL は出ない想定。出たら成果物に列挙する"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/host/ reconstruction/test/terminal/ reconstruction/test/cli/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "本契約の試験と近くの試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験（Mac mini で回す）"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 --sequence.shuffle reconstruction/test/terminal/ reconstruction/test/cli/",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "process.stdout の桁と module スコープの readline の fake を触るので順を変えて回す（Mac mini で回す）"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の build）。統合担当の Mac mini のゲートで受け持つ"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の試験）。統合担当の Mac mini のゲートで受け持つ"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T04 を書いて走らせ、入力の行が時計の字であることで落ちるのを確かめて報告する。落ち方が違えば止めて報告する",
+      "最小実装・最小テスト（P4-OSS-AC08）: testMapping の 5 本のほかに試験を足さない。各試験の対応を 1 行で書く",
+      "既存の試験の期待は変えない。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する",
+      "参考・非拘束: 今の promptFrame は、項目の枠の頭を 2 段（narrow と bare）持つ。停止の字をこの 2 段と full・spare に渡せば、promptFrame を変えずに AC03 の字が出る（Q-OSS-WIDTHS）。重なりの長い形と短い形は、渡す前に桁数で選ぶ",
+      "残存として成果物に書く: (1) 56 桁で停止と切断が重なり、長い項目がある間は、停止の字が 5×(項目の数＋1) 秒のうち 5 秒だけ出る (2) 停止中は繋がっているかを入力の行の ● で見分けられない（切断中は「切断中」が出る。まだ一度も繋がっていない間は status で読む） (3) 停止の時刻に日付が無い (4) 標準出力が端末でない起動では、入力の行に停止が出ず、status だけに出る"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-OSS-SHOW",
+        "owner": "user",
+        "blocks": [
+          "P4-OSS-AC02",
+          "P4-OSS-AC03",
+          "P4-OSS-T02",
+          "P4-OSS-T03"
+        ],
+        "resolveBy": "baseOid を割り当てる前に、作者の答えと本文に無い 3 つの字（P4-OSS-D-MUTE-DETAIL・P4-OSS-D-MANY-ITEMS・P4-OSS-D-SECONDS-56）を作者に見せる。答えが B なら、その分岐の条文と試験を直す",
+        "requiredEvidence": [
+          "作者に見せた字（21:12:00 の停止の場面、56 桁の 1 周の枠の字）",
+          "作者の答えの字と時刻"
+        ]
+      }
+    ]
+  }
+}
