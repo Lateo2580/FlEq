@@ -1597,7 +1597,7 @@ import { createTerminalOutput } from "../../src/terminal/output";
 const DAY_MS = 24 * 60 * MINUTE;
 const tagOf = (tag: string, text: string) => new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(text)?.[1] ?? null;
 const atOf = (text: string) => Date.parse(tagOf("ReportDateTime", text)!);
-const typeOf = (text: string) => /<Title>津波警報/.test(text) ? "VTSE41" : /<Title>噴火警報/.test(text) ? "VFVO50" : /<Title>指定河川/.test(text) ? "VXKO50" : /<Title>北海道/.test(text) ? "VYSE60"
+const typeOf = (text: string) => /<Title>津波警報/.test(text) ? "VTSE41" : /<Title>火山現象に関する海上警報/.test(text) ? "VFSV52" : /<Title>噴火警報/.test(text) ? "VFVO50" : /<Title>指定河川/.test(text) ? "VXKO50" : /<Title>北海道/.test(text) ? "VYSE60"
   : /<Title>南海トラフ/.test(text) ? "VYSE50" : /（集約通報）/.test(text) ? "VPWS50" : /（土砂）/.test(text) ? "VPWW56" : /（暴風）/.test(text) ? "VPWW58" : /特別警報報知/.test(text) ? "VPNO50" : "VPWW55";
 const TR_UNITS: Readonly<Record<string, RuntimeUnitId>> = { VTSE41: "U-T", VFVO50: "U-V", VXKO50: "U-R", VYSE60: "U-N", VYSE50: "U-N", VPWW56: "U-L" };
 // 発表と送信の時刻（Control/DateTime）を一緒に替える（新旧は送信の時刻でも比べる）。
@@ -1704,6 +1704,14 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
       expect(text).toContain("前の区分");
       expect(recoveredTitles(await h.recover([text]))).toEqual(titles);
     }
+    // (i) live で X に津波警報 → 見ていない報で X は注意報・Y に津波警報 → 「A B」で取消。途中の報は出さず、最後に採った取消だけが出る。要約の件数は live の 1 だけ。
+    const i = await trWorld(T0);
+    await i.live(trForecast(A, T0, "51"));
+    i.moveTo(T0 + 3 * MINUTE);
+    const moved = vtse41({ eventId: A, at: jst(T0 + MINUTE), areas: [{ code: "311", name: "千葉県内房", kind: "62" }, { code: "312", name: "千葉県九十九里・外房", kind: "51" }] });
+    expect(recoveredTitles(await i.recover([moved, trForecast(`${A} 20991231000802`, T0 + 2 * MINUTE, "51", "取消")]))).toEqual([`${title}（再取得）`]);
+    // (j) 記録なし → Area/Code の無い区域の警報解除。
+    expect(recoveredTitles(await (await trWorld(T0 + 2 * MINUTE)).recover([vtse41({ eventId: A, at: jst(T0 + MINUTE), areas: [{ name: "千葉県内房", kind: "50" }] })]))).toEqual([AGAIN]);
   });
 
   const KIND33 = /(<Kind>\s*<Name>)レベル５大雨特別警報(<\/Name>\s*<Code>)33(<\/Code>)/g;
@@ -1718,6 +1726,11 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
   it("P4-TR-T02 contractBoundary: 対象の段の範囲と、出さない報（分野の表）", async () => {
     const volcano = uwText("45_02_01_200522_VFVO50"), flood = uwText("16_11_01_260312_VXKO50"), investigating = nankaiXml("74_01_01_200512_VYSE50"), alert = nankaiXml("74_01_04_200512_VYSE50");
     const training = uwText("32-39_12_02_250206_VTSE41");
+    const marine = timed(uwText("46_01_01_170103_VFSVii").replaceAll("506", "315").replaceAll("桜島", "箱根山"), "2020-05-22T14:26:00+09:00");
+    const lastKind = (text: string, code: string) => text.replace(/(<LastKind>\s*<Name>[^<]*<\/Name>\s*<Code>)\d+/g, `$1${code}`);
+    // 福井の嶺北に暴風警報（前の区分は特別警報でない）も載る全国の報と、その後の府県の解除。
+    const stormy = itemAt(lowered("07:00"), "180010", (item) => item.replace("<Area>", "<Kind><Name>暴風警報</Name><Code>05</Code><Status>発表</Status></Kind><Area>"));
+    const clear = timed(uwText("18_00_01_260830_VPWW55_fukui_release"), day("11:55"));
     const landslide = uwText("15_16_01_241031_VPWW56").replace(/<Code>49<\/Code>/g, "<Code>39</Code>");
     // 暴風の報を福井の官署と区域に書き換える。石川の報は福井の危険警報の報から作る。
     const storm = timed(uwText("15_16_04_251222_VPWW58"), day("07:00")).replaceAll("稚内地方気象台", "福井地方気象台").replace(/(<Area>\s*<Name>[^<]*<\/Name>\s*<Code>)01/g, "$118");
@@ -1740,7 +1753,12 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
       { name: "取消で特別警報に戻る", live: [L5, LOWER], texts: [timed(uwCancel(LOWER, day("11:50")), day("11:50"))], titles: [`${WEATHER} 取消（再取得）`] },
       { name: "全国の報と府県の報がどちらも下げる", live: [L5], texts: [lowered("07:00"), LOWER], titles: [NATIONWIDE] },
       { name: "終了の報知が先に特別警報を消し、後の危険警報の報が続く", live: [L5], texts: [uwText("18_00_01_260830_VPNO50_switch"), timed(LOWER, day("11:50"))], titles: [`${WEATHER}（再取得）`] },
+      { name: "レベル 5 の後に海上警報を live で受けた火山", live: [marine], texts: [volcano], titles: ["噴火警報・予報 箱根山（再取得）"] },
+      { name: "記録なしで、前の区分がレベル 5 の火山", texts: [lastKind(volcano.replaceAll("<Code>15</Code>", "<Code>13</Code>"), "15")], titles: ["噴火警報・予報 箱根山（再取得）"] },
+      { name: "記録なしで、前の区分がレベル 5 の土砂", texts: [lastKind(uwText("15_16_01_241031_VPWW56"), "39")], titles: ["宗谷地方土砂災害警報・注意報（再取得）"] },
+      { name: "暴風警報も載る全国の報", texts: [stormy], titles: [NATIONWIDE] },
       // 0
+      { name: "府県の解除の後の、暴風警報も載る古い全国の報", live: [clear], texts: [stormy], titles: [] },
       { name: "津波注意報だけ", texts: [uwText("38-39_02_01_250206_VTSE41")], titles: [] },
       { name: "噴火警戒レベル 3", texts: [uwText("45_01_01_200522_VFVO50")], titles: [] },
       { name: "訓練の大津波警報", texts: [training], titles: [] },

@@ -84,4 +84,15 @@ describe("P3-TO-T12 定期要約（spec §6.2、AC11）", () => {
     expect(h.lines.findIndex((line) => line.startsWith("━"))).toBeLessThan(h.lines.indexOf(summaries[0]));
     await h.output.close();
   });
+
+  it("P4-TR-T04 contractBoundary / P4-TR-AC04: 取り直しで出した報は、ブロックは出るが件数に数えない", async () => {
+    const h = harness({ summaryInterval: 10 });
+    h.attach();
+    h.output.sink.recoveryDone({ kind: "recoveryDone", recoveryId: "r1", unit: "U-T", output: inputDoneOf("r1", null).output,
+      result: { kind: "adopted", generation: 1, inputs: [], cancelled: [], reports: [{ report: reportOf("32-39_11_02_250206_VTSE41.xml", "U-T"), always: false }] } });
+    vi.advanceTimersByTime(at(21, 30, 1) - Date.now());
+    expect(h.lines.filter((line) => line.startsWith("━") && line.includes("（再取得）"))).toHaveLength(1);
+    expect(h.lines.filter((line) => line.includes(" の受信 ── "))).toEqual(["── 21:20〜21:30 の受信 ── 受信なし"]);
+    await h.output.close();
+  });
 });
