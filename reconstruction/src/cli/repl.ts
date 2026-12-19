@@ -191,6 +191,14 @@ function formatDuration(ms: number): string {
   return remMin > 0 ? `${hour}時間${remMin}分` : `${hour}時間`;
 }
 const rulesText = (rules: readonly MuteRule[]): string => rules.map((rule) => `${LABELS[rule.category]}（${LEVEL_WORDS[rule.level]}）`).join("、");
+/** P4-MUTE-NOTE-001 AC05 (6): mute の注意文。条件の組を門と同じ notifyEnabled と sound で書き分ける。start は起動の 1 行の後半（S1〜S5）、そうでなければ返事の行（M0〜M5）。 */
+function muteNote(rules: readonly MuteRule[], settings: Readonly<NotificationSettings>, start: boolean): string {
+  if (rules.length === 0) return "  ミュートの間は、通知も音も出ません。";
+  const on = rules.filter((rule) => notifyEnabled(settings, rule.category)), off = rules.filter((rule) => !notifyEnabled(settings, rule.category));
+  if (on.length === 0) return start ? `条件の ${rulesText(off)}は notify で OFF なので、通知も音も出ません。` : `  ミュートの間は、通知も音も出ません。条件の ${rulesText(off)}は notify で OFF です。`;
+  const head = settings.sound ? "次に当たる通知は鳴ります: " : "次に当たる通知は出ます（sound off なので音は鳴りません）: ";
+  return `${start ? "" : "  ミュートの間も、"}${head}${rulesText(on)}。${off.length === 0 ? "" : `${rulesText(off)}は notify で OFF なので出ません。`}`;
+}
 const remaining = (mute: NonNullable<NotificationSettings["mute"]>, now: ClockReading): string =>
   mute.endsAtMonotonicMs == null ? "mute off まで" : `残り ${formatDuration(mute.endsAtMonotonicMs - now.monotonicMs)}`;
 
@@ -266,7 +274,7 @@ function muteStartLine(settings: Readonly<NotificationSettings>, clock: () => Cl
     const at = new Date(now.wallTimeMs + (mute.endsAtMonotonicMs - now.monotonicMs));
     text = `ミュート中です（${at.getMonth() + 1}月${at.getDate()}日 ${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")} まで。解除は mute off）。`;
   }
-  return mute.rules.length === 0 ? text : `${text}次に当たる通知は鳴ります: ${rulesText(mute.rules)}。`;
+  return mute.rules.length === 0 ? text : `${text}${muteNote(mute.rules, settings, true)}`;
 }
 
 type ReplOptions = Readonly<{
@@ -332,9 +340,13 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
     arm();
     saver.request();
     out(durationMs == null ? "  通知をミュートしました (mute off まで)。" : `  通知を ${formatDuration(durationMs)} ミュートしました。`);
-    // AC15 (3)（spec:3108）: mute の on の返事の後に、何が鳴り何が鳴らないかを 1 行。
-    out(rules.length === 0 ? "  ミュートの間は、通知も音も出ません。" : `  ミュートの間も、次に当たる通知は鳴ります: ${rulesText(rules)}。`);
+    // AC15 (3): mute の on の返事の後に、何が鳴り何が鳴らないかを 1 行（P4-MUTE-NOTE-001: 今の notify・sound で書き分ける）。
+    out(muteNote(rules, settings, false));
   };
+  // P4-MN-D-REPEAT=A: 条件のある mute の間の notify・sound は、変更の前後で注意文の字が変わるときだけ返事の後に 1 行。
+  const ruledNote = (): string | null =>
+    settings.mute != null && settings.mute.rules.length > 0 && muteActive(settings, clock().monotonicMs) ? muteNote(settings.mute.rules, settings, false) : null;
+  const noteIfChanged = (before: string | null) => { const after = ruledNote(); if (after != null && after !== before) out(after); };
 
   const notifyLines = (): string[] => {
     const now = clock(), active = settings.mute != null && muteActive(settings, now.monotonicMs) ? settings.mute : null;
@@ -379,9 +391,11 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
       case "notify": {
         const action = parsed.action;
         if (action.kind === "show") { notifyLines().forEach(out); return; }
+        const before = ruledNote();
         if (action.kind === "all") {
           changeNotify(NOTIFY_KEYS, action.enabled);
           out(action.enabled ? "  全通知を有効にしました" : "  全通知を無効にしました");
+          noteIfChanged(before);
           return;
         }
         const { category } = action, current = notifyEnabled(settings, category), head = `  ${LABELS[category]} (${category}): `;
@@ -389,16 +403,20 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
         if (action.enabled === current) { out(`${head}既に ${current ? "ON" : "OFF"} です`); return; }
         changeNotify([category], action.enabled);
         out(`${head}${action.enabled ? "ON" : "OFF"}`);
+        noteIfChanged(before);
         return;
       }
-      case "sound":
+      case "sound": {
         if (parsed.enabled == null) { out(`  通知音: ${settings.sound ? "ON" : "OFF"}`); out("  使い方: sound on / sound off"); return; }
+        const before = ruledNote();
         settings.sound = parsed.enabled;
         changed.sound = parsed.enabled;
         settings.version += 1;
         saver.request();
         out(`  通知音を ${parsed.enabled ? "ON" : "OFF"} にしました。`);
+        noteIfChanged(before);
         return;
+      }
       case "mute": mute(parsed.action); return;
       case "retry": out(RETRY_TEXT[host.reconnect()]); return;
       case "display": {

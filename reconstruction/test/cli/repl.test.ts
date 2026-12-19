@@ -548,3 +548,129 @@ describe("P4-UW5-T01 help の retry と status の説明（P4-USER-WORDS-005 AC0
     repl.close();
   });
 });
+
+describe("P4-MUTE-NOTE-001 mute の注意文を門が通すものから書く", () => {
+  const eewTry = (channel: "desktop" | "sound") => attempt("U-E", "normal/VXSE43/20240613000000", "critical", channel);
+  const tsunamiTry = (channel: "desktop" | "sound") => attempt("U-T", "normal/VTSE41/1", "critical", channel);
+  const start = (settings: NotificationSettings, clock = fakeClock().clock) => ({
+    repl: runRepl({ host: fakeHost(), settings, savedMute: undefined, displayPort: 7789, clock, onClose: () => {},
+      terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...terminalOptions() }),
+    gate: createNotificationGate(settings, clock),
+  });
+
+  // P4-MN-T01 regression (AC01): 実不具合（台帳 207）。notify eew off の後の mute eew:critical が「鳴ります」と書いていた。
+  it("T01 notify eew off の後の mute eew:critical は M3 を出し、門は段 category で止める", async () => {
+    const { repl, gate } = start(settingsOf());
+    stdout = "";
+    await type("notify eew off", "mute eew:critical");
+    expect(stdout).toBe("  緊急地震速報 (eew): OFF\n  通知をミュートしました (mute off まで)。\n"
+      + "  ミュートの間は、通知も音も出ません。条件の 緊急地震速報（最も重大な情報の音）は notify で OFF です。\n");
+    expect([gate(eewTry("desktop")), gate(eewTry("sound"))].map((verdict) => verdict.allow === false && verdict.stage)).toEqual(["category", "category"]);
+    await repl.idle();
+    repl.close();
+  });
+
+  // P4-MN-T02 acceptance (AC02): 起動の 1 行の後半 S2〜S5 と、時間つきの前半。
+  it("T02 起動の 1 行の後半は起動の時の設定で S2〜S5 を書き分ける", async () => {
+    const { muteStartLine } = await import("../../src/cli/repl");
+    const { now, clock } = fakeClock();
+    const rule = (category: LegacyNotifyCategory, level: "warning" | "critical") => ({ category, level });
+    const line = (notify: NotificationSettings["notify"], sound: boolean, rules: ReturnType<typeof rule>[], endsAtMonotonicMs: number | null = null) =>
+      muteStartLine({ notify, sound, mute: { endsAtMonotonicMs, until: null, rules }, version: 0 }, clock);
+    expect(line({ eew: false }, true, [rule("eew", "critical")]))
+      .toBe("ミュート中です（mute off まで）。条件の 緊急地震速報（最も重大な情報の音）は notify で OFF なので、通知も音も出ません。");
+    const at = new Date(now.wallTimeMs + 3_600_000);
+    const until = `${at.getMonth() + 1}月${at.getDate()}日 ${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`;
+    expect(line({ eew: false }, true, [rule("eew", "critical")], now.monotonicMs + 3_600_000))
+      .toBe(`ミュート中です（${until} まで。解除は mute off）。条件の 緊急地震速報（最も重大な情報の音）は notify で OFF なので、通知も音も出ません。`);
+    expect(line({ eew: false }, true, [rule("eew", "critical"), rule("earthquake", "warning")]))
+      .toBe("ミュート中です（mute off まで）。次に当たる通知は鳴ります: 地震情報（警報の音以上）。緊急地震速報（最も重大な情報の音）は notify で OFF なので出ません。");
+    expect(line({}, false, [rule("tsunami", "critical")]))
+      .toBe("ミュート中です（mute off まで）。次に当たる通知は出ます（sound off なので音は鳴りません）: 津波情報（最も重大な情報の音）。");
+    expect(line({}, false, [rule("tsunami", "critical"), rule("tornado", "warning")]))
+      .toBe("ミュート中です（mute off まで）。次に当たる通知は出ます（sound off なので音は鳴りません）: 津波情報（最も重大な情報の音）。竜巻注意情報（警報の音以上）は notify で OFF なので出ません。");
+  });
+
+  // P4-MN-T03 acceptance (AC03): mute の後の notify で注意文の字が変わるときだけ、返事の後に 1 行。
+  it("T03 条件のある mute の間の notify は、注意文の字が変わるときだけ返事の後に M2・M3 を出す", async () => {
+    const { repl, gate } = start(settingsOf());
+    const reply = async (line: string) => { stdout = ""; await type(line); return stdout; };
+    expect(await reply("mute 1h eew:critical,earthquake:warning")).toBe("  通知を 1時間 ミュートしました。\n"
+      + "  ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）、地震情報（警報の音以上）。\n");
+    expect(await reply("notify eew off")).toBe("  緊急地震速報 (eew): OFF\n"
+      + "  ミュートの間も、次に当たる通知は鳴ります: 地震情報（警報の音以上）。緊急地震速報（最も重大な情報の音）は notify で OFF なので出ません。\n");
+    expect(await reply("notify weather off")).toBe("  気象警報・注意報 (weather): OFF\n");
+    expect(await reply("notify all:off")).toBe("  全通知を無効にしました\n"
+      + "  ミュートの間は、通知も音も出ません。条件の 緊急地震速報（最も重大な情報の音）、地震情報（警報の音以上）は notify で OFF です。\n");
+    expect(await reply("notify eew on")).toBe("  緊急地震速報 (eew): ON\n"
+      + "  ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。地震情報（警報の音以上）は notify で OFF なので出ません。\n");
+    expect([gate(eewTry("desktop")).allow, gate(eewTry("sound")).allow]).toEqual([true, true]);
+    await repl.idle();
+    repl.close();
+  });
+
+  // P4-MN-T04 acceptance (AC04): sound off の M4・M5 と、sound on の後の M1。
+  it("T04 sound off の間の mute は M4・M5、sound の切替は返事の後に注意文を出す", async () => {
+    const { repl, gate } = start(settingsOf());
+    const reply = async (line: string) => { stdout = ""; await type(line); return stdout; };
+    expect(await reply("sound off")).toBe("  通知音を OFF にしました。\n");
+    expect(await reply("mute 1h tsunami:critical")).toBe("  通知を 1時間 ミュートしました。\n"
+      + "  ミュートの間も、次に当たる通知は出ます（sound off なので音は鳴りません）: 津波情報（最も重大な情報の音）。\n");
+    expect([gate(tsunamiTry("desktop")), gate(tsunamiTry("sound"))].map((verdict) => verdict.allow || verdict.stage)).toEqual([true, "sound"]);
+    expect(await reply("sound on")).toBe("  通知音を ON にしました。\n  ミュートの間も、次に当たる通知は鳴ります: 津波情報（最も重大な情報の音）。\n");
+    expect(await reply("sound off")).toBe("  通知音を OFF にしました。\n"
+      + "  ミュートの間も、次に当たる通知は出ます（sound off なので音は鳴りません）: 津波情報（最も重大な情報の音）。\n");
+    expect(await reply("mute 1h tsunami:critical,tornado:warning")).toBe("  通知を 1時間 ミュートしました。\n"
+      + "  ミュートの間も、次に当たる通知は出ます（sound off なので音は鳴りません）: 津波情報（最も重大な情報の音）。竜巻注意情報（警報の音以上）は notify で OFF なので出ません。\n");
+    await repl.idle();
+    repl.close();
+  });
+
+  // P4-MN-T05 contractBoundary (AC05 (1)〜(4)): 既定 OFF の分野、条件の無い mute、mute の無い時・明けた後、設定を変えない返事。
+  it("T05 既定 OFF の分野は M3、注意文の字が変わらない返事には行を足さない", async () => {
+    const reply = async (...lines: string[]) => { stdout = ""; await type(...lines); return stdout; };
+    // (1)
+    let { repl } = start(settingsOf());
+    expect((await reply("mute tornado:warning")).split("\n")[1]).toBe("  ミュートの間は、通知も音も出ません。条件の 竜巻注意情報（警報の音以上）は notify で OFF です。");
+    await repl.idle();
+    repl.close();
+    // (2)
+    ({ repl } = start(settingsOf()));
+    expect(await reply("mute 30m", "notify eew off", "sound off"))
+      .toBe("  通知を 30分 ミュートしました。\n  ミュートの間は、通知も音も出ません。\n  緊急地震速報 (eew): OFF\n  通知音を OFF にしました。\n");
+    await repl.idle();
+    repl.close();
+    // (3) mute の無い時と、条件のある mute が明けた後
+    const { clock, advance } = fakeClock();
+    ({ repl } = start(settingsOf(), clock));
+    expect(await reply("notify eew off")).toBe("  緊急地震速報 (eew): OFF\n");
+    await reply("mute 1m eew:critical");
+    advance(60_001);
+    expect(await reply("notify eew on")).toBe("  緊急地震速報 (eew): ON\n");
+    await repl.idle();
+    repl.close();
+    // (4) 条件のある mute の間でも、設定を変えない返事と条件に関わらない変更には足さない
+    ({ repl } = start(settingsOf({ eew: false })));
+    await reply("mute eew:critical", "sound off");
+    const out = await reply("notify eew off", "notify eew", "notify", "sound", "notify connection off", "notify weather off", "sound off");
+    expect(out).toContain("  緊急地震速報 (eew): 既に OFF です\n");
+    expect(out.endsWith("  気象警報・注意報 (weather): OFF\n  通知音を OFF にしました。\n")).toBe(true);
+    expect(out).not.toContain("ミュートの間");
+    await repl.idle();
+    repl.close();
+  });
+
+  // P4-MN-T06 acceptance (AC06): 比べの場面。通知が出る組だけの時は今と同じ字で、門も通す。
+  it("T06 空の設定の mute eew:critical は今と同じ M1・S1 で、門は通す", async () => {
+    const { muteStartLine } = await import("../../src/cli/repl");
+    const settings = settingsOf(), { clock } = fakeClock();
+    const { repl, gate } = start(settings, clock);
+    stdout = "";
+    await type("mute eew:critical");
+    expect(stdout).toBe("  通知をミュートしました (mute off まで)。\n  ミュートの間も、次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。\n");
+    expect(muteStartLine(settings, clock)).toBe("ミュート中です（mute off まで）。次に当たる通知は鳴ります: 緊急地震速報（最も重大な情報の音）。");
+    expect([gate(eewTry("desktop")).allow, gate(eewTry("sound")).allow]).toEqual([true, true]);
+    await repl.idle();
+    repl.close();
+  });
+});
