@@ -379,7 +379,7 @@ describe("P2 unit wiring (A1 route, A3 composition root)", () => {
     // P3-NL-AC04 (6): 期限の来た U-E の記録は通知の印（retainUntil）。
     const state: RuntimeState = { ...initial, units: { ...initial.units, "U-E": { ...initial.units["U-E"],
       notices: [{ eventId: "20240417231454", operation: "normal", firstReportNotified: true, warningNotified: true, vxse45Accepted: false,
-        deliveryEvidence: "possible", notifiedMaximumRank: -1, notifiedWarningAreas: "0", retainUntil: clock.wallTimeMs, families: [] }] } },
+        deliveryEvidence: "possible", closed: false, notifiedMaximumRank: -1, notifiedWarningAreas: "0", retainUntil: clock.wallTimeMs, families: [] }] } },
       deadlines: { "U-E": { wallTimeMs: clock.wallTimeMs, monotonicMs: null }, "U-W": null, "U-F": null, "U-T": null, "U-Q": null, "U-N": null,
         "U-V": null, "U-L": null, "U-R": null, "U-B": null, "U-M": null, "U-Y": null } };
     const material = decode("37_01_01_240613_VXSE43", "VXSE44", (xml) => xml

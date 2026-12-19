@@ -330,7 +330,7 @@ function noticed(mark: EewNoticeMark | undefined, family: EewFamily, source: Rep
 // 欄ごとの比べ（family 2 件・種類 2 件まで）。同じなら印の配列を作り直さず、保存世代も進めない。
 function sameMark(left: EewNoticeMark, right: EewNoticeMark): boolean {
   return left.firstReportNotified === right.firstReportNotified && left.warningNotified === right.warningNotified
-    && left.vxse45Accepted === right.vxse45Accepted && left.deliveryEvidence === right.deliveryEvidence
+    && left.vxse45Accepted === right.vxse45Accepted && left.deliveryEvidence === right.deliveryEvidence && left.closed === right.closed
     && left.notifiedMaximumRank === right.notifiedMaximumRank && left.notifiedWarningAreas === right.notifiedWarningAreas
     && left.retainUntil === right.retainUntil && left.families.length === right.families.length
     && left.families.every((item, at) => {
@@ -522,7 +522,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
     // 印の期限は intent を採った時の wall＋24 時間を下げない（ヘルツ r4 の P1。起点＋24 時間はもう過去でありうる）。family の記録は取消の報。
     const nextMark: EewNoticeMark = { eventId, operation: candidate.operation, firstReportNotified: mark?.firstReportNotified ?? false,
       warningNotified: mark?.warningNotified ?? false, vxse45Accepted: mark?.vxse45Accepted ?? false,
-      deliveryEvidence: mark?.deliveryEvidence ?? "unknown", notifiedMaximumRank: mark?.notifiedMaximumRank ?? -1,
+      deliveryEvidence: mark?.deliveryEvidence ?? "unknown", closed: true, notifiedMaximumRank: mark?.notifiedMaximumRank ?? -1,
       notifiedWarningAreas: mark?.notifiedWarningAreas ?? "0", retainUntil: Math.max(mark?.retainUntil ?? -Infinity, Math.ceil(input.clock.wallTimeMs) + GATE_MS),
       families: nextFamilies(mark?.families ?? [], candidate.source, candidate.family, true, "cancel") };
     const notices = placeNotice(state.notices, nextMark, markAt, state.gates, state.current, placed.intents);
@@ -614,8 +614,8 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
     : correction || candidate.terminal
     || (!mark?.vxse45Accepted || candidate.family !== "VXSE43")
       && (!mark?.firstReportNotified || warning && !mark.warningNotified);
-  const eligibleNotice = candidate.cancelled || candidate.family !== "VXSE43" || !mark?.vxse45Accepted;
-  let opportunity = notify && eligibleNotice;
+  const eligibleNotice = candidate.cancelled || candidate.family !== "VXSE43" || !mark?.vxse45Accepted, firstSwitch = !eligibleNotice && !correction && !candidate.terminal && mark != null && !mark.warningNotified && !mark.closed; // P3-EW43-AC01 (1): VXSE45 の後の VXSE43 は、警報を未通知で取消・最終報の事実も無い EventID の通常の報（最初の切替の報）だけ候補にする
+  let opportunity = notify && eligibleNotice || firstSwitch;
   const baseTitle = warning ? "緊急地震速報（警報）" : "緊急地震速報（予報）";
   const title = candidate.cancelled ? "[取消] 緊急地震速報" : correction ? `[訂正] ${baseTitle}` : baseTitle;
   // The notification label preserves bounds; the largest bound is only used to choose the maximum.
@@ -695,7 +695,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
     firstReportNotified: (mark?.firstReportNotified ?? false) || notified && !candidate.cancelled,
     warningNotified: (mark?.warningNotified ?? false) || notified && !candidate.cancelled && warning,
     vxse45Accepted: (mark?.vxse45Accepted ?? false) || candidate.family === "VXSE45",
-    deliveryEvidence,
+    deliveryEvidence, closed: (mark?.closed ?? false) || candidate.cancelled || candidate.terminal,
     notifiedMaximumRank: notified && warning && !candidate.cancelled
       ? Math.max(mark?.notifiedMaximumRank ?? -1, maximumRank) : mark?.notifiedMaximumRank ?? -1,
     notifiedWarningAreas: (notified && warning && !candidate.cancelled ? notifiedAreas | newWarningAreas : notifiedAreas).toString(16),

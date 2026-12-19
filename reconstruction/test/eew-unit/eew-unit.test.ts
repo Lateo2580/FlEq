@@ -8,7 +8,7 @@ import type { NotificationDeliveryState } from "../../contracts/p2-notification-
 import type { EewInput, EewNoticeMark, EewUnitState, EewUnitStep } from "../../contracts/p2-eew-unit.types";
 import corpus from "../../tools/corpus/sequences.json";
 import manifest from "../../tools/corpus/manifest.json";
-import { CheckpointCoordinator, INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES } from "../../src/checkpoint/checkpoint";
+import { CheckpointCoordinator, INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES } from "../../src/checkpoint/checkpoint";
 import type { CheckpointFileSystem, WritableCheckpoint } from "../../src/checkpoint/checkpoint";
 import type { DiagnosticFileSystem } from "../../src/checkpoint/persistent-diagnostic-sink";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
@@ -834,16 +834,16 @@ describe("P2 EEW unit", () => {
     expect(decoded).toMatchObject({ kind: "restored", state: { current: [], gates: [], intents: [{ id: state.intents[0].id }] } });
 
     // P3-NL-AC04 (7)(8): 印は 2,048 件まで。最長の印 2,048 件と予約込みで上限の pending を持つ世代に、H39 の欄と envelope・inputBoundary の
-    // 上限を足しても GENERATION_BYTES（2,097,152）の内に入る。
+    // 上限を足しても GENERATION_BYTES（2,162,688、P3-EW43-D-STORE=B）の内に入る。
     const raw = "2".repeat(40);
     const family = (name: "VXSE43" | "VXSE45") => ({ family: name, reportDateTimeRaw: raw, controlDateTimeRaw: raw,
       serialRaw: String(Number.MAX_SAFE_INTEGER), cancelled: false, kinds: ["report", "cancel"] as const });
     const longest = (index: number) => ({ eventId: String(10_000_000_000_000 + index), operation: "training" as const,
-      firstReportNotified: false, warningNotified: false, vxse45Accepted: false, deliveryEvidence: "unattempted" as const,
+      firstReportNotified: false, warningNotified: false, vxse45Accepted: false, deliveryEvidence: "unattempted" as const, closed: false,
       notifiedMaximumRank: -1, notifiedWarningAreas: "f".repeat(250), retainUntil: -Number.MAX_SAFE_INTEGER,
       families: [family("VXSE43"), family("VXSE45")] });
     const markBytes = Buffer.byteLength(JSON.stringify(longest(0))) + 1;
-    expect(markBytes).toBe(954);
+    expect(markBytes).toBe(969);
     const largest = pendingIntent();
     const fullIntents = [{ ...largest, payload: { ...largest.payload, body: largest.payload.body
       + "x".repeat(131_072 - Buffer.byteLength(JSON.stringify([largest])) - deliveryGrowth(largest)) } }];
@@ -854,8 +854,8 @@ describe("P2 EEW unit", () => {
     const formula = 2_048 * markBytes + 131_072 + LOSS_TALLY_MAX_BYTES + INPUT_BOUNDARY_MAX_BYTES
       + Buffer.byteLength(JSON.stringify({ ...fullEnvelope, payload: { ...fullPayload, intents: [], notices: [] } }));
     expect(Buffer.byteLength(JSON.stringify(fullEnvelope)) + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES).toBeLessThanOrEqual(formula);
-    // P3-UM-RES-09: 器は 2,097,152 にカード 8 枚の分（93,040）を足した値（カードを envelope に書くのは発注 3）。
-    expect(formula + 93_040).toBeLessThanOrEqual(eewUnitCodec.maxEnvelopeBytes!);
+    // P3-UM-RES-09: 器は 2,162,688 にカード 8 枚の分（UNREADABLE_CARDS_MAX_BYTES）を足した値（カードを envelope に書くのは発注 3）。
+    expect(formula + UNREADABLE_CARDS_MAX_BYTES).toBeLessThanOrEqual(eewUnitCodec.maxEnvelopeBytes!);
     expect(eewUnitCodec.decode(JSON.parse(JSON.stringify(fullPayload))).kind).toBe("restored");
     expect(eewUnitCodec.decode({ ...fullPayload, notices: [...fullPayload.notices, longest(2_048)] }).kind).toBe("invalid");
     for (const count of [127, 128, 129]) {
@@ -1397,7 +1397,7 @@ describe("P2 EEW unit", () => {
     expect(receive(restore(crossed.state, R0 + DAY + 180_000).state, final45, R0 + DAY + 181_000).intents).toEqual([]);
     // (5) 2,048 件の印があるときの新しい EventID の採用は、gate・current・pending の無い印のうち retainUntil の最小を捨て noticeMarkEvicted を出す。
     const mark = (index: number): EewNoticeMark => ({ eventId: String(10_000_000_000_000 + index), operation: "normal", firstReportNotified: true,
-      warningNotified: false, vxse45Accepted: false, deliveryEvidence: "possible", notifiedMaximumRank: -1, notifiedWarningAreas: "0",
+      warningNotified: false, vxse45Accepted: false, deliveryEvidence: "possible", closed: false, notifiedMaximumRank: -1, notifiedWarningAreas: "0",
       retainUntil: BASE_TIME + DAY + index, families: [{ family: "VXSE43", reportDateTimeRaw: "2024-04-17T23:00:00+09:00",
         controlDateTimeRaw: "2024-04-17T14:00:00Z", serialRaw: "1", cancelled: false, kinds: ["report"] }] });
     const evicting = receive({ ...emptyState(), notices: Array.from({ length: 2_048 }, (_, index) => mark(index)) }, first);
@@ -2156,5 +2156,145 @@ describe("P4-EEW-T10 acceptance / P4-EEW-AC01 (10): resends, unreadable Control/
     const gone = p4Tick(p4Delivered(n43, 1), 86_401);
     const same = p4Receive(gone.state, p4Report("VXSE43", "live", 0), 86_402);
     expect([p4Reason(same), same.state.current]).toEqual(["stale", []]);
+  });
+});
+
+describe("P3-EEW-WARNING43-001 the first switch report after a VXSE45 (R1 §3.1)", () => {
+  it("P3-EW43-T01 regression / AC01: a VXSE43 after a VXSE45 rings the warning once (場面 1)", () => {
+    const forecast = receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45"));
+    expect(forecast.intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([["desktop", "warning", "緊急地震速報（予報）"], ["sound", "warning", "緊急地震速報（予報）"]]);
+    const warned = receive(forecast.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"));
+    expect(warned.intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([["desktop", "critical", "緊急地震速報（警報）"], ["sound", "critical", "緊急地震速報（警報）"]]);
+    expect(warned.intents.map((item) => item.payload.body.startsWith("続報: "))).toEqual([false, false]);
+    const training = receive(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45", (xml) => withOperation(xml, "training"))).state,
+      decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => withOperation(xml, "training")));
+    expect(training.intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([["desktop", "critical", "【訓練】緊急地震速報（警報）"]]);
+  });
+
+  it("P3-EW43-T02 acceptance / AC01: the later VXSE45 warning version does not ring again (場面 2)", () => {
+    const forecast = receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45"));
+    const warned = receive(forecast.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"));
+    const later = receive(warned.state, decodeFixture("77_01_04_240613_VXSE45", "VXSE45"));
+    expect([forecast, warned, later].map((step) => step.intents.length)).toEqual([2, 2, 0]);
+  });
+
+  it("P3-EW43-T03 contractBoundary / AC01: the warning rings after the forecast was refused by full notifications (場面 3)", () => {
+    const refused = receive({ ...emptyState(), intents: Array.from({ length: 128 }, (_, index) => pendingIntent(`normal/VXSE43/${String(index).padStart(14, "0")}`)) }, decodeFixture("77_01_01_240613_VXSE45", "VXSE45"));
+    expect(refused.intents).toEqual([]);
+    const warned = receive(refused.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"), BASE_TIME + 15_001);
+    expect(warned.intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([["desktop", "critical", "緊急地震速報（警報）"], ["sound", "critical", "緊急地震速報（警報）"]]);
+  });
+
+  it("P3-EW43-T04 contractBoundary / AC01: a refused first switch report leaves the next VXSE43 as the first switch (場面 3)", () => {
+    const forecast = receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45"));
+    expect(forecast.intents).toHaveLength(2);
+    const refused = receive({ ...forecast.state, intents: Array.from({ length: 128 }, (_, index) => pendingIntent(`normal/VXSE43/${String(index).padStart(14, "0")}`)) }, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"));
+    expect(refused.intents).toEqual([]);
+    const second = receive(refused.state, decodeFixture("37_01_02_240613_VXSE43", "VXSE43"), BASE_TIME + 15_001);
+    expect(second.intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([["desktop", "critical", "緊急地震速報（警報）"], ["sound", "critical", "緊急地震速報（警報）"]]);
+    expect(second.intents.map((item) => item.payload.body.startsWith("続報: "))).toEqual([false, false]);
+  });
+
+  it("P3-EW43-T05 contractBoundary / AC02,AC03: the cancel fact survives encode, decode and restore (場面 6 の起動し直す形)", () => {
+    const cancelled = receive(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state, decodeFixture("77_01_33_240613_VXSE45", "VXSE45"),
+      Date.parse("2024-04-17T23:17:00+09:00"));
+    const saved = JSON.parse(JSON.stringify(eewUnitCodec.encode(cancelled.state)));
+    expect(eewUnitCodec.decode(saved).kind).toBe("restored");
+    const restored = reduceEewUnit(emptyState(), { kind: "restore", persisted: saved, clock: clock(Date.parse("2024-04-17T23:17:01+09:00")) });
+    const late = receive(restored.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"), Date.parse("2024-04-17T23:17:01+09:00"));
+    expect([late.decisions[0]?.decision, late.intents]).toEqual(["changed", []]);
+  });
+
+  it("P3-EW43-T06 contractBoundary / AC02 (4): a saved mark without the fact is not restored and U-E starts without marks", () => {
+    const saved = eewUnitCodec.encode(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state);
+    const old = JSON.parse(JSON.stringify({ ...saved, notices: saved.notices.map(({ closed: _closed, ...rest }) => rest) }));
+    expect(eewUnitCodec.decode(old).kind).toBe("invalid");
+    const restored = reduceEewUnit(emptyState(), { kind: "restore", persisted: old, clock: clock(BASE_TIME) });
+    expect([restored.decisions[0]?.decision, restored.state.notices]).toEqual(["rejected", []]);
+  });
+
+  it("P3-EW43-T07 contractBoundary / AC03: the VXSE43 follow-up after the first switch stays silent (場面 4)", () => {
+    const forecast = receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45"));
+    const warned = receive(forecast.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"));
+    const followUp = receive(warned.state, decodeFixture("37_01_02_240613_VXSE43", "VXSE43"), BASE_TIME + 15_001);
+    expect([forecast, warned, followUp].map((step) => step.intents.length)).toEqual([2, 2, 0]);
+  });
+
+  it("P3-EW43-T08 contractBoundary / AC03: a first VXSE43 that is a final report or a correction stays silent (場面 5、OVERLAP=B)", () => {
+    const forecast = receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state;
+    const final = receive(forecast, decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml.replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>"), "ew43-final"));
+    const corrected = receive(forecast, decodeFixture("37_01_01_240613_VXSE43", "VXSE43",
+      (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>"), "ew43-correction"));
+    expect([final, corrected].map((step) => [step.decisions[0]?.decision, step.intents.length])).toEqual([["changed", 0], ["changed", 0]]);
+  });
+
+  it("P3-EW43-T09 contractBoundary / AC03: a final VXSE43 arriving 200 seconds late stays silent (場面 5)", () => {
+    const forecast = receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state;
+    const late = receive(forecast, decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml.replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>"), "ew43-late-final"),
+      Date.parse("2024-04-17T23:14:59+09:00") + 200_000);
+    expect([late.decisions[0]?.decision, late.intents]).toEqual(["changed", []]);
+  });
+
+  it("P3-EW43-T10 contractBoundary / AC02,AC03: a late VXSE43 after the VXSE45 cancel stays silent (場面 6)", () => {
+    const cancelled = receive(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state, decodeFixture("77_01_33_240613_VXSE45", "VXSE45"),
+      Date.parse("2024-04-17T23:17:00+09:00"));
+    const late = receive(cancelled.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"), Date.parse("2024-04-17T23:17:01+09:00"));
+    expect([late.decisions[0]?.decision, late.intents]).toEqual(["changed", []]);
+  });
+
+  it("P3-EW43-T11 contractBoundary / AC02,AC03: new VXSE43 reports after the VXSE43 cancel stay silent (場面 7)", () => {
+    const cancelled = receive(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state, decodeFixture("37_01_03_240613_VXSE43", "VXSE43"),
+      Date.parse("2024-04-17T23:17:00+09:00"));
+    const renewed = receive(cancelled.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml
+      .replace(/<DateTime>[^<]*<\/DateTime>/, "<DateTime>2024-04-17T14:18:00Z</DateTime>")
+      .replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, "<ReportDateTime>2024-04-17T23:18:00+09:00</ReportDateTime>")
+      .replace("<Serial>1</Serial>", "<Serial>3</Serial>"), "ew43-renewed"), Date.parse("2024-04-17T23:18:00+09:00"));
+    const followUp = receive(renewed.state, decodeFixture("37_01_02_240613_VXSE43", "VXSE43", (xml) => xml
+      .replace(/<DateTime>[^<]*<\/DateTime>/, "<DateTime>2024-04-17T14:18:01Z</DateTime>")
+      .replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, "<ReportDateTime>2024-04-17T23:18:01+09:00</ReportDateTime>")
+      .replace("<Serial>2</Serial>", "<Serial>4</Serial>"), "ew43-renewed-2"), Date.parse("2024-04-17T23:18:01+09:00"));
+    expect([renewed, followUp].map((step) => [step.decisions[0]?.decision, step.intents.length])).toEqual([["changed", 0], ["changed", 0]]);
+  });
+
+  it("P3-EW43-T12 contractBoundary / AC02,AC03: a VXSE43 after the VXSE45 final report stays silent (場面 8)", () => {
+    const final = receive(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state, decodeFixture("77_01_01_240613_VXSE45", "VXSE45", (xml) => xml
+      .replace(/<DateTime>[^<]*<\/DateTime>/, "<DateTime>2024-04-17T14:15:00Z</DateTime>")
+      .replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, "<ReportDateTime>2024-04-17T23:15:00+09:00</ReportDateTime>")
+      .replace("<Serial>1</Serial>", "<Serial>2</Serial>")
+      .replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>"), "ew43-final-45"), Date.parse("2024-04-17T23:15:00+09:00"));
+    const late = receive(final.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"), Date.parse("2024-04-17T23:15:01+09:00"));
+    expect([late.decisions[0]?.decision, late.intents]).toEqual(["changed", []]);
+  });
+
+  it("P3-EW43-T13 contractBoundary / AC03: a VXSE43 with one area swapped after the VXSE45 warning version stays silent (場面 9)", () => {
+    const forecast = receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45"));
+    const warned = receive(forecast.state, decodeFixture("77_01_04_240613_VXSE45", "VXSE45"));
+    const swapped = receive(warned.state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43",
+      (xml) => xml.replaceAll("<Code>622</Code>", "<Code>999</Code>"), "ew43-swapped"));
+    expect([forecast, warned, swapped].map((step) => step.intents.length)).toEqual([2, 2, 0]);
+  });
+
+  it("P3-EW43-T14 acceptance / AC04: after the first switch report was stopped by the gate the VXSE45 warning version stays silent (減る側 X)", () => {
+    const warned = receive(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"));
+    expect(warned.intents).toHaveLength(2);
+    const later = receive(p4Delivered(warned, 1), decodeFixture("77_01_04_240613_VXSE45", "VXSE45"), p4At(2));
+    expect(later.intents).toEqual([]);
+  });
+
+  it("P3-EW43-T15 acceptance / AC04: a same-content VXSE45 final report replaces the pending warning with a normal sound (減る側 Y)", () => {
+    const warned = receive(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"));
+    const final = receive(warned.state, decodeFixture("77_01_04_240613_VXSE45", "VXSE45", (xml) => xml.replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>"), "ew43-final-04"), BASE_TIME + 1_000);
+    expect(final.intents.map((item) => [item.channel, item.payload.level, item.payload.body.startsWith("最終報: ")]))
+      .toEqual([["desktop", "normal", true], ["sound", "normal", true]]);
+    expect(final.state.intents.filter((item) => item.subject.split("/")[2] === "20240417231454")).toEqual(final.intents);
+  });
+
+  it("P3-EW43-T16 acceptance / AC04: after the first switch report expired before sounding the VXSE45 warning version stays silent (減る側 X)", () => {
+    const warned = receive(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"));
+    expect(warned.intents).toHaveLength(2);
+    const expired = reduceEewUnit(warned.state, { kind: "intentUpdate", clock: clock(p4At(16)), intentUpdate: warned.intents.map((item) =>
+      ({ ...item, attempts: 1, nextAttemptAt: p4At(16), disposition: "expired" as const, lossReason: "notificationExpired" as const })) });
+    const later = receive(expired.state, decodeFixture("77_01_04_240613_VXSE45", "VXSE45"), p4At(17));
+    expect(later.intents).toEqual([]);
   });
 });

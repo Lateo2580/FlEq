@@ -94,7 +94,7 @@ export type EewNoticeFamily = Readonly<{
 // （その EventID で最後に採った版の起点＋24 時間を下げない）と family ごとの記録（VXSE43・VXSE45 の 2 件まで、この順）。
 export type EewNoticeMark = Omit<EewNotificationLatch, "notifiedWarningAreas"> & Readonly<{
   notifiedWarningAreas: string;
-  retainUntil: number;
+  retainUntil: number; closed: boolean; // P3-EW43-AC02: その EventID で取消か最終報をどちらかの電文で採ったか（戻らない）。family の cancelled は後の報で偽に戻る
   families: readonly EewNoticeFamily[];
 }>;
 

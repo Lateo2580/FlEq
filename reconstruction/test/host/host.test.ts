@@ -2665,3 +2665,28 @@ it("P3-ECF-T01 (比べ): EEW の区分で繋がった接続は 10 分後に U-E 
   expect([server.sockets.length, server.sockets[0].readyState]).toEqual([1, 1]);
   expect((await snapshot(host.displayPort)).current.eew.items[0].confirmation.state).toBe("confirmed");
 });
+
+// P3-EW43-T17（AC07 (1)・(4)）: eew.forecast を許された接続では host が VXSE43 を U-E に渡さないので、配送の数は P3-EEW-WARNING43-001 の前と後で同じ。
+it("P3-EW43-T17 contractBoundary / P3-EW43-AC07: with eew.forecast in the start frame 77_01_01, 37_01_01 and 77_01_04 leave 2, 2 and 4 deliveries", async () => {
+  const server = await localServer();
+  const dirs = await directories();
+  rest.list = listing([]);
+  rest.start = opened(server.url, 73);
+  rest.close = async () => ({ kind: "ok" });
+  const observations: P2HostObservation[] = [];
+  const host = await startDmdata(dirs, observations);
+  await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1);
+  server.sockets[0].send(JSON.stringify({ type: "start", socketId: 73, classifications: ["eew.forecast", "eew.warning"], time: startTime() }));
+  await until(() => host.status().classifications?.join() === "eew.forecast,eew.warning");
+  server.sockets[0].send(dataFrame("VXSE45", readFileSync("test/fixtures/77_01_01_240613_VXSE45.xml", "utf8")));
+  await until(() => deliveries.delivered === 2);
+  // VXSE43 は受けた frame の処理の中で同期に捨てる（T0 の印は出て、mailbox に入れた T1 の印は出ない）。
+  server.sockets[0].send(dataFrame("VXSE43", vxse43));
+  await until(() => observations.filter((o) => o.kind === "marker" && o.point === "T0").length === 2);
+  const afterWarning = deliveries.delivered;
+  server.sockets[0].send(dataFrame("VXSE45", readFileSync("test/fixtures/77_01_04_240613_VXSE45.xml", "utf8")));
+  await until(() => deliveries.delivered >= 4);
+  const dropped = observations.filter((o) => o.kind === "marker" && o.point === "T0")[1];
+  const forwarded = observations.some((o) => o.kind === "marker" && o.point === "T1" && "inputId" in o && "inputId" in dropped && o.inputId === dropped.inputId);
+  expect([afterWarning, forwarded, deliveries.delivered]).toEqual([2, false, 4]);
+});

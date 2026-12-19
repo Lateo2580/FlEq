@@ -18,7 +18,7 @@ import { applyIntentUpdate, extendUnreadableNotices, freshState, readIntentState
 const SCHEMA = "p2-eew-unit-v5" as const;
 // P3-NL-AC04 (8)（置き値）: 2,048 件の印の上界と pending（予約込み 128 KiB）と H39 の欄と envelope・inputBoundary の上限を 64 KiB の倍数に切り上げる。
 // P3-UM-RES-09: 読めない報のカード 8 枚の分を足す（U-E の記録は印を持たない。カードを envelope に書くのは発注 3）。
-const GENERATION_BYTES = 2_097_152 + UNREADABLE_CARDS_MAX_BYTES;
+const GENERATION_BYTES = 2_162_688 + UNREADABLE_CARDS_MAX_BYTES; // P3-EW43-D-STORE=B: 印の欄（P3-EW43-AC02）を足した 2,048 件が入るよう 64 KiB の倍数で 1 段上げた
 const INTENT_BYTES = 128 * 1024;
 const NOTICE_LIMIT = 2_048;
 const encoder = new TextEncoder();
@@ -80,13 +80,13 @@ function noticeMark(value: unknown): EewNoticeMark | null {
     || !families.every((item): item is EewNoticeFamily => item != null) || families.length === 2 && families[0].family !== "VXSE43"
     || families.length === 2 && families[1].family !== "VXSE45"
     || typeof record.eventId !== "string" || !/^\d{14}$/.test(record.eventId) || !operation(record.operation)
-    || typeof record.firstReportNotified !== "boolean" || typeof record.warningNotified !== "boolean" || typeof record.vxse45Accepted !== "boolean"
+    || typeof record.firstReportNotified !== "boolean" || typeof record.warningNotified !== "boolean" || typeof record.vxse45Accepted !== "boolean" || typeof record.closed !== "boolean" // P3-EW43-AC02 (4): 欄の無い古い保存は受けない
     || !Number.isSafeInteger(record.notifiedMaximumRank) || Number(record.notifiedMaximumRank) < -1 || Number(record.notifiedMaximumRank) > 9
     // 区域は 0〜999 の bit（250 桁の 16 進まで、先頭の 0 なし）。
     || typeof record.notifiedWarningAreas !== "string" || !/^(?:0|[1-9a-f][0-9a-f]{0,249})$/.test(record.notifiedWarningAreas)
     || !Number.isSafeInteger(record.retainUntil)) return null;
   return { eventId: record.eventId, operation: record.operation, firstReportNotified: record.firstReportNotified,
-    warningNotified: record.warningNotified, vxse45Accepted: record.vxse45Accepted, deliveryEvidence: evidence,
+    warningNotified: record.warningNotified, vxse45Accepted: record.vxse45Accepted, deliveryEvidence: evidence, closed: record.closed,
     notifiedMaximumRank: Number(record.notifiedMaximumRank), notifiedWarningAreas: record.notifiedWarningAreas,
     retainUntil: Number(record.retainUntil), families };
 }
