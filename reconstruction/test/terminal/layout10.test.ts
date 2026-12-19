@@ -473,7 +473,7 @@ describe("P3-RRC 取り直しの採用で取消に進んだ待ちを外す", () 
   const qa = shortOf(reportOf(OA, "U-B", (xml) => xml.replace(/さいたま市/g, "川越市"))); // Q の本文を P と見分ける
   type RecoveryDone = Parameters<ReturnType<typeof createTerminalOutput>["sink"]["recoveryDone"]>[0];
   const recoveryDoneOf = (result: RecoveryDone["result"]): RecoveryDone => ({ kind: "recoveryDone", recoveryId: "r1", unit: "U-B", result, output: inputDoneOf("r", null).output });
-  const adopted = recoveryDoneOf({ kind: "adopted", generation: 1, inputs: [], cancelled: [P] });
+  const adopted = recoveryDoneOf({ kind: "adopted", generation: 1, inputs: [], cancelled: [P], reports: [] });
 
   it("T04 (a) 採用で P だけが外れ 60 秒で Q だけが出る (b) 期限の後で tick の前の採用では P が先に出る (c) generationConflict では外れない", () => {
     const a = sink();

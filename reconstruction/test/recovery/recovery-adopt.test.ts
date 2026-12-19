@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { ClockReading, MailboxEnvelope, RuntimeUnitId } from "../../contracts/p2-shared-runtime.types";
 import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
@@ -62,15 +62,17 @@ const xml = (text: string): BodyResult => ({ kind: "ok", bytes: Buffer.from(text
 const report = (eventId: string, atMs: number, areas: readonly Area[], operation: ListHead["operation"] = "normal") =>
   vtse41({ eventId, at: iso(atMs), operation, areas });
 
+type RecoveryDoneReply = Extract<OwnerReply, { kind: "recoveryDone" }>;
 // 試験の root と host の口。bodies は一覧の id → 本文、listed は run の中のきっかけの一覧の答え。
 // files は owner の保存の file system（保存の ack を止める試験が門を置く）、seeds は U-T の state を置く行（seeded()）。
 async function setup(files: CheckpointFileSystem = new MemoryFiles(), seeds?: ReturnType<typeof seeded>, probe = true,
   classifications: readonly DmdataClassification[] = ["telegram.earthquake"], startMs = T0) {
   let now: ClockReading = { wallTimeMs: startMs, monotonicMs: 1_000 };
   const snapshots: DisplaySnapshot[] = [];
+  let reflected: (reply: RecoveryDoneReply) => void = () => {}; // root が反映した採用（P4-TR の試験だけが本物の端末につなぐ）
   const diagnostics = new MemoryDiagnostics(), notification = manualAdapter();
   const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: notification.adapter,
-    checkpointFileSystem: files, diagnosticFileSystem: diagnostics, display: { publish: (snapshot) => { snapshots.push(snapshot); } },
+    checkpointFileSystem: files, diagnosticFileSystem: diagnostics, display: { publish: (snapshot) => { snapshots.push(snapshot); } }, onRecoveryDone: (reply) => { reflected(reply); },
     ...seeds == null ? {} : { runtimeCalls: { ...calls, units: seeds.units } } });
   await startHarness(h, "rec3", now, probe);
   let sequence = 0;
@@ -94,6 +96,7 @@ async function setup(files: CheckpointFileSystem = new MemoryFiles(), seeds?: Re
     get now() { return now; },
     advance(ms: number) { now = { wallTimeMs: now.wallTimeMs + ms, monotonicMs: now.monotonicMs + ms }; },
     set listed(value: (plan: readonly UnitWalk[]) => readonly UnitWalkResult[]) { listed = value; },
+    set reflected(value: (reply: RecoveryDoneReply) => void) { reflected = value; },
     get sequence() { return sequence; },
     next() { return ++sequence; },
     // 起動の辿りがそのまま起動の取り直しになる（AC02 (7)）。
@@ -1585,4 +1588,243 @@ describe("P3-H27-LIVE-UNITS-001: the U-T・U-N・U-V・U-R recovery H27 compares
       expect(h27Recovered(t, row.unit)).toEqual([["desktop", row.ring], ["sound", row.ring]]);
     });
   }
+});
+
+// P4-TERMINAL-RECOVERED-WARNING-001: 切断中に出た警報を取り直しの採用で端末に出す。root が反映した採用の口に本物の端末をつなぎ、書いた行を見る。
+import { createRenderer } from "../../src/terminal/format";
+import { createTerminalOutput } from "../../src/terminal/output";
+
+const DAY_MS = 24 * 60 * MINUTE;
+const tagOf = (tag: string, text: string) => new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(text)?.[1] ?? null;
+const atOf = (text: string) => Date.parse(tagOf("ReportDateTime", text)!);
+const typeOf = (text: string) => /<Title>津波警報/.test(text) ? "VTSE41" : /<Title>噴火警報/.test(text) ? "VFVO50" : /<Title>指定河川/.test(text) ? "VXKO50" : /<Title>北海道/.test(text) ? "VYSE60"
+  : /<Title>南海トラフ/.test(text) ? "VYSE50" : /（集約通報）/.test(text) ? "VPWS50" : /（土砂）/.test(text) ? "VPWW56" : /（暴風）/.test(text) ? "VPWW58" : /特別警報報知/.test(text) ? "VPNO50" : "VPWW55";
+const TR_UNITS: Readonly<Record<string, RuntimeUnitId>> = { VTSE41: "U-T", VFVO50: "U-V", VXKO50: "U-R", VYSE60: "U-N", VYSE50: "U-N", VPWW56: "U-L" };
+// 発表と送信の時刻（Control/DateTime）を一緒に替える（新旧は送信の時刻でも比べる）。
+const timed = (text: string, time: string) => uwAt(text, time).replace(/<DateTime>[^<]*<\/DateTime>/, `<DateTime>${new Date(Date.parse(time)).toISOString()}</DateTime>`);
+const bandTitle = (line: string) => /^━ (.*?) ━/.exec(line)?.[1] ?? null;
+
+const trOpen: (() => Promise<void>)[] = [];
+const closeTerminals = async () => { for (const close of trOpen.splice(0)) await close(); };
+async function trWorld(startMs: number, probe = true) {
+  const t = await setup(undefined, undefined, probe, ["telegram.earthquake", "telegram.weather", "telegram.volcano"], startMs);
+  const renderer = createRenderer(0), lines: string[] = [];
+  const terminal = createTerminalOutput({ clock: () => t.now, tipInterval: 0, notify: async () => {},
+    write: (batch, done) => { const text = renderer.render({ ...batch, columns: 80 }); if (text !== "") lines.push(...text.replace(/\n$/, "").split("\n")); done(); } });
+  // host と同じく、届いた順に inputDone を端末へ渡す（採用の返信の前に届いた分は先に渡す）。
+  let fed = 0, read = 0, attached = false, count = 0;
+  const feed = () => { for (; fed < t.h.delivered.length; fed += 1) { const { reply } = t.h.delivered[fed]; if (reply.kind === "inputDone") terminal.sink.inputDone(reply); } };
+  t.reflected = (reply) => { feed(); terminal.sink.recoveryDone(reply); };
+  const added = () => { feed(); const from = lines.slice(read); read = lines.length; return from; };
+  const w = {
+    t, added,
+    moveTo(ms: number) { if (ms > t.now.wallTimeMs) t.advance(ms - t.now.wallTimeMs); },
+    async live(text: string): Promise<readonly string[]> { w.moveTo(atOf(text) + 1_000); await uwLive(t, typeOf(text), text); return added(); },
+    // 取り直しの一覧に texts（受けた順）を載せて採用まで回す。before は最後の本文の応答を止めている間にすること。
+    async recover(texts: readonly string[], before?: () => Promise<unknown>): Promise<readonly string[]> {
+      const unit = TR_UNITS[typeOf(texts[0])] ?? "U-W", replies = t.recoveryReplies().length;
+      if (attached) { t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: t.sequence, clock: t.now }); t.advance(1_000); t.h.root.recordConnected(t.now.wallTimeMs); t.advance(60_000); }
+      let release = () => {};
+      const heads = texts.map((text, at): ListHead => {
+        const id = `tr${count += 1}`, status = tagOf("Status", text), operation = status === "訓練" ? "training" : status === "試験" ? "test" : "normal", body = xml(text);
+        t.bodies.set(id, before == null || at < texts.length - 1 ? body : () => new Promise((done) => { release = () => done(body); }));
+        return { ...head(id, "", t.now.wallTimeMs - 1_000 + at, operation), unit, headType: typeOf(text), eventId: tagOf("EventID", text), editorialOffice: tagOf("EditorialOffice", text), controlStatus: status ?? "" };
+      });
+      const listed: UnitWalkResult = { unit, kind: "listed", heads };
+      if (attached) { t.listed = (plan) => plan.map((walk) => walk.unit === unit ? listed : { unit: walk.unit, kind: "listed", heads: [] }); t.h.root.tick(t.now); }
+      else t.h.root.attachRecovery(t.io, { [unit]: walkStart(null, "empty", t.now.wallTimeMs, windowOf(unit)) }, Promise.resolve([listed]));
+      attached = true;
+      const ended = () => t.recoveryReplies().slice(replies).find((reply) => reply.result.kind !== "opened")?.result;
+      for (let turn = 0; turn < 8 && ended() == null; turn += 1) { await t.drive(); if (turn === 3 && before != null) { await before(); release(); } }
+      const result = ended();
+      // 採用できた取り直しは本文が全部当たっている（0 行が「本文を取らなかった」で通らないように）。
+      if (result?.kind === "adopted") expect(result.inputs.map((input) => input.result)).toEqual(texts.map(() => "adopted"));
+      w.last = result?.kind ?? null;
+      return added();
+    },
+    last: null as string | null,
+  };
+  trOpen.push(() => terminal.close());
+  return w;
+}
+const recoveredTitles = (lines: readonly string[]) => lines.flatMap((line) => { const title = bandTitle(line); return title == null ? [] : [title]; });
+const trForecast = (eventId: string, atMs: number, kind: string, infoType?: "取消") => vtse41({ eventId, at: jst(atMs), infoType, areas: [{ code: "311", name: "千葉県内房", kind }] });
+
+describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
+  const A = "20991231000801", AGAIN = "津波警報（再取得）";
+  afterEach(closeTerminals);
+
+  it("P4-TR-T01 acceptance: 切断中の津波警報・解除・段の下がり・取消が、採用の時に 1 ブロックだけ出る", async () => {
+    // (a) 実物の大津波警報。題名の後の行は live で受けた時と同じ。
+    const real = uwText("32-39_11_02_250206_VTSE41"), start = Date.parse("2011-03-11T14:52:00+09:00");
+    const live = await (await trWorld(start)).live(real), lost = await (await trWorld(start)).recover([real]);
+    expect(recoveredTitles(lost)).toEqual(["大津波警報・津波警報・津波注意報・津波予報（再取得）"]);
+    expect([lost.filter((line) => line.includes("（再取得）")).length, lost.some((line) => line.endsWith("14:49:00 発表 ━")), lost.some((line) => /岩手県 +巨大 /.test(line)), lost.some((line) => /宮城県 +巨大 +15:00/.test(line))])
+      .toEqual([1, true, true, true]);
+    const below = (lines: readonly string[]) => lines.slice(lines.findIndex((line) => bandTitle(line) != null) + 1);
+    expect(below(lost)).toEqual(below(live));
+
+    // (b) 警報 → 警報解除。同じ本文の 2 回目は 0 行。
+    const b = await trWorld(T0);
+    await b.live(trForecast(A, T0, "51"));
+    const released = trForecast(A, T0 + MINUTE, "50");
+    b.moveTo(T0 + 2 * MINUTE);
+    expect(recoveredTitles(await b.recover([released]))).toEqual([AGAIN]);
+    expect([await b.recover([released]), b.last]).toEqual([[], "adopted"]);
+    // (c) 警報 → 津波注意報解除（報の字からは警報だったと分からない）。
+    const c = await trWorld(T0);
+    await c.live(trForecast(A, T0, "51"));
+    c.moveTo(T0 + 2 * MINUTE);
+    expect(recoveredTitles(await c.recover([trForecast(A, T0 + MINUTE, "60")]))).toEqual([AGAIN]);
+    // (d) 記録なし → 警報解除だけ。
+    expect(recoveredTitles(await (await trWorld(T0 + 2 * MINUTE)).recover([released]))).toEqual([AGAIN]);
+    // (e) 取消。題名は live の取消の題名の全体の後に印。
+    const cancel = trForecast(A, T0 + MINUTE, "51", "取消"), liveCancel = await trWorld(T0), e = await trWorld(T0);
+    await liveCancel.live(trForecast(A, T0, "51"));
+    await e.live(trForecast(A, T0, "51"));
+    const [title] = recoveredTitles(await liveCancel.live(cancel));
+    e.moveTo(T0 + 2 * MINUTE);
+    expect(recoveredTitles(await e.recover([cancel]))).toEqual([`${title}（再取得）`]);
+    expect(title).toContain(" 取消");
+    // (f) 段の下がり。その後の live の警報は、取り直しで出した報と比べて引き上げになる。
+    const f = await trWorld(T0);
+    await f.live(trForecast(A, T0, "51"));
+    f.moveTo(T0 + 2 * MINUTE);
+    expect(recoveredTitles(await f.recover([trForecast(A, T0 + MINUTE, "62")]))).toEqual([AGAIN]);
+    expect((await f.live(trForecast(A, f.t.now.wallTimeMs, "51"))).filter((line) => line.includes("津波警報に引き上げ"))).toHaveLength(1);
+    // (g) 地震 A の警報と「A B」の警報解除を同じ採用で採る。
+    const g = await (await trWorld(T0 + 2 * MINUTE)).recover([trForecast(A, T0, "51"), trForecast(`${A} 20991231000802`, T0 + MINUTE, "50")]);
+    expect([recoveredTitles(g), g.some((line) => line.includes("警報解除"))]).toEqual([[AGAIN], true]);
+    // (h) live で津波注意報 → 見ていない津波警報 → 津波注意報に下がった報だけを取る。前の区分の字で 1。前の区分も注意報なら 0。
+    for (const [last, titles] of [["51", [AGAIN]], ["62", []]] as const) {
+      const h = await trWorld(T0);
+      await h.live(trForecast(A, T0, "62"));
+      h.moveTo(T0 + 2 * MINUTE);
+      const text = trForecast(A, T0 + MINUTE, "62").replace(/(<Category>\s*<Kind>[\s\S]*?<\/Kind>)(?:\s*<LastKind>[\s\S]*?<\/LastKind>)?/, `$1<LastKind><Name>前の区分</Name><Code>${last}</Code></LastKind>`);
+      expect(text).toContain("前の区分");
+      expect(recoveredTitles(await h.recover([text]))).toEqual(titles);
+    }
+  });
+
+  const KIND33 = /(<Kind>\s*<Name>)レベル５大雨特別警報(<\/Name>\s*<Code>)33(<\/Code>)/g;
+  // Body の Item のうち、区域 code のものだけを書き換える。
+  const itemAt = (text: string, code: string, change: (item: string) => string) => { const from = text.indexOf("<Body"); return text.slice(0, from)
+    + text.slice(from).replace(/<Item>[\s\S]*?<\/Item>/g, (item) => new RegExp(`<Code>${code}</Code>\\s*</Area>`).test(item) ? change(item) : item); };
+  const special = (item: string) => item.replace("<Area>", "<Kind><Name>レベル５大雨特別警報</Name><Code>33</Code><Status>発表</Status></Kind><Area>");
+  const day = (time: string) => `2026-08-30T${time}:00+09:00`;
+  const L5 = uwText("18_00_01_260830_VPWW55_fukui_L5"), LOWER = uwText("18_00_01_260830_VPWW55_fukui_downgrade"), BASE = uwText("synthetic_VPWS50_fukui_base");
+  const lowered = (time: string) => timed(BASE.replace(KIND33, "$1レベル４大雨危険警報$243$3"), day(time));
+
+  it("P4-TR-T02 contractBoundary: 対象の段の範囲と、出さない報（分野の表）", async () => {
+    const volcano = uwText("45_02_01_200522_VFVO50"), flood = uwText("16_11_01_260312_VXKO50"), investigating = nankaiXml("74_01_01_200512_VYSE50"), alert = nankaiXml("74_01_04_200512_VYSE50");
+    const training = uwText("32-39_12_02_250206_VTSE41");
+    const landslide = uwText("15_16_01_241031_VPWW56").replace(/<Code>49<\/Code>/g, "<Code>39</Code>");
+    // 暴風の報を福井の官署と区域に書き換える。石川の報は福井の危険警報の報から作る。
+    const storm = timed(uwText("15_16_04_251222_VPWW58"), day("07:00")).replaceAll("稚内地方気象台", "福井地方気象台").replace(/(<Area>\s*<Name>[^<]*<\/Name>\s*<Code>)01/g, "$118");
+    const ishikawa = timed(LOWER, day("07:05")).replaceAll("福井地方気象台", "金沢地方気象台").replace(/(<Area>\s*<Name>[^<]*<\/Name>\s*<Code>)18/g, "$117");
+    type Row = Readonly<{ name: string; live?: readonly string[]; texts: readonly string[]; at?: number; titles: readonly string[] }>;
+    const WEATHER = "福井県大雨警報・注意報", NATIONWIDE = "気象警報・注意報（集約通報） 全国（再取得）";
+    const rows: readonly Row[] = [
+      // 記録なしで 1
+      { name: "大雨特別警報", texts: [L5], titles: [`${WEATHER}（再取得）`] },
+      { name: "噴火警戒レベル 5", texts: [volcano], titles: ["噴火警報・予報 箱根山（再取得）"] },
+      { name: "洪水のレベル 5", texts: [flood], titles: ["指定河川洪水予報 最上川（再取得）"] },
+      { name: "土砂のレベル 5", texts: [landslide], titles: ["宗谷地方土砂災害警報・注意報（再取得）"] },
+      { name: "巨大地震警戒", texts: [alert], titles: ["南海トラフ地震臨時情報（再取得）"] },
+      { name: "後発地震注意情報", texts: [nankaiXml("80_01_01_240821_VYSE60")], titles: ["北海道・三陸沖後発地震注意情報（再取得）"] },
+      { name: "前の区分が特別警報の危険警報", texts: [LOWER], titles: [`${WEATHER}（再取得）`] },
+      // live の後で 1
+      { name: "洪水 5 → 3", live: [flood], texts: [uwText("16_11_02_260312_VXKO50").replace(/<Code>51<\/Code>/g, "<Code>31</Code>")], titles: ["指定河川洪水予報 最上川（再取得）"] },
+      { name: "噴火 5 → 3", live: [volcano], texts: [timed(volcano.replaceAll("<Code>15</Code>", "<Code>13</Code>"), "2020-05-22T14:26:00+09:00")], titles: ["噴火警報・予報 箱根山（再取得）"] },
+      { name: "全国の報が下げる（端末の最後の表と同じ）", live: [lowered("06:40"), L5], texts: [lowered("07:00")], titles: [NATIONWIDE] },
+      { name: "取消で特別警報に戻る", live: [L5, LOWER], texts: [timed(uwCancel(LOWER, day("11:50")), day("11:50"))], titles: [`${WEATHER} 取消（再取得）`] },
+      { name: "全国の報と府県の報がどちらも下げる", live: [L5], texts: [lowered("07:00"), LOWER], titles: [NATIONWIDE] },
+      { name: "終了の報知が先に特別警報を消し、後の危険警報の報が続く", live: [L5], texts: [uwText("18_00_01_260830_VPNO50_switch"), timed(LOWER, day("11:50"))], titles: [`${WEATHER}（再取得）`] },
+      // 0
+      { name: "津波注意報だけ", texts: [uwText("38-39_02_01_250206_VTSE41")], titles: [] },
+      { name: "噴火警戒レベル 3", texts: [uwText("45_01_01_200522_VFVO50")], titles: [] },
+      { name: "訓練の大津波警報", texts: [training], titles: [] },
+      { name: "試験の大津波警報", texts: [training.replace("<Status>訓練</Status>", "<Status>試験</Status>")], titles: [] },
+      { name: "同じ府県の別の現象", live: [L5], texts: [storm], titles: [] },
+      { name: "特別警報の終了の報知だけ", live: [L5], texts: [uwText("18_00_01_260830_VPNO50_switch")], titles: [] },
+      { name: "下がった後の、古い全国の特別警報の表", live: [LOWER], texts: [BASE], titles: [] },
+      { name: "対象の段の区域が全部負けた全国の表（AC02 の (iv)）", live: [L5, ishikawa], texts: [itemAt(lowered("07:00"), "170000", special)], titles: [] },
+      // 南海トラフ
+      { name: "調査中と巨大地震警戒を同じ採用で", texts: [investigating, alert], titles: ["南海トラフ地震臨時情報（再取得）"] },
+      { name: "期限の切れた巨大地震警戒", texts: [alert], at: atOf(alert) + 15 * DAY_MS, titles: [] },
+    ];
+    const results: [string, readonly string[], string | null][] = [];
+    for (const row of rows) {
+      const w = await trWorld(atOf(row.live?.[0] ?? row.texts[0]));
+      for (const text of row.live ?? []) await w.live(text);
+      w.moveTo(row.at ?? Math.max(...row.texts.map(atOf)) + MINUTE);
+      const lines = await w.recover(row.texts);
+      results.push([row.name, row.titles.length === 0 ? lines : recoveredTitles(lines), w.last]);
+      await closeTerminals();
+    }
+    expect(results).toEqual(rows.map((row) => [row.name, row.titles, "adopted"]));
+  }, 120_000);
+
+  it("P4-TR-T03 contractBoundary: 二度出さない・当て直し・捨てた取り直し・反映されない返信・全国の表", async () => {
+    const ids = (w: Awaited<ReturnType<typeof trWorld>>, unit: "U-T" | "U-W") => { const intents: readonly Readonly<{ id: string }>[] = w.t.h.unit(unit).intents; return intents.map((intent) => intent.id); };
+    // (a) live で出した警報と同じ本文。
+    const a = await trWorld(T0), warning = trForecast(A, T0, "51");
+    await a.live(warning);
+    const rung = ids(a, "U-T");
+    expect([await a.recover([warning]), a.last, ids(a, "U-T")]).toEqual([[], "adopted", rung]);
+    expect(rung).toHaveLength(2);
+    // (b) 本文の応答を止めている間に live で新しい報を受けた古い警報は、当て直しで負ける。
+    const b = await trWorld(T0 + MINUTE);
+    const shown = await b.recover([warning], async () => { await uwLive(b.t, "VTSE41", trForecast(A, T0 + MINUTE, "52")); });
+    expect([recoveredTitles(shown), b.last, ids(b, "U-T").length]).toEqual([["津波警報"], "adopted", 2]);
+    // (c)(e) 28 通を越えた候補: 基点が変われば捨てて 0、変わらなければ 29 通とも出る。
+    const many = Array.from({ length: 29 }, (_, at) => trForecast(String(20991231000900 + at), T0, "51"));
+    const c = await trWorld(T0 + MINUTE);
+    const dropped = await c.recover(many, async () => { await uwLive(c.t, "VTSE41", trForecast(A, T0 + MINUTE, "62")); });
+    expect([recoveredTitles(dropped), c.last, ids(c, "U-T").length]).toEqual([["津波警報"], "generationConflict", 2]);
+    const e = await trWorld(T0 + MINUTE);
+    expect([recoveredTitles(await e.recover(many)), e.last]).toEqual([many.map(() => AGAIN), "adopted"]);
+    // (d) 発表から 7 時間の土砂の解除（前の区分はレベル 5）。記録が残らないので、消した記録があった時の 1 回だけ出る。
+    const soil = uwText("15_16_01_241031_VPWW56"), from = soil.indexOf("<Body");
+    const five = soil.replace(/<Code>49<\/Code>/g, "<Code>39</Code>");
+    const ended = timed(soil.slice(0, from) + soil.slice(from).replace(/<Code>[0-9]{2}<\/Code>/g, "<Code>39</Code>").replace(/<Status>[^<]*<\/Status>/g, "<Status>解除</Status>"), "2020-06-22T23:30:00+09:00");
+    for (const first of [[], [five]]) {
+      const d = await trWorld(atOf(soil));
+      for (const text of first) await d.live(text);
+      d.moveTo(atOf(ended) + 7 * 60 * MINUTE);
+      expect([recoveredTitles(await d.recover([ended])).length, d.last]).toEqual([first.length, "adopted"]);
+      expect([await d.recover([ended]), d.last]).toEqual([[], "adopted"]);
+    }
+    // (f) 採用の返信が、停止の期限を過ぎてから root に届く（同じ owner の後の返信も順のまま遅れる）。
+    const f = await trWorld(T0 + MINUTE, false);
+    let holding: string | null = null;
+    f.t.h.hold((place, reply) => { if (reply.kind === "recoveryDone" && reply.result.kind === "adopted") holding = place; return place === holding; });
+    await f.recover([warning]);
+    expect(f.t.h.held.map(({ reply }) => reply.kind)).toEqual(["recoveryDone"]);
+    const stopping = f.t.h.root.shutdownRuntime(f.t.sequence, f.t.now);
+    for (let turn = 0; turn < 50 && f.t.h.root.state.shutdown.stage !== "sideEffectFinalization"; turn += 1) await f.t.h.settle();
+    f.t.advance(20_000);
+    f.t.h.release((_, reply) => reply.kind === "recoveryDone");
+    expect([f.t.h.root.lateReplyCount, f.added(), f.t.h.root.state.mirror["U-T"].view]).toMatchObject([1, [], { forecasts: [] }]);
+    f.t.h.release();
+    await stopping;
+  }, 120_000);
+
+  it("P4-TR-T03 (g) contractBoundary: 全国の表は、新しい通知も段の下がりも無ければ前と同じ表を出さない", async () => {
+    const g = await trWorld(atOf(BASE)), intents = () => g.t.h.unit("U-W").intents.map((intent) => intent.id);
+    expect(recoveredTitles(await g.live(BASE))).toHaveLength(1);
+    const pending = intents();
+    expect(pending).toHaveLength(2);
+    g.moveTo(atOf(BASE) + 10_000);
+    expect([await g.recover([timed(BASE, "2026-08-30T06:50:05+09:00")]), g.last, intents()]).toEqual([[], "adopted", pending]);
+    // 市町村等の層だけに特別警報を足す（坂井市）。表は同じでも通知が 1 組できる。
+    const wider = (time: string) => timed(itemAt(BASE, "1821000", special), day(time));
+    g.moveTo(Date.parse(day("07:11")));
+    expect([recoveredTitles(await g.recover([wider("07:10")])).length, intents().filter((id) => !pending.includes(id)).length]).toEqual([1, 2]);
+    // 表の違う報（石川県も特別警報）を取り直した後、live の同じ表は 0 行。
+    const both = (time: string) => timed(itemAt(itemAt(BASE, "1821000", special), "170000", special), day(time));
+    g.moveTo(Date.parse(day("07:21")));
+    expect(recoveredTitles(await g.recover([both("07:20")]))).toHaveLength(1);
+    expect(await g.live(both("07:30"))).toEqual([]);
+  }, 120_000);
 });
