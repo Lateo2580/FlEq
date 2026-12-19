@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "64efbf293f255a4b73de23294efa53f0473f6d182fb6cf6a370b428103fefc88",
+    "sha256": "407678b3746bd2949bc94eebffdb9f0d2afe0a190b3bfbc0aa0e3714e79bc3a6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -512,9 +512,9 @@
         "id": "P4-NTS-AC02",
         "requirement": "発注 2。U-T の予報の通知の本文の区域の並び（R3）: (1) 受信の予報の通知で、entries を区分の重い順（majorWarning → warning → unknown → advisory → forecast、classOf の区分）に並べ、同じ区分の中は引き上がった区域を先に、その中は電文の順にする（安定な並べ替え）。先頭 3 区域と区分の名の並び（Set の順も同じ並べ替えの後の順）と headline は今どおり (2) 書き換えるのは :456〜:459 の行の中だけ（行を足さない。区分は :456 の candidate.areas から entries を組む時に classOf で持たせる。:456〜:459 を引く «» は無い）。P3-TSUNAMI-UNIT-001 の Q-NOTICE.payload の「escalation では上がった区域を先に並べる」は、統合担当が配送で「区分の重い順、同じ区分の中で上がった区域を先」に改める（AC12） (3) 計算量: 並べ替えは報 1 つの区域の数（電文の Item の数）の n log n で、全件×全件の走査をしない (4) 取り直しの引下げの通知（loweredNotice）の並びは変えない（outOfScope）",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:456 «23d4b33e0315d0ed»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:459 «d2f577bc573c48c8»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:460 «0063b3352dd7a687»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:461 «23d4b33e0315d0ed»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:464 «d2f577bc573c48c8»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:465 «0063b3352dd7a687»"
         ]
       },
       {
@@ -533,16 +533,16 @@
         "evidenceRefs": [
           "reconstruction/src/units/eew/eew-unit.ts:349 «38e27798ea46d61d»",
           "reconstruction/src/units/notice-mark.ts:224 «4cadb187e3f7c96e»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1003 «3f1a320637236f76»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1232 «c9dab632c2f2f76b»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:1008 «3f1a320637236f76»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:1237 «c9dab632c2f2f76b»",
           "reconstruction/src/units/seismic/seismic-unit.ts:774 «b933af310765c893»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:178 «b933af310765c893»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1119 «ddede1bb863e59aa»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:724 «ddede1bb863e59aa»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:729 «ddede1bb863e59aa»",
           "reconstruction/src/units/briefing/briefing-unit.ts:40 «d36b89350e869a5e»",
           "reconstruction/src/units/briefing/briefing-unit.ts:298 «f60eaf7841e7b39d»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1129 «9d658001e2514672»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:733 «9d658001e2514672»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:738 «9d658001e2514672»",
           "reconstruction/src/units/flood/flood-unit.ts:436 «c8170031e8c53ce3»"
         ]
       },
@@ -586,9 +586,9 @@
         "id": "P4-NTS-AC10",
         "requirement": "発注 3。通知の量（P4-NTS-D-VOLUME=A、作者裁定 2026-11-21 07:57）: (1) U-T の受信の予報で、今の採用の semantic が偽（effective・観測の変化・unavailable・warningComment・areas・unkeyedAreas が前の記録と同じ）で、引き上がった区域が無く（raised が空）、前の記録も次の記録も active で、訂正（infoRank 2）でも取消でもない報は intent を作らない。これは remaining（予報が active なら normal）の経路で、何も上がらない続報が毎回 normal の desktop＋音になっていた所 (2) 残るもの: 引き下げ（区分の最大が下がる報は areas が変わるので semantic が真）、区域の増減、発令・解除・取消・訂正、観測（VTSE51・VTSE52、別の経路の info）、余震の新しい EventID の注意報の発令 (3) 書き換えるのは adopt に渡す行（semantic を計算した次の行）の中だけで、fresh の欄を上の条件のとき空の配列にする（wasActive・raised・semantic はどれも関数の範囲で読める）。:462〜:469 は変えない（:462 は p3-currency-coverage.json:464 が «» で引く）。行を足さない (4) 既存の試験 tsunami-unit.test.ts の continued の期待（desktop:normal・sound:normal の pending）は、この裁定で意味が変わる期待なので、変える前に試験名・旧の期待・理由を報告し、統合担当の承認の後に書き換える (5) 効きの見込み: 統合担当の数え（repo の外の ~/dev/p4-n0-volume-count.md）で、N2 の全区間の同じ中身の大津波警報の続報 14 件（desktop 14・音 14）が消え、引き下げの 2 件は残る。2 回目の歩きの 60 秒 32 件は全部 U-E なので減らない（Q-NTS-VOLUME-COUNT）",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:454 «86eeba443ca06f60»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:468 «1fc8359a2cccd4c2»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:470 «a4d4d19d9299041d»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:459 «86eeba443ca06f60»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:473 «1fc8359a2cccd4c2»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:475 «a4d4d19d9299041d»",
           "reconstruction/test/tsunami-unit/tsunami-unit.test.ts:538 «c2dad0f1bb2894a4»"
         ]
       },
