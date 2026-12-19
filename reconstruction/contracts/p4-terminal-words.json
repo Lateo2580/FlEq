@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0a2402fd4ce257e64bd6ef7bd59120868d16249c",
-    "sha256": "168844002e1a8cca96b097fa8dd7c0b8a77a8c0d6f220c4c7666526c1ea069be",
+    "sha256": "182565f9d9b2d99fea1ea6a4b98e783278d858061d15d6dff1e456c6388149f4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -85,7 +85,7 @@
     "contractId": "P4-TERMINAL-WORDS-001",
     "mode": "implementation",
     "objective": "新築の端末の字を 3 つ直す。(1) `notify` の一覧で、名前が 14 字以上の 4 行（weatherWarningTimeseries・weatherExplanation・typhoonProbability・typhoonAnalysis）の名前と日本語の間に空白を 1 つ置く。場面: 20:04 に `notify` と打つと『  weatherWarningTimeseries気象警報・注意報時系列  OFF (wwt)』と、名前と日本語がつながって出る (2) P3-CLI-REPL-001 の条文に残った「18 分野」の字 4 か所を、コードと P3-CLI-AC24 (2) の 19 に合わせる（画面の字は変わらない。配送の改訂だけ） (3) 緊急地震速報の訂正の報で、端末の題名の末尾に「訂正」を出す（作者の答え「出す」、2026-12-19 22:27）。場面: 23:15:01 に第 5 報が訂正で届くと、通知は「[訂正] 緊急地震速報（警報）」なのに、端末は「緊急地震速報（警報） 第5報」と出る",
-    "baseOid": "unassigned",
+    "baseOid": "6bf558d5e0a51554a5d75acbc0ca94dd264c23a7",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
