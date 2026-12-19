@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "82efd53550ac1bf2ed9aac6b0ef542eb1d1f12dbe4dc05a0526319a85d0d2936",
+    "sha256": "f107680236a03d6ae6ab6de6f0dde73e98c82bdb5f0f4906dbcade33f90bf1ac",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -75,7 +75,7 @@
     "contractId": "P4-R1-TESTS-001",
     "mode": "implementation",
     "objective": "外部レポートの R1 のうち、壊れを緑のまま通しうる試験と CI の 3 件を直す。(a) R1 §5.2 (a): seismic-unit.test.ts の P3-C7-T06 の skip（台帳に行なし）を外し、桁あふれの最大震度が値が無限の範囲に戻ったら試験が落ちるようにする (b) R1 §5.2 (d)、構造的欠陥台帳 211: CI の新築の型検査で、chrome-eew の tsc が && の左にあって失敗しても step が止まらない形を、2 行に分けて止まる形にする（test.yml・test-windows.yml） (c) R1 §5.3、台帳 212: 2ad44da4 で外した発表時刻の位置の数値の検査の替わりに、smoke の 2 件の形の 2 場面で発表時刻の行の上端を置き場のモデルの数（448±1px）で縛る。どれも下調べの推奨の案 A（統合担当の決め、P4-R1T-D-SKIP・P4-R1T-D-CI・P4-R1T-D-SMOKE）。製品の出方は変えない（P4-R1T-AC04）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、変えた各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "unassigned",
+    "baseOid": "f1d22ade73c4fe2bb7697380e72078422b75973e",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
