@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c663cccb610219a326b14c1c47c788a5c366d0da",
-    "sha256": "b937069f8ca75dd58305b368c1481b90a7a51d35152ad5ee131aa94eabb81164",
+    "sha256": "7806f13644c63408837eb6fe09739c5d450250ee23ed6b12df1e9e7c4cce31e8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -13,8 +13,8 @@
         "C": "（退ける）通知の門で、題が大津波警報の通知を critical の条件に当てる。mute の条件を分野と段で書く作者裁定 Q-CLI-O2-AUTHOR-3 の問い 1=A に触れ、mute を使わない利用者の音は直らない",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の読み（05:4x「すべて推奨で」）で A。作者に確かめる（Q-TRL-FIX）",
-        "ruling": "A（統合担当の読み（05:4x「すべて推奨で」）。作者に確かめる、Q-TRL-FIX）。作者の字（2026-12-19 05:4x）「判断事項についてはすべて推奨で進めていただきたいため、ハンドオフの整理とwrap-upをお願いします！」。前の走行の「決めてほしいこと」の 1 件目（外部レポートの指摘 21 件の直す順と確かめる役）への答えで、下調べの推奨（B2 は案 A、作業ノート〔repo 外〕の 2026-12-18 の直し方の下調べ〔通知と画面〕）に掛かると統合担当が読んだ（P4-NOTIFY-GATE-ABORT-001 の P4-NGA-D-IR03 と同じ読み）。下調べの字は「作者の裁定に触れるか: **触れる**。P3-C5-NOTICE-LEVELS（作者裁定 A）の式と違う段の通知ができる。」と「作者裁定 P3-C5-NOTICE-LEVELS に例外を足すので、作者の判断が要る。」。下調べの資料（2026-12-18 22:0x に書いたもの）は 05:4x の答えの前から作業ノートに置いてあった。この件に作者が AskUserQuestion で個別に答えた記録は無い。P3-C5-NOTICE-LEVELS（ruling「作者裁定A（2026-10-06、推奨どおり）」、A の頭「VTSE41の通知の段階（payload.level）を、区分の変化から決まる段階と、報全体の到達後に残った区分から決まる段階の大きい方にする。」）は覆さず、置き換えのときの例外を 1 つ足す（式で決まる段と違う段の通知ができるので、読みを足すのではなく例外）",
+        "status": "確定（作者、2026-12-19 09:27、AskUserQuestion）",
+        "ruling": "作者裁定 A（2026-12-19 09:27、AskUserQuestion）。作者は label「例外を足して直す（推奨）」（説明の字「最も重大な情報の音が、続報で警報の音に替わらない」）を選んだ。問いの字の要点: 9:00:00 千葉県内房に大津波警報、最も重大な情報の音（0.7 秒ほど）が鳴っている最中に東京湾内湾へ津波警報が広がる知らせが届くと、今は警報の音で鳴らし直す。直す案では、出し終える前に届いた知らせは最も重大な情報の音で鳴らし直し、出し終えた後の知らせは今どおり警報の音。「これは 2026-10-06 に決めた「通知の重要度は、警報レベルが上がった区域の重要度で決める」に例外を 1 つ足すことになる。」と「修正後も残る差: 音が鳴り終わってから 1 秒足らずの間に知らせが届くと、最も重大な情報の音が 2 回続く。」を問いの字に書いた。作者はこの答えで P3-C5-NOTICE-LEVELS（作者裁定A、2026-10-06）への例外と、その残る差（AC04 (4)）を受けた。NOTICE-LEVELS の式は覆さず、置き換えのときの例外を 1 つ足す。経緯: 起草では 05:4x の「すべて推奨で」に掛かると統合担当が読み（下調べの字「作者裁定 P3-C5-NOTICE-LEVELS に例外を足すので、作者の判断が要る。」）、09:27 に作者に確かめた。問いと選択肢の字は統合担当（Gemini の点検で言い換えた）",
         "reason": "通知は 1 件で、最も重大な情報の音と最新の区域の本文がそろう（下調べの推奨の理由）。NOTICE-LEVELS の reason の結び「推奨はA: A7を変えずにspec:951の緊急群と音の重さが一致し、長い大津波警報の間に続報のたびに最も重い音が鳴り続けることがなくなる」には触れない: 緊急群の判定（priorityGroup）は変えず、critical を引き継ぐのは前の critical を出し終える前に置き換えたときだけ（出し終えた後の続報は今どおり式の段）。B は 2026-10-29 の作者の言葉「保存待ちの古い音を残さない」と向きが逆で、同じ群の未配送が段の違う分だけ増える"
       },
       {
@@ -32,22 +32,22 @@
         "id": "P4-TRL-D-CHANNEL",
         "kind": "作者",
         "A": "channel ごと: 続報の desktop と sound は、それぞれ同じ channel で置き換えた pending の段を引き継ぐ（置き換えの単位〔P3-C5-REPLACEMENT の「同じsubject・同じchannel」〕と同じ）。大津波警報のデスクトップ通知を出し終え、音だけが鳴っている間の続報では、desktop は warning、sound は critical",
-        "B": "報ごと: 続報がどちらかの channel で緊急群の critical の pending を置き換えたら、続報の desktop と sound の両方を critical にする。B なら AC05 (1) の足す字の「同じ subject・channel の緊急群の pending を置き換えるときは、置き換えた pending の段との重いほう」を「同じ subject の緊急群の critical の pending をどちらかの channel で置き換えるときは、両方の channel で critical」に改める",
+        "B": "（採らない）報ごと: 続報がどちらかの channel で緊急群の critical の pending を置き換えたら、続報の desktop と sound の両方を critical にする",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（作者に聞く、Q-TRL-CHANNEL）",
-        "ruling": "未（作者に聞く、Q-TRL-CHANNEL）",
+        "status": "確定（作者、2026-12-19 09:27、AskUserQuestion）",
+        "ruling": "作者裁定 A（2026-12-19 09:27、AskUserQuestion）。作者は label「終えた側は新しい知らせに（推奨）」（説明の字「出し終えた側（通知か音）は、出し終えた後の知らせと同じに扱う。場面 1 では広がった知らせのデスクトップ通知は出ず、最も重大な情報の音が鳴り直す。場面 2 では広がった知らせのデスクトップ通知は出て、音は警報の音」）を選んだ。問いの字の要点: 場面 1 は mute tsunami:critical でデスクトップ通知を出し終え音が鳴っている最中に広がる知らせ、場面 2 は設定なしでデスクトップ通知のやり直しを待つ間に音が鳴り終わり広がる知らせ。下調べの『直ったと言える場面』の『通知が出て最も重大な情報の音が鳴る』は場面 1 の B の形で、A ではデスクトップ通知が出ないことを問いの説明に書いた",
         "reason": "違いが出るのは、片方の channel だけを出し終えた間に続報が届くとき（音は約 0.66 秒、デスクトップ通知は 0.3 秒ほどで出し終わる。両 channel は別々に終わる）。(i) デスクトップ通知を出し終え、音が鳴っている最中に続報: 設定なしでは A・B とも同じ。mute tsunami:critical では A は続報のデスクトップ通知が出ない（段 warning で門の mute に止まる。出し終えた後の 9:05 の続報と同じ）、B は出る。(ii) 音を出し終え、デスクトップ通知がまだ出ていない（表示の失敗でやり直しを待つ間など）ときに続報: 設定なしでも違う。A は続報の音が警報の音（音の critical は出し終えている）、B は最も重大な情報の音がもう 1 回鳴る。下調べの「直ったと言える場面」の 2 つ目（「`mute tsunami:critical`。同じ列で、通知が出て最も重大な情報の音が鳴る（今は 0 件）。」）は (i) の B の形で、推奨 A はその場面で続報のデスクトップ通知を出さない。推奨 A: 出し終えた側の通知は、出し終えた後に届いた続報と同じ扱いになり、mute の下でデスクトップ通知が出るか・音が何で鳴るかが、もう片方の channel の進み具合で変わらない。置き換えの単位（P3-C5-REPLACEMENT の「同じsubject・同じchannel」）と同じ"
       },
       {
         "id": "P4-TRL-D-RECOVERY",
         "kind": "作者",
         "A": "本契約は live の受信だけに当てる。取り直しの候補を作るときの置き換えと、取り直しの採用で足す音（取り直しで拾った引上げの音・引き下げの音）の段は今のまま（P3-REC-D-RAISE-SOUND=A）。取り直しで区域拡大を受けて未配送の critical が外れる場面は残る差にする（台帳 202 に書く）",
-        "B": "取り直しの採用で足す引上げの音を、候補を作るときに外した同じ系列の緊急群の critical の pending があり、その系列の区分の最大が下がっていないときだけ critical にする（区分の最大が下がる報は除く: 311 が区分 52→51、310 が新しく区分 51 の取り直しで critical に戻さない）。P3-REC-D-RAISE-SOUND=A の段の決め方に例外を足し、改訂先に P3-RECOVERY-001 の P3-REC-AC10（「大津波警報への引上げは critical・津波警報は warning」の字）と spec の H27 の行（docs/specs/reconstruction-p0-contracts.md の「大津波警報への引上げは最も重い音、津波警報は警報の音」）を足す",
+        "B": "（採らない）取り直しの採用で足す引上げの音を、候補を作るときに外した同じ系列の緊急群の critical の pending があり、その系列の区分の最大が下がっていないときだけ critical にする",
         "recommended": "A",
         "provisional": "A",
-        "status": "起草案（作者に聞く、Q-TRL-RECOVERY）",
-        "ruling": "未（作者に聞く、Q-TRL-RECOVERY）",
+        "status": "確定（作者、2026-12-19 09:27、AskUserQuestion）",
+        "ruling": "作者裁定 A（2026-12-19 09:27、AskUserQuestion）。作者は label「今のまま（推奨）」（説明の字「取り直した知らせは警報の音で 1 回。2026-10-20 の決め「津波警報は警報の音」を変えない」）を選んだ。問いの字の要点: 場面 1 は通知・音を出す前に dmdata との接続が切れ、その間に東京湾内湾へ広がり、接続が戻って取り直す。場面 2 は通知・音を出す前に FlEq が止まり、停止中に広がり、9:03 に起動する。今はどちらも最も重大な情報の音を出さず取り直した知らせを警報の音で 1 回、mute tsunami:critical なら場面 2 は 0 件。停止をはさむ取り直しで、2 つの津波の知らせが同時に下がったときに 1 回の音がどちらの知らせの音になるかが変わること（AC04 (9) の残る差）も問いの字に書いた",
         "reason": "(i) 接続の切断: 9:00:00.000 千葉県内房に大津波警報 → 予約の保存を待つ間に dmdata との接続が切れる → 気象庁が東京湾内湾へ津波警報を広げる報を出す → 接続が戻り、取り直しでその報を取る。今（A も同じ）: 未配送の大津波警報の通知は候補を作るときに外れ、取り直しの引上げの音は広がった区域の段（警報の音）で 1 回。(ii) 起動: 9:00:00 大津波警報が届き、外へ出す前（保存を待つ間）に FlEq が止まる（待っていた予約は failed に戻して保存）→ 止まっている間に東京湾内湾へ広げる報が出る → 9:03 に起動。起動で戻した未配送の大津波警報は、通知先の確かめ（probe）の前の取り直しで外れ、引上げの音は警報の音で 1 回。mute tsunami:critical なら、警報の段は門で止まり、デスクトップ通知も音も 0 件（recovery-adopt.test.ts の「a failed critical kept over a stop is withdrawn before the probe completes」と同じ形の列）。B: (i)(ii) とも最も重大な情報の音で鳴る。(iii) 本契約で変わる取り直しの差（A・B どちらでも）: live で X 系列（津波警報）の未配送と、Y 系列（大津波警報、区域拡大の続報で置き換わり本契約で critical のまま）の未配送がある所で接続が切れ、取り直しで X が全部解除、Y が津波警報へ下がる報を取ると、引き下げの音に選ぶ系列が X（今は先に並ぶ X。解除の info の音）から Y（段の高い Y。今の段の normal の音）へ変わる。選ぶ規則（P3-RECOVERY-001 の「外した level の最も高い subject を 1 つ」）は変えない。推奨 A: (i)(ii) は前の通知を出し終える前に接続が切れるか止まったときに限られ、B は作者裁定 P3-REC-D-RAISE-SOUND=A（A の字「取り直しで拾った、いまも有効な引上げ（H27）は最も軽い音（info）を 1 回。大津波警報への引上げは最も重い音、津波警報は警報の音（H27 で確定済み）」）に例外を足すことになる"
       }
     ],
@@ -69,6 +69,24 @@
         "status": "closed",
         "source": "2026-12-19 起草（draft/b2-contract、main c663cccb の木を読んだ。走らせていない）。相談役の指摘で範囲を広げて読み直した",
         "closed": "grep と読んだ範囲: reconstruction/test の tsunami-unit（tsunami-unit・tsunami-runtime・tsunami-multi-event・tsunami-host）・recovery/recovery-adopt・integration/notification-wiring・execution-split・eew-e01/tsunami の試験で、区分 52 の報の後に同じ EventID の続報を受けて段（payload.level・soundAsset）を確かめる所。期待が変わる試験は見つからなかった: P3-C5-T06 の置換（津波警報の pending を大津波警報が置き換える、mixed）と引き下げの置換、P3-C5-T09 の O09（series だけを見る）・O01（取消）・O07（続報の normal は other 群）、P3-C5-T07 の初報の critical、tsunami-runtime の訂正の normal（other 群）、P3-REC-T15 と取り直しの引上げ（別の系列の H27）、P3-CC-T18 の失敗警報（別の subject）。監査の clone の audit-g3-b2.test.ts（main に無い）は今の動きを確かめる試験で、本契約の T01・T04 が期待を反転して引き継ぐ"
+      },
+      {
+        "id": "Q-TRL-FIX",
+        "status": "closed",
+        "source": "作者の AskUserQuestion（2026-12-19 09:27、AskUserQuestion）",
+        "closed": "A（P4-TRL-D-FIX の ruling の字）。残る差 AC04 (4) も問いの字で受けた"
+      },
+      {
+        "id": "Q-TRL-CHANNEL",
+        "status": "closed",
+        "source": "作者の AskUserQuestion（2026-12-19 09:27、AskUserQuestion）",
+        "closed": "A（P4-TRL-D-CHANNEL の ruling の字）"
+      },
+      {
+        "id": "Q-TRL-RECOVERY",
+        "status": "closed",
+        "source": "作者の AskUserQuestion（2026-12-19 09:27、AskUserQuestion）",
+        "closed": "A（P4-TRL-D-RECOVERY の ruling の字）。AC04 (9) の残る差も問いの字で受けた"
       }
     ],
     "operationContract": {
@@ -79,7 +97,7 @@
   "contract": {
     "contractId": "P4-TSUNAMI-REPLACE-LEVEL-001",
     "mode": "implementation",
-    "objective": "大津波警報の続く間に別の区域へ津波警報が広がる報（緊急群の続報）を live で受け、同じ報の系列のまだ出し終えていない大津波警報の通知（緊急群の critical）を置き換えるとき、続報の通知を critical のままにする（構造的欠陥台帳 202、外部レポートの B2。直す向きは統合担当の読み（05:4x「すべて推奨で」）で、下調べの案 A を緊急群どうしの置き換えに絞って採る。作者に確かめる、Q-TRL-FIX）。千葉県内房の大津波警報の音（約 0.66 秒）が鳴っている最中に東京湾内湾へ津波警報が広がっても、続報の音は最も重大な情報の音（tsunami-critical）のままで、警報の音に替わらない。今のまま: 置き換え（古い pending を外す）そのもの、取消、区分の最大が下がる報で緊急群の pending を先に外す扱い（作者の字は 2026-10-29 の「保存待ちの古い音を残さない」〔Q-REC-IMPL-4a の remaining の欄〕。区分の最大が下がる報に絞ったのは統合担当〔Q-REC-PRECHECK-6 の N2 の「統合担当の絞り」〕）、緊急群でない置き換え、取り直しの採用で足す音、通知の選択と中断",
+    "objective": "大津波警報の続く間に別の区域へ津波警報が広がる報（緊急群の続報）を live で受け、同じ報の系列のまだ出し終えていない大津波警報の通知（緊急群の critical）を置き換えるとき、続報の通知を critical のままにする（構造的欠陥台帳 202、外部レポートの B2。直すことと P3-C5-NOTICE-LEVELS への例外は作者裁定 P4-TRL-D-FIX=A〔2026-12-19 09:27、AskUserQuestion〕。下調べの案 A を緊急群どうしの置き換えに絞って採る）。千葉県内房の大津波警報の音（約 0.66 秒）が鳴っている最中に東京湾内湾へ津波警報が広がっても、続報の音は最も重大な情報の音（tsunami-critical）のままで、警報の音に替わらない。今のまま: 置き換え（古い pending を外す）そのもの、取消、区分の最大が下がる報で緊急群の pending を先に外す扱い（作者の字は 2026-10-29 の「保存待ちの古い音を残さない」〔Q-REC-IMPL-4a の remaining の欄〕。区分の最大が下がる報に絞ったのは統合担当〔Q-REC-PRECHECK-6 の N2 の「統合担当の絞り」〕）、緊急群でない置き換え、取り直しの採用で足す音、通知の選択と中断",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -157,7 +175,7 @@
       "P3-C5-NOTICE-LEVELS の式（出し終えた通知の後の続報の段）と緊急群の判定（P3-NL-AC11 の priorityGroup）",
       "other 群の置き換えで段が下がる場面（注意報の発令の未配送を注意報の続報・解除が置き換える、訓練・試験の報）: P4-TRL-D-SCOPE=A で今のまま。台帳 202 の外",
       "区分の最大が変わらない部分解除の報で、緊急群の critical（解除前の区域を含む本文）と解除の normal の両方が残る件（再現の試験 audit-g3-b2 の 2 本目）: 今のまま（P3-C5-REPLACEMENT の ruling の「区分の最大が変わらない報（A区域が大津波警報のままB区域だけ下がる）は今どおり両方残す」）",
-      "取り直しの候補を作るときの置き換えと、取り直しの採用で足す音の段: P4-TRL-D-RECOVERY（起草案）",
+      "取り直しの候補を作るときの置き換えと、取り直しの採用で足す音の段: 今のまま（P4-TRL-D-RECOVERY=A、作者裁定 2026-12-19 09:27、AskUserQuestion）",
       "通知の選択・中断・鳴らし直し・試行の期限（notification-delivery.ts、P2-A7-IR03・P2-A7-AC03・P3-NL-AC06）、予約の保存の待ち（P3-NL-AC07）、通知の門と P4-NOTIFY-GATE-ABORT-001 の選択の前の門",
       "容量の拒否の失敗警報（P3-CC-D-FAILNOTICE）と、拒否した系列の desktop の題の書き換え",
       "旧築（src/）、test/fixtures、sequences.json、manifest"
@@ -165,7 +183,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-TRL-AC01",
-        "requirement": "live で受けた緊急群の続報が同じ報の系列の緊急群の未配送の critical を置き換えるとき、続報の通知は critical のまま（P4-TRL-D-FIX=A・P4-TRL-D-SCOPE=A）。場面 1（設定なし。音が鳴っている最中）: 9:00:00.000 千葉県内房に大津波警報（VTSE41、群 normalTsunamiEmergency、段 critical）。予約の保存の後（最長 1 秒）にデスクトップ通知と最も重大な情報の音（tsunami-critical、約 0.66 秒）が始まり、デスクトップ通知は 0.3 秒ほどで出し終わる → 音が鳴り始めて 0.4 秒後（音はまだ鳴っている）に、同じ EventID の続報（千葉県内房は大津波警報のまま、東京湾内湾に津波警報）。利用者から見えること: 鳴っている音が切れ、保存を待った後に続報の音として最も重大な情報の音が最初から鳴る。続報のデスクトップ通知「大津波警報」（本文は 2 区域、今と同じ）が 1 件出る（段は P4-TRL-D-CHANNEL。設定なしでは見え方は同じ）。場面 2（設定なし。保存を待つ間）: 9:00:00.000 の大津波警報のデスクトップ通知と音の予約が保存の ack を待つ間（adapter を呼ぶ前）に続報が届く。大津波警報のデスクトップ通知と音は出ずに置き換わり、続報のデスクトップ通知 1 件（本文 2 区域）と最も重大な情報の音 1 回が出る。入力と出力: 続報の採用の後の U-T の pending のうち、緊急群の critical を置き換えた channel の intent は段 critical。題・本文・ID・期限・群は今の続報と同じで、段だけが違う。利用者に出る差（今の main との差）: 今は場面 1 で続報から警報の音（tsunami-warning）に替わり、場面 2 で最も重大な情報の音が一度も鳴らない（再現の試験 audit-g3-b2 の 1 本目）。無いと: 大津波警報が続いているのに、最も重大な情報の音が警報の音に替わる",
+        "requirement": "live で受けた緊急群の続報が同じ報の系列の緊急群の未配送の critical を置き換えるとき、続報の通知は critical のまま（P4-TRL-D-FIX=A・P4-TRL-D-SCOPE=A）。場面 1（設定なし。音が鳴っている最中）: 9:00:00.000 千葉県内房に大津波警報（VTSE41、群 normalTsunamiEmergency、段 critical）。予約の保存の後（最長 1 秒）にデスクトップ通知と最も重大な情報の音（tsunami-critical、約 0.66 秒）が始まり、デスクトップ通知は 0.3 秒ほどで出し終わる → 音が鳴り始めて 0.4 秒後（音はまだ鳴っている）に、同じ EventID の続報（千葉県内房は大津波警報のまま、東京湾内湾に津波警報）。利用者から見えること: 鳴っている音が切れ、保存を待った後に続報の音として最も重大な情報の音が最初から鳴る。続報のデスクトップ通知「大津波警報」（本文は 2 区域、今と同じ）が 1 件出る（段は P4-TRL-D-CHANNEL=A で warning。設定なしでは見え方は critical と同じ）。場面 2（設定なし。保存を待つ間）: 9:00:00.000 の大津波警報のデスクトップ通知と音の予約が保存の ack を待つ間（adapter を呼ぶ前）に続報が届く。大津波警報のデスクトップ通知と音は出ずに置き換わり、続報のデスクトップ通知 1 件（本文 2 区域）と最も重大な情報の音 1 回が出る。入力と出力: 続報の採用の後の U-T の pending のうち、緊急群の critical を置き換えた channel の intent は段 critical。題・本文・ID・期限・群は今の続報と同じで、段だけが違う。利用者に出る差（今の main との差）: 今は場面 1 で続報から警報の音（tsunami-warning）に替わり、場面 2 で最も重大な情報の音が一度も鳴らない（再現の試験 audit-g3-b2 の 1 本目）。無いと: 大津波警報が続いているのに、最も重大な情報の音が警報の音に替わる",
         "evidenceRefs": [
           "reconstruction/contracts/p3-tsunami-unit.json",
           "reconstruction/src/units/tsunami/tsunami-unit.ts",
@@ -175,7 +193,7 @@
       },
       {
         "id": "P4-TRL-AC02",
-        "requirement": "mute の条件 tsunami:critical（終わり無し）で AC01 の場面を流す。場面 1（音が鳴っている最中）: デスクトップ通知を出し終え、音が鳴り始めて 0.4 秒後に続報。続報の音は門を通り、最も重大な情報の音が最初から鳴り直す。続報のデスクトップ通知は P4-TRL-D-CHANNEL=A なら出ない（段 warning。P4-NOTIFY-GATE-ABORT-001 の選択の前の門で delivered に終わり、notificationSuppressed が 1 件）、B なら出る。場面 2（保存を待つ間）: 続報のデスクトップ通知 1 件と最も重大な情報の音 1 回が出る。利用者に出る差（今の main との差）: 今は場面 1 で音が切れた後は何も鳴らず、場面 2 ではデスクトップ通知も音も 0 件（続報の warning が mute で止まる。再現の試験 audit-g3-b2 の 1 本目の門の確かめ）",
+        "requirement": "mute の条件 tsunami:critical（終わり無し）で AC01 の場面を流す。場面 1（音が鳴っている最中）: デスクトップ通知を出し終え、音が鳴り始めて 0.4 秒後に続報。続報の音は門を通り、最も重大な情報の音が最初から鳴り直す。続報のデスクトップ通知は出ない（P4-TRL-D-CHANNEL=A。段 warning。P4-NOTIFY-GATE-ABORT-001 の選択の前の門で delivered に終わり、notificationSuppressed が 1 件）。場面 2（保存を待つ間）: 続報のデスクトップ通知 1 件と最も重大な情報の音 1 回が出る。利用者に出る差（今の main との差）: 今は場面 1 で音が切れた後は何も鳴らず、場面 2 ではデスクトップ通知も音も 0 件（続報の warning が mute で止まる。再現の試験 audit-g3-b2 の 1 本目の門の確かめ）",
         "evidenceRefs": [
           "reconstruction/src/cli/notification-gate.ts",
           "reconstruction/contracts/p4-notify-gate-abort.json",
@@ -194,7 +212,7 @@
       },
       {
         "id": "P4-TRL-AC04",
-        "requirement": "境界と不変条件: (1) 当てるのは、live で受けた報の緊急群の新しい intent が同じ subject・channel の緊急群の pending を置き換えるときだけ（P4-TRL-D-SCOPE=A）。other 群の置き換え、取消（段 cancel）、区分の最大が下がる報で先に外す pending は今のまま。場面: 9:00:00.000 千葉県内房に津波注意報（警報の音、other 群）→ 音の予約が保存を待つ間に注意報を全部解除する報。解除の通知は今どおり info。訓練の大津波警報の未配送を訓練の続報が置き換えても今どおり続報の段 (2) 引き継ぐのは置き換えた pending の段だけ。題・本文・ID・期限・群・系列の印は続報のもの（今と同じ）。出し終えて unit の intents から外れた通知は引き継がない (3) 段を引き継ぐ単位は P4-TRL-D-CHANNEL (4) 残る差（作者に見せる、Q-TRL-FIX）: 大津波警報の音が鳴り終わり（adapter が delivered を返し）、その結果が unit に採られる前（1 秒足らず）に続報が届くと、続報は critical になり、最も重大な情報の音が 2 回続く（今は 2 回目が警報の音）。unit からは鳴り終わったかを分けられない（P3-C5-REPLACEMENT の ruling の started の扱いと同じ） (5) 容量（P3-C5-CAPACITY、Q-NOTICE.capacity）は収める続報の形（引き継いだ段）で数える。退去と拒否の規則は変えない。容量で続報が入らないときは今どおり古い pending が残る (6) 受信 1 回の計算量は O(pending) のまま（全件×全件の比べ合わせと、state・intent の全体の直列化をしない） (7) 保存の形（codec・schemaVersion）は変えない。引き継いだ段は既存の段の値 (8) 通知の選択・中断・鳴らし直し、composition root、通知の門は変えない。置き換えられた走っている試行は今どおり superseded で止まり、鳴らし直しを使わない (9) 取り直し: 候補を作るときの置き換えと、取り直しの採用で足す音（引上げの音・引き下げの音）の段は今のまま（P4-TRL-D-SCOPE=A・P4-TRL-D-RECOVERY）。残る差（作者に見せる、Q-TRL-RECOVERY）: live で本契約により critical のまま残った未配送を取り直しが外すと、引き下げの音に選ぶ系列が変わることがある（P4-TRL-D-RECOVERY の reason の (iii)）",
+        "requirement": "境界と不変条件: (1) 当てるのは、live で受けた報の緊急群の新しい intent が同じ subject・channel の緊急群の pending を置き換えるときだけ（P4-TRL-D-SCOPE=A）。other 群の置き換え、取消（段 cancel）、区分の最大が下がる報で先に外す pending は今のまま。場面: 9:00:00.000 千葉県内房に津波注意報（警報の音、other 群）→ 音の予約が保存を待つ間に注意報を全部解除する報。解除の通知は今どおり info。訓練の大津波警報の未配送を訓練の続報が置き換えても今どおり続報の段 (2) 引き継ぐのは置き換えた pending の段だけ。題・本文・ID・期限・群・系列の印は続報のもの（今と同じ）。出し終えて unit の intents から外れた通知は引き継がない (3) 段を引き継ぐ単位は channel ごと（P4-TRL-D-CHANNEL=A）: 出し終えた channel の続報は、出し終えた後に届いた続報と同じに式の段 (4) 残る差（作者が受けた。2026-12-19 09:27、AskUserQuestion の Q-TRL-FIX の問いの字に書いた）: 大津波警報の音が鳴り終わり（adapter が delivered を返し）、その結果が unit に採られる前（1 秒足らず）に続報が届くと、続報は critical になり、最も重大な情報の音が 2 回続く（今は 2 回目が警報の音）。unit からは鳴り終わったかを分けられない（P3-C5-REPLACEMENT の ruling の started の扱いと同じ） (5) 容量（P3-C5-CAPACITY、Q-NOTICE.capacity）は収める続報の形（引き継いだ段）で数える。退去と拒否の規則は変えない。容量で続報が入らないときは今どおり古い pending が残る (6) 受信 1 回の計算量は O(pending) のまま（全件×全件の比べ合わせと、state・intent の全体の直列化をしない） (7) 保存の形（codec・schemaVersion）は変えない。引き継いだ段は既存の段の値 (8) 通知の選択・中断・鳴らし直し、composition root、通知の門は変えない。置き換えられた走っている試行は今どおり superseded で止まり、鳴らし直しを使わない (9) 取り直し: 候補を作るときの置き換えと、取り直しの採用で足す音（引上げの音・引き下げの音）の段は今のまま（P4-TRL-D-SCOPE=A・P4-TRL-D-RECOVERY=A）。残る差（作者が受けた。Q-TRL-RECOVERY の問いの字に書いた）: live で本契約により critical のまま残った未配送を取り直しが外すと、引き下げの音に選ぶ系列が変わることがある（P4-TRL-D-RECOVERY の reason の (iii)）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-tsunami-unit.json",
           "reconstruction/contracts/p3-notice-ledger.json",
@@ -205,7 +223,7 @@
       },
       {
         "id": "P4-TRL-AC05",
-        "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、配送の commit で統合担当が改訂する。行の数を変えない書き方を優先する）: (1) P3-TSUNAMI-UNIT-001: P3-C5-NOTICE-LEVELS の A の末尾に「（P4-TSUNAMI-REPLACE-LEVEL-001 で例外を足した: live で受けた報の緊急群の新しい intent が同じ subject・channel の緊急群の pending を置き換えるときは、置き換えた pending の段との重いほう。出し終えた通知は引き継がない）」を足す。ruling と reason は変えない。P3-C5-REPLACEMENT の A の末尾に同じ 1 文を足し、ruling の「比べる相手を古いpendingの区分にしないのは、intentが区分を持たない（payload.levelは変化の段）ため」の後に「（緊急群どうしの置き換えでは古い pending の段を引き継ぐ、P4-TSUNAMI-REPLACE-LEVEL-001）」を足す。Q-NOTICE の level と replacement の末尾に同じ 1 文を足す。P3-C5-T06 の behavior の「置換（同群以上と、」の前に「（緊急群どうしの置き換えの段は P4-TRL-T01）」を足す (2) P3-NOTICE-LEDGER-001: P3-NL-AC11 の (1) の「大津波警報への引上げの critical、観測の info、取消の cancel、上がらない続報の normal は変えない。」の後に「（緊急群の続報が緊急群の critical の pending を置き換えるときは critical、P4-TSUNAMI-REPLACE-LEVEL-001）」を足す (3) P4-NOTIFY-GATE-ABORT-001: outOfScope の「大津波警報の続報の置き換えで critical が消える件（台帳 202、外部レポートの B2、P3-C5-REPLACEMENT）」の項の末尾に「（P4-TSUNAMI-REPLACE-LEVEL-001 で直す）」を、AC04 の (f) の「置き換えは P3-C5-REPLACEMENT のまま」に「（置き換えの段は P4-TSUNAMI-REPLACE-LEVEL-001）」を足す (4) 例外の参照: spec（docs/specs/reconstruction-p0-contracts.md）の H09 の行の契約の欄の「`P3-TSUNAMI-UNIT-001` P3-C5-NOTICE-LEVELS」の後に「（置き換えの段は `P4-TSUNAMI-REPLACE-LEVEL-001`）」を、P3-CLI-REPL-001 の P3-CLI-AC13 の (1) の「U-T→tsunami（P3-TSUNAMI-UNIT-001 の P3-C5-NOTICE-LEVELS）」の括弧の中に「・置き換えの段は P4-TSUNAMI-REPLACE-LEVEL-001」を足す (5) «» の付け直し: (1) で字が変わる p3-tsunami-unit.json の Q-NOTICE.replacement の行を p3-currency-coverage.json が «441da2ec4c1bd9bb»（:202）で、(2) で字が変わる p3-notice-ledger.json の P3-NL-AC11 の行を p3-unit-t-over-notice.json が «bfd543aed7f5d699»（:555）で引くので付け直す。実装で tsunami-unit.ts の行がずれたら、その file を «» で引く 4 file（p3-unit-t-capacity・p3-unit-t-over-notice・p3-notice-regen・p4-notice-text-sound）の行も付け直す (6) P4-TRL-D-CHANNEL が B なら (1) の足す字を D-CHANNEL の B の字に替える (7) P4-TRL-D-RECOVERY が B なら P3-RECOVERY-001 の P3-REC-D-RAISE-SOUND・P3-REC-AC10 と spec の H27 の行に例外を足す（字は作者の答えの後に起こす）",
+        "requirement": "【配送の commit、統合担当】改める他の条文（原文は重ねて読み替えず、配送の commit で統合担当が改訂する。行の数を変えない書き方を優先する）: (1) P3-TSUNAMI-UNIT-001: P3-C5-NOTICE-LEVELS の A の末尾に「（P4-TSUNAMI-REPLACE-LEVEL-001 で例外を足した: live で受けた報の緊急群の新しい intent が同じ subject・channel の緊急群の pending を置き換えるときは、置き換えた pending の段との重いほう。出し終えた通知は引き継がない）」を足す。ruling と reason は変えない。P3-C5-REPLACEMENT の A の末尾に同じ 1 文を足し、ruling の「比べる相手を古いpendingの区分にしないのは、intentが区分を持たない（payload.levelは変化の段）ため」の後に「（緊急群どうしの置き換えでは古い pending の段を引き継ぐ、P4-TSUNAMI-REPLACE-LEVEL-001）」を足す。Q-NOTICE の level と replacement の末尾に同じ 1 文を足す。P3-C5-T06 の behavior の「置換（同群以上と、」の前に「（緊急群どうしの置き換えの段は P4-TRL-T01）」を足す (2) P3-NOTICE-LEDGER-001: P3-NL-AC11 の (1) の「大津波警報への引上げの critical、観測の info、取消の cancel、上がらない続報の normal は変えない。」の後に「（緊急群の続報が緊急群の critical の pending を置き換えるときは critical、P4-TSUNAMI-REPLACE-LEVEL-001）」を足す (3) P4-NOTIFY-GATE-ABORT-001: outOfScope の「大津波警報の続報の置き換えで critical が消える件（台帳 202、外部レポートの B2、P3-C5-REPLACEMENT）」の項の末尾に「（P4-TSUNAMI-REPLACE-LEVEL-001 で直す）」を、AC04 の (f) の「置き換えは P3-C5-REPLACEMENT のまま」に「（置き換えの段は P4-TSUNAMI-REPLACE-LEVEL-001）」を足す (4) 例外の参照: spec（docs/specs/reconstruction-p0-contracts.md）の H09 の行の契約の欄の「`P3-TSUNAMI-UNIT-001` P3-C5-NOTICE-LEVELS」の後に「（置き換えの段は `P4-TSUNAMI-REPLACE-LEVEL-001`）」を、P3-CLI-REPL-001 の P3-CLI-AC13 の (1) の「U-T→tsunami（P3-TSUNAMI-UNIT-001 の P3-C5-NOTICE-LEVELS）」の括弧の中に「・置き換えの段は P4-TSUNAMI-REPLACE-LEVEL-001」を足す (5) «» の付け直し: (1) で字が変わる p3-tsunami-unit.json の Q-NOTICE.replacement の行を p3-currency-coverage.json が «441da2ec4c1bd9bb»（:202）で、(2) で字が変わる p3-notice-ledger.json の P3-NL-AC11 の行を p3-unit-t-over-notice.json が «bfd543aed7f5d699»（:555）で引くので付け直す。実装で tsunami-unit.ts の行がずれたら、その file を «» で引く 4 file（p3-unit-t-capacity・p3-unit-t-over-notice・p3-notice-regen・p4-notice-text-sound）の行も付け直す",
         "evidenceRefs": [
           "reconstruction/contracts/p3-tsunami-unit.json",
           "reconstruction/contracts/p3-notice-ledger.json",
@@ -253,7 +271,7 @@
         "referenceIds": [
           "P4-TRL-AC02"
         ],
-        "behavior": "T02 と同じ列を、mute の条件 tsunami:critical（終わり無し）の notificationGate を渡した root で流す。期待: 続報の sound の試行が adapter に届き soundAsset が tsunami-critical.wav。続報の desktop は P4-TRL-D-CHANNEL の答えのとおり（A なら adapter に届かず delivered で終わり notificationSuppressed が 1 件、B なら adapter に届く）"
+        "behavior": "T02 と同じ列を、mute の条件 tsunami:critical（終わり無し）の notificationGate を渡した root で流す。期待: 続報の sound の試行が adapter に届き soundAsset が tsunami-critical.wav。続報の desktop は adapter に届かず delivered で終わり、notificationSuppressed が 1 件（P4-TRL-D-CHANNEL=A）"
       },
       {
         "testId": "P4-TRL-T04",
@@ -269,7 +287,7 @@
         "referenceIds": [
           "P4-TRL-AC04"
         ],
-        "behavior": "AC04 の (1)(2)(3)(5)(9) を unit の試験で。(a) 注意報（区分 62）の未配送を全部解除の報が置き換えると、解除の pending は info (b) 訓練の大津波警報の desktop の未配送を訓練の続報（310 が区分 51）が置き換えると、続報は warning (c1) desktop の delivered だけを intentUpdate で採った後の続報: P4-TRL-D-CHANNEL=A なら desktop は warning・sound は critical、B なら両方 critical (c2) sound の delivered だけを採った後の続報: A なら desktop は critical・sound は warning、B なら両方 critical (d) 取り直し: 311 が区分 52 の critical の pending を持つ state に、取り直しの続報（origin recovery、311 は 52 のまま・310 が区分 51）を候補を作るときに受け、recoveryNotices で採用の音を足す: 候補を作るときに critical が外れ、引上げの音は warning。候補の state に同じ系列の緊急群の critical の pending を残した形で recoveryNotices を直に呼んでも、引上げの音は warning（P4-TRL-D-RECOVERY=A。B ならこの期待を改める） (e) 容量: pending が 128 件で満杯（同じ群以上）のとき、区域拡大の続報は入らず、古い critical の pending が残る。どの場合も、続報の ID・題・本文・期限・群は直す前の木で作る続報と同じ"
+        "behavior": "AC04 の (1)(2)(3)(5)(9) を unit の試験で。(a) 注意報（区分 62）の未配送を全部解除の報が置き換えると、解除の pending は info (b) 訓練の大津波警報の desktop の未配送を訓練の続報（310 が区分 51）が置き換えると、続報は warning (c1) desktop の delivered だけを intentUpdate で採った後の続報: desktop は warning・sound は critical（P4-TRL-D-CHANNEL=A） (c2) sound の delivered だけを採った後の続報: desktop は critical・sound は warning (d) 取り直し: 311 が区分 52 の critical の pending を持つ state に、取り直しの続報（origin recovery、311 は 52 のまま・310 が区分 51）を候補を作るときに受け、recoveryNotices で採用の音を足す: 候補を作るときに critical が外れ、引上げの音は warning。候補の state に同じ系列の緊急群の critical の pending を残した形で recoveryNotices を直に呼んでも、引上げの音は warning（P4-TRL-D-RECOVERY=A） (e) 容量: pending が 128 件で満杯（同じ群以上）のとき、区域拡大の続報は入らず、古い critical の pending が残る。どの場合も、続報の ID・題・本文・期限・群は直す前の木で作る続報と同じ"
       }
     ],
     "requiredCommands": [
@@ -353,65 +371,13 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があるか、unresolvedQuestions が残っていれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01 を書いて走らせ、続報の pending の段が warning で落ちることを確かめて報告する。落ち方が違えば止めて報告する",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01 を書いて走らせ、続報の pending の段が warning で落ちることを確かめて報告する。落ち方が違えば止めて報告する",
       "最小実装・最小テスト（P4-TRL-AC06）: testMapping の 5 本のほかに試験を足さない。各試験の対応を 1 行で書く",
       "既存の試験の期待は変えない。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する。試験は XDG_CONFIG_HOME を一時の置き場へ向ける",
       "check-contract の FAIL の一覧: 行の字を変えた所を «» で引く契約と行を全部書く。付け直しは統合担当",
       "参考・非拘束（実装の手順の指定ではない）: 段は置き換えの対象としてすでに選んだ pending から決められ、既存の maxLevel と groupRank を使う形がある",
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-TRL-FIX",
-        "owner": "user",
-        "blocks": [
-          "P4-TRL-D-FIX",
-          "P4-TRL-AC01",
-          "P4-TRL-AC02",
-          "P4-TRL-AC04",
-          "P4-TRL-AC05",
-          "P4-TRL-T01",
-          "P4-TRL-T02",
-          "P4-TRL-T03"
-        ],
-        "resolveBy": "AskUserQuestion の字（統合担当が使う）: 「場面: 9:00:00 に千葉県内房へ大津波警報が出る。デスクトップ通知と、最も重大な情報の音（0.7 秒ほど）が出る。音が鳴っている最中に、東京湾内湾へ津波警報が広がる知らせが届く。今の新築は、鳴っている音を止めて、警報の音で鳴らし直す。大津波警報が続いているのに、最も重大な情報の音が警報の音に替わる。音を出す前に知らせが届いたときは、最も重大な情報の音は一度も鳴らない。直す案では、最も重大な情報の音を出し終える前に届いた知らせは、最も重大な情報の音で鳴らし直す。出し終えた後に届いた知らせは、今どおり警報の音。これは 2026-10-06 に決めた『通知の重さは、上がった区域の重さで決める』に例外を 1 つ足すことになる。直した後も残る差: 音が鳴り終わってから 1 秒足らずの間に知らせが届くと、最も重大な情報の音が 2 回続く。どうしますか？」選択肢: ★A 例外を足して直す（推奨）: 最も重大な情報の音が警報の音に替わらない／B 直さない: 今のまま警報の音に替わる／C 前の音を最後まで鳴らし、その後に警報の音でもう 1 回鳴らす（下調べの案 B）",
-        "requiredEvidence": [
-          "作者の答えの字と時刻",
-          "答えを P4-TRL-D-FIX の ruling と status に写した字"
-        ]
-      },
-      {
-        "id": "Q-TRL-CHANNEL",
-        "owner": "user",
-        "blocks": [
-          "P4-TRL-D-CHANNEL",
-          "P4-TRL-AC02",
-          "P4-TRL-AC04",
-          "P4-TRL-AC05",
-          "P4-TRL-T03",
-          "P4-TRL-T05"
-        ],
-        "resolveBy": "AskUserQuestion の字（統合担当が使う）: 「大津波警報の知らせはデスクトップ通知と音の 2 つで、別々に出し終わる（デスクトップ通知は 0.3 秒ほど、音は 0.7 秒ほど）。片方だけ出し終えた間に区域が広がる知らせが届いたときの扱いです。場面 1: `mute tsunami:critical`（津波の最も重大な情報だけを通す設定）。9:00:00 に大津波警報。デスクトップ通知は出し終え、音が鳴っている最中に、東京湾内湾へ広がる知らせが届く。場面 2: 設定なし。9:00:00 に大津波警報。デスクトップ通知の表示に失敗してやり直しを待つ間に音は鳴り終わり、そこで広がる知らせが届く。どうしますか？」選択肢: ★A 出し終えた方は、出し終えた後の知らせと同じに扱う（推奨）: 場面 1 では広がった知らせのデスクトップ通知は出ず、最も重大な情報の音が鳴り直す。場面 2 では広がった知らせのデスクトップ通知は出て、音は警報の音／B どちらかがまだなら両方を最も重大な扱いにする: 場面 1 では広がった知らせのデスクトップ通知も出て、音が鳴り直す。場面 2 では最も重大な情報の音がもう 1 回鳴る。補足（問いの説明に入れる）: 下調べで『直ったと言える場面』に書いた『通知が出て最も重大な情報の音が鳴る』は場面 1 の B の形で、推奨の A では場面 1 でデスクトップ通知は出ない",
-        "requiredEvidence": [
-          "作者の答えの字と時刻",
-          "答えを ruling と status に写した字"
-        ]
-      },
-      {
-        "id": "Q-TRL-RECOVERY",
-        "owner": "user",
-        "blocks": [
-          "P4-TRL-D-RECOVERY",
-          "P4-TRL-AC04",
-          "P4-TRL-AC05",
-          "P4-TRL-T05"
-        ],
-        "resolveBy": "AskUserQuestion の字（統合担当が使う）: 「FlEq が知らせを外へ出す前に、接続が切れるか FlEq が止まり、その間に区域が広がった場合の扱いです。場面 1: 9:00:00 に千葉県内房へ大津波警報が届く。外へ出す前に dmdata との接続が切れ、その間に東京湾内湾へ津波警報が広がる。接続が戻ると、新築は切れていた間の知らせを取り直す。場面 2: 9:00:00 に大津波警報が届き、外へ出す前に FlEq が止まる。止まっている間に東京湾内湾へ広がる。9:03 に起動する。今の新築は、どちらも最も重大な情報の音を出さず、取り直した知らせを警報の音で 1 回鳴らす。`mute tsunami:critical` にしていると、場面 2 ではデスクトップ通知も音も出ない。また、今回の直しのため、停止をはさむ取り直しで、2 つの津波の知らせが同時に下がったときに『今の段』を知らせる 1 回の音が、どちらの知らせの音になるかが変わることがある（解除された方の軽い音から、大津波警報だった方の音へ）。どうしますか？」選択肢: ★A 今のまま（推奨）: 取り直した知らせは警報の音で 1 回。取り直しの音の決まり（2026-10-20 の作者の決め『津波警報は警報の音』）を変えない／B 最も重大な情報の音で鳴らす: 外へ出していなかった大津波警報があり、区域が下がっていなければ、取り直しの音を最も重大な情報の音にする（2026-10-20 の決めに例外を足す）",
-        "requiredEvidence": [
-          "作者の答えの字と時刻",
-          "B なら試験と AC を足した改訂"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
