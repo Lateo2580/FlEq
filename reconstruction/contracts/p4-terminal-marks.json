@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
-    "sha256": "d6f7638fb9bf1c1db41b7f1dfb13772911c1caba6d360115f874e7415d9ccf98",
+    "sha256": "85a817d7043d9d94f8d39a1d7c124b596bec3fb11ff8cc5c4e2c9f84262800ee",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -219,7 +219,7 @@
     "contractId": "P4-TERMINAL-MARKS-001",
     "mode": "implementation",
     "objective": "新築の端末の字を 4 つ直す（作者の 2026-12-20 朝の答え）。(1) 緊急地震速報のほかの訓練・試験の報の末尾の行の最後に「 ・ 訓練」「 ・ 試験」を付ける。場面: 訓練の大雨特別警報の後に通常の報が届くと、題名の行が画面の外へ出て、残った行が本物の警報に見える (2) `help <command>` の下位操作の一覧で、長い見出しの後に空白を 1 つ置く。場面: `help notify` で『<category>今の状態の表示』とつながって出る (3) 緊急地震速報の表の区域を、予測震度の強い順に並べる。場面: 23:15:38 の第 26 報で「5弱〜5強」の 2 行の下に「5強 高知県西部」が来る (4) 気象防災速報（VPBS50）の帯に電文の題名を出し、取消の報だけ最初の区域名を残す。場面: 06:13:13 に滋賀県の短時間大雪の報が届くと、帯が「府県気象防災速報」で、どの県の何の速報か分からない",
-    "baseOid": "unassigned",
+    "baseOid": "57202bdb26ef1d1dd6fa14cb45d2418f65b3323b",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
