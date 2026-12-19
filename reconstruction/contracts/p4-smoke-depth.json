@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "18ce571fb11d605797764b266b4497079deb98fa",
-    "sha256": "6d2397a51c027ad5e3fb7d5719f1a963930fc601560a540226e76cac523ecd4d",
+    "sha256": "77d47ebb449be26e5ab29d0b8179e8167b250c5b4e203bebdffe32b10ee4406d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -57,7 +57,7 @@
     "contractId": "P4-SMOKE-DEPTH-001",
     "mode": "implementation",
     "objective": "実 Chrome の smoke（reconstruction/test/screen/smoke.mjs）の緊急地震速報のカードの入力の深さを、電文と同じ書き方（m、地下は負）の \"-40000\" に直す。今の \"40\" は製品の読み方で「深さ 0km」になり、P4-EEW2-AC08 (3) の入力例の「深さ 40km」と合わない。製品のコードは変えず、利用者に見える差は無い",
-    "baseOid": "unassigned",
+    "baseOid": "af55e14b508ab3a38cb6def3a435eac0d828b524",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
