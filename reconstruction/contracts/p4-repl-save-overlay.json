@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "923ca3dda3af222136eddeed7f374b9bc9a8562835c38683f5fe8386e147406b",
+    "sha256": "1c63adb8074cb93cdad6291ad7949bfa75a4b18a09509baff4f3d0bc15baed8d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -146,7 +146,7 @@
     "contractId": "P4-REPL-SAVE-OVERLAY-001",
     "mode": "implementation",
     "objective": "REPL の設定の保存が、この起動で前に保存できた欄を、別の欄を保存するたびに書き直すのをやめる（構造的欠陥台帳 208、外部レポートの D2。直し方は下調べの案 A で、採るのは作者の裁定 P4-RSO-D-FIX=A）。当てる欄は waitTipIntervalMin・promptClock・eewLog の 3 つで、notify・eewLogFields・mute・sound は今のまま（P4-RSO-D-SOUND-NOTIFY-KEEP=A、P4-RSO-D-FIELDS）。10:00 に REPL で eewlog off、10:05 に別の端末で fleq config set eewLog true、10:10 に REPL で clock now と打っても、設定ファイルの eewLog は true のままで、次の起動で EEW ログを記録する。今のまま: 保存で重ねる欄の列挙（P3-CLI-AC17 (5)・AC26 (3)）、notify・eewLogFields・mute・sound の書き方、保存の失敗の扱いと 2 つの文、保存の直列と「もう 1 回要る」の印、保存ごとの読み直し、書き込みの手順（P3-CLI-D-WRITE）、メモリの値と通知の門、終了の待ちと診断（P3-CLI-AC18 (3)・P3-REPL-CLOSED-001）",
-    "baseOid": "9349fb590ec0da085baa5986dcd487077ccb8570",
+    "baseOid": "9eb8d2cb2c98b61232c4baffeee82683a276cda3",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
