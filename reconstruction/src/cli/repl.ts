@@ -215,7 +215,7 @@ function helpLines(topic: string | null, sub: string | null, values: Readonly<Re
   if (entry.detail != null) lines.push("", ...entry.detail.split("\n").map((line) => `  ${line}`));
   if (subcommands != null) {
     const names = Object.keys(subcommands).sort();
-    lines.push("", ...names.map((name, index) => `      ${index < names.length - 1 ? "├─" : "└─"} ${name.padEnd(10)}${subcommands[name]}`));
+    lines.push("", ...names.map((name, index) => `      ${index < names.length - 1 ? "├─" : "└─"} ${name.padEnd(9)} ${subcommands[name]}`));
   }
   lines.push("");
   return lines;

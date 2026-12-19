@@ -757,3 +757,20 @@ describe("P4-TERMINAL-WORDS-001 notify の一覧", () => {
     ]);
   });
 });
+
+describe("P4-TERMINAL-MARKS-001 help の下位操作の一覧", () => {
+  // P4-TMK-T02 regression (AC02): 実不具合の再発防止。10 字以上の見出しと説明がつながって出ていた。<0-1440> は境界の 8 字。
+  it("P4-TMK-T02 長い見出しの後にも空白が 1 つあり、短い見出しの行は変わらない", async () => {
+    const repl = runRepl({ host: fakeHost(), settings: settingsOf(), savedMute: undefined, displayPort: 7789, clock: fakeClock().clock, onClose: () => {},
+      terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...terminalOptions() });
+    await type("help notify", "help mute", "help tipinterval");
+    await repl.idle();
+    repl.close();
+    expect(stdout.split("\n").filter((line) => /^ {6}[├└]─ </.test(line))).toEqual([
+      "      ├─ <category> 今の状態の表示 / on / off",
+      "      ├─ <category>:<level> 条件に当たる通知だけ鳴らしてミュート",
+      "      ├─ <duration> 指定時間ミュート (例: 30m, 1h)",
+      "      └─ <0-1440>  ヒント間隔を分で変更 (0で無効)",
+    ]);
+  });
+});

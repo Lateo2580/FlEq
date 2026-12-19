@@ -238,10 +238,10 @@ const footer = (headType: string, eventId: string | null, status: string | null 
 const textLines = (text: string | null, room: number, bold = false): Line[] => text == null ? [] : text.split(/\n+/).map((part) => part.trim()).filter((part) => part !== "")
   .flatMap((part) => width(part) <= room ? [part] : part.split(/(?<=。)/).map((piece) => piece.trim()).filter((piece) => piece !== "")).map((part) => line(seg(part, null, bold)));
 // P3-TO-D-STATUS-MARK（作者裁定 A）: 通常でない報は帯の題名の後ろに印を付ける。
-const statusMark = (status: string | null): string => status === "訓練" ? "（訓練）" : status === "試験" ? "（試験）" : "";
+const statusMark = (mark: string | null): string => mark == null ? "" : `（${mark}）`;
 // 再掲の時刻の括弧（P3-TL-AC08）。訓練と試験の報は印を足す。
-const recapStamp = (time: string | null, status: string | null): string =>
-  time == null ? "" : `（${time} 発表${status === "訓練" || status === "試験" ? `・${status}` : ""}）`;
+const recapStamp = (time: string | null, mark: string | null): string =>
+  time == null ? "" : `（${time} 発表${mark == null ? "" : `・${mark}`}）`;
 // 項目を「 ・ 」でつないだ行（震源の行）。入らなければ「 ・ 」の境で折り、折り目の「 ・ 」は出さず続きの行を 2 字下げる（P3-TL2-AC06 (1)）。
 // 1 項目が幅を超えるときはその項目だけの行になり、書き出す時に字の境目で折る。
 const SEP_WIDTH = width(" ・ ");
@@ -384,9 +384,9 @@ function quakeCancelPhrase(report: Extract<TerminalReport, { kind: "seismic" }>,
 }
 
 function seismic(report: Extract<TerminalReport, { kind: "seismic" }>, ctx: Ctx, cancelled?: Extract<TerminalUnit, { kind: "report" }>["cancelled"]): Rendered {
-  const { head } = report, cancel = head.infoType === "取消", level = seismicLevel(report), roles = BAND_ROLES[level];
-  const title = `${head.controlTitle ?? head.title ?? head.headType}${statusMark(head.status)}${cancel ? " 取消" : ""}`;
-  const time = clockOf(head.reportDateTimeRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId);
+  const { head } = report, cancel = head.infoType === "取消", level = seismicLevel(report), roles = BAND_ROLES[level], mark = operationMark(head.operation);
+  const title = `${head.controlTitle ?? head.title ?? head.headType}${statusMark(mark)}${cancel ? " 取消" : ""}`;
+  const time = clockOf(head.reportDateTimeRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId, mark);
   if (cancel) {
     const phrase = quakeCancelPhrase(report, cancelled);
     const summary = [...textLines(head.headline, ctx.body), ...head.headline == null || head.headline === "" ? textLines(report.text, ctx.body) : [],
@@ -398,7 +398,7 @@ function seismic(report: Extract<TerminalReport, { kind: "seismic" }>, ctx: Ctx,
   const maxLg = report.maxLgInt == null ? null : nfkc(report.maxLgInt);
   const groups = grouped(report.areas, (area) => areaIntensity(area.maxInt, area.maxIntCondition));
   const tops = longPeriod || max == null ? [] : groups.find((group) => group.label === max)?.items.map((area) => area.name) ?? [];
-  const stamp = recapStamp(time, head.status);
+  const stamp = recapStamp(time, mark);
   // 最大の行（P3-TL-AC06 (1)）。長周期地震動の観測情報は階級の行で、地域を添えない。
   const lead = (suffix: readonly Seg[]): Line[] => longPeriod && maxLg != null
     ? [line(seg("最大長周期階級 ", null, true), seg(maxLg, lgRole(maxLg), true), ...max == null ? [] : [seg(" ・ 最大震度 ", null, true), seg(solid(max, ctx), intensityRole(max), true)], ...suffix)]
@@ -472,14 +472,14 @@ function forecastTable(areas: readonly TerminalTsunamiArea[], reportRaw: string 
   return kinds ? rowTable([{ header: "区分", min: 12 }, ...columns], rows, 1, cols) : rowTable(columns, rows, 0, cols);
 }
 
-function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, memory: Memory, ctx: Ctx, mark: string): Rendered {
-  const { head } = report, cancel = head.infoType === "取消", reportRaw = head.reportDateTimeRaw, level = tsunamiLevel(report), roles = BAND_ROLES[level];
+function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, memory: Memory, ctx: Ctx, suffix: string): Rendered {
+  const { head } = report, cancel = head.infoType === "取消", reportRaw = head.reportDateTimeRaw, level = tsunamiLevel(report), roles = BAND_ROLES[level], mark = operationMark(head.operation);
   // 帯の題名: 大津波警報・津波警報…（VTSE41）は段を名前に持つ Head/Title、ほかは Control/Title（末尾の「a」は電文の版の印なので外す）。
   const base = head.headType === "VTSE41" ? head.title ?? head.controlTitle : head.controlTitle?.replace(/a$/, "") ?? head.title;
-  const title = `${base ?? head.headType}${statusMark(head.status)}${cancel ? " 取消" : ""}${mark}`;
-  const time = clockOf(reportRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId);
+  const title = `${base ?? head.headType}${statusMark(mark)}${cancel ? " 取消" : ""}${suffix}`;
+  const time = clockOf(reportRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId, mark);
   // 区分の覚えは同じ運用区分・EventID の前の VTSE41 だけ（P3-TL2-AC09）。取消で消す。
-  const followKey = head.eventId == null ? null : `${head.status}/${head.eventId.trim().split(/[ \t\n\r]+/)[0]}`; // P4-TME-AC06: 鍵は並びの先頭の番号
+  const followKey = head.eventId == null ? null : `${head.operation}/${head.eventId.trim().split(/[ \t\n\r]+/)[0]}`; // P4-TME-AC06: 鍵は並びの先頭の番号
   if (cancel) {
     if (head.headType === "VTSE41" && followKey != null) memory.tsunami.delete(followKey);
     return compose(bandLines, roles, { summary: textLines(head.headline, ctx.body), tables: [], supplement: [], tail, recap: [] }, ctx);
@@ -550,7 +550,7 @@ function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, memory: M
   // 固定付加文は沖合の情報（VTSE52、今のまま）と、VTSE51 の太字（流れ終わった画面に残す、Q-TO3-ACTION）。VTSE41 は見出し文の繰り返しなので出さない。
   const supplement = head.headType === "VTSE52" ? textLines(report.warningComment, ctx.body) : head.headType === "VTSE51" ? sentenceLines(report.warningComment) : [];
   // 再掲: 区分の 2 行と「避難」の文。「避難」の文が無ければ最後の区分の行に時刻（地域数の無い報には出さない）。
-  const stamp = recapStamp(time, head.status);
+  const stamp = recapStamp(time, mark);
   const recap = counts.length === 0 || stamp === "" ? [] : [...countLines(acts.length === 0 ? [seg(stamp, "dim")] : []),
     ...acts.map((part, index) => line(seg(part, null, true), ...index === acts.length - 1 ? [seg(stamp, "dim")] : []))];
   return compose(bandLines, roles, { summary, tables, supplement, tail, recap }, ctx);
@@ -639,7 +639,7 @@ function eew(subject: SubjectOutcome, memory: Memory, ctx: Ctx, nowMs: number, s
   const facts = subject.facts, report = record(facts.report);
   const family = string(facts.family) ?? subject.source?.family ?? "VXSE", eventId = string(facts.eventId);
   const warning = facts.warningClass === "warning", cancel = subject.informationType === "取消";
-  const status = subject.operation === "training" ? "訓練" : subject.operation === "test" ? "試験" : null;
+  const status = operationMark(subject.operation);
   const serial = typeof facts.serial === "number" ? facts.serial : null;
   const title = `緊急地震速報（${warning ? "警報" : "予報"}）${status == null ? "" : `（${status}）`}${cancel ? " 取消" : `${serial == null ? "" : ` 第${serial}報`}${facts.terminal === true ? " 最終報" : ""}${subject.informationType === "訂正" ? " 訂正" : ""}`}`;
   const time = clockOf(subject.source?.reportDateTimeRaw), key = eventId == null ? null : `${subject.operation}/${family}/${eventId}`;
@@ -696,9 +696,9 @@ function eew(subject: SubjectOutcome, memory: Memory, ctx: Ctx, nowMs: number, s
   const summary = [maxLine("最大予測震度 ", max, previous != null && previous.max !== max ? previous.max : null, topNames, ctx),
     ...rest === "" ? [] : [line(...headlineSegs(rest, cut != null))], ...action, ...hypocenter, ...plum, ...others];
   const tables: Line[][] = [];
-  const labels = areas.map((_, index) => forecastLabel(record(record(predicted[index])?.intensity)));
-  const rows = areas.map((value, index): Cell[] => {
-    const area = record(value), intensity = record(record(predicted[index])?.intensity);
+  const labels = areas.map((_, index) => forecastLabel(record(record(predicted[index])?.intensity))), strengths = areas.map((_, index) => forecastStrength(record(predicted[index])?.intensity));
+  const rows = [...areas.keys()].sort((left, right) => strengths[right] - strengths[left]).map((index): Cell[] => { // 強い順（P4-TMK-AC03）。sort は安定なので同じ強さは電文の順
+    const area = record(areas[index]), intensity = record(record(predicted[index])?.intensity);
     const label = labels[index], areaLg = lgLabel(area?.lgInt);
     return [label == null ? null : seg(solid(label, ctx), intensityRole(label)), seg(string(area?.name) ?? string(area?.code) ?? ""),
       eewArrival(string(intensity?.condition), string(area?.arrivalTimeRaw), subject.source?.reportDateTimeRaw ?? null), areaLg == null || areaLg === "0" ? null : seg(`階級${areaLg}`, lgRole(areaLg))];
@@ -728,18 +728,18 @@ function shortSentence(raw: string | null): string {
   return rows.reduce((sentence, row, index) => row === "" ? sentence : sentence === "" ? row : `${sentence}${SENTENCE_JOIN.test(rows[index - 1]) && !SENTENCE_ITEM.test(row) ? "" : " "}${row}`, "")
     .replace(/(?<![ 　])[ 　]+(?=[、。])/g, "");
 }
-function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx, mark: string): Rendered {
-  const { head } = report;
-  // P3-TL9-AC01・D-HEAD-TITLE: 熱中症警戒アラート・早期天候情報・気象警報・注意報時系列情報は、県・現象・地方を持つ Head/Title を題名にして対象を付けない
+function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx, suffix: string): Rendered {
+  const { head } = report, mark = operationMark(head.operation);
+  // P3-TL9-AC01・D-HEAD-TITLE: 熱中症警戒アラート・早期天候情報・気象警報・注意報時系列情報・気象防災速報（P4-TMK-AC04）は、県・現象・地方を持つ Head/Title を題名にして対象を付けない
   // （Control/Title は種類の一般の名前だけで、Body の最初の Area は報の全体の対象と違う）。Head/Title が空か無い報は今の形。
   // 気象警報・注意報（VPWW55〜61）と気象解説情報（VPZJ51・VPCJ51・VPFJ51、P3-TL15-AC01）も Head/Title を題名にする（P3-TL12-AC01 (1)・D-BAND-TITLE=A）。最初の Area は
   // VPWW では府県予報区等の層の最初の Item、気象解説では報の一部の区域で、どちらも報の対象でないので、Head/Title が空か無い報でも対象を付けない。
   const vpww = /^(VPWW(5[5-9]|6[01])|VP[ZCF]J51)$/.test(head.headType);
-  const own = (head.headType === "VPFT50" || head.headType === "VPAW51" || head.headType === "VPWP50" || vpww) && head.title != null && head.title !== "" ? head.title : null;
-  const target = own == null && !vpww ? report.target : null;
+  const own = (head.headType === "VPFT50" || head.headType === "VPAW51" || head.headType === "VPWP50" || head.headType === "VPBS50" || vpww) && head.title != null && head.title !== "" ? head.title : null;
+  const target = (own == null && !vpww) || (head.headType === "VPBS50" && (head.infoType === "取消" || (head.headline ?? "").trim() === "")) ? report.target : null; // 気象防災速報の取消の文と、見出し文の無い報には区域名が無く、同じ都県の別の報と見分けられない（P4-TMK-AC04）
   // 版の印「（Ｒ０６）」「（Ｈ３０）」は題名から除く（Q-TO-S-1、P3-TL13-AC01）。
   const base = (own ?? head.controlTitle ?? head.title ?? head.headType).replace(/（[ＲＨ][０-９]+）/g, "");
-  const title = `${base}${statusMark(head.status)}${head.infoType === "取消" ? " 取消" : ""}${target == null || target === "" ? "" : ` ${target}`}${mark}`;
+  const title = `${base}${statusMark(mark)}${head.infoType === "取消" ? " 取消" : ""}${target == null || target === "" ? "" : ` ${target}`}${suffix}`;
   const roles = BAND_ROLES[report.level];
   // 見出し文は省略しない（spec §5.4 の図）。取消の報は Body の取消の文を代わりに出す（Q-TO4-CANCEL。空は無いものとして見出し文）。
   const headline = shortSentence(report.cancelText == null || report.cancelText === "" ? head.headline : report.cancelText);
@@ -774,30 +774,30 @@ function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx,
     : listTable(null, national.rows.map((row) => ({ label: seg(row.label), rest: seg(row.label, "dim"), items: row.areas.map((area) => [seg(area)]) })), 0, ctx.body),
     ...national.others === 0 ? [] : [line(seg(`ほか ${national.others} 予報区は FlEq で処理していません`, "dim"))]];
   return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles,
-    { summary: nationwide ?? [...reason, ...sentences, ...riskLines(report.riskRows, ctx.body), ...typhoonLines(report.probability, ctx.body), ...releases, ...activity], tables, supplement: [...supplement, ...towns], tail: line(seg(office, "dim")), recap: [] }, ctx);
+    { summary: nationwide ?? [...reason, ...sentences, ...riskLines(report.riskRows, ctx.body), ...typhoonLines(report.probability, ctx.body), ...releases, ...activity], tables, supplement: [...supplement, ...towns], tail: footer(office, null, mark), recap: [] }, ctx);
 }
 // P3-TL10-AC01 (5)・spec §5.4 の図: 降灰予報（定時）のまとまり。帯は 1 報目の題名と印と「 N火山」、段は最も重い段、帯の下に各報の対象を 1 行ずつと末尾の行。
 // 見出し文・段の理由の行・区切りの罫線は出さない。
 const LEVEL_ORDER: readonly TerminalBandLevel[] = ["plain", "caution", "warning", "purple", "top"];
 function ashfall(reports: readonly Extract<TerminalReport, { kind: "short" }>[], ctx: Ctx): Rendered {
-  const { head } = reports[0];
+  const { head } = reports[0], mark = operationMark(head.operation);
   const level = reports.reduce<TerminalBandLevel>((top, report) => LEVEL_ORDER.indexOf(report.level) > LEVEL_ORDER.indexOf(top) ? report.level : top, "plain");
   const roles = BAND_ROLES[level];
-  const title = `${(head.controlTitle ?? head.title ?? head.headType).replace(/（Ｒ[０-９]+）/g, "")}${statusMark(head.status)} ${reports.length}火山`;
+  const title = `${(head.controlTitle ?? head.title ?? head.headType).replace(/（Ｒ[０-９]+）/g, "")}${statusMark(mark)} ${reports.length}火山`;
   const office = head.publishingOffice == null || head.publishingOffice === "" ? head.headType : `${head.headType} ・ ${head.publishingOffice}`;
   const names = reports.map((report) => line(seg(report.target == null || report.target === "" ? report.head.title ?? report.head.headType : report.target)));
-  return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles, { summary: names, tables: [], supplement: [], tail: line(seg(office, "dim")), recap: [] }, ctx);
+  return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles, { summary: names, tables: [], supplement: [], tail: footer(office, null, mark), recap: [] }, ctx);
 }
 // P3-TL11-AC03・spec §5.4 の図: 気象警報・注意報時系列情報の便の束。帯は 1 報目の Control/Title と印と「 N件」で段は普通（D-TS-LEVEL=A）、
 // その下に種類の行（Code の大きい順、同じ Code は先に現れた順。sort は安定）を組の境で折り、末尾の行は官署の数（D-TS-FOOTER=B）。
 function timeseries(unit: Extract<TerminalUnit, { kind: "timeseries" }>, ctx: Ctx): Rendered {
-  const { head } = unit.report, roles = BAND_ROLES.plain;
-  const title = `${(head.controlTitle ?? head.title ?? head.headType).replace(/（Ｒ[０-９]+）/g, "")}${statusMark(head.status)} ${unit.count}件`;
+  const { head } = unit.report, roles = BAND_ROLES.plain, mark = operationMark(head.operation);
+  const title = `${(head.controlTitle ?? head.title ?? head.headType).replace(/（Ｒ[０-９]+）/g, "")}${statusMark(mark)} ${unit.count}件`;
   const kinds = [...unit.risks].sort((left, right) => Number(right.code) - Number(left.code));
   // 組が無ければ行を出さない（flow は空の並びでも空の 1 行を返す）。
   const summary = kinds.length === 0 ? [] : flow([], kinds.map((risk) => [riskHead(risk)]), ctx.body, 0);
   const office = unit.offices === 0 ? head.headType : `${head.headType} ・ ${unit.offices} 官署`;
-  return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles, { summary, tables: [], supplement: [], tail: line(seg(office, "dim")), recap: [] }, ctx);
+  return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles, { summary, tables: [], supplement: [], tail: footer(office, null, mark), recap: [] }, ctx);
 }
 const two = (value: number): string => String(value).padStart(2, "0");
 const localClock = (ms: number): string => { const at = new Date(ms); return `${two(at.getHours())}:${two(at.getMinutes())}:${two(at.getSeconds())}`; };
@@ -1047,6 +1047,21 @@ function areaLines(row: RiskRow, room: number): Line[] {
   }
   return [line(seg(`  ${areas.slice(0, shown).join("・")}${more(shown)}`))];
 }
+// P4-TMK-D-MARK-SOURCE: 帯・末尾の行・再掲の印は、Control/Status の生の字でなく decode が確かめた運用区分から出す。無いと「training」と書いた訓練の報に印が付かない。
+function operationMark(operation: SubjectOutcome["operation"]): string | null {
+  return operation === "training" ? "訓練" : operation === "test" ? "試験" : null;
+}
+// P4-TMK-AC03: 区域の予測震度の強さ。上の値（To）、下の値（From）の順に比べ、「程度以上」は書いてある値のすぐ上、両方読めないか欄が空なら -1（表の最後）。
+// 片側だけ読めないときは読める側と同じ値とみなす（P4-TMK-D-EEW-PARTIAL）。無いと「不明〜7」が弱い区域の下に落ちる。
+// intensityRank は使わない（先頭の段だけを見るので「5弱以上未入電」を 5弱と読み、「0」を読めない）。
+function forecastStrength(value: Json): number {
+  const item = record(value), from = string(record(item?.from)?.raw), to = string(record(item?.to)?.raw);
+  if (from == null) return -1;
+  const rank = (raw: string): number => ["0", ...INTENSITY_ORDER].indexOf(intensityLabel(raw));
+  const over = to != null && intensityLabel(to) === "over", low = rank(from), high = to == null || over ? low : rank(to);
+  if (low < 0 && high < 0) return -1;
+  return (high < 0 ? low : high) * 20 + (low < 0 ? high : low) + (over ? 0.5 : 0); // 段は 10 なので、20 倍すれば下の値が上の値の差を越えない
+}
 // ---- 書き出す文字 ----
 function trimEnd(segs: readonly Seg[]): Seg[] {
   const kept = [...segs];
@@ -1099,8 +1114,8 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
             break;
           }
           case "report": {
-            const { report } = unit, mark = unit.recovered === true ? "（再取得）" : ""; // P4-TR-D-MARK・D-MARK-PLACE=A: 題名の全体の一番後ろ
-            const block = report.kind === "seismic" ? seismic(report, ctx, unit.cancelled) : report.kind === "tsunami" ? tsunami(report, memory, ctx, mark) : shortForm(report, ctx, mark);
+            const { report } = unit, suffix = unit.recovered === true ? "（再取得）" : ""; // P4-TR-D-MARK・D-MARK-PLACE=A: 題名の全体の一番後ろ
+            const block = report.kind === "seismic" ? seismic(report, ctx, unit.cancelled) : report.kind === "tsunami" ? tsunami(report, memory, ctx, suffix) : shortForm(report, ctx, suffix);
             // P3-TCN-AC02・D-PLACE=B: 記録に入らなかった続報だけ、末尾の行の後に 1 行。compose の後に足すので末尾の再掲の数えに入らない。
             out += emit(paintBlock(unit.unrecorded === true ? { ...block, body: [...block.body, line(seg("保持できる量の上限に達したため、この情報は FlEq の中に保持していません", "warn"))] } : block, ctx, paint), unit.prompt);
             break;

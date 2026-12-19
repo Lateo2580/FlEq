@@ -11,7 +11,7 @@ const LABELS = ["0", "1", "2", "3", "4", "5弱", "5強", "6弱", "6強", "7"];
 const SHADES = ["zero", "i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7"];
 const INNER = LAYOUT.right.w - 2 * (E.padX + E.line);
 
-// 字の幅（em）。書体は字ごとに幅が違い（BIZ UDPGothic）、DOM を測らないので、字の幅から折れる行の数を出す。
+// 字の幅（em）。書体は字ごとに幅が違い（BIZ UDPGothic）、DOM を測らないので、字の幅から行を決める。
 // 量り方: 本物の書体（OFL の file）を Mac mini の Chrome に FontFace で入れ、2D の measureText（100px）で 1 字・1 文ずつ量った（2026-12-15）。
 // 字の決まった文はその幅（[400, 700]、小数 4 桁で切り上げ）。smoke が同じ書体で量り直し、表の値が実の幅以上かを確かめる
 type Weight = 400 | 700;
@@ -28,34 +28,34 @@ const FIXED: ReadonlyMap<string, readonly [number, number]> = new Map<string, re
 // shortcut: U+302E・U+302F（1.6em）は電文に出ない字として 1.0 で数える。出る字の組が変われば量り直す
 const glyph = (ch: string): number => (/[0-9]/.test(ch) ? 0.76 : ch === " " ? 0.334 : ch === "\u3000" ? 0.667 : /[a-z]/.test(ch) ? 0.96
   : /[、。，．・（）「」『』［］〔〕：；]/.test(ch) ? 0.601 : 1);
-// 行の数は描画と同じ折り方で数える: body の keep-all で空白の所で折り、1 行に入らない語は字の途中で折る（overflow-wrap: anywhere）。
-// 字の決まった文は、量った幅で 1 行に入るかだけを見る（入らなければ種類ごとの最大で数える）
-function lines(text: string, size: number, width: number, weight: Weight): number {
-  const fixed = FIXED.get(text);
-  if (fixed != null && fixed[weight === 400 ? 0 : 1] * size <= width) return 1;
-  let count = 1, used = 0;
-  for (const word of text.split(/(?<= )/)) {
-    const widths = [...word].map((ch) => glyph(ch) * size);
-    if (used > 0 && used + widths.reduce((total, value) => total + value, 0) > width) { count++; used = 0; }
-    for (const value of widths) { if (used > 0 && used + value > width) { count++; used = 0; } used += value; }
+// 行はここで決め、改行でつないで渡す。画面は折らない（P4-EEWL-AC01）: 折り方が 2 つあると、画面だけが折る字で最後の行が切れる。空白か閉じる約物の後と、始めの括弧の前で折る（P4-EEWL-AC03）。
+// どちらの式も空白を次の字の頭に付けて切り出す（行の頭の空白だけを落とせば済む）。PIECES は 1 行に入らない語を分ける形で、約物 3 字までを前の字から離さない
+const BREAKS = /(?<![ \u3000])(?=[ \u3000]+[^ \u3000、。，．・）」』］〕！？])|(?<=[、。，．・）」』］〕！？])(?![ \u3000、。，．・）」』］〕！？])|(?<![ \u3000（「『［〔])(?=[（「『［〔])/;
+const PIECES = /[ \u3000]*[^ \u3000](?:[ \u3000]*[、。，．・）」』］〕！？]){0,3}/gu;
+function lines(text: string, size: number, width: number, weight: Weight): string[] {
+  const clean = text.replace(/[\t-\r \u0085\u2028\u2029]+/g, " ").replace(/^[ \u3000]+|(?<![ \u3000])[ \u3000]+$/g, ""); // 改行をそのまま渡すと計算に無い行が増える（P4-EEWL-AC02）
+  if ((FIXED.get(clean)?.[weight === 400 ? 0 : 1] ?? Infinity) * size <= width) return [clean];
+  const end = (from: number, part: string): number => [...(from > 0 ? part : part.replace(/^[ \u3000]+/, ""))].reduce((total, ch) => total + glyph(ch) * size, from);
+  const split = (part: string, finer: RegExp): string[] => (end(0, part) <= width ? [part] : part.match(finer) ?? []);
+  const rows = [""]; let used = 0;
+  for (const word of clean.split(BREAKS)) for (const [index, piece] of split(word, PIECES).flatMap((part) => split(part, /[ \u3000]*[^ \u3000]/gu)).entries()) {
+    if (used > 0 && end(used, index === 0 ? word : piece) > width) { rows.push(""); used = 0; } // 語の全体が行の残りに入らなければ、新しい行から始める
+    rows[rows.length - 1] += piece; used = end(used, piece);
   }
-  return count;
+  return rows.map((line) => line.replace(/^[ \u3000]+/, ""));
 }
 
 // 置き場に入らない字は、行の数に上限を置き、超えた分を「…」で切る（作者の裁定 2026-12-15 夜、e0-left-clock の問い 2 A）。
 // 字の行は字・大きさ・幅・太さと、行の数から行の高さを出す関数。count は上限で減らす
 type Words = { text: string; size: number; width: number; weight: Weight; count: number; height: (count: number) => number };
 const words = (text: string, size: number, width: number, weight: Weight, height: (count: number) => number): Words =>
-  ({ text, size, width, weight, height, count: lines(text, size, width, weight) });
-// shortcut: 字の数の 2 乗（cutText の上限 192 byte で 64 字まで）。字が長くなれば二分探しにする
+  ({ text, size, width, weight, height, count: lines(text, size, width, weight).length });
+// shortcut: 字の数の 2 乗（cutText の上限 192 byte で漢字 64 字・英字 192 字まで）。字が長くなれば二分探しにする
 function shown(item: Words): string {
-  if (lines(item.text, item.size, item.width, item.weight) <= item.count) return item.text;
   const chars = [...item.text];
-  for (let k = chars.length - 1; k > 0; k--) {
-    const head = `${chars.slice(0, k).join("")}…`;
-    if (lines(head, item.size, item.width, item.weight) <= item.count) return head;
-  }
-  return "…";
+  let rows = lines(item.text, item.size, item.width, item.weight);
+  for (let k = chars.length - 1; rows.length > item.count && k >= 0; k--) rows = lines(`${chars.slice(0, k).join("")}…`, item.size, item.width, item.weight);
+  return rows.join("\n");
 }
 // 組んだ行の高さの和が limit を越えたら、字の行の数を多い物から 1 行ずつ減らして（同じ数なら後の字から）組み直す。1 行より減らさない。
 // 発表時刻と取消の時刻の行は字の行に入れないので、必ず残る（作者の裁定 2026-12-15 夜「発表時刻は必ず残す」）
@@ -126,11 +126,11 @@ function areaRow(card: EewCard, item: EewAreaRow, id: string, gap: number, size:
   const name = nameOf(item.c);
   // 「以上」の 2 段の札は高さ 60（DS-INT-10。is-xs の 2 段は DS に無く、同じ高さを当てる）
   const chipHeight = label.kind === "group" && label.texts.length === 2 ? E.chip.small.tall : E.chip[size].h;
-  const nameLines = lines(name, E.font.body, width, 700);
-  const height = (count: number) => gap + Math.max(chipHeight, (nameLines + count) * E.area.text);
+  const nameLines = lines(name, E.font.body, width, 700); // 区域名は切らないので shown を通さない
+  const height = (count: number) => gap + Math.max(chipHeight, (nameLines.length + count) * E.area.text);
   const cd = item.cd == null ? null : words(item.cd.text, E.font.body, width, 400, height);
   if (cd != null) while (cd.count > 1 && cd.height(cd.count) > room) cd.count--;
-  const texts: ShellPart[] = [label, group("eew-col", [[name, "eew-name"], ...(cd == null ? [] : [[shown(cd), "eew-cd"] as [string, string]])])];
+  const texts: ShellPart[] = [label, group("eew-col", [[nameLines.join("\n"), "eew-name"], ...(cd == null ? [] : [[shown(cd), "eew-cd"] as [string, string]])])];
   if (time != null) texts.push(text(time, "eew-time"));
   return row(height(cd?.count ?? 0), "eew-area", texts, id);
 }
