@@ -610,3 +610,91 @@ describe("P3-TP-T11 受入条件 取り直しの取消", () => {
     expect(w.t.lines.length).toBe(lines);
   });
 });
+
+// P4-OWNER-STOP-STATE-001: 停止 21:12:00、切断 21:14:30、繋ぎ直し 3 回目（契約の AC02・AC03 の字の表と同じ）。
+const STOP = { urgentStoppedWallMs: at(21, 12, 0) };
+const STOP_DOWN = { ...STOP, connection: "disconnected", lostConnections: 1, lastLossFrameWallMs: at(21, 14, 30), failedAttempts: 3 } as const;
+
+describe("P4-OSS-T02 受入条件 停止中の入力の行（項目なし、P4-OSS-AC02・AC05）", () => {
+  const ruled = (): NotificationSettings => ({ notify: {}, sound: true, mute: { endsAtMonotonicMs: ENDS, until: ENDS, rules: [{ category: "eew", level: "warning" }] }, version: 0 });
+  const level = chalk.level, tty = Object.getOwnPropertyDescriptor(process.stdout, "isTTY");
+  afterEach(() => {
+    chalk.level = level;
+    vi.unstubAllEnvs();
+    if (tty == null) Reflect.deleteProperty(process.stdout, "isTTY"); else Object.defineProperty(process.stdout, "isTTY", tty);
+  });
+  it("停止・ミュート・切断の 4 組が 56・80・130 桁で表の字になり、clock・elapsed・uptime で同じ", async () => {
+    const empty = await mirrorOf();
+    const shown = async (status: typeof STOP | typeof STOP_DOWN, settings: NotificationSettings | undefined, sizes: readonly number[]) => {
+      const t = fakeTerminal(empty, settings, status);
+      const labels = sizes.map((size) => {
+        columns(size);
+        const forms = [t.mode("clock"), t.mode("elapsed"), t.mode("uptime")];
+        expect(new Set(forms).size).toBe(1);
+        return forms[0];
+      });
+      await t.h.output.close();
+      return labels;
+    };
+    const stopped = "FlEq [21:12:00 から 緊急処理停止]> ", quiet = "FlEq [21:12:00 から 緊急処理停止・ミュート中]> ";
+    const long = "FlEq [21:12:00 から 緊急処理停止・21:14:30 から 切断中・繋ぎ直し 3 回目]> ", short = "FlEq [21:12:00 から 緊急処理停止・切断中]> ";
+    const longQuiet = "FlEq [21:12:00 から 緊急処理停止・21:14:30 から 切断中・ミュート中]> ", shortQuiet = "FlEq [21:12:00 から 緊急処理停止・切断中・ミュート中]> ";
+    expect(await shown(STOP, undefined, [56, 80, 130])).toEqual([stopped, stopped, stopped]);
+    expect(await shown(STOP, ruled(), [56, 80, 130])).toEqual([quiet, quiet, quiet]);
+    expect(await shown(STOP_DOWN, undefined, [56, 74, 75, 80, 130])).toEqual([short, short, long, long, long]);
+    expect(await shown(STOP_DOWN, ruled(), [56, 80, 130])).toEqual([shortQuiet, longQuiet, longQuiet]);
+  });
+  it("繋がり直すと停止だけの字へ戻る", async () => {
+    const t = fakeTerminal(await mirrorOf(), undefined, STOP_DOWN);
+    expect(t.mode("clock")).toContain("切断中");
+    t.h.set({ connection: "connected" });
+    vi.advanceTimersByTime(1_000);
+    expect(t.mode("clock")).toBe("FlEq [21:12:00 から 緊急処理停止]> ");
+    await t.h.output.close();
+  });
+  it("色ありの端末では括弧の中の字の全部が connLost 1 つ", async () => {
+    const empty = await mirrorOf();
+    Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true, writable: true });
+    chalk.level = 3;
+    vi.stubEnv("NO_COLOR", "");
+    for (const [status, settings, text] of [[STOP, undefined, "21:12:00 から 緊急処理停止"], [STOP, muted(), "21:12:00 から 緊急処理停止・ミュート中"],
+      [STOP_DOWN, undefined, "21:12:00 から 緊急処理停止・21:14:30 から 切断中・繋ぎ直し 3 回目"],
+      [STOP_DOWN, muted(), "21:12:00 から 緊急処理停止・21:14:30 から 切断中・ミュート中"]] as const) {
+      const t = fakeTerminal(empty, settings, status);
+      expect(t.mode("clock")).toBe(`FlEq [${painter(3)("connLost", text)}]> `);
+      await t.h.output.close();
+    }
+  });
+});
+
+describe("P4-OSS-T03 受入条件 停止中の入力の行（項目あり、P4-OSS-AC03）", () => {
+  // 1 周の枠の字の全部。足す枠が無いことは、次の 1 枠が最初の字に戻ることで見る。
+  const cycle = async (mirror: RuntimeMirror, size: number, frames: number, status: typeof STOP | typeof STOP_DOWN, settings?: NotificationSettings) => {
+    const t = fakeTerminal(mirror, settings, status);
+    columns(size);
+    const start = slotAt(Date.now() + 1, frames, 0);
+    const labels = Array.from({ length: frames + 1 }, (_, index) => { vi.setSystemTime(start + index * 5_000); return t.mode("clock"); });
+    await t.h.output.close();
+    expect(labels[frames]).toBe(labels[0]);
+    return labels.slice(0, frames);
+  };
+  const three = (head: string) => ["岩手県 1/3", "宮城県 2/3", "福島県 3/3"].map((place) => `FlEq [${head} 大津波警報 ${place}]> `);
+  it("大津波警報 3 件: 56 桁の停止だけ・停止とミュート・停止と切断とミュート、80 桁の停止だけ、停止と切断の 74 桁と 75 桁", async () => {
+    const mirror = await mirrorOf(TSUNAMI);
+    expect(await cycle(mirror, 56, 3, STOP)).toEqual(three("緊急処理停止"));
+    expect(await cycle(mirror, 56, 3, STOP, muted())).toEqual(three("停止中・ミュート中"));
+    expect(await cycle(mirror, 56, 3, STOP_DOWN, muted())).toEqual(three("停止・切断・ミュート中"));
+    expect(await cycle(mirror, 80, 3, STOP)).toEqual(three("21:12:00 から 緊急処理停止"));
+    expect(await cycle(mirror, 74, 3, STOP_DOWN)).toEqual(three("21:12:00 から 緊急処理停止・切断中"));
+    expect(await cycle(mirror, 75, 3, STOP_DOWN)).toEqual(three("緊急処理停止・切断中"));
+  });
+  it("56 桁で長い地域名が混ざると全部の枠が短い字になり、巨大地震警戒 1 件は「停止中」になる", async () => {
+    // 報は偽の時計の前に通す（cycle が時計を止めた後は world が進まない）。
+    const w = await seen("32-39_11_09_250206_VTSE41"), places = w.items(), mega = await mirrorOf(WARNING);
+    expect(places).toHaveLength(4);
+    const four = (head: string) => places.map((text, index) => `FlEq [${head} ${text} ${index + 1}/4]> `);
+    expect(await cycle(w.mirror(), 56, 4, STOP, muted())).toEqual(four("停止中"));
+    expect(await cycle(w.mirror(), 56, 4, STOP_DOWN)).toEqual(four("停止・切断"));
+    expect(await cycle(mega, 56, 1, STOP)).toEqual([`FlEq [停止中 ${MEGA}]> `]);
+  });
+});

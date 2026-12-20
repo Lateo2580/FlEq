@@ -111,7 +111,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     ending ??= Promise.all([...workers.values()].map((worker) => worker.terminate())).then(() => {});
     return ending;
   };
-  let started = false, forecastGranted = false, startClassifications: readonly string[] | null = null, lastStart: readonly string[] | null = null, dropCounts: Readonly<Record<string, number>> = {}; // P3-ED43-AC01: 今の接続の start frame が eew.forecast を含み、dmdata の設定で起動した。P3-TL7-AC04 (6): 今の接続で受理した start の区分。P3-NC2-AC09: 端末が読み取りの間の確立を取りこぼさないよう、前の確立の start（替える前の字）から外れた区分を数で渡す
+  let started = false, forecastGranted = false, startClassifications: readonly string[] | null = null, lastStart: readonly string[] | null = null, dropCounts: Readonly<Record<string, number>> = {}, urgentStoppedWallMs: number | undefined; // P3-ED43-AC01: 今の接続の start frame が eew.forecast を含み、dmdata の設定で起動した。P3-TL7-AC04 (6): 今の接続で受理した start の区分。P3-NC2-AC09: 端末が読み取りの間の確立を取りこぼさないよう、前の確立の start（替える前の字）から外れた区分を数で渡す
   // P3-C3B-OWNER-STOP (A): an owner's error, or an exit before endOwners, stops that owner only; the process goes on.
   // Before the runtime has started, the recorded stop rejects startRuntime (and so startP2Host) instead.
   // root is unassigned only if its constructor threw; the catch below then ends the owners.
@@ -119,7 +119,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   const ownerFailed = (place: ExecutionPlace, cause: unknown) => {
     if (root == null) return;
     const stoppedAt = root.ownerFailed(place, cause);
-    if (started) { resumeIfDrained(); if (place === "urgent" && stoppedAt != null && root.state.shutdown.stage === "running") config.terminal?.ownerStopped(stoppedAt.wallTimeMs); } // P3-OSN-AC01: urgent の初めての停止だけを、停止を求める前に限って端末へ 1 回渡す
+    if (started) { resumeIfDrained(); if (place === "urgent" && stoppedAt != null && root.state.shutdown.stage === "running") { urgentStoppedWallMs = stoppedAt.wallTimeMs; config.terminal?.ownerStopped(stoppedAt.wallTimeMs); } } // P3-OSN-AC01: urgent の初めての停止だけを、停止を求める前に限って端末へ 1 回渡す。P4-OSS-AC01: 帯は 1 回で流れるので、同じ時刻を status() にも残す
   };
   // P3-CK-AC01: 手元の時計の確かめ（作者裁定の案 1・案 A）。時計は差し替えず、接続先の時刻を受けたその場で比べるだけで、後の読みへ外挿しない。
   // 置き値: 起動から 30 秒の待ち（P3-CK-DLV-01）、幅と G の上限 5 秒（一番短い TTL の 3 分の 1）、R〜M の休止 1 秒（Q-CK-RULER）。
@@ -652,7 +652,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   }
   function status(): HostStatus {
     return { connection: socket?.readyState === WebSocket.OPEN ? "connected" : attempting ? "connecting" : "disconnected", socketId: ownSocketId, failedAttempts: establishedAt == null ? retries : 0, lastFailure, lastFrameWallMs: root.lastReceivedWallMs, lostConnections, // P3-DC2-AC02 (2'): 確立している間は 0
-      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications, dropCounts };
+      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications, dropCounts, urgentStoppedWallMs };
   }
   // P3-DC2-AC01: { dmdata } は n ≤ 14 で min(5 秒×2^(n−1), 60 秒)、n ≥ 15 で 120 秒。Retry-After があれば式の代わりに 5 秒〜setTimeout の最大に収めて使う（recovery の lane と同じ上書き）。
   function reconnectDelay(n: number, retryAfterMs: number | null): number {
