@@ -808,3 +808,21 @@ describe("P4-HELP-NOTIFY-WORDS-001 help notify の説明と使い方の行", () 
     expect(stdout.split("\n").filter((line) => line.startsWith("  使い方"))).toEqual([usage, usage]);
   });
 });
+
+describe("P4-OWNER-STOP-STATE-001 status の停止の行", () => {
+  // P4-OSS-T05 acceptance (P4-OSS-AC04)
+  it("P4-OSS-T05 急ぐ側の owner が止まっている間は、ミュートの行のすぐ上に停止の 2 行が出る（切断中も同じ置き場）", async () => {
+    const urgentStoppedWallMs = new Date(2026, 10, 3, 21, 12, 0).getTime();
+    const shown = async (status: Partial<HostStatus>) => {
+      const repl = runRepl({ host: fakeHost({ urgentStoppedWallMs, ...status }), settings: settingsOf(), savedMute: undefined, displayPort: 7789, clock: fakeClock().clock, onClose: () => {},
+        terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...terminalOptions() });
+      stdout = "";
+      await type("status");
+      repl.close();
+      return stdout.split("\n");
+    };
+    const stop = ["  緊急地震速報などの処理: 21:12:00 から停止中", "  FlEq を起動し直してください。", "  ミュート: なし", "", ""];
+    expect(await shown({ socketId: 25031 })).toEqual(["", "  dmdata.jp との接続:", "  状態: 接続中", "  socketId: 25031", ...stop]);
+    expect(await shown({ connection: "disconnected", socketId: null, failedAttempts: 2 })).toEqual(["", "  dmdata.jp との接続:", "  状態: 切断", "  繋ぎ直しの試行: #2", ...stop]);
+  });
+});

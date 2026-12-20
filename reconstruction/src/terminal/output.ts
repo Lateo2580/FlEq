@@ -17,7 +17,7 @@ import type { NotificationSettings } from "../cli/notification-gate"; import { c
 import { desktopNotice, resolveRepoPath, soundNotice } from "../notification-delivery/adapter";
 import { colorLevel, painter } from "./color";
 import { createEewLog } from "./eew-log";
-import { intensityLabel, intensityRank, jsonRecord, jsonString, localClock } from "./format";
+import { intensityLabel, intensityRank, jsonRecord, jsonString, localClock, width } from "./format";
 import type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit } from "./format";
 import { currentItems, promptFrame } from "./prompt-current";
 import type { PromptItem, PromptMirror } from "./prompt-current";
@@ -473,8 +473,15 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       const muted = settings != null && mute != null && muteActive(settings, now.monotonicMs);
       if (mirror != null && mirror !== itemsMirror) { itemsMirror = mirror; items = currentItems(mirror, itemMemo); }
       const columns = process.stdout.columns || 80;
+      const from = lostFrom == null ? "--:--:--" : localClock(lostFrom), state = muted ? "ミュート中" : `繋ぎ直し ${status.failedAttempts} 回目`;
+      if (status.urgentStoppedWallMs != null) {
+        // P4-OSS-AC02・AC03: 停止は起動し直すまで直らないので、どの枠の頭にも出し、時刻だけの枠（spare）は足さない。
+        const stop = `${localClock(status.urgentStoppedWallMs)} から 緊急処理停止`, tail = muted ? "・ミュート中" : "", long = `${stop}・${from} から 切断中・${state}`;
+        const heads = !down ? { full: `${stop}${tail}`, narrow: muted ? "停止中・ミュート中" : "緊急処理停止", bare: "停止中" }
+          : { full: width(`FlEq [${long}]> `) < columns ? long : `${stop}・切断中${tail}`, narrow: muted ? "停止・切断・ミュート中" : "緊急処理停止・切断中", bare: "停止・切断" };
+        return promptFrame(items, { ...heads, spare: null, role: "connLost", mark: null }, columns, now.wallTimeMs, paint);
+      }
       if (down) {
-        const from = lostFrom == null ? "--:--:--" : localClock(lostFrom), state = muted ? "ミュート中" : `繋ぎ直し ${status.failedAttempts} 回目`;
         return promptFrame(items, { full: `${from} から 切断中・${state}`, narrow: "切断中", spare: `切断中 ${from} から・${state}`, bare: null, role: "connLost", mark: null }, columns, now.wallTimeMs, paint);
       }
       const until = muted && mute.endsAtMonotonicMs != null ? ` ${localClock(now.wallTimeMs + (mute.endsAtMonotonicMs - now.monotonicMs)).slice(0, 5)} まで` : "";

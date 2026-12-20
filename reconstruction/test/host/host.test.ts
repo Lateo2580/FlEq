@@ -2195,6 +2195,23 @@ describe("P3-OWNER-STOP-NOTICE-001 the host hands the urgent owner's stop to the
     await stopping;
     expect(second.stopped).toEqual([]);
   });
+
+  it("P4-OSS-T01 acceptance / P4-OSS-AC01: status() keeps the urgent owner's first stop time, the same value as the band and ERROR ownerStopped, and none for deferred or after stop()", async () => {
+    const first = await stopHost();
+    await first.deferred.terminate();
+    await ownerStopLine(first.dirs.diagnosticDirectory, "deferred");
+    expect(first.host.status().urgentStoppedWallMs).toBeUndefined();
+    first.urgent.emit("error", new Error("urgent owner failed"));
+    await first.urgent.terminate();
+    const line = await ownerStopLine(first.dirs.diagnosticDirectory, "urgent");
+    expect([first.host.status().urgentStoppedWallMs, first.stopped]).toEqual([line.timestamp, [line.timestamp]]);
+    await first.host.stop();
+    const second = await stopHost();
+    const stopping = second.host.stop();
+    second.urgent.emit("error", new Error("urgent owner failed during stop"));
+    await stopping;
+    expect(second.host.status().urgentStoppedWallMs).toBeUndefined();
+  });
 });
 
 // P3-TET-T01（台帳 135）: WS の head.type が種類のコードの形でない報は ingress で断り、U-M の帯・debug の行へ外部の字を出さない（P3-TERMINAL-EXTERNAL-TEXT-001）。
