@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
+    "sha256": "520d2a72fbc3db9a2047c93b1e52c5917e512e8f37a9d6c6611f8216155d52fe",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-HNW-D-WORDS",
+        "kind": "作者",
+        "A": "`help notify` の説明を、見せた案の字に替える",
+        "B": "今の字のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 10:2x の答え）",
+        "ruling": "A。作者の答え「替える」",
+        "reason": "今の説明には `notify all` が載っておらず、`notify <category>: 今の状態を表示` では ON か OFF かを見る形だと読み取りにくい。選択肢の説明に「使い方の行にも `notify [all]` を足す」と書き、分野の名前の一覧は今のまま残すと本文に書いた"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。REPL の notify の説明の字だけを変える"
+    }
+  },
+  "contract": {
+    "contractId": "P4-HELP-NOTIFY-WORDS-001",
+    "mode": "implementation",
+    "objective": "新築の REPL の `help notify` の説明 5 行と、notify の使い方の行の字を、作者が選んだ字に替える。コマンドの動きは変えない。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-help-notify-words.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/test/cli/repl.test.ts",
+      "reconstruction/vitest.config.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/cli/repl.ts（notify の入口の detail の行と NOTIFY_USAGE の行の、行の中だけ。行を足さない・消さない）",
+      "reconstruction/test/cli/repl.test.ts（「変えられない行は旧築の文の 1 行だけを出し」の使い方の行の期待 1 つの字と、末尾に P4-HNW-T01 を足すだけ）",
+      "統合担当の分: P4-HNW-AC04 の原文の改訂（reconstruction/contracts/p3-cli-repl.json とその meta.sha256）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-help-notify-words.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>"
+    ],
+    "moduleIds": [
+      "B12"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-CLI-REPL-001",
+      "P4-TERMINAL-MARKS-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-cli-repl.types.ts#ReplCommand"
+    ],
+    "publicFunctions": [
+      "parseReplLine・runRepl の引数と戻りの型は変えない。export を足さない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-35_01_02_240613_VXSE52"
+    ],
+    "sequenceIds": [
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "notify の動き（読み・設定・保存・返事）",
+      "`help notify` の見出しの行（「通知設定の表示・切替 (例: notify eew on)」）・「カテゴリ: …」の行・下位操作の一覧、`help notify <sub>` の返事、ほかのコマンドの help と使い方の行、commands の一覧、ヒントの文",
+      "旧築（src/）の字"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-HNW-AC01",
+        "requirement": "`help notify`（`help noti`・`? notify` も同じ）の説明の、「カテゴリ: …」の上の 5 行を、次の字にする（P4-HNW-D-WORDS=A、一字も変えない）。前『引数なし: 現在の通知設定を一覧表示』『notify <category>: 今の状態を表示』『notify <category> on: 有効にする』『notify <category> off: 無効にする』『notify all:on / all:off: 一括操作』 後『notify: 全分野の ON・OFF を一覧表示』『notify all: notify と同じ（一覧を出すだけで、設定は変えない）』『notify <category>: その分野が ON か OFF かを表示』『notify <category> on / off: その分野の通知を ON / OFF にする』『notify all:on / all:off: 全分野の通知を ON / OFF にする』。行の頭の空白は今と同じ（1 行目が 2 つ、2 行目から 4 つ）。出力の行の数も今と同じ",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/repl.ts"
+        ]
+      },
+      {
+        "id": "P4-HNW-AC02",
+        "requirement": "notify の使い方の行を替える。前『  使い方: notify <category> [on|off] / notify all:on / notify all:off』 後『  使い方: notify [all] / notify <category> [on|off] / notify all:on / notify all:off』。この行が出る場面は 2 種類だけ: (1) `notify` と `notify all` の一覧の最後 (2) 分野の名前の後が on・off でない語か、分野の名前の後に語が 2 つ以上ある打ち間違い（`notify eew maybe`・`notify eew on extra`）。知らない分野の打ち間違い（`notify bogus`・`notify all on`）は、今と同じ『  不明なカテゴリ: …』で、使い方の行は出ない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/repl.ts"
+        ]
+      },
+      {
+        "id": "P4-HNW-AC03",
+        "requirement": "端末の幅で折れる行の差（端末が桁で折る数。全角 2 桁で数える）。80 桁: 使い方の行が 69 桁から 84 桁になり、1 行から 2 行に増える。ほかの行は 80 桁に入る。56 桁: 説明の『notify all: …』（65 桁）・『notify <category> on / off: …』（64 桁）・『notify all:on / all:off: …』（59 桁）が 2 行になり、`help notify` は 3 行増える（前の 5 行は全部 37 桁以下）。使い方の行は 56 桁では前も後も 2 行",
+        "evidenceRefs": [
+          "reconstruction/src/cli/repl.ts"
+        ]
+      },
+      {
+        "id": "P4-HNW-AC04",
+        "requirement": "ほかの契約の字の改め（統合担当の分。行の中の置き換えで、行を足さない・消さない。前の字はどれも 467d0a20 の p3-cli-repl.json に 1 か所だけ）: (1) P3-CLI-AC12 (4): 前「『  使い方: notify <category> [on|off] / notify all:on / notify all:off』（旧築は」 後「『  使い方: notify [all] / notify <category> [on|off] / notify all:on / notify all:off』（P4-HELP-NOTIFY-WORDS-001。旧築は」 (2) P3-CLI-AC14 (1): 前「（notify の詳細の分野の一覧は 19 分野）。下位」 後「（notify の詳細の分野の一覧は 19 分野で、その上の 5 行の字は P4-HELP-NOTIFY-WORDS-001）。下位」 (3) P3-CLI-AC14 (5): 前「使い方の行 settings-handlers.ts:130）と切替の返事」 後「使い方の行〔字は P4-HELP-NOTIFY-WORDS-001〕）と切替の返事」 (4) P3-CLI-AC25 (2): 前「『notify <category>: 今の状態を表示』に、下位操作」 後「『notify <category>: その分野が ON か OFF かを表示』に（P4-HELP-NOTIFY-WORDS-001）、下位操作」 (5) P3-CLI-D-O2-TEXT の A: 前「次の 6 つだけ」 後「次の 7 つだけ」 (6) 同じ A: 前「で 10 字以上の名前の後に空白を 1 つ置く（P4-TERMINAL-MARKS-001）。CLI」 後「で 10 字以上の名前の後に空白を 1 つ置く（P4-TERMINAL-MARKS-001）、help notify の説明の 5 行と notify の使い方の行の字（P4-HELP-NOTIFY-WORDS-001）。CLI」。docs/specs に新築のこの字を写した行は無いので、仕様は変えない（ui.md は旧築の仕様）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-HNW-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-HNW-AC01",
+          "P4-HNW-AC02"
+        ],
+        "behavior": "受入条件。repl.test.ts の末尾に 1 本。`help notify` の返事の全部の行を字で照らし、`notify` と `notify all` の使い方の行を照らす。打ち間違いの使い方の行は、今ある P3-CLI-T09 の `notify eew maybe` の期待の字を改めて照らす。どちらも直す前の木で落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/cli/repl.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/cli/repl.test.ts",
+        "stage": "implementation",
+        "purpose": "本契約の試験"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の build）"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "test/",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の試験）"
+      }
+    ],
+    "artifactRequirements": [
+      "変更ファイル一覧、requiredCommands の結果、走らせていない検証と理由",
+      "試験の期待を先に改め、直す前の木で落ちるのを確かめて報告する",
+      "期待が変わる試験がほかに出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": []
+  }
+}
