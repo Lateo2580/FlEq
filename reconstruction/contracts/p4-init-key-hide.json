@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "b0bb26c54bf6356a6f45f7f3e6cef0bcf1da1dfe2f6acca7e528963cb8a6f3b3",
+    "sha256": "9d342444e76888da7daa4df4b2483c8174d00be275bf4550f422c9408552d7b7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -74,8 +74,8 @@
         "C": "fleq だけを SIGINT で終わらせる（r2 の形）。tee は code 0 で終わる",
         "recommended": "A",
         "provisional": "A",
-        "status": "未決（2026-12-20 の r3 の起草の案。統合担当が決める。C なら作者に聞く）",
-        "ruling": "未",
+        "status": "確定（統合担当の決め、2026-12-20）",
+        "ruling": "A（統合担当の決め。今の動きと同じなので、作者に聞く差は無い。実装の時に擬似端末で、tee の終了コードが 130 で次のコマンドが起動しないことを見る。見られなければ、自分で替えずに止めて報告する）",
         "reason": "今の `fleq init | tee log` の Ctrl+C は警告を出さずに終わる。字を出さないために端末の字の返しを止めると、Ctrl+C が SIGINT にならず、Node の警告と file の場所が画面に出るようになる。作者の答えにも既存の条文にも無い差なので、今の終わり方を残す。C では、pipefail の無い fleq init | tee log && fleq を Ctrl+C でやめても、次の fleq が古い設定で起動する（ヘルツの 2 巡目）。今は tee の code が 130 なので起動しない（Q-IKH-FACTS (7)）。A の終わらせ方（process group への SIGINT）は動かしていない。C は擬似端末で動かした"
       },
       {
@@ -376,19 +376,6 @@
       "コメントは「なぜ」だけを契約 ID で書く（terminal を明示する理由、[2/5] から別の readline にする理由、LF を読み捨てる理由、SIGINT を process group に送る理由、Ctrl+Z を無視する理由）",
       "残存リスク: [1/5] の問いが出る前に打った字は今と同じく出る。改行の入ったキーの後半は、今と同じく画面に出て、接続名として保存されうる（P4-IKH-D-NEWLINE=A）。2 回貼り付けたキーと途中の誤字は、確認の行では分からない（P4-IKH-AC03）。P4-IKH-AC05 の残りの差。擬似端末の確かめは自動の試験に入れない（CI の道具を足さないため。配送の前に AC08 で 1 回走らせる）。標準出力が端末でないときの [1/5] の Ctrl+\\ と、Windows の端末は動かしていない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-IKH-INTERRUPT",
-        "owner": "integrator",
-        "blocks": [
-          "P4-IKH-AC04",
-          "P4-IKH-AC08"
-        ],
-        "resolveBy": "発注前点検の前（baseOid を割り当てる前）。A なら P4-IKH-D-PIPE-INTERRUPT の ruling を書いて閉じる。C なら作者に聞き、P4-IKH-AC04 (2) と P4-IKH-AC08 (g)・(m)・(n) の tee の code を書き直す",
-        "requiredEvidence": [
-          "統合担当の決め（C なら作者に見せた問いの字と答えの字）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
