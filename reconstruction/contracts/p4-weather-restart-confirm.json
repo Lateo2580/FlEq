@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "e8cdf12013f1225074a232f3c6edac22b70b23e0c13d306c2e71a243ba0042ea",
+    "sha256": "9fc5eac9adf40d1947a97b6d7495a7b486a7048bbed0c4ed685374a88d3ca47a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -83,7 +83,7 @@
     "contractId": "P4-WEATHER-RESTART-CONFIRM-001",
     "mode": "implementation",
     "objective": "特別警報が続いている時に再起動すると、気象の現況だけが、次の全国の報（約 10 分ごと）まで入力の行と情報ディスプレイから消える。起動の取り直しで最後の全国の報とその後の報も取り、取り直しがきれいに終わった時だけ、保存した現況と同じだと確かめた報を出す。残る差は P4-WRC-AC04。あわせて、今の版の不具合（終了の報知が 2 通ある時に 1 通目が落ち、終わった特別警報が出る。構造的欠陥台帳 224）を直す。",
-    "baseOid": "unassigned",
+    "baseOid": "b8f1e674154a5266f7e02802f81ba7379a4e167d",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
