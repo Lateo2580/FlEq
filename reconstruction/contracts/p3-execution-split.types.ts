@@ -86,7 +86,7 @@ export type RecoveryInputResult = Readonly<{ inputSequence: number; result: "ado
 export type RecoveryOutcome =
   | Readonly<{ kind: "opened" }>
   | Readonly<{ kind: "discarded" }>
-  | Readonly<{ kind: "adopted"; generation: number; inputs: readonly RecoveryInputResult[]; cancelled: readonly string[] }> // cancelled: その採用で取消に進んだ unit の subject（P3-RRC-AC03 (4)。端末が待ちから外す）
+  | Readonly<{ kind: "adopted"; generation: number; inputs: readonly RecoveryInputResult[]; cancelled: readonly string[]; reports: readonly Readonly<{ report: TerminalReport; always: boolean }>[] }> // cancelled: その採用で取消に進んだ unit の subject（P3-RRC-AC03 (4)。端末が待ちから外す）。reports: 端末に出す報を受けた順に（P4-TR-AC01）。always は前と同じ全国の表でも出す印（P4-TR-AC03 (5)）
   | Readonly<{ kind: "generationConflict" }>
   | Readonly<{ kind: "unsatisfied"; reason: "baseMissing" | "clockEvidenceMissing" }>;
 

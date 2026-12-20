@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "da9344dde620ec512d7c59b4c7d165cb3e3f61a2",
-    "sha256": "d2cf679b86bced338acac846bd7ee092fec16e7fca05f168078abd47a7687dfd",
+    "sha256": "832ba8e4b27aa70771b25dc1020357219fd1d4164429099d30342f482c765eee",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -218,7 +218,7 @@
       },
       {
         "id": "P3-TCN-AC02",
-        "requirement": "1 行（P3-TCN-D-NOTE=B・P3-TCN-D-PLACE）: (1) format.ts の TerminalUnit の report に任意の旗 unrecorded?: true を足す（cancelled と同じ任意の鍵）。旗が立つのは seismic・tsunami の報だけ（AC01 (1)） (2) case \"report\" で、旗のある報は、seismic・tsunami が返した Rendered の body に、字「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」（句点なし、P4-UW-D-PRIOR-T8 で改めた字）の 1 行を足す。置き場と色は P3-TCN-D-PLACE=B（作者の裁定、2026-11-12 13:41 ごろ）: body の後（末尾の行の後、報のブロックの最後）に line(seg(字, \"warn\")) を足す。太字にせず、区切りの罫線を足さない。この 1 行のある報だけ末尾の行が最後の行でなくなり、並びは 末尾の再掲（出るとき）→ 末尾の行 → この 1 行 (3) compose の後に足すので、末尾の再掲を出すかの数え（RECAP_LINES）に入れない。取消の報も旗があれば同じ形 (4) 折りの仕組みを足さない。書き出しの physical が本文の幅で折る（字は 46 桁。本文の幅が 46 桁以上なら 1 行、狭ければ字の境目で折って続きの行を 2 桁下げる） (5) 色の段 0（NO_COLOR・パイプ・ファイル）は escape なしの同じ字 (6) 旗の無い報のブロックは今と 1 byte も変わらない（既存の端末の試験の期待を変えない） (7) 新しい役目・関数・定数・export を足さない（役目は color.ts の ROLES の warn。color.ts の 21 行）。場面: 上の 13:50 の VXSE53 を 80 桁・色ありで描くと、補足の「１日１３時４５分ころ、地震がありました。各地の震度をお知らせします。」の次に薄い字の「VXSE53 ・ ID 20091001134500」、その次に縦線（#e56910 の地の空白 1 桁と空白 1 桁）と黄 #f0e442 の「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」",
+        "requirement": "1 行（P3-TCN-D-NOTE=B・P3-TCN-D-PLACE）: (1) format.ts の TerminalUnit の report に任意の旗 unrecorded?: true を足す（cancelled と同じ任意の鍵）。旗が立つのは seismic・tsunami の報だけ（AC01 (1)） (2) case \"report\" で、旗のある報は、seismic・tsunami が返した Rendered の body に、字「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」（句点なし、P4-UW-D-PRIOR-T8 で改めた字）の 1 行を足す。置き場と色は P3-TCN-D-PLACE=B（作者の裁定、2026-11-12 13:41 ごろ）: body の後（末尾の行の後、報のブロックの最後）に line(seg(字, \"warn\")) を足す。太字にせず、区切りの罫線を足さない。この 1 行のある報だけ末尾の行が最後の行でなくなり、並びは 末尾の再掲（出るとき）→ 末尾の行 → この 1 行 (3) compose の後に足すので、末尾の再掲を出すかの数え（RECAP_LINES）に入れない。取消の報も旗があれば同じ形 (4) 折りの仕組みを足さない。書き出しの physical が本文の幅で折る（字は 46 桁。本文の幅が 46 桁以上なら 1 行、狭ければ字の境目で折って続きの行を 2 桁下げる） (5) 色の段 0（NO_COLOR・パイプ・ファイル）は escape なしの同じ字 (6) 旗の無い報のブロックは今と 1 byte も変わらない（既存の端末の試験の期待を変えない） (7) 新しい役目・関数・定数・export を足さない（役目は color.ts の ROLES の warn。color.ts の 21 行）。場面: 上の 13:50 の VXSE53 を 80 桁・色ありで描くと、補足の「１日１３時４５分ころ、地震がありました。各地の震度をお知らせします。」の次に薄い字の「VXSE53 ・ ID 20091001134500 ・ 訓練」（P4-TERMINAL-MARKS-001）、その次に縦線（#e56910 の地の空白 1 桁と空白 1 桁）と黄 #f0e442 の「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」",
         "evidenceRefs": [
           "reconstruction/src/terminal/format.ts",
           "reconstruction/src/terminal/color.ts",
@@ -243,7 +243,7 @@
           "P3-TCN-AC01",
           "P3-TCN-AC02"
         ],
-        "behavior": "受入（AC01 (1)(2)、AC02 (2)(5)(6)）。capacity-note.test.ts で、summary.test.ts と同じく harness()（色 0 の renderer、80 桁）の output.sink.inputDone に inputDoneOf を渡す。mark(unit, report, inputId) は { unit, outcome: { kind: \"accepted\", change: \"semantic\", subjects: [{ subject は任意の字、operation は報の運用区分、informationType: \"発表\", transition: \"unavailable\", severity: null, source: { inputId, その他は seismic-unit.ts の 1132・1133 行の形 }, facts: {}, changedFields: [\"unavailable\"] }] } } を作る局所の関数。lines の行は harness の書き出しの形のまま比べ、頭の空白の有無に頼らないよう .trim() した字で比べる。(a) reportOf(\"32-35_01_03_240613_VXSE53.xml\", \"U-Q\") を mark(\"U-Q\", …, inputId) つきで入れると、「VXSE53 ・ ID 20091001134500」の行の直後の行が「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」 (b) 同じ報を transition \"active\" の accepted で入れると、lines に「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」が無く、その報の行は (a) から 1 行を除いたものと同じ (c) reportOf(\"32-39_11_02_250206_VTSE41.xml\", \"U-T\") を mark(\"U-T\", …) つきで入れると、「VTSE41 ・ ID 20110311144640」の行の直後の行が「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」。起草の写し（推奨 A を当てた形）で (a)〜(c) と同じ組み立ての試験が緑だった（B の位置では「直前」が「直後」に替わる）"
+        "behavior": "受入（AC01 (1)(2)、AC02 (2)(5)(6)）。capacity-note.test.ts で、summary.test.ts と同じく harness()（色 0 の renderer、80 桁）の output.sink.inputDone に inputDoneOf を渡す。mark(unit, report, inputId) は { unit, outcome: { kind: \"accepted\", change: \"semantic\", subjects: [{ subject は任意の字、operation は報の運用区分、informationType: \"発表\", transition: \"unavailable\", severity: null, source: { inputId, その他は seismic-unit.ts の 1132・1133 行の形 }, facts: {}, changedFields: [\"unavailable\"] }] } } を作る局所の関数。lines の行は harness の書き出しの形のまま比べ、頭の空白の有無に頼らないよう .trim() した字で比べる。(a) reportOf(\"32-35_01_03_240613_VXSE53.xml\", \"U-Q\") を mark(\"U-Q\", …, inputId) つきで入れると、「VXSE53 ・ ID 20091001134500 ・ 訓練」の行の直後の行が「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」 (b) 同じ報を transition \"active\" の accepted で入れると、lines に「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」が無く、その報の行は (a) から 1 行を除いたものと同じ (c) reportOf(\"32-39_11_02_250206_VTSE41.xml\", \"U-T\") を mark(\"U-T\", …) つきで入れると、「VTSE41 ・ ID 20110311144640」の行の直後の行が「保持できる量の上限に達したため、この情報は FlEq の中に保持していません」。起草の写し（推奨 A を当てた形）で (a)〜(c) と同じ組み立ての試験が緑だった（B の位置では「直前」が「直後」に替わる）"
       },
       {
         "testId": "P3-TCN-T02",
@@ -251,7 +251,7 @@
         "referenceIds": [
           "P3-TCN-AC02"
         ],
-        "behavior": "受入（AC02 (2) の色）。capacity-note.test.ts で、p = painter(3) とし、terminal(80, 3) で { kind: \"report\", report: reportOf(\"32-35_01_03_240613_VXSE53.xml\", \"U-Q\"), prompt: null, unrecorded: true } を描くと、最後の 2 行が [p(\"barWarning\", \" \") + \" \" + p(\"dim\", \"VXSE53 ・ ID 20091001134500\"), p(\"barWarning\", \" \") + \" \" + p(\"warn\", \"保持できる量の上限に達したため、この情報は FlEq の中に保持していません\")]。起草の写しで、この 2 行の escape が B の並び（末尾の行 → 1 行）で出ることを確かめた"
+        "behavior": "受入（AC02 (2) の色）。capacity-note.test.ts で、p = painter(3) とし、terminal(80, 3) で { kind: \"report\", report: reportOf(\"32-35_01_03_240613_VXSE53.xml\", \"U-Q\"), prompt: null, unrecorded: true } を描くと、最後の 2 行が [p(\"barWarning\", \" \") + \" \" + p(\"dim\", \"VXSE53 ・ ID 20091001134500 ・ 訓練\"), p(\"barWarning\", \" \") + \" \" + p(\"warn\", \"保持できる量の上限に達したため、この情報は FlEq の中に保持していません\")]。起草の写しで、この 2 行の escape が B の並び（末尾の行 → 1 行）で出ることを確かめた"
       },
       {
         "testId": "P3-TCN-T03",

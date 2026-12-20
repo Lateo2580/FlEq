@@ -1,0 +1,249 @@
+{
+  "meta": {
+    "draftedFromOid": "18ce571fb11d605797764b266b4497079deb98fa",
+    "sha256": "77d47ebb449be26e5ab29d0b8179e8167b250c5b4e203bebdffe32b10ee4406d",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SMD-D-VALUE",
+        "kind": "統合担当",
+        "A": "smoke.mjs の緊急地震速報のカードの入力 eewCard の深さの値を \"-40000\" にする（行の中の置き換え 1 か所）",
+        "B": "製品の深さの読み方を、\"40\" を 40km と読む形に変える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20 の起草）",
+        "ruling": "起草時に A で確定（統合担当の決め。利用者に見える差は無い）",
+        "reason": "配信の深さの値は電文の Coordinate の深さの成分の字のまま（m、地下は負）で、\"40\" という字は来ない。37_01_02 の VXSE43 は M6.6・「+33.2+132.4-40000/」で、smoke の入力の M6.6 と、P4-EEW2-AC08 (3) の入力例の「M6.6・深さ 40km」の両方に合う。B は製品を実物の電文と合わない形に変える"
+      },
+      {
+        "id": "P4-SMD-D-CHECK",
+        "kind": "統合担当",
+        "A": "smoke に深さの字の確かめを足さない",
+        "B": "smoke に「深さ 40km」が出ているかの確かめを 1 つ足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20 の起草）",
+        "ruling": "起草時に A で確定（統合担当の決め）",
+        "reason": "電文から「M6.6 深さ 40km」を作る確かめは eew-cards.test.ts の P4-EEW2-T04 が既に持つ（fixture の 37_01_02 と、震源名が英大文字 192 字の大カードの 2 か所）。smoke に足しても同じ振る舞いの 2 つ目の試験になる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-SMD-FACTS",
+        "status": "closed",
+        "source": "2026-12-20 起草（main 18ce571f の木を読み、一時の試験 1 本を手元で走らせた。試験の file は消した）",
+        "closed": "(1) 今の字: 深さの値 \"40\" は :418 の 1 か所だけで、カードには「M6.6 深さ 0km」と出る。\"-40000\" なら「M6.6 深さ 40km」 (2) smoke.mjs に「深さ」「km」の字は 0 件で、直す期待の字は無い。今 Fail にもなっていない (3) 実物の字: test/fixtures の直下の VXSE43・VXSE45 の 16 file にある Coordinate 12 個は、どれも深さの成分が負の m（-10000・-30000・-40000・-50000） (4) 置き場への影響: smoke が eewCard を使う 151 の場面（欄の上限 144、2 件と取消、6 件、長い区域名、区域の順 2、2 件の長い震源名 2）を eewCards に \"40\" と \"-40000\" で渡して比べ、違いは「深さ 0km」が「深さ 40km」になることだけだった。行の数・高さ・切る位置は 151 とも同じ。「深さ 0km」を含むのは 127 の場面。実 Chrome の smoke は走らせていない（P4-SMD-T01 で統合担当が走らせる） (5) :460 の desc の場面（値 \"x\" と説明の字）は、製品が desc にいつも null を渡す（display-wire.ts）ので配信では来ない組だが、数でない深さの字の幅の上限を見る入力なので変えない"
+      },
+      {
+        "id": "Q-SMD-LINE-REFS",
+        "status": "closed",
+        "source": "2026-12-20 起草（git grep、reconstruction/ と docs/）",
+        "closed": "screen/smoke.mjs:行 と «» を続けて書いた引用は 8 か所（:180・:206・:208・:211・:219・:224・:244・:330）で、:418 を引く字は «» の有無によらず 0。行の数を変えないので付け直しは 0"
+      },
+      {
+        "id": "Q-SMD-PARALLEL",
+        "status": "closed",
+        "source": "2026-12-20 起草（night19/ls ca4f0237 の p4-letter-spacing.json を読んだ）",
+        "closed": "P4-LETTER-SPACING-001（起草中）は同じ file に確かめを足す。本契約が変えるのは :418 の値だけで、その契約が足す確かめの字とは重ならない。後に載せる側が載せ直す"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。本契約は試験の入力の値 1 つだけを変える"
+    }
+  },
+  "contract": {
+    "contractId": "P4-SMOKE-DEPTH-001",
+    "mode": "implementation",
+    "objective": "実 Chrome の smoke（reconstruction/test/screen/smoke.mjs）の緊急地震速報のカードの入力の深さを、電文と同じ書き方（m、地下は負）の \"-40000\" に直す。今の \"40\" は製品の読み方で「深さ 0km」になり、P4-EEW2-AC08 (3) の入力例の「深さ 40km」と合わない。製品のコードは変えず、利用者に見える差は無い",
+    "baseOid": "af55e14b508ab3a38cb6def3a435eac0d828b524",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-smoke-depth.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/test/screen/smoke.mjs",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "test/fixtures/37_01_02_240613_VXSE43.xml"
+    ],
+    "allowedPaths": [
+      "reconstruction/test/screen/smoke.mjs（eewCard の depth の v の値だけ。行の中の置き換えで、行を足し引きしない）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-EEW-DISPLAY-002"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#EewCard"
+    ],
+    "publicFunctions": [
+      "変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（保存に触れない）"
+    ],
+    "nonPersistedFields": [
+      "なし"
+    ],
+    "outOfScope": [
+      "製品のコード（reconstruction/src/）と、深さの読み方・カードの字",
+      "smoke の確かめの追加と、判定の条件・場面の数の変更（P4-SMD-D-CHECK=A）",
+      "数でない深さの字の場面（値 \"x\" と説明の字）。字の幅の上限を見る入力で、深さの値の読み方を見ていない",
+      "緊急地震速報の材料（facts.report）の、読む所の無い欄を外すこと（構造的欠陥台帳 158）。端末の出力が止まっている間に省いた件数の表示が変わるので、本契約に入れない",
+      "旧築（src/）、test/fixtures、sequences.json、manifest"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SMD-AC01",
+        "requirement": "入力の値: smoke.mjs の eewCard の深さの値は \"-40000\"。このカードは M6.6 と合わせて「M6.6 深さ 40km」と出る（今は「M6.6 深さ 0km」）。守る物は差分の 1 行と、既存の P4-EEW2-T04（eew-cards.test.ts、電文から「M6.6 深さ 40km」を作る）で、smoke はこの字を見ない。深さを null か説明の字に差し替える場面の入力は変えない",
+        "evidenceRefs": [
+          "reconstruction/test/screen/smoke.mjs",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/test/screen/eew-cards.test.ts",
+          "test/fixtures/37_01_02_240613_VXSE43.xml",
+          "reconstruction/contracts/p4-eew-display-002.json"
+        ]
+      },
+      {
+        "id": "P4-SMD-AC02",
+        "requirement": "変わらない物: 製品の file の差分は 0。smoke.mjs の差分は 1 行の中の置き換えだけで、行の数と、確かめの名前・数・条件は変わらない。本物の書体で走らせた smoke は Fail 0",
+        "evidenceRefs": [
+          "reconstruction/test/screen/smoke.mjs",
+          "reconstruction/test/screen/eew-cards.test.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SMD-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SMD-AC01",
+          "P4-SMD-AC02"
+        ],
+        "behavior": "受け持つのは AC02（AC01 は差分と P4-EEW2-T04 で見る）。新しい試験は足さない。既にある smoke を本物の書体（FLEQ_SMOKE_FONT_DIR）で、直す前の木と直した木で 1 回ずつ走らせる。期待: どちらも exit code 0・Fail 0 で、結果の id の並びと status が同じ。違えば入力も条件も変えずに止めて、違った id と detail を報告する"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は manifest を変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O01 の参照（sequences.json を変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。smoke.mjs の行を «» で引く契約が FAIL しないこと"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist。smoke が dist を読む"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "smoke が dist/screen を読む"
+      },
+      {
+        "command": "FLEQ_SMOKE_FONT_DIR=<書体の dir> node reconstruction/test/screen/smoke.mjs",
+        "cwd": ".",
+        "target": "reconstruction/test/screen/smoke.mjs",
+        "stage": "implementation",
+        "purpose": "P4-SMD-T01。統合担当が開発機で、直す前の木と直した木で 1 回ずつ走らせる（子の sandbox は listen できない）。実装担当は走らせていないことを成果物に書く"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/vitest.config.ts",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験。統合担当の Mac mini のゲートで受け持つ"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件。統合担当の Mac mini のゲートで受け持つ"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "package.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件。統合担当の Mac mini のゲートで受け持つ"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "<allowed_paths>",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最小実装・最小テスト: 値の置き換え 1 か所のほかに、仕組み・コメント・試験を足さない"
+    ],
+    "unresolvedQuestions": []
+  }
+}

@@ -215,7 +215,7 @@ function helpLines(topic: string | null, sub: string | null, values: Readonly<Re
   if (entry.detail != null) lines.push("", ...entry.detail.split("\n").map((line) => `  ${line}`));
   if (subcommands != null) {
     const names = Object.keys(subcommands).sort();
-    lines.push("", ...names.map((name, index) => `      ${index < names.length - 1 ? "├─" : "└─"} ${name.padEnd(10)}${subcommands[name]}`));
+    lines.push("", ...names.map((name, index) => `      ${index < names.length - 1 ? "├─" : "└─"} ${name.padEnd(9)} ${subcommands[name]}`));
   }
   lines.push("");
   return lines;
@@ -355,7 +355,7 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
     lines.push("");
     for (const category of NOTIFY_KEYS) {
       const alias = [...CATEGORY_ALIASES].find(([, value]) => value === category)?.[0];
-      lines.push(`  ${category.padEnd(14)}${LABELS[category]}  ${notifyEnabled(settings, category) ? "ON" : "OFF"}${alias != null ? ` (${alias})` : ""}`);
+      lines.push(`  ${category.padEnd(13)} ${LABELS[category]}  ${notifyEnabled(settings, category) ? "ON" : "OFF"}${alias != null ? ` (${alias})` : ""}`);
     }
     lines.push("", NOTIFY_USAGE, "");
     return lines;

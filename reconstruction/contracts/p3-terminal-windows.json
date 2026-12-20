@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "560a2d7708e895733eb23416d64d25c7a6268272",
-    "sha256": "9e30b47dc3b41a080a54c3a8a70086936b329aabb2b13279635e484aae58e5d6",
+    "sha256": "8e177467bbcbdc4116a5377f9fb447c09e95d3b0dd1e5980f34ce7b7f618259e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -392,7 +392,7 @@
         "resolveBy": "配送の push の後に gh workflow run test-windows.yml で確かめる（file 名の \":\" の直しは 862be443 で済んだ）",
         "requiredEvidence": [
           "windows-latest の run で P3-TO-T07（stall.test.ts）・P3-TW-T01・T02・T03・T04 が通る。pipe の経路の子の起動、受信の継続、1 秒の終わりの証拠",
-          "run の ID"
+          "run の ID。確かめた（2026-12-08、出典: バックログ『Windows での検証と、新築が Windows を支えるか』と gh run view。Windows CI の run 46645463540、headSha 46c957c393b4b5fc12bac55213421bbe67312bcb、test-windows の 3 job（display・reconstruction・engine、node 22）が success。reconstruction の job の行: stall.test.ts（P3-TO-T07）1 tests が 28,222ms で通過、windows.test.ts（P3-TW-T01〜T04）13 tests のうち 12 通過・1 skipped。replay.mjs の直接起動が通った。Windows の実機の確かめは Q-TW-DEVICE に残す）"
         ]
       },
       {
