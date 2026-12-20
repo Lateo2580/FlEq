@@ -110,7 +110,7 @@ describe("P3-CLI-REPL-001 発注 2 の REPL と通知の門", () => {
     const lines: [string, string][] = [
       ["hlep", "  不明なコマンド: hlep — もしかして: help"], ["foo", "  不明なコマンド: foo (help で一覧を表示)"],
       ["notify bogus", "  不明なカテゴリ: bogus (有効: eew, earthquake, tsunami, seismicText, nankaiTrough, lgObservation, volcano, weather, tornado, briefing, earlyWeather, weatherWarningTimeseries, climateInfo, weatherExplanation, heatAlert, typhoonAnalysis, typhoonProbability, floodForecast, connection)"],
-      ["notify eew maybe", "  使い方: notify <category> [on|off] / notify all:on / notify all:off"], ["sound loud", "  on または off を指定してください。"],
+      ["notify eew maybe", "  使い方: notify [all] / notify <category> [on|off] / notify all:on|all:off"], ["sound loud", "  on または off を指定してください。"],
       ["mute 0m", "  無効な時間指定です。例: 30m, 1h, 90s"], ["mute 5x", "  無効な時間指定です。例: 30m, 1h, 90s"], ["mute 24h1", "  無効な時間指定です。例: 30m, 1h, 90s"],
       ["mute 86401s", "  ミュートは 24 時間（24h・1440m・86400s）までです。"], [`mute ${"9".repeat(309)}s`, "  ミュートは 24 時間（24h・1440m・86400s）までです。"],
       ...["mute eew:loud", "mute bogus:critical", "mute earthquake:warning 1h", "mute 1h eew:critical extra"].map((line): [string, string] =>
@@ -772,5 +772,39 @@ describe("P4-TERMINAL-MARKS-001 help の下位操作の一覧", () => {
       "      ├─ <duration> 指定時間ミュート (例: 30m, 1h)",
       "      └─ <0-1440>  ヒント間隔を分で変更 (0で無効)",
     ]);
+  });
+});
+
+describe("P4-HELP-NOTIFY-WORDS-001 help notify の説明と使い方の行", () => {
+  // P4-HNW-T01 acceptance (AC01・AC02): 作者が選んだ字（2026-12-20）。打ち間違いの使い方の行は P3-CLI-T09 が照らす。
+  it("P4-HNW-T01 help notify の説明と、notify・notify all の一覧の最後の使い方の行が、作者の選んだ字で出る", async () => {
+    const repl = runRepl({ host: fakeHost(), settings: settingsOf(), savedMute: undefined, displayPort: 7789, clock: fakeClock().clock, onClose: () => {},
+      terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...terminalOptions() });
+    await type("help notify");
+    await repl.idle();
+    const help = stdout;
+    stdout = "";
+    await type("notify", "notify all");
+    await repl.idle();
+    repl.close();
+    expect(help.split("\n")).toEqual([
+      "",
+      "  notify — 通知設定の表示・切替 (例: notify eew on)",
+      "",
+      "  notify: 全分野の ON・OFF を一覧表示",
+      "    notify all: notify と同じ（一覧を出すだけで、設定は変えない）",
+      "    notify <category>: その分野が ON か OFF かを表示",
+      "    notify <category> on / off: その分野の通知を ON / OFF にする",
+      "    notify all:on / all:off: 全分野の通知を ON / OFF にする",
+      "    カテゴリ: eew, earthquake, tsunami, seismicText, nankaiTrough, lgObservation, volcano, weather, tornado, briefing, earlyWeather, weatherWarningTimeseries, climateInfo, weatherExplanation, heatAlert, typhoonAnalysis, typhoonProbability, floodForecast, connection",
+      "",
+      "      ├─ <category> 今の状態の表示 / on / off",
+      "      ├─ all:off   全カテゴリを無効にする",
+      "      └─ all:on    全カテゴリを有効にする",
+      "",
+      "",
+    ]);
+    const usage = "  使い方: notify [all] / notify <category> [on|off] / notify all:on|all:off";
+    expect(stdout.split("\n").filter((line) => line.startsWith("  使い方"))).toEqual([usage, usage]);
   });
 });
