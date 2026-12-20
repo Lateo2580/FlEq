@@ -1,0 +1,412 @@
+{
+  "meta": {
+    "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
+    "sha256": "38dd83e0361c0b1365bf50a93bb3dc27401fff59189dd817a6129da63c135e74",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-WRC-D-RESTART",
+        "kind": "作者",
+        "A": "起動の時に最後の電文も取得し、確かめられたら出す。解除済みの警報は出ない。取得できない時は今と同じ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 10:2x）",
+        "ruling": "A。作者の答え「取得し直して確かめてから出す」。問いは「特別警報が続いている時に再起動した直後、入力の行をどうする？」。問いの前に見せた注意: 起動のたびに取得する量が増える（全国の一覧は 1 通で約 4.5 MB、時間は未測定）、全国の一覧に載らない高潮の区域は次の府県の電文まで出ない、どの案でも新しい通知や音は増えない",
+        "reason": "取り直しの採用で復元の印を全部外す形は採らない。解除済みの特別警報が「確認済み」で出る列が 3 つ見つかった（2026-12-20 の調べ）"
+      },
+      {
+        "id": "P4-WRC-D-RANGE",
+        "kind": "統合担当",
+        "A": "起動の時の気象だけ、保存した最後の報で止めず、今の窓の 24 時間まで一覧を辿る。取る本文の選び方（P3-REC-D-UW-PARTIALS=A・P4-URC-D-CUT=A）は変えない",
+        "B": "一覧は保存した最後の報で止め、その 1 通だけを足して取る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "未決（起草の案は A。統合担当の決め待ち）",
+        "ruling": null,
+        "reason": "B は、最後に受けたのが府県の報だった時に全国の報を取らないので、全国の報だけが持つ特別警報が出ない（06:50 全国 → 06:52 福井 → 06:57 起動の列）。A で増えるのは一覧のページと全国の報 1 通（P4-WRC-AC05）"
+      },
+      {
+        "id": "P4-WRC-D-ENDED",
+        "kind": "統合担当",
+        "A": "同じ報かは、保存の後の現況に当たっている区域の終了（VPNO50）を、取り直した報にも当ててから比べる。取り直しの時だけ",
+        "B": "今の比べ方のまま（終了を当てる前の中身で比べる）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "未決（起草の案は A。統合担当の決め待ち）",
+        "ruling": null,
+        "reason": "B では、06:50 全国（特別警報あり）→ 06:55 終了の報知 → 06:57 起動の列で、取り直した 06:50 の報が「同じ時刻で中身の違う報」と読まれて採られない。今は本文 0 通で「確認済み」になる列が、未充足（notAdopted）と WARN に変わり、気象の現況も次の全国の報まで出ない（起草の試しで見た）。A では、終了した特別警報は出ず、残る警報・注意報が出る"
+      },
+      {
+        "id": "P4-WRC-D-BASIS",
+        "kind": "統合担当",
+        "A": "時計を確かめる前に受けた報が保存の最後の境界（時刻の根拠なし）でも、同じく 24 時間の本文を取る。この時だけ、気象の一覧は起動時のまとめのために 7 日分を辿る",
+        "B": "その境界では今のまま（保存した最後の報で止め、本文 0 通。次の全国の報まで出ない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "未決（起草の案は A。統合担当の決め待ち）",
+        "ruling": null,
+        "reason": "決まりが 1 つで済む。A で増えるページは、静かな日の実測で 7 日 24 ページ（p3-recovery.json:674）。荒れた週のページ数は測っていない。根拠のある境界と、一覧の時刻だけの境界では起きない"
+      },
+      {
+        "id": "P4-WRC-D-HIDDEN",
+        "kind": "作者",
+        "A": "今のまま。確かめた報に無い区域は次の府県の報まで出さず、気象の確認の状態は「確認済み」になる",
+        "B": "復元の印の付いた区域が 1 つでも残る間は、気象を「確認済み」にしない",
+        "C": "高潮の府県の報（VPWW57）だけは、全国の報より前に受けた物も官署ごとに最新の 1 通を取る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "未決（起草の案は A。作者の答え待ち）",
+        "ruling": null,
+        "reason": "場面: 06:30 に京都の高潮の報、06:50 に全国の報、06:57 に起動。A では、京都の高潮予報区間の行だけが次の京都の報まで出ず、確認の状態は「確認済み」。区域が出ないことは P4-WRC-D-RESTART の問いの前に見せた注意に入っていて、残るのは「確認済み」と見えること。B では、府県の報は何日も前の物が残りうるので、気象が長く「未確認」のままになり、繋がっていても確かめ終わらない。C では京都の行も出るが、官署の数だけ本文が増え（1 通 7.5 秒）、24 時間の VPWW57 の官署の数は測っていない。P3-REC-D-UW-PARTIALS=A を 1 つの型だけ改めることになる。全国の報の見本（15_18_01_250630_VPWS50）は、市町村等の層に高潮の注意報・警報を持ち、高潮予報区間の層は持たない"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。印は同じ運用区分の報だけが外す。入力の行に載るのは今のまま通常の報だけ"
+    }
+  },
+  "contract": {
+    "contractId": "P4-WEATHER-RESTART-CONFIRM-001",
+    "mode": "implementation",
+    "objective": "特別警報が続いている時に再起動すると、気象の現況だけが、次の全国の報（約 10 分ごと）まで入力の行と情報ディスプレイから消える。保存から戻した気象の報には復元の印が付いて公開に出ず、起動の取り直しは保存した最後の報で止まって本文を 1 通も取らないのに、確認の状態は「確認済み」に変わる。起動の取り直しで最後の報も取り、保存した現況と同じ報だと確かめられた物だけ、すぐに出す。解除済みの警報を戻さず、通知・音・端末の電文は増やさない。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      ".claude/rules/message-pipeline.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/cli-terminal-output.md",
+      "reconstruction/contracts/p4-weather-restart-confirm.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p3-recovery.types.ts",
+      "reconstruction/contracts/p4-uw-recovery-cut.json",
+      "reconstruction/contracts/p3-terminal-prompt.json",
+      "reconstruction/contracts/p4-terminal-recovered-warning.json",
+      "reconstruction/contracts/p3-weather-notice.json",
+      "reconstruction/contracts/p2-weather-current-unit.types.ts",
+      "reconstruction/src/recovery/recovery.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/runtime/owner-host.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/domains/weather-current/weather-current.ts",
+      "reconstruction/src/units/weather-current/weather-current-unit.ts",
+      "reconstruction/src/units/weather-current/weather-current-public.ts",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts",
+      "reconstruction/test/recovery/recovery.test.ts",
+      "reconstruction/test/recovery/recovery-adopt.test.ts",
+      "reconstruction/test/weather-current-unit/weather-current-unit.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/recovery/recovery.ts（起動の辿りの計画 startupPlan・起動時のまとめ buildDigest・型 WalkStart だけ。行番号だけで引く契約が多いので、行の数を変えず、同じ行の中で書く）",
+      "reconstruction/src/units/weather-current/weather-current-unit.ts（取り直しの報で印を外す所だけ。«» で引く最後の行 :513 より前の行の数を変えない。足す関数は :513 より後ろに置く）",
+      "reconstruction/src/domains/weather-current/weather-current.ts（P4-WRC-D-ENDED が A の時だけ。同じ報かを比べる sameReport の同じ行の中。行の数を変えない: «» で引く行が :638 まである）",
+      "reconstruction/test/recovery/recovery.test.ts（P4-WRC-T03）",
+      "reconstruction/test/recovery/recovery-adopt.test.ts（P4-WRC-T01）",
+      "reconstruction/test/weather-current-unit/weather-current-unit.test.ts（P4-WRC-T02。«» で引く :403 より前の行の数を変えない）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-WRC-AC07 の字の改め（reconstruction/contracts/p3-recovery.json・p3-terminal-prompt.json と、それぞれの meta.sha256、docs/specs/cli-terminal-output.md）と、check-contract の FAIL になった «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-weather-restart-confirm.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M06",
+      "B02"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-RECOVERY-001",
+      "P4-UW-RECOVERY-CUT-001",
+      "P2-WEATHER-CURRENT-UNIT-001",
+      "P3-UW-CANON-001",
+      "P3-WEATHER-NOTICE-001",
+      "P3-TERMINAL-PROMPT-001",
+      "P4-TERMINAL-RECOVERED-WARNING-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-recovery.types.ts#UnitWalk",
+      "reconstruction/contracts/p3-recovery.types.ts#UnitWalkResult",
+      "reconstruction/contracts/p2-weather-current-unit.types.ts#WeatherCurrentSnapshot"
+    ],
+    "publicFunctions": [
+      "startupPlan・walkList・buildDigest・bodiesFor・reduceWeatherCurrentUnit の引数と戻りの型は変えない。export を足さない。保存の schema と版も変えない",
+      "recovery.ts の型 WalkStart には、起動時のまとめが保存した最後の報を見分けるための任意の欄を 1 つ足してよい（無いと、一覧を先まで辿った時に、止まる前に受けた報がまとめに「止まっている間の報」として載る）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__15_18_01_250630_VPWS50",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__18_00_01_260830_VPNO50_switch",
+      "test__fixtures__15_16_02_251222_VPWW57"
+    ],
+    "sequenceIds": [
+      "O07"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "起動の後の取り直し（切断・断った入力・鮮度の疑い）の範囲。復元の印は起動の時の復元でしか付かないので、起動の取り直しが済んだ後は要らない",
+      "気象のほかの分野の取り直し",
+      "取消で戻った報の復元の印（P3-RECOVERY-001 の AC12 のまま残す）",
+      "live で同じ報が再送された時に印を外すこと。live の受信に走査を足さない",
+      "再起動の後、確かめるまでの間に画面へ出す言葉や印を新しく作ること"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-WRC-AC01",
+        "requirement": "起動の時に取る物。(1) 起動の辿りで、気象（U-W）の一覧は、保存した最後の報で止めず、起動の 24 時間前（今の窓）まで辿る。境界が受信時刻と id・一覧の時刻だけ・24 時間より古い、のどれでも同じ (2) その一覧から取る本文の選び方は変えない: 運用区分ごとに全国の報の最新 1 通と、その基点より後に受けた（か、報時刻が基点と同じか新しい）府県の報の官署×型ごとの最新 (3) 例: 06:50 に全国の報、06:52 に福井の報を受けて保存し、06:57 に起動すると、本文は 06:50 の全国の報と 06:52 の福井の報の 2 通（今は 0 通） (4) 取れなかった時は、次のきっかけの取り直しも同じ 24 時間前から辿る。採用で終わった後の取り直しは、今と同じ範囲 (5) 起動時のまとめ（ダイジェスト）の中身は直す前と同じ。保存した最後の報と、それより前に受けた報は、手元の時計が dmdata より遅れていても載らない (6) ほかの分野の一覧の範囲・止まり方・本文は変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      },
+      {
+        "id": "P4-WRC-AC02",
+        "requirement": "印を外す決まり（1 つ）。取り直しで受けた報が、今の現況の報その物の時だけ、その 1 件の復元の印を外す。「その物」は、運用区分・型・官署・版・中身が同じで、取消でないこと。中身は、現況に当たっている区域の終了を取り直した報にも当てて比べる（P4-WRC-D-ENDED=A）。不変条件: (1) 外すのは印だけ。現況の出どころ・中身・履歴・墓標・所有・未確認の印・通知の記録は変わらず、保存の中身（payload）は同じ (2) 判定は今と同じ「重複」のままで、その報の採用として数えない (3) ほかの報の印は残る: 取り直していない府県の報、履歴の中の報、取消で戻って現況になった報（その取消をもう一度取り直しても残る） (4) 同じ版で中身の違う報は、今と同じく採らず、印も外さない (5) 今の現況より古い報は、今と同じく何も変えない (6) 取り直した報が現況より新しければ、今と同じ採用になる (7) live の受信では、印を外さず、state も走査の数も変えない",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/test/weather-current-unit/weather-current-unit.test.ts"
+        ]
+      },
+      {
+        "id": "P4-WRC-AC03",
+        "requirement": "起動から採用までに見える物。保存は「06:50 全国（福井の区域にレベル５大雨特別警報）、06:52 福井（同じ特別警報とほかの区域のレベル４）」、起動は 06:57。(1) 採用まで: 今と同じで、気象の区域 0・件数 0・入力の行に気象の項目なし、取り直しの進み具合は「取り直し中」。本文は全部の分野の一覧を辿り終えてから取り始める (2) 採用: 2 通の分が一度に出る。片方だけが先に出ることはない。進み具合は「取り直した」 (3) 待つ間に福井の特別警報の終了の報知が live で来た: 採用の後も特別警報は出ず、福井の残り（レベル４ほか）が出る (4) 待つ間に 07:00 の全国の報（その区域に警報なし）が live で来た: 07:00 の現況がすぐ出て、採用の後も 06:50 の特別警報は戻らない (5) 待つ間に 06:50 の全国の報の取消が live で来た: 取り消された報は戻らず、06:52 の福井の報だけが出る (6) (3)〜(5) は、live の報で基点が変わって候補を当て直した時の結果 (7) 本文が取れない（404・500・403・429 が尽きた・時間切れ）: 区域 0 のまま、理由付きの未充足と WARN。今と同じく、次の全国の報で出る。初めて繋がった後の 2 回目の取り直しで取れれば、その時に出る (8) 待つ間に切断した: 採用で区域は出るが、確認の状態は「切断」のままで、繋がり直した後の取り直しで確かめる（ほかの分野と同じ） (9) 一覧を引いた後、繋がるまでの間に出た解除は、2 回目の取り直しか次の live の報まで反映されない（ほかの分野と同じ）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/runtime/owner-host.ts"
+        ]
+      },
+      {
+        "id": "P4-WRC-AC04",
+        "requirement": "利用者に見える差。変わる物: (1) 情報ディスプレイへ渡す公開の view で、確かめた報の区域・種別・件数が、次の全国の報を待たずに採用の時に出る (2) 端末の入力の行に、その中の特別警報が同じ時に載る（例「レベル５大雨特別警報」） (3) 気象の内容の版が、印を外した報 1 通につき 1 進む。変わらない物: (4) 通知と音は 0。特別警報が 06:40・06:50 の全国の報で続いている列でも、06:50 で初めて出た列でも、保存の時の通知の記録のまま (5) 端末の電文は 0 行（P4-TERMINAL-RECOVERED-WARNING-001 の「新しい報が無い再起動は 0 行」） (6) 定期要約の数（受けた報の数） (7) 保存の中身と版 (8) 起動時のまとめの中身 (9) 津波・洪水・土砂・火山・南海トラフほか、気象のほかの分野",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-public.ts",
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/contracts/p4-terminal-recovered-warning.json"
+        ]
+      },
+      {
+        "id": "P4-WRC-AC05",
+        "requirement": "増える量の見積もり（計算。時間と通信量は配送の前に Mac mini で測る）。根拠の数: 24 時間の気象の一覧は静かな日の実測で 325 件・4 ページ、全国の報より後の府県の報は 1 件、全国の報は 1 日 144 件（p3-recovery.json:1479、2026-10-28 21:13）。一覧 1 ページは 0.53〜1.57 秒（同 :674）。本文は 7.5 秒に 1 件まで（同 :941）。全国の報は見本で 4,567,490 byte（同 :1478）、府県の報は見本の VPWW55〜61 で 12,289〜20,762 byte。(1) 最後の全国の報を保存してから次の全国の報が出るまでの間の起動（約 10 分以内）: 一覧は 2 → 4 ページ（＋約 1〜3 秒）、本文は 0 → 全国 1 通と、その後の府県の報。静かな日で約 4.6 MB (2) 次の全国の報が出た後の起動: 一覧は (1) と同じだけ増え、本文の全国の報は今も 1 通なので増えない。増えうるのは、止まる前に受けた、新しい全国の報より後の府県の報だけ (3) 24 時間より前の保存からの起動: 増えない (4) 雨の日: 一覧のページと、全国の報より後の府県の報の数は、実測が無い。府県の報は 1 通につき 7.5 秒遅くなる。合成の一覧（府県の報 1 日 1,500 件）では 2 → 17 ページ・本文 0 → 9 通 (5) 上限は今のまま（一覧 300 ページ・本文 300 通・取り直しの間 60 秒）。越えた時の落ち方も今のまま (6) 受信の計算量: live の受信に走査を足さない。取り直しの本文 1 通につき、現況の報 1 件の中身の比べ 1 回と、府県の報の列の走査 1 回まで",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-recovery.json",
+          "reconstruction/src/recovery/recovery.ts"
+        ]
+      },
+      {
+        "id": "P4-WRC-AC06",
+        "requirement": "残る差（直さない）。(1) 最新の全国の報より前に受けた府県の報だけが持つ区域は、次の府県の報まで出ない。例: 06:30 京都の高潮、06:50 全国、06:57 起動 → 京都の高潮予報区間の行が出ない。気象の確認の状態は「確認済み」（P4-WRC-D-HIDDEN） (2) 止まっている間に最新の全国の報が取り消されていると、戻った 1 つ前の報は復元の印のままで、次の全国の報まで出ない（今と同じ） (3) 取り直しが取れなかった時は、次の全国の報まで出ない（今と同じ） (4) 24 時間の中に訓練の府県の報があり、訓練の全国の報が無い時は、訓練の府県の報も官署×型ごとに取るので、その数×7.5 秒だけ通常の報が出るのも遅くなる。件数は測っていない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-recovery.json",
+          "reconstruction/contracts/p4-uw-recovery-cut.json"
+        ]
+      },
+      {
+        "id": "P4-WRC-AC07",
+        "requirement": "ほかの契約と仕様の字の改め（統合担当が配送の commit で、行の中の置き換えで当てる。改める前の字は、467d0a20 の木でどれも file に 1 か所だけ）。(1) p3-terminal-prompt.json:351 の P3-TP-AC07 (2)「(2) 気象は復元して未確認の行が codes に入らないので、確かめる報が来るまで項目にならない。端末で補わない」→「(2) 気象は復元して未確認の行が codes に入らないので、起動の取り直しか live の報で確かめるまで項目にならない（P4-WEATHER-RESTART-CONFIRM-001）。端末で補わない」 (2) p3-recovery.json:1013 の P3-REC-AC02「(3) 境界の電文 id（dmdataId）があれば、その unit の束ではその id の item で止める（」→「(3) 境界の電文 id（dmdataId）があれば、その unit の束ではその id の item で止める（起動の辿りの U-W は止めず、N2 の窓の 24 時間まで辿る、P4-WEATHER-RESTART-CONFIRM-001。」 (3) p3-recovery.json:1098 の P3-REC-AC12「ignored の VPNO50 は取り直しでは stale、older・duplicate は既存の判定。」→「ignored の VPNO50 は取り直しでは stale、older・duplicate は既存の判定（復元の印の付いた現況その物を受けた時は、duplicate のまま印だけを外す。区域の終了を当てた後の中身で比べる、P4-WEATHER-RESTART-CONFIRM-001）。」 (4) docs/specs/cli-terminal-output.md:1046「気象は復元して未確認の行が view に入らないので、確かめる報が来てから出る。」→「気象は復元して未確認の行が view に入らないので、起動の取り直しで最後の報を取って確かめた後か、次の報が来てから出る。」 (5) WalkStart に欄を足した時だけ: p3-recovery.json:830「型 WalkStart = Readonly<{ fetchFromMs: number; digestAfterMs: number; stopAtId: string | null; beforeWindow: boolean }>」の beforeWindow の後に、足した欄を書く。字を変えない物: p3-recovery.json:1098 の「取消で現況へ戻した記録の復元の印は今のまま」、同 :674（閉じた記録）、p3-uw-canon.json:516 の「公開形のareas・codesは復元の印の行を数えない」、cli-terminal-output.md:996 の「復元して未確認の行は view に入らない」、reconstruction-p0-contracts.md の §5.6。どれも直した後も成り立つ",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-terminal-prompt.json",
+          "reconstruction/contracts/p3-recovery.json",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-WRC-AC08",
+        "requirement": "差分の小ささ。(1) 今の試験の期待は 1 つも変えない。受信ごとの走査を数える A8-COST（weather-current-unit.test.ts）も今の値のまま (2) 仕組み（層・設定・保存の欄・公開の欄・確認の証拠の種類）を足さない。足してよいのは、印を外す関数 1 つと WalkStart の任意の欄 1 つ (3) composition-root.ts・host.ts・owner-runtime.ts・weather-current-public.ts・端末の file は変えない",
+        "evidenceRefs": [
+          "reconstruction/test/weather-current-unit/weather-current-unit.test.ts",
+          "reconstruction/test/recovery/recovery.test.ts",
+          "reconstruction/test/recovery/recovery-adopt.test.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-WRC-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-WRC-AC01",
+          "P4-WRC-AC02",
+          "P4-WRC-AC03",
+          "P4-WRC-AC04"
+        ],
+        "behavior": "受入条件と実不具合の再発防止。recovery-adopt.test.ts で、製品の root と owner に保存 → 再起動 → startupPlan → walkList（一覧の応答だけを試験が返す）→ 採用を通す。全国の報は 15_18_01_250630_VPWS50 の福井の区域を 33（レベル５大雨特別警報）に替えた物、府県の報は fukui_L5。live の報は受信の境界（id つき）に入れてから保存する。(a) 06:40 全国（33）→ 06:50 全国（33）→ 06:52 福井 → 保存 → 06:57 起動: 採用の前は福井の種別が空、取る本文は 06:50 の全国と 06:52 の福井の 2 通だけ、採用の後は種別に 33、進み具合は取り直した、通知の intent 0・端末 0 行・保存の payload が起動の直後と同じ・起動時のまとめの気象は 0 件 (b) 全国の本文が 1 回目に取れない: 33 は出ず未充足、初めて繋がって 60 秒の後の取り直しで 33 が出る (c) 保存が 06:50 全国（33）→ 06:55 終了の報知: 採用の後は進み具合が取り直した、33 は無く、残りの種別が出る (d) (a) の本文を待つ間に live で終了の報知: 採用の後に 33 が無く 43 が出る。今の木では (a)(b)(c)(d) とも、本文 0 通で種別が空のまま落ちる"
+      },
+      {
+        "testId": "P4-WRC-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-WRC-AC02"
+        ],
+        "behavior": "契約境界。weather-current-unit.test.ts で、保存から戻した state に取り直しの報を 1 通ずつ当てる。(a) 全国と京都の府県の報（15_16_02_251222_VPWW57）を戻し、全国の報だけを取り直す: 全国の行は出て、京都の高潮予報区間の行は印のまま（今の木では全国の行も出ずに落ちる） (b) 同じ版で中身の違う全国の報: 印は残る (c) 取消で 1 つ前に戻した後、その取消をもう一度取り直す: 印は残る。(b)(c) は今の木でも通り、印を外す条件をゆるめると落ちる（(b) は中身の比べを外す、(c) は取消を除く条件を外す）。live の同じ報で state が変わらないことは、今ある A8-COST の試験が見る"
+      },
+      {
+        "testId": "P4-WRC-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-WRC-AC01"
+        ],
+        "behavior": "契約境界。recovery.test.ts で、id つきの境界から起動の辿りを作る。(a) 気象は 24 時間前が下限で、止める id が無い。同じ境界の津波は今のまま（id で止まる） (b) 保存した最後の報の dmdata の受信時刻が、手元の境界の時刻より 500 ms 新しい一覧で、起動時のまとめの気象が 0 件。今の木では (a) が落ち、まとめの側の直しを外すと (b) が落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/corpus/check-manifest.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/manifest.json",
+        "stage": "contract",
+        "purpose": "fixture 台帳と hash（本契約は変えない）"
+      },
+      {
+        "command": "node reconstruction/tools/corpus/check-sequences.mjs",
+        "cwd": ".",
+        "target": "reconstruction/tools/corpus/sequences.json",
+        "stage": "contract",
+        "purpose": "O07 の参照（変えない）"
+      },
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約。«» の FAIL は 0 のはず。出たら成果物に列挙する"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "src と契約の型と dist（recovery-host と rain-recovery-cancel の試験は dist の worker を読む）"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.test.json",
+        "cwd": ".",
+        "target": "reconstruction/tsconfig.test.json",
+        "stage": "implementation",
+        "purpose": "test/ を含む型検査"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/chrome-eew/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/chrome-eew/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md のゲートの順"
+      },
+      {
+        "command": "./node_modules/.bin/tsc --project reconstruction/src/display/screen/tsconfig.json",
+        "cwd": ".",
+        "target": "reconstruction/src/display/screen/tsconfig.json",
+        "stage": "implementation",
+        "purpose": "画面の dist"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/recovery/ reconstruction/test/weather-current-unit/",
+        "cwd": ".",
+        "target": "reconstruction/test/recovery/",
+        "stage": "implementation",
+        "purpose": "本契約の試験と、取り直し・気象の今の試験"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "全 reconstruction 試験"
+      },
+      {
+        "command": "git diff --check -- <allowed_paths>",
+        "cwd": ".",
+        "target": "allowedPaths",
+        "stage": "implementation",
+        "purpose": "空白の誤り"
+      },
+      {
+        "command": "npm run build",
+        "cwd": ".",
+        "target": "tsconfig.json",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の build）"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "target": "test/",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の完了条件（root の試験）"
+      },
+      {
+        "command": "npm run test:shuffle",
+        "cwd": ".",
+        "target": "test/",
+        "stage": "implementation",
+        "purpose": "AGENTS.md の、保存・共有の状態に触れた時の決まり"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: T01・T02 (a)・T03 (a) を先に足し、直す前の木で落ちるのを確かめて報告する",
+      "今の試験の期待が変わる所が出たら、変えずに止めて報告する",
+      "配送の条件（統合担当、Mac mini、読み取りだけ、時刻は作者が決める）: 測り 1、一覧だけ。実 API で、数分前の時刻と id の境界を U-W に渡した起動の辿りを、直す前と後の dist で 1 回ずつ走らせ、U-W のページ数・応答の byte の合計・全分野の辿りの時間・選ばれる本文の件数と型・運用区分を書く。前の測り（p3-recovery.json:1479）と同じ口を使い、WebSocket は使わない。雨の日に 1 回と、静かな日に 1 回",
+      "配送の条件（統合担当、Mac mini）: 測り 2、本文。測り 1 で選ばれた本文を 7.5 秒の間で取り、本文の byte の合計と時間、起動の開始から採用までの時間（一覧＋本文）を書く。WebSocket の枠が空く時刻を作者が決められれば、製品を保存つきで再起動し、起動から入力の行か公開の view に気象が出るまでの時間も書く",
+      "配送の条件（統合担当、Mac mini）: 測り 3、手元の処理。保存から戻した state に 15_18_01_250630_VPWS50 の同じ報を取り直しで当てる処理の時間を、直す前と後で 5 回ずつ測り、中央値と最大を書く。終了の報知が当たっている state でも測る。測りの間は、ほかの処理を走らせない。Pi の判定は P5"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-WRC-BASE",
+        "owner": "integrator",
+        "blocks": [
+          "実装の着手"
+        ],
+        "resolveBy": "発注前点検（統合担当）",
+        "requiredEvidence": [
+          "baseOid の割当と、その木で AC07 の改める前の字が 1 か所ずつあること"
+        ]
+      },
+      {
+        "id": "Q-WRC-INTEGRATOR",
+        "owner": "integrator",
+        "blocks": [
+          "実装の着手（P4-WRC-D-RANGE・P4-WRC-D-ENDED・P4-WRC-D-BASIS）"
+        ],
+        "resolveBy": "発注前点検（統合担当）",
+        "requiredEvidence": [
+          "3 つの分岐の決め。A でない物があれば AC01・AC02・T01・T03 の字を合わせる"
+        ]
+      },
+      {
+        "id": "Q-WRC-HIDDEN",
+        "owner": "user",
+        "blocks": [
+          "P4-WRC-D-HIDDEN が B か C の時の条文"
+        ],
+        "resolveBy": "実装の着手の前",
+        "requiredEvidence": [
+          "作者の答え。C の時は、24 時間の VPWW57 の官署の数の測り"
+        ]
+      }
+    ]
+  }
+}
