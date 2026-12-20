@@ -63,7 +63,7 @@ const ENTRIES: readonly Entry[] = [
 const HIDDEN = new Set(["?", "exit"]);
 
 const MUTE_USAGE = "  使い方: mute / mute <時間> / mute [<時間>] <category>:<normal|warning|critical>[,...] / mute off（時間の例: 30m, 1h, 90s）";
-const NOTIFY_USAGE = "  使い方: notify [all] / notify <category> [on|off] / notify all:on / notify all:off";
+const NOTIFY_USAGE = "  使い方: notify [all] / notify <category> [on|off] / notify all:on|all:off";
 
 let out = (line: string): void => { process.stdout.write(`${line}\n`); }; // P3-TO-AC02 (4): runRepl が端末の列の line に替える（readline を作る行）
 const invalid = (message: string): ReplParse => ({ kind: "invalid", message });

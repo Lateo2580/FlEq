@@ -110,7 +110,7 @@ describe("P3-CLI-REPL-001 発注 2 の REPL と通知の門", () => {
     const lines: [string, string][] = [
       ["hlep", "  不明なコマンド: hlep — もしかして: help"], ["foo", "  不明なコマンド: foo (help で一覧を表示)"],
       ["notify bogus", "  不明なカテゴリ: bogus (有効: eew, earthquake, tsunami, seismicText, nankaiTrough, lgObservation, volcano, weather, tornado, briefing, earlyWeather, weatherWarningTimeseries, climateInfo, weatherExplanation, heatAlert, typhoonAnalysis, typhoonProbability, floodForecast, connection)"],
-      ["notify eew maybe", "  使い方: notify [all] / notify <category> [on|off] / notify all:on / notify all:off"], ["sound loud", "  on または off を指定してください。"],
+      ["notify eew maybe", "  使い方: notify [all] / notify <category> [on|off] / notify all:on|all:off"], ["sound loud", "  on または off を指定してください。"],
       ["mute 0m", "  無効な時間指定です。例: 30m, 1h, 90s"], ["mute 5x", "  無効な時間指定です。例: 30m, 1h, 90s"], ["mute 24h1", "  無効な時間指定です。例: 30m, 1h, 90s"],
       ["mute 86401s", "  ミュートは 24 時間（24h・1440m・86400s）までです。"], [`mute ${"9".repeat(309)}s`, "  ミュートは 24 時間（24h・1440m・86400s）までです。"],
       ...["mute eew:loud", "mute bogus:critical", "mute earthquake:warning 1h", "mute 1h eew:critical extra"].map((line): [string, string] =>
@@ -804,7 +804,7 @@ describe("P4-HELP-NOTIFY-WORDS-001 help notify の説明と使い方の行", () 
       "",
       "",
     ]);
-    const usage = "  使い方: notify [all] / notify <category> [on|off] / notify all:on / notify all:off";
+    const usage = "  使い方: notify [all] / notify <category> [on|off] / notify all:on|all:off";
     expect(stdout.split("\n").filter((line) => line.startsWith("  使い方"))).toEqual([usage, usage]);
   });
 });
