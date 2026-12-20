@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "2770f7d1d81673852b1ee833632fb8c822333f858f9905d0358cd3d285852692",
+    "sha256": "b0bb26c54bf6356a6f45f7f3e6cef0bcf1da1dfe2f6acca7e528963cb8a6f3b3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -71,12 +71,12 @@
         "kind": "統合担当",
         "A": "標準出力が端末でないときの [1/5] の Ctrl+C は、今と同じく、端末の前面の process group の全部（fleq init | tee log なら fleq と tee）を SIGINT で終わらせる",
         "B": "標準出力が端末のときと同じ終わり方（Node の警告の行と code 13）にする",
-        "C": "（退ける、r2 の形）fleq だけを SIGINT で終わらせる。tee は code 0 で終わる",
+        "C": "fleq だけを SIGINT で終わらせる（r2 の形）。tee は code 0 で終わる",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当、2026-12-19 の起草。C を退けたのは 2026-12-20 の r3）",
-        "ruling": "A（統合担当の決め）",
-        "reason": "今の `fleq init | tee log` の Ctrl+C は警告を出さずに終わる。字を出さないために端末の字の返しを止めると、Ctrl+C が SIGINT にならず、Node の警告と file の場所が画面に出るようになる。作者の答えにも既存の条文にも無い差なので、今の終わり方を残す。C では、pipefail の無い fleq init | tee log && fleq を Ctrl+C でやめても、次の fleq が古い設定で起動する（ヘルツの 2 巡目）。今は tee の code が 130 なので起動しない（Q-IKH-FACTS (7)）"
+        "status": "未決（2026-12-20 の r3 の起草の案。統合担当が決める。C なら作者に聞く）",
+        "ruling": "未",
+        "reason": "今の `fleq init | tee log` の Ctrl+C は警告を出さずに終わる。字を出さないために端末の字の返しを止めると、Ctrl+C が SIGINT にならず、Node の警告と file の場所が画面に出るようになる。作者の答えにも既存の条文にも無い差なので、今の終わり方を残す。C では、pipefail の無い fleq init | tee log && fleq を Ctrl+C でやめても、次の fleq が古い設定で起動する（ヘルツの 2 巡目）。今は tee の code が 130 なので起動しない（Q-IKH-FACTS (7)）。A の終わらせ方（process group への SIGINT）は動かしていない。C は擬似端末で動かした"
       },
       {
         "id": "P4-IKH-D-AFTER-ENTER",
@@ -224,7 +224,7 @@
       },
       {
         "id": "P4-IKH-AC04",
-        "requirement": "終わり方は今と同じ。(1) 標準出力が端末のとき、[1/5] の Ctrl+C と、空の入力での Ctrl+D は、今と同じ字と終了 code で終わり、設定を書かない。終わらせた後に次の問いを出さない (2) 標準出力が端末でないとき、[1/5] の Ctrl+C で、fleq も、パイプでつながる tee も、今と同じく SIGINT で終わり（シェルから見た code はどちらも 130）、Node の警告を出さない（P4-IKH-D-PIPE-INTERRUPT=A。端末が返す『^C』の 2 字は、打った字と同じく出なくなる） (3) 最後まで進んだとき、Ctrl+C、Ctrl+D のどれで終わっても、終わった後の端末は、打った字が見える設定に戻っている。無いと: (2) は fleq init | tee log の Ctrl+C で Node の警告と file の場所が画面に出るか、fleq init | tee log && fleq の次の fleq が古い設定で起動する。(3) は init の後のシェルで打った字が見えない",
+        "requirement": "終わり方は今と同じ。(1) 標準出力が端末のとき、[1/5] の Ctrl+C と、空の入力での Ctrl+D は、今と同じ字と終了 code で終わり、設定を書かない。終わらせた後に次の問いを出さない (2) 標準出力が端末でないとき、[1/5] の Ctrl+C で、fleq も、パイプでつながる tee も、今と同じく SIGINT で終わり（シェルから見た code はどちらも 130）、Node の警告を出さない（P4-IKH-D-PIPE-INTERRUPT の起草の案 A。端末が返す『^C』の 2 字は、打った字と同じく出なくなる） (3) 最後まで進んだとき、Ctrl+C、Ctrl+D のどれで終わっても、終わった後の端末は、打った字が見える設定に戻っている。無いと: (2) は fleq init | tee log の Ctrl+C で Node の警告と file の場所が画面に出るか、fleq init | tee log && fleq の次の fleq が古い設定で起動する。(3) は init の後のシェルで打った字が見えない",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts",
           "reconstruction/cli/fleq.mjs"
@@ -232,7 +232,7 @@
       },
       {
         "id": "P4-IKH-AC05",
-        "requirement": "標準入力か標準出力が端末でないとき。(1) 標準入力が端末で標準出力がパイプか file（fleq init | tee log、fleq init > log）: [1/5] で打った字は端末にも log にも出ない。log の [1/5] の問いの字の後には改行が 1 つ入る（今は入らず、次の行が [2/5] の見出しになる。直した後は空の行が 1 つ挟まり、端末で見る形と同じになる）。[2/5] 以後は今と同じ (2) 標準入力がパイプか file（… | fleq init、fleq init < file）で標準出力が端末: [1/5] の答えの字が端末に出ない（今は全文が出る）。改行が LF でも CR LF でも、[2/5] 以後の答えの読み方と出方、保存される値、入力が途中で終わったときの終わり方は今と同じ (3) 標準入力も標準出力も端末でない: 変わるのは [1/5] の問いの字だけ。利用者に出る残りの差は (1) の [1/5] だけで、← の訂正が効くようになり（今は制御の字のままキーに入る）、Ctrl+Z を打っても何も起きず、続けて打った字も隠れたまま（P4-IKH-D-PIPE-SUSPEND=A。今は 1 回でシェルに戻り、fg で続く）。Enter と同じ 1 回の読み込みで届いた後ろの字は、[2/5] に渡らないことがある（Q-IKH-READLINE (2)）。[2/5] 以後の Ctrl+Z は今と同じ",
+        "requirement": "標準入力か標準出力が端末でないとき。(1) 標準入力が端末で標準出力がパイプか file（fleq init | tee log、fleq init > log）: [1/5] で打った字は端末にも log にも出ない。log の [1/5] の問いの字の後には改行が 1 つ入る（今は入らず、次の行が [2/5] の見出しになる。直した後は空の行が 1 つ挟まり、端末で見る形と同じになる）。[2/5] 以後は今と同じ (2) 標準入力がパイプか file（… | fleq init、fleq init < file）で標準出力が端末: [1/5] の答えの字が端末に出ない（パイプでは、今は全文が出る）。改行が LF でも CR LF でも、[2/5] 以後の答えの読み方と出方、保存される値、入力が途中で終わったときの終わり方は今と同じ (3) 標準入力も標準出力も端末でない: 変わるのは [1/5] の問いの字だけ。利用者に出る残りの差は (1) の [1/5] だけで、← の訂正が効くようになり（今は制御の字のままキーに入る）、Ctrl+Z を打っても何も起きず、続けて打った字も隠れたまま（P4-IKH-D-PIPE-SUSPEND=A。今は 1 回でシェルに戻り、fg で続く）。Enter と同じ 1 回の読み込みで届いた後ろの字は、[2/5] に渡らないことがある（Q-IKH-READLINE (2)）。[2/5] 以後の Ctrl+Z は今と同じ",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts"
         ]
@@ -376,6 +376,19 @@
       "コメントは「なぜ」だけを契約 ID で書く（terminal を明示する理由、[2/5] から別の readline にする理由、LF を読み捨てる理由、SIGINT を process group に送る理由、Ctrl+Z を無視する理由）",
       "残存リスク: [1/5] の問いが出る前に打った字は今と同じく出る。改行の入ったキーの後半は、今と同じく画面に出て、接続名として保存されうる（P4-IKH-D-NEWLINE=A）。2 回貼り付けたキーと途中の誤字は、確認の行では分からない（P4-IKH-AC03）。P4-IKH-AC05 の残りの差。擬似端末の確かめは自動の試験に入れない（CI の道具を足さないため。配送の前に AC08 で 1 回走らせる）。標準出力が端末でないときの [1/5] の Ctrl+\\ と、Windows の端末は動かしていない"
     ],
-    "unresolvedQuestions": []
+    "unresolvedQuestions": [
+      {
+        "id": "Q-IKH-INTERRUPT",
+        "owner": "integrator",
+        "blocks": [
+          "P4-IKH-AC04",
+          "P4-IKH-AC08"
+        ],
+        "resolveBy": "発注前点検の前（baseOid を割り当てる前）。A なら P4-IKH-D-PIPE-INTERRUPT の ruling を書いて閉じる。C なら作者に聞き、P4-IKH-AC04 (2) と P4-IKH-AC08 (g)・(m)・(n) の tee の code を書き直す",
+        "requiredEvidence": [
+          "統合担当の決め（C なら作者に見せた問いの字と答えの字）"
+        ]
+      }
+    ]
   }
 }
