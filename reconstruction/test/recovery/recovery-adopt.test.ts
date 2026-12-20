@@ -1635,7 +1635,7 @@ async function trWorld(startMs: number, probe = true) {
       else t.h.root.attachRecovery(t.io, { [unit]: walkStart(null, "empty", t.now.wallTimeMs, windowOf(unit)) }, Promise.resolve([listed]));
       attached = true;
       const ended = () => t.recoveryReplies().slice(replies).find((reply) => reply.result.kind !== "opened")?.result;
-      for (let turn = 0; turn < 8 && ended() == null; turn += 1) { await t.drive(); if (turn === 3 && before != null) { await before(); release(); } }
+      for (let turn = 0; turn < 60 && ended() == null; turn += 1) { await t.drive(); if (turn === 3 && before != null) { await before(); release(); } }
       const result = ended();
       // 採用できた取り直しは本文が全部当たっている（0 行が「本文を取らなかった」で通らないように）。
       if (result?.kind === "adopted") expect(result.inputs.map((input) => input.result)).toEqual(texts.map(() => "adopted"));
@@ -1726,6 +1726,7 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
   it("P4-TR-T02 contractBoundary: 対象の段の範囲と、出さない報（分野の表）", async () => {
     const volcano = uwText("45_02_01_200522_VFVO50"), flood = uwText("16_11_01_260312_VXKO50"), investigating = nankaiXml("74_01_01_200512_VYSE50"), alert = nankaiXml("74_01_04_200512_VYSE50");
     const training = uwText("32-39_12_02_250206_VTSE41");
+    const advisory = timed(nankaiXml("74_01_05_200512_VYSE50"), new Date(atOf(alert) + DAY_MS + 9 * 60 * MINUTE).toISOString().replace(".000Z", "+09:00"));
     const marine = timed(uwText("46_01_01_170103_VFSVii").replaceAll("506", "315").replaceAll("桜島", "箱根山"), "2020-05-22T14:26:00+09:00");
     const lastKind = (text: string, code: string) => text.replace(/(<LastKind>\s*<Name>[^<]*<\/Name>\s*<Code>)\d+/g, `$1${code}`);
     // 福井の嶺北に暴風警報（前の区分は特別警報でない）も載る全国の報と、その後の府県の解除。
@@ -1770,6 +1771,8 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
       // 南海トラフ
       { name: "調査中と巨大地震警戒を同じ採用で", texts: [investigating, alert], titles: ["南海トラフ地震臨時情報（再取得）"] },
       { name: "期限の切れた巨大地震警戒", texts: [alert], at: atOf(alert) + 15 * DAY_MS, titles: [] },
+      { name: "live の警戒の翌日の注意", live: [alert], texts: [advisory], at: atOf(alert) + 2 * DAY_MS, titles: ["南海トラフ地震臨時情報（再取得）"] },
+      { name: "live の警戒の翌日の、取り直す時には期限の切れた注意", live: [alert], texts: [advisory], at: atOf(alert) + 9 * DAY_MS, titles: [] },
     ];
     const results: [string, readonly string[], string | null][] = [];
     for (const row of rows) {
@@ -1826,6 +1829,16 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
     expect([f.t.h.root.lateReplyCount, f.added(), f.t.h.root.state.mirror["U-T"].view]).toMatchObject([1, [], { forecasts: [] }]);
     f.t.h.release();
     await stopping;
+  }, 120_000);
+
+  it("P4-TR-T03 (h) contractBoundary: 同じ採用の後の報に容量で押し出された噴火警報は出さない", async () => {
+    const text = uwText("45_02_01_200522_VFVO50"), w = await trWorld(atOf(text));
+    const of = (code: number, minute: number) => timed(text.replaceAll("315", String(code)), new Date(atOf(text) + minute * MINUTE + 9 * 60 * MINUTE).toISOString().replace(".000Z", "+09:00"));
+    await w.live(of(500, 0));
+    w.moveTo(atOf(text) + 10 * MINUTE);
+    await w.recover([of(500, 0)]); // live の報の保存と通知を済ませる。残っていると基点が変わり、29 通を越える取り直しは捨てられる
+    const shown = recoveredTitles(await w.recover([of(500, 1), ...Array.from({ length: 128 }, (_, at) => of(501 + at, 2))]));
+    expect([shown.length, w.last]).toEqual([128, "adopted"]);
   }, 120_000);
 
   it("P4-TR-T03 (g) contractBoundary: 全国の表は、新しい通知も段の下がりも無ければ前と同じ表を出さない", async () => {
