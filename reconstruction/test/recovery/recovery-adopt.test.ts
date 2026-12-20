@@ -1878,7 +1878,10 @@ vi.mock("../../src/host/dmdata-rest", async (original) => ({ ...await original<t
 
 describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", () => {
   afterEach(closeTerminals);
-  type Sent = Readonly<{ id: string; text: string }>;
+  // at: 手元で受けた時刻（無ければ発表の 1 秒後）。office: 一覧の官署の欄（null は欄が無い形）。
+  type Sent = Readonly<{ id: string; text: string; at?: number; office?: null }>;
+  const receivedAt = ({ text, at }: Sent) => at ?? atOf(text) + 1_000;
+  const headType = (text: string) => /（高潮）/.test(text) ? "VPWW57" : typeOf(text);
   const day = (time: string) => `2026-08-30T${time}:00+09:00`;
   const BIG = uwText("15_18_01_250630_VPWS50"), FUKUI = uwText("18_00_01_260830_VPWW55_fukui_L5"), ENDED = uwText("18_00_01_260830_VPNO50_switch");
   const areaOf = (item: string) => /<Area>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/.exec(item)?.[1] ?? "";
@@ -1888,23 +1891,30 @@ describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", 
     : `<Item>${inner.replace(/<Kind>[\s\S]*?<\/Kind>\s*/g, "").replace("<Area>", "<Kind><Name>レベル５大雨特別警報</Name><Code>33</Code><Status>発表</Status></Kind><Area>")}</Item>`);
   const sent = (id: string, time: string, text: string): Sent => ({ id, text: timed(text, day(time)) });
   const fukui = sent("fukui", "06:52", FUKUI);
-  // 手元で受けた時刻は発表の 1 秒後。一覧の受信時刻はその 500 ms 後（手元の時計が dmdata より遅れている形）。
-  const listItem = ({ id, text }: Sent) => ({ id, url: `https://data.api.dmdata.jp/v1/${id}`, format: "xml", receivedTime: new Date(atOf(text) + 1_500).toISOString(),
-    head: { type: typeOf(text), test: false }, xmlReport: { control: { dateTime: tagOf("DateTime", text), status: "通常", editorialOffice: tagOf("EditorialOffice", text) },
-      head: { title: "t", headline: null, reportDateTime: tagOf("ReportDateTime", text), infoType: tagOf("InfoType", text), serial: null, eventId: null } } });
-  // before を live で受けて保存し、06:57 に同じ保存先で起動する。list は一覧にある報（古い順）。basis は受けた時の時計の根拠。
-  async function restarted(before: readonly Sent[], list: readonly Sent[], basis: "verified" | null = "verified") {
+  // 一覧の受信時刻は手元で受けた時刻の 500 ms 後（手元の時計が dmdata より遅れている形）。
+  const listItem = (item: Sent) => { const { id, text } = item; return { id, url: `https://data.api.dmdata.jp/v1/${id}`, format: "xml", receivedTime: new Date(receivedAt(item) + 500).toISOString(),
+    head: { type: headType(text), test: false }, xmlReport: { control: { dateTime: tagOf("DateTime", text), status: "通常", editorialOffice: item.office === null ? null : tagOf("EditorialOffice", text) },
+      head: { title: "t", headline: null, reportDateTime: tagOf("ReportDateTime", text), infoType: tagOf("InfoType", text), serial: null, eventId: null } } }; };
+  // before を live で受けて保存する。basis は受けた時の時計の根拠。
+  async function stored(before: readonly Sent[], basis: "verified" | null = "verified") {
     const files = new MemoryFiles(), first = await trWorld(atOf(before[0].text), true, files);
-    for (const { id, text } of before) {
-      first.moveTo(atOf(text) + 1_000);
+    for (const item of before) {
+      const { id, text } = item;
+      first.moveTo(receivedAt(item));
       // host と同じく、一覧の id を持つ入力を境界の列へ入れてから owner へ渡す。
-      const at = first.t.next(), input = envelope(first.t.h.root.state.runId, typeOf(text), `input-${at}`, Buffer.from(text), first.t.now, at);
+      const at = first.t.next(), input = envelope(first.t.h.root.state.runId, headType(text), `input-${at}`, Buffer.from(text), first.t.now, at);
       first.t.h.root.checkpoint.boundaries.queued({ ...input.payload.item, dmdataId: id }, basis);
       await submit(first.t.h, input);
     }
     const saving = first.t.h.root.driveCheckpoint();
     await first.t.drive();
     await saving;
+    return files;
+  }
+  // 保存の写しから 06:57 に起動する（元の保存は変えない）。list は一覧にある報（古い順）。
+  async function restarted(saved: MemoryFiles, list: readonly Sent[]) {
+    const files = new MemoryFiles();
+    for (const [path, bytes] of saved.files) files.files.set(path, bytes);
     const w = await trWorld(Date.parse(day("06:57")), true, files), { t } = w;
     for (const { id, text } of list) t.bodies.set(id, xml(text));
     listAnswer.text = (path) => {
@@ -1920,6 +1930,7 @@ describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", 
       t.h.root.attachRecovery(t.io, started.starts, listed);
       t.h.root.showRecoveryDigest(await listed, started.starts, t.now);
       await t.drive();
+      return started.starts["U-W"];
     };
     // 接続して 60 秒の後の 2 回目の取り直し。
     const again = async () => { t.h.root.recordConnected(t.now.wallTimeMs); t.advance(60_000); t.h.root.tick(t.now); await t.drive(); };
@@ -1933,28 +1944,37 @@ describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", 
 
   it("P4-WRC-T01 acceptance / AC01・AC02・AC05: the saved special warning is shown once the startup recovery confirms it", async () => {
     const text = special(["260000", ...raised]), kyotoEnded = ENDED.replaceAll("福井地方気象台", "京都地方気象台").replace("<Name>福井県</Name>", "<Name>京都府</Name>").replace("<Code>180000</Code>", "<Code>260000</Code>");
-    const before = [sent("n0640", "06:40", text), sent("n0650", "06:50", text), sent("kyoto", "06:51", kyotoEnded), fukui];
-    const { t, start, added, payload } = await restarted(before, before), saved = payload();
+    // 福井の報の 200 ms 前に受けた別の官署の報。一覧の受信時刻は、保存した手元の時刻より新しい。
+    const ishikawa: Sent = { ...sent("ishikawa", "06:52", FUKUI.replaceAll("福井地方気象台", "金沢地方気象台").replace(/(<Area>\s*<Name>[^<]*<\/Name>\s*<Code>)18/g, "$117")), at: receivedAt(fukui) - 200 };
+    const before = [sent("n0640", "06:40", text), sent("n0650", "06:50", text), sent("kyoto", "06:51", kyotoEnded), ishikawa, fukui];
+    const { t, start, added, payload } = await restarted(await stored(before), before), saved = payload();
     expect([["18", "26", "13"].map((item) => codes(t, item)), t.h.unit("U-W").intents]).toEqual([[[], [], []], []]);
-    await start();
-    expect(t.fetched).toEqual(["n0650", "kyoto", "fukui"]);
+    // まとめの前に、福井の同じ報を live でもう一度受ける。
+    t.h.root.watchFreshness(t.io.classifications);
+    await uwLive(t, "VPWW55", fukui.text);
+    t.h.root.recordLiveId("VPWW55", fukui.id, t.now.monotonicMs);
+    const revision = t.h.unit("U-W").contentRevision;
+    expect((await start())?.fetchFromMs).toBe(receivedAt(fukui) - 60 * MINUTE);
+    expect(t.fetched).toEqual(["n0650", "kyoto", "ishikawa", "fukui"]);
+    expect(t.h.unit("U-W").contentRevision).toBe(revision + 1);
+    expect([...new Set(weatherCurrentAreas(t.h.unit("U-W")).map((area) => area.revision))]).toEqual([String(revision + 1)]);
     expect([codes(t, "18"), codes(t, "26")]).toEqual([expect.arrayContaining(["33", "43"]), expect.not.arrayContaining(["33"])]);
     expect([codes(t, "26").length > 0, codes(t, "13").length > 0]).toEqual([true, true]);
-    expect([uwResults(t), t.progress("U-W")?.state, t.h.unit("U-W").intents, added()]).toEqual([[["adopted", "adopted", "adopted"]], "recovered", [], []]);
+    expect([uwResults(t), t.progress("U-W")?.state, t.h.unit("U-W").intents, added()]).toEqual([[["adopted", "adopted", "adopted", "adopted"]], "recovered", [], []]);
     expect(payload()).toEqual(saved);
     expect(t.snapshots.at(-1)?.recovery.digest?.units.find((item) => item.unit === "U-W")).toEqual({ unit: "U-W", beforeWindow: false, kind: "listed", heads: [], omitted: {} });
   }, 120_000);
 
   it("P4-WRC-T02 regression / AC01・AC02（台帳 224）: an ending followed by another report of the same office still ends the special warning", async () => {
     const saved = sent("n0640", "06:40", BIG);
-    const { t, start } = await restarted([saved], [saved, sent("n0650", "06:50", special(raised)), sent("ended", "06:53", ENDED), sent("issue", "06:55", uwText("18_00_01_260830_VPNO50_issue"))]);
+    const { t, start } = await restarted(await stored([saved]), [saved, sent("n0650", "06:50", special(raised)), sent("ended", "06:53", ENDED), sent("issue", "06:55", uwText("18_00_01_260830_VPNO50_issue"))]);
     await start();
     expect([t.fetched, t.progress("U-W")?.state, codes(t, "18").length > 0, codes(t, "18").includes("33"), t.h.unit("U-W").intents.map((item) => item.channel)])
       .toEqual([["n0650", "ended", "issue"], "recovered", true, false, []]);
   }, 120_000);
 
   it("P4-WRC-T03 contractBoundary / AC01・AC02: nothing is confirmed unless the recovery ended cleanly", async () => {
-    const national = sent("n0650", "06:50", special(raised)), base = [national, fukui], results: Record<string, unknown> = {};
+    const national = sent("n0650", "06:50", special(raised)), base = [national, fukui], saved = await stored(base), results: Record<string, unknown> = {};
     const cancel: Sent = { id: "cancel", text: timed(uwCancel(FUKUI, day("06:54")), day("06:54")) };
     const unreadable: Sent = { id: "unreadable", text: timed(FUKUI, day("06:54")).replace(/(<Body[\s\S]*?<Status>)[^<]*(<\/Status>)/, "$1未知$2") };
     // 全国の本文の応答を止め、その間に during をする。
@@ -1969,30 +1989,51 @@ describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", 
     };
     const seen = (w: Awaited<ReturnType<typeof restarted>>) => [uwResults(w.t).length, codes(w.t, "18")];
     const special18 = (w: Awaited<ReturnType<typeof restarted>>) => codes(w.t, "18").filter((code) => code === "33" || code === "43");
-    const a = await restarted(base, [...base, cancel]);
+    const a = await restarted(saved, [...base, cancel]);
     await a.start();
     results.a = [a.t.fetched, ...seen(a)];
-    const b = await restarted(base, [...base, unreadable]);
+    const b = await restarted(saved, [...base, unreadable]);
     await b.start();
     results.b = [b.t.fetched, ...seen(b)];
-    const c = await restarted(base, base);
+    const c = await restarted(saved, base);
     c.t.bodies.set(national.id, { kind: "failed" });
     await c.start();
     results.c = seen(c);
     c.t.bodies.set(national.id, xml(national.text));
     await c.again();
     results.c2 = special18(c);
-    const d = await restarted(base, base);
+    const d = await restarted(saved, base);
     await held(d, () => d.t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: d.t.sequence, clock: d.t.now }));
     results.d = seen(d);
     await d.again();
     results.d2 = special18(d);
-    const e = await restarted(base, base);
+    const e = await restarted(saved, base);
     await held(e, () => uwLive(e.t, "VPWW55", cancel.text));
     results.e = seen(e);
-    const f = await restarted(base, base, null);
+    const f = await restarted(await stored(base, null), base);
     await f.start();
     results.f = [f.t.fetched, ...seen(f)];
-    expect(results).toEqual({ a: [["n0650", "cancel"], 1, []], b: [["n0650", "unreadable"], 1, []], c: [0, []], c2: ["33", "43"], d: [1, []], d2: ["33", "43"], e: [1, []], f: [[], 1, []] });
+    // (g) 府県の報が上限の 384 件ある時の、新しい系列（福井）の解除。1 回で終わる起動と、切断の後に 2 回目で辿り直す起動。
+    const small = FUKUI.replace(/<Body([^>]*)>[\s\S]*<\/Body>/, '<Body$1><Warning type="気象警報・注意報（府県予報区等）"><Item><Kind><Name>大雨注意報</Name><Code>10</Code><Status>発表</Status></Kind><Area><Name>東京地方</Name><Code>130010</Code></Area></Item></Warning></Body>');
+    const full = await stored([...Array.from({ length: 384 }, (_, at) => sent(`p${at}`, "06:45", small.replaceAll("福井地方気象台", `架空${at}`))), national]);
+    const released = [national, sent("released", "06:52", uwText("18_00_01_260830_VPWW55_fukui_release"))];
+    const lost = (w: Awaited<ReturnType<typeof restarted>>) => w.t.h.unit("U-W").unavailable.map((item) => item.reason);
+    const g = await restarted(full, released);
+    await g.start();
+    results.g = [uwResults(g.t), lost(g), codes(g.t, "18")];
+    const g2 = await restarted(full, released);
+    await held(g2, () => g2.t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: g2.t.sequence, clock: g2.t.now }));
+    await g2.again();
+    results.g2 = [uwResults(g2.t), lost(g2), codes(g2.t, "18")];
+    // (h) 一覧に官署の欄が無く、府県の報とその取消を両方取る。全国の報には無い高潮予報区間の行で、取消で戻った 06:30 の報を見る。
+    const late: Sent = { ...sent("k0649", "06:49", KYOTO), at: Date.parse(day("06:51")), office: null }, undo = "2026-08-30T06:49:30+09:00";
+    const kyotoSaved = await stored([sent("k0630", "06:30", KYOTO), national, late]);
+    const h = await restarted(kyotoSaved, [national, late, { id: "undo", text: timed(uwCancel(KYOTO, undo), undo), at: Date.parse(day("06:54")), office: null }]);
+    await h.start();
+    const hView = h.t.h.root.state.mirror["U-W"].view, kyotoArea = hView.unit === "U-W" ? hView.areas.find((area) => area.prefecture === "26") : undefined;
+    results.h = [h.t.fetched, uwResults(h.t), kyotoRow(h.t)[0], codes(h.t, "18").includes("33"), kyotoArea?.areas.filter(([system]) => system === "stormSurge"), (kyotoArea?.restoredCellCount ?? 0) > 0];
+    expect(results).toEqual({ a: [["n0650", "cancel"], 1, []], b: [["n0650", "unreadable"], 1, []], c: [0, []], c2: ["33", "43"], d: [1, []], d2: ["33", "43"], e: [1, []], f: [[], 1, []],
+      g: [[["adopted", "adopted"]], ["capacityExceeded"], []], g2: [[["adopted", "adopted"], ["adopted", "adopted"]], ["capacityExceeded"], []],
+      h: [["n0650", "k0649", "undo"], [["adopted", "adopted", "adopted"]], [day("06:30")], true, [], true] });
   }, 120_000);
 });

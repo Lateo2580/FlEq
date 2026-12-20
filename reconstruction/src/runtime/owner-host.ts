@@ -195,10 +195,10 @@ class OwnerHost {
 
   private applyCandidate(candidate: Candidate, item: ParserMailboxItem, result: ParserMailboxResult, clock: ClockReading, basis: WallBasis, start: OwnerState): void { // start は shadow の基点（開いた時の live、当て直しでは今の live。U-R の期限の intent の判定、P3-REC-AC12）
     const completion = { runId: candidate.shadow.runId, inputId: item.inputId, result, headType: item.headType, receivedAt: item.receivedAt, origin: item.origin };
-    const seen: { held: boolean; base: OwnerState; duplicateOf: string | null } = { held: false, base: start, duplicateOf: null };
+    const seen = { held: false, base: start, subject: "", duplicate: false };
     const step = receiveOwner(candidate.shadow, completion, clock, this.options.units, undefined, basis, seen);
     noteRecovered(candidate.track, candidate.unit, candidate.shadow.units, step, item, result); candidate.shadow = step.state;
-    candidate.results.set(item.inputSequence, recoveryResult(completion, step, seen.held)); if (result.kind === "decoded") candidate.reports.push({ operation: result.material.operation, headType: result.material.headType, cancelled: result.material.infoTypeRaw === "取消", duplicateOf: seen.duplicateOf, unavailable: step.diagnostics.some(({ reason }) => reason === "capacityRejected") }); // 容量の unavailable は採用の扱い（adopted）なので診断で見分ける（P4-WRC-AC02 (c)）
+    candidate.results.set(item.inputSequence, recoveryResult(completion, step, seen.held)); if (result.kind === "decoded") candidate.reports.push({ operation: result.material.operation, subject: seen.subject, headType: result.material.headType, cancelled: result.material.infoTypeRaw === "取消", duplicate: seen.duplicate });
     candidate.diagnostics.push(...step.diagnostics); noteRemovals(candidate.removals, step.displayChanges, candidate.causes);
     candidate.evidence.push(...step.confirmationEvidence.filter((evidence) => evidence.source !== "acceptedReport"));
     candidate.inputIds.push(item.inputId); for (const { outcome } of step.outcomes) if (outcome.kind === "accepted") for (const subject of outcome.subjects) { if (subject.transition === "cancelled") candidate.cancelled.add(subject.subject); else candidate.cancelled.delete(subject.subject); } // P3-RRC-AC03 (2): 後の transition が勝つ。unit の名前で分けない

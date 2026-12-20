@@ -1920,7 +1920,7 @@ class RuntimeCompositionRoot {
   showRecoveryDigest(results: readonly UnitWalkResult[], starts: Readonly<Partial<Record<RuntimeUnitId, WalkStart>>>, clock: ClockReading): void {
     const { runId } = this.state;
     for (const details of walkDiagnostics(results)) if (details.unit == null || !this.stoppedUnit(details.unit)) this.enqueueDiagnostic(completeDiagnostic(details, clock, runId));
-    this.recoveryDigest = buildDigest(results.map((result) => result.kind === "listed" && this.freshness != null ? { ...result, heads: this.freshness.ledger.withoutReceived(result.heads) } : result), starts);
+    this.recoveryDigest = buildDigest(results.map((result) => result.kind === "listed" && this.freshness != null ? { ...result, heads: [...this.freshness.ledger.withoutReceived(result.heads), ...result.heads.filter((head) => head.id === starts[result.unit]?.digestStopAtId)] } : result), starts); // 保存した最後の報は、buildDigest が止まる前の報を切る目印なので残す（載せないのは buildDigest、P4-WRC-AC01 (3)）
     this.project([], [], clock);
   }
 

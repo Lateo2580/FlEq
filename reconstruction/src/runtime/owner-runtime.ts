@@ -472,7 +472,7 @@ function routedUnit(state: OwnerState, completion: ParserCompletion): RuntimeUni
 // parser の入力 1 件: 振り分け、受信、またはちょうど 1 件の診断（P3-UNIT-TABLE-001、P3-C3A-NONREADY）。
 // seen は取り直しの候補だけが渡す: 版が決まらず unit が採らなかったか（noChange。結果を held にする、作者裁定 2026-10-28 午後）。
 function receiveOwner(state: OwnerState, completion: ParserCompletion, clock: ClockReading, units: UnitTable,
-  beforeProjection?: () => void, basis: WallBasis = "verified", seen?: { held: boolean; base?: OwnerState; duplicateOf: string | null }): OwnerStep {
+  beforeProjection?: () => void, basis: WallBasis = "verified", seen?: { held: boolean; base?: OwnerState; subject: string; duplicate: boolean }): OwnerStep {
   checkClock(clock);
   const work = session(state, units, clock, basis);
   if (completion.runId !== state.runId || state.finalized) return work.finish(true, beforeProjection);
@@ -495,7 +495,7 @@ function receiveOwner(state: OwnerState, completion: ParserCompletion, clock: Cl
     const generationBeforeReceive = ownUnit(work.state, unit).persistence.currentGeneration, lossesBefore = work.state.losses[unit];
     const { material } = completion.result;
     const received = work.reduceUnit(unit, { kind: "receive", material, clock, basis });
-    if (seen != null) { seen.held = received.decisions.some((decision) => decision.decision === "unchanged" && decision.reason === "noChange"); seen.duplicateOf = received.decisions.find((decision) => decision.decision === "unchanged" && decision.reason === "duplicate")?.subject ?? null; }
+    if (seen != null) { seen.held = received.decisions.some((decision) => decision.decision === "unchanged" && decision.reason === "noChange"); seen.subject = received.decisions[0]?.subject ?? ""; seen.duplicate = received.decisions.some((decision) => decision.decision === "unchanged" && decision.reason === "duplicate"); }
     // (1): unit が断った入力（共通の封筒の検査を含む）は unreadable のカード。ignored・stale・duplicate・capacityExceeded はカードにしない。
     // 1 つの入力に断った decision が複数あれば最初の理由で 1 枚。
     let rejected: RejectionReason | null = null, areas: CardAreas | undefined; // U-Y は地域ごとの不備だけで断った報に地域ごとの値を添える（AC14 (1)(2)）

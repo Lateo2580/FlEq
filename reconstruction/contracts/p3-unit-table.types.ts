@@ -34,8 +34,8 @@ export type UnitModule<K extends RuntimeUnitId> = Readonly<{
   recoveryChanges?: (before: RuntimeUnitStates[K], after: RuntimeUnitStates[K]) => readonly RuntimeDisplayChange[];
 }>;
 
-// P4-WRC-AC02: 取り直しの本文 1 通の結果。duplicateOf は、手元の版と同じ報だった系列の subject。reports は、切断が無く全部の本文を採れた時だけ渡す。
-export type RecoveryReport = Readonly<{ operation: Operation; headType: string; cancelled: boolean; duplicateOf: string | null; unavailable: boolean }>;
+// P4-WRC-AC02: 取り直しの本文 1 通の結果。subject は系列、duplicate は手元の版と同じ報だったか。reports は、切断が無く全部の本文を採れた時だけ渡す。
+export type RecoveryReport = Readonly<{ operation: Operation; subject: string; headType: string; cancelled: boolean; duplicate: boolean }>;
 
 export type UnitTable = Readonly<{ [K in RuntimeUnitId]: UnitModule<K> }>;
 
