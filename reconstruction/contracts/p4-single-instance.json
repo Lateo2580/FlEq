@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "33af66c8c15fe52f9f7ae8e52daa64e7267132878da626b02af6c48eab65fac1",
+    "sha256": "d35806da4b69e2c6249a9883d5bdc5e80352a848ce6c9a405472ca52cbbe020d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -16,24 +16,24 @@
         "provisional": "C",
         "status": "確定（作者、2026-12-20 朝の答え）",
         "ruling": "C。作者の答え「乙: 40 秒だけ待つ」（2026-12-20 朝）。問いの字は「FlEq が動いている時に、もう 1 つ起動したらどうしますか。」で、選択肢の字は C のとおり。P4-SI-Q-SECOND を閉じる",
-        "reason": "「地震の時に FlEq が 1 つも動いていない状態を作らない」を先に置く。B は、1 つ目が終了の途中や起動に失敗する途中に 2 つ目を断ると、その後 0 個になる（kill-session の直後に起動し直す形）。A は、待たせたまま忘れた起動が、ずっと後に別の引数（--test only など）で受信を引き継ぐ。C は、1 つ目のふつうの終わり（およそ 36 秒まで、Q-SI-FACTS (5)）を待てて、待ちが残り続けない。40 秒を越えて終わる 1 つ目の後に 0 個になる場面は残る（AC09 (2)）"
+        "reason": "「地震の時に FlEq が 1 つも動いていない状態を作らない」を先に置く。B は、1 つ目が終了の途中や起動に失敗する途中に 2 つ目を断ると、その後 0 個になる（kill-session の直後に起動し直す形）。A は、待たせたまま忘れた起動が、ずっと後に別の引数（--test only など）で受信を引き継ぐ。C は、1 つ目のふつうの終わり（およそ 36 秒まで、Q-SI-FACTS (5)）を待てて、待ちが残り続けない。断った後に 1 つ目が終わって 0 個になる場面は残る（AC09 (1)）"
       },
       {
         "id": "P4-SI-D-WORDS",
         "kind": "作者",
-        "A": "待ち始めに 1 行『この保存先の FlEq はすでに動いています。40 秒以内に終われば、こちらを起動します（やめるには Ctrl+C）』、40 秒たって終わる時に 1 行『40 秒待ちましたが、もう一方の FlEq が終わらないので、起動をやめました。もう一方を終えてから、もう一度起動してください』",
-        "B": "待ち始めには何も出さず、40 秒たって終わる時の 1 行だけを出す",
+        "A": "待ち始めに 1 行『この保存先では FlEq がすでに動いています。40 秒以内に空けば、起動を試みます（やめるには Ctrl+C）』、40 秒たって断る時に 1 行『40 秒待ちましたが、もう一方の FlEq が終わらないので、起動をやめました。もう一方を終えてから、もう一度起動してください』。待った後に確かめられなくなった時は、待ち始めの行に続けて P4-SI-D-UNPROVEN の行が出て起動する",
+        "B": "待ち始めには何も出さず、40 秒たって断る時の 1 行だけを出す。待った後の起動の失敗（認証など）の行は B でも出る。B なら T01・T02 の「待ち始めの行を見てから」の手順を書き直す",
         "recommended": "A",
         "provisional": "A",
         "status": "未（作者に見せていない）。推奨の A で書いてある",
         "ruling": "未。P4-SI-D-SECOND の問いの字にあるのは、終わる時の 1 行だけ。待ち始めの 1 行と、2 つの行の字は見せていない",
-        "reason": "B は 40 秒のあいだ何も出ず、固まったように見える。終わる時の字は「quit で」と書かない（1 つ目が Ctrl+Z で止めてある、または固まっているときは quit を打てない）"
+        "reason": "B は 40 秒のあいだ何も出ず、固まったように見える。待つ物が複数だと、1 つ目が終わっても自分が起動できるとは限らないので「試みます」と書く。終わる時の字は「quit で」と書かない（1 つ目が Ctrl+Z で止めてある、または固まっているときは quit を打てない）"
       },
       {
         "id": "P4-SI-D-UNPROVEN",
         "kind": "作者",
-        "A": "二重起動を確かめられないときは、『同じ保存先の二重起動を確かめられませんでした』と 1 行出して、今どおり起動する（下調べの案 B に書いたリーベの案の字）",
-        "B": "何も出さずに今どおり起動する（r1 の形）",
+        "A": "二重起動を確かめられないときは、『同じ保存先の二重起動を確かめられませんでした』と 1 行出して、今どおり起動する（下調べの案 B に書いたリーベの案の字）。待った後に確かめられなくなった時は、待ち始めの行に続けて出る",
+        "B": "何も出さずに今どおり起動する（r1 の形）。起動の失敗（認証など）の行は B でも出る",
         "recommended": "A",
         "provisional": "A",
         "status": "未（作者の答え待ち）。推奨の A で書いてある",
@@ -61,17 +61,17 @@
         "provisional": "A",
         "status": "確定（統合担当、2026-12-19 r2）",
         "ruling": "r2 で推奨で確定（統合担当）",
-        "reason": "B は、戻った後も保存の操作や owner の thread が残りうる間に外れ（code 2・3・4）、閉じる時に node が run.sock の path を消すので、動いている間に置き直された普通の file や、別の FlEq の socket まで消す。A は両方が無くなり、外す所を cli.ts に足さない。同じ process の決まりは、続けて runCli を呼ぶ既存の試験が自分を待たないため"
+        "reason": "B は、戻った後も保存の操作や owner の thread が残りうる間に外れ（code 2・3・4）、閉じる時に node が run.sock の path を消すので、動いている間に置き直された普通の file や、別の FlEq の socket まで消す。A は両方が無くなり、外す所を cli.ts に足さない。同じ process の決まりは、既存の試験が自分を待たないため"
       },
       {
         "id": "P4-SI-D-RACE",
         "kind": "統合担当",
-        "A": "残った socket の file を消す直前に、繋いでみる前と同じ file かを確かめる（inode と ctime）。違えば消さずにやり直す",
+        "A": "残った file とみなして消すのは、繋いで ECONNREFUSED だった socket だけ。消す直前に、繋いでみる前と同じ file かを確かめ（inode と ctime）、違えば消さずにやり直す",
         "B": "確かめずに消す",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当、2026-12-19 起草）",
-        "ruling": "起草時に推奨で確定（統合担当）",
+        "status": "確定（統合担当、2026-12-20 r4）",
+        "ruling": "起草時に推奨で確定（統合担当）。ECONNREFUSED だけに限るのは統合担当の決め、2026-12-20",
         "reason": "ほぼ同時の 2 つの起動で、B は相手の作ったばかりの socket を消し、両方が起動する（Q-SI-RACE の 60 回中 36 回）。inode だけで比べないのは、消した直後の inode の番号を新しい file が使い回しうるため"
       },
       {
@@ -84,6 +84,28 @@
         "status": "確定（統合担当、2026-12-19 r2）",
         "ruling": "r2 で推奨で確定（統合担当。Gemini の 1 巡目の案を採らなかった理由）",
         "reason": "abstract socket は残った file の扱いを無くすが、macOS の形も要るので仕組みが 2 つになる。保存の前の読み直しは、相手の世代が小さいときは見つからず（下調べの案 C）、2 つとも通知を出すのも変わらない"
+      },
+      {
+        "id": "P4-SI-D-PLACE",
+        "kind": "統合担当",
+        "A": "startMonitor の先頭、設定を読む前に確かめる。保存先の directory が無ければ何もせず通す",
+        "B": "移行の書き込みの後に確かめ、待った後に設定を読み直す（r2・r3 の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-20 r4）",
+        "ruling": "統合担当の決め、2026-12-20",
+        "reason": "A は設定を読むのが待った後の 1 回だけになり、読み直しの仕組みと、ほかの契約の「1 回だけ読む」の改めが要らない。代わりの差は AC08 (2)"
+      },
+      {
+        "id": "P4-SI-D-DEADLINE",
+        "kind": "統合担当",
+        "A": "40 秒たったら、最後に 1 回だけ同じ取得を通す。持てれば起動、相手に繋がれば断る、判定できなければ AC04",
+        "B": "40 秒たったらそのまま断る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-20 r4）",
+        "ruling": "統合担当の決め、2026-12-20",
+        "reason": "B は、1 つ目が終わった知らせより timer が先に来ると、誰も動いていないのに断る（T02 (d)）"
       }
     ],
     "questionResolutions": [
@@ -91,43 +113,37 @@
         "id": "Q-SI-FACTS",
         "status": "closed",
         "source": "2026-12-19 起草（main 2b19e7dc の木を読んだ）、2026-12-20 に main 467d0a20 で読み直した",
-        "closed": "(1) 保存先は settings.ts の settingsPaths の 1 か所で決まり、state・diag・eew-logs・config.json が同じ fleq-next/ の下にある (2) 二重起動を断る所は無い。情報ディスプレイが on で同じ port のときだけ、startP2Host の reject を cli.ts が『情報ディスプレイのポート <n> は使われています。…』にする (3) 通常の起動が host を起こすのは cli.ts の startMonitor だけ。その順は、設定の読み → 鍵・appName・区分の確かめ → --debug の行 → 移行の書き込み → 端末の出力（作った時点で端末の題名と起動画面の行を積む）→ 終了の listener → GET /contract → startP2Host（復元） (4) appName は設定ファイルにしか無く、移行は appName を写さない。だから鍵・appName・区分の確かめを通った起動では config.json を読めていて、保存先の directory は必ずある (5) 終わり: quit・Ctrl+C・Ctrl+D・SIGTERM・SIGHUP は同じ 1 つの終了の要求で、2 回目以後は待つだけ（P3-CLI-D-O2-QUIT）。二度目の Ctrl+C の強制終了は無い。startMonitor は stop()（stop() に入ってから上限 30 秒。復元の途中に来た終了の要求は、復元の終わりを待つので期限が無い）→ 設定の保存の待ち（5 秒まで）→ 端末と診断の書き出し（1 秒まで）の後に戻り、fleq.mjs が process.exit する (6) owner の worker は同じ process の thread。worker が落ちても host の ownerFailed は印を付けるだけで process を終わらせず、socket は主の thread が持ったまま (7) 標準入力が閉じると FlEq は終わる（既存の制約）。Pi の案内は tmux の中で起動する。失敗の 1 行は Refusal を runCli が標準エラーへ出し、code 1 で終わる (8) 診断を積む手段は host の中にしか無く、host は socket の後に起きる。診断の reason は閉じた型（p2-shared-runtime.types.ts）と sink の一覧（persistent-diagnostic-sink.ts）にある (9) Pi: repo に systemd の unit は無い。docs/raspi500-setup-guide.md は、systemd では標準入力がすぐ閉じて FlEq が終わるので tmux の中で起動する案内（@reboot の cron、fqr・fqu は tmux kill-session の直後に tmux new）。root の package.json の bin と build は旧築なので、今の案内の fleq は旧築。案内が呼ぶ ~/bin/start-fleq.sh の中身は repo に無い (10) 繋ぎ直しで認証を断られた host は、再試行をやめたまま process が残る"
+        "closed": "(1) 保存先は settings.ts の settingsPaths の 1 か所で決まり、state・diag・eew-logs・config.json が同じ fleq-next/ の下にある (2) 二重起動を断る所は無い。情報ディスプレイが on で同じ port のときだけ、startP2Host の reject を cli.ts が『情報ディスプレイのポート <n> は使われています。…』にする (3) 通常の起動が host を起こすのは cli.ts の startMonitor だけ。その順は、設定の読み → 鍵・appName・区分の確かめ → --debug の行 → 移行の書き込み → 端末の出力 → 終了の listener → GET /contract → startP2Host（復元） (4) appName は設定ファイルにしか無く、移行は appName を写さない。だから保存先の directory が無い起動は、鍵か appName の断りで終わる (5) 終わり: quit・Ctrl+C・Ctrl+D・SIGTERM・SIGHUP は同じ 1 つの終了の要求で、2 回目以後は待つだけ（P3-CLI-D-O2-QUIT）。二度目の Ctrl+C の強制終了は無い。startMonitor は stop()（stop() に入ってから上限 30 秒。復元の途中に来た終了の要求は、復元の終わりを待つので期限が無い）→ 設定の保存の待ち（5 秒まで）→ 端末と診断の書き出し（1 秒まで）の後に戻り、fleq.mjs が process.exit する (6) owner の worker は同じ process の thread。worker が落ちても host の ownerFailed は印を付けるだけで process を終わらせず、socket は主の thread が持ったまま (7) 標準入力が閉じると FlEq は終わる（既存の制約）。失敗の 1 行は Refusal を runCli が標準エラーへ出し、code 1 で終わる (8) 診断を積む手段は host の中にしか無く、host は socket の後に起きる。診断の reason は閉じた型（p2-shared-runtime.types.ts）と sink の一覧（persistent-diagnostic-sink.ts）にある (9) Pi: repo に systemd の unit は無い。docs/raspi500-setup-guide.md は、systemd では標準入力がすぐ閉じて FlEq が終わるので tmux の中で起動する案内（@reboot の cron、fqr・fqu は tmux kill-session の直後に tmux new）。root の package.json の bin と build は旧築なので、今の案内の fleq は旧築 (10) 繋ぎ直しで認証を断られた host は、再試行をやめたまま process が残る"
       },
       {
         "id": "Q-SI-SOCKET",
         "status": "closed",
         "source": "2026-12-19、macOS（Darwin 27.2）・Node 26.12.1 の使い捨ての script。Node の版の差は nodejs/node の v20.19.0・v22.12.0・v24.0.0・v26.0.0 の src/pipe_wrap.cc と deps/uv、Windows は libuv v1.x の src/win/pipe.c を読んだ。Linux と Windows では動かしていない（T01〜T03 が CI で確かめる）",
-        "closed": "(1) 動いている相手への connect は成功。SIGKILL・process.exit・例外で終わった後は socket の file が残り、connect は ECONNREFUSED、listen は EADDRINUSE。server の close は、その時に path にある物を確かめずに消す。process.exit は消さない（置き直した普通の file も残った）。親を SIGKILL して子の process が残っていても ECONNREFUSED (2) SIGSTOP で止めた相手や、無限ループで固まった相手への connect も、相手の応答を待たずに成功する（0.09 ms）。接続を持ったまま待つと、close は相手の process が終わった時にだけ来る: process.exit・SIGKILL・SIGSTOP の後の SIGKILL・固まった後の SIGKILL の 4 つとも、終わりから次の listen まで 1.6〜2.2 ms。止まっている間と固まっている間は来ない。待つ側 20 個を Ctrl+C で終えた後、持つ側に接続は残らなかった (3) socket でない普通の file と directory への connect は ENOTSOCK（macOS）。Linux は socket でない物への connect が ECONNREFUSED（torvalds/linux v6.6 の net/unix/af_unix.c の unix_find_bsd を読んだ）。宛先の無い symlink、書けない directory、無い directory への listen は EACCES (4) 長い path: Node 20.19 と 22.12 は path を OS の上限（macOS 104 byte、Linux 108 byte）で黙って切り詰めて listen する。24 と 26 は上限を越えるとエラー（macOS の 26.12.1 は 130 byte でも listen できた）。切り詰めると、頭の同じ別の保存先と同じ名前になる (5) socket の file の mode は 0755（umask 022）。保存先の directory は fleq が 0700 で作る (6) Windows の listen は、同じ名前の pipe がすでにあれば EADDRINUSE。pipe は file を残さない。待つ側の接続の close が来るかは source からの見込み (7) path の長さ（byte）: macOS の既定の保存先は 54 ＋ 利用者名、fleq watch の一時 directory は 85、cli.test.ts の一時の置き場は 83、Linux の /home/<利用者名>/.config/fleq-next/run.sock は 33 ＋ 利用者名。どれも 103 以下"
+        "closed": "(1) 動いている相手への connect は成功。SIGKILL・process.exit・例外で終わった後は socket の file が残り、connect は ECONNREFUSED、listen は EADDRINUSE。server の close は、その時に path にある物を確かめずに消す。process.exit は消さない（置き直した普通の file も残った）。親を SIGKILL して子の process が残っていても ECONNREFUSED (2) SIGSTOP で止めた相手や、無限ループで固まった相手への connect も、相手の応答を待たずに成功する（0.09 ms）。接続を持ったまま待つと、close は相手の process が終わった時にだけ来る: process.exit・SIGKILL・SIGSTOP の後の SIGKILL・固まった後の SIGKILL の 4 つとも、終わりから次の listen まで 1.6〜2.2 ms。止まっている間と固まっている間は来ない。待つ側 20 個を Ctrl+C で終えた後、持つ側に接続は残らなかった。止まった・固まった相手への接続は、129 回目が ECONNREFUSED になる（2026-12-20、適合の子の測定） (3) socket でない普通の file と directory への connect は ENOTSOCK（macOS）。Linux は socket でない物への connect が ECONNREFUSED（torvalds/linux v6.6 の net/unix/af_unix.c の unix_find_bsd を読んだ）。宛先の無い symlink、書けない directory、無い directory への listen は EACCES (4) 長い path: Node 20.19 と 22.12 は path を OS の上限（macOS 104 byte、Linux 108 byte）で黙って切り詰めて listen する。24 と 26 は上限を越えるとエラー（macOS の 26.12.1 は 130 byte でも listen できた）。切り詰めると、頭の同じ別の保存先と同じ名前になる (5) socket の file の mode は 0755（umask 022）。保存先の directory は fleq が 0700 で作る (6) Windows の listen は、同じ名前の pipe がすでにあれば EADDRINUSE。pipe は file を残さない。待つ側の接続の close が来るかは source からの見込み (7) path の長さ（byte）: macOS の既定の保存先は 54 ＋ 利用者名、fleq watch の一時 directory は 85、cli.test.ts の一時の置き場は 83、Linux の /home/<利用者名>/.config/fleq-next/run.sock は 33 ＋ 利用者名。どれも 103 以下"
       },
       {
         "id": "Q-SI-RACE",
         "status": "closed",
         "source": "2026-12-19、同じ機械・同じ script。残った socket の file の上で、別々の process を同時に始めた回数",
-        "closed": "(1) 同じ file かを確かめずに消す形: 2 process 60 回のうち 36 回で両方が持った (2) 確かめて、違えばやり直す形（listen の試行は 3 回まで）: 2 process 300 回・4 process 100 回で、毎回 1 つだけが持ち、ほかは全部断った。file が残っていない所からの 2 process 100 回も同じ (3) macOS の listen は、ほぼ同時だと EADDRINUSE の代わりに EEXIST を返すことがある（(2) の形にする前の 60 回のうち 7 回）。EEXIST を「ほかの失敗」に入れると両方が起動する。消そうとした file が先に消えていた ENOENT も同じ (4) 待つ形（r2）で、残った socket の file の上から 4 process を同時に始め、持った process を SIGKILL するたびに次を待つ: 60 回とも、持つのは 1 つずつで、4 つが順に持った"
+        "closed": "(1) 同じ file かを確かめずに消す形: 2 process 60 回のうち 36 回で両方が持った (2) 確かめて、違えばやり直す形（listen の試行は 3 回まで）: 起草の 400 回では 0 回だったが、(4) の回数で起きた (3) macOS の listen は、ほぼ同時だと EADDRINUSE の代わりに EEXIST を返すことがある（(2) の形にする前の 60 回のうち 7 回）。EEXIST を「ほかの失敗」に入れると両方が起動する。消そうとした file が先に消えていた ENOENT も同じ (4) 2026-12-20 の適合の子の測定（macOS・Node 26、自作の script）: 残った file の上から同時に起動すると、2 process で 2,100 回中 1 回、4 process で 2,400 回中 5 回、重ねて持った。file の無い所からは 0 回"
       },
       {
         "id": "Q-SI-EXISTING-TESTS",
         "status": "closed",
         "source": "2026-12-19 起草（main 2b19e7dc の木を読んだ。走らせていない）",
-        "closed": "既存の試験の期待は変わらない見込み。(1) runCli を呼ぶのは cli.test.ts だけ。通常の起動をする it は、同じ一時の置き場で次を起こす前に、前の runCli の戻りか reject を待っている。2 回目以後も同じ process なので待たない（P4-SI-D-HOLD=A） (2) 起動の後は、どれも startP2Host・GET /contract の呼び出しか REPL の attach を vi.waitFor で待ってから操作するので、起動の前に非同期の手順が 1 つ増えても順は変わらない。P3-DXF-T02 は偽の timer の数が 1 であることを見るので、待たない起動に timer を足すと落ちうる（P4-SI-AC10） (3) 実の process で fleq を起こすのは watch.test.ts と stall.test.ts（fleq watch。毎回新しい一時 directory）と、windows-backend.test.ts と cli.test.ts の P3-CLI-T06（replay・--version・--help と断り。取らない）"
+        "closed": "既存の試験の期待は変わらない見込み。(1) runCli を呼ぶのは cli.test.ts だけ。通常の起動をする it は、同じ一時の置き場で次を起こす前に、前の runCli の戻りか reject を待っている。2 回目以後も同じ process なので待たない（P4-SI-D-HOLD=A） (2) 起動の後は、どれも host・GET /contract・REPL の動き出しを待ってから操作するので、前に非同期の手順が 1 つ増えても順は変わらない。P3-DXF-T02 は偽の timer の数が 1 であることを見るので、待たない起動に timer を足すと落ちうる（P4-SI-AC10） (3) 実の process で fleq を起こすのは watch.test.ts と stall.test.ts（fleq watch。毎回新しい一時 directory）と、windows-backend.test.ts と cli.test.ts の P3-CLI-T06（replay・--version・--help と断り。取らない）"
       },
       {
         "id": "Q-SI-ANCHORS",
         "status": "closed",
         "source": "2026-12-19 起草（main 2b19e7dc で数え、2026-12-20 に main 467d0a20 で数え直した）",
-        "closed": "（repo 全体の git grep）(1) 新築の cli.ts の行を «» で引く物は p3-diag-sink-flush-tail.json の 2 か所だけ（:393・:394 を 1 回ずつ） (2) p3-cli-repl.json の行を «» で引く物は 0 件、p3-replay-watch-002.json の行を «» で引く物も 0 件（字を変えるのは P4-SI-AC07 の 2 行） (3) settings.ts・fleq.mjs・watch.mjs・replay.mjs・host.ts は変えない"
+        "closed": "（repo 全体の git grep）(1) 新築の cli.ts の行を «» で引く物は p3-diag-sink-flush-tail.json の 2 か所だけ（:393・:394 を 1 回ずつ） (2) p3-cli-repl.json の行を «» で引く物は 0 件、p3-replay-watch-002.json の行を «» で引く物も 0 件（字を変えるのは P4-SI-AC07 の 2 か所） (3) settings.ts・fleq.mjs・watch.mjs・replay.mjs・host.ts は変えない"
       },
       {
-        "id": "Q-SI-REVIEW1",
+        "id": "Q-SI-REVIEWS",
         "status": "closed",
-        "source": "2026-12-19 1 巡目（ヘルツ NO-GO・適合の子・Gemini。作業ノート〔repo 外〕の記録）",
-        "closed": "(1) 断った後に 0 個になる（3 者とも最重要）: r2 で 2 つ目を待たせた。作者の答えで 40 秒までにした（P4-SI-D-SECOND=C、残る場面は AC09 (1)(2)） (2) 置き直した file を消す、process が終わる前に外れる、try の前の例外で外れない: P4-SI-D-HOLD=A で、閉じる処理が無くなる (3) 別のプログラムが run.sock で待ち受ける、別の socket への symlink: 繋ぐ前に path そのものが socket かを見る。専用の名前を持つ物は FlEq とみなす前提を AC05 に書く (4) file が残っていない同時起動の隙間を AC09 (2) に足す (5) 移行の書き込みが先に走るという指摘は当たらない: 移行は appName を写さないので、移行のある起動はその前の appName の断りで終わる（Q-SI-FACTS (4)） (6) 早く外す形を落とす試験は、runCli が戻った後も持っていることを見る形（T02）にした。flushDiagnostics で止める形より後の時点まで見る"
-      },
-      {
-        "id": "Q-SI-REVIEW2",
-        "status": "closed",
-        "source": "2026-12-19 2 巡目（ヘルツ NO-GO。作業ノート〔repo 外〕の記録）。2026-12-20 に作者の答えの形で照らした",
-        "closed": "(1) 待たせたままの起動が受信を奪う: 40 秒の内だけに縮む。残りは AC09 (3) (2) 1 つ目が受信を再開しない: AC09 (1) (3) 待った事実が失われ、古い設定で始まる: AC01 の「待った起動は、待った後に読んだ設定で始める」と publicFunctions (4) 消す直前に普通の file へ置き換わる: AC03 の言い切りを直し、AC09 (5) に書く (5) 旧版の設定も読み直す: AC01・AC07 (1) (6) 同じ端末の Ctrl+Z: 40 秒で端末へ戻るので fg を打てる (7) 繋がった後の切断: AC04 (8) Pi の案内は旧築の入口の手順: Q-SI-FACTS (9)、outOfScope (9)(10)(11) 試験: T02 (b)・T01 (c)・T03 (a)"
+        "source": "1〜3 巡目（2026-12-19〜20、ヘルツ 3 回とも NO-GO・適合の子・Gemini。作業ノート〔repo 外〕の記録）",
+        "closed": "最重要は、断った後に 0 個になること。作者の答えで 40 秒待つ形にし、残る場面は AC09 (1)。ほかは P4-SI-D-HOLD・D-RACE・D-PLACE・D-DEADLINE と AC09 に当てた"
       }
     ],
     "operationContract": {
@@ -159,8 +175,8 @@
       "reconstruction/contracts/p3-replay-watch-002.json"
     ],
     "allowedPaths": [
-      "reconstruction/src/cli/single-instance.ts（新しい file。保存先を持つ、40 秒まで待ってから持つ、または断る関数 1 つ）",
-      "reconstruction/src/cli/cli.ts（import と、startMonitor の中の、移行の書き込みの後・端末の出力を作る前の呼び出しだけ。行を足してよい。足した位置と数を成果物に書く）",
+      "reconstruction/src/cli/single-instance.ts（新しい file。publicFunctions の関数 1 つ）",
+      "reconstruction/src/cli/cli.ts（import と、startMonitor の先頭〔loadSettings の前〕の呼び出しだけ。行を足してよい。足した位置と数を成果物に書く）",
       "reconstruction/test/cli/single-instance.test.ts（新しい file。T01）",
       "reconstruction/test/cli/cli.test.ts（末尾への T02・T03 の追加だけ。既存の行を変えない）",
       "統合担当だけ（配送の commit。実装担当は触らない）: P4-SI-AC07 の原文の改訂、p3-cli-repl.json と p3-replay-watch-002.json の meta.sha256、«» の付け直し"
@@ -188,7 +204,7 @@
       "reconstruction/contracts/p3-cli-repl.types.ts#FleqSettings"
     ],
     "publicFunctions": [
-      "single-instance.ts の関数 1 つ（保存先の directory を受け、戻りは「待ったか」の真偽だけ。持てたかは戻りで分けない。AC01・AC04 の行はこの関数が決め、40 秒たったら settings.ts の Refusal で終わる）。呼ぶのは cli.ts の startMonitor の 1 か所で、1 回の起動に 1 回だけ",
+      "single-instance.ts の関数 1 つ（保存先の directory を受け、起動してよければ戻る。値は返さない。AC01・AC04 の行はこの関数が決め、断りは settings.ts の Refusal）。呼ぶのは cli.ts の startMonitor の 1 か所",
       "runCli・startP2Host・settingsPaths の引数と戻りは変えない"
     ],
     "allowedDependencies": [
@@ -225,7 +241,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-SI-AC01",
-        "requirement": "2 つ目は 40 秒だけ待つ（P4-SI-D-SECOND=C・P4-SI-D-WORDS=A）。場面 (1) 1 つ目が終わらない: 10:00:00 端末 1 で fleq を起動 → 10:05:00 端末 2 で同じ保存先の fleq を起動すると、端末 2 の標準エラーに『この保存先の FlEq はすでに動いています。40 秒以内に終われば、こちらを起動します（やめるには Ctrl+C）』の 1 行 → 10:05:40 端末 2 の標準エラーに『40 秒待ちましたが、もう一方の FlEq が終わらないので、起動をやめました。もう一方を終えてから、もう一度起動してください』の 1 行が出て、ほかの断りと同じ code 1 で終わる。端末 1 は何も出さず、接続も受信も続く (2) 40 秒の内に終わる: 10:00:00 端末 1 で起動し、地震のカードが 1 件ある → 10:05:00 端末 2 で起動 → 10:05:20 端末 1 で quit → 端末 1 の FlEq が終わると、40 秒を待ちきらずに端末 2 がそのまま起動し、カードは残っている。1 つ目の終わり方（quit・強制終了・異常終了・起動の失敗）によらない。不変条件: 待つ間は、標準出力に何も出さず（起動画面も端末の題名も）、記録を読まず（復元しない）、state・diag・eew-logs に書かず、dmdata へ何も送らない（GET /contract を含む）。待ち始めの行は 1 回の起動に 1 回だけ。40 秒は、その起動が待ち始めた時から数え、ほかの待ちが先に起動しても数え直さない。40 秒たった時に動いている FlEq が無ければ、断らずに起動する。待っている物が複数あれば、1 つ目が終わった時にそのうちの 1 つだけが起動し（どれかは決めない）、ほかは自分の 40 秒の残りを待つ。待つ間の Ctrl+C・SIGTERM・SIGHUP は、その待っている process だけを signal でそのまま終わらせ、行は足さない（1 つ目には触らない。終了の listener の登録より前なので、Node の既定の終わり方）。待った起動は、待った後に読んだ設定で始める（fleq config や 1 つ目の REPL が待つ間に変えた設定。旧版の fleq の appName との照合もやり直す。--debug の設定の行はもう一度出る）。待つ前に今どおり出るもの: 引数・設定ファイル・鍵・appName・区分の断り（これらが先で、断り方も字も今のまま）と --debug の行。無いと: 後から保存した側の中身が残り、どちらも失敗を出さずに、次の起動で警報の印などが消える（台帳 209）",
+        "requirement": "2 つ目は 40 秒だけ待つ（P4-SI-D-SECOND=C・P4-SI-D-WORDS=A・P4-SI-D-PLACE=A・P4-SI-D-DEADLINE=A）。場面 (1) 1 つ目が終わらない: 10:00:00 端末 1 で fleq を起動 → 10:05:00 端末 2 で同じ保存先の fleq を起動すると、端末 2 の標準エラーに『この保存先では FlEq がすでに動いています。40 秒以内に空けば、起動を試みます（やめるには Ctrl+C）』の 1 行 → 10:05:40 端末 2 の標準エラーに『40 秒待ちましたが、もう一方の FlEq が終わらないので、起動をやめました。もう一方を終えてから、もう一度起動してください』の 1 行が出て、ほかの断りと同じ code 1 で終わる。端末 1 は何も出さず、接続も受信も続く (2) 40 秒の内に終わる: 10:00:00 端末 1 で起動し、地震のカードが 1 件ある → 10:05:00 端末 2 で起動 → 10:05:20 端末 1 で quit → 端末 1 の FlEq が終わると、40 秒を待ちきらずに端末 2 がそのまま起動し、カードは残っている。1 つ目の終わり方（quit・強制終了・異常終了・起動の失敗）によらない。不変条件: 待つ間は、設定ファイルも記録も読まず、標準出力に何も出さず（起動画面も端末の題名も）、保存先の file に書かず、dmdata へ何も送らない（GET /contract を含む）。待ち始めの行は 1 回の起動に 1 回だけ。40 秒は、その起動が待ち始めた時から数え、ほかの待ちが先に起動しても数え直さない。40 秒たった時に動いている FlEq が無ければ、断らずに起動する。待っている物が複数あれば、1 つ目が終わった時にそのうちの 1 つだけが起動し（どれかは決めない）、ほかは自分の 40 秒の残りを待つ。待つ間の Ctrl+C・SIGTERM・SIGHUP は、その待っている process だけを signal でそのまま終わらせ、行は足さない（終了の listener の登録より前なので、Node の既定の終わり方）。引数の断りは今どおり先に出る。無いと: 後から保存した側の中身が残り、どちらも失敗を出さずに、次の起動で警報の印などが消える（台帳 209）",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts",
           "reconstruction/src/terminal/output.ts",
@@ -234,7 +250,7 @@
       },
       {
         "id": "P4-SI-AC02",
-        "requirement": "持つ期間（P4-SI-D-HOLD=A）。復元（startP2Host）より前から、FlEq の process が終わるまで切れ目なく持つ。runCli の戻り・reject では外さない。終了の操作は今のまま（二度目の Ctrl+C は待つだけ、P3-CLI-D-O2-QUIT）。場面 (1) 起動し直し: 03:00:00 tmux kill-session の直後に tmux new で新築の fleq を起動 → 1 つ目が最後の保存をしている間、2 つ目は待つ → 1 つ目が 40 秒の内に終わると 2 つ目が起動する（ふつうの終わりは、およそ 36 秒まで。Q-SI-FACTS (5)。越えた時は AC09 (2)） (2) 先の起動の失敗: 10:00:00 誤った API キーの引数で起動 → 10:00:01 正しいキーで起動した 2 つ目は待つ → 10:00:03 1 つ目が『dmdata の認証に失敗しました。APIキーを確かめてください』で終わる → 2 つ目が起動する (3) owner の worker だけが落ちた 1 つ目は process が残るので持ったまま。2 つ目は 40 秒で断られ、1 つ目を終えてから起動し直すと始まる。この socket と接続は FlEq の終わりを遅らせない。無いと: 1 つ目の最後の保存と 2 つ目の復元が重なる",
+        "requirement": "持つ期間（P4-SI-D-HOLD=A）。復元（startP2Host）より前から、FlEq の process が終わるまで切れ目なく持つ。runCli の戻り・reject では外さない。終了の操作は今のまま（二度目の Ctrl+C は待つだけ、P3-CLI-D-O2-QUIT）。場面 (1) 起動し直し: 03:00:00 tmux kill-session の直後に tmux new で新築の fleq を起動 → 1 つ目が最後の保存をしている間、2 つ目は待つ → 1 つ目が 40 秒の内に終わると 2 つ目が起動する（ふつうの終わりは、およそ 36 秒まで。Q-SI-FACTS (5)。越えた時は AC09 (1)） (2) 先の起動の失敗: 10:00:00 誤った API キーの引数で起動 → 10:00:01 正しいキーで起動した 2 つ目は待つ → 10:00:03 1 つ目が『dmdata の認証に失敗しました。APIキーを確かめてください』で終わる → 2 つ目が起動する。この socket と接続は FlEq の終わりを遅らせない。無いと: 1 つ目の最後の保存と 2 つ目の復元が重なる",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts",
           "reconstruction/cli/fleq.mjs",
@@ -243,7 +259,7 @@
       },
       {
         "id": "P4-SI-AC03",
-        "requirement": "落ちた後の起動は待たせない。場面: 10:00:00 起動 → 10:30:00 kill -9、または停電 → 10:31:00 起動すると、待たずに今どおり始まり、新しい字は何も出ない（標準入力の無い起動がすぐ終わるのは今と同じ）。残った socket の file は、繋がらないことを見て作り直す。起動した FlEq は、次の起動から見て持っている（持たずに起動しただけの形は不可）。消すのは socket の file だけで、同じ名前の普通の file・directory・symlink には、起動の時も終わりの時も触らない（消す直前に置き換わる場合だけは AC09 (5)）。無いと: 停電の後の Pi で FlEq が起動しない、または利用者の file が消える",
+        "requirement": "落ちた後の起動は待たせない。場面: 10:00:00 起動 → 10:30:00 kill -9、または停電 → 10:31:00 起動すると、待たずに今どおり始まり、新しい字は何も出ない（標準入力の無い起動がすぐ終わるのは今と同じ）。残った socket の file は、繋がらないことを見て作り直す。起動した FlEq は、次の起動から見て持っている（持たずに起動しただけの形は不可）。消すのは socket の file だけで、同じ名前の普通の file・directory・symlink には、起動の時も終わりの時も触らない（消す直前に置き換わる場合だけは AC09 (6)）。無いと: 停電の後の Pi で FlEq が起動しない、または利用者の file が消える",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts",
           "docs/raspi500-setup-guide.md"
@@ -251,7 +267,7 @@
       },
       {
         "id": "P4-SI-AC04",
-        "requirement": "確かめられないときは、1 行出して今どおり起動する（P4-SI-D-UNPROVEN=A）。標準エラーに『同じ保存先の二重起動を確かめられませんでした』の 1 行を出し、止めず、待たない。診断の file には足さない（Q-SI-FACTS (8)）。保存先の様子と結果: 何も無い、または終わった FlEq の socket の file だけが残っている → 行を出さずに起動（AC03）。待ち受けている相手がいる → AC01。繋がった後に切れたら、切れ方によらず 1 つ目の終わりとみなし、もう一度持ちにいく。run.sock が普通の file・directory・symlink（先が生きた socket でも）、保存先に書けない、socket を作れない file system、別の利用者の socket で繋ぐ権限が無い、ほぼ同時の起動の取り合いが決まらない（続けて 3 回、持てず繋がりもしない）→ 確かめられない。ほぼ同時の起動で OS が返す値（Q-SI-RACE (3)）は、確かめられない側に入れない。境界の値: socket の path は UTF-8 で 103 byte まで。104 byte 以上は listen を試さず、確かめられない側にする（Node 20・22 は長い path を黙って切り詰め、頭の同じ別の保存先の FlEq を待ってしまう。Q-SI-SOCKET (4)）。起動した後に socket で失敗が起きても、FlEq は落ちない。無いと: 二重起動の確かめの失敗が、人のいない Pi の起動を止める",
+        "requirement": "確かめられないときは、1 行出して今どおり起動する（P4-SI-D-UNPROVEN=A）。標準エラーに『同じ保存先の二重起動を確かめられませんでした』の 1 行を出し、止めず、待たない。診断の file には足さない（Q-SI-FACTS (8)）。保存先の様子と結果: 何も無い、または終わった FlEq の socket の file だけが残っている → 行を出さずに起動（AC03）。待ち受けている相手がいる → AC01。繋がった後に切れたら、切れ方によらず 1 つ目の終わりとみなし、もう一度持ちにいく。run.sock が普通の file・directory・symlink（先が生きた socket でも）、保存先に書けない、socket を作れない file system、別の利用者の socket で繋ぐ権限が無い → 確かめられない。OS の返す値: 消してよいのは繋いで ECONNREFUSED だった socket だけ（P4-SI-D-RACE=A）。EADDRINUSE は繋いでみる、ENOENT・EEXIST は取り直す、ここに無い失敗はどれも確かめられない側。持てず繋がりもしない試みが続けて 3 回になったら確かめられない側で、相手に繋がったら数え直す。境界の値: socket の path は UTF-8 で 103 byte まで。104 byte 以上は listen を試さず、確かめられない側にする（Node 20・22 は長い path を黙って切り詰め、頭の同じ別の保存先の FlEq を待ってしまう。Q-SI-SOCKET (4)）。起動した後に socket で失敗が起きても、FlEq は落ちない。無いと: 二重起動の確かめの失敗が、人のいない Pi の起動を止める",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts",
           "AGENTS.md"
@@ -259,7 +275,7 @@
       },
       {
         "id": "P4-SI-AC05",
-        "requirement": "置き場と名前。win32 以外は保存先の directory（settingsPaths の directory）の run.sock。win32 は \\\\.\\pipe\\fleq-next-<保存先の絶対 path の字の sha256 の頭 32 桁>。前提: この名前で待ち受けている物は FlEq とみなす（相手を確かめる応答は持たない。fleq が作る保存先の directory は 0700 で、ほかの利用者は置けない）。保存先の directory は、この時点で必ずある（Q-SI-FACTS (4)）ので作らない。鍵や appName の無い初回の起動は、今どおり手前で断られ、run.sock を作らない。繋いできた相手には何も送らず、接続を持ち続け（相手はこの接続が切れることで終わりを知る）、相手が先に終われば片づける。保存先が違えば別の FlEq として両方動く（XDG_CONFIG_HOME を分けた起動、fleq watch の一時 directory）",
+        "requirement": "置き場と名前。win32 以外は保存先の directory（settingsPaths の directory）の run.sock。win32 は \\\\.\\pipe\\fleq-next-<保存先の絶対 path の字の sha256 の頭 32 桁>。前提: この名前で待ち受けている物は FlEq とみなす（相手を確かめる応答は持たない。fleq が作る保存先の directory は 0700 で、ほかの利用者は置けない）。保存先の directory が無ければ、作らず、行も出さずに進む（その起動は設定が無いので、今どおり鍵か appName の断りで終わる。Q-SI-FACTS (4)）。directory があれば、断りで終わる起動でも run.sock はできる（P3-CLI-AC09 の「作らず書かず」の物には入っていない）。繋いできた相手には何も送らず、接続を持ち続け（相手はこの接続が切れることで終わりを知る）、相手が先に終われば片づける。保存先が違えば別の FlEq として両方動く（XDG_CONFIG_HOME を分けた起動、fleq watch の一時 directory）",
         "evidenceRefs": [
           "reconstruction/src/cli/settings.ts",
           "reconstruction/cli/watch.mjs"
@@ -267,7 +283,7 @@
       },
       {
         "id": "P4-SI-AC06",
-        "requirement": "ほかの命令との関係。取るのは通常の起動だけ: fleq（引数の有無によらない）と、fleq watch が子として起こす fleq（自分の一時 directory なので、watch どうしも、通常の fleq とも、ぶつからない）。取らない: fleq config（show・set・unset・path・keys）、fleq init、fleq replay（startP2Host を直接呼び、保存先は一時 directory か --out の空の directory）、--help、--version。1 つ目が動いている間も、これらは今どおり動く。startP2Host を直接呼ぶ試験と測定の道具も変わらない",
+        "requirement": "ほかの命令との関係。取るのは通常の起動だけ: fleq（引数の有無によらない）と、fleq watch が子として起こす fleq（自分の一時 directory なので、watch どうしも、通常の fleq とも、ぶつからない）。取らない: fleq config（show・set・unset・path・keys）、fleq init、fleq replay（startP2Host を直接呼び、保存先は一時 directory か --out の空の directory）、--help、--version。1 つ目が動いている間も、これらは今どおり動く",
         "evidenceRefs": [
           "reconstruction/cli/fleq.mjs",
           "reconstruction/cli/watch.mjs",
@@ -277,7 +293,7 @@
       },
       {
         "id": "P4-SI-AC07",
-        "requirement": "【配送の commit、統合担当】改める他の条文（行の中の置き換えで、行を足さない）: (1) P3-CLI-REPL-001 の P3-CLI-AC05 (1) の「→ 移行の書き込み → 終了の listener の登録 →」を「→ 移行の書き込み → 同じ保存先の FlEq が動いていれば 40 秒まで待ち、終われば設定ファイルの読みからやり直し、終わらなければ断る（P4-SINGLE-INSTANCE-001）→ 終了の listener の登録 →」に。同じ (1) の「設定ファイルは startP2Host の前に同期で 1 回だけ読み、」を「設定ファイルは startP2Host の前に同期で 1 回だけ（待ったときは、待つ前と後に 1 回ずつ）読み、」に。P3-CLI-RES-01 の limit の「appName の確かめで旧築の file を読むときも 1 回）。実行中は」を「appName の確かめで旧築の file を読むときも 1 回。同じ保存先の FlEq の終わりを待った起動では、待った後にどれももう 1 回、P4-SINGLE-INSTANCE-001）。実行中は」に (2) P3-REPLAY-WATCH-002 の FLEQ_WS_URL の守りの条（【発注 1】いつもの fleq の口と守り）の (2) の「で断る（終了 code 1、host を起こさない）。比べるのは」を「で断る（終了 code 1、host を起こさない。同じ保存先の FlEq が動いている間は、P4-SINGLE-INSTANCE-001 の待ちが先で、40 秒の内に終わらなければその断りになる）。比べるのは」に (3) 2 つの契約の meta.sha256 を取り直す (4) cli.ts に足した行の数だけ、p3-diag-sink-flush-tail.json が «» で引く :393・:394 を付け直す。«» の無い cli.ts の行の引用は、今の木の行を指すものだけを付け直す（ずれても check-contract で落ちない）",
+        "requirement": "【配送の commit、統合担当】改める他の条文（行の中の置き換えで、行を足さない）: (1) P3-CLI-REPL-001 の P3-CLI-AC05 (1) の「引数の検査 → 設定ファイルの読みと移行の組み立て」を「引数の検査 → 同じ保存先の FlEq が動いていれば 40 秒まで待ち、終わらなければ断る（P4-SINGLE-INSTANCE-001）→ 設定ファイルの読みと移行の組み立て」に (2) P3-REPLAY-WATCH-002 の FLEQ_WS_URL の守りの条（【発注 1】いつもの fleq の口と守り）の (2) の「で断る（終了 code 1、host を起こさない）。比べるのは」を「で断る（終了 code 1、host を起こさない。P4-SINGLE-INSTANCE-001 の待ちと断りが先）。比べるのは」に (3) 2 つの契約の meta.sha256 を取り直す (4) cli.ts に足した行の数だけ、p3-diag-sink-flush-tail.json が «» で引く :393・:394 を付け直す。«» の無い cli.ts の行の引用は、今の木の行を指すものだけを付け直す（ずれても check-contract で落ちない） (5) 配送の手順に「最初の入れ替えだけは、前の process が終わったことを確かめてから起動する」を書く（AC09 (2)）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-cli-repl.json",
           "reconstruction/contracts/p3-replay-watch-002.json",
@@ -286,28 +302,28 @@
       },
       {
         "id": "P4-SI-AC08",
-        "requirement": "利用者に見える差は次の 5 つだけ: (1) AC01 の 2 つ目の起動が、1 行出して待ち、40 秒の内に 1 つ目が終わると起動し、終わらなければ 1 行出して code 1 で終わる（今は 2 つとも動く） (2) 2 つ目の起動が今すぐ出す断り（情報ディスプレイの同じ port、有効な区分が無い、dmdata の認証の失敗、ほかの起動の失敗、FLEQ_WS_URL の断り）は、40 秒の内に 1 つ目が終わればその後に出て、終わらなければ出ずに AC01 の断りになる。同じ port の断りは、1 つ目が port を放すので出なくなる (3) 1 つ目が Ctrl+Z で止めてある、または固まって動かないときも、2 つ目は起動せず、40 秒で終わる。今は起動する。1 つ目を終えて（Ctrl+Z なら fg で戻して quit、固まっていれば強制終了）から起動し直すと始まる (4) 確かめられない起動に AC04 の 1 行が出る (5) 保存先に run.sock の file が 1 つでき、FlEq が終わった後も残る。1 つだけを起動する利用者には (4)(5) のほかに差は無い",
+        "requirement": "利用者に見える差は次の 5 つだけ: (1) AC01 の 2 つ目の起動が、1 行出して待ち、40 秒の内に 1 つ目が終わると起動し、終わらなければ 1 行出して code 1 で終わる（今は 2 つとも動く） (2) 1 つ目が動いている時だけ、2 つ目の起動が今すぐ出す断り（設定ファイル・鍵・appName・区分・FLEQ_WS_URL の断り、--debug の行、同じ port、dmdata の認証の失敗など。引数の断りは今のまま）は、最長 40 秒遅れるか、出ずに AC01 の断りに替わる。同じ port の断りは、1 つ目が port を放すので出なくなる (3) 1 つ目が Ctrl+Z で止めてある、または固まって動かないときも、2 つ目は 40 秒で終わる（今は起動する）。1 つ目を終えて（Ctrl+Z なら fg で戻して quit、固まっていれば強制終了）から起動し直す (4) 確かめられない起動に AC04 の 1 行が出る (5) 保存先に run.sock の file が 1 つでき、FlEq が終わった後も残る。1 つだけを起動する利用者には (4)(5) のほかに差は無い",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts"
         ]
       },
       {
         "id": "P4-SI-AC09",
-        "requirement": "残る差: (1) 1 つ目の process が残ったまま受信していないとき（Ctrl+Z、固まった、owner の worker が落ちた、繋ぎ直しで認証を断られて再試行をやめた）は、2 つ目も 40 秒で終わるので、人が 1 つ目を終えて起動し直すまで、受信する FlEq は 0 個のまま。断りの行からは、1 つ目が受信していないことは分からない。起動させると、1 つ目が動き出した時に記録が巻き戻る (2) 1 つ目の終わりに 40 秒を越えてかかると（復元の途中に来た終了の要求には期限が無い、Q-SI-FACTS (5)）、2 つ目が断られた後に 1 つ目も終わり、0 個になる。tmux new の命令として起動した 2 つ目なら、その画面ごと閉じて断りの行も残らないことがある (3) 待っている物が複数で引数が違うと、どれが起動するかは決まらない。10:00:00 1 つ目 → 10:00:05 --test only の 2 つ目 → 10:00:10 ふつうの 3 つ目 → 10:00:20 1 つ目が終わり 2 つ目が起動 → 10:00:50 3 つ目は断られ、テスト電文だけを受ける FlEq が残る (4) 待つ間に端末 2 で打った字は、起動すれば REPL の、断ればシェルの入力として読まれうる (5) ほぼ同時の起動で、run.sock ができてから待ち受けが始まるまでの間、または「同じ file かの確かめ」と「消す」の間にもう一方が割り込むと、両方が起動しうる。run.sock が残っていてもいなくても同じ。Q-SI-RACE の測定では 0 回だが、起きないことの証明ではない。後の方の間に、別の操作が run.sock を普通の file に置き換えると、その file が消える (6) AC04 の確かめられない起動では、2 つとも動く (7) 動いている間に run.sock を手で消す・移すと、次の起動は待たずに動く (8) win32 では、保存先の path の字が違う同じ directory（大文字小文字、junction）を見分けない。(5)〜(8) で 2 つ動いたときに見えることは、今の二重起動と同じ",
+        "requirement": "残る差: (1) 断った後に 1 つ目が終わると、理由によらず 0 個になる。待ち始めから 40 秒の時点で 1 つ目が残っていれば断り、断った起動は自分では戻らない（今は 2 つとも動くので、残った方が受ける）。例: 起動の失敗（1 つ目の起動が長引き、2 つ目を断った後に失敗する）／普通の終了（10:00:00 2 つ目が待つ → 10:00:39 1 つ目で quit → 10:00:40 断る → 10:00:41 1 つ目が終わる。復元の途中の終了の要求には期限も無い、Q-SI-FACTS (5)）／異常終了（断った後に 1 つ目が落ちる）／SSH の切断（SSH の端末で直に起動した 1 つ目が、切断で終わる）／機械の起動の直後の自動起動（先に手で起動していて自動起動が断られると、手の方を終えた後に動く物が無い）。tmux new の命令として起動した 2 つ目なら、画面ごと閉じて断りの行も残らないことがある (2) この変更の前の版の新築の FlEq が動いている時の最初の 1 回は、2 つ動く（前の版は run.sock を持たない。配送の手順は AC07 (5)） (3) 1 つ目の process が残ったまま働いていない時、断りの行からはそれが分からず、人が 1 つ目を終えて起動し直すまで続く。受信が 0 個: Ctrl+Z、固まった、繋ぎ直しで認証を断られて再試行をやめた。一部の分野の処理だけが止まっている: owner の worker が 1 つ落ちた (4) 待っている物が複数で引数が違うと、どれが起動するかは決まらない（--test only の起動が始まり、ふつうの起動が断られることもある） (5) 待つ間に端末 2 で打った字は、起動すれば REPL の、断ればシェルの入力として読まれうる (6) ほぼ同時の起動で、run.sock ができてから待ち受けが始まるまでの間、または「同じ file かの確かめ」と「消す」の間にもう一方が割り込むと、両方が起動しうる。測定では、残った run.sock の上から 2 process の 2,100 回中 1 回、4 process の 2,400 回中 5 回（Q-SI-RACE (4)）。後の方の間に、別の操作が run.sock を普通の file に置き換えると、その file が消える (7) 止まった・固まった 1 つ目へ 129 回目に繋ぐと ECONNREFUSED になり（macOS の測定）、残った file とみなして起動する。起動を自動で繰り返す script だと、約 85 分後に 2 つ動く (8) AC04 の確かめられない起動では、2 つとも動く (9) 動いている間に run.sock を手で消す・移すと、次の起動は待たずに動く (10) win32 では、保存先の path の字が違う同じ directory（大文字小文字、junction）を見分けない。2 つ動いたときに見えることは、今の二重起動と同じ",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts"
         ]
       },
       {
         "id": "P4-SI-AC10",
-        "requirement": "最小実装・最小テスト: 足す仕組みは、保存先を持つか待つか断る関数 1 つと、cli.ts の呼び出しだけ。timer は待つ間の 40 秒の 1 つだけで、待たない起動では置かず、待ちが終わったら（起動・断りのどちらでも）timer も 1 つ目への接続も残さない。外す処理・型・設定の欄・環境変数・診断の語・npm の依存を足さない。試験は testMapping の 3 本だけで、どれも実の process か実の socket を使い、時間の経過で順を合わせない（待つのは、出た行・process の終わり・promise の決着。40 秒の境界だけは偽の timer で進める）。既存の試験の期待は変えない",
+        "requirement": "最小実装・最小テスト: 足す仕組みは、関数 1 つと cli.ts の呼び出しだけ。timer は待つ間の 40 秒の 1 つだけで、待たない起動では置かず、待ちが終わったら（起動・断りのどちらでも）timer も 1 つ目への接続も残さない。外す処理・型・設定の欄・環境変数・診断の語・npm の依存を足さない。試験は testMapping の 3 本だけで、どれも実の process か実の socket を使い、時間の経過で順を合わせない（40 秒の境界だけは偽の timer で進める）。既存の試験の期待は変えない",
         "evidenceRefs": [
           "AGENTS.md"
         ]
       },
       {
         "id": "P4-SI-AC11",
-        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、次の 9 つの場面を製品の入口（node reconstruction/cli/fleq.mjs）で動かし、各端末の標準出力・標準エラーに出た字、始まった時刻と終わった時刻、終了 code を並べる。統合担当が渡すのは、打つ命令と操作、偽の dmdata（T01 と同じ WebSocket の server。実の dmdata と作者の設定は使わない）、一時 directory の下の設定ファイルの初めの中身だけ。場面: (a) 情報ディスプレイを on にした 1 つ目に震源・震度の電文を 1 通送り、/snapshot の地震の EventID を控える → 同じ保存先で 2 つ目 → すぐ 1 つ目を quit → 2 つ目の /snapshot の EventID (b) 1 つ目を tmux で起動し、tmux kill-session の直後に tmux new で起動（fqr の形） (c) 1 つ目を kill -9 → 起動 → もう 1 つ起動 (d) 1 つ目を kill -STOP → 2 つ目が終わるまで待つ → 1 つ目を kill -CONT → 1 つ目に status (e) 2 つ目が待っている間に、2 つ目に Ctrl+C。1 つ目に status (f) 違う XDG_CONFIG_HOME で 2 つ起動 (g) 2 つ目が待っている間に、別の端末で fleq config set promptClock clock と fleq config show → 1 つ目を quit → 2 つ目の REPL で clock (h) 1 つ目を動かしたまま 2 つ目を起動し、2 つ目が終わるまで何もしない → 1 つ目に status (i) 保存先の run.sock の path が 104 byte 以上になる XDG_CONFIG_HOME で 1 つ起動。先に AGENTS.md のゲートの tsc を走らせる（fleq.mjs は reconstruction/dist を読む）。統合担当は並べた結果を AC01〜AC09 と照らし、違いがあれば配送しない",
+        "requirement": "【配送の前、統合担当】利用者に見える結果の確かめ: 配送前の総合レビューと並べて、実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに、次の 7 つの場面を製品の入口（node reconstruction/cli/fleq.mjs）で動かし、各端末の標準出力・標準エラーに出た字、始まった時刻と終わった時刻、終了 code を並べる。統合担当が渡すのは、打つ命令と操作、偽の dmdata（T01 と同じ WebSocket の server。実の dmdata と作者の設定は使わない）、一時 directory の下の設定ファイルの初めの中身だけ。場面: (a) 情報ディスプレイを on にした 1 つ目に震源・震度の電文を 1 通送り、/snapshot の地震の EventID を控える → 同じ保存先で 2 つ目 → すぐ 1 つ目を quit → 2 つ目の /snapshot の EventID (b) 1 つ目を tmux で起動し、tmux kill-session の直後に tmux new で起動（fqr の形） (c) 1 つ目を kill -9 → 起動 → もう 1 つ起動 (d) 1 つ目を kill -STOP → 2 つ目が終わるまで待つ → 1 つ目を kill -CONT → 1 つ目に status (e) 2 つ目が待っている間に、2 つ目に Ctrl+C。1 つ目に status (f) 2 つ目が待っている間に、別の端末で fleq config set promptClock clock と fleq config show → 1 つ目を quit → 2 つ目の REPL で clock (g) 1 つ目を動かしたまま 2 つ目を起動し、2 つ目が終わるまで何もしない → 1 つ目に status。先に AGENTS.md のゲートの tsc を走らせる（fleq.mjs は reconstruction/dist を読む）。統合担当は並べた結果を AC01〜AC09 と照らし、違いがあれば配送しない",
         "evidenceRefs": [
           "reconstruction/cli/fleq.mjs",
           "reconstruction/test/replay-watch/watch.test.ts"
@@ -315,7 +331,7 @@
       },
       {
         "id": "P4-SI-AC12",
-        "requirement": "【統合担当】Windows: 実機が無いので、T01・T02 を .github/workflows/test-windows.yml（手で起動したときだけ回る）で 1 回回し、結果の run の番号を記録する。それまでは、win32 の動き（1 つ目の終わりで待つ側の接続が切れることを含む）は libuv の source を読んだだけの見込みと書く。落ちたら、win32 だけ AC04 の「確かめられない」の側に倒して直す",
+        "requirement": "【統合担当】Windows: 実機が無いので、T01・T02 を .github/workflows/test-windows.yml（手で起動したときだけ回る）で 1 回回し、結果の run の番号を記録する。それまでは、win32 の動き（1 つ目の終わりで待つ側の接続が切れることを含む）は libuv の source を読んだだけの見込みと書く。落ちたら、win32 だけ AC04 の「確かめられない」の側に倒して直す。T02 の (b) の入れ替えと (d) の状態は macOS で作れたもので、win32 で同じ状態が作れなければ、その部分だけを win32 で外して理由を書く",
         "evidenceRefs": [
           ".github/workflows/test-windows.yml"
         ]
@@ -331,7 +347,7 @@
           "P4-SI-AC03",
           "P4-SI-AC05"
         ],
-        "behavior": "single-instance.test.ts（win32 でも流す）。実不具合（台帳 209）。実の process: 試験の中の WebSocket の server を偽の dmdata にし、一時 directory の設定ファイル（起動に要る欄と sound false）と FLEQ_WS_URL で、node reconstruction/cli/fleq.mjs を起こす。(a) 1 つ目の『受信を始めました』の行を待つ → 同じ保存先の 2 つ目 → 標準エラーが AC01 の待ち始めの 1 行になるのを待つ。その時に標準出力は空、終わっていない、server が受けた接続は 1 本のまま (b) 違う XDG_CONFIG_HOME の起動は始まる（対照） (c) 3 つ目も同じ保存先で起こして待たせ、設定ファイルへ無期限の mute を足し、1 つ目に quit → 1 つ目は code 0 → 待っていた 2 つのうち 1 つだけが始まり、『ミュート中です（mute off まで）。』の行が出る（待つ前の設定で始める形を落とす）。残りは待ったまま（2 つとも始まる形を落とす）で、SIGINT で終わり、始まった方の接続は続く (d) 始まった方を SIGKILL → 次の起動が始まり、標準エラーは空 → さらに 1 つ起動すると AC01 の待ち始めの 1 行で待つ（持たずに起動した形を落とす） → 待つ側を先に終え、残りを quit。直す前の木で (a) が落ちる（2 つ目が始まる）ことを確かめてから直す"
+        "behavior": "single-instance.test.ts（win32 でも流す）。実不具合（台帳 209）。実の process: 試験の中の WebSocket の server を偽の dmdata にし、一時 directory の設定ファイル（起動に要る欄と sound false）と FLEQ_WS_URL で、node reconstruction/cli/fleq.mjs を起こす。(a) 1 つ目の『受信を始めました』の行を待つ → 違う XDG_CONFIG_HOME の起動は始まる（対照。quit で終える）→ 同じ保存先の 2 つ目と 3 つ目を並べて起こし、AC01 の待ち始めの行が 2 本そろうのを待つ。その時に 2 つとも標準出力は空、server への接続は 1 つ目の 1 本のまま (b) すぐ設定ファイルへ無期限の mute を足し、1 つ目に quit（本物の 40 秒と競わせない）→ 1 つ目は code 0 → 片方だけが始まり、『ミュート中です（mute off まで）。』の行が出る（待つ前の設定で始める形を落とす）→ 残りに SIGINT を送ると、code ではなく signal で終わる（2 つとも始まる形は、終了の listener が受けて code で終わるので落ちる）。始まった方の接続は続く (c) 始まった方を SIGKILL → 次の起動が始まり、標準エラーは空 → さらに 1 つ起動すると待ち始めの行が出る（持たずに起動した形を落とす）→ 待つ側を先に終え、残りを quit。直す前の木で (a) が落ちる（2 つ目が始まる）ことを確かめてから直す"
       },
       {
         "testId": "P4-SI-T02",
@@ -342,7 +358,7 @@
           "P4-SI-AC04",
           "P4-SI-AC10"
         ],
-        "behavior": "cli.test.ts の末尾（win32 でも流す。host は偽物、socket は実物）。(a) 通常の起動を quit で終え、runCli が戻った後に、保存先の socket（win32 は pipe）へ繋がる（runCli の戻りまでのどこかで外す形を、全部落とす）→ 同じ process の中の次の runCli は待たずに始まる。startP2Host が reject した後も同じ (b) 試験が自分で AC05 の名前を listen して 1 つ目の代わりをする（runCli が持った物ではないので、待つ）。偽の setTimeout・clearTimeout を入れてから runCli → 待ち始めの行が出る。その時と 39,999 ms 進めた時に、runCli は戻っておらず、GET /contract・startP2Host・端末の出力の作成は 0 回、標準出力は空 → もう 1 ms で断りの行が出て 1 が戻り、3 つとも 0 回のまま、timer は残らない (c) (b) と同じに待たせ、40 秒の前に試験の側の接続を切って待ち受けを閉じる → startP2Host が 1 回呼ばれ、断りの行は出ず、40 秒の timer は残らない。偽の timer の間は vi.waitFor を使わない（呼ぶたびに偽の時計を進める）"
+        "behavior": "cli.test.ts の末尾（win32 でも流す。host は偽物、socket は実物）。(a) 通常の起動を quit で終え、runCli が戻った後に、保存先の socket（win32 は pipe）へ繋がる（runCli の戻りまでのどこかで外す形を、全部落とす）→ 同じ process の中の次の runCli は待たずに始まる。startP2Host が reject した後も同じ。(b)〜(d) は、試験が自分で AC05 の名前を listen して 1 つ目の代わりをし（runCli が持った物ではないので待つ）、偽の setTimeout・clearTimeout を入れてから runCli を呼び、待ち始めの行を見てから始める。偽の timer の間は vi.waitFor を使わない（呼ぶたびに偽の時計を進める） (b) 途中まで時計を進め、同じ tick で server を close → 同じ名前で新しい server を listen → 古い接続を切る（ほかの待ちが先に取った形）。新しい server への接続を見てから、待ち始めから 39,999 ms まで進めても runCli は戻らない → もう 1 ms で断りの行が出て 1 が戻る。待ち始めの行は 1 回だけ、GET /contract・startP2Host・端末の出力の作成は 0 回、標準出力は空、timer は残らない (c) 40 秒の前に接続を切って待ち受けを閉じる → startP2Host が 1 回呼ばれ、断りの行は出ず、40 秒の timer は残らない (d) server を close だけして接続は切らずに、40,000 ms へ進める → 断らずに起動する（P4-SI-D-DEADLINE=A）"
       },
       {
         "testId": "P4-SI-T03",
@@ -437,11 +453,11 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
       "最初の作業: meta.decisionBranches に「未」があれば着手せず blocked で返す。次に、直す前の木で T01 の (a) を書いて走らせ、2 つ目が待たずに始まることで落ちるのを確かめて報告する。落ち方が違えば止めて報告する",
       "testMapping の 3 本のほかに試験を足さない。各試験の対応（受入条件・契約境界・実不具合）を 1 行で書く",
-      "同時起動の測定（常設の試験にしない）: 実装した関数で、残った run.sock の上と、file の無い所から、2 process を同時に 100 回ずつ始め、両方が持った回数を書く。「同じ file かの確かめ」を外した形でも 1 度測り、回数を並べる。T03 (a) は Linux、(b) は Node 22 以前で落ちる想定なので、手元で落とせなければその旨を書く",
+      "同時起動の測定（常設の試験にしない）: 実装した関数で、残った run.sock の上と、file の無い所から、2 process と 4 process を同時に 1,000 回以上ずつ始め、重ねて持った回数を書く（前の測定は Q-SI-RACE (4)）。「同じ file かの確かめ」を外した形でも 1 度測り、回数を並べる。T03 (a) は Linux、(b) は Node 22 以前で落ちる想定なので、手元で落とせなければその旨を書く",
       "既存の試験の期待は変えない。落ちたら期待を変えずに止めて、試験の名前・今の期待・実の値を報告する",
       "cli.ts に足した行の位置と数の一覧（P4-SI-AC07 (4) で統合担当が付け直すため）",
-      "コメントは「なぜ」だけを契約 ID で書く: 40 秒待ってから断る理由、自分で閉じない理由、同じ process では待たない理由、103 byte の理由、EEXIST を EADDRINUSE と同じに扱う理由、消す前に同じ file かを確かめる理由、待った後に設定の読みからやり直す理由",
-      "残存リスク: P4-SI-AC09 の 8 つ。「40 秒たった時に動いている FlEq が無ければ起動する」には試験を置かない（待つ側を Ctrl+Z で止めた間に 1 つ目が終わる、の形でしか起きにくい）。Linux は CI の T01〜T03、win32 は AC12 の run で確かめるまで見込み",
+      "コメントは「なぜ」だけを契約 ID で書く: 設定を読む前に確かめる理由、40 秒たった時にもう一度取る理由、自分で閉じない理由、同じ process では待たない理由、103 byte の理由、ECONNREFUSED だけを消す理由、EEXIST を取り直す理由、消す前に同じ file かを確かめる理由",
+      "残存リスク: P4-SI-AC09。Linux は CI の T01〜T03、win32 は AC12 の run で確かめるまで見込み",
       "旧築（src/）と test/fixtures と sequences.json と manifest を変えない"
     ],
     "unresolvedQuestions": [
