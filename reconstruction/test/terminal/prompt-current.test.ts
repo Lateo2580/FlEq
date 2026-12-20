@@ -591,7 +591,7 @@ describe("P3-TP-T10 受入条件 U-W の区分名", () => {
 });
 
 describe("P3-TP-T11 受入条件 取り直しの取消", () => {
-  it("recovery の取消を recoveryDone まで通すと字が変わり、端末の列に報の本文が積まれない", async () => {
+  it("recovery の取消を recoveryDone まで通すと字が変わり、対象の段の報が無い採用では、端末の列に報の本文が積まれない", async () => {
     const w = await open();
     await w.send(TSUNAMI);
     expect(w.label()).toContain("大津波警報");
