@@ -16,6 +16,7 @@ import {
   Refusal, SETTABLE_KEYS, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText,
 } from "./settings";
 import type { Context, Loaded } from "./settings";
+import { waitForSingleInstance } from "./single-instance";
 
 // P3-CLI-AC01〜AC09【発注 1】: 新築の起動・設定の下位コマンド・init。【発注 2】通常起動の REPL・通知の門（AC12〜AC19）。端末の電文の表示は発注 3。
 // 検査は commander の argParser（引数）と settings.ts の checkSettings（設定）の 2 か所に置き、どれも副作用の前に済ませる（AC09）。
@@ -201,15 +202,46 @@ async function contractedClassifications(apiKey: string, signal?: AbortSignal): 
 async function runInit(context: Context): Promise<number> {
   const loaded = loadSettings(context);
   const existing = loaded.settings;
-  const readline = createInterface({ input: process.stdin, output: process.stdout });
+  const openReadline = () => createInterface({ input: process.stdin, output: process.stdout });
+  // どちらも端末でなければ、今の readline が答えの字を書かないので隠す仕組みは要らない（P4-IKH-AC05 (3)）。
+  const hidden = process.stdin.isTTY || process.stdout.isTTY;
+  // output を渡さないと readline は字を書かない。terminal を明示しないと raw にならず、端末そのものが打ったキーを返す（P4-IKH-AC01）。
+  let readline = hidden ? createInterface({ input: process.stdin, terminal: true }) : openReadline();
+  if (hidden && !process.stdout.isTTY) {
+    // raw の間は端末が SIGINT を送らない。自分だけ終わると fleq init | tee log && fleq の次の fleq が起動するので、process group の全部に送る（P4-IKH-D-PIPE-INTERRUPT）。
+    readline.on("SIGINT", () => { readline.close(); process.kill(0, "SIGINT"); });
+    // 既定の動きでは raw が解けてもシェルに戻らず、その間に貼ったキーが画面に出る（P4-IKH-D-PIPE-SUSPEND）。
+    readline.on("SIGTSTP", () => {});
+  }
   const ask = (prompt: string) => new Promise<string>((answer) => readline.question(prompt, (text) => answer(text.trim())));
   try {
     out("fleq 初期設定\ndmdata.jp のAPIキーと受信設定を行います。Enter で既定値を採用します。\n");
     out("[1/5] dmdata.jp APIキー\n取得先: https://manager.dmdata.jp/control/apikey");
     if (existing.apiKey != null) out(`現在: ${mask(existing.apiKey)}`);
     let apiKey = existing.apiKey ?? "";
+    let enter: string | undefined;
+    const noteKey = (_text: unknown, key: { name?: string }) => { enter = key.name; };
+    // readline の listener より先に呼ばれないと、答えの callback の時に Enter が CR か LF か分からない。
+    if (hidden) { process.stdin.prependListener("keypress", noteKey); readline.on("close", () => { process.stdin.off("keypress", noteKey); }); }
+    const askKey = (prompt: string) => new Promise<string>((answer) => {
+      process.stdout.write(prompt);
+      readline.question("", (line) => {
+        const text = line.trim();
+        if (text === "" && apiKey === "") out("");
+        else {
+          // [2/5] の ↑ と Ctrl+Y でキーが出ないよう、履歴ごと捨てて別の readline にする（P4-IKH-AC02）。await の後に替えると、続けて届いた字が消える。
+          readline.close();
+          readline = openReadline();
+          // CR の続きの LF は readline の個体ごとの記憶で読み捨てるので、新しい側にも CR を覚えさせる（改行もこれが書く）。| tee log では 2 回目の Enter と区別できないので読み捨てない（P4-IKH-D-AFTER-ENTER）。
+          if (process.stdout.isTTY && enter === "return") readline.write("\r", { name: "return" });
+          else out("");
+        }
+        answer(text);
+      });
+    });
     for (;;) {
-      const text = await ask("APIキー: ");
+      const prompt = "APIキー（入力は表示されません）: ";
+      const text = await (hidden ? askKey(prompt) : ask(prompt));
       if (text !== "") apiKey = text;
       if (apiKey !== "") break;
       out("APIキーは必須です。");
@@ -284,6 +316,7 @@ function pick<T>(...candidates: readonly (readonly [string, T | undefined])[]): 
 }
 
 async function startMonitor(options: RunOptions, context: Context): Promise<number> {
+  await waitForSingleInstance(settingsPaths().directory); // P4-SI-D-PLACE: 設定を読む前に確かめる。後だと、待つ間に変わった設定を読み直す仕組みが要る
   const loaded = loadSettings(context);
   const settings = loaded.settings;
   const paths = settingsPaths();

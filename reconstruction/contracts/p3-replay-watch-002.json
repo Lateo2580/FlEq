@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "91fc093bd8d0c1ace8e29328f6afbaeafadb701b",
-    "sha256": "3163571aefab6d5ccc5b647e8f52de77ed60d450268919eee1c255ce83318630",
+    "sha256": "9412d75aae62dbefc90e3df5115b2b3ca0b92299f89cd40a633f7f466caba544",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -396,7 +396,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-RW2-AC01",
-        "requirement": "【発注 1】 いつもの fleq の口と守り（D-SHAPE・D-CLI-LINES）: reconstruction/src/cli/cli.ts の startMonitor で、(1) 環境変数 FLEQ_WS_URL が空でない文字列なら startP2Host に dmdata の代わりに { wsUrl: <その値>, origin: \"replay\" } を渡す。他の引数（stateDirectory・diagnosticDirectory・displayPort・notificationGate・clock・observe）は今のまま。flag は足さない (2) FLEQ_WS_URL があるとき、settingsPaths().directory が os.tmpdir() の下でなければ Refusal「FLEQ_WS_URL は設定の場所が一時 directory の下のときだけ使えます（npm run watch から起こしてください）」で断る（終了 code 1、host を起こさない）。比べるのは両方の realpath（macOS の /var と /private/var を揃えるため。設定の場所が無ければ断る）で、path.relative が '' でも '..' 始まりでも絶対 path でもないときだけ下とみなす。無いと: 本番の fleq-next に偽の電文が保存され、本番の設定で鳴る（001 の T13 の代わり） (3) 守りは startMonitor の後に置く関数 1 つにまとめ、startP2Host の引数の dmdata の 1 行をその場で `...(<守りの関数>(paths) ?? { dmdata: ... })` の 1 行に置き換える。その try の catch の頭に `if (error instanceof Refusal) throw error;` を 1 行足す（無いと守りの Refusal が「FlEq の起動に失敗しました」に化ける）。344 行より前に行を足さない（import の名前は既存の :1・:2 の行にその場で足し、node:os の import は :1 の行の末尾に書く。D-CLI-LINES）。cli.ts は C18 の file なので直列合流で入れ、C18 発注 3 はこの上で起草する。apiKey・appName の要求（通常起動の検査）は変えず、watch が仮の値で満たす（AC02）",
+        "requirement": "【発注 1】 いつもの fleq の口と守り（D-SHAPE・D-CLI-LINES）: reconstruction/src/cli/cli.ts の startMonitor で、(1) 環境変数 FLEQ_WS_URL が空でない文字列なら startP2Host に dmdata の代わりに { wsUrl: <その値>, origin: \"replay\" } を渡す。他の引数（stateDirectory・diagnosticDirectory・displayPort・notificationGate・clock・observe）は今のまま。flag は足さない (2) FLEQ_WS_URL があるとき、settingsPaths().directory が os.tmpdir() の下でなければ Refusal「FLEQ_WS_URL は設定の場所が一時 directory の下のときだけ使えます（npm run watch から起こしてください）」で断る（終了 code 1、host を起こさない。P4-SINGLE-INSTANCE-001 の待ちと断りが先）。比べるのは両方の realpath（macOS の /var と /private/var を揃えるため。設定の場所が無ければ断る）で、path.relative が '' でも '..' 始まりでも絶対 path でもないときだけ下とみなす。無いと: 本番の fleq-next に偽の電文が保存され、本番の設定で鳴る（001 の T13 の代わり） (3) 守りは startMonitor の後に置く関数 1 つにまとめ、startP2Host の引数の dmdata の 1 行をその場で `...(<守りの関数>(paths) ?? { dmdata: ... })` の 1 行に置き換える。その try の catch の頭に `if (error instanceof Refusal) throw error;` を 1 行足す（無いと守りの Refusal が「FlEq の起動に失敗しました」に化ける）。344 行より前に行を足さない（import の名前は既存の :1・:2 の行にその場で足し、node:os の import は :1 の行の末尾に書く。D-CLI-LINES）。cli.ts は C18 の file なので直列合流で入れ、C18 発注 3 はこの上で起草する。apiKey・appName の要求（通常起動の検査）は変えず、watch が仮の値で満たす（AC02）",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts",
           "reconstruction/src/cli/settings.ts",
