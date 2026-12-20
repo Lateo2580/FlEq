@@ -456,7 +456,12 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
   // stopShown は停止を反映した字をもう書いた印（P4-OSS-AC01 (5)）。host の状態でなく書いた字で決めるのは、端末が host を読む 1 秒と REPL の 1 秒が別で、止まった後もまだ前の字の回があるため。
   let written = "", running = 0, owed = false, stopShown = false;
   // prompt(true) は打ちかけの字とカーソルの位置を残す（P4-OSS-AC10 (1)）。
-  const show = (text: string) => { written = text; owed = false; stopShown ||= text.includes("停止"); readline.setPrompt(text); readline.prompt(true); };
+  // 書き出しが詰まっている間に積んだ停止の字は、列の上限で落ちて画面に出ないことがあるので、書いたことに数えない（P4-OSS-AC01 (3)）。停止の字は毎秒変わらず、数えると戻らない。
+  const show = (text: string) => {
+    const stop = text.includes("停止"), kept = !stop || options.drained();
+    written = text; owed = !kept; if (stop) stopShown = kept;
+    readline.setPrompt(text); readline.prompt(true);
+  };
   const prompt = () => show(label());
   // AC23 (3)・P3-CLI-RES-05: 1 秒ごとに文字を当て、書き直しは文字が変わり・command が走っていず・入力中の文字が空で・書き出しが終わったときだけ。停止を初めて書く 1 回は、入力中の文字を待たない（P4-OSS-AC01 (5)）。
   // setPrompt は入力中でも当てる（電文のブロックの後に端末が書き直す入力の行は getPrompt を読む）。unref して process の終わりを延ばさない。

@@ -110,11 +110,11 @@ describe("P4-OSS-T06 受入条件 停止と打ちかけの入力の行", () => {
   beforeEach(() => { tmp = mkdtempSync(join(tmpdir(), "fleq-oss-")); vi.stubEnv("XDG_CONFIG_HOME", tmp); });
   afterEach(() => { rmSync(tmp, { recursive: true, force: true }); });
   // 保存の file の読みは本物の I/O なので setImmediate は差し替えない。
-  function start() {
+  function start(connection: HostStatus["connection"] = "connected") {
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
     vi.setSystemTime(at(21, 11, 58));
     const renderer = createRenderer(0), waiting: (() => void)[] = [], screen = screenOf(56), shown = { raw: "", held: false };
-    let status: HostStatus = { ...STATUS, connection: "connected" }, readline: Interface | null = null, opened = () => {};
+    let status: HostStatus = { ...STATUS, connection }, readline: Interface | null = null, opened = () => {};
     const clock = () => ({ wallTimeMs: Date.now(), monotonicMs: Date.now() });
     const output = createTerminalOutput({ tipInterval: 0, clock, write: (batch, done) => {
       const text = renderer.render(batch);
@@ -147,6 +147,7 @@ describe("P4-OSS-T06 受入条件 停止と打ちかけの入力の行", () => {
     vi.advanceTimersByTime(1_500);
     return t;
   }
+  const times = (raw: string, text: string) => raw.split(text).length - 1;
   const failure = () => `  設定ファイル ${join(tmp, "fleq-next", "config.json")} を読めないので、この変更は保存しません（今の実行には効いています）\n`;
 
   it("(a) 打ちかけの間に止まると、停止の字とカーソルの位置のまま 1 回だけ書き直し、その後の字の変化では書き直さない", async () => {
@@ -166,6 +167,7 @@ describe("P4-OSS-T06 受入条件 停止と打ちかけの入力の行", () => {
     expect([t.output.control.promptLabel("clock"), t.shown.raw]).toEqual(["FlEq [● 21:12:00]> ", typed]);
     vi.advanceTimersByTime(2_500);
     expect([t.screen.lines(), t.last()]).toEqual([[`${STOPPED}ab`], [`${STOPPED}ab`, width(STOPPED) + 1]]);
+    expect(times(t.shown.raw, STOPPED)).toBe(1);
     const once = t.shown.raw;
     t.output.sink.mirror(tsunami);
     expect(t.output.control.promptLabel("clock")).toContain("大津波警報");
@@ -191,6 +193,7 @@ describe("P4-OSS-T06 受入条件 停止と打ちかけの入力の行", () => {
     t.release();
     vi.advanceTimersByTime(1_000);
     expect([t.screen.lines(), t.last()]).toEqual([[`${STOPPED}acb`], [`${STOPPED}acb`, width(STOPPED) + 2]]);
+    expect(times(t.shown.raw, STOPPED)).toBe(1);
     const once = t.shown.raw;
     vi.advanceTimersByTime(3_000);
     expect(t.shown.raw).toBe(once);
@@ -282,5 +285,40 @@ describe("P4-OSS-T06 受入条件 停止と打ちかけの入力の行", () => {
     await pipe.repl.idle();
     expect(pipe.shown.raw.endsWith(failure())).toBe(true);
     await pipe.end();
+  });
+
+  // P4-OSS-T04 実不具合（構造的欠陥台帳 204 の続き、P4-OSS-AC01 (3)）: 本物の REPL を繋いだ列。
+  it.each(["", "ab"])("P4-OSS-T04 書き出しが詰まる間に書いた停止の入力の行が列から落ちても、戻った後に 1 回書き直す（打ちかけ「%s」）", async (draft) => {
+    const t = start();
+    vi.advanceTimersByTime(500);
+    // 21:11:59.5 の時計の書き直しが詰まり、21:12:00 に止まり、端末が停止を読んだ後に status を打つ。
+    t.shown.held = true;
+    vi.advanceTimersByTime(1_000);
+    t.stop();
+    vi.advanceTimersByTime(2_000);
+    t.type("status\n");
+    await t.settle();
+    t.output.line("a".repeat(600 * 1024));
+    t.output.line("b".repeat(600 * 1024));
+    if (draft !== "") t.type(draft);
+    t.release();
+    // 場面の確かめ: 返事も停止の入力の行も落ちて、一度も画面に出ていない。
+    expect([t.shown.raw.includes("件の表示を省きました"), t.shown.raw.includes("緊急地震速報などの処理"), times(t.shown.raw, STOPPED)]).toEqual([true, false, 0]);
+    vi.advanceTimersByTime(10_000);
+    expect([t.last(), times(t.shown.raw, STOPPED)]).toEqual([[`${STOPPED}${draft}`, width(STOPPED) + draft.length], 1]);
+    await t.end();
+  });
+
+  it("P4-OSS-T04 停止なしでは、詰まる間に書いた入力の行を、戻った後に書き直さない", async () => {
+    const t = start("connecting"), label = "FlEq [○ --:--:--]> ";
+    t.shown.held = true;
+    t.type("status\n");
+    await t.settle();
+    t.release();
+    expect(t.last()).toEqual([label, width(label)]);
+    const released = t.shown.raw;
+    vi.advanceTimersByTime(3_000);
+    expect(t.shown.raw).toBe(released);
+    await t.end();
   });
 });
