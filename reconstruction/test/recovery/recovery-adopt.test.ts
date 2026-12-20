@@ -1710,6 +1710,8 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
     i.moveTo(T0 + 3 * MINUTE);
     const moved = vtse41({ eventId: A, at: jst(T0 + MINUTE), areas: [{ code: "311", name: "千葉県内房", kind: "62" }, { code: "312", name: "千葉県九十九里・外房", kind: "51" }] });
     expect(recoveredTitles(await i.recover([moved, trForecast(`${A} 20991231000802`, T0 + 2 * MINUTE, "51", "取消")]))).toEqual([`${title}（再取得）`]);
+    // (k) 記録なし → 本文に「警報解除」の区分が残った取消。取り消した警報は端末に出ていないので 0。
+    expect(await (await trWorld(T0 + 2 * MINUTE)).recover([released.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>")])).toEqual([]);
     // (j) 記録なし → Area/Code の無い区域の警報解除。
     expect(recoveredTitles(await (await trWorld(T0 + 2 * MINUTE)).recover([vtse41({ eventId: A, at: jst(T0 + MINUTE), areas: [{ name: "千葉県内房", kind: "50" }] })]))).toEqual([AGAIN]);
   });
@@ -1816,6 +1818,14 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
       expect([recoveredTitles(await d.recover([ended])).length, d.last]).toEqual([first.length, "adopted"]);
       expect([await d.recover([ended]), d.last]).toEqual([[], "adopted"]);
     }
+    // 解除の本文を当ててから採用までに、解除の記録が消える 6 時間の境をまたぐ（別の官署の本文の応答を待つ間に 3 分）。
+    const edge = await trWorld(atOf(soil)), other = timed(soil.replaceAll("稚内地方気象台", "旭川地方気象台"), "2020-06-22T23:31:00+09:00");
+    await edge.live(five);
+    await edge.recover([five]); // live の報の保存と通知を済ませる。残っていると基点が変わり、境をまたいだ後に本文を当て直す
+    edge.moveTo(atOf(ended) + 6 * 60 * MINUTE - 2 * MINUTE);
+    let early = 0;
+    const crossed = await edge.recover([ended, other], async () => { early = edge.t.now.wallTimeMs; edge.t.advance(3 * MINUTE); });
+    expect([early < atOf(ended) + 6 * 60 * MINUTE, recoveredTitles(crossed).length, edge.last]).toEqual([true, 1, "adopted"]);
     // (f) 採用の返信が、停止の期限を過ぎてから root に届く（同じ owner の後の返信も順のまま遅れる）。
     const f = await trWorld(T0 + MINUTE, false);
     let holding: string | null = null;
