@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "c63aa1ee8000772373c407f6840efb5c6547313186163ba6c0642b8e650ec006",
+    "sha256": "823a7aa9e9fb4c8034a8f8d1175ebbf9dcc373b89b4fb5065072c26cab2a0dbf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -143,7 +143,7 @@
     "contractId": "P4-INIT-KEY-HIDE-001",
     "mode": "implementation",
     "objective": "新築の fleq init の [1/5] で答えた API キーを、標準入力が何であっても、fleq 自身の出力にも、fleq が直接読む端末にも出さない（構造的欠陥台帳 210、外部レポートの R1 §6、P4-IKH-D-FIX=A、P4-IKH-D-STDIN-PIPE=B、P4-IKH-D-RANGE=A）。[1/5] の問いの字に「入力は表示されません」を足す（P4-IKH-D-WORDS=B）。今のまま: 5 段の順とほかの問いの字、キーの読み方と保存される値、確認の行の伏せ字（先頭 4 字＋****＋末尾 4 字）、[2/5] 以後の問いの出方、終わり方、旧築",
-    "baseOid": "unassigned",
+    "baseOid": "461b51fcc4d7e2e20ebe4d67f99c6dcb6c1e11c2",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
