@@ -221,7 +221,7 @@ async function runInit(context: Context): Promise<number> {
     let enter: string | undefined;
     const noteKey = (_text: unknown, key: { name?: string }) => { enter = key.name; };
     // readline の listener より先に呼ばれないと、答えの callback の時に Enter が CR か LF か分からない。
-    if (hidden) process.stdin.prependListener("keypress", noteKey);
+    if (hidden) { process.stdin.prependListener("keypress", noteKey); readline.once("close", () => { process.stdin.off("keypress", noteKey); }); }
     const askKey = (prompt: string) => new Promise<string>((answer) => {
       process.stdout.write(prompt);
       readline.question("", (line) => {
@@ -229,7 +229,6 @@ async function runInit(context: Context): Promise<number> {
         if (text === "" && apiKey === "") out("");
         else {
           // [2/5] の ↑ と Ctrl+Y でキーが出ないよう、履歴ごと捨てて別の readline にする（P4-IKH-AC02）。await の後に替えると、続けて届いた字が消える。
-          process.stdin.off("keypress", noteKey);
           readline.close();
           readline = openReadline();
           // CR の続きの LF は readline の個体ごとの記憶で読み捨てるので、新しい側にも CR を覚えさせる（改行もこれが書く）。| tee log では 2 回目の Enter と区別できないので読み捨てない（P4-IKH-D-AFTER-ENTER）。

@@ -23,7 +23,7 @@ const ASK_SAVE = "[Y/n]: ";
 const stdinProperty = Object.getOwnPropertyDescriptor(process, "stdin");
 const stdoutIsTty = Object.getOwnPropertyDescriptor(process.stdout, "isTTY");
 let tmp = "";
-let input = new PassThrough();
+let input: PassThrough;
 let stdout = "";
 let stderr = "";
 let seen = 0;
@@ -144,9 +144,21 @@ describe("P4-INIT-KEY-HIDE-001", () => {
   });
 
   // P4-IKH-T04 受入条件（AC04 (2)・AC05 (1)(4)）
-  it("fleq init | tee log でも隠し、Ctrl+Z は無視し、Ctrl+C は端末を戻してから process group に SIGINT を送る", async () => {
-    void start({ stdin: true, stdout: false }); // Ctrl+C の後の runCli は終わらない
-    await answer(ASK_KEY, "DUMMY\x1a\x03");
+  it("fleq init | tee log でも隠し、2 回目の Enter は次の答えで、Ctrl+Z は無視し、Ctrl+C は端末を戻してから process group に SIGINT を送る", async () => {
+    // [2/5] からは raw でないので、端末は Enter を LF にして渡す（AC02 の場面 3）
+    const done = start({ stdin: true, stdout: false }, { apiKey: KEY, appName: "old-n19" });
+    await answer(ASK_KEY, "\r", "\n");
+    await answer(ASK_CLASSES, "\n");
+    await answer(ASK_TEST, "\n");
+    await answer(ASK_SAVE, "Y\n");
+    expect(await done).toBe(0);
+    expect(saved()).toMatchObject({ apiKey: KEY, appName: "old-n19" });
+
+    void start({ stdin: true, stdout: false }, {}); // Ctrl+C の後の runCli は終わらない
+    await answer(ASK_KEY, "DUMMY\x1a");
+    await nextTurn();
+    expect({ raw, kills }).toEqual({ raw: true, kills: [] });
+    input.write("\x03");
     await nextTurn();
     expect(stdout + stderr).not.toContain("DUMMY");
     expect({ rawAtKeyPrompt, kills }).toEqual({ rawAtKeyPrompt: [true], kills: [[0, "SIGINT", false]] });
