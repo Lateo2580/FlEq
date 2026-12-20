@@ -16,6 +16,7 @@ import {
   Refusal, SETTABLE_KEYS, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText,
 } from "./settings";
 import type { Context, Loaded } from "./settings";
+import { waitForSingleInstance } from "./single-instance";
 
 // P3-CLI-AC01〜AC09【発注 1】: 新築の起動・設定の下位コマンド・init。【発注 2】通常起動の REPL・通知の門（AC12〜AC19）。端末の電文の表示は発注 3。
 // 検査は commander の argParser（引数）と settings.ts の checkSettings（設定）の 2 か所に置き、どれも副作用の前に済ませる（AC09）。
@@ -284,6 +285,7 @@ function pick<T>(...candidates: readonly (readonly [string, T | undefined])[]): 
 }
 
 async function startMonitor(options: RunOptions, context: Context): Promise<number> {
+  await waitForSingleInstance(settingsPaths().directory); // P4-SI-D-PLACE: 設定を読む前に確かめる。後だと、待つ間に変わった設定を読み直す仕組みが要る
   const loaded = loadSettings(context);
   const settings = loaded.settings;
   const paths = settingsPaths();

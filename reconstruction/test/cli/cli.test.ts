@@ -774,3 +774,137 @@ describe("P4-REPL-SAVE-OVERLAY-001 保存の失敗と、保存の途中の変更
     });
   });
 });
+
+// P4-SINGLE-INSTANCE-001: host は偽物、保存先の socket（win32 は pipe）は本物。
+import { createHash } from "node:crypto";
+import { chmodSync, lstatSync, symlinkSync } from "node:fs";
+import { connect, createServer, type Socket } from "node:net";
+
+describe("P4-SINGLE-INSTANCE-001 同じ保存先の FlEq を 1 つに限る", () => {
+  const SETTINGS = { apiKey: "k0", appName: "fleq-new-test", classifications: ["eew.forecast"] };
+  const WAITING = "この保存先は別の FlEq がすでに使っています。40 秒以内に終われば、起動を試みます（やめるには Ctrl+C）\n";
+  const REFUSED = "40 秒待ちましたが、もう一方の FlEq が終わらないので、起動をやめました。もう一方を終えてから、もう一度起動してください\n";
+  const UNPROVEN = "この保存先で別の FlEq が動いているかを確かめられませんでした\n";
+  const directory = () => join(tmp, "fleq-next");
+  const endpoint = () => process.platform === "win32" ? `\\\\.\\pipe\\fleq-next-${createHash("sha256").update(directory()).digest("hex").slice(0, 32)}` : join(directory(), "run.sock");
+  // 1 つ目の FlEq の代わり。runCli が持った物ではないので、同じ process でも待つ。
+  const opened: { close(): void; cut(): void }[] = [];
+  const occupy = (name: string) => {
+    const sockets: Socket[] = [];
+    const server = createServer((socket) => { sockets.push(socket); socket.on("error", () => {}); socket.resume(); });
+    const listening = new Promise<void>((done, failed) => { server.once("error", failed); server.listen(name, done); });
+    const held = { sockets, listening, close: () => { server.close(); }, cut: () => { for (const socket of sockets) socket.destroy(); } };
+    opened.push(held);
+    return held;
+  };
+  afterEach(() => { for (const held of opened.splice(0)) { held.close(); held.cut(); } });
+  // 偽の timer の間の待ち。vi.waitFor は呼ぶたびに偽の時計を進めるので使わない。
+  const turnsUntil = async (done: () => boolean) => {
+    for (const limit = Date.now() + 5_000; !done() && Date.now() < limit;) await turns(1);
+    expect(done()).toBe(true);
+  };
+  const wait = async () => {
+    writeAt(directory(), SETTINGS);
+    const first = occupy(endpoint());
+    await first.listening;
+    mocks.startup = undefined;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const before = sigintListeners();
+    const state: { code: number | null } = { code: null };
+    const result = runCli([]);
+    void result.then((code) => { state.code = code; });
+    await turnsUntil(() => stderr !== "" && first.sockets.length === 1);
+    expect(stderr).toBe(WAITING);
+    return { first, before, state, result: { result } }; // 包むのは startCli と同じ理由
+  };
+
+  // P4-SI-T02 contractBoundary (P4-SI-AC02)
+  it.each(["quit で終えた", "startP2Host が reject した"])("P4-SI-T02 (a) 通常の起動を%s後も持ち続け、同じ process の次の起動は待たない", async (end) => {
+    writeAt(directory(), SETTINGS);
+    if (end === "quit で終えた") {
+      mocks.startP2Host.mockResolvedValue({ displayPort: null, stop: async () => ({ code: 0 }), flushDiagnostics: async () => {} });
+      const result = runCli([]);
+      await vi.waitFor(() => expect(mocks.attached).toBe(true));
+      mocks.readline!.line("quit");
+      expect(await result).toBe(0);
+    } else {
+      mocks.startP2Host.mockRejectedValue(new Error("x"));
+      expect(await runCli([])).toBe(1);
+    }
+    await new Promise<void>((done, failed) => { const socket = connect(endpoint(), () => { socket.destroy(); done(); }); socket.once("error", failed); });
+    expect(await ncStart()).toBe(0);
+    expect(stderr).toBe("");
+  });
+
+  // P4-SI-T02 contractBoundary (P4-SI-AC01・AC10)
+  it("P4-SI-T02 (b) ほかの待ちが先に取っても、待ち始めから 40 秒で断る", async () => {
+    const { first, state } = await wait();
+    vi.advanceTimersByTime(10_000);
+    first.close();
+    const second = occupy(endpoint());
+    first.cut();
+    await turnsUntil(() => second.sockets.length === 1);
+    await turns(10);
+    vi.advanceTimersByTime(29_999);
+    await turns(50);
+    expect([state.code, stderr]).toEqual([null, WAITING]);
+    vi.advanceTimersByTime(1);
+    await turnsUntil(() => state.code != null);
+    expect([state.code, stderr, stdout]).toEqual([1, WAITING + REFUSED, ""]);
+    expect(mocks.exchange).not.toHaveBeenCalled();
+    expect(mocks.startP2Host).not.toHaveBeenCalled();
+    expect(mocks.startup).toBeUndefined();
+    expect(vi.getTimerCount()).toBe(0);
+    await turnsUntil(() => second.sockets.every((socket) => socket.destroyed));
+  });
+
+  // P4-SI-T02 contractBoundary (P4-SI-AC01・AC04・AC10)
+  it.each<readonly [string, (first: ReturnType<typeof occupy>) => void]>([
+    ["(c) 40 秒の前に 1 つ目が終われば", (first) => { first.close(); first.cut(); }],
+    ["(d) 終わった知らせより 40 秒が先に来ても", (first) => { first.close(); vi.advanceTimersByTime(40_000); }],
+  ])("P4-SI-T02 %s、断らずに起動する", async (_name, finish) => {
+    let timers = -1;
+    mocks.startP2Host.mockImplementation(async () => { timers = vi.getTimerCount(); return { displayPort: null, stop: async () => ({ code: 0 }), flushDiagnostics: async () => {} }; });
+    const { first, before, result: { result } } = await wait();
+    finish(first);
+    await turnsUntil(() => mocks.attached);
+    fire(before);
+    expect(await result).toBe(0);
+    expect(mocks.startP2Host).toHaveBeenCalledTimes(1);
+    expect([stderr, timers]).toEqual([WAITING, 0]);
+  });
+
+  // P4-SI-T03 contractBoundary (P4-SI-AC03・AC04)
+  it.skipIf(process.platform === "win32")("P4-SI-T03 (a) run.sock が普通の file・symlink・繋ぐ権限の無い socket なら、触らず、1 行出して待たずに起動する", async () => {
+    writeAt(directory(), SETTINGS);
+    writeFileSync(endpoint(), "mine");
+    expect(await ncStart()).toBe(0);
+    expect([stderr, readFileSync(endpoint(), "utf8")]).toEqual([UNPROVEN, "mine"]);
+    rmSync(endpoint());
+    const elsewhere = occupy(join(tmp, "other.sock"));
+    await elsewhere.listening;
+    symlinkSync(join(tmp, "other.sock"), endpoint());
+    expect(await ncStart()).toBe(0);
+    expect([stderr, lstatSync(endpoint()).isSymbolicLink()]).toEqual([UNPROVEN, true]);
+    // 繋ぐ権限の無い socket は、相手が動いていることがあるので消さない
+    rmSync(endpoint());
+    await occupy(endpoint()).listening;
+    chmodSync(endpoint(), 0);
+    expect(await ncStart()).toBe(0);
+    expect([stderr, lstatSync(endpoint()).isSocket()]).toEqual([UNPROVEN, true]);
+  });
+
+  // P4-SI-T03 contractBoundary (P4-SI-AC04 の 103 byte の境界)
+  it.skipIf(process.platform === "win32")("P4-SI-T03 (b) 頭の 108 byte が同じ長い path の 2 つの保存先は、どちらも 1 行出して起動する", async () => {
+    const names = ["a", "b"].map((tail) => `${"d".repeat(108)}${tail}`);
+    const [a, b] = names.map((name) => Buffer.from(join(tmp, name, "fleq-next", "run.sock")));
+    expect([a.length > 108, a.subarray(0, 108).equals(b.subarray(0, 108))]).toEqual([true, true]);
+    for (const name of names) {
+      writeAt(join(tmp, name, "fleq-next"), SETTINGS);
+      vi.stubEnv("XDG_CONFIG_HOME", join(tmp, name));
+      expect(await ncStart()).toBe(0);
+      expect(stderr).toBe(UNPROVEN);
+    }
+    expect(readdirSync(tmp).sort()).toEqual(names);
+  });
+});
