@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6c0fcf6019eca446611ae3df729d70b52ee5e298",
-    "sha256": "c6520168ccb40a81ec22cdc1375dc1712ef0b6c9ab1cdeada10a3ef15e877339",
+    "sha256": "76d4b3e8dbbd37c4d753f5f2f819f161b709ca1e0e48ab4bb5283fa6e9c78795",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -42,7 +42,7 @@
       {
         "id": "P3-TO-D-ORIGIN",
         "kind": "統合担当",
-        "A": "端末に出すのは origin が live か replay の採った報と、P3-TL5-AC01 の満潮の報だけ。取り直し（origin recovery、owner-host の recoveryInput）の報と、起動の復元の outcome は出さない。止まっていた間の分は起動時のまとめ（AC14）で出す",
+        "A": "端末に出すのは origin が live か replay の採った報と、P3-TL5-AC01 の満潮の報だけ。取り直し（origin recovery、owner-host の recoveryInput）の報は、対象の段の警報の元になった報と、それを下げた・終わらせた・取り消した報だけを採用の時に出し、ほかは出さない（P4-TERMINAL-RECOVERED-WARNING-001、作者の答え 2026-12-20）。起動の復元の outcome は出さない。止まっていた間の分は起動時のまとめ（AC14）で出す",
         "B": "取り直しの報も 1 報ずつ出す",
         "recommended": "A",
         "provisional": "A",
@@ -492,7 +492,7 @@
       "REPL の入口・値の検査・設定の key と保存・prompt への当て方（C18 の発注 3、P3-TO-D-PROMPT）。分野 connection の key（P3-TO-D-CONN-NOTIFY、作者裁定 A。C18 の発注 3）",
       "設定した地域が一覧に載るときの印（H50 の区域の対応表の契約、Q-TO-REGION-MARK）",
       "画面（P4）の見せ方、当日地震履歴（Q-TO-H18）、新築の起動の script と配布の形（P3-TO-D-LOWMEM）",
-      "取り直しの報と起動の復元の報を 1 報ずつ出すこと（P3-TO-D-ORIGIN）",
+      "取り直しの報と起動の復元の報を 1 報ずつ出すこと（P3-TO-D-ORIGIN。対象の段の警報とその解除・下がり・取消だけは P4-TERMINAL-RECOVERED-WARNING-001 で出す）",
       "watch.mjs・telegram-gen・replay.mjs の変更（Q-TO-RW2）、spec 本体と計画の編集（AC18 の統合担当の分を除く）",
       "package.json・package-lock.json・tsconfig・vitest config の変更と新しい npm 依存"
     ],

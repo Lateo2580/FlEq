@@ -643,7 +643,21 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       if (digestShown || view == null) return;
       digestShown = true;
       notice({ kind: "digest", digest: view });
-    }, mirror(views) { mirror = views; }, recoveryDone(reply) { if (reply.result.kind !== "adopted") return; const now = clock(); roll(now.wallTimeMs); expire(now.monotonicMs); for (const subject of reply.result.cancelled) rain.delete(subject); } }, // P3-RRC-AC04: 期限を過ぎた待ちは先に出し（inputDone・tick と同じ順）、取消に進んだ subject の待ちだけを出さずに外す
+    }, mirror(views) { mirror = views; }, recoveryDone(reply) {
+      if (reply.result.kind !== "adopted") return;
+      // P3-RRC-AC04: 期限を過ぎた待ちは先に出し（inputDone・tick と同じ順）、取消に進んだ subject の待ちだけを出さずに外す。
+      const now = clock();
+      roll(now.wallTimeMs);
+      expire(now.monotonicMs);
+      for (const subject of reply.result.cancelled) rain.delete(subject);
+      // P4-TR-AC04: 取り直しの報は受信に数えないので release と count を通さない。全国の表の比べは inputDone と同じ（P4-TR-D-NATIONAL=C）。
+      for (const { report, always } of reply.result.reports) {
+        const nationwide = report.kind === "short" && report.head.headType === "VPWS50" ? report : null;
+        if (nationwide != null && national != null && !always && sameNational(national, nationwide)) continue;
+        if (nationwide != null) national = nationwide.national == null ? null : nationwide;
+        push({ kind: "report", report, prompt: promptOf(), recovered: true });
+      }
+    } },
     output,
     control,
     line: (text) => { push({ kind: "line", text }); },

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fd1d82c2af1ddce7c7a692bfeb75491626f424fb",
-    "sha256": "175422ce93de77f75b1655d60c49de614f44b7f02ce59e89b0bcfc7e01f820a4",
+    "sha256": "94b399fb806cc6f1cf64716fd8b942cef9d578c24dcbe8885862c53ada227fa5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -80,7 +80,7 @@
         "provisional": "A",
         "status": "確定（統合担当、2026-11-08 起草）",
         "ruling": "A（統合担当）",
-        "reason": "VPWS50 は全国の今の状態を 10 分ごとに丸ごと送る定時の報なので、切断の後の最初の報が前に出した報と同じなら、画面の最後の報が今も正しい。切断は回線の行（§6.1）が知らせる。取り直しの報は端末の材料を作らない（material.ts の origin recovery）。起動した後は画面に前の報が無いので最初の 1 通が出る。保存すると端末の表示のために保存の単位と移行が要る。P3-TL5-D-GATE（作者、2026-11-06）は満潮の報の重複を端末の覚えで止める案 C を退けたが、あれは同じ報かどうかを覚えで決める門で、覚えの穴が後着の観測を落とす恐れがあった。ここは画面に出す字が最後に出した報と同じかで決めるので、止めた報の字は画面に既にあって落ちる中身が無く、鳴った報（AC04 (3)）と clear・落とした後（AC04 (6)）は比べずに出す"
+        "reason": "VPWS50 は全国の今の状態を 10 分ごとに丸ごと送る定時の報なので、切断の後の最初の報が前に出した報と同じなら、画面の最後の報が今も正しい。切断は回線の行（§6.1）が知らせる。取り直しの報は、採用の時に選んだ物だけ材料を作り（P4-TERMINAL-RECOVERED-WARNING-001）、出した全国の表は覚えを置き換える。起動した後は画面に前の報が無いので最初の 1 通が出る。保存すると端末の表示のために保存の単位と移行が要る。P3-TL5-D-GATE（作者、2026-11-06）は満潮の報の重複を端末の覚えで止める案 C を退けたが、あれは同じ報かどうかを覚えで決める門で、覚えの穴が後着の観測を落とす恐れがあった。ここは画面に出す字が最後に出した報と同じかで決めるので、止めた報の字は画面に既にあって落ちる中身が無く、鳴った報（AC04 (3)）と clear・落とした後（AC04 (6)）は比べずに出す"
       },
       {
         "id": "P3-TL8-D-WHERE",
@@ -258,7 +258,7 @@
       },
       {
         "id": "P3-TL8-AC04",
-        "requirement": "同じ報を出さない（Q-TO9-VPWS50-REPEAT、P3-TL8-D-COMPARE・D-MEMORY・D-WHERE）: (1) createTerminalOutput の sink の inputDone は、返信の terminal が全国の表の欄を持つ VPWS50 の報のとき、覚えた報（最後に積んだ全国の集約通報の TerminalReport の参照。createTerminalOutput の閉包の変数 1 つ）と、段・運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）・表の行・読まなかった Item の数がすべて同じなら列に積まない（端末に何も出さない）。表の行の比べは、警報以上の報では行ごとの左の列の字と右の列の名前とその並び、注意報だけの報では注意報の Kind の名前の並びだけ（予報区は比べない。AC03 (1) で行の予報区は空）、今の Kind の無い報では行が無いので段と Control/Status だけになる。行の並びはどの段も Code の昇順（AC02 (1)・AC03 (1)） (2) 予報区の数が変わっても表の行が同じなら出さない (3) その入力の返信の U-W の pendingIntents（OwnerUnitDelta。null でないとき）に source.inputId がその入力の intent があれば、比べずに積む（weather-current-notice.ts の L4・L5 の上がりの通知。鳴って顔を上げたときに重さと場所が画面にあるように、Q-TO2-ROOT） (4) 覚えは保存しない。起動した後の最初の 1 通は出る (5) 回線が切れて戻った後と、取り直し（recoveryInput の返信）の後も覚えを消さない (6) 取消の報と府県予報区等の層の無い報は比べずに積み、覚えを消す。control.clear()（REPL の clear）も覚えを消す。push が覚えた報の単位を落としたとき（上限より大きい 1 単位を積まないときと、古い単位から落とす道。落とした単位の report が覚えと同じ参照かを 1 回比べる）も覚えを消す。どれも次の全国の集約通報は出る (7) 積んだ全国の表を持つ報（(3) で比べずに積んだ報を含む）を覚えにする。覚えは push の前に置き、push がその単位を落としたら（上限より大きくて積まなかったときを含む）(6) で消す (8) 前と同じで積まなかった入力は、出した・出さない（採らなかった・取り直し）のほかの 3 つ目の状態にする: 定期要約の件数に数える（P3-TO-AC11 (3)）。読めなかった報のカードを探さない（P3-TO-D-UNREADABLE。採った報なので）。入力の行の経過の時刻（lastReportWallMs）と tips の待ちの起点（lastOutputMs）を動かさない。--debug の行は「debug: VPWS50 <入力 ID>（U-W、出さない・前と同じ）」。--debug の行は tips の待ちの起点を動かさない（P3-TERMINAL-DEBUG-TIP-001。数える単位〔output.ts の counted〕のままで、列から落としたときの数には入る） (9) VPWS50 でない報の積み方と --debug の字は変えない。この項の Control/Status は、鍵・比べ・取消・割り込みの全部で運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）として読む",
+        "requirement": "同じ報を出さない（Q-TO9-VPWS50-REPEAT、P3-TL8-D-COMPARE・D-MEMORY・D-WHERE）: (1) createTerminalOutput の sink の inputDone は、返信の terminal が全国の表の欄を持つ VPWS50 の報のとき、覚えた報（最後に積んだ全国の集約通報の TerminalReport の参照。createTerminalOutput の閉包の変数 1 つ）と、段・運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）・表の行・読まなかった Item の数がすべて同じなら列に積まない（端末に何も出さない）。表の行の比べは、警報以上の報では行ごとの左の列の字と右の列の名前とその並び、注意報だけの報では注意報の Kind の名前の並びだけ（予報区は比べない。AC03 (1) で行の予報区は空）、今の Kind の無い報では行が無いので段と Control/Status だけになる。行の並びはどの段も Code の昇順（AC02 (1)・AC03 (1)） (2) 予報区の数が変わっても表の行が同じなら出さない (3) その入力の返信の U-W の pendingIntents（OwnerUnitDelta。null でないとき）に source.inputId がその入力の intent があれば、比べずに積む（weather-current-notice.ts の L4・L5 の上がりの通知。鳴って顔を上げたときに重さと場所が画面にあるように、Q-TO2-ROOT） (4) 覚えは保存しない。起動した後の最初の 1 通は出る (5) 回線が切れて戻った後と、取り直し（recoveryInput の返信）の後も覚えを消さない。取り直しの採用で出した全国の表は比べる相手になる。採用で気象の通知が新しく作られた時と、特別警報を下げた・終わらせた・取り消した報は、比べずに出す（P4-TERMINAL-RECOVERED-WARNING-001 の P4-TR-AC03 (5)） (6) 取消の報と府県予報区等の層の無い報は比べずに積み、覚えを消す。control.clear()（REPL の clear）も覚えを消す。push が覚えた報の単位を落としたとき（上限より大きい 1 単位を積まないときと、古い単位から落とす道。落とした単位の report が覚えと同じ参照かを 1 回比べる）も覚えを消す。どれも次の全国の集約通報は出る (7) 積んだ全国の表を持つ報（(3) で比べずに積んだ報を含む）を覚えにする。覚えは push の前に置き、push がその単位を落としたら（上限より大きくて積まなかったときを含む）(6) で消す (8) 前と同じで積まなかった入力は、出した・出さない（採らなかった・取り直し）のほかの 3 つ目の状態にする: 定期要約の件数に数える（P3-TO-AC11 (3)）。読めなかった報のカードを探さない（P3-TO-D-UNREADABLE。採った報なので）。入力の行の経過の時刻（lastReportWallMs）と tips の待ちの起点（lastOutputMs）を動かさない。--debug の行は「debug: VPWS50 <入力 ID>（U-W、出さない・前と同じ）」。--debug の行は tips の待ちの起点を動かさない（P3-TERMINAL-DEBUG-TIP-001。数える単位〔output.ts の counted〕のままで、列から落としたときの数には入る） (9) VPWS50 でない報の積み方と --debug の字は変えない。この項の Control/Status は、鍵・比べ・取消・割り込みの全部で運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）として読む",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md"
         ]

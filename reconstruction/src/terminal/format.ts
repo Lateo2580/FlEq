@@ -14,7 +14,7 @@ import type { BandRoles, ColorLevel, Paint, Role } from "./color";
 // line は数える出力（REPL の返事・起動の行）、echo は readline が書く echo と prompt（D-DROP で数えない）。
 // cancelled は地震の取消の報だけに sink が添える、同じ返信の U-Q の記録の震源名と発生時刻（P3-TL9-AC02 (2)。worker は U-Q の記録を読めない）。
 type TerminalUnit =
-  | Readonly<{ kind: "report"; report: TerminalReport; prompt: string | null; cancelled?: Readonly<{ name: string | null; originTimeRaw: string | null }>; unrecorded?: true }>
+  | Readonly<{ kind: "report"; report: TerminalReport; prompt: string | null; cancelled?: Readonly<{ name: string | null; originTimeRaw: string | null }>; unrecorded?: true; recovered?: true }>
   // nowMs は受信した時刻（wall の ms）。同時に進む EEW の 10 分の期限を電文の時刻でなく端末の時計で測る（P3-TL2-AC11）。
   | Readonly<{ kind: "eew"; subject: SubjectOutcome; prompt: string | null; nowMs: number }>
   | Readonly<{ kind: "line"; text: string }>
@@ -472,11 +472,11 @@ function forecastTable(areas: readonly TerminalTsunamiArea[], reportRaw: string 
   return kinds ? rowTable([{ header: "区分", min: 12 }, ...columns], rows, 1, cols) : rowTable(columns, rows, 0, cols);
 }
 
-function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, memory: Memory, ctx: Ctx): Rendered {
+function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, memory: Memory, ctx: Ctx, suffix: string): Rendered {
   const { head } = report, cancel = head.infoType === "取消", reportRaw = head.reportDateTimeRaw, level = tsunamiLevel(report), roles = BAND_ROLES[level], mark = operationMark(head.operation);
   // 帯の題名: 大津波警報・津波警報…（VTSE41）は段を名前に持つ Head/Title、ほかは Control/Title（末尾の「a」は電文の版の印なので外す）。
   const base = head.headType === "VTSE41" ? head.title ?? head.controlTitle : head.controlTitle?.replace(/a$/, "") ?? head.title;
-  const title = `${base ?? head.headType}${statusMark(mark)}${cancel ? " 取消" : ""}`;
+  const title = `${base ?? head.headType}${statusMark(mark)}${cancel ? " 取消" : ""}${suffix}`;
   const time = clockOf(reportRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId, mark);
   // 区分の覚えは同じ運用区分・EventID の前の VTSE41 だけ（P3-TL2-AC09）。取消で消す。
   const followKey = head.eventId == null ? null : `${head.operation}/${head.eventId.trim().split(/[ \t\n\r]+/)[0]}`; // P4-TME-AC06: 鍵は並びの先頭の番号
@@ -728,7 +728,7 @@ function shortSentence(raw: string | null): string {
   return rows.reduce((sentence, row, index) => row === "" ? sentence : sentence === "" ? row : `${sentence}${SENTENCE_JOIN.test(rows[index - 1]) && !SENTENCE_ITEM.test(row) ? "" : " "}${row}`, "")
     .replace(/(?<![ 　])[ 　]+(?=[、。])/g, "");
 }
-function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx): Rendered {
+function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx, suffix: string): Rendered {
   const { head } = report, mark = operationMark(head.operation);
   // P3-TL9-AC01・D-HEAD-TITLE: 熱中症警戒アラート・早期天候情報・気象警報・注意報時系列情報・気象防災速報（P4-TMK-AC04）は、県・現象・地方を持つ Head/Title を題名にして対象を付けない
   // （Control/Title は種類の一般の名前だけで、Body の最初の Area は報の全体の対象と違う）。Head/Title が空か無い報は今の形。
@@ -739,7 +739,7 @@ function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx)
   const target = (own == null && !vpww) || (head.headType === "VPBS50" && (head.infoType === "取消" || (head.headline ?? "").trim() === "")) ? report.target : null; // 気象防災速報の取消の文と、見出し文の無い報には区域名が無く、同じ都県の別の報と見分けられない（P4-TMK-AC04）
   // 版の印「（Ｒ０６）」「（Ｈ３０）」は題名から除く（Q-TO-S-1、P3-TL13-AC01）。
   const base = (own ?? head.controlTitle ?? head.title ?? head.headType).replace(/（[ＲＨ][０-９]+）/g, "");
-  const title = `${base}${statusMark(mark)}${head.infoType === "取消" ? " 取消" : ""}${target == null || target === "" ? "" : ` ${target}`}`;
+  const title = `${base}${statusMark(mark)}${head.infoType === "取消" ? " 取消" : ""}${target == null || target === "" ? "" : ` ${target}`}${suffix}`;
   const roles = BAND_ROLES[report.level];
   // 見出し文は省略しない（spec §5.4 の図）。取消の報は Body の取消の文を代わりに出す（Q-TO4-CANCEL。空は無いものとして見出し文）。
   const headline = shortSentence(report.cancelText == null || report.cancelText === "" ? head.headline : report.cancelText);
@@ -1114,8 +1114,8 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
             break;
           }
           case "report": {
-            const { report } = unit;
-            const block = report.kind === "seismic" ? seismic(report, ctx, unit.cancelled) : report.kind === "tsunami" ? tsunami(report, memory, ctx) : shortForm(report, ctx);
+            const { report } = unit, suffix = unit.recovered === true ? "（再取得）" : ""; // P4-TR-D-MARK・D-MARK-PLACE=A: 題名の全体の一番後ろ
+            const block = report.kind === "seismic" ? seismic(report, ctx, unit.cancelled) : report.kind === "tsunami" ? tsunami(report, memory, ctx, suffix) : shortForm(report, ctx, suffix);
             // P3-TCN-AC02・D-PLACE=B: 記録に入らなかった続報だけ、末尾の行の後に 1 行。compose の後に足すので末尾の再掲の数えに入らない。
             out += emit(paintBlock(unit.unrecorded === true ? { ...block, body: [...block.body, line(seg("保持できる量の上限に達したため、この情報は FlEq の中に保持していません", "warn"))] } : block, ctx, paint), unit.prompt);
             break;
