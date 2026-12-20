@@ -777,7 +777,7 @@ describe("P4-REPL-SAVE-OVERLAY-001 保存の失敗と、保存の途中の変更
 
 // P4-SINGLE-INSTANCE-001: host は偽物、保存先の socket（win32 は pipe）は本物。
 import { createHash } from "node:crypto";
-import { chmodSync, lstatSync, symlinkSync } from "node:fs";
+import { lstatSync, symlinkSync } from "node:fs";
 import { connect, createServer, type Socket } from "node:net";
 
 describe("P4-SINGLE-INSTANCE-001 同じ保存先の FlEq を 1 つに限る", () => {
@@ -844,7 +844,6 @@ describe("P4-SINGLE-INSTANCE-001 同じ保存先の FlEq を 1 つに限る", ()
     const second = occupy(endpoint());
     first.cut();
     await turnsUntil(() => second.sockets.length === 1);
-    await turns(10);
     vi.advanceTimersByTime(29_999);
     await turns(50);
     expect([state.code, stderr]).toEqual([null, WAITING]);
@@ -886,7 +885,8 @@ describe("P4-SINGLE-INSTANCE-001 同じ保存先の FlEq を 1 つに限る", ()
     symlinkSync(join(tmp, "other.sock"), endpoint());
     expect(await ncStart()).toBe(0);
     expect([stderr, lstatSync(endpoint()).isSymbolicLink()]).toEqual([UNPROVEN, true]);
-    // 繋ぐ権限の無い socket は、相手が動いていることがあるので消さない
+    // 繋ぐ権限の無い socket は、相手が動いていることがあるので消さない。root は権限を迂回して繋がるので、この場面を作れない。
+    if (process.getuid?.() === 0) return;
     rmSync(endpoint());
     await occupy(endpoint()).listening;
     chmodSync(endpoint(), 0);
@@ -895,6 +895,19 @@ describe("P4-SINGLE-INSTANCE-001 同じ保存先の FlEq を 1 つに限る", ()
   });
 
   // P4-SI-T03 contractBoundary (P4-SI-AC04 の 103 byte の境界)
+  it.skipIf(process.platform === "win32")("P4-SI-T03 (b) run.sock の path が 103 byte なら持って起動し、104 byte なら 1 行出して持たずに起動する", async () => {
+    for (const [bytes, line, made] of [[103, "", true], [104, UNPROVEN, false]] as const) {
+      const base = join(tmp, "d".repeat(bytes - Buffer.byteLength(join(tmp, "/fleq-next/run.sock")) - 1));
+      const sock = join(base, "fleq-next", "run.sock");
+      expect(Buffer.byteLength(sock)).toBe(bytes);
+      writeAt(join(base, "fleq-next"), SETTINGS);
+      vi.stubEnv("XDG_CONFIG_HOME", base);
+      expect(await ncStart()).toBe(0);
+      expect([stderr, lstatSync(sock, { throwIfNoEntry: false })?.isSocket() ?? false]).toEqual([line, made]);
+    }
+  });
+
+  // P4-SI-T03 contractBoundary (P4-SI-AC04: 切り詰めた名前が重なる 2 つの保存先)
   it.skipIf(process.platform === "win32")("P4-SI-T03 (b) 頭の 108 byte が同じ長い path の 2 つの保存先は、どちらも 1 行出して起動する", async () => {
     const names = ["a", "b"].map((tail) => `${"d".repeat(108)}${tail}`);
     const [a, b] = names.map((name) => Buffer.from(join(tmp, name, "fleq-next", "run.sock")));
