@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "2da054420a0675e3b0c71b402c447dc1c0df82d572dc0073c7aa8a900fdfd2aa",
+    "sha256": "234eb2a4cf1b9fd5e263b23a9bdf26a3b4c2e0c0bc574ae5fb8b51250afc908c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -155,7 +155,7 @@
     "contractId": "P4-SINGLE-INSTANCE-001",
     "mode": "implementation",
     "objective": "同じ保存先の FlEq が 2 つ同時に動いて、記録が巻き戻るのを止める（構造的欠陥台帳 209、外部レポートの E3。P4-SI-D-METHOD=A）。先に置く決まりは「地震の時に FlEq が 1 つも動いていない状態を作らない」。10:00 に端末で fleq を起動し、10:05 に別の端末で fleq を起動すると、2 つ目は復元も接続もせずに 40 秒まで待つ（P4-SI-D-SECOND=C）。その間に 1 つ目が quit・強制終了・起動の失敗のどれで終わっても、2 つ目がそのまま起動する。終わらなければ 1 行出して終わる。今のまま: 1 つだけの起動の動きと字（AC08 の差のほか）、fleq config・init・replay・watch、保存の形と手順、startP2Host の引数と戻り、旧築の fleq",
-    "baseOid": "unassigned",
+    "baseOid": "ebd2ef83ae3e46fb3abb743e50348c3d299dc971",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
