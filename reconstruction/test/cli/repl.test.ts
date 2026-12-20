@@ -739,3 +739,38 @@ describe("P4-REPL-SAVE-OVERLAY-001 REPL の保存が重ねる欄", () => {
     expect(await play({ ...REGION, ...before }, ...sessions)).toEqual({ ...REGION, promptClock: "clock", ...after });
   });
 });
+
+describe("P4-TERMINAL-WORDS-001 notify の一覧", () => {
+  // P4-TW-T01 regression (AC01): 実不具合の再発防止。14 字以上の名前と日本語がつながって出ていた。lgObservation は境界の 13 字。
+  it("P4-TW-T01 14 字以上の名前の後にも空白が 1 つある", async () => {
+    const repl = runRepl({ host: fakeHost(), settings: settingsOf(), savedMute: undefined, displayPort: 7789, clock: fakeClock().clock, onClose: () => {},
+      terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...terminalOptions() });
+    await type("notify");
+    await repl.idle();
+    repl.close();
+    expect(stdout.split("\n").filter((line) => /^ {2}(lgObservation|weatherWarningTimeseries|weatherExplanation|typhoon)/.test(line))).toEqual([
+      "  lgObservation 長周期地震動  ON (lgob)",
+      "  weatherWarningTimeseries 気象警報・注意報時系列  OFF (wwt)",
+      "  weatherExplanation 気象解説情報  OFF (we)",
+      "  typhoonAnalysis 台風解析・予報情報  OFF (ta)",
+      "  typhoonProbability 台風の暴風域に入る確率  OFF",
+    ]);
+  });
+});
+
+describe("P4-TERMINAL-MARKS-001 help の下位操作の一覧", () => {
+  // P4-TMK-T02 regression (AC02): 実不具合の再発防止。10 字以上の見出しと説明がつながって出ていた。<0-1440> は境界の 8 字。
+  it("P4-TMK-T02 長い見出しの後にも空白が 1 つあり、短い見出しの行は変わらない", async () => {
+    const repl = runRepl({ host: fakeHost(), settings: settingsOf(), savedMute: undefined, displayPort: 7789, clock: fakeClock().clock, onClose: () => {},
+      terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...terminalOptions() });
+    await type("help notify", "help mute", "help tipinterval");
+    await repl.idle();
+    repl.close();
+    expect(stdout.split("\n").filter((line) => /^ {6}[├└]─ </.test(line))).toEqual([
+      "      ├─ <category> 今の状態の表示 / on / off",
+      "      ├─ <category>:<level> 条件に当たる通知だけ鳴らしてミュート",
+      "      ├─ <duration> 指定時間ミュート (例: 30m, 1h)",
+      "      └─ <0-1440>  ヒント間隔を分で変更 (0で無効)",
+    ]);
+  });
+});

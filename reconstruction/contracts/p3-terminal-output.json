@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6c0fcf6019eca446611ae3df729d70b52ee5e298",
-    "sha256": "32d6acd5f0009044f710fdb90fdb4ead67abb9af27d839b31b99c0183978868f",
+    "sha256": "76d4b3e8dbbd37c4d753f5f2f819f161b709ca1e0e48ab4bb5283fa6e9c78795",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -42,7 +42,7 @@
       {
         "id": "P3-TO-D-ORIGIN",
         "kind": "統合担当",
-        "A": "端末に出すのは origin が live か replay の採った報と、P3-TL5-AC01 の満潮の報だけ。取り直し（origin recovery、owner-host の recoveryInput）の報と、起動の復元の outcome は出さない。止まっていた間の分は起動時のまとめ（AC14）で出す",
+        "A": "端末に出すのは origin が live か replay の採った報と、P3-TL5-AC01 の満潮の報だけ。取り直し（origin recovery、owner-host の recoveryInput）の報は、対象の段の警報の元になった報と、それを下げた・終わらせた・取り消した報だけを採用の時に出し、ほかは出さない（P4-TERMINAL-RECOVERED-WARNING-001、作者の答え 2026-12-20）。起動の復元の outcome は出さない。止まっていた間の分は起動時のまとめ（AC14）で出す",
         "B": "取り直しの報も 1 報ずつ出す",
         "recommended": "A",
         "provisional": "A",
@@ -191,7 +191,7 @@
         "provisional": "A",
         "status": "確定（作者）",
         "ruling": "作者の裁定 A（2026-11-03）",
-        "reason": "場面: 設定の testMode が including の端末に、14:00 に試験の EEW 警報が届く。A は帯が「緊急地震速報（警報）（試験） 第1報」になる。B は本物と同じ見た目で、見出し文が空の EEW では試験と分からない。spec の図は通常の報だけを描き、訓練・試験の見た目を決めていない（VTSE52 の図の「＊＊＊これは訓練です＊＊＊」は見出し文の字）"
+        "reason": "場面: 設定の testMode が including の端末に、14:00 に試験の EEW 警報が届く。A は帯が「緊急地震速報（警報）（試験） 第1報」になる。B は本物と同じ見た目で、見出し文が空の EEW では試験と分からない。spec の図は通常の報だけを描き、訓練・試験の見た目を決めていない（VTSE52 の図の「＊＊＊これは訓練です＊＊＊」は見出し文の字）。A の「Control/Status が「通常」でない報」は、decode が確かめた運用区分で見分ける（統合担当の決め、P4-TERMINAL-MARKS-001 の P4-TMK-D-MARK-SOURCE）"
       }
     ],
     "questionResolutions": [
@@ -492,7 +492,7 @@
       "REPL の入口・値の検査・設定の key と保存・prompt への当て方（C18 の発注 3、P3-TO-D-PROMPT）。分野 connection の key（P3-TO-D-CONN-NOTIFY、作者裁定 A。C18 の発注 3）",
       "設定した地域が一覧に載るときの印（H50 の区域の対応表の契約、Q-TO-REGION-MARK）",
       "画面（P4）の見せ方、当日地震履歴（Q-TO-H18）、新築の起動の script と配布の形（P3-TO-D-LOWMEM）",
-      "取り直しの報と起動の復元の報を 1 報ずつ出すこと（P3-TO-D-ORIGIN）",
+      "取り直しの報と起動の復元の報を 1 報ずつ出すこと（P3-TO-D-ORIGIN。対象の段の警報とその解除・下がり・取消だけは P4-TERMINAL-RECOVERED-WARNING-001 で出す）",
       "watch.mjs・telegram-gen・replay.mjs の変更（Q-TO-RW2）、spec 本体と計画の編集（AC18 の統合担当の分を除く）",
       "package.json・package-lock.json・tsconfig・vitest config の変更と新しい npm 依存"
     ],
@@ -544,7 +544,7 @@
       },
       {
         "id": "P3-TO-AC05",
-        "requirement": "【発注 1】緊急地震速報（spec の §5.1、Q-TO-EEW-1〜8）: (1) 材料は U-E の outcome の facts（report・serial・terminal・warningClass・prediction）。帯の段は警報が warning、予報が caution、取消が cancel (2) 図の 5 つ（警報の第 2 報〔37_01_01 を 2 報目として〕・予報の第 1 報・取消・最終報・PLUM）の行と順に合わせる。見出し文が空の報は見出し文の行を出さず、震源の行を最大予測震度の行より先に出す。仮定震源の報は M と深さを出さず、到達予想時刻の欄に Condition を短くして出す。地域の一覧の無い報は表の見出しも出さない。長周期階級の無い報はその項目を出さない。最大予測震度の変化の理由が 9 の取消でない報は、仮定震源の報を除き、要点の震源の行の下に補足の薄い字で「PLUM法による予測震度変化」の 1 行を出す（P3-TL9-AC03） (3) 前の報の値と矢印（「4 →」）は、端末が EventID ごとに覚えた前の報の最大予測震度と違うときだけ出す（覚えは P3-TO-D-CANCEL-PHRASE と同じ 64 件の表） (4) 取消の 3 行目は P3-TO-D-CANCEL-PHRASE。文の形は旧築の eewCancelTargetPhrase に合わせる (5) 特殊値: M と深さは description・condition から旧築と同じ文字（例「M8を超える」「ごく浅い」「700km以上」）にし、全角の英数字は半角にする。値が読めないときは「不明」と出し、項目を落とさない（O02 の特殊値） (6) 設定した地域が一覧に無いときは何も足さない（Q-TO-EEW-5）。一覧に載るときの印は本契約で作らない（Q-TO-REGION-MARK）",
+        "requirement": "【発注 1】緊急地震速報（spec の §5.1、Q-TO-EEW-1〜8）: (1) 材料は U-E の outcome の facts（report・serial・terminal・warningClass・prediction）。帯の段は警報が warning、予報が caution、取消が cancel (2) 図の 5 つ（警報の第 2 報〔37_01_01 を 2 報目として〕・予報の第 1 報・取消・最終報・PLUM）の行と順に合わせる。InfoType が「訂正」の報は、帯の題名の末尾に「 訂正」を付ける（並びは訓練・試験の印、報の番号、最終報、訂正。P4-TERMINAL-WORDS-001）。見出し文が空の報は見出し文の行を出さず、震源の行を最大予測震度の行より先に出す。仮定震源の報は M と深さを出さず、到達予想時刻の欄に Condition を短くして出す。地域の一覧は予測震度の強い順に並べる（P4-TERMINAL-MARKS-001）。地域の一覧の無い報は表の見出しも出さない。長周期階級の無い報はその項目を出さない。最大予測震度の変化の理由が 9 の取消でない報は、仮定震源の報を除き、要点の震源の行の下に補足の薄い字で「PLUM法による予測震度変化」の 1 行を出す（P3-TL9-AC03） (3) 前の報の値と矢印（「4 →」）は、端末が EventID ごとに覚えた前の報の最大予測震度と違うときだけ出す（覚えは P3-TO-D-CANCEL-PHRASE と同じ 64 件の表） (4) 取消の 3 行目は P3-TO-D-CANCEL-PHRASE。文の形は旧築の eewCancelTargetPhrase に合わせる (5) 特殊値: M と深さは description・condition から旧築と同じ文字（例「M8を超える」「ごく浅い」「700km以上」）にし、全角の英数字は半角にする。値が読めないときは「不明」と出し、項目を落とさない（O02 の特殊値） (6) 設定した地域が一覧に無いときは何も足さない（Q-TO-EEW-5）。一覧に載るときの印は本契約で作らない（Q-TO-REGION-MARK）",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md",
           "src/utils/cancel-target-phrase.ts",
@@ -578,7 +578,7 @@
       },
       {
         "id": "P3-TO-AC09",
-        "requirement": "【発注 2】短い形（spec の §5.4、Q-TO-S-1〜3）と処理できなかった報: (1) 9 unit（weather-current・weather-timeseries・landslide・flood・local-bulletins・typhoon・briefing・volcano・nankai）は帯の行・見出し文・末尾の行の 3 つ。帯は Control/Title から「（Ｒ」と全角数字と「）」の版の印を除いた題名と、対象（AC01 (3) の target）と発表時刻〔VPFT50・VPAW51・VPWP50・VPWW55〜61 は Head/Title から版の印を除いた題名で対象を付けない。Head/Title が無いか空なら今の形（VPWW55〜61 は Control/Title から版の印を除いた題名だけで対象を付けない）、P3-TL9-AC01・P3-TL12-AC01〕。末尾は種類のコードと PublishingOffice のまま（電文の空白も電文のまま。VXKO70 は半角の空白で連名）。VPWP50 の同じ便の 2 件以上は P3-TL11-AC01・AC03 のまとめの形（帯は Control/Title から版の印を除いた題名と「 N件」、その下に種類の行、末尾は「VPWP50 ・ N 官署」）にする。見出し文が空の報は見出し文の行を出さない。取消でない VPWW55〜61 は、Kind の Status が「解除」のものを見出し文の行の下に「<Kind の Name> 解除」と区域の並びの解除の行で出す（P3-TL12-AC03）。EventID は出さない (2) 帯の段は Q-TO-S-2 の表を、owner の terminalReport が unit ごとの読み方で level にする（特別警報・警戒レベル 5 相当・噴火警戒レベル 4・5 と噴火速報・巨大地震警戒は purple、危険警報・警戒レベル 4 相当・土砂災害の危険警報・噴火警戒レベル 3・巨大地震注意と調査中は warning、警報・警戒レベル 3 相当・噴火警戒レベル 2・竜巻注意情報〔区域が全部なしの解除の報、Body の Kind が 1〜255 個で全部が Code「0」か Name「なし」の報は plain、P3-TL9-AC04〕・記録的短時間大雨情報は caution、注意報・解除・気象解説・台風・噴火予報・南海トラフ地震関連解説情報は plain、取消は cancel）。unit ごとに読む要素（Kind の Code・Name、噴火警戒レベルの Code、情報の種類）を表にして成果物に書き、表の各行に fixture の例を 1 つ当てる。purple の帯は罫線を紫、帯の文字を白の地に黒にする (3) 図の 4 つ（VPWW55 福井・VXKO70 古座川・VFVO50 浅間山・VYSE50）の行に合わせる (4) P3-TO-D-UNREADABLE（作者裁定 A）: 返信の unit の view の unreadableCards のうち inputId がその入力のカードを、帯「━ 処理できなかった電文 <種類のコード> ━…━ HH:MM:SS 発表 ━」（発表時刻が無ければ「受信」、帯は地の色なし）と「<題名> を処理できませんでした。」（題名が無ければ種類のコード）の 2 行で出す。unknownType のカード（unit の受け持ちの表に無い型と notPorted の型。owner が U-M の view に置く）は選ばず、端末に出さない（P3-TL13-AC02） (5) P3-TO-D-STATUS-MARK（作者裁定 A）: Control/Status が通常でない報（EEW は outcome の subject の operation が normal でない報）の帯の題名の後ろに「（訓練）」「（試験）」を付ける",
+        "requirement": "【発注 2】短い形（spec の §5.4、Q-TO-S-1〜3）と処理できなかった報: (1) 9 unit（weather-current・weather-timeseries・landslide・flood・local-bulletins・typhoon・briefing・volcano・nankai）は帯の行・見出し文・末尾の行の 3 つ。帯は Control/Title から「（Ｒ」と全角数字と「）」の版の印を除いた題名と、対象（AC01 (3) の target）と発表時刻〔VPFT50・VPAW51・VPWP50・VPWW55〜61・VPBS50（P4-TERMINAL-MARKS-001。VPBS50 の取消だけは、「 取消」の後ろに最初の Area の名前を残す。Head/Title の無い VPBS50 は U-B が拒むので、この帯に来ない）は Head/Title から版の印を除いた題名で対象を付けない。Head/Title が無いか空なら今の形（VPWW55〜61 は Control/Title から版の印を除いた題名だけで対象を付けない）、P3-TL9-AC01・P3-TL12-AC01〕。末尾は種類のコードと PublishingOffice のままで、訓練・試験の報は最後に「 ・ 訓練」「 ・ 試験」を付ける（P4-TERMINAL-MARKS-001。電文の空白も電文のまま。VXKO70 は半角の空白で連名）。VPWP50 の同じ便の 2 件以上は P3-TL11-AC01・AC03 のまとめの形（帯は Control/Title から版の印を除いた題名と「 N件」、その下に種類の行、末尾は「VPWP50 ・ N 官署」）にする。見出し文が空の報は見出し文の行を出さない。取消でない VPWW55〜61 は、Kind の Status が「解除」のものを見出し文の行の下に「<Kind の Name> 解除」と区域の並びの解除の行で出す（P3-TL12-AC03）。EventID は出さない (2) 帯の段は Q-TO-S-2 の表を、owner の terminalReport が unit ごとの読み方で level にする（特別警報・警戒レベル 5 相当・噴火警戒レベル 4・5 と噴火速報・巨大地震警戒は purple、危険警報・警戒レベル 4 相当・土砂災害の危険警報・噴火警戒レベル 3・巨大地震注意と調査中は warning、警報・警戒レベル 3 相当・噴火警戒レベル 2・竜巻注意情報〔区域が全部なしの解除の報、Body の Kind が 1〜255 個で全部が Code「0」か Name「なし」の報は plain、P3-TL9-AC04〕・記録的短時間大雨情報は caution、注意報・解除・気象解説・台風・噴火予報・南海トラフ地震関連解説情報は plain、取消は cancel）。unit ごとに読む要素（Kind の Code・Name、噴火警戒レベルの Code、情報の種類）を表にして成果物に書き、表の各行に fixture の例を 1 つ当てる。purple の帯は罫線を紫、帯の文字を白の地に黒にする (3) 図の 4 つ（VPWW55 福井・VXKO70 古座川・VFVO50 浅間山・VYSE50）の行に合わせる (4) P3-TO-D-UNREADABLE（作者裁定 A）: 返信の unit の view の unreadableCards のうち inputId がその入力のカードを、帯「━ 処理できなかった電文 <種類のコード> ━…━ HH:MM:SS 発表 ━」（発表時刻が無ければ「受信」、帯は地の色なし）と「<題名> を処理できませんでした。」（題名が無ければ種類のコード）の 2 行で出す。unknownType のカード（unit の受け持ちの表に無い型と notPorted の型。owner が U-M の view に置く）は選ばず、端末に出さない（P3-TL13-AC02） (5) P3-TO-D-STATUS-MARK（作者裁定 A）: decode が確かめた運用区分が通常でない報（EEW は outcome の subject の operation、ほかは head.operation。Control/Status の生の字では見分けない、P4-TERMINAL-MARKS-001）の帯の題名の後ろに「（訓練）」「（試験）」を付ける",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md"
         ]
@@ -690,7 +690,7 @@
           "P3-TO-AC06",
           "P3-TO-AC01"
         ],
-        "behavior": "受入条件（spec §5.2 の図）。reconstruction/test/terminal/seismic.test.ts で、5 つの fixture（32-35_01_03 VXSE53・32-35_07_01 VXSE51・32-35_01_02 VXSE52・selected_xml の 78_01_01 VXSE62・32-35_03_02 VXSE61）を decodeMaterial に通して terminalReport を作り、色 0・80 桁で整形した行が図の行と一致する。VXSE53 の帯の段が warning（最大震度 5 弱）"
+        "behavior": "受入条件（spec §5.2 の図）。reconstruction/test/terminal/seismic.test.ts で、5 つの fixture（32-35_01_03 VXSE53・32-35_07_01 VXSE51・32-35_01_02 VXSE52・selected_xml の 78_01_01 VXSE62・32-35_03_02 VXSE61）を decodeMaterial に通して terminalReport を作り、色 0・80 桁で整形した行が図の行と一致する（訓練の報の末尾の行の「 ・ 訓練」は図に無い、P4-TERMINAL-MARKS-001）。VXSE53 の帯の段が warning（最大震度 5 弱）"
       },
       {
         "testId": "P3-TO-T03",
@@ -699,7 +699,7 @@
           "P3-TO-AC07",
           "P3-TO-AC01"
         ],
-        "behavior": "受入条件（spec §5.3 の図）。reconstruction/test/terminal/tsunami.test.ts で、32-39_11_02 VTSE41・32-39_11_10 VTSE51・32-39_12_05 VTSE52 から作った行が図の行と一致し（図の「（この後…）」は実物の行）、VTSE41 の帯の段が purple"
+        "behavior": "受入条件（spec §5.3 の図）。reconstruction/test/terminal/tsunami.test.ts で、32-39_11_02 VTSE41・32-39_11_10 VTSE51・32-39_12_05 VTSE52 から作った行が図の行と一致し（図の「（この後…）」は実物の行。訓練の VTSE52 の末尾の行の「 ・ 訓練」は図に無い、P4-TERMINAL-MARKS-001）、VTSE41 の帯の段が purple"
       },
       {
         "testId": "P3-TO-T04",

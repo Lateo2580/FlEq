@@ -415,7 +415,7 @@ async function run() {
   // P4-EEW2-AC08（E0 1b）: 製品の緊急地震速報の source の描画。2 件（区域の行に cd を含む）と取消の小さい形で字が行からはみ出さず、行の和がカードの高さ。6 件と待ち 1 件で件数の箱
   const eewCard = (i, extra = {}) => ({ eventId: "2099010100000" + i, operation: "normal", letter: "ABCDEF"[i], warning: i === 0, serial: 3, final: false,
     reportTime: "2099-01-01T09:00:10+09:00", max: { f: 7, t: 10 }, hypo: { text: "熊本県天草・芦北地方", cut: false }, mag: { v: "6.6", desc: null, cut: false },
-    depth: { v: "40", desc: null, cut: false }, epi: null, assumed: false, detectOnly: false, place: null, lg: { f: null, t: null }, unread: false, marks: [],
+    depth: { v: "-40000", desc: null, cut: false }, epi: null, assumed: false, detectOnly: false, place: null, lg: { f: null, t: null }, unread: false, marks: [],
     unknownAreas: 0, dupAreas: 0, ref: { id: "x" + i, rev: "y" }, cancel: null, slot: { column: i < 3 ? "right" : "left", row: i % 3 }, mini: [["740", 7]], ...extra });
   const area = (c, f, cd = null, ks = 0) => ({ c, f, t: f, cd: cd == null ? null : { text: cd, cut: false }, ks, at: "2099-01-01T09:00:20+09:00", lg: { f: null, t: null } });
   const cancelled = (i) => eewCard(i, { cancel: { at: "2099-01-01T09:01:00+09:00", text: { text: "先ほどの、緊急地震速報（地震動予報）を取り消します。", cut: false }, form: "small" } });
@@ -434,7 +434,7 @@ async function run() {
   server.publishWire(eewSnapshot(49, [eewCard(0, { rows: [area("412", 6), area("740", 9, "震".repeat(12), 1)] })], 0), true);
   // 一覧の 2 行が出て、Condition の字が切られずに出ていることも見る（出ないまま字のはみ出しだけを見ると Pass になった。ヘルツの 3 巡目の P2）
   const listed = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:49", "mark").length === 1`)
-    && await evaluate(`document.querySelectorAll(".fx-eew .fx-eew-arearow").length === 2 && document.querySelector(".fx-eew .fx-eew-cd")?.textContent === ${JSON.stringify("震".repeat(12))}`);
+    && await evaluate(`document.querySelectorAll(".fx-eew .fx-eew-arearow").length === 2 && document.querySelector(".fx-eew .fx-eew-cd")?.textContent.replaceAll("\\n", "") === ${JSON.stringify("震".repeat(12))}`);
   check("P4-EEW2 長い区域名と 36 byte の Condition の大カードは一覧の 2 行が出て、字が行からはみ出さない", listed && await probe(fits), "list rows big");
 
   // 固定の字の表（eew-cards.ts の FIXED）の幅が、本物の書体で量った幅以上か。代わりの書体では量らない
@@ -460,10 +460,12 @@ async function run() {
     desc: (t) => ({ depth: { v: "x", desc: t, cut: true } }),
     cancel: (t, count) => ({ cancel: { at: "2099-01-01T09:01:00+09:00", text: { text: t, cut: true }, form: count === 1 ? "one" : "small" } }),
   };
+  const LONG_TEXTS = ".fx-eew-text > span, .fx-eew-cd, .fx-eew-name, .fx-eew-area, .fx-eewc-area, .fx-eew-place, .fx-eew-hypo, .fx-eew-sub, .fx-eew-line .fx-eewc-b, .fx-eew-cancelrow .fx-eewc-b";
   const limitRead = `[...document.querySelectorAll(".fx-eew, .fx-eewc")].map((card) => { const c = card.getBoundingClientRect(), rows = [...card.querySelectorAll(".row")];
     const at = [...card.querySelectorAll(".fx-eewc-time")].find((t) => /発表$/.test(t.textContent)), a = at?.getBoundingClientRect(), atRow = at?.closest(".row");
     return { over: rows.filter((r) => r.scrollHeight > r.clientHeight + 1).length, below: Math.round((rows.at(-1).getBoundingClientRect().bottom - c.bottom) * 10) / 10,
-      at: a != null && a.top >= c.top - 0.5 && a.bottom <= c.bottom + 0.5 && atRow.scrollHeight <= atRow.clientHeight + 1 }; })`;
+      at: a != null && a.top >= c.top - 0.5 && a.bottom <= c.bottom + 0.5 && atRow.scrollHeight <= atRow.clientHeight + 1, /* P4-EEWL-T02 (2): white-space が pre なのは長さの変わる字と改行を含む字だけ。違う字の class を返す */
+      wrong: [...card.querySelectorAll("span")].filter((t) => t.childElementCount === 0 && (t.matches(${JSON.stringify(LONG_TEXTS)}) || t.textContent.includes("\\n")) !== (getComputedStyle(t).whiteSpace === "pre")).map((t) => t.className || t.parentElement.className) }; })`;
   let sequence = 49;
   for (const [field, make] of Object.entries(FIELDS)) for (const [kindName, ch] of KINDS) for (const training of [false, true]) for (const count of [1, 2, 3]) {
     // 1 件は区域の一覧（412・622 を予測震度 4）を持つ大カード。一覧を出す報で 1 行も出なければ Fail（作者の裁定 2026-12-16 問い 2 A、ヘルツの 4 巡目の P2）
@@ -476,7 +478,7 @@ async function run() {
     const read = painted ? await probe(limitRead) : null;
     const rowsIn = listed ? await evaluate(`(() => { const c = document.querySelector(".fx-eew").getBoundingClientRect(); return [...document.querySelectorAll(".fx-eew .fx-eew-arearow")].filter((r) => r.getBoundingClientRect().bottom <= c.bottom + 0.5).length; })()`) : null;
     const shown = field === "cond" && count === 3 ? true : await evaluate(`[...document.querySelectorAll(".fx-eew, .fx-eewc")].some((card) => card.textContent.includes(${JSON.stringify(ch.repeat(5))}))`);
-    const placed = read != null && read.length === count && read.every((card) => card.over === 0 && card.below <= 0.5 && card.at) && (!listed || rowsIn >= 1);
+    const placed = read != null && read.length === count && read.every((card) => card.over === 0 && card.below <= 0.5 && card.at && card.wrong.length === 0) && (!listed || rowsIn >= 1);
     check(`P4-EEW2 上限 ${field} ${kindName}${training ? " 訓練" : ""} ${count} 件`, placed && shown, JSON.stringify({ shown, read, rowsIn }));
   }
 
@@ -506,6 +508,35 @@ async function run() {
     check(`P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 で震源が「…」で切れ、一覧が 1 行以上、発表時刻の字より上に出る`,
       painted && value != null && value.cut && value.rows >= 1 && value.atTop != null && value.atTop >= -0.5 && value.atBottom <= value.height + 0.5 && value.bottom <= value.atTop + 0.5
         && value.rowTop != null && Math.abs(value.rowTop - 448) <= 1, JSON.stringify({ painted, value }));
+  }
+
+  // P4-EEWL-T02: 計算で決めた行が、そのまま画面の行になる。期待の行は字で書く（計算や描いた結果から取らない）。
+  // 行ごとに字の矩形の上端が 1 つで、前の行より下にあり、欄（box）の内側の右端と行の箱の下端を越えない
+  const lineRead = (selector, box) => `(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (el == null) return null;
+    const boxEl = el.closest(${JSON.stringify(box)}), right = boxEl.getBoundingClientRect().right - parseFloat(getComputedStyle(boxEl).paddingRight), bottom = el.closest(".row").getBoundingClientRect().bottom;
+    let at = 0, above = -Infinity;
+    return el.textContent.split("\\n").map((line) => { const range = document.createRange(); range.setStart(el.firstChild, at); range.setEnd(el.firstChild, at + line.length); at += line.length + 1;
+      const rects = [...range.getClientRects()], top = rects[0]?.top, ok = rects.length > 0 && top > above + 1 && rects.every((r) => Math.abs(r.top - top) < 0.5 && r.right <= right + 0.5 && r.bottom <= bottom + 0.5);
+      above = top; return { line, ok }; }); })()`;
+  const cancelText = (text) => [eewCard(0, { cancel: { at: "2099-01-01T09:01:00+09:00", text: { text, cut: false }, form: "one" } })];
+  const BODY = ".fx-eew-text > span";
+  for (const [name, cards, reads] of [
+    ["取消の本文（句点と読点と括弧）", cancelText("誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。"), [[BODY, ".row", ["誤報のため、緊急地震速報（警報）", "を取り消します。", "強い揺れは来ません。"]]]],
+    // 実の幅が計算の幅よりずっと狭い字。画面が折る形（normal）では行の区切りが消えて 1 行になる
+    ["取消の本文（半角の i 40 字）", cancelText("i".repeat(40)), [[BODY, ".row", ["iiiiiiiiiiiiiiii", "iiiiiiiiiiiiiiii", "iiiiiiii"]]]],
+    ["小さい形の取消の震源", [{ ...cancelled(0), hypo: { text: "山梨県東部・富士五湖東方沖", cut: false } }, eewCard(1)], [[".fx-eewc.is-cancel .fx-eew-cancelrow .fx-eewc-b", ".fx-eew-stack", ["震源 山梨県東部・", "富士五湖東方沖"]]]],
+    ["大カードの Condition と 40px の区域名", [eewCard(0, { rows: [area("412", 6), area("740", 5, "震震、震震震震震震震震震")] })],
+      [[".fx-eew .fx-eew-cd", ".fx-eew-col", ["震震、", "震震震震震震震震", "震"]], [".fx-eew-maxrow .fx-eew-area", ".fx-eew-maxrow", ["山梨県東部・", "富士五湖"]], [".fx-eew .fx-eew-name", ".fx-eew-col", ["山梨県東部・", "富士五湖"]]]],
+  ]) {
+    sequence += 1;
+    server.publishWire(eewSnapshot(sequence, cards, 0), true);
+    const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+    const read = painted ? await probe(limitRead) : null;
+    const drawnLines = [];
+    for (const [selector, box, expected] of reads) drawnLines.push({ expected, drawn: painted ? await probe(lineRead(selector, box)) : null });
+    check(`P4-EEWL-T02 ${name}: 計算の行がそのまま画面の行で、欄と行の箱を越えない`,
+      drawnLines.every(({ expected, drawn }) => drawn != null && JSON.stringify(drawn.map(({ line }) => line)) === JSON.stringify(expected) && drawn.every(({ ok }) => ok)), JSON.stringify(drawnLines));
+    check(`P4-EEWL-T02 ${name}: 長さの変わる字だけが white-space: pre`, read != null && read.length === cards.length && read.every((card) => card.wrong.length === 0), JSON.stringify(read));
   }
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る

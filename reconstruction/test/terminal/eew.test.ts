@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { band, eewUnits, filled, plain, rule, terminal } from "./terminal-fixture";
+import { band, eewUnits, filled, plain, reportOf, reportUnit, rule, terminal } from "./terminal-fixture";
 
 // 期待の行の作り方: spec §5.1 の図の行の順・項目・区切りに、fixture の値を当てた（罫線は 80 桁に伸ばす）。
 // 図の警報（第2報・M6.6）は 37_01_02 の実物で、前の報（37_01_01）の値からの変化が「旧 → 新」になる。予報・最終報・PLUM・取消は図の値のまま。
@@ -178,5 +178,95 @@ describe("P3-TLO-T01 長周期階級の To が無い", () => {
       transform: (xml: string) => xml.replace(/<ForecastLgInt><From>1<\/From><To>1<\/To><\/ForecastLgInt>/g, "<ForecastLgInt><From>over</From></ForecastLgInt>") }])[0]).map(plain);
     expect([lines.includes("  震源: 豊後水道 ・ M5.8 ・ 深さ30km ・ 長周期階級 over"),
       lines.some((text) => text.includes("大分県中部") && text.endsWith("階級over")), lines.some((text) => text.includes("程度以上"))]).toEqual([true, true, false]);
+  });
+});
+
+describe("P4-TERMINAL-WORDS-001 訂正の報の題名", () => {
+  const FOURTH = "77_01_04_240613_VXSE45.xml";
+  const corrected = (xml: string): string => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>");
+  // 番号を進める。InfoType だけを替えた報は、同じ版で中身が違うので unit が保留して出さない（Q-TW-FACTS (6)）。
+  const fifth = (xml: string): string => corrected(xml).replace("<Serial>4</Serial>", "<Serial>5</Serial>");
+
+  it("P4-TW-T02 acceptance / AC02・AC03: 題名の末尾に「訂正」が題名と同じ色と太さで付き、次の報には残らない。56 桁で訓練・最終報と重なると時刻は次の行で、20 行に届いて再掲が付く", () => {
+    const print = terminal();
+    expect(eewUnits([FOURTH, { path: FOURTH, transform: fifth }, "77_01_26_240613_VXSE45.xml"]).map((units) => print(units)[1])).toEqual([
+      band("緊急地震速報（警報） 第4報", "23:14:59"), band("緊急地震速報（警報） 第5報 訂正", "23:14:59"), band("緊急地震速報（警報） 第26報", "23:15:38")]);
+    const trainingFinal = (xml: string): string => fifth(xml).replace("<Status>通常</Status>", "<Status>訓練</Status>")
+      .replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>");
+    const narrow = terminal(56, 3)(eewUnits([{ path: FOURTH, transform: trainingFinal }])[0]).map((text) => plain(text).trim());
+    expect([...narrow.slice(1, 3), ...narrow.slice(-3)]).toEqual(["緊急地震速報（警報）（訓練） 第5報 最終報 訂正", "23:14:59 発表",
+      "最大予測震度 5弱  愛媛県南予", "強い揺れに警戒してください。（23:14:59 発表・訓練）", "VXSE45 ・ ID 20240417231454 ・ 訓練"]);
+    // 最終報でない訓練の報: 19 行なので再掲は付かず、題名の行が流れる 19 行の端末で印が残るのは末尾の行だけ（P4-TW-AC03 (7)）。
+    const training = (xml: string): string => fifth(xml).replace("<Status>通常</Status>", "<Status>訓練</Status>");
+    const low = terminal(56, 0)(eewUnits([{ path: FOURTH, transform: training }])[0]);
+    expect([low.length, ...low.slice(-2)]).toEqual([20, rule(56), "VXSE45 ・ ID 20240417231454 ・ 訓練"]);
+    // 色あり: 題名の頭から「訂正」まで 1 つの太字の並び（予報は塗らない帯、警報は塗る帯）。
+    const colored = (path: string, transform: (xml: string) => string): string => terminal(80, 3)(eewUnits([{ path, transform }])[0])[1];
+    expect(colored("77_01_01_240613_VXSE45.xml", corrected)).toContain("\x1b[1m緊急地震速報（予報） 第1報 訂正\x1b[22m");
+    expect(colored(FOURTH, fifth)).toContain("\x1b[1m 緊急地震速報（警報） 第5報 訂正 ");
+  });
+
+  it("P4-TW-T03 contractBoundary / AC04・AC02: VXSE45 の後の VXSE43 は訂正でも出ず、VXSE45 を受けていない端末では「訂正」が付いて出る。地震の訂正の題名には付かない", () => {
+    const print = terminal();
+    const [fourth, warning] = eewUnits([FOURTH, { path: "37_01_02_240613_VXSE43.xml", transform: corrected }]);
+    print(fourth);
+    expect(warning).toHaveLength(1);
+    expect(print(warning)).toEqual([""]);
+    expect(terminal()(warning)[1]).toBe(band("緊急地震速報（警報） 第2報 訂正", "23:15:10"));
+    expect(terminal()([reportUnit(reportOf("synthetic_VXSE53_correction.xml", "U-Q"))])[1]).toBe(band("震源・震度に関する情報", "16:35:00"));
+  });
+});
+
+describe("P4-TERMINAL-MARKS-001 緊急地震速報の表の並び", () => {
+  it("P4-TMK-T03 acceptance / AC03: 区域は予測震度の強い順で、同じ値は電文の順。行の中の組は変わらない", () => {
+    const big = terminal()(eewUnits(["77_01_26_240613_VXSE45.xml"])[0]);
+    expect.soft(big.slice(big.findIndex((text) => text.startsWith("予測震度 ")) + 1).slice(0, 10)).toEqual([
+      "6弱         愛媛県南予        23:15:04      階級1",
+      "5強         高知県西部        23:15:05      階級1",
+      "5弱〜5強    大分県南部        到達と推測    階級1",
+      "5弱〜5強    愛媛県中予        到達と推測",
+      "5弱         大分県中部        到達と推測    階級2",
+      "5弱         宮崎県北部平野部  23:15:10      階級1",
+      "4〜5弱      大分県北部        到達と推測    階級1",
+      "4〜5弱      愛媛県東予        到達と推測",
+      "4〜5弱      山口県東部        到達と推測    階級1",
+      "4〜5弱      広島県南西部      到達と推測    階級1"]);
+    expect.soft(big[2]).toBe("最大予測震度 6弱  愛媛県南予"); // 要点の行（末尾の再掲にも同じ字があるので場所で見る）
+
+    // 実の電文に無い値（不明・空・片側だけ不明・程度以上・0）は、区域ごとの ForecastInt を書き換えた合成の報で見る。
+    const values: readonly (readonly [string, string])[] = [["愛媛県南予", "<From>不明</From><To>不明</To>"], ["高知県西部", "<To>over</To>"],
+      ["大分県南部", "<From>不明</From><To>7</To>"], ["大分県中部", "<From>0</From><To>0</To>"], ["愛媛県中予", "<From>5-</From><To>5-</To>"],
+      ["大分県北部", "<From>5-</From><To>over</To>"], ["愛媛県東予", "<From>4</From><To>5+</To>"], ["山口県東部", "<From>5+</From><To>5+</To>"],
+      ["広島県南西部", "<From>5-</From><To>不明</To>"]];
+    const transform = (xml: string): string => {
+      const at = xml.indexOf("<Forecast>");
+      return xml.slice(0, at) + values.reduce((body, [name, value]) => {
+        const next = body.replace(new RegExp(`(<Name>${name}</Name>.*?<ForecastInt>).*?(</ForecastInt>)`, "s"), `$1${value}$2`);
+        expect(next).not.toBe(body);
+        return next;
+      }, xml.slice(at));
+    };
+    const [mixed] = eewUnits([{ path: "77_01_04_240613_VXSE45.xml", transform }]);
+    const wide = terminal()(mixed), narrow = terminal(30)(mixed);
+    expect.soft(wide.slice(wide.findIndex((text) => text.startsWith("予測震度 ")) + 1).slice(0, 9)).toEqual([
+      "不明〜7      大分県南部    23:15:03",
+      "5強          山口県東部    23:15:13",
+      "4〜5強       愛媛県東予    23:15:13",
+      "5弱程度以上  大分県北部    23:15:09",
+      "5弱          愛媛県中予    23:15:08",
+      "5弱〜不明    広島県南西部  23:15:19",
+      "0            大分県中部    23:15:04      階級1",
+      "不明         愛媛県南予    到達と推測",
+      "             高知県西部    23:15:02"]);
+    expect.soft(narrow.slice(narrow.indexOf("大分県南部")).slice(0, 18)).toEqual([
+      "大分県南部", "  不明〜7  23:15:03",
+      "山口県東部", "  5強  23:15:13",
+      "愛媛県東予", "  4〜5強  23:15:13",
+      "大分県北部", "  5弱程度以上  23:15:09",
+      "愛媛県中予", "  5弱  23:15:08",
+      "広島県南西部", "  5弱〜不明  23:15:19",
+      "大分県中部", "  0  23:15:04  階級1",
+      "愛媛県南予", "  不明  到達と推測",
+      "高知県西部", "  23:15:02"]);
   });
 });

@@ -1,7 +1,7 @@
 // P3-TERMINAL-OUTPUT-001（C19、B13）: 端末の出力の材料と、REPL（C18 の発注 3）へ渡す口。
 // 見た目と文面の真実源は docs/specs/cli-terminal-output.md。値は電文の生の文字（scalar の文字そのまま、正規化しない）で、要素が無ければ null。
 // 整形・特殊値の読み・半角への寄せは端末の側（reconstruction/src/terminal/）が持つ。
-// TerminalReport は owner が decode した報から作り、inputDone の返信で publisher へ運ぶ（P3-TO-D-MATERIAL）。state・codec・view・診断・通知の payload に入れない。
+// TerminalReport は owner が decode した報から作り、inputDone の返信と、取り直しの採用の返信（P4-TERMINAL-RECOVERED-WARNING-001）で publisher へ運ぶ（P3-TO-D-MATERIAL）。state・codec・view・診断・通知の payload に入れない。
 
 import type { Operation } from "./p1-parser-boundary.types";
 import type { EewLogField } from "./p3-cli-repl.types";

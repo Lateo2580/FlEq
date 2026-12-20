@@ -135,7 +135,7 @@ type CompositionOptions = Readonly<{
   reportFailure?: (event: DiagnosticEvent) => void;
   onMeasurements?: (measurements: readonly CheckpointMeasurement[]) => void;
   // Each parser input once its owner answered and the mailbox settled it (the host's T2/decode/processing records).
-  onInputDone?: (reply: InputDone) => void;
+  onInputDone?: (reply: InputDone) => void; onRecoveryDone?: (reply: RecoveryDone) => void; // P4-TR-D-GATE=A: 反映した取り直しの返信だけ（数えるだけにした遅い返信は渡さない）
   // P3-C4-AC04（E14・E15）の観測。測定の時（host の config.observe があるとき）だけ渡し、無ければ時刻取得・包み・記録を作らない。
   measure?: (observation: Extract<P2HostObservation, { kind: "checkpointGrant" | "writeCount" | "shutdownSummaryWrite" | "notificationAdoption" | "generationRaised" }>) => void;
   // P2-A3-A8-LINK: without it snapshots are still projected (state kept) but not published.
@@ -390,7 +390,7 @@ class RuntimeCompositionRoot {
   // P3-NL-D-SOUND-BACKEND=B: run の中だけの音の backend の位置（保存しない）。probe で鳴った backend から始める。
   private readonly soundBackend: SoundBackend = { index: 0 };
   private readonly onMeasurements: (measurements: readonly CheckpointMeasurement[]) => void;
-  private readonly onInputDone: (reply: InputDone) => void;
+  private readonly onInputDone: (reply: InputDone) => void; private readonly onRecoveryDone: (reply: RecoveryDone) => void;
   private current: PublisherState | null = null;
   private runId: string | null = null;
   // An owner that stopped before startRuntime completed rejects it (P3-C3A-AC01); later stops are per owner (C3b AC02).
@@ -451,7 +451,7 @@ class RuntimeCompositionRoot {
     this.notificationCalls = options.notificationCalls ?? { selectNotificationAttempt, applyNotificationResult }; this.notificationGate = options.notificationGate;
     this.notificationAdapter = options.notificationAdapter ?? { run: runNotificationAttempt, abort: abortNotificationAttempt };
     this.onMeasurements = options.onMeasurements ?? (() => {});
-    this.onInputDone = options.onInputDone ?? (() => {});
+    this.onInputDone = options.onInputDone ?? (() => {}); this.onRecoveryDone = options.onRecoveryDone ?? (() => {});
     this.mailbox = options.mailbox ?? new Mailbox();
     this.mailboxCompleted = this.mailbox.stats(0).completed;
     this.display = options.display;
@@ -652,7 +652,7 @@ class RuntimeCompositionRoot {
         // P3-REC-AC05: 返信の output（採用の mirror・負の証拠・診断）を反映してから待っている取り直しへ渡す。P3-RB-AC02: 採用の返信は反映の前に同期で穴を解き（反映の後の権が上がった世代を解決の前の境界で書かないように。microtask の順に頼らない）、権の除外は反映の後に外す。
         const waiting = this.recoveryReplies.get(reply.recoveryId);
         this.recoveryReplies.delete(reply.recoveryId); waiting?.settle?.(reply);
-        this.ownerOutput(place, reply.output, null);
+        if (this.ownerOutput(place, reply.output, null)) this.onRecoveryDone(reply);
         if (waiting?.settle != null) this.adoptWaiting = null; waiting?.done(reply);
         break;
       }
