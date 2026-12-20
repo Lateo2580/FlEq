@@ -15,8 +15,8 @@ type PromptItem = Readonly<{ band: Band; kind: string; text: string }>;
 type PromptUnit = "U-T" | "U-N" | "U-V" | "U-W" | "U-R" | "U-L";
 // AC01: 載せる 6 unit だけを読む（U-E・U-Q は型でも読めない）。
 type PromptMirror = Readonly<Record<PromptUnit, Readonly<{ view: RuntimeUnitView }>>>;
-// 括弧の中の字。full は今の字、narrow は入らないときの項目の枠の頭、spare は足す最後の 1 枠、bare は時計を外した頭（切断中は外さないので null）。
-// role はこの字の色（Q-TO6-COLOR: 切断の字は connLost、時計・ミュートの字は色なし）。mark は先頭の 1 字（回線の印）の色で、無ければ null（Q-TO8-PULSE）。
+// 括弧の中の字。full は今の字、narrow は入らないときの項目の枠の頭、spare は足す最後の 1 枠、bare は時計を外した頭（切断中は外さないので null）。急ぐ側の owner の停止中は full・narrow・bare が順に短くなる停止の字で、spare は null（P4-OSS-AC03）。
+// role はこの字の色（Q-TO6-COLOR: 切断の字と停止の字は connLost、時計・ミュートの字は色なし）。mark は先頭の 1 字（回線の印）の色で、無ければ null（Q-TO8-PULSE）。
 type PromptForms = Readonly<{ full: string; narrow: string; spare: string | null; bare: string | null; role: Role | null; mark: Role | null }>;
 
 // AC02 (2): 段の中の分野の順。
