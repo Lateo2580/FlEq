@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2b19e7dc1278adf410b40c1e0babb5b8e1dda5f3",
-    "sha256": "7d03ac275f8b3b4a1bcaf0cf5f8c86c4eb2abee90e1c840b5c1cd3c906152683",
+    "sha256": "cf838352f5fe7d125420c2308b4b372daadc87c9674c157ce8a7856fd0ff8347",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -178,7 +178,7 @@
     "contractId": "P4-OWNER-STOP-STATE-001",
     "mode": "implementation",
     "objective": "緊急地震速報・津波・南海トラフ・火山の処理（急ぐ側の owner）が止まった後、止まっていることを端末の入力の行と status に、起動し直すまで出し続ける（構造的欠陥台帳 204、外部レポートの D3。字は作者の答え P4-OSS-D-ORDER・D-NARROW-56・D-STATUS）。今は、止まったときの帯が 1 回出るだけで、帯が流れるか出力の列の上限で落ちると、入力の行は時計、status は「接続中」のままになる。帯・デスクトップ通知・音の 1 回（P3-OSN-AC02）と、断った緊急地震速報を 1 報ずつ出さないことは変えない",
-    "baseOid": "unassigned",
+    "baseOid": "cf0eac63e3367c457485e3fb5ae0b02d142e489a",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
