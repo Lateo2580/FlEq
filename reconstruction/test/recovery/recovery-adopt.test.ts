@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ClockReading, MailboxEnvelope, RuntimeUnitId } from "../../contracts/p2-shared-runtime.types";
 import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
@@ -1606,8 +1606,8 @@ const bandTitle = (line: string) => /^━ (.*?) ━/.exec(line)?.[1] ?? null;
 
 const trOpen: (() => Promise<void>)[] = [];
 const closeTerminals = async () => { for (const close of trOpen.splice(0)) await close(); };
-async function trWorld(startMs: number, probe = true) {
-  const t = await setup(undefined, undefined, probe, ["telegram.earthquake", "telegram.weather", "telegram.volcano"], startMs);
+async function trWorld(startMs: number, probe = true, files?: MemoryFiles) {
+  const t = await setup(files, undefined, probe, ["telegram.earthquake", "telegram.weather", "telegram.volcano"], startMs);
   const renderer = createRenderer(0), lines: string[] = [];
   const terminal = createTerminalOutput({ clock: () => t.now, tipInterval: 0, notify: async () => {},
     write: (batch, done) => { const text = renderer.render({ ...batch, columns: 80 }); if (text !== "") lines.push(...text.replace(/\n$/, "").split("\n")); done(); } });
@@ -1867,5 +1867,132 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
     g.moveTo(Date.parse(day("07:21")));
     expect(recoveredTitles(await g.recover([both("07:20")]))).toHaveLength(1);
     expect(await g.live(both("07:30"))).toEqual([]);
+  }, 120_000);
+});
+
+// P4-WEATHER-RESTART-CONFIRM-001: 保存 → 再起動 → startupPlan → walkList → 採用を、製品の root と owner に通す。試験が返すのは一覧の応答と本文だけ。
+import { ListRequestLane, startupPlan, walkList } from "../../src/recovery/recovery";
+const listAnswer = vi.hoisted(() => ({ text: (_path: string): string => "" }));
+vi.mock("../../src/host/dmdata-rest", async (original) => ({ ...await original<typeof import("../../src/host/dmdata-rest")>(),
+  exchange: async (_method: string, path: string) => ({ kind: "answered", status: 200, text: listAnswer.text(path), bytes: new Uint8Array(), date: null, retryAfter: null, contentType: "application/json" }) }));
+
+describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", () => {
+  afterEach(closeTerminals);
+  type Sent = Readonly<{ id: string; text: string }>;
+  const day = (time: string) => `2026-08-30T${time}:00+09:00`;
+  const BIG = uwText("15_18_01_250630_VPWS50"), FUKUI = uwText("18_00_01_260830_VPWW55_fukui_L5"), ENDED = uwText("18_00_01_260830_VPNO50_switch");
+  const areaOf = (item: string) => /<Area>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/.exec(item)?.[1] ?? "";
+  // 福井の報が 33 にする区域。
+  const raised = [...FUKUI.matchAll(/<Item>([\s\S]*?)<\/Item>/g)].flatMap(([, inner]) => /<Kind>\s*<Name>[^<]*<\/Name>\s*<Code>33<\/Code>/.test(inner) ? [areaOf(inner)] : []);
+  const special = (areas: readonly string[]) => BIG.replace(/<Item>([\s\S]*?)<\/Item>/g, (item: string, inner: string) => !areas.includes(areaOf(inner)) ? item
+    : `<Item>${inner.replace(/<Kind>[\s\S]*?<\/Kind>\s*/g, "").replace("<Area>", "<Kind><Name>レベル５大雨特別警報</Name><Code>33</Code><Status>発表</Status></Kind><Area>")}</Item>`);
+  const sent = (id: string, time: string, text: string): Sent => ({ id, text: timed(text, day(time)) });
+  const fukui = sent("fukui", "06:52", FUKUI);
+  // 手元で受けた時刻は発表の 1 秒後。一覧の受信時刻はその 500 ms 後（手元の時計が dmdata より遅れている形）。
+  const listItem = ({ id, text }: Sent) => ({ id, url: `https://data.api.dmdata.jp/v1/${id}`, format: "xml", receivedTime: new Date(atOf(text) + 1_500).toISOString(),
+    head: { type: typeOf(text), test: false }, xmlReport: { control: { dateTime: tagOf("DateTime", text), status: "通常", editorialOffice: tagOf("EditorialOffice", text) },
+      head: { title: "t", headline: null, reportDateTime: tagOf("ReportDateTime", text), infoType: tagOf("InfoType", text), serial: null, eventId: null } } });
+  // before を live で受けて保存し、06:57 に同じ保存先で起動する。list は一覧にある報（古い順）。basis は受けた時の時計の根拠。
+  async function restarted(before: readonly Sent[], list: readonly Sent[], basis: "verified" | null = "verified") {
+    const files = new MemoryFiles(), first = await trWorld(atOf(before[0].text), true, files);
+    for (const { id, text } of before) {
+      first.moveTo(atOf(text) + 1_000);
+      // host と同じく、一覧の id を持つ入力を境界の列へ入れてから owner へ渡す。
+      const at = first.t.next(), input = envelope(first.t.h.root.state.runId, typeOf(text), `input-${at}`, Buffer.from(text), first.t.now, at);
+      first.t.h.root.checkpoint.boundaries.queued({ ...input.payload.item, dmdataId: id }, basis);
+      await submit(first.t.h, input);
+    }
+    const saving = first.t.h.root.driveCheckpoint();
+    await first.t.drive();
+    await saving;
+    const w = await trWorld(Date.parse(day("06:57")), true, files), { t } = w;
+    for (const { id, text } of list) t.bodies.set(id, xml(text));
+    listAnswer.text = (path) => {
+      const types = new URL(path, "https://api.dmdata.jp").searchParams.get("type")?.split(",") ?? [];
+      return JSON.stringify({ status: "ok", responseTime: new Date(t.now.wallTimeMs).toISOString(), items: [...list].reverse().map(listItem).filter(({ head }) => types.includes(head.type)) });
+    };
+    // 一覧の要求の間隔（500 ms）は本物の時計で待たない。
+    let ticks = 0;
+    const walk = (plan: readonly UnitWalk[]) => walkList(new ListRequestLane(), "key", plan, new AbortController().signal, () => ticks += 1_000);
+    t.io.walk = walk;
+    const start = async () => {
+      const started = startupPlan(t.io.classifications, t.h.root.restoredBoundaries, t.now.wallTimeMs)!, listed = walk(started.plan);
+      t.h.root.attachRecovery(t.io, started.starts, listed);
+      t.h.root.showRecoveryDigest(await listed, started.starts, t.now);
+      await t.drive();
+    };
+    // 接続して 60 秒の後の 2 回目の取り直し。
+    const again = async () => { t.h.root.recordConnected(t.now.wallTimeMs); t.advance(60_000); t.h.root.tick(t.now); await t.drive(); };
+    return { t, added: w.added, start, again, payload: () => JSON.stringify(linkedUnitCodecs["U-W"]!.encode(t.h.unit("U-W"))) };
+  }
+  // 公開の view の、府県ごとの種別（復元して未確認の行は入らない）。
+  const codes = (t: Awaited<ReturnType<typeof setup>>, prefecture: string): readonly string[] => {
+    const view = t.h.root.state.mirror["U-W"].view;
+    return view.unit === "U-W" ? view.areas.flatMap((area) => area.prefecture === prefecture ? Object.keys(area.codes) : []) : [];
+  };
+
+  it("P4-WRC-T01 acceptance / AC01・AC02・AC05: the saved special warning is shown once the startup recovery confirms it", async () => {
+    const text = special(["260000", ...raised]), kyotoEnded = ENDED.replaceAll("福井地方気象台", "京都地方気象台").replace("<Name>福井県</Name>", "<Name>京都府</Name>").replace("<Code>180000</Code>", "<Code>260000</Code>");
+    const before = [sent("n0640", "06:40", text), sent("n0650", "06:50", text), sent("kyoto", "06:51", kyotoEnded), fukui];
+    const { t, start, added, payload } = await restarted(before, before), saved = payload();
+    expect([["18", "26", "13"].map((item) => codes(t, item)), t.h.unit("U-W").intents]).toEqual([[[], [], []], []]);
+    await start();
+    expect(t.fetched).toEqual(["n0650", "kyoto", "fukui"]);
+    expect([codes(t, "18"), codes(t, "26")]).toEqual([expect.arrayContaining(["33", "43"]), expect.not.arrayContaining(["33"])]);
+    expect([codes(t, "26").length > 0, codes(t, "13").length > 0]).toEqual([true, true]);
+    expect([uwResults(t), t.progress("U-W")?.state, t.h.unit("U-W").intents, added()]).toEqual([[["adopted", "adopted", "adopted"]], "recovered", [], []]);
+    expect(payload()).toEqual(saved);
+    expect(t.snapshots.at(-1)?.recovery.digest?.units.find((item) => item.unit === "U-W")).toEqual({ unit: "U-W", beforeWindow: false, kind: "listed", heads: [], omitted: {} });
+  }, 120_000);
+
+  it("P4-WRC-T02 regression / AC01・AC02（台帳 224）: an ending followed by another report of the same office still ends the special warning", async () => {
+    const saved = sent("n0640", "06:40", BIG);
+    const { t, start } = await restarted([saved], [saved, sent("n0650", "06:50", special(raised)), sent("ended", "06:53", ENDED), sent("issue", "06:55", uwText("18_00_01_260830_VPNO50_issue"))]);
+    await start();
+    expect([t.fetched, t.progress("U-W")?.state, codes(t, "18").length > 0, codes(t, "18").includes("33"), t.h.unit("U-W").intents.map((item) => item.channel)])
+      .toEqual([["n0650", "ended", "issue"], "recovered", true, false, []]);
+  }, 120_000);
+
+  it("P4-WRC-T03 contractBoundary / AC01・AC02: nothing is confirmed unless the recovery ended cleanly", async () => {
+    const national = sent("n0650", "06:50", special(raised)), base = [national, fukui], results: Record<string, unknown> = {};
+    const cancel: Sent = { id: "cancel", text: timed(uwCancel(FUKUI, day("06:54")), day("06:54")) };
+    const unreadable: Sent = { id: "unreadable", text: timed(FUKUI, day("06:54")).replace(/(<Body[\s\S]*?<Status>)[^<]*(<\/Status>)/, "$1未知$2") };
+    // 全国の本文の応答を止め、その間に during をする。
+    const held = async (w: Awaited<ReturnType<typeof restarted>>, during: () => Promise<unknown> | void) => {
+      let release = () => {};
+      w.t.bodies.set(national.id, () => new Promise((done) => { release = () => done(xml(national.text)); }));
+      await w.start();
+      await during();
+      w.t.bodies.set(national.id, xml(national.text));
+      release();
+      await w.t.drive();
+    };
+    const seen = (w: Awaited<ReturnType<typeof restarted>>) => [uwResults(w.t).length, codes(w.t, "18")];
+    const special18 = (w: Awaited<ReturnType<typeof restarted>>) => codes(w.t, "18").filter((code) => code === "33" || code === "43");
+    const a = await restarted(base, [...base, cancel]);
+    await a.start();
+    results.a = [a.t.fetched, ...seen(a)];
+    const b = await restarted(base, [...base, unreadable]);
+    await b.start();
+    results.b = [b.t.fetched, ...seen(b)];
+    const c = await restarted(base, base);
+    c.t.bodies.set(national.id, { kind: "failed" });
+    await c.start();
+    results.c = seen(c);
+    c.t.bodies.set(national.id, xml(national.text));
+    await c.again();
+    results.c2 = special18(c);
+    const d = await restarted(base, base);
+    await held(d, () => d.t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: d.t.sequence, clock: d.t.now }));
+    results.d = seen(d);
+    await d.again();
+    results.d2 = special18(d);
+    const e = await restarted(base, base);
+    await held(e, () => uwLive(e.t, "VPWW55", cancel.text));
+    results.e = seen(e);
+    const f = await restarted(base, base, null);
+    await f.start();
+    results.f = [f.t.fetched, ...seen(f)];
+    expect(results).toEqual({ a: [["n0650", "cancel"], 1, []], b: [["n0650", "unreadable"], 1, []], c: [0, []], c2: ["33", "43"], d: [1, []], d2: ["33", "43"], e: [1, []], f: [[], 1, []] });
   }, 120_000);
 });

@@ -35,8 +35,8 @@ import {
 } from "../../domains/weather-current/weather-current";
 import type { CurrentChange } from "../../domains/weather-current/weather-current";
 import { deliveryGrowth } from "../../notification-delivery/delivery-growth"; import { count, finite } from "../codec-base";
-import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../checkpoint/checkpoint"; import { compareInputId, readReportRef } from "../../contracts-revision/version";
-import type { UnitModule } from "../../../contracts/p3-unit-table.types";
+import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../checkpoint/checkpoint"; import { compareInputId, compareVersion, readReportRef } from "../../contracts-revision/version";
+import type { RecoveryReport, UnitModule } from "../../../contracts/p3-unit-table.types";
 import { applyIntentUpdate, readIntentState, restoreStarted, updateEvidence } from "../notice-mark"; import { advanceAreas, areaCauses, areaEntry, areaKeys, areaOutcome, markUnavailable, publicUnavailable, weatherCurrentAreas } from "./weather-current-public"; import { noticeReserve, raiseNotices, readNotices, readPayload, receiveNotices, recoveryNotices as weatherRecoveryNotices, seriesKey } from "./weather-current-notice";
 
 const SCHEMA = "p2-weather-current-unit-v8" as const;
@@ -844,7 +844,7 @@ const weatherCurrentUnit = {
   persistence: { kind: "durable", codec: weatherCurrentUnitCodec },
   confirmationScopeLimit: 1024,
   reclaimDeadlineBeforeReceive: false,
-  recoveryNotices: (open, adopted, at) => fittedRecoveryNotices(open, adopted, at.live, at.clock), // P3-WN-AC12（H27）
+  recoveryNotices: (open, adopted, at) => confirmRestored(fittedRecoveryNotices(open, adopted, at.live, at.clock), at.reports), // P3-WN-AC12（H27）、P4-WRC-AC02
   recoveryChanges,
 } satisfies UnitModule<"U-W">;
 
@@ -856,6 +856,33 @@ function fittedRecoveryNotices(open: WeatherCurrentUnitState, adopted: WeatherCu
   const next = weatherRecoveryNotices(open, adopted, live, clock);
   return next.notices === adopted.notices || reservedGenerationBytes(next, clock.wallTimeMs, adopted.ownership) <= GENERATION_BYTES ? next
     : weatherRecoveryNotices(open, adopted, live, clock, false);
+}
+
+// P4-WRC-AC02: きれいに終わった取り直しが「今の現況その物」と確かめた報の復元の印を、まとめて外す。報ごとに外すと、後に当てる取消や終了の前の警報が確認済みで出る。
+function confirmRestored(state: WeatherCurrentUnitState, reports: readonly RecoveryReport[] | undefined): WeatherCurrentUnitState {
+  if (reports == null || reports.some((report) => report.unavailable)) return state;
+  const clean = new Set(operations.filter((value) => {
+    const national = state.national[value];
+    return national != null && reports.some((report) => report.operation === value && report.headType === "VPWS50" && !report.cancelled)
+      && !state.tombstones.some((item) => item.operation === value && item.source.infoTypeRaw === "取消" && compareVersion(national.source, item.source) !== "older");
+  }));
+  const confirmed = new Set(reports.flatMap((report) => report.duplicateOf != null && !report.cancelled && clean.has(report.operation) ? [seriesKey({ subject: report.duplicateOf, operation: report.operation })] : []));
+  // 同じだと確かめた後に取り消された系列の今の値は、取消で戻った前の報（P3-RECOVERY-001 の AC12 のまま印を残す）。
+  for (const item of state.tombstones) confirmed.delete(seriesKey(item));
+  const before: WeatherCurrentSnapshot[] = [], after: WeatherCurrentSnapshot[] = [];
+  // 印は spread で写るので、項目ごとに組み立てて落とす。
+  const confirm = (item: WeatherCurrentSnapshot): WeatherCurrentSnapshot => {
+    if (!restoredSnapshot(item) || !confirmed.has(seriesKey(item))) return item;
+    const plain = { subject: item.subject, operation: item.operation, scope: item.scope, office: item.office, source: item.source, phenomena: item.phenomena };
+    before.push(item); after.push(plain);
+    return plain;
+  };
+  const national = Object.fromEntries(Object.entries(state.national).map(([key, item]) => [key, confirm(item)])), partials = state.partials.map(confirm);
+  if (after.length === 0) return state;
+  const next = { ...state, national, partials }, keys = after.flatMap(areaKeys);
+  advanceAreas(state, next, new Set(keys.map(({ key }) => key)), String(state.contentRevision + 1));
+  const targets = new Set([...after.map((item) => JSON.stringify([item.operation, item.subject])), ...keys.map((item) => JSON.stringify([item.operation, areaSubject(item.operation, item.prefecture)]))]);
+  return rowChanges(displaySubjects(state, targets, before), displaySubjects(next, targets, after)).length === 0 ? next : { ...next, contentRevision: state.contentRevision + 1 };
 }
 
 // P3-REC-AC07（Q-REC-PRECHECK-8 の N5）: 取り直しの採用の step の正味の表示の変化（採用の直前の live → 最終の state）。全部の行を作り、reduce と

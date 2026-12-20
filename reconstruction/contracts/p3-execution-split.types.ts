@@ -77,7 +77,7 @@ export type OwnerRequest = SentClock & (
   | Readonly<{ kind: "finalize"; cutoff: ClockReading }>
   // P3-RECOVERY-001【発注 3】: 1 unit の取り直しの候補（P3-REC-D-CANDIDATE-PLACE=A）。recoveryId は始めた時の epoch を結ぶ（P3-REC-AC07）。
   // 同じ owner に同時に 1 件（P3-C3A-AC15 の未回答 1 件）。候補の本文は origin=recovery の input で別に届く。
-  | Readonly<{ kind: "recovery"; recoveryId: string; unit: RuntimeUnitId; phase: "open" | "adopt" | "discard" }>
+  | Readonly<{ kind: "recovery"; recoveryId: string; unit: RuntimeUnitId; phase: "open" | "adopt" | "discard"; uncut?: boolean }> // uncut: 取り直しを始めてからこの要求まで切断が無い（P4-WRC-AC02 (d)）
 );
 
 // P3-REC-AC06 (b): 候補の下で owner が見た本文ごとの結果（operation は載せず、publisher が自分の本文の表で突き合わせる）。

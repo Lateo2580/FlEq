@@ -1,5 +1,5 @@
 import type { AcquisitionOrigin, DecodedMaterial, ParserMailboxResult } from "../../contracts/p1-parser-boundary.types";
-import type { UnitJob, UnitTable } from "../../contracts/p3-unit-table.types";
+import type { RecoveryReport, UnitJob, UnitTable } from "../../contracts/p3-unit-table.types";
 import type { ExecutionPlace, OwnerOutput, RecoveryInputResult } from "../../contracts/p3-execution-split.types";
 import type {
   CheckpointCapture,
@@ -472,7 +472,7 @@ function routedUnit(state: OwnerState, completion: ParserCompletion): RuntimeUni
 // parser の入力 1 件: 振り分け、受信、またはちょうど 1 件の診断（P3-UNIT-TABLE-001、P3-C3A-NONREADY）。
 // seen は取り直しの候補だけが渡す: 版が決まらず unit が採らなかったか（noChange。結果を held にする、作者裁定 2026-10-28 午後）。
 function receiveOwner(state: OwnerState, completion: ParserCompletion, clock: ClockReading, units: UnitTable,
-  beforeProjection?: () => void, basis: WallBasis = "verified", seen?: { held: boolean; base?: OwnerState }): OwnerStep {
+  beforeProjection?: () => void, basis: WallBasis = "verified", seen?: { held: boolean; base?: OwnerState; duplicateOf: string | null }): OwnerStep {
   checkClock(clock);
   const work = session(state, units, clock, basis);
   if (completion.runId !== state.runId || state.finalized) return work.finish(true, beforeProjection);
@@ -495,7 +495,7 @@ function receiveOwner(state: OwnerState, completion: ParserCompletion, clock: Cl
     const generationBeforeReceive = ownUnit(work.state, unit).persistence.currentGeneration, lossesBefore = work.state.losses[unit];
     const { material } = completion.result;
     const received = work.reduceUnit(unit, { kind: "receive", material, clock, basis });
-    if (seen != null) seen.held = received.decisions.some((decision) => decision.decision === "unchanged" && decision.reason === "noChange");
+    if (seen != null) { seen.held = received.decisions.some((decision) => decision.decision === "unchanged" && decision.reason === "noChange"); seen.duplicateOf = received.decisions.find((decision) => decision.decision === "unchanged" && decision.reason === "duplicate")?.subject ?? null; }
     // (1): unit が断った入力（共通の封筒の検査を含む）は unreadable のカード。ignored・stale・duplicate・capacityExceeded はカードにしない。
     // 1 つの入力に断った decision が複数あれば最初の理由で 1 枚。
     let rejected: RejectionReason | null = null, areas: CardAreas | undefined; // U-Y は地域ごとの不備だけで断った報に地域ごとの値を添える（AC14 (1)(2)）
@@ -682,7 +682,7 @@ function recoveryResult(completion: ParserCompletion, step: OwnerStep, held: boo
  * 検査に外れたら null（候補を捨てる）。inputIds は候補に入れた入力（世代の帰属、P2-A3-AC10）。
  */
 function adoptRecoveryOwner(live: OwnerState, shadow: OwnerState, unit: RuntimeUnitId, recoveryId: string, open: OwnerState, inputIds: readonly string[],
-  clock: ClockReading, units: UnitTable, basis: WallBasis, removals: Map<string, CandidateRemoval | null>, causes: Map<string, DisplayRemoval[]>): OwnerStep | null { // removals・causes: 候補の Map（P4-RL-AC03。causes は府県の行の外れた報の原因、(5)）
+  clock: ClockReading, units: UnitTable, basis: WallBasis, removals: Map<string, CandidateRemoval | null>, causes: Map<string, DisplayRemoval[]>, reports?: readonly RecoveryReport[]): OwnerStep | null { // removals・causes: 候補の Map（P4-RL-AC03。causes は府県の行の外れた報の原因、(5)）
   checkClock(clock);
   const before = new Set(ownUnit(live, unit).intents.map((intent) => intent.id));
   if (ownUnit(shadow, unit).intents.some((intent) => !before.has(intent.id))) return null;
@@ -698,7 +698,7 @@ function adoptRecoveryOwner(live: OwnerState, shadow: OwnerState, unit: RuntimeU
     unreadable: { ...live.unreadable, [unit]: shadow.unreadable[unit] }, losses: { ...live.losses, [unit]: shadow.losses[unit] },
     checkpointAttempts: attempts, deadlines: { ...live.deadlines, [unit]: shadow.deadlines[unit] } };
   // P3-REC-AC12（発注 4a）: 採用の step の音（H27 と U-T の読めない報の info）は unit の行の recoveryNotices が作る（owner-runtime は unit を import しない、台帳 104 の循環）。
-  work.state = adopted = noticed(units, unit, { live, open, adopted, recoveryId, inputIds, clock, basis });
+  work.state = adopted = noticed(units, unit, { live, open, adopted, recoveryId, inputIds, clock, basis, reports });
   work.generationInputIds[unit] = inputIds; // 採用は必ず世代を進めるので、その世代に候補の入力を結ぶ（空の候補は空の列、P2-A3-AC10）
   work.changed(unit);
   work.viewed(unit);
@@ -721,12 +721,12 @@ function netChanges<K extends RuntimeUnitId>(units: UnitTable, unit: K, live: Ow
 // 採用の step の音（P3-REC-AC12）。音の intent は候補の採用と同じ世代に入れる（候補が世代を進めていなければ 1 つ進める、P3-NL-AC14 (5) の形）。
 // 行の無い unit（U-Q・U-B・U-M・U-Y はカードだけ、P3-REC-D-N2-RAISE=A・-4B=A）は鳴らさない。U-T の card は P3-UM-AC12 (10): 候補の origin=recovery の
 // 読めないカードの最初の 1 枚（ほかの unit の行は使わない）。
-type RecoverySound = Readonly<{ live: OwnerState; open: OwnerState; adopted: OwnerState; recoveryId: string; inputIds: readonly string[]; clock: ClockReading; basis: WallBasis }>;
+type RecoverySound = Readonly<{ live: OwnerState; open: OwnerState; adopted: OwnerState; recoveryId: string; inputIds: readonly string[]; clock: ClockReading; basis: WallBasis; reports?: readonly RecoveryReport[] }>;
 function noticed<K extends RuntimeUnitId>(units: UnitTable, unit: K, at: RecoverySound): OwnerState {
   const notices = units[unit].recoveryNotices;
   if (notices == null) return at.adopted;
   const ids = new Set(at.inputIds), card = (at.adopted.unreadable[unit] ?? EMPTY).find((item) => ids.has(item.inputId) && item.kind !== "unknownType");
-  const candidate = ownUnit(at.adopted, unit), result = notices(ownUnit(at.open, unit), candidate, { recoveryId: at.recoveryId, clock: at.clock, basis: at.basis, live: ownUnit(at.live, unit),
+  const candidate = ownUnit(at.adopted, unit), result = notices(ownUnit(at.open, unit), candidate, { recoveryId: at.recoveryId, clock: at.clock, basis: at.basis, live: ownUnit(at.live, unit), reports: at.reports,
     card: card == null ? null : { operation: card.operation, receivedAt: card.receivedAt, inputId: card.inputId, headType: card.headType } });
   if (result === candidate) return at.adopted;
   const persistence = result.persistence.currentGeneration > ownUnit(at.live, unit).persistence.currentGeneration ? result.persistence : raised(result.persistence, at.clock.monotonicMs);

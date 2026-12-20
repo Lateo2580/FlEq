@@ -2263,7 +2263,7 @@ class RuntimeCompositionRoot {
     return new Promise((done) => {
       this.recoveryReplies.set(recoveryId, { place, done, settle });
       if (settle != null) this.adoptWaiting = unit;
-      this.post(place, { kind: "recovery", recoveryId, unit, phase });
+      this.post(place, { kind: "recovery", recoveryId, unit, phase, uncut: recoveryId.startsWith(`${this.state.confirmation.epoch}/`) });
     });
   }
 

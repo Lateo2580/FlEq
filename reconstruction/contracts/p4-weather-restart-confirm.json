@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "9fc5eac9adf40d1947a97b6d7495a7b486a7048bbed0c4ed685374a88d3ca47a",
+    "sha256": "97f63f910abce257bc9b434ff1b3b30398df20744b4e11b9e1f51fdab86f4e3b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -118,7 +118,7 @@
       "reconstruction/src/units/weather-current/weather-current-unit.ts（採用の時に印を外す関数 1 つと、recoveryNotices の行。«» で引く最後の行 :513 より前の行の数を変えない）",
       "reconstruction/src/runtime/owner-host.ts・reconstruction/src/runtime/owner-runtime.ts（候補の報ごとの結果を採用の口へ渡す所だけ。行の数を変えず同じ行の中で書く）",
       "reconstruction/src/runtime/composition-root.ts（採用の要求を送る 1 行だけ。行の数を変えない）",
-      "reconstruction/contracts/p3-execution-split.types.ts（取り直しの要求に任意の欄 1 つ）・reconstruction/contracts/p3-unit-table.types.ts（recoveryNotices の at に任意の欄 1 つ）",
+      "reconstruction/contracts/p3-execution-split.types.ts（取り直しの要求に任意の欄 1 つ）・reconstruction/contracts/p3-unit-table.types.ts（recoveryNotices の at に任意の欄 1 つと、その型の別名 RecoveryReport。owner-host・owner-runtime・unit の 3 か所が同じ形を使うため、統合担当の決め、2026-12-20）",
       "reconstruction/test/recovery/recovery-adopt.test.ts（P4-WRC-T01〜T03）",
       "統合担当だけ（配送の commit。実装担当は触らない）: P4-WRC-AC06 の字の改め（reconstruction/contracts/p3-recovery.json・p3-terminal-prompt.json と、それぞれの meta.sha256、docs/specs/cli-terminal-output.md）と、check-contract の FAIL になった «» の付け直し"
     ],
