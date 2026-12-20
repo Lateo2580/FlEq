@@ -574,7 +574,7 @@ function recoveredReports(track: RecoveryTrack, unit: RuntimeUnitId, live: Units
     const chosen = new Set([...track.last].flatMap(([subject, { item, said, ended }]) => {
       const now = recordAt(unit, adopted, subject);
       // 採用の後に期限が切れている報と、後の別の報に容量で押し出された報は、もう今の値でないので出さない（P4-TR-AC01）。
-      // 終わらせた報は、その記録が保持の期限で消えても出す（本文を当ててから採用までに土砂の 6 時間の境をまたぐ時）。
+      // 終わらせた報は、その記録が保持の期限（土砂は 6 時間）や押し出しで消えても出す。出さないと端末に古い警報が残る。
       if (now == null ? !ended : now.lapsed) return [];
       return recordAt(unit, live, subject)?.top === true || now?.top === true || said && now != null ? [item] : [];
     }));
