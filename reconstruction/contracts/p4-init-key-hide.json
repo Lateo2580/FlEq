@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "9d342444e76888da7daa4df4b2483c8174d00be275bf4550f422c9408552d7b7",
+    "sha256": "baeb6764034883e0387a72e25f13f1ce17242d8b7985ca5233d6b7c4bd390e78",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -27,7 +27,7 @@
         "provisional": "B",
         "status": "確定（作者、2026-12-20 朝）",
         "ruling": "作者の答え「足す」（作業ノート（repo 外）の 2026-12-20 朝の答え「API キー（keyd）」の 1）",
-        "reason": "字が出ないと、貼り付けが届いていないように見え、もう 1 回貼り付けうる。2 回貼り付けた値は、確認の行では正しいキーと同じ伏せ字になる（P4-IKH-AC03）。どの使い方でも答えの字は出ない（P4-IKH-D-STDIN-PIPE=B）ので、問いの字は 1 つにする"
+        "reason": "字が出ないと、貼り付けが届いていないように見え、もう 1 回貼り付けうる。2 回貼り付けた値は、確認の行では正しいキーと同じ伏せ字になる。fleq はどの使い方でも答えの字を出さない（P4-IKH-D-STDIN-PIPE=B）ので、問いの字は 1 つにする"
       },
       {
         "id": "P4-IKH-D-STDIN-PIPE",
@@ -64,7 +64,7 @@
         "provisional": "A",
         "status": "確定（作者、2026-12-20 朝）",
         "ruling": "作者の答え「今のまま」（作業ノート（repo 外）の 2026-12-20 朝の答え「API キー（keyd）」の 4）",
-        "reason": "キーの後半は、今と同じく [2/5] の接続名の欄に出て、Enter まで届けば接続名になる"
+        "reason": "キーの後半は、今と同じく [2/5] の接続名の欄に出て、今の作りで拾える場合は接続名になる（P4-IKH-AC02 の場面 2）"
       },
       {
         "id": "P4-IKH-D-PIPE-INTERRUPT",
@@ -76,19 +76,30 @@
         "provisional": "A",
         "status": "確定（統合担当の決め、2026-12-20）",
         "ruling": "A（統合担当の決め。今の動きと同じなので、作者に聞く差は無い。実装の時に擬似端末で、tee の終了コードが 130 で次のコマンドが起動しないことを見る。見られなければ、自分で替えずに止めて報告する）",
-        "reason": "今の `fleq init | tee log` の Ctrl+C は警告を出さずに終わる。字を出さないために端末の字の返しを止めると、Ctrl+C が SIGINT にならず、Node の警告と file の場所が画面に出るようになる。作者の答えにも既存の条文にも無い差なので、今の終わり方を残す。C では、pipefail の無い fleq init | tee log && fleq を Ctrl+C でやめても、次の fleq が古い設定で起動する（ヘルツの 2 巡目）。今は tee の code が 130 なので起動しない（Q-IKH-FACTS (7)）。A の終わらせ方（process group への SIGINT）は動かしていない。C は擬似端末で動かした"
+        "reason": "今の `fleq init | tee log` の Ctrl+C は警告を出さずに終わる。字を出さないために端末の字の返しを止めると、Ctrl+C が SIGINT にならず、Node の警告と file の場所が画面に出るようになる。作者の答えにも既存の条文にも無い差なので、今の終わり方を残す。C では、pipefail の無い fleq init | tee log && fleq を Ctrl+C でやめても、次の fleq が古い設定で起動する（ヘルツの 2 巡目）。今は tee の code が 130 なので起動しない（Q-IKH-FACTS (7)）。A の保証は POSIX の通常の前景の job に限る（統合担当の決め、2026-12-20、P4-IKH-AC04 (2)）"
       },
       {
         "id": "P4-IKH-D-AFTER-ENTER",
         "kind": "統合担当",
-        "A": "[1/5] の Enter の CR の次に、100 ミリ秒以内に LF が届いたら、その LF だけを Enter の続きとして読み捨てる。ほかの字は捨てず、[2/5] へ進むのも待たせない",
+        "A": "[1/5] の Enter の CR の次に、100 ミリ秒以内に LF が届いたら、その LF だけを Enter の続きとして読み捨てる。標準入力が端末で標準出力が端末でないとき（| tee log・> log）は、読み捨てない。ほかの字は捨てず、[2/5] へ進むのも待たせない",
         "B": "（退ける、r2 の形）100 ミリ秒の間に届いた字を全部捨てる",
         "C": "（退ける）何も読み捨てない",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当、2026-12-20 の r3）",
-        "ruling": "A（統合担当の決め）",
-        "reason": "今は CR と LF を 1 つの改行と読む（node:readline の crlfDelay の既定の 100 ミリ秒）。[1/5] だけ別の readline にすると、この続きが切れ、LF が [2/5] の空の答えになって、今の接続名を変える機会が飛ぶ（Q-IKH-FACTS (11)）。B は、Enter のすぐ後に打ち始めた接続名の頭の字を黙って捨て、待つ間の Ctrl+C の後に次の問いへ進みうる（ヘルツの 2 巡目）"
+        "status": "確定（統合担当の決め、2026-12-20）",
+        "ruling": "A（統合担当の決め、2026-12-20）",
+        "reason": "今は CR と LF を 1 つの改行と読む（node:readline の crlfDelay の既定の 100 ミリ秒）。[1/5] だけ別の readline にすると、この続きが切れ、LF が [2/5] の空の答えになって、今の接続名を変える機会が飛ぶ（Q-IKH-FACTS (11)）。B は、Enter のすぐ後に打ち始めた接続名の頭の字を黙って捨て、待つ間の Ctrl+C の後に次の問いへ進みうる（ヘルツの 2 巡目）。| tee log と > log を外すのは、[2/5] から端末が元の設定に戻り、CR を LF に変えて渡すので、2 回目の Enter と CR の続きの LF の区別がつかないため。読み捨てると、今のキーと接続名がある人が Enter を 60 ミリ秒の間に 2 回押したとき、2 回目が消えて『接続名: 』で止まる（Q-IKH-R3-RUN (1)）"
+      },
+      {
+        "id": "P4-IKH-D-RANGE",
+        "kind": "統合担当",
+        "A": "隠すのは、fleq 自身の出力と、fleq が直接読む端末が返す字だけ。ほかの経路で出る字は outOfScope に並べ、配送の前に作者へ見せる（P4-IKH-AC09）",
+        "B": "（退ける）キーはどこにも出ないと約束する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20）",
+        "ruling": "A（統合担当の決め、2026-12-20）",
+        "reason": "前の側の命令の端末、シェルの履歴、シェルに戻った後の端末は、fleq からは変えられない（ヘルツの 3 巡目）"
       }
     ],
     "questionResolutions": [
@@ -96,19 +107,25 @@
         "id": "Q-IKH-FACTS",
         "status": "closed",
         "source": "2026-12-19 夜の起草（worktree の night19/key、main 2b19e7dc）。擬似端末で、今の形と試しの形を node 26.12.1 と 22.23.2 で動かした。キーは DUMMY-KEY-123、契約の確認は通信しない偽物、設定の置き場は一時の directory",
-        "closed": "動かしたのは手元にあった前の build の reconstruction/dist で、[2/5] の説明の字などが今の source と違う。runInit の [1/5] まで（[2/5] の見出しより前）は今の source と同じ処理で、字も同じ（型を除いて比べた）。下の「試しの形」は r2 の形で、条文が r3 で替えた 3 つ（標準入力がパイプのときも隠す、100 ミリ秒の間の LF だけを読み捨てる、Ctrl+C を process group に届ける）は動かしていない（[1/5] だけ output を渡さず terminal: true を明示した別の readline。標準出力が端末でないときだけ、Ctrl+C で SIGINT を送り直し、Ctrl+Z を無視する。Enter の 100 ミリ秒後に閉じる）で、node 26 と 22 で、init の出した字・終了 code・保存された値に差は無かった。(1) 今の形: 1 字ずつ打っても貼り付けても、キーの全文が端末に出る。試しの形では出ない (2) 今の形: [2/5] の問いで ↑ を打つとキーの全文が『接続名: 』の後に出る。[1/5] で Ctrl+U で消した字は、[2/5] の Ctrl+Y で出る。1 つの readline のまま書き出しだけを止める形では、この 2 つが残った。試しの形では出ない (3) 字を捨てる output を渡して terminal を指定しない形では、端末そのものが字を返し、キーの全文が端末に出た。この字は process.stdout を通らないので、標準出力だけを見る試験は通ってしまう。違いは、標準入力の setRawMode(true) が呼ばれたかに出る (4) 標準入力がパイプで標準出力が端末のとき、今の形も試しの形もキーの全文を端末に出す (5) 標準出力がパイプ（| tee log）か file（> log）で標準入力が端末のとき、今の形はキーの全文が端末に出て、log には入らない。試しの形ではどちらにも出ない (6) [1/5] の Ctrl+Z。標準出力が端末: 今の形も試しの形も 1 回でシェルに戻り、fg の後に init は続かず code 13 の警告で終わる。| tee log: 今の形は 1 回で戻り fg で続く。Ctrl+Z を無視しない形（起草 r1）では、1 回目では戻らず、2 回目までの間に貼ったキーの全文が端末に出た。試しの形では何も起きず、続けて打ったキーは出ずに保存された。> log: 今の形は 1 回で戻り fg で続く。r1 の形は 1 回で戻り、fg の後に警告で終わる。試しの形では何も起きない (7) [1/5] の Ctrl+C。標準出力が端末: どちらの形も Node の警告『Warning: Detected unsettled top-level await at …』を出して code 13。| tee log: どちらの形も fleq は SIGINT で終わり（シェルから見た code 130）警告は出ない。tee の code は 130 から 0 に変わる（今は端末が両方に SIGINT を送る）。> log: どちらの形も 130 (8) [1/5] の空の Ctrl+D は、標準出力が端末でも | tee log でも、どちらの形も警告と code 13 (9) Backspace・←・Ctrl+A・Ctrl+E・Ctrl+L・端末の幅の変更・幅 10 桁・空の Enter の後の聞き直しでも、試しの形は問いの字を描き直さず、打った字も桁も出さず、保存されたキーは DUMMY-KEY-123 だった。| tee log のとき、← は今の形では制御の字のままキーに入り、試しの形では訂正として効く (10) キー・Enter・TAIL-9・Enter の貼り付け。10 ミリ秒後に TAIL-9 が届くと、今の形は TAIL-9 が画面に出て接続名として保存された。Enter の直後に閉じる形も、10 ミリ秒後に届いた TAIL-9 は同じだった。試しの形では出ず、保存もされない (11) Enter の CR の 10 ミリ秒後に LF が届くと、今の形は今の接続名を変えられるが、Enter の直後に閉じる形は今の接続名のまま次へ進んだ。CR の 10 ミリ秒後に CR が届くと、今の形も次へ進む。試しの形はどちらも変えられる (12) 起動の直後、[1/5] の問いが出る前に打った字は、今の形も試しの形も、端末そのものが返して全文が出る (13) r2 の P4-IKH-T01・T02 の組み方（偽の端末）を node 26 の script で動かした: 今の形は 2 本とも落ち、試しの形は 2 本とも通る。1 つの readline のまま書き出しだけを止める形と、Enter の直後に閉じる形は T02 が落ち、terminal を指定しない形と、聞き直しだけ隠さない形は T01 が落ちる"
+        "closed": "動かしたのは手元にあった前の build の reconstruction/dist で、[2/5] の説明の字などが今の source と違う。runInit の [1/5] まで（[2/5] の見出しより前）は今の source と同じ処理で、字も同じ（型を除いて比べた）。下の「試しの形」は r2 の形で、条文が r3 で替えた 3 つ（標準入力がパイプのときも隠す、100 ミリ秒の間の LF だけを読み捨てる、Ctrl+C を process group に届ける）は入っていない。r3 の形は Q-IKH-R3-RUN（[1/5] だけ output を渡さず terminal: true を明示した別の readline。標準出力が端末でないときだけ、Ctrl+C で SIGINT を送り直し、Ctrl+Z を無視する。Enter の 100 ミリ秒後に閉じる）で、node 26 と 22 で、init の出した字・終了 code・保存された値に差は無かった。(1) 今の形: 1 字ずつ打っても貼り付けても、キーの全文が端末に出る。試しの形では出ない (2) 今の形: [2/5] の問いで ↑ を打つとキーの全文が『接続名: 』の後に出る。[1/5] で Ctrl+U で消した字は、[2/5] の Ctrl+Y で出る。1 つの readline のまま書き出しだけを止める形では、この 2 つが残った。試しの形では出ない (3) 字を捨てる output を渡して terminal を指定しない形では、端末そのものが字を返し、キーの全文が端末に出た。この字は process.stdout を通らないので、標準出力だけを見る試験は通ってしまう。違いは、標準入力の setRawMode(true) が呼ばれたかに出る (4) 標準入力がパイプで標準出力が端末のとき、今の形も試しの形もキーの全文を端末に出す (5) 標準出力がパイプ（| tee log）か file（> log）で標準入力が端末のとき、今の形はキーの全文が端末に出て、log には入らない。試しの形ではどちらにも出ない (6) [1/5] の Ctrl+Z。標準出力が端末: 今の形も試しの形も 1 回でシェルに戻り、fg の後に init は続かず code 13 の警告で終わる。| tee log: 今の形は 1 回で戻り fg で続く。Ctrl+Z を無視しない形（起草 r1）では、1 回目では戻らず、2 回目までの間に貼ったキーの全文が端末に出た。試しの形では何も起きず、続けて打ったキーは出ずに保存された。> log: 今の形は 1 回で戻り fg で続く。r1 の形は 1 回で戻り、fg の後に警告で終わる。試しの形では何も起きない (7) [1/5] の Ctrl+C。標準出力が端末: どちらの形も Node の警告『Warning: Detected unsettled top-level await at …』を出して code 13。| tee log: どちらの形も fleq は SIGINT で終わり（シェルから見た code 130）警告は出ない。tee の code は 130 から 0 に変わる（今は端末が両方に SIGINT を送る）。> log: どちらの形も 130 (8) [1/5] の空の Ctrl+D は、標準出力が端末でも | tee log でも、どちらの形も警告と code 13 (9) Backspace・←・Ctrl+A・Ctrl+E・Ctrl+L・端末の幅の変更・幅 10 桁・空の Enter の後の聞き直しでも、試しの形は問いの字を描き直さず、打った字も桁も出さず、保存されたキーは DUMMY-KEY-123 だった。| tee log のとき、← は今の形では制御の字のままキーに入り、試しの形では訂正として効く (10) キー・Enter・TAIL-9・Enter の貼り付け。10 ミリ秒後に TAIL-9 が届くと、今の形は TAIL-9 が画面に出て接続名として保存された。Enter の直後に閉じる形も、10 ミリ秒後に届いた TAIL-9 は同じだった。試しの形では出ず、保存もされない (11) Enter の CR の 10 ミリ秒後に LF が届くと、今の形は今の接続名を変えられるが、Enter の直後に閉じる形は今の接続名のまま次へ進んだ。CR の 10 ミリ秒後に CR が届くと、今の形も次へ進む。試しの形はどちらも変えられる (12) 起動の直後、[1/5] の問いが出る前に打った字は、今の形も試しの形も、端末そのものが返して全文が出る (13) r2 の P4-IKH-T01・T02 の組み方（偽の端末）を node 26 の script で動かした: 今の形は 2 本とも落ち、試しの形は 2 本とも通る。1 つの readline のまま書き出しだけを止める形と、Enter の直後に閉じる形は T02 が落ち、terminal を指定しない形と、聞き直しだけ隠さない形は T01 が落ちる"
       },
       {
         "id": "Q-IKH-ANCHORS",
         "status": "closed",
         "source": "2026-12-19 の起草で reconstruction と docs を grep し（main 2b19e7dc）、2026-12-20 の r3 で main 467d0a20 に当て直した。cli.ts・settings.ts・fleq.mjs は 2 つの main で同じ",
-        "closed": "(1) cli.ts の行を evidenceRefs の «» で引くのは p3-diag-sink-flush-tail.json の 2 件（:393・:394）で、runInit より後ろ (2) «» の無い cli.ts:<行> の引用で、runInit の始まり（:201）以後を指すものは、p3-cli-repl.json・p3-cli-start-stop.json・p4-user-words-004.json など 18 の file にある。ほかの file の古い行を指すものも混じる。行の数を変えなければ、どれも動かない (3) p3-cli-repl.json の P3-CLI-AC07 の requirement の行（:990）を引く物は、«» あり・なしとも 0 件"
+        "closed": "(1) cli.ts の行を evidenceRefs の «» で引くのは p3-diag-sink-flush-tail.json の 2 件（:393・:394）で、runInit より後ろ。本契約はこの 2 行の中身を変えないので、番号を付け直せば hash は合う (2) «» の無い cli.ts:<行> の引用で、runInit の始まり（:201）以後を指すものは、p3-cli-repl.json・p3-cli-start-stop.json・p4-user-words-004.json など 18 の file にある。書いた時の木の行を指し、今の行とずれているものも混じる。checker は見ない (3) p3-cli-repl.json の P3-CLI-AC07 の requirement の行（:990）を引く物は、«» あり・なしとも 0 件"
       },
       {
         "id": "Q-IKH-READLINE",
         "status": "closed",
-        "source": "2026-12-20 の r3。node 26.12.1 に入っている node:readline の source を読んだ（動かしていない）。22.23.2 は (1) と clearLine だけ読んだ",
-        "closed": "(1) CR の後 100 ミリ秒以内の LF を読み捨てる記憶は、readline の個体ごとに持つ。別の個体へは渡らない (2) 端末の形の readline は、1 回で届いた字を 1 字ずつ keypress で受ける。question の callback の中で次の readline を作ると、残りの字はそちらの keypress に届く。端末でない形は data で受けるので、同じ回の残りの字は届かないことがある (3) 端末の形の readline.write(\"\\r\", { name: \"return\" }) は、改行（\\r\\n）を output に書き、(1) の記憶を付ける。端末でない形では、記憶だけが付き、何も書かない。question の前なら、どちらも答えにはならない"
+        "source": "2026-12-20 の r3 と r4。node 26.12.1 に入っている node:readline の source を読んだ（動かしていない）。22.23.2 は (1) と clearLine と (4) だけ読んだ",
+        "closed": "(1) CR の後 100 ミリ秒以内の LF を読み捨てる記憶は、readline の個体ごとに持つ。別の個体へは渡らない (2) 端末の形の readline は、1 回で届いた字を 1 字ずつ keypress で受ける。question の callback の中で次の readline を作ると、残りの字はそちらの keypress に届く。端末でない形は data で受けるので、同じ回の残りの字は届かないことがある (3) 端末の形の readline.write(\"\\r\", { name: \"return\" }) は、改行（\\r\\n）を output に書き、(1) の記憶を付ける。端末でない形では、記憶だけが付き、何も書かない。question の前なら、どちらも答えにはならない (4) (1) の時計は、node の起動の時に取り置いた Date.now で、試験が後から Date を差し替えても変わらない"
+      },
+      {
+        "id": "Q-IKH-R3-RUN",
+        "status": "closed",
+        "source": "2026-12-20、r3 の適合レビューの子。artifactRequirements の参考の形を小さな script にして（製品の木ではない）、擬似端末の 20 近い場面を node 26.12.1 と 22.23.2 で動かした。統合担当が要点を渡し、r4 で写した",
+        "closed": "(1) 今のキーと接続名がある設定で fleq init | tee log に Enter、60 ミリ秒後に Enter を送ると、どの使い方でも LF を読み捨てる形（r3）では 2 回目が消えて『接続名: 』で止まった。標準入力が端末で標準出力が端末でないときだけ読み捨てを外すと、保存値と [2/5] 以後の字が今と同じになった (2) 今の fleq init | tee log は、CR と 10 ミリ秒後の LF を 2 つの答えと読む (3) | tee log の [1/5] の Ctrl+\\: 今は fleq が終わる。参考の形では終わらず、制御の字がキーに入る。標準出力が端末のときは、今もキーに入る (4) r3 の試験では、標準出力が端末でないときに隠さない形、Ctrl+C と Ctrl+Z の扱いが無い形、fleq だけに SIGINT を送る形がどれも通り、P4-IKH-T04 の場面で落ちた。r3 の T03 (a)（CR と LF を 1 回で送る）は、読み捨てが無くても通った"
       },
       {
         "id": "Q-IKH-AUTHOR",
@@ -125,7 +142,7 @@
   "contract": {
     "contractId": "P4-INIT-KEY-HIDE-001",
     "mode": "implementation",
-    "objective": "新築の fleq init の [1/5] で答えた API キーを、標準入力が何であっても、端末にも標準出力にも出さない（構造的欠陥台帳 210、外部レポートの R1 §6、P4-IKH-D-FIX=A、P4-IKH-D-STDIN-PIPE=B）。[1/5] の問いの字に「入力は表示されません」を足す（P4-IKH-D-WORDS=B）。今のまま: 5 段の順とほかの問いの字、キーの読み方と保存される値、確認の行の伏せ字（先頭 4 字＋****＋末尾 4 字）、[2/5] 以後の問いの出方、終わり方、旧築",
+    "objective": "新築の fleq init の [1/5] で答えた API キーを、標準入力が何であっても、fleq 自身の出力にも、fleq が直接読む端末にも出さない（構造的欠陥台帳 210、外部レポートの R1 §6、P4-IKH-D-FIX=A、P4-IKH-D-STDIN-PIPE=B、P4-IKH-D-RANGE=A）。[1/5] の問いの字に「入力は表示されません」を足す（P4-IKH-D-WORDS=B）。今のまま: 5 段の順とほかの問いの字、キーの読み方と保存される値、確認の行の伏せ字（先頭 4 字＋****＋末尾 4 字）、[2/5] 以後の問いの出方、終わり方、旧築",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -139,9 +156,9 @@
       "reconstruction/test/cli/cli.test.ts"
     ],
     "allowedPaths": [
-      "reconstruction/src/cli/cli.ts（runInit の中だけ。行を足さず消さない、P4-IKH-AC07）",
-      "reconstruction/test/cli/init-key.test.ts（新しい file。P4-IKH-T01〜T03 だけ）",
-      "統合担当だけ（配送の commit。実装担当は触らない）: P4-IKH-AC07 の原文の改訂と p3-cli-repl.json の meta.sha256 の取り直し"
+      "reconstruction/src/cli/cli.ts（runInit の中だけ。行を足してよい、P4-IKH-AC07 (1)）",
+      "reconstruction/test/cli/init-key.test.ts（新しい file。P4-IKH-T01〜T04 だけ）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-IKH-AC07 の原文の改訂、p3-diag-sink-flush-tail.json の cli.ts の行番号 2 つの付け直し、両方の契約の meta.sha256 の取り直し"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -189,10 +206,12 @@
     ],
     "outOfScope": [
       "旧築（src/engine/cli/cli-init.ts）。同じ形でキーが出るが、P4-IKH-D-FIX=A で触らない",
-      "fleq config set apiKey <キー>・-k <キー> で、キーがシェルの履歴に残ること",
+      "シェルの履歴に残るキー: fleq config set apiKey <キー>・-k <キー>・echo '<キー>' | fleq init",
       "途中に改行の入ったキーの、最初の改行より後の字（P4-IKH-D-NEWLINE=A）",
       "[1/5] の問いが出る前に打った字。init が端末の設定を変える前に端末そのものが返す字で、今と同じく出る（Q-IKH-FACTS (12)）",
-      "[1/5] で Ctrl+Z を打って中断した後、init が終わってからシェルが受け取った字（標準出力が端末のとき。今と同じく画面に出うる。Q-IKH-FACTS (6)）",
+      "標準出力が端末のとき、[1/5] で Ctrl+Z を打ってシェルへ戻ってから貼った字（今と同じく画面に出うる。Q-IKH-FACTS (6)）",
+      "cat | fleq init で打ったキー。前の側の命令が読む端末が字を返し、『入力は表示されません』の横に全文が出る（今と同じ）",
+      "外からの SIGTSTP（kill -TSTP など）で止め、fg で戻した後の fleq init | tee log で打った字",
       "標準出力が端末のときに Ctrl+C・Ctrl+D で出る Node の警告と code 13（今と同じ。[1/5] だけの動きではない）",
       "確認の行と『現在: 』の行の伏せ字の形（mask）",
       "fixtureIds・sequenceIds は check-contract が空を許さないので P3-REPL-CLOSED-001 と同じ物を置く。本契約は電文に関わらない",
@@ -201,21 +220,21 @@
     "acceptanceChecks": [
       {
         "id": "P4-IKH-AC01",
-        "requirement": "[1/5] の答えの字を、標準入力が何であっても、端末にも標準出力にも出さない（P4-IKH-D-FIX=A、P4-IKH-D-STDIN-PIPE=B）。問いの字は、どの使い方でも『APIキー（入力は表示されません）: 』（P4-IKH-D-WORDS=B）。場面: 10:00:00 端末で fleq init → 10:00:02 問いの字の後に DUMMY-KEY-123 を貼り付けて Enter。端末に出るのは問いの字と Enter の改行だけで、今と同じく空の行を 1 つ挟んで『[2/5] 接続名（appName）』が続く。打った字の一部も、字の数も（伏せ字の *、動いたカーソル）出さない。不変条件: 1 字ずつ打つ・貼り付ける・Backspace や ← で直す・Ctrl+L・端末の幅の変更のどれでも同じで、[1/5] の問いの字は描き直さない。空の Enter で聞き直すとき（『APIキーは必須です。』の後の問い）も同じ。標準入力が端末なら、問いの字が出た時には、端末そのものが字を返す設定も切れている（切る前に問いを出すと、すぐに貼り付けた字が出る）。利用者に出る差: 今は DUMMY-KEY-123 の全文が『APIキー: 』の後に出て、画面の録画・配信・端末の記録に残る",
+        "requirement": "[1/5] の答えの字を、標準入力が何であっても、fleq 自身の出力にも、fleq が直接読む端末にも出さない（P4-IKH-D-FIX=A、P4-IKH-D-STDIN-PIPE=B、P4-IKH-D-RANGE=A）。問いの字は、どの使い方でも『APIキー（入力は表示されません）: 』（P4-IKH-D-WORDS=B）。場面: 10:00:00 端末で fleq init → 10:00:02 問いの字の後に DUMMY-KEY-123 を貼り付けて Enter。端末に出るのは問いの字と Enter の改行だけで、今と同じく空の行を 1 つ挟んで『[2/5] 接続名（appName）』が続く。打った字の一部も、字の数も（伏せ字の *、動いたカーソル）出さない。不変条件: 1 字ずつ打つ・貼り付ける・Backspace や ← で直す・Ctrl+L・端末の幅の変更のどれでも同じで、[1/5] の問いの字は描き直さない。空の Enter で聞き直すとき（『APIキーは必須です。』の後の問い）も同じ。標準入力が端末なら、問いの字が出た時には、端末そのものが字を返す設定も切れている（切る前に問いを出すと、すぐに貼り付けた字が出る）。利用者に出る差: 今は DUMMY-KEY-123 の全文が『APIキー: 』の後に出て、画面の録画・配信・端末の記録に残る",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts"
         ]
       },
       {
         "id": "P4-IKH-AC02",
-        "requirement": "[1/5] で打った字は、[2/5] 以後の問いでも出ない。場面: 10:00:02 に [1/5] で DUMMY-KEY-123 と Enter → 10:00:05 に『接続名: 』で ↑ を打つ、または Ctrl+Y を打つ。『接続名: 』の後は空のまま。利用者に出る差: 今は ↑ でキーの全文が、[1/5] で Ctrl+U で消した字は Ctrl+Y で『接続名: 』の後に出る。[2/5] 以後の、その段で打った字の出方・↑・訂正のキーは今と同じ。無いと: [1/5] で隠した字が、次の問いのキー操作 1 つで画面に出る。Enter の後に届いた字（P4-IKH-D-NEWLINE=A、P4-IKH-D-AFTER-ENTER=A）: 隠すのは最初の改行まで。その後に届いた字は、今と同じく [2/5] の入力になって画面に出る。今より多く捨てる字を作らない（例外は P4-IKH-AC05 の残りの差）。CR の次に 100 ミリ秒以内に届いた LF は、今と同じく CR と合わせて 1 つの改行。LF の次の LF は、今と同じく別の答え。場面 1: 今の接続名が old-n19 の利用者のキーの Enter が、10:00:02.000 の CR と .010 の LF に分かれて届き、.070 に t、続けて est-n19 と Enter を打つ → 接続名は test-n19（読み捨てないと old-n19 のまま次の問いへ進み、.100 までの字を捨てると est-n19 になる）。場面 2: 途中に改行の入ったキー（DUMMY-KEY-123・改行・TAIL-9）を貼り付ける → 今と同じく TAIL-9 が『接続名: 』の後に出て、改行も続いていれば接続名になる。保存されるキーは最初の改行までの字",
+        "requirement": "[1/5] で打った字は、[2/5] 以後の問いでも出ない。場面: 10:00:02 に [1/5] で DUMMY-KEY-123 と Enter → 10:00:05 に『接続名: 』で ↑ を打つ、または Ctrl+Y を打つ。『接続名: 』の後は空のまま。利用者に出る差: 今は ↑ でキーの全文が、[1/5] で Ctrl+U で消した字は Ctrl+Y で『接続名: 』の後に出る。[2/5] 以後の、その段で打った字の出方・↑・訂正のキーは今と同じ。無いと: [1/5] で隠した字が、次の問いのキー操作 1 つで画面に出る。Enter の後に届いた字（P4-IKH-D-NEWLINE=A、P4-IKH-D-AFTER-ENTER=A）: 隠すのは最初の改行まで。その後に届いた字は [2/5] の入力になり、出方も読み方も今と同じ（例外は P4-IKH-AC05 (4)）。CR の次に 100 ミリ秒以内に届いた LF は、CR と合わせて 1 つの改行。それより後の LF と、LF の次の LF は、別の答え。標準入力が端末で標準出力が端末でないときは、CR の次の LF も、届いた間に関わらず別の答え。場面 1（標準出力が端末）: 今の接続名が old-n19 の利用者のキーの Enter が、10:00:02.000 の CR と .010 の LF に分かれて届き、.070 に t、続けて est-n19 と Enter を打つ → 接続名は test-n19（読み捨てないと old-n19 のまま次の問いへ進み、.100 までの字を捨てると est-n19 になる）。場面 2: 途中に改行の入ったキー（DUMMY-KEY-123・改行・TAIL-9）を貼り付ける → TAIL-9 が『接続名: 』の後に出て、『接続名: 』の問いが始まった後に次の改行が届けば接続名になる。キーと同じ 1 回の読み込みで届いた後ろの行は、次の問いが始まる前に消えることがある（今と同じ）。保存されるキーは最初の改行までの字。場面 3: 今のキーと接続名がある利用者が fleq init | tee log で 10:00:02.000 に Enter、.060 にもう一度 Enter → どちらも今の値のまま [3/5] へ進む",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts"
         ]
       },
       {
         "id": "P4-IKH-AC03",
-        "requirement": "キーの読み方と保存は今と同じ（P3-CLI-AC07）。境界: (1) 訂正のキーは隠している間も効く。DUMMY-KEY-12X・Backspace・3・Enter で、保存される apiKey は DUMMY-KEY-123 (2) 前後の空白は除く (3) 今のキーがあれば『現在: OLDD****9999』の形の行を出し、空の Enter で維持する (4) 今のキーが無く空なら『APIキーは必須です。』を出して聞き直す (5) 確認の行は『APIキー: DUMM****-123』の形 (6) 保存の Y の後の設定ファイルの中身。利用者に出る差: 打ったキーを目で確かめられなくなる。(5) の行で気づけるのは、先頭か末尾の 4 字が違うときだけで、キーの途中の誤字と、同じキーを 2 回貼り付けた値（DUMMY-KEY-123DUMMY-KEY-123 も『DUMM****-123』）は、正しいキーと同じ行になる。[3/5] の契約の確認が失敗しても、今と同じく保存できる",
+        "requirement": "キーの読み方と保存は今と同じ（P3-CLI-AC07）。境界: (1) 訂正のキーは隠している間も効く。DUMMY-KEY-12X・Backspace・3・Enter で、保存される apiKey は DUMMY-KEY-123 (2) 前後の空白は除く (3) 今のキーがあれば『現在: OLDD****9999』の形の行を出し、空の Enter で維持する (4) 今のキーが無く空なら『APIキーは必須です。』を出して聞き直す (5) 確認の行は『APIキー: DUMM****-123』の形 (6) 保存の Y の後の設定ファイルの中身。打ったキーを目で確かめられなくなる差は P4-IKH-AC09 (6)",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts",
           "reconstruction/src/cli/settings.ts",
@@ -224,7 +243,7 @@
       },
       {
         "id": "P4-IKH-AC04",
-        "requirement": "終わり方は今と同じ。(1) 標準出力が端末のとき、[1/5] の Ctrl+C と、空の入力での Ctrl+D は、今と同じ字と終了 code で終わり、設定を書かない。終わらせた後に次の問いを出さない (2) 標準出力が端末でないとき、[1/5] の Ctrl+C で、fleq も、パイプでつながる tee も、今と同じく SIGINT で終わり（シェルから見た code はどちらも 130）、Node の警告を出さない（P4-IKH-D-PIPE-INTERRUPT の起草の案 A。端末が返す『^C』の 2 字は、打った字と同じく出なくなる） (3) 最後まで進んだとき、Ctrl+C、Ctrl+D のどれで終わっても、終わった後の端末は、打った字が見える設定に戻っている。無いと: (2) は fleq init | tee log の Ctrl+C で Node の警告と file の場所が画面に出るか、fleq init | tee log && fleq の次の fleq が古い設定で起動する。(3) は init の後のシェルで打った字が見えない",
+        "requirement": "終わり方は今と同じ。(1) 標準出力が端末のとき、[1/5] の Ctrl+C と、空の入力での Ctrl+D は、今と同じ字と終了 code で終わり、設定を書かない。終わらせた後に次の問いを出さない (2) 標準出力が端末でないとき、POSIX の通常の前景の job（対話のシェルから起こした fleq init | tee log など）では、[1/5] の Ctrl+C で、fleq も、パイプでつながる tee も、今と同じく SIGINT で終わり（シェルから見た code はどちらも 130）、Node の警告を出さない（P4-IKH-D-PIPE-INTERRUPT=A） (3) 最後まで進んだとき、Ctrl+C、Ctrl+D のどれで終わっても、終わった後の端末は、打った字が見える設定に戻っている。無いと: (2) は fleq init | tee log の Ctrl+C で Node の警告と file の場所が画面に出るか、fleq init | tee log && fleq の次の fleq が古い設定で起動する。(3) は init の後のシェルで打った字が見えない",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts",
           "reconstruction/cli/fleq.mjs"
@@ -232,21 +251,21 @@
       },
       {
         "id": "P4-IKH-AC05",
-        "requirement": "標準入力か標準出力が端末でないとき。(1) 標準入力が端末で標準出力がパイプか file（fleq init | tee log、fleq init > log）: [1/5] で打った字は端末にも log にも出ない。log の [1/5] の問いの字の後には改行が 1 つ入る（今は入らず、次の行が [2/5] の見出しになる。直した後は空の行が 1 つ挟まり、端末で見る形と同じになる）。[2/5] 以後は今と同じ (2) 標準入力がパイプか file（… | fleq init、fleq init < file）で標準出力が端末: [1/5] の答えの字が端末に出ない（パイプでは、今は全文が出る）。改行が LF でも CR LF でも、[2/5] 以後の答えの読み方と出方、保存される値、入力が途中で終わったときの終わり方は今と同じ (3) 標準入力も標準出力も端末でない: 変わるのは [1/5] の問いの字だけ。利用者に出る残りの差は (1) の [1/5] だけで、← の訂正が効くようになり（今は制御の字のままキーに入る）、Ctrl+Z を打っても何も起きず、続けて打った字も隠れたまま（P4-IKH-D-PIPE-SUSPEND=A。今は 1 回でシェルに戻り、fg で続く）。Enter と同じ 1 回の読み込みで届いた後ろの字は、[2/5] に渡らないことがある（Q-IKH-READLINE (2)）。[2/5] 以後の Ctrl+Z は今と同じ",
+        "requirement": "標準入力か標準出力が端末でないとき。(1) 標準入力が端末で標準出力がパイプか file（fleq init | tee log、fleq init > log）: [1/5] で打った字は端末にも log にも出ない。[2/5] 以後は今と同じ (2) 標準入力がパイプか file（… | fleq init、fleq init < file）で標準出力が端末: fleq は [1/5] の答えの字を端末に出さない（パイプでは、今は全文が出る）。改行が LF でも CR LF でも、[2/5] 以後の答えの読み方と出方、保存される値、入力が途中で終わったときの終わり方は今と同じ (3) 標準入力も標準出力も端末でない: 変わるのは [1/5] の問いの字だけ (4) (1) の [1/5] だけに残る差: log の問いの字の後に改行が 1 つ入る。← の訂正が効く。Ctrl+Z を打っても何も起きず、続けて打った字も隠れたまま（P4-IKH-D-PIPE-SUSPEND=A）。Ctrl+\\ で fleq が終わらず、見えない制御の字がキーに入る（今は終わる。標準出力が端末のときは、今もキーに入る）。『^C』の 2 字が出ない。Enter と同じ 1 回の読み込みで届いた後ろの字は、CR の次の LF も含めて [2/5] に渡らないことがあり、保存される値も今と違いうる（Q-IKH-READLINE (2)）。場面は P4-IKH-AC09",
         "evidenceRefs": [
           "reconstruction/src/cli/cli.ts"
         ]
       },
       {
         "id": "P4-IKH-AC06",
-        "requirement": "最小実装・最小テスト: 足す仕組みは 3 つ。[1/5] だけの、書き出さない readline（無いと: キーの全文が出る、T01〜T03）。標準出力が端末でないときの Ctrl+C と Ctrl+Z の扱い（無いと: P4-IKH-AC04 (2) の警告が出る。Ctrl+Z の後に貼ったキーが画面に出る、Q-IKH-FACTS (6)）。CR の次の LF の読み捨て（無いと: 今の接続名を変える機会が飛ぶ、T02・T03）。設定の欄・引数・型・export を足さない。試験は testMapping の 3 本だけで、各試験の対応（受入条件・契約境界・実不具合）を 1 行で書く。既存の試験の期待は変えない",
+        "requirement": "最小実装・最小テスト: 足す仕組みは 3 つ。[1/5] だけの、書き出さない readline（無いと: キーの全文が出る、T01〜T03）。標準出力が端末でないときの Ctrl+C と Ctrl+Z の扱い（無いと: P4-IKH-AC04 (2) の警告が出る。Ctrl+Z の後に貼ったキーが画面に出る、Q-IKH-FACTS (6)。T04）。CR の次の LF の読み捨て（無いと: 今の接続名を変える機会が飛ぶ、T02・T03）。設定の欄・引数・型・export を足さない。試験は testMapping の 4 本だけで、各試験の対応（受入条件・契約境界・実不具合）を 1 行で書く。既存の試験の期待は変えない",
         "evidenceRefs": [
           "AGENTS.md"
         ]
       },
       {
         "id": "P4-IKH-AC07",
-        "requirement": "行の決まりと、配送で統合担当が当てる原文の改訂。(1) cli.ts は行を足さず消さない（後ろの行を evidenceRefs の «» で引く 2 件と、番号だけで引く多くの引用がずれるため、Q-IKH-ANCHORS） (2) P3-CLI-REPL-001 の P3-CLI-AC07 の「[1/5] APIキー（既存の値は先頭 4 字＋****＋末尾 4 字で見せ、空の Enter で維持。無ければ入力を求め、空は聞き直す）」を「[1/5] APIキー（既存の値は先頭 4 字＋****＋末尾 4 字で見せ、空の Enter で維持。無ければ入力を求め、空は聞き直す。問いの字は『APIキー（入力は表示されません）: 』。標準入力が何であっても、答えの字は端末にも標準出力にも出さず、[2/5] 以後の問いでも出さない、P4-INIT-KEY-HIDE-001）」に。行の中の書き換えで、行を足さない。同じ条文の「対話は node:readline の createInterface と question（callback の形、旧築と同じ）」と 5 段の順（P3-CLI-D-INIT）は変えない (3) p3-cli-repl.json の meta.sha256 を取り直す (4) baseOid を割り当てる時と配送の commit の前に、P3-CLI-AC07 の行と cli.ts の行を引く «» を、その時の main で grep し直す",
+        "requirement": "行の決まりと、配送で統合担当が当てる原文の改訂。(1) cli.ts は runInit の中に行を足してよい。例外の処理を 1 行に詰めない（統合担当の決め、2026-12-20）。変える所より後ろを «» で引くのは p3-diag-sink-flush-tail.json の 2 件だけなので、統合担当が行番号を付け直し、その契約の meta.sha256 を取り直す。番号だけの引用は、書いた時の木の行なので付け直さない（Q-IKH-ANCHORS） (2) P3-CLI-REPL-001 の P3-CLI-AC07 の「[1/5] APIキー（既存の値は先頭 4 字＋****＋末尾 4 字で見せ、空の Enter で維持。無ければ入力を求め、空は聞き直す）」を「[1/5] APIキー（既存の値は先頭 4 字＋****＋末尾 4 字で見せ、空の Enter で維持。無ければ入力を求め、空は聞き直す。問いの字は『APIキー（入力は表示されません）: 』。標準入力が何であっても、答えの字は fleq 自身の出力にも、fleq が直接読む端末にも出さず、[2/5] 以後の問いでも出さない、P4-INIT-KEY-HIDE-001）」に。行の中の書き換えで、行を足さない。同じ条文の「対話は node:readline の createInterface と question（callback の形、旧築と同じ）」と 5 段の順（P3-CLI-D-INIT）は変えない (3) p3-cli-repl.json の meta.sha256 を取り直す (4) baseOid を割り当てる時と配送の commit の前に、P3-CLI-AC07 の行と cli.ts の行を引く «» を、その時の main で grep し直す",
         "evidenceRefs": [
           "reconstruction/contracts/p3-cli-repl.json",
           "reconstruction/contracts/p3-diag-sink-flush-tail.json"
@@ -254,9 +273,16 @@
       },
       {
         "id": "P4-IKH-AC08",
-        "requirement": "【配送の前、統合担当】本物の擬似端末での確かめ。試験の偽の端末は、端末そのものが返す字を出さないので、実装の木の build（Mac mini）を擬似端末で 1 回ずつ動かし、端末に出た byte の全部を記録する。実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに走らせて、出た字・終了 code・終わった後の stty -a の echo と icanon・設定ファイルの中身を並べる。安全の決まり: cwd・HOME・XDG_CONFIG_HOME は空の一時の directory、キーは DUMMY-KEY-123 だけ、[3/5] の契約の確認は通信しない偽物に替えた写しを使う。渡す場面（字は、前の問いの字が出てから送る）: (a) キーと Enter を 1 回で送り、接続名 test-n19、Enter、Enter、Y (b) DUMMY-KEY-12X・Backspace・3・Enter から (a) の続き (c) [2/5] で ↑ を送ってから Ctrl+U・test-n19 (d) [1/5] でキー・Ctrl+U・キー・Enter、[2/5] で Ctrl+Y・Ctrl+U・test-n19 (e) キーの途中で端末の幅を 80 から 40 に変える (f) キーの後に Ctrl+C (g) 対話のシェルから fleq init | tee log を起こして (a) と (f)。(f) は fleq と tee の code を PIPESTATUS で並べる (h) 空の Ctrl+D。端末と | tee log の両方 (i) 空の Enter で聞き直させてから (a) (j) 対話のシェルから fleq init | tee log と fleq init > log を起こし、キーの途中で Ctrl+Z を送り、続けてキーの残りと Enter（> log は問いの字が log に出てから送る） (k) 接続名 old-n19 のある設定ファイルで、キーと CR を送り、10 ミリ秒後に LF、60 ミリ秒後に t、続けて est-n19。端末と | tee log の両方 (l) キーと CR を送り、10 ミリ秒後に TAIL-9 を送り、その字が出てから Ctrl+U・test-n19 (m) キーと CR を送り、30 ミリ秒後に Ctrl+C。端末と、対話のシェルからの | tee log の両方 (n) 対話のシェルから | tee log と > log で、[1/5] で Ctrl+Z を 3 回送ってから Ctrl+C (o) 標準入力がパイプで標準出力が端末。接続名 old-n19 のある設定ファイルで、前の問いの字が出てから答えを 1 つずつ送る。改行が LF のとき、CR LF のとき (p) (o) と同じつなぎ方で、全部の答えを 1 回で送って閉じる。別に、キーと改行だけを送って閉じる (q) 標準入力も標準出力もパイプで (o)。統合担当が照らす期待: どの場面も端末の byte と log に DUMMY-KEY-123 も、その 5 字以上続く一部も無い（確認の行の DUMM****-123 は別）。(a)〜(e)・(g) の (a)・(i)〜(l)・(o)・(q) は apiKey が DUMMY-KEY-123・appName が test-n19。(l) は TAIL-9 が『接続名: 』の後に出る。(f)・(g) の (f)・(h)・(m)・(n)・(p) は、直す前の木の同じ場面と終了 code・設定ファイルの中身が同じ（(n) の Ctrl+Z だけは、直す前の木ではシェルに戻るので送らずに比べる）で、(m) は Ctrl+C の後に問いの字が出ない。(g) の (f) と (n) は警告の行が無い。どの場面も、終わった後の echo と icanon が on。Node 22 と、その時の最新の Node の両方で走らせ、違いがあれば配送しない",
+        "requirement": "【配送の前、統合担当】本物の擬似端末での確かめ。試験の偽の端末は、端末そのものが返す字を出さないので、実装の木の build（Mac mini）を擬似端末で 1 回ずつ動かし、端末に出た byte の全部を記録する。実装にもレビューにも関わっていないサブエージェント 1 体が、本契約の文を読まずに走らせて、出た字・終了 code・終わった後の stty -a の echo と icanon・設定ファイルの中身を並べる。安全の決まり: cwd・HOME・XDG_CONFIG_HOME は空の一時の directory、キーは DUMMY-KEY-123 だけ、[3/5] の契約の確認は通信しない偽物に替えた写しを使う。渡す場面（字は、前の問いの字が出てから送る）: (a) キーと Enter を 1 回で送り、接続名 test-n19、Enter、Enter、Y (b) DUMMY-KEY-12X・Backspace・3・Enter から (a) の続き (c) [2/5] で ↑ を送ってから Ctrl+U・test-n19 (d) [1/5] でキー・Ctrl+U・キー・Enter、[2/5] で Ctrl+Y・Ctrl+U・test-n19 (e) キーの途中で端末の幅を 80 から 40 に変える (f) キーの後に Ctrl+C (g) 対話のシェルから fleq init | tee log を起こして (a) と (f)。(f) は fleq と tee の code を PIPESTATUS で並べ、別に fleq init | tee log && echo NEXT でも起こす (h) 空の Ctrl+D。端末と | tee log の両方 (i) 空の Enter で聞き直させてから (a) (j) 対話のシェルから fleq init | tee log と fleq init > log を起こし、キーの途中で Ctrl+Z を送り、続けてキーの残りと Enter（> log は問いの字が log に出てから送る） (k) 接続名 old-n19 のある設定ファイルで、キーと CR を送り、10 ミリ秒後に LF、60 ミリ秒後に t、続けて est-n19。別に、今のキーもある設定ファイルで、CR を送り、60 ミリ秒後に CR。どちらも端末と | tee log の両方 (l) キーと CR を送り、10 ミリ秒後に TAIL-9 を送り、その字が出てから Ctrl+U・test-n19 (m) キーと CR を送り、30 ミリ秒後に Ctrl+C。端末と、対話のシェルからの | tee log の両方 (n) 対話のシェルから | tee log と > log で、[1/5] で Ctrl+Z を 3 回送ってから Ctrl+C (o) 標準入力がパイプで標準出力が端末。接続名 old-n19 のある設定ファイルで、前の問いの字が出てから答えを 1 つずつ送る。改行が LF のとき、CR LF のとき (p) (o) と同じつなぎ方で、全部の答えを 1 回で送って閉じる。別に、キーと改行だけを送って閉じる (q) 標準入力も標準出力もパイプで (o)。統合担当が照らす期待: どの場面も端末の byte と log に DUMMY-KEY-123 も、その 5 字以上続く一部も無い（確認の行の DUMM****-123 は別）。(a)〜(e)・(g) の (a)・(i)・(j)・(k) の前半の端末・(l)・(o)・(q) は apiKey が DUMMY-KEY-123・appName が test-n19。(l) は TAIL-9 が『接続名: 』の後に出る。(f)・(g) の (f)・(h)・(k) の残り・(m)・(n)・(p) は、直す前の木の同じ場面と終了 code・設定ファイルの中身が同じ（(n) の Ctrl+Z だけは、直す前の木ではシェルに戻るので送らずに比べる）で、(m) は Ctrl+C の後に問いの字が出ない。(k) の残りと (p) は、[1/5] の問いの字とキーと改行を除いて、後ろの行の表示と、問いの並びも直す前の木と同じ。(g) の (f) は、NEXT が出ない。(g) の (f) と (n) は警告の行が無い。どの場面も、終わった後の echo と icanon が on。Node 22 と、その時の最新の Node の両方で走らせ、違いがあれば配送しない",
         "evidenceRefs": [
           "reconstruction/cli/fleq.mjs",
+          "reconstruction/src/cli/cli.ts"
+        ]
+      },
+      {
+        "id": "P4-IKH-AC09",
+        "requirement": "【配送の前、統合担当】配送の前に作者へ見せる差。朝の 4 問の字に無かった物をここにまとめ、見せてから配送の許しを聞く。(1) 答えを送る命令 | fleq init | tee log のように元からキーが出ない使い方でも、[1/5] の問いの字は『APIキー（入力は表示されません）: 』に変わる。 (2) fleq init > log でも、| tee log と同じく、キーを聞く間は Ctrl+Z を打っても何も起きない。 (3) fleq init < file でも、… | fleq init と同じく、キーの字を出さない。 (4) fleq init | tee log と > log では、log の [1/5] の後に空の行が 1 つ増え、キーの途中で ← を打つと訂正として効き（今は制御の字のままキーに入る）、Ctrl+C を打っても『^C』が出ない。 (5) fleq init | tee log と > log で、キー・改行・test-n19 を 1 回で貼り付けると、test-n19 が接続名の欄に渡らないことがあり、Enter が CR と LF の 1 回で届くと、今は LF が空の答えになって今の接続名のまま進む所が、『接続名: 』で止まって、その後に打った字で保存される値が変わりうる。 (6) キーの途中の誤字と、同じキーを 2 回貼り付けた値（DUMMY-KEY-123DUMMY-KEY-123）は、確認の行では正しいキーと同じ『DUMM****-123』になり、[3/5] の契約の確認が失敗しても今と同じく保存できる。 (7) 途中に改行の入ったキーを貼り付けると、改行より後ろの字は今と同じく『接続名: 』の後に出て、そのまま Enter を押すと接続名として保存される。 (8) fleq init | tee log で、キーを聞く間に Ctrl+\\ を打つと、今は fleq が終わり、直した後は終わらずに見えない制御の字がキーに入る。 (9) cat | fleq init でキーを打つと、cat の側の端末が字を返し、『入力は表示されません』の横に全文が出る（今と同じ）。 (10) echo '<キー>' | fleq init と打つと、画面の答えは隠れても、命令そのものがシェルの履歴に残る（今と同じ）。 (11) ふつうの fleq init で、キーを聞く間に Ctrl+Z でシェルへ戻ってからキーを貼ると、全文が出る（今と同じ）。 (12) fleq init | tee log を別の端末から kill -TSTP で止め、fg で戻してからキーを打つと、字が出うる。 (13) Windows の fleq init | tee log で Ctrl+C を打つと、fleq だけが終わり、つないだ先は残る見込み（動かしていない）。",
+        "evidenceRefs": [
           "reconstruction/src/cli/cli.ts"
         ]
       }
@@ -269,7 +295,7 @@
           "P4-IKH-AC01",
           "P4-IKH-AC03"
         ],
-        "behavior": "reconstruction/test/cli/init-key.test.ts（新しい file。cli.test.ts は node:readline を file の全体で mock しているので、そこでは本物の readline を通らない）。実不具合（台帳 210）。node:readline は本物のまま、dmdata-rest の exchange だけを vi.mock し、process.stdin を isTTY true と setRawMode の記録を持つ PassThrough に、process.stdout を isTTY true と write の記録に替えて runCli([\"init\"]) を呼ぶ。XDG_CONFIG_HOME と HOME は一時の directory。空白 1 つと Enter（聞き直し）、空白・DUMMY-KEY-12X・Backspace・3・空白・Ctrl+L・Enter、test-n19・Enter、Enter、Enter、Y と Enter を、それぞれの問いの字が出てから送る。期待: 戻りは 0、設定ファイルの apiKey は DUMMY-KEY-123、標準出力と標準エラーに書き出した字の全部に『DUMMY』が無い（確認の行の伏せ字 DUMM****-123 は当たらない）、最初の『APIキー（入力は表示されません）: 』から『[2/5]』の前までの字（CR は除いて比べる）がちょうど『APIキー（入力は表示されません）: 』・改行・『APIキーは必須です。』・改行・『APIキー（入力は表示されません）: 』・改行 2 つ、2 回の『APIキー（入力は表示されません）: 』のどちらを書き出した時にも setRawMode の最後の記録が true。最後の期待は、端末そのものが字を返す形（Q-IKH-FACTS (3)）と、聞き直しだけ隠さない形を落とすため。直す前の木では『DUMMY』が出て落ちる"
+        "behavior": "reconstruction/test/cli/init-key.test.ts（新しい file。cli.test.ts は node:readline を file の全体で mock しているので、そこでは本物の readline を通らない）。実不具合（台帳 210）。node:readline は本物のまま、dmdata-rest の exchange だけを vi.mock し、process.stdin を isTTY true と setRawMode の記録を持つ PassThrough に、process.stdout を isTTY true と write の記録に替えて runCli([\"init\"]) を呼ぶ。XDG_CONFIG_HOME と HOME は一時の directory。空白 1 つと Enter（聞き直し）、空白・DUMMY-KEY-12X・Backspace・3・空白・Ctrl+L・Enter、test-n19・Enter、Enter、Enter、Y と Enter を、それぞれの問いの字が出てから送る。[1/5] の問いを待つ条件は、『APIキー: 』と『APIキー（入力は表示されません）: 』の両方に当たる形にする（直す前の木で時間切れにせず、狙った理由で落とすため）。新しい問いの字は、送り終えた後に照らす。期待: 戻りは 0、設定ファイルの apiKey は DUMMY-KEY-123、標準出力と標準エラーに書き出した字の全部に『DUMMY』が無い（確認の行の伏せ字 DUMM****-123 は当たらない）、最初の『APIキー（入力は表示されません）: 』から『[2/5]』の前までの字（CR は除いて比べる）がちょうど『APIキー（入力は表示されません）: 』・改行・『APIキーは必須です。』・改行・『APIキー（入力は表示されません）: 』・改行 2 つ、2 回の『APIキー（入力は表示されません）: 』のどちらを書き出した時にも setRawMode の最後の記録が true。最後の期待は、端末そのものが字を返す形（Q-IKH-FACTS (3)）と、聞き直しだけ隠さない形を落とすため。直す前の木では『DUMMY』が出て落ちる"
       },
       {
         "testId": "P4-IKH-T02",
@@ -277,7 +303,7 @@
         "referenceIds": [
           "P4-IKH-AC02"
         ],
-        "behavior": "reconstruction/test/cli/init-key.test.ts。T01 と同じ組み方で、接続名 old-n19 のある設定ファイルから始める。[1/5] に DUMMY-KEY-123・Ctrl+U・DUMMY-KEY-123・CR を 1 回で送り、その次の event loop の回に LF と te を 1 回で送る。『接続名: 』が出た後に st-n19・Enter、[4/5] の問いの後に Ctrl+Y・Ctrl+U・↑・↑・Ctrl+U・Enter を送って最後まで進める。期待: 標準出力と標準エラーに書き出した字の全部に DUMMY-KEY-123 が無い、設定ファイルの appName は test-n19。落とす形: 1 つの readline のまま書き出しだけを止める形（Ctrl+Y か ↑ でキーが出る）、CR の次の LF を読み捨てない形（old-n19 のまま次へ進む）、Enter の後の字を時間で捨てる形（te が消える）"
+        "behavior": "reconstruction/test/cli/init-key.test.ts。T01 と同じ組み方で、接続名 old-n19 のある設定ファイルから始める。(a) [1/5] に DUMMY-KEY-123・Ctrl+U・DUMMY-KEY-123・CR を 1 回で送り、その次の event loop の回に LF と te を 1 回で送る。『接続名: 』が出た後に st-n19・Enter、[4/5] の問いの後に Ctrl+Y・Ctrl+U・↑・↑・Ctrl+U・Enter を送って最後まで進める (b) [1/5] に DUMMY-KEY-123・CR を送り、150 ミリ秒を実際に待って LF を送る。残りの問いは Enter・Enter・Y と Enter。待ちを偽の時計にしないのは、Date を差し替えても node:readline の時計は変わらないため（Q-IKH-READLINE (4)）。長く待つ側だけなので、遅い機械でも揺れない。期待: 標準出力と標準エラーに書き出した字の全部に DUMMY-KEY-123 が無い、設定ファイルの appName は (a) が test-n19・(b) が old-n19。落とす形: 1 つの readline のまま書き出しだけを止める形（Ctrl+Y か ↑ でキーが出る）、CR の次の LF を読み捨てない形（old-n19 のまま次へ進む）、Enter の後の字を時間で捨てる形（te が消える）、100 ミリ秒を過ぎた LF まで読み捨てる形（(b)）"
       },
       {
         "testId": "P4-IKH-T03",
@@ -286,7 +312,16 @@
           "P4-IKH-AC02",
           "P4-IKH-AC05"
         ],
-        "behavior": "reconstruction/test/cli/init-key.test.ts。P4-IKH-D-STDIN-PIPE=B の受入。T01 と同じ組み方で、process.stdin には isTTY も setRawMode も付けず、接続名 old-n19 のある設定ファイルから始める。(a) DUMMY-KEY-123・CR・LF を 1 回で送り、『接続名: 』の後に test-n19・LF (b) DUMMY-KEY-123・LF を送り、その次の event loop の回に LF。どちらも残りの問いは、問いの字が出てから LF・LF・Y と LF。期待: 戻りは 0、設定ファイルの apiKey は DUMMY-KEY-123、appName は (a) が test-n19・(b) が old-n19、標準出力と標準エラーに書き出した字の全部に『DUMMY』が無い。落とす形: 標準入力が端末のときだけ隠す形、CR LF の LF を空の答えと読む形（(a)）、LF の次の LF まで読み捨てる形（(b)）"
+        "behavior": "reconstruction/test/cli/init-key.test.ts。P4-IKH-D-STDIN-PIPE=B の受入。T01 と同じ組み方で、process.stdin には isTTY も setRawMode も付けず、接続名 old-n19 のある設定ファイルから始める。(a) DUMMY-KEY-123・CR を送り、その次の event loop の回に LF、『接続名: 』の後に test-n19・LF (b) DUMMY-KEY-123・LF を送り、その次の event loop の回に LF。どちらも残りの問いは、問いの字が出てから LF・LF・Y と LF。期待: 戻りは 0、設定ファイルの apiKey は DUMMY-KEY-123、appName は (a) が test-n19・(b) が old-n19、標準出力と標準エラーに書き出した字の全部に『DUMMY』が無い。落とす形: 標準入力が端末のときだけ隠す形、CR の次の LF を空の答えと読む形（(a)）、LF の次の LF まで読み捨てる形（(b)）"
+      },
+      {
+        "testId": "P4-IKH-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-IKH-AC04",
+          "P4-IKH-AC05"
+        ],
+        "behavior": "reconstruction/test/cli/init-key.test.ts。fleq init | tee log の受入。T01 と同じ組み方で、process.stdout の isTTY を false にし、process.kill は記録だけの偽物に替える。[1/5] の問いの字が出てから DUMMY・Ctrl+Z・Ctrl+C を 1 回で送る。runCli は終わらないので待たない。期待: 問いの字を書き出した時の setRawMode の最後の記録が true、標準出力と標準エラーに書き出した字に『DUMMY』が無い、process.kill の記録が (0, \"SIGINT\") の 1 回だけ。落とす形: 標準出力が端末でないときに隠さない形、Ctrl+C と Ctrl+Z の扱いが無い形、fleq だけに SIGINT を送る形（Q-IKH-R3-RUN (4)）"
       }
     ],
     "requiredCommands": [
@@ -309,7 +344,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約。cli.ts の行の数が変わると p3-diag-sink-flush-tail.json の «» が FAIL になる"
+        "purpose": "全契約。cli.ts に行を足した木では、統合担当が番号を付け直すまで p3-diag-sink-flush-tail.json の 1 本だけが FAIL になる"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
@@ -370,11 +405,11 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01〜T03 を書いて走らせ、どれもキーの字が出て落ちることを確かめて報告する。落ち方が違えば止めて報告する",
-      "cli.ts の行の数が baseOid の木と同じであることを、数を添えて書く",
-      "参考・非拘束（実装の手順の指定ではない。この形はまだ動かしていない。r2 の形の観測は Q-IKH-FACTS、読んだ source は Q-IKH-READLINE）: 標準入力か標準出力が端末のときだけ、[1/5] を別の readline（output を渡さず、terminal: true を明示する）で聞く。キーが決まった question の callback の中で、それを閉じて [2/5] からの今の形の readline を作ると、待ちが要らない。Enter が CR だったとき（keypress の key.name が return）だけ、作った直後に readline.write(\"\\r\", { name: \"return\" }) を呼ぶと、次の LF が読み捨てられる（標準出力が端末なら Enter の改行もこれが書く。ほかの改行と問いの字は標準出力へ直に書く）。標準入力が端末で標準出力が端末でないときは、[1/5] の readline の SIGINT で閉じて process.kill(0, \"SIGINT\") で process group に送り、SIGTSTP には何もしない listener を付ける。満たせない条文があれば、条文を狭めずに、見えた動きと一緒に止めて報告する",
+      "最初の作業: meta.decisionBranches の ruling と unresolvedQuestions を読む。ruling に「未」があれば着手せず blocked で返す。次に、直す前の木（baseOid）で T01〜T04 を書いて走らせ、T01〜T03 はキーの字が出て、T04 は setRawMode と process.kill の記録が無くて落ちることを確かめて報告する。落ち方が違えば止めて報告する",
+      "cli.ts に足した行の数（統合担当が p3-diag-sink-flush-tail.json の番号を付け直すため）",
+      "参考・非拘束（実装の手順の指定ではない。小さな script で動かした観測は Q-IKH-R3-RUN、読んだ source は Q-IKH-READLINE。製品の木では動かしていない）: 標準入力か標準出力が端末のときだけ、[1/5] を別の readline（output を渡さず、terminal: true を明示する）で聞く。キーが決まった question の callback の中で、それを閉じて [2/5] からの今の形の readline を作ると、待ちが要らない。Enter が CR だったとき（keypress の key.name が return）だけ、ただし標準入力が端末で標準出力が端末でないときを除いて、作った直後に readline.write(\"\\r\", { name: \"return\" }) を呼ぶと、次の LF が読み捨てられる（標準出力が端末なら Enter の改行もこれが書く。ほかの改行と問いの字は標準出力へ直に書く）。標準入力が端末で標準出力が端末でないときは、[1/5] の readline の SIGINT で閉じて process.kill(0, \"SIGINT\") で process group に送り、SIGTSTP には何もしない listener を付ける。満たせない条文があれば、条文を狭めずに、見えた動きと一緒に止めて報告する",
       "コメントは「なぜ」だけを契約 ID で書く（terminal を明示する理由、[2/5] から別の readline にする理由、LF を読み捨てる理由、SIGINT を process group に送る理由、Ctrl+Z を無視する理由）",
-      "残存リスク: [1/5] の問いが出る前に打った字は今と同じく出る。改行の入ったキーの後半は、今と同じく画面に出て、接続名として保存されうる（P4-IKH-D-NEWLINE=A）。2 回貼り付けたキーと途中の誤字は、確認の行では分からない（P4-IKH-AC03）。P4-IKH-AC05 の残りの差。擬似端末の確かめは自動の試験に入れない（CI の道具を足さないため。配送の前に AC08 で 1 回走らせる）。標準出力が端末でないときの [1/5] の Ctrl+\\ と、Windows の端末は動かしていない"
+      "残存リスク: 隠せない物（P4-IKH-D-RANGE=A）は、[1/5] の問いが出る前に打った字、cat | fleq init の前の側の端末が返す字、シェルの履歴に残る echo '<キー>' | fleq init、Ctrl+Z でシェルへ戻ってから貼った字、外からの SIGTSTP と fg の後の fleq init | tee log で打った字。Ctrl+C でつないだ先まで終わるのは POSIX の通常の前景の job だけで、SIGINT を無視する相手は終わらず、Windows の process.kill(0, \"SIGINT\") は fleq だけが終わってつないだ先が残る見込み（動かしていない）。動きの差は P4-IKH-AC05 (4) と P4-IKH-AC09。擬似端末の確かめは自動の試験に入れない（CI の道具を足さないため。配送の前に AC08 で 1 回走らせる）"
     ],
     "unresolvedQuestions": []
   }
