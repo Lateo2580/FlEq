@@ -221,7 +221,7 @@ async function runInit(context: Context): Promise<number> {
     let enter: string | undefined;
     const noteKey = (_text: unknown, key: { name?: string }) => { enter = key.name; };
     // readline の listener より先に呼ばれないと、答えの callback の時に Enter が CR か LF か分からない。
-    if (hidden) { process.stdin.prependListener("keypress", noteKey); readline.once("close", () => { process.stdin.off("keypress", noteKey); }); }
+    if (hidden) { process.stdin.prependListener("keypress", noteKey); readline.on("close", () => { process.stdin.off("keypress", noteKey); }); }
     const askKey = (prompt: string) => new Promise<string>((answer) => {
       process.stdout.write(prompt);
       readline.question("", (line) => {
