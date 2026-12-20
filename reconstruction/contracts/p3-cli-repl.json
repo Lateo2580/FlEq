@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4f5e9d3076a9fea28f9dfcd04e682c9b9430cce",
-    "sha256": "9689e3b6be5394244b7dd9a9cfb1c72edc11f9cc0f65620476bdc43346b89c71",
+    "sha256": "808aa9b55218f62435c8822f27d33df36f86498c5f8ef7d9a325d2c96c602f95",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -878,7 +878,7 @@
       {
         "id": "P3-CLI-RES-05",
         "target": "【発注 3】入力の行の書き直し",
-        "limit": "1 秒に 1 回、promptLabel 1 回（host.status() は C19 の tick が読んだ値。P3-TERMINAL-PROMPT-001 の現況の項目は変わった view と項目の数に線形で、1 秒に 1 回まで）と drained() 1 回（O(1)）と文字の比較 1 回。書き直しは drained() が true のときだけで、1 回の書き直しで列に積む echo の単位は readline の 1 回の prompt が書く数（cursor の移動・画面の下の消去・prompt・入力中の文字など。Node 26 で 4 つ、品質レビュー r0 で測った）。drained() が false の間は書き直さないので、列に積まれる書き直しは同時に 1 回分まで",
+        "limit": "1 秒に 1 回、promptLabel 1 回（host.status() は C19 の tick が読んだ値。P3-TERMINAL-PROMPT-001 の現況の項目は変わった view と項目の数に線形で、1 秒に 1 回まで）と drained() 1 回（O(1)。停止の字を書く回だけ 2 回、P4-OWNER-STOP-STATE-001）と文字の比較 1 回。書き直しは drained() が true のときだけで、1 回の書き直しで列に積む echo の単位は readline の 1 回の prompt が書く数（cursor の移動・画面の下の消去・prompt・入力中の文字など。Node 26 で 4 つ、品質レビュー r0 で測った）。drained() が false の間は書き直さないので、列に積まれる書き直しは同時に 1 回分まで",
         "unit": "回/秒",
         "scope": "REPL の 1 回の起動（TTY のときだけ）",
         "source": "P3-CLI-D-O3-PROMPT、P3-TO-D-DROP、AGENTS.md の受信経路の計算量"
@@ -1180,7 +1180,7 @@
       },
       {
         "id": "P3-CLI-AC23",
-        "requirement": "【発注 3】入力の行（P3-CLI-D-O3-PROMPT・P3-TO-D-PROMPT、spec cli-terminal-output §6.1）: (1) 文字は、端末の出力の output の isTTY が true なら TerminalControl.promptLabel(<時計の形>)、そうでなければ『FlEq> 』のまま（旧築 src/ui/repl.ts:302 と同じ）。切れている間の印（『FlEq [切断中 HH:MM:SS から・繋ぎ直し n 回目]> 』）も promptLabel が返す (2) readline.prompt() を呼ぶ前に必ず setPrompt で (1) の文字を当てる（起動の最初・各 command の後・入力中の文字が空の時の設定の保存の失敗の 1 行の後。command の後は、打ちかけの字があればカーソルの位置を残す、P4-OWNER-STOP-STATE-001 の AC10。clock で形を変えた後の prompt は新しい形の文字） (3) TTY のときだけ、REPL は 1 秒ごとの timer（unref。REPL の close で止める）で (1) の文字を作って setPrompt で当てる（入力中の文字があっても当てる。電文のブロックの後に端末が書き直す入力の行は readline.getPrompt() を読む）。そのうえで次を全部満たすときだけ readline.prompt() で書き直す（急ぐ側の owner が止まったときの 1 回だけは、(c) によらず、入力中の文字とカーソルの位置を残して書き直す。P4-OWNER-STOP-STATE-001 の AC01 (5)）: (a) 前に書いた文字と違う (b) command が走っていない（1 行を受けてから、その返事を出して prompt を呼ぶまで） (c) 入力中の文字が空（readline.line が \"\"。旧築 :130 と同じ） (d) 端末の書き出しが終わっている（TerminalOutput.drained() が true。列が空で、worker へ送った単位の書き込み中〔inFlight〕でもない） (e) REPL が close していない (4) 書き直しは端末の列を echo の単位として通り（直に process.stdout へ書かない、P3-TO-AC02 (4)）、tips の待ちを延ばさない（AC27 (2)） (5) 計算量は P3-CLI-RES-05",
+        "requirement": "【発注 3】入力の行（P3-CLI-D-O3-PROMPT・P3-TO-D-PROMPT、spec cli-terminal-output §6.1）: (1) 文字は、端末の出力の output の isTTY が true なら TerminalControl.promptLabel(<時計の形>)、そうでなければ『FlEq> 』のまま（旧築 src/ui/repl.ts:302 と同じ）。切れている間の印（『FlEq [切断中 HH:MM:SS から・繋ぎ直し n 回目]> 』）も promptLabel が返す (2) readline.prompt() を呼ぶ前に必ず setPrompt で (1) の文字を当てる（起動の最初・各 command の後・入力中の文字が空の時の設定の保存の失敗の 1 行の後。command の後は、打ちかけの字があればカーソルの位置を残す、P4-OWNER-STOP-STATE-001 の AC10。clock で形を変えた後の prompt は新しい形の文字） (3) TTY のときだけ、REPL は 1 秒ごとの timer（unref。REPL の close で止める）で (1) の文字を作って setPrompt で当てる（入力中の文字があっても当てる。電文のブロックの後に端末が書き直す入力の行は readline.getPrompt() を読む）。そのうえで次を全部満たすときだけ readline.prompt() で書き直す（急ぐ側の owner が止まったときの 1 回だけは、(c) によらず、入力中の文字とカーソルの位置を残して書き直す。書き出しの列が空でない時に書いた停止の字は、空いた後に、同じ字でも 1 回書き直す〔(a)(c) によらない〕。P4-OWNER-STOP-STATE-001 の AC01 (5)）: (a) 前に書いた文字と違う (b) command が走っていない（1 行を受けてから、その返事を出して prompt を呼ぶまで） (c) 入力中の文字が空（readline.line が \"\"。旧築 :130 と同じ） (d) 端末の書き出しが終わっている（TerminalOutput.drained() が true。列が空で、worker へ送った単位の書き込み中〔inFlight〕でもない） (e) REPL が close していない (4) 書き直しは端末の列を echo の単位として通り（直に process.stdout へ書かない、P3-TO-AC02 (4)）、tips の待ちを延ばさない（AC27 (2)） (5) 計算量は P3-CLI-RES-05",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md",
           "reconstruction/contracts/p3-terminal-output.json",
