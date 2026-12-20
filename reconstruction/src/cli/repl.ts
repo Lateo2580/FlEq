@@ -44,7 +44,7 @@ const ENTRIES: readonly Entry[] = [
     detail: "接続の状態、socketId、繋ぎ直しを試した回数と、ミュートの状態（残り・条件）を表示します。" },
   { name: "config", kind: "config", group: "status", description: "現在の設定を表示", alias: "conf", detail: "Configファイルに保存された設定を一覧表示します。" },
   { name: "notify", kind: "notify", group: "settings", description: "通知設定の表示・切替 (例: notify eew on)", alias: "noti",
-    detail: `引数なし: 現在の通知設定を一覧表示\n  notify <category>: 今の状態を表示\n  notify <category> on: 有効にする\n  notify <category> off: 無効にする\n  notify all:on / all:off: 一括操作\n  カテゴリ: ${NOTIFY_KEYS.join(", ")}`,
+    detail: `notify: 全分野の ON・OFF を一覧表示\n  notify all: notify と同じ（一覧を出すだけで、設定は変えない）\n  notify <category>: その分野が ON か OFF かを表示\n  notify <category> on / off: その分野の通知を ON / OFF にする\n  notify all:on / all:off: 全分野の通知を ON / OFF にする\n  カテゴリ: ${NOTIFY_KEYS.join(", ")}`,
     subcommands: { "<category>": "今の状態の表示 / on / off", "all:on": "全カテゴリを有効にする", "all:off": "全カテゴリを無効にする" } },
   { name: "sound", kind: "sound", group: "settings", description: "通知音の ON/OFF 切替", alias: "snd",
     detail: "sound: 現在の状態を表示\n  sound on: 通知音を有効にする\n  sound off: 通知音を無効にする",
@@ -63,7 +63,7 @@ const ENTRIES: readonly Entry[] = [
 const HIDDEN = new Set(["?", "exit"]);
 
 const MUTE_USAGE = "  使い方: mute / mute <時間> / mute [<時間>] <category>:<normal|warning|critical>[,...] / mute off（時間の例: 30m, 1h, 90s）";
-const NOTIFY_USAGE = "  使い方: notify <category> [on|off] / notify all:on / notify all:off";
+const NOTIFY_USAGE = "  使い方: notify [all] / notify <category> [on|off] / notify all:on|all:off";
 
 let out = (line: string): void => { process.stdout.write(`${line}\n`); }; // P3-TO-AC02 (4): runRepl が端末の列の line に替える（readline を作る行）
 const invalid = (message: string): ReplParse => ({ kind: "invalid", message });
