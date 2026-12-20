@@ -13,7 +13,7 @@ import type {
 } from "../../contracts/p2-shared-runtime.types";
 import { CheckpointCoordinator } from "../checkpoint/checkpoint";
 import type { CheckpointFileSystem, CodecMap } from "../checkpoint/checkpoint";
-import { decodeMaterial } from "../decode-material/decode-material"; import { inputTerminal } from "../terminal/material";
+import { decodeMaterial } from "../decode-material/decode-material"; import { inputTerminal, noteRecovered, recoveredReports, recoveryTrack } from "../terminal/material"; import type { RecoveryTrack } from "../terminal/material";
 import { countedCheckpointFileSystem, writeCounters } from "./composition-root";
 import type { WriteCounters } from "./composition-root";
 import {
@@ -57,7 +57,7 @@ type Candidate = {
   readonly recoveryId: string; readonly unit: RuntimeUnitId; readonly base: OwnerState; readonly open: OwnerState;
   shadow: OwnerState; readonly items: ParserMailboxItem[]; bytes: number; overflow: boolean;
   results: Map<number, RecoveryInputResult["result"]>; diagnostics: DiagnosticEvent[]; evidence: CurrentConfirmationEvidence[]; readonly removals: Map<string, CandidateRemoval | null>; readonly causes: Map<string, DisplayRemoval[]>; // removals・causes: P4-RL-AC03 の Map（causes は (5)）
-  readonly inputIds: string[]; readonly cancelled: Set<string>; // P3-RRC-AC03 (1): 候補の中で取消に進んだ subject（採用の返信で端末の待ちから外す）
+  readonly inputIds: string[]; readonly cancelled: Set<string>; track: RecoveryTrack; // P3-RRC-AC03 (1): 候補の中で取消に進んだ subject（採用の返信で端末の待ちから外す）。track: 端末に出す報を採用の時に決める材料（P4-TR-AC05 (2)、items と違い本文の数で捨てない）
 };
 
 class OwnerHost {
@@ -197,7 +197,7 @@ class OwnerHost {
     const completion = { runId: candidate.shadow.runId, inputId: item.inputId, result, headType: item.headType, receivedAt: item.receivedAt, origin: item.origin };
     const seen = { held: false, base: start };
     const step = receiveOwner(candidate.shadow, completion, clock, this.options.units, undefined, basis, seen);
-    candidate.shadow = step.state;
+    noteRecovered(candidate.track, candidate.unit, candidate.shadow.units, step, item, result); candidate.shadow = step.state;
     candidate.results.set(item.inputSequence, recoveryResult(completion, step, seen.held));
     candidate.diagnostics.push(...step.diagnostics); noteRemovals(candidate.removals, step.displayChanges, candidate.causes);
     candidate.evidence.push(...step.confirmationEvidence.filter((evidence) => evidence.source !== "acceptedReport"));
@@ -213,7 +213,7 @@ class OwnerHost {
     if (request.phase === "open") {
       if (state.units[unit] == null) throw new Error(`unit ${unit} is not owned here`);
       this.candidate = { recoveryId, unit, base: state, open: state, shadow: state, items: [], bytes: 0, overflow: false, results: new Map(), removals: new Map(), causes: new Map(),
-        diagnostics: [], evidence: [], inputIds: [], cancelled: new Set() };
+        diagnostics: [], evidence: [], inputIds: [], cancelled: new Set(), track: recoveryTrack() };
       done({ kind: "opened" });
       return;
     }
@@ -226,7 +226,7 @@ class OwnerHost {
       // P3-REC-AC07: 基点が変わった（live の入力・期限・保存）。持っている本文を今の live に当て直す。live の入力は当て直さない。
       if (candidate.overflow) { done({ kind: "generationConflict" }); return; }
       const items = [...candidate.items];
-      Object.assign(candidate, { shadow: state, results: new Map(), diagnostics: [], evidence: [] });
+      Object.assign(candidate, { shadow: state, results: new Map(), diagnostics: [], evidence: [], track: recoveryTrack() });
       candidate.inputIds.length = 0; candidate.cancelled.clear(); // P3-RRC-AC03 (3): 開いた時の基点で集めた subject を残すと、当て直しで取消にならない待ちまで外す
       candidate.removals.clear(); candidate.causes.clear(); for (const item of items) this.applyCandidate(candidate, item, decodeMaterial(item), clock, request.basis, state); // P4-RL-AC03 (2): removals も当て直しの前に空にする
     }
@@ -236,7 +236,7 @@ class OwnerHost {
     this.apply(step);
     const output = this.output([step]);
     done({ kind: "adopted", generation: this.persistence(unit).currentGeneration,
-      inputs: [...candidate.results].map(([inputSequence, result]) => ({ inputSequence, result })), cancelled: [...candidate.cancelled] },
+      inputs: [...candidate.results].map(([inputSequence, result]) => ({ inputSequence, result })), cancelled: [...candidate.cancelled], reports: recoveredReports(candidate.track, unit, state.units, step.state.units) },
     { ...output, confirmationEvidence: candidate.evidence, diagnostics: [...candidate.diagnostics, ...output.diagnostics] });
   }
 

@@ -166,7 +166,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
           emit({ kind: "marker", point: "T2", runId, inputId, monotonicMs: reply.processingStartedMs });
           if (reply.decode != null) emit({ kind: "decode", runId, inputId, ...reply.decode });
         }
-        observeHeap(place, reply); root.receive(place, reply); if (reply.kind === "recoveryDone") config.terminal?.recoveryDone(reply); // P3-RRC-AC03 (5)・D-HOOK=A: 取り直しの採用で取消に進んだ待ちを端末が外す
+        observeHeap(place, reply); root.receive(place, reply);
       });
       worker.on("error", (error) => ownerFailed(place, error));
       worker.on("exit", (code) => { if (!ownersStopping) ownerFailed(place, new Error(`owner thread exited (code ${code})`)); });
@@ -179,7 +179,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       notificationAdapter: config.notificationGate == null ? undefined : gatedAdapter(config.notificationGate), notificationGate: config.notificationGate, display: { publish: publishDisplay, setWorker: setDisplayWorker,
         onMarker: (marker, displayVersion) => emit({ kind: "marker", point: "T3", runId, displayVersion, monotonicMs: marker.monotonicMs }), mirror: (mirror) => { config.terminal?.mirror(mirror); }, publishWire: (snapshot, urgent) => { latestWire = snapshot; server?.publishWire(snapshot, urgent); }, flushWire: () => server?.flushWire() }, // P3-TP-AC06 (2)
       onMeasurements: (measurements) => { for (const measurement of measurements) emit({ kind: "checkpoint", measurement }); },
-      onInputDone: (reply) => {
+      onRecoveryDone: (reply) => { config.terminal?.recoveryDone(reply); }, onInputDone: (reply) => { // P4-TR-D-GATE=A: 取り直しの採用は root が反映した後に端末へ渡す
         const { inputId } = reply.settlement;
         if (config.observe != null) {
           // A decoded input has its parse marks; a parser rejection has none (no processing record, as before).

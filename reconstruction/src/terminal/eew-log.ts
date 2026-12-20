@@ -123,7 +123,7 @@ function createEewLog(options: Readonly<{ directory: string; enabled: boolean; f
             if (previous.depth !== depth) parts.push(`${previous.depth ?? "—"}→${depth ?? "—"}`);
           }
           // 最大予測震度は、段が変わり、今の値が上がったか上限の分かる値のときだけ（旧築 computeDiff。下がった「程度以上」で書き換えない）。
-          // shortcut: 旧築が覚える「これまでの最大の段」は持たず、前の報の段と比べる。
+          // shortcut: 旧築が報をまたいで保持する段は持たず、前の報の段と比べる（旧築は、上限の分からない低下と段の分からない報では前の段を保ち、上限の分かる低い段を受ければ下げ、予測震度の評価が無い報で消す）。
           if (previous.max != null && max?.rank != null && previous.max.rank !== max.rank && (previous.max.rank == null || max.rank > previous.max.rank || max.upper)) {
             parts.push(`震度${previous.max.label}→${max.label}`);
           }

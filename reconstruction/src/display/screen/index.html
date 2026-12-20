@@ -88,8 +88,8 @@
   .is-cancel .fx-eew-title { color: var(--c-ink); }
   .fx-eewc-b { font-size: var(--eew-card-font-body); font-weight: 700; }
   .fx-eewc-label { font-size: var(--eew-card-font-body); color: var(--c-ink-muted); }
-  .fx-eew-area, .fx-eew-place { font-size: var(--eew-card-font-region); font-weight: 700; overflow-wrap: anywhere; }
-  .fx-eewc-area { flex: 1; min-width: 0; font-size: var(--eew-card-font-small-region); font-weight: 700; overflow-wrap: anywhere; }
+  .fx-eew-area, .fx-eew-place { font-size: var(--eew-card-font-region); font-weight: 700; white-space: pre; }
+  .fx-eewc-area { flex: 1; min-width: 0; font-size: var(--eew-card-font-small-region); font-weight: 700; white-space: pre; }
   .fx-eew-hypo { font-size: var(--eew-card-font-hypo); font-weight: 700; }
   .fx-eewc-time { font-size: var(--eew-card-font-time); color: var(--c-ink-muted); white-space: nowrap; }
   .fx-eew-stack, .fx-eew-col { display: flex; flex-direction: column; flex: 1; min-width: 0; }
@@ -98,8 +98,8 @@
   .fx-eew-line, .fx-eew-text, .fx-eew-cancelrow, .fx-eew-arearow { align-items: flex-start; }
   .fx-eew-text { font-size: var(--eew-card-font-body); }
   .fx-eew .fx-eew-arearow, .fx-eewc .fx-eew-arearow { padding-top: var(--eew-card-area-gap); }
-  .fx-eew-name { font-size: var(--eew-card-font-body); font-weight: 700; overflow-wrap: anywhere; }
-  .fx-eew-cd { font-size: var(--eew-card-font-body); overflow-wrap: anywhere; }
+  .fx-eew-name { font-size: var(--eew-card-font-body); font-weight: 700; white-space: pre; }
+  .fx-eew-cd { font-size: var(--eew-card-font-body); white-space: pre; }
   .fx-eew-arearow .fx-eewc-time { flex: none; width: var(--eew-card-area-time); text-align: right; font-size: var(--eew-card-font-body); color: var(--c-ink); }
   .fx-eew-listhead { align-items: flex-end; }
   .fx-rule { border-top: var(--card-divider) solid var(--c-divider); }
@@ -153,8 +153,8 @@
   .fx-eew-maxrow .fx-eew-area { flex: 1; min-width: 0; }
   /* 小さいカードの「訓練」は「最大予測震度」の字の行の右端、地域の字は次の行に列の幅いっぱい（EewCardSmall の preview:163〜165） */
   .fx-eew-trainstack { flex-direction: row; flex-wrap: wrap; align-items: center; } .fx-eew-trainstack > .fx-eewc-label { flex: 1; } .fx-eew-trainstack > .fx-eewc-area { flex-basis: 100%; }
-  /* 行の数を見積もる字は、入らない語を字の途中で折る（eew-cards.ts の lines と同じ折り方。keep-all だけでは漢字と数字の続きが折れずに行の外へ出る） */
-  .fx-eew-hypo, .fx-eew-sub, .fx-eew-text, .fx-eew-line .fx-eewc-b, .fx-eew-cancelrow .fx-eewc-b { overflow-wrap: anywhere; }
+  /* 長さの変わる字は、eew-cards.ts の lines が決めた行（改行で区切った字）をそのまま出し、画面には折らせない（P4-EEWL-AC01。折りも許す pre-line・pre-wrap にしない）。上の地域・場所・区域名・Condition も同じ。第N報と共用の class は行の中だけに掛ける */
+  .fx-eew-hypo, .fx-eew-sub, .fx-eew-text, .fx-eew-line .fx-eewc-b, .fx-eew-cancelrow .fx-eewc-b { white-space: pre; }
 </style>
 </head>
 <body>

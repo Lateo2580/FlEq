@@ -473,7 +473,7 @@ describe("P3-RRC 取り直しの採用で取消に進んだ待ちを外す", () 
   const qa = shortOf(reportOf(OA, "U-B", (xml) => xml.replace(/さいたま市/g, "川越市"))); // Q の本文を P と見分ける
   type RecoveryDone = Parameters<ReturnType<typeof createTerminalOutput>["sink"]["recoveryDone"]>[0];
   const recoveryDoneOf = (result: RecoveryDone["result"]): RecoveryDone => ({ kind: "recoveryDone", recoveryId: "r1", unit: "U-B", result, output: inputDoneOf("r", null).output });
-  const adopted = recoveryDoneOf({ kind: "adopted", generation: 1, inputs: [], cancelled: [P] });
+  const adopted = recoveryDoneOf({ kind: "adopted", generation: 1, inputs: [], cancelled: [P], reports: [] });
 
   it("T04 (a) 採用で P だけが外れ 60 秒で Q だけが出る (b) 期限の後で tick の前の採用では P が先に出る (c) generationConflict では外れない", () => {
     const a = sink();
@@ -497,5 +497,25 @@ describe("P3-RRC 取り直しの採用で取消に進んだ待ちを外す", () 
     c.output.sink.recoveryDone(recoveryDoneOf({ kind: "generationConflict" }));
     vi.advanceTimersByTime(60_000);
     expect(bands(c.lines, OA_BAND)).toBe(1);
+  });
+});
+
+describe("P4-TERMINAL-MARKS-001 まとめの鍵の運用区分", () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(at(17, 0, 0)); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("P4-TMK-T05 contractBoundary / AC01: 訓練と training の降灰予報は 1 つにまとまり、通常と、別の名前空間の「通常」が前にある訓練の報は混ざらない", async () => {
+    const print = async (...reports: readonly Short[]): Promise<string[]> => {
+      const s = sink();
+      reports.forEach((report, index) => { s.output.sink.inputDone(inputDoneOf(`k${index}`, report)); });
+      await s.output.close();
+      return s.lines;
+    };
+    const status = (text: string) => (xml: string): string => xml.replace("<Status>通常</Status>", text);
+    expect(await print(ashOf("阿蘇山", "503", training), ashOf("桜島", "506", status("<Status>training</Status>")))).toEqual(
+      ["", band(`${ASH_TITLE}（訓練） 2火山`, "17:00:00"), "阿蘇山", "桜島", "VFVO53 ・ 気象庁 ・ 訓練"]);
+    const other = ashOf("桜島", "506", status('<x:Status xmlns:x="urn:x">通常</x:Status><Status>訓練</Status>'));
+    expect((await print(ashOf("阿蘇山", "503"), other)).filter((text) => text.startsWith("━ "))).toEqual(
+      [band(`${ASH_TITLE} 阿蘇山`, "17:00:00"), band(`${ASH_TITLE}（訓練） 桜島`, "17:00:00")]);
   });
 });
