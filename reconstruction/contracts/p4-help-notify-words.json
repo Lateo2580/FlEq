@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "520d2a72fbc3db9a2047c93b1e52c5917e512e8f37a9d6c6611f8216155d52fe",
+    "sha256": "94495ab1925965c6654bc91e51091945c3609c714ea7d7fe01580494f9a71933",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -27,7 +27,7 @@
     "contractId": "P4-HELP-NOTIFY-WORDS-001",
     "mode": "implementation",
     "objective": "新築の REPL の `help notify` の説明 5 行と、notify の使い方の行の字を、作者が選んだ字に替える。コマンドの動きは変えない。",
-    "baseOid": "unassigned",
+    "baseOid": "2aebb485579b98fee3d57246598a6b65cb96224a",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
