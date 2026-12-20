@@ -860,8 +860,8 @@ function fittedRecoveryNotices(open: WeatherCurrentUnitState, adopted: WeatherCu
 
 // P4-WRC-AC02: きれいに終わった取り直しが「今の現況その物」と確かめた報の復元の印を、まとめて外す。報ごとに外すと、後に当てる取消や終了の前の警報が確認済みで出る。
 function confirmRestored(state: WeatherCurrentUnitState, reports: readonly RecoveryReport[] | undefined): WeatherCurrentUnitState {
-  if (reports == null) return state;
-  // 容量で入らなかった報は結果が adopted で、2 回目は墓標との重複になる。取り直した系列にその墓標が残っていれば、現況に当たっていない報がある（AC02 (c)）。
+  if (reports == null || reports.some((report) => report.unavailable)) return state;
+  // 前の回で容量に入らなかった報は、今回は墓標との重複になり断られない。取り直した系列にその墓標が残っていれば、現況に当たっていない報がある（AC02 (c)）。
   const lost = new Set(state.unavailable.flatMap((item) => item.reason === "capacityExceeded" && item.source != null ? [item.source.inputId] : [])), series = new Set(reports.map(seriesKey));
   if (state.tombstones.some((item) => lost.has(item.source.inputId) && series.has(seriesKey(item)))) return state;
   const clean = new Set(operations.filter((value) => {

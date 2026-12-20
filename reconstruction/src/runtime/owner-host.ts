@@ -198,7 +198,7 @@ class OwnerHost {
     const seen = { held: false, base: start, subject: "", duplicate: false };
     const step = receiveOwner(candidate.shadow, completion, clock, this.options.units, undefined, basis, seen);
     noteRecovered(candidate.track, candidate.unit, candidate.shadow.units, step, item, result); candidate.shadow = step.state;
-    candidate.results.set(item.inputSequence, recoveryResult(completion, step, seen.held)); if (result.kind === "decoded") candidate.reports.push({ operation: result.material.operation, subject: seen.subject, headType: result.material.headType, cancelled: result.material.infoTypeRaw === "取消", duplicate: seen.duplicate });
+    candidate.results.set(item.inputSequence, recoveryResult(completion, step, seen.held)); if (result.kind === "decoded") candidate.reports.push({ operation: result.material.operation, subject: seen.subject, headType: result.material.headType, cancelled: result.material.infoTypeRaw === "取消", duplicate: seen.duplicate, unavailable: step.diagnostics.some(({ reason }) => reason === "capacityRejected") });
     candidate.diagnostics.push(...step.diagnostics); noteRemovals(candidate.removals, step.displayChanges, candidate.causes);
     candidate.evidence.push(...step.confirmationEvidence.filter((evidence) => evidence.source !== "acceptedReport"));
     candidate.inputIds.push(item.inputId); for (const { outcome } of step.outcomes) if (outcome.kind === "accepted") for (const subject of outcome.subjects) { if (subject.transition === "cancelled") candidate.cancelled.add(subject.subject); else candidate.cancelled.delete(subject.subject); } // P3-RRC-AC03 (2): 後の transition が勝つ。unit の名前で分けない
