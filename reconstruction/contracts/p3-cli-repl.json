@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4f5e9d3076a9fea28f9dfcd04e682c9b9430cce",
-    "sha256": "3d9f5ad003e1b5d6cc47dc0a10b85f9216683fae1eb37899daaf0b86f0bfe60d",
+    "sha256": "bbd6eb79908e42be3299c892c1060a166600dfb7bf687001c0919a236082fa7e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -987,7 +987,7 @@
       },
       {
         "id": "P3-CLI-AC07",
-        "requirement": "【発注 1】init（P3-CLI-D-INIT・P3-CLI-D-INVALID）: 旧築の runInit と同じ順の対話に接続名を足す。[1/5] APIキー（既存の値は先頭 4 字＋****＋末尾 4 字で見せ、空の Enter で維持。無ければ入力を求め、空は聞き直す）[2/5] 接続名 appName（既存の値は空の Enter で維持。不正な答えで聞き直した後も空の Enter で既存の値を保つ。無ければ入力を求める。空・UTF-8 で 24 バイトを超える値（『接続名は 24 バイトまでです（日本語は 1 字 3 バイト）』）・fleq・今までの fleq の設定の appName と同じ値は理由を出して聞き直す）[3/5] 契約確認（dmdata-rest.ts の export 済みの exchange で GET /contract を 1 回。items の isValid が true の classification を全部『契約済み: …』と出す（5 区分の外は識別子のまま。0 件なら旧築と同じ『契約済みの区分が見つかりません。』）。[4/5] の既定の決め方は変えない。失敗は『契約の確認ができませんでした。既定値を使います』で続け、応答本文と例外を出さない。items の項目の形が不正なときも失敗と同じ（P3-DMDATA-NO-CONTRACT-001 の AC02 (7)））[4/5] 受信区分（番号のスペース区切り。既定は既存の値、無ければ契約済みのうちの 5 区分、無ければ 5 区分全部。範囲の外の番号・数でない字は理由を出して聞き直す）[5/5] テスト電文（no/including/only の番号。不正は聞き直す）→『この内容で保存しますか? [Y/n]』→ Y なら、保存の直前に設定ファイルを読み直し、対話の始めに読んだ bytes（Buffer のまま比べる。無い file は null）と違えば何も書かず（移行の分も書かない）『設定ファイルが init の途中で変わりました。もう一度 fleq init を実行してください』で code 1。同じなら AC03 の (4) で保存（移行の結果も同じ 1 回で書く、AC04 の (1)）。n なら移行の分も含めて何も書かない。対話は node:readline の createInterface と question（callback の形、旧築と同じ）。色は付けない（端末の色は C19 の領分）",
+        "requirement": "【発注 1】init（P3-CLI-D-INIT・P3-CLI-D-INVALID）: 旧築の runInit と同じ順の対話に接続名を足す。[1/5] APIキー（既存の値は先頭 4 字＋****＋末尾 4 字で見せ、空の Enter で維持。無ければ入力を求め、空は聞き直す。問いの字は『APIキー（入力は表示されません）: 』。標準入力が何であっても、答えの字は fleq 自身の出力にも、fleq が直接読む端末にも出さず、[2/5] 以後の問いでも出さない、P4-INIT-KEY-HIDE-001）[2/5] 接続名 appName（既存の値は空の Enter で維持。不正な答えで聞き直した後も空の Enter で既存の値を保つ。無ければ入力を求める。空・UTF-8 で 24 バイトを超える値（『接続名は 24 バイトまでです（日本語は 1 字 3 バイト）』）・fleq・今までの fleq の設定の appName と同じ値は理由を出して聞き直す）[3/5] 契約確認（dmdata-rest.ts の export 済みの exchange で GET /contract を 1 回。items の isValid が true の classification を全部『契約済み: …』と出す（5 区分の外は識別子のまま。0 件なら旧築と同じ『契約済みの区分が見つかりません。』）。[4/5] の既定の決め方は変えない。失敗は『契約の確認ができませんでした。既定値を使います』で続け、応答本文と例外を出さない。items の項目の形が不正なときも失敗と同じ（P3-DMDATA-NO-CONTRACT-001 の AC02 (7)））[4/5] 受信区分（番号のスペース区切り。既定は既存の値、無ければ契約済みのうちの 5 区分、無ければ 5 区分全部。範囲の外の番号・数でない字は理由を出して聞き直す）[5/5] テスト電文（no/including/only の番号。不正は聞き直す）→『この内容で保存しますか? [Y/n]』→ Y なら、保存の直前に設定ファイルを読み直し、対話の始めに読んだ bytes（Buffer のまま比べる。無い file は null）と違えば何も書かず（移行の分も書かない）『設定ファイルが init の途中で変わりました。もう一度 fleq init を実行してください』で code 1。同じなら AC03 の (4) で保存（移行の結果も同じ 1 回で書く、AC04 の (1)）。n なら移行の分も含めて何も書かない。対話は node:readline の createInterface と question（callback の形、旧築と同じ）。色は付けない（端末の色は C19 の領分）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "src/engine/cli/cli-init.ts",
