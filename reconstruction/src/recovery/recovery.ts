@@ -43,7 +43,7 @@ const recoverable = (unit: RuntimeUnitId): unit is (typeof RECOVERABLE_UNITS)[nu
 const bodyType = (unit: RuntimeUnitId, type: string): boolean => recoverable(unit) && N2[unit].types.includes(type);
 const windowOf = (unit: RuntimeUnitId): number => recoverable(unit) ? N2[unit].windowMs : WINDOW_MS;
 
-type WalkStart = Readonly<{ fetchFromMs: number; digestAfterMs: number; stopAtId: string | null; beforeWindow: boolean }>;
+type WalkStart = Readonly<{ fetchFromMs: number; digestAfterMs: number; stopAtId: string | null; beforeWindow: boolean; digestStopAtId?: string | null }>; // digestStopAtId: 止めずに辿る時の、保存した最後の報の id（P4-WRC-AC01 (3)。無いと、手元の時計が遅れた時に止まる前に受けた報がまとめに載る）
 type Restored = Readonly<{ restoration: "restored" | "empty" | "unavailable"; boundary: InputBoundary | null }>;
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
@@ -149,8 +149,8 @@ function startupPlan(classifications: readonly DmdataClassification[], restored:
   startupWallMs: number): Readonly<{ plan: readonly UnitWalk[]; starts: Readonly<Partial<Record<RuntimeUnitId, WalkStart>>> }> | null {
   const starts: Partial<Record<RuntimeUnitId, WalkStart>> = {}, listed: Partial<Record<RuntimeUnitId, WalkStart>> = {};
   for (const unit of WALK_ORDER) {
-    const from = restored[unit];
-    const start = walkStart(from?.boundary ?? null, from?.restoration ?? "unavailable", startupWallMs, windowOf(unit));
+    const from = restored[unit], base = walkStart(from?.boundary ?? null, from?.restoration ?? "unavailable", startupWallMs, windowOf(unit));
+    const start: WalkStart = unit !== "U-W" || base.beforeWindow ? base : { ...base, fetchFromMs: Math.max(base.digestAfterMs - 3_600_000, startupWallMs - windowOf(unit)), stopAtId: null, digestStopAtId: base.stopAtId }; // P4-WRC-AC01 (1): 保存した現況を確かめる全国の報（約 10 分ごと）まで辿る。時刻の根拠の無い境界（beforeWindow）は今のまま
     starts[unit] = start;
     // Q-REC-PRECHECK-10 N2（AC02 (8)・AC15 (1)）: 一覧だけはダイジェストの 7 日も覆うまで辿る。返す starts（uncovered と本文の起点）は N2 の窓のまま。
     listed[unit] = { ...start, fetchFromMs: Math.min(start.fetchFromMs, start.digestAfterMs) };
@@ -194,7 +194,7 @@ function recoveryPlan(classifications: readonly DmdataClassification[], starts: 
 // 置き換える）、partial は U-L と同じ官署（Q-REC-PRECHECK-8 の N1）。
 function bodyKey(unit: RuntimeUnitId, head: ListHead): string | null {
   const prefix = `${head.operation}/${head.headType}/`;
-  if (unit === "U-W" && head.headType === "VPWS50") return prefix;
+  if (unit === "U-W" && head.headType === "VPWS50") return prefix; if (unit === "U-W" && head.headType === "VPNO50") return null; // P4-WRC-AC01 (2): 終了の報知は区域ごとなので、官署の最新だけにすると前の終了が落ちる
   if (unit === "U-L" || unit === "U-W") return head.editorialOffice == null ? null : prefix + head.editorialOffice;
   if (unit === "U-M" && (head.headType === "VPHW50" || head.headType === "VPHW51"))
     return head.editorialOffice == null ? null : `${prefix}${head.editorialOffice}/${head.title}`;
@@ -496,8 +496,8 @@ function buildDigest(results: readonly UnitWalkResult[], starts: Readonly<Partia
     const start = starts[result.unit];
     const beforeWindow = start?.beforeWindow ?? true;
     if (result.kind === "unsatisfied") return { unit: result.unit, beforeWindow, kind: "unsatisfied", reason: result.reason };
-    const after = start?.digestAfterMs ?? -Infinity;
-    const candidates = result.heads.filter((head) => head.receivedAtMs > after).sort((left, right) => right.receivedAtMs - left.receivedAtMs);
+    const after = start?.digestAfterMs ?? -Infinity, stopId = start?.digestStopAtId, stopAtMs = result.heads.find((head) => head.id === stopId)?.receivedAtMs ?? -Infinity;
+    const candidates = result.heads.filter((head) => head.receivedAtMs > after && head.receivedAtMs >= stopAtMs && head.id !== stopId).sort((left, right) => right.receivedAtMs - left.receivedAtMs);
     const heads: RecoveryDigestHead[] = [], omitted: Record<string, number> = {};
     for (const head of candidates) omitted[head.headType] = (omitted[head.headType] ?? 0) + 1;
     listed.push({ heads, omitted, candidates });

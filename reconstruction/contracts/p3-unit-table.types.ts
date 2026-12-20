@@ -7,7 +7,7 @@ import type {
   RuntimeViews,
   UnitCodec,
   UnitId, UnreadableCard, WallBasis,
-} from "./p2-shared-runtime.types";
+} from "./p2-shared-runtime.types"; import type { Operation } from "./p1-parser-boundary.types";
 
 // P3-UNIT-TABLE-001 (C0). One row per runtime unit; a unit lane adds its own row and nothing else here.
 // Per-unit type rows (RuntimeUnitStates/Inputs/Steps/Views) live in p2-shared-runtime.types.ts; keyed maps
@@ -30,9 +30,12 @@ export type UnitModule<K extends RuntimeUnitId> = Readonly<{
   reclaimDeadlineBeforeReceive: boolean;
   // P3-REC-AC07・AC12: 取り直しの採用の step の音と正味の表示の変化（owner-runtime が unit を import せずに呼ぶ。import の循環を作らない、台帳 104）。 at.live は採用の直前の live（U-T が候補の作成の外した保存待ちの pending を知る、Q-REC-PRECHECK-6 の N4）。
   recoveryNotices?: (open: RuntimeUnitStates[K], adopted: RuntimeUnitStates[K], at: Readonly<{ recoveryId: string; clock: ClockReading; basis: WallBasis; live: RuntimeUnitStates[K];
-    card: Pick<UnreadableCard, "operation" | "receivedAt" | "inputId" | "headType"> | null }>) => RuntimeUnitStates[K];
+    card: Pick<UnreadableCard, "operation" | "receivedAt" | "inputId" | "headType"> | null; reports?: readonly RecoveryReport[] }>) => RuntimeUnitStates[K];
   recoveryChanges?: (before: RuntimeUnitStates[K], after: RuntimeUnitStates[K]) => readonly RuntimeDisplayChange[];
 }>;
+
+// P4-WRC-AC02: 取り直しの本文 1 通の結果。subject は系列、duplicate は手元の版と同じ報だったか、unavailable は容量で断られたか（採用の扱いは adopted）。reports は、切断が無く全部の本文を採れた時だけ渡す。
+export type RecoveryReport = Readonly<{ operation: Operation; subject: string; headType: string; cancelled: boolean; duplicate: boolean; unavailable: boolean }>;
 
 export type UnitTable = Readonly<{ [K in RuntimeUnitId]: UnitModule<K> }>;
 

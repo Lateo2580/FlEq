@@ -2,7 +2,7 @@ import { resolve } from "node:path"; import { isDeepStrictEqual } from "node:uti
 import { performance } from "node:perf_hooks";
 
 import type { ParserMailboxItem, ParserMailboxResult, ProcessingMarks } from "../../contracts/p1-parser-boundary.types";
-import type { UnitTable } from "../../contracts/p3-unit-table.types";
+import type { RecoveryReport, UnitTable } from "../../contracts/p3-unit-table.types";
 import type { CheckpointMeasurement } from "../../contracts/p2-eew-e01.types";
 import type {
   OwnerHeap, OwnerOutput, OwnerReply, OwnerRequest, OwnerStartData, OwnerUnitDelta, RecoveryInputResult, SentClock,
@@ -56,7 +56,7 @@ const CANDIDATE_BYTES = 16 * 1024 * 1024, URGENT_REAPPLY_ITEMS = 28;
 type Candidate = {
   readonly recoveryId: string; readonly unit: RuntimeUnitId; readonly base: OwnerState; readonly open: OwnerState;
   shadow: OwnerState; readonly items: ParserMailboxItem[]; bytes: number; overflow: boolean;
-  results: Map<number, RecoveryInputResult["result"]>; diagnostics: DiagnosticEvent[]; evidence: CurrentConfirmationEvidence[]; readonly removals: Map<string, CandidateRemoval | null>; readonly causes: Map<string, DisplayRemoval[]>; // removals・causes: P4-RL-AC03 の Map（causes は (5)）
+  results: Map<number, RecoveryInputResult["result"]>; diagnostics: DiagnosticEvent[]; evidence: CurrentConfirmationEvidence[]; reports: RecoveryReport[]; readonly removals: Map<string, CandidateRemoval | null>; readonly causes: Map<string, DisplayRemoval[]>; // removals・causes: P4-RL-AC03 の Map（causes は (5)）
   readonly inputIds: string[]; readonly cancelled: Set<string>; track: RecoveryTrack; // P3-RRC-AC03 (1): 候補の中で取消に進んだ subject（採用の返信で端末の待ちから外す）。track: 端末に出す報を採用の時に決める材料（P4-TR-AC05 (2)、items と違い本文の数で捨てない）
 };
 
@@ -195,10 +195,10 @@ class OwnerHost {
 
   private applyCandidate(candidate: Candidate, item: ParserMailboxItem, result: ParserMailboxResult, clock: ClockReading, basis: WallBasis, start: OwnerState): void { // start は shadow の基点（開いた時の live、当て直しでは今の live。U-R の期限の intent の判定、P3-REC-AC12）
     const completion = { runId: candidate.shadow.runId, inputId: item.inputId, result, headType: item.headType, receivedAt: item.receivedAt, origin: item.origin };
-    const seen = { held: false, base: start };
+    const seen = { held: false, base: start, subject: "", duplicate: false };
     const step = receiveOwner(candidate.shadow, completion, clock, this.options.units, undefined, basis, seen);
     noteRecovered(candidate.track, candidate.unit, candidate.shadow.units, step, item, result); candidate.shadow = step.state;
-    candidate.results.set(item.inputSequence, recoveryResult(completion, step, seen.held));
+    candidate.results.set(item.inputSequence, recoveryResult(completion, step, seen.held)); if (result.kind === "decoded") candidate.reports.push({ operation: result.material.operation, subject: seen.subject, headType: result.material.headType, cancelled: result.material.infoTypeRaw === "取消", duplicate: seen.duplicate, unavailable: step.diagnostics.some(({ reason }) => reason === "capacityRejected") });
     candidate.diagnostics.push(...step.diagnostics); noteRemovals(candidate.removals, step.displayChanges, candidate.causes);
     candidate.evidence.push(...step.confirmationEvidence.filter((evidence) => evidence.source !== "acceptedReport"));
     candidate.inputIds.push(item.inputId); for (const { outcome } of step.outcomes) if (outcome.kind === "accepted") for (const subject of outcome.subjects) { if (subject.transition === "cancelled") candidate.cancelled.add(subject.subject); else candidate.cancelled.delete(subject.subject); } // P3-RRC-AC03 (2): 後の transition が勝つ。unit の名前で分けない
@@ -213,7 +213,7 @@ class OwnerHost {
     if (request.phase === "open") {
       if (state.units[unit] == null) throw new Error(`unit ${unit} is not owned here`);
       this.candidate = { recoveryId, unit, base: state, open: state, shadow: state, items: [], bytes: 0, overflow: false, results: new Map(), removals: new Map(), causes: new Map(),
-        diagnostics: [], evidence: [], inputIds: [], cancelled: new Set(), track: recoveryTrack() };
+        diagnostics: [], evidence: [], reports: [], inputIds: [], cancelled: new Set(), track: recoveryTrack() };
       done({ kind: "opened" });
       return;
     }
@@ -226,11 +226,11 @@ class OwnerHost {
       // P3-REC-AC07: 基点が変わった（live の入力・期限・保存）。持っている本文を今の live に当て直す。live の入力は当て直さない。
       if (candidate.overflow) { done({ kind: "generationConflict" }); return; }
       const items = [...candidate.items];
-      Object.assign(candidate, { shadow: state, results: new Map(), diagnostics: [], evidence: [], track: recoveryTrack() });
+      Object.assign(candidate, { shadow: state, results: new Map(), diagnostics: [], evidence: [], reports: [], track: recoveryTrack() });
       candidate.inputIds.length = 0; candidate.cancelled.clear(); // P3-RRC-AC03 (3): 開いた時の基点で集めた subject を残すと、当て直しで取消にならない待ちまで外す
       candidate.removals.clear(); candidate.causes.clear(); for (const item of items) this.applyCandidate(candidate, item, decodeMaterial(item), clock, request.basis, state); // P4-RL-AC03 (2): removals も当て直しの前に空にする
     }
-    const step = adoptRecoveryOwner(state, candidate.shadow, unit, recoveryId, candidate.open, candidate.inputIds, clock, this.options.units, request.basis, candidate.removals, candidate.causes);
+    const step = adoptRecoveryOwner(state, candidate.shadow, unit, recoveryId, candidate.open, candidate.inputIds, clock, this.options.units, request.basis, candidate.removals, candidate.causes, request.uncut === true && [...candidate.results.values()].every((item) => item === "adopted") ? candidate.reports : undefined);
     // 部分集合の検査に外れた候補は捨てる（P3-REC-D-UNIT-ENTRANCE の共有の検査）。
     if (step == null) { done({ kind: "generationConflict" }); return; }
     this.apply(step);

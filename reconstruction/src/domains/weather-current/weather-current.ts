@@ -356,7 +356,7 @@ function latestSource(state: WeatherCurrentUnitState, candidate: Candidate): Rep
 // 同じ版の同じ報か（P3-VM-AC03 の duplicate）。版が current の報なら現象、墓標・unavailable の報なら範囲まで同じもの（再送を印にしない）。
 function sameReport(state: WeatherCurrentUnitState, candidate: Candidate, latest: ReportRef, previous: WeatherCurrentSnapshot | null): boolean {
   if (latest.infoTypeRaw !== candidate.source.infoTypeRaw || latest.serialRaw !== candidate.source.serialRaw) return false;
-  if (previous?.source === latest) return isDeepStrictEqual(previous.phenomena, candidate.phenomena);
+  if (previous?.source === latest) return isDeepStrictEqual(previous.phenomena, (candidate.source.origin === "recovery" ? maskSnapshotWithTombstones(state, snapshot(candidate)) : candidate).phenomena); // P4-WRC-AC02: 現況は区域の終了を当てた後の中身なので、取り直した報にも当ててから比べる
   const record = [...state.tombstones, ...state.unavailable].find((item) => item.source === latest);
   return record != null && isDeepStrictEqual(record.affectedScope, candidate.affectedScope);
 }
