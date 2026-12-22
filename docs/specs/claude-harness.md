@@ -88,7 +88,7 @@ FlEq における Claude Code 制御の設計方針と実装詳細。
 |---------|------|------|
 | `/codex-review` | `[scope]` | Codex に変更差分をレビューさせる。Claude の自己評価は渡さない |
 | `/codex-design` | `<topic>` | Codex に設計のセカンドオピニオンを求める（対話モード） |
-| `/pre-release` | なし | リリース前チェックリスト（test → build → docs同期 → review） |
+| `/pre-release` | なし | docs の同期を確かめ、リリース手順のスキル `fleq-legacy-deliver` へ渡す |
 | `/wrap-up` | なし | セッション作業を 作業ノート（repo 外）に記録して締めくくる |
 
 ## Codex 併用ルール
@@ -136,7 +136,7 @@ brainstorming, writing-plans, executing-plans, test-driven-development, systemat
   commands/
     codex-review.md           # Codex レビューコマンド
     codex-design.md           # Codex 設計相談コマンド
-    pre-release.md            # リリース前チェックリスト
+    pre-release.md            # リリース手順のスキルへの入口
     wrap-up.md                # セッション記録コマンド
 
 ~/.claude/

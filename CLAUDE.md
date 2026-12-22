@@ -69,7 +69,7 @@ npm run start:lowmem # メモリ最適化モードで実行
 | 難しい範囲限定実装 | Sol medium/high | 休止（2026-09-25〜の試行） |
 | 最終全体レビュー・セキュリティ・見解衝突 | 新規スレッドの Astra high | 使う |
 
-- **各系統でカタログの最新版を使う**（2026-11-18 作者指示）。`-m` に書く slug は `~/.claude/skills/Codex/references/model-effort-guide.md` の「モデル 3 種」の表から取る（2026-11-18 時点では `gpt-6.2-sol` / `gpt-6.2-astra` / `gpt-6-luna`）
+- **各系統でカタログの最新版を使う**（2026-11-18 作者指示）。`-m` に書く slug は `~/.claude/skills/Codex/references/model-effort-guide.md` の「モデル 3 種」の表から取る
 
 - **独立レビューは必ず新規 codex 呼び出し + read-only**。実装に使ったスレッドを流用しない
 - **独立性**: Claude の自己評価を Codex に見せない（盲点の多様性確保）

@@ -139,7 +139,7 @@ ProcessOutcome → toPresentationEvent() → PresentationDiffStore.apply()
   - officialL3 / nonLevelWarning (警報級)=warning
   - officialL2 / nonLevelAdvisory (注意報級)=normal
   - officialL1 / unknown / release のみ=info
-  - **Phase C 変更点 (2026-06-12)**: Code 43/48/49 (警戒レベル4相当) が warning → critical に変更 (VPWW55-61/VPWP50 と整合)
+  - Code 43/48/49 (警戒レベル4相当) は critical (VPWW55-61/VPWP50 と整合)
   - **通知音 (soundLevel) は表示と独立 (2026-06-12 決定)**: `weatherSoundLevel` は parser が `computeMaxSoundLevel` で導出した `maxSoundLevel` (集合ベース: 全 Kind を `DISPLAY_SEVERITY_TO_SOUND_LEVEL` に写して最大) を引く。critical 音は特別警報級 (officialL5/nonLevelSpecial) のみ、officialL4 は表示 critical のまま音は warning (気象警報・注意報系は通知項目が多いため)。VPWW55-61/VPWS50/VPWP50 すべてに適用。**L4 と特別警報級の共存時は特別警報側 (critical) が勝つ (集合ベース判定)** — rank 1 点代表の `maxDisplaySeverity` 経由だと critical 音が潰れていた (2026-06-12 共存エッジ解消)
 - **竜巻注意情報** (tornado-parser.ts の `tornadoFrameLevel`、Phase D で parser 段の displaySeverity ベース化):
   - 取消=cancel
@@ -162,13 +162,12 @@ ProcessOutcome → toPresentationEvent() → PresentationDiffStore.apply()
   - 一律 normal は Phase D で契約テスト固定化 (2026-06-12 決定。Headline キーワード解釈による昇格は不採用)
 - **気象警報・注意報時系列情報** (level-helpers.ts の `weatherWarningTimeseriesFrameLevel`):
   - 取消=cancel
-  - 未知 Code 含む=**最低 warning へ昇格** (見落とし防止。本体最大が info/normal のときのみ昇格し、critical/warning は潰さない — 2026-06-12 降格バグ修正: 旧実装は本体最大より先に warning を return しており、L4/L5/特別警報級 + 未知 Code の共存で critical 表示を warning に降格させていた。音側ガード・briefingFrameLevel と同型に統一)
+  - 未知 Code 含む=**最低 warning へ昇格** (見落とし防止。本体最大が info/normal のときのみ昇格し、critical/warning は潰さない。音側ガード・briefingFrameLevel と同型)
   - `maxDisplaySeverity` = officialL5 / officialL4 / nonLevelSpecial → critical
-    - **Phase B 変更点 (2026-06-11)**: Code 41 (警戒レベル4相当 = officialL4) が warning → critical に変更 (VPWW55-61 と整合)
+    - Code 41 (警戒レベル4相当 = officialL4) は critical (VPWW55-61 と整合)
   - `maxDisplaySeverity` = officialL3 / nonLevelWarning → warning
   - `maxDisplaySeverity` = officialL2 / nonLevelAdvisory / officialL1 → normal
   - `maxDisplaySeverity` = null → info
-  - 旧実装 (Phase A 以前) は `maxKnownSignificancy.severity` (3 段階: special/warning/advisory) ベースだった。displaySeverity ベースへの切替えにより Code 41 の扱いが変化する
   - **通知音 (soundLevel) は表示と独立 (2026-06-12 決定)**: `weatherWarningTimeseriesSoundLevel` は parser が集合ベースで導出した `maxSoundLevel` を引く (critical 音は officialL5/nonLevelSpecial のみ、officialL4 = Code 41 は表示 critical のまま音は warning)。**L4 と特別警報級の共存時 (例: Code 41+50) は特別警報側 (critical) が勝つ (集合ベース判定、2026-06-12 共存エッジ解消)**。未知 Code → warning 昇格ガードは「最低 warning へ昇格」として維持 (maxSoundLevel が critical ならそちらが勝つ)
 - **全般/地方天候情報 (VPZI50/VPCI50)** (level-helpers.ts の `climateInfoFrameLevel`):
   - 取消=cancel

@@ -27,7 +27,8 @@ paths:
 | `--mode compact` | `displayMode` | compact 表示モード |
 | `--night` | `nightMode` | ナイトモード |
 | `--summary-interval N` | `summaryInterval` | 定期要約の間隔(分) |
-| `--backup` | `backup` | EEW 副回線 |
+
+EEW 副回線は CLI オプションが無く、Config ファイルの `backup` で設定する。
 
 ## CLI オプション追加時
 
