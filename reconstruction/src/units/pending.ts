@@ -30,11 +30,11 @@ function fitPending<T extends NotificationIntent>(current: readonly T[], superse
     }
   const admitted = fresh.filter((item) => !out.has(item));
   // 新しい intent が容量で外れただけなら、既存の intent は変わらないので元の配列を返す（C9 の Q-C9-IMPL-AMEND(9)(e)）。
-  if (superseded.size === 0 && admitted.length === 0 && [...out].every((item) => fresh.includes(item)))
+  if (superseded.size === 0 && admitted.length === 0 && out.size === fresh.length)
     return { intents: current, admitted: [], dropped: fresh.length };
   // P3-NL-AC05 (1)(2): 置換・退去した intent は外す（結果は系列の印に残り、終端記録の予算と回収は無い）。
   const intents = [...current.filter((item) => !superseded.has(item) && !out.has(item)), ...admitted];
-  return { intents, admitted, dropped: [...out].filter((item) => !fresh.includes(item)).length + fresh.length - admitted.length };
+  return { intents, admitted, dropped: out.size };
 }
 
 // 配送の更新を待ちへ写す。変わった intent が無ければ null（呼ぶ側は元の状態を返す）。raised は印の証拠を上げる subject。
