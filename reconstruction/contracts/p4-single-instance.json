@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "0434386f58db3abc72c6e80a2405d3086e03f0a7df3fa334f09a2d302aeb1b12",
+    "sha256": "d7cef88a926325fcc59fca16d048406ede76db32e6e595492b7686a4440b17a4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -331,7 +331,7 @@
       },
       {
         "id": "P4-SI-AC12",
-        "requirement": "【統合担当】Windows: 実機が無いので、T01・T02 を .github/workflows/test-windows.yml（手で起動したときだけ回る）で 1 回回し、結果の run の番号を記録する。それまでは、win32 の動き（1 つ目の終わりで待つ側の接続が切れることを含む）は libuv の source を読んだだけの見込みと書く。落ちたら、win32 だけ AC04 の「確かめられない」の側に倒して直す。T02 の (b) の入れ替えと (d) の状態は macOS で作れたもので、win32 で同じ状態が作れなければ、その部分だけを win32 で外して理由を書く 【win32 で外した部分と理由】T02 の (b) だけを win32 で外す。win32 の pipe は、繋がった相手が残る間、server を close した直後に同じ名前で listen すると EADDRINUSE になり、試験が「ほかの待ちが先に取った」場面を作れないため。(b) が見る「待ち始めから 40 秒を数え直さない」処理は OS によらず、macOS と Linux で流れる。T01 と T02 の (a)(c)(d) は win32 でも流す",
+        "requirement": "【統合担当】Windows: 実機が無いので、T01・T02 を .github/workflows/test-windows.yml（手で起動したときだけ回る）で 1 回回し、結果の run の番号を記録する。それまでは、win32 の動き（1 つ目の終わりで待つ側の接続が切れることを含む）は libuv の source を読んだだけの見込みと書く。落ちたら、win32 だけ AC04 の「確かめられない」の側に倒して直す。T02 の (b) の入れ替えと (d) の状態は macOS で作れたもので、win32 で同じ状態が作れなければ、その部分だけを win32 で外して理由を書く 【win32 で外した部分と理由】T02 の (b) だけを win32 で外す。win32 の pipe は、繋がった相手が残る間、server を close した直後に同じ名前で listen すると EADDRINUSE になり、試験が「ほかの待ちが先に取った」場面を作れないため。(b) が見る「待ち始めから 40 秒を数え直さない」処理は OS によらず、macOS と Linux で流れる。T01 と T02 の (a)(c)(d) は win32 でも流す。【結果】2026-12-20 の run 50571030197（main c9b48f55、windows-latest、Node 22）: T01 と T02 の (a)(c)(d) は通り、(b) は EADDRINUSE で場面を作れずに落ちた。pipe が混んだ時の遅れ（AC09 (10)）は、この run では作っていない。(b) を外した後の run 51595864879（2026-12-24、main 991a6bd6）: 新築・表示・旧築の 3 つとも成功",
         "evidenceRefs": [
           ".github/workflows/test-windows.yml"
         ]
