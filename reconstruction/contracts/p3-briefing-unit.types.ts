@@ -30,7 +30,7 @@ export type BriefingKind = "linearRainObserved" | "linearRainPredicted" | "recor
 export type BriefingArea = Readonly<{ code: string; name: string }>;
 
 // Head/Headline の Information（type「情報タグ」）の Item。condition は Kind/Condition の trim（無ければ null）。
-// areas は P3-C12-REPLACE で予測の区域が発生に置き換わると減る。予測の item は区域が 0 になると除く。
+// areas は P3-C12-REPLACE で、後で出さない予測の区域だけが減る。後で出す区域は残し、見せる時に除く（P4-BRIEFING-FORECAST-001）。予測の item は区域が 0 になると除く。
 export type BriefingItem = Readonly<{
   kind: BriefingKind;
   condition: string | null;
@@ -77,7 +77,7 @@ type BriefingText = Readonly<{
 // P3-UM-AC01 (2): 印の site の表（domain の warn の所の名）。codec は表の外の site を読まない。
 export type BriefingUnreadableSite = "serial" | "editorialOffice" | "condition" | "observation";
 
-// replaced は予測の区域が全部発生に除かれた記録（P3-C12-REPLACE=B: 発生の記録がある間、時刻の前後によらず除く）。事実を持たず、view に載せず、通知しない。
+// replaced は予測の区域が全部、後で出さないと決まった記録（発表が発生と同じか前。P3-C12-REPLACE=B・P4-BRIEFING-FORECAST-001）。発生に隠れているだけの予測は active のまま。事実を持たず、view に載せず、通知しない。
 // eventId はいま持っている報の EventID の全体（採用・続報・訂正・取消で書き換える）。series はその全体か「_」より前。対応報（VPOA50）との結びと、
 // 系列の subject に引き継いだ記録への訂正・取消は、この欄で引く（P3-EF-AC09 (1)(2)）。
 // 訂正で記録雨・短時間大雪になった報は記録ごと EventID の全体の subject へ移す（P4-UBS-D-MOVE=A）ので、系列の記録を引き継ぐ印は持たない（P4-UBS-D-INHERIT=B）。
