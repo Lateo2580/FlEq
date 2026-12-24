@@ -209,6 +209,12 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
     expect(lifetimes.map((state, index) => [tick(state, ends[index] - 1).state.currents.length, tick(state, ends[index]).state.currents.map((item) =>
       [item.effective, item.retainUntil]), tick(state, ends[index]).intents.length])).toEqual([[1, [["expired", memoryUntil[0]]], 0],
       [1, [["expired", memoryUntil[1]]], 0], [1, [], 0]]);
+    // regression: P4-BF-T06（P4-BF-AC06 (1)、見直しの候補 P5-31）。期限はその記録だけを終わらせ、10 分後に発表した発生は同じ値で残る。
+    const twoRains = send(send(emptyState(), F.hjpna).state, F.hjpnb).state;
+    const firstGone = tick(twoRains, ends[1]).state, bothGone = tick(firstGone, ends[1] + 600_000).state;
+    expect([effective(firstGone, "normal/VPBS50/HJPNA202608270258"), recordOf(firstGone, KANAZAWA_H) === recordOf(twoRains, KANAZAWA_H),
+      toBriefingView(firstGone).currents.map((item) => item.subject), bothGone.currents.map((item) => item.effective)]).toEqual(["expired", true,
+      [KANAZAWA_H], ["expired", "expired"]]);
     // 期限の来ていない deadline 入力は同じ state 参照と空の結果。
     const idle = tick(first.state, T0 + 30_000);
     expect([idle.decisions, idle.intents, idle.outcomes, idle.displayChanges, idle.diagnostics, idle.state === first.state]).toEqual([[], [], [], [],
