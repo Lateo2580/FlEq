@@ -155,7 +155,7 @@ describe("P4-UQ-QUAKE-ROWS-003", () => {
     expect([crossed.daily === h.daily, trio(crossed)]).toEqual([true, [2, 1, 0]]); // (4)
     const saved = roundTrip(crossed);
     if (saved.kind !== "restored") throw new Error(saved.reason);
-    expect([seismicUnitCodec.encode(crossed).schemaVersion, trio(saved.state)]).toEqual(["p3-seismic-unit-v13", [2, 1, 0]]); // (5)
+    expect([seismicUnitCodec.encode(crossed).schemaVersion, trio(saved.state)]).toEqual(["p3-seismic-unit-v14", [2, 1, 0]]); // (5)
     h = saved.state;
     for (let index = 0; index < 255; index++)
       h = take(h, quake({ id: String(20261214100000 + index), at: iso(ms(14, "00:01:30") + index * 60_000), origin: iso(ms(14, "00:01:00") + index * 60_000) }));
@@ -234,7 +234,7 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
     const edit = (operation: string, field: "recent" | "counted", value: JsonValue[]) =>
       seismicUnitCodec.decode({ ...payload, daily: { ...payload.daily, [operation]: { ...payload.daily[operation], [field]: value } } }).kind;
     const row = payload.daily.normal.recent[0] as Record<string, JsonValue>;
-    expect([seismicUnitCodec.decode({ ...payload, schemaVersion: "p3-seismic-unit-v12" }).kind,
+    expect([seismicUnitCodec.decode({ ...payload, schemaVersion: "p3-seismic-unit-v13" }).kind,
       edit("normal", "recent", [{ ...row, eventId: "20261214999999" }, ...payload.daily.normal.recent]),
       edit("training", "recent", [{ ...row, eventId: "20261214999999" }, ...payload.daily.training.recent]),
       edit("normal", "recent", [{ ...row, originTimeRaw: "2026-99-14T12:00:00+09:00" }, ...payload.daily.normal.recent.slice(1)]),
@@ -244,13 +244,13 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
       serializedEnvelope(hashEnvelope({ schemaVersion, unit: "U-Q", generation, capturedAt: 1, payload: { ...payload, schemaVersion }, inputBoundary: null }));
     const coordinator = (files: Readonly<Record<string, Uint8Array>>) =>
       new CheckpointCoordinator("state", { "U-Q": seismicUnitCodec }, slots(files), () => ({ wallTimeMs: 5_000, monotonicMs: 5 }), () => {});
-    const old = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v12", 1) });
+    const old = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v13", 1) });
     expect([old.restoreUnit("U-Q"), old.saves("U-Q")]).toEqual([{ kind: "unavailable", reason: "unknownSchema" }, false]);
-    const mixed = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v12", 1), "U-Q-B.json": slot("p3-seismic-unit-v13", 2) });
+    const mixed = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v13", 1), "U-Q-B.json": slot("p3-seismic-unit-v14", 2) });
     const restored = mixed.restoreUnit("U-Q");
     const decoded = restored.kind === "restored" ? seismicUnitCodec.decode(restored.envelope.payload) : null;
     expect([restored.kind === "restored" ? restored.envelope.schemaVersion : restored, decoded?.kind === "restored" ? decoded.state.daily : decoded, mixed.saves("U-Q")])
-      .toEqual(["p3-seismic-unit-v13", state.daily, false]);
+      .toEqual(["p3-seismic-unit-v14", state.daily, false]);
   });
 
   // 契約境界 P4-UQR3-AC05・AC06 (4)・AC07 (4)・AC09: wire の行とページ、型の最大のページ、旧の経路、固定の部分の byte。

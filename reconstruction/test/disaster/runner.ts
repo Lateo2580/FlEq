@@ -651,7 +651,7 @@ const SHOWN_RAW = new Set(["infoTypeRaw", "maxIntChangeReasonRaw"]);
 // U-W の codes は警報の段（Kind/Code）ごとの区域の数で、画面の「ほかにレベル4〜2 が N 市町」の元になるので残す（ほかの unit の codes はコードの列）。
 const SHOWN_CODES = new Set(["weatherCurrent"]);
 const HIDDEN = new Set(["source", "sources", "subjects", "subject", "eventId", "unit", "family", "inputId", "origin", "semanticRevision", "contentRevision", "id",
-  "changedFields", "code", "codes", "parentCode", "areaCode", "kindCode", "controlDateTimeRaw", "counted", "revision",
+  "changedFields", "code", "codes", "parentCode", "areaCode", "kindCode", "controlDateTimeRaw", "counted", "revision", "unreported",
   "retainUntil", "validUntil", "depthConflict"]);
 // 一覧の件数の上限（D1 夜の画面に載る量。EEW は大カードの予測地域 1 ページ 3 行と小カード 6 枚、今日の地震は 4 行）。表に無い一覧は 5 件。
 const SCREEN_LIMITS: Readonly<Record<string, number>> = { "eew.current": 6, "eew.areas": 3, "eew.reportAreas": 3, "earthquake.earthquakes": 4,

@@ -1336,7 +1336,7 @@ describe("P4-TEST-UPKEEP-001", () => {
       tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [] },
     "U-F": { schemaVersion: "p2-weather-timeseries-unit-v9", subjects: [], intents: [] },
     "U-T": { schemaVersion: "p3-tsunami-unit-v9", forecasts: [], observations: [], intents: [], failureMarks: [], unreadableNotices: [] },
-    "U-Q": { schemaVersion: "p3-seismic-unit-v13", earthquakes: [], longPeriods: [],
+    "U-Q": { schemaVersion: "p3-seismic-unit-v14", earthquakes: [], longPeriods: [],
       daily: { normal: noHistory, training: noHistory, test: noHistory }, intents: [], failureMarks: [] },
     "U-N": { schemaVersion: "p3-nankai-unit-v8", currents: [], information: [], intents: [] },
     "U-V": { schemaVersion: "p3-volcano-unit-v9", alerts: [], eruptions: [], ashfalls: [], shortfalls: [], scheduledAshfalls: [],

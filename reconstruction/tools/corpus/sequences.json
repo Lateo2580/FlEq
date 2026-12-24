@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "6968d0cf9279701a772e64f271a9e273e252656bfa32be04270940e3be631efa",
+    "sha256": "c34f55fead1c3f235e7766ecaa0b918e7fad0983d49d2f29f890a97741b58212",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -2973,8 +2973,8 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:2763 «c7aa1eb5711e93c1»",
             "L1: reconstruction/contracts/p3-seismic-unit.json:255 «6a870f9ac1d4615f» Q-ENUM identity",
             "L1: reconstruction/contracts/p3-seismic-unit.json:111 «9a78ca188491b42f» P3-C7-VALUE-UNKNOWN=A",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:295 «85cb4ac88a542123» I-U-Q.intensityScale",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:181 «883ae140fb2d61ff» Q-NOTICE semanticAdoption",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:295 «6a87d0405aad49b3» I-U-Q.intensityScale",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:181 «a5f7bf09ac193a27» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VXSE53_station_values.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4859,8 +4859,8 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «9f7c1ad5f9d92f8c»",
             "L4: test/engine/telegram-foundation/phase7_5-end-to-end-production.test.ts:590 «aaa7e70817a4b0b7» 旧unknown変換試験",
             "L1: reconstruction/contracts/p4-quake-record.json:340 «f93384261a625b02» P4-QR-AC04（作者の答え 2026-12-23）",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:295 «85cb4ac88a542123» I-U-Q.intensityScale",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:181 «883ae140fb2d61ff» Q-NOTICE semanticAdoption",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:295 «6a87d0405aad49b3» I-U-Q.intensityScale",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:181 «a5f7bf09ac193a27» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VXSE53_intensity_unknown.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]

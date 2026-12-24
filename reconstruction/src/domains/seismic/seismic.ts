@@ -126,12 +126,12 @@ function observationOf(observation: XmlElement, values: Values, absent: (node: X
     }
     const station = level === "station";
     let maxInt = valueOf(first(node, station ? "Int" : "MaxInt"), values);
-    // Q-ENUM の VXSE53.legalMissing: MaxInt の無い City の Condition「震度５弱以上未入電」は range lower 5 に畳む。
-    const condition = level === "city" && maxInt.kind === "missing" ? text(node, "Condition") : null;
-    if (condition != null && condition.normalize("NFKC") === UNREPORTED_CITY)
-      maxInt = { kind: "range", bound: "lower", value: 5, raw: condition };
+    // Q-ENUM の VXSE53.legalMissing: City の Condition「震度５弱以上未入電」は印にし、MaxInt が無ければ range lower 5 に畳む（値は「5弱以上」に替えない、P4-QR-AC02）。
+    const condition = level === "city" ? text(node, "Condition") : null;
+    const unreported = condition != null && condition.normalize("NFKC") === UNREPORTED_CITY;
+    if (unreported && maxInt.kind === "missing") maxInt = { kind: "range", bound: "lower", value: 5, raw: condition };
     items.push({ level, code, name: (name == null ? null : scalar(name)) ?? "", parentCode, maxInt,
-      maxLgInt: valueOf(first(node, station ? "LgInt" : "MaxLgInt"), values) });
+      maxLgInt: valueOf(first(node, station ? "LgInt" : "MaxLgInt"), values), ...unreported ? { unreported } : {} });
     return code;
   });
   return { observed: { maxInt: valueOf(first(observation, "MaxInt"), values), maxLgInt: valueOf(first(observation, "MaxLgInt"), values),

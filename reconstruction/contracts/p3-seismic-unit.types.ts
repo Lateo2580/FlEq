@@ -57,7 +57,7 @@ export type SeismicIntensityItem = Readonly<{
   name: string;
   parentCode: string | null;
   maxInt: SeismicIntensityValue;
-  maxLgInt: SeismicIntensityValue;
+  maxLgInt: SeismicIntensityValue; unreported?: true; // P4-QR-AC02: 「震度５弱以上未入電」の市町村（level が city の要素だけ）の印。maxInt は電文の値のまま
 }>;
 
 export type SeismicIntensityObservation = Readonly<{
@@ -168,7 +168,7 @@ export type SeismicNotificationPayload = Readonly<{
 export type SeismicIntent = NotificationIntent & Readonly<{ payload: SeismicNotificationPayload }>;
 
 export type SeismicUnitState = Readonly<{
-  schemaVersion: "p3-seismic-unit-v13";
+  schemaVersion: "p3-seismic-unit-v14";
   contentRevision: number;
   earthquakes: readonly EarthquakeEvent[];
   longPeriods: readonly LongPeriodSubject[];
@@ -180,7 +180,7 @@ export type SeismicUnitState = Readonly<{
 }>;
 
 export type PersistedSeismicUnit = Readonly<{
-  schemaVersion: "p3-seismic-unit-v13";
+  schemaVersion: "p3-seismic-unit-v14";
   earthquakes: readonly EarthquakeEvent[];
   longPeriods: readonly LongPeriodSubject[];
   daily: Readonly<Record<Operation, SeismicDailyHistory>>;
@@ -243,5 +243,5 @@ export type SeismicUnitStep = Readonly<{
 }>;
 
 export type SeismicUnitCodec = UnitCodec<SeismicUnitState, PersistedSeismicUnit> & Readonly<{
-  schemaVersion: "p3-seismic-unit-v13";
+  schemaVersion: "p3-seismic-unit-v14";
 }>;
