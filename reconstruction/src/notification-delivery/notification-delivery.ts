@@ -23,11 +23,11 @@ function group(intent: NotificationIntent): NotificationPriorityGroup {
 const rank = { normalEew: 0, normalTsunamiEmergency: 1, other: 2 } as const;
 // 試行の期限の長さ。P3-NL-AC06 (4): publisher は adapter を実際に呼ぶ時に同じ長さで期限を作り直す。
 const ATTEMPT_TIMEOUT_MS: Readonly<Record<NotificationChannel, number>> = { sound: 10_000, desktop: 5_000 };
-function earlier(a: NotificationIntent, b: NotificationIntent): boolean {
-  const priority = rank[group(a)] - rank[group(b)];
-  return priority < 0 || priority === 0 && (a.expiresAt < b.expiresAt
-    || a.expiresAt === b.expiresAt && (a.createdAt < b.createdAt
-      || a.createdAt === b.createdAt && a.id < b.id));
+// P4-NQ-AC03: 同じ群の中では通常運用の最も重い通知を先に出す（訓練・試験は本番を追い越さない）。待ちが一杯の時に外す順（units/pending.ts）はこの逆で、式はここだけ。
+const heavy = (intent: NotificationIntent) => intent.operation === "normal" && intent.payload.level === "critical" ? 0 : 1;
+function deliveryOrder(a: NotificationIntent, b: NotificationIntent): number {
+  return rank[group(a)] - rank[group(b)] || heavy(a) - heavy(b) || a.expiresAt - b.expiresAt || a.createdAt - b.createdAt
+    || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
 function expired(intent: NotificationIntent, state: NotificationDeliveryState, clock: ClockReading): boolean {
@@ -56,7 +56,7 @@ function selectNotificationAttempt(state: NotificationDeliveryState, clock: Cloc
       const deadline = state.deadlines[channelName][key(intent)];
       if (intent.channel !== channelName || intent.disposition !== "pending" || deadline == null
         || clock.monotonicMs < deadline.retryAtMonotonicMs || intent.operation !== "normal" && channelName === "sound") continue;
-      if (best == null || earlier(intent, best)) best = intent;
+      if (best == null || deliveryOrder(intent, best) < 0) best = intent;
     }
     if (channel.kind === "running") {
       const owner = intents.find((intent) => same(intent, channel.attempt));
@@ -158,4 +158,4 @@ function applyNotificationResult(state: NotificationDeliveryState, result: Notif
   return { state: { ...state, intents, channels: nextChannels, deadlines }, diagnostics };
 }
 
-export { ATTEMPT_TIMEOUT_MS, resolveSoundAsset, selectNotificationAttempt, applyNotificationResult };
+export { ATTEMPT_TIMEOUT_MS, deliveryOrder, resolveSoundAsset, selectNotificationAttempt, applyNotificationResult };

@@ -756,6 +756,16 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     const newer = send({ ...emptyState(), intents: seeded(128, reported + 500_000) }, F.s53a);
     expect(newer.intents).toHaveLength(2);
     expect(pending(newer.state)).toHaveLength(128);
+    // P4-NQ-T04 受入（P4-NQ-AC03 (3)）: 普通の段で満杯なら、期限の遅い最も重い段も 2 件とも入り、期限の遅い普通の待ちから外れる。訓練の最も重い段は残す側に入らない。
+    for (const drill of [false, true]) {
+      const light = seeded(128, reported - 1000).map((item, index): SeismicIntent => ({ ...item, payload: { ...item.payload, level: "normal" },
+        expiresAt: item.expiresAt + (index === 5 || index === 9 ? 500 : 0),
+        ...(drill && index === 5 ? { operation: "training", payload: { ...item.payload, level: "critical" } } : {}) }));
+      const heavy = send({ ...emptyState(), intents: light }, F.s53a);
+      expect(heavy.intents.map((item) => [item.channel, item.payload.level])).toEqual([["desktop", "critical"], ["sound", "critical"]]);
+      expect(light.filter((item) => !heavy.state.intents.includes(item)).map((item) => item.id)).toEqual(["seed-5", "seed-9"]);
+      expect(heavy.diagnostics).toMatchObject([{ reason: "notificationCapacityEvicted", count: 2 }]);
+    }
     // intentUpdate: 既存 id だけを一括で更新し、保存世代を 1 つ進める。未知 id・同値は no-op。
     const [desktop] = series[0].intents;
     const updated = reduceSeismicUnit(series[0].state, { kind: "intentUpdate", clock: clock(reported), intentUpdate: [{ ...desktop, attempts: 1,

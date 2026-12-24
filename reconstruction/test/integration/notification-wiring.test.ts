@@ -973,6 +973,32 @@ it("P4-CKU-T08 acceptance / AC08: a unit started from unreadable slots notifies 
   await submit(beside.h, eewEnvelope("t11", at(0), "A"));
   expect(beside.units()).toEqual(["U-E"]);
   for (const { h, saves } of [r, beside]) { saves.release(); await h.settle(); }
+// P4-NQ-T05 受入（P4-NQ-AC03 (1)(4)）: 保存が返らず軽い音が待つ間に、別の地震の最も重い音が来たら、重い音がその待ち始めから 1,000 ms で先に鳴り、軽い音は後で鳴る。
+it("P4-NQ-T05 acceptance / AC03: a critical quake overtakes a lighter one waiting for its save and does not inherit its 10 s wait", async () => {
+  const saves = savesControl(), fake = adapter(), calls: (readonly [string, number])[] = [];
+  const time = (ms: number): ClockReading => ({ wallTimeMs: Date.parse("2026-07-28T16:28:50+09:00") + ms, monotonicMs: ms });
+  const strong = readFileSync("test/fixtures/telegram-foundation/phase7_5_VXSE51_20260728162718_fd74a5616fbb.xml", "utf8");
+  const light = strong.replace("<EventID>20260728162718</EventID>", "<EventID>20260728162600</EventID>").replace(/<MaxInt>[^<]*<\/MaxInt>/g, "<MaxInt>3</MaxInt>");
+  let now = time(0);
+  saves.control.hold();
+  const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, checkpointFileSystem: saves.system });
+  await startProbed(h, now, { desktop: unavailable, sound: { kind: "idle" } });
+  await submit(h, envelope("t11", "VXSE51", "light", Buffer.from(light), now, 1));
+  now = time(2_000);
+  await submit(h, envelope("t11", "VXSE51", "strong", Buffer.from(strong), now, 2));
+  expect(h.unit("U-Q").intents.filter((item) => item.channel === "sound").map((item) => item.payload.level)).toEqual(["normal", "critical"]);
+  for (let ms = 2_500; ms <= 14_000; ms += 500) {
+    now = time(ms);
+    h.root.tick(now);
+    await h.settle();
+    for (const attempt of fake.attempts.slice(calls.length)) {
+      calls.push([attempt.subject, ms]);
+      fake.complete.get(attempt.attemptId)!(delivered(attempt, now));
+      await h.settle();
+    }
+  }
+  expect(calls).toEqual([["normal/VXSE51/20260728162718", 3_000], ["normal/VXSE51/20260728162600", 13_000]]);
+  await h.root.diagnostics.flush();
 });
 
 // P3-NL-T06 の publisher の行（P3-NL-AC14 (4)）: reclaimExpired の失効は main の診断の行のままで owner は数えない。owner が数えるのは unit の
