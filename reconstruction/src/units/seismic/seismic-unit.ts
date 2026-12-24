@@ -1411,8 +1411,8 @@ function observation(value: unknown): SeismicIntensityObservation | null | "inva
   const row = record(value);
   const maxInt = intensityValue(row?.maxInt), maxLgInt = intensityValue(row?.maxLgInt), items = list(row?.items, item);
   if (row == null || maxInt == null || maxLgInt == null || items == null || !textOrNull(row.lgCategory)) return "invalid";
-  // Q-ENUM.invalid: 同じ階層の code の重複は採用しない。
-  for (const level of ["pref", "area", "city", "station"] as const)
+  // Q-ENUM.invalid: 同じ階層の code の重複は採用しない（受信と同じく市町村を除く、P4-QR-AC01 (3)）。
+  for (const level of ["pref", "area", "station"] as const)
     if (!unique(items.flatMap((entry) => entry.level === level && entry.code != null ? [entry.code] : []))) return "invalid";
   return { maxInt, maxLgInt, lgCategory: row.lgCategory, items };
 }

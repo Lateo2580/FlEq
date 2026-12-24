@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "dc805187ce91949a66f62c9deaf60096b988bc20",
-  "sha256": "36f5ef643d8af4e58469a9361a374334ca911825fcf01136cd4137dcc8cb4d4c",
+  "sha256": "084b1a79e093fa31dc4b67965ffeb6764863789b29b9a9f2796e95910918ebcb",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
   "decisionBranches": [
@@ -551,7 +551,7 @@
    },
    {
     "id": "P4-DW-AC02",
-    "requirement": "区域の扱い（表 §1.1）: 既知コード（細分区域・津波予報区・市区町村、G0 の表）だけを塗り、行を出す。同じ報の中の同じコードは最も重い段で 1 回数えて 1 行にまとめ、dupAreas に数える。既知でないコードは塗らず行も出さず、unknownAreas に件数を出し印を付け、詳細で読ませる（U-E・U-T は areas、U-Q は event）。地震は行・長周期の見出し・合成ごとに unknownAreas を持つ（合成は行に出ない地震も数える）。U-Q は parser が同じ階層の重複を断るので dupAreas を持たない。規則は display-wire.ts だけに置き、unit の view を入力にする（受理と復元で同じに効く）。parser と unit は区域のために変えない。既知でない区域を黙って外さない（H51、表 §1.1 の無いと壊れる振る舞い）",
+    "requirement": "区域の扱い（表 §1.1）: 既知コード（細分区域・津波予報区・市区町村、G0 の表）だけを塗り、行を出す。同じ報の中の同じコードは最も重い段で 1 回数えて 1 行にまとめ、dupAreas に数える。既知でないコードは塗らず行も出さず、unknownAreas に件数を出し印を付け、詳細で読ませる（U-E・U-T は areas、U-Q は event）。地震は行・長周期の見出し・合成ごとに unknownAreas を持つ（合成は行に出ない地震も数える）。U-Q は dupAreas を持たない（P4-QR-AC01 から市町村の重なりは受け、重い方だけを塗る。ほかの階層の重なりは parser が断る）。規則は display-wire.ts だけに置き、unit の view を入力にする（受理と復元で同じに効く）。parser と unit は区域のために変えない。既知でない区域を黙って外さない（H51、表 §1.1 の無いと壊れる振る舞い）",
     "evidenceRefs": [
      "reconstruction/contracts/p4-display-wire-tables.md"
     ]

@@ -84,7 +84,7 @@ function earthquake(paintOperations, municipality) {
     hypo: nullable(cut(LIMIT.hypocenter)), mag: nullable({ v: text(LIMIT.valueRaw), desc: text(LIMIT.description), cut: BOOL }),
     depth: nullable({ v: text(LIMIT.valueRaw), desc: text(LIMIT.description), cut: BOOL }), maxInt: LEVEL, cancelled: BOOL,
     tsunami: nullable(cut(LIMIT.tsunamiEval)), tsunamiCodes: array(4, "9999"), omittedTsunamiCodes: MS, depthBound: widest(null, "lower", "upper"), strongest: array(8, "99999999"), omittedStrongest: MS, marks: MARKS, overseas: BOOL, maxLg: LEVEL,
-    // 既知でない区域の件数（EEW・津波と同じ置き方、表 §1.1）。U-Q は同じ階層の重複を parser が断る（seismic.ts:125〜:129）ので dupAreas は持たない。
+    // 既知でない区域の件数（EEW・津波と同じ置き方、表 §1.1）。市町村の重なりは受けて重い方だけを塗るので、dupAreas は持たない（P4-QR-AC01）。
     unknownAreas: MS,
     // 最も強い地域のコードは decode が通す 8 桁で数える（統合担当の決め 2026-11-21）。日次行の ref は id だけが必ずあり、rev は同じ snapshot に event があるときだけ（表 §5.6）。
     ref: { id: text(64), rev: nullable(text(64)) },

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "6b94d9d445389791c85b4b91b557b3a40df3eadcd2b085a369b76ea15e9cf62a",
+    "sha256": "52798fbf18e528698e1de41c7dcf30631e0b258de2b50347beab2bfb81e4a36e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -431,7 +431,7 @@
       },
       {
         "id": "P3-QC-AC09",
-        "requirement": "設計メモ §13 の U-Q の 4 か所（H51、:511・:516）を受け取りに変える: (1) Serial の形の外（空でなく 10 桁以下の正整数でない、seismic.ts:244）: 報を受け、ReportRef の serialRaw を空文字にして WARN の requiredStructureInvalid を添える。EventID の欠け・形の外は今どおり identityMissing・identityInvalid で断る（識別） (2) VXSE53 の Observation の無い Intensity（:273）: Body/Earthquake があれば、その寄与の intensity を null にして受け、WARN の requiredStructureMissing を添える。Earthquake も無ければ読めるものが無いので今どおり断る (3) OriginTime・Hypocenter/Area/Name・Magnitude の欠け（:171）: 受け、欠けた値は今の hypocenterOf のとおり null・missing にして WARN の requiredStructureMissing を添える（推測で埋めない） (4) Pref・Area・City・IntensityStation の Name の欠け（:142）: 受け、name を空文字にして WARN の requiredStructureMissing を添える。同じ階層の code の重複は今どおり requiredStructureInvalid で断る (5) 読めない所の印と原文の欠片は K14（設計メモ §10）。本契約は原文の欄を足さない (6) 受けた報の通知・段・守る線・当日履歴は読めた値で決める（欠けた値は既知の段階でなく、守りを外さない、AC01 の (3)） 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】(1) Serial は VXSE53 と VXSE62 が n(1～)、VXSE51・52・61 は使わない（jma-2026-head-control-list.txt:74・:75・:77・:83・:153）。最新の情報は Serial でなく Control/DateTime で探す（manual/地震火山関連_解説資料.txt:272〜:273）ので、Serial を空にして受けても新旧の比べは資料どおり (2) Observation は Intensity の中に 1 回（manual/地震火山関連_解説資料.txt:5276）で、Observation の無い Intensity は資料の形の外 (3) OriginTime（manual/地震火山関連_解説資料.txt:5131）・震央地名の Name（manual/地震火山関連_解説資料.txt:5149）・Magnitude（manual/地震火山関連_解説資料.txt:5243）は Earthquake の中に各 1 回で、取消でない報の欠けは資料の形の外 (4) 都道府県などの名前は子要素 Name に書く（manual/地震火山関連_解説資料.txt:5308）ので、名前の欠けは資料の形の外。受け取りに変えるのは作者裁定（設計メモ §13）で、資料の形の外の報への備え",
+        "requirement": "設計メモ §13 の U-Q の 4 か所（H51、:511・:516）を受け取りに変える: (1) Serial の形の外（空でなく 10 桁以下の正整数でない、seismic.ts:244）: 報を受け、ReportRef の serialRaw を空文字にして WARN の requiredStructureInvalid を添える。EventID の欠け・形の外は今どおり identityMissing・identityInvalid で断る（識別） (2) VXSE53 の Observation の無い Intensity（:273）: Body/Earthquake があれば、その寄与の intensity を null にして受け、WARN の requiredStructureMissing を添える。Earthquake も無ければ読めるものが無いので今どおり断る (3) OriginTime・Hypocenter/Area/Name・Magnitude の欠け（:171）: 受け、欠けた値は今の hypocenterOf のとおり null・missing にして WARN の requiredStructureMissing を添える（推測で埋めない） (4) Pref・Area・City・IntensityStation の Name の欠け（:142）: 受け、name を空文字にして WARN の requiredStructureMissing を添える。同じ階層の code の重複は今どおり requiredStructureInvalid で断る（市町村の重複は断らない、P4-QR-AC01） (5) 読めない所の印と原文の欠片は K14（設計メモ §10）。本契約は原文の欄を足さない (6) 受けた報の通知・段・守る線・当日履歴は読めた値で決める（欠けた値は既知の段階でなく、守りを外さない、AC01 の (3)） 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】(1) Serial は VXSE53 と VXSE62 が n(1～)、VXSE51・52・61 は使わない（jma-2026-head-control-list.txt:74・:75・:77・:83・:153）。最新の情報は Serial でなく Control/DateTime で探す（manual/地震火山関連_解説資料.txt:272〜:273）ので、Serial を空にして受けても新旧の比べは資料どおり (2) Observation は Intensity の中に 1 回（manual/地震火山関連_解説資料.txt:5276）で、Observation の無い Intensity は資料の形の外 (3) OriginTime（manual/地震火山関連_解説資料.txt:5131）・震央地名の Name（manual/地震火山関連_解説資料.txt:5149）・Magnitude（manual/地震火山関連_解説資料.txt:5243）は Earthquake の中に各 1 回で、取消でない報の欠けは資料の形の外 (4) 都道府県などの名前は子要素 Name に書く（manual/地震火山関連_解説資料.txt:5308）ので、名前の欠けは資料の形の外。受け取りに変えるのは作者裁定（設計メモ §13）で、資料の形の外の報への備え",
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/src/domains/seismic/seismic.ts",
@@ -544,7 +544,7 @@
         "referenceIds": [
           "P3-QC-AC09"
         ],
-        "behavior": "設計メモ §13 の 4 か所: Serial「0」・11 桁の VXSE53 は serialRaw 空文字で採用して WARN requiredStructureInvalid。Body/Earthquake のある VXSE53 の Observation の無い Intensity は intensity null で採用。Magnitude・OriginTime の無い VXSE53・VXSE52 は値を missing・null で採用。VXSE51 の Pref の Name の欠けは name 空文字で採用。それぞれ WARN を添える。EventID の欠け・形の外と、Earthquake も Observation も無い VXSE53 と、同じ階層の code の重複は今どおり断る"
+        "behavior": "設計メモ §13 の 4 か所: Serial「0」・11 桁の VXSE53 は serialRaw 空文字で採用して WARN requiredStructureInvalid。Body/Earthquake のある VXSE53 の Observation の無い Intensity は intensity null で採用。Magnitude・OriginTime の無い VXSE53・VXSE52 は値を missing・null で採用。VXSE51 の Pref の Name の欠けは name 空文字で採用。それぞれ WARN を添える。EventID の欠け・形の外と、Earthquake も Observation も無い VXSE53 と、同じ階層の code の重複は今どおり断る（市町村を除く、P4-QR-AC01）"
       },
       {
         "testId": "P3-QC-T07",
