@@ -93,7 +93,6 @@ function replay(sequenceId: string, from: number, to: number): LandslideUnitStep
     if (expected.effective != null) expect(found!.effective === "active" ? { kind: "active" }
       : { kind: "inactive", cause: { kind: EFFECTIVE[found!.effective] } }, label).toEqual(expected.effective);
     if (expected.intents != null) expect(result.intents.length > 0, label).toBe(expected.intents);
-    if (expected.notices != null) expect(result.intents.length > 0, label).toBe(expected.notices);
     state = result.state;
   }
   return steps;

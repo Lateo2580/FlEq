@@ -387,7 +387,6 @@ async function runGate(): Promise<GateRun> {
           else if (step.action !== "receive" && record == null && (subject == null || !found.has(subject))) miss(stateUnit, "effective record never found", subject ?? null, null);
         }
         if (expected.intents != null) { fields++; if (intents > 0 !== expected.intents) miss(unit, "intents", expected.intents, intents); }
-        if (expected.notices != null) { fields++; if (intents > 0 !== expected.notices) miss(unit, "notices", expected.notices, intents); }
         if (sequence.sequenceId === "O03") weather.set(label, h.unit("U-W"));
         if (sequence.sequenceId === "O04") weather.set(label, h.unit("U-W"));
       } catch (error) {
@@ -461,8 +460,8 @@ beforeAll(async () => {
   for (const item of gate.flowed) if (item.headType != null) routes[`${item.headType}->${item.unit ?? classifyHeadType(item.headType).status}`] = (routes[`${item.headType}->${item.unit ?? classifyHeadType(item.headType).status}`] ?? 0) + 1;
   writeFileSync(out, `${JSON.stringify({
     flowed: gate.flowed, mismatches: gate.mismatches, routes,
-    // 文で書いた準備を作らずに空の state で始めた restart（期待は notices・intents の false だけなので空の state でも当たる）と、その run の中の step。
-    preparedInProse: gate.prepared.map((ref) => ({ expectedRef: ref, notices: expectations.get(ref)?.notices ?? null, intents: expectations.get(ref)?.intents ?? null,
+    // 文で書いた準備を作らずに空の state で始めた restart（期待は intents の false だけなので空の state でも当たる）と、その run の中の step。
+    preparedInProse: gate.prepared.map((ref) => ({ expectedRef: ref, intents: expectations.get(ref)?.intents ?? null,
       required: expectations.get(ref)?.input?.required ?? null })),
     hollow: gate.flowed.filter((item) => item.hollow).map((item) => item.expectedRef),
     counts: { flowed: gate.flowed.length, matched: gate.flowed.filter((item) => item.matched && !item.hollow).length,

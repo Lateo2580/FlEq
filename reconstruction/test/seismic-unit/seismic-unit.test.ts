@@ -1228,7 +1228,6 @@ function replay(sequenceId: string, from: number, to: number): SeismicUnitStep[]
         : { kind: "inactive", cause: { kind: "cancelled" } }, label).toEqual(expected.effective);
     }
     if (expected.intents != null) expect(result.intents.length > 0, label).toBe(expected.intents);
-    if (expected.notices != null) expect(result.intents.length > 0, label).toBe(expected.notices);
     state = result.state;
   }
   return steps;

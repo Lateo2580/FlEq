@@ -31,7 +31,7 @@ route/familyはspec §4.3を適用（通常はheadType別family）。21route: ee
 
 系列起草: `sequences.json` は O01〜O11 の `steps` と、`expectedRef` で結ぶ `expectations`。各stepのfield集合・順序・nullableはspec §9.5どおり。
 形式 A/B: A=`{meta,sequences,expectations,unresolvedQuestions}`（推奨・採用）、B=別file分割。自己hashはmanifestと同規約、baseOidは本契約`3669dfd6a`、参照manifestは`meta.manifestSha256`で固定（manifestの来歴baseとは別）。
-期待値型 A/B: A=Step/Effectiveの部分射影＋subjectsの入力revision tuple・notices/intents・basis・input・checks（推奨・採用）、B=未定義ExpectedDecision/EvidenceRefを先に全面設計。型と各fieldの必要理由はmetaに記載。
+期待値型 A/B: A=Step/Effectiveの部分射影＋subjectsの入力revision tuple・intents・input・checks（根拠は step の expectationBasis だけ）（推奨・採用）、B=未定義ExpectedDecision/EvidenceRefを先に全面設計。型と各fieldの必要理由はmetaに記載。
 比較: `checks`にcurrent/watermark/tombstone/履歴/副作用/性能条件、`input`に制御操作または必要入力形とREST見込み/syntheticを記す。nullは非適用かQ-*未決で、未決を一致と数えない。
 時計: 全値は合成epoch ms。原XML日時は変更せず、独立ケースのrestartで初期時計/stateを固定。旧checkpointはsavedAt、Pi stale-lockは8日差。replay起源とControl.Statusを分離しhead.testを捏造しない。
 unmet（系列別）: O01=14、O02=12、O03=3、O04=5、O05=12、O06=24、O07=1、O08=4、O09=57、O10=0、O11=5（計137、2026-09-16。起草時は O03=4・計138）。fixtureId=nullと`unmet:Oxx:n`で明示、依存する後続stepも条件付き。O05の分割/順序交換はsynthetic待ち。
@@ -112,7 +112,7 @@ Control.Status が形式上 notProvided になる合法入力は a/n・binary �
 
 ## 根拠参照のアンカー（2026-09-16）
 
-sequences.json の `expectationBasis`／`basisRefs` と P1 契約の `evidenceRefs`・`contractTypeRef`・`referenceIds` にある行参照は `<path>:<line> «<anchor>»` の形にする。anchor は引用行を trim した全文の sha256 先頭 16 hex。checker（`check-manifest.mjs` の `citedLine`、check-sequences／check-contract が共用）は行番号の範囲と本文性に加えて、**anchor が引用行に一致し、かつ同じファイルの他の行に一致しないこと**を検査する。行が移動すれば「matches line N (must match only line M)」で移動先を示し、引用行の文言が変われば「cited line changed (current anchor «…»)」で新しい anchor を示して FAIL する。同一内容の行が複数ある箇所（JSON の `{`、`},` だけの行）は引用にならないので、最寄りの一意な本文行へ寄せた（10 参照）。これがないと、spec に行を足したとき参照が別の本文行へずれても黙って通っていた（2026-09-15 までは「spec に行を足さない」運用で回避）。spec を編集したら checker を再実行し、移動した参照は示された行番号へ、文言を変えた行は示された anchor へ直す。初版（先頭 16 文字）は Astra high 独立レビューで「同じ書き出しの隣接行と衝突する・行後半の変更を検出しない」と NO-GO になり、hash と一意性検査に改めた。1,104 参照＋契約 27 参照を機械移行、manifest は無変更。
+sequences.json の `expectationBasis` と P1 契約の `evidenceRefs`・`contractTypeRef`・`referenceIds` にある行参照は `<path>:<line> «<anchor>»` の形にする。anchor は引用行を trim した全文の sha256 先頭 16 hex。checker（`check-manifest.mjs` の `citedLine`、check-sequences／check-contract が共用）は行番号の範囲と本文性に加えて、**anchor が引用行に一致し、かつ同じファイルの他の行に一致しないこと**を検査する。行が移動すれば「matches line N (must match only line M)」で移動先を示し、引用行の文言が変われば「cited line changed (current anchor «…»)」で新しい anchor を示して FAIL する。同一内容の行が複数ある箇所（JSON の `{`、`},` だけの行）は引用にならないので、最寄りの一意な本文行へ寄せた（10 参照）。これがないと、spec に行を足したとき参照が別の本文行へずれても黙って通っていた（2026-09-15 までは「spec に行を足さない」運用で回避）。spec を編集したら checker を再実行し、移動した参照は示された行番号へ、文言を変えた行は示された anchor へ直す。初版（先頭 16 文字）は Astra high 独立レビューで「同じ書き出しの隣接行と衝突する・行後半の変更を検出しない」と NO-GO になり、hash と一意性検査に改めた。1,104 参照＋契約 27 参照を機械移行、manifest は無変更。
 
 ## P2 契約（Wave 0 第 1 弾）
 

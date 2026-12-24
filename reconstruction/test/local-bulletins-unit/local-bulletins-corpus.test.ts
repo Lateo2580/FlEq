@@ -116,7 +116,6 @@ function replay(sequenceId: string, from: number, to: number): LocalBulletinsUni
         expect({ reportDateTimeRaw: found?.source.reportDateTimeRaw, serialRaw: found?.source.serialRaw, infoTypeRaw: found?.source.infoTypeRaw },
           `${label} ${subject.subject}`).toEqual(subject.revision);
     if (expected.intents != null) expect(result.intents.length > 0, label).toBe(expected.intents);
-    if (expected.notices != null) expect(result.intents.length > 0, label).toBe(expected.notices);
     state = result.state;
   }
   return steps;

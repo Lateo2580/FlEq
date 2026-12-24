@@ -101,14 +101,12 @@ try {
         const text = citedLine(path, Number(location[2]), location[3], label);
         assert.ok(text && !/^[|:\s-]+$/.test(text) && !/^#{1,6}\s|^```/.test(text), `${label}: evidence must cite substantive text`);
       }
-      assert.deepEqual(e.basisRefs, step.expectationBasis, `${label}: evidence references`);
-      assert.equal(e.basisLevel, Math.min(...step.expectationBasis.map((ref) => Number(ref[1]))), `${label}: strongest evidence level`);
-      assert.deepEqual(Object.keys(e), ['expectedId', 'sequenceId', 'position', 'decision', 'effective', 'subjects', 'notices', 'intents', 'basisLevel', 'basisRefs', 'input', 'checks'], `${label}: expected record fields`);
-      assert.ok([true, false, null].includes(e.notices) && [true, false, null].includes(e.intents), `${label}: side effect expectations`);
+      assert.deepEqual(Object.keys(e), ['expectedId', 'sequenceId', 'position', 'decision', 'effective', 'subjects', 'intents', 'input', 'checks'], `${label}: expected record fields`);
+      assert.ok([true, false, null].includes(e.intents), `${label}: side effect expectations`);
       assert.ok(Array.isArray(e.checks) && e.checks.length > 0 && e.checks.every((c) => typeof c === 'string' && c.trim()), `${label}: explicit acceptance checks`);
       // Without an unresolved-question link, a null receive decision could hide an unowned oracle gap.
       if (step.action === 'receive' && e.decision === null) {
-        const ids = [...e.checks, ...e.basisRefs].join(' ').match(/\bQ-[A-Z][A-Z0-9-]*/g) ?? [];
+        const ids = [...e.checks, ...step.expectationBasis].join(' ').match(/\bQ-[A-Z][A-Z0-9-]*/g) ?? [];
         assert.ok(ids.some((id) => unresolvedQuestions.some((q) => q.id === id)), `${label}: null receive decision needs a declared Q-*`);
       }
       assert.ok(Array.isArray(e.subjects), `${label}: subjects`);

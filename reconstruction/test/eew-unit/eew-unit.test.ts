@@ -1007,21 +1007,21 @@ describe("P2 EEW unit", () => {
     expect(refs).toEqual([15, 16, 17, 18].map((position) => `expected:O07:${position}`));
     const decision = accepted.decisions[0];
     const actual = [
-      { decision: null, effective: null, subjects: [], intents: initial.intents.length !== 0, notices: false },
+      { decision: null, effective: null, subjects: [], intents: initial.intents.length !== 0 },
       { decision: { kind: decision.decision, reason: "reason" in decision ? decision.reason : null,
         change: "change" in decision ? decision.change : null }, effective: { kind: received.current.length > 0 ? "active" : "inactive" },
       subjects: received.current.map((current) => ({ subject: current.subject, revision: {
         reportDateTimeRaw: current.source.reportDateTimeRaw, serialRaw: current.source.serialRaw, infoTypeRaw: current.source.infoTypeRaw,
-      } })), intents: null, notices: null },
-      { decision: null, effective: null, subjects: [], intents: null, notices: null },
-      { decision: null, effective: null, subjects: [], intents: null, notices: null },
+      } })), intents: null },
+      { decision: null, effective: null, subjects: [], intents: null },
+      { decision: null, effective: null, subjects: [], intents: null },
     ];
     for (const [index, ref] of refs.entries()) {
       const oracle = corpus.expectations.find((item) => item.expectedId === ref)!;
       expect(actual[index]).toEqual({ decision: oracle.decision == null ? null : {
         kind: oracle.decision.kind, reason: "reason" in oracle.decision ? oracle.decision.reason : null,
         change: "change" in oracle.decision ? oracle.decision.change : null },
-      effective: oracle.effective, subjects: oracle.subjects, intents: oracle.intents, notices: oracle.notices });
+      effective: oracle.effective, subjects: oracle.subjects, intents: oracle.intents });
     }
     expect(root.unit("U-E").persistence).toMatchObject({ kind: "saved", savedGeneration: 1 });
     expect(root.root.state.mirror["U-E"].persistence).toMatchObject({ kind: "saved", savedGeneration: 1 });

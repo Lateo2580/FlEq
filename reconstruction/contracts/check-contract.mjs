@@ -124,9 +124,9 @@ try {
       }
       for (const item of contract.expectationEvidence) {
         exactKeys(item, ['expectedRef'], `${name}: expectationEvidence`);
-        const expectation = expectations.get(item.expectedRef);
-        assert.ok(expectation != null, `${name}: ${item.expectedRef}: evidence expectedRef must exist`);
-        assert.ok(Array.isArray(expectation.basisRefs) && expectation.basisRefs.length > 0, `${name}: ${item.expectedRef}: evidence must be nonempty`);
+        const step = steps.get(item.expectedRef);
+        assert.ok(step != null, `${name}: ${item.expectedRef}: evidence expectedRef must exist`);
+        assert.ok(Array.isArray(step.expectationBasis) && step.expectationBasis.length > 0, `${name}: ${item.expectedRef}: evidence must be nonempty`);
       }
       assert.deepEqual(
         contract.expectationEvidence.map((item) => item.expectedRef).sort(),

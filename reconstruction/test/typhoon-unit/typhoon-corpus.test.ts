@@ -163,7 +163,6 @@ function replay(sequenceId: string, from: number, to: number): TyphoonUnitStep[]
       if (expected.effective != null) expect(effectiveOf(found), `${label} ${subject.subject}`).toEqual(expected.effective);
     }
     if (expected.intents != null) expect(result.intents.length > 0, label).toBe(expected.intents);
-    if (expected.notices != null) expect(result.intents.length > 0, label).toBe(expected.notices);
     state = result.state;
   }
   return steps;
