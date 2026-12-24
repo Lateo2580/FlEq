@@ -43,11 +43,14 @@ function sizedXml(size: number) {
 
 it("P1-T01 corpusHistory / AC01: independently compares every XML and the explicit rejected fragment", () => {
   const rows = classifyCorpus(api);
-  expect(rows).toHaveLength(306);
+  // 台帳の XML の行の数。断るのは、そのうちの断片 1 本だけ（P4-CU-AC05）
+  const { fixtures }: { fixtures: { path: string }[] } = JSON.parse(readFileSync("reconstruction/tools/corpus/manifest.json", "utf8"));
+  const xmlRows = fixtures.filter(f => f.path.endsWith(".xml")).length;
+  expect(rows).toHaveLength(xmlRows);
   expect(rows.filter(r => r.difference != null)).toEqual([]);
-  expect(rows.filter(r => r.actual.kind === "decoded")).toHaveLength(305);
+  expect(rows.filter(r => r.actual.kind === "decoded")).toHaveLength(xmlRows - 1);
   const rejectedRows = classifyCorpus({ ...api, decodeMaterial: () => ({ kind: "rejected", diagnostic: { reason: "xmlInvalid" } }) });
-  expect(rejectedRows.filter(r => r.difference != null)).toHaveLength(305);
+  expect(rejectedRows.filter(r => r.difference != null)).toHaveLength(xmlRows - 1);
 });
 
 it("P1-T02 acceptance / AC02-04: spies count decode, expansion and full parse, including pre-rejection", () => {

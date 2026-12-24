@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "91fc093bd8d0c1ace8e29328f6afbaeafadb701b",
-    "sha256": "591a89d8b977972fda924bf035c38700afce510453a36da64f065abab7dbca10",
+    "sha256": "ca4966666fd911e8855230897e50a0394489738c7b68e0d43779df30f2ab083d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -704,7 +704,7 @@
           "P3-RW2-AC11",
           "P3-RW2-AC12"
         ],
-        "behavior": "受入条件（資料があるときの D-AREA=C。作者の手元で回す）。reconstruction/test/telegram-gen/with-codes.test.ts は describe.skipIf(!process.env.FLEQ_JMA_CODES) で、FLEQ_JMA_CODES に作者の 地震火山関連コード表.xlsx を渡した回だけ走る（CI では skip）。作者の手元と Mac mini（~/research/fleq-jma-premises/sources/code/地震火山関連コード表.xlsx、sha256 79f7c3e5… で手元と同じ）で、FLEQ_JMA_CODES=<その path> を付けて回す。choices(\"VXSE53\").areas が 188 件・places が 343 件、choices(\"VXSE45\").areas が 125 件で 310・311 を含み 100（北海道）を含まない。VXSE45 の areaCode 100 は areaUnknown、VXSE53 の 100 は通る。茨城県南部 301・栃木県南部 311・maxInt 5- の VXSE53 と VXSE45 を作り、AC11 の経路で読み戻した区域と震央地名と、VXSE53 の市町村の集合（シート 24 の 311 の 19 市町村）が一致する。ページで栃木県南部を選んで場面を押すと栃木の電文になること、開き直しても選んだ区域が残ること（D-SCENE-AREA）、出典の 1 行は、作者が npm run watch で目で確かめる"
+        "behavior": "受入条件（資料があるときの D-AREA=C。repo のコード表で毎回回す、P4-CONTRACT-UPKEEP-001 の P4-CU-AC04）。reconstruction/test/telegram-gen/with-codes.test.ts は、repo の reconstruction/assets/gis/source の下の地震火山関連コード表の場所を試験が FLEQ_JMA_CODES に入れて、CI でも飛ばさずに走る。choices(\"VXSE53\").areas が 188 件・places が 343 件、choices(\"VXSE45\").areas が 125 件で 310・311 を含み 100（北海道）を含まない。VXSE45 の areaCode 100 は areaUnknown、VXSE53 の 100 は通る。茨城県南部 301・栃木県南部 311・maxInt 5- の VXSE53 と VXSE45 を作り、AC11 の経路で読み戻した区域と震央地名と、VXSE53 の市町村の集合（シート 24 の 311 の 19 市町村）が一致する。ページで栃木県南部を選んで場面を押すと栃木の電文になること、開き直しても選んだ区域が残ること（D-SCENE-AREA）、出典の 1 行は、作者が npm run watch で目で確かめる"
       }
     ],
     "requiredCommands": [
@@ -755,7 +755,7 @@
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "全 reconstruction 試験（FLEQ_JMA_CODES を付けない。T15 は skip）。--sequence.shuffle を付けた回も 1 回通す。T08 は 95 秒かかる。T15 は作者の手元と Mac mini で FLEQ_JMA_CODES=<xlsx> を付けて別に回す"
+        "purpose": "全 reconstruction 試験（FLEQ_JMA_CODES を付けない。T15 は試験が repo のコード表を渡して走る）。--sequence.shuffle を付けた回も 1 回通す。T08 は 95 秒かかる。T15 を別に回す事はしない"
       },
       {
         "command": "git diff --check -- <allowed_paths>",
@@ -779,7 +779,7 @@
       "追加した試験ごとに対応（T01・T07・T11・T12・T14・T15・T16・T18 受入条件、T02〜T06・T08・T09・T13・T17・T19・T20 契約境界、T10 実不具合）を 1 行",
       "T11 の分野ごとの読み戻した値の表と、T12 の 2 列の Serial・ReportDateTime・InfoType の表",
       "既存試験の期待値は変えない（watch.test.ts は AC06 の対応表のとおり作り直す）。ほかの試験の期待を変える必要が出たら、変える前に試験名・旧の期待・理由を報告して止める",
-      "残存リスク: (1) 注入の応答は送ったことまでで、処理・表示の結果は画面と /snapshot と fleq の端末で見る (2) EEW の ReduceCode は型の値（豊後水道の 9798）のまま残る (3) 資料が無いと区域は公開サンプルの範囲だけ（栃木は選べない）。資料があっても北海道・東京・鹿児島・沖縄の細分区域は EEW で選べない。EEW の府県予報区の引き方は資料（コード表・解説資料）に無い推定で、公開の型の 53 組で 52 件が一致する（D-EEW-AREAS） (10) 本物の資料での確かめ（T15）は CI で走らず、作者の手元と Mac mini で回す。CI は自作の小さい xlsx（T17）で読み取りの形だけを確かめる (11) zip64・暗号化・deflate と無圧縮の外の圧縮方式は受けない (4) VXSE53 の震度は区域の全観測点で同じ値 (5) 地震情報と津波の Headline の Text は型の地震のまま (6) 津波の震源・M・深さは parser が読まない (7) 同じ秒に同じ起点で作り直した報は Control/DateTime が同じになり held・duplicate になりうる (8) Origin を送らないローカルのプロセスは WS に繋いで current を奪える（同じ利用者のプロセスは信頼する、001 と同じ） (9) npm run 下の Ctrl+C の振る舞いは Q-RW2-NPM-SIGINT"
+      "残存リスク: (1) 注入の応答は送ったことまでで、処理・表示の結果は画面と /snapshot と fleq の端末で見る (2) EEW の ReduceCode は型の値（豊後水道の 9798）のまま残る (3) 資料が無いと区域は公開サンプルの範囲だけ（栃木は選べない）。資料があっても北海道・東京・鹿児島・沖縄の細分区域は EEW で選べない。EEW の府県予報区の引き方は資料（コード表・解説資料）に無い推定で、公開の型の 53 組で 52 件が一致する（D-EEW-AREAS） (10) 本物の資料での確かめ（T15）は、repo のコード表で CI でも走る（P4-CONTRACT-UPKEEP-001 の P4-CU-AC04） (11) zip64・暗号化・deflate と無圧縮の外の圧縮方式は受けない (4) VXSE53 の震度は区域の全観測点で同じ値 (5) 地震情報と津波の Headline の Text は型の地震のまま (6) 津波の震源・M・深さは parser が読まない (7) 同じ秒に同じ起点で作り直した報は Control/DateTime が同じになり held・duplicate になりうる (8) Origin を送らないローカルのプロセスは WS に繋いで current を奪える（同じ利用者のプロセスは信頼する、001 と同じ） (9) npm run 下の Ctrl+C の振る舞いは Q-RW2-NPM-SIGINT"
     ],
     "unresolvedQuestions": []
   }

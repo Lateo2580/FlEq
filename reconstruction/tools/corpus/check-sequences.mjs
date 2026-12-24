@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { sha256, hashConvention, zeroHash, citedLine } from './check-manifest.mjs';
 
 // Acceptance/contract boundary: without this check, P0 could ship missing or misbound evidence.
-// Import also verifies the unchanged 257-row manifest; reuse its digest implementation.
+// Import also verifies the manifest; reuse its digest implementation.
 try {
   assert.notEqual(process.exitCode, 1, 'manifest must pass first');
   const bytes = readFileSync(new URL('./sequences.json', import.meta.url));

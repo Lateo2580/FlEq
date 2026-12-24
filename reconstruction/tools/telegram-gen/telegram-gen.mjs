@@ -1,5 +1,5 @@
 // watch へ注入する電文を作る（P3-REPLAY-WATCH-002 AC07〜AC10）。無いと: ブラウザだけで震源や区域を変えた電文を試せない。
-// 骨組みは気象庁の公開サンプル（契約の fixtureIds 13 本）に限り、区域・震央地名のコード表は repo に入れず手元の xlsx から読む（D-CODES）。
+// 骨組みは気象庁の公開サンプル（契約の fixtureIds 13 本）に限り、区域・震央地名のコード表は環境変数 FLEQ_JMA_CODES の xlsx から読む（D-CODES）。
 import { readFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
 import { fixtureText, shiftTimestamps } from "../../test/eew-e01/frames.mjs";

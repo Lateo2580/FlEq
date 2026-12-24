@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { decodeMaterial } from "../../src/decode-material/decode-material";
@@ -7,8 +8,10 @@ import { reduceEewUnit } from "../../src/units/eew/eew-unit";
 import type { GenerateInput } from "../../tools/telegram-gen/telegram-gen.mjs";
 import { choices, generateTelegrams } from "../../tools/telegram-gen/telegram-gen.mjs";
 
-// 作者の手元の 地震火山関連コード表.xlsx を FLEQ_JMA_CODES に渡した回だけ走る（CI では skip）。実在のコードを期待に書くのはこの file だけ（D-CODES）。
-describe.skipIf(!process.env.FLEQ_JMA_CODES)("with the real code table", () => {
+// コード表の読みはプロセスに 1 回なので、最初の choices より前に repo の 地震火山関連コード表 を渡す（P4-CU-AC04）。実在のコードを期待に書くのはこの file だけ（D-CODES）。
+process.env.FLEQ_JMA_CODES = JSON.parse(readFileSync("reconstruction/assets/gis/manifest.json", "utf8")).knownCodes.source.inputPath;
+
+describe("with the real code table", () => {
   const ORIGIN = "2026-11-01T21:10:00+09:00";
   const source = { originTime: ORIGIN, placeCode: "301", lat: 36.0, lon: 140.0, depthKm: 10, magnitude: 5.5, maxInt: "5-" };
   let sequence = 0;
@@ -40,7 +43,7 @@ describe.skipIf(!process.env.FLEQ_JMA_CODES)("with the real code table", () => {
       expect([hypocenter!.name, hypocenter!.code]).toEqual([placeName, "301"]);
       const area = intensity!.items.find((item) => item.level === "area")!;
       expect([area.code, area.name]).toEqual([areaCode, name]);
-      // 311 はシート 24 の 19 市町村（作者の手元で数えた値）
+      // 311 はシート 24 の 19 市町村
       if (areaCode === "311") expect(intensity!.items.filter((item) => item.level === "city")).toHaveLength(19);
 
       const eew = generateTelegrams({ family: "VXSE45", ...source, areaCode } as GenerateInput);
