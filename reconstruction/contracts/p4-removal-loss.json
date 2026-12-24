@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "37fbd7f3cf6a175af75067c0ad34efb590b1971d",
-    "sha256": "cb1ebcf2a8c2cbb3d8e8fc3124b3749b81143669f5c5f37514907972ef72b52c",
+    "sha256": "d1a239d6efc5ce1b6f91a6c657d9abe26f2956bcb49803ed9bfdf8713a4b4a1d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -485,7 +485,7 @@
         "referenceIds": [
           "P4-RL-AC04"
         ],
-        "behavior": "発注 2（owner の置き換えは発注 1 で入るが、差分の dueWallMs は発注 2）。受入条件。時計の確認待ち（host の wallBasis が awaiting）で起動し、U-R の保存に、停止中に期限が来ていた見える記録 1 件と、起動の後に期限が来る記録 1 件と、起動の後に更新する記録 1 件を入れる。restored の返信だけでなく、時計が unverified か verified になった後の最初の回収まで見る。1 件目は消えた理由の一覧に載らず（expiredWhileStopped）、2 件目と、更新した後に期限が来た 3 件目は expired で載る（P4-RL-D-RESTART=A、AC04 (4)）"
+        "behavior": "発注 2（owner の置き換えは発注 1 で入るが、差分の dueWallMs は発注 2）。受入条件。時計の確認待ち（host の wallBasis が awaiting）で起動し、U-R の保存に、停止中に期限が来ていた見える記録 1 件と、起動の後に期限が来る記録 1 件と、起動の後に更新する記録 1 件を入れる。restored の返信だけでなく、時計が unverified か verified になった後の最初の回収まで見る。1 件目は消えた理由の一覧に載らず（expiredWhileStopped）、2 件目と、更新した後に期限が来た 3 件目は expired で載る（P4-RL-D-RESTART=A、AC04 (4)）。時計を確かめた後の最初の要求は、洪水と同じ owner の電文（VPWP50）にし、期限の過ぎた洪水の記録が画面へ送る値から外れる事も見る（P4-REPORT-FAULT-001 の AC01）。AC04 (4) の採用の試験には、本文 0 件の取り直しに加え、最初の要求が土砂の取り直しの本文 1 件の場面を置く（同 AC01）"
       },
       {
         "testId": "P4-RL-T09",

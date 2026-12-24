@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import type { EewCurrent } from "../../contracts/p2-eew-unit.types";
 import type { ClockReading, InputBoundary, RuntimeDisplayChange, UnitId } from "../../contracts/p2-shared-runtime.types";
+import type { ListHead } from "../../contracts/p3-recovery.types";
 import type { DisplayLossWire, DisplayRemovalWire, DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import type { CheckpointFileSystem, WritableCheckpoint } from "../../src/checkpoint/checkpoint";
 import { InputBoundaries } from "../../src/checkpoint/checkpoint";
@@ -67,6 +68,8 @@ async function boot(start = 1_000) {
   return { h, wires, send, move, shift, get at() { return at; } };
 }
 const lastWire = (wires: readonly DisplayWireSnapshot[]) => wires.at(-1)!;
+// 画面へ送った洪水の行。
+const floodItems = (wires: readonly DisplayWireSnapshot[]) => { const { flood } = lastWire(wires).current; return flood.delivery === "full" ? flood.wire.items : null; };
 // 読めない VXSE43（Head の無い報は U-E が断り、H43 のカードになる）。
 const unreadable = (index: number) => VXSE43.replace("<Head", "<Hd").replace("</Head>", "</Hd>").replace("20240417231454", `2024041723${String(1000 + index)}`);
 
@@ -374,8 +377,9 @@ describe("P4-RL-T08 acceptance: a run restored while the clock is awaiting keeps
     (basis as { value: string }).value = "verified";
     now.value = at(47 * HOUR, 7 * HOUR);
     after.root.mailbox.recordWorkerResponse(now.value.monotonicMs);
-    after.root.tick(now.value);
-    await after.settle();
+    // 最初の合図は、洪水と同じ owner の VPWP50 にする。前置きで当てた期限切れも、その入力の返信に載る（P4-RF-AC01 (1)）。
+    await submit(after, envelope("rl-t08-b", "VPWP50", "f1", Buffer.from(vpwp50("81_01_01", "稚内地方気象台")), now.value, 5));
+    expect(floodItems(wires)).toEqual([]);
     const id = (eventId: string) => sha256(["U-R", "normal", `normal/VXKO50/${eventId}`]);
     // E1・E3 は記憶の期限（表示の期限＋6 時間）も過ぎて同じ回収で消え、E2 は記憶に移る。
     expect(after.unit("U-R").currents.map((item) => [item.eventId, item.effective])).toEqual([["100000000002", "expired"]]);
@@ -426,6 +430,27 @@ describe("P4-RL-AC04 (4) acceptance: an adopt step's deadline keeps the record e
     expect(lastWire(wires).removals["U-R"]).toBeUndefined();
     await after.root.diagnostics.flush();
   });
+
+  // P4-RF-AC01 (3): 時計が verified になった後の最初の要求が取り直しの本文。取り直す分野を同じ owner の土砂にし、洪水の記録が採用の返信でなく本文の返信で外れる形にする。
+  it("drops the record from the display with the reply to a recovery body and lists nothing", async () => {
+    const R0 = Date.parse("2026-01-10T00:00:00Z"), bodyAt = R0 + 41 * HOUR_MS;
+    const report = (name: string, ms: number) => retime(new Date(ms + 9 * HOUR_MS).toISOString().replace(".000Z", "+09:00"))(readFileSync(`test/fixtures/${name}.xml`, "utf8"));
+    const t = await restartedRun(R0, "rl-ac04-body", 1_000, 40 * HOUR_MS, (send) => send("VXKO50", report("16_02_01_220728_VXKO50", R0)));
+    expect(floodItems(t.wires)).toHaveLength(1);
+    const head: ListHead = { id: "b1", unit: "U-L", headType: "VPWW56", receivedAtMs: bodyAt, operation: "normal", title: "土砂災害警報", headline: null, reportDateTime: null,
+      infoType: "発表", serial: null, eventId: null, controlDateTime: null, controlStatus: "通常", test: false, editorialOffice: null };
+    let sequence = 1;
+    t.after.root.attachSequence(() => ++sequence, () => sequence);
+    t.after.root.attachRecovery({ classifications: ["telegram.earthquake"], walk: async (plan) => plan.map(({ unit }) => ({ unit, kind: "listed" as const, heads: [] })),
+      fetchBody: async () => { t.move(HOUR_MS, "verified"); return { kind: "ok", bytes: Buffer.from(report("15_16_01_241031_VPWW56", bodyAt)), contentType: "application/xml" }; },
+      notBefore: () => -Infinity }, { "U-L": walkStart(null, "empty", R0 + 40 * HOUR_MS) }, Promise.resolve([{ unit: "U-L", kind: "listed", heads: [head] }]));
+    for (let turn = 0; turn < 30; turn += 1) { await t.after.settle(); await new Promise((done) => setTimeout(done, 0)); }
+    expect(t.after.delivered.flatMap(({ reply }) => reply.kind === "recoveryDone" && reply.result.kind === "adopted" ? [[reply.unit, reply.result.inputs.length]] : [])).toEqual([["U-L", 1]]);
+    expect(t.after.unit("U-R").currents.map((item) => item.effective)).toEqual(["expired"]);
+    expect(floodItems(t.wires)).toEqual([]);
+    expect(lastWire(t.wires).removals["U-R"]).toBeUndefined();
+    await t.after.root.diagnostics.flush();
+  });
 });
 
 // P4-REMOVAL-LOSS-002 は既存の行を動かさず末尾に足すので（P4-RL2-AC04 (2)）、足した試験の import はここに置く。
@@ -458,7 +483,7 @@ async function restartedRun(R0: number, name: string, saveAt: number, startAt: n
   const send = sender(after, `${name}-b`);
   const move = (offset: number, value: WallBasis) => { basis.value = value; now.value = { wallTimeMs: R0 + startAt + offset, monotonicMs: offset }; };
   return {
-    after, wires,
+    after, wires, move,
     receive: async (offset: number, value: WallBasis, headType: string, xml: string) => { move(offset, value); await send(headType, xml); },
     tick: async (offset: number, value: WallBasis) => {
       move(offset, value);

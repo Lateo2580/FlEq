@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "d07d5ac73a2453c4f8475e39cf76afc98ba2c2d0",
-    "sha256": "558ad5163b77acb5d023ba1489e077aa6ab76a568a239d91118b55a4d2b81b57",
+    "sha256": "bbb7f413dd5b9156c904bfc2035986649ff286e3c26afa4deeab80b0d0554efa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -768,7 +768,7 @@
         "referenceIds": [
           "P3-C3A-AC07"
         ],
-        "behavior": "helperで返信を保留して確かめる。(1) 予約とownerの採用の間にEEWのintentが取消で消えるとadopted=false、adapterの呼出し0、channelはidleのまま、更新後のmirrorで選び直す。(2) U-Wの予約の返信待ちに同じchannelへU-Eの緊急intentが来ると、U-Wの予約は無効化されU-Eが予約・実行され、遅れて届いたU-Wのadopted=trueはadapterを起動せずchannelを変えない。(3) 予約の返信待ちにshutdownRequestedが来ると、遅れたadopted=trueはadapterを起動しない。(4) 採用されたときはadapterが返信の後に1回だけ呼ばれる。(5) U-Wへの返信待ちの間も別channelではU-Eのintentが選ばれる。作者裁定P3-C3A-NOTIFY-ADOPT=Aの場合はさらに (6) ownerが採用した後に無効化された予約のintentはattempts=1のままで、その後の最初の実配送の失敗の再試行待ちが2秒になる (7) U-Eで同じ状況の後にその地震の取消を受けると取消通知のintentが作られる（見え方の記録として固定する）"
+        "behavior": "helperで返信を保留して確かめる。(1) 予約とownerの採用の間にEEWのintentが取消で消えるとadopted=false、adapterの呼出し0、channelはidleのまま、更新後のmirrorで選び直す。(2) U-Wの予約の返信待ちに同じchannelへU-Eの緊急intentが来ると、U-Wの予約は無効化されU-Eが予約・実行され、遅れて届いたU-Wのadopted=trueはadapterを起動せずchannelを変えない。(3) 予約の返信待ちにshutdownRequestedが来ると、遅れたadopted=trueはadapterを起動しない。(4) 採用されたときはadapterが返信の後に1回だけ呼ばれる。(5) U-Wへの返信待ちの間も別channelではU-Eのintentが選ばれる。作者裁定P3-C3A-NOTIFY-ADOPT=Aの場合はさらに (6) ownerが採用した後に無効化された予約のintentはattempts=1のままで、その後の最初の実配送の失敗の再試行待ちが2秒になる (7) U-Eで同じ状況の後にその地震の取消を受けると取消通知のintentが作られる（見え方の記録として固定する）。(8) 無効になったU-Wの予約の返信が、U-Eの予約の返信より先に届いても、U-Eの予約は残り、U-Eの返信の後にadapterが1回だけ呼ばれる（P4-REPORT-FAULT-001のAC01）"
       },
       {
         "testId": "P3-C3A-T08",
@@ -819,7 +819,7 @@
           "P3-C3A-AC15",
           "P3-C3A-AC09"
         ],
-        "behavior": "helperでownerの返信を10 tick分保留しても、そのownerへの未完了のdeadlineは1件、intentUpdateはchannelごとに2件以下。返信を配送すると次のtickで最新の時計のdeadlineが1件送られる。checkpointのI/Oを保留している間もそのownerが入力を処理して返す。終了では次を確かめる。(1) 先行のdeadline要求（送出99秒）のownerによる処理を102秒まで遅らせると、段の結果（100秒）の後もcutoffはその返信を受けた後に決まり（102秒以上）、どのownerもfinalizationAtより後の期限を適用しない。(2) owner Aのfinalizeを即時、owner Bのfinalizeを2秒遅れて配送しても、cutoff−1msの期限は両方で適用され、cutoff＋1msの期限はどちらも適用されず、finalizationAtはcutoffの壁時計でBの返信の受領時刻ではない。(3) (2)の段階で期限に達する: owner Bの先行返信（書込み権を持つBのcheckpointDoneを含む）を段の絶対期限より後まで保留すると、cutoffもfinalizeも実行されず、finalizationAtはnullのまま、段はdeadlineExceeded、どのunitにも最終保存の書込み権が渡らず全unitがunsavedUnitsに数えられ、終了要約はcode 2（優先順3→2→4どおり）で、workerCloseで3本とも終了する。期限の後に届いたBの現在のgrantIdのcheckpointDoneは書込み権の解放にだけ使われ、それまでは権が保持され、その結果はBのmirrorと最終保存の成功判定に使われず、全unitの最終世代未確認は変わらない。(4) cutoff確定後の(4)の段階で期限に達する: owner AのfinalizeDoneは期限内、owner Bは期限後に届くと、Aのunitは最終保存され、Bのunitには書込み権が渡らずunsavedUnitsに数えられ、遅れたBのfinalizeDoneはmirrorに採用されない"
+        "behavior": "helperでownerの返信を10 tick分保留しても、そのownerへの未完了のdeadlineは1件、intentUpdateはchannelごとに2件以下。返信を配送すると次のtickで最新の時計のdeadlineが1件送られる。checkpointのI/Oを保留している間もそのownerが入力を処理して返す。終了では次を確かめる。(1) 先行のdeadline要求（送出99秒）のownerによる処理を102秒まで遅らせると、段の結果（100秒）の後もcutoffはその返信を受けた後に決まり（102秒以上）、どのownerもfinalizationAtより後の期限を適用しない。(2) owner Aのfinalizeを即時、owner Bのfinalizeを2秒遅れて配送しても、cutoff−1msの期限は両方で適用され、cutoff＋1msの期限はどちらも適用されず、finalizationAtはcutoffの壁時計でBの返信の受領時刻ではない。(3) (2)の段階で期限に達する: owner Bの先行返信（書込み権を持つBのcheckpointDoneを含む）を段の絶対期限より後まで保留すると、cutoffもfinalizeも実行されず、finalizationAtはnullのまま、段はdeadlineExceeded、どのunitにも最終保存の書込み権が渡らず全unitがunsavedUnitsに数えられ、終了要約はcode 2（優先順3→2→4どおり）で、workerCloseで3本とも終了する。期限の後に届いたBの現在のgrantIdのcheckpointDoneは書込み権の解放にだけ使われ、それまでは権が保持され、その結果はBのmirrorと最終保存の成功判定に使われず、全unitの最終世代未確認は変わらない。(4) cutoff確定後の(4)の段階で期限に達する: owner AのfinalizeDoneは期限内、owner Bは期限後に届くと、Aのunitは最終保存され、Bのunitには書込み権が渡らずunsavedUnitsに数えられ、遅れたBのfinalizeDoneはmirrorに採用されない。気象の返信を止め、気象のintentUpdateが送る番を待っている間に入れたEEWは、返信を放す前に画面へ送る値のカードに出る（X1、P4-REPORT-FAULT-001のAC01）"
       }
     ],
     "requiredCommands": [

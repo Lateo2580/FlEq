@@ -9,6 +9,7 @@ import type { ClockReading, RuntimeUnitDeadline, RuntimeUnitId } from "../../con
 import type { UnitTable } from "../../contracts/p3-unit-table.types";
 import type { ExecutionPlace, OwnerReply, OwnerRequest } from "../../contracts/p3-execution-split.types";
 import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
+import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import type { CheckpointFileSystem } from "../../src/checkpoint/checkpoint";
 import { Mailbox } from "../../src/mailbox/mailbox";
 import { startDisplayServer } from "../../src/http-sse/http-sse";
@@ -275,6 +276,27 @@ describe("P3-C3A execution split (TEST-PATH (2): publisher with in-process owner
         channel: "desktop", completedAt });
       await h.settle();
       expect(h.unit("U-W").intents[0]).toMatchObject({ attempts: 2, nextAttemptAt: completedAt.wallTimeMs + 2_000 });
+      await h.root.diagnostics.flush();
+    }
+
+    // P4-RF-AC01 (4): 無効になった U-W の予約の返信が、U-E の予約の返信より先に届いても、U-E の予約は残る。
+    {
+      const { h, adapter, seeds } = setup();
+      now = at(0);
+      await startHarness(h, "t07", now);
+      holdFrom(h, "weatherCurrent", "intentUpdateDone");
+      await seeds.weather(h, { ...initialUnits["U-W"], intents: [notice("w-desktop", "desktop", now.wallTimeMs)] }, null, now);
+      const urgent = holdFrom(h, "urgent", "intentUpdateDone");
+      await submit(h, eewEnvelope("t07", now));
+      h.release((place) => place === "weatherCurrent");
+      // settle() の前に見る。予約が外れていると予約の作り直しが終わらず、期待の違いでなく heap を使い切って落ちる。
+      expect(Object.entries(h.root["reservations"]).map(([channel, reservation]) => [channel, reservation.unit, reservation.waiting]).sort())
+        .toEqual([["desktop", "U-E", undefined], ["sound", "U-E", undefined]]);
+      expect(adapter.runs).toEqual([]);
+      urgent();
+      h.release((place) => place === "urgent");
+      await h.settle();
+      expect(adapter.runs.map((run) => [run.attempt.unit, run.attempt.channel]).sort()).toEqual([["U-E", "desktop"], ["U-E", "sound"]]);
       await h.root.diagnostics.flush();
     }
 
@@ -809,8 +831,9 @@ describe("P3-C3A execution split (TEST-PATH (2): publisher with in-process owner
     let clock = at(0);
     const adapter = manualAdapter();
     const seeds = seeded(calls.units);
+    const wires: DisplayWireSnapshot[] = [];
     const h = harnessedRoot(config(), linkedUnitCodecs, { clock: () => clock, notificationAdapter: adapter.adapter,
-      runtimeCalls: { ...calls, units: seeds.units } });
+      runtimeCalls: { ...calls, units: seeds.units }, display: { publish: () => {}, publishWire: (snapshot) => { wires.push(snapshot); } } });
     await startHarness(h, "x1", clock);
     const intent = (id: string, expiresIn: number) => ({ ...notice(id, "desktop", clock.wallTimeMs), expiresAt: clock.wallTimeMs + expiresIn });
     await seeds.weather(h, { ...initialUnits["U-W"], intents: [intent("a", 180_000)] }, null, clock);
@@ -839,6 +862,10 @@ describe("P3-C3A execution split (TEST-PATH (2): publisher with in-process owner
     }
     // c's expiry and a's delivered result each wait once; a is not tried again while its result waits.
     expect([held(), updates().length, adapter.runs.length]).toEqual([2, sent, 1]);
+    // P4-RF-AC01 (2): U-W の更新が返信を待っている間も、EEW は自分の owner へ送られ、U-W の返信の前にカードが出る。
+    await submit(h, eewEnvelope("x1", clock));
+    expect(held()).toBe(2);
+    expect(wires.at(-1)!.current.eew.wire.cards).toHaveLength(1);
     for (let round = 0; round < 6; round += 1) {
       h.release();
       await h.settle();
