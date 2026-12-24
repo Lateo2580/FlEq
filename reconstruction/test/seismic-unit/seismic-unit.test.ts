@@ -221,8 +221,8 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     expect(training.intents.map((item) => item.channel)).toEqual(["desktop"]);
   });
 
-  // 受入条件 P4-QR-AC01: 2520300 を長浜市と余呉町の 2 つが持つ見本（駿河湾の地震、最大震度 6弱）。
-  it("P4-QR-T01 acceptance / P4-QR-AC01,AC05: a report with two cities under one code is adopted, notified and restored", () => {
+  // 受入条件 P4-QR-AC01・AC02: 2520300 を長浜市と余呉町の 2 つが持ち、藤枝市と富士市が値 4 と未入電の両方を持つ見本（駿河湾の地震、最大震度 6弱）。
+  it("P4-QR-T01 acceptance / P4-QR-AC01,AC02,AC05: two cities under one code and the unreported cities are adopted, notified and restored", () => {
     const file = "32-35_07_06_240613_VXSE53", step = send(emptyState(), file);
     expect([decision(step).decision, step.diagnostics, levels(step)]).toEqual(["changed", [], ["desktop:critical", "sound:critical"]]);
     expect(step.state.daily.normal.recent).toMatchObject([{ eventId: "20090811050711", maxInt: { raw: "6-" } }]);
@@ -231,8 +231,34 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     expect(cities.map((item) => item.name)).toEqual([...fixtureXml(file).matchAll(/<City><Name>([^<]*)</g)].map((match) => match[1]));
     expect(cities.filter((item) => item.code === "2520300").map((item) => [item.name, item.maxInt]))
       .toMatchObject([["長浜市", { value: 3 }], ["余呉町", { value: 2 }]]);
-    const back = seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(step.state))));
-    expect(back.kind === "restored" ? back.state.earthquakes : back).toEqual(step.state.earthquakes);
+    const marked = (state: SeismicUnitState) => state.earthquakes[0].contributions[0].intensity!.items.filter((item) => "unreported" in item)
+      .map((item) => [item.level, item.name, item.maxInt, item.unreported]);
+    expect(marked(step.state)).toEqual(["藤枝市", "富士市"].map((name) => ["city", name, { kind: "number", value: 4, raw: "4" }, true]));
+    // 値の欄が無い市町村は「5弱以上」と印。
+    const missing = send(emptyState(), F.s53b).state;
+    expect(marked(missing)).toEqual(["嘉島町", "甲佐町"].map((name) => ["city", name, { kind: "range", bound: "lower", value: 5, raw: "震度５弱以上未入電" }, true]));
+    for (const state of [step.state, missing]) {
+      const back = seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(state))));
+      expect(back.kind === "restored" ? back.state.earthquakes : back).toEqual(state.earthquakes);
+    }
+  });
+
+  // 契約境界 P4-QR-AC02 (4)(6): 未入電の市町村があっても音は最大震度 4 のまま、印だけが外れた続報は通知を作らず、待っている通知も外さない。
+  it("P4-QR-T02 contractBoundary / P4-QR-AC02: the unreported mark never changes a notice, and only the record follows it", () => {
+    const report = (serial: number, condition: string, origin: "replay" | "recovery" = "replay") => decodeXml(vxse53({ at: "2099-01-01T09:00:00+09:00", serial,
+      city: `<City><Name>合成市</Name><Code>9900100</Code><MaxInt>4</MaxInt>${condition}</City>` }), "VXSE53", undefined, origin);
+    const now = clock(Date.parse("2099-01-01T09:00:00+09:00")), first = receive(emptyState(), report(1, "<Condition>震度5弱以上未入電</Condition>"), now);
+    const cityOf = (state: SeismicUnitState) => viewOf(state, "20990101000000")!.intensity!.items.find((item) => item.level === "city")!;
+    expect([levels(first), cityOf(first.state)]).toMatchObject([["desktop:warning", "sound:warning"], { maxInt: { value: 4 }, unreported: true }]);
+    const delivered = reduceSeismicUnit(first.state, { kind: "intentUpdate", clock: now, intentUpdate: first.state.intents.map((item) => ({ id: item.id, attempts: 1,
+      nextAttemptAt: item.nextAttemptAt, disposition: "delivered" as const, lastAttempt: null, replayed: false, expiresAt: item.expiresAt, lossReason: null })) }).state;
+    expect([first.state.intents.length, delivered.intents.length]).toEqual([2, 0]);
+    for (const before of [first.state, delivered]) for (const origin of ["replay", "recovery"] as const) {
+      const step = receive(before, report(2, "", origin), now), label = `${before.intents.length} pending, ${origin}`;
+      expect(decision(step), label).toMatchObject({ decision: "changed", change: "revisionOnly" });
+      expect([step.intents, step.state.intents], label).toEqual([[], before.intents]);
+      expect(["unreported" in cityOf(step.state), step.displayChanges.length], label).toEqual([false, 1]);
+    }
   });
 
   // acceptance: I-U-Q.longPeriodSemantics（AC03）。
@@ -611,12 +637,21 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
 
     // P4-QR-T02: 保存の code の重複も受信と同じ線（市町村だけ通す、P4-QR-AC01 (3)）。
     const whole = send(emptyState(), F.s53a).state, event = whole.earthquakes[0], report = event.contributions[0], intensity = report.intensity!;
-    const doubled = (level: "city" | "pref" | "area" | "station") => {
+    type ItemLevel = "city" | "pref" | "area" | "station";
+    const kindOf = (items: readonly object[]) => seismicUnitCodec.decode(JSON.parse(JSON.stringify({ ...seismicUnitCodec.encode(whole),
+      earthquakes: [{ ...event, contributions: [{ ...report, intensity: { ...intensity, items } }] }] }))).kind;
+    const doubled = (level: ItemLevel) => {
       const items = [...intensity.items, ...intensity.items.filter((item) => item.level === level).slice(0, 1)];
       expect(items.length, level).toBe(intensity.items.length + 1);
-      return seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode({ ...whole, earthquakes: [{ ...event, contributions: [{ ...report, intensity: { ...intensity, items } }] }] })))).kind;
+      return kindOf(items);
     };
     expect((["city", "pref", "area", "station"] as const).map(doubled)).toEqual(["restored", "invalid", "invalid", "invalid"]);
+    // P4-QR-T02: 未入電の印は市町村の true だけ（P4-QR-AC05 (4)）。
+    const marked = (level: ItemLevel, unreported: boolean) => {
+      const at = intensity.items.findIndex((item) => item.level === level);
+      return kindOf(intensity.items.map((item, index) => index === at ? { ...item, unreported } : item));
+    };
+    expect([marked("city", true), marked("city", false), marked("station", true)]).toEqual(["restored", "invalid", "invalid"]);
 
     const restoredAt = Date.parse("2026-07-28T16:37:30+09:00");
     const restored = reduceSeismicUnit(emptyState(), { kind: "restore", persisted: seismicUnitCodec.encode(state), clock: clock(restoredAt) });

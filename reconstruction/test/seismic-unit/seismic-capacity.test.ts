@@ -46,7 +46,7 @@ const step = (state: SeismicUnitState, material: DecodedMaterial, basis: WallBas
 const unmarked = (state: SeismicUnitState) => state.earthquakes.filter((item) => item.expiryPending !== true && item.contributions.some((entry) => entry.effective === "active")).length
   + state.longPeriods.filter((item) => item.expiryPending !== true && item.effective === "active").length;
 function generation(state: SeismicUnitState): number {
-  return serializedEnvelope({ schemaVersion: "p3-seismic-unit-v13", unit: "U-Q", generation: 0, capturedAt: 0,
+  return serializedEnvelope({ schemaVersion: "p3-seismic-unit-v14", unit: "U-Q", generation: 0, capturedAt: 0,
     payload: seismicUnitCodec.encode(state) as JsonValue, sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES
     + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES + pending(state).reduce((sum, item) => sum + deliveryGrowth(item), 0) + unmarked(state) * PENDING_MARK_BYTES;
 }

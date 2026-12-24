@@ -180,7 +180,7 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
     const withRow = (patch: Record<string, unknown>) => edited({ recent: [{ ...row(8), ...patch }] });
     expect([withRow({ overseas: undefined }), withRow({ overseas: "true" }), withRow({ overseas: null })]).toEqual(["invalid", "invalid", "invalid"]);
     expect([edited({ counted: [["20261127000000", -1, 0]] }), edited({ counted: [["20261127000000", 0]] })]).toEqual(["invalid", "restored"]); // v12 の組の形は断る
-    expect(seismicUnitCodec.decode({ ...payload, schemaVersion: "p3-seismic-unit-v12" } as JsonValue).kind).toBe("invalid");
+    expect(seismicUnitCodec.decode({ ...payload, schemaVersion: "p3-seismic-unit-v13" } as JsonValue).kind).toBe("invalid");
   });
 
   // 契約境界 P4-UQR2-AC02 (3)・D-PAIR: 組の時刻を書き換えた直後の state と、それを保存・復元した state とで、容量の境界の両側の採否が同じ。
@@ -189,7 +189,7 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
   it("P4-UQR2-T02 contractBoundary / AC02 (3): the counted byte sum after a pair rewrite matches the restored state at the capacity edge", () => {
     const D01 = (hm: string) => `2001-09-09T${hm}:00+09:00`, ms = Date.parse(D01("13:00"));
     const limit = seismicUnitCodec.maxEnvelopeBytes!;
-    const generation = (state: SeismicUnitState) => serializedEnvelope({ schemaVersion: "p3-seismic-unit-v13", unit: "U-Q", generation: 0, capturedAt: 0,
+    const generation = (state: SeismicUnitState) => serializedEnvelope({ schemaVersion: "p3-seismic-unit-v14", unit: "U-Q", generation: 0, capturedAt: 0,
       payload: seismicUnitCodec.encode(state) as JsonValue, sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES
       + UNREADABLE_CARDS_MAX_BYTES + state.intents.filter((item) => item.disposition === "pending").reduce((sum, item) => sum + deliveryGrowth(item), 0)
       + state.earthquakes.filter((item) => item.expiryPending !== true && item.contributions.some((entry) => entry.effective === "active")).length * PENDING_MARK_BYTES;

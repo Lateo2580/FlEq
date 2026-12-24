@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2d1696da9cea2ea624248e00c494637f5bc5846f",
-    "sha256": "427c5d797cad1b4cb22d01a64d6bf4c3efcd22ff03683dcb47b4c0f0340dc8e2",
+    "sha256": "4387c559a285ec2c69eab439847e52145fb822097d7de74b33bac9d753b24d8a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -178,7 +178,7 @@
         "generationTable": [
           {
             "opportunity": "semanticAdoption",
-            "condition": "VXSE51/52/53/61の発表を採用し、eventの公開事実（I-U-Q.earthquakeSemanticsで導く発生時刻・震源・震度・津波の有無）が変わった（change=semantic）。VXSE62の発表を採用し、長周期subjectの事実が変わった。duplicate・stale・revisionOnlyでは作らない",
+            "condition": "VXSE51/52/53/61の発表を採用し、eventの公開事実（I-U-Q.earthquakeSemanticsで導く発生時刻・震源・震度・津波の有無）が変わった（change=semantic）（市町村の未入電の印だけの差は、変わったと数えない、P4-QR-AC02 (4)）。VXSE62の発表を採用し、長周期subjectの事実が変わった。duplicate・stale・revisionOnlyでは作らない",
             "normalChannels": [
               "desktop",
               "sound"
@@ -268,7 +268,7 @@
           },
           {
             "family": "VXSE53",
-            "legalMissing": "VXSE52と同じ。Body/Intensityは無くてよい（遠地地震、32-35_01_03_100514）。Body/Commentsは無くてよい（津波の有無はnullで、「なし」にしない）。CityのMaxIntが無くConditionだけ「震度５弱以上未入電」の市町村（bf35e8ea1825の嘉島町）は合法で、I-U-Q.intensityScaleの規則でmaxIntをrange（lower 5、5弱以上）に畳む。非取消でもBody/Earthquakeは無くてよい（synthetic_phase4a_VXSE53_special。expected:O02:27がこの報の採用を固定している）。そのとき震源・規模はnullで、発生時刻はI-U-Q.originTimeの規則で決める",
+            "legalMissing": "VXSE52と同じ。Body/Intensityは無くてよい（遠地地震、32-35_01_03_100514）。Body/Commentsは無くてよい（津波の有無はnullで、「なし」にしない）。CityのMaxIntが無くConditionだけ「震度５弱以上未入電」の市町村（bf35e8ea1825の嘉島町）は合法で、I-U-Q.intensityScaleの規則でmaxIntをrange（lower 5、5弱以上）に畳む（MaxInt の有無によらず unreported の印も付ける、P4-QR-AC02）。非取消でもBody/Earthquakeは無くてよい（synthetic_phase4a_VXSE53_special。expected:O02:27がこの報の採用を固定している）。そのとき震源・規模はnullで、発生時刻はI-U-Q.originTimeの規則で決める",
             "required": "非取消ではBody/EarthquakeかBody/Intensityの少なくとも一方。Body/EarthquakeがあればVXSE52の必須構造。Intensityがあれば Observation と Pref・Area・City・IntensityStationごとにName（P3-UNIT-Q-CAPACITY-001 で改訂: 設計メモ §13 の 4 か所は受け取る、P3-QC-AC09）",
             "invalid": "同じ階層の区域・観測点のcodeが報の中で重複する（市町村の重複は断らない、P4-QR-AC01）"
           },
@@ -292,9 +292,9 @@
         "id": "I-U-Q",
         "status": "frozen（P3-C7-NOTICE-LEVELS=A・P3-C7-INTENSITY-CARRY=A・P3-C7-CAPACITY-BUDGET=A・P3-C7-DAILY-BASIS=B、作者裁定 2026-10-09）",
         "subjects": "判定のsubjectはfamilyごとの`${operation}/${headType}/${eventId}`（expected:O01:50・O02:29の期待と同じ）。VXSE51/52/53/61は同じoperation・EventIDのEarthquakeEventに寄与として入り、VXSE62はLongPeriodSubjectになる。一入力は一つのfamily subjectと、それが属するevent（またはLongPeriodSubject）と、そのoperationの当日履歴だけを変える",
-        "intensityScale": "震度の値の段階とsafety rankはこの1か所で定め、VALUE-UNKNOWN・DAILY・strongHold・INTENSITY-CARRY・通知の段階（NOTICE-LEVELS=Aの旧築の式）・T04がすべてこれを使う（domainに1関数）。P1のMaterialValue（decode-material.ts:208〜:218）では「5-」「5+」「6-」「6+」はkind=textで来る（bf35e8ea1825のMaxIntで66個、観測点のIntを含めると173個）。既知の段階は10段で、NFKCで正規化してtrimした値が number 0・1・2・3・4・7、text「5-」「5弱」＝5弱、「5+」「5強」＝5強、「6-」「6弱」＝6弱、「6+」「6強」＝6強。rankは0・1・2・3・4・5（5弱）・6（5強）・7（6弱）・8（6強）・9（7）で、旧築src/utils/intensity.tsのINTENSITY_RANKと同じ。safety rank: 既知の段階はそのrank。rangeのlower（「震度５弱以上未入電」はP1でlower 5）はn=5なら5弱（rank 5）、n=6なら6弱（rank 7）、0〜4はn、7は9。rangeのupperはn=5なら5強（rank 6）、n=6なら6強（rank 8）、0〜4はn、7は9（上端があれば上端、旧築level-helpers.ts:181の「upper ?? lower」と同じ向き）。fromTo（MaxIntのFrom/To）はToにsafety rankがあればToの、無ければFromのsafety rank（例: synthetic_phase4a_VXSE51_special:29のPrefの<From>４</From><To>５－</To>はToの5弱でrank 5）。missing・empty・unknown・表に無いtextはsafety rankを持たない。通知の段階では、unknownだけがinfo、ほかはnormal（旧築level-helpers.ts:282〜:288）。「既知の段階」（rangeとfromToを含めない）は当日履歴の件数・最大震度と強震保持に使い、safety rankは通知の段階に使う。CityにMaxIntが無くConditionだけが「震度５弱以上未入電」のとき（Q-ENUMのVXSE53）は、そのCityのmaxIntをrange lower 5に畳む。長周期地震動階級は別の表（number 0〜4がrank 0〜4、range・fromToは震度と同じ向き）で、震度のrankと比べない",
+        "intensityScale": "震度の値の段階とsafety rankはこの1か所で定め、VALUE-UNKNOWN・DAILY・strongHold・INTENSITY-CARRY・通知の段階（NOTICE-LEVELS=Aの旧築の式）・T04がすべてこれを使う（domainに1関数）。P1のMaterialValue（decode-material.ts:208〜:218）では「5-」「5+」「6-」「6+」はkind=textで来る（bf35e8ea1825のMaxIntで66個、観測点のIntを含めると173個）。既知の段階は10段で、NFKCで正規化してtrimした値が number 0・1・2・3・4・7、text「5-」「5弱」＝5弱、「5+」「5強」＝5強、「6-」「6弱」＝6弱、「6+」「6強」＝6強。rankは0・1・2・3・4・5（5弱）・6（5強）・7（6弱）・8（6強）・9（7）で、旧築src/utils/intensity.tsのINTENSITY_RANKと同じ。safety rank: 既知の段階はそのrank。rangeのlower（「震度５弱以上未入電」はP1でlower 5）はn=5なら5弱（rank 5）、n=6なら6弱（rank 7）、0〜4はn、7は9。rangeのupperはn=5なら5強（rank 6）、n=6なら6強（rank 8）、0〜4はn、7は9（上端があれば上端、旧築level-helpers.ts:181の「upper ?? lower」と同じ向き）。fromTo（MaxIntのFrom/To）はToにsafety rankがあればToの、無ければFromのsafety rank（例: synthetic_phase4a_VXSE51_special:29のPrefの<From>４</From><To>５－</To>はToの5弱でrank 5）。missing・empty・unknown・表に無いtextはsafety rankを持たない。通知の段階では、unknownだけがinfo、ほかはnormal（旧築level-helpers.ts:282〜:288）。「既知の段階」（rangeとfromToを含めない）は当日履歴の件数・最大震度と強震保持に使い、safety rankは通知の段階に使う。CityにMaxIntが無くConditionだけが「震度５弱以上未入電」のとき（Q-ENUMのVXSE53）は、そのCityのmaxIntをrange lower 5に畳む（MaxInt の有無によらず unreported の印も付ける、P4-QR-AC02）。長周期地震動階級は別の表（number 0〜4がrank 0〜4、range・fromToは震度と同じ向き）で、震度のrankと比べない",
         "originTime": "eventの発生時刻は、activeの寄与のうちVXSE53・VXSE61・VXSE52のOriginTime（ReportDateTimeの最も新しいもの）、無ければVXSE51のHead/TargetDateTime（phase7_5では16:27。VXSE53のTargetDateTimeは報の時刻なので使わない）、どちらも無ければnull。当日履歴のrecentの日（P3-C7-DAILY-BASIS=B。nullならその報のReportDateTime。件数と最大震度は受信日で決め、これを使わない）と強震保持の起点はこれで決める（強震保持は P4-QR-AC04 で外した）（P4-UQ-QUAKE-ROWS-002 で件数と最大震度も発生日で決める形に改めた。recovery は発生時刻だけ）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
-        "earthquakeSemantics": "P3-C7-SUBJECT=A・P3-C7-CANCEL-SCOPE=A・P3-C7-INTENSITY-CARRY=A。寄与はfamilyの最新の採用報で置き換える。公開事実は、震源をVXSE52/53/61、震度をVXSE51/53のうちactiveでReportDateTimeが最も新しい寄与から取る（同時刻は震源61>53>52、震度53>51）。発生時刻はI-U-Q.originTime。津波の有無（Comments/ForecastComment）はVXSE52/53のうちactiveでReportDateTimeが最も新しい寄与から取り、どちらも無いときだけVXSE51から取る（tsunamiCommentFamily=VXSE51は評価ではない。VXSE51のコード0217「今後の情報に注意」など）。VXSE61はFreeFormCommentだけなので津波の有無に使わない。changeは公開事実が変わればsemantic、watermarkだけが進めばrevisionOnly。effectiveはfamilyのsubjectごとにactive/cancelled、eventはactiveの寄与が一つでもあればviewに載る",
+        "earthquakeSemantics": "P3-C7-SUBJECT=A・P3-C7-CANCEL-SCOPE=A・P3-C7-INTENSITY-CARRY=A。寄与はfamilyの最新の採用報で置き換える。公開事実は、震源をVXSE52/53/61、震度をVXSE51/53のうちactiveでReportDateTimeが最も新しい寄与から取る（同時刻は震源61>53>52、震度53>51）。発生時刻はI-U-Q.originTime。津波の有無（Comments/ForecastComment）はVXSE52/53のうちactiveでReportDateTimeが最も新しい寄与から取り、どちらも無いときだけVXSE51から取る（tsunamiCommentFamily=VXSE51は評価ではない。VXSE51のコード0217「今後の情報に注意」など）。VXSE61はFreeFormCommentだけなので津波の有無に使わない。changeは公開事実が変わればsemantic（市町村の未入電の印だけの差は、変わったと数えない、P4-QR-AC02 (4)）、watermarkだけが進めばrevisionOnly。effectiveはfamilyのsubjectごとにactive/cancelled、eventはactiveの寄与が一つでもあればviewに載る",
         "longPeriodSemantics": "VXSE62は報ごとにsubjectの事実を置き換える。長周期地震動階級は震度と別の値で、震度のrankと比べ・混ぜない（spec:392の非対象）。同じEventIDのeventとはviewで関連付けるだけで、互いの寄与・取消・期限を変えない",
         "strongHold": "（P4-QUAKE-RECORD-001 で外した。下は前の決まり）eventが導いた全体MaxIntが既知の段階の7（rank 9、I-U-Q.intensityScale）になった採用で作り、until=その時点のeventの発生時刻（I-U-Q.originTime）+12時間。発生時刻がnullのeventでは作らない（旧築もOriginTimeが無いと作らない、quake-extreme-store.ts:350）。外れるのは、untilの到来、eventが導いた全体MaxIntが既知の段階で7未満になったとき、震度を持つactiveの寄与が無くなったとき（取消）、の3つだけ。eventが導く震度は最も新しい寄与から決まるので、遅れて届いた古い報では外れない。rangeのlower・unknown・empty・表に無い値では外れない（expected:O07:5）。新しい報で延長しない。発生時刻が変わったとき（VXSE61の訂正など）だけuntilを計算し直す",
         "daily": "P3-C7-DAILY=A",
@@ -734,7 +734,7 @@
       "U-Q"
     ],
     "persistedFields": [
-      "event: eventId・operation・contributions（familyごとにsource・effective・targetDateTimeRaw・title・headline・hypocenter・intensity・tsunamiComment。cancelled・expiredはsourceだけで、titleは空文字。foldedは畳んだ寄与だけ）・strongHold・retainUntil・guard（normalだけ）・cancelledSummary（取消記憶だけのevent）（P3-UNIT-Q-CAPACITY-001、P3-QC-AC10）（P4-QUAKE-RECORD-001 で strongHold を外した）",
+      "event: eventId・operation・contributions（familyごとにsource・effective・targetDateTimeRaw・title・headline・hypocenter・intensity・tsunamiComment。cancelled・expiredはsourceだけで、titleは空文字。foldedは畳んだ寄与だけ）・strongHold・retainUntil・guard（normalだけ）・cancelledSummary（取消記憶だけのevent）（P3-UNIT-Q-CAPACITY-001、P3-QC-AC10）（P4-QUAKE-RECORD-001 で strongHold を外し、intensity の市町村に unreported を足した）",
       "長周期subject: subject・eventId・operation・source・effective・title・headline・hypocenter・intensity（activeだけ）・retainUntil・folded・guard（P3-UNIT-Q-CAPACITY-001、P3-QC-AC10）",
       "当日履歴（operationごと）: dayKey・count・maxInt・counted（[EventID, 段階] の組、P3-UNIT-Q-CAPACITY-001 の P3-QC-D-DAILY-MAX=A）・recent（P4-UQ-QUAKE-ROWS-003 で dayKey・count を外し、組を [EventID, 段階, 鍵の時刻] にした）（P4-QUAKE-RECORD-001 で maxInt と段階を外し、組は [EventID, 時刻]）",
       "intent: pendingの全fieldと元のcreatedAt/expiresAt、系列の印（P3-NL-AC02。終端のintentは残さない、P3-NOTICE-LEDGER-001）"
