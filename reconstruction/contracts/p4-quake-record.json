@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "af0dc9d66883e1b80825b5d05b907484bf6025f58555c83e8fa9713cf1902749",
+    "sha256": "2dc7874af2035b45129636b4ef71b3f8e60d360b3b6fd322fa76988094ca17f3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -128,7 +128,11 @@
         "resolution": "(b) 発注 2 を先に載せ、AC02 の配送で版をもう 1 回上げる",
         "by": "統合担当",
         "at": "2026-12-24",
-        "ref": "P4-QR-D-ONE-VERSION"
+        "ref": "P4-QR-D-ONE-VERSION",
+        "remaining": [
+          "入った物（2026-12-24）: P4-QR-AC03・AC04・AC06 と、AC05 (1)(2)（版は p3-seismic-unit-v13）。残る物: AC01・AC02・AC05 (3)(4)、試験の P4-QR-T01・T02 と T03 の 32-35_07_06 の分。AC01 が入るまで、同じ番号の市町が 2 つある報は今までどおり断られ、行も通知も出ない",
+          "まだ当てていない字（起草の記録 §3 のうち AC01・AC02 の動きを書く物。その配送の commit で当てる）: p3-seismic-unit.json の Q-ENUM.familyTable（VXSE53・VXSE62）・P3-C7-VALUE-UNKNOWN の A・I-U-Q.intensityScale・persistedFields の event（市町村の unreported）・I-U-Q.earthquakeSemantics・Q-NOTICE.generationTable（VXSE51・52・53・61 の発表の行）・P3-C7-T01、p3-unit-q-capacity.json の P3-QC-AC09 (4)・P3-QC-T06、p4-display-wire.json の P4-DW-AC02、p4-display-wire-max.mjs の重なりの注記"
+        ]
       }
     ],
     "operationContract": {
@@ -337,7 +341,7 @@
       },
       {
         "id": "P4-QR-AC05",
-        "requirement": "発注 1・2 の両方。保存の版（P5-34 の地震の分）。(1) U-Q の schemaVersion を 1 つ上げる（main 45bc0d76 では p3-seismic-unit-v12 なので v13。先の契約が上げていれば、その次）。上げるのはこの契約の配送で 1 回 (2) 前の版の保存は読まない。前の版だけなら復元せず、起動の後の取り直しから始まる (3) 同じ番号の市町が 2 つある報と、未入電の印（値のある市町村と無い市町村）を保存して読み戻すと、同じ中身になる (4) 読み戻しは、印が true 以外の値か、市町村以外の行に付いた保存を invalid にする (5) P4-CHECKPOINT-UNREADABLE-001 が先に入っていれば、前の版の保存は名前を変えて残り、U-Q の保存は続くので、消す手順は要らない。まだなら、前の版の保存が 1 つでも残っている間は U-Q が保存されないので、開発機の分を、配送の時に統合担当が作者の了承を得て消す。Pi は旧築なので消さない",
+        "requirement": "発注 1・2 の両方。保存の版（P5-34 の地震の分）。(1) U-Q の schemaVersion を 1 つ上げる（main 45bc0d76 では p3-seismic-unit-v12 なので v13。先の契約が上げていれば、その次）。発注 2 の配送で v13 に上げ、保存の欄を足す AC02 の配送でもう 1 回上げる（P4-QR-D-ONE-VERSION を改めた決め） (2) 前の版の保存は読まない。前の版だけなら復元せず、起動の後の取り直しから始まる (3) 同じ番号の市町が 2 つある報と、未入電の印（値のある市町村と無い市町村）を保存して読み戻すと、同じ中身になる (4) 読み戻しは、印が true 以外の値か、市町村以外の行に付いた保存を invalid にする (5) P4-CHECKPOINT-UNREADABLE-001 が先に入っていれば、前の版の保存は名前を変えて残り、U-Q の保存は続くので、消す手順は要らない。まだなら、前の版の保存が 1 つでも残っている間は U-Q が保存されないので、開発機の分を、配送の時に統合担当が作者の了承を得て消す。Pi は旧築なので消さない",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/contracts/p3-migration.json",
