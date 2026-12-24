@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "82e7e62629a86c7a6eb3e57ee021512ef46c884f",
-    "sha256": "0e11834561c676a6c82868ffefcaba2e876f17bff6808e4e78cb9d23afd3f88f",
+    "sha256": "3e2d635a444b5a78669760569c60d5ba4de344921a60858804800807bef7b3d7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -125,7 +125,7 @@
     "contractId": "P4-TSUNAMI-WIRE-001",
     "mode": "implementation",
     "objective": "画面へ送る値の要約の順と、津波の値を直す。配送は 2 回に分けられ、発注 1 が先。発注 1（AC01〜AC03）: 全体が 1 MiB を越える時、大きい分野を要約にしても足りなければ、小さい分野も同じ順で要約にする。値を足した契約が数え忘れたら試験が落ちるようにする。津波の高さを電文の字（「巨大」「１０ｍ超」「１．２ｍ以上」）のまま送る。発注 2（AC04・AC05）: 予報区の到達の状態を津波情報（VTSE51）からも受け、送る値の字の試験を足す。発注 2 だけが作者の答え（Q-TSW-ARRIVAL-CANCEL）を待つ。前提: 発注 1 は、画面へ送る値を足すほかの契約（接続の値、地震の記録、火山、台風、気象の統合）より先に入れる。発注 2 は、津波の記録の契約（P4-TSUNAMI-RECORD-001）と津波のカードの契約より先に入れる。津波のカードと線はまだ描かれていないので、どちらの発注でも新しい画面（/display）の見え方は変わらない。発注 1 は保存と今の / の画面も変えない。発注 2 で、今の / の画面の津波の到達の字が新しくなり、津波の保存の記録に任意の欄が 1 つ増える（版は上げない）。",
-    "baseOid": "unassigned",
+    "baseOid": "6287a8fb2323c3d9f0ce67492399784d44dab621",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
