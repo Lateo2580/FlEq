@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "e68e5e36c547d4561e2bf5a5190933addfa1227449ab05b6b0602b7ac66751b7",
+    "sha256": "34e15dd54f2e7ac7c74efdd6acc64d4e638f75d5ca91e18da93390592e16e216",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -93,7 +93,7 @@
     "contractId": "P4-CONTRACT-UPKEEP-001",
     "mode": "implementation",
     "objective": "契約の手入れ。画面・通知・音・保存の形・画面へ送る値は変えない。発注 1（統合担当、字と確かめの道具の 1 行）で、今の動きと逆のまま残っている条文に今の決まりの場所を書き、済んだ測定の契約 5 本から行番号の引用を外し、気象庁のコード表を置いてよいという作者の答えを契約に写し、これから書く契約の書き方と、見直しの答えで改める仕様の節の一覧を 1 つの file に置く。発注 2 で、コード表を使う電文作りの試験を毎回流し、試験用の電文の本数を道具と試験に書くのをやめる。発注 3 で、電文の列の file が同じ事を 2 回書いている欄を 1 つにする。前提: 発注 1 は、見直しで採った直しのどの契約よりも先に入れる（最初に入るのは P4-REPORT-FAULT-001、1 件の不具合でほかを止めない契約）。見直しの答えで動きが変わる条文は、この契約では直さず、その動きを変える契約の配送で直す",
-    "baseOid": "unassigned",
+    "baseOid": "a93c381fa71a55285cec85be1326bc8922836979",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
