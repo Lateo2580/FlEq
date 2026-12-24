@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "536ff2f42f1e0ffcc118f41be8fc715c46a26c00ef0133f7f3f71f818857211b",
+    "sha256": "f48c6816107e427aa8819971e9402590e7bb4307dcf6849766475170af12af60",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -56,7 +56,7 @@
         "B": "この契約で先にまとめて直す",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案）、2026-12-24",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A",
         "reason": "B は、動きが変わるまでの間、今の動きと逆の条文を増やす"
       },
@@ -67,9 +67,9 @@
         "B": "3 つを 1 回で入れる",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案）、2026-12-24",
-        "ruling": "A",
-        "reason": "発注 3 は全段に触るので、ほかの契約の期待の書き換えと衝突する。発注 1 だけが後の契約の前提になる"
+        "status": "改めた（統合担当の決め、2026-12-24）",
+        "ruling": "B",
+        "reason": "先に実装の済んだ見直しの契約（土砂・地震・緊急地震速報・時系列ほか）が main に入ったので、3 つを、その後ろに 1 回で入れた。衝突は統合の時に解いた。前の理由（A）: 発注 3 は全段に触るので、ほかの契約の期待の書き換えと衝突する。発注 1 だけが後の契約の前提になる"
       },
       {
         "id": "P4-CU-D-GATE-LINE",
@@ -78,7 +78,7 @@
         "B": "保存・共有状態・module の変数を触った時だけ流すと書く。契約ごとに git の命令を写す",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案）、2026-12-24",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A",
         "reason": "今は毎回流している。条件つきにすると確かめが減る。CLAUDE.md の字は変えない"
       }
