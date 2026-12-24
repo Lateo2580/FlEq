@@ -11,6 +11,7 @@ import type { NotificationAttempt, NotificationDeliveryState, NotificationLevel 
 import { applyNotificationResult, resolveSoundAsset, selectNotificationAttempt } from "../../src/notification-delivery/notification-delivery";
 import { linkedUnitCodecs, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
 import type { PublisherState } from "../../src/runtime/shared-runtime";
+import { fitPending } from "../../src/units/pending";
 import { harnessedRoot, manualAdapter, park, seeded, startHarness, submit } from "../execution-split/owner-harness";
 import { at, background, calls, eewEnvelope, notice } from "./delivery-fixture";
 
@@ -364,4 +365,8 @@ it("P4-NQ-T03 contractBoundary / AC03: a normal critical goes first inside its g
   expect(order([critical, item("tsunami", "warning", 300_000, { unit: "U-T", priorityGroup: "normalTsunamiEmergency" })])).toEqual(["tsunami", "critical"]);
   const running = select([normal]).state;
   expect(select([...running.intents, critical], running.channels.desktop)).toMatchObject({ attempts: [], abortRequests: [], state: { channels: running.channels } });
+  // 待ちが一杯の時（AC03 (3)、総合レビュー）: 1 件だけで上限を越える最も重い通知は入らず、軽い待ちはそのまま残る。
+  const bytes = (intent: NotificationIntent) => Buffer.byteLength(JSON.stringify(intent)), waiting = [normal];
+  const huge = item("huge", "critical", 200_000, { payload: { domain: "weather", level: "critical", title: "huge", body: "字".repeat(50_000) } });
+  expect(fitPending(waiting, new Set(), [huge], bytes)).toEqual({ intents: waiting, admitted: [], dropped: 1 });
 });
