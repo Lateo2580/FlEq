@@ -174,7 +174,7 @@ K8 `P3-NOTICE-LEDGER-001`（仮）の 1 本。中身: ID と印の鍵（U-T の 
 | U-Q | — | 最後の報＋24 時間で記録ごと消す、長周期＋36 時間、震度 7 の保持は発生＋12 時間。当日の件数・最大震度は発生時刻の JST 暦日（P4-UQ-QUAKE-ROWS-002） | `seismic-unit.ts:33`・`:231`・`:568`・`:606`、P3-C7-DAILY |
 | U-N | 現況は報＋7 日 | 現況＋30 日、情報＋7 日 | `nankai-unit.ts:29`・`:154〜181` |
 | U-V | 警報は無期限、噴火＋1 日、降灰は予報の終わり | 警報＋30 日、噴火＋2 日、降灰＋7 日 | `volcano-unit.ts:29〜30`・`:90〜94` |
-| U-L | 報＋48 時間で黙って期限切れの記憶に移す（P3-C10-ACTIVE-EXPIRY=C、P3-EF-AC05） | 解除・取消は報＋48 時間（P4-LANDSLIDE-48H-001）、期限切れは報＋54 時間（P3-EF-AC05） | `landslide-unit.ts:27`・`:353` |
+| U-L | 報＋48 時間で黙って期限切れの記憶に移す（P3-C10-ACTIVE-EXPIRY=C、P3-EF-AC05） | 解除・取消は報＋48 時間（P4-LANDSLIDE-48H-001）、期限切れは報＋54 時間（P3-EF-AC05） | `landslide-unit.ts:37`・`:385` |
 | U-R | 報＋36 時間で記録ごと消し、表示中なら expired の通知を出す | — | `flood-unit.ts:27`・`:373〜376` |
 | U-B | 報＋2〜3 時間で記録ごと消す | — | `briefing-unit.ts:25`・`:49〜62` |
 | U-Y | 報＋12 時間 | 報＋7 日 | `domains/typhoon/typhoon.ts:19` |
@@ -186,7 +186,7 @@ K8 `P3-NOTICE-LEDGER-001`（仮）の 1 本。中身: ID と印の鍵（U-T の 
 - 期限は保存の値と照合される: decode は `retainUntil` が「報の時刻＋定数」と等しいことを確かめる（`flood-unit.ts:577`、`volcano-unit.ts:1212〜1213` ほか）。
 - 電文の有効期限（Head/ValidDateTime）を使うのは竜巻だけ。corpus で ValidDateTime を持つのは VPHW50/51（竜巻）・VPAW51・VPZI50・VFVO53〜55 だけ（`.draft/valid_dt.py`、corpus の範囲）。
 - 時計: `ClockReading` は wall と monotonic の 2 つだけ（`p2-shared-runtime.types.ts:39〜42`）で、根拠の有無を運ばない。補正は無く、dmdata の start の `time` と手元の時計のずれを診断に出すだけ（`src/host/host.ts:309〜318`、P3-LIFE-AC13）。worker は共有の時計（`composition-root.ts:228〜231`、P3-C3A-CLOCK）を使う。
-- 同じ時計で、表示の失効と事実の削除を同時に行う所がある: U-T の観測は失効で観測点を捨て（`tsunami-unit.ts:112〜114`・`:609〜638`）、復元でも同じ回収を通す（`:681〜687`）。U-L・U-R・U-B・U-Q は期限で記録ごと消す。
+- 同じ時計で、表示の失効と事実の削除を同時に行う所がある: U-T の観測は失効で観測点を捨て（`tsunami-unit.ts:112〜114`・`:609〜638`）、復元でも同じ回収を通す（`:681〜687`）。U-L・U-R・U-B・U-Q は期限で記録ごと消す（起草時点。U-L は P3-EF-AC05 で、期限切れの記憶に移して報＋54 時間で消す形になった）。
 
 ### 3.2 §16 からの要求
 
@@ -224,7 +224,7 @@ K8 `P3-NOTICE-LEDGER-001`（仮）の 1 本。中身: ID と印の鍵（U-T の 
 
 H23 の形（期限切れの形を揃える範囲）:
 - 期限切れは「記憶の記録に理由 expired と最終更新の時刻を残す」形に揃える。見せ方は P4。
-- 今、記録ごと消えるのは U-L（active 48 時間）・U-R・U-B・U-Q。U-R は期限で expired の通知も出す。揃える範囲は H23 の「全分野」どおり全部とし、U-L・U-R・U-B は K10、U-Q は K11、U-N は K13 で入れる。U-T・U-V・U-Y・U-M・U-F は記憶の記録を既に持ち、U-W は時間の期限が無い。U-E は current を保存しないので H20 の契約で扱う。U-R の expired の通知は今の出方を残す。
+- 今、記録ごと消えるのは U-L（active 48 時間）・U-R・U-B・U-Q（起草時点。U-L は P3-EF-AC05 で、期限切れの記憶に移す形になった）。U-R は期限で expired の通知も出す。揃える範囲は H23 の「全分野」どおり全部とし、U-L・U-R・U-B は K10、U-Q は K11、U-N は K13 で入れる。U-T・U-V・U-Y・U-M・U-F は記憶の記録を既に持ち、U-W は時間の期限が無い。U-E は current を保存しないので H20 の契約で扱う。U-R の expired の通知は今の出方を残す。
 
 ### 3.4 計算量・仕様どおりの欠け
 
