@@ -266,8 +266,9 @@ describe("P3-REC-T09 acceptance (host side): the card from the frames, only with
     const ponged = new Promise((done) => sockets[0].once("message", done));
     sockets[0].send(JSON.stringify({ type: "ping", pingId: "p" }));
     await ponged;
-    await pause(); // 待ちの時計を合わせてから読む（遅れたままだと、ping の往復の分だけ繋ぎ直しの待ちが短く見える）
-    const afterPing = clock().wallTimeMs;
+    await pause();
+    // 試験の時計ではなく、合わせた待ちの時計で読む（繋ぎ直しの 5 秒はここから数えるので、間の処理が遅い機械でも空きが短く見えない）。
+    const afterPing = EEW_AT + Math.trunc(timersAt - base);
     sockets[0].terminate();
     await until(async () => (await snapshot(host.displayPort)).recovery.eewUnverified != null);
     const card = (await snapshot(host.displayPort)).recovery.eewUnverified!;

@@ -395,7 +395,9 @@ function startingState<S>(empty: S, frames: readonly Frame[], reduce: (state: S,
   };
   for (const [index, { atMs, headType, body }] of frames.entries()) {
     const clock: ClockReading = { wallTimeMs: atMs, monotonicMs: 1 };
-    while (last.nextDeadline?.wallTimeMs != null && last.nextDeadline.wallTimeMs <= atMs) take({ kind: "deadline", clock });
+    const due = () => last.nextDeadline?.wallTimeMs != null && last.nextDeadline.wallTimeMs <= atMs;
+    if (due()) take({ kind: "deadline", clock });
+    if (due()) throw new Error("starting state: the deadline is still due after it was applied");
     const decoded = decodeMaterial(envelope("start", headType, `start-${index}`, body, clock, index).payload.item);
     if (decoded.kind !== "decoded") throw new Error("starting report did not decode");
     take({ kind: "receive", material: decoded.material, clock });
