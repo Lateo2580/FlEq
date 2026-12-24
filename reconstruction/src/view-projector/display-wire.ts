@@ -6,7 +6,7 @@ import type { LossReason, LossTally, MarkViewed, PersistenceStatus, ReportRef, R
   SubjectUnavailable, UnitId, UnreadableCardView } from "../../contracts/p2-shared-runtime.types";
 import type { DisplayChannelView, DisplaySummaryItem, SnapshotProjectionInput, SnapshotProjectionState, VisibleNotice } from "../../contracts/p2-snapshot-sse.types";
 import type { EarthquakeEventView, LongPeriodSubject, SeismicIntensityItem, SeismicIntensityValue, SeismicRecentQuake, SeismicUnitView } from "../../contracts/p3-seismic-unit.types";
-import type { TsunamiAreaClass, TsunamiForecastSubject, TsunamiObservationSubject, TsunamiUnitView } from "../../contracts/p3-tsunami-unit.types";
+import type { TsunamiAreaClass, TsunamiForecastSubject, TsunamiHeight, TsunamiObservationSubject, TsunamiUnitView } from "../../contracts/p3-tsunami-unit.types";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type {
   DisplayCutText, DisplayDetailRef, DisplayEewWindow, DisplayFromTo, DisplayLevel, DisplayLossRow, DisplayLossWire, DisplayPaint, DisplayRemovalItem, DisplayRemovalWire, DisplayStateMark, DisplayValueText, DisplayWireCard,
@@ -486,11 +486,12 @@ function eewWire(projection: EewProjection): EewWire {
 // ---- 津波 ----
 
 type ForecastEntry = Readonly<{ subject: string; operation: Operation; weight: number; reportMs: number; paints: readonly (readonly [string, number])[]; wire: TsunamiForecastWire }>;
-type ObservationEntry = Readonly<{ subject: string; operation: Operation; heights: readonly (readonly [code: string, raw: string, value: number])[] }>;
+type ObservedHeight = Readonly<{ key: string; wire: DisplayValueText; value: number; openEnded: boolean }>; // key は比べる値と送る字の全部（切った後の字だけでは、違う高さが同じ字になる、P4-TSW-AC03 (5)）
+type ObservationEntry = Readonly<{ subject: string; operation: Operation; heights: readonly (readonly [code: string, height: ObservedHeight])[] }>;
 type TsunamiProjection = {
   readonly forecasts: Map<string, ForecastEntry>; readonly ranked: ForecastEntry[]; readonly observations: Map<string, ObservationEntry>;
-  readonly composite: Ranked; readonly values: Map<string, TsunamiAreaClass>; readonly observed: Map<string, Map<string, Readonly<{ count: number; value: number }>>>;
-  readonly maxima: Map<string, string>; forecastPaints: readonly (readonly [string, TsunamiAreaClass])[]; observedPaints: readonly (readonly [string, string])[];
+  readonly composite: Ranked; readonly values: Map<string, TsunamiAreaClass>; readonly observed: Map<string, Map<string, Readonly<{ count: number; height: ObservedHeight }>>>;
+  readonly maxima: Map<string, DisplayValueText>; forecastPaints: readonly (readonly [string, TsunamiAreaClass])[]; observedPaints: readonly (readonly [string, DisplayValueText])[];
   revision: string | null; closed: TsunamiUnitView["closedObservations"] | null; built: TsunamiWire | null;
 };
 // 予報区の行を載せる EventID は 3 件（P4-DW-D-TSUNAMI-COUNT=A）。通常の報が訓練・試験より先（spec:1636 を当てる、統合担当の決め 2026-11-21）、
@@ -498,6 +499,11 @@ type TsunamiProjection = {
 const forecastOrder = (left: ForecastEntry, right: ForecastEntry) => normalFirst(left, right) || right.weight - left.weight || right.reportMs - left.reportMs || bySubject(left, right);
 const classOf = (kindCode: string): TsunamiAreaClass => KIND_CLASS.get(kindCode) ?? "unknown";
 const heightValue = (value: MaterialValue): number => value.kind === "number" ? value.value : value.kind === "range" ? value.value + (value.bound === "lower" ? 1e-9 : -1e-9) : -Infinity;
+// 説明の字が空の電文（高さ不明の注意報など）は、字が無いのと同じに null で送る（P4-TSW-AC03 (2)）。
+const heightText = (height: TsunamiHeight): DisplayValueText | null => valueText(rawOf(height.value), height.description === "" ? null : height.description);
+// 「以上」「超」の付いた高さは、同じ数の付かない高さより大きい（P4-TSW-AC03 (5)）。付くかは切る前の字で見る。
+const higher = (left: ObservedHeight, right: ObservedHeight): boolean => left.value !== right.value ? left.value > right.value
+  : left.openEnded !== right.openEnded ? left.openEnded : left.key < right.key;
 function forecastEntry(forecast: MarkViewed<TsunamiForecastSubject>, counts: Counts): ForecastEntry {
   const byCode = new Map<string, TsunamiForecastRow>();
   let unknownAreas = 0, keyed = 0;
@@ -507,10 +513,9 @@ function forecastEntry(forecast: MarkViewed<TsunamiForecastSubject>, counts: Cou
     keyed++;
     const found = byCode.get(area.code);
     if (found != null && TSUNAMI_WEIGHT[found.k] >= TSUNAMI_WEIGHT[area.areaClass]) continue;
-    const height = area.maxHeight == null ? null : rawOf(area.maxHeight.value);
     byCode.set(area.code, { c: area.code, k: area.areaClass, first: { raw: bounded(area.firstHeight.arrivalTimeRaw, WIRE_LIMITS.time),
       cond: cutOrNull(area.firstHeight.condition, WIRE_LIMITS.firstWave) },
-    h: height == null ? null : ((cut) => ({ raw: cut.text, cut: cut.cut }))(cutText(height, WIRE_LIMITS.height)) });
+    h: area.maxHeight == null ? null : heightText(area.maxHeight) });
   }
   const unkeyed = [...forecast.unkeyedAreas].sort((left, right) => TSUNAMI_WEIGHT[classOf(right.kindCode)] - TSUNAMI_WEIGHT[classOf(left.kindCode)]);
   const rows = [...byCode.values()];
@@ -528,13 +533,13 @@ function forecastEntry(forecast: MarkViewed<TsunamiForecastSubject>, counts: Cou
   };
 }
 function observationEntry(observation: MarkViewed<TsunamiObservationSubject>, counts: Counts): ObservationEntry {
-  const heights: (readonly [string, string, number])[] = [];
+  const heights: (readonly [string, ObservedHeight])[] = [];
   for (const station of observation.stations) {
     counts.read++;
-    const height = station.maxHeight.height?.value;
-    const raw = height == null ? null : rawOf(height);
-    if (station.areaCode != null && TSUNAMI_SET.has(station.areaCode) && height != null && raw != null)
-      heights.push([station.areaCode, cutText(raw, WIRE_LIMITS.height).text, heightValue(height)]);
+    const height = station.maxHeight.height, wire = height == null ? null : heightText(height);
+    if (station.areaCode == null || !TSUNAMI_SET.has(station.areaCode) || height == null || wire == null) continue;
+    const value = heightValue(height.value), openEnded = /以上|超/.test(height.description ?? "");
+    heights.push([station.areaCode, { key: JSON.stringify([value, openEnded, wire]), wire, value, openEnded }]);
   }
   return { subject: observation.subject, operation: observation.operation, heights };
 }
@@ -546,10 +551,10 @@ function projectTsunami(projection: TsunamiProjection | null, view: RuntimeViews
   if (changes.length === 0 && projection != null) return state;
   const changed = new Set<string>(), observedChanged = new Set<string>();
   const applyHeights = (heights: ObservationEntry["heights"], delta: 1 | -1) => {
-    for (const [code, raw, value] of heights) {
-      const area = state.observed.get(code) ?? new Map<string, Readonly<{ count: number; value: number }>>();
-      const count = (area.get(raw)?.count ?? 0) + delta;
-      if (count === 0) area.delete(raw); else area.set(raw, { count, value });
+    for (const [code, height] of heights) {
+      const area = state.observed.get(code) ?? new Map<string, Readonly<{ count: number; height: ObservedHeight }>>();
+      const count = (area.get(height.key)?.count ?? 0) + delta;
+      if (count === 0) area.delete(height.key); else area.set(height.key, { count, height });
       if (area.size === 0) state.observed.delete(code); else state.observed.set(code, area);
       observedChanged.add(code);
     }
@@ -581,9 +586,9 @@ function projectTsunami(projection: TsunamiProjection | null, view: RuntimeViews
     counts.recomputed++;
     const area = state.observed.get(code);
     if (area == null) { state.maxima.delete(code); continue; }
-    let best: string | null = null, top = -Infinity;
-    for (const [raw, { value }] of area) if (best == null || value > top || value === top && raw < best) { best = raw; top = value; }
-    if (best != null) state.maxima.set(code, best);
+    let best: ObservedHeight | null = null;
+    for (const { height } of area.values()) if (best == null || higher(height, best)) best = height;
+    if (best != null) state.maxima.set(code, best.wire);
   }
   if (changed.size !== 0 || projection == null) state.forecastPaints = buildPaints(TSUNAMI_AREAS, state.values, counts);
   if (observedChanged.size !== 0 || projection == null) state.observedPaints = buildPaints(TSUNAMI_AREAS, state.maxima, counts);
@@ -739,7 +744,7 @@ const runtimeUnit = (value: string): UnitId | undefined => UNIT_IDS.find((unit) 
 const SNAPSHOT_BYTES = 1_048_576, DOMAIN_BUDGET = 65_536;
 // 保護 3 分野・通知・共通部の上界の和（p4-display-wire-max.mjs の newPath.sum、表 §4.1）。9 分野の full の和がこれと合わせて 1 MiB に届かない間は、
 // 全体を数えなくても要約にならないと決まる。届きうるときだけ全体を数える（稀な分岐。共通部と保護 3 分野の直列化は全公開の中で 1 回）。
-const NEW_PATH_FIXED_BOUND = 458_026;
+const NEW_PATH_FIXED_BOUND = 488_914;
 const VOCAB_KEYS = ["weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"] as const;
 type VocabKey = typeof VOCAB_KEYS[number];
 const VOCAB_UNIT: Readonly<Record<VocabKey, VocabUnit>> = { weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N", volcano: "U-V", landslide: "U-L",
@@ -1064,17 +1069,20 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
   // 全体が 1,048,576 を超えたときだけ、包みが 65,536 を超えた 9 分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、
   // 全体が 1,048,576 以下になったら止める（作者裁定 P4-DC-D-SUMMARY-ORDER=B）。1 つごとに full の byte を引いて要約の包みの実の byte を足す（上界 3,882 で
   // 代用すると止まる位置が後ろにずれる）。次の公開は同じ式を最初から当て、履歴を持たない。保護 3 分野は要約にしない（H37）。
+  // それでも越えるときだけ、2 巡目で 65,536 以下の分野を同じ順に要約にする（P4-TSW-AC01 (3)）。要約で byte が増える分野は full のまま残す（同 (4)）。
   let shell = shellOf(build(new Set()));
   const vocabTotal = VOCAB_KEYS.reduce((sum, key) => sum + bytes[key], 0);
   if (vocabTotal + NEW_PATH_FIXED_BOUND > SNAPSHOT_BYTES) {
     let total = commonBytes(shell, (published?.sequence ?? 0) + 1, source.generatedAt)
       + protectedBytes(protectedCurrent.eew) + protectedBytes(protectedCurrent.tsunami) + protectedBytes(protectedCurrent.earthquake) + vocabTotal;
     const summarize = new Set<VocabKey>();
-    for (const key of ["weatherTimeseries", "localBulletins", "typhoon", "briefing", "landslide", "flood", "weatherCurrent", "volcano", "nankai"] as const) {
+    const order = ["weatherTimeseries", "localBulletins", "typhoon", "briefing", "landslide", "flood", "weatherCurrent", "volcano", "nankai"] as const;
+    for (const key of [...order.filter((item) => bytes[item] > DOMAIN_BUDGET), ...order.filter((item) => bytes[item] <= DOMAIN_BUDGET)]) {
       if (total <= SNAPSHOT_BYTES) break;
-      if (bytes[key] <= DOMAIN_BUDGET) continue;
+      const saved = bytes[key] - utf8(vocabDomain(VOCAB_UNIT[key], views[key].contentRevision, itemsOf(key), vocab[key], bytes[key], undefined));
+      if (saved <= 0) continue;
       summarize.add(key);
-      total += utf8(vocabDomain(VOCAB_UNIT[key], views[key].contentRevision, itemsOf(key), vocab[key], bytes[key], undefined)) - bytes[key];
+      total -= saved;
     }
     if (summarize.size > 0) shell = shellOf(build(summarize));
   }

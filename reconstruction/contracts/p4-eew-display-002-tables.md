@@ -109,7 +109,7 @@ C0 の配送 09faa4e4 の上で、`node reconstruction/contracts/p4-display-wire
 | cd を 36 byte の字、2 件の top を 188 行（全部の区域） | 77,555 | −39,484（越える） | — |
 
 - 2 件のカードに全部の行は送れない。top の行の数に上限を置く（TOP_ROWS）。
-- 上限の値を変えたら、この表の境も動く。不変条件は 262,144 byte 以下（P4-EEW2-RES-01）。
+- 上限の値を変えたら、この表の境も動く。不変条件は 262,144 byte 以下（P4-EEW2-RES-01）。script の後の数は P4-TSUNAMI-WIRE-001 で変わった。
 
 ## §3 S0 の改め
 

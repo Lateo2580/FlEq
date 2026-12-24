@@ -26,7 +26,7 @@ import type { FloodStation } from "./p3-flood-unit.types";
 export type DisplayLevel = number | null;
 // 上限（escape 後の byte、P4-DW-D-STRING-SOURCE）で切った字と切った印。
 export type DisplayCutText = Readonly<{ text: string; cut: boolean }>;
-// M・深さの値と description（P4-DW-AC09）。
+// M・深さ・津波の高さの値と description（P4-DW-AC09、P4-TSW-AC03）。
 export type DisplayValueText = Readonly<{ v: string; desc: string | null; cut: boolean }>;
 // 詳細の参照（P4-DW-AC08）: id は sha256([unit, operation, subject]) の hex、rev はその part が返す view の object の JSON の sha256 の hex。
 export type DisplayDetailRef = Readonly<{ id: string; rev: string }>;
@@ -54,7 +54,7 @@ export type EewWire = Readonly<{ cards: readonly EewCard[]; composites: readonly
 
 // ---- 津波 ----
 export type TsunamiForecastRow = Readonly<{ c: string; k: TsunamiAreaClass; first: Readonly<{ raw: string | null; cond: DisplayCutText | null }>;
-  h: Readonly<{ raw: string; cut: boolean }> | null }>;
+  h: DisplayValueText | null }>;
 export type TsunamiUnkeyedRow = Readonly<{ name: DisplayCutText; k: TsunamiAreaClass }>;
 export type TsunamiForecastWire = Readonly<{
   eventId: string; operation: Operation; serial: number; reportTime: string | null; comment: DisplayCutText | null; unread: boolean;
@@ -65,7 +65,7 @@ export type TsunamiForecastWire = Readonly<{
 export type TsunamiClosedWire = Readonly<{ eventId: string; family: TsunamiObservationFamily; closedAt: number }>;
 export type TsunamiWire = Readonly<{
   forecasts: readonly TsunamiForecastWire[]; omittedEvents: number;
-  composites: readonly Readonly<{ forecast: readonly (readonly [code: string, cls: TsunamiAreaClass])[]; observed: readonly (readonly [code: string, height: string])[] }>[];
+  composites: readonly Readonly<{ forecast: readonly (readonly [code: string, cls: TsunamiAreaClass])[]; observed: readonly (readonly [code: string, height: DisplayValueText])[] }>[];
   // 3 区分とも、normal・training・test の順（塗る区分の選び方によらない）。
   closed: readonly Readonly<{ items: readonly TsunamiClosedWire[]; omitted: number }>[];
 }>;

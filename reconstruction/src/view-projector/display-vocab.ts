@@ -19,7 +19,7 @@ import type {
 
 // 表示用の文字列の上限（escape 後の JSON の byte、引用符を除く）の唯一の表（P4-DW-D-STRING-SOURCE、台帳 50）。後ろの 4 つは本契約の表 §3.2。
 const WIRE_LIMITS = {
-  eventId: 40, time: 40, hypocenter: 192, coordinate: 64, valueRaw: 32, description: 96, place: 192, firstWave: 48, height: 24,
+  eventId: 40, time: 40, hypocenter: 192, coordinate: 64, valueRaw: 32, description: 96, place: 192, firstWave: 48,
   unkeyedName: 192, tsunamiEval: 384, cardTitle: 96, cardHeadline: 384, comment: 2048,
   phenomenonName: 1536, office: 256, inundationText: 1536, rawText: 40, cancelText: 192, condition: 36, // condition は EEW の区域の Condition の字（P4-EEW2-AC01、表 §7）
 } as const;

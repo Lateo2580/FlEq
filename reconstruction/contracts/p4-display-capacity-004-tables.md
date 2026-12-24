@@ -8,7 +8,7 @@
 ## 0. 何を確かめるか
 
 - 確かめるのは、本物の host を通した最後の snapshot で、地震の行が wire の上限 55 行のとき、地震の行に欠けも誤値も無いこと。
-- 1 MiB に入ることの保証は変えない。上界 1,047,892（NEW_PATH_FIXED_BOUND 458,068 ＋ 9 × 65,536、`reconstruction/src/view-projector/display-wire.ts:743`）は算術（P4-DISPLAY-CAPACITY-001 の表 §2.1、`p4-display-capacity-tables.md:52`）と 55 行の型の最大の試験（P4-DW-AC04、`reconstruction/test/display-wire/display-wire.test.ts:72`〜`:73`）が持つ。
+- 1 MiB に入ることの保証は変えない。上界 1,047,892（NEW_PATH_FIXED_BOUND 458,068 ＋ 9 × 65,536、`reconstruction/src/view-projector/display-wire.ts:743`）は算術（P4-DISPLAY-CAPACITY-001 の表 §2.1、`p4-display-capacity-tables.md:52`）と 55 行の型の最大の試験（P4-DW-AC04、`reconstruction/test/display-wire/display-wire.test.ts:72`〜`:73`）が持つ。script の後の数は P4-TSUNAMI-WIRE-001 で変わった。
 - E6 は実の電文が出しうる形の入力で組むので、55 行にしても全体は 1 MiB から遠い（§3）。バックログ :28 の「1 MiB に入ることは計算でだけ保たれている」は、本契約の後も同じ。
 - 利用者に出る差: 無い（試験と契約の字だけ）。
 

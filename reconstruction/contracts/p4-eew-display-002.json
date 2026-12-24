@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "df5a2e43e9f5fb3a4e4a4918f4b8e5bb6cac8aeaa9acab37635dbba11f37ea3c",
+    "sha256": "30b2dd8cda000a153a5945b5611055306c9b6ddb9e7772163e4a950fc6fa7d63",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -427,7 +427,7 @@
         "target": "新しい経路の snapshot の保護 3 分野",
         "limit": 262144,
         "unit": "UTF-8 JSON bytes",
-        "scope": "型の最大値（P4-DW-RES-01 のまま）。cd の字（36 byte）・2 件の top の行の数（23、表 §7）を入れた後の数を script で出す",
+        "scope": "型の最大値（P4-DW-RES-01 のまま）。cd の字（36 byte）・2 件の top の行の数（23、表 §7）を入れた後の数を script で出す（保護 3 分野の 262,144 は、P4-TSUNAMI-WIRE-001 の AC02 から失敗の条件にしない。和を NEW_PATH_FIXED_BOUND と全体の余りで見る）",
         "source": "AC03"
       },
       {
@@ -489,13 +489,13 @@
       },
       {
         "id": "P4-EEW2-AC03",
-        "requirement": "wire の大きさと版（表 §2.3）。不変条件: 型の最大の試験（display-wire.test.ts の P4-DW-T01）が 262,144 byte 以下で通る。数える形は、区域の行の cd が上限いっぱいの字、2 件のカードの top が TOP_ROWS 行の形（数え直しの手順は artifactRequirements）。数え（表 §2.3・§7。cd 36 byte・top 23 行、2026-12-15 夜に C0 の配送 09faa4e4 の上で script を rc 0 で回した）: eew の最大は 27,987 → 37,387、組 A短 の余り 10,084 → 684、newPath.sum 448,668 → 458,068。condition の上限は 39 byte まで入る（40 byte で組 A短 の余り −68、script の rc 1）。版は p4-display-wire-v3 のまま。新しい読み手（screen/client.ts）は版の字だけで見分けるので、wire の型を変える実装と画面の読み手は同じ配送で main に入れる",
+        "requirement": "wire の大きさと版（表 §2.3）。不変条件: 型の最大の試験（display-wire.test.ts の P4-DW-T01）が 262,144 byte 以下で通る。数える形は、区域の行の cd が上限いっぱいの字、2 件のカードの top が TOP_ROWS 行の形（数え直しの手順は artifactRequirements）。数え（表 §2.3・§7。cd 36 byte・top 23 行、2026-12-15 夜に C0 の配送 09faa4e4 の上で script を rc 0 で回した）: eew の最大は 27,987 → 37,387、組 A短 の余り 10,084 → 684、newPath.sum 448,668 → 458,068。condition の上限は 39 byte まで入る（40 byte で組 A短 の余り −68、script の rc 1）。版は p4-display-wire-v3 のまま。新しい読み手（screen/client.ts）は版の字だけで見分けるので、wire の型を変える実装と画面の読み手は同じ配送で main に入れる（保護 3 分野の 262,144 は、P4-TSUNAMI-WIRE-001 の AC02 から失敗の条件にしない。和を NEW_PATH_FIXED_BOUND と全体の余りで見る）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-wire-max.mjs:26 «88739348049217e1»",
           "reconstruction/contracts/p4-display-wire-max.mjs:54 «6dfbeae414c3e864»",
           "reconstruction/contracts/p4-display-wire-max.mjs:38 «39281b8c2193933c»",
-          "reconstruction/src/view-projector/display-wire.ts:742 «264e6b41372bc2d5»",
-          "reconstruction/src/view-projector/display-vocab.ts:22 «1bcf7c6615a2f960»",
+          "reconstruction/src/view-projector/display-wire.ts:747 «46d531158a6b041a»",
+          "reconstruction/src/view-projector/display-vocab.ts:22 «a35e64505fc8472f»",
           "reconstruction/src/display/screen/client.ts:17 «27ef82df3b840519»"
         ]
       },
@@ -631,7 +631,7 @@
           "P4-EEW2-AC03",
           "P4-EEW2-AC04"
         ],
-        "behavior": "display-wire.test.ts に足す・改める。77_02_01 の区域 360 の cd が {text:「ＰＬＵＭ法で推定」, cut:false}、Condition の無い区域と空白だけの Condition が null、上限＋1 byte の字で cut:true。2 件のカードの一方が TOP_ROWS＋1 行の既知の区域を持つ合成で top が TOP_ROWS 行・重い順。slot は 001 の試験のまま（本契約は slot に欄を足さない）。取消のカードの形: S26（大きい形の取消のカードが 3 枚目で small）。型の最大の試験 P4-DW-T01 が 262,144 以下。001 の AC07 の計数の試験の値は変わらない"
+        "behavior": "display-wire.test.ts に足す・改める。77_02_01 の区域 360 の cd が {text:「ＰＬＵＭ法で推定」, cut:false}、Condition の無い区域と空白だけの Condition が null、上限＋1 byte の字で cut:true。2 件のカードの一方が TOP_ROWS＋1 行の既知の区域を持つ合成で top が TOP_ROWS 行・重い順。slot は 001 の試験のまま（本契約は slot に欄を足さない）。取消のカードの形: S26（大きい形の取消のカードが 3 枚目で small）。型の最大の試験 P4-DW-T01 が 262,144 以下。001 の AC07 の計数の試験の値は変わらない（保護 3 分野の 262,144 は、P4-TSUNAMI-WIRE-001 の AC02 から失敗の条件にしない。和を NEW_PATH_FIXED_BOUND と全体の余りで見る）"
       },
       {
         "testId": "P4-EEW2-T02",

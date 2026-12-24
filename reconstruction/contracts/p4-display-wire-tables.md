@@ -4,7 +4,7 @@
 - base: `7ca0ea5e0c40a7619158eb0d5467666147a76d59`（branch draft/p4-b0）。
 - 目的: 契約の JSON を書く前に、型の上限・区域の扱い・分野ごとの詳細の形・新旧の wire の切替点・配送済みの契約を変える所を表にする。
 - 根拠: 計画 `reconstruction/contracts/p4-order-plan.md`（以下「計画:行」）、表示設計 spec `docs/specs/reconstruction-display-design.md`（以下「DS-…」の ID）、spec `docs/specs/reconstruction-p0-contracts.md`（以下「spec:行」）、容量の設計 `~/dev/p4-b1-capacity-r0.md`〜`-r3.md`（以下「r0」〜「r3」）、G0 の資材 `~/dev/p4-g0-assets-r0.md`（以下「G0:行」）、解説資料の読み通し `~/dev/p4-jma-readthrough-eew-quake-r0.md`（以下「読み通し」）、解説資料の原文（以下「解説:行」）と地震火山関連コード表（以下「コード表:行」）。repo の外の文書は契約の readPaths に入らないので、B0 の実装に要る中身は本表に写した。
-- 統合担当の決め（覆さない）: (1) 地図の塗りは合成 1 枚、区域名は G0 の表から描画の側で引く。(2) view の `semanticRevision` と U-Q の `daily.counted` は wire に載せない。(3) 文字列の上限は B0 が持つ。(4) 型の最大値の試験で保護 3 分野の wire が 262,144 byte 以下を示す（D-H37-EXPECT を閉じる条件）。(5) EEW の区域の Condition はコードで送る。(6) 札の字 A〜F と出ているカードは projector が決める（D-B0-LETTER=A）。(7) 移行中は SSE を分ける（I-B0-LEGACY=A、ヘルツの再レビューで可）。(8) 詳細の節は配送済みの形を引き、新しく作らない。(9) EEW のカードが 6 枚とも最終報の前のとき、通常の報は訓練・試験のカードより先に入る（§1.2、spec:1636）。(10) 新しい経路は保護 3 分野と今の型のままの共通部だけ。9 分野の語彙と H17・H39 の値は B0 の後の別の契約（§3.2、r8）。
+- 統合担当の決め（覆さない）: (1) 地図の塗りは合成 1 枚、区域名は G0 の表から描画の側で引く。(2) view の `semanticRevision` と U-Q の `daily.counted` は wire に載せない。(3) 文字列の上限は B0 が持つ。(4) 型の最大値の試験で保護 3 分野・お知らせ・共通部の和が NEW_PATH_FIXED_BOUND 以下を示す（P4-TSUNAMI-WIRE-001 で改訂。D-H37-EXPECT を閉じる条件）。(5) EEW の区域の Condition はコードで送る。(6) 札の字 A〜F と出ているカードは projector が決める（D-B0-LETTER=A）。(7) 移行中は SSE を分ける（I-B0-LEGACY=A、ヘルツの再レビューで可）。(8) 詳細の節は配送済みの形を引き、新しく作らない。(9) EEW のカードが 6 枚とも最終報の前のとき、通常の報は訓練・試験のカードより先に入る（§1.2、spec:1636）。(10) 新しい経路は保護 3 分野と今の型のままの共通部だけ。9 分野の語彙と H17・H39 の値は B0 の後の別の契約（§3.2、r8）。
 - 262,144 の出どころ: 1,048,576 − 9 × 65,536 − 131,072 − 65,536（`view-projector.ts:35`〜`:37`、spec §8.3）。
 - byte の数え方: 公開は `JSON.stringify(snapshot)`（`http-sse.ts:250`）。文字列の上限は escape した後の JSON の byte（引用符を除く、`runtime-diagnostic.ts:13`〜`:20` の `boundedString` と同じ単位）。**合計は手で足さず、`reconstruction/contracts/p4-display-wire-max.mjs` が §1 の表から最大の形の object を組んで `JSON.stringify` の byte で数えた値を置く**（実行は `node reconstruction/contracts/p4-display-wire-max.mjs`、B0 の受入の「型の最大値の試験」の下書き）。
 - 印: **板待ち** は分野の板で決める数、**作者に聞ける** は板なしで作者に聞ける数。
@@ -86,7 +86,7 @@ wire に載せない欄: view の `semanticRevision`、U-Q の `daily.counted`�
 | 番号・件数 | 最大の安全整数 | `eew.ts:162`〜`:167` | — |
 | 詳細の参照 `ref` | id 64・rev 64（sha256 の hex。rev はその part が返す view の object の JSON の sha256、§2.1） | U-F・U-W の id（`p2-weather-timeseries-unit.types.ts:126`〜`:127`、`p3-uw-canon.types.ts:16`〜`:17`） | — |
 | 津波の WarningComment | D-B0-TSUNAMI-COMMENT。A: 2,048 byte。B: unit が持つ 4,096 字（`tsunami.ts:197`、P3-VAT-D-T-LIMIT）を escape の最悪で 24,576 byte | 同左 | A は 2,049 byte 目から後（全文は詳細の `comment`） |
-| 津波の第 1 波の状況／高さの字 | 48 byte／24 byte | parser の 16,384 字 | 上限から後 |
+| 津波の第 1 波の状況／高さの字 | 48 byte／数 32・説明 96（P4-TSUNAMI-WIRE-001） | parser の 16,384 字 | 上限から後 |
 | コードの無い予報区の名前 | 192 byte | 同上 | 上限から後 |
 | 今日の地震の津波の評価の文 | 384 byte | event の view の `tsunamiComment.text`。津波のコードの文だけ（読み通し Q53-09） | 上限から後 |
 | 読めない報のカードの題／見出し（wire だけ） | D-B0-CARD-TEXT。A: 96 byte／384 byte で、題と見出しはどちらも {text, cut}。B: 1,536 byte のまま | `checkpoint.ts:688`・`runtime-diagnostic.ts:14` | A は題の 33 字目ほど・見出しの 129 字目ほどから後（目安。境界は escape 後の byte） |
@@ -96,7 +96,7 @@ wire に載せない欄: view の `semanticRevision`、U-Q の `daily.counted`�
 | 組 | 地図を塗る区分 | 津波 | 地震の塗り | カード | 付加文 | EEW | 津波 | 地震 | wrapper＋カード | 合計 | 余り |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **A** | 通常だけ | 3 件 | 市区町村 | 今 | 2,048 byte | 37,387 | 62,460 | 126,339 | 96,474 | **322,660** | **−60,516** |
-| A短 | 通常だけ | 3 件 | 市区町村 | 短 | 2,048 byte | 37,387 | 62,460 | 126,339 | 35,274 | 261,460 | 684 |
+| A短 | 通常だけ | 3 件 | 市区町村 | 短 | 2,048 byte | 37,387 | 93,348 | 126,297 | 35,274 | 292,306（P4-TSUNAMI-WIRE-001 の後。ほかの組は前の数） | —（262,144 は失敗の条件にしない） |
 | A-B | 通常だけ | 3 件 | 細分区域 | 今 | 2,048 byte | 37,387 | 62,460 | 99,997 | 96,474 | 296,318 | −34,174 |
 | A-C | 通常だけ | 2 件 | 市区町村 | 今 | 2,048 byte | 37,387 | 43,393 | 126,339 | 96,474 | 303,593 | −41,449 |
 | R | 区分ごと | 3 件 | 市区町村 | 今 | 2,048 byte | 37,387 | 70,172 | 187,471 | 96,474 | 391,504 | −129,360 |
@@ -110,7 +110,7 @@ wire に載せない欄: view の `semanticRevision`、U-Q の `daily.counted`�
 | 区分ごと＋短＋細分区域 | 区分ごと | 3 件 | 細分区域 | 短 | 2,048 byte | 37,387 | 70,172 | 108,445 | 35,274 | 251,278 | 10,866 |
 
 - EEW は C＝1・C＝2・C＝6 の最大（script の `eew()`）。
-- 型の最大値の試験（決め 4）は、裁定で選ばれた組（A短）の形で組む。script は、組 A短 の余り・共通部の余り（§12）・新しい経路の全体の余り（§3.2）のどれかが負なら exit 1 で終わる。
+- 型の最大値の試験（決め 4）は、裁定で選ばれた組（A短）の形で組む。script は、新しい経路の全体の余りが負なら exit 1 で終わる（P4-TSUNAMI-WIRE-001 の AC02。前は、組 A短 の余り・共通部の余りが負でも exit 1）。
 - 短いカードは題と見出しを {text, cut} で数える（r6、契約適合レビュー r0 の P3-16）。1 欄 21 byte、1 枚 42 byte、3 分野 24 枚で 1,008 byte。今の長さのカード（B）は切らないので印を持たない。
 - 合計は欄の形を直列化した値で、projector に通していない（ヘルツのレビューの証拠不足のまま）。
 - 付加文の「全部」は 4,096 字が全部 escape で 6 byte になる最悪で数えた。日本語の字だけなら 1 件 12,288 byte。
@@ -441,7 +441,7 @@ metadata だけの更新は今の参照の使い回し（`view-projector.ts:571`
 
 今の共通部（notices を除く）の上界は 49,443 byte（`p3-recovery.json:952` の保守の再計算: persistence の 12 unit がどれも failed で reason が全部 escape の 6 倍、digest 16,384、EEW の札 2,048、進み具合 4,096）。この検算は 2026-10-28 の値。その後、p2-snapshot-sse.types.ts は channels に `failing` を足し（b55e31c9）、p3-recovery.types.ts は 3 回変わった（2b2e2538・e721cd29・bce21952。共通部に入るのは取り直しの未充足の理由に `notAdopted` を足した所）。どちらも最長の語（channels の `unavailable`、理由の `clockEvidenceMissing`）は変わらないので、49,443 はそのまま効く。
 
-- 共通部の余りは 65,536 − 49,443 ＝ 16,093（script の common）。
+- 共通部の余りは 65,536 − 49,443 ＝ 16,093（script の common）。P4-TSUNAMI-WIRE-001 の後、script は 49,443 を持たず、共通部の最大を型から組んで数える（消えた理由と欠けを含めて 53,340、除いて 40,456）。
 
 ## 付録 A 欄の形（script の object と同じ）
 
@@ -452,7 +452,7 @@ metadata だけの更新は今の参照の使い回し（`view-projector.ts:571`
 - EEW の大カードの区域の行: `{"c":"622","f":null,"t":null,"cd":"arrived","ks":null,"at":"<40>","lg":{"f":null,"t":null}}`
 - 小さいカードの最小の欄 `["622",null]`、合成の 1 区域 `["622",-1]`、市区町村の合成 `["2230600",-1]`
 - 津波の予報の見出し: `{"eventId":"<40>","operation":"training","serial":MS,"reportTime":"<40>","comment":{"text":"<2048>","cut":false},"unread":false,"marks":[…],"omittedUnkeyed":MS,"unknownAreas":MS,"dupAreas":MS,"ref":{…}}`
-- 津波の予報区の行: `{"c":"100","k":"majorWarning","first":{"raw":"<40>","cond":{"text":"<48>","cut":false}},"h":{"raw":"<24>","cut":false}}`
+- 津波の予報区の行: `{"c":"100","k":"majorWarning","first":{"raw":"<40>","cond":{"text":"<48>","cut":false}},"h":{"v":"<32>","desc":"<96>","cut":false}}`、観測の最大 `["100",{"v":"<32>","desc":"<96>","cut":false}]`
 - 閉じた観測の印: `{"eventId":"<40>","family":"VTSE51","closedAt":MS}`（r11 で `ref` を外した）
 - 今日の地震の行（`unknownAreas` と、rev が欠けうる `ref` を含む）: `{"eventId":"<40>","operation":"training","origin":"<40>","reportTime":"<40>","hypo":{…},"mag":{…},"depth":{…},"maxInt":null,"cancelled":false,"tsunami":{"text":"<384>","cut":false},"tsunamiCodes":["<4 桁>",…4 つ],"omittedTsunamiCodes":MS,"depthBound":"lower" か "upper" か null,"overseas":false,"maxLg":段の番号 か null,"strongest":["<8 桁>",…8 つ],"omittedStrongest":MS,"marks":[…],"unknownAreas":MS,"ref":{"id":"<64>","rev":"<64> か null"}}`
 

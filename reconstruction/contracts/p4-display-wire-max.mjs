@@ -13,7 +13,7 @@ const MS = Number.MAX_SAFE_INTEGER;
 // §1.3 の上限（escape 後の byte）
 const LIMIT = {
   eventId: 40, time: 40, hypocenter: 192, coordinate: 64, valueRaw: 32, description: 96, place: 192,
-  firstWave: 48, height: 24, unkeyedName: 192, tsunamiEval: 384, cardTitle: 1536, cardHeadline: 1536,
+  firstWave: 48, unkeyedName: 192, tsunamiEval: 384, cardTitle: 1536, cardHeadline: 1536,
   cardTitleShort: 96, cardHeadlineShort: 384, comment: 2048, cancelText: 192, condition: 36,
   // unit が持つ 4,096 字（tsunami.ts:197）を、1 字が \u00XX の 6 byte に escape される最悪で数えた値。
   commentFull: 4096 * 6,
@@ -59,19 +59,21 @@ function eew(paintOperations) {
 }
 
 // ---- 津波 ----
+// 高さは地震の M・深さと同じ形（P4-TSW-AC03）。
+const tsunamiHeight = { v: text(LIMIT.valueRaw), desc: text(LIMIT.description), cut: BOOL };
 function tsunami(events, paintOperations, commentLimit) {
   const header = {
     eventId: text(LIMIT.eventId), operation: OPERATION, serial: MS, reportTime: nullable(text(LIMIT.time)),
     comment: nullable(cut(commentLimit)), unread: BOOL, marks: MARKS, omittedUnkeyed: MS, unknownAreas: MS, dupAreas: MS, ref: REF,
   };
   const row = { c: "100", k: TSUNAMI_CLASS, first: { raw: nullable(text(LIMIT.time)), cond: nullable(cut(LIMIT.firstWave)) },
-    h: nullable({ raw: text(LIMIT.height), cut: BOOL }) };
+    h: nullable(tsunamiHeight) };
   const unkeyed = { name: cut(LIMIT.unkeyedName), k: TSUNAMI_CLASS };
   const forecast = { ...header, rows: array(66, row), unkeyed: array(8, unkeyed) };
   const closed = { eventId: text(LIMIT.eventId), family: widest("VTSE51", "VTSE52"), closedAt: MS }; // 閉じた印は開ける part が無いので ref を持たない（統合担当の決め 2026-11-21）
   return bytes({
     forecasts: array(events, forecast), omittedEvents: MS,
-    composites: array(paintOperations, { forecast: array(66, ["100", TSUNAMI_CLASS]), observed: array(66, ["100", text(LIMIT.height)]) }),
+    composites: array(paintOperations, { forecast: array(66, ["100", TSUNAMI_CLASS]), observed: array(66, ["100", tsunamiHeight]) }),
     // 閉じた観測の印は塗りと別で、3 区分とも残す（ヘルツ r2 #4）。
     closed: array(3, { items: array(4, closed), omitted: MS }),
   });
@@ -118,7 +120,7 @@ function total({ paint, events, municipality, shortCards, fullComment }) {
     wrapperAndCards: 3 * WRAPPER + 3 * (shortCards ? cards(LIMIT.cardTitleShort, LIMIT.cardHeadlineShort, true) : cards(LIMIT.cardTitle, LIMIT.cardHeadline, false)),
   };
   const sum = Object.values(parts).reduce((a, b) => a + b, 0);
-  return { ...parts, sum, margin: 262144 - sum };
+  return { ...parts, sum };
 }
 
 const base = { paint: "normal", events: 3, municipality: true, shortCards: false, fullComment: false };
@@ -140,17 +142,6 @@ const groups = {
 };
 const rows = Object.entries(groups).map(([name, group]) => ({ name, ...total(group) }));
 
-// ---- 共通部（表 §12、今の型のまま）----
-// 今の共通部の上界（connection・worker・persistence・recovery〔digest 16,384・EEW の札 2,048・進み具合 4,096〕・channels・版）。
-// p3-recovery.json:952 の保守の再計算 49,443 をそのまま使う（共通部は 65,536 を超えると snapshot 全体が断られる、P2-A8-RES-04）。
-const COMMON_EXISTING = 49443;
-const common = { existing: COMMON_EXISTING, margin: 65536 - COMMON_EXISTING };
-
-// ---- 新しい経路の全体（表 §3.2）----
-// 新しい経路は保護 3 分野と共通部だけ（9 分野は B0 の後の契約が足す）。予算いっぱいの通知と共通部を足しても 1 MiB に入るので、縮退の規則は要らない。
-const ruled = rows.find((row) => row.name === "A短");
-const newPath = { protected: ruled.sum, notices: 131072, common: 65536, sum: ruled.sum + 131072 + 65536, margin: 1048576 - (ruled.sum + 131072 + 65536) };
-
 // ---- U-Q の当日の行に足す欄の増え（表 §4、契約 AC16）----
 // 復元の境界（seismic-unit.ts の boundedValue と recent）は字の長さだけを確かめるので、保存の byte は 1 字が JSON の escape で
 // \u00XX の 6 byte になる最悪で数える（1 字 3 byte では足りない）。strongest の区域コードは decode が 1〜8 桁の数字かを確かめる前提。
@@ -162,22 +153,50 @@ const rowAdded = { depth: mv, magnitudeDescription: nullable(esc(32)), tsunamiCo
 const recentRow = bytes(rowAdded) - 2 + 1;
 const seismicRecent = { perRow: recentRow, baseRow: bytes(baseRow) + 1, rows: 274, reservedRows: 15, reservedRow: 1206, growth: 274 * (recentRow + bytes(baseRow) + 1) - 15 * 1206 };
 
-// ---- P4-REMOVAL-LOSS-001 が共通部に足す欄（契約 P4-RL-AC08 (4)、RL-RES-01）----
-// 消えた理由の一覧は 12 分野 × 新しい 4 件と分野ごとの落とした件数（P4-RL-D-WIRE-CAP=B）。1 件は一覧に載る最長の語で、updatedAt は期限切れの項目だけが持つが上界に数える。
-// H39 の欄は 12 unit の 5 区分・欠け・rev と U-E の区間（P4-RL-D-H39-SHAPE=B）。欄名は snapshot の 2 つの鍵。版の字は旧の経路の 1 から増えた分。
+// ---- 共通部（P4-TSW-AC02 (2)）----
+// 12 分野の中身とお知らせの中身を除いた snapshot の全部。欄の名と形は型 DisplayWireSnapshot と同じで、display-wire.test.ts の P4-DW-T01 が型から組んだ数と照らす。
+// 数える条件は P3-REC-RES-06 の検算と同じ: 12 unit の保存がどれも failed で reason の 256 byte が全部 6 倍の escape、復元がどれも unavailable、streamId は ASCII 256 byte、日時は 27 字。
 const UNITS = ["U-E", "U-W", "U-F", "U-T", "U-Q", "U-N", "U-V", "U-L", "U-R", "U-B", "U-M", "U-Y"];
+const perUnit = (value) => Object.fromEntries(UNITS.map((unit) => [unit, value]));
+// 単調時計の値は小数を持ちうるので、正の数の最も長い直列化で数える。
+const MONOTONIC = 1.2345678901234567e-300;
+const persistence = { currentGeneration: MS, savedGeneration: MS, savedCapturedAt: MS, savedAckAt: MS, dirtySince: MONOTONIC, kind: "failed",
+  stage: widest("encode", "write", "fileSync", "close", "rename", "directorySync", "verify"), reason: esc(256) };
+const restoration = { kind: "unavailable", reason: widest("noValidSlot", "unknownSchema", "conflictingGeneration") };
+const progress = { unit: "U-E", state: "unsatisfied", reason: widest("fetchFailed", "baseMissing", "clockEvidenceMissing", "generationConflict", "recoveryLimit", "authRejected",
+  "ownerStopped", "notAdopted") };
+const CHANNEL = widest("checking", "available", "unavailable", "isolated", "failing");
+// 取り直しのまとめは作るときに 16,384 byte に収める（P3-REC-RES-06）ので、その上限で数える（引用符の 2 byte を含む）。
+const digest = text(16384 - 2);
+// 消えた理由の一覧は 12 分野 × 新しい 4 件と分野ごとの落とした件数（P4-RL-D-WIRE-CAP=B）。1 件は一覧に載る最長の語で、updatedAt は期限切れの項目だけが持つが上界に数える。
+// H39 の欄は 12 unit の 5 区分・欠け・rev と U-E の区間（P4-RL-D-H39-SHAPE=B）。
 const REMOVAL_REASON = widest("cancelled", "ended", "expired", "retentionEnded", "evicted", "replaced", "mixed", "unknown");
 const removalItem = { unit: "U-E", operation: OPERATION, at: MS, ref: { id: text(64) }, reason: REMOVAL_REASON, updatedAt: MS };
 const lossRow = { dropped: MS, evicted: MS, missed: MS, outcomeUnknown: MS, unreadable: MS, hole: widest(true, false, null), rev: text(64) };
-const removalLoss = {
-  removals: bytes(Object.fromEntries(UNITS.map((unit) => [unit, { items: array(4, removalItem), omitted: MS }]))),
-  losses: bytes(Object.fromEntries(UNITS.map((unit) => [unit, unit === "U-E" ? { ...lossRow, eewWindow: { count: MS, from: MS, to: MS } } : lossRow]))),
-  names: Buffer.byteLength(',"removals":,"losses":', "utf8"),
-  version: bytes("p4-display-wire-v3") - bytes(1),
+const removals = perUnit({ items: array(4, removalItem), omitted: MS });
+const losses = { ...perUnit(lossRow), "U-E": { ...lossRow, eewWindow: { count: MS, from: MS, to: MS } } };
+// 分野の値は 0 と数えて、その 1 byte を引く（display-wire.ts の commonBytes と同じ数え方）。
+const DOMAIN_KEYS = ["eew", "tsunami", "earthquake", "weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"];
+const legacyShell = {
+  schemaVersion: 1, streamId: text(256), sequence: MS, generatedAt: text(27), semanticRevision: JSON.stringify(array(12, String(MS))),
+  connection: { state: widest("connected", "reconnecting", "stopped"), disconnectedAt: MS, lastInputAt: MS },
+  worker: { state: widest("healthy", "stalled", "unresponsive", "stopped"), lastProgressAtMonotonicMs: MONOTONIC, lastResponseAtMonotonicMs: MONOTONIC },
+  persistence: perUnit(persistence),
+  recovery: { restoration: perUnit(restoration), digest, eewUnverified: { fromWallMs: MS, toWallMs: MS }, progress: UNITS.map(() => progress) },
+  channels: { desktop: CHANNEL, sound: CHANNEL }, current: Object.fromEntries(DOMAIN_KEYS.map((key) => [key, 0])), notices: [],
 };
-removalLoss.margin = common.margin - removalLoss.removals - removalLoss.losses - removalLoss.names - removalLoss.version;
+// legacy は古い経路にも載る分。古い経路は 65,536 を超えると snapshot 全体を断る（P2-A8-RES-04、T0 で消える）。
+const common = { legacy: bytes(legacyShell) - DOMAIN_KEYS.length,
+  sum: bytes({ ...legacyShell, schemaVersion: "p4-display-wire-v3", removals, losses }) - DOMAIN_KEYS.length };
+const removalLoss = { removals: bytes(removals), losses: bytes(losses) };
+
+// ---- 新しい経路の全体（P4-TSW-AC02 (1)）----
+// 余りは全体の 1 つだけ。sum（display-wire.ts の NEW_PATH_FIXED_BOUND）は保護 3 分野・お知らせ・共通部の最大の和で、共通部は予約の 65,536 を下限にし、越えた分だけ増える。
+// 9 分野を全部要約にした最大を足しても 1 MiB を越えないことが、公開する snapshot がいつも 1 MiB に入る条件（P4-TSW-AC01 (5)）。
+const ruled = rows.find((row) => row.name === "A短"); // 裁定の組（作者裁定 2026-11-21 08:24）
+const newPath = { protected: ruled.sum, notices: 131072, common: Math.max(65536, common.sum), summaries: 9 * WRAPPER };
+newPath.sum = newPath.protected + newPath.notices + newPath.common;
+newPath.margin = 1048576 - newPath.sum - newPath.summaries;
 
 console.log(JSON.stringify({ groups: rows, common, newPath, seismicRecent, removalLoss }, null, 1));
-// 裁定の組は A短（作者裁定 2026-11-21 08:24）。保護 3 分野・共通部・新しい経路の全体のどれかが負なら失敗にする。
-// P4-RL-AC08 (4): 本契約の欄を足した共通部の余りが負でも失敗にする。
-if (ruled.margin < 0 || common.margin < 0 || newPath.margin < 0 || removalLoss.margin < 0) process.exitCode = 1;
+if (newPath.margin < 0) process.exitCode = 1;

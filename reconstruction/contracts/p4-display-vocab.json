@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3434966e629f0c704447c8521ad897604ee285fd",
-    "sha256": "441418ce8090973c67d44b4884f6ca3acd858d92808e295071283765e82be90f",
+    "sha256": "23cfbe1a3732524f32989a8babd9cfd4432215b9e4f802c023e6532dde441767",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -336,7 +336,7 @@
         "target": "新しい経路の 9 分野の包み（full のとき、wire と cards と包みの欄）",
         "limit": 65536,
         "unit": "UTF-8 JSON bytes",
-        "scope": "全体が 1,048,576 を超えたとき、これを超えた分野を要約にする（今の規則、P4-DV-D-SUMMARY-RULE）。全体が 1,048,576 以下の間は超えても full のまま。P4-DISPLAY-CAPACITY-001 の配送で改めた: 超えた分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、全体が 1,048,576 以下になったら止める（同契約の AC01）",
+        "scope": "全体が 1,048,576 を超えたとき、これを超えた分野を要約にする（今の規則、P4-DV-D-SUMMARY-RULE）。全体が 1,048,576 以下の間は超えても full のまま。P4-DISPLAY-CAPACITY-001 の配送で改めた: 超えた分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、全体が 1,048,576 以下になったら止める（同契約の AC01）。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）",
         "source": "表 §4.2・view-projector.ts:36"
       },
       {
@@ -352,7 +352,7 @@
         "target": "新しい経路の snapshot 全体（保護 3 分野・9 分野・通知・共通部）",
         "limit": 1048576,
         "unit": "UTF-8 JSON bytes",
-        "scope": "全公開の上界。全体が超えて要約にした後は 261,418 ＋ 9 × 65,536 ＋ 131,072 ＋ 65,536 ＝ 1,047,850 以下（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001 で改訂）。全体の拒否は足さない（B0 の P4-DW-RES-03 を改める）。P4-DISPLAY-CAPACITY-001 の配送で改めた: 要約は決めた順に 1 つずつで全体が 1,048,576 以下になったら止まるので、要約にした後の上界も 1,048,576。1,047,850 は予算を越えた分野を全部要約にしたときだけ（同契約の AC01 (7)）",
+        "scope": "全公開の上界。9 分野を全部要約にした後は 292,306 ＋ 9 × 3,882 ＋ 131,072 ＋ 65,536 ＝ 523,852 以下（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001 で改訂）。全体の拒否は足さない（B0 の P4-DW-RES-03 を改める）。P4-DISPLAY-CAPACITY-001 の配送で改めた: 要約は決めた順に 1 つずつで全体が 1,048,576 以下になったら止まるので、要約にした後の上界も 1,048,576。523,852 は 9 分野を全部要約にしたときだけ（同契約の AC01 (7)）。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）",
         "source": "表 §4.1・p4-display-wire-max.mjs の newPath"
       },
       {
@@ -416,7 +416,7 @@
       },
       {
         "id": "P4-DV-AC04",
-        "requirement": "予算と要約（表 §4.1・§4.2、P4-DV-D-SUMMARY-RULE）: 9 分野の包みの byte は語彙の形の byte（表示差分のあった項目だけを数えて足し引き）で数え、カードを含める。新しい経路の snapshot の全体が 1,048,576 byte を超えたときだけ、包みが 65,536 byte を超えた 9 分野を要約にする（view-projector.ts:904〜:906 と同じ式）。P4-DISPLAY-CAPACITY-001 の配送で改めた: 超えた 9 分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、全体が 1,048,576 以下になったら止める（同契約の AC01）。保護 3 分野は要約にしない（H37）。要約は今の形（3,882 byte 以下、カードを持たない）。全公開は 1,048,576 以下（予算を越えた分野を全部要約にしたときは 261,418 ＋ 131,072 ＋ 65,536 ＋ 9 × 65,536 ＝ 1,047,850 以下（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001 で改訂））なので、新しい経路に全体の拒否は足さない。要約の間の入口は分野ごとに: U-W は U-W の P3 の索引（既存の口・既存の URL）、U-F は U-F の P3 の索引（同）、U-N・U-V・U-L・U-R・U-B・U-M・U-Y は B0 の新しい経路の part=index（包みの contentRevision）で、9 分野の全部の項目に届く（表 §5.3、AC05）",
+        "requirement": "予算と要約（表 §4.1・§4.2、P4-DV-D-SUMMARY-RULE）: 9 分野の包みの byte は語彙の形の byte（表示差分のあった項目だけを数えて足し引き）で数え、カードを含める。新しい経路の snapshot の全体が 1,048,576 byte を超えたときだけ、包みが 65,536 byte を超えた 9 分野を要約にする（view-projector.ts:904〜:906 と同じ式）。P4-DISPLAY-CAPACITY-001 の配送で改めた: 超えた 9 分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、全体が 1,048,576 以下になったら止める（同契約の AC01）。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）。保護 3 分野は要約にしない（H37）。要約は今の形（3,882 byte 以下、カードを持たない）。全公開は 1,048,576 以下（9 分野を全部要約にしたときは 292,306 ＋ 131,072 ＋ 65,536 ＋ 9 × 3,882 ＝ 523,852 以下（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001 で改訂））なので、新しい経路に全体の拒否は足さない。要約の間の入口は分野ごとに: U-W は U-W の P3 の索引（既存の口・既存の URL）、U-F は U-F の P3 の索引（同）、U-N・U-V・U-L・U-R・U-B・U-M・U-Y は B0 の新しい経路の part=index（包みの contentRevision）で、9 分野の全部の項目に届く（表 §5.3、AC05）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-vocab-tables.md",
           "reconstruction/src/view-projector/view-projector.ts",
@@ -512,7 +512,7 @@
         "referenceIds": [
           "P4-DV-AC04"
         ],
-        "behavior": "契約の境界。9 分野の包みを 65,536 byte の少し下と少し上の形（U-Y のカード 8 枚に区域列を持たせた形を含む）で組み、(a) 全体が 1,048,576 以下なら 65,536 を超えた分野も full のまま (b) 全体が超えたら 65,536 を超えた 9 分野だけ要約になり、要約は今の形でカードを持たず 3,882 byte 以下、保護 3 分野は要約にならない (c) どの組でも公開した snapshot の全体が 1,048,576 以下（1,047,850〔上界 458,026 ＋ 9 × 65,536〕は、65,536 を超えた 9 分野を全部要約にしたときの上界。要約は全体が 1,048,576 以下になったら止まるので、途中で止まった組には当てない）。O09 の筋書きを流し（restart は sequences の指定どおり空の owner と新しい stream から。fixture の無い receive と injectFailure は流さない。P4-DISPLAY-VOCAB-002）、各公開が 1,048,576 以下"
+        "behavior": "契約の境界。9 分野の包みを 65,536 byte の少し下と少し上の形（U-Y のカード 8 枚に区域列を持たせた形を含む）で組み、(a) 全体が 1,048,576 以下なら 65,536 を超えた分野も full のまま (b) 全体が超えたら 65,536 を超えた 9 分野だけ要約になり、要約は今の形でカードを持たず 3,882 byte 以下、保護 3 分野は要約にならない (c) どの組でも公開した snapshot の全体が 1,048,576 以下（523,852〔488,914 ＋ 9 × 3,882〕は、9 分野を全部要約にしたときの上界。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）。要約は全体が 1,048,576 以下になったら止まるので、途中で止まった組には当てない）。O09 の筋書きを流し（restart は sequences の指定どおり空の owner と新しい stream から。fixture の無い receive と injectFailure は流さない。P4-DISPLAY-VOCAB-002）、各公開が 1,048,576 以下"
       },
       {
         "testId": "P4-DV-T03",

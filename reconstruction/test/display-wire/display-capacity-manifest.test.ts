@@ -599,7 +599,7 @@ describe("P4-DC-T06 acceptance: the normal legal maximum (E13a)", () => {
     expect(quake.composites.map((composite) => [[...composite.areas].sort(), composite.unknownAreas]))
       .toEqual([[table.city.map(({ code }, index) => [code, STAGE[CITY_INT[index % CITY_INT.length]]]).sort(), 0]]);
     expect(snapshot.current.tsunami.wire.composites.map((composite) => [...composite.observed].sort()))
-      .toEqual([table.tsunamiArea.map(({ code }, index) => [code, `0.${index % 9 + 1}`]).sort()]);
+      .toEqual([table.tsunamiArea.map(({ code }, index) => [code, { v: `0.${index % 9 + 1}`, desc: null, cut: false }]).sort()]);
   }, E6_TIMEOUT_MS);
 
   it("(2) keeps the protected three out of the summary on the new path for the input the old path summarizes (P3-DC-T09)", async () => {
