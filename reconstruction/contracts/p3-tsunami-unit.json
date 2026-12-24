@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "15d5885c693d176979f1e3e60e3a63b3c7344240",
-    "sha256": "9cbe6ea38cf4d35cb080335d3c458df81ad30fff440dfbfaa6ef8a41e42008be",
+    "sha256": "a031be4d61499dbfa396dd3e79d3fda77b27fc9770c5f6fe2b3983b148b1d9fb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -880,7 +880,7 @@
       },
       {
         "id": "P3-C5-AC08",
-        "requirement": "E21の津波緊急（IR03）: P3-C5-E21-LOAD-T-v1のT1・T3を公開試験で、T2を統合担当の実走で検収する。固定群はEEW→通常運用の津波緊急→その他、同群はexpiresAt→createdAt→intent ID。緊急到着（設定で外へ出る緊急の到着。P4-NOTIFY-GATE-ABORT-001）で下位の試行をabortし、遅い成功で書き換えない。各初回待ち≤暫定1秒、隔離・期限切れを成功に数えない",
+        "requirement": "E21の津波緊急（IR03）: P3-C5-E21-LOAD-T-v1のT1・T3を公開試験で、T2を統合担当の実走で検収する。固定群はEEW→通常運用の津波緊急→その他、同群は通常運用のcriticalを先に、続いてexpiresAt→createdAt→intent ID。緊急到着（設定で外へ出る緊急の到着。P4-NOTIFY-GATE-ABORT-001）で下位の試行をabortし、遅い成功で書き換えない。各初回待ち≤暫定1秒、隔離・期限切れを成功に数えない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/units/notice-mark.ts"

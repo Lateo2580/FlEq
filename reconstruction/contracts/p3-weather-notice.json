@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8c16d9d85c1c9b104817bd90182a9142f0028b98",
-    "sha256": "33125889e2591f2e60a2b8a974a0cbd8315ac2c8fd11fb7c65f22b5a61409619",
+    "sha256": "5b90baada8460a69429570788a0ce2fb28c6593f37d6585eee3bbb24f2f7c451",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -305,7 +305,7 @@
         "timing": "createdAt=nextAttemptAt=採用した ClockReading.wallTimeMs。expiresAt は sound=createdAt+60000、desktop=createdAt+180000（spec:973・:974）。期限は再起動・再試行で延ばさない（sound の 1 回の鳴らし直しを除く、P3-NL-AC06 の (2)）",
         "replacement": "P3-WN-AC06 の (2)（r2、Q-WN-PENDING-TARGETS）: 引上げの pending は targets のどれも後の合わせでその段以上で成り立たないときだけ外す。取消の通知と取消は pending を置き換えない",
         "intentUpdate": "今の weather-current-unit.ts の intentUpdate（P3-NL-AC05）に、印の evidence を上げる（試行の開始と delivered で possible、P3-NL-AC02 の (3)）ことを足す",
-        "capacity": "採用前に今の pending に新しい intent を足した候補を作り（置換はしない。同じ id の pending があれば足さない、P3-WN-AC06 の (2)）、三区分・両 channel の pending を 128 件、かつ「pending ごとの JSON UTF-8 byte＋予約（delivery-growth.ts の deliveryGrowth）」の和を 131,072 byte 以内にする（spec:981、U-L の Q-NOTICE.capacity と同じ）。満杯なら同じ群の中で A7 の選択順（期限→生成時刻→ID）の後ろのものを外し、診断 notificationCapacityEvicted（count）を返す。新しい intent が容量で外れただけのときは元の配列を返す",
+        "capacity": "採用前に今の pending に新しい intent を足した候補を作り（置換はしない。同じ id の pending があれば足さない、P3-WN-AC06 の (2)）、三区分・両 channel の pending を 128 件、かつ「pending ごとの JSON UTF-8 byte＋予約（delivery-growth.ts の deliveryGrowth）」の和を 131,072 byte 以内にする（spec:981、U-L の Q-NOTICE.capacity と同じ）。満杯なら同じ群の中で A7 の選択順（通常運用の critical→期限→生成時刻→ID）の後ろのものを外し、診断 notificationCapacityEvicted（count）を返す。新しい intent が容量で外れただけのときは元の配列を返す",
         "recovery": "origin=recovery の候補の作成では intent を作らない（P3-REC-D-UNIT-ENTRANCE=A）。取り直しの採用の step の H27 は unit の行の recoveryNotices（P3-WN-D-UW-H27=A、P3-WN-AC12）",
         "restart": "復元で intent を新しく作らない。lastAttempt が started の pending は外して通知したか不明にし、その系列の印を unknown にして notificationOutcomeUnknown を出す（P3-NL-AC08、今の restore の restoreStarted に印を足す）。復元の直後の報の上がった区域は、復元した報の行（復元して未確認の行を含む）との差で決める",
         "payload": "typeRef reconstruction/contracts/p3-weather-notice.types.ts#WeatherCurrentNotificationPayload。domain=weather（分野別根音表の気象 C4）。P3-WN-AC04"

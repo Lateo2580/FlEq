@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "d027120b6dfbff54e405ac42978e0a43dc5d03720da98b68e600f9c38d659cc9",
+    "sha256": "c2645e8a921e28e67a296d0cded86d54de18b25be9cdf0220f9dd728a10b079d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -447,7 +447,7 @@
     "acceptanceChecks": [
       {
         "id": "P2-A7-AC01",
-        "requirement": "IR03/E21のEEW部分: 通常運用EEW→通常運用津波緊急→その他の固定群、群内expiresAt→createdAt→intentId順を使い、通常再試行がEEW初回試行を追い越さない。津波緊急の意味生成と合格はP3に残す。群の判定はintentのpriorityGroup（P3-NOTICE-LEDGER-001のP3-NL-AC11）",
+        "requirement": "IR03/E21のEEW部分: 通常運用EEW→通常運用津波緊急→その他の固定群、群内は通常運用のcriticalを先に、続いてexpiresAt→createdAt→intentId順を使い、通常再試行がEEW初回試行を追い越さない。津波緊急の意味生成と合格はP3に残す。群の判定はintentのpriorityGroup（P3-NOTICE-LEDGER-001のP3-NL-AC11）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p2-order-plan.md"
