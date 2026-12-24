@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "a111aaf8b7578f1f2847003220193449afecb5896a8c3da0904b4159ea5f5972",
+    "sha256": "73193ddb388eb8f48d3e7371ab6978e88a512af5b8cf87c82e065d4e2e9ca70e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -213,7 +213,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-CU-AC01",
-        "requirement": "【発注 1、統合担当】次の 16 項を読んだ人が、今の動きと逆の決まりを受け取らない。直し方は、逆の字を、今の決まりを書いた欄の番号に替える（順や条件を言い直さない）。(1)〜(9) 同じ時刻の報の順と土砂の通知: P3-C10-AC03・AC07・AC09、P3-C11-AC03、P3-C12-AC03、P3-C13-AC02・AC05、P3-C14-AC05 は各契約の Q-ENUM.revisionOrder、土砂の通知は P3-WN-AC08、P3-C5-AC03 は P3-C5-OBS-MERGE と Q-ENUM.revisionOrder。土砂の P3-C10-T06 も同じ組で直す (10)〜(12) 前の字を残して指し先を足す: P2-A4-AC06・P2-A4-RES-02 は P3-EVICT-AC01、P2-A6-RET-02 と、同じ 7 日を写した P2-A6-AC04・AC06 は P3-LIFE-RET-02 (13) P3-EF-AC08 の (2) の定時の降灰（VFVO53）は P3-C9-RETENTION (14)(15) 火山の P3-C9-CANCEL-SCOPE と P3-C9-MARINE は、選ばれた案の本文を 1 字も変えず、ruling に今の決まりの場所を足す (16) 台風の P3-C14-AC10 と、承認済みの残る差 P3-C14-RESIDUAL-RISKS の (9) の、同じ時刻の 2 通目の訂正と、その後の取消は、sequences.json の期待（O01:113〜119）と Q-ENUM.revisionOrder（(9) は承認された時の本文を変えず、末尾に足す）。不変条件: 製品のコード・試験・sequences.json の期待の値は変えない。竜巻などと台風の試験の対応の欄（P3-C13-T05・P3-C14-T05）も、今ある試験の字に合わせて同じ組で直す。竜巻の表示の期限が過ぎた後の記憶の種類（P3-C13-AC02・AC05・AC07・SEM-02）は P3-EF-AC05 に合わせる。改める字は起草の記録の表に 1 行ずつ在る。配送の前に、表の発注 1 の行が全部差分に在り、上の 16 項の契約に、表の行・行の引用の付け直し・meta.sha256 のほかの差が無い事を見る",
+        "requirement": "【発注 1、統合担当】次の 16 項を読んだ人が、今の動きと逆の決まりを受け取らない。直し方は、逆の字を、今の決まりを書いた欄の番号に替える（順や条件を言い直さない）。(1)〜(9) 同じ時刻の報の順と土砂の通知: P3-C10-AC03・AC07・AC09、P3-C11-AC03、P3-C12-AC03、P3-C13-AC02・AC05、P3-C14-AC05 は各契約の Q-ENUM.revisionOrder、土砂の通知は P3-WN-AC08、P3-C5-AC03 は P3-C5-OBS-MERGE と Q-ENUM.revisionOrder。土砂の P3-C10-T06 も同じ組で直す (10)〜(12) 前の字を残して指し先を足す: P2-A4-AC06・P2-A4-RES-02 は P3-EVICT-AC01、P2-A6-RET-02 と、同じ 7 日を写した P2-A6-AC04・AC06 は P3-LIFE-RET-02 (13) P3-EF-AC08 の (2) の定時の降灰（VFVO53）は P3-C9-RETENTION (14)(15) 火山の P3-C9-CANCEL-SCOPE と P3-C9-MARINE は、選ばれた案の本文を 1 字も変えず、ruling に今の決まりの場所を足す (16) 台風の P3-C14-AC10 と、承認済みの残る差 P3-C14-RESIDUAL-RISKS の (9) の、同じ時刻の 2 通目の訂正と、その後の取消は、sequences.json の期待（O01:113〜119）と Q-ENUM.revisionOrder（(9) は承認された時の本文を変えず、末尾に足す）。不変条件: 製品のコード・試験・sequences.json の期待の値は変えない。竜巻などと台風の試験の対応の欄（P3-C13-T05・P3-C14-T05）も、今ある試験の字に合わせて同じ組で直す。竜巻の表示の期限が過ぎた後の記憶の種類（P3-C13-AC02・AC05・AC07・SEM-02）は P3-EF-AC07、遅着は P3-EF-AC05 の (5) に合わせる。改める字は起草の記録の表に 1 行ずつ在る。配送の前に、表の発注 1 の行が全部差分に在り、上の 16 項の契約に、表の行・行の引用の付け直し・meta.sha256 のほかの差が無い事を見る",
         "evidenceRefs": [
           "reconstruction/contracts/p3-landslide-unit.json",
           "reconstruction/contracts/p3-flood-unit.json",
@@ -320,7 +320,7 @@
       },
       {
         "id": "P4-CU-AC07",
-        "requirement": "残る差。画面・通知・音・保存・画面へ送る値に、利用者から見える差は無い。見えなくなる物は次のとおり。(1) 測定の契約 5 本の引用が、今のコードのどの行を指すか（当時の行は、測った時の commit で引ける） (2) 電文と台帳の行を両方消した時に、本数の違いで止まる確かめ。最初の契約が並べている電文なら、番号が無い事で止まる。その一覧に無い、後から足した電文の時だけ気づかない (3) 期待の 2 つ目の写しと比べて、片方だけの書き換えに気づく確かめ (4) AC01 の外に残る逆の字。見つけて残した物は、同じ時刻の報の古い順を書いた記録の欄（P3-C12・C13・C14-PARAMETERS の identityRevision、P3-C12・C13・C14-CROSS-UNIT の C1、P3-C12-SUBJECTS の A、P3-C5-N2 の order、P3-C13-CROSS-UNIT の C3 の遅着の ended）と、sequences.json の checks（expected:O01:18・30・45・52・75・82・94・114 の、訂正を InfoType の優先・順位で採るという字。期待の値は今の動きと合い、AC06 の (5) で字を変えない）で、新旧の比べは各契約の Q-ENUM.revisionOrder だけを読む。語で探して当たらない言い換えも残りうる (5) 気象庁がコード表を直すと、repo の表を入れ替えるまで、電文作りの試験は古い表で通る (6) 電文を使う契約が、電文の番号を書き忘れても、確かめの道具が止めない事がある。部品の番号の書き違いは、今と同じく止まらない (7) 契約だけを読んで、保存の版の数を知る事。2 つの契約が保存や画面へ送る値の同じ余りを使い合う時は、契約の字だけでは気づけず、大きさを計算する script を流して見る (8) 契約の file だけを渡された担い手は、AGENTS.md を開かないと確かめの全部を知れない",
+        "requirement": "残る差。画面・通知・音・保存・画面へ送る値に、利用者から見える差は無い。見えなくなる物は次のとおり。(1) 測定の契約 5 本の引用が、今のコードのどの行を指すか（当時の行は、測った時の commit で引ける） (2) 電文と台帳の行を両方消した時に、本数の違いで止まる確かめ。最初の契約が並べている電文なら、番号が無い事で止まる。その一覧に無い、後から足した電文の時だけ気づかない (3) 期待の 2 つ目の写しと比べて、片方だけの書き換えに気づく確かめ (4) AC01 の外に残る逆の字。見つけて残した物は、同じ時刻の報の古い順を書いた記録の欄（P3-C12・C13・C14-PARAMETERS の identityRevision、P3-C12・C13・C14-CROSS-UNIT の C1、P3-C12-SUBJECTS の A、P3-C5-N2 の order）と、竜巻の表示の期限が過ぎた後の記憶を ended と書くか、記憶の種類の並びに expired が無い記録の欄（I-U-M の currentSemantics・persisted・restore、P3-C13-PARAMETERS の lifetime・persistence・adoptionOutcome、P3-C13-CROSS-UNIT の C3、P3-C13-TORNADO-EXPIRY の ruling、P3-C13-CANCEL-SCOPE の A、P3-C13-CAPACITY の A、Q-NOTICE の generationTable、契約の persistedFields。今の種類は P3-EF-AC07 の (1) と P3-EF-AC05 の (5) を読む）と、sequences.json の checks（expected:O01:18・30・45・52・75・82・94・114 の訂正と、:83・101 の取消を InfoType の優先・順位で採るという字、:43 の Serial で比べるという字。期待の値は今の動きと合い、AC06 の (5) で字を変えない）で、新旧の比べは各契約の Q-ENUM.revisionOrder だけを読む。語で探して当たらない言い換えも残りうる (5) 気象庁がコード表を直すと、repo の表を入れ替えるまで、電文作りの試験は古い表で通る (6) 電文を使う契約が、電文の番号を書き忘れても、確かめの道具が止めない事がある。部品の番号の書き違いは、今と同じく止まらない (7) 契約だけを読んで、保存の版の数を知る事。2 つの契約が保存や画面へ送る値の同じ余りを使い合う時は、契約の字だけでは気づけず、大きさを計算する script を流して見る (8) 契約の file だけを渡された担い手は、AGENTS.md を開かないと確かめの全部を知れない",
         "evidenceRefs": [
           "reconstruction/contracts/p3-measure-harness.json",
           "reconstruction/tools/corpus/check-manifest.mjs",
