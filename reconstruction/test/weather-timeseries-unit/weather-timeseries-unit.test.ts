@@ -18,7 +18,7 @@ import { unreadableMarkBytes } from "../../src/units/unreadable";
 import { withLongestMarks } from "../unreadable-mark/longest-mark";
 import { checkpointResultOwner, intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { linkedUnitCodecs, linkedUnitTable, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
-import { reduceWeatherTimeseriesUnit, timeseriesPublicSubject, toWeatherTimeseriesView, weatherTimeseriesUnitCodec } from "../../src/units/weather-timeseries/weather-timeseries-unit";
+import { reduceWeatherTimeseriesUnit, timeseriesPublicSubject, toWeatherTimeseriesView, weatherTimeseriesDetail, weatherTimeseriesUnitCodec } from "../../src/units/weather-timeseries/weather-timeseries-unit";
 import { fixtureDriver, fixtureState, ownerFixture, recordingNotificationAdapter } from "../checkpoint-shutdown/runtime-fixture";
 import { decode, projected, projectionInput, received, startup, step } from "../snapshot-sse/projection-fixture";
 import { projectSnapshot } from "../../src/view-projector/view-projector";
@@ -28,7 +28,7 @@ import type { Harness } from "../execution-split/owner-harness";
 const DATE = Date.parse("2026-06-05T17:00:00+09:00");
 const clock = (wallTimeMs = DATE, monotonicMs = 1) => ({ wallTimeMs, monotonicMs });
 function empty(): WeatherTimeseriesUnitState {
-  return { schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [], gates: [], intents: [],
+  return { schemaVersion: "p2-weather-timeseries-unit-v9", contentRevision: 0, subjects: [], intents: [],
     persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0,
       savedCapturedAt: null, savedAckAt: null, dirtySince: null } };
 }
@@ -232,7 +232,7 @@ describe("P2-A6 weather timeseries", () => {
     const activeValue = weatherTimeseriesUnitCodec.encode(receive(empty(), fixture(unknown)).state), [subject] = activeValue.subjects;
     const wire = (length: number) => ({ ...activeValue, intents: [notice("a", "")],
       subjects: [{ ...subject, strings: [...subject.strings.slice(0, -1), `${subject.strings.at(-1)!}${"x".repeat(length)}`] }] });
-    const generation = (length: number) => serializedEnvelope({ schemaVersion: "p2-weather-timeseries-unit-v8", unit: "U-F", generation: 0,
+    const generation = (length: number) => serializedEnvelope({ schemaVersion: "p2-weather-timeseries-unit-v9", unit: "U-F", generation: 0,
       capturedAt: 0, payload: wire(length), sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES;
     expect(LIMIT).toBe(33_565_184 + 512 * unreadableMarkBytes("unreadable") + 1_048_576 + UNREADABLE_CARDS_MAX_BYTES); // P3-UM-RES-09
     const length = LIMIT - generation(0), marks = marksOf(activeValue);
@@ -282,31 +282,45 @@ describe("P2-A6 weather timeseries", () => {
     expect(roundTrip(grown.state.units["U-F"]!).kind).toBe("restored");
   });
 
-  // acceptance（P3-VM-AC03・AC04）: 同じ時刻（Head と Control/DateTime が同じ）の訂正は門の版を残して門に未確認の印を付け、保存して復元する。
+  // acceptance（P3-VM-AC03・AC04）: 同じ時刻（Head と Control/DateTime が同じ）の訂正は記録を残して記録に未確認の印を付け、保存して復元する。
   // 同じ時刻の取消は勝って印を外す（作者裁定 2026-10-21 昼）。
-  it("P3-VM-T03 acceptance / AC03,AC04: a same-time correction keeps the gate with a saved mark and a same-time cancel wins and clears it", () => {
+  it("P3-VM-T03 acceptance / AC03,AC04: a same-time correction keeps the record with a saved mark and a same-time cancel wins and clears it", () => {
     const active = receive(empty(), fixture(unknown));
+    const facts = (state: WeatherTimeseriesUnitState) => state.subjects.map(({ unconfirmed: _mark, ...rest }) => rest);
     // 実不具合の再発防止（K7 発注 2b のレビュー）: Head・Control/DateTime・Serial・InfoType が同じでも予報の意味が違う報は同じ報でなく、印を付ける。
     // 同じ報の再送は duplicate。
     const recoded = receive(active.state, fixture(unknown, (xml) => xml.replace("<Code>31</Code>", "<Code>41</Code>")));
-    expect([receive(active.state, fixture(unknown)).decisions[0], recoded.decisions[0], recoded.state.subjects, recoded.state.gates[0].unconfirmed?.inputId])
+    expect([receive(active.state, fixture(unknown)).decisions[0], recoded.decisions[0], facts(recoded.state), first(recoded.state).unconfirmed?.inputId])
       .toEqual([expect.objectContaining({ decision: "unchanged", reason: "duplicate" }), expect.objectContaining({ decision: "unchanged", reason: "stale" }),
         active.state.subjects, unknown]);
     const held = receive(active.state, fixture(unknown, (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")));
-    expect([held.decisions[0], held.state.subjects, held.state.gates[0].unconfirmed?.infoTypeRaw]).toEqual([expect.objectContaining({ decision: "unchanged",
+    expect([held.decisions[0], facts(held.state), first(held.state).unconfirmed?.infoTypeRaw]).toEqual([expect.objectContaining({ decision: "unchanged",
       reason: "stale" }), active.state.subjects, "訂正"]);
-    const restored = weatherTimeseriesUnitCodec.decode(JSON.parse(JSON.stringify(weatherTimeseriesUnitCodec.encode(held.state))));
-    expect(restored.kind === "restored" && restored.state.gates[0].unconfirmed).toEqual(held.state.gates[0].unconfirmed);
-    // 実不具合の再発防止（K7 発注 2b の契約適合の見直し、P3-VM-AC04）: 印は門が state から消えるまで残る。有効期間の終わりで予報が消えても、保存・復元の
-    // 後も同じ印で、retainUntil で記録と門が消えると印も消える。
-    const mark = held.state.gates[0].unconfirmed, tick = (state: WeatherTimeseriesUnitState, at: number) =>
+    // 契約境界（P4-TG-T04、P4-TG-AC02 (3)(5)）: 印は公開の値と版を動かさず、保存の世代だけを進める。前の revision の詳細も返る。印の報の系列が違う保存は読まない。
+    const shown = timeseriesPublicSubject(first(active.state));
+    expect([held.displayChanges, held.state.contentRevision, held.state.persistence.currentGeneration, timeseriesPublicSubject(first(held.state))])
+      .toEqual([[], active.state.contentRevision, active.state.persistence.currentGeneration + 1, shown]);
+    expect(weatherTimeseriesDetail(held.state, { part: "current", id: shown.id, revision: shown.revision, page: 0 }, { contentRevision: String(held.state.contentRevision) }).kind).toBe("ok");
+    const saved = JSON.parse(JSON.stringify(weatherTimeseriesUnitCodec.encode(held.state)));
+    const restored = weatherTimeseriesUnitCodec.decode(saved);
+    expect(restored.kind === "restored" && first(restored.state).unconfirmed).toEqual(first(held.state).unconfirmed);
+    saved.subjects[0].unconfirmed.subject = "normal/VPWP50/other";
+    expect(weatherTimeseriesUnitCodec.decode(saved).kind).toBe("invalid");
+    // 同じ受信の中で保留の印と未確認の印が重なる時は、差分の後の値と版が、残った記録のもの。
+    const both = reduceWeatherTimeseriesUnit(active.state, { kind: "receive", clock: clock(first(active.state).validUntil!), basis: "unverified",
+      material: fixture(unknown, (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")) });
+    expect([first(both.state).expiryPending, first(both.state).unconfirmed?.infoTypeRaw, both.displayChanges.map((change) => change.after?.unit === "U-F" && change.after.current),
+      timeseriesPublicSubject(first(both.state)).revision]).toEqual([true, "訂正", [timeseriesPublicSubject(first(both.state))], String(active.state.contentRevision + 1)]);
+    // 実不具合の再発防止（K7 発注 2b の契約適合の見直し、P3-VM-AC04）: 印は記録が state から消えるまで残る。有効期間の終わりで予報が消えても、保存・復元の
+    // 後も同じ印で、retainUntil で記録が消えると印も消える。
+    const mark = first(held.state).unconfirmed, tick = (state: WeatherTimeseriesUnitState, at: number) =>
       reduceWeatherTimeseriesUnit(state, { kind: "deadline", clock: clock(at) }).state;
     const lapsed = tick(held.state, first(held.state).validUntil!);
     const reread = weatherTimeseriesUnitCodec.decode(JSON.parse(JSON.stringify(weatherTimeseriesUnitCodec.encode(lapsed))));
-    expect([first(lapsed).effective, lapsed.gates[0].unconfirmed, reread.kind === "restored" && reread.state.gates[0].unconfirmed,
-      tick(lapsed, first(lapsed).retainUntil).gates]).toEqual(["noActiveItems", mark, mark, []]);
+    expect([first(lapsed).effective, first(lapsed).unconfirmed, reread.kind === "restored" && first(reread.state).unconfirmed,
+      tick(lapsed, first(lapsed).retainUntil).subjects]).toEqual(["noActiveItems", mark, mark, []]);
     const cancelled = receive(held.state, fixture(cancel));
-    expect([cancelled.decisions[0].decision, first(cancelled.state).effective, "unconfirmed" in cancelled.state.gates[0]]).toEqual(["changed", "cancelled", false]);
+    expect([cancelled.decisions[0].decision, first(cancelled.state).effective, "unconfirmed" in first(cancelled.state)]).toEqual(["changed", "cancelled", false]);
   });
 
   // T01: one contract boundary table covers valid empty/cancel and first rejection reason.
@@ -397,7 +411,6 @@ describe("P2-A6 weather timeseries", () => {
     expect(tooSoon.decisions).toEqual([]);
     const retained = reduceWeatherTimeseriesUnit(adopted.state, { kind: "deadline", clock: clock(DATE + 7 * 86_400_000) });
     expect(retained.state.subjects).toEqual([]);
-    expect(retained.state.gates).toEqual([]);
     expect(retained.outcomes).toEqual([]);
     expect(retained.displayChanges).toMatchObject([{ unit: "U-F", before: { current: { effective: "active" } }, after: null }]);
     expect(retained.state.contentRevision).toBe(adopted.state.contentRevision + 1);
@@ -488,23 +501,21 @@ describe("P2-A6 weather timeseries", () => {
       const subject = `normal/VPWP50/office${index}`;
       return { ...seed, subject, source: { ...seed.source!, subject } };
     });
-    const state: WeatherTimeseriesUnitState = { ...active.state, subjects,
-      gates: subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source! })) };
+    const state: WeatherTimeseriesUnitState = { ...active.state, subjects };
     const next = receive(state, fixture(unknown, (xml) => xml.replace("稚内地方気象台", "new-office")));
     expect(next.decisions[0].decision).toBe("capacityExceeded");
     expect(next.state).toBe(state);
     const cancelled = receive(active.state, fixture(cancel));
     expect(cancelled.decisions[0]).toMatchObject({ decision: "changed", currentEstablished: { affectedScope: "subject" } });
     expect(first(cancelled.state).effective).toBe("cancelled");
-    const room: WeatherTimeseriesUnitState = { ...state, subjects: subjects.slice(0, 511), gates: state.gates.slice(0, 511) };
+    const room: WeatherTimeseriesUnitState = { ...state, subjects: subjects.slice(0, 511) };
     const admitted = receive(room, fixture(unknown, (xml) => xml.replaceAll("稚内地方気象台", "new-office")));
     expect(admitted.decisions[0].decision).toBe("changed");
     expect(admitted.state.subjects).toHaveLength(512);
     const training = { ...subjects[0], subject: "training/VPWP50/office0", operation: "training" as const,
       source: { ...subjects[0].source!, subject: "training/VPWP50/office0", operation: "training" as const } };
     const replaceable: WeatherTimeseriesUnitState = { ...state,
-      subjects: [training, ...subjects.slice(1)], gates: [
-        { subject: training.subject, operation: training.operation, source: training.source }, ...state.gates.slice(1)] };
+      subjects: [training, ...subjects.slice(1)] };
     const evicted = receive(replaceable, fixture(unknown, (xml) => xml.replaceAll("稚内地方気象台", "new-office")));
     expect(evicted.decisions[0].decision).toBe("changed");
     expect(evicted.state.subjects).toHaveLength(512);
@@ -554,7 +565,7 @@ describe("P2-A6 weather timeseries", () => {
       const subject = `normal/VPWP50/office${index}`;
       return { ...seed, subject, source: { ...seed.source!, subject } };
     });
-    const before = inflated({ ...small, subjects, gates: subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source! })) },
+    const before = inflated({ ...small, subjects },
       LIMIT - 512 * unreadableMarkBytes("unreadable") - 1_048_576);
     const marked = { ...before, subjects: withLongestMarks(before.subjects, "MeteorologicalInfos", [], 1_048_576) };
     const payload = weatherTimeseriesUnitCodec.encode(marked);
@@ -570,8 +581,7 @@ describe("P2-A6 weather timeseries", () => {
     const seed = receive(empty(), fixture(unknown)).state;
     const blockerItem = { ...first(seed), subject: "normal/VPWP50/blocker",
       source: { ...first(seed).source!, subject: "normal/VPWP50/blocker" } };
-    const blockerBase: WeatherTimeseriesUnitState = { ...seed, subjects: [blockerItem],
-      gates: [{ subject: blockerItem.subject, operation: "normal", source: blockerItem.source! }] };
+    const blockerBase: WeatherTimeseriesUnitState = { ...seed, subjects: [blockerItem] };
     const blocker = inflated(blockerBase, LIMIT - 1_000);
     const unavailable = receive(blocker, fixture(unknown));
     expect(unavailable.decisions[0]).toMatchObject({ decision: "changed", change: "semantic", currentEstablished: null });
@@ -611,8 +621,7 @@ describe("P2-A6 weather timeseries", () => {
     const seed = receive(empty(), fixture(unknown)).state;
     const old = first(seed), blockerSubject = "normal/VPWP50/blocker";
     const blocker = { ...old, subject: blockerSubject, source: { ...old.source!, subject: blockerSubject } };
-    const base: WeatherTimeseriesUnitState = { ...seed, subjects: [blocker, old],
-      gates: [{ subject: blockerSubject, operation: "normal", source: blocker.source! }, ...seed.gates] };
+    const base: WeatherTimeseriesUnitState = { ...seed, subjects: [blocker, old] };
     const newer = fixture("81_09_01_260605_VPWP50", (xml) => xml
       .replace("<EditorialOffice>長野地方気象台</EditorialOffice>", "<EditorialOffice>稚内地方気象台</EditorialOffice>")
       .replace("<ReportDateTime>2026-06-06T05:00:00+09:00</ReportDateTime>", "<ReportDateTime>2026-06-05T18:00:00+09:00</ReportDateTime>"));
@@ -625,8 +634,7 @@ describe("P2-A6 weather timeseries", () => {
       const subject = `normal/VPWP50/office${index}`;
       return { ...old, subject, source: { ...old.source!, subject } };
     });
-    const full: WeatherTimeseriesUnitState = { ...seed, subjects,
-      gates: subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source! })) };
+    const full: WeatherTimeseriesUnitState = { ...seed, subjects };
     const material = fixture(unknown, (xml) => xml.replace("稚内地方気象台", "new-office"));
     const refused = receive(full, material);
     expect(refused.decisions[0].decision).toBe("capacityExceeded");
@@ -643,8 +651,7 @@ describe("P2-A6 weather timeseries", () => {
     const seed = receive(empty(), fixture(unknown)).state;
     const old = first(seed), blockerSubject = "normal/VPWP50/blocker";
     const blocker = { ...old, subject: blockerSubject, source: { ...old.source!, subject: blockerSubject } };
-    const base: WeatherTimeseriesUnitState = { ...seed, subjects: [blocker, old],
-      gates: [{ subject: blockerSubject, operation: "normal", source: blocker.source! }, ...seed.gates] };
+    const base: WeatherTimeseriesUnitState = { ...seed, subjects: [blocker, old] };
     const newer = fixture("81_09_01_260605_VPWP50", (xml) => xml
       .replace("<EditorialOffice>長野地方気象台</EditorialOffice>", "<EditorialOffice>稚内地方気象台</EditorialOffice>")
       .replace("<ReportDateTime>2026-06-06T05:00:00+09:00</ReportDateTime>",
@@ -689,8 +696,7 @@ describe("P2-A6 weather timeseries", () => {
       .replaceAll("<DateTime>2026-06-05T", "<DateTime>2026-06-06T"))).state);
     for (const operation of ["training", "test"] as const) {
       const targetSeed = receive(empty(), fixture(unknown, (xml) => xml, operation)).state, old = first(targetSeed);
-      const base = { ...seed, subjects: [blocker, old], gates: [
-        { subject: blocker.subject, operation: blocker.operation, source: blocker.source! }, ...targetSeed.gates] };
+      const base = { ...seed, subjects: [blocker, old] };
       const newer = fixture("81_09_01_260605_VPWP50", (xml) => xml
         .replace("<EditorialOffice>長野地方気象台</EditorialOffice>", "<EditorialOffice>稚内地方気象台</EditorialOffice>")
         .replace("<ReportDateTime>2026-06-06T05:00:00+09:00</ReportDateTime>",
@@ -701,7 +707,6 @@ describe("P2-A6 weather timeseries", () => {
       expect(applied.decisions[0]).toMatchObject({ decision: "changed", currentEstablished: null });
       expect(applied.state.subjects).toHaveLength(2);
       expect(current).toMatchObject({ operation, effective: "unavailable", lastKnown: { periods: [], strings: [] } });
-      expect(applied.state.gates.some((gate) => gate.subject === current.subject && gate.operation === operation)).toBe(true);
       expect(applied.state.subjects.find((item) => item.subject === blocker.subject)).toBe(full.subjects[0]);
 
     }
@@ -711,35 +716,32 @@ describe("P2-A6 weather timeseries", () => {
       const original = index === 0 ? blockerOld : blocker;
       return { ...original, subject, source: { ...original.source!, subject } };
     });
-    const before = { ...seed, subjects, gates: subjects.map((item) =>
-      ({ subject: item.subject, operation: item.operation, source: item.source! })) };
+    const before = { ...seed, subjects };
     expect(() => weatherTimeseriesUnitCodec.encode(before)).not.toThrow();
     const refused = receive(before, fixture(unknown), blockerOld.validUntil!);
     expect(refused.decisions[0].decision).toBe("capacityExceeded");
     expect(refused.state).toBe(before);
-    expect(refused.state.gates).toBe(before.gates);
     expect(refused.state.persistence).toBe(before.persistence);
     expect(refused.outcomes).toEqual([]);
   });
 
-  // T06: the two reserved unavailable reasons retain their lossless vocabulary in the codec.
-  it("T06 roundtrips history and coverage unavailable records without current periods", () => {
+  // T06・P4-TG-T05: unavailable の記録は lastKnown を欠けなく往復し、作る所の無い理由と出典の無い記録は読まない。
+  it("T06 roundtrips capacity unavailable records without current periods and refuses the removed shapes", () => {
     const seed = receive(empty(), fixture(unknown)).state, old = first(seed);
     const lastKnown = { strings: old.strings, attributes: old.attributes, values: old.values,
       series: old.series, areas: old.areas, locals: old.locals, kinds: old.kinds, periods: old.periods };
-    for (const reason of ["historyUnavailable", "coverageIncomplete"] as const) {
-      const subject: WeatherTimeseriesSubject = { ...old, strings: [], attributes: [], values: [], series: [],
-        areas: [], locals: [], kinds: [], periods: [], effective: "unavailable", unavailableReason: reason,
-        source: reason === "coverageIncomplete" ? null : old.source, lastKnown: reordered(lastKnown),
-        affectedScope: ["period-id"], validUntil: null };
-      const saved = weatherTimeseriesUnitCodec.encode({ ...seed, subjects: [subject] });
-      const restored = weatherTimeseriesUnitCodec.decode(saved);
-      expect(restored.kind).toBe("restored");
-      if (restored.kind === "restored") {
-        expect(first(restored.state)).toEqual(subject);
-        expect(storedMeaning(first(restored.state).lastKnown!)).toEqual(xmlMeaning(fixture(unknown)));
-      }
+    const subject: WeatherTimeseriesSubject = { ...old, strings: [], attributes: [], values: [], series: [],
+      areas: [], locals: [], kinds: [], periods: [], effective: "unavailable", unavailableReason: "capacityExceeded",
+      lastKnown: reordered(lastKnown), validUntil: null };
+    const saved = weatherTimeseriesUnitCodec.encode({ ...seed, subjects: [subject] });
+    const restored = weatherTimeseriesUnitCodec.decode(saved);
+    expect(restored.kind).toBe("restored");
+    if (restored.kind === "restored") {
+      expect(first(restored.state)).toEqual(subject);
+      expect(storedMeaning(first(restored.state).lastKnown!)).toEqual(xmlMeaning(fixture(unknown)));
     }
+    for (const removed of [{ unavailableReason: "coverageIncomplete" }, { source: null }])
+      expect(weatherTimeseriesUnitCodec.decode(JSON.parse(JSON.stringify({ ...saved, subjects: [{ ...subject, ...removed }] }))).kind).toBe("invalid");
   });
 
   // T05: A3's product startup path carries saved g into same-time cancellation and a second save.
@@ -905,14 +907,14 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 U-F retention", () => {
     const afterWeek = deadline(adopted, report + week).state;
     const beforeEnd = deadline(afterWeek, validUntil - 1).state;
     for (const state of [adopted, afterWeek, beforeEnd]) {
-      expect([state.subjects.map((item) => item.effective), state.gates.length]).toEqual([["active"], 1]);
+      expect(state.subjects.map((item) => item.effective)).toEqual(["active"]);
       expect(roundTrip(state).kind).toBe("restored");
     }
     const ended = deadline(beforeEnd, validUntil);
     expect(ended.decisions).toEqual([{ subject: first(adopted).subject, operation: "normal", decision: "changed",
       reason: null, change: "semantic", currentEstablished: null }]);
     expect(ended.outcomes).toMatchObject([{ kind: "deadlineApplied", subjects: [{ transition: "noActiveItems" }] }]);
-    expect([ended.state.subjects, ended.state.gates, roundTrip(ended.state).kind]).toEqual([[], [], "restored"]);
+    expect([ended.state.subjects, roundTrip(ended.state).kind]).toEqual([[], "restored"]);
 
     // 旧式（報時刻＋7 日）で保存した subject は新式へ引き上げずに読む。
     const legacy = { ...weatherTimeseriesUnitCodec.encode(adopted) };
@@ -923,8 +925,7 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 U-F retention", () => {
     // 容量で unavailable として採用した P10D の報は報時刻＋7 日に置き直す（normal の retainUntil を引き継ぐと decode が拒否する）。
     const seed = receive(empty(), fixture(unknown)).state;
     const blockerItem = { ...first(seed), subject: "normal/VPWP50/blocker", source: { ...first(seed).source!, subject: "normal/VPWP50/blocker" } };
-    const blocker = inflated({ ...seed, subjects: [blockerItem],
-      gates: [{ subject: blockerItem.subject, operation: "normal", source: blockerItem.source! }] }, LIMIT - 512 * PENDING_MARK_BYTES - 1_000);
+    const blocker = inflated({ ...seed, subjects: [blockerItem] }, LIMIT - 512 * PENDING_MARK_BYTES - 1_000);
     // 時計は blocker の validUntil より前（DATE）。報時刻より後の時計だと blocker が先に失効して容量が空く。
     const pressed = receive(blocker, material).state;
     const unavailable = pressed.subjects.find((item) => item.subject === first(adopted).subject);
@@ -1045,8 +1046,8 @@ describe("P4-RL-T05 (b) acceptance: U-F capacity evictions count as seriesCapaci
     const training = { ...normal, subject: "training/VPWP50/office", operation: "training" as const, source: { ...normal.source!, subject: "training/VPWP50/office", operation: "training" as const },
       effective: "unavailable" as const, unavailableReason: "capacityExceeded" as const, periods: [], lastKnown: kept };
     delete (training as { unreadable?: unknown }).unreadable; // 読めない所の印は active にだけ置ける
-    const base: WeatherTimeseriesUnitState = { ...seed, subjects: [blocker, training], gates: [blocker, training].map((item) => ({ subject: item.subject, operation: item.operation, source: item.source })) };
-    const added = bytes({ ...base, subjects: [...base.subjects, normal], gates: [...base.gates, ...seed.gates] }) - bytes(base), lastKnown = bytes(base) - bytes({ ...base, subjects: [blocker, { ...training, lastKnown: null }] });
+    const base: WeatherTimeseriesUnitState = { ...seed, subjects: [blocker, training] };
+    const added = bytes({ ...base, subjects: [...base.subjects, normal] }) - bytes(base), lastKnown = bytes(base) - bytes({ ...base, subjects: [blocker, { ...training, lastKnown: null }] });
     // lastKnown を外せば収まる重さ: 新しい subject の分だけ越え、lastKnown の半分の余りが残る。
     const stripped = receive(inflated(base, LIMIT - added + Math.floor(lastKnown / 2)), fixture(unknown));
     expect([stripped.decisions[0].decision, stripped.state.subjects.find((item) => item.subject === training.subject)?.lastKnown]).toEqual(["changed", null]);
@@ -1056,10 +1057,9 @@ describe("P4-RL-T05 (b) acceptance: U-F capacity evictions count as seriesCapaci
     const subjects = Array.from({ length: 512 }, (_, index) => ({ ...normal, subject: `normal/VPWP50/office${index}`, source: { ...normal.source!, subject: `normal/VPWP50/office${index}` } }));
     const full: WeatherTimeseriesUnitState = { ...seed, subjects: [{ ...subjects[0], subject: "training/VPWP50/office0", operation: "training",
       source: { ...subjects[0].source!, subject: "training/VPWP50/office0", operation: "training" } }, ...subjects.slice(1)] };
-    const replaceable = { ...full, gates: full.subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source! })) };
     const other = fixture(unknown, (xml) => xml.replaceAll("稚内地方気象台", "new-office"));
-    expect(receive(replaceable, other).diagnostics).toContainEqual({ level: "INFO", component: "weather-timeseries", reason: "seriesCapacityEvicted", unit: "U-F", count: 1 });
-    expect(counted(replaceable, other)).toBe(1);
+    expect(receive(full, other).diagnostics).toContainEqual({ level: "INFO", component: "weather-timeseries", reason: "seriesCapacityEvicted", unit: "U-F", count: 1 });
+    expect(counted(full, other)).toBe(1);
     // 拒否で戻した仮の state（lastKnown と訓練の subject を外しても収まらない）の分は数えない。
     const heavy = inflated(base, LIMIT + bytes(base));
     const refused = receive(heavy, fixture(unknown));
@@ -1076,10 +1076,9 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-F removals are evicted and retentionEnd
   const subjects = Array.from({ length: 512 }, (_, index) => ({ ...normal, subject: `normal/VPWP50/office${index}`, source: { ...normal.source!, subject: `normal/VPWP50/office${index}` } }));
   const full: WeatherTimeseriesUnitState = { ...seed, subjects: [{ ...subjects[0], subject: "training/VPWP50/office0", operation: "training",
     source: { ...subjects[0].source!, subject: "training/VPWP50/office0", operation: "training" } }, ...subjects.slice(1)] };
-  const replaceable = { ...full, gates: full.subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source! })) };
   const pending = reduceWeatherTimeseriesUnit(seed, { kind: "deadline", clock: clock(normal.validUntil!), basis: "unverified" });
   expect([
-    removals(receive(replaceable, fixture(unknown, (xml) => xml.replaceAll("稚内地方気象台", "new-office")))),
+    removals(receive(full, fixture(unknown, (xml) => xml.replaceAll("稚内地方気象台", "new-office")))),
     removals(reduceWeatherTimeseriesUnit(seed, { kind: "deadline", clock: clock(normal.retainUntil) })),
     [pending.displayChanges.length, removals(pending)],
   ]).toEqual([

@@ -25,9 +25,9 @@ const envelopeOf = (unit: "U-T" | "U-F", schemaVersion: string, payload: JsonVal
 const tsunamiSize = (state: TsunamiUnitState) => envelopeOf("U-T", state.schemaVersion, json(tsunamiUnitCodec.encode(state)))
   + state.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0)
   + PENDING_MARK_BYTES * state.observations.filter((item) => item.effective === "active" && item.expiryPending !== true).length;
-// U-F の encode は器を越える状態で throw するので、保存の形（encode が返すのと同じ 4 項目）を直接作って数える。
+// U-F の encode は器を越える状態で throw するので、保存の形（encode が返すのと同じ 3 項目）を直接作って数える。
 const timeseriesPayload = (state: WeatherTimeseriesUnitState) => json({ schemaVersion: state.schemaVersion, subjects: state.subjects,
-  gates: state.gates, intents: state.intents });
+  intents: state.intents });
 const timeseriesSize = (state: WeatherTimeseriesUnitState) => envelopeOf("U-F", state.schemaVersion, timeseriesPayload(state))
   + state.intents.reduce((sum, item) => sum + (item.disposition === "pending" ? deliveryGrowth(item) : 0), 0)
   + PENDING_MARK_BYTES * state.subjects.filter((item) => item.effective === "active" && item.expiryPending !== true).length;
@@ -120,8 +120,7 @@ describe("P3-EF-T09 contractBoundary / AC04,AC06,AC10: the 21-byte reserve at th
     const training = receive(seeded, xml.replace("<Status>通常</Status>", "<Status>訓練</Status>"), report, "uf-training").state;
     const grow = timeseriesSize(receive(training, other, report + 60_000, "uf-grow").state) - timeseriesSize(training);
     const trainingSubject = training.subjects.find((item) => item.operation === "training")!;
-    const trainingGate = training.gates.find((item) => item.subject === trainingSubject.subject)!;
-    const released = Buffer.byteLength(JSON.stringify(trainingSubject)) + 1 + PENDING_MARK_BYTES + Buffer.byteLength(JSON.stringify(trainingGate)) + 1;
+    const released = Buffer.byteLength(JSON.stringify(trainingSubject)) + 1 + PENDING_MARK_BYTES;
     const edge = padTimeseries(training, LIMIT - grow + released, training.subjects.indexOf(training.subjects.find((item) => item.operation === "normal")!));
     const step = receive(edge, other, report + 60_000, "uf-edge");
     expect([step.decisions[0].decision, step.decisions[0].decision === "changed" && step.decisions[0].currentEstablished != null,

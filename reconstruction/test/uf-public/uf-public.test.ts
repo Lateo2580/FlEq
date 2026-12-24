@@ -25,8 +25,8 @@ const FIELDS = ["areaCodes", "effective", "id", "knownCodes", "lastKnownPeriodCo
 const KNOWN = new Set(["00", "01", "11", "20", "21", "22", "30", "31", "41", "50", "51"]);
 const utf8 = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 const clock = (wallTimeMs = DATE, monotonicMs = 1) => ({ wallTimeMs, monotonicMs });
-const empty = (): WeatherTimeseriesUnitState => ({ schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [],
-  gates: [], intents: [], persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null,
+const empty = (): WeatherTimeseriesUnitState => ({ schemaVersion: "p2-weather-timeseries-unit-v9", contentRevision: 0, subjects: [],
+  intents: [], persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null,
     savedAckAt: null, dirtySince: null } });
 
 type Report = Readonly<{ file: string; office?: string; report?: string; operation?: Operation; inputId?: string; edit?: (xml: string) => string }>;
@@ -98,9 +98,9 @@ describe("P3-UFP-AC01 public form", () => {
     const keep = { strings: a.strings, attributes: a.attributes, values: a.values, series: a.series, areas: a.areas, locals: a.locals,
       kinds: a.kinds, periods: a.periods };
     const unavailable = (lastKnown: typeof keep | null): WeatherTimeseriesSubject => ({ ...a, subject: `normal/VPWP50/u-${lastKnown == null}`,
-      source: null, effective: "unavailable", unavailableReason: "coverageIncomplete", periods: [], validUntil: null, lastKnown });
+      effective: "unavailable", unavailableReason: "capacityExceeded", periods: [], validUntil: null, lastKnown });
     const withLast = timeseriesPublicSubject(unavailable(keep)), without = timeseriesPublicSubject(unavailable(null));
-    expect(withLast).toMatchObject({ effective: "unavailable", unavailableReason: "coverageIncomplete", periodCount: 0,
+    expect(withLast).toMatchObject({ effective: "unavailable", unavailableReason: "capacityExceeded", periodCount: 0,
       lastKnownPeriodCount: a.periods.length, areaCodes: [], knownCodes: [] });
     expect(without.lastKnownPeriodCount).toBeNull();
     // id は notice の identity、revision は object を作った step の版。
@@ -160,7 +160,7 @@ describe("P3-UFP-AC03 byte bounds", () => {
   });
 
   it("P3-UFP-T04: at the normal-sized state (B >= 15,638,202) the restore reply and one report's reply stay within the formula", () => {
-    const base = serializedEnvelope({ schemaVersion: "p2-weather-timeseries-unit-v8", unit: "U-F", generation: 0, capturedAt: 0,
+    const base = serializedEnvelope({ schemaVersion: "p2-weather-timeseries-unit-v9", unit: "U-F", generation: 0, capturedAt: 0,
       payload: weatherTimeseriesUnitCodec.encode(empty()), sha256: "0".repeat(64) }).byteLength + 62;
     const clone = (index: number) => withStrings(seed, `normal/VPWP50/office-${String(index).padStart(3, "0")}`, {});
     const size = (state: WeatherTimeseriesUnitState) => serializedEnvelope({ schemaVersion: state.schemaVersion, unit: "U-F", generation: 0,
@@ -168,7 +168,7 @@ describe("P3-UFP-AC03 byte bounds", () => {
     const per = utf8(clone(0)) + 1;
     let count = Math.ceil((15_638_202 - base) / per) + 1;
     const build = (n: number): WeatherTimeseriesUnitState => { const subjects = Array.from({ length: n }, (_all, index) => clone(index));
-      return { ...empty(), subjects, gates: subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source! })) }; };
+      return { ...empty(), subjects }; };
     let big = build(count);
     while (size(big) < 15_638_202) big = build(++count);
     const stored = size(big);
@@ -238,7 +238,7 @@ describe("P3-UFP-AC06 detail pages (owner side)", () => {
     const trainingPub = timeseriesPublicSubject(state.subjects[2]);
     expect(detail(state, { part: "current", id: trainingPub.id, revision: trainingPub.revision, page: 0 })).toMatchObject({ kind: "ok" });
     // 40 件は 32 + 8 に分かれ、長い官署名は 256 byte で切って印を付ける。
-    const many = { ...empty(), subjects: Array.from({ length: 40 }, (_all, at) => ({ ...carrier, subject: `normal/VPWP50/${at === 0 ? "あ".repeat(400) : `o-${at}`}`, source: null })) };
+    const many = { ...empty(), subjects: Array.from({ length: 40 }, (_all, at) => ({ ...carrier, subject: `normal/VPWP50/${at === 0 ? "あ".repeat(400) : `o-${at}`}` })) };
     const firstPage = ok(detail(many, { part: "index", revision: "9", page: 0 })), secondPage = ok(detail(many, { part: "index", revision: "9", page: 1 }));
     if (firstPage.part === "index" && secondPage.part === "index") {
       expect(firstPage.entries).toHaveLength(32);
@@ -260,7 +260,7 @@ describe("P3-UFP-AC06 detail pages (owner side)", () => {
     const seeded = only(receive(empty(), { file: UNKNOWN, office: "blocker" }).state);
     // validUntil を持たせない: 時計が fixture の有効期間を過ぎても、blocker は膨らませたままにする。
     const blockerItem = { ...seeded, subject: "normal/VPWP50/blocker", validUntil: null };
-    const base: WeatherTimeseriesUnitState = { ...empty(), subjects: [blockerItem], gates: [{ subject: blockerItem.subject, operation: "normal", source: blockerItem.source! }] };
+    const base: WeatherTimeseriesUnitState = { ...empty(), subjects: [blockerItem] };
     const roomy = inflated(base, LIMIT - 300_000);
     const smallBlocker = roomy.subjects[0];
     const pubX = (state: WeatherTimeseriesUnitState) => timeseriesPublicSubject(state.subjects.find((item) => item.subject.endsWith("x-office"))!);
@@ -272,10 +272,9 @@ describe("P3-UFP-AC06 detail pages (owner side)", () => {
     expect(pubX(squeezed.state)).toMatchObject({ effective: "unavailable", unavailableReason: "capacityExceeded" });
     const t1Count = pubX(squeezed.state).lastKnownPeriodCount!;
     expect(t1Count).toBeGreaterThan(0);
-    // 収まらない別の training subject が X を丸ごと退去させる（gate も消える）。そのあと X を t2 として受け直す。
+    // 収まらない別の training subject が X を丸ごと退去させる。そのあと X を t2 として受け直す。
     const evicted = receive(squeezed.state, { file: NAGANO, office: "y-office", operation: "training" });
     expect(evicted.state.subjects.some((item) => item.subject.endsWith("x-office"))).toBe(false);
-    expect(evicted.state.gates.some((item) => item.subject.endsWith("x-office"))).toBe(false);
     const again = receive({ ...evicted.state, subjects: [smallBlocker, ...evicted.state.subjects.slice(1)] }, x(HIGH, T2), at(T2));
     expect(pubX(again.state)).toMatchObject({ effective: "active" });
     const second = receive(inflated(again.state, LIMIT - 50_000), x(NAGANO), at(T2));

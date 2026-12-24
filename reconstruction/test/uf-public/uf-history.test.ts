@@ -35,8 +35,8 @@ function material(file: string, name: string, hours: number, edit: (xml: string)
   if (decoded.kind !== "decoded") throw new Error(decoded.diagnostic.reason);
   return { material: decoded.material, at: reportAt(xml) + 60_000 };
 }
-const empty = (): WeatherTimeseriesUnitState => ({ schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [],
-  gates: [], intents: [], persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null,
+const empty = (): WeatherTimeseriesUnitState => ({ schemaVersion: "p2-weather-timeseries-unit-v9", contentRevision: 0, subjects: [],
+  intents: [], persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null,
     dirtySince: null } });
 
 const jst = (ms: number) => `${new Date(ms + 9 * 3_600_000).toISOString().replace(".000Z", "")}+09:00`;
@@ -186,9 +186,8 @@ describe("P4-TG-T01 / T02 / T03 corpus history: decisions, deadlines, the summar
     };
     const held = receive(receive(empty(), remark), (xml) => remark(xml).replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>"));
     const saved = weatherTimeseriesUnitCodec.encode(held);
-    expect(Object.keys(saved).sort()).toEqual(["gates", "intents", "schemaVersion", "subjects"]);
-    expect(Object.keys(saved.subjects[0]).sort()).toEqual(["affectedScope", "areas", "attributes", "effective", "kinds", "lastKnown", "locals", "operation",
-      "periods", "retainUntil", "series", "source", "strings", "subject", "unavailableReason", "unreadable", "validUntil", "values"]);
-    expect(Object.keys(saved.gates[0]).sort()).toEqual(["operation", "source", "subject", "unconfirmed"]);
+    expect(Object.keys(saved).sort()).toEqual(["intents", "schemaVersion", "subjects"]);
+    expect(Object.keys(saved.subjects[0]).sort()).toEqual(["areas", "attributes", "effective", "kinds", "lastKnown", "locals", "operation",
+      "periods", "retainUntil", "series", "source", "strings", "subject", "unavailableReason", "unconfirmed", "unreadable", "validUntil", "values"]);
   });
 });

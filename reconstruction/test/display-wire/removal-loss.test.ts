@@ -524,7 +524,7 @@ describe("P4-RL2-T04 acceptance: a U-F record whose raw text the budget dropped 
           unreadable: { parts: Array.from({ length: 16 }, (_, scope) => part(`s${scope}`)), headline: "y".repeat(1_022) } };
       });
       const subjects = [marked, ...others];
-      Object.assign(state, { subjects, gates: subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source })) });
+      Object.assign(state, { subjects });
       expect(rawTotal(h.unit("U-F").subjects)).toBe(1_048_576);
       await send("VPWP50", vpwp50("81_01_01", "函館地方気象台"));
     };
