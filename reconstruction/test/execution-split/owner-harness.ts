@@ -32,11 +32,11 @@ type Held = (place: ExecutionPlace, reply: OwnerReply) => boolean;
 // P3-UWR-AC10(8): owner の checkpoint I/O の呼出しのうち、まだ終わっていないもの。settle() はそれが全部終わるまで待つ。試験が
 // 意図して止める呼出しは、その fake の中で park(gate) を同期の部分で呼んで登録し、gate が解けるまでは待たない。無いと、即時の
 // 保存（AC03）と留保（AC04）で settle() の後に保存の返信や入力が未適用で残る。
-type Io = { parked: number };
+type Io = { readonly kind: string; readonly startedMs: number; parked: number };
 let calling: Io | null = null;
 function trackedFileSystem(fileSystem: CheckpointFileSystem, pending: Set<Io>): CheckpointFileSystem {
-  const track = <T>(call: () => Promise<T>): Promise<T> => {
-    const io: Io = { parked: 0 };
+  const track = <T>(kind: string, call: () => Promise<T>): Promise<T> => {
+    const io: Io = { kind, startedMs: realNow(), parked: 0 };
     pending.add(io);
     calling = io;
     let promise: Promise<T>;
@@ -47,11 +47,11 @@ function trackedFileSystem(fileSystem: CheckpointFileSystem, pending: Set<Io>): 
   };
   // Methods are called on the given object: a class-based fake keeps them on its prototype, which a spread would drop.
   return { readFile: (path) => fileSystem.readFile(path), unlinkSync: (path) => fileSystem.unlinkSync(path),
-    mkdir: (path) => track(() => fileSystem.mkdir(path)),
-    rename: (from, to) => track(() => fileSystem.rename(from, to)),
-    syncDirectory: (path) => track(() => fileSystem.syncDirectory(path)),
-    open: (path) => track(() => fileSystem.open(path).then((handle) => ({ write: (data: Uint8Array) => track(() => handle.write(data)),
-      sync: () => track(() => handle.sync()), close: () => track(() => handle.close()) }))) };
+    mkdir: (path) => track("mkdir", () => fileSystem.mkdir(path)),
+    rename: (from, to) => track("rename", () => fileSystem.rename(from, to)),
+    syncDirectory: (path) => track("syncDirectory", () => fileSystem.syncDirectory(path)),
+    open: (path) => track("open", () => fileSystem.open(path).then((handle) => ({ write: (data: Uint8Array) => track("write", () => handle.write(data)),
+      sync: () => track("sync", () => handle.sync()), close: () => track("close", () => handle.close()) }))) };
 }
 
 // A test's gate inside a checkpoint file-system fake: the call that awaits it is not waited for by settle() until it
@@ -157,7 +157,7 @@ function harnessedRoot(config: AppConfig, codecs: CodecMap<RuntimeUnitStates> = 
         await new Promise((done) => setImmediate(done));
         if (failures.length !== 0) throw failures.shift();
         quiet = before === 0 && requests.length + replies.length === 0 && !ioRunning() ? quiet + 1 : 0;
-        if (quiet < turns && realNow() > limit) throw new Error(`settle(): not settled after ${settleLimitMs} ms (owner checkpoint I/O not parked?)`);
+        if (quiet < turns && realNow() > limit) throw new Error(`settle(): not settled after ${settleLimitMs} ms: requests ${requests.length}, replies ${replies.length}, unfinished I/O [${[...pendingIo].filter((io) => io.parked === 0).map((io) => `${io.kind} ${Math.round(realNow() - io.startedMs)} ms`).join(", ")}], parked at a gate ${[...pendingIo].filter((io) => io.parked !== 0).length}`);
       }
     },
     flush,

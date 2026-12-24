@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "102c2ff8ec81a221856c368af1cd44b214f9bb57b737aded35867e29e0c7da95",
+    "sha256": "0636fc6bff25b947a61dd6d99a9fd3438a436343172012282ba982b5a8921eb8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -230,7 +230,7 @@
           "reconstruction/test/disaster/runner.ts:810 «abc2216e2d0eaee3»",
           "reconstruction/test/disaster/runner.ts:729 «7f3e4a2f71a09085»",
           "reconstruction/test/disaster/runner.ts:680 «e172a8b969f21df8»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:343 «a9c3b751af23fa0c»",
+          "reconstruction/test/final-gate/persona-scenes.test.ts:335 «a9c3b751af23fa0c»",
           "reconstruction/src/display/chrome-eew/client.ts:99 «1369dc56229ccbdd»",
           "reconstruction/src/display/chrome-eew/client.ts:149 «7b0bdcb63b7e2604»",
           "reconstruction/src/display/chrome-eew/client.ts:155 «7526900a5990a6d8»",
@@ -254,7 +254,7 @@
           "reconstruction/src/display/screen/index.html:19 «ad38a13e13fba024»",
           "reconstruction/src/display/screen/index.html:22 «54a7602dc93dcf36»",
           "reconstruction/test/screen/smoke.mjs:330 «e164af5332ae77bd»",
-          "reconstruction/test/final-gate/persona-scenes.test.ts:583 «0c168c8c2b9809c6»"
+          "reconstruction/test/final-gate/persona-scenes.test.ts:575 «0c168c8c2b9809c6»"
         ]
       },
       {
@@ -273,8 +273,8 @@
         "requirement": "配送（統合担当）: (1) «» の付け直し（実装担当は触らない）: 発注 3 は runner.ts の :630 より後ろ（引く定義の SceneScreen :630・ScreenInput :637 を含む）と、:372・:392・:483 の行の中（行を足さない、P4-PWT3-D-WIRE=A）だけを変える。他の契約の meta.contractTypeRef・evidenceRefs・referenceIds に残る runner.ts と persona-scenes.test.ts の行の引用は 0 件で（main 88d681ee。前の契約の :748・:771・:812 ほかと persona-scenes.test.ts:397 は P4-CONTRACT-PATH-REFS-001 で path だけになった）、付け直す物は無い。配送の木で残っている行の引用だけを照合する。本契約の evidenceRefs も配送の木で取り直す。行がずれただけなら reanchor-target.py、字が変わったら中身を読んでから付け直し、改めた契約の meta.sha256 を取り直す (2) 原文の改訂（行の中の書き換え、行を足さない）: 発注 3 で p3-final-gate.json の P3-FG-D-SCENE-TEXT（:148 の行の中）の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: 演じ手の画面は新しい描画の行〔P4-PLAN-D-WALK-SCREEN=A〕。snapshot の決まった欄の写しは評価者の file だけに残る。3b3 の試験 (i)〜(iii) は screenOf と一緒に引いた】』（3b3 の試験は testMapping に無く Q-FG-ORDER3-DELIVERY に記録がある）と、p4-persona-walk-tools.json の P4-PWT-T05 の behavior の末尾に、1 つ目の期待を評価者の fullScreen から読む形に替え、演じ手の画面の 3 欄の期待を外した注記と、同じ file の P4-PWT-AC05 の requirement（:364 の行の中）の (2) の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: 発注 3 から演じ手の画面は新しい描画の行〔P4-PLAN-D-WALK-SCREEN=A〕。full の分野に 3 欄を添える (2) の義務は発注 3 で終わり、3 欄は評価者の fullScreen に残る。確認状態の行が演じ手に見えるかは描画の行の関数が返す行に依り、場面の口で補わない〔P4-PERSONA-WALK-TOOLS-003 の AC01 (2)〕】』と、«» の無い runner.ts:657〜:658（SCREEN_LIMITS）を引く p4-uq-quake-rows-tables.md:218・:288 と p4-uq-quake-rows.json:190 の行の中の末尾に『【P4-PERSONA-WALK-TOOLS-003 の注記: SCREEN_LIMITS は発注 3 で screenOf と一緒に引いた】』 (3) check-contract・check-sequences・check-manifest が PASS（WARN は baseOid=unassigned の契約だけ）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-final-gate.json:148 «41d9fc729ba46935»",
-          "reconstruction/contracts/p4-persona-walk-tools.json:462 «3364a3e5ff509c02»",
-          "reconstruction/contracts/p4-persona-walk-tools.json:364 «f8d29f1f6ac6a43b»"
+          "reconstruction/contracts/p4-persona-walk-tools.json:462 «314899252630f751»",
+          "reconstruction/contracts/p4-persona-walk-tools.json:364 «5ba223133d31ee37»"
         ]
       }
     ],

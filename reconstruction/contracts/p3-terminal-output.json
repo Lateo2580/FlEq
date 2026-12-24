@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6c0fcf6019eca446611ae3df729d70b52ee5e298",
-    "sha256": "76d4b3e8dbbd37c4d753f5f2f819f161b709ca1e0e48ab4bb5283fa6e9c78795",
+    "sha256": "d1b7a336afffb9d66e7d6c954b49286689ee34edbff902de10e1a2572d35d700",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -734,7 +734,7 @@
           "P3-TO-AC02",
           "P3-TO-AC01"
         ],
-        "behavior": "契約境界（O02 の製品経路）。reconstruction/test/terminal/stall.test.ts で、node reconstruction/cli/fleq.mjs watch を FLEQ_WATCH_PORT=0 で起こし、標準出力の pipe を読まない（標準エラーの 1 行だけ読む）。繋がった後に、本文を 1 つずつ変えた VXSE53（phase7_5 の大きい報から City を外したもの）を 25 本ごとに表示の updatedAt で受信が追いつくのを待ちながら /inject へ送り（応答はどれも 200 sent。一度に送ると host の mailbox の件数の上限で WS が切られるため）、最後の 1 本の updatedAt が表示の /snapshot に出る（受信が止まらない）。その後に標準出力を読み始めると「件の表示を省きました」の行が出る。後始末は RW2 の試験と同じ（quit か SIGTERM）"
+        "behavior": "契約境界（O02 の製品経路）。reconstruction/test/terminal/stall.test.ts で、node reconstruction/cli/fleq.mjs watch を FLEQ_WATCH_PORT=0 で起こし、標準出力の pipe を読まない（標準エラーの 1 行だけ読む）。繋がった後に、本文を 1 つずつ変えた VXSE53（phase7_5 の大きい報から City を外したもの）を 25 本ごとに、表示の /snapshot の地震の件数の見出し（activeCount）で受信が追いつくのを待ちながら /inject へ送り（応答はどれも 200 sent。一度に送ると host の mailbox の件数の上限で WS が切られるため）、300 本の全部が表示の /snapshot の地震の件数の見出し（activeCount）に数えられる（受信が止まらない）。その後に標準出力を読み始めると「件の表示を省きました」の行が出る。後始末は RW2 の試験と同じ（quit か SIGTERM）"
       },
       {
         "testId": "P3-TO-T08",

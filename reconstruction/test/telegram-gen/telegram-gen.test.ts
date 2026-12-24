@@ -7,6 +7,7 @@ import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { parseSeismic } from "../../src/domains/seismic/seismic";
 import { parseTsunami } from "../../src/domains/tsunami/tsunami";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { reduceEewUnit } from "../../src/units/eew/eew-unit";
 import { reduceSeismicUnit, toSeismicView } from "../../src/units/seismic/seismic-unit";
 import { reduceTsunamiUnit } from "../../src/units/tsunami/tsunami-unit";
@@ -52,8 +53,7 @@ function made(input: Record<string, unknown>) {
 }
 
 function eewState(): EewUnitState {
-  return { schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [], unreadableNotices: [],
-    persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } };
+  return initialUnits["U-E"];
 }
 
 describe("telegram-gen", () => {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4e11b25760e9b9e59a071c0ad2d1969d63c8c1de",
-    "sha256": "94ca978db9fa4f6ef01ff19badcc1d13bf692154634d2d2259b0f0c089b1ac4b",
+    "sha256": "051c738b9f04bd9c5321c2c114103789a159d7564b40bfb9d2b880303b1615f0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -69,7 +69,7 @@
         "id": "Q-RRC-TEST",
         "status": "closed",
         "source": "起草（2026-11-13）。probe（~/dev/fleq-vault-archive/2026-11-12-night/hz-repro/rain-recovery-cancel-probe.test.ts）と recovery-host.test.ts の突き合わせ",
-        "closed": "probe は repo の外にあるので、統合担当が委譲文に本文を貼り、T01 の behavior に probe 無しでも組める手順を書いた。probe は端末の 60 秒を実時間で待ち、3 本で約 300 秒かかった。端末の期限は端末の clock の単調時計だけで数える（output.ts の 597 行）ので、端末に host と別の clock を渡し、採用の後に端末の clock だけを 61 秒進めれば次の tick で期限を越える。取り直しの 60 秒の間隔（composition-root.ts の RECOVERY_GAP_MS、this.clock() で数える）は host の clock なので、T01 は実時間で待つ。host の clock を進める形は、owner の業務の時刻と U-B の holdUntil に効くので使わない。r1（2026-11-13、ヘルツと Opus の起草レビュー）: probe の本体 2 の列（一覧の応答を止める）は open の前に live が基点へ入り当て直しを通らないので、T03 は本文の応答を止める列に替え、取消を live の報より古い版にして (3) の抜けが赤になる形にした（AC03 (3)）。T02 は T04 (a) と T03 の 60 秒の後の 1 ブロックで足りるので削った",
+        "closed": "probe は repo の外にあるので、統合担当が委譲文に本文を貼り、T01 の behavior に probe 無しでも組める手順を書いた。probe は端末の 60 秒を実時間で待ち、3 本で約 300 秒かかった。端末の期限は端末の clock の単調時計だけで数える（output.ts の 597 行）ので、端末に host と別の clock を渡し、採用の後に端末の clock だけを 61 秒進めれば次の tick で期限を越える。取り直しの 60 秒の間隔（composition-root.ts の RECOVERY_GAP_MS、this.clock() で数える）は host の clock なので、T01 は、速報を受ける前は時計を進めて待ちを飛ばし、受けた後は実時間で待つ（P4-TEST-UPKEEP-001 の AC05 (2)）。host の clock を進める形は、owner の業務の時刻と U-B の holdUntil に効くので使わない。速報を受ける前だけは、業務の時計と単調時計を同じだけ進める（P4-TEST-UPKEEP-001 の AC05 (2)。速報の前なので待たせている記録がまだ無い。owner の業務の時計は要求ごとに渡す時計を基にするので、両方を同じだけ進めれば、受けた後の差は変わらない）。r1（2026-11-13、ヘルツと Opus の起草レビュー）: probe の本体 2 の列（一覧の応答を止める）は open の前に live が基点へ入り当て直しを通らないので、T03 は本文の応答を止める列に替え、取消を live の報より古い版にして (3) の抜けが赤になる形にした（AC03 (3)）。T02 は T04 (a) と T03 の 60 秒の後の 1 ブロックで足りるので削った",
         "remaining": "実装の木で 1 本の時間を測って成果物に書く"
       },
       {
@@ -267,7 +267,7 @@
         "referenceIds": [
           "P3-RRC-AC01"
         ],
-        "behavior": "受入（AC01 の場面）。新設の reconstruction/test/recovery/rain-recovery-cancel.test.ts に置く。統合担当が実装の委譲文に貼る probe（hz-repro/rain-recovery-cancel-probe.test.ts）の「本体 1」を元に組む。probe が無くても組める手順: 本物の host（startP2Host）と本物の端末（createTerminalOutput、debug: true、端末の clock は host と別の関数）をつなぎ、偽物は dmdata の 2 つだけにする。WS は 127.0.0.1 の ws の WebSocketServer で、繋がるたびに start（classifications は telegram.weather）を送る。REST は node:https を vi.mock して、一覧（api.dmdata.jp）と本文（data.api.dmdata.jp、取消の XML）に答える。dmdata-rest の listSockets・closeSocket・startSocket は recovery-host.test.ts と同じ形で mock する。composition-root を継承した class で root を取り、recoveryAdopted を包んで U-B の採用を数える。時刻の列（壁時計は試験の clock、例は 2026-08-21）: 起動の取り直しが終わる → 次の取り直しの許し（root の recoveryNotBefore、RECOVERY_GAP_MS の 60 秒）の 15 秒前の 16:33:14 に、WS で fixture phase6b_VPOA50_JPTC202608211633_202608211633 を送る → 端末に「対応報を待つ」の debug 行が出るのを待つ → WS を切る → 一覧に同じ EventID の取消（fixture の InfoType を取消に、ReportDateTime を 16:33:15、Control/DateTime を 07:33:20Z に替えた XML。一覧の行は rest/telegram-list-vtse41-real.json の 1 行目の head.type を VPOA50 に、xmlReport.head.eventId を同じ EventID に、id を 96 字の値に、url を https://data.api.dmdata.jp/v1/<その id> に、receivedTime を取消の受信時刻（16:33:16、取消の発表の 1 秒後の ISO の字）に替えたもの。receivedTime を替えないと fixture の 17 行の 2026-07-28T09:10:11.291Z が残り、recovery.ts の 407 行の取得の下限 fetchFromMs で行が外れて本文を取りに行かない）を載せる → 繋ぎ直し → 取消の本文を取り、U-B の採用を待つ。前提（緑のまま）: A 端末の「対応報を待つ」の行 B 取消の本文を取り、U-B の採用が端末の 60 秒より前、停止の保存で U-B の記録が cancelled・origin recovery・取消 C 並びが「受信 < 切断 < 取消の発表 < 採用」。本体: 採用の後に端末の clock だけを 61 秒進め、次の tick の後に、端末に「記録的短時間大雨」の帯と本文が 0 行（直す前は 2 行で赤）。取り直しの 60 秒の間隔は host の clock なので実時間で待ち、1 本で約 50 秒かかる（timeout は 150 秒）"
+        "behavior": "受入（AC01 の場面）。新設の reconstruction/test/recovery/rain-recovery-cancel.test.ts に置く。統合担当が実装の委譲文に貼る probe（hz-repro/rain-recovery-cancel-probe.test.ts）の「本体 1」を元に組む。probe が無くても組める手順: 本物の host（startP2Host）と本物の端末（createTerminalOutput、debug: true、端末の clock は host と別の関数）をつなぎ、偽物は dmdata の 2 つだけにする。WS は 127.0.0.1 の ws の WebSocketServer で、繋がるたびに start（classifications は telegram.weather）を送る。REST は node:https を vi.mock して、一覧（api.dmdata.jp）と本文（data.api.dmdata.jp、取消の XML）に答える。dmdata-rest の listSockets・closeSocket・startSocket は recovery-host.test.ts と同じ形で mock する。composition-root を継承した class で root を取り、recoveryAdopted を包んで U-B の採用を数える。時刻の列（壁時計は試験の clock、例は 2026-08-21）: 起動の取り直しが終わる → 次の取り直しの許し（root の recoveryNotBefore、RECOVERY_GAP_MS の 60 秒）の 15 秒前の 16:33:14 に、WS で fixture phase6b_VPOA50_JPTC202608211633_202608211633 を送る → 端末に「対応報を待つ」の debug 行が出るのを待つ → WS を切る → 一覧に同じ EventID の取消（fixture の InfoType を取消に、ReportDateTime を 16:33:15、Control/DateTime を 07:33:20Z に替えた XML。一覧の行は rest/telegram-list-vtse41-real.json の 1 行目の head.type を VPOA50 に、xmlReport.head.eventId を同じ EventID に、id を 96 字の値に、url を https://data.api.dmdata.jp/v1/<その id> に、receivedTime を取消の受信時刻（16:33:16、取消の発表の 1 秒後の ISO の字）に替えたもの。receivedTime を替えないと fixture の 17 行の 2026-07-28T09:10:11.291Z が残り、recovery.ts の 407 行の取得の下限 fetchFromMs で行が外れて本文を取りに行かない）を載せる → 繋ぎ直し → 取消の本文を取り、U-B の採用を待つ。前提（緑のまま）: A 端末の「対応報を待つ」の行 B 取消の本文を取り、U-B の採用が端末の 60 秒より前、停止の保存で U-B の記録が cancelled・origin recovery・取消 C 並びが「受信 < 切断 < 取消の発表 < 採用」。本体: 採用の後に端末の clock だけを 61 秒進め、次の tick の後に、端末に「記録的短時間大雨」の帯と本文が 0 行（直す前は 2 行で赤）。取り直しの 60 秒の間隔は host の clock で、速報を受ける前の分だけ時計を進めて飛ばす（1 本の所要は MacBook で 80.2 秒から 35.1 秒。timeout は 150 秒）"
       },
       {
         "testId": "P3-RRC-T03",
@@ -335,7 +335,7 @@
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "全 reconstruction 試験（T01 は取り直しの間隔の実時間の待ちがあり、約 50 秒かかる）"
+        "purpose": "全 reconstruction 試験"
       },
       {
         "command": "npm run test:shuffle -- --config reconstruction/vitest.config.ts --maxWorkers=2",

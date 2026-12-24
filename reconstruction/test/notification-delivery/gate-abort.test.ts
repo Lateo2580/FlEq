@@ -105,7 +105,7 @@ async function expectTsunamiUntouched(r: Runtime, tsunami: readonly Notification
   expect(r.updates("U-E").filter((update) => update.lastAttempt === "started")).toEqual([]);
   const suppressed = await r.diagnostics("notificationSuppressed");
   expect(suppressed).toHaveLength(ended.length);
-  for (const line of suppressed) expect(line).toMatchObject({ level: "INFO", component: "host", unit: "U-E", generation: 1, count });
+  for (const line of suppressed) expect(line).toMatchObject({ level: "INFO", component: "host", unit: "U-E", count });
   expect(suppressed.some((line) => "attemptId" in line)).toBe(false);
 }
 

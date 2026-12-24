@@ -7,6 +7,7 @@ import type { EewUnitState } from "../../contracts/p2-eew-unit.types";
 import type { JsonValue, RuntimeState } from "../../contracts/p2-shared-runtime.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { eewUnitCodec, reduceEewUnit, toEewView } from "../../src/units/eew/eew-unit";
 import { toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
 import { toWeatherTimeseriesView } from "../../src/units/weather-timeseries/weather-timeseries-unit";
@@ -25,8 +26,7 @@ function material(xml: string, headType: string, inputId: string): DecodedMateri
   return decoded.material;
 }
 const fixture = (file: string) => readFileSync(`test/fixtures/${file}.xml`, "utf8");
-const emptyEew = (): EewUnitState => ({ schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [], unreadableNotices: [],
-  persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } });
+const emptyEew = (): EewUnitState => initialUnits["U-E"];
 function eewStep(state: EewUnitState, xml: string, headType: string, inputId: string) {
   return reduceEewUnit(state, { kind: "receive", material: material(xml, headType, inputId), clock: { wallTimeMs: reportTime(xml) + 1000, monotonicMs: 0 } });
 }

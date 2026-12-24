@@ -8,6 +8,7 @@ import type { OwnerReply } from "../../contracts/p3-execution-split.types";
 import type { TerminalReport } from "../../contracts/p3-terminal-output.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { terminalReport } from "../../src/terminal/material";
 import { createRenderer, width } from "../../src/terminal/format";
 import type { TerminalUnit } from "../../src/terminal/format";
@@ -36,8 +37,7 @@ function reportOf(path: string, unit: RuntimeUnitId, transform?: (xml: string) =
 }
 
 function emptyEew(): EewUnitState {
-  return { schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [], unreadableNotices: [],
-    persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } };
+  return initialUnits["U-E"];
 }
 
 // 噴火警戒レベル 5 の例（45_01_01 VFVO50 の Kind の Code と Name を書き換えた報）。44_01_01 は月間火山概況で段が普通になったため。

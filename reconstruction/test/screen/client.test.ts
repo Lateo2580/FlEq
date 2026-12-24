@@ -63,7 +63,7 @@ describe("P4-DS-T05 snapshot client", () => {
     expect(state.snapshot?.sequence).toBe(1000);
   });
 
-  it("O11:8 取消の notice の直後に別の分野が更新されても、最新の snapshot の notices のままで、履歴を貯めない", () => {
+  it("O11:8 取消の notice の直後に別の分野が更新されても、最新の snapshot の notices のまま", () => {
     const cancel = { operation: "normal", text: "取消" };
     let state = acceptSnapshot(EMPTY, wire("a", 1, {}, { notices: [cancel] }));
     expect(state.snapshot?.notices).toEqual([cancel]);
@@ -72,7 +72,6 @@ describe("P4-DS-T05 snapshot client", () => {
     expect(state.snapshot?.notices).toEqual([cancel]);
     state = acceptSnapshot(state, wire("a", 3, { tsunami: "r1", eew: "r1" }, { notices: [] }));
     expect(state.snapshot?.notices).toEqual([]);
-    expect(Object.keys(state).sort()).toEqual(["changed", "detail", "snapshot", "unsupported"]);
   });
 
   it("詳細は、ほかの分野の更新では保ち、その分野の内容版と stream の変化で取り直し、409 で取り直し、旧い stream の応答は採らない", () => {

@@ -7,6 +7,7 @@ import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { reduceWeatherTimeseriesUnit, weatherTimeseriesUnitCodec } from "../../src/units/weather-timeseries/weather-timeseries-unit";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { projectSnapshot } from "../../src/view-projector/view-projector";
 import type { SnapshotProjectionState } from "../../contracts/p2-snapshot-sse.types";
 import { decode, projectionInput, received, startup, step } from "../snapshot-sse/projection-fixture";
@@ -35,9 +36,7 @@ function material(file: string, name: string, hours: number, edit: (xml: string)
   if (decoded.kind !== "decoded") throw new Error(decoded.diagnostic.reason);
   return { material: decoded.material, at: reportAt(xml) + 60_000 };
 }
-const empty = (): WeatherTimeseriesUnitState => ({ schemaVersion: "p2-weather-timeseries-unit-v9", contentRevision: 0, subjects: [],
-  intents: [], persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null,
-    dirtySince: null } });
+const empty = (): WeatherTimeseriesUnitState => initialUnits["U-F"];
 
 const jst = (ms: number) => `${new Date(ms + 9 * 3_600_000).toISOString().replace(".000Z", "")}+09:00`;
 const decisionText = (item: WeatherTimeseriesUnitStep["decisions"][number]) => item.decision === "changed"

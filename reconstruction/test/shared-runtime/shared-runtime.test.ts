@@ -32,7 +32,7 @@ import { ingestXmlData } from "../../src/ingress/ingress";
 import { boundDiagnosticDetails, completeDiagnostic } from "../../src/runtime/runtime-diagnostic";
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
 import {
-  capturedOwner, checkpointResultOwner, deadlineOwner, receiveOwner, validateSemanticEnvelope,
+  capturedOwner, checkpointResultOwner, deadlineOwner, initialUnits, receiveOwner, validateSemanticEnvelope,
 } from "../../src/runtime/owner-runtime";
 import type { OwnerState, ParserCompletion } from "../../src/runtime/owner-runtime";
 import { fixtureState, ownerFixture } from "../checkpoint-shutdown/runtime-fixture";
@@ -53,7 +53,6 @@ const clock = { wallTimeMs: 1_780_650_000_001, monotonicMs: 12 } as const;
 const savedProgress: PersistenceStatus = Object.freeze({ kind: "saved", currentGeneration: 1, savedGeneration: 1,
   savedCapturedAt: 10, savedAckAt: 20, dirtySince: null });
 
-const noHistory = { counted: [], recent: [] } as const;
 function initialState(progress: PersistenceStatus = savedProgress): RuntimeState {
   const baseline = fixtureState({}, {}, "run");
   return {
@@ -64,23 +63,20 @@ function initialState(progress: PersistenceStatus = savedProgress): RuntimeState
       "U-B": { kind: "empty" }, "U-M": { kind: "empty" }, "U-Y": { kind: "empty" } },
     notificationProbeComplete: true,
     units: {
-      "U-E": { schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [], unreadableNotices: [], persistence: progress },
-      "U-W": { schemaVersion: "p2-weather-current-unit-v8", contentRevision: 0, national: {}, partials: [], histories: [], ownership: {},
-        tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [], notices: [], persistence: progress },
-      "U-F": { schemaVersion: "p2-weather-timeseries-unit-v9", contentRevision: 0, subjects: [], intents: [], persistence: progress },
+      "U-E": { ...initialUnits["U-E"], persistence: progress },
+      "U-W": { ...initialUnits["U-W"], persistence: progress },
+      "U-F": { ...initialUnits["U-F"], persistence: progress },
       // U-T, U-Q, U-N, U-V and U-L stay clean here: these cases describe the three earlier units (P3-C5-AC14, P3-C7, P3-C8, P3-C9 and P3-C10
       // add their rows only).
-      "U-T": { schemaVersion: "p3-tsunami-unit-v9", contentRevision: 0, forecasts: [], observations: [], intents: [], failureMarks: [], unreadableNotices: [], persistence: savedProgress },
-      "U-Q": { schemaVersion: "p3-seismic-unit-v13", contentRevision: 0, earthquakes: [], longPeriods: [], daily: {
-        normal: noHistory, training: noHistory, test: noHistory }, intents: [], failureMarks: [], persistence: savedProgress },
-      "U-N": { schemaVersion: "p3-nankai-unit-v8", contentRevision: 0, currents: [], information: [], intents: [], persistence: savedProgress },
-      "U-V": { schemaVersion: "p3-volcano-unit-v9", contentRevision: 0, alerts: [], eruptions: [], ashfalls: [], shortfalls: [],
-        scheduledAshfalls: [], batch: null, bulletins: [], intents: [], persistence: savedProgress },
-      "U-L": { schemaVersion: "p3-landslide-unit-v9", contentRevision: 0, currents: [], intents: [], persistence: savedProgress },
-      "U-R": { schemaVersion: "p3-flood-unit-v9", contentRevision: 0, currents: [], intents: [], persistence: savedProgress },
-      "U-B": { schemaVersion: "p3-briefing-unit-v8", contentRevision: 0, currents: [], intents: [], persistence: savedProgress },
-      "U-M": { schemaVersion: "p3-local-bulletins-unit-v7", contentRevision: 0, tornado: [], heat: [], transient: [], intents: [], persistence: savedProgress },
-      "U-Y": { schemaVersion: "p3-typhoon-unit-v7", contentRevision: 0, analysis: [], probability: [], intents: [], persistence: savedProgress },
+      "U-T": { ...initialUnits["U-T"], persistence: savedProgress },
+      "U-Q": { ...initialUnits["U-Q"], persistence: savedProgress },
+      "U-N": { ...initialUnits["U-N"], persistence: savedProgress },
+      "U-V": { ...initialUnits["U-V"], persistence: savedProgress },
+      "U-L": { ...initialUnits["U-L"], persistence: savedProgress },
+      "U-R": { ...initialUnits["U-R"], persistence: savedProgress },
+      "U-B": { ...initialUnits["U-B"], persistence: savedProgress },
+      "U-M": { ...initialUnits["U-M"], persistence: savedProgress },
+      "U-Y": { ...initialUnits["U-Y"], persistence: savedProgress },
     },
     checkpointAttempts: {}, deadlines: { "U-E": null, "U-W": null, "U-F": null, "U-T": null, "U-Q": null, "U-N": null, "U-V": null, "U-L": null,
       "U-R": null, "U-B": null, "U-M": null, "U-Y": null },
@@ -213,7 +209,7 @@ const temporary: string[] = [];
 const roots: { diagnostics: { flush(): Promise<void> } }[] = [];
 afterEach(async () => {
   for (const root of roots.splice(0)) await root.diagnostics.flush();
-  for (const path of temporary.splice(0)) await rm(path, { recursive: true, force: true, maxRetries: 3 });
+  for (const path of temporary.splice(0)) await rm(path, { recursive: true, force: true });
 });
 function config() {
   const path = mkdtempSync(join(tmpdir(), "fleq-c3a-runtime-"));
@@ -1327,5 +1323,30 @@ describe("P2 shared runtime", () => {
         material: { ...valid, inputId: long, reportDateTimeRaw: "" } }), clock, units()).diagnostics;
       expect(event).toMatchObject({ timestamp: clock.wallTimeMs, runId: "run", reason: "reportDateTimeMissing" });
     }
+  });
+});
+
+// 製品の空の値を手で書いた唯一の表。ほかの試験は最初の入力に initialUnits を使うので、そこへ誤って記録が入った事はここだけが見つける。
+describe("P4-TEST-UPKEEP-001", () => {
+  const clean = { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null };
+  const noHistory = { counted: [], recent: [] };
+  it.each(Object.entries({
+    "U-E": { schemaVersion: "p2-eew-unit-v5", current: [], gates: [], intents: [], notices: [], unreadableNotices: [] },
+    "U-W": { schemaVersion: "p2-weather-current-unit-v8", national: {}, partials: [], histories: [], ownership: {}, notices: [],
+      tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [] },
+    "U-F": { schemaVersion: "p2-weather-timeseries-unit-v9", subjects: [], intents: [] },
+    "U-T": { schemaVersion: "p3-tsunami-unit-v9", forecasts: [], observations: [], intents: [], failureMarks: [], unreadableNotices: [] },
+    "U-Q": { schemaVersion: "p3-seismic-unit-v13", earthquakes: [], longPeriods: [],
+      daily: { normal: noHistory, training: noHistory, test: noHistory }, intents: [], failureMarks: [] },
+    "U-N": { schemaVersion: "p3-nankai-unit-v8", currents: [], information: [], intents: [] },
+    "U-V": { schemaVersion: "p3-volcano-unit-v9", alerts: [], eruptions: [], ashfalls: [], shortfalls: [], scheduledAshfalls: [],
+      batch: null, bulletins: [], intents: [] },
+    "U-L": { schemaVersion: "p3-landslide-unit-v9", currents: [], intents: [] },
+    "U-R": { schemaVersion: "p3-flood-unit-v9", currents: [], intents: [] },
+    "U-B": { schemaVersion: "p3-briefing-unit-v8", currents: [], intents: [] },
+    "U-M": { schemaVersion: "p3-local-bulletins-unit-v7", tornado: [], heat: [], transient: [], intents: [] },
+    "U-Y": { schemaVersion: "p3-typhoon-unit-v7", analysis: [], probability: [], intents: [] },
+  } satisfies Record<RuntimeUnitId, object>))("P4-TUK-T01: %s の何も受けていない状態は、手で書いた空の値と同じ", (unit, empty) => {
+    expect(initialUnits[unit as RuntimeUnitId]).toStrictEqual({ ...empty, contentRevision: 0, persistence: clean });
   });
 });

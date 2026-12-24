@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "f342637179a4d2336bebd6d6d959acd3b238ed9a3879a0b85da80366e763840e",
+    "sha256": "73e4df98a6e17ea8481004eef2727cd49b3604aad511226f59c5003134c88d96",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -332,7 +332,7 @@
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "全 reconstruction 試験（C2 と AC07 の 6 本は skip、T01 regression は今と同じく通る）"
+        "purpose": "全 reconstruction 試験（C2 と AC07 の 6 本は skip。T01 regression の確かめは measure() の最初で流れ、普段は流れない（P4-TEST-UPKEEP-001 の AC02 (5)））"
       },
       {
         "command": "git diff --quiet -- reconstruction/src reconstruction/test/notification-delivery/evidence",

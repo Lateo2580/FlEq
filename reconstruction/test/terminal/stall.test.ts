@@ -61,15 +61,12 @@ describe("P3-TO-T07 端末が詰まっても受信を止めない（O02 の製�
       let first = await request(port, "POST", "/inject?type=VXSE53", bodyOf(0));
       for (let started = Date.now(); first.status === 503 && Date.now() - started < 20_000;) { await sleep(500); first = await request(port, "POST", "/inject?type=VXSE53", bodyOf(0)); }
       const statuses = [first.status];
-      // 秒を変えて送った 1 本の updatedAt（発表時刻を今に寄せた秒）が表示に出たら、そこまでの受信は進んでいる（P3-RW2-T01 と同じ読み）。
+      // 1 本が別の地震 1 件なので、地震の通常の行の件数が送った本数になったら、そこまでの受信は進んでいる（行の一覧は 55 行までで数えられない）。
       const sentAndShown = async (index: number) => {
-        await sleep(1_100);
-        const before = Math.floor(Date.now() / 1000) * 1000;
         statuses.push((await request(port, "POST", "/inject?type=VXSE53", bodyOf(index))).status);
-        const after = Math.floor(Date.now() / 1000) * 1000;
         return until(async () => {
           const snapshot = JSON.parse((await request(displayPort, "GET", "/snapshot")).text);
-          return (snapshot.current.earthquake.items as { updatedAt: number | null }[]).some((item) => item.updatedAt != null && item.updatedAt >= before && item.updatedAt <= after);
+          return (snapshot.current.earthquake.items as { operation: string; activeCount: number }[]).find((item) => item.operation === "normal")?.activeCount === index + 1;
         }, 60_000);
       };
       for (let index = 1; index < COUNT - 1; index += 1) {

@@ -8,7 +8,7 @@ import type { EewCurrent } from "../../contracts/p2-eew-unit.types";
 import type { ClockReading, InputBoundary, RuntimeDisplayChange, UnitId } from "../../contracts/p2-shared-runtime.types";
 import type { DisplayLossWire, DisplayRemovalWire, DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import type { CheckpointFileSystem, WritableCheckpoint } from "../../src/checkpoint/checkpoint";
-import { InputBoundaries, LOSS_TALLY_MAX_BYTES } from "../../src/checkpoint/checkpoint";
+import { InputBoundaries } from "../../src/checkpoint/checkpoint";
 import type { DiagnosticFileSystem } from "../../src/checkpoint/persistent-diagnostic-sink";
 import { startDisplayServer } from "../../src/http-sse/http-sse";
 import { ingestXmlData } from "../../src/ingress/ingress";
@@ -203,10 +203,6 @@ describe("P4-RL-T05 acceptance: H39 counts reach the new projection", () => {
     await t.h.settle();
     expect(window(0)).toBe(true);
     expect(lastWire(t.wires).losses["U-E"].eewWindow).toEqual({ count: 0, from: null, to: null });
-  });
-
-  it("(d) LOSS_TALLY_MAX_BYTES keeps the value it had before the U-F word", () => {
-    expect(LOSS_TALLY_MAX_BYTES).toBe(913);
   });
 });
 

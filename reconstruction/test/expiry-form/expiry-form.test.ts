@@ -117,7 +117,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
 
     // U-F: validUntil の到来で noActiveItems＋lapsed、報が「なし」の noActiveItems と保存→復元の後も見分ける（AC05 (6)）。
     const forecast = decodeWith("VPWP50", L.fixtureXml("81_02_01_260605_VPWP50_high_severity"), "uf-active");
-    const active = reduceWeatherTimeseriesUnit(emptyTimeseries(), { kind: "receive", material: forecast, clock: clock(at(forecast.reportDateTimeRaw)) });
+    const active = reduceWeatherTimeseriesUnit(initialUnits["U-F"], { kind: "receive", material: forecast, clock: clock(at(forecast.reportDateTimeRaw)) });
     const until = active.state.subjects[0].validUntil!;
     const lapsed = reduceWeatherTimeseriesUnit(active.state, { kind: "deadline", clock: clock(until) }).state;
     const decoded = weatherTimeseriesUnitCodec.decode(json(weatherTimeseriesUnitCodec.encode(lapsed)));
@@ -317,11 +317,6 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
       .toEqual(["expired", [], "expired", []]);
   });
 });
-
-function emptyTimeseries() {
-  return { schemaVersion: "p2-weather-timeseries-unit-v9" as const, contentRevision: 0, subjects: [], intents: [],
-    persistence: { kind: "saved" as const, currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } };
-}
 
 // P3-EF-T02（AC02・AC03・AC04・AC11）: 12 unit の表。各 unit に 1 報を受けさせ、表示の期限・retainUntil・intent の期限のどれも過ぎた時刻の
 // deadline・restore の入力を根拠ごとに当てる。

@@ -1,21 +1,18 @@
 import { readFileSync } from "node:fs";
 
 import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
-import type { ClockReading, PersistenceStatus } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { SeismicUnitState, SeismicUnitStep } from "../../contracts/p3-seismic-unit.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
-import { emptyDaily, reduceSeismicUnit } from "../../src/units/seismic/seismic-unit";
+import { initialUnits } from "../../src/runtime/owner-runtime";
+import { reduceSeismicUnit } from "../../src/units/seismic/seismic-unit";
 import manifest from "../../tools/corpus/manifest.json";
 
 // P3-UNIT-Q-001 の試験の共通部（Q-LIMIT の境界入力は fixture を焼かずに試験内で作る、T05）。
 
-const saved: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null,
-  savedAckAt: null, dirtySince: null };
-
 function emptyState(): SeismicUnitState {
-  return { schemaVersion: "p3-seismic-unit-v13", contentRevision: 0, earthquakes: [], longPeriods: [], daily: emptyDaily, intents: [],
-    failureMarks: [], persistence: saved };
+  return initialUnits["U-Q"];
 }
 function clock(wallTimeMs: number, monotonicMs = 0): ClockReading {
   return { wallTimeMs, monotonicMs };

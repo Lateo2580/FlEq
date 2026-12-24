@@ -15,7 +15,7 @@ import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
-import { intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { initialUnits, intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { eewUnitCodec, reduceEewUnit, toEewView } from "../../src/units/eew/eew-unit";
 import { freshState } from "../../src/units/notice-mark";
 import { fixtureDriver, recordingNotificationAdapter } from "../checkpoint-shutdown/runtime-fixture";
@@ -27,11 +27,7 @@ import type { Harness } from "../execution-split/owner-harness";
 const BASE_TIME = 1_713_363_299_001;
 
 function emptyState(): EewUnitState {
-  return {
-    schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [], unreadableNotices: [],
-    persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0,
-      savedCapturedAt: null, savedAckAt: null, dirtySince: null },
-  };
+  return initialUnits["U-E"];
 }
 
 function decodeFixture(file: string, headType: "VXSE43" | "VXSE44" | "VXSE45",
@@ -1009,9 +1005,8 @@ describe("P2 EEW unit", () => {
     expect(restored.intents[0].expiresAt).toBe(BASE_TIME + 15_000);
     expect(receive(restored.state, second, BASE_TIME + 3).state.current[0].serial).toBe(2);
 
-    // Match the checked-in subset, not a hand-maintained copy of its semantic oracle.
-    const refs = corpus.meta.p2Subsets.find((item) => item.subsetId === "P2-O07-U-E-v1")!.stepRefs;
-    expect(refs).toEqual([15, 16, 17, 18].map((position) => `expected:O07:${position}`));
+    // 期待の中身は資料から読み、照らす 4 件は番号で固定する（資料の一覧が短くなっても 4 件を必ず照らす。P4-TUK-AC02 (2)）。
+    const refs = [15, 16, 17, 18].map((position) => `expected:O07:${position}`);
     const decision = accepted.decisions[0];
     const actual = [
       { decision: null, effective: null, subjects: [], intents: initial.intents.length !== 0, notices: false },

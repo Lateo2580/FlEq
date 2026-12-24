@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
-import type { ClockReading, JsonValue, RuntimeUnitDeadline } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading, JsonValue, RuntimeDisplayChange, RuntimeUnitDeadline } from "../../contracts/p2-shared-runtime.types";
+import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
 import type { UnitTable } from "../../contracts/p3-unit-table.types";
 import type { CheckpointFileSystem } from "../../src/checkpoint/checkpoint";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
@@ -73,10 +74,14 @@ describe("P3-DISASTER-CAPACITY-001 stage 1", () => {
     const base = Date.parse("2026-07-01T00:00:00+09:00");
     const frames = Array.from({ length: EVENT_LIMIT + 1 }, (_, index) =>
       frame(base + index * 2_000, "VXSE52", variant("32-35_01_02_240613_VXSE52", base + index * 2_000, { eventId: String(20260701000000 + index) })));
-    const { result } = await runStage1(ready("T01", frames, base + 26 * HOUR));
+    // 上限の 2 件手前から始め、残りの 3 通（上限の 1 件手前・上限ちょうど・越える 1 通）を流す。終わりは消えた記録の本来の期限（base + DAY）の後。
+    const unit = linkedUnitTable["U-Q"], start = startingState(initialUnits["U-Q"], frames.slice(0, -3), unit.reduce);
+    const units: UnitTable = { ...linkedUnitTable, "U-Q": { ...unit, reduce: (state, input) =>
+      input.kind === "receive" && input.material.inputId === SEED ? start.step : unit.reduce(state, input) } };
+    const { result } = await runStage1(ready("T01", frames.slice(-3), base + DAY + MINUTE), { units, prepare: start.prepare });
     expect(result["status"]).toBe("Fail");
     expect(listOf(result, "losses")).toEqual([{ subject: "normal/VXSE52/20260701000000", unit: "U-Q", operation: "normal",
-      atMs: base + EVENT_LIMIT * 2_000, inputId: `input-${EVENT_LIMIT + 1}`, reason: "seismicCapacityEvicted", deadlineMs: base + DAY, counted: true }]);
+      atMs: base + EVENT_LIMIT * 2_000, inputId: "input-3", reason: "seismicCapacityEvicted", deadlineMs: base + DAY, counted: true }]);
     expect(recordOf(recordOf(result["evictions"])["total"])["U-Q"]).toBe(1);
   }, 180_000);
 
@@ -155,7 +160,10 @@ describe("P3-DISASTER-CAPACITY-001 stage 1", () => {
     const base = Date.parse("2026-07-01T00:00:00+09:00");
     const eew = Array.from({ length: 513 }, (_, index) =>
       frame(base + index * 1_000, "VXSE45", variant("77_01_01_240613_VXSE45", base + index * 1_000, { eventId: String(20260701000000 + index) })));
-    const { result: urgent } = await runStage1(ready("T04b", eew, base + 513_000));
+    const eewUnit = linkedUnitTable["U-E"], eewStart = startingState(initialUnits["U-E"], eew.slice(0, -3), eewUnit.reduce);
+    const { result: urgent } = await runStage1(ready("T04b", eew.slice(-3), base + 513_000), { prepare: eewStart.prepare,
+      units: { ...linkedUnitTable, "U-E": { ...eewUnit, reduce: (state, input) =>
+        input.kind === "receive" && input.material.inputId === SEED ? eewStart.step : eewUnit.reduce(state, input) } } });
     expect(urgent["status"]).toBe("Fail");
     // U-E は報ごとの時刻を書かず件数だけ（P3-DC-AC01 (4)）。
     expect([urgent["eewRejections"], listOf(urgent, "rejections"), recordOf(urgent["pass"])["inputRejections"]]).toEqual([1, [], 1]);
@@ -166,10 +174,13 @@ describe("P3-DISASTER-CAPACITY-001 stage 1", () => {
       const at = base + index * 60_000;
       return frame(at, "VPWW57", variant("15_16_02_251222_VPWW57", at, { office: `試験気象台${index < 384 ? index : 384}` }));
     });
-    const { result: partial } = await runStage1(ready("T04a", weather, base + 387 * 60_000));
+    const weatherUnit = linkedUnitTable["U-W"], weatherStart = startingState(initialUnits["U-W"], weather.slice(0, -4), weatherUnit.reduce);
+    const { result: partial } = await runStage1(ready("T04a", weather.slice(-4), base + 387 * 60_000), { prepare: weatherStart.prepare,
+      units: { ...linkedUnitTable, "U-W": { ...weatherUnit, reduce: (state, input) =>
+        input.kind === "receive" && input.material.inputId === SEED ? weatherStart.step : weatherUnit.reduce(state, input) } } });
     expect(partial["status"]).toBe("Fail");
     expect(listOf(partial, "rejections").map(recordOf).map((item) => [item["inputId"], item["unit"], item["kind"]]))
-      .toEqual([["input-385", "U-W", "unavailable"], ["input-386", "U-W", "unavailable"]]);
+      .toEqual([["input-3", "U-W", "unavailable"], ["input-4", "U-W", "unavailable"]]);
     expect(listOf(partial, "unresolved").map(recordOf).map((item) => item["counts"])).toEqual([{ "U-W": { marks: 1, unconfirmed: 0 } }]);
   }, 180_000);
 
@@ -271,9 +282,13 @@ describe("P3-DISASTER-CAPACITY-001 stage 1", () => {
         return `<Area><Name>${name}${"x".repeat(take)}</Name>`;
       });
     };
+    // U-Q の 3 件を持つ状態から始め、境を動かす津波の 1 通だけを流す。
+    const unit = linkedUnitTable["U-Q"], quakes = startingState(initialUnits["U-Q"], inputs.filter((item) => item.headType === "VXSE53"), unit.reduce);
+    const units: UnitTable = { ...linkedUnitTable, "U-Q": { ...unit, reduce: (state, input) =>
+      input.kind === "receive" && input.material.inputId === SEED ? quakes.step : unit.reduce(state, input) } };
     const boundary = async (chars: number) => {
-      const { result: run } = await runStage1(ready("T09c", [...inputs.filter((item) => item.headType === "VXSE53"), frame(forecastAt, "VTSE41", padded(chars))],
-        t0 + 10 * MINUTE, [], [t0 + 10 * MINUTE]));
+      const { result: run } = await runStage1(ready("T09c", [frame(forecastAt, "VTSE41", padded(chars))], t0 + 10 * MINUTE, [], [t0 + 10 * MINUTE]),
+        { units, prepare: quakes.prepare });
       return { summarized: recordOf(run["summaries"])["U-Q"] != null, transitions: listOf(run, "summaryTransitions").map(recordOf) };
     };
     let low = 0, high = 48_000;
@@ -360,6 +375,35 @@ function failingOnce(): CheckpointFileSystem {
       let bytes = new Uint8Array();
       return { write: async (data) => { bytes = data.slice(); }, sync: async () => {}, close: async () => { files.set(path, bytes); } };
     } };
+}
+
+// 上限の少し手前の始めの状態（P4-TUK-AC06 (2)）: 前の報を製品の reduce に順に通して作り、1 つの入力（SEED）で置く。境の報は筋書きで流す。
+// 製品の tick と同じく、期限の来た記録は受信の前に回収する。画面へ送る差分は、残った subject の追加にまとめて一緒に返す（無いと次の差分の前が
+// 射影に無く、view-projector が止まる）。
+const SEED = "seed:1";
+type StartInput = Readonly<{ kind: "receive"; material: DecodedMaterial; clock: ClockReading }> | Readonly<{ kind: "deadline"; clock: ClockReading }>;
+type StartStep<S> = Readonly<{ state: S; nextDeadline: RuntimeUnitDeadline | null; displayChanges: readonly RuntimeDisplayChange[] }>;
+function startingState<S>(empty: S, frames: readonly Frame[], reduce: (state: S, input: StartInput) => StartStep<S>) {
+  let last: StartStep<S> = { state: empty, nextDeadline: null, displayChanges: [] };
+  const shown = new Map<string, RuntimeDisplayChange>();
+  const take = (input: StartInput) => {
+    last = reduce(last.state, input);
+    for (const change of last.displayChanges) {
+      const key = `${change.operation}/${change.subject}`;
+      if (change.after == null) shown.delete(key); else shown.set(key, { ...change, before: null });
+    }
+  };
+  for (const [index, { atMs, headType, body }] of frames.entries()) {
+    const clock: ClockReading = { wallTimeMs: atMs, monotonicMs: 1 };
+    const due = () => last.nextDeadline?.wallTimeMs != null && last.nextDeadline.wallTimeMs <= atMs;
+    if (due()) take({ kind: "deadline", clock });
+    if (due()) throw new Error("starting state: the deadline is still due after it was applied");
+    const decoded = decodeMaterial(envelope("start", headType, `start-${index}`, body, clock, index).payload.item);
+    if (decoded.kind !== "decoded") throw new Error("starting report did not decode");
+    take({ kind: "receive", material: decoded.material, clock });
+  }
+  return { step: { state: last.state, nextDeadline: last.nextDeadline, displayChanges: [...shown.values()], decisions: [], intents: [], outcomes: [], diagnostics: [], confirmationEvidence: [] },
+    prepare: (h: Harness, now: ClockReading) => submit(h, envelope(h.root.state.runId, frames[0].headType, SEED, frames[0].body, now, 100_000)) };
 }
 
 // T06(c) の前置き: U-T の reducer を直接回して、世代の上限の近くまで非 active の予報を積んだ state を作る（66 区域の解除済みで詰め、

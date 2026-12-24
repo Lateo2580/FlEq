@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { parseSeismic } from "../../src/domains/seismic/seismic";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { reduceEewUnit } from "../../src/units/eew/eew-unit";
 import type { GenerateInput } from "../../tools/telegram-gen/telegram-gen.mjs";
 import { choices, generateTelegrams } from "../../tools/telegram-gen/telegram-gen.mjs";
@@ -45,9 +46,7 @@ describe.skipIf(!process.env.FLEQ_JMA_CODES)("with the real code table", () => {
 
       const eew = generateTelegrams({ family: "VXSE45", ...source, areaCode } as GenerateInput);
       if (eew.kind !== "generated") throw new Error(eew.reason);
-      const step = reduceEewUnit({ schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [], unreadableNotices: [],
-        persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } },
-      { kind: "receive", material: decode(eew.reports[0].xml, "VXSE45"), clock: { wallTimeMs: Date.parse(eew.reports[0].xml.match(/<ReportDateTime>([^<]+)</)![1]), monotonicMs: 0 } });
+      const step = reduceEewUnit(initialUnits["U-E"], { kind: "receive", material: decode(eew.reports[0].xml, "VXSE45"), clock: { wallTimeMs: Date.parse(eew.reports[0].xml.match(/<ReportDateTime>([^<]+)</)![1]), monotonicMs: 0 } });
       expect(step.state.current[0].prediction.areas.map((a) => a.code)).toEqual([areaCode]);
     }
   });

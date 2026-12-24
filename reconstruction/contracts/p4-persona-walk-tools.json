@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "912e951aae9835dd0bf2f44a7424e3fe920481e9",
-    "sha256": "ffc998670b324a983afd0c69b98e5219036874bc5cde1ad6597238339c0947c7",
+    "sha256": "b5a40ddc24a91ceb05fa4ce1dd1a1f1f0896595f413666a8a389b4abf2f11ff1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -361,7 +361,7 @@
       },
       {
         "id": "P4-PWT-AC05",
-        "requirement": "【発注 2】persona-scenes.test.ts の接続の層・確認状態の行・T09 (2): (1) 接続の層（帳簿 N1.md:30）: AC09 の筋書きの場面の run にも、試行 2 と同じ形の始まりの操作（流し始めの時刻に watchEewWindow と connected）と、起動の取り直しの空の一覧を返す prepare（host と同じく startupPlan(classifications, restoredBoundaries, now) で unit と束を決める形で、決まった unit ごとに空の一覧、本文は取らない。classifications は人物の契約の区分〔発注 2 の時点は今の PERSONAS の人物、発注 3 で AC07 (1) の表〕。製品は契約の区分で束の型を絞る、recovery.ts:183。telegram.* の無い契約は startupPlan が null で、host と同じく attachRecovery を呼ばない）を渡す。AC09 の筋書きの場面の run には、接続から RECOVERY_GAP_MS（60 秒）と EEW_CONFIRM_MS（600 秒）の 2 点に tick を足す（製品は毎秒 tick する。毎秒にしないのは AC09 の長い筋書きの run の時間のため）。2 つの値は productMs が composition-root.ts:2437・:2441 の定義の行から読み、行の形が変わると例外で落ちる（黙って違う値にならない）。試行 2 は今どおり 1 秒ごと。W1 の筋書きが前日の 18:00 からでも 1 回 35 分の予算に収まるかは、発注 3 の発注前点検で統合担当が確かめる。無いと: AC09 の筋書きは接続の層が無く、確認状態が全部 startup のまま残る（shared-runtime.ts:220。消えるのは取り直しの採用〔composition-root.ts:2327〕と EEW の 10 分の確認だけ）ので、接続中なのに未確認の行が場面に出る (2) 確認状態の行（帳簿 T2-naoto.md:29）: 演じ手の file の screen の full の分野に、その分野の items の operation・confirmation・unconfirmed を添える（要約の分野と同じ 3 欄）。(1) と同じ発注で当てる（(1) より先だと AC09 の全分野に startup の行が出る）。無いと: 製品は items から『確認状態』の行を出す（client.ts・pure.ts）のに、場面に写らない (3) T09 (2)（P4-PWT-D-T09-MATCH=A、作者の裁定 2026-11-18 13:15）: 『AC09 の結果と gitHead も除いた本体の hash が一致』を『readScenario の digest が AC09 の結果の digest と一致』に替える。『AC09 の gitHead から reconstruction/src・reconstruction/test/disaster の差分が無い』はそのまま。index.json の ac09 の欄に digestMatches と sourceUnchanged を書く（bodyMatches は外す）",
+        "requirement": "【発注 2】persona-scenes.test.ts の接続の層・確認状態の行・T09 (2): (1) 接続の層（帳簿 N1.md:30）: AC09 の筋書きの場面の run にも、試行 2 と同じ形の始まりの操作（流し始めの時刻に watchEewWindow と connected）と、起動の取り直しの空の一覧を返す prepare（host と同じく startupPlan(classifications, restoredBoundaries, now) で unit と束を決める形で、決まった unit ごとに空の一覧、本文は取らない。classifications は人物の契約の区分〔発注 2 の時点は今の PERSONAS の人物、発注 3 で AC07 (1) の表〕。製品は契約の区分で束の型を絞る、recovery.ts:183。telegram.* の無い契約は startupPlan が null で、host と同じく attachRecovery を呼ばない）を渡す。AC09 の筋書きの場面の run には、接続から RECOVERY_GAP_MS（60 秒）と EEW_CONFIRM_MS（600 秒）の 2 点に tick を足す（製品は毎秒 tick する。毎秒にしないのは AC09 の長い筋書きの run の時間のため）。2 つの値は試験に直に書く（P4-TEST-UPKEEP-001 の AC02 (6) で改訂。値の境は recovery-adopt.test.ts と P3-ECF-T02 が見る）。試行 2 は今どおり 1 秒ごと。W1 の筋書きが前日の 18:00 からでも 1 回 35 分の予算に収まるかは、発注 3 の発注前点検で統合担当が確かめる。無いと: AC09 の筋書きは接続の層が無く、確認状態が全部 startup のまま残る（shared-runtime.ts:220。消えるのは取り直しの採用〔composition-root.ts:2327〕と EEW の 10 分の確認だけ）ので、接続中なのに未確認の行が場面に出る (2) 確認状態の行（帳簿 T2-naoto.md:29）: 演じ手の file の screen の full の分野に、その分野の items の operation・confirmation・unconfirmed を添える（要約の分野と同じ 3 欄）。(1) と同じ発注で当てる（(1) より先だと AC09 の全分野に startup の行が出る）。無いと: 製品は items から『確認状態』の行を出す（client.ts・pure.ts）のに、場面に写らない (3) T09 (2)（P4-PWT-D-T09-MATCH=A、作者の裁定 2026-11-18 13:15）: 『AC09 の結果と gitHead も除いた本体の hash が一致』を『readScenario の digest が AC09 の結果の digest と一致』に替える。『AC09 の gitHead から reconstruction/src・reconstruction/test/disaster の差分が無い』はそのまま。index.json の ac09 の欄に digestMatches と sourceUnchanged を書く（bodyMatches は外す）",
         "evidenceRefs": [
           "reconstruction/test/final-gate/persona-scenes.test.ts",
           "reconstruction/test/disaster/runner.ts",
@@ -459,7 +459,7 @@
         "referenceIds": [
           "P4-PWT-AC05"
         ],
-        "behavior": "【発注 2】実不具合（N1.md:30・T2-naoto.md:29）。repo の公開 fixture だけの小さい筋書き（ready() で組む）を、T09 と共有する sceneRun（AC05 (1) の接続の層と 2 点の tick）に通して流し、T09 と共有する actorFile で書いた場面で確かめる: 契約の区分の分野の normal の行は流し始めに確かめる（U-Q は接続から 60 秒の tick で確かめ直す）。U-E は 600 秒の tick で normal と training を確かめる（P3-REC-D-EEW-CONFIRM=B）。test の行と契約外の分野は startup のまま。full の分野に items の 3 欄が写る。productMs の読み（composition-root.ts の定義の行の形）も確かめる。T09 (2) の照合（AC05 (3)）は T09 の門つきの it の中で、統合担当の AC10 で確かめる"
+        "behavior": "【発注 2】実不具合（N1.md:30・T2-naoto.md:29）。repo の公開 fixture だけの小さい筋書き（ready() で組む）を、T09 と共有する sceneRun（AC05 (1) の接続の層と 2 点の tick）に通して流し、T09 と共有する actorFile で書いた場面で確かめる: 契約の区分の分野の normal の行は流し始めに確かめる（U-Q は接続から 60 秒の tick で確かめ直す）。U-E は 600 秒の tick で normal と training を確かめる（P3-REC-D-EEW-CONFIRM=B）。test の行と契約外の分野は startup のまま。full の分野に items の 3 欄が写る。T09 (2) の照合（AC05 (3)）は T09 の門つきの it の中で、統合担当の AC10 で確かめる"
       },
       {
         "testId": "P4-PWT-T06",
