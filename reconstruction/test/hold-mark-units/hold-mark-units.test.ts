@@ -60,7 +60,7 @@ const rows: readonly Row[] = [
     own: (step) => { const s = step.state.units["U-M"]!; return { records: s.heat, contentRevision: s.contentRevision, intents: s.intents.length }; },
     shown: (step) => step.views.flatMap((view) => view.unit === "U-M" ? view.heat : []),
     decide: (before, material, now) => receiveM(before.state.units["U-M"]!, material, at(now)).decisions },
-  { unit: "U-Y", place: "deferred", fixture: "10_05_01_200826_VPTW60", headType: "VPTW60",
+  { unit: "U-Y", place: "deferred", fixture: "10_05_01_200826_VPTW60", headType: "VPTW60", other: (xml) => xml.replace(/<EventID>[^<]*</, "<EventID>TC2099<"),
     own: (step) => { const s = step.state.units["U-Y"]!; return { records: s.analysis, contentRevision: s.contentRevision, intents: s.intents.length }; },
     shown: (step) => step.views.flatMap((view) => view.unit === "U-Y" ? view.analysis : []),
     decide: (before, material, now) => receiveY(before.state.units["U-Y"]!, material, at(now)).decisions },

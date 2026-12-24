@@ -181,6 +181,12 @@ describe("P3-UNIT-Y-001 U-Y reducer", () => {
     expect(tick(edge, sample.retainUntil - 1).state.analysis[0].effective).toBe("ended");
     expect(tick(expired.state, sample.retainUntil - 1).state.analysis).toBe(expired.state.analysis);
     expect(tick(expired.state, sample.retainUntil).state.analysis).toEqual([]);
+    // 実不具合の再発防止の型 P4-TF-T06（P4-TF-AC06 (1)、見直しのパート 5 の候補 31）: 期限の違う 2 件は、先の 1 件の期限が来ても、もう 1 件が同じ中身で残り、自分の期限で消える。
+    const two = send(edge, A01, compose(eventId("TC2099"), at("2020-09-28T16:00:00+09:00"))).state, second = two.analysis[1];
+    const firstGone = tick(two, until).state;
+    expect([firstGone.analysis[0], firstGone.analysis[1]]).toEqual([expect.objectContaining({ subject: TC2001, effective: "ended", endCause: "expired" }), second]);
+    expect(activeAnalysis(tick(firstGone, until + 10 * 60_000 - 1).state, second.subject)).toEqual(second);
+    expect(recordOf(tick(firstGone, until + 10 * 60_000).state, second.subject)).toMatchObject({ effective: "ended", endCause: "expired" });
     // 運用区分: training に替えた同じ報は別の subject で、normal の記録と交差しない。
     const both = send(send(emptyState(), A01).state, A01, status("訓練"));
     expect(both.state.analysis.map((item) => [item.operation, item.subject])).toEqual([["normal", TC2001], ["training", TC2001.replace("normal", "training")]]);
