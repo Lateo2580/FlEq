@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "198b7f45f82fb8ff4aa7fa3f87d6763d60269f6f0c4a33efaed4f8aad1d22c65",
+    "sha256": "cdcc1164a8c9771264b988d1bef589c145e9bc92d423f365b72680b4510a0aa1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -138,8 +138,8 @@
       "なし"
     ],
     "outOfScope": [
-      "N-04: 北海道・鹿児島・沖縄の府県予報区等（Code が 0000 で終わらない）の Code 00 の終了が、市町村等・市町村等をまとめた地域等の行に届かない（endingCodes、weather-current.ts:538〜:545。読み通しの N-04）。画面の出る・出ないが変わるので作者の分岐として別に立てる",
-      "W-16: 通知の府県名を区域 Code の先頭 2 桁で引く（weather-current-notice.ts:118。読み通しの W-16）",
+      "N-04: 北海道・鹿児島・沖縄の府県予報区等（Code が 0000 で終わらない）の Code 00 の終了が、市町村等・市町村等をまとめた地域等の行に届かない（endingCodes、weather-current.ts:538〜:545。読み通しの N-04）。画面の出る・出ないが変わるので作者の分岐として別に立てる → P4-WARNING-END-001 で処理ごと消す",
+      "W-16: 通知の府県名を区域 Code の先頭 2 桁で引く（weather-current-notice.ts:118。読み通しの W-16） → P4-AREA-NAME-001 で直した",
       "府県予報区等以外の Information（一次細分区域等・市町村等をまとめた地域等・市町村等・警報注意報種別毎）の Kind（今どおり読まない）",
       "VPNO50 の取消（:246）と Code 00 の終了の処理（:259〜:265）",
       "VPWS50・VPWW の枝の Kind の判定",

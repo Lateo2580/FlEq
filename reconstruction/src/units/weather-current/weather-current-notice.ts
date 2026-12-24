@@ -1,4 +1,4 @@
-import type { Operation } from "../../../contracts/p1-parser-boundary.types";
+import type { Operation, XmlElement } from "../../../contracts/p1-parser-boundary.types";
 import type {
   ClockReading, DiagnosticDetails, NoticeEvidence, NoticeKind, NoticeMark, NotificationIntent, ReportRef,
 } from "../../../contracts/p2-shared-runtime.types";
@@ -6,7 +6,9 @@ import type {
   WeatherCurrentInput, WeatherCurrentSnapshot, WeatherCurrentUnitState, WeatherCurrentUnitStep,
 } from "../../../contracts/p2-weather-current-unit.types";
 import type { WeatherCurrentNotice, WeatherCurrentNoticeTarget, WeatherCurrentNotificationPayload } from "../../../contracts/p3-weather-notice.types";
-import { attribute, children, first, text } from "../../decode-material/xml-read";
+import type { AreaCodeTable } from "../../../contracts/p4-gis-assets.types";
+import areaCodes from "../../../assets/gis/area-codes.v1.json";
+import { children, first, scalar, text } from "../../decode-material/xml-read";
 import { cut } from "../../domains/landslide/landslide";
 import { WARNING_TYPES, dirty, nextWeatherCurrentDeadline, seriesExists } from "../../domains/weather-current/weather-current";
 import {
@@ -98,42 +100,121 @@ function kindsOf(raised: readonly Raised[]): Kind[] {
   }
   return [...kinds.values()].sort((left, right) => right.level - left.level || compareText(left.code, right.code));
 }
-// 一次細分区域等の層に上がった区域があればその層だけ、無ければ最も粗い層（P3-WN-AC04 (2)）。府県・区域の Code の昇順。
-function shownCells(kind: Kind): Raised[] {
-  const layer = kind.cells.some((item) => item.layer === 1) ? 1 : Math.min(...kind.cells.map((item) => item.layer));
-  return kind.cells.filter((item) => item.layer === layer).sort((left, right) => compareText(left.areaCode, right.areaCode));
+
+// 区域が属す府県予報区等の Code（P4-ARN-AC01）。同じ Code が別の層にもあるので、層ごとに引く。
+const table: AreaCodeTable = areaCodes;
+const CITY_LAYER = 3;
+const PREFECTURE_NAMES: ReadonlyMap<string, string> = new Map(table.weatherPrefecture.map((item) => [item.code, item.name]));
+const areaKey = (layer: number, areaCode: string) => `${layer}\u0000${areaCode}`;
+const AREA_PREFECTURES = new Map<string, string>();
+// 先頭 2 桁の同じ府県予報区等が 2 つ以上なら null（01・46・47）。
+const SOLE_PREFECTURES = new Map<string, string | null>();
+for (const { code } of table.weatherPrefecture) {
+  AREA_PREFECTURES.set(areaKey(0, code), code);
+  SOLE_PREFECTURES.set(code.slice(0, 2), SOLE_PREFECTURES.has(code.slice(0, 2)) ? null : code);
+}
+// 上の層から順に入れる（下の層は 1 つ上の層の答えを引く）。
+for (const [layer, rows] of [[1, table.weatherPrimary.map((item) => [item.code, item.prefecture])], [2, table.weatherGroup.map((item) => [item.code, item.primary])],
+  [CITY_LAYER, table.weatherCity.map((item) => [item.code, item.group])]] as const)
+  for (const [code, parent] of rows) {
+    const prefecture = AREA_PREFECTURES.get(areaKey(layer - 1, parent));
+    if (prefecture != null) AREA_PREFECTURES.set(areaKey(layer, code), prefecture);
+  }
+// 表に無い Code と高潮予報区間は、先頭 2 桁の府県予報区等が 1 つだけならそれ。決められなければ null。
+const prefectureForecastAreaOf = (layer: number, areaCode: string): string | null =>
+  AREA_PREFECTURES.get(areaKey(layer, areaCode)) ?? SOLE_PREFECTURES.get(areaCode.slice(0, 2)) ?? null;
+
+// 並べる物（P4-ARN-AC07 (1)）: 府県予報区等・市町村等の Code の昇順に、上がった市町村等。市町村等が無い府県予報区等は、それ自体を 1 つ（city が null）。
+type Place = Readonly<{ prefecture: string; city: string | null }>;
+function placesOf(cells: readonly Raised[], prefectureOf: (item: Raised) => string | null): Place[] {
+  const cities = new Map<string, string[]>();
+  for (const item of cells) {
+    const prefecture = prefectureOf(item);
+    if (prefecture == null) continue;
+    const found = cities.get(prefecture) ?? [];
+    if (item.layer === CITY_LAYER) found.push(item.areaCode);
+    cities.set(prefecture, found);
+  }
+  return [...cities].sort(([left], [right]) => compareText(left, right)).flatMap(([prefecture, codes]): Place[] =>
+    codes.length === 0 ? [{ prefecture, city: null }] : codes.sort(compareText).map((city) => ({ prefecture, city })));
 }
 
-// 受けた報の Body の区域名を 1 回の走査で引く（上がった区域があるときだけ呼ぶ、P3-WN-AC13 (2)）。府県名は同じ報の府県予報区等の層の Name。
-function areaNames(material: Extract<WeatherCurrentInput, { kind: "receive" }>["material"], wanted: ReadonlySet<string>):
-  Readonly<{ prefectures: ReadonlyMap<string, string>; areas: ReadonlyMap<string, string> }> {
-  const prefectures = new Map<string, string>(), areas = new Map<string, string>();
-  for (const warning of children(first(material.xml, "Body"), "Warning")) {
-    const layer = (WARNING_TYPES as readonly string[]).indexOf(attribute(warning, "type") ?? "");
-    if (layer < 0) continue;
-    for (const item of children(warning, "Item")) for (const area of children(item, "Area")) {
-      const code = text(area, "Code"), name = text(area, "Name");
+// 1 つの種類の字。names は書ける場所の名前の数、text は先頭の shown 個だけを書いた字。
+type Line = Readonly<{ names: number; text: (shown: number) => string }>;
+// 種類の名前と数を先に残し、場所の名前は軽い種類の後ろから、入るまで落とす（P4-ARN-AC07）。上限に入る名前は 1 字＋「、」で多くて半分の数。
+function fitBody(prefix: string, lines: readonly Line[]): string {
+  for (let shown = Math.min(lines.reduce((sum, line) => sum + line.names, 0), NOTICE_BOUNDS.body / 2); ; shown--) {
+    let left = shown;
+    const body = prefix + lines.map((line) => {
+      const own = Math.min(left, line.names);
+      left -= own;
+      return line.text(own);
+    }).join(" / ");
+    if (shown === 0 || body.length <= NOTICE_BOUNDS.body) return cut(body, NOTICE_BOUNDS.body);
+  }
+}
+
+// 受理（weather-current.ts の elements）と同じく、接頭辞の付いた要素は別の要素として読まない（P4-ARN-AC02 (4)）。
+const named = (parent: XmlElement, name: string): XmlElement[] => children(parent, name).filter((node) => node.name === name);
+type AreaNames = Readonly<{ prefectures: ReadonlyMap<string, string>; firsts: ReadonlyMap<string, string>; cities: ReadonlyMap<string, string> }>;
+// 受けた報の Body の区域名を 1 回の走査で引く（上がった区域があるときだけ呼ぶ、P3-WN-AC13 (2)）。firsts は先頭 2 桁 → その最初の府県予報区等の Code。属性名は受理（weather-current.ts の attribute）と同じく大文字と小文字を区別しない。
+function areaNames(material: Extract<WeatherCurrentInput, { kind: "receive" }>["material"], wanted: ReadonlySet<string>): AreaNames {
+  const prefectures = new Map<string, string>(), firsts = new Map<string, string>(), cities = new Map<string, string>();
+  for (const body of named(material.xml, "Body")) for (const warning of named(body, "Warning")) {
+    const layer = (WARNING_TYPES as readonly string[]).indexOf(warning.attributes.find((item) => item.name.toLowerCase() === "type")?.value.trim() ?? "");
+    if (layer !== 0 && layer !== CITY_LAYER) continue;
+    for (const item of named(warning, "Item")) for (const area of named(item, "Area")) {
+      const [code] = named(area, "Code").map(scalar), [name] = named(area, "Name").map(scalar);
       if (code == null || name == null || name === "") continue;
-      if (layer === 0 && !prefectures.has(code.slice(0, 2))) prefectures.set(code.slice(0, 2), name);
-      if (wanted.has(`${layer}\u0000${code}`)) areas.set(`${layer}\u0000${code}`, name);
+      if (layer === CITY_LAYER) {
+        if (wanted.has(code)) cities.set(code, name);
+        continue;
+      }
+      if (!prefectures.has(code)) prefectures.set(code, name);
+      if (!firsts.has(code.slice(0, 2))) firsts.set(code.slice(0, 2), code);
     }
   }
-  return { prefectures, areas };
+  return { prefectures, firsts, cities };
+}
+
+// 受けた時の 1 種類: 「<種類> <府県予報区等> <市町村>、<市町村>」（P4-ARN-AC02 (2)〜(4)）。名前の無い区域は「ほか n」に数える。
+function raisedLine(kind: Kind, prefectureOf: (item: Raised) => string, names: AreaNames): Line {
+  const places = placesOf(kind.cells, prefectureOf), written: string[] = [];
+  // 市町村等の無い府県予報区等の、最も後ろの位置。書かなかった物に入れば「市町村」と書けない（P4-ARN-AC07 (3)）。
+  let regionAt = -1, last: string | null = null;
+  for (const { prefecture, city } of places) {
+    const place = names.prefectures.get(prefecture) ?? "", name = city == null ? place : names.cities.get(city) ?? "";
+    if (city == null) regionAt = name === "" ? Infinity : Math.max(regionAt, written.length);
+    if (name === "") continue;
+    written.push(city == null || place === "" || prefecture === last ? name : `${place} ${name}`);
+    last = prefecture;
+  }
+  return { names: written.length, text: (shown) => {
+    const rest = places.length - shown, count = `${rest} ${regionAt >= shown ? "地域" : "市町村"}`;
+    if (shown === 0) return `${kind.name} ${count}`;
+    return `${kind.name} ${written.slice(0, shown).join("、")}${rest === 0 ? "" : `、ほか ${count}`}`;
+  } };
+}
+// 取り直しの 1 種類: 「<種類> <数>地域（<府県予報区等>、…）」（P4-ARN-AC03）。報の名前は保存していないので表の名前。決められない区域は数にだけ入れる。
+function recoveredLine(kind: Kind): Line {
+  const prefectureOf = (item: Raised) => prefectureForecastAreaOf(item.layer, item.areaCode);
+  const places = placesOf(kind.cells, prefectureOf), unplaced = kind.cells.filter((item) => prefectureOf(item) == null).length;
+  const written = [...new Set(places.map((item) => item.prefecture))].flatMap((code) => PREFECTURE_NAMES.get(code) ?? []);
+  return { names: written.length, text: (shown) => {
+    const rest = written.length - shown, count = `${kind.name} ${places.length + unplaced}地域`;
+    return shown === 0 ? count : `${count}（${written.slice(0, shown).join("、")}${rest === 0 ? "" : `、ほか ${rest} 府県`}）`;
+  } };
 }
 
 function raiseText(material: Extract<WeatherCurrentInput, { kind: "receive" }>["material"], raised: readonly Raised[]): Readonly<{ title: string; body: string }> {
-  const kinds = kindsOf(raised);
-  const names = areaNames(material, new Set(kinds.flatMap((kind) => shownCells(kind).map((item) => `${item.layer}\u0000${item.areaCode}`))));
-  const top = kinds[0], prefectures = [...new Set(top.cells.map((item) => item.prefecture))].sort(compareText);
-  const place = names.prefectures.get(prefectures[0]);
+  const kinds = kindsOf(raised), top = kinds[0];
+  const names = areaNames(material, new Set(raised.filter((item) => item.layer === CITY_LAYER).map((item) => item.areaCode)));
+  // 決められない区域は、同じ報で先頭 2 桁が同じ最初の府県予報区等に入れる（P4-ARN-D-UNKNOWN=A）。
+  const prefectureOf = (item: Raised) => prefectureForecastAreaOf(item.layer, item.areaCode) ?? names.firsts.get(item.prefecture) ?? item.prefecture;
+  const prefectures = [...new Set(top.cells.map(prefectureOf))].sort(compareText), place = names.prefectures.get(prefectures[0]);
   const correction = material.infoTypeRaw === "訂正";
   const title = `${PREFIX[material.operation]}${correction ? "[訂正] " : ""}${top.name}${place == null ? "" : `（${place}${prefectures.length > 1 ? "ほか" : ""}）`}`;
-  const body = kinds.map((kind) => {
-    const shown = [...new Set(shownCells(kind).map((item) => item.layer === 0 ? names.prefectures.get(item.prefecture) ?? ""
-      : `${names.prefectures.get(item.prefecture) ?? ""}${names.areas.get(`${item.layer}\u0000${item.areaCode}`) ?? ""}`).filter((name) => name !== ""))];
-    return shown.length === 0 ? kind.name : `${kind.name} ${shown.join("、")}`;
-  }).join(" / ");
-  return { title: cut(title, NOTICE_BOUNDS.title), body: cut(`${correction ? "訂正: " : ""}${body}`, NOTICE_BOUNDS.body) };
+  return { title: cut(title, NOTICE_BOUNDS.title), body: fitBody(correction ? "訂正: " : "", kinds.map((kind) => raisedLine(kind, prefectureOf, names))) };
 }
 
 const targetsOf = (raised: readonly Raised[]): WeatherCurrentNoticeTarget[] => [...raised]
@@ -300,17 +381,17 @@ function recoveryNotices(open: State, candidate: State, live: State, clock: Cloc
     }
   }
   // operation ごとに 1 組（統合担当の決め 2026-11-01、r1）。代表は最も重い段、同じ段は府県の Code の昇順（区域は層・Code・現象の順）。
-  // 文面は代表の Kind と区域の数（名前は保存していない）。targets はその operation の上がった cell 全部。
+  // 題は代表の Kind、本文は上がった Kind の全部（P4-ARN-AC03）。targets はその operation の上がった cell 全部。
   let intents = pending, notices = candidate.notices;
   for (const operation of ["normal", "training", "test"] as const) {
     const own = raised.filter((item) => item.cell.source.operation === operation);
     if (own.length === 0) continue;
     const best = [...own].sort((left, right) => right.level - left.level || compareText(left.prefecture, right.prefecture)
       || left.layer - right.layer || compareText(left.areaCode, right.areaCode) || compareText(left.phenomenon, right.phenomenon))[0];
-    const { source } = best.cell, kind = kindsOf(own).find((item) => item.code === best.cell.code)!;
+    const { source } = best.cell, kinds = kindsOf(own), kind = kinds.find((item) => item.code === best.cell.code)!;
     const at = new Date(Date.parse(source.reportDateTimeRaw) + 32_400_000).toISOString().slice(11, 16);
     const payload: WeatherCurrentNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[operation]}${kind.name}（${at} 発表）`, NOTICE_BOUNDS.title),
-      body: cut(`${kind.name} ${shownCells(kind).length}地域`, NOTICE_BOUNDS.body), reportDateTime: source.reportDateTimeRaw, recovered: true, targets: targetsOf(own) };
+      body: fitBody("", kinds.map(recoveredLine)), reportDateTime: source.reportDateTimeRaw, recovered: true, targets: targetsOf(own) };
     const admitted = admit(intents, intentsOf(candidate, source, "updated", payload, true, clock.wallTimeMs));
     if (admitted.admitted.length === 0) continue;
     intents = admitted.intents;

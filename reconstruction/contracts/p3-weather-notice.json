@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8c16d9d85c1c9b104817bd90182a9142f0028b98",
-    "sha256": "6aca396e18f565dc4a3d2aa9102e88bd35f3fe13040880eacdff2753dc5fcb1d",
+    "sha256": "199eb07d2fcaf4f111e40ae10ac0fee329a04b181491de05c0d60402d318fc23",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -110,7 +110,7 @@
         "B": "U-L と同じく title に Head/Title、body に Kind ごとの区域の数",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当、2026-11-01 朝）",
+        "status": "確定（統合担当、2026-11-01 朝）。本文の区域名は P4-ARN-D-GRAIN（作者、2026-12-24）で市町村に替えた",
         "ruling": "統合担当の決め（2026-11-01 朝。作者に示して反対なし、Q-WN-INTEGRATOR）の 5",
         "reason": "全国報の Head/Title は「警戒・注意事項集約定時通報」（15_18_01_250630_VPWS50）で、何が出たかが読めない。「窓」「枠」などの抽象的な言い換えを使わない",
         "kind": "統合担当"
@@ -624,7 +624,7 @@
       },
       {
         "id": "P3-WN-AC04",
-        "requirement": "文面（P3-WN-D-TEXT=A、H16）。(1) Kind の名前は行の name（Kind/Name）の頭の「レベル<数字>」（全角・半角）を除いたもの（旧築 normalizeKindName と同じ規則） (2) 区域名は、受けた報（input.material）の Body の Warning（層は WARNING_TYPES）/Item/Area の Name を、上がった区域の（層、Code）の Set で 1 回の走査で引く。府県予報区等の層の区域は府県名だけ、ほかの層は府県名（同じ報の府県予報区等の層で先頭 2 桁の同じ区域の Name。無ければ付けない）＋区域の Name（例「福井県嶺北」「栃木県南部」）。上がった区域が一次細分区域等の層にあればその層だけを並べ、無ければ最も粗い層を並べる (3) title は operationPrefix（normal は空、training は【訓練】、test は【試験】）＋訂正は「[訂正] 」＋「<最も重く上がった Kind の名前>（<その Kind が上がった最初の府県名>）」。2 府県以上なら「（<府県名>ほか）」。重さは L5 が先、同じ段は Code の昇順、府県は Code の昇順 (4) body は上がった Kind ごとに「<Kind の名前> <区域名>、<区域名>」を重い順に「 / 」でつなぐ。訂正は冒頭に「訂正: 」 (5) 取消は notice-mark.ts の cancelText（<種類> は取消の報の Head/Title、時刻は取り消した版の ReportDateTime の JST の HH:MM。P3-NL-AC10） (6) title は 160 文字・body は 512 文字で切り、空にしない（U-L の NOTICE_BOUNDS と同じ）。「窓」「枠」などの抽象的な言い換えを文面に使わない",
+        "requirement": "文面（P3-WN-D-TEXT=A、H16）。(1) Kind の名前は行の name（Kind/Name）の頭の「レベル<数字>」（全角・半角）を除いたもの（旧築 normalizeKindName と同じ規則） (2) 区域名は、受けた報（input.material）の Body の Warning（層は WARNING_TYPES）/Item/Area の Name を、上がった区域の（層、Code）の Set で 1 回の走査で引く。並べるのは上がった市町村等の層の区域で、府県予報区等の名前（属す先は P4-ARN-AC01。報に無ければ付けない）をその前に 1 回書く。上がった市町村が無い府県予報区等は、その名前だけ（P4-ARN-AC02） (3) title は operationPrefix（normal は空、training は【訓練】、test は【試験】）＋訂正は「[訂正] 」＋「<最も重く上がった Kind の名前>（<その Kind が上がった府県予報区等のうち Code の最も小さいものの名前>）」。2 府県以上なら「（<府県名>ほか）」。重さは L5 が先、同じ段は Code の昇順、府県予報区等は Code の昇順 (4) body は上がった Kind ごとに「<Kind の名前> <府県予報区等の名前> <市町村>、<市町村>」を重い順に「 / 」でつなぐ。訂正は冒頭に「訂正: 」 (5) 取消は notice-mark.ts の cancelText（<種類> は取消の報の Head/Title、時刻は取り消した版の ReportDateTime の JST の HH:MM。P3-NL-AC10） (6) title は 160 文字・body は 512 文字に入るまで軽い種類の後ろの名前から落として「ほか n 市町村」と書き（P4-ARN-AC07）、空にしない（U-L の NOTICE_BOUNDS と同じ）。「窓」「枠」などの抽象的な言い換えを文面に使わない",
         "evidenceRefs": [
           "src/dmdata/weather-warning-level.ts",
           "reconstruction/src/units/notice-mark.ts",
@@ -665,7 +665,7 @@
       },
       {
         "id": "P3-WN-AC08",
-        "requirement": "U-L に H11（P3-WN-D-H11-SCOPE=B、P3-C10-NOTICE-LEVELS を置き換える）。landslide-unit.ts で: (1) 段: レベル 5（39）は critical で normal は desktop＋sound、レベル 4（49）は warning で desktop だけ。レベル 3・2 は作らない。表に無い code（level null）は Code の十の位が 3 なら 5、4 なら 4 と読み、ほかは今の fail-bright（P3-C10-NOTICE-LEVELS の「表に無い code は warning」、比べの順位 3）のまま、上がれば warning の desktop＋sound で作る（気象庁の code の追加で土砂の警報級を黙らせない。契約適合 r0 の P3(e)） (2) 上がった区域（採用前の記録より新しい区域か順位の上がった区域）がレベル 4・5 のときだけ作る。上がった区域の無い報・事実の同じ訂正・解除（release）・記録の無い官署への解除（inactiveAdoption）は作らない (3) 取消は、取消の直前の記録が active でレベル 4・5 の区域を持っていたか、系列の印の evidence が possible か unknown のとき（P3-WN-D-CANCEL=A と同じ）。channel は取消の前の記録の段で読む（U-L は取消で前の事実を戻さないので取消の後の記録が無い、P3-C10-CANCEL-SCOPE=A）: レベル 5 の区域があれば desktop＋sound（cancel）、レベル 4 だけか印だけなら desktop だけ（P3-WN-D-CANCEL-HEARD=A） (4) training・test は desktop だけ（P3-C10-TRAINING=A のまま） (5) 文面・置換・容量・印は今のまま (6) 取り直しの H27（recoveryNotices と raisedRank）は、レベル 4・5（表に無い code の (1) の読みを含む）に上がった区域だけを数え、レベル 4 も 5 も info の desktop＋sound を 1 組（P3-WN-D-H27-L4=A）。保存の形は変えない（p3-landslide-unit-v8 のまま）。比べの基準は P3-UNIT-L-002 で取り直しを始めた時の state から採用の直前の live（at.live）に改めた",
+        "requirement": "U-L に H11（P3-WN-D-H11-SCOPE=B、P3-C10-NOTICE-LEVELS を置き換える）。landslide-unit.ts で: (1) 段: レベル 5（39）は critical で normal は desktop＋sound、レベル 4（49）は warning で desktop だけ。レベル 3・2 は作らない。表に無い code（level null）は Code の十の位が 3 なら 5、4 なら 4 と読み、ほかは今の fail-bright（P3-C10-NOTICE-LEVELS の「表に無い code は warning」、比べの順位 3）のまま、上がれば warning の desktop＋sound で作る（気象庁の code の追加で土砂の警報級を黙らせない。契約適合 r0 の P3(e)） (2) 上がった区域（採用前の記録より新しい区域か順位の上がった区域）がレベル 4・5 のときだけ作る。上がった区域の無い報・事実の同じ訂正・解除（release）・記録の無い官署への解除（inactiveAdoption）は作らない (3) 取消は、取消の直前の記録が active でレベル 4・5 の区域を持っていたか、系列の印の evidence が possible か unknown のとき（P3-WN-D-CANCEL=A と同じ）。channel は取消の前の記録の段で読む（U-L は取消で前の事実を戻さないので取消の後の記録が無い、P3-C10-CANCEL-SCOPE=A）: レベル 5 の区域があれば desktop＋sound（cancel）、レベル 4 だけか印だけなら desktop だけ（P3-WN-D-CANCEL-HEARD=A） (4) training・test は desktop だけ（P3-C10-TRAINING=A のまま） (5) 文面・置換・容量・印は今のまま (6) 取り直しの H27（recoveryNotices と raisedRank）は、レベル 4・5（表に無い code の (1) の読みを含む）に上がった区域だけを数え、レベル 4 も 5 も info の desktop＋sound を 1 組（P3-WN-D-H27-L4=A）。ほかにも上がった官署があれば、本文の最後に「 / ほか n 府県」（P4-ARN-AC04）。保存の形は変えない（p3-landslide-unit-v8 のまま）。比べの基準は P3-UNIT-L-002 で取り直しを始めた時の state から採用の直前の live（at.live）に改めた",
         "evidenceRefs": [
           "reconstruction/src/units/landslide/landslide-unit.ts",
           "reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d»"
@@ -701,7 +701,7 @@
       },
       {
         "id": "P3-WN-AC12",
-        "requirement": "U-W の取り直しの H27（P3-WN-D-UW-H27=A、作者裁定 2026-11-01）。順序（品質 r2 の P2-1）: (1) 最終の candidate を作る（基点が変わっていれば、取り直しの本文を最新の live に当て直す。owner-host.ts:225 の分岐。候補を作る途中の step では P3-WN-AC06 の (2) の外す規則を当てない） (2) live 由来の pending（candidate の intents。部分集合の検査〔owner-runtime.ts:688〕を通ったもの）に、P3-WN-AC06 の (2) の外す規則を最終の candidate の合わせに対して 1 回だけ当てる (3) そのあと H27 の除外は下の at.live の規則だけ（生きている pending の target では除かない。古い desktop の L4 の target が H27 を抑えるため、品質 r3 の P2）。(2) と (3) は U-W の unit の行の recoveryNotices の中で行う（owner-runtime.ts の noticed が :725 で呼ぶ。owner-runtime.ts と owner-host.ts は変えない）。以下は (3) の H27 の作り方。U-W の unit の行に recoveryNotices を足す（owner-runtime.ts は units[unit].recoveryNotices を読むので変えない）。取り直しを始めた時の state（open）と採用する state（candidate）の合わせを全部の府県で比べ（取り直し 1 回に 1 回、O(前後の勝った行の和)）、AC02 の規則で上がった区域×現象（P3-UW-STALE-DOWNGRADE-001 の「特別警報から危険警報」の除外は含めない。P3-USD-AC02 (4)）のうち、採用の時点で active なものの最も重い段を 1 件選ぶ（同じ段は府県の Code の昇順）。その行の報の系列の印に同じ版の報があれば除いてから選ぶ。payload は level info、title「<Kind の名前>（HH:MM 発表）」、body「<Kind の名前> <区域の数>地域」、reportDateTime と recovered: true（U-L と同じ形。区域の名前は保存していないので数で書く）。channel は L4 も L5 も desktop＋sound（P3-WN-D-H27-L4=A、training・test は desktop）。取り直しの間の live の通知と重ねない: candidate の cell の段が、採用の直前の live（at.live）の合わせの同じ cell の段以下なら除く。P3-WN-AC06 の (2) により live の pending は系列の取消では消えないので、at.live でその段なら、配った・配る途中・容量で落とした（H39）のどれか（Q-WN-PENDING-TARGETS の 5）。H27 の intent の targets は、選んだ cell 1 つでなく、その取り直しで上がった cell 全部（土砂を除き、印と at.live の除外の後に残ったもの、全府県・全報）とし、P3-WN-AC06 の (2) の規則で外れる。intent は今どおり 1 組（作者裁定「取り直し 1 回で info 1 回」）。文面は今どおり代表の cell（最も重い段・府県の Code の昇順）で作り、代表が配る前に終わって他の cell が残るときの文面は Q-WN-PENDING-TARGETS の残存 (1) と同じ扱い（dot のモデル検査の I1 の反例、Q-WN-MODEL-CHECK）。H27 の targets の上界は 1 報の行の数でなく、その取り直しで上がった cell の数（合わせの L4・L5 の cell の数まで）。7 日の合わせの L4・L5 の cell の同時の最大は 38（起草の作業場所の h27_peak.py の出力「合わせの L4・L5 の cell の同時の最大 38 ('x-2026-06-26', '2026-06-26T07:58:00+09:00', 38) 、targets の JSON の上界の目安 912 byte」）。131,072 byte を越えれば（1 cell 約 25 byte で約 5,200 cell）admit で落ち、notificationCapacityEvicted として欠けに数える（P3-WN-AC01 の (5) と同じ）",
+        "requirement": "U-W の取り直しの H27（P3-WN-D-UW-H27=A、作者裁定 2026-11-01）。順序（品質 r2 の P2-1）: (1) 最終の candidate を作る（基点が変わっていれば、取り直しの本文を最新の live に当て直す。owner-host.ts:225 の分岐。候補を作る途中の step では P3-WN-AC06 の (2) の外す規則を当てない） (2) live 由来の pending（candidate の intents。部分集合の検査〔owner-runtime.ts:688〕を通ったもの）に、P3-WN-AC06 の (2) の外す規則を最終の candidate の合わせに対して 1 回だけ当てる (3) そのあと H27 の除外は下の at.live の規則だけ（生きている pending の target では除かない。古い desktop の L4 の target が H27 を抑えるため、品質 r3 の P2）。(2) と (3) は U-W の unit の行の recoveryNotices の中で行う（owner-runtime.ts の noticed が :725 で呼ぶ。owner-runtime.ts と owner-host.ts は変えない）。以下は (3) の H27 の作り方。U-W の unit の行に recoveryNotices を足す（owner-runtime.ts は units[unit].recoveryNotices を読むので変えない）。取り直しを始めた時の state（open）と採用する state（candidate）の合わせを全部の府県で比べ（取り直し 1 回に 1 回、O(前後の勝った行の和)）、AC02 の規則で上がった区域×現象（P3-UW-STALE-DOWNGRADE-001 の「特別警報から危険警報」の除外は含めない。P3-USD-AC02 (4)）のうち、採用の時点で active なものの最も重い段を 1 件選ぶ（同じ段は府県の Code の昇順）。その行の報の系列の印に同じ版の報があれば除いてから選ぶ。payload は level info、title「<Kind の名前>（HH:MM 発表）」、body は上がった Kind ごとに「<Kind の名前> <市町村の数>地域（<府県予報区等の名前>、…）」を重い順に「 / 」でつなぐ（P4-ARN-AC03）、reportDateTime と recovered: true（U-L と同じ形。報の名前は保存していないので、府県予報区等の名前は area-codes.v1.json から引く）。channel は L4 も L5 も desktop＋sound（P3-WN-D-H27-L4=A、training・test は desktop）。取り直しの間の live の通知と重ねない: candidate の cell の段が、採用の直前の live（at.live）の合わせの同じ cell の段以下なら除く。P3-WN-AC06 の (2) により live の pending は系列の取消では消えないので、at.live でその段なら、配った・配る途中・容量で落とした（H39）のどれか（Q-WN-PENDING-TARGETS の 5）。H27 の intent の targets は、選んだ cell 1 つでなく、その取り直しで上がった cell 全部（土砂を除き、印と at.live の除外の後に残ったもの、全府県・全報）とし、P3-WN-AC06 の (2) の規則で外れる。intent は今どおり 1 組（作者裁定「取り直し 1 回で info 1 回」）。題（種類の名前と発表の時刻）は今どおり代表の cell（最も重い段・府県の Code の昇順）で作り（本文は上に書いた、上がった Kind の全部）、代表が配る前に終わって他の cell が残るときの文面は Q-WN-PENDING-TARGETS の残存 (1) と同じ扱い（dot のモデル検査の I1 の反例、Q-WN-MODEL-CHECK）。H27 の targets の上界は 1 報の行の数でなく、その取り直しで上がった cell の数（合わせの L4・L5 の cell の数まで）。7 日の合わせの L4・L5 の cell の同時の最大は 38（起草の作業場所の h27_peak.py の出力「合わせの L4・L5 の cell の同時の最大 38 ('x-2026-06-26', '2026-06-26T07:58:00+09:00', 38) 、targets の JSON の上界の目安 912 byte」）。131,072 byte を越えれば（1 cell 約 25 byte で、デスクトップ通知と音の 2 件が同じ一覧を持つので待っている通知の合計で約 2,520 cell。越えると期限の遅い物から落ちる。P4-ARN-AC06 (10)）admit で落ち、notificationCapacityEvicted として欠けに数える（P3-WN-AC01 の (5) と同じ）",
         "evidenceRefs": [
           "reconstruction/src/runtime/owner-runtime.ts",
           "reconstruction/src/units/landslide/landslide-unit.ts",
@@ -777,7 +777,7 @@
           "P3-WN-AC02",
           "P3-WN-AC04"
         ],
-        "behavior": "空の U-W に 18_00_01_260830_VPWW55_fukui_L5 を受けると desktop と sound の 2 件（level critical、群 other、title「大雨特別警報（福井県）」、body の先頭が「大雨特別警報 福井県嶺北」）。続く fukui_downgrade（33 から 43 への引下げ）と fukui_release は intent 0。同じ報を operation training で受けると desktop の 1 件だけ"
+        "behavior": "空の U-W に 18_00_01_260830_VPWW55_fukui_L5 を受けると desktop と sound の 2 件（level critical、群 other、title「大雨特別警報（福井県）」、body が「大雨特別警報 福井県 福井市、大野市、勝山市 / 大雨危険警報 福井県 坂井市、永平寺町」）。続く fukui_downgrade（33 から 43 への引下げ）と fukui_release は intent 0。同じ報を operation training で受けると desktop の 1 件だけ"
       },
       {
         "testId": "P3-WN-T02",

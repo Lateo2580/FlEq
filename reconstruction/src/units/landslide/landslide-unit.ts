@@ -620,19 +620,19 @@ function raisedRank(before: LandslideCurrent | null, after: Active): number | nu
  */
 function recoveryNotices(live: LandslideUnitState, candidate: LandslideUnitState, clock: ClockReading, open: LandslideUnitState = live): LandslideUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.currents, ...live.currents].map((item) => [item.subject, item]));
-  const best = new Map<Operation, Readonly<{ current: Active; rank: number }>>();
+  const best = new Map<Operation, Readonly<{ current: Active; rank: number; offices: number }>>();
   for (const current of candidate.currents) {
     if (!visible(current) || current.retainUntil <= now) continue;
     const rank = raisedRank(before.get(current.subject) ?? null, current), found = best.get(current.operation);
     if (rank == null || noticed(current.notice, versionDigest(current.source), noticeKind("updated"))) continue;
-    if (found == null || rank > found.rank) best.set(current.operation, { current, rank });
+    best.set(current.operation, { ...(found == null || rank > found.rank ? { current, rank } : found), offices: (found?.offices ?? 0) + 1 });
   }
   let intents = candidate.intents, currents = candidate.currents;
-  for (const { current } of best.values()) {
+  for (const { current, offices } of best.values()) { // offices は知らせる条件を満たす官署の数。選んだ 1 つの残りを「ほか n 府県」と書く（P4-ARN-AC04）
     const { operation, source } = current, version = versionDigest(source);
     const at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
     const payload: LandslideNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[operation]}${current.title}（${at} 発表）`, NOTICE_BOUNDS.title),
-      body: cut(current.kinds.map((group) => `${group.name === "" && hasPart(current.unreadable, "kindName") ? UNREAD_TEXT : group.name} ${group.areas.length}地域`).join(" / "), NOTICE_BOUNDS.body), reportDateTime: source.reportDateTimeRaw, recovered: true };
+      body: cut(current.kinds.map((group) => `${group.name === "" && hasPart(current.unreadable, "kindName") ? UNREAD_TEXT : group.name} ${group.areas.length}地域`).join(" / ") + (offices > 1 ? ` / ほか ${offices - 1} 府県` : ""), NOTICE_BOUNDS.body), reportDateTime: source.reportDateTimeRaw, recovered: true };
     const channels = operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
     const fresh: LandslideIntent[] = channels.map((channel) => ({ id: noticeId("U-L", current.subject, "", source, "updated", channel), unit: "U-L",
       subject: current.subject, operation, source, transition: "updated", channel, payload, createdAt: now, expiresAt: now + TTL[channel],
