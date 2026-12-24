@@ -349,6 +349,9 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     // 受理は属性名の大文字と小文字を区別しない（weather-current.ts の attribute）。名前を引く側だけが区別すると、市町村が数だけになる（AC02 (4)）。
     expect(receive(empty(), decode(L5, "VPWW55", (xml) => xml.replace('<Warning type="気象警報・注意報（市町村等）">', '<Warning Type="気象警報・注意報（市町村等）">'), "attribute-case")).intents[0].payload.body)
       .toBe("大雨特別警報 福井県 福井市、大野市、勝山市 / 大雨危険警報 福井県 坂井市、永平寺町");
+    // 受理が読まない接頭辞付きの Warning（同じ番号に別の市の名前）で、名前が替わらない（AC02 (4)）。
+    expect(receive(empty(), decode(L5, "VPWW55", (xml) => xml.replace("</Body>", '<jmx_add:Warning type="気象警報・注意報（市町村等）"><Item><Area><Name>敦賀市</Name><Code>1820100</Code></Area></Item></jmx_add:Warning></Body>'), "prefixed")).intents[0].payload.body)
+      .toBe("大雨特別警報 福井県 福井市、大野市、勝山市 / 大雨危険警報 福井県 坂井市、永平寺町");
     // 512 字に入らない時（AC07）: 埼玉・東京・長野がレベル 5。書いた名前の数＋n が、上がった市町村の数。
     const cities = [...text(NATIONAL).matchAll(/<Code>((?:11|13|20)\d{5})<\/Code>/g)].map(([, code]) => code);
     const heavy = byPrefecture({ 11: "33", 13: "33", 20: "33" });

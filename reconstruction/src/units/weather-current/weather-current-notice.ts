@@ -1,4 +1,4 @@
-import type { Operation } from "../../../contracts/p1-parser-boundary.types";
+import type { Operation, XmlElement } from "../../../contracts/p1-parser-boundary.types";
 import type {
   ClockReading, DiagnosticDetails, NoticeEvidence, NoticeKind, NoticeMark, NotificationIntent, ReportRef,
 } from "../../../contracts/p2-shared-runtime.types";
@@ -8,7 +8,7 @@ import type {
 import type { WeatherCurrentNotice, WeatherCurrentNoticeTarget, WeatherCurrentNotificationPayload } from "../../../contracts/p3-weather-notice.types";
 import type { AreaCodeTable } from "../../../contracts/p4-gis-assets.types";
 import areaCodes from "../../../assets/gis/area-codes.v1.json";
-import { children, first, text } from "../../decode-material/xml-read";
+import { children, first, scalar, text } from "../../decode-material/xml-read";
 import { cut } from "../../domains/landslide/landslide";
 import { WARNING_TYPES, dirty, nextWeatherCurrentDeadline, seriesExists } from "../../domains/weather-current/weather-current";
 import { deliveryGrowth } from "../../notification-delivery/delivery-growth";
@@ -155,15 +155,17 @@ function fitBody(prefix: string, lines: readonly Line[]): string {
   }
 }
 
+// 受理（weather-current.ts の elements）と同じく、接頭辞の付いた要素は別の要素として読まない（P4-ARN-AC02 (4)）。
+const named = (parent: XmlElement, name: string): XmlElement[] => children(parent, name).filter((node) => node.name === name);
 type AreaNames = Readonly<{ prefectures: ReadonlyMap<string, string>; firsts: ReadonlyMap<string, string>; cities: ReadonlyMap<string, string> }>;
 // 受けた報の Body の区域名を 1 回の走査で引く（上がった区域があるときだけ呼ぶ、P3-WN-AC13 (2)）。firsts は先頭 2 桁 → その最初の府県予報区等の Code。属性名は受理（weather-current.ts の attribute）と同じく大文字と小文字を区別しない。
 function areaNames(material: Extract<WeatherCurrentInput, { kind: "receive" }>["material"], wanted: ReadonlySet<string>): AreaNames {
   const prefectures = new Map<string, string>(), firsts = new Map<string, string>(), cities = new Map<string, string>();
-  for (const warning of children(first(material.xml, "Body"), "Warning")) {
+  for (const body of named(material.xml, "Body")) for (const warning of named(body, "Warning")) {
     const layer = (WARNING_TYPES as readonly string[]).indexOf(warning.attributes.find((item) => item.name.toLowerCase() === "type")?.value.trim() ?? "");
     if (layer !== 0 && layer !== CITY_LAYER) continue;
-    for (const item of children(warning, "Item")) for (const area of children(item, "Area")) {
-      const code = text(area, "Code"), name = text(area, "Name");
+    for (const item of named(warning, "Item")) for (const area of named(item, "Area")) {
+      const [code] = named(area, "Code").map(scalar), [name] = named(area, "Name").map(scalar);
       if (code == null || name == null || name === "") continue;
       if (layer === CITY_LAYER) {
         if (wanted.has(code)) cities.set(code, name);
