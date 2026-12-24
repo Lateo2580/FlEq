@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "47a256a2dc804a8b81c8101973812456afa2f448af3bb3972387c999dd88253e",
+    "sha256": "6968d0cf9279701a772e64f271a9e273e252656bfa32be04270940e3be631efa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -5971,7 +5971,7 @@
           "expectedRef": "expected:O07:73",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:483 «c68e945e24ebfc4a» §4.2 U-Yの保存するもの",
-            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «8ab2ad2f43f07f56» I-U-Y persisted"
+            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «b497a7206ec48acf» I-U-Y persisted"
           ]
         },
         {
@@ -6023,7 +6023,7 @@
           "expectedRef": "expected:O07:76",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:483 «c68e945e24ebfc4a» §4.2 U-Yの保存するもの",
-            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «8ab2ad2f43f07f56» I-U-Y persisted"
+            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «b497a7206ec48acf» I-U-Y persisted"
           ]
         },
         {
@@ -6106,7 +6106,7 @@
           "expectedRef": "expected:O07:81",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:483 «c68e945e24ebfc4a» §4.2 U-Yの保存するもの",
-            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «8ab2ad2f43f07f56» I-U-Y persisted"
+            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «b497a7206ec48acf» I-U-Y persisted"
           ]
         },
         {
