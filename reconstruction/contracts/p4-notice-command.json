@@ -1,0 +1,498 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "7c333681fe58831988ee2cc6988744ceb8a2a1ae172bc46a1e0432cb4b90b76a",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-NC-D-WAIT",
+        "kind": "作者",
+        "A": "保存を待つ上限を、最初に待ち始めた時から数える（P3-9）",
+        "B": "今のまま、通知が替わるたびに数え直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 3 の問い 12 の答え「まとめて採る」（候補 9 を含む 11 件）。問いの字は「津波の報が続くと、最初の音と通知が 7.3 秒後になる → 1.0 秒」",
+        "reason": "今は回数にも合計にも上限が無い。見せた残る差は「鳴らした直後の電源断の後、もう一度鳴りうる場面が少し広がる」"
+      },
+      {
+        "id": "P4-NC-D-GATE-ALL",
+        "kind": "作者",
+        "A": "鳴らさない通知を、全分野で選択の前に片付ける（P6-16a）",
+        "B": "緊急地震速報と津波の緊急だけにする（P4-NOTIFY-GATE-ABORT-001 の今の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 17 の答え「12 件とも入れる」。問いに書いた見えなくなる物は「分野を off にした通知が待っている間に on に戻しても、その通知は出ない」",
+        "reason": "P4-NOTIFY-GATE-ABORT-001 の対象の外「下の群（other）の外へ出ない通知: 今のまま adapter の前の門で止まる」を替える"
+      },
+      {
+        "id": "P4-NC-D-SOUND-FAIL",
+        "kind": "作者",
+        "A": "次の通知でまた試す、止まらない道具は 1 秒で強く止める、使えない時は notify の一覧に「使用不可」と出す（P6-14・21・22）",
+        "B": "強く止める事だけは入れない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 13 の答え「3 つとも直す」。問いの字は「次の通知でまた試す。止まらない音の道具は 1 秒で強く止める。使えない時は、notify の一覧に「使用不可」と出す。」",
+        "reason": "2026-11-13 の A6=A（強く止める案 B を選ばなかった）のうち、強く止めない所だけを替える。遅れて閉じた時に出口を戻す形は残すので、強く止めても同じ経路で戻る。2026-09-23 の「確かめで使えない出口は、その起動の間は試さない」（R34）は、音では「1 つも起動できなかった時」だけに狭まる"
+      },
+      {
+        "id": "P4-NC-D-SLIM",
+        "kind": "作者",
+        "A": "動きを変えずに、通知の配送から控え・届かない分岐・表の写しを外す（P6-43）",
+        "B": "外さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 17 の答え「12 件とも入れる」。問いの字は「動きを変えずに 36 行減らす 2 つ」の 1 つ",
+        "reason": "別々の乱数の列 120 本と、場所を止める 40 本で、呼び出し・中断・診断が同じだった"
+      },
+      {
+        "id": "P4-NC-D-TESTS",
+        "kind": "作者",
+        "A": "道具の試験を足し（P5-45）、同じ形の群の試験を表 1 本にする（P5-15）",
+        "B": "足さない・減らさない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 5 の問い 2 の答え「全部足す」と、問い 3 の答え「短くして、減らす」",
+        "reason": "問い 3 の字に「試験を消す前に、残す試験が同じ壊し方を見つけるかを 1 回流し、見つけなければ消さない」がある"
+      },
+      {
+        "id": "P4-NC-D-SPAN",
+        "kind": "統合担当",
+        "A": "待ち始めを引き継ぐのは同じ分野・同じ出口の間。採用の返事を待つ間に替わった時も引き継ぐ",
+        "B": "返事を待つ間に替わった時は、新しく数える（見直しの試作の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "試作は、前の予約の返事が来る前に次の報が 2 本続くと、前の待ち始めを失う。分野をまたいで引き継ぐと、別の情報の待ちで保存前に鳴らす場面が増える"
+      },
+      {
+        "id": "P4-NC-D-PROBE-MARK",
+        "kind": "統合担当",
+        "A": "起動の確かめが失敗した時は、最初の通知を待たずに「直前に失敗」と出す",
+        "B": "最初の本物の通知が失敗するまで「使用可」と出す（試作の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "作者に見せた字は「音の装置が無い機械では、「使用不可」でなく「直前に失敗」と出る」。B では、鳴らないと分かっているのに「使用可」と出る"
+      },
+      {
+        "id": "P4-NC-D-PROBE-SETUP",
+        "kind": "統合担当",
+        "A": "確かめ用の一時 file を作れない時も、「使えない」と決めない",
+        "B": "今のまま「使えない」にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "道具を 1 つも試していないので、使えないとは分からない。一時 file の場所が一杯の Pi で、音が止めるまで出なくなるのを防ぐ。本物の通知の音は一時 file を使わない"
+      },
+      {
+        "id": "P4-NC-D-PROBE-STOP",
+        "kind": "統合担当",
+        "A": "起動の確かめの道具が止まらない時も、ほかの試行と同じに隔離し、閉じたら戻す",
+        "B": "隔離せず「使える」と扱い、閉じる前に来た通知は失敗にする（1 巡目の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B では、閉じる前に来た緊急地震速報の音が、失敗と 1 回のやり直しで終わりうる。A は確かめだけの例外が無くなる"
+      },
+      {
+        "id": "P4-NC-D-KILL-SCOPE",
+        "kind": "統合担当",
+        "A": "強く止めるのは、音・デスクトップ通知・起動の確かめの 3 つとも",
+        "B": "音だけ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "止める処理は 1 つで、分けると条件が増える。デスクトップ通知の道具が止まらない時も、同じように出口がふさがる"
+      },
+      {
+        "id": "P4-NC-D-LIST",
+        "kind": "統合担当",
+        "A": "一覧の行は画面の状態の行と同じ名前と語にし、音の道具が無い時も 1 行出す",
+        "B": "デスクトップ通知だけに出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "語「使用不可」は作者の裁定（P3-NFR-D-LABEL、2026-11-13）。音の道具が無い時も、端末は今 何も言わない"
+      },
+      {
+        "id": "P4-NC-D-TABLE",
+        "kind": "統合担当",
+        "A": "消すのは手で組んだ 6 本。竜巻などと台風は残す",
+        "B": "8 本とも消して表にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "見直しの候補の字は「本物の電文を使う気象・竜巻など・台風の確かめは残す」。採った物の一覧の「減らす: 7 本」とは合わないが、同じ行にも「気象・竜巻・台風の実の電文の確かめは残す」とある。作者の答え「短くして、減らす」は本数を決めていない"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-NOTICE-COMMAND-001",
+    "mode": "implementation",
+    "objective": "音とデスクトップ通知の道具と、その前の待ちを直す。保存が遅い時に、続報が重なっても最初の音を 1 秒で出し、鳴らさない設定の通知を重い音の前に並べない。起動の時の音の確かめが失敗しても次の通知で試し、止まらない音の道具は 1 秒で強く止める。使えない道具は端末の notify の一覧に「使用不可」と出す。発注は 4 つで、この順に入れる。発注 1: 試験だけ（P5-45・P5-15、AC07）。発注 2: 道具（P6-14・P6-21・P6-22、AC03〜AC05）。P6-14 だけを先に入れない（止まらない道具が残る間、使えると書いたまま音が出ない）。発注 3: 待ち（P3-9・P6-16a、AC01・AC02）。発注 4: 動きを変えずに減らす（P6-43、AC06）。前提: P4-REPORT-FAULT-001 の発注 1（場所どうしの返事が重なる順の試験、P5-39）が入った後の木で書く。保存の形と、画面へ送る値の形は変えない。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      ".claude/rules/message-pipeline.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p2-notification-delivery.json",
+      "reconstruction/contracts/p2-notification-delivery.types.ts",
+      "reconstruction/contracts/p2-shared-runtime.json",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/contracts/p3-notify-fail-recover.json",
+      "reconstruction/contracts/p3-notify-windows.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p4-notify-gate-abort.json",
+      "reconstruction/src/cli/notification-gate.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/test/execution-split/owner-harness.ts",
+      "reconstruction/test/notification-delivery/delivery-fixture.ts",
+      "reconstruction/test/weather-notice/weather-notice.test.ts",
+      "reconstruction/contracts/p3-execution-lifecycle.json",
+      "reconstruction/contracts/p4-notice-command.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/runtime/composition-root.ts（発注 2〜4。通知の確かめ・予約・選択の所だけ）",
+      "reconstruction/src/runtime/shared-runtime.ts（発注 2。確かめの結果の検査の 1 か所だけ）",
+      "reconstruction/src/notification-delivery/adapter.ts（発注 2・4）",
+      "reconstruction/src/notification-delivery/notification-delivery.ts（発注 4。結果を捨てる条件の 1 か所だけ）",
+      "reconstruction/src/host/host.ts（発注 2。status() の 1 欄だけ）",
+      "reconstruction/src/cli/repl.ts（発注 2。notify の一覧だけ）",
+      "reconstruction/src/cli/cli.ts（発注 4。版を読む所だけ）",
+      "reconstruction/contracts/p2-shared-runtime.types.ts（発注 2。確かめの結果の型に、音の「隔離中」を足す 1 行だけ）",
+      "reconstruction/contracts/p3-cli-repl.types.ts（HostStatus の省ける 1 欄と、NotificationGate の上のコメントの「上の群の」だけ）",
+      "reconstruction/test/notification-delivery/adapter.test.ts",
+      "reconstruction/test/notification-delivery/gate-abort.test.ts",
+      "reconstruction/test/notification-delivery/notification-delivery.test.ts",
+      "reconstruction/test/integration/notification-wiring.test.ts",
+      "reconstruction/test/display-wire/display-wire.test.ts",
+      "reconstruction/test/host/host.test.ts（P4-NGA-T06 の期待、音の確かめの偽物の理由、AC05 の欄）",
+      "reconstruction/test/cli/repl.test.ts",
+      "reconstruction/test/shared-runtime/shared-runtime.test.ts（B4 の偽の照合だけ。発注 4）",
+      "reconstruction/test/seismic-unit・flood-unit・landslide-unit・volcano-unit・nankai-unit・briefing-unit の runtime の試験（AC07 (2) の 1 本ずつを消す）と、同じ分野の unit の試験（AC07 (3) の 1 行だけ）",
+      "統合担当だけ（配送の commit）: artifactRequirements の「改める字」に挙げた契約と仕様、その meta.sha256、行がずれた引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B09",
+      "B12"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-NOTIFICATION-DELIVERY-001",
+      "P2-SHARED-RUNTIME-001",
+      "P3-NOTICE-LEDGER-001",
+      "P3-NOTIFY-FAIL-RECOVER-001",
+      "P3-NOTIFY-WINDOWS-001",
+      "P3-CLI-REPL-001",
+      "P4-NOTIFY-GATE-ABORT-001",
+      "P3-EXECUTION-LIFECYCLE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-cli-repl.types.ts#HostStatus",
+      "reconstruction/contracts/p3-cli-repl.types.ts#NotificationGate",
+      "reconstruction/contracts/p2-notification-delivery.types.ts#NotificationChannelState",
+      "reconstruction/contracts/p2-notification-delivery.types.ts#NotificationAttempt",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#RuntimeInput"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__37_01_01_240613_VXSE43",
+      "test__fixtures__16_02_01_220728_VXKO50",
+      "test__fixtures__67_01_01_140927_VFVO56"
+    ],
+    "sequenceIds": [
+      "O07",
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [
+      {
+        "id": "P4-NC-DLV-01",
+        "target": "保存を待っている通知の、待ちの上限の数え始め",
+        "limit": 1000,
+        "unit": "ms（緊急地震速報・津波・最も重い段。ほかは 10,000 ms。値は P3-NL-DLV-01・02 のまま）",
+        "rule": "同じ分野・同じ出口（音かデスクトップ通知）で、待っている通知が別の通知に替わっても、最初に待ち始めた時から数える",
+        "source": "作者の答え「まとめて採る」（P4-NC-D-WAIT）"
+      }
+    ],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-NC-RES-01",
+        "target": "選択の前に、設定（notify・sound・mute）で外へ出るかを聞く回数",
+        "limit": 1536,
+        "unit": "回（選択 1 回。待っている通知 1 件に 1 回まで。1 分野の上限 128 件 × 12 分野）",
+        "source": "P2-A7-RES-01 の 128 件。P4-NGA-RES-01 の 256 回（上の群だけ）を置き換える。全件×全件の比べと、状態の全体の字への変換はしない"
+      },
+      {
+        "id": "P4-NC-RES-02",
+        "target": "ミュートか notify all:off の後に、待っている通知をまとめて終える時",
+        "limit": 1536,
+        "unit": "件",
+        "source": "終える更新は通知 1 件に 1 つで、返事 1 つごとに残りを 1 回なめる（P4-NGA-RES-03 の形のまま、件数の 2 乗）。ここで落ちる通知は無い。発注 3 で Q-NC-BULK の 2 つを測り、値を配送の報告に書く。(乙) で、緊急地震速報の電文が届いてから道具の最初の呼び出しまでが 1 秒を越えたら、形を変えずに止めて報告する"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "保存の待ち始めの時刻、道具が使えるかの状態、直前に失敗の印は、run の中だけで持つ（今と同じ。再起動で消える）"
+    ],
+    "outOfScope": [
+      "保存を待つ上限を 10 秒から 1 秒にそろえる事（見直しの候補 P6-16 の (b)）。この契約の配送の後、Pi で保存の時間を測ってから作者に聞く",
+      "待っている通知のどれを残し、どれを先に出すか（重い音を軽い続報で消さない、同じ群で重い通知を先に）。NOTICE-QUEUE の契約",
+      "取消の通知を作る条件と、知らせた記録の段。NOTICE-MARK の契約",
+      "鳴らし直しの回数（1 回）、試行の期限（音 10 秒・デスクトップ 5 秒）、停止を待つ 1 秒、道具の順",
+      "直前に失敗した事を端末に出す事（2026-11-13 の答えで、端末に 1 行を出す案は選ばれていない）",
+      "回線が切れた時の通知と、場所が止まった時の音の、止まらない道具（10 秒で止める合図のまま。この 2 つは出口をふさがない）",
+      "門（notify・sound・mute）の判定の中身。道具を起こす直前にもう 1 度聞く今の形も残す",
+      "緊急地震速報と津波の優先と、鳴っている音を止める条件",
+      "旧築（src/）、test/fixtures、音の file"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-NC-AC01",
+        "requirement": "【発注 3】（P3-9）保存の完了を待つ上限を、最初に待ち始めた時から数える。同じ分野・同じ出口で待っている通知が続報に替わっても、数え直さない。同じ分野の重い通知が、待っている軽い通知を追い越した時も同じ。前の通知の採用の返事がまだ来ない間に替わった時も、前の待ち始めを引き継ぐ。上限の長さは、いま待っている通知の段で決まる（緊急地震速報・津波・最も重い段は 1 秒、ほかは 10 秒）。数え直すのは、道具を起こした後と、その分野のその出口で待つ通知が無くなった後だけ。場面（合成）: 保存が返らない間、21:00:00.0 から大津波警報の報が 0.9 秒おきに 8 本続く。前: 最初の音とデスクトップ通知は 21:00:07.3。後: 21:00:01.0（その時点で最も新しい報の中身）。保存がすぐ終わる時は、前も後も待ちは無い。別の分野の通知の間では引き継がない",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      },
+      {
+        "id": "P4-NC-AC02",
+        "requirement": "【発注 3】（P6-16a）設定（分野の off・sound off・ミュート）で外へ出ない通知を、分野と群を問わず、選択の前にその場で終える。今は緊急地震速報と津波の緊急だけで、ほかの分野の通知は順番が来るまで並び、保存が遅いと 1 件ごとに最長 10 秒待つ。終わり方は今の門で止めた通知と同じ（delivered、INFO の notificationSuppressed を 1 件、試行の番号なし、直前に失敗の印を下ろす）。どの通知に聞くかの条件は、群の条件を外すほかは P4-NGA-AC03 (1) のまま変えない。聞かずに残す物の例: 採用の返事を待っている通知（返事の後に聞く）、道具を起こした後の通知、時計を確かめる前の復元の通知、道具が使えない出口の通知（期限で終わる）。門が例外を投げたら外へ出る側に倒す。場面（合成、保存が返らない間）: 洪水・竜巻・熱中症の通知を off にした設定で、その 3 分野の報 11 通が 0.2 秒おきに届き、2.5 秒の時に噴火速報が来る。前: 噴火速報の音は 59.7 秒後。後: 1.0 秒後。終えた事を場所へ伝える更新が残る間、同じ場所の次の電文を待たせる今の動き（P3-C3B-AC08）は変えない。待ちが上限まで埋まった分野でも、まとめて終える処理が始まった後に届いた電文なら、終えた通知が先に外れてから、その電文の通知が入る",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/contracts/p4-notify-gate-abort.json",
+          "reconstruction/contracts/p3-execution-lifecycle.json"
+        ]
+      },
+      {
+        "id": "P4-NC-AC03",
+        "requirement": "【発注 2】（P6-14）起動の時の無音の確かめで、音を「使えない」と決めるのは、音の道具を 1 つも起動できなかった時だけにする（道具の file が無い、起動の例外、対応していない OS）。起動の後の失敗・5 秒の時間切れ・確かめ用の一時 file を作れない、のどれも「使えない」にせず、次の通知で普通に試す。時間切れの後に閉じない道具がある時は、AC04 のとおり、閉じるまで隔離する。道具が 2 つ以上ある Linux で、1 つでも起動していれば、残りがどう終わっても（見つからない・起動の例外・時間切れで試さない）「使えない」にしない。確かめが成功しなかった時は、最初の通知を待たずに、画面の音の状態を「直前に失敗」にし（新旧の画面の値 failing。隔離している間は、今の強さの順のまま「隔離中」）、使えない時と同じ WARN を 1 件残す。次に音が鳴れば「使用可」に戻る。場面（合成）: 22:00 の起動の時だけ音の装置が開けない。22:10 に緊急地震速報の警報。前: 音は FlEq を止めるまで 0 回で、端末は何も言わない。後: 22:10 に鳴る。デスクトップ通知は今どおり、道具の file があるかだけで決める",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/notification-delivery/adapter.ts",
+          "reconstruction/contracts/p2-notification-delivery.json",
+          "reconstruction/contracts/p2-shared-runtime.json",
+          "reconstruction/src/runtime/shared-runtime.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts"
+        ]
+      },
+      {
+        "id": "P4-NC-AC04",
+        "requirement": "【発注 2】（P6-21）止める合図（SIGTERM）から停止の期限（1 秒）までに閉じない道具へ、強く止める信号（SIGKILL）を 1 回送る。音・デスクトップ通知・起動の確かめで同じ。止まった証拠は今どおり「閉じた」事だけで、信号を送った事では出口を空けない: 期限の時点では今と同じく止まった事を確かめられない終わりになり、閉じたのを見た時に出口が戻って次を選ぶ。起動の確かめでも、確かめの結果を受け取る前に閉じても後に閉じても、出口は戻る。閉じる前に来た通知は、試さずに待つ（失敗に数えない。期限は今のまま）。1 秒までに閉じた道具には送らない。同じ出口で 2 つの道具を同時に動かさない。場面（合成、本物の時計で測った値）: 止める合図を無視して 6 秒居座る音の道具を、起こして 0.2 秒後に止める。出口が戻るのは、起こしてから、前は 6.5 秒後、後は 1.2 秒後。信号でも閉じない時は、今と同じく「隔離中」のまま",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/notification-delivery/adapter.ts",
+          "reconstruction/contracts/p3-notify-fail-recover.json",
+          "reconstruction/contracts/p2-notification-delivery.json"
+        ]
+      },
+      {
+        "id": "P4-NC-AC05",
+        "requirement": "【発注 2】（P6-22）notify（notify all も同じ）の一覧の、ミュートの行の位置のすぐ下に、使えない道具 1 つにつき 1 行を出す。字は「  デスクトップ通知: 使用不可」「  音声通知: 使用不可」の 2 つで、この順。使える時・確かめが終わる前・隔離中・直前に失敗の時は出さない。分野ごとの ON・OFF は設定の字なので変えない。host の status() は、使えない出口の名前の列を、省ける 1 欄で返す。status コマンドの行は変えない。場面: 通知の道具の無い Raspberry Pi で notify を打つ。前: 全部 ON に見える。後: 分野の行の上に「  デスクトップ通知: 使用不可」が 1 行出る",
+        "evidenceRefs": [
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/contracts/p3-cli-repl.types.ts",
+          "reconstruction/contracts/p3-cli-repl.json"
+        ]
+      },
+      {
+        "id": "P4-NC-AC06",
+        "requirement": "【発注 4】（P6-43）動きを変えずに、通知の配送から次を外す（約 24 行）: 結果の決まった通知の控え（送った更新と待っている更新から出す）、composition root の届かない分岐 2 つ（選択の時の期限の回収と、遅い成功の見直し）、隔離中の結果を捨てる条件の重なり、回線の切断の通知が持つ道具の表の写し、cli.ts が持つ repo の場所を探す処理の写し。守る物: 遅い成功で「届いた」に書き換えない（配送の純関数の側が守る）。期限の切れた通知は、選ぶ前に 1 回だけ回収され、理由と件数は今と同じ。結果の決まった通知を、もう 1 度選ばず、もう 1 度回収しない。最初の作業: 見直しで通していない列（時計を確かめている間の復元の通知、発注 3 の後のまとめて終える列）を、外す前と後で流し、道具の呼び出し・中断・更新・診断が全部同じ事を報告する。違えば外さずに止める",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/notification-delivery/notification-delivery.ts",
+          "reconstruction/src/notification-delivery/adapter.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/contracts/p2-notification-delivery.json"
+        ]
+      },
+      {
+        "id": "P4-NC-AC07",
+        "requirement": "【発注 1】試験だけを直す（製品のコードは変えない）。(1)（P5-45）道具の試験に、今は壊しても落ちない 6 つの場面を足す（約 20 行、新しい file は作らない。偽の道具で見て、本物の音と通知は出さない）: 起動の確かめを 1 秒進めても止めない／音の試行を止める時に音の道具へ合図が 1 回届く／時間切れの後の試行は次の道具から始まる／デスクトップ通知と、回線の切断の通知を、macOS と Linux の両方の道具で起こす（切断の通知は、道具の file があると答えさせる）／使えない・隔離中が新しい画面の値にそのまま出る。1 つずつ使い捨ての写しで壊し、狙った試験が落ちるのを 1 回見る。(2)（P5-15）「この分野の通知は緊急の列に入らない」の、手で組んだ同じ形の試験 6 本（地震 P3-C7-T08・南海トラフ P3-C8-T07・火山 P3-C9-T08・土砂 P3-C10-T07・洪水 P3-C11-T07・防災速報 P3-C12-T08）を消し、表 1 本に替える。表は製品の分野の一覧の全部を、緊急の印つき・最も重い段・その分野の音の種類の名前（地震と南海トラフは緊急地震速報と同じ名前）で渡し、通常の緊急地震速報と津波だけが上の群、訓練はどの分野も下の群になる事を、選ばれた試行の群で見る。残すのは、本物の電文で見る 3 本（竜巻など P3-C13-T09・台風 P3-C14-T09・気象 P3-WN-T12。選ぶ順と、鳴っている津波を止めない事もここで見る）。(3) 最初の作業: 消す 6 分野を、その分野の処理だけが津波の緊急の群を付けるように 1 つずつ壊し、残る試験が落ちない分野だけ、今ある電文の試験に群を見る 1 行を足す。足しても見つけられない分野の試験は消さない",
+        "evidenceRefs": [
+          "reconstruction/test/notification-delivery/adapter.test.ts",
+          "reconstruction/test/seismic-unit/seismic-runtime.test.ts",
+          "reconstruction/test/weather-notice/weather-notice.test.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/view-projector/display-wire.ts"
+        ]
+      },
+      {
+        "id": "P4-NC-AC08",
+        "requirement": "見えなくなる・遅れる・違って見える物の全部（配送の後も残る）。(1) 外へ出ない間に届いた通知は、待っている間に設定が戻っても出ない。緊急地震速報と津波の緊急は今と同じで、ほかの分野で新しくそうなる。分野を on に戻した時は作者に見せた。ミュートが明けた時と sound on に戻した時も同じになるのは統合担当の読み。終えた事が保存される前に起動し直すと、期限の内なら起動の時の設定で出うる（今の緊急地震速報と同じ）。採用の返事を待つ間に off にして on に戻すと鳴る事と、ミュートが明けるちょうどの時にデスクトップ通知と音で分かれる事（P4-NOTIFY-GATE-ABORT-001 の残る差）も、全部の分野に広がる (2) 保存が終わる前に鳴らす場面が少し増え、その直後に電源が落ちると、起動の後に同じ通知がもう 1 度出うる（作者に見せた） (3) 待ち始めの引き継ぎは同じ分野の間だけ。津波と緊急地震速報が交互に来る列は今と同じ約 1.5 秒。1 件を出した後の次の通知は、新しく数える (4) 保存が返らない間、オンの軽い通知の後ろで重い音が待つ形は残る（例: 噴火警報 1 件の後の震度 7 は約 10 秒後）。順は NOTICE-QUEUE の契約が直し、10 秒の上限は配送の後に測ってから聞く (5) 音の装置が無いのに道具だけ起動できる機械では、「使用不可」でなく「直前に失敗」と出て、通知のたびに 2 回まで試して失敗する。道具が毎回時間切れになる機械では、起動の時に最長 6 秒、通知のたびに試行の期限まで音の出口がふさがる (6) その機械では、鳴らなかった通知も「出たかもしれない」と記録するので、聞いていない報の取消が通知されうる。音の正常な機械でも、off かミュートの間に届いた報は、終えた事が場所に採られた時に「出たかもしれない」と記録するので、順番を待つ間か起動の確かめの間にオンへ戻すと、その報の取消だけが鳴りうる（前は、まだ試していない通知が消えるだけ。例は、洪水を off にしている間に、記録の無い川の解除の報が届き、オンに戻した後に取消が来る。合成）。記録は起動し直しても残る (7) 「直前に失敗」は、off かミュートで出さなかった音の通知が 1 件来ると「使用可」に戻る（2026-11-13 の答えのまま）。端末には「直前に失敗」が出ない (8) 起動の確かめの間（最長約 6 秒）は、notify の一覧に「使用不可」が出ない (9) 強く止めた時、鳴っていた音は途中で切れる。止めきれない終わりになった通知は、鳴らし直さない（今と同じ） (10) 強い信号でも閉じない道具がある間、その出口からは何も出ない（今と同じ） (11) notify の一覧は、道具が使えない機械で 1〜2 行増える (12) 起動の確かめの道具が強い信号でも閉じないまま FlEq を終えると、終了コードが 4（止まった事を確かめられない通知がある）になりうる。ほかの試行と同じで、前は確かめの道具を数えなかった (13) 通知をまとめて終える間、同じ場所（緊急地震速報・津波・南海トラフ・火山で 1 つ）の次の電文は、残る更新を送り終えるまで画面にも通知にも出ない。緊急地震速報と津波の緊急を終える時は今と同じで、ほかの分野を終える時にも広がる。待つ間に電文は捨てない。ただし、新しい地震の緊急地震速報を採るかは、待った後の時刻で決まる。発表から 10 分になる直前に届いた報は、待つ間に 10 分に達すると古い報として採られず、画面にも音にもデスクトップ通知にも出ない（合成。待たなければ採られ、画面のカードは遅くとも発表から 10 分で消える）。場所は更新に、保存を待たずに 1 件ずつ返事をする。測った値は 126 件で 42〜47 ms（P4-NGA-RES-03。場所の thread をまたぐ分は入らない）。1 秒を越えないかを Q-NC-BULK の (乙) で見る (14) ミュートや off を打ってから次の選択まで（最長 1 秒）は、待っている通知をまだ終えていない。待ちが上限の 128 件まで埋まった分野では、その間に届いた警報は画面にだけ出て、音とデスクトップ通知は出ない（今と同じ。緊急地震速報では 15 秒の期限の内に 128 件たまる合成の場面だけ）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/notification-delivery/adapter.ts",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/contracts/p3-notify-fail-recover.json",
+          "reconstruction/contracts/p4-notify-gate-abort.json",
+          "reconstruction/src/units/notice-mark.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-NC-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NC-AC01"
+        ],
+        "behavior": "実不具合（台帳 216、合成で再現）。notification-wiring.test.ts。保存を返さない形で、vtse41 の報を 0.9 秒おきに 8 本入れると、最初の道具の呼び出しが 1,000 ms。1 本目が待ち始めた後、2 本目の採用の返事を遅らせて、その前に 3 本目へ替わる列でも、1 本目の待ち始めから 1,000 ms（3 本目の返事がそれより後なら、返事の時）。続けて、1 件を出した後の次の報は新しく 1,000 ms を数える。直す前の木では 1 つ目が 7,300 ms で落ちる"
+      },
+      {
+        "testId": "P4-NC-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NC-AC02"
+        ],
+        "behavior": "実不具合（合成で再現）。gate-abort.test.ts に足す。洪水を off と書いた設定の製品の門で、16_02_01 の川の番号を替えた洪水の報 3 通を入れ、保存を返さない。続けて噴火速報（67_01_01）を入れると、噴火速報の音とデスクトップ通知の呼び出しは、噴火速報の待ち始めから 1,000 ms（直す前の木では、洪水が並ぶ出口で 10 秒を越えて落ちる）。洪水の試行は 0 件、notificationSuppressed は通知 1 件に 1 つで試行の番号が無い。洪水をオンに戻しても出ない。別の列（変えない事を守る。直す前の木でも通り、終えた更新が電文を待たせない壊し方で落ちる）: 緊急地震速報の待ちを予報の音 128 件（EventID は全部別、期限の内。種の状態で入れる。デスクトップ通知を混ぜると先に枠が 2 つ空き、壊しても落ちない）で埋め、mute eew:critical で終える。更新の返事が残る間に別の EventID の警報を入れると、警報の音とデスクトップ通知が 2 件とも待ちに入り、道具が起動する。host.test.ts の P4-NGA-T06 は、津波注意報の行の「試行の番号を持つ」を「持たない」に替える（本契約の決め。ほかの期待が変わる所が出たら止めて報告する）"
+      },
+      {
+        "testId": "P4-NC-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NC-AC03"
+        ],
+        "behavior": "契約境界。adapter.test.ts、linux の 3 つの道具。確かめの結果の表: 全部見つからない＝1 つも起動していない／1 つ目が起動して失敗し、残りは見つからない・起動の例外・時間切れで試さない＝起動した事が残る／5 秒で止めた＝時間切れ。普通の試行の結果の理由は今と同じ（今の P3-NL-T08 の期待のまま）"
+      },
+      {
+        "testId": "P4-NC-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NC-AC03"
+        ],
+        "behavior": "実不具合（合成で再現）。adapter.test.ts、偽の道具と実の root。確かめの道具が起動して失敗すると、音の出口は使える状態で、画面の値は failing、WARN は 1 件。次の緊急地震速報で音の道具が起動し、成功すると available。道具が 1 つも無い時は unavailable で、試行は 0。一時 file を作れない時は failing で、次の通知を試す。host.test.ts の channelsDown の偽の確かめは、「1 つも起動していない」の理由を返す形にそろえる（期待は変えない）。直す前の木では、緊急地震速報の音が 0 回で落ちる"
+      },
+      {
+        "testId": "P4-NC-T05",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NC-AC04"
+        ],
+        "behavior": "実不具合（合成で再現）。adapter.test.ts。止める合図で閉じない道具へ、停止の期限に強い信号が 1 回だけ届き、その時点の出口は隔離中。閉じると出口が戻り、待っていた次の音が起動する。閉じるまで 2 つ目の道具は起動しない。期限の前に閉じた道具には、強い信号が届かない。起動の確かめの時間切れは実の root で 2 つの順を見る: 停止の期限の後、確かめの結果を root が受け取る前（一時 file を消している間）に閉じる／受け取った後に閉じる。どちらも、待っていた緊急地震速報の音は閉じた後に 1 回だけ起動し、閉じる前の起動は 0 回で、通知の試行の失敗は 0 件（確かめの WARN 1 件は別）。後の順では、閉じるまで画面の値が隔離中。直す前の木では、強い信号が 0 回で落ちる"
+      },
+      {
+        "testId": "P4-NC-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NC-AC05"
+        ],
+        "behavior": "受入条件。repl.test.ts: 使えない出口が無い・デスクトップ通知だけ・両方の 3 つで、notify の一覧の行と位置。host.test.ts: 確かめの前は欄が無く、道具の無い起動の後は、使えない出口の名前が status() に入る"
+      },
+      {
+        "testId": "P4-NC-T07",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NC-AC06"
+        ],
+        "behavior": "契約境界。shared-runtime.test.ts の B4（stopped=false is preserved; invalidated and cross-operation results cannot deliver）。止めた後の遅い成功の場面だけ、「届いた」と返す偽の照合を製品の照合の関数に替える。守る事は、止めた後の遅い成功で「届いた」にならない事。今の期待（owner の状態が前と同じ）のまま通れば変えない。通らなければ、「届いた の更新が owner へ送られない」に替えて報告する。同じ試験のほかの場面の期待は変えない。発注 4 の前に、替えた試験が今の木で通る事を見る"
+      },
+      {
+        "testId": "P4-NC-T08",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NC-AC07"
+        ],
+        "behavior": "契約境界（P5-45、作者「全部足す」）。adapter.test.ts の P3-NL-T08 と T02 に、AC07 (1) の道具の行を足す。発注 2 の後も期待は同じ"
+      },
+      {
+        "testId": "P4-NC-T09",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NC-AC07"
+        ],
+        "behavior": "契約境界（P5-15、作者「短くして、減らす」）。notification-delivery.test.ts に AC07 (2) の表を足す。地震の通知が緊急地震速報の群に入り、津波の緊急を止めた実際の不具合を、地震の行が守る。運用の区分を見ない・緊急の印だけで上の群にする・音の種類の名前で群を決める、の 3 つの壊し方で落ちる"
+      },
+      {
+        "testId": "P4-NC-T10",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NC-AC07"
+        ],
+        "behavior": "契約境界（P5-45）。display-wire.test.ts。使えない・隔離中の 2 行を足す。隔離中を使用可と出す壊し方で落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する（AC07 の試験は、AC07 に書いた壊し方で）。testMapping に書いた物のほかに、今の試験の期待が変わる所が出たら、変えずに止めて報告する",
+      "【統合担当、配送の前】発注 2〜4 は道具の後始末と並行の待ちに触るので、中間の品質のレビューは Codex に出し、ゲートの順を変えた試験（shuffle）も流す。Mac の実機で、起動の確かめと音 1 回とデスクトップ通知 1 回を、作者の在席の時に見る",
+      "【統合担当、配送の commit】改める字。前と後は起草の記録（~/dev/fleq-fix1/notes/k08.md）の表。対象: P2-NOTIFICATION-DELIVERY-001 の P2-A7-ADAPTER（abort・unavailable）、P2-SHARED-RUNTIME-001 の P2-A1-PROBE・AC08・artifactRequirements、P3-NOTICE-LEDGER-001 の AC07 と DLV-01・02、P3-NOTIFY-FAIL-RECOVER-001 の AC02・AC03・D-SET・outOfScope・artifactRequirements の残存 (1)、P3-NOTIFY-WINDOWS-001 の AC03、P3-WEATHER-NOTICE-001 の AC11・T12、P3-CLI-REPL-001 の D-O2-GATE・AC13・AC14・RES-04・D-O2-TEXT・発注 2 の残存リスク (1)、P4-NOTIFY-GATE-ABORT-001 の D-WHERE・AC03・RES-01・RES-03・outOfScope、群の試験の 8 契約の試験の欄（消した 6 本と、残す 2 本）、P0 仕様の §6.2・§6.3・§6.4。check-contract が行のずれで落とす引用（発注 4 で約 54 か所）は、同じ配送で付け直す"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-NC-BULK",
+        "owner": "implementer",
+        "blocks": [
+          "発注 3 の配送"
+        ],
+        "resolveBy": "発注 3 の実装の中",
+        "requiredEvidence": [
+          "(甲) 全部を終える時: 全分野の待ちが 128 件で一杯の時に notify all:off、別の回で条件の無い mute。終わりまでの時間と、1 回の処理が続けて止める最長の時間。緊急地震速報も鳴らない設定なので、呼び出しは測らない",
+          "(乙) 緊急地震速報の警報だけを鳴らす時: 全分野の待ちが 128 件で一杯の時（緊急地震速報は予報の通知で埋める）に mute eew:critical を打つ。次の選択でまとめて終える処理が始まり、更新の返事が残る間に、別の EventID の警報を入れる（T02 の別の列と同じ順）。保存はすぐ返し、偽の道具は止める合図ですぐ閉じる。電文が届いてから、場所へ渡るまでと、音とデスクトップ通知の道具の最初の呼び出しまでの時間"
+        ]
+      },
+      {
+        "id": "Q-NC-SAME",
+        "owner": "implementer",
+        "blocks": [
+          "発注 4 の配送"
+        ],
+        "resolveBy": "発注 4 の最初の作業",
+        "requiredEvidence": [
+          "AC06 の最初の作業の比べ（時計を確かめている間の復元の通知と、まとめて終える列）"
+        ]
+      }
+    ]
+  }
+}
