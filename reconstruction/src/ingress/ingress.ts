@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import type { AcquisitionOrigin, Operation, OperationEvidence, ParserDiagnostic, ParserMailboxItem } from "../../contracts/p1-parser-boundary.types";
-import { recordParserDiagnostic } from "../diagnostics/parser-diagnostic"; import { dmdataIdOf } from "../checkpoint/checkpoint";
+import { dmdataIdOf } from "../checkpoint/checkpoint";
 
 // P3-C3A-PARSE-ONCE: the host's one fatal UTF-8 decode and JSON.parse of a small frame, handed on so the frame is
 // never parsed twice. "failed" (invalid UTF-8 or JSON) is rejected here without parsing again.
@@ -37,7 +37,6 @@ export function ingestXmlData(input: IngressInput):
   const sources: { -readonly [K in keyof OperationEvidence]?: OperationEvidence[K] } = {};
   const reject = (reason: string) => {
     const diagnostic: ParserDiagnostic = { inputId: input.inputId, reason, operation: { kind: "undetermined", sources }, encodedByteLength: bytes.byteLength, expandedByteLength: null };
-    recordParserDiagnostic(diagnostic);
     return { kind: "rejected" as const, diagnostic };
   };
   if (bytes.byteLength > 8 * 1024 * 1024) return reject("inputTooLarge");

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "9132b4f68c2cf15153649e900de77964159c3c1368a26f833f92e08c51e9a568",
+    "sha256": "fbf098aa559c32a3186f76b25610950f86a71372c174cb5518a6c78fd2627d6f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -501,7 +501,7 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:501 «e486e5fee5bc7418»",
           "reconstruction/contracts/p3-seismic-unit.types.ts:44 «74371dbd11975aab»",
           "reconstruction/src/terminal/format.ts:328 «3c54fc05519ed1c0»",
-          "reconstruction/src/domains/eew/eew.ts:430 «2b46943f689acf61»",
+          "reconstruction/src/domains/eew/eew.ts:418 «2b46943f689acf61»",
           "reconstruction/src/units/seismic/seismic-unit.ts:392 «62720b11a8c3c644»",
           "test/fixtures/33_12_01_240613_VXSE52.xml",
           "test/fixtures/synthetic_phase5a_magnitude_unknown.xml",
@@ -521,8 +521,8 @@
         "id": "P4-NTS-AC04",
         "requirement": "発注 2。EEW の仮定震源の報の本文（R6）: (1) eew.ts の通知の本文の部品（:677）で、仮定震源のときの字を R6 の裁定の字にする。推奨 (a) なら「震源は調査中」（noticeSource.hypocenter を出さない）、(b) なら noticeSource.hypocenter が空でなければ「<震源の名>（仮定震源）」で空か null なら今の「仮定震源」、(c) なら変えない（この AC と T03 を外す） (2) 書き換えるのは :677 の行の中だけ。:686（level の行）は触らない。:687（最終報と続報の頭書き）は R7 が「変えない」のとき触らない。R7 が案に裁定されたときだけ :687 の行の中で「続報: 」を落とし、AC12 の付け直しの相手に p3-notice-ledger.json:652 を足す (3) 効き: 77_02_01_260101_VXSE45_PLUM の desktop の本文の頭が裁定の字（推奨 (a) なら「震源は調査中 / 」）",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:668 «111fbaef96a30782»",
-          "reconstruction/src/domains/eew/eew.ts:678 «3d6dabee6f218462»",
+          "reconstruction/src/domains/eew/eew.ts:656 «111fbaef96a30782»",
+          "reconstruction/src/domains/eew/eew.ts:666 «3d6dabee6f218462»",
           "reconstruction/src/terminal/format.ts:682 «77bb380a447f2b47»",
           "test/fixtures/77_02_01_260101_VXSE45_PLUM.xml"
         ]

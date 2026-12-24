@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "bf5d8d6724c6ae6db309580711219d1d3f5ee04b3698ab436257961fad6c7ff1",
+    "sha256": "aa1fe532d89c032a7613b884293497695f2a21b0903517d360808775f8efec42",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -178,7 +178,7 @@
       "reconstruction/contracts/p1-parser-boundary.types.ts#XmlElement"
     ],
     "publicFunctions": [
-      "classifyMaterial(material)・decodeMaterial(item, parseTimes?)・parseSeismic(material)・reduceSeismicUnit の signature と結果の値を変えない。足す export は decode-material.ts の leafMaterialValue(node: XmlElement): MaterialValue と xml-read.ts の leafValue(node: XmlElement): MaterialValue | undefined の 2 つだけで、どちらも file の末尾の `export { … }` の形（`export function` の形は p1-parser-boundary.test.ts の P1-T04 が数えて落ちる）"
+      "classifyMaterial(material)・decodeMaterial(item, parseTimes?)・parseSeismic(material)・reduceSeismicUnit の signature と結果の値を変えない。足す export は decode-material.ts の leafMaterialValue(node: XmlElement): MaterialValue と xml-read.ts の leafValue(node: XmlElement): MaterialValue | undefined の 2 つだけで、どちらも file の末尾の `export { … }` の形（`export function` の形は p1-parser-boundary.test.ts の P1-T04 が数えて落ちる）（classifyMaterial は P4-DECODE-PATH-001 で消した）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -228,7 +228,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-UQR-AC01",
-        "requirement": "方式（P4-UQR-D-SCOPE=A・P4-UQR-D-LEAF=A・P4-UQR-D-PLACE=A）: (1) decode-material.ts: classifyMaterial の葉の値の式 materialValue(directText(node) ?? \"\", node.attributes.find((a) => a.name === \"condition\")?.value) を、module の中の関数 leafMaterialValue(node: XmlElement): MaterialValue に移し、classifyMaterial の :427 はそれを呼ぶ。式は 1 か所だけに置く（無いと xml-read.ts の葉の値と classifyMaterial の値が別の式になり、片方だけを直したときに同じ値でなくなる） (2) xml-read.ts: leafValue(node: XmlElement): MaterialValue | undefined を足す。children(node) が空なら leafMaterialValue(node)、そうでなければ undefined（leafValues(material).get(node) と同じ値。無いと parseSeismic が値を読むたびに木の全部の葉を直すことになる）。localName は node.name.slice(node.name.lastIndexOf(\":\") + 1)、first は parent?.children.find((node): node is XmlElement => node.kind === \"element\" && localName(node) === name) ?? null。children・scalar・text・leafValues は変えない (3) seismic.ts: import の leafValues を leafValue に、Values の型を Readonly<{ get(node: XmlElement): MaterialValue | undefined }> に、parseSeismic の values を { get: leafValue } にする。valueOf・materialOf・hypocenterOf・observationOf・namesMissing と呼ぶ順は変えない (4) 足す関数の前に、なぜのコメントを 1 行ずつ書く（観測点 30,000 の報で全部の葉を直すと約 30 ms かかること、P4-UQ-REDUCE-PERF-001）。export は file の末尾の `export { … }` の形",
+        "requirement": "方式（P4-UQR-D-SCOPE=A・P4-UQR-D-LEAF=A・P4-UQR-D-PLACE=A）: (1) decode-material.ts: classifyMaterial の葉の値の式 materialValue(directText(node) ?? \"\", node.attributes.find((a) => a.name === \"condition\")?.value) を、module の中の関数 leafMaterialValue(node: XmlElement): MaterialValue に移し、classifyMaterial の :427 はそれを呼ぶ。式は 1 か所だけに置く（無いと xml-read.ts の葉の値と classifyMaterial の値が別の式になり、片方だけを直したときに同じ値でなくなる） (2) xml-read.ts: leafValue(node: XmlElement): MaterialValue | undefined を足す。children(node) が空なら leafMaterialValue(node)、そうでなければ undefined（leafValues(material).get(node) と同じ値。無いと parseSeismic が値を読むたびに木の全部の葉を直すことになる）。localName は node.name.slice(node.name.lastIndexOf(\":\") + 1)、first は parent?.children.find((node): node is XmlElement => node.kind === \"element\" && localName(node) === name) ?? null。children・scalar・text・leafValues は変えない (3) seismic.ts: import の leafValues を leafValue に、Values の型を Readonly<{ get(node: XmlElement): MaterialValue | undefined }> に、parseSeismic の values を { get: leafValue } にする。valueOf・materialOf・hypocenterOf・observationOf・namesMissing と呼ぶ順は変えない (4) 足す関数の前に、なぜのコメントを 1 行ずつ書く（観測点 30,000 の報で全部の葉を直すと約 30 ms かかること、P4-UQ-REDUCE-PERF-001）。export は file の末尾の `export { … }` の形（classifyMaterial は P4-DECODE-PATH-001 で消した。式を 1 か所に置く決まりは残る）",
         "evidenceRefs": [
           "reconstruction/src/decode-material/decode-material.ts",
           "reconstruction/src/decode-material/xml-read.ts",

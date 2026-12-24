@@ -29,7 +29,7 @@ import type {
   EewUnitState,
   EewUnitStep,
 } from "../../../contracts/p2-eew-unit.types";
-import { classifyMaterial } from "../../decode-material/decode-material";
+import { leafValues } from "../../decode-material/xml-read";
 import { validateSemanticEnvelope } from "../../runtime/shared-runtime"; import { controlDateTimeOf, stepVersion, versionKey } from "../../contracts-revision/version";
 import { cancelText, freshState, noticeId } from "../../units/notice-mark"; import type { EewReportFacts } from "../../../contracts/p3-eew-facts.types";
 
@@ -98,18 +98,6 @@ function rejection(state: EewUnitState, material: DecodedMaterial, reason: Rejec
     decisions: [{ subject: "", operation: material.operation, decision: "rejected", reason }],
     intents: [], outcomes: [], diagnostics: [details],
   };
-}
-
-function leafValues(material: DecodedMaterial): ReadonlyMap<XmlElement, MaterialValue> {
-  const leaves: XmlElement[] = [];
-  const visit = (node: XmlElement): void => {
-    const nested = elements(node);
-    if (nested.length === 0) leaves.push(node);
-    else nested.forEach(visit);
-  };
-  visit(material.xml);
-  const values = classifyMaterial(material).materialValues;
-  return new Map(leaves.map((leaf, index) => [leaf, values[index]]));
 }
 
 function attribute(element: XmlElement | null, name: string): string | null {
