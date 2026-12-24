@@ -59,6 +59,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     const editorial = (value: string) => xml.replace(/<EditorialOffice>[^<]*<\/EditorialOffice>/, value);
     const many = (count: number, kind: (index: number) => string) =>
       areas(Array.from({ length: count }, (_, index) => ({ code: String(1_000_000 + index), kind: kind(index) })))(xml);
+    const noBody = xml.replace(/<Body[\s\S]*<\/Body>/, "");
     const cases: [string, string][] = [
       [editorial(""), "identityMissing"], [editorial("<EditorialOffice> </EditorialOffice>"), "identityMissing"],
       [editorial("<EditorialOffice>稚内地方気象台</EditorialOffice><EditorialOffice>旭川地方気象台</EditorialOffice>"), "identityInvalid"],
@@ -69,6 +70,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
       [xml.replace("<Title>宗谷地方土砂災害警報・注意報</Title>", ""), `requiredStructureMissing ${SUBJECT}`],
       [replaceTag("InfoType", "不明")(xml), `requiredStructureInvalid ${SUBJECT}`],
       [xml.replace('<Warning type="気象警報・注意報（市町村等）">', '<Warning type="その他">'), `requiredStructureMissing ${SUBJECT}`],
+      [noBody, `requiredStructureMissing ${SUBJECT}`],
       [municipality((warning) => warning.replace("<Code>0121400</Code>", ""))(xml), `requiredStructureMissing ${SUBJECT}`],
       [municipality((warning) => warning.replace("<Code>0121400</Code>", "<Code>01214A0</Code>"))(xml), `requiredStructureInvalid ${SUBJECT}`],
       [municipality((warning) => warning.replace("<Code>0121400</Code>", `<Code>${"1".repeat(17)}</Code>`))(xml), `requiredStructureInvalid ${SUBJECT}`],
@@ -87,6 +89,10 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
         `requiredStructureMissing ${SUBJECT}`],
     ];
     expect(cases.map(([source]) => reject(source))).toEqual(cases.map(([, reason]) => reason));
+    // P4-L48-AC05 (1): 本文の無い「発表」は、出ているレベル 4 を消さない。
+    const shown = send(base, F.soya).state, bodiless = receive(shown, decodeXml(retime("2020-06-22T23:30:00+09:00")(noBody)), clock(T0 + HOUR / 2));
+    expect(bodiless.state).toBe(shown);
+    expect([bodiless.displayChanges, bodiless.intents]).toEqual([[], []]);
     // 保存する inputId の上限（64 文字）を超える入力は identityInvalid（共通の封筒の検査で断るので subject は空、P3-VM-AC08）。64 単位の官署と 64 文字の inputId は合法。
     expect(reject(xml, "i".repeat(65))).toBe("identityInvalid");
     expect(receive(base, decodeXml(office("局".repeat(64))(xml), "i".repeat(64)), now).decisions[0].decision).toBe("changed");
@@ -147,7 +153,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
   });
 
   // acceptance: 版・取消・期限（AC03）。
-  it("P3-C10-T03 acceptance / AC03: revisions, office-scoped cancel, the 6 h / 48 h retention and late reports", () => {
+  it("P3-C10-T03 acceptance / AC03: revisions, office-scoped cancel, the 48 h retention and late reports", () => {
     const first = send(emptyState(), F.soya);
     // 同じ版の重複と食い違い（先着を保ち WARN、官署に後着の報の未確認の印、P3-VM-AC03・AC04）。新しい版の採用で印は外れる。
     const duplicate = send(first.state, F.soya);
@@ -163,7 +169,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     expect(shape(corrected)).toEqual([[SUBJECT, "changed", "revisionOnly"]]);
     const cancelled = send(corrected.state, F.cancel);
     expect([shape(cancelled), recordOf(cancelled.state)]).toEqual([[[SUBJECT, "changed", "semantic"]], { subject: SUBJECT, operation: "normal",
-      office: "稚内地方気象台", source: expect.objectContaining({ infoTypeRaw: "取消" }), retainUntil: T0 + 6 * HOUR, effective: "cancelled",
+      office: "稚内地方気象台", source: expect.objectContaining({ infoTypeRaw: "取消" }), retainUntil: T0 + 48 * HOUR, effective: "cancelled",
       notice: expect.objectContaining({ kinds: ["cancel"] }) }]); // P3-NL-AC02 (2): 系列の記録に通知の印
     // 取消以前の版は stale で復活しない。取消より新しい発表は新しい報として採用し active に戻す（activated）。
     for (const name of [F.soya, F.correction]) expect(shape(send(cancelled.state, name))).toEqual([[SUBJECT, "unchanged", "stale"]]);
@@ -178,9 +184,9 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     const idle = tick(first.state, T0 + 30_000);
     expect([idle.state, idle.decisions, idle.outcomes, idle.displayChanges, idle.diagnostics]).toEqual([first.state, [], [], [], []]);
     expect(idle.state).toBe(first.state);
-    // inactive は元報 +6 時間で黙って除き、active は +48 時間で事実を持たない expired の記憶（元報 +54 時間）に移す（通知しない、P3-EF-AC05）。
+    // inactive は元報 +48 時間で黙って除き（P4-L48-AC02）、active は +48 時間で事実を持たない expired の記憶（元報 +54 時間）に移す（通知しない、P3-EF-AC05）。
     const ending = follow(first.state, released(), "2020-06-22T23:00:01+09:00").state;
-    const end = T0 + 1_000 + 6 * HOUR;
+    const end = T0 + 1_000 + 48 * HOUR;
     expect(recordOf(tick(ending, end - 60_000).state)?.effective).toBe("ended");
     expect(tick(ending, end).state.currents).toEqual([]);
     const kept = tick(first.state, T0 + 48 * HOUR - 60_000);
@@ -188,15 +194,27 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     const expired = tick(kept.state, T0 + 48 * HOUR);
     expect([expired.state.currents.map((item) => [item.subject, item.effective, item.retainUntil]), expired.intents, expired.outcomes,
       expired.displayChanges.map((item) => [item.subject, item.after])]).toEqual([[[SUBJECT, "expired", T0 + 54 * HOUR]], [], [], [[SUBJECT, null]]]);
-    // 取消の記憶が 6 時間で消えた後に遅れて届いた古い発表（受理の時点で ReportDateTime+6 時間 1 分）は active にならず鳴らない。
-    const forgotten = tick(cancelled.state, T0 + 6 * HOUR).state;
+    // P4-L48-AC05 (2): 1 つの官署の期限は、発表が 1 時間遅い隣の官署の警報も解除の記憶も消さない。
+    const neighbour = "normal/VPWW56/旭川地方気象台", later = office("旭川地方気象台");
+    const both = follow(first.state, soya(ORIGINAL), "2020-06-23T00:00:00+09:00", later).state;
+    const memories = follow(ending, released(), "2020-06-23T00:00:01+09:00", later).state;
+    expect([both, memories].map((state) => tick(state, recordOf(state)!.retainUntil).state.currents.map((item) => [item.subject, item.effective])))
+      .toEqual([[[SUBJECT, "expired"], [neighbour, "active"]], [[neighbour, "ended"]]]);
+    // 取消の記憶がある間は、7 時間後に届いた古い発表を断る。記憶は 48 時間ちょうどで消える（P4-L48-AC02）。
+    expect(shape(send(tick(cancelled.state, T0 + 7 * HOUR).state, F.soya, undefined, T0 + 7 * HOUR))).toEqual([[SUBJECT, "unchanged", "stale"]]);
+    expect(recordOf(tick(cancelled.state, T0 + 48 * HOUR - 60_000).state)?.effective).toBe("cancelled");
+    const forgotten = tick(cancelled.state, T0 + 48 * HOUR).state;
     expect(forgotten.currents).toEqual([]);
-    const late = send(forgotten, F.soya, undefined, T0 + 6 * HOUR + 60_000);
-    expect([shape(late), late.state, late.intents, late.displayChanges]).toEqual([[[SUBJECT, "changed", "revisionOnly"]], forgotten, [], []]);
-    expect(late.state).toBe(forgotten);
+    // 記録の無い官署の境（P4-L48-AC01）: 発表から 48 時間の 1 ミリ秒前は警報になり、ちょうどと 1 分後は active にならず鳴らない。
+    expect(recordOf(send(forgotten, F.soya, undefined, T0 + 48 * HOUR - 1).state)).toMatchObject({ effective: "active", retainUntil: T0 + 48 * HOUR });
+    for (const after of [0, 60_000]) {
+      const late = send(forgotten, F.soya, undefined, T0 + 48 * HOUR + after);
+      expect([shape(late), late.intents, late.displayChanges]).toEqual([[[SUBJECT, "changed", "revisionOnly"]], [], []]);
+      expect(late.state).toBe(forgotten);
+    }
     // 到着の時点で期限を過ぎた解除の報は採用して同じ reduce で回収する（記録を消し、鳴らさない）。
     const overdue = follow(first.state, released(), "2020-06-23T00:00:00+09:00");
-    const due = send(first.state, F.soya, (xml) => retime("2020-06-23T00:00:00+09:00")(areas(released())(xml)), T0 + 7 * HOUR + 60_000);
+    const due = send(first.state, F.soya, (xml) => retime("2020-06-23T00:00:00+09:00")(areas(released())(xml)), T0 + 49 * HOUR + 60_000);
     expect(overdue.intents.length).toBe(0); // P3-WN-AC08 (2): 解除は作らない（Q-WN-EXISTING-TESTS (2)）
     expect([due.state.currents, due.intents, due.displayChanges.map((item) => [item.subject, item.after])]).toEqual([[], [], [[SUBJECT, null]]]);
     // 監査 F12（P3-FINAL-AC05）: 新しいが失効済みの解除で、まだ有効な旧 active を消す今の意味を保ち、保存の対象として世代を進める（+1 に限らない）。
@@ -205,12 +223,20 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     expect([due.outcomes.flatMap((item) => item.subjects), due.decisions[0]]).toEqual([[],
       expect.objectContaining({ decision: "changed", change: "semantic", currentEstablished: null })]);
     // K3 の残存リスク (3)（P3-OPCAP-AC03）: 続報の pending が生きている間に届いた期限切れの新しい解除は、その pending を全部撤回する。
-    const lateAt = T0 + 7 * HOUR;
-    const update = send(first.state, F.soya, (xml) => retime(iso(lateAt - 6 * HOUR - 120_000))(areas(soya(["39", ...Array(9).fill("29")]))(xml)), // P3-WN-AC08: pending を作る続報はレベル 5（39）
-      lateAt - 30_000);
-    expect(pending(update.state).map((item) => item.channel)).toEqual(["desktop", "sound"]);
-    const withdrawn = send(update.state, F.soya, (xml) => retime(iso(lateAt - 6 * HOUR - 60_000))(areas(released())(xml)), lateAt);
-    expect([withdrawn.state.currents, pending(withdrawn.state), withdrawn.intents]).toEqual([[], [], []]);
+    // 製品の受け口は受ける前に手元の期限を当てるので、続報は期限切れの記憶に替わっている（P4-L48-AC09）。
+    const lateAt = T0 + 49 * HOUR;
+    let owner = restoreOwner({ runId: "run", place: "deferred", clock: clock(T0), restored: { "U-F": { kind: "empty" }, "U-L": { kind: "empty" },
+      "U-R": { kind: "empty" }, "U-B": { kind: "empty" }, "U-M": { kind: "empty" }, "U-Y": { kind: "empty" } } }, linkedUnitTable, linkedUnitCodecs).state;
+    const deliver = (reportMs: number, items: readonly Area[], now: number) => {
+      const material = decodeFixture(F.soya, (xml) => retime(iso(reportMs))(areas(items)(xml)));
+      owner = receiveOwner(owner, { runId: "run", inputId: material.inputId, result: { kind: "decoded", material } }, clock(now), linkedUnitTable).state;
+      return owner.units["U-L"]!;
+    };
+    deliver(T0, soya(ORIGINAL), T0);
+    const update = deliver(lateAt - 48 * HOUR - 20_000, soya(["39", ...Array(9).fill("29")]), lateAt - 30_000); // P3-WN-AC08: pending を作る続報はレベル 5（39）
+    expect(pending(update).map((item) => item.channel)).toEqual(["desktop", "sound"]);
+    const withdrawn = deliver(lateAt - 48 * HOUR - 10_000, released(), lateAt);
+    expect([withdrawn.currents, withdrawn.intents]).toEqual([[], []]);
   });
 
   // contractBoundary: 容量と受信 1 回の費用（AC04）。境界入力は試験内で作る。
@@ -380,7 +406,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
       ["source family", withActive({ source: { ...source, family: "VPWW55" } })],
       ["source subject", withActive({ source: { ...source, subject: "normal/VPWW56/旭川地方気象台" } })],
       ["ended keeps facts", { ...value, currents: [{ ...ended, title: "x" }] }],
-      ["ended retainUntil", { ...value, currents: [{ ...ended, retainUntil: Number(ended.retainUntil) + 42 * 3_600_000 }] }],
+      ["ended retainUntil (the former 6 hours)", { ...value, currents: [{ ...ended, retainUntil: Date.parse(String((ended.source as Row).reportDateTimeRaw)) + 6 * HOUR }] }],
       ["active retainUntil", withActive({ retainUntil: Number(active.retainUntil) + 1 })],
       ["level and code", withActive({ kinds: [{ ...kinds[0], level: 3 }, ...kinds.slice(1)] })],
       ["group order", withActive({ kinds: [...kinds].reverse() })],
@@ -591,7 +617,14 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
       .toEqual([["desktop:info", "sound:info"], ["desktop:info", "sound:info"], []]);
     // ヘルツ r0 の P2（P3-WN-AC08 (5) の置換は今のまま）: 通知を作らない全解除・引下げも、同じ subject の未配送の L5 の pending を外す。
     const loud = send(emptyState(), F.soya, level(["39", ...ORIGINAL.slice(1)])).state;
-    expect([pending(loud).length, pending(follow(loud, released()).state), pending(follow(loud, soya(ORIGINAL)).state)]).toEqual([2, [], []]);
+    // 続報は音の 60 秒より前に届ける（P4-L48-AC05 (3)。遅いと期限の回収が先に外し、何も確かめない）。
+    const soon = (state: LandslideUnitState, items: readonly Area[]) => follow(state, items, "2020-06-22T23:00:30+09:00").state;
+    expect([pending(loud).length, pending(soon(loud, released())), pending(soon(loud, soya(ORIGINAL)))]).toEqual([2, [], []]);
+    expect([pending(first.state).length, pending(soon(first.state, released()))]).toEqual([1, []]);
+    // 取り直しの知らせは、レベル 4 のままの続報の後も 2 件残り、60 秒ちょうどでは音だけが外れる。
+    const told = soon(recoveryNotices(emptyState(), recovered(ORIGINAL, "r4-kept"), now), soya(ORIGINAL));
+    expect([told, tick(told, T0 + 60_000).state].map((state) => pending(state).map((item) => `${item.channel}:${item.payload.level}`)))
+      .toEqual([["desktop:info", "sound:info"], ["desktop:info"]]);
   });
 
   // ヘルツ・Opus r1 の P2: L5 が続く間、別の区域だけが変わる続報（猿払村の L3→L2 以外の区域が L2→L3）は、未配送の L5 の pending を外さない。
@@ -611,6 +644,15 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     const both = receive(normal, decodeXml(status("訓練")(level(ORIGINAL)(fixtureXml(F.soya))), "rt", "recovery"), now).state;
     expect(recoveryNotices(emptyState(), both, now).intents.map((item) => [item.operation, item.channel, item.payload.level, item.payload.title.startsWith("【訓練】")]))
       .toEqual([["normal", "desktop", "info", false], ["normal", "sound", "info", false], ["training", "desktop", "info", true]]);
+    // P4-L48-AC05 (4): 受けた順によらず、レベル 5 の官署の題と本文で 1 組だけ。
+    const five = level(["39", ...ORIGINAL.slice(1)])(fixtureXml(F.soya));
+    const four = office("旭川地方気象台")(areas(soya(["49", "29"]).slice(0, 2))(fixtureXml(F.soya).replace("宗谷地方土砂", "上川・留萌地方土砂")));
+    const title = "宗谷地方土砂災害警報・注意報（23:00 発表）", body = "レベル５土砂災害特別警報 1地域 / レベル３土砂災害警報 1地域 / レベル２土砂災害注意報 8地域";
+    for (const order of [[five, four], [four, five]]) {
+      const state = order.reduce((held, xml, index) => receive(held, decodeXml(xml, `order-${index}`, "recovery"), now).state, emptyState());
+      expect([state.currents.length, recoveryNotices(emptyState(), state, now).intents.map((item) => [item.channel, item.subject, item.payload.title, item.payload.body])])
+        .toEqual([2, [["desktop", SUBJECT, title, body], ["sound", SUBJECT, title, body]]]);
+    }
   });
 
   it("P3-ORDER-T02 contractBoundary / P3-VM-AC03: at the same time a cancel wins, Serial is not compared and a differing InfoType is held with a mark", () => {
@@ -720,7 +762,7 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-L removals are evicted, expired (also c
     return { ...seed, subject, office: name, source: { ...seed.source, subject, reportDateTimeRaw: iso(reported) }, retainUntil: reported + 48 * HOUR };
   }) };
   const pushed = receive(full, decodeFixture(F.soya, (xml) => office("N1")(retime(iso(now))(xml))), clock(now));
-  const late = send(first.state, F.soya, (xml) => retime("2020-06-23T00:00:00+09:00")(areas(released())(xml)), T0 + 7 * HOUR + 60_000);
+  const late = send(first.state, F.soya, (xml) => retime("2020-06-23T00:00:00+09:00")(areas(released())(xml)), T0 + 49 * HOUR + 60_000);
   expect([
     removals(pushed),
     removals(tick(first.state, T0 + 48 * HOUR)),
@@ -755,7 +797,7 @@ it("P4-RL-T02 (c) contractBoundary / P4-RL-AC02 (3): a cancel after the display 
 // 記録は cancelled のまま残り、removal は取消の cancelled（expired で上書きするのは実際に記録を消した回収だけ）。
 it("P4-RL-AC02 (3) contractBoundary: a late same-time cancel under an unverified clock is cancelled while the record stays", () => {
   const first = send(emptyState(), F.soya).state;
-  const late = reduceLandslideUnit(first, { kind: "receive", material: decodeFixture(F.cancel, retime("2020-06-22T23:00:00+09:00")), clock: clock(T0 + 7 * HOUR), basis: "unverified" });
+  const late = reduceLandslideUnit(first, { kind: "receive", material: decodeFixture(F.cancel, retime("2020-06-22T23:00:00+09:00")), clock: clock(T0 + 49 * HOUR), basis: "unverified" });
   expect([recordOf(late.state)?.effective, late.displayChanges.map((change) => [change.subject, change.after == null ? change.removal : "shown"])])
     .toEqual(["cancelled", [[SUBJECT, "cancelled"]]]);
 });

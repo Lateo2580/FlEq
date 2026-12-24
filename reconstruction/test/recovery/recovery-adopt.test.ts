@@ -1807,25 +1807,19 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
     expect([recoveredTitles(dropped), c.last, ids(c, "U-T").length]).toEqual([["津波警報"], "generationConflict", 2]);
     const e = await trWorld(T0 + MINUTE);
     expect([recoveredTitles(await e.recover(many)), e.last]).toEqual([many.map(() => AGAIN), "adopted"]);
-    // (d) 発表から 7 時間の土砂の解除（前の区分はレベル 5）。記録が残らないので、消した記録があった時の 1 回だけ出る。
+    // (d) 前の区分がレベル 5 の土砂の解除。発表から 48 時間未満は記録が残るので、手元の記録によらず 1 回だけ出る。48 時間を過ぎ、期限の処理も済んでいれば出ない（P4-L48-AC04）。
     const soil = uwText("15_16_01_241031_VPWW56"), from = soil.indexOf("<Body");
     const five = soil.replace(/<Code>49<\/Code>/g, "<Code>39</Code>");
     const ended = timed(soil.slice(0, from) + soil.slice(from).replace(/<Code>[0-9]{2}<\/Code>/g, "<Code>39</Code>").replace(/<Status>[^<]*<\/Status>/g, "<Status>解除</Status>"), "2020-06-22T23:30:00+09:00");
-    for (const first of [[], [five]]) {
+    for (const [first, hours, blocks] of [[[], 7, 1], [[five], 7, 1], [[], 49, 0], [[five], 49, 0]] as const) {
       const d = await trWorld(atOf(soil));
       for (const text of first) await d.live(text);
-      d.moveTo(atOf(ended) + 7 * 60 * MINUTE);
-      expect([recoveredTitles(await d.recover([ended])).length, d.last]).toEqual([first.length, "adopted"]);
+      d.moveTo(atOf(ended) + hours * 60 * MINUTE);
+      d.t.h.root.tick(d.t.now);
+      await d.t.drive();
+      expect([recoveredTitles(await d.recover([ended])).length, d.last]).toEqual([blocks, "adopted"]);
       expect([await d.recover([ended]), d.last]).toEqual([[], "adopted"]);
     }
-    // 解除の本文を当ててから採用までに、解除の記録が消える 6 時間の境をまたぐ（別の官署の本文の応答を待つ間に 3 分）。
-    const edge = await trWorld(atOf(soil)), other = timed(soil.replaceAll("稚内地方気象台", "旭川地方気象台"), "2020-06-22T23:31:00+09:00");
-    await edge.live(five);
-    await edge.recover([five]); // live の報の保存と通知を済ませる。残っていると基点が変わり、境をまたいだ後に本文を当て直す
-    edge.moveTo(atOf(ended) + 6 * 60 * MINUTE - 2 * MINUTE);
-    let early = 0;
-    const crossed = await edge.recover([ended, other], async () => { early = edge.t.now.wallTimeMs; edge.t.advance(3 * MINUTE); });
-    expect([early < atOf(ended) + 6 * 60 * MINUTE, recoveredTitles(crossed).length, edge.last]).toEqual([true, 1, "adopted"]);
     // (f) 採用の返信が、停止の期限を過ぎてから root に届く（同じ owner の後の返信も順のまま遅れる）。
     const f = await trWorld(T0 + MINUTE, false);
     let holding: string | null = null;

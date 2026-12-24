@@ -27,14 +27,14 @@ import {
 
 // P3-UNIT-L-001（C10、I-U-L）: U-L の官署の current・通知・容量・codec・射影。
 
-const SCHEMA = "p3-landslide-unit-v8" as const;
+const SCHEMA = "p3-landslide-unit-v9" as const;
 // P3-C10-CAPACITY=A・P3-C10-RES-01・RET-01〜04。P3-UM-RES-09: 器は記録の上限×印 1 件＋原文の予算＋カードの分だけ広げる。
 const CURRENT_LIMIT = 128;
 const GENERATION_LIMIT = 2_097_152 + CURRENT_LIMIT * unreadableMarkBytes("unreadable") + RAW_BUDGET + UNREADABLE_CARDS_MAX_BYTES;
 const PENDING_ITEMS = 128, PENDING_BYTES = 131_072;
 // P3-C10-SEM-01・02（元報の ReportDateTime からの絶対の長さ、P3-C10-RETENTION=A・P3-C10-ACTIVE-EXPIRY=C）。
 const HOUR_MS = 3_600_000;
-const ACTIVE_RETAIN_MS = 48 * HOUR_MS, INACTIVE_RETAIN_MS = 6 * HOUR_MS, EXPIRED_RETAIN_MS = 54 * HOUR_MS; // 記憶は表示の期限＋6 時間（P3-EF-D-EXPIRED-MEMORY=A）
+const ACTIVE_RETAIN_MS = 48 * HOUR_MS, INACTIVE_RETAIN_MS = 48 * HOUR_MS, EXPIRED_RETAIN_MS = 54 * HOUR_MS; // 記憶は表示の期限＋6 時間（P3-EF-D-EXPIRED-MEMORY=A）
 const TTL = { desktop: 180_000, sound: 60_000 } as const;
 const NOTICE_BOUNDS = { title: 160, body: 512 } as const;
 
@@ -141,21 +141,14 @@ function changed(before: LandslideCurrent | null, after: LandslideCurrent): stri
     : Object.getOwnPropertyDescriptor(value, field)?.value ?? null;
   return FIELDS.filter((field) => !isDeepStrictEqual(read(before, field), read(after, field)));
 }
-// P3-UM-AC04 (3): 種別の名前の読めない版の前後は、通知を作るかの判定だけ kinds の要素の name を除いて比べる（Q-UM-PRECHECK-2 (8)(d)）。
-const markOf = (value: LandslideCurrent | null) => value?.effective === "active" ? value.unreadable : undefined;
-function noticeChanged(before: LandslideCurrent | null, after: LandslideCurrent, fields: readonly string[]): boolean {
-  if (!hasPart(markOf(before), "kindName") && !hasPart(markOf(after), "kindName")) return fields.length !== 0;
-  const kinds = (value: LandslideCurrent | null) => value?.effective === "active" ? value.kinds.map(({ name: _name, ...rest }) => rest) : null;
-  return fields.some((field) => field !== "kinds") || !isDeepStrictEqual(kinds(before), kinds(after));
-}
 function currentOf(candidate: LandslideCandidate, existing: LandslideCurrent | null, now: number): LandslideCurrent {
   const base = { subject: candidate.subject, operation: candidate.operation, office: candidate.office, source: candidate.source };
   const inactive = (effective: "ended" | "cancelled"): LandslideCurrent =>
     ({ ...base, retainUntil: candidate.reportDateTimeMs + INACTIVE_RETAIN_MS, effective });
   if (candidate.cancelled) return inactive("cancelled");
   // (1) active の区域が無い報は ended（inactive の記録は見えないまま source だけが進む）。取消の記録も ended にし、続く解除の報で
-  // inactiveAdoption を繰り返さない。記録の無い官署に受理の時点で ReportDateTime+6 時間を過ぎた active 相当の報は active にしない
-  // （P3-C10-ACTIVE-EXPIRY=C、同じ reduce で回収する）。
+  // inactiveAdoption を繰り返さない。記録の無い官署に受理の時点で ReportDateTime+48 時間を過ぎた active 相当の報は active にしない
+  // （P4-L48-AC01、同じ reduce で回収する）。
   if (candidate.kinds.length === 0 || existing == null && candidate.reportDateTimeMs + INACTIVE_RETAIN_MS <= now) return inactive("ended");
   return { ...base, retainUntil: candidate.reportDateTimeMs + ACTIVE_RETAIN_MS, effective: "active", title: candidate.title,
     kinds: candidate.kinds, truncated: candidate.truncated, ...candidate.unreadable == null ? {} : { unreadable: candidate.unreadable } };
@@ -329,15 +322,15 @@ function receiveCandidate(state: LandslideUnitState, candidate: LandslideCandida
   const transition = candidate.cancelled ? "cancelled" as const : correction ? "updated" as const
     : visible(next) ? visible(existing) ? "updated" as const : "activated" as const : "released" as const;
   const level = candidate.cancelled ? "cancel" : raise?.level ?? "normal";
-  // P3-WN-AC08 (5)・ヘルツ r0／r1 の P2: 同じ subject の pending は、告げた段（critical は 5、info は 4 以上、warning は 4 か fail-bright の 3）を採用の後の記録がまだ持てば残し、持たなくなれば（全解除・その段より下への引下げ）外す（:340 は他の契約が引く行なので state の側で外す）。
+  // P3-WN-AC08 (5)・ヘルツ r0／r1 の P2: 同じ subject の pending は、告げた段（critical は 5、info は 4 以上、warning は 4 か fail-bright の 3）を採用の後の記録がまだ持てば残し、持たなくなれば（全解除・その段より下への引下げ）外す（admit の行は他の契約が引く行なので state の側で外す）。
   const top = visible(next) ? Math.max(0, ...next.kinds.map((group) => tierOf(group) ?? (group.level == null ? 3 : 0))) : 0, kept = due || candidate.cancelled ? state.intents : state.intents.filter((item) => item.subject !== subject || (item.payload.level === "critical" ? top === 5 : item.payload.level === "info" ? top >= 4 : item.payload.level === "warning" && top >= 3)); if (kept.length !== state.intents.length) state = { ...state, intents: kept };
   // 版の鍵の digest は受理 1 回に 1 回（P3-NL-AC16）。
   const digest = notify ? versionDigest(candidate.source) : "";
   const fresh = notify ? intentsFor(candidate, transition, payloadOf(candidate, next, level, existing?.source.reportDateTimeRaw ?? null), now,
     existing?.notice, digest, sound) : [];
-  // 到着の時点で期限を過ぎた採用が前の active を置き換えるなら、取消でなくてもその pending を全部撤回する（D-WITHDRAW=A、P3-OPCAP-AC03）。
+  // 到着の時点で期限を過ぎた採用は、取消でなくてもその官署の pending を全部撤回する。手元の警報は受ける前の回収で期限切れの記憶に替わっているので、見えるかは問わない（P4-L48-AC09）。
   // 取り直しは intent を作らず、live の新しい intent が置き換える古い pending だけを外す（P3-REC-D-UNIT-ENTRANCE=A）。
-  const notices = admit(state.intents, recovering ? [] : fresh, candidate.cancelled || due && visible(existing) ? subject : null, fresh);
+  const notices = admit(state.intents, recovering ? [] : fresh, candidate.cancelled || due ? subject : null, fresh);
   // P3-NL-AC02 (3): admit を通った版と種類を官署の系列の印に足す（全 channel が断られた版は入れない）。
   if (notices.admitted.length !== 0) {
     const unmarked = next;
@@ -574,7 +567,7 @@ function currentRecord(value: unknown): LandslideCurrent | null {
     ...notice == null ? {} : { notice } };
   if (row.effective !== "active") {
     // active 以外は事実を持たない（types.ts の判別共用体）。
-    // 記憶は元報＋54 時間、ended・cancelled は＋6 時間の等式（P3-EF-AC14 (20)）。
+    // 記憶は元報＋54 時間、ended・cancelled は＋48 時間の等式（P4-L48-AC03）。
     if (FACT_KEYS.some((key) => key in row)
       || row.retainUntil !== reportMs(source) + (row.effective === "expired" ? EXPIRED_RETAIN_MS : INACTIVE_RETAIN_MS)) return null;
     return row.effective === "ended" || row.effective === "cancelled" || row.effective === "expired"

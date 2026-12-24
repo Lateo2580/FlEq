@@ -86,7 +86,7 @@ const initialUnits: RuntimeUnitStates = {
   "U-N": { schemaVersion: "p3-nankai-unit-v8", contentRevision: 0, currents: [], information: [], intents: [], persistence: cleanPersistence },
   "U-V": { schemaVersion: "p3-volcano-unit-v9", contentRevision: 0, alerts: [], eruptions: [], ashfalls: [], shortfalls: [],
     scheduledAshfalls: [], batch: null, bulletins: [], intents: [], persistence: cleanPersistence },
-  "U-L": { schemaVersion: "p3-landslide-unit-v8", contentRevision: 0, currents: [], intents: [], persistence: cleanPersistence },
+  "U-L": { schemaVersion: "p3-landslide-unit-v9", contentRevision: 0, currents: [], intents: [], persistence: cleanPersistence },
   "U-R": { schemaVersion: "p3-flood-unit-v9", contentRevision: 0, currents: [], intents: [], persistence: cleanPersistence },
   "U-B": { schemaVersion: "p3-briefing-unit-v8", contentRevision: 0, currents: [], intents: [], persistence: cleanPersistence },
   "U-M": { schemaVersion: "p3-local-bulletins-unit-v7", contentRevision: 0, tornado: [], heat: [], transient: [], intents: [], persistence: cleanPersistence },
