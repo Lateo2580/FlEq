@@ -544,6 +544,11 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     expect(cancel.intents.map((item) => [item.payload.level, item.payload.title, item.payload.body]))
       .toEqual([["cancel", "[取消] 津波警報（09:01 発表）", "09:01 発表の津波警報を取り消しました"], ["cancel", "[取消] 津波警報（09:01 発表）", "09:01 発表の津波警報を取り消しました"]]);
     expect(pending(cancel.state)).toEqual(["desktop:cancel", "sound:cancel"]);
+    // P4-NSH-AC02 (1): 大津波警報の 2 件が待つ間に、別の地震の津波が取り消されても、別の地震の津波警報が注意報へ下がっても、その 2 件は残る。
+    const major = send(emptyState(), 0, [{ code: "311", kind: "52" }], { eventId: "20990101000002" }).state;
+    const other = send(major, 0.25, [{ code: "312", kind: "51" }]).state;
+    expect(pending(send(other, 0.5, [], { infoType: "取消" }).state)).toEqual(["desktop:critical", "sound:critical", "desktop:cancel", "sound:cancel"]);
+    expect(pending(send(other, 0.5, [{ code: "312", kind: "62" }]).state)).toEqual(["desktop:critical", "sound:critical", "desktop:normal", "sound:normal"]);
     // active でなかった subject の取消は通知しない。
     expect(send(emptyState(), 3, [], { infoType: "取消" }).intents).toEqual([]);
 

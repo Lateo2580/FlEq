@@ -9,10 +9,10 @@ import type { WeatherCurrentNotice, WeatherCurrentNoticeTarget, WeatherCurrentNo
 import { attribute, children, first, text } from "../../decode-material/xml-read";
 import { cut } from "../../domains/landslide/landslide";
 import { WARNING_TYPES, dirty, nextWeatherCurrentDeadline, seriesExists } from "../../domains/weather-current/weather-current";
-import { deliveryGrowth } from "../../notification-delivery/delivery-growth";
 import {
   cancelText, freshState, heard, markNotice, noticeId, noticed, raiseEvidence, readNoticeMark, recoveredPayload, versionDigest,
 } from "../notice-mark";
+import { fitPending } from "../pending";
 import { areaEntry, weatherCurrentAreas } from "./weather-current-public";
 
 // P3-WEATHER-NOTICE-001（C20、H11・H16・H19・H27）: U-W の通知 intent・系列ごとの通知の印・pending の上限と外す規則。
@@ -25,7 +25,6 @@ type Cell = Entry["cells"][number];
 type Level = 4 | 5;
 type Raised = Readonly<{ prefecture: string; layer: number; areaCode: string; phenomenon: string; level: Level; cell: Cell }>;
 
-const PENDING_ITEMS = 128, PENDING_BYTES = 131_072;
 const TTL = { desktop: 180_000, sound: 60_000 } as const;
 const NOTICE_BOUNDS = { title: 160, body: 512 } as const;
 const PREFIX: Readonly<Record<Operation, string>> = { normal: "", training: "【訓練】", test: "【試験】" };
@@ -158,27 +157,11 @@ function intentBytes(item: NotificationIntent): number {
   if (size == null) { size = encoder.encode(JSON.stringify(item)).byteLength; byteCache.set(item, size); }
   return size;
 }
-// A7 の選択順（期限 → 生成時刻 → ID）。U-W の intent は全部 other の群（spec:951）。
-const a7Order = (left: NotificationIntent, right: NotificationIntent) => left.expiresAt - right.expiresAt || left.createdAt - right.createdAt
-  || compareText(left.id, right.id);
 // Q-NOTICE.capacity（P3-WN-AC06 (1)(2)）。置換はしない。同じ id の pending があれば足さない（無いと encode の id の一意で throw し続ける）。
-// 満杯なら A7 の選択順の後ろから外す。予約は配送の更新で伸びうる byte（deliveryGrowth）。
 function admit(current: readonly NotificationIntent[], fresh: readonly NotificationIntent[]):
   Readonly<{ intents: readonly NotificationIntent[]; admitted: readonly NotificationIntent[]; dropped: number }> {
   const ids = new Set(current.map((item) => item.id)), adding = fresh.filter((item) => !ids.has(item.id));
-  if (adding.length === 0) return { intents: current, admitted: [], dropped: 0 };
-  const pool = [...current, ...adding], out = new Set<NotificationIntent>();
-  let count = pool.length, size = 2 + Math.max(count - 1, 0) + pool.reduce((sum, item) => sum + intentBytes(item) + deliveryGrowth(item), 0);
-  if (count > PENDING_ITEMS || size > PENDING_BYTES)
-    for (const item of [...pool].sort(a7Order).reverse()) {
-      if (count <= PENDING_ITEMS && size <= PENDING_BYTES) break;
-      out.add(item);
-      count--;
-      size -= intentBytes(item) + 1 + deliveryGrowth(item);
-    }
-  const admitted = adding.filter((item) => !out.has(item));
-  if (admitted.length === 0 && [...out].every((item) => adding.includes(item))) return { intents: current, admitted: [], dropped: adding.length };
-  return { intents: [...current.filter((item) => !out.has(item)), ...admitted], admitted, dropped: out.size };
+  return fitPending(current, new Set(), adding, intentBytes);
 }
 
 // P3-NL-AC02 (3): admit を通った版と種類を系列の印に足す。系列が state に無ければ印を作らない（codec の孤児の印にしない、P3-WN-AC05 (5)）。

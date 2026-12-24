@@ -2054,6 +2054,7 @@ describe("P4-EEW-T01 acceptance / P4-EEW-AC01: terminal currents (表 §3・§9.
     const cancel = p4Receive(quiet, p4Report("VXSE43", "cancel", 10), 11);
     const before = new Set(quiet.intents.map((item) => item.id));
     expect([cancel.intents, cancel.state.intents.every((item) => before.has(item.id)), cancel.state.current.map((item) => item.cancel != null)]).toEqual([[], true, [true]]);
+    expect(cancel.state.intents).toHaveLength(128); // P4-NSH-AC02 (2): 上の every は 0 件でも通る
   });
 
   it("(j) の末尾: a cancel refused by the horizon at full capacity rings once the other intents have expired, without a current", () => {

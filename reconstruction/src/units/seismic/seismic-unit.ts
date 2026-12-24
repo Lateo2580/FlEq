@@ -21,10 +21,11 @@ import {
 } from "../../domains/seismic/seismic";
 import type { EarthquakeCandidate, LongPeriodCandidate, SeismicCandidate } from "../../domains/seismic/seismic";
 import {
-  FAILURE_MARKS_MAX_BYTES, applyIntentUpdate, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed,
-  raiseEvidence, readFailureMarks, readIntentState, readNoticeMark, restoreStarted, shown, updateEvidence,
+  FAILURE_MARKS_MAX_BYTES, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed,
+  raiseEvidence, readFailureMarks, readIntentState, readNoticeMark, restoreStarted, shown,
   versionDigest,
 } from "../notice-mark";
+import { adoptUpdates, fitPending } from "../pending";
 import { PENDING_MARK_BYTES, cachedMin } from "../expiry";
 import {
   RAW_BUDGET, droppedIn, fitRawBudget, markView, rawTotal, rawTotalBy, readUnreadableMark, recordRawBytes, stripRaw, unreadableMarkBytes,
@@ -525,10 +526,6 @@ function lineOf(subject: string): string {
   const [operation, family, ...rest] = subject.split("/");
   return `${operation}/${family === "VXSE62" ? "long" : "quake"}/${rest.join("/")}`;
 }
-// A7 の選択順（期限 → 生成時刻 → ID）。U-Q の intent は全部 other の群（P3-C7-NOTICE-GROUP=A）。
-function a7Order(left: SeismicIntent, right: SeismicIntent): number {
-  return left.expiresAt - right.expiresAt || left.createdAt - right.createdAt || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
-}
 
 // Q-NOTICE.capacity と P3-C7-REPLACEMENT=A。新しい intent は同じ系統・channel の pending を、取消は同じ family subject の全 pending を置き換える。
 function admit(current: readonly SeismicIntent[], replacing: readonly SeismicIntent[], cancelSubject: string | null, fresh = replacing.filter((item) => item.source.origin !== "recovery")):
@@ -538,25 +535,7 @@ function admit(current: readonly SeismicIntent[], replacing: readonly SeismicInt
     if (item.subject === cancelSubject || replacing.some((intent) => intent.subject !== cancelSubject
       && lineOf(intent.subject) === lineOf(item.subject) && intent.channel === item.channel)) superseded.add(item);
   }
-  // 置換も新しい intent も無ければ元の配列を返す（保存世代を進めない、P3-FINAL-AC01(5)）。
-  if (superseded.size === 0 && fresh.length === 0) return { intents: current, admitted: [], dropped: 0 };
-  const pool = [...current.filter((item) => !superseded.has(item)), ...fresh];
-  const out = new Set<SeismicIntent>();
-  // 同じ群の中で A7 の選択順の後ろのものから外す。新しい intent が外れることもある（channel ごとに全採用か未採用）。
-  const poolReserve = reserve(pool);
-  if (pool.length > PENDING_ITEMS || listBytes(pool, bytes) + poolReserve > PENDING_BYTES) {
-    let count = pool.length, size = listBytes(pool, bytes) + poolReserve;
-    for (const item of [...pool].sort(a7Order).reverse()) {
-      if (count <= PENDING_ITEMS && size <= PENDING_BYTES) break;
-      out.add(item);
-      count--;
-      size -= bytes(item) + 1 + deliveryGrowth(item);
-    }
-  }
-  const admitted = fresh.filter((item) => !out.has(item));
-  // P3-NL-AC05 (1)(2): 置換・退去した intent は外す（結果は系列の印に残り、終端記録の予算と回収は無い）。
-  const intents = [...current.filter((item) => !superseded.has(item) && !out.has(item)), ...admitted];
-  return { intents, admitted, dropped: [...out].filter((item) => !fresh.includes(item)).length + fresh.length - admitted.length };
+  return fitPending(current, superseded, fresh, bytes);
 }
 
 // ---- 容量（P3-C7-CAPACITY=A、P3-C7-CAPACITY-BUDGET=A） ----
@@ -1237,32 +1216,10 @@ function raiseNotices(state: SeismicUnitState, raised: ReadonlyMap<string, Notic
 }
 
 function intentUpdate(state: SeismicUnitState, input: Extract<SeismicInput, { kind: "intentUpdate" }>): Result {
-  const updates = "id" in input.intentUpdate ? [input.intentUpdate] : input.intentUpdate;
-  const originals = new Map(state.intents.map((item) => [item.id, item]));
-  const changed = new Map<string, SeismicIntent>();
-  const raised = new Map<string, NoticeEvidence>();
-  for (const update of updates) {
-    const current = originals.get(update.id);
-    const updated = current == null ? null : applyIntentUpdate(current, update);
-    if (updated == null) continue;
-    changed.set(updated.id, updated);
-    const evidence = updateEvidence(updated);
-    if (evidence != null) raised.set(updated.subject, evidence);
-  }
-  if (changed.size === 0) return { changes: [], step: idle(state) };
-  // 所有配列は一括で索引化して一度だけ置き換える（P2-A4・C5 の先例）。pending でなくなった intent は外す（P3-NL-AC05 (1)）。
-  const next = { ...raiseNotices(state, raised), intents: state.intents.flatMap((item) => {
-    const updated = changed.get(item.id);
-    return updated == null ? [item] : updated.disposition === "pending" ? [updated] : [];
-  }), persistence: dirty(state.persistence, input.clock.monotonicMs) };
-  const adopted = [...changed.values()];
-  return { changes: [], step: { ...idle(next),
-    decisions: adopted.map((item) => ({ subject: item.subject, operation: item.operation, decision: "changed" as const, reason: null,
-      change: "deliveryOnly" as const, currentEstablished: null })),
-    intents: adopted.filter((item) => item.disposition === "pending"),
-    outcomes: adopted.map((item) => ({ kind: "accepted" as const, change: "deliveryOnly" as const, subjects: [{ subject: item.subject,
-      operation: item.operation, informationType: item.source.infoTypeRaw, transition: item.disposition, severity: null,
-      source: item.source, facts: { intentId: item.id, channel: item.channel }, changedFields: ["intents"] }] })) } };
+  const adopted = adoptUpdates(state.intents, input.intentUpdate);
+  if (adopted == null) return { changes: [], step: idle(state) };
+  const next = { ...raiseNotices(state, adopted.raised), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
+  return { changes: [], step: { ...idle(next), ...adopted.step } };
 }
 
 function restore(state: SeismicUnitState, persisted: PersistedSeismicUnit, clock: ClockReading, basis: WallBasis): Result {

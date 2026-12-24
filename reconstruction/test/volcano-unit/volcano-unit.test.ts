@@ -329,6 +329,11 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       t0 + 1_000, 1_000);
     expect([withdrawn.state.batch, levels(withdrawn), withdrawn.intents[0]?.subject]).toEqual([null, ["desktop:cancel", "sound:cancel"],
       "normal/VFVO53/506"]);
+    // P4-NSH-AC02 (3): 2 つの火山をまとめて待つ間に片方だけが取り消されても、もう片方の通知と音は待ちの終わりに出る。
+    const pair = send(first.state, F.scheduled, volcano("507", "霧島山"), t0 + 500, 500).state;
+    const half = send(pair, F.scheduled, (xml) => replaceTag("InfoType", "取消")(retime("2021-05-17T14:01:00+09:00")(xml)), t0 + 1_000, 1_000).state;
+    expect(tick(half, t0 + 9_000, 9_000).intents.map((item) => [item.channel, item.payload.body])).toEqual([
+      ["desktop", "霧島山 / 降灰予報（定時） / 小さな噴石の落下"], ["sound", "霧島山 / 降灰予報（定時） / 小さな噴石の落下"]]);
     const stopped = reduceVolcanoUnit(first.state, { kind: "shutdown", clock: clock(t0 + 1_000, 1_000) });
     expect([stopped.state.batch, stopped.intents, stopped.outcomes]).toMatchObject([null, [], [{ kind: "batchCompleted", reason: "shutdown",
       subjects: [{ subject: "normal/VFVO53/506" }] }]]);
@@ -589,6 +594,9 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     expect(replaced.intents.map((item) => item.disposition)).toEqual(["pending", "pending"]);
     const cancelled = send(replaced, F.alertCancel, retime("2020-05-22T13:03:40+09:00")).state;
     expect(pending(cancelled).map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);
+    // P4-NSH-AC02 (4): 海上の警報だけの火山の取消は、待っている海上の警報の 2 件を残さない。
+    const seaCancelled = send(send(emptyState(), F.marine).state, F.marine, (xml) => replaceTag("InfoType", "取消")(retime("2017-01-03T12:00:30+09:00")(xml))).state;
+    expect(pending(seaCancelled).map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);
     expect(send(alert.state, F.o1, undefined, at("2020-05-22T13:03:10+09:00")).state.intents.slice(0, 2)).toEqual(alert.state.intents);
     // intentUpdate: 既存 id だけを一括で更新し、保存世代を 1 つ進める。未知 id・同値は no-op。
     const [desktop] = alert.intents;

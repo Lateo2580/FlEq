@@ -21,6 +21,7 @@ import {
   applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, restoreStarted,
   shown, updateEvidence, versionDigest,
 } from "../notice-mark";
+import { fitPending } from "../pending";
 import { cachedMin } from "../expiry";
 import {
   RAW_BUDGET, UNREAD_TEXT, compareColumns, droppedIn, fitRawBudget, hasPart, inheritMark, rawTotal, readUnreadableMark, stripAll,
@@ -555,10 +556,6 @@ function remark(state: VolcanoUnitState, subject: string, marine: boolean,
   return alerts === state.alerts && eruptions === state.eruptions && ashfalls === state.ashfalls && scheduledAshfalls === state.scheduledAshfalls
     && bulletins === state.bulletins ? state : { ...state, alerts, eruptions, ashfalls, scheduledAshfalls, bulletins };
 }
-// A7 の選択順（期限 → 生成時刻 → ID）。U-V の intent は全部 other の群（P3-C9-NOTICE-GROUP=A）。
-function a7Order(left: VolcanoIntent, right: VolcanoIntent): number {
-  return left.expiresAt - right.expiresAt || left.createdAt - right.createdAt || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
-}
 // 部分だけの取消の鍵（`${subject}\n${側}`）。その subject のその側（海上は VFSV、陸は VFVO50・VFVO51）の pending だけを置き換える。
 const MARINE_PART = "VFSV", LAND_PART = "VFVO50";
 // Q-NOTICE.capacity と P3-C9-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
@@ -571,25 +568,7 @@ function admit(current: readonly VolcanoIntent[], fresh: readonly VolcanoIntent[
     const side = isMarine(item.source.family) ? MARINE_PART : LAND_PART;
     if (cancelled.has(item.subject) || cancelled.has(`${item.subject}\n${side}`) || (part == null || part === side) && replaced.has(`${item.subject}\n${item.channel}`)) superseded.add(item);
   }
-  if (superseded.size === 0 && fresh.length === 0) return { intents: current, admitted: [], dropped: 0 };
-  const pool = [...current.filter((item) => !superseded.has(item)), ...fresh];
-  const out = new Set<VolcanoIntent>();
-  // 同じ群の中で A7 の選択順の後ろのものから外す。予約は配送の更新で伸びうる byte（P3-INTENT-UPDATE-RESERVE-001、式は写さない）。
-  let count = pool.length, size = listBytes(pool) + pool.reduce((sum, item) => sum + deliveryGrowth(item), 0);
-  if (count > PENDING_ITEMS || size > PENDING_BYTES)
-    for (const item of [...pool].sort(a7Order).reverse()) {
-      if (count <= PENDING_ITEMS && size <= PENDING_BYTES) break;
-      out.add(item);
-      count--;
-      size -= bytes(item) + 1 + deliveryGrowth(item);
-    }
-  const admitted = fresh.filter((item) => !out.has(item));
-  // 新しい intent が容量で外れただけなら、既存の intent は変わらないので元の配列を返す（保存世代を進めない）。
-  if (superseded.size === 0 && admitted.length === 0 && [...out].every((item) => fresh.includes(item)))
-    return { intents: current, admitted: [], dropped: fresh.length };
-  // P3-NL-AC05 (1)(2): 置換・退去した intent は外す（結果は系列の印に残り、終端記録の予算と回収は無い）。
-  const intents = [...current.filter((item) => !superseded.has(item) && !out.has(item)), ...admitted];
-  return { intents, admitted, dropped: [...out].filter((item) => !fresh.includes(item)).length + fresh.length - admitted.length };
+  return fitPending(current, superseded, fresh, bytes);
 }
 
 // ---- outcome と view ----
