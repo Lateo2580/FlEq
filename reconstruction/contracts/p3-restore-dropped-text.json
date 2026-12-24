@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "62100aa73e18ead2e116f1493e902317671d81a4",
-    "sha256": "ca51e2ddfa0f88e9e6104d26a2218548c385cea45889df58d9d46b18dfd3b996",
+    "sha256": "0168361cfe58643b54c98c898782415a72d10949e8b9e8ebf8a37e6b32bc4d27",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -465,7 +465,7 @@
         "referenceIds": [
           "P3-RDT-AC04"
         ],
-        "behavior": "受入条件。16_10_01 の view.currents[0].inundation[0] の 16 区域の順と字が電文のままで、各区域の (stationCode, name) が stations の (code, name) にある。16_12_01 の group の text が「坂東大橋地点からの…」で stationCode が null、subCities が「-」。16_05_01 と 91_01_01 は鍵が無い"
+        "behavior": "受入条件。16_10_01 の view.currents[0].inundation[0] の 16 区域の順と字が電文のままで、各区域の (stationCode, name) が stations の (code, name) にある。16_12_01 の group の text が「坂東大橋地点からの…」で stationCode が null、subCities が「-」。16_05_01 は鍵が無い。91_01_01 は 3 地区を持つ（P4-URS-AC05）"
       },
       {
         "testId": "P3-RDT-T05",
