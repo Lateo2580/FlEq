@@ -365,8 +365,11 @@ it("P4-NQ-T03 contractBoundary / AC03: a normal critical goes first inside its g
   expect(order([critical, item("tsunami", "warning", 300_000, { unit: "U-T", priorityGroup: "normalTsunamiEmergency" })])).toEqual(["tsunami", "critical"]);
   const running = select([normal]).state;
   expect(select([...running.intents, critical], running.channels.desktop)).toMatchObject({ attempts: [], abortRequests: [], state: { channels: running.channels } });
-  // 待ちが一杯の時（AC03 (3)、総合レビュー）: 1 件だけで上限を越える最も重い通知は入らず、軽い待ちはそのまま残る。
-  const bytes = (intent: NotificationIntent) => Buffer.byteLength(JSON.stringify(intent)), waiting = [normal];
-  const huge = item("huge", "critical", 200_000, { payload: { domain: "weather", level: "critical", title: "huge", body: "字".repeat(50_000) } });
-  expect(fitPending(waiting, new Set(), [huge], bytes)).toEqual({ intents: waiting, admitted: [], dropped: 1 });
+  // 待ちが一杯の時（AC03 (3)、総合レビュー）: 出し始めた物の残りに入らない最も重い通知は入らず、軽い待ちはそのまま残る。
+  const bytes = (intent: NotificationIntent) => Buffer.byteLength(JSON.stringify(intent));
+  const sized = (id: string, level: NotificationLevel, size: number, patch: Partial<NotificationIntent> = {}) =>
+    item(id, level, 200_000, { payload: { domain: "weather", level, title: id, body: "x".repeat(size) }, ...patch });
+  const waiting = [sized("started", "normal", 75_000, { lastAttempt: "started" }), normal];
+  for (const size of [60_000, 150_000])
+    expect(fitPending(waiting, new Set(), [sized("a", "critical", size), sized("b", "critical", size)], bytes)).toEqual({ intents: waiting, admitted: [], dropped: 2 });
 });

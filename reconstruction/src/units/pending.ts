@@ -8,25 +8,24 @@ import { applyIntentUpdate, updateEvidence } from "./notice-mark";
 
 const PENDING_ITEMS = 128, PENDING_BYTES = 131_072;
 
-// Q-NOTICE.capacity: superseded を外して fresh を足し、上限を越えれば A7 の選択順（deliveryOrder、P4-NQ-AC03 (3)）の後ろから外す。新しい intent が外れることもある（channel ごとに全採用か未採用）。
+// Q-NOTICE.capacity: superseded を外して fresh を足し、上限を越えれば、A7 の選択順（deliveryOrder）で前から入る物だけを残す。新しい intent が外れることもある（channel ごとに全採用か未採用）。
 function fitPending<T extends NotificationIntent>(current: readonly T[], superseded: ReadonlySet<T>, fresh: readonly T[], bytes: (item: T) => number):
   Readonly<{ intents: readonly T[]; admitted: readonly T[]; dropped: number }> {
   // 置換も新しい intent も無ければ元の配列を返す（保存世代を進めない、P3-FINAL-AC01(5)）。
   if (superseded.size === 0 && fresh.length === 0) return { intents: current, admitted: [], dropped: 0 };
   const pool = [...current.filter((item) => !superseded.has(item)), ...fresh];
   const out = new Set<T>();
-  // 予約は配送の更新で伸びうる byte（P3-INTENT-UPDATE-RESERVE-001、式は写さない）。
-  let count = pool.length, size = 2 + Math.max(count - 1, 0) + pool.reduce((sum, item) => sum + bytes(item) + deliveryGrowth(item), 0);
-  // 1 件だけで上限を越える物は、ほかを全部外しても入らないので先に外す（後にすると、重い 1 件のために軽い待ちが全部消える）。
-  const alone = (item: T) => Number(2 + bytes(item) + deliveryGrowth(item) > PENDING_BYTES);
-  if (count > PENDING_ITEMS || size > PENDING_BYTES)
-    // P4-NQ-AC03 (3): 候補は待機中の物だけ（P0 仕様 §6.4）。出し始めた物を外すと、publisher が置き換えと読んで鳴っている音を止める。
-    for (const item of pool.filter((item) => item.lastAttempt !== "started").sort((left, right) => alone(right) - alone(left) || deliveryOrder(right, left))) {
-      if (count <= PENDING_ITEMS && size <= PENDING_BYTES) break;
-      out.add(item);
-      count--;
-      size -= bytes(item) + 1 + deliveryGrowth(item);
+  // P4-NQ-AC03 (3): 出し始めた物、次に A7 の選択順で前から見て、入る物だけを残す（途中の大きい 1 件が入らなくても、後ろの小さい物は消えない）。
+  // 出し始めた物を外すと、publisher が置き換えと読んで鳴っている音を止める（P0 仕様 §6.4 の「待機中 intent」）。
+  // 予約は配送の更新で伸びうる byte（P3-INTENT-UPDATE-RESERVE-001、式は写さない）。1 件ごとの 1 は区切りのコンマ。
+  const room = (item: T) => bytes(item) + deliveryGrowth(item) + 1, waits = (item: T) => Number(item.lastAttempt !== "started");
+  if (pool.length > PENDING_ITEMS || pool.reduce((sum, item) => sum + room(item), 1) > PENDING_BYTES) {
+    let count = 0, size = 1;
+    for (const item of [...pool].sort((left, right) => waits(left) - waits(right) || deliveryOrder(left, right))) {
+      if (count === PENDING_ITEMS || size + room(item) > PENDING_BYTES) out.add(item);
+      else { count++; size += room(item); }
     }
+  }
   const admitted = fresh.filter((item) => !out.has(item));
   // 新しい intent が容量で外れただけなら、既存の intent は変わらないので元の配列を返す（C9 の Q-C9-IMPL-AMEND(9)(e)）。
   if (superseded.size === 0 && admitted.length === 0 && out.size === fresh.length)
