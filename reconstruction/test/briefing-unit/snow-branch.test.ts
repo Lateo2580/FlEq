@@ -393,6 +393,16 @@ describe("P4-UB-VPOA50-NONCANCEL-001 a VPOA50 is released when its linked VPBS50
     const back = B.tick(hidden.state, t("19:20:00"));
     expect([effectiveOf(back.state, OA_WHOLE), new Set(shownSubjects(back.state)), back.intents]).toEqual(["released", new Set([J_PARENT, OA_WHOLE]), []]);
     expect([shownSubjects(B.tick(back.state, t("19:40:00") - 1).state).length, shownSubjects(B.tick(back.state, t("19:40:00")).state)]).toEqual([2, [J_PARENT]]);
+    // 時計を待っている間に、期限を過ぎた発生の続報が対応報の予測を隠した時も出す（ヘルツの 2 巡目の P2-2）。予測の記録と待っている通知は変えない（P4-UBN-AC03 (4)）。
+    const occurrence = (areas: readonly string[], reported: string) => pipe(B.tags([{ condition: "線状降水帯発生", areas: areas.map((code) => ({ code })) }]), B.eventId("HJPTK202608221720"), time(reported));
+    const apart = B.send(linked, K1, occurrence(["130020"], "17:20:00"), t("17:20:00")).state;
+    const aliased = B.send(apart, OA, pipe(B.serial("2"), time("18:30:00")), t("18:30:01")).state;
+    const late = reduceBriefingUnit(aliased, { kind: "receive", material: B.decodeFixture(K1, pipe(occurrence(["130010", "130020"], "17:35:00"), B.serial("2"))), clock: B.clock(t("20:10:00")), basis: "awaiting" });
+    expect([effectiveOf(aliased, OA_WHOLE), new Set(shownSubjects(late.state)), late.intents, recordOf(late.state, J_PARENT) === recordOf(aliased, J_PARENT),
+      late.state.intents.filter((item) => item.subject === J_PARENT)]).toEqual(["aliased", new Set(["normal/VPBS50/HJPTK202608221720", OA_WHOLE]), [], true,
+      aliased.intents.filter((item) => item.subject === J_PARENT)]);
+    const checked = B.tick(late.state, t("20:10:30"));
+    expect([shownSubjects(checked.state), checked.intents, shownSubjects(B.tick(checked.state, t("20:30:00")).state)]).toEqual([[OA_WHOLE], [], []]);
   });
 
   // contractBoundary: P4-UBN-T05（AC03 (d)、P4-UBN-D-OVERWRITE=A）。

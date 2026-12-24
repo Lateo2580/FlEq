@@ -390,7 +390,11 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
     persistence: dirty(state.persistence, clock.monotonicMs) };
     // P4-UBN-D-LATE=B: 取消以外の遅着で前の見える対応報が外れたら、処理の後の配列で aliased の VPOA50 を判定する。decision・outcome は
     // 今の形のまま、解放は表示の変化にだけ載せる（P4-UBN-AC01 (5)）。処理の後も同じ EventID の見える VPBS50 が残るとき（awaiting の時計）は数えない（P4-UBN-RES-01）。
-    const freed = candidate.cancelled || found.value.headType === "VPBS50" && kept?.headType === "VPBS50" && visible(kept) && kept.eventId === found.value.eventId ? new Map<BriefingCurrent, BriefingCurrent>() : orphansOf(result.currents, [found.value], now);
+    // 時計を待っている間に見えたまま残る発生が、新しく全部隠した予測も外れた対応報に数える（無いと解放の機会が無くなり、VPOA50 が自分の期限の内でも出ない、P4-BF-AC04 (5)）。
+    // 隠した予測の待っている通知は外さない（この発生は鳴らないので、外すと一度も鳴らない。P4-UBN-AC03 (4)・P4-BF-AC07 (14)）。
+    const covered = new Set(kept?.effective !== "active" || !visible(kept) ? [] : [...codesOf(kept.items, "linearRainObserved")].flatMap((code) => indexOf(result.currents).predicted.get(`${operation}|${code}`) ?? []));
+    const hidden = [...covered].map((at) => result.currents[at]).filter((item) => shownIn(state.currents, item) != null && shownIn(result.currents, item) == null);
+    const freed = orphansOf(result.currents, candidate.cancelled || found.value.headType === "VPBS50" && kept?.headType === "VPBS50" && visible(kept) && kept.eventId === found.value.eventId ? hidden : [found.value, ...hidden], now);
     return vanished([], freed.size === 0 ? result : { ...result, currents: result.currents.map((item) => freed.get(item) ?? item) }, [...from == null ? [[found.value, kept, "expired"] as const] : [[found.value, null, "expired"] as const, ...visible(kept) ? [[null, kept] as const] : []], ...freed], "semantic"); // 遅着の採用で消える自分の系列の記録は expired（P4-RL-D-LATE=B）
   }
 
