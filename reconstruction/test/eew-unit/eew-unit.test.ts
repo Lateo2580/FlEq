@@ -310,6 +310,16 @@ describe("P2 EEW unit", () => {
     const rebound = receive(lower.state, decodeFixture("37_01_02_240613_VXSE43", "VXSE43", (xml) =>
       xml.replace("<Serial>2</Serial>", "<Serial>4</Serial>")));
     expect(rebound.intents).toEqual([]);
+    // P4-EEX-T01 (2): 鳴らさなかった VXSE43 の 6弱 を「知らせた」と数えない。区域は 3 通とも同じ（区域の増えで鳴らない）。
+    const switched = (family: "VXSE43" | "VXSE45", maximum: string, seconds: number, serial: number) => decodeFixture("37_01_01_240613_VXSE43", family, (xml) =>
+      sentLater(xml, seconds).replace("<Serial>1</Serial>", `<Serial>${serial}</Serial>`)
+        .replace("<ForecastInt><From>5-</From><To>5-</To></ForecastInt>", `<ForecastInt><From>${maximum}</From><To>${maximum}</To></ForecastInt>`));
+    const warned45 = receive(emptyState(), switched("VXSE45", "5-", 1, 1), BASE_TIME + 1_000);
+    const silent43 = receive(warned45.state, switched("VXSE43", "6-", 6, 1), BASE_TIME + 6_000);
+    const raised45 = receive(silent43.state, switched("VXSE45", "6-", 9, 2), BASE_TIME + 9_000);
+    expect([warned45, silent43, raised45].map((step) => step.intents.map((item) => [item.channel, item.payload.level])))
+      .toEqual([[["desktop", "critical"], ["sound", "critical"]], [], [["desktop", "critical"], ["sound", "critical"]]]);
+    expect(raised45.intents[0].payload.body).toMatch(/^続報: /);
   });
 
   it("P2-A4-T11 contractBoundary / R36: new warning area notifies once", () => {
@@ -331,6 +341,13 @@ describe("P2 EEW unit", () => {
       xml.replace("<Serial>1</Serial>", "<Serial>6</Serial>").replaceAll("<Code>622</Code>", "<Code>1000</Code>")));
     expect(unsupported.decisions[0].decision).toBe("changed");
     expect(unsupported.intents).toEqual([]);
+    // P4-EEX-T01 (1): 揺れの実測から出す警報の番号 19 の区域も、新しく警報に入れば 1 回だけ鳴る。
+    const measured = (serial: number) => decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml.replace("<Serial>1</Serial>", `<Serial>${serial}</Serial>`)
+      .replaceAll("<Code>622</Code>", "<Code>998</Code>").replace("<Code>11</Code>", "<Code>19</Code>"));
+    const measuredFirst = receive(unsupported.state, measured(7));
+    expect(measuredFirst.intents.map((item) => [item.channel, item.payload.level])).toEqual([["desktop", "critical"], ["sound", "critical"]]);
+    expect(measuredFirst.intents[0].payload.body).toMatch(/^続報: /);
+    expect(receive(measuredFirst.state, measured(8)).intents).toEqual([]);
   });
 
   it("P2-A4-T11 contractBoundary / R36: warning area history is bounded by the 1000 normalized codes", () => {
@@ -1989,6 +2006,13 @@ describe("P4-EEW-T01 acceptance / P4-EEW-AC01: terminal currents (表 §3・§9.
     expect(c45.state.current.map((item) => [item.subject, item.cancel?.reportDateTimeRaw])).toEqual([[p4Subject("VXSE45"), "2024-04-17T23:14:54+09:00"]]);
     const f45 = p4Receive(emptyState(), p4Report("VXSE45", "final", -3), 1);
     expect(p4Receive(f45.state, p4Report("VXSE43", "cancel", 10), 11).state.current[0].cancel?.reportDateTimeRaw).toBe("2024-04-17T23:14:56+09:00");
+    // P4-EEX-T01 (3): 生きている 2 種類のうち、報の時刻の新しい側を写す。どちらの種類が古くても、どちらを先に受けても同じ。
+    for (const [older, newer] of [["VXSE43", "VXSE45"], ["VXSE45", "VXSE43"]] as const)
+      for (const received of [[[older, 0], [newer, 10]], [[newer, 10], [older, 0]]] as const) {
+        const both = received.reduce((state, [family, seconds]) => p4Receive(state, p4Report(family, "live", seconds), 11).state, emptyState());
+        expect(p4Live(both)).toBe(2);
+        expect(p4Receive(both, p4Report("VXSE43", "cancel", 20), 21).state.current.map((item) => item.cancel?.reportDateTimeRaw)).toEqual(["2024-04-17T23:15:09+09:00"]);
+      }
   });
 
   it("S10・(j): after a cancel a newer report is a fresh current, the same cancel and final are duplicates, expiry only removes", () => {

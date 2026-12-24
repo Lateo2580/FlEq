@@ -251,7 +251,7 @@ describe("P2-A10-T06 host wiring (AC12, AC13)", () => {
     ws.send("not json");
     await until(async () => (await snapshot(host.displayPort)).connection.lastInputAt != null);
     ws.send(dataFrame("VXSE43", vxse43));
-    await until(async () => (await snapshot(host.displayPort)).current.eew.items.length > 0);
+    await until(async () => (await snapshot(host.displayPort)).current.eew.items[0].activeCount > 0);
     await until(() => stream.snapshots.length >= 2);
     const times = (point: "T0" | "T1" | "T2" | "T3" | "T4") => observations.flatMap((o) =>
       o.kind === "marker" && o.point === point && (!("inputId" in o) || o.inputId === "input-2") ? [o.monotonicMs] : []);
@@ -402,7 +402,7 @@ describe("P2-A10-T06 host wiring (AC12, AC13)", () => {
     expect(restored.recovery.restoration["U-E"].kind).toBe("restored");
     // 復元直後は通知の期限で deadlineOwner が世代を進めうるので、currentGeneration は比べない。
     expect(owners.restored.find((unit) => unit.unit === "U-E")?.persistence.savedGeneration).toBe(saved?.savedGeneration);
-    expect(restored.current.eew.items.length).toBeGreaterThan(0);
+    expect(restored.current.eew.items[0].activeCount).toBe(0); // 緊急地震速報の現況は保存しない（P4-EEX-AC02 (2)）
   });
 
   it("sound asset base does not depend on cwd (compiled layout)", () => {
@@ -482,7 +482,7 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
     server.sockets[0].send(dataFrame("VXSE43", vxse43));
     // Wait for the owner's decode as well: the snapshot may already list EEW rows before this input is applied.
     await until(async () => observations.some((o) => o.kind === "decode")
-      && (await snapshot(host.displayPort)).current.eew.items.length > 0);
+      && (await snapshot(host.displayPort)).current.eew.items[0].activeCount > 0);
     const t0 = observations.find((o) => o.kind === "marker" && o.point === "T0");
     const decode = observations.find((o) => o.kind === "decode");
     if (t0?.kind !== "marker" || decode?.kind !== "decode") throw new Error("T0 or decode observation missing");
@@ -701,7 +701,7 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
     await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1);
     server.sockets[0].send(JSON.stringify({ type: "start", socketId: 71, classifications: ["eew.warning"], time: startTime() }));
     server.sockets[0].send(dataFrame("VXSE43", vxse43));
-    await until(async () => (await snapshot(host.displayPort)).current.eew.items.length > 0);
+    await until(async () => (await snapshot(host.displayPort)).current.eew.items[0].activeCount > 0);
     // An error frame (close flag recorded), a failed DELETE of the listed own socket, then an uncertain start.
     server.sockets[0].send(JSON.stringify({ type: "error", error: { message: secret.ticket, code: 4808 }, close: true }));
     await until(async () => (await snapshot(host.displayPort)).connection.disconnectedAt != null);
@@ -1086,7 +1086,7 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 start clock check (AC13)", () => {
     await send(undefined);
     expect((await snapshot(host.displayPort)).connection.state).toBe("connected");
     ws.send(dataFrame("VXSE43", vxse43));
-    await until(async () => (await snapshot(host.displayPort)).current.eew.items.length > 0);
+    await until(async () => (await snapshot(host.displayPort)).current.eew.items[0].activeCount > 0);
     await host.stop();
     const clockLines = await lines("hostClock");
     expect(clockLines.map(({ level, reason }) => ({ level, reason }))).toEqual(expected);

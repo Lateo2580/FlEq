@@ -181,7 +181,7 @@ describe("P3-C3B owners as real threads (TEST-PATH (3))", () => {
       .map((line) => line.component).sort()).toEqual(["owner.deferred", "owner.deferred.response"]);
     // The publisher's tick runs while the deferred thread is blocked, and the EEW goes through urgent.
     t.ws.send(dataFrame("VXSE43", fixtureText("37_01_01_240613_VXSE43")));
-    await until(async () => (await t.snapshot()).current.eew.items.length > 0);
+    await until(async () => (await t.snapshot()).current.eew.items[0].activeCount > 0);
     const blocked = answered("deferred");
     Atomics.store(control.block!, 0, 0);
     Atomics.notify(control.block!, 0);
@@ -218,7 +218,7 @@ describe("P3-C3B owners as real threads (TEST-PATH (3))", () => {
     await step(["urgent", "weatherCurrent", "seismic"]);
     await until(async () => (await t.snapshot()).worker.state === "stopped");
     t.ws.send(dataFrame("VXSE43", fixtureText("37_01_01_240613_VXSE43")));
-    await until(async () => (await t.snapshot()).current.eew.items.length > 0);
+    await until(async () => (await t.snapshot()).current.eew.items[0].activeCount > 0);
     t.ws.send(dataFrame("VPWP50", fixtureText("81_02_01_260605_VPWP50_high_severity")));
     const refusals = () => t.lines().then((lines) => lines.filter((line) => line.reason === "ownerStopped" && line.level === "WARN"));
     await until(async () => (await refusals()).length === 1);
@@ -250,7 +250,7 @@ describe("P3-C3B owners as real threads (TEST-PATH (3))", () => {
     await until(() => t.sockets.length === 2);
     await until(() => t.sockets[1].readyState === 1);
     t.sockets[1].send(dataFrame("VXSE43", fixtureText("37_01_01_240613_VXSE43")));
-    await until(async () => (await t.snapshot()).current.eew.items.length > 0);
+    await until(async () => (await t.snapshot()).current.eew.items[0].activeCount > 0);
     await t.host.stop();
   });
 
