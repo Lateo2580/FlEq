@@ -60,19 +60,17 @@ function expectView(view: unknown, mark: UnreadableMark): void {
 
 const temporary: string[] = [];
 afterAll(async () => { for (const path of temporary) await fileSystem.rm(path, { recursive: true, force: true }); });
-// T01 の後半（K7 の入口、P3-NL-T07 と同じ作り）: 捨ててよい旧い版の一覧は空（P3-VM-AC05 の一覧の寿命、P3-MIG-AC01）なので、前の版の slot は
-// unknownSchema で読み、その unit はこの run で保存しない（P3-VM-AC05 (4)）。
+// T01 の後半（K7 の入口、P3-NL-T07 と同じ作り）: 前の版の slot は unknownSchema で読み、空から始まる（P4-CKU-AC01）。
 async function rejectsPrevious(unit: RuntimeUnitId, previous: string): Promise<void> {
   const path = await fileSystem.mkdtemp(join(tmpdir(), "unreadable-mark-"));
   temporary.push(path);
-  expect(linkedUnitCodecs[unit]?.discardableSchemaVersions).toBeUndefined();
   await fileSystem.writeFile(join(path, `${unit}-A.json`), serializedEnvelope(hashEnvelope({ schemaVersion: previous, unit, generation: 1, capturedAt: 1,
     payload: {} })));
   const events: DiagnosticEvent[] = [];
   const coordinator = new CheckpointCoordinator(path, linkedUnitCodecs, nodeCheckpointFileSystem(), () => ({ wallTimeMs: 1, monotonicMs: 1 }),
     (event) => { events.push(event); });
-  expect([coordinator.restoreUnit(unit), coordinator.saves(unit), events.map((event) => event.reason)]).toEqual([
-    { kind: "unavailable", reason: "unknownSchema" }, false, ["checkpointRestoreRejected"]]);
+  expect([coordinator.restoreUnit(unit), events.map((event) => event.reason)]).toEqual([
+    { kind: "unavailable", reason: "unknownSchema" }, ["checkpointRestoreRejected"]]);
 }
 
 // U-F の受信（weather-timeseries-unit.test.ts の fixture と同じ作り）。

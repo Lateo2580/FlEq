@@ -181,21 +181,49 @@ describe("P2 unit wiring (A1 route, A3 composition root)", () => {
     await Promise.all([h.root.diagnostics.flush(), restarted.root.diagnostics.flush()]);
   });
 
-  it("P2-A3-T09 contractBoundary / AC09: an unavailable slot remains intact after a later report", async () => {
+  it("P2-A3-T09・P4-CKU-T02 acceptance / AC01: a slot of another version is set aside, and a later report is saved and restored", async () => {
     const settings = await config();
     await fileSystem.mkdir(settings.stateDirectory, { recursive: true });
     const payload = weatherCurrentUnitCodec.encode(fixtureState().units["U-W"]);
     const bytes = serializedEnvelope(hashEnvelope({ schemaVersion: "unknown", unit: "U-W",
       generation: 9, capturedAt: 10, payload }));
-    const path = join(settings.stateDirectory, "U-W-A.json");
-    await fileSystem.writeFile(path, bytes);
+    await fileSystem.writeFile(join(settings.stateDirectory, "U-W-A.json"), bytes);
     const at = { wallTimeMs: 1_800_000_000_000, monotonicMs: 4 };
     const h = wired(settings, { clock: () => at });
     await startHarness(h, "run", at, false);
     expect(h.root.state.restoration["U-W"]).toEqual({ kind: "unavailable", reason: "unknownSchema" });
     await send(h, "run", "15_16_02_251222_VPWW57", "VPWW57", at);
+    expect((await h.root.shutdownRuntime(1, at)).code).toBe(0);
+    expect(await fileSystem.readFile(join(settings.stateDirectory, "U-W-A.unknown.unread.json"))).toEqual(Buffer.from(bytes));
+    const received = h.root.state.mirror["U-W"].persistence.currentGeneration;
+    expect(received).toBeGreaterThan(0);
+    const restarted = wired(settings, { clock: () => at });
+    await startHarness(restarted, "second", at, false);
+    expect(restarted.root.state.restoration["U-W"]).toEqual({ kind: "restored" });
+    expect(restarted.root.state.mirror["U-W"].persistence).toMatchObject({ kind: "saved", currentGeneration: received, savedGeneration: received });
+    await Promise.all([h.root.diagnostics.flush(), restarted.root.diagnostics.flush()]);
+  });
+
+  it("P4-CKU-T06 contractBoundary / AC05 (1): a slot whose startup read fails is neither set aside nor overwritten for the run", async () => {
+    const settings = await config();
+    await fileSystem.mkdir(settings.stateDirectory, { recursive: true });
+    const bytes = serializedEnvelope(hashEnvelope({ schemaVersion: "unknown", unit: "U-W", generation: 9, capturedAt: 10,
+      payload: weatherCurrentUnitCodec.encode(fixtureState().units["U-W"]), inputBoundary: null }));
+    await fileSystem.writeFile(join(settings.stateDirectory, "U-W-A.json"), bytes);
+    const at = { wallTimeMs: 1_800_000_000_000, monotonicMs: 4 };
+    const files = nodeCheckpointFileSystem();
+    let starting = true;
+    const h = wired(settings, { clock: () => at, checkpointFileSystem: { ...files, readFile: (path) => {
+      if (starting && path.includes("U-W-")) throw new Error("EIO");
+      return files.readFile(path);
+    } } });
+    await startHarness(h, "run", at, false);
+    starting = false;
+    expect(h.root.state.restoration["U-W"]).toEqual({ kind: "unavailable", reason: "noValidSlot" });
+    await send(h, "run", "15_16_02_251222_VPWW57", "VPWW57", at);
     expect((await h.root.shutdownRuntime(1, at)).code).toBe(2);
-    expect(await fileSystem.readFile(path)).toEqual(Buffer.from(bytes));
+    expect((await fileSystem.readdir(settings.stateDirectory)).filter((name) => name.startsWith("U-W"))).toEqual(["U-W-A.json"]);
+    expect(await fileSystem.readFile(join(settings.stateDirectory, "U-W-A.json"))).toEqual(Buffer.from(bytes));
     await h.root.diagnostics.flush();
   });
 

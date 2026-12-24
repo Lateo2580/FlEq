@@ -556,85 +556,6 @@ describe("P3-C1 checkpoint step 1", () => {
 });
 
 describe("P3-VM K7 order 1: the restore entrance and the input boundary", () => {
-  it("P3-VM-T05 acceptance / AC05: discardable old slots start empty and are overwritten; a slot of an unknown version is never written", async () => {
-    const path = await directory();
-    const adapter = new MemoryCheckpointFileSystem();
-    const codecs = { "U-F": { ...codec("U-F"), discardableSchemaVersions: ["test-v0"] } };
-    const file = (side: "A" | "B") => join(path, "state", `U-F-${side}.json`);
-    const put = (side: "A" | "B", schemaVersion: string, generation: number) => adapter.files.set(file(side),
-      serializedEnvelope(hashEnvelope({ schemaVersion, unit: "U-F", generation, capturedAt: 1, payload: { value: `g${generation}` }, inputBoundary: null })));
-    const versionOf = (side: "A" | "B") => (JSON.parse(new TextDecoder().decode(adapter.files.get(file(side)))) as { schemaVersion: string }).schemaVersion;
-    // One run's owner-side coordinator over the same files, and one granted save as the owner runs it.
-    const run = () => {
-      const events: DiagnosticEvent[] = [];
-      const coordinator = new CheckpointCoordinator(join(path, "state"), codecs, adapter, () => ({ wallTimeMs: 5_000, monotonicMs: 5 }),
-        (event) => { events.push(event); });
-      const save = async (generation: number) => {
-        const captured = coordinator.capture("U-F", pending({ "U-F": { value: `v${generation}` } }).units["U-F"], generation, "k7", correlation);
-        if (captured.request == null) throw new Error("checkpoint not captured");
-        const output = await coordinator.executeCheckpoint(captured.request, "k7", correlation.inputIds, "notRetry");
-        coordinator.ended(output.result, false);
-        return output.result.kind;
-      };
-      const discarded = () => events.filter((event) => event.reason === "checkpointSchemaDiscarded");
-      return { coordinator, save, discarded };
-    };
-
-    // (1) old slots only: empty, one INFO, and the first save overwrites an old slot.
-    put("A", "test-v0", 3);
-    put("B", "test-v0", 4);
-    const first = run();
-    expect(first.coordinator.restoreUnit("U-F")).toEqual({ kind: "empty" });
-    expect(first.discarded()).toMatchObject([{ level: "INFO", unit: "U-F", component: "checkpoint.test-v0" }]);
-    expect(await first.save(1)).toBe("acknowledged");
-    expect([versionOf("A"), versionOf("B")]).toEqual(["test-v1", "test-v0"]);
-    // (2) current A and old B after that save: A is restored and the next save overwrites B.
-    const second = run();
-    expect(second.coordinator.restoreUnit("U-F")).toMatchObject({ kind: "restored", slot: "A", envelope: { generation: 1 } });
-    expect(await second.save(2)).toBe("acknowledged");
-    expect([versionOf("A"), versionOf("B")]).toEqual(["test-v1", "test-v1"]);
-    // (3) a version outside the list beside the current one: the current slot is restored, the unit saves nothing this run.
-    put("B", "future-v9", 9);
-    const future = adapter.files.get(file("B"));
-    const third = run();
-    expect(third.coordinator.restoreUnit("U-F")).toMatchObject({ kind: "restored", slot: "A", envelope: { generation: 1 } });
-    expect(third.coordinator.saves("U-F")).toBe(false);
-    expect(third.discarded()).toEqual([]);
-    expect(adapter.files.get(file("B"))).toBe(future);
-    // A save whose writer does not know the slots re-reads them first; finding the unknown version there, it writes nothing.
-    expect([await run().save(10), adapter.files.get(file("B")) === future]).toEqual(["failed", true]);
-    // (4) a broken slot beside an old one: empty, and the first save overwrites.
-    adapter.files.set(file("A"), new TextEncoder().encode("invalid"));
-    put("B", "test-v0", 5);
-    const fourth = run();
-    expect(fourth.coordinator.restoreUnit("U-F")).toEqual({ kind: "empty" });
-    expect(fourth.discarded()).toHaveLength(1);
-    expect(await fourth.save(1)).toBe("acknowledged");
-    expect(run().coordinator.restoreUnit("U-F")).toMatchObject({ kind: "restored", slot: "A", envelope: { generation: 1 } });
-  });
-
-  it("P3-VM-T05 acceptance / AC05 (3): beside a slot of an unknown version the publisher grants no save for the run, and the stop is diagnosed", async () => {
-    const path = await directory();
-    const codecs = { "U-F": stringCodec("U-F") };
-    const state = join(path, "state");
-    await fileSystem.mkdir(state, { recursive: true });
-    await fileSystem.writeFile(join(state, "U-F-A.json"), serializedEnvelope(hashEnvelope({ schemaVersion: codecs["U-F"].schemaVersion,
-      unit: "U-F", generation: 1, capturedAt: 1, payload: "g1", inputBoundary: null })));
-    const future = serializedEnvelope(hashEnvelope({ schemaVersion: "future-v9", unit: "U-F", generation: 9, capturedAt: 1, payload: "g9" }));
-    await fileSystem.writeFile(join(state, "U-F-B.json"), future);
-    const now = { wallTimeMs: 1_000, monotonicMs: 1 };
-    const { h, driver } = wired(path, codecs, () => now);
-    await driver.update(h, pending({ "U-F": "next" }, { "U-F": { kind: "pending", currentGeneration: 2, savedGeneration: 1,
-      savedCapturedAt: 1, savedAckAt: null, dirtySince: 0 } }, "frozen"), now, { "U-F": correlation.inputIds });
-    await granted(h);
-    expect(h.root.state.restoration["U-F"]).toEqual({ kind: "restored" });
-    expect(h.root.state.mirror["U-F"].persistence).toMatchObject({ currentGeneration: 2, savedGeneration: 1 });
-    expect(h.sent.filter(({ request }) => request.kind === "checkpointGrant" && request.unit === "U-F")).toEqual([]);
-    expect(new Uint8Array(await fileSystem.readFile(join(state, "U-F-B.json")))).toEqual(future);
-    await h.root.diagnostics.flush();
-    expect(await reasons(h)).toContain("checkpointRestoreRejected");
-  });
-
   it("P3-VM-T06 contractBoundary / AC06 (5)(7): the boundary travels with its own generation; an envelope without the field reads as unknown", () => {
     const adapter = new MemoryCheckpointFileSystem();
     const coordinator = () => new CheckpointCoordinator("/state", { "U-F": codec("U-F") }, adapter, () => ({ wallTimeMs: 0, monotonicMs: 0 }), () => {});
@@ -742,9 +663,9 @@ it("P3-NL-T06 contractBoundary / AC14: an envelope without losses reads empty, a
   expect((await save([{ reason: "notificationExpired", count: 3, lastAt: now.wallTimeMs - DAY }, kept])).losses).toEqual([kept]);
 });
 
-// P3-NL-T07（P3-NL-AC15 の発注 1 の行）: 12 unit とも、形を変えた前の版の slot は捨てずに unknownSchema で読み、その unit はこの run で保存しない
-// （一覧は P3-MIG-AC01 で空、P3-VM-AC05 (4)。印・失敗の印・lastAttempt・priorityGroup を含む新しい形の保存→復元は各 unit の試験が持つ）。
-it("P3-NL-T07 contractBoundary / AC15: every unit reads a slot of its previous schema as unknownSchema and saves nothing this run", async () => {
+// P3-NL-T07（P3-NL-AC15 の発注 1 の行）: 12 unit とも、形を変えた前の版の slot は unknownSchema で読み、空から始まる
+// （slot は名前を変えて残す、P4-CKU-AC01・AC02。印・失敗の印・lastAttempt・priorityGroup を含む新しい形の保存→復元は各 unit の試験が持つ）。
+it("P3-NL-T07 contractBoundary / AC15: every unit reads a slot of its previous schema as unknownSchema and starts empty", async () => {
   const path = await directory();
   await fileSystem.mkdir(path, { recursive: true });
   const units: readonly RuntimeUnitId[] = ["U-E", "U-W", "U-F", "U-T", "U-Q", "U-N", "U-V", "U-L", "U-R", "U-B", "U-M", "U-Y"];
@@ -755,9 +676,20 @@ it("P3-NL-T07 contractBoundary / AC15: every unit reads a slot of its previous s
     const events: DiagnosticEvent[] = [];
     const coordinator = new CheckpointCoordinator(path, linkedUnitCodecs, nodeCheckpointFileSystem(), () => ({ wallTimeMs: 1, monotonicMs: 1 }),
       (event) => { events.push(event); });
-    expect([unit, coordinator.restoreUnit(unit), coordinator.saves(unit), events.map((event) => event.reason)]).toEqual([unit,
-      { kind: "unavailable", reason: "unknownSchema" }, false, ["checkpointRestoreRejected"]]);
+    expect([unit, coordinator.restoreUnit(unit), events.map((event) => event.reason)]).toEqual([unit,
+      { kind: "unavailable", reason: "unknownSchema" }, ["checkpointRestoreRejected"]]);
   }
+});
+
+// 契約境界（P5-49 の書き切り）: 本物の file を使う adapter の sync が、開いた file の sync を呼ぶ。無いと、書き切る前に名前を変えても落ちる試験が無い。
+it("P4-CKU-T07 contractBoundary / AC02 (2): the node adapter flushes the opened file itself", async () => {
+  const opened = vi.spyOn(fileSystem, "open");
+  try {
+    const file = await nodeCheckpointFileSystem().open(join(await directory(), "U-F.json.tmp"));
+    const flushed = vi.spyOn(await opened.mock.results[0].value as Awaited<ReturnType<typeof fileSystem.open>>, "sync");
+    await file.write(new Uint8Array([1])); await file.sync(); await file.close();
+    expect(flushed).toHaveBeenCalledTimes(1);
+  } finally { opened.mockRestore(); }
 });
 
 // P3-WCI-T01 受入条件（AC01）: platform を差し替えて win32 とほかの OS の両方を確かめる（windows-latest では元の値が win32）。

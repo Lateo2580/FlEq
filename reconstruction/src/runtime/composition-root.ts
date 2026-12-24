@@ -554,7 +554,7 @@ class RuntimeCompositionRoot {
     for (const place of places) for (const unit of this.restored.get(place)!.units) {
       mirror[unit.unit] = { persistence: unit.persistence, view: unit.view,
         pendingIntents: unit.pendingIntents, losses: unit.losses ?? [] };
-      restoration[unit.unit] = unit.restoration; this.checkpoint.boundaries.restarted(unit.unit, unit.restoration.kind, unit.inputBoundary); if (!unit.saves) this.checkpoint.stopSaving(unit.unit);
+      restoration[unit.unit] = unit.restoration; this.checkpoint.boundaries.restarted(unit.unit, unit.restoration.kind, unit.inputBoundary);
     }
     if (runtimeUnits.some((unit) => mirror[unit] == null || restoration[unit] == null)) throw new Error("an owner did not restore every unit");
     if (this.measuring != null) for (const unit of runtimeUnits) {
@@ -1325,7 +1325,7 @@ class RuntimeCompositionRoot {
   }
 
   // 平時の ack（savedGeneration が G 以上。回復も kind でなくこれで見る、AC07 (4)）か、通知の側から見た保存の障害（AC07 (3)(a)(b)）。
-  // 保存されない unit（復元の saves が false・この run で保存しない・owner が断った世代）は、dirty なのに saveDue が false になる。
+  // 保存されない unit（owner が断った世代）は、dirty なのに saveDue が false になる。
   private saveSettled(unit: RuntimeUnitId, generation: number, clock: ClockReading): boolean {
     const persistence = this.state.mirror[unit].persistence;
     return (persistence.savedGeneration ?? 0) >= generation || persistence.kind === "failed" || persistence.kind === "uncertain"

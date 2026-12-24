@@ -59,7 +59,7 @@ type Attempt = {
 
 type Slot = "A" | "B";
 type SlotRead = Readonly<{ slot: Slot; envelope: CheckpointEnvelope }>;
-type SlotInvalid = "missing" | "invalid" | "unknownSchema" | Readonly<{ discardable: string }>;
+type SlotInvalid = "missing" | "invalid" | Readonly<{ unknownSchema: string }>;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -125,9 +125,8 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
   // Without it every save re-reads both slots (ledger 55).
   private readonly knowledge = new Map<UnitId, Readonly<{ slot: Slot; generation: number; sha256: string }> | null>();
   private attemptSequence = 0;
-  // P3-VM-AC05: 一覧に無い版の slot を持つ unit（この run では保存しない）と、捨てたことを診断に出した unit（unit ごとに 1 件）。
-  private readonly frozen = new Set<UnitId>();
-  private readonly discardReported = new Set<UnitId>();
+  // P4-CKU-AC02: 読めなかった slot と退避の名前の語。退避が済むか file が無くなるまで持ち、読み直しで読めても使わない。
+  private readonly unread = new Map<UnitId, ReadonlyMap<Slot, string>>();
 
   // readClock: wallTimeMs is business time (capturedAt, ackAt), monotonicMs is the measured clock of CheckpointMeasurement.
   constructor(
@@ -140,63 +139,66 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
     // Startup has no live writer; keep restoreUnit's synchronous boundary.
     for (const unit of Object.keys(codecs) as UnitId[]) {
       try { this.removeTemporaries(unit); }
-      catch { this.restoreRejected(unit, "noValidSlot"); }
+      catch { this.restoreRejected(unit); }
     }
   }
 
   restoreUnit(unit: UnitId): RestoreUnitResult {
-    const result = this.readUnit(unit);
-    if (result.kind === "restored") this.knowledge.set(unit, { slot: result.slot,
-      generation: result.envelope.generation, sha256: result.envelope.sha256 });
-    else if (result.kind === "empty") this.knowledge.set(unit, null);
-    else this.knowledge.delete(unit);
-    return result;
-  }
-
-  saves(unit: UnitId): boolean {
-    return this.codec(unit) != null && !this.frozen.has(unit);
-  }
-
-  private readUnit(unit: UnitId): RestoreUnitResult {
+    this.knowledge.delete(unit);
     const codec = this.codec(unit);
     if (codec == null) {
-      this.restoreRejected(unit, "unknownSchema");
+      this.restoreRejected(unit);
       return { kind: "unavailable", reason: "unknownSchema" };
     }
-    let slots: (SlotRead | SlotInvalid)[];
-    try { slots = (["A", "B"] as const).map((slot) => this.readSlot(unit, slot, codec)); }
+    let slots: Readonly<Record<Slot, SlotRead | SlotInvalid>>;
+    try { slots = { A: this.readSlot(unit, "A", codec), B: this.readSlot(unit, "B", codec) }; }
     catch {
-      this.restoreRejected(unit, "noValidSlot");
+      this.restoreRejected(unit);
       return { kind: "unavailable", reason: "noValidSlot" };
     }
-    const [left, right] = slots;
-    if (left === "missing" && right === "missing") return { kind: "empty" };
-    const valid = [left, right].filter((slot): slot is SlotRead => typeof slot !== "string" && "envelope" in slot);
-    // P3-VM-AC05 (4): 一覧に無い版（未来の版・知らない値）の slot は上書きしない。もう一方が現行版なら復元してよいが、この run の
-    // 保存を止めたことを既存の checkpointRestoreRejected（ERROR）に残す（どちらも読めなければ下で同じ診断を出す）。
-    const unknown = left === "unknownSchema" || right === "unknownSchema";
-    if (unknown) { this.frozen.add(unit); if (valid.length !== 0) this.restoreRejected(unit, "unknownSchema"); }
-    // (2)(3): 捨ててよい旧い版の slot は、現行版と並べば次の保存が、ほかと並べば初期状態からの最初の保存が上書きする。
-    const discarded = [left, right].flatMap((slot) => typeof slot !== "string" && "discardable" in slot ? [slot.discardable] : []);
-    if (discarded.length !== 0 && !unknown && !this.discardReported.has(unit)) {
-      this.discardReported.add(unit);
-      this.emitDiagnostic(completeDiagnostic({ level: "INFO", component: `checkpoint.${discarded[0]}`,
-        reason: "checkpointSchemaDiscarded", unit }, this.readClock(), "restore"));
+    const waiting = this.unread.get(unit), unread = new Map<Slot, string>(), valid: SlotRead[] = [];
+    for (const slot of ["A", "B"] as const) {
+      const read = slots[slot];
+      if (read === "missing") continue;
+      const word = waiting?.get(slot) ?? (read === "invalid" ? "broken" : "envelope" in read ? null : read.unknownSchema);
+      if (word != null) unread.set(slot, word); else if (read !== "invalid" && "envelope" in read) valid.push(read);
     }
+    const conflicting = valid.length === 2 && valid[0].envelope.generation === valid[1].envelope.generation
+      && valid[0].envelope.sha256 !== valid[1].envelope.sha256;
+    if (conflicting) for (const { slot } of valid.splice(0)) unread.set(slot, "broken");
+    this.unread.set(unit, unread);
+    const unknown = [slots.A, slots.B].some((read) => typeof read !== "string" && "unknownSchema" in read);
+    // P4-CKU-AC04: 見つけた時の 1 件だけ（退避を待つ間の読み直しでは出さない）。壊れた片方だけの 1 件は、保存を始める前（起動の復元）に限る。
+    if ([...unread.keys()].some((slot) => waiting?.has(slot) !== true) && (valid.length === 0 || unknown || this.attemptSequence === 0))
+      this.restoreRejected(unit);
     if (valid.length === 0) {
-      if (discarded.length !== 0 && !unknown) return { kind: "empty" };
-      const reason = unknown ? "unknownSchema" : "noValidSlot";
-      this.restoreRejected(unit, reason);
-      return { kind: "unavailable", reason };
-    }
-    if (valid.length === 2 && valid[0].envelope.generation === valid[1].envelope.generation
-      && valid[0].envelope.sha256 !== valid[1].envelope.sha256) {
-      this.restoreRejected(unit, "conflictingGeneration");
-      return { kind: "unavailable", reason: "conflictingGeneration" };
+      this.knowledge.set(unit, null);
+      return unread.size === 0 ? { kind: "empty" }
+        : { kind: "unavailable", reason: conflicting ? "conflictingGeneration" : unknown ? "unknownSchema" : "noValidSlot" };
     }
     const selected = valid.reduce((latest, candidate) =>
       candidate.envelope.generation > latest.envelope.generation ? candidate : latest);
+    this.knowledge.set(unit, { slot: selected.slot, generation: selected.envelope.generation, sha256: selected.envelope.sha256 });
     return { kind: "restored", envelope: selected.envelope, slot: selected.slot };
+  }
+
+  saves(unit: UnitId): boolean {
+    return this.codec(unit) != null;
+  }
+
+  // P4-CKU-AC05 (1): 退避を待つ slot があるか。無いと OwnerHost が、読めない保存と読み取りの誤り（退避も上書きもしない）を分けられない。
+  hasUnread(unit: UnitId): boolean {
+    return (this.unread.get(unit)?.size ?? 0) !== 0;
+  }
+
+  // P4-CKU-AC02・AC03: 読めなかった slot を、名前を変えて残す。
+  private async setAside(unit: UnitId, slots: readonly Slot[]): Promise<void> {
+    for (const slot of slots) {
+      const word = this.unread.get(unit)?.get(slot);
+      if (word == null) continue;
+      await this.fileSystem.rename(this.slotPath(unit, slot), join(this.directory, `${unit}-${slot}.${word}.unread.json`));
+      this.unread.set(unit, new Map([...this.unread.get(unit) ?? []].filter(([waiting]) => waiting !== slot)));
+    }
   }
 
   // The capture of one granted save: the generation current when the grant is applied, encoded once (C1 RES-03).
@@ -278,13 +280,20 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
       if (known?.generation === request.generation) { this.knowledge.delete(request.unit); known = undefined; }
       if (known === undefined) {
         const existing = this.restoreUnit(request.unit);
-        if (existing.kind === "unavailable") throw new Error(`checkpoint slot unavailable: ${existing.reason}`); if (this.frozen.has(request.unit)) throw new Error("checkpoint slot of an unknown version"); // P3-VM-AC05 (4): 読み直しで見つかった一覧に無い版の slot は上書きしない
+        // P4-CKU-AC05 (2): knowledge が無いのは読み取りの誤りの時だけ。読めない slot は、下で退避して保存を続ける。
+        if (existing.kind === "unavailable" && !this.knowledge.has(request.unit)) throw new Error(`checkpoint slot unavailable: ${existing.reason}`);
         if (existing.kind === "restored" && existing.envelope.generation === request.generation) {
           if (existing.envelope.sha256 !== request.envelope.sha256)
             throw new Error("checkpoint generation conflicts with slot");
           attempt.renamed = true;
-          stage = "directorySync";
           let started = stageStarted = this.readClock().monotonicMs;
+          if (this.hasUnread(request.unit)) {
+            stage = "rename";
+            await this.setAside(request.unit, ["A", "B"]);
+            measurements.push(this.measurement(request, stage, started, this.readClock().monotonicMs, 0, "succeeded", runId, attempt));
+          }
+          stage = "directorySync";
+          started = stageStarted = this.readClock().monotonicMs;
           await this.fileSystem.syncDirectory(this.directory);
           measurements.push(this.measurement(request, stage, started, this.readClock().monotonicMs,
             0, "succeeded", runId, attempt));
@@ -306,7 +315,9 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
       if (known != null && known.generation > request.generation) throw new Error("checkpoint generation is older than slot");
       // Ownership is held until this attempt (including close cleanup) has ended.
       this.removeTemporaries(request.unit);
-      const slot: Slot = known?.slot === "A" ? "B" : "A";
+      // P4-CKU-AC02 (4): 読めない slot が A だけなら空いている B に置く。A を先に退避して止まると、次の起動が「保存なし」になる。
+      const unread = this.unread.get(request.unit);
+      const slot: Slot = known?.slot === "A" || known == null && unread?.has("A") === true && !unread.has("B") ? "B" : "A";
       const target = this.slotPath(request.unit, slot);
       const temporary = join(this.directory, `${request.unit}.json.tmp`);
       await this.fileSystem.mkdir(this.directory);
@@ -332,8 +343,10 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
 
       stage = "rename";
       started = stageStarted = this.readClock().monotonicMs;
+      await this.setAside(request.unit, [slot]);
       await this.fileSystem.rename(temporary, target);
       attempt.renamed = true;
+      await this.setAside(request.unit, ["A", "B"]); // もう片方は、新しい保存を置いた後（どこで止まっても、どちらかの名前が残る）
       ended = this.readClock().monotonicMs;
       measurements.push(this.measurement(request, stage, started, ended, 0, "succeeded", runId, attempt));
 
@@ -387,7 +400,7 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
       encodedByteLength: attempt.request.encodedByteLength };
     attempt.phase = "running";
     const measurements: CheckpointMeasurement[] = [];
-    let stage: "verify" | "directorySync" = "verify";
+    let stage: "verify" | "rename" | "directorySync" = "verify";
     let started = this.readClock().monotonicMs;
     const measure = (outcome: CheckpointMeasurement["outcome"]) => {
       measurements.push(this.measurement(attempt.request!, stage, started, this.readClock().monotonicMs,
@@ -399,6 +412,12 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
         || restored.envelope.sha256 !== attempt.request.envelope.sha256)
         throw new Error("uncertain checkpoint identity mismatch");
       measure("succeeded");
+      if (this.hasUnread(unit)) {
+        stage = "rename";
+        started = this.readClock().monotonicMs;
+        await this.setAside(unit, ["A", "B"]);
+        measure("succeeded");
+      }
       stage = "directorySync";
       started = this.readClock().monotonicMs;
       await this.fileSystem.syncDirectory(this.directory);
@@ -414,7 +433,7 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
     } catch (error) {
       this.knowledge.delete(unit); // AC02(4): only a successful reconciliation keeps the memory restoreUnit just set.
       measure("failed");
-      return { result: stage === "directorySync"
+      return { result: stage !== "verify"
         ? { ...identity, kind: "uncertain", observedAt: this.readClock().wallTimeMs, stage, ...errnoField(error) }
         : { ...identity, kind: "failed", failedAt: this.readClock().wallTimeMs, stage, reason: errorMessage(error), ...errnoField(error) }, measurements };
     } finally {
@@ -459,8 +478,8 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
     try { value = JSON.parse(text); } catch { return "invalid"; }
     if (value == null || typeof value !== "object" || Array.isArray(value)) return "invalid";
     const record = value as Record<string, unknown>;
-    if (record.schemaVersion !== codec.schemaVersion) return typeof record.schemaVersion === "string"
-      && codec.discardableSchemaVersions?.includes(record.schemaVersion) === true ? { discardable: record.schemaVersion } : "unknownSchema";
+    if (record.schemaVersion !== codec.schemaVersion) return { unknownSchema: typeof record.schemaVersion === "string" && record.schemaVersion !== ""
+      ? record.schemaVersion.replace(/[^A-Za-z0-9_.-]/g, "_").slice(0, 64) : "broken" }; // P4-CKU-AC03: 退避の名前の語。file の中の字で、フォルダの外を指せない
     if (record.unit !== unit || !Number.isSafeInteger(record.generation) || Number(record.generation) < 1
       || typeof record.capturedAt !== "number" || !Number.isFinite(record.capturedAt)
       || record.sha256 !== match[1]) return "invalid";
@@ -482,7 +501,7 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
     } catch { return "invalid"; }
   }
 
-  private restoreRejected(unit: UnitId, _reason: "noValidSlot" | "unknownSchema" | "conflictingGeneration"): void {
+  private restoreRejected(unit: UnitId): void {
     const clock = this.readClock();
     this.emitDiagnostic(completeDiagnostic({ level: "ERROR", component: "checkpoint",
       reason: "checkpointRestoreRejected", unit }, clock, "restore"));
@@ -500,8 +519,6 @@ class CheckpointWriter {
   private readonly overdue = new Map<UnitId, number>();
   // The generation an owner declined to save (nothing new, or its inputs are not all known): skipped until it changes.
   private readonly declined = new Map<UnitId, number>();
-  // P3-VM-AC05 (4): owner が一覧に無い版の slot を見て、この run では保存しない unit。書込み権の候補にしない。
-  private readonly stopped = new Set<UnitId>();
   // P3-UWR-AC01: unit ごとの出ている権。その unit の権はその grantId の checkpointDone でだけ戻る。
   private readonly held = new Map<UnitId, CheckpointGrant & { monitored: boolean }>();
   private sequence = 0;
@@ -517,8 +534,6 @@ class CheckpointWriter {
 
   grantOf(unit: UnitId): CheckpointGrant | null { return this.held.get(unit) ?? null; }
 
-  stopSaving(unit: UnitId): void { this.stopped.add(unit); }
-
   // 出ている権（出した順）。
   get grants(): readonly CheckpointGrant[] { return [...this.held.values()]; }
 
@@ -533,7 +548,7 @@ class CheckpointWriter {
   // The one "save is due now" test.
   saveDue(persistence: PersistenceStatus, unit: RuntimeUnitId, clock: ClockReading, force = false): boolean {
     return persistence.kind !== "uncertain" && persistence.dirtySince != null
-      && persistence.currentGeneration !== persistence.savedGeneration && this.saves(unit) && !this.stopped.has(unit)
+      && persistence.currentGeneration !== persistence.savedGeneration && this.saves(unit)
       && this.declined.get(unit) !== persistence.currentGeneration
       && (force || (this.retry.get(unit)?.retryAfter ?? Number.NEGATIVE_INFINITY) <= clock.monotonicMs);
   }
