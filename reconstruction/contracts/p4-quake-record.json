@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "981c05b189606a228203d4e169b92e5f60353f29ff66c6c140d6e4e0f5f6d05f",
+    "sha256": "6ec370c179dc3d4a8add5f4d5c914b5224881bb1d72ee516788dd27d0582be52",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -122,7 +122,14 @@
         "reason": "足す試験は、壊しても気づかなかった形に対応する物だけ"
       }
     ],
-    "questionResolutions": [],
+    "questionResolutions": [
+      {
+        "id": "Q-QR-SAMPLE",
+        "status": "closed",
+        "source": "統合担当の発注前の commit（2026-12-24、branch fix/sample）",
+        "closed": "見本 32-35_07_06_240613_VXSE53.xml を中身を変えずに test/fixtures に置き（298,890 byte、sha256 は allowedPaths の字と一致）、電文の台帳に 1 行を足した。気象庁の jmaxml_20261118_Samples.zip の同名の file とも全 bytes が一致する。足した行の番号を fixtureIds に入れた。check-manifest は PASS（328 件=XML 307+JSON 21）"
+      }
+    ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
       "rule": "運用区分の扱いを変えない"
@@ -227,6 +234,7 @@
     "fixtureIds": [
       "test__fixtures__32-35_04_04_240613_VXSE53",
       "test__fixtures__32-35_07_01_100915_VXSE51",
+      "test__fixtures__32-35_07_06_240613_VXSE53",
       "test__fixtures__selected_xml__78_01_01_240613_VXSE62",
       "test__fixtures__synthetic_VXSE53_cancel",
       "test__fixtures__synthetic_VXSE53_intensity_unknown",
@@ -436,19 +444,6 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
       "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-QR-SAMPLE",
-        "owner": "integrator",
-        "blocks": [
-          "発注 1（P4-QR-T01・T03 が読む見本）"
-        ],
-        "resolveBy": "発注 1 の前",
-        "requiredEvidence": [
-          "気象庁の見本 32-35_07_06_240613_VXSE53.xml を電文の台帳に足した commit と check-manifest の PASS",
-          "足した行の番号を、この契約の fixtureIds に入れた事"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
