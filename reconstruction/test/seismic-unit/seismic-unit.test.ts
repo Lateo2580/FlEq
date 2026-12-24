@@ -243,17 +243,17 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     }
   });
 
-  // 契約境界 P4-QR-AC02 (4)(6): 未入電の市町村があっても音は最大震度 4 のまま、印だけが外れた続報は通知を作らず、待っている通知も外さない。
-  it("P4-QR-T02 contractBoundary / P4-QR-AC02: the unreported mark never changes a notice, and only the record follows it", () => {
-    const report = (serial: number, condition: string, origin: "replay" | "recovery" = "replay") => decodeXml(vxse53({ at: "2099-01-01T09:00:00+09:00", serial,
-      city: `<City><Name>合成市</Name><Code>9900100</Code><MaxInt>4</MaxInt>${condition}</City>` }), "VXSE53", undefined, origin);
+  // 契約境界 P4-QR-AC02 (4)(6): 未入電の市町村があっても音は全体の最大震度（長周期は階級）のまま、印だけが外れた続報は通知を作らず、待っている通知も外さない。
+  it.each([["VXSE53", "warning", ""], ["VXSE62", "critical", "<MaxLgInt>3</MaxLgInt>"]] as const)("P4-QR-T02 contractBoundary / P4-QR-AC02: the unreported mark never changes a notice, and only the record follows it (%s)", (family, level, lg) => {
+    const report = (serial: number, condition: string, origin: "live" | "recovery" = "live") => decodeXml(vxse53({ at: "2099-01-01T09:00:00+09:00", serial,
+      city: `<City><Name>合成市</Name><Code>9900100</Code><MaxInt>4</MaxInt>${condition}</City>` }).replace("<Observation><MaxInt>4</MaxInt>", `$&${lg}`), family, undefined, origin);
     const now = clock(Date.parse("2099-01-01T09:00:00+09:00")), first = receive(emptyState(), report(1, "<Condition>震度5弱以上未入電</Condition>"), now);
-    const cityOf = (state: SeismicUnitState) => viewOf(state, "20990101000000")!.intensity!.items.find((item) => item.level === "city")!;
-    expect([levels(first), cityOf(first.state)]).toMatchObject([["desktop:warning", "sound:warning"], { maxInt: { value: 4 }, unreported: true }]);
+    const cityOf = (state: SeismicUnitState) => (family === "VXSE62" ? state.longPeriods[0] : viewOf(state, "20990101000000")!).intensity!.items.find((item) => item.level === "city")!;
+    expect([levels(first), cityOf(first.state)]).toMatchObject([[`desktop:${level}`, `sound:${level}`], { maxInt: { value: 4 }, unreported: true }]);
     const delivered = reduceSeismicUnit(first.state, { kind: "intentUpdate", clock: now, intentUpdate: first.state.intents.map((item) => ({ id: item.id, attempts: 1,
       nextAttemptAt: item.nextAttemptAt, disposition: "delivered" as const, lastAttempt: null, replayed: false, expiresAt: item.expiresAt, lossReason: null })) }).state;
     expect([first.state.intents.length, delivered.intents.length]).toEqual([2, 0]);
-    for (const before of [first.state, delivered]) for (const origin of ["replay", "recovery"] as const) {
+    for (const before of [first.state, delivered]) for (const origin of ["live", "recovery"] as const) {
       const step = receive(before, report(2, "", origin), now), label = `${before.intents.length} pending, ${origin}`;
       expect(decision(step), label).toMatchObject({ decision: "changed", change: "revisionOnly" });
       expect([step.intents, step.state.intents], label).toEqual([[], before.intents]);

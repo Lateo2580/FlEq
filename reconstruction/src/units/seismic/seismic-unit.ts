@@ -276,9 +276,9 @@ function eventView(event: EarthquakeEvent): EarthquakeEventView {
   viewCache.set(event, view);
   return view;
 }
-const FACT_FIELDS = ["originTimeRaw", "hypocenter", "intensity", "tsunamiComment", "tsunamiCommentFamily"] as const; const withoutUnreported = (value: SeismicIntensityObservation | null): SeismicIntensityObservation | null => value != null && value.items.some((item) => item.unreported) ? { ...value, items: value.items.map(({ unreported: _mark, ...item }) => item) } : value; // P4-QR-D-MARK-NO-NOTICE: 未入電の印だけの差は事実の変化に数えない（数えると、印が外れただけの続報で音がもう 1 回鳴る）
+const FACT_FIELDS = ["originTimeRaw", "hypocenter", "intensity", "tsunamiComment", "tsunamiCommentFamily"] as const; const withoutUnreported = (value: SeismicIntensityObservation | null): SeismicIntensityObservation | null => value != null && value.items.some((item) => item.unreported) ? { ...value, items: value.items.map((item) => { if (!item.unreported) return item; const { unreported: _mark, ...rest } = item; return rest; }) } : value; // P4-QR-D-MARK-NO-NOTICE: 未入電の印だけの差は事実の変化に数えない（数えると、印が外れただけの続報で音がもう 1 回鳴る）
 function changedFacts(before: EarthquakeEventView | null, after: EarthquakeEventView): string[] {
-  return FACT_FIELDS.filter((field) => field === "intensity" ? !isDeepStrictEqual(withoutUnreported(before?.intensity ?? null), withoutUnreported(after.intensity)) : !isDeepStrictEqual(before?.[field] ?? null, after[field]))
+  return FACT_FIELDS.filter((field) => field === "intensity" ? before?.intensity !== after.intensity && !isDeepStrictEqual(withoutUnreported(before?.intensity ?? null), withoutUnreported(after.intensity)) : !isDeepStrictEqual(before?.[field] ?? null, after[field]))
     .map((field) => field === "tsunamiCommentFamily" ? "tsunamiComment" : field === "originTimeRaw" ? "hypocenter" : field)
     .filter((field, index, list) => list.indexOf(field) === index);
 }
@@ -897,8 +897,8 @@ function receiveLongPeriod(state: SeismicUnitState, candidate: LongPeriodCandida
   // P3-QC-AC03 (3)(c): 畳んだ記録の新しい版は、指紋が一致すれば観測点を除いて比べる。
   const compared = existing?.folded != null && !candidate.cancelled && refolds(existing.folded, next.intensity)
     ? { ...next, intensity: withoutStations(next.intensity) } : next;
-  const factsChanged = existing == null || wasPending || !isDeepStrictEqual({ ...longPeriodWithoutMarks(existing), source: null, retainUntil: 0 },
-    { ...longPeriodWithoutMarks(compared), source: null, retainUntil: 0 });
+  const factsChanged = existing == null || wasPending || !isDeepStrictEqual({ ...longPeriodWithoutMarks(existing), intensity: withoutUnreported(existing.intensity), source: null, retainUntil: 0 },
+    { ...longPeriodWithoutMarks(compared), intensity: withoutUnreported(compared.intensity), source: null, retainUntil: 0 }); // P4-QR-D-MARK-NO-NOTICE
   // 通知は事実の変化だけで決める（印の付け外しで鳴らさない、P3-CC-AC10(9)）。
   const semantic = factsChanged || existing?.unavailable !== next.unavailable;
   const due = next.retainUntil <= now && !(wasPending && candidate.cancelled); // Q-SEV-CANCEL-DUE

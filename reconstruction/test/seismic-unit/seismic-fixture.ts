@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
+import type { AcquisitionOrigin, DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
 import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { SeismicUnitState, SeismicUnitStep } from "../../contracts/p3-seismic-unit.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
@@ -19,7 +19,7 @@ function clock(wallTimeMs: number, monotonicMs = 0): ClockReading {
 }
 
 let sequence = 0;
-function decodeXml(xml: string, headType: string, inputId = `input-${++sequence}`, origin: "replay" | "recovery" = "replay"): DecodedMaterial {
+function decodeXml(xml: string, headType: string, inputId = `input-${++sequence}`, origin: AcquisitionOrigin = "replay"): DecodedMaterial {
   const entered = ingestXmlData({ inputId, inputSequence: 1, receivedAt: 0, origin, kind: "replay", headType, body: Buffer.from(xml) });
   if (entered.kind !== "accepted") throw new Error(entered.diagnostic.reason);
   const decoded = decodeMaterial(entered.item);
