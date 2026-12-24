@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
 import type { VolcanoUnitState, VolcanoUnitStep } from "../../contracts/p3-volcano-unit.types";
-import { toVolcanoView, volcanoUnitCodec } from "../../src/units/volcano/volcano-unit";
+import { reduceVolcanoUnit, toVolcanoView, volcanoUnitCodec } from "../../src/units/volcano/volcano-unit";
 import { clock, decodeFixture, decodeXml, emptyState, fixtureXml, receive, replaceTag, retime } from "./volcano-fixture";
 
 // P4-VOLCANO-CANCEL-SCOPE-001: 報の種類（VFVO56・VFVO52・VFVO54・VFVO55）ごとに記録を分け、取消は自分の種類の記録だけに効く。
@@ -73,6 +73,15 @@ describe("P4-VOLCANO-CANCEL-SCOPE-001", () => {
     const s2 = step(s1.state, rapidCancel("2021-05-14T04:40:00Z", "2021-05-14T13:40:00+09:00"), "2021-05-14T13:40:00+09:00");
     expect({ after1: ashfalls(s1.state), after2: ashfalls(s2.state) }).toEqual({
       after1: [`${DETAIL}:VFVO55@${detailEnd}`, `${RAPID}:VFVO54@${rapidEnd + 55 * 60_000}`], after2: [`${DETAIL}:VFVO55@${detailEnd}`] });
+  });
+
+  // 今の決まりを守る（P4-VREC-AC01 (1)）: 13:31 に速報だけ、19:00 に詳細も消える。期限切れの速報が残る state から進めるため、2 回続けて進める。
+  it("P4-VREC-T01 regression / P4-VREC-AC01: the rapid and detailed forecasts expire one by one at their own ends", () => {
+    const rapid = step(emptyState(), decodeFixture(RAPID_XML), "2021-05-14T12:40:00+09:00");
+    const both = step(rapid.state, decodeFixture(DETAIL_XML), "2021-05-14T12:51:00+09:00");
+    const first = reduceVolcanoUnit(both.state, { kind: "deadline", clock: clock(rapidEnd) });
+    const second = reduceVolcanoUnit(first.state, { kind: "deadline", clock: clock(detailEnd) });
+    expect([ashfalls(first.state), ashfalls(second.state)]).toEqual([[`${DETAIL}:VFVO55@${detailEnd}`], []]);
   });
 
   // 契約境界: 表 §2 の S5（同じ報の速報と詳細）。両順とも両方のカードと両方の未配送の通知が残る。

@@ -219,6 +219,10 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       .toEqual(["expired", [], [null]]);
     expect(tick(expired.state, reported + 2 * DAY - 60_000).state.eruptions).toHaveLength(1);
     expect(tick(expired.state, reported + 2 * DAY).state.eruptions).toEqual([]);
+    // P4-VREC-T01: 1 件目の期限で、1 時間後に発表された 2 件目（合成: 43_01_01 の EventID と時刻だけを替えた写し）は残る。
+    const pair = send(one.state, F.o1, (xml) => replaceTag("EventID", "20200522154900_306")(retime("2020-05-22T15:49:00+09:00")(xml))).state;
+    expect(tick(pair, reported + DAY).state.eruptions.map((item) => [item.eventId, item.effective])).toEqual([
+      ["20200522144900_306", "expired"], ["20200522154900_306", "active"]]);
     // 警報の inactive の記録は +30 日で除く。active の警報は期限で消えない。
     const ended = send(emptyState(), F.a350).state;
     const endedAt = at("2020-07-31T11:03:00+09:00");
@@ -485,10 +489,15 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
   // contractBoundary: I-U-V.persisted・I-U-V.decode、復元で intent を作らない（AC07）。
   it("P3-C9-T06 contractBoundary / AC07: one codec, persisted fields only, every decode check and restore without new intents", () => {
     const at15 = at("2020-05-22T15:00:00+09:00");
-    let state = chain([F.a306, F.o1]).at(-1)!.state;
+    let state = chain([F.a306, F.a315, F.o1]).at(-1)!.state;
     state = send(send(state, F.b350, undefined, at15).state, F.marine, retime("2020-05-22T15:00:00+09:00")).state;
     // 降灰・定時は元の時刻のまま 15:00 に受ける（期限は元報の時刻から数える）。
     state = send(send(state, F.rapid, undefined, at15).state, F.scheduled, undefined, at15).state;
+    // P4-VREC-T02: 期限の切れた記録（合成: 噴火速報と降灰予報（詳細）の日付を前の日に替えた写し）があっても、同じ保存のレベル 5 の警報が戻る。
+    state = send(state, F.e1, (xml) => xml.replaceAll("2014-09-27", "2020-05-21"), at15).state;
+    state = send(state, F.detail, (xml) => xml.replaceAll("2021-05-14", "2020-05-21"), at15).state;
+    expect([alertOf(state, "315"), state.eruptions.map(effective), state.ashfalls.map(effective)])
+      .toMatchObject([{ effective: "active", level: 5 }, ["active", "expired"], ["active", "expired"]]);
     state = { ...state, shortfalls: [shortfall("s1", "volcano", "306"), shortfall("s2", "domain", null)] };
     const payload = JSON.parse(JSON.stringify(volcanoUnitCodec.encode(state))) as JsonValue;
     expect(Object.keys(payload as object).sort()).toEqual(["alerts", "ashfalls", "eruptions", "intents", "schemaVersion", "shortfalls"]);
@@ -579,6 +588,9 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       ["噴火警報（火口周辺）", "浅間山 / Lv3 / レベル３（入山規制）"], ["噴火速報", "御嶽山 / 噴火"], ["噴火に関する火山観測報", "浅間山 / 噴火 / 噴煙3000m"],
       ["降灰予報（速報）", "桜島 / 降灰予報（速報） / 小さな噴石の落下"], ["桜島　推定噴煙流向報", "桜島 推定噴煙流向報"],
       ["火山に関するお知らせ", "噴火警報及び噴火予報の発表開始のお知らせ"]]);
+    // P4-VREC-T03: 噴煙 3,000m 未満の「噴火」（43_04_01、1,500m）は info で知らせる。
+    const low = send(emptyState(), F.s1);
+    expect([levels(low), payload(low)]).toEqual([["desktop:info", "sound:info"], ["噴火に関する火山観測報", "桜島 / 噴火 / 噴煙1500m"]]);
     expect(payload(send(send(emptyState(), F.o1).state, F.o3, (xml) => replaceTag("EventID", "20200522144900_306")(xml))))
       .toEqual(["[取消] 噴火に関する火山観測報（浅間山 14:49 発表）", "浅間山 14:49 発表の噴火に関する火山観測報を取り消しました"]);
     // revisionOnly・noChange・duplicate・記憶だけの取消では作らない。訂正は事実が同じでも作る。VFVO51 は複数火山が変わっても 1 件。
