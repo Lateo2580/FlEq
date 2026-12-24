@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "5b874d8a98a4d0d757af17f051bc14b9664dbe96831aaa2317b54cb11b05c32c",
+    "sha256": "f8e2d6e4e97b7666ce85ea6d4fb940f5719664d2c9367427c4bb1082f0e1ae69",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -1532,7 +1532,7 @@
           "expectedRef": "expected:O01:81",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
             "L1: reconstruction/contracts/p3-landslide-unit.json:41 «ac7dbb2bffd2f033» P3-C10-SUBJECTS=A",
             "L1: reconstruction/contracts/p3-landslide-unit.json:156 «f29ae95c60447c35» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
@@ -1552,7 +1552,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-landslide-unit.json:261 «320f44c912243868» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
             "L1: reconstruction/contracts/p3-landslide-unit.json:189 «d662ed37f27d4b39» Q-NOTICE correction",
             "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
             "L1: reconstruction/contracts/p3-landslide-unit.json:113 «e26c35106f961b7c» P3-C10-REPLACEMENT=A",
@@ -3769,7 +3769,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
             "L1: reconstruction/contracts/p3-landslide-unit.json:59 «df713ec539f267d2» P3-C10-ACTIVE-STATUS=A",
             "L1: reconstruction/contracts/p3-landslide-unit.json:50 «b0f7693ceac39793» P3-C10-AREAS=A",
-            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
             "L1: reconstruction/contracts/p3-landslide-unit.json:178 «5283dd4c6b5606f3» Q-NOTICE inactiveAdoption",
             "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
             "L2: test/fixtures/18_00_01_260603_VPWW56_kagawa_release.xml:1 «12c29731e40adc0c» 原本確認済み（dmdata Archive の member と受領 hash 一致、manifest 参照）"
@@ -5509,7 +5509,7 @@
           "expectedRef": "expected:O07:46",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
-            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
             "L1: reconstruction/contracts/p3-landslide-unit.json:156 «f29ae95c60447c35» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
             "L2: test/fixtures/15_16_01_241031_VPWW56.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -5527,7 +5527,7 @@
           "expectedRef": "expected:O07:47",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:479 «3ed5ef9a291c28b5» U-Lの保存するもの",
-            "L1: reconstruction/contracts/p3-landslide-unit.json:271 «d16910d13705f145» I-U-L persisted"
+            "L1: reconstruction/contracts/p3-landslide-unit.json:271 «41755df31a7b3a39» I-U-L persisted"
           ]
         },
         {
@@ -5543,7 +5543,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
             "L1: reconstruction/contracts/p3-landslide-unit.json:226 «62bccde6f806cfc1» Q-NOTICE restart",
-            "L1: reconstruction/contracts/p3-landslide-unit.json:77 «ae92021fec62f87f» P3-C10-RETENTION=A"
+            "L1: reconstruction/contracts/p3-landslide-unit.json:77 «d9bc20d26efea090» P3-C10-RETENTION=A"
           ]
         },
         {
@@ -5597,7 +5597,7 @@
           "expectedRef": "expected:O07:51",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:479 «3ed5ef9a291c28b5» U-Lの保存するもの",
-            "L1: reconstruction/contracts/p3-landslide-unit.json:271 «d16910d13705f145» I-U-L persisted"
+            "L1: reconstruction/contracts/p3-landslide-unit.json:271 «41755df31a7b3a39» I-U-L persisted"
           ]
         },
         {
@@ -5613,7 +5613,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
             "L1: reconstruction/contracts/p3-landslide-unit.json:226 «62bccde6f806cfc1» Q-NOTICE restart",
-            "L1: reconstruction/contracts/p3-landslide-unit.json:77 «ae92021fec62f87f» P3-C10-RETENTION=A"
+            "L1: reconstruction/contracts/p3-landslide-unit.json:77 «d9bc20d26efea090» P3-C10-RETENTION=A"
           ]
         },
         {
@@ -24286,7 +24286,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
         "L1: reconstruction/contracts/p3-landslide-unit.json:41 «ac7dbb2bffd2f033» P3-C10-SUBJECTS=A",
         "L1: reconstruction/contracts/p3-landslide-unit.json:156 «f29ae95c60447c35» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
@@ -24327,7 +24327,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-landslide-unit.json:261 «320f44c912243868» Q-ENUM revisionOrder",
-        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
         "L1: reconstruction/contracts/p3-landslide-unit.json:189 «d662ed37f27d4b39» Q-NOTICE correction",
         "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
         "L1: reconstruction/contracts/p3-landslide-unit.json:113 «e26c35106f961b7c» P3-C10-REPLACEMENT=A",
@@ -24377,7 +24377,7 @@
       ],
       "input": null,
       "checks": [
-        "同じrevisionの取消はInfoTypeの優先で採用し、稚内地方気象台の記録だけをcancelledにして事実を捨てる。前の報の事実を戻さない（P3-C10-CANCEL-SCOPE=A）。Body/Warningの無い取消は合法（Q-ENUM.familyTable）。cancelledの記録のretainUntilはReportDateTime+6時間。",
+        "同じrevisionの取消はInfoTypeの優先で採用し、稚内地方気象台の記録だけをcancelledにして事実を捨てる。前の報の事実を戻さない（P3-C10-CANCEL-SCOPE=A）。Body/Warningの無い取消は合法（Q-ENUM.familyTable）。cancelledの記録のretainUntilはReportDateTime+48時間。",
         "通知: cancellation（取消の前に記録がactiveでレベル4の区域を持つ）、desktop だけ（取消の前の記録にレベル5の区域が無い、P3-WEATHER-NOTICE-001 の P3-WN-AC08）、level=cancel、titleは「[取消] 宗谷地方土砂災害警報・注意報（23:00 発表）」、bodyは「23:00 発表の宗谷地方土砂災害警報・注意報を取り消しました」（P3-NOTICE-LEDGER-001のP3-NL-AC10: 種類は取消の報のHead/Title、時刻は取り消した記録〔:81・:82〕の発表）。同じsubjectのpendingのintent（:81のdesktop）はsupersededにする（P3-C10-REPLACEMENT=A）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -24615,7 +24615,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
         "L1: reconstruction/contracts/p3-landslide-unit.json:59 «df713ec539f267d2» P3-C10-ACTIVE-STATUS=A",
         "L1: reconstruction/contracts/p3-landslide-unit.json:50 «b0f7693ceac39793» P3-C10-AREAS=A",
-        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
         "L1: reconstruction/contracts/p3-landslide-unit.json:178 «5283dd4c6b5606f3» Q-NOTICE inactiveAdoption",
         "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
         "L2: test/fixtures/18_00_01_260603_VPWW56_kagawa_release.xml:1 «12c29731e40adc0c» 原本確認済み（dmdata Archive の member と受領 hash 一致、manifest 参照）"
@@ -24623,7 +24623,7 @@
       "input": null,
       "checks": [
         "高松地方気象台の記録の無い状態への実配信の報（2026-06-03 10:16の発表）。Body/Warning（市町村等）の17 Itemのうち高松市はKind/Codeが29（レベル２土砂災害注意報）のままStatus=解除、残り16はStatus「発表警報・注意報はなし」。解除の区域はKind/Codeが元の種別のままでもinactive（P3-C10-ACTIVE-STATUS=A）で、activeの区域は0。",
-        "記録が無いのでwatermarkだけのendedの記録を作る（changed/revisionOnly、I-U-L.currentSemantics(1)）。view・snapshotに載らない。retainUntil=ReportDateTime+6時間。受理の時点はReportDateTime+25.339秒（配信のreceivedTime）で+6時間の内側（P3-C10-RETENTION=A）。",
+        "記録が無いのでwatermarkだけのendedの記録を作る（changed/revisionOnly、I-U-L.currentSemantics(1)）。view・snapshotに載らない。retainUntil=ReportDateTime+48時間。受理の時点はReportDateTime+25.339秒（配信のreceivedTime）で+48時間の内側（P3-C10-RETENTION=A）。",
         "通知: 作らない（記録の無い官署へのStatus「解除」の区域を持ちactiveの区域の無い報〔inactiveAdoption〕、P3-WEATHER-NOTICE-001 の P3-WN-AC08）。",
         "Head/Headlineの層は解除をKind/Code 00・Name「解除」で書くが、新築はHeadlineを読まない（P3-C10-AREAS=A）。ほかの官署の記録は無いので、O03の他の官署の所有現象との交差はこの系列では確かめない（P3-C10-T02）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
@@ -24677,7 +24677,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
-        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
         "L1: reconstruction/contracts/p3-landslide-unit.json:156 «f29ae95c60447c35» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
         "L2: test/fixtures/15_16_01_241031_VPWW56.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -24702,7 +24702,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:479 «3ed5ef9a291c28b5» U-Lの保存するもの",
-        "L1: reconstruction/contracts/p3-landslide-unit.json:271 «d16910d13705f145» I-U-L persisted"
+        "L1: reconstruction/contracts/p3-landslide-unit.json:271 «41755df31a7b3a39» I-U-L persisted"
       ],
       "input": {
         "required": "U-Lの当該世代のcheckpoint ackまで待つ。通知の配送は保留し、期限は固定時計で止める。",
@@ -24725,7 +24725,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
         "L1: reconstruction/contracts/p3-landslide-unit.json:226 «62bccde6f806cfc1» Q-NOTICE restart",
-        "L1: reconstruction/contracts/p3-landslide-unit.json:77 «ae92021fec62f87f» P3-C10-RETENTION=A"
+        "L1: reconstruction/contracts/p3-landslide-unit.json:77 «d9bc20d26efea090» P3-C10-RETENTION=A"
       ],
       "input": {
         "required": "直前にsaveしたU-Lだけから復元、時計+1ms。",
@@ -24829,14 +24829,14 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:479 «3ed5ef9a291c28b5» U-Lの保存するもの",
-        "L1: reconstruction/contracts/p3-landslide-unit.json:271 «d16910d13705f145» I-U-L persisted"
+        "L1: reconstruction/contracts/p3-landslide-unit.json:271 «41755df31a7b3a39» I-U-L persisted"
       ],
       "input": {
         "required": "取消の後のU-Lの世代のcheckpoint ackまで待つ。通知の配送は保留し、期限は固定時計で止める。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消の記憶（cancelled、retainUntil=ReportDateTime+6時間）と取消のintentが同じ世代に入る。"
+        "取消の記憶（cancelled、retainUntil=ReportDateTime+48時間）と取消のintentが同じ世代に入る。"
       ]
     },
     {
@@ -24852,7 +24852,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
         "L1: reconstruction/contracts/p3-landslide-unit.json:226 «62bccde6f806cfc1» Q-NOTICE restart",
-        "L1: reconstruction/contracts/p3-landslide-unit.json:77 «ae92021fec62f87f» P3-C10-RETENTION=A"
+        "L1: reconstruction/contracts/p3-landslide-unit.json:77 «d9bc20d26efea090» P3-C10-RETENTION=A"
       ],
       "input": {
         "required": "直前にsaveしたU-Lだけから復元、時計+1ms。",

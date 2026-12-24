@@ -49,7 +49,7 @@ export type LandslideUnreadableSite = "serial" | "kindName";
 
 // 官署の current。subject = `${operation}/VPWW56/${office}`。office は Control/EditorialOffice（P3-C10-SUBJECTS）。
 // source は subject の watermark と出典を兼ねる（その subject を変えた最新の採用報。解除・取消を含む）。
-// retainUntil は記録を除く時刻: inactive は source の ReportDateTime + 21,600,000 ms（P3-C10-RETENTION）、active は
+// retainUntil は記録を除く時刻: inactive は source の ReportDateTime + 172,800,000 ms（P4-L48-AC02）、active も
 // + 172,800,000 ms（P3-C10-ACTIVE-EXPIRY=C、作者裁定）。active 以外は事実を持たない。
 export type LandslideCurrent = Readonly<{
   subject: string;
@@ -74,7 +74,7 @@ type LandslidePayloadBase = Readonly<{
 export type LandslideIntent = NotificationIntent & Readonly<{ payload: LandslideNotificationPayload }>;
 
 export type LandslideUnitState = Readonly<{
-  schemaVersion: "p3-landslide-unit-v8";
+  schemaVersion: "p3-landslide-unit-v9";
   contentRevision: number;
   currents: readonly LandslideCurrent[];
   // Pending only (P3-NL-AC05): a terminal intent leaves and its result stays in the series' notice mark.
@@ -83,7 +83,7 @@ export type LandslideUnitState = Readonly<{
 }>;
 
 export type PersistedLandslideUnit = Readonly<{
-  schemaVersion: "p3-landslide-unit-v8";
+  schemaVersion: "p3-landslide-unit-v9";
   currents: readonly LandslideCurrent[];
   intents: readonly LandslideIntent[];
 }>;
@@ -120,5 +120,5 @@ export type LandslideUnitStep = Readonly<{
 }>;
 
 export type LandslideUnitCodec = UnitCodec<LandslideUnitState, PersistedLandslideUnit> & Readonly<{
-  schemaVersion: "p3-landslide-unit-v8";
+  schemaVersion: "p3-landslide-unit-v9";
 }>;
