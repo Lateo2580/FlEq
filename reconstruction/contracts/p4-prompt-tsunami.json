@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "97849b2bbe69b144ae61689e49fed981f3d44b8e75f15347f9f13d2146d97aad",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-PTS-D-TSUNAMI",
+        "kind": "作者",
+        "A": "津波警報・津波注意報を 1 件にまとめ、最も重い段の字と 5 秒ごとに入れ替える",
+        "B": "最も重い段の字だけを出す（今のまま）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 7 の問い 8（候補 8）で選んだ字「津波と交互に出す」。選択肢の説明は「「津波警報 8区域」のように 1 件にまとめ、最も重い物と 5 秒ごとに入れ替える」、見えなくなる物は「最も重い物の字が、5 秒ごとに隠れる」。P3-TP-D-ROTATE（作者、2026-11-07）の「軽い段は回さない」を、津波だけ改める",
+        "reason": "南海トラフの巨大地震警戒は 7 日続き、火山の警報に時間の期限は無い。その間に発表された津波警報が、入力の行に 1 度も出ない。前の決めの時の場面は、津波どうしだけだった"
+      },
+      {
+        "id": "P4-PTS-D-ALTERNATE",
+        "kind": "統合担当",
+        "A": "最も重い段が何件あっても、津波の字を 1 つおきに出す",
+        "B": "1 周の最後に津波を 1 回だけ出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め。作者の答えにこの細かさの字は無い）",
+        "reason": "B は、仮にレベル５の川が 13 件なら、津波の字が 70 秒に 5 秒しか出ない。候補の説明は「最も重い段の字が、2 回に 1 回になる」"
+      },
+      {
+        "id": "P4-PTS-D-ADVISORY",
+        "kind": "統合担当",
+        "A": "津波注意報だけの時も同じに出す",
+        "B": "津波警報の時だけ出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め。作者の答えにこの細かさの字は無い）",
+        "reason": "候補の題は「津波警報・注意報が出ない」で、選んだ字は「津波と」。問いの場面は津波警報だった。B は、津波注意報が発表中でも入力の行に津波の字が無いままになる"
+      },
+      {
+        "id": "P4-PTS-D-ONE-CLASS",
+        "kind": "統合担当",
+        "A": "発表中の一番重い区分の区域だけを数える。1 区域だけなら区域の名前を書く",
+        "B": "津波警報と津波注意報の数を両方書く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め。作者の答えにこの細かさの字は無い）",
+        "reason": "作者に見せた字「津波警報 8区域」の場面は、津波注意報 13 区域も発表中だった。1 区域なら、名前を書いても長くならない"
+      },
+      {
+        "id": "P4-PTS-D-NUMBER",
+        "kind": "統合担当",
+        "A": "津波の字に番号を付けず、最も重い段の番号に数えない",
+        "B": "全部を通しの番号にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め。作者の答えにこの細かさの字は無い）",
+        "reason": "番号は「同じ重さの物が何件あるか」を示す（P3-TP-D-ROTATE）。津波を混ぜると、最も重い物の数が 1 多く見える"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-PROMPT-TSUNAMI-001",
+    "mode": "implementation",
+    "objective": "端末の入力の行で、ほかの分野の最も重い段（南海トラフの巨大地震警戒、特別警報、レベル５の噴火警報など）が続いている間も、発表中の津波警報・津波注意報が読める（見直しの P7-8）。津波を 1 件にまとめた字を、最も重い段の字と 5 秒ごとに入れ替えて出す。ほかの分野の軽い段を出さない決めは変えない。前提: 今の main の入力の行（P3-TERMINAL-PROMPT-001 と P4-OWNER-STOP-STATE-001 の後）。停止の字を増やす P4-REPORT-FAULT-001 とは、どちらが先でも成り立つ形で書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "reconstruction/contracts/p3-terminal-prompt.json",
+      "reconstruction/contracts/p4-owner-stop-state.json",
+      "reconstruction/contracts/p4-owner-stop-state-tables.md",
+      "reconstruction/contracts/p3-terminal-output.types.ts",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts",
+      "docs/specs/cli-terminal-output.md",
+      "reconstruction/src/terminal/prompt-current.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/domains/tsunami/tsunami.ts",
+      "reconstruction/test/terminal/prompt-current.test.ts",
+      "reconstruction/test/terminal/prompt-fixture.ts",
+      "reconstruction/contracts/p4-prompt-tsunami.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/terminal/prompt-current.ts",
+      "reconstruction/test/terminal/prompt-current.test.ts"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B13"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-TERMINAL-PROMPT-001",
+      "P4-OWNER-STOP-STATE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-terminal-output.types.ts#TerminalControl",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#RuntimeUnitView",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiAreaClass"
+    ],
+    "publicFunctions": [
+      "TerminalControl.promptLabel の引数と返り値の型は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__38-39_02_01_250206_VTSE41",
+      "test__fixtures__synthetic_VTSE41_e01_released",
+      "test__fixtures__synthetic_VTSE41_e01_311warning_312advisory",
+      "test__fixtures__selected_xml__74_01_04_200512_VYSE50",
+      "test__fixtures__selected_xml__80_01_01_240821_VYSE60",
+      "test__fixtures__45_02_01_200522_VFVO50",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__16_00_01_260603_VXKO70_kozagawa_l5"
+    ],
+    "sequenceIds": [
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "まとめた津波の字（入力の行の字を作る時に、今の津波の値から作る。覚えを足さない）"
+    ],
+    "outOfScope": [
+      "津波のほかの分野の軽い段を入力の行に出す事（作者の答えは津波だけ）",
+      "津波の項目が最も重い段にある時の形（大津波警報だけを回す、同じ警報の段の南海トラフの情報と並べて区域ごとに回す）",
+      "端末の本文、通知、音、情報ディスプレイ、画面へ送る値、保存の形",
+      "載せる分野と段の表、訓練・試験を載せない事、入力の行を書き直す時の条件、折り返した行が画面に残る事（P3-TP-AC01・AC03 (3)・AC05 (9)）",
+      "停止・切断・ミュートの字そのもの（P4-OSS-AC02・AC03）",
+      "P5-42 の試験の全部（端末の警報の色、全国の気象の表、緊急地震速報のカード、入力の行の洪水レベル 3）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-PTS-AC01",
+        "requirement": "【出す時と字】場面（合成の重ね合わせ。津波は 2024-01-01 の能登の実配信、南海トラフは気象庁の見本）: 18:30 から南海トラフ地震臨時情報（巨大地震警戒）が続き、20:30 に大津波警報が津波警報へ下がる。発表中は津波警報 8 区域と津波注意報 13 区域。前: 入力の行は「南海トラフ地震臨時情報（巨大地震警戒）」だけで、津波の字が無い。後:「津波警報 8区域」も出る。(1) 出す時: 通常の運用区分の津波警報か津波注意報（区分の表に無い区域を含む）が発表中で、入力の行の最も重い段に津波の項目が 1 つも無い時。最も重い段が警報の段（巨大地震注意、調査中、後発地震注意情報）で、津波が注意報だけの時も同じ (2) 字: 発表中の津波のうち、一番重い段の区域だけを数え、「区分 N区域」の 1 件にする。例「津波警報 8区域」「津波注意報 3区域」。軽い方の区分と数は書かない (3) N は、津波だけが発表中の時に、入力の行の番号（1/8 の 8）に出る数と同じ (4) 区域が 1 つだけなら、数でなく今と同じ「津波警報 岩手県」の形 (5) 同じ段に区分の字が 2 種類以上あれば（津波警報と、表に無い区分など）、区分ごとの数を「・」でつなぐ。並びは今の入力の行の項目の並びで、先に出てくる区分から。例「津波警報 8区域・新しい区分 1区域」。区分を取り違えた数を書かない (6) 消える時: 津波が解除・取消になれば、津波の字は消える。津波の項目が最も重い段に入れば（ほかの分野の重い段が終わった、津波が引き上げられたなど）、津波は今と同じ区域ごとの字と番号に戻る。ほかの分野の段が下がっても、まだ津波より重ければ（巨大地震警戒が巨大地震注意に移り、津波は注意報だけ、など）入れ替えが続く。どちらも今の項目と同じ速さ",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/contracts/p3-terminal-prompt.json",
+          "reconstruction/src/domains/tsunami/tsunami.ts"
+        ]
+      },
+      {
+        "id": "P4-PTS-AC02",
+        "requirement": "【回り方】津波の字と最も重い段の字を、5 秒ごとに 1 つおきに出す。下の秒数は、回す字の数が変わらず、入力の行を書き直せる間（P3-TP-AC03 (3) の条件）の値。(1) 最も重い段が 1 件の場面（80 桁）: 21:40:00「FlEq [● 21:40:00 南海トラフ地震臨時情報（巨大地震警戒）]> 」→ 21:40:05「FlEq [○ 21:40:05 津波警報 8区域]> 」→ 21:40:10 に最初の字、と続く (2) 最も重い段が N 件なら「1 件目 → 津波 → 2 件目 → 津波 → … → N 件目 → 津波」の 2N 個で 1 周（10×N 秒）。津波の字は、何件あっても 10 秒に 1 回出る (3) 切断・ミュートの時刻の字を足す時（P3-TP-AC05 (2)(3)）は、1 周の最後に 1 つ足す。その間、津波の字が出てから次に出るまでは最大 15 秒 (4) 番号: 最も重い段の字の番号は、最も重い段だけの数え方のまま（3 件なら 1/3・2/3・3/3、1 件なら無し）。津波の字に番号は付けない (5) 位置は今と同じく時計の値だけで決まり、覚えとタイマーを足さない。津波の字・最も重い段の項目・切断やミュートの字が増えた時と減った時に、位置が飛ぶ事は許す（P3-TP-AC03 (2) と同じ）",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/contracts/p3-terminal-prompt.json"
+        ]
+      },
+      {
+        "id": "P4-PTS-AC03",
+        "requirement": "【頭の字・幅・色】津波の字にも、今の項目と同じ決まりを当てる。(1) 津波の字の時も、切れている間は「切断」、停止中は「停止」が入り、重なる間は両方が入る（P3-TP-AC05 (5)、P4-OSS-AC03 (4)）。頭の字の形は今の物だけを使い、足さない。どの瞬間も切断・停止が見えなくならない (2) 「収まる」の判定（P3-TP-AC05 (1)、P4-OSS-AC03 (1)）は、津波の字も入れた全部の字で行う。だから 1 周の中で頭の形は 1 つ。56 桁・繋がっている間の例: 「FlEq [● 南海トラフ地震臨時情報（巨大地震警戒）]> 」と「FlEq [● 津波警報 8区域]> 」（どちらも時計が外れる） (3) 色は津波自身の段の色（警報の段・注意の段の、今の項目と同じ色）で、先頭の区分の字だけ太字、数は太字にしない。NO_COLOR と端末でない時は色の符号が無い (4) 停止中は、最も重い段の字と津波の字だけで回し、時刻やミュートの枠を足さない（P4-OSS-D-ITEM-FRAMES の「停止の出ない枠を作らない」のまま）",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/contracts/p4-owner-stop-state.json",
+          "reconstruction/contracts/p3-terminal-prompt.json"
+        ]
+      },
+      {
+        "id": "P4-PTS-AC04",
+        "requirement": "【変えない事】(1) 津波が発表中でない時、津波だけの時、最も重い段に津波の項目がある時（大津波警報、または津波警報と巨大地震注意）は、どの桁・どの状態でも、入力の行の字と回り方が今と 1 字も変わらない (2) 大津波警報が続く間、同時に発表中の津波警報・津波注意報は、今と同じく出ない (3) 津波のほかの分野の軽い段は出ない (4) 今ある試験の期待は変わらない。読んだ範囲（reconstruction/test で promptLabel か currentItems を使う file）に、ほかの分野の最も重い段と軽い津波を重ねた場面は無い (5) 仕事の量: 受信 1 回の仕事を足さない。値が変わらない分野を読み直さない（P3-TP-AC06 (3)〜(5) のまま）",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/test/terminal/prompt-current.test.ts",
+          "reconstruction/contracts/p3-terminal-prompt.json"
+        ]
+      },
+      {
+        "id": "P4-PTS-AC05",
+        "requirement": "【残る差】見えなくなる・遅れる・違って見える物の全部。(1) 最も重い段の字が出ている時間が減る。南海トラフ地震臨時情報（巨大地震警戒） 1 件なら、ずっと出ていた字が 10 秒のうち 5 秒。切断・ミュートの時刻の字を足す間（AC02 (3)）は、10 秒のうち 5 秒だった字が 15 秒のうち 5 秒。80 桁でも足す時がある（例: 巨大地震警戒の間の、切断中と、期限つきのミュート中）。レベル５の川 4 件なら、1 周が 20 秒から 40 秒になる（時刻の字を足さない時）。作者に見せた差「最も重い物の字が、5 秒ごとに隠れる」。津波注意報だけが発表中の時も同じ（問いの場面は津波警報だった） (2) 津波の字の 5 秒の間に端末を見ると、もっと重い物が続いている事は分からない。入力の行を書き直せる間は、5 秒後に最も重い段の字が出る。時刻の字を足す間は、津波の字の次が時刻の字になる回があり、その時は 10 秒後（今は、最も重い段の字が続けて隠れるのは 5 秒まで）。打ちかけの字がある間・command が走っている間・書き出しが終わっていない間は、今と同じく 1 秒ごとの書き直しをしないので、津波の字のまま止まり、最も重い段の字は 5 秒を越えて出ない。打ちかけのまま席を離れると何分でも続く。次の報の後の入力の行で字が替わる事はあるが、打ちかけの字が残る間は回らない。今は、同じ場面で止まっても残るのは最も重い段の字。もっと重い物が続いている事を示す印は付けない (3) 切断・ミュートの時刻の字が出る回数も減る（最も重い段が 1 件なら、10 秒に 1 回から 15 秒に 1 回）。切断と停止の字はいつも出る（AC03 (1)）。津波の字の方が長いと、最も重い段の字の頭も一緒に短くなる（時計や停止の時刻が外れる）。回す字の数が変わった時は位置が飛び、津波の字が出てから次に出るまでが 15 秒を越える事がある（例: 56 桁、巨大地震警戒と津波警報、ミュート中。21:40:05 に津波 → :10 にミュートの字 → :15 に警戒 → :20 にミュートの期限が来て警戒 → :25 に津波で、20 秒）。同じ理由で、最も重い段の字の間も延びる事がある (4) 区域が 2 つ以上なら、区域の名前は入力の行に出ない。端末の本文と情報ディスプレイで読む (5) 津波警報と津波注意報が両方発表中なら、津波注意報の区域の数は出ない (6) 大津波警報が続く間の津波警報・津波注意報と、最も重い段より軽い南海トラフの情報（調査中など）は、今と同じく出ない (7) 「N区域」は電文に無い、FlEq が数えた字 (8) 区分と区域の名前が両方同じ字の区域（名前が読めない区域が 2 つなど）は、今の番号の数え方と同じに 1 つと数え、実際より少なくなる（合成だけ） (9) 区分が 2 種類以上の時の並びは、電文の並びと違う事がある（合成だけ） (10) 区分の字も空の時は「（読めず） 2区域」となり、津波の事だと入力の行だけでは分からない（合成だけ） (11) 緊急の場所が止まった後と、切断中に解除を受け損ねた後は、津波の字も最後の値のまま残る（今の項目と同じ）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-terminal-prompt.json",
+          "reconstruction/contracts/p4-owner-stop-state.json",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-PTS-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-PTS-AC01"
+        ],
+        "behavior": "受入条件。38-39_02_01（津波注意報 3 区域、気象庁の見本）の津波の値に、74_01_04・fukui_L5・kozagawa_l5・45_02_01・80_01_01（警報の段）を 1 つずつ重ねる（別々に流した値を 1 つの写しに並べた合成）。どの組でも、最も重い段の字と「津波注意報 3区域」が 1 周に 1 回ずつ出る。32-39_11_02 の大津波警報を津波警報へ書き換えた報（配信原本でない）と 74_01_04 では「津波警報 8区域」。311warning_312advisory の後に e01_released（報の時刻を後へ書き換える）を流すと、津波の字が無い。南海トラフの値を空にすると、津波警報の区域ごとの字と番号 1/8〜8/8 に戻る"
+      },
+      {
+        "testId": "P4-PTS-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-PTS-AC02"
+        ],
+        "behavior": "受入条件。偽の時計で 5 秒ごとに 1 周を読む。74_01_04 と津波は 2 つで 1 周。74_01_04・fukui_L5・kozagawa_l5 と津波は、番号 1/3・津波・2/3・津波・3/3・津波の 6 つで 1 周し、津波の字に番号が無い。56 桁の切断中は、最も重い段 1 件・津波・時刻の字の 3 つで 1 周"
+      },
+      {
+        "testId": "P4-PTS-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-PTS-AC03"
+        ],
+        "behavior": "受入条件。74_01_04 と「津波警報 8区域」の 1 周を、56 桁の繋がっている間・切断中・停止だけ・停止と切断で読み、切断中は全部の字に「切断」、停止中は全部の字に「停止」、停止と切断が重なる間は全部の字に「停止」と「切断」の両方が入り、頭の形が 1 周で 1 つ。fukui_L5 と「津波注意報 3区域」を 56 桁の停止・切断・ミュート中で読むと、どちらの頭も「停止・切断・ミュート中」。色を有効にすると、津波警報は警報の段の色・津波注意報は注意の段の色で、太字は区分の字だけ"
+      },
+      {
+        "testId": "P4-PTS-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-PTS-AC01",
+          "P4-PTS-AC04"
+        ],
+        "behavior": "契約境界。311warning_312advisory（津波警報 1・津波注意報 1）と 74_01_04 は「津波警報 地域名」で、数にならない。区域コードのある津波警報 2 区域と、コードの無い、表に無い区分 1 区域（手作りの値）は、「津波警報 2区域・新しい区分 1区域」。32-39_11_02 のままと 74_01_04 では、大津波警報 3 件と南海トラフだけで、津波のまとめの字が無い（今の決まりを守る部分で、直す前の木でも通る。写しで、津波が最も重い段にある時にもまとめの字を足すように壊し、落ちるのを見る）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": []
+  }
+}

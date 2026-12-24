@@ -1,0 +1,350 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "9b484389a3f4f3bd177357c266bc624a45a4cde881c0bc8ec61488901c5abab2",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TG-D-GATES",
+        "kind": "作者",
+        "A": "時系列の版の写し（gates）を外し、版の持ち主を記録 1 つにする",
+        "B": "残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "作者の答え: 「まとめて採る」。問いの場所は、見直しパート 4 の問い 12（候補 36）",
+        "reason": "gates の版は、記録が持つ出典の写しで、読み戻しの確かめが同じ事を強いている。違うのは未確認の印だけ。候補の表の「差が出る時」は「無し」"
+      },
+      {
+        "id": "P4-TG-D-TESTS",
+        "kind": "作者",
+        "A": "時系列の試験の、16 字の要約で比べる表 2 つを、読める値の比べに替える",
+        "B": "残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "作者の答え: 「短くして、減らす」。問いの場所は、見直しパート 5 の問い 3（候補 16）",
+        "reason": "今は、落ちても 16 字の違いしか出ない。gates を外すと、判断・通知・期限が同じでも 1 つ目の表の 19 行が全部変わる"
+      },
+      {
+        "id": "P4-TG-D-UNREAD",
+        "kind": "作者",
+        "A": "時系列の、作る所の無い欄を、この契約で一緒に消す",
+        "B": "残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "作者の答え: 「同じ所を直す時だけ」。問いの場所は、見直しパート 5 の問い 10（候補 51）",
+        "reason": "時系列の保存の形を変えるのはこの契約だけなので、版上げを 1 回で済ませる。候補の元の調べが指すのは、出典の無い coverageIncomplete の記録を受ける読み戻しの 1 行"
+      },
+      {
+        "id": "P4-TG-D-UNREAD-SCOPE",
+        "kind": "統合担当",
+        "A": "coverageIncomplete と出典の無い形のほかに、時系列では作らない理由 historyUnavailable と、いつも同じ字で誰も読まない affectedScope も消す",
+        "B": "coverageIncomplete と出典の無い形だけを消す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "候補 51 の題「読まれない値と、作る所の無い入力」に当たり、同じ型・同じ読み戻し・同じ版上げの中にある。残すと、次に外す時にもう 1 回版を上げる"
+      },
+      {
+        "id": "P4-TG-D-MARK",
+        "kind": "統合担当",
+        "A": "未確認の印は記録の欄に置き、画面へは今と同じく出さない",
+        "B": "ほかの分野と同じに、画面へも出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "候補 36 は「差は無し」として採られた。見直しの試作 v6-gate.patch は印を画面へも出すので、そのまま写さない。出すかどうかは別の問い"
+      },
+      {
+        "id": "P4-TG-D-WIRE-WORDS",
+        "kind": "統合担当",
+        "A": "画面へ送る値の理由の語 historyUnavailable・coverageIncomplete と、気象の警報の側の型は変えない",
+        "B": "ここで一緒に消す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "historyUnavailable は気象の警報が作る。気象の警報の型と読み戻しの coverageIncomplete は、P4-WEATHER-HISTORY-001 が外す。画面へ送る語の一覧は、送る値の形を変える契約が出た時に直す"
+      },
+      {
+        "id": "P4-TG-D-ORDER",
+        "kind": "統合担当",
+        "A": "試験の書き換え（AC01）を先の発注に、gates と欄の削除を後の発注にする",
+        "B": "1 つの発注にまとめる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "先に読める比べを今の製品で通しておくと、後の書き換えで判断・通知・期限が変わった時に、その値が見える"
+      },
+      {
+        "id": "P4-TG-D-LIMIT-EDGE",
+        "kind": "統合担当",
+        "A": "gates を消して空いた分は、そのまま記録に使う。保存の上限のすぐ近くで入る報が入れ替わる事は、残る差（AC06 (4)）に書く",
+        "B": "消した分の大きさを計量に足し続け、上限の近くでも今と同じ報を断る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "候補 36 の表の「差が出る時」の「無し」と違うのは、この 1 点だけ。合成でだけ起き、上限で断った取消の版が残らないのは今の版の決め（P2-A6 の容量の段階 ④）で、今の版でも同じ列が起きる。B は、消した欄の大きさを計量の式に持ち続ける仕組みが要る。配送の報告に、この差を 1 行書く"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TIMESERIES-GATES-001",
+    "mode": "implementation",
+    "objective": "気象の時系列（U-F、VPWP50）の状態と保存から、報の版の写し（gates）を外し、新旧の判断に使う版を各官署の記録の出典 1 つだけにする。作る所の無い欄も一緒に消す。落ちても 16 字の違いしか出ない試験の比べ 2 つを、読める値に替える。利用者に見える値は変えない。前提: 試験の空の状態を製品の initialUnits から取る P4-TEST-UPKEEP-001 の発注 1 が先に入っている形に書く（後になっても入る。AC05 (6)）。ほかに先に要る契約は無い。発注は 2 つ: 発注 1 は AC01（製品のコードは変えない）、発注 2 は AC02〜AC05。残る差は AC06 だけに書く。この契約の「記録」は、運用区分×官署ごとに 1 件の WeatherTimeseriesSubject を言う。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p2-weather-timeseries-unit.json",
+      "reconstruction/contracts/p2-weather-timeseries-unit.types.ts",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p3-uf-public.json",
+      "reconstruction/contracts/p3-version-material.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p4-removal-loss-002.json",
+      "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+      "reconstruction/src/domains/weather-timeseries/weather-timeseries.ts",
+      "reconstruction/src/contracts-revision/version.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/runtime/owner-host.ts",
+      "reconstruction/src/view-projector/view-projector.ts",
+      "reconstruction/test/uf-public/uf-history.test.ts",
+      "reconstruction/test/uf-public/uf-public.test.ts",
+      "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts",
+      "reconstruction/test/snapshot-sse/corpus.test.ts",
+      "reconstruction/test/snapshot-sse/projection-fixture.ts",
+      "reconstruction/contracts/p4-timeseries-gates.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/test/uf-public/uf-history.test.ts（発注 1・2）",
+      "reconstruction/contracts/p2-weather-timeseries-unit.types.ts（発注 2。AC02・AC03 の欄と版の字だけ）",
+      "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts（発注 2）",
+      "reconstruction/src/runtime/owner-runtime.ts（発注 2。時系列の最初の空の値だけ。行の数を変えない）",
+      "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts・reconstruction/test/uf-public/uf-public.test.ts・reconstruction/test/uf-public/uf-a3.test.ts・reconstruction/test/expiry-form/expiry-form.test.ts・reconstruction/test/expiry-form/expiry-form-capacity.test.ts・reconstruction/test/unreadable-mark/unreadable-mark.test.ts・reconstruction/test/display-wire/removal-loss.test.ts・reconstruction/test/shared-runtime/shared-runtime.test.ts・reconstruction/test/checkpoint-shutdown/runtime-fixture.ts・reconstruction/test/checkpoint-shutdown/process-stop-child.cjs・reconstruction/test/snapshot-sse/corpus.test.ts（発注 2。AC05 の一覧の所だけ）",
+      "reconstruction/test/checkpoint-shutdown/saved-slots.test.ts（発注 2。この file が先に入っている時だけ。時系列の 1 行の期待だけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: 既存の契約と docs/specs/reconstruction-p0-contracts.md の字の改め、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M08",
+      "B02"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-WEATHER-TIMESERIES-UNIT-001",
+      "P3-UF-PUBLIC-001",
+      "P3-VERSION-MATERIAL-001",
+      "P3-EXPIRY-FORM-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-weather-timeseries-unit.types.ts#WeatherTimeseriesUnavailableReason",
+      "reconstruction/contracts/p2-weather-timeseries-unit.types.ts#WeatherTimeseriesSubject",
+      "reconstruction/contracts/p2-weather-timeseries-unit.types.ts#WeatherTimeseriesUnitState",
+      "reconstruction/contracts/p2-weather-timeseries-unit.types.ts#PersistedWeatherTimeseriesUnit",
+      "reconstruction/contracts/p2-weather-timeseries-unit.types.ts#WeatherTimeseriesUnitCodec"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__81_01_01_260129_VPWP50",
+      "test__fixtures__81_02_01_260605_VPWP50_high_severity",
+      "test__fixtures__81_03_01_260605_VPWP50_unknown_code",
+      "test__fixtures__81_04_01_260605_VPWP50_cancel",
+      "test__fixtures__81_05_01_260605_VPWP50_head_missing",
+      "test__fixtures__81_06_01_260605_VPWP50_criteria_period",
+      "test__fixtures__81_09_01_260605_VPWP50"
+    ],
+    "sequenceIds": [
+      "O02",
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-TG-RES-01",
+        "target": "U-F の保存 1 世代",
+        "limit": 36851287,
+        "unit": "UTF-8 bytes",
+        "scope": "今の値のまま変えない。計量の式から gates の項が無くなり、印は記録の byte に入る",
+        "source": "P2-A6-RES-01"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-F"
+    ],
+    "persistedFields": [
+      "PersistedWeatherTimeseriesUnit（schemaVersion p2-weather-timeseries-unit-v9）: v8 から gates を外す",
+      "U-F の各記録: 未確認の印 unconfirmed（後着の報の ReportRef、無ければ欄を書かない）を足し、affectedScope を外す。source は必ず有る。unavailableReason は capacityExceeded か null"
+    ],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "未確認の印を時系列の画面・端末に出すこと（P4-TG-D-MARK）",
+      "画面へ送る値の理由の語と、気象の警報（U-W）の型・読み戻しの coverageIncomplete（P4-TG-D-WIRE-WORDS。気象の側は P4-WEATHER-HISTORY-001 が外す）",
+      "時系列の通知の処理（intents）を外すこと。見直しパート 4 の候補 44 で崩れた",
+      "緊急地震速報（U-E）の gates。記録と別の寿命を持つので、写しではない",
+      "測定の道具 ac15.mjs と、その試験が使う合成の欄の名前"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TG-AC01",
+        "requirement": "【発注 1】uf-history.test.ts の、要約（digest）で比べる 2 つの表を、読める値の比べに替える。製品のコードは変えない。(1) 流す電文の列（1 月の 4 通、6 月の 9 通、重複・古い報・新しい報、期限、再起動、その後の 1 通の 19 段）と、採った・断ったの一覧は残す (2) 1 つ目の表は、段ごとに、判断（種類・理由・変化の種類・現在値を確立したか）、結果（種類・移り先・期間の数・分かっている最大の番号・変わった欄の名前・出典の inputId）、通知の件数、次の期限（日本時間の字）を書いた行にする。保存の中身は比べから外す (3) 保存の欄の名前を見る 1 本を足す: 保存の最上位の欄と、読めない所の印・未確認の印を持つ記録の欄の名前の一覧が、手で書いた一覧と同じ (4) 2 つ目の表は、画面の要約の通常の行について、続報の後・期限切れの後・再起動の後・その後の 1 通の後の 4 行にする。書く値は、件数、最高の区分、危険度不明の件数、未確認の理由と件数 (5) 期待の値は、件数・最高の区分・次の期限を元の XML から手で出し、残りは発注 1 の前の製品で出た値を書く。XML から手で出した見込み: 続報の後は 3 件・特別警報、期限切れの後と再起動の後は 0 件・区分なし、その後の 1 通の後は 1 件・警報。違う値が出たら、書き換えずに止めて報告する (6) 替えた後に、製品を 1 か所ずつわざと壊した写しで、次のそれぞれで落ちる事を見る: 次の期限を出さない、期限切れの記録を件数に数える、最高の区分の表を 1 段ずらす、再起動の後の未確認を消す、保存の欄の名前を変える。落ちない壊し方があれば、それを見る値を 1 行足す",
+        "evidenceRefs": [
+          "reconstruction/test/uf-public/uf-history.test.ts",
+          "reconstruction/test/snapshot-sse/projection-fixture.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "test/fixtures/81_02_01_260605_VPWP50_high_severity.xml",
+          "test/fixtures/81_06_01_260605_VPWP50_criteria_period.xml"
+        ]
+      },
+      {
+        "id": "P4-TG-AC02",
+        "requirement": "【発注 2】状態と保存から gates を外す。版は記録の出典（source）、未確認の印は記録の欄（unconfirmed）の 1 か所ずつにする。(1) 受信の時に期限の来た記録を片付ける動きは、どの報の時も今と同じ。片付けた後の、受けた報の官署の記録は、今と同じく次のとおりになる。同じ報の再送 → 重複で、その官署の記録は変わらない。古い報 → 古いとして採らない。同じ時刻で中身の違う報 → 採らず、予報は前のまま、印が付く。同じ時刻の取消 → 取消を採り、印は外れる。新しい報 → 採り、同じ時刻の食い違いの印は外れ、時刻の読めない報の印は残る。中身が同じ新しい報 → 採り、版と保持の期限だけが進む（revisionOnly） (2) 印は、記録が残る間は残る: 期限切れで予報が消えた後、時計の確認待ちの間、大きさの上限で「確認できません」になった後（今の版の決まりのとおり）、原文や前の値だけを外した後、保存して読み戻した後。記録が 7 日の保持か容量で消えると、印も消える (3) 印を付けただけの受信では、今と同じく、画面の公開の値・画面への差分（displayChanges）・内容の版（contentRevision）・詳細の版（revision）のどれも変わらない。印が付く前に受け取った revision で詳細の続きのページを求めても、断られずに返る。保存の世代は 1 進む (4) 印を足すと上限に入らない時は、今と同じく、受信の前の状態のまま容量の拒否を返す (5) 読み戻しは、印の報の運用区分・系列が記録と違う保存を断る (6) schemaVersion を p2-weather-timeseries-unit-v9 にする。v8 の保存は読まず、読み替えも作らない (7) 受信 1 回の処理で、触らない官署の記録を直列化しない。印を付ける時に数え直すのは、その記録 1 件だけ (8) 配送の手順（統合担当）: 前の版の保存が残っていると、今の決まりでは、その起動の間は時系列の保存が 1 回も行われない。開発機で動かす前に、U-F の古い保存を片付ける。読めない保存を退避して保存を続ける契約（P4-CHECKPOINT-UNREADABLE-001）が先に入っていれば、この手順は要らない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-weather-timeseries-unit.types.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p3-version-material.json",
+          "reconstruction/contracts/p3-uf-public.json"
+        ]
+      },
+      {
+        "id": "P4-TG-AC03",
+        "requirement": "【発注 2】作る所の無い物と、読まれない値を消す。(1) 記録の「確認できません」の理由は capacityExceeded だけにする。historyUnavailable と coverageIncomplete を、時系列の型と読み戻しから外す (2) 記録の出典（source）が無い形を、時系列の型と読み戻しから外す (3) いつも同じ字（subject）で、読む所の無い affectedScope を、記録・保存・結果の「変わった欄」の名前から外す。採用の証拠（currentEstablished）の affectedScope は、ほかの分野と共通の欄なので残す (4) gates と、消した欄のためだけの型・計量・確かめも消し、代わりの仕組みを足さない (5) 時系列の公開の値（WeatherTimeseriesPublicSubject）の欄と型は、unavailableReason が 1 語に狭まるほかは変えない。画面へ送る値の、理由の語の一覧と byte は変えない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-weather-timeseries-unit.types.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json"
+        ]
+      },
+      {
+        "id": "P4-TG-AC04",
+        "requirement": "【発注 2】保存の上限（36,851,287 byte、記録 512 件）に入らない時に落ちる物と、残す順は変えない。(1) 本番以外（訓練・試験）の記録の前の値を古い順に外し、次に本番以外の記録を古い順に外す。受けた報の官署の記録と、本番のほかの官署の記録は外さない (2) それでも入らなければ、受けた報の官署を「確認できません」（capacityExceeded）にし、前の値を残す。それも入らなければ前の値を外し、それでも入らなければ、受信の前の状態のまま断る (3) 1 官署の記録は、gates と affectedScope の分だけ小さくなる（稚内の名前で約 360 byte の見込み）。この分の空きは、そのまま使う。上限の近くで出る差は AC06 (4) (4) 計量は、保存した時の実の byte より小さくならない",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json",
+          "reconstruction/test/expiry-form/expiry-form-capacity.test.ts"
+        ]
+      },
+      {
+        "id": "P4-TG-AC05",
+        "requirement": "【発注 2】試験の扱い。期待を変えてよいのは、この一覧の試験だけ。最初の作業は、型と記録を変えた後に、触った試験の file を名指しで流し、一覧に無い試験の期待が変わる所を、直す前に名前と理由で返すこと。(1) 印の置き場を記録に読み替える: P3-VM-T03（時系列の 1 本）。「予報は変わらない」の比べは、印を除いた記録で行う (2) gates の有無や件数を見ていた所を、記録の有無に替えるか外す: 時系列の unit の試験の「T06 protects training/test targets…」「P3-LIFE-T04」と、7 日の保持で消える事を見る所、P3-UFP-T06 の退去の所、P3-EF-T09 の U-F の 1 本 (3) 組み立てた状態から gates を外すだけ: 時系列の unit の試験、uf-public・uf-a3・unreadable-mark・expiry-form・removal-loss の各 test.ts (4) 作れなくなる理由を使う所を替える: 「T06 roundtrips history and coverage unavailable records…」は、capacityExceeded で前の値を持つ記録の往復 1 つにする。P3-UFP-T03 の「確認できません」は、出典のある capacityExceeded にする。P2-A8-T05 の「理由だけが変わっても通知の期限は変わらない」は、理由を 2 つ持つ気象の警報（capacityExceeded → historyUnavailable）で見る形にし、時系列は 1 つの理由のままにする (5) AC01 (3) の欄の名前の一覧から gates と affectedScope を外し、unconfirmed を足す。AC01 のほかの期待は、1 つも変えない (6) 版の字と空の値: 製品の initialUnits から取る形になっていない所だけを直す。process-stop-child.cjs の版の字は手書きで、親の試験（P3-C1-T05）が fixture の状態の版で読み戻すので、一緒に v9 にする。手で書いた空の値の表（P4-TUK-T01）が先に入っていれば、その表の時系列の行も直す。保存の見本を読み戻す saved-slots.test.ts（P4-STATE-MIGRATION-001 の発注 1）が先に入っていれば、時系列の 1 行の期待を「空から始まる」に変える。見本の file は変えない。大きさの境を使う試験は、消した byte の分だけ境がずれる時に、境の作り方だけを直す",
+        "evidenceRefs": [
+          "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts",
+          "reconstruction/test/uf-public/uf-public.test.ts",
+          "reconstruction/test/uf-public/uf-history.test.ts",
+          "reconstruction/test/snapshot-sse/corpus.test.ts",
+          "reconstruction/test/uf-public/uf-a3.test.ts",
+          "reconstruction/test/expiry-form/expiry-form-capacity.test.ts",
+          "reconstruction/test/expiry-form/expiry-form.test.ts",
+          "reconstruction/test/unreadable-mark/unreadable-mark.test.ts",
+          "reconstruction/test/display-wire/removal-loss.test.ts",
+          "reconstruction/test/shared-runtime/shared-runtime.test.ts",
+          "reconstruction/test/checkpoint-shutdown/runtime-fixture.ts",
+          "reconstruction/test/checkpoint-shutdown/process-stop-child.cjs"
+        ]
+      },
+      {
+        "id": "P4-TG-AC06",
+        "requirement": "残る差（ここだけに書く）。根拠の強さ: gates を外した試作は、実配信 2 日の 554 通と 2026-06-26・2025-08-10 の電文で、判断と画面の値が前と同じだった（判定に電文を直接流す道具で見た。製品の入口からは通していない。試作は印を画面にも出す形で、版上げと AC03 を含まない）。 見えなくなる物: (1) この版を入れて最初に起動した時、前の版の保存を読まないので、時系列は全部の官署で空から始まる。時系列は取り直しをしない分野なので、官署ごとに次の報（多くは 6 時間おき）が届くまで出ない。同じ file に入っている、時系列の「読めなかった報」のカード（24 時間分）と、失った件数も無くなる。新築は配布前なので、当たるのは開発機だけ (2) 古い保存を片付けず、P4-CHECKPOINT-UNREADABLE-001 も入っていない時は、その起動の間は時系列が保存されず、次の再起動でも空から始まる。 違って見える物: (3) 無し。同じ時刻で中身の違う報が来た時の未確認の印は、今と同じく、画面にも端末にも出ない。予報は先に受けた報のまま、印なしで出る (4) 保存の上限のすぐ近くでだけ、どの報が入るかが、1 官署の約 360 byte の差で入れ替わる。今なら「確認できません」になる報がそのまま入り、その分、後に届く別の官署の報が、取消も含めて入らなくなる事がある。取消が入らないと版が残らないので、その後に同じ時刻の発表が遅れて届くと、取り消された予報が出る。今の版でも、報がその分だけ小さければ同じ事が起きる。合成だけ: 実配信の 6 日（6 月と 9 月）で最大の 1 件（562,146 byte）が 58 官署の全部で同時に来ても約 32.6 MB で、上限に入る。冬の報の大きさは数えていない。 遅れる物: (5) 同じ時刻で中身の違う報を受けた時は、その官署の記録 1 件を数え直す（今は印の分だけ）。官署 1 件の直列化は、Pi の実測で最大 6.6 ms。新しい報を採る時と同じ量で、実配信で数えた時系列の 1,636 通に訂正・取消は 0 通。 試験で見なくなる物: (6) 保存の欄の名前はそのままで中身だけが変わる壊れ方を、13 通の電文で見る比べ。往復して同じ値に戻る事は、P2-A6-T03・P3-VM-T03・P3-VM-T07 が見る (7) 画面の要約の行を 19 段の全部で比べる事。残るのは 4 段。 作り直しになる物: (8) 時系列で「範囲を確かめられない」「前の版が無い」を後で出す時は、理由の語と範囲の欄を足し直す",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/test/uf-public/uf-history.test.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p2-weather-timeseries-unit.json",
+          "reconstruction/contracts/p4-checkpoint-unreadable.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TG-T01",
+        "purpose": "corpusHistory",
+        "referenceIds": [
+          "P4-TG-AC01"
+        ],
+        "behavior": "corpus 履歴。P3-UFP-T01 を置き換える。19 段の判断・結果・通知の件数・次の期限を、読める行で比べる。保存の中身は見ない"
+      },
+      {
+        "testId": "P4-TG-T02",
+        "purpose": "corpusHistory",
+        "referenceIds": [
+          "P4-TG-AC01"
+        ],
+        "behavior": "corpus 履歴。P3-UFP-T02 を置き換える。owner と画面の要約を通し、続報・期限切れ・再起動・その後の 1 通の 4 段で、件数・最高の区分・危険度不明の件数・未確認の理由を比べる"
+      },
+      {
+        "testId": "P4-TG-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TG-AC01",
+          "P4-TG-AC02",
+          "P4-TG-AC03"
+        ],
+        "behavior": "契約境界（保存の形）。uf-history.test.ts に it 1 つ。読めない所の印と未確認の印を持つ記録を保存し、最上位の欄と記録の欄の名前を、手で書いた一覧と比べる。発注 1 では今の欄（gates・affectedScope を含む）、発注 2 で AC05 (5) のとおり直す"
+      },
+      {
+        "testId": "P4-TG-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TG-AC02"
+        ],
+        "behavior": "契約境界（印は公開の値を動かさない）。it は足さず、P3-VM-T03 の時系列の 1 本に足す。値を持つ官署に、同じ時刻で中身の違う報を受けさせ、印が記録に付き、displayChanges が空、contentRevision が同じ、公開の値が前と同じ（revision を含む）、前の revision で求めた詳細のページが返る事を見る。印の報の系列が記録と違う保存が読めない事も 1 行。記録の object を作り直しただけで版を引き継がない形で落ちる"
+      },
+      {
+        "testId": "P4-TG-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TG-AC03",
+          "P4-TG-AC04"
+        ],
+        "behavior": "契約境界（消した形を読まない、落ちる順）。直した「T06 roundtrips…」の it で、capacityExceeded の記録が往復し、理由が coverageIncomplete の記録と、出典が null の記録は読めない事を見る。落ちる順は、今ある T06/T07 と P3-CC-T11 を、gates を外した状態で通して見る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch（発注ごとに 1 つ）、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "発注 1 は、AC01 (6) の 5 つの壊し方のそれぞれで、どの試験がどの値の違いで落ちたか",
+      "発注 2 は、発注 1 の後の uf-history.test.ts が、欄の名前の一覧のほかは期待を変えずに通った事。製品のコードは差し引きで減る。足した仕組みがあれば、無いと何が壊れるかを 1 行で書く",
+      "AC05 の一覧に無い試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": []
+  }
+}

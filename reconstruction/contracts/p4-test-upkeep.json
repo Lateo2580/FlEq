@@ -1,0 +1,464 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "5a91c699f214629f1856c766a1e24b767dd6e7d8d6ff557618f3adb5a9e5d767",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TUK-D-REDUCE",
+        "kind": "作者",
+        "A": "手間の割に見つける物が少ない試験を短くするか減らす。範囲は候補 5・7・8・9・14・23・26・28・29 と、減らせる試験 4 件のうち本契約の 2 件",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "作者の答え: 「短くして、減らす」。問いの場所は 見直しパート 5 の問い 3（候補 5・7〜9・14〜16・23・26・28・29 と、減らせる試験 4 件）",
+        "reason": "候補ごとの条件（流して通る事、残す試験が同じ壊し方を見つける事）は、問いに添えた候補の節のまま守る。候補 28 の「その file を次に直す契約で外す」の当て方は P4-TUK-D-TIMING"
+      },
+      {
+        "id": "P4-TUK-D-ADD",
+        "kind": "作者",
+        "A": "初期設定で選んだ中身と起動の引数がそのまま効く事を見る行を足す（候補 48）",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "作者の答え: 「全部足す」。問いの場所は見直しパート 5 の問い 2（試験が見ていない場面を足すか）",
+        "reason": "問いに添えた条件のとおり、足した後にその壊し方で落ちる事を 1 回見る。落ちる試験がもうあれば足さない"
+      },
+      {
+        "id": "P4-TUK-D-KEPT",
+        "kind": "統合担当",
+        "A": "外した後も、残す試験が同じ決めを見続ける: 緊急地震速報の 7 件目、記録的短時間大雨の音の段、時系列の本文を取り直さない事、緊急地震速報の確認の 10 分",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "決めは 1 つも変えず、見る試験が減るだけ。もとの決めは、作者の字のある物が 2 つ: 「Y を外す (Recommended)」（2026-12-10、p4-eew-display.json）、「記録的短時間大雨情報ですが、雨によっては連発するため音のレベルを一段下げた方がいいでしょう」（2026-11-01、p3-weather-notice.json）。契約に「作者の裁定」とだけあり、作者の字が無い物が 2 つ: 時系列（P3-REC-D-UF-BASE）、10 分（P3-REC-D-EEW-CONFIRM）"
+      },
+      {
+        "id": "P4-TUK-D-EMPTY-TABLE",
+        "kind": "統合担当",
+        "A": "分野ごとに 1 か所残す手書きの空の値は、12 分野を並べた 1 つの表にして shared-runtime.test.ts の末尾に置く",
+        "B": "分野の fixture に 1 つずつ残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "版を上げる契約が触る試験を 1 file にそろえる。B は 12 file に分かれる"
+      },
+      {
+        "id": "P4-TUK-D-NOTICE7",
+        "kind": "統合担当",
+        "A": "名前の分からなかった「通知の配送の試験 7 本」は、パート 6 の写しの流しで落ちた 7 本と読む: P3-NL-T04 の (a)(c)、P3-CLI-T10、P4-NGA-T01・T02・T06、P3-CLI-T13 の (c)。このうち設定の版の数の比べを、P4-NGA-T01・T02 から外す。止めた通知の診断に版を書く所は 2 つあり、P3-CLI-T13 (c) は選ぶ前に終える所（緊急地震速報）だけ、P4-NGA-T06 はその所と、出す直前に止める所（津波注意報）の両方を見るので、どちらも残す。P3-CLI-T10 と P3-CLI-T13 (c) は、設定の版を診断に書く決め P3-CLI-D-O2-SETTINGS-VERSION の境なので残す。P3-NL-T04 の (a)(c) は、通知がいつ出るかを見ていて P3-NL-DLV-02 の境なので残す",
+        "B": "7 本とも値を外す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "パート 6 の結果 file（待ちの上限を 1 秒にした写しで 2 本、設定の版を外した写しで 5 本）と、「版の数や待ちの秒の値を写した物」の字が、数も種類も合う。待ちの上限を変えるかは P6-16b で、Pi の測定の後に作者へ聞くと決まっている"
+      },
+      {
+        "id": "P4-TUK-D-STEP171",
+        "kind": "統合担当",
+        "A": "どの試験も流さない期待 171 段は、流す試験を足さず、消しもしない",
+        "B": "入力を作って流す、または sequences.json から消す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "内訳は、入力の無い段 80、故障の注入 41、注入の後ろ 40、旧築の保存物で起動する取り下げ 10。P3-FG-D-UNMET=A と P3-FG-AC01 (4)〜(6) が段ごとに行き先を決め、P3-FG-T01 が流さない段の数（180。うち 9 は分野の試験が流す）を固定の数で見ているので、黙って増える事は無い"
+      },
+      {
+        "id": "P4-TUK-D-OVERLAP16",
+        "kind": "統合担当",
+        "A": "重なりの 16 件のうち 14 件を本契約で扱う。読めない津波の取り直しの 2 本目（P3-UM-T12）は読めない報の後の確認を直す契約（P3-23）、時計の確かめを渡さない組み立て（notification-wiring の (g)）は起動 30 秒の終了の契約（P3-29）で外す",
+        "B": "16 件とも本契約で外す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "2 件は候補の表に、付ける契約が名指しで書いてある"
+      },
+      {
+        "id": "P4-TUK-D-TIMING",
+        "kind": "統合担当",
+        "A": "候補 28 の重なりの件（AC08 の (1)〜(3)）は、発注 4 の着手の時までに、この回のほかの契約か本契約の発注 1〜3 が変えた file の分だけを外す。変わっていない file の分は残し、file と試験の名前を返す。候補 48（AC04）は、設定と同じ試験の file を触る P4-CLOCK-MUTE-001 の配送の後に当てる",
+        "B": "file が変わったかに関わらず、発注 4 で全部を外す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "候補 28 の条件は「単独では直さず、その file を次に直す契約で外す」。相手の契約ごとに外すと、壊して確かめる作業が契約の数だけ分かれるので、条件に当たる file を最後に 1 回でまとめる。候補 48 の条件は「設定を触る契約で足す」（見直しパート 5 の問いの条件）。P4-CLOCK-MUTE-001 が settings.ts と cli.test.ts・repl.test.ts を触り、候補 48 は本契約に任せているので、その直後に当てれば条件に合う"
+      },
+      {
+        "id": "P4-TUK-D-COST-RUNS",
+        "kind": "統合担当",
+        "A": "表示の費用の試験（P2-A8-T06）は、準備とくり返しの時間を分けて測り、くり返しが全体の半分を越える時だけ、数えない 10 回をやめて数える回を 11 回にする。半分以下なら今の 110 回のまま",
+        "B": "測らずに 11 回にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "候補 9 の (4) は、減る秒が大きい時だけ減らすと書く。半分は、減らす値打ちの目安として置いた値"
+      },
+      {
+        "id": "P4-TUK-D-R32",
+        "kind": "統合担当",
+        "A": "昔の Mac の記録を読み直す確かめ（real-backend.test.ts の R32）は、同じ file の関数にし、実機の測定 measure() の最初に呼ぶ。普段の試験では流れない",
+        "B": "今の it のまま、測定と同じ指定の時だけ流す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "正式な測定の命令は -t AC07 と -t C2 で題を選ぶ（P3-FG-T05 の命令、P2-A7 の C2 の命令）ので、指定を足すだけでは R32 が選ばれない。measure() の中なら、どちらの命令でも、音を鳴らす前に必ず流れる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-TUK-READ",
+        "status": "closed",
+        "source": "2026-12-24 の起草（main 45bc0d76 の木を読んだだけ。試験は流していない）",
+        "closed": "(1) 手で書いた空の状態は 25 file・41 か所（見直しパート 5 の数え）。.ts の 24 file を製品の値に替えた写しで型検査は通った。試験は流していない (2) 期限の区間で時計の合図（start）を送る測定は地震の 1 本だけ (3) persona-scenes.test.ts・shared-runtime.test.ts・weather-current-unit.test.ts・owner-harness.ts・tsunami-fixture.ts・tsunami-runtime.test.ts は、ほかの契約が行と字で引いている（check-contract.mjs が照らす） (4) 期間の確かめのうち U-W 24 時間と U-F 7 日は P3-REC-T17 が同じ値で見ている (5) 洪水の取消の題の「の取消」は flood-corpus.test.ts が本物の取消の通知で見ている（見直しの写しで、処理を消すと期待と違う字が出た）"
+      },
+      {
+        "id": "Q-TUK-EXISTING-TESTS",
+        "status": "closed",
+        "source": "2026-12-24 の起草",
+        "closed": "今の試験の期待や入力が、設計のとおりに変わる物: (発注 2) P3-CLI-T04 (d)・T07・T11 (e)・T21 の入力と保存の中身（AC04）、P4-PWT-T05 の時計の値の書き方、AC02 で外す比べ、real-backend の R32（it を measure() の中へ） (発注 3) P3-RW2-T08（95 秒の待ちを、P3-RW2-T06 の中で合図が届く事に）、P3-C2-T03（14.9 秒以上かかる事を、渡した期限の値に）、run.test.ts の P2-2、P3-RRC-T01 と recovery-host の時計の進め方、P3-TO-T07 の追いつきの見方、P3-DC-T01・T04 の結果に出る入力の番号（始めの状態を差し込み、流す報が減るため。番号のほかの期待は変えない）と、T01・T04・T09 の始めの状態、P2-A8-T06 の回数 100（減らす時だけ） (発注 4) AC08 で外す・まとめる試験。このほかの期待が変わる時は、変えずに止めて報告する"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TEST-UPKEEP-001",
+    "mode": "implementation",
+    "objective": "試験の手入れ。発注 1 で、試験に手で書いた「何も受けていない状態」を製品の initialUnits に寄せ、後の契約が保存の版を上げる時に触る試験を減らす。発注 2 で、数や名前を写しただけの確かめを外し、時間切れの文に残っている物を出し、初期設定と起動の引数の確かめを足す。発注 3 で、待つだけの時間とくり返しを減らす。発注 4 で、普段は走らない処理時間の測定を 9 本から 5 本にし、ほかの試験と重なる確かめを、壊して確かめてから外す。画面・通知・音・保存の形・画面へ送る値は変えない。製品の側で変えるのは、試しに電文を流す道具 fleq watch の、合図の間隔を決める環境変数 1 つと、それを読む関数 1 つだけ。前提: 発注 1 は P4-REPORT-FAULT-001（1 件の不具合でほかを止めない契約）より先に入れる。保存の形を変えるほかの契約は後でも入るが、発注 1 が先なら、その契約が触る試験が減る。発注 2・3 は、同じ試験の file を開いている契約があれば、その配送の後に当てる。AC04 は、設定を触る P4-CLOCK-MUTE-001 の配送の後に当てる（発注 2 の時にまだなら、AC04 だけを後の発注に回す）。発注 4 は、この回のほかの契約の後の形を前提に書く（P4-RECEIVE-QUEUE-001 が処理中の番号の一覧を消し、P4-CHECKPOINT-UNREADABLE-001 が、捨ててよい旧い版の一覧と「その起動の間は保存しない」を消し、P4-WARNING-UNION-001 が土砂の単位とその試験を消した後）。発注 4 の条文にある分野・測定・欠けの数は main 45bc0d76 で数えた物なので、着手の時の木で数え直す。土砂の試験と測定がもう無ければ、その行は済みとする",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/cli/settings.ts",
+      "reconstruction/cli/watch.mjs",
+      "reconstruction/contracts/p2-snapshot-sse.json",
+      "reconstruction/contracts/p3-disaster-capacity.json",
+      "reconstruction/contracts/p3-rain-recovery-cancel.json",
+      "reconstruction/contracts/p3-replay-watch-002.json",
+      "reconstruction/contracts/p3-final-gate.json",
+      "reconstruction/contracts/p4-persona-walk-tools.json",
+      "reconstruction/contracts/p4-persona-walk-tools3.json",
+      "reconstruction/contracts/p3-execution-split.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p4-notify-gate-abort.json",
+      "reconstruction/contracts/p3-c7t05-fill.json",
+      "reconstruction/tools/corpus/sequences.json",
+      "reconstruction/contracts/p4-test-upkeep.json"
+    ],
+    "allowedPaths": [
+      "【発注 1】reconstruction/test/ の .ts のうち、手で書いた空の状態を最初の入力に使う 24 file（briefing・flood・landslide・local-bulletins・nankai・seismic・tsunami・typhoon・volcano の各 fixture、checkpoint-shutdown/runtime-fixture.ts、display-wire/display-wire-fixture.ts、eew-unit・expiry-form・shared-runtime・telegram-gen・with-codes・layout10・uf-a3・uf-history・uf-public・view-alert-text・weather-current-unit・weather-timeseries-unit の各 test.ts、terminal/terminal-fixture.ts）",
+      "【発注 2】reconstruction/test/ の parser-boundary/p1-parser-boundary・mailbox/mailbox・screen/client・notification-delivery/notification-delivery・notification-delivery/gate-abort・notification-delivery/real-backend・weather-current-unit/weather-current-unit・eew-unit/eew-unit・display-wire/removal-loss・host/host・final-gate/persona-scenes・unreadable-mark/unreadable-order4・shared-runtime/shared-runtime・integration/shutdown・cli/cli・cli/repl の各 test.ts と execution-split/owner-harness.ts（owner-harness.ts は行の数を変えない）",
+      "【発注 3】reconstruction/cli/watch.mjs（ping の間隔を環境変数から決める関数 1 つと、それを使う所だけ）・reconstruction/cli/watch.d.mts（新しい file。その関数の型だけ）、reconstruction/test/ の replay-watch/watch・recovery/rain-recovery-cancel・recovery/recovery-host・host/host・eew-e01/run・terminal/stall・seismic-unit/seismic-capacity・disaster/disaster・typhoon-unit/typhoon-runtime・snapshot-sse/cost の各 test.ts と eew-e01/chrome.mjs・chrome.d.mts（要求の期限を引数で受ける所だけ）",
+      "【発注 4】消す: reconstruction/test/ の landslide-unit/landslide-host・flood-unit/flood-host・briefing-unit/briefing-host・typhoon-unit/typhoon-host の各 test.ts。直す: volcano-host・nankai-host・local-bulletins-host の各 test.ts、AC08 が名指す試験の file",
+      "【統合担当だけ】reconstruction/contracts/ の次の条文（前と後の字は起草の記録 ~/dev/fleq-fix1/notes/k38.md の 4）と、行の引用がずれた契約（字と行の付け直し、meta.sha256 の取り直し）。発注 2: P4-PWT-AC05・P4-PWT-T05、p4-persona-walk-tools3.json の persona-scenes.test.ts の行の引用 2 か所と、P4-PWT3-AC03 が引く前の 2 つの行、p2-notification-delivery-002.json の requiredCommands、P4-RL-T05 (d)、P2-A2-T04、P3-CLI-T04・T07・T11・T21。発注 3: P3-RW2-AC06・T06・T08・DLV-01 と requiredCommands、Q-RRC-TEST・P3-RRC-T01 と requiredCommands、P3-TO-T07、P3-DC-T01・T04・T09、P2-A8-COST（回数を減らした時だけ）。発注 4: 測定の P3-C11-AC11・P3-C12-AC11・P3-C14-AC12・P3-C9-AC13・P3-C8-AC11・P3-DC-AC07・P4-DS-T09 と p4-display-shell-tables.md、所要の行の P3-C14-AC06。外した時だけ: P2-A8-T04・P2-A2-T03・P2-A3-T10・P3-C3A-AC11 (a)・P3-NL-T07・P3-UM-T01・P3-WN-T09・P4-UMB-T02・P3-REC-T24・P3-CODEC-T01・P3-C9-T05・P3-C8-T03、保存の途中の続報の P3-C11-AC10・T09、P3-C12-AC10・T10、P3-C13-AC11・T11、P3-C8-AC10・T09、P3-C7-AC11・T10、P3-C5-AC11・T11"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M02",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-SNAPSHOT-SSE-001",
+      "P3-DISASTER-CAPACITY-001",
+      "P3-RAIN-RECOVERY-CANCEL-001",
+      "P3-REPLAY-WATCH-002",
+      "P3-FINAL-GATE-001",
+      "P4-PERSONA-WALK-TOOLS-001",
+      "P4-NOTIFY-GATE-ABORT-001",
+      "P3-UNIT-WRITE-RIGHT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#RuntimeUnitStates"
+    ],
+    "publicFunctions": [
+      "reconstruction/cli/watch.mjs の watchPingMs（新しい export）: 環境変数の字（無い時は undefined）を受け、ping の間隔のミリ秒を返す。1〜30,000 の整数の字ならその値、ほかは 30,000。ほかの公開の関数は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-35_01_02_240613_VXSE52",
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__76_01_02_260531_VPTA50",
+      "test__fixtures__10_04_03_170913_VPTW60",
+      "test__fixtures__phase6b_VPOA50_JPTC202608211633_202608211633"
+    ],
+    "sequenceIds": [
+      "O07",
+      "O09",
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "なし（保存の形に触れない）"
+    ],
+    "nonPersistedFields": [
+      "なし"
+    ],
+    "outOfScope": [
+      "製品の src/ の全部。画面・通知・音・端末の字・保存の形・画面へ送る値",
+      "ほかの契約に付けると決まった試験（分野の契約の候補 31〜47、同じ形の通知の試験 8 本を 1 本の表にする候補 15、時系列の中身が読めない比べを替える候補 16）",
+      "ディスクへの書き切りを待たない形（候補 14 の (3)）。時間切れの原因が書き込みだと分かってから、別に決める",
+      "通知の保存を待つ上限 10 秒を変えるか（P6-16b）",
+      "凍結した測定の道具 reconstruction/test/eew-e01/tsunami.mjs の空の津波の状態。手書きのまま残す",
+      "sequences.json・manifest.json・test/fixtures の中身",
+      "わざと壊して試す道具を repo に入れる事"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TUK-AC01",
+        "requirement": "【発注 1】試験の最初の入力に使う「何も受けていない状態」は、製品の initialUnits の値を使う。(1) 替えるのは最初の入力だけ。期待する値、古い版の読み戻しの試験、わざと壊した形、保存の器の大きさの計算にある版の字は手書きのまま残す (2) 保存の状態（persistence）を引数で渡している shared-runtime.test.ts と checkpoint-shutdown/runtime-fixture.ts は、渡された値をそのまま使う。丸ごと替えると「まだ保存していない」「保存に失敗した」の場面が消えるが、型検査は通ってしまう (3) 12 分野の空の値を手で書いた表を 1 つ残し、initialUnits と同じ値かを比べる。製品の空の値に誤って記録が入れば、この表で落ちる (4) 期待が 1 つでも変わる試験が出たら、替えずに名前と理由を返す。替えた後に、新築の試験の全部を通常の順と、順を入れ替えた形で 1 回ずつ流す（同じ object を多くの試験が共有するようになるため）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/test/shared-runtime/shared-runtime.test.ts",
+          "reconstruction/test/checkpoint-shutdown/runtime-fixture.ts",
+          "reconstruction/test/expiry-form/expiry-form-capacity.test.ts"
+        ]
+      },
+      {
+        "id": "P4-TUK-AC02",
+        "requirement": "【発注 2】次の確かめだけを外し、同じ試験の残りは残す。(1) 名前の一覧 3 つ: P1-T04 の公開の関数の名前（旧築のコードを読み込まない確かめは残す）、P2-A2-T04 の項目の名前、client.test.ts の O11:8 の状態の欄の名前（題の「履歴を貯めない」も外す） (2) 電文の列の file の字だけを見る 3 か所: notification-delivery の T04 の最初の比べ、weather-current-unit の P2-O06-U-W-v1 に O06:31 がある事、eew-unit の P2-O07-U-E-v1 の番号の比べ。eew-unit の照合は、資料の一覧の長さによらず O07:15〜18 の 4 件を必ず行う (3) removal-loss の LOSS_TALLY_MAX_BYTES が 913 である比べ。分野の要約の大きさ 3,882 の比べ（P2-A8-T07）は、仕様の「各 4 KiB 以下」を最大の形で見る 1 本なので残す (4) 通知の設定の版の数の比べを P4-NGA-T01・T02 から（P4-TUK-D-NOTICE7）。外す前に、版の欄を誤らせた写しを 3 つ流す: 門が答えに版を入れる所を誤らせると P3-CLI-T10 が落ち、選ぶ前に終える所を誤らせると P3-CLI-T13 (c) と P4-NGA-T06 が落ち、出す直前に止める所を誤らせると P4-NGA-T06 が落ちる。落ちなければ外さない (5) real-backend の R32 は普段の試験では流さず、実機の測定を始める時は、どの命令でも、音を鳴らす前に必ず流れる（P4-TUK-D-R32）。落ちたら測定に入らない。先に鳴った音の長さを引いた後に 100 ms を越える遅れを不合格にする確かめは残す (6) 場面を通して流す persona-scenes.test.ts は、製品のコードの字を読まずに、接続から 60 秒と 10 分に時計を進める。両側の境（59 秒と 60 秒、9 分 59 秒と 10 分）は recovery-adopt.test.ts と P3-ECF-T02 が今のまま見る",
+        "evidenceRefs": [
+          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+          "reconstruction/test/mailbox/mailbox.test.ts",
+          "reconstruction/test/screen/client.test.ts",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
+          "reconstruction/test/snapshot-sse/boundaries.test.ts",
+          "reconstruction/test/notification-delivery/gate-abort.test.ts",
+          "reconstruction/test/notification-delivery/real-backend.test.ts",
+          "reconstruction/test/final-gate/persona-scenes.test.ts",
+          "reconstruction/test/recovery/recovery-adopt.test.ts",
+          "reconstruction/test/recovery/eew-confirm.test.ts",
+          "reconstruction/test/host/host.test.ts",
+          "reconstruction/contracts/p2-notification-delivery-002.json"
+        ]
+      },
+      {
+        "id": "P4-TUK-AC03",
+        "requirement": "【発注 2】製品の部品をつないで動かす試験が 10 秒で落ち着かなかった時、失敗の文に、残っている要求と返信の数、終わっていない書き込みごとの種類（開く・書く・同期・名前の変更など）と始めてからの実の経過時間、試験がわざと止めている書き込みの数が出る。上限の 10 秒は延ばさない。診断の書き出しが終わる前にフォルダを消す試験を無くす: unreadable-order4 は書き出しを待ってから消す。shutdown.test.ts は、停止の処理が書き出しを待っているかを読んで確かめ、待っていなければ同じ形にする。消す時のやり直しの指定（maxRetries）を shared-runtime と notification-delivery の 2 か所から外す。notification-delivery の再起動の試験が作る 2 つの root も書き出しを待つ形にしてから外す",
+        "evidenceRefs": [
+          "reconstruction/test/execution-split/owner-harness.ts",
+          "reconstruction/test/unreadable-mark/unreadable-order4.test.ts",
+          "reconstruction/test/notification-delivery/notification-delivery.test.ts",
+          "reconstruction/test/shared-runtime/shared-runtime.test.ts",
+          "reconstruction/test/integration/shutdown.test.ts"
+        ]
+      },
+      {
+        "id": "P4-TUK-AC04",
+        "requirement": "【発注 2】初期設定で選んだ中身と、起動の引数がそのまま効く。(1) 初期設定で受信区分を番号（例「3 1」）で選ぶと、選んだ区分だけが保存される。Enter だけなら、契約済みの区分だけが保存される (2) 受信区分があり接続名の無い設定では起動せず、断りの字に「接続名」がある (3) 「mute 1h eew:critical,eew:warning,tsunami:critical」を保存すると、次の起動で同じ設定が読め、ミュートが続く (4) 要約の間隔を 5 分と指定すると、REPL の summary が 5 分間隔と答える (5) 設定の置き場は macOS・Windows・Linux で P3-CLI-AC03 (1) の場所になる。比べるのは場所の字だけで、この場所の設定を読まず、書かない（試験を流す人の本物の設定に当たるため）。どれも今の製品で通り、P4-TUK-T02 の壊し方で落ちる",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/test/cli/cli.test.ts",
+          "reconstruction/test/cli/repl.test.ts"
+        ]
+      },
+      {
+        "id": "P4-TUK-AC05",
+        "requirement": "【発注 3】待つだけの時間を 5 種の試験から外す。直した形を流して通る事が条件で、通らない種は今のまま残して理由を返す。(1) fleq watch の接続を保つ合図の間隔を環境変数 FLEQ_WATCH_PING_MS で短くできる。短くできるのは 1〜30,000 ミリ秒の整数で、指定なしとほかの値では今と同じ 30 秒。30 秒より長くはできない（host は 90 秒何も届かないと切るので、長い値を通すと、切れて繋ぎ直すまでに入れた電文が届かない）。95 秒待つ試験はやめる (2) 記録的短時間大雨の取消の試験は、速報を受ける前の待ちだけを、業務の時計と単調時計を同じだけ進めて飛ばす。速報を受けた後は実の時間のまま。受信 → 切断 → 取消の発表 → 繋ぎ直し → 採用の順と、採用が端末の 60 秒より前である事の確かめは残す (3) 答えない相手への期限 2 件は、試験では短い期限で実際に止まる事を見る。host の製品のコードは変えず、試験の側で期限の値を受け取って短い値に替える。host が WebSocket に渡す期限が 15,000 ms である事と、測定の道具の既定が 30,000 ms である事は、渡した値で見る (4) 取り直しの一覧の間隔と繋ぎ直しは、待ちの時計と試験の時計を同じだけ進める。繋ぎ直しまでの空きが 4.9 秒以上ある確かめは残し、製品の待ちを縮めた写しで落ちる形にする（時計を 1 度に大きく進めると、待ちが縮んでも通る） (5) 端末が詰まる試験は、表示の /snapshot の件数の見出し（current.earthquake.items の通常の行の activeCount）で追いつきを見る。行の一覧は 55 行、その全体の数（heldRows）は 256 件までなので、300 本を数えられない。300 本を受ける事、標準出力を読み始めると省いた件数の行が出る事は残す",
+        "evidenceRefs": [
+          "reconstruction/cli/watch.mjs",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/test/replay-watch/watch.test.ts",
+          "reconstruction/test/recovery/rain-recovery-cancel.test.ts",
+          "reconstruction/test/recovery/recovery-host.test.ts",
+          "reconstruction/test/host/host.test.ts",
+          "reconstruction/test/eew-e01/run.test.ts",
+          "reconstruction/test/eew-e01/chrome.mjs",
+          "reconstruction/test/terminal/stall.test.ts",
+          "reconstruction/contracts/p3-rain-recovery-cancel.json",
+          "reconstruction/contracts/p2-snapshot-sse.types.ts"
+        ]
+      },
+      {
+        "id": "P4-TUK-AC06",
+        "requirement": "【発注 3】重い試験 4 本のくり返しを減らし、境の確かめは残す。減った秒は、同じ機械で前と後を流して書く。(1) P3-QC-T02 は、器に入る件数を大きさから見積もり、保存の全体を作るのは境の前後だけにする。守らない記録があと 1 件入らない所まで器が埋まっている事を、製品の大きさの数え方で確かめてから本題に入る (2) P3-DC-T01・T04・T09 は、上限の少し手前の状態から始める。境の 1 つ手前と境の 2 通は、必ず製品の判定で流す。始めの状態は画面へ送る差分も一緒に返す。結果に出る入力の番号は、実際に流した報の番号になる（始めの状態に入れた分だけ小さくなる）。消える記録・消えた時刻・本来の期限・拒否の件数の期待は今と同じ。上限を越えた 1 件で最古の 1 件が消え、その地震の本来の期限が過ぎた後も欠けの記録が残る事を見る (3) 台風の最大の状態は、解析 64 件と確率 64 件の両方がある 1 組だけを測る (4) P2-A8-T06 は P4-TUK-D-COST-RUNS のとおり。回数を減らす時も、変わっていない分野の読み直し・全体の文字列化が 0 回である事と、変わった分野の計量の回数の確かめは同じ。所要は中央値と最大だけを書き、99 パーセントの値は書かない",
+        "evidenceRefs": [
+          "reconstruction/test/seismic-unit/seismic-capacity.test.ts",
+          "reconstruction/test/disaster/disaster.test.ts",
+          "reconstruction/test/typhoon-unit/typhoon-runtime.test.ts",
+          "reconstruction/test/snapshot-sse/cost.test.ts",
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "reconstruction/contracts/p3-disaster-capacity.json",
+          "reconstruction/contracts/p3-c7t05-fill.json"
+        ]
+      },
+      {
+        "id": "P4-TUK-AC07",
+        "requirement": "【発注 4】大きい報を処理する間に緊急地震速報が待つ時間の測定（普段は走らない 9 本）を直す。順は (1) が先。(1) 火山と南海トラフの「期限をまとめて迎える」区間は、時計の合図を送って時計を確かめさせる。期限を過ぎたかは、期限の要求に載った時計で決める（地震の測定の P3-SHE-AC02 と同じ。その場で読んだ時計で決めると、まだ回収しない要求と組になる事がある）。期限切れになった記録の数が、なるはずの数と違えば、数字を出さずに止まる。期限切れになるはずの数は、組んだ記録のうち期限の切り替わりが返信に出る物を実装の最初に数え、根拠と一緒に報告する（南海トラフは現況の報が情報の記録も作り、情報の上限は 64 件なので、送った通数とは限らない） (2) 土砂・洪水・防災速報・台風の 4 本を消す (3) 続報が採られなければ止まる確かめを、まだ無い南海トラフの続報の区間と、竜巻などの最長の報の区間に足す (4) 竜巻などと津波の測定のほかの区間は変えない。竜巻などの期限の区間は時計の合図を送らないままなので、その値を使わない事を file の頭に 1 行書く。直した 2 本は Mac mini で 1 回流し、止まらずに終わる事と値を報告する。合否の線は置かない",
+        "evidenceRefs": [
+          "reconstruction/test/seismic-unit/seismic-host.test.ts",
+          "reconstruction/test/volcano-unit/volcano-host.test.ts",
+          "reconstruction/test/nankai-unit/nankai-host.test.ts",
+          "reconstruction/test/local-bulletins-unit/local-bulletins-host.test.ts",
+          "reconstruction/contracts/p3-disaster-capacity.json",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p3-seismic-host-expiry-test.json"
+        ]
+      },
+      {
+        "id": "P4-TUK-AC08",
+        "requirement": "【発注 4】ほかの試験と重なる確かめを、壊して確かめてから外す。1 件ごとに、その確かめが守る製品の動きを使い捨ての写しで壊し、残す試験だけで落ちる事を見る。落ちなければその件は今のまま残し、名前を返す。(1)〜(3) は、P4-TUK-D-TIMING の file の分だけに当てる（火山の P3-CODEC-T01 は候補 23 の物なので、いつでも当ててよい）。(1) そのまま外す: http-sse の P2-A8-T04、display-wire の「r20 問い 1」の 3 場面のうち expiry and new final と U-Q cancel の 2 つ、nankai-unit の P3-C8-T03 regression、volcano-unit の P3-C9-T05 の owner terminal update と P3-CODEC-T01、flood-unit の P3-NL-T07 AC10、台風と竜巻などの所要の時間を出すだけの行、unit-wiring の「an EEW parser step cannot attribute another unit's deadline generation」と P2-WIRE-T07、mailbox の P2-A2-T03 corpusHistory（この試験だけが見ていた処理中の番号の一覧は、P4-RECEIVE-QUEUE-001 で無くなる） (2) 1 行を残す試験へ移してから外す: recovery の P3-REC-T24 (c)（時系列の本文を取り直さない行を P3-REC-T17 へ）、briefing-unit の P3-WN-T09（線状降水帯の直前予測の音が警報である行を P3-C12-T07 へ）、local-bulletins の P4-UMB-T02（枝番 b を受けても枝番 a の記録が変わらない行を P4-UMB-T06 へ） (3) まとめる: 画面へ送る値の欄が欠けた時の 41 件を 1 本にし、41 通りを全部残す。旧い版の保存を断る 10 回の呼び出し（unreadable-mark.test.ts）は、12 分野を並べて見る P3-NL-T07（checkpoint.test.ts）がもう在るので、試験を足さずに外す。壊すのは、1 分野だけ違う版の保存を読んで戻す形 (4) 保存の途中の続報: 「分野が同時に変わったら、分野ごとに別の書き込みの権利を持つ」は台風と火山に、「古い保存の返事で新しい記録を消さない」は火山・地震・台風に残し、ほかの分野の試験からその部分だけを外す。壊すのは、保存の返事を受ける共通の処理と、外す分野が版を 1 進める所の両方。外す分野の側の壊れを残す試験が見つけなければ、その分野は残す。取消・終了・再起動の部分は 9 分野とも残す (5) P4-TUK-D-KEPT の 4 つの決めは、残す試験が今と同じ値で見る",
+        "evidenceRefs": [
+          "reconstruction/test/snapshot-sse/http-sse.test.ts",
+          "reconstruction/test/display-wire/display-wire.test.ts",
+          "reconstruction/test/nankai-unit/nankai-unit.test.ts",
+          "reconstruction/test/volcano-unit/volcano-unit.test.ts",
+          "reconstruction/test/flood-unit/flood-corpus.test.ts",
+          "reconstruction/test/integration/unit-wiring.test.ts",
+          "reconstruction/test/mailbox/mailbox.test.ts",
+          "reconstruction/test/recovery/recovery.test.ts",
+          "reconstruction/test/briefing-unit/briefing-unit.test.ts",
+          "reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts",
+          "reconstruction/test/screen/client.test.ts",
+          "reconstruction/test/checkpoint-shutdown/checkpoint.test.ts",
+          "reconstruction/test/unreadable-mark/unreadable-mark.test.ts",
+          "reconstruction/test/typhoon-unit/typhoon-runtime.test.ts",
+          "reconstruction/test/volcano-unit/volcano-runtime.test.ts",
+          "reconstruction/test/seismic-unit/seismic-runtime.test.ts",
+          "reconstruction/src/runtime/owner-runtime.ts"
+        ]
+      },
+      {
+        "id": "P4-TUK-AC09",
+        "requirement": "残る差。利用者に見える差は無い。試験と測定から見えなくなる物は次のとおり。(1) 公開の関数の名前、受信の列へ渡す項目の名前、画面の状態の欄、電文の列の file（sequences.json）の 3 か所の字が変わった事を、すぐ知らせる働き。公開の関数を file の末尾にまとめて書く形も、試験では守られなくなる。欠けの理由の語を増やして 913 byte が変わった時に気づく所 1 つ（同じ 913 は seismic-capacity に残る） (2) 実機の通知の測定の判定の式を誤った事。測定を起こすまで気づかない。/healthz が、7 つの客へ大きい表示の値を流している間も 120 回続けて 200 を返す事 (3) 60 秒と 10 分の製品の値を変えた時、場面の試験の時刻が自動で付いてこない (4) 実の時間で 90 秒・60 秒・15 秒を過ぎた時にだけ出る、部品を組み合わせた壊れ方 (5) 災害の日の道具が、1,000 件を続けて流した時だけ壊れる形。台風の、解析だけ・確率だけの時の大きさの記録。表示の費用の試験を減らした時は、12 回目より後にだけ出る数え直しと、99 パーセントの所要の記録 (6) 土砂・洪水・防災速報・台風を大きく変えた時に、緊急地震速報の待ちを同じ手順ですぐ測り直す手段。台風は、承認済みの約 160 ms の超過、保存と読み戻し、1.85 MB の報 1 件の処理時間も測れなくなる。要る時は git から戻す (7) 緊急地震速報の 7 件目の 2 場面で、カードの並びの順。外す分野だけで起きる、続報の版の数え違い（AC08 (4) の壊し方で見つからなければ外さない） (8) 期待 171 段は、これからもどの試験も流さない（P4-TUK-D-STEP171）。段の中身の誤りは、流さない限り見つからない (9) 手書きの空の値が残る所: 12 分野の表、eew-e01/tsunami.mjs、古い版と壊れた形の試験。保存の版を上げる契約が触る試験は、見直しの数えで 22〜27 file のうち 10〜13 が減る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-final-gate.json",
+          "reconstruction/test/final-gate/oracle.test.ts",
+          "reconstruction/test/eew-e01/tsunami.mjs"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TUK-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TUK-AC01"
+        ],
+        "behavior": "【発注 1】shared-runtime.test.ts の末尾。12 分野の空の値を手で書いた表と initialUnits を分野ごとに比べる。initialUnits の 1 分野に記録を 1 件入れた写しで落ちる"
+      },
+      {
+        "testId": "P4-TUK-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TUK-AC04"
+        ],
+        "behavior": "【発注 2】cli.test.ts と repl.test.ts の今ある試験の入力を替える（新しい it は足さない）。P3-CLI-T07 の 1 回目の受信区分の答えを、断られる番号の後の空から「3 1」に替え、保存の中身を比べる。空の答えで Y とした回の保存には、区分が telegram.earthquake だけである比べを足す（1 回目が見ていた、Enter だけの場面）。P3-CLI-T04 (d) の設定に受信区分を足し、断りの字に「接続名」がある事を見る。P3-CLI-T11 (e) の「mute 1h」を AC04 (3) の字に替える。P3-CLI-T21 の表に --summary-interval 5 の組を足す。置き場は 3 つの OS で比べる。壊し方: 番号の読みを 1 つずらす、Enter だけの時に 5 区分を全部入れる、接続名の確かめを消す、同じ分野か同じ重さの 2 件目を断る、引数の間隔のうち 0 だけを通し、正の数を捨てる（全部を捨てる形は、今ある 0 の組が見つける）、macOS の置き場を替える"
+      },
+      {
+        "testId": "P4-TUK-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TUK-AC05"
+        ],
+        "behavior": "【発注 3】watch.test.ts。(1) watchPingMs を直に呼ぶ: 指定なし・空・「0」・負・小数・字・「30001」で 30,000、「1」「1000」「30000」でその値 (2) 間隔 1 秒で起こした fleq watch で、P3-RW2-T06 が横から繋いだ相手に、host が 5 秒後に繋ぎ直すまでの間に ping が 2 回以上届く（起こす子を増やさない）。P3-RW2-T08 の 95 秒待つ it は消す。host が 90 秒で切る事は P3-C2-T03 が今のまま見る。間隔を環境変数から読まない写しで (2) が、既定を 100 秒にした写しで (1) が落ちる"
+      },
+      {
+        "testId": "P4-TUK-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TUK-AC05"
+        ],
+        "behavior": "【発注 3】P3-RRC-T01 を短くした形。取消の扱いを外した写し（採用の後も待ちを外さない）で、取り消された速報が端末に出て落ちる。直す前の形が見つけた壊れを、短くした形も見つける事の確かめ。取り直しと繋ぎ直しの試験（recovery-host）は、繋ぎ直しの待ちを 5 秒から 4 秒に縮めた写しで落ちる。端末が詰まる試験は、標準出力の書き込みを待つ間に受信も止める写しで落ちる"
+      },
+      {
+        "testId": "P4-TUK-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TUK-AC05"
+        ],
+        "behavior": "【発注 3】P3-C2-T03 と run.test.ts の P2-2 を短くした形。答えない相手への接続が短い期限で失敗し、製品が渡す期限は 15,000 ms、測定の道具の既定は 30,000 ms。期限を渡さない写しで落ちる"
+      },
+      {
+        "testId": "P4-TUK-T06",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TUK-AC06"
+        ],
+        "behavior": "【発注 3】P3-QC-T02・P3-DC-T01・T04・T09・台風の最大の状態を短くした形。最古の地震を消さない写し、入力の拒否を数えない写しの 2 つで、今の形と同じ試験が落ちる。壊さない木では、番号のほかの期待が今と同じ値で通る"
+      },
+      {
+        "testId": "P4-TUK-T08",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TUK-AC08"
+        ],
+        "behavior": "【発注 4】client.test.ts の 1 本。41 通りの欠けを順に渡し、どれも状態を変えない。落ちた時に、どの欄の欠けかが分かる字を出す。1 分野を確かめから外した写しで落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した・替えた試験は、behavior に書いた壊し方で落ちるのを 1 回確かめて報告する。今の試験の期待が変わる所は Q-TUK-EXISTING-TESTS の物だけ。ほかに出たら、変えずに止めて報告する",
+      "AC03 は、書き込みを 1 つ終わらせずに止めた使い捨ての試験で失敗の文を 1 回出し、その字を報告に貼る（この試験は残さない）",
+      "発注 3 は、変えた試験ごとの前と後の秒を、同じ機械で並べて書く"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-TUK-ORDER1-RUN",
+        "owner": "integrator",
+        "blocks": [
+          "P4-TUK-AC01"
+        ],
+        "resolveBy": "発注 1 の配送の前",
+        "requiredEvidence": [
+          "替えた木で新築の全部を通常の順と入れ替えた順で 1 回ずつ流した結果。写しで見たのは型検査だけ"
+        ]
+      },
+      {
+        "id": "Q-TUK-MUTATE",
+        "owner": "integrator",
+        "blocks": [
+          "P4-TUK-AC08"
+        ],
+        "resolveBy": "発注 4 の着手の時",
+        "requiredEvidence": [
+          "1 件ごとの、壊した所・残す試験の名前・落ちたか。台風の runtime の試験は、壊す道具が時間を理由に外しているので、この時だけ戻す"
+        ]
+      }
+    ]
+  }
+}
