@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b555008b11754c0da9c2bc441874cf1bfb2762f9",
-    "sha256": "76b0252a3c445e8cb6adf16b9380a142d9cdf72bff851738dd9c0f3282bb1208",
+    "sha256": "9a0ab085ec1cd27eee1348bd142a614fed4014343eb696cd8aaa9e9012cd8c4b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -434,7 +434,7 @@
       },
       {
         "id": "P4-UQR3-AC04",
-        "requirement": "保存の版と予算（P4-UQR3-D-RESTORE・D-LIMIT、P3-MIG-AC02 (2)、作者の裁定 2026-10-20「P5 の前は初期化してよい」）。(1) schemaVersion を p3-seismic-unit-v12 にする（P4-QUAKE-RECORD-001 でその次の版に上げた）（seismic-unit.ts・型・owner-runtime.ts の版の字・試験の版の字）。v11 は旧い版の一覧に足さない (2) 保存 1 世代の上限と予約は、3 区分の行の上限の和（274）× 1 行の最悪 3,983 byte と、組の時刻の 18 byte × 3 区分 × 2,048 組の分だけ広がる。起草の計算で保存 1 世代の上限 27,709,517・予約 4,612,525（表 §4）。283_209 と、保存 1 世代の上限と予約の式の形は変えない (3) v12 の decode は表 §2.11 の確かめをし、外れたら invalid。行の期限が過ぎた保存は通す。受信で通る鍵の時刻（Date.parse の値、負を含む安全な整数）は、組の時刻として復元でも通る（表 §3 の S14） (4) 境界: v11 の payload は v12 の decode で invalid。slot が v11 だけなら unknownSchema で復元しない。v11 と v12 が並べば v12 から復元し、その run の U-Q の保存は止まる（今の checkpoint の規則のまま） (5) 配送で開発機の新築の stateDirectory の U-Q の slot のうち v12 でないものを、作者の了承を得て消す（Pi は旧築なので消さない）",
+        "requirement": "保存の版と予算（P4-UQR3-D-RESTORE・D-LIMIT、P3-MIG-AC02 (2)、作者の裁定 2026-10-20「P5 の前は初期化してよい」）。(1) schemaVersion を p3-seismic-unit-v12 にする（P4-QUAKE-RECORD-001 でその次の版に上げた）（seismic-unit.ts・型・owner-runtime.ts の版の字・試験の版の字）。v11 は旧い版の一覧に足さない (2) 保存 1 世代の上限と予約は、3 区分の行の上限の和（274）× 1 行の最悪 3,983 byte と、組の時刻の 18 byte × 3 区分 × 2,048 組の分だけ広がる。起草の計算で保存 1 世代の上限 27,709,517・予約 4,612,525（表 §4）。283_209 と、保存 1 世代の上限と予約の式の形は変えない (3) v12 の decode は表 §2.11 の確かめをし、外れたら invalid。行の期限が過ぎた保存は通す。受信で通る鍵の時刻（Date.parse の値、負を含む安全な整数）は、組の時刻として復元でも通る（表 §3 の S14） (4) 境界: v11 の payload は v12 の decode で invalid。slot が v11 だけなら unknownSchema で復元しない。v11 と v12 が並べば v12 から復元し、U-Q の保存は続く。v11 の slot は名前を変えて残る（P4-CHECKPOINT-UNREADABLE-001） (5) 配送で開発機の新築の stateDirectory の U-Q の slot のうち v12 でないものを、作者の了承を得て消す（Pi は旧築なので消さない）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/checkpoint/checkpoint.ts",
@@ -524,7 +524,7 @@
           "P4-UQR3-AC07",
           "P4-UQR3-AC09"
         ],
-        "behavior": "契約の境界。(a) 保存: (a1) codec: v12 の encode→JSON→decode で daily が同じ。組の時刻 −1,000 も通る。v11 の payload・通常の行 257・訓練の行 10・読めない鍵・組の時刻が小数か安全な整数の外の payload は invalid (a2) slot が v11 だけ: unknownSchema で復元しない (a3) v11 と v12 が並ぶ: v12 から復元し、その run の U-Q の保存が止まる (b) 表 §3 の S11: 行 60 の state で wire の行が表示の順の先頭 55、heldRows 60。part: \"rows\" の page 0 が 32 行・page 1 が 28 行で、2 ページの 60 行が、試験の中で作った表示の順の 60 行の期待（56〜60 行目を含む、鍵・区分・EventID・cancelled・ref.id）と一致し、1〜55 行目は wire の行と同じ値。版が違えば changed (c) 型の最大の 32 行の part: \"rows\" の応答が 65,536 以下 (d) 旧の経路の U-Q の view の daily が区分ごとに 9 行以下 (e) HTTP の往復: 詳細の要求の URL に unit=U-Q・part=rows・revision・page・streamId を付け id を付けない要求が 200 で行を返す。id を付けると 400。前の stream の streamId は versionChanged (f) 分野の投影の U-Q の固定の部分の byte が、daily を直列化した値と同じ（行 274・組 6,144 の state と、その受信 1 回の後）"
+        "behavior": "契約の境界。(a) 保存: (a1) codec: v12 の encode→JSON→decode で daily が同じ。組の時刻 −1,000 も通る。v11 の payload・通常の行 257・訓練の行 10・読めない鍵・組の時刻が小数か安全な整数の外の payload は invalid (a2) slot が v11 だけ: unknownSchema で復元しない (a3) v11 と v12 が並ぶ: v12 から復元する（U-Q の保存は続き、v11 の slot は名前を変えて残る。P4-CHECKPOINT-UNREADABLE-001） (b) 表 §3 の S11: 行 60 の state で wire の行が表示の順の先頭 55、heldRows 60。part: \"rows\" の page 0 が 32 行・page 1 が 28 行で、2 ページの 60 行が、試験の中で作った表示の順の 60 行の期待（56〜60 行目を含む、鍵・区分・EventID・cancelled・ref.id）と一致し、1〜55 行目は wire の行と同じ値。版が違えば changed (c) 型の最大の 32 行の part: \"rows\" の応答が 65,536 以下 (d) 旧の経路の U-Q の view の daily が区分ごとに 9 行以下 (e) HTTP の往復: 詳細の要求の URL に unit=U-Q・part=rows・revision・page・streamId を付け id を付けない要求が 200 で行を返す。id を付けると 400。前の stream の streamId は versionChanged (f) 分野の投影の U-Q の固定の部分の byte が、daily を直列化した値と同じ（行 274・組 6,144 の state と、その受信 1 回の後）"
       },
       {
         "testId": "P4-UQR3-T03",

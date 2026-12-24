@@ -283,7 +283,7 @@ function toEewView(stored: EewUnitState): EewUnitView { const state = stored.cur
 }
 
 const eewUnitCodec: EewUnitCodec = {
-  schemaVersion: SCHEMA, maxEnvelopeBytes: GENERATION_BYTES, // P3-VM-AC05・AC06（修正波 3）: 保存 1 世代の上限。旧い版の一覧は持たない（P3-MIG-AC01・AC02: 版を上げても一覧に足さず、開発機の保存を消す）
+  schemaVersion: SCHEMA, maxEnvelopeBytes: GENERATION_BYTES, // P3-VM-AC05・AC06（修正波 3）: 保存 1 世代の上限。旧い版の一覧は持たない（P3-MIG-AC01・AC02: 前の版の保存は名前を変えて残る、P4-CHECKPOINT-UNREADABLE-001）
   encode(state) {
     const value: PersistedEewUnit = { schemaVersion: SCHEMA, intents: state.intents, notices: state.notices, unreadableNotices: state.unreadableNotices };
     if (persisted(value) == null) throw new Error("U-E checkpoint exceeds its persisted boundary");

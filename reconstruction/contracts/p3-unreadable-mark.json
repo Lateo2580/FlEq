@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "235457ea9b1dcc379c7a2fcc71a33bdb4778d38e",
-    "sha256": "970fb60f1425816a343f22eb6f1080cf00c6e4e0f3bc2429f962a8270e2abad5",
+    "sha256": "a9055ab51ce92bf03e3e515e06f79452bb12c6f3ea99bacdf239f1af6951898a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -803,7 +803,7 @@
           "P3-UM-AC01",
           "P3-UM-AC16"
         ],
-        "behavior": "受入（発注 1）。10 unit ごとに 1 本: 読めない所のある報（既存の fixture の写しで 1 か所を壊す）を受けた state を encode→restore し、記録の unreadable（site・reason・scope・raw・見出し文）が戻ること、印の無い記録に欄が無いこと。捨ててよい旧い版の slot から初期状態で始まること（K7 の入口の 1 本を unit ごとに版の字だけ替える）。C15 の発注 1（P3-MIG-AC01）で一覧を空にしたので、今は前の版の slot を unknownSchema で読み、その unit がその run で保存しないこと（P3-VM-AC05 の (4)、helper は rejectsPrevious）"
+        "behavior": "受入（発注 1）。10 unit ごとに 1 本: 読めない所のある報（既存の fixture の写しで 1 か所を壊す）を受けた state を encode→restore し、記録の unreadable（site・reason・scope・raw・見出し文）が戻ること、印の無い記録に欄が無いこと。捨ててよい旧い版の slot から初期状態で始まること（K7 の入口の 1 本を unit ごとに版の字だけ替える）。C15 の発注 1（P3-MIG-AC01）で一覧を空にしたので、今は前の版の slot を unknownSchema で読み、空から始まること（helper は rejectsPrevious）"
       },
       {
         "testId": "P3-UM-T02",
@@ -979,7 +979,7 @@
         "referenceIds": [
           "P3-UM-AC11"
         ],
-        "behavior": "【発注 3】契約境界（AC11 の (10) のカードの分の予約、Q-UM-IMPL-1 の申し送り (1)）。記録を器の際まで詰めた U-T と U-W の envelope に、原文の予算いっぱいのカードを 8 枚書いても capture が通り、decode が受ける。版を上げた U-Q と U-W で、発注 2 の版のまま旧い境界の際まで詰めた保存を両 slot に置いて新しい版で起動すると、その unit は初期化して起動し（noValidSlot で保存が止まらない）、次の保存が書けて復元できる。C15 の発注 1（P3-MIG-AC01）で一覧を空にしたので、今はこの両 slot を unknownSchema で読み、その unit はその run で保存しない（P3-VM-AC05 の (4)）。U-T の envelope に ReportDateTime が 16,384 文字の読めない VTSE41 のカードを 8 枚書いても capture が通る（AC11 の (10)(12)、ヘルツ r0 の P2-1・P2-2）"
+        "behavior": "【発注 3】契約境界（AC11 の (10) のカードの分の予約、Q-UM-IMPL-1 の申し送り (1)）。記録を器の際まで詰めた U-T と U-W の envelope に、原文の予算いっぱいのカードを 8 枚書いても capture が通り、decode が受ける。版を上げた U-Q と U-W で、発注 2 の版のまま旧い境界の際まで詰めた保存を両 slot に置いて新しい版で起動すると、その unit は初期化して起動し（noValidSlot で保存が止まらない）、次の保存が書けて復元できる。C15 の発注 1（P3-MIG-AC01）で一覧を空にしたので、今はこの両 slot を unknownSchema で読み、空から始まる。U-T の envelope に ReportDateTime が 16,384 文字の読めない VTSE41 のカードを 8 枚書いても capture が通る（AC11 の (10)(12)、ヘルツ r0 の P2-1・P2-2）"
       }
     ],
     "requiredCommands": [

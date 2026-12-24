@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "b10110a69db9da4969e5563e86ad2b7df951a538dfa108458c68264d6cfc7ecb",
+    "sha256": "bf20d63cd9845aad8b1502fb493d3461ab0437649cd29e97ad23e06184183c8d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -83,6 +83,13 @@
         "closed": "A3がcomposition root（保存・終了・復元・unit/adapter/A8の結線）、checkpoint scheduler、永続診断sink、後続unit結線と結線後再検収を所有する。製品起動入口（host）と、composition-root.tsのうち起動・周期駆動・入力・probe・表示・計測の結線、DisplayWorkerView写像、lastInputAt、probe資材の基準はP2-A10-HOSTへ移管する（2026-09-28 作者裁定S1=A）",
         "remaining": "A4〜A8配送後に各回の証拠を追加する。A10発注期間はcomposition-root.tsをA3とA10が並行編集しない（直列）",
         "reason": "計画§3.1/§3.2"
+      },
+      {
+        "id": "Q-STARTUP",
+        "status": "closed",
+        "closed": "A を、人の確認を待たない形で採った（作者 2026-12-23「名前を変えて書く」、P4-CHECKPOINT-UNREADABLE-001）",
+        "remaining": "なし",
+        "reason": "読めないslotは上書きせず、名前を変えて残してから保存を続ける"
       }
     ],
     "operationContract": {
@@ -422,7 +429,7 @@
       },
       {
         "id": "P2-A3-AC09",
-        "requirement": "R21: 製品起動入口startRuntimeは各unitのrestoreUnitを一度読み、全結果を一つのstartup入力としてreduceRuntime(null, input)へ渡し、戻りstateだけを採用する。通常入力は起動完了後に受ける。restored世代gとcapturedAt、empty世代0、unavailable理由をA1へそのまま渡し、復元後のpersistenceをA3で合成しない。未知schema/世代矛盾などの既存slotを空stateで自動上書きせず（例外: P3-VERSION-MATERIAL-001のAC05の捨ててよい旧い版の一覧に載った版のslotは、P5の前だけ空stateから始めて上書きしてよい。一覧はC15の配送までに全unitで空にする（C15の発注1〔P3-MIG-AC01〕で空にし、以後足さない。P3-MIG-D-LIST-AFTER=A）。P3-VM-AC09(8)により統合担当が改訂）、受信継続とslot書込み可否を分離する。writerは古い世代と同世代異hashを無書込みで失敗させ、同世代同hashの再試行は区別する。世代の黙った補正はしない",
+        "requirement": "R21: 製品起動入口startRuntimeは各unitのrestoreUnitを一度読み、全結果を一つのstartup入力としてreduceRuntime(null, input)へ渡し、戻りstateだけを採用する。通常入力は起動完了後に受ける。restored世代gとcapturedAt、empty世代0、unavailable理由をA1へそのまま渡し、復元後のpersistenceをA3で合成しない。未知schema/世代矛盾などの既存slotは上書きせず、名前を変えて残してから保存を続ける（P4-CHECKPOINT-UNREADABLE-001）。writerは古い世代と同世代異hashを無書込みで失敗させ、同世代同hashの再試行は区別する。世代の黙った補正はしない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -563,7 +570,7 @@
           "P2-A3-AC08",
           "P2-A3-AC09"
         ],
-        "behavior": "製品入口で保存g→再起動g→続報g+1保存→再起動g+1をU-W/U-Fで検収する。復元時期限回収はg+1 dirty、schema/hash/世代異常はslotを自動上書きしない。O10:37-39も同入口を通す"
+        "behavior": "製品入口で保存g→再起動g→続報g+1保存→再起動g+1をU-W/U-Fで検収する。復元時期限回収はg+1 dirty、schema/hash/世代異常のslotは名前を変えて残り、続報が保存される（P4-CHECKPOINT-UNREADABLE-001）。O10:37-39も同入口を通す"
       },
       {
         "testId": "P2-A3-T10",
@@ -702,17 +709,6 @@
           "旧checkpointのoperation不明を未確認とする期待",
           "O04:2/O06:29-30と旧v2移行をP3へ残す版付きsubset",
           "sequences.jsonのP2-O10-CHECKPOINT-v2とexpected:O10:31-40およびexpected:O10:56-90の実行結果（U-V意味実装は含めない）"
-        ]
-      },
-      {
-        "id": "Q-STARTUP",
-        "owner": "integrator",
-        "blocks": [
-          "既存slotのunavailable後に明示的な修復/退避を経た書込み再開条件（自動上書きは禁止）"
-        ],
-        "resolveBy": "slot修復運用の設計前",
-        "requiredEvidence": [
-          "A: 修復/退避確認後に同slotへ書込み再開、B: 常に新規保存領域へ移す。推奨A。R21の自動上書き禁止と受信継続は確定済み"
         ]
       }
     ]

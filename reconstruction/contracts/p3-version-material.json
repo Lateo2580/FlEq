@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "6f1a72a96363d9486221cd7f1e0c487e78e72757992242b49c70e97f30abcfec",
+    "sha256": "a672ebe44c1d2bbe0cf7f6f624cf927c8dd3225cf7d8cab3af1eba2d827c0036",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -65,7 +65,7 @@
         "evidenceRefs": [
           "reconstruction/src/checkpoint/checkpoint.ts:462 «b6fdb65e4e225b7d»",
           "reconstruction/src/checkpoint/checkpoint.ts:188 «0d7a23c67d3bc8ee»",
-          "reconstruction/src/checkpoint/checkpoint.ts:197 «8cb7a21761e99aaa»",
+          "reconstruction/src/checkpoint/checkpoint.ts:179 «8cb7a21761e99aaa»",
           "reconstruction/src/checkpoint/checkpoint.ts:309 «d8c8c47fe3547576»",
           "reconstruction/src/runtime/owner-runtime.ts:407 «6d697a491431e3be»",
           "reconstruction/src/runtime/owner-runtime.ts:410 «890b0a8cddc63328»",
@@ -392,7 +392,7 @@
     "nonPersistedFields": [
       "publisher の未解決の列（処理待ちと穴の区間。再起動の穴は復元した境界から作り直す）",
       "ParserMailboxItem.dmdataId（入力の間だけ。境界の位置の値だけが envelope に残る）",
-      "INFO 診断 checkpointSchemaDiscarded（診断の file には他の診断と同じく書く）"
+      "INFO 診断 checkpointSchemaDiscarded は P4-CHECKPOINT-UNREADABLE-001 で外した"
     ],
     "outOfScope": [
       "通知の ID・通知の印・保存 ack を待つ配送（K8 P3-NOTICE-LEDGER-001）。本契約の intent の ID は今の世代番号のまま",
@@ -468,7 +468,7 @@
       },
       {
         "id": "P3-VM-AC05",
-        "requirement": "【発注 1】版の入口（作者裁定 2026-10-20、main f511b8b5）: UnitCodec に discardableSchemaVersions（その unit の捨ててよい旧い schemaVersion の列）を省略できる項目として足す（省略は空の一覧。無いと発注 1 で 12 codec を触ることになる）。checkpoint の復元は A・B の 2 slot を組で判定する: (1) 両方読めない（missing・壊れ）→ 今どおり (2) 片方が現行版、もう片方が捨ててよい旧い版 → 現行版の slot を復元し、旧い版の slot は次の保存で上書きしてよい (3) 片方が捨ててよい旧い版で、もう片方が missing・壊れ（読めない・hash の不一致）・捨ててよい旧い版のどれか→ empty（保存なし）を返し、owner は初期状態から始めて保存を続け、最初の保存で旧い slot を上書きする (4) どちらかが一覧に無い版（未来の版・知らない値）→ もう一方が読めても、その unit の保存をその run では禁止し（今の unavailable と同じ「保存しない」集合）、復元は読めた現行版の slot から行ってよい。一覧に無い版の slot を上書きしない。捨てたことは INFO 診断 checkpointSchemaDiscarded（unit と捨てた schemaVersion）を unit ごとに 1 件出す。owner の入口（owner-runtime.ts:291 の一致の検査）は empty と現行版だけを受けるので変えない。一覧の寿命: 一覧は P5 の前だけのもので、C15（P3-MIGRATION-001）の配送までに全 unit で空にして入口を閉じる（C15 の着手条件に「一覧が空」を足す、本契約の改める条文）。発注 1 では全 unit の一覧は空で、仕組みは試験用の codec で確かめる。発注 2a・2b が版を上げるときに旧い版を一覧に入れる。一覧の寿命の改め（P3-MIGRATION-001 の P3-MIG-AC16 (1)）: 一覧は C15 の発注 1（P3-MIG-AC01）で全 unit で空にした。計画の C15 の行では、一覧を空にする作業は C15 の最初の発注で、「一覧が全 unit で空」は C15 の着手条件ではなく完了の条件。以後、版を上げる契約は一覧に足さず、開発機の新築の保存（その unit の A・B の slot）を消す手順をその契約の配送に書く（P3-MIG-D-LIST-AFTER=A、P3-MIG-AC02）。無いと: 版を上げた unit が二度と保存されず（Q-VM-RESTORE-NOW）、旧い版のプログラムが新しい版の slot を上書きする（A/B の混在）",
+        "requirement": "〔(2)〜(4) と一覧と診断は P4-CHECKPOINT-UNREADABLE-001 で置き換えた。別の版の slot は名前を変えて残し、保存を続ける〕【発注 1】版の入口（作者裁定 2026-10-20、main f511b8b5）: UnitCodec に discardableSchemaVersions（その unit の捨ててよい旧い schemaVersion の列）を省略できる項目として足す（省略は空の一覧。無いと発注 1 で 12 codec を触ることになる）。checkpoint の復元は A・B の 2 slot を組で判定する: (1) 両方読めない（missing・壊れ）→ 今どおり (2) 片方が現行版、もう片方が捨ててよい旧い版 → 現行版の slot を復元し、旧い版の slot は次の保存で上書きしてよい (3) 片方が捨ててよい旧い版で、もう片方が missing・壊れ（読めない・hash の不一致）・捨ててよい旧い版のどれか→ empty（保存なし）を返し、owner は初期状態から始めて保存を続け、最初の保存で旧い slot を上書きする (4) どちらかが一覧に無い版（未来の版・知らない値）→ もう一方が読めても、その unit の保存をその run では禁止し（今の unavailable と同じ「保存しない」集合）、復元は読めた現行版の slot から行ってよい。一覧に無い版の slot を上書きしない。捨てたことは INFO 診断 checkpointSchemaDiscarded（unit と捨てた schemaVersion）を unit ごとに 1 件出す。owner の入口（owner-runtime.ts:291 の一致の検査）は empty と現行版だけを受けるので変えない。一覧の寿命: 一覧は P5 の前だけのもので、C15（P3-MIGRATION-001）の配送までに全 unit で空にして入口を閉じる（C15 の着手条件に「一覧が空」を足す、本契約の改める条文）。発注 1 では全 unit の一覧は空で、仕組みは試験用の codec で確かめる。発注 2a・2b が版を上げるときに旧い版を一覧に入れる。一覧の寿命の改め（P3-MIGRATION-001 の P3-MIG-AC16 (1)）: 一覧は C15 の発注 1（P3-MIG-AC01）で全 unit で空にした。計画の C15 の行では、一覧を空にする作業は C15 の最初の発注で、「一覧が全 unit で空」は C15 の着手条件ではなく完了の条件。以後、版を上げる契約は一覧に足さず、開発機の新築の保存（その unit の A・B の slot）を消す手順をその契約の配送に書く（P3-MIG-D-LIST-AFTER=A、P3-MIG-AC02）。無いと: 版を上げた unit が二度と保存されず（Q-VM-RESTORE-NOW）、旧い版のプログラムが新しい版の slot を上書きする（A/B の混在）",
         "evidenceRefs": [
           "reconstruction/contracts/p2-shared-runtime.types.ts",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
@@ -580,7 +580,7 @@
         "referenceIds": [
           "P3-VM-AC05"
         ],
-        "behavior": "版の入口の 4 つの組: (1) 旧い版だけの slot から empty で初期状態に始まり、最初の保存で旧い slot を上書きし、checkpointSchemaDiscarded が 1 件 (2) 初期化の後の最初の保存で A が現行版・B が旧い版になった状態から現行版を復元し、次の保存で B を上書き (3) 片方が一覧に無い版（未来の版）で、もう片方が現行版の状態から、現行版を復元し、その run で保存せず、未来の版の slot を上書きしない (4) 片方の slot が壊れ、もう片方が捨ててよい旧い版の組から empty で初期状態に始まり、最初の保存で上書きする"
+        "behavior": "〔P4-CKU-T01・T02 に置き換えた（P4-CHECKPOINT-UNREADABLE-001）〕版の入口の 4 つの組: (1) 旧い版だけの slot から empty で初期状態に始まり、最初の保存で旧い slot を上書きし、checkpointSchemaDiscarded が 1 件 (2) 初期化の後の最初の保存で A が現行版・B が旧い版になった状態から現行版を復元し、次の保存で B を上書き (3) 片方が一覧に無い版（未来の版）で、もう片方が現行版の状態から、現行版を復元し、その run で保存せず、未来の版の slot を上書きしない (4) 片方の slot が壊れ、もう片方が捨ててよい旧い版の組から empty で初期状態に始まり、最初の保存で上書きする"
       },
       {
         "testId": "P3-VM-T06",
