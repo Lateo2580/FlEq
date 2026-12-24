@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "005418cb6920819c68f0639a3022c4175eb300cd373971476a99a173ccb80aa2",
+    "sha256": "af0dc9d66883e1b80825b5d05b907484bf6025f58555c83e8fa9713cf1902749",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -22,7 +22,7 @@
         "B": "全部の段の重なりを受ける",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め）",
         "reason": "見本の重なりは市町村だけ。ほかの段の重なりは見本にも能登の実配信にも無く、地域ごとの震度を取り違える報を通す理由が無い"
       },
@@ -85,7 +85,7 @@
         "B": "印だけの変化も、事実の変化に数える",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め）",
         "reason": "作者の答え「今の音のまま」に合う。B は、印だけが外れた続報で音がもう 1 回鳴る。切断の後の取り直しでその続報を受けると、待っている最初の報の音を外し、代わりも作らない"
       },
@@ -96,7 +96,7 @@
         "B": "外した欄の分だけ下げる",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め）",
         "reason": "使わなくなる分は小さく、値を動かすと前の測定の記録と比べられなくなる"
       },
@@ -107,7 +107,7 @@
         "B": "発注ごとに版を上げる",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "改めた（統合担当の決め、2026-12-24）: 発注 2 を先に main へ載せる（版 v13）。保存の欄を足す AC02 の配送で、版をもう 1 回上げる。新築はまだ常設していないので、版が 2 回上がっても失うのは開発機の保存だけ",
         "ruling": "A（統合担当の決め）",
         "reason": "どちらも U-Q の保存の形を変える。分けると、開発機の保存を 2 回消す"
       },
@@ -122,7 +122,15 @@
         "reason": "足す試験は、壊しても気づかなかった形に対応する物だけ"
       }
     ],
-    "questionResolutions": [],
+    "questionResolutions": [
+      {
+        "id": "Q-QR-SPLIT",
+        "resolution": "(b) 発注 2 を先に載せ、AC02 の配送で版をもう 1 回上げる",
+        "by": "統合担当",
+        "at": "2026-12-24",
+        "ref": "P4-QR-D-ONE-VERSION"
+      }
+    ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
       "rule": "運用区分の扱いを変えない"
@@ -447,19 +455,6 @@
         "requiredEvidence": [
           "気象庁の見本 32-35_07_06_240613_VXSE53.xml を電文の台帳に足した commit と check-manifest の PASS",
           "足した行の番号を、この契約の fixtureIds に入れた事"
-        ]
-      },
-      {
-        "id": "Q-QR-SPLIT",
-        "owner": "integrator",
-        "blocks": [
-          "発注 2 と P4-QR-AC06 の試験だけを入れた branch を main に載せる事"
-        ],
-        "resolveBy": "main に載せる前",
-        "requiredEvidence": [
-          "入った物（2026-12-24）: P4-QR-AC03・AC04・AC06 と、AC05 (1)(2)（版は p3-seismic-unit-v13）。残る物: AC01・AC02・AC05 (3)(4)、試験の P4-QR-T01・T02 と T03 の 32-35_07_06 の分。AC01 が入るまで、同じ番号の市町が 2 つある報は今までどおり断られ、行も通知も出ない",
-          "まだ当てていない字（起草の記録 §3 のうち AC01・AC02 の動きを書く物。その配送の commit で当てる）: p3-seismic-unit.json の Q-ENUM.familyTable（VXSE53・VXSE62）・P3-C7-VALUE-UNKNOWN の A・I-U-Q.intensityScale・persistedFields の event（市町村の unreported）・I-U-Q.earthquakeSemantics・Q-NOTICE.generationTable（VXSE51・52・53・61 の発表の行）・P3-C7-T01、p3-unit-q-capacity.json の P3-QC-AC09 (4)・P3-QC-T06、p4-display-wire.json の P4-DW-AC02、p4-display-wire-max.mjs の重なりの注記",
-          "どちらにするかの決め: (a) 残りが入るまで main に載せない。版は v13 の 1 回だけで、P4-QR-D-ONE-VERSION のまま (b) 先に載せる。AC02 の配送で版をもう 1 回上げ、P4-QR-D-ONE-VERSION と AC05 (1) を改める。上げないと、先の版で保存した未入電の市町村が、印の無いまま読み戻される"
         ]
       }
     ]

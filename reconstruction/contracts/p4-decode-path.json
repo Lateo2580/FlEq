@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "5a75cea00fbde5c00881d51d6c7ce8384bf3f9162931555ba9ebf84a4b8ae5b0",
+    "sha256": "c9640e7b85011fa88c4ad906ddde1822347629ee07b3112b267540ae6aedb3d4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -47,7 +47,7 @@
         "B": "7 区間から分野の判定を外し、契約と型を 6 区間にする",
         "recommended": "A",
         "ruling": "統合担当の決め（案）: A",
-        "status": "案",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "reason": "A なら P1-AC14 と P0 spec の「七区間」、時間の記録の型を変えずに済む。製品ではこの欄は前から null"
       },
       {
@@ -67,7 +67,7 @@
         "B": "自前の写しを残し、中の 1 行だけ替える",
         "recommended": "A",
         "ruling": "統合担当の決め（案）: A",
-        "status": "案",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "reason": "葉の拾い方は名前も空白も見ないので、緊急地震速報だけ読み方が違うという理由（P3-XR の D-EXACT）に当たらない。手元の電文 18,284 本で判断・通知・画面へ渡す値の差は 0。A も B も行がずれるので、引用の付け直しは同じだけ要る"
       }
     ],

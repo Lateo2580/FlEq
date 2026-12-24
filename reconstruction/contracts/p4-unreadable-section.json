@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "953e45b93ab99c4c5bd26989166207eb3924cf3ab6fbdaccebd057ac00425e2e",
+    "sha256": "939efc4c40c2bf4a39499221ddefbccce00975841c4d044dc28d98ba29df94c8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -65,7 +65,7 @@
         "C": "前の報の河川を写す",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め）",
         "reason": "実配信 185 通を 1 通ずつ壊した試作で、A は通知の違い 0。今は、軽いか無くなる報が 104（うち最も重い音 4）。B は余分な通知が、その報で 7・後の報で 10。C は通知の違いは 0 だが、名前が戻るのは続けて受けた時だけで、前の報の値を今の報の値として見せる"
       },
@@ -76,7 +76,7 @@
         "B": "知らない見出しの節がある時だけ読む",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め）",
         "reason": "発見 E の電文は節そのものが無い形。解説資料は、河川の節の Kind を予報区域の節と「同じ内容を記載」と定めるので、読む値は同じ。P3-C11-UNKNOWN の A（統合担当の決め）の範囲を狭める"
       },
@@ -87,7 +87,7 @@
         "B": "試作に無いので残る差にする",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め）",
         "reason": "答えの範囲（火山の節の見出し）の内。ここが読めないと、解説の対象の火山が消え、火山ごとの警戒の区分も更新されない。site は、今の通知の比べが火山の一覧と結び付けている bulletinVolcano にする。entries では比べから外れず、読めない報と次の正しい報でも鳴る。実配信・見本・fixture の 8 通は全部「（対象火山）」で、当たる報は 0"
       }

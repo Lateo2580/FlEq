@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "8cab73aa6ce9d05529df09219fd6a617baf9751eeff42093a65b4dcdd9045fcf",
+    "sha256": "0e8c490052a6bae8d40093c9bd1079182060842f4046c6b88d2bed535eeff27c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -78,7 +78,7 @@
         "B": "足さない",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
         "reason": "候補 31（「全部足す」）の 5 件に緊急地震速報は無いが、期限の処理を変えるので同じ形で守る。AC01 (4)"
       },
@@ -100,7 +100,7 @@
         "B": "続報と最終報だけ、または全部の報",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
         "reason": "取消のカードだけを手元の時計に残すと、1 時間遅れの起動で取消の知らせのカードがすぐ消える。確かめた後の報は、報の時刻から数える決まり（P3-LIFE-D-SKEW=A、作者 2026-10-10）が要る"
       },
@@ -111,7 +111,7 @@
         "B": "別が読めない報を全部断る",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
         "reason": "B では、震源か震度の書いてある報まで画面から落ちる。実配信には、震源があって震度の無い発表（千島 2026-10-16 の第 4 報）がある"
       },
