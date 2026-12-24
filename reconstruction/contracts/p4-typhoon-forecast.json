@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "5f7cc58994a69d2e81249036e102388f22bc2094858e6d4b25fd98703a7d741c",
+    "sha256": "45c22c582149c1d50c34273b195fb4bdae3c42a4049d620bcc51d450f8a313a9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -112,7 +112,7 @@
     "contractId": "P4-TYPHOON-FORECAST-001",
     "mode": "implementation",
     "objective": "台風の解析（U-Y）を 2 つ直す。(1) 1 時間ごとの報は「実況」と「推定 1 時間後」しか持たず、受けるたびに 3 時間ごとの報の予報が消えている。前の予報を、基点の時刻と一緒に別の欄に残し、予報を持っていた報の発表から 12 時間で外す。(2) 番号（Serial）が数字でない報を、報ごと断らずに受け、読めなかった所の印を付ける。どちらも、保存して読み戻した値が同じ事を確かめる。期限と「未確認の印」の試験の穴も埋める。台風のカードと予報円は作らない（後の契約が、この値を描く）。通知を作る条件と、通知・端末の字の決まりは変えない。番号の読めない報は、受けるようになるので、その報にもふだんの条件で通知と音が出る。前提: P4-TSUNAMI-WIRE-001（1 MiB を越える時に小さい分野も要約にし、余りを 1 つで数える契約）が入った後の形に当てる。台風のカードの契約より先に入れる",
-    "baseOid": "unassigned",
+    "baseOid": "e9ea181900fe99acc4b8185d7319e48503d30f09",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
