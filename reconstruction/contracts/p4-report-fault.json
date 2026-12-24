@@ -1,0 +1,557 @@
+{
+  "meta": {
+    "draftedFromOid": "04af15008202bef3530cc7bd4a45b3f1f573dc74",
+    "sha256": "2c05f412f26a9572bd8cbded429a2abe63e4a05a064fd8315d08fa2828393ae2",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-RF-D-ONE-REPORT",
+        "kind": "作者",
+        "question": "見直しパート 7 の問い 3: 噴火警報・噴火速報・南海トラフの 1 通を FlEq の失敗で処理できない時",
+        "ruling": "「通知と音を 1 回」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "問いの本文で、壊れた電文が届いた時は前の決めのまま（鳴らすのは緊急地震速報と津波だけ）と分けて見せた。AC04"
+      },
+      {
+        "id": "P4-RF-D-CONTINUE",
+        "kind": "作者",
+        "question": "見直しパート 3 の問い 4: 1 つの分野の処理が例外で止まった時",
+        "ruling": "「ほかの分野を続ける」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "問いは候補 2（AC06）と候補 3（AC02）の 2 つに掛かり、本文に「未確認の印を画面に出せるようになってから、一緒に入れる」と書いて見せた。それで 2 つを同じ配送にし、C2 の後に置く。端末の字の失敗（AC03）と 1 通の失敗の知らせ（AC04）は、AC02 と切り離すと、鳴らない失敗か、直っていない停止が間に残るので、同じ配送に入れる"
+      },
+      {
+        "id": "P4-RF-D-STOP",
+        "kind": "作者",
+        "question": "見直しパート 6 の問い 11: 地震・気象などの処理が止まった時の知らせ",
+        "ruling": "「端末・通知・音」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "選択肢の説明は、緊急の側と同じ形。AC05"
+      },
+      {
+        "id": "P4-RF-D-HANG",
+        "kind": "作者",
+        "question": "見直しパート 7 の問い 2: 処理が応答しない状態が続いた時",
+        "ruling": "「端末・通知・音で 1 回」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "長さは Pi で測って決める、と選択肢の説明に書いて見せた。AC05・AC07"
+      },
+      {
+        "id": "P4-RF-D-VIEW",
+        "kind": "作者",
+        "question": "見直しパート 7 の問い 4: 1 つの分野の表示が更新できなくなった時",
+        "ruling": "「端末・通知・音で 1 回」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "どちらの答えでも「未確認」の印を付ける、と問いの本文に書いた。AC06"
+      },
+      {
+        "id": "P4-RF-D-REST",
+        "kind": "作者",
+        "question": "見直しパート 7 の問い 13（候補 5・11 など）と、パート 5 の候補 39",
+        "ruling": "「全部入れる」（問い 13）、「全部足す」（パート 5）",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "端末の字の失敗（AC03）、9 分野が確認済みのまま残る事（AC06 の (1)）、重なる順の試験（AC01）"
+      },
+      {
+        "id": "P4-RF-D-ROUTE",
+        "kind": "統合担当",
+        "A": "4 種の知らせを、緊急の停止と同じく端末の出力の側から直に出す",
+        "B": "読めない報と同じく、分野が通知の予約を作る",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "B は、投げたばかりの分野をもう 1 度呼び、火山と南海トラフの保存に印を足す（保存の版が上がる）。A は保存も画面へ送る値も変えない。A で違って見える所は、通知の順の外で鳴るので、ほかの音と重なる事（AC08 の (13)）"
+      },
+      {
+        "id": "P4-RF-D-TYPES",
+        "kind": "統合担当",
+        "A": "VFSV（火山の海上警報・予報）と VYSE60（後発地震注意情報）の失敗も鳴らす",
+        "B": "答えの字にある VFVO50・VFVO56・VYSE50〜52 だけ",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A。作者の答えの字に、この 2 つの名前は無い",
+        "status": "案",
+        "reason": "今はどちらの失敗でも緊急の場所が止まって鳴る。避難や備えに関わる警報・注意の種類なので、鳴らない側へ変えない"
+      },
+      {
+        "id": "P4-RF-D-RESTORED",
+        "kind": "統合担当",
+        "A": "無応答から戻った時、端末にだけ帯を出す",
+        "B": "何も出さない",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "B では、帯「応答していません」の後に戻った事が、入力の行から字が消える事でしか分からない。回線の「戻りました」の帯と同じ形"
+      },
+      {
+        "id": "P4-RF-D-TEXT",
+        "kind": "作者",
+        "question": "新しい知らせの字（帯・通知・status・入力の行）",
+        "ruling": "未決。条文には AC04〜AC06 の字を案として書いた",
+        "status": "案（作者に聞く）",
+        "reason": "問いで見せた字は「火山の情報（処理できなかった報）を受信」と「気象の表示が止まっています」の 2 つの例で、字の決めではない。Q-RF-TEXT"
+      },
+      {
+        "id": "P4-RF-D-PARTS",
+        "kind": "統合担当",
+        "A": "分野に分けられない計算が投げたら、その部分だけを前の値・0 件・全部要約のどれか（AC06 の (5)）にし、12 分野の公開は続ける。知らせは出さない。残りの組み立ては受け止めない",
+        "B": "その公開を飛ばし、次の公開でまた計算する。処理の状態を「停止」と送る",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "B は、飛ばした回の変化が失われて、取り消した警報が残るか、次の続報で分野が止まる。投げ続ければ、作者の答え「ほかの分野を続ける」に反して、緊急地震速報と津波も画面に出ない。残りの組み立ては電文の中身をほとんど読まない所なので、受け止めるための控えを足さない。要約の選びだけは、前と同じ分野にすると、値が増えた回に全体の上限を越えうるので、9 分野の全部を要約にする。前の選びを覚える必要も無い"
+      },
+      {
+        "id": "P4-RF-D-STOPPED-EEW",
+        "kind": "統合担当",
+        "A": "止まった場所の未確認を、緊急地震速報にも当てる",
+        "B": "緊急地震速報だけは今のまま（待っていた報を外した時か、次の報を断った時に未確認）",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "止まった後は次の緊急地震速報を処理できないので、「確認済み」は正しくない。作者の答え P3-ECF-D-STOP-REMOVED（2026-12-19）は、待っていた報があった時の事で、A はそれを変えない。待っていた報が無い時に確認済みのままとした字は統合担当の物"
+      },
+      {
+        "id": "P4-RF-D-NOTIFY",
+        "kind": "統合担当",
+        "A": "1 通の失敗の知らせだけは、notify の分野の on/off を見る。停止・無応答・表示の停止は見ない",
+        "B": "4 種とも見ない",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "1 通の失敗の知らせは、その報の通知の代わり。通知を off にした分野の 1 通で鳴らすと、設定と合わない。停止は、分野の全部の報が出なくなる知らせで、今の緊急の停止も notify を見ない。減る分は AC08 の (2)"
+      },
+      {
+        "id": "P4-RF-D-MUTE",
+        "kind": "統合担当",
+        "A": "緊急でない場所・表示の停止・1 通の失敗は、当たる分野の分類がミュートの条件にある時だけ鳴らす。緊急の場所は今の決めのまま",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "緊急の場所の決め（P3-OSN-D-MUTE、作者 2026-11-13）は「ミュートの間も鳴らすはずだった音が鳴らなくなった事を知らせる」形で、条件の緊急地震速報だけを見る。同じ考えを、ほかの場所の分野に当てた。緊急の場所の条件を広げるかは作者に聞いている（Q-RF-MUTE）"
+      },
+      {
+        "id": "P4-RF-D-TYPING",
+        "kind": "統合担当",
+        "A": "打ちかけの間、入力の行に出す停止・無応答が替わるたびに 1 回書き直す。戻った時も同じ",
+        "B": "停止だけを 1 回の起動で 1 回書き直し、無応答は切断と同じく待つ",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "作者の答え P4-OSS-D-TYPING（2026-12-20「A: その場で書き直す」）は停止の事で、無応答と戻りは聞いていない。B では、地震の停止を書いた後の緊急の停止と、緊急の場所の無応答が、打ちかけの間は入力の行に出ない。A は比べる値が 1 つで済み、台帳 236（字に「停止」があるかで見分ける）も無くなる"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-REPORT-FAULT-001",
+    "mode": "implementation",
+    "objective": "1 通の電文・1 つの分野の失敗で、ほかの分野を止めない。止まった物・応答しない物は、同じ形で 1 回知らせる。今は 3 つの失敗が広がる。(ア) 噴火速報 1 通の処理が例外を投げると、同じ場所で動く緊急地震速報・津波・南海トラフ・火山が、起動し直すまで止まる。(イ) その報の端末の字を作る計算が投げても、同じく止まる。(ウ) 1 つの分野の画面の値の計算が投げると、FlEq 全体が終了する。知らせが出るのは緊急の場所が止まった時だけで、地震・気象・洪水などの場所が止まった時と、どの場所でも応答しないままの時は、端末・通知・音が何も言わない。直した後は、(ア) は 1 通だけを読めない報として扱い、(イ) はその報の端末の行だけを落とし、(ウ) はその分野だけを「未確認」で止める。知らせは全部、緊急の場所の停止と同じ経路（端末の帯・デスクトップ通知・音を端末の出力の側から直に出す）に寄せる。通知の予約と保存は使わないので、保存の形は変わらない。発注は 3 回に分ける。発注 1 は試験だけ（P5-39、AC01）で、作者の答えを待たずに先に入れる。発注 2 (イ) は停止と無応答の知らせ（P6-11・P7-6・台帳 236、AC05・AC07）。発注 2 (ロ) は失敗を 1 通・1 分野で止める直し（P3-3・P7-5・P7-12・P3-2・P7-11、AC02・AC03・AC04・AC06）で、4 つの受入を同じ配送にし、新しい画面が未確認の印を描けるようになってから（状態の表示の契約 C2 の後）入れる。前提: 発注 1・2 (イ) は、逆の条文を直す契約（P4-CONTRACT-UPKEEP-001 の P5-2）と、空の状態を製品の初期値に寄せる契約（P4-TEST-UPKEEP-001 の P5-7）が入った後の木で書く。どの故障も試験で入れた物で、実配信で起きた記録は無い。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/runtime/owner-host.ts",
+      "reconstruction/src/runtime/owner-worker.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/runtime/unit-coverage.ts",
+      "reconstruction/src/runtime/runtime-diagnostic.ts",
+      "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/view-projector/view-projector.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/src/terminal/material.ts",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/src/cli/notification-gate.ts",
+      "reconstruction/src/notification-delivery/adapter.ts",
+      "reconstruction/src/contracts-revision/version.ts",
+      "reconstruction/contracts/p3-owner-stop-notice.json",
+      "reconstruction/contracts/p4-owner-stop-state.json",
+      "reconstruction/contracts/p3-eew-confirm.json",
+      "reconstruction/test/recovery/eew-confirm.test.ts",
+      "reconstruction/contracts/p4-owner-stop-state-tables.md",
+      "reconstruction/contracts/p3-execution-lifecycle.json",
+      "reconstruction/contracts/p3-unreadable-mark.json",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/cli-terminal-output.md",
+      "reconstruction/contracts/p3-terminal-output.types.ts",
+      "reconstruction/contracts/p4-display-capacity.json",
+      "reconstruction/contracts/p4-prompt-tsunami.json",
+      "reconstruction/contracts/p4-report-fault.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/runtime/owner-runtime.ts（発注 2 (ロ)）",
+      "reconstruction/src/runtime/owner-host.ts（発注 2 (ロ)）",
+      "reconstruction/src/runtime/runtime-diagnostic.ts（発注 2）",
+      "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts（診断の語だけ）",
+      "reconstruction/contracts/p2-shared-runtime.types.ts（診断の語だけ）",
+      "reconstruction/contracts/p3-execution-split.types.ts（発注 2 (ロ)。返信に処理できなかった報の列）",
+      "reconstruction/src/runtime/composition-root.ts（発注 2）",
+      "reconstruction/src/host/host.ts（発注 2）",
+      "reconstruction/src/terminal/output.ts（発注 2）",
+      "reconstruction/src/terminal/format.ts（発注 2）",
+      "reconstruction/src/cli/repl.ts（発注 2 (イ)。status の行と、入力の行の書き直しの判定）",
+      "reconstruction/contracts/p3-cli-repl.types.ts（発注 2 (イ)。HostStatus の停止の欄を、止まった場所と無応答の一覧 1 つに置き換える）",
+      "reconstruction/contracts/p3-terminal-output.types.ts（発注 2 (イ)。TerminalControl に関数を 1 つ足すだけ）",
+      "reconstruction/src/view-projector/view-projector.ts（発注 2 (ロ)）",
+      "reconstruction/src/view-projector/display-wire.ts（発注 2 (ロ)）",
+      "reconstruction/contracts/p4-report-fault-tables.md（発注 2 (イ) で新設）",
+      "reconstruction/test/execution-split/execution-split.test.ts（発注 1）",
+      "reconstruction/test/display-wire/removal-loss.test.ts（発注 1）",
+      "reconstruction/test/execution-split/report-fault.test.ts（発注 2 (ロ) で新設）",
+      "reconstruction/test/terminal/fault-notice.test.ts（発注 2 (イ) で新設）",
+      "reconstruction/test/host/host.test.ts（発注 2）",
+      "reconstruction/test/execution-lifecycle/lifecycle.test.ts（発注 2 (イ)）",
+      "reconstruction/test/terminal/owner-stop.test.ts（発注 2 (イ)）",
+      "reconstruction/test/terminal/prompt-current.test.ts（発注 2 (イ)）",
+      "reconstruction/test/terminal/prompt-repl.test.ts（発注 2 (イ)）",
+      "reconstruction/test/cli/repl.test.ts（発注 2 (イ)）",
+      "reconstruction/test/cli/prompt.test.ts（発注 2 (イ)。TerminalControl の代わりの object に、足した関数を書くだけ）",
+      "reconstruction/test/cli/cli.test.ts（発注 2 (イ)。同上）",
+      "reconstruction/test/recovery/eew-confirm.test.ts（発注 2 (ロ)。AC06 (11) の期待だけ）",
+      "reconstruction/test/display-wire/view-fault.test.ts（発注 2 (ロ) で新設）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B08",
+      "B09",
+      "B12",
+      "B13"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-OWNER-STOP-NOTICE-001",
+      "P4-OWNER-STOP-STATE-001",
+      "P3-EXECUTION-LIFECYCLE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#DiagnosticReason",
+      "reconstruction/contracts/p3-execution-split.types.ts#OwnerReply",
+      "reconstruction/contracts/p3-cli-repl.types.ts#HostStatus",
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayWireSnapshot",
+      "reconstruction/contracts/p3-terminal-output.types.ts#TerminalControl"
+    ],
+    "publicFunctions": [
+      "場所の返信（OwnerReply）に、処理できなかった報の列の欄を 1 つ足す（1 通ごとに、分野・種類・運用の区分・受信時刻・同じ報かを見分ける値。取り直しでは、採った時の返信に全部を載せる）。無いと、端末の側が、壊れた電文を断った時と FlEq の失敗を見分けられない",
+      "端末の出力の口の「緊急の場所が止まった」を、停止・無応答・戻った・表示の停止を受ける口 1 つに置き換える",
+      "TerminalControl に、promptLabel が最後に返した字に出ている停止・無応答（場所と種類。無ければ null）を返す関数を 1 つ足す。promptLabel の引数と返り値は変えない。無いと、REPL は字の中の「停止」を探すしかなく、電文の字と見分けられない（台帳 236）",
+      "画面へ送る値の型と版、保存の形、設定の key は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__67_01_01_140927_VFVO56",
+      "test__fixtures__45_01_01_200522_VFVO50",
+      "test__fixtures__46_01_01_170103_VFSVii",
+      "test__fixtures__selected_xml__74_01_04_200512_VYSE50",
+      "test__fixtures__37_01_01_240613_VXSE43",
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__16_00_01_260603_VXKO70_kozagawa_l5",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_release",
+      "test__fixtures__81_01_01_260129_VPWP50"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-RF-RES-01",
+        "target": "知らせ終えた 1 通の一覧",
+        "limit": 64,
+        "unit": "件（古い順に外す。外れた報がまた来れば、もう 1 回鳴る）",
+        "source": "統合担当の置き値"
+      },
+      {
+        "id": "P4-RF-RES-02",
+        "target": "診断に書く例外の字",
+        "limit": 1536,
+        "unit": "byte（今ある診断の字の上限）",
+        "source": "runtime-diagnostic.ts の boundedString"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "知らせ終えた 1 通の一覧（新しい 64 件）",
+      "場所ごとの、無応答と判じ始めた時刻と、知らせたかの印",
+      "表示を止めた分野の一覧（画面の経路ごと）"
+    ],
+    "outOfScope": [
+      "止まった場所を作り直す事（P5）",
+      "期限の処理・保存・画面へ渡す分野の値の計算など、AC02 の境界に書いた計算で投げた時に、場所を止めない形",
+      "応答しない処理を打ち切る事、断った入力を後で処理する事",
+      "壊れた電文が届いた時に鳴らす分野（緊急地震速報と津波だけの決まりのまま）",
+      "未確認がいつ「確認済み」に戻るか、取り直しで増えるカード（取り直しと確認の契約）",
+      "受信の列があふれた時の知らせ、切断が続いた時の知らせ、通知の道具の失敗の扱い",
+      "画面での見せ方（状態の行・印の形。C2）と、画面へ送る値に止まった分野の名前を足す事",
+      "端末の書き手の側の失敗",
+      "新しい音・設定の key・分野ごとの知らせの on/off"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-RF-AC01",
+        "requirement": "【発注 1。試験だけで、この受入だけを先に配送する】場所どうしの返事が重なる順の試験を、この契約の製品のコードを変える前に足す（P5-39）。今の試験 4 件に合わせて 30 行ほどで、新しい試験の file は作らない。(1) P4-RL-T08: 時計を確かめた後の最初の合図を、洪水と同じ場所で動くほかの分野の電文（VPWP50）に替える。期限の過ぎた洪水の記録が画面の値から外れ、起動の後に期限が来た 2 件だけが消えた物の一覧に載る事（今の期待のまま）を見る。地震や津波の電文では、見たい所を通らない。(2) P3-C3A-T13 の X1: 気象の返事を止めている間に緊急地震速報を 1 件入れ、返事を放す前に、公開した値に緊急地震速報のカードが 1 件ある事を見る。(3) P4-RL-AC04 (4) の試験: 取り直しの本文 0 件の場面は残し、本文 1 件の場面を足す（置き換えると、0 件の側を見る試験が無くなる）。(4) P3-C3A-T07: 別の場所の返事が先に来る順を足し、その返事を放した直後、緊急地震速報の返事を放す前に、通知の予約が残っている事を見る。確かめ方: この 4 件は今の木で通る試験なので、「直す前の木で落ちる」は当てない。代わりに、見直しで試験が見つけなかった 4 つの壊し方（緊急の側をほかの場所の返事まで待たせる／時計を確かめた時にまとめて当てた期限切れの変化を、画面へ伝え忘れる（live の返信と、取り直しの本文の返信の 2 か所）／別の場所の返事で通知の予約を取り違える）を 1 つずつ使い捨ての写しに入れ、それぞれ対応する試験が狙った理由で落ちるのを報告する。【配送の前、統合担当】別の thread の動きを見る試験なので、npm run test:shuffle も流す",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/test/execution-split/execution-split.test.ts",
+          "reconstruction/test/display-wire/removal-loss.test.ts"
+        ]
+      },
+      {
+        "id": "P4-RF-AC02",
+        "requirement": "【発注 2 (ロ)】1 通の処理の例外は、その 1 通で止まる（P3-3）。場面（故障は試験で入れる）: 21:12:00 に噴火速報（67_01_01_140927_VFVO56）が届き、分野の受信の処理が例外を投げる。21:12:02 に緊急地震速報（VXSE43）、21:12:10 に津波警報（VTSE41）が届く。今: 21:12:00 に緊急の場所が止まり、後の 2 通は出ない。後: 後の 2 通は画面・端末・通知・音に普段どおり出る。入力: 分野へ渡した 1 通で、分野の受信の計算が投げるか、返した値が検査（期限の値など）で断られる。live でも取り直しでも同じ。出力と不変条件: (1) その分野の状態は、その 1 通を受ける前と同じ。途中まで変わった値を残さない（緊急地震速報の取消で投げたら、出ていたカードは残る） (2) その 1 通は「分野が断った報」と同じ扱いになる: 読めない報のカード 1 枚（理由の語は今ある requiredStructureInvalid。保存の語を増やさない）、端末の今の帯「処理できなかった電文 …」、その分野は未確認。緊急地震速報と津波は、今ある「（読めない報）を受信」の通知と音がそのまま出る。取り直しの報では、今の断った報と同じに、端末の帯は出ず、津波の通知と音は 1 回の採用に 1 回で、その報のカードが残った時だけ出る (3) 同じ場所のほかの分野・後に続く報・保存・期限切れは止まらない。その後に同じ分野の読める報が来れば、普段どおり採る (4) 診断に ERROR を 1 件残す。語は unitReceiveFailed、分野・入力 ID と、例外の種類・文・投げた所の 1 行目だけを書く。診断の欄は足さず、例外の字は component の後ろに続ける（component の全体を今の上限 1,536 byte で切る）。電文の本文や例外の object の全部は書かない (5) 取り直しの本文で投げた時も、その取り直しの残りの本文は続き、結果は「断った報」と同じに数える。(4) の診断と AC04 の知らせに使う失敗の列は、取り直しを採った時の返信でだけ返し、採った結果に入っている失敗と過不足なく合う。途中で当て直した時は、当て直した結果の分だけにする。捨てた取り直しは、診断も知らせも出さない（後の取り直しで同じ報が来て失敗すれば、その時に出る）。境界: この受け止めは分野の受信の計算だけに掛ける。期限の処理・保存・読めない報のカードを足す計算・画面へ渡す分野の値の計算・通知の結果を分野へ返す計算・取り直しをまとめて採る計算で投げた時は、今のまま場所ごと止まり、AC05 の知らせが出る。起動の時に保存から戻す計算で投げた時は、今のまま起動が失敗する。電文を XML から読む所の失敗は、今も読めない報になるので変えない",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/contracts/p3-unreadable-mark.json",
+          "reconstruction/contracts/p3-execution-lifecycle.json"
+        ]
+      },
+      {
+        "id": "P4-RF-AC03",
+        "requirement": "【発注 2 (ロ)】端末の字を作る計算の失敗は、その報の端末の行だけで止まる（P7-5）。場面（入れた故障）: 21:12:00 の噴火速報は分野が採り、続く端末の材料を作る計算が投げる。今: 緊急の場所が止まり、21:12:02 の緊急地震速報が出ない。後: 噴火速報のカード・通知・音と 21:12:02 の緊急地震速報は出て、落ちるのは噴火速報の端末の行だけ。対象は、場所の中で端末の材料を作る 3 つの所: 受けた報の材料、取り直しの本文を当てる時の控え、取り直しを採った時にまとめて返す報。不変条件: 投げても、状態・通知の予約・保存・画面へ渡す値・取り直しの採否は、投げなかった時と同じ。取り直しの控えか、採った時の材料で投げたら、その回の端末の行を全部出さない（一部だけ出すと、引上げの後の引下げが抜け、古い段が今の段に見える）。ほかの回は出る。取消の報の材料で投げた時も、端末がまとめ待ち・対応待ちで持っている報（降灰予報の定時・気象の時系列・記録的短時間大雨）のうち、その取消で外れた事が、分野が採った結果に載っている物は、後から出さない（載らない時は AC08 の (4)）。診断は ERROR 1 件（語は terminalTextFailed、書く中身と上限は AC02 の (4) と同じ）。端末の書き手の側（色付けと書き出し）の失敗は、この契約では扱わない",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts"
+        ]
+      },
+      {
+        "id": "P4-RF-AC04",
+        "requirement": "【発注 2 (ロ)】噴火警報・噴火速報・南海トラフの 1 通を FlEq の失敗で処理できない時は、デスクトップ通知と音を 1 回出す（P7-12、P4-RF-D-ONE-REPORT）。場面は AC02 と同じ: 21:12:00 に、題「火山の情報（処理できなかった報）を受信」、本文「受信 21:12。FlEq の失敗で処理できませんでした」の通知と、音が 1 回出る。端末の帯とカードは AC02 の (2) のまま。鳴らす条件: AC02 の例外が起き、かつ種類のコードが次のどれか。火山は VFVO50・VFVO56・VFSV50〜61、南海トラフの分野は VYSE50・VYSE51・VYSE52・VYSE60。題の頭は「火山の情報」「南海トラフの情報」で、VYSE60 だけ「北海道・三陸沖後発地震注意情報」。鳴らさない時: 電文の側が壊れていて分野が断った報（今の決まりのまま）、降灰予報・解説・観測報など上に無い種類、緊急地震速報と津波（AC02 の (2) の今ある通知に任せ、二重にしない）。1 回の数え方: 同じ報は、取り直しで何度来ても、1 回の起動の間に 1 回だけ。同じ報とは、分野・種類・運用の区分・EventID・Serial・発表時刻・Control/DateTime・InfoType が全部同じ物で、訂正と取消は別の報として数える。取り直しで初めて来た時も出す（通知と音だけで、端末の帯は無い）。1 回の採用に、まだ知らせていない失敗が 2 通以上あれば、まとめて 1 回にする: 通常の報があれば通常の報の中で、最後に受けた 1 通の題と時刻で出し、残りも知らせ終えたと数える。覚えるのは新しい 64 件までで保存しない。65 件目より前の報がもう一度来れば、もう一度出る。訓練・試験の報は、題の頭に【訓練】【試験】を付けて通知だけにし、音は出さない。設定との関わり: この知らせは電文の通知の代わりなので、notify で火山・南海トラフを off にしていれば出さない。ミュートと sound off は AC05 の (5) と同じ",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/contracts/p3-unreadable-mark.json",
+          "reconstruction/src/contracts-revision/version.ts"
+        ]
+      },
+      {
+        "id": "P4-RF-AC05",
+        "requirement": "【発注 2 (イ)】止まった・応答しない場所を、分野の名前を付けて 1 回知らせる（P6-11・P7-6）。場面 1: 21:12:00 に地震の場所が落ちる。今: 端末は「接続中」のままで、その後の地震の報はどこにも出ない。後: 21:12:00 に帯「━ 地震の処理が止まりました ━━」「21:12:00 から、地震の情報を処理していません。」「FlEq を起動し直してください。」と、通知「地震の処理が止まりました。FlEq を起動し直してください。」、音 1 回。場面 2: 21:12:00 の返信を最後に、緊急の場所が応答しなくなる。後: 仮の値では 21:12:30 ごろに帯「━ 緊急地震速報などの処理が応答していません ━━」「21:12:00 から、緊急地震速報・津波・南海トラフ・火山の情報を処理できていません。」「続く時は FlEq を起動し直してください。」と、通知・音 1 回。21:13:30 に応答が戻ると、端末だけに帯「━ 緊急地震速報などの処理の応答が戻りました ━━」「21:12:00 から 21:13:30 まで処理できていませんでした。その間に届いた情報は、出ないことがあります。」が出る（通知と音は無し）。(1) 名前: 見出しと通知は、緊急の場所＝「緊急地震速報など」、地震の場所＝「地震」、気象の場所＝「気象警報」、残りの場所＝「洪水など」。2 行目は、その場所が今受け持つ分野の全部を、起動時のまとめの分野の名前で「・」で並べる（受け持ちの表から作る）。緊急の場所の停止の字は、今と 1 字も変えない (2) 1 回の数え方: 停止は場所ごとに 1 回の起動で 1 回。無応答は、無応答と判じてから戻るまでを 1 続きとして 1 回で、戻った後にまた続けば、もう 1 回。「戻った」は、親の判定が正常に戻り、その場所への入力を断るのをやめた時。返信が 1 つ来ただけで滞留に下がった間は、まだ戻っていない（入力も断ったまま）。無応答を知らせた後に止まったら、停止も 1 回知らせる。無応答を知らせる前に戻ったら、何も出さない (3) 無応答の長さ: 親が初めて無応答と判じた時（最後の返信から 5 秒。今の判定のまま）から数えて、決めた長さの間、毎秒の判定で 1 度も戻らなかった時に知らせる。親の側だけが長く止まって戻った直後（端末の Ctrl+Z など）の 1 回目の判定では知らせない。帯の始まりの時刻は、無応答と判じた時の、最後の返信の時刻（途中で返信が来ても動かさない）。値は AC07 (4) 出さない時: 起動が終わる前、停止を求めた後（quit・Ctrl+C）。応答しない時に入力を断る事、止まった場所を作り直さない事、終了の段と code は変えない (5) 通知と音の決まりは 4 種の知らせ（停止・無応答・表示の停止・1 通の失敗）で同じ: 帯は設定によらずいつも出す（1 通の失敗の帯は今ある「処理できなかった電文」で、取り直しの報では出ない）。題は「FlEq」（1 通の失敗だけ AC04 の題）、音は緊急の停止と同じ weather-warning.wav を 1 回。sound off の間は音だけ出さない。ミュートの間は、ミュートの条件に、当たる分野の通知の分類が 1 つでもある時だけ出す（条件の段は見ない。分類は通知の門の表）。ただし緊急の場所の停止と無応答は、今の決め（P3-OSN-D-MUTE）のまま、条件に緊急地震速報がある時だけ。判じるのは出す時の 1 回で、後で解けても出し直さない。notify の分野の on/off は、1 通の失敗のほかは見ない (6) 知らせる所の失敗（通知の道具が無い・音が鳴らない・例外）は外へ出さず、ほかの分野を止めない (7) 入力の行と status: 停止と、知らせた後の無応答は、続いている間ずっと出す。status は、ミュートの行の上に 1 つ 1 行で「  地震の処理: 21:12:00 から停止中」「  洪水などの処理: 21:12:00 から応答なし」を、緊急・地震・気象・残りの順に全部並べ、最後に「  FlEq を起動し直してください。」（無応答だけの時は「  続く時は FlEq を起動し直してください。」）を 1 行。入力の行は、緊急の場所の停止があれば今の字のまま。無ければ、今の字の「緊急処理停止」の所を、停止は「地震処理停止」「気象処理停止」「洪水等停止」、無応答は「緊急無応答」「地震無応答」「気象無応答」「洪水等無応答」に、「停止中」の所を無応答では「無応答」に替える。2 つ以上ある時は停止を先に、上の場所の順で 1 つ目だけを出す。一番短い「停止・切断」「停止・切断・ミュート中」は、無応答でも同じ字。形を選ぶ順と色は P4-OWNER-STOP-STATE-001 のまま。打ちかけの字がある間も、入力の行に出す 1 つ（場所と種類。無い時を含む）が、入力の行に最後に書いた物から替わるたびに、打ちかけの字とカーソルの位置を残して 1 回書き直す（増えた時・別の物に替わった時・戻って無くなった時で同じ）。替わったかは行の字でなく、端末の出力が、その字を作った時の値として返す物で決める。電文の字に「停止」があっても、停止と扱わない。列が詰まっている間に書いた停止を数えない事（P4-OSS-AC01 の (5)）は、無応答にも当てる (8) 発注 2 (イ) の最初の作業として、56 桁と 130 桁の全部の組の字と幅を表（reconstruction/contracts/p4-report-fault-tables.md）に作り、項目の無い時の一番長い形が 56 桁に収まる事を確かめる。同じ表に、場所と分野ごとの通知の分類（(5) で使う物。通知の門の表から写す）も書く。収まらない字が出たら、変えずに止めて報告する (9) 期待を書き換えてよい今の試験: P3-OSN-T01 と P4-OSS-T01 の「緊急でない場所の停止では何も届かない」の所、停止の時刻を渡す形を書いた試験（host・owner-stop・prompt-current・prompt-repl・repl）の入力の形。緊急の場所の停止の字の期待は変えない。これ以外が落ちたら、変えずに止めて報告する",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "reconstruction/contracts/p3-owner-stop-notice.json",
+          "reconstruction/contracts/p4-owner-stop-state.json",
+          "reconstruction/contracts/p3-execution-lifecycle.json",
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/contracts/p3-terminal-output.types.ts",
+          "reconstruction/contracts/p4-prompt-tsunami.json"
+        ]
+      },
+      {
+        "id": "P4-RF-AC06",
+        "requirement": "【発注 2 (ロ)】1 つの分野の画面の値の計算が投げても、ほかの分野の受信・画面・端末・通知・保存を続ける（P3-2・P7-11）。場面（入れた故障）: 21:00 に洪水のレベル 5（古座川、VXKO70）が出ている。21:12:00 の次の洪水の報で画面の値の計算が投げ、21:12:02 に緊急地震速報が届く。今: 21:12:00 に FlEq が終了し、起動し直しても、取り直しが同じ報を渡すので約 14 秒でまた終わる。後: 21:12:02 の緊急地震速報は出る。洪水は 21:12:00 より前の中身のまま、同じ公開から「未確認」になる。帯「━ 洪水の表示が止まりました ━━」「21:12:00 から、画面の洪水は新しくなりません。端末と通知は続きます。」「FlEq を起動し直してください。」と、通知「洪水の画面の表示が止まりました。FlEq を起動し直してください。」、音が 1 回。(1) 12 分野のどれで投げても同じ。止めた分野は、起動し直すまで、最後に送った中身のまま、確認の状態は未確認・確認した時刻は無しで、後から確認の証拠が来ても「確認済み」に戻らない。理由の数は今ある freshnessSuspect に 1 を足し、画面へ送る値の型と版は変えない (2) まだ 1 度も送っていない分野で投げたら、0 件・未確認で送る。保存から戻した値で投げても、起動は最後まで進む (3) 緊急地震速報だけは、止まった後も、終わった物を残さない。「続いている地震」は、運用の区分と EventID ごとに、取消でなく期限も切れていない報を 1 つでも持つ物とする（VXSE43 と VXSE45 の片方だけが終わった時は、まだ続いている）。(a) 続いていない地震のカードを外す (b) 止まった時に続いていた地震（カードに出ていない物も）が 1 つでも終わったら、地図の塗りを全部空にする（塗りは全部の報を合わせた値で、1 つ分を引けない） (c) 残るカードの中身と字（A〜F）は、最後に送った物のまま。場所は、列を移らず、同じ列の中で順を保って上から詰める（カードを外した時の今の決まりと同じ）。カードの枚数で変わる形は作り直さない (d) 出ない件数は、続いている地震の数から、残るカードの数を引いた値にする (4) 要約で送っていた分野が止まっても、公開のたびに全文と要約が入れ替わらない (5) 分野に分けられない計算が投げた時も、12 分野の中身の公開は続け、その回に届いた変化は、投げなかった時と同じにカードと件数へ入る。投げた部分だけを次の値にする: 急ぐ公開かの判定は、急ぐ公開。消えた物の一覧と落とした物の一覧は、前に送った値（まだ無ければ空）。お知らせ（作る計算と、隠す計算）は、0 件。どの分野を要約で送るかの計算は、要約にできる 9 分野の全部を要約（分野ごとの全文の byte の数えで投げた時は、その分野の (1)。送る値の全体は、いつも今の上限 1,048,576 byte 以下。P4-DC-RES-01）。どれも次の公開でまた計算する。知らせ（帯・通知・音）は出さず、(10) の診断を部分ごとに 1 回の起動で 1 件。残りの組み立て（変化を分野ごとに分ける所・接続や保存などの共通の欄・前の公開との比べ）で投げた時は、今のまま FlEq が終了する (6) 1 つの分野が止まっただけでは、処理の状態（worker）を変えない（1 語しか無く、画面が全体の停止と読む） (7) 今の画面（/）向けの計算と新しい画面向けの計算は、止めた分野を別々に持つ。片方の失敗でもう片方を止めない。お知らせだけは / 向けの計算の結果を新しい画面にも送るので、/ 向けで止まった分野のお知らせは、両方で出なくなる (8) 知らせは分野ごとに 1 回の起動で 1 回。1 回の公開で複数の分野が止まったら、1 回にまとめ、3 つまでは名前を並べ、4 つからは「<先頭の分野>など N 分野」 (9) 場所ごと止まった時（AC05）も、その場所の分野は同じ印で未確認にする（今は、緊急の場所が止まった後も津波が「確認済み」のまま）。緊急地震速報も同じで、待っていた報があったかによらない。変えるのは画面へ送る値だけで、確認の状態の本体と、それを外す条件（P3-EEW-CONFIRM-001）は変えない (10) 診断は分野ごとに ERROR 1 件（語は displayViewFailed、中身と上限は AC02 の (4)）。同じ run でその分野を計算し直さない（途中まで変わった控えから続きを作ると、件数が狂う） (11) 期待を書き換えてよい今の試験: eew-confirm.test.ts の P3-ECF-T07 (vii) で、緊急の場所が止まった後の確認の行を partial から unconfirmed へ（同じ file の、確認の状態の本体を見る期待は変えない）。これ以外が落ちたら、変えずに止めて報告する。配送の条件: AC02・AC03・AC04 と同じ配送で、新しい画面が分野ごとの未確認の印を描く契約（C2）が main に入ってから（P4-RF-D-CONTINUE）。先に入れると、新しい画面では古い値が正常に見える。P0 spec §5.7 の「unavailable にして再生成する」と §7.8 の改める字は、同じ配送の commit に入れる",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p3-eew-confirm.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-display-capacity.json"
+        ]
+      },
+      {
+        "id": "P4-RF-AC07",
+        "requirement": "【発注 2 (イ)】応答しない長さは Pi で測って決める（P4-RF-D-HANG）。仮の値は、親が無応答と判じてから 25 秒（最後の返信から約 30 秒）。仮の値の根拠: 作者に見せた 90 秒の無応答では鳴り、記録にある一番長い正常な 1 通の処理（混ざった高負荷のクラウドで約 5.2 秒、台帳 75）の約 6 倍ある。測るために、無応答から戻った時の診断を 1 件足す（INFO、語は ownerResponded、場所と、AC05 (3) の始まりの時刻から AC05 (2) の「戻った」時までの長さ）。知らせの有無によらず、無応答と判じた回の全部で残す。【(イ) の配送の前、統合担当】測り方: Pi で、直した版を本番と別の保存先で動かし、(a) 2026-06-25 の気象の列、(b) 能登 2024-01-01 の列、(c) 一番大きい気象の時系列の報（約 2.3 MB）を 3 通続けて、(d) 停止の後の起動での取り直し、の 4 つを 3 回ずつ流す。場所ごとに、診断から無応答の一番長い長さ M を取る（1 件も無ければ M は 5 秒）。取り直しの契約で測る「場所の返事の秒」と同じ回で測ってよい。決め方: 最後の返信からの長さを、M の 3 倍を 10 秒単位に切り上げた値にし、20 秒より短くしない。全部の場所で同じ値を使う。60 秒を越えたら決めずに、測った表を作者に見せて聞く。決めた値と M の表は、この契約に書き足す",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-execution-lifecycle.json",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts"
+        ]
+      },
+      {
+        "id": "P4-RF-AC08",
+        "requirement": "見えなくなる・遅れる・違って見える物の全部（発注 1・2。配送の後も残る）。(1) 処理できなかった 1 通の中身（今も出ない）。起動し直すたびに取り直しで同じ報が来れば、カードが 1 枚増え、AC04 の種類なら通知と音がもう 1 回出る (2) 1 通の失敗では、場所の停止の帯・通知・音が出なくなる。降灰予報・解説・観測報の失敗は、今は停止の知らせで鳴るが、後は端末の帯とカードだけになる。AC04 の種類でも、notify で火山か南海トラフを off にしている時と、条件にその分類の無いミュート（緊急地震速報だけの条件など）の間は、今は鳴り、後は鳴らない。取り直しの報の失敗は端末の帯が無く、1 回の採用で 2 通以上なら知らせも 1 回なので、残りは画面のカードでしか分からない。津波の読めない報のカードは 8 枚までで、8 枚とも新しい時に、取り直しで失敗した古い津波の 1 通は、カードにも通知にも音にも出ない（未確認の印と診断だけ） (3) 噴火速報は取り直しの対象でないので、失敗した中身は次の報まで分からない。未確認がいつ消えるかと、取り直しのたびに増えるカードは、取り直しと確認の契約（P7-3・P7-23）が決める (4) 端末の字の失敗では、その報の端末の行が黙って抜ける（取り直しではその回の全部）。端末だけを見ている人は、通知と音でしか気づかない。通知を off にしている分野では気づかない。まとめ待ちの間に、同じ対象の続報の材料で投げると、待っていた前の報がそのまま出る。待っていた記録的短時間大雨の報の記録が件数の上限で先に外れ、続く取消も採った結果に載らず、その取消の材料でも投げると、取り消された報が 60 秒の待ちの後に端末に出る（合成だけ） (5) 期限の処理・保存・読めない報のカードを足す計算・画面へ渡す分野の値の計算・通知の結果を分野へ返す計算・取り直しをまとめて採る計算で投げた時は、場所ごと止まるまま。起動し直しても同じ報でまた止まりうる。保存から戻す計算で投げると、起動できない (6) 表示の止まった分野は、起動し直すまで新しい情報が画面に出ない。津波警報の第 1 報で投げれば、その警報は画面に出ない（端末・通知・音には出る）。解除の後も、古い警報が未確認で残る。消えたカードの一覧に「解除」が載っても、カードは残る。止まった分野のカードから詳細を開くと、中身が替わったとして開けない事がある。起動の時に投げた分野は、保存に津波警報があっても 0 件・未確認と出る。緊急地震速報では、続いている地震のカードが残っても、1 つ終わると地図の塗りが全部消え、枚数が減った後のカードに地域の行が少ないか無い事がある。止まった時に出ていた取消のカードは、その場で外れる。残るカードが 5 枚以下になると、カードに出ていない地震の件数が画面に出ない（今の画面は、6 枚の時だけ件数を出す）。地震の情報が出ても、カードは報の期限まで残る (7) 未確認の印だけでは、表示が止まったのか、確かめが済んでいないのかを、画面では見分けられない（端末の帯と通知で分かる） (8) 止まった場所・表示の止まった分野の知らせは 1 回だけ。入力の行と status に出し続けるのは場所の停止と無応答だけで、表示の停止は帯が流れた後は画面の印でしか分からない (9) 無応答は、知らせるまでの約 30 秒は端末・通知・音に出ない。その間に断った報は、戻った後も出ない事がある（今のまま） (10) 親が無応答と判じた後に、親の側も長く止まると、応答が戻る直前に 1 回鳴る事がある (11) 2 つ以上の場所が止まった時、入力の行に出るのは 1 つ（status には全部）。一番短い形では、無応答も「停止・切断」と出る (12) 津波・南海トラフ・火山だけを条件にしたミュートの間に緊急の場所が止まると、通知と音は出ない（今のまま、P3-OSN-D-MUTE） (13) 止まった時の音は、鳴っているほかの通知の音と重なる事がある（今の緊急の停止と同じ） (14) AC06 (5) の計算が投げた回は、消えたカードの一覧にその回の分が載らず、お知らせはその前の分も消える。要約の選びで投げた回は、気象・洪水など 9 分野の全部が、中身の無い要約で届く。投げ続ける間は、2 つの一覧が古いまま。知らせは出ず、診断でしか分からない。残りの組み立てで投げれば、緊急地震速報・津波・端末・通知も含めて FlEq が終わる (15) 緊急の場所が止まると、待っていた緊急地震速報が無くても、画面の緊急地震速報は起動し直すまで未確認（今は、次の報を断るまで「確認済み」か「一部確認」） (16) コマンドを打ちかけの間も、停止・無応答が出る・替わる・戻るたびに、入力の行が 1 回書き替わる（打ちかけの字とカーソルは残る。今は、緊急の場所の停止の 1 回だけ）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p3-owner-stop-notice.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-RF-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-RF-AC01"
+        ],
+        "behavior": "removal-loss.test.ts の P4-RL-T08 と P4-RL-AC04 (4) の試験を直す: 時計を確かめた後の最初の合図を VPWP50 にし、取り直しの本文 1 件の場面を足す。まとめて当てた期限切れを画面へ伝え忘れる壊し方 2 つで落ちる"
+      },
+      {
+        "testId": "P4-RF-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-RF-AC01"
+        ],
+        "behavior": "execution-split.test.ts の P3-C3A-T13（X1）と P3-C3A-T07 を直す: 気象の返事を止めている間に緊急地震速報のカードが出る。別の場所の返事を放した直後に通知の予約が残る。緊急の側を待たせる壊し方と、予約を外す壊し方で落ちる"
+      },
+      {
+        "testId": "P4-RF-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RF-AC02"
+        ],
+        "behavior": "report-fault.test.ts（新設）: 噴火速報の受信で投げる形と、返した期限の値が壊れている形の 2 つで、火山の状態が受ける前と同じ・カード 1 枚・未確認・ERROR unitReceiveFailed 1 件で、次の緊急地震速報と津波警報が採られる。緊急地震速報の取消で投げた時は、カードが残り今ある通知の予約ができる。取り直しの候補の中で 2 通投げた時は、残りの本文が採られ、採った返信に失敗 2 通と ERROR 2 件が載る。途中で live の報が入って当て直しても 2 通のまま。捨てた候補では 0 通"
+      },
+      {
+        "testId": "P4-RF-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RF-AC03"
+        ],
+        "behavior": "report-fault.test.ts: 端末の材料を作る 3 つの所でそれぞれ投げても、返信の状態・通知の予約・画面の値・取り直しの採否が投げない時と同じで、端末の材料だけが無く、ERROR terminalTextFailed が 1 件。取り直しの 2 通目の控えで投げると、その回の端末の行が 0 行。fault-notice.test.ts: まとめ待ちの VPWP50 の後に、同じ対象の取消が材料なしで来ると、8 秒を過ぎても元の報が出ない"
+      },
+      {
+        "testId": "P4-RF-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RF-AC04",
+          "P4-RF-AC05"
+        ],
+        "behavior": "fault-notice.test.ts（新設）: 1 通の失敗の知らせを種類の表で見る。VFVO50・VFVO56・VFSV・VYSE50・VYSE60 は通知と音が 1 回、VFVO53・電文の側が壊れた報・津波は 0 回。同じ報の 2 度目は 0 回、発表時刻と Serial が同じ訂正は 1 回。1 回の採用に 2 通なら 1 回。訓練は通知だけ。notify off・条件に火山の無いミュート・sound off の時の出方。notify と play が投げても外へ出ない"
+      },
+      {
+        "testId": "P4-RF-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RF-AC05"
+        ],
+        "behavior": "host.test.ts と fault-notice.test.ts: 4 つの場所のどれが止まっても、名前の付いた帯・通知・音が 1 回、時刻は ERROR ownerStopped と同じ。error と exit が続いても 1 回。停止を求めた後は 0 回。緊急の場所の字は今と同じ"
+      },
+      {
+        "testId": "P4-RF-T07",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RF-AC05",
+          "P4-RF-AC07"
+        ],
+        "behavior": "lifecycle.test.ts: 決めた長さの 1 秒前は 0 回、ちょうどで 1 回、その後も続いても増えない。返信が 1 つ来ても、入力を断っている間は「戻りました」の帯が出ない。正常に戻ると端末の帯と ownerResponded が 1 件。もう一度続けば 2 回目。知らせる前に戻れば 0 回。親の時計が 1 回で 60 秒進んだ直後は 0 回。無応答の後の停止は別に 1 回"
+      },
+      {
+        "testId": "P4-RF-T08",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RF-AC05"
+        ],
+        "behavior": "prompt-current.test.ts・repl.test.ts・prompt-repl.test.ts: 表（reconstruction/contracts/p4-report-fault-tables.md）の 56 桁と 130 桁の字のうち、場所 4 つの停止と無応答、2 つ重なった時、切断とミュートが重なった時の入力の行と status。打ちかけの字がある間に、地震の停止の後で緊急の場所が止まる・無応答が出る・無応答から戻る、のそれぞれで 1 回だけ書き直し、打ちかけの字とカーソルが残る。区域の名前に「停止」が入る津波の報の字を書いた後でも、緊急の停止で 1 回書き直し、その報の字では書き直さない"
+      },
+      {
+        "testId": "P4-RF-T09",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RF-AC06"
+        ],
+        "behavior": "view-fault.test.ts（新設）: 12 分野のそれぞれで 2 通目の画面の値の計算を投げさせ、ほかの 11 分野が進み、その分野が前の中身・未確認で、確認の証拠が来ても戻らない。1 通目で投げれば 0 件・未確認。保存から戻した地震の行で投げても起動が終わる。緊急地震速報は、カード 2 枚のうち 1 枚が取消、次に残りが期限切れの列で、カードが 1 枚・0 枚、塗りが最初の取消で空、出ない件数が 0。右の列の 3 枚のうち一番上が終わると、残る 2 枚が上から 1 番目と 2 番目に詰まる。VXSE45 だけが取消で VXSE43 が続く時は、カードも塗りも残る。要約の分野で公開の byte が交互に変わらない。止まった場所の分野も未確認。eew-confirm.test.ts の (vii) の期待を AC06 (11) のとおりに直す"
+      },
+      {
+        "testId": "P4-RF-T10",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RF-AC06"
+        ],
+        "behavior": "view-fault.test.ts: 急ぐかの判定で投げると急ぐ公開になる。消えた物・落とした物・お知らせ・要約の選びのそれぞれを 1 回だけ投げさせ、同じ公開で緊急地震速報の第 1 報と洪水の取消を入れる: カードがその公開で出て、取り消した洪水が消え、件数が合い、第 2 報でも分野が止まらず、worker は変わらず、知らせは 0 回。/ 向けだけで投げても新しい画面の同じ分野は進む。2 分野が同時に止まると知らせは 1 回。要約の選びは、全体が 1,048,576 byte を越える所で投げさせ、送る値が上限以下で、9 分野が要約、緊急地震速報・津波・地震が全文である事を見る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-RF-TEXT",
+        "owner": "user",
+        "blocks": [
+          "AC04 の通知の字",
+          "AC05 の帯・通知・status・入力の行の字",
+          "AC06 の帯・通知の字"
+        ],
+        "resolveBy": "発注 2 (イ) の実装の前（発注 1 は待たない）",
+        "requiredEvidence": [
+          "作者の答え（字の表を見せる）"
+        ]
+      },
+      {
+        "id": "Q-RF-MUTE",
+        "owner": "user",
+        "blocks": [
+          "AC05 の (5) のうち、緊急の場所の停止・無応答を鳴らすミュートの条件",
+          "AC08 の (12)"
+        ],
+        "resolveBy": "発注 2 (イ) の実装の前（発注 1 は待たない）",
+        "requiredEvidence": [
+          "作者の答え: 津波だけを鳴らすミュートの間に緊急の処理が止まった時、津波・南海トラフ・火山の条件でも鳴らすか。条文は今の決め（緊急地震速報の条件の時だけ）で書いてある"
+        ]
+      },
+      {
+        "id": "Q-RF-LENGTH",
+        "owner": "integrator",
+        "blocks": [
+          "発注 2 (イ) の配送"
+        ],
+        "resolveBy": "発注 2 (イ) の実装の後、配送の前",
+        "requiredEvidence": [
+          "AC07 の 4 つの列を Pi で 3 回ずつ流した、場所ごとの無応答の一番長い長さの表",
+          "決めた長さ"
+        ]
+      },
+      {
+        "id": "Q-RF-C2",
+        "owner": "integrator",
+        "blocks": [
+          "発注 2 (ロ) の配送"
+        ],
+        "resolveBy": "C2 が main に入った時",
+        "requiredEvidence": [
+          "新しい画面が、止めた分野に未確認の印を描いた図（AC02〜AC04・AC06 の 4 つとも、この後に配送する）"
+        ]
+      }
+    ]
+  }
+}
