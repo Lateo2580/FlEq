@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "876f766ba353c1b49b6382d6a88938d12a21ff57841ce4b26244226b650aa551",
+    "sha256": "570355116f639510c45425be9f0b9e6b19eb634e37c8cad34282e572ff476ffc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -565,8 +565,8 @@
         "id": "P4-NTS-AC08",
         "requirement": "発注 3。レベル 4 の音（P4-NTS-D-L4-SOUND の裁定のとおり。以下は推奨 B の形）: (1) landslide-unit.ts の live の L4 の引上げを desktop＋warning の音にする（levelFor の本体の loud の決め方〔宣言の :173 は変えない〕と :205 の channels）。H11 のコメント :167〜:168 を改める（:168 を «» で引く他の契約は無い。P4-CONTRACT-PATH-REFS-001 で path だけになった） (2) U-W の L4 も同じく desktop＋warning の音にする: weather-current-notice.ts の :260（loud の決め方）と :263（intentsOf に渡す loud）の行の中。他の契約の «» は無い (3) U-R は AC07 の段の表で L4 を同じ形にする (4) 取消の音（P3-WN-D-CANCEL-HEARD=A の「L5 が無ければ desktop だけ」）と取り直しの H27（P3-WN-D-H27-L4=A）は変えない (5) 1 報あたりの intent が最大 1 件増える。各 unit の 128 件の器と A7 の退去の順は変えず、器の最悪の計算が L4 の音の intent を数えていない所があれば止めて報告する",
         "evidenceRefs": [
-          "reconstruction/src/units/landslide/landslide-unit.ts:167 «80d10c94ad63762f»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:205 «b22311732c373e05»",
+          "reconstruction/src/units/landslide/landslide-unit.ts:160 «80d10c94ad63762f»",
+          "reconstruction/src/units/landslide/landslide-unit.ts:198 «b22311732c373e05»",
           "reconstruction/src/units/weather-current/weather-current-notice.ts:260 «eb5e1634518000be»",
           "reconstruction/src/units/weather-current/weather-current-notice.ts:263 «344536e421dbf184»"
         ]

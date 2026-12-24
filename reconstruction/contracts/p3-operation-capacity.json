@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b117d77a234640203a68f72e9d090249ce6d14bb",
-    "sha256": "7edab3aeb70634082d4c9dd37ffddf7d90734535b364d375b5129c016bcae9bd",
+    "sha256": "473530d4457645aad03e7d9ba0f802beeb61ec2cd493040cf995f9ce533ad083",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -274,7 +274,7 @@
       },
       {
         "id": "P3-OPCAP-AC03",
-        "requirement": "U-Lの遅着の解除で前のactiveのpendingを撤回する（D-WITHDRAW=A、P3-X-C6、K3の残存リスク(3)）。U-Lで到着の時点で期限を過ぎた採用（記録のretainUntilが受理の時計以下）が前のactiveの記録を置き換えるとき、取消でなくても新しい通知を作らず、そのsubjectのpendingを全部（両channel）supersededにする（取消の置換と同じ、P3-C10-REPLACEMENT=A）。前の記録がactiveでなければ今のまま。受入: 15_16_01_241031_VPWW56をT0（2020-06-22T23:00:00+09:00）で受け、ReportDateTimeをT0＋7時間−6時間−2分にした続報（区分を変える）をT0＋7時間−30秒で受け（pending desktop・sound）、ReportDateTimeをT0＋7時間−6時間−1分にした全区域の解除をT0＋7時間で受けると、currentsは空、pendingは0、新しいintentは0。修正前の観測（pending 2件が残る）の反転を正式試験で示す。U-RはACTIVE-EXPIRY.lateRuleで遅着をstaleにする（flood-unit.ts:283）ので当たらない。",
+        "requirement": "U-Lの遅着の解除で前のactiveのpendingを撤回する（D-WITHDRAW=A、P3-X-C6、K3の残存リスク(3)）。U-Lで到着の時点で期限を過ぎた採用（記録のretainUntilが受理の時計以下）が手元の記録を置き換えるとき（activeの記録と、表示の期限を過ぎて期限切れの記憶に替わった記録。P4-L48-AC09）、取消でなくても新しい通知を作らず、そのsubjectのpendingを全部（両channel）supersededにする（取消の置換と同じ、P3-C10-REPLACEMENT=A）。受入: 15_16_01_241031_VPWW56をT0（2020-06-22T23:00:00+09:00）で受け、ReportDateTimeをT0＋49時間−48時間−20秒にした続報（区分を変える）をT0＋49時間−30秒で受け（pending desktop・sound）、ReportDateTimeをT0＋49時間−48時間−10秒にした全区域の解除をT0＋49時間で受けると、currentsは空、pendingは0、新しいintentは0。修正前の観測（pending 2件が残る）の反転を正式試験で示す。U-RはACTIVE-EXPIRY.lateRuleで遅着をstaleにする（flood-unit.ts:283）ので当たらない。",
         "evidenceRefs": [
           "reconstruction/src/units/landslide/landslide-unit.ts",
           "reconstruction/src/units/flood/flood-unit.ts",
@@ -299,7 +299,7 @@
           "reconstruction/contracts/p3-tsunami-unit.json",
           "reconstruction/contracts/p3-volcano-unit.json",
           "reconstruction/contracts/p3-landslide-unit.json",
-          "reconstruction/contracts/p3-landslide-unit.json:271 «d16910d13705f145»",
+          "reconstruction/contracts/p3-landslide-unit.json:271 «41755df31a7b3a39»",
           "reconstruction/contracts/p3-flood-unit.json",
           "reconstruction/contracts/p3-flood-unit.json:317 «f0716b6c961d5827»",
           "reconstruction/contracts/p3-final-adoption.json",

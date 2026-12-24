@@ -174,7 +174,7 @@ K8 `P3-NOTICE-LEDGER-001`（仮）の 1 本。中身: ID と印の鍵（U-T の 
 | U-Q | — | 最後の報＋24 時間で記録ごと消す、長周期＋36 時間、震度 7 の保持は発生＋12 時間。当日の件数・最大震度は発生時刻の JST 暦日（P4-UQ-QUAKE-ROWS-002） | `seismic-unit.ts:33`・`:231`・`:568`・`:606`、P3-C7-DAILY |
 | U-N | 現況は報＋7 日 | 現況＋30 日、情報＋7 日 | `nankai-unit.ts:29`・`:154〜181` |
 | U-V | 警報は無期限、噴火＋1 日、降灰は予報の終わり | 警報＋30 日、噴火＋2 日、降灰＋7 日 | `volcano-unit.ts:29〜30`・`:90〜94` |
-| U-L | 報＋48 時間で記録ごと黙って消す（P3-C10-ACTIVE-EXPIRY=C） | 非 active＋6 時間 | `landslide-unit.ts:27`・`:353` |
+| U-L | 報＋48 時間で記録ごと黙って消す（P3-C10-ACTIVE-EXPIRY=C） | 非 active＋48 時間（P4-LANDSLIDE-48H-001） | `landslide-unit.ts:27`・`:353` |
 | U-R | 報＋36 時間で記録ごと消し、表示中なら expired の通知を出す | — | `flood-unit.ts:27`・`:373〜376` |
 | U-B | 報＋2〜3 時間で記録ごと消す | — | `briefing-unit.ts:25`・`:49〜62` |
 | U-Y | 報＋12 時間 | 報＋7 日 | `domains/typhoon/typhoon.ts:19` |

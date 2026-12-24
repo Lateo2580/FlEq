@@ -477,7 +477,7 @@ function recordAt(unit: RuntimeUnitId, units: Units, subject: string): Readonly<
 // この本文が今の記録の元になった subject。容量で入らなかった報と、一緒に期限や容量で消えた別の subject は入らない。
 function takenSubjects(unit: RuntimeUnitId, after: Units, outcomes: AcceptedOutcomes, material: DecodedMaterial): readonly string[] {
   const accepted = outcomes.flatMap(({ unit: owner, outcome }) => owner === unit && outcome.kind === "accepted" ? [outcome] : []);
-  // 発表から 48 時間を過ぎた土砂の解除は、記録が残らず subjects が空になる（P4-TR-AC02 の場面 (4)）。
+  // 発表から 48 時間を過ぎた土砂の解除は、記録が残らず subjects が空になる（P4-L48-AC04 (5)）。
   if (unit === "U-L") return accepted.length === 0 ? [] : [`${material.operation}/${material.headType}/${text(first(material.xml, "Control"), "EditorialOffice") ?? ""}`];
   return [...new Set(accepted.flatMap((outcome) => outcome.subjects.map((item) => item.subject)))].filter((subject) => recordAt(unit, after, subject)?.source === material.inputId);
 }

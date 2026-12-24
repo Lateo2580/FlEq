@@ -393,7 +393,7 @@ nextDeadline(state): Deadline | null
 | M04 `tsunami` | VTSE41 警報、VTSE51/52 観測系列、区域・観測点取消 | O01/O05/O07 | U-T。family ごとの期限 | 全分野への fragment merge 一般化 |
 | M05 `nankai` | 現況を変える情報と説明だけの情報を分離 | O01/O02/O07 | U-N。現況 D、情報系列 N | 全 VYSE を同じ current へ上書き |
 | M06 `weather-current` | 全国 base、官署 partial、code00、VPNO50 終了 | O03/O04/O06 | U-W。全国履歴2・partial2 | VPWW56、表示容量による受理拒否 |
-| M07 `landslide` | VPWW56 の官署別 current、解除、取消 | O01/O03/O07 | U-L。官署×type、6時間 retention | 他官署の一括消去 |
+| M07 `landslide` | VPWW56 の官署別 current、解除、取消 | O01/O03/O07 | U-L。官署×type、解除・取消の記憶 48 時間（P4-LANDSLIDE-48H-001） | 他官署の一括消去 |
 | M08 `weather-timeseries` | VPWP50 の subject、period、正常 empty、容量不足 | O02/O09。194 period と gate-only | U-F。7日 retention | カードに合わせた state 削減探索 |
 | M09 `tornado` | 官署別区域、目撃、通常解除、有効期限 | O01/O02/O08 | U-M の tornado slice、36時間 retention | 名前からの地図区域推定 |
 | M10 `heat` | 対象日・地域、通常／特別、取消 | O01/O08 | U-M の heat slice、対象日終了・3日 retention | 日付の受信時刻置換 |
@@ -570,7 +570,7 @@ P3 の追加実装で新しい横断不変条件を発見した場合は、Q13 �
 | 地震 | 最大1024 EventIDを基準（P3-SEISMIC-EVENT-LIMIT-001 で 512 から改めた）。日次履歴・強震保持は別の有限期限を明示 |
 | 長周期 | 最大256 subject、gate retention36時間 |
 | VPWS50 | 全国base1、partial（normal 384・training/test 64）、全国履歴2、partial履歴2 |
-| VPWW56 | 最大128 subject、6時間 retention |
+| VPWW56 | 最大128 subject。active も解除・取消の記憶も発表から 48 時間（作者の答え 2026-12-23「先に 48 時間、後で統合」、P4-LANDSLIDE-48H-001） |
 | VPWP50 | 最大512 subject、7日 retention。194 periodの正常系列を必ず扱う |
 | 津波観測 | VTSE51/52それぞれstation最大3,072（P3-UNIT-T-CAPACITY-001）とfamily watermark |
 | 竜巻 | 最大128 subject、36時間 retention |
