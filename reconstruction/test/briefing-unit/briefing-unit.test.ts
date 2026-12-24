@@ -841,6 +841,12 @@ describe("P4-BRIEFING-FORECAST-001 a forecast hidden by an observation comes bac
     const same = send(whole.state, F.yjpna, (xml) => serial("2")(retimed("05:30")(xml)));
     expect([shape(same)[0][1], same.intents]).toEqual(["changed", []]);
     expect(cards(tick(whole.state, t("07:48")).state)).toEqual([]);
+    // 全部隠れていた版の観測は、後の版の比べに使わない: 次の版で読めなかった観測が読めたら鳴る。
+    const version = (state: BriefingUnitState, number: string, code: string, second: string) => send(state, F.yjpnb, (xml) => serial(number)(retimed(`04:5${number}`)(
+      observations([rainItem("1", "甲", "100"), rainItem("2", "乙", second)])(tags([{ condition: "線状降水帯直前", areas: [{ code }] }])(xml)))));
+    const unread = version(version(send(emptyState(), F.hjpnb).state, "1", "170020", "90").state, "2", "160010", "読めない");
+    expect([unread, version(unread.state, "3", "160010", "90")].map(channels)).toEqual([["desktop:warning:activated", "sound:warning:activated"],
+      ["desktop:warning:updated", "sound:warning:updated"]]);
   });
 
   // contractBoundary: P4-BF-T02（AC02、発表の時刻の比べ）。

@@ -380,7 +380,7 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
   // 版なら採用し、前の記録の pending を撤回する（P3-C12-LATE-INVERSION=A、他の subject へ作用しない。例外は aliased の VPOA50 の無音の解放だけ、P4-UBN-D-LATE=B）。採った報の記録は期限切れの形にし
   // （P3-EF-AC05 (5)）、見えない記録の回収は verified のときだけ。鳴らさない。
   if (next.retainUntil <= now) {
-    if (found == null || !visible(found.value)) return unchanged("stale");
+    if (found == null || !visible(existing)) return unchanged("stale");
     withdrawn.add(subject); if (from != null) withdrawn.add(from.value.subject);
     const notices = admit(state.intents, [], withdrawn);
     const late = visible(next) ? lapsed(next, basis) : next;
@@ -390,12 +390,12 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
     persistence: dirty(state.persistence, clock.monotonicMs) };
     // P4-UBN-D-LATE=B: 取消以外の遅着で前の見える対応報が外れたら、処理の後の配列で aliased の VPOA50 を判定する。decision・outcome は
     // 今の形のまま、解放は表示の変化にだけ載せる（P4-UBN-AC01 (5)）。処理の後も同じ EventID の見える VPBS50 が残るとき（awaiting の時計）は数えない（P4-UBN-RES-01）。
-    // 時計を待っている間に見えたまま残る発生が、新しく全部隠した予測も外れた対応報に数える（無いと解放の機会が無くなり、VPOA50 が自分の期限の内でも出ない、P4-BF-AC04 (5)）。
+    // 残るかは見える形で決める（自分の続報が発生に全部隠れたら、残っていない）。時計を待っている間に見えたまま残る発生が、新しく全部隠した予測も外れた対応報に数える（無いと解放の機会が無くなり、VPOA50 が自分の期限の内でも出ない、P4-BF-AC04 (5)）。
     // 隠した予測の待っている通知は外さない（この発生は鳴らないので、外すと一度も鳴らない。P4-UBN-AC03 (4)・P4-BF-AC07 (14)）。
-    const covered = new Set(kept?.effective !== "active" || !visible(kept) ? [] : [...codesOf(kept.items, "linearRainObserved")].flatMap((code) => indexOf(result.currents).predicted.get(`${operation}|${code}`) ?? []));
+    const left = shownIn(result.currents, kept), covered = new Set(left?.effective !== "active" ? [] : [...codesOf(left.items, "linearRainObserved")].flatMap((code) => indexOf(result.currents).predicted.get(`${operation}|${code}`) ?? []));
     const hidden = [...covered].map((at) => result.currents[at]).filter((item) => shownIn(state.currents, item) != null && shownIn(result.currents, item) == null);
-    const freed = orphansOf(result.currents, candidate.cancelled || found.value.headType === "VPBS50" && kept?.headType === "VPBS50" && visible(kept) && kept.eventId === found.value.eventId ? hidden : [found.value, ...hidden], now);
-    return vanished([], freed.size === 0 ? result : { ...result, currents: result.currents.map((item) => freed.get(item) ?? item) }, [...from == null ? [[found.value, kept, "expired"] as const] : [[found.value, null, "expired"] as const, ...visible(kept) ? [[null, kept] as const] : []], ...freed], "semantic"); // 遅着の採用で消える自分の系列の記録は expired（P4-RL-D-LATE=B）
+    const freed = orphansOf(result.currents, candidate.cancelled || found.value.headType === "VPBS50" && left?.headType === "VPBS50" && left.eventId === found.value.eventId ? hidden : [found.value, ...hidden], now);
+    return vanished([], freed.size === 0 ? result : { ...result, currents: result.currents.map((item) => freed.get(item) ?? item) }, [...from == null ? [[found.value, kept, "expired"] as const] : [[found.value, null, "expired"] as const, ...left != null ? [[null, kept] as const] : []], ...freed], "semantic"); // 遅着の採用で消える自分の系列の記録は expired（P4-RL-D-LATE=B）
   }
 
   // P3-C12-CAPACITY=A・P3-C12-EVICT-OPERATION: 退去は入力の前の配列から 1 件を決め、作用は残った記録に当てる。
@@ -422,7 +422,7 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
     values = remaining;
   }
   // P3-UM-AC04: 通知の判定の比べ。compare・compareKeys は自分の記録の印に書く。
-  next = noticeChange(found?.value ?? null, next).after;
+  next = noticeChange(existing, next).after;
   const face = faceOf(values, next, found?.at);
 
   // 置換・alias・対応報の取消（P3-C12-REPLACE=B・P3-C12-ALIAS=A・P3-C12-COUNTERPART-CANCEL=B）。edits は values の位置ごとの新しい記録（null は除く）。
