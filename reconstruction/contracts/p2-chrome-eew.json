@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "771dd62ba548d05c8aa6d7b4ad60b51592733d84b8b3f2979ad3286874dc5fe5",
+    "sha256": "7f53340c9eea5512d72f2050fb236ab10006704148fdfa4fddd5ce5f178aac94",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -417,7 +417,7 @@
       },
       {
         "id": "P2-A9-AC02",
-        "requirement": "前景Chrome、1440×900 CSS px、DPR 2で、対象snapshotのEEW cardとその入力が実際に持つ予想震度区域が同じ更新で表示されたT5/T6候補marker（固定名はAC06）を出す。9区域paintはVXSE43の採用snapshotに限定する。VXSE45 expected:O09:12の区域集合は空で他報の9区域を補完せず、map空状態（旧塗り除去）のmarkerと全体予想最大震度3のcardを対応付ける。T6正式時刻はA10がChrome traceと画面記録で検証し、DOM更新やrAF callbackだけを実paint証拠にしない。取得元はA8が運ぶA4 EewUnitView.current[].predictionに統一し、全体最大はmaximum、区域なしはareaCoverage=noneとareas=[]、未知値はmaximum.from/toおよびareas[].intensity.from/toのMaterialValue.kind=unknownで区別する。ブラウザがA8の運ぶA4 EewUnitViewを直接読むのはP2の計測（E01）専用とし、P4ではB08がunitの意味viewを閉じた表示語彙へ射影したものだけをブラウザが読む形に置き換える。A9のブラウザ側の読み方をP4の手本にしない",
+        "requirement": "前景Chrome、1440×900 CSS px、DPR 2で、対象snapshotのEEW cardとその入力が実際に持つ予想震度区域が同じ更新で表示されたT5/T6候補marker（固定名はAC06）を出す。9区域paintはVXSE43の採用snapshotに限定する。VXSE45 expected:O09:12の区域集合は空で他報の9区域を補完せず、map空状態（旧塗り除去）のmarkerと全体予想最大震度3のcardを対応付ける。T6正式時刻はA10がChrome traceと画面記録で検証し、DOM更新やrAF callbackだけを実paint証拠にしない。取得元はA8が運ぶA4 EewUnitView.current[].predictionに統一し、全体最大はmaximum、区域なしはareas=[]、未知値はmaximum.from/toおよびareas[].intensity.from/toのMaterialValue.kind=unknownで区別する。ブラウザがA8の運ぶA4 EewUnitViewを直接読むのはP2の計測（E01）専用とし、P4ではB08がunitの意味viewを閉じた表示語彙へ射影したものだけをブラウザが読む形に置き換える。A9のブラウザ側の読み方をP4の手本にしない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -602,7 +602,7 @@
       }
     ],
     "artifactRequirements": [
-      "A4 AC02の参照: A8が運ぶEewUnitView.current[]のprediction/sourceは最新報のraw・出典、retainedPrediction.prediction/sourceは報単位の既知保持根拠として区別して読む。保持根拠を最新rawやAC02/AC03の区域paint期待へ混入・合成しない。fieldがないとunknown続報の保持根拠と最新報を区別できない",
+      "A4 AC02の参照: A8が運ぶEewUnitView.current[]のprediction/sourceは最新報のraw・出典、前の報の予測の欄は無い（P4-EEW-EXPIRY-001）",
       "native EventSourceで足りる。独自SSE client、state manager、router、component frameworkを追加しない",
       "A8 DisplaySnapshotだけをimportする。A9独自wire schemaがあると再接続置換とsequence照合が二重化する",
       "A9は固定名marker（fleq:p2:eew:T5、fleq:p2:eew:T6-candidate）とCDP経由のclock probe応答だけを出し、A10がtrace/manifest型へ変換する。型はA10のcontracts型をtype importするだけで、A10実装をimportしない。A9独自trace/manifestがあると正式測定の相関式が分岐する",

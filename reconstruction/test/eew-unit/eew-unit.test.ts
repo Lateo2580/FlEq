@@ -15,7 +15,7 @@ import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
-import { intentUpdateOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { eewUnitCodec, reduceEewUnit, toEewView } from "../../src/units/eew/eew-unit";
 import { freshState } from "../../src/units/notice-mark";
 import { fixtureDriver, recordingNotificationAdapter } from "../checkpoint-shutdown/runtime-fixture";
@@ -310,6 +310,16 @@ describe("P2 EEW unit", () => {
     const rebound = receive(lower.state, decodeFixture("37_01_02_240613_VXSE43", "VXSE43", (xml) =>
       xml.replace("<Serial>2</Serial>", "<Serial>4</Serial>")));
     expect(rebound.intents).toEqual([]);
+    // P4-EEX-T01 (2): 鳴らさなかった VXSE43 の 6弱 を「知らせた」と数えない。区域は 3 通とも同じ（区域の増えで鳴らない）。
+    const switched = (family: "VXSE43" | "VXSE45", maximum: string, seconds: number, serial: number) => decodeFixture("37_01_01_240613_VXSE43", family, (xml) =>
+      sentLater(xml, seconds).replace("<Serial>1</Serial>", `<Serial>${serial}</Serial>`)
+        .replace("<ForecastInt><From>5-</From><To>5-</To></ForecastInt>", `<ForecastInt><From>${maximum}</From><To>${maximum}</To></ForecastInt>`));
+    const warned45 = receive(emptyState(), switched("VXSE45", "5-", 1, 1), BASE_TIME + 1_000);
+    const silent43 = receive(warned45.state, switched("VXSE43", "6-", 6, 1), BASE_TIME + 6_000);
+    const raised45 = receive(silent43.state, switched("VXSE45", "6-", 9, 2), BASE_TIME + 9_000);
+    expect([warned45, silent43, raised45].map((step) => step.intents.map((item) => [item.channel, item.payload.level])))
+      .toEqual([[["desktop", "critical"], ["sound", "critical"]], [], [["desktop", "critical"], ["sound", "critical"]]]);
+    expect(raised45.intents[0].payload.body).toMatch(/^続報: /);
   });
 
   it("P2-A4-T11 contractBoundary / R36: new warning area notifies once", () => {
@@ -331,6 +341,13 @@ describe("P2 EEW unit", () => {
       xml.replace("<Serial>1</Serial>", "<Serial>6</Serial>").replaceAll("<Code>622</Code>", "<Code>1000</Code>")));
     expect(unsupported.decisions[0].decision).toBe("changed");
     expect(unsupported.intents).toEqual([]);
+    // P4-EEX-T01 (1): 揺れの実測から出す警報の番号 19 の区域も、新しく警報に入れば 1 回だけ鳴る。
+    const measured = (serial: number) => decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml.replace("<Serial>1</Serial>", `<Serial>${serial}</Serial>`)
+      .replaceAll("<Code>622</Code>", "<Code>998</Code>").replace("<Code>11</Code>", "<Code>19</Code>"));
+    const measuredFirst = receive(unsupported.state, measured(7));
+    expect(measuredFirst.intents.map((item) => [item.channel, item.payload.level])).toEqual([["desktop", "critical"], ["sound", "critical"]]);
+    expect(measuredFirst.intents[0].payload.body).toMatch(/^続報: /);
+    expect(receive(measuredFirst.state, measured(8)).intents).toEqual([]);
   });
 
   it("P2-A4-T11 contractBoundary / R36: warning area history is bounded by the 1000 normalized codes", () => {
@@ -469,7 +486,7 @@ describe("P2 EEW unit", () => {
     expect(receive(state, cancelled43).decisions[0]).toMatchObject({ decision: "changed" });
     expect(receive(emptyState(), cancelled44).decisions[0]).toMatchObject({ decision: "rejected" });
     const regionless = receive(emptyState(), regionless45);
-    expect(regionless.state.current[0]?.prediction).toMatchObject({ areaCoverage: "none", areas: [] });
+    expect(regionless.state.current[0]?.prediction).toMatchObject({ areas: [] });
 
     const cases: readonly (readonly [DecodedMaterial, string])[] = [
       [{ ...first, xml: { ...first.xml,
@@ -565,7 +582,7 @@ describe("P2 EEW unit", () => {
     }
   });
 
-  it("P2-A4-T02 acceptance / AC02: serial, terminal, cancellation, retained prediction and 511/512/513", () => {
+  it("P2-A4-T02 acceptance / AC02: serial, terminal, cancellation, unknown follow-up and 511/512/513", () => {
     const first = decodeFixture("37_01_01_240613_VXSE43", "VXSE43");
     const second = decodeFixture("37_01_02_240613_VXSE43", "VXSE43");
     const cancelled = decodeFixture("37_01_03_240613_VXSE43", "VXSE43");
@@ -581,7 +598,6 @@ describe("P2 EEW unit", () => {
     const unknown = decodeFixture("37_01_02_240613_VXSE43", "VXSE43", (xml) =>
       xml.replace(/<(From|To)>[^<]*<\/(From|To)>/g, "<$1>不明</$1>"));
     const unknownStep = receive(state, unknown);
-    expect(unknownStep.state.current[0].retainedPrediction).toEqual({ prediction: state.current[0].prediction, source: state.current[0].source });
     expect(unknownStep.state.current[0].source.serialRaw).toBe("2");
     expect(unknownStep.state.current[0].prediction.maximum.from).toMatchObject({ raw: "不明" });
     expect(unknownStep.state.gates[0].serial).toBe(2);
@@ -642,13 +658,11 @@ describe("P2 EEW unit", () => {
             }, inputId);
           const latest = (serial: number, values: readonly string[], known?: string) => receive(emptyState(), material(serial, values, known)).state.current[0];
           const first = receive(emptyState(), material(1, ["5-"])).state;
-          const evidence = { prediction: first.current[0].prediction, source: first.current[0].source };
           let state = first;
           for (const [serial, values] of [[2, pattern], [3, [...pattern].reverse()], [4, ["unknown"]]] as const) {
             const raw = latest(serial, values);
-            expect(raw.retainedPrediction).toBeNull(); // No earlier known report.
             const step = receive(state, material(serial, values));
-            expect(step.state.current[0]).toEqual({ ...raw, retainedPrediction: evidence });
+            expect(step.state.current[0]).toEqual(raw);
             expect(step.outcomes[0].subjects[0]).toMatchObject({ source: raw.source, facts: { prediction: raw.prediction } });
             const bounds = [raw.prediction.maximum, ...raw.prediction.areas.map((area) => area.intensity)];
             const kinds = bounds.flatMap((value) => [value.from.kind, value.to.kind]);
@@ -661,12 +675,7 @@ describe("P2 EEW unit", () => {
           for (const known of ["3", "5-", "3以下"]) {
             const recovered = receive(state, material(5, pattern, known));
             expect(recovered.state.current[0]).toEqual(latest(5, pattern, known));
-            expect(recovered.state.current[0].retainedPrediction).toBeNull();
             expect(receive(recovered.state, material(5, pattern, known, "known-retry")).state).toBe(recovered.state);
-            const unknown = receive(recovered.state, material(6, ["unknown"]));
-            expect(unknown.state.current[0].retainedPrediction).toEqual({
-              prediction: recovered.state.current[0].prediction, source: recovered.state.current[0].source,
-            });
           }
           cases++;
         }
@@ -728,8 +737,6 @@ describe("P2 EEW unit", () => {
       .replace("<Serial>1</Serial>", "<Serial>2</Serial>")
       .replace(/<(From|To)>[^<]*<\/(From|To)>/g, "<$1>不明</$1>"));
     const normalState = { ...receive(full, heldInput).state, intents: [pendingIntent(full.current[0].subject)] };
-    expect(normalState.current.find((item) => item.subject === full.current[0].subject)?.retainedPrediction)
-      .toEqual({ prediction: full.current[0].prediction, source: full.current[0].source });
     for (const operation of operations) {
       const attempted = material(9000, operation);
       const refused = receive(normalState, attempted);
@@ -1170,7 +1177,7 @@ describe("P2 EEW unit", () => {
       semanticUnavailable: 0, deliverySummary: "N/A: A8 not connected" });
   });
 
-  it("P2-A4-T11 regression / AC02: same-version corrections compare received raw before retention", () => {
+  it("P2-A4-T11 regression / AC02: same-version corrections compare received raw", () => {
     for (const operation of ["normal", "training", "test"] as const)
       for (const family of ["VXSE43", "VXSE45"] as const) {
         const correction = (xml: string): string => withOperation(xml, operation)
@@ -1198,7 +1205,6 @@ describe("P2 EEW unit", () => {
           }] });
           expect(step.state.gates[0].source.inputId).toBe(material.inputId);
           expect(step.state.current[0].prediction.maximum).toMatchObject({ from: { raw: from }, to: { raw: to } });
-          expect(step.state.current[0].retainedPrediction).toBeNull();
           const repeated = receive(step.state, decodeFixture("37_01_01_240613_VXSE43", family, (xml) => sentLater(change(xml)), "correction-redelivery"));
           expect(repeated.state).toBe(step.state);
           expect(repeated.outcomes).toEqual([]);
@@ -1227,7 +1233,7 @@ describe("P2 EEW unit", () => {
     for (const [scope, change] of cases) {
       const material = decodeFixture("37_01_02_240613_VXSE43", "VXSE43", change, `unknown-${scope}`);
       const step = receive(initial, material);
-      expect(step.state.current[0]).toMatchObject({ source: { serialRaw: "2" }, retainedPrediction: null });
+      expect(step.state.current[0]).toMatchObject({ source: { serialRaw: "2" } });
       expect(step.state.current[0].prediction.maximum.from.kind).toBe(scope === "maximum" ? "unknown" : "text");
       expect(step.state.current[0].prediction.areas[0].intensity.from.kind).toBe(scope === "area" ? "unknown" : "text");
       expect(step.outcomes[0].subjects[0]).toMatchObject({ source: { serialRaw: "2" } });
@@ -1235,7 +1241,7 @@ describe("P2 EEW unit", () => {
     }
   });
 
-  it("P2-A4-T12 acceptance / AC02,04 R13: report-level evidence updates, clears and never revives on restore", () => {
+  it("P2-A4-T12 acceptance / AC02,04 R13: unknown and partial follow-ups show the latest report", () => {
     for (const operation of ["normal", "training", "test"] as const)
       for (const regionless of [false, true]) {
         const family = regionless ? "VXSE45" : "VXSE43";
@@ -1249,32 +1255,28 @@ describe("P2 EEW unit", () => {
               : value.replace(/<Pref>[\s\S]*?<\/Pref>/, (pref) => pref.replace("<To>不明</To>", `<To>${to}</To>`));
             return value;
           }, `${operation}-${serial}-${mode}-${to}`);
-        const known = receive(emptyState(), material(1, "known")).state.current[0];
         let state = receive(emptyState(), material(1, "known")).state;
         for (const serial of [2, 3]) {
           const step = receive(state, material(serial, "unknown"));
           expect(step.state.current[0].source.serialRaw).toBe(String(serial));
           expect(step.state.current[0].prediction.maximum.from).toMatchObject({ kind: "unknown" });
-          expect(step.state.current[0].retainedPrediction).toEqual({ prediction: known.prediction, source: known.source });
           expect(step.outcomes[0].subjects[0].facts.prediction).toEqual(step.state.current[0].prediction);
+          // P4-EEX-T07: 「不明」の続報は鳴らず、前の予測と区域があるかの欄は画面へ送る値にも無い。
+          expect(step.intents).toEqual([]);
+          expect(JSON.stringify(toEewView(step.state))).not.toMatch(/retainedPrediction|areaCoverage/);
           state = step.state;
         }
         const partial = receive(state, material(4, "partial"));
-        expect(partial.state.current[0].retainedPrediction).toBeNull();
         const corrected = receive(partial.state, material(4, "partial", "6+"));
         expect(corrected.decisions[0]).toMatchObject({ decision: "changed", change: "semantic" });
         expect(corrected.outcomes[0].subjects[0].facts.prediction).toEqual(corrected.state.current[0].prediction);
         expect(receive(corrected.state, material(4, "partial", "6+")).state).toBe(corrected.state);
         const held = receive(corrected.state, material(5, "unknown"));
-        expect(held.state.current[0].retainedPrediction).toEqual({
-          prediction: corrected.state.current[0].prediction, source: corrected.state.current[0].source,
-        });
         expect(toEewView(held.state).current[0]).toEqual(held.state.current[0]);
         expect(receive(held.state, material(4, "partial")).state).toBe(held.state);
         const restored = reduceEewUnit(held.state, { kind: "restore", persisted: eewUnitCodec.encode(held.state), clock: clock(BASE_TIME) });
         expect(restored.state.current).toEqual([]);
         const afterRestore = receive(restored.state, material(6, "unknown"));
-        expect(afterRestore.state.current[0].retainedPrediction).toBeNull();
         const terminalBase = operation === "normal" ? afterRestore.state : held.state;
         const terminalSerial = operation === "normal" ? 6 : 5;
         const ended = receive(terminalBase, decodeFixture("37_01_03_240613_VXSE43", family, (xml) =>
@@ -1838,7 +1840,7 @@ describe("P4 EEW without Intensity", () => {
   type JsonValue = import("../../contracts/p2-shared-runtime.types").JsonValue;
   const isList = (value: JsonValue | undefined): value is readonly JsonValue[] => Array.isArray(value);
   const missing = { kind: "missing" };
-  const unknownPrediction = { maximum: { from: missing, to: missing, condition: null, description: null }, areaCoverage: "none", areas: [] };
+  const unknownPrediction = { maximum: { from: missing, to: missing, condition: null, description: null }, areas: [] };
   const reportOf = (step: ReturnType<typeof receive>) => {
     const outcome = step.outcomes[0];
     if (outcome == null || outcome.kind !== "accepted") throw new Error("no accepted outcome");
@@ -1867,7 +1869,7 @@ describe("P4 EEW without Intensity", () => {
   });
 
   // 受入条件 P4-ENI-AC03: 通知はほかの EEW と同じ判定で、本文の最大予測震度は既定の「不明」。
-  it("P4-ENI-T02 acceptance / AC03: notifies like any EEW, once per report, and keeps the earlier prediction", () => {
+  it("P4-ENI-T02 acceptance / AC03: notifies like any EEW, once per report, and shows the latest prediction", () => {
     const forecast = decodeFixture("77_01_01_240613_VXSE45", "VXSE45", noIntensity);
     const first = receive(emptyState(), forecast);
     expect(first.intents.map((item) => [item.channel, item.payload.level])).toEqual([["desktop", "warning"], ["sound", "warning"]]);
@@ -1878,8 +1880,7 @@ describe("P4 EEW without Intensity", () => {
     const known = receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45"));
     const later = receive(known.state, decodeFixture("77_01_03_240613_VXSE45", "VXSE45", noIntensity));
     expect(later.intents).toEqual([]);
-    expect(later.state.current[0].retainedPrediction)
-      .toEqual({ prediction: known.state.current[0].prediction, source: known.state.current[0].source });
+    expect(later.state.current[0].prediction).toEqual(unknownPrediction);
   });
 
   // 契約境界 P4-ENI-AC01・AC02: 断るのは Intensity があって Forecast か全体の ForecastInt が無い報と、Intensity の開き閉じの tag だけが欠けた報。
@@ -1964,7 +1965,7 @@ describe("P4-EEW-T01 acceptance / P4-EEW-AC01: terminal currents (表 §3・§9.
     const cancel = p4Receive(n43.state, p4Report("VXSE43", "cancel", 30), 31);
     expect(cancel.state.current).toHaveLength(1);
     expect(cancel.state.current[0]).toMatchObject({ terminal: true, source: { infoTypeRaw: "取消" }, hypocenterName: n43.state.current[0].hypocenterName,
-      cancel: { reportDateTimeRaw: "2024-04-17T23:14:59+09:00", text: P4_HEADLINE }, prediction: { areas: [], areaCoverage: "none" }, reportAreas: [], magnitude: null });
+      cancel: { reportDateTimeRaw: "2024-04-17T23:14:59+09:00", text: P4_HEADLINE }, prediction: { areas: [] }, reportAreas: [], magnitude: null });
     expect(p4Gate(cancel.state, "VXSE43")).toBe(p4At(30) + 600_000);
     const n45 = p4Receive(emptyState(), p4Report("VXSE45", "live", 0), 1);
     const other = p4Receive(n45.state, p4Report("VXSE43", "cancel", 30), 31);
@@ -1989,13 +1990,20 @@ describe("P4-EEW-T01 acceptance / P4-EEW-AC01: terminal currents (表 §3・§9.
     expect(c45.state.current.map((item) => [item.subject, item.cancel?.reportDateTimeRaw])).toEqual([[p4Subject("VXSE45"), "2024-04-17T23:14:54+09:00"]]);
     const f45 = p4Receive(emptyState(), p4Report("VXSE45", "final", -3), 1);
     expect(p4Receive(f45.state, p4Report("VXSE43", "cancel", 10), 11).state.current[0].cancel?.reportDateTimeRaw).toBe("2024-04-17T23:14:56+09:00");
+    // P4-EEX-T01 (3): 生きている 2 種類のうち、報の時刻の新しい側を写す。どちらの種類が古くても、どちらを先に受けても同じ。
+    for (const [older, newer] of [["VXSE43", "VXSE45"], ["VXSE45", "VXSE43"]] as const)
+      for (const received of [[[older, 0], [newer, 10]], [[newer, 10], [older, 0]]] as const) {
+        const both = received.reduce((state, [family, seconds]) => p4Receive(state, p4Report(family, "live", seconds), 11).state, emptyState());
+        expect(p4Live(both)).toBe(2);
+        expect(p4Receive(both, p4Report("VXSE43", "cancel", 20), 21).state.current.map((item) => item.cancel?.reportDateTimeRaw)).toEqual(["2024-04-17T23:15:09+09:00"]);
+      }
   });
 
   it("S10・(j): after a cancel a newer report is a fresh current, the same cancel and final are duplicates, expiry only removes", () => {
     const n43 = p4Receive(emptyState(), p4Report("VXSE43", "live", 0), 1);
     const cancel = p4Receive(n43.state, p4Report("VXSE43", "cancel", 10), 11);
     const fourth = p4Receive(cancel.state, p4Report("VXSE43", "live", 20), 21);
-    expect([fourth.state.current[0].terminal, fourth.state.current[0].retainedPrediction ?? null]).toEqual([false, null]);
+    expect(fourth.state.current[0].terminal).toBe(false);
     expect(fourth.outcomes[0]).toMatchObject({ subjects: [{ transition: "activated" }] });
     expect(p4Receive(cancel.state, p4Report("VXSE43", "cancel", 10), 12).decisions[0]).toMatchObject({ reason: "duplicate" });
     const final = p4Receive(emptyState(), p4Report("VXSE43", "final", 0), 1);
@@ -2301,5 +2309,42 @@ describe("P3-EEW-WARNING43-001 the first switch report after a VXSE45 (R1 §3.1)
       ({ ...item, attempts: 1, nextAttemptAt: p4At(16), disposition: "expired" as const, lossReason: "notificationExpired" as const })) });
     const later = receive(expired.state, decodeFixture("77_01_04_240613_VXSE45", "VXSE45"), p4At(17));
     expect(later.intents).toEqual([]);
+  });
+});
+
+describe("P4-EEW-EXPIRY-001 発表・取消の別が読めない報", () => {
+  const infoType = (to: string) => (xml: string) => xml.replace(/<InfoType>[^<]*<\/InfoType>/, to);
+  const second = decodeFixture("37_01_02_240613_VXSE43", "VXSE43");
+  const at2 = Date.parse("2024-04-17T23:15:10+09:00"), at3 = Date.parse("2024-04-17T23:17:00+09:00");
+  const warned = receive(receive(emptyState(), decodeFixture("37_01_01_240613_VXSE43", "VXSE43")).state, second, at2).state;
+
+  it("P4-EEX-T06 regression / AC05 (1)(2)(3): a cancel whose InfoType is unreadable is refused, and surrounding white space is ignored", () => {
+    for (const broken of ["<InfoType>取り消し</InfoType>", "<InfoType></InfoType>", ""]) {
+      const step = receive(warned, decodeFixture("37_01_03_240613_VXSE43", "VXSE43", infoType(broken)), at3);
+      expect(step.decisions[0]).toMatchObject({ decision: "rejected", reason: "requiredStructureInvalid" });
+      expect(step.state).toBe(warned);
+    }
+    const cancelled = receive(warned, decodeFixture("37_01_03_240613_VXSE43", "VXSE43", infoType("<InfoType>\n取消\n</InfoType>")), at3);
+    expect(cancelled.state.current).toMatchObject([{ terminal: true, source: { infoTypeRaw: "取消" }, cancel: { reportDateTimeRaw: "2024-04-17T23:15:10+09:00" } }]);
+    const corrected = receive(warned, decodeFixture("37_01_02_240613_VXSE43", "VXSE43", (xml) => sentLater(infoType("<InfoType> 訂正 </InfoType>")(xml))), at2 + 1_000);
+    expect(corrected.intents.map((item) => item.payload.title)).toEqual(["[訂正] 緊急地震速報（警報）", "[訂正] 緊急地震速報（警報）"]);
+    // 震源だけ・震度だけの報は、別が読めなくても発表として受ける。
+    for (const dropped of [/<Intensity>[\s\S]*<\/Intensity>/, /<Earthquake>[\s\S]*<\/Earthquake>/]) {
+      const step = receive(emptyState(), decodeFixture("37_01_02_240613_VXSE43", "VXSE43", (xml) => infoType("<InfoType>取り消し</InfoType>")(xml).replace(dropped, "")), at2);
+      expect([step.decisions[0].decision, step.state.current.map((item) => item.terminal), step.intents.length]).toEqual(["changed", [false], 2]);
+    }
+  });
+
+  it("P4-EEX-T06 regression / AC05 (4): through the owner the refused cancel sounds once as unreadable and keeps the card of the second report", () => {
+    const empty = restoreOwner({ runId: "run", place: "urgent", clock: clock(at2), restored: { "U-E": { kind: "empty" }, "U-T": { kind: "empty" },
+      "U-Q": { kind: "empty" }, "U-N": { kind: "empty" }, "U-V": { kind: "empty" } } }, linkedUnitTable, linkedUnitCodecs).state;
+    const material = decodeFixture("37_01_03_240613_VXSE43", "VXSE43", infoType("<InfoType>取り消し</InfoType>"));
+    const step = receiveOwner({ ...empty, units: { ...empty.units, "U-E": { ...warned, intents: [] } } },
+      { runId: "run", inputId: material.inputId, result: { kind: "decoded", material } }, clock(at3), linkedUnitTable);
+    const eew = step.state.units["U-E"]!;
+    expect(eew.intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([
+      ["desktop", "critical", "緊急地震速報（読めない報）を受信"], ["sound", "critical", "緊急地震速報（読めない報）を受信"]]);
+    expect(eew.current).toEqual(warned.current);
+    expect(step.state.unreadable["U-E"]?.map((card) => [card.kind, card.reason])).toEqual([["unreadable", "requiredStructureInvalid"]]);
   });
 });

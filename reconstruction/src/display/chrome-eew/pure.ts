@@ -100,7 +100,7 @@ type EewCardView = Readonly<{
 
 const OPERATION_LABEL: Readonly<Record<Operation, string>> = { normal: "通常", training: "訓練", test: "試験" };
 
-// AC02/AC03/AC04: 取得元はA8が運ぶA4 EewCurrent.prediction/sourceに統一 (retainedPredictionは読まない)。
+// AC02/AC03/AC04: 取得元はA8が運ぶA4 EewCurrent.prediction/sourceに統一。
 // geometryは9区域のrect lookupだけに使い、無いcodeは塗らない。
 function buildEewCard(current: EewCurrent): EewCardView {
   const max = intensityView(current.prediction.maximum);

@@ -489,7 +489,7 @@ describe("P3-FINAL-GATE-001 scene tool fixes (3b3)", () => {
   it("(iii) EEW prediction areas carry the place name of the same code from the report areas, or keep the code", () => {
     // 実不具合: 予測の地域が code ごと落ちて地名が無く、reportAreas の lgInt の 0 を震度 0 と読ませた。
     const intensity = (to: string) => ({ from: to, to, condition: null, description: null });
-    const prediction = { maximum: intensity("5-"), areaCoverage: "present", areas: [{ code: "390", intensity: intensity("5-") }, { code: "391", intensity: intensity("4") }] };
+    const prediction = { maximum: intensity("5-"), areas: [{ code: "390", intensity: intensity("5-") }, { code: "391", intensity: intensity("4") }] };
     const reportAreas = [{ code: "390", name: "高知県西部", lgInt: null, arrivalTimeRaw: null }, { code: "391", name: null, lgInt: null, arrivalTimeRaw: null }];
     expect(viewOf("eew", { eew: full("U-E", { current: [{ warningClass: "warning", source: source(0), prediction, reportAreas }] }) })).toMatchObject({
       current: [{ prediction: { areas: [{ name: "高知県西部", intensity: intensity("5-") }, { 地域コード: "391", intensity: intensity("4") }] } }] });

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "d451e82ea7213cba3dfcb0e63fd2a767fd5bd879952864279171534ade7f19dd",
+    "sha256": "8cab73aa6ce9d05529df09219fd6a617baf9751eeff42093a65b4dcdd9045fcf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -401,7 +401,7 @@
         "referenceIds": [
           "P4-EEX-AC01"
         ],
-        "behavior": "2 つの地震を 3 分ずらして受け、先の 10 分ちょうどと後の 10 分ちょうどの 2 回、期限を当てる。カードと版の記録の残り方を見る"
+        "behavior": "2 つの地震を 3 分ずらして受け、先の 10 分ちょうどと後の 10 分ちょうどの 2 回、期限を当てる。カードと版の記録の残り方を見る。新しい試験は足していない: 同じ壊し方（隣のカードも消す・隣の版の記録も消す・隣の期限を失う）で、eew-unit.test.ts の P3-EVICT-T01・P3-LIFE-T01・P3-LIFE-T02 のどれかが落ちる"
       },
       {
         "testId": "P4-EEX-T03",
@@ -441,7 +441,7 @@
         "referenceIds": [
           "P4-EEX-AC06"
         ],
-        "behavior": "P3-VAT-T03 と P2-A4 の既存の試験を、欄の無い形で通す。予測が全部「不明」の続報で、現況は最新の報の「不明」、通知は 0、画面へ送る値に 2 つの欄が無い"
+        "behavior": "P3-VAT-T03 と P2-A4 の既存の試験を、欄の無い形で通す。予測が全部「不明」の続報で、現況は最新の報の「不明」、通知は 0、画面へ送る値に 2 つの欄が無い（P2-A4-T12 の「不明」の続報で見る）"
       }
     ],
     "requiredCommands": [

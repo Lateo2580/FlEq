@@ -387,7 +387,7 @@ nextDeadline(state): Deadline | null
 
 | ID / モジュール | 主な責務・公開結果 | fixture・期待 decision | 保存単位・期限 | 非対象 |
 |---|---|---|---|---|
-| M01 `eew` | VXSE43/45、報番号、終端、取消、予想震度と保持根拠 | O01/O02/O09。重複抑制、unknown 続報で誤降格しない | U-E。current は N、intent は D | 地震観測、永続 EEW current |
+| M01 `eew` | VXSE43/45、報番号、終端、取消、予想震度（前の予測は持たない、`P4-EEW-EXPIRY-001`） | O01/O02/O09。重複抑制、unknown 続報で誤降格しない | U-E。current は N、intent は D | 地震観測、永続 EEW current |
 | M02 `earthquake` | EventID ごとの観測・訂正、日次履歴、強震保持根拠 | O01/O07。取消と復元後 unknown | U-Q。既存地震期限を明示移植 | 別 quake map store |
 | M03 `long-period` | VXSE62、長周期値・観測根拠 | O01/O02/O07 | U-Q。36時間の gate retention を基準 | 震度 rank との混同 |
 | M04 `tsunami` | VTSE41 警報、VTSE51/52 観測系列、区域・観測点取消 | O01/O05/O07 | U-T。family ごとの期限 | 全分野への fragment merge 一般化 |
@@ -471,7 +471,7 @@ byte 予算は**開始値**だ。P1〜P3 で最大正常入力・同時最大状
 
 | 単位 | 内容 | 保存するもの | 保存しないもの | 1世代の開始 byte 予算 |
 |---|---|---|---|---:|
-| U-E `eew` | EEW | 期限付き intent、EventID ごとの通知の印（配送済み／失効の記録の代わり、`P3-NOTICE-LEDGER-001` の P3-NL-AC04） | active EEW、予測保持 latch、実行中 gate | 2 MiB（2026-10-22 `P3-NOTICE-LEDGER-001` で印 2,048 件の分を足した、P3-NL-AC04 の (8)。当初 256 KiB） |
+| U-E `eew` | EEW | 期限付き intent、EventID ごとの通知の印（配送済み／失効の記録の代わり、`P3-NOTICE-LEDGER-001` の P3-NL-AC04） | active EEW、実行中 gate | 2 MiB（2026-10-22 `P3-NOTICE-LEDGER-001` で印 2,048 件の分を足した、P3-NL-AC04 の (8)。当初 256 KiB） |
 | U-Q `seismic` | 地震・長周期 | 有効観測、出典、取消記憶、強震保持の根拠、必要な当日履歴、intent | 描画 path、カード配置、別地図 snapshot | 4 MiB（器は K7・K8 の作者裁定で広げた 5,374,354 byte、`P3-UNIT-Q-001` の P3-C7-RES-01） |
 | U-T `tsunami` | 津波警報・観測 | EventID 別警報、区域状態、VTSE51/52 の独立観測系列、station記憶、取消、intent | 表示用複製、復旧用 REST queue | 4 MiB（器は 2026-10-22 の作者裁定 P3-NL-D-CAPACITY=A で印の分を足し、`P3-EXPIRY-FORM-001` で期限の印の予約〔1,024×21〕を足した 4,698,345 byte、P3-C5-RES-01） |
 | U-N `nankai` | 南海トラフ | 現況、現況更新の出典・取消記憶、intent、情報系列（全文、`P3-UNIT-N-SERIES-001`） | 説明だけの報の永続 current | 2.5 MiB（`P3-UNIT-N-SERIES-001`、2,621,440 byte。前は 288 KiB〔2026-10-10 作者裁定 P3-AUTH-D-N-BUDGET=A、K2〕、当初 256 KiB） |
@@ -496,7 +496,7 @@ RC には21 route がある。以下は全21 route を網羅し、意味の異�
 | `legacyCounterpart` / VPOA50 | M17 | U-B | lifecycle D、相関待ち N | raw由来速報、VPBS50へのalias、取消・置換記憶、intent | RC:123、PM:1067、`standby-state-store.ts:3337` |
 | `legacyCounterpart` / VPNO50 の区域解除 | M06 | U-W | 終了記憶 D | 対象区域の特別警報終了、官署watermark、base/partial合成、intent | PM:378–453、PM:1062–1076 |
 | `legacyCounterpart` / その他VPNO50 | M18 | U-W | N | U-W が受けて状態・通知を作らない（区域解除以外の VPNO50、P3-C13-VPNO50=A）。気象 current を推測で変更しない | RF:271–289、PM:1074 |
-| `eew` / VXSE43/45 | M01 | U-E | current/gate N、intent D | EventID と family の報番号、終端、取消、実行中予測保持、該当intent | RC:133、RF:122–143 |
+| `eew` / VXSE43/45 | M01 | U-E | current/gate N、intent D | EventID と family の報番号、終端、取消、該当intent | RC:133、RF:122–143 |
 | `volcano` / VFVO50/51/VFSVii | M14 | U-V | D | 対象火山の alert、非数値警報、出典、取消、intent | RC:139、RF:651–670 |
 | `volcano` / VFVO52/56 | M15 | U-V | D | eruption、EventID逆引き、空コード取消、provenance、intent | RF:672–693 |
 | `volcano` / VFVO54/55 | M16 | U-V | D | 共通 ashfall、54/55 variant、取消、期限、未配送intent | RF:315–335 |
