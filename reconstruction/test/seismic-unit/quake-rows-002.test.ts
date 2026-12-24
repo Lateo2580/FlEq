@@ -185,18 +185,19 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
 
   // 契約境界 P4-UQR2-AC02 (3)・D-PAIR: 組の時刻を書き換えた直後の state と、それを保存・復元した state とで、容量の境界の両側の採否が同じ。
   // 内部の byte の和が 1 byte ずれると、実の世代がちょうど器の上限のときの採否が復元した state と食い違う。
+  // 書き換えで組の byte が変わるように、epoch ms が 13 桁になる 2001-09-09T10:46:40+09:00 を訂正がまたぐ日で流す。
   it("P4-UQR2-T02 contractBoundary / AC02 (3): the counted byte sum after a pair rewrite matches the restored state at the capacity edge", () => {
+    const D01 = (hm: string) => `2001-09-09T${hm}:00+09:00`, ms = Date.parse(D01("13:00"));
     const limit = seismicUnitCodec.maxEnvelopeBytes!;
     const generation = (state: SeismicUnitState) => serializedEnvelope({ schemaVersion: "p3-seismic-unit-v13", unit: "U-Q", generation: 0, capturedAt: 0,
       payload: seismicUnitCodec.encode(state) as JsonValue, sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES
       + UNREADABLE_CARDS_MAX_BYTES + state.intents.filter((item) => item.disposition === "pending").reduce((sum, item) => sum + deliveryGrowth(item), 0)
       + state.earthquakes.filter((item) => item.expiryPending !== true && item.contributions.some((entry) => entry.effective === "active")).length * PENDING_MARK_BYTES;
-    const ms = Date.parse(D27("13:00"));
     const pad = (length: number): EarthquakeEvent => ({ eventId: "PAD", operation: "normal", retainUntil: ms + 86_400_000, guard: { from: ms, on: 1 },
       contributions: [{ family: "VXSE52", title: "pad", headline: "x".repeat(length), targetDateTimeRaw: null, effective: "active", hypocenter: null, intensity: null, tsunamiComment: null,
-        source: { inputId: "pad", origin: "replay", operation: "normal", family: "VXSE52", subject: "normal/VXSE52/PAD", reportDateTimeRaw: D27("13:00"),
-          controlDateTimeRaw: D27("13:00"), serialRaw: "1", infoTypeRaw: "発表" } }] });
-    const target = decodeXml(vxse53({ eventId: "20261127130000", at: D27("13:00"), origin: D27("12:59"), maxInt: "3" }), "VXSE53");
+        source: { inputId: "pad", origin: "replay", operation: "normal", family: "VXSE52", subject: "normal/VXSE52/PAD", reportDateTimeRaw: D01("13:00"),
+          controlDateTimeRaw: D01("13:00"), serialRaw: "1", infoTypeRaw: "発表" } }] });
+    const target = decodeXml(vxse53({ eventId: "20010909130000", at: D01("13:00"), origin: D01("12:59"), maxInt: "3" }), "VXSE53");
     const outcome = (state: SeismicUnitState, deficit: number) => {
       // 退去できる記録を入力から外し（守りの立つ pad だけを置く）、容量の拒否が byte の和だけで決まるようにする。
       const bare = { ...state, earthquakes: [], intents: [] };
@@ -204,17 +205,17 @@ describe("P4-UQ-QUAKE-ROWS-002", () => {
       const step = receive({ ...bare, earthquakes: [pad(limit + deficit - generation(roomy))] }, target, clock(ms));
       return [step.decisions[0]?.decision, step.diagnostics.map((item) => item.reason), step.state.earthquakes.map((item) => item.eventId)];
     };
-    for (const ids of [["20261127120000"], ["20261127120000", "20261127120100"]]) {
+    for (const ids of [["20010909120000"], ["20010909120000", "20010909120100"]]) {
       let moved = emptyState();
-      for (const id of ids) moved = feed(moved, vxse53({ eventId: id, at: D27("12:01"), origin: D27("12:00") }));
-      moved = feed(moved, vxse53({ eventId: ids[0], at: D27("12:10"), origin: D27("11:50"), serial: 2, infoType: "訂正" }));
-      expect(day(moved).counted.map(([, key]) => key)).toEqual(ids.map((_, index) => tick(index === 0 ? "11:50" : "12:00")));
+      for (const id of ids) moved = feed(moved, vxse53({ eventId: id, at: D01("12:01"), origin: D01("12:00") }));
+      moved = feed(moved, vxse53({ eventId: ids[0], at: D01("12:10"), origin: D01("10:40"), serial: 2, infoType: "訂正" }));
+      expect(day(moved).counted.map(([, key]) => key)).toEqual(ids.map((_, index) => Date.parse(D01(index === 0 ? "10:40" : "12:00"))));
       const back = seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(moved))) as JsonValue);
       if (back.kind !== "restored") throw new Error(back.reason);
       const inside = [outcome(moved, 0), outcome(back.state, 0)], outside = [outcome(moved, 1), outcome(back.state, 1)];
       expect(inside[0]).toEqual(inside[1]);
       expect(outside[0]).toEqual(outside[1]);
-      expect(inside[0]).toEqual(["changed", [], ["PAD", "20261127130000"]]); // 上限ちょうどは採用
+      expect(inside[0]).toEqual(["changed", [], ["PAD", "20010909130000"]]); // 上限ちょうどは採用
       expect(outside[0]).toEqual(["capacityExceeded", ["capacityRejected"], ["PAD"]]); // 1 byte 超えは容量の拒否（退去できる記録は無い）
     }
   }, 60_000);

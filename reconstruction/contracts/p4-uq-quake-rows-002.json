@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "34584be21481cc475a1cc7bc111d406b382b5c7c",
-    "sha256": "d49fd35a0a055df05f0986bb763cd8323b7c8cebf032dda8c315cddf46857098",
+    "sha256": "2b8b70ccb8feb16988b5b1a4e6634670c7d72721dc417dc429f1bf927b372c2c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -567,7 +567,7 @@
           "P4-UQR2-AC07",
           "P4-UQR2-AC09"
         ],
-        "behavior": "受入条件（件数と日、守る条件）。表 §3.3 の場面のうち「T01」の印の物を、表 §3.2 の行ごとに 1 つ以上流す（B9・B10 は流さない）。字は seismic-fixture.ts の vxse53（発生時刻は origin、OriginTime の無い報は <OriginTime> を外した字、訂正・取消は infoType、recovery は decodeXml の origin）、VXSE52 は 33_12_01_240613_VXSE52、VXSE61 は telegram-foundation/phase7_5_VXSE61_20260728162718_d7e630bbb653、震度速報は 32-35_01_01_260824_VXSE51（全体の MaxInt は 3）の EventID・ReportDateTime・OriginTime・TargetDateTime を replaceTag で替えた字で、報の時刻を時計にして流す（日をまたぐ段は期限の入力を先に入れる、AC03 (9)）。各段の daily.normal の count・maxInt・counted と recent の EventID・cancelled が表のとおりで、各段の後に AC09 の I2〜I5 が成り立つ（I2・I3 は表の例外 E1・E2 を除く）。主な段: 13 は recovery で 0・null・[]・行 1（行の maxInt は 3、E2）、13' は live で 1・3。17 は 2,048 組の日の新しい地震で件数 2,049・組 2,048、その全取消で件数 2,049 のまま・行は cancelled。19（ヘルツ r0 の列）は 0 → 1・4・[[id,4]] → 同じ → 0・null・[]・行 cancelled → v11 で encode→JSON→decode して同じ daily。20（ヘルツ r1 の列）は 00:01 live の VXSE52（今日 00:00 発生）で 1・null・[[id,−1]] → 00:02 recovery の VXSE53（前日 23:55 発生・震度 4）で、日の判定は通らないが counted にあるので組と最大が 4 に上がり、行は変わらない → 00:03 live の VXSE61（今日 00:00 発生）で 1・4・[[id,4]]・行の maxInt 4。21（32 字の境界）は vxse53 の maxInt を (a) 空白 32 個＋「5-」、(b)「4」＋空白 31 個＋「x」にした今日の地震で、(a) 1・null・[[id,−1]]・行の maxInt は既知でない、(b) 1・4・[[id,4]]・行の maxInt は 4。22（B8）は今日の VXSE53 の全取消（0・null・[]・行 cancelled）の後に、Control/DateTime が新しい同じ取消を受けると、採用されて件数・最大・組・行が変わらない。3 の VXSE51 は 32-35_01_01_260824_VXSE51 の全体の MaxInt 3 のままで、前の日は 1・3。4（判断カード 10 巡目の表の 1 行目）は、今日 10:00 発生の地震（vxse53、震度 3）を受けた日の 00:20 に、32-35_01_03_100514_VXSE53 の EventID・ReportDateTime（00:20）・OriginTime（前の日 23:30）を replaceTag で替えた遠地の報を受けると、件数 1・行 1 本のまま（遠地の行は出ない）。20 の 1 段目の前に、別の EventID の今日発生の VXSE61 だけの地震（telegram-foundation/phase7_5_VXSE61_20260728162718_d7e630bbb653 の EventID・時刻を替えた字）を受け、件数 1・組 [[id,−1]]（場面 7、VXSE61 だけでも 1 件）。20 の件数はそれに 1 を足した値。11 は 01:20 の取り直しの訂正（震度 5弱）で件数 1・組 5・最大 5弱、行の maxInt は 3 のまま（D-MOVED=C）"
+        "behavior": "受入条件（件数と日、守る条件）。表 §3.3 の場面のうち「T01」の印の物を、表 §3.2 の行ごとに 1 つ以上流す（B9・B10 は流さない）。字は seismic-fixture.ts の vxse53（発生時刻は origin、OriginTime の無い報は <OriginTime> を外した字、訂正・取消は infoType、recovery は decodeXml の origin）、VXSE52 は 33_12_01_240613_VXSE52、VXSE61 は telegram-foundation/phase7_5_VXSE61_20260728162718_d7e630bbb653、震度速報は 32-35_01_01_260824_VXSE51（全体の MaxInt は 3）の EventID・ReportDateTime・OriginTime・TargetDateTime を replaceTag で替えた字で、報の時刻を時計にして流す（日をまたぐ段は期限の入力を先に入れる、AC03 (9)）。各段の daily.normal の count・maxInt・counted と recent の EventID・cancelled が表のとおりで、各段の後に AC09 の I2〜I5 が成り立つ（I2・I3 は表の例外 E1・E2 を除く）。主な段: 13 は recovery で 0・null・[]・行 1（行の maxInt は 3、E2）、13' は live で 1・3。17 は 2,048 組の日の新しい地震で件数 2,049・組 2,048、その全取消で件数 2,049 のまま・行は cancelled。19（ヘルツ r0 の列）は 0 → 1・4・[[id,4]] → 同じ → 0・null・[]・行 cancelled → v11 で encode→JSON→decode して同じ daily。20（ヘルツ r1 の列）は 00:01 live の VXSE52（今日 00:00 発生）で 1・null・[[id,−1]] → 00:02 recovery の VXSE53（前日 23:55 発生・震度 4）で、日の判定は通らないが counted にあるので組と最大が 4 に上がり、行は変わらない → 00:03 live の VXSE61（今日 00:00 発生）で 1・4・[[id,4]]・行の maxInt 4。21（32 字の境界）は vxse53 の maxInt を (a) 空白 32 個＋「5-」、(b)「4」＋空白 31 個＋「x」にした今日の地震で、(a) 1・null・[[id,−1]]・行の maxInt は既知でない、(b) 1・4・[[id,4]]・行の maxInt は 4。22（B8）は今日の VXSE53 の全取消（0・null・[]・行 cancelled）の後に、Control/DateTime が新しい同じ取消を受けると、採用されて件数・最大・組・行が変わらない。3 の VXSE51 は 32-35_01_01_260824_VXSE51 の全体の MaxInt 3 のままで、前の日は 1・3。4（判断カード 10 巡目の表の 1 行目）は、今日 10:00 発生の地震（vxse53、震度 3）を受けた日の 00:20 に、32-35_01_03_100514_VXSE53 の EventID・ReportDateTime（00:20）・OriginTime（前の日 23:30）を replaceTag で替えた遠地の報を受けると、件数 1・行 1 本のまま（遠地の行は出ない）。20 の 1 段目の前に、別の EventID の今日発生の VXSE61 だけの地震（telegram-foundation/phase7_5_VXSE61_20260728162718_d7e630bbb653 の EventID・時刻を替えた字）を受け、件数 1・組 [[id,−1]]（場面 7、VXSE61 だけでも 1 件）。20 の件数はそれに 1 を足した値。11 は 01:20 の取り直しの訂正（震度 5弱）で件数 1・組 5・最大 5弱、行の maxInt は 3 のまま（D-MOVED=C）（段階と最大震度は P4-QR-AC03 で外した。組は [EventID, 時刻]）"
       },
       {
         "testId": "P4-UQR2-T02",
@@ -576,7 +576,7 @@
           "P4-UQR2-AC01",
           "P4-UQR2-AC05"
         ],
-        "behavior": "契約境界（保存の版・行の欄・組の段階・組と行・byte の和）。3 区分とも 9 行で overseas が true と false の行、段階 −1 と 9 の組を持つ当日履歴を encode→JSON→decode すると同じ daily。行の overseas が無い・\"true\"（字）・null、組の段階が −2・10・0.5、件数が組の数より小さい保存は invalid。schemaVersion が p3-seismic-unit-v10 の保存は invalid。容量の境界: counted が 1 組と 2 組の当日履歴で −1 の組を既知の段階へ上げた受信の直後の state と、それを encode→JSON→decode した state とで、予約の判定の byte が同じで、既存の容量の試験と同じ読み方（境界の 1 byte 手前で採用、越えると拒否）で同じ判定になる（段階は P4-QR-AC03 で外した。byte の和は、組の時刻を書き換えた直後の state で見る）"
+        "behavior": "契約境界（保存の版・行の欄・組の段階・組と行・byte の和）。3 区分とも 9 行で overseas が true と false の行、段階 −1 と 9 の組を持つ当日履歴を encode→JSON→decode すると同じ daily。行の overseas が無い・\"true\"（字）・null、組の段階が −2・10・0.5、件数が組の数より小さい保存は invalid。schemaVersion が p3-seismic-unit-v10 の保存は invalid。容量の境界: counted が 1 組と 2 組の当日履歴で −1 の組を既知の段階へ上げた受信の直後の state と、それを encode→JSON→decode した state とで、予約の判定の byte が同じで、既存の容量の試験と同じ読み方（境界の 1 byte 手前で採用、越えると拒否）で同じ判定になる（段階は P4-QR-AC03 で外した。byte の和は、時刻の桁の数が変わる訂正〔2001-09-09 10:46:40 をまたぐ〕で組を書き換えた直後の state で見る）"
       },
       {
         "testId": "P4-UQR2-T03",
@@ -586,7 +586,7 @@
           "P4-UQR2-AC04",
           "P4-UQR2-AC06"
         ],
-        "behavior": "corpus 履歴（受信から wire の行まで、XML の値で照らす）。それぞれ新しい空の U-Q に報の時刻の 30 秒後の時計で受け、新しい経路の snapshot の earthquake.wire の rows と daily を見る。32-35_01_03_100514_VXSE53 は rows[0] の overseas true・maxInt null・maxLg null、daily の normal の count 1・maxInt null。続けて 32-39_05_12_100915_VXSE53 の EventID を 20091109194822 に、ReportDateTime を後の時刻に替えた字（全取消）を受けると rows[0] は cancelled true・overseas true、count 0。telegram-foundation/phase7_5_VXSE53_20260728162718_99e82c812e72 は overseas false・maxLg null で、続けて phase7_5_VXSE62_20260728162718_f9786edc27df を受けると同じ行の maxLg 4。同じ state にある別の EventID の地震の行（vxse53 の合成）と、訓練の区分の同じ EventID の行（VXSE53 の Status を訓練に替えた字）は maxLg null。続けてその VXSE62 の取消（InfoType を取消に、Body を Text だけに、ReportDateTime を後にした字）を受けると maxLg null。VXSE62 を先に受けてから VXSE53 を受けても maxLg 4"
+        "behavior": "corpus 履歴（受信から wire の行まで、XML の値で照らす）。それぞれ新しい空の U-Q に報の時刻の 30 秒後の時計で受け、新しい経路の snapshot の earthquake.wire の rows と daily を見る。32-35_01_03_100514_VXSE53 は rows[0] の overseas true・maxInt null・maxLg null、daily の normal の count 1・maxInt null。続けて 32-39_05_12_100915_VXSE53 の EventID を 20091109194822 に、ReportDateTime を後の時刻に替えた字（全取消）を受けると rows[0] は cancelled true・overseas true、count 0。telegram-foundation/phase7_5_VXSE53_20260728162718_99e82c812e72 は overseas false・maxLg null で、続けて phase7_5_VXSE62_20260728162718_f9786edc27df を受けると同じ行の maxLg 4。同じ state にある別の EventID の地震の行（vxse53 の合成）と、訓練の区分の同じ EventID の行（VXSE53 の Status を訓練に替えた字）は maxLg null。続けてその VXSE62 の取消（InfoType を取消に、Body を Text だけに、ReportDateTime を後にした字）を受けると maxLg null。VXSE62 を先に受けてから VXSE53 を受けても maxLg 4（daily の maxInt は P4-QR-AC03 で外した）"
       }
     ],
     "requiredCommands": [

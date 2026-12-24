@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "9478aa7621857783460dcc723398dc853869b72c7e4a75b0b5b85070d1c9aa11",
+    "sha256": "6b94d9d445389791c85b4b91b557b3a40df3eadcd2b085a369b76ea15e9cf62a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -444,7 +444,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/src/units/seismic/seismic-unit.ts",
-          "reconstruction/contracts/p3-seismic-unit.json:302 «b7d97088f28acaba»",
+          "reconstruction/contracts/p3-seismic-unit.json:302 «6595ce43f3736baa»",
           "reconstruction/contracts/p3-seismic-unit.json:303 «64590116772c0486»",
           "reconstruction/src/runtime/owner-runtime.ts"
         ]

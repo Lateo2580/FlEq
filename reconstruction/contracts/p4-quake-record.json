@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "981c05b189606a228203d4e169b92e5f60353f29ff66c6c140d6e4e0f5f6d05f",
+    "sha256": "e88e5660958bb07bdfea98f51d5373c2b9c2e6531f408e77b60d287675c7b61f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -447,6 +447,18 @@
         "requiredEvidence": [
           "気象庁の見本 32-35_07_06_240613_VXSE53.xml を電文の台帳に足した commit と check-manifest の PASS",
           "足した行の番号を、この契約の fixtureIds に入れた事"
+        ]
+      },
+      {
+        "id": "Q-QR-SPLIT",
+        "owner": "integrator",
+        "blocks": [
+          "発注 2 と P4-QR-AC06 の試験だけを入れた branch を main に載せる事"
+        ],
+        "resolveBy": "main に載せる前",
+        "requiredEvidence": [
+          "入った物（2026-12-24）: P4-QR-AC03・AC04・AC06 と、AC05 (1)(2)（版は p3-seismic-unit-v13）。残る物: AC01・AC02・AC05 (3)(4)、試験の P4-QR-T01・T02 と T03 の 32-35_07_06 の分。AC01 が入るまで、同じ番号の市町が 2 つある報は今までどおり断られ、行も通知も出ない",
+          "どちらにするかの決め: (a) 残りが入るまで main に載せない。版は v13 の 1 回だけで、P4-QR-D-ONE-VERSION のまま (b) 先に載せる。AC02 の配送で版をもう 1 回上げ、P4-QR-D-ONE-VERSION と AC05 (1) を改める。上げないと、先の版で保存した未入電の市町村が、印の無いまま読み戻される"
         ]
       }
     ]
