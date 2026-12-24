@@ -15,7 +15,7 @@ import type { EewPredictionIntensity } from "./p2-eew-unit.types";
 import type { EewReportArea } from "./p3-eew-facts.types";
 import type { EarthquakeEventView, LongPeriodSubject, SeismicIntensityItem, SeismicIntensityObservation } from "./p3-seismic-unit.types";
 import type { WeatherTimeseriesDetailError } from "./p2-weather-timeseries-unit.types";
-import type { TyphoonFrame } from "./p3-typhoon-unit.types";
+import type { TyphoonForecast, TyphoonFrame } from "./p3-typhoon-unit.types";
 import type { FloodStation } from "./p3-flood-unit.types";
 
 // P4-DISPLAY-WIRE-001（B0）: 新しい経路が配る表示の wire（保護 3 分野と今の型のままの共通部）。
@@ -221,7 +221,7 @@ type VocabShapes = {
   "localBulletins.transient": Shape<Source | "family" | "retainUntil" | "visibleUntil" | "editorialOffice" | "truncated", Codes<"areas"> | Codes<"tags"> | Unread,
     "headline", null>;
   "typhoon.analysis": Shape<Source | "retainUntil" | "activeUntil" | "baseTime" | "name.name" | "name.nameKana" | "name.number" | "name.remark" | "truncated",
-    Unread, never, Readonly<{ kind: "typhoonFrames"; frames: readonly TyphoonFrame[] }>>;
+    Unread, never, Readonly<{ kind: "typhoonFrames"; frames: readonly TyphoonFrame[]; forecast?: TyphoonForecast }>>; // forecast は残した予報（P4-TF-AC05）。描く側は forecast の baseTime を添える
   "typhoon.probability": Shape<Source | "retainUntil" | "activeUntil" | "baseTime" | "slotCount" | "name.name" | "name.nameKana" | "name.number" | "name.remark"
     | "maxFiveDay" | "truncated", Codes<"prefectures"> | VocabList<"areas", "prefectureCode" | "d1" | "d2" | "d3" | "d4" | "d5" | "peak" | "peakSlot"> | Unread,
     never, null>;

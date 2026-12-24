@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { withLongestMarks } from "../unreadable-mark/longest-mark";
 
 import { expectRestoreStarted } from "../notice-ledger/notice-fixture";
-import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
+import type { JsonValue, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import type { TyphoonAnalysisRecord, TyphoonProbabilityRecord, TyphoonUnitState, TyphoonUnitStep } from "../../contracts/p3-typhoon-unit.types";
 import { TYPHOON_CARDS_MAX_BYTES } from "../../src/checkpoint/checkpoint";
 import { generationBytes, reduceTyphoonUnit, toTyphoonView, typhoonUnitCodec } from "../../src/units/typhoon/typhoon-unit";
@@ -11,8 +11,8 @@ import { versionKey } from "../../src/contracts-revision/version";
 import { linkedRuntimeCalls, linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { classifyHeadType, placeOfHeadType } from "../../src/runtime/unit-coverage";
 import {
-  HOUR, maximumPayload, analysisXml, clock, compose, control, decodeFixture, decodeXml, emptyState, eventId, infoType, iso, ms, probabilityXml, receive, replaceTag, retime, send, sendXml,
-  serial, six, status, tick,
+  HOUR, maximumPayload, analysisXml, clock, compose, control, decodeFixture, decodeXml, emptyState, eventId, firstTimes, hourly, infoType, iso, later, ms, probabilityXml, receive, replaceTag, retime, send, sendXml,
+  serial, six, spreadTimes, status, tick,
 } from "./typhoon-fixture";
 
 // P3-UNIT-Y-001 の unit 試験（T01〜T08・T12〜T14）。続報と Q-LIMIT の境界入力は fixture を焼かずに試験内で作る。
@@ -83,9 +83,7 @@ describe("P3-UNIT-Y-001 U-Y reducer", () => {
       ["EventID slash", analysisXml({ eventId: "TC/26" }), "VPTW60", "identityInvalid"],
       ["EventID quote", analysisXml({ eventId: 'TC"26' }), "VPTW60", "identityInvalid"],
       ["EventID missing and Title missing: identity first", compose(eventId(""), headTitle(""))(analysisXml()), "VPTW60", "identityMissing"],
-      ["Serial not digits", analysisXml({ serial: "1a" }), "VPTW60", "identityInvalid"],
-      ["Serial 11 digits", analysisXml({ serial: "12345678901" }), "VPTW60", "identityInvalid"],
-      ["Serial bad and InfoType bad: Serial first", analysisXml({ serial: "x", info: "速報" }), "VPTW60", "identityInvalid"],
+      ["Serial bad and InfoType bad: InfoType (P4-TF-AC03 (4))", analysisXml({ serial: "x", info: "速報" }), "VPTW60", "requiredStructureInvalid"],
       ["ReportDateTime raw 50 chars", analysisXml({ report: "2026-05-31T10:45:00.1234567890123456789012345+09:00" }), "VPTW60", "identityInvalid"],
       ["InfoType raw 9 chars", analysisXml({ info: "あ".repeat(9) }), "VPTW60", "identityInvalid"],
       ["Head/Title missing", headTitle("")(analysisXml()), "VPTW60", "requiredStructureMissing"],
@@ -516,12 +514,14 @@ describe("P3-UNIT-Y-001 U-Y reducer", () => {
     expect(generationBytes(typhoonUnitCodec.encode(state))).toBeLessThan(8_388_608);
     // decode は受理と同じ上限で全部確かめ、一つでも外れれば unavailable。
     const withProbability = send(emptyState(), P41).state, withAnalysis = send(emptyState(), A01).state;
+    const withForecast = send(send(emptyState(), TALIM).state, TALIM, hourly(1)).state;
     const isRow = (value: unknown): value is Record<string, unknown> => value != null && typeof value === "object" && !Array.isArray(value);
     const R = (value: unknown): Record<string, unknown> => { if (!isRow(value)) throw new Error("not an object"); return value; };
     const L = (value: unknown): unknown[] => { if (!Array.isArray(value)) throw new Error("not a list"); return value; };
     const clone = (value: TyphoonUnitState): Record<string, unknown> => R(JSON.parse(JSON.stringify(typhoonUnitCodec.encode(value))));
     const analysis0 = (json: Record<string, unknown>) => R(L(json.analysis)[0]), probability0 = (json: Record<string, unknown>) => R(L(json.probability)[0]);
     const frame = (json: Record<string, unknown>, index: number) => R(L(analysis0(json).frames)[index]);
+    const forecast0 = (json: Record<string, unknown>) => R(analysis0(json).forecast);
     const area0 = (json: Record<string, unknown>) => R(L(probability0(json).areas)[0]);
     const intent = (json: Record<string, unknown>, index: number) => R(L(json.intents)[index]);
     const byEffective = (rows: unknown, effective: string) => R(L(rows).find((item) => R(item).effective === effective));
@@ -560,6 +560,19 @@ describe("P3-UNIT-Y-001 U-Y reducer", () => {
       ["daily with 4 values", withProbability, (json) => { L(area0(json).daily).pop(); }],
       ["area code not 6 digits", withProbability, (json) => { area0(json).code = "1"; }],
       ["no areas in an active record", withProbability, (json) => { probability0(json).areas = []; probability0(json).prefectures = []; }],
+      // P4-TF-T03（P4-TF-AC04 (3)(4)）: 残した予報の、受信では作らない形。
+      ["forecast on an ended record", state, (json) => { byEffective(json.analysis, "ended").forecast = forecast0(clone(withForecast)); }],
+      ["forecast on a probability record", withProbability, (json) => { probability0(json).forecast = forecast0(clone(withForecast)); }],
+      ["forecast beside 実況 only", withForecast, (json) => { L(analysis0(json).frames).pop(); }],
+      ["forecast beside a forecast time", withForecast, (json) => { L(analysis0(json).frames)[1] = L(forecast0(json).frames)[0]; }],
+      ["forecast without times", withForecast, (json) => { forecast0(json).frames = []; }],
+      ["forecast with an estimate time", withForecast, (json) => { L(forecast0(json).frames)[0] = { ...frame(json, 1), validTime: Number(analysis0(json).baseTime) + 1 }; }],
+      ["forecast time at the base", withForecast, (json) => { R(L(forecast0(json).frames)[0]).validTime = analysis0(json).baseTime; }],
+      ["forecast base at the record base", withForecast, (json) => { forecast0(json).baseTime = analysis0(json).baseTime; }],
+      ["forecast report time", withForecast, (json) => { forecast0(json).reportDateTimeRaw = "未定"; }],
+      ["forecast truncated", withForecast, (json) => { forecast0(json).truncated = null; }],
+      ["forecast pending mark false", withForecast, (json) => { forecast0(json).expiryPending = false; }],
+      ["forecast 23 beside 2 frames", withForecast, (json) => { forecast0(json).frames = Array.from({ length: 23 }, () => L(forecast0(json).frames)[0]); }],
       ["intent of another unit", withAnalysis, (json) => { intent(json, 0).unit = "U-M"; }],
       ["intent level outside the table", withAnalysis, (json) => { R(intent(json, 0).payload).level = "warning"; }],
       ["intent domain", withAnalysis, (json) => { R(intent(json, 0).payload).domain = "earthquake-eew"; }],
@@ -570,6 +583,13 @@ describe("P3-UNIT-Y-001 U-Y reducer", () => {
       change(json);
       expect([label, typhoonUnitCodec.decode(JSON.parse(JSON.stringify(json))).kind], label).toEqual([label, "invalid"]);
     }
+    // P4-TF-T03（P4-TF-AC04 (4)）: 24 時刻の予報つきの報の後の毎時の報は、合わせて 24 時刻まで先の時刻を残して truncated。
+    const long = sendXml(emptyState(), spreadTimes(analysisXml({ later: Array.from({ length: 23 }, (_, index) => `予報　${String((index + 1) * 3).replace(/\d/g, (digit) => String.fromCharCode(digit.charCodeAt(0) + 0xfee0))}時間後`) })), "VPTW60").state;
+    const cutState = sendXml(long, spreadTimes(analysisXml({ later: ["推定　１時間後"], report: "2026-05-31T11:45:00+09:00", target: "2026-05-31T11:00:00+09:00" })), "VPTW60").state;
+    const cutRecord = activeAnalysis(cutState, TC2606), cutBack = typhoonUnitCodec.decode(JSON.parse(JSON.stringify(typhoonUnitCodec.encode(cutState))));
+    expect([cutRecord.frames.length, cutRecord.truncated, cutRecord.forecast?.frames, cutRecord.forecast?.truncated])
+      .toEqual([2, false, activeAnalysis(long, TC2606).frames.slice(1, 23), true]);
+    expect(cutBack.kind === "restored" ? cutBack.state.analysis : cutBack.kind).toEqual(cutState.analysis);
     // 本番の owner の時計は小数なので、intent の時刻は finite で、小数の時刻の intent を持つ世代も restored（I-U-Y.decode）。
     const fractional = send(emptyState(), A01, undefined, Date.parse(decodeFixture(A01).reportDateTimeRaw) + 0.25).state;
     expect(fractional.intents.length).toBeGreaterThan(0);
@@ -738,12 +758,14 @@ describe("P3-UNIT-Y-001 U-Y reducer", () => {
 
   // contractBoundary: 最大の保存状態からの閉包（P3-X-C4、I-U-Y.capacityReserve）。保存物を XML でなく JSON で直接組み、
   // 各文字列・配列・数値を decode の上限の最長の形にする（時刻は Date の範囲 ±8.64e15 の内側の最長、報の時刻は 15 桁）。
-  it("P3-C14-T13 contractBoundary / AC15: from the largest decodable state every operation re-encodes and re-decodes within the generation budget", () => {
+  // P4-TF-T03（P4-TF-RES-01）: 解析 64 件の時刻を「2 つと、残した予報 22」に分けた形でも同じ。
+  it.each([false, true])("P3-C14-T13 contractBoundary / AC15: from the largest decodable state every operation re-encodes and re-decodes within the generation budget (retained forecast: %s)", (retained) => {
     // P3-VM-AC08: 2a の Control/DateTime と 2b の未確認の印の分を足した静的上界（Q-VM-PRECHECK-2B の (5)）に、見える記録 128 件の期限切れの保留の印
     // （21 byte、P3-EF-AC10 (2)）を足す。
     // P3-UM-AC11 (10)(11): unit の計量に足したカードの予約と、losses の 9 語の分（+96）も足す。
-    const BOUND = 7_294_879 + 128 * 21 + 96 + TYPHOON_CARDS_MAX_BYTES;
-    const { payload: unmarked, reportMs, EDGE, pendingTotal, pendingList, eventIdOf } = maximumPayload();
+    // 残した予報の欄は 1 件に最大 156 byte（P4-TF-RES-01）。
+    const BOUND = 7_294_879 + 128 * 21 + 96 + TYPHOON_CARDS_MAX_BYTES + (retained ? 64 * 156 : 0);
+    const { payload: unmarked, reportMs, EDGE, pendingTotal, pendingList, eventIdOf } = maximumPayload(retained);
     const payload = { ...unmarked, analysis: unmarked.analysis.map((item) => ({ ...item, expiryPending: true })),
       probability: unmarked.probability.map((item) => ({ ...item, expiryPending: true })) };
     expect(pendingTotal(pendingList)).toBe(131_072);
@@ -781,6 +803,112 @@ describe("P3-UNIT-Y-001 U-Y reducer", () => {
     const terminalStep = sendXml(maximum, analysisXml({ eventId: subjectId, serial: "9999999999", remark: "台風消滅（域外へ出る）", report: iso(at0), target: iso(at0 - 45 * 60_000) }), "VPTW60", at0);
     expect(terminalStep.state.probability.find((item) => item.subject === `normal/typhoonProbability/${subjectId}`)).toMatchObject({ effective: "ended", endCause: "terminal" });
     closes("terminal analysis", terminalStep.state);
+  });
+});
+
+// P4-TYPHOON-FORECAST-001（台風の予報）。場面の元は見本 10_04_03（2017-09-13 21:45、TC1725、14 時刻）と、それを毎時の報の形に切って時刻を進めた写し。
+describe("P4-TYPHOON-FORECAST-001 U-Y retained forecast", () => {
+  const TC1725 = "normal/typhoonAnalysis/TC1725", reported = ms("2017-09-13T21:45:00+09:00"), due = reported + 12 * HOUR;
+  const readBack = (state: TyphoonUnitState) => {
+    const decoded = typhoonUnitCodec.decode(JSON.parse(JSON.stringify(typhoonUnitCodec.encode(state))) as JsonValue);
+    if (decoded.kind !== "restored") throw new Error("invalid");
+    return decoded.state;
+  };
+  const shownForecast = (state: TyphoonUnitState) => toTyphoonView(state).analysis.map((item) => item.forecast);
+
+  // 受入条件 P4-TF-AC01・AC04 (1)。
+  it("P4-TF-T01 acceptance / AC01,AC04: the hourly reports keep the forecast of the last report that carried one", () => {
+    const first = send(emptyState(), TALIM).state, forecasts = activeAnalysis(first, TC1725).frames.slice(2);
+    expect([forecasts.length, activeAnalysis(first, TC1725).forecast]).toEqual([12, undefined]);
+    const kept = { reportDateTimeRaw: "2017-09-13T21:45:00+09:00", baseTime: ms("2017-09-13T21:00:00+09:00"), frames: forecasts, truncated: false };
+    let state = first;
+    for (const hours of [1, 2]) {
+      const step = send(state, TALIM, hourly(hours));
+      state = step.state;
+      const record = activeAnalysis(state, TC1725);
+      expect([record.frames.map((frame) => frame.kind), record.baseTime, record.forecast]).toEqual([["analysis", "estimate"], kept.baseTime + hours * HOUR, kept]);
+      expect([shownForecast(state), step.intents]).toEqual([[kept], []]);
+      expect(readBack(state).analysis).toEqual(state.analysis);
+    }
+    // 有効時刻がこの報の基点より後の時刻だけを移す（3 時間後の 00:00 は、基点が 00:00 の報で外れる）。
+    expect(activeAnalysis(send(state, TALIM, hourly(3)).state, TC1725).forecast?.frames).toEqual(forecasts.slice(1));
+    // 予報つきの報を受けると、その予報が frames に入り、欄は無くなる。
+    const next = activeAnalysis(send(state, TALIM, later(3)).state, TC1725);
+    expect([next.frames.length, "forecast" in next]).toEqual([14, false]);
+    // 予報の時刻が 1 つも読めない予報つきの報でも前の予報が続き、読めなかった事は今の報の印に出る。
+    const unread = activeAnalysis(send(state, TALIM, compose(later(3), (xml) => xml.replaceAll('type="予報', 'type="観測'))).state, TC1725);
+    expect([unread.forecast?.frames, unread.forecast?.truncated, unread.truncated, unread.unreadable?.parts.map((part) => part.site)]).toEqual([forecasts.slice(1), false, true, ["frame"]]);
+    // 残さない側: 実況だけの報・予報を持っていた報自身の訂正（同じ基点）・取消の後の毎時の報。
+    const nowOnly = send(state, TALIM, compose(later(3), firstTimes(1), (xml) => xml.replace("<Remark/>", "<Remark>台風は消滅</Remark>"))).state;
+    const corrected = send(first, TALIM, compose(firstTimes(2), infoType("訂正"), control("2017-09-13T21:50:00+09:00"))).state;
+    const cancelled = send(state, TALIM, compose(later(3), infoType("取消"), (xml) => xml.replace(/<Body[\s\S]*<\/Body>/, ""))).state;
+    expect(recordOf(cancelled, TC1725)).not.toHaveProperty("forecast");
+    for (const [label, after] of [["now only", nowOnly], ["corrected", corrected], ["after a cancel", send(cancelled, TALIM, hourly(4)).state]] as const)
+      expect([label, "forecast" in activeAnalysis(after, TC1725)]).toEqual([label, false]);
+  });
+
+  // 契約境界 P4-TF-AC02。
+  it("P4-TF-T02 contractBoundary / AC02: the forecast leaves 12 hours after its own report, by the clock basis of each input", () => {
+    const applied = (state: TyphoonUnitState, wall: number, basis: WallBasis) => reduceTyphoonUnit(state, { kind: "deadline", clock: clock(wall), basis });
+    const received = (state: TyphoonUnitState, hours: number, basis: WallBasis) => reduceTyphoonUnit(state, { kind: "receive", material: decodeFixture(TALIM, hourly(hours)),
+      clock: clock(reported + hours * HOUR), basis });
+    const restored = (state: TyphoonUnitState, wall: number, basis: WallBasis) => reduceTyphoonUnit(emptyState(), { kind: "restore",
+      persisted: typhoonUnitCodec.encode(readBack(state)), clock: clock(wall), basis }).state;
+    const hourAgo = send(send(emptyState(), TALIM).state, TALIM, hourly(11)).state;
+    // 通知の待ちの期限を過ぎた時刻で 1 回当てて待ちを空にし、欄の期限の予約だけを見る。
+    const quiet = tick(hourAgo, reported + 11.5 * HOUR);
+    expect([quiet.state.intents, quiet.nextDeadline]).toEqual([[], { wallTimeMs: due, monotonicMs: null }]);
+    expect(tick(quiet.state, due - 1).state).toBe(quiet.state);
+    const gone = tick(quiet.state, due), record = activeAnalysis(gone.state, TC1725);
+    const { forecast, ...rest } = activeAnalysis(quiet.state, TC1725);
+    expect([forecast?.frames.length, record, gone.displayChanges.length, gone.intents]).toEqual([9, rest, 1, []]);
+    expect([record.frames.map((frame) => frame.kind), gone.nextDeadline?.wallTimeMs]).toEqual([["analysis", "estimate"], reported + 23 * HOUR]);
+    // unverified: 中身を持ったまま保留の印だけを付けて表示から外す。同じ要求は同じ参照。
+    const held = applied(quiet.state, due, "unverified");
+    expect([activeAnalysis(held.state, TC1725).forecast, shownForecast(held.state), held.displayChanges.length]).toEqual([{ ...forecast, expiryPending: true }, [undefined], 1]);
+    expect(applied(held.state, due, "unverified").state).toBe(held.state);
+    // 毎時の報へ引き継いでも、保存して復元しても見える形に戻らず、verified を当てると時計が期限より前へ直っていても消える（表示は変わらない）。
+    const carried = received(held.state, 12, "unverified").state, back = restored(held.state, due, "unverified");
+    for (const state of [carried, back]) {
+      expect([activeAnalysis(state, TC1725).forecast?.expiryPending, shownForecast(state)]).toEqual([true, [undefined]]);
+      const cleared = applied(state, due - HOUR, "verified");
+      expect(["forecast" in activeAnalysis(cleared.state, TC1725), cleared.displayChanges, cleared.state.persistence.currentGeneration])
+        .toEqual([false, [], state.persistence.currentGeneration + 1]);
+    }
+    expect(applied(quiet.state, due, "awaiting").state).toBe(quiet.state);
+    // 期限の来た予報を毎時の報へ引き継ぐ時も、その入力の根拠で当てる。印の無い保存の復元も同じ。
+    expect([received(quiet.state, 12, "awaiting"), received(quiet.state, 12, "unverified"), received(quiet.state, 12, "verified")].map((step) => {
+      const { forecast: next } = activeAnalysis(step.state, TC1725);
+      return next == null ? null : next.expiryPending === true;
+    })).toEqual([false, true, null]);
+    expect("forecast" in activeAnalysis(restored(quiet.state, due, "verified"), TC1725)).toBe(false);
+  });
+
+  // 受入条件 P4-TF-AC03・AC04 (1)。拒否の側は P3-C14-T01。
+  it("P4-TF-T04 acceptance / AC03,AC04: a report whose Serial is not digits is adopted with the serial mark and one WARN", () => {
+    const before = send(emptyState(), A01).state;
+    const probability = [{ code: "010001", daily: [1, 1, 1, 1, 5], slots: [5] }];
+    const warned = (step: TyphoonUnitStep) => step.diagnostics.map((item) => [item.level, item.reason, item.component, item.unit]);
+    const WARN = [["WARN", "requiredStructureInvalid", "typhoon", "U-Y"]];
+    const analysis = sendXml(before, analysisXml({ serial: "1a" }), "VPTW60"), both = sendXml(analysis.state, probabilityXml({ areas: probability, serial: "1a" }), "VPTA50");
+    for (const record of [activeAnalysis(both.state, TC2606), activeProbability(both.state, P2606)]) {
+      expect([record.source.serialRaw, record.truncated, record.unreadable?.parts]).toEqual(["", false, [{ site: "serial", reason: "requiredStructureInvalid", raw: "<Serial>1a</Serial>" }]]);
+    }
+    expect([warned(analysis), warned(both), analysis.intents.length, both.intents.length]).toEqual([WARN, WARN, 2, 2]);
+    // 保存を読み戻すと同じ値で、先に入れた別の台風も戻る。
+    const back = readBack(both.state);
+    expect([back.analysis, back.probability]).toEqual([both.state.analysis, both.state.probability]);
+    expect(back.analysis.map((item) => item.subject)).toEqual([TC2001, TC2606]);
+    // 全角・小数・11 桁も受け、番号の無い報には印を付けない。次の報の番号が読めれば印は外れる。
+    for (const bad of ["１２", "1.5", "12345678901"]) expect([bad, activeAnalysis(sendXml(emptyState(), analysisXml({ serial: bad }), "VPTW60").state, TC2606).unreadable != null]).toEqual([bad, true]);
+    const none = sendXml(emptyState(), analysisXml({ serial: null }), "VPTW60");
+    expect([activeAnalysis(none.state, TC2606).unreadable, none.diagnostics]).toEqual([undefined, []]);
+    expect(activeAnalysis(sendXml(both.state, analysisXml({ serial: "43", report: "2026-05-31T11:45:00+09:00" }), "VPTW60").state, TC2606).unreadable).toBeUndefined();
+    // 重複した報でも WARN は残る。取消は記録を見えなくし、WARN だけが残る。
+    const again = sendXml(both.state, analysisXml({ serial: "1a" }), "VPTW60");
+    expect([reasonOf(again), warned(again)]).toEqual(["duplicate", WARN]);
+    const cancel = sendXml(both.state, analysisXml({ serial: "1a", info: "取消", report: "2026-05-31T11:45:00+09:00" }).replace(/<Body[\s\S]*<\/Body>/, ""), "VPTW60");
+    expect([recordOf(cancel.state, TC2606)?.effective, warned(cancel)]).toEqual(["cancelled", WARN]);
   });
 });
 

@@ -158,10 +158,13 @@ function readNoticeMark(value: unknown, fragmentsAllowed = false): NoticeMark | 
 // 食い違い、snapshot の件数・byte の差分の計量が合わなくなる。印の無い記録は同じ参照を返す。
 // 判別共用体の記録（U-N の現況など）でも型を保つよう、印の鍵を外した形を共用体の各型ごとに返す（実装はその鍵だけを外す）。
 // 読めない所の印（P3-UM-AC10）は原文の本文を外した view の形（鍵 unreadableView）に置き換える（原文は snapshot の予算に入らない、P3-UM-D-VIEW）。
+// 台風の残した予報は、期限切れの保留の印が付いたら欄ごと外す（P4-TF-AC05 (1)。無いと索引と詳細にだけ期限切れの予報が残る）。
 type Shown<T> = T extends unknown ? MarkViewed<Omit<T, "notice" | "marineNotice">> : never;
-type Marks = Readonly<{ notice?: NoticeMark; marineNotice?: NoticeMark; unreadable?: UnreadableMark; marineUnreadable?: UnreadableMark }>;
+type Marks = Readonly<{ notice?: NoticeMark; marineNotice?: NoticeMark; unreadable?: UnreadableMark; marineUnreadable?: UnreadableMark;
+  forecast?: Readonly<{ expiryPending?: true }> }>;
 function shown<T extends Marks>(record: T): Shown<T>;
 function shown(record: Marks): object {
+  if (record.forecast?.expiryPending === true) { const { forecast: _forecast, ...kept } = record; return shown(kept); }
   if (record.notice == null && record.marineNotice == null && record.unreadable == null && record.marineUnreadable == null) return record;
   const { notice: _notice, marineNotice: _marine, unreadable, marineUnreadable, ...rest } = record;
   return { ...rest, ...unreadable == null ? {} : { unreadableView: markView(unreadable) },

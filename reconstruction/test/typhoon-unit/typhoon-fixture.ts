@@ -53,6 +53,17 @@ const status = (value: string) => (xml: string) => xml.replace("<Status>通常</
 const compose = (...steps: readonly ((xml: string) => string)[]) => (xml: string) => steps.reduce((value, step) => step(value), xml);
 const iso = (ms: number) => new Date(ms + 32_400_000).toISOString().replace(".000Z", "+09:00");
 const ms = (text: string) => Date.parse(text);
+// P4-TYPHOON-FORECAST-001: 全部の時刻（Control・Head・本文）を n 時間進めた写し。
+const later = (hours: number) => (xml: string) => xml.replace(/(<\w*DateTime[^>]*>)([^<]+)/g, (_, tag: string, value: string) => `${tag}${iso(ms(value) + hours * 3_600_000)}`);
+// 先の count 個の時刻だけにした写し（2 個で毎時の報の形、1 個で実況だけ）。
+const firstTimes = (count: number) => (xml: string) => {
+  const times = xml.match(/<MeteorologicalInfo>[\s\S]*?<\/MeteorologicalInfo>/g) ?? [];
+  return xml.replace(/(<MeteorologicalInfos[^>]*>)[\s\S]*(<\/MeteorologicalInfos>)/, (_, open: string, close: string) => `${open}${times.slice(0, count).join("")}${close}`);
+};
+const hourly = (hours: number) => compose(later(hours), firstTimes(2));
+// analysisXml の実況の後ろの時刻は全部が基点と同じなので、見出しの時間（全角数字）だけ基点から後にずらす。
+const spreadTimes = (xml: string) => xml.replace(/(<DateTime type="[^"]*?([０-９]+)時間後">)([^<]+)/g, (_, tag: string, hours: string, value: string) =>
+  `${tag}${iso(ms(value) + Number(hours.normalize("NFKC")) * 3_600_000)}`);
 
 function receive(state: TyphoonUnitState, material: DecodedMaterial, at: ClockReading): TyphoonUnitStep {
   return reduceTyphoonUnit(state, { kind: "receive", material, clock: at });
@@ -134,7 +145,8 @@ function sendXml(state: TyphoonUnitState, xml: string, headType: string, now?: n
 
 // 合法最大の保存物（I-U-Y.capacityReserve の形）を JSON で直接組む: 解析 64・確率 64、各文字列・配列・数値を decode の上限の最長にし、
 // pending は「実 byte＋予約」131,072 ちょうど、終端記録は 98,304 byte 以内の最大。時刻は Date の範囲 ±8.64e15 の内側の最長、報の時刻は 15 桁。
-function maximumPayload() {
+// retained は、解析の 24 時刻を「実況と推定」と残した予報 22 に分けた形（保留の印つき、P4-TF-RES-01）。
+function maximumPayload(retained = false) {
   const day = 24 * HOUR;
   const wide = (units: number, glyph = "あ") => glyph.repeat(units);
   const eventIdOf = (index: number) => `${"T".repeat(28)}${String(index).padStart(4, "0")}`;
@@ -149,9 +161,11 @@ function maximumPayload() {
   circleRadiusKm: kind === "forecast" ? 9999 : null, location: wide(32), moveDirection: wide(8), moveSpeedKmh: 999, moveCondition: wide(16), pressureHpa: 9999, maxWindMs: 999,
   maxGustMs: 999, storm: windArea, gale: windArea, stormWarning: windArea });
   const name = { name: wide(24), nameKana: wide(24), number: "9999", remark: wide(32) };
+  const ahead = Array.from({ length: 22 }, () => frame("forecast", 120));
   const analysisRecord = (index: number) => { const subject = `normal/typhoonAnalysis/${eventIdOf(index)}`;
-  return { subject, operation: "normal", source: ref(subject, "VPTW65"), unconfirmed: mark(subject, "VPTW65"), retainUntil: reportMs + 7 * day, effective: "active", activeUntil: reportMs + 12 * HOUR, baseTime: EDGE,
-    title: wide(64), name, frames: [frame("analysis", 0), frame("estimate", 1), ...Array.from({ length: 22 }, () => frame("forecast", 120))], truncated: true }; };
+  return { subject, operation: "normal", source: ref(subject, "VPTW65"), unconfirmed: mark(subject, "VPTW65"), retainUntil: reportMs + 7 * day, effective: "active", activeUntil: reportMs + 12 * HOUR, baseTime: retained ? EDGE - 1 : EDGE,
+    title: wide(64), name, frames: [frame("analysis", 0), frame("estimate", 1), ...retained ? [] : ahead], truncated: true,
+    ...retained ? { forecast: { reportDateTimeRaw: REPORT, baseTime: -EDGE, frames: ahead, truncated: false, expiryPending: true } } : {} }; };
   const prefectureCode = (index: number) => six(100000 + index * 1000);
   const probabilityRecord = (index: number) => { const subject = `normal/typhoonProbability/${eventIdOf(index)}`;
   return { subject, operation: "normal", source: ref(subject, "VPTA55"), unconfirmed: mark(subject, "VPTA55"), retainUntil: reportMs + 7 * day, effective: "active", activeUntil: reportMs + 12 * HOUR, baseTime: EDGE,
@@ -178,4 +192,4 @@ function maximumPayload() {
   return { payload, reportMs, EDGE, pendingTotal, pendingList, eventIdOf };
 }
 
-export { control, maximumPayload, analysisXml, probabilityXml, sendXml, six, HOUR, clock, compose, decodeFixture, decodeXml, emptyState, eventId, fixtureXml, headTypeOf, infoType, iso, ms, receive, replaceTag, retime, send, serial, status, tick };
+export { control, maximumPayload, analysisXml, probabilityXml, sendXml, six, HOUR, clock, compose, decodeFixture, decodeXml, emptyState, eventId, firstTimes, fixtureXml, headTypeOf, hourly, infoType, iso, later, ms, receive, replaceTag, retime, send, serial, spreadTimes, status, tick };

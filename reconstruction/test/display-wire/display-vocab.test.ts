@@ -9,7 +9,7 @@ import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
 import type { DisplayVocabDomain, DisplayWireSnapshot, VocabItem, VocabItemOf, VocabKind, VocabUnit, WireDetailRequest, WireIndexEntry } from "../../contracts/p4-display-wire.types";
 import { startDisplayServer } from "../../src/http-sse/http-sse";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
-import { detailOwner, finalizeOwner, ownerViews, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { deadlineOwner, detailOwner, finalizeOwner, ownerViews, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import type { OwnerState } from "../../src/runtime/owner-runtime";
 import { classifyHeadType, executionPlaces, placeOfHeadType, runtimeUnits } from "../../src/runtime/unit-coverage";
 import { weatherCurrentDetail } from "../../src/units/weather-current/weather-current-public";
@@ -19,6 +19,7 @@ import type { DisplayWireInput, DisplayWireResult, DisplayWireState } from "../.
 import manifest from "../../tools/corpus/manifest.json";
 import sequences from "../../tools/corpus/sequences.json";
 import contract from "../../contracts/p4-display-vocab.json";
+import { hourly } from "../typhoon-unit/typhoon-fixture";
 import { baseInput, material, projected, quietLosses } from "./display-wire-fixture";
 
 // P4-DISPLAY-VOCAB-001 の試験。owner の 1 step の表示差分と view を新しい経路に渡し、同じ owner の state に詳細を問う（snapshot と詳細が同じ object から作られる）。
@@ -653,5 +654,39 @@ describe("P4-DV2-T04 contractBoundary: an index entry carries only its unit's ki
     // @ts-expect-error U-L の索引の項目は火山の種類を持たない
     const refused: LandslideKind = "volcano.alert";
     expect([accepted, refused]).toEqual(["landslide.office", "volcano.alert"]);
+  });
+});
+
+// 受入条件 P4-TF-AC05（P4-TF-T05）: 台風の残した予報。見本 10_04_03 の後に、それを毎時の報の形に切って 1 時間進めた写しを受ける。
+describe("P4-TF-T05 acceptance: the retained typhoon forecast in the snapshot, the display change, the index and the detail", () => {
+  it("carries the view's forecast beside the report's own times and drops it everywhere once its expiry is pending", async () => {
+    const TALIM = "test__fixtures__10_04_03_170913_VPTW60";
+    let views = await baseViews(), wire: DisplayWireState | null = null;
+    // 1 回の step を射影へ流し、その view の記録と、snapshot・索引・詳細の台風の解析の項目を返す。
+    const shown = async (step: Readonly<{ state: OwnerState; views: readonly RuntimeUnitView[]; displayChanges: readonly RuntimeDisplayChange[] }>) => {
+      for (const view of step.views) views = withView(views, view);
+      const result = projected(await publish(views, step.displayChanges, wire));
+      wire = result.state;
+      const [item] = itemsOf(result.snapshot, "U-Y"), [entry] = allPages(step.state, "U-Y").entries;
+      const detail = detailOwner(step.state, { unit: "U-Y", part: "item", id: item.id, revision: item.rev });
+      if (item.k !== "typhoon.analysis" || detail.kind !== "ok" || detail.part !== "item") throw new Error("typhoon.analysis");
+      expect([entry.item, detail.item, entry.revision]).toEqual([item, item, item.rev]);
+      const change = step.displayChanges[0].after?.current;
+      return { item, record: views.typhoon.analysis[0], change: change != null && "frames" in change ? change : null };
+    };
+    const first = receive(TALIM), before = await shown(first.step);
+    expect(before.item.special).toEqual({ kind: "typhoonFrames", frames: before.record.frames });
+    const next = receive(TALIM, first.step.state, hourly(1)), after = await shown(next.step);
+    expect(after.record.forecast?.frames).toHaveLength(12);
+    expect(after.item.special).toEqual({ kind: "typhoonFrames", frames: after.record.frames, forecast: after.record.forecast });
+    expect([after.change?.forecast, fact(after.item, "baseTime"), after.record.forecast?.baseTime]).toEqual([after.record.forecast,
+      Date.parse("2017-09-13T22:00:00+09:00"), Date.parse("2017-09-13T21:00:00+09:00")]);
+    // 12 時間を根拠の無い時計で当てると、保存の中身は残り、4 つの出し先から同じ rev で外れる。
+    const held = deadlineOwner(next.step.state, { wallTimeMs: Date.parse("2017-09-14T09:45:00+09:00"), monotonicMs: next.clock.monotonicMs + 1 }, linkedUnitTable, "unverified");
+    const [stored] = held.state.units["U-Y"]?.analysis ?? [], hidden = await shown(held);
+    expect(stored).toMatchObject({ effective: "active", forecast: { expiryPending: true } });
+    expect(hidden.item.special).toEqual({ kind: "typhoonFrames", frames: after.record.frames });
+    expect([hidden.record, hidden.change].map((value) => value != null && "forecast" in value)).toEqual([false, false]);
+    expect(hidden.item.rev).not.toBe(after.item.rev);
   });
 });
