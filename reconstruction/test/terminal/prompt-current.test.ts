@@ -336,7 +336,7 @@ const ADVISORY3 = "38-39_02_01_250206_VTSE41", ONE_EACH = "synthetic_VTSE41_e01_
 async function layered(base: RuntimeMirror, unit: keyof RuntimeMirror, path: string): Promise<RuntimeMirror> {
   return { ...base, [unit]: (await mirrorOf(path))[unit] };
 }
-// 大津波警報を津波警報へ書き換えた報（配信原本でない）。津波警報 8 区域と津波注意報 13 区域。
+// 大津波警報を津波警報へ書き換えた報（配信原本でない）。津波警報 8 区域と津波注意報 15 区域。
 const mirrorOf8 = async (): Promise<RuntimeMirror> =>
   (await seen(TSUNAMI, (xml) => xml.replaceAll("大津波警報", "津波警報").replaceAll("<Code>53</Code>", "<Code>51</Code>"))).mirror();
 // 5 秒ごとに 2 周を読み、同じ並びで回るのを見て 1 周を返す（時計と回線の印の字形は除く）。
@@ -809,6 +809,12 @@ describe("P4-PTS-T04 契約境界 まとめ方と、まとめない時（P4-PTS-
     const t = fakeTerminal({ ...base, "U-T": { ...base["U-T"], view: mixed } });
     expect(cycle(t, 2)[1]).toBe("FlEq [● 時刻 津波警報 2区域・新しい区分 1区域]> ");
     await t.h.output.close();
+    // P3-TP-AC02 (3): 区分と区域の切れ目だけが違い、つなぐと同じ字になる 2 つは、先の区分で 1 つに数える。
+    const [first, second] = areas, joined: RuntimeUnitView = { ...view, forecasts: [{ ...forecast, areas: [{ ...first, name: "東 沖" }, second],
+      unkeyedAreas: [{ name: "沖", kindCode: "99", kindName: "津波警報 東" }] }] };
+    const same = fakeTerminal({ ...base, "U-T": { ...base["U-T"], view: joined } });
+    expect(cycle(same, 2)[1]).toBe("FlEq [● 時刻 津波警報 2区域]> ");
+    await same.h.output.close();
   });
   it("大津波警報が最も重い段にある間は、津波のまとめの字が無い", async () => {
     const t = fakeTerminal(await layered(await mirrorOf(TSUNAMI), "U-N", WARNING));

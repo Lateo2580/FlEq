@@ -79,10 +79,12 @@ function itemsOf(view: RuntimeUnitView): readonly PromptItem[] {
   }
 }
 
-// AC02: 最も重い段だけを、同じ字をまとめて返す。
+// AC02: 最も重い段だけを、同じ字は最初の 1 つにまとめて返す（区分も最初の物。津波のまとめの字が区分ごとに数えるため）。
 function heaviest(rows: readonly PromptItem[]): readonly PromptItem[] {
   const band = BANDS.find((candidate) => rows.some((row) => row.band === candidate));
-  return [...new Map(rows.filter((row) => row.band === band).map((row) => [row.text, row])).values()];
+  const kept = new Map<string, PromptItem>();
+  for (const row of rows) if (row.band === band && !kept.has(row.text)) kept.set(row.text, row);
+  return [...kept.values()];
 }
 // P4-PTS-AC01 (2)(4)(5): 区分の字が混ざる時に数を取り違えないよう、区分ごとに数える。
 function tsunamiSummary(areas: readonly PromptItem[]): PromptItem {
