@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "991a6bd6941000b27b6ac20986d5e3975f3b0c47",
-    "sha256": "8c03a1a7b47fd2a0306ea6f92d4367ec86922bb53490ac24783fb487d5c29a5c",
+    "sha256": "dcaf1c8b3ce30bc77e00d06f44af484f1ccb91d1238760e4971af8567e1b3415",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -44,7 +44,14 @@
         "reason": "見直しの字「処理を 1 つに寄せる分野は、音の期限の行も 1 行にまとめる」は、期限の処理も寄せた時の話。写しは 1 行で、時計が使えるかを見る条件が分野ごとに違う"
       }
     ],
-    "questionResolutions": [],
+    "questionResolutions": [
+      {
+        "id": "P4-NSH-AC02-FULL-RUN",
+        "resolution": "足した行の無い木（89091048）の新築の試験の全部に、7 つの壊し方を 1 つずつ流した。どれも落ちる試験は 0 件なので、足した 7 行は全部残す。2,408 件のうち 45 件は環境変数か OS の条件で流れていない",
+        "by": "統合担当",
+        "at": "2026-12-24"
+      }
+    ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
       "rule": "運用区分の扱いを変えない"
