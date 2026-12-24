@@ -1381,7 +1381,7 @@ scene の時計は明示的に渡す。周期フォーカス用 timer は作ら�
 | 分野の要約 | 各 4 KiB 以下、基準予算の内数。情報種別ごとの最小事実と縮退診断を含める |
 | 表示中通知項目 | §8.4 の 128 KiB 以下 |
 | 共通状態・構造 | 接続・保存・復元状態、版、JSON の共通構造。最大は型から組んで数え、全体の余り 1 つで見る（P4-TSUNAMI-WIRE-001） |
-| 残余 | 全体の余り 1 つで見る。値を足す契約は、script と NEW_PATH_FIXED_BOUND を同じ commit で直す（P4-TSUNAMI-WIRE-001） |
+| 残余 | 全体の余り 1 つで見る。値を足す契約は、script と、和が変わる時は NEW_PATH_FIXED_BOUND を、同じ commit で直す（P4-TSUNAMI-WIRE-001） |
 | 同時 display client | 最大 8 接続 |
 | engine→HTTP 側 | 最新 snapshot 1 個。未配送の旧版を蓄積しない |
 | client ごとの送信待ち | 最新 1 個。未送信の旧版は置き換える |
