@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "04af15008202bef3530cc7bd4a45b3f1f573dc74",
-    "sha256": "b6ecc0c9e25075e4d016715f4335e8994e58383bd1ad478481c18e9d4ffb5765",
+    "sha256": "d8d550e777f153414c3a28f0182e23fec4f66fd38fc541b041881ac4a71988c7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -192,7 +192,7 @@
     "contractId": "P4-VOLCANO-RECORD-001",
     "mode": "implementation",
     "objective": "火山（U-V）の記録を直す。噴火警報の市町村と避難の文が、解説が先に着いただけで出なくなる不具合を直し、全国の解説は火山ごとに新旧を決め、読めない市町村の番号に印を付け、噴煙の「雲に入る」と時刻の「頃」を残し、先に届いた降灰予報の取消を覚え、噴火速報を最後まで残し、まとめた定時の降灰予報の通知の番号を火山ごとに分ける。作る所の無い「復旧不足」を外す。発注は 3 つ。発注 1 は AC01（試験だけ）、発注 2 は AC02〜AC06（保存の形と画面へ送る値が変わる物をここにまとめる）、発注 3 は AC07〜AC09 と AC11。前提: 発注 2 は、画面へ送る値の要約を先に直す P4-TSUNAMI-WIRE-001 が入った後の木で、作者の答え（Q-VREC-CANCEL-FIRST）の後に始める。発注 1 と 3 は、どちらも待たない。残る差は AC10 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "946975786e4d7fca34e814afd8fb0ecd9b23fa87",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
