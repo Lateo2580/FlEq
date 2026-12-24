@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "0d38bb9ed896a24da8637599fa28b9d64832e146c608e3d48cfbba2851f67088",
+    "sha256": "afd9af3ed129e9932faae045896fd741a08db1be8982438e55f737d32de75743",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -45,7 +45,7 @@
         "B": "coverageIncomplete と出典の無い形だけを消す",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
         "reason": "候補 51 の題「読まれない値と、作る所の無い入力」に当たり、同じ型・同じ読み戻し・同じ版上げの中にある。残すと、次に外す時にもう 1 回版を上げる"
       },
@@ -56,7 +56,7 @@
         "B": "ほかの分野と同じに、画面へも出す",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
         "reason": "候補 36 は「差は無し」として採られた。見直しの試作 v6-gate.patch は印を画面へも出すので、そのまま写さない。出すかどうかは別の問い"
       },
@@ -67,7 +67,7 @@
         "B": "ここで一緒に消す",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
         "reason": "historyUnavailable は気象の警報が作る。気象の警報の型と読み戻しの coverageIncomplete は、P4-WEATHER-HISTORY-001 が外す。画面へ送る語の一覧は、送る値の形を変える契約が出た時に直す"
       },
@@ -78,7 +78,7 @@
         "B": "1 つの発注にまとめる",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
         "reason": "先に読める比べを今の製品で通しておくと、後の書き換えで判断・通知・期限が変わった時に、その値が見える"
       },
@@ -89,7 +89,7 @@
         "B": "消した分の大きさを計量に足し続け、上限の近くでも今と同じ報を断る",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
         "reason": "候補 36 の表の「差が出る時」の「無し」と違うのは、この 1 点だけ。合成でだけ起き、上限で断った取消の版が残らないのは今の版の決め（P2-A6 の容量の段階 ④）で、今の版でも同じ列が起きる。B は、消した欄の大きさを計量の式に持ち続ける仕組みが要る。配送の報告に、この差を 1 行書く"
       }
