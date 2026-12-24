@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "ec7ee7813668d4ccbe10b3c18fc8814a89cd894c7e95c8189484a6984dd1f4e9",
+    "sha256": "db3c1d4c40f891afe7494e7ab7d8d8915cb9dcf8253c75fb2a7b6d9ce30ffe26",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -137,7 +137,7 @@
     "contractId": "P4-AREA-NAME-001",
     "mode": "implementation",
     "objective": "気象の通知の題と本文の場所の名前を直す。(a) 府県の名前を、区域の番号の先頭 2 桁でなく、気象庁のコード表から作った表で引く（台帳 166 の通知の分）。北海道・鹿児島・沖縄は、府県予報区等（宗谷地方・奄美地方など、気象庁が警報を出す最も大きい区域）が複数あり、今は石狩地方だけの大雨特別警報の題が「大雨特別警報（宗谷地方）」になる。(b) 本文に並べる名前を、新しく上がった市町村にそろえる（P6-32 の粒）。今は広い区域が 1 つでも上がるとそれだけを書き、同時に上がったほかの市が落ちる。「大阪府大阪府」と続く名前も無くなる（P6-32）。(c) 切断や停止の間に上がった警報の知らせに、気象は府県の名前（P6-発見1 の残り）と上がった種類の全部（P7-14 のうち、気象の側で今できる分）、土砂は「ほか n 府県」（P6-発見1）を足す。前提: この契約より先に入ると決まった契約は無い（main 45bc0d76 の形の上に書く）。土砂を気象にまとめる契約と、終了の報知を使わなくする契約は、この後に入る。発注は 1 つ。残る差は AC06 だけに書く",
-    "baseOid": "unassigned",
+    "baseOid": "3323db1e03c60c166b0123467323164b42df8f56",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
