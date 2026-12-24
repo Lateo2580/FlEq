@@ -74,14 +74,14 @@ type UnitInput = Extract<RuntimeUnitInputs[RuntimeUnitId], { kind: "receive" | "
 const encoder = new TextEncoder();
 const cleanPersistence: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0,
   savedCapturedAt: null, savedAckAt: null, dirtySince: null };
-const noHistory = { maxInt: null, counted: [], recent: [] } as const; // P4-UQR3-D-COUNT-CAP: dayKey・count は外した
+const noHistory = { counted: [], recent: [] } as const; // P4-UQR3-D-COUNT-CAP: dayKey・count は外した
 const initialUnits: RuntimeUnitStates = {
   "U-E": { schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [], unreadableNotices: [], persistence: cleanPersistence },
   "U-W": { schemaVersion: "p2-weather-current-unit-v8", contentRevision: 0, national: {}, partials: [], histories: [], ownership: {}, notices: [],
     tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [], persistence: cleanPersistence },
   "U-F": { schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [], gates: [], intents: [], persistence: cleanPersistence },
   "U-T": { schemaVersion: "p3-tsunami-unit-v9", contentRevision: 0, forecasts: [], observations: [], intents: [], failureMarks: [], unreadableNotices: [], persistence: cleanPersistence },
-  "U-Q": { schemaVersion: "p3-seismic-unit-v12", contentRevision: 0, earthquakes: [], longPeriods: [],
+  "U-Q": { schemaVersion: "p3-seismic-unit-v13", contentRevision: 0, earthquakes: [], longPeriods: [],
     daily: { normal: noHistory, training: noHistory, test: noHistory }, intents: [], failureMarks: [], persistence: cleanPersistence },
   "U-N": { schemaVersion: "p3-nankai-unit-v8", contentRevision: 0, currents: [], information: [], intents: [], persistence: cleanPersistence },
   "U-V": { schemaVersion: "p3-volcano-unit-v9", contentRevision: 0, alerts: [], eruptions: [], ashfalls: [], shortfalls: [],
@@ -824,7 +824,7 @@ function quakeView(event: EarthquakeEvent): EarthquakeEventView {
   return { subject: `${event.operation}/earthquake/${event.eventId}`, eventId: event.eventId, operation: event.operation,
     sources: event.contributions.filter((item) => item.effective === "active").map((item) => item.source), originTimeRaw, hypocenter,
     intensity: facts == null ? null : { ...facts, items: facts.items.filter((item) => VIEW_LEVELS.has(item.level)) },
-    tsunamiComment: tsunamiFamily == null ? null : comment?.tsunamiComment ?? null, tsunamiCommentFamily: tsunamiFamily, strongHold: event.strongHold,
+    tsunamiComment: tsunamiFamily == null ? null : comment?.tsunamiComment ?? null, tsunamiCommentFamily: tsunamiFamily,
     ...event.unavailable == null ? {} : { unavailable: event.unavailable }, ...event.cancelledSummary == null ? {} : { cancelledSummary: event.cancelledSummary },
     ...marks.length === 0 ? {} : { unreadableView: marks } };
 }
@@ -1080,7 +1080,7 @@ function wireDetail(state: OwnerState, request: WireDetailRequest): WireDetailRe
   return paged == null ? wireInvalid : { kind: "ok", part: "event", id: request.id, revision: found.revision, page: request.page, ...paged, event: header, omittedFields };
 }
 // 見出しの欄を大きくなりうる順に外す（null・空・欄ごと消す）。外せる欄が無ければ同じ object を返す。
-const WIRE_OMITTABLE: readonly WireOmittedField[] = ["hypocenter", "headline", "title", "tsunamiComment", "sources", "unreadableView", "unavailable", "cancelledSummary", "strongHold"];
+const WIRE_OMITTABLE: readonly WireOmittedField[] = ["hypocenter", "headline", "title", "tsunamiComment", "sources", "unreadableView", "unavailable", "cancelledSummary"];
 function omitField(event: WireEventHeader | WireLongPeriodHeader, field: WireOmittedField): WireEventHeader | WireLongPeriodHeader {
   if ("sources" in event) {
     const { unreadableView: _view, unavailable: _unavailable, cancelledSummary: _summary, ...bare } = event;
@@ -1088,7 +1088,6 @@ function omitField(event: WireEventHeader | WireLongPeriodHeader, field: WireOmi
       case "hypocenter": return event.hypocenter == null ? event : { ...event, hypocenter: null };
       case "tsunamiComment": return event.tsunamiComment == null ? event : { ...event, tsunamiComment: null };
       case "sources": return event.sources.length === 0 ? event : { ...event, sources: [] };
-      case "strongHold": return event.strongHold == null ? event : { ...event, strongHold: null };
       case "unreadableView": return event.unreadableView == null ? event : { ...bare, ...event.unavailable == null ? {} : { unavailable: event.unavailable }, ...event.cancelledSummary == null ? {} : { cancelledSummary: event.cancelledSummary } };
       case "unavailable": return event.unavailable == null ? event : { ...bare, ...event.unreadableView == null ? {} : { unreadableView: event.unreadableView }, ...event.cancelledSummary == null ? {} : { cancelledSummary: event.cancelledSummary } };
       case "cancelledSummary": return event.cancelledSummary == null ? event : { ...bare, ...event.unreadableView == null ? {} : { unreadableView: event.unreadableView }, ...event.unavailable == null ? {} : { unavailable: event.unavailable } };

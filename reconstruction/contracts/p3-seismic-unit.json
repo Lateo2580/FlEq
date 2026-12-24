@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2d1696da9cea2ea624248e00c494637f5bc5846f",
-    "sha256": "c69e20b6e8a2f860d396d50dfd91463ab01f2535de4c733762907141ea51977d",
+    "sha256": "9aef0f3173c71f95d51a7fe1d990bd17a5352adede9aa28b057b5e52e7f61ccb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -17,7 +17,7 @@
       },
       {
         "id": "P3-C7-INTENSITY-CARRY",
-        "A": "eventの震度の事実は、震度を持つfamily（VXSE51・VXSE53）のうちactiveでReportDateTimeが最も新しい寄与から取る（同時刻はVXSE53を先）。VXSE52・VXSE61は震源だけを変え、震度と強震保持に触れない。強震保持の外れ方はI-U-Q.strongHold（eventが導いた震度が7未満になったとき・震度を持つactiveの寄与が無くなったとき・untilの到来）",
+        "A": "eventの震度の事実は、震度を持つfamily（VXSE51・VXSE53）のうちactiveでReportDateTimeが最も新しい寄与から取る（同時刻はVXSE53を先）。VXSE52・VXSE61は震源だけを変え、震度と強震保持に触れない。強震保持の外れ方はI-U-Q.strongHold（eventが導いた震度が7未満になったとき・震度を持つactiveの寄与が無くなったとき・untilの到来）（強震保持は作者の答え 2026-12-23「入れないので外す」で外した、P4-QR-AC04。震度に触れない決めは残る）",
         "B": "旧築どおり: VXSE51の震度だけを、同じEventIDのVXSE52・VXSE61が震度を構造的に持たないときに持ち越す（quake-observation-merge.ts:80〜:88）。VXSE53の後に届いたVXSE52・VXSE61は、最新地震の震度を消し、震度7の強震保持も外す（quake-extreme-store.ts:309〜:319）",
         "recommended": "A",
         "provisional": "A",
@@ -35,12 +35,12 @@
       },
       {
         "id": "P3-C7-CANCEL-SCOPE",
-        "A": "取消は報のfamilyの寄与だけをcancelled（事実を捨ててsourceだけ残す）にする。同じEventIDの他のfamilyの寄与・長周期subject・他のEventIDの強震保持は変えない。全寄与がcancelledになったeventはviewに載らない（P3-UNIT-Q-CAPACITY-001 で改訂: P3-QC-D-CANCEL-LIST の裁定、P3-QC-AC07 の (4)）",
+        "A": "取消は報のfamilyの寄与だけをcancelled（事実を捨ててsourceだけ残す）にする。同じEventIDの他のfamilyの寄与・長周期subject・他のEventIDの強震保持は変えない（強震保持は P4-QR-AC04 で外した）。全寄与がcancelledになったeventはviewに載らない（P3-UNIT-Q-CAPACITY-001 で改訂: P3-QC-D-CANCEL-LIST の裁定、P3-QC-AC07 の (4)）",
         "B": "旧築どおり、どのfamilyの取消でもevent全体を取り消す",
         "recommended": "A",
         "provisional": "A",
         "ruling": "統合担当が起草で確定（spec:1777のO01「対象だけ取消」と、expected:O01:53の期待「対象観測寄与だけ取消、別EventIDの危険保持を消さない」）",
-        "reason": "気象庁は取消をfamilyごとに出す（corpusの20080614084350はVXSE52とVXSE61の取消が別に来る）。見える差: expected:O01:53（16:36のVXSE53の取消）をVXSE51の寄与もあるevent（T02の実系列）に当てると、取消の後も同じEventIDのVXSE51の震度7と強震保持が残る（旧築はevent全体が消える）。作者向けの要約に入れる"
+        "reason": "気象庁は取消をfamilyごとに出す（corpusの20080614084350はVXSE52とVXSE61の取消が別に来る）。見える差: expected:O01:53（16:36のVXSE53の取消）をVXSE51の寄与もあるevent（T02の実系列）に当てると、取消の後も同じEventIDのVXSE51の震度7と強震保持が残る（強震保持は P4-QR-AC04 で外した）（旧築はevent全体が消える）。作者向けの要約に入れる"
       },
       {
         "id": "P3-C7-PLACE",
@@ -62,7 +62,7 @@
       },
       {
         "id": "P3-C7-RETENTION",
-        "A": "eventはretainUntil=最新の採用報のReportDateTime+24時間で、到来したら寄与・保持・watermarkごと回収する（旧築の地震のwatermark 24時間、revision-family-registry.ts:155・:211）。長周期subjectは同じく+36時間（spec:571、revision-family-registry.ts:506）。強震保持はuntil=eventの発生時刻（I-U-Q.originTime）+12時間（quake-extreme-store.ts:34）。期限はすべて元報の絶対時刻から計算し、再起動・再受信で延ばさない。回収（記録と失敗の印）と強震保持の解除・当日の切替えは入力の根拠が verified のときだけ（P3-EF-AC04）（P3-UNIT-Q-CAPACITY-001 で改訂、H23: 期限で事実を捨てて期限切れの記憶にし、6 時間残す〔P3-QC-D-EXPIRED-MEMORY=A〕。記憶も件数 512・256 に数える〔P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・256〕、P3-QC-AC08）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
+        "A": "eventはretainUntil=最新の採用報のReportDateTime+24時間で、到来したら寄与・保持・watermarkごと回収する（旧築の地震のwatermark 24時間、revision-family-registry.ts:155・:211）。長周期subjectは同じく+36時間（spec:571、revision-family-registry.ts:506）。強震保持はuntil=eventの発生時刻（I-U-Q.originTime）+12時間（quake-extreme-store.ts:34）。期限はすべて元報の絶対時刻から計算し、再起動・再受信で延ばさない。回収（記録と失敗の印）と強震保持の解除・当日の切替えは入力の根拠が verified のときだけ（P3-EF-AC04）（P3-UNIT-Q-CAPACITY-001 で改訂、H23: 期限で事実を捨てて期限切れの記憶にし、6 時間残す〔P3-QC-D-EXPIRED-MEMORY=A〕。記憶も件数 512・256 に数える〔P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・256〕、P3-QC-AC08）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）（強震保持は P4-QR-AC04 で外した）",
         "B": "旧築どおり受信時刻から数える",
         "recommended": "A",
         "provisional": "A",
@@ -90,12 +90,12 @@
       },
       {
         "id": "P3-C7-DAILY",
-        "A": "当日地震履歴はoperationごとに1つ（SeismicDailyHistory）。日の基準はP3-C7-DAILY-BASIS=B（作者裁定 2026-10-09、旧築どおり）。dayKeyは受信時刻（採用したClockReading.wallTimeMs）のJST暦日。件数は全体の震度が既知の段階（I-U-Q.intensityScale。rangeは含めない、旧築daily-quake-counter.ts:57）の報を採用したeventを、発生日を問わずdayKeyの日に1件と数え、最大震度はそのrankの最大、取消で減らさない（P3-UNIT-Q-CAPACITY-001 で改訂、H18: 全寄与が取消になった地震を件数から引く。最大震度は P3-QC-D-DAILY-MAX の裁定、P3-QC-AC07）（旧築daily-quake-counter.ts:60〜:80）。recentは新しい順に最大5行（constants.ts:6）で、eventの発生日（I-U-Q.originTime、nullならその報のReportDateTime）がdayKeyと同じときだけ入れる（旧築daily-quake-counter.ts:85・:183〜:186）。23時59分発生・0時1分着の報は翌日（受信日）の件数と最大震度に入り、recentには入らない（件数とrecentの食い違いは旧築と同じ）。countedEventIdsは最大2048件。2048件を超えた日は、それ以後の新しいEventIDを集合に足さずに数える（同じEventIDの続報で数え直しうる）。recentの文字列は上限で切り詰める（SeismicRecentQuake の注記）。日付が変わる時刻（時計の次のJST 0時）をnextDeadlineに載せ、到来したら件数・最大震度・countedEventIds・recentを空の当日へ戻す。同じ報の読み直し: 旧築は版の比較を通った報だけを数えるので、同じ日のうちはcountedEventIdsで数え直さず、日を跨いで読み直した報が版の比較を通ると読み直した日の件数と最大震度に入り直し、recentには発生日が違うので入らない（再起動のrestoreは同じ日の保存だけを戻す、daily-quake-counter.ts:143〜:157）。新築も同じ向きで、再起動・replayで読み直した報はwatermark（P3-C7-RETENTIONのReportDateTime+24時間）の間はduplicate・staleになって当日履歴を変えず、watermarkの回収の後に読み直して採用された報（到着の時点で期限を過ぎ、同じreduceで回収される報を含む）は受信した日の件数と最大震度に入る。U-QはREST回復の対象外（P3-C7-N2）（P4-UQ-QUAKE-ROWS-002 で改めた: 件数・最大震度・counted も recent と同じく発生日で数える〔live は seismic-unit.ts:470 と同じ判定、recovery は発生時刻だけ〕。震度の分からない地震も 1 件〔組の段階 −1〕。作者の裁定 2026-11-27 17:29・2026-11-29 15:50）（P4-UQ-QUAKE-ROWS-003 で改めた: 当日の履歴は発生から 24 時間の行と件数になり、時計の JST 0 時で空にしない。行と組〔[EventID, 段階, 鍵の時刻]〕は鍵＋24 時間の確かめた時計の期限の入力で外し、件数は組の数、dayKey と count の欄は外した。recent の上限は通常 256・訓練と試験 9〔作者の裁定 2026-12-13 19:09「24 時間の全部」・「0 時では消さない (Recommended)」、2026-12-15 朝〕）",
+        "A": "当日地震履歴はoperationごとに1つ（SeismicDailyHistory）。日の基準はP3-C7-DAILY-BASIS=B（作者裁定 2026-10-09、旧築どおり）。dayKeyは受信時刻（採用したClockReading.wallTimeMs）のJST暦日。件数は全体の震度が既知の段階（I-U-Q.intensityScale。rangeは含めない、旧築daily-quake-counter.ts:57）の報を採用したeventを、発生日を問わずdayKeyの日に1件と数え、最大震度はそのrankの最大、取消で減らさない（P3-UNIT-Q-CAPACITY-001 で改訂、H18: 全寄与が取消になった地震を件数から引く。最大震度は P3-QC-D-DAILY-MAX の裁定、P3-QC-AC07）（旧築daily-quake-counter.ts:60〜:80）。recentは新しい順に最大5行（constants.ts:6）で、eventの発生日（I-U-Q.originTime、nullならその報のReportDateTime）がdayKeyと同じときだけ入れる（旧築daily-quake-counter.ts:85・:183〜:186）。23時59分発生・0時1分着の報は翌日（受信日）の件数と最大震度に入り、recentには入らない（件数とrecentの食い違いは旧築と同じ）。countedEventIdsは最大2048件。2048件を超えた日は、それ以後の新しいEventIDを集合に足さずに数える（同じEventIDの続報で数え直しうる）。recentの文字列は上限で切り詰める（SeismicRecentQuake の注記）。日付が変わる時刻（時計の次のJST 0時）をnextDeadlineに載せ、到来したら件数・最大震度・countedEventIds・recentを空の当日へ戻す。同じ報の読み直し: 旧築は版の比較を通った報だけを数えるので、同じ日のうちはcountedEventIdsで数え直さず、日を跨いで読み直した報が版の比較を通ると読み直した日の件数と最大震度に入り直し、recentには発生日が違うので入らない（再起動のrestoreは同じ日の保存だけを戻す、daily-quake-counter.ts:143〜:157）。新築も同じ向きで、再起動・replayで読み直した報はwatermark（P3-C7-RETENTIONのReportDateTime+24時間）の間はduplicate・staleになって当日履歴を変えず、watermarkの回収の後に読み直して採用された報（到着の時点で期限を過ぎ、同じreduceで回収される報を含む）は受信した日の件数と最大震度に入る。U-QはREST回復の対象外（P3-C7-N2）（P4-UQ-QUAKE-ROWS-002 で改めた: 件数・最大震度・counted も recent と同じく発生日で数える〔live は seismic-unit.ts:470 と同じ判定、recovery は発生時刻だけ〕。震度の分からない地震も 1 件〔組の段階 −1〕。作者の裁定 2026-11-27 17:29・2026-11-29 15:50）（P4-UQ-QUAKE-ROWS-003 で改めた: 当日の履歴は発生から 24 時間の行と件数になり、時計の JST 0 時で空にしない。行と組〔[EventID, 段階, 鍵の時刻]〕は鍵＋24 時間の確かめた時計の期限の入力で外し、件数は組の数、dayKey と count の欄は外した。recent の上限は通常 256・訓練と試験 9〔作者の裁定 2026-12-13 19:09「24 時間の全部」・「0 時では消さない (Recommended)」、2026-12-15 朝〕）（P4-QR-AC03 で外した: 最大震度と段階を外し、組は [EventID, 時刻]）",
         "B": "旧築どおりcountedEventIdsは上限なし、区分を混ぜる",
         "recommended": "A",
         "provisional": "A",
         "ruling": "統合担当が起草で確定（台帳60: 履歴の深さの上限と容量の上限を同じdecisionに束ねない）。日の基準はP3-C7-DAILY-BASIS=B（作者裁定 2026-10-09）",
-        "reason": "recentの5行とcountedEventIdsの2048件は深さの上限で、超えた分は決まった規則で落とし、capacityExceededにしない。2048の根拠: 24時間保持のevent上限512の4倍で、日の途中でeventが退去・期限切れになっても同じ日の数え直しを起こしにくくする幅。（P3-SEISMIC-EVENT-LIMIT-001 で event の上限は 1024 件になり、2048 はその 2 倍。上限の値と規則は変えない。P3-FINAL-REVIEW-FIX-001 の注記、R13）byteは1件43 byte（P3-QC-D-DAILY-MAX=A で [EventID, 段階] の組の 47 byte）（EventID 40文字＋引用符・区切り）×2048＝88,064 byte/operationで、I-U-Q.capacityReserveに入れた。旧築は上限なし"
+        "reason": "recentの5行とcountedEventIdsの2048件は深さの上限で、超えた分は決まった規則で落とし、capacityExceededにしない。2048の根拠: 24時間保持のevent上限512の4倍で、日の途中でeventが退去・期限切れになっても同じ日の数え直しを起こしにくくする幅。（P3-SEISMIC-EVENT-LIMIT-001 で event の上限は 1024 件になり、2048 はその 2 倍。上限の値と規則は変えない。P3-FINAL-REVIEW-FIX-001 の注記、R13）byteは1件43 byte（P3-QC-D-DAILY-MAX=A で [EventID, 段階] の組の 47 byte。P4-QR-AC03 で最大震度と段階を外し、組は [EventID, 時刻]）（EventID 40文字＋引用符・区切り）×2048＝88,064 byte/operationで、I-U-Q.capacityReserveに入れた。旧築は上限なし"
       },
       {
         "id": "P3-C7-DAILY-BASIS",
@@ -103,7 +103,7 @@
         "B": "旧築どおり、件数・最大震度は受信時刻の日（daily-quake-counter.ts:55〜:80、rolloverIfNeededが受信時刻で日を替える）、recentは発生時刻の日（同:84〜:105）で数える（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
         "recommended": "A",
         "provisional": "B",
-        "ruling": "作者裁定B（2026-10-09。推奨のAと逆で、当日地震履歴は旧築どおり）。件数・最大震度は受信時刻（採用したClockReading.wallTimeMs）のJST暦日、recentは発生時刻（I-U-Q.originTime、nullならその報のReportDateTime。旧築daily-quake-counter.ts:183〜:186のoriginTime ?? reportDateTime）のJST暦日で数える。日付の切り替えは時計のJST 0時で、件数・最大震度・countedEventIds・recentを一度に空にする（旧築rolloverIfNeeded、同:160〜:176）。発生時刻は強震保持の起点にも使う（I-U-Q.strongHold）。P4-UQ-QUAKE-ROWS-002 で件数・最大震度も発生日に改めた（作者の裁定 2026-11-29 15:50）。P4-UQ-QUAKE-ROWS-003 で発生日を発生から 24 時間に改め、0 時の切り替えは無くなった（作者の裁定 2026-12-13 19:09「0 時では消さない (Recommended)」）",
+        "ruling": "作者裁定B（2026-10-09。推奨のAと逆で、当日地震履歴は旧築どおり）。件数・最大震度は受信時刻（採用したClockReading.wallTimeMs）のJST暦日、recentは発生時刻（I-U-Q.originTime、nullならその報のReportDateTime。旧築daily-quake-counter.ts:183〜:186のoriginTime ?? reportDateTime）のJST暦日で数える。日付の切り替えは時計のJST 0時で、件数・最大震度・countedEventIds・recentを一度に空にする（旧築rolloverIfNeeded、同:160〜:176）。発生時刻は強震保持の起点にも使う（I-U-Q.strongHold）（強震保持は P4-QR-AC04 で外した）。P4-UQ-QUAKE-ROWS-002 で件数・最大震度も発生日に改めた（作者の裁定 2026-11-29 15:50）。P4-UQ-QUAKE-ROWS-003 で発生日を発生から 24 時間に改め、0 時の切り替えは無くなった（作者の裁定 2026-12-13 19:09「0 時では消さない (Recommended)」）",
         "reason": "当日地震履歴は互換必須（spec:2374）なので、日の基準を変えるかを訊く。見え方の違い: 23時59分に起きた地震の最初の震源・震度情報が0時1分に届いたとき、Aでは前日の地震なので当日の件数にもrecentにも入らない（前日の履歴は0時に空にしているので、どの日の件数にも入らない）。Bでは翌日（当日）の件数と最大震度に入るが、recentには入らない（件数とrecentが食い違う、daily-quake-counter.ts:85）。REST回復・replay・再起動で同じ報を読み直したときも、Aでは日が変わらない。推奨はA"
       },
       {
@@ -113,7 +113,7 @@
         "recommended": "A",
         "provisional": "A",
         "ruling": "統合担当が起草で確定（C5の作者裁定P3-C5-KIND-ENUM=Bと同じ向き: 形の崩れた報を黙って捨てない）",
-        "reason": "Bでは気象庁の値の追加や崩れが実際に来たとき、その地震の通知も表示も丸ごと出ない。通知の段階は旧築の式どおり、全体MaxIntがunknownの地震の報だけがinfo、表に無いtext・empty・missingはnormal（I-U-Q.intensityScale）。強震保持は外さない"
+        "reason": "Bでは気象庁の値の追加や崩れが実際に来たとき、その地震の通知も表示も丸ごと出ない。通知の段階は旧築の式どおり、全体MaxIntがunknownの地震の報だけがinfo、表に無いtext・empty・missingはnormal（I-U-Q.intensityScale）。強震保持は外さない（強震保持は P4-QR-AC04 で外した）"
       },
       {
         "id": "P3-C7-REPLACEMENT",
@@ -211,7 +211,7 @@
           },
           {
             "opportunity": "expiry",
-            "condition": "作らない。eventと長周期subjectの期限・強震保持の終わり・日付の変わり目では通知しない（旧築も通知しない）",
+            "condition": "作らない。eventと長周期subjectの期限・強震保持の終わり（強震保持は P4-QR-AC04 で外した）・日付の変わり目では通知しない（旧築も通知しない）",
             "normalChannels": [],
             "trainingTestChannels": []
           }
@@ -293,15 +293,15 @@
         "status": "frozen（P3-C7-NOTICE-LEVELS=A・P3-C7-INTENSITY-CARRY=A・P3-C7-CAPACITY-BUDGET=A・P3-C7-DAILY-BASIS=B、作者裁定 2026-10-09）",
         "subjects": "判定のsubjectはfamilyごとの`${operation}/${headType}/${eventId}`（expected:O01:50・O02:29の期待と同じ）。VXSE51/52/53/61は同じoperation・EventIDのEarthquakeEventに寄与として入り、VXSE62はLongPeriodSubjectになる。一入力は一つのfamily subjectと、それが属するevent（またはLongPeriodSubject）と、そのoperationの当日履歴だけを変える",
         "intensityScale": "震度の値の段階とsafety rankはこの1か所で定め、VALUE-UNKNOWN・DAILY・strongHold・INTENSITY-CARRY・通知の段階（NOTICE-LEVELS=Aの旧築の式）・T04がすべてこれを使う（domainに1関数）。P1のMaterialValue（decode-material.ts:208〜:218）では「5-」「5+」「6-」「6+」はkind=textで来る（bf35e8ea1825のMaxIntで66個、観測点のIntを含めると173個）。既知の段階は10段で、NFKCで正規化してtrimした値が number 0・1・2・3・4・7、text「5-」「5弱」＝5弱、「5+」「5強」＝5強、「6-」「6弱」＝6弱、「6+」「6強」＝6強。rankは0・1・2・3・4・5（5弱）・6（5強）・7（6弱）・8（6強）・9（7）で、旧築src/utils/intensity.tsのINTENSITY_RANKと同じ。safety rank: 既知の段階はそのrank。rangeのlower（「震度５弱以上未入電」はP1でlower 5）はn=5なら5弱（rank 5）、n=6なら6弱（rank 7）、0〜4はn、7は9。rangeのupperはn=5なら5強（rank 6）、n=6なら6強（rank 8）、0〜4はn、7は9（上端があれば上端、旧築level-helpers.ts:181の「upper ?? lower」と同じ向き）。fromTo（MaxIntのFrom/To）はToにsafety rankがあればToの、無ければFromのsafety rank（例: synthetic_phase4a_VXSE51_special:29のPrefの<From>４</From><To>５－</To>はToの5弱でrank 5）。missing・empty・unknown・表に無いtextはsafety rankを持たない。通知の段階では、unknownだけがinfo、ほかはnormal（旧築level-helpers.ts:282〜:288）。「既知の段階」（rangeとfromToを含めない）は当日履歴の件数・最大震度と強震保持に使い、safety rankは通知の段階に使う。CityにMaxIntが無くConditionだけが「震度５弱以上未入電」のとき（Q-ENUMのVXSE53）は、そのCityのmaxIntをrange lower 5に畳む。長周期地震動階級は別の表（number 0〜4がrank 0〜4、range・fromToは震度と同じ向き）で、震度のrankと比べない",
-        "originTime": "eventの発生時刻は、activeの寄与のうちVXSE53・VXSE61・VXSE52のOriginTime（ReportDateTimeの最も新しいもの）、無ければVXSE51のHead/TargetDateTime（phase7_5では16:27。VXSE53のTargetDateTimeは報の時刻なので使わない）、どちらも無ければnull。当日履歴のrecentの日（P3-C7-DAILY-BASIS=B。nullならその報のReportDateTime。件数と最大震度は受信日で決め、これを使わない）と強震保持の起点はこれで決める（P4-UQ-QUAKE-ROWS-002 で件数と最大震度も発生日で決める形に改めた。recovery は発生時刻だけ）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
+        "originTime": "eventの発生時刻は、activeの寄与のうちVXSE53・VXSE61・VXSE52のOriginTime（ReportDateTimeの最も新しいもの）、無ければVXSE51のHead/TargetDateTime（phase7_5では16:27。VXSE53のTargetDateTimeは報の時刻なので使わない）、どちらも無ければnull。当日履歴のrecentの日（P3-C7-DAILY-BASIS=B。nullならその報のReportDateTime。件数と最大震度は受信日で決め、これを使わない）と強震保持の起点はこれで決める（強震保持は P4-QR-AC04 で外した）（P4-UQ-QUAKE-ROWS-002 で件数と最大震度も発生日で決める形に改めた。recovery は発生時刻だけ）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
         "earthquakeSemantics": "P3-C7-SUBJECT=A・P3-C7-CANCEL-SCOPE=A・P3-C7-INTENSITY-CARRY=A。寄与はfamilyの最新の採用報で置き換える。公開事実は、震源をVXSE52/53/61、震度をVXSE51/53のうちactiveでReportDateTimeが最も新しい寄与から取る（同時刻は震源61>53>52、震度53>51）。発生時刻はI-U-Q.originTime。津波の有無（Comments/ForecastComment）はVXSE52/53のうちactiveでReportDateTimeが最も新しい寄与から取り、どちらも無いときだけVXSE51から取る（tsunamiCommentFamily=VXSE51は評価ではない。VXSE51のコード0217「今後の情報に注意」など）。VXSE61はFreeFormCommentだけなので津波の有無に使わない。changeは公開事実が変わればsemantic、watermarkだけが進めばrevisionOnly。effectiveはfamilyのsubjectごとにactive/cancelled、eventはactiveの寄与が一つでもあればviewに載る",
         "longPeriodSemantics": "VXSE62は報ごとにsubjectの事実を置き換える。長周期地震動階級は震度と別の値で、震度のrankと比べ・混ぜない（spec:392の非対象）。同じEventIDのeventとはviewで関連付けるだけで、互いの寄与・取消・期限を変えない",
-        "strongHold": "eventが導いた全体MaxIntが既知の段階の7（rank 9、I-U-Q.intensityScale）になった採用で作り、until=その時点のeventの発生時刻（I-U-Q.originTime）+12時間。発生時刻がnullのeventでは作らない（旧築もOriginTimeが無いと作らない、quake-extreme-store.ts:350）。外れるのは、untilの到来、eventが導いた全体MaxIntが既知の段階で7未満になったとき、震度を持つactiveの寄与が無くなったとき（取消）、の3つだけ。eventが導く震度は最も新しい寄与から決まるので、遅れて届いた古い報では外れない。rangeのlower・unknown・empty・表に無い値では外れない（expected:O07:5）。新しい報で延長しない。発生時刻が変わったとき（VXSE61の訂正など）だけuntilを計算し直す",
+        "strongHold": "（P4-QUAKE-RECORD-001 で外した。下は前の決まり）eventが導いた全体MaxIntが既知の段階の7（rank 9、I-U-Q.intensityScale）になった採用で作り、until=その時点のeventの発生時刻（I-U-Q.originTime）+12時間。発生時刻がnullのeventでは作らない（旧築もOriginTimeが無いと作らない、quake-extreme-store.ts:350）。外れるのは、untilの到来、eventが導いた全体MaxIntが既知の段階で7未満になったとき、震度を持つactiveの寄与が無くなったとき（取消）、の3つだけ。eventが導く震度は最も新しい寄与から決まるので、遅れて届いた古い報では外れない。rangeのlower・unknown・empty・表に無い値では外れない（expected:O07:5）。新しい報で延長しない。発生時刻が変わったとき（VXSE61の訂正など）だけuntilを計算し直す",
         "daily": "P3-C7-DAILY=A",
-        "deadlines": "nextDeadlineは、eventと長周期subjectのretainUntil、強震保持のuntil、当日履歴のあるoperationの次のJST 0時（P4-UQ-QUAKE-ROWS-003 で、その区分の行と組の最も古い鍵の時刻＋24 時間に改めた）、intentのexpiresAtの最小。期限処理は到来分だけを回収し、到来していなければ同じstate参照と空の結果を返す。上限のある一括の回収（event 512・長周期256の同時の期限。P3-SEISMIC-EVENT-LIMIT-001 で 1024＋256）だけを許し、その件数を計測値とともに報告する（AGENTS.md「受信経路の計算量」）（P3-UNIT-Q-CAPACITY-001 で改訂、H23: 期限で事実を捨てて期限切れの記憶にし、6 時間残す〔P3-QC-D-EXPIRED-MEMORY=A〕。記憶も件数 512・256 に数える〔P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・256〕、P3-QC-AC08）",
+        "deadlines": "nextDeadlineは、eventと長周期subjectのretainUntil、強震保持のuntil、当日履歴のあるoperationの次のJST 0時（P4-UQ-QUAKE-ROWS-003 で、その区分の行と組の最も古い鍵の時刻＋24 時間に改めた）、intentのexpiresAtの最小。期限処理は到来分だけを回収し、到来していなければ同じstate参照と空の結果を返す。上限のある一括の回収（event 512・長周期256の同時の期限。P3-SEISMIC-EVENT-LIMIT-001 で 1024＋256）だけを許し、その件数を計測値とともに報告する（AGENTS.md「受信経路の計算量」）（P3-UNIT-Q-CAPACITY-001 で改訂、H23: 期限で事実を捨てて期限切れの記憶にし、6 時間残す〔P3-QC-D-EXPIRED-MEMORY=A〕。記憶も件数 512・256 に数える〔P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・256〕、P3-QC-AC08）（強震保持は P4-QR-AC04 で外した）",
         "persisted": "PersistedSeismicUnitはschemaVersion p3-seismic-unit-v5（P3-UNIT-Q-CAPACITY-001で上げた版、P3-QC-AC10の(1)。前の版は捨ててよい版）、earthquakes、longPeriods、daily、intents（pendingだけ、P3-NL-AC05）、failureMarks（失敗の印、P3-NL-AC02の(6)）。記録は guard（normal だけ）と folded（観測点を畳んだ記録だけ）、event は cancelledSummary（取消記憶だけの event）、当日履歴は countedEventIds に替えて counted（[EventID, 段階] の組）を持つ（P3-UNIT-Q-CAPACITY-001 の P3-QC-AC10）。系列の記録は印notice?を持つ（P3-NL-AC02）。contentRevision・persistenceは保存しない（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
-        "decode": "codecは一つ（seismicUnitCodec）。decodeは次を全部確かめ、一つでも外れればunavailableで返してstateを推測で直さない: schemaVersion、event≤512、長周期subject≤256、pending≤128件かつ≤131072 byte、encode後の世代≤4 MiB、EventIDが印字可能なASCII（「/」「\"」「\\」を除く）で40 byte以下、ReportRefのSerialが空か10桁以下の正整数・ReportDateTimeが25文字以下・InfoTypeが発表・訂正・取消のいずれか（どれもtrim済みの値）、eventのoperation・EventIDの重複なし、eventの寄与のfamilyの重複なし、cancelledの寄与とcancelledの長周期subjectは事実を持たずtitleが空文字、長周期subjectの重複なし、取消記憶だけのeventと長周期subjectと当日履歴の合計がI-U-Q.capacityReserveの上限以内、strongHoldのuntilがstrongHold.originTimeRaw+12時間と一致、当日履歴のrecent≤5で各行の文字列が上限以内・countedEventIds≤2048・countedEventIdsの重複なし、intentのunitがU-QでsubjectがU-Qのfamily subjectの形であること（stateに残っているsubjectとの一致は求めない。容量退去の直後に再起動してもunavailableにしないため）（P3-UNIT-Q-CAPACITY-001 で改訂: 版 v5。effective は active・cancelled・expired〔expired は cancelled と同じく事実を持たず title が空文字〕、folded・guard・cancelledSummary・counted の形と上限を確かめ、countedEventIds の検査は counted に替えた、P3-QC-AC10 の (2)）（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
-        "view": "SeismicUnitViewはactiveの寄与を持つeventとactiveの長周期subjectだけを載せ（P3-UNIT-Q-CAPACITY-001 で改訂: P3-QC-D-CANCEL-LIST の裁定、P3-QC-AC07 の (4)。取消記憶だけの event は cancelledSummary を付けて載せ、active に数えない）、当日履歴を載せる。EarthquakeEventViewのintensity.itemsはIntensityStation（観測点）を含まない（都道府県・細分区域・市町村は載せる）。観測点の全件はstateの寄与とcheckpointに残し、事実の変化・強震保持・当日履歴は観測点を含む事実で決める（Q-C7-IMPL-AMEND）。SubjectOutcomeはfamilyのsubjectごとに作り、factsにeventの公開事実（EarthquakeEventView。subjectはeventの鍵`${operation}/earthquake/${eventId}`）と、変わったfield（hypocenter・intensity・tsunamiComment・strongHold）を載せる。RuntimeDisplaySubjectにunit U-Qの行（current: EarthquakeEventView | LongPeriodSubject | null。subjectはeventの鍵か長周期のsubject）を足す。津波の有無はtsunamiCommentFamilyとともに載せ、VXSE51由来を評価と読ませない。unavailable・未保存・再起動の空を「地震なし」に読み替えない",
+        "decode": "codecは一つ（seismicUnitCodec）。decodeは次を全部確かめ、一つでも外れればunavailableで返してstateを推測で直さない: schemaVersion、event≤512、長周期subject≤256、pending≤128件かつ≤131072 byte、encode後の世代≤4 MiB、EventIDが印字可能なASCII（「/」「\"」「\\」を除く）で40 byte以下、ReportRefのSerialが空か10桁以下の正整数・ReportDateTimeが25文字以下・InfoTypeが発表・訂正・取消のいずれか（どれもtrim済みの値）、eventのoperation・EventIDの重複なし、eventの寄与のfamilyの重複なし、cancelledの寄与とcancelledの長周期subjectは事実を持たずtitleが空文字、長周期subjectの重複なし、取消記憶だけのeventと長周期subjectと当日履歴の合計がI-U-Q.capacityReserveの上限以内、strongHoldのuntilがstrongHold.originTimeRaw+12時間と一致、当日履歴のrecent≤5で各行の文字列が上限以内・countedEventIds≤2048・countedEventIdsの重複なし、intentのunitがU-QでsubjectがU-Qのfamily subjectの形であること（stateに残っているsubjectとの一致は求めない。容量退去の直後に再起動してもunavailableにしないため）（P3-UNIT-Q-CAPACITY-001 で改訂: 版 v5。effective は active・cancelled・expired〔expired は cancelled と同じく事実を持たず title が空文字〕、folded・guard・cancelledSummary・counted の形と上限を確かめ、countedEventIds の検査は counted に替えた、P3-QC-AC10 の (2)）（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）（強震保持は P4-QR-AC04 で外した）",
+        "view": "SeismicUnitViewはactiveの寄与を持つeventとactiveの長周期subjectだけを載せ（P3-UNIT-Q-CAPACITY-001 で改訂: P3-QC-D-CANCEL-LIST の裁定、P3-QC-AC07 の (4)。取消記憶だけの event は cancelledSummary を付けて載せ、active に数えない）、当日履歴を載せる。EarthquakeEventViewのintensity.itemsはIntensityStation（観測点）を含まない（都道府県・細分区域・市町村は載せる）。観測点の全件はstateの寄与とcheckpointに残し、事実の変化・強震保持・当日履歴は観測点を含む事実で決める（Q-C7-IMPL-AMEND）。SubjectOutcomeはfamilyのsubjectごとに作り、factsにeventの公開事実（EarthquakeEventView。subjectはeventの鍵`${operation}/earthquake/${eventId}`）と、変わったfield（hypocenter・intensity・tsunamiComment・strongHold）を載せる。RuntimeDisplaySubjectにunit U-Qの行（current: EarthquakeEventView | LongPeriodSubject | null。subjectはeventの鍵か長周期のsubject）を足す。津波の有無はtsunamiCommentFamilyとともに載せ、VXSE51由来を評価と読ませない。unavailable・未保存・再起動の空を「地震なし」に読み替えない（強震保持は P4-QR-AC04 で外した）",
         "confirmationScope": "U-Qは確認scopeを作らない（P3-C7-N2）。shared-runtime.tsのaddedScopesにU-Qで空を返す分岐を足す。confirmationScopeLimitは512（eventの上限と同じ。使われない）",
         "runtimeRows": "unit-coverage.tsのruntimeUnitsにU-Q、executionPlacesにU-Q=urgent（P3-C7-PLACE）〔P3-SEISMIC-PLACE-001 で U-Q は seismic へ移した〕、coverage表のVXSE51/52/53/61/62をready＋U-Q、VXSE47はnotPortedのまま理由を替える（P3-C7-VXSE47）。UnitModule<「U-Q」>はpersistence durable、terminalIntents kind intents（P3-NOTICE-LEDGER-001でUnitModuleから消した、P3-NL-AC05の(3)）、reclaimDeadlineBeforeReceive true",
         "computation": "容量はevent・寄与・長周期subject・intentごとのencode byteをWeakMapでその値に結び付けて加算する（weather-timeseries-unit.ts・weather-current-unit.ts・tsunami-unit.tsの先例）。eventの検索は受信1回につきoperation・EventID→eventのMapを1回作るか配列に結び付けたcacheで引き、素朴なfindを入れ子にしない。公開事実の導出は対象eventの寄与（最大4件）だけを見る。当日履歴のcountedEventIdsはSetを配列に結び付けたcacheで引く。nextDeadlineの最小値もsubject配列に結び付けたcacheで持つ。受信1回でstate全体・intent全体を直列化しない（P3-UNIT-Q-CAPACITY-001 で改訂: 観測点の畳みは記録の byte の加算値から外した観測点の分を引いて数え、印 folded は外した要素の列の JSON の sha256 の先頭 16 桁、P3-QC-AC03）",
@@ -346,7 +346,7 @@
   "contract": {
     "contractId": "P3-UNIT-Q-001",
     "mode": "implementation",
-    "objective": "M02・M03をI-U-Qとして閉じる。VXSE51/52/53/61の地震（operation・EventIDごとのeventにfamilyごとの寄与・取消記憶・強震保持）とVXSE62の長周期（EventIDで関連付ける別subject）と当日地震履歴をU-Qの一つのreducer・唯一のcodec・viewで扱い、Q-NOTICEの地震分を生成し、unit表・coverage・実行場所（urgent）・snapshotを結線し、A7の優先群をunitで分けて地震情報がEEW・津波緊急を追い越さないことを製品経路で確かめる。",
+    "objective": "M02・M03をI-U-Qとして閉じる。VXSE51/52/53/61の地震（operation・EventIDごとのeventにfamilyごとの寄与・取消記憶・強震保持）（強震保持は P4-QUAKE-RECORD-001 で外した）とVXSE62の長周期（EventIDで関連付ける別subject）と当日地震履歴をU-Qの一つのreducer・唯一のcodec・viewで扱い、Q-NOTICEの地震分を生成し、unit表・coverage・実行場所（urgent）・snapshotを結線し、A7の優先群をunitで分けて地震情報がEEW・津波緊急を追い越さないことを製品経路で確かめる。",
     "baseOid": "ffc05504a061ad8dd10b59777dcde4f1911eda93",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -465,7 +465,6 @@
       "reconstruction/contracts/p3-seismic-unit.types.ts#SeismicIntensityObservation",
       "reconstruction/contracts/p3-seismic-unit.types.ts#SeismicTsunamiComment",
       "reconstruction/contracts/p3-seismic-unit.types.ts#EarthquakeContribution",
-      "reconstruction/contracts/p3-seismic-unit.types.ts#StrongShakingHold",
       "reconstruction/contracts/p3-seismic-unit.types.ts#EarthquakeEvent",
       "reconstruction/contracts/p3-seismic-unit.types.ts#LongPeriodSubject",
       "reconstruction/contracts/p3-seismic-unit.types.ts#SeismicRecentQuake",
@@ -642,7 +641,7 @@
         "target": "strong shaking hold (seismic intensity 7)",
         "limit": 12,
         "unit": "hours from OriginTime",
-        "rule": "I-U-Q.strongHold。新しい報で延長しない",
+        "rule": "I-U-Q.strongHold。新しい報で延長しない（P4-QUAKE-RECORD-001 で外した）",
         "source": "旧築quake-extreme-store.ts:34、spec:570"
       },
       {
@@ -650,7 +649,7 @@
         "target": "daily earthquake history",
         "limit": 1,
         "unit": "JST calendar day（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
-        "rule": "P3-C7-DAILY=A・P3-C7-DAILY-BASIS=B（件数・最大震度は受信日、recentは発生日）。時計のJST 0時で空の当日へ戻す（P4-UQ-QUAKE-ROWS-002 で件数・最大震度も発生日に改めた）（P4-UQ-QUAKE-ROWS-003 で改めた: 0 時で空にせず、行と組ごとに鍵＋24 時間の確かめた時計の期限の入力で外す）",
+        "rule": "P3-C7-DAILY=A・P3-C7-DAILY-BASIS=B（件数・最大震度は受信日、recentは発生日）。時計のJST 0時で空の当日へ戻す（P4-UQ-QUAKE-ROWS-002 で件数・最大震度も発生日に改めた）（P4-UQ-QUAKE-ROWS-003 で改めた: 0 時で空にせず、行と組ごとに鍵＋24 時間の確かめた時計の期限の入力で外す）（最大震度は P4-QUAKE-RECORD-001 で外した）",
         "source": "spec:570・:2374"
       },
       {
@@ -695,7 +694,7 @@
       },
       {
         "id": "P3-C7-RET-04",
-        "target": "daily history counted EventIDs（[EventID, 段階] の組、P3-QC-D-DAILY-MAX=A）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
+        "target": "daily history counted EventIDs（[EventID, 段階] の組、P3-QC-D-DAILY-MAX=A）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）（P4-QR-AC03 で外した: 最大震度と段階を外し、組は [EventID, 時刻]）",
         "limit": 2048,
         "unit": "EventIDs per operation",
         "source": "P3-C7-DAILY（無いと当日の集合が上限なく積み上がる。旧築は上限なし）"
@@ -735,9 +734,9 @@
       "U-Q"
     ],
     "persistedFields": [
-      "event: eventId・operation・contributions（familyごとにsource・effective・targetDateTimeRaw・title・headline・hypocenter・intensity・tsunamiComment。cancelled・expiredはsourceだけで、titleは空文字。foldedは畳んだ寄与だけ）・strongHold・retainUntil・guard（normalだけ）・cancelledSummary（取消記憶だけのevent）（P3-UNIT-Q-CAPACITY-001、P3-QC-AC10）",
+      "event: eventId・operation・contributions（familyごとにsource・effective・targetDateTimeRaw・title・headline・hypocenter・intensity・tsunamiComment。cancelled・expiredはsourceだけで、titleは空文字。foldedは畳んだ寄与だけ）・strongHold・retainUntil・guard（normalだけ）・cancelledSummary（取消記憶だけのevent）（P3-UNIT-Q-CAPACITY-001、P3-QC-AC10）（P4-QUAKE-RECORD-001 で strongHold を外した）",
       "長周期subject: subject・eventId・operation・source・effective・title・headline・hypocenter・intensity（activeだけ）・retainUntil・folded・guard（P3-UNIT-Q-CAPACITY-001、P3-QC-AC10）",
-      "当日履歴（operationごと）: dayKey・count・maxInt・counted（[EventID, 段階] の組、P3-UNIT-Q-CAPACITY-001 の P3-QC-D-DAILY-MAX=A）・recent（P4-UQ-QUAKE-ROWS-003 で dayKey・count を外し、組を [EventID, 段階, 鍵の時刻] にした）",
+      "当日履歴（operationごと）: dayKey・count・maxInt・counted（[EventID, 段階] の組、P3-UNIT-Q-CAPACITY-001 の P3-QC-D-DAILY-MAX=A）・recent（P4-UQ-QUAKE-ROWS-003 で dayKey・count を外し、組を [EventID, 段階, 鍵の時刻] にした）（P4-QUAKE-RECORD-001 で maxInt と段階を外し、組は [EventID, 時刻]）",
       "intent: pendingの全fieldと元のcreatedAt/expiresAt、系列の印（P3-NL-AC02。終端のintentは残さない、P3-NOTICE-LEDGER-001）"
     ],
     "nonPersistedFields": [
@@ -785,7 +784,7 @@
       },
       {
         "id": "P3-C7-AC04",
-        "requirement": "強震保持と当日履歴: I-U-Q.strongHold（P3-C7-INTENSITY-CARRY=A。eventが導いた震度が7未満になったとき・震度を持つactiveの寄与が無くなったとき・untilの到来だけで外れ、VXSE52/61・遅れて届いた古い報・unknownの続報では外れず、untilを延ばさない）と、P3-C7-DAILY=A・P3-C7-DAILY-BASIS=B（件数・最大震度は受信時刻のJST暦日、recentは発生時刻のJST暦日、既知の段階の震度を持つeventを1件、取消で減らさない（P3-UNIT-Q-CAPACITY-001 で改訂、H18: 全寄与が取消になった地震を件数から引く。最大震度は P3-QC-D-DAILY-MAX の裁定、P3-QC-AC07）、recent は区分ごとに9行・発生の新しい順（P4-UQ-QUAKE-ROWS-001 で改訂、P4-UQR-RET-01）、countedEventIds 2048件、時計のJST 0時で空へ戻す）。震度の段階はI-U-Q.intensityScaleの1つの表で決める（P4-UQ-QUAKE-ROWS-002 で改めた: 件数・最大震度・counted も recent と同じく発生日で数える〔live は seismic-unit.ts:470 と同じ判定、recovery は発生時刻だけ〕。震度の分からない地震も 1 件〔組の段階 −1〕。作者の裁定 2026-11-27 17:29・2026-11-29 15:50）（P4-UQ-QUAKE-ROWS-003 で改めた: 当日の履歴は発生から 24 時間の行と件数になり、時計の JST 0 時で空にしない。行と組〔[EventID, 段階, 鍵の時刻]〕は鍵＋24 時間の確かめた時計の期限の入力で外し、件数は組の数、dayKey と count の欄は外した。recent の上限は通常 256・訓練と試験 9〔作者の裁定 2026-12-13 19:09「24 時間の全部」・「0 時では消さない (Recommended)」、2026-12-15 朝〕）",
+        "requirement": "強震保持と当日履歴: I-U-Q.strongHold（P3-C7-INTENSITY-CARRY=A。eventが導いた震度が7未満になったとき・震度を持つactiveの寄与が無くなったとき・untilの到来だけで外れ、VXSE52/61・遅れて届いた古い報・unknownの続報では外れず、untilを延ばさない）と、P3-C7-DAILY=A・P3-C7-DAILY-BASIS=B（件数・最大震度は受信時刻のJST暦日、recentは発生時刻のJST暦日、既知の段階の震度を持つeventを1件、取消で減らさない（P3-UNIT-Q-CAPACITY-001 で改訂、H18: 全寄与が取消になった地震を件数から引く。最大震度は P3-QC-D-DAILY-MAX の裁定、P3-QC-AC07）、recent は区分ごとに9行・発生の新しい順（P4-UQ-QUAKE-ROWS-001 で改訂、P4-UQR-RET-01）、countedEventIds 2048件、時計のJST 0時で空へ戻す）。震度の段階はI-U-Q.intensityScaleの1つの表で決める（P4-UQ-QUAKE-ROWS-002 で改めた: 件数・最大震度・counted も recent と同じく発生日で数える〔live は seismic-unit.ts:470 と同じ判定、recovery は発生時刻だけ〕。震度の分からない地震も 1 件〔組の段階 −1〕。作者の裁定 2026-11-27 17:29・2026-11-29 15:50）（P4-UQ-QUAKE-ROWS-003 で改めた: 当日の履歴は発生から 24 時間の行と件数になり、時計の JST 0 時で空にしない。行と組〔[EventID, 段階, 鍵の時刻]〕は鍵＋24 時間の確かめた時計の期限の入力で外し、件数は組の数、dayKey と count の欄は外した。recent の上限は通常 256・訓練と試験 9〔作者の裁定 2026-12-13 19:09「24 時間の全部」・「0 時では消さない (Recommended)」、2026-12-15 朝〕）（強震保持は P4-QR-AC04 で外した。P4-QR-AC03 で外した: 最大震度と段階を外し、組は [EventID, 時刻]）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "src/engine/display/quake-extreme-store.ts",
@@ -797,7 +796,7 @@
       },
       {
         "id": "P3-C7-AC05",
-        "requirement": "容量と受信1回の費用: P3-C7-CAPACITY=A（event 512〔P3-SEISMIC-EVENT-LIMIT-001 で 1024〕、長周期256、4 MiB（K7の発注2aで5,270,185 byte）、退去できない記録の上限1,357,385 byte（K7の発注2aで1,470,281。P3-SEISMIC-EVENT-LIMIT-001 で件数の式にして件数 1024 で 2,509,129、RESERVE_BYTES 3,422,537）、eventと長周期の採用に同じ退去手順（byte超過では長周期も候補）、件数が満杯のときの最古の取消記憶だけの記録の退去、強震保持と取消記憶とnormalの保護、capacityExceededのstate・nextDeadline不変）と、P3-C7-CAPACITY-BUDGET=Aの同時最大状態（3,979,110 byte。K7の発注2aの後はControl/DateTimeと印を含めて器の内）を通す（spec:470）。当日履歴の深さの上限（recent 5・countedEventIds 2048）は容量の上限と別の規則で、capacityExceededにしない（台帳60）。最大正常と+1の境界入力（Q-LIMIT）で確かめる。容量はI-U-Q.computationどおりevent・寄与・subject・intent単位のencode byteの加算で数え、受信1回でstate全体を直列化せず、全件×全件の走査をしない（AGENTS.md「受信経路の計算量」、台帳47）（P3-UNIT-Q-CAPACITY-001 で改訂: 器 5,627,794・RESERVE 1,958,729、強震保持の事実の予算を外して守る線と畳みの順にした、P3-QC-AC01〜AC05）（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
+        "requirement": "容量と受信1回の費用: P3-C7-CAPACITY=A（event 512〔P3-SEISMIC-EVENT-LIMIT-001 で 1024〕、長周期256、4 MiB（K7の発注2aで5,270,185 byte）、退去できない記録の上限1,357,385 byte（K7の発注2aで1,470,281。P3-SEISMIC-EVENT-LIMIT-001 で件数の式にして件数 1024 で 2,509,129、RESERVE_BYTES 3,422,537）、eventと長周期の採用に同じ退去手順（byte超過では長周期も候補）、件数が満杯のときの最古の取消記憶だけの記録の退去、強震保持と取消記憶とnormalの保護、capacityExceededのstate・nextDeadline不変）と、P3-C7-CAPACITY-BUDGET=Aの同時最大状態（3,979,110 byte。K7の発注2aの後はControl/DateTimeと印を含めて器の内）を通す（spec:470）。当日履歴の深さの上限（recent 5・countedEventIds 2048）は容量の上限と別の規則で、capacityExceededにしない（台帳60）。最大正常と+1の境界入力（Q-LIMIT）で確かめる。容量はI-U-Q.computationどおりevent・寄与・subject・intent単位のencode byteの加算で数え、受信1回でstate全体を直列化せず、全件×全件の走査をしない（AGENTS.md「受信経路の計算量」、台帳47）（P3-UNIT-Q-CAPACITY-001 で改訂: 器 5,627,794・RESERVE 1,958,729、強震保持の事実の予算を外して守る線と畳みの順にした、P3-QC-AC01〜AC05）（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）（最大震度と強震保持は P4-QUAKE-RECORD-001 で外した）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md",
@@ -875,7 +874,7 @@
       },
       {
         "id": "P3-C7-AC14",
-        "requirement": "E22のU-Q範囲を「対象外」として固定し（P3-C7-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: P3-C7-N2 は B。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。U-Q は H27 を鳴らさない〔P3-REC-D-N2-RAISE=A〕。当日の件数・最大震度は、取り直しの報では、counted に無い地震を、発生時刻〔recent と同じ originTime。ReportDateTime へ代えない〕が読めて受理の日のときだけ数え、一度数えたものは引かない〔live で数えた地震の取り直しの訂正は今どおり段を上げる。作者の裁定 2026-10-29 朝「数えない」、P3-RECOVERY-001 の発注 4c、Q-REC-PRECHECK-6。live は P3-C7-DAILY-BASIS=B の受信日のまま〕。受入は P3-C7-T07・P3-REC-T19・T22。P3-REC-AC12 により統合担当が改訂）（P4-UQ-QUAKE-ROWS-002 で live も発生日に改めた。recovery は ReportDateTime へ代えないまま）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
+        "requirement": "E22のU-Q範囲を「対象外」として固定し（P3-C7-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: P3-C7-N2 は B。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。U-Q は H27 を鳴らさない〔P3-REC-D-N2-RAISE=A〕。当日の件数・最大震度は、取り直しの報では、counted に無い地震を、発生時刻〔recent と同じ originTime。ReportDateTime へ代えない〕が読めて受理の日のときだけ数え、一度数えたものは引かない〔live で数えた地震の取り直しの訂正は今どおり段を上げる。作者の裁定 2026-10-29 朝「数えない」、P3-RECOVERY-001 の発注 4c、Q-REC-PRECHECK-6。live は P3-C7-DAILY-BASIS=B の受信日のまま〕。受入は P3-C7-T07・P3-REC-T19・T22。P3-REC-AC12 により統合担当が改訂）（P4-UQ-QUAKE-ROWS-002 で live も発生日に改めた。recovery は ReportDateTime へ代えないまま）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）（最大震度と段階は P4-QR-AC03 で外した。件数の決まりは残る）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md"
@@ -914,7 +913,7 @@
         "referenceIds": [
           "P3-C7-AC04"
         ],
-        "behavior": "強震保持: 既知の段階7のVXSE53で作り、VXSE61の到着・遅れて届いた古いVXSE51・全震度unknownの続報・rangeのlowerの続報で外れず、既知の段階6強の訂正で外れ、震度を持つ寄与の全取消で外れ、発生時刻+12時間で外れる（11時間59分と12時間の境界）。I-U-Q.intensityScaleの表: text「5-」「6+」・全角「５弱」・number 4・range lower 5（「震度５弱以上未入電」とCityのConditionだけの嘉島町）・表に無いtextの段階とsafety rank。intensityScaleのsafety rankの境界: 全体MaxIntのmissing・empty・表に無いtextはnormal、unknownはinfo、rangeのupper 5は5強、fromToはToを先に使う。当日履歴: 同じEventIDの続報で件数を足さない、rangeだけの地震を数えない、取消で減らさない、件数・最大震度の受信日の境界（23時59分59秒着と0時0分着）、recentの発生日の境界（発生23時59分と0時0分、VXSE51はTargetDateTime、発生時刻が無ければReportDateTime）、23時59分発生・0時1分着の最初の震源・震度情報は件数と最大震度が翌日（受信日）に入り、recentには入らないこと（P3-C7-DAILY-BASIS=B）、recentの6行目、countedEventIdsの2049件目（P4-UQ-QUAKE-ROWS-002 の後は range だけの地震も 1 件、件数・最大震度は発生日の境界。試験の期待は同契約で改めた）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による。試験の期待は同契約で改めた）"
+        "behavior": "強震保持: 既知の段階7のVXSE53で作り、VXSE61の到着・遅れて届いた古いVXSE51・全震度unknownの続報・rangeのlowerの続報で外れず、既知の段階6強の訂正で外れ、震度を持つ寄与の全取消で外れ、発生時刻+12時間で外れる（11時間59分と12時間の境界）。I-U-Q.intensityScaleの表: text「5-」「6+」・全角「５弱」・number 4・range lower 5（「震度５弱以上未入電」とCityのConditionだけの嘉島町）・表に無いtextの段階とsafety rank。intensityScaleのsafety rankの境界: 全体MaxIntのmissing・empty・表に無いtextはnormal、unknownはinfo、rangeのupper 5は5強、fromToはToを先に使う。当日履歴: 同じEventIDの続報で件数を足さない、rangeだけの地震を数えない、取消で減らさない、件数・最大震度の受信日の境界（23時59分59秒着と0時0分着）、recentの発生日の境界（発生23時59分と0時0分、VXSE51はTargetDateTime、発生時刻が無ければReportDateTime）、23時59分発生・0時1分着の最初の震源・震度情報は件数と最大震度が翌日（受信日）に入り、recentには入らないこと（P3-C7-DAILY-BASIS=B）、recentの6行目、countedEventIdsの2049件目（P4-UQ-QUAKE-ROWS-002 の後は range だけの地震も 1 件、件数・最大震度は発生日の境界。試験の期待は同契約で改めた）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による。試験の期待は同契約で改めた）（強震保持は P4-QR-AC04 で外した）"
       },
       {
         "testId": "P3-C7-T05",
@@ -922,7 +921,7 @@
         "referenceIds": [
           "P3-C7-AC05"
         ],
-        "behavior": "eventの511/512/513、長周期の255/256/257、P3-C7-CAPACITY-BUDGET=Aの同時最大状態（取消記憶だけのevent 505件＋最大の実例のevent 7件とその長周期7件＋取消記憶だけの長周期249件＋当日履歴とintentの上限＝3,979,110 byte。K7の発注2aの後はControl/DateTimeと印を含めて器5,270,185 byteの内）と+1件で、退去の候補（超過量を減らすものだけ）・順・強震保持とnormalの保護・capacityExceededの不変条件を確かめる。byteの超過で長周期の事実も候補になること。件数が満杯（512件）で新しいEventIDの取消と新しい地震が来たとき、強震保持の無い事実のeventが無ければ最古の取消記憶だけのeventを退去して受けること、その退去したeventの遅れた続報が新しく採用されること。保持上限付近で受信1回のencodeがevent・寄与単位の加算だけであること（全体の直列化0）。境界入力は試験内で作る: eventは32-35_04_04のEventIDを替え、byteはbf35e8ea1825の寄与を複製して作る（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）"
+        "behavior": "eventの511/512/513、長周期の255/256/257、P3-C7-CAPACITY-BUDGET=Aの同時最大状態（取消記憶だけのevent 505件＋最大の実例のevent 7件とその長周期7件＋取消記憶だけの長周期249件＋当日履歴とintentの上限＝3,979,110 byte。K7の発注2aの後はControl/DateTimeと印を含めて器5,270,185 byteの内）と+1件で、退去の候補（超過量を減らすものだけ）・順・強震保持とnormalの保護・capacityExceededの不変条件を確かめる。byteの超過で長周期の事実も候補になること。件数が満杯（512件）で新しいEventIDの取消と新しい地震が来たとき、強震保持の無い事実のeventが無ければ最古の取消記憶だけのeventを退去して受けること、その退去したeventの遅れた続報が新しく採用されること。保持上限付近で受信1回のencodeがevent・寄与単位の加算だけであること（全体の直列化0）。境界入力は試験内で作る: eventは32-35_04_04のEventIDを替え、byteはbf35e8ea1825の寄与を複製して作る（今の器は U-Q 15,515,625 byte、P3-UNREADABLE-MARK-001 の RES-09 と P3-SEISMIC-EXPIRY-VIEW-001 の P3-SEV-RES-01 で広げた。U-Q は P3-SEISMIC-EVENT-LIMIT-001 で件数 1024・AC06 の式にして 26,519,529）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）（最大震度と強震保持は P4-QUAKE-RECORD-001 で外した）"
       },
       {
         "testId": "P3-C7-T06",

@@ -92,7 +92,7 @@ function earthquake(paintOperations, municipality) {
   const longPeriod = { eventId: text(LIMIT.eventId), operation: OPERATION, reportTime: nullable(text(LIMIT.time)), maxLg: LEVEL, marks: MARKS, unknownAreas: MS, ref: REF };
   return bytes({
     rows: array(55, row), heldRows: MS, // P4-UQR3-D-WIRE-ROWS=A: 3 区分を混ぜた表示の順の先頭 55 行と、持っている行の数
-    daily: array(3, { operation: OPERATION, count: MS, maxInt: LEVEL, droppedOld: MS }),
+    daily: array(3, { operation: OPERATION, count: MS, droppedOld: MS }),
     // 合成は行に出ない地震（前の日・6 件目から）も含むので、合成ごとに既知でない区域の件数を持つ。
     composites: array(paintOperations, { areas: municipality ? municipalityComposite : subareaComposite, unknownAreas: MS }),
     longPeriods: array(2, longPeriod), omittedLongPeriods: MS,

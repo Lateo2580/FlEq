@@ -82,7 +82,7 @@ export type LongPeriodWire = Readonly<{ eventId: string; operation: Operation; r
   marks: readonly DisplayStateMark[]; unknownAreas: number; ref: DisplayDetailRef }>;
 export type EarthquakeWire = Readonly<{
   rows: readonly EarthquakeRowWire[]; heldRows: number; // P4-UQR3-AC05 (1)(2): rows は 3 区分を混ぜた表示の順の先頭 55 行、heldRows は 3 区分の持っている行の数（残りは part: "rows"）
-  daily: readonly Readonly<{ operation: Operation; count: number; maxInt: DisplayLevel; droppedOld: number }>[]; // count は 24 時間の件数、droppedOld は組のうち同じ EventID の行が無いものの数（P4-UQR3-D-DROPPED=A）
+  daily: readonly Readonly<{ operation: Operation; count: number; droppedOld: number }>[]; // count は 24 時間の件数、droppedOld は組のうち同じ EventID の行が無いものの数（P4-UQR3-D-DROPPED=A）
   composites: readonly Readonly<{ areas: readonly DisplayPaint[]; unknownAreas: number }>[];
   longPeriods: readonly LongPeriodWire[]; omittedLongPeriods: number;
   longPeriodComposites: readonly Readonly<{ areas: readonly DisplayPaint[]; unknownAreas: number }>[];
@@ -157,7 +157,7 @@ export type WireEventHeader = Omit<EarthquakeEventView, "intensity"> & Readonly<
 // 長周期の見出しの ref で開く形（U-Q の view の長周期の記録から震度の要素を除いたもの）。
 export type WireLongPeriodHeader = Omit<MarkViewed<LongPeriodSubject>, "intensity"> & Readonly<{ intensity: Omit<SeismicIntensityObservation, "items"> | null }>;
 // 見出しが 1 応答の予算に入らないときに値を外した欄（null・空にするか欄ごと消す）。
-export type WireOmittedField = "hypocenter" | "headline" | "title" | "tsunamiComment" | "sources" | "unreadableView" | "unavailable" | "cancelledSummary" | "strongHold";
+export type WireOmittedField = "hypocenter" | "headline" | "title" | "tsunamiComment" | "sources" | "unreadableView" | "unavailable" | "cancelledSummary";
 export type WireDetailResponse =
   // 索引は U-W の索引と同じ欄の名（entries）。入らない項目は omitted の index で示す。
   | Readonly<{ kind: "ok"; part: "index"; revision: string; page: number; pageCount: number; entryCount: number; entries: readonly WireIndexEntry[]; omitted: readonly WireIndexOmitted[] }>

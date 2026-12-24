@@ -12,7 +12,6 @@ import type {
 } from "../../contracts/p4-display-wire.types";
 import { CheckpointCoordinator, hashEnvelope, serializedEnvelope } from "../../src/checkpoint/checkpoint";
 import type { CheckpointFileSystem } from "../../src/checkpoint/checkpoint";
-import { knownStage } from "../../src/domains/seismic/seismic";
 import { startDisplayServer } from "../../src/http-sse/http-sse";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
 import { WIRE_INDEX_PAGE, wirePage } from "../../src/runtime/owner-runtime";
@@ -39,13 +38,12 @@ const keyOf = (row: SeismicRecentQuake) => Date.parse(keyText(row));
 type Quake = Readonly<{ id: string; at: string; origin?: string; maxInt?: string; serial?: number; infoType?: "訂正" | "取消"; training?: boolean }>;
 const quake = (q: Quake) => vxse53({ eventId: q.id, at: q.at, origin: q.origin, maxInt: q.maxInt, serial: q.serial, infoType: q.infoType, operation: q.training ? "訓練" : undefined });
 
-// 表 §0.1 の I1〜I4・I6・I9（区分ごと。I5 は件数の欄を外したので形で成り立つ）。exempt は名指しの例外 E1・E2 の行。I7 は確かめた時計の期限の入力の後に tick が見る。
+// 表 §0.1 の I1・I2・I6・I9（区分ごと。I5 は件数の欄を外したので形で成り立つ。I3・I4 は組の段階と一緒に P4-QR-AC03 で外した）。exempt は名指しの例外 E1・E2 の行。I7 は確かめた時計の期限の入力の後に tick が見る。
 function holds(state: SeismicUnitState, exempt: ReadonlySet<string> = new Set()): void {
   const broken: string[] = [];
   for (const operation of OPS) {
-    const history = state.daily[operation], pairs = new Map(history.counted.map(([id, stage, at]) => [id, { stage, at }]));
+    const history = state.daily[operation], pairs = new Map(history.counted);
     if (pairs.size !== history.counted.length || history.counted.length > 2048) broken.push(`${operation} I1 pairs`);
-    if ((history.maxInt == null ? -1 : knownStage(history.maxInt) ?? -1) !== Math.max(-1, ...[...pairs.values()].map((pair) => pair.stage))) broken.push(`${operation} I4`);
     if (history.recent.length > LIMIT[operation]) broken.push(`${operation} I6 limit`);
     history.recent.forEach((row, index) => {
       const next = history.recent[index + 1];
@@ -53,8 +51,7 @@ function holds(state: SeismicUnitState, exempt: ReadonlySet<string> = new Set())
       if (next != null && !(keyOf(row) > keyOf(next) || keyOf(row) === keyOf(next) && row.eventId > next.eventId)) broken.push(`${operation} I6 order ${row.eventId}`);
       if (row.reportDateTimeRaw != null && keyOf(row) > Date.parse(row.reportDateTimeRaw)) broken.push(`${operation} I9 ${row.eventId}`);
       if (row.cancelled || exempt.has(row.eventId)) return;
-      if (pairs.get(row.eventId)?.at !== keyOf(row)) broken.push(`${operation} I2 ${row.eventId}`);
-      if ((pairs.get(row.eventId)?.stage ?? -2) < (knownStage(row.maxInt) ?? -1)) broken.push(`${operation} I3 ${row.eventId}`);
+      if (pairs.get(row.eventId) !== keyOf(row)) broken.push(`${operation} I2 ${row.eventId}`);
     });
   }
   expect(broken).toEqual([]);
@@ -72,12 +69,11 @@ const take = (state: SeismicUnitState, xml: string, now = Date.parse(/<ReportDat
 function tick(state: SeismicUnitState, now: number, basis?: "unverified"): SeismicUnitState {
   const next = go(state, { kind: "deadline", clock: clock(now), ...basis == null ? {} : { basis } });
   if (basis == null) for (const operation of OPS)
-    expect([...next.daily[operation].recent.map(keyOf), ...next.daily[operation].counted.map(([, , at]) => at)].filter((at) => at + DAY <= now)).toEqual([]);
+    expect([...next.daily[operation].recent.map(keyOf), ...next.daily[operation].counted.map(([, at]) => at)].filter((at) => at + DAY <= now)).toEqual([]);
   return next;
 }
 const rows = (state: SeismicUnitState, operation: (typeof OPS)[number] = "normal") => state.daily[operation].recent.map((row) => [row.eventId, row.cancelled]);
 const pairs = (state: SeismicUnitState, operation: (typeof OPS)[number] = "normal") => state.daily[operation].counted;
-const max = (state: SeismicUnitState) => state.daily.normal.maxInt == null ? null : knownStage(state.daily.normal.maxInt);
 // 行数／件数／droppedOld（D-DROPPED=A: 組のうち同じ EventID の行が無いもの）。
 const trio = (state: SeismicUnitState) => { const ids = new Set(state.daily.normal.recent.map((row) => row.eventId));
   return [state.daily.normal.recent.length, state.daily.normal.counted.length, state.daily.normal.counted.filter(([id]) => !ids.has(id)).length]; };
@@ -87,30 +83,30 @@ const roundTrip = (state: SeismicUnitState) => seismicUnitCodec.decode(JSON.pars
 describe("P4-UQ-QUAKE-ROWS-003", () => {
   // 受入条件 P4-UQR3-AC01・AC02・AC03・AC08: 表 §3 の S1〜S10・S12〜S14・S16。
   it("P4-UQR3-T01 acceptance / AC01・AC02・AC03・AC08: rows and counts live 24 hours from the origin", async () => {
-    // S1: 前の日 23:58 の地震を 00:01 に受けると行と件数に入る。S12: 時計を確かめていない期限の入力では外れない。S2: 確かめた時計の 23:58:00 で外れ、最大震度を残りから数え直す。
+    // S1: 前の日 23:58 の地震を 00:01 に受けると行と件数に入る。S12: 時計を確かめていない期限の入力では外れない。S2: 確かめた時計の 23:58:00 で外れる。
     const A = "20261213235800", B = "20261214003000";
     let s = take(emptyState(), quake({ id: A, at: D(14, "00:01:00"), origin: D(13, "23:58:00"), maxInt: "5-" }));
-    expect([rows(s), pairs(s), max(s)]).toEqual([[[A, false]], [[A, 5, ms(13, "23:58:00")]], 5]);
+    expect([rows(s), pairs(s)]).toEqual([[[A, false]], [[A, ms(13, "23:58:00")]]]);
     s = take(s, quake({ id: B, at: D(14, "00:31:00"), origin: D(14, "00:30:00"), maxInt: "3" }));
     const due = ms(14, "23:58:00");
     expect([tick(s, due, "unverified").daily, tick(s, due - 1).daily]).toEqual([s.daily, s.daily]);
     expect(tick(s, due, "unverified").daily).toBe(s.daily);
     const s2 = tick(s, due);
-    expect([rows(s2), pairs(s2), max(s2)]).toEqual([[[B, false]], [[B, 3, ms(14, "00:30:00")]], 3]);
+    expect([rows(s2), pairs(s2)]).toEqual([[[B, false]], [[B, ms(14, "00:30:00")]]]);
     // S3: 時計が 2 分遅れていても、報の時刻までに起きた地震は入る。
     const C = "20261214100200";
     const s3 = take(emptyState(), quake({ id: C, at: D(14, "10:03:30"), origin: D(14, "10:02:00") }), ms(14, "10:00:00"));
-    expect([rows(s3), pairs(s3)]).toEqual([[[C, false]], [[C, 4, ms(14, "10:02:00")]]]);
+    expect([rows(s3), pairs(s3)]).toEqual([[[C, false]], [[C, ms(14, "10:02:00")]]]);
     // S8: (a) 発生が報の時刻より後 (b) 報も発生も 30 時間先。どちらも行にも件数にもならない。
     const a8 = take(emptyState(), quake({ id: "20261214110500", at: D(14, "11:00:00"), origin: D(14, "11:05:00") }));
     const far = ms(14, "12:00:00") + 30 * 3_600_000;
     const b8 = take(emptyState(), quake({ id: "20261215180000", at: iso(far), origin: iso(far - 60_000) }), ms(14, "12:00:00"));
     expect([a8.daily, b8.daily]).toEqual([emptyState().daily, emptyState().daily]);
-    // S7: 数えた地震の訂正で発生時刻が 25 時間前になる: 行も組の時刻も前のまま、段階は上がり、前の時刻の 24 時間後に外れる。
+    // S7: 数えた地震の訂正で発生時刻が 25 時間前になる: 行も組の時刻も前のままで、前の時刻の 24 時間後に外れる。
     const C7 = "20261214120000";
     const s7a = take(emptyState(), quake({ id: C7, at: D(14, "12:01:00"), origin: D(14, "12:00:00"), maxInt: "3" }));
     const s7 = take(s7a, quake({ id: C7, at: D(14, "14:00:00"), origin: D(13, "13:00:00"), maxInt: "5+", serial: 2, infoType: "訂正" }));
-    expect([s7.daily.normal.recent, pairs(s7), max(s7)]).toEqual([s7a.daily.normal.recent, [[C7, 6, ms(14, "12:00:00")]], 6]);
+    expect([s7.daily.normal.recent, pairs(s7)]).toEqual([s7a.daily.normal.recent, [[C7, ms(14, "12:00:00")]]]);
     expect(trio(tick(s7, ms(14, "12:00:00") + DAY))).toEqual([0, 0, 0]);
 
     // S4: 24 時間に通常の地震 300 件、うち 10 件が全取消（新しい 256 件の中に 6 件、古い 44 件の中に 4 件）。
@@ -129,9 +125,9 @@ describe("P4-UQ-QUAKE-ROWS-003", () => {
     // S5: 外れた古い地震の 1 件が全取消 → 件数 289・droppedOld 39、行は変わらない。
     const s5 = take(s4, quake({ id: id4(5), at: iso(base + 20 * 3_600_000 + 60_000), origin: iso(base + 5 * 240_000), serial: 2, infoType: "取消" }));
     expect([s5.daily.normal.recent === s4.daily.normal.recent, trio(s5)]).toEqual([true, [256, 289, 39]]);
-    // S6: 外れた古い地震の続報（震度 6強、発生時刻は同じ）→ 行は戻らず、組の段階と最大震度が上がる。
-    const s6 = take(s4, quake({ id: id4(6), at: iso(base + 20 * 3_600_000 + 60_000), origin: iso(base + 6 * 240_000), maxInt: "6+", serial: 2 }));
-    expect([s6.daily.normal.recent === s4.daily.normal.recent, pairs(s6).find(([id]) => id === id4(6))?.[1], max(s6), trio(s6)]).toEqual([true, 8, 8, [256, 290, 40]]);
+    // S6: 外れた古い地震の続報（発生時刻は 1 時間後で、残る 256 行より古いまま）→ 行は戻らず件数も同じで、組の時刻だけが新しい発生時刻になる（P4-QR-AC03 (4)）。
+    const s6 = take(s4, quake({ id: id4(6), at: iso(base + 20 * 3_600_000 + 60_000), origin: iso(base + 6 * 240_000 + 3_600_000), serial: 2 }));
+    expect([s6.daily.normal.recent === s4.daily.normal.recent, pairs(s6).find(([id]) => id === id4(6))?.[1], trio(s6)]).toEqual([true, base + 6 * 240_000 + 3_600_000, [256, 290, 40]]);
     // S10: 訓練の地震 10 件 → 訓練の行は新しい 9 行、通常の件数は変わらない。
     let s10 = s4;
     const idT = (index: number) => String(20261214500000 + index);
@@ -144,7 +140,7 @@ describe("P4-UQ-QUAKE-ROWS-003", () => {
     expect([restored.decisions, restored.state.daily]).toEqual([[], s10.daily]);
     expect(reduceSeismicUnit(emptyState(), { kind: "restore", persisted, clock: clock(stop) }).state.daily).toEqual(tick(restored.state, stop).daily);
     const s9 = tick(restored.state, stop);
-    expect(OPS.map((operation) => [rows(s9, operation), pairs(s9, operation), s9.daily[operation].maxInt])).toEqual(OPS.map(() => [[], [], null]));
+    expect(OPS.map((operation) => [rows(s9, operation), pairs(s9, operation)])).toEqual(OPS.map(() => [[], []]));
 
     // S13: ヘルツの反例の列（通常、行数／件数／droppedOld）。
     const HA = "20261213235700", HB = "20261213235800";
@@ -159,7 +155,7 @@ describe("P4-UQ-QUAKE-ROWS-003", () => {
     expect([crossed.daily === h.daily, trio(crossed)]).toEqual([true, [2, 1, 0]]); // (4)
     const saved = roundTrip(crossed);
     if (saved.kind !== "restored") throw new Error(saved.reason);
-    expect([seismicUnitCodec.encode(crossed).schemaVersion, trio(saved.state)]).toEqual(["p3-seismic-unit-v12", [2, 1, 0]]); // (5)
+    expect([seismicUnitCodec.encode(crossed).schemaVersion, trio(saved.state)]).toEqual(["p3-seismic-unit-v13", [2, 1, 0]]); // (5)
     h = saved.state;
     for (let index = 0; index < 255; index++)
       h = take(h, quake({ id: String(20261214100000 + index), at: iso(ms(14, "00:01:30") + index * 60_000), origin: iso(ms(14, "00:01:00") + index * 60_000) }));
@@ -168,34 +164,34 @@ describe("P4-UQ-QUAKE-ROWS-003", () => {
       wirePage(0, WIRE_INDEX_PAGE, w6.state.earthquake?.rows ?? [], () => ({}))?.pageCount]).toEqual([[256, 256, 1], false, 55, 256, 1, 8]); // (6)
     h = take(h, quake({ id: HA, at: D(14, "04:17:00"), origin: D(14, "04:16:00"), serial: 2, infoType: "訂正" }));
     const q7 = (await wireOf(h)).snapshot.current.earthquake;
-    expect([trio(h), rows(h)[0], rows(h).some(([id]) => id === HB), pairs(h).find(([id]) => id === HA)?.[2], q7.wire.rows[0].eventId])
+    expect([trio(h), rows(h)[0], rows(h).some(([id]) => id === HB), pairs(h).find(([id]) => id === HA)?.[1], q7.wire.rows[0].eventId])
       .toEqual([[256, 256, 0], [HA, false], false, ms(14, "04:16:00"), HA]); // (7)
 
     // S14: 時計 0・発生 −1,000 ms・報 0 は窓の内で、組の時刻 −1,000 で保存・復元できる。
     const s14 = take(emptyState(), quake({ id: "19700101085959", at: "1970-01-01T09:00:00+09:00", origin: "1970-01-01T08:59:59+09:00" }), 0);
     const back14 = roundTrip(s14);
-    expect([pairs(s14), back14.kind === "restored" ? back14.state.daily : back14.kind]).toEqual([[["19700101085959", 4, -1_000]], s14.daily]);
+    expect([pairs(s14), back14.kind === "restored" ? back14.state.daily : back14.kind]).toEqual([[["19700101085959", -1_000]], s14.daily]);
     // S16: 取り直しで前の日 23:59 発生の VXSE53 を翌 07:00 に当てると 1 件（D-RECOVERY-24=A）。
     const s16 = take(emptyState(), quake({ id: "20261213235900", at: D(14, "00:01:00"), origin: D(13, "23:59:00") }), ms(14, "07:00:00"), "recovery");
-    expect([rows(s16), pairs(s16)]).toEqual([[["20261213235900", false]], [["20261213235900", 4, ms(13, "23:59:00")]]]);
+    expect([rows(s16), pairs(s16)]).toEqual([[["20261213235900", false]], [["20261213235900", ms(13, "23:59:00")]]]);
   }, 120_000);
 });
 
-// 3 区分の行と組を上限まで持つ state（行の鍵は読める ISO、組の段階は −1、鍵の時刻は窓の内）。
+// 3 区分の行と組を上限まで持つ state（行の鍵は読める ISO、組の時刻は窓の内）。
 function fullState(rowsOf: Readonly<Record<(typeof OPS)[number], number>>, pairCount = 0, pairAt = ms(14, "12:00:00")): SeismicUnitState {
   const template = take(emptyState(), quake({ id: "20261214000000", at: D(14, "00:01:00"), origin: D(14, "00:00:00") })).daily.normal.recent[0];
-  const history = (operation: string, count: number): SeismicDailyHistory => ({ maxInt: null,
-    counted: Array.from({ length: pairCount }, (_, index) => [`${operation}-${String(index).padStart(4, "0")}`, -1, pairAt] as const),
+  const history = (operation: string, count: number): SeismicDailyHistory => ({
+    counted: Array.from({ length: pairCount }, (_, index) => [`${operation}-${String(index).padStart(4, "0")}`, pairAt] as const),
     recent: Array.from({ length: count }, (_, index) => ({ ...template, eventId: String(20261214000000 + count - index), originTimeRaw: iso(ms(14, "12:00:00") - index * 1_000) })) });
   return { ...emptyState(), daily: { normal: history("normal", rowsOf.normal), training: history("training", rowsOf.training), test: history("test", rowsOf.test) } };
 }
-// run の間の JSON.stringify のうち、地震 24時間の行（SeismicRecentQuake）と数えた組（[EventID, 段階, 時刻]）の数。
+// run の間の JSON.stringify のうち、地震 24時間の行（SeismicRecentQuake）と数えた組（[EventID, 時刻]）の数。
 async function serialized(run: () => unknown): Promise<readonly [number, number]> {
   const spy = vi.spyOn(JSON, "stringify");
   let values: unknown[] = [];
   try { await run(); values = spy.mock.calls.map(([value]) => value as unknown); } finally { spy.mockRestore(); }
   const row = (value: unknown) => value != null && typeof value === "object" && "hypocenterName" in value && "eventId" in value;
-  const pair = (value: unknown) => Array.isArray(value) && value.length === 3 && typeof value[0] === "string" && typeof value[2] === "number";
+  const pair = (value: unknown) => Array.isArray(value) && value.length === 2 && typeof value[0] === "string" && typeof value[1] === "number";
   return [values.filter(row).length, values.filter(pair).length];
 }
 // 読むだけの checkpoint の file system（slot の名前 → 中身）。
@@ -228,33 +224,33 @@ afterEach(async () => {
 });
 
 describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
-  // 契約境界 P4-UQR3-AC04: v12 の保存と復元の境界。
-  it("P4-UQR3-T02 contractBoundary / AC04 (a): v12 round trip, refusals, and the v11 slots", () => {
+  // 契約境界 P4-UQR3-AC04: 保存と復元の境界（版は P4-QR-AC05 で v13）。
+  it("P4-UQR3-T02 contractBoundary / AC04 (a): v13 round trip, refusals, and the v12 slots", () => {
     const full = fullState({ normal: 256, training: 9, test: 9 });
-    const state: SeismicUnitState = { ...full, daily: { ...full.daily, test: { ...full.daily.test, counted: [["P", -1, -1_000]] } } };
+    const state: SeismicUnitState = { ...full, daily: { ...full.daily, test: { ...full.daily.test, counted: [["P", -1_000]] } } };
     const payload = JSON.parse(JSON.stringify(seismicUnitCodec.encode(state))) as Record<string, JsonValue> & { daily: Record<string, Record<string, JsonValue[]>> };
     const back = seismicUnitCodec.decode(payload);
     expect(back.kind === "restored" ? back.state.daily : back.kind).toEqual(state.daily); // (a1)
     const edit = (operation: string, field: "recent" | "counted", value: JsonValue[]) =>
       seismicUnitCodec.decode({ ...payload, daily: { ...payload.daily, [operation]: { ...payload.daily[operation], [field]: value } } }).kind;
     const row = payload.daily.normal.recent[0] as Record<string, JsonValue>;
-    expect([seismicUnitCodec.decode({ ...payload, schemaVersion: "p3-seismic-unit-v11" }).kind,
+    expect([seismicUnitCodec.decode({ ...payload, schemaVersion: "p3-seismic-unit-v12" }).kind,
       edit("normal", "recent", [{ ...row, eventId: "20261214999999" }, ...payload.daily.normal.recent]),
       edit("training", "recent", [{ ...row, eventId: "20261214999999" }, ...payload.daily.training.recent]),
       edit("normal", "recent", [{ ...row, originTimeRaw: "2026-99-14T12:00:00+09:00" }, ...payload.daily.normal.recent.slice(1)]),
-      edit("test", "counted", [["P", -1, 0.5]]), edit("test", "counted", [["P", -1, 2 ** 53]])]).toEqual(Array.from({ length: 6 }, () => "invalid"));
-    // (a2) slot が v11 だけ: unknownSchema で復元しない。(a3) v11 と v12 が並ぶ: v12 から復元し、その run の U-Q の保存は止まる。
+      edit("test", "counted", [["P", 0.5]]), edit("test", "counted", [["P", 2 ** 53]])]).toEqual(Array.from({ length: 6 }, () => "invalid"));
+    // (a2) slot が v12 だけ: unknownSchema で復元しない。(a3) v12 と v13 が並ぶ: v13 から復元し、その run の U-Q の保存は止まる。
     const slot = (schemaVersion: string, generation: number) =>
       serializedEnvelope(hashEnvelope({ schemaVersion, unit: "U-Q", generation, capturedAt: 1, payload: { ...payload, schemaVersion }, inputBoundary: null }));
     const coordinator = (files: Readonly<Record<string, Uint8Array>>) =>
       new CheckpointCoordinator("state", { "U-Q": seismicUnitCodec }, slots(files), () => ({ wallTimeMs: 5_000, monotonicMs: 5 }), () => {});
-    const old = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v11", 1) });
+    const old = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v12", 1) });
     expect([old.restoreUnit("U-Q"), old.saves("U-Q")]).toEqual([{ kind: "unavailable", reason: "unknownSchema" }, false]);
-    const mixed = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v11", 1), "U-Q-B.json": slot("p3-seismic-unit-v12", 2) });
+    const mixed = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v12", 1), "U-Q-B.json": slot("p3-seismic-unit-v13", 2) });
     const restored = mixed.restoreUnit("U-Q");
     const decoded = restored.kind === "restored" ? seismicUnitCodec.decode(restored.envelope.payload) : null;
     expect([restored.kind === "restored" ? restored.envelope.schemaVersion : restored, decoded?.kind === "restored" ? decoded.state.daily : decoded, mixed.saves("U-Q")])
-      .toEqual(["p3-seismic-unit-v12", state.daily, false]);
+      .toEqual(["p3-seismic-unit-v13", state.daily, false]);
   });
 
   // 契約境界 P4-UQR3-AC05・AC06 (4)・AC07 (4)・AC09: wire の行とページ、型の最大のページ、旧の経路、固定の部分の byte。
@@ -342,7 +338,7 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
     const A = "20261214100000", now = ms(15, "10:00:30");
     const s = take(emptyState(), quake({ id: A, at: D(14, "10:01:00"), origin: D(14, "10:00:00") }));
     const late = go(s, { kind: "receive", material: decodeXml(quake({ id: "20261214092900", at: D(14, "09:30:00"), origin: D(14, "09:29:00") }), "VXSE53"), clock: clock(now) });
-    expect([rows(late), pairs(late)]).toEqual([[[A, false]], [[A, 4, ms(14, "10:00:00")]]]);
+    expect([rows(late), pairs(late)]).toEqual([[[A, false]], [[A, ms(14, "10:00:00")]]]);
     expect(trio(tick(late, now))).toEqual([0, 0, 0]);
   });
 
@@ -434,14 +430,14 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
 describe("P4-UQ-QUAKE-ROWS-003 corpus", () => {
   it("P4-UQR3-T03 corpusHistory / AC01・AC02: rows and counts stay over midnight and leave 24 hours after the origin", () => {
     const midnightAfter = (at: number) => Math.floor((at + 9 * 3_600_000) / DAY) * DAY + DAY - 9 * 3_600_000 + 60_000;
-    const lastKey = (state: SeismicUnitState) => Math.max(...state.daily.normal.recent.map(keyOf), ...state.daily.normal.counted.map(([, , at]) => at));
+    const lastKey = (state: SeismicUnitState) => Math.max(...state.daily.normal.recent.map(keyOf), ...state.daily.normal.counted.map(([, at]) => at));
     const run = (state: SeismicUnitState, last: number, counted: number, cancelled: readonly string[] = []) => {
       expect([state.daily.normal.counted.length, state.daily.normal.recent.filter((row) => row.cancelled).map((row) => row.eventId)]).toEqual([counted, cancelled]);
       expect(state.daily.normal.recent.length).toBeGreaterThan(0);
       const night = tick(state, Math.max(midnightAfter(last), last + 60_000));
       expect(night.daily).toBe(state.daily); // 0 時の後も行と件数が残る
       const end = tick(night, lastKey(state) + DAY);
-      expect([end.daily.normal.recent, end.daily.normal.counted, end.daily.normal.maxInt]).toEqual([[], [], null]);
+      expect([end.daily.normal.recent, end.daily.normal.counted]).toEqual([[], []]);
     };
     const feed = (state: SeismicUnitState, file: string, at: number, transform?: (xml: string) => string) =>
       go(state, { kind: "receive", material: decodeFixture(file, transform), clock: clock(at) });

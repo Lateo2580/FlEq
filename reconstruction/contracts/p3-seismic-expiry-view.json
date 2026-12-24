@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "560a2d7708e895733eb23416d64d25c7a6268272",
-    "sha256": "59f06d0a72e3bc8c886ad45bc100ca7e855d64671476a28964b5378e27ca6591",
+    "sha256": "0e2d7527584f4523df8af92050111d3942bafaf262d90df0f29353b90addbd54",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -210,7 +210,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-SEV-AC01",
-        "requirement": "印と表示（作者裁定 P3-SEV-D-FORM=A、Q-EF-RECALL の形）: (1) 欄: EarthquakeEvent と LongPeriodSubject に expiryPending?: true を足す。印は event の単位で、寄与には足さない（表示の期限 retainUntil が event に 1 つなので） (2) \"awaiting\" は今どおり何も当てない (3) \"unverified\": active の寄与を持ち印の無い記録のうち retainUntil が手元の wall 以下のものに印を付ける。event も長周期も同じ。deadline・restore・shutdown の入力と、受信の reduce の中の collect の全部 (4) 印を付けても変えないもの: 寄与と長周期の事実（震源・震度・観測点・津波のコメント）、strongHold、guard、notice、unconfirmed、unavailable、folded、unreadable、retainUntil (5) 印のある記録は view の earthquakes・longPeriods・subjects と semanticRevision から外れる。印を付けた step の displayChanges は after が null の変化で、contentRevision が進む。snapshot は view の写しなので別の直しを足さない (6) 当日の履歴 daily（dayKey・count・maxInt・counted・recent）は変えない。日の切替え・強震保持の解除・失敗の印の回収・intent の失効は今どおり verified でだけ当てる（P3-EF-AC04）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による） (7) 印を付ける step は intent も outcome も作らない（強震保持の解除の outcome も出さない） (8) nextDeadline は根拠によらず今の全部の最小のまま（印のある記録は元の retainUntil の値）。当てるものが無い入力は同じ state の参照を返し世代を進めない。unverified の毎秒の期限要求は、当てる表示の期限が来ていなければ配列を作り直さない（P3-EF-AC02 (6)・AC11 (2)）",
+        "requirement": "印と表示（作者裁定 P3-SEV-D-FORM=A、Q-EF-RECALL の形）: (1) 欄: EarthquakeEvent と LongPeriodSubject に expiryPending?: true を足す。印は event の単位で、寄与には足さない（表示の期限 retainUntil が event に 1 つなので） (2) \"awaiting\" は今どおり何も当てない (3) \"unverified\": active の寄与を持ち印の無い記録のうち retainUntil が手元の wall 以下のものに印を付ける。event も長周期も同じ。deadline・restore・shutdown の入力と、受信の reduce の中の collect の全部 (4) 印を付けても変えないもの: 寄与と長周期の事実（震源・震度・観測点・津波のコメント）、strongHold、guard、notice、unconfirmed、unavailable、folded、unreadable、retainUntil (5) 印のある記録は view の earthquakes・longPeriods・subjects と semanticRevision から外れる。印を付けた step の displayChanges は after が null の変化で、contentRevision が進む。snapshot は view の写しなので別の直しを足さない (6) 当日の履歴 daily（dayKey・count・maxInt・counted・recent）は変えない。日の切替え・強震保持の解除・失敗の印の回収・intent の失効は今どおり verified でだけ当てる（P3-EF-AC04）（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による） (7) 印を付ける step は intent も outcome も作らない（強震保持の解除の outcome も出さない） (8) nextDeadline は根拠によらず今の全部の最小のまま（印のある記録は元の retainUntil の値）。当てるものが無い入力は同じ state の参照を返し世代を進めない。unverified の毎秒の期限要求は、当てる表示の期限が来ていなければ配列を作り直さない（P3-EF-AC02 (6)・AC11 (2)）（strongHold と daily の maxInt は P4-QUAKE-RECORD-001 で外した）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-persist-premises.md",

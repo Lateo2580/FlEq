@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "dc805187ce91949a66f62c9deaf60096b988bc20",
-  "sha256": "746eab58b94111f5c78568f2a700d5511ff2c6fb94719475d3a859cecc87e760",
+  "sha256": "71dd2b5e54137dbd970ad4d338f3a65ee9fdf0d8a142b93d0f831b78faebb1e4",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
   "decisionBranches": [
@@ -151,7 +151,7 @@
    {
     "id": "P4-DW-D-NOT-SENT",
     "kind": "統合担当",
-    "A": "view の semanticRevision と U-Q の daily.counted は wire に載せない（当日の件数と最大震度は daily.count・daily.maxInt で載せる）",
+    "A": "view の semanticRevision と U-Q の daily.counted は wire に載せない（当日の件数と最大震度（最大震度は P4-QR-AC03 で外した）は daily.count・daily.maxInt で載せる）",
     "B": "載せる",
     "recommended": "A",
     "provisional": "A",
@@ -605,7 +605,7 @@
    },
    {
     "id": "P4-DW-AC09",
-    "requirement": "wire に足す値（計画 §4.1、表 §1.2・§5.4）: EEW のカードに震源名・M・深さ・震央の位置（Coordinate の生の字）・最大予測震度のみの報の場所の文と、検知だけの報の真偽 detectOnly（VXSE45・非取消・Intensity と全体の ForecastInt がある・区域 0 件・OriginTime が無い・非取消の Body/Text がある、を全部満たすときだけ真。1 つでも欠ければふつうの報として描き、Text を場所の文に使わない）。場所の文は Text の 2 行目の空白の並びの前を切り出し、切り出せないとき（2 行目が無い・空白の並びが無い・切り出した字が空）は null にして画面は場所の行を詰める（計画:257、作者裁定 2026-11-19）。切り出した字は 192 byte で切り cut の印を付ける。M・深さ・震央の位置（epi）は仮定震源の報で出さない（最終報のカードを含め wire が null で送る。A15b、P4-EEW-DISPLAY-001 の P4-EEW-D-ASSUMED-EPI=A、統合担当の決め 2026-12-09 夜）。大カードの区域の行に到達の状況のコード（Kind/Code の下 1 桁）。今日の地震の行に深さ・M の description・津波の評価の文（津波のコードの文だけ）・震度速報だけの行の最も強い地域のコード、運用区分ごとに当日の件数と最大震度（取消を除く、H18。P4-UQ-QUAKE-ROWS-003 で発生から 24 時間の件数と最大震度に改め、上限で外れた地震の数 droppedOld を足した）。退去の理由・件数の不明・通知の結果の不明（H17・H39）の値は B0 の後の別の契約（P4-DW-D-SCOPE-NARROW）。新しい描画は区域名を G0 の表から引く（P4-DW-D-COMPOSITE）",
+    "requirement": "wire に足す値（計画 §4.1、表 §1.2・§5.4）: EEW のカードに震源名・M・深さ・震央の位置（Coordinate の生の字）・最大予測震度のみの報の場所の文と、検知だけの報の真偽 detectOnly（VXSE45・非取消・Intensity と全体の ForecastInt がある・区域 0 件・OriginTime が無い・非取消の Body/Text がある、を全部満たすときだけ真。1 つでも欠ければふつうの報として描き、Text を場所の文に使わない）。場所の文は Text の 2 行目の空白の並びの前を切り出し、切り出せないとき（2 行目が無い・空白の並びが無い・切り出した字が空）は null にして画面は場所の行を詰める（計画:257、作者裁定 2026-11-19）。切り出した字は 192 byte で切り cut の印を付ける。M・深さ・震央の位置（epi）は仮定震源の報で出さない（最終報のカードを含め wire が null で送る。A15b、P4-EEW-DISPLAY-001 の P4-EEW-D-ASSUMED-EPI=A、統合担当の決め 2026-12-09 夜）。大カードの区域の行に到達の状況のコード（Kind/Code の下 1 桁）。今日の地震の行に深さ・M の description・津波の評価の文（津波のコードの文だけ）・震度速報だけの行の最も強い地域のコード、運用区分ごとに当日の件数と最大震度（最大震度は P4-QR-AC03 で外した）（取消を除く、H18。P4-UQ-QUAKE-ROWS-003 で発生から 24 時間の件数と最大震度に改め、上限で外れた地震の数 droppedOld を足した）。退去の理由・件数の不明・通知の結果の不明（H17・H39）の値は B0 の後の別の契約（P4-DW-D-SCOPE-NARROW）。新しい描画は区域名を G0 の表から引く（P4-DW-D-COMPOSITE）",
     "evidenceRefs": [
      "reconstruction/contracts/p4-display-wire-tables.md",
      "reconstruction/contracts/p4-order-plan.md"
