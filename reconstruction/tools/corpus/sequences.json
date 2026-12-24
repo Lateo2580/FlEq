@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "f8e2d6e4e97b7666ce85ea6d4fb940f5719664d2c9367427c4bb1082f0e1ae69",
+    "sha256": "c84cacf3d1e9ca574f3a04f362ddc3944a313956605b6c6e1ad474ada513f336",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -866,7 +866,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
             "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L2: test/fixtures/16_02_01_220728_VXKO50.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -885,7 +885,7 @@
             "L1: reconstruction/contracts/p3-flood-unit.json:307 «5a597ffa2531577e» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
             "L1: reconstruction/contracts/p3-flood-unit.json:230 «315a071d06f19ec9» Q-NOTICE correction",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L2: test/fixtures/synthetic_VXKO50_correction.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -903,7 +903,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
             "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L2: test/fixtures/synthetic_VXKO50_code31.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -922,7 +922,7 @@
             "L1: reconstruction/contracts/p3-flood-unit.json:307 «5a597ffa2531577e» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
             "L1: reconstruction/contracts/p3-flood-unit.json:230 «315a071d06f19ec9» Q-NOTICE correction",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L1: reconstruction/contracts/p3-flood-unit.json:151 «dfa411a7eb692cab» P3-C11-REPLACEMENT=A",
             "L2: test/fixtures/synthetic_VXKO50_code31_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -1642,7 +1642,7 @@
             "L1: reconstruction/contracts/p3-flood-unit.json:48 «927dcf0821fb895f» P3-C11-SUBJECTS=A",
             "L1: reconstruction/contracts/p3-flood-unit.json:66 «bea92bfd2f4f1d0d» P3-C11-STATIONS=A",
             "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L2: test/fixtures/16_00_01_260603_VXKO70_kozagawa_l5.xml:1 «12c29731e40adc0c» 原本確認済み（dmdata Archive の member と受領 hash 一致、manifest 参照）"
           ]
         },
@@ -1661,7 +1661,7 @@
             "L1: reconstruction/contracts/p3-flood-unit.json:307 «5a597ffa2531577e» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
             "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L2: test/fixtures/16_00_02_260603_VXKO70_kozagawa_overflow.xml:1 «12c29731e40adc0c» 原本確認済み（dmdata Archive の member と受領 hash 一致、manifest 参照）"
           ]
         },
@@ -1836,9 +1836,9 @@
           "expectedRef": "expected:O01:98",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «d75ab7eb551715e5» P3-C13-TORNADO-PAIR=A（作者裁定）",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «8692fd01e7f1c62d» P3-C13-TORNADO-PAIR=A（作者裁定）",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:116 «7ca4c058b096a10f» P3-C13-TORNADO-SUBJECT=A（作者裁定）",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:312 «ae64a321eb061c43» Q-NOTICE payload",
@@ -1857,7 +1857,7 @@
           "expectedRef": "expected:O01:99",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «d75ab7eb551715e5» P3-C13-TORNADO-PAIR=A（作者裁定）",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «8692fd01e7f1c62d» P3-C13-TORNADO-PAIR=A（作者裁定）",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:365 «b516dc0781433125» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
             "L2: test/fixtures/19_04_01_140425_VPHW51.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -2756,7 +2756,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
             "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
             "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L2: test/fixtures/16_02_01_220728_VXKO50.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -3063,8 +3063,8 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
             "L1: docs/specs/reconstruction-p0-contracts.md:668 «1c7ec8bbb7f61094» 運用区分隔離",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:146 «7bdc4fcc59ee3fb6» P3-C12-EMPTY=A",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:72 «55e049a697f7c83b» P3-C12-KINDS=A",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:146 «21f25328a1c51763» P3-C12-EMPTY=A",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:72 «834f6891b09578ad» P3-C12-KINDS=A",
             "L1: reconstruction/contracts/p3-briefing-unit.json:273 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-briefing-unit.json:316 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VPBS50_empty.xml:1 «12c29731e40adc0c» Control/Head/Body"
@@ -3259,7 +3259,7 @@
           "expectedRef": "expected:O02:56",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:348 «165fd79a0299f611» Q-ENUM familyTable tornado",
             "L2: test/fixtures/synthetic_VPHW50_tokyo_empty.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -5662,7 +5662,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
             "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
             "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L2: test/fixtures/16_02_01_220728_VXKO50.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
           ]
         },
@@ -5680,7 +5680,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
             "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
             "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L2: test/fixtures/synthetic_VXKO50_code31.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -5748,7 +5748,7 @@
             "L1: reconstruction/contracts/p3-flood-unit.json:307 «5a597ffa2531577e» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
             "L1: reconstruction/contracts/p3-flood-unit.json:230 «315a071d06f19ec9» Q-NOTICE correction",
-            "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
             "L1: reconstruction/contracts/p3-flood-unit.json:271 «f3777583b9c54155» Q-NOTICE restart",
             "L2: test/fixtures/synthetic_VXKO50_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -6512,7 +6512,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6» O08",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:116 «7ca4c058b096a10f» P3-C13-TORNADO-SUBJECT=A（作者裁定）",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/19_04_01_140425_VPHW51.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -6530,7 +6530,7 @@
           "expectedRef": "expected:O08:24",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6» O08",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:29 «5f217de33c64841e» P3-C13-TORNADO-EXPIRY=A（作者裁定）",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:271 «ffab5729a134da6e» Q-NOTICE tornadoRelease",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -13240,7 +13240,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
         "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L2: test/fixtures/16_02_01_220728_VXKO50.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -13280,7 +13280,7 @@
         "L1: reconstruction/contracts/p3-flood-unit.json:307 «5a597ffa2531577e» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
         "L1: reconstruction/contracts/p3-flood-unit.json:230 «315a071d06f19ec9» Q-NOTICE correction",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L2: test/fixtures/synthetic_VXKO50_correction.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -13318,7 +13318,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
         "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
         "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L2: test/fixtures/synthetic_VXKO50_code31.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -13357,7 +13357,7 @@
         "L1: reconstruction/contracts/p3-flood-unit.json:307 «5a597ffa2531577e» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
         "L1: reconstruction/contracts/p3-flood-unit.json:230 «315a071d06f19ec9» Q-NOTICE correction",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L1: reconstruction/contracts/p3-flood-unit.json:151 «dfa411a7eb692cab» P3-C11-REPLACEMENT=A",
         "L2: test/fixtures/synthetic_VXKO50_code31_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
@@ -14489,7 +14489,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
         "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
         "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L2: test/fixtures/16_02_01_220728_VXKO50.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
       ],
       "input": null,
@@ -14534,9 +14534,9 @@
       ],
       "input": null,
       "checks": [
-        ":24の続報で、「（河川）」Informationが無く（kinds空）、3観測所の水位・レベルが全時刻で欠測。河川の段階を読めない報なので、activeの記録の事実（title・areaName・kinds・times・stations）を保ち、basisReportDateTimeRawに事実を出した報のReportDateTime（2019-05-27T09:00:00+09:00）を入れ、sourceを09:01・Serial 4へ進める（P3-C11-UNKNOWN=A）。",
-        "全unknownを解除としない（effective active）。既知危険の根拠（:24の河川○○川・△△川のレベル3）と新しいunknown（basisReportDateTimeRaw）を区別する。basisReportDateTimeRawが変わるのでsemantic（I-U-R.currentSemantics(4)）。",
-        "通知: 作らない（basisだけの変化はsemanticAdoptionの機会にならず、kinds空・basisを保った報では観測の最大を比べない。P3-C11-NOTICE-LEVELS=E）。",
+        ":24の続報で、「（河川）」Informationが無く、3観測所の水位・レベルが全時刻で欠測。予報区域の節のCode 30を、河川の無いgroup 1つで持つ。title・areaName・times・stationsはこの報の値（水位は全部null）、basisReportDateTimeRawはnull、sourceを09:01・Serial 4へ進める（P4-URS-AC01）。",
+        "全unknownを解除としない（effective active）。段は予報区域の節のレベル3、水位の欠測はnullのまま持つ。kindsとstationsが変わるのでsemantic（I-U-R.currentSemantics(4)）。",
+        "通知: 作らない（段は3のままで、観測の最大も上がらない。P4-URS-AC02・P3-C11-NOTICE-LEVELS=E）。",
         "Q-VALUES「洪水all-unknownの保持scope」はP3-C11-UNKNOWN=Aで固定（発注前点検 2026-10-10、P3-UNIT-R-001 Q-C11-PRECHECK）。kindsのある報で全観測所の値がnullの形（activeのまま事実を置き換える）はP3-C11-T02が試験内で確かめる。16_02_01は気象庁のサンプル電文で、この報はそこからのsynthetic。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -15098,8 +15098,8 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
         "L1: docs/specs/reconstruction-p0-contracts.md:668 «1c7ec8bbb7f61094» 運用区分隔離",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:146 «7bdc4fcc59ee3fb6» P3-C12-EMPTY=A",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:72 «55e049a697f7c83b» P3-C12-KINDS=A",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:146 «21f25328a1c51763» P3-C12-EMPTY=A",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:72 «834f6891b09578ad» P3-C12-KINDS=A",
         "L1: reconstruction/contracts/p3-briefing-unit.json:273 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-briefing-unit.json:316 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/synthetic_VPBS50_empty.xml:1 «12c29731e40adc0c» Control/Head/Body"
@@ -24511,7 +24511,7 @@
         "L1: reconstruction/contracts/p3-flood-unit.json:48 «927dcf0821fb895f» P3-C11-SUBJECTS=A",
         "L1: reconstruction/contracts/p3-flood-unit.json:66 «bea92bfd2f4f1d0d» P3-C11-STATIONS=A",
         "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L2: test/fixtures/16_00_01_260603_VXKO70_kozagawa_l5.xml:1 «12c29731e40adc0c» 原本確認済み（dmdata Archive の member と受領 hash 一致、manifest 参照）"
       ],
       "input": null,
@@ -24551,7 +24551,7 @@
         "L1: reconstruction/contracts/p3-flood-unit.json:307 «5a597ffa2531577e» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
         "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L2: test/fixtures/16_00_02_260603_VXKO70_kozagawa_overflow.xml:1 «12c29731e40adc0c» 原本確認済み（dmdata Archive の member と受領 hash 一致、manifest 参照）"
       ],
       "input": null,
@@ -24951,7 +24951,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
         "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
         "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L2: test/fixtures/16_02_01_220728_VXKO50.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
       ],
       "input": null,
@@ -24990,7 +24990,7 @@
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «bb8e18a6762c105d» O07",
         "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
         "L1: reconstruction/contracts/p3-flood-unit.json:197 «3722b9f79d37e6b4» Q-NOTICE semanticAdoption",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L2: test/fixtures/synthetic_VXKO50_code31.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
       "input": null,
@@ -25078,8 +25078,8 @@
       ],
       "input": null,
       "checks": [
-        "復元直後の読めない報（kinds空、全水位欠測、09:01・Serial 4）。復元した記録の事実を保ち、basisReportDateTimeRaw=2019-05-27T09:00:00+09:00、sourceを進める（P3-C11-UNKNOWN=A）。effective activeのまま（全unknownを解除としない）。basisReportDateTimeRawの変化でsemantic。",
-        "通知: 作らない（basisだけの変化。復元した記録との差で決める、Q-NOTICE.restart）。",
+        "復元直後の「（河川）」の節の無い報（全水位欠測、09:01・Serial 4）。予報区域の節のCode 30を、河川の無いgroup 1つで持つ。title・areaName・times・stationsはこの報の値（水位は全部null）、basisReportDateTimeRawはnull、sourceを進める（P4-URS-AC01）。effective activeのまま（全unknownを解除としない）。kindsとstationsの変化でsemantic。",
+        "通知: 作らない（段は3のままで、観測の最大も上がらない。復元した記録との差で決める、Q-NOTICE.restart）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -25112,14 +25112,14 @@
         "L1: reconstruction/contracts/p3-flood-unit.json:307 «5a597ffa2531577e» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-flood-unit.json:314 «289b6853dec88e54» I-U-R currentSemantics",
         "L1: reconstruction/contracts/p3-flood-unit.json:230 «315a071d06f19ec9» Q-NOTICE correction",
-        "L1: reconstruction/contracts/p3-flood-unit.json:261 «eb49276ecdb022f2» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
+        "L1: reconstruction/contracts/p3-flood-unit.json:261 «4000314c4a9df99b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=E）",
         "L1: reconstruction/contracts/p3-flood-unit.json:271 «f3777583b9c54155» Q-NOTICE restart",
         "L2: test/fixtures/synthetic_VXKO50_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
       "input": null,
       "checks": [
-        "09:30・Serial 2の訂正は:59の09:01より新しいので採用する（Q-ENUM.revisionOrder）。kindsのある報なので事実を全部置き換え、basisReportDateTimeRawはnull、河川△△川と観測所△△△・□□□が外れる（semantic）。",
-        "通知: correction、desktop＋sound、level=normal（復元して保った記録と比べて上がった河川も観測の最大の上昇も無く、河川が減った。P3-C11-NOTICE-LEVELS=E）、transition updated、bodyの冒頭は「訂正: 」。",
+        "09:30・Serial 2の訂正は:59の09:01より新しいので採用する（Q-ENUM.revisionOrder）。kindsのある報なので事実を全部置き換え、段だけの記録（P4-URS-AC01）が、河川と観測所の値のある記録に替わる。basisReportDateTimeRawはnull（semantic）。",
+        "通知: correction、desktop＋sound、level=normal（段は3のまま、観測の最大が無しから2へ上がった。P3-C11-NOTICE-LEVELS=E・P4-URS-AC02）、transition updated、bodyの冒頭は「訂正: 」。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -26328,9 +26328,9 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «d75ab7eb551715e5» P3-C13-TORNADO-PAIR=A（作者裁定）",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «8692fd01e7f1c62d» P3-C13-TORNADO-PAIR=A（作者裁定）",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:116 «7ca4c058b096a10f» P3-C13-TORNADO-SUBJECT=A（作者裁定）",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:312 «ae64a321eb061c43» Q-NOTICE payload",
@@ -26369,7 +26369,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «d75ab7eb551715e5» P3-C13-TORNADO-PAIR=A（作者裁定）",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «8692fd01e7f1c62d» P3-C13-TORNADO-PAIR=A（作者裁定）",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:365 «b516dc0781433125» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
         "L2: test/fixtures/19_04_01_140425_VPHW51.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -27253,7 +27253,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:348 «165fd79a0299f611» Q-ENUM familyTable tornado",
         "L2: test/fixtures/synthetic_VPHW50_tokyo_empty.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
@@ -27468,7 +27468,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6» O08",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:116 «7ca4c058b096a10f» P3-C13-TORNADO-SUBJECT=A（作者裁定）",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/19_04_01_140425_VPHW51.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -27509,7 +27509,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6» O08",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:29 «5f217de33c64841e» P3-C13-TORNADO-EXPIRY=A（作者裁定）",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:271 «ffab5729a134da6e» Q-NOTICE tornadoRelease",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",

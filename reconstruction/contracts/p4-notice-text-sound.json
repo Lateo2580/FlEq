@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "570355116f639510c45425be9f0b9e6b19eb634e37c8cad34282e572ff476ffc",
+    "sha256": "25c89852c2415f13d3ec06fcb38d4051d2b04a46f64b595e95e591b7333dcf2c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -543,7 +543,7 @@
           "reconstruction/src/units/briefing/briefing-unit.ts:298 «f60eaf7841e7b39d»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1129 «9d658001e2514672»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:738 «9d658001e2514672»",
-          "reconstruction/src/units/flood/flood-unit.ts:436 «c8170031e8c53ce3»"
+          "reconstruction/src/units/flood/flood-unit.ts:445 «c8170031e8c53ce3»"
         ]
       },
       {
@@ -554,11 +554,11 @@
           "reconstruction/src/cli/notification-gate.ts:20 «38bbf6113b4e8474»",
           "reconstruction/src/cli/notification-gate.ts:60 «b0d3bd2becc7ec1c»",
           "reconstruction/src/units/flood/flood-unit.ts:190 «a366a588f92b9b0a»",
-          "reconstruction/src/units/flood/flood-unit.ts:210 «5ab4fe26f3118882»",
-          "reconstruction/src/units/flood/flood-unit.ts:221 «d0ad64d52d99a014»",
-          "reconstruction/src/units/flood/flood-unit.ts:255 «910010fc84c524b7»",
-          "reconstruction/src/units/flood/flood-unit.ts:378 «6db1686ec416f4c1»",
-          "reconstruction/src/units/flood/flood-unit.ts:379 «51fc5ee0c300a65d»"
+          "reconstruction/src/units/flood/flood-unit.ts:217 «5ab4fe26f3118882»",
+          "reconstruction/src/units/flood/flood-unit.ts:230 «d0ad64d52d99a014»",
+          "reconstruction/src/units/flood/flood-unit.ts:264 «910010fc84c524b7»",
+          "reconstruction/src/units/flood/flood-unit.ts:387 «6db1686ec416f4c1»",
+          "reconstruction/src/units/flood/flood-unit.ts:388 «51fc5ee0c300a65d»"
         ]
       },
       {

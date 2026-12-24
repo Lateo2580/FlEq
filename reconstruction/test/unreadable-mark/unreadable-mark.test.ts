@@ -361,16 +361,16 @@ describe("P3-UNREADABLE-MARK-001 order 1", () => {
       "invalid", "invalid", "invalid", "invalid", "invalid", "invalid", "restored"]);
   });
 
-  // regression: r1 ヘルツ P2-1（AC01 (6)）。10:00 の観測所 x の水位が形の外の報の後、10:01 の「（河川）」の無い報は前の事実を引き継ぐので、
+  // regression: r1 ヘルツ P2-1（AC01 (6)）。10:00 の観測所 x の水位が形の外の報の後、10:01 の河川と予報区域のどちらの節も無い報は前の事実を引き継ぐので、
   // 引き継ぐ観測所の印と原文を保つ（新しい報の印の null で消さない）。保存→復元でも残る。
-  it("P3-UM-T01 regression / AC01,AC16: a report without the river Information keeps the series mark of the facts it inherits", () => {
+  it("P3-UM-T01 regression / AC01,AC16: a report without the river and zone Information keeps the series mark of the facts it inherits", () => {
     const NAME = "16_02_01_220728_VXKO50";
     const station = { code: "27000000000000001", name: "観測所", values: ["1.00", "abc", "1.20", "1.30"], levels: ["3", "3", "3", "3"] };
     const first = R.send(R.emptyState(), NAME, R.stationsXml(4, [station]));
     const before = first.state.currents[0];
     const at = Date.parse(/<ReportDateTime>([^<]*)<\/ReportDateTime>/.exec(R.fixtureXml(NAME))![1]) + 60_000;
     const second = R.send(first.state, NAME, (xml) => R.retime(rIso(at))(R.stationsXml(4, [{ ...station, values: ["1.00", "1.10", "1.20", "1.30"] }])(xml))
-      .replace(/<Information type="指定河川洪水予報（河川）">[\s\S]*?<\/Information>/, ""), at + 1);
+      .replace(/<Information type="指定河川洪水予報（(?:河川|予報区域)）">[\s\S]*?<\/Information>/g, ""), at + 1);
     const after = second.state.currents[0];
     expect(before.effective === "active" && after.effective === "active" ? [after.basisReportDateTimeRaw != null, after.stations, after.unreadable]
       : null).toEqual([true, before.effective === "active" ? before.stations : null, before.effective === "active" ? before.unreadable : null]);
@@ -481,5 +481,54 @@ describe("P3-UNREADABLE-MARK-001 order 1", () => {
     expect(record.effective === "active" ? [record.truncated, record.slotCount, record.unreadable?.parts] : null).toEqual([true, 64,
       [{ site: "slot", reason: "requiredStructureInvalid", raw: `<TimeDefine timeId="65"><DateTime>${Y.iso(Date.parse("2026-05-31T09:00:00+09:00") + 64 * 3 * 3_600_000)}`
         + "</DateTime><Duration>PT3H</Duration></TimeDefine>" }]]);
+  });
+});
+
+// 受入条件 P4-URS-T04（P4-URS-AC04）: 知らない見出しの節は、節そのものの無い報と分けて印と WARN を付ける。
+describe("P4-UNREADABLE-SECTION-001: a section under an unknown heading is marked", () => {
+  type Step = Readonly<{ diagnostics: readonly Readonly<{ reason: string }>[] }>;
+  const marked = (step: Step, record: Readonly<{ effective?: string; unreadable?: UnreadableMark }> | undefined) => {
+    return [step.diagnostics.map((item) => item.reason), record?.unreadable?.parts.map((part) => [part.site, part.reason, part.raw?.slice(0, part.raw.indexOf(">") + 1)]) ?? null];
+  };
+  const L4 = "16_10_01_260312_VXKO50";
+  const flood = (edit: (xml: string) => string) => { const step = R.send(R.emptyState(), L4, edit); return marked(step, step.state.currents[0]); };
+  const rename = (type: string) => (xml: string) => { expect(xml).toContain(`type="${type}"`); return xml.replace(`type="${type}"`, 'type="（＠）"'); };
+  const part = (site: string, tag: string) => [["requiredStructureInvalid"], [[site, "requiredStructureInvalid", `<${tag} type="（＠）">`]]];
+
+  it("P4-URS-T04 acceptance / P4-URS-AC04: U-R marks the river and the water-level headings, not an absent section", () => {
+    expect(flood(rename("指定河川洪水予報（河川）"))).toEqual(part("kindName", "Information"));
+    expect(flood(rename("水位・流量情報"))).toEqual(part("series", "MeteorologicalInfos"));
+    expect(flood((xml) => xml.replace(/<Information type="指定河川洪水予報（河川）">[\s\S]*?<\/Information>/, ""))).toEqual([[], null]);
+    expect(flood((xml) => xml.replace(/<MeteorologicalInfos type="水位・流量情報">[\s\S]*?<\/MeteorologicalInfos>/, ""))).toEqual([[], null]);
+    // (5): 水位の見出しの読めない報の次の正しい報は、観測所の段の上昇として鳴らない。
+    const first = R.send(R.emptyState(), L4).state;
+    const blind = R.send(first, L4, (xml) => rename("水位・流量情報")(R.retime("2025-08-11T03:00:00+09:00")(xml)));
+    expect([blind.intents, R.send(blind.state, L4, R.retime("2025-08-11T03:10:00+09:00")).intents]).toEqual([[], []]);
+  });
+
+  it("P4-URS-T04 acceptance / P4-URS-AC04: U-V, U-M, U-B and U-Y mark their unknown headings; a warning without the tag section stays unmarked", () => {
+    const volcano = (name: string, type: string) => V.send(V.emptyState(), name, (xml) => xml.replace(`<VolcanoInfo type="${type}">`, () => '<VolcanoInfo type="（＠）">'));
+    const land = volcano("45_01_01_200522_VFVO50", "噴火警報・予報（対象市町村等）"), eruption = volcano("67_01_01_140927_VFVO56", "噴火速報（対象市町村等）");
+    const marine = volcano("46_01_01_170103_VFSVii", "火山現象に関する海上警報・海上予報（対象海上予報区）"), sea = marine.state.alerts[0];
+    const BULLETIN = "44_01_01_151008_VFVO51", unlisted = rename("火山の状況に関する解説情報（対象火山）");
+    const bulletin = V.send(V.emptyState(), BULLETIN, unlisted);
+    const tornado = M.send(M.emptyState(), "19_01_01_091210_VPHW50", rename("竜巻注意情報（一次細分区域等）"));
+    const tag = B.send(B.emptyState(), "synthetic_VPBS50_fallback-tag");
+    expect([marked(land, land.state.alerts[0]), marked(eruption, eruption.state.eruptions[0]),
+      marked(marine, { unreadable: sea.effective === "active" ? sea.marineUnreadable : undefined }), marked(bulletin, bulletin.state.bulletins[0]),
+      marked(tornado, tornado.state.tornado[0]), marked(tag, tag.state.currents[0])]).toEqual([
+      part("対象市町村等", "VolcanoInfo"), part("対象市町村等", "VolcanoInfo"), part("対象海上予報区", "VolcanoInfo"), part("bulletinVolcano", "Information"),
+      part("area", "Information"), [["requiredStructureInvalid"], [["condition", "requiredStructureInvalid", '<Information type="その他情報">']]]]);
+    // 台風は今と同じく WARN を出さない。
+    for (const [from, to, raw] of [["<Type>階級</Type>", "<Type>（＠）</Type>", "<Property>"], ['<WarningAreaPart type="強風域">', '<WarningAreaPart type="（＠）">', '<WarningAreaPart type="（＠）">']]) {
+      const typhoon = Y.send(Y.emptyState(), "10_05_01_200826_VPTW60", (xml) => xml.replace(from, to)), record = typhoon.state.analysis[0];
+      expect([marked(typhoon, record), record.effective === "active" && record.truncated]).toEqual([[[], [["frame", "requiredStructureInvalid", raw]]], true]);
+    }
+    const untagged = B.send(B.emptyState(), "82_01_01_260324_VPBS50", (xml) => xml.replace(/<Information type="情報タグ">[\s\S]*?<\/Information>/, ""));
+    expect(marked(untagged, untagged.state.currents[0])).toEqual([[], null]);
+    // 火山の解説の印は、通知の比べで火山の一覧に結び付く: 正しい報 → 読めない報 → 正しい報の知らせは初めの 1 回だけ。
+    const later = (minutes: number) => V.retime(`2015-10-08T16:${minutes}:00+09:00`);
+    const first = V.send(V.emptyState(), BULLETIN), second = V.send(first.state, BULLETIN, (xml) => unlisted(later(10)(xml))), third = V.send(second.state, BULLETIN, later(20));
+    expect([first, second, third].map((step) => [step.decisions[0].decision, step.intents.length > 0])).toEqual([["changed", true], ["changed", false], ["changed", false]]);
   });
 });

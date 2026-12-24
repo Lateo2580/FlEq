@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "52949d1a7609ec82d4e5565a3c972b5ecb2d6ec9",
-    "sha256": "31bfb67211e40539c2283e8dc4c2ce162c01514159ebe3d444e1eacb3da5e857",
+    "sha256": "fc3b2994179352e0df5b54e6eb71b1727b6e2dbee0a36e720d28208afc6e2481",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -240,7 +240,7 @@
           "reconstruction/src/units/briefing/briefing-unit.ts",
           "reconstruction/src/runtime/owner-runtime.ts",
           "reconstruction/contracts/p3-briefing-unit.json",
-          "reconstruction/contracts/p3-briefing-unit.json:394 «8373c045c7f88606»",
+          "reconstruction/contracts/p3-briefing-unit.json:394 «71f252fd1d2fa643»",
           "reconstruction/contracts/p3-briefing-unit.json:401 «b92da2a6bc032957»"
         ]
       },

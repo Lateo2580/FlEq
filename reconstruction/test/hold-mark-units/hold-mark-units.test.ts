@@ -38,9 +38,11 @@ function owner(place: ExecutionPlace, now: number): OwnerState {
 const receive = (state: OwnerState, completion: ParserCompletion, now: number) => receiveOwner(state, completion, at(now), linkedUnitTable);
 
 // 1 行 = 1 unit。own は印の付く記録の配列（U-N は現況と情報 subject）と contentRevision・intents、shown は同じ受信の views に出たその unit の記録。
-type Own = Readonly<{ records: readonly unknown[]; contentRevision: number; intents: number }>;
+// other は、同じ分野の別の対象の報を作る（先に受けておき、印が及ばないことを見る。P4-URS-T07）。
+type Shown = Readonly<{ subject: string }>;
+type Own = Readonly<{ records: readonly Shown[]; contentRevision: number; intents: number }>;
 type Row = Readonly<{ unit: RuntimeUnitId; place: ExecutionPlace; fixture: string; headType: string; own: (step: OwnerStep) => Own;
-  shown: (step: OwnerStep) => readonly unknown[]; decide: (before: OwnerStep, material: DecodedMaterial, now: number) => readonly unknown[] }>;
+  shown: (step: OwnerStep) => readonly Shown[]; other?: (xml: string) => string; decide: (before: OwnerStep, material: DecodedMaterial, now: number) => readonly unknown[] }>;
 const rows: readonly Row[] = [
   { unit: "U-R", place: "deferred", fixture: "16_02_01_220728_VXKO50", headType: "VXKO50",
     own: (step) => { const s = step.state.units["U-R"]!; return { records: s.currents, contentRevision: s.contentRevision, intents: s.intents.length }; },
@@ -54,7 +56,7 @@ const rows: readonly Row[] = [
     own: (step) => { const s = step.state.units["U-B"]!; return { records: s.currents, contentRevision: s.contentRevision, intents: s.intents.length }; },
     shown: (step) => step.views.flatMap((view) => view.unit === "U-B" ? view.currents : []),
     decide: (before, material, now) => receiveB(before.state.units["U-B"]!, material, at(now)).decisions },
-  { unit: "U-M", place: "deferred", fixture: "57_03_01_240401_VPFT50", headType: "VPFT50",
+  { unit: "U-M", place: "deferred", fixture: "57_03_01_240401_VPFT50", headType: "VPFT50", other: (xml) => xml.replace(/<EventID>[^<]*</, "<EventID>JPTC249999<"),
     own: (step) => { const s = step.state.units["U-M"]!; return { records: s.heat, contentRevision: s.contentRevision, intents: s.intents.length }; },
     shown: (step) => step.views.flatMap((view) => view.unit === "U-M" ? view.heat : []),
     decide: (before, material, now) => receiveM(before.state.units["U-M"]!, material, at(now)).decisions },
@@ -72,7 +74,8 @@ const rows: readonly Row[] = [
 // 手元の版を fixture の時刻で受け、同じ Control/DateTime で InfoType を訂正にした写しを 1 ms 後、もう 1 度を 2 ms 後に受ける。
 function scenario(row: Row) {
   const xml = xmlOf(row.fixture), now = reportAt(xml);
-  const before = receive(owner(row.place, now), input(xml, row.headType, now), now);
+  const empty = owner(row.place, now), seeded = row.other == null ? empty : receive(empty, input(row.other(xml), row.headType, now), now).state;
+  const before = receive(seeded, input(xml, row.headType, now), now);
   const lateInput = input(corrected(xml), row.headType, now + 1);
   const held = receive(before.state, lateInput, now + 1);
   return { before, held, lateInput, now, repeated: receive(held.state, input(corrected(xml), row.headType, now + 2), now + 2) };
@@ -94,7 +97,11 @@ describe("P3-HOLD-MARK-UNITS-001", () => {
         expect(change.after).toMatchObject({ current: { unconfirmed: { inputId: lateInput.inputId } } });
       }
       expect(row.own(held).contentRevision).toBe(row.own(before).contentRevision + 1);
-      expect(row.shown(held)).toEqual(Array(pairs).fill(expect.objectContaining({ unconfirmed: expect.objectContaining({ inputId: lateInput.inputId }) })));
+      const targets = new Set(held.displayChanges.map((change) => change.subject)), others = (records: readonly Shown[]) => records.filter((item) => !targets.has(item.subject));
+      expect(row.shown(held).filter((item) => targets.has(item.subject))).toEqual(Array(pairs).fill(expect.objectContaining({ unconfirmed: expect.objectContaining({ inputId: lateInput.inputId }) })));
+      // 実不具合の再発防止の型 P4-URS-T07（P4-URS-AC07、見直しのパート 5 の候補 32）: 別の対象の記録は中身が変わらず、件数も増えない。
+      expect([others(row.own(held).records), row.own(held).records.length]).toEqual([others(row.own(before).records), row.own(before).records.length]);
+      if (row.other != null) expect(others(row.own(held).records)).toHaveLength(1);
     });
 
   it("P3-HMU-T07 contractBoundary / AC01 (2)(3), AC02 (3): a repeated mark and a mark on an invisible record add no display change", () => {

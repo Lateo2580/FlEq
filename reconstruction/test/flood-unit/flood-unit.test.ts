@@ -9,6 +9,7 @@ import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth"
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { classifyHeadType, placeOfHeadType } from "../../src/runtime/unit-coverage";
+import { parseFlood } from "../../src/domains/flood/flood";
 import { floodUnitCodec, recoveryNotices, reduceFloodUnit, toFloodView } from "../../src/units/flood/flood-unit";
 import { cancelText } from "../../src/units/notice-mark";
 import {
@@ -42,6 +43,8 @@ const seriesPart = region(/<MeteorologicalInfos type="水位・流量情報">[\s
 const additionPart = region(/<FloodForecastAddition>[\s\S]*?<\/FloodForecastAddition>/);
 const withoutZone = (xml: string) => xml.replace(/<Information type="指定河川洪水予報（予報区域）">[\s\S]*?<\/Information>/, "");
 const withoutRivers = riverPart(() => "");
+// 河川と予報区域のどちらの節からも段を読めない報（P3-C11-UNKNOWN、P4-URS-AC01 (5)）。
+const withoutLevels = (xml: string) => withoutZone(withoutRivers(xml));
 const group = (code: string, list: readonly Readonly<{ code: string; name?: string }>[] = SAMPLE_RIVERS): Group => ({ code, rivers: list });
 // 同じ EventID の続報（16_02_01 を書き換え、ReportDateTime を進める）。
 const follow = (state: FloodUnitState, edit: (xml: string) => string, time = "2019-05-27T09:30:00+09:00") =>
@@ -154,14 +157,14 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     const watermark = send(emptyState(), F.sample, rivers([group("10")]));
     expect([shape(watermark), recordOf(watermark.state)?.effective, watermark.displayChanges]).toEqual([[[SUBJECT, "changed", "revisionOnly"]],
       "ended", []]);
-    // kinds 空の報（「（河川）」Information が無い）は前の事実を保ち basis を持つ。記録が無ければ kinds 空の active を作る。
-    const unread = follow(first.state, withoutRivers);
+    // kinds 空の報（河川と予報区域のどちらの節からも段を読めない）は前の事実を保ち basis を持つ。記録が無ければ kinds 空の active を作る。
+    const unread = follow(first.state, withoutLevels);
     expect([shape(unread), recordOf(unread.state)]).toEqual([[[SUBJECT, "changed", "semantic"]], { ...record,
       source: expect.objectContaining({ reportDateTimeRaw: "2019-05-27T09:30:00+09:00" }), retainUntil: T0 + 30 * 60_000 + RETAIN,
       basisReportDateTimeRaw: "2019-05-27T09:00:00+09:00" }]);
-    expect(active(recordOf(follow(unread.state, withoutRivers, "2019-05-27T09:40:00+09:00").state))?.basisReportDateTimeRaw)
+    expect(active(recordOf(follow(unread.state, withoutLevels, "2019-05-27T09:40:00+09:00").state))?.basisReportDateTimeRaw)
       .toBe("2019-05-27T09:00:00+09:00");
-    const fresh = active(recordOf(send(emptyState(), F.sample, withoutRivers).state));
+    const fresh = active(recordOf(send(emptyState(), F.sample, withoutLevels).state));
     expect([fresh?.kinds, fresh?.stations.length, fresh?.basisReportDateTimeRaw]).toEqual([[], 3, null]);
     // kinds のある報は全観測所の値が null でも active のまま事実を置き換える。
     const blank = active(recordOf(follow(first.state, seriesPart((part) => part.replace(/>[-\d.]+<\/jmx_eb:WaterLevel>/g, "></jmx_eb:WaterLevel>"))).state));
@@ -503,7 +506,7 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     const widest = send(emptyState(), F.sample, (xml) => rivers([group("30", Array.from({ length: 33 }, (_, index) => ({ code: String(10 ** 15 + index),
       name: `あ${"𠮷".repeat(16)}` })))])(xml).replace("<Title>○○川上流氾濫警戒情報</Title>", `<Title>題\t${"題".repeat(128)}</Title>`));
     expect([active(recordOf(widest.state))?.truncated, roundTrip(widest.state).kind]).toEqual([true, "restored"]);
-    expect(roundTrip(send(emptyState(), F.sample, withoutRivers).state).kind).toBe("restored");
+    expect(roundTrip(send(emptyState(), F.sample, withoutLevels).state).kind).toBe("restored");
 
     // 復元で intent を作らず、pending の期限を延ばさない（期限を過ぎた intent と記録は復元の後の最初の期限処理で回収する）。
     const restoredAt = T0 + 61_000;
@@ -531,7 +534,7 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     expect([raised(observed("3")), raised(observed("5")), raised((xml) => observed("5")(rivers([group("40")])(xml))), raised(observed("1"))])
       .toEqual(["desktop:warning", "desktop:critical", "desktop:critical", null]);
     // kinds 空の新しい active は warning、basis を保った報では作らない。レベル5 の新しい subject は critical。
-    expect([levels(send(emptyState(), F.sample, withoutRivers)), raised((xml) => observed("5")(withoutRivers(xml))),
+    expect([levels(send(emptyState(), F.sample, withoutLevels)), raised((xml) => observed("5")(withoutLevels(xml))),
       levels(send(emptyState(), F.sample, rivers([group("53")])))]).toEqual([["desktop:warning", "sound:warning"], null, ["desktop:critical", "sound:critical"]]);
     // 全解除は released・normal。記録の無い subject・記憶だけの取消の subject への解除（inactiveAdoption）も作る。ended への解除では作らない。
     const ended = follow(first.state, rivers([group("10")]));
@@ -734,4 +737,58 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-R removals are evicted, expired (also c
     [[SUBJECT, "cancelled", null]],
     [[SUBJECT, "ended", null]],
   ]);
+});
+
+// P4-UNREADABLE-SECTION-001: 「（河川）」の見出しを知らない字に替えた報と、節を消した報。予報区域の節は code を替える（16_02_01 は 30）。
+const renamedRivers = (xml: string) => xml.replace("指定河川洪水予報（河川）", "指定河川洪水予報（＠）");
+const zonePart = region(/<Information type="指定河川洪水予報（予報区域）">[\s\S]*?<\/Information>/);
+const zoneCode = (code: string) => zonePart((part) => part.replace("<Code>30</Code>", `<Code>${code}</Code>`));
+
+// 受入条件 P4-URS-T01（P4-URS-AC01・AC02・AC04）。
+it.each([["the heading is unknown", renamedRivers, true], ["the section is absent", withoutRivers, false]] as const)(
+  "P4-URS-T01 acceptance / P4-URS-AC01・AC02・AC04: the level comes from the forecast zone when %s", (_label, broken, marked) => {
+    const unread = (code: string) => (xml: string) => zoneCode(code)(broken(xml));
+    const at40 = "2019-05-27T09:40:00+09:00", first = send(emptyState(), F.sample).state;
+    // レベル 3 → 見出し不明のレベル 5 → 正しいレベル 5。
+    const raised = follow(first, unread("51")), settled = follow(raised.state, rivers([group("51")]), at40);
+    expect([levels(raised), levels(settled), raised.diagnostics.length]).toEqual([["desktop:critical", "sound:critical"], [], marked ? 1 : 0]);
+    const record = active(recordOf(raised.state))!;
+    expect(record).toMatchObject({ kinds: [{ code: "51", name: "氾濫警戒情報", level: 5, rivers: [] }], title: "○○川上流氾濫警戒情報", areaName: "○○川上流",
+      basisReportDateTimeRaw: null, truncated: true });
+    expect([record.stations.length, record.unreadable?.parts.map((part) => part.site)]).toEqual([3, marked ? ["kindName"] : undefined]);
+    // 見出し不明のレベル 3 だけ → 正しいレベル 3。
+    expect(levels(follow(send(emptyState(), F.sample, broken).state, (xml) => xml))).toEqual([]);
+    // レベル 4 → 見出し不明の解除: 記録が見えなくなり、知らせは読める解除の報と同じ。印と WARN は本文を読む関数の返す値だけに出る。
+    const fourth = follow(first, rivers([group("40")])).state, released = follow(fourth, unread("10"), at40);
+    expect([recordOf(released.state)?.effective, toFloodView(released.state).currents, "unreadable" in recordOf(released.state)!, levels(released)])
+      .toEqual(["ended", [], false, levels(follow(fourth, rivers([group("10")]), at40))]);
+    const parsed = parseFlood(decodeFixture(F.sample, unread("10")));
+    expect(parsed.kind === "accepted" ? [parsed.candidate.unreadable?.parts.map((part) => [part.site, part.reason]), parsed.diagnostics.length] : null)
+      .toEqual(marked ? [[["kindName", "requiredStructureInvalid"]], 1] : [undefined, 0]);
+    // レベル 4 → 予報区域の Code も 99 はレベル 4 のまま。
+    const kept = follow(fourth, unread("99"), at40);
+    expect([kindsOf(recordOf(kept.state)), levels(kept)]).toEqual([kindsOf(recordOf(fourth)), []]);
+    // 段を 1 つに決められない報は、レベル 5 の後に受けても前の段を保つ。
+    const fifth = follow(first, rivers([group("51")])).state;
+    const twice = (pattern: RegExp) => zonePart((part) => part.replace(pattern, (node) => node + node));
+    const second = (xml: string) => zonePart((part) => part.replace("<Code>30</Code>", "<Code>10</Code>")
+      + part.replace("（予報区域）", "（発表区間）").replace("<Code>30</Code>", "<Code>51</Code>"))(broken(xml));
+    // Headline か Head が 2 つで、先頭の予報区域が解除（10）、次がレベル 5。
+    const doubled = (tag: string) => (xml: string) => broken(xml).replace(new RegExp(`<${tag}[ >][\\s\\S]*</${tag}>`),
+      (node) => zoneCode("10")(node) + zoneCode("51")(node));
+    for (const edit of [(xml: string) => twice(/<Item>[\s\S]*<\/Item>/)(broken(xml)), (xml: string) => twice(/<Kind>[\s\S]*?<\/Kind>/)(broken(xml)), unread("99"), second,
+      doubled("Headline"), doubled("Head")]) {
+      const step = follow(fifth, edit, at40);
+      expect([kindsOf(recordOf(step.state)), active(recordOf(step.state))?.basisReportDateTimeRaw, levels(step)])
+        .toEqual([kindsOf(recordOf(fifth)), "2019-05-27T09:30:00+09:00", []]);
+    }
+  });
+
+// 実不具合の再発防止 P4-URS-T03（P4-URS-AC03 (2)、起動で再現した発見 E）: 河川の無い組は truncated を立てないと、次の起動で洪水の保存の全部が invalid になる。
+it("P4-URS-T03 regression / P4-URS-AC03: a zone-only record, another record and the pending notices survive save and restore", () => {
+  const other = send(emptyState(), F.sample, eventId("123456789099")).state;
+  const { state } = send(other, F.sample, (xml) => zoneCode("40")(renamedRivers(xml)));
+  expect([state.currents.length, kindsOf(recordOf(state)), pending(state).length]).toEqual([2, [["40", 4, []]], 4]);
+  const { currents, intents } = floodUnitCodec.encode(state);
+  expect(roundTrip(state)).toMatchObject({ kind: "restored", state: { currents, intents } });
 });

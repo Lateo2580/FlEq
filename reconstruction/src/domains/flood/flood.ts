@@ -136,7 +136,8 @@ function parseFlood(material: DecodedMaterial): ParseResult {
     const typed = (suffix: string) => informations.filter((node) => attribute(node, "type")?.endsWith(suffix) === true);
 
     // P3-C11-FACTS=A: 「（予報区域）」か「（発表区間）」の最初の Information の最初の Area/Name。
-    const zone = informations.find((node) => /（(?:予報区域|発表区間)）$/.test(attribute(node, "type") ?? ""));
+    const isZone = (node: XmlElement) => /（(?:予報区域|発表区間)）$/.test(attribute(node, "type") ?? "");
+    const zone = informations.find(isZone);
     const zoneArea = children(children(children(zone ?? null, "Item")[0] ?? null, "Areas")[0] ?? null, "Area")[0] ?? null;
     const zoneName = children(zoneArea, "Name")[0];
     if (zoneName != null) {
@@ -148,6 +149,9 @@ function parseFlood(material: DecodedMaterial): ParseResult {
     // 「（河川）」の Information の Item ごとの group。
     const riverInfos = typed("（河川）");
     if (riverInfos.length > 1) invalid = true;
+    // P4-URS-AC04: 見出しの字を知らない節は、節の無い報と分けて印を付ける（河川の節が 1 つでも読めれば付けない）。
+    if (riverInfos.length === 0) for (const node of informations)
+      if (!/（(?:予報区域|発表区間|府県予報区等)）$/.test(attribute(node, "type") ?? "")) warn("kindName", "requiredStructureInvalid", node);
     const items = children(riverInfos[0] ?? null, "Item");
     if (riverInfos.length === 1 && items.length === 0) missing = true;
     const kindCodes = new Set<string>(), riverCodes = new Set<string>();
@@ -178,6 +182,16 @@ function parseFlood(material: DecodedMaterial): ParseResult {
       }
       if (kindNodes.length === 1 && code != null) groups.push({ group: { code, name: bound(kindName ?? "", BOUNDS.name), level: levelOf(code), rivers }, order: groups.length });
     }
+    // P4-URS-AC01: 「（河川）」の節が無い報は、予報区域の節の段だけを河川の無い group 1 つで持つ。段を 1 つに決められない報（Head から Code までの
+    // どれかが 1 つでないか、表に無い code）は使わない（先頭だけを読むと、後ろにあるレベル 5 を見ずに解除 10 で前の記録の段を消す）。
+    const only = (nodes: readonly XmlElement[], tag: string): XmlElement[] => nodes.length === 1 ? children(nodes[0], tag) : [];
+    const zones = riverInfos.length === 0 ? only(only(children(material.xml, "Head"), "Headline"), "Information").filter(isZone) : [];
+    const zoneKinds = only(only(zones, "Item"), "Kind"), zoneCodes = only(zoneKinds, "Code");
+    const zoneCode = zoneCodes.length === 1 ? scalar(zoneCodes[0]) : null, zoneLevel = zoneCode == null ? null : levelOf(zoneCode);
+    if (zoneCode != null && zoneLevel != null) {
+      groups.push({ group: { code: zoneCode, name: bound(name(zoneKinds[0], "Name", "kindName") ?? "", BOUNDS.name), level: zoneLevel, rivers: [] }, order: 0 });
+      truncated = true; // 保存の読み戻しは河川の無い group を truncated の時だけ通す（I-U-R.decode）
+    }
     // P3-C11-BOUNDS=B: group は段階の低い方（0、2、…、null は 3 の順位）から、同じ段は電文順の後ろから捨てる。河川は電文順の後ろから。
     const groupRank = (level: FloodKindGroup["level"]) => level ?? 3;
     if (groups.length > LIMITS.groups) truncated = true;
@@ -198,6 +212,9 @@ function parseFlood(material: DecodedMaterial): ParseResult {
     // 観測所の値（series と観測所）は所属だけの一覧で、読めない所は除いて読み続ける（H51 の B、設計メモ §13 の統合担当の読み）。
     // series の part の scope は観測所の Code（読めた所だけ、AC01 (4)）。
     const seriesWarn = (reason: Unreadable, node: XmlElement | null, scope?: string) => warn("series", reason, node, scope);
+    // P4-URS-AC04 (5): 水位の節の見出しを知らない報は、観測所の段の比べの相手に前の記録の値を保つ（次の正しい報を上昇と読まない）。
+    if (seriesInfos.length === 0) for (const node of children(body, "MeteorologicalInfos"))
+      if (!["雨量情報", "氾濫水の予報"].includes(attribute(node, "type") ?? "")) { seriesWarn("requiredStructureInvalid", node); observedUnknown = true; }
     if (seriesInfos.length > 1) seriesWarn("requiredStructureInvalid", body);
     const timeSeries = children(seriesInfos[0] ?? null, "TimeSeriesInfo");
     if (seriesInfos.length === 1 && timeSeries.length === 0) { seriesWarn("requiredStructureMissing", seriesInfos[0]); observedUnknown = true; }
@@ -333,7 +350,7 @@ function parseFlood(material: DecodedMaterial): ParseResult {
     kinds, times, stations, inundation, truncated, unreadable: notes.mark(material.xml), observedUnknown } };
 }
 
-// P3-RDT-AC04・AC05: 浸水想定地区（旧築の flood-inundation-parser.ts と同じ Kind/Name の判定）。
+// P3-RDT-AC04・AC05: 浸水想定地区。種別の字は Kind/Name か Kind/Property/Type（VXSU の地区の Kind には Name が無い、P4-URS-AC05）。
 const INUNDATION_KINDS: ReadonlySet<string> = new Set(["浸水想定地区", "浸水想定地区（氾濫発生情報）"]);
 const leafText = (parent: XmlElement | null, name: string): string => {
   const node = children(parent, name)[0];
@@ -347,9 +364,11 @@ function inundationOf(body: XmlElement | null): FloodInundationGroup[] {
   const groups: (FloodInundationGroup & { areas: FloodInundationArea[]; omittedAreaCount: number })[] = [];
   let used = 2, full = false;
   for (const item of children(body, "Warning").flatMap((warning) => children(warning, "Item"))) {
-    const kind = children(item, "Kind")[0] ?? null, kindName = leafText(kind, "Name");
-    if (!INUNDATION_KINDS.has(kindName)) continue;
-    const text = leafText(children(kind, "Property")[0] ?? null, "Text");
+    const kind = children(item, "Kind")[0] ?? null, properties = children(kind, "Property");
+    const property = properties.find((node) => INUNDATION_KINDS.has(leafText(node, "Type"))) ?? properties[0] ?? null;
+    const kindName = [leafText(kind, "Name"), leafText(property, "Type")].find((label) => INUNDATION_KINDS.has(label));
+    if (kindName == null) continue;
+    const text = leafText(property, "Text");
     const opened = { kindName, text: text.length <= LIMITS.inundationText ? text : `${cut(text, LIMITS.inundationText - 1)}…`,
       areas: [] as FloodInundationArea[], omittedAreaCount: 0 };
     const header = jsonBytes(opened) + 10;

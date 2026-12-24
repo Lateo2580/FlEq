@@ -122,7 +122,14 @@ describe("P3-RESTORE-DROPPED-TEXT-001 flood", () => {
     expect(occurred).toMatchObject({ kindName: "浸水想定地区（氾濫発生情報）", text: "坂東大橋地点からの氾濫による浸水が想定される地区は以下のとおりです。※", omittedAreaCount: 0 });
     expect(occurred.areas[0]).toMatchObject({ name: "茨城県古河市", stationCode: null, subCities: "-" });
     expect(toFloodView(R.send(R.emptyState(), "16_05_01_210630_VXKO50").state).currents[0]).not.toHaveProperty("inundation");
-    expect(toFloodView(R.send(R.emptyState(), "91_01_01_241031_VXSU50").state).currents[0]).not.toHaveProperty("inundation");
+    // P4-URS-T05（P4-URS-AC05）: 水位周知河川の地区は Kind/Name が無く Property/Type だけを持つ。番号の体系は水位観測所でない。
+    const place = { stationCode: null, prefecture: "宮城県", subCities: "-" }, taiwa = { ...place, city: "黒川郡大和町", cityCode: "0442100" };
+    // 地区の Property の前に、主文の Item と同じ「概況」の Property があっても読む。
+    const overview = (xml: string) => xml.replace(/<Property>\s*<Type>浸水想定地区<\/Type>/, (node) => `<Property><Type>概況</Type><Text>概況の文</Text></Property>${node}`);
+    for (const edit of [(xml: string) => xml, overview])
+      expect(toFloodView(R.send(R.emptyState(), "91_01_01_241031_VXSU50", edit).state).currents[0].inundation).toEqual([{ kindName: "浸水想定地区",
+        text: "氾濫による浸水が想定される地区※", omittedAreaCount: 0, areas: [{ ...taiwa, name: "大和町東部" }, { ...taiwa, name: "大和町西部" },
+          { ...place, name: "大衡村", city: "黒川郡大衡村", cityCode: "0442400" }] }]);
   });
 
   it("P3-RDT-T05 contractBoundary / AC05: the areas stop at 32,768 bytes from the head, and a long text shows its cut", () => {
@@ -147,7 +154,7 @@ describe("P3-RESTORE-DROPPED-TEXT-001 flood", () => {
     expect(toFloodView(next.state).currents[0].inundation![0].areas[0].subCities).toContain("別の校区");
     expect(R.send(first.state, L4, (xml) => corrected(renamed(later(xml)))).intents.length).toBeGreaterThan(0);
     expect(toFloodView(R.send(first.state, L4, (xml) => later(xml).replace(ITEM, "")).state).currents[0]).not.toHaveProperty("inundation");
-    const unknown = R.send(first.state, L4, (xml) => later(xml).replace(/<Information type="指定河川洪水予報（河川）">[\s\S]*?<\/Information>/, "")).state;
+    const unknown = R.send(first.state, L4, (xml) => later(xml).replace(/<Information type="指定河川洪水予報（(?:河川|予報区域)）">[\s\S]*?<\/Information>/g, "")).state;
     expect(groupsOf(unknown)).toEqual(groupsOf(first.state));
     const released = R.send(first.state, L4, (xml) => later(xml).replace(/(<Information type="指定河川洪水予報（河川）">[\s\S]*?<Code>)40(<\/Code>)/, "$110$2")).state;
     expect(released.currents[0]).toMatchObject({ effective: "ended" });

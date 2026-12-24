@@ -892,6 +892,15 @@ describe("P3-REC-T19 regression (U-R): the expiry of a recovered flood record", 
     expect([t.progress("U-R")?.state, t.h.unit("U-R").currents.map((item) => [item.eventId, item.effective]), expiries(t)])
       .toEqual(["recovered", [["123456789012", "expired"], ["123456789013", "active"]], []]);
   });
+  // 実不具合の再発防止 P4-URS-T03（P4-URS-AC03 (1)、見直しのパート 7 の発見 E）: 「（河川）」の節の無い続報だけを取り直しても、段が分かって確認済みになる。
+  it("P4-URS-T03 regression / P4-URS-AC03: a listed follow-up without the river section is adopted with its level and confirms U-R", async () => {
+    const t = await setup(), eventId = "890910000100";
+    t.bodies.set("r1", xml(floodRetime(iso(T0 - MINUTE))(floodXml("16_10_01_260312_VXKO50"))
+      .replace(/<Information type="指定河川洪水予報（河川）">[\s\S]*?<\/Information>/, "")));
+    await t.startup([floodHead("r1", eventId, T0 - MINUTE)], "U-R");
+    expect([t.progress("U-R")?.state, t.whole("U-R"), t.h.unit("U-R").currents.map((item) => item.effective === "active" ? [item.eventId, item.kinds.map((kind) => kind.level)] : null)])
+      .toEqual(["recovered", null, [[eventId, [4]]]]);
+  });
   // r1 の P2（Opus）: live から引き継いだ記録の期限が候補の受信の前の回収で来たら、その intent を落とさない。候補は generationConflict になり、
   // 期限切れの通知は live の回収で出る（落とすと、採用の後はもう expired で、通知がどこにも出ない）。
   it("an expiry of a record inherited from live reached in the candidate is not dropped: generationConflict, and live notifies", async () => {

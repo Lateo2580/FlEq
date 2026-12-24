@@ -182,6 +182,13 @@ function areaGroups(body: XmlElement | null, part: "対象市町村等" | "対�
   return { groups, codes: kinds };
 }
 
+// P4-URS-AC04: 探す節が 1 つも無く、見出しの字を知らない節がある報だけ、その節を読めない所にする（節そのものが無い報は正しい報）。
+const KNOWN_SECTION = /（(?:対象火山|対象市町村等|対象市町村の防災対応等|対象海上予報区)）$|^噴火速報$|^噴火に関する火山観測報$/;
+function unknownSections(body: XmlElement | null, part: "対象市町村等" | "対象海上予報区", warn: Warn): void {
+  if (typed(body, "VolcanoInfo", part).length !== 0) return;
+  for (const node of children(body, "VolcanoInfo")) if (!KNOWN_SECTION.test(attribute(node, "type") ?? "")) warn(part, "requiredStructureInvalid", node);
+}
+
 function boundValue(value: MaterialValue, bound: (value: string | null, limit: number) => string | null): MaterialValue {
   if (value.kind === "missing") return value;
   const raw = bound(value.raw, BOUNDS.value)!;
@@ -337,6 +344,7 @@ function parseVolcano(material: DecodedMaterial): ParseResult {
       const coordinate = blank(softLeaf(area, "Coordinate", warn, "coordinate"));
       const municipalities = areaGroups(body, "対象市町村等", LIMITS.municipalityGroups, LIMITS.municipalityCodes, bound, mark, warn);
       const marine = areaGroups(body, "対象海上予報区", LIMITS.marineGroups, LIMITS.marineCodes, bound, mark, warn);
+      unknownSections(body, isMarine(family) ? "対象海上予報区" : "対象市町村等", warn);
       const facts: AlertFacts = { volcanoName: bound(softLeaf(area, "Name", warn, "name", "volcano") ?? "", BOUNDS.volcanoName)!, kind,
         lastKind: lastCode == null ? null : { code: lastCode, name: bound(softLeaf(last[0], "Name", warn, "name", "lastKind") ?? "", BOUNDS.kindName)! },
         headline: headline(), municipalities: municipalities.groups, marineAreas: marine.groups,
@@ -366,6 +374,7 @@ function parseVolcano(material: DecodedMaterial): ParseResult {
           if (code != null && !asciiCode(code, LIMITS.areaCode)) warn("対象市町村等", "requiredStructureInvalid", entry);
           return code == null || !asciiCode(code, LIMITS.areaCode) ? [] : [code];
         });
+      unknownSections(body, "対象市町村等", warn);
       if (municipalities.length > LIMITS.eruptionAreas) mark();
       const direction = blank(text(plume, "PlumeDirection"));
       const facts: EruptionFacts = { volcanoName: bound(softLeaf(area, "Name", warn, "name", "volcano") ?? "", BOUNDS.volcanoName)!,
@@ -398,7 +407,11 @@ function parseVolcano(material: DecodedMaterial): ParseResult {
     if (children(titleNode).length !== 0) invalid();
     const entries = new Map<string, VolcanoEntry>();
     let count = 0;
-    if (family === "VFVO51") for (const item of typed(first(head, "Headline"), "Information", "対象火山").flatMap((info) => children(info, "Item"))) {
+    const listed = typed(first(head, "Headline"), "Information", "対象火山");
+    // P4-URS-D-BULLETIN-LIST: 印の site は、通知の比べが火山の一覧と結び付けている bulletinVolcano。
+    if (family === "VFVO51" && listed.length === 0)
+      for (const node of children(first(head, "Headline"), "Information")) warn("bulletinVolcano", "requiredStructureInvalid", node);
+    if (family === "VFVO51") for (const item of listed.flatMap((info) => children(info, "Item"))) {
       for (const area of volcanoAreas(item)) {
         // 上限を超えた火山は読まない（解説の対象の一覧は所属だけ、H51 の B）。
         if (++count > LIMITS.entries) { warn("entries", "requiredStructureInvalid", area); mark(); continue; }
