@@ -9,7 +9,7 @@ import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth"
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { classifyHeadType, placeOfHeadType } from "../../src/runtime/unit-coverage";
-import { briefingUnitCodec, reduceBriefingUnit, toBriefingView } from "../../src/units/briefing/briefing-unit";
+import { briefingUnitCodec, recoveryChanges, reduceBriefingUnit, toBriefingView } from "../../src/units/briefing/briefing-unit";
 import {
   clock, control, decodeFixture as decodeFixtureRaw, decodeXml, emptyState, eventId, fixtureXml as fixtureXmlRaw, iso, observations, rainItem, receive,
   replaceTag, retime, send as sendRaw, serial, status, tags, tick, withoutHeadline,
@@ -46,6 +46,11 @@ const recordOf = (state: BriefingUnitState, subject = K) => state.currents.find(
 const effective = (state: BriefingUnitState, subject = K) => recordOf(state, subject)?.effective ?? null;
 const areasOf = (value: BriefingCurrent | undefined) => value?.effective === "active" ? value.items.map((item) => [item.kind,
   item.areas.map((area) => area.code)]) : value?.effective ?? null;
+// 見える形の区域（無ければ null）。発生に隠れた区域は記録に残る（P4-BRIEFING-FORECAST-001）。
+const shownAreas = (state: BriefingUnitState, subject: string) => {
+  const value = toBriefingView(state).currents.find((item) => item.subject === subject);
+  return value?.effective === "active" ? value.items.map((item) => [item.kind, item.areas.map((area) => area.code)]) : value?.effective ?? null;
+};
 const roundTrip = (state: BriefingUnitState) => briefingUnitCodec.decode(JSON.parse(JSON.stringify(briefingUnitCodec.encode(state))) as JsonValue);
 const body = (edit: (part: string) => string) => (xml: string) => xml.replace(/<Body[\s\S]*<\/Body>/, edit);
 const head = (edit: (part: string) => string) => (xml: string) => xml.replace(/<Head [\s\S]*<\/Head>/, edit);
@@ -209,6 +214,12 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
     expect(lifetimes.map((state, index) => [tick(state, ends[index] - 1).state.currents.length, tick(state, ends[index]).state.currents.map((item) =>
       [item.effective, item.retainUntil]), tick(state, ends[index]).intents.length])).toEqual([[1, [["expired", memoryUntil[0]]], 0],
       [1, [["expired", memoryUntil[1]]], 0], [1, [], 0]]);
+    // regression: P4-BF-T06（P4-BF-AC06 (1)、見直しの候補 P5-31）。期限はその記録だけを終わらせ、10 分後に発表した発生は同じ値で残る。
+    const twoRains = send(send(emptyState(), F.hjpna).state, F.hjpnb).state;
+    const firstGone = tick(twoRains, ends[1]).state, bothGone = tick(firstGone, ends[1] + 600_000).state;
+    expect([effective(firstGone, "normal/VPBS50/HJPNA202608270258"), recordOf(firstGone, KANAZAWA_H) === recordOf(twoRains, KANAZAWA_H),
+      toBriefingView(firstGone).currents.map((item) => item.subject), bothGone.currents.map((item) => item.effective)]).toEqual(["expired", true,
+      [KANAZAWA_H], ["expired", "expired"]]);
     // 期限の来ていない deadline 入力は同じ state 参照と空の結果。
     const idle = tick(first.state, T0 + 30_000);
     expect([idle.decisions, idle.intents, idle.outcomes, idle.displayChanges, idle.diagnostics, idle.state === first.state]).toEqual([[], [], [], [],
@@ -224,24 +235,24 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
 
   // acceptance: 予測の置換と alias（AC04、作者裁定 REPLACE=B・VPOA=A・COUNTERPART-CANCEL=B）。
   it("P3-C12-T04 acceptance / AC04: forecast replacement by observation and the VPOA50 alias, hold, release and counterpart cancel", () => {
-    // 富山の実際の組: 発生 {西部} の後の予測 {東部,西部} は西部が最初から除かれる。
+    // 富山の実際の組: 発生 {西部} の後の予測 {東部,西部} は東部だけが見える。
     const toyama = send(send(emptyState(), F.hjpna).state, F.yjpna);
-    expect(areasOf(recordOf(toyama.state, "normal/VPBS50/YJPNA202608270448"))).toEqual([["linearRainPredicted", ["160010"]]]);
-    // 金沢の実際の組: 発生 {加賀,能登} の後の予測 {能登} は replaced として採り、通知しない。
+    expect(shownAreas(toyama.state, "normal/VPBS50/YJPNA202608270448")).toEqual([["linearRainPredicted", ["160010"]]]);
+    // 金沢の実際の組: 発生 {加賀,能登} の後の予測 {能登} は見えず、通知しない。
     const kanazawa = send(send(emptyState(), F.hjpnb).state, F.yjpnb);
-    expect([shape(kanazawa), effective(kanazawa.state, KANAZAWA_Y), kanazawa.intents]).toEqual([[[KANAZAWA_Y, "changed", "revisionOnly"]], "replaced", []]);
+    expect([shape(kanazawa), shownAreas(kanazawa.state, KANAZAWA_Y), kanazawa.intents]).toEqual([[[KANAZAWA_Y, "changed", "revisionOnly"]], null, []]);
     // replay の金沢の組（予測→時刻をずらした発生）: 予測は replaced で、通知は発生の 1 件だけ。予測の pending は撤回する。
     const forecast = send(emptyState(), F.yjpnb);
     const replay = send(forecast.state, F.replayH);
     expect([effective(replay.state, KANAZAWA_Y), replay.intents.map((item) => item.subject), pending(replay.state, KANAZAWA_Y)]).toEqual([
       "replaced", [KANAZAWA_H, KANAZAWA_H], []]);
-    // 発生の記録の期限の後に出た予測は残る。発生の取消・期限で除いた区域は戻らない。運用区分をまたいで置換しない。
+    // 発生の記録の期限の後に出た予測は残る。発生の取消・期限の後は、隠れていた予測が見える（P4-BF-T01・T03）。運用区分をまたいで置換しない。
     const expired = tick(send(emptyState(), F.hjpnb).state, at("2026-08-27T05:08:00+09:00")).state;
     expect(areasOf(recordOf(send(expired, F.yjpnb, undefined, at("2026-08-27T05:08:00+09:00")).state, KANAZAWA_Y))).toEqual([["linearRainPredicted", ["170020"]]]);
     const withdrawn = send(kanazawa.state, F.hjpnb, cancelOf("2"));
-    expect([effective(withdrawn.state, KANAZAWA_H), effective(withdrawn.state, KANAZAWA_Y)]).toEqual(["cancelled", "replaced"]);
-    expect(areasOf(recordOf(tick(toyama.state, at("2026-08-27T04:58:00+09:00")).state, "normal/VPBS50/YJPNA202608270448")))
-      .toEqual([["linearRainPredicted", ["160010"]]]);
+    expect([effective(withdrawn.state, KANAZAWA_H), shownAreas(withdrawn.state, KANAZAWA_Y)]).toEqual(["cancelled", [["linearRainPredicted", ["170020"]]]]);
+    expect(shownAreas(tick(toyama.state, at("2026-08-27T04:58:00+09:00")).state, "normal/VPBS50/YJPNA202608270448"))
+      .toEqual([["linearRainPredicted", ["160010", "160020"]]]);
     const crossed = send(send(emptyState(), F.hjpnb, status("訓練")).state, F.yjpnb);
     expect(areasOf(recordOf(crossed.state, KANAZAWA_Y))).toEqual([["linearRainPredicted", ["170020"]]]);
 
@@ -332,7 +343,7 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
     const forecast = send(emptyState(), F.yjpnb, tags([{ condition: "線状降水帯直前", areas: [{ code: "170099" }, { code: "170020" }] }])).state;
     const cut17 = send(forecast, F.hjpnb, tags([{ condition: "線状降水帯発生", areas: [...Array.from({ length: 15 }, (_, index) => ({ code: String(100 + index) })),
       { code: "170020" }, { code: "170099" }] }]));
-    expect(areasOf(recordOf(cut17.state, KANAZAWA_Y))).toEqual([["linearRainPredicted", ["170099"]]]);
+    expect(shownAreas(cut17.state, KANAZAWA_Y)).toEqual([["linearRainPredicted", ["170099"]]]);
     // title 64/65・headline 192/193・名前 16/17 単位の切り詰め。
     const titled = (length: number) => bounded((xml) => xml.replace("<Title>東京都気象防災速報（記録的短時間大雨）</Title>", `<Title>${"題".repeat(length)}</Title>`));
     expect([titled(65), titled(64)]).toMatchObject([{ title: "題".repeat(64), truncated: true }, { title: "題".repeat(64), truncated: false }]);
@@ -758,19 +769,19 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
     const observed = send(forecast.state, F.yjpnb, (xml) => late(tags([{ condition: "線状降水帯発生", areas: [{ code: "160010" }] }])(xml)), t + 165 * 60_000);
     expect([effective(observed.state, KANAZAWA_Y), areasOf(recordOf(observed.state, "normal/VPBS50/YJPNA202608270448"))]).toEqual(["expired",
       [["linearRainPredicted", ["160010", "160020"]]]]);
-    // REPLACE-PENDING: 予測（pending）の 30 秒後に同じ区域を全部覆う発生 → replaced で pending 0。一部の区域だけなら active のまま pending も残る。
+    // REPLACE-PENDING: 予測（pending）の 30 秒後に同じ区域を全部覆う発生 → 見えなくなり pending 0。一部の区域だけなら見えたまま pending も残る。
     const predicted = send(emptyState(), F.yjpnb, undefined, t);
     const covered = send(predicted.state, F.hjpnb, undefined, t + 30_000);
-    expect([effective(covered.state, KANAZAWA_Y), pending(covered.state, KANAZAWA_Y)]).toEqual(["replaced", []]);
+    expect([shownAreas(covered.state, KANAZAWA_Y), pending(covered.state, KANAZAWA_Y)]).toEqual([null, []]);
     const two = send(emptyState(), F.yjpnb, tags([{ condition: "線状降水帯直前", areas: [{ code: "170010" }, { code: "170020" }] }]), t);
     const partial = send(two.state, F.hjpnb, tags([{ condition: "線状降水帯発生", areas: [{ code: "170020" }] }]), t + 30_000);
-    expect([areasOf(recordOf(partial.state, KANAZAWA_Y)), pending(partial.state, KANAZAWA_Y)]).toEqual([[["linearRainPredicted", ["170010"]]],
+    expect([shownAreas(partial.state, KANAZAWA_Y), pending(partial.state, KANAZAWA_Y)]).toEqual([[["linearRainPredicted", ["170010"]]],
       pending(two.state, KANAZAWA_Y)]);
-    // 自分の系列の予測の続報が全区域を除かれて replaced として採られ前の版が active なら、changed/semantic でその subject の pending は 0（D-WITHDRAW=A）。
+    // 自分の系列の予測の続報が全区域を隠されて採られ前の版が見えていたなら、changed/semantic でその subject の pending は 0（D-WITHDRAW=A）。
     const first = send(partial.state, F.yjpnb, (xml) => serial("2")(retime("2026-08-27T04:50:00+09:00")(tags([{ condition: "線状降水帯直前",
       areas: [{ code: "170010" }] }])(xml))), t + 60_000);
     const own = send(first.state, F.yjpnb, (xml) => serial("3")(retime("2026-08-27T04:58:00+09:00")(xml)), t + 90_000);
-    expect([effective(own.state, KANAZAWA_Y), shape(own), own.intents, pending(own.state, KANAZAWA_Y)]).toEqual(["replaced",
+    expect([shownAreas(own.state, KANAZAWA_Y), shape(own), own.intents, pending(own.state, KANAZAWA_Y)]).toEqual([null,
       [[KANAZAWA_Y, "changed", "semantic"]], [], []]);
     // EVICT-PROTECT: normal で満杯の state で対応報（期限を過ぎた K 系列）を退去しても、aliased の VPOA50 は aliased のまま。
     const now = T0 + SHORT + 1_000;
@@ -779,6 +790,108 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
     const full = filled([...paired.currents, ...Array.from({ length: 254 }, (_, index) => subjectRecord(seed, now, index))]);
     const evicting = receive(full, decodeFixture(F.k1, (xml) => eventId("N1")(retime(iso(now))(xml))), clock(now));
     expect([effective(evicting.state), effective(evicting.state, P), evicting.state.currents.length]).toEqual([null, "aliased", 256]);
+  });
+});
+
+// P4-BRIEFING-FORECAST-001: 発生に隠れていた、発生より後に発表された予測を、発生が見えなくなったら音なしで出す。
+describe("P4-BRIEFING-FORECAST-001 a forecast hidden by an observation comes back silently", () => {
+  const TOYAMA_H = "normal/VPBS50/HJPNA202608270258", TOYAMA_Y = "normal/VPBS50/YJPNA202608270448", ISSUED = "2026-08-27T04:48:00+09:00";
+  const t = (time: string) => at(`2026-08-27T${time}:00+09:00`);
+  const retimed = (time: string) => retime(`2026-08-27T${time}:00+09:00`);
+  const cards = (state: BriefingUnitState) => toBriefingView(state).currents.map((item) => [item.subject, item.source.reportDateTimeRaw, shownAreas(state, item.subject)]);
+  // 差分: 前と後の区域。外れたときは後の代わりに理由。
+  const moved = (changes: BriefingUnitStep["displayChanges"]) => changes.map((item) => {
+    const codes = (side: typeof item.before) => side?.unit === "U-B" && side.current?.effective === "active" ? side.current.items.flatMap((entry) => entry.areas.map((area) => area.code)) : null;
+    return [item.subject, codes(item.before), item.after == null ? item.removal : codes(item.after)];
+  });
+  const forecastOf = (...codes: string[]) => [["linearRainPredicted", codes]];
+  const ishikawa = () => send(send(emptyState(), F.hjpnb).state, F.yjpnb).state;
+  const cancelAt = (time: string) => (xml: string) => cancelOf("2")(retimed(time)(xml));
+
+  // acceptance: P4-BF-T01（AC01・AC04・AC05）。
+  it("P4-BF-T01 acceptance / AC01,AC04,AC05: the deadline of the observation shows the forecast with its own time and no notice", () => {
+    const hidden = ishikawa();
+    expect(cards(hidden).map(([subject]) => subject)).toEqual([KANAZAWA_H]);
+    const gone = tick(hidden, t("05:08")), card = [KANAZAWA_Y, ISSUED, forecastOf("170020")];
+    expect([tick(hidden, t("05:08") - 1).displayChanges, cards(gone.state), moved(gone.displayChanges), gone.intents]).toEqual([[], [card],
+      [[KANAZAWA_H, ["170010", "170020"], "expired"], [KANAZAWA_Y, null, ["170020"]]], []]);
+    // 保存して読み戻しても値は同じで、05:20 に起こしても同じ予測が出る。
+    const decoded = roundTrip(hidden);
+    if (decoded.kind !== "restored") throw new Error(decoded.reason);
+    expect(decoded.state.currents).toEqual(hidden.currents);
+    const woken = reduceBriefingUnit(emptyState(), { kind: "restore", persisted: briefingUnitCodec.encode(hidden), clock: clock(t("05:20")) });
+    expect([cards(woken.state), moved(woken.displayChanges), woken.intents]).toEqual([[card], [[KANAZAWA_Y, null, ["170020"]]], []]);
+    const again = send(gone.state, F.yjpnb, undefined, t("05:10"));
+    expect([shape(again), again.diagnostics, again.state === gone.state]).toEqual([[[KANAZAWA_Y, "unchanged", "duplicate"]], [], true]);
+    // 観測の時刻だけが新しい続報は、見える形が変わるので鳴る。
+    const observedLater = send(gone.state, F.yjpnb, (xml) => serial("2")(retimed("05:30")(xml)).replace("<Time>2026-08-27T04:40:00", "<Time>2026-08-27T05:20:00"));
+    expect(channels(observedLater)).toEqual(["desktop:warning:updated", "sound:warning:updated"]);
+    const end = tick(gone.state, t("07:48"));
+    expect([cards(tick(gone.state, t("07:48") - 1).state), cards(end.state), moved(end.displayChanges), end.intents]).toEqual([[card], [],
+      [[KANAZAWA_Y, ["170020"], "expired"]], []]);
+
+    // 富山: 東部だけが見えている予測に、西部が音なしで加わる。
+    const partial = send(send(emptyState(), F.hjpna).state, F.yjpna).state;
+    expect(cards(partial)).toEqual([[TOYAMA_H, "2026-08-27T02:58:00+09:00", [["linearRainObserved", ["160020"]]]], [TOYAMA_Y, ISSUED, forecastOf("160010")]]);
+    const whole = tick(partial, t("04:58"));
+    expect([cards(whole.state), moved(whole.displayChanges), whole.intents]).toEqual([[[TOYAMA_Y, ISSUED, forecastOf("160010", "160020")]],
+      [[TOYAMA_H, ["160020"], "expired"], [TOYAMA_Y, ["160010"], ["160010", "160020"]]], []]);
+    expect(shape(send(whole.state, F.yjpna, undefined, t("05:00")))).toEqual([[TOYAMA_Y, "unchanged", "duplicate"]]);
+    // 観測の時刻まで同じ続報は鳴らない。
+    const same = send(whole.state, F.yjpna, (xml) => serial("2")(retimed("05:30")(xml)));
+    expect([shape(same)[0][1], same.intents]).toEqual(["changed", []]);
+    expect(cards(tick(whole.state, t("07:48")).state)).toEqual([]);
+    // 全部隠れていた版の観測は、後の版の比べに使わない: 次の版で読めなかった観測が読めたら鳴る。
+    const version = (state: BriefingUnitState, number: string, code: string, second: string) => send(state, F.yjpnb, (xml) => serial(number)(retimed(`04:5${number}`)(
+      observations([rainItem("1", "甲", "100"), rainItem("2", "乙", second)])(tags([{ condition: "線状降水帯直前", areas: [{ code }] }])(xml)))));
+    const unread = version(version(send(emptyState(), F.hjpnb).state, "1", "170020", "90").state, "2", "160010", "読めない");
+    expect([unread, version(unread.state, "3", "160010", "90")].map(channels)).toEqual([["desktop:warning:activated", "sound:warning:activated"],
+      ["desktop:warning:updated", "sound:warning:updated"]]);
+  });
+
+  // contractBoundary: P4-BF-T02（AC02、発表の時刻の比べ）。
+  it("P4-BF-T02 contractBoundary / AC02: the report times decide which forecast comes back, not the order of arrival", () => {
+    const swapped = send(send(emptyState(), F.yjpnb).state, F.hjpnb, undefined, t("04:50"));
+    expect([moved(swapped.displayChanges), pending(swapped.state, KANAZAWA_Y)]).toEqual([[[KANAZAWA_H, null, ["170010", "170020"]], [KANAZAWA_Y, ["170020"], "replaced"]], []]);
+    expect(cards(tick(swapped.state, t("05:08")).state)).toEqual([[KANAZAWA_Y, ISSUED, forecastOf("170020")]]);
+    // 同じ時刻と、後に発表された発生に隠れた予測は、発生の期限の後も出ない（予測の期限は 07:48）。
+    const equal = send(send(emptyState(), F.hjpnb, retimed("04:48")).state, F.yjpnb).state;
+    const later = send(send(emptyState(), F.yjpnb).state, F.replayH).state;
+    expect([[equal, "06:48"] as const, [later, "06:58"] as const].map(([state, end]) => [cards(state).length, cards(tick(state, t(end)).state)])).toEqual([[1, []], [1, []]]);
+    // 発生の続報から能登が外れると、その場で音なしで出る。
+    const narrowed = send(ishikawa(), F.hjpnb, (xml) => serial("2")(retimed("05:00")(tags([{ condition: "線状降水帯発生", areas: [{ code: "170010" }] }])(xml))));
+    expect([shownAreas(narrowed.state, KANAZAWA_Y), narrowed.intents.filter((item) => item.subject === KANAZAWA_Y)]).toEqual([forecastOf("170020"), []]);
+  });
+
+  // acceptance: P4-BF-T03（AC02・AC03）。
+  it("P4-BF-T03 acceptance / AC02,AC03: a cancelled observation shows the later forecast and notifies only the cancel", () => {
+    const cancelled = send(ishikawa(), F.hjpnb, cancelAt("04:55"));
+    expect([cards(cancelled.state), moved(cancelled.displayChanges), cancelled.intents.map((item) => [item.subject, item.channel, item.transition])]).toEqual([
+      [[KANAZAWA_Y, ISSUED, forecastOf("170020")]], [[KANAZAWA_H, ["170010", "170020"], "cancelled"], [KANAZAWA_Y, null, ["170020"]]],
+      [[KANAZAWA_H, "desktop", "cancelled"], [KANAZAWA_H, "sound", "cancelled"]]]);
+    expect(cards(tick(cancelled.state, t("07:48")).state)).toEqual([]);
+    // 能登を覆う発生がもう 1 つある間は隠れたまま。
+    const second = send(ishikawa(), F.hjpnb, (xml) => eventId("HJPNC202608270320")(retimed("03:20")(xml)), t("04:50")).state;
+    const one = send(second, F.hjpnb, cancelAt("04:55")).state;
+    expect([shownAreas(one, KANAZAWA_Y), cards(tick(one, t("05:20")).state)]).toEqual([null, [[KANAZAWA_Y, ISSUED, forecastOf("170020")]]]);
+    // 予測の後に発表された発生は、取り消しても予測を戻さない。
+    const later = send(send(emptyState(), F.yjpnb).state, F.replayH).state;
+    expect(cards(send(later, F.hjpnb, cancelAt("05:10")).state)).toEqual([]);
+  });
+
+  // contractBoundary: P4-BF-T05（AC04・AC05、取り直しと前の版の保存）。
+  it("P4-BF-T05 contractBoundary / AC04,AC05: recovery changes follow the shown form and an older save still reads as the same report", () => {
+    const hidden = ishikawa(), only = send(emptyState(), F.hjpnb).state;
+    expect(moved(recoveryChanges(hidden, tick(hidden, t("05:08")).state))).toEqual([[KANAZAWA_H, ["170010", "170020"], "unknown"], [KANAZAWA_Y, null, ["170020"]]]);
+    expect(recoveryChanges(only, send(only, F.yjpnb).state)).toEqual([]);
+    // 前の版は、隠れた区域を捨てた東部だけの記録を保存していた。
+    const toyama = send(send(emptyState(), F.hjpna).state, F.yjpna).state;
+    const older = roundTrip({ ...toyama, currents: toyama.currents.map((item) => item.subject === TOYAMA_Y && item.effective === "active"
+      ? { ...item, items: item.items.map((entry) => ({ ...entry, areas: entry.areas.slice(0, 1) })) } : item) });
+    if (older.kind !== "restored") throw new Error(older.reason);
+    expect(areasOf(recordOf(older.state, TOYAMA_Y))).toEqual(forecastOf("160010"));
+    const refetched = receive(older.state, decodeXml(fixtureXml(F.yjpna), "VPBS50", undefined, "recovery"), clock(t("04:50")));
+    expect([shape(refetched), refetched.diagnostics, refetched.state === older.state]).toEqual([[[TOYAMA_Y, "unchanged", "duplicate"]], [], true]);
   });
 });
 

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "4522dd58018f6e93460c371c067f2e188f367eaa7bab8f9f4e4aed8abef0c343",
+    "sha256": "f0ad6284f73c8839f9375592e636fbdac48cbe2f94088e20f698329a4492bab5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -294,7 +294,7 @@
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
-          "reconstruction/contracts/p3-briefing-unit.json:401 «b92da2a6bc032957»"
+          "reconstruction/contracts/p3-briefing-unit.json:401 «f5bcd45f8f6a3d41»"
         ]
       },
       {
@@ -313,7 +313,7 @@
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts",
           "reconstruction/contracts/p3-briefing-unit.json",
-          "reconstruction/contracts/p3-briefing-unit.json:401 «b92da2a6bc032957»",
+          "reconstruction/contracts/p3-briefing-unit.json:401 «f5bcd45f8f6a3d41»",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md"
         ]
       },

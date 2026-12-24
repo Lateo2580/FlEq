@@ -381,7 +381,42 @@ describe("P4-UB-VPOA50-NONCANCEL-001 a VPOA50 is released when its linked VPBS50
     const h2 = B.send(linked(), K1, pipe(B.tags([{ condition: "線状降水帯発生", areas: [{ code: "130020" }] }]), B.eventId("HJPTK202608221720"), time("17:20:00")), t("17:20:00"));
     const follow = B.send(h2.state, K1, pipe(B.tags([{ condition: "線状降水帯直前", areas: [{ code: "130020" }] }]), B.eventId(J), time("17:35:00")), t("17:35:00"));
     expect([effectiveOf(h2.state, OA_WHOLE), effectiveOf(follow.state, J_PARENT), effectiveOf(follow.state, OA_WHOLE), new Set(shownSubjects(follow.state))])
-      .toEqual(["aliased", "replaced", "released", new Set([H2_PARENT, OA_WHOLE])]);
+      .toEqual(["aliased", "active", "released", new Set([H2_PARENT, OA_WHOLE])]);
+  });
+
+  // contractBoundary: P4-BF-T07（P4-BF-AC04 (2)(5)）。発生が消えて予測がまた見えても、出ている VPOA50 は自分の期限まで出る。
+  it("P4-BF-T07 contractBoundary / AC04: a forecast that comes back leaves the released VPOA50 alone", () => {
+    const linked = B.send(B.send(B.emptyState(), K1, linear, t("17:09:01")).state, OA, time("17:40:00"), t("17:09:02")).state;
+    const occurred = B.send(linked, K1, pipe(B.tags([{ condition: "線状降水帯発生", areas: [{ code: "130020" }] }]), B.eventId("HJPTK202608221720"), time("17:20:00")), t("17:20:00")).state;
+    const hidden = B.send(occurred, K1, pipe(B.tags([{ condition: "線状降水帯直前", areas: [{ code: "130020" }] }]), B.eventId(J), time("17:35:00")), t("17:35:00"));
+    expect([effectiveOf(hidden.state, OA_WHOLE), new Set(shownSubjects(hidden.state))]).toEqual(["released", new Set(["normal/VPBS50/HJPTK202608221720", OA_WHOLE])]);
+    const back = B.tick(hidden.state, t("19:20:00"));
+    expect([effectiveOf(back.state, OA_WHOLE), new Set(shownSubjects(back.state)), back.intents]).toEqual(["released", new Set([J_PARENT, OA_WHOLE]), []]);
+    expect([shownSubjects(B.tick(back.state, t("19:40:00") - 1).state).length, shownSubjects(B.tick(back.state, t("19:40:00")).state)]).toEqual([2, [J_PARENT]]);
+    // 時計を待っている間に、期限を過ぎた発生の続報が対応報の予測を隠した時も出す（ヘルツの 2 巡目の P2-2）。予測の記録と待っている通知は変えない（P4-UBN-AC03 (4)）。
+    const occurrence = (areas: readonly string[], reported: string) => pipe(B.tags([{ condition: "線状降水帯発生", areas: areas.map((code) => ({ code })) }]), B.eventId("HJPTK202608221720"), time(reported));
+    const apart = B.send(linked, K1, occurrence(["130020"], "17:20:00"), t("17:20:00")).state;
+    const aliased = B.send(apart, OA, pipe(B.serial("2"), time("18:30:00")), t("18:30:01")).state;
+    const late = reduceBriefingUnit(aliased, { kind: "receive", material: B.decodeFixture(K1, pipe(occurrence(["130010", "130020"], "17:35:00"), B.serial("2"))), clock: B.clock(t("20:10:00")), basis: "awaiting" });
+    expect([effectiveOf(aliased, OA_WHOLE), new Set(shownSubjects(late.state)), late.intents, recordOf(late.state, J_PARENT) === recordOf(aliased, J_PARENT),
+      late.state.intents.filter((item) => item.subject === J_PARENT)]).toEqual(["aliased", new Set(["normal/VPBS50/HJPTK202608221720", OA_WHOLE]), [], true,
+      aliased.intents.filter((item) => item.subject === J_PARENT)]);
+    const checked = B.tick(late.state, t("20:10:30"));
+    expect([shownSubjects(checked.state), checked.intents, shownSubjects(B.tick(checked.state, t("20:30:00")).state)]).toEqual([[OA_WHOLE], [], []]);
+    // 予測自身の続報が、期限を過ぎて届いて発生に全部隠れた時も出す（ヘルツの 3 巡目の P2-1）。
+    const awaited = (state: BriefingUnitState, transform: (xml: string) => string, now: string) =>
+      reduceBriefingUnit(state, { kind: "receive", material: B.decodeFixture(K1, transform), clock: B.clock(t(now)), basis: "awaiting" });
+    const forecast = (id: string, reported: string) => pipe(B.tags([{ condition: "線状降水帯直前", areas: [{ code: "130020" }] }]), B.eventId(id), time(reported));
+    const own = awaited(aliased, pipe(forecast(J, "17:25:00"), B.serial("2")), "20:26:00");
+    expect([effectiveOf(own.state, J_PARENT), new Set(shownSubjects(own.state)), own.intents, shownSubjects(B.tick(own.state, t("20:26:30")).state)])
+      .toEqual(["active", new Set(["normal/VPBS50/HJPTK202608221720", OA_WHOLE]), [], [OA_WHOLE]]);
+    // 隠れた予測は、期限を過ぎた続報を受ける足場にしない（同 P2-2）。予測は時計を確かめた後に、自分の期限まで出る。
+    const Y = "YJPTK202608221725", Y_PARENT = `normal/VPBS50/${Y}`;
+    const behind = B.send(aliased, K1, forecast(Y, "17:25:00"), t("18:31:00")).state;
+    const turned = awaited(behind, pipe(occurrence(["130010"], "17:35:00"), B.eventId(Y), B.serial("2")), "19:40:00");
+    const later = B.tick(turned.state, t("19:40:30")).state;
+    expect([outcome(turned), turned.state === behind, new Set(shownSubjects(later)), new Set(shownSubjects(B.tick(later, t("20:25:00") - 1).state))])
+      .toEqual([["stale"], true, new Set([J_PARENT, Y_PARENT]), new Set([Y_PARENT, OA_WHOLE])]);
   });
 
   // contractBoundary: P4-UBN-T05（AC03 (d)、P4-UBN-D-OVERWRITE=A）。
