@@ -16,7 +16,7 @@ import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth"
 import { PENDING_MARK_BYTES } from "../../src/units/expiry";
 import { unreadableMarkBytes } from "../../src/units/unreadable";
 import { withLongestMarks } from "../unreadable-mark/longest-mark";
-import { checkpointResultOwner, intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { checkpointResultOwner, initialUnits, intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { linkedUnitCodecs, linkedUnitTable, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
 import { reduceWeatherTimeseriesUnit, timeseriesPublicSubject, toWeatherTimeseriesView, weatherTimeseriesUnitCodec } from "../../src/units/weather-timeseries/weather-timeseries-unit";
 import { fixtureDriver, fixtureState, ownerFixture, recordingNotificationAdapter } from "../checkpoint-shutdown/runtime-fixture";
@@ -28,9 +28,7 @@ import type { Harness } from "../execution-split/owner-harness";
 const DATE = Date.parse("2026-06-05T17:00:00+09:00");
 const clock = (wallTimeMs = DATE, monotonicMs = 1) => ({ wallTimeMs, monotonicMs });
 function empty(): WeatherTimeseriesUnitState {
-  return { schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [], gates: [], intents: [],
-    persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0,
-      savedCapturedAt: null, savedAckAt: null, dirtySince: null } };
+  return initialUnits["U-F"];
 }
 function fixtureBody(name: string, transform: (xml: string) => string = (xml) => xml, operation: Operation = "normal"): Buffer {
   const xml = transform(readFileSync(`test/fixtures/${name}.xml`, "utf8"));

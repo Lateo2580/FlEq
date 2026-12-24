@@ -18,7 +18,7 @@ import { reduceWeatherCurrentMeaning } from "../../src/domains/weather-current/w
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
-import { intentUpdateOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { initialUnits, intentUpdateOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { reduceWeatherCurrentUnit, toWeatherCurrentView, weatherCurrentUnitCodec } from "../../src/units/weather-current/weather-current-unit"; import { noticeReserve } from "../../src/units/weather-current/weather-current-notice"; import { areaCauses } from "../../src/units/weather-current/weather-current-public";
 import { fixtureDriver, fixtureState, stringCodec , testNotificationChannels, recordingNotificationAdapter} from "../checkpoint-shutdown/runtime-fixture";
 import { callsWith } from "../unit-table/linked-calls";
@@ -30,10 +30,7 @@ const NOW = 1_800_000_000_000;
 const LIMIT = weatherCurrentUnitCodec.maxEnvelopeBytes!;
 
 function emptyState(): WeatherCurrentUnitState {
-  return { schemaVersion: "p2-weather-current-unit-v8", contentRevision: 0, national: {}, partials: [], histories: [],
-    ownership: {}, tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [], notices: [],
-    persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0,
-      savedCapturedAt: null, savedAckAt: null, dirtySince: null } };
+  return initialUnits["U-W"];
 }
 
 function clock(wallTimeMs = NOW, monotonicMs = 0) { return { wallTimeMs, monotonicMs }; }

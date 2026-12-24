@@ -1,19 +1,18 @@
 import { readFileSync } from "node:fs";
 
 import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
-import type { ClockReading, PersistenceStatus } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { NankaiUnitState, NankaiUnitStep } from "../../contracts/p3-nankai-unit.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { reduceNankaiUnit } from "../../src/units/nankai/nankai-unit";
 import manifest from "../../tools/corpus/manifest.json";
 
 // P3-UNIT-N-001 の試験の共通部（Q-LIMIT の境界入力は fixture を焼かずに試験内で作る、T04）。
 
-const saved: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null,
-  savedAckAt: null, dirtySince: null };
 function emptyState(): NankaiUnitState {
-  return { schemaVersion: "p3-nankai-unit-v8", contentRevision: 0, currents: [], information: [], intents: [], persistence: saved };
+  return initialUnits["U-N"];
 }
 function clock(wallTimeMs: number, monotonicMs = 0): ClockReading {
   return { wallTimeMs, monotonicMs };

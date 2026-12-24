@@ -8,6 +8,7 @@ import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { reduceWeatherTimeseriesUnit, weatherTimeseriesUnitCodec } from "../../src/units/weather-timeseries/weather-timeseries-unit";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { projectSnapshot } from "../../src/view-projector/view-projector";
 import type { SnapshotProjectionState } from "../../contracts/p2-snapshot-sse.types";
 import { decode, projectionInput, received, startup, step } from "../snapshot-sse/projection-fixture";
@@ -42,9 +43,7 @@ function material(file: string, name: string, hours: number): Readonly<{ materia
   if (decoded.kind !== "decoded") throw new Error(decoded.diagnostic.reason);
   return { material: decoded.material, at: reportAt(xml) + 60_000 };
 }
-const empty = (): WeatherTimeseriesUnitState => ({ schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [],
-  gates: [], intents: [], persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null,
-    dirtySince: null } });
+const empty = (): WeatherTimeseriesUnitState => initialUnits["U-F"];
 
 type Trace = { label: string; decision: string; digest: string };
 function trace(): Trace[] {

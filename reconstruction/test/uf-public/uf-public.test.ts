@@ -9,6 +9,7 @@ import type {
 import { serializedEnvelope, UNREADABLE_CARDS_MAX_BYTES } from "../../src/checkpoint/checkpoint";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import {
   reduceWeatherTimeseriesUnit, timeseriesPublicSubject, toWeatherTimeseriesView, weatherTimeseriesDetail, weatherTimeseriesUnit,
   weatherTimeseriesUnitCodec,
@@ -25,9 +26,7 @@ const FIELDS = ["areaCodes", "effective", "id", "knownCodes", "lastKnownPeriodCo
 const KNOWN = new Set(["00", "01", "11", "20", "21", "22", "30", "31", "41", "50", "51"]);
 const utf8 = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 const clock = (wallTimeMs = DATE, monotonicMs = 1) => ({ wallTimeMs, monotonicMs });
-const empty = (): WeatherTimeseriesUnitState => ({ schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [],
-  gates: [], intents: [], persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null,
-    savedAckAt: null, dirtySince: null } });
+const empty = (): WeatherTimeseriesUnitState => initialUnits["U-F"];
 
 type Report = Readonly<{ file: string; office?: string; report?: string; operation?: Operation; inputId?: string; edit?: (xml: string) => string }>;
 const body = ({ file, office, report, operation = "normal", edit }: Report): string => {

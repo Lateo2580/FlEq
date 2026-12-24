@@ -15,7 +15,7 @@ import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
-import { intentUpdateOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { initialUnits, intentUpdateOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { eewUnitCodec, reduceEewUnit, toEewView } from "../../src/units/eew/eew-unit";
 import { freshState } from "../../src/units/notice-mark";
 import { fixtureDriver, recordingNotificationAdapter } from "../checkpoint-shutdown/runtime-fixture";
@@ -27,11 +27,7 @@ import type { Harness } from "../execution-split/owner-harness";
 const BASE_TIME = 1_713_363_299_001;
 
 function emptyState(): EewUnitState {
-  return {
-    schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [], unreadableNotices: [],
-    persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0,
-      savedCapturedAt: null, savedAckAt: null, dirtySince: null },
-  };
+  return initialUnits["U-E"];
 }
 
 function decodeFixture(file: string, headType: "VXSE43" | "VXSE44" | "VXSE45",
