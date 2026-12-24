@@ -1,0 +1,249 @@
+{
+  "meta": {
+    "draftedFromOid": "991a6bd6941000b27b6ac20986d5e3975f3b0c47",
+    "sha256": "5866a7c4519ba6e088f58fc198966e963a6fa4e3d4bd1b06b7f8baa40551e97d",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-NSH-D-SHARE",
+        "kind": "作者",
+        "question": "見直しパート 4 の問い 12: 動きがほぼ変わらない、仕組みを減らす 6 件を、まとめて採るか（43 を含む）",
+        "ruling": "「まとめて採る」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "問いの字は「43: 通知の処理の同じ写しを 1 か所に寄せる」"
+      },
+      {
+        "id": "P4-NSH-D-TESTS",
+        "kind": "作者",
+        "question": "見直しパート 5 の問い 2: 試験が見ていない場面を、試験に足すか（44 を含む）",
+        "ruling": "「全部足す」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "問いの字は「足す前に全部の試験へ流し、落ちる試験がもうあれば足さない。足した後に、その壊し方で落ちる事を 1 回見る」"
+      },
+      {
+        "id": "P4-NSH-D-NINE",
+        "kind": "統合担当",
+        "A": "上限に収める処理は、火山と気象の警報も入れて 9 分野で寄せる",
+        "B": "結果を写す処理と同じ 7 分野だけを寄せる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A",
+        "reason": "9 分野とも、外す待ちを決めた後の処理は同じ。B は、同じ落とす順の写しが火山と気象の警報に残る。作者に見せた「7 分野分」は、結果を写す処理の数"
+      },
+      {
+        "id": "P4-NSH-D-EXPIRY",
+        "kind": "統合担当",
+        "A": "期限で待ちを外す 1 行は寄せない。音の期限の試験は、竜巻などの速報と台風に 1 行ずつ足す",
+        "B": "期限の処理も寄せ、音の期限の試験を 1 行にまとめる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A",
+        "reason": "見直しの字「処理を 1 つに寄せる分野は、音の期限の行も 1 行にまとめる」は、期限の処理も寄せた時の話。写しは 1 行で、時計が使えるかを見る条件が分野ごとに違う"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-NOTICE-SHARE-001",
+    "mode": "implementation",
+    "objective": "通知の「待ち」（作ってから出し終えるまで、分野ごとに持つ一覧）を扱う同じ処理の写しを、1 か所に寄せる。今は、上限（128 件・131,072 byte）に収める処理が 9 つの分野に、出した結果を一覧へ写す処理が 7 つの分野に、ほぼ同じ字で書いてある。落とす順を 1 つ変えるにも 9 か所を同じに直す事になり、1 か所忘れると、その分野だけ違う通知が落ちる。寄せる前と後で、利用者に見える動き・保存の形・通知の順は変えない。合わせて、1 件の取消・引き下げ・期限で、ほかの待ちまで消えない事を見る試験を足す。発注は 1 つ。前提: main 45bc0d76 の形で書く。先に入る事が要る契約は無い。待っている重い通知を残す・先に出す直し（P4-NOTICE-QUEUE-001）は、この契約の後に入る",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/contracts/p3-intent-update-reserve.json",
+      "reconstruction/contracts/p3-xml-readers.json",
+      "reconstruction/contracts/p3-weather-notice.json",
+      "reconstruction/src/**",
+      "reconstruction/test/**",
+      "test/fixtures/**",
+      "reconstruction/contracts/p4-notice-share.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/units/pending.ts（新しい file）",
+      "reconstruction/src/units/seismic/seismic-unit.ts",
+      "reconstruction/src/units/volcano/volcano-unit.ts",
+      "reconstruction/src/units/flood/flood-unit.ts",
+      "reconstruction/src/units/landslide/landslide-unit.ts",
+      "reconstruction/src/units/nankai/nankai-unit.ts",
+      "reconstruction/src/units/briefing/briefing-unit.ts",
+      "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+      "reconstruction/src/units/typhoon/typhoon-unit.ts",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts",
+      "reconstruction/test/tsunami-unit/tsunami-unit.test.ts",
+      "reconstruction/test/eew-unit/eew-unit.test.ts",
+      "reconstruction/test/volcano-unit/volcano-unit.test.ts",
+      "reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts",
+      "reconstruction/test/typhoon-unit/typhoon-unit.test.ts",
+      "統合担当だけ（配送の commit）: 行がずれた参照の付け直し（artifactRequirements）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --no-index --binary --no-ext-diff -- /dev/null reconstruction/src/units/pending.ts",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M01",
+      "M02",
+      "M03",
+      "M04",
+      "M05",
+      "M06",
+      "M07",
+      "M09",
+      "M10",
+      "M11",
+      "M12",
+      "M13",
+      "M14",
+      "M15",
+      "M16",
+      "M17",
+      "M18"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-NOTICE-LEDGER-001",
+      "P3-INTENT-UPDATE-RESERVE-001",
+      "P3-XML-READERS-001",
+      "P3-WEATHER-NOTICE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#NotificationIntent",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#NotificationIntentUpdate"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__synthetic_VTSE41_cancel",
+      "test__fixtures__46_01_01_170103_VFSVii",
+      "test__fixtures__synthetic_VFVO50_cancel",
+      "test__fixtures__66_01_01_210517_VFVO53",
+      "test__fixtures__19_03_01_130906_VPHW50",
+      "test__fixtures__10_05_01_200826_VPTW60"
+    ],
+    "sequenceIds": [
+      "O01",
+      "O07"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-NSH-RES-01",
+        "target": "1 つの分野が待てる通知",
+        "limit": 128,
+        "unit": "件（131,072 byte。どちらも今のまま）",
+        "source": "P0 仕様 §6.4。落ちる物も今のまま: 期限の遅い物から、同じなら作った時刻の遅い物、番号の後ろの物の順に外し、数を診断に出す。受信 1 回の計算は、待ちの一覧を 1 回なめる今の形のままで、一覧の全体を直列化しない"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "地震・火山・洪水・土砂・南海トラフ・府県気象情報・竜巻などの速報・台風・気象の警報。schemaVersion はどれも変えない"
+    ],
+    "persistedFields": [
+      "今ある待ちの一覧（intents）と通知の印だけ。形も値も変わらない"
+    ],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "どの待ちを残し、どれを先に出し、一杯の時にどれを落とすかの決まりを変える事と、同じ対象の続報で重い待ちが残る事の試験（P4-NOTICE-QUEUE-001 が、この契約の後に持つ）",
+      "形の違う処理を寄せる事: 津波と緊急地震速報の、待ちを上限に収める処理と結果を写す処理。火山・気象の警報・気象の時系列の、結果を写す処理",
+      "byte を数える関数を寄せる事。P3-XR-D-CODEC（作者 2026-10-30 朝、分野ごとに残す）のまま",
+      "期限で待ちを外す 1 行ずつの処理、ほかの共通の骨組み（保存の世代を進める処理など）を寄せる事",
+      "土砂の「1 件の取消・期限・続報でほかの待ちが消えない」試験（土砂を 48 時間にする契約 P4-LANDSLIDE-48H-001 が持つ）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-NSH-AC01",
+        "requirement": "同じ処理の写しを units/pending.ts に寄せる（P4-43）。\n(1) 寄せる物は 2 つ。(a) 待ちを上限に収める処理: 地震・火山・洪水・土砂・南海トラフ・府県気象情報・竜巻などの速報・台風・気象の警報の 9 分野。(b) 出した結果（試行の始まり・失敗・配送済みなど）を待ちの一覧へ写す処理: 地震・洪水・土砂・南海トラフ・府県気象情報・竜巻などの速報・台風の 7 分野。寄せた分野に、写しを残さない。\n(2) 分野に残す物: どの待ちを外すか（取消・置き換え、火山の陸と海上の分け、気象の「同じ番号は足さない」）、byte の数え方、通知の印の付け方。共通の処理に、分野ごとの分かれや設定を足さない。\n(3) 不変条件: 同じ状態と同じ入力なら、待ちの一覧と並び・新しく入った通知・落ちた数・判定・結果の知らせ・診断・通知の印・保存の世代・次の期限は、寄せる前と同じ。\n(4) 境界: 新しい通知だけが上限のために外れ、前の待ちが 1 件も変わらない受信。地震と南海トラフだけは、今この時に同じ中身の別の配列を返す。寄せた後は、ほかの分野と同じく元の配列を返す。この 2 分野で通知を作る報は、記録も必ず変えるので、保存の世代は今と同じだけ進む（コードの読み。南海トラフは見直しの比べでも同じ、地震は流していない）。\n(5) 確かめ: 寄せる前と後の木に同じ列（受信・結果の写し・期限・126〜128 件の待ちに新しい通知が来る列）を流し、9 分野の (3) を比べる。地震には (4) の列を必ず入れる。見直しで比べたのは、洪水・土砂・南海トラフの 3 分野（1,125 入力、違い 0）だけ。違いが出た分野は、寄せずに止めて報告する。比べは、requiredCommands の「試験の file だけ」の例外として、実装の担い手が手元で 1 回流す。流せない時は、完了にせず blocked で返す。比べの script は repo に入れない",
+        "evidenceRefs": [
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/notification-delivery/delivery-growth.ts",
+          "reconstruction/contracts/p3-intent-update-reserve.json",
+          "reconstruction/contracts/p3-xml-readers.json"
+        ]
+      },
+      {
+        "id": "P4-NSH-AC02",
+        "requirement": "1 件の取消・引き下げ・期限で、ほかの待ちまで消えない事と、取り消した警報の待ちが残らない事を、試験で見る（P5-44 の、土砂の外の分）。製品の動きは変えない。\n(1) 津波: 大津波警報の通知と音が待つ間に、別の地震の津波が取り消されても、別の地震の津波警報が注意報へ下がっても、大津波警報の 2 件は残る。\n(2) 緊急地震速報: ほかの待ちが 128 件で一杯の時に取消が来ても、残る待ちは 128 件。今の試験は 0 件でも通る。\n(3) 火山: 2 つの火山の定時の降灰予報を 1 つの通知にまとめるために待つ間に、片方だけが取り消されても、もう片方の降灰予報の通知と音は出る。\n(4) 火山: 海上の警報だけの火山で、その通知と音が待つ間に海上の警報が取り消されると、待ちは取消の 2 件だけになる。\n(5) 竜巻などの速報と台風: 音の期限（作ってから 60 秒）ちょうどで、音だけが外れ、デスクトップ通知は残る。\n壊し方は T02 に書いた 7 つ。見直しでは、関わる試験の dir だけに流し、7 つとも落ちる試験は 0 件だった。作者の選んだ字のとおり、足す前に、統合担当が 7 つを今の木の全部の試験へ流す。落ちる試験がもうある壊し方の行は、足さずにその試験の名前を記録する。足した行は、今の木で通る事と、その壊し方で落ちる事を 1 回見る。今の木で通らない行があれば、足さずに報告する",
+        "evidenceRefs": [
+          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
+          "reconstruction/test/volcano-unit/volcano-unit.test.ts",
+          "reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts",
+          "reconstruction/test/typhoon-unit/typhoon-unit.test.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts"
+        ]
+      },
+      {
+        "id": "P4-NSH-AC03",
+        "requirement": "残る差。(1) この契約で見えなくなる・遅れる・違って見える・違って聞こえる物は無い。(2) 今ある困り事も、この契約だけでは直らない。待っている最も重い音は、軽い続報で今どおり消え、先に来た軽い通知の後ろで今どおり待つ（P4-NOTICE-QUEUE-001 が直す）。(3) 待ちが一杯の時に、期限の遅いデスクトップ通知から落ちるのも今のまま。(4) 津波・緊急地震速報と、火山・気象の警報・気象の時系列の結果を写す処理には、似た処理が残る。直す時は別に直す。(5) 洪水と府県気象情報の「1 件の取消でほかの待ちが消えない」は、試験を足さない。見直しで、壊し方を試験に流していないため",
+        "evidenceRefs": [
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-NSH-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NSH-AC01"
+        ],
+        "behavior": "新しい試験は足さず、次の今ある試験が、期待を 1 字も変えずに通る事で見る。上限と落ちる順: P3-C7-T07（地震）、P3-C9-T05（火山）、P3-C11-T04（洪水）、P3-C10-T04（土砂）、P3-C8-T04（南海トラフ）、P3-C12-T05（府県気象情報）、P3-C13-T06（竜巻などの速報）、P3-C14-T06（台風）、P3-WN-T05（気象の警報）。結果を写す処理: P3-C7-T07、P3-C11-T06、P3-C10-T06、P3-C8-T06、P3-C12-T07、P3-C13-T06、P3-C14-T06。寄せた処理の落とす順を逆にする壊し方で P3-C13-T06 と P3-C14-T06 が落ち、配送済みの通知を一覧に残す壊し方で P3-C13-T06 が落ちるのを 1 回見る"
+      },
+      {
+        "testId": "P4-NSH-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NSH-AC02"
+        ],
+        "behavior": "AC02 の (1)〜(5) を、今ある試験の場面に足す。新しい試験の file は作らない。(1) P3-C5-T06 の番号の試験 2 つのうち、置換と取消を見る前の方に 2 行。取消で全部の待ちを外す壊し方と、引き下げで緊急の待ちを全部外す壊し方で、1 行ずつ落ちる (2) 「full notifications」の試験に、件数 128 の確かめを 1 つ。取消が入らない時に一覧を空にする壊し方で落ちる (3) P3-C9-T04 の、定時の降灰予報（見本 66_01_01）の 1 火山の取消の行は残し、2 つの火山の片方を取り消して待ちの終わりまで進める行を足す。取消で、まとめて待つ火山を全部外す壊し方で落ちる (4) P3-C9-T07 に 1 行（見本 46_01_01 とその取消）。取消の範囲を陸の警報だけにする壊し方で、取り消した海上の警報の 2 件が残って落ちる (5) P3-C13-T08 と P3-C14-T08 に 1 行ずつ。1 件の期限で一覧を空にする壊し方で落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク。新しい file の pending.ts は git diff に出ないので、allowedGitCommands の --no-index の出力（終了 code 1 は、違いがある印）を同じ patch の後ろに足す",
+      "AC01 (5) の比べの記録: 分野ごとの入力の数、上限から外れた回数、違いの数",
+      "T02 の行ごとに、今の木で通った事と、書いた壊し方で落ちた事。今ある試験の期待が変わる所が出たら、変えずに止めて報告する",
+      "新しい file は、末尾の export { … } の形で出す（P1-T04 が src の全文の export function・export const を、決まった 7 つの名前と照らすため）",
+      "統合担当: allowedPaths の src と試験の file を「path:行 «印»」で引く契約の参照のうち、行がずれた物を配送の commit で付け直す。起草の時は 4 本の契約に 35 か所（src 30、試験 5）。ほかに、本文の中の同じ形が 3 本の契約に 27 か所（src 22、試験 5）あり、check-contract は照らさないので、同じ時に手で付け直す。配送の時の木で数え直し、check-contract が PASS する事を見る"
+    ],
+    "unresolvedQuestions": []
+  }
+}
