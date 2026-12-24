@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "5a91c699f214629f1856c766a1e24b767dd6e7d8d6ff557618f3adb5a9e5d767",
+    "sha256": "9dfd26436e3e1c677b421ce418d81e710a8d928e8589b90699925a1c551edcfe",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -139,7 +139,7 @@
     "contractId": "P4-TEST-UPKEEP-001",
     "mode": "implementation",
     "objective": "試験の手入れ。発注 1 で、試験に手で書いた「何も受けていない状態」を製品の initialUnits に寄せ、後の契約が保存の版を上げる時に触る試験を減らす。発注 2 で、数や名前を写しただけの確かめを外し、時間切れの文に残っている物を出し、初期設定と起動の引数の確かめを足す。発注 3 で、待つだけの時間とくり返しを減らす。発注 4 で、普段は走らない処理時間の測定を 9 本から 5 本にし、ほかの試験と重なる確かめを、壊して確かめてから外す。画面・通知・音・保存の形・画面へ送る値は変えない。製品の側で変えるのは、試しに電文を流す道具 fleq watch の、合図の間隔を決める環境変数 1 つと、それを読む関数 1 つだけ。前提: 発注 1 は P4-REPORT-FAULT-001（1 件の不具合でほかを止めない契約）より先に入れる。保存の形を変えるほかの契約は後でも入るが、発注 1 が先なら、その契約が触る試験が減る。発注 2・3 は、同じ試験の file を開いている契約があれば、その配送の後に当てる。AC04 は、設定を触る P4-CLOCK-MUTE-001 の配送の後に当てる（発注 2 の時にまだなら、AC04 だけを後の発注に回す）。発注 4 は、この回のほかの契約の後の形を前提に書く（P4-RECEIVE-QUEUE-001 が処理中の番号の一覧を消し、P4-CHECKPOINT-UNREADABLE-001 が、捨ててよい旧い版の一覧と「その起動の間は保存しない」を消し、P4-WARNING-UNION-001 が土砂の単位とその試験を消した後）。発注 4 の条文にある分野・測定・欠けの数は main 45bc0d76 で数えた物なので、着手の時の木で数え直す。土砂の試験と測定がもう無ければ、その行は済みとする",
-    "baseOid": "unassigned",
+    "baseOid": "31d388285e8ca41e03e77454b4eb56f1e8198e43",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

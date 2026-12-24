@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "9b484389a3f4f3bd177357c266bc624a45a4cde881c0bc8ec61488901c5abab2",
+    "sha256": "5ec950df3d41f9c1ef076b696f62f439d3da586981407ff556294c179096c492",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -104,7 +104,7 @@
     "contractId": "P4-TIMESERIES-GATES-001",
     "mode": "implementation",
     "objective": "気象の時系列（U-F、VPWP50）の状態と保存から、報の版の写し（gates）を外し、新旧の判断に使う版を各官署の記録の出典 1 つだけにする。作る所の無い欄も一緒に消す。落ちても 16 字の違いしか出ない試験の比べ 2 つを、読める値に替える。利用者に見える値は変えない。前提: 試験の空の状態を製品の initialUnits から取る P4-TEST-UPKEEP-001 の発注 1 が先に入っている形に書く（後になっても入る。AC05 (6)）。ほかに先に要る契約は無い。発注は 2 つ: 発注 1 は AC01（製品のコードは変えない）、発注 2 は AC02〜AC05。残る差は AC06 だけに書く。この契約の「記録」は、運用区分×官署ごとに 1 件の WeatherTimeseriesSubject を言う。",
-    "baseOid": "unassigned",
+    "baseOid": "31d388285e8ca41e03e77454b4eb56f1e8198e43",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

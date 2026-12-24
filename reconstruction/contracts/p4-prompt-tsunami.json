@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "97849b2bbe69b144ae61689e49fed981f3d44b8e75f15347f9f13d2146d97aad",
+    "sha256": "5fc3bf168cb55af4f48c5499b030fa20854bfa32c38e5ed5a1bab0820b3f628b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -71,7 +71,7 @@
     "contractId": "P4-PROMPT-TSUNAMI-001",
     "mode": "implementation",
     "objective": "端末の入力の行で、ほかの分野の最も重い段（南海トラフの巨大地震警戒、特別警報、レベル５の噴火警報など）が続いている間も、発表中の津波警報・津波注意報が読める（見直しの P7-8）。津波を 1 件にまとめた字を、最も重い段の字と 5 秒ごとに入れ替えて出す。ほかの分野の軽い段を出さない決めは変えない。前提: 今の main の入力の行（P3-TERMINAL-PROMPT-001 と P4-OWNER-STOP-STATE-001 の後）。停止の字を増やす P4-REPORT-FAULT-001 とは、どちらが先でも成り立つ形で書く。",
-    "baseOid": "unassigned",
+    "baseOid": "31d388285e8ca41e03e77454b4eb56f1e8198e43",
     "cleanTreeRequired": true,
     "readPaths": [
       "reconstruction/contracts/p3-terminal-prompt.json",
