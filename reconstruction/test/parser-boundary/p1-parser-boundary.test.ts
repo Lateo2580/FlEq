@@ -8,6 +8,7 @@ import type { Operation, OperationSourceEvidence, XmlNode } from "../../contract
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { decodeMaterial, classifyMaterial, parserLimits } from "../../src/decode-material/decode-material";
 import { resolveOperation } from "../../src/contracts-revision/operation";
+import manifest from "../../tools/corpus/manifest.json";
 import { classifyCorpus, envelope, measure } from "./evidence.mjs";
 
 vi.mock("node:zlib", async (original) => {
@@ -44,8 +45,7 @@ function sizedXml(size: number) {
 it("P1-T01 corpusHistory / AC01: independently compares every XML and the explicit rejected fragment", () => {
   const rows = classifyCorpus(api);
   // 台帳の XML の行の数。断るのは、そのうちの断片 1 本だけ（P4-CU-AC05）
-  const { fixtures }: { fixtures: { path: string }[] } = JSON.parse(readFileSync("reconstruction/tools/corpus/manifest.json", "utf8"));
-  const xmlRows = fixtures.filter(f => f.path.endsWith(".xml")).length;
+  const xmlRows = manifest.fixtures.filter(f => f.path.endsWith(".xml")).length;
   expect(rows).toHaveLength(xmlRows);
   expect(rows.filter(r => r.difference != null)).toEqual([]);
   expect(rows.filter(r => r.actual.kind === "decoded")).toHaveLength(xmlRows - 1);

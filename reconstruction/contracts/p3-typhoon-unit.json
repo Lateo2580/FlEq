@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dcf8ea8c961e62549a537d72d5942394ebb2d6d2",
-    "sha256": "ec6a1a135743c9068b247e4a98392fab16cdecd7484c156c5c330d410365e3a1",
+    "sha256": "cb107e0d1cbd0beb5b27a7b8ecd56f7933e1bdbcc9695e5364266458644de0b6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -1063,7 +1063,7 @@
       },
       {
         "id": "P3-C14-AC10",
-        "requirement": "corpus: expectedDecisionsの22 step（確率: O02:19の非ゼロの採用、O02:20の見える記録からzero（info 1回）、O02:21の連続ゼロ（revisionOnly・通知0）、O02:22の地域の無い報の拒否、O02:58〜60の見える確率の後の低気圧化（P3-C14-TERMINAL）とその後の確率の報の記憶だけの採用、O01:121・122の発表→取消。解析: O01:113〜119のTC2001の発表→訂正→2通目の訂正→取消→取消の重複→古い報→新しい続報（どれを採るかは expected:O01:113〜119 の期待と Q-ENUM.revisionOrder のとおり）。保存: O07:72・75の保存→再起動→直後の訂正、O07:80・83の保存→再起動→直後の取消、O10:92・95の保存故障中の全ゼロの報）を履歴oracleで通し、制御step（O01:112・120、O02:18・57、O07:71・73・74・76〜79・81・82、O10:91・93・94・96〜98のrestart・save・advanceClock・injectFailure・recover。O07:77・78は見える期限の非延長）も同じ系列で確かめる（Q-C14-PRECHECKで足した）。E13: fixtureIdsの全正常fixture（17本から取消2本と拒否2本を除く13本）で、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。取消2本は記憶だけの取消として採り、拒否2本（synthetic_VPTA50_duplicate_areaとsynthetic_VPTA50_TC2606_noarea）は拒否。Q-LIMITの境界入力は試験内で作る。unmetを免除しない。1入力で複数subjectを変えるstep（O02:59）はsubjectごとにdecisionとrevisionを照合し、expected.effectiveも照合する（配送時に統合担当が補った、Q-C14-IMPL-AMEND）",
+        "requirement": "corpus: expectedDecisionsの22 step（確率: O02:19の非ゼロの採用、O02:20の見える記録からzero（info 1回）、O02:21の連続ゼロ（revisionOnly・通知0）、O02:22の地域の無い報の拒否、O02:58〜60の見える確率の後の低気圧化（P3-C14-TERMINAL）とその後の確率の報の記憶だけの採用、O01:121・122の発表→取消。解析: O01:113〜119のTC2001の発表→訂正→2通目の訂正→取消→取消の重複→古い報→新しい続報（どれを採るかは expected:O01:113〜119 の期待の値と Q-ENUM.revisionOrder のとおり。:114 の checks の「InfoTypeの順位」は古い順の記述で、決まりとして読まない）。保存: O07:72・75の保存→再起動→直後の訂正、O07:80・83の保存→再起動→直後の取消、O10:92・95の保存故障中の全ゼロの報）を履歴oracleで通し、制御step（O01:112・120、O02:18・57、O07:71・73・74・76〜79・81・82、O10:91・93・94・96〜98のrestart・save・advanceClock・injectFailure・recover。O07:77・78は見える期限の非延長）も同じ系列で確かめる（Q-C14-PRECHECKで足した）。E13: fixtureIdsの全正常fixture（17本から取消2本と拒否2本を除く13本）で、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。取消2本は記憶だけの取消として採り、拒否2本（synthetic_VPTA50_duplicate_areaとsynthetic_VPTA50_TC2606_noarea）は拒否。Q-LIMITの境界入力は試験内で作る。unmetを免除しない。1入力で複数subjectを変えるstep（O02:59）はsubjectごとにdecisionとrevisionを照合し、expected.effectiveも照合する（配送時に統合担当が補った、Q-C14-IMPL-AMEND）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md",
@@ -1163,7 +1163,7 @@
         "referenceIds": [
           "P3-C14-AC05"
         ],
-        "behavior": "同じ版の重複・食い違い（10_04_03と事実を変えた同じ版、試験内）・訂正の採用、Serialだけが違う・欠ける報（新旧に使わない、Q-ENUM.revisionOrder）、取消先着（synthetic_VPTW60_cancelの後の10_05_01、synthetic_VPTA50_cancelの後の76_01_01）が記憶だけ・通知0で元の報がstale、取消より新しい報でactivated。遅着: 記憶の期限+1分の報がunchanged/stale、見える期限の後・7日の内側の新しい版で前のactiveがended・pending 0・通知0・changed/semantic、満杯のsliceに記録の無いsubjectの遅着がunchanged/stale"
+        "behavior": "同じ版の重複・食い違い（10_05_01と中心気圧を変えた同じ版、試験内）・訂正の採用、Serialだけが違う・欠ける報（新旧に使わない、Q-ENUM.revisionOrder）、取消先着（synthetic_VPTW60_cancelの後の10_05_01、synthetic_VPTA50_cancelの後の76_01_01）が記憶だけ・通知0で元の報がstale、取消より新しい報でactivated。遅着: 記憶の期限ちょうどの報がunchanged/stale、その1 ms前の報は記憶だけで採る、見える期限の後・7日の内側の新しい版で前のactiveがended・pending 0・通知0・changed/semantic、満杯のsliceに記録の無いsubjectの遅着がunchanged/stale"
       },
       {
         "testId": "P3-C14-T06",

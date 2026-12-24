@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8a04189ea6a6bb3f46847a802869a6fc58569234",
-    "sha256": "b47db9832be1f5622ca19c7a26ad891383e519e6ab601720359ff13b08710ffd",
+    "sha256": "32fa92f956b2fa300a6b9ce1db2eeca3586c520e3513d362c62dd29f81a20a0a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -890,7 +890,7 @@
       },
       {
         "id": "P3-C13-SEM-02",
-        "target": "tornado records (active, ended, cancelled)",
+        "target": "tornado records (active, ended, cancelled, expired)",
         "limit": 36,
         "unit": "hours from the source ReportDateTime",
         "rule": "到来で記録を除く。過ぎた報はlateRule(1)でstale",
@@ -1045,7 +1045,7 @@
       },
       {
         "id": "P3-C13-AC02",
-        "requirement": "tornado slice（P3-C13-TORNADO-SUBJECT・FACTS・EXPIRY）: P3-C13-TORNADO-SUBJECT=Aの鍵（官署＋Head/Title。末尾の「（竜巻注意）」「（竜巻目撃）」は除く、P3-LOCAL-TORNADO-KEY-001）でsubjectを作り、VPHW50とVPHW51は同じ記録を置き換える（型をまたぐ版の比べは Q-ENUM.revisionOrder、同じ報の対は P3-C13-TORNADO-PAIR=A のとおり）。Serialが戻った新しい時刻の報をstaleにしない。Headlineに竜巻のInformationが無い非取消の報はBody/Warningで解除かactiveかを決め、どちらにもItemが無ければrequiredStructureMissing。区域は表の層のactiveのItemだけ、sightedは目撃の層かHead/Headline/Textの先頭の「【目撃情報あり】」（headTypeでは決めない、P3-C13-TORNADO-PAIR=A）、表に無い層のactiveも報のactiveに数える。区域が全部「なし」の報はended（tornadoRelease）。activeはValidDateTime（無ければ+1時間、+36時間を超えれば+36時間に切り詰め、ReportDateTime以前ならrequiredStructureInvalid）でended、記録は+36時間で除く。期限の1 ms前は残り、到来で移る。normal/training/testの区分交差0",
+        "requirement": "tornado slice（P3-C13-TORNADO-SUBJECT・FACTS・EXPIRY）: P3-C13-TORNADO-SUBJECT=Aの鍵（官署＋Head/Title。末尾の「（竜巻注意）」「（竜巻目撃）」は除く、P3-LOCAL-TORNADO-KEY-001）でsubjectを作り、VPHW50とVPHW51は同じ記録を置き換える（型をまたぐ版の比べは Q-ENUM.revisionOrder、同じ報の対は P3-C13-TORNADO-PAIR=A のとおり）。Serialが戻った新しい時刻の報をstaleにしない。Headlineに竜巻のInformationが無い非取消の報はBody/Warningで解除かactiveかを決め、どちらにもItemが無ければrequiredStructureMissing。区域は表の層のactiveのItemだけ、sightedは目撃の層かHead/Headline/Textの先頭の「【目撃情報あり】」（headTypeでは決めない、P3-C13-TORNADO-PAIR=A）、表に無い層のactiveも報のactiveに数える。区域が全部「なし」の報はended（tornadoRelease）。activeはValidDateTime（無ければ+1時間、+36時間を超えれば+36時間に切り詰め、ReportDateTime以前ならrequiredStructureInvalid）でexpired（P3-EF-AC05）、記録は+36時間で除く。期限の1 ms前は残り、到来で移る。normal/training/testの区分交差0",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "src/dmdata/tornado-parser.ts",
@@ -1081,7 +1081,7 @@
       },
       {
         "id": "P3-C13-AC05",
-        "requirement": "版・取消・遅着（Q-ENUM.revisionOrder・P3-C13-CANCEL-SCOPE・P3-C13-RETENTION）: 版の比べと、同じ版の重複・食い違いは Q-ENUM.revisionOrder のとおり、取消はそのsubjectだけをcancelledにし、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactivated。記憶の期限を過ぎた報はunchanged/stale（参照と保存世代を変えず退去を起こさない）。見える期限を過ぎ記憶の期限の内側の新しい版は記憶としてだけ採り、前のactiveを終わらせてそのsubjectのpendingを0にする（changed/semantic、通知0、accepted.subjectsはendedの遷移）。版の比較は遅着の判定より先。満杯のslice（family）に記録の無いsubjectの遅着（lateRule(2)）が来るとunchanged/staleで、退去も自身の退去もしない（lateRule(3)）",
+        "requirement": "版・取消・遅着（Q-ENUM.revisionOrder・P3-C13-CANCEL-SCOPE・P3-C13-RETENTION）: 版の比べと、同じ版の重複・食い違いは Q-ENUM.revisionOrder のとおり、取消はそのsubjectだけをcancelledにし、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactivated。記憶の期限を過ぎた報はunchanged/stale（参照と保存世代を変えず退去を起こさない）。見える期限を過ぎ記憶の期限の内側の新しい版は記憶としてだけ採り、前のactiveを終わらせてそのsubjectのpendingを0にする（changed/semantic、通知0、accepted.subjectsは期限切れの記憶の遷移、P3-EF-AC05）。版の比較は遅着の判定より先。満杯のslice（family）に記録の無いsubjectの遅着（lateRule(2)）が来るとunchanged/staleで、退去も自身の退去もしない（lateRule(3)）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-revision-order.json",
@@ -1102,7 +1102,7 @@
       },
       {
         "id": "P3-C13-AC07",
-        "requirement": "保存と復元とview: PersistedLocalBulletinsUnitと唯一のcodec（版は src/units/local-bulletins/local-bulletins-unit.ts の定数 SCHEMA）、I-U-M.persisted・decodeの検査（受理と同じ上限を全部、復元境界でも効かせる）とunavailable。新設schemaなので移行は無い。restore入力はI-U-M.restore: retainUntil≦時計の記録を除き、見える期限≦時計の竜巻・熱中症のactiveを無音でendedにし、どちらかが起きたときだけ保存世代を進め、displayChangesは復元した見える記録だけ、intents 0、nextDeadlineは残った期限の最小。復元でintentを作らず、pendingは元の期限で戻る。LocalBulletinsUnitView、subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-M行、addedScopesのU-Mの空、snapshotのdomain localBulletins（P3-C13-SNAPSHOT）を同じ採用結果から作り、ended・cancelled・evidenceを載せない。実装後に、竜巻128・熱中症256 subjectの状態で(a) domainのbyteと65,536の比較、(b) snapshot全体のbyteと1,048,576の比較を分けて報告し、domainが65,536を超えるsubjectの数を作者とP4へ渡す",
+        "requirement": "保存と復元とview: PersistedLocalBulletinsUnitと唯一のcodec（版は src/units/local-bulletins/local-bulletins-unit.ts の定数 SCHEMA）、I-U-M.persisted・decodeの検査（受理と同じ上限を全部、復元境界でも効かせる）とunavailable。新設schemaなので移行は無い。restore入力はI-U-M.restore: retainUntil≦時計の記録を除き、見える期限≦時計の竜巻・熱中症のactiveを無音で期限切れの記憶（竜巻はexpired、熱中症はended、P3-EF-AC05）にし、どちらかが起きたときだけ保存世代を進め、displayChangesは復元した見える記録だけ、intents 0、nextDeadlineは残った期限の最小。復元でintentを作らず、pendingは元の期限で戻る。LocalBulletinsUnitView、subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-M行、addedScopesのU-Mの空、snapshotのdomain localBulletins（P3-C13-SNAPSHOT）を同じ採用結果から作り、ended・cancelled・evidenceを載せない。実装後に、竜巻128・熱中症256 subjectの状態で(a) domainのbyteと65,536の比較、(b) snapshot全体のbyteと1,048,576の比較を分けて報告し、domainが65,536を超えるsubjectの数を作者とP4へ渡す",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/view-projector/view-projector.ts",
@@ -1231,7 +1231,7 @@
         "referenceIds": [
           "P3-C13-AC05"
         ],
-        "behavior": "同じ版の重複・食い違い（localBulletinsRevisionConflict）・訂正の採用、Serialだけが違う・欠ける報（新旧に使わない、Q-ENUM.revisionOrder）、取消でcancelled・前の事実を戻さない、記録の無いsubjectへの取消（VXSE56 220316・VZSE40 220402の取消のfixture）で記憶だけ・通知0、取消以前の報のstale、取消より新しい報でactivated。遅着: 記憶の期限+1分の報がunchanged/staleで退去を起こさない、竜巻の有効期限の後・36時間の内側の新しい版で前のactiveがended・pending 0・通知0・changed/semantic、前が記憶ならrevisionOnly、満杯のsliceに記録の無いsubjectの遅着がunchanged/staleで退去なし"
+        "behavior": "同じ版の重複・食い違い（localBulletinsRevisionConflict）・訂正の採用、Serialだけが違う・欠ける報（新旧に使わない、Q-ENUM.revisionOrder）、取消でcancelled・前の事実を戻さない、記録の無いsubjectへの取消（VXSE56 220316・VZSE40 220402の取消のfixture）で記憶だけ・通知0、取消以前の報のstale、取消より新しい報でactivated。遅着: 記憶の期限+1分の報がunchanged/staleで退去を起こさない、竜巻の有効期限の後・36時間の内側の新しい版で前のactiveがexpired・pending 0・通知0・changed/semantic、前が記憶ならrevisionOnly、満杯のsliceに記録の無いsubjectの遅着がunchanged/staleで退去なし"
       },
       {
         "testId": "P3-C13-T06",
