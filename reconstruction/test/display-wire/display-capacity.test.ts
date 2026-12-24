@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { RuntimeDisplayChange, UnreadableCardView } from "../../contracts/p2-shared-runtime.types";
-import type { SnapshotProjectionInput } from "../../contracts/p2-snapshot-sse.types";
+import type { SnapshotProjectionInput, VisibleNotice } from "../../contracts/p2-snapshot-sse.types";
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import { startDisplayServer } from "../../src/http-sse/http-sse";
@@ -16,11 +16,12 @@ import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition
 import { receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import type { OwnerState } from "../../src/runtime/owner-runtime";
 import { executionPlaces, placeOfHeadType, runtimeUnits } from "../../src/runtime/unit-coverage";
-import { projectDisplayWire } from "../../src/view-projector/display-wire";
+import { NEW_PATH_FIXED_BOUND, projectDisplayWire } from "../../src/view-projector/display-wire";
 import type { DisplayWireInput, DisplayWireResult, DisplayWireState } from "../../src/view-projector/display-wire";
 import manifest from "../../tools/corpus/manifest.json";
 import { decodeXml as decodeQuake, receive as receiveQuake, vxse53 } from "../seismic-unit/seismic-fixture";
-import { clock, decodeXml, observation, receive as receiveTsunami, vtse41 } from "../tsunami-unit/tsunami-fixture";
+import { toTsunamiView } from "../../src/units/tsunami/tsunami-unit";
+import { clock, decodeFixture, decodeXml, observation, receive as receiveTsunami, vtse41 } from "../tsunami-unit/tsunami-fixture";
 import { baseInput, eewStep, eewXml, emptyEew, emptyQuake, emptyTsunami, material, projected, quietLosses, wire } from "./display-wire-fixture";
 
 // P4-DISPLAY-CAPACITY-001 の T01・T02・T03・T07（要約の順・容量の境界・待つ・待たないの判定・定数の結び付け）。
@@ -97,6 +98,49 @@ describe("P4-DC-T01 acceptance: the summary order", () => {
     const w = await run({ weatherCurrent: [card("w", 24_500)] });
     check(w);
     expect(summaries(w)).toEqual(["weatherCurrent"]);
+  });
+});
+
+// 契約境界 P4-TSW-AC01（合成。保護 3 分野・お知らせ・共通部がどれも最大の近くで、9 分野がどれも 65,536 の少し下の時だけ起きる）。
+describe("P4-TSW-T01 contractBoundary: the domains within 65,536 bytes are summarized only when the over-budget ones are not enough", () => {
+  it("keeps all nine full within 1 MiB, summarizes only U-F above it, and only U-R when U-R alone is over 65,536", async () => {
+    const forecast = receiveTsunami(emptyTsunami(), decodeFixture("32-39_11_11_250206_VTSE41", "VTSE41"), clock(Date.parse("2011-03-11T15:12:01+09:00")));
+    const areas = forecast.state.forecasts[0].areas.length;
+    const { input } = await baseInput();
+    const base: Views = { ...await baseViews(), tsunami: toTsunamiView(forecast.state) };
+    // 9 分野の外: 保護 3 分野は U-Q のカードの区域で足して最大（script の 292,306）の少し下、お知らせは上限 131,072 の少し下、共通部は 12 unit の保存の失敗と
+    // 上限 16,384 の取り直しのまとめで重くする。
+    const notices = Array.from({ length: 64 }, (_, index): VisibleNotice => ({ id: String(index).padStart(64, "0"), targetId: "0".repeat(64), unit: "U-W", kind: "unavailable",
+      operation: "normal", text: "x".repeat(1_800), source: null, expiresAt: 1 }));
+    const failed = { currentGeneration: 1, savedGeneration: 1, savedCapturedAt: 1, savedAckAt: 1, dirtySince: 1, kind: "failed" as const, stage: "write" as const, reason: "\u0001".repeat(256) };
+    const projection: SnapshotProjectionInput = { ...input, displayChanges: forecast.displayChanges, persistence: Object.fromEntries(runtimeUnits.map((unit) => [unit, failed])),
+      recovery: { ...input.recovery, digest: { units: [{ unit: "U-T", beforeWindow: false, kind: "listed", heads: [], omitted: { ["x".repeat(16_250)]: 1 } }] } } };
+    const run = (areasOf: (key: typeof KEYS[number]) => number): DisplayWireSnapshot => {
+      const cards = (key: typeof KEYS[number]) => ({ unreadableCards: [card(key, areasOf(key))] });
+      const views: Views = { ...base, earthquake: { ...base.earthquake, unreadableCards: [card("q", 6_190)] },
+        weatherCurrent: { ...base.weatherCurrent, ...cards("weatherCurrent") }, weatherTimeseries: { ...base.weatherTimeseries, ...cards("weatherTimeseries") },
+        nankai: { ...base.nankai, ...cards("nankai") }, volcano: { ...base.volcano, ...cards("volcano") }, landslide: { ...base.landslide, ...cards("landslide") },
+        flood: { ...base.flood, ...cards("flood") }, briefing: { ...base.briefing, ...cards("briefing") }, localBulletins: { ...base.localBulletins, ...cards("localBulletins") },
+        typhoon: { ...base.typhoon, ...cards("typhoon") } };
+      const { snapshot } = projected(projectDisplayWire({ projection, views, confirmation: input.confirmation, notices, removalLoss: quietLosses }, null));
+      expect(bytes(snapshot)).toBeLessThanOrEqual(MIB);
+      expect([unprotected(snapshot), snapshot.current.tsunami.wire.forecasts[0].rows.length]).toEqual([[], areas]);
+      return snapshot;
+    };
+    const empty = run(() => 0), size = (snapshot: DisplayWireSnapshot, key: typeof KEYS[number]) => bytes(snapshot.current[key]);
+    const outside = bytes(empty) - KEYS.reduce((sum, key) => sum + size(empty, key), 0);
+    const { eew, tsunami, earthquake } = empty.current, kept = [eew, tsunami, earthquake].reduce((sum, domain) => sum + bytes(domain), 0);
+    expect([kept <= 292_306, bytes(empty.notices) <= 131_072, outside > 458_752, outside <= NEW_PATH_FIXED_BOUND]).toEqual([true, true, true, true]);
+    const upTo = (target: number) => (key: typeof KEYS[number]) => Math.floor((target - size(empty, key)) / 45);
+    // (a) 9 分野がどれも 65,536 以下で、全体がちょうど 1 MiB に入る組。
+    const fits = run(upTo((MIB - outside) / KEYS.length));
+    expect([summaries(fits), MIB - bytes(fits) < 45 * KEYS.length]).toEqual([[], true]);
+    // (b) 越える組は、順の先頭の U-F だけ。
+    const over = run(upTo(65_536));
+    expect([fullTotal(over) > MIB, KEYS.every((key) => size(over, key) <= 65_536), summaries(over)]).toEqual([true, true, ["weatherTimeseries"]]);
+    // (c) 65,536 を越えた U-R が先で、それで入れば U-F は full のまま。
+    const flood = run((key) => upTo(key === "flood" ? 100_000 : 62_000)(key));
+    expect([fullTotal(flood) > MIB, summaries(flood)]).toEqual([true, ["flood"]]);
   });
 });
 

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b555008b11754c0da9c2bc441874cf1bfb2762f9",
-    "sha256": "8f87238ec3fa8171d4b8ca518fc4bf4ca9eae16d43f4bdd7a47669f82e9f186c",
+    "sha256": "76b0252a3c445e8cb6adf16b9380a142d9cdf72bff851738dd9c0f3282bb1208",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -371,7 +371,7 @@
         "target": "新しい経路の保護 3 分野（組 A短）と全体の上界（案 1）",
         "limit": 262144,
         "unit": "UTF-8 JSON bytes（保護 3 分野）",
-        "scope": "型の最大で U-Q 126,339・保護 3 分野 252,060（余り 10,084）。新しい経路の上界 448,668。全体 1 MiB の要約の順と分野の予算 65,536 は変えない。起草の計算",
+        "scope": "型の最大で U-Q 126,339・保護 3 分野 252,060（余り 10,084）。新しい経路の上界 448,668。全体 1 MiB の要約の順と分野の予算 65,536 は変えない。起草の計算（保護 3 分野の 262,144 は、P4-TSUNAMI-WIRE-001 の AC02 から失敗の条件にしない。和を NEW_PATH_FIXED_BOUND と全体の余りで見る）",
         "source": "表 §5"
       },
       {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "d31bd097266fbbc9b08de39ad6f8207ef0393a949c31eeac1a1145b063a438d2",
+    "sha256": "6ae47891a337592104f1f91826630617787a3cfa2fe5a94f52bc736ff5f666c4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -70,7 +70,7 @@
   "contract": {
     "contractId": "P4-DISPLAY-CAPACITY-004",
     "mode": "implementation",
-    "objective": "C0（P4-UQ-QUAKE-ROWS-003）で wire の地震の行の上限は 55 行になったが、E6（P4-DISPLAY-CAPACITY-002 の P4-DC2-T02、他分野と同時の最大を本物の host に通す試験）の地震の行は区分ごとに 9 行の 27 行のまま。E6 の地震の入力を通常 37・訓練 9・試験 9 の 55 通にし、最後の snapshot の地震の行が 55 行で欠けも誤値も無いことを確かめる。1 MiB に入ることの保証は今までどおり算術（P4-DISPLAY-CAPACITY-001 の表 §2.1）と型の最大の試験（P4-DW-AC04）が持ち、本契約はそれを試験に置き換えない。製品のコードは変えない。利用者に出る差は無い",
+    "objective": "C0（P4-UQ-QUAKE-ROWS-003）で wire の地震の行の上限は 55 行になったが、E6（P4-DISPLAY-CAPACITY-002 の P4-DC2-T02、他分野と同時の最大を本物の host に通す試験）の地震の行は区分ごとに 9 行の 27 行のまま。E6 の地震の入力を通常 37・訓練 9・試験 9 の 55 通にし、最後の snapshot の地震の行が 55 行で欠けも誤値も無いことを確かめる。1 MiB に入ることの保証は今までどおり算術（P4-DISPLAY-CAPACITY-001 の表 §2.1）と型の最大の試験（P4-DW-AC04）が持ち、本契約はそれを試験に置き換えない。製品のコードは変えない。利用者に出る差は無い（script の後の数は P4-TSUNAMI-WIRE-001 で変わった）",
     "baseOid": "0cfbd534b53a271e26c1c99559258f7a63bfded2",
     "cleanTreeRequired": true,
     "readPaths": [

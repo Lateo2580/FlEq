@@ -2,14 +2,15 @@ import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
 import type { EewCurrent } from "../../contracts/p2-eew-unit.types";
-import type { DiagnosticReason, JsonValue, ReportRef, RuntimeDisplayChange } from "../../contracts/p2-shared-runtime.types";
-import type { DisplayAreaSystem, DisplaySummaryItem } from "../../contracts/p2-snapshot-sse.types";
+import type { DiagnosticReason, JsonValue, PersistenceStatus, ReportRef, RuntimeDisplayChange, RuntimeRestoration, UnitId } from "../../contracts/p2-shared-runtime.types";
+import type { DisplayAreaSystem, DisplayConnectionView, DisplayRecoveryView, DisplaySummaryItem, DisplayWorkerView } from "../../contracts/p2-snapshot-sse.types";
 import { CARD_TEXT } from "../../src/checkpoint/checkpoint";
 import type { EarthquakeEventView, SeismicRecentQuake } from "../../contracts/p3-seismic-unit.types";
 import type { TsunamiObservationSubject } from "../../contracts/p3-tsunami-unit.types";
+import type { RecoveryProgressUnit } from "../../contracts/p3-recovery.types";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type {
-  DisplayCutText, DisplayDetailRef, DisplayPaint, DisplayStateMark, DisplayValueText, DisplayWireCard, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCardHeader,
+  DisplayCutText, DisplayDetailRef, DisplayLossRow, DisplayPaint, DisplayRemovalItem, DisplayStateMark, DisplayValueText, DisplayWireCard, DisplayWireSnapshot, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCardHeader,
   EewMini, EewWire, LongPeriodWire, TsunamiClosedWire, TsunamiForecastRow, TsunamiForecastWire, TsunamiWire,
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
@@ -18,9 +19,9 @@ import { reduceSeismicUnit, seismicUnitCodec, toSeismicView } from "../../src/un
 import { reduceTsunamiUnit, toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { deadlineOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
-import { WIRE_COUNTS, WIRE_LIMITS } from "../../src/view-projector/display-wire";
+import { NEW_PATH_FIXED_BOUND, WIRE_COUNTS, WIRE_LIMITS } from "../../src/view-projector/display-wire";
 import { decodeFixture, receive as receiveQuake, vxse53 } from "../seismic-unit/seismic-fixture";
-import { clock, decodeXml, observation, receive as receiveTsunami, vtse41 } from "../tsunami-unit/tsunami-fixture";
+import { clock, decodeFixture as decodeTsunami, decodeXml, observation, receive as receiveTsunami, vtse41 } from "../tsunami-unit/tsunami-fixture";
 import { eewStep, eewXml, emptyEew, emptyQuake, emptyTsunami, fixture, projected, wire } from "./display-wire-fixture";
 
 const table: KnownCodeTable = known;
@@ -33,9 +34,9 @@ function eewChange(before: EewCurrent | null, after: EewCurrent | null): Runtime
   return { unit: "U-E", operation: value.operation, subject: value.subject, before: before == null ? null : one(before), ...(after == null ? { after: null, removal: "unknown" as const } : { after: one(after) }) };
 }
 
-// 契約の境界 P4-DW-AC04・AC03（型の最大値）: display-wire.ts の型と上限の表で最大の形を組み、script の組 A短 の数と照らす。
-describe("P4-DW-T01 contractBoundary: the protected three fit 262,144 bytes", () => {
-  it("builds the widest wire from the types and limits and matches the script's group A短", () => {
+// 契約の境界 P4-DW-AC04・AC03・P4-TSW-AC02（型の最大値）: display-wire.ts の型と上限の表で最大の形を組み、script の組 A短 と共通部の数と照らす。
+describe("P4-DW-T01 contractBoundary: the protected three, the notices and the common part fit NEW_PATH_FIXED_BOUND", () => {
+  it("builds the widest wire from the types and limits and matches the script's group A短 and common part", () => {
     const MS = Number.MAX_SAFE_INTEGER;
     const x = (n: number) => "x".repeat(n);
     // 同じ欄に入りうる値のうち直列化が最も長いもの（null・false・負の番号を含む）。
@@ -57,13 +58,13 @@ describe("P4-DW-T01 contractBoundary: the protected three fit 262,144 bytes", ()
       const eew: EewWire = { cards, composites: [paint("622", subareas)], omitted: MS };
       return Buffer.byteLength(JSON.stringify(eew));
     }));
-    const forecastRow: TsunamiForecastRow = { c: "100", k: "majorWarning", first: { raw: x(WIRE_LIMITS.time), cond: cut(WIRE_LIMITS.firstWave) }, h: { raw: x(WIRE_LIMITS.height), cut: false } };
+    const forecastRow: TsunamiForecastRow = { c: "100", k: "majorWarning", first: { raw: x(WIRE_LIMITS.time), cond: cut(WIRE_LIMITS.firstWave) }, h: value() };
     const forecast: TsunamiForecastWire = { eventId: x(WIRE_LIMITS.eventId), operation: "training", serial: MS, reportTime: x(WIRE_LIMITS.time),
       comment: cut(WIRE_LIMITS.comment), unread: false, marks, omittedUnkeyed: MS, unknownAreas: MS, dupAreas: MS, ref,
       rows: Array.from({ length: tsunamiAreas }, () => forecastRow), unkeyed: Array.from({ length: WIRE_COUNTS.unkeyed }, () => ({ name: cut(WIRE_LIMITS.unkeyedName), k: "majorWarning" as const })) };
     const closed: TsunamiClosedWire = { eventId: x(WIRE_LIMITS.eventId), family: "VTSE51", closedAt: MS };
     const tsunami: TsunamiWire = { forecasts: Array.from({ length: WIRE_COUNTS.tsunamiEvents }, () => forecast), omittedEvents: MS,
-      composites: [{ forecast: Array.from({ length: tsunamiAreas }, () => ["100", "majorWarning"] as const), observed: Array.from({ length: tsunamiAreas }, () => ["100", x(WIRE_LIMITS.height)] as const) }],
+      composites: [{ forecast: Array.from({ length: tsunamiAreas }, () => ["100", "majorWarning"] as const), observed: Array.from({ length: tsunamiAreas }, () => ["100", value()] as const) }],
       closed: Array.from({ length: 3 }, () => ({ items: Array.from({ length: WIRE_COUNTS.closed }, () => closed), omitted: MS })) };
     const quakeRow: EarthquakeRowWire = { eventId: x(WIRE_LIMITS.eventId), operation: "training", origin: x(WIRE_LIMITS.time), reportTime: x(WIRE_LIMITS.time),
       hypo: cut(WIRE_LIMITS.hypocenter), mag: value(), depth: value(), depthBound: "upper", maxInt: null, cancelled: false, overseas: false, maxLg: null, tsunami: cut(WIRE_LIMITS.tsunamiEval),
@@ -98,7 +99,35 @@ describe("P4-DW-T01 contractBoundary: the protected three fit 262,144 bytes", ()
     const ruled = groups.find((group: { name?: unknown }) => group.name === "A短");
     // 保護 3 分野の wire は script の組 A短 と同じ数。包みとカードは型から組んだ数で、script の 3 × 3,882 と 459 byte の置き値とは違う（成果物に書く）。
     expect(parts).toEqual([ruled?.eew, ruled?.tsunami, ruled?.earthquake]);
-    expect(total).toBeLessThanOrEqual(262_144);
+    // 共通部（P4-TSW-AC02 (2)）: 分野の中身とお知らせの中身を除いた snapshot を型のとおりに組む。Required は省ける欄の数え忘れも型検査で見つけるため。
+    // 取り直しのまとめだけは、作るときに収める上限 16,384 byte で数える（P3-REC-RES-06）。
+    const perUnit = <T>(value: T): Readonly<Record<UnitId, T>> => ({ "U-E": value, "U-W": value, "U-F": value, "U-T": value, "U-Q": value, "U-N": value, "U-V": value,
+      "U-L": value, "U-R": value, "U-B": value, "U-M": value, "U-Y": value });
+    const monotonic = 1.2345678901234567e-300;
+    const connection: Required<DisplayConnectionView> = { state: "reconnecting", disconnectedAt: MS, lastInputAt: MS };
+    const worker: Required<DisplayWorkerView> = { state: "unresponsive", lastProgressAtMonotonicMs: monotonic, lastResponseAtMonotonicMs: monotonic };
+    const failed: Required<PersistenceStatus> = { currentGeneration: MS, savedGeneration: MS, savedCapturedAt: MS, savedAckAt: MS, dirtySince: monotonic, kind: "failed",
+      stage: "directorySync", reason: "\u0001".repeat(256) };
+    const unrestored: Required<RuntimeRestoration["U-E"]> = { kind: "unavailable", reason: "conflictingGeneration" };
+    const progress: Required<RecoveryProgressUnit> = { unit: "U-E", state: "unsatisfied", reason: "clockEvidenceMissing" };
+    const recovery: Required<DisplayRecoveryView> = { restoration: perUnit(unrestored), digest: null, eewUnverified: { fromWallMs: MS, toWallMs: MS }, progress: Object.keys(perUnit(0)).map(() => progress) };
+    const removal: Required<DisplayRemovalItem> = { unit: "U-E", operation: "training", at: MS, ref: { id: x(64) }, reason: "expired", updatedAt: MS };
+    // 一覧に載る最長の語 retentionEnded は updatedAt を持たない。script は両方を持つ上界で数えるので、語の差だけ足す。
+    const removalWords = 12 * 4 * ("retentionEnded".length - "expired".length);
+    const loss: Omit<Required<DisplayLossRow>, "eewWindow"> = { dropped: MS, evicted: MS, missed: MS, outcomeUnknown: MS, unreadable: MS, hole: false, rev: x(64) };
+    const domains: Readonly<Record<keyof DisplayWireSnapshot["current"], 0>> = { eew: 0, tsunami: 0, earthquake: 0, weatherCurrent: 0, weatherTimeseries: 0, nankai: 0, volcano: 0,
+      landslide: 0, flood: 0, briefing: 0, localBulletins: 0, typhoon: 0 };
+    const shell: Required<Omit<DisplayWireSnapshot, "current">> = { schemaVersion: "p4-display-wire-v3", streamId: x(256), sequence: MS, generatedAt: x(27),
+      semanticRevision: JSON.stringify(Object.keys(domains).map(() => String(MS))), connection, worker, persistence: perUnit(failed), recovery,
+      channels: { desktop: "unavailable", sound: "unavailable" }, notices: [], removals: perUnit({ items: Array.from({ length: 4 }, () => removal), omitted: MS }),
+      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } } };
+    const commonOf = (value: object) => Buffer.byteLength(JSON.stringify({ ...value, current: domains })) - Object.keys(domains).length + 16_384 - "null".length;
+    const { removals: _removals, losses: _losses, ...rest } = shell;
+    const common = { legacy: commonOf({ ...rest, schemaVersion: 1 }), sum: commonOf(shell) + removalWords };
+    expect(typeof script === "object" && script != null && "common" in script ? script.common : null).toEqual(common);
+    expect(total + 131_072 + common.sum).toBeLessThanOrEqual(NEW_PATH_FIXED_BOUND);
+    // 古い経路は共通部が 65,536 byte を越えると snapshot の全体を断る（P2-A8-RES-04。T0 で古い経路が消えるまで、P4-TSW-AC02 (6)）。
+    expect(common.legacy).toBeLessThanOrEqual(65_536);
   });
 });
 
@@ -133,6 +162,50 @@ describe("P4-DW-T03 acceptance: the area rule", () => {
     expect(again.snapshot.current.tsunami.wire.forecasts[0].rows).toEqual(forecast.rows);
     expect(again.snapshot.current.tsunami.wire.composites).toEqual(result.snapshot.current.tsunami.wire.composites);
     expect(again.snapshot.current.earthquake.wire.composites).toEqual(result.snapshot.current.earthquake.wire.composites);
+  });
+});
+
+// 受入条件 P4-TSW-AC03（津波の高さは電文の字のまま）。
+describe("P4-TSW-T03 acceptance: the tsunami heights keep the wording of the telegram", () => {
+  const no = { cut: false };
+  it("sends 巨大・高い・１０ｍ超・１０ｍ, tells an unknown height from a missing one, and prefers 以上 among equal observed heights", async () => {
+    const heights = async (file: string, time: string) => {
+      const step = receiveTsunami(emptyTsunami(), decodeTsunami(file, "VTSE41"), clock(Date.parse(time)));
+      const { snapshot } = projected(await wire({ tsunami: step.state }, step.displayChanges, null));
+      const rows = new Map(snapshot.current.tsunami.wire.forecasts[0].rows.map((row) => [row.c, row.h]));
+      return (codes: readonly string[]) => codes.map((code) => rows.get(code));
+    };
+    const first = await heights("32-39_11_02_250206_VTSE41", "2011-03-11T14:49:01+09:00");
+    expect(first(["210", "220", "250", "201", "100"])).toEqual([{ v: "NaN", desc: "巨大", ...no }, { v: "NaN", desc: "巨大", ...no }, { v: "NaN", desc: "巨大", ...no },
+      { v: "NaN", desc: "高い", ...no }, { v: "NaN", desc: null, ...no }]);
+    const later = await heights("32-39_11_11_250206_VTSE41", "2011-03-11T15:12:01+09:00");
+    expect(later(["210", "220", "250"])).toEqual([{ v: "10", desc: "１０ｍ超", ...no }, { v: "10", desc: "１０ｍ超", ...no }, { v: "10", desc: "１０ｍ", ...no }]);
+    // 高さの値の無い予報区は null（vtse41 の合成は MaxHeight を持たない）。
+    const bare = receiveTsunami(emptyTsunami(), decodeXml(vtse41({ at: AT, areas: [{ code: "100", name: "区", kind: "62" }] }), "VTSE41"), clock(Date.parse(AT) + 1000));
+    expect(projected(await wire({ tsunami: bare.state }, bare.displayChanges, null)).snapshot.current.tsunami.wire.forecasts[0].rows[0].h).toBeNull();
+
+    const seen = receiveTsunami(emptyTsunami(), decodeTsunami("32-39_11_10_250206_VTSE51", "VTSE51"), clock(Date.parse("2011-03-11T15:01:01+09:00")));
+    const observed = async (step: typeof seen, state: Parameters<typeof wire>[2]) => {
+      const result = projected(await wire({ tsunami: step.state }, step.displayChanges, state));
+      return { state: result.state, iwate: new Map(result.snapshot.current.tsunami.wire.composites[0].observed).get("210") };
+    };
+    expect((await observed(seen, null)).iwate).toEqual({ v: "3.2", desc: "３．２ｍ", ...no });
+    // 同じ数の 2 点（手製、「１．２ｍ以上」の字は 2024-01-01 の実配信）。続報で「以上」の付く点が入れ替わり、最後に両方から外れる。
+    const pair = (serial: number, words: readonly [string, string]) => {
+      const stations = ["21001", "21003"].map((code) => ({ code, height: "1.2" }));
+      let index = 0;
+      return decodeXml(observation({ at: at(serial), serial, stations }).replace(/unit="m">/g, () => `unit="m" description="${words[index++]}">`), "VTSE51");
+    };
+    const words: string[] = [];
+    let unit = emptyTsunami(), state: Parameters<typeof wire>[2] = null;
+    for (const [index, item] of ([["１．２ｍ", "１．２ｍ以上"], ["１．２ｍ以上", "１．２ｍ"], ["１．２ｍ", "１．２ｍ"]] as const).entries()) {
+      const step = receiveTsunami(unit, pair(index + 1, item), clock(Date.parse(at(index + 1)) + 1000));
+      const next = await observed(step, state);
+      unit = step.state;
+      state = next.state;
+      words.push(`${next.iwate?.v} ${next.iwate?.desc}`);
+    }
+    expect(words).toEqual(["1.2 １．２ｍ以上", "1.2 １．２ｍ以上", "1.2 １．２ｍ"]);
   });
 });
 

@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "240a4f51a7b976e7910c8d68f4cf5f4aff39b11a418873a39fe6fb65bfa1e36f",
+    "sha256": "90ab39f708a6288854be4f70be95169b2c40944a4f0acf7a466e5ec316654e70",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -9941,7 +9941,7 @@
           "expectedRef": "unmet:O11:9",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1787 «093b2c02be506dfb»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:1856 «a4ab7982527fdcb8» 構造判定",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1856 «705607ddebb2b46f» 構造判定",
             "L1: docs/specs/reconstruction-p0-contracts.md:2055 «da2605b0ad504b31» E04",
             "L1: docs/specs/reconstruction-p0-contracts.md:2058 «c5a19c3c5d58ec9b» E07",
             "L1: docs/specs/reconstruction-p0-contracts.md:2065 «67443c1d1be88906» E13a"

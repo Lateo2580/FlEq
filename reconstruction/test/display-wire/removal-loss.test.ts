@@ -233,16 +233,17 @@ describe("P4-RL-T06 contractBoundary: the H39 hole reads past the confirmable ma
 
 // 契約境界 P4-RL-AC08。
 describe("P4-RL-T07 contractBoundary: the removal list and the H39 field on the wire", () => {
-  it("(a) the script's common margin stays non-negative and its byte counts match the widest typed fields", () => {
+  it("(a) the script's one overall margin stays non-negative and its byte counts match the widest typed fields", () => {
     const script: unknown = JSON.parse(execFileSync(process.execPath, ["reconstruction/contracts/p4-display-wire-max.mjs"], { encoding: "utf8" }));
     const counted = typeof script === "object" && script != null && "removalLoss" in script ? script.removalLoss : null;
+    const whole = typeof script === "object" && script != null && "newPath" in script ? script.newPath : null;
     const MS = Number.MAX_SAFE_INTEGER, units: readonly UnitId[] = ["U-E", "U-W", "U-F", "U-T", "U-Q", "U-N", "U-V", "U-L", "U-R", "U-B", "U-M", "U-Y"];
     const removals: DisplayRemovalWire = Object.fromEntries(units.map((unit) => [unit, { items: Array.from({ length: 4 }, () =>
       ({ unit: "U-E" as const, operation: "training" as const, at: MS, ref: { id: "x".repeat(64) }, reason: "retentionEnded" as const, updatedAt: MS })), omitted: MS }]));
     const row = { dropped: MS, evicted: MS, missed: MS, outcomeUnknown: MS, unreadable: MS, hole: false, rev: "x".repeat(64) };
     const losses: Partial<DisplayLossWire> = Object.fromEntries(units.map((unit) => [unit, unit === "U-E" ? { ...row, eewWindow: { count: MS, from: MS, to: MS } } : row]));
     expect(counted).toMatchObject({ removals: Buffer.byteLength(JSON.stringify(removals)), losses: Buffer.byteLength(JSON.stringify(losses)) });
-    expect(counted != null && typeof counted === "object" && "margin" in counted && typeof counted.margin === "number" && counted.margin >= 0).toBe(true);
+    expect(whole != null && typeof whole === "object" && "margin" in whole && typeof whole.margin === "number" && whole.margin >= 0).toBe(true);
   });
 
   it("(b)(c)(d) keeps the newest four per unit, counts the dropped one, starts empty on a new stream and keeps the objects of an unchanged step", async () => {

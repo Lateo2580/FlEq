@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "34584be21481cc475a1cc7bc111d406b382b5c7c",
-    "sha256": "2b8b70ccb8feb16988b5b1a4e6634670c7d72721dc417dc429f1bf927b372c2c",
+    "sha256": "d6080e45de4d99f93a159aa741f6a845b77c634d9f0519e8f40476db59b56662",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -436,7 +436,7 @@
         "target": "新しい経路の保護 3 分野（組 A短）と全体の上界",
         "limit": 262144,
         "unit": "UTF-8 JSON bytes（保護 3 分野）",
-        "scope": "型の最大で U-Q 78,089・保護 3 分野 203,479（余り 58,665）。新しい経路の上界（NEW_PATH_FIXED_BOUND＝script の newPath.sum）は 400,087。全体 1 MiB の要約の順と分野の予算 65,536 は変えない。どれも起草の計算（Q-UQR2-CAPACITY）",
+        "scope": "型の最大で U-Q 78,089・保護 3 分野 203,479（余り 58,665）。新しい経路の上界（NEW_PATH_FIXED_BOUND＝script の newPath.sum）は 400,087。全体 1 MiB の要約の順と分野の予算 65,536 は変えない。どれも起草の計算（Q-UQR2-CAPACITY）（保護 3 分野の 262,144 は、P4-TSUNAMI-WIRE-001 の AC02 から失敗の条件にしない。和を NEW_PATH_FIXED_BOUND と全体の余りで見る）",
         "source": "表 §5.1"
       }
     ],

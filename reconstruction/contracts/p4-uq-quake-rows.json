@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "4fc5715f04b2e29bf31da039b8d1f1220ecf09d14d771533b18f2e57a27e59fe",
+    "sha256": "099ef98957f218bdf362b18b84167e01edd94c21ad5978c170e76c9563b6fd7c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -344,7 +344,7 @@
         "target": "新しい経路の保護 3 分野（組 A短）と全体の上界",
         "limit": 262144,
         "unit": "UTF-8 JSON bytes（保護 3 分野）",
-        "scope": "型の最大で U-Q 77,279・保護 3 分野 202,669（余り 59,475）。新しい経路の上界（NEW_PATH_FIXED_BOUND＝script の newPath.sum）は 399,277。全体 1 MiB の要約の順と分野の予算 65,536 は変えない",
+        "scope": "型の最大で U-Q 77,279・保護 3 分野 202,669（余り 59,475）。新しい経路の上界（NEW_PATH_FIXED_BOUND＝script の newPath.sum）は 399,277。全体 1 MiB の要約の順と分野の予算 65,536 は変えない（保護 3 分野の 262,144 は、P4-TSUNAMI-WIRE-001 の AC02 から失敗の条件にしない。和を NEW_PATH_FIXED_BOUND と全体の余りで見る）",
         "source": "表 §5.1"
       }
     ],
@@ -424,7 +424,7 @@
       },
       {
         "id": "P4-UQR-AC06",
-        "requirement": "容量（表 §5）。(1) 起草の数: 保護 3 分野（組 A短）202,669 で 262,144 以下、新しい経路の上界 399,277。量り直した M5 の導いた組は 1,789 公開で 1 MiB を越え、要約は 1,789 公開とも U-F 1 つ、収まらない公開 0（表 §5.2、統合担当が 2026-11-26 に量った） (2) 全体 1 MiB の要約の順（P4-DC-D-SUMMARY-ORDER=B）・分野の予算 65,536・要約の形は変えない。保護 3 分野は要約にならない (3) 実装の後の script の newPath.sum が 399,277 と違えば、配送の前に統合担当が Mac mini で、量り直した M5 の行に実装の後の上界を足して数え直し、1 MiB を越えた公開の数と要約になる分野と収まらない公開の数を配送の記録に書く。要約になる分野が U-F のほかに出るか、収まらない公開が 1 つでもあれば配送しない",
+        "requirement": "容量（表 §5）。(1) 起草の数: 保護 3 分野（組 A短）202,669 で 262,144 以下、新しい経路の上界 399,277。量り直した M5 の導いた組は 1,789 公開で 1 MiB を越え、要約は 1,789 公開とも U-F 1 つ、収まらない公開 0（表 §5.2、統合担当が 2026-11-26 に量った） (2) 全体 1 MiB の要約の順（P4-DC-D-SUMMARY-ORDER=B）・分野の予算 65,536・要約の形は変えない。保護 3 分野は要約にならない (3) 実装の後の script の newPath.sum が 399,277 と違えば、配送の前に統合担当が Mac mini で、量り直した M5 の行に実装の後の上界を足して数え直し、1 MiB を越えた公開の数と要約になる分野と収まらない公開の数を配送の記録に書く。要約になる分野が U-F のほかに出るか、収まらない公開が 1 つでもあれば配送しない（保護 3 分野の 262,144 は、P4-TSUNAMI-WIRE-001 の AC02 から失敗の条件にしない。和を NEW_PATH_FIXED_BOUND と全体の余りで見る）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-capacity-tables.md",
           "reconstruction/contracts/p4-display-wire-tables.md"

@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "dc805187ce91949a66f62c9deaf60096b988bc20",
-  "sha256": "084b1a79e093fa31dc4b67965ffeb6764863789b29b9a9f2796e95910918ebcb",
+  "sha256": "9177a9659f4ab629880a0a5ab7aa7385a9bdc670e5583991d859907ab1e781ab",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
   "decisionBranches": [
@@ -341,7 +341,7 @@
  "contract": {
   "contractId": "P4-DISPLAY-WIRE-001",
   "mode": "implementation",
-  "objective": "ブラウザへ送る表示の wire（保護 3 分野の表示の形・区域の規則・型と文字列の上限・合成 1 枚・今の型のままの共通部・詳細の要求と応答）を作り、保護 3 分野の型の最大が 262,144 byte 以下であることを試験で示して D-H37-EXPECT を閉じる（計画 §2.1 の B0、§4.1）。9 分野の語彙と H17・H39 の値は B0 の後の別の契約（P4-DW-D-SCOPE-NARROW）。真実源は表 reconstruction/contracts/p4-display-wire-tables.md と script reconstruction/contracts/p4-display-wire-max.mjs。計画の同期は統合担当。9 分野の語彙と詳細の語彙は P4-DISPLAY-VOCAB-001 が足し、display の版を v2 にした（同契約の AC01・AC07）",
+  "objective": "ブラウザへ送る表示の wire（保護 3 分野の表示の形・区域の規則・型と文字列の上限・合成 1 枚・今の型のままの共通部・詳細の要求と応答）を作り、型の最大で保護 3 分野・お知らせ・共通部の和が NEW_PATH_FIXED_BOUND 以下であることを試験で示して D-H37-EXPECT を閉じる（計画 §2.1 の B0、§4.1）。9 分野の語彙と H17・H39 の値は B0 の後の別の契約（P4-DW-D-SCOPE-NARROW）。真実源は表 reconstruction/contracts/p4-display-wire-tables.md と script reconstruction/contracts/p4-display-wire-max.mjs。計画の同期は統合担当。9 分野の語彙と詳細の語彙は P4-DISPLAY-VOCAB-001 が足し、display の版を v2 にした（同契約の AC01・AC07）",
   "baseOid": "cee96025b244fd5c0e5cb8a71d02af6e3d9a48dd",
   "cleanTreeRequired": true,
   "readPaths": [
@@ -491,10 +491,10 @@
   "resourceLimits": [
    {
     "id": "P4-DW-RES-01",
-    "target": "新しい経路の snapshot の保護 3 分野（eew・tsunami・earthquake の wire と wrapper と読めない報のカード）",
-    "limit": 262144,
+    "target": "新しい経路の snapshot の保護 3 分野（eew・tsunami・earthquake の wire と wrapper と読めない報のカード）・お知らせ・共通部の和（NEW_PATH_FIXED_BOUND）",
+    "limit": 488914,
     "unit": "UTF-8 JSON bytes",
-    "scope": "型の最大値（AC04）。作者裁定の組で 261,418（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001 で改訂）",
+    "scope": "型の最大値（AC04）。保護 3 分野は作者裁定の組で 292,306（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001 で改訂）。保護 3 分野だけの 262,144 は失敗の条件にしない（P4-TSUNAMI-WIRE-001 の AC02）",
     "source": "表 §1.4・計画 §4.3 の 1"
    },
    {
@@ -510,7 +510,7 @@
     "target": "新しい経路の snapshot 全体（保護 3 分野・通知・共通部）",
     "limit": 1048576,
     "unit": "UTF-8 JSON bytes",
-    "scope": "保護 3 分野 261,418 ＋ 通知 131,072 ＋ 共通部 65,536 ＝ 458,026（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001 で改訂）で入るので、縮退の規則を持たない（AC01）。共通部は今の 65,536（P2-A8-RES-04、今の上界 49,443）。P4-DISPLAY-VOCAB-001 の後は 9 分野を足し、全体が 1 MiB を超えたときの 9 分野の要約の規則を持つ（同契約の P4-DV-RES-03 が改める）。P4-DISPLAY-CAPACITY-001 の配送の後、その規則は B（包みが 65,536 を超えた 9 分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、全体が 1,048,576 以下になったら止める、同契約の AC01）",
+    "scope": "保護 3 分野 292,306 ＋ 通知 131,072 ＋ 共通部 65,536 ＝ 488,914（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001 で改訂）で入るので、縮退の規則を持たない（AC01）。共通部は 65,536 を下限に、型から組んだ最大（今は 53,340）が越えた分だけ増やす（P4-TSUNAMI-WIRE-001 の AC02）。P4-DISPLAY-VOCAB-001 の後は 9 分野を足し、全体が 1 MiB を超えたときの 9 分野の要約の規則を持つ（同契約の P4-DV-RES-03 が改める）。P4-DISPLAY-CAPACITY-001 の配送の後、その規則は B（包みが 65,536 を超えた 9 分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、全体が 1,048,576 以下になったら止める、同契約の AC01）。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）",
     "source": "表 §3.2・§12・script の newPath と common"
    }
   ],
@@ -543,7 +543,7 @@
   "acceptanceChecks": [
    {
     "id": "P4-DW-AC01",
-    "requirement": "表示の形と新しい経路（P4-DW-D-LEGACY=A・P4-DW-D-SCOPE-NARROW=A）: B0 は新しい file（reconstruction/contracts/p4-display-wire.types.ts・reconstruction/src/view-projector/display-wire.ts）に保護 3 分野の表示の形と射影を置き、新しい SSE の経路で display だけの、保護 3 分野と共通部の snapshot を配る。保護 3 分野は表 §1（AC02〜AC04）、共通部は今の snapshot の型の形のまま（connection・worker・persistence・recovery・channels・notices と版の欄、表 §12）。9 分野と H17・H39 の値は載せない（B0 の後の別の契約が足し、display の版を上げる）。上界は 458,026（RES-03、P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001 で改訂）で、縮退の規則を持たない。新しい snapshot に旧の current.<分野>.view を入れない。公開の判定は経路ごとに独立にする: 新しい射影は自分の前の snapshot と比べて変わったときだけ公開し、旧の projector の projected・unchanged・rejected に依らない（composition-root.ts の :986 で新しい射影を呼び、:992 で公開する。旧の公開 :997 は旧の projected の分岐 :993 の内側のまま、表 §3.2）。旧 /events は今の projector の出力のまま変えない（p2-snapshot-sse.types.ts・view-projector.ts は T0 まで変えない）。新しい描画の骨組みを別の path に出す最小の経路を http-sse.ts に作る（計画:229）。display の版が自分の版でないときは未知の payload を描かず非対応を出す（spec §8.3）。P4-DISPLAY-VOCAB-001 の後、新しい経路は 12 分野を載せ、版は v2（同契約の AC01）",
+    "requirement": "表示の形と新しい経路（P4-DW-D-LEGACY=A・P4-DW-D-SCOPE-NARROW=A）: B0 は新しい file（reconstruction/contracts/p4-display-wire.types.ts・reconstruction/src/view-projector/display-wire.ts）に保護 3 分野の表示の形と射影を置き、新しい SSE の経路で display だけの、保護 3 分野と共通部の snapshot を配る。保護 3 分野は表 §1（AC02〜AC04）、共通部は今の snapshot の型の形のまま（connection・worker・persistence・recovery・channels・notices と版の欄、表 §12）。9 分野と H17・H39 の値は載せない（B0 の後の別の契約が足し、display の版を上げる）。上界は 488,914（RES-03、P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001 で改訂）で、縮退の規則を持たない。新しい snapshot に旧の current.<分野>.view を入れない。公開の判定は経路ごとに独立にする: 新しい射影は自分の前の snapshot と比べて変わったときだけ公開し、旧の projector の projected・unchanged・rejected に依らない（composition-root.ts の :986 で新しい射影を呼び、:992 で公開する。旧の公開 :997 は旧の projected の分岐 :993 の内側のまま、表 §3.2）。旧 /events は今の projector の出力のまま変えない（p2-snapshot-sse.types.ts・view-projector.ts は T0 まで変えない）。新しい描画の骨組みを別の path に出す最小の経路を http-sse.ts に作る（計画:229）。display の版が自分の版でないときは未知の payload を描かず非対応を出す（spec §8.3）。P4-DISPLAY-VOCAB-001 の後、新しい経路は 12 分野を載せ、版は v2（同契約の AC01）",
     "evidenceRefs": [
      "reconstruction/contracts/p4-display-wire-tables.md",
      "reconstruction/contracts/p4-order-plan.md"
@@ -565,7 +565,7 @@
    },
    {
     "id": "P4-DW-AC04",
-    "requirement": "型の最大値の試験（決め 4、D-H37-EXPECT を閉じる）: script p4-display-wire-max.mjs の組み方（同じ欄に入りうる値のうち直列化が最も長いもの〔null・false・負の番号を含む〕、上限いっぱいの字、最大の安全整数、operation は training、状態の印 4 語、EventID 40 byte、短いカードの題と見出しは {text, cut}）で、display-wire.ts の型と上限の表から最大の形の保護 3 分野（eew・tsunami・earthquake の wire と wrapper と読めない報のカード）を組み、JSON.stringify の UTF-8 byte が 262,144 以下であることを reconstruction/test の試験で示す。組は作者裁定の組（通常だけ塗る・津波 3 件・付加文 2,048 byte・カードを短く・市区町村の塗り）で、script では組 A短 261,418（余り 726、P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001 で改訂）。script は contracts に残して requiredCommands で回し、試験は script の出力の数と照らすだけにする。鍵の名前を決め直して数が表 §1.4 と食い違えば、成果物に書く",
+    "requirement": "型の最大値の試験（決め 4、D-H37-EXPECT を閉じる）: script p4-display-wire-max.mjs の組み方（同じ欄に入りうる値のうち直列化が最も長いもの〔null・false・負の番号を含む〕、上限いっぱいの字、最大の安全整数、operation は training、状態の印 4 語、EventID 40 byte、短いカードの題と見出しは {text, cut}）で、display-wire.ts の型と上限の表から最大の形の保護 3 分野（eew・tsunami・earthquake の wire と wrapper と読めない報のカード）を組み、JSON.stringify の UTF-8 byte で、保護 3 分野・お知らせ・共通部の和が NEW_PATH_FIXED_BOUND 以下であることを reconstruction/test の試験で示す（P4-TSUNAMI-WIRE-001 の AC02）。組は作者裁定の組（通常だけ塗る・津波 3 件・付加文 2,048 byte・カードを短く・市区町村の塗り）で、script では組 A短 292,306（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001 で改訂）。script は contracts に残して requiredCommands で回し、試験は script の出力の数と照らすだけにする。鍵の名前を決め直して数が表 §1.4 と食い違えば、成果物に書く",
     "evidenceRefs": [
      "reconstruction/contracts/p4-display-wire-tables.md",
      "reconstruction/contracts/p4-display-wire-max.mjs",
@@ -661,7 +661,7 @@
      "P4-DW-AC04",
      "P4-DW-AC03"
     ],
-    "behavior": "契約の境界（型の最大値）。display-wire.ts の型と上限の表から最大の形の保護 3 分野を組み、作者裁定の組（script の組 A短、261,418。P4-QUAKE-RECORD-001 の後）で JSON.stringify の UTF-8 byte が 262,144 以下。文字列は上限いっぱいの escape 後の byte、null・false・負の番号のうち長いもの、operation は training、短いカードの題と見出しは {text, cut}。数は script の出力と照らす"
+    "behavior": "契約の境界（型の最大値）。display-wire.ts の型と上限の表から最大の形の保護 3 分野を組み、作者裁定の組（script の組 A短、292,306。P4-TSUNAMI-WIRE-001 の後）と共通部で、JSON.stringify の UTF-8 byte の、保護 3 分野・お知らせ・共通部の和が NEW_PATH_FIXED_BOUND 以下。文字列は上限いっぱいの escape 後の byte、null・false・負の番号のうち長いもの、operation は training、短いカードの題と見出しは {text, cut}。数は script の出力と照らす"
    },
    {
     "testId": "P4-DW-T02",
@@ -778,7 +778,7 @@
     "cwd": ".",
     "target": "reconstruction/contracts/p4-display-wire-max.mjs",
     "stage": "contract",
-    "purpose": "表 §1.4・§3.2・§4・§12 の数の元。AC04・AC16 の試験はこの出力の数と照らす。組 A短・共通部・新しい経路の全体のどれかの余りが負なら exit 1"
+    "purpose": "表 §1.4・§3.2・§4・§12 の数の元。AC04・AC16 の試験はこの出力の数と照らす。全体の余りが負なら exit 1"
    },
    {
     "command": "node reconstruction/tools/corpus/check-manifest.mjs",
