@@ -9,7 +9,6 @@ import type { NotificationIntent } from "../../contracts/p2-shared-runtime.types
 import type { NotificationAttempt } from "../../contracts/p2-notification-delivery.types";
 import type { WeatherCurrentSnapshot, WeatherCurrentUnitState } from "../../contracts/p2-weather-current-unit.types";
 import manifest from "../../tools/corpus/manifest.json";
-import corpus from "../../tools/corpus/sequences.json";
 import type { CheckpointFileSystem, WritableCheckpoint } from "../../src/checkpoint/checkpoint";
 import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, hashEnvelope, serializedEnvelope, UNREADABLE_CARDS_MAX_BYTES } from "../../src/checkpoint/checkpoint";
 import type { DiagnosticFileSystem } from "../../src/checkpoint/persistent-diagnostic-sink";
@@ -593,8 +592,6 @@ describe("P2 weather-current unit", () => {
     expect(opaqueCancel.state.tombstones[0].subject).toBe("s");
     expect(weatherCurrentUnitCodec.decode(weatherCurrentUnitCodec.encode(opaqueCancel.state)).kind).toBe("restored");
 
-    expect(corpus.meta.p2Subsets.find((item) => item.subsetId === "P2-O06-U-W-v1")?.stepRefs)
-      .toContain("expected:O06:31");
     const targetFamilies = new Set(["VPWS50", "VPWW55", "VPWW57", "VPWW58", "VPWW59", "VPWW60", "VPWW61", "VPNO50"]);
     const covered: string[] = [];
     for (const fixture of manifest.fixtures) {

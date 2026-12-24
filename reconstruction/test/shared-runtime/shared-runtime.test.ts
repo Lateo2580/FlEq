@@ -209,7 +209,7 @@ const temporary: string[] = [];
 const roots: { diagnostics: { flush(): Promise<void> } }[] = [];
 afterEach(async () => {
   for (const root of roots.splice(0)) await root.diagnostics.flush();
-  for (const path of temporary.splice(0)) await rm(path, { recursive: true, force: true, maxRetries: 3 });
+  for (const path of temporary.splice(0)) await rm(path, { recursive: true, force: true });
 });
 function config() {
   const path = mkdtempSync(join(tmpdir(), "fleq-c3a-runtime-"));

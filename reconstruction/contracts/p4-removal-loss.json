@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "37fbd7f3cf6a175af75067c0ad34efb590b1971d",
-    "sha256": "d5c757cef724e9b2b3d26744e3383591bc43c4b44482cb5c1c054e1b65669409",
+    "sha256": "f4205b548cb2a64dae6b4a451d78e1ae4763f7be23c0a676ac06fd47edab7052",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -461,7 +461,7 @@
           "P4-RL-AC05",
           "P4-RL-AC07"
         ],
-        "behavior": "発注 1。受入条件。(a) 容量の退去で件数が増えた owner の返信の delta が losses を持ち、publisher の mirror と新しい射影の H39 の欄に届く。件数の変わらない返信の delta の losses は null (b) U-F の training・test の lastKnown だけを外す退去と subject の退去で、U-F の退去の語の件数がそれぞれ 1 増え、拒否で戻した仮の state の分は増えない (c) EEW の切断から 10 分の tick の後、H39 の U-E の欄の区間の件数が 1 で最後の区間の from・to が札の区間と同じ (d) LOSS_TALLY_MAX_BYTES が U-F の語を足す前の値と同じ（AC05 (4)。値を固定の数で見る）"
+        "behavior": "発注 1。受入条件。(a) 容量の退去で件数が増えた owner の返信の delta が losses を持ち、publisher の mirror と新しい射影の H39 の欄に届く。件数の変わらない返信の delta の losses は null (b) U-F の training・test の lastKnown だけを外す退去と subject の退去で、U-F の退去の語の件数がそれぞれ 1 増え、拒否で戻した仮の state の分は増えない (c) EEW の切断から 10 分の tick の後、H39 の U-E の欄の区間の件数が 1 で最後の区間の from・to が札の区間と同じ (d) は P4-TEST-UPKEEP-001 で外した（同じ値は seismic-capacity.test.ts が見る）"
       },
       {
         "testId": "P4-RL-T06",

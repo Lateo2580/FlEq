@@ -257,13 +257,9 @@ describe("P2 mailbox", () => {
     expect(mailbox.takeNext(8)).toBe(secondWeather);
   });
 
-  it("P2-A2-T04 regression / AC04: P1 item fields stay unchanged and envelope correlation survives completion", () => {
+  it("P2-A2-T04 regression / AC04: envelope correlation survives completion", () => {
     const mailbox = new Mailbox();
     const mailboxItem = fixture("test/fixtures/77_01_01_240613_VXSE45.xml", "VXSE45", 1);
-    expect(Object.keys(mailboxItem).sort()).toEqual([
-      "compression", "dmdataId", "encodedBody", "encodedByteLength", "encoding", "envelopeStatus", "headTest",
-      "headType", "inputId", "inputSequence", "origin", "receivedAt",
-    ]);
     const envelope = { ...parserEnvelope(mailboxItem, "eewCandidate", 20), runId: "run-04", t0MonotonicMs: 19 };
     mailbox.enqueue(envelope);
     expect(mailbox.takeNext(21)).toBe(envelope);

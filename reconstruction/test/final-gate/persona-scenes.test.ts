@@ -169,19 +169,11 @@ function head(id: string, unit: RuntimeUnitId, headType: string, receivedAtMs: n
     controlDateTime: null, controlStatus: "通常", test: false, editorialOffice: null };
 }
 
-// 製品の定数（composition-root.ts の RECOVERY_GAP_MS〔P3-REC-D-COALESCE=A〕と EEW_CONFIRM_MS〔P3-REC-D-EEW-CONFIRM=B〕）。export されておらず src は
-// 本契約で変えないので、定義の行から読む（値を写すと製品を変えたときに古びる）。行が無ければ例外。
-// 受けるのは整数 1 つか、整数 2 つの 1 回の積（10 * 60_000）だけ。ほかの書き方（** など）は読み違えないよう例外にする。
-function productMs(name: string, source = readFileSync("reconstruction/src/runtime/composition-root.ts", "utf8")): number {
-  const found = new RegExp(`^const ${name} = (\\d[\\d_]*)(?: \\* (\\d[\\d_]*))?;`, "m").exec(source);
-  if (found == null) throw new Error(`${name} is not defined as an integer or a product of two integers in composition-root.ts`);
-  return Number(found[1].replace(/_/g, "")) * Number((found[2] ?? "1").replace(/_/g, ""));
-}
-
 // P4-PWT-AC05 (1)（実不具合 N1.md:30）: AC09 の筋書きにも試行 2 と同じ始まりの操作と、起動の取り直しの空の一覧を渡す。無いと確認状態が全部 startup のまま残る。
 // unit と束は host と同じく startupPlan が契約の区分で決める（telegram.* の無い契約は null で、host も attachRecovery を呼ばない）。本文は取らない。
 // tick は接続から 60 秒（最初の接続のきっかけの取り直しの待ち）と 600 秒（U-E の確認）の 2 点だけ足す。製品は 1 秒ごとに tick するので、無いと
 // 2 つの確認が次の frame の後の tick まで遅れる（R2 の S1 の U-Q・S3 の U-E、実装レビュー）。毎秒にはしない（AC09 の長い筋書きの run の時間）。
+// 2 つの時刻は製品の値の写し。製品の値の両側の境は recovery-adopt.test.ts と P3-ECF-T02 が見る（P4-TUK-AC02 (6)）。
 function connectionLayer(startMs: number, classifications: readonly DmdataClassification[]): Pick<Trial, "dispatches" | "prepare"> & Pick<RunOptions, "everySecond"> {
   const prepare = async (h: Harness) => {
     const walk = startupPlan(classifications, h.root.restoredBoundaries, h.clock().wallTimeMs);
@@ -191,7 +183,7 @@ function connectionLayer(startMs: number, classifications: readonly DmdataClassi
       fetchBody: async (): Promise<BodyResult> => ({ kind: "failed" }) }, walk.starts, Promise.resolve(empty(walk.plan)));
   };
   return { dispatches: [{ atMs: startMs, kind: "watchEewWindow" }, { atMs: startMs, kind: "connected" }], prepare,
-    everySecond: [productMs("RECOVERY_GAP_MS"), productMs("EEW_CONFIRM_MS")].map((ms) => ({ fromMs: startMs + ms, toMs: startMs + ms })) };
+    everySecond: [MINUTE, 10 * MINUTE].map((ms) => ({ fromMs: startMs + ms, toMs: startMs + ms })) };
 }
 
 // ---- P3-FG-D-SCENE-RULE ----
@@ -625,9 +617,6 @@ describe("P4-PERSONA-WALK-TOOLS-001 order 2", () => {
       : { state: "confirmed", confirmedAt }, unconfirmed: confirmedAt == null ? { startup: 1 } : {} });
     expect([items("earthquake"), items("eew")]).toEqual([[row("normal", start + MINUTE), row("training", null), row("test", null)],
       [row("normal", start + 10 * MINUTE), row("training", start + 10 * MINUTE), row("test", null)]]);
-    // 2 点の tick の値の読み: 整数 1 つか 1 回の積だけを受け、** などは例外（実装レビュー r1: 10 ** 3 * 600 を 0 と読んだ）。
-    expect([productMs("X", "const X = 10 * 60_000;"), productMs("X", "const X = 60_000;")]).toEqual([600_000, 60_000]);
-    expect(() => productMs("X", "const X = 10 ** 3 * 600;")).toThrow();
   });
 });
 
