@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "11a8213f30c4afbcf274d5db340a85e7d554c8375231c179b703e201cadd9be2",
+    "sha256": "fa19ff768431a1bf8e7f893de863c2323c25efcc6282adb0b16e38caddb49fc1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -1836,9 +1836,9 @@
           "expectedRef": "expected:O01:98",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «d75ab7eb551715e5» P3-C13-TORNADO-PAIR=A（作者裁定）",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «8692fd01e7f1c62d» P3-C13-TORNADO-PAIR=A（作者裁定）",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:116 «7ca4c058b096a10f» P3-C13-TORNADO-SUBJECT=A（作者裁定）",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:312 «ae64a321eb061c43» Q-NOTICE payload",
@@ -1857,7 +1857,7 @@
           "expectedRef": "expected:O01:99",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «d75ab7eb551715e5» P3-C13-TORNADO-PAIR=A（作者裁定）",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «8692fd01e7f1c62d» P3-C13-TORNADO-PAIR=A（作者裁定）",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:365 «b516dc0781433125» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
             "L2: test/fixtures/19_04_01_140425_VPHW51.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -3063,8 +3063,8 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
             "L1: docs/specs/reconstruction-p0-contracts.md:668 «1c7ec8bbb7f61094» 運用区分隔離",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:146 «7bdc4fcc59ee3fb6» P3-C12-EMPTY=A",
-            "L1: reconstruction/contracts/p3-briefing-unit.json:72 «55e049a697f7c83b» P3-C12-KINDS=A",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:146 «21f25328a1c51763» P3-C12-EMPTY=A",
+            "L1: reconstruction/contracts/p3-briefing-unit.json:72 «834f6891b09578ad» P3-C12-KINDS=A",
             "L1: reconstruction/contracts/p3-briefing-unit.json:273 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-briefing-unit.json:316 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VPBS50_empty.xml:1 «12c29731e40adc0c» Control/Head/Body"
@@ -3259,7 +3259,7 @@
           "expectedRef": "expected:O02:56",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:348 «165fd79a0299f611» Q-ENUM familyTable tornado",
             "L2: test/fixtures/synthetic_VPHW50_tokyo_empty.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -6512,7 +6512,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6» O08",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:116 «7ca4c058b096a10f» P3-C13-TORNADO-SUBJECT=A（作者裁定）",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/19_04_01_140425_VPHW51.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -6530,7 +6530,7 @@
           "expectedRef": "expected:O08:24",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6» O08",
-            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+            "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:29 «5f217de33c64841e» P3-C13-TORNADO-EXPIRY=A（作者裁定）",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:271 «ffab5729a134da6e» Q-NOTICE tornadoRelease",
             "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -15098,8 +15098,8 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
         "L1: docs/specs/reconstruction-p0-contracts.md:668 «1c7ec8bbb7f61094» 運用区分隔離",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:146 «7bdc4fcc59ee3fb6» P3-C12-EMPTY=A",
-        "L1: reconstruction/contracts/p3-briefing-unit.json:72 «55e049a697f7c83b» P3-C12-KINDS=A",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:146 «21f25328a1c51763» P3-C12-EMPTY=A",
+        "L1: reconstruction/contracts/p3-briefing-unit.json:72 «834f6891b09578ad» P3-C12-KINDS=A",
         "L1: reconstruction/contracts/p3-briefing-unit.json:273 «3e79d9ad7584fd38» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-briefing-unit.json:316 «5148e5efded9cf7d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/synthetic_VPBS50_empty.xml:1 «12c29731e40adc0c» Control/Head/Body"
@@ -26328,9 +26328,9 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «d75ab7eb551715e5» P3-C13-TORNADO-PAIR=A（作者裁定）",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «8692fd01e7f1c62d» P3-C13-TORNADO-PAIR=A（作者裁定）",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:116 «7ca4c058b096a10f» P3-C13-TORNADO-SUBJECT=A（作者裁定）",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:312 «ae64a321eb061c43» Q-NOTICE payload",
@@ -26369,7 +26369,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «d75ab7eb551715e5» P3-C13-TORNADO-PAIR=A（作者裁定）",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:131 «8692fd01e7f1c62d» P3-C13-TORNADO-PAIR=A（作者裁定）",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:365 «b516dc0781433125» Q-ENUM revisionOrder",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
         "L2: test/fixtures/19_04_01_140425_VPHW51.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -27253,7 +27253,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1778 «513e4c47ef60e225» O02",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:348 «165fd79a0299f611» Q-ENUM familyTable tornado",
         "L2: test/fixtures/synthetic_VPHW50_tokyo_empty.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
       ],
@@ -27468,7 +27468,7 @@
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6» O08",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:116 «7ca4c058b096a10f» P3-C13-TORNADO-SUBJECT=A（作者裁定）",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:260 «e85a799c4993347b» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
         "L2: test/fixtures/19_04_01_140425_VPHW51.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -27509,7 +27509,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1784 «8e80f76842b785f6» O08",
-        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «c658ab661d279908» P3-C13-TORNADO-FACTS=A",
+        "L1: reconstruction/contracts/p3-local-bulletins-unit.json:136 «654b7f4ba7efe7ac» P3-C13-TORNADO-FACTS=A",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:29 «5f217de33c64841e» P3-C13-TORNADO-EXPIRY=A（作者裁定）",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:271 «ffab5729a134da6e» Q-NOTICE tornadoRelease",
         "L1: reconstruction/contracts/p3-local-bulletins-unit.json:303 «fc2e116de7f1cf66» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",

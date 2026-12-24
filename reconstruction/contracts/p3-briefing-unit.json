@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f219134a012165f26ceb71584a11a15146acb608",
-    "sha256": "1a1f924583d239d38e9376b9de0b63342a1e98e533bdc284b5e309e3ef32d836",
+    "sha256": "1e799141155a96c5a236c886b4c11d9fd6929242577c011af3aa46ebb7ac51ef",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -69,7 +69,7 @@
       },
       {
         "id": "P3-C12-KINDS",
-        "A": "種別はHead/HeadlineのInformation（type「情報タグ」）の各ItemのKind/ConditionのtrimをNFKCで引く完全一致の表: 線状降水帯発生→linearRainObserved、線状降水帯直前→linearRainPredicted、記録雨・記録的短時間大雨→recordRain、短時間大雪→shortSnow。表に無いConditionとConditionの無いKindはunknown（conditionは無ければnull）。情報タグ以外のInformationは読まない（無ければitemsは空）",
+        "A": "種別はHead/HeadlineのInformation（type「情報タグ」）の各ItemのKind/ConditionのtrimをNFKCで引く完全一致の表: 線状降水帯発生→linearRainObserved、線状降水帯直前→linearRainPredicted、記録雨・記録的短時間大雨→recordRain、短時間大雪→shortSnow。表に無いConditionとConditionの無いKindはunknown（conditionは無ければnull）。情報タグ以外のInformationは中身を読まない（情報タグの節が無ければitemsは空。その時に、ほかの見出しの節があれば印を付ける、P4-URS-AC04）",
         "B": "旧築のderiveBriefingTagのとおり語の部分一致で引く（briefing-parser.ts:54の「線状降水帯」＋「直前」など）",
         "recommended": "A",
         "provisional": "A",
@@ -143,7 +143,7 @@
       },
       {
         "id": "P3-C12-EMPTY",
-        "A": "情報タグのInformationが無い報・Conditionの無いKindの報は合法で、itemsが空かunknownのitemのactiveとして採る（fail-bright、P3-C12-KINDS）。Bodyの観測実況が無い報も合法（observationsは空）",
+        "A": "情報タグのInformationが無い報・Conditionの無いKindの報は合法で、itemsが空かunknownのitemのactiveとして採る（fail-bright、P3-C12-KINDS）。ほかの字の見出しの Information がある時は印を付ける（P4-URS-AC04）。Bodyの観測実況が無い報も合法（observationsは空）",
         "B": "requiredStructureInvalidで拒否する",
         "recommended": "A",
         "provisional": "A",
@@ -357,7 +357,7 @@
           {
             "family": "VPBS50",
             "required": "Head/Titleが1個の非空scalar、Head/InfoTypeが発表・訂正・取消のどれか1個（ほかはrequiredStructureInvalid）。非取消で、Head/Headline/Textは0か1個のscalar。Information（type「情報タグ」）の各ItemはKind 1個（Conditionは0か1個のscalar）とAreas 0か1個（各AreaはCode 1個（数字だけ、8 byte以下）とName 1個（非空scalar））。Control/EditorialOfficeは1個の非空scalar（読めなければ空にしてWARN、P3-EF-AC13）。Body/MeteorologicalInfos/MeteorologicalInfo/Itemは各々AreaかStationのどちらか1個（Codeは数字だけ8 byte以下、Nameは非空scalar）、読むPart（EventPart・PrecipitationPart・SnowfallDepthPart）は各Propertyに0か1個。値は空か`-?[0-9]{1,6}(\\.[0-9]{1,3})?`、Timeは`YYYY-MM-DDThh:mm:ss±hh:mm`の25文字か欠落、unit属性は8文字以下で制御文字・孤立したサロゲートを含まない（切らずに、外れればrequiredStructureInvalid。受理とdecodeで同じ）",
-            "legalMissing": "取消はBodyとHeadlineを読まない（無くてよい）。Headline/Text（無ければheadlineは空文字）、情報タグのInformation（無ければitemsは空、P3-C12-EMPTY）、Kind/Condition（無ければunknown）、Areas、Body（無ければobservationsは空）、Partの値（無ければvalue null）、Time、unit・type・condition属性は欠落してよい。読むPart以外のProperty、情報タグ以外のInformation、TargetDateTime、InfoKind、AreaのStatus、Locationは読まず、形も確かめない",
+            "legalMissing": "取消はBodyとHeadlineを読まない（無くてよい）。Headline/Text（無ければheadlineは空文字）、情報タグのInformation（無ければitemsは空、P3-C12-EMPTY）、Kind/Condition（無ければunknown）、Areas、Body（無ければobservationsは空）、Partの値（無ければvalue null）、Time、unit・type・condition属性は欠落してよい。読むPart以外のProperty、情報タグ以外のInformation、TargetDateTime、InfoKind、AreaのStatus、Locationは読まず、形も確かめない。情報タグの節が無い報だけ、ほかの Information の見出しの字を見て印を付ける（P4-URS-AC04）",
             "invalid": "ItemのKindが1個でない、観測のItemにAreaもStationも無い・両方ある、unit属性の形の外、Area・StationのCodeが数字でない・長さの外、名前（areaName・EditorialOffice・condition・label）が空か制御文字（U+0000〜U+001F、U+007F）か孤立したサロゲートを含む、titleが制御文字か孤立したサロゲートを含む、headlineが改行（U+000A・U+000D）以外の制御文字か孤立したサロゲートを含む、値・Timeの形の外、子要素を持つscalar（requiredStructureInvalid）。item・区域・観測の上限を超えた分は拒否せず捨てる（P3-C12-BOUNDS）。ただし観測（Bodyの観測実況のArea・Station・Code・名前・label・値・Time・unit）、EditorialOffice、情報タグのconditionの読めない所は報を断らず、WARNを1件出して受け取る（観測は捨ててtruncated、官署は空、conditionはnullでkind unknown。P3-EF-AC13、H51のB）"
           },
           {

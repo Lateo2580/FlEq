@@ -138,9 +138,12 @@ function parseBriefing(material: DecodedMaterial): ParseResult {
     const informations = children(headlines[0] ?? null, "Information");
 
     if (headType === "VPBS50") {
-      // P3-C12-FACTS=A: 情報タグの各 Item（Kind 1 個、Condition 0 か 1 個、Areas 0 か 1 個）。ほかの Information は読まない。
+      // P3-C12-FACTS=A: 情報タグの各 Item（Kind 1 個、Condition 0 か 1 個、Areas 0 か 1 個）。ほかの Information は中身を読まない。
       const read: BriefingItem[] = [];
-      for (const item of informations.filter((node) => attribute(node, "type") === "情報タグ").flatMap((node) => children(node, "Item"))) {
+      const tags = informations.filter((node) => attribute(node, "type") === "情報タグ");
+      // P4-URS-AC04: 情報タグの節が無く、ほかの見出しの節だけがある報は、情報タグの無い正しい報と分けて印を付ける。
+      if (tags.length === 0) for (const node of informations) warn("condition", "requiredStructureInvalid", node);
+      for (const item of tags.flatMap((node) => children(node, "Item"))) {
         const kinds = children(item, "Kind"), conditions = children(kinds[0] ?? null, "Condition"), areaNodes = children(item, "Areas");
         if (kinds.length !== 1 || conditions.length > 1 || areaNodes.length > 1) invalid = true;
         const raw = conditions.length === 0 ? null : scalar(conditions[0]);

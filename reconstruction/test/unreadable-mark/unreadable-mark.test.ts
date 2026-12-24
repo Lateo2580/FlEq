@@ -506,4 +506,30 @@ describe("P4-UNREADABLE-SECTION-001: a section under an unknown heading is marke
     const blind = R.send(first, L4, (xml) => rename("水位・流量情報")(R.retime("2025-08-11T03:00:00+09:00")(xml)));
     expect([blind.intents, R.send(blind.state, L4, R.retime("2025-08-11T03:10:00+09:00")).intents]).toEqual([[], []]);
   });
+
+  it("P4-URS-T04 acceptance / P4-URS-AC04: U-V, U-M, U-B and U-Y mark their unknown headings; a warning without the tag section stays unmarked", () => {
+    const volcano = (name: string, type: string) => V.send(V.emptyState(), name, (xml) => xml.replace(`<VolcanoInfo type="${type}">`, () => '<VolcanoInfo type="（＠）">'));
+    const land = volcano("45_01_01_200522_VFVO50", "噴火警報・予報（対象市町村等）"), eruption = volcano("67_01_01_140927_VFVO56", "噴火速報（対象市町村等）");
+    const marine = volcano("46_01_01_170103_VFSVii", "火山現象に関する海上警報・海上予報（対象海上予報区）"), sea = marine.state.alerts[0];
+    const BULLETIN = "44_01_01_151008_VFVO51", unlisted = rename("火山の状況に関する解説情報（対象火山）");
+    const bulletin = V.send(V.emptyState(), BULLETIN, unlisted);
+    const tornado = M.send(M.emptyState(), "19_01_01_091210_VPHW50", rename("竜巻注意情報（一次細分区域等）"));
+    const tag = B.send(B.emptyState(), "synthetic_VPBS50_fallback-tag");
+    expect([marked(land, land.state.alerts[0]), marked(eruption, eruption.state.eruptions[0]),
+      marked(marine, { unreadable: sea.effective === "active" ? sea.marineUnreadable : undefined }), marked(bulletin, bulletin.state.bulletins[0]),
+      marked(tornado, tornado.state.tornado[0]), marked(tag, tag.state.currents[0])]).toEqual([
+      part("対象市町村等", "VolcanoInfo"), part("対象市町村等", "VolcanoInfo"), part("対象海上予報区", "VolcanoInfo"), part("bulletinVolcano", "Information"),
+      part("area", "Information"), [["requiredStructureInvalid"], [["condition", "requiredStructureInvalid", '<Information type="その他情報">']]]]);
+    // 台風は今と同じく WARN を出さない。
+    for (const [from, to, raw] of [["<Type>階級</Type>", "<Type>（＠）</Type>", "<Property>"], ['<WarningAreaPart type="強風域">', '<WarningAreaPart type="（＠）">', '<WarningAreaPart type="（＠）">']]) {
+      const typhoon = Y.send(Y.emptyState(), "10_05_01_200826_VPTW60", (xml) => xml.replace(from, to)), record = typhoon.state.analysis[0];
+      expect([marked(typhoon, record), record.effective === "active" && record.truncated]).toEqual([[[], [["frame", "requiredStructureInvalid", raw]]], true]);
+    }
+    const untagged = B.send(B.emptyState(), "82_01_01_260324_VPBS50", (xml) => xml.replace(/<Information type="情報タグ">[\s\S]*?<\/Information>/, ""));
+    expect(marked(untagged, untagged.state.currents[0])).toEqual([[], null]);
+    // 火山の解説の印は、通知の比べで火山の一覧に結び付く: 正しい報 → 読めない報 → 正しい報の知らせは初めの 1 回だけ。
+    const later = (minutes: number) => V.retime(`2015-10-08T16:${minutes}:00+09:00`);
+    const first = V.send(V.emptyState(), BULLETIN), second = V.send(first.state, BULLETIN, (xml) => unlisted(later(10)(xml))), third = V.send(second.state, BULLETIN, later(20));
+    expect([first, second, third].map((step) => [step.decisions[0].decision, step.intents.length > 0])).toEqual([["changed", true], ["changed", false], ["changed", false]]);
+  });
 });
