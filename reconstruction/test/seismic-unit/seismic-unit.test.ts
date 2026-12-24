@@ -610,13 +610,13 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     expect(seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(infinite.state))) as JsonValue).kind).toBe("restored");
 
     // P4-QR-T02: 保存の code の重複も受信と同じ線（市町村だけ通す、P4-QR-AC01 (3)）。
-    const doubled = (level: string) => {
-      const saved = JSON.parse(JSON.stringify(seismicUnitCodec.encode(send(emptyState(), F.s53a).state)));
-      const items: Row[] = saved.earthquakes[0].contributions[0].intensity.items;
-      items.push(items.find((item) => item.level === level)!);
-      return seismicUnitCodec.decode(saved).kind;
+    const whole = send(emptyState(), F.s53a).state, event = whole.earthquakes[0], report = event.contributions[0], intensity = report.intensity!;
+    const doubled = (level: "city" | "pref" | "area" | "station") => {
+      const items = [...intensity.items, ...intensity.items.filter((item) => item.level === level).slice(0, 1)];
+      expect(items.length, level).toBe(intensity.items.length + 1);
+      return seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode({ ...whole, earthquakes: [{ ...event, contributions: [{ ...report, intensity: { ...intensity, items } }] }] })))).kind;
     };
-    expect(["city", "pref", "area", "station"].map(doubled)).toEqual(["restored", "invalid", "invalid", "invalid"]);
+    expect((["city", "pref", "area", "station"] as const).map(doubled)).toEqual(["restored", "invalid", "invalid", "invalid"]);
 
     const restoredAt = Date.parse("2026-07-28T16:37:30+09:00");
     const restored = reduceSeismicUnit(emptyState(), { kind: "restore", persisted: seismicUnitCodec.encode(state), clock: clock(restoredAt) });

@@ -475,6 +475,14 @@ describe("P4-DW-T09 acceptance: values added to the EEW card and the quake rows"
     const quake = receiveQuake(emptyQuake(), decodeFixture("32-35_07_06_240613_VXSE53"), clock(Date.parse("2009-08-11T05:13:15+09:00")));
     const sent = projected(await wire({ quake: quake.state }, quake.displayChanges, null)).snapshot.current.earthquake.wire;
     expect(sent.composites[0].areas.filter(([code]) => code === "2520300")).toEqual([["2520300", 3]]);
+    // 弱い市町が先に来ても重い方（2 つの震度を入れ替えた写し）。
+    const swapped = receiveQuake(emptyQuake(), decodeFixture("32-35_07_06_240613_VXSE53", (xml) => xml
+      .replace("<Name>長浜市</Name><Code>2520300</Code><MaxInt>3<", "<Name>長浜市</Name><Code>2520300</Code><MaxInt>2<")
+      .replace("<Name>余呉町</Name><Code>2520300</Code><MaxInt>2<", "<Name>余呉町</Name><Code>2520300</Code><MaxInt>3<")), clock(Date.parse("2009-08-11T05:13:15+09:00")));
+    expect(swapped.state.earthquakes[0].contributions[0].intensity!.items.filter((item) => item.code === "2520300").map((item) => item.maxInt))
+      .toMatchObject([{ value: 2 }, { value: 3 }]);
+    expect(projected(await wire({ quake: swapped.state }, swapped.displayChanges, null)).snapshot.current.earthquake.wire.composites[0].areas
+      .filter(([code]) => code === "2520300")).toEqual([["2520300", 3]]);
     expect(sent.rows).toMatchObject([{ eventId: "20090811050711", maxInt: 7 }]);
     expect(sent.daily.map((item) => Object.keys(item).sort())).toEqual(sent.daily.map(() => ["count", "droppedOld", "operation"]));
   });
