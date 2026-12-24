@@ -435,6 +435,16 @@ describe("P2 weather-current unit", () => {
     const cleared = reduceWeatherCurrentUnit(training, { kind: "coverageConfirmed", operation: "normal",
       family: "VPWW57", subject: record.target.subject, affectedScope: record.target.affectedScope, clock: clock(NOW, 2) });
     expect(cleared.state.freshness).toEqual([]);
+    // P4-WH-T02 (a)（P4-WH-AC02 (1)）: 福井に付いた疑いは、金沢の読めない新しい報の後も残る。
+    const vpww55 = (office: string, time: string, inputId: string, status?: string) => decodeFixture("18_00_01_260830_VPWW55_fukui_L5", "VPWW55", (xml) => {
+      const moved = atTime(xml, time).replace("<EditorialOffice>福井地方気象台<", `<EditorialOffice>${office}<`);
+      return status == null ? moved : replaceBodyStatus(moved, status);
+    }, inputId);
+    let offices = emptyState();
+    for (const [office, id] of [["福井地方気象台", "fukui"], ["金沢地方気象台", "kanazawa"]]) offices = receive(offices, vpww55(office, "2026-08-30T07:00:00+09:00", id)).state;
+    for (const [office, id] of [["福井地方気象台", "fukui-bad"], ["金沢地方気象台", "kanazawa-bad"]]) offices = receive(offices, vpww55(office, "2026-08-30T07:10:00+09:00", id, "未知")).state;
+    expect(offices.freshness.map((item) => [item.target.subject, item.freshnessSuspect])).toEqual([
+      ["normal/VPWW55/福井地方気象台", true], ["normal/VPWW55/金沢地方気象台", true]]);
   });
 
   // acceptance（P3-VM-AC03・AC04）: 同じ時刻（Head と Control/DateTime が同じ）の中身の違う報は current を残し、monitor の unknown と系列の未確認の印を
@@ -450,6 +460,10 @@ describe("P2 weather-current unit", () => {
     expect(restored.kind === "restored" && restored.state.unconfirmed).toEqual(held.state.unconfirmed);
     const cancelled = receive(held.state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57", (xml) => cancellation(xml, "2020-06-22T23:00:00+09:00"), "cancel"));
     expect([cancelled.decisions[0].decision, cancelled.state.unconfirmed]).toEqual(["changed", []]);
+    // P4-WH-T02 (b)（P4-WH-AC02 (2)）: 1 分前の報が遅れて着いても、印と今の値は変わらない。
+    const late = receive(held.state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57", (xml) => atTime(xml, "2020-06-22T22:59:00+09:00"), "late"));
+    expect([late.decisions[0], late.state.unconfirmed.map((item) => item.inputId), late.state.partials]).toEqual([
+      expect.objectContaining({ decision: "unchanged", reason: "stale" }), ["same-time"], held.state.partials]);
   });
 
   // 実不具合の再発防止（K7 発注 2b のレビュー、P3-VM-AC04）: 全国の subject が入れ替わって前の系列が state から消えたら、その印も消す。

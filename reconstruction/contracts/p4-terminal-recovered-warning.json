@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
-    "sha256": "2015cddff9ea04a471c37ebf44f8d7802835710df82b83f07273f820849f50ce",
+    "sha256": "b46b490407e64f1a22009cc2cbc32620217ab61687a15abfe45319174c310e0c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -552,10 +552,10 @@
           "reconstruction/src/units/nankai/nankai-unit.ts:309 «3dd0b4f2c3bc23a2»",
           "reconstruction/src/units/nankai/nankai-unit.ts:533 «c6753cbcefc0354d»",
           "reconstruction/src/units/landslide/landslide-unit.ts:277 «e8afc5291a8206af»",
-          "reconstruction/src/domains/weather-current/weather-current.ts:597 «e0bfbfbe9dc24a90»",
+          "reconstruction/src/domains/weather-current/weather-current.ts:612 «e0bfbfbe9dc24a90»",
           "reconstruction/src/units/weather-current/weather-current-public.ts",
           "docs/specs/cli-terminal-output.md",
-          "reconstruction/src/domains/weather-current/weather-current.ts:638 «de12de6dba76255e»"
+          "reconstruction/src/domains/weather-current/weather-current.ts:653 «de12de6dba76255e»"
         ]
       },
       {

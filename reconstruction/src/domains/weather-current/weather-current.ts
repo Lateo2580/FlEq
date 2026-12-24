@@ -285,16 +285,31 @@ function validateMaterial(material: DecodedMaterial): CandidateResult {
     return refuse("requiredStructureInvalid");
 
   // ここまで来た VPNO50 以外では、各 Item は Area をちょうど 1 つ持つので、areas[i] と itemKinds[i] は items[i] のもの。
-  const rows: Record<string, JsonValue> = {};
+  const rows: Record<string, readonly WarningRow[]> = {};
   let at = 0;
   for (const warning of warnings) for (let count = elements(warning, "Item").length; count > 0; count--, at++) {
-    const token = scopeToken([familyValue, scope, office, attribute(warning, "type")[0], codesOf(checked.areas[at])[0]!]);
+    const token = scopeToken([familyValue, scope, office, attribute(warning, "type")[0], codesOf(checked.areas[at])[0]!]), earlier = rows[token] ?? [];
     rows[token] = itemKinds[at].map(({ status, code, names }) => ({ status: status[0]!,
       code: code.length === 0 ? null : code[0],
       name: names.length === 1 ? scalar(names[0]) : null }));
+    rows[token] = oneRowPerCode([...rows[token], ...earlier]);
   }
   return { kind: "accepted", candidate: { ...base, phenomena: rows,
     affectedScope: cancelling || scope === "national" ? base.affectedScope : normalizeScopes(Object.keys(rows)) } };
+}
+
+type WarningRow = Readonly<{ status: string; code: string | null; name: string | null }>;
+// P4-WH-AC01 (2): 同じ番号の行は 1 つにし、発表中の行を残す。どちらとも決まらなければ rows の先の行（P4-WH-D-DUP-TIE）なので、呼ぶ側は後の Item の行を先に並べる。
+// 番号は 2 桁か null なので、kept は 101 行を越えない。
+function oneRowPerCode(rows: readonly WarningRow[]): readonly WarningRow[] {
+  const active = (row: WarningRow) => row.code !== "00" && row.status !== "解除" && row.status !== "発表警報・注意報はなし";
+  const kept: WarningRow[] = [];
+  for (const row of rows) {
+    const at = kept.findIndex((item) => item.code === row.code);
+    if (at < 0) kept.push(row);
+    else if (active(row) && !active(kept[at])) kept[at] = row;
+  }
+  return kept;
 }
 
 function nextWeatherCurrentDeadline(state: WeatherCurrentUnitState): RuntimeUnitDeadline | null {
