@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7d458fbfc4c126e18cd1881cf4a5cc1832b1a78a",
-    "sha256": "1b87aa636b51a7fb2be2e294f1639d239633e482b1c8609b0d5e005ffcd597ee",
+    "sha256": "fc40fdbf40ff4739e1640bef08ef305af5f17bf86527562ced8f119c3629bb1a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -338,7 +338,7 @@
           "reconstruction/contracts/p3-weather-light-step2.json:486 «b084586081363297»",
           "reconstruction/contracts/p3-measure-harness.json:9 «e9ca342feffa0c5b»",
           "reconstruction/test/eew-e01/evidence/p3-harness/manifest-e05p.json:17 «4a382cabfdfbbf4d»",
-          "reconstruction/contracts/p3-measure-harness.json:4 «57ff109b994fb33e»",
+          "reconstruction/contracts/p3-measure-harness.json:4 «fe738cbd84d1f583»",
           "reconstruction/src/measurement/eew-e01/frozen.ts:171 «97a134ad9cb5b784»"
         ]
       },

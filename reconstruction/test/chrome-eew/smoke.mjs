@@ -468,7 +468,7 @@ async function checkIntensityBounds() {
     ["632", intensity(value.four, value.missing), "4", token("--int-4")],
     ["752", intensity(value.four, value.unknown), "4〜不明", token("--fg-faint")],
     ["751", intensity(value.range, value.range), "5弱以上", token("--fg-faint")]];
-  const current = { ...CUR43, prediction: { maximum: intensity(value.four, value.unknown), areaCoverage: "present",
+  const current = { ...CUR43, prediction: { maximum: intensity(value.four, value.unknown),
     areas: areas.map(([code, item]) => ({ code, intensity: item })) } };
   await publish(withCurrent(S43, [current], "smoke:bounds"));
   const rows = await texts("#cards .eew-card-area");

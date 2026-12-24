@@ -67,13 +67,13 @@ describe("P3-VIEW-ALERT-TEXT-001 EEW", () => {
     expect(JSON.stringify(eewUnitCodec.encode(first.state))).not.toContain("高知県西部");
   });
 
-  it("P3-VAT-T03 contractBoundary / AC03: the wrapped domain bytes decide full and summary, with and without a retained prediction", async () => {
+  it("P3-VAT-T03 contractBoundary / AC03: the wrapped domain bytes decide full and summary, for one report and for two families", async () => {
     const at = 1_780_650_000_000, now = { wallTimeMs: at, monotonicMs: 1 }, time = "2026-06-05T18:00:00+09:00";
-    const report = (transform: (xml: string) => string) => eewReport("20260605180000", "normal", "77_01_26_240613_VXSE45", (xml) => transform(grown(atTime(xml, time), 188)));
+    const report = (file: string) => received("run", eewReport("20260605180000", "normal", file, (xml) => grown(atTime(xml, time), 188)), now);
     const started = await startup(now);
     const base = await step(started.state, received("run", decode("81_02_01_260605_VPWP50_high_severity", "VPWP50"), now));
-    const known = await step(base.state, received("run", report((xml) => xml), now));
-    const unknown = await step(known.state, received("run", report((xml) => nextReport(xml).replace(/<(From|To)>[^<]*<\/(From|To)>/g, "<$1>不明</$1>")), now));
+    const known = await step(base.state, report("77_01_26_240613_VXSE45"));
+    const both = await step(known.state, report("37_01_02_240613_VXSE43"));
     // 全体を 1 MiB 越えにする（U-F の区域 Code の水増し、boundaries.test.ts と同じ形）。
     const overflowing = (state: RuntimeState) => {
       const subject = state.units["U-F"].subjects[0], strings = [...subject.strings];
@@ -83,17 +83,17 @@ describe("P3-VIEW-ALERT-TEXT-001 EEW", () => {
       const value: RuntimeState = { ...state, units, views: { ...state.views, "U-F": { ...toWeatherTimeseriesView(timeseries), contentRevision: "1" } } };
       return projected(projectSnapshot(projectionInput({ state: value, outcomes: [], displayChanges: allSubjects(value) }, at), null));
     };
-    const full = overflowing(known.state), held = overflowing(unknown.state);
+    const full = overflowing(known.state), two = overflowing(both.state);
     const domain = full.state.domains.eew;
     expect(domain.utf8Bytes).toBe(Buffer.byteLength(JSON.stringify(domain.full)));
     expect(domain.utf8Bytes).toBeLessThanOrEqual(65_536);
     expect(full.snapshot.current.eew.delivery).toBe("full");
     expect(domain.full.view.current[0].reportAreas).toHaveLength(188);
-    for (const key of ["prediction", "retainedPrediction"]) expect(domain.full.view.subjects[0].facts).not.toHaveProperty(key);
+    expect(domain.full.view.subjects[0].facts).not.toHaveProperty("prediction");
     expect(known.outcomes.flatMap(({ outcome }) => outcome.kind === "accepted" ? outcome.subjects : [])[0].facts).toHaveProperty("prediction");
-    expect(held.state.domains.eew.full.view.current[0].retainedPrediction).not.toBeNull();
-    expect(held.state.domains.eew.utf8Bytes).toBeGreaterThan(65_536);
-    expect(held.snapshot.current.eew.delivery).toBe("summary");
+    expect(two.state.domains.eew.full.view.current.map((item) => item.reportAreas.length)).toEqual([188, 188]);
+    expect(two.state.domains.eew.utf8Bytes).toBeGreaterThan(65_536);
+    expect(two.snapshot.current.eew.delivery).toBe("summary");
   });
 });
 

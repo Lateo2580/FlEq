@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "bf95b8a365fdc82ff297e0dc91fa79a2a7ea7815",
-    "sha256": "ba8728173b56ae0f31636ea6082d0150aca5e468129c9c2b934743bd36a51d41",
+    "sha256": "c8ac1f8c466d238a1ac4a59deaf399f25cf6a4fbfaf33517ea3b2fdedbb8f854",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -365,7 +365,7 @@
       },
       {
         "id": "P3-LIFE-AC09",
-        "requirement": "既存条文の読み替え（旧契約の本文は変えない）: (1) P2-A4-AC06の「15秒の絶対TTL、familyごと三区分合算512 subject、取消・終端・shutdown」へcurrentの10分・gateの24時間の期限とdeadlineでの回収を足して読む。512の上限とRES-02の退去規則・capacityExceededの形は変えない（24時間内に512件を超えるnormal EventIDは従来どおりcapacityExceeded）。(2) P2-A4-AC02の「current失効」はSEM-01の失効を指す（retainedPredictionも除く）。(3) Q-NOTICE.duplicateCorrectionの「予測震度」の比較は、currentが無くgateがある場合はgateの比較材料で行う（AC04）。(4) Q-NOTICE.latchRules.lifetimeのlatchは印としてgateと別の寿命（P3-NOTICE-LEDGER-001のP3-NL-AC04の(6)）。evidenceUnknownUntilは復元の10分だけ（前は「最後のowner退去」とevidenceUnknownUntilの「回収」にgateの期限回収を含めた、AC01）。(5) P2-WEATHER-TIMESERIES-UNIT-001のP2-A6-RET-02（7日）とstorageRule「retainUntilはsubjectの最新採用報のReportDateTime＋7日」をP3-LIFE-RET-02の式へ、P2-A6-AC04の「7日retention」とcodecの検査をAC06へ読み替える。P2-A6-SEM-01（activeは原報のperiodで評価、7日をactive期限へ流用しない、復元で延長しない）は維持する。(6) P2-A4-AC10（R20）: 期限による失効・horizonのstaleはcurrentEstablished=nullで、根拠を作らない。",
+        "requirement": "既存条文の読み替え（旧契約の本文は変えない）: (1) P2-A4-AC06の「15秒の絶対TTL、familyごと三区分合算512 subject、取消・終端・shutdown」へcurrentの10分・gateの24時間の期限とdeadlineでの回収を足して読む。512の上限とRES-02の退去規則・capacityExceededの形は変えない（24時間内に512件を超えるnormal EventIDは従来どおりcapacityExceeded）。(2) P2-A4-AC02の「current失効」はSEM-01の失効を指す。(3) Q-NOTICE.duplicateCorrectionの「予測震度」の比較は、currentが無くgateがある場合はgateの比較材料で行う（AC04）。(4) Q-NOTICE.latchRules.lifetimeのlatchは印としてgateと別の寿命（P3-NOTICE-LEDGER-001のP3-NL-AC04の(6)）。evidenceUnknownUntilは復元の10分だけ（前は「最後のowner退去」とevidenceUnknownUntilの「回収」にgateの期限回収を含めた、AC01）。(5) P2-WEATHER-TIMESERIES-UNIT-001のP2-A6-RET-02（7日）とstorageRule「retainUntilはsubjectの最新採用報のReportDateTime＋7日」をP3-LIFE-RET-02の式へ、P2-A6-AC04の「7日retention」とcodecの検査をAC06へ読み替える。P2-A6-SEM-01（activeは原報のperiodで評価、7日をactive期限へ流用しない、復元で延長しない）は維持する。(6) P2-A4-AC10（R20）: 期限による失効・horizonのstaleはcurrentEstablished=nullで、根拠を作らない。",
         "evidenceRefs": [
           "reconstruction/contracts/p2-eew-unit.json",
           "reconstruction/contracts/p2-weather-timeseries-unit.json"

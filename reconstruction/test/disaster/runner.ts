@@ -645,14 +645,14 @@ type SceneOptions = Readonly<{ times: readonly number[]; write: (scene: SceneCap
 type SceneResult = Readonly<{ attempts: readonly SceneAttempt[]; newSubjects: readonly number[]; deadlines: readonly number[] }>;
 type Dispatch = Readonly<{ atMs: number; kind: "watchEewWindow" | "connected" | "connectionLost" }> | Readonly<{ atMs: number; kind: "frame"; frame: Frame }>;
 
-// 画面に出ない欄（識別子・出どころ・版・コード・時刻以外の生の文字列・保持の期限・EEW の前の報の予測）。時刻の生の文字列（*TimeRaw）と、見出しや札に効く
+// 画面に出ない欄（識別子・出どころ・版・コード・時刻以外の生の文字列・保持の期限）。時刻の生の文字列（*TimeRaw）と、見出しや札に効く
 // infoTypeRaw（訂正・取消）・maxIntChangeReasonRaw（最大予測震度が変わった理由）は画面に効くので残す。
 const SHOWN_RAW = new Set(["infoTypeRaw", "maxIntChangeReasonRaw"]);
 // U-W の codes は警報の段（Kind/Code）ごとの区域の数で、画面の「ほかにレベル4〜2 が N 市町」の元になるので残す（ほかの unit の codes はコードの列）。
 const SHOWN_CODES = new Set(["weatherCurrent"]);
 const HIDDEN = new Set(["source", "sources", "subjects", "subject", "eventId", "unit", "family", "inputId", "origin", "semanticRevision", "contentRevision", "id",
   "changedFields", "code", "codes", "parentCode", "areaCode", "kindCode", "controlDateTimeRaw", "counted", "revision", "establishedBy", "strongHold",
-  "retainUntil", "validUntil", "depthConflict", "retainedPrediction"]);
+  "retainUntil", "validUntil", "depthConflict"]);
 // 一覧の件数の上限（D1 夜の画面に載る量。EEW は大カードの予測地域 1 ページ 3 行と小カード 6 枚、今日の地震は 4 行）。表に無い一覧は 5 件。
 const SCREEN_LIMITS: Readonly<Record<string, number>> = { "eew.current": 6, "eew.areas": 3, "eew.reportAreas": 3, "earthquake.earthquakes": 4,
   "earthquake.recent": 4, "earthquake.items": 5, "tsunami.forecasts": 3, "tsunami.areas": 10, "tsunami.stations": 5, "tsunami.estimations": 5,
