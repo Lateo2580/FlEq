@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "d9990053b44496fd54fa6995148e2a04a5a9c9a3",
-    "sha256": "dfeee70c6fd1d7fa448c8b5d86ee26317788cf6e37475f875634ea5868a9aaea",
+    "sha256": "61cbc9ebdf93c8ac5ed5cc2a5c4bc83bdb78321d72c6f2b96f69270a8006e0d1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -67,7 +67,7 @@
         "notProvidedは形式上存在しない状態でありnormalの根拠にしない",
         "必須sourceのmissingはoperationMissing、不正値はoperationInvalid、source間矛盾はoperationMismatch、一意化不能はoperationAmbiguousでrejectedにする",
         "resolved operationと取得起源を混同せず、replayをtestへ、recoveryをnormalへ補完しない",
-        "拒否時は業務state・watermark・通知を変更せず、診断に三sourceの有界な値・存在状態を残す"
+        "拒否時は業務state・watermark・通知を変更せず、拒否の結果に三sourceの値・存在状態を持たせる。file に残す診断は理由の語だけ（P4-DECODE-PATH-001）"
       ],
       "propagation": [
         "ReportRef", "semantic input", "subject identity", "current", "gate/watermark",
@@ -137,8 +137,8 @@
     "publicFunctions": [
       "resolveOperation(OperationEvidence): OperationResolution",
       "decodeMaterial(ParserMailboxItem): ParserMailboxResult（P3-VERSION-MATERIAL-001: DecodedMaterialにControl/DateTimeのcontrolDateTimeRaw〔AC01〕、ParserMailboxItemにdmdataの電文のdmdataId〔AC06〕を足した。P3-VM-AC09(9)により統合担当が改訂）",
-      "classifyMaterial(DecodedMaterial): route/family/material metadata（P3-RECOVERY-001の発注1: 区分の判定familyFor(headType: string): stringをdecode-material.tsからexport { … }の形で足した。取り直しの束を購読している区分の型だけで作るため、P3-REC-AC02(6)。P1-T04はexport { … }の形を数えないので試験は変えない）",
-      "recordParserDiagnostic(ParserDiagnostic): void",
+      "familyFor(headType: string): string（classifyMaterial は P4-DECODE-PATH-001 が消した。P3-RECOVERY-001の発注1: 区分の判定familyForをdecode-material.tsからexport { … }の形で足した。取り直しの束を購読している区分の型だけで作るため、P3-REC-AC02(6)。P1-T04はexport { … }の形を数えないので試験は変えない）",
+      "recordParserDiagnostic は P4-DECODE-PATH-001 が消した。file に残す診断は projectParserDiagnostic（P2-CHECKPOINT-SHUTDOWN-001）",
       "ingestXmlData(IngressInput): accepted{item: ParserMailboxItem} | rejected{diagnostic: ParserDiagnostic}（P3-RECOVERY-001の発注1: control.statusから運用区分への写しoperationOf(status: unknown): Operation | undefinedをingress.tsからexport { … }の形で足した。WSの枝と一覧の頭ListHead.operationが共有する1か所、P3-REC-AC01。P1-T04は数えない）",
       "parserLimits: B04 の byte・構造上限（RES-05〜07 と Q-LIMIT 採用値）",
       "parserMailboxLimits: B05 型境界の件数・byte 上限（RES-01〜04）"
@@ -518,7 +518,7 @@
       {
         "id": "P1-RET-02",
         "target": "parser diagnostics",
-        "limit": "finite ring; persistence follows P1-RES-08 and P1-RES-09",
+        "limit": "file に残す側だけ（メモリの中の記録は P4-DECODE-PATH-001 が消した）; P1-RES-08 and P1-RES-09",
         "source": "§7.9 B15"
       }
     ],
@@ -530,9 +530,9 @@
       { "id": "P1-RES-05", "target": "WS frame", "limit": 8388608, "unit": "bytes", "scope": "reject before mailbox", "source": "§7.2" },
       { "id": "P1-RES-06", "target": "REST body", "limit": 8388608, "unit": "bytes", "scope": "replaces legacy 4 MiB limit", "source": "§7.2" },
       { "id": "P1-RES-07", "target": "expanded body", "limit": 10485760, "unit": "bytes", "scope": "abort expansion beyond limit", "source": "§7.2" },
-      { "id": "P1-RES-08", "target": "diagnostic queue", "limit": 256, "unit": "items", "scope": "includes in-flight", "source": "§7.9" },
-      { "id": "P1-RES-09", "target": "diagnostic queue", "limit": 1048576, "unit": "bytes", "scope": "includes in-flight", "source": "§7.9" },
-      { "id": "P1-RES-10", "target": "diagnostic line", "limit": 8192, "unit": "bytes", "scope": "truncate with reason; no raw XML/token", "source": "§7.9" }
+      { "id": "P1-RES-08", "target": "diagnostic queue", "limit": 256, "unit": "items", "scope": "includes in-flight; file へ書く列（persistent-diagnostic-sink.ts）", "source": "§7.9" },
+      { "id": "P1-RES-09", "target": "diagnostic queue", "limit": 1048576, "unit": "bytes", "scope": "includes in-flight; file へ書く列（persistent-diagnostic-sink.ts）", "source": "§7.9" },
+      { "id": "P1-RES-10", "target": "diagnostic line", "limit": 8192, "unit": "bytes", "scope": "truncate with reason; no raw XML/token; file へ書く 1 行（persistent-diagnostic-sink.ts）", "source": "§7.9" }
     ],
     "workDeadline": null,
     "persistenceUnits": [],

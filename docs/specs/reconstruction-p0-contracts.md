@@ -381,7 +381,7 @@ nextDeadline(state): Deadline | null
 | B12 `cli-commands` | CLI/REPL を typed command に変換 | B01、command port | §11、O10。無効入力で副作用なし | command deadline。domain state を直接変更しない |
 | B13 `terminal-output` | 採用した意味事実の整形、stdout への有界配送 | B01、表示用値処理 | §11、O02。特殊値と取消を保持 | 出力滞留上限。受理完了条件にしない |
 | B14 `filter-template` | 採用した DSL の構文・型・評価 | B01、出力 DTO | §11。既存文法、表示専用制限、未知 field 拒否 | 式サイズ・深さ上限。通知・受理状態へ作用しない |
-| B15 `diagnostics` | reason、遅延、進捗、保存・容量・接続状態 | B01、小さい log sink | O04/O09/O10/O11。凍結・欠落を観測 | 有限 ring と保持上限付きログ。raw/token を通常記録しない |
+| B15 `diagnostics` | reason、遅延、進捗、保存・容量・接続状態 | B01、小さい log sink | O04/O09/O10/O11。凍結・欠落を観測 | 有限の書き込み待ちと保持上限付きログ。raw/token を通常記録しない |
 
 ### 3.4 意味18モジュール
 
@@ -1225,7 +1225,7 @@ sink 失敗は受理を止めず、main の小さい状態表示と stderr に�
 
 token・認証 header・query の秘密値・raw XML・巨大 parsed object を通常ログへ渡さない。許可 field の射影を先に行い、例外 object の丸ごと stringify を禁止する。
 
-B15 担当と運用担当が P2 前に形式・上限を固定し、Pi の sink と回収は P5 開始前に確認する。level、再起動後の可読性、容量回収、sink 故障、秘密値混入を契約境界として検証する。
+B15 担当と運用担当が P2 前に形式・上限を固定し、Pi の sink と回収は P5 開始前に確認する。level、再起動後の可読性、容量回収、sink 故障、秘密値混入を契約境界として検証する。断った報の区分の値は file に書かない。§5.1 の「判定源ごとの値・存在状態を有界に残す」は、拒否の結果（ParserDiagnostic）がその入力の処理の間だけ持つ事を指し、file には理由の語だけを残す。
 
 
 ### 7.10 worker 内の詳細ページ射影

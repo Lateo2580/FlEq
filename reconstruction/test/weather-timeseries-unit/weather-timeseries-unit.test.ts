@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { DecodedMaterial, Operation, XmlElement } from "../../contracts/p1-parser-boundary.types";
 import type { WeatherTimeseriesCompoundField, WeatherTimeseriesValue, WeatherTimeseriesSnapshot, WeatherTimeseriesSubject, WeatherTimeseriesUnitState } from "../../contracts/p2-weather-timeseries-unit.types";
 import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../src/checkpoint/checkpoint";
-import { classifyMaterial, decodeMaterial } from "../../src/decode-material/decode-material";
+import { decodeMaterial } from "../../src/decode-material/decode-material"; import { leafValues, localName } from "../../src/decode-material/xml-read";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { callsWith } from "../unit-table/linked-calls";
 import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
@@ -441,7 +441,7 @@ describe("P2-A6 weather timeseries", () => {
     expect(adopted.decisions[0].decision).toBe("changed");
     expect(item.strings[item.periods[0][6]]).toBe("w:Significancy");
     expect(item.values[item.periods[0][10]].kind).toBe("significancy");
-    const p1 = classifyMaterial(material).fields.filter((field) => /\/(Value|Amount)\[/.test(field.path)).map((field) => field.value);
+    const p1 = [...leafValues(material)].filter(([leaf]) => /^(Value|Amount)$/.test(localName(leaf))).map(([, value]) => value);
     const actual = item.periods.filter((row) => ["Value", "Amount"].includes(item.strings[row[6]])).map((row) => item.values[row[10]]);
     expect(actual).toEqual(p1);
     expect(actual).toMatchObject([{ kind: "unknown", raw: "" }, { kind: "range", value: 50, raw: "５０以上" },

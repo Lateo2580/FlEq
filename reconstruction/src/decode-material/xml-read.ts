@@ -1,5 +1,5 @@
 import type { DecodedMaterial, MaterialValue, XmlElement, XmlNode } from "../../contracts/p1-parser-boundary.types";
-import { classifyMaterial, leafMaterialValue } from "./decode-material";
+import { leafMaterialValue } from "./decode-material";
 
 // domain ごとに写していた XML の読み取り（P3-XML-READERS-001、計画 §9）をここに 1 つだけ置く。
 // 無いと、11 か所の localName・10 か所の children／scalar の 1 か所だけを直したとき、型も試験も止めない。
@@ -26,17 +26,17 @@ function attribute(node: XmlElement | null, name: string): string | null {
 }
 const blank = (value: string | null): string | null => value == null || value === "" ? null : value;
 
-// classifyMaterial と同じ順の葉に MaterialValue を対応させる（1 入力に 1 回。値は P1 のまま書き換えない、P3-C7-VALUE-UNKNOWN=A）。
+// 葉（子に要素を持たない要素）に、書かれた順で MaterialValue を対応させる（1 入力に 1 回。値は P1 のまま書き換えない、P3-C7-VALUE-UNKNOWN=A）。
+// 名前も空白も見ないので、読み方の違う eew もこれを使う（P4-DP-AC04）。
 function leafValues(material: DecodedMaterial): ReadonlyMap<XmlElement, MaterialValue> {
-  const leaves: XmlElement[] = [];
+  const values = new Map<XmlElement, MaterialValue>();
   const visit = (node: XmlElement): void => {
     const nested = children(node);
-    if (nested.length === 0) leaves.push(node);
+    if (nested.length === 0) values.set(node, leafMaterialValue(node));
     else nested.forEach(visit);
   };
   visit(material.xml);
-  const values = classifyMaterial(material).materialValues;
-  return new Map(leaves.map((leaf, index) => [leaf, values[index]]));
+  return values;
 }
 
 export { attribute, blank, children, first, leafValues, localName, scalar, text };

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6b5714cdbce5c08845e905ff4fd66c90b53cb058",
-    "sha256": "503b8eb8ef17fb263f943f517d6015899c3d74cd2e1b391bc2abf11b894465c9",
+    "sha256": "768d1e0fe496f0bfacdf94e7cac25f427053c3fb472ba7685efedac46403d530",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -320,7 +320,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-XR-AC01",
-        "requirement": "XMLの読み取り関数を寄せる（D-PLACE=A）: reconstruction/src/decode-material/xml-read.tsを作り、localName・children・first・scalar・text（最初の1個）・blank・attribute（D-ATTRの裁定の形）・leafValuesをexportする。attributeを除き、本文はbaseOidの写しのどれかと字句で同じにする。attributeはD-ATTR=Aのとき新しい1つ（最初の1個の値をtrim、nodeがnullならnull）、Bのとき2つとも写しと字句で同じ。写しを消すfile: domainsのseismic・tsunami・nankai・volcano・flood・typhoon・briefing・local-bulletins・landslide・weather-timeseriesと、units/unreadable.tsのlocalName。weather-timeseries.tsの葉の対応（関数にしていない処理）は共有のleafValuesを呼ぶ1行に置き換える。tsunami.tsのtext・optionalText・soft・one、weather-timeseries.tsのfield・attr・ownText・foreign、unreadable.tsのchild・textOfは残す（D-TEXT=A、D-PLAINTEXT=A）。D-EXACT=Aではeew.tsとweather-current.tsを変えない。呼ぶ側の行は書き換えない（同じ名前でimportする）。importは既存のimportの行の末尾へ継ぐ（D-ANCHOR=A。classifyMaterialのimportが使われなくなる4 fileはその行を書き換える）。xml-read.tsのexportは末尾の「export { … }」の1つにまとめ、「export function」「export const」を書かない（flood.ts:346・unreadable.ts:346の書き方。P1-T04がreconstruction/srcの全文のその形を固定の一覧と照らす、p1-parser-boundary.test.ts:114）。xml-read.tsは状態を持たず、importは契約の型とclassifyMaterialだけ。なぜのコメントを1行書く（寄せた理由: 写しの直し忘れ、計画§9）。無いと: 11か所のlocalName・10か所のchildren／scalarの1か所だけを直したとき、型も試験も止めない",
+        "requirement": "XMLの読み取り関数を寄せる（D-PLACE=A）: reconstruction/src/decode-material/xml-read.tsを作り、localName・children・first・scalar・text（最初の1個）・blank・attribute（D-ATTRの裁定の形）・leafValuesをexportする。attributeを除き、本文はbaseOidの写しのどれかと字句で同じにする。attributeはD-ATTR=Aのとき新しい1つ（最初の1個の値をtrim、nodeがnullならnull）、Bのとき2つとも写しと字句で同じ。写しを消すfile: domainsのseismic・tsunami・nankai・volcano・flood・typhoon・briefing・local-bulletins・landslide・weather-timeseriesと、units/unreadable.tsのlocalName。weather-timeseries.tsの葉の対応（関数にしていない処理）は共有のleafValuesを呼ぶ1行に置き換える。tsunami.tsのtext・optionalText・soft・one、weather-timeseries.tsのfield・attr・ownText・foreign、unreadable.tsのchild・textOfは残す（D-TEXT=A、D-PLAINTEXT=A）。D-EXACT=Aではeew.tsとweather-current.tsを変えない。呼ぶ側の行は書き換えない（同じ名前でimportする）。importは既存のimportの行の末尾へ継ぐ（D-ANCHOR=A。classifyMaterialのimportが使われなくなる4 fileはその行を書き換える）。xml-read.tsのexportは末尾の「export { … }」の1つにまとめ、「export function」「export const」を書かない（flood.ts:346・unreadable.ts:346の書き方。P1-T04がreconstruction/srcの全文のその形を固定の一覧と照らす、p1-parser-boundary.test.ts:114）。xml-read.tsは状態を持たず、importは契約の型とleafMaterialValueだけ（P4-DECODE-PATH-001）。なぜのコメントを1行書く（寄せた理由: 写しの直し忘れ、計画§9）。無いと: 11か所のlocalName・10か所のchildren／scalarの1か所だけを直したとき、型も試験も止めない（eew.ts の葉の値を引く関数だけは P4-DECODE-PATH-001 で共有へ寄せ、classifyMaterial は消した）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p3-seismic-unit.json",
@@ -366,7 +366,7 @@
       },
       {
         "id": "P3-XR-AC05",
-        "requirement": "変えないもの: 各domainと各unitの公開の関数・型・export、decodeMaterial・classifyMaterialとdecode-material.ts、受理・拒否・理由・診断・intent・view・保存の形とbyte（例外はD-ATTR=Aの裁定のとき、seismic・tsunami・volcanoで前後に空白のある属性の値がtrimされること。seismic.ts:211〜213のtype・condition・description、tsunami.ts:113のcondition・description、tsunami.ts:134のconditionは表示の中身と保存のbyteが変わり、volcano.ts:147・:150のcodeTypeは選ばれる火山が変わる。corpusでは0件、Q-XR-REVIEW2(2)）、P1・P2・P3の契約の型（reconstruction/contracts/*.types.ts）、共有の行（Record<RuntimeUnitId,…>・網羅switch）、flood.tsの非XMLのhelperとそのimport。新しいmoduleは状態を持たず、moduleの変数に入力の値を溜めない。受信1回の仕事は今と同じ（関数の置き場が変わるだけで、走査の回数と直列化の回数を増やさない。leafValuesは今と同じく1入力に1回）。新しいnpm依存を足さない。無いと: 置き場を変えるだけの変更が、拒否・保存のbyte・受信の計算量を変えても気づけない",
+        "requirement": "変えないもの: 各domainと各unitの公開の関数・型・export、decodeMaterial・classifyMaterialとdecode-material.ts、受理・拒否・理由・診断・intent・view・保存の形とbyte（例外はD-ATTR=Aの裁定のとき、seismic・tsunami・volcanoで前後に空白のある属性の値がtrimされること。seismic.ts:211〜213のtype・condition・description、tsunami.ts:113のcondition・description、tsunami.ts:134のconditionは表示の中身と保存のbyteが変わり、volcano.ts:147・:150のcodeTypeは選ばれる火山が変わる。corpusでは0件、Q-XR-REVIEW2(2)）、P1・P2・P3の契約の型（reconstruction/contracts/*.types.ts）、共有の行（Record<RuntimeUnitId,…>・網羅switch）、flood.tsの非XMLのhelperとそのimport。新しいmoduleは状態を持たず、moduleの変数に入力の値を溜めない。受信1回の仕事は今と同じ（関数の置き場が変わるだけで、走査の回数と直列化の回数を増やさない。leafValuesは今と同じく1入力に1回）。新しいnpm依存を足さない。無いと: 置き場を変えるだけの変更が、拒否・保存のbyte・受信の計算量を変えても気づけない（eew.ts の葉の値を引く関数だけは P4-DECODE-PATH-001 で共有へ寄せ、classifyMaterial は消した）",
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/contracts/p3-seismic-unit.json",

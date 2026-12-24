@@ -1,7 +1,8 @@
 // evidence.mjs は dist/ を require する素の JS（report.mjs が node から直接使う）ので
 // .ts 化できない。テストから使う 3 つの export だけに型を与える。
 // 実装を変えたらここも合わせて直すこと（tsc は .mjs 本体を検査しない）。
-import type { classifyMaterial, decodeMaterial } from "../../src/decode-material/decode-material";
+import type { decodeMaterial, familyFor } from "../../src/decode-material/decode-material";
+import type { leafValues } from "../../src/decode-material/xml-read";
 import type { ingestXmlData } from "../../src/ingress/ingress";
 
 type Api = Readonly<{
@@ -11,7 +12,8 @@ type Api = Readonly<{
   decodeMaterial: (item: Parameters<typeof decodeMaterial>[0]) =>
     | ReturnType<typeof decodeMaterial>
     | Readonly<{ kind: "rejected"; diagnostic: Readonly<{ reason: string }> }>;
-  classifyMaterial: typeof classifyMaterial;
+  familyFor: typeof familyFor;
+  leafValues: typeof leafValues;
 }>;
 
 type ClassifiedRow = Readonly<{

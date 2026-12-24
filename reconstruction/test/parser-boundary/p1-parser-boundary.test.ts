@@ -1,12 +1,12 @@
 import { Buffer } from "node:buffer";
 import { readFileSync, readdirSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { deflateSync, gunzipSync, unzipSync } from "node:zlib";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { afterEach, expect, it, vi } from "vitest";
 import type { Operation, OperationSourceEvidence, XmlNode } from "../../contracts/p1-parser-boundary.types";
 import { ingestXmlData } from "../../src/ingress/ingress";
-import { decodeMaterial, classifyMaterial, parserLimits } from "../../src/decode-material/decode-material";
+import { decodeMaterial, familyFor, parserLimits } from "../../src/decode-material/decode-material";
+import { leafValues } from "../../src/decode-material/xml-read";
 import { resolveOperation } from "../../src/contracts-revision/operation";
 import { classifyCorpus, envelope, measure } from "./evidence.mjs";
 
@@ -15,7 +15,7 @@ vi.mock("node:zlib", async (original) => {
   return { ...z, gunzipSync: vi.fn(z.gunzipSync), unzipSync: vi.fn(z.unzipSync) };
 });
 afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); });
-const api = { ingestXmlData, decodeMaterial, classifyMaterial };
+const api = { ingestXmlData, decodeMaterial, familyFor, leafValues };
 const context = { inputId: "test", inputSequence: 1, receivedAt: 0, origin: "replay" as const };
 const base = "<Report><Control><Status>通常</Status></Control><Head><EventID>001</EventID><Serial>02</Serial></Head><Body/></Report>";
 function ingress(body: string | Uint8Array, kind: "replay" | "rest" = "replay") {
@@ -68,7 +68,7 @@ it("P1-T02 acceptance / AC02-04: spies count decode, expansion and full parse, i
   expect(unzipSync).toHaveBeenCalledTimes(0);
   expect(times.endedMs).not.toBeNull();
   expect(validate).toHaveBeenCalledTimes(1);
-  if (result.kind === "decoded") { classifyMaterial(result.material); classifyMaterial(result.material); }
+  if (result.kind === "decoded") { leafValues(result.material); leafValues(result.material); }
   expect(parse).not.toHaveBeenCalled();
   const zip = ws(envelope(Buffer.from(base), "VPWS50", { compression: "zip", body: deflateSync(Buffer.from(base)).toString("base64") }));
   if (zip.kind !== "accepted") throw Error("ingress");
@@ -88,15 +88,14 @@ it("P1-T03 acceptance / AC05-08: corpus special values and lossless raw metadata
   const result = decode(readFileSync("test/fixtures/synthetic_phase4a_VXSE53_special.xml"));
   expect(result.kind).toBe("decoded");
   if (result.kind !== "decoded") throw Error("decode");
-  const material = classifyMaterial(result.material);
-  expect(material.materialValues).toEqual(expect.arrayContaining([
+  expect([...leafValues(result.material).values()]).toEqual(expect.arrayContaining([
     { kind: "number", value: 4, raw: "４" }, { kind: "empty", raw: " 　" }, { kind: "range", bound: "lower", value: 5, raw: "" },
   ]));
   const overflow = `${"9".repeat(400)}以上`;
   const extra = decode(base.replace("<Body/>", `<Body><n a="007">0</n><n>不明</n><n>3以下</n><n> keep </n><n>${overflow}</n></Body>`));
   if (extra.kind !== "decoded") throw Error("decode");
   expect(extra.material).toMatchObject({ eventIdRaw: "001", serialRaw: "02" });
-  expect(classifyMaterial(extra.material).materialValues).toEqual(expect.arrayContaining([
+  expect([...leafValues(extra.material).values()]).toEqual(expect.arrayContaining([
     { kind: "number", value: 0, raw: "0" }, { kind: "unknown", raw: "不明" }, { kind: "range", bound: "upper", value: 3, raw: "3以下" }, { kind: "text", value: " keep ", raw: " keep " },
     // 桁あふれの境界は range にせず text に落とす（保存の JSON で Infinity が null になるのを防ぐ）。
     { kind: "text", value: overflow, raw: overflow },
@@ -104,14 +103,14 @@ it("P1-T03 acceptance / AC05-08: corpus special values and lossless raw metadata
   expect(JSON.stringify(extra.material.xml)).toContain('"name":"a","value":"007"');
   const absent = decode(base.replace("<EventID>001</EventID>", ""));
   if (absent.kind !== "decoded") throw Error("decode");
-  expect(classifyMaterial(absent.material).metadata.eventId).toEqual({ kind: "missing" });
+  expect(absent.material.eventIdRaw).toBe("");
 });
 
 it("P1-T04 contractBoundary / AC09,R12: checks every source import and runtime export", async () => {
   function files(dir: string): string[] { return readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(`${dir}/${e.name}`) : [`${dir}/${e.name}`]); }
   const source = files("reconstruction/src").filter(p => p.endsWith(".ts")).map(p => readFileSync(p, "utf8")).join("\n");
   expect(source).not.toMatch(/(?:from|import\()\s*["'][^"']*(?:\.\.\/\.\.\/\.\.\/src|engine|ui)[/"']/);
-  expect([...source.matchAll(/export (?:async )?function (\w+)|export const (\w+)/g)].map(m => m[1] ?? m[2]).sort()).toEqual(["classifyMaterial", "decodeMaterial", "ingestXmlData", "parserLimits", "parserMailboxLimits", "recordParserDiagnostic", "resolveOperation"].sort());
+  expect([...source.matchAll(/export (?:async )?function (\w+)|export const (\w+)/g)].map(m => m[1] ?? m[2]).sort()).toEqual(["decodeMaterial", "ingestXmlData", "parserLimits", "parserMailboxLimits", "resolveOperation"].sort());
 });
 
 it("P1-T05 contractBoundary / AC10: below/exact/over bytes and structure; no full parse on excess", () => {
@@ -199,22 +198,6 @@ it("P1-T06 contractBoundary / AC11-13,15: all values/presences, B03 origins, and
   expect(decodeMaterial(broken.item)).toMatchObject({ kind: "rejected", diagnostic: { reason: "expandedBodyInvalid", operation: { kind: "undetermined" } } });
 });
 
-it("P1-T06 diagnostic boundary / RES08-10: stored evidence and escaped line/queue byte limits", () => {
-  const scope = { exports: {}, require: () => ({ Buffer }), Buffer };
-  const script = readFileSync("reconstruction/dist/src/diagnostics/parser-diagnostic.js", "utf8") + "\nexports.inspect = () => ({ diagnostics, diagnosticBytes });";
-  runInNewContext(script, scope);
-  const module = scope.exports as { recordParserDiagnostic: (d: unknown) => void; inspect: () => { diagnostics: string[]; diagnosticBytes: number } };
-  for (let i = 0; i < 500; i++) module.recordParserDiagnostic({ inputId: "\u0000".repeat(9000), reason: "xmlInvalid", encodedByteLength: i, expandedByteLength: null, operation: { kind: "undetermined", sources: { headTest: { kind: "provided", value: false }, envelopeStatus: { kind: "invalid", observed: "toString" } } } });
-  const saved = module.inspect();
-  expect(saved.diagnostics.length).toBeLessThanOrEqual(256);
-  expect(saved.diagnosticBytes).toBeLessThanOrEqual(1048576);
-  for (const line of saved.diagnostics) {
-    expect(Buffer.byteLength(line)).toBeLessThanOrEqual(8192);
-    expect(JSON.parse(line)).toMatchObject({ reason: "xmlInvalid", truncationReason: "fieldLimit", expandedByteLength: null, operation: { kind: "undetermined", sources: { headTest: { kind: "provided", value: false }, envelopeStatus: { kind: "invalid", observed: "toString" } } } });
-    expect(JSON.parse(line).operation.sources).not.toHaveProperty("controlStatus");
-  }
-});
-
 it("P1-T07 acceptance / AC14: actual input/result transfer and null stage reasons", async () => {
   for (const [file, type] of [["15_18_01_250630_VPWS50", "VPWS50"], ["81_09_01_260605_VPWP50", "VPWP50"], ["synthetic_phase4a_VXSE53_special", "VXSE53"]]) {
     const frame = envelope(readFileSync(`test/fixtures/${file}.xml`), type);
@@ -250,7 +233,7 @@ it("A / AC05-07,10: references have identical semantic values and expanded chara
   const semantic = decode(base.replace("通常", "&#36890;&#x5E38;").replace("<Body/>", "<Body><n>&#52;</n><n>&amp;#65;</n><n><![CDATA[&#65;&bogus;]]></n></Body>"));
   if (semantic.kind !== "decoded") throw Error("references");
   expect(semantic.material.operation).toBe("normal");
-  expect(classifyMaterial(semantic.material).materialValues).toEqual(expect.arrayContaining([{ kind: "number", value: 4, raw: "4" }, { kind: "text", value: "&#65;", raw: "&#65;" }, { kind: "text", value: "&#65;&bogus;", raw: "&#65;&bogus;" }]));
+  expect([...leafValues(semantic.material).values()]).toEqual(expect.arrayContaining([{ kind: "number", value: 4, raw: "4" }, { kind: "text", value: "&#65;", raw: "&#65;" }, { kind: "text", value: "&#65;&bogus;", raw: "&#65;&bogus;" }]));
 });
 
 it("B / AC15: undeclared entities and non-XML character references reject before full parse", () => {
@@ -490,6 +473,6 @@ it("P3-DNL-T01 regression / P3-DNL-AC02: 「以」と長い数字の欄で、数
   const result = decode(base.replace("<Body/>", `<Body><n>以${"1".repeat(16_383)}</n></Body>`));
   if (result.kind !== "decoded") throw Error(result.kind);
   const started = performance.now();
-  const values = classifyMaterial(result.material).materialValues;
-  expect([performance.now() - started < 200, values.at(-1)?.kind]).toEqual([true, "text"]);
+  const values = leafValues(result.material);
+  expect([performance.now() - started < 200, [...values.values()].at(-1)?.kind]).toEqual([true, "text"]);
 });

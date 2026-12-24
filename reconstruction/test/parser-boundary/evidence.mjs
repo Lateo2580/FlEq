@@ -4,7 +4,8 @@ import { MessageChannel } from 'node:worker_threads';
 import { gzipSync } from 'node:zlib';
 const require = createRequire(import.meta.url);
 const { ingestXmlData } = require('../../dist/src/ingress/ingress.js');
-const { decodeMaterial, classifyMaterial } = require('../../dist/src/decode-material/decode-material.js');
+const { decodeMaterial, familyFor } = require('../../dist/src/decode-material/decode-material.js');
+const { leafValues } = require('../../dist/src/decode-material/xml-read.js');
 
 export const manifest = JSON.parse(readFileSync('reconstruction/tools/corpus/manifest.json', 'utf8'));
 export function rawInput(fixture, body = readFileSync(fixture.path)) {
@@ -13,7 +14,7 @@ export function rawInput(fixture, body = readFileSync(fixture.path)) {
 export function envelope(body, headType = 'VPWS50', extras = {}) {
   return Buffer.from(JSON.stringify({ type: 'data', head: { type: headType, test: false }, xmlReport: { control: { status: '通常' } }, format: 'xml', encoding: 'base64', compression: 'gzip', body: gzipSync(body).toString('base64'), ...extras }));
 }
-export function classifyCorpus(api = { ingestXmlData, decodeMaterial, classifyMaterial }) {
+export function classifyCorpus(api = { ingestXmlData, decodeMaterial, familyFor }) {
   return manifest.fixtures.filter(f => f.path.endsWith('.xml')).map(f => {
     const fragment = f.fixtureId === 'test__fixtures__telegram-foundation__weathercw-10_03_01_171016_VPTW60-wind-range';
     const expected = fragment ? { kind: 'rejected', reason: 'xmlInvalid' } : { kind: 'decoded', classification: f.transport.classification, headType: f.transport.headType, ...f.documentTimes };
@@ -25,7 +26,7 @@ export function classifyCorpus(api = { ingestXmlData, decodeMaterial, classifyMa
       const m = result.material;
       const head = m.xml.children.find(n => n.kind === 'element' && n.name === 'Head');
       const text = name => head?.children.find(n => n.kind === 'element' && n.name === name)?.children.filter(n => n.kind === 'text').map(n => n.value).join('') ?? null;
-      actual = { kind: 'decoded', classification: api.classifyMaterial(m).route, headType: m.headType, reportDateTimeRaw: text('ReportDateTime'), targetDateTimeRaw: text('TargetDateTime') };
+      actual = { kind: 'decoded', classification: api.familyFor(m.headType), headType: m.headType, reportDateTimeRaw: text('ReportDateTime'), targetDateTimeRaw: text('TargetDateTime') };
     }
     return { fixtureId: f.fixtureId, role: f.role, expected, actual, difference: JSON.stringify(expected) === JSON.stringify(actual) ? null : { expected, actual } };
   });
@@ -44,7 +45,7 @@ function structure(xml) {
 }
 
 // Measures actual encoded input and ParserMailboxResult delivery, excluding decoder CPU time.
-export async function measure(input, fixtureId, api = { ingestXmlData, decodeMaterial, classifyMaterial }) {
+export async function measure(input, fixtureId, api = { ingestXmlData, decodeMaterial, familyFor, leafValues }) {
   const ingress = api.ingestXmlData(input);
   if (ingress.kind !== 'accepted') throw new Error(ingress.diagnostic.reason);
   const { port1, port2 } = new MessageChannel();
@@ -62,10 +63,16 @@ export async function measure(input, fixtureId, api = { ingestXmlData, decodeMat
     port1.postMessage(ingress.item);
   }).finally(() => { port1.close(); port2.close(); });
   if (result.kind !== 'decoded') throw new Error(result.diagnostic.reason);
-  const classification = api.classifyMaterial(result.material);
-  const marks = { ...classification.marks, ingressJsonMs: ingress.ingressJsonMs, workerTransferMs: transferMs };
+  // P1-AC14 の値の抽出と分野の判定の 2 区間は、製品が測らないのでここで測る（P4-DP-AC04）。
+  const valuesAt = performance.now();
+  api.leafValues(result.material);
+  const metadataSpecialValueMs = result.material.marks.metadataSpecialValueMs + performance.now() - valuesAt;
+  const domainAt = performance.now();
+  const route = api.familyFor(result.material.headType);
+  const domainExtractionMs = performance.now() - domainAt;
+  const marks = { ...result.material.marks, metadataSpecialValueMs, domainExtractionMs, ingressJsonMs: ingress.ingressJsonMs, workerTransferMs: transferMs };
   const reasons = Object.fromEntries(Object.entries(marks).filter(([,v]) => v === null).map(([key]) => [key, key === 'ingressJsonMs' ? 'raw XML: no JSON envelope' : key === 'base64DecodeMs' ? 'raw UTF-8: no base64' : key === 'decompressionMs' ? 'uncompressed body' : 'not executed']));
-  return { inputId: input.inputId, fixtureId, encodedByteLength: ingress.item.encodedByteLength, decodedByteLength: result.material.decodedByteLength, expandedByteLength: result.material.expandedByteLength, ...structure(result.material.xml), marks, unexecutedReasons: reasons, transfer: { inputBytes: receivedBytes, resultInputId: result.material.inputId, resultNodes: structure(result.material.xml).nodes }, classification: { route: classification.route, family: classification.family } };
+  return { inputId: input.inputId, fixtureId, encodedByteLength: ingress.item.encodedByteLength, decodedByteLength: result.material.decodedByteLength, expandedByteLength: result.material.expandedByteLength, ...structure(result.material.xml), marks, unexecutedReasons: reasons, transfer: { inputBytes: receivedBytes, resultInputId: result.material.inputId, resultNodes: structure(result.material.xml).nodes }, classification: { route, family: result.material.headType } };
 }
 
 export async function measurements() {
