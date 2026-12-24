@@ -1,0 +1,340 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "ec7ee7813668d4ccbe10b3c18fc8814a89cd894c7e95c8189484a6984dd1f4e9",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-ARN-D-TABLE",
+        "kind": "作者",
+        "A": "区域が属する府県予報区等を、番号の先頭 2 桁でなくコード表で引く。通知の字の形は、図で見せて決める",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-08）",
+        "ruling": "A。判断カード「2026-12-08-北海道の特別警報の解除と通知の府県名」の問い 2 への答え「判断の裁定についてはすべて推奨として記録して、ここでハンドオフ整理・wrap-upをお願いします。」（19:04。カードの推奨が A）",
+        "reason": "石狩地方だけの特別警報の題が、宗谷地方になる。引き方は、総合レビューが GO を出した下書き P4-UW-PREF-AREA-001（local/n04-w16-2）の P4-UPA-AC01 にそろえた"
+      },
+      {
+        "id": "P4-ARN-D-GRAIN",
+        "kind": "作者",
+        "A": "市町村の名前にそろえる:「神奈川県 川崎市、横須賀市、藤沢市」。広い名前は出なくなり、市が多い時は「ほか n 市町村」になる",
+        "B": "広い区域のまま、抜ける市だけ足す:「神奈川県湘南、川崎市、横須賀市」",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。資料「2026-12-24-直しの契約の問い」の問い 1 の答え「市町村の名前にそろえる」（12-24 21:57）。Q-ARN-GRAIN はこれで閉じた",
+        "reason": "実配信 6 日の 44 件のうち 3 件で、同じ報で上がった市が通知のどこにも出ない"
+      },
+      {
+        "id": "P4-ARN-D-PLACE",
+        "kind": "作者",
+        "A": "北海道・鹿児島・沖縄は、地方（府県予報区等）の名前:「石狩地方」「奄美地方」。電文の字のまま",
+        "B": "道県の名前:「北海道」「鹿児島県」",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。同じ資料の問い 2 の答え「地方の名前」（12-24 21:57）。Q-ARN-PLACE-NAME はこれで閉じた。P4-UW-PREF-AREA-001 の下書き（配送しない）で止めていた P4-UPA-D-NOTICE-FORM も、これと D-GRAIN で決まる",
+        "reason": "B は、どの地方かが題で分からない"
+      },
+      {
+        "id": "P4-ARN-D-RECOVERY-NAMES",
+        "kind": "作者",
+        "A": "切断の間に上がった土砂の警報に「ほか 6 府県」、気象は区域名の表ができてから府県の名前",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しパート 6 の問い 5 の答え「3 つとも足す」",
+        "reason": "2026-06-26 の 05:00〜07:00 を切ると、大阪・奈良・京都の名前がどこにも出ない"
+      },
+      {
+        "id": "P4-ARN-D-ALL-KINDS",
+        "kind": "作者",
+        "A": "取り直しの知らせ 1 件の本文に、上がった種類を全部書く",
+        "B": "最も重い 1 種類だけ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しパート 7 の問い 13 の答え「全部入れる」（候補 14: 1 件の本文に両方の種別を書く）。候補は土砂を気象にまとめた後の話なので、まとめる前の気象だけの知らせに先に当てるのは統合担当の決め（案）",
+        "reason": "府県の名前を足すのと同じ 1 行で、後の契約がもう 1 度書き換えなくて済む"
+      },
+      {
+        "id": "P4-ARN-D-REPEAT",
+        "kind": "統合担当",
+        "A": "市町村が並ばない府県予報区等は、その名前だけを 1 回書く",
+        "B": "上がった中で最も細かい広い区域の名前を並べ、府県予報区等と同じ字なら 1 回にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案）、2026-12-24",
+        "ruling": "A。同じ名前が続く形（P6-32）は無くなる。P6-32 は、見直しパート 6 の問い 5 に「答えによらず直す。止めたい時だけ書いてもらう」と添えて見せ、止める言葉が無かった（作者の答えの字は無い）",
+        "reason": "B は、層の選び方と重なりの比べの 2 つの決まりが要る。市町村が上がらない通知は実配信 44 件で 0 件"
+      },
+      {
+        "id": "P4-ARN-D-NAME-SOURCE",
+        "kind": "統合担当",
+        "A": "受けた時の通知は報の名前、取り直しの知らせだけ表の名前",
+        "B": "どちらも表の名前",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案）、2026-12-24",
+        "ruling": "A",
+        "reason": "電文の字を置き換えない。取り直しの時は報の名前が残っておらず、残すには保存の形を変える事になる"
+      },
+      {
+        "id": "P4-ARN-D-ENDING",
+        "kind": "統合担当",
+        "A": "特別警報の終了の範囲（台帳 166 の N-04）は直さず、終了の報知を使わなくする契約に任せる",
+        "B": "この契約で終了の範囲も表で引く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案）、2026-12-24",
+        "ruling": "A。2026-12-08 の作者の答え（N-04 も直す）は、2026-12-23 の「先に 48 時間、後で統合」（パート 4 の問い 2。まとめる時に終了の報知を使うのをやめる）で、直す所が無くなった",
+        "reason": "直しても、2 つ後の契約で消える。その契約をやめる時は、下書き P4-UW-PREF-AREA-001（local/n04-w16-2）の P4-UPA-AC02 を戻す"
+      },
+      {
+        "id": "P4-ARN-D-UNKNOWN",
+        "kind": "統合担当",
+        "A": "表に無い番号で府県予報区等を 1 つに決められない区域は、受けた時の通知では今と同じ名前にする。取り直しの知らせでは名前を書かない",
+        "B": "名前を付けない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案）、2026-12-24",
+        "ruling": "A。判断カード「2026-12-09-N04-W16-鍵の範囲と不明の分け方」で作者が選んだ「外さない (Recommended)」の説明に、この区域の通知の名前は今どおりと書いて見せてある。取り直しの知らせは今も名前が無い",
+        "reason": "今の表と全国の報の見本では 0 区域"
+      },
+      {
+        "id": "P4-ARN-D-FORM",
+        "kind": "統合担当",
+        "A": "府県が 2 つ以上並ぶ時も「、」で区切る。落とす順は AC07 の (2)",
+        "B": "府県ごとに名前を同じ数ずつ残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案）、2026-12-24",
+        "ruling": "A。作者に見せた字は、1 つの府県の「神奈川県 川崎市、横須賀市、藤沢市」と「ほか n 市町村」まで。市町村が上がっていない府県予報区等を省いた時に「地域」と書く事は見せていない（合成だけ）",
+        "reason": "1 通で上がる市町村が 512 字を越えるのは合成だけ。B は配り方の決まりが増える"
+      },
+      {
+        "id": "P4-ARN-D-RECOVERY-COUNT",
+        "kind": "統合担当",
+        "A": "取り直しの知らせの数も市町村で数える。単位の字は今の「地域」のまま",
+        "B": "今の数え方（一次細分区域の数）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案）、2026-12-24",
+        "ruling": "A。作者の答えは名前の粒についてで、数の字は見せていない",
+        "reason": "受けた時の通知とも、土砂の通知の「n地域」とも同じ単位になる"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-AREA-NAME-001",
+    "mode": "implementation",
+    "objective": "気象の通知の題と本文の場所の名前を直す。(a) 府県の名前を、区域の番号の先頭 2 桁でなく、気象庁のコード表から作った表で引く（台帳 166 の通知の分）。北海道・鹿児島・沖縄は、府県予報区等（宗谷地方・奄美地方など、気象庁が警報を出す最も大きい区域）が複数あり、今は石狩地方だけの大雨特別警報の題が「大雨特別警報（宗谷地方）」になる。(b) 本文に並べる名前を、新しく上がった市町村にそろえる（P6-32 の粒）。今は広い区域が 1 つでも上がるとそれだけを書き、同時に上がったほかの市が落ちる。「大阪府大阪府」と続く名前も無くなる（P6-32）。(c) 切断や停止の間に上がった警報の知らせに、気象は府県の名前（P6-発見1 の残り）と上がった種類の全部（P7-14 のうち、気象の側で今できる分）、土砂は「ほか n 府県」（P6-発見1）を足す。前提: この契約より先に入ると決まった契約は無い（main 45bc0d76 の形の上に書く）。土砂を気象にまとめる契約と、終了の報知を使わなくする契約は、この後に入る。発注は 1 つ。残る差は AC06 だけに書く",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts",
+      "reconstruction/src/units/landslide/landslide-unit.ts",
+      "reconstruction/src/units/weather-current/weather-current-public.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/assets/gis/area-codes.v1.json",
+      "reconstruction/contracts/p4-gis-assets.types.ts",
+      "reconstruction/contracts/p3-weather-notice.types.ts",
+      "reconstruction/contracts/p3-landslide-unit.types.ts",
+      "reconstruction/contracts/p3-weather-notice.json",
+      "reconstruction/contracts/p3-uw-stale-downgrade.json",
+      "reconstruction/contracts/p3-landslide-unit.json",
+      "reconstruction/test/weather-notice/weather-notice.test.ts",
+      "reconstruction/test/landslide-unit/landslide-unit.test.ts",
+      "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+      "test/fixtures/15_18_01_250630_VPWS50.xml",
+      "reconstruction/contracts/p4-area-name.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/units/weather-current/weather-current-notice.ts",
+      "reconstruction/src/units/landslide/landslide-unit.ts（取り直しの知らせの本文だけ）",
+      "reconstruction/test/weather-notice/weather-notice.test.ts（T01・T02 と、それが使う種類の名前の表 NAMES に足す所、AC05 (3) の P3-WN-T01 の期待 3 つだけ）",
+      "reconstruction/test/landslide-unit/landslide-unit.test.ts（T03 を足す所だけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: 既存の契約の字の改めと、その契約の meta.sha256、行がずれた引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M06",
+      "M07"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-WEATHER-NOTICE-001",
+      "P3-UNIT-L-001",
+      "P3-UNIT-L-002",
+      "P4-GIS-ASSETS-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-gis-assets.types.ts#AreaCodeTable",
+      "reconstruction/contracts/p3-weather-notice.types.ts#WeatherCurrentNoticeTarget",
+      "reconstruction/contracts/p3-weather-notice.types.ts#WeatherCurrentNotificationPayload",
+      "reconstruction/contracts/p3-landslide-unit.types.ts#LandslideNotificationPayload"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__15_18_01_250630_VPWS50",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_downgrade",
+      "test__fixtures__15_16_01_241031_VPWW56"
+    ],
+    "sequenceIds": [
+      "O03"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "区域から府県予報区等を引く Map（起動の時に表から 1 回作る。保存しない）"
+    ],
+    "outOfScope": [
+      "端末と画面に並べる区域の粒。気象の通知の題・本文だけを替える",
+      "特別警報の終了の報知（VPNO50）が、北海道・鹿児島・沖縄で市町村の行に届かない事（台帳 166 の N-04）。終了の報知を使わなくする契約（P4-WARNING-END-001）が処理ごと消すので、ここでは直さない（P4-ARN-D-ENDING）",
+      "気象の合わせの単位（区域の番号の先頭 2 桁）、画面へ送る値の府県、通知の targets の府県（台帳 166 の 3 か所目）。番号の先頭 2 桁のまま残る",
+      "土砂の報を気象の値に入れる事と、その後の知らせの字。1 件の本文に大雨と土砂の両方を書く事は P4-WU-AC04、新しく上がった市町村の名前を土砂の通知に書く事（P6-1）は P4-NTX-AC06 が受入に持つ（P7-14 の残り）",
+      "地震・津波・火山・洪水の通知の字、端末と画面の字、取消の通知の字",
+      "コード表の版の差し替え、津波予報区の表、地図の形、区域の表を作る道具",
+      "旧築（src/）と test/fixtures"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-ARN-AC01",
+        "requirement": "府県予報区等の引き方（prefectureForecastAreaOf）。(1) 入力は層（府県予報区等・一次細分区域等・市町村等をまとめた地域等・市町村等・高潮予報区間）と区域の番号、出力は府県予報区等の番号か「決められない」。元は repo にある area-codes.v1.json だけで、新しい表を作らない (2) 同じ番号が 2 つの層にある（011000・460040・270000 など）ので、層ごとに引く (3) 表に無い番号と高潮予報区間は、先頭 2 桁が同じ府県予報区等が表に 1 つだけならそれに決まる。日光市 0920600 は栃木県。2 つ以上ある 01（14）・46（2）・47（4）で、表に無い番号は「決められない」 (4) 全国の報の見本（15_18_01）では、01・46・47 の 390 区域が全部決まり、表に無い 15 区域は全部この 3 つの外で 1 つに決まる (5) 気象庁の 2026-12-24 版のコード表でも、この表の中身は同じ（コードの増減 0・名前の変更 0）なので、表を差し替えない (6) 表の Map は起動の時に 1 回だけ作る。受信 1 回の仕事は、上がった区域の数に比例し、表の全体を走らない (7) 置き場は気象の通知の中。共通の層や新しい型を作らない。表の読み方は display-wire.ts の known-codes と同じ",
+        "evidenceRefs": [
+          "reconstruction/assets/gis/area-codes.v1.json",
+          "reconstruction/contracts/p4-gis-assets.types.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "test/fixtures/15_18_01_250630_VPWS50.xml"
+        ]
+      },
+      {
+        "id": "P4-ARN-AC02",
+        "requirement": "受けた時の気象の通知の題と本文。(1) 題は「<最も重い種類>（<府県予報区等の名前>）」。名前は、その種類が上がった府県予報区等のうち番号の最も小さい物で、2 つ以上なら後ろに「ほか」を付ける (2) 本文は、上がった種類を重い順に「 / 」でつなぐ。1 つの種類は「<種類> <府県予報区等の名前> <市町村>、<市町村>」で、その種類が新しく上がった市町村（市町村等の層の区域）を全部並べる。府県予報区等の名前はその最初の市町村の前に 1 回だけ。府県予報区等も市町村も番号の昇順で、区切りはどちらも「、」。入り切らない時は AC07 (3) 上がった市町村が 1 つも無い府県予報区等は、府県予報区等の名前だけを 1 回書く。一次細分区域・まとめた地域・高潮予報区間の名前は書かない (4) 名前の字は、受けた報にある名前を番号で引いた物。表の字に置き換えない。報に府県予報区等の名前が無ければ、市町村だけを書く。「決められない」区域の府県の名前は、今と同じ（同じ報で先頭 2 桁が同じ、最初の府県予報区等の名前） (5) 変えない物: 上がったと数える決まり、種類の名前と順、訂正・訓練・試験の印、題 160 字・本文 512 字の上限、targets、段と音 (6) 実配信の字: 2026-09-21 14:23 は「大雨危険警報 神奈川県湘南」が「大雨危険警報 神奈川県 川崎市、横須賀市、藤沢市」に、2026-06-26 05:57 は「大雨危険警報 大阪府大阪府」が「大雨危険警報 大阪府 大阪市、大東市、東大阪市」に、福井の見本（fukui_L5）は「大雨特別警報 福井県 福井市、大野市、勝山市 / 大雨危険警報 福井県 坂井市、永平寺町」になる (7) 北海道など（全国の報の見本で、その区域だけをレベル 4 の大雨にした時。題 / 本文の「大雨危険警報 」の後ろ）: 札幌市と岩見沢市 →「大雨危険警報（石狩地方ほか）」/「石狩地方 札幌市、空知地方 岩見沢市」。016010 と 016020 →「大雨危険警報（石狩地方ほか）」/「石狩地方、空知地方」。460010 と 460040 →「大雨危険警報（奄美地方ほか）」/「奄美地方、鹿児島県（奄美地方除く）」。471010 →「大雨危険警報（沖縄本島地方）」/「沖縄本島地方」。「北海道」「沖縄県」の字は出ない",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/contracts/p3-weather-notice.json",
+          "test/fixtures/15_18_01_250630_VPWS50.xml"
+        ]
+      },
+      {
+        "id": "P4-ARN-AC03",
+        "requirement": "切断や停止の間に上がった気象の警報の知らせ（取り直しの知らせ）。(1) 本文は、上がった種類を重い順に全部並べる。1 つの種類は「<種類> <数>地域（<府県予報区等の名前>、…）」、つなぎは「 / 」。今は最も重い 1 種類の数だけで、福井がレベル 5・石川がレベル 4 の時、石川はどこにも出ない (2) 数は、その種類が上がった市町村の数。上がった市町村が無い府県予報区等は 1 と数える。(3) 名前は、その種類が上がった府県予報区等の全部を番号の昇順に 1 回ずつ。取り直しの時は報の名前を保存していないので、AC01 の表の字を使う。全国の報の見本では、府県予報区等 64 の名前は表の字と全部同じ。「決められない」区域は、名前を書かず、数にだけ入れる。入り切らない時は AC07 (4) 題（最も重い種類と発表の時刻）、段（info）、音、運用区分ごとに 1 組、通知済みと受信中に知らせた分を除く決まり、targets、保存の形は変えない (5) 例（実配信、2026-06-26 05:00〜07:00 を切った時）: 今「大雨危険警報 3地域」、後「大雨危険警報 12地域（京都府、大阪府、奈良県）」。福井の見本（fukui_L5）を空の状態から取り直すと「大雨特別警報 3地域（福井県） / 大雨危険警報 2地域（福井県）」",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/contracts/p3-weather-notice.json",
+          "reconstruction/assets/gis/area-codes.v1.json",
+          "test/fixtures/15_18_01_250630_VPWS50.xml"
+        ]
+      },
+      {
+        "id": "P4-ARN-AC04",
+        "requirement": "切断や停止の間に上がった土砂の警報の知らせ。(1) 知らせるのは今と同じく、運用区分ごとに最も重い 1 官署の報。同じ運用区分で、ほかにも知らせる条件を満たす官署が n あれば、本文の最後に「 / ほか n 府県」を足す。n が 0 なら足さない (2) n に数えるのは、上がった・まだ有効・その版を知らせていない、の全部に当たる官署。選んだ 1 つは数えない。区域の番号の先頭 2 桁でまとめない: 宗谷地方と石狩地方が両方上がれば「ほか 1 府県」 (3) 題・段・音・選び方・通知済みの印・外す決まり・保存の形は変えない。土砂は種別 8 つ・名前 32 字・官署 128 が上限なので、足した後も長くて 337 字で、512 字に入る (4) 例（2026-06-26 05:00〜07:00 を切った時）:「レベル４土砂災害危険警報 2地域 / レベル３土砂災害警報 9地域 / レベル２土砂災害注意報 6地域 / ほか 6 府県」 (5) 土砂を気象にまとめる契約が入ると、この知らせは AC03 の形に入れ替わる",
+        "evidenceRefs": [
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/contracts/p3-landslide-unit.json"
+        ]
+      },
+      {
+        "id": "P4-ARN-AC05",
+        "requirement": "変えない範囲と、変わる試験の期待。(1) 保存の形と版、画面へ送る値、端末の字は変わらない (2) 前の版が保存した待ちの通知は、前の字のまま出る。作り直さない (3) 期待が変わる今の試験は、P3-WN-T01 の本文の 3 つだけの見込み（理由は D-GRAIN の答え）: 「大雨特別警報 福井県嶺北」で始まる → AC02 (6) の福井の 1 行の全体。「大雨危険警報 福井県坂井市、福井県永平寺町」→「大雨危険警報 福井県 坂井市、永平寺町」。嶺北に「発表」の行を足した報の「大雨危険警報 福井県嶺北」→ 本文が 1 つ前と同じ字になるので、targets に嶺北 180010 が在る事を見る（足す前の報には無い）。P3-USD-AC01 (5) の境界 (4) ほかに変わる物が出たら、変える前に試験の名前・旧い期待・理由を報告して止める (5) 新しい export は file の末尾の一覧に足す（P1-T04 が source の export を数える）",
+        "evidenceRefs": [
+          "reconstruction/test/weather-notice/weather-notice.test.ts",
+          "reconstruction/test/landslide-unit/landslide-unit.test.ts",
+          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/contracts/p3-uw-stale-downgrade.json"
+        ]
+      },
+      {
+        "id": "P4-ARN-AC06",
+        "requirement": "残る差（ここだけに書く）。違って見える物: (1) 気象の通知の本文に「嶺北」「湘南」「横浜・川崎」のような広い区域の名前が出なくなり、市町村の名前になる。実配信 6 日の 44 件のうち、広い区域で出ていた 25 件 (2) 北海道・鹿児島・沖縄の題と本文の名前が変わる。奄美地方と薩摩地方が同時に上がると、題は番号の小さい「奄美地方ほか」になる (3) 1 通で上がった市町村が多いと、入り切らない名前は「ほか n 市町村」（AC07 (3) の時は「n 地域」）の数だけになる。落ちるのは軽い種類から、同じ種類では番号の大きい府県からで、その府県の名前も本文に出ない。1 つの府県の 1 種類なら全部入る。実配信 6 日の最長は 31 字で、落ちた物は無い (4) 取り直しの知らせは長くなり、数は広い区域の数から市町村の数に変わる（3 → 12）。入り切らない府県の名前は「ほか n 府県」になり、1 つも入らない種類は数だけになる。何字まで見えるかは実機で測っていない (5) 上がった市町村が無い時は府県予報区等の名前だけになり、今出ている細かい名前（本島中南部など）は出ない。実配信 44 件では 0 件 残る物: (6) 北海道・鹿児島・沖縄で、表に無い番号（気象庁が市町村を分け、表が古い時）の区域と高潮予報区間は、受けた時の通知の府県の名前が別の地方になりうる。取り直しの知らせでは名前が出ず、数にだけ入る。今の表と見本では 0 区域。表の版を上げれば直る (7) 取り直しの知らせの時刻は、最も重い 1 つの報の発表の時刻だけ。ほかの府県の報の時刻は出ない (8) 土砂の「ほか n 府県」は数だけで、府県の名前は出ない。北海道などでは、地方の数を「府県」と書く (9) 今もある欠け（合成）: 切断の間に宗谷がレベル 5・石狩がレベル 4 になり、宗谷の知らせが出る前に宗谷だけが全部解除されると、石狩が続いていても、土砂の知らせは「ほか 1 府県」ごと出ない。画面には石狩が出る。土砂を気象にまとめると、どれか 1 つでも続く間は知らせが残る (10) 今もある欠け（合成）: 待っている気象の通知は、合計で 131,072 byte まで。デスクトップ通知と音の 1 件ずつが、上がった区域と種類の組を全部持つので、待っている組が合わせて約 2,520 を越えると、期限の遅い物から落ち、出し直さない。1 回で越えれば、デスクトップ通知が落ちて音だけになる。大きい知らせが待っている間に別の警報が上がると、その警報の通知が、表示も音も出ない事がある（画面には出る）。この契約の後は、取り直しの知らせに名前が入る分だけ早く当たる: 取り直しの知らせだけなら約 2,580 → 約 2,520、待つ間に府県 1 つの高潮危険警報が来る時は約 2,550 → 約 2,490。受けた時の通知は今も約 2,520。全国の全部の区域に 1 種類が出て 2,386、実配信の最大は 38 (11) 宗谷地方の特別警報の終了の報知だけが届いた時、稚内市などの行は次の警報の報まで残る。終了の報知を使わなくする契約の後は、全国どこでも、次の府県の報か全国の報で消える (12) 電文の種類の名前が異様に長く（合成だけ）、名前と数だけで 512 字を越えると、軽い種類が本文に出ない",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts"
+        ]
+      },
+      {
+        "id": "P4-ARN-AC07",
+        "requirement": "本文が 512 字に入り切らない時。受けた時の通知と気象の取り直しの知らせの両方に、同じ決まりを使う。(1) 不変条件: 本文は 512 字以内。種類の名前と数だけで 512 字に入る限り、上がった種類は全部出る。「ほか n」と書く時は、書いた名前の数＋n が並べる物の数と同じ。並べる物は、受けた時は AC03 (2) で数える市町村（上がった市町村が無い府県予報区等は 1）、取り直しは府県予報区等。報に名前の字が無い市町村も n に数える (2) 残す順: 種類の名前と数が先、場所の名前が後。名前は、軽い種類の後ろの名前から、入るまで 1 つずつ落とした形になる (3) 字の形。受けた時: 一部だけ入れば「<種類> <府県予報区等> <市町村>、…、ほか n 市町村」、1 つも入らなければ「<種類> n 市町村」（n は並べる物の数）。書かなかった物に、市町村が上がっていない府県予報区等があれば、「市町村」を「地域」と書く（「ほか n 地域」「<種類> n 地域」）。取り直し:「<種類> <数>地域（<府県予報区等>、…、ほか n 府県）」、1 つも入らなければ「<種類> <数>地域」（数は AC03 (2)。府県の数は出ない） (4) 境界の値: 市町村が最も多い長野県 81 は、1 種類なら 350 字ほどで全部入る。府県予報区等 64 の名前は 296 字なので、取り直しで 2 種類が全国に出ると、軽い種類の名前から落ちる。種類の名前と数だけなら、番号の取りうる 18 種類の全部が出ても 360 字ほど（種類の名前は気象庁の字で 8 字まで）。それで越える時は、今と同じく後ろを切る (5) 512 字に入る名前は多くて 256 なので、字を組む仕事はその数で頭打ちにする。上がった区域の全部を 1 つずつ減らしながら組み直さない",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/assets/gis/area-codes.v1.json",
+          "reconstruction/contracts/p3-weather-notice.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-ARN-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-ARN-AC01",
+          "P4-ARN-AC02",
+          "P4-ARN-AC07"
+        ],
+        "behavior": "実不具合の再発防止（台帳 166 の W-16、P6-32、2026-09-21 14:23 の抜け）。weather-notice.test.ts に表の it 1 つ。全国の報の見本を今ある national() で書き換え、題・本文と targets の府県（2 桁のまま）を見る: AC02 (7) の 4 行。湘南 140012 と川崎市・横須賀市・藤沢市 → AC02 (6) の字（広い区域があると市町村を落とす実装を落とす）。大阪府 270000 →「大雨危険警報 大阪府」。同じ神奈川の行で、府県予報区等の層の名前だけを「神奈川県（試験）」に書き換えた報 → 題も本文も「神奈川県（試験）」（名前を表から取る実装を落とす）。番号 0121401 を市町村等の層に足した報 → 府県の名前は AC02 (4) の今と同じ字。埼玉・東京・長野をレベル 5、石川をレベル 4 にした報 → 512 字以内で、レベル 5 は「、ほか n 市町村」、最後が「 / 大雨危険警報 19 市町村」、書いた名前の数＋n＝上がった数。同じ報で、レベル 4 を石川から 460100（市町村は上げない）に替える → 最後が「 / 大雨危険警報 1 地域」（省いた物をいつも市町村と書く実装を落とす）"
+      },
+      {
+        "testId": "P4-ARN-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-ARN-AC03",
+          "P4-ARN-AC01",
+          "P4-ARN-AC07"
+        ],
+        "behavior": "受入条件（取り直しの知らせに府県の名前と全部の種類）。weather-notice.test.ts に表の it 1 つ。取り直しで採った報から recoveryNotices を呼び、本文を見る: fukui_L5 → AC03 (5) の字。木津川市・和束町・精華町・大阪市・生駒市をレベル 4 →「大雨危険警報 5地域（京都府、大阪府、奈良県）」。先に京都府の広い区域がレベル 4 だった所へ、木津川市と大阪府 270000 が上がった時 →「2地域（京都府、大阪府）」。札幌市と稚内市 →「2地域（宗谷地方、石狩地方）」。6 桁の番号の区域の全部を大雨特別警報、京都府のほかの市町村の全部を暴風特別警報、京都府の市町村を高潮危険警報にした全国の報 → 512 字以内で 3 種類とも名前と数が在り、大雨の府県予報区等 64 の名前は全部、暴風は「ほか n 府県」、高潮は数だけ（名前を入れてから後ろを切る実装を落とす）。受信中に同じ段を知らせた時は 0 件のまま"
+      },
+      {
+        "testId": "P4-ARN-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-ARN-AC04"
+        ],
+        "behavior": "受入条件（土砂の「ほか n 府県」）。landslide-unit.test.ts に it 1 つ。宗谷の見本（15_16_01）と、官署と区域を石狩に替えた写しを取り直しで採る: 1 官署だけなら字は今と同じ、2 官署なら最後が「 / ほか 1 府県」（先頭 2 桁でまとめる実装を落とす）。片方の版が通知済み・片方が訓練の報なら足さない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": []
+  }
+}
