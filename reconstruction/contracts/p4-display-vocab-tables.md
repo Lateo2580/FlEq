@@ -142,7 +142,7 @@
 | U-M | tornado.areas | `{layer, code, name}` の列。128 件・name 24 | 一覧 role `areas`（rows `[code, name, layer]`） | 切らない |
 | U-M | transient.areas | 16 件・name 24 | 一覧 role `areas` | 切らない |
 | U-M | transient.tags | 16 語 × 24 UTF-16 単位（`local-bulletins.ts:351`） | 一覧 role `tags`（rows `[語, null]`） | 切らない |
-| U-Y | analysis.frames | 24 frame・軸 2 | 専用 `typhoonFrames`（§2.3） | 切らない |
+| U-Y | analysis.frames・forecast | 24 frame・軸 2 | 専用 `typhoonFrames`（§2.3） | 切らない |
 | U-Y | probability.prefectures | `{code, name}` の列。96 件・name 24 | 一覧 role `prefectures` | 切らない |
 | U-Y | probability.areas | 384 件。要素は code・name・prefectureCode・daily 5・peak・peakSlot | 一覧 role `areas`（cols は prefectureCode・d1〜d5・peak・peakSlot） | 切らない |
 
@@ -153,7 +153,7 @@
 
 | 部品 | 形 | 上限 |
 |---|---|---|
-| `typhoonFrames` | U-Y の analysis の frames を view の形のまま（TyphoonFrame）。投影後の座標と SVG path は入れない（spec §8.1） | 24 frame・軸 2（`typhoon.ts` の上限）。字の欄は unit の上限 |
+| `typhoonFrames` | U-Y の analysis の frames を view の形のまま（TyphoonFrame）。残した予報があれば任意の欄 forecast（発表時刻・基点・時刻の列・truncated）も。投影後の座標と SVG path は入れない（spec §8.1） | frames と forecast を合わせて 24 frame・軸 2（`typhoon.ts` の上限）。字の欄は unit の上限 |
 | `floodSeries` | U-R の times と stations を view の形のまま（FloodStation） | 20 局・40 点（`flood.ts:22`〜`:23`） |
 
 - 無いと壊れる振る舞い: 予報円の中心・半径・軸と、局ごとの 40 点の値は一覧の rows（鍵・名前・単値の列）に収まらず、収めると描画が分野ごとの組み直しを持つ（R46 の逆）。

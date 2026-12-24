@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "235457ea9b1dcc379c7a2fcc71a33bdb4778d38e",
-    "sha256": "96e1fa024c801e4a2279c4ef7d6c61b158ba7cf1b860ff4445c964842bc05161",
+    "sha256": "970fb60f1425816a343f22eb6f1080cf00c6e4e0f3bc2429f962a8270e2abad5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -617,7 +617,7 @@
       },
       {
         "id": "P3-UM-AC02",
-        "requirement": "【発注 1】欠片と見出し文の取り方。場面: 08:00 の指定河川洪水予報で 1 つの観測所の Item の水位の値が形の外。直した後は、印の part の raw にその観測所の要素を書き直した文字列（JSON にした長さで 1,538 byte まで）が入り、見出し文（Head/Headline/Text）が印に入る。(1) domain の warn は読めなかった要素（無ければその親）を一緒に受け取り、part の raw にその部分木を正規形で書き直した文字列を入れる（P3-UM-D-RAW-FORM）。要素の欠け（requiredStructureMissing）は親の要素を欠片にする (2) 欠片 1 つと見出し文は boundedString（runtime-diagnostic.ts、JSON にした中身の長さ 1,536 byte で切り [truncated:fieldLimit] を付ける）で切る。数える上限は JSON にした UTF-8 の長さ（引用符を含む）で 1,538 byte（runtime-diagnostic.ts の boundedString は中身を 1,514 byte で打ち切り [truncated:fieldLimit]〔22 byte〕を足すので、出力の JSON 長の最大は ASCII で 1,538。日本語は 504 文字まで切らずに入り、505 文字からは 504 文字＋印で JSON 長 1,536）。新しい切り方を作らない (3) 見出し文は Head/Headline/Text（Q-UM-JMA の (1)）。印の付く記録だけが見出し文を持つ (4) 書き直しの関数は 1 つ（XmlElement → 文字列、上限の byte を越えたら打ち切る）。無いと: 欠片を持てない (5) U-F の範囲の区分不明は、Q-WS-LEVELS の階層ごとに読み飛ばした知らない子か地の文を欠片にし、scope にその範囲（階層の名と、その範囲の Item の区域の code・Kind の Property の Type など）を書く（H44 の WARN weatherTimeseriesScopeUnclear は今どおり 1 件出す） (6) U-Y の truncated は、落とした所（軸・時刻・節・時間帯・地域）ごとに最初の 1 つを欠片にする（U-Y の truncated: boolean は今のまま）",
+        "requirement": "【発注 1】欠片と見出し文の取り方。場面: 08:00 の指定河川洪水予報で 1 つの観測所の Item の水位の値が形の外。直した後は、印の part の raw にその観測所の要素を書き直した文字列（JSON にした長さで 1,538 byte まで）が入り、見出し文（Head/Headline/Text）が印に入る。(1) domain の warn は読めなかった要素（無ければその親）を一緒に受け取り、part の raw にその部分木を正規形で書き直した文字列を入れる（P3-UM-D-RAW-FORM）。要素の欠け（requiredStructureMissing）は親の要素を欠片にする (2) 欠片 1 つと見出し文は boundedString（runtime-diagnostic.ts、JSON にした中身の長さ 1,536 byte で切り [truncated:fieldLimit] を付ける）で切る。数える上限は JSON にした UTF-8 の長さ（引用符を含む）で 1,538 byte（runtime-diagnostic.ts の boundedString は中身を 1,514 byte で打ち切り [truncated:fieldLimit]〔22 byte〕を足すので、出力の JSON 長の最大は ASCII で 1,538。日本語は 504 文字まで切らずに入り、505 文字からは 504 文字＋印で JSON 長 1,536）。新しい切り方を作らない (3) 見出し文は Head/Headline/Text（Q-UM-JMA の (1)）。印の付く記録だけが見出し文を持つ (4) 書き直しの関数は 1 つ（XmlElement → 文字列、上限の byte を越えたら打ち切る）。無いと: 欠片を持てない (5) U-F の範囲の区分不明は、Q-WS-LEVELS の階層ごとに読み飛ばした知らない子か地の文を欠片にし、scope にその範囲（階層の名と、その範囲の Item の区域の code・Kind の Property の Type など）を書く（H44 の WARN weatherTimeseriesScopeUnclear は今どおり 1 件出す） (6) U-Y の truncated は、落とした所（軸・時刻・節・時間帯・地域）ごとに（番号の印 serial は truncated を付けない、P4-TF-AC03）最初の 1 つを欠片にする（U-Y の truncated: boolean は今のまま）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/runtime/runtime-diagnostic.ts",

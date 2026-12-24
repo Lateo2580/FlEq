@@ -575,7 +575,7 @@ P3 の追加実装で新しい横断不変条件を発見した場合は、Q13 �
 | 津波観測 | VTSE51/52それぞれstation最大3,072（P3-UNIT-T-CAPACITY-001）とfamily watermark |
 | 竜巻 | 最大128 subject、36時間 retention |
 | 熱中症 | 最大256 subject、3日 retention、activeは対象日で評価 |
-| 台風解析 | 最大64 subject、tombstone7日 |
+| 台風解析 | 最大64 subject、tombstone7日。毎時の報の後も、前の予報を元の報の発表から 12 時間まで持つ（P4-TYPHOON-FORECAST-001） |
 | 台風確率 | 最大64 subject、7日 retention（P3-C14-PROB-FACTS=A、作者裁定2026-10-13） |
 | 火山 | 各family最大128 subject。alert30日、eruption2日、ashfall7日の取消記憶 |
 | 洪水 | 最大512 subject、36時間 retention |
