@@ -67,9 +67,10 @@ const cancelOf = (reportTime: string, controlTime: string): string => oaXml.repl
   .replace("<ReportDateTime>2026-08-21T16:33:00+09:00</ReportDateTime>", `<ReportDateTime>2026-08-21T${reportTime}+09:00</ReportDateTime>`)
   .replace("<DateTime>2026-08-21T07:33:19Z</DateTime>", `<DateTime>2026-08-21T${controlTime}Z</DateTime>`);
 const jst = (ms: number): string => new Date(ms + 32_400_000).toISOString().slice(11, 19);
-// 壁時計は始めの wallStart から実時間で進む。端末の clock は skew だけ先へ進める（host の clock は進めない、Q-RRC-TEST）。
-let wallStart = 0, base = 0, skew = 0, holdBody = false;
-const clock = () => { const monotonicMs = performance.now(); return { wallTimeMs: wallStart + Math.trunc(monotonicMs - base), monotonicMs }; };
+// 壁時計は始めの wallStart から実時間で進む。ahead は速報を受ける前の待ちを飛ばす分で、業務の時計と単調時計を同じだけ進める（P4-TUK-AC05 (2)）。
+// 速報を受けた後は host の clock を進めず、端末の clock だけを skew だけ先へ進める（Q-RRC-TEST）。
+let wallStart = 0, base = 0, ahead = 0, skew = 0, holdBody = false;
+const clock = () => { const monotonicMs = performance.now() + ahead; return { wallTimeMs: wallStart + Math.trunc(monotonicMs - base), monotonicMs }; };
 const terminalClock = () => { const now = clock(); return { wallTimeMs: now.wallTimeMs + skew, monotonicMs: now.monotonicMs + skew }; };
 // 一覧の行: telegram-list-vtse41-real.json の 1 行目の種類・EventID・id・url・receivedTime を替える（receivedTime が古いと取得の下限で外れる）。
 const real = JSON.parse(readFileSync("test/fixtures/rest/telegram-list-vtse41-real.json", "utf8")).items[0];
@@ -84,7 +85,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
   Object.assign(https, { handle: null, paths: [], held: [] });
   holdBody = false;
-  skew = 0;
+  ahead = skew = 0;
 });
 async function until(condition: () => boolean, milliseconds = 30_000): Promise<void> {
   const end = performance.now() + milliseconds;
@@ -93,7 +94,6 @@ async function until(condition: () => boolean, milliseconds = 30_000): Promise<v
     await new Promise((done) => setTimeout(done, 20));
   }
 }
-const sleep = (milliseconds: number) => new Promise((done) => setTimeout(done, Math.max(0, milliseconds)));
 
 // reconnect（T01）: 起動の取り直しの後に live の速報を受け、切断して、繋ぎ直しの取り直しの一覧に取消（発表は切断の次の秒）を載せる。
 // stale（T03）: 起動の取り直しの一覧に live の報より古い取消（16:32:50）を載せ、本文の応答を止めた間に live の速報を受ける。
@@ -148,8 +148,8 @@ async function scenario(mode: "reconnect" | "stale") {
   if (mode === "stale") await until(() => sockets.length === 1 && https.held.length === 1); // 本文の要求が来た = U-B の候補が開いた後
   else {
     await until(() => sockets.length === 1 && roots.root!["recoveryNotBefore"] > -Infinity);
-    // 次の取り直しの許しの 15 秒前に受け、採用が端末の 60 秒の内に終わる位置に置く。
-    await sleep((roots.root!["recoveryNotBefore"] as number) - 15_000 - performance.now());
+    // 次の取り直しの許しの 15 秒前まで時計を進めて受け、採用が端末の 60 秒の内に終わる位置に置く。
+    ahead += Math.max(0, (roots.root!["recoveryNotBefore"] as number) - 15_000 - clock().monotonicMs);
   }
   const ubBefore = ubAdopted().length;
 

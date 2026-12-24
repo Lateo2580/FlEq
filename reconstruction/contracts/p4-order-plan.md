@@ -945,6 +945,7 @@ P4 は板の往復と Pi の実機の確かめの比率が P3 より高く、作
 | PM の正式測定 | 予備測定の後に §4.4 の manifest を凍結する（着手条件ではない）。E26 の 60Hz の画面の用意 |
 | X0 の歩きの検収 | §5.1 の D-WALK-SCREEN の裁定、T0・C1・C2 の配送 |
 | N0 の desktop の通知の字 | 字ごとに作者へ見せる（バックログ:275） |
+| `P4-DECODE-PATH-001`（見直しの P4-発見5・P4-発見6・P5-22） | 発注 1（P4-発見6・P5-22）は先に入れる契約が無い。発注 2（P4-発見5）は発注 1 の後で、発注を止めてある（2026-12-24、統合担当） |
 
 ## 9. 配送済みの P4 契約（2026-11-18 までに）
 
@@ -972,7 +973,7 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 
 ## 11. 見直しの答えで改める仕様の節
 
-節の番号だけの物は、P0 spec（`docs/specs/reconstruction-p0-contracts.md`）の節。前の字と後の字は受け持つ契約の側が持ち、ここには写さない。
+節の番号だけの物は、P0 spec（`docs/specs/reconstruction-p0-contracts.md`）の節。前の字と後の字は受け持つ契約の側が持ち、ここには写さない。当てた commit の欄は、main に入れた束の最後の commit を書く。
 
 | 受け持つ契約 | 改める所 | 当てた commit |
 |---|---|---|
@@ -1017,8 +1018,8 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-NOTICE-COMMAND-001 | §6.4 の表「abort 後の停止確認猶予」 | |
 | P4-CLOCK-MUTE-001 | §16.2.2「起動し直した後もミュートのまま続ける」 | |
 | P4-CLOCK-MUTE-001 | §16.5「追加の裁定（2026-10-20 夜）」 | |
-| P4-LANDSLIDE-48H-001 | §3.4 の M07 の行 | |
-| P4-LANDSLIDE-48H-001 | §4.5 の VPWW56 の行 | |
+| P4-LANDSLIDE-48H-001 | §3.4 の M07 の行 | `55b47e80` |
+| P4-LANDSLIDE-48H-001 | §4.5 の VPWW56 の行 | `55b47e80` |
 | P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §3.4 の M06 の行 | |
 | P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.2 の U-W の行 | |
 | P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.3 の `weather` / VPWS50 の行 | |
@@ -1057,13 +1058,13 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §16 の H27 | |
 | P4-VOLCANO-RECORD-001 | §4.2 の U-V の行 | |
 | P4-VOLCANO-RECORD-001 | §4.6「VFVO51 の複数火山報は」 | |
-| P4-QUAKE-RECORD-001 | §3.4 の M02 の行 | |
-| P4-QUAKE-RECORD-001 | §4.2 の U-Q の行 | |
-| P4-QUAKE-RECORD-001 | §4.3 の `earthquake` の行 | |
-| P4-QUAKE-RECORD-001 | §4.4 の「地震と地図・強震・日次履歴」の行 | |
-| P4-QUAKE-RECORD-001 | §4.5 の地震の行 | |
-| P4-QUAKE-RECORD-001 | §16 の H18 | |
-| P4-QUAKE-RECORD-001 | 必須系列 O07（§9.3） | |
+| P4-QUAKE-RECORD-001 | §3.4 の M02 の行 | `55b47e80` |
+| P4-QUAKE-RECORD-001 | §4.2 の U-Q の行 | `55b47e80` |
+| P4-QUAKE-RECORD-001 | §4.3 の `earthquake` の行 | `55b47e80` |
+| P4-QUAKE-RECORD-001 | §4.4 の「地震と地図・強震・日次履歴」の行 | `55b47e80` |
+| P4-QUAKE-RECORD-001 | §4.5 の地震の行 | `55b47e80` |
+| P4-QUAKE-RECORD-001 | §16 の H18 | `55b47e80` |
+| P4-QUAKE-RECORD-001 | 必須系列 O07（§9.3） | `55b47e80` |
 | P4-TSUNAMI-WIRE-001 | §4.3 の `tsunami` / VTSE51 の行 | |
 | P4-TSUNAMI-WIRE-001 | §8.3 の表「共通状態・構造」 | |
 | P4-TSUNAMI-WIRE-001 | §8.3 の表「分野の基準予算」 | |
@@ -1072,14 +1073,14 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-TSUNAMI-WIRE-001 | §8.3 の生成手順 3 | |
 | P4-TSUNAMI-WIRE-001 | §8.3 の末尾「設計不合格」 | |
 | P4-TSUNAMI-WIRE-001 | §9.4.1 の D-AC19「予算内分野」 | |
-| P4-EEW-EXPIRY-001 | §3.4 の M01 の行 | |
-| P4-EEW-EXPIRY-001 | §4.2 の U-E の行 | |
-| P4-EEW-EXPIRY-001 | §4.3 の `eew` の行 | |
+| P4-EEW-EXPIRY-001 | §3.4 の M01 の行 | `55b47e80` |
+| P4-EEW-EXPIRY-001 | §4.2 の U-E の行 | `55b47e80` |
+| P4-EEW-EXPIRY-001 | §4.3 の `eew` の行 | `55b47e80` |
 | P4-EEW-EXPIRY-001 | §16.5「期限の評価は手元の時計のまま」 | |
 | P4-EEW-EXPIRY-001 | §16 の H20 | |
 | P4-TYPHOON-FORECAST-001 | §4.5 の台風解析の行 | |
-| P4-DECODE-PATH-001 | §3.3 の B15 の行 | |
-| P4-DECODE-PATH-001 | §7.9 の最後の段落 | |
+| P4-DECODE-PATH-001 | §3.3 の B15 の行 | `55b47e80` |
+| P4-DECODE-PATH-001 | §7.9 の最後の段落 | `55b47e80` |
 | P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §11.3 の `notify` の行 | |
 | P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H11 | |
 | P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H19 | |

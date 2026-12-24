@@ -698,8 +698,7 @@ function quakeWire(projection: QuakeProjection, view: SeismicUnitView): Earthqua
   if (projection.built != null) return projection.built; // P4-UQR3-AC05 (1)・DS-QROW-47: 区分ごとに鍵の降順の行を 1 本に合わせる（同じ鍵は区分の順、内容版が変わった回だけ O(m)）
   const lists = OPERATIONS.map((operation) => view.daily[operation].recent), at = [0, 0, 0], all: EarthquakeRowWire[] = [], key = (row: SeismicRecentQuake) => ((ms) => Number.isNaN(ms) ? -Infinity : ms)(Date.parse(row.originTimeRaw ?? row.reportDateTimeRaw ?? "")); for (let pick = 0; pick >= 0;) { pick = -1; for (let index = 0; index < lists.length; index++) if (at[index] < lists[index].length && (pick < 0 || key(lists[index][at[index]]) > key(lists[pick][at[pick]]))) pick = index; if (pick >= 0) { const row = lists[pick][at[pick]++], operation = OPERATIONS[pick]; all.push(quakeRow(row, operation, projection.events.get(`${operation}/earthquake/${row.eventId}`), projection.longs.get(`${operation}/VXSE62/${row.eventId}`))); } }
   projection.rows = all; projection.built = { rows: all.slice(0, WIRE_COUNTS.quakeRows), heldRows: all.length,
-    daily: OPERATIONS.map((operation, index) => ((ids: ReadonlySet<string>) => ({ operation, count: view.daily[operation].counted.length, droppedOld: view.daily[operation].counted.reduce((sum, [eventId]) => ids.has(eventId) ? sum : sum + 1, 0), // D-DROPPED=A: 組のうち同じ EventID の行が無いもの
-      maxInt: view.daily[operation].maxInt == null ? null : level(view.daily[operation].maxInt) }))(new Set(lists[index].map((row) => row.eventId)))),
+    daily: OPERATIONS.map((operation, index) => ((ids: ReadonlySet<string>) => ({ operation, count: view.daily[operation].counted.length, droppedOld: view.daily[operation].counted.reduce((sum, [eventId]) => ids.has(eventId) ? sum : sum + 1, 0) }))(new Set(lists[index].map((row) => row.eventId)))), // D-DROPPED=A: 組のうち同じ EventID の行が無いもの
     composites: [{ areas: projection.paints, unknownAreas: projection.unknown }],
     longPeriods: projection.longRanked.slice(0, WIRE_COUNTS.longPeriods).map((item) => item.wire),
     omittedLongPeriods: Math.max(0, projection.longRanked.length - WIRE_COUNTS.longPeriods),
@@ -740,7 +739,7 @@ const runtimeUnit = (value: string): UnitId | undefined => UNIT_IDS.find((unit) 
 const SNAPSHOT_BYTES = 1_048_576, DOMAIN_BUDGET = 65_536;
 // 保護 3 分野・通知・共通部の上界の和（p4-display-wire-max.mjs の newPath.sum、表 §4.1）。9 分野の full の和がこれと合わせて 1 MiB に届かない間は、
 // 全体を数えなくても要約にならないと決まる。届きうるときだけ全体を数える（稀な分岐。共通部と保護 3 分野の直列化は全公開の中で 1 回）。
-const NEW_PATH_FIXED_BOUND = 458_068;
+const NEW_PATH_FIXED_BOUND = 458_026;
 const VOCAB_KEYS = ["weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"] as const;
 type VocabKey = typeof VOCAB_KEYS[number];
 const VOCAB_UNIT: Readonly<Record<VocabKey, VocabUnit>> = { weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N", volcano: "U-V", landslide: "U-L",

@@ -4,7 +4,7 @@ import type { AddressInfo, Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { WebSocketServer } from "ws";
 
 import { readSelfHashed } from "../../src/measurement/eew-e01/frozen";
@@ -12,6 +12,16 @@ import { buildA10Result, deadlineTriggerOverlap, distRebuildProblem, hashRaw, ma
 import type { WindowRecord } from "./run.mjs";
 import { H } from "./fixtures";
 import { FLAGS, openPage } from "./chrome.mjs";
+
+// P4-TUK-AC05 (3): 道具（chrome.mjs）が WebSocket に渡した確立待ちの期限を控える。値は替えない。
+const handshakes = vi.hoisted(() => [] as (number | undefined)[]);
+vi.mock("ws", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("ws")>();
+  class WebSocket extends actual.WebSocket {
+    constructor(address: string, options: import("ws").ClientOptions) { super(address, options); handshakes.push(options.handshakeTimeout); }
+  }
+  return { ...actual, default: WebSocket, WebSocket };
+});
 
 const record = (id: string, attempt: number, status: WindowRecord["status"], extra: Partial<WindowRecord> = {}): WindowRecord => ({
   id, attempt, status, manifestId: "m", manifestSha256: H, rawDir: `/runs/m/${id}`, command: "node run.mjs --manifest m.json",
@@ -196,10 +206,16 @@ describe("P3-PH-AC02 remote openPage (品質レビュー P2-1・P2-2 の再現)"
     expect(cdp.commands.slice(before)).toEqual(["Target.closeTarget", "Target.disposeBrowserContext"]);
   });
 
-  it("P2-2: Upgrade に答えない入口では、接続の確立待ちが期限（30 秒）で投げる", async () => {
+  it("P2-2: Upgrade に答えない入口では、接続の確立待ちが期限（既定は 30 秒）で投げる", async () => {
     const cdp = await mockCdp({ upgrade: false });
-    await expect(openPage("http://127.0.0.1/", null, { cdp: cdp.endpoint })).rejects.toThrow("Opening handshake has timed out");
-  }, 45_000);
+    handshakes.length = 0;
+    await expect(openPage("http://127.0.0.1/", null, { cdp: cdp.endpoint, handshakeTimeoutMs: 200 })).rejects.toThrow("Opening handshake has timed out");
+    const closers: (() => Promise<void>)[] = [];
+    const opened = openPage("http://127.0.0.1/", { add: (f: () => Promise<void>) => closers.push(f) }, { cdp: cdp.endpoint }).then(() => "opened", () => "closed");
+    await until(() => handshakes.length === 2);
+    await closers[0]();
+    expect([await opened, handshakes]).toEqual(["closed", [200, 30_000]]);
+  });
 });
 
 describe("Windows の checkout", () => {

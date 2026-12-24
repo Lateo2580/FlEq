@@ -184,7 +184,11 @@ function parseLocalBulletins(material: DecodedMaterial): ParseResult {
     const text = texts.length === 0 ? "" : scalar(texts[0]);
     if (headlines.length > 1 || texts.length > 1 || text == null || !validHeadline(text))
       warn("headline", "requiredStructureInvalid", headlines.length === 1 ? headlines[0] : head);
-    else { headlineRaw = text; headline = bound(text, BOUNDS.headline); }
+    else {
+      headlineRaw = text; headline = bound(text, BOUNDS.headline);
+      // P4-URS-AC06: 目撃の有無は見出し文でも決めるので、見出し文だけが無い・空の竜巻の報は読めない所にする。
+      if (tornadoType != null && headlines.length === 1 && text === "") warn("headline", "requiredStructureMissing", headlines[0]);
+    }
   }
   const finish = (candidate: LocalBulletinsCandidate): ParseResult => missing ? reject("requiredStructureMissing", subject)
     : invalid || title == null || infoRank == null ? reject("requiredStructureInvalid", subject)
@@ -236,7 +240,9 @@ function parseLocalBulletins(material: DecodedMaterial): ParseResult {
       type Entry = Readonly<{ layer: TornadoAreaLayer | null; active: boolean; places: readonly TransientArea[]; total: number }>;
       const entries: Entry[] = [];
       const typed = (nodes: readonly XmlElement[]) => nodes.filter((node) => (attribute(node, "type") ?? "").startsWith("竜巻注意情報（"));
-      const informations = typed(children(headlines[0] ?? null, "Information"));
+      const sections = children(headlines[0] ?? null, "Information"), informations = typed(sections);
+      // P4-URS-AC04: 層ごとの節なので、ほかの層が読めていても、見出しの字を知らない節に印を付ける。
+      for (const node of sections) if (!TORNADO_LAYERS.has(attribute(node, "type") ?? "")) warn("area", "requiredStructureInvalid", node);
       for (const information of informations) {
         const layer = TORNADO_LAYERS.get(attribute(information, "type") ?? "") ?? null;
         for (const item of children(information, "Item")) {
@@ -281,7 +287,7 @@ function parseLocalBulletins(material: DecodedMaterial): ParseResult {
         noticeAreas = layer == null ? 0 : counts.get(layer)!;
         noticeUnread = layer == null ? 0 : unread.get(layer) ?? 0;
         if (areas.length > LIMITS.tornadoAreas) { truncated = true; areas = areas.slice(0, LIMITS.tornadoAreas); }
-        sighted = sighted || headlineRaw.startsWith(SIGHTED_MARK);
+        sighted = sighted || headlineRaw.startsWith(SIGHTED_MARK) || titleText.endsWith("（竜巻目撃）"); // 題の末尾は P4-URS-AC06 (2)
       }
     }
     return finish({ ...shared(), slice: "tornado", headType: tornadoType, release, sighted, areas: release || cancelled ? [] : areas, validMs, noticeAreas,

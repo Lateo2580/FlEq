@@ -151,7 +151,8 @@ function parseFrame(info: XmlElement, now: boolean, report: Found, drop: Drop): 
     for (const property of children(kindNode, "Property")) {
       const type = children(property, "Type")[0];
       const key = type == null ? null : scalar(type);
-      if (key == null) continue;
+      // P4-URS-AC04: 種別の字を知らない欄は読めない所にする（欄が欠けたままなので truncated にする）。
+      if (key == null || !["呼称", "階級", "中心", "風"].includes(key)) { found.truncated = true; drop("frame", property); continue; }
       if (properties.has(key)) found.invalid = true;
       properties.set(key, properties.has(key) ? null : property);
     }
@@ -192,6 +193,8 @@ function parseFrame(info: XmlElement, now: boolean, report: Found, drop: Drop): 
     const node = winds.find((item) => attribute(item, "type") === type);
     return node == null ? null : whole(scalar(node), 999, found);
   };
+  for (const node of children(windProperty, "WarningAreaPart"))
+    if (!["暴風域", "強風域", "暴風警戒域"].includes(attribute(node, "type") ?? "")) { found.truncated = true; drop("frame", node); }
   const areaOf = (type: string): TyphoonWindArea | null => {
     const nodes = children(windProperty, "WarningAreaPart").filter((node) => attribute(node, "type") === type);
     // 域を null にすると暴風域なしと見分けられないので、同じ type の域の 2 個以上は報ごと拒否する（Q-WS-REJECTIONS）。

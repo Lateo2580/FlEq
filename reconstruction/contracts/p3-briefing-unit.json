@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f219134a012165f26ceb71584a11a15146acb608",
-    "sha256": "445d4b45ae9ab6e7129200e961071183902dfc9c2d7dc70eb8db65861d46b791",
+    "sha256": "ed5116364d9f53db57ca9815cf49458b221808a31abb388709bc7cc787f23707",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -69,7 +69,7 @@
       },
       {
         "id": "P3-C12-KINDS",
-        "A": "種別はHead/HeadlineのInformation（type「情報タグ」）の各ItemのKind/ConditionのtrimをNFKCで引く完全一致の表: 線状降水帯発生→linearRainObserved、線状降水帯直前→linearRainPredicted、記録雨・記録的短時間大雨→recordRain、短時間大雪→shortSnow。表に無いConditionとConditionの無いKindはunknown（conditionは無ければnull）。情報タグ以外のInformationは読まない（無ければitemsは空）",
+        "A": "種別はHead/HeadlineのInformation（type「情報タグ」）の各ItemのKind/ConditionのtrimをNFKCで引く完全一致の表: 線状降水帯発生→linearRainObserved、線状降水帯直前→linearRainPredicted、記録雨・記録的短時間大雨→recordRain、短時間大雪→shortSnow。表に無いConditionとConditionの無いKindはunknown（conditionは無ければnull）。情報タグ以外のInformationは中身を読まない（情報タグの節が無ければitemsは空。その時に、ほかの見出しの節があれば印を付ける、P4-URS-AC04）",
         "B": "旧築のderiveBriefingTagのとおり語の部分一致で引く（briefing-parser.ts:54の「線状降水帯」＋「直前」など）",
         "recommended": "A",
         "provisional": "A",
@@ -143,7 +143,7 @@
       },
       {
         "id": "P3-C12-EMPTY",
-        "A": "情報タグのInformationが無い報・Conditionの無いKindの報は合法で、itemsが空かunknownのitemのactiveとして採る（fail-bright、P3-C12-KINDS）。Bodyの観測実況が無い報も合法（observationsは空）",
+        "A": "情報タグのInformationが無い報・Conditionの無いKindの報は合法で、itemsが空かunknownのitemのactiveとして採る（fail-bright、P3-C12-KINDS）。ほかの字の見出しの Information がある時は印を付ける（P4-URS-AC04）。Bodyの観測実況が無い報も合法（observationsは空）",
         "B": "requiredStructureInvalidで拒否する",
         "recommended": "A",
         "provisional": "A",
@@ -220,7 +220,7 @@
         "C": "Aに加え、前の記録を消す代わりに事実を持たない記憶（BriefingReportCurrentの新しい枝。sourceは遅着の報、retainUntilはsource＋3時間）として残し、watermarkを保つ",
         "recommended": "A",
         "ruling": "作者裁定A（2026-10-10夜、ご主人）、推奨どおり。採らなかったB・Cは分岐の記録として残すだけで、実装はAの形（前の見える記録より新しい版の遅着は採用して同じreduceで回収し、前の記録を消してpendingを撤回する）だけを読む",
-        "reason": "P3-C12-TTL=B（作者裁定）では寿命が報の形で決まり、同じ系列の新しい版が前の版より短い寿命になりうる（予測だけのactive 3時間→itemsが空・unknownを含む・予測でない種別を含むactive 2時間）。例: 08:00の予測だけの報（11:00まで）の続報08:30がitemsの空の報（10:30まで）で10:45に届くと、Bでは新しい報を捨て、古い予測を11:00まで見せる。D-OUTCOME=A（作者裁定、reconstruction/contracts/p3-final-adoption.json:9 «5abedae21fce5ce6»）は「新通知を出すほど新鮮でない」と「既存activeを取り消さない」を分け、U-Lの遅着の解除が旧activeを消す意味を固定した（reconstruction/contracts/p3-final-adoption.json:286 «1bbb2683fcc65074»）。K4はU-Lの遅着の解除で前のactiveのpendingを撤回する（reconstruction/contracts/p3-operation-capacity.json:276 «8f4df3bd7f779570»）。U-Rは遅着をstaleにする（reconstruction/src/units/flood/flood-unit.ts:327 «4d933ac282ab7054»）が、U-Rの寿命は全部36時間で逆転が無い。U-Bで逆転が起きるのは前の記録が予測だけのVPBS50のactive（3時間）で新しい版が2時間の記録のときだけ（VPOA50の見える枝は全部2時間、取消は記憶3時間で前の見える記録より先に遅着にならない）。実配信の線状降水帯直前予測の系列（Y）の続報は全部予測で、逆転の実例は0（itemsの空・unknownは合成のfixtureだけ）。Aの代償: 前の記録を消すとwatermarkも消え、その後1時間の窓の内に届くさらに古い予測の報は新しい記録として採られうる（D-HORIZON=Aの保証外、U-Lと同じ）。CはAの代償を消すが、型・decode・viewの枝が1つ増え、実例0の二重の遅着のための仕組みになる。Bは実装が最小だが、終わった版の予測を最長1時間見せ、そのpendingも残す（P3-X-C2・C6の向きと逆）。どの案でも、2時間の記録が期限で消えた後の1時間の窓に届く、それより古い予測だけの報は採られうる（記憶を残さない。P3-C12-PARAMETERS.lifetime）"
+        "reason": "P3-C12-TTL=B（作者裁定）では寿命が報の形で決まり、同じ系列の新しい版が前の版より短い寿命になりうる（予測だけのactive 3時間→itemsが空・unknownを含む・予測でない種別を含むactive 2時間）。例: 08:00の予測だけの報（11:00まで）の続報08:30がitemsの空の報（10:30まで）で10:45に届くと、Bでは新しい報を捨て、古い予測を11:00まで見せる。D-OUTCOME=A（作者裁定、reconstruction/contracts/p3-final-adoption.json:9 «5abedae21fce5ce6»）は「新通知を出すほど新鮮でない」と「既存activeを取り消さない」を分け、U-Lの遅着の解除が旧activeを消す意味を固定した（reconstruction/contracts/p3-final-adoption.json:286 «1bbb2683fcc65074»）。K4はU-Lの遅着の解除で前のactiveのpendingを撤回する（reconstruction/contracts/p3-operation-capacity.json:276 «8f4df3bd7f779570»）。U-Rは遅着をstaleにする（reconstruction/src/units/flood/flood-unit.ts:336 «4d933ac282ab7054»）が、U-Rの寿命は全部36時間で逆転が無い。U-Bで逆転が起きるのは前の記録が予測だけのVPBS50のactive（3時間）で新しい版が2時間の記録のときだけ（VPOA50の見える枝は全部2時間、取消は記憶3時間で前の見える記録より先に遅着にならない）。実配信の線状降水帯直前予測の系列（Y）の続報は全部予測で、逆転の実例は0（itemsの空・unknownは合成のfixtureだけ）。Aの代償: 前の記録を消すとwatermarkも消え、その後1時間の窓の内に届くさらに古い予測の報は新しい記録として採られうる（D-HORIZON=Aの保証外、U-Lと同じ）。CはAの代償を消すが、型・decode・viewの枝が1つ増え、実例0の二重の遅着のための仕組みになる。Bは実装が最小だが、終わった版の予測を最長1時間見せ、そのpendingも残す（P3-X-C2・C6の向きと逆）。どの案でも、2時間の記録が期限で消えた後の1時間の窓に届く、それより古い予測だけの報は採られうる（記憶を残さない。P3-C12-PARAMETERS.lifetime）"
       },
       {
         "id": "P3-C12-EVICT-PROTECT",
@@ -357,7 +357,7 @@
           {
             "family": "VPBS50",
             "required": "Head/Titleが1個の非空scalar、Head/InfoTypeが発表・訂正・取消のどれか1個（ほかはrequiredStructureInvalid）。非取消で、Head/Headline/Textは0か1個のscalar。Information（type「情報タグ」）の各ItemはKind 1個（Conditionは0か1個のscalar）とAreas 0か1個（各AreaはCode 1個（数字だけ、8 byte以下）とName 1個（非空scalar））。Control/EditorialOfficeは1個の非空scalar（読めなければ空にしてWARN、P3-EF-AC13）。Body/MeteorologicalInfos/MeteorologicalInfo/Itemは各々AreaかStationのどちらか1個（Codeは数字だけ8 byte以下、Nameは非空scalar）、読むPart（EventPart・PrecipitationPart・SnowfallDepthPart）は各Propertyに0か1個。値は空か`-?[0-9]{1,6}(\\.[0-9]{1,3})?`、Timeは`YYYY-MM-DDThh:mm:ss±hh:mm`の25文字か欠落、unit属性は8文字以下で制御文字・孤立したサロゲートを含まない（切らずに、外れればrequiredStructureInvalid。受理とdecodeで同じ）",
-            "legalMissing": "取消はBodyとHeadlineを読まない（無くてよい）。Headline/Text（無ければheadlineは空文字）、情報タグのInformation（無ければitemsは空、P3-C12-EMPTY）、Kind/Condition（無ければunknown）、Areas、Body（無ければobservationsは空）、Partの値（無ければvalue null）、Time、unit・type・condition属性は欠落してよい。読むPart以外のProperty、情報タグ以外のInformation、TargetDateTime、InfoKind、AreaのStatus、Locationは読まず、形も確かめない",
+            "legalMissing": "取消はBodyとHeadlineを読まない（無くてよい）。Headline/Text（無ければheadlineは空文字）、情報タグのInformation（無ければitemsは空、P3-C12-EMPTY）、Kind/Condition（無ければunknown）、Areas、Body（無ければobservationsは空）、Partの値（無ければvalue null）、Time、unit・type・condition属性は欠落してよい。読むPart以外のProperty、情報タグ以外のInformation、TargetDateTime、InfoKind、AreaのStatus、Locationは読まず、形も確かめない。情報タグの節が無い報だけ、ほかの Information の見出しの字を見て印を付ける（P4-URS-AC04）",
             "invalid": "ItemのKindが1個でない、観測のItemにAreaもStationも無い・両方ある、unit属性の形の外、Area・StationのCodeが数字でない・長さの外、名前（areaName・EditorialOffice・condition・label）が空か制御文字（U+0000〜U+001F、U+007F）か孤立したサロゲートを含む、titleが制御文字か孤立したサロゲートを含む、headlineが改行（U+000A・U+000D）以外の制御文字か孤立したサロゲートを含む、値・Timeの形の外、子要素を持つscalar（requiredStructureInvalid）。item・区域・観測の上限を超えた分は拒否せず捨てる（P3-C12-BOUNDS）。ただし観測（Bodyの観測実況のArea・Station・Code・名前・label・値・Time・unit）、EditorialOffice、情報タグのconditionの読めない所は報を断らず、WARNを1件出して受け取る（観測は捨ててtruncated、官署は空、conditionはnullでkind unknown。P3-EF-AC13、H51のB）"
           },
           {
@@ -391,7 +391,7 @@
         "id": "P3-C12-EVICT-OPERATION",
         "status": "frozen（D-OPERATION=A・D-PAST-RETENTION=A・D-SELF-OUTCOMEの帰結。K4のQ-OPCAP-C12とK4NのQ-OPCAP-N-OTHERSがC12の再開条件へ送った分）",
         "source": "reconstruction/contracts/p3-operation-capacity.json:250 «cf785260c7cec6af»（P3-OPCAP-AC01）・reconstruction/contracts/p3-operation-capacity.json:265 «d7c72753c45da2f2»（AC02）・reconstruction/contracts/p3-operation-capacity.json:61 «14d7db45ca6d6887»（Q-OPCAP-C12）、reconstruction/contracts/p3-operation-capacity-n.json:160 «163af11f4c23d44e»（K4NのAC01）・reconstruction/contracts/p3-operation-capacity-n.json:172 «be761ef1cfeb2333»（AC02）",
-        "rule": "(1) 退去の適格性は順位より前にoperationで決める。受ける報がtraining/testなら、normalの記録はactive・held・released・記憶（replaced・aliased・cancelled）のどれも、retainUntilを過ぎた記録も退去の候補にしない（D-PAST-RETENTION=A。製品の経路はownerが受信の前に期限を回収する、reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»）。候補はtraining/testの記録だけで、その中の順は(1)retainUntilを過ぎた記録 (2)記憶（見えている対応報のある aliased の VPOA50 は、その対応報の直前。2026-12-09 に P4-UB-EVICT-ORDER-001 で改めた） (3)生きた記録、それぞれsourceのReportDateTimeの古い順（同じならsubjectの辞書順）。受ける報がnormalのときの順とnormalどうしの退去はP3-C12-CAPACITYのまま (2) 候補が無ければ受けた記録自身を退去する（自身の退去）: decisionはchanged/revisionOnly・currentEstablished null、outcomeは[{accepted, revisionOnly, subjects: []}]、診断briefingCapacityEvicted（count 1）、currentsの参照と保存世代を変えず、通知を作らない (3) 自身の退去はtraining/testの記録が0件のときだけ起き（候補はtraining/testの全記録）、置換・alias・対応報の取消は同じoperationの記録にしか効かないので、他のsubjectへの作用は起きえない (4) 自身を退去した取消は、そのsubjectのpendingを全部supersededにし（P3-C12-REPLACEMENT）、intentsが変わったときだけ保存世代を進める（U-L・U-Rと同じ、reconstruction/src/units/flood/flood-unit.ts:359 «1b80cb1e17fb6e55»） (5) 退去は記録の無いsubjectの報だけで起き、入力の前の配列から1件を決め、作用（置換・alias・対応報の取消）は残った記録に当てる。遅着の報（P3-C12-TTL.lateRule）は退去を起こさない（K3のP3-FINAL-AC01の時間の軸）",
+        "rule": "(1) 退去の適格性は順位より前にoperationで決める。受ける報がtraining/testなら、normalの記録はactive・held・released・記憶（replaced・aliased・cancelled）のどれも、retainUntilを過ぎた記録も退去の候補にしない（D-PAST-RETENTION=A。製品の経路はownerが受信の前に期限を回収する、reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»）。候補はtraining/testの記録だけで、その中の順は(1)retainUntilを過ぎた記録 (2)記憶（見えている対応報のある aliased の VPOA50 は、その対応報の直前。2026-12-09 に P4-UB-EVICT-ORDER-001 で改めた） (3)生きた記録、それぞれsourceのReportDateTimeの古い順（同じならsubjectの辞書順）。受ける報がnormalのときの順とnormalどうしの退去はP3-C12-CAPACITYのまま (2) 候補が無ければ受けた記録自身を退去する（自身の退去）: decisionはchanged/revisionOnly・currentEstablished null、outcomeは[{accepted, revisionOnly, subjects: []}]、診断briefingCapacityEvicted（count 1）、currentsの参照と保存世代を変えず、通知を作らない (3) 自身の退去はtraining/testの記録が0件のときだけ起き（候補はtraining/testの全記録）、置換・alias・対応報の取消は同じoperationの記録にしか効かないので、他のsubjectへの作用は起きえない (4) 自身を退去した取消は、そのsubjectのpendingを全部supersededにし（P3-C12-REPLACEMENT）、intentsが変わったときだけ保存世代を進める（U-L・U-Rと同じ、reconstruction/src/units/flood/flood-unit.ts:368 «1b80cb1e17fb6e55»） (5) 退去は記録の無いsubjectの報だけで起き、入力の前の配列から1件を決め、作用（置換・alias・対応報の取消）は残った記録に当てる。遅着の報（P3-C12-TTL.lateRule）は退去を起こさない（K3のP3-FINAL-AC01の時間の軸）",
         "reason": "training/testの流量で実災害の受理の判断を変えない（D-OPERATION=A）。起草の(1)(2)は受ける報によらずnormalの期限切れ・記憶を退去し、K4前のV/L/Rと同じ形だった（監査F04の型: 訓練の報がnormalの取消の記憶を追い出し、取消より古い報が戻る）。U-Rの形（reconstruction/src/units/flood/flood-unit.ts:126 «574dec335c81ab45»・reconstruction/src/units/flood/flood-unit.ts:130 «cafff1643f57f709»）を写す"
       },
       {

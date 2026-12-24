@@ -292,7 +292,7 @@ describe.runIf(process.env.FLEQ_C10_AC11 === "1")("P3-C10-AC11 deferred interfer
   }, 1_800_000);
 
   // (3) 一括の期限回収（128 官署の記録が同じ時刻に期限）: 空の state の host で組み、deferred へ期限の要求を送った瞬間に EEW を投入する。
-  // 受信で作れる同時の期限は ended の記録（元報 +6 時間）。active の +48 時間は記録の無い官署へ遅れて届くと active にならないので組めない。
+  // 受信で作れる同時の期限は ended の記録（元報 +48 時間、P4-L48-AC02）。
   it("measures the bulk deadline of 128 offices and the EEW wait behind it", async () => {
     const observations: P2HostObservation[] = [];
     const h = await host(observations);
@@ -303,7 +303,7 @@ describe.runIf(process.env.FLEQ_C10_AC11 === "1")("P3-C10-AC11 deferred interfer
     const bulkRuns = Number(process.env.FLEQ_C10_AC11_BULK_RUNS ?? 10);
     for (let trial = 0; trial < bulkRuns; trial++) {
       const due = Math.ceil((clock().wallTimeMs + 20_000) / 1000) * 1000;
-      const frames = Array.from({ length: 128 }, (_, index) => frame("VPWW56", releaseXml(index, due - 6 * 3_600_000)));
+      const frames = Array.from({ length: 128 }, (_, index) => frame("VPWW56", releaseXml(index, due - 48 * 3_600_000)));
       for (let from = 0; from < frames.length; from += 32) {
         const chunk = frames.slice(from, from + 32);
         sequence += chunk.length;

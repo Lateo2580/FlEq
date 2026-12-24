@@ -6,6 +6,7 @@ import type { WeatherTimeseriesUnitState } from "../../contracts/p2-weather-time
 import { serializedEnvelope } from "../../src/checkpoint/checkpoint";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { reduceWeatherTimeseriesUnit, toWeatherTimeseriesView, weatherTimeseriesUnitCodec } from "../../src/units/weather-timeseries/weather-timeseries-unit";
 import { projectSnapshot } from "../../src/view-projector/view-projector";
 import { keyBound } from "./uf-bound";
@@ -25,15 +26,14 @@ function naganoState(count: number): WeatherTimeseriesUnitState {
   if (entered.kind !== "accepted") throw new Error(entered.diagnostic.reason);
   const decoded = decodeMaterial(entered.item);
   if (decoded.kind !== "decoded") throw new Error(decoded.diagnostic.reason);
-  const empty: WeatherTimeseriesUnitState = { schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [], gates: [], intents: [],
-    persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } };
+  const empty = initialUnits["U-F"];
   const seed = reduceWeatherTimeseriesUnit(empty, { kind: "receive", material: decoded.material, clock }).state.subjects[0];
   // 同じ保存内容を官署名だけ替えて並べる。長野の実物の大きさの series を官署の数だけ持つ。
   const subjects = Array.from({ length: count }, (_all, index) => {
     const subject = `normal/VPWP50/office-${String(index).padStart(3, "0")}`;
     return { ...seed, subject, source: { ...seed.source!, subject } };
   });
-  return { ...empty, subjects, gates: subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source! })) };
+  return { ...empty, subjects };
 }
 
 describe("P3-UFP-T05 regression (audit A3)", () => {

@@ -259,7 +259,6 @@ describe("P3-UNIT-Q-001 U-Q through the composition root", () => {
     await startHarness(second, "c7-run2", tick(1), false);
     expect(second.root.state.restoration["U-Q"]).toEqual({ kind: "restored" });
     expect(view(second).earthquakes.map((item) => item.subject)).toEqual(["normal/earthquake/20260728162718"]);
-    expect(view(second).earthquakes[0].strongHold).toMatchObject({ until: Date.parse("2026-07-28T16:27:00+09:00") + 12 * 3_600_000 });
     expect(second.unit("U-Q").intents.filter((item) => item.disposition === "pending").map((item) => [item.id, item.createdAt, item.expiresAt]))
       .toEqual(pendingBefore.filter((item) => item.expiresAt > now.wallTimeMs).map((item) => [item.id, item.createdAt, item.expiresAt]));
     const known = new Set(second.unit("U-Q").intents.map((item) => item.id));

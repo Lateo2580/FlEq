@@ -1,0 +1,475 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "0e8c490052a6bae8d40093c9bd1079182060842f4046c6b88d2bed535eeff27c",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-EEX-D-TEN",
+        "kind": "作者",
+        "A": "時計が合う前に受けた緊急地震速報のカードは、時計のずれに関係なく、受けてから 10 分（最終報は 2 分）で消す",
+        "B": "今のまま（手元の時計で数え、時計が合った時にずれの分だけ早く・遅く消える）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 8 の答え「受けてから 10 分で消す」。2026-12-20 朝の答え 2（時計が遅れた起動でカードが 1 秒で消える件）「A: 今のまま」を、この答えに替える。P3-CLOCK-CHECK-001 の残存リスク (5)（作者承認 2026-10-20）のうち、緊急地震速報のカードの期限の分だけを変える",
+        "reason": "2026-12-20 朝の答え 1（時計が進んだ起動）は替えない。P4-EEX-D-AHEAD に書く"
+      },
+      {
+        "id": "P4-EEX-D-AHEAD",
+        "kind": "作者",
+        "A": "時計が進んだ起動: 戻った分だけ、消える時刻を早める",
+        "B": "報の時刻から数え直す、または直さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20）",
+        "ruling": "A。2026-12-20 朝の「ずれた時計での起動」の問い 1 の答え「A: 戻った分だけ早める」。今も有効",
+        "reason": "作り方は統合担当の決め（案）: 戻った量を測って縮める処理は作らず、P4-EEX-D-TEN と同じ、受けた時からの戻らない時計で数える。15 分進んだ時計なら、どちらも受けてから 10 分で消える。戻った量を使わないので、時計が何度動いても、確かめが遅れても変わらない。答えの前の下書き P4-EEW-CLOCK-REBASE-001（配送していない）は、本契約が置き換える"
+      },
+      {
+        "id": "P4-EEX-D-LATER",
+        "kind": "作者",
+        "A": "12-20 朝と 12-23 の答えが逆の所は、後の答えを使い、聞き直さない",
+        "B": "聞き直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 7 の問い 13 の答え「全部入れる」（候補 30）",
+        "reason": "12-23 の問いは、12-20 朝の答えを引いていなかった。候補 30 の本文に、替えると契約に書く、と示した"
+      },
+      {
+        "id": "P4-EEX-D-KIND",
+        "kind": "作者",
+        "A": "発表・取消の別が読めず、震源も震度も無い緊急地震速報を断る",
+        "B": "今のまま（続報として受ける）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の発見の問い A の答え「まとめて採る」（発見 1）",
+        "reason": "増える物として、読めない取消で「読めない報を受信」が鳴る事を表に書いて見せた。カードと確認の印は AC07 (5) に書く"
+      },
+      {
+        "id": "P4-EEX-D-REDUCE",
+        "kind": "作者",
+        "A": "読まれていない「前の予測」と「区域があるか」の欄を外す",
+        "B": "残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24（候補 41 は 2026-12-23））",
+        "ruling": "A。前の予測は見直しのパート 4 の問い 12 の答え「まとめて採る」（候補 41）、区域があるかの欄はパート 5 の問い 10 の答え「同じ所を直す時だけ」（候補 51）",
+        "reason": "後で「前の報では 6弱」と出したくなったら、また作る事を問いに書いた"
+      },
+      {
+        "id": "P4-EEX-D-TESTS",
+        "kind": "作者",
+        "A": "続報が鳴る条件と、取消のカードの元の報を見る試験を足す（候補 36）",
+        "B": "足さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 5 の問い 2 の答え「全部足す」",
+        "reason": "緊急地震速報の直しの前に入れる、と候補 36 に書いて見せた。AC01 (1)〜(3)"
+      },
+      {
+        "id": "P4-EEX-D-NEIGHBOUR",
+        "kind": "統合担当",
+        "A": "期限の来た地震の隣に、期限の来ていない地震を置く試験を 1 件足す",
+        "B": "足さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "候補 31（「全部足す」）の 5 件に緊急地震速報は無いが、期限の処理を変えるので同じ形で守る。AC01 (4)"
+      },
+      {
+        "id": "P4-EEX-D-RECORDS",
+        "kind": "統合担当",
+        "A": "版の記録（EewGate）を、今のまま手元の時計で 24 時間で外す。24 時間以上遅れた起動では、カードが残っていても、時計が合った時に外れる",
+        "B": "時計が合う前に受けたカードが残る間、そのカードの版の記録も残す（見直しで試した写しの形）。通知の印は今のまま",
+        "recommended": "B",
+        "provisional": "B",
+        "status": "作者の答え待ち（Q-EEX-SILENT）。統合担当の案は B（2026-12-24）",
+        "ruling": "B（統合担当の案。作者の答えはまだ無い）",
+        "reason": "A では、残るカードと、記録の無い報の決まりが食い違う。取り消された警報が戻って鳴り、10 分より遅い取消でカードが消えない。A のまま補う決まり（残るカードを版の比べの相手にする、別の種類の遅い取消でも消す）は、別の種類の報や容量の上限との組ごとに決まりが増えたので、起草の途中で外した。B なら、時計が合っている機械と同じ決まりだけで済む。B で変わる通知は 1 つ: 24 時間以上遅れた起動で、鳴らす前に時計が合って通知が消えた報が、10 分の内にもう 1 度届いても鳴らない（1 時間遅れでは今も鳴らない）。鳴らないか二重かのどちらかなら二重を選ぶ決まり（P0 spec の H48）と逆の向きなので、作者に聞く"
+      },
+      {
+        "id": "P4-EEX-D-SCOPE",
+        "kind": "統合担当",
+        "A": "取消のカードの 10 分も同じ数え方にする。時計を確かめた後に受けた報の期限と、通知の 15 秒は変えない",
+        "B": "続報と最終報だけ、または全部の報",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "取消のカードだけを手元の時計に残すと、1 時間遅れの起動で取消の知らせのカードがすぐ消える。確かめた後の報は、報の時刻から数える決まり（P3-LIFE-D-SKEW=A、作者 2026-10-10）が要る"
+      },
+      {
+        "id": "P4-EEX-D-KINDRULE",
+        "kind": "統合担当",
+        "A": "断るのは、前後の空白を除いた別が 発表・訂正・取消 のどれでもなく、Earthquake も Intensity も無い報だけ",
+        "B": "別が読めない報を全部断る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B では、震源か震度の書いてある報まで画面から落ちる。実配信には、震源があって震度の無い発表（千島 2026-10-16 の第 4 報）がある"
+      },
+      {
+        "id": "P4-EEX-D-RECEIVED",
+        "kind": "統合担当",
+        "A": "「受けた時」は、緊急地震速報の状態がその報を処理した時の、2 つの時計の読みと根拠",
+        "B": "WebSocket に届いた時の読みと根拠を、処理まで運ぶ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "P4-EEW-AC02 の「受けた時」と同じ、今の意味。B で変わるのは、処理を待つ間に時計が確かめられた報だけ。残る差 AC07 (12) に書く"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-EEX-HARM",
+        "status": "closed",
+        "source": "2026-12-19 のヘルツの 2 巡目の指摘 2 つ（見直しのパート 7 の契約の照合の記録に写された要旨。元の file は手元の許された場所に無い）を、見直しのパート 7 の写しの結果（合成、U-E だけ）と、main 45bc0d76 のコードの読みで確かめた。本契約の形そのものは動かしていない",
+        "closed": "(1) 「配送前に同じ報が再び届いても重複で鳴らない」: 起きる。24 時間以上遅れた起動で、鳴らす前に時計が合って通知が消えた時だけ。鳴らした後の同じ報は、鳴らなくてよい。作者に聞く（Q-EEX-SILENT） (2) 「7 件目が待つ」: 起きる。1 時間遅れの間に別々の 6 つの地震を受けると、今は時計が合った時に 6 件とも消えるが、本契約では残る。7 件目が画面で待つのは、6 枚が全部「通常の生きている警報」の時か、7 件目が予報で 6 枚に取消・最終報・訓練・試験が無い時だけ。長さは、6 枚のうち最初に受けた報から 10 分まで。時計が合っている機械で同じ 7 件を受けた時と同じ待ち。時計が進んだ起動では、今の 25 分の待ちが 10 分に縮む",
+        "remaining": "(1) は Q-EEX-SILENT。(2) は AC04 (3) の確かめで、直した木で 1 回流す",
+        "reason": "どちらも合成だけの場面。(2) は作者の答え「受けてから 10 分で消す」のとおりに作れば必ず起きるので、残る差 AC07 (2) に書く"
+      },
+      {
+        "id": "Q-EEX-READ",
+        "status": "closed",
+        "source": "2026-12-24 の起草（main 45bc0d76 の木を読んだだけ。試験は流していない）と、見直しのパート 3・4・5 の写しの結果",
+        "closed": "(1) 偽の dmdata につないだ写し: 1 時間遅れで起動し、起動の 20 秒に受けて 40 秒に時計が合うと、今は 40.3 秒でカードが消え、直した形では残った。15 分進みでは、今は 1,520 秒（受けてから 25 分）、直した形では 621 秒（受けてから 10 分）で消えた。この写しは P4-EEX-D-RECORDS の B の形 (2) 期限を戻らない時計で返す口と、それを当てる 1 秒ごとの処理は、持ち主の側に今ある (3) 別の読めない報を断る形の写しは、見本 36・試験 12・実配信 121 通で違い 0 (4) 前の予測を外した写しは型検査だけ通り、実配信 115 通と見本 36 通の状態と通知が同じ。試験は流れていない。予測が全部「不明」の報は実配信 0・見本 0"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-EXPIRY-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報の、カードの期限と状態の直し 3 つ。(1) 起動して手元の時計が合う前に受けた緊急地震速報のカードを、時計のずれに関係なく、受けてから 10 分（最終報は 2 分）で消す。今は、停電の後に 1 時間遅れの時計で起動した Pi が受けた警報のカードが、時計が合った時に消え、15 分進んだ時計で起動した時は 25 分残る（構造的欠陥台帳 199） (2) 発表・取消の別が読めず、震源も震度も無い報を断る。今は、壊れた取消が続報として警報のカードを空にする (3) 読まれていない「前の予測」と「区域があるか」の欄を外す。先に、今の動きを守る試験と、0 通でも通る試験の直しを入れる。発注は 3 つ: 1 が試験だけ（AC01・AC02）、2 が (2) と (3)（AC05・AC06）、3 が (1)（AC03・AC04）。1・2・3 の順に入れる。発注 3 は、Q-EEX-SILENT の答えが出るまで実装しない。発注 1・2 は待たない。保存の形は変えない。新しい画面へ送る値は、カードの中身の版の字（header.ref.rev）のほかは変えず、今の `/` の画面へ送る値から欄 2 つを外す。前提: P4-TEST-UPKEEP-001（試験の手入れ）の発注 1 と P4-REPORT-FAULT-001 が先に入っていれば、その後の木の試験に当てる。どちらも無くても始められる",
+    "baseOid": "3f5a4b8eac96b44aba4244fcb9d522f0ebd97864",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/cli-terminal-output.md",
+      "reconstruction/contracts/p2-eew-unit.json",
+      "reconstruction/contracts/p3-lifetime-and-eew-gate.json",
+      "reconstruction/contracts/p3-clock-check.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/contracts/p3-eew-gate-evict.json",
+      "reconstruction/contracts/p3-eew-warning43.json",
+      "reconstruction/contracts/p3-unreadable-mark.json",
+      "reconstruction/contracts/p3-view-alert-text.json",
+      "reconstruction/contracts/p4-eew-display.json",
+      "reconstruction/contracts/p4-eew-display-tables.md",
+      "reconstruction/contracts/p4-eew-no-intensity.json",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/view-projector/view-projector.ts",
+      "reconstruction/contracts/p3-version-material.json",
+      "reconstruction/src/contracts-revision/version.ts",
+      "reconstruction/contracts/p4-eew-expiry.json"
+    ],
+    "allowedPaths": [
+      "【発注 1】reconstruction/test/eew-unit/eew-unit.test.ts",
+      "【発注 1】reconstruction/test/host/host.test.ts・reconstruction/test/execution-lifecycle/owners.test.ts・reconstruction/test/execution-lifecycle/lifecycle.test.ts（緊急地震速報が出た事を行の数で見る 9 か所だけ）",
+      "【発注 2・3】reconstruction/src/domains/eew/eew.ts",
+      "【発注 3】reconstruction/src/units/eew/eew-unit.ts",
+      "【発注 2・3】reconstruction/contracts/p2-eew-unit.types.ts（2 は読まれない欄 2 つを消す。3 はカードの期限の欄を足す）",
+      "【発注 2】reconstruction/src/display/chrome-eew/pure.ts（前の予測を読まない、と書いたコメント 1 行だけ。行の数を変えない）",
+      "【発注 2・3】reconstruction/test/eew-unit/eew-unit.test.ts",
+      "【発注 2】reconstruction/test/view-alert-text/view-alert-text.test.ts（P3-VAT-T03 だけ）",
+      "【発注 2】reconstruction/test/final-gate/persona-scenes.test.ts・reconstruction/test/chrome-eew/smoke.mjs・reconstruction/test/disaster/runner.ts（消した欄の名前だけ）",
+      "統合担当だけ（配送の commit）: P4-EEX-AC08 の字の改めと、行がずれた引用の付け直しと、その契約の meta.sha256"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M01"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-EEW-UNIT-001",
+      "P3-LIFETIME-AND-EEW-GATE-001",
+      "P3-CLOCK-CHECK-001",
+      "P3-NOTICE-LEDGER-001",
+      "P3-EEW-GATE-EVICT-001",
+      "P3-UNREADABLE-MARK-001",
+      "P3-VIEW-ALERT-TEXT-001",
+      "P4-EEW-DISPLAY-001",
+      "P4-EEW-NO-INTENSITY-001",
+      "P3-VERSION-MATERIAL-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-eew-unit.types.ts#EewCurrent",
+      "reconstruction/contracts/p2-eew-unit.types.ts#EewGate",
+      "reconstruction/contracts/p2-eew-unit.types.ts#EewPrediction",
+      "reconstruction/contracts/p2-eew-unit.types.ts#EewUnitState"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_01_240613_VXSE43",
+      "test__fixtures__37_01_02_240613_VXSE43",
+      "test__fixtures__37_01_03_240613_VXSE43",
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__77_01_03_240613_VXSE45",
+      "test__fixtures__77_01_26_240613_VXSE45",
+      "test__fixtures__77_01_33_240613_VXSE45"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [
+      {
+        "id": "P4-EEX-SEM-01",
+        "target": "時計の根拠が verified でない時に受けた報で作った、続報と取消のカード",
+        "limit": 600000,
+        "unit": "ms（受けた時からの戻らない時計）",
+        "rule": "ちょうどで消える。P3-LIFE-SEM-01 と P4-EEW-SEM-02 の、verified でない受信の base の決まりを置き換える",
+        "source": "作者の答え「受けてから 10 分で消す」、P4-EEX-D-SCOPE"
+      },
+      {
+        "id": "P4-EEX-SEM-02",
+        "target": "時計の根拠が verified でない時に受けた最終報のカード",
+        "limit": 120000,
+        "unit": "ms（受けた時からの戻らない時計）",
+        "rule": "ちょうどで消える。P4-EEW-SEM-01 の、verified でない受信の base の決まりを置き換える",
+        "source": "同じ。問い 8 の選択肢の説明に「最終報は 2 分」と書いて見せた"
+      }
+    ],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-EEX-RES-01",
+        "target": "U-E の受信 1 回・期限の処理 1 回",
+        "limit": "P3-LIFE-RES-01 のまま（保持している記録の線形 1 回まで）",
+        "unit": "1 受信・1 期限処理",
+        "source": "AGENTS.md の受信経路の計算量。足す期限は、残っているカードの数だけ"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "時計が合う前に受けたカードの期限（戻らない時計の値）。再起動ではカードごと無くなる（今と同じ）。画面へ送る値にも足さない"
+    ],
+    "outOfScope": [
+      "時計が合う前に作った通知の期限（15 秒）と、復元した通知の扱い（P3-CLOCK-CHECK-001・P3-EXPIRY-FORM-001 のまま）",
+      "時計を確かめた後に受けた報のカードの、その後に手元の時計が飛んだ時の期限（AC07 (13)）",
+      "2 日進んだ時計で起動した時に、前の日のカードと件数が消える件（構造的欠陥台帳 200）",
+      "カードが 6 枚の時の 7 件目の決まりと、古い警報が場所を占める件（構造的欠陥台帳 219）",
+      "端末の「ほかに N 件の緊急地震速報」の数え方（docs/specs/cli-terminal-output.md）",
+      "緊急地震速報の通知の本文の字（強く揺れる地方の名前、最大予測震度の幅。通知の字の契約）と、端末の PLUM 法の字",
+      "値の分類の関数の呼び出しを外す事（見直しのパート 4 の発見 6。電文を読む経路の契約）",
+      "仮定震源の見分け（見直しのパート 4 の問い 16 の答え「今のまま」）",
+      "待っている重い音を軽い続報で消さない直しと、その試験（通知の待ちの契約）",
+      "まとめ役・持ち主の処理（owner-runtime・composition-root・host）の変更（残る差は AC07 (12)）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-EEX-AC01",
+        "requirement": "【発注 1】今の動きを守る試験を、製品のコードを変える前に足す。どれも今の木で通る。通知は、鳴るか・種類・重大度で見て、本文の字は「続報」の報である事だけを見る（震度と地域の字は通知の字の契約が変える）。(1) 警報の区域: 揺れの実測から出す警報の番号 19 の区域が、続報で新しく警報に入ると 1 回鳴る (2) 知らせた震度: 合成。23:15:00 に VXSE45 の警報が最大 5弱 で鳴り、5 秒後に VXSE43 が 6弱 で届く（P3-EEW-WARNING43-001 の決まりで鳴らさない）。その 3 秒後に VXSE45 も 6弱 になると鳴る。鳴らさなかった報の 6弱 を「もう知らせた」と数えない (3) 取消のカードの元の報: 2 つの種類の生きているカードがある時、報の時刻の新しい側の発表時刻を写す。古い側の種類が先・後のどちらでも同じ (4) 期限の隣: 3 分ずらして受けた 2 つの地震で、先の地震の 10 分ちょうどに、そのカードだけが消え、後の地震のカードと版の記録は残る。後の 10 分ちょうどにもう 1 つが消える。足す前に、同じ壊し方で落ちる試験がもうあれば足さない。足した後に、(1)〜(4) の壊し方で落ちる事を 1 回ずつ見る",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
+          "reconstruction/contracts/p3-eew-warning43.json"
+        ]
+      },
+      {
+        "id": "P4-EEX-AC02",
+        "requirement": "【発注 1】「緊急地震速報が続いて出る」ことを見る試験が、緊急地震速報を 1 通も受けていなければ落ちる。今は、画面へ送る要約の行の数が 0 より多い事を見ている。行は運用区分ごとに 1 つ、受けていなくても 3 つあるので、必ず通る。(1) 直すのは host.test.ts・owners.test.ts・lifecycle.test.ts で eew.items の数を見る 9 か所。うち 8 か所は、通常の行の件数（activeCount）が 1 以上になった事を見る (2) 残る 1 か所（host.test.ts の、止めて起こし直した後の復元の確かめ）は、緊急地震速報の現況を保存しない決まりなので、件数が 0 である事を見る (3) 送る報の時刻と試験の時計が離れていて 0 件のままなら、試験の時計か報の時刻を合わせる。製品は変えない (4) 送る行を消した写しで、8 か所とも落ちるのを 1 回見る。最初の作業: 9 か所を語で引き直し、数が違えば実際の数で直して報告する",
+        "evidenceRefs": [
+          "reconstruction/test/host/host.test.ts",
+          "reconstruction/test/execution-lifecycle/owners.test.ts",
+          "reconstruction/test/execution-lifecycle/lifecycle.test.ts",
+          "reconstruction/src/view-projector/view-projector.ts"
+        ]
+      },
+      {
+        "id": "P4-EEX-AC03",
+        "requirement": "【発注 3】時計が合う前に受けた緊急地震速報のカードの終わり。(1) 受けた時の時計の根拠が verified でない報（awaiting と unverified）で作ったカードは、続報と取消は受けてから 600,000 ms、最終報は 120,000 ms で消える。戻らない時計で数え、ちょうどで消え、1 ms 前には残る。手元の時計がその間に進んでも戻っても、時計が確かめられても、変わらない。早くも遅くもならない。「受けた時」は、緊急地震速報の状態がその報を処理した時の、2 つの時計の読みと根拠（P4-EEW-AC02 と同じ。P4-EEX-D-RECEIVED）。起動の後に 1 度確かめが合い、繋ぎ直しで合わなくなった間に受けた報も同じ。この期限の後に届いた報は、1 秒ごとの期限の処理がまだ動いていなくても、カードが期限切れで消えた後の報として扱う（取消が届いても、取消のカードを作らない。P4-EEW-D-CANCEL-AFTER-EXPIRY=A） (2) 新しい版を採ったら、その版を受けた時の根拠で数え直す。verified なら今の決まり（報の時刻と受けた時刻の早い方から、手元の時計で）。重複・古い報・断った報・容量の拒否では延ばさない (3) verified で受けた報は、受けた後に時計が変わっても今のまま (4) 消える理由（期限切れ・終了・取消）、消える時に鳴らさない事、受けた時に 10 分の古さを当てずに出して鳴らす事（P4-EEW-AC02）は変えない (5) この期限は保存せず、画面へ送る値に足さない (6) カードが 1 枚でも残る間、次の期限を必ず返す。版の記録が持つ currentUntil の値は変えず、P4-EEW-T02 の期待はそのまま通る。この値でカードを消さず、過ぎた値を次の期限として返し続けない。場面（偽の dmdata の写しで起きた）: 停電の後、Pi が 1 時間遅れの時計で起動し、20 秒に受け、40 秒に時計が合う。前: 40 秒でカードが消え、続報が来れば戻る。後: 続報が無くても 10 分 20 秒まで残る。15 分進んだ時計で受け、その後に時計が合った時は、前は 25 分（最終報は 17 分）、後は 10 分（最終報は 2 分）",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/contracts/p2-eew-unit.types.ts",
+          "reconstruction/contracts/p3-clock-check.json",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json",
+          "reconstruction/src/runtime/owner-runtime.ts"
+        ]
+      },
+      {
+        "id": "P4-EEX-AC04",
+        "requirement": "【発注 3】版の記録は、カードより先に外れない。(1) 時計が合う前に受けたカードが残る間、そのカードと同じ地震・同じ電文の種類の版の記録（EewGate）を、24 時間の期限では外さない。期限をもう過ぎていれば、カードが消えた後の最初の期限の処理で外す（カードが期限で消える時は、同じ処理で外す）。カードの無い版の記録の 24 時間と、通知の印の 24 時間は変えない (2) 残るカードのための別の決まりは作らない。そのカードの地震に届く報は、版の記録がある報の今の決まり（版の比べは P3-VERSION-MATERIAL-001、10 分より遅い取消は P4-EEW-D-LATE-CANCEL=A、容量と外す順は P3-EEW-GATE-EVICT-001）と、通知の今の決まりのまま扱う。場面（どれも合成。2 日遅れの起動で受け、時計が合った後）: (a) 12 分前の VXSE43 の警報を受けて鳴らした後に、11 分前の VXSE43 の取消が届く。取消を 1 回知らせ、カードは残らない (b) 警報、その取消の順に受けた後に、元の警報がもう 1 度届く。取消のカードのままで、鳴らない (c) 同じ報がもう 1 度届く。重複で、鳴らず、カードは 1 枚のまま、終わりも変わらない（1 時間遅れの起動では今もこう） (d) 鳴らす前に時計が合って通知が消えた報が、もう 1 度届く。(c) と同じで鳴らない。次の新しい報は 1 回鳴る。(d) の 1 文目は Q-EEX-SILENT の答え待ち (3) カードが 6 枚の時の 7 件目の決まり（P4-EEW-DISPLAY-001）は変えない。確かめ: 直した木で、1 時間遅れの間に 6 つの地震の警報を受け、時計が合った後に 7 つ目の警報が届く列を、画面へ送る値まで 1 回流し、結果を成果物に書く。待ちが「6 枚のうち最初に受けた報から 10 分」を越えたら止めて報告する",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p3-eew-gate-evict.json",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p3-version-material.json",
+          "reconstruction/src/contracts-revision/version.ts"
+        ]
+      },
+      {
+        "id": "P4-EEX-AC05",
+        "requirement": "【発注 2】発表・取消の別（InfoType）の読み。(1) 前後の空白と改行を除いて読む。除いた字を、版の比べ・通知・記録の出どころにも使う。空白の付いた取消は取消として、空白の付いた訂正は訂正として働く (2) 除いた字が 発表・訂正・取消 のどれでもなく（空・欠けを含む）、Body に Earthquake も Intensity も無い報は、requiredStructureInvalid で断る。状態・カード・版の記録・印は変えない (3) 別が読めなくても、Earthquake か Intensity がある報は、今と同じく発表として受ける (4) 断った後は、ほかの断った緊急地震速報と同じ決まり（P3-UNREADABLE-MARK-001）で、読めない報のカード・通知・確認の印が付く。場面（見本の 3 通。取消の別の字だけを壊した合成）: 23:15:10 に警報の第 2 報、23:17:00 に取消が「取り消し」の字で届く。前: 警報のカードが震源も区域も空になって 23:27:00 まで残り、知らせも印も無い。後: 「緊急地震速報（読めない報）を受信」が 1 回鳴り、カードは第 2 報の震源と区域のまま、23:25:10 に消える。実配信と見本では 0 通",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/contracts/p3-unreadable-mark.json",
+          "reconstruction/contracts/p4-eew-no-intensity.json",
+          "reconstruction/src/runtime/owner-runtime.ts"
+        ]
+      },
+      {
+        "id": "P4-EEX-AC06",
+        "requirement": "【発注 2】読まれない欄を外す。(1) EewCurrent の retainedPrediction（予測が全部「不明」の続報の前の、分かっていた予測）と、EewPrediction の areaCoverage（区域があるか）を、型・作る所・試験の入力から消す。区域があるかは areas の件数で分かる (2) 最新の報の予測と出どころ、最大予測震度が分からない報の「不明」の表示、通知・端末・新しい画面へ送る値は変わらない。例外は、カードの中身の版（header.ref.rev）の字だけ。現況の全体から作るハッシュなので、欄が減ると替わる。画面には出ない (3) 今の `/` の画面へ送る値は、緊急地震速報 1 件ごとに欄 2 つ分減る。予測が全部「不明」の続報の後は、最大 約 30 KB 減る (4) 保存の形と版は変えない（どちらの欄も保存していない）。期待か入力を変えてよい既存の試験: eew-unit.test.ts の前の予測を見る 14 行（P2-A4-T02・T02-legal-values・T06-R14・T10・T11・T12、P4-ENI-T02、P4-EEW-T01 の S10）は、その比べだけを消し、最新の報の字を見る比べは残す。view-alert-text.test.ts の P3-VAT-T03 は、分野が 65,536 byte を越える入力を、前の予測ではなく、188 区域の VXSE45 と VXSE43 の 2 本で作る。区域があるかの欄を書いた eew-unit.test.ts 3 か所・persona-scenes.test.ts・chrome-eew の smoke.mjs は、欄を消す。最初の作業: 2 つの欄の名前を src・test・tools で引き直し、許した file の外で当たれば止めて報告する。reconstruction/test/eew-e01/evidence の下（凍結した測定の記録）は、当たっても変えず、数えない",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p2-eew-unit.types.ts",
+          "reconstruction/test/eew-unit/eew-unit.test.ts",
+          "reconstruction/test/view-alert-text/view-alert-text.test.ts",
+          "reconstruction/test/final-gate/persona-scenes.test.ts",
+          "reconstruction/test/chrome-eew/smoke.mjs",
+          "reconstruction/contracts/p3-view-alert-text.json",
+          "reconstruction/src/view-projector/display-wire.ts"
+        ]
+      },
+      {
+        "id": "P4-EEX-AC07",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。(1) 時計が合う前に受けた後で機械が眠ると、戻らない時計が眠りの間進まない機械では、起きた後もカードが残る。残りは、起きている時間で数えて 10 分まで。作者の問いに書いて見せた (2) 時計が合う前に 6 つの地震の警報を受け、時計が合った後に 7 つ目が届くと、7 つ目のカードは最長で約 10 分、時計の上の「ほか 1 件」に数えられるだけになる。鳴り、デスクトップ通知が出て、地図の予測の色にも入る。前: 時計が合った時に 6 枚が消え、7 つ目がすぐ出た。時計が合っている機械では前からこの待ち。合成だけ (3) 時計が合う前に受けた通知の 15 秒は、手元の時計のまま。鳴らす前に時計が 15 秒以上進むと、その通知は消える（今と同じ、P3-CLOCK-CHECK-001 の残存リスク (5)） (4) 時計が 2 日進んだ起動で、前の日の読めない報のカードと件数が消える件（構造的欠陥台帳 200）は直らない。作者の問いに書いて見せた (5) 別が読めない取消で増える物: 通知と音（VXSE43 は最も重い音、VXSE45 は警告の音。重ねない決まりは P3-UM-AC12 (4) のまま: 同じ運用区分の読めない報の通知の期限の内で、重大度が上がらない時だけ鳴らない。VXSE45 の 5 秒後に VXSE43 も読めなければ、2 回目も鳴る。訓練・試験はデスクトップ通知だけ）、読めなかった電文のカードが 24 時間、緊急地震速報の「未確認」の印（繋ぎ直して 10 分たつまで外れない、コードの読み）。その地震が取り消された事は出ず、カードは期限まで残る (6) 別が読めず、震源か震度のある報は、取消のつもりで出された物でも続報として受ける（今と同じ） (7) 「前の報では 6弱」を後で出したくなったら、前の予測の欄は作り直しになる (8) 端末の「ほかに N 件の緊急地震速報」は、端末の手元の時計で 10 分を数えたまま（docs/specs/cli-terminal-output.md）。1 時間遅れの間に受けた地震は、時計が合った後に別の地震の報が来た時、画面にカードが残っていても、この件数に入らない（コードの読み） (9) 時計が 24 時間以上遅れた起動では、時計が合った後の次の新しい報が、続報でも第 1 報として鳴る（今と同じ）。同じ報がもう 1 度届いた時は鳴らない。前は、報の時刻から 10 分の内なら鳴った。(3) で通知が消えていた時は、次の新しい報が来るまで、カードは出ているが鳴らないままになる（Q-EEX-SILENT） (10) カードが画面から消えるのは、期限の後の最初の期限の処理の時。ふだんは 1 秒以内で、持ち主の処理が詰まっている間はその分遅い（今と同じ） (11) 15 分進んだ時計で受けた警報のカードは、25 分ではなく 10 分で消える。作者の答えのとおり (12) 時計が合う前に届いても、処理を待つ間に時計が確かめられた報は、確かめた後の報として扱う（今と同じ）。カードの終わりは報の時刻から数え、10 分（最終報は 2 分）より古ければカードは出ない。10 分より古い報は鳴らない (13) 時計を確かめた後に受けた報のカードは、その後に手元の時計が飛ぶと、飛んだ分だけ早く・遅く消える（今と同じ） (14) (9) の起動では、カードと別の種類の電文（VXSE43 のカードに対する VXSE45 など）の古い報は、カードを替えなくても鳴る事がある（今と同じ） (15) 時計が合う前に受けたカードが残る地震で、カードと別の種類の電文の、受けていない種類の取消が 10 分より遅れて届くと、カードは消えず、受けてから 10 分まで残る。取消の知らせは今の決まりのとおり（警報を鳴らしていれば 1 回）。前は、時計が合った時にカードが消えていた。P4-EEW-D-LATE-CANCEL に書いた、受けていない種類の遅い取消と同じ扱い (16) カードと同じ種類の取消が 10 分より遅れて届くと、その地震の別の種類のカードも、それが取消より新しい報でも消え、鳴らす前の通知も取りやめる。P4-EEW-D-LATE-CANCEL の場面のとおりで、時計が合っている機械と同じ。24 時間以上遅れた起動では、前は取消を断り、新しいカードが残った。(15)(16) は合成だけ。実配信の取消は 1 通（千島 2026-10-16）で、最後の報の 40 秒後の発表",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-clock-check.json",
+          "reconstruction/contracts/p3-unreadable-mark.json",
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/src/view-projector/display-wire.ts"
+        ]
+      },
+      {
+        "id": "P4-EEX-AC08",
+        "requirement": "【統合担当】逆になる字を、(1)(2) は発注 3、(3)(4) は発注 2 の配送の commit で改める。(1) P0 spec の §16.5: 「期限の評価は手元の時計のまま行い」の後に、時計を確かめる前に受けた緊急地震速報のカードだけは受けてからの戻らない時計で数える、と足す (2) P3-CLOCK-CHECK-001 の objective・P3-CK-AC01 (6)・Q-CK-RULING (3)・残存リスク (5)、P3-LIFETIME-AND-EEW-GATE-001 の P3-LIFE-SEM-01・AC01・AC12、P4-EEW-DISPLAY-001 の SEM-01・SEM-02・AC02・P4-EEW-D-UNVERIFIED-LIFE と表の S11・§3 に、カードの期限の新しい決まりの番号を足す。P3-LIFE-AC01 と P4-EEW-AC02 の、版の記録の 24 時間の字に、カードが残る間は外さない事（AC04 (1)）を足す。作者の答えの前の字は消さない (3) P2-EEW-UNIT-001 の Q-ENUM と P4-ENI-AC01 (1) に、別が読めない報を断る条件を足す (4) 前の予測と区域があるかの欄を書いた契約 8 本・表 1 本と、P0 spec の M01・U-E・電文の振り分けの表の緊急地震速報の行の「保持」の字を改める。凍結した測定の記録（reconstruction/test/eew-e01/evidence の下）は 1 byte も変えない (5) どちらの commit でも、行がずれた引用を付け直し、meta.sha256 を取り直す。直した後に、確かめの道具 3 本が通る",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-clock-check.json",
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/contracts/p4-eew-display-tables.md",
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/contracts/p4-eew-no-intensity.json",
+          "reconstruction/contracts/p2-chrome-eew.json",
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "reconstruction/contracts/p3-final-gate.json",
+          "reconstruction/contracts/p3-view-alert-text.json",
+          "reconstruction/contracts/p3-notice-ledger.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-EEX-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-EEX-AC01"
+        ],
+        "behavior": "eew-unit.test.ts の今ある 3 件（R36 の新しい警報区域・R36 の最大の震度・取消のカードの元の報）に、番号 19 の区域、VXSE45 5弱 → VXSE43 6弱 → VXSE45 6弱、報の時刻の違う 2 つの種類の後の取消を 1 行ずつ足す。番号 19 を警報に数えない・鳴らさない報の震度を記録する・古い側の時刻を写す、の 3 つの壊し方で落ちる"
+      },
+      {
+        "testId": "P4-EEX-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-EEX-AC01"
+        ],
+        "behavior": "2 つの地震を 3 分ずらして受け、先の 10 分ちょうどと後の 10 分ちょうどの 2 回、期限を当てる。カードと版の記録の残り方を見る。新しい試験は足していない: 同じ壊し方（隣のカードも消す・隣の版の記録も消す・隣の期限を失う）で、eew-unit.test.ts の P3-EVICT-T01・P3-LIFE-T01・P3-LIFE-T02 のどれかが落ちる"
+      },
+      {
+        "testId": "P4-EEX-T03",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EEX-AC02"
+        ],
+        "behavior": "host・owners・lifecycle の 9 か所の見方の直し。新しい試験は足さない"
+      },
+      {
+        "testId": "P4-EEX-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-EEX-AC03"
+        ],
+        "behavior": "verified でない根拠で受け、手元の時計を 1 時間進む・2 日進む・15 分戻るの 3 通りで直した後に期限を当てる。続報と取消は 599,999 ms で残り 600,000 ms で消え、最終報は 119,999 ms と 120,000 ms。根拠は awaiting と unverified の両方を使う。確かめた後の続報は今の決まりで数え直し、重複では延びない。確かめて受けた報は今と同じ時刻に消える。2 日遅れで時計が合った後、期限の処理を当てずに 600,001 ms に新しい取消を受けると、取消の通知が 1 回出て、カードは 0 枚。画面へ送る値と保存に新しい欄が無い"
+      },
+      {
+        "testId": "P4-EEX-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-EEX-AC04"
+        ],
+        "behavior": "AC04 (2) の場面 (a)(b)(c)(d)。(a) は警報を配送済みにし、取消の通知が 1 回・カードが 0 枚。(b) は通知 0・取消のカードのまま。(c) は続報と最終報の両方で、通知 0・カード 1 枚・終わりの時刻が同じ。(d) は通知 0、その後の新しい続報で 1 回。版の記録を 24 時間で外す写しで、(a)(b)(c)(d) が落ちる。カードが期限で消えた時に、24 時間を過ぎた版の記録も無くなる。10 分の内の取消では、同じ 1 枚が取消のカードに替わる"
+      },
+      {
+        "testId": "P4-EEX-T06",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EEX-AC05"
+        ],
+        "behavior": "見本の取消の別の字を「取り消し」・空・欠け・改行つきの「取消」に替える。前の 3 つは断って状態が同じ参照。1 つは持ち主の処理（receiveOwner）を通し、VXSE43 の読めない報の通知が 1 回出て、カードが第 2 報のまま残るのを見る。改行つきは取消として働く。震源だけある報と震度だけある報は、別が読めなくても受ける"
+      },
+      {
+        "testId": "P4-EEX-T07",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-EEX-AC06"
+        ],
+        "behavior": "P3-VAT-T03 と P2-A4 の既存の試験を、欄の無い形で通す。予測が全部「不明」の続報で、現況は最新の報の「不明」、通知は 0、画面へ送る値に 2 つの欄が無い（P2-A4-T12 の「不明」の続報で見る）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "発注 1 の試験（T01〜T03）は今の木で通る。AC01・AC02 に書いた壊し方の写しで、狙った理由で落ちるのを 1 回ずつ見て報告する。発注 2 の試験（T06・T07）と発注 3 の試験（T04・T05）は、直す前の木か、T05 に書いた写しで、狙った理由で落ちるのを見て報告する",
+      "今ある試験の期待を変えてよいのは、AC02 (1)〜(3) と AC06 (4) に並べた所だけ。ほかに変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-EEX-SILENT",
+        "owner": "user",
+        "blocks": [
+          "発注 3"
+        ],
+        "resolveBy": "発注 3 の前。発注 1・2 は待たない",
+        "requiredEvidence": [
+          "作者の答え: 24 時間以上遅れた時計で起動し、鳴らす前に時計が合って通知が消えた緊急地震速報が、10 分の内にもう 1 度届いた時に、鳴らさなくてよいか。条文は鳴らさない案（P4-EEX-D-RECORDS の B）。鳴らす答えなら、AC04・AC07 (9)(15)(16)・T05 を書き直して、もう一度レビューに出す"
+        ]
+      }
+    ]
+  }
+}

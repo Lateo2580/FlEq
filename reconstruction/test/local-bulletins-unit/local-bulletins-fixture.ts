@@ -1,19 +1,18 @@
 import { readFileSync } from "node:fs";
 
 import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
-import type { ClockReading, PersistenceStatus } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { LocalBulletinsUnitState, LocalBulletinsUnitStep } from "../../contracts/p3-local-bulletins-unit.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { HOUR } from "../../src/domains/local-bulletins/local-bulletins";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { reduceLocalBulletinsUnit } from "../../src/units/local-bulletins/local-bulletins-unit";
 
 // P3-UNIT-M-001 の試験の共通部（続報と Q-LIMIT の境界入力は fixture を焼かずに試験内で作る）。
 
-const saved: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null,
-  savedAckAt: null, dirtySince: null };
 function emptyState(): LocalBulletinsUnitState {
-  return { schemaVersion: "p3-local-bulletins-unit-v7", contentRevision: 0, tornado: [], heat: [], transient: [], intents: [], persistence: saved };
+  return initialUnits["U-M"];
 }
 function clock(wallTimeMs: number, monotonicMs = 0): ClockReading {
   return { wallTimeMs, monotonicMs };

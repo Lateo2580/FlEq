@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { PersistenceStatus, RuntimePublishedOutcome, SubjectOutcome } from "../../contracts/p2-shared-runtime.types";
+import type { RuntimePublishedOutcome, SubjectOutcome } from "../../contracts/p2-shared-runtime.types";
 import type { BriefingUnitState } from "../../contracts/p3-briefing-unit.types";
 import type { HostStatus } from "../../contracts/p3-cli-repl.types";
 import type { TerminalReport } from "../../contracts/p3-terminal-output.types";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { painter } from "../../src/terminal/color";
 import type { Role } from "../../src/terminal/color";
 import { createRenderer, width } from "../../src/terminal/format";
@@ -355,8 +356,7 @@ describe("P3-TL10 記録的短時間大雨の VPOA50 と VPBS50", () => {
 
   // P3-TL10-T05 contractBoundary / AC03（端末が頼る U-B の outcome の形と 60 秒）
   it("T05 U-B は VPOA50 を自分の記録の held で返し、受けて 60,000 ms で released、VPBS50 は held の VPOA50 を aliased で載せ、逆の順は自分の記録が aliased", () => {
-    const SAVED: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null };
-    const empty: BriefingUnitState = { schemaVersion: "p3-briefing-unit-v8", contentRevision: 0, currents: [], intents: [], persistence: SAVED };
+    const empty = initialUnits["U-B"];
     const rain = decodeFixture(OA), record = decodeFixture(BS), received = Date.parse(rain.reportDateTimeRaw);
     const receive = (state: BriefingUnitState, material: typeof rain, wallTimeMs: number) =>
       reduceBriefingUnit(state, { kind: "receive", material, clock: { wallTimeMs, monotonicMs: 0 } });

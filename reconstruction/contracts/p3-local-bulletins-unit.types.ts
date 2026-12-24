@@ -51,7 +51,7 @@ export type TornadoCurrent = Common & (
       title: string;
       headline: string;
       editorialOffice: string;
-      // 「目撃情報あり」の区域を持つか Headline/Text が「【目撃情報あり】」で始まる報（P3-C13-TORNADO-PAIR=A。VPHW51 は VPHW50 と常に対で来るので headType では決めない）。
+      // 「目撃情報あり」の区域を持つか Headline/Text が「【目撃情報あり】」で始まるか、Head/Title の末尾が「（竜巻目撃）」の報（P3-C13-TORNADO-PAIR=A・P4-URS-AC06。VPHW51 は VPHW50 と常に対で来るので headType では決めない）。
       sighted: boolean;
       areas: readonly TornadoArea[];
       truncated: boolean;

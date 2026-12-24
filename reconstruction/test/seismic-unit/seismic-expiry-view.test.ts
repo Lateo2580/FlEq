@@ -148,5 +148,30 @@ describe("P3-SEISMIC-EXPIRY-VIEW-001 the display expiry of U-Q", () => {
     const gone = deadline(cancelled, wall + 25 * HOUR, "verified");
     expect([gone.state.earthquakes, expiredIn(gone.outcomes)]).toEqual([[], 0]);
   });
-});
 
+  // 再発防止 P4-QR-AC06 (1)(2): 期限の来た 1 件の処理が、期限の来ていない地震の記録と 24 時間の行に及ばない。
+  it("P4-QR-T04 regression / P4-QR-AC06: one expired earthquake leaves the other one, on both clocks", () => {
+    const OTHER = "20100125181517", late = decodeFixture(W4, (xml) => replaceTag("OriginTime", iso(Date.parse("2010-01-25T18:15:00+09:00")))(
+      replaceTag("ReportDateTime", iso(R + 2 * HOUR))(replaceTag("EventID", OTHER)(xml))));
+    const both = receive(event(), late, at(late)).state, due = R + 24 * HOUR;
+    const seen = (state: SeismicUnitState) => ({ pending: state.earthquakes.filter((item) => item.expiryPending === true).map((item) => item.eventId),
+      active: state.earthquakes.filter((item) => item.contributions.some((entry) => entry.effective === "active")).map((item) => item.eventId).sort(),
+      shown: toSeismicView(state).earthquakes.map((item) => item.eventId).sort(), rows: toSeismicView(state).daily.normal.recent.map((item) => item.eventId) });
+    expect(seen(both)).toEqual({ pending: [], active: [EVENT, OTHER], shown: [EVENT, OTHER], rows: [OTHER, EVENT] });
+    const held = deadline(both, due, "unverified").state;
+    expect(seen(held)).toEqual({ pending: [EVENT], active: [EVENT, OTHER], shown: [OTHER], rows: [OTHER, EVENT] });
+    const kept = deadline(held, due + 1, "verified").state;
+    expect(seen(kept)).toEqual({ pending: [], active: [OTHER], shown: [OTHER], rows: [OTHER] });
+    expect(kept.earthquakes.find((item) => item.eventId === EVENT)?.contributions[0].effective).toBe("expired");
+  });
+
+  // 再発防止 P4-QR-AC06 (3): 通知の期限を先に片付け、長周期の記録だけが変わる回にする（一緒に片付くと、壊れていても落ちない）。
+  it("P4-QR-T05 regression / P4-QR-AC06: a long period leaves at 36 hours even when nothing else is due", () => {
+    const OTHER = "20201121033300", late = decodeFixture(LP, (xml) => replaceTag("ReportDateTime", iso(R + HOUR))(replaceTag("EventID", OTHER)(xml)));
+    const both = receive(receive(emptyState(), longPeriod(), clock(R + 1_000)).state, late, clock(R + HOUR + 1_000)).state;
+    const quiet = deadline(both, R + 2 * HOUR, "verified").state, due = R + 36 * HOUR;
+    expect([both.intents.length > 0, quiet.intents, toSeismicView(quiet).longPeriods.length]).toEqual([true, [], 2]);
+    expect(deadline(quiet, due - 1, "verified").state).toBe(quiet);
+    expect(toSeismicView(deadline(quiet, due, "verified").state).longPeriods.map((item) => item.eventId)).toEqual([OTHER]);
+  });
+});

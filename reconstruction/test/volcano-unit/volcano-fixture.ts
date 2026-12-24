@@ -1,20 +1,18 @@
 import { readFileSync } from "node:fs";
 
 import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
-import type { ClockReading, PersistenceStatus } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { VolcanoUnitState, VolcanoUnitStep } from "../../contracts/p3-volcano-unit.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { reduceVolcanoUnit } from "../../src/units/volcano/volcano-unit";
 import manifest from "../../tools/corpus/manifest.json";
 
 // P3-UNIT-V-001 の試験の共通部（Q-LIMIT の境界入力は fixture を焼かずに試験内で作る、T05）。
 
-const saved: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null,
-  savedAckAt: null, dirtySince: null };
 function emptyState(): VolcanoUnitState {
-  return { schemaVersion: "p3-volcano-unit-v9", contentRevision: 0, alerts: [], eruptions: [], ashfalls: [], shortfalls: [],
-    scheduledAshfalls: [], batch: null, bulletins: [], intents: [], persistence: saved };
+  return initialUnits["U-V"];
 }
 function clock(wallTimeMs: number, monotonicMs = 0): ClockReading {
   return { wallTimeMs, monotonicMs };

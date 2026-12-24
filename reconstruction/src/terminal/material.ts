@@ -477,7 +477,7 @@ function recordAt(unit: RuntimeUnitId, units: Units, subject: string): Readonly<
 // この本文が今の記録の元になった subject。容量で入らなかった報と、一緒に期限や容量で消えた別の subject は入らない。
 function takenSubjects(unit: RuntimeUnitId, after: Units, outcomes: AcceptedOutcomes, material: DecodedMaterial): readonly string[] {
   const accepted = outcomes.flatMap(({ unit: owner, outcome }) => owner === unit && outcome.kind === "accepted" ? [outcome] : []);
-  // 発表から 6 時間を過ぎた土砂の解除は、記録が残らず subjects が空になる（P4-TR-AC02 の場面 (4)）。
+  // 発表から 48 時間を過ぎた土砂の解除は、記録が残らず subjects が空になる（P4-L48-AC04 (5)）。
   if (unit === "U-L") return accepted.length === 0 ? [] : [`${material.operation}/${material.headType}/${text(first(material.xml, "Control"), "EditorialOffice") ?? ""}`];
   return [...new Set(accepted.flatMap((outcome) => outcome.subjects.map((item) => item.subject)))].filter((subject) => recordAt(unit, after, subject)?.source === material.inputId);
 }
@@ -574,7 +574,7 @@ function recoveredReports(track: RecoveryTrack, unit: RuntimeUnitId, live: Units
     const chosen = new Set([...track.last].flatMap(([subject, { item, said, ended }]) => {
       const now = recordAt(unit, adopted, subject);
       // 採用の後に期限が切れている報と、後の別の報に容量で押し出された報は、もう今の値でないので出さない（P4-TR-AC01）。
-      // 終わらせた報は、その記録が保持の期限（土砂は 6 時間）や押し出しで消えても出す。出さないと端末に古い警報が残る。
+      // 終わらせた報は、その記録が保持の期限（土砂は 48 時間）や押し出しで消えても出す。出さないと端末に古い警報が残る。
       if (now == null ? !ended : now.lapsed) return [];
       return recordAt(unit, live, subject)?.top === true || now?.top === true || said && now != null ? [item] : [];
     }));

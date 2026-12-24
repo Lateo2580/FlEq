@@ -84,7 +84,7 @@ describe("P4-UQ-QUAKE-ROWS-001", () => {
       hypocenterName: "合成震央", magnitude: { kind: "missing" }, maxInt: { kind: "missing" }, cancelled: false, depth: { kind: "missing" }, magnitudeDescription: null,
       tsunamiComment: null, strongest: [], omittedStrongest: 0, tsunamiCodes: ["9999", "9999", "9999", "9999"], omittedTsunamiCodes: Number.MAX_SAFE_INTEGER, overseas: false });
     const rows = (...indexes: number[]) => indexes.map(row);
-    const history = { maxInt: null, counted: [], recent: rows(8, 7, 6, 5, 4, 3, 2, 1, 0) };
+    const history = { counted: [], recent: rows(8, 7, 6, 5, 4, 3, 2, 1, 0) };
     const state: SeismicUnitState = { ...emptyState(), daily: { normal: history, training: history, test: history } };
     const payload = JSON.parse(JSON.stringify(seismicUnitCodec.encode(state))) as Record<string, JsonValue>;
     const decoded = seismicUnitCodec.decode(payload as JsonValue);

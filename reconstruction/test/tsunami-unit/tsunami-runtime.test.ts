@@ -338,7 +338,7 @@ describe("P3-NOTICE-REGEN-001 a failure notice remade for the same report after 
         .state.earthquakes[0];
       const earthquakes = Array.from({ length: 1_024 }, (_, index) => {
         const eventId = `E${String(index).padStart(13, "0")}`;
-        return { ...first, eventId, strongHold: null, retainUntil: W0 + HOUR, contributions: first.contributions.map((item) =>
+        return { ...first, eventId, retainUntil: W0 + HOUR, contributions: first.contributions.map((item) =>
           ({ ...item, source: { ...item.source, subject: `normal/${item.source.family}/${eventId}` } })) };
       });
       await seeds.seismic(h, { ...h.unit("U-Q"), earthquakes }, null, now);

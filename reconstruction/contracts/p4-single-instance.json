@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "14c76b2d9f5b9d8effdfca77e24658c171bf41b82124e97c4d7831b72a04e35e",
+    "sha256": "d7cef88a926325fcc59fca16d048406ede76db32e6e595492b7686a4440b17a4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -331,7 +331,7 @@
       },
       {
         "id": "P4-SI-AC12",
-        "requirement": "【統合担当】Windows: 実機が無いので、T01・T02 を .github/workflows/test-windows.yml（手で起動したときだけ回る）で 1 回回し、結果の run の番号を記録する。それまでは、win32 の動き（1 つ目の終わりで待つ側の接続が切れることを含む）は libuv の source を読んだだけの見込みと書く。落ちたら、win32 だけ AC04 の「確かめられない」の側に倒して直す。T02 の (b) の入れ替えと (d) の状態は macOS で作れたもので、win32 で同じ状態が作れなければ、その部分だけを win32 で外して理由を書く",
+        "requirement": "【統合担当】Windows: 実機が無いので、T01・T02 を .github/workflows/test-windows.yml（手で起動したときだけ回る）で 1 回回し、結果の run の番号を記録する。それまでは、win32 の動き（1 つ目の終わりで待つ側の接続が切れることを含む）は libuv の source を読んだだけの見込みと書く。落ちたら、win32 だけ AC04 の「確かめられない」の側に倒して直す。T02 の (b) の入れ替えと (d) の状態は macOS で作れたもので、win32 で同じ状態が作れなければ、その部分だけを win32 で外して理由を書く 【win32 で外した部分と理由】T02 の (b) だけを win32 で外す。win32 の pipe は、繋がった相手が残る間、server を close した直後に同じ名前で listen すると EADDRINUSE になり、試験が「ほかの待ちが先に取った」場面を作れないため。(b) が見る「待ち始めから 40 秒を数え直さない」処理は OS によらず、macOS と Linux で流れる。T01 と T02 の (a)(c)(d) は win32 でも流す。【結果】2026-12-20 の run 50571030197（main c9b48f55、windows-latest、Node 22）: T01 と T02 の (a)(c)(d) は通り、(b) は EADDRINUSE で場面を作れずに落ちた。pipe が混んだ時の遅れ（AC09 (10)）は、この run では作っていない。(b) を外した後の run 51595864879（2026-12-24、main 991a6bd6）: 新築・表示・旧築の 3 つとも成功",
         "evidenceRefs": [
           ".github/workflows/test-windows.yml"
         ]
@@ -358,7 +358,7 @@
           "P4-SI-AC04",
           "P4-SI-AC10"
         ],
-        "behavior": "cli.test.ts の末尾（win32 でも流す。host は偽物、socket は実物）。(a) 通常の起動を quit で終え、runCli が戻った後に、保存先の socket（win32 は pipe）へ繋がる（runCli の戻りまでのどこかで外す形を、全部落とす）→ 同じ process の中の次の runCli は待たずに始まる。startP2Host が reject した後も同じ。(b)〜(d) は、試験が自分で AC05 の名前を listen して 1 つ目の代わりをし（runCli が持った物ではないので待つ）、偽の setTimeout・clearTimeout を入れてから runCli を呼び、待ち始めの行を見てから始める。偽の timer の間は vi.waitFor を使わない（呼ぶたびに偽の時計を進める） (b) 途中まで時計を進め、同じ tick で server を close → 同じ名前で新しい server を listen → 古い接続を切る（ほかの待ちが先に取った形）。新しい server への接続を見てから、待ち始めから 39,999 ms まで進めても runCli は戻らない → もう 1 ms で断りの行が出て 1 が戻る。待ち始めの行は 1 回だけ、GET /contract・startP2Host・端末の出力の作成は 0 回、標準出力は空、timer は残らない (c) 40 秒の前に接続を切って待ち受けを閉じる → startP2Host が 1 回呼ばれ、断りの行は出ず、40 秒の timer は残らない (d) server を close だけして接続は切らずに、40,000 ms へ進める → 断らずに起動する（P4-SI-D-DEADLINE=A）"
+        "behavior": "cli.test.ts の末尾（win32 でも流す。host は偽物、socket は実物）。(a) 通常の起動を quit で終え、runCli が戻った後に、保存先の socket（win32 は pipe）へ繋がる（runCli の戻りまでのどこかで外す形を、全部落とす）→ 同じ process の中の次の runCli は待たずに始まる。startP2Host が reject した後も同じ。(b)〜(d) は、試験が自分で AC05 の名前を listen して 1 つ目の代わりをし（runCli が持った物ではないので待つ）、偽の setTimeout・clearTimeout を入れてから runCli を呼び、待ち始めの行を見てから始める。偽の timer の間は vi.waitFor を使わない（呼ぶたびに偽の時計を進める） (b)〔win32 では流さない。理由は AC12〕途中まで時計を進め、同じ tick で server を close → 同じ名前で新しい server を listen → 古い接続を切る（ほかの待ちが先に取った形）。新しい server への接続を見てから、待ち始めから 39,999 ms まで進めても runCli は戻らない → もう 1 ms で断りの行が出て 1 が戻る。待ち始めの行は 1 回だけ、GET /contract・startP2Host・端末の出力の作成は 0 回、標準出力は空、timer は残らない (c) 40 秒の前に接続を切って待ち受けを閉じる → startP2Host が 1 回呼ばれ、断りの行は出ず、40 秒の timer は残らない (d) server を close だけして接続は切らずに、40,000 ms へ進める → 断らずに起動する（P4-SI-D-DEADLINE=A）"
       },
       {
         "testId": "P4-SI-T03",

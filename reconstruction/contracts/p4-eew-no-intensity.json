@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ad640c6ba31d25b33db6ef561dd0da66ef2d0978",
-    "sha256": "4ba5b375369002dc625374583b8d5b7e7c9d871c560cdaf133a66207107b70b1",
+    "sha256": "1d026020d102e84f5aee5e4a016a60cfd5680e009326686f744b21f02c51a1ca",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -140,13 +140,13 @@
     "workDeadline": null,
     "persistenceUnits": [],
     "persistedFields": [
-      "なし（current と retainedPrediction は保存しない。notices の notifiedMaximumRank の −1 は今も codec が受ける値）"
+      "なし（current は保存しない。notices の notifiedMaximumRank の −1 は今も codec が受ける値）"
     ],
     "nonPersistedFields": [
       "なし"
     ],
     "outOfScope": [
-      "カードと札の描き方（E0。作者裁定 D-B0-NO-INTENSITY=A の「最大予測震度の札は値を出さない形」の字は E0 の板）。retainedPrediction に残る前の報の予測を札がどう扱うかも E0",
+      "カードと札の描き方（E0。作者裁定 D-B0-NO-INTENSITY=A の「最大予測震度の札は値を出さない形」の字は E0 の板）。前の報の予測は持たない（P4-EEW-EXPIRY-001）",
       "最大予測震度のみの報（「非常に強い揺れを検知・最大予測震度のみ」。OriginTime と Pref が無く Intensity と全体の ForecastInt は残り、Text に観測点の所在地）。今も断られず、見分けと場所の文は B0 の detectOnly（B0 の表 §5.4）。本契約の対象は Intensity が 1 つも無い報だけ",
       "wire と view の型（B0 の表 §5.2「view の型は変えない」）。EewCurrent に B0 が足す欄の読みは、detectOnly に Intensity があることを足す AC01 (7) のほか変えない",
       "通知の字（Q-ENI-NOTICE-TEXT。今の既定の「最大予測震度不明」のまま。変えるなら N0 か E0）",
@@ -160,7 +160,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-ENI-AC01",
-        "requirement": "受ける（台帳 98、H51、P4-ENI-D-FAMILY=A）: (1) VXSE43・VXSE45 の非取消で Body/Intensity が 1 つも無い報は requiredStructureMissing でも requiredStructureInvalid でも断らず、今の検査（封筒・identity・Body）を通れば受ける (2) prediction は maximum が { from: missing, to: missing, condition: null, description: null }、areaCoverage が none、areas が 0 件で、warningAreas は 0 件 (3) 受けるかは Intensity が無いことだけで決め、深さ・観測点の数・PLUM・Magnitude を読まない（観測点 1 点の報は深さが浅いことがある） (4) terminal でない報は current を作り、reportAreas は 0 件、warningClass は今の規則（eew.ts:448。VXSE43 と Headline の Kind 31 は warning）、isAssumedHypocenter は今の読み (5) outcome の facts.report（震源名・LandOrSea・OriginTime・ArrivalTime・座標・M・精度・NextAdvisory・WarningComment）は Intensity のある報と同じに読み、Intensity の中から来る欄（maxLgInt・maxIntChangeReasonRaw・areas）は null か 0 件 (6) 例外を投げない（:201 の maximumNodes[0]、:632〜:633 の forecast!、:637〜:638 の qualifier の node）。forecast が無ければ :628 の predictions も :631 の forecastIntNodes も空にする（:628 だけ非空だと :637 で node が undefined になる） (7) B0 が EewCurrent に足した欄（eewCurrentReport、eew.ts:844〜:868）: hypocenterName・magnitude・depthRaw・coordinateRaw は Earthquake から今の読みのまま、maxLgInt は null（ForecastLgInt は Intensity の中にしか無い）、detectOnly は偽、place は null。今の detectOnly（:861）は Intensity を読まず、受理が Intensity を必須にすることに頼っている（:860 のコメント）。本契約の後は OriginTime が無く Body/Text のある Intensity の無い VXSE45 で真になるので、:861 の行の中に Intensity があることを足し、:860 のコメントを本契約の ID で直す（B0 の P4-DW-AC09 の条件「Intensity と全体の ForecastInt がある」を条文どおりにする）。wire のカードは max・lg とも { f: null, t: null }（display-wire.ts の level・lgLevel は missing と null を null にする）で例外を投げない。札の字は E0",
+        "requirement": "受ける（台帳 98、H51、P4-ENI-D-FAMILY=A）: (1) VXSE43・VXSE45 の非取消で Body/Intensity が 1 つも無い報は requiredStructureMissing でも requiredStructureInvalid でも断らず、今の検査（封筒・identity・Body）を通れば受ける（発表・取消の別が読めず Earthquake も無い報は断る、P4-EEW-EXPIRY-001 の AC05） (2) prediction は maximum が { from: missing, to: missing, condition: null, description: null }、areas が 0 件で、warningAreas は 0 件 (3) 受けるかは Intensity が無いことだけで決め、深さ・観測点の数・PLUM・Magnitude を読まない（観測点 1 点の報は深さが浅いことがある） (4) terminal でない報は current を作り、reportAreas は 0 件、warningClass は今の規則（eew.ts:448。VXSE43 と Headline の Kind 31 は warning）、isAssumedHypocenter は今の読み (5) outcome の facts.report（震源名・LandOrSea・OriginTime・ArrivalTime・座標・M・精度・NextAdvisory・WarningComment）は Intensity のある報と同じに読み、Intensity の中から来る欄（maxLgInt・maxIntChangeReasonRaw・areas）は null か 0 件 (6) 例外を投げない（:201 の maximumNodes[0]、:632〜:633 の forecast!、:637〜:638 の qualifier の node）。forecast が無ければ :628 の predictions も :631 の forecastIntNodes も空にする（:628 だけ非空だと :637 で node が undefined になる） (7) B0 が EewCurrent に足した欄（eewCurrentReport、eew.ts:844〜:868）: hypocenterName・magnitude・depthRaw・coordinateRaw は Earthquake から今の読みのまま、maxLgInt は null（ForecastLgInt は Intensity の中にしか無い）、detectOnly は偽、place は null。今の detectOnly（:861）は Intensity を読まず、受理が Intensity を必須にすることに頼っている（:860 のコメント）。本契約の後は OriginTime が無く Body/Text のある Intensity の無い VXSE45 で真になるので、:861 の行の中に Intensity があることを足し、:860 のコメントを本契約の ID で直す（B0 の P4-DW-AC09 の条件「Intensity と全体の ForecastInt がある」を条文どおりにする）。wire のカードは max・lg とも { f: null, t: null }（display-wire.ts の level・lgLevel は missing と null を null にする）で例外を投げない。札の字は E0",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/contracts/p3-persist-premises.md",
@@ -180,7 +180,7 @@
       },
       {
         "id": "P4-ENI-AC03",
-        "requirement": "通知はほかの EEW と同じ判定（作者裁定 D-B0-NO-INTENSITY=A）: (1) その EventID の第 1 報が Intensity の無い報なら、今の規則どおり desktop と sound の intent を作る。level は warningClass が forecast なら warning、warning なら critical（今の :686 のまま。最終報だけに当たる報は normal）、title は今のまま (2) 本文の最大予測震度は ForecastInt を読まず、今の既定の「最大予測震度不明」（eew.ts:623、Q-ENI-NOTICE-TEXT） (3) 同じ報の受け直しでは作らない（P3-NL-AC04 (4)）。通知した第 1 報の後に Intensity の無い続報が来ても、訂正・最終報・警報への切替でなければ作らない (4) この報は危険の増加（hazardIncrease）を起こさず、notifiedMaximumRank を下げない（maximumRank は −1）。今の規則の帰結として、Intensity の無い VXSE43 を通知した後に最大予測震度の数値のある警報の続報が来ると、rank が −1 より上がるので「続報: 」で鳴る（eew.ts:671〜:672 の規則のまま） (5) 直前の current に既知の予測があれば retainedPrediction にその予測と source を持つ（P2-A4 の AC02 の規則、eew.ts:452。規則は変えない）",
+        "requirement": "通知はほかの EEW と同じ判定（作者裁定 D-B0-NO-INTENSITY=A）: (1) その EventID の第 1 報が Intensity の無い報なら、今の規則どおり desktop と sound の intent を作る。level は warningClass が forecast なら warning、warning なら critical（今の :686 のまま。最終報だけに当たる報は normal）、title は今のまま (2) 本文の最大予測震度は ForecastInt を読まず、今の既定の「最大予測震度不明」（eew.ts:623、Q-ENI-NOTICE-TEXT） (3) 同じ報の受け直しでは作らない（P3-NL-AC04 (4)）。通知した第 1 報の後に Intensity の無い続報が来ても、訂正・最終報・警報への切替でなければ作らない (4) この報は危険の増加（hazardIncrease）を起こさず、notifiedMaximumRank を下げない（maximumRank は −1）。今の規則の帰結として、Intensity の無い VXSE43 を通知した後に最大予測震度の数値のある警報の続報が来ると、rank が −1 より上がるので「続報: 」で鳴る（eew.ts:671〜:672 の規則のまま） (5) 前の予測は持たない（P4-EEW-EXPIRY-001 の AC06）",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/src/units/eew/eew-unit.ts"
@@ -210,7 +210,7 @@
         "referenceIds": [
           "P4-ENI-AC01"
         ],
-        "behavior": "受入条件。手製の形: 77_01_01 の VXSE45 と 37_01_01 の VXSE43 から <Intensity>…</Intensity> の要素を丸ごと消す（消すのは解説資料が出現しないとする要素だけ: 両方で Intensity（Ⅱ.21-7、:4175〜:4180）、VXSE43 では加えて Body/Comments（WarningComment。Comments は警報を発表している Pref・Area が一つでもあるときだけ出る、:4787〜:4793）。深さや他の要素は変えない。試験のコメントに台帳 98・解説資料 Ⅱ.21-7・P4-ENI-AC01 を書く）。どちらも decision changed、current の prediction が { maximum の from・to が missing、condition・description が null、areaCoverage none、areas 0 件 }、reportAreas 0 件。VXSE43 は warningClass warning。outcome の facts.report の hypocenter・coordinate・magnitude・originTimeRaw が元の fixture を受けたときと同じ。current の hypocenterName・magnitude・depthRaw・coordinateRaw が元の fixture を受けたときと同じで、maxLgInt が null、detectOnly が偽"
+        "behavior": "受入条件。手製の形: 77_01_01 の VXSE45 と 37_01_01 の VXSE43 から <Intensity>…</Intensity> の要素を丸ごと消す（消すのは解説資料が出現しないとする要素だけ: 両方で Intensity（Ⅱ.21-7、:4175〜:4180）、VXSE43 では加えて Body/Comments（WarningComment。Comments は警報を発表している Pref・Area が一つでもあるときだけ出る、:4787〜:4793）。深さや他の要素は変えない。試験のコメントに台帳 98・解説資料 Ⅱ.21-7・P4-ENI-AC01 を書く）。どちらも decision changed、current の prediction が { maximum の from・to が missing、condition・description が null、areas 0 件 }、reportAreas 0 件。VXSE43 は warningClass warning。outcome の facts.report の hypocenter・coordinate・magnitude・originTimeRaw が元の fixture を受けたときと同じ。current の hypocenterName・magnitude・depthRaw・coordinateRaw が元の fixture を受けたときと同じで、maxLgInt が null、detectOnly が偽"
       },
       {
         "testId": "P4-ENI-T02",
@@ -218,7 +218,7 @@
         "referenceIds": [
           "P4-ENI-AC03"
         ],
-        "behavior": "受入条件。(a) T01 の形の VXSE45 を空の state に受けると intent は desktop と sound の 2 件、level warning、本文に「最大予測震度不明」。同じ材料をもう一度受けると intent 0 件 (b) T01 の形の VXSE43 を空の state に受けると level critical の 2 件 (c) 元の 77_01_01 を受けた後に 77_01_03 から Intensity を消した報を受けると intent 0 件、current の retainedPrediction が 77_01_01 の prediction と source"
+        "behavior": "受入条件。(a) T01 の形の VXSE45 を空の state に受けると intent は desktop と sound の 2 件、level warning、本文に「最大予測震度不明」。同じ材料をもう一度受けると intent 0 件 (b) T01 の形の VXSE43 を空の state に受けると level critical の 2 件 (c) 元の 77_01_01 を受けた後に 77_01_03 から Intensity を消した報を受けると intent 0 件"
       },
       {
         "testId": "P4-ENI-T03",

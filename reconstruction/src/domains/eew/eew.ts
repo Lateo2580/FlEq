@@ -29,7 +29,7 @@ import type {
   EewUnitState,
   EewUnitStep,
 } from "../../../contracts/p2-eew-unit.types";
-import { classifyMaterial } from "../../decode-material/decode-material";
+import { leafValues } from "../../decode-material/xml-read";
 import { validateSemanticEnvelope } from "../../runtime/shared-runtime"; import { controlDateTimeOf, stepVersion, versionKey } from "../../contracts-revision/version";
 import { cancelText, freshState, noticeId } from "../../units/notice-mark"; import type { EewReportFacts } from "../../../contracts/p3-eew-facts.types";
 
@@ -100,18 +100,6 @@ function rejection(state: EewUnitState, material: DecodedMaterial, reason: Rejec
   };
 }
 
-function leafValues(material: DecodedMaterial): ReadonlyMap<XmlElement, MaterialValue> {
-  const leaves: XmlElement[] = [];
-  const visit = (node: XmlElement): void => {
-    const nested = elements(node);
-    if (nested.length === 0) leaves.push(node);
-    else nested.forEach(visit);
-  };
-  visit(material.xml);
-  const values = classifyMaterial(material).materialValues;
-  return new Map(leaves.map((leaf, index) => [leaf, values[index]]));
-}
-
 function attribute(element: XmlElement | null, name: string): string | null {
   return element?.attributes.find((item) => item.name.toLowerCase() === name.toLowerCase())?.value ?? null;
 }
@@ -175,7 +163,11 @@ function validateCandidate(material: DecodedMaterial): CandidateResult {
   if (bodyNodes.length !== 1)
     return { kind: "rejected", reason: "requiredStructureInvalid", diagnostic: diagnostic(material, "requiredStructureInvalid") };
   const body = bodyNodes[0];
-  const cancelled = material.infoTypeRaw === "取消";
+  const infoTypeRaw = material.infoTypeRaw.trim();
+  // P4-EEX-AC05 (2): 無いと、別の字が壊れた取消（Body は Text だけ）が続報として警報のカードを空にする。
+  if (!["発表", "訂正", "取消"].includes(infoTypeRaw) && first(body, "Earthquake") == null && first(body, "Intensity") == null)
+    return { kind: "rejected", reason: "requiredStructureInvalid", diagnostic: diagnostic(material, "requiredStructureInvalid") };
+  const cancelled = infoTypeRaw === "取消";
   const nextAdvisory = first(body, "NextAdvisory");
   const terminal = cancelled || (nextAdvisory != null && (scalar(nextAdvisory)?.trim() ?? "") !== "");
   let prediction: EewPrediction | null = null;
@@ -214,7 +206,6 @@ function validateCandidate(material: DecodedMaterial): CandidateResult {
       return { kind: "rejected", reason: "requiredStructureInvalid", diagnostic: diagnostic(material, "requiredStructureInvalid") };
     prediction = {
       maximum,
-      areaCoverage: projectedAreas.length === 0 ? "none" : "present",
       areas: projectedAreas.map(({ code, projected }) => ({ code, intensity: projected! })),
     };
     warningAreas = projectedAreas.filter((_, index) => elements(areas[index], "Category")
@@ -231,16 +222,9 @@ function validateCandidate(material: DecodedMaterial): CandidateResult {
     source: {
       inputId: material.inputId, origin: material.origin, operation: material.operation,
       family, subject, reportDateTimeRaw: material.reportDateTimeRaw, controlDateTimeRaw: controlDateTimeOf(material.controlDateTimeRaw),
-      serialRaw: material.serialRaw, infoTypeRaw: material.infoTypeRaw,
+      serialRaw: material.serialRaw, infoTypeRaw,
     },
   } };
-}
-
-function hasKnownPrediction(prediction: EewPrediction): boolean {
-  const intensities = prediction.areas.length === 0
-    ? [prediction.maximum] : prediction.areas.map((area) => area.intensity);
-  return intensities.some(({ from, to }) => [from, to].some((value) =>
-    value.kind === "number" || value.kind === "text" || value.kind === "range"));
 }
 
 function isAssumedHypocenter(earthquake: XmlElement | null, forecast: XmlElement | null,
@@ -449,11 +433,6 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   const warningClass = warning ? "warning" as const : "forecast" as const;
   const gate = state.gates.find((item) => item.subject === candidate.subject);
   const standing = state.current.find((item) => item.subject === candidate.subject), previous = standing?.terminal === true ? undefined : standing; // P4-EEW-AC01 (5): 終端の current は比べの前に数えない（held の写しと表示差分の before は standing）
-  const retainedPrediction = previous != null && candidate.prediction != null
-    && !hasKnownPrediction(candidate.prediction)
-    ? hasKnownPrediction(previous.prediction)
-      ? { prediction: previous.prediction, source: previous.source } : previous.retainedPrediction
-    : null;
   // P3-LIFE-D-F17KEY: 今回報の予測の JSON 化はこの 1 回だけ。current の無い同版では gate の比較材料で予測と warningClass の差を見る。
   const predictionKey = candidate.cancelled ? null
     : createHash("sha256").update(JSON.stringify([candidate.prediction, warningClass])).digest("hex");
@@ -462,7 +441,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   const reported: EewCurrent | null = candidate.cancelled ? null : {
     subject: candidate.subject, operation: candidate.operation, family: candidate.family, ...eewCurrentReport(body, earthquake, candidate.family, candidate.prediction),
     eventId, warningClass,
-    source: candidate.source, serial: candidate.serial, terminal: candidate.terminal, prediction: candidate.prediction!, retainedPrediction,
+    source: candidate.source, serial: candidate.serial, terminal: candidate.terminal, prediction: candidate.prediction!,
     isAssumedHypocenter: assumed, reportAreas: eewReportFacts(body, headline, earthquake, forecast, candidate.cancelled, assumed).areas,
   }; const projected = candidate.terminal ? null : reported; // P4-EEW-AC01 (1): 最終報の current は reported（projected は今の比べのまま）
   // P3-VM-AC03・AC04: gate と Control/DateTime で比べ、同じ秒なら Serial の大きい方を新しい版とする（P3-VM-D-SAMETIME=A の EEW の例外）。
@@ -871,7 +850,7 @@ function eewCurrentReport(body: XmlElement, earthquake: XmlElement | null, famil
 
 // 最終報の current の寿命（P4-EEW-SEM-01）。取消は続報と同じ 10 分（CURRENT_MS、SEM-02）。
 const FINAL_MS = 120_000;
-const EMPTY_PREDICTION: EewPrediction = { maximum: { from: { kind: "missing" }, to: { kind: "missing" }, condition: null, description: null }, areaCoverage: "none", areas: [] };
+const EMPTY_PREDICTION: EewPrediction = { maximum: { from: { kind: "missing" }, to: { kind: "missing" }, condition: null, description: null }, areas: [] };
 
 // 終端の current が消える時の理由（P4-EEW-D-REMOVAL-REASON）。
 function endReason(item: EewCurrent): DisplayRemoval {
@@ -928,6 +907,6 @@ function eventPlan(current: readonly EewCurrent[], candidate: Candidate, reporte
   const from = winner!;
   return { own: { subject: candidate.subject, eventId: from.eventId, warningClass: from.warningClass, operation: candidate.operation, family: candidate.family,
     source: candidate.source, serial: candidate.serial, terminal: true, prediction: EMPTY_PREDICTION, isAssumedHypocenter: from.isAssumedHypocenter, reportAreas: [],
-    hypocenterName: from.hypocenterName, magnitude: null, depthRaw: null, coordinateRaw: null, maxLgInt: null, detectOnly: false, place: null, retainedPrediction: null,
+    hypocenterName: from.hypocenterName, magnitude: null, depthRaw: null, coordinateRaw: null, maxLgInt: null, detectOnly: false, place: null,
     cancel: { reportDateTimeRaw: from.cancel?.reportDateTimeRaw ?? from.source.reportDateTimeRaw, text: wording } }, drop };
 }

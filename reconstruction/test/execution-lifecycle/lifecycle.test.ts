@@ -113,7 +113,7 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
       expect(l.stalls("owner.weatherCurrent")).toHaveLength(1);
       expect(l.stalls("owner.weatherCurrent.response")).toHaveLength(1);
       await submit(l.h, envelope("run", "VXSE43", "eew", vxse43(), l.now, 2));
-      expect(l.published.at(-1)?.current.eew.items.length).toBeGreaterThan(0);
+      expect(l.published.at(-1)?.current.eew.items[0].activeCount).toBeGreaterThan(0);
       l.root.recordInput(l.now.wallTimeMs);
       for (const time of [7_500, 8_500]) expect(await l.tick(time)).toBe(false);
       expect(l.shown.at(-1)?.state).toBe("unresponsive");

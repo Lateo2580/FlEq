@@ -1,18 +1,17 @@
 import { readFileSync } from "node:fs";
 
 import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
-import type { ClockReading, PersistenceStatus } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { LandslideUnitState, LandslideUnitStep } from "../../contracts/p3-landslide-unit.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { reduceLandslideUnit } from "../../src/units/landslide/landslide-unit";
 
 // P3-UNIT-L-001 の試験の共通部（続報と Q-LIMIT の境界入力は fixture を焼かずに試験内で作る、T02・T04）。
 
-const saved: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null,
-  savedAckAt: null, dirtySince: null };
 function emptyState(): LandslideUnitState {
-  return { schemaVersion: "p3-landslide-unit-v8", contentRevision: 0, currents: [], intents: [], persistence: saved };
+  return initialUnits["U-L"];
 }
 function clock(wallTimeMs: number, monotonicMs = 0): ClockReading {
   return { wallTimeMs, monotonicMs };

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "e12d42c51bc7ea46739288dfacf8fd289384dce6e8816d51ac503bff6d6e599e",
+    "sha256": "ec42cf11fb429a1aa0660fb45bfa404e4acfc92450b6826d0c5a68574fa676b4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -424,7 +424,7 @@
         "referenceIds": [
           "P2-A2-AC04"
         ],
-        "behavior": "一意なmessageIdの正常配送でP1 ParserMailboxItemのfield集合を変えず、run・inputSequence・送出時刻・inputId相関を完了まで維持し、同じcompletionの再送を無視する。同じIDを複数仕事へ投入する規約違反系列は検収しない"
+        "behavior": "一意なmessageIdの正常配送でP1 ParserMailboxItem を変えずに渡し（項目の名前の一覧の比べは P4-TEST-UPKEEP-001 で外した）、run・inputSequence・送出時刻・inputId相関を完了まで維持し、同じcompletionの再送を無視する。同じIDを複数仕事へ投入する規約違反系列は検収しない"
       },
       {
         "testId": "P2-A2-T05",

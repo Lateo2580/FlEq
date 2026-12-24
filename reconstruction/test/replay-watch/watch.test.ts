@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 
+import { watchPingMs } from "../../cli/watch.mjs";
+
 const REPO = join(__dirname, "../../..");
 const CLI = join(REPO, "reconstruction/cli/fleq.mjs");
 const VXSE53 = readFileSync(join(REPO, "test/fixtures/32-35_01_03_240613_VXSE53.xml"));
@@ -35,7 +37,7 @@ async function start(): Promise<Child> {
     const displayPort = await freePort();
     const child = spawn("node", [CLI, "watch"], {
       cwd: REPO, stdio: ["pipe", "pipe", "pipe"],
-      env: { ...process.env, FLEQ_WATCH_PORT: "0", FLEQ_WATCH_DISPLAY_PORT: String(displayPort), FLEQ_JMA_CODES: "" }, // 資料なし（公開サンプルの範囲）で動かす（T14・T18）
+      env: { ...process.env, FLEQ_WATCH_PORT: "0", FLEQ_WATCH_DISPLAY_PORT: String(displayPort), FLEQ_JMA_CODES: "", FLEQ_WATCH_PING_MS: "1000" }, // 資料なし（公開サンプルの範囲）で動かす（T14・T18）。ping は T06 が数える
     });
     spawned.push(child);
     let out = "";
@@ -168,6 +170,8 @@ describe("P3-REPLAY-WATCH-002", () => {
     expect(JSON.parse(frames[0])).toMatchObject({ type: "start" });
     await Promise.race([closed, sleep(15_000).then(() => { throw new Error("not closed by watch within 15 s"); })]);
     expect((await post(c, "type=VXSE53")).json).toEqual({ sent: true, headType: "VXSE53" });
+    // P4-TUK-T03 (2): host が 5 秒後に繋ぎ直すまでの間、watch は繋いでいる相手に ping を送り続ける。
+    expect(frames.filter((text) => JSON.parse(text).type === "ping").length).toBeGreaterThanOrEqual(2);
   }, 60_000);
 
   // P3-RW2-T07 acceptance (AC03: 子の終了で watch も終わり port を閉じる)
@@ -181,17 +185,11 @@ describe("P3-REPLAY-WATCH-002", () => {
     await expect(request(c.port, "GET", "/")).rejects.toThrow();
   }, 90_000);
 
-  // P3-RW2-T08 contractBoundary (AC03: 30 秒の ping、host.ts の 90 秒の切断)
-  it("keeps the host connection alive past 90 s with pings", async () => {
-    const c = await start();
-    try {
-      expect((await injectWhenConnected(c)).status).toBe(200);
-      await sleep(95_000);
-      expect((await post(c, "type=VXSE53")).status).toBe(200);
-    } finally { await stop(c); }
-    const diag = filesUnder(join(c.directory, "fleq-next", "diag")).map((f) => readFileSync(f, "utf8")).join("\n");
-    expect(diag).not.toContain("connectionLivenessExpired");
-  }, 150_000);
+  // P3-RW2-T08・P4-TUK-T03 (1) contractBoundary (AC03: 30 秒の ping。host.ts の 90 秒の切断は P3-C2-T03 が見る)
+  it("shortens the ping interval only within 1 to 30,000 ms, and keeps 30 s for anything else", () => {
+    expect([undefined, "", "0", "-1", "1.5", "abc", "30001"].map((text) => watchPingMs(text))).toEqual(Array(7).fill(30_000));
+    expect(["1", "1000", "30000"].map((text) => watchPingMs(text))).toEqual([1, 1_000, 30_000]);
+  });
 
   // P3-RW2-T09 contractBoundary (AC01: 本番の設定への偽電文の保存を防ぐ守り)
   it("refuses FLEQ_WS_URL when the settings directory is outside the temp directory", async () => {

@@ -10,7 +10,7 @@ import type {
   CancelledSummary, EarthquakeContribution, EarthquakeEvent, EarthquakeEventView, EarthquakeFamily, LongPeriodSubject, PersistedSeismicUnit,
   SeismicDailyHistory, SeismicGuard, SeismicHypocenter, SeismicInput, SeismicIntensityItem, SeismicIntensityObservation, SeismicIntensityValue,
   SeismicIntent, SeismicNotificationPayload, SeismicRecentQuake, SeismicTsunamiComment, SeismicUnitCodec, SeismicUnitState,
-  SeismicUnitStep, SeismicUnitView, SeismicUnreadableSite, StrongShakingHold,
+  SeismicUnitStep, SeismicUnitView, SeismicUnreadableSite,
 } from "../../../contracts/p3-seismic-unit.types";
 import type { UnitModule } from "../../../contracts/p3-unit-table.types";
 import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../checkpoint/checkpoint"; import { INPUT_ID_LIMIT, compareVersion, readReportRef, stepVersion } from "../../contracts-revision/version";
@@ -33,13 +33,14 @@ import type { RawPlan } from "../unreadable";
 
 // P3-UNIT-Q-001（C7、I-U-Q）: U-Q の意味・当日履歴・通知・容量・codec・射影。
 
-const SCHEMA = "p3-seismic-unit-v12" as const;
+const SCHEMA = "p3-seismic-unit-v13" as const;
 const OPERATIONS = ["normal", "training", "test"] as const;
 // P3-C7-CAPACITY=A・P3-C7-RES-01・RET-01〜05。
 const EVENT_LIMIT = 1024, LONG_PERIOD_LIMIT = 256;
 const encoder = new TextEncoder();
 // P3-VM-AC08（作者裁定 2026-10-21 午後）: 強震保持の事実の予算は、1024 件の全部の寄与に印が付く最悪の場合まで旧い形のまま守る。寄与 1 つの増え分の
 // 上界は、読み戻しの上限いっぱいの欄の ReportRef の未確認の印 1 つと、寄与の source と容量不足の印の source の Control/DateTime。予算と器の両方に足す。
+// 強震保持と組の段階は無くなったが、器と予約の値は変えない（余りになる、P4-QR-D-LIMIT-KEEP）。
 const LONGEST_REF: ReportRef = { inputId: "i".repeat(INPUT_ID_LIMIT), origin: "recovery", operation: "training", family: "VXSE53",
   subject: `training/VXSE53/${"E".repeat(EVENT_ID_LIMIT)}`, reportDateTimeRaw: "0".repeat(REPORT_TIME_LIMIT),
   controlDateTimeRaw: "0".repeat(REPORT_TIME_LIMIT), serialRaw: "9".repeat(SERIAL_DIGITS),
@@ -70,7 +71,7 @@ const RESERVE_BYTES = EVENT_LIMIT * 1_833 + LONG_PERIOD_LIMIT * 530 + 283_209 + 
 // P3-QC-AC03 (2): 畳んだ印 `,"folded":"<16 桁>"`。生きている記録にだけ付き、外した観測点より必ず小さいので器に足さない（Q-QC-BYTES (5)）。
 const FOLDED_BYTES = sizeOf(`,"folded":"${"0".repeat(16)}"`);
 // P3-C7-SEM-01〜06。
-const EVENT_RETAIN_MS = 86_400_000, LONG_PERIOD_RETAIN_MS = 129_600_000, HOLD_MS = 43_200_000, DAY_MS = 86_400_000;
+const EVENT_RETAIN_MS = 86_400_000, LONG_PERIOD_RETAIN_MS = 129_600_000, DAY_MS = 86_400_000;
 // P3-QC-SEM-01（守る 24 時間）・SEM-02（期限切れの記憶の長さ、P3-QC-D-EXPIRED-MEMORY=A）。
 const GUARD_MS = 86_400_000, MEMORY_MS = 21_600_000;
 const TTL = { desktop: 180_000, sound: 60_000 } as const;
@@ -185,23 +186,23 @@ function minOf<T extends object>(values: readonly T[], at: (value: T) => number)
   if (min == null) { min = values.reduce((least, item) => Math.min(least, at(item)), Infinity); deadlineCache.set(values, min); }
   return min;
 }
-const eventDeadline = (value: EarthquakeEvent) => Math.min(value.retainUntil, value.strongHold?.until ?? Infinity);
 // P3-EF-AC11 (2): 根拠で当てない種類を比べないよう、表示の期限と保留の記録の最小を別の cache で持つ（minOf は配列だけが鍵）。
 const displayMin = cachedMin<Shown>((item) => onScreen(item) ? item.retainUntil : Infinity);
 const pendingMin = cachedMin<Shown>((item) => item.expiryPending === true ? 0 : Infinity);
-// P4-UQR3-D-WINDOW・AC03: 行の期限は鍵の時刻、組の期限は組の時刻の＋24 時間で、区分の次の期限はその最小（0 時は期限にならない。最小は配列ごとに覚える、deadlineAt は毎 step 走る）。期限の入力は期限の来た行と組だけを外し（上限のある一括の O(n)）、外した組の段階が最大以上のときだけ残りの組から最大震度を数え直す（I4）。
+// P4-UQR3-D-WINDOW・AC03: 行の期限は鍵の時刻、組の期限は組の時刻の＋24 時間で、区分の次の期限はその最小（0 時は期限にならない。最小は配列ごとに覚える、deadlineAt は毎 step 走る）。期限の入力は期限の来た行と組だけを外す（上限のある一括の O(n)）。
 const JST_MS = 32_400_000;
-const historyDeadline = (history: SeismicDailyHistory): number => Math.min(minOf(history.recent, rowMs), minOf(history.counted, (pair) => pair[2])) + DAY_MS;
+const historyDeadline = (history: SeismicDailyHistory): number => Math.min(minOf(history.recent, rowMs), minOf(history.counted, (pair) => pair[1])) + DAY_MS;
 function expireHistory(history: SeismicDailyHistory, now: number): SeismicDailyHistory {
-  const recent = history.recent.filter((row) => rowMs(row) + DAY_MS > now), counted = history.counted.filter((pair) => pair[2] + DAY_MS > now), top = history.maxInt == null ? null : knownStage(history.maxInt);
-  const rest = top != null && history.counted.some((pair) => pair[2] + DAY_MS <= now && pair[1] >= top) ? counted.reduce((max, [, stage]) => Math.max(max, stage), -1) : null;
-  if (counted.length !== history.counted.length) sumCache.set(counted, countedBytes(history.counted) - history.counted.reduce((sum, pair) => pair[2] + DAY_MS > now ? sum : sum + pairBytes(pair), 0) - commas(history.counted.length) + commas(counted.length)); return { maxInt: rest == null ? history.maxInt : rest < 0 ? null : stageText(rest), counted: counted.length === history.counted.length ? history.counted : counted, recent: recent.length === history.recent.length ? history.recent : recent }; // AC07 (2): 残った組は数え直さず、外した組の byte を引く
+  const recent = history.recent.filter((row) => rowMs(row) + DAY_MS > now), counted = history.counted.filter((pair) => pair[1] + DAY_MS > now);
+  // AC07 (2): 残った組は数え直さず、外した組の byte を引く。
+  if (counted.length !== history.counted.length) sumCache.set(counted, countedBytes(history.counted) - history.counted.reduce((sum, pair) => pair[1] + DAY_MS > now ? sum : sum + pairBytes(pair), 0) - commas(history.counted.length) + commas(counted.length));
+  return { counted: counted.length === history.counted.length ? history.counted : counted, recent: recent.length === history.recent.length ? history.recent : recent };
 }
 function dailyDeadline(daily: Daily): number {
   return Math.min(...OPERATIONS.map((operation) => historyDeadline(daily[operation])));
 }
 function deadlineAt(state: SeismicUnitState): number {
-  return Math.min(minOf(state.earthquakes, eventDeadline), minOf(state.longPeriods, (item) => item.retainUntil),
+  return Math.min(minOf(state.earthquakes, (item) => item.retainUntil), minOf(state.longPeriods, (item) => item.retainUntil),
     dailyDeadline(state.daily), minOf(state.intents, (item) => item.expiresAt), minOf(state.failureMarks, (item) => item.until));
 }
 function nextDeadline(state: SeismicUnitState): RuntimeUnitDeadline | null {
@@ -236,7 +237,7 @@ function originOf(event: EarthquakeEvent): string | null {
     ?? newest(event, ["VXSE51"], (item) => item.targetDateTimeRaw != null)?.targetDateTimeRaw ?? null;
 }
 const factsCache = new WeakMap<EarthquakeEvent, EarthquakeEventView>();
-// 公開事実の全部（観測点まで）。事実の変化・強震保持・当日履歴はこれで決める。
+// 公開事実の全部（観測点まで）。事実の変化・当日履歴はこれで決める。
 function factsOf(event: EarthquakeEvent): EarthquakeEventView {
   let view = factsCache.get(event);
   if (view != null) return view;
@@ -248,7 +249,7 @@ function factsOf(event: EarthquakeEvent): EarthquakeEventView {
   view = { subject: eventKey(event.operation, event.eventId), eventId: event.eventId, operation: event.operation,
     sources: event.contributions.filter((item) => item.effective === "active").map((item) => item.source),
     originTimeRaw: originOf(event), hypocenter, intensity, tsunamiComment: tsunamiFamily == null ? null : comment?.tsunamiComment ?? null,
-    tsunamiCommentFamily: tsunamiFamily, strongHold: event.strongHold };
+    tsunamiCommentFamily: tsunamiFamily };
   factsCache.set(event, view);
   return view;
 }
@@ -274,30 +275,11 @@ function eventView(event: EarthquakeEvent): EarthquakeEventView {
   viewCache.set(event, view);
   return view;
 }
-const FACT_FIELDS = ["originTimeRaw", "hypocenter", "intensity", "tsunamiComment", "tsunamiCommentFamily", "strongHold"] as const;
+const FACT_FIELDS = ["originTimeRaw", "hypocenter", "intensity", "tsunamiComment", "tsunamiCommentFamily"] as const;
 function changedFacts(before: EarthquakeEventView | null, after: EarthquakeEventView): string[] {
   return FACT_FIELDS.filter((field) => !isDeepStrictEqual(before?.[field] ?? null, after[field]))
     .map((field) => field === "tsunamiCommentFamily" ? "tsunamiComment" : field === "originTimeRaw" ? "hypocenter" : field)
     .filter((field, index, list) => list.indexOf(field) === index);
-}
-
-// I-U-Q.strongHold（P3-C7-INTENSITY-CARRY=A）: event が導いた全体 MaxInt が既知の段階の 7 になった採用で作り、既知の段階で 7 未満に
-// なったとき・震度を持つ active の寄与が無くなったとき・until の到来だけで外れる。新しい報で延ばさず、発生時刻が変わったときだけ計算し直す。
-function holdOf(before: StrongShakingHold | null, view: EarthquakeEventView, candidate: EarthquakeCandidate, now: number): StrongShakingHold | null {
-  if (view.intensity == null) return null;
-  const stage = knownStage(view.intensity.maxInt);
-  if (stage != null && stage < 9) return null;
-  const origin = view.originTimeRaw;
-  if (before != null) {
-    if (origin == null || origin === before.originTimeRaw) return before;
-    const until = Date.parse(origin) + HOLD_MS;
-    return Number.isFinite(until) && until > now ? { ...before, originTimeRaw: origin, until } : null;
-  }
-  if (stage !== 9 || origin == null) return null;
-  const until = Date.parse(origin) + HOLD_MS;
-  if (!Number.isFinite(until) || until <= now) return null;
-  const { family, reportDateTimeRaw, serialRaw, infoTypeRaw } = candidate.source;
-  return { originTimeRaw: origin, until, establishedBy: { family, reportDateTimeRaw, serialRaw, infoTypeRaw } };
 }
 
 // ---- 守る線（P3-QC-AC01、H35） ----
@@ -397,7 +379,7 @@ function foldLongPeriod(value: LongPeriodSubject): LongPeriodSubject | null {
 
 // ---- 当日履歴（P3-C7-DAILY=A・P3-C7-DAILY-BASIS=B） ----
 
-const EMPTY_HISTORY: SeismicDailyHistory = { maxInt: null, counted: [], recent: [] };
+const EMPTY_HISTORY: SeismicDailyHistory = { counted: [], recent: [] };
 const EMPTY_GENERATION = generationBytes([], [], { normal: EMPTY_HISTORY, training: EMPTY_HISTORY, test: EMPTY_HISTORY }, [], []);
 // 切り詰めでサロゲートの対を割らない（割ると JSON で \uXXXX の 6 byte になり、予約の式の 1 文字 3 byte を超える）。
 const cut = (value: string, limit: number) => {
@@ -427,7 +409,6 @@ function withPairs(next: Counted, previous: Counted, added: Counted[number] | nu
     + commas(next.length) - commas(previous.length)); // D-PAIR: 区切りは新旧の長さの差で数える（長さ 1 の配列での書き換えで 1 byte ずれない）
   return next;
 }
-const stageText = (stage: number): MaterialValue => ({ kind: "text", value: STAGE_LABEL[stage], raw: STAGE_LABEL[stage] });
 
 // P4-UQR3-AC01〜AC03: 受信では行も組も外さない（外すのは確かめた時計の期限の入力だけ、expireHistory）。verified は読まない（日の切替えが無くなった）。
 function nextHistory(history: SeismicDailyHistory, candidate: EarthquakeCandidate, before: EarthquakeEvent | null, after: EarthquakeEvent,
@@ -435,37 +416,19 @@ function nextHistory(history: SeismicDailyHistory, candidate: EarthquakeCandidat
   const report = reportMs(candidate.source); // 窓の判定 J24 の上の端（I9: 行は記録より長く残らない）
   const base = history;
   let next = base;
-  // P3-QC-AC07 (2)(3): 寄与が全部取消になった採用で、数えた地震なら組を外し（件数は組の数、P4-UQR3-D-COUNT-CAP）、最大震度を数え直す。
-  // 数え直しは外した段階が最大以上のときだけ組を 1 回なめる（Q-QC-COST (4)）。
+  // P3-QC-AC07 (2)(3): 寄与が全部取消になった採用で、数えた地震なら組を外す（件数は組の数、P4-UQR3-D-COUNT-CAP）。
   // 容量で退去された記録（before が null）の取消も、counted に残る地震なら引く（記録の無い取消に一覧の印は付けない、settled）。
   const at = (before == null || !allCancelled(before)) && allCancelled(after) ? countedIndex(base.counted).get(candidate.eventId) : undefined;
-  if (at != null) {
-    const pair = base.counted[at];
-    const pairs = withPairs(base.counted.filter((_, index) => index !== at), base.counted, null, pair);
-    const top = base.maxInt == null ? null : knownStage(base.maxInt);
-    let maxInt = base.maxInt;
-    if (top != null && pair[1] >= top) {
-      const rest = pairs.reduce((max, [, stage]) => Math.max(max, stage), -1);
-      maxInt = rest < 0 ? null : stageText(rest);
-    }
-    next = { ...base, maxInt, counted: pairs };
-  }
-  // D-COUNT-GATE・P4-UQR3-D-MOVED-24: 採用の後の event が visible で、窓の判定 J24（live は行と同じ鍵、recovery は発生時刻だけで ReportDateTime へ代えない、D-DAY-READ=B・P4-UQR3-D-RECOVERY-24=A）を通り組が 2,048 未満か、EventID が counted にあるときだけ、数える・段階を上げる（D-COUNT-CAP: 埋まった後の地震は数えない）。
-  // 段階は 32 字で切った後の値から読み（D-BOUNDED-STAGE）、組の段階・候補・facts の最大を 1 本の規則 S にする（AC09 の I3・I4）。組の時刻は J24 を通った受信で鍵の時刻に揃え、通らない受信では変えない（D-PAIR-TIME、表 §2.5）。
+  if (at != null) next = { ...base, counted: withPairs(base.counted.filter((_, index) => index !== at), base.counted, null, base.counted[at]) };
+  // D-COUNT-GATE・P4-UQR3-D-MOVED-24: 採用の後の event が visible で、窓の判定 J24（live は行と同じ鍵、recovery は発生時刻だけで ReportDateTime へ代えない、D-DAY-READ=B・P4-UQR3-D-RECOVERY-24=A）を通り組が 2,048 未満か、EventID が counted にあるときだけ、数える・組の時刻を替える（D-COUNT-CAP: 埋まった後の地震は数えない）。
+  // 組の時刻は J24 を通った受信で鍵の時刻に揃え、通らない受信では変えない（D-PAIR-TIME、表 §2.5）。
   const view = factsOf(after), readDay = (text: string) => text.length > 40 || !ISO_TIME.test(text) ? Number.NaN : Date.parse(text), inWindow = (at: number) => Number.isFinite(at) && now - DAY_MS < at && at <= report && at <= now + DAY_MS;
   const origin = readDay(view.originTimeRaw ?? candidate.source.reportDateTimeRaw); // P4-UQR-D-KEY=A: 40 字を超える・時差の無い時刻は行の鍵と食い違うので、窓の判定を通さない
-  const read = (value: SeismicIntensityValue | undefined): readonly [number, MaterialValue | null] => {
-    const bound = value == null ? null : boundIntensity(value), known = bound == null ? null : knownStage(bound);
-    return bound == null || bound.kind === "fromTo" || known == null ? [-1, null] : [known, bound]; };
-  const [candidateStage, candidateValue] = read(candidate.contribution.intensity?.maxInt), [factsStage, factsValue] = read(view.intensity?.maxInt), slot = countedIndex(base.counted).get(candidate.eventId);
+  const slot = countedIndex(base.counted).get(candidate.eventId);
   if (visible(after) && (slot != null || base.counted.length < COUNTED_LIMIT && inWindow(candidate.source.origin === "recovery" ? readDay(view.originTimeRaw ?? "") : origin))) {
-    const known = slot == null ? -1 : base.counted[slot][1], top = Math.max(candidateStage, factsStage), stage = Math.max(known, top), higher = top > (base.maxInt == null ? -1 : knownStage(base.maxInt) ?? -1), time = slot == null || inWindow(origin) ? origin : base.counted[slot][2];
-    if (slot == null || higher || stage > known || time !== base.counted[slot][2]) {
-      let pairs = base.counted;
-      if (slot == null) pairs = withPairs([...pairs, [candidate.eventId, stage, time]], pairs, [candidate.eventId, stage, time], null);
-      else if (stage > known || time !== pairs[slot][2]) pairs = withPairs(pairs.map((pair, index) => index === slot ? [candidate.eventId, stage, time] as const : pair), pairs, [candidate.eventId, stage, time], pairs[slot]);
-      next = { ...base, maxInt: higher ? (candidateStage >= factsStage ? candidateValue : factsValue) : base.maxInt, counted: pairs };
-    }
+    const pairs = base.counted, time = slot == null || inWindow(origin) ? origin : pairs[slot][1], added = [candidate.eventId, time] as const;
+    if (slot == null) next = { ...base, counted: withPairs([...pairs, added], pairs, added, null) };
+    else if (time !== pairs[slot][1]) next = { ...base, counted: withPairs(pairs.map((pair, index) => index === slot ? added : pair), pairs, added, pairs[slot]) };
   }
   // recent は鍵（発生時刻、無ければ報の時刻）が窓の内（J24）のときだけ作る・作り直す（P4-UQR3-AC01）。全取消の印だけは窓の判定の外で付ける（AC03 (3)）。
   if (inWindow(origin) || (before == null || !allCancelled(before)) && allCancelled(after)) {
@@ -878,15 +841,13 @@ function receiveEarthquake(state: SeismicUnitState, candidate: EarthquakeCandida
     || compareVersion(item.source, candidate.source) === "older");
   const kept = marks?.length === existing?.unavailable?.length ? existing?.unavailable : marks;
   const draft: EarthquakeEvent = { eventId: candidate.eventId, operation: candidate.operation, contributions,
-    strongHold: existing?.strongHold ?? null, retainUntil, ...existing?.guard == null ? {} : { guard: existing.guard },
+    retainUntil, ...existing?.guard == null ? {} : { guard: existing.guard },
     ...existing?.cancelledSummary == null ? {} : { cancelledSummary: existing.cancelledSummary }, ...kept == null || kept.length === 0 ? {} : { unavailable: kept },
     // P3-SEV-AC04: 印を外すのは見える期限の内へ戻る取消でない報だけ（1 family の取消でほかの事実を戻さない、§7 の 8）。
     ...wasPending && active && (candidate.cancelled || retainUntil <= now) ? { expiryPending: true } : {} };
-  const hold = holdOf(existing?.strongHold ?? null, factsOf(draft), candidate, now);
-  const held: EarthquakeEvent = hold === draft.strongHold ? draft : { ...draft, strongHold: hold };
   // (4): 取消記憶だけになった event は印を持たない（RESERVE_BYTES の式に入れない）。外した印は unit の未確認へ移す。
-  const lost = held.unavailable != null && !visible(held);
-  const next = settled(lost ? eventWithoutMarks(held) : held, existing, partnerFrom(state, candidate.operation, candidate.eventId, true),
+  const lost = draft.unavailable != null && !visible(draft);
+  const next = settled(lost ? eventWithoutMarks(draft) : draft, existing, partnerFrom(state, candidate.operation, candidate.eventId, true),
     candidate.reportDateTimeMs);
   const before = existing == null ? null : factsOf(existing), after = factsOf(next);
   // P3-QC-AC03 (3)(c): 畳んだ寄与の新しい版は、観測点が畳む前と同じ（指紋が一致）なら観測点を除いて事実の変化を比べる。
@@ -1153,9 +1114,9 @@ function refuse(state: SeismicUnitState, candidate: SeismicCandidate, clock: Clo
 
 // ---- 期限（I-U-Q.deadlines。到来分だけを回収する） ----
 
-// P3-EF-AC04・P3-SEV-AC01: 回収（記録・失敗の印・intent）、強震保持の解除、当日の履歴の切替えは verified の入力でだけ当て、unverified は保留の印だけを付ける。
+// P3-EF-AC04・P3-SEV-AC01: 回収（記録・失敗の印・intent）と当日の履歴の切替えは verified の入力でだけ当て、unverified は保留の印だけを付ける。
 // 当てるものが無ければ同じ参照を返す（P3-EF-AC11 (2)）。
-// P3-QC-AC08 (1): 期限切れの記憶にする。事実と印を捨てて source・notice だけを残し、強震保持を外し、守りの on を 0 にして from を残す。
+// P3-QC-AC08 (1): 期限切れの記憶にする。事実と印を捨てて source・notice だけを残し、守りの on を 0 にして from を残す。
 function forget(item: EarthquakeContribution): EarthquakeContribution {
   return { family: item.family, source: item.source, effective: "expired", targetDateTimeRaw: null, title: "", headline: null, hypocenter: null,
     intensity: null, tsunamiComment: null, ...item.notice == null ? {} : { notice: item.notice } };
@@ -1163,7 +1124,7 @@ function forget(item: EarthquakeContribution): EarthquakeContribution {
 const asleep = (guard: SeismicGuard | undefined): Readonly<{ guard?: SeismicGuard }> => guard == null ? {} : { guard: { from: guard.from, on: 0 } };
 function expireEvent(item: EarthquakeEvent): EarthquakeEvent {
   return { eventId: item.eventId, operation: item.operation, contributions: item.contributions.map((entry) => entry.effective === "active" ? forget(entry) : entry),
-    strongHold: null, retainUntil: item.retainUntil + MEMORY_MS, ...asleep(item.guard) };
+    retainUntil: item.retainUntil + MEMORY_MS, ...asleep(item.guard) };
 }
 function expireLongPeriod(item: LongPeriodSubject): LongPeriodSubject {
   return { subject: item.subject, eventId: item.eventId, operation: item.operation, source: item.source, effective: "expired", title: "",
@@ -1205,17 +1166,14 @@ function collect(state: SeismicUnitState, clock: ClockReading, basis: WallBasis,
     return after != null && after.retainUntil > now ? [after] : [];
   };
   // ponytail: event 1024・長周期 256 の同時の期限だけが一括の回収になる（上限は保持件数と decode で効く）。
-  const aged = minOf(state.earthquakes, eventDeadline) > now && !heldEvents ? state.earthquakes : state.earthquakes.flatMap((item) => {
+  const aged = minOf(state.earthquakes, (item) => item.retainUntil) > now && !heldEvents ? state.earthquakes : state.earthquakes.flatMap((item) => {
     if (item.retainUntil <= now && !visible(item)) return keep(item, null, "retentionEnded");
     if (item.retainUntil <= now || item.expiryPending === true) {
       const after = expireEvent(item);
       item.contributions.forEach((entry, at) => { if (entry.effective === "active") expired.push(contributionOutcome(after, after.contributions[at])); });
       return keep(item, after, "expired");
     }
-    if (item.strongHold == null || item.strongHold.until > now) return [item];
-    const after = { ...item, strongHold: null };
-    changes.push([item, after]);
-    return [after];
+    return [item];
   });
   const kept = minOf(state.longPeriods, (item) => item.retainUntil) > now && !heldPeriods ? state.longPeriods
     : state.longPeriods.flatMap((item) => {
@@ -1248,13 +1206,11 @@ function collect(state: SeismicUnitState, clock: ClockReading, basis: WallBasis,
 
 function deadlineStep(state: SeismicUnitState, clock: ClockReading, basis: WallBasis, shutdown: boolean): Result {
   const applied = collect(state, clock, basis);
-  const subjects = [...applied.changes.flatMap(([, after]) => after == null || !isEvent(after) || !onScreen(after) ? [] : shownOutcomes(after)
-    .map((item) => ({ ...item, facts: eventView(after), changedFields: ["strongHold"] }))), ...applied.expired];
   const diagnostics: DiagnosticDetails[] = [...applied.expiredIntents === 0 ? [] : [{ level: "INFO" as const, component: "seismic",
     reason: "notificationExpired" as const, unit: "U-Q" as const, count: applied.expiredIntents }], ...evictedNote(applied.evicted)];
   return { changes: applied.changes, step: { ...idle(applied.state),
-    outcomes: shutdown ? [{ kind: "batchCompleted", reason: "shutdown", subjects }]
-      : subjects.length === 0 ? [] : [{ kind: "deadlineApplied", subjects }],
+    outcomes: shutdown ? [{ kind: "batchCompleted", reason: "shutdown", subjects: applied.expired }]
+      : applied.expired.length === 0 ? [] : [{ kind: "deadlineApplied", subjects: applied.expired }],
     diagnostics } };
 }
 
@@ -1514,15 +1470,6 @@ function contribution(value: unknown): EarthquakeContribution | null {
     hypocenter: facts.hypocenter, intensity: facts.intensity, tsunamiComment: facts.comment, ...mark == null ? {} : { unconfirmed: mark },
     ...notice == null ? {} : { notice }, ...folded == null ? {} : { folded }, ...unreadable };
 }
-function strongHold(value: unknown): StrongShakingHold | null | "invalid" {
-  if (value === null) return null;
-  const row = record(value), by = record(row?.establishedBy);
-  if (row == null || by == null || !isText(row.originTimeRaw) || !finite(row.until)
-    || row.until !== Date.parse(row.originTimeRaw) + HOLD_MS || familyOf(by.family) == null || !isText(by.family)
-    || !isText(by.reportDateTimeRaw) || !isText(by.serialRaw) || !isText(by.infoTypeRaw)) return "invalid";
-  return { originTimeRaw: row.originTimeRaw, until: row.until, establishedBy: { family: by.family,
-    reportDateTimeRaw: by.reportDateTimeRaw, serialRaw: by.serialRaw, infoTypeRaw: by.infoTypeRaw } };
-}
 // 印（P3-CC-AC05）: reason と拒否した報の ReportRef（subject の形と Serial・InfoType は reportRef が確かめる）。所属は呼ぶ側が確かめる。
 function unavailableOf(value: unknown): SubjectUnavailable | null {
   const row = record(value), source = reportRef(row?.source);
@@ -1537,9 +1484,9 @@ function summaryRow(value: unknown): CancelledSummary | null {
 }
 function event(value: unknown): EarthquakeEvent | null {
   const row = record(value);
-  const operation = operationOf(row?.operation), contributions = list(row?.contributions, contribution), hold = strongHold(row?.strongHold);
+  const operation = operationOf(row?.operation), contributions = list(row?.contributions, contribution);
   const marks = row != null && "unavailable" in row ? list(row.unavailable, unavailableOf) : undefined;
-  if (row == null || operation == null || contributions == null || contributions.length === 0 || hold === "invalid"
+  if (row == null || operation == null || contributions == null || contributions.length === 0
     // EventID の形は寄与の subject（reportRef の subjectParts）で確かめる。
     || !isText(row.eventId) || !finite(row.retainUntil)
     || !unique(contributions.map((entry) => entry.family))
@@ -1552,12 +1499,12 @@ function event(value: unknown): EarthquakeEvent | null {
     || !active)) return null;
   // P3-SEV-AC07 (2): 保留の印は true だけで、active の寄与を持つ記録だけが持つ。
   if ("expiryPending" in row && (row.expiryPending !== true || !active)) return null;
-  // P3-QC-AC10 (2): active の寄与の無い記録は強震保持を持たない。取り消した地震の印は寄与が全部 cancelled の event だけが持つ。
+  // P3-QC-AC10 (2): 取り消した地震の印は寄与が全部 cancelled の event だけが持つ。
   const guard = guardFor(row, operation, active);
   const summary = "cancelledSummary" in row ? summaryRow(row.cancelledSummary) : undefined;
-  if (guard == null || !active && hold != null || summary === null
+  if (guard == null || summary === null
     || summary != null && !contributions.every((entry) => entry.effective === "cancelled")) return null;
-  return { eventId: row.eventId, operation, contributions, strongHold: hold, retainUntil: row.retainUntil,
+  return { eventId: row.eventId, operation, contributions, retainUntil: row.retainUntil,
     ...marks == null ? {} : { unavailable: marks }, ...guard, ...summary == null ? {} : { cancelledSummary: summary },
     ...row.expiryPending === true ? { expiryPending: true } : {} };
 }
@@ -1601,23 +1548,22 @@ function recent(value: unknown): SeismicRecentQuake | null {
   return { eventId: row.eventId, originTimeRaw: row.originTimeRaw, reportDateTimeRaw: row.reportDateTimeRaw,
     hypocenterName: row.hypocenterName, magnitude, depth, magnitudeDescription: row.magnitudeDescription, maxInt, tsunamiComment: row.tsunamiComment, strongest, omittedStrongest: row.omittedStrongest, tsunamiCodes, omittedTsunamiCodes: row.omittedTsunamiCodes, overseas: row.overseas, cancelled: row.cancelled };
 }
-// [EventID, 段階, 組の時刻 ms]。段階は I-U-Q.intensityScale の rank（0〜9 の整数、P3-QC-D-DAILY-MAX=A）。時刻は安全な整数で負も通す（受信で通る鍵の時刻、P4-UQR3-AC04 (3)）。
+// [EventID, 組の時刻 ms]。時刻は安全な整数で負も通す（受信で通る鍵の時刻、P4-UQR3-AC04 (3)）。
 function pair(value: unknown): Counted[number] | null {
-  if (!Array.isArray(value) || value.length !== 3) return null;
-  const [eventId, stage, keyMs]: readonly unknown[] = value;
-  return isText(eventId) && validEventId(eventId) && typeof stage === "number" && Number.isInteger(stage) && stage >= -1 && stage < STAGE_LABEL.length && typeof keyMs === "number" && Number.isSafeInteger(keyMs)
-    ? [eventId, stage, keyMs] : null;
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const [eventId, keyMs]: readonly unknown[] = value;
+  return isText(eventId) && validEventId(eventId) && typeof keyMs === "number" && Number.isSafeInteger(keyMs)
+    ? [eventId, keyMs] : null;
 }
 function history(value: unknown, limit: number): SeismicDailyHistory | null {
   const row = record(value);
   const pairs = list(row?.counted, pair);
   const rows = list(row?.recent, recent);
-  const maxInt = row?.maxInt === null ? null : materialValue(row?.maxInt);
-  if (row == null || pairs == null || rows == null || (row.maxInt !== null && (maxInt == null || !boundedValue(maxInt)))
+  if (row == null || pairs == null || rows == null
     || rows.length > limit || pairs.length > COUNTED_LIMIT || rows.some((item) => !Number.isFinite(rowMs(item)))
     || !unique(pairs.map(([eventId]) => eventId)) || !unique(rows.map((item) => item.eventId)) || rows.some((item, at) => at > 0 && byRecent(rows[at - 1], item) >= 0)) return null;
   // P4-UQR3-AC04 (3)・表 §2.11: 行と組の期限が過ぎた保存は通す（次の確かめた時計の期限の入力で外す）。
-  return { maxInt, counted: pairs, recent: rows };
+  return { counted: pairs, recent: rows };
 }
 const LEVEL_SET: readonly Level[] = ["info", "normal", "warning", "critical", "cancel"];
 function intent(value: unknown): SeismicIntent | null {

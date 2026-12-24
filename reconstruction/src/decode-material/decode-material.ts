@@ -18,7 +18,6 @@ import type {
   XmlText,
 } from "../../contracts/p1-parser-boundary.types";
 import { resolveOperation } from "../contracts-revision/operation";
-import { recordParserDiagnostic } from "../diagnostics/parser-diagnostic";
 import { boundedString } from "../runtime/runtime-diagnostic";
 
 const MAX_INPUT_BYTES = 8 * 1024 * 1024;
@@ -48,7 +47,6 @@ function rejected(item: ParserMailboxItem, reason: string, expandedByteLength: n
   expandedText?: string): ParserMailboxResult {
   const diagnostic = { inputId: item.inputId, reason, operation, encodedByteLength: item.encodedByteLength, expandedByteLength,
     ...expandedText == null ? {} : { expandedText } };
-  recordParserDiagnostic(diagnostic);
   return { kind: "rejected", diagnostic };
 }
 
@@ -393,8 +391,7 @@ function boundedNumber(text: string): { number: string; lower: boolean } | null 
   return null;
 }
 
-function materialValue(raw: string | undefined, condition = ""): MaterialValue {
-  if (raw === undefined) return { kind: "missing" };
+function materialValue(raw: string, condition = ""): MaterialValue {
   const normalized = raw.normalize("NFKC").trim();
   const match = boundedNumber(condition.normalize("NFKC") || normalized);
   // 有限でない境界（桁あふれ）は range にしない。保存の JSON で null になり、どの unit の decode も受けられなくなる。
@@ -414,37 +411,6 @@ function familyFor(headType: string): string {
   if (/^(VF|VZVO)/.test(headType)) return "telegram.volcano";
   if (/^(VTSE|VXSE|VYSE|VZSE)/.test(headType)) return "telegram.earthquake";
   return "telegram.weather";
-}
-
-/** Returns the route/family boundary and lossless leaf material values for P1 consumers. */
-export function classifyMaterial(material: DecodedMaterial) {
-  const started = now();
-  const values: MaterialValue[] = [];
-  const fields: { path: string; value: MaterialValue }[] = [];
-  const visit = (node: XmlElement, path: string): void => {
-    const nested = node.children.filter((c): c is XmlElement => c.kind === "element");
-    if (nested.length === 0) {
-      const value = leafMaterialValue(node);
-      values.push(value);
-      fields.push({ path, value });
-    }
-    nested.forEach((c, i) => visit(c, `${path}/${c.name}[${i}]`));
-  };
-  visit(material.xml, "/Report");
-  const head = child(material.xml, "Head");
-  const metadata = { eventId: materialValue(childText(head, "EventID") ?? undefined), serial: materialValue(childText(head, "Serial") ?? undefined) };
-  const metadataSpecialValueMs = (material.marks.metadataSpecialValueMs ?? 0) + finiteDuration(started);
-  const domainAt = now();
-  const route = familyFor(material.headType);
-  const domainExtractionMs = finiteDuration(domainAt);
-  return {
-    route,
-    family: material.headType,
-    materialValues: values,
-    fields,
-    metadata,
-    marks: { ...material.marks, metadataSpecialValueMs, domainExtractionMs },
-  } as const;
 }
 
 // parseTimes は測定の時だけ渡す記録（P3-C4-PARSE-MARK）。この thread の performance.now() で、開始は全文の最初の走査

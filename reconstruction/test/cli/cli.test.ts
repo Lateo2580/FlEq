@@ -837,7 +837,8 @@ describe("P4-SINGLE-INSTANCE-001 同じ保存先の FlEq を 1 つに限る", ()
   });
 
   // P4-SI-T02 contractBoundary (P4-SI-AC01・AC10)
-  it("P4-SI-T02 (b) ほかの待ちが先に取っても、待ち始めから 40 秒で断る", async () => {
+  // win32 の pipe は、繋がった相手が残る間は close の直後に同じ名前で listen できず、この入れ替えを作れない（P4-SI-AC12）。
+  it.skipIf(process.platform === "win32")("P4-SI-T02 (b) ほかの待ちが先に取っても、待ち始めから 40 秒で断る", async () => {
     const { first, state } = await wait();
     vi.advanceTimersByTime(10_000);
     first.close();

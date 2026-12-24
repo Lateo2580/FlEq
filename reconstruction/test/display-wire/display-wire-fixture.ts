@@ -9,8 +9,9 @@ import type { SeismicUnitState } from "../../contracts/p3-seismic-unit.types";
 import type { TsunamiUnitState } from "../../contracts/p3-tsunami-unit.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { reduceEewUnit, toEewView } from "../../src/units/eew/eew-unit";
-import { emptyDaily, toSeismicView } from "../../src/units/seismic/seismic-unit";
+import { toSeismicView } from "../../src/units/seismic/seismic-unit";
 import { toTsunamiView } from "../../src/units/tsunami/tsunami-unit";
 import { projectDisplayWire } from "../../src/view-projector/display-wire";
 import type { DisplayWireInput, DisplayWireResult, DisplayWireState } from "../../src/view-projector/display-wire";
@@ -19,13 +20,9 @@ import { projectionInput, startup } from "../snapshot-sse/projection-fixture";
 
 // P4-DISPLAY-WIRE-001 の試験の共通部。射影は unit の view と表示差分だけを読むので、unit の reducer の step をそのまま渡す。
 
-const saved = { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } as const;
-const emptyEew = (): EewUnitState => ({ schemaVersion: "p2-eew-unit-v5", contentRevision: 0, current: [], gates: [], intents: [], notices: [],
-  unreadableNotices: [], persistence: saved });
-const emptyTsunami = (): TsunamiUnitState => ({ schemaVersion: "p3-tsunami-unit-v9", contentRevision: 0, forecasts: [], observations: [], intents: [],
-  failureMarks: [], unreadableNotices: [], persistence: saved });
-const emptyQuake = (): SeismicUnitState => ({ schemaVersion: "p3-seismic-unit-v12", contentRevision: 0, earthquakes: [], longPeriods: [], daily: emptyDaily,
-  intents: [], failureMarks: [], persistence: saved });
+const emptyEew = (): EewUnitState => initialUnits["U-E"];
+const emptyTsunami = (): TsunamiUnitState => initialUnits["U-T"];
+const emptyQuake = (): SeismicUnitState => initialUnits["U-Q"];
 
 let sequence = 0;
 function material(xml: string, headType: string): DecodedMaterial {

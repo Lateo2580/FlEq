@@ -40,8 +40,9 @@ const receive = (state: OwnerState, completion: ParserCompletion, now: number) =
 const unreadableIntents = (state: OwnerState, unit: "U-E" | "U-T") => state.units[unit]!.intents.filter((item) => item.subject.endsWith("/unreadable"));
 const losses = (state: OwnerState, unit: RuntimeUnitId) => Object.fromEntries((state.losses[unit] ?? []).map((row) => [row.reason, row.count]));
 
-const temporary: string[] = [];
-afterAll(async () => { for (const path of temporary) await fileSystem.rm(path, { recursive: true, force: true }); });
+const temporary: string[] = [], roots: { diagnostics: { flush(): Promise<void> } }[] = [];
+// 診断の書き出しを待ってから消す（settle() は待たず、消すのと競うと ENOTEMPTY になる）。
+afterAll(async () => { for (const root of roots) await root.diagnostics.flush(); for (const path of temporary) await fileSystem.rm(path, { recursive: true, force: true }); });
 // envelope の unreadable を直接書いて読み戻す（AC16 (3)(b)）。
 async function readBack(unit: RuntimeUnitId, cards: readonly unknown[], now: number): Promise<RestoreUnitResult> {
   const path = await fileSystem.mkdtemp(join(tmpdir(), "unreadable-order4-"));
@@ -144,6 +145,7 @@ describe("P3-UNREADABLE-MARK-001 order 4", () => {
     const adapter = manualAdapter();
     const h = harnessedRoot({ appName: "fleq-p2", legacyAppName: "fleq", stateDirectory: `${base}/state`, legacyStateDirectory: `${base}/legacy`,
       diagnosticDirectory: `${base}/diagnostics` }, linkedUnitCodecs, { clock: () => now, runtimeCalls: calls, notificationAdapter: adapter.adapter });
+    roots.push(h.root);
     await startHarness(h, "retry", now);
     const broken = Buffer.from(xmlOf("37_01_01_240613_VXSE43").replace("</Head>", "</Hed>"));
     await submit(h, envelope("retry", "VXSE43", "input-1", broken, now, 1));

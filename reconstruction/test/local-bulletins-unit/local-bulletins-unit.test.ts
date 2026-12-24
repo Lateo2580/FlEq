@@ -1136,3 +1136,22 @@ it("P3-LTK-T01 acceptance / P3-LTK-AC01・AC02: the tornado key drops the traili
   const pair51 = send(first50.state, T51, compose(head(WATCH, "13:19", "14:30", "1"), control("2014-02-12T13:19:00+09:00")));
   expect(recordOf(pair51.state, KEY)).toMatchObject({ source: { family: "VPHW51" }, sighted: true });
 });
+
+// 受入条件 P4-URS-T06（P4-URS-AC06）: 見出し文だけが無い竜巻の報は印を付け、目撃は題の末尾の「（竜巻目撃）」からも読む。
+it("P4-URS-T06 acceptance / P4-URS-AC06: a tornado report without the headline text is marked, and the title ending also tells the sighting", () => {
+  const seen = headTitle("東京都気象防災速報（竜巻目撃）"), text = (value: string) => (xml: string) => xml.replace(/<Text>東京地方では[^<]*<\/Text>/, value);
+  const read = (step: LocalBulletinsUnitStep) => {
+    const [record] = step.state.tornado;
+    return [step.intents.map((item) => item.payload.level), step.intents[0]?.payload.body.includes("目撃情報あり"), step.diagnostics.map((item) => item.reason),
+      record.effective === "active" ? record.unreadable?.parts.map((part) => [part.site, part.reason]) : null];
+  };
+  const mark = [["requiredStructureMissing"], [["headline", "requiredStructureMissing"]]];
+  for (const value of ["", "<Text></Text>"]) {
+    expect(read(send(emptyState(), T50, compose(text(value), seen)))).toEqual([["warning", "warning"], true, ...mark]);
+    expect(read(send(emptyState(), T50, text(value)))).toEqual([["normal", "normal"], false, ...mark]);
+  }
+  const whole = send(emptyState(), T50, seen);
+  expect(read(whole)).toEqual([["warning", "warning"], true, [], undefined]);
+  const pair = sendAs(whole.state, T50, "VPHW51", seen);
+  expect([pair.state.tornado.length, pair.intents]).toEqual([1, []]);
+});

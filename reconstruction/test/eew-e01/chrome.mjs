@@ -17,9 +17,9 @@ const CDP_TIMEOUT_MS = 30_000;
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const hrMs = () => Number(process.hrtime.bigint()) / 1e6;
 
-function cdp(url) {
+function cdp(url, handshakeTimeout = CDP_TIMEOUT_MS) {
   // handshakeTimeout: Upgrade の応答が来ないと opened が解決せず、command の期限（CDP_TIMEOUT_MS）も効かない（P3-PH-AC02 の品質レビュー P2-2）。
-  const socket = new WebSocket(url, { perMessageDeflate: false, maxPayload: 512 * 1024 * 1024, handshakeTimeout: CDP_TIMEOUT_MS });
+  const socket = new WebSocket(url, { perMessageDeflate: false, maxPayload: 512 * 1024 * 1024, handshakeTimeout });
   const pending = new Map();
   const listeners = new Map();
   let nextId = 0;
@@ -128,7 +128,7 @@ async function remoteInfo(browser, endpoint, live) {
 // cdp（"<host>:<port>"、chrome-remote.mjs の --listen）を渡すと手元に spawn せず、その Chrome に窓ごとの新しい browser context で page を開く
 // （手元の「窓ごとに新しい profile」の代わり。無いと前の窓の保存や cache が次の窓に残る）。close は page と context だけを閉じ、Chrome の
 // process は止めない（Mac mini の道具が持つ）。scope.children には登録しない（孤児の確認の kill の相手が Pi に無い）。P3-PH-AC02 (2)。
-export async function openPage(url, scope = null, { motion = null, cdp: endpoint = null } = {}) {
+export async function openPage(url, scope = null, { motion = null, cdp: endpoint = null, handshakeTimeoutMs = CDP_TIMEOUT_MS } = {}) {
   let launched = null;
   let browser = null;
   let page = null;
@@ -166,14 +166,14 @@ export async function openPage(url, scope = null, { motion = null, cdp: endpoint
         launched = await launchChrome(scope);
         browser = launched.browser;
         const target = (await (await fetch(`http://127.0.0.1:${launched.port}/json/list`)).json()).find((t) => t.type === "page");
-        page = cdp(target.webSocketDebuggerUrl);
+        page = cdp(target.webSocketDebuggerUrl, handshakeTimeoutMs);
       } else {
         scope?.add(close);
         // 返る URL の host は転送の道具を通ると当てにできないので、path だけを使う。本文の読み終わりまでを総期限に入れる。
         const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(CDP_TIMEOUT_MS)]);
         const { webSocketDebuggerUrl } = await (await fetch(`http://${endpoint}/json/version`, { signal })).json();
         live();
-        browser = cdp(`ws://${endpoint}${new URL(webSocketDebuggerUrl).pathname}`);
+        browser = cdp(`ws://${endpoint}${new URL(webSocketDebuggerUrl).pathname}`, handshakeTimeoutMs);
         await browser.opened;
         live();
         remote = await remoteInfo(browser, endpoint, live);
@@ -181,7 +181,7 @@ export async function openPage(url, scope = null, { motion = null, cdp: endpoint
         live();
         context.targetId = (await browser.send("Target.createTarget", { url: "about:blank", browserContextId: context.browserContextId })).targetId;
         live();
-        page = cdp(`ws://${endpoint}/devtools/page/${context.targetId}`);
+        page = cdp(`ws://${endpoint}/devtools/page/${context.targetId}`, handshakeTimeoutMs);
       }
       await page.opened;
       live();

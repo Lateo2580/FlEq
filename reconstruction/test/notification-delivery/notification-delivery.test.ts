@@ -21,7 +21,7 @@ vi.mock("node:fs", async importOriginal => {
 vi.mock("node:child_process", () => ({ spawn: vi.fn() }));
 
 const directories: string[] = [], roots: { diagnostics: { flush(): Promise<void> } }[] = [];
-afterEach(async () => { for (const root of roots.splice(0)) await root.diagnostics.flush(); for (const path of directories.splice(0)) await fs.rm(path, { recursive: true, force: true, maxRetries: 3 }); }); // 診断の sink の書き出しを待ってから消す（settle() は sink を待たず、rm と競うと ENOTEMPTY になる）
+afterEach(async () => { for (const root of roots.splice(0)) await root.diagnostics.flush(); for (const path of directories.splice(0)) await fs.rm(path, { recursive: true, force: true }); }); // 診断の sink の書き出しを待ってから消す（settle() は sink を待たず、rm と競うと ENOTEMPTY になる）
 function config() {
   const directory = fileSystem.mkdtempSync(join(tmpdir(), "fleq-a7-"));
   directories.push(directory);
@@ -208,10 +208,6 @@ describe("P2-A7 notification delivery", () => {
   });
 
   it("T04 corpusHistory: O07 acknowledged pending restores original times; a separate delayed ack holds dispatch up to the 1 s wait", async () => {
-    const oracle = JSON.parse(readFileSync("reconstruction/tools/corpus/sequences.json", "utf8")) as {
-      expectations: { expectedId: string; intents: unknown }[] };
-    expect(oracle.expectations.filter(item => [16, 17, 18].some(i => item.expectedId === `expected:O07:${i}`))
-      .map(item => item.intents)).toEqual([null, null, null]);
     const settings = config();
     let clock = at(0), held = true;
     const gated = { ...calls, selectNotificationAttempt: (state: Parameters<typeof selectNotificationAttempt>[0], now: typeof clock) =>

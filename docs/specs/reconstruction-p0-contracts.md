@@ -381,19 +381,19 @@ nextDeadline(state): Deadline | null
 | B12 `cli-commands` | CLI/REPL を typed command に変換 | B01、command port | §11、O10。無効入力で副作用なし | command deadline。domain state を直接変更しない |
 | B13 `terminal-output` | 採用した意味事実の整形、stdout への有界配送 | B01、表示用値処理 | §11、O02。特殊値と取消を保持 | 出力滞留上限。受理完了条件にしない |
 | B14 `filter-template` | 採用した DSL の構文・型・評価 | B01、出力 DTO | §11。既存文法、表示専用制限、未知 field 拒否 | 式サイズ・深さ上限。通知・受理状態へ作用しない |
-| B15 `diagnostics` | reason、遅延、進捗、保存・容量・接続状態 | B01、小さい log sink | O04/O09/O10/O11。凍結・欠落を観測 | 有限 ring と保持上限付きログ。raw/token を通常記録しない |
+| B15 `diagnostics` | reason、遅延、進捗、保存・容量・接続状態 | B01、小さい log sink | O04/O09/O10/O11。凍結・欠落を観測 | 有限の書き込み待ちと保持上限付きログ。raw/token を通常記録しない |
 
 ### 3.4 意味18モジュール
 
 | ID / モジュール | 主な責務・公開結果 | fixture・期待 decision | 保存単位・期限 | 非対象 |
 |---|---|---|---|---|
-| M01 `eew` | VXSE43/45、報番号、終端、取消、予想震度と保持根拠 | O01/O02/O09。重複抑制、unknown 続報で誤降格しない | U-E。current は N、intent は D | 地震観測、永続 EEW current |
-| M02 `earthquake` | EventID ごとの観測・訂正、日次履歴、強震保持根拠 | O01/O07。取消と復元後 unknown | U-Q。既存地震期限を明示移植 | 別 quake map store |
+| M01 `eew` | VXSE43/45、報番号、終端、取消、予想震度（前の予測は持たない、`P4-EEW-EXPIRY-001`） | O01/O02/O09。重複抑制、unknown 続報で誤降格しない | U-E。current は N、intent は D | 地震観測、永続 EEW current |
+| M02 `earthquake` | EventID ごとの観測・訂正、24 時間の履歴（強震保持は P4-QUAKE-RECORD-001 で外した） | O01/O07。取消と復元後 unknown | U-Q。既存地震期限を明示移植 | 別 quake map store |
 | M03 `long-period` | VXSE62、長周期値・観測根拠 | O01/O02/O07 | U-Q。36時間の gate retention を基準 | 震度 rank との混同 |
 | M04 `tsunami` | VTSE41 警報、VTSE51/52 観測系列、区域・観測点取消 | O01/O05/O07 | U-T。family ごとの期限 | 全分野への fragment merge 一般化 |
 | M05 `nankai` | 現況を変える情報と説明だけの情報を分離 | O01/O02/O07 | U-N。現況 D、情報系列 N | 全 VYSE を同じ current へ上書き |
 | M06 `weather-current` | 全国 base、官署 partial、code00、VPNO50 終了 | O03/O04/O06 | U-W。全国履歴2・partial2 | VPWW56、表示容量による受理拒否 |
-| M07 `landslide` | VPWW56 の官署別 current、解除、取消 | O01/O03/O07 | U-L。官署×type、6時間 retention | 他官署の一括消去 |
+| M07 `landslide` | VPWW56 の官署別 current、解除、取消 | O01/O03/O07 | U-L。官署×type、解除・取消の記憶 48 時間（P4-LANDSLIDE-48H-001） | 他官署の一括消去 |
 | M08 `weather-timeseries` | VPWP50 の subject、period、正常 empty、容量不足 | O02/O09。194 period と gate-only | U-F。7日 retention | カードに合わせた state 削減探索 |
 | M09 `tornado` | 官署別区域、目撃、通常解除、有効期限 | O01/O02/O08 | U-M の tornado slice、36時間 retention | 名前からの地図区域推定 |
 | M10 `heat` | 対象日・地域、通常／特別、取消 | O01/O08 | U-M の heat slice、対象日終了・3日 retention | 日付の受信時刻置換 |
@@ -471,8 +471,8 @@ byte 予算は**開始値**だ。P1〜P3 で最大正常入力・同時最大状
 
 | 単位 | 内容 | 保存するもの | 保存しないもの | 1世代の開始 byte 予算 |
 |---|---|---|---|---:|
-| U-E `eew` | EEW | 期限付き intent、EventID ごとの通知の印（配送済み／失効の記録の代わり、`P3-NOTICE-LEDGER-001` の P3-NL-AC04） | active EEW、予測保持 latch、実行中 gate | 2 MiB（2026-10-22 `P3-NOTICE-LEDGER-001` で印 2,048 件の分を足した、P3-NL-AC04 の (8)。当初 256 KiB） |
-| U-Q `seismic` | 地震・長周期 | 有効観測、出典、取消記憶、強震保持の根拠、必要な当日履歴、intent | 描画 path、カード配置、別地図 snapshot | 4 MiB（器は K7・K8 の作者裁定で広げた 5,374,354 byte、`P3-UNIT-Q-001` の P3-C7-RES-01） |
+| U-E `eew` | EEW | 期限付き intent、EventID ごとの通知の印（配送済み／失効の記録の代わり、`P3-NOTICE-LEDGER-001` の P3-NL-AC04） | active EEW、実行中 gate | 2 MiB（2026-10-22 `P3-NOTICE-LEDGER-001` で印 2,048 件の分を足した、P3-NL-AC04 の (8)。当初 256 KiB） |
+| U-Q `seismic` | 地震・長周期 | 有効観測、出典、取消記憶、必要な 24 時間の履歴、intent | 描画 path、カード配置、別地図 snapshot | 4 MiB（器は K7・K8 の作者裁定で広げた 5,374,354 byte、`P3-UNIT-Q-001` の P3-C7-RES-01） |
 | U-T `tsunami` | 津波警報・観測 | EventID 別警報、区域状態、VTSE51/52 の独立観測系列、station記憶、取消、intent | 表示用複製、復旧用 REST queue | 4 MiB（器は 2026-10-22 の作者裁定 P3-NL-D-CAPACITY=A で印の分を足し、`P3-EXPIRY-FORM-001` で期限の印の予約〔1,024×21〕を足した 4,698,345 byte、P3-C5-RES-01） |
 | U-N `nankai` | 南海トラフ | 現況、現況更新の出典・取消記憶、intent、情報系列（全文、`P3-UNIT-N-SERIES-001`） | 説明だけの報の永続 current | 2.5 MiB（`P3-UNIT-N-SERIES-001`、2,621,440 byte。前は 288 KiB〔2026-10-10 作者裁定 P3-AUTH-D-N-BUDGET=A、K2〕、当初 256 KiB） |
 | U-W `weather-current` | VPWS50、VPWW55/57–61、VPNO50終了 | 全国 base、partial、現象所有情報、履歴、watermark、区域終了 tombstone、intent | 別 standby／promotion current | 16 MiB |
@@ -496,7 +496,7 @@ RC には21 route がある。以下は全21 route を網羅し、意味の異�
 | `legacyCounterpart` / VPOA50 | M17 | U-B | lifecycle D、相関待ち N | raw由来速報、VPBS50へのalias、取消・置換記憶、intent | RC:123、PM:1067、`standby-state-store.ts:3337` |
 | `legacyCounterpart` / VPNO50 の区域解除 | M06 | U-W | 終了記憶 D | 対象区域の特別警報終了、官署watermark、base/partial合成、intent | PM:378–453、PM:1062–1076 |
 | `legacyCounterpart` / その他VPNO50 | M18 | U-W | N | U-W が受けて状態・通知を作らない（区域解除以外の VPNO50、P3-C13-VPNO50=A）。気象 current を推測で変更しない | RF:271–289、PM:1074 |
-| `eew` / VXSE43/45 | M01 | U-E | current/gate N、intent D | EventID と family の報番号、終端、取消、実行中予測保持、該当intent | RC:133、RF:122–143 |
+| `eew` / VXSE43/45 | M01 | U-E | current/gate N、intent D | EventID と family の報番号、終端、取消、該当intent | RC:133、RF:122–143 |
 | `volcano` / VFVO50/51/VFSVii | M14 | U-V | D | 対象火山の alert、非数値警報、出典、取消、intent | RC:139、RF:651–670 |
 | `volcano` / VFVO52/56 | M15 | U-V | D | eruption、EventID逆引き、空コード取消、provenance、intent | RF:672–693 |
 | `volcano` / VFVO54/55 | M16 | U-V | D | 共通 ashfall、54/55 variant、取消、期限、未配送intent | RF:315–335 |
@@ -504,7 +504,7 @@ RC には21 route がある。以下は全21 route を網羅し、意味の異�
 | `volcano` / VFVO60/VZVO40 | M16内の短命情報処理 | U-V | current N、intent D | 当該 type×EventID の短命表示・取消 | RF:347–354 |
 | `seismicText` / VXSE56/60/VZSE40 | M18 | U-M | current/gate N、intent D | type×EventID の情報項目・取消 | RC:145、RF:214–221 |
 | `lgObservation` / VXSE62 | M03 | U-Q | D | 長周期の観測、特殊値、EventID、取消、保持期限、intent | RC:155、RF:496–507 |
-| `earthquake` / VXSE51/52/53/61 | M02 | U-Q | 復元対象D、受信cache N | EventIDの観測寄与、取消、強震保持、当日履歴、地図表示根拠、intent | RC:165、PM:481、`display-sink.ts:268–270` |
+| `earthquake` / VXSE51/52/53/61 | M02 | U-Q | 復元対象D、受信cache N | EventIDの観測寄与、取消、24 時間の履歴、地図表示根拠、intent | RC:165、PM:481、`display-sink.ts:268–270` |
 | `tsunami` / VTSE41 | M04 | U-T | D | EventIDごとの警報・区域・種別、取消・解除、出典、intent | RC:171、RF:824–844 |
 | `tsunami` / VTSE51 | M04 | U-T | D | VTSE51のfamily watermarkとstation item、訂正・取消、観測値 | RF:715–743 |
 | `tsunami` / VTSE52 | M04 | U-T | D | VTSE52の独立family watermarkとstation item、訂正・取消 | RF:715–743 |
@@ -545,7 +545,7 @@ RC には21 route がある。以下は全21 route を網羅し、意味の異�
 |---|---|---|
 | 全国警報と官署別先行報 | 同じ VPWS50 holder の base/partial を構成 | U-W に同居 |
 | VPNO50 と気象警報 | gate・VPWS50・standby をまとめて更新し、区域終了 tombstone を記録 | VPNO50 の当該意味分岐を U-W に割り当てる |
-| 地震と地図・強震・日次履歴 | 一つの受理結果から複数 store を更新 | 観測寄与と必要履歴を U-Q に統合し、地図はそこから射影 |
+| 地震と地図・日次履歴 | 一つの受理結果から複数 store を更新 | 観測寄与と必要履歴を U-Q に統合し、地図はそこから射影 |
 | VPBS50 と VPOA50 | 速報カードの canonical 置換とalias・取消記憶 | U-B に同居 |
 | 火山三系列と VFVO53 待機batch | 警報・噴火・降灰に関連する取消と割込み | U-V に同居。batch自体はN |
 | 台風解析と確率 | 独立した意味sliceを表示時に結合 | U-Y に同居し、根拠のある操作だけを対象sliceへ適用 |
@@ -567,10 +567,10 @@ P3 の追加実装で新しい横断不変条件を発見した場合は、Q13 �
 | 対象 | 件数・保持基準 |
 |---|---|
 | EEW | familyごと最大512 subject。再起動復元なし |
-| 地震 | 最大1024 EventIDを基準（P3-SEISMIC-EVENT-LIMIT-001 で 512 から改めた）。日次履歴・強震保持は別の有限期限を明示 |
+| 地震 | 最大1024 EventIDを基準（P3-SEISMIC-EVENT-LIMIT-001 で 512 から改めた）。日次履歴は別の有限期限を明示（強震保持は P4-QUAKE-RECORD-001 で外した） |
 | 長周期 | 最大256 subject、gate retention36時間 |
 | VPWS50 | 全国base1、partial（normal 384・training/test 64）、全国履歴2、partial履歴2 |
-| VPWW56 | 最大128 subject、6時間 retention |
+| VPWW56 | 最大128 subject。active も解除・取消の記憶も発表から 48 時間（作者の答え 2026-12-23「先に 48 時間、後で統合」、P4-LANDSLIDE-48H-001） |
 | VPWP50 | 最大512 subject、7日 retention。194 periodの正常系列を必ず扱う |
 | 津波観測 | VTSE51/52それぞれstation最大3,072（P3-UNIT-T-CAPACITY-001）とfamily watermark |
 | 竜巻 | 最大128 subject、36時間 retention |
@@ -1225,7 +1225,7 @@ sink 失敗は受理を止めず、main の小さい状態表示と stderr に�
 
 token・認証 header・query の秘密値・raw XML・巨大 parsed object を通常ログへ渡さない。許可 field の射影を先に行い、例外 object の丸ごと stringify を禁止する。
 
-B15 担当と運用担当が P2 前に形式・上限を固定し、Pi の sink と回収は P5 開始前に確認する。level、再起動後の可読性、容量回収、sink 故障、秘密値混入を契約境界として検証する。
+B15 担当と運用担当が P2 前に形式・上限を固定し、Pi の sink と回収は P5 開始前に確認する。level、再起動後の可読性、容量回収、sink 故障、秘密値混入を契約境界として検証する。断った報の区分の値は file に書かない。§5.1 の「判定源ごとの値・存在状態を有界に残す」は、拒否の結果（ParserDiagnostic）がその入力の処理の間だけ持つ事を指し、file には理由の語だけを残す。
 
 
 ### 7.10 worker 内の詳細ページ射影
@@ -1780,7 +1780,7 @@ fixtureを現在時刻で流して全部失効させ、「空で一致」と判�
 | O04 | 8日前の VPWS50 current＋新しい正常全国報、全国報不採用→別官署 partial 受理→全国確認 | stale lock から脱出し有効 partial を維持。故障注入で全国報が不採用の間、別官署・別 subject・別運用区分の正常受理では全国の `freshnessSuspect` を解除しない。同じ対象・影響範囲の正常採用または coverage 確認でだけ解除 |
 | O05 | VTSE51/52の同一revision fragment、順序交換、同station訂正 | allowlist内だけの可換性。family独立、station codeによる結合、観測欠落防止 |
 | O06 | 全国履歴2、partial履歴2の境界、連続取消 | 範囲内の復元、履歴不足の明示、旧8段からの移行。取消記憶をcurrent revisionと混同しない |
-| O07 | 保存→停止→復元→直後の訂正／取消／unknown | 復元単位の整合、期限非延長、地震の既知危険保持、火山identity、pending intentの再試行 |
+| O07 | 保存→停止→復元→直後の訂正／取消／unknown | 復元単位の整合、期限非延長、地震の既知の震度と、容量から守る印の保持（強震保持は P4-QUAKE-RECORD-001 で外した）、火山identity、pending intentの再試行 |
 | O08 | 時計逆行、大幅補正、期限横断、入力停止 | 期限切れと解除を区別。失効・取消を復活させない。熱中症対象日、VFVO53 batch、相関holdbackを含む |
 | O09 | 最大 XML／encode 開始→EEW・津波、通常 backlog、burst、EEW 同時、容量縮退、personal 有効 | §7.5・E01 の各母集団で実 paint p99 250ms。津波の発令・引上げ・区域拡大と解除・降格を分離。main health、queue 待ち、固定優先順、原因別 A/B 判定 |
 | O10 | disk full、write遅延、rename前後kill、ack喪失、通知／export／stdout失敗 | Q2=B、未保存取消、保存再開、成否不明の解決、重複許容（H48 の 2026-10-22 の例外〔保存の失敗中の通知、結果の分からずに終わった音の 1 回の鳴らし直し、記録の無い EEW の取消〕に限る、`P3-NOTICE-LEDGER-001`）、有限資源 |
@@ -3042,7 +3042,7 @@ Q6として、最終的なviewport、DPR、zoom、画面サイズ、視聴距離
 | H15 | 続報と訂正で変わった項目を示す。訂正の通知もどこが変わったかを示す。例外: 待機画面の行には続報・訂正の印を足さない。通知と端末で扱う（どちらも未実装。作者の裁定 2026-11-27 17:29、問い U）。 | — | P4、通知の本文にも書くなら各 unit の payloadRules |
 | H16 | 取消には何を取り消したかを書く（例「震度速報を取消」）。取消の見出しと通知に震源名と発表時刻を入れる。 | — | `P2-EEW-UNIT-001` Q-NOTICE.payloadRules（取消の title と body）、`P3-UNIT-Q-001` ほか各 unit の取消の payload、`P3-NOTICE-LEDGER-001`（P3-NL-AC10） |
 | H17 | 取消は画面に出し、事由を添える。取消、期限切れ、容量で押し出された、を画面で見分けられるようにする。 | — | `P2-SNAPSHOT-SSE-001` P2-A8-NOTICE（取消・期限切れ・押し出しのお知らせ）、各 unit の容量の退去、P4（試作の P2-A9-R59 は直さない） |
-| H18 | 取り消された地震は一覧に残し、取消と分かるようにする。今日の地震の件数は取消を除いて数える。（→ 表示設計 spec §20 の DS-QROW-41 で改めた: 件数は発生から 24 時間の数） | — | `P3-UNIT-Q-001` P3-C7-CANCEL-SCOPE（view に取消の印で残す）、`P3-UNIT-Q-CAPACITY-001` の P3-QC-AC07（取消の一覧の印 cancelledSummary と、件数・最大震度の数え直し）、件数は C19 と P4 |
+| H18 | 取り消された地震は一覧に残し、取消と分かるようにする。今日の地震の件数は取消を除いて数える。（→ 表示設計 spec §20 の DS-QROW-41 で改めた: 件数は発生から 24 時間の数） | — | `P3-UNIT-Q-001` P3-C7-CANCEL-SCOPE（view に取消の印で残す）、`P3-UNIT-Q-CAPACITY-001` の P3-QC-AC07（取消の一覧の印 cancelledSummary と、件数の数え直し。最大震度は P4-QUAKE-RECORD-001 で外した）、件数は C19 と P4 |
 | H19 | 元の報を通知したものは、その取消も通知する。全分野の決まりとする。 | — | C20、各 unit の LEGACY-DIFF の取消の条件（今は「取消の直前まで画面に出ていた対象」）、`P3-NOTICE-LEDGER-001`（P3-NL-AC09） |
 | H20 | EEW は最終報から 2 分、最後の報から 10 分で閉じる。EEW が続く間に同じ地震の震度速報が届いたら、EEW は閉じず、反対側の列に震度速報を出す。閉じたあとの震度速報は通常のカードとして残る。EEW と震度速報は運用区分（通常・訓練・試験）と地震識別番号で結び付け、正しく読めた震度速報の発表と訂正だけを使う。EEW の取消の知らせは止めない。 | — | `P3-LIFETIME-AND-EEW-GATE-001` P3-LIFE-D-EEW（最終報から 2 分を足す）、`P2-EEW-UNIT-001`（最終報で current を除く所）、P4 |
 | H21 | 緊急カードは「右は緊急の列、左はそれ以外の列」に統一する（暫定。細かい配置は P4 で詰める）。 | :1865、:1597※、:1332※、:1852※、:1601†、:1615†、:1617†、:1619†、:1624†（§8.7.2・§8.7.3 の配置） | P4 |

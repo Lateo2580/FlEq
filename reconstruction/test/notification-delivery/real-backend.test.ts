@@ -91,6 +91,7 @@ function judgeCompetition(results: readonly { attempt: NotificationAttempt; resu
 }
 
 async function measure(os: "macos" | "linux-rpi", row: Emergency = c2) {
+  checkR32Verdict();
   const backendChannels: readonly NotificationAttempt["channel"][] = os === "macos" ? ["desktop", "sound"] : ["sound"];
   const desktopProbe = os === "linux-rpi" && process.platform === "linux" ? probeDesktopBackend() : null;
   const executables = os === "macos" ? ["/usr/bin/osascript", "/usr/bin/afplay"]
@@ -289,8 +290,8 @@ it.skipIf(ac07 == null || ac07 === "macos" || ac07 === "linux-rpi")("AC07 requir
 });
 
 // T01 regression: the original real Mac trace contains lower-desktop:2 and a 1.6s A sound.
-// This is an offline verdict check, not a fresh C2 backend run.
-it("T01 regression R32: original lower attempts and same-channel predecessor wait determine the verdict", () => {
+// This is an offline verdict check, not a fresh C2 backend run. measure() calls it before any sound, whichever -t selects the run (P4-TUK-D-R32).
+function checkR32Verdict(): void {
   const trace = JSON.parse(readFileSync(`${evidenceDir}/c2-macos-r31-observed.detail.json`, "utf8")) as {
     results: { attempt: NotificationAttempt; result: NotificationResult }[];
     firstCalls: { intentId: string; generatedAt: number }[];
@@ -324,4 +325,4 @@ it("T01 regression R32: original lower attempts and same-channel predecessor wai
   const b = trace.results.find(item => item.attempt.intentId === bSound.intentId)!.attempt;
   spawned.set(b.attemptId, bSound.predecessorClosedAt! + 101);
   expect(judgeCompetition(trace.results, generated, spawned, closed, aborted, initialLower).status).toBe("fail");
-});
+}

@@ -1,20 +1,19 @@
 import { readFileSync } from "node:fs";
 
 import type { DecodedMaterial, Operation } from "../../contracts/p1-parser-boundary.types";
-import type { ClockReading, PersistenceStatus } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { TsunamiInput, TsunamiUnitState, TsunamiUnitStep } from "../../contracts/p3-tsunami-unit.types";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { ingestXmlData } from "../../src/ingress/ingress";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { reduceTsunamiUnit } from "../../src/units/tsunami/tsunami-unit";
 
 // P3-TSUNAMI-UNIT-001 の試験の共通部（Q-LIMIT の境界入力は fixture を焼かずにここで作る、Q-C5-CORPUS (3)）。
 
 const STATUS: Readonly<Record<Operation, string>> = { normal: "通常", training: "訓練", test: "試験" };
-const saved: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null,
-  savedAckAt: null, dirtySince: null };
 
 function emptyState(): TsunamiUnitState {
-  return { schemaVersion: "p3-tsunami-unit-v9", contentRevision: 0, forecasts: [], observations: [], intents: [], failureMarks: [], unreadableNotices: [], persistence: saved };
+  return initialUnits["U-T"];
 }
 
 function clock(wallTimeMs: number, monotonicMs = 0): ClockReading {

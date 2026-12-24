@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "56f3f0070095fb456a7a6d89dc67e10093d63ede",
-    "sha256": "3ecb0589eb3f845452f12c70f53619801a345b95cb75064d603a4ea4881b4b19",
+    "sha256": "4fcdfd7622c35f17f144669127ad30d67a12bc2fd442fcd367ee9af5a4b66ac0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -115,7 +115,7 @@
       "reconstruction/contracts/p1-parser-boundary.types.ts#MaterialValue"
     ],
     "publicFunctions": [
-      "classifyMaterial(material)・decodeMaterial(item, parseTimes?)（signature・結果の値を変えない）。materialValue・boundedNumber は module の中だけで、export・型・設定を足さない"
+      "classifyMaterial(material)・decodeMaterial(item, parseTimes?)（signature・結果の値を変えない）。materialValue・boundedNumber は module の中だけで、export・型・設定を足さない（classifyMaterial は P4-DECODE-PATH-001 で消した）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -137,7 +137,7 @@
         "target": "materialValue 1 回（欄の字を NFKC にした後の長さ n。葉の要素で n は最大 294,912、condition で 4,608、Q-DNL-INPUT-BOUND）",
         "limit": "O(n)。行に分ける 1 回、行ごとに語の lastIndexOf 4 回と、入れ子の量指定の無い数字の正規表現 1 回（行の長さに線形）。全文に対する lastIndexOf を行の数だけ繰り返さない",
         "unit": "欄の字 1 字あたりの操作",
-        "scope": "P3-DNL-T01 で「以」＋数字 16,384 字の欄を持つ報の classifyMaterial 1 回が 200 ms 未満。起草の写しの MacBook で 0.05〜0.20 ms、CI の遅さ 7〜8 倍でも 2 ms 未満で、200 ms は 100 倍の余り。旧は同じ欄で約 9 分。行の数×長さの誤り（limit の後の文）は T01 で捕まらないのでレビューで確かめる（Q-DNL-PROBE (5)）",
+        "scope": "P3-DNL-T01 で「以」＋数字 16,384 字の欄を持つ報の leafValues 1 回が 200 ms 未満（P4-DECODE-PATH-001 で入口を替えた）。起草の写しの MacBook で 0.05〜0.20 ms、CI の遅さ 7〜8 倍でも 2 ms 未満で、200 ms は 100 倍の余り。旧は同じ欄で約 9 分。行の数×長さの誤り（limit の後の文）は T01 で捕まらないのでレビューで確かめる（Q-DNL-PROBE (5)）",
         "source": "AGENTS.md の受信経路の計算量、Q-DNL-PROBE (5)"
       }
     ],
@@ -170,7 +170,7 @@
       },
       {
         "id": "P3-DNL-AC02",
-        "requirement": "計算量と試験（P3-DNL-RES-01）: (1) boundedNumber は NFKC の後の欄の長さに線形（RES-01 の操作だけ）。lastIndexOf は行の字列に掛け、全文に対して行の終わりの位置から掛けない（行ごとに全文の頭の側へ戻り、行の数×長さになる）。T01 はこの誤りを捕まえない（起草の変異は 16,384 字で 62〜117 ms、Q-DNL-PROBE (5)）ので、(1) は実装レビューで確かめる (2) P3-DNL-T01（regression、台帳 131 の実不具合）: p1-parser-boundary.test.ts の末尾に it を 1 つ足す。既存の base（:20）の Body を <n>「以」＋\"1\"×16,383</n> にした報を既存の decode で decode し、classifyMaterial 1 回の前後を performance.now() で測り、assert 1 つで [経過 < 200 ms, materialValues の最後〔その欄〕の kind] が [true, \"text\"] であることを確かめる（欄は要素ごとの上限 16,384 code point ちょうど）。経過と値の全文を toEqual に入れない（落ちたときに 16,384 字の差分が出る）。起草の写しの試験の案（p1-parser-boundary.test.diff）がこの形 (3) 歯: 直す前の src の写しで、T01 の数字を 2,999 字に縮めて -t \"P3-DNL\" で回し、落ちる（起草で 3,824 ms・[false, \"text\"]）ことを確かめて成果物に書く。16,384 字のままの旧は約 9 分かかり、同期の正規表現なので testTimeout（30 秒、vitest.config.ts）では止まらないので回さない。製品と試験の戻しは残さない (4) 200 ms の根拠: 起草の写しで 0.05〜0.20 ms（vitest の中で 1 ms 未満）、CI の遅さ 7〜8 倍で 2 ms 未満、余り 100 倍。縮めた歯の 2,999 字でも旧は 200 ms を 15 倍越える",
+        "requirement": "計算量と試験（P3-DNL-RES-01）: (1) boundedNumber は NFKC の後の欄の長さに線形（RES-01 の操作だけ）。lastIndexOf は行の字列に掛け、全文に対して行の終わりの位置から掛けない（行ごとに全文の頭の側へ戻り、行の数×長さになる）。T01 はこの誤りを捕まえない（起草の変異は 16,384 字で 62〜117 ms、Q-DNL-PROBE (5)）ので、(1) は実装レビューで確かめる (2) P3-DNL-T01（regression、台帳 131 の実不具合）: p1-parser-boundary.test.ts の末尾に it を 1 つ足す。既存の base（:20）の Body を <n>「以」＋\"1\"×16,383</n> にした報を既存の decode で decode し、leafValues 1 回（P4-DECODE-PATH-001 で入口を替えた）の前後を performance.now() で測り、assert 1 つで [経過 < 200 ms, 葉の値の最後〔その欄〕の kind] が [true, \"text\"] であることを確かめる（欄は要素ごとの上限 16,384 code point ちょうど）。経過と値の全文を toEqual に入れない（落ちたときに 16,384 字の差分が出る）。起草の写しの試験の案（p1-parser-boundary.test.diff）がこの形 (3) 歯: 直す前の src の写しで、T01 の数字を 2,999 字に縮めて -t \"P3-DNL\" で回し、落ちる（起草で 3,824 ms・[false, \"text\"]）ことを確かめて成果物に書く。16,384 字のままの旧は約 9 分かかり、同期の正規表現なので testTimeout（30 秒、vitest.config.ts）では止まらないので回さない。製品と試験の戻しは残さない (4) 200 ms の根拠: 起草の写しで 0.05〜0.20 ms（vitest の中で 1 ms 未満）、CI の遅さ 7〜8 倍で 2 ms 未満、余り 100 倍。縮めた歯の 2,999 字でも旧は 200 ms を 15 倍越える",
         "evidenceRefs": [
           "reconstruction/src/decode-material/decode-material.ts",
           "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
@@ -203,7 +203,7 @@
         "referenceIds": [
           "P3-DNL-AC02"
         ],
-        "behavior": "p1-parser-boundary.test.ts の末尾に足す（AC02 (2)）。「以」＋数字 16,384 字の欄を持つ報の classifyMaterial 1 回が 200 ms 未満で、欄は text のまま。直す前の code では同じ欄で約 9 分かかる（台帳 131、P3-SEISMIC-EVENT-LIMIT-001 の実装の子が 573 秒を観測）。縮めた 2,999 字で旧が落ちることを実装担当が確かめる（AC02 (3)）"
+        "behavior": "p1-parser-boundary.test.ts の末尾に足す（AC02 (2)）。「以」＋数字 16,384 字の欄を持つ報の leafValues 1 回が 200 ms 未満（P4-DECODE-PATH-001 で入口を替えた）で、欄は text のまま。直す前の code では同じ欄で約 9 分かかる（台帳 131、P3-SEISMIC-EVENT-LIMIT-001 の実装の子が 573 秒を観測）。縮めた 2,999 字で旧が落ちることを実装担当が確かめる（AC02 (3)）"
       }
     ],
     "requiredCommands": [

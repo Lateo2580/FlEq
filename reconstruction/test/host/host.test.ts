@@ -251,7 +251,7 @@ describe("P2-A10-T06 host wiring (AC12, AC13)", () => {
     ws.send("not json");
     await until(async () => (await snapshot(host.displayPort)).connection.lastInputAt != null);
     ws.send(dataFrame("VXSE43", vxse43));
-    await until(async () => (await snapshot(host.displayPort)).current.eew.items.length > 0);
+    await until(async () => (await snapshot(host.displayPort)).current.eew.items[0].activeCount > 0);
     await until(() => stream.snapshots.length >= 2);
     const times = (point: "T0" | "T1" | "T2" | "T3" | "T4") => observations.flatMap((o) =>
       o.kind === "marker" && o.point === point && (!("inputId" in o) || o.inputId === "input-2") ? [o.monotonicMs] : []);
@@ -402,7 +402,7 @@ describe("P2-A10-T06 host wiring (AC12, AC13)", () => {
     expect(restored.recovery.restoration["U-E"].kind).toBe("restored");
     // 復元直後は通知の期限で deadlineOwner が世代を進めうるので、currentGeneration は比べない。
     expect(owners.restored.find((unit) => unit.unit === "U-E")?.persistence.savedGeneration).toBe(saved?.savedGeneration);
-    expect(restored.current.eew.items.length).toBeGreaterThan(0);
+    expect(restored.current.eew.items[0].activeCount).toBe(0); // 緊急地震速報の現況は保存しない（P4-EEX-AC02 (2)）
   });
 
   it("sound asset base does not depend on cwd (compiled layout)", () => {
@@ -482,7 +482,7 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
     server.sockets[0].send(dataFrame("VXSE43", vxse43));
     // Wait for the owner's decode as well: the snapshot may already list EEW rows before this input is applied.
     await until(async () => observations.some((o) => o.kind === "decode")
-      && (await snapshot(host.displayPort)).current.eew.items.length > 0);
+      && (await snapshot(host.displayPort)).current.eew.items[0].activeCount > 0);
     const t0 = observations.find((o) => o.kind === "marker" && o.point === "T0");
     const decode = observations.find((o) => o.kind === "decode");
     if (t0?.kind !== "marker" || decode?.kind !== "decode") throw new Error("T0 or decode observation missing");
@@ -701,7 +701,7 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
     await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1);
     server.sockets[0].send(JSON.stringify({ type: "start", socketId: 71, classifications: ["eew.warning"], time: startTime() }));
     server.sockets[0].send(dataFrame("VXSE43", vxse43));
-    await until(async () => (await snapshot(host.displayPort)).current.eew.items.length > 0);
+    await until(async () => (await snapshot(host.displayPort)).current.eew.items[0].activeCount > 0);
     // An error frame (close flag recorded), a failed DELETE of the listed own socket, then an uncertain start.
     server.sockets[0].send(JSON.stringify({ type: "error", error: { message: secret.ticket, code: 4808 }, close: true }));
     await until(async () => (await snapshot(host.displayPort)).connection.disconnectedAt != null);
@@ -833,17 +833,20 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
     await until(() => server.sockets.length === 2);
   });
 
-  it("P3-C2-T03: a server that never answers the upgrade fails the handshake after 15 s", async () => {
+  it("P3-C2-T03: a server that never answers the upgrade fails the handshake at the limit, and the host gives 15 s", async () => {
     const held: Socket[] = [];
     const tcp = createServer((connection) => { held.push(connection); });
     await new Promise<void>((done) => tcp.listen(0, "127.0.0.1", () => done()));
     cleanups.push(() => new Promise<void>((done) => { for (const connection of held) connection.destroy(); tcp.close(() => done()); }));
-    const begun = performance.now();
+    wsRoute.limitMs = 200;
+    cleanups.push(() => { wsRoute.limitMs = null; wsRoute.limits.length = 0; wsRoute.failures.length = 0; });
     const error = await startP2Host({ wsUrl: `ws://127.0.0.1:${(tcp.address() as AddressInfo).port}/`, ...(await directories()),
       displayPort: 0, clock, observe: null }).catch((rejected: Error) => rejected);
     expect((error as Error).message).toBe("WebSocket connection failed");
-    expect(performance.now() - begun).toBeGreaterThanOrEqual(14_900);
-  }, 25_000);
+    expect(wsRoute.limits).toEqual([15_000]);
+    // host の例外は切断の理由によらず同じ字なので、期限で切れた事は WS の error で見る。
+    expect(wsRoute.failures).toEqual(["Opening handshake has timed out"]);
+  });
 
   it("P3-C2-T04: after a reconnect, open alone and a malformed start stay reconnecting; a valid start connects within a tick, recovery unchanged", async () => {
     const server = await localServer();
@@ -1086,7 +1089,7 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 start clock check (AC13)", () => {
     await send(undefined);
     expect((await snapshot(host.displayPort)).connection.state).toBe("connected");
     ws.send(dataFrame("VXSE43", vxse43));
-    await until(async () => (await snapshot(host.displayPort)).current.eew.items.length > 0);
+    await until(async () => (await snapshot(host.displayPort)).current.eew.items[0].activeCount > 0);
     await host.stop();
     const clockLines = await lines("hostClock");
     expect(clockLines.map(({ level, reason }) => ({ level, reason }))).toEqual(expected);
@@ -1822,14 +1825,22 @@ describe("P3-EEW-DROP43-001 the host does not use VXSE43 while eew.forecast is g
 
 // P3-DE-T01〜T05: host が new WebSocket に渡した URL と protocol を向け直す前の constructor の引数で記録し、127.0.0.1 の試験の server へ向け直す。
 // 書き換えた先は本物の dmdata の host なので、向け直さないと試験が外へ繋ぐ（P3-C2-AC09）。指定の無い試験では素通しで、記録もしない。
-const wsRoute = vi.hoisted(() => ({ to: null as ((url: string) => string) | null, calls: [] as { url: string; protocols: unknown }[] }));
+const wsRoute = vi.hoisted(() => ({ to: null as ((url: string) => string) | null, calls: [] as { url: string; protocols: unknown }[],
+  // P4-TUK-AC05 (3): limitMs のある試験だけ、host が渡した確立待ちの期限を控えて短い値に替える。期限を渡さない host には足さない。
+  limitMs: null as number | null, limits: [] as (number | undefined)[], failures: [] as string[] }));
 vi.mock("ws", async (importOriginal) => {
   const actual = await importOriginal<typeof import("ws")>();
   class WebSocket extends actual.WebSocket {
     constructor(...args: ConstructorParameters<typeof actual.WebSocket>) {
-      const [address, ...rest] = args;
+      const [address, ...rest] = args, options = rest[1];
+      if (wsRoute.limitMs != null) {
+        const given = options != null && "handshakeTimeout" in options ? options.handshakeTimeout : undefined;
+        wsRoute.limits.push(given);
+        if (given != null) rest[1] = { ...options, handshakeTimeout: wsRoute.limitMs };
+      }
       if (wsRoute.to != null) wsRoute.calls.push({ url: String(address), protocols: rest[0] });
       super(wsRoute.to == null ? address : wsRoute.to(String(address)), ...rest);
+      if (wsRoute.limitMs != null) this.on("error", (error) => { wsRoute.failures.push(error.message); });
     }
   }
   return { ...actual, WebSocket };
