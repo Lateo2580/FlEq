@@ -12,7 +12,7 @@ const responses = [
   '2: Quote-aware bounded scan counts newline-containing attributes and accumulated direct text across comments/CDATA; rejects each structural excess before full parse.',
   '3: XMLValidator checks well-formedness after the bounded scan. It produces no tree; the tree builder in decode-material.ts is the sole full tree parse (one on accepted input, zero on pre-rejection) and builds the XmlNode tree directly without an intermediate FXP tree. Inputs whose preprocessing and building could split differently fall back to XMLParser.parse plus xmlNode for that input only (P3-WL2-AC01). DTD is rejected.',
   '4: Base64 uses Buffer decode plus canonical round-trip/length validation, without a recursive whole-input regex; decode exceptions return bodyDecodeFailed.',
-  '5: The B03 discriminated ws/rest/replay input assigns required WS evidence and notProvided for raw REST/replay; origin remains independent.',
+  '5: The B03 discriminated ws/rest/replay input assigns WS evidence from the envelope, REST evidence from the listing item (head.test, control.status) and notProvided for replay; origin remains independent.',
   '6: leafValues converts NFKC numeric text, whitespace empty, and condition lower/upper ranges while keeping raw strings and XML attributes.',
   '7: A rejected result carries three-source evidence, reason, inputId and byte counts; only the reason and input identity reach the diagnostic file (persistent-diagnostic-sink.ts). Line <=8192 bytes and queue <=256 entries/1MiB are tested in checkpoint-shutdown/diagnostic.test.ts.',
   '8: Corpus expected and actual are independent, including document dates and headType; Evidence/WindSpeed expects xmlInvalid. An all-rejected stub must produce 305 differences.',
@@ -20,7 +20,7 @@ const responses = [
   '10: Spies count base64 Buffer decode and gunzip/unzip; parseTimes.endedMs shows whether the tree was built (P3-WL2-T03); every byte/structure boundary tests -1/exact/+1 and no tree on excess. All 180 source-value/presence combinations include resolved operation expectations; broken XML/expanded excess preserve unobserved-source omission.',
   '11: Status normalization uses Map allowlists, tested with toString/__proto__/constructor in envelope and document.',
   '12: Measurement lives only in test helper. Vitest does not write reports; this explicit output-directory script generates all five report files. Runtime exports are checked.',
-  '13: decodeMaterial returns the tree without converting leaf values; each domain calls leafValues or leafValue for the values it needs (P4-DP-AC04).',
+  '13: decodeMaterial returns the tree without converting leaf values; tsunami, volcano and EEW call leafValues, seismic and weather-timeseries call leafValue, and the other domains read the tree themselves (P4-DP-AC04).',
   'A: One xmlValue helper expands decimal/hex character references and the five predefined entities for both scan counts and tree values; attribute/text exact and +1 limits, numeric/Status semantics and nonrecursive expansion are tested.',
   'B: The scan rejects undeclared entities, malformed references and references outside XML 1.0 Char before full parse (xmlInvalid); DTD remains forbidden. CDATA is literal, not entity-expanded.',
   'C: Removed internal three-byte headers and all byte-sniffing; B03 validates encoding/compression and carries them in ParserMailboxItem. encodedByteLength is the unmodified body byte length; whole-frame limits still precede JSON parsing.',
@@ -34,7 +34,7 @@ const notes = `# P1 review corrections\n\n${responses.map(x => '- ' + x).join('\
   '- reconstruction/src/ingress/ingress.ts: ingestXmlData(input: IngressInput): {kind:"accepted",item:ParserMailboxItem,ingressJsonMs:number|null} | {kind:"rejected",diagnostic:ParserDiagnostic}\n' +
   '- reconstruction/src/decode-material/decode-material.ts: parserLimits (8MiB input, 10MiB expanded, 320000 elements, depth 24, 16 attributes, 256 attribute characters, 16384 accumulated direct-text characters)\n' +
   '- reconstruction/src/mailbox/parser-boundary.ts: parserMailboxLimits (128/16MiB total, 120/14MiB normal)\n\n' +
-  'IngressInput is local (not exported): inputId/inputSequence/receivedAt/origin plus {kind:"ws",frame:Uint8Array} or {kind:"rest"|"replay",body:Uint8Array,headType:string}.\n\n' +
+  'IngressInput is local (not exported): inputId/inputSequence/receivedAt/origin plus {kind:"ws",frame:Uint8Array} or {kind:"rest",body:Uint8Array,headType:string,headTest:boolean,controlStatus:string,dmdataId:string} or {kind:"replay",body:Uint8Array,headType:string}. ws also takes an optional parsed frame.\n\n' +
   '## Decisions and interpretation\n\n' +
   '- head.type: A 採用（統合担当裁定 2026-09-16）。Required ParserMailboxItem.headType; no XML Head/Type fallback or sidecar.\n' +
   '- Encoding transport: B 採用（統合担当裁定 R-e、2026-09-16）。ParserMailboxItem.encoding/compression carry transport metadata; A (internal three-byte header) is removed. REST/replay use utf-8/null; encodedBody is unchanged and encodedByteLength counts only body bytes.\n' +

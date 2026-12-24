@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "56f3f0070095fb456a7a6d89dc67e10093d63ede",
-    "sha256": "fa605b2f3d8615eb6eba678517c2b1f27344b013da0d2732147346606215869d",
+    "sha256": "4fcdfd7622c35f17f144669127ad30d67a12bc2fd442fcd367ee9af5a4b66ac0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -115,7 +115,7 @@
       "reconstruction/contracts/p1-parser-boundary.types.ts#MaterialValue"
     ],
     "publicFunctions": [
-      "classifyMaterial(material)・decodeMaterial(item, parseTimes?)（signature・結果の値を変えない）。materialValue・boundedNumber は module の中だけで、export・型・設定を足さない"
+      "classifyMaterial(material)・decodeMaterial(item, parseTimes?)（signature・結果の値を変えない）。materialValue・boundedNumber は module の中だけで、export・型・設定を足さない（classifyMaterial は P4-DECODE-PATH-001 で消した）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"

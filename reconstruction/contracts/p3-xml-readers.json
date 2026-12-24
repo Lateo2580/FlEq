@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6b5714cdbce5c08845e905ff4fd66c90b53cb058",
-    "sha256": "768d1e0fe496f0bfacdf94e7cac25f427053c3fb472ba7685efedac46403d530",
+    "sha256": "3a55b170b576afbcb62e5608f2bc66e5357d2e67ed3c6d95c4567bb4c2c7fb67",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -271,7 +271,7 @@
     "publicFunctions": [
       "新: decode-material/xml-read.tsのlocalName・children・first・scalar・text・blank・attribute・leafValues（D-ATTR=BならrawAttributeを足す）。どれもbaseOidの写しと同じsignature。例外はD-ATTR=Aのattribute（引数のnodeにnullを受け〔volcanoの写しと同じ、ほかの6つはXmlElementだけ〕、値をtrimする〔seismic・tsunami・volcanoの写しはしない〕）",
       "新: units/codec-base.tsのrecord・isText・bounded・count・finite・operationOf・list（D-CODEC=Bなら作らない）",
-      "既存の公開の関数・型・export（各domainのparse・inspect・reduce、各unitのcodec・module、decodeMaterial・classifyMaterial・parserLimits）は変えない"
+      "既存の公開の関数・型・export（各domainのparse・inspect・reduce、各unitのcodec・module、decodeMaterial・classifyMaterial・parserLimits）は変えない（classifyMaterial は P4-DECODE-PATH-001 で消した）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。新しいnpm依存は足さず、package.json・package-lock.jsonを変えない"

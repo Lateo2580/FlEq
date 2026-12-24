@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "c1bd3af6a229c12038427188ac3f36032dc489b4f301141e3be1edce69815bfd",
+    "sha256": "aa1fe532d89c032a7613b884293497695f2a21b0903517d360808775f8efec42",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -178,7 +178,7 @@
       "reconstruction/contracts/p1-parser-boundary.types.ts#XmlElement"
     ],
     "publicFunctions": [
-      "classifyMaterial(material)・decodeMaterial(item, parseTimes?)・parseSeismic(material)・reduceSeismicUnit の signature と結果の値を変えない。足す export は decode-material.ts の leafMaterialValue(node: XmlElement): MaterialValue と xml-read.ts の leafValue(node: XmlElement): MaterialValue | undefined の 2 つだけで、どちらも file の末尾の `export { … }` の形（`export function` の形は p1-parser-boundary.test.ts の P1-T04 が数えて落ちる）"
+      "classifyMaterial(material)・decodeMaterial(item, parseTimes?)・parseSeismic(material)・reduceSeismicUnit の signature と結果の値を変えない。足す export は decode-material.ts の leafMaterialValue(node: XmlElement): MaterialValue と xml-read.ts の leafValue(node: XmlElement): MaterialValue | undefined の 2 つだけで、どちらも file の末尾の `export { … }` の形（`export function` の形は p1-parser-boundary.test.ts の P1-T04 が数えて落ちる）（classifyMaterial は P4-DECODE-PATH-001 で消した）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
