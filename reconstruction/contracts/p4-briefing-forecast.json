@@ -1,0 +1,391 @@
+{
+  "meta": {
+    "draftedFromOid": "991a6bd6941000b27b6ac20986d5e3975f3b0c47",
+    "sha256": "79724ffab3a00a6371744abc03341bc6927d3bd44eb523ee3d525e627f049c8d",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-BF-D-SHOW",
+        "kind": "作者",
+        "A": "発生のカードが消えた後、出ている直前予測を、発表の時刻つき・音なしで出す。発生より前に出た予測は戻さない",
+        "B": "今のまま、発生が消えても出さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "作者の答え: 「見せる」。問いの場所は、見直しパート 4 の問い 3（候補 6）",
+        "reason": "前の決め P3-C12-REPLACE の B のうち「除いた区域は発生の記録が消えても戻さない」を替える。発生が見えている間は発生が勝つ所は変えない。場面の 2 組は、契約に実配信由来と書かれた試験の電文で、元の電文と同じかは確かめられていない"
+      },
+      {
+        "id": "P4-BF-D-CANCEL",
+        "kind": "作者",
+        "A": "発生が取り消された後も、発生より後に発表された予測を、期限で消えた時と同じに画面に出す。鳴る音と通知は取消の分だけ",
+        "B": "発生の取消を受けた時に持っていた予測の、その区域を出さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "作者の答え: 「画面にだけ出す」。問いの場所は、直しの契約の問い 3（2026-12-24 夜の AskUserQuestion）",
+        "reason": "前の決め P3-C12-REPLACE の common「取消で除いた区域を戻さない」と P3-C12-CANCEL-SCOPE「発生の取消で置き換えた予測を戻さない」を、発生より後に発表された予測の分だけ替える。見直しパート 7 の問い 15 から読んだ「出さない」は、この答えで替わった。取消の場面は合成"
+      },
+      {
+        "id": "P4-BF-D-ORDER",
+        "kind": "統合担当",
+        "A": "発生より後かどうかを、電文の発表の時刻で決める。同じ時刻は「後」に数えない",
+        "B": "届いた順で決める（試作 r6b-y2 の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "問いの字は「発生より前に出た予測は戻さない」。B では、遅れて届いた古い予測が発生の後に出て、先に届いた新しい予測が出ない"
+      },
+      {
+        "id": "P4-BF-D-LEAVE",
+        "kind": "統合担当",
+        "A": "続報・訂正で区域が外れた時と、件数の上限で発生が押し出された時も、期限と同じに予測を出す",
+        "B": "期限の時だけ出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B では、発生も予測も出ない区域が残る。発生が見えなくなった理由で分けないので、消え方を覚える仕組みは要らない"
+      },
+      {
+        "id": "P4-BF-D-PERSIST",
+        "kind": "統合担当",
+        "A": "欄も版も足さず、予測の記録に区域を全部残し、出さないと決まった区域だけを除く",
+        "B": "除いた区域を、別の欄に保存する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B は保存の版が上がり、記録 1 件の上界も増える。B と比べて A で足りない所は、発生のほうが後だった予測の再送が版の食い違いになる事（AC07 の (6)。今と同じ）だけ"
+      },
+      {
+        "id": "P4-BF-D-COLD",
+        "kind": "統合担当",
+        "A": "期限を過ぎて届いた発生は、今と同じく予測に何もしない（保存なしの起動で、済んだ予測が期限まで出る事がある）",
+        "B": "期限を過ぎた発生でも、それより前の予測の区域を除く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B は、遅れて届いた報がほかの記録に効かない決まり（P3-C12-LATE-INVERSION）に例外を足す。A で隠れる物は無い。見直しパート 7 で、今の製品も同じと記録した"
+      },
+      {
+        "id": "P4-BF-D-NEXT",
+        "kind": "統合担当",
+        "A": "音なしで出た予測の続報は、見えている予測の続報の今の条件（訂正か、見える形が変わった時）のままで知らせる",
+        "B": "通知も音も 1 度も外へ出ていない予測の系列への次の報は、中身が全部同じでも知らせる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B で鳴る回数が増えるのは、観測の時刻まで全部同じ続報だけ。予測の続報は、実配信 2 通（2026-06-26 の熊本県と大分県）・気象庁の見本 2 通（82_03_02・82_03_03）の全部で区域か観測の時刻が変わっていて、A でも鳴る。B は「1 度も外へ出ていない」を印の証拠で決めるので、試す前に外れた知らせを出たと数える列と、取り直しが待っている知らせを消す列ができる。A で残る差は AC07 の (12)。保存は変わらない"
+      },
+      {
+        "id": "P4-BF-D-VPOA50",
+        "kind": "統合担当",
+        "A": "予測がまた見えた時、出ている VPOA50 に何もしない",
+        "B": "対応報を受けた時と同じに、VPOA50 を音なしで隠す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B は、出ている記録的短時間大雨を報を受けずに消し、待っている端末の行を外す仕組みも要る。A で見えなくなる物は無い。P3-C12-ALIAS の「対応報がactiveになったら」は、対応報を受けた時の事と読むように字を改める。並んでいる間の再送に付く印は、合成だけの場面なので残る差（AC07 の (9)）に置く"
+      },
+      {
+        "id": "P4-BF-D-OBS",
+        "kind": "統合担当",
+        "A": "隠すのは情報タグの区域だけ。観測実況は電文のまま",
+        "B": "観測実況からも隠れた区域の行を除く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "今も観測実況は除いていない。見えなくなる物を増やさない"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-BRIEFING-FORECAST-001",
+    "mode": "implementation",
+    "objective": "線状降水帯の「発生」のカードが期限や取消で消えた後に、発生より後に発表されてまだ期限の来ていない「直前予測」を、音なしで出す（見直しの候補 P4-6）。今は、発生を出している間に届いた同じ区域の予測は、その時に捨てる。例（石川県の試験の電文、2026-08-27）: 03:08 に加賀・能登で発生、04:48 に能登の直前予測、05:08 に発生が期限で消える。今は 05:08 から 07:48 まで何も出ない。直した後は、05:08 に能登の予測が、発表の時刻 04:48 と一緒に出て、07:48 に消える。発生が 04:55 に取り消された時（取消は合成）は、04:55 から 07:48 まで同じ形で出て、鳴る音と通知は取消の分だけ（候補 P7-22、作者の答え「画面にだけ出す」）。期限の試験の 1 行（P5-31 の防災速報の分）も、製品を変える前に足す。前提: ほかの契約が先に入っている必要は無い。残る差は AC07 だけに書く。発注は 1 つ",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p3-briefing-unit.json",
+      "reconstruction/contracts/p3-briefing-unit.types.ts",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p4-removal-loss.json",
+      "reconstruction/contracts/p4-ub-vpoa50-noncancel.json",
+      "reconstruction/contracts/p4-ub-evict-order.json",
+      "reconstruction/contracts/p4-display-wire.json",
+      "reconstruction/src/units/briefing/briefing-unit.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/src/domains/briefing/briefing.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/recovery/recovery.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/view-projector/display-vocab.ts",
+      "reconstruction/test/briefing-unit/briefing-unit.test.ts",
+      "reconstruction/test/briefing-unit/snow-branch.test.ts",
+      "reconstruction/test/briefing-unit/briefing-fixture.ts",
+      "reconstruction/test/display-wire/display-wire-detail.test.ts",
+      "reconstruction/test/recovery/recovery-projection.test.ts",
+      "reconstruction/contracts/p4-briefing-forecast.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/units/briefing/（briefing-unit.ts。owner-runtime.ts と同じ見える形を使うために要る時だけ、同じフォルダに file を 1 つ足してよい。循環の import を作らない）",
+      "reconstruction/src/runtime/owner-runtime.ts（一覧と詳細の材料を作る関数の、U-B の枝だけ。行の数を変えない）",
+      "reconstruction/test/briefing-unit/briefing-unit.test.ts・reconstruction/test/briefing-unit/snow-branch.test.ts（AC06 の一覧の行と、testMapping の試験）",
+      "reconstruction/test/display-wire/display-wire-detail.test.ts（P4-BF-T04 だけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: 既存の契約の字の改めと、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M17"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-UNIT-B-001",
+      "P3-EXPIRY-FORM-001",
+      "P3-RECOVERY-001",
+      "P4-REMOVAL-LOSS-001",
+      "P4-UB-VPOA50-NONCANCEL-001",
+      "P4-UB-EVICT-ORDER-001",
+      "P4-DISPLAY-WIRE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-briefing-unit.types.ts#BriefingReportCurrent",
+      "reconstruction/contracts/p3-briefing-unit.types.ts#BriefingUnitState",
+      "reconstruction/contracts/p3-briefing-unit.types.ts#PersistedBriefingUnit",
+      "reconstruction/contracts/p3-briefing-unit.types.ts#BriefingUnitView"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__VPBS50_HJPNA202608270258",
+      "test__fixtures__VPBS50_YJPNA202608270448",
+      "test__fixtures__VPBS50_HJPNB202608270308",
+      "test__fixtures__VPBS50_YJPNB202608270448",
+      "test__fixtures__replay__VPBS50_HJPNB202608270458",
+      "test__fixtures__phase6b_VPBS50_KJPTK202608221709_202608221709",
+      "test__fixtures__phase6b_VPOA50_JPTK202608221709_202608221709"
+    ],
+    "sequenceIds": [
+      "O03"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-BF-RES-01",
+        "target": "U-B の保存 1 世代",
+        "limit": "変えない（記録 256 件、P3-C12-RES-01 の値）",
+        "unit": "件・UTF-8 byte",
+        "scope": "記録 1 件の最大の形は、今も事実を持つ active で数えてある。欄を足さないので上界は動かない。実際の大きさは、全部隠れた予測 1 件につき、事実の分だけ増える",
+        "source": "P3-C12-RES-01・P3-C12-BOUNDS"
+      },
+      {
+        "id": "P4-BF-RES-02",
+        "target": "受信 1 回と期限 1 回の処理",
+        "limit": "記録の全件を通す回数は、件数によらない定数。全件×全件は 0、state 全体の直列化は 0",
+        "unit": "1 入力",
+        "scope": "U-B。隠れた区域の判定は、今ある区域の索引を使う",
+        "source": "AGENTS.md 受信経路の計算量・P3-C12-RES-03"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-B"
+    ],
+    "persistedFields": [
+      "VPBS50 の active の記録: 欄も schemaVersion も変わらない。items の中身の意味だけが変わり、発生に隠れている予測の区域も入る（今は除いた残りだけ）。全部の区域が隠れている予測は、今は事実の無い replaced、直した後は事実を持つ active で保存する"
+    ],
+    "nonPersistedFields": [
+      "予測のどの区域が今隠れているか。保存した記録から毎回求める"
+    ],
+    "outOfScope": [
+      "画面のカードの絵（防災速報のカードは、まだ画面に無い。この契約は画面へ送る値まで）",
+      "予測が報を受けずに出た時、「新しい報のページへ移る」に数えるか（画面の契約）",
+      "発生を出している間に、同じ区域の予測を並べて出す事（10-10 の答えのまま、発生が勝つ）",
+      "記録の無い発生や期限を過ぎた発生が遅れて届いた時に、ほかの予測へ効かせる事（P3-C12-LATE-INVERSION のまま）",
+      "記録的短時間大雨（VPOA50 と VPBS50）の対の決まり",
+      "旧築（src/）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-BF-AC01",
+        "requirement": "発生が見えなくなったら、隠れていた予測を音なしで出す（取消の例は AC03）。(1) 見えている発生（同じ運用区分、同じ区域の Code）がある間は、その区域の予測を出さない。これは今と同じ (2) その区域を覆う発生が 1 つも見えなくなったら、同じ入力の処理の中で、予測の区域を出す。条件は 2 つ: 予測の発表の時刻が発生より後（AC02）、予測の報の自分の期限がまだ来ていない（期限は今と同じ。情報タグが直前予測だけの報は発表の 3 時間後、ほかの種類も入った報は 2 時間後） (3) 出す時に、通知・音・端末の行は 0 件。画面へ送る項目の発表の時刻は、予測の報の時刻のまま。期限も延ばさない (4) 例（石川）: 03:08 の発生（加賀・能登）、04:48 の予測（能登）。05:08 に発生が消え、同時に能登の予測が時刻 04:48 で出て、07:48 に消える (5) 例（富山）: 02:58 の発生（西部）、04:48 の予測（東部・西部）。04:58 までは東部だけ、04:58 からは東部と西部が出て、07:48 に消える (6) 時計を確かめる前に発生が期限で隠れた時も同じに出す。時計を待っている間（awaiting）は、発生も隠れないので何も変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "test/fixtures/VPBS50_HJPNB202608270308.xml",
+          "test/fixtures/VPBS50_YJPNB202608270448.xml",
+          "test/fixtures/VPBS50_HJPNA202608270258.xml",
+          "test/fixtures/VPBS50_YJPNA202608270448.xml",
+          "reconstruction/contracts/p3-briefing-unit.json"
+        ]
+      },
+      {
+        "id": "P4-BF-AC02",
+        "requirement": "「発生より後の予測」は、届いた順でなく、電文の発表の時刻（ReportDateTime）で決める。(1) 予測の時刻が、その区域を覆う見えている発生の時刻と同じか前なら、その区域は後で出さない。発生の続報が来たら、続報の時刻で比べる (2) 予測の時刻が後なら、どちらが先に届いても、発生が消えた後に出す (3) 発生が見えなくなった理由では分けない。期限（時計を確かめる前の隠れも）・取消・続報や訂正でその区域が発生から外れた時・件数の上限での押し出し・同じ系列の新しい報が遅れて届いて発生の記録が終わった時の、どれでも出す (4) 覆う発生が 2 つ以上ある区域は、最後の 1 つが見えなくなるまで隠す (5) 例: 04:48 の予測（能登）、04:58 の発生（能登を含む、再現用の電文）。06:58 に発生が期限で消えても、その前に発生が取り消されても、予測は出ない（予測の期限は 07:48） (6) 期限を過ぎて届いた発生は、今と同じく、ほかの予測に何もしない",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/contracts/p3-briefing-unit.json",
+          "test/fixtures/replay/VPBS50_HJPNB202608270458.xml",
+          "test/fixtures/VPBS50_YJPNB202608270448.xml",
+          "test/fixtures/VPBS50_HJPNB202608270308.xml"
+        ]
+      },
+      {
+        "id": "P4-BF-AC03",
+        "requirement": "発生が取り消された時も、期限で消えた時と同じに出す（作者の答え「画面にだけ出す」）。(1) 例（取消は合成。石川の 2 通）: 03:08 の発生、04:48 の予測（能登）、04:55 に発生の取消。発生のカードが消えるのと同じ入力の処理の中で、能登の予測が発表の時刻 04:48 で出て、07:48 に消える (2) 通知・音・端末の行は、発生の取消の分だけで、今と同じ字と音。予測の分は 0 件 (3) 取消の後に初めて届いた予測は、発表が取消より前でも、新しい報として今と同じに出し、鳴らす",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/contracts/p3-briefing-unit.json",
+          "test/fixtures/VPBS50_HJPNB202608270308.xml",
+          "test/fixtures/VPBS50_YJPNB202608270448.xml"
+        ]
+      },
+      {
+        "id": "P4-BF-AC04",
+        "requirement": "隠れている予測は、どこから見ても無い。見える形は、情報タグの区域からだけ、隠れた区域を除いた物。見出し文と観測実況は、今と同じく電文のまま残す。(1) U-B の今の値・表示の差分・画面へ送る値・一覧と詳細の問い合わせ・取り直しの後の差分で、出る予測の件数と区域が同じになる。同じ項目の revision も、一覧と画面へ送る値で同じ (2) 全部の区域が隠れた予測は、今の replaced と同じに扱う: 受けても通知は 0 件。発生が後から来て隠れた時は、待っている通知を外し、表示から外れる理由は replaced。隠れている間に取り消された時は、前にその系列を知らせていた時だけ取消を知らせる。訂正でも鳴らさない (3) 通知を作るかの比べは、見える形でする。情報タグの隠れた区域だけが変わった続報では鳴らさない (4) 音なしで出た予測の続報も (3) と同じ比べで決め、見えている予測の続報の今の条件に何も足さない。訂正か、見える形（区域・見出し・観測実況。観測の時刻も含む）が変わった時に、updated で知らせる。例（石川、合成の続報）: 05:30 に、同じ区域・同じ見出しで、観測の時刻だけが新しい続報が届くと鳴る。例（富山）: 05:30 に、観測の時刻まで全部同じ続報が届いても鳴らない (5) 記録的短時間大雨の旧形式の報（VPOA50）の対応報に、全部隠れた予測を数えない。予測が隠れた時に VPOA50 が出る決まり（P4-UBN-AC03）は、今と同じ結果になる。発生が消えて予測がまた見えた時は、VPOA50 の記録に何もしない（出ている VPOA50 は自分の期限まで出る）。その後に届いた新しい版の VPOA50 か予測の報には、今の対応報の決まりを当てる (6) 件数の上限で押し出す順は、今と同じ。全部隠れた予測は、見えている記録より先に押し出す（今の replaced と同じ段）。押し出された予測は、後で出ない (7) 取り直しで採った時も、出す・出さないの差分がこの決まりどおりで、予測が出る・隠れる分の通知は 0 件",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-ub-vpoa50-noncancel.json",
+          "reconstruction/contracts/p4-ub-evict-order.json",
+          "reconstruction/contracts/p4-removal-loss.json"
+        ]
+      },
+      {
+        "id": "P4-BF-AC05",
+        "requirement": "保存と読み直し。(1) 記録の欄と schemaVersion（p3-briefing-unit-v8）を変えない。どの区域が隠れているかは保存しない (2) 発生が予測を隠している状態を保存して読み戻すと、記録の値が全部同じ。05:20 に起こすと、発生は出ず、能登の予測が 04:48 の時刻で出る。通知は 0 件 (3) 起こし直しても結果が変わらない: 出さないと決まった区域（AC02 の (1)）は、読み戻しの後も出ない (4) 前の版の保存も読める。前の版で捨てた区域は戻らない（配送の直後の 1 回、最長 3 時間） (5) 同じ予測の報（中身が全部同じ物）がもう一度届いた時は、手元の記録と届いた報を、どちらもその時の見える形にして比べる。その再送で今 duplicate になる場面は、全部 duplicate のまま（同じ版で中身の違う報は AC07 の (13)）。前の版の保存で区域を捨てた予測も、発生が見えている間は duplicate で、取り直しで防災速報を未確認に残さない。加えて、発生が消えて予測が出た後も duplicate になり、未確認の印も WARN も付かない（構造的欠陥台帳 175 の列）。捨てた区域がある記録（予測の発表が発生と同じか前だった・前の版の保存）への、発生が消えた後の再送は、今と同じく版の食い違いになる（AC07 の (6)）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/contracts/p3-briefing-unit.types.ts",
+          "reconstruction/contracts/p3-expiry-form.json",
+          "test/fixtures/VPBS50_HJPNB202608270308.xml",
+          "test/fixtures/VPBS50_YJPNB202608270448.xml"
+        ]
+      },
+      {
+        "id": "P4-BF-AC06",
+        "requirement": "試験の扱い。(1) 製品を変える前に、期限の隣の記録を見る 1 行（P4-BF-T06）を足す。これは今の木でも通る試験なので、「直す前の木で落ちる」の代わりに、期限の処理で U-B の見える記録を全部消すように写しで 1 回壊し、落ちる事を確かめる (2) 期待を変えてよいのは、次の行だけ。どれも、記録の中身を直に見ている行で、見える形（toBriefingView）で見る行に替える。P3-C12-T04: 富山の 2 か所（受けた直後と 04:58）と、石川の replaced の行、石川の発生を取り消す行。04:58 の行は、見える区域が東部だけから東部・西部に変わり、取り消す行は、予測が無い形から能登が見える形に変わる。P3-C12-T15: 予測の 30 秒後に発表の早い発生を受ける 2 行と、それに続く予測の続報の行。P3-C12-T05: 発生の区域の 17 件目の行（見える区域は同じ）。P4-UBN-T04: 予測の続報が隠れる行の、記録の状態の字だけ（VPOA50 が出る事と、見えるカードの一覧は変えない） (3) 変えない: P3-C12-T04 の予測の後に 04:58 の発生が来る行の見える結果、P3-C12-T15 の遅着の行と待っている通知の行、P4-RL-T01 の消えた理由の表、P4-UBS-T03 の隠れた予測を雪へ訂正する行（発生と予測が同じ 04:48 なので、後で出さない組）、見本の列 O03 の期待 (4) 一覧は読みで作った。製品を直した後に、触った試験の file を流し、一覧に無い期待が変わったら、変えずに止めて名前と理由を返す",
+        "evidenceRefs": [
+          "reconstruction/test/briefing-unit/briefing-unit.test.ts",
+          "reconstruction/test/briefing-unit/snow-branch.test.ts",
+          "reconstruction/test/briefing-unit/briefing-corpus.test.ts",
+          "reconstruction/tools/corpus/sequences.json"
+        ]
+      },
+      {
+        "id": "P4-BF-AC07",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。(1) 発生が取り消された時（取消の実配信は 0 回）、取消の音の後に、その区域の予測が音なしで画面に出る。取消の通知と音からは、予測が続いている事は分からない (2) 同じ予測でも、取消の前に届いていれば鳴らず、取消の後に初めて届けば鳴る（今と同じ） (3) 発生と同じ時刻か、発生より前に発表された予測は、発生が期限で消えても取り消されても出ない（作者の答え「見せる」の説明の「発生より前に出た予測は戻さない」のとおり。今と同じ）。AC02 の (5) の例では、発生が消えてから予測の期限の 07:48 まで何も出ない。発生が 05:10 に取り消されると、約 2 時間 40 分（合成）。その予測の続報が届けば出る (4) 発生を出している間に届いた予測は、出ていない事が画面から分からない。全部の区域が当たる予測（石川の例）は、発生が消えた時も音が鳴らず、続報が来なければ一度も鳴らない (5) 05:08 に、報を受けていないのに項目が 1 つ増える。音なしで出た予測が後で取り消されると、取消は通知と音で知らせる。富山の例では、西部は音なしで出て、観測の時刻まで全部同じ続報でも鳴らない（今は区域が増えた報として鳴る）。逆に、西部が出た後の続報から西部が外れると、区域が減った報として鳴る（合成だけ。今は、見出しと観測実況が観測の時刻まで同じなら鳴らない）。その続報を取り直しで採った時は鳴らず、待っていた東部の知らせも、中身の変わった続報の今の決まりで外れるので、予測が 1 度も鳴らない事がある。画面には東部が出たまま (6) 捨てた区域がある予測の報が、発生の消えた後にもう一度届くと、一部の区域が出ている予測には未確認の印が付く。起動の取り直しでこれが起きると、防災速報は未確認のまま残る。今と同じ (7) 予測の後に発生が出て、保存なしの起動か切断でその発生を逃し、発生の期限の後に取り直すと、済んだ予測が期限まで出る（例: 04:48 の予測、05:10 の発生、07:15 の起動で 07:48 まで）。今と同じ。隠れる物は無い (8) 通知の本文・見出し文・観測実況は電文のままなので、情報タグで隠れている区域の名前と「線状降水帯予想」が入る事がある（富山の例では、東部だけを出している間も観測実況に西部がある）。観測実況だけが変わった続報も、今と同じに鳴る (9) 予測を対応報に持つ VPOA50 が出ている時に予測がまた見えると、VPOA50 の期限まで（最長 2 時間）2 つが並び、VPOA50 には「対応電文未確認」が付いたまま（合成だけ）。今は VPOA50 だけが出る。60 秒の待ちの途中だった VPOA50 は、待ちの後に今と同じに出て鳴る。並んでいる間に同じ VPOA50 がもう一度届くと、VPOA50 に未確認の印と WARN が付き、起動の取り直しなら防災速報が未確認のまま残る（今は付かない） (10) 件数の上限 256 件で押し出された予測は出ない (11) 前の版の保存で捨てた区域は戻らない（AC05 の (4)） (12) 発生に全部隠れた後に音なしで出た予測は、1 度も鳴っていなくても、区域・見出し・観測実況が観測の時刻まで全部同じ続報では鳴らない。今は鳴る（合成だけ。確かめた予測の続報は、実配信 2 通・気象庁の見本 2 通の全部で、区域か観測の時刻が変わっていた） (13) 予測と同じ版で、発生に隠れている区域だけが違う報が届いても、食い違いと見分けない。発生が消えた時、先に届いた方の区域を印なしで出す。全部が隠れた予測でも、一部だけが隠れた予測（富山の西部）でも同じで、全部が隠れた予測では、見出し文や観測実況だけが違う報も見分けない（合成だけ。今も見分けず、隠れた区域はどちらも出ない）。発生が消えた後に、その違う報がもう一度届くと、版の食い違いとして予測に未確認の印と WARN が付き、起動の取り直しなら防災速報が未確認のまま残る（一部だけが隠れた予測では、今は付かない）",
+        "evidenceRefs": [
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p3-briefing-unit.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-BF-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-BF-AC01",
+          "P4-BF-AC04",
+          "P4-BF-AC05"
+        ],
+        "behavior": "受入条件。石川と富山の 2 組。発生 → 予測 → 発生の期限 → 予測の期限を流し、見える区域・発表の時刻・表示の差分・通知 0 件を見る。石川は、発生の期限の前に保存して読み戻し（値が同じ）、05:20 に起こした形でも同じ予測が出る。予測が出た後に同じ報をもう一度受けて duplicate。05:30 の続報（報番号 2、合成）は、石川は観測の時刻だけを 05:20 に替えた物で、updated の通知が出る。富山は観測の時刻まで同じ物で、0 件。直す前の木では、発生の期限の後に予測が出ないので落ちる"
+      },
+      {
+        "testId": "P4-BF-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-BF-AC02"
+        ],
+        "behavior": "契約境界（発表の時刻の比べ）。石川の 2 通の届く順を入れ替えても、05:08 に能登が出る。発生の時刻を 04:48 に替えた組（同じ時刻）と、04:58 の再現用の発生の組では、発生の期限の後も出ない。発生の続報（05:00、加賀だけ）で、能登がその場で音なしで出る"
+      },
+      {
+        "testId": "P4-BF-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-BF-AC02",
+          "P4-BF-AC03"
+        ],
+        "behavior": "受入条件。石川の 2 通の後に発生の取消（合成）を 04:55 に受けると、同じ step で能登の予測が時刻 04:48 で見え、07:48 に消える。通知は発生の取消の分だけ。能登を覆う別の番号の発生がもう 1 つある時は、その期限まで隠れたまま。04:48 の予測の後に 04:58 の再現用の発生を受けた組では、発生を取り消しても予測は出ない。直す前の木では、取消の後に予測が出ないので落ちる"
+      },
+      {
+        "testId": "P4-BF-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-BF-AC04"
+        ],
+        "behavior": "契約境界。今ある詳細の試験の道具で、富山（一部が隠れる）と石川（全部が隠れる）の途中の状態を作り、一覧と詳細の項目・revision が、見える形から作った物と同じ。富山の情報タグは東部だけ、観測実況は 2 区域のまま。石川の予測は一覧に無く、隠れている間の取消は鳴らない"
+      },
+      {
+        "testId": "P4-BF-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-BF-AC04",
+          "P4-BF-AC05"
+        ],
+        "behavior": "契約境界（取り直しと前の版の保存）。発生が見えている状態から、発生が期限で消えて予測だけが見える状態への recoveryChanges が、発生の消えと予測の出の 2 件になる。逆に、隠れている予測だけが増えた状態への差分は 0 件。富山の予測を東部だけで保存した形（前の版）を読み戻し、04:58 より前に同じ報を取り直すと duplicate になり、印も WARN も付かない"
+      },
+      {
+        "testId": "P4-BF-T06",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-BF-AC06"
+        ],
+        "behavior": "見直しの候補 P5-31。it は足さず、P3-C12-T03 の期限の所に行を足す。02:58 の富山の発生と 03:08 の石川の発生を持つ状態で 04:58 に進めると、富山だけが期限切れになり、石川の記録は同じ値で残る。05:08 で石川も期限切れになる。製品を変える前に足す"
+      },
+      {
+        "testId": "P4-BF-T07",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-BF-AC04"
+        ],
+        "behavior": "契約境界（VPOA50 と並ぶ時）。P4-UBN-T04 の、17:20 の発生が 17:35 の予測を隠す列で、VPOA50 の発表を 17:40 に替える。19:20 に発生が期限で消えると予測が見え、VPOA50 は released のまま 19:40 まで出て、通知は 0 件"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": []
+  }
+}
