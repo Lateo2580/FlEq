@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "7ebc8062455432711b0453cea7d3e027bca48acf6bcfd1522b7104ed4f6c0c4a",
+    "sha256": "aba21e5788e214e9aa57e8b055e3a2ece5148bf34f40305563ce90810c80c84b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -5509,7 +5509,7 @@
           "expectedRef": "expected:O07:46",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «9f7c1ad5f9d92f8c» O07",
-            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+            "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
             "L1: reconstruction/contracts/p3-landslide-unit.json:156 «f29ae95c60447c35» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
             "L2: test/fixtures/15_16_01_241031_VPWW56.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -24677,7 +24677,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:1783 «9f7c1ad5f9d92f8c» O07",
-        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «b854435041851a53» I-U-L currentSemantics",
+        "L1: reconstruction/contracts/p3-landslide-unit.json:268 «3d37674b93c27179» I-U-L currentSemantics",
         "L1: reconstruction/contracts/p3-landslide-unit.json:156 «f29ae95c60447c35» Q-NOTICE semanticAdoption",
         "L1: reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d» Q-NOTICE level（作者裁定 NOTICE-LEVELS=B）",
         "L2: test/fixtures/15_16_01_241031_VPWW56.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
