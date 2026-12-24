@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "f1785d40ffb38cb9b8231063343cbc77ea8b4306893a4fdad764a207539d8f16",
+    "sha256": "8d6d10736699af1bafcfb189f9337db15d7b51efd8385c55a1e17c07143aeb50",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -135,7 +135,7 @@
           ],
           "references": "refIDは参照先TimeDefine.timeIdをstringsで解決して得るため行に重複保存しない。attributes表はrefID/typeを除く全属性の[name strings index, value strings index]配列、values表はMaterialValue区別と複合値を保持する。表の共有は全保持fieldの一致時だけとし、未知CodeやName・属性の差を潰さない。TimeDefine・Area・Local・Kindの文字列fieldもstrings参照で、nullは不存在、空文字indexは存在する空値を表す",
           "stateAndPersistence": "WeatherTimeseriesSnapshotのperiodsはperiodRowの固定長配列行。state・Persisted・lastKnownで同じ行形を使い、各snapshotが自身の全表を持つ。periodごとのキー名付きオブジェクトや属性/値コピー、保存専用の全件変換層は作らない。単純な行参照と共有表でオブジェクト数と一時コピーを抑える。V8 heap/GC・Piの効果は次工程で測り、JSON byte削減だけから保証しない",
-          "validation": "行長・整数index・表の範囲・値tagを検証し、行のtimeが同series内のTimeDefineに解決できること。codec roundtripで独立した表を持つlastKnownを含む全意味値を一致させる。異なるsnapshotの同値比較は辞書解決後に行い、裸indexや文書内位置だけを恒久identityとして比べない affectedScopeはsubject全体を表すリテラルsubject、または明示したperiod ID配列。空配列は影響なしであってsubject全体を意味しない。"
+          "validation": "行長・整数index・表の範囲・値tagを検証し、行のtimeが同series内のTimeDefineに解決できること。codec roundtripで独立した表を持つlastKnownを含む全意味値を一致させる。異なるsnapshotの同値比較は辞書解決後に行い、裸indexや文書内位置だけを恒久identityとして比べない"
         },
         "evidence": [
           "test/fixtures/81_01_01_260129_VPWP50.xml",
@@ -593,7 +593,7 @@
       "allowed_paths限定patch、変更一覧、build/test/shuffle結果、未実行検証、残存リスク",
       "純粋な意味関数とreduceUnitはDiagnosticDetailsだけを返し、runtimeがtimestamp/runIdを付与する。各subjectのdecisionsを系列oracleのdecision/reason/changeと照合し、duplicate/stale/noChangeを区別する。識別不能な拒否ではsubjectを空文字にし、架空の業務identityを作らない。Control/EditorialOfficeが有効ならすべてのrejected（共通拒否・identity拒否・構造拒否）で報単位subjectを使い（expected:O02:8）、officeが欠落・不正のときだけ空文字にする。",
       "periodを件数だけで拒否・切り捨てしない（旧築の194 period/128上限障害の再発防止）。今回のperiodは時間参照付き値要素1個で1件、O02:14の件数と値集合を照合する。active validUntilと回収用retainUntilを分離し、7日はretentionとして固定する。",
-      "WeatherTimeseriesSubjectのsource/unavailableReason/lastKnown/affectedScopeがないと正当なnewer報の保持不能を復元できず古いperiodsを正常扱いする。lastKnownは独立した辞書・時間表付きsnapshotにしてdecode後のindexを解決できるようにする。共有UnavailableReason unionは作らない",
+      "WeatherTimeseriesSubjectのsource/unavailableReason/lastKnownがないと正当なnewer報の保持不能を復元できず古いperiodsを正常扱いする。lastKnownは独立した辞書・時間表付きsnapshotにしてdecode後のindexを解決できるようにする。共有UnavailableReason unionは作らない",
       "B2: 全WeatherTimeseriesInputでClockReadingを受け、WeatherTimeseriesUnitStep.nextDeadlineのwallTimeMs/monotonicMsを独立のnumber|nullとして返す。有効期限のいずれかが到来すれば配送、両方なしなら外側のnull。無いと片方の時計だけの期限を表現できずA1が当該unitへ同じ呼出しでdeadlineを配送できない",
       "追実装で閉じる項目(A6): reducer/codec/viewの既存責務を変えずClockReading/nextDeadlineと既存shutdown入力を実装し、期限前は同じWeatherTimeseriesUnitState参照と空のdecisions/intents/outcomes/diagnosticsを返す。旧notificationResultは3 unit共通intentUpdate入力へ置換する。NotificationIntentUpdateのid/attempts/nextAttemptAt/dispositionとclockを受け、選択時は完了結果なしでattempts/nextAttemptAtを更新しdispositionを維持、完了時もA1内部のA7が照合した更新を同じ入口で採用する。無いとU-E以外で試行回数と再試行日時を保存できない。既存idだけを更新し同値・未知idはno-op、変更時だけdeliveryOnlyで保存世代を進める。timer・配送済み入力slot・RuntimeState更新は追加しない intentUpdateの単件/一括配列の条件と採用意味はP2-A1のB4を正本とする。所有配列は一括で索引化・反映し、更新件数分の全配列再走査をしない。",
       "同一operation/subjectの新旧はgateのReportRefとP3-VERSION-MATERIAL-001のcompareVersion（VPWP50はHead/ReportDateTimeを先に比べ、同じならControl/DateTime。P3-VM-AC02・AC03）で判定する。newerは採用、olderはunchanged/stale。同じ比べる時刻では、取消（InfoType=取消）は発表/訂正のgateに対してchanged（effective=cancelled、expected:O10:35/39。同じ秒の取消を優先する作者裁定2026-10-21昼）、取消のgateの後の同じ時刻の発表・訂正はolderでunchanged/stale、gateのReportRefのoperation・family・subject・reportDateTimeRaw・serialRaw・infoTypeRawが同一で（inputId・originは比較しない）予報の意味（periodMeaning）も同じなら（予報を持たない記録は版の欄だけで）unchanged/duplicate、それ以外の同時刻相違（同時刻の訂正など）は推測せず、既存gateを保ってunchanged/staleを返し、gateに未確認の印（unconfirmed、P3-VM-AC04）を付ける。比べる時刻の欠けた報はP3-VM-D-MISSING=A（P3-VM-AC09(15)により統合担当が改訂）。newerでeffective・validUntil・periodsがすべて現行subjectと同一ならchanged/revisionOnly（gateだけを進めるgate-only revision）。どれかが変わればchanged/semantic（明示emptyによるunavailableやcancelledの解除を含む）。gateの無いsubject（未受信か7日retentionで回収済み）への取消は両者を区別せずchanged（effective=cancelled）とし、取消gateを作る",

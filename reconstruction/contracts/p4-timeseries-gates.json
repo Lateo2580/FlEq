@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "5ec950df3d41f9c1ef076b696f62f439d3da586981407ff556294c179096c492",
+    "sha256": "0d38bb9ed896a24da8637599fa28b9d64832e146c608e3d48cfbba2851f67088",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -318,7 +318,7 @@
         "referenceIds": [
           "P4-TG-AC02"
         ],
-        "behavior": "契約境界（印は公開の値を動かさない）。it は足さず、P3-VM-T03 の時系列の 1 本に足す。値を持つ官署に、同じ時刻で中身の違う報を受けさせ、印が記録に付き、displayChanges が空、contentRevision が同じ、公開の値が前と同じ（revision を含む）、前の revision で求めた詳細のページが返る事を見る。印の報の系列が記録と違う保存が読めない事も 1 行。記録の object を作り直しただけで版を引き継がない形で落ちる"
+        "behavior": "契約境界（印は公開の値を動かさない）。it は足さず、P3-VM-T03 の時系列の 1 本に足す。値を持つ官署に、同じ時刻で中身の違う報を受けさせ、印が記録に付き、displayChanges が空、contentRevision が同じ、公開の値が前と同じ（revision を含む）、前の revision で求めた詳細のページが返る事を見る。印の報の系列が記録と違う保存が読めない事も 1 行。先の期限の片付けで変わった別の官署の記録を、印を付ける受信で直列化しない事（AC02 (7)）も見る。記録の object を作り直しただけで版を引き継がない形で落ちる"
       },
       {
         "testId": "P4-TG-T05",
@@ -327,7 +327,7 @@
           "P4-TG-AC03",
           "P4-TG-AC04"
         ],
-        "behavior": "契約境界（消した形を読まない、落ちる順）。直した「T06 roundtrips…」の it で、capacityExceeded の記録が往復し、理由が coverageIncomplete の記録と、出典が null の記録は読めない事を見る。落ちる順は、今ある T06/T07 と P3-CC-T11 を、gates を外した状態で通して見る"
+        "behavior": "契約境界（消した形を読まない、落ちる順）。直した「T06 roundtrips…」の it で、capacityExceeded の記録が往復し、理由が coverageIncomplete の記録と、出典が null の記録と、effective が文字列でない記録は読めない事を見る。落ちる順は、今ある T06/T07 と P3-CC-T11 を、gates を外した状態で通して見る"
       }
     ],
     "requiredCommands": [

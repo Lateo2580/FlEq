@@ -97,7 +97,7 @@ describe("P3-UFP-AC01 public form", () => {
     const a = items["a-office"];
     const keep = { strings: a.strings, attributes: a.attributes, values: a.values, series: a.series, areas: a.areas, locals: a.locals,
       kinds: a.kinds, periods: a.periods };
-    const unavailable = (lastKnown: typeof keep | null): WeatherTimeseriesSubject => ({ ...a, subject: `normal/VPWP50/u-${lastKnown == null}`,
+    const unavailable = (lastKnown: typeof keep | null): WeatherTimeseriesSubject => ({ ...withStrings(a, `normal/VPWP50/u-${lastKnown == null}`, {}),
       effective: "unavailable", unavailableReason: "capacityExceeded", periods: [], validUntil: null, lastKnown });
     const withLast = timeseriesPublicSubject(unavailable(keep)), without = timeseriesPublicSubject(unavailable(null));
     expect(withLast).toMatchObject({ effective: "unavailable", unavailableReason: "capacityExceeded", periodCount: 0,
@@ -238,7 +238,7 @@ describe("P3-UFP-AC06 detail pages (owner side)", () => {
     const trainingPub = timeseriesPublicSubject(state.subjects[2]);
     expect(detail(state, { part: "current", id: trainingPub.id, revision: trainingPub.revision, page: 0 })).toMatchObject({ kind: "ok" });
     // 40 件は 32 + 8 に分かれ、長い官署名は 256 byte で切って印を付ける。
-    const many = { ...empty(), subjects: Array.from({ length: 40 }, (_all, at) => ({ ...carrier, subject: `normal/VPWP50/${at === 0 ? "あ".repeat(400) : `o-${at}`}` })) };
+    const many = { ...empty(), subjects: Array.from({ length: 40 }, (_all, at) => withStrings(carrier, `normal/VPWP50/${at === 0 ? "あ".repeat(400) : `o-${at}`}`, {})) };
     const firstPage = ok(detail(many, { part: "index", revision: "9", page: 0 })), secondPage = ok(detail(many, { part: "index", revision: "9", page: 1 }));
     if (firstPage.part === "index" && secondPage.part === "index") {
       expect(firstPage.entries).toHaveLength(32);

@@ -127,11 +127,11 @@ function collect(state: WeatherTimeseriesUnitState, wallTimeMs: number, monotoni
       const pending = item.expiryPending === true;
       if (item.validUntil != null && (pending || item.validUntil <= wallTimeMs)) {
         if (!verified) {
-          if (!pending) { kept = { ...item, expiryPending: true }; change(item, kept); marked = true; }
+          if (!pending) { kept = { ...item, expiryPending: true }; cache.set(kept, bytes(item) + PENDING_MARK_BYTES); change(item, kept); marked = true; }
         } else if (item.retainUntil > wallTimeMs || item.validUntil === item.retainUntil) {
           const { expiryPending: _pending, ...rest } = withoutMark(item);
           kept = { ...rest, ...EMPTY, effective: "noActiveItems" as const, validUntil: null, lapsed: true };
-          change(item, kept); expired.push(kept);
+          change(item, kept); expired.push(kept); bytes(kept); // 期限で変えた記録の byte はここで控える（上の保留の印も）。無いと後の別の官署の受信がこの記録を直列化する（P4-TG-AC02 (7)）
         }
       }
       if (verified && item.retainUntil <= wallTimeMs) { removed = true; change(kept, null, "retentionEnded", item.retainUntil); continue; }
@@ -392,7 +392,7 @@ function subjectRow(value: unknown): value is WeatherTimeseriesSubject {
   const item = object(value), source = object(item?.source), mark = object(item?.unconfirmed);
   return snapshot(value) && typeof item?.subject === "string" && item.subject !== ""
     && ["normal", "training", "test"].includes(String(item.operation))
-    && ["active", "noActiveItems", "cancelled", "unavailable"].includes(String(item.effective))
+    && typeof item.effective === "string" && ["active", "noActiveItems", "cancelled", "unavailable"].includes(item.effective)
     && (item.unavailableReason === null || item.unavailableReason === "capacityExceeded")
     && (item.lastKnown === null || snapshot(item.lastKnown))
     && (item.validUntil === null || finite(item.validUntil)) && finite(item.retainUntil)

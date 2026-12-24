@@ -311,6 +311,19 @@ describe("P2-A6 weather timeseries", () => {
       material: fixture(unknown, (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")) });
     expect([first(both.state).expiryPending, first(both.state).unconfirmed?.infoTypeRaw, both.displayChanges.map((change) => change.after?.unit === "U-F" && change.after.current),
       timeseriesPublicSubject(first(both.state)).revision]).toEqual([true, "訂正", [timeseriesPublicSubject(first(both.state))], String(active.state.contentRevision + 1)]);
+    // 受入条件（P4-TG-AC02 (7)）: 先の期限の片付けで変わったほかの官署の記録を、印を付ける受信で直列化しない。
+    const two = receive(active.state, fixture(unknown, (xml) => xml.replace(/<EditorialOffice>[^<]*</, "<EditorialOffice>other<"))).state;
+    for (const basis of ["unverified", "verified"] as const) {
+      const at = clock(first(active.state).validUntil!), due = reduceWeatherTimeseriesUnit(two, { kind: "deadline", clock: at, basis }).state;
+      const stringify = vi.spyOn(JSON, "stringify");
+      try {
+        const marked = reduceWeatherTimeseriesUnit(due, { kind: "receive", clock: at, basis,
+          material: fixture(unknown, (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")) });
+        expect(marked.state.subjects.map((item) => item.unconfirmed?.infoTypeRaw)).toEqual(["訂正", undefined]);
+        expect(stringify.mock.calls.flatMap(([value]) => value != null && typeof value === "object" && "retainUntil" in value ? [value] : []), basis)
+          .toEqual([first(marked.state)]);
+      } finally { stringify.mockRestore(); }
+    }
     // 実不具合の再発防止（K7 発注 2b の契約適合の見直し、P3-VM-AC04）: 印は記録が state から消えるまで残る。有効期間の終わりで予報が消えても、保存・復元の
     // 後も同じ印で、retainUntil で記録が消えると印も消える。
     const mark = first(held.state).unconfirmed, tick = (state: WeatherTimeseriesUnitState, at: number) =>
@@ -725,7 +738,7 @@ describe("P2-A6 weather timeseries", () => {
     expect(refused.outcomes).toEqual([]);
   });
 
-  // T06・P4-TG-T05: unavailable の記録は lastKnown を欠けなく往復し、作る所の無い理由と出典の無い記録は読まない。
+  // T06・P4-TG-T05: unavailable の記録は lastKnown を欠けなく往復し、作る所の無い理由・出典の無い記録・effective が文字列でない記録は読まない。
   it("T06 roundtrips capacity unavailable records without current periods and refuses the removed shapes", () => {
     const seed = receive(empty(), fixture(unknown)).state, old = first(seed);
     const lastKnown = { strings: old.strings, attributes: old.attributes, values: old.values,
@@ -740,7 +753,7 @@ describe("P2-A6 weather timeseries", () => {
       expect(first(restored.state)).toEqual(subject);
       expect(storedMeaning(first(restored.state).lastKnown!)).toEqual(xmlMeaning(fixture(unknown)));
     }
-    for (const removed of [{ unavailableReason: "coverageIncomplete" }, { source: null }])
+    for (const removed of [{ unavailableReason: "coverageIncomplete" }, { source: null }, { effective: ["unavailable"] }])
       expect(weatherTimeseriesUnitCodec.decode(JSON.parse(JSON.stringify({ ...saved, subjects: [{ ...subject, ...removed }] }))).kind).toBe("invalid");
   });
 
