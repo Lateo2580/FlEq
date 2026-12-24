@@ -248,7 +248,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
       const operation = patch.operation ?? "normal", name = officeOf(index), subject = `${operation}/VPWW56/${name}`;
       const reported = now - (200 - index) * 60_000;
       const source = { ...seed.source, operation, subject, reportDateTimeRaw: iso(reported) };
-      return patch.inactive ? { subject, operation, office: name, source, retainUntil: patch.retainUntil ?? reported + 6 * HOUR, effective: "ended" }
+      return patch.inactive ? { subject, operation, office: name, source, retainUntil: patch.retainUntil ?? reported + 48 * HOUR, effective: "ended" }
         : { ...seed, subject, operation, office: name, source, retainUntil: patch.retainUntil ?? reported + 48 * HOUR };
     };
     const report = (name: string, mark = "通常") => decodeFixture(F.soya, (xml) => status(mark)(office(name)(retime(iso(now))(xml))));
