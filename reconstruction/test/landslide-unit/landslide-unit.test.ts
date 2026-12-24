@@ -613,6 +613,24 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
       .toEqual([["normal", "desktop", "info", false], ["normal", "sound", "info", false], ["training", "desktop", "info", true]]);
   });
 
+  // acceptance: P4-ARN-AC04。宗谷と石狩は番号の先頭 2 桁が同じ 01 なので、2 桁でまとめると 0 になる。
+  it("P4-ARN-T03 acceptance / P4-ARN-AC04: the recovery info counts the other raised offices", () => {
+    const now = clock(T0), one = "レベル４土砂災害危険警報 1地域 / レベル３土砂災害警報 1地域 / レベル２土砂災害注意報 8地域";
+    // 石狩地方の市町村（札幌市・江別市ほか）に替えた写し。
+    const ishikari = (xml: string) => office("札幌管区気象台")(areas(["0110000", "0121700", "0122400", "0123100", "0123400", "0123500", "0130300", "0130400"].map((code, index) =>
+      ({ code, kind: ORIGINAL[index] })))(xml));
+    const take = (state: LandslideUnitState, change: (xml: string) => string, id: string) => receive(state, decodeXml(change(fixtureXml(F.soya)), id, "recovery"), now).state;
+    const infos = (state: LandslideUnitState) => recoveryNotices(emptyState(), state, now).intents.map((item) => [item.operation, item.channel, item.payload.body]);
+    const pair = (body: string) => ["desktop", "sound"].map((channel) => ["normal", channel, body]);
+    const soyaOnly = take(emptyState(), (xml) => xml, "soya");
+    expect(infos(soyaOnly)).toEqual(pair(one));
+    expect(infos(take(soyaOnly, ishikari, "ishikari"))).toEqual(pair(`${one} / ほか 1 府県`));
+    // 知らせ済みの版と、運用区分の違う報は数えない。
+    const noticed = take(recoveryNotices(emptyState(), soyaOnly, now), ishikari, "ishikari-2"), fresh = one.replace("8地域", "6地域");
+    expect(recoveryNotices(emptyState(), noticed, now).intents.slice(2).map((item) => item.payload.body)).toEqual([fresh, fresh]);
+    expect(infos(take(soyaOnly, (xml) => status("訓練")(ishikari(xml)), "ishikari-training"))).toEqual([...pair(one), ["training", "desktop", fresh]]);
+  });
+
   it("P3-ORDER-T02 contractBoundary / P3-VM-AC03: at the same time a cancel wins, Serial is not compared and a differing InfoType is held with a mark", () => {
     const first = ordered();
     const rows: [readonly [string, string], readonly [string, string], "cancel" | "duplicate" | "held"][] = [

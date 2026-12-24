@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "876f766ba353c1b49b6382d6a88938d12a21ff57841ce4b26244226b650aa551",
+    "sha256": "41da02259201bb27742b56b937f44977a0b1af1710e719089dc633094d62ea6d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -567,8 +567,8 @@
         "evidenceRefs": [
           "reconstruction/src/units/landslide/landslide-unit.ts:167 «80d10c94ad63762f»",
           "reconstruction/src/units/landslide/landslide-unit.ts:205 «b22311732c373e05»",
-          "reconstruction/src/units/weather-current/weather-current-notice.ts:260 «eb5e1634518000be»",
-          "reconstruction/src/units/weather-current/weather-current-notice.ts:263 «344536e421dbf184»"
+          "reconstruction/src/units/weather-current/weather-current-notice.ts:339 «eb5e1634518000be»",
+          "reconstruction/src/units/weather-current/weather-current-notice.ts:342 «344536e421dbf184»"
         ]
       },
       {

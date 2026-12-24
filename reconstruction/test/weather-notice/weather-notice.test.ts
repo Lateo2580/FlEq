@@ -22,7 +22,8 @@ const NOW = Date.parse("2026-08-30T12:00:00+09:00");
 const LIMIT = weatherCurrentUnitCodec.maxEnvelopeBytes!;
 const L5 = "18_00_01_260830_VPWW55_fukui_L5", DOWN = "18_00_01_260830_VPWW55_fukui_downgrade", RELEASE = "18_00_01_260830_VPWW55_fukui_release";
 const SWITCH = "18_00_01_260830_VPNO50_switch", NATIONAL = "15_18_01_250630_VPWS50", MATSUE = "15_17_01_251222_VPWW55", KYOTO = "15_16_02_251222_VPWW57";
-const NAMES: Readonly<Record<string, string>> = { "33": "レベル５大雨特別警報", "43": "レベル４大雨危険警報", "03": "レベル３大雨警報" };
+const NAMES: Readonly<Record<string, string>> = { "33": "レベル５大雨特別警報", "43": "レベル４大雨危険警報", "03": "レベル３大雨警報",
+  "35": "暴風特別警報", "48": "レベル４高潮危険警報" };
 
 const clock = (wallTimeMs = NOW, monotonicMs = 0) => ({ wallTimeMs, monotonicMs });
 const empty = (): WeatherCurrentUnitState => initialUnits["U-W"];
@@ -78,15 +79,19 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     const raised = receive(empty(), decode(L5, "VPWW55"));
     expect(raised.intents.map((item) => [item.channel, item.payload.level, item.priorityGroup, item.payload.title])).toEqual(
       ["desktop", "sound"].map((channel) => [channel, "critical", "other", "大雨特別警報（福井県）"]));
-    expect(String(raised.intents[0].payload.body).startsWith("大雨特別警報 福井県嶺北")).toBe(true);
+    expect(raised.intents[0].payload.body).toBe("大雨特別警報 福井県 福井市、大野市、勝山市 / 大雨危険警報 福井県 坂井市、永平寺町");
     const lowered = receive(raised.state, decode(DOWN, "VPWW55"));
     expect([lowered.intents, receive(lowered.state, decode(RELEASE, "VPWW55")).intents]).toEqual([[], []]);
     expect(shape(receive(empty(), decode(L5, "VPWW55", training, "training")).intents)).toEqual([["desktop", "critical"]]);
     // P3-USD-AC02 (3): 空の U-W に引下げだけを受けると、「特別警報から危険警報」の区域は数えず、直前も危険警報の坂井市・永平寺町だけで 1 件。
     const bodies = (change: (xml: string) => string, inputId: string) => receive(empty(), decode(DOWN, "VPWW55", change, inputId)).intents.map((item) => item.payload.body);
-    expect(bodies((xml) => xml, "cold")).toEqual(["大雨危険警報 福井県坂井市、福井県永平寺町"]);
+    expect(bodies((xml) => xml, "cold")).toEqual(["大雨危険警報 福井県 坂井市、永平寺町"]);
     // P3-USD-AC01 (5): 同じ区域の Item が 2 つなら、受理が採った後の行で読む（嶺北の後に「発表」の 43 の Item を足すと嶺北が上がる）。
-    expect(bodies((xml) => xml.replace(/(<Body[\s\S]*?<Code>180010<\/Code>[\s\S]*?<\/Item>)/, "$1<Item><Kind><Name>レベル４大雨危険警報</Name><Code>43</Code><Status>発表</Status></Kind><Area><Name>嶺北</Name><Code>180010</Code></Area></Item>"), "duplicate")).toEqual(["大雨危険警報 福井県嶺北"]);
+    // 本文は市町村だけなので（P4-ARN-AC05 (3)）、嶺北が上がった事は targets で見る。
+    const raisedAreas = (change: (xml: string) => string, inputId: string) => receive(empty(), decode(DOWN, "VPWW55", change, inputId)).intents
+      .map((item) => Array.isArray(item.payload.targets) && item.payload.targets.some((target) => Array.isArray(target) && target[2] === "180010"));
+    expect(raisedAreas((xml) => xml, "cold-areas")).toEqual([false]);
+    expect(raisedAreas((xml) => xml.replace(/(<Body[\s\S]*?<Code>180010<\/Code>[\s\S]*?<\/Item>)/, "$1<Item><Kind><Name>レベル４大雨危険警報</Name><Code>43</Code><Status>発表</Status></Kind><Area><Name>嶺北</Name><Code>180010</Code></Area></Item>"), "duplicate")).toEqual([true]);
     // P3-USD-AC01 (2): 外すのは L4 の行だけ。嶺北を 43 で受けた後、新しい版が同じ区域を Code 33（Status は引下げのまま）にすると L5 に上がって鳴る。
     const toL5 = (xml: string) => { const at = xml.lastIndexOf("<Code>43</Code>", xml.indexOf("<Code>180010</Code>", xml.indexOf("<Body"))); return retime("2026-08-30T11:50:00+09:00")(xml.slice(0, at) + "<Code>33</Code>" + xml.slice(at + 15)); };
     expect(shape(receive(receive(empty(), decode(DOWN, "VPWW55", (xml) => xml, "before-l5")).state, decode(DOWN, "VPWW55", toL5, "to-l5")).intents)).toEqual([["desktop", "critical"], ["sound", "critical"]]);
@@ -318,6 +323,71 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     expect(() => weatherCurrentUnitCodec.encode(fits)).not.toThrow();
     const over = padded(LIMIT - mark - reserved(padded(0)) + 1);
     expect(row(empty(), over, at)).toBe(over);
+  });
+
+  // regression: P4-ARN-AC01・AC02・AC07（台帳 166 の W-16、P6-32、2026-09-21 14:23 の市町村の抜け）。
+  it("P4-ARN-T01 regression / P4-ARN-AC01・AC02・AC07: the title names the forecast area from the code table and the body lists the raised municipalities", () => {
+    const TIME = "2026-08-30T10:00:00+09:00", KANAGAWA = ["140012", "1413000", "1420100", "1420500"];
+    const only = (...codes: readonly string[]) => (area: string) => codes.includes(area) ? "43" : undefined;
+    const notice = (codeOf: (area: string) => string | undefined, id: string, change: (xml: string) => string = (xml) => xml) => {
+      const [desktop] = receive(empty(), decodeXml(change(national(codeOf, TIME)), "VPWS50", id)).intents;
+      return { title: String(desktop.payload.title), body: String(desktop.payload.body), prefectures: prefecturesOf(desktop) };
+    };
+    const rows: readonly (readonly [string, readonly string[], (xml: string) => string, string, string, readonly string[]])[] = [
+      ["市町村 2 つ", ["0110000", "0121000"], (xml) => xml, "石狩地方ほか", "石狩地方 札幌市、空知地方 岩見沢市", ["01"]],
+      ["北海道の広い区域", ["016010", "016020"], (xml) => xml, "石狩地方ほか", "石狩地方、空知地方", ["01"]],
+      ["鹿児島", ["460010", "460040"], (xml) => xml, "奄美地方ほか", "奄美地方、鹿児島県（奄美地方除く）", ["46"]],
+      ["沖縄", ["471010"], (xml) => xml, "沖縄本島地方", "沖縄本島地方", ["47"]],
+      ["湘南と 3 市", KANAGAWA, (xml) => xml, "神奈川県", "神奈川県 川崎市、横須賀市、藤沢市", ["14"]],
+      ["大阪府だけ", ["270000"], (xml) => xml, "大阪府", "大阪府", ["27"]],
+      ["名前は報の字", KANAGAWA, (xml) => xml.replace(/(<Name>神奈川県)(<\/Name>\s*<Code>140000<\/Code>)/g, "$1（試験）$2"), "神奈川県（試験）", "神奈川県（試験） 川崎市、横須賀市、藤沢市", ["14"]],
+      ["表に無い番号", ["0121401"], (xml) => xml.replace(/(<Warning type="気象警報・注意報（市町村等）">)/, "$1<Item><Kind><Name>レベル４大雨危険警報</Name><Code>43</Code><Status>発表</Status></Kind><Area><Name>試験市</Name><Code>0121401</Code></Area></Item>"),
+        "宗谷地方", "宗谷地方 試験市", ["01"]],
+    ];
+    for (const [index, [label, codes, change, place, body, prefectures]] of rows.entries())
+      expect(notice(only(...codes), `row-${index}`, change), label).toEqual({ title: `大雨危険警報（${place}）`, body: `大雨危険警報 ${body}`, prefectures });
+    // 512 字に入らない時（AC07）: 埼玉・東京・長野がレベル 5。書いた名前の数＋n が、上がった市町村の数。
+    const cities = [...text(NATIONAL).matchAll(/<Code>((?:11|13|20)\d{5})<\/Code>/g)].map(([, code]) => code);
+    const heavy = byPrefecture({ 11: "33", 13: "33", 20: "33" });
+    for (const [id, light, tail] of [["ishikawa", (area: string) => area.startsWith("17"), "19 市町村"], ["kagoshima", (area: string) => area === "460100", "1 地域"]] as const) {
+      const { body } = notice((area) => heavy(area) ?? (light(area) ? "43" : undefined), id), [first, last, ...more] = body.split(" / ");
+      const names = first.split("、"), rest = /^ほか (\d+) 市町村$/.exec(names.pop() ?? "");
+      expect([body.length <= 512, last, more, names.length + Number(rest?.[1])], id).toEqual([true, `大雨危険警報 ${tail}`, [], new Set(cities).size]);
+    }
+  });
+
+  // acceptance: P4-ARN-AC03・AC07。
+  it("P4-ARN-T02 acceptance / P4-ARN-AC03・AC01・AC07: the recovery info names every raised kind with its municipalities counted and its forecast areas", () => {
+    const bodies = (open: WeatherCurrentUnitState, adopted: WeatherCurrentUnitState, live = open) => {
+      const row = weatherCurrentUnit.recoveryNotices;
+      if (row == null) throw new Error("U-W has no recoveryNotices");
+      return row(open, adopted, { recoveryId: "r", clock: clock(), basis: "verified", live, card: null }).intents
+        .filter((item) => item.payload.recovered === true).map((item) => String(item.payload.body));
+    };
+    const twice = (body: string) => [body, body];
+    const recovered = (state: WeatherCurrentUnitState, codeOf: (area: string) => string | undefined, id: string) =>
+      receive(state, decodeXml(national(codeOf, "2026-08-30T10:00:00+09:00"), "VPWS50", id, "recovery")).state;
+    const only = (...codes: readonly string[]) => (area: string) => codes.includes(area) ? "43" : undefined;
+    const fukui = receive(empty(), decode(L5, "VPWW55", (xml) => xml, "rec-fukui", "recovery")).state;
+    expect(bodies(empty(), fukui)).toEqual(twice("大雨特別警報 3地域（福井県） / 大雨危険警報 2地域（福井県）"));
+    // 木津川市・和束町・精華町・大阪市・生駒市。
+    expect(bodies(empty(), recovered(empty(), only("2621400", "2636500", "2636600", "2710000", "2920900"), "kansai")))
+      .toEqual(twice("大雨危険警報 5地域（京都府、大阪府、奈良県）"));
+    const wide = receive(empty(), decodeXml(national(only("260000", "260010"), "2026-08-30T09:00:00+09:00"), "VPWS50", "wide")).state;
+    expect(bodies(wide, recovered(wide, only("260000", "260010", "2621400", "270000"), "after-wide"))).toEqual(twice("大雨危険警報 2地域（京都府、大阪府）"));
+    expect(bodies(empty(), recovered(empty(), only("0110000", "0121400"), "hokkaido"))).toEqual(twice("大雨危険警報 2地域（宗谷地方、石狩地方）"));
+    // 512 字に入らない時: 重い種類の名前から残し、3 種類とも名前と数は残る。
+    const nationwide = [...text(NATIONAL).matchAll(/<Warning type="気象警報・注意報（府県予報区等）">[\s\S]*?<\/Warning>/g)].flatMap(([block]) =>
+      [...block.matchAll(/<Area>\s*<Name>([^<]*)<\/Name>\s*<Code>(\d+)<\/Code>/g)].map(([, name, code]) => ({ name, code })))
+      .sort((left, right) => Number(left.code) - Number(right.code)).map((item) => item.name);
+    const [full] = bodies(empty(), recovered(empty(), (area) => area.length === 6 ? "33" : area.startsWith("26") ? "48" : "35", "nationwide"));
+    const [rain, wind, tide, ...more] = full.split(" / ");
+    expect([full.length <= 512, nationwide.length, rain, tide, more]).toEqual([true, 64, `大雨特別警報 64地域（${nationwide.join("、")}）`, "高潮危険警報 26地域", []]);
+    const listed = /^暴風特別警報 1746地域（(.+)、ほか (\d+) 府県）$/.exec(wind);
+    expect((listed?.[1].split("、").length ?? 0) + Number(listed?.[2])).toBe(63);
+    // 受信中に同じ段を知らせた後の取り直しは 0 件のまま。
+    const live = receive(empty(), decode(L5, "VPWW55")).state;
+    expect(bodies(empty(), receive(live, decodeXml(national(asFukui("33"), "2026-08-30T08:00:00+09:00"), "VPWS50", "same", "recovery")).state, live)).toEqual([]);
   });
 
   // contractBoundary: AC11（P3-C10-T07 の形。人工の intent の代わりに本物の電文から U-W が作った intent）。
