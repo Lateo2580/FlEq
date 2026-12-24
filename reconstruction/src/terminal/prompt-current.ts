@@ -10,8 +10,8 @@ import { width } from "./format";
 
 // P3-TERMINAL-PROMPT-001: 入力の行の現況。今も有効かは view の値だけで決める（時計で判定しない、AC08 (2)）。
 type Band = "top" | "warning" | "caution";
-// text は行の字の全部、kind はその頭の区分の字（太字にする所）。同じ字のまとめは text で比べる。
-type PromptItem = Readonly<{ band: Band; kind: string; text: string }>;
+// text は行の字の全部、kind はその頭の区分の字（太字にする所）。同じ字のまとめは text で比べる。number は後ろの「1/3」で、付けない項目には無い。
+type PromptItem = Readonly<{ band: Band; kind: string; text: string; number?: string }>;
 type PromptUnit = "U-T" | "U-N" | "U-V" | "U-W" | "U-R" | "U-L";
 // AC01: 載せる 6 unit だけを読む（U-E・U-Q は型でも読めない）。
 type PromptMirror = Readonly<Record<PromptUnit, Readonly<{ view: RuntimeUnitView }>>>;
@@ -79,18 +79,35 @@ function itemsOf(view: RuntimeUnitView): readonly PromptItem[] {
   }
 }
 
-// AC06 (4)(5): view の参照が同じ unit は memo の項目を使い、読まない。AC02: 最も重い段だけを、同じ字をまとめて返す。
+// AC02: 最も重い段だけを、同じ字をまとめて返す。
+function heaviest(rows: readonly PromptItem[]): readonly PromptItem[] {
+  const band = BANDS.find((candidate) => rows.some((row) => row.band === candidate));
+  return [...new Map(rows.filter((row) => row.band === band).map((row) => [row.text, row])).values()];
+}
+// P4-PTS-AC01 (2)(4)(5): 区分の字が混ざる時に数を取り違えないよう、区分ごとに数える。
+function tsunamiSummary(areas: readonly PromptItem[]): PromptItem {
+  if (areas.length === 1) return areas[0];
+  const counts = new Map<string, number>();
+  for (const { kind } of areas) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  return { band: areas[0].band, kind: areas[0].kind, text: [...counts].map(([kind, count]) => `${kind} ${count}区域`).join("・") };
+}
+
+// AC06 (4)(5): view の参照が同じ unit は memo の項目を使い、読まない。返すのは回す順の項目の枠。
 function currentItems(mirror: PromptMirror, memo: WeakMap<RuntimeUnitView, readonly PromptItem[]>): readonly PromptItem[] {
-  const rows = UNITS.flatMap((unit) => {
+  const rowsOf = (unit: PromptUnit): readonly PromptItem[] => {
     const { view } = mirror[unit];
     const known = memo.get(view);
     if (known != null) return known;
     const built = itemsOf(view);
     memo.set(view, built);
     return built;
-  });
-  const band = BANDS.find((candidate) => rows.some((row) => row.band === candidate));
-  return [...new Map(rows.filter((row) => row.band === band).map((row) => [row.text, row])).values()];
+  };
+  const items = heaviest(UNITS.flatMap(rowsOf)), tsunami = heaviest(rowsOf("U-T"));
+  const numbered = items.length > 1 ? items.map((row, index) => ({ ...row, number: `${index + 1}/${items.length}` })) : items;
+  if (tsunami.length === 0 || tsunami[0].band === items[0].band) return numbered;
+  // P4-PTS-AC02 (2): 最も重い段が何件あっても津波の字が 10 秒に 1 回出るように、1 つおきに挟む。
+  const summary = tsunamiSummary(tsunami);
+  return numbered.flatMap((row) => [row, summary]);
 }
 
 const noPaint: Paint = (_role, text) => text;
@@ -102,8 +119,8 @@ function promptFrame(items: readonly PromptItem[], forms: PromptForms, columns: 
   const lead = (ink: Paint, text: string): string => forms.mark == null ? ink(forms.role, text) : `${ink(forms.mark, text.slice(0, 1))}${ink(forms.role, text.slice(1))}`;
   if (items.length === 0) return wrap(lead(paint, forms.full));
   const framed = (ink: Paint, head: string, index: number): string => {
-    const { band, kind, text } = items[index], role = BAND_ROLES[band].rule;
-    return wrap(`${lead(ink, head)} ${ink("strong", ink(role, kind))}${ink(role, text.slice(kind.length))}${items.length > 1 ? ` ${ink("dim", `${index + 1}/${items.length}`)}` : ""}`);
+    const { band, kind, text, number } = items[index], role = BAND_ROLES[band].rule;
+    return wrap(`${lead(ink, head)} ${ink("strong", ink(role, kind))}${ink(role, text.slice(kind.length))}${number == null ? "" : ` ${ink("dim", number)}`}`);
   };
   // 幅は色と太字の符号を含まない字で数える（Q-TO6-COLOR）。
   const fits = (head: string): boolean => items.every((_, index) => width(framed(noPaint, head, index)) < columns);
