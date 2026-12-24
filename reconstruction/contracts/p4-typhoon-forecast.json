@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "45c22c582149c1d50c34273b195fb4bdae3c42a4049d620bcc51d450f8a313a9",
+    "sha256": "14f642d5849dfd5a4c29e4cefc15397c7ed60a6415a28c48d97040ee93b15028",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -340,7 +340,7 @@
         "referenceIds": [
           "P4-TF-AC02"
         ],
-        "behavior": "契約境界。typhoon-unit.test.ts に 1 本。T01 の 1 通目の後、11 時間後の毎時の写しを 1 通入れ、12 時間の 1 ミリ秒前と 12 時間へ時計を進める。前は変わらず、12 時間で欄だけが外れ、変化 1 件・通知 0、実況は残る。欄の期限の予約は、通知の待ちの期限を過ぎた時刻で期限の処理を 1 回当て、待ちを空にしてから nextDeadline で見る。同じ 12 時間を unverified で当てると、記録は中身を持ったまま保留の印が付き、view から予報が外れる。もう 1 回当てると同じ状態の参照が返る。その後に unverified で受けた毎時の写しでも、保存して復元しても view に戻らず、次に verified を当てると、時計が期限より前へ直っていても中身が消える。awaiting では何も変わらない。印の無い保存を 12 時間の後に verified で復元しても欄が無い"
+        "behavior": "契約境界。typhoon-unit.test.ts に 1 本。T01 の 1 通目の後、11 時間後の毎時の写しを 1 通入れ、12 時間の 1 ミリ秒前と 12 時間へ時計を進める。前は変わらず、12 時間で欄だけが外れ、変化 1 件・通知 0、実況は残る。欄の期限の予約は、通知の待ちの期限を過ぎた時刻で期限の処理を 1 回当て、待ちを空にしてから nextDeadline で見る。同じ 12 時間を unverified で当てると、記録は中身を持ったまま保留の印が付き、view から予報が外れる。もう 1 回当てると同じ状態の参照が返る。その後に unverified で受けた毎時の写しでも、保存して復元しても view に戻らず、次に verified を当てると、時計が期限より前へ直っていても中身が消える。awaiting では何も変わらない。印の無い保存を 12 時間の後に verified で復元しても欄が無い。解析の期限も過ぎた時刻に unverified で復元すると、解析と予報の両方に保留の印が付く"
       },
       {
         "testId": "P4-TF-T03",

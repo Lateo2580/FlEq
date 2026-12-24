@@ -882,6 +882,9 @@ describe("P4-TYPHOON-FORECAST-001 U-Y retained forecast", () => {
       return next == null ? null : next.expiryPending === true;
     })).toEqual([false, true, null]);
     expect("forecast" in activeAnalysis(restored(quiet.state, due, "verified"), TC1725)).toBe(false);
+    // 解析の期限（最後の報から 12 時間）も一緒に過ぎた unverified では、解析と予報の両方に保留の印が付く。
+    const both = activeAnalysis(restored(quiet.state, reported + 23 * HOUR, "unverified"), TC1725);
+    expect([both.expiryPending, both.forecast?.expiryPending]).toEqual([true, true]);
   });
 
   // 受入条件 P4-TF-AC03・AC04 (1)。拒否の側は P3-C14-T01。
@@ -897,7 +900,7 @@ describe("P4-TYPHOON-FORECAST-001 U-Y retained forecast", () => {
     expect([warned(analysis), warned(both), analysis.intents.length, both.intents.length]).toEqual([WARN, WARN, 2, 2]);
     // 保存を読み戻すと同じ値で、先に入れた別の台風も戻る。
     const back = readBack(both.state);
-    expect([back.analysis, back.probability]).toEqual([both.state.analysis, both.state.probability]);
+    expect([back.analysis, back.probability, back.intents]).toEqual([both.state.analysis, both.state.probability, both.state.intents]);
     expect(back.analysis.map((item) => item.subject)).toEqual([TC2001, TC2606]);
     // 全角・小数・11 桁も受け、番号の無い報には印を付けない。次の報の番号が読めれば印は外れる。
     for (const bad of ["１２", "1.5", "12345678901"]) expect([bad, activeAnalysis(sendXml(emptyState(), analysisXml({ serial: bad }), "VPTW60").state, TC2606).unreadable != null]).toEqual([bad, true]);

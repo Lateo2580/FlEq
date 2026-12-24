@@ -507,7 +507,7 @@ function sweep<T extends Rec>(values: readonly T[], now: number, verified: boole
     if (item.effective === "active" && (item.expiryPending === true || deadlineOf(item) <= now)) {
       if (!verified) {
         if (item.expiryPending === true) return [item];
-        const marked: T = { ...item, expiryPending: true };
+        const marked: T = { ...aged(item, now, "unverified"), expiryPending: true };
         changes.push([item, marked, "expired", deadlineOf(item)]);
         return [marked];
       }
