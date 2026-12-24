@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "991a6bd6941000b27b6ac20986d5e3975f3b0c47",
-    "sha256": "5866a7c4519ba6e088f58fc198966e963a6fa4e3d4bd1b06b7f8baa40551e97d",
+    "sha256": "53e5f5abe95756df9f39a9fd18e540f375b806447835c3ad377c908ea39a8907",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -54,7 +54,7 @@
     "contractId": "P4-NOTICE-SHARE-001",
     "mode": "implementation",
     "objective": "通知の「待ち」（作ってから出し終えるまで、分野ごとに持つ一覧）を扱う同じ処理の写しを、1 か所に寄せる。今は、上限（128 件・131,072 byte）に収める処理が 9 つの分野に、出した結果を一覧へ写す処理が 7 つの分野に、ほぼ同じ字で書いてある。落とす順を 1 つ変えるにも 9 か所を同じに直す事になり、1 か所忘れると、その分野だけ違う通知が落ちる。寄せる前と後で、利用者に見える動き・保存の形・通知の順は変えない。合わせて、1 件の取消・引き下げ・期限で、ほかの待ちまで消えない事を見る試験を足す。発注は 1 つ。前提: main 45bc0d76 の形で書く。先に入る事が要る契約は無い。待っている重い通知を残す・先に出す直し（P4-NOTICE-QUEUE-001）は、この契約の後に入る",
-    "baseOid": "unassigned",
+    "baseOid": "463df740cd29829a95ec3d40e99af254162fa7e0",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
