@@ -1,0 +1,352 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "eb4657ec56188bb866adc27ad772486518ef9f336331a7dec31063e990e08dbf",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-L48-D-BORDER",
+        "kind": "作者",
+        "A": "記録の無い官署へ遅れて届いた土砂の報を受ける境を、発表から 6 時間から、表示と同じ 48 時間に替える。土砂と気象を 1 か所にまとめるのは後の契約",
+        "B": "はじめから統合",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 2 の答え「先に 48 時間、後で統合」。P3-C10-ACTIVE-EXPIRY=C（作者、2026-10-10 朝）のうち「遅れて届いた報の扱いはAと同じ（6時間）」だけを替える。表示の 48 時間と、期限切れの記憶の 54 時間は変えない",
+        "reason": "6 日の実配信で、レベル 4 の続報の間隔が 6 時間を越えた数は 183 のうち 12（最長 22.6 時間）。12 分野で、表示の長さと受ける境が違うのは土砂だけ"
+      },
+      {
+        "id": "P4-L48-D-TESTS",
+        "kind": "作者",
+        "A": "今の動きを守る試験を、同じ所を直す契約に付けて足す（候補 31・35・44・47 の土砂の分）",
+        "B": "足さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 5 の問い 2 の答え「全部足す」",
+        "reason": "足す前に全部の試験へ流し、その壊し方で落ちる試験がもうあれば足さない。足した後に、その壊し方で落ちる事を 1 回見る"
+      },
+      {
+        "id": "P4-L48-D-DEAD",
+        "kind": "作者",
+        "A": "呼ばれない関数と、書くだけの印を、同じ所を直す時に消す（候補 50 の土砂の分）",
+        "B": "残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 5 の問い 10 の答え「同じ所を直す時だけ」",
+        "reason": "受ける境の関数の隣にある。残すと、土砂の通知が名前の変化でも鳴るように読める"
+      },
+      {
+        "id": "P4-L48-D-MEMORY",
+        "kind": "統合担当",
+        "A": "解除・取消の記憶も 48 時間にする（受ける境と同じ定数のまま）",
+        "B": "受ける境だけを 48 時間にし、解除・取消の記憶は 6 時間のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B では、12:00 の解除の記憶が 18:00 に消えた後、11:00 発表のレベル 4 が 18:30 に遅れて届くと、終わった警報がカードとデスクトップ通知に出る。境と記憶が同じ長さなら、記憶が消えた時には、それより古い報も必ず境を過ぎている。見直しで試した写しも、作者へ見せた数も A の形"
+      },
+      {
+        "id": "P4-L48-D-VERSION",
+        "kind": "統合担当",
+        "A": "土砂の保存の版を次へ上げ、前の版の保存は読まない。消す手順は、P4-CHECKPOINT-UNREADABLE-001 が先に入っていない時だけ配送に書く",
+        "B": "版を上げない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。消す手順が要る時は P3-MIG-AC02 (2) のとおり。作者には聞いていない）",
+        "reason": "解除・取消の記録は「消す時刻＝発表＋6 時間」の等式で確かめて読む。版を上げないと、解除の記録が 1 件でもある前の保存は中身の誤りとして全部捨てられ、無ければ読める。版で分ければ、どの保存を読まないかが中身によらず決まる"
+      },
+      {
+        "id": "P4-L48-D-CROSS",
+        "kind": "統合担当",
+        "A": "P4-TR-T03 の「採用を待つ間に 6 時間の境をまたぐ」場面は消す",
+        "B": "48 時間の境に書き直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "48 時間の境は、レベル 5 の表示の期限と重なる。またいだ時に変わるのは、端末の「（再取得）」のブロックが 1 つ出るか出ないかだけ（AC04 (5)）で、どちらでも続いている警報は消えない。「記録が押し出されても解除を出す」決まりは、同じ試験の (h) の火山が見る"
+      },
+      {
+        "id": "P4-L48-D-WITHDRAW",
+        "kind": "統合担当",
+        "A": "発表から 48 時間を過ぎて届いた新しい報は、手元の警報が期限切れの記憶に替わった後でも、待っている通知を外す",
+        "B": "手元の警報がまだ見えている時だけ外す（今の条件のまま）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B では、境の直前に受けたレベル 5 の通知が待っている間（長くて 3 分）に解除が届くと、解除の後に最も重い通知と音が出る。条件を 1 つ減らすだけで済む"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-L48-READ",
+        "status": "closed",
+        "source": "2026-12-24 の起草（main 45bc0d76 の木を読んだだけ。試験は流していない）と、見直しのパート 4 の写し（受ける境と記憶の定数 1 つだけを 48 時間にした形）の結果",
+        "closed": "(1) 写しで流した landslide-unit・recovery・expiry-form のうち、期待が変わったのは P3-C10-T03・P4-RL-T01・P4-TR-T03 の 3 本だけ。写しは版を上げていない (2) 6 日の実配信・見本・試験の電文を順に流した結果は、行の差 0 (3) 取り直しが土砂の本文を取る範囲は発表から 54 時間なので、48 時間の境に足りる。範囲は変えない (4) 実配信の土砂 652 通は全部「発表」で、取消は 0。気象庁の解説資料も「発表」か「訂正」だけを書く (5) 製品の期限の処理は、受ける前に期限の来た記録を外す。境と表示が同じ長さになるので、時計を確かめた後の製品では「まだ見えている警報を、届いた時に期限を過ぎている解除が消す」列は起きない。unit に直に流す試験では起こせる。替わりに、期限切れの記憶に替わった後の解除が待っている通知を外さない列が起きるので、AC09 で直す（写しでは直していない）"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-LANDSLIDE-48H-001",
+    "mode": "implementation",
+    "objective": "土砂の警報を、発表から 48 時間までは遅れて受けても出す。今は、記録の無い官署の報が発表から 6 時間を過ぎていると「終わった」と扱い、保存なしの起動で、続いているレベル 4 がカードにも通知にも出ない。受ける境と、解除・取消の記憶を、どちらも表示と同じ 48 時間にする。直すのは定数 1 つと、期限を過ぎて届いた報が待っている通知を外す条件 1 つ（AC09）、それに伴う保存の版・試験・字。画面へ送る値の形と、取り直しで取る電文の範囲は変えない。あわせて、今の動きを守る試験を土砂の分だけ足し、呼ばれない関数を消す。発注は 1 つ。P4-TEST-UPKEEP-001（試験の手入れ）の発注 1 が先に入っていれば、試験の空の状態は製品の値から取る形なので触らない。土砂を気象の値にまとめる契約（WARNING-UNION）より先に入れる",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p3-landslide-unit.json",
+      "reconstruction/contracts/p3-landslide-unit-002.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p3-operation-capacity.json",
+      "reconstruction/contracts/p3-migration.json",
+      "reconstruction/contracts/p4-terminal-recovered-warning.json",
+      "reconstruction/contracts/p4-removal-loss.json",
+      "reconstruction/src/recovery/recovery.ts",
+      "reconstruction/test/landslide-unit/landslide-fixture.ts",
+      "reconstruction/test/expiry-form/expiry-form.test.ts",
+      "reconstruction/contracts/p4-landslide-48h.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/units/landslide/landslide-unit.ts",
+      "reconstruction/src/domains/landslide/landslide.ts（読む所の無い解除の印だけ）",
+      "reconstruction/contracts/p3-landslide-unit.types.ts（保存の版の字と、解除・取消の記録を消す時刻のコメントだけ）",
+      "reconstruction/src/runtime/owner-runtime.ts（initialUnits の U-L の版の字だけ。行の数を変えない）",
+      "reconstruction/src/terminal/material.ts（6 時間と書いたコメント 2 か所だけ。行の数を変えない）",
+      "reconstruction/test/landslide-unit/landslide-unit.test.ts",
+      "reconstruction/test/recovery/recovery-adopt.test.ts（P4-TR-T03 の (d) とその続きだけ）",
+      "reconstruction/test/landslide-unit/landslide-fixture.ts・reconstruction/test/shared-runtime/shared-runtime.test.ts（保存の版の字だけ。P4-TEST-UPKEEP-001 で製品の値から取る形になっていれば触らない）",
+      "reconstruction/test/landslide-unit/landslide-host.test.ts（P4-TEST-UPKEEP-001 で消えていなければ、一括の期限の測定の 6 時間を 48 時間にするだけ）",
+      "統合担当だけ（配送の commit）: P4-L48-AC08 の字の改め（reconstruction/tools/corpus/sequences.json の期待の字と引用を含む）と、改めた file の meta.sha256、行がずれた引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M07",
+      "B12"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-UNIT-L-001",
+      "P3-UNIT-L-002",
+      "P3-EXPIRY-FORM-001",
+      "P3-OPERATION-CAPACITY-001",
+      "P3-MIGRATION-001",
+      "P4-TERMINAL-RECOVERED-WARNING-001",
+      "P4-REMOVAL-LOSS-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-landslide-unit.types.ts#LandslideCurrent",
+      "reconstruction/contracts/p3-landslide-unit.types.ts#LandslideUnitState",
+      "reconstruction/contracts/p3-landslide-unit.types.ts#PersistedLandslideUnit",
+      "reconstruction/contracts/p3-landslide-unit.types.ts#LandslideUnitCodec"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__15_16_01_241031_VPWW56",
+      "test__fixtures__synthetic_VPWW56_correction",
+      "test__fixtures__synthetic_VPWW56_cancel",
+      "test__fixtures__18_00_01_260603_VPWW56_kagawa_release"
+    ],
+    "sequenceIds": [
+      "O01",
+      "O03",
+      "O07"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [
+      {
+        "id": "P4-L48-SEM-01",
+        "target": "解除・取消の記録（事実を持たない記憶）と、記録の無い官署の報を受ける境",
+        "limit": 48,
+        "unit": "hours from the source ReportDateTime",
+        "rule": "ちょうど 48 時間は過ぎた側。再起動・再受信で延ばさない。P3-C10-SEM-01 の 6 時間を置き換える。表示の 48 時間と期限切れの記憶の 54 時間（P3-C10-SEM-02・P3-EF-AC05）は変えない",
+        "source": "作者の答え「先に 48 時間、後で統合」、P4-L48-D-MEMORY"
+      }
+    ],
+    "deliveryDeadlines": [],
+    "retentionLimits": [
+      {
+        "id": "P4-L48-RET-01",
+        "target": "官署の記録（見える警報・解除と取消の記憶・期限切れの記憶の合計）",
+        "limit": 128,
+        "unit": "subjects, normal/training/test combined",
+        "source": "P3-C10-RET-01 のまま。記憶が 8 倍長く残っても、越えた時に外す順は変わらない: 期限の過ぎた記録、見えない記録、訓練・試験、本番の見える警報の順で、それぞれ発表の古い順（P3-C10-CAPACITY、P3-OPCAP-AC01）。見えない記録が 1 件でもあれば、見える警報より先に外れる。128 件が全部見える警報の時に、記録の無い官署の解除・取消が届くと、見える警報のうち上の順で先の 1 件が外れる。届いた時に発表から 6 時間を過ぎて 48 時間未満の解除・取消でもそうなる（前は、記録に入らず何も外さなかった）。全国の府県予報区等は 64 なので、本番の官署だけでは 128 に届かない（P3-C10-CAPACITY）"
+      }
+    ],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-L"
+    ],
+    "persistedFields": [
+      "U-L の schemaVersion を 1 つ上げる（main 45bc0d76 では p3-landslide-unit-v8 なので v9。先の契約が上げていれば、その次）。欄は足さず、消さない",
+      "解除・取消の記録の retainUntil は source の ReportDateTime＋172,800,000 ms（前は＋21,600,000 ms）。読み戻しも同じ等式で確かめる"
+    ],
+    "nonPersistedFields": [
+      "前の版の保存は読まない（移行は作らない。P3-MIG-AC02 (2)、作者裁定「P5 の前は初期化してよい」）"
+    ],
+    "outOfScope": [
+      "土砂と気象の値を 1 か所にまとめる事（WARNING-UNION の契約）",
+      "特別警報の終了の報知 VPNO50 を使わない事（WARNING-END の契約）",
+      "取り直しが受信の最後の 1 通だけを取る決まり（台帳 150）と、取る範囲の 54 時間",
+      "取り直しの確認の印の決まり。6 時間を過ぎた報を落とした時に未確認にする案（パート 3 の候補 27）は、本契約の答えに替わったので作らない",
+      "待っている重い音を軽い続報で消さない直し（NOTICE-QUEUE の契約）",
+      "通知の題と本文の字（NOTICE-TEXT の契約）",
+      "期限切れの記憶の 54 時間と、ほかの分野の期限"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-L48-AC01",
+        "requirement": "受ける境。記録の無い官署に、区域に警報・注意報のある土砂の報が届いた時、発表から 48 時間未満なら今の警報として受け、ちょうど 48 時間以上なら、カードにも通知にも出さず、記録も残さない。live も取り直しも同じ。端末には、live で届いた報なら 48 時間を過ぎていても今どおり帯が出る（採った報を出す決まり P3-TERMINAL-OUTPUT-001 は変えない）。表示の終わりは発表から 48 時間で、受けた時からは数えない。場面（実配信の電文、起動の時刻は仮）: 長崎で 6/25 19:29 にレベル 4 が出て、次の報は翌 04:42。その間の 02:29 に保存なしで起動する。前: 長崎の土砂のカードも通知も出ないまま、土砂は確認済みになる。後: 長崎のレベル 4 のカードが出る。取り直しの知らせ（info のデスクトップ通知と音）は全国で段の最も重い 1 官署だけなので、長崎の題になるとは限らない（AC07 (2)）。続報が無ければ、カードは 6/27 19:29 に消える",
+        "evidenceRefs": [
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/contracts/p3-landslide-unit.json",
+          "reconstruction/src/recovery/recovery.ts"
+        ]
+      },
+      {
+        "id": "P4-L48-AC02",
+        "requirement": "解除・取消の記憶。全部の区域の解除か取消を受けた官署は、その報の発表から 48 時間、それより古い発表の報を受けても警報に戻さず、鳴らさず、端末にも出さない。記憶が 48 時間で消えた後に届く古い報は、AC01 の境で必ず断る。よって、解除・取消を 1 度受けた官署では、容量で記憶が外れない限り、それより古い報で警報が戻る時刻は無い。解除より新しい発表の報は、今どおり警報に戻る。場面（合成）: 12:00 の解除を受け、18:30 に 11:00 発表のレベル 4 が遅れて届く → カード・通知・端末のどれも変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/contracts/p3-landslide-unit.json"
+        ]
+      },
+      {
+        "id": "P4-L48-AC03",
+        "requirement": "保存。(1) U-L の版を 1 つ上げる。今の版で書いた物は、見える警報・解除・取消・期限切れの記憶のどれも、書いた値のまま戻る。解除・取消の記録の消す時刻が発表＋48 時間でない保存は、今と同じく全体を読まない (2) 前の版の保存は読まず、移行も作らない。配送の時に P4-CHECKPOINT-UNREADABLE-001 が入っていれば、前の版の保存は名前を変えて残り、保存は続くので、手順は要らない。入っていなければ、前の版の保存が残っている間は土砂が保存されないので、配送の手順に、開発機の新築の stateDirectory にある U-L の保存のうち版の違う物だけを、作者の了承を得て消す事を書く（統合担当、P3-MIG-AC02 (2)）。Pi は旧築なので触らない (3) 版を上げた後の最初の起動では、取り直しが終わるまで土砂のカードは空",
+        "evidenceRefs": [
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/contracts/p3-landslide-unit.types.ts",
+          "reconstruction/contracts/p3-migration.json"
+        ]
+      },
+      {
+        "id": "P4-L48-AC04",
+        "requirement": "端末の「（再取得）」のブロック。決まり（P4-TR-AC01・AC02）は変えず、解除の記録が 48 時間残る事だけが効く。前の区分がレベル 5 の土砂の解除を取り直した時: (1) 発表から 48 時間未満なら、手元に記録が無くても 1 つ出る（前は 6 時間未満の時だけ） (2) 手元のレベル 5 をその解除が消した時は、今どおり 1 つ (3) 同じ解除をもう 1 度取り直しても 0 (4) 発表から 48 時間以上で、手元のレベル 5 の期限の処理（毎秒 1 回）が済んでいれば 0 (5) 1 回の取り直しの間に 48 時間の境が来た時と、境の後で期限の処理がまだの時は、(1) が 0 に、(4) が 1 になりうる。違うのは端末のこのブロック 1 つだけ",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/contracts/p4-terminal-recovered-warning.json"
+        ]
+      },
+      {
+        "id": "P4-L48-AC05",
+        "requirement": "今の動きを守る試験を足す（製品の動きは変えない）。(1) 本文の無い「発表」は断り、出ている土砂の警報を消さない (2) 1 つの官署の期限は、期限の来ていない隣の官署の警報と記憶を消さない (3) 1 つの官署の全部の解除・引下げは、その官署の待っている古い通知を外す。取り直しで作った知らせは、同じ官署がレベル 4 のままの続報の後も 2 件（デスクトップと音）残る。音の期限の 60 秒ちょうどでは音だけが外れ、デスクトップは残る (4) 取り直しの知らせは、レベル 5 とレベル 4 の官署をどちらの順に受けても、レベル 5 の官署の題と本文で、デスクトップと音の 1 組だけ出る",
+        "evidenceRefs": [
+          "reconstruction/test/landslide-unit/landslide-unit.test.ts",
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/domains/landslide/landslide.ts"
+        ]
+      },
+      {
+        "id": "P4-L48-AC06",
+        "requirement": "消す物。土砂の unit の「種別の名前を除いて変わったかを比べる」関数と、それだけが使う小さい関数、読む所の無い解除の印（解析の結果の released の欄と、それへの代入）を消す。どの電文でも、受け方・通知・画面・保存は変わらない。消す前に、製品と試験の全体を名前で検索して、読む所が 0 である事を成果物に書く。0 でなければ消さずに報告する",
+        "evidenceRefs": [
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/domains/landslide/landslide.ts"
+        ]
+      },
+      {
+        "id": "P4-L48-AC07",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。(1) 保存なしの起動で出る官署が増える。実配信の写しで、2026-06-26 23:30 は 37 官署のうち 24 → 35、06-25 23:30 は 25 のうち 20 → 24。レベル 2・3 も入る (2) 取り直しで拾ったレベル 5 が続くだけの続報では、最も重い音が出ない。区域が上がっていないため。前は、6 時間を過ぎた官署に記録が無いので、続報で最も重い通知と音が出た。取り直しの知らせは info の軽い音で、段の最も重い 1 官署だけに出る。ほかの官署のレベル 5・4 はカードだけ。レベル 4 が続くだけの続報でも、デスクトップ通知が出ない（前は 1 件出た）。例（実配信の電文、起動の時刻は仮）: 02:29 に起動して長崎のレベル 4 を拾った後、04:42 の続報は同じ 10 区域のままなので、長崎の通知は 0 件。知らせがほかの官署の題で出ていれば、長崎は起動からカードだけになる。間隔が 6 時間を越えたレベル 4 の 12 件のうち、次の報で上がった区域が無くレベル 4 が続く物は 4 件（長崎 1・佐賀 2・福岡 1） (3) 解除の後に古い報が遅れて着くか再配信され、その後に保存なしで起動すると、終わった警報が出る事がある。出うるのは、その報の発表から 48 時間の内に起動した時（前は 6 時間の内に起動した時だけ）。出た後は、前も後も発表から 48 時間で消える。取り直しは受信の最後の 1 通だけを取るため（台帳 150）。合成 466 組で、解除済みが出る組は 21 → 43、古い版が出る組は 11 → 20。有効な警報が出ない組は 39 → 2。実配信 28,796 通で、古い報が後に着いた例は 0 (4) 取り直しの知らせの回数も増える（合成 360 場面で 27 → 50） (5) 前の区分がレベル 5 の解除は、手元に記録が無くても、発表から 48 時間未満なら端末に 1 つ出る（前は 6 時間未満）。境をまたぐ時の差は AC04 (5) (6) 続報が 48 時間来ない警報は、続いていても画面から消える（今と同じ。実配信の間隔の最長はレベル 2 の 38.3 時間、レベル 4 の 22.6 時間） (7) 通知した警報の解除を受けた後、その解除の発表から 48 時間の内に取消が届くと、取消の通知が出る（前は 6 時間）。土砂の取消は実配信に無い (8) 官署の記録が 128 を越えると、古い解除・取消・期限切れの記憶から外れ、外れた官署では (3) と同じ事が live でも起きうる。128 件が全部見える警報の時は、記録の無い官署の解除・取消で見える警報が 1 件外れうる（P4-L48-RET-01）。外れた官署に、発表から 48 時間を過ぎた全部の解除が届いた時は、待っている古い通知が外れず、解除の後に出うる（音は通知を作ってから 60 秒、デスクトップは 3 分まで。期限切れの記憶は見える警報より先に外れるので、前より起きやすい）。どれも合成だけで、写しで見た 2 日の官署は 37 まで (9) 手元の時計が 48 時間以上進んでいる間は、記録の無い官署の報が出ない（前は 6 時間以上） (10) 気象の警報の側と土砂のカードの食い違い（長くて 11.4 分）は、値を 1 か所にまとめるまで残る (11) 版を上げた後の最初の起動は、取り直しが終わるまで土砂が空 (12) 記録の無い官署へ発表から 48 時間を過ぎて live で届いた報は、カードにも通知にも出ないが、端末には帯が出る（前は 6 時間を過ぎた報がこうだった）。解除・取消の発表から 6〜48 時間の内に届いた、それより古い報は、端末にも出なくなる（前は帯が出た） (13) 発表から 48 時間を過ぎて届いた新しい報は、その官署の待っている通知を外す（AC09）。もう配った通知と、鳴り始めた音は戻らない",
+        "evidenceRefs": [
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p3-landslide-unit.json"
+        ]
+      },
+      {
+        "id": "P4-L48-AC08",
+        "requirement": "【配送の commit、統合担当】6 時間と書いた字を今の値に改める。前と後の字は起草の記録（~/dev/fleq-fix1/notes/k10.md）の表。対象: P3-UNIT-L-001 の P3-C10-ACTIVE-EXPIRY・RETENTION・I-U-L・Q-C10-IMPL-AMEND・P3-C10-LEGACY-DIFF・SEM-01・SEM-02・AC03・AC05・T03・残存リスク、P3-EXPIRY-FORM-001 の AC05 と D-EXPIRED-MEMORY、P3-OPERATION-CAPACITY-001 の AC03、P3-WEATHER-NOTICE-001 の「行の数を保つため残す」の 1 文（AC06 で消す）、P3-FINAL-ADOPTION-001 の AC05・D-L-OUTCOME の理由・残存リスク (3)、P3-MEASURE-HARNESS の期限の表、P4-TERMINAL-RECOVERED-WARNING-001 の AC01・AC02・T03・Q-TR-TABLE の土砂の 2 行・Q-TR-FACTS (10)・Q-TR-CLOSED (4) と D-STATE-ONLY の理由、p3-persist-premises.md の表、場面の一覧 sequences.json の O01・O03・O07 の期待の字 3 か所、P0 仕様の M07 と保持の表の VPWW56。行の印つきの引用（字を改めた行を引く物と、行がずれる物）は、sequences.json の中も含めて同じ配送で付け直し、check-contract と check-sequences の両方を通す。旧築の仕様（docs/specs の engine.md・telegram-foundation.md の 6 時間）は旧築の値なので変えない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-landslide-unit.json",
+          "reconstruction/contracts/p3-expiry-form.json",
+          "reconstruction/contracts/p4-terminal-recovered-warning.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/tools/corpus/sequences.json"
+        ]
+      },
+      {
+        "id": "P4-L48-AC09",
+        "requirement": "期限を過ぎて届いた報と、待っている通知。発表から 48 時間を過ぎて届いた、手元の記録より新しい報（解除・取消・続報）は、新しい通知を作らず、その官署の待っている通知（デスクトップと音）を全部外す。手元の警報がその直前に表示の期限を過ぎ、期限切れの記憶に替わっていても同じ（容量で記録が外れた官署は AC07 (8)）。P3-OPCAP-AC03 の約束を 48 時間の境でも守るため: 境と表示が同じ長さになると、製品では、手元の警報が必ず先に期限を過ぎている。場面（合成）: 記録の無い官署で、発表から 47 時間 59 分 59.5 秒のレベル 5 を受け、音が保存を待つ。0.6 秒後に、発表の時刻が同じで送信が新しい全部の解除が届く → 音もデスクトップ通知も出ない。今の条件のまま定数だけを替えると、解除の後に最も重い音が鳴る",
+        "evidenceRefs": [
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p3-operation-capacity.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-L48-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-L48-AC01",
+          "P4-L48-AC02",
+          "P4-L48-AC09"
+        ],
+        "behavior": "受入条件。landslide-unit.test.ts の P3-C10-T03 と P4-RL-T01 の、期限の時刻を直す（新しい it は足さない）。この 2 本と T03 の P4-TR-T03 の期待の変更は本契約の決め。ほかの試験の期待が変わる所が出たら、変えずに止めて報告する。見本 15_16_01（発表 T0＝2020-06-22 23:00）で: (a) 記録の無い官署は、T0＋48 時間の 1 ミリ秒前で警報になり、消す時刻は T0＋48 時間。ちょうど 48 時間と 48 時間 1 分では、記録・通知・画面の変化が 0 (b) 解除と取消の記録は、消す時刻の 1 分前で残り、ちょうどで消える。取消の後、7 時間後に届いた T0 の発表は断る (c) 発表から 48 時間を過ぎて届いた、手元の警報より新しい解除の 2 場面（警報を消す・待っている通知も外す）は、時刻を組み直して期待を変えない。後の場面は、製品の受け口（receiveOwner。受ける前に手元の期限を当てる）を通し、待っている通知 0・新しい通知 0 を見る（AC09）。定数だけを替えた形では 2 件残って落ちる。後の場面の続報は、30 秒前に受けた時はまだ 48 時間未満でないと通知を作らないので、続報を lateAt−48 時間−20 秒、解除を lateAt−48 時間−10 秒の発表にする (d) P4-RL-T01 の遅れた解除は T0＋49 時間で expired のまま、時計を確かめる前の遅れた取消は T0＋49 時間で cancelled のまま。(a) は、直す前の木で「記録なし」になって落ちる"
+      },
+      {
+        "testId": "P4-L48-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-L48-AC03"
+        ],
+        "behavior": "契約境界。P3-C10-T05 の「解除の記録の消す時刻」の 1 行を、発表＋6 時間（前の長さ）の値に替える。読まない事を見る。同じ試験の先頭が、解除と取消の記録が書いた値のまま戻る事を見ている。直す前の木では、6 時間の値が読めて落ちる。版の字が違う保存を読まない事は、同じ表の今ある行が見るので足さない"
+      },
+      {
+        "testId": "P4-L48-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-L48-AC04"
+        ],
+        "behavior": "受入条件。recovery-adopt.test.ts の P4-TR-T03 の (d) の期待を直す。前の区分がレベル 5 の解除（合成、15_16_01 から）を発表の 7 時間後に 2 回取り直す: 記録なしで 1 と 0（前は 0 と 0）、live のレベル 5 の後で 1 と 0（同じ）。49 時間後は、どちらも 0 と 0（時計を進めた後、取り直しの前に期限の処理を 1 回通す）。続きの「6 時間の境をまたぐ」場面は消す（P4-L48-D-CROSS）"
+      },
+      {
+        "testId": "P4-L48-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-L48-AC05"
+        ],
+        "behavior": "見直しで、壊しても気づかなかった形。定数を替える前に足し、今の木で通る事を見てから、その壊し方で落ちる事を 1 回見る（直す前の木では落ちない）。(a) P3-C10-T01 の断る表に、本文の要素を丸ごと消した「発表」の 1 行（requiredStructureMissing）。その行だけは、レベル 4 が出ている状態でも流し、状態が同じ参照のまま、画面の変化と通知が 0 である事を見る。壊し方: 本文が無くても受ける (b) P3-C10-T03 の期限の所に、発表が 1 時間遅い別の官署を足す。1 件目の表示の期限と、解除の記憶の期限（時刻は記録の消す時刻から取る）のどちらでも、2 件目は残る。壊し方: 1 件の期限で全部を外す (c) P3-WN-T08 の「待っている通知を外す」場面で、続報の時刻を 23:30 から 23:00:30 に直す（今は 3 分の期限が先に来るので、何も確かめていない）。最初がレベル 4 で全部解除の行、取り直しの知らせがレベル 4 のままの続報の後も 2 件残る行、60 秒ちょうどでデスクトップだけが残る行を足す。壊し方は行ごとに: 全部解除でも待ちを外さない／レベル 4 のままの続報で知らせも外す／期限の来た 1 件と一緒に残りも外す (d) 取り直しの知らせの試験に、レベル 5 の官署とレベル 4 の官署を両方の順で受け、どちらも、デスクトップと音の 1 組だけで、2 件とも官署・題・本文がレベル 5 の官署の物である行（2 つの官署の題と区域の数を違える）。壊し方: 最初か最後の官署を選ぶ"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "T01〜T03 は、直す前の木で狙った理由で落ちるのを確かめて報告する。T04 は、直す前の木で通り、試験に書いた壊し方で落ちるのを確かめて報告する",
+      "今の試験の期待の変更は、T01〜T03 に書いた所（P3-C10-T03・P4-RL-T01・P3-C10-T05・P4-TR-T03）と、T04 (c) の続報の時刻だけ。ほかに変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": []
+  }
+}

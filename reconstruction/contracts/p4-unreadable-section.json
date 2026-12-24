@@ -1,0 +1,420 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "1cf6a98776d537ac2c96ab5f347321787a126be49450e99d70d3778b9920cc2f",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-URS-D-HEADING",
+        "kind": "作者",
+        "A": "知らない見出しの節がある時に、印と WARN を付ける。洪水は、別の節（予報区域）から段も読む",
+        "B": "印だけ／今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の発見の答え B（節の見出しの字が読めない時、発見 2）「印＋洪水は別の節」。比べる鍵は契約で決め、作れなければもう一度聞く、という条件つき。鍵は P4-URS-D-FLOOD-KEY で作れた",
+        "reason": "レベル 3 からレベル 5 に上がった報で、最も重い音が鳴らず、読めなかった事も分からない"
+      },
+      {
+        "id": "P4-URS-D-FLOOD-ONLY-NEWEST",
+        "kind": "作者",
+        "A": "洪水のレベルが読めない続報だけを取り直した場面を、受入に入れて直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 7 の問い 13 の答え「全部入れる」（発見 E）",
+        "reason": "段の無い記録のまま、分野が「確認済み」になる"
+      },
+      {
+        "id": "P4-URS-D-TORNADO-TITLE",
+        "kind": "作者",
+        "A": "竜巻の見出し文が無い時、印を付け、題からも目撃を読む",
+        "B": "印だけ／今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の発見の答え C（竜巻の見出し文だけが無い時、発見 4）「印＋題からも読む」。2026-10-25 に承認した残存リスク（P3-EXPIRY-FORM-001 の (22)）と、P3-C13-TORNADO-PAIR=A の目撃の決め方を変える",
+        "reason": "目撃があっても普通の音になり、読めなかった事も分からない"
+      },
+      {
+        "id": "P4-URS-D-INUNDATION",
+        "kind": "作者",
+        "A": "水位周知河川の報の浸水想定地区を読む。カードは「-」の地区名を出さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 11 の答え「まとめて採る」（候補 21）",
+        "reason": "見本の 3 地区が、印も無く落ちる"
+      },
+      {
+        "id": "P4-URS-D-TESTS",
+        "kind": "作者",
+        "A": "印がほかの記録に及ばない試験を、竜巻などの分野にも足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 5 の答え「全部足す」（候補 32 の竜巻などの分）",
+        "reason": "壊すと別の県の記録が画面から消えるが、今の試験は気づかない"
+      },
+      {
+        "id": "P4-URS-D-FLOOD-KEY",
+        "kind": "統合担当",
+        "A": "比べる鍵は報の EventID（記録の単位）。どちらかの記録に河川が無ければ、両方を最も高い段 1 つにして比べる",
+        "B": "本文の河川の番号を鍵にする",
+        "C": "前の報の河川を写す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "実配信 185 通を 1 通ずつ壊した試作で、A は通知の違い 0。今は、軽いか無くなる報が 104（うち最も重い音 4）。B は余分な通知が、その報で 7・後の報で 10。C は通知の違いは 0 だが、名前が戻るのは続けて受けた時だけで、前の報の値を今の報の値として見せる"
+      },
+      {
+        "id": "P4-URS-D-NO-SECTION",
+        "kind": "統合担当",
+        "A": "「（河川）」の節そのものが無い報も、予報区域の節から段を読む。印は付けない",
+        "B": "知らない見出しの節がある時だけ読む",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "発見 E の電文は節そのものが無い形。解説資料は、河川の節の Kind を予報区域の節と「同じ内容を記載」と定めるので、読む値は同じ。P3-C11-UNKNOWN の A（統合担当の決め）の範囲を狭める"
+      },
+      {
+        "id": "P4-URS-D-BULLETIN-LIST",
+        "kind": "統合担当",
+        "A": "火山の解説（VFVO51）の対象火山の見出しにも印を付ける",
+        "B": "試作に無いので残る差にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "答えの範囲（火山の節の見出し）の内。ここが読めないと、解説の対象の火山が消え、火山ごとの警戒の区分も更新されない。site は、今の通知の比べが火山の一覧と結び付けている bulletinVolcano にする。entries では比べから外れず、読めない報と次の正しい報でも鳴る。実配信・見本・fixture の 8 通は全部「（対象火山）」で、当たる報は 0"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-URS-MEASURED",
+        "status": "closed",
+        "source": "2026-12-24 の準備の試作（main 45bc0d76 の写し）と、2026-12-23 の見直しのパート 4 の反証の試作",
+        "closed": "(1) 洪水の段は、実配信 185 通・見本 21 通・試験の電文 19 通の全部で、河川の節と予報区域の節の Code が同じ。どちらの節も Item は 1 つ。予報区域か発表区間の節は、実配信 185 通と見本 21 通の全部で、合わせて 1 つだけ (2) 実配信 185 通と見本 21 通は、壊さなければ記録と通知の違いが 0。試験の電文 29 通では synthetic_VXKO50_all_unknown の 1 通だけが変わる (3) 発見 E は、偽の一覧から起動して、直す前は「段なし・確認済み」、直した後は「段あり・確認済み」。見出し不明のレベル 4 を保存して起こし直すと段が戻った (4) 印の試作は、見本・試験・実配信 10 日の 5 分野で、判断・通知・画面へ渡す値の違いが 0（起草の時の記録の字。合成の synthetic_VPBS50_fallback-tag には、試作の条件のとおりなら印が付くはずで、記録に書かれていない）。見出しの字の数え直し（2026-12-24、取消を除く）では、表に無い字はこの 1 通だけ。その時の試験は 21 file・211 件が通過。(1)〜(3) の差（洪水の段）を当てた木では、試験を流していない (5) 火山の解説の印と、浸水想定地区を Kind/Name と Property/Type の両方から読む形は、試作に無い"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-UNREADABLE-SECTION-001",
+    "mode": "implementation",
+    "objective": "節の見出しの字が読めない報を、その節が無い報と同じに扱うのをやめる。今は、洪水の「（河川）」の見出しが読めない報でレベル 3 からレベル 5 に上がっても、画面はレベル 3 のままで、最も重い音が鳴らず、読めなかった印も無い。洪水は、同じ段を書いた別の節（予報区域）から段を読む。洪水・火山・竜巻・気象防災速報・台風は、知らない見出しの節がある時に、今ある「読めない」印と WARN を付ける。竜巻は、見出し文だけが無い報に印を付け、題の末尾の「（竜巻目撃）」でも目撃と読む。水位周知河川の報は、落ちていた浸水想定地区を読む。実配信と見本に、見出しの読めない報は無い（合成だけ）。水位周知河川の報は見本 1 通だけで、配信はまだ始まっていない。発注 1 は洪水（AC01〜AC03・AC05 と、AC04 の洪水の行）、発注 2 はほかの分野（AC04 の残り・AC06・AC07）。保存の版と、画面へ送る値の欄は変えない。前提: ほかの下書きの契約が先に入る必要は無い",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      ".claude/rules/message-pipeline.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p3-flood-unit.json",
+      "reconstruction/contracts/p3-flood-unit.types.ts",
+      "reconstruction/contracts/p3-unreadable-mark.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p3-restore-dropped-text.json",
+      "reconstruction/contracts/p3-local-bulletins-unit.json",
+      "reconstruction/contracts/p3-volcano-unit.json",
+      "reconstruction/contracts/p3-briefing-unit.json",
+      "reconstruction/contracts/p3-typhoon-unit.json",
+      "reconstruction/contracts/p3-hold-mark-units.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/src/domains/flood/flood.ts",
+      "reconstruction/src/units/flood/flood-unit.ts",
+      "reconstruction/src/domains/volcano/volcano.ts",
+      "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+      "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+      "reconstruction/src/domains/briefing/briefing.ts",
+      "reconstruction/src/domains/typhoon/typhoon.ts",
+      "reconstruction/src/units/unreadable.ts",
+      "reconstruction/src/units/volcano/volcano-unit.ts",
+      "reconstruction/src/units/briefing/briefing-unit.ts",
+      "reconstruction/src/view-projector/display-vocab.ts",
+      "reconstruction/src/view-projector/view-projector.ts",
+      "reconstruction/src/terminal/prompt-current.ts",
+      "reconstruction/tools/corpus/sequences.json",
+      "reconstruction/test/recovery/recovery-adopt.test.ts",
+      "reconstruction/test/flood-unit/flood-fixture.ts",
+      "reconstruction/contracts/p4-unreadable-section.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/domains/flood/flood.ts（発注 1。節の見出しと、浸水想定地区の種別の読み）",
+      "reconstruction/src/units/flood/flood-unit.ts（発注 1。通知の比べだけ）",
+      "reconstruction/src/domains/volcano/volcano.ts・reconstruction/src/domains/local-bulletins/local-bulletins.ts・reconstruction/src/domains/briefing/briefing.ts・reconstruction/src/domains/typhoon/typhoon.ts（発注 2。印を付ける条件と、竜巻の目撃の読みだけ）",
+      "reconstruction/test/flood-unit/flood-unit.test.ts（発注 1。足す試験と、「（河川）」の節だけを消した報の今の期待 5 か所。どちらの節も読めない報に替えて期待を残すか、段を読む期待に替える）",
+      "reconstruction/test/flood-unit/flood-corpus.test.ts（発注 1。O02:25 と O07:59 の期待だけ）",
+      "reconstruction/test/unreadable-mark/unreadable-mark.test.ts（発注 1 は P3-UM-T01 regression の報を、どちらの節も読めない報に替える所と、T04 の洪水の行。発注 2 は T04 の残りの行）",
+      "reconstruction/test/restore-dropped-text/restore-dropped-text.test.ts（発注 1。見本 91_01_01 に地区が無いという期待と、河川の段階を読めない報の作り方だけ）",
+      "reconstruction/test/recovery/recovery-adopt.test.ts（発注 1。T03 の後半を足すだけ）",
+      "reconstruction/tools/corpus/sequences.json（発注 1。expected:O02:25・expected:O07:59・expected:O07:60 の checks の字だけ。引いている契約の行の digest は、統合担当が p3-flood-unit.json の字を改めた後に合わせる）",
+      "reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts（発注 2。足すだけ）",
+      "reconstruction/test/hold-mark-units/hold-mark-units.test.ts（発注 2。竜巻などの分野〔U-M〕の行と、期待を対象の記録に絞る所だけ）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M09",
+      "M10",
+      "M11",
+      "M12",
+      "M13",
+      "M14",
+      "M15",
+      "M16",
+      "M17"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-UNIT-R-001",
+      "P3-UNIT-V-001",
+      "P3-UNIT-B-001",
+      "P3-UNIT-M-001",
+      "P3-UNIT-Y-001",
+      "P3-UNREADABLE-MARK-001",
+      "P3-EXPIRY-FORM-001",
+      "P3-RESTORE-DROPPED-TEXT-001",
+      "P3-HOLD-MARK-UNITS-001",
+      "P3-RECOVERY-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#UnreadableMark",
+      "reconstruction/contracts/p3-flood-unit.types.ts#FloodKindGroup",
+      "reconstruction/contracts/p3-flood-unit.types.ts#FloodCurrent",
+      "reconstruction/contracts/p3-flood-unit.types.ts#FloodUnreadableSite",
+      "reconstruction/contracts/p3-volcano-unit.types.ts#VolcanoUnreadableSite",
+      "reconstruction/contracts/p3-local-bulletins-unit.types.ts#LocalBulletinsUnreadableSite",
+      "reconstruction/contracts/p3-briefing-unit.types.ts#BriefingUnreadableSite",
+      "reconstruction/contracts/p3-typhoon-unit.types.ts#TyphoonUnreadableSite"
+    ],
+    "publicFunctions": [
+      "関数の形は変えない（parseFlood・parseVolcano・parseLocalBulletins・parseBriefing・parseTyphoon、各分野の reduce と view のまま）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__16_00_01_260603_VXKO70_kozagawa_l5",
+      "test__fixtures__16_02_01_220728_VXKO50",
+      "test__fixtures__16_10_01_260312_VXKO50",
+      "test__fixtures__16_14_01_251222_VXKO50",
+      "test__fixtures__synthetic_VXKO50_all_unknown",
+      "test__fixtures__91_01_01_241031_VXSU50",
+      "test__fixtures__19_01_01_091210_VPHW50",
+      "test__fixtures__19_04_01_140425_VPHW51",
+      "test__fixtures__45_01_01_200522_VFVO50",
+      "test__fixtures__46_01_01_170103_VFSVii",
+      "test__fixtures__67_01_01_140927_VFVO56",
+      "test__fixtures__44_01_01_151008_VFVO51",
+      "test__fixtures__82_01_01_260324_VPBS50",
+      "test__fixtures__synthetic_VPBS50_fallback-tag",
+      "test__fixtures__10_05_01_200826_VPTW60",
+      "test__fixtures__57_03_01_240401_VPFT50"
+    ],
+    "sequenceIds": [
+      "O02",
+      "O07"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-R（版 p3-flood-unit-v9 は変えない）",
+      "U-V・U-M・U-B・U-Y（版も形も変えない。今ある印の欄に入る物が増えるだけ）"
+    ],
+    "persistedFields": [
+      "FloodCurrent（active）の kinds に、河川の無い group 1 つだけの形が入る。その時の truncated は true（今の読み戻しが、河川の無い group を truncated の時だけ通す）",
+      "各分野の unreadable の part（site は今ある名前だけ。足さない）"
+    ],
+    "nonPersistedFields": [
+      "浸水想定地区（今も保存しない。P3-RESTORE-DROPPED-TEXT-001）"
+    ],
+    "outOfScope": [
+      "前の報の河川の名前と番号を、段だけを読んだ記録に写す事",
+      "府県予報区等の節や、知らない見出しの節の中身から段を読む事（別の番号の表を段と読む危険がある）",
+      "洪水の通知を、どの段から作るか（起動の後の知らせをレベル 4・5 の川だけにする契約と、通知の字と音の契約の発注 3）",
+      "端末に出す「一部を読めませんでした」の字（P6-35。端末の字の契約が、この契約の付ける印を読む）",
+      "洪水のカードに浸水想定地区を描く事と、カードで「-」を出さない事（洪水のカードの契約）。値の「-」は電文のまま送る",
+      "WARN の形・印の欄の形・印の件数の上限、読めない版を通知の比べから外す決まり（P3-UNREADABLE-MARK-001 のまま）",
+      "報ごと断る条件。読める節の中の値が形の外の時の扱いも今のまま",
+      "取消がほかの記録に及ばない事の試験（取消の処理は竜巻などの 3 つの列で同じ物を使い、local-bulletins-unit.test.ts の P4-UMB-T03・T04 が既に見ている）",
+      "新しい試験の仕組みと、壊した電文の一式を新しい fixture の file にする事（試験の中で今ある電文を書き換える）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-URS-AC01",
+        "requirement": "【発注 1】洪水の「（河川）」の節が読めない時、予報区域の節から段を読む。場面（実配信の列の 1 通の見出しを壊した合成）: 2026-06-02 20:35 の VXKO70（EventID 300013000100）は、読めれば最も重い音が鳴る。見出しが壊れると、今は鳴らず、次の報まで 35 分、前の段のまま。(1) 入力: 取消でない洪水の報（VXKO50〜89・VXSU50〜59）で、「（河川）」で終わる見出しの節が 1 つも無い物。見出しの字が知らない字の報と、節そのものが無い報の両方 (2) 段を読む条件: 見出しが「（予報区域）」か「（発表区間）」で終わる節が、合わせて 1 つだけあり、その節に Item が 1 つ、その Kind が 1 つ、その Code が 1 つあり、Code が段の表にある（10・20・21・22・30・31・40・41・51・53） (3) 出力: その段と種別の名前を、河川の無い 1 組として持つ。報の題・区域名・水位・観測所はその報の値にし、「前の報の値」の時刻（basisReportDateTimeRaw）は付けない。河川の番号と名前は作らず、前の報からも写さない。truncated は true (4) 段が 10 なら、解除の報として今の解除と同じに扱う（記録は見えなくなる） (5) 条件が成り立たない報は今の決まり（P3-C11-UNKNOWN=A）のまま。見えている記録があれば事実と段を保ち、無ければ段の無い記録を作る。Code が表に無い字（99 など）の時も、予報区域の節が 2 つ以上ある時（先頭が解除の 10、次がレベル 5 の 51 など）もここに入り、前の段を消さない (6) 「（河川）」の節がある報は、記録・通知・画面へ送る値が今と同じ",
+        "evidenceRefs": [
+          "reconstruction/src/domains/flood/flood.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/contracts/p3-flood-unit.json",
+          "reconstruction/contracts/p3-flood-unit.types.ts"
+        ]
+      },
+      {
+        "id": "P4-URS-AC02",
+        "requirement": "【発注 1】段だけの記録と、河川のある記録の、通知の比べ。(1) 前の記録か今の記録のどちらかが「河川の無い 1 組だけ」なら、両方を、それぞれの最も高い段 1 つにして比べる。両方が河川を持つ時は、河川ごとに比べる今の形のまま (2) 段の順・音の表・観測所の段の上昇で鳴らす決まりは変えない (3) 不変条件: 同じ段の続報で、段だけの記録と河川のある記録が入れ替わっても、河川の段の変化としては鳴らない (4) 境界の値（合成）: レベル 3 → 見出し不明のレベル 5 → 正しいレベル 5 は、2 通目が critical、3 通目は無し。見出し不明のレベル 3 だけ → 正しいレベル 3 は、2 通目が無し。レベル 4 → 見出し不明の解除は、記録が見えなくなり、知らせは読める解除の報と同じ（今は normal。解除を知らせない契約が先に入っていれば無し）。レベル 4 → 見出し不明で予報区域の Code も 99 は、レベル 4 のままで、知らせは無い (5) 起動・切断の後の取り直しの知らせも、同じ比べ方で段の上昇を決める",
+        "evidenceRefs": [
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/contracts/p3-flood-unit.json",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      },
+      {
+        "id": "P4-URS-AC03",
+        "requirement": "【発注 1】起動の取り直しと保存（見直しのパート 7 の発見 E）。(1) 場面（合成）: レベル 3 の報の 1 分後に、同じ EventID で「（河川）」の節の無いレベル 3 の続報が出ている。FlEq を保存なしで起こすと、取り直しは続報の 1 通だけを受ける。今は段の無い記録になり、分野は「確認済み」になる。直した後は、レベル 3 の記録で「確認済み」になる (2) 見出し不明のレベル 4 だけを取り直して保存し、止めて起こし直すと、保存からレベル 4 が戻り、洪水のほかの記録と通知の待ちも戻る。落とし穴: truncated を立てずに河川の無い組を保存すると、書けるが、次の起動で洪水の保存の全部が invalid になる (3) 取り直しで受けた見出し不明の解除は、記録を見せない。今は段の無い 1 件として残る (4) 両方の節が読めない続報だけを取り直した時は、今と同じく段の無い記録が「確認済み」で出る。見出しの字が知らない字なら、AC04 の印が付く",
+        "evidenceRefs": [
+          "reconstruction/src/domains/flood/flood.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/contracts/p3-recovery.json",
+          "reconstruction/contracts/p3-flood-unit.json"
+        ]
+      },
+      {
+        "id": "P4-URS-AC04",
+        "requirement": "【発注 1 は洪水、発注 2 は残り】知らない見出しの節に印を付ける。(1) 入力: 取消でなく、今も受けている報で、次の表の節の中に、分野が知っている字のどれでもない見出しがある物。見出しの type が無い節も含む。洪水の 2 つ・火山・気象防災速報は、探す節が 1 つも見つからない時だけ。竜巻と台風は、ほかの節が読めていても付ける (2) 出力: 本文を読む関数が返す値に、今ある「読めない」印（site は表の名、理由 requiredStructureInvalid、欠片はその節の要素）と、WARN。画面に出ている記録は、この印を今と同じに持つ。解除で見えなくなる記録は、今と同じに持たない。解除の報の印を端末に出すのは端末の字の契約で、記録でなく、この返す値を読む。1 つの site に何か所あっても、印の part と WARN は 1 件（台風は今と同じく WARN を出さない）。表: 洪水の「（河川）」= 見出し（Head/Headline の Information）が（河川）・（予報区域）・（発表区間）・（府県予報区等）のどれでも終わらない、kindName。洪水の水位 = MeteorologicalInfos が「水位・流量情報」「雨量情報」「氾濫水の予報」でない、series。火山の警報と噴火（VFVO50・海上・VFVO52・VFVO56）の区域 = VolcanoInfo が（対象火山）・（対象市町村等）・（対象市町村の防災対応等）・（対象海上予報区）で終わらず「噴火速報」「噴火に関する火山観測報」でもない、対象市町村等（海上の警報は対象海上予報区）。火山の解説（VFVO51）の火山の一覧 = Head/Headline の Information が（対象火山）で終わらない、bulletinVolcano（通知の比べが、解説の火山の一覧と結び付けている site）。竜巻 = Head/Headline の Information が 5 つの層の字でない、area。気象防災速報（VPBS50）= 「情報タグ」の Information が無く、ほかの Information がある、condition。台風の解析 = 時刻の中の Property/Type が「呼称」「階級」「中心」「風」でない、風の域が「暴風域」「強風域」「暴風警戒域」でない、frame（truncated も true） (3) 洪水は、AC01 で段が読めても印を付ける (4) 節そのものが無い報には付けない（情報タグの無い速報・対象市町村の無い警報・水位の無い洪水の報は、正しい報） (5) 洪水の水位の見出しが読めない報は、観測所の段の比べの相手に、前の記録の値を保つ。今は、次の正しい報を「上がった」と読んで余分に鳴る (6) 受ける・断る、読めた値、画面へ送る欄、読めた値で決まる音は変えない。通知の回数は、印のある版を比べから外す今の決まりで変わる (7) 発注の最初の作業: 実配信の控え・見本・fixture で、今受けている報の見出しの字を数える。表に無い字は、合成の synthetic_VPBS50_fallback-tag（節が「その他情報」だけの速報）の 1 通だけで、この報には印と WARN が付くのが正しい。ほかに 1 つでもあれば、付けずに報告する",
+        "evidenceRefs": [
+          "reconstruction/src/domains/flood/flood.ts",
+          "reconstruction/src/domains/volcano/volcano.ts",
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+          "reconstruction/src/domains/briefing/briefing.ts",
+          "reconstruction/src/domains/typhoon/typhoon.ts",
+          "reconstruction/src/units/unreadable.ts",
+          "reconstruction/contracts/p3-unreadable-mark.json"
+        ]
+      },
+      {
+        "id": "P4-URS-AC05",
+        "requirement": "【発注 1】水位周知河川の報（VXSU50〜59）の浸水想定地区を読む（P4-21）。(1) 場面: 見本 91_01_01「善川レベル２氾濫注意報」の本文に、大和町東部・大和町西部・大衡村の 3 地区がある。今は、印も無く落ちる (2) 種別の字は Kind/Name か、Kind の Property/Type のどちらかから読む。どちらかが「浸水想定地区」か「浸水想定地区（氾濫発生情報）」なら地区の組として読む。文（Text）は、同じ Property から読む (3) 見本の 3 地区は、名前・県・市町村・市町村の番号・細かい地区の名が電文のまま入る。細かい地区の名は 3 つとも「-」で、値は「-」のまま送る。地区の番号の体系は水位観測所でないので、stationCode は null (4) 洪水予報（VXKO）の地区・組の数・順・32,768 byte の上限と落とし方は変わらない (5) 地区を保存しない決まりも同じ。起動の後は、次に新しい報を採るまで地区が出ない。保存から戻った報と同じ版を取り直しても戻らない",
+        "evidenceRefs": [
+          "reconstruction/src/domains/flood/flood.ts",
+          "reconstruction/contracts/p3-restore-dropped-text.json",
+          "reconstruction/contracts/p3-flood-unit.types.ts"
+        ]
+      },
+      {
+        "id": "P4-URS-AC06",
+        "requirement": "【発注 2】竜巻の見出し文だけが無い報（P4-発見4）。(1) 入力: 取消でない VPHW50・VPHW51 で、Headline は 1 つあり、Text が無いか空の物。出力: site headline・理由 requiredStructureMissing の印と WARN 1 件。Headline ごと無い・Text が 2 つある報は、今も印が付くので変えない (2) 目撃は、今の 2 つ（目撃の層の区域がある、見出し文が「【目撃情報あり】」で始まる）に、題（Head/Title）の末尾が「（竜巻目撃）」を足し、どれか 1 つで目撃と読む。見出し文が読める報にも同じ決まりを当てる (3) 場面（合成）: 題が「〇〇県気象防災速報（竜巻目撃）」で見出し文の無い VPHW50 だけが届く。今は普通の音で、印も無い。直した後は warning で、本文に「目撃情報あり」が入り、印が付く (4) 題が今までの「〇〇県竜巻注意情報」の報は、題から目撃を読めない。見出し文も目撃の層も無ければ、音は normal のままで、印だけが付く (5) VPHW50 と VPHW51 を 1 つの報として数える決まり、同じ報の後着で目撃が立った時に warning を 1 件作る決まり、印のある版を通知の比べから外す決まりは変えない (6) 区域が全部「なし」の解除の報は、記録が見えなくなるので、画面では印も見えない。返す値の印と WARN は出る",
+        "evidenceRefs": [
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/contracts/p3-local-bulletins-unit.json",
+          "reconstruction/contracts/p3-expiry-form.json",
+          "reconstruction/contracts/p3-unreadable-mark.json"
+        ]
+      },
+      {
+        "id": "P4-URS-AC07",
+        "requirement": "【発注 2】「未確認の印」がほかの記録に及ばない事を試験で見る（P5-32 の竜巻などの分）。足すのは試験だけ。同じ送信時刻で中身の違う報を 1 つの対象に受けて印が付いた時、先に入っていた別の対象の記録は中身が変わらず、記録の件数も増えない。壊し方: 印を付ける時に、同じ分野の列の全部の記録を書き換える。直す前の製品でも通る試験なので、この壊し方で落ちるのを 1 回見る。表の「出ている記録」の期待は、対象の記録だけに絞る（台風・南海トラフの契約が先に絞っていれば、その形に行だけを足す）",
+        "evidenceRefs": [
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/test/hold-mark-units/hold-mark-units.test.ts",
+          "reconstruction/contracts/p3-hold-mark-units.json"
+        ]
+      },
+      {
+        "id": "P4-URS-AC08",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。洪水: (1) 予報区域の節から段を読んだ記録には、河川の名前と番号が出ない。題と区域名は出る。端末の入力の行のレベル 5 は、河川名の代わりに区域名になる。観測所は、どの河川の物かの結び付きを持たない。次の正しい報で戻る (2) 起動の後の取り直しの知らせの本文は、題の写し「緑川水系レベル４氾濫危険警報」から、種別だけの「レベル４氾濫危険警報」に変わる。題は同じ (3) 「（河川）」の節が無く、観測所の値も空の続報では、前の報の水位が消えて空の値になる。今は、前の報の水位と時刻を残す（合成の 1 通だけ）。そのため、観測所の段が 2 → 空の続報 → 2 の順では、3 通目が「上がった」と読まれ、もう 1 回鳴る（「（河川）」の節が読める報の、今の欠測の決まりと同じ） (4) 「（河川）」と予報区域の両方が読めない報（予報区域の節や、その中の Item・Kind が 2 つ以上で段を 1 つに決められない報を含む）は、前の記録があれば前の段が続き、その報だけを取り直した時は段の無い記録が「確認済み」で出る。レベル 5 に上がっていても鳴らない。見出しの字が知らない字なら印が付き、節が無ければ印も付かない (5) 川ごとに段が違う報（レベル 5 と 2）→ 見出し不明のレベル 5 → レベル 5 と 4 の順では、2 から 4 へ上がった川の warning が鳴らない。今は鳴る。1 つの報に段が 2 つある形は、解説資料に無く、実配信・見本・試験の電文 225 通に 0 (6) 見出しの読めない解除で、記録が消えるようになる。今は、最長 36 時間、前の段で残る。画面では、一部を読めなかった事も見えなくなる。残るのは WARN と、端末の字の契約が入った後の端末の「内容の一部を読めませんでした」の 1 行 (7) 水位の見出しが読めない報は、水位の値が空になり、その報の中での観測所の段の上昇は鳴らない（今と同じ）。次の正しい報でまだ前の値より高ければ、その時に鳴る (8) 予報区域の見出しだけが読めない報は、区域名が空のままで、印は付かない（今と同じ）。ほかの分野: (9) 印が付いても、読めなかった区域や段は出ない。火山の対象市町村・竜巻の区域・速報の種別と区域・台風の時刻の中の欄は、欠けたまま (10) 竜巻で 1 つの層だけが読めない時、通知の本文の地域の数は、読めた層の数で「（読めず）」が付かない（合成で 10 地域が 2 地域になる例） (11) 気象防災速報は、読めない報を挟むと、その報と次の正しい報でも 1 回ずつ鳴る（今と同じ）。火山（解説を含む）と竜巻は、同じ中身で挟んだ時の 3 回が 1 回になる (12) 読めない報で区域が本当に減った・替わった時、火山と竜巻は、その報では鳴らない事がある。印のある版は、無くなった要素を変化に数えないため (13) 火山の警報の対象火山の節が読めない報は、今と同じく報ごと断り、読めなかった電文として出る。海上の区域の種別の番号が欠けた時の印は、この契約では付けない (14) 竜巻の本文の側の見出しだけが読めない時は、印が付かない。区域は見出しの側から読む (15) 今までの題の竜巻で、見出し文も目撃の層も無い報は、目撃があっても普通の音（印は付く）。見出し文が無く題だけで目撃と読んだ報の次に、見出し文の読める報が来ると、中身が同じでも warning がもう 1 回鳴る事がある（コードの読み。実際の続報は有効期限が動くので、今も毎回鳴る）。水位周知河川: (16) 地区の細かい名は 3 つとも「-」で送る。カードがそのまま描けば「-」が見える。起動の後は、次に新しい報を採るまで（長くて 36 時間）3 地区が出ない (17) 配信が始まっていないので、実の報で地区が読めるかは未確認。遅れる物は無い",
+        "evidenceRefs": [
+          "reconstruction/src/domains/flood/flood.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/domains/volcano/volcano.ts",
+          "reconstruction/src/domains/local-bulletins/local-bulletins.ts",
+          "reconstruction/src/domains/briefing/briefing.ts",
+          "reconstruction/src/domains/typhoon/typhoon.ts",
+          "reconstruction/contracts/p3-unreadable-mark.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-URS-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-URS-AC01",
+          "P4-URS-AC02",
+          "P4-URS-AC04"
+        ],
+        "behavior": "受入条件。flood-unit.test.ts に 1 本。16_02_01（レベル 3、2 河川）を元に、「（河川）」の見出しを知らない字に替えた報と、節を消した報の両方で、AC02 (4) の 4 つの列と、段の組・題・区域名・basis なし・truncated を見る。予報区域の Item が 2 つ・Kind が 2 つ・Code が 99・予報区域の節が 2 つ（先頭 10、次 51）の 4 つは、レベル 5 の後に受けても前の段を保つ。見出しを知らない字に替えた解除の報（レベル 4 の後）は、本文を読む関数の返す値に印があり、WARN が 1 件で、見えなくなった記録は印を持たない"
+      },
+      {
+        "testId": "P4-URS-T02",
+        "purpose": "corpusHistory",
+        "referenceIds": [
+          "P4-URS-AC01"
+        ],
+        "behavior": "corpus 履歴。flood-corpus.test.ts の O02:25 と O07:59（synthetic_VXKO50_all_unknown）。採用と active と「知らせ無し」は変わらず、中身が「前の事実と basis」から「段 30・河川なし・観測所の値は空・basis なし」に替わる。O07:60 は、判断・知らせ（normal）は同じで、checks の字だけを「前の記録は段だけ」に合わせる。O07:61〜63 は変わらない。O07:59〜63 は起草では流していない。違えば止めて報告する"
+      },
+      {
+        "testId": "P4-URS-T03",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-URS-AC03"
+        ],
+        "behavior": "実際に起きた不具合の再発防止（起動で再現した発見 E）。flood-unit.test.ts で、見出し不明のレベル 4 の記録と、別の EventID の記録と、通知の待ちを、JSON の字を通して保存し読み戻すと値が同じ。truncated を立てない形にすると、保存が invalid になって落ちるのを 1 回見る。recovery-adopt.test.ts で（洪水の一覧と本文を渡して採用まで流す道具が既にある）、一覧に 16_10_01（レベル 4）から「（河川）」の節を消した続報だけがある起動を流し、分野が確認済みで、記録の段が 4"
+      },
+      {
+        "testId": "P4-URS-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-URS-AC04"
+        ],
+        "behavior": "受入条件。unreadable-mark.test.ts に表で 1 本。洪水の行は発注 1、残りの行は発注 2 で足す。AC04 の表の行ごとに、1 つの見出しの字を「（＠）」に替えた fixture を受け、印の site・理由・欠片と WARN の数を見る。洪水 16_10_01、火山 45_01_01・46_01_01・67_01_01・44_01_01、竜巻 19_01_01、台風 10_05_01。速報は、字を替えずに synthetic_VPBS50_fallback-tag を受ける。付けない側は、「（河川）」の節を消した 16_10_01、水位の節を消した 16_10_01、情報タグの節を消した 82_01_01。洪水の水位の行は、読めない報の次の正しい報で、余分な知らせが無い事も見る。火山の解説の行は、正しい報 → 読めない報 → 正しい報（EventID は同じ、送信時刻だけ進む）で、知らせの機会が初めの 1 回だけなのも見る"
+      },
+      {
+        "testId": "P4-URS-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-URS-AC05"
+        ],
+        "behavior": "受入条件。restore-dropped-text.test.ts の P3-RDT-T04 の、91_01_01 に地区が無いという期待を、AC05 (3) の 3 地区に替える。VXKO の期待は変えない"
+      },
+      {
+        "testId": "P4-URS-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-URS-AC06"
+        ],
+        "behavior": "受入条件。local-bulletins-unit.test.ts に 1 本。19_01_01 の題を「（竜巻目撃）」で終わる字に替え、Text を消した報と空にした報は warning と印。題を替えない報は normal と印。見出し文のある「（竜巻目撃）」の報は warning で印なし。その後に同じ報の VPHW51 を受けても、warning はもう 1 件作られない"
+      },
+      {
+        "testId": "P4-URS-T07",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-URS-AC07"
+        ],
+        "behavior": "見直しのパート 5 で、壊しても気づかなかった形の再発防止。hold-mark-units.test.ts の竜巻などの分野の行（57_03_01）に、EventID を替えた 1 件を先に置き、AC07 のとおり別の記録と件数を見る。直す前の木でも通るので、落ちるのは AC07 の壊し方で見る。ほかの分野の行の期待は変えない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験と期待を替えた試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。直す前の木でも通る P4-URS-T07 は、AC07 の壊し方で落ちるのを確かめる。allowedPaths と testMapping に書いた期待の変更のほかに、今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": []
+  }
+}

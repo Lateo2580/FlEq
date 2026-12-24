@@ -1,0 +1,454 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "453050814f2c653ee235ad8aabcabad5725a144b912c9bd6207f992fa5029c28",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-QR-D-DUP-CITY",
+        "kind": "作者",
+        "A": "同じ番号の市町が 2 つある震度の報を断らない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 11 の答え「まとめて採る」（候補 1）",
+        "reason": "見本の岩手・宮城内陸地震（最大 6強）と駿河湾の地震（最大 6弱）が、行も通知も出ないまま断られていた"
+      },
+      {
+        "id": "P4-QR-D-DUP-LEVEL",
+        "kind": "統合担当",
+        "A": "受けるのは市町村の重なりだけ。細分区域・都道府県・観測点は今どおり断る",
+        "B": "全部の段の重なりを受ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "見本の重なりは市町村だけ。ほかの段の重なりは見本にも能登の実配信にも無く、地域ごとの震度を取り違える報を通す理由が無い"
+      },
+      {
+        "id": "P4-QR-D-UNREPORTED",
+        "kind": "作者",
+        "A": "未入電の市町村に印を付ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 11 の答え「まとめて採る」（候補 8 の印）",
+        "reason": "値と「未入電」の両方を持つ市町村が、値だけに見えていた"
+      },
+      {
+        "id": "P4-QR-D-UNREPORTED-SOUND",
+        "kind": "作者",
+        "A": "未入電の市町村があっても、音は今のまま",
+        "B": "最も重い音にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 7 の答え「今の音のまま」",
+        "reason": "全体の最大が 4 以下で未入電がある報は、実配信にも見本にも無い"
+      },
+      {
+        "id": "P4-QR-D-UNREPORTED-FORM",
+        "kind": "統合担当",
+        "A": "震度の値を変えず、印の欄を 1 つ足す。値の無い市町村にも同じ印を付ける",
+        "B": "値を「5弱以上」に置き換える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "B は「4」を消す。値の無い市町村にも付ければ、描く側は印だけを見ればよい"
+      },
+      {
+        "id": "P4-QR-D-DAILY-MAX",
+        "kind": "作者",
+        "A": "地震の 24 時間の最大震度を外す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 14 の答え「出さないので外す」。P3-QC-D-DAILY-MAX（取消で最大震度を数え直す）を改める",
+        "reason": "見出しは件数だけ（DS-QROW-22・41）で、読む所が無い"
+      },
+      {
+        "id": "P4-QR-D-STRONG-HOLD",
+        "kind": "作者",
+        "A": "地震の強震保持（震度 7 を 12 時間）を外す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 15 の答え「入れないので外す」。2026-10-09 の P3-C7-INTENSITY-CARRY のうち強震保持の分と、P0 spec の O07 の字を改める",
+        "reason": "画面・端末・通知のどれも読まない。容量から守る仕組みは別にある"
+      },
+      {
+        "id": "P4-QR-D-MARK-NO-NOTICE",
+        "kind": "統合担当",
+        "A": "未入電の印だけの変化は、事実の変化に数えない。記録・保存・詳細の印だけが替わる",
+        "B": "印だけの変化も、事実の変化に数える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "作者の答え「今の音のまま」に合う。B は、印だけが外れた続報で音がもう 1 回鳴る。切断の後の取り直しでその続報を受けると、待っている最初の報の音を外し、代わりも作らない"
+      },
+      {
+        "id": "P4-QR-D-LIMIT-KEEP",
+        "kind": "統合担当",
+        "A": "保存の上限と予約の値を変えない",
+        "B": "外した欄の分だけ下げる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "使わなくなる分は小さく、値を動かすと前の測定の記録と比べられなくなる"
+      },
+      {
+        "id": "P4-QR-D-ONE-VERSION",
+        "kind": "統合担当",
+        "A": "2 つの発注を同じ配送に入れ、保存の版を 1 回だけ上げる",
+        "B": "発注ごとに版を上げる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "どちらも U-Q の保存の形を変える。分けると、開発機の保存を 2 回消す"
+      },
+      {
+        "id": "P4-QR-D-TESTS",
+        "kind": "作者",
+        "A": "試験が見ていない場面を、同じ所を直す契約に付けて足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 5 の答え「全部足す」（候補 31・34・41 の地震の分）。候補 32 は地震には足さない",
+        "reason": "足す試験は、壊しても気づかなかった形に対応する物だけ"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-QUAKE-RECORD-001",
+    "mode": "implementation",
+    "objective": "地震の記録（U-Q）を 2 つ直し、使われない値を 2 つ外す。発注 1: 同じ番号の市町が 2 つあるだけで震源・震度の報を丸ごと断るのをやめ、「震度５弱以上未入電」の市町村に、震度の値と並ぶ印を付ける。期限の処理と震度速報の行の試験を足す。発注 2: 画面・端末・通知のどこにも出ない「24 時間の最大震度」と「強震保持」（震度 7 の後の 12 時間の印）を外す。2 つの発注は同じ配送に入れ、保存の版は 1 回だけ上げる。通知と音の決め方は変えない。前提: P4-TSUNAMI-WIRE-001（1 MiB を越える時に小さい分野も要約にし、余りを 1 つで数える契約）が入った後の形に当てる。P4-NOTICE-QUEUE-001・P4-TEST-UPKEEP-001・P4-CHECKPOINT-UNREADABLE-001 は、先でも後でもよい。条文の「今」は、着手の時の木の動き。地震の値を使う通知の字の契約より先に入れる",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      ".claude/rules/message-pipeline.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p3-seismic-unit.json",
+      "reconstruction/contracts/p3-seismic-unit.types.ts",
+      "reconstruction/contracts/p3-unit-q-capacity.json",
+      "reconstruction/contracts/p3-seismic-expiry-view.json",
+      "reconstruction/contracts/p4-uq-quake-rows-002.json",
+      "reconstruction/contracts/p4-uq-quake-rows-003.json",
+      "reconstruction/contracts/p4-display-wire.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-display-wire-max.mjs",
+      "reconstruction/src/domains/seismic/seismic.ts",
+      "reconstruction/src/units/seismic/seismic-unit.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/view-projector/view-projector.ts",
+      "reconstruction/tools/corpus/manifest.json",
+      "reconstruction/tools/corpus/sequences.json",
+      "reconstruction/test/seismic-unit/seismic-fixture.ts",
+      "reconstruction/test/seismic-unit/seismic-unit.test.ts",
+      "reconstruction/test/seismic-unit/seismic-expiry-view.test.ts",
+      "reconstruction/test/seismic-unit/seismic-capacity.test.ts",
+      "reconstruction/test/seismic-unit/seismic-runtime.test.ts",
+      "reconstruction/test/seismic-unit/quake-rows.test.ts",
+      "reconstruction/test/seismic-unit/quake-rows-002.test.ts",
+      "reconstruction/test/seismic-unit/quake-rows-003.test.ts",
+      "reconstruction/test/display-wire/display-wire.test.ts",
+      "reconstruction/test/display-wire/display-wire-fixture.ts",
+      "reconstruction/test/display-wire/display-capacity.test.ts",
+      "reconstruction/test/disaster/disaster.test.ts",
+      "reconstruction/test/disaster/runner.ts",
+      "reconstruction/contracts/p4-quake-record.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/domains/seismic/seismic.ts（市町村の番号の重なりと、未入電の印）",
+      "reconstruction/src/units/seismic/seismic-unit.ts（読み戻し、24 時間の履歴、強震保持、事実の比べ〔未入電の印を除く〕、版の字）",
+      "reconstruction/contracts/p3-seismic-unit.types.ts（SeismicIntensityItem・SeismicDailyHistory・EarthquakeEvent・EarthquakeEventView、StrongShakingHold を消す所、版の字）",
+      "reconstruction/src/runtime/owner-runtime.ts（版の字、空の履歴、詳細の応答の strongHold の 3 か所）",
+      "reconstruction/src/view-projector/display-wire.ts（daily の maxInt を送る所と、NEW_PATH_FIXED_BOUND の値）",
+      "reconstruction/src/view-projector/view-projector.ts（履歴の組の byte の数え方）",
+      "reconstruction/contracts/p4-display-wire.types.ts（EarthquakeWire の daily と WireOmittedField）",
+      "reconstruction/contracts/p4-display-wire-max.mjs（daily の maxInt と、市町村の重なりの注記）",
+      "reconstruction/test/seismic-unit/seismic-unit.test.ts・seismic-expiry-view.test.ts（試験を足す所と、AC03・AC04 で消えた欄の期待）",
+      "reconstruction/test/seismic-unit/seismic-fixture.ts・seismic-capacity.test.ts・seismic-runtime.test.ts・quake-rows.test.ts・quake-rows-002.test.ts・quake-rows-003.test.ts（消えた欄・組の形・版の字。quake-rows-003 の S6 は、P4-QR-T08 の字のとおりに発生時刻も替える）",
+      "reconstruction/test/display-wire/display-wire.test.ts（P4-QR-T03 の確かめを足す所と、消えた欄・組の形・版の字）",
+      "reconstruction/test/display-wire/display-wire-fixture.ts・shared-runtime/shared-runtime.test.ts・tsunami-unit/tsunami-runtime.test.ts・checkpoint-shutdown/diagnostic.test.ts・checkpoint-shutdown/review-regressions.test.ts・unreadable-mark/unreadable-mark.test.ts（同じく、消えた欄・組の形・版の字だけ）",
+      "reconstruction/test/disaster/disaster.test.ts・disaster/runner.ts・disaster/synth.ts（強震保持の期限を見る確かめを発生時刻の確かめに替える所と、欄の名の一覧・注記）",
+      "統合担当だけ（発注の前の commit）: 気象庁の見本 32-35_07_06_240613_VXSE53.xml（298,890 byte、sha256 02c60eb83b0f2f97830e7d742c5b1c43eef3ec6ae5b8951e7cae53705bdb0935）を test/fixtures に中身を変えずに置き、reconstruction/tools/corpus/manifest.json の 1 行・P1-PARSER-BOUNDARY-001 の fixtureIds・README.md を揃える。P4-CONTRACT-UPKEEP-001 の発注 2 が先に入っていなければ、check-manifest.mjs と P1-T01 の本数の字も 1 ずつ上げる。担い手はこの file を読むだけ",
+      "統合担当だけ（配送の commit）: 起草の記録に挙げた P0 spec・契約・sequences.json の字と、行がずれた引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M02",
+      "M03",
+      "B08",
+      "B11"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-UNIT-Q-001",
+      "P3-UNIT-Q-CAPACITY-001",
+      "P3-SEISMIC-EXPIRY-VIEW-001",
+      "P3-MIGRATION-001",
+      "P4-UQ-QUAKE-ROWS-002",
+      "P4-UQ-QUAKE-ROWS-003",
+      "P4-DISPLAY-WIRE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-seismic-unit.types.ts#SeismicIntensityItem",
+      "reconstruction/contracts/p3-seismic-unit.types.ts#SeismicDailyHistory",
+      "reconstruction/contracts/p3-seismic-unit.types.ts#EarthquakeEvent",
+      "reconstruction/contracts/p3-seismic-unit.types.ts#EarthquakeEventView",
+      "reconstruction/contracts/p3-seismic-unit.types.ts#PersistedSeismicUnit",
+      "reconstruction/contracts/p4-display-wire.types.ts#EarthquakeWire",
+      "reconstruction/contracts/p4-display-wire.types.ts#WireOmittedField"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-35_04_04_240613_VXSE53",
+      "test__fixtures__32-35_07_01_100915_VXSE51",
+      "test__fixtures__selected_xml__78_01_01_240613_VXSE62",
+      "test__fixtures__synthetic_VXSE53_cancel",
+      "test__fixtures__synthetic_VXSE53_intensity_unknown",
+      "test__fixtures__telegram-foundation__phase7_5_VXSE53_20260728162718_bf35e8ea1825",
+      "test__fixtures__telegram-foundation__phase7_5_VXSE53_20260728162718_99e82c812e72"
+    ],
+    "sequenceIds": [
+      "O01",
+      "O07"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-QR-RES-01",
+        "target": "U-Q の保存 1 世代の上限",
+        "limit": 27709517,
+        "unit": "byte（今の値のまま。P4-UQ-QUAKE-ROWS-003 の起草の計算）",
+        "scope": "上限と記憶の予約（4,612,525）は、式も値も変えない。外した欄の分は余りになる。未入電の印は上限に足さない。実の byte で数えるので、容量の近くでは観測点の畳みと退去が少し早く始まりうる",
+        "source": "seismic-unit.ts の GENERATION_LIMIT・RESERVE_BYTES"
+      },
+      {
+        "id": "P4-QR-RES-02",
+        "target": "未入電の印",
+        "limit": 18,
+        "unit": "byte（1 市町村）",
+        "scope": "印の無い市町村は欄を持たない。見本 7 通で印が付くのは 1 通に 0〜3 市町村（54 byte まで）",
+        "source": "見本の走査（起草の記録）"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-Q（schemaVersion を 1 つ上げる）"
+    ],
+    "persistedFields": [
+      "SeismicIntensityItem.unreported（足す。市町村だけ。true の時だけ欄がある）",
+      "SeismicDailyHistory.maxInt（外す）",
+      "SeismicDailyHistory.counted の組を [EventID, 段階, 時刻] から [EventID, 時刻] にする",
+      "EarthquakeEvent.strongHold（外す）"
+    ],
+    "nonPersistedFields": [
+      "前の版の保存は読まない。移行は作らない（P3-MIG-AC02 (2)、作者の裁定「P5 の前は初期化してよい」）"
+    ],
+    "outOfScope": [
+      "未入電の印を画面に描く事と、その字・色（震度の分布の図と地震の行を描く契約）。地図の塗りの値は変えない",
+      "端末に市町村の未入電を出す事",
+      "未入電の市町村がある地震の音を重くする事（作者の答え「今の音のまま」）",
+      "詳しい報の後の震度速報（P4-3）、続報の音（P4-32）、配送を待つ重い音（P4-9）。通知の列の契約が直す",
+      "細分区域・都道府県・観測点の番号の重なり（今どおり断る）、同じ番号の市町を地図で塗り分ける事",
+      "地震の記録を容量から守る仕組み（P3-QC-AC01 の守りの線）、24 時間の行と件数の決まり、行ごとの最大震度",
+      "端末の定期の要約の最大震度（別の契約が外す）",
+      "地震の「番号 0 の報の後の取消」を読み戻す試験（見直しで足さないと決めた物）",
+      "1 件に付けた印や取消がほかの記録に及ばない事を見る試験（P5-32）。地震の分は、今ある容量の試験 P3-SRC-T01 が見つけると見直しで確かめたので足さない"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-QR-AC01",
+        "requirement": "発注 1。同じ番号の市町が 2 つある報を受ける（P4-1）。(1) 1 通の中で同じ番号の市町村が 2 つ以上あっても、報を断らない。市町村は電文の並びのまま全部残り、名前と震度はそれぞれの物。印も WARN も付けない (2) 細分区域・都道府県・観測点の番号の重なりは、今どおり requiredStructureInvalid で断り、記録は変わらない (3) 保存の読み戻しも同じ線: 市町村の重なりは通し、ほかの 3 つの重なりは invalid (4) 地図の塗りは番号ごとに 1 つで、震度の分かる市町のうち重い方。どちらも分からなければ今の「分からない」の値 (5) 例（見本の駿河湾の地震、2009-08-11 05:13、32-35_07_06）: 長浜市（震度 3）と余呉町（震度 2）が同じ 2520300 を持つ。今は断られ、地震の行も通知も出ない。直した後は、最大震度 6弱 の行と通知が出て、2520300 の塗りは 3、詳細の要求では 2 つの名前と震度が両方読める (6) 起きた所: 見本の VXSE53 7 通（2008〜2010 年）。2024-01-01 からの能登の実配信 267 通では 0。次の市町村合併の時への備え",
+        "evidenceRefs": [
+          "reconstruction/src/domains/seismic/seismic.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/view-projector/display-wire.ts"
+        ]
+      },
+      {
+        "id": "P4-QR-AC02",
+        "requirement": "発注 1。未入電の市町村の印（P4-8）。(1) 市町村の Condition が「震度５弱以上未入電」（全角・半角の違いは同じ字とみなす）なら、その市町村に印 unreported を付ける。最大震度の欄があっても無くても付ける (2) 震度の値は今と同じ: 欄があればその値、無ければ「5弱以上」の範囲 (3) 印が付くのは市町村だけ。印の無い市町村は欄を持たない (4) 事実が変わったかは、未入電の印を除いて今どおりに比べる。印だけの違いでは、通知を作らず、待っている通知も変えない。記録・保存・詳細の要求の印は、新しい報の物に替わる (5) 印は地震の記録・保存・詳細の要求の市町村の行に載る。地図の塗りの値と、いつも送る地震の行には載せない (6) 通知を出すか・字・音は、印の有無で変わらない。全体の最大震度が 4 で未入電の市町村がある報は、最大震度 4 の音のまま。全体の長周期地震動の階級が 2 以上なら、今と同じく最も重い音 (7) 例（32-35_07_06）: 藤枝市と富士市は、震度 4 と印。実配信から作った試験の電文 bf35e8ea1825（2026-07-28）の嘉島町は値の欄が無く、「5弱以上」と印",
+        "evidenceRefs": [
+          "reconstruction/src/domains/seismic/seismic.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/contracts/p3-seismic-unit.types.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p3-seismic-unit.json"
+        ]
+      },
+      {
+        "id": "P4-QR-AC03",
+        "requirement": "発注 2。24 時間の最大震度を外す（P4-39）。(1) 24 時間の履歴から最大震度を外し、数えた地震の組は EventID と時刻だけにする。画面へ送る地震の値からも、区分ごとの最大震度を外す (2) 変わらない物: 行の並びと中身（行ごとの最大震度・震度速報の最も強い地域を含む）、件数、行の外れた地震の数、24 時間で外れる時刻、上限 256・9・2,048 (3) 取消で全部の寄与が消えた地震は、今どおり件数から 1 引き、行に取消の印が付く (4) 行も件数も組の時刻も変わらない報では、履歴は変わらない（最大震度だけが上がって履歴が変わる回は無くなる）。行が 256 の外にある地震の発生時刻が窓の中で訂正された時は、行と件数が同じでも、組の時刻を今と同じく新しい発生時刻に替える (5) 新しい画面へ送る値の版は p4-display-wire-v3 のまま。この欄を読む画面はまだ無い (6) 上限の計算の script と NEW_PATH_FIXED_BOUND を、同じ commit で新しい形の数に揃える。数は下がるだけ",
+        "evidenceRefs": [
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p4-display-wire-max.mjs",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-QR-AC04",
+        "requirement": "発注 2。強震保持を外す（P4-40）。(1) 震度 7 の地震に付けていた、発生から 12 時間の印と期限を、記録・保存・画面へ渡す値・詳細の応答から外す (2) 発生から 12 時間の時刻には、期限の入力をしても記録・保存・画面の版が変わらず、結果の知らせも出ない（ほかの期限が同じ時刻に無い時） (3) 変わらない物: 地震の記録が最新の報から 24 時間残る事、期限の 6 時間後まで残る記憶、守りの線（5弱以上か長周期の階級 2 以上を、容量が足りない時に 24 時間守る。震度が不明の続報でも守りは外れない）、震源だけの報（VXSE52・VXSE61）で震度を消さない事 (4) 必須の系列 O07（保存 → 停止 → 復元 → 震度が不明の続報）では、復元の後に最大震度 7 の事実と元の期限が戻り、不明の続報の後も守りが残る",
+        "evidenceRefs": [
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p3-unit-q-capacity.json",
+          "reconstruction/tools/corpus/sequences.json",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      },
+      {
+        "id": "P4-QR-AC05",
+        "requirement": "発注 1・2 の両方。保存の版（P5-34 の地震の分）。(1) U-Q の schemaVersion を 1 つ上げる（main 45bc0d76 では p3-seismic-unit-v12 なので v13。先の契約が上げていれば、その次）。上げるのはこの契約の配送で 1 回 (2) 前の版の保存は読まない。前の版だけなら復元せず、起動の後の取り直しから始まる (3) 同じ番号の市町が 2 つある報と、未入電の印（値のある市町村と無い市町村）を保存して読み戻すと、同じ中身になる (4) 読み戻しは、印が true 以外の値か、市町村以外の行に付いた保存を invalid にする (5) P4-CHECKPOINT-UNREADABLE-001 が先に入っていれば、前の版の保存は名前を変えて残り、U-Q の保存は続くので、消す手順は要らない。まだなら、前の版の保存が 1 つでも残っている間は U-Q が保存されないので、開発機の分を、配送の時に統合担当が作者の了承を得て消す。Pi は旧築なので消さない",
+        "evidenceRefs": [
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/contracts/p3-migration.json",
+          "reconstruction/contracts/p4-uq-quake-rows-003.json"
+        ]
+      },
+      {
+        "id": "P4-QR-AC06",
+        "requirement": "発注 1。期限と、震度速報の行の試験（P5-31・P5-41 の地震の分）。足すのは試験だけで、製品は変えない。発注 2 の期限の処理を変える前に足し、次の壊し方で落ちるのを 1 回ずつ見る。(1) 時計を確かめられない間に 1 件の地震の期限が来ても、期限の来ていない別の地震は、印が付かず、記録も 24 時間の行も画面に残る。壊し方: 期限の来ていない地震にも印を付ける (2) 時計を確かめた後も、期限の来た 1 件だけが記憶に移ってその行が外れ、別の地震は記録も行も残る (3) 長周期地震動の記録は、ほかに期限の来た物が無い回でも、発表から 36 時間で画面から消える。36 時間の来ていない別の 1 件は残る。壊し方: 長周期だけが変わった回の結果を捨てる (4) 画面へ送る地震の行は、震度速報だけの地震なら、最も強い地域の番号を持つ。見本 32-35_07_01（2009-08-11 05:09、最大 6弱）では、静岡県中部 442 と静岡県西部 443 の 2 つ。壊し方: 記録の行か、送る行の、最も強い地域を空にする",
+        "evidenceRefs": [
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/test/seismic-unit/seismic-expiry-view.test.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/test/display-wire/display-wire.test.ts"
+        ]
+      },
+      {
+        "id": "P4-QR-AC07",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。(1) 同じ番号の 2 つの市町は、地図では重い方の震度の色だけが見える。見本の福井県の 1899900（震度 2 と 3）や秋田県の 0599900（潟上市と三種町）のように、地図の表に無い番号は塗られず、「分からない区域」の数に入る (2) 電文が同じ市町を 2 回書いた報（見本 32-35_06_05 の潟上市と三種町）は、詳細の一覧にも 2 回出る (3) 未入電の印は、この契約だけでは画面・端末・通知のどこにも出ない。描く契約が入るまで、藤枝市は「震度 4」とだけ見える。地図の塗りも、値のある市町村はその値、値の無い市町村は「分からない」の値のまま (4) 全体の最大震度が 4 以下（全体の長周期地震動の階級は 1 以下か無し）で未入電の市町村がある地震は、強く揺れた市町村があっても、最も重い音は鳴らない（作者の答え「今の音のまま」。この形は実配信にも見本にも無い） (5) 未入電の印だけが付いた・外れた続報は、今と同じく通知が出ない。変わった事は、詳細の要求でしか分からない。同じ版で印だけが違う報は、同じ報の受け直しではなく、今ある「同じ版で中身の違う報」の扱いになる（合成だけ） (6) 24 時間の最大震度は、どこにも残らない。後で画面に出すなら、作り直す (7) 震度 7 の後の 12 時間、背景の色調を保つ旧築の見え方は、新しい画面に無い (8) 震度 7 の後に全体の震度が不明の続報（合成だけ）が来ると、行の震度は不明になる。今と同じだが、7 だった事を持つ所も無くなる (9) 版を上げた最初の起動では、前の保存の地震の行・件数・取消の記憶・待っていた通知が戻らず、取り直しで届いた報から作り直す。取り直しの範囲の外の地震は戻らない (10) 未入電の印の分だけ記録が大きくなり、容量の近くでは観測点の畳みと退去が少し早く始まりうる",
+        "evidenceRefs": [
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p3-unit-q-capacity.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-QR-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-QR-AC01",
+          "P4-QR-AC02",
+          "P4-QR-AC05"
+        ],
+        "behavior": "受入条件。seismic-unit.test.ts に 1 本。見本 32-35_07_06（統合担当が発注の前に電文の台帳へ足す）を U-Q に流す。採用され、最大震度 6弱 の行が 1 つ、通知は critical。番号 2520300 の市町村が長浜市 3・余呉町 2 の 2 つ、藤枝市と富士市は 4 と印、ほかの市町村に印が無い。保存して読み戻すと同じ中身。bf35e8ea1825 の嘉島町は「5弱以上」と印で、これも読み戻す（保存は JSON の字を通す）。今の受信の重なりの検査を戻すと採用で、読み戻しの検査だけを戻すと保存で落ちるのを 1 回ずつ見る"
+      },
+      {
+        "testId": "P4-QR-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-QR-AC01",
+          "P4-QR-AC02",
+          "P4-QR-AC05"
+        ],
+        "behavior": "契約境界。今ある拒否の表（P3-C7 の Q-ENUM の試験）と、壊した保存の表に行を足す。細分区域・観測点の重なりは今どおり断る。保存では、市町村の重なりは通り、都道府県・細分区域・観測点の重なり、印が false、観測点に付いた印は invalid。全体の最大が 4、全体の長周期の階級が無く、未入電の市町村がある報（手製）の通知は warning のまま。この報の後に、値のある市町村の印だけが外れた新しい発表（手製）を、前の通知が待っている時と届いた後、live と取り直しの組で受ける。どれも新しい通知は 0 件で、待っている通知の一覧は変わらず、記録の印だけが外れる。事実の比べに印を入れると落ちるのを 1 回見る"
+      },
+      {
+        "testId": "P4-QR-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-QR-AC01",
+          "P4-QR-AC03",
+          "P4-QR-AC06"
+        ],
+        "behavior": "受入条件。display-wire.test.ts の今ある地震の値の試験に足す。32-35_07_06 を射影へ流し、2520300 の塗りが 3、daily の要素の欄が operation・count・droppedOld だけ。32-35_07_01 を射影へ流し、送る行の最も強い地域が [\"442\", \"443\"]、書ききれない数が 0（見直しのパート 5 で、壊しても気づかなかった形の再発防止。AC06 (4) の 2 つの壊し方で落ちるのを見る）。上限の計算の script と NEW_PATH_FIXED_BOUND が等しい事は、今ある display-capacity.test.ts が見る"
+      },
+      {
+        "testId": "P4-QR-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-QR-AC06"
+        ],
+        "behavior": "見直しのパート 5 で、壊しても気づかなかった形の再発防止。seismic-expiry-view.test.ts に 1 本（今の P3-SEV-T01 の元の状態は変えない）。32-35_04_04 と、EventID を替えて発表と発生の両方を 2 時間後にした写しを受け、1 件目だけの記録と行の期限が過ぎた時刻で、確かめられない時計 → 確かめた時計の順に進める。AC06 (1)(2) を、記録と 24 時間の行の両方で見る"
+      },
+      {
+        "testId": "P4-QR-T05",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-QR-AC06"
+        ],
+        "behavior": "同じく再発防止。seismic-expiry-view.test.ts に 1 本。長周期の報（78_01_01）と、EventID を替えて発表を 1 時間後にした写しの 2 件だけを受け、先に通知の期限（3 分）を片付けてから、1 件目の 36 時間の 1 ミリ秒前と 36 時間へ進める。受けた直後から進めると、通知の期限が同じ回に片付き、壊れていても落ちないので、この順にする"
+      },
+      {
+        "testId": "P4-QR-T07",
+        "purpose": "corpusHistory",
+        "referenceIds": [
+          "P4-QR-AC03",
+          "P4-QR-AC04"
+        ],
+        "behavior": "電文の列の履歴。今ある P3-C7-T09 の O01 と O07 の期待を直す。訂正・取消・復元・震度が不明の続報で、件数・行・元の 24 時間の期限・通知の段は今と同じ。O07 の復元の後は、最大震度 7 の事実が戻り、不明の続報の後も守りの印が残る。強震保持と最大震度の期待は消す"
+      },
+      {
+        "testId": "P4-QR-T08",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-QR-AC03",
+          "P4-QR-AC04"
+        ],
+        "behavior": "契約境界。今ある P3-C7-T04 と quake-rows-002・003、容量の試験から、外した欄の期待だけを消し、件数と行の期待は残す。quake-rows-003 の S6（256 行の外にある地震の続報）は、続報の発生時刻を元の 1 時間後にし、段階と最大震度の期待の代わりに、行と件数は同じまま、組の時刻が新しい発生時刻になるのを見る（AC03 (4)）。P3-C7-T04 には、震度 7 の地震の発生から 12 時間の時刻に、確かめた時計の期限の入力をしても、通知を片付けた後の記録が同じ参照のまま返り、結果の知らせが無い事を足す。災害の日の道具の P3-DC-T03 は、強震保持の期限が同じかの代わりに、速報と 3 通の詳しい報の後で発生時刻が同じかを見る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-QR-SAMPLE",
+        "owner": "integrator",
+        "blocks": [
+          "発注 1（P4-QR-T01・T03 が読む見本）"
+        ],
+        "resolveBy": "発注 1 の前",
+        "requiredEvidence": [
+          "気象庁の見本 32-35_07_06_240613_VXSE53.xml を電文の台帳に足した commit と check-manifest の PASS",
+          "足した行の番号を、この契約の fixtureIds に入れた事"
+        ]
+      }
+    ]
+  }
+}
