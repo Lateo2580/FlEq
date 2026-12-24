@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "2dc7874af2035b45129636b4ef71b3f8e60d360b3b6fd322fa76988094ca17f3",
+    "sha256": "f1d4325936e0f42e623352afc43fa128c0b3a823e7af59917435c33fca1d95cc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -133,6 +133,12 @@
           "入った物（2026-12-24）: P4-QR-AC03・AC04・AC06 と、AC05 (1)(2)（版は p3-seismic-unit-v13）。残る物: AC01・AC02・AC05 (3)(4)、試験の P4-QR-T01・T02 と T03 の 32-35_07_06 の分。AC01 が入るまで、同じ番号の市町が 2 つある報は今までどおり断られ、行も通知も出ない",
           "まだ当てていない字（起草の記録 §3 のうち AC01・AC02 の動きを書く物。その配送の commit で当てる）: p3-seismic-unit.json の Q-ENUM.familyTable（VXSE53・VXSE62）・P3-C7-VALUE-UNKNOWN の A・I-U-Q.intensityScale・persistedFields の event（市町村の unreported）・I-U-Q.earthquakeSemantics・Q-NOTICE.generationTable（VXSE51・52・53・61 の発表の行）・P3-C7-T01、p3-unit-q-capacity.json の P3-QC-AC09 (4)・P3-QC-T06、p4-display-wire.json の P4-DW-AC02、p4-display-wire-max.mjs の重なりの注記"
         ]
+      },
+      {
+        "id": "Q-QR-SAMPLE",
+        "status": "closed",
+        "source": "統合担当の発注前の commit（2026-12-24、branch fix/sample）",
+        "closed": "見本 32-35_07_06_240613_VXSE53.xml を中身を変えずに test/fixtures に置き（298,890 byte、sha256 は allowedPaths の字と一致）、電文の台帳に 1 行を足した。気象庁の jmaxml_20261118_Samples.zip の同名の file とも全 bytes が一致する。足した行の番号を fixtureIds に入れた。check-manifest は PASS（328 件=XML 307+JSON 21）"
       }
     ],
     "operationContract": {
@@ -239,6 +245,7 @@
     "fixtureIds": [
       "test__fixtures__32-35_04_04_240613_VXSE53",
       "test__fixtures__32-35_07_01_100915_VXSE51",
+      "test__fixtures__32-35_07_06_240613_VXSE53",
       "test__fixtures__selected_xml__78_01_01_240613_VXSE62",
       "test__fixtures__synthetic_VXSE53_cancel",
       "test__fixtures__synthetic_VXSE53_intensity_unknown",
@@ -448,19 +455,6 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
       "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-QR-SAMPLE",
-        "owner": "integrator",
-        "blocks": [
-          "発注 1（P4-QR-T01・T03 が読む見本）"
-        ],
-        "resolveBy": "発注 1 の前",
-        "requiredEvidence": [
-          "気象庁の見本 32-35_07_06_240613_VXSE53.xml を電文の台帳に足した commit と check-manifest の PASS",
-          "足した行の番号を、この契約の fixtureIds に入れた事"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
