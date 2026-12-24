@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "991a6bd6941000b27b6ac20986d5e3975f3b0c47",
-    "sha256": "53e5f5abe95756df9f39a9fd18e540f375b806447835c3ad377c908ea39a8907",
+    "sha256": "8c03a1a7b47fd2a0306ea6f92d4367ec86922bb53490ac24783fb487d5c29a5c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -28,7 +28,7 @@
         "B": "結果を写す処理と同じ 7 分野だけを寄せる",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A",
         "reason": "9 分野とも、外す待ちを決めた後の処理は同じ。B は、同じ落とす順の写しが火山と気象の警報に残る。作者に見せた「7 分野分」は、結果を写す処理の数"
       },
@@ -39,7 +39,7 @@
         "B": "期限の処理も寄せ、音の期限の試験を 1 行にまとめる",
         "recommended": "A",
         "provisional": "A",
-        "status": "統合担当の決め（案、2026-12-24）",
+        "status": "確定（統合担当の決め、2026-12-24）",
         "ruling": "A",
         "reason": "見直しの字「処理を 1 つに寄せる分野は、音の期限の行も 1 行にまとめる」は、期限の処理も寄せた時の話。写しは 1 行で、時計が使えるかを見る条件が分野ごとに違う"
       }
