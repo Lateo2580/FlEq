@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "991a6bd6941000b27b6ac20986d5e3975f3b0c47",
-    "sha256": "79724ffab3a00a6371744abc03341bc6927d3bd44eb523ee3d525e627f049c8d",
+    "sha256": "7c87331182b7cce5b02d17b38a604f9fa700644550beb7fce5bcbe07fb3ffc48",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -115,7 +115,7 @@
     "contractId": "P4-BRIEFING-FORECAST-001",
     "mode": "implementation",
     "objective": "線状降水帯の「発生」のカードが期限や取消で消えた後に、発生より後に発表されてまだ期限の来ていない「直前予測」を、音なしで出す（見直しの候補 P4-6）。今は、発生を出している間に届いた同じ区域の予測は、その時に捨てる。例（石川県の試験の電文、2026-08-27）: 03:08 に加賀・能登で発生、04:48 に能登の直前予測、05:08 に発生が期限で消える。今は 05:08 から 07:48 まで何も出ない。直した後は、05:08 に能登の予測が、発表の時刻 04:48 と一緒に出て、07:48 に消える。発生が 04:55 に取り消された時（取消は合成）は、04:55 から 07:48 まで同じ形で出て、鳴る音と通知は取消の分だけ（候補 P7-22、作者の答え「画面にだけ出す」）。期限の試験の 1 行（P5-31 の防災速報の分）も、製品を変える前に足す。前提: ほかの契約が先に入っている必要は無い。残る差は AC07 だけに書く。発注は 1 つ",
-    "baseOid": "unassigned",
+    "baseOid": "8619d079cac168770e0bd504df02e5dfefe68abf",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
