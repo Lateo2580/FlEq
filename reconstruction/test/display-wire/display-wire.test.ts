@@ -216,6 +216,10 @@ describe("P4-TSW-T03 acceptance: the tsunami heights keep the wording of the tel
     const zeros = "0".repeat(WIRE_LIMITS.valueRaw), long = "約".repeat(WIRE_LIMITS.description / 3);
     expect([await iwateOf([[`${zeros}3`, ""], [`${zeros}1`, ""], ["2", ""]]), await iwateOf([["1.2", ""], ["1.20", `${long}以上`]])])
       .toEqual([{ v: zeros, desc: null, cut: true }, { v: "1.20", desc: long, cut: true }]);
+    // 「以上」が condition にだけある点は、送る説明の字を持たない。説明の字に「以上」がある点を送る（合成）。
+    const attributes = ['condition="1.2m以上"', 'description="１．２ｍ以上"'];
+    const mixed = observation({ at: AT, serial: 1, stations: ["21001", "21002"].map((code) => ({ code, height: "1.2" })) }).replace(/unit="m">/g, () => `unit="m" ${attributes.shift()}>`);
+    expect((await observed(receiveTsunami(emptyTsunami(), decodeXml(mixed, "VTSE51"), clock(Date.parse(AT) + 1000)), null)).iwate).toEqual({ v: "1.2", desc: "１．２ｍ以上", ...no });
   });
 });
 

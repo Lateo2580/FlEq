@@ -224,8 +224,8 @@ afterEach(async () => {
 });
 
 describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
-  // 契約境界 P4-UQR3-AC04: 保存と復元の境界（版は P4-QR-AC05 で v13）。
-  it("P4-UQR3-T02 contractBoundary / AC04 (a): v13 round trip, refusals, and the v12 slots", () => {
+  // 契約境界 P4-UQR3-AC04: 保存と復元の境界（版は P4-QR-AC05 で v14）。
+  it("P4-UQR3-T02 contractBoundary / AC04 (a): v14 round trip, refusals, and the v13 slots", () => {
     const full = fullState({ normal: 256, training: 9, test: 9 });
     const state: SeismicUnitState = { ...full, daily: { ...full.daily, test: { ...full.daily.test, counted: [["P", -1_000]] } } };
     const payload = JSON.parse(JSON.stringify(seismicUnitCodec.encode(state))) as Record<string, JsonValue> & { daily: Record<string, Record<string, JsonValue[]>> };
@@ -239,7 +239,7 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
       edit("training", "recent", [{ ...row, eventId: "20261214999999" }, ...payload.daily.training.recent]),
       edit("normal", "recent", [{ ...row, originTimeRaw: "2026-99-14T12:00:00+09:00" }, ...payload.daily.normal.recent.slice(1)]),
       edit("test", "counted", [["P", 0.5]]), edit("test", "counted", [["P", 2 ** 53]])]).toEqual(Array.from({ length: 6 }, () => "invalid"));
-    // (a2) slot が v12 だけ: unknownSchema で復元しない。(a3) v12 と v13 が並ぶ: v13 から復元し、その run の U-Q の保存は止まる。
+    // (a2) slot が v13 だけ: unknownSchema で復元しない。(a3) v13 と v14 が並ぶ: v14 から復元し、その run の U-Q の保存は止まる。
     const slot = (schemaVersion: string, generation: number) =>
       serializedEnvelope(hashEnvelope({ schemaVersion, unit: "U-Q", generation, capturedAt: 1, payload: { ...payload, schemaVersion }, inputBoundary: null }));
     const coordinator = (files: Readonly<Record<string, Uint8Array>>) =>

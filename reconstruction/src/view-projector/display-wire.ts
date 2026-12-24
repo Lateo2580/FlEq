@@ -498,10 +498,10 @@ type TsunamiProjection = {
 // その中で最も重い区分が上、同じ区分は新しい発表が上（表 §1.2）。外したものは件数に数える。
 const forecastOrder = (left: ForecastEntry, right: ForecastEntry) => normalFirst(left, right) || right.weight - left.weight || right.reportMs - left.reportMs || bySubject(left, right);
 const classOf = (kindCode: string): TsunamiAreaClass => KIND_CLASS.get(kindCode) ?? "unknown";
-const heightValue = (value: MaterialValue): number => value.kind === "number" ? value.value : value.kind === "range" ? value.value + (value.bound === "lower" ? 1e-9 : -1e-9) : -Infinity;
+const heightValue = (value: MaterialValue): number => value.kind === "number" ? value.value : value.kind === "range" ? value.value + (value.bound === "lower" ? 0 : -1e-9) : -Infinity;
 // 説明の字が空の電文（高さ不明の注意報など）は、字が無いのと同じに null で送る（P4-TSW-AC03 (2)）。
 const heightText = (height: TsunamiHeight): DisplayValueText | null => valueText(rawOf(height.value), height.description === "" ? null : height.description);
-// 「以上」「超」の付いた高さは、同じ数の付かない高さより大きい（P4-TSW-AC03 (5)）。付くかは切る前の字で見る。
+// 「以上」「超」の付いた高さは、同じ数の付かない高さより大きい（P4-TSW-AC03 (5)）。付くかは切る前の説明の字で見る（送る字も説明なので、condition だけの「以上」を大きいとすると字が落ちる）。
 const higher = (left: ObservedHeight, right: ObservedHeight): boolean => left.value !== right.value ? left.value > right.value
   : left.openEnded !== right.openEnded ? left.openEnded : left.key < right.key;
 function forecastEntry(forecast: MarkViewed<TsunamiForecastSubject>, counts: Counts): ForecastEntry {
