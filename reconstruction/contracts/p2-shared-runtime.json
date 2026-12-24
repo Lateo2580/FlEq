@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "a86aa30a927633071ba80a350eafd97deaa1994b7cd5d96d3e7309bf317b9900",
+    "sha256": "97a237eaa0ab478fa8653d2887e6c9186d60f3ef81e528688ea5537bffb19d83",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -156,9 +156,7 @@
             "result": "semantic unavailable U-F",
             "owner": "P2-WEATHER-TIMESERIES-UNIT-001",
             "reasons": [
-              "capacityExceeded",
-              "historyUnavailable",
-              "coverageIncomplete"
+              "capacityExceeded"
             ],
             "meaning": "正当なnewer報を受理したが対象seriesを現在値として保持・確定できない。watermark/gateを進め、古いcurrentを現行扱いせずlastKnownにだけ保存する。未知Significancy CodeはQ-VALUESでactiveとして保持し、この結果のreasonには含めない"
           }
