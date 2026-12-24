@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f130ed396687593783f92e10757ef9863dea0bc2",
-    "sha256": "4152249ff26758475e6c1c933201c394ce5d7720b676d3cf8ac7e2d92ec761c0",
+    "sha256": "e1ced0ef5b4dd5050056202148300b144353a1658af913b28f360a6b96622008",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -233,8 +233,8 @@
           "reconstruction/tools/corpus/manifest.json:124 «060d5a2a2261a1df»",
           "reconstruction/src/runtime/unit-coverage.ts:104 «06e36402492e327e»",
           "reconstruction/src/runtime/unit-coverage.ts:17 «edddd5a2cb786e2f»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:137 «ff1294857dea68be»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:357 «3ca4da5b4c8b2813»"
+          "reconstruction/src/units/typhoon/typhoon-unit.ts:138 «ff1294857dea68be»",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts:336 «3ca4da5b4c8b2813»"
         ]
       },
       {
@@ -286,9 +286,9 @@
           "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run3.json:12 «0364eb2db61367f9»",
           "reconstruction/contracts/p3-typhoon-unit.json:440 «f64d9d1d8ff57f0e»",
           "reconstruction/src/host/host.ts:160 «ad74a6b1612d26c0»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:330 «4fbc5b688efa9382»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:333 «eade375e6c78af85»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:337 «c595a873948e788f»",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts:309 «4fbc5b688efa9382»",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts:312 «eade375e6c78af85»",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts:316 «c595a873948e788f»",
           "reconstruction/test/typhoon-unit/typhoon-unit.test.ts:194 «8bcbf7e48fb4aded»",
           "reconstruction/test/typhoon-unit/typhoon-unit.test.ts:206 «8b82d2ac7ac2977f»",
           "reconstruction/test/typhoon-unit/typhoon-unit.test.ts:212 «0894e34cc4b5ac2e»",
