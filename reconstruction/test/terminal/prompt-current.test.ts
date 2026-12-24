@@ -331,6 +331,25 @@ describe("P3-TP-T06 受入条件 回り方と形", () => {
   });
 });
 
+// P4-PROMPT-TSUNAMI-001: 別々に流した値を 1 つの mirror に並べた合成。
+const ADVISORY3 = "38-39_02_01_250206_VTSE41", ONE_EACH = "synthetic_VTSE41_e01_311warning_312advisory";
+async function layered(base: RuntimeMirror, unit: keyof RuntimeMirror, path: string): Promise<RuntimeMirror> {
+  return { ...base, [unit]: (await mirrorOf(path))[unit] };
+}
+// 大津波警報を津波警報へ書き換えた報（配信原本でない）。津波警報 8 区域と津波注意報 15 区域。
+const mirrorOf8 = async (): Promise<RuntimeMirror> =>
+  (await seen(TSUNAMI, (xml) => xml.replaceAll("大津波警報", "津波警報").replaceAll("<Code>53</Code>", "<Code>51</Code>"))).mirror();
+// 5 秒ごとに 2 周を読み、同じ並びで回るのを見て 1 周を返す（時計と回線の印の字形は除く）。
+function cycle(t: ReturnType<typeof fakeTerminal>, frames: number): string[] {
+  const start = slotAt(Date.now() + 1, frames, 0);
+  const read = Array.from({ length: frames * 2 }, (_, step) => {
+    vi.setSystemTime(start + step * 5_000);
+    return t.mode("clock").replace("○", "●").replace(/● \d\d:\d\d:\d\d/, "● 時刻");
+  });
+  expect(read.slice(frames)).toEqual(read.slice(0, frames));
+  return read.slice(0, frames);
+}
+
 // 地域を keep 件にした mirror（枠の数の変化を見る）。
 function narrowed(mirror: RuntimeMirror, keep: number): RuntimeMirror {
   const { view } = mirror["U-T"];
@@ -470,6 +489,16 @@ describe("P3-TP-T13 受入条件 入力の行の色（Q-TO6-COLOR）", () => {
     const plain = fakeTerminal(empty);
     expect([label(plain, 2), label(plain, 3)]).toEqual(["FlEq [● 21:40:02]> ", "FlEq [○ 21:40:03]> "]);
     await plain.h.output.close();
+  });
+  // P4-PTS-T03（受入条件 P4-PTS-AC03 (3)）
+  it("津波のまとめの字は津波自身の段の色で、太字は区分の字だけ", async () => {
+    const warning = await layered(await mirrorOf8(), "U-N", WARNING), advisory = await layered(await mirrorOf(ADVISORY3), "U-W", FUKUI);
+    color(true);
+    for (const [mirror, role, kind, rest] of [[warning, "ruleWarning", "津波警報", " 8区域"], [advisory, "ruleCaution", "津波注意報", " 3区域"]] as const) {
+      const t = fakeTerminal(mirror);
+      expect(t.after(2, 1)).toBe(`FlEq [${paint("pulse", "●")} ${localClock(Date.now())} ${strong(role, kind, rest)}]> `);
+      await t.h.output.close();
+    }
   });
   it("NO_COLOR と TTY でない端末では色の符号が 1 つも入らない", async () => {
     const mirror = await mirrorOf(TSUNAMI);
@@ -696,5 +725,100 @@ describe("P4-OSS-T03 受入条件 停止中の入力の行（項目あり、P4-O
     expect(await cycle(w.mirror(), 56, 4, STOP, muted())).toEqual(four("停止中"));
     expect(await cycle(w.mirror(), 56, 4, STOP_DOWN)).toEqual(four("停止・切断"));
     expect(await cycle(mega, 56, 1, STOP)).toEqual([`FlEq [停止中 ${MEGA}]> `]);
+  });
+});
+
+describe("P4-PTS-T01 受入条件 ほかの分野の最も重い段が続く間の津波（P4-PTS-AC01）", () => {
+  it.each([
+    ["U-N", WARNING, MEGA], ["U-W", FUKUI, "レベル５大雨特別警報"], ["U-R", FLOOD, "レベル５氾濫特別警報 古座川"],
+    ["U-V", VOLCANO_L5, "レベル５（避難） 箱根山"], ["U-N", SUBSEQUENT, "北海道・三陸沖後発地震注意情報"],
+  ] as const)("%s %s と津波注意報 3 区域が 1 周に 1 回ずつ出る", async (unit, path, text) => {
+    const t = fakeTerminal(await layered(await mirrorOf(ADVISORY3), unit, path));
+    expect(cycle(t, 2)).toEqual([`FlEq [● 時刻 ${text}]> `, "FlEq [● 時刻 津波注意報 3区域]> "]);
+    await t.h.output.close();
+  });
+  it("津波警報 8 区域は重い方だけを数え、南海トラフが終わると区域ごとの字と番号に戻る", async () => {
+    const tsunami = await mirrorOf8(), t = fakeTerminal(await layered(tsunami, "U-N", WARNING));
+    expect(cycle(t, 2)).toEqual([`FlEq [● 時刻 ${MEGA}]> `, "FlEq [● 時刻 津波警報 8区域]> "]);
+    t.h.output.sink.mirror(tsunami);
+    const back = cycle(t, 8);
+    expect(back[0]).toBe("FlEq [● 時刻 津波警報 岩手県 1/8]> ");
+    expect(back.map((label) => /^FlEq \[● 時刻 津波警報 \S+ (\d\/8)\]> $/.exec(label)?.[1])).toEqual(["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]);
+    await t.h.output.close();
+  });
+  it("津波が解除になると津波の字が消える", async () => {
+    const w = await seen(ONE_EACH), active = await layered(w.mirror(), "U-N", WARNING);
+    await w.send("synthetic_VTSE41_e01_released", later("2026-01-01T12:10:00+09:00"));
+    const released: RuntimeMirror = { ...active, "U-T": w.mirror()["U-T"] }, t = fakeTerminal(active);
+    expect(cycle(t, 2)[1]).toContain("津波警報");
+    t.h.output.sink.mirror(released);
+    expect(cycle(t, 1)).toEqual([`FlEq [● 時刻 ${MEGA}]> `]);
+    await t.h.output.close();
+  });
+});
+
+describe("P4-PTS-T02 受入条件 津波の字の回り方（P4-PTS-AC02）", () => {
+  it("最も重い段が 1 件なら 5 秒ごとに入れ替わる（80 桁）", async () => {
+    const t = fakeTerminal(await layered(await mirrorOf8(), "U-N", WARNING));
+    columns(80);
+    expect([0, 5, 10].map((second) => { vi.setSystemTime(at(21, 40, second)); return t.mode("clock"); })).toEqual([
+      `FlEq [● 21:40:00 ${MEGA}]> `, "FlEq [○ 21:40:05 津波警報 8区域]> ", `FlEq [● 21:40:10 ${MEGA}]> `]);
+    await t.h.output.close();
+  });
+  it("最も重い段が 3 件なら津波を 1 つおきに挟んだ 6 つで 1 周し、番号は最も重い段だけで数える", async () => {
+    const t = fakeTerminal(await layered(await layered(await layered(await mirrorOf8(), "U-N", WARNING), "U-W", FUKUI), "U-R", FLOOD));
+    const tsunami = "FlEq [● 時刻 津波警報 8区域]> ";
+    expect(cycle(t, 6)).toEqual([`FlEq [● 時刻 ${MEGA} 1/3]> `, tsunami, "FlEq [● 時刻 レベル５大雨特別警報 2/3]> ", tsunami, "FlEq [● 時刻 レベル５氾濫特別警報 古座川 3/3]> ", tsunami]);
+    await t.h.output.close();
+  });
+  it("56 桁の切断中は、最も重い段・津波・時刻の字の 3 つで 1 周する", async () => {
+    const t = fakeTerminal(await layered(await mirrorOf8(), "U-N", WARNING), undefined, DOWN);
+    columns(56);
+    expect(cycle(t, 3)).toEqual([`FlEq [切断中 ${MEGA}]> `, "FlEq [切断中 津波警報 8区域]> ", "FlEq [切断中 21:03:12 から・繋ぎ直し 3 回目]> "]);
+    await t.h.output.close();
+  });
+});
+
+describe("P4-PTS-T03 受入条件 津波の字の頭（P4-PTS-AC03）", () => {
+  it("56 桁で頭の形は 1 周で 1 つで、停止と切断がどの字にも入る", async () => {
+    const heavy = await layered(await mirrorOf8(), "U-N", WARNING), light = await layered(await mirrorOf(ADVISORY3), "U-W", FUKUI);
+    columns(56);
+    const read = async (mirror: RuntimeMirror, status?: typeof STOP | typeof STOP_DOWN, settings?: NotificationSettings) => {
+      const t = fakeTerminal(mirror, settings, status), labels = cycle(t, 2);
+      await t.h.output.close();
+      return labels;
+    };
+    expect(await read(heavy)).toEqual([`FlEq [● ${MEGA}]> `, "FlEq [● 津波警報 8区域]> "]);
+    expect(await read(heavy, STOP)).toEqual([`FlEq [停止中 ${MEGA}]> `, "FlEq [停止中 津波警報 8区域]> "]);
+    expect(await read(heavy, STOP_DOWN)).toEqual([`FlEq [停止・切断 ${MEGA}]> `, "FlEq [停止・切断 津波警報 8区域]> "]);
+    expect(await read(light, STOP_DOWN, muted())).toEqual(["FlEq [停止・切断・ミュート中 レベル５大雨特別警報]> ", "FlEq [停止・切断・ミュート中 津波注意報 3区域]> "]);
+  });
+});
+
+describe("P4-PTS-T04 契約境界 まとめ方と、まとめない時（P4-PTS-AC01・AC04）", () => {
+  it("津波警報が 1 区域なら数でなく地域名", async () => {
+    const t = fakeTerminal(await layered(await mirrorOf(ONE_EACH), "U-N", WARNING));
+    expect(cycle(t, 2)).toEqual([`FlEq [● 時刻 ${MEGA}]> `, "FlEq [● 時刻 津波警報 千葉県内房]> "]);
+    await t.h.output.close();
+  });
+  it("同じ段に区分の字が 2 種類あれば、区分ごとの数を「・」でつなぐ", async () => {
+    const base = await layered(await mirrorOf8(), "U-N", WARNING), { view } = base["U-T"];
+    if (view.unit !== "U-T") throw new Error("U-T");
+    const [forecast] = view.forecasts, areas = forecast.areas.filter((area) => area.areaClass === "warning").slice(0, 2);
+    const mixed: RuntimeUnitView = { ...view, forecasts: [{ ...forecast, areas, unkeyedAreas: [{ name: "無鍵地域", kindCode: "99", kindName: "新しい区分" }] }] };
+    const t = fakeTerminal({ ...base, "U-T": { ...base["U-T"], view: mixed } });
+    expect(cycle(t, 2)[1]).toBe("FlEq [● 時刻 津波警報 2区域・新しい区分 1区域]> ");
+    await t.h.output.close();
+    // P3-TP-AC02 (3): 区分と区域の切れ目だけが違い、つなぐと同じ字になる 2 つは、先の区分で 1 つに数える。
+    const [first, second] = areas, joined: RuntimeUnitView = { ...view, forecasts: [{ ...forecast, areas: [{ ...first, name: "東 沖" }, second],
+      unkeyedAreas: [{ name: "沖", kindCode: "99", kindName: "津波警報 東" }] }] };
+    const same = fakeTerminal({ ...base, "U-T": { ...base["U-T"], view: joined } });
+    expect(cycle(same, 2)[1]).toBe("FlEq [● 時刻 津波警報 2区域]> ");
+    await same.h.output.close();
+  });
+  it("大津波警報が最も重い段にある間は、津波のまとめの字が無い", async () => {
+    const t = fakeTerminal(await layered(await mirrorOf(TSUNAMI), "U-N", WARNING));
+    expect(cycle(t, 4)).toEqual([...TOP_THREE, MEGA].map((text, index) => `FlEq [● 時刻 ${text} ${index + 1}/4]> `));
+    await t.h.output.close();
   });
 });
