@@ -276,7 +276,7 @@ function vocabItem(source: VocabSource, ids: Ids, detail: boolean): VocabItem {
       const item: VocabItemOf<"typhoon.analysis"> = { ...head(ids, v, v.title, cut), k: source.k,
         facts: [...sourceFacts(v.source, cut), f("retainUntil", v.retainUntil), f("activeUntil", v.activeUntil), f("baseTime", v.baseTime), ...nameFacts(v.name),
           f("truncated", v.truncated)],
-        lists: markList("unreadable", v.unreadableView), texts: [], special: { kind: "typhoonFrames", frames: v.frames } };
+        lists: markList("unreadable", v.unreadableView), texts: [], special: { kind: "typhoonFrames", frames: v.frames, ...v.forecast == null ? {} : { forecast: v.forecast } } };
       return item;
     }
     case "typhoon.probability": {

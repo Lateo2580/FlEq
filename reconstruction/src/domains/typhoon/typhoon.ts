@@ -253,13 +253,15 @@ function parseTyphoon(material: DecodedMaterial): ParseResult {
   if (ids.length > 1 || idText == null || !validEventId(idText)) return reject("identityInvalid");
   const slice = analysisType != null ? "analysis" : "probability";
   const subject = `${operation}/${slice === "analysis" ? "typhoonAnalysis" : "typhoonProbability"}/${idText}`;
-  const serialRaw = material.serialRaw.trim();
-  if (serialRaw !== "" && !validSerial(serialRaw) || !validReportDateTime(material.reportDateTimeRaw) || material.infoTypeRaw.length > 8) return reject("identityInvalid", subject);
+  if (!validReportDateTime(material.reportDateTimeRaw) || material.infoTypeRaw.length > 8) return reject("identityInvalid", subject);
 
   // ---- 必須構造（存在を全部確かめてから妥当性を見る） ----
   const found: Found = { missing: false, invalid: false, truncated: false };
   const notes = unreadableNotes();
   const drop: Drop = (site, node) => notes.note(site, "requiredStructureInvalid", node);
+  // P4-TF-AC03: 番号の形の外は断らず、空の番号で受けて印を付ける（新旧の比べに番号を使わない。WARN は unit がこの印から残す）。
+  let serialRaw = material.serialRaw.trim();
+  if (serialRaw !== "" && !validSerial(serialRaw)) { drop("serial", children(head, "Serial")[0] ?? head); serialRaw = ""; }
   const titles = children(head, "Title");
   const titleText = titles.length === 1 ? scalar(titles[0]) : null;
   if (titles.length === 0 || titleText === "") found.missing = true;

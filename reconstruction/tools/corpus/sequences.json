@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "90ab39f708a6288854be4f70be95169b2c40944a4f0acf7a466e5ec316654e70",
+    "sha256": "6968d0cf9279701a772e64f271a9e273e252656bfa32be04270940e3be631efa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -2705,7 +2705,7 @@
             "L1: reconstruction/contracts/p3-typhoon-unit.json:31 «27dbe2fca6362869» P3-C14-ZERO=A（作者裁定）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:277 «2bfda1fe4d1dbf75» Q-NOTICE probabilityZero",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:311 «3c42d312cc14259c» Q-NOTICE silent",
-            "L1: reconstruction/contracts/p3-typhoon-unit.json:368 «3020518891026112» I-U-Y currentSemantics",
+            "L1: reconstruction/contracts/p3-typhoon-unit.json:368 «af55dd9e7dc921e7» I-U-Y currentSemantics",
             "L2: test/fixtures/76_01_03_260602_VPTA50.xml:1 «17be3f519a7eee26» 原本確認済み（dmdata Telegram List item id と受領 hash 一致、manifest 参照）"
           ]
         },
@@ -5953,7 +5953,7 @@
           "expectedRef": "expected:O07:72",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «9f7c1ad5f9d92f8c» O07",
-            "L1: reconstruction/contracts/p3-typhoon-unit.json:368 «3020518891026112» I-U-Y currentSemantics",
+            "L1: reconstruction/contracts/p3-typhoon-unit.json:368 «af55dd9e7dc921e7» I-U-Y currentSemantics",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:222 «d28aed04f03f172c» Q-NOTICE analysisAppear",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:309 «bc2f44d718c8d613» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/10_05_01_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -5971,7 +5971,7 @@
           "expectedRef": "expected:O07:73",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:483 «c68e945e24ebfc4a» §4.2 U-Yの保存するもの",
-            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «2a874d226ec1f565» I-U-Y persisted"
+            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «b497a7206ec48acf» I-U-Y persisted"
           ]
         },
         {
@@ -6023,7 +6023,7 @@
           "expectedRef": "expected:O07:76",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:483 «c68e945e24ebfc4a» §4.2 U-Yの保存するもの",
-            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «2a874d226ec1f565» I-U-Y persisted"
+            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «b497a7206ec48acf» I-U-Y persisted"
           ]
         },
         {
@@ -6056,7 +6056,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «9f7c1ad5f9d92f8c» O07",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:10 «4e44d5c3e469a46f» P3-C14-EXPIRY=A（作者裁定）",
-            "L1: reconstruction/contracts/p3-typhoon-unit.json:368 «3020518891026112» I-U-Y currentSemantics",
+            "L1: reconstruction/contracts/p3-typhoon-unit.json:368 «af55dd9e7dc921e7» I-U-Y currentSemantics",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:311 «3c42d312cc14259c» Q-NOTICE silent"
           ]
         },
@@ -6106,7 +6106,7 @@
           "expectedRef": "expected:O07:81",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:483 «c68e945e24ebfc4a» §4.2 U-Yの保存するもの",
-            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «2a874d226ec1f565» I-U-Y persisted"
+            "L1: reconstruction/contracts/p3-typhoon-unit.json:371 «b497a7206ec48acf» I-U-Y persisted"
           ]
         },
         {

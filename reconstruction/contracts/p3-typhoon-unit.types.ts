@@ -75,7 +75,12 @@ export type TyphoonFrame = Readonly<{
 }>;
 
 // P3-UM-AC02 (6)・AC15 (5): 印の site の表（truncated で落とした所: 軸・時刻・節・時間帯・地域）。codec は表の外の site を読まない。
-export type TyphoonUnreadableSite = "axis" | "frame" | "section" | "slot" | "area";
+// serial は数字でない番号で、truncated を付けない（P4-TF-AC03）。
+export type TyphoonUnreadableSite = "axis" | "frame" | "section" | "slot" | "area" | "serial";
+
+// P4-TF-AC01: 毎時の報（実況と推定 1 時間後だけ）の後も残す、前の予報。発表時刻と基点は予報を持っていた報の値で、期限は発表時刻から 12 時間（P4-TF-AC02）。
+// frames は予報と延長予報だけ。truncated は元の報の値で、記録の時刻と合わせて 24 個に切った時も true（P4-TF-AC04 (4)(5)）。
+export type TyphoonForecast = Readonly<{ reportDateTimeRaw: string; baseTime: number; frames: readonly TyphoonFrame[]; truncated: boolean }>;
 
 // subject = `${operation}/typhoonAnalysis/${EventID}`。active は activeUntil（P3-C14-EXPIRY）の到来か、
 // 台風消滅・発生取消の報（P3-C14-LIFECYCLE）で ended になり、記憶として retainUntil（ReportDateTime + 7 日、spec:578）まで残る。
@@ -91,6 +96,7 @@ export type TyphoonAnalysisRecord = Common & (
       truncated: boolean;
       expiryPending?: true; // P3-EF-AC05 (1): 時計を確かめる前に activeUntil が来た印（view から外し、事実と通知の印は残す）
       unreadable?: UnreadableMark; // P3-UM-AC01・AC15 (5): 落とした所の印（site は TyphoonUnreadableSite）。印の無い記録は欄を書かない
+      forecast?: TyphoonForecast & Readonly<{ expiryPending?: true }>; // P4-TF-AC01・AC02 (5): 残した予報。保留の印が付いたら表示から欄ごと外す
     }>
   // terminal は台風消滅・発生取消の報で終わった記録（P3-C14-TERMINAL が確率の採否に使う）、expired は期限で終わった記録。
   | Readonly<{ effective: "ended"; endCause: "terminal" | "expired" }>

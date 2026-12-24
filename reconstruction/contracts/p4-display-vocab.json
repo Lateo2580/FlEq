@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3434966e629f0c704447c8521ad897604ee285fd",
-    "sha256": "23cfbe1a3732524f32989a8babd9cfd4432215b9e4f802c023e6532dde441767",
+    "sha256": "10b80de808830b1791e5e5037b880c17db7143212bc2df1d62d48cb38f3c66dd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -461,7 +461,7 @@
       },
       {
         "id": "P4-DV-AC09",
-        "requirement": "専用部品（表 §2.3）: U-Y の analysis の frames は special typhoonFrames、U-R の times と stations は special floodSeries に、view の形のまま載せる。投影後の座標と SVG path は入れない（spec §8.1）。どちらも unit の上限（24 frame・軸 2、20 局・40 点）のまま切らない",
+        "requirement": "専用部品（表 §2.3）: U-Y の analysis の frames は special typhoonFrames（残した予報も同じ部品の欄 forecast、P4-TF-AC05）、U-R の times と stations は special floodSeries に、view の形のまま載せる。投影後の座標と SVG path は入れない（spec §8.1）。どちらも unit の上限（24 frame・軸 2、20 局・40 点）のまま切らない",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-vocab-tables.md"
         ]

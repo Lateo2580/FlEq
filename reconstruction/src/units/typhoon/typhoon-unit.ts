@@ -6,7 +6,7 @@ import type {
   SubjectOutcome, UnreadableMark, WallBasis, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
-  PersistedTyphoonUnit, TyphoonAnalysisRecord, TyphoonFrame, TyphoonFrameKind, TyphoonInput, TyphoonIntent, TyphoonName, TyphoonNotificationPayload,
+  PersistedTyphoonUnit, TyphoonAnalysisRecord, TyphoonForecast, TyphoonFrame, TyphoonFrameKind, TyphoonInput, TyphoonIntent, TyphoonName, TyphoonNotificationPayload,
   TyphoonPoint, TyphoonPrefecture, TyphoonProbabilityArea, TyphoonProbabilityRecord, TyphoonUnitCodec, TyphoonUnitState, TyphoonUnitStep, TyphoonUnitView,
   TyphoonUnreadableSite, TyphoonWindArea, TyphoonWindAxis,
 } from "../../../contracts/p3-typhoon-unit.types";
@@ -21,7 +21,7 @@ import {
   shown, versionDigest,
 } from "../notice-mark";
 import { adoptUpdates, fitPending } from "../pending";
-import { RAW_BUDGET, droppedIn, fitRawBudget, rawTotal, readUnreadableMark, stripRaw, unreadableMarkBytes } from "../unreadable";
+import { RAW_BUDGET, droppedIn, fitRawBudget, hasPart, rawTotal, readUnreadableMark, stripRaw, unreadableMarkBytes } from "../unreadable";
 
 // P3-UNIT-Y-001（C14、I-U-Y）: 二つの slice（analysis・probability）の current・版・遅着・退去・通知・容量・codec・射影。
 // 二つの slice は件数の上限と退去を別々に持つ（無いと訓練の確率の多発が解析の記録を退去する、I-U-Y.slices）。
@@ -36,6 +36,7 @@ const NOTICE_BOUNDS = { title: 160, body: 512 } as const;
 type Analysis = TyphoonAnalysisRecord;
 type Probability = TyphoonProbabilityRecord;
 type Rec = Analysis | Probability;
+type Forecast = NonNullable<Extract<Analysis, Readonly<{ effective: "active" }>>["forecast"]>;
 type Level = TyphoonNotificationPayload["level"];
 type InternalStep = Omit<TyphoonUnitStep, "displayChanges" | "confirmationEvidence">;
 type Decision = TyphoonUnitStep["decisions"][number];
@@ -78,15 +79,20 @@ function cachedMin<T extends object>(cache: WeakMap<readonly T[], number>, value
   return min;
 }
 const recordMinCache = new WeakMap<readonly Rec[], number>(), intentMinCache = new WeakMap<readonly TyphoonIntent[], number>();
-const recordMin = (values: readonly Rec[]) => cachedMin(recordMinCache, values, deadlineOf);
+const recordMin = (values: readonly Rec[]) => cachedMin(recordMinCache, values, (item) => Math.min(deadlineOf(item), forecastUntil(item)));
 const intentMin = (values: readonly TyphoonIntent[]) => cachedMin(intentMinCache, values, (item) => item.expiresAt);
 const deadlineOf = (item: Rec): number => item.effective === "active" ? item.activeUntil : item.retainUntil;
+// P4-TF-AC02 (1): 残した予報の期限は、予報を持っていた報の発表時刻から 12 時間。無ければ Infinity。
+const forecastOf = (item: Rec): Forecast | undefined => "forecast" in item ? item.forecast : undefined;
+const forecastEnd = (forecast: TyphoonForecast): number => Date.parse(forecast.reportDateTimeRaw) + VISIBLE;
+const forecastUntil = (item: Rec): number => { const forecast = forecastOf(item); return forecast == null ? Infinity : forecastEnd(forecast); };
 // P3-EF-AC11 (2): 根拠で当てない種類を比べないよう、表示の期限・回収の期限・保留の記録を別々に持つ（nextDeadline は recordMin）。
 const displayCache = new WeakMap<readonly Rec[], number>(), recallCache = new WeakMap<readonly Rec[], number>(), pendingCache = new WeakMap<readonly Rec[], number>();
-const displayMin = (values: readonly Rec[]) => cachedMin(displayCache, values, (item) => visible(item) ? item.activeUntil : Infinity);
+const displayMin = (values: readonly Rec[]) => cachedMin(displayCache, values, (item) => !visible(item) ? Infinity
+  : Math.min(item.activeUntil, forecastOf(item)?.expiryPending === true ? Infinity : forecastUntil(item)));
 const recallMin = (values: readonly Rec[]) => cachedMin(recallCache, values, (item) => item.effective === "active" ? Infinity : item.retainUntil);
 const pendingMin = (values: readonly Rec[]) => cachedMin(pendingCache, values, (item) => item.effective === "active" && item.expiryPending === true
-  ? item.activeUntil : Infinity);
+  ? item.activeUntil : forecastOf(item)?.expiryPending === true ? forecastUntil(item) : Infinity);
 const deadlineAt = (state: State): number => Math.min(recordMin(state.analysis), recordMin(state.probability), intentMin(state.intents));
 function nextDeadline(state: State): RuntimeUnitDeadline | null {
   const at = deadlineAt(state);
@@ -159,9 +165,10 @@ const zeroRecord = (base: Base): Probability => ({ ...base, retainUntil: retainO
 // unreadable は読めなかった所の印（P3-UM-AC01、候補の null は無し）。
 type Marked = Readonly<{ unreadable?: UnreadableMark | null }>;
 const markOf = (fact: Marked) => fact.unreadable == null ? {} : { unreadable: fact.unreadable };
-const analysisActive = (base: Base, fact: Readonly<{ baseTime: number; title: string; name: TyphoonName; frames: readonly TyphoonFrame[]; truncated: boolean }> & Marked): Analysis =>
+const analysisActive = (base: Base, fact: Readonly<{ baseTime: number; title: string; name: TyphoonName; frames: readonly TyphoonFrame[]; truncated: boolean;
+  forecast?: Forecast }> & Marked): Analysis =>
   ({ ...base, retainUntil: retainOf(base), effective: "active", activeUntil: visibleOf(base), baseTime: fact.baseTime, title: fact.title, name: fact.name,
-    frames: fact.frames, truncated: fact.truncated, ...markOf(fact) });
+    frames: fact.frames, truncated: fact.truncated, ...markOf(fact), ...fact.forecast == null ? {} : { forecast: fact.forecast } });
 const probabilityActive = (base: Base, fact: Readonly<{ baseTime: number; slotCount: number; title: string; name: TyphoonName; maxFiveDay: number;
   prefectures: readonly TyphoonPrefecture[]; areas: readonly TyphoonProbabilityArea[]; truncated: boolean }> & Marked): Probability =>
   ({ ...base, retainUntil: retainOf(base), effective: "active", activeUntil: visibleOf(base), baseTime: fact.baseTime, slotCount: fact.slotCount, title: fact.title,
@@ -243,9 +250,11 @@ type Notice = Readonly<{ level: Level; mark: Mark; transition: TyphoonIntent["tr
 type Lane<T extends Rec, C extends TyphoonCandidate> = Readonly<{
   read: (state: State) => readonly T[];
   write: (state: State, values: readonly T[]) => State;
-  // state が null のとき（重複の判定）は時計にも解析にも依らない形で組む。
-  build: (candidate: C, now: number, state: State | null) => Built<T>;
+  // state が null のとき（重複の判定）は時計にも解析にも前の予報にも依らない形で組む。
+  build: (candidate: C, now: number, state: State | null, basis: WallBasis) => Built<T>;
   expire: (item: T) => T;
+  // 残した予報だけの期限を当てる（P4-TF-AC02）。変わらなければ同じ参照。
+  aged: (item: T, now: number, basis: WallBasis) => T;
   notice: (candidate: C, existing: T | null, next: T, was: boolean) => Notice | null;
   // 見えない記録（記憶）に同じ版の報が来たとき、記憶の種類と食い違うか（事実を持たないので種類だけで比べる）。
   conflicts: (existing: T, candidate: C) => boolean;
@@ -254,19 +263,44 @@ type Lane<T extends Rec, C extends TyphoonCandidate> = Readonly<{
 const analysisSubject = (operation: Operation, eventId: string) => `${operation}/typhoonAnalysis/${eventId}`;
 const probabilitySubject = (operation: Operation, eventId: string) => `${operation}/typhoonProbability/${eventId}`;
 
+const isForecast = (frame: TyphoonFrame): boolean => frame.kind === "forecast" || frame.kind === "extendedForecast";
+// 毎時の報の形: 読めた時刻が「実況」と「推定 1 時間後」の 2 つだけ（P4-TF-D-HOURLY=A）。予報の無い報の全部にすると、終わった台風の予報が残る。
+const hourly = (frames: readonly TyphoonFrame[]): boolean => frames.length === 2 && frames.some((frame) => frame.kind === "analysis")
+  && frames.some((frame) => frame.kind === "estimate");
+// 期限の来た残した予報（P4-TF-AC02 (5)、記録の期限の P3-EF-AC02 と同じ当て方）: unverified は保留の印だけ、verified は保留の物も消す（undefined）。
+// 変わらなければ同じ参照。
+function agedForecast(forecast: Forecast, now: number, basis: WallBasis): Forecast | undefined {
+  if (basis === "awaiting" || forecast.expiryPending !== true && forecastEnd(forecast) > now) return forecast;
+  return basis === "verified" ? undefined : forecast.expiryPending === true ? forecast : { ...forecast, expiryPending: true };
+}
+// 毎時の報に引き継ぐ前の予報（P4-TF-AC01 (2)〜(5)）。時刻はこの報の時刻と合わせて 24 個まで、文書の順に先を残す（P4-TF-AC04 (4)）。
+function keptForecast(existing: Analysis | null, { baseTime, frames }: AnalysisCandidate, now: number, basis: WallBasis): Forecast | undefined {
+  if (!visible(existing) || !hourly(frames)) return undefined;
+  const from: Forecast = existing.forecast ?? { reportDateTimeRaw: existing.source.reportDateTimeRaw, baseTime: existing.baseTime,
+    frames: existing.frames.filter(isForecast), truncated: existing.truncated };
+  const ahead = from.frames.filter((frame) => frame.validTime > baseTime), room = LIMITS.frames - frames.length;
+  return from.baseTime >= baseTime || ahead.length === 0 ? undefined
+    : agedForecast({ ...from, frames: ahead.slice(0, room), truncated: from.truncated || ahead.length > room }, now, basis);
+}
 const summary = (frame: TyphoonFrame | undefined) => [frame?.category, frame?.intensity, frame?.size].map((part) => part ?? null);
 const analysisLane: Lane<Analysis, AnalysisCandidate> = {
   read: (state) => state.analysis,
   write: (state, values) => ({ ...state, analysis: values }),
-  build(candidate, now) {
+  build(candidate, now, state, basis) {
     const base = { subject: candidate.subject, operation: candidate.operation, source: candidate.source };
     if (candidate.cancelled) return { record: cancelledRecord(base), late: false };
     const late = visibleOf(base) <= now;
     if (candidate.terminal) return { record: endedRecord(base, "terminal"), late };
     if (late) return { record: endedRecord(base, "expired"), late: true };
-    return { record: analysisActive(base, candidate), late: false };
+    const forecast = state == null ? undefined : keptForecast(find(state.analysis, candidate.subject), candidate, now, basis);
+    return { record: analysisActive(base, { ...candidate, forecast }), late: false };
   },
   expire: (item) => endedRecord(baseOf(item), "expired"),
+  aged(item, now, basis) {
+    if (item.effective !== "active" || item.forecast == null) return item;
+    const { forecast, ...rest } = item, next = agedForecast(forecast, now, basis);
+    return next === forecast ? item : { ...rest, ...next == null ? {} : { forecast: next } };
+  },
   // 終わりの記憶（terminal）と期限の記憶（expired）は、同じ版の報が台風の終わりかどうかで決まる。
   conflicts: (existing, candidate) => existing.effective === "ended" && (existing.endCause === "terminal") !== candidate.terminal,
   notice(candidate, existing, next, was) {
@@ -300,6 +334,7 @@ const probabilityLane: Lane<Probability, ProbabilityCandidate> = {
     return { record: probabilityActive(base, candidate), late: false };
   },
   expire: (item) => endedRecord(baseOf(item), "expired"),
+  aged: (item) => item,
   // zero の記憶に同じ版の全ゼロでない報が来たら食い違い（ended は事実の元が分からないので種類で比べない）。
   conflicts: (existing, candidate) => existing.effective === "zero" && !candidate.zero,
   notice(candidate, existing, next, was) {
@@ -326,7 +361,7 @@ function receiveWith<T extends Rec, C extends TyphoonCandidate>(lane: Lane<T, C>
   const values = lane.read(state);
   const at = indexOf(values).get(subject);
   const existing = at == null ? null : values[at];
-  const built = lane.build(candidate, now, state);
+  const built = lane.build(candidate, now, state, basis);
   const warn = (missing: boolean): DiagnosticDetails => ({ level: "WARN", component: "typhoon", inputId: candidate.source.inputId, unit: "U-Y",
     reason: missing ? "requiredStructureMissing" : "typhoonRevisionConflict" });
   // 取消以前の版は stale で、取消した subject を戻さない。同じ版は、見える記録なら InfoType と事実が同じで duplicate・違えば先着を保って印を付ける
@@ -335,7 +370,7 @@ function receiveWith<T extends Rec, C extends TyphoonCandidate>(lane: Lane<T, C>
   // 比べる。印は保存の byte に入るが、上界が予算の内側なので fit を要さない（P3-VM-AC08）。
   const version = stepVersion(existing == null ? null : { version: existing.source, source: existing.source, cancelled: existing.effective === "cancelled" },
     existing?.unconfirmed ?? null, candidate.source, () => existing != null && existing.source.infoTypeRaw.trim() === candidate.source.infoTypeRaw.trim()
-      && (visible(existing) ? changed(existing, lane.build(candidate, -Infinity, null).record).length === 0 : !lane.conflicts(existing, candidate)), candidate.cancelled);
+      && (visible(existing) ? changed(existing, lane.build(candidate, -Infinity, null, basis).record).length === 0 : !lane.conflicts(existing, candidate)), candidate.cancelled);
   if (version.kind !== "adopt") {
     if (version.kind !== "held") return unchangedStep(state, subject, operation, version.kind === "duplicate" ? "duplicate" : "stale");
     // P3-REC-AC12（C16 発注 4b-1）: 取り直しの版の決まらない本文は印も WARN も置かずに noChange（owner が held と読む、P3-REC-AC05 の (a)）。
@@ -451,16 +486,20 @@ function receive(state: State, input: Extract<TyphoonInput, { kind: "receive" }>
   // P3-REC-AC12（C16 発注 4b-1）・P3-C14-N2: origin=recovery は候補の作成のときだけ owner から届く。意味を当てて intent を作らない（H27 は無し、
   // P3-REC-D-N2-RAISE-4B=A）。
   const basis = input.basis ?? "verified";
-  return candidate.slice === "analysis" ? receiveWith(analysisLane, state, candidate, input.clock, basis)
+  const result = candidate.slice === "analysis" ? receiveWith(analysisLane, state, candidate, input.clock, basis)
     : receiveWith(probabilityLane, state, candidate, input.clock, basis);
+  // P4-TF-AC03 (7): 番号の形の外は、版の判定によらず WARN を 1 件残す（取消・終わり・全部 0 の記録は印を持てない）。
+  return !hasPart(candidate.unreadable ?? undefined, "serial") ? result : { ...result, step: { ...result.step, diagnostics: [{ level: "WARN",
+    component: "typhoon", reason: "requiredStructureInvalid", inputId: candidate.source.inputId, unit: "U-Y" }, ...result.step.diagnostics] } };
 }
 
 // ---- 期限（I-U-Y.deadlines。到来分だけを移行・回収する。到来の処理は無音） ----
 
 // 時計の根拠ごとに（P3-EF-AC02）、unverified は見える期限の来た active に保留の印を付けるだけ。verified は見える期限の来た active と保留の記録
 // （時計によらず）を ended にし、retainUntil の到来で記録を除く。awaiting は呼ばない（collect が同じ参照を返す）。
+// 残した予報だけの期限（P4-TF-AC02 (2)(3)）は欄だけを変え、見えていた物が外れる時だけ表示の変化に積む（保留の物を消しても表示は同じ）。
 // ponytail: 全 subject の同時の期限だけが一括の回収になる（上限は件数の上限 64 で、保持と decode の両方で効く）。
-function sweep<T extends Rec>(values: readonly T[], now: number, verified: boolean, expire: (item: T) => T):
+function sweep<T extends Rec>(values: readonly T[], now: number, verified: boolean, { expire, aged }: Pick<Lane<T, never>, "expire" | "aged">):
   Readonly<{ values: readonly T[]; changes: readonly Change[] }> {
   if (displayMin(values) > now && !(verified && (recallMin(values) <= now || pendingMin(values) !== Infinity))) return { values, changes: [] };
   const changes: Change[] = [];
@@ -468,7 +507,7 @@ function sweep<T extends Rec>(values: readonly T[], now: number, verified: boole
     if (item.effective === "active" && (item.expiryPending === true || deadlineOf(item) <= now)) {
       if (!verified) {
         if (item.expiryPending === true) return [item];
-        const marked: T = { ...item, expiryPending: true };
+        const marked: T = { ...aged(item, now, "unverified"), expiryPending: true };
         changes.push([item, marked, "expired", deadlineOf(item)]);
         return [marked];
       }
@@ -480,7 +519,9 @@ function sweep<T extends Rec>(values: readonly T[], now: number, verified: boole
       return [];
     }
     if (verified && item.retainUntil <= now) { changes.push([item, null, "expired", deadlineOf(item)]); return []; }
-    return [item];
+    const after = aged(item, now, verified ? "verified" : "unverified");
+    if (after !== item && forecastOf(item)?.expiryPending !== true) changes.push([item, after]);
+    return [after];
   });
   return { values: next, changes };
 }
@@ -490,10 +531,10 @@ function collect(state: State, clock: ClockReading, basis: WallBasis, withIntent
   const now = clock.wallTimeMs, verified = basis === "verified";
   if (basis === "awaiting" || deadlineAt(state) > now && !(verified && (pendingMin(state.analysis) !== Infinity || pendingMin(state.probability) !== Infinity)))
     return { state, changes: [], expiredIntents: 0 };
-  const analysis = sweep(state.analysis, now, verified, analysisLane.expire), probability = sweep(state.probability, now, verified, probabilityLane.expire);
+  const analysis = sweep(state.analysis, now, verified, analysisLane), probability = sweep(state.probability, now, verified, probabilityLane);
   const intents = !withIntents || !verified || intentMin(state.intents) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
   const expiredIntents = state.intents.length - intents.length;
-  const persisted = analysis.changes.length !== 0 || probability.changes.length !== 0 || intents !== state.intents;
+  const persisted = analysis.values !== state.analysis || probability.values !== state.probability || intents !== state.intents;
   if (!persisted) return { state, changes: [], expiredIntents: 0 };
   return { state: { ...state, analysis: analysis.values, probability: probability.values, intents, persistence: dirty(state.persistence, clock.monotonicMs) },
     changes: [...analysis.changes, ...probability.changes], expiredIntents };
@@ -694,9 +735,9 @@ const ascending = (codes: readonly string[]): boolean => codes.every((code, inde
 
 // 枝ごとに持ってよい事実の field（types.ts の判別共用体）。ほかの枝の field を持つ保存物は拒む。
 const FACT_KEYS = ["activeUntil", "baseTime", "title", "name", "frames", "truncated", "slotCount", "maxFiveDay", "prefectures", "areas", "endCause",
-  "expiryPending", "unreadable"] as const;
+  "expiryPending", "unreadable", "forecast"] as const;
 const BRANCH_KEYS: Readonly<Record<string, readonly string[]>> = {
-  "analysis/active": ["activeUntil", "baseTime", "title", "name", "frames", "truncated", "expiryPending", "unreadable"],
+  "analysis/active": ["activeUntil", "baseTime", "title", "name", "frames", "truncated", "expiryPending", "unreadable", "forecast"],
   "probability/active": ["activeUntil", "baseTime", "slotCount", "title", "name", "maxFiveDay", "prefectures", "areas", "truncated", "expiryPending", "unreadable"],
   "analysis/ended": ["endCause"], "probability/ended": ["endCause"],
 };
@@ -717,12 +758,21 @@ function headOf(value: unknown, slice: "analysis" | "probability"): Head | null 
     ...mark == null ? {} : { unconfirmed: mark }, ...notice == null ? {} : { notice } } };
 }
 // P3-UM-AC01 (2): 印の site の表（TyphoonUnreadableSite）。欄が無ければ undefined、形の外は null。
-const UNREADABLE_SITES: ReadonlySet<string> = new Set(["axis", "frame", "section", "slot", "area"] satisfies readonly TyphoonUnreadableSite[]);
+const UNREADABLE_SITES: ReadonlySet<string> = new Set(["axis", "frame", "section", "slot", "area", "serial"] satisfies readonly TyphoonUnreadableSite[]);
 const unreadableOf = (row: Fields): UnreadableMark | null | undefined => "unreadable" in row ? readUnreadableMark(row.unreadable, UNREADABLE_SITES) : undefined;
 // 記憶（cancelled・ended）の枝。active でないときだけ呼ぶ。
 function memoryRecord(row: Fields, base: Base): (Analysis & Probability) | null {
   if (row.effective === "cancelled") return cancelledRecord(base);
   return row.effective === "ended" && (row.endCause === "terminal" || row.endCause === "expired") ? endedRecord(base, row.endCause) : null;
+}
+// 残した予報（P4-TF-AC04 (3)(4)）。keptForecast の作らない形は null。
+function forecastRecord(value: unknown, frames: readonly TyphoonFrame[], baseTime: number): Forecast | null {
+  const row = record(value), ahead = list(row?.frames, frameRecord, LIMITS.frames - frames.length);
+  if (row == null || ahead == null || !hourly(frames) || ahead.length === 0 || !ahead.every((frame) => isForecast(frame) && frame.validTime > baseTime)
+    || !instant(row.baseTime) || row.baseTime >= baseTime || !isText(row.reportDateTimeRaw) || !validReportDateTime(row.reportDateTimeRaw)
+    || typeof row.truncated !== "boolean" || "expiryPending" in row && row.expiryPending !== true) return null;
+  return { reportDateTimeRaw: row.reportDateTimeRaw, baseTime: row.baseTime, frames: ahead, truncated: row.truncated,
+    ...row.expiryPending === true ? { expiryPending: true } : {} };
 }
 function analysisRecord(value: unknown): Analysis | null {
   const head = headOf(value, "analysis");
@@ -731,10 +781,11 @@ function analysisRecord(value: unknown): Analysis | null {
   let built: Analysis | null = null;
   if (row.effective === "active") {
     const frames = list(row.frames, frameRecord, LIMITS.frames), name = nameRecord(row.name), unreadable = unreadableOf(row);
+    const forecast = !("forecast" in row) ? undefined : frames == null || !instant(row.baseTime) ? null : forecastRecord(row.forecast, frames, row.baseTime);
     // 実況の時刻がちょうど 1 個。activeUntil は ReportDateTime ＋ 12 時間（P3-C14-EXPIRY=A）。
-    if (frames != null && name != null && unreadable !== null && frames.filter((frame) => frame.kind === "analysis").length === 1 && instant(row.baseTime)
+    if (frames != null && forecast !== null && name != null && unreadable !== null && frames.filter((frame) => frame.kind === "analysis").length === 1 && instant(row.baseTime)
       && boundedName(row.title, BOUNDS.title) && typeof row.truncated === "boolean" && row.activeUntil === visibleOf(base))
-      built = { ...analysisActive(base, { baseTime: row.baseTime, title: row.title, name, frames, truncated: row.truncated, unreadable }),
+      built = { ...analysisActive(base, { baseTime: row.baseTime, title: row.title, name, frames, truncated: row.truncated, unreadable, forecast }),
         ...row.expiryPending === true ? { expiryPending: true } : {} };
   } else built = memoryRecord(row, base);
   return built != null && row.retainUntil === built.retainUntil ? built : null;
