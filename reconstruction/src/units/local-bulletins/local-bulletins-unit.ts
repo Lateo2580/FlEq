@@ -23,9 +23,10 @@ import type { HeatCandidate, LocalBulletinsCandidate, TornadoCandidate, Transien
 import { validCode, validHeadline } from "../../domains/briefing/briefing";
 import { LIMITS as REF_LIMITS, cut, infoRankOf, validName, validReportDateTime, validSerial } from "../../domains/flood/flood";
 import {
-  applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed, raiseEvidence, readIntentState, readNoticeMark,
-  restoreStarted, shown, updateEvidence, versionDigest,
+  cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed, raiseEvidence, readIntentState, readNoticeMark,
+  restoreStarted, shown, versionDigest,
 } from "../notice-mark";
+import { adoptUpdates, fitPending } from "../pending";
 import {
   RAW_BUDGET, compareColumns, droppedIn, fitRawBudget, hasPart, rawTotal, readUnreadableMark, stripAll,
   unreadableMarkBytes,
@@ -251,10 +252,6 @@ function intentsFor(source: Readonly<{ subject: string; operation: Operation; so
     expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
     ...freshState("U-M", source.operation) }));
 }
-// A7 の選択順（期限 → 生成時刻 → ID）。U-M の intent は全部 other の群（P3-C13-NOTICE-GROUP=A）。
-function a7Order(left: LocalBulletinsIntent, right: LocalBulletinsIntent): number {
-  return left.expiresAt - right.expiresAt || left.createdAt - right.createdAt || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
-}
 // Q-NOTICE.capacity と P3-C13-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、withdrawn の subject（取消・遅着の撤回）は全 pending を置き換える。
 function admit(current: readonly LocalBulletinsIntent[], fresh: readonly LocalBulletinsIntent[], withdrawn: ReadonlySet<string>,
   replacing: readonly LocalBulletinsIntent[] = fresh): Readonly<{ intents: readonly LocalBulletinsIntent[]; admitted: readonly LocalBulletinsIntent[]; dropped: number }> {
@@ -262,25 +259,7 @@ function admit(current: readonly LocalBulletinsIntent[], fresh: readonly LocalBu
   const replaced = new Set(replacing.map((intent) => `${intent.subject}\n${intent.channel}`));
   for (const item of current)
     if (withdrawn.has(item.subject) || replaced.has(`${item.subject}\n${item.channel}`)) superseded.add(item);
-  if (superseded.size === 0 && fresh.length === 0) return { intents: current, admitted: [], dropped: 0 };
-  const pool = [...current.filter((item) => !superseded.has(item)), ...fresh];
-  const out = new Set<LocalBulletinsIntent>();
-  // 同じ群の中で A7 の選択順の後ろのものから外す。予約は配送の更新で伸びうる byte（P3-INTENT-UPDATE-RESERVE-001、式は写さない）。
-  let count = pool.length, size = listBytes(pool) + pool.reduce((sum, item) => sum + deliveryGrowth(item), 0);
-  if (count > PENDING_ITEMS || size > PENDING_BYTES)
-    for (const item of [...pool].sort(a7Order).reverse()) {
-      if (count <= PENDING_ITEMS && size <= PENDING_BYTES) break;
-      out.add(item);
-      count--;
-      size -= bytes(item) + 1 + deliveryGrowth(item);
-    }
-  const admitted = fresh.filter((item) => !out.has(item));
-  // 新しい intent が容量で外れただけなら、既存の intent は変わらないので元の配列を返す。
-  if (superseded.size === 0 && admitted.length === 0 && [...out].every((item) => fresh.includes(item)))
-    return { intents: current, admitted: [], dropped: fresh.length };
-  // P3-NL-AC05 (1)(2): 置換・退去した intent は外す（結果は系列の印に残り、終端記録の予算と回収は無い）。
-  const intents = [...current.filter((item) => !superseded.has(item) && !out.has(item)), ...admitted];
-  return { intents, admitted, dropped: [...out].filter((item) => !fresh.includes(item)).length + fresh.length - admitted.length };
+  return fitPending(current, superseded, fresh, bytes);
 }
 
 // ---- outcome と view ----
@@ -633,32 +612,10 @@ function raiseNotices(state: State, raised: ReadonlyMap<string, NoticeEvidence>)
 }
 
 function intentUpdate(state: State, input: Extract<LocalBulletinsInput, { kind: "intentUpdate" }>): Result {
-  const updates = "id" in input.intentUpdate ? [input.intentUpdate] : input.intentUpdate;
-  const originals = new Map(state.intents.map((item) => [item.id, item]));
-  const changedIntents = new Map<string, LocalBulletinsIntent>();
-  const raised = new Map<string, NoticeEvidence>();
-  for (const update of updates) {
-    const current = originals.get(update.id);
-    const updated = current == null ? null : applyIntentUpdate(current, update);
-    if (updated == null) continue;
-    changedIntents.set(updated.id, updated);
-    const evidence = updateEvidence(updated);
-    if (evidence != null) raised.set(updated.subject, evidence);
-  }
-  if (changedIntents.size === 0) return { changes: [], step: idle(state) };
-  // 所有配列は一括で索引化して一度だけ置き換える。pending でなくなった intent は外す（P3-NL-AC05 (1)）。
-  const next = { ...raiseNotices(state, raised), intents: state.intents.flatMap((item) => {
-    const updated = changedIntents.get(item.id);
-    return updated == null ? [item] : updated.disposition === "pending" ? [updated] : [];
-  }), persistence: dirty(state.persistence, input.clock.monotonicMs) };
-  const adopted = [...changedIntents.values()];
-  return { changes: [], step: { ...idle(next),
-    decisions: adopted.map((item) => ({ subject: item.subject, operation: item.operation, decision: "changed" as const, reason: null,
-      change: "deliveryOnly" as const, currentEstablished: null })),
-    intents: adopted.filter((item) => item.disposition === "pending"),
-    outcomes: adopted.map((item) => ({ kind: "accepted" as const, change: "deliveryOnly" as const, subjects: [{ subject: item.subject,
-      operation: item.operation, informationType: item.source.infoTypeRaw, transition: item.disposition, severity: null,
-      source: item.source, facts: { intentId: item.id, channel: item.channel }, changedFields: ["intents"] }] })) } };
+  const adopted = adoptUpdates(state.intents, input.intentUpdate);
+  if (adopted == null) return { changes: [], step: idle(state) };
+  const next = { ...raiseNotices(state, adopted.raised), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
+  return { changes: [], step: { ...idle(next), ...adopted.step } };
 }
 
 // Q-NOTICE.restart・I-U-M.restore: 復元で intent を作らず、pending は元の createdAt/expiresAt のまま戻る。先に retainUntil を過ぎた記録を除き、

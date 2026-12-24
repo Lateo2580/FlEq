@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "aca5c2cfd0731031090efca4296766b1fb8df23a",
-    "sha256": "715769a94a4c01128143ab6b32eb330ccbc84b4e2e0567d10f3fa1b305a7d7d9",
+    "sha256": "201b82519e27ee8f45abbe16f77d4de7bdb9c16d3ae7d6e49c903f8b904716e1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -192,7 +192,7 @@
       "reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiUnitState"
     ],
     "publicFunctions": [
-      "reduceTsunamiUnit・tsunamiUnitCodec の signature を変えない。export を足さない。notice-mark.ts の failureNoticeId は now の後に任意の引数を 1 つ足すだけ（U-Q の reconstruction/src/units/seismic/seismic-unit.ts:1078 «d434ecb208890b40» と U-T の予報の呼び出しは渡さず、今の 5 要素の id のまま）"
+      "reduceTsunamiUnit・tsunamiUnitCodec の signature を変えない。export を足さない。notice-mark.ts の failureNoticeId は now の後に任意の引数を 1 つ足すだけ（U-Q の reconstruction/src/units/seismic/seismic-unit.ts:1057 «d434ecb208890b40» と U-T の予報の呼び出しは渡さず、今の 5 要素の id のまま）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -259,7 +259,7 @@
       },
       {
         "id": "P3-UTON-AC04",
-        "requirement": "型と保存（D-LEVEL=A かつ D-REPEAT=A のときだけ。D-REPEAT=B では観測の拒否は印を付けず、D-LEVEL=B では印の段は warning なので、どちらも info の印は作られない）: FailureMark の level を \"info\" | \"warning\" | \"critical\" にし（p2-shared-runtime.types.ts:149）、readFailureMarks の受ける段に info を足す（notice-mark.ts:193、U-T と U-Q が共用。U-Q の作る条件は warning か critical だけなので、U-Q は info の印を作らない、reconstruction/src/units/seismic/seismic-unit.ts:1076 «f2fd98258357885a»）。normal と cancel の印は今どおり読み戻しで invalid。保存の版は上げない（P3-UTON-D-VERSION=A）。失敗の通知の intent の読み戻しは、観測の source と段 info を今も受ける（変えない）。D-LEVEL=B か D-REPEAT=B では型と読み戻しを変えない",
+        "requirement": "型と保存（D-LEVEL=A かつ D-REPEAT=A のときだけ。D-REPEAT=B では観測の拒否は印を付けず、D-LEVEL=B では印の段は warning なので、どちらも info の印は作られない）: FailureMark の level を \"info\" | \"warning\" | \"critical\" にし（p2-shared-runtime.types.ts:149）、readFailureMarks の受ける段に info を足す（notice-mark.ts:193、U-T と U-Q が共用。U-Q の作る条件は warning か critical だけなので、U-Q は info の印を作らない、reconstruction/src/units/seismic/seismic-unit.ts:1055 «f2fd98258357885a»）。normal と cancel の印は今どおり読み戻しで invalid。保存の版は上げない（P3-UTON-D-VERSION=A）。失敗の通知の intent の読み戻しは、観測の source と段 info を今も受ける（変えない）。D-LEVEL=B か D-REPEAT=B では型と読み戻しを変えない",
         "evidenceRefs": [
           "reconstruction/contracts/p2-shared-runtime.types.ts",
           "reconstruction/src/units/notice-mark.ts",
@@ -296,7 +296,7 @@
           "P3-UTON-AC01",
           "P3-UTON-AC02"
         ],
-        "behavior": "新しい it（tsunami-unit.test.ts の :762 の後）: (通常) 通常の運用の画面に出ている VTSE52 の観測だけで観測点を上限ちょうどにした state（observation() の family VTSE52 の合成、1 つの観測 256 点ずつ。通常の運用の受信では画面に出ている通常の観測は退去の候補にならない）へ、その中の 1 つの観測の続報（次の Serial、既存の 1 点の高さの更新と新しい 1 点）を受ける: decision capacityExceeded、観測の記録は前の版のまま、subject normal/capacityRejected の intent（既存の notices の helper で数える。同じ step では断った観測の subject のまだ出ていない desktop の title の書き換え〔P3-CC-D-PENDING〕も入るので、step の intents の件数では数えない）は desktop と sound の 2 件（D-SOUND=B なら desktop の 1 件）で、desktop の title が『【処理できていません】沖合の津波観測に関する情報（HH:MM 発表）』、body が『容量の上限のため、この報を処理できていません。』、段が D-LEVEL の段、priorityGroup が other、id の 5 つ目が拒否の受信の wallTimeMs で 6 つ目（末尾）が断った観測の subject。(訓練) 詰め物は通常の運用の VTSE52 の観測にし、対象は training の VTSE52 の観測 1 件にして、合わせて観測点を上限ちょうどにする（training の受信は通常の運用の記録を退去させず、対象は自分を退去させないので、ほかに training の観測を置かない。置くとそれが退去して続報が採られる、reconstruction/src/units/tsunami/tsunami-unit.ts:241 «8b96891a08ba5e35»）。対象の続報（新しい 1 点を含む）を training で受ける: decision capacityExceeded、subject training/capacityRejected の intent を直接数えて desktop の 1 件（notices の helper は normal/capacityRejected だけを数える、reconstruction/test/tsunami-unit/tsunami-unit.test.ts:703 «bc7170a43cd88c55»）で、title の頭が『【訓練】【処理できていません】』"
+        "behavior": "新しい it（tsunami-unit.test.ts の :762 の後）: (通常) 通常の運用の画面に出ている VTSE52 の観測だけで観測点を上限ちょうどにした state（observation() の family VTSE52 の合成、1 つの観測 256 点ずつ。通常の運用の受信では画面に出ている通常の観測は退去の候補にならない）へ、その中の 1 つの観測の続報（次の Serial、既存の 1 点の高さの更新と新しい 1 点）を受ける: decision capacityExceeded、観測の記録は前の版のまま、subject normal/capacityRejected の intent（既存の notices の helper で数える。同じ step では断った観測の subject のまだ出ていない desktop の title の書き換え〔P3-CC-D-PENDING〕も入るので、step の intents の件数では数えない）は desktop と sound の 2 件（D-SOUND=B なら desktop の 1 件）で、desktop の title が『【処理できていません】沖合の津波観測に関する情報（HH:MM 発表）』、body が『容量の上限のため、この報を処理できていません。』、段が D-LEVEL の段、priorityGroup が other、id の 5 つ目が拒否の受信の wallTimeMs で 6 つ目（末尾）が断った観測の subject。(訓練) 詰め物は通常の運用の VTSE52 の観測にし、対象は training の VTSE52 の観測 1 件にして、合わせて観測点を上限ちょうどにする（training の受信は通常の運用の記録を退去させず、対象は自分を退去させないので、ほかに training の観測を置かない。置くとそれが退去して続報が採られる、reconstruction/src/units/tsunami/tsunami-unit.ts:241 «8b96891a08ba5e35»）。対象の続報（新しい 1 点を含む）を training で受ける: decision capacityExceeded、subject training/capacityRejected の intent を直接数えて desktop の 1 件（notices の helper は normal/capacityRejected だけを数える、reconstruction/test/tsunami-unit/tsunami-unit.test.ts:708 «bc7170a43cd88c55»）で、title の頭が『【訓練】【処理できていません】』"
       },
       {
         "testId": "P3-UTON-T02",
@@ -313,7 +313,7 @@
           "P3-UTON-AC02",
           "P3-UTON-AC03"
         ],
-        "behavior": "新しい it（T01 の後）。state は T01 の通常の state に、VTSE41 を 512 件にした予報（P3-CC-T16 の clone と同じ作り方）を足したもの（予報の新しい報も観測の続報も断られ、失敗の通知の入る余りがあることを it の中で確かめる）。予報の報は P3-CC-T16 の warning の行と同じく新しい EventID の津波警報、critical の行は大津波警報（区分 52）。(a) 観測の拒否の 1 分後に同じ観測の次の続報（Control/DateTime の違う報）も断る: D-REPEAT=A なら新しい intent は 0 件で、1 件目の id・expiresAt はそのまま。時計を確かめた後、印の until を過ぎただけでは作らず、過ぎた後の次の拒否で再び作る。この次の拒否には 1 件目と同じ bytes の報をもう一度入れ（観測の記録は断った報で変わらないので、同じ報がまた断られ、fresh は info のまま）、2 回の desktop の id を JSON.parse して 6 要素すべてで比べる: 5 つ目はそれぞれの回の受信の時計の wallTimeMs に等しく、2 回で違う。ほかの 5 つ（unit・固定の subject・版のキー・channel・断った観測の subject）は同じ。2 回は同じ報で ReportDateTime も同じなので、5 つ目を報の発表時刻（Date.parse(reportDateTimeRaw)）に取り違えた実装はここで落ちる（P3-CC-T16 のように raw(n) の報を at(n) で受ける試験では、受信の時計と報の時刻が同じ値になり区別できない）。D-REPEAT=B なら 2 件目も作り、1 件目も残る。D-REPEAT=B では続けて、1 件目の報の再送（同じ Control/DateTime）では足さず、1 件目の desktop を配送済みの intentUpdate（:892 の形、reconstruction/test/tsunami-unit/tsunami-unit.test.ts:1014 «6351167ea2786ef6»）で外した後の再送では desktop の 1 件だけ足す (b) 予報の津波警報の拒否の【処理できていません】がある state で観測を断る: D-LEVEL=A・D-REPEAT=A なら観測の通知は作らず、warning の通知は残る。D-LEVEL=B・D-REPEAT=A でも作らない（同じ段）。D-REPEAT=B なら観測の通知を足し、warning の通知も残る (c) 観測の通知がある state で予報の津波警報を断る: D-LEVEL=A なら warning の通知が観測の通知を置き換える（置き換えた通知の id は予報の 5 要素）。D-LEVEL=B・D-REPEAT=A なら作らず、観測の通知が残る。D-REPEAT=B なら置き換える（観測は印を付けない） (d) 同じ送信時刻（ヘルツ r0 の P1）: 観測の続報と大津波警報の予報の報を fixture の control で同じ Control/DateTime にし（reconstruction/test/tsunami-unit/tsunami-fixture.ts:76 «268ac07c882d45ca»）、2 つの拒否を同じ受信の時計（同じ wallTimeMs。id の 5 つ目まで同じになり、6 つ目だけが分ける）で、観測の拒否 → 予報の拒否（critical が観測の通知を置き換える。どの組でも作られる）→ 観測の desktop の id で配送済みの intentUpdate の順に入れる: 観測と予報の desktop の id は違い、予報の desktop は pending のまま残る。channel ごとに、観測の id を JSON.parse した先頭 5 要素は同じ受信の予報の id を JSON.parse したもの全体と等しく、6 つ目は断った観測の subject。受信の時計は 2 つの報の ReportDateTime と違う値にする（同じ値だと、5 つ目を報の発表時刻に取り違えた実装と区別できない）"
+        "behavior": "新しい it（T01 の後）。state は T01 の通常の state に、VTSE41 を 512 件にした予報（P3-CC-T16 の clone と同じ作り方）を足したもの（予報の新しい報も観測の続報も断られ、失敗の通知の入る余りがあることを it の中で確かめる）。予報の報は P3-CC-T16 の warning の行と同じく新しい EventID の津波警報、critical の行は大津波警報（区分 52）。(a) 観測の拒否の 1 分後に同じ観測の次の続報（Control/DateTime の違う報）も断る: D-REPEAT=A なら新しい intent は 0 件で、1 件目の id・expiresAt はそのまま。時計を確かめた後、印の until を過ぎただけでは作らず、過ぎた後の次の拒否で再び作る。この次の拒否には 1 件目と同じ bytes の報をもう一度入れ（観測の記録は断った報で変わらないので、同じ報がまた断られ、fresh は info のまま）、2 回の desktop の id を JSON.parse して 6 要素すべてで比べる: 5 つ目はそれぞれの回の受信の時計の wallTimeMs に等しく、2 回で違う。ほかの 5 つ（unit・固定の subject・版のキー・channel・断った観測の subject）は同じ。2 回は同じ報で ReportDateTime も同じなので、5 つ目を報の発表時刻（Date.parse(reportDateTimeRaw)）に取り違えた実装はここで落ちる（P3-CC-T16 のように raw(n) の報を at(n) で受ける試験では、受信の時計と報の時刻が同じ値になり区別できない）。D-REPEAT=B なら 2 件目も作り、1 件目も残る。D-REPEAT=B では続けて、1 件目の報の再送（同じ Control/DateTime）では足さず、1 件目の desktop を配送済みの intentUpdate（:892 の形、reconstruction/test/tsunami-unit/tsunami-unit.test.ts:1019 «6351167ea2786ef6»）で外した後の再送では desktop の 1 件だけ足す (b) 予報の津波警報の拒否の【処理できていません】がある state で観測を断る: D-LEVEL=A・D-REPEAT=A なら観測の通知は作らず、warning の通知は残る。D-LEVEL=B・D-REPEAT=A でも作らない（同じ段）。D-REPEAT=B なら観測の通知を足し、warning の通知も残る (c) 観測の通知がある state で予報の津波警報を断る: D-LEVEL=A なら warning の通知が観測の通知を置き換える（置き換えた通知の id は予報の 5 要素）。D-LEVEL=B・D-REPEAT=A なら作らず、観測の通知が残る。D-REPEAT=B なら置き換える（観測は印を付けない） (d) 同じ送信時刻（ヘルツ r0 の P1）: 観測の続報と大津波警報の予報の報を fixture の control で同じ Control/DateTime にし（reconstruction/test/tsunami-unit/tsunami-fixture.ts:77 «268ac07c882d45ca»）、2 つの拒否を同じ受信の時計（同じ wallTimeMs。id の 5 つ目まで同じになり、6 つ目だけが分ける）で、観測の拒否 → 予報の拒否（critical が観測の通知を置き換える。どの組でも作られる）→ 観測の desktop の id で配送済みの intentUpdate の順に入れる: 観測と予報の desktop の id は違い、予報の desktop は pending のまま残る。channel ごとに、観測の id を JSON.parse した先頭 5 要素は同じ受信の予報の id を JSON.parse したもの全体と等しく、6 つ目は断った観測の subject。受信の時計は 2 つの報の ReportDateTime と違う値にする（同じ値だと、5 つ目を報の発表時刻に取り違えた実装と区別できない）"
       },
       {
         "testId": "P3-UTON-T04",

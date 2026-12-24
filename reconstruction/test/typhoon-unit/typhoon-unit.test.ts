@@ -609,6 +609,8 @@ describe("P3-UNIT-Y-001 U-Y reducer", () => {
     const appeared = send(emptyState(), A01);
     expect(appeared.intents.map((item) => [item.channel, item.payload.level, item.transition, item.payload.domain, item.createdAt, item.expiresAt - item.createdAt, item.unit]))
       .toEqual([["desktop", "normal", "activated", "weather", ms("2020-09-28T15:50:00+09:00"), 180_000, "U-Y"], ["sound", "normal", "activated", "weather", ms("2020-09-28T15:50:00+09:00"), 60_000, "U-Y"]]);
+    // P4-NSH-AC02 (5): 音の期限ちょうどで音だけが外れ、デスクトップ通知は残る。
+    expect(tick(appeared.state, appeared.intents[0].createdAt + 60_000).state.intents.map((item) => item.channel)).toEqual(["desktop"]);
     expect(appeared.intents[0].payload).toEqual({ domain: "weather", level: "normal", title: "台風解析・予報情報", body: "熱帯低気圧（TC2001） 熱帯低気圧(TD) マリアナ諸島" });
     // 階級の変化（category・intensity・size）は normal の updated。位置・予報だけの続報は鳴らさない（記憶の差し替えだけ）。
     const base = analysisXml({ category: "熱帯低気圧(TD)" });

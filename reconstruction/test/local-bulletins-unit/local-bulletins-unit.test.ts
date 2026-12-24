@@ -636,6 +636,8 @@ describe("P3-UNIT-M-001 U-M reducer", () => {
     const first = send(emptyState(), N50);
     expect(shape(first)).toEqual(both("activated", "weather", "normal", "長崎県竜巻注意情報", "発表中 24地域 / 有効期限 10:30"));
     expect(first.intents.map((item) => item.expiresAt - item.createdAt)).toEqual([180_000, 60_000]);
+    // P4-NSH-AC02 (5): 音の期限ちょうどで音だけが外れ、デスクトップ通知は残る。
+    expect(tick(first.state, first.intents[0].createdAt + 60_000).state.intents.map((item) => item.channel)).toEqual(["desktop"]);
     const followUp = send(first.state, N50, compose(serial("2"), at("2013-07-26T09:30:00+09:00"), replaceTag("ValidDateTime", "2013-07-26T11:00:00+09:00")));
     expect(shape(followUp)).toEqual(both("updated", "weather", "normal", "長崎県竜巻注意情報", "発表中 24地域 / 有効期限 11:00"));
     expect(pendingOf(followUp.state, NAGASAKI).filter((item) => item.createdAt === ms("2013-07-26T09:30:00+09:00"))).toHaveLength(2);
