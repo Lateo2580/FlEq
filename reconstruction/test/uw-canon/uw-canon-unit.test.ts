@@ -416,18 +416,18 @@ describe("P4-WH-T01 acceptance (P4-WH-AC01): an area that appears twice in one r
     ["33 発表 / なし", FUKUI, "VPWW55", [[["33", "発表"]], [NONE]], ["33"]],
     ["なし / 33 発表", FUKUI, "VPWW55", [[NONE], [["33", "発表"]]], ["33"]],
     ["1 つの Item の中の 33 解除・33 発表", FUKUI, "VPWW55", [[["33", "解除"], ["33", "発表"]]], ["33"]],
-    ["全国の報の 33 発表 / 15 発表", "synthetic_VPWS50_fukui_base", "VPWS50", [[["33", "発表"]], [["15", "発表"]]], ["15", "33"]],
+    ["全国の報の 1 つの Item の中の 33 解除・33 発表", "synthetic_VPWS50_fukui_base", "VPWS50", [[["33", "解除"], ["33", "発表"]]], ["33"]],
   ];
   it("shows the same active codes in the merge, the public kinds, the notice targets and after a restore", () => {
+    // P4-WH-D-DUP-TIE: 1 つの Item の中で両方が発表中なら先の行。後の行（引下げ）を残すと、危険警報の通知から福井市が落ちる（P3-USD-AC01）。
+    const lowered = receive(empty(), decode(FUKUI, "VPWW55", compose((xml) => xml.replace(/<Code>33<\/Code>/g, "<Code>03</Code>"),
+      city([[["43", "発表"], ["43", "特別警報から危険警報"]]]))));
+    expect(targets(lowered)).toEqual([["desktop", "warning", [4]]]);
     const seen = cases.map(([name, file, headType, items]) => {
       const step = receive(empty(), decode(file, headType, city(items)));
       const restored = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: JSON.parse(JSON.stringify(weatherCurrentUnitCodec.encode(step.state))), clock: clock() }).state;
       return [name, active(step.state), kinds(step.state), active(restored), targets(step)];
     });
     expect(seen).toEqual(cases.map(([name, , , , codes]) => [name, codes, [codes], codes, [["desktop", "critical", [5]], ["sound", "critical", [5]]]]));
-    // P4-WH-D-DUP-TIE: 1 つの Item の中で両方が発表中なら先の行。後の行（引下げ）を残すと、危険警報の通知から福井市が落ちる（P3-USD-AC01）。
-    const lowered = receive(empty(), decode(FUKUI, "VPWW55", compose((xml) => xml.replace(/<Code>33<\/Code>/g, "<Code>03</Code>"),
-      city([[["43", "発表"], ["43", "特別警報から危険警報"]]]))));
-    expect(targets(lowered)).toEqual([["desktop", "warning", [4]]]);
   });
 });
