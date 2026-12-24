@@ -8,7 +8,7 @@ import type {
 import type { WeatherCurrentNotice, WeatherCurrentNoticeTarget, WeatherCurrentNotificationPayload } from "../../../contracts/p3-weather-notice.types";
 import type { AreaCodeTable } from "../../../contracts/p4-gis-assets.types";
 import areaCodes from "../../../assets/gis/area-codes.v1.json";
-import { attribute, children, first, text } from "../../decode-material/xml-read";
+import { children, first, text } from "../../decode-material/xml-read";
 import { cut } from "../../domains/landslide/landslide";
 import { WARNING_TYPES, dirty, nextWeatherCurrentDeadline, seriesExists } from "../../domains/weather-current/weather-current";
 import { deliveryGrowth } from "../../notification-delivery/delivery-growth";
@@ -156,11 +156,11 @@ function fitBody(prefix: string, lines: readonly Line[]): string {
 }
 
 type AreaNames = Readonly<{ prefectures: ReadonlyMap<string, string>; firsts: ReadonlyMap<string, string>; cities: ReadonlyMap<string, string> }>;
-// 受けた報の Body の区域名を 1 回の走査で引く（上がった区域があるときだけ呼ぶ、P3-WN-AC13 (2)）。firsts は先頭 2 桁 → その最初の府県予報区等の Code。
+// 受けた報の Body の区域名を 1 回の走査で引く（上がった区域があるときだけ呼ぶ、P3-WN-AC13 (2)）。firsts は先頭 2 桁 → その最初の府県予報区等の Code。属性名は受理（weather-current.ts の attribute）と同じく大文字と小文字を区別しない。
 function areaNames(material: Extract<WeatherCurrentInput, { kind: "receive" }>["material"], wanted: ReadonlySet<string>): AreaNames {
   const prefectures = new Map<string, string>(), firsts = new Map<string, string>(), cities = new Map<string, string>();
   for (const warning of children(first(material.xml, "Body"), "Warning")) {
-    const layer = (WARNING_TYPES as readonly string[]).indexOf(attribute(warning, "type") ?? "");
+    const layer = (WARNING_TYPES as readonly string[]).indexOf(warning.attributes.find((item) => item.name.toLowerCase() === "type")?.value.trim() ?? "");
     if (layer !== 0 && layer !== CITY_LAYER) continue;
     for (const item of children(warning, "Item")) for (const area of children(item, "Area")) {
       const code = text(area, "Code"), name = text(area, "Name");
