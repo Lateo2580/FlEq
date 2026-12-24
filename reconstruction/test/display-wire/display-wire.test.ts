@@ -206,6 +206,16 @@ describe("P4-TSW-T03 acceptance: the tsunami heights keep the wording of the tel
       words.push(`${next.iwate?.v} ${next.iwate?.desc}`);
     }
     expect(words).toEqual(["1.2 １．２ｍ以上", "1.2 １．２ｍ以上", "1.2 １．２ｍ"]);
+    // 送る字が上限で切れても、選び方は電文の字のまま（合成）: 切った後の字が同じ 3 と 1 は別の高さで、96 byte より後の「以上」も見る。
+    const iwateOf = async (heights: readonly (readonly [height: string, word: string])[]) => {
+      let index = 0;
+      const xml = observation({ at: AT, serial: 1, stations: heights.map(([height], station) => ({ code: `2100${station + 1}`, height })) })
+        .replace(/unit="m">/g, () => `unit="m" description="${heights[index++][1]}">`);
+      return (await observed(receiveTsunami(emptyTsunami(), decodeXml(xml, "VTSE51"), clock(Date.parse(AT) + 1000)), null)).iwate;
+    };
+    const zeros = "0".repeat(WIRE_LIMITS.valueRaw), long = "約".repeat(WIRE_LIMITS.description / 3);
+    expect([await iwateOf([[`${zeros}3`, ""], [`${zeros}1`, ""], ["2", ""]]), await iwateOf([["1.2", ""], ["1.20", `${long}以上`]])])
+      .toEqual([{ v: zeros, desc: null, cut: true }, { v: "1.20", desc: long, cut: true }]);
   });
 });
 

@@ -486,7 +486,7 @@ function eewWire(projection: EewProjection): EewWire {
 // ---- 津波 ----
 
 type ForecastEntry = Readonly<{ subject: string; operation: Operation; weight: number; reportMs: number; paints: readonly (readonly [string, number])[]; wire: TsunamiForecastWire }>;
-type ObservedHeight = Readonly<{ key: string; wire: DisplayValueText; value: number }>; // key は wire の JSON（同じ数でも説明の字が違えば別に数える、P4-TSW-AC03 (5)）
+type ObservedHeight = Readonly<{ key: string; wire: DisplayValueText; value: number; openEnded: boolean }>; // key は比べる値と送る字の全部（切った後の字だけでは、違う高さが同じ字になる、P4-TSW-AC03 (5)）
 type ObservationEntry = Readonly<{ subject: string; operation: Operation; heights: readonly (readonly [code: string, height: ObservedHeight])[] }>;
 type TsunamiProjection = {
   readonly forecasts: Map<string, ForecastEntry>; readonly ranked: ForecastEntry[]; readonly observations: Map<string, ObservationEntry>;
@@ -501,10 +501,9 @@ const classOf = (kindCode: string): TsunamiAreaClass => KIND_CLASS.get(kindCode)
 const heightValue = (value: MaterialValue): number => value.kind === "number" ? value.value : value.kind === "range" ? value.value + (value.bound === "lower" ? 1e-9 : -1e-9) : -Infinity;
 // 説明の字が空の電文（高さ不明の注意報など）は、字が無いのと同じに null で送る（P4-TSW-AC03 (2)）。
 const heightText = (height: TsunamiHeight): DisplayValueText | null => valueText(rawOf(height.value), height.description === "" ? null : height.description);
-// 「以上」「超」の付いた高さは、同じ数の付かない高さより大きい（P4-TSW-AC03 (5)）。
-const openEnded = (height: ObservedHeight): number => /以上|超/.test(height.wire.desc ?? "") ? 1 : 0;
+// 「以上」「超」の付いた高さは、同じ数の付かない高さより大きい（P4-TSW-AC03 (5)）。付くかは切る前の字で見る。
 const higher = (left: ObservedHeight, right: ObservedHeight): boolean => left.value !== right.value ? left.value > right.value
-  : openEnded(left) !== openEnded(right) ? openEnded(left) > openEnded(right) : left.key < right.key;
+  : left.openEnded !== right.openEnded ? left.openEnded : left.key < right.key;
 function forecastEntry(forecast: MarkViewed<TsunamiForecastSubject>, counts: Counts): ForecastEntry {
   const byCode = new Map<string, TsunamiForecastRow>();
   let unknownAreas = 0, keyed = 0;
@@ -538,8 +537,9 @@ function observationEntry(observation: MarkViewed<TsunamiObservationSubject>, co
   for (const station of observation.stations) {
     counts.read++;
     const height = station.maxHeight.height, wire = height == null ? null : heightText(height);
-    if (station.areaCode != null && TSUNAMI_SET.has(station.areaCode) && height != null && wire != null)
-      heights.push([station.areaCode, { key: JSON.stringify(wire), wire, value: heightValue(height.value) }]);
+    if (station.areaCode == null || !TSUNAMI_SET.has(station.areaCode) || height == null || wire == null) continue;
+    const value = heightValue(height.value), openEnded = /以上|超/.test(height.description ?? "");
+    heights.push([station.areaCode, { key: JSON.stringify([value, openEnded, wire]), wire, value, openEnded }]);
   }
   return { subject: observation.subject, operation: observation.operation, heights };
 }

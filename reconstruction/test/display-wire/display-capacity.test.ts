@@ -130,7 +130,7 @@ describe("P4-TSW-T01 contractBoundary: the domains within 65,536 bytes are summa
     const empty = run(() => 0), size = (snapshot: DisplayWireSnapshot, key: typeof KEYS[number]) => bytes(snapshot.current[key]);
     const outside = bytes(empty) - KEYS.reduce((sum, key) => sum + size(empty, key), 0);
     const { eew, tsunami, earthquake } = empty.current, kept = [eew, tsunami, earthquake].reduce((sum, domain) => sum + bytes(domain), 0);
-    expect([kept <= 292_306, bytes(empty.notices) <= 131_072, outside > 458_752, outside <= NEW_PATH_FIXED_BOUND]).toEqual([true, true, true, true]);
+    expect([kept <= 292_306, bytes(empty.notices) <= 131_072, outside > 458_752]).toEqual([true, true, true]);
     const upTo = (target: number) => (key: typeof KEYS[number]) => Math.floor((target - size(empty, key)) / 45);
     // (a) 9 分野がどれも 65,536 以下で、全体がちょうど 1 MiB に入る組。
     const fits = run(upTo((MIB - outside) / KEYS.length));
@@ -138,6 +138,8 @@ describe("P4-TSW-T01 contractBoundary: the domains within 65,536 bytes are summa
     // (b) 越える組は、順の先頭の U-F だけ。
     const over = run(upTo(65_536));
     expect([fullTotal(over) > MIB, KEYS.every((key) => size(over, key) <= 65_536), summaries(over)]).toEqual([true, true, ["weatherTimeseries"]]);
+    // (b) の後に見る: 製品を丸ごと戻した時に、この定数ではなく (b) の要約の不足で落ちるため。
+    expect(outside).toBeLessThanOrEqual(NEW_PATH_FIXED_BOUND);
     // (c) 65,536 を越えた U-R が先で、それで入れば U-F は full のまま。
     const flood = run((key) => upTo(key === "flood" ? 100_000 : 62_000)(key));
     expect([fullTotal(flood) > MIB, summaries(flood)]).toEqual([true, ["flood"]]);

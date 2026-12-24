@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "37fbd7f3cf6a175af75067c0ad34efb590b1971d",
-    "sha256": "eaf82cebc2654a4824b823e2f1ec9aae6f2e247bfd098551206c394e9122e777",
+    "sha256": "db53ffd70ac967f23358ce20b1bc7e389555c9675ba3c18dcafd14a49c5afa00",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -531,7 +531,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/p4-display-wire-max.mjs",
         "stage": "implementation",
-        "purpose": "AC08 (4) の共通部の勘定（余りが負なら exit 1）"
+        "purpose": "AC08 (4) の共通部の勘定（全体の余りが負なら exit 1）"
       },
       {
         "command": "./node_modules/.bin/tsc --project reconstruction/tsconfig.json",
