@@ -100,19 +100,11 @@ export type SeismicGuard = Readonly<{ from: number; on: 0 | 1 | 2 | 3 }>;
 // P3-QC-AC07 (4): 全部の寄与が取消になった event の一覧の印（取消の前の公開事実の震源名と発生時刻）。
 export type CancelledSummary = Readonly<{ hypocenterName: string | null; originTimeRaw: string | null }>;
 
-// 強震保持の根拠（event が導いた全体の震度が既知の段階の 7、event の発生時刻から 12 時間。旧築 QUAKE_EXTREME_HOLD_MS）。
-export type StrongShakingHold = Readonly<{
-  originTimeRaw: string;
-  until: number;
-  establishedBy: Pick<ReportRef, "family" | "reportDateTimeRaw" | "serialRaw" | "infoTypeRaw">;
-}>;
-
 // 一つの地震。contributions は family ごとに最大 1 件。retainUntil = 最新の採用報の ReportDateTime + 24 時間。
 export type EarthquakeEvent = Readonly<{
   eventId: string;
   operation: Operation;
   contributions: readonly EarthquakeContribution[];
-  strongHold: StrongShakingHold | null;
   retainUntil: number;
   // P3-CC-AC03: 容量で入らなかった報の印（family ごとに 1 つ、1〜4 件）。visible な event だけが鍵を持つ。
   unavailable?: readonly SubjectUnavailable[];
@@ -144,8 +136,8 @@ export type LongPeriodSubject = Readonly<{
 }>;
 
 // 地震 24 時間の履歴（operation ごと。P4-UQR3-D-WINDOW: 行と組は鍵の時刻〔発生時刻、無ければ報の時刻〕から 24 時間。0 時では空にしない）。件数は組の数で、取消を除いた 24 時間の地震の数（P4-UQR3-D-COUNT-CAP）、
-// 震度の分からない地震も 1 件（組の段階 −1、最大震度は既知の段階だけから作る、P4-UQR2-D-COUNT）。全部の寄与が取消になった地震は組を外し、最大震度を数え直す（P3-QC-AC07、H18）。recent は鍵の降順（同じ鍵は EventID の降順）に通常 256 行・訓練と試験 9 行まで（P4-UQR3-D-LIMIT）、
-// counted は数えた [EventID, 段階（I-U-Q.intensityScale の rank、震度の分からない地震は −1）, 鍵の時刻 ms（最後に揃えた鍵、P4-UQR3-D-PAIR-TIME）] の組で最大 2048 組（P3-C7-DAILY、P3-QC-D-DAILY-MAX=A）。
+// 震度の分からない地震も 1 件（P4-UQR2-D-COUNT）。全部の寄与が取消になった地震は組を外す（P3-QC-AC07、H18）。recent は鍵の降順（同じ鍵は EventID の降順）に通常 256 行・訓練と試験 9 行まで（P4-UQR3-D-LIMIT）、
+// counted は数えた [EventID, 鍵の時刻 ms（最後に揃えた鍵、P4-UQR3-D-PAIR-TIME）] の組で最大 2048 組（P3-C7-DAILY。段階と 24 時間の最大震度は P4-QR-AC03 で外した）。
 // 文字列の上限（P3-C7-DAILY）: originTimeRaw・reportDateTimeRaw は 40 文字を超えたら null、hypocenterName は 64 文字に切り詰め、
 // magnitude・maxInt の raw と value は 32 文字に切り詰める。1 行の最大は 1,206 byte（JSON で 1 文字 3 byte、ReportDateTime 25 文字、I-U-Q.capacityReserve）。P4-DW-AC16・P4-UQR-AC04: 足した欄は 1 行 1,673 byte（overseas を含む）・元の欄は 1 行 2,310 byte（1 字 6 byte）で 274 行（P4-UQR3-RES-01）を数え、283_209 の中の 15×1,206 を引いて MEMORY_GROWTH に足す。tsunamiCodes は 4 桁の数字を 4 個まで、omittedTsunamiCodes は 0 以上の安全整数。
 export type SeismicRecentQuake = Readonly<{
@@ -161,8 +153,7 @@ export type SeismicRecentQuake = Readonly<{
 export type SeismicDailyHistory = Readonly<{
   // dayKey・count は P4-UQR3-D-COUNT-CAP で外した（件数は counted の数、期限は行と組の時刻）。
   // 行と組は確かめた時計の期限の入力で外れる（受信では外さない、P4-UQR3-AC03）。
-  maxInt: MaterialValue | null;
-  counted: readonly (readonly [eventId: string, stage: number, keyMs: number])[];
+  counted: readonly (readonly [eventId: string, keyMs: number])[];
   recent: readonly SeismicRecentQuake[];
 }>;
 
@@ -177,7 +168,7 @@ export type SeismicNotificationPayload = Readonly<{
 export type SeismicIntent = NotificationIntent & Readonly<{ payload: SeismicNotificationPayload }>;
 
 export type SeismicUnitState = Readonly<{
-  schemaVersion: "p3-seismic-unit-v12";
+  schemaVersion: "p3-seismic-unit-v13";
   contentRevision: number;
   earthquakes: readonly EarthquakeEvent[];
   longPeriods: readonly LongPeriodSubject[];
@@ -189,7 +180,7 @@ export type SeismicUnitState = Readonly<{
 }>;
 
 export type PersistedSeismicUnit = Readonly<{
-  schemaVersion: "p3-seismic-unit-v12";
+  schemaVersion: "p3-seismic-unit-v13";
   earthquakes: readonly EarthquakeEvent[];
   longPeriods: readonly LongPeriodSubject[];
   daily: Readonly<Record<Operation, SeismicDailyHistory>>;
@@ -210,7 +201,6 @@ export type EarthquakeEventView = Readonly<{
   intensity: SeismicIntensityObservation | null;
   tsunamiComment: SeismicTsunamiComment | null;
   tsunamiCommentFamily: "VXSE51" | "VXSE52" | "VXSE53" | null;
-  strongHold: StrongShakingHold | null;
   // event の印の写し（P3-CC-AC03）。
   unavailable?: readonly SubjectUnavailable[];
   // P3-QC-AC07 (4): 取り消した地震の印。持つ view は事実が null で sources が空（active に数えない）。
@@ -253,5 +243,5 @@ export type SeismicUnitStep = Readonly<{
 }>;
 
 export type SeismicUnitCodec = UnitCodec<SeismicUnitState, PersistedSeismicUnit> & Readonly<{
-  schemaVersion: "p3-seismic-unit-v12";
+  schemaVersion: "p3-seismic-unit-v13";
 }>;

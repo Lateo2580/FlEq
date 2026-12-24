@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "b2d610b1f88b36ac633a7f6fdf4502906f67e898b908e73ee0f7b983861e06b0",
+    "sha256": "a85d0b04d45a05a44c0e2b4aa161d95cbec8d5608213f092ba26f4ab6441fbfa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -289,7 +289,7 @@
         "id": "P3-WS-AC06",
         "requirement": "W1で効きを確かめる（Q-WS-REMEASURE、P3-DISASTER-CAPACITY-001のQ-DC-REMEASURE）: 配送のcommitを含むgitHeadで、W1の3日（x-2026-06-03・06-26・09-21、digestはce6906ce82231fd5…・5def07d4bfd39dc7…・7dfcba859ba93383…で、前の結果と同じ入力）を同じ道具（reconstruction/test/disaster/のFLEQ_DISASTERの正式のrun）で測り直し、(1) 3日ともrealInvalidに『VPWP50 rejected:』で始まる鍵が無い（前は133・265・149） (2) 3日とも期待例『VPWP50の官署のU-F subjectが全部ある』がok (3) U-F.bytesとU-F.subjectsの最大と時刻、U-Fの要約の有無を前の結果と並べる（前の最大は6,832,624・2,890,096・5,975,577 byte、38・16・33件）。09-21は前のFailがこの期待例だけだったので全体のPassを見込む（推測）。Passでなければ原因を書いて作者に出す。06-03・06-26のU-Wの容量の拒否は本契約の外（③）",
         "evidenceRefs": [
-          "reconstruction/contracts/p3-disaster-capacity.json:55 «7b2074451152d8b3»",
+          "reconstruction/contracts/p3-disaster-capacity.json:55 «87c735aa191e1724»",
           "reconstruction/contracts/p3-disaster-capacity.json",
           "reconstruction/test/disaster/runner.ts",
           "reconstruction/test/disaster/scenario.ts"

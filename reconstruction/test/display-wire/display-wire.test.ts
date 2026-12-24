@@ -70,7 +70,7 @@ describe("P4-DW-T01 contractBoundary: the protected three fit 262,144 bytes", ()
       strongest: Array.from({ length: 8 }, () => "99999999"), omittedStrongest: MS, tsunamiCodes: Array.from({ length: 4 }, () => "9999"), omittedTsunamiCodes: MS, marks, unknownAreas: MS, ref: { id: x(64), rev: x(64) } };
     const longPeriod: LongPeriodWire = { eventId: x(WIRE_LIMITS.eventId), operation: "training", reportTime: x(WIRE_LIMITS.time), maxLg: null, marks, unknownAreas: MS, ref };
     // 地震 24時間の行は 3 区分を混ぜた表示の順の先頭 55 行（P4-UQR3-D-WIRE-ROWS=A）。heldRows・droppedOld も型の最大で数える。
-    const quake: EarthquakeWire = { rows: Array.from({ length: WIRE_COUNTS.quakeRows }, () => quakeRow), heldRows: MS, daily: Array.from({ length: 3 }, () => ({ operation: "training" as const, count: MS, maxInt: null, droppedOld: MS })),
+    const quake: EarthquakeWire = { rows: Array.from({ length: WIRE_COUNTS.quakeRows }, () => quakeRow), heldRows: MS, daily: Array.from({ length: 3 }, () => ({ operation: "training" as const, count: MS, droppedOld: MS })),
       composites: [{ areas: paint("2230600", cities), unknownAreas: MS }], longPeriods: [longPeriod, longPeriod], omittedLongPeriods: MS,
       longPeriodComposites: [{ areas: paint("622", subareas), unknownAreas: MS }] };
     // 分野の包み（unit・contentRevision・items 3 つ）と読めない報のカード 8 枚も型の最大の形で組む。
@@ -460,12 +460,21 @@ describe("P4-DW-T09 acceptance: values added to the EEW card and the quake rows"
 
   it("carries depth, magnitude description and the tsunami comment on a VXSE53 row", async () => {
     const quake = receiveQuake(emptyQuake(), decodeFixture("32-35_01_03_240613_VXSE53"), clock(Date.parse("2009-10-01T13:51:00+09:00")));
-    const row = projected(await wire({ quake: quake.state }, quake.displayChanges, null)).snapshot.current.earthquake.wire.rows[0];
+    const sent = projected(await wire({ quake: quake.state }, quake.displayChanges, null)).snapshot.current.earthquake.wire, row = sent.rows[0];
     const recent: SeismicRecentQuake = quake.state.daily.training.recent[0];
     expect(row).toMatchObject({ operation: "training", depth: { v: recent.depth.kind === "missing" ? "" : recent.depth.raw },
       mag: { desc: recent.magnitudeDescription }, tsunami: { text: recent.tsunamiComment, cut: false }, strongest: [], omittedStrongest: 0 });
     expect(recent.tsunamiComment).not.toBeNull();
     expect(row.ref.rev).not.toBeNull();
+    expect(sent.daily.map((item) => Object.keys(item).sort())).toEqual(sent.daily.map(() => ["count", "droppedOld", "operation"])); // P4-QR-AC03 (1)
+    expect(sent.daily).toHaveLength(3);
+  });
+
+  // 再発防止 P4-QR-AC06 (4): 震度速報だけの地震の行は、最も強い地域（静岡県中部・静岡県西部）の番号を送る。
+  it("P4-QR-T03: sends the strongest areas of a VXSE51-only row", async () => {
+    const quake = receiveQuake(emptyQuake(), decodeFixture("32-35_07_01_100915_VXSE51"), clock(Date.parse("2009-08-11T05:09:01+09:00")));
+    expect(projected(await wire({ quake: quake.state }, quake.displayChanges, null)).snapshot.current.earthquake.wire.rows)
+      .toMatchObject([{ strongest: ["442", "443"], omittedStrongest: 0 }]);
   });
 });
 

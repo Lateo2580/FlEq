@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "152ba7fb4d12aa22fb750a4b1e3fa90906571abf",
-    "sha256": "0505052d79be2f83384a95d5d993ad4e9f2a9970e5e461490d2033c1a81ec2f8",
+    "sha256": "130148ce775233e08c794cfb3e7b47049afc41dd5822a02173e1f8a1c2cc7dc8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -578,7 +578,7 @@
       },
       {
         "id": "P3-MIG-AC10",
-        "requirement": "【発注 3】U-T・U-V・U-N・U-Q: (1) U-T: keyedActive・observations・gateEntries を移す。legacyActive（名称だけの旧 snapshot）は gate と取消の照合に使えないので移さない（uninterpretable） (2) U-V: 三 slice・identity・provenance 不足（spec:2186）。旧の repairState と provenance を失った記録（旧築の operationalV2ProvenanceLost）から VolcanoShortfall を作る（作るのは移行だけ、P3-C9-SHORTFALL=A） (3) U-N: nankaiTrough (4) U-Q: quakeHost・longPeriod と補助 3 file（当日地震履歴・地図の lifecycle・震度 7 の保持〔spec:2188 の特殊値と危険保持の根拠〕）。補助 3 file と主 file に同じ EventID があり、版（reportTimeMs・serial）が食い違うなら U-Q を未充足にする（spec:2199、Q-MIG-AUX-CONSISTENCY）。当日地震履歴の counted の段階は Q-MIG-UQ-DAILY-STAGE の決めに従う。移行の後の検査: U-V の三 slice と火山の identity（T15）、U-Q の特殊値と危険保持の根拠（T16）が restore した state に残る。無いと: 30 日より古い噴火警戒レベル・震度 7 の保持・津波の観測など取り直しで戻らない記録が切替で消える",
+        "requirement": "【発注 3】U-T・U-V・U-N・U-Q: (1) U-T: keyedActive・observations・gateEntries を移す。legacyActive（名称だけの旧 snapshot）は gate と取消の照合に使えないので移さない（uninterpretable） (2) U-V: 三 slice・identity・provenance 不足（spec:2186）。旧の repairState と provenance を失った記録（旧築の operationalV2ProvenanceLost）から VolcanoShortfall を作る（作るのは移行だけ、P3-C9-SHORTFALL=A） (3) U-N: nankaiTrough (4) U-Q: quakeHost・longPeriod と補助 3 file（当日地震履歴・地図の lifecycle・震度 7 の保持〔spec:2188 の特殊値と危険保持の根拠〕）。補助 3 file と主 file に同じ EventID があり、版（reportTimeMs・serial）が食い違うなら U-Q を未充足にする（spec:2199、Q-MIG-AUX-CONSISTENCY）。当日地震履歴の counted の段階は Q-MIG-UQ-DAILY-STAGE の決めに従う。移行の後の検査: U-V の三 slice と火山の identity（T15）、U-Q の特殊値と危険保持の根拠（T16）が restore した state に残る。無いと: 30 日より古い噴火警戒レベル・震度 7 の保持・津波の観測など取り直しで戻らない記録が切替で消える（P4-QUAKE-RECORD-001 で、受け取る欄〔強震保持・段階・最大震度〕が無くなった）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-volcano-unit.types.ts",
@@ -769,7 +769,7 @@
         "referenceIds": [
           "P3-MIG-AC10"
         ],
-        "behavior": "【発注 3】U-Q: 旧の特殊値（震度の不明・範囲など）と危険保持の根拠（震度 7 の保持）が、移行して restore した state に値を丸めずに残る"
+        "behavior": "【発注 3】U-Q: 旧の特殊値（震度の不明・範囲など）と危険保持の根拠（震度 7 の保持）が、移行して restore した state に値を丸めずに残る（P4-QUAKE-RECORD-001 で、受け取る欄〔強震保持・段階・最大震度〕が無くなった）"
       },
       {
         "testId": "P3-MIG-T17",
@@ -913,7 +913,7 @@
         ],
         "resolveBy": "発注 3 の発注前点検",
         "requiredEvidence": [
-          "旧の countedEventIds は EventID だけで段階を持たない（daily-quake-counter.ts の DailyQuakePersistedV1）。新の counted は [EventID, 段階] で、取消のときの最大震度の数え直しと引上げで段階を読む（seismic-unit.ts の当日履歴の更新）。移すときの段階の決め方（recentQuakes の maxInt から作れる分と、作れない分）と、それで取消の後の当日の最大震度の出方が変わるか。P4-UQ-QUAKE-ROWS-002 で組に段階 −1（震度の分からない地震）が入り、件数・最大震度の日が発生日になった。旧の countedEventIds から移す件数と段階の意味が変わる。（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）",
+          "旧の countedEventIds は EventID だけで段階を持たない（daily-quake-counter.ts の DailyQuakePersistedV1）。新の counted は [EventID, 段階] で、取消のときの最大震度の数え直しと引上げで段階を読む（seismic-unit.ts の当日履歴の更新）。移すときの段階の決め方（recentQuakes の maxInt から作れる分と、作れない分）と、それで取消の後の当日の最大震度の出方が変わるか。P4-UQ-QUAKE-ROWS-002 で組に段階 −1（震度の分からない地震）が入り、件数・最大震度の日が発生日になった。旧の countedEventIds から移す件数と段階の意味が変わる。（P4-UQ-QUAKE-ROWS-003 で改めた。当日履歴〔件数・最大震度・recent の行と組〕の入り方と外れ方は P4-UQ-QUAKE-ROWS-003 の AC01（行）・AC02（件数と組）・AC03（期限）・AC04（保存）による）（P4-QUAKE-RECORD-001 で、受け取る欄〔強震保持・段階・最大震度〕が無くなった）",
           "出方が変わるなら作者の判断カードにする"
         ]
       },

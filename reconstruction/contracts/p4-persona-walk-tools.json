@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "912e951aae9835dd0bf2f44a7424e3fe920481e9",
-    "sha256": "57f9bed34202ecbd17633c8f51c0341f81d58e95f30e112ebc1befb7cb8dd49c",
+    "sha256": "ffc998670b324a983afd0c69b98e5219036874bc5cde1ad6597238339c0947c7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -397,7 +397,7 @@
         "evidenceRefs": [
           "reconstruction/test/disaster/scenario.ts",
           "reconstruction/test/disaster/disaster.test.ts",
-          "reconstruction/contracts/p3-disaster-capacity.json:55 «7b2074451152d8b3»"
+          "reconstruction/contracts/p3-disaster-capacity.json:55 «87c735aa191e1724»"
         ]
       },
       {
@@ -408,8 +408,8 @@
           "reconstruction/test/disaster/runner.ts",
           "reconstruction/test/disaster/synth.ts",
           "reconstruction/contracts/p3-final-gate.json",
-          "reconstruction/contracts/p3-disaster-capacity.json:55 «7b2074451152d8b3»",
-          "reconstruction/contracts/p3-disaster-capacity.json:61 «cdaad6bc890d490c»"
+          "reconstruction/contracts/p3-disaster-capacity.json:55 «87c735aa191e1724»",
+          "reconstruction/contracts/p3-disaster-capacity.json:61 «5efa1cbd5346e024»"
         ]
       },
       {

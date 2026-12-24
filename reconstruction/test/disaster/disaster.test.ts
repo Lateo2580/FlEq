@@ -10,7 +10,7 @@ import type { CheckpointFileSystem } from "../../src/checkpoint/checkpoint";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { linkedUnitTable } from "../../src/runtime/composition-root";
 import { initialUnits } from "../../src/runtime/owner-runtime";
-import { seismicUnitCodec } from "../../src/units/seismic/seismic-unit";
+import { seismicUnitCodec, toSeismicView } from "../../src/units/seismic/seismic-unit";
 import { shiftTimestamps } from "../eew-e01/frames.mjs";
 import { envelope, submit } from "../execution-split/owner-harness";
 import type { Harness } from "../execution-split/owner-harness";
@@ -128,20 +128,20 @@ describe("P3-DISASTER-CAPACITY-001 stage 1", () => {
     expect([count("IntensityStation"), count("City"), count("Area") - 1, count("Pref")]).toEqual([4_361, 1_894, 188, 47]);
     expect(new Set(main.map((item) => /<OriginTime>([^<]*)<\/OriginTime>/.exec(text(item))![1])).size).toBe(1);
     const tsunami = frames.find((item) => item.headType === "VTSE41" && own(item))!;
-    // VXSE51 は TargetDateTime を発生時刻に使う。51 だけを採用した直後と、53 の各報の後とで強震保持の期限が同じ（53 の第 1 報は 2 秒遅らせて受ける）。
+    // VXSE51 は TargetDateTime を発生時刻に使う。51 だけを採用した直後と、53 の各報の後とで発生時刻が同じ（53 の第 1 報は 2 秒遅らせて受ける）。
     const quick = frames.find((item) => item.headType === "VXSE51" && own(item))!;
     expect(/<TargetDateTime>([^<]*)<\/TargetDateTime>/.exec(text(quick))![1]).toBe(/<OriginTime>([^<]*)<\/OriginTime>/.exec(text(main[0]))![1]);
     const received = [{ ...main[0], atMs: main[0].atMs + 2_000 }, main[1], main[2]];
-    const holds: number[] = [];
-    const hold = (atMs: number): Expectation => ({ atMs, label: "hold", check: (h: Harness) => {
-      holds.push(h.unit("U-Q").earthquakes.find((item) => item.eventId === eventId)?.strongHold?.until ?? -1);
+    const origins: number[] = [];
+    const origin = (atMs: number): Expectation => ({ atMs, label: "origin", check: (h: Harness) => {
+      origins.push(Date.parse(toSeismicView(h.unit("U-Q")).earthquakes.find((item) => item.eventId === eventId)?.originTimeRaw ?? ""));
       return true;
     } });
     const { result } = await runStage1(ready("T03", [quick, ...received, tsunami].sort((a, b) => a.atMs - b.atMs), t0 + HOUR, [
-      hold(quick.atMs + 1_000), ...received.map((item) => hold(item.atMs + 1_000)),
+      origin(quick.atMs + 1_000), ...received.map((item) => origin(item.atMs + 1_000)),
       { atMs: t0 + HOUR, label: "VTSE41 の 66 区域", check: (h) => h.unit("U-T").forecasts.find((item) => item.eventId === eventId)?.areas.length === 66 },
     ]));
-    expect(holds).toEqual([t0 + 12 * HOUR, t0 + 12 * HOUR, t0 + 12 * HOUR, t0 + 12 * HOUR]);
+    expect(origins).toEqual([t0, t0, t0, t0]);
     expect(listOf(result, "expectations").map(recordOf).every((item) => item["ok"] === true)).toBe(true);
     const digest = (seed: number) => sha256(Buffer.concat(synthesize("N1", seed, { t0Ms: t0 }).map((item) => Buffer.from(item.body))));
     const same = digest(1);

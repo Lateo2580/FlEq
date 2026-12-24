@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { shiftTimestamps } from "../eew-e01/frames.mjs";
 
 // P3-DC-SYNTH（P3-DISASTER-CAPACITY-001 の AC02）: 公開 fixture を型に、決まった規則と種だけで合成の電文を作る。
-// 無いと、南海トラフと 2011 の後半は実電文が無く筋書きが作れず、続報で OriginTime が動くと強震保持の期限が変わる。
+// 無いと、南海トラフと 2011 の後半は実電文が無く筋書きが作れず、続報で OriginTime が動くと 24 時間の行と件数の期限が変わる。
 // 数の印: 〔公式〕公式の資料、〔上界〕コード表などの最大、〔実例〕corpus の実電文、〔推測〕根拠の無い置き値（P3-DC-SOURCES）。
 // 書き換えるのは EventID・Serial・ReportDateTime（と TargetDateTime・Control/DateTime）・観測と到達の時刻・区域と観測点の列・
 // InfoType と Control/Status（通常へ）だけ。型を置く時刻は shiftTimestamps で全体を動かして決める。

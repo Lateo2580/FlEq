@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "6e5d312d361b04214b713d74dd2f06820fcea2b6fac617ea455702626f1e30b2",
+    "sha256": "9132b4f68c2cf15153649e900de77964159c3c1368a26f833f92e08c51e9a568",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -497,12 +497,12 @@
         "id": "P4-NTS-AC01",
         "requirement": "発注 1。U-Q の通知の M の字（P4-NTS-D-TEXT の R1・R2、P4-NTS-D-M-RULE=A）: (1) seismic-unit.ts の magnitudeLabel を、規模が kind unknown で description（hypocenter.magnitudeDescription）が NFKC・trim の後に空でなければその字を 32 字で切って返し、空か null なら「M不明」を返す形にする。kind number は「M」＋value.toFixed(1)（7.0 は「M7.0」）。missing・empty は null、range と text は今の字のまま (2) 呼び出し（:538）で hypocenter.magnitudeDescription を渡す。長周期（VXSE62）の本文は M を出さないので変えない (3) 書き換えるのは magnitudeLabel の宣言の行・unknown の行・number の行と :538 の行の中だけで、行を足さず消さない（1,710 行のまま） (4) 効き: 33_12_01_240613_VXSE52（気象庁サンプル）の desktop の本文が「M8を超える巨大地震」を含み、synthetic_phase5a_magnitude_unknown（description 無し）は今どおり「M不明」、synthetic_VXSE53_station_values（Ｍ３．０）は「M3.0」 (5) intent の payload の body は保存されるので、器の最悪の計算（P3-UNIT-Q-CAPACITY-001）が通知の本文の最大を数えているなら、増える分（description 32 字）がその中に入ることを確かめて成果物に書く。入らなければ止めて報告する (6) なぜのコメントは magnitudeLabel の宣言の行末に 1 つ（端末の magnitudeText と同じ規則、telegram-foundation.md の「巨大 Magnitude は description を表示源」、32 字は器の上限で今の description は 10 字、P4-NOTICE-TEXT-SOUND-001）",
         "evidenceRefs": [
-          "reconstruction/src/units/seismic/seismic-unit.ts:507 «517dc8015437704d»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:538 «e486e5fee5bc7418»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:470 «517dc8015437704d»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:501 «e486e5fee5bc7418»",
           "reconstruction/contracts/p3-seismic-unit.types.ts:44 «74371dbd11975aab»",
           "reconstruction/src/terminal/format.ts:328 «3c54fc05519ed1c0»",
           "reconstruction/src/domains/eew/eew.ts:430 «2b46943f689acf61»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:410 «62720b11a8c3c644»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:392 «62720b11a8c3c644»",
           "test/fixtures/33_12_01_240613_VXSE52.xml",
           "test/fixtures/synthetic_phase5a_magnitude_unknown.xml",
           "test/fixtures/synthetic_VXSE53_station_values.xml"
@@ -535,13 +535,13 @@
           "reconstruction/src/units/notice-mark.ts:224 «4cadb187e3f7c96e»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1008 «3f1a320637236f76»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1237 «c9dab632c2f2f76b»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:774 «b933af310765c893»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:737 «b933af310765c893»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:178 «b933af310765c893»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1119 «ddede1bb863e59aa»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1080 «ddede1bb863e59aa»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:729 «ddede1bb863e59aa»",
           "reconstruction/src/units/briefing/briefing-unit.ts:40 «d36b89350e869a5e»",
           "reconstruction/src/units/briefing/briefing-unit.ts:298 «f60eaf7841e7b39d»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1129 «9d658001e2514672»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1090 «9d658001e2514672»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:738 «9d658001e2514672»",
           "reconstruction/src/units/flood/flood-unit.ts:445 «c8170031e8c53ce3»"
         ]
