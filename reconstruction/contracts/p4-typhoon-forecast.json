@@ -1,0 +1,404 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "5f7cc58994a69d2e81249036e102388f22bc2094858e6d4b25fd98703a7d741c",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TF-D-KEEP",
+        "kind": "作者",
+        "A": "台風の予報を、毎時の報の後も、基点の時刻と一緒に別の欄に残す。期限は、予報を持っていた報から 12 時間",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 11 の答え「まとめて採る」（候補 19）",
+        "reason": "2025-09-05 の台風では、3 時間のうち 2 時間、画面へ渡す値に予報が無かった"
+      },
+      {
+        "id": "P4-TF-D-SERIAL",
+        "kind": "作者",
+        "A": "番号が数字でない台風の報を受けて、印を付ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 11 の答え「まとめて採る」（候補 23）",
+        "reason": "番号の字だけで報ごと断ると、位置も予報も出ない。洪水・火山などは受けて印を付けている"
+      },
+      {
+        "id": "P4-TF-D-TESTS",
+        "kind": "作者",
+        "A": "試験が見ていない場面を、同じ所を直す契約に付けて足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 5 の答え「全部足す」（候補 31・32・34 の台風の分）",
+        "reason": "足す試験は、壊しても気づかなかった形に対応する物だけ"
+      },
+      {
+        "id": "P4-TF-D-HOURLY",
+        "kind": "統合担当",
+        "A": "残すのは、読めた時刻が「実況」と「推定 1 時間後」の 2 つだけの報を受けた時",
+        "B": "予報の時刻を持たない報なら、どれでも残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "数えるのは電文の時刻でなく、読めた時刻。電文で数えると、予報の時刻が全部読めない報で、読めている前の予報まで消える。実配信の毎時の報 84 通は全部この形。実況だけの 2 通は、どちらも台風の終わりの報だった。B では、終わりの字が表に無い報の後に、終わった台風の予報が残る（字を替えた合成で確かめた）"
+      },
+      {
+        "id": "P4-TF-D-CLOCK",
+        "kind": "統合担当",
+        "A": "台風の記録の期限と同じに当てる。時計を確かめられない間に期限が来たら、残した予報に保留の印を付けて見えなくし、中身は確かめてから消す",
+        "B": "確かめるまで、残した予報を期限では外さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）。作者の 2026-10-20 の裁定を、この欄に当てた",
+        "ruling": "A（統合担当の決め）。元は p3-persist-premises.md §7 の「作者裁定（2026-10-20）: 1〜8 はすべて推奨どおり」。その 4 の推奨は「手元の時計で期限切れの表示だけを当て」「中身の削除は根拠が取れるまでしない」",
+        "reason": "B は、その 4 で採らなかった案 (B)「根拠が取れるまで期限を一切当てない」と同じ動きになる。通信なしで起動した時、12 時間を過ぎた予報が、台風の記録の期限まで見え続ける。印は台風の記録に今ある物と同じ形で、1 件に 21 byte"
+      },
+      {
+        "id": "P4-TF-D-TRUNC",
+        "kind": "統合担当",
+        "A": "残した予報の truncated に、元の報の truncated の値を写す（番号の印では付けない）。電文の原文の欠片は引き継がない",
+        "B": "前の報の印と原文の欠片も、丸ごと引き継ぐ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "抜けた時刻のありうる予報を、完全な予報に見せないために要る。B は、記録 1 件の印が 2 つになり、保存の上限と原文の予算の式を変える。この形は合成でだけ作った"
+      },
+      {
+        "id": "P4-TF-D-WARN",
+        "kind": "統合担当",
+        "A": "番号の読めない報に、印と一緒に WARN を 1 件残す",
+        "B": "印だけを付ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "洪水・土砂・火山・気象防災速報・局地の情報は、同じ番号の不備に WARN を残している。取消と終わりの報は印を持てないので、B では番号が読めなかった事がどこにも残らない"
+      },
+      {
+        "id": "P4-TF-D-SHARE",
+        "kind": "統合担当",
+        "A": "今の 24 時刻の上限を、その報の時刻と残した予報で分け合う",
+        "B": "残した予報にも、別に 24 時刻まで持たせる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "B では保存の最大が約 1.72 MB 増え、U-Y の余り（約 1.16 MB）を越える。実配信の最大は 12 時刻で、分け合っても落ちる物は無い"
+      },
+      {
+        "id": "P4-TF-D-VERSION",
+        "kind": "統合担当",
+        "A": "保存の版（p3-typhoon-unit-v7）を上げない",
+        "B": "版を 1 つ上げ、前の保存を読まない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "前の保存は、残した予報の無い記録としてそのまま読める。P3-VAT-D-T-SCHEMA と同じ扱い。B は、開発機の保存を消す手順が増えるだけになる"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TYPHOON-FORECAST-001",
+    "mode": "implementation",
+    "objective": "台風の解析（U-Y）を 2 つ直す。(1) 1 時間ごとの報は「実況」と「推定 1 時間後」しか持たず、受けるたびに 3 時間ごとの報の予報が消えている。前の予報を、基点の時刻と一緒に別の欄に残し、予報を持っていた報の発表から 12 時間で外す。(2) 番号（Serial）が数字でない報を、報ごと断らずに受け、読めなかった所の印を付ける。どちらも、保存して読み戻した値が同じ事を確かめる。期限と「未確認の印」の試験の穴も埋める。台風のカードと予報円は作らない（後の契約が、この値を描く）。通知を作る条件と、通知・端末の字の決まりは変えない。番号の読めない報は、受けるようになるので、その報にもふだんの条件で通知と音が出る。前提: P4-TSUNAMI-WIRE-001（1 MiB を越える時に小さい分野も要約にし、余りを 1 つで数える契約）が入った後の形に当てる。台風のカードの契約より先に入れる",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p3-typhoon-unit.json",
+      "reconstruction/contracts/p3-typhoon-unit.types.ts",
+      "reconstruction/contracts/p3-weather-shape.json",
+      "reconstruction/contracts/p3-unreadable-mark.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p3-persist-premises.md",
+      "reconstruction/contracts/p3-hold-mark-units.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p3-view-alert-text.json",
+      "reconstruction/contracts/p4-display-vocab.json",
+      "reconstruction/contracts/p4-display-vocab-tables.md",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/src/units/typhoon/typhoon-unit.ts",
+      "reconstruction/src/domains/typhoon/typhoon.ts",
+      "reconstruction/src/domains/flood/flood.ts",
+      "reconstruction/src/units/unreadable.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/view-projector/display-vocab.ts",
+      "reconstruction/test/typhoon-unit/typhoon-unit.test.ts",
+      "reconstruction/test/typhoon-unit/typhoon-fixture.ts",
+      "reconstruction/test/typhoon-unit/typhoon-corpus.test.ts",
+      "reconstruction/test/hold-mark-units/hold-mark-units.test.ts",
+      "reconstruction/test/display-wire/display-vocab.test.ts",
+      "reconstruction/contracts/p4-typhoon-forecast.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/contracts/p3-typhoon-unit.types.ts（解析の active の欄 forecast と、TyphoonUnreadableSite の serial）",
+      "reconstruction/src/domains/typhoon/typhoon.ts（Serial の検査と、その WARN を渡す所だけ）",
+      "reconstruction/src/units/typhoon/typhoon-unit.ts（解析の記録の組み立て・期限の処理・読み戻し・site の表・番号の WARN）",
+      "reconstruction/contracts/p4-display-wire.types.ts（typhoon.analysis の専用部品の形だけ）",
+      "reconstruction/src/view-projector/display-vocab.ts（typhoon.analysis の専用部品だけ）",
+      "reconstruction/src/units/notice-mark.ts（記録から表示の形を作る関数 shown が、保留の印の付いた forecast を欄ごと外す所だけ。view・表示差分・索引・詳細は、どれも今この関数を通る。呼ぶ側の owner-runtime.ts は変えない）",
+      "reconstruction/test/typhoon-unit/typhoon-unit.test.ts",
+      "reconstruction/test/typhoon-unit/typhoon-fixture.ts（毎時の報と、時刻ごとに有効時刻をずらした予報つきの報を作る helper、最大の状態で残した予報を持つ形。今ある helper の既定の出力は変えない）",
+      "reconstruction/test/hold-mark-units/hold-mark-units.test.ts（台風の行と、対象の記録だけを見る絞り）",
+      "reconstruction/test/display-wire/display-vocab.test.ts"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M11",
+      "M12",
+      "B08",
+      "B11"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-UNIT-Y-001",
+      "P3-WEATHER-SHAPE-001",
+      "P3-UNREADABLE-MARK-001",
+      "P3-EXPIRY-FORM-001",
+      "P3-HOLD-MARK-UNITS-001",
+      "P4-DISPLAY-VOCAB-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-typhoon-unit.types.ts#TyphoonAnalysisRecord",
+      "reconstruction/contracts/p3-typhoon-unit.types.ts#TyphoonUnreadableSite",
+      "reconstruction/contracts/p3-typhoon-unit.types.ts#TyphoonUnitView",
+      "reconstruction/contracts/p3-typhoon-unit.types.ts#PersistedTyphoonUnit"
+    ],
+    "publicFunctions": [
+      "新しい export は足さない。reduceTyphoonUnit・typhoonUnitCodec・parseTyphoon の名前と引数は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__10_04_03_170913_VPTW60",
+      "test__fixtures__10_05_01_200826_VPTW60",
+      "test__fixtures__10_05_05_200826_VPTW61",
+      "test__fixtures__76_01_01_200630_VPTA50"
+    ],
+    "sequenceIds": [
+      "O01",
+      "O02",
+      "O07"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [
+      {
+        "id": "P4-TF-SEM-01",
+        "target": "retained typhoon forecast of an active analysis record",
+        "limit": "ReportDateTime of the report that carried the forecast + 12 hours",
+        "unit": "absolute time from the report",
+        "rule": "到来で欄だけを外し、通知しない。毎時の報・再受信・再起動で延ばさない。時計の根拠ごとの当て方は、台風の記録の期限と同じ（AC02 (5)）",
+        "source": "P4-TF-D-KEEP・P3-C14-EXPIRY"
+      }
+    ],
+    "deliveryDeadlines": [],
+    "retentionLimits": [
+      {
+        "id": "P4-TF-RET-01",
+        "target": "frames of one analysis record plus its retained forecast",
+        "limit": 24,
+        "unit": "frames",
+        "source": "P3-C14-RET-03 の 24 を 2 つの欄で分け合う（P4-TF-D-SHARE）"
+      }
+    ],
+    "resourceLimits": [
+      {
+        "id": "P4-TF-RES-01",
+        "target": "U-Y の保存 1 世代の上限",
+        "limit": 9346079,
+        "unit": "byte（今の値のまま）",
+        "scope": "残した予報で増えるのは、欄の名前と発表時刻・基点・truncated・保留の印の分だけで、1 件に最大 156 byte、解析 64 件で 9,984 byte（起草の計算。発表時刻 40 字・基点 17 字）。時刻の数は増えない。最大の状態の試験の静的な上界には、この分を足す",
+        "source": "typhoon-unit.ts の GENERATION_LIMIT"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-Y（版 p3-typhoon-unit-v7 は変えない）"
+    ],
+    "persistedFields": [
+      "TyphoonAnalysisRecord（active）の forecast（足す。残した予報がある時だけ: reportDateTimeRaw・baseTime・frames・truncated と、期限切れの保留の印 expiryPending）",
+      "UnreadableMark の part の site に serial（足す。台風の解析と確率）"
+    ],
+    "nonPersistedFields": [
+      "残した予報の期限（発表時刻から決まる）"
+    ],
+    "outOfScope": [
+      "台風のカード・予報円・地図の線・「何時の基点の予報」の字と見せ方（C1 と台風を描く契約）",
+      "端末に台風の位置を 1 行出す事（P6-26、端末の字の契約）",
+      "短くなった予報に、前の長い予報を継ぎ足す事",
+      "起動・再接続の時に、最新の 1 通より前の予報つきの報を取りに行く事（P3-C14-N2 のまま）",
+      "節の見出しが読めない時の印と WARN（P4-発見2、節の見出しの契約）",
+      "通知の待ちと系列の印の持ち方、画面へ送る値の上限と要約の順"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TF-AC01",
+        "requirement": "毎時の報の後も予報が残る（P4-19）。場面（実配信 2025-09-05、TC2520）: 00:41 の報は 11 の時刻を持ち、01:40 と 02:40 の報は「実況」と「推定 1 時間後」だけ。今は 01:40 から 03:42 まで、画面へ渡す値に予報が無い。(1) 解析の記録（active）に、任意の欄 forecast を 1 つ足す。中身は、予報を持っていた報の発表時刻（reportDateTimeRaw）・その報の基点の時刻（baseTime）・予報と延長予報の時刻の列（frames、文書の順）・truncated の 4 つと、期限切れの保留の印（AC02 (5)、付いた時だけ） (2) 見える記録がある台風に、読めた時刻（この報の frames）が「実況」と「推定 1 時間後」の 2 つだけの新しい版が来た時、前の記録の予報をこの欄に移す。前の記録が既にこの欄を持っていれば、それを引き継ぐ。発表時刻と基点は、元の報の値のまま動かさない。予報の時刻が 1 つも読めなかった予報つきの報も、この形なら同じに扱い、前の予報を続ける (3) frames には今の報の時刻だけが入る。残した予報を混ぜない (4) 移すのは、有効時刻が新しい報の基点より後の時刻だけ。1 つも無ければ欄を持たない (5) 欄を持たせない時: 予報か延長予報を持つ報（その報の予報が frames に入る）、実況だけの報、台風の終わりの報、取消、見える記録が無い時、基点の時刻が残した予報の基点より後でない報（予報を持っていた報自身を、予報の無い形に訂正した時） (6) 取消・終わり・記録の期限で記録が見えなくなれば、残した予報も一緒に消える (7) 欄は重複の判定にも通知の条件にも使わない。取り直しで届いた報も同じ決まりで扱う",
+        "evidenceRefs": [
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/domains/typhoon/typhoon.ts",
+          "reconstruction/contracts/p3-typhoon-unit.types.ts",
+          "reconstruction/contracts/p3-typhoon-unit.json"
+        ]
+      },
+      {
+        "id": "P4-TF-AC02",
+        "requirement": "残した予報の期限（P4-19）。(1) 期限は、予報を持っていた報の発表時刻から 12 時間。毎時の報を受けても延びない。値は記録に別に持たず、発表時刻から決まる (2) 期限の 1 ミリ秒前は残り、期限が来ると欄だけが外れる。台風の記録・実況・推定は、自分の期限（最後の報から 12 時間）まで残る (3) 次の報を待たずに外れるよう、期限の予約（nextDeadline）に入れる。見えている予報が外れる時は画面への変化が 1 件出て、通知と音は作らない (4) 毎時の報へ引き継ぐ時も、その入力の時計の根拠で (5) を当てる (5) 時計の根拠ごとの当て方は、台風の記録の期限と同じ（P3-EF-AC02）。awaiting: 何も当てない。unverified: 手元の時計で期限が来たら、残した予報に保留の印 expiryPending を付け、画面へ渡す値の全部（AC05 (1)）から forecast の欄ごと外す。保存の中身は消さない。印を付けた後の同じ要求では、状態も世代も変えない。verified: 期限の来た物と、保留の印のある物を消す。一度外した予報は、時計が後ろへ直っても、次の毎時の報へ引き継いでも、見える形に戻さない (6) 復元の時も (5) を同じ期限で当て、保留の印は保存から戻しても残る。停止していた時間で延びない (7) 期限の比べは、今の配列ごとの最小の値の覚えに足す。期限の来ていない要求で、記録の列を作り直さない",
+        "evidenceRefs": [
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/contracts/p3-expiry-form.json",
+          "reconstruction/contracts/p3-typhoon-unit.json"
+        ]
+      },
+      {
+        "id": "P4-TF-AC03",
+        "requirement": "番号が数字でない報（P4-23）。(1) Head/Serial が 10 桁以下の数字でない台風の報（全角の数字・字つき・小数・11 桁以上）を、解析（VPTW60〜65）でも確率（VPTA50〜55）でも断らない。番号は空（番号の無い報と同じ値）で持つ (2) 見える記録に、読めなかった所の印を付ける。site は serial、理由は requiredStructureInvalid、欠片は Serial の要素。truncated は変えない (3) 番号が無いか空の報は、今どおり印を付けずに受ける (4) EventID・ReportDateTime・InfoType の断り方は変えない。番号と InfoType の両方が形の外なら、InfoType の理由で断る (5) 番号が形の外の取消・終わりの報・確率が全部 0 の報も受ける。取消と終わりは今どおり記録を見えなくする (6) 新旧の比べと重複の判定は、今も番号を使わないので変わらない。次の報の番号が読めれば印は外れる (7) 番号が形の外の報 1 通に WARN を 1 件残す（洪水・土砂・火山などの番号と同じ形）。取消・終わり・全部 0 の報でも、重複・古い版・取り直しの報でも残す (8) 採った後は、番号の読める報と同じ条件で通知・音・端末の行を作る",
+        "evidenceRefs": [
+          "reconstruction/src/domains/typhoon/typhoon.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/units/unreadable.ts",
+          "reconstruction/src/domains/flood/flood.ts"
+        ]
+      },
+      {
+        "id": "P4-TF-AC04",
+        "requirement": "保存と読み戻し（P5-34 の台風の分）。(1) 残した予報を持つ記録と、番号の印の付いた記録（解析と確率）を、JSON の字を通して保存し読み戻すと、値が同じ。読めた事だけでなく、値を比べる。どちらかが 1 件あっても、台風のほかの記録・通知の待ちは今どおり戻る (2) 保存の版は p3-typhoon-unit-v7 のまま。前の保存は、残した予報の無い記録として読める (3) 読み戻しは次の形を invalid にする: active の解析でない記録に欄がある、frames が「実況」と「推定 1 時間後」の 2 つでない、残した予報が 0 件、予報・延長予報でない時刻、記録の基点より後でない有効時刻、残した予報の基点が記録の基点より後か同じ、発表時刻の形の外、truncated が真偽でない、保留の印が true でない (4) 1 件の記録の時刻は、frames と残した予報を合わせて 24 個まで。越える時は文書の順に先の時刻を残し、後ろの時刻を落として、残した予報の truncated を true にする。実配信の最大は 12 個で、当たるのは合成だけ (5) 残した予報の truncated は、元の報の truncated の値で、(4) で落とした時だけ true に替わる。意味は「元の報に、読めない所か切った所があった」で、予報の時刻が抜けたとは限らない。番号の印だけの報では false のまま。新しい報の truncated・印には混ぜない (6) 保存の器の大きさ（RES-01）は変えない。decode が通る最大の形で、受信・取消・退去・期限・復元の後も保存でき、読み戻せる",
+        "evidenceRefs": [
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/contracts/p3-typhoon-unit.types.ts",
+          "reconstruction/contracts/p3-view-alert-text.json",
+          "reconstruction/contracts/p3-typhoon-unit.json"
+        ]
+      },
+      {
+        "id": "P4-TF-AC05",
+        "requirement": "画面へ送る値。(1) 台風の解析の項目の専用部品 typhoonFrames に、任意の欄 forecast を足す。中身は AC01 (1) の 4 つ。残した予報が無いか、保留の印が付いていれば、欄ごと書かない。snapshot・表示差分・索引・詳細の 4 つで、同じ台風の項目の forecast の有無と値、rev は同じ (2) frames・facts の baseTime は今の報の値のまま。残した予報を描く側は、forecast の baseTime を必ず添える（今の報の時刻で描くと、新しい予報と読み違える） (3) 確率の項目は専用部品を持たないまま (4) 番号の印は、今ある印の一覧（unreadable）に出る。読めない番号の項目の serial は空の字 (5) 増える大きさは、毎時の報の間、台風 1 つに約 3.5〜4.5 KB（時刻 8〜10 個。14 時刻で 6,119 byte だった測りからの見込み）。詳細の応答の 1 件の最大は、時刻の数が増えないので約 140 byte だけ増える。上限と要約の決まりは P4-TSUNAMI-WIRE-001 のまま (6) 任意の欄を足すだけなので、画面へ送る値の版 p4-display-wire-v3 は上げない",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-vocab.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p3-typhoon-unit.types.ts",
+          "reconstruction/contracts/p4-display-vocab-tables.md",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/runtime/owner-runtime.ts"
+        ]
+      },
+      {
+        "id": "P4-TF-AC06",
+        "requirement": "試験の穴（P5-31・P5-32 の台風の分）。足すのは試験だけで、AC02 の期限の処理を変える前に足し、書いた壊し方で落ちるのを 1 回ずつ見る。(1) 期限の違う 2 つの台風がある時、先の 1 つの期限が来ても、もう 1 つは同じ中身で残り、自分の期限で消える。場面（実配信 2026-06-27）: 11:35 に TC2608 の期限が来る。TC2609 は 11:45 まで出る。壊し方: 期限を、その記録の値でなく列の最小の値と比べる (2) 同じ送信時刻で中身の違う報を 1 つの台風に受けて「未確認の印」が付いた時、先に入っていた別の台風の記録は変わらず、記録の件数も増えない。壊し方: 印を付ける時に、列の全部の記録を書き換える",
+        "evidenceRefs": [
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/test/typhoon-unit/typhoon-unit.test.ts",
+          "reconstruction/test/hold-mark-units/hold-mark-units.test.ts"
+        ]
+      },
+      {
+        "id": "P4-TF-AC07",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。(1) この契約だけでは、残した予報はどこにも見えない。台風のカードと予報円は、まだどの画面にも無い (2) 残した予報の基点は、ふだん 1〜4 時間前。予報つきの報を受け損ねると、その前の予報が、元の報の発表から 12 時間まで残る (3) 保存なしで毎時の報の後に起動すると、次の予報つきの報（3 時間ごと）まで予報が無い。取り直しは台風ごとの最新の 1 通だけを受けるので、これは戻らない (4) 予報つきの報が、次の毎時の報より後に届くと、古い版として採らないので、その予報は出ない。前に残した予報が続く (5) 予報つきの報が前より短い時（実配信に、45〜72 時間先から 24〜48 時間先へ短くなる例がある）は、新しい短い予報だけになる。長い方を継ぎ足さない (6) 毎時の報が取り消されると、台風の記録ごと消え、残した予報も出ない（今の取消の決まり） (7) 毎時の報に「推定 1 時間後」が無いか、読めないと、予報は残らない。実配信には無い (8) 読めない所のあった予報つきの報は truncated の印だけが残り、どこが読めなかったかと原文は、次の毎時の報で見られなくなる。今は予報ごと消えている (9) 起動から時計の根拠が決まるまで（最長 30 秒）は、12 時間を過ぎた予報が見えうる。時計を確かめられず、手元の時計が進んでいる時は、残した予報が 12 時間より早く見えなくなり、時計が直っても戻らない。どちらも台風の記録の期限と同じ (10) 番号の読めない報は、今は「読めなかった電文」のカードと端末の行だけが出る。直した後はそれが出なくなり、台風の記録と印になる。台風が新しく出た時と階級が変わった時の通知と音も、ふだんの条件で出るようになる。実配信と見本に、この形の報は無い (11) 番号の読めない取消・終わり・確率が全部 0 の報は、見える記録が残らないので番号の印は出ず、番号が読めなかった事は WARN にだけ残る。今は報ごと断るので、その台風は期限まで見え続ける。直した後は消え、取消・終わり・全部 0 の通知と音も、ふだんの条件で出る (12) 毎時の報の間も予報の分を送るので、画面へ送る値の全体が 1 MiB を越えるのが早まりうる。越えた時だけ、決まった順で分野が件数だけの要約に替わる（決まりは今のまま） (13) 予報つきの報の予報の時刻が全部読めないと、前の予報が続く。新しい予報が出ていた事は、今の報の読めなかった所の印（frame）でだけ分かる。合成だけ (14) 「未確認の印」が付いた予報つきの報の予報は、次の毎時の報から印なしで続く。台風の実配信に、この印が付く形は無い (15) 基点の時刻が、前の予報の基点と同じか前の毎時の報（1 つ前の毎時の報の訂正が後から来た時など）を採ると、予報は消え、次の予報つきの報まで戻らない。台風の解析の実配信に、訂正は無い",
+        "evidenceRefs": [
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/domains/typhoon/typhoon.ts",
+          "reconstruction/src/view-projector/display-vocab.ts",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TF-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TF-AC01",
+          "P4-TF-AC04"
+        ],
+        "behavior": "受入条件。typhoon-unit.test.ts に 1 本。見本 10_04_03（2017-09-13 21:45、TC1725、14 時刻）を受け、同じ見本を「実況」と「推定 1 時間後」だけに切り、時刻を 1 時間ずつ進めた写しを 2 通続ける。どちらの後も frames は 2 時刻、forecast は発表 21:45・基点 21:00 のままの 12 時刻。view にも同じ値が出て、位置だけの続報なので通知は 0。保存して読み戻すと同じ値。続けて予報つきの写しを受けると欄が無くなる。予報の時刻の見出しを全部読めない字に替えた写しでは、前の予報が続き、今の報に frame の印が付く。残さない側は、実況だけの報（Remark を表に無い字に替える）・同じ基点の訂正・取消の後の毎時の報の 3 つ"
+      },
+      {
+        "testId": "P4-TF-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TF-AC02"
+        ],
+        "behavior": "契約境界。typhoon-unit.test.ts に 1 本。T01 の 1 通目の後、11 時間後の毎時の写しを 1 通入れ、12 時間の 1 ミリ秒前と 12 時間へ時計を進める。前は変わらず、12 時間で欄だけが外れ、変化 1 件・通知 0、実況は残る。欄の期限の予約は、通知の待ちの期限を過ぎた時刻で期限の処理を 1 回当て、待ちを空にしてから nextDeadline で見る。同じ 12 時間を unverified で当てると、記録は中身を持ったまま保留の印が付き、view から予報が外れる。もう 1 回当てると同じ状態の参照が返る。その後に unverified で受けた毎時の写しでも、保存して復元しても view に戻らず、次に verified を当てると、時計が期限より前へ直っていても中身が消える。awaiting では何も変わらない。印の無い保存を 12 時間の後に verified で復元しても欄が無い"
+      },
+      {
+        "testId": "P4-TF-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TF-AC04"
+        ],
+        "behavior": "契約境界。今ある保存の試験（P3-C14-T07 の壊した保存の表と、P3-C14-T13 の最大の状態）に足す。AC04 (3) の形を 1 行ずつ invalid。24 時刻の予報つきの報（推定の無い形）の後に毎時の報を受けると、合わせて 24 時刻・truncated で、読み戻しても同じ。最大の状態は、解析 64 件の時刻を「2 つと、残した予報 22」に分け、保留の印も付けた形でも、今ある操作の全部の後に保存と読み戻しが通る"
+      },
+      {
+        "testId": "P4-TF-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TF-AC03",
+          "P4-TF-AC04"
+        ],
+        "behavior": "受入条件。typhoon-unit.test.ts の拒否の表から「Serial not digits」「Serial 11 digits」を外し、「Serial bad and InfoType bad」の期待を InfoType の理由に替える。受ける側を 1 本足す: 番号「1a」の解析と確率が見える記録になり、番号は空、印は serial の 1 件で欠片に「1a」が入る。保存して読み戻すと同じ値で、先に入れた別の台風も戻る。印と一緒に WARN が 1 件出る。番号「1a」の取消は記録を消し、WARN が 1 件出る。読み戻しの site の表から serial を外すと、台風の保存が丸ごと invalid になって落ちるのを 1 回見る"
+      },
+      {
+        "testId": "P4-TF-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TF-AC05"
+        ],
+        "behavior": "受入条件。display-vocab.test.ts に 1 本。T01 の毎時の報の後の view を射影へ流し、台風の解析の項目の専用部品の forecast が view の値と同じ、facts の baseTime は今の報の値。残した予報の無い記録では、forecast の欄が無い。続けて、その状態に 12 時間を unverified で当てた時の表示差分を射影へ流す。snapshot の項目に forecast が無く、同じ状態から取った索引と詳細の項目も、forecast が無くて rev が snapshot と同じ。写すのを忘れた形と、保留の印の付いた予報を外さない形で、落ちるのを 1 回ずつ見る"
+      },
+      {
+        "testId": "P4-TF-T06",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TF-AC06"
+        ],
+        "behavior": "見直しのパート 5 で、壊しても気づかなかった形の再発防止。P3-C14-T02 の期限の所に、EventID を替えて発表を 10 分後にした 10_05_01 の写しを 2 件目として足し、1 件目の期限で 2 件目が同じ中身のまま残り、10 分後に消えるのを見る"
+      },
+      {
+        "testId": "P4-TF-T07",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TF-AC06"
+        ],
+        "behavior": "同じく再発防止。hold-mark-units.test.ts の台風の行に、EventID を替えた 1 件を先に置く。見える記録の断言は対象の記録だけに絞り、別の 1 件が同じ中身で、件数が 2 のままなのを見る。ほかの分野の行の期待は変えない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "最初の作業: AC06 の試験（T06・T07）を、製品を変える前の木に足し、書いた壊し方で落ちるのを見る。その後に AC01〜AC05 へ進む",
+      "期待を変えてよい今の試験は次だけ。ほかが落ちたら、変えずに止めて報告する: P3-C14-T01 の Serial の 3 行（AC03）、P3-C14-T13 の静的な上界の数（RES-01）、P3-HMU-T05・T07 の台風の行（AC06 (2)）",
+      "統合担当の確かめ: 控えの実配信（2025-09-05・2026-06-02・06-03・06-25・06-26・09-21 の台風の報）を、直す前と後の木に流す。予報つきの報を 1 通受けてから台風の終わりまで、frames にも forecast にも予報の無い時間が 0 分、通知の数と字が同じ、台風の終わり（2025-09-05 21:49 と 2026-06-03 21:40）で両方消える。電文は repo に入れない"
+    ],
+    "unresolvedQuestions": []
+  }
+}
