@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "5f9bc7cfd2f9bbee4dc24594fb58f8dce5964d569077a05440bb1d99157559a6",
+    "sha256": "66d5886cf2520b1a9ff69e0f21cd9d2a856383783ae4b336ac06e6b370bfdff0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -104,7 +104,7 @@
     "contractId": "P4-CHECKPOINT-UNREADABLE-001",
     "mode": "implementation",
     "objective": "読めない保存の file（前の版で書いた物、壊れた物）があっても、その分野の保存を続ける。今は、人が file を消すまで、その分野は 1 回も保存されず、起動のたびに空から始まる。2026-12-20 に、版を上げた後の開発機で、火山と地震の分野で実際に起きた。直した後は、読めない file の名前を変えて残し、新しい保存を書く。2 つある保存の片方だけが読めずに、もう片方から戻した時は、診断に 1 件出す。前提: この契約より先に入る契約は無い（main 45bc0d76 の形の上に書く）。発注は 1 つ。残る差は AC07 だけに書く。この契約では「保存の file」は <分野>-A.json と <分野>-B.json の 2 つ、「退避」は、その file の名前を変えて同じフォルダに残す事を言う。",
-    "baseOid": "unassigned",
+    "baseOid": "2147f3df032d6e0158fdd0b58c45ca8644489194",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

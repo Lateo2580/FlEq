@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "eb4657ec56188bb866adc27ad772486518ef9f336331a7dec31063e990e08dbf",
+    "sha256": "fa566d405bc2f5ae782e77574973e43bd2e0122026b5d52f21df07a318b9c334",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -100,7 +100,7 @@
     "contractId": "P4-LANDSLIDE-48H-001",
     "mode": "implementation",
     "objective": "土砂の警報を、発表から 48 時間までは遅れて受けても出す。今は、記録の無い官署の報が発表から 6 時間を過ぎていると「終わった」と扱い、保存なしの起動で、続いているレベル 4 がカードにも通知にも出ない。受ける境と、解除・取消の記憶を、どちらも表示と同じ 48 時間にする。直すのは定数 1 つと、期限を過ぎて届いた報が待っている通知を外す条件 1 つ（AC09）、それに伴う保存の版・試験・字。画面へ送る値の形と、取り直しで取る電文の範囲は変えない。あわせて、今の動きを守る試験を土砂の分だけ足し、呼ばれない関数を消す。発注は 1 つ。P4-TEST-UPKEEP-001（試験の手入れ）の発注 1 が先に入っていれば、試験の空の状態は製品の値から取る形なので触らない。土砂を気象の値にまとめる契約（WARNING-UNION）より先に入れる",
-    "baseOid": "unassigned",
+    "baseOid": "2147f3df032d6e0158fdd0b58c45ca8644489194",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

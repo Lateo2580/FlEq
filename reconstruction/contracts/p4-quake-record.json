@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "453050814f2c653ee235ad8aabcabad5725a144b912c9bd6207f992fa5029c28",
+    "sha256": "981c05b189606a228203d4e169b92e5f60353f29ff66c6c140d6e4e0f5f6d05f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -132,7 +132,7 @@
     "contractId": "P4-QUAKE-RECORD-001",
     "mode": "implementation",
     "objective": "地震の記録（U-Q）を 2 つ直し、使われない値を 2 つ外す。発注 1: 同じ番号の市町が 2 つあるだけで震源・震度の報を丸ごと断るのをやめ、「震度５弱以上未入電」の市町村に、震度の値と並ぶ印を付ける。期限の処理と震度速報の行の試験を足す。発注 2: 画面・端末・通知のどこにも出ない「24 時間の最大震度」と「強震保持」（震度 7 の後の 12 時間の印）を外す。2 つの発注は同じ配送に入れ、保存の版は 1 回だけ上げる。通知と音の決め方は変えない。前提: P4-TSUNAMI-WIRE-001（1 MiB を越える時に小さい分野も要約にし、余りを 1 つで数える契約）が入った後の形に当てる。P4-NOTICE-QUEUE-001・P4-TEST-UPKEEP-001・P4-CHECKPOINT-UNREADABLE-001 は、先でも後でもよい。条文の「今」は、着手の時の木の動き。地震の値を使う通知の字の契約より先に入れる",
-    "baseOid": "unassigned",
+    "baseOid": "2147f3df032d6e0158fdd0b58c45ca8644489194",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

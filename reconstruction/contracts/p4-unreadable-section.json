@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "1cf6a98776d537ac2c96ab5f347321787a126be49450e99d70d3778b9920cc2f",
+    "sha256": "8cf0a0c88cac26c6a786eb1c7080111d966b8229857935f4cf312ab9582abf11",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -109,7 +109,7 @@
     "contractId": "P4-UNREADABLE-SECTION-001",
     "mode": "implementation",
     "objective": "節の見出しの字が読めない報を、その節が無い報と同じに扱うのをやめる。今は、洪水の「（河川）」の見出しが読めない報でレベル 3 からレベル 5 に上がっても、画面はレベル 3 のままで、最も重い音が鳴らず、読めなかった印も無い。洪水は、同じ段を書いた別の節（予報区域）から段を読む。洪水・火山・竜巻・気象防災速報・台風は、知らない見出しの節がある時に、今ある「読めない」印と WARN を付ける。竜巻は、見出し文だけが無い報に印を付け、題の末尾の「（竜巻目撃）」でも目撃と読む。水位周知河川の報は、落ちていた浸水想定地区を読む。実配信と見本に、見出しの読めない報は無い（合成だけ）。水位周知河川の報は見本 1 通だけで、配信はまだ始まっていない。発注 1 は洪水（AC01〜AC03・AC05 と、AC04 の洪水の行）、発注 2 はほかの分野（AC04 の残り・AC06・AC07）。保存の版と、画面へ送る値の欄は変えない。前提: ほかの下書きの契約が先に入る必要は無い",
-    "baseOid": "unassigned",
+    "baseOid": "2147f3df032d6e0158fdd0b58c45ca8644489194",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
