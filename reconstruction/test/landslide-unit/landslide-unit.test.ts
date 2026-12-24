@@ -644,10 +644,10 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     const both = receive(normal, decodeXml(status("訓練")(level(ORIGINAL)(fixtureXml(F.soya))), "rt", "recovery"), now).state;
     expect(recoveryNotices(emptyState(), both, now).intents.map((item) => [item.operation, item.channel, item.payload.level, item.payload.title.startsWith("【訓練】")]))
       .toEqual([["normal", "desktop", "info", false], ["normal", "sound", "info", false], ["training", "desktop", "info", true]]);
-    // P4-L48-AC05 (4): 受けた順によらず、レベル 5 の官署の題と本文で 1 組だけ。
+    // P4-L48-AC05 (4): 受けた順によらず、レベル 5 の官署の題と本文で 1 組だけ。もう 1 つの官署は「ほか 1 府県」に数える（P4-ARN-AC04）。
     const five = level(["39", ...ORIGINAL.slice(1)])(fixtureXml(F.soya));
     const four = office("旭川地方気象台")(areas(soya(["49", "29"]).slice(0, 2))(fixtureXml(F.soya).replace("宗谷地方土砂", "上川・留萌地方土砂")));
-    const title = "宗谷地方土砂災害警報・注意報（23:00 発表）", body = "レベル５土砂災害特別警報 1地域 / レベル３土砂災害警報 1地域 / レベル２土砂災害注意報 8地域";
+    const title = "宗谷地方土砂災害警報・注意報（23:00 発表）", body = "レベル５土砂災害特別警報 1地域 / レベル３土砂災害警報 1地域 / レベル２土砂災害注意報 8地域 / ほか 1 府県";
     for (const order of [[five, four], [four, five]]) {
       const state = order.reduce((held, xml, index) => receive(held, decodeXml(xml, `order-${index}`, "recovery"), now).state, emptyState());
       expect([state.currents.length, recoveryNotices(emptyState(), state, now).intents.map((item) => [item.channel, item.subject, item.payload.title, item.payload.body])])
