@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "08e00fdc4b6a4070c186f56253c3522050461051",
-    "sha256": "2adc5c60550e878383e6697ad89edccab344cf8a936b9b765338828305157572",
+    "sha256": "77a65c1b07e35b86419853ecc00e9d6a917c4d8a5725505c566e6dd1b9adf9d3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -310,7 +310,7 @@
       },
       {
         "id": "P3-VAT-AC03",
-        "requirement": "足す前に引く（P3-VAT-D-EEW-SLIM）: (1) currentSubject の facts から prediction・retainedPrediction を除く（eew-unit.ts:267 の行を閉じ括弧だけにする。行の数は変えない） (2) EewCurrent の prediction・retainedPrediction と、受信の outcome の facts.prediction（eew.ts:405）は変えない (3) Q-VAT-MEASURE の手順の 188 区域の報 1 本（retainedPrediction=null）の包装込みの分野の byte は 54,771（view 単体 53,892）で、今の 63,044 より小さい。これは指定の合成の報の測定値で、収まることの保証ではない。188 は受理の上限でなく（1,001 区域の報も受理する）、既知の報の後の全区域不明の続報も同じ大きさになる（前の予測を外した、P4-EEW-EXPIRY-001。前は 85,252 byte）。新しい制限は足さない (4) 分野が要約に落ちる条件（全体が 1 MiB を越え、かつ包装込みの分野が 65,536 byte を越える）と要約の形は変えない。要約に落ちると reportAreas も区域も全部落ち、残るのは件数・最上階級・区域数・時刻だけ。分野の中で欄だけを先に落とす段は作らない（報 1 本・保持値のある続報・2 本のどの形でも、収まる区域の数は今より増える）。H37（EEW・地震・津波を要約に落とさない）はまだ配送されておらず、配送の後は増えた byte が全体 1 MiB の内訳に効く。無いと: 指定の合成の 188 区域の報 1 本が 85,283 byte になり、全体が 1 MiB を越える日に今は full の EEW のカードと地図が消える",
+        "requirement": "足す前に引く（P3-VAT-D-EEW-SLIM）: (1) currentSubject の facts から prediction を除く（eew-unit.ts:267 の行を閉じ括弧だけにする。行の数は変えない） (2) EewCurrent の prediction と、受信の outcome の facts.prediction（eew.ts:405）は変えない (3) Q-VAT-MEASURE の手順の 188 区域の報 1 本の包装込みの分野の byte は 54,771（view 単体 53,892）で、今の 63,044 より小さい。これは指定の合成の報の測定値（P4-EEW-EXPIRY-001 で欄 2 つを外す前）で、収まることの保証ではない。188 は受理の上限でなく（1,001 区域の報も受理する）、既知の報の後の全区域不明の続報に、前の報の予測の分は足されない（前の予測を外した、P4-EEW-EXPIRY-001。前は 85,252 byte）。新しい制限は足さない (4) 分野が要約に落ちる条件（全体が 1 MiB を越え、かつ包装込みの分野が 65,536 byte を越える）と要約の形は変えない。要約に落ちると reportAreas も区域も全部落ち、残るのは件数・最上階級・区域数・時刻だけ。分野の中で欄だけを先に落とす段は作らない（報 1 本・保持値のある続報・2 本のどの形でも、収まる区域の数は今より増える）。H37（EEW・地震・津波を要約に落とさない）はまだ配送されておらず、配送の後は増えた byte が全体 1 MiB の内訳に効く。無いと: 指定の合成の 188 区域の報 1 本が 85,283 byte になり、全体が 1 MiB を越える日に今は full の EEW のカードと地図が消える",
         "evidenceRefs": [
           "reconstruction/src/units/eew/eew-unit.ts",
           "reconstruction/src/domains/eew/eew.ts",

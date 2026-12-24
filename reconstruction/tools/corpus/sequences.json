@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "5b874d8a98a4d0d757af17f051bc14b9664dbe96831aaa2317b54cb11b05c32c",
+    "sha256": "3296c40eb9a59a735ffd35ea5407be9690b408bc849d8e4e51dd293c7410211d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "aae08bb889942305449cb9c773380068b3a0200a2061df7253e40c9bbec23c70",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -5038,7 +5038,7 @@
           "expectedRef": "expected:O07:17",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:462 «70acf0666dc458a3»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:474 «33206d8dd5ed3dee»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:474 «c6ae87e398af2d13»",
             "L1: docs/specs/reconstruction-p0-contracts.md:972 «2c559aeb22305c9f» EEW intent TTL"
           ]
         },
@@ -18443,7 +18443,7 @@
       "basisLevel": 1,
       "basisRefs": [
         "L1: docs/specs/reconstruction-p0-contracts.md:462 «70acf0666dc458a3»",
-        "L1: docs/specs/reconstruction-p0-contracts.md:474 «33206d8dd5ed3dee»",
+        "L1: docs/specs/reconstruction-p0-contracts.md:474 «c6ae87e398af2d13»",
         "L1: docs/specs/reconstruction-p0-contracts.md:972 «2c559aeb22305c9f» EEW intent TTL"
       ],
       "input": {

@@ -1261,6 +1261,9 @@ describe("P2 EEW unit", () => {
           expect(step.state.current[0].source.serialRaw).toBe(String(serial));
           expect(step.state.current[0].prediction.maximum.from).toMatchObject({ kind: "unknown" });
           expect(step.outcomes[0].subjects[0].facts.prediction).toEqual(step.state.current[0].prediction);
+          // P4-EEX-T07: 「不明」の続報は鳴らず、前の予測と区域があるかの欄は画面へ送る値にも無い。
+          expect(step.intents).toEqual([]);
+          expect(JSON.stringify(toEewView(step.state))).not.toMatch(/retainedPrediction|areaCoverage/);
           state = step.state;
         }
         const partial = receive(state, material(4, "partial"));
@@ -1877,9 +1880,7 @@ describe("P4 EEW without Intensity", () => {
     const known = receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45"));
     const later = receive(known.state, decodeFixture("77_01_03_240613_VXSE45", "VXSE45", noIntensity));
     expect(later.intents).toEqual([]);
-    // P4-EEX-T07: 現況は最新の報の「不明」だけで、前の予測と区域があるかの欄は画面へ送る値にも無い。
     expect(later.state.current[0].prediction).toEqual(unknownPrediction);
-    expect(JSON.stringify(toEewView(later.state))).not.toMatch(/retainedPrediction|areaCoverage/);
   });
 
   // 契約境界 P4-ENI-AC01・AC02: 断るのは Intensity があって Forecast か全体の ForecastInt が無い報と、Intensity の開き閉じの tag だけが欠けた報。
