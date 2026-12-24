@@ -1,0 +1,356 @@
+{
+  "meta": {
+    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
+    "sha256": "b23724243905590985068d51cb4f261bb22a1e1c9480e6f3660f5f8a6d65d0f3",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-DP-D-OLD-PATH",
+        "kind": "作者",
+        "question": "見直しパート 4 の発見の問い D（2026-12-23）: 電文を読む古い経路（XMLParser）を、変わった形の報のために残している",
+        "ruling": "「外す」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "2026-10-09 の「変な形は旧へ戻す」（D-WL2-TREE-COMPAT=A）を変える。見えなくなる物は「特別な字や処理命令の並びが入った報は、今は読めるが断る形が出る」、良くなる物は「処理命令の入った報の多くが、中身どおりに読める」。AC01〜AC03・AC07"
+      },
+      {
+        "id": "P4-DP-D-CLASSIFY",
+        "kind": "作者",
+        "question": "見直しパート 4 の発見の問い A（2026-12-23）: 前の決めに触れない 3 件（1・6・8）。6 は、値の分類の関数を値だけのために呼んでいる",
+        "ruling": "「まとめて採る」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "条件は、P1-AC14 の時間の測りの 1 区間を外すか試験の側へ移す事。AC04"
+      },
+      {
+        "id": "P4-DP-D-DIAG",
+        "kind": "作者",
+        "question": "見直しパート 5 の問い 10（2026-12-24）: 単独では効きの小さい 7 件をどう扱うか（候補 22 = 読む所の無い診断の記録）",
+        "ruling": "「同じ所を直す時だけ」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "この契約は、記録を呼ぶ 2 か所の片方（decode-material.ts の断る関数）がある file を直すので、同じ所に当たる。AC05"
+      },
+      {
+        "id": "P4-DP-D-FORM",
+        "kind": "統合担当",
+        "A": "処理命令は最初の `?>` まで読み飛ばし、そこで引用符が開いたままの物と `<?>` がある報は断る。CDATA は字、名前はそのまま、閉じすぎの後は最上位として、今の速い読み方に足す",
+        "B": "古い読み方を消すだけにし、速い読み方が扱わない形は全部断る",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "A は、上限の走査・XMLValidator・木の組立ての 3 つが同じ所で処理命令を終えるので、検査を通っていない要素が処理命令の陰から木に届かない。値は、今と同じに読むか、断るかのどちらかになる。断る形が出る事は、作者に見せた問い D の「特別な字や処理命令の並びが入った報は、今は読めるが断る形が出る」の内。2026-12-09 の「配送と閉じタグについては、どちらも推奨でお願いします。」のカードは、閉じすぎの報だけを聞いていて、台帳 165 の 2 つ目の形は「断るなら、その形も断るかを続けて聞く」と書いてあるだけなので、その形の答えには数えない。台帳 165 の同じ日の行の「PI の形の 2 つ目の穴も同じ扱い」は記録の字で、作者の「」の外にある。B は境界の表の 44 行が断るに変わり、閉じすぎの VXSE53 の 3 形のうち 2 形で通知が消える（合成）。それは 2026-12-08 と 2026-12-09 の閉じすぎの答えに反する。C は、処理命令 2 つの間の字を飲み込む: InfoType が `取<?p constructor=\"x\" a=\"?>消<?q \"?>` の緊急地震速報の取消が、今は読めない報だが、警報として鳴る（合成）。断らずに最初の `?>` で終える形（試作）も、残りの字が値に付いて同じ事が起きる",
+        "C": "A のうち処理命令の終わりだけを、古い読み方と同じく引用符の外の `?>` にし、断らない"
+      },
+      {
+        "id": "P4-DP-D-MARK",
+        "kind": "統合担当",
+        "A": "分野の判定の区間は、試験の道具が測る",
+        "B": "7 区間から分野の判定を外し、契約と型を 6 区間にする",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "A なら P1-AC14 と P0 spec の「七区間」、時間の記録の型を変えずに済む。製品ではこの欄は前から null"
+      },
+      {
+        "id": "P4-DP-D-TOOL",
+        "kind": "統合担当",
+        "A": "tree-diff.mjs を消し、この契約の比べは使い捨ての script で行う",
+        "B": "2 つの dist を比べる道具に作り替えて残す",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "この道具は古い読み方の名前を字で探して差し替えるので、外すと動かない。毎回のゲートには入っていないが、fast-xml-parser の版を上げる時の必須の確かめ（P3-WL2-AC08）になっていた。外した後に版の影響を受けるのは XMLValidator だけなので、境界の表と、上げる前後の dist の比べで足りると読んだ"
+      },
+      {
+        "id": "P4-DP-D-EEW-LEAF",
+        "kind": "統合担当",
+        "A": "緊急地震速報も共有の leafValues を使う",
+        "B": "自前の写しを残し、中の 1 行だけ替える",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "案",
+        "reason": "葉の拾い方は名前も空白も見ないので、緊急地震速報だけ読み方が違うという理由（P3-XR の D-EXACT）に当たらない。手元の電文 18,284 本で判断・通知・画面へ渡す値の差は 0。A も B も行がずれるので、引用の付け直しは同じだけ要る"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-DECODE-PATH-001",
+    "mode": "implementation",
+    "objective": "電文の XML を読む所を 1 本にし、使われていない部品を 2 つ外す。(1) 変わった形の報だけが通る古い読み方（fast-xml-parser の XMLParser で木を作り直す所）を外し、今の速い読み方だけで全部の報を読む (2) 葉の値だけのために電文の分類の全部を作っている関数 classifyMaterial を外す (3) 読む所の無い、メモリの中の診断の記録を外す。無いと何が続くか: 処理命令（<?…?>）が 1 つ入った報は木に余分な要素が付き、値が読めずに断ったり、一部が欠けたまま受けたりする（合成だけ）。同じ字の読み方が 2 通りあるので、直しと確かめが 2 通り要る。実の配信で変わる報は無い見込み: 手元の電文 18,284 本（実配信 17,532・試験 206・見本 546）で、試作の木も葉の値も今と同じだった。fast-xml-parser は、整った XML かを見る XMLValidator のために残す。画面へ送る値の型・保存の形・通知の作り方は変えない。発注は 2 つ: 発注 1 は (2)(3)（AC04・AC05）、発注 2 は (1)（AC01〜AC03）。発注 1 は発注 2 を待たない。先に入れる契約は無い。eew.ts と境界の試験の file を触るほかの契約とは直列に入れ、後の側が当て直す。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/src/decode-material/decode-material.ts",
+      "reconstruction/src/decode-material/xml-read.ts",
+      "reconstruction/src/domains/eew/eew.ts",
+      "reconstruction/src/ingress/ingress.ts",
+      "reconstruction/src/diagnostics/parser-diagnostic.ts",
+      "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+      "reconstruction/test/checkpoint-shutdown/diagnostic.test.ts",
+      "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+      "reconstruction/test/parser-boundary/evidence.mjs",
+      "reconstruction/test/parser-boundary/evidence.d.mts",
+      "reconstruction/test/parser-boundary/report.mjs",
+      "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts",
+      "reconstruction/tools/parse-diff/tree-diff.mjs",
+      "reconstruction/contracts/p1-parser-boundary.json",
+      "reconstruction/contracts/p1-parser-boundary.types.ts",
+      "reconstruction/contracts/p3-weather-light-step2.json",
+      "reconstruction/contracts/p3-xml-tree-compact.json",
+      "reconstruction/contracts/p3-xml-readers.json",
+      "reconstruction/contracts/p3-decode-number-linear.json",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/runtime/owner-host.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/tools/corpus/README.md",
+      "reconstruction/tools/corpus/manifest.json",
+      "reconstruction/tools/corpus/sequences.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p4-decode-path.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/decode-material/decode-material.ts",
+      "reconstruction/src/decode-material/xml-read.ts",
+      "reconstruction/src/domains/eew/eew.ts（葉の値を引く関数と import だけ）",
+      "reconstruction/src/ingress/ingress.ts（診断の記録の import と呼び出しだけ）",
+      "reconstruction/src/diagnostics/parser-diagnostic.ts（消す）",
+      "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+      "reconstruction/test/parser-boundary/evidence.mjs",
+      "reconstruction/test/parser-boundary/evidence.d.mts",
+      "reconstruction/test/parser-boundary/report.mjs",
+      "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts（T02 の、値を取る 1 行と import だけ）",
+      "reconstruction/tools/parse-diff/tree-diff.mjs（消す）",
+      "【統合担当だけ】reconstruction/contracts/ と docs/specs/reconstruction-p0-contracts.md と reconstruction/tools/corpus/README.md の、起草の記録（改める字の一覧）にある所、行の引用がずれた契約の付け直しと meta.sha256 の取り直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B04",
+      "B15",
+      "B03"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [],
+    "publicTypes": [
+      "reconstruction/contracts/p1-parser-boundary.types.ts#DecodedMaterial",
+      "reconstruction/contracts/p1-parser-boundary.types.ts#XmlElement",
+      "reconstruction/contracts/p1-parser-boundary.types.ts#XmlNode",
+      "reconstruction/contracts/p1-parser-boundary.types.ts#MaterialValue",
+      "reconstruction/contracts/p1-parser-boundary.types.ts#ProcessingMarks",
+      "reconstruction/contracts/p1-parser-boundary.types.ts#ParserDiagnostic",
+      "reconstruction/contracts/p1-parser-boundary.types.ts#ParserMailboxResult"
+    ],
+    "publicFunctions": [
+      "decodeMaterial(item, parseTimes?): ParserMailboxResult（引数・返す型・断る理由の語は変えない）",
+      "leafValues(material): ReadonlyMap<XmlElement, MaterialValue>（xml-read.ts。返す値は変えない。緊急地震速報もこれを使う）",
+      "classifyMaterial・recordParserDiagnostic（消す）",
+      "familyFor・leafMaterialValue・leafValue・parserLimits・ingestXmlData（変えない）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__15_18_01_250630_VPWS50",
+      "test__fixtures__81_09_01_260605_VPWP50",
+      "test__fixtures__37_01_01_240613_VXSE43",
+      "test__fixtures__synthetic_phase4a_VXSE53_special"
+    ],
+    "sequenceIds": [
+      "O02",
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-DP-RES-01",
+        "target": "decodeMaterial 1 回で作る木",
+        "limit": 1,
+        "unit": "木",
+        "scope": "受けた全部の報。前は、変わった形の報だけ木を 2 本作り直していた。事前に断る報は 0。全文を読む段は、上限の走査・XMLValidator・木の組立ての 3 つのまま（P3-WL2-RES-02）",
+        "source": "P1-AC04、P3-WL2-RES-01"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "閉じすぎの報（Body の子が欠けたまま受ける、台帳 165）を断る事。作者の 2026-12-08・2026-12-09 の答えのまま",
+      "入力と展開の byte、要素・深さ・属性・字の数の上限と、断る理由の語の種類、木を作る前に断る理由の優先の順（P1-AC10、P3-WL2-AC04）",
+      "XMLValidator と上限の走査を外す事、2 つを 1 つに畳む事（D-WL2-SCANS）",
+      "葉の値の決め方（全角の数字・以上と以下・不明の扱い）",
+      "時間の記録の型 ProcessingMarks の欄を減らす事と、緊急地震速報の測定（P2-EEW-E01-001）",
+      "file に残る診断の欄・上限・書き出しの失敗の扱い（31 の契約）",
+      "旧築 src/** と、旧築が使う XMLParser。package.json・package-lock.json",
+      "分野ごとの読み方（weather-current の自前の読み取りを含む）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-DP-AC01",
+        "requirement": "発注 2。読み方は 1 通り。どの報も、今の速い読み方で 1 回だけ木を作り、別の読み方で読み直さない。上限の走査と XMLValidator を通った報の、形ごとの結果は次のとおり。(1) XML 宣言と処理命令は、場所（最上位・要素の中・値の途中）によらず読み飛ばし、木に何も残さない。前後の字は、注釈と同じく 1 つの字につながる。終わりは最初の `?>` で、上限の走査と XMLValidator と同じ。ただし、その所で引用符（\" か '）が開いたままの処理命令か、`<?>` がある報は、終わりが 2 通りに読めるので xmlInvalid で断る。例: InfoType の `取<?p a=\"1\"?>消` は「取消」と読む。`取<?p a=\"?>\"?>消`・`取<?p a=\"?>消<?q \"?>`・`取<?>消<?p?>` は断る (2) CDATA は、中の字をそのまま（実体参照を展開せず、改行だけ LF に揃えて）1 つの字の node にする。空でも 1 つ作り、前後の字とはつなげない。今と同じ (3) 要素と属性の名前は、書かれた字のまま木に入る。`toString` や `constructor` のような JavaScript の決まった名前でも、改名も拒否もしない (4) 閉じすぎは、報を断らず、最上位へ戻るだけとする。Report をまだ読んでいなければ、後に来る最初の Report を読む。もう読んでいれば、後に来る要素は Report の外の物として木に入れない。今と同じ (5) 属性の並びの中で、引用符の外に XML の空白 4 字（空白・タブ・CR・LF）でない空白類（U+FEFF など）がある報は、xmlInvalid で断る。要素名のすぐ後の 1 字は、今と同じく名前の終わりとして扱い、断らない (6) 木を組み立てられない報は xmlInvalid で断り、作りかけの木を外へ出さない。CDATA と注釈の終わりの決め方は、上限の走査と同じにする。閉じタグの終わりの決め方と、入れ子が 100 を越える木を断る確かめは今のまま。組立てで、注釈・CDATA でない `<!` に着いた報は xmlInvalid で断る。外した読み方のためだけにあった分岐・名前の表・コメントも消す。",
+        "evidenceRefs": [
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/contracts/p3-weather-light-step2.json",
+          "reconstruction/contracts/p1-parser-boundary.json"
+        ]
+      },
+      {
+        "id": "P4-DP-AC02",
+        "requirement": "発注 2。実の電文では何も変わらない。(1) 電文の台帳（manifest）の XML の全部で、受けるか断るか・理由・木・木のほかの欄・時間の記録のどの欄が null か・木を作り終えた時刻の有無が、直す前と同じ。葉の値（leafValues）も同じ (2) 直す前と後の dist に同じ入力を必ず両方通し、結果そのものを比べる使い捨ての script で示す。入力は台帳の全部と、台帳を種に決まった seed で 1〜3 か所を変えた 30 万件（tree-diff.mjs の作り方と seed 20261009・1・2 を写す） (3) 変えた入力のうち、上限の走査と XMLValidator を通った全件を、script で次の 2 つに照らす。どこが処理命令・属性の並びかは、製品の関数を使わずに script が決める（注釈・CDATA・属性の値の中の同じ字は数えない）。(a) AC01 (1) で断る処理命令か、(5) の空白類か、注釈・CDATA でない `<!` がある入力は、直した後が xmlInvalid (b) ほかの入力は、処理命令を全部取り除き、要素と属性の名前のうち今の OLD_PATH_NAMES の 13 個を普通の名前に置き換えた入力を、直す前の古い読み方（XMLParser の側）の木の組立てだけに通した結果と、直した後の結果が同じ（受けるか断るか・理由・木・区分などの欄。名前は元へ戻して比べ、byte 数と、断った時の本文の先頭は除く）。外れる差が 1 件でもあれば、直さずに止めて報告する。起草の時に、今の dist をメモリの中で書き換えた模型の木だけで同じ 30 万件を通し、外れは 0 件だった（製品のコードでは未確認） (4) 木を作る前に断る報（byte・展開・上限の走査・XMLValidator）の理由と優先の順、上限の直前・一致・＋1 の結果は変えない。木を作る所で断る報は、断る段が前後に動く事がある。xmlInvalid から運用区分の理由（operationInvalid など）に変わる報は、読めない報のカードの原文（本文の先頭）が無くなり、逆に変わる報は原文が付く。断った結果の中の、本文の Status の値の有無も逆向きに変わる。どちらも読めない報のままで、通知の有無は同じ。XML 宣言を単引用符で書いた見本（気象庁の VPRN50、73_03_01）は、今は古い読み方を通る唯一の見本で、直した後も受ける。",
+        "evidenceRefs": [
+          "reconstruction/tools/corpus/manifest.json",
+          "reconstruction/contracts/p3-weather-light-step2.json",
+          "reconstruction/contracts/p1-parser-boundary.json"
+        ]
+      },
+      {
+        "id": "P4-DP-AC03",
+        "requirement": "発注 2。境界の表（P3-WL2-T02、93 行）の期待を、理由を 1 行ずつ付けて改める。最初の作業: 期待を直す前に、93 行を直す前と後の両方に通した表を作る。起草の時の模型（AC02 (3)）では、結果が変わるのは 51 行で、次の 6 つに分かれる。(イ) 処理命令の要素が木から消える 5 行: longCommentAndPi・innerXmlDeclaration・innerPi・piInHead・piTabsCodex (ロ) 名前が改名されずに残る 17 行: dangerousNames・renameCollision・renameCollisionReversed と、7 つの名前の要素と属性の 14 行 (ハ) 断っていた報を受ける、名前の 12 行: `__proto__`・constructor・prototype の要素と属性の 6 行と、criticalElement・criticalAttribute・criticalElementOutside・criticalAttributeOutside・criticalLaterElement・bomCritical (ニ) 断っていた報を受ける、処理命令の 3 行: piBogusEntity・piCritical・piCriticalOutside (ホ) 受けていた報を xmlInvalid で断る 13 行: bomInAttributeName、piQuoteInStatus・piQuoteSingle・piQuoteWithTag・emptyPi・emptyPiOutsideと、hidden で始まる 7 行 (ヘ) 断る理由が operationInvalid から xmlInvalid に変わる 1 行: postOperationPi。行の数か分け方がこれと違えば、期待を書く前に止めて報告する。残る 42 行（閉じすぎの 2 行、CDATA の 4 行、単引用符とタブの宣言、piUnclosedQuote を含む）の結果は 1 字も変えない。通る経路の列と、XMLParser の呼び出しを数える所は消す。",
+        "evidenceRefs": [
+          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+          "reconstruction/contracts/p3-weather-light-step2.json"
+        ]
+      },
+      {
+        "id": "P4-DP-AC04",
+        "requirement": "発注 1。葉の値だけが要る所は、葉の値だけを作る。(1) classifyMaterial を消す。津波・火山・緊急地震速報が受け取る葉の値は、葉の順も値も今と同じ (2) 緊急地震速報の自前の写しは消し、共有の leafValues を使う。緊急地震速報の要素名・前後の空白・大文字小文字の読み方は変えない (3) P1-AC14 の 7 つの区間の時間は、今までどおり試験の道具が全部測る。値の抽出と分野の判定の 2 区間は、道具（evidence.mjs）が leafValues と familyFor を呼んで測る。製品の時間の記録の欄と null の欄は今と同じ（分野の判定の欄は、製品では前から null） (4) 今の試験が見ている値の約束は残す: 0・空・不明・以上と以下・桁あふれ・文字参照（P1-T03 と試験 A）、「以」と 16,383 字の数字が 200 ms 未満（P3-DNL-T01、台帳 131）、時系列の Value と Amount の並び（weather-timeseries の T02）。値を取る呼び出しだけを替え、期待の値は変えない (5) EventID の無い報は、eventIdRaw が空の字になる事を見る。classifyMaterial だけが返していた metadata の missing の確かめは消す。",
+        "evidenceRefs": [
+          "reconstruction/src/decode-material/xml-read.ts",
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p1-parser-boundary.json",
+          "reconstruction/contracts/p3-decode-number-linear.json",
+          "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts"
+        ]
+      },
+      {
+        "id": "P4-DP-AC05",
+        "requirement": "発注 1。断った報の記録は、file に残る診断の 1 本だけになる。(1) 読む所の無いメモリの中の記録（parser-diagnostic.ts）と、受信の入口・電文を読む所からの呼び出しを消す (2) 断った結果の値（理由・3 か所の区分・byte 数・XML の検査で断った時の本文の先頭）と、読めない報のカードの原文は、発注 1 の前後で同じ。発注 2 で断る段が動く報の差は AC02 (4) (3) 断った報の診断が file に渡るかどうかは、今と変えない。配信で受けた報と、採用した取り直しの報は、1 件につき理由の語と受けた番号が渡る。採用しなかった取り直しの中で断った報の分は渡らない（P3-REC-AC06）。電文の本文と、区分の欄に書かれていた字は file に書かない (4) 上限（256 件・1 MiB・1 行 8,192 byte）は、残る側の試験 diagnostic.test.ts が見る。消す記録の中の変数を取り出していた試験 1 本は消し、移さない。",
+        "evidenceRefs": [
+          "reconstruction/src/ingress/ingress.ts",
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/test/checkpoint-shutdown/diagnostic.test.ts",
+          "reconstruction/contracts/p1-parser-boundary.json",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      },
+      {
+        "id": "P4-DP-AC06",
+        "requirement": "発注 1・2。道具と字に、外した物を残さない。(1) tree-diff.mjs は発注 2 で消す。「どの入力でも古い読み方と同じ」を確かめる道具で、比べる相手が無くなる。後で要る時は git の履歴から取る。P3-WL2-AC08 の「fast-xml-parser の版を上げる変更は、この道具と境界の表を必須にする」は、境界の表と、上げる前後の dist に台帳の全部を通す比べに替える (2) reconstruction の src・test・tools のコードと道具（.ts・.mts・.mjs）に、発注 1 の後は classifyMaterial・recordParserDiagnostic の字が、発注 2 の後は parseTree と古い読み方へ戻すという字が残らない。XMLParser を使うのは旧築だけになる（地図の区域の試験 known-codes.test.ts のように、電文を読む経路ではない所の利用は残す） (3) 報告を作る report.mjs は、今の作りを書いた字に直し、1 回流して終わる (4) 契約・P0 spec・README の字は、起草の記録の一覧で統合担当が同じ配送に当てる。確かめの道具 3 本が通る。",
+        "evidenceRefs": [
+          "reconstruction/test/parser-boundary/report.mjs",
+          "reconstruction/test/parser-boundary/evidence.mjs",
+          "reconstruction/contracts/p3-xml-readers.json",
+          "reconstruction/contracts/p3-xml-tree-compact.json",
+          "reconstruction/contracts/p3-weather-light-step2.json",
+          "reconstruction/tools/corpus/README.md"
+        ]
+      },
+      {
+        "id": "P4-DP-AC07",
+        "requirement": "残る差。どれも合成の報だけで見た物で、手元の電文 18,284 本では 0 件。【読めなくなる】(1) 次の形の報は、今は読めるが断る: AC01 (1) で断る処理命令、属性の並びの U+FEFF など、余分な閉じタグの属性の値に隠れた `<!`。台帳 165 の 2 つ目の形（処理命令の引用符と注釈の組で閉じタグが隠れた報）も入る。例: 10:00 の震度速報の後、10:05 に最大震度 5 弱以上の VXSE53 がこの形で届くと、今は震源のカードと音が出るが、直した後は読めなかった報のカードだけになり、音も通知も出ない。緊急地震速報と津波なら、読めない報の通知は出る。緊急地震速報の取消がこの形だと、今は取り消すが、直した後は、出ていた警報のカードが次の報か期限まで残る (2) 断った時に、3 か所の区分の値がそれぞれ何だったかと byte 数は、どこにも残らない。今もメモリの中だけで、読む所は無い。file に渡る物は AC05 (3) のとおりで、今と同じ。【違って見える】(3) 処理命令の入った報の多くは、中身どおりに読めるようになる。今は断っていた報を受け、通知と音が出る。例: 緊急地震速報の NextAdvisory の頭に処理命令があると、今は最終報と読まないが、直した後は最終報と読み、カードが早く消える (4) `constructor` などの名前の要素か属性がある報は、今は断るが、直した後は知らない名前として受ける。(5) 今は処理命令か名前で断っていて、Status も読めない報は、読めない報のカードの原文が無くなる（AC02 (4)）。【変わらずに残る】(6) 閉じすぎの報（台帳 165 の 1 つ目の形）は、欠けたまま受ける。VXSE53 なら、震度の無い震源と M だけの報として、普通の音で出る。余分な閉じタグの属性の値に隠れた要素は、数と字の上限を通らずに木に届く（全体の byte の上限と、入れ子の上限は効く）。【確かめる側】(7) 古い読み方との比べは、git の履歴から道具を戻さないとできない。区間ごとの時間は、前の記録と同じ物を測っていないので並べて比べられない。",
+        "evidenceRefs": [
+          "reconstruction/src/decode-material/decode-material.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/test/parser-boundary/p1-parser-boundary.test.ts",
+          "reconstruction/src/domains/eew/eew.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P3-WL2-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-DP-AC01",
+          "P4-DP-AC03"
+        ],
+        "behavior": "契約境界。93 行の木・断る理由・木を作り終えたか。変わる行に AC03 の (イ)〜(ヘ) と理由を 1 行ずつ書く。直す前の src では、(イ)〜(ヘ) の行が落ちる"
+      },
+      {
+        "testId": "P1-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DP-AC01",
+          "P4-DP-AC02"
+        ],
+        "behavior": "受入条件。XMLParser の回数の確かめを外す。本文の decode・展開・XMLValidator の回数と、木を作ったかの確かめは残す"
+      },
+      {
+        "testId": "P1-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DP-AC04"
+        ],
+        "behavior": "受入条件。葉の値を leafValues から取る。期待の値は変えない。EventID の無い報は eventIdRaw が空の字。文字参照の試験 A も同じく替える"
+      },
+      {
+        "testId": "P1-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-DP-AC04",
+          "P4-DP-AC05"
+        ],
+        "behavior": "契約境界。公開の関数の名前の一覧がまだあれば、消した 2 つの名前を外す（38 の契約が先なら一覧は無い）。旧築を読み込まない確かめは変えない"
+      },
+      {
+        "testId": "P1-T07",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DP-AC04"
+        ],
+        "behavior": "受入条件。7 つの区間の値と null の理由の期待は変えない。測り方だけ evidence.mjs で替える。P1-T01 の分野の比べも familyFor で取る"
+      },
+      {
+        "testId": "P3-DNL-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-DP-AC04"
+        ],
+        "behavior": "実不具合（台帳 131）。leafValues 1 回の時間と、最後の葉の種類で見る。200 ms の期待は変えない"
+      },
+      {
+        "testId": "T02 accepts qualified compounds and reuses P1 scalar values without changing raw",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-DP-AC04"
+        ],
+        "behavior": "実不具合の再発防止。weather-timeseries-unit.test.ts。葉の値のうち名前が Value・Amount の物を、葉の順に取って比べる。期待は変えない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "期待を変えてよい今の試験は、testMapping の物と、parser-diagnostic の中の変数を取り出す試験（消す）だけ。それ以外の試験の期待が変わる所が出たら、変えずに止めて報告する",
+      "AC03 の 93 行の前と後の表と、変わる行ごとの理由。AC02 の比べの script の中身（repo に足さない）・入力の数・差の数を AC02 (3) の (a)(b) ごとに分けた物・外れた差が 0 件である事",
+      "誤った写し 4 つで P3-WL2-T02 が狙った行で落ちるのを 1 回ずつ見る: 引用符が開いたままの処理命令と `<?>` を断らない（piQuoteInStatus・piQuoteSingle・emptyPi）、処理命令で前後の字を切る、閉じすぎの後の要素を木に入れる、U+FEFF の属性を読み飛ばして受ける"
+    ],
+    "unresolvedQuestions": []
+  }
+}
