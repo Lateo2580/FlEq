@@ -77,7 +77,7 @@ export type FloodStation = Readonly<{
   levels: readonly (0 | 1 | 2 | 3 | 4 | 5 | null)[];
 }>;
 
-// active の事実。kinds が空なのは河川の段階を一度も読めていない記録（P3-C11-UNKNOWN）。
+// active の事実。kinds が空なのは河川の段階を一度も読めていない記録（P3-C11-UNKNOWN）。rivers が空の group 1 つは、予報区域の節から段だけを読んだ記録（P4-URS-AC01）。
 // basisReportDateTimeRaw は、最新の採用報が河川の段階を持たず前の事実を保ったときの、その事実を出した報の ReportDateTime の raw。
 // 最新の報から事実を作ったときは null。
 // P3-UM-AC01 (2): 印の site の表（domain の warn の所の名）。codec は表の外の site を読まない。

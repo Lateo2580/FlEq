@@ -201,6 +201,13 @@ function riverLevels(value: Active): Map<string, FloodKindGroup["level"]> {
     else for (const river of group.rivers) levels.set(river.code, group.level);
   return levels;
 }
+// 予報区域の節の段だけを持つ記録（P4-URS-AC01）か。
+const zoneOnly = (value: Active): boolean => value.kinds.length === 1 && value.kinds[0].rivers.length === 0;
+// 記録の最も高い段を 1 つの河川として数える（P4-URS-AC02）。
+function topLevel(value: Active): Map<string, FloodKindGroup["level"]> {
+  const [top] = value.kinds.map((group) => group.level).sort((left, right) => rankOf(right) - rankOf(left));
+  return new Map(top === undefined ? [] : [["", top]]);
+}
 const observedMax = (value: Active): number => value.stations.reduce((max, station) => Math.max(max, station.levels[0] ?? -1), -1);
 // 上昇の比べの相手（AC05 (2)）。
 const compareMax = (value: Active): number => value.observedCompare ?? observedMax(value);
@@ -208,8 +215,10 @@ const compareMax = (value: Active): number => value.observedCompare ?? observedM
 // raised は上がった段（無ければ null）で、取り直しの H27 が live と同じ段で比べるために使う（P3-REC-D-N2-RAISE-4B=A）。
 function noticeOf(before: FloodCurrent | null, after: Active): Readonly<{ changed: boolean; level: Level; raised: Level | null }> {
   if (after.kinds.length === 0) return visible(before) ? { changed: false, level: "normal", raised: null } : { changed: true, level: "warning", raised: "warning" };
-  const previous = visible(before) ? riverLevels(before) : new Map<string, FloodKindGroup["level"]>();
-  const current = riverLevels(after);
+  // P4-URS-AC02: 段だけの記録は河川の番号と突き合わせられないので、両方を最も高い段 1 つにして比べる（同じ段でも上昇と読んで鳴るため）。
+  const levelsOf = zoneOnly(after) || visible(before) && zoneOnly(before) ? topLevel : riverLevels;
+  const previous = visible(before) ? levelsOf(before) : new Map<string, FloodKindGroup["level"]>();
+  const current = levelsOf(after);
   let rivers = previous.size !== current.size;
   let level: Level | null = null;
   for (const [code, value] of current) {

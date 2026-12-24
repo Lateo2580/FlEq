@@ -35,12 +35,16 @@ describe("P3-UNIT-R-001 U-R corpus history", () => {
     // 河川はレベル 5 のまま、月野瀬の現況の観測レベルが 4→5（P3-C11-NOTICE-LEVELS=E の critical）。
     expect(kozagawa[2].intents.map((item) => [item.payload.level, item.transition])).toEqual([["critical", "updated"], ["critical", "updated"]]);
     const unknown = replay("O02", 23, 25);
-    expect(unknown[2].state.currents[0]).toMatchObject({ effective: "active", basisReportDateTimeRaw: "2019-05-27T09:00:00+09:00",
-      kinds: [{ code: "30" }], source: { serialRaw: "4" } });
+    // P4-URS-AC01（P4-URS-T02）: 「（河川）」の節の無い報は、予報区域の節の段 30 だけを河川なしで持つ。
+    const zoneOnly = { effective: "active", basisReportDateTimeRaw: null, kinds: [{ code: "30", rivers: [] }], source: { serialRaw: "4" } };
+    const observed = ([item]: FloodUnitStep["state"]["currents"]) => item.effective === "active" ? item.stations.flatMap((station) => [...station.values, ...station.levels])
+      .filter((value) => value != null) : null;
+    expect([unknown[2].state.currents[0], observed(unknown[2].state.currents)]).toMatchObject([zoneOnly, []]);
     replay("O02", 47, 48);
     const o07 = replay("O07", 54, 63);
     // :58 の復元は intent を作らない。:62 の期限は 123456789013 の active の期限切れの desktop を 1 件だけ作り、取消の記憶は黙って除く。
     expect(o07[4].intents).toEqual([]);
+    expect([o07[5].state.currents[0], observed(o07[5].state.currents)]).toMatchObject([zoneOnly, []]);
     expect(o07[8].intents.map((item) => [item.channel, item.transition, item.payload.level, item.payload.title, item.payload.body])).toEqual([
       ["desktop", "expired", "info", "[期限切れ] ○○川上流レベル３氾濫警報（継続）", "○○川上流の洪水予報は36時間続報がなく、現況を確認できません"]]);
     // :62 の active は expired の記憶（元報＋42 時間＝2019-05-29T04:00+09:00、P3-EF-AC05 (2)(3)）に移る。
