@@ -426,7 +426,7 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
       stage = "verify";
       started = this.readClock().monotonicMs;
       const verified = this.restoreUnit(unit);
-      if (verified.kind !== "restored" || verified.envelope.sha256 !== attempt.request.envelope.sha256)
+      if (verified.kind !== "restored" || verified.envelope.sha256 !== attempt.request.envelope.sha256 || this.hasUnread(unit)) // P4-CKU-AC02 (5): ここで初めて読めなくなった slot は、同じ世代の試し直しで退避する
         throw new Error("uncertain checkpoint changed during reconciliation");
       measure("succeeded");
       return { result: { ...identity, kind: "acknowledged", ackAt: this.readClock().wallTimeMs }, measurements };

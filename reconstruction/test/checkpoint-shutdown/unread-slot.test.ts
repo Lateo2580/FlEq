@@ -1,3 +1,4 @@
+import { relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import type { JsonValue, RestoreUnitResult, RuntimeUnitStates, UnitCodec } from "../../contracts/p2-shared-runtime.types";
@@ -9,6 +10,7 @@ import { fixtureState, stringCodec } from "./runtime-fixture";
 
 type Operation = "open" | "write" | "sync" | "close" | "rename" | "syncDirectory";
 const encoder = new TextEncoder();
+const nameOf = (path: string) => relative("/state", path); // 製品は node:path の join で組む（win32 では区切りが逆斜線）
 
 class Files implements CheckpointFileSystem {
   readonly files = new Map<string, Uint8Array>();
@@ -17,6 +19,7 @@ class Files implements CheckpointFileSystem {
   atFailure: ReadonlyMap<string, Uint8Array> = new Map(); // 失敗させた時の file の写し
   stopAfter = Infinity; // この数の操作の後は何も起きない（プロセスが止まった形）
   onStop = (): void => {};
+  onSynced = (): void => {};
   private readonly counts: Partial<Record<Operation, number>> = {};
   private total = 0;
 
@@ -33,25 +36,25 @@ class Files implements CheckpointFileSystem {
   }
   readFile(path: string): Uint8Array | null {
     if (this.readFails) { this.readFails = false; throw new Error("EIO"); }
-    return this.files.get(path.replace("/state/", "")) ?? null;
+    return this.files.get(nameOf(path)) ?? null;
   }
-  unlinkSync(path: string): void { this.files.delete(path.replace("/state/", "")); }
+  unlinkSync(path: string): void { this.files.delete(nameOf(path)); }
   async mkdir(): Promise<void> {}
   async open(path: string) {
     await this.step("open");
-    const name = path.replace("/state/", "");
+    const name = nameOf(path);
     this.files.set(name, new Uint8Array());
     return { write: async (data: Uint8Array) => { await this.step("write"); this.files.set(name, data.slice()); },
       sync: () => this.step("sync"), close: () => this.step("close") };
   }
   async rename(from: string, to: string): Promise<void> {
     await this.step("rename");
-    const source = from.replace("/state/", ""), bytes = this.files.get(source);
+    const source = nameOf(from), bytes = this.files.get(source);
     if (bytes == null) throw new Error("ENOENT");
-    this.files.set(to.replace("/state/", ""), bytes);
+    this.files.set(nameOf(to), bytes);
     this.files.delete(source);
   }
-  syncDirectory(): Promise<void> { return this.step("syncDirectory"); }
+  async syncDirectory(): Promise<void> { await this.step("syncDirectory"); this.onSynced(); }
   names(): readonly string[] { return [...this.files.keys()].sort(); }
 }
 
@@ -184,6 +187,14 @@ describe("P4-CHECKPOINT-UNREADABLE-001", () => {
         expect(start(left).restored, label).toMatchObject({ kind: "restored", envelope: { generation: next.current() } });
       }
     }
+    // 照合の最後の読み直しで、もう片方が初めて読めなくなった時も、退避を終えてから完了にする。
+    const late: Form = { slots: { "U-F-A.json": broken }, restored: {}, aside: { "U-F-A.json": "U-F-A.broken.unread.json" } };
+    const readable = new Files({ "U-F-A.json": slot(current, 2, "a") }), reread = start(readable);
+    readable.fail = { operation: "syncDirectory", nth: 1 };
+    readable.onSynced = () => { readable.files.set("U-F-A.json", broken); readable.onSynced = () => {}; };
+    expect(await reread.save()).toEqual(["uncertain", "failed", "acknowledged"]);
+    expectAside(readable, late, "late");
+    expect(start(readable).restored).toMatchObject({ kind: "restored", slot: "B", envelope: { generation: 3 } });
     // AC07 (7): 新しい保存を置いた後、もう 1 つの退避の前に止まり、世代が同じなら、また空から始まって最初の退避が置き換わる。
     const files = new Files({ "U-F-A.json": slot(current, 1, "a"), "U-F-B.json": slot(current, 1, "b") });
     files.stopAfter = 6; // open・write・sync・close・退避・名前替え
