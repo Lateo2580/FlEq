@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "52949d1a7609ec82d4e5565a3c972b5ecb2d6ec9",
-    "sha256": "e03c8f944a36791762a5e5241086b49979bde4e95ec68dccc92182b14369f981",
+    "sha256": "b1afdb10ba307ef911467fab30367b40822799532ccc481291b000df02e3ecea",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -192,9 +192,9 @@
       {
         "id": "P4-UBE-RES-01",
         "target": "押し出しの候補を決めること（evictOne 1 回）",
-        "limit": "配列の走査 1 回、比べ 1 回につき Map の引き 8 回まで",
+        "limit": "配列の走査 2 回（見える記録を集める 1 回を含む、P4-BRIEFING-FORECAST-001）、比べ 1 回につき Map の引き 8 回まで",
         "unit": "回",
-        "scope": "evictOne は自分の記録の無い報を 256 件の満杯で受けたときだけ、受理 1 通に 1 回走る（:437〜:438。上限は CURRENT_LIMIT で、保持と decode の両方で効く。:203 の注記と同じ例外）。走査は今どおり配列を 1 回（最大 256 件）。比べ 1 回で item と worst の鍵を求める。aliased の VPOA50 1 件につき、reportAt を 2 つの候補（K＋EventID の全体と EventID の全体）で一度ずつ引く（2 回。reportAt 1 回は recordAt 2 回で、各 1 回の subject の Map の引き、:170〜:180）ので、VPOA50 1 件で 4 回、比べ 1 回（item と worst）で最大 8 回、evictOne 1 回で最大 256×8＝2,048 回（worst の鍵を保てば 1,024 回）。counterpartOf を呼んでから後の方を求めて reportAt を引き直す形は、引きが 8 回を超えるので採らない（AC01）。D-TIE の比べは ReportDateTime と subject だけで、Map を引かない。引く索引は入力の前の配列に結び付いた cache（:146）で、受理の中ですでに作られている（Q-UBE-PATHS (6)）。新しい索引・Map・state の全体の直列化・配列の並べ替えは足さない。件数の上限 256 は変えない。押し出しの無い受理・期限処理・復元の費用は変わらない",
+        "scope": "evictOne は自分の記録の無い報を 256 件の満杯で受けたときだけ、受理 1 通に 1 回走る（:437〜:438。上限は CURRENT_LIMIT で、保持と decode の両方で効く。:203 の注記と同じ例外）。走査は、見える記録を Set に集める 1 回と候補を選ぶ 1 回（どちらも最大 256 件、P4-BRIEFING-FORECAST-001）。比べ 1 回で item と worst の鍵を求める。aliased の VPOA50 1 件につき、reportAt を 2 つの候補（K＋EventID の全体と EventID の全体）で一度ずつ引く（2 回。reportAt 1 回は recordAt 2 回で、各 1 回の subject の Map の引き、:170〜:180）ので、VPOA50 1 件で 4 回、比べ 1 回（item と worst）で最大 8 回、evictOne 1 回で最大 256×8＝2,048 回（worst の鍵を保てば 1,024 回）。counterpartOf を呼んでから後の方を求めて reportAt を引き直す形は、引きが 8 回を超えるので採らない（AC01）。D-TIE の比べは ReportDateTime と subject だけで、Map を引かない。引く索引は入力の前の配列に結び付いた cache（:146）で、受理の中ですでに作られている（Q-UBE-PATHS (6)）。新しい索引・Map・state の全体の直列化・配列の並べ替えは足さない。件数の上限 256 は変えない。押し出しの無い受理・期限処理・復元の費用は変わらない",
         "source": "AGENTS.md の受信経路の計算量、AC03 (6)"
       }
     ],

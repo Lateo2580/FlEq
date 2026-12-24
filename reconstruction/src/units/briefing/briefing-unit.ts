@@ -434,7 +434,7 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
       // この発生より後に発表された予測は記録を変えず、見せる時に隠す（P4-BF-AC02 (2)）。
       if (target.effective !== "active" || reportMs(target.source) > reportMs(next.source)) continue;
       const items = withoutAreas(target.items, (code) => codes.has(code));
-      edits.set(at, items.length === 0 ? memoryOf(baseOf(target), "VPBS50", "replaced") : activeOf(baseOf(target), textOf(target), items, target.observations));
+      edits.set(at, items.length === 0 ? memoryOf(baseOf(target), "VPBS50", "replaced") : { ...target, items }); // 組み直すと鍵の順が変わり、見える形が同じでも一覧の revision だけが動く（P4-BF-AC04 (1)）
     }
     for (const alias of aliasOf(values, operation, candidate.eventId))
     if (alias.value.effective === "held" || alias.value.effective === "released" && visible(alias.value)) {

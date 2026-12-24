@@ -23,7 +23,7 @@ import { toTyphoonView } from "../../src/units/typhoon/typhoon-unit";
 import { eewStep, eewXml, emptyEew, material, projected, wire } from "./display-wire-fixture";
 import { decodeFixture, receive as receiveQuake } from "../seismic-unit/seismic-fixture";
 import { clock } from "../tsunami-unit/tsunami-fixture";
-import { emptyState as emptyBriefing, replaceTag, retime, send as sendBriefing, serial } from "../briefing-unit/briefing-fixture";
+import { emptyState as emptyBriefing, eventId, replaceTag, retime, send as sendBriefing, serial, tick } from "../briefing-unit/briefing-fixture";
 import { vocabItem } from "../../src/view-projector/display-vocab";
 
 const AT = "2099-01-01T09:00:00+09:00";
@@ -173,6 +173,7 @@ describe("P4-DW-T06 acceptance: the detail parts", () => {
 
   // contractBoundary: P4-BF-T04（P4-BF-AC04 (1)(2)）。発生に隠れた予測の区域は、一覧にも詳細にも画面へ送る値にも無い。
   it("P4-BF-T04 lists and opens a partly hidden forecast in its shown form, and omits a fully hidden one", () => {
+    const TOYAMA_Y = "normal/VPBS50/YJPNA202608270448";
     const steps = ["HJPNA202608270258", "HJPNB202608270308", "YJPNA202608270448", "YJPNB202608270448"].reduce<ReturnType<typeof sendBriefing>[]>((all, name) =>
       [...all, sendBriefing(all.at(-1)?.state ?? emptyBriefing(), `VPBS50_${name}`)], []);
     const state = steps[3].state, deferred = empty("deferred"), owner: OwnerState = { ...deferred, units: { ...deferred.units, "U-B": state } };
@@ -194,6 +195,22 @@ describe("P4-DW-T06 acceptance: the detail parts", () => {
       .toEqual([["東部"], ["東部", "西部"]]);
     const cancelled = sendBriefing(state, "VPBS50_YJPNB202608270448", (xml) => serial("2")(retime("2026-08-27T04:55:00+09:00")(replaceTag("InfoType", "取消")(xml))));
     expect([cancelled.decisions[0].decision, cancelled.intents, cancelled.displayChanges]).toEqual(["changed", [], []]);
+
+    // 富山の発生の期限の後は、隠れていた西部の入った値が、画面へ送る差分と一覧・詳細で同じ revision になる。
+    const last = (step: ReturnType<typeof sendBriefing>) => { const after = step.displayChanges.find((item) => item.subject === TOYAMA_Y)?.after; return after?.unit === "U-B" && after.current?.effective === "active" ? after.current : null; };
+    const listed = (unit: typeof state) => {
+      const at: OwnerState = { ...deferred, units: { ...deferred.units, "U-B": unit } }, page = ask(at, { unit: "U-B", part: "index", revision: String(unit.contentRevision), page: 0 });
+      if (page.kind !== "ok" || page.part !== "index" || !("omitted" in page)) throw new Error("index");
+      const entry = page.entries.find((item) => item.id === sha(["U-B", "normal", TOYAMA_Y]))!;
+      return [entry.revision, ask(at, { unit: "U-B", part: "item", id: entry.id, revision: entry.revision }).kind];
+    };
+    const back = tick(state, Date.parse("2026-08-27T04:58:00+09:00")), whole = last(back);
+    expect([whole?.items.flatMap((item) => item.areas.map((area) => area.name)), listed(back.state)]).toEqual([["東部", "西部"], [sha(whole), "ok"]]);
+    // 未確認の印の付いた予測の隠れた西部を、後から発表された別の発生が覆うと、西部は後で出さない区域として記録から外れる。見える東部は同じなので
+    // 差分は無く、画面が持つ revision のまま詳細が開く。
+    const marked = sendBriefing(steps[2].state, "VPBS50_YJPNA202608270448", (xml) => xml.replace(/(<Headline>\s*<Text>)/, "$1別の"));
+    const covered = sendBriefing(marked.state, "VPBS50_HJPNA202608270258", (xml) => eventId("HJPNA202608270450")(retime("2026-08-27T04:50:00+09:00")(xml)));
+    expect([last(marked)?.unconfirmed == null, last(covered), listed(covered.state)]).toEqual([false, null, [sha(last(marked)), "ok"]]);
   });
 
   it("keeps the event heading inside the page budget, naming the fields it leaves out", () => {
