@@ -381,7 +381,18 @@ describe("P4-UB-VPOA50-NONCANCEL-001 a VPOA50 is released when its linked VPBS50
     const h2 = B.send(linked(), K1, pipe(B.tags([{ condition: "線状降水帯発生", areas: [{ code: "130020" }] }]), B.eventId("HJPTK202608221720"), time("17:20:00")), t("17:20:00"));
     const follow = B.send(h2.state, K1, pipe(B.tags([{ condition: "線状降水帯直前", areas: [{ code: "130020" }] }]), B.eventId(J), time("17:35:00")), t("17:35:00"));
     expect([effectiveOf(h2.state, OA_WHOLE), effectiveOf(follow.state, J_PARENT), effectiveOf(follow.state, OA_WHOLE), new Set(shownSubjects(follow.state))])
-      .toEqual(["aliased", "replaced", "released", new Set([H2_PARENT, OA_WHOLE])]);
+      .toEqual(["aliased", "active", "released", new Set([H2_PARENT, OA_WHOLE])]);
+  });
+
+  // contractBoundary: P4-BF-T07（P4-BF-AC04 (5)）。発生が消えて予測がまた見えても、出ている VPOA50 は自分の期限まで出る。
+  it("P4-BF-T07 contractBoundary / AC04: a forecast that comes back leaves the released VPOA50 alone", () => {
+    const linked = B.send(B.send(B.emptyState(), K1, linear, t("17:09:01")).state, OA, time("17:40:00"), t("17:09:02")).state;
+    const occurred = B.send(linked, K1, pipe(B.tags([{ condition: "線状降水帯発生", areas: [{ code: "130020" }] }]), B.eventId("HJPTK202608221720"), time("17:20:00")), t("17:20:00")).state;
+    const hidden = B.send(occurred, K1, pipe(B.tags([{ condition: "線状降水帯直前", areas: [{ code: "130020" }] }]), B.eventId(J), time("17:35:00")), t("17:35:00"));
+    expect([effectiveOf(hidden.state, OA_WHOLE), new Set(shownSubjects(hidden.state))]).toEqual(["released", new Set(["normal/VPBS50/HJPTK202608221720", OA_WHOLE])]);
+    const back = B.tick(hidden.state, t("19:20:00"));
+    expect([effectiveOf(back.state, OA_WHOLE), new Set(shownSubjects(back.state)), back.intents]).toEqual(["released", new Set([J_PARENT, OA_WHOLE]), []]);
+    expect([shownSubjects(B.tick(back.state, t("19:40:00") - 1).state).length, shownSubjects(B.tick(back.state, t("19:40:00")).state)]).toEqual([2, [J_PARENT]]);
   });
 
   // contractBoundary: P4-UBN-T05（AC03 (d)、P4-UBN-D-OVERWRITE=A）。

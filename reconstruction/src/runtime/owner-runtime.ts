@@ -784,7 +784,7 @@ import type { MarkViewed as WireMarkViewed } from "../../contracts/p2-shared-run
 import type { EarthquakeContribution, EarthquakeEvent, EarthquakeEventView, EarthquakeFamily, LongPeriodSubject, SeismicIntensityItem } from "../../contracts/p3-seismic-unit.types";
 import type { TsunamiForecastSubject, TsunamiObservationSubject } from "../../contracts/p3-tsunami-unit.types";
 import { shown } from "../units/notice-mark";
-import { markView } from "../units/unreadable";
+import { markView } from "../units/unreadable"; import { shownCurrents } from "../units/briefing/briefing-shown";
 // P4-DISPLAY-VOCAB-001: 9 分野の索引の項目と part=item・unreadable。weather の 2 つの module は上で既に読む（循環を足さない）。
 import type { UnreadableMark as WireUnreadableMark } from "../../contracts/p2-shared-runtime.types";
 import type { VocabIndexItem, VocabIndexUnit, VocabItem, VocabUnit, WireIndexOmitted, WireUnreadableSide } from "../../contracts/p4-display-wire.types";
@@ -928,8 +928,8 @@ function wireElements(state: OwnerState, unit: VocabUnit): readonly WireElement[
         return [of({ k: "flood.event", value: shown(rest) }, item, item.operation, item.subject)];
       }); }
     case "U-B": { const value = units["U-B"]; if (value == null) return null;
-      return value.currents.flatMap((item) => (item.effective === "active" || item.effective === "released") && item.expiryPending !== true
-        ? [of({ k: "briefing.current", value: shown(item) }, item, item.operation, item.subject)] : []); }
+      return shownCurrents(value.currents).map((item) =>
+        of({ k: "briefing.current", value: shown(item) }, item, item.operation, item.subject)); }
     case "U-M": { const value = units["U-M"]; if (value == null) return null;
       return [...value.tornado.flatMap((item) => item.effective === "active" && item.expiryPending !== true ? [of({ k: "localBulletins.tornado", value: shown(item) }, item, item.operation, item.subject)] : []),
         ...value.heat.flatMap((item) => item.effective === "active" && item.expiryPending !== true ? [of({ k: "localBulletins.heat", value: shown(item) }, item, item.operation, item.subject)] : []),

@@ -19,7 +19,7 @@ import {
   applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, restoreStarted,
   shown, updateEvidence, versionDigest,
 } from "../notice-mark";
-import { cachedMin } from "../expiry";
+import { cachedMin } from "../expiry"; import { codesOf, indexOf, predicted, shownCurrents, shownIn, shownKind, visible, visibleForm, withoutAreas } from "./briefing-shown"; import type { Visible } from "./briefing-shown";
 import {
   RAW_BUDGET, compareColumns, droppedIn, fitRawBudget, hasPart, rawTotal, readUnreadableMark, stripAll, unreadableMarkBytes,
 } from "../unreadable";
@@ -39,7 +39,6 @@ const TTL = { desktop: 180_000, sound: 60_000 } as const;
 const NOTICE_BOUNDS = { title: 160, body: 512 } as const;
 const UNCONFIRMED = "（対応電文未確認）";
 
-type Visible = Extract<BriefingReportCurrent, Readonly<{ effective: "active" }>> | Extract<BriefingRecordRainCurrent, Readonly<{ effective: "released" }>>;
 type Level = BriefingNotificationPayload["level"];
 type InternalStep = Omit<BriefingUnitStep, "displayChanges" | "confirmationEvidence">;
 type Decision = BriefingUnitStep["decisions"][number];
@@ -53,10 +52,6 @@ type Text = Readonly<{ title: string; headline: string; editorialOffice: string;
 const reportMs = (source: ReportRef): number => Date.parse(source.reportDateTimeRaw);
 // P3-UM-AC03 (3): 原文を外す順は source の ReportDateTime の古い順（同じなら subject の順）。
 const rawKey = (item: BriefingCurrent): readonly [number, string] => [reportMs(item.source), item.subject];
-// view に載るのは VPBS50 の active と VPOA50 の released だけ（I-U-B.view）。保留の印のある記録は見えない（P3-EF-AC02 (2)）。
-const shownKind = (value: BriefingCurrent | null): value is Visible => value?.effective === "active" || value?.effective === "released";
-const visible = (value: BriefingCurrent | null): value is Visible => shownKind(value) && value.expiryPending !== true;
-const predicted = (item: BriefingItem) => item.kind === "linearRainPredicted";
 
 // ---- 記録の組み立て（retainUntil は P3-C12-TTL=B の等式。decode も同じ関数で確かめる） ----
 
@@ -139,34 +134,8 @@ function idle(state: BriefingUnitState): InternalStep {
   return { state, nextDeadline: nextDeadline(state), decisions: [], intents: [], outcomes: [], diagnostics: [] };
 }
 
-// ---- 索引（配列に結び付けた Map、I-U-B.computation） ----
+// ---- 記録を引く（索引は briefing-shown.ts） ----
 
-// subject の位置と、区域の code（`${operation}|${code}`）ごとの「その区域の発生を持つ active の記録の数」と「その区域の予測を持つ記録の位置」。
-type Index = Readonly<{ subjects: ReadonlyMap<string, number>; observed: ReadonlyMap<string, number>; predicted: ReadonlyMap<string, readonly number[]> }>;
-const indexCache = new WeakMap<readonly BriefingCurrent[], Index>();
-const codesOf = (items: readonly BriefingItem[], kind: BriefingKind) =>
-  new Set(items.filter((item) => item.kind === kind).flatMap((item) => item.areas.map((area) => area.code)));
-function indexOf(values: readonly BriefingCurrent[]): Index {
-  let index = indexCache.get(values);
-  if (index == null) {
-    const subjects = new Map<string, number>(), observed = new Map<string, number>(), predictedAt = new Map<string, number[]>();
-    values.forEach((item, at) => {
-      subjects.set(item.subject, at);
-      // 保留の印のある記録は見えないので、置換の発生・予測に数えない。
-      if (item.effective !== "active" || item.expiryPending === true) return;
-      for (const code of codesOf(item.items, "linearRainObserved")) observed.set(`${item.operation}|${code}`, (observed.get(`${item.operation}|${code}`) ?? 0) + 1);
-      for (const code of codesOf(item.items, "linearRainPredicted")) {
-        const key = `${item.operation}|${code}`;
-        const list = predictedAt.get(key);
-        if (list == null) predictedAt.set(key, [at]);
-        else list.push(at);
-      }
-    });
-    index = { subjects, observed, predicted: predictedAt };
-    indexCache.set(values, index);
-  }
-  return index;
-}
 function recordAt(values: readonly BriefingCurrent[], subject: string | null): Readonly<{ at: number; value: BriefingCurrent }> | null {
   const at = subject == null ? undefined : indexOf(values).subjects.get(subject);
   return at == null ? null : { at, value: values[at] };
@@ -181,21 +150,12 @@ function reportAt(values: readonly BriefingCurrent[], operation: Operation, even
   return null;
 }
 const counterpartOf = (values: readonly BriefingCurrent[], operation: Operation, eventId: string, skip: readonly (string | undefined)[] = []) => // P4-UBV-D-CANCEL=B: 見えている active の対応報だけ。skip は同じ受理で外れる subject
-  [reportAt(values, operation, `K${eventId}`), reportAt(values, operation, eventId)].find((found) => found != null && found.value.effective === "active" && visible(found.value) && !skip.includes(found.value.subject)) ?? null;
+  [reportAt(values, operation, `K${eventId}`), reportAt(values, operation, eventId)].find((found) => found != null && found.value.effective === "active" && shownIn(values, found.value) != null && !skip.includes(found.value.subject)) ?? null;
 const aliasOf = (values: readonly BriefingCurrent[], operation: Operation, eventId: string) => // P4-UBV-D-ALIASES=A: K を除いた ID と EventID の全体の最大 2 件
   [...eventId.startsWith("K") ? [recordAt(values, `${operation}/VPOA50/${eventId.slice(1)}`)] : [], recordAt(values, `${operation}/VPOA50/${eventId}`)].filter((found) => found != null);
-// 予測の item から covered な区域を除き、区域が 0 になった item を除く（P3-C12-REPLACE.common）。
-function withoutAreas(items: readonly BriefingItem[], covered: (code: string) => boolean): readonly BriefingItem[] {
-  let removed = false;
-  const kept = items.flatMap((item) => {
-    if (!predicted(item)) return [item];
-    const areas = item.areas.filter((area) => !covered(area.code));
-    if (areas.length === item.areas.length) return [item];
-    removed = true;
-    return areas.length === 0 ? [] : [{ ...item, areas }];
-  });
-  return removed ? kept : items;
-}
+// 記録の外から見える形（P4-BF-AC04）。発生に全部隠れた予測は、事実の無い replaced と同じに扱う。
+const faceOf = (values: readonly BriefingCurrent[], item: BriefingCurrent, skip?: number): BriefingCurrent =>
+  visibleForm(values, item, skip) ?? memoryOf(baseOf(item), "VPBS50", "replaced");
 
 // P3-C12-CAPACITY=A と P3-C12-EVICT-OPERATION: 257 件目は (1) retainUntil を過ぎた記録 (2) 記憶（replaced・aliased・cancelled。見えている対応報のある aliased を除く）
 // (3) training/test の生きた記録 (4) normal の生きた記録、それぞれ ReportDateTime の古い順で退去する。受ける報が training/test なら
@@ -203,8 +163,9 @@ function withoutAreas(items: readonly BriefingItem[], covered: (code: string) =>
 // 見えている対応報（第 1 段でないもの。2 つなら順の後の方）のある aliased の VPOA50 はその対応報の直前に置き、同じ対応報の直前の 2 件の間は元の順にする。隠れたまま先に押し出すと最後の対応報の取消で出せない（P4-UBE-D-ORDER・D-PLACE・D-GUARD・D-TIE、作者裁定 Q-UBV-EVICT）。
 // ponytail: 満杯の 256 件の素朴な線形の走査（上限は CURRENT_LIMIT で、保持と decode の両方で効く。台帳 47 の例外）。比べ 1 回の Map の引きは 8 回まで（P4-UBE-RES-01）。
 function evictOne(values: readonly BriefingCurrent[], now: number, incoming: Operation, verified: boolean): BriefingCurrent | null {
-  const live = (item: BriefingCurrent) => visible(item) || item.effective === "held", due = (item: BriefingCurrent) => verified && item.retainUntil <= now;
-  const tier = (item: BriefingCurrent) => due(item) ? 0 : !live(item) ? 1 : item.operation !== "normal" ? 2 : 3, plain = (a: BriefingCurrent, b: BriefingCurrent) => tier(a) - tier(b) || reportMs(a.source) - reportMs(b.source) || (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0), key = (item: BriefingCurrent) => item.effective !== "aliased" || due(item) ? item : [reportAt(values, item.operation, `K${item.series}`), reportAt(values, item.operation, item.series)].reduce<BriefingCurrent>((found, report) => report != null && report.value.effective === "active" && visible(report.value) && !due(report.value) && (found === item || plain(found, report.value) < 0) ? report.value : found, item);
+  const seen = new Set(values.filter((item) => shownIn(values, item) != null)); // 発生に全部隠れた予測は記憶の段（P4-BF-AC04 (6)）
+  const live = (item: BriefingCurrent) => seen.has(item) || item.effective === "held", due = (item: BriefingCurrent) => verified && item.retainUntil <= now;
+  const tier = (item: BriefingCurrent) => due(item) ? 0 : !live(item) ? 1 : item.operation !== "normal" ? 2 : 3, plain = (a: BriefingCurrent, b: BriefingCurrent) => tier(a) - tier(b) || reportMs(a.source) - reportMs(b.source) || (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0), key = (item: BriefingCurrent) => item.effective !== "aliased" || due(item) ? item : [reportAt(values, item.operation, `K${item.series}`), reportAt(values, item.operation, item.series)].reduce<BriefingCurrent>((found, report) => report != null && report.value.effective === "active" && seen.has(report.value) && !due(report.value) && (found === item || plain(found, report.value) < 0) ? report.value : found, item);
   let worst: BriefingCurrent | null = null;
   for (const item of values) {
     if (item.operation === "normal" && incoming !== "normal") continue;
@@ -253,9 +214,11 @@ function noticeChange(before: BriefingCurrent | null, after: BriefingCurrent): R
 
 // ---- 系列の current（I-U-B.currentSemantics(1)(3)(4)） ----
 
-// 報が作る自分の記録。予測の採用では発生の記録のある区域を最初から除き（P3-C12-REPLACE=B、時刻を比べない）、VPOA50 は対応報が
+// 報が作る自分の記録。予測の採用では、同じ時刻か後に発表された見える発生のある区域を除く（後で出さない区域、P4-BF-AC02 (1)）。発生より後に
+// 発表された予測の区域は残し、見せる時に隠す。found は置き換える前の版。VPOA50 は対応報が
 // active なら aliased、released の続報は released、それ以外は held（holdUntil は最初の値のまま、P3-C12-VPOA.holdRules (4)）。
-function nextOf(candidate: BriefingCandidate, existing: BriefingCurrent | null, values: readonly BriefingCurrent[], now: number): BriefingCurrent {
+function nextOf(candidate: BriefingCandidate, found: ReturnType<typeof recordAt>, values: readonly BriefingCurrent[], now: number): BriefingCurrent {
+  const existing = found?.value ?? null;
   // P4-UBS-D-INHERIT=B: 訂正で雨雪になった報は記録ごと EventID の全体の subject へ移す（P4-UBS-D-MOVE）ので、
   // 系列の記録を引き継ぐ印は持たない。
   const base: Base = { subject: candidate.subject, operation: candidate.operation, series: candidate.series, eventId: candidate.eventId,
@@ -264,17 +227,15 @@ function nextOf(candidate: BriefingCandidate, existing: BriefingCurrent | null, 
   const text: Text = { title: candidate.title, headline: candidate.headline, editorialOffice: candidate.editorialOffice,
     truncated: candidate.truncated, ...candidate.unreadable == null ? {} : { unreadable: candidate.unreadable } };
   if (candidate.headType === "VPBS50") {
-    const index = indexOf(values);
     // 置き換える前の版自身の発生は数えず、この報の発生は数える。
-    const own = existing?.effective === "active" && existing.expiryPending !== true ? codesOf(existing.items, "linearRainObserved") : new Set<string>();
-    const fresh = codesOf(candidate.items, "linearRainObserved");
+    const { observed } = indexOf(values), issued = reportMs(candidate.source), fresh = codesOf(candidate.items, "linearRainObserved");
     const items = withoutAreas(candidate.items, (code) => fresh.has(code)
-      || (index.observed.get(`${candidate.operation}|${code}`) ?? 0) - (own.has(code) ? 1 : 0) > 0);
+      || observed.get(`${candidate.operation}|${code}`)?.some((at) => at !== found?.at && reportMs(values[at].source) >= issued) === true);
     return candidate.items.length !== 0 && items.length === 0 ? memoryOf(base, "VPBS50", "replaced")
       : activeOf(base, text, items, candidate.observations);
   }
   const counterpart = counterpartOf(values, candidate.operation, candidate.eventId)?.value ?? null;
-  if (counterpart?.effective === "active" && visible(counterpart)) return recordRainOf(base, text, candidate.areas, "aliased");
+  if (counterpart != null) return recordRainOf(base, text, candidate.areas, "aliased");
   if (existing?.effective === "released") return recordRainOf(base, text, candidate.areas, "released");
   return heldOf(base, text, candidate.areas, existing?.effective === "held" ? existing.holdUntil : now + HOLD_MS);
 }
@@ -392,11 +353,11 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
   const now = clock.wallTimeMs, recovering = candidate.source.origin === "recovery";
   const { subject, operation } = candidate;
   const found = from ?? recordAt(state.currents, subject); // P4-UBS-D-MOVE=A（表 N5）: 移すときは比べる元が親番の記録
-  const existing = found?.value ?? null;
-  let next = nextOf(candidate, existing, state.currents, now);
+  const existing = found == null ? null : faceOf(state.currents, found.value); // 版の中身と通知の比べは、どちらもその時の見える形でする（P4-BF-AC04 (3)・AC05 (5)）
+  let next = nextOf(candidate, found, state.currents, now);
   const unchanged = (reason: "duplicate" | "stale" | "noChange", diagnostics: readonly DiagnosticDetails[] = []): Result => ({ changes: [],
     step: { ...idle(state), decisions: [{ subject, operation, decision: "unchanged", reason }], diagnostics } });
-  const version = judge(existing, next, candidate);
+  const version = judge(existing, faceOf(state.currents, next, found?.at), candidate);
   const warn = (missing: boolean): DiagnosticDetails => ({ level: "WARN", component: "briefing", inputId: candidate.source.inputId, unit: "U-B",
     reason: missing ? "requiredStructureMissing" : "briefingRevisionConflict" });
   // 取消以前の版は stale で、取消した subject を戻さない。同じ版で中身が同じなら duplicate、違えば先着を保って印を付ける（P3-VM-AC04）。
@@ -406,7 +367,7 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
     if (recovering) return unchanged("noChange");
     const after = found == null || version.mark == null || found.value.unconfirmed === version.mark ? null : { ...found.value, unconfirmed: from == null ? version.mark : { ...version.mark, subject: from.value.subject } };
     const marked = after == null || found == null ? state : { ...state, currents: state.currents.map((item, at) => at === found.at ? after : item), persistence: dirty(state.persistence, clock.monotonicMs) };
-    return { changes: after == null ? [] : [[existing, after]], step: { ...idle(marked), decisions: [{ subject, operation, decision: "unchanged", reason: "stale" }], diagnostics: [warn(version.missing)] } }; // P3-HMU-AC01 (1): 印も表示差分に積む（無いと再起動まで view に出ない）
+    return { changes: after == null || found == null ? [] : [[found.value, after]], step: { ...idle(marked), decisions: [{ subject, operation, decision: "unchanged", reason: "stale" }], diagnostics: [warn(version.missing)] } }; // P3-HMU-AC01 (1): 印も表示差分に積む（無いと再起動まで view に出ない）
   }
   if (version.mark != null) next = { ...next, unconfirmed: from == null ? version.mark : { ...version.mark, subject } }; // 移すときは印の subject を全体に（decode は記録の subject と照らす）
   // P3-NL-AC02 (2)(4): 通知の印は記録へ引き継ぐ。
@@ -457,23 +418,22 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
     values = remaining;
   }
   // P3-UM-AC04: 通知の判定の比べ。compare・compareKeys は自分の記録の印に書く。
-  const compared = noticeChange(existing, next);
-  next = compared.after;
+  next = noticeChange(found?.value ?? null, next).after;
+  const face = faceOf(values, next, found?.at);
 
   // 置換・alias・対応報の取消（P3-C12-REPLACE=B・P3-C12-ALIAS=A・P3-C12-COUNTERPART-CANCEL=B）。edits は values の位置ごとの新しい記録（null は除く）。
   const own = found == null ? undefined : indexOf(values).subjects.get(subject);
   const edits = new Map<number, BriefingCurrent | null>(); if (from != null) { edits.set(from.at, null); withdrawn.add(from.value.subject); } // 移す元の親番の記録を同じ受理で外す（表 N5）
-  if (candidate.cancelled || next.effective === "aliased" || visible(existing) && next.effective === "replaced") withdrawn.add(subject);
-  if (next.effective === "active") {
-    const codes = codesOf(next.items, "linearRainObserved");
-    const targets = new Set<number>();
+  if (candidate.cancelled || next.effective === "aliased" || visible(existing) && face.effective === "replaced") withdrawn.add(subject);
+  const targets = new Set<number>();
+  if (face.effective === "active") {
+    const codes = codesOf(face.items, "linearRainObserved");
     for (const code of codes) for (const at of indexOf(values).predicted.get(`${operation}|${code}`) ?? []) if (at !== own) targets.add(at);
     for (const at of targets) {
       const target = values[at];
-      if (target.effective !== "active") continue;
+      // この発生より後に発表された予測は記録を変えず、見せる時に隠す（P4-BF-AC02 (2)）。
+      if (target.effective !== "active" || reportMs(target.source) > reportMs(next.source)) continue;
       const items = withoutAreas(target.items, (code) => codes.has(code));
-      // replaced になった予測の pending は撤回し、区域が減っただけなら保つ（P3-C12-REPLACE-PENDING=A）。
-      if (items.length === 0) withdrawn.add(target.subject);
       edits.set(at, items.length === 0 ? memoryOf(baseOf(target), "VPBS50", "replaced") : activeOf(baseOf(target), textOf(target), items, target.observations));
     }
     for (const alias of aliasOf(values, operation, candidate.eventId))
@@ -495,23 +455,25 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
   if (own != null) edits.set(own, next);
   // P4-UBN-AC03（作者裁定 Q-UBV-NONCANCEL＝イ、D-OVERWRITE=A）: 取消以外の受理で置換・上書き・replaced に当たった見えていた対応報を、処理の後の
   // 配列（edits を当て自分の記録を足した形）で判定し、解放は edits に載せて置換と同じく結果に通す。取消・退去・移す元の親番と、処理の後も同じ EventID の見える VPBS50 が残る記録は数えない（P4-UBN-RES-01）。
-  const lost = candidate.cancelled ? [] : [...edits].flatMap(([at, value]) => { const was = values[at]; return at !== from?.at && was.headType === "VPBS50" && visible(was) && !(value?.headType === "VPBS50" && visible(value) && value.eventId === was.eventId) ? [was] : []; });
+  // 発生に隠れただけの予測（targets）は記録が変わらないので、edits と合わせて見る（P4-BF-AC04 (5)）。
+  const editedAt = (at: number): BriefingCurrent | null => { const value = edits.get(at); return value === undefined ? values[at] : value; };
+  const assemble = () => [...values.flatMap((_, at) => editedAt(at) ?? []), ...own == null ? [next] : []];
+  let currents = assemble();
+  // 見える区域が 0 になった予測の pending は撤回し、区域が減っただけなら保つ（P3-C12-REPLACE-PENDING=A）。
+  for (const at of targets) if (shownIn(currents, editedAt(at)) == null) withdrawn.add(values[at].subject);
+  const lost = candidate.cancelled ? [] : [...new Set([...edits.keys(), ...targets])].flatMap((at) => { const was = values[at], value = shownIn(currents, editedAt(at)); return at !== from?.at && was.headType === "VPBS50" && shownIn(state.currents, was) != null && !(value?.headType === "VPBS50" && value.eventId === was.eventId) ? [was] : []; });
   if (lost.length !== 0) {
-    const post = [...values.flatMap((item, at) => { const value = edits.has(at) ? edits.get(at) : item; return value == null ? [] : [value]; }), ...own == null ? [next] : []];
-    for (const [alias, opened] of orphansOf(post, lost, now)) { const at = indexOf(values).subjects.get(alias.subject); if (at != null) edits.set(at, opened); }
+    for (const [alias, opened] of orphansOf(currents, lost, now)) { const at = indexOf(values).subjects.get(alias.subject); if (at != null) edits.set(at, opened); }
+    currents = assemble();
   }
-  const currents = [...values.flatMap((item, at) => {
-    const value = edits.get(at);
-    return value === undefined ? [item] : value == null ? [] : [value];
-  }), ...own == null ? [next] : []];
 
   // Q-NOTICE.generationTable（自分の subject だけ、一 channel 1 件）。訂正は事実が同じでも作る。
   const correction = candidate.infoRank === 2;
   // P3-NL-AC09 (1): 取消は active だったか、系列の印に通知の証拠があるとき（H19）。
   const payload = candidate.cancelled ? existing != null && (visible(existing) || heard(existing.notice))
     ? payloadOf(operation, candidate.headType, "cancel", candidate.title, "", "cancel", existing.source.reportDateTimeRaw) : null
-    : visible(next) && (correction || !visible(existing) || compared.changed)
-      ? payloadOf(operation, candidate.headType, candidate.headType === "VPOA50" || allRecordRain(candidate.items) ? "normal" : "warning", next.title, bodyOf(next), correction ? "correction" : "plain") : null; // P3-WN-AC09: VPOA50 と記録雨だけの VPBS50 は normal（作者の足し、P3-WN-D-VPBS50=A）
+    : visible(face) && (correction || !visible(existing) || noticeChange(existing, face).changed)
+      ? payloadOf(operation, candidate.headType, candidate.headType === "VPOA50" || allRecordRain(candidate.items) ? "normal" : "warning", face.title, bodyOf(face), correction ? "correction" : "plain") : null; // P3-WN-AC09: VPOA50 と記録雨だけの VPBS50 は normal（作者の足し、P3-WN-D-VPBS50=A）
   const transition = candidate.cancelled ? "cancelled" as const : correction || visible(existing) ? "updated" as const : "activated" as const;
   // 版の鍵の digest は受理 1 回に 1 回（P3-NL-AC16）。
   const fresh = payload == null ? [] : intentsFor(candidate, transition, payload, now, existing?.notice, versionDigest(candidate.source));
@@ -529,10 +491,14 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
   // 自分の記録は印を足した後の state の記録（表示の変化の after を state に揃える）。
   const ownAfter = settled === currents ? next : settled[indexOf(settled).subjects.get(subject) ?? -1] ?? next;
   const settle = (value: BriefingCurrent | null) => value == null ? null : after.get(value) ?? value;
-  const touched: Change[] = [[from == null ? existing : null, ownAfter, candidate.cancelled ? "cancelled" : ownAfter.effective === "replaced" || ownAfter.effective === "aliased" ? "replaced" : undefined], ...[...edits].filter(([at]) => at !== own).map(([at, value]): Change => [values[at], settle(value), candidate.cancelled && at === from?.at ? "cancelled" : "replaced"])]; // ほかの記録の作用で外れるのは置換・alias と、取消で移す元の記録（取り消したカードを置換と配らない、P4-UBS2-D-REMOVAL=A。表 §1.2 の U-B）
-  const editedValues = new Set(edits.values());
-  const stripped: Change[] = [...after].filter(([item]) => item.subject !== subject && !editedValues.has(item));
-  const shownChange = ([before, value]: Change) => visible(before) !== visible(value) || visible(before) && changed(before, value).length !== 0;
+  // 前と後の見える形。
+  const saw = (value: BriefingCurrent | null) => value == null ? null : faceOf(state.currents, value), sees = (value: BriefingCurrent | null) => value == null ? null : faceOf(settled, value);
+  const ownFace = sees(ownAfter)?.effective;
+  const touched: Change[] = [[from == null ? found?.value ?? null : null, ownAfter, candidate.cancelled ? "cancelled" : ownFace === "replaced" || ownFace === "aliased" ? "replaced" : undefined], ...[...new Set([...edits.keys(), ...targets])].filter((at) => at !== own).map((at): Change => [values[at], settle(editedAt(at)), candidate.cancelled && at === from?.at ? "cancelled" : "replaced"]) // ほかの記録の作用で外れるのは置換・alias と、取消で移す元の記録（取り消したカードを置換と配らない、P4-UBS2-D-REMOVAL=A。表 §1.2 の U-B）
+    .filter(([before, value]) => value == null || changed(saw(before), sees(value)).length !== 0)]; // 前から隠れていた予測は触れた subject に数えない
+  const listed = new Set(touched.map(([, value]) => value));
+  const stripped: Change[] = [...after].filter(([, value]) => !listed.has(value));
+  const shownChange = ([before, value]: Change) => { const was = saw(before), now = sees(value); return visible(was) !== visible(now) || visible(was) && changed(was, now).length !== 0; };
   const change = evicted != null || touched.some(shownChange) ? "semantic" as const : "revisionOnly" as const;
   const decision: Decision = { subject, operation, decision: "changed", reason: null, change,
     currentEstablished: { family: candidate.headType, reportDateTimeMs: candidate.reportDateTimeMs, affectedScope: "subject" } };
@@ -545,7 +511,7 @@ function receiveCandidate(state: BriefingUnitState, candidate: BriefingCandidate
   return {
     changes: [...evicted == null ? [] : [[evicted, null, "evicted"] as const], ...touched, ...stripped],
     step: { state: result, nextDeadline: nextDeadline(result), decisions: [decision], intents: notices.admitted,
-      outcomes: [{ kind: "accepted", change, subjects: touched.flatMap(([before, value]) => value == null ? [] : [outcomeOf(value, changed(before, value))]) }],
+      outcomes: [{ kind: "accepted", change, subjects: touched.flatMap(([before, value]) => { const now = sees(value); return now == null ? [] : [outcomeOf(now, changed(saw(before), now))]; }) }],
       diagnostics },
   };
 }
@@ -600,7 +566,7 @@ function collect(state: BriefingUnitState, clock: ClockReading, basis: WallBasis
   // P4-UBN-AC02（D-PENDING=A）: この回に外れる対応報（表示の期限の来た見える記録と、verified で記憶へ移る保留の印の記録）を先に数え、当てる前の
   // 配列でこの回に外れる記録を除いて判定し、解放を同じ回で当てる（無いと VPOA50 が自分の期限の内でも出ない）。
   const due = (item: BriefingCurrent) => applies && visible(item) && item.retainUntil <= now;
-  const freed = !touches ? new Map<BriefingCurrent, BriefingCurrent>() : orphansOf(state.currents, state.currents.filter((item) => item.headType === "VPBS50" && item.effective === "active" && (due(item) || verified && item.expiryPending === true)), now, due);
+  const freed = !touches ? new Map<BriefingCurrent, BriefingCurrent>() : orphansOf(state.currents, state.currents.filter((item) => item.headType === "VPBS50" && item.effective === "active" && (due(item) && shownIn(state.currents, item) != null || verified && item.expiryPending === true)), now, due);
   const currents = !touches ? state.currents : state.currents.flatMap((item) => {
     const opened = freed.get(item); if (opened != null) { changes.push([item, opened]); return [opened]; } // 解放は無音（P4-UBN-D-SOUND=A）
     if (verified && !shownKind(item) && item.retainUntil <= now) { changes.push([item, null]); return []; }
@@ -640,7 +606,7 @@ function orphansOf(values: readonly BriefingCurrent[], lost: readonly BriefingCu
     for (const { value } of aliasOf(values, report.operation, report.eventId)) {
       if (value.effective !== "aliased") continue;
       const linked = [reportAt(values, value.operation, `K${value.series}`), reportAt(values, value.operation, value.series)];
-      if (linked.some((found) => found != null && found.value.effective === "active" && visible(found.value) && !gone(found.value))) continue;
+      if (linked.some((found) => found != null && found.value.effective === "active" && shownIn(values, found.value) != null && !gone(found.value))) continue;
       const opened = recordRainOf(baseOf(value), textOf(value), value.areas, "released");
       if (opened.retainUntil > now) freed.set(value, opened);
     }
@@ -716,7 +682,7 @@ function restore(state: BriefingUnitState, persisted: PersistedBriefingUnit, clo
   const base = { ...raiseNotices(decoded.state, new Map(restored.started.map((item) => [item.subject, "unknown" as const]))),
     intents: restored.intents, persistence: restored.started.length === 0 ? state.persistence : dirty(state.persistence, clock.monotonicMs) };
   const applied = collect(base, clock, basis, true);
-  const active = applied.state.currents.filter(visible);
+  const active = applied.state.currents.filter((item) => shownIn(applied.state.currents, item) != null);
   const diagnostics: DiagnosticDetails[] = applied.expiredIntents === 0 ? [] : [{ level: "INFO", component: "briefing",
     reason: "notificationExpired", unit: "U-B", count: applied.expiredIntents }];
   if (restored.started.length !== 0) diagnostics.push({ level: "INFO", component: "briefing", reason: "notificationOutcomeUnknown",
@@ -738,19 +704,27 @@ function reduceCore(state: BriefingUnitState, input: BriefingInput): Result {
 
 function reduceBriefingUnit(state: BriefingUnitState, input: BriefingInput): BriefingUnitStep {
   const { step, changes } = reduceCore(state, input);
+  const saw = (value: BriefingCurrent | null) => shownIn(state.currents, value), sees = (value: BriefingCurrent | null) => shownIn(step.state.currents, value);
   // 同じ subject の変化は最初の before と最後の after にまとめ、view に出る側（active・released）だけを表示の変化にする。
   const merged = new Map<string, { before: BriefingCurrent | null; after: BriefingCurrent | null; cause?: readonly [DisplayRemoval | undefined, number | undefined] }>();
   for (const [before, value, removal, dueWallMs] of changes) {
     const key = (value ?? before)!.subject;
     const found = merged.get(key); // P4-RL-AC01 (3): 理由は表示から外した変化のもの（見えるようになれば外す）。同じ reduce の回収が記録を消したときは expired（P4-RL-D-LATE=B）
-    merged.set(key, { before: found == null ? before : found.before, after: value, cause: visible(value) ? undefined : visible(before) ? [removal, dueWallMs] : value == null && removal === "expired" ? [removal, found?.cause == null ? dueWallMs : found.cause[1]] : found?.cause });
+    merged.set(key, { before: found == null ? before : found.before, after: value, cause: sees(value) != null ? undefined : saw(before) != null ? [removal, dueWallMs] : value == null && removal === "expired" ? [removal, found?.cause == null ? dueWallMs : found.cause[1]] : found?.cause });
+  }
+  // 発生が出た・消えた・区域を変えた時に、記録は同じまま見え方だけが変わる予測（P4-BF-AC01〜03）。区域ごとに索引を 1 度引く（P4-BF-RES-02）。
+  const areas = new Set(changes.flatMap(([before, value]) => [before, value]).flatMap((item) => item?.effective === "active"
+    ? [...codesOf(item.items, "linearRainObserved")].map((code) => `${item.operation}|${code}`) : []));
+  for (const values of [state.currents, step.state.currents]) for (const area of areas) for (const at of indexOf(values).predicted.get(area) ?? []) {
+    const { subject } = values[at];
+    if (!merged.has(subject)) merged.set(subject, { before: recordAt(state.currents, subject)?.value ?? null, after: recordAt(step.state.currents, subject)?.value ?? null });
   }
   const displayChanges: BriefingUnitStep["displayChanges"][number][] = [];
   for (const [subject, { before, after: value, cause }] of merged) {
-    const shownBefore = visible(before) ? before : null, shownAfter = visible(value) ? value : null;
-    if (shownBefore === shownAfter) continue;
+    const shownBefore = saw(before), shownAfter = sees(value);
+    if (shownBefore === shownAfter || isDeepStrictEqual(shownBefore, shownAfter)) continue; // 隠れた区域だけを捨てた予測は、記録が変わっても見え方は同じ
     displayChanges.push({ unit: "U-B", operation: (value ?? before)!.operation, subject,
-      before: shownBefore == null ? null : displaySubject(shownBefore), ...(shownAfter == null ? { after: null, removal: cause?.[0] ?? "unknown", ...cause?.[1] == null ? {} : { dueWallMs: cause[1] } } : { after: displaySubject(shownAfter) }) }); // P4-RL-AC02: 理由は消える所が付けた語（表 §1.2）
+      before: shownBefore == null ? null : displaySubject(shownBefore), ...(shownAfter == null ? { after: null, removal: cause?.[0] ?? (visible(value) ? "replaced" : "unknown"), ...cause?.[1] == null ? {} : { dueWallMs: cause[1] } } : { after: displaySubject(shownAfter) }) }); // P4-RL-AC02: 理由は消える所が付けた語（表 §1.2）。記録が残って発生に隠れた予測は replaced（P4-BF-AC04 (2)）
   }
   if (displayChanges.length !== 0 && !Number.isSafeInteger(state.contentRevision + 1)) throw new RangeError("U-B content revision exhausted");
   // P3-C12-N2: U-B は確認 scope を作らない。
@@ -759,7 +733,7 @@ function reduceBriefingUnit(state: BriefingUnitState, input: BriefingInput): Bri
 }
 
 function toBriefingView(state: BriefingUnitState): BriefingUnitView {
-  const currents = state.currents.filter(visible);
+  const currents = shownCurrents(state.currents);
   const subjects = currents.map(shownOutcome);
   return { unit: "U-B", semanticRevision: subjects.map((item) => `${item.subject}:${item.source?.reportDateTimeRaw}:`
     + `${item.source?.serialRaw}:${item.source?.infoTypeRaw}`).sort().join("|"),
@@ -947,7 +921,7 @@ function recoveryChanges(before: BriefingUnitState, after: BriefingUnitState): B
   for (const item of before.currents) old.set(item.subject, item);
   const changes: BriefingUnitStep["displayChanges"][number][] = [];
   const add = (was: BriefingCurrent | null, now: BriefingCurrent | null) => {
-    const shownBefore = visible(was) ? was : null, shownAfter = visible(now) ? now : null;
+    const shownBefore = shownIn(before.currents, was), shownAfter = shownIn(after.currents, now);
     if (shownBefore === shownAfter) return;
     const value = (now ?? was)!;
     changes.push({ unit: "U-B", operation: value.operation, subject: value.subject,
