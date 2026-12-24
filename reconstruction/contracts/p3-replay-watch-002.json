@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "91fc093bd8d0c1ace8e29328f6afbaeafadb701b",
-    "sha256": "9412d75aae62dbefc90e3df5115b2b3ca0b92299f89cd40a633f7f466caba544",
+    "sha256": "652a18a49a964f1c48408a568074e140546cffcbe265571aab3d60eb2686f6f5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -357,7 +357,7 @@
       {
         "id": "P3-RW2-DLV-01",
         "target": "host の接続の維持",
-        "limit": "30 秒ごとに ping を 1 つ送る（host の切断は最後の frame から 90 秒、host.ts:28）",
+        "limit": "30 秒ごとに ping を 1 つ送る（host の切断は最後の frame から 90 秒、host.ts:28）。試験だけが使う FLEQ_WATCH_PING_MS で短くできる（1〜30,000 ミリ秒の整数。ほかは 30 秒）",
         "unit": "秒",
         "scope": "watch の WS server の current",
         "source": "001 の P3-RW-DLV-02 を引き継ぐ"
@@ -438,7 +438,7 @@
       },
       {
         "id": "P3-RW2-AC06",
-        "requirement": "【発注 1】 001 の試験の対応（Q-RW2-SUPERSEDE）: reconstruction/test/replay-watch/watch.test.ts を作り直す。T01（注入→表示→保存）は書き直して P3-RW2-T01、T02（Origin）・T03（Host）・T04（413）・T05（typeInvalid）・T06（WS の Origin 付き upgrade）は同じ振る舞いを新しい単一の port で確かめて P3-RW2-T02〜T06、T09（SIGINT の停止）は REPL の quit で子が止まり watch も終わる P3-RW2-T07 に替え、T12（95 秒の ping）は P3-RW2-T08、T13（outIsProduction）は fleq の一時 directory の守りの P3-RW2-T09 に替え、T14（不正な入力で落ちない）は P3-RW2-T10。T10 が見ていた current の置き換えと T11 が見ていた host の繋ぎ直しは P3-RW2-T06 へ移し、ほかは消す: T07（reservedPort）・T08（outNotEmpty）は flag が無くなり、T10 の停止中の 503 と T11 の 10 秒の timedOut は直列キューと期限が無くなる。試験は子を stdio pipe で起こし、標準入力を閉じない（閉じると子の fleq の REPL が閉じて止まる）。後始末は標準入力への quit か SIGTERM（D-STOP が子へ送る）で exit を待つ。watch だけを SIGKILL しない（子の fleq が孤児になり表示の port を握ったまま繋ぎ直し続け、後の回が EADDRINUSE で落ちる）",
+        "requirement": "【発注 1】 001 の試験の対応（Q-RW2-SUPERSEDE）: reconstruction/test/replay-watch/watch.test.ts を作り直す。T01（注入→表示→保存）は書き直して P3-RW2-T01、T02（Origin）・T03（Host）・T04（413）・T05（typeInvalid）・T06（WS の Origin 付き upgrade）は同じ振る舞いを新しい単一の port で確かめて P3-RW2-T02〜T06、T09（SIGINT の停止）は REPL の quit で子が止まり watch も終わる P3-RW2-T07 に替え、T12（ping）は P3-RW2-T08、T13（outIsProduction）は fleq の一時 directory の守りの P3-RW2-T09 に替え、T14（不正な入力で落ちない）は P3-RW2-T10。T10 が見ていた current の置き換えと T11 が見ていた host の繋ぎ直しは P3-RW2-T06 へ移し、ほかは消す: T07（reservedPort）・T08（outNotEmpty）は flag が無くなり、T10 の停止中の 503 と T11 の 10 秒の timedOut は直列キューと期限が無くなる。試験は子を stdio pipe で起こし、標準入力を閉じない（閉じると子の fleq の REPL が閉じて止まる）。後始末は標準入力への quit か SIGTERM（D-STOP が子へ送る）で exit を待つ。watch だけを SIGKILL しない（子の fleq が孤児になり表示の port を握ったまま繋ぎ直し続け、後の回が EADDRINUSE で落ちる）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-replay-watch.json"
         ]
@@ -579,7 +579,7 @@
           "P3-RW2-AC03",
           "reconstruction/src/host/host.ts"
         ],
-        "behavior": "契約境界（001 の T06）。同じ port へ ws の client で origin http://evil.example を付けて繋ぐと、unexpected-response の status 401 になる（任意の error を合格にしない）。続けて、current を奪う前に固有の報（T01 と別の ReportDateTime の VXSE53）を 1 本注入し、それが /snapshot に出たことで host の接続を確かめる（起動直後の最初の接続を繋ぎ直しと取り違えないため）。その後に Origin を付けずに繋ぐと start frame（type start）を受け（001 の T10 が見ていた current の置き換え）、15 秒以内にその接続が watch に閉じられる（host が 5 秒で繋ぎ直して current を取り返す、host.ts:659。001 の T11 が見ていた繋ぎ直し）。その後の POST /inject は 200 sent"
+        "behavior": "契約境界（001 の T06）。同じ port へ ws の client で origin http://evil.example を付けて繋ぐと、unexpected-response の status 401 になる（任意の error を合格にしない）。続けて、current を奪う前に固有の報（T01 と別の ReportDateTime の VXSE53）を 1 本注入し、それが /snapshot に出たことで host の接続を確かめる（起動直後の最初の接続を繋ぎ直しと取り違えないため）。その後に Origin を付けずに繋ぐと start frame（type start）を受け（001 の T10 が見ていた current の置き換え）、15 秒以内にその接続が watch に閉じられる（host が 5 秒で繋ぎ直して current を取り返す、host.ts:659。001 の T11 が見ていた繋ぎ直し）。その後の POST /inject は 200 sent。繋ぎ直しまでの間に、横から繋いだ相手に ping が 2 回以上届く（P4-TEST-UPKEEP-001 の AC05 (1)）"
       },
       {
         "testId": "P3-RW2-T07",
@@ -596,7 +596,7 @@
           "P3-RW2-AC03",
           "reconstruction/src/host/host.ts"
         ],
-        "behavior": "契約境界（001 の T12。host の 90 秒の切断）。起こして 95 秒待ち（この試験だけ timeout 150 秒）、POST /inject が 200 sent。quit で止めた後、<一時 directory>/fleq-next/diag/ の下のどの file にも connectionLivenessExpired が無い"
+        "behavior": "契約境界（001 の T12。host の 90 秒の切断）。watchPingMs を直に呼び、指定なし・空・1〜30,000 の整数でない値で 30,000、整数ならその値。間隔 1 秒で ping が届く事は P3-RW2-T06 が、90 秒で切る事は P3-C2-T03 が見る（P4-TEST-UPKEEP-001 の AC05 (1)）"
       },
       {
         "testId": "P3-RW2-T09",
@@ -755,7 +755,7 @@
         "cwd": ".",
         "target": "reconstruction/test/",
         "stage": "implementation",
-        "purpose": "全 reconstruction 試験（FLEQ_JMA_CODES を付けない。T15 は skip）。--sequence.shuffle を付けた回も 1 回通す。T08 は 95 秒かかる。T15 は作者の手元と Mac mini で FLEQ_JMA_CODES=<xlsx> を付けて別に回す"
+        "purpose": "全 reconstruction 試験（FLEQ_JMA_CODES を付けない。T15 は skip）。--sequence.shuffle を付けた回も 1 回通す。T15 は作者の手元と Mac mini で FLEQ_JMA_CODES=<xlsx> を付けて別に回す"
       },
       {
         "command": "git diff --check -- <allowed_paths>",

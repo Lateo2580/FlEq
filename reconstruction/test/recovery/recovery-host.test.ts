@@ -68,7 +68,24 @@ vi.mock("../../src/notification-delivery/adapter", async (importOriginal) => ({
 const API_KEY = "KEY-SECRET-REC-HOST";
 const EEW_AT = 1_713_363_299_001; // 37_01_01 VXSE43 ReportDateTime + 1 ms
 const base = performance.now();
-const clock = () => { const monotonicMs = performance.now(); return { wallTimeMs: EEW_AT + Math.trunc(monotonicMs - base), monotonicMs }; };
+// 一覧の間隔（500 ms ごと）と繋ぎ直しの 5 秒を待つ試験は hurry() で始める。試験の時計を実の時間の 10 倍で進め、製品の待ち（setTimeout・setInterval）を
+// 実の 2 ms ごとに同じ時刻まで進める（P4-TUK-AC05 (4)）。1 度に大きく進めると、製品の待ちが縮んでも空き（4.9 秒以上）の確かめが通る。
+const RATE = 10, realTimeout = setTimeout;
+let gained = 0, hurriedAt: number | null = null, timersAt = 0;
+const monotonic = () => { const now = performance.now(); return now + gained + (hurriedAt == null ? 0 : (now - hurriedAt) * (RATE - 1)); };
+const clock = () => { const monotonicMs = monotonic(); return { wallTimeMs: EEW_AT + Math.trunc(monotonicMs - base), monotonicMs }; };
+function hurry(): void {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+  timersAt = Math.trunc(monotonic());
+  hurriedAt = performance.now();
+}
+async function pause(): Promise<void> {
+  await new Promise((done) => realTimeout(done, hurriedAt == null ? 20 : 2));
+  if (hurriedAt == null) return;
+  const now = Math.trunc(monotonic());
+  vi.advanceTimersByTime(now - timersAt);
+  timersAt = now;
+}
 const MINUTE = 60_000, DAY = 24 * 60 * MINUTE;
 const real = JSON.parse(readFileSync("test/fixtures/rest/telegram-list-vtse41-real.json", "utf8")).items[0];
 const vxse43 = readFileSync("test/fixtures/37_01_01_240613_VXSE43.xml", "utf8");
@@ -85,6 +102,10 @@ const page = (items: readonly unknown[], nextToken?: string): Reply =>
 
 const cleanups: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
+  // 時計は戻さず、進んだ所から実の速さに戻す。
+  gained = monotonic() - performance.now();
+  hurriedAt = null;
+  vi.useRealTimers();
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
   https.handle = null; serial = 0; // 本文の path の期待は試験ごとに id 1 から数える（shuffle で順が変わっても同じ id）
   https.paths.length = 0;
@@ -97,7 +118,7 @@ async function until(condition: () => boolean | Promise<boolean>, milliseconds =
   const end = performance.now() + milliseconds;
   while (!(await condition())) {
     if (performance.now() > end) throw new Error("condition not reached");
-    await new Promise((done) => setTimeout(done, 20));
+    await pause();
   }
 }
 
@@ -143,6 +164,7 @@ const liveEew = () => JSON.stringify({ type: "data", version: "2.0", classificat
 
 describe("P3-REC-T08 acceptance: the startup digest reaches the snapshot (AC15, AC04)", () => {
   it("heads after the start, overflow by type within 16,384 bytes, a failed unit without a count; no mailbox input; live goes on", async () => {
+    hurry();
     const startedAt = clock().wallTimeMs;
     https.handle = (url) => {
       // 【発注 3】起動の辿りの後に U-T の本文（EventID ごとの最新の 1 件）を取る。応答は試験が start の処理の後に返す（印の直し）。
@@ -235,6 +257,7 @@ describe("P3-REC-T01 contractBoundary (host side): stop ends the walk (AC03 (6))
 
 describe("P3-REC-T09 acceptance (host side): the card from the frames, only with EEW subscribed (AC14 (1)(3)), and H41 after the walk (AC13 (5))", () => {
   it("a ping before the cut starts the card, the start of the new WS ends it; H41 seeded by classification once the walk ended", async () => {
+    hurry();
     https.handle = () => page([]);
     const { host, sockets } = await start(["telegram.earthquake", "eew.forecast"]);
     await until(() => https.urls.some((url) => url.searchParams.get("classification") === "telegram.earthquake"));
@@ -251,18 +274,21 @@ describe("P3-REC-T09 acceptance (host side): the card from the frames, only with
   });
 
   it("without eew.* in the subscription no card is made", async () => {
+    hurry();
     https.handle = () => page([]);
     const { host, sockets } = await start(["telegram.volcano"]);
     sockets[0].terminate();
     await until(() => sockets.length === 2);
     await until(async () => (await snapshot(host.displayPort)).connection.state === "connected");
-    await new Promise((done) => setTimeout(done, 1_200));
+    const waited = clock().monotonicMs + 1_200;
+    await until(() => clock().monotonicMs >= waited);
     expect((await snapshot(host.displayPort)).recovery.eewUnverified).toBeNull();
   });
 });
 
 describe("P3-REC-T08 acceptance (Q-REC-PRECHECK-10 N2・N3): the startup digest keeps 7 days past the N2 window (AC02 (8), AC15 (1))", () => {
   it("with no saved state, U-B heads 8 hours and 1 day old both reach the digest, and only the 8-hour one is fetched as a body", async () => {
+    hurry();
     const startedAt = clock().wallTimeMs;
     // subject（operation/型/EventID）の違う 2 件。U-B の N2 の窓は 9 時間。
     const bulletin = (receivedAtMs: number, headline: string, eventId: string) => {

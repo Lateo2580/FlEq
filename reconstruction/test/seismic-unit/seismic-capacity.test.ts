@@ -455,7 +455,12 @@ describe("P3-UNIT-Q-CAPACITY-001 U-Q capacity", () => {
     // (1) N_guard 件の守る地震・pending・守らない記録で器を埋めた state に、最大の実例を守らない報として受けても守る記録は畳まれない。
     const filled: EarthquakeEvent[] = [];
     const base = (): SeismicUnitState => ({ ...world(quakes(N_guard, false), filled), intents: [waiting] });
-    while (generation({ ...base(), earthquakes: [...base().earthquakes, weakN(filled.length)] }) <= L) filled.push(weakN(filled.length));
+    // 入る件数は 1 件の大きさから見積もり、保存の全体を作るのは見積もりと境の前後だけ（P4-TUK-AC06 (1)）。
+    const plus = (count: number) => { const start = base(); return generation({ ...start, earthquakes: [...start.earthquakes,
+      ...Array.from({ length: count }, (_, k) => weakN(filled.length + k))] }); };
+    const one = plus(1), each = plus(2) - one;
+    filled.push(...Array.from({ length: Math.floor((L - one) / each) + 1 }, (_, k) => weakN(k)));
+    expect([plus(0) <= L, plus(1) <= L]).toEqual([true, false]);
     const loose = report(BIG53, Date.parse("2026-07-28T16:35:00+09:00"), "U0001", (xml) => xml.replace(/(<\/CodeDefine>\s*<MaxInt>)7(<\/MaxInt>)/, "$14$2"));
     const before = base(), candidate = eventOf(step(emptyState(), loose).state, "U0001")!;
     expect([generation(before) <= L, generation(before) + sizeOf(candidate) + 1 > L]).toEqual([true, true]);

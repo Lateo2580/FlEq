@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "6c084884ec2bfe61ed1c69c4ae01d301f1c964aff0166b8696ebc60c68a2c4a1",
+    "sha256": "f70018e1a6f94d30d146537a2389bfbb3140ff226b162e80b63803836569f01c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -444,7 +444,7 @@
         "referenceIds": [
           "P3-DC-AC05"
         ],
-        "behavior": "D2=A・区切りの間の退去: U-Qのevent 512件（32-35_01_02_240613_VXSE52の形）の後の513件目で最古のnormalのeventがseismicCapacityEvictedで退去すると、観測の表はそのstepで容量の欠け1（subject・退去の時刻・本来の期限〔報時刻＋24時間〕）を記録し、区切りを待たずに残す。その後に本来の期限が過ぎても欠けは消えない"
+        "behavior": "D2=A・区切りの間の退去: U-Qのevent 512件（32-35_01_02_240613_VXSE52の形）の後の513件目で最古のnormalのeventがseismicCapacityEvictedで退去すると、観測の表はそのstepで容量の欠け1（subject・退去の時刻・本来の期限〔報時刻＋24時間〕）を記録し、区切りを待たずに残す。その後に本来の期限が過ぎても欠けは消えない。上限の少し手前の状態から始め、境の 1 つ手前と境の 2 通は製品の判定で流す（P4-TEST-UPKEEP-001 の AC06 (2)）"
       },
       {
         "testId": "P3-DC-T02",
@@ -470,7 +470,7 @@
         "referenceIds": [
           "P3-DC-AC04"
         ],
-        "behavior": "拒否の2つの量: (a) U-Wのnormalのpartial 384件（15_16_02_251222_VPWW57の官署名を替えた報）の後の新しい官署の報は、入力単位の拒否1（unavailableの印。確認状態のwholeはcapacityExceededにならない） (b) U-Eのfamily 512を10分の内のnormalのEventIDで満たした後の新しいEventIDの報（77_01_01_240613_VXSE45の形）は、入力単位の拒否1で、確認状態のwholeがcapacityExceededのunit×運用区分も1（U-Eには印が無い） (c) (a)と同じ鍵へ続けて2通送ると入力単位の拒否は2、未解消の状態は1のまま"
+        "behavior": "拒否の2つの量: (a) U-Wのnormalのpartial 384件（15_16_02_251222_VPWW57の官署名を替えた報）の後の新しい官署の報は、入力単位の拒否1（unavailableの印。確認状態のwholeはcapacityExceededにならない） (b) U-Eのfamily 512を10分の内のnormalのEventIDで満たした後の新しいEventIDの報（77_01_01_240613_VXSE45の形）は、入力単位の拒否1で、確認状態のwholeがcapacityExceededのunit×運用区分も1（U-Eには印が無い） (c) (a)と同じ鍵へ続けて2通送ると入力単位の拒否は2、未解消の状態は1のまま。上限の少し手前の状態から始め、境の 1 つ手前と境の 2 通は製品の判定で流す（P4-TEST-UPKEEP-001 の AC06 (2)）"
       },
       {
         "testId": "P3-DC-T05",
@@ -511,7 +511,7 @@
         "referenceIds": [
           "P3-DC-AC06"
         ],
-        "behavior": "要約の判定（P3-DC-D-SUMMARYの裁定A'の形）: snapshotでU-Tの分野が要約になったrunはFail、U-WとU-Fだけが要約になったrunは要約の時刻を報告してPass（ほかの条件が満ちていれば）。要約の時刻ごとにU-F・U-Wを除いた合計の印が出る"
+        "behavior": "要約の判定（P3-DC-D-SUMMARYの裁定A'の形）: snapshotでU-Tの分野が要約になったrunはFail、U-WとU-Fだけが要約になったrunは要約の時刻を報告してPass（ほかの条件が満ちていれば）。要約の時刻ごとにU-F・U-Wを除いた合計の印が出る。上限の少し手前の状態から始め、境の 1 つ手前と境の 2 通は製品の判定で流す（P4-TEST-UPKEEP-001 の AC06 (2)）"
       },
       {
         "testId": "P3-DC-T10",

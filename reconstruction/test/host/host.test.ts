@@ -833,17 +833,18 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
     await until(() => server.sockets.length === 2);
   });
 
-  it("P3-C2-T03: a server that never answers the upgrade fails the handshake after 15 s", async () => {
+  it("P3-C2-T03: a server that never answers the upgrade fails the handshake at the limit, and the host gives 15 s", async () => {
     const held: Socket[] = [];
     const tcp = createServer((connection) => { held.push(connection); });
     await new Promise<void>((done) => tcp.listen(0, "127.0.0.1", () => done()));
     cleanups.push(() => new Promise<void>((done) => { for (const connection of held) connection.destroy(); tcp.close(() => done()); }));
-    const begun = performance.now();
+    wsRoute.limitMs = 200;
+    cleanups.push(() => { wsRoute.limitMs = null; wsRoute.limits.length = 0; });
     const error = await startP2Host({ wsUrl: `ws://127.0.0.1:${(tcp.address() as AddressInfo).port}/`, ...(await directories()),
       displayPort: 0, clock, observe: null }).catch((rejected: Error) => rejected);
     expect((error as Error).message).toBe("WebSocket connection failed");
-    expect(performance.now() - begun).toBeGreaterThanOrEqual(14_900);
-  }, 25_000);
+    expect(wsRoute.limits).toEqual([15_000]);
+  });
 
   it("P3-C2-T04: after a reconnect, open alone and a malformed start stay reconnecting; a valid start connects within a tick, recovery unchanged", async () => {
     const server = await localServer();
@@ -1822,12 +1823,19 @@ describe("P3-EEW-DROP43-001 the host does not use VXSE43 while eew.forecast is g
 
 // P3-DE-T01〜T05: host が new WebSocket に渡した URL と protocol を向け直す前の constructor の引数で記録し、127.0.0.1 の試験の server へ向け直す。
 // 書き換えた先は本物の dmdata の host なので、向け直さないと試験が外へ繋ぐ（P3-C2-AC09）。指定の無い試験では素通しで、記録もしない。
-const wsRoute = vi.hoisted(() => ({ to: null as ((url: string) => string) | null, calls: [] as { url: string; protocols: unknown }[] }));
+const wsRoute = vi.hoisted(() => ({ to: null as ((url: string) => string) | null, calls: [] as { url: string; protocols: unknown }[],
+  // P4-TUK-AC05 (3): limitMs のある試験だけ、host が渡した確立待ちの期限を控えて短い値に替える。期限を渡さない host には足さない。
+  limitMs: null as number | null, limits: [] as (number | undefined)[] }));
 vi.mock("ws", async (importOriginal) => {
   const actual = await importOriginal<typeof import("ws")>();
   class WebSocket extends actual.WebSocket {
     constructor(...args: ConstructorParameters<typeof actual.WebSocket>) {
-      const [address, ...rest] = args;
+      const [address, ...rest] = args, options = rest[1];
+      if (wsRoute.limitMs != null) {
+        const given = options != null && "handshakeTimeout" in options ? options.handshakeTimeout : undefined;
+        wsRoute.limits.push(given);
+        if (given != null) rest[1] = { ...options, handshakeTimeout: wsRoute.limitMs };
+      }
       if (wsRoute.to != null) wsRoute.calls.push({ url: String(address), protocols: rest[0] });
       super(wsRoute.to == null ? address : wsRoute.to(String(address)), ...rest);
     }

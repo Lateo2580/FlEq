@@ -13,6 +13,11 @@ import { choices, generateTelegrams } from "../tools/telegram-gen/telegram-gen.m
 const BODY_LIMIT = 8 * 1024 * 1024; // P3-RW2-RES-01
 const GENERATE_LIMIT = 64 * 1024; // P3-RW2-RES-01
 const PING_MS = 30_000; // P3-RW2-DLV-01
+// 試験だけが FLEQ_WATCH_PING_MS で短くする。長くすると host が 90 秒で切り、繋ぎ直すまでに入れた電文が届かないので、範囲の外は 30 秒（P4-TUK-AC05 (1)）。
+export const watchPingMs = (text) => {
+  const ms = /^\d+$/.test(text ?? "") ? Number(text) : 0;
+  return ms >= 1 && ms <= PING_MS ? ms : PING_MS;
+};
 const TYPE_EXACT = /^(V[A-Z]{3}\d{2}|WTJP\d{2})$/;
 const reportMs = (xml) => Date.parse(/<ReportDateTime>([^<]+)</.exec(xml)?.[1] ?? ""); // frames.mjs の ReportDateTime の読みの写し（reportMs は export が無い）
 const FLEQ = fileURLToPath(new URL("./fleq.mjs", import.meta.url));
@@ -309,7 +314,7 @@ export async function runWatch(argv) {
   const pingTimer = setInterval(() => {
     pingId += 1;
     current?.send(JSON.stringify({ type: "ping", pingId: `watch-${pingId}` }), () => {});
-  }, PING_MS);
+  }, watchPingMs(process.env.FLEQ_WATCH_PING_MS));
 
   const directory = mkdtempSync(join(tmpdir(), "fleq-watch-"));
   mkdirSync(join(directory, "fleq-next"));
