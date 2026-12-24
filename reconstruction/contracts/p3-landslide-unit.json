@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d271ae071a22e14a0a192b9f17320e9b44e3cbb",
-    "sha256": "dec0542e93e8f821798d1ff653227d2a52c3075655bad8000d9db370072c8655",
+    "sha256": "06cfa9ac867d04c3eb61124bf287bd6fcc60fc28267147bead50057fa6ed92b7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -688,7 +688,7 @@
       },
       {
         "id": "P3-C10-AC03",
-        "requirement": "版・取消・期限（Q-ENUM.revisionOrder・P3-C10-CANCEL-SCOPE・P3-C10-RETENTION・P3-C10-ACTIVE-EXPIRY）: ReportDateTime→Serial→InfoTypeの優先の順、同じ版の重複はduplicate・食い違いはstale＋landslideRevisionConflict、取消はその官署だけをcancelledにし前の事実を戻さない、記録の無い官署への取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactiveに戻す。inactiveの記録はsourceのReportDateTime+6時間で除き、activeの記録はsourceのReportDateTime+48時間で expired の記憶に移す（通知しない、P3-EF-AC05。P3-C10-ACTIVE-EXPIRY=C）。記録の無い官署に受理の時点で+6時間を過ぎて届いたactive相当の報はactiveにならず、viewに載らず鳴らない。期限は元報の時刻から数え、再起動・再受信で延ばさない（時計の根拠の当て方は P3-EF-AC02）",
+        "requirement": "版・取消・期限（Q-ENUM.revisionOrder・P3-C10-CANCEL-SCOPE・P3-C10-RETENTION・P3-C10-ACTIVE-EXPIRY）: 版の比べと、同じ版の重複・食い違いは Q-ENUM.revisionOrder のとおり、取消はその官署だけをcancelledにし前の事実を戻さない、記録の無い官署への取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactiveに戻す。inactiveの記録はsourceのReportDateTime+6時間で除き、activeの記録はsourceのReportDateTime+48時間で expired の記憶に移す（通知しない、P3-EF-AC05。P3-C10-ACTIVE-EXPIRY=C）。記録の無い官署に受理の時点で+6時間を過ぎて届いたactive相当の報はactiveにならず、viewに載らず鳴らない。期限は元報の時刻から数え、再起動・再受信で延ばさない（時計の根拠の当て方は P3-EF-AC02）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "src/engine/messages/revision-family-registry.ts",
@@ -709,7 +709,7 @@
       },
       {
         "id": "P3-C10-AC05",
-        "requirement": "保存と復元: PersistedLandslideUnitと唯一のcodec（schemaVersion p3-landslide-unit-v6、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-L.persisted・I-U-L.decodeの検査（受理と同じ上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC10に旧データ移行は無い（P3-C10-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報）は復元した記録との差で決め、官署を名前・受信時刻から推測しない（O07）",
+        "requirement": "保存と復元: PersistedLandslideUnitと唯一のcodec（schemaVersion は src/units/landslide/landslide-unit.ts の定数 SCHEMA）、I-U-L.persisted・I-U-L.decodeの検査（受理と同じ上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC10に旧データ移行は無い（P3-C10-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報）は復元した記録との差で決め、官署を名前・受信時刻から推測しない（O07）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -726,7 +726,7 @@
       },
       {
         "id": "P3-C10-AC07",
-        "requirement": "Q-NOTICE土砂分: generationTable・level（P3-C10-NOTICE-LEVELS=B）・overlap・transition・payload・timing・replacement（P3-C10-REPLACEMENT=A）・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ（P3-C10-TRAINING=A）。revisionOnly・duplicate・stale・noChange・期限・記憶だけの取消では作らない。訂正は事実が同じでも作る。記録の無い官署への解除の報（inactiveAdoption）は作る",
+        "requirement": "Q-NOTICE土砂分: generationTable・level（P3-WEATHER-NOTICE-001 の P3-WN-AC08）・overlap・transition・payload・timing・replacement（P3-C10-REPLACEMENT=A）・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ（P3-C10-TRAINING=A）。revisionOnly・duplicate・stale・noChange・期限・記憶だけの取消では作らない。訂正・解除・記録の無い官署への解除の報は、generationTable の改訂の字（P3-WN-AC08 の (2)）のとおり",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "docs/specs/sound-design-system.md",
@@ -746,7 +746,7 @@
       },
       {
         "id": "P3-C10-AC09",
-        "requirement": "corpus: expectedDecisionsの10 step（expected:O01:81〜85、O03:26、O07:46・49・50・53）を履歴oracleで通す。O01:80〜85は発表→同一revision訂正（事実が同じでも通知）→取消→重複→遅着、O07:45〜53は保存→復元→直後の訂正→取消→保存→復元→旧報で、restart・saveの制御stepを同じ系列で確かめる。O03:25・26は実配信の解除の報（Body/Warningの解除の区域はKind/Code 29のままStatus=解除）を記録の無い官署へ受ける。訂正・取消はsynthetic（発注前点検 2026-10-10、Q-C10-PRECHECK）。続報（引上げ・引下げ・事実の同じ報・全解除）と別の官署はsequencesに足さず、T02・T03が試験内の入力で確かめる。E13: fixtureIdsの全正常の土砂fixtureで、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。Q-LIMITの境界入力は試験内で作る（fixtureなし）。unmetを免除しない",
+        "requirement": "corpus: expectedDecisionsの10 step（expected:O01:81〜85、O03:26、O07:46・49・50・53）を履歴oracleで通す。O01:80〜85は発表→同一revision訂正（通知の有無は expected:O01:82 の期待と P3-WN-AC08）→取消→重複→遅着、O07:45〜53は保存→復元→直後の訂正→取消→保存→復元→旧報で、restart・saveの制御stepを同じ系列で確かめる。O03:25・26は実配信の解除の報（Body/Warningの解除の区域はKind/Code 29のままStatus=解除）を記録の無い官署へ受ける。訂正・取消はsynthetic（発注前点検 2026-10-10、Q-C10-PRECHECK）。続報（引上げ・引下げ・事実の同じ報・全解除）と別の官署はsequencesに足さず、T02・T03が試験内の入力で確かめる。E13: fixtureIdsの全正常の土砂fixtureで、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。Q-LIMITの境界入力は試験内で作る（fixtureなし）。unmetを免除しない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O01:82",
@@ -779,7 +779,7 @@
       },
       {
         "id": "P3-C10-AC13",
-        "requirement": "E22のU-L範囲をP3-C10-N2で固定し（VPWW56 の官署ごとの最新、窓 54 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: 区域ごとの段が取り直しの起点（P3-UNIT-L-002・P3-H27-LIVE-UNITS-001 で採用の直前の live、live に記録が無ければ起点）より上がった官署のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は p3-landslide-unit-v8〔v7 は捨ててよい版〕。受入は P3-C10-T10・P3-REC-T15。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
+        "requirement": "E22のU-L範囲をP3-C10-N2で固定し（VPWW56 の官署ごとの最新、窓 54 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: 区域ごとの段が取り直しの起点（P3-UNIT-L-002・P3-H27-LIVE-UNITS-001 で採用の直前の live、live に記録が無ければ起点）より上がった官署のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は src/units/landslide/landslide-unit.ts の定数 SCHEMA。受入は P3-C10-T10・P3-REC-T15。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md"
@@ -833,7 +833,7 @@
         "referenceIds": [
           "P3-C10-AC07"
         ],
-        "behavior": "Q-NOTICEの各機会とlevelの表（P3-C10-NOTICE-LEVELS=Bの表。15_16_01のwarning、引下げだけの報、新しい区域だけの報、全解除、記録の無い官署・記憶だけの取消の官署への解除、endedの官署への解除の報では作らない、表に無いcode）、revisionOnly・noChangeで作らない、訂正は事実が同じでも作る、記憶だけの取消で作らない、一入力1 intent/channel、置換（同じsubject・channel、取消の全channel）、title・bodyの組み方、満杯での扱い、intentUpdate（更新で終端にした記録を期限前の回収で消さない）、training/testのdesktopだけ、recovery未適用、復元直後の続報"
+        "behavior": "Q-NOTICEの各機会とlevelの表（P3-WN-AC08 の表。15_16_01のwarning、引下げだけの報、新しい区域だけの報、全解除、記録の無い官署・記憶だけの取消の官署への解除、endedの官署への解除の報では作らない、表に無いcode）、revisionOnly・noChangeで作らない、事実の同じ訂正と解除では作らない（P3-WN-AC08 の (2)）、記憶だけの取消で作らない、一入力1 intent/channel、置換（同じsubject・channel、取消の全channel）、title・bodyの組み方、満杯での扱い、intentUpdate（更新で終端にした記録を期限前の回収で消さない）、training/testのdesktopだけ、recovery未適用、復元直後の続報"
       },
       {
         "testId": "P3-C10-T07",

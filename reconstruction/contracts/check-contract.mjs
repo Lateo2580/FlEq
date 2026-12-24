@@ -103,7 +103,7 @@ try {
         'dependsOnContractIds', 'publicTypes', 'publicFunctions', 'allowedDependencies',
         'fixtureIds', 'sequenceIds', 'persistenceUnits', 'persistedFields', 'nonPersistedFields',
         'outOfScope', 'artifactRequirements',
-      ]) strings(contract[field], `${name}: ${field}`, ['readPaths', 'allowedPaths', 'moduleIds', 'publicTypes', 'fixtureIds', 'sequenceIds', 'outOfScope', 'artifactRequirements'].includes(field));
+      ]) strings(contract[field], `${name}: ${field}`, ['readPaths', 'allowedPaths', 'outOfScope', 'artifactRequirements'].includes(field));
       assert.ok(contract.workDeadline === null || (typeof contract.workDeadline === 'string' && contract.workDeadline.trim()), `${name}: workDeadline`);
       for (const field of [
         'expectedDecisions', 'expectationEvidence', 'semanticDeadlines', 'deliveryDeadlines',

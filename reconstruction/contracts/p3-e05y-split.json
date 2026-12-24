@@ -1,9 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "444de1a7cb8a90ecc7cfe150e91d742936508cae",
-    "sha256": "bdc9a85113d8608a52e72d370f3b754e1739473622e338f9f5ddc87de93e4b1c",
+    "sha256": "5f0ec1948cb6f772faedae25b1c6d9f79f3b070ecb1632479a614c5dcdc8d942",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-E05S-SHAPE",
@@ -259,116 +259,70 @@
         "id": "P3-E05S-AC01",
         "requirement": "窓の口（windows.mjs、作者裁定P3-E05S-SHAPE=B）: (1) 窓は2種。e05s-y-run<k>（上乗せ＋probe: TYPHOONのE05Y_LOADを混ぜた負荷Pのpump）と、e05s-p-run<k>（対照＋probe: 上乗せの無い負荷Pのpump。作者裁定P3-E05S-CONTROL=A）。k＝1〜3（作者裁定P3-E05S-RUNS=A）で、run数はwindows.mjsの定数（manifestのhealth.runCountを読まない）。idはe02-・e05c-・e05y-で始めない（e02VerdictがE02の判定に入れず、P3-E05C-T03・P3-E05Y-T01の予備の並びの期待を変えない） (2) 中身はe02Window（load P）の経路を使い回す: 同じopenHost（mem行1秒）・fill leaveRoomForP（blockAtExpiry）・通知の静まり待ち・E02のclient（manifestのhealthの件数、予備は--e02-count）・summarizeE05・expirySplitとcurrentsExpiredAtMeasure。e02Windowの第4引数に本契約の印（e05s-yとe05s-pの2つ。分類の窓のobserve・gcとE05Y.markのどれとも違う値）を渡す。probeはopenE02Hostの既存の経路で入る（印がnullでもE05Y.markでもないのでpreloadのFLEQ_MEM_OUTが付き、『gc』でないので--expose-gc・FLEQ_MEM_GC・SIGUSR2は付かない。観測だけ、作者裁定P3-E05S-GC=A）。openE02Hostは変えない (3) pump: 測定の間に呼ぶpumpは1本。e05yPumpに省略可の引数（上乗せのReplayLoad、既定はE05Y_LOAD）を足し、e05s-yはE05Y_LOAD、e05s-pは上乗せ無し（replayPumpの第5引数を渡さない）で作る。どちらもstartHr（予定時刻の起点）と周ごとの305,612msのVPWS50の入力を拾う。e05y-Pの窓のpumpと送る列は変えない (4) 結果の分岐: probeとpumpの両方がある窓は本契約のoutcome（AC02）へ渡す。e05cOutcome・e05yOutcomeとその結果のfileの中身は変えない（e05yOutcomeの集計〔入力の行・成立の確かめ・区間〕は共有の関数へ切り出してよい） (5) idの付け方: e02Windowの326行のidの式は他の契約（TYPHOON）が引くので変えない。本契約の印のときの窓のid（返すobjectのid、hostReportsの窓の名、outcomeのauxのfile名）は、どの契約も引かない行（AC06②）で本契約のidに替える。無いと: e05y-Pと素のE05-PをE05-Pと同じ条件で、threadごとの値を付けて測れず、山の時刻の内訳を出せない【P3-E05Y-CONTROLDT-001 で改訂: e05s-y の上乗せの 3 通も、Control/DateTime を送った時刻の秒へ置く（overlayFrame、e05y-P と同じ規則）】",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/windows.mjs:323 «78045dc3d8f5cae9»",
-          "reconstruction/test/eew-e01/windows.mjs:326 «0bfe73367ddbae5f»",
-          "reconstruction/test/eew-e01/windows.mjs:330 «9e31ff8274e72b3b»",
-          "reconstruction/test/eew-e01/windows.mjs:337 «f0057eec4fcd6102»",
-          "reconstruction/test/eew-e01/windows.mjs:342 «a7f824cb23d0bc5f»",
-          "reconstruction/test/eew-e01/windows.mjs:358 «660a5146845db720»",
-          "reconstruction/test/eew-e01/windows.mjs:848 «d6c4dc32e85303e6»",
-          "reconstruction/test/eew-e01/windows.mjs:851 «10891756dd1d08a7»",
-          "reconstruction/test/eew-e01/windows.mjs:853 «c8ddee6221b2749b»",
-          "reconstruction/test/eew-e01/windows.mjs:920 «9fdf399673b3bbe9»",
-          "reconstruction/test/eew-e01/windows.mjs:931 «f2150d22da331800»",
-          "reconstruction/test/eew-e01/p3.test.ts:544 «faa0101f7009913f»",
-          "reconstruction/test/eew-e01/p3.test.ts:557 «f2f67f0ac211fdbb»",
-          "reconstruction/test/eew-e01/run.mjs:204 «4c433595b5674dc8»"
+          "reconstruction/test/eew-e01/windows.mjs",
+          "reconstruction/test/eew-e01/p3.test.ts",
+          "reconstruction/test/eew-e01/run.mjs"
         ]
       },
       {
         "id": "P3-E05S-AC02",
         "requirement": "区間と内訳（windows.mjs）: (1) 区間: 周c（c＝0,1,…）ごとに、始まり＝予定時刻（host.hostMs(startHr＋c×360,000＋300,121)）、終わり＝その周の305,612msのVPWS50のprocessingの行の終わり＋15,000ms（P3-E05Y-AC05(2)と同じ長さ）。TYPHOONの区間の始まりは上乗せの1通目を送った時刻（予定からの遅れ45〜97ms）だが、e05s-pには上乗せが無いので、両方の窓を予定時刻にそろえる。始まりが測定の窓（E02のclientのstart〜end、hostの時計）の中にあり、終わりがnullか測定の窓の中にある区間だけを出す（周0と周1。周2の約1,020秒は測定の終わりの後）。VPWS50のprocessingの行が無い区間は終わりをnullにし、statusをnoPeakEndにして残す (2) probeの行: 4 thread（publisher・urgent・weatherCurrent・deferred）の<memOut>.<place>.jsonlのk＝memの行（rss・heapUsed・heapTotal・external・arrayBuffers）とk＝gcの行（GCの始まりatMsと所要）を、窓の終わりに1回だけ1行ずつ読む（readProbeRowsと同じ形。時刻はpublisherの基準＝hostの時計） (3) 区間ごとの値（exportする純粋な関数）: 山t_p＝区間の中のpublisherの行でrssが最大の行（同じ値なら早い方）、床t_f＝区間の始まりの前30,000msのpublisherの行でrssが最小の行（同じ値なら遅い方＝区間の始まりに近い方）。時刻tの各threadの値はt以前で最新の行（publisherはその行自身）から取り、行の古さ（t−atMs）を出す。threadごとにU＝heapUsed、V＝heapTotal−heapUsed、X＝external（arrayBuffersは内数で別に出す）、O＝publisherのrss−4 threadのΣ(U＋V＋X)（未説明の残差）。E＝rss(t_p)−rss(t_f)、threadごとのΔU・ΔV・ΔX・ΔA（arrayBuffers）とΔOは t_pの値−t_fの値 (4) 帰属の未確認（既にある行の照合だけで決める。観測の間隔は短くしない）: probeはthreadのtimerで動き、同期の処理やGCの間は行を採れない（P3-E05S-CODE-READ(9)）。ownerの各threadについて、t_pかt_fで、採った行の時刻からtまでの間（atMs＜始まり≤t）に、そのthreadの処理の始まり（processingの行のstartedMonotonicMsで、その入力の実行場所〔投入側のplaceOf〕がそのthread）か、そのthreadのGCの始まり（probeのk＝gcの行のatMs）があれば、そのthreadの値を未確認（busy。処理のinputIdかGCの種類と時刻を残す）にする。採った行の時刻より前に始まった処理・GCは、行がその後の値なので印を付けない（processingの終わりはpublisherが返信を反映した時刻で、ownerの終わりより遅いため、終わりでは照らさない） (5) 区間のstatus（上から最初に当たるもの）: rowsMissing（t以前の行が無いthreadがある）、noPeakEnd、stale（どれかのthreadのt_pかt_fの行の古さが1,000msを超える）、busy（(4)の未確認のthreadがある）、それ以外はok。区間のstatusは、どれか1つのthreadでもokでなければ非okの意味のまま。busyの印と行の古さはthreadごとに出す。ほかに区間にdeferredStatus（deferredの側だけの成否）を出す: rowsMissing（t_pかt_fのpublisherの行か、t以前のdeferredの行が無い）、noPeakEnd、stale（deferredのt_pかt_fの行の古さが1,000msを超える）、busy（deferredに(4)の印がある）、それ以外はok（作者裁定B、Q-E05S-PRELIM1）。無いと: weatherCurrentだけがbusyの区間で、deferred自身の値で決まるS1まで未確認になり、AC05(2)のdだけの判定に要るdeferredの成否を結果から引けない。別に、g＝同じ区間のmem行〔1秒〕の最大RSS−t_pのprobeのrss（負なら0）を出す。gは2つの観測の系列で観測した最大RSSの食い違いの量で、真の頂点との差の上限ではない（g＝0は、この2つの系列では取り逃しを検出しなかったという意味に限る）。g＞0の区間には『頂点の帰属は未確定（取り逃し）』の印を付ける（statusは変えない。扱いはAC05(3)②）（分類の窓のJ0の形） (6) 結果: aux-<id>.json（sealAux）に、contractId、定数（行の間隔200ms・床の30,000ms・古さの1,000ms・区間の始まりのoffset 300,121ms・VPWS50のoffset 305,612ms・終わりの15,000ms・run数）、measureHostMs、threadごとの行の数・最大の間隔・最後の行の時刻とownerのwrittenの時刻、区間の列（周・始まり・終わり・VPWS50のinputId・充填の失効の前／後／またぐ・status・t_pとt_fの時刻とrss・t_pの測定の開始からの経過とVPWS50の処理の終わりからの経過・E・threadごとのt_pとt_fの値と差と古さとbusyの印・deferredStatus・Oの値と差・同じ区間のmem行の最大RSSとその時刻・取り逃しの幅g）、窓の中のpublisherの行の最大rssとその時刻とどの区間の中か（無ければ区間外）、e05（summarizeE05）・e02（summarizeHealthE02）・expirySplit・fill・hostReports（どれも報告だけ）を書く。e05s-yにはさらに、TYPHOONのaux-e05yと同じ形の上乗せのReplayLoad・上乗せの入力の行（待ち・処理・decode）・成立の確かめ（P3-E05Y-AC02(6)の①〜⑤と同じ規則）を書く。result-e02・aux-e05・aux-e05y・aux-e05cのfileは書かない (7) 窓のstatus: 次の全部ならN/A、そうでなければ未確認（予備は既存のoutcomeどおり未確認）: 4 threadの行があり、publisherの最後の行が測定の終わり−1,000ms以後、ownerのwrittenが測定の終わり−500ms以後（P3-E05C-AC04(4)と同じ）、周0の区間が出ている、e05s-yでは成立の確かめが通る、e05s-pでは上乗せを送っていない（e05yPumpのsentが0件）。区間のstatusがokでなくても窓のstatusは変えない（区間の判定はAC05のS0）。E02・E05のPass・Failはstatusにもstatusesにも出さない。ownerHeapの行（deadlineDone、1秒、heapUsed・externalだけ）はhostReportsの報告のままで判定に使わない。無いと: 山の時刻のthreadごとの内訳と、それが窓の行で成り立ったかを、結果の後に決めることになる",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/probe-preload.mjs:13 «d7882b5a642ce115»",
-          "reconstruction/test/eew-e01/probe-preload.mjs:81 «ef852d3cdb783aa6»",
-          "reconstruction/test/eew-e01/probe-preload.mjs:146 «902608b1c11eeca6»",
-          "reconstruction/test/eew-e01/probe-preload.mjs:148 «226186f47d027b88»",
-          "reconstruction/test/eew-e01/aux-measures.mjs:550 «9ab3243df5ce8308»",
-          "reconstruction/test/eew-e01/aux-measures.mjs:551 «e40c7e7d4046f079»",
-          "reconstruction/test/eew-e01/windows.mjs:50 «a95cbd5d70e061ec»",
-          "reconstruction/test/eew-e01/windows.mjs:884 «343cd93a4923709c»",
-          "reconstruction/test/eew-e01/windows.mjs:891 «97e2dc4414c399eb»",
-          "reconstruction/test/eew-e01/windows.mjs:892 «3d7035d5d776525a»",
-          "reconstruction/test/eew-e01/windows.mjs:906 «4f56eafe35439ab1»",
-          "reconstruction/test/eew-e01/windows.mjs:940 «24c0a419b1007904»",
-          "reconstruction/test/eew-e01/windows.mjs:998 «d5cf952bd8dd4c9d»",
-          "reconstruction/test/eew-e01/windows.mjs:1023 «1f32d65e0f268a4a»",
-          "reconstruction/test/eew-e01/windows.mjs:445 «3b8fee10d566f286»",
-          "reconstruction/test/eew-e01/windows.mjs:454 «0dbc3151972de33f»",
-          "reconstruction/src/runtime/owner-host.ts:46 «2eff9992cf005cbd»",
-          "reconstruction/src/runtime/owner-host.ts:133 «c5a56e6dd335f94f»",
-          "reconstruction/src/runtime/owner-host.ts:140 «a36e13e3cdc3b833»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/initial-state.json:397 «228d1f5b6eb24d59»",
-          "reconstruction/test/eew-e01/probe-preload.mjs:85 «91469e7116f209bd»",
-          "reconstruction/src/host/host.ts:187 «8eccbc77af0cc99f»",
-          "reconstruction/test/eew-e01/run.mjs:173 «c90fda14b518a2ae»",
-          "reconstruction/test/eew-e01/windows.mjs:927 «ad88bc23b721bcc8»",
-          "reconstruction/contracts/p3-e05p-classify.json:109 «65aa39594f59cdc0»",
-          "reconstruction/test/eew-e01/windows.mjs:1089 «ef177aff8ba5a40a»",
-          "reconstruction/test/eew-e01/windows.mjs:1160 «ad5fedfeff8925de»",
-          "reconstruction/test/eew-e01/windows.mjs:1161 «9bcd9a7bac7347d7»",
-          "reconstruction/test/eew-e01/windows.mjs:1172 «fb9482beb61f99f6»"
+          "reconstruction/test/eew-e01/probe-preload.mjs",
+          "reconstruction/test/eew-e01/aux-measures.mjs",
+          "reconstruction/test/eew-e01/windows.mjs",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/test/eew-e01/evidence/p3-harness/initial-state.json",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/contracts/p3-e05p-classify.json"
         ]
       },
       {
         "id": "P3-E05S-AC03",
         "requirement": "窓を並べる条件（windows.mjsのauxWindows）: manifestのcontractSha256に本契約の鍵（P3-E05Y-SPLIT-001）があるときか、予備（ctx.preliminary）のときだけ、e05s-p-run1・e05s-y-run1・e05s-p-run2・e05s-y-run2・e05s-p-run3・e05s-y-run3の順（runごとに対照が先。予備はctx.runsどおりe05s-p-run1・e05s-y-run1）を並べる。並べる位置は上乗せの窓の要素（830行）の後。今の凍結manifest（C4・C6・MH・分類の窓・木・若い世代の測り直し・上乗せ）の窓の並びは変わらない。無いと: 既存の凍結manifestで窓の並びが変わり、凍結した測定の再実行が別の窓を含む",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/windows.mjs:815 «d329605861c6b221»",
-          "reconstruction/test/eew-e01/windows.mjs:830 «62aed449c8b9699f»"
+          "reconstruction/test/eew-e01/windows.mjs"
         ]
       },
       {
         "id": "P3-E05S-AC04",
         "requirement": "凍結と窓の構成（統合担当）: (1) 新しいmanifestId（例 p3-e05s-<日付>）で凍結する。作り方は上乗せの窓（P3-E05Y-AC04(1)）の型で、上乗せの窓の凍結manifest（evidence/p3-harness/manifest-e05y.json、p3-e05y-20261013）を写し、変えるのはmanifestId、contractSha256（本契約の鍵を足し、全部の鍵の値を凍結の時点の各契約のmeta.sha256で取り直す）、auxiliary.E05.condition（補助の窓の条件: 窓の2種とrun数・順、probe〔4 threadの200ms、観測だけ、強制GCなし〕、区間と床の定義、窓のE02・E05は報告だけで判定はAC05、を文で足す）、smokeConditionDifferences（p3-e05y-20261013からの差の1行）、機械の値（osVersionはos.release()とos.arch()を空白でつないだ値＝preflightと同じ式、device・nodeVersion・chrome.versionは同じ機械の予備のdraftから写す）だけで、sealSelfHashで封じる。sequences.jsonのdigestが変わっていればo09Subset.sequencesSha256も取り直す（MHの凍結の共通の規則、O09の列は写したまま）。置き場はevidence/p3-harness/manifest-e05s.json。frozen.ts・型・trial-setup・initial-stateは変えず、auxiliaryの鍵を増やさない (2) 窓の構成: --manifest <path> --windows e05s-p-run1,e05s-y-run1,e05s-p-run2,e05s-y-run2,e05s-p-run3,e05s-y-run3（交互、作者裁定P3-E05S-CONTROL=A・RUNS=A）。Mac mini（TYPHOONの正式と同じ機械・独立checkout）、通知はreal backendで出力をミュート。E01・e02-P・e05y-P・分類の窓・ownerHeapの窓は入れない (3) 所要の見込み: 1窓約18分、6窓で約2時間。build・予備（AC07）・起動を足す (4) 既存の凍結manifestと版付き結果は書き換えず、結果はwindows/p3-e05s-<日付>の下に置く。凍結から窓の終わりまで測るcheckoutのcommitを変えない。再実行はBlockedの窓だけ。無いと: 条件を決めない窓を結果の後に読むことになる",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-e05y.json:3 «22600f8c069a4987»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-e05y.json:408 «a31ef8ca10a62699»"
+          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-e05y.json"
         ]
       },
       {
         "id": "P3-E05S-AC05",
         "requirement": "判定表と次の手（統合担当。窓を走らせる前に固定し、結果を見てから変えない）: (1) 区間の値: 各窓の区間（AC02(3)）ごとに、D＝deferredのΔU＋ΔV＋ΔX、W＝weatherCurrentの同じ和、R＝publisherとurgentの同じ和、N＝ΔO（未説明の残差の増え）、E＝D＋W＋R＋N。U＋V＝heapTotalなので、heapの中でUとVが入れ替わってもDは動かず、heapTotalの内でresidentになった分はNに入る。比較元は用途で2つに分け、どちらも同じ周のe05s-pの区間から選ぶ: 全thread用（S2〜S6のw・r・n・e）はstatusがokの区間の集合、deferred用（S1とその下位のd）はdeferredStatusがokの区間の集合（上乗せの区間の全体のstatusにはよらない）。どちらの集合でも、3つならEが中央値の区間1つの成分をそのまま使い（成分ごとの中央値は足し算が合わないので取らない）、2つなら成分ごとの平均、1つ以下なら比較元なし。比較元を選ぶEはAC02の区間のeBytes（publisherの山と床のrssの差。ほかのthreadのbusyは混ざらない）。上乗せの窓の区間ごとの差は、d_S1＝D−D_b（deferredのΔU・ΔV・ΔXの差も）をdeferred用の比較元から引き、S1とその下位と(3)①のS1の確かめだけに使う。d_all＝D−D_b（deferredのΔU・ΔV・ΔXの差も）、w＝W−W_b、r＝R−R_b、n＝N−N_b、e＝E−E_bは全thread用の比較元から引き（d_all＋w＋r＋n＝e）、S2〜S6の比・内訳・次の手の候補の選び方にはd_allを使う（_bは比較元、MiB＝1,048,576B）。並べて出す差は3つ: 床の差（rss(t_f)の差と、threadごとのU＋V＋XとOの床の差）、増分の差e、山の絶対値の差（rss(t_p)の差）。ほかに、mem行の山の絶対値の差（区間のmem行の最大どうしの差）と、g（AC02(5)）と全thread用の比較元のg_b（平均のときは平均）を並べる (2) 区間の判定（上から最初に当たる行）: S0 未確認（成立）＝その窓の成立の確かめ（AC02(4)）が通らない。この行には例外が無い／S1 deferredのheapの容量の増加を観測＝上乗せの窓の区間のdeferredStatus（AC02(5)）がokで、deferred用の比較元があり、d_S1≥10MiB（RSSへの寄与とは断定しない）。区間と対照の全体のstatusにはよらない（作者裁定B、Q-E05S-PRELIM1。全体のstatusによる制限を緩めるのはこのS1だけ）。deferredの成分の差（deferred用の比較元から）の最大でS1U（heapUsed）・S1V（heapTotal−heapUsed）・S1X（external）に分け、最大が同値なら両方を併記する。区間の全体のstatusが非okなら、報告に『他のthreadは未確認〔okでないthreadの名と原因〕』を並べる／S0 未確認＝上乗せの窓の区間の全体のstatusがok（AC02(5)。busyを含む）でない、または全thread用の比較元なし（S1に当たらなかった区間。deferredStatusがokでd_S1が出ていれば『deferredの容量の増えは閾値の下、他は未確認』と書く。S2〜S6・未説明の残差・0.5eの判定は全部のthreadが要るので出さない）／S2 区間の中の追加の上昇が小さい＝e＜10MiB（意味はこれに限る。床の差と山の絶対値の差を並べて読む）／S3 weatherCurrent＝w≥0.5e／S4 publisher・urgent＝r≥0.5e／S5 未説明の残差＝n≥0.5e（heapの外〔V8の内部のzone、allocatorが持つpage、native〕か、heapTotalの内でresidentになった分か。nativeへの帰属は確定しない）／S6 混合＝どれにも当たらない（d_all・w・r・nのeに対する比を並べる）。区間の行には判定の境界までの距離（d_S1−10MiB、e−10MiB、w÷e−0.5、r÷e−0.5、n÷e−0.5、最も古い行の古さ−1,000ms）を並べる (3) 頑健さ（未確定の2つ）: ①比較元: (1)の比較元による分類に加えて、対照の区間を1つずつ比較元にした分類も出す。S1かどうかとその下位はdeferred用の集合（deferredStatusがokの対照）の1つずつで、S1でないときのS2〜S6は全thread用の集合（statusがokの対照）の1つずつで確かめる（2つの集合は用途が違い、混ぜない）。どれかで分類（S1の下位を含む）が変われば『未確定（比較元で変わる）』とし、比較元ごとの分類を並べる ②取り逃し: S0〜S6は『probeで実際に採れた頂点（t_p）の分類』で、mem行の頂点の分類ではない。gかg_bが0より大きければ、その区間のmem行の頂点の帰属は一律に『未確定（取り逃し）』とし、観測点の分類（例 観測点ではS1）と並べて書く。取り逃した頂点に、別の時刻（t_p）のheapの内訳を当てはめず、gを成分に配る計算もしない。報告には『mem行のRSSの差〔値〕は観測したが、その頂点の帰属は未確定』と並べる (4) 周の判定（少数の分類も消さない。TYPHOONのFailは3 runのうち1 runの山）: 周0（充填の失効の前。TYPHOONのFailの山）を主とする。上乗せの窓3つの周0の区間について、①多数の分類（2つ以上が同じもの。S1U・S1V・S1XはS1として数え、下位も書く）、②最大RSS（窓全体のmem行の最大）のrunの区間の分類、③少数の分類を必ず並べる。3つの区間の分類（S1の下位と未確定を含む）が全部同じならその分類、1つでも違えば『runの間の混合』とする。どれかの区間が『未確定（取り逃し）』なら、周の報告にもそれを持ち越す。S0が2つ以上なら周0は未確認。周1（失効の後。床に前の周の上乗せの分が残りうる、P3-E05S-CODE-READ(10)）も同じ規則で別に出す。周0と周1が違えば両方の分類と次の手を作者へ出す。周0が未確認なら、原因（行の古さ・busy・行の欠け・比較元・成立の確かめ）を作者へ報告し、作者裁定で本契約を改訂して新しいmanifestIdで測り直す（--windowsで再実行できるのはBlockedだけ） (5) 分類ごとの次の手の候補（P3-E05Y-AC05(3)の②③を土台にし、どれを起こすかは作者裁定。周に『未確定（取り逃し）』があれば、観測点の分類を理由に別のthreadの候補を外さず、②③を含む全部の候補を残す。S0が残る区間がある周でも②③の候補を消さない）: S1V→②deferredのownerにも若い世代の上限（host.tsのresourceLimitsは今weatherCurrentだけ。P3-OWNER-YOUNG-LIMIT-001の型で、値は別の契約で測る。容量の増えがRSSに入っていたかは②の後のE05-Pの測り直しで見る）／S1U→③U-Yの確率の報のdecodeの確保を減らす製品の契約（木の契約P3-XML-TREE-COMPACT-001の型をVPTA50の経路に）を先に、②を次の候補（若い世代の上限は回収を早めうる。残ったheapUsedがGC待ちか生きた値かは本契約では分けない、作者裁定P3-E05S-GC=A）／S1X→③（decodeのBuffer・externalの経路）／S2→区間の中の追加の上昇は対照との差10MiB未満（probeのt_pで）。mem行の山の絶対値の差も並べる。床の差か山の絶対値の差が10MiB以上なら、その差のthreadごとの内訳（周をまたぐ保持、P3-E05S-CODE-READ(10)）を作者に見せて次の手を決める。どちらも10MiB未満なら、上乗せの寄与はこの窓では見えないと報告し、次の手は作者裁定／S3→記録できた点では、U-Yのheapではなく重なったweatherCurrentのheapの容量が上乗せの窓で大きい。取り逃しの未確定が無ければU-Yの製品の直し（③）は候補から外し、weatherCurrentの若い世代の上限（12MB、P3-OWNER-YOUNG-LIMIT-001で導入済み）の今の値の見直しと、E05の上限を瞬間のRSSで測るかを諮ること（P3-E05C-AC03(5)のJ1の③）を候補にする／S4→上乗せの通知と射影（P3-E05P-TYPHOON-001の残存リスク(10)）。候補は通知のbackendをsilentにした上乗せの窓で切り分ける補助の窓／S5→未説明の残差。候補は残差を分ける窓（P3-E05C-AC03(5)のJ3の型の、native・externalの内訳の窓をMac miniとPiで）で、③は残差がdeferredのものと分かってから／S6（1つの区間の中の混合）→その区間でeに対する比（d_all・w・r・n）の大きい2つの成分の分類の候補を並べる／runの間の混合（(4)）→出た全部の分類の候補を並べる／未確定（(3)）→比較元ごとの分類の候補（取り逃しなら全部の候補）を並べ、測り直しを含めて作者が決める (6) 報告に並べるもの: 窓ごとの区間の値の全部（AC02(6)）と判定・距離・3つの差、(3)の比較元ごとの分類、(4)の①②③、上乗せの窓と対照の区間の最大RSS（probeの200msとmem行の1秒）、窓の最大RSSとその区間、窓のE05・E02（報告だけ。probeを足した窓なので、TYPHOONのE05の判定とC14の残存リスク(21)の扱いには使わない） (7) 境界の数（10MiB・0.5、1,000ms、床の30秒、区間の終わりの15秒）は起草時に置いた値で、残存リスク(13)の一括承認で作者が承認した（2026-10-14、Q-E05S-AUTHOR）。10MiBは、正式の対照の最大（390.3MiB）から上限までの余りが約9.7MiBで、それより小さい寄与だけでは越えにくい大きさ。正式の対照の381.7〜390.3MiBは窓全体の最大の幅で、区間の増分の誤差の幅ではない（区間の増分の対照どうしの揺れは(3)で見る）。0.5と1,000msは分類の窓の判定表（P3-E05C-AC03）と同じ。無いと: 結果を見てから分類の線と次の手を引くことになり、同じ結果から別の結論を選べる",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run1.json:162 «63bd858f8b009425»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run2.json:138 «def9f27d751661d7»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run2.json:134 «3aaeb9462dc4454e»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run2.json:162 «62799d68b198a510»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run2.json:164 «8b1176d094624c71»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run2.json:534 «df1f31b642fd2178»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run3.json:162 «4eb5b4adf5720b3b»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run3.json:165 «0cdae978cda5b1a3»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run1.json:12 «b1f033e9eac7ff82»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run2.json:12 «d9a62ba34502ba13»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run3.json:12 «74292976f2514ff4»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run1.json:282 «800eb260738af9a9»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run2.json:282 «5997973ba627266b»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run3.json:282 «2294f65d09bb4021»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/e05y-P-run2.json:156 «c5aa840a80daf90f»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-ownerHeap-run1.json:14 «cf3338851aa56f20»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-ownerHeap-run1.json:169 «70f71f432b49159c»",
-          "reconstruction/contracts/p3-e05p-typhoon.json:282 «4eba5b5216b75213»",
-          "reconstruction/src/host/host.ts:160 «ad74a6b1612d26c0»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:310 «0bce41e8e8220b18»"
+          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run1.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run2.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run3.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run1.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run2.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run3.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/e05y-P-run2.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-ownerHeap-run1.json",
+          "reconstruction/contracts/p3-e05p-typhoon.json",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts"
         ]
       },
       {
         "id": "P3-E05S-AC06",
-        "requirement": "最小実装・最小テスト・計算量・行の約束: reconstructionのゲート一式（tsc 3本・vitest・shuffle・checker 3本）を通す。既存試験の期待値と入力は変えない（変える必要が出たら変えずに止め、試験名・旧の期待・理由を統合担当へ報告する）。追加する試験はtestMappingのT01・T02に限り、1つの振る舞いに1つ。足す仕組みはAC01の印2つと窓の口、AC02の区間の関数1つとoutcome、AC03の並べる条件だけで、probe-preload.mjs・aux-measures.mjs・run.mjs・frozen.ts・draft.mjs・frames.mjs・製品のsrc・契約の型を変えず、設定file・新しいrunner・npm依存を作らない。windows.d.mtsに足すのはAC02(3)の関数の宣言1つ（無いと: T02がtestの型検査を通らず、TYPHOONのT02のようなReflect.getの回り道が要る）。計算量はP3-E05S-RES-02。行の約束: check-contract.mjsは引いた行を行番号とanchorの両方で照合し、anchorの文面が1行だけに合うことも見る。windows.mjsの行は分類の窓（P3-E05P-CLASSIFY-001、14行）・MH（P3-MEASURE-HARNESS-001、11行）・WL2（P3-WEATHER-LIGHT-002、1行）・上乗せの窓（P3-E05P-TYPHOON-001、14行）が引き（異なる行は34、最後は827行）、これらの契約のdigestは凍結manifestに入っているので、そのanchorは書き換えない。そのため ①827行までの行の数を変えない（足さない・消さない）。auxWindowsの新しい要素は上乗せの窓の要素（830行）の後、新しい定数・関数はファイルの末尾に置く ②中身を変えてよいのはどの契約も引かない行だけ（引く行: 29・36・50・66・89・90・180・181・203・207・215・220・290・323・326・330・331・336・353・355・356・357・360・376・442・497・622・647・681・778・814・815・824・827）。変える見込みは328・337・354・358行（idの付け方、pumpの作り方、outcomeの分岐）と、e05yPump・e05yOutcomeの中（900行以後、どの契約も引かない） ③他の契約のanchorの行と同じ文面（前後の空白を除く）の行を足さない ④openE02Host・e05cOutcome・phaseGcとprobe-preload.mjsは変えない ⑤p3.test.tsの行は他の契約は引かない（本契約のAC01が527・540行を引く）。T01・T02は540行より後に足すか、動いた本契約のanchorを⑥で同期する。windows.d.mtsの行はどの契約も引かない ⑥本契約が引く行（evidenceRefs）が実装で動いたら、本契約のanchorと自己digestを同期する。①〜⑤で書けないと分かったら、行を動かさずに止めて統合担当へ報告する",
+        "requirement": "最小実装・最小テスト・計算量・行の約束: reconstructionのゲート一式（tsc 3本・vitest・shuffle・checker 3本）を通す。既存試験の期待値と入力は変えない（変える必要が出たら変えずに止め、試験名・旧の期待・理由を統合担当へ報告する）。追加する試験はtestMappingのT01・T02に限り、1つの振る舞いに1つ。足す仕組みはAC01の印2つと窓の口、AC02の区間の関数1つとoutcome、AC03の並べる条件だけで、probe-preload.mjs・aux-measures.mjs・run.mjs・frozen.ts・draft.mjs・frames.mjs・製品のsrc・契約の型を変えず、設定file・新しいrunner・npm依存を作らない。windows.d.mtsに足すのはAC02(3)の関数の宣言1つ（無いと: T02がtestの型検査を通らず、TYPHOONのT02のようなReflect.getの回り道が要る）。計算量はP3-E05S-RES-02。行の約束: check-contract.mjsは引いた行を行番号とanchorの両方で照合し、anchorの文面が1行だけに合うことも見る。windows.mjsの行は分類の窓（P3-E05P-CLASSIFY-001、14行）・MH（P3-MEASURE-HARNESS-001、11行）・WL2（P3-WEATHER-LIGHT-002、1行）・上乗せの窓（P3-E05P-TYPHOON-001、14行）が引き（異なる行は34、最後は827行）、これらの契約のdigestは凍結manifestに入っているので、そのanchorは書き換えない。そのため ①827行までの行の数を変えない（足さない・消さない）。auxWindowsの新しい要素は上乗せの窓の要素（830行）の後、新しい定数・関数はファイルの末尾に置く ②中身を変えてよいのはどの契約も引かない行だけ（引く行: 29・36・50・66・89・90・180・181・203・207・215・220・290・323・326・330・331・336・353・355・356・357・360・376・442・497・622・647・681・778・814・815・824・827）。変える見込みは328・337・354・358行（idの付け方、pumpの作り方、outcomeの分岐）と、e05yPump・e05yOutcomeの中（900行以後、どの契約も引かない） ③他の契約のanchorの行と同じ文面（前後の空白を除く）の行を足さない ④openE02Host・e05cOutcome・phaseGcとprobe-preload.mjsは変えない ⑤p3.test.tsの行は他の契約は引かない（本契約のAC01が527・540行を引く）。T01・T02は540行より後に足すか、動いた本契約のanchorを⑥で同期する。windows.d.mtsの行はどの契約も引かない ⑥本契約が引く行（evidenceRefs）が実装で動いたら、本契約のanchorと自己digestを同期する。①〜⑤で書けないと分かったら、行を動かさずに止めて統合担当へ報告する。（配送と測定が済んだので、この「行の約束」は 2026-12-24 で終わり。行の引用は file の名前だけにした、P4-CONTRACT-UPKEEP-001 の P4-CU-AC02）",
         "evidenceRefs": [
-          "AGENTS.md:25 «c1288cfa5b0d16dc»",
-          "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
-          "AGENTS.md:27 «2c223bbb66635b53»"
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-E05S-AC07",
         "requirement": "凍結の前の短い予備（統合担当、Mac mini。予備は未確認で、合否にも分類の結論にも使わない）: --preliminary --aux e05s-p-run1,e05s-y-run1 --e02-count 330 --notification real（測定の開始から330秒で、周0の区間〔約300〜321秒〕を含む。予備の通知の既定はsilentなので、正式と同じreal backendを明記する。出力はミュート）で確かめる。(a) 両方の窓で4 threadの行があり、publisherの最後の行とownerのwrittenが測定の終わりに届く（AC02(7)） (b) e05s-yで、周0の上乗せ3通についてP3-E05Y-AC02(6)の①〜⑤が全部通り、診断のjsonl（hostのdirのdiagnostics/）にそのinputIdのWARNが無い。e05s-pで上乗せの送出が0件 (c) 両方の窓で周0の区間が出て、t_pとt_fの行と古さ・busyの印・deferredStatus・gと取り逃しの印が結果にある。周0の区間のdeferredStatusがokでなければ、凍結をいったん止めて作者へ戻す。戻す内容は、okでない区間ごとに、原因の種類（busy・stale・rowsMissing・noPeakEnd）、そのthread、山（t_p）か床（t_f）か、原因のイベント（処理のinputIdとheadType、またはGCの種類と時刻）に固定する。同じ条件のまま凍結へ進むのは、『正式の区間もS0（未確認）になりうることを了承した、続行の裁定』を作者裁定として本契約のquestionResolutionsに記録した後だけ。deferredStatusがokで、ほかのthreadだけがbusy等で区間のstatusが非okなら、凍結へ進んでよい（その事実〔thread・山か床か・原因のイベント〕は報告する。作者裁定B、Q-E05S-PRELIM1） (d) 粗い動作の確認（残存リスク(13)の一括承認で作者が承認した値、Q-E05S-AUTHOR）: e05s-yの周0の区間のmem行の最大RSSが[367.2, 437.5]MiB（TYPHOONの正式の周0の区間の最大387.2〜407.5MiBの下に20・上に30。P3-E05C-PRELIM-BOUNDSと同じ幅）に入り、両方の窓のE02のp99が7.4ms（TYPHOONの正式の6窓の失効の前のp99の最大3.72ms×2）以下。この線は窓が大きく外れていないことを見るだけで、分類できるかの確かめではない。分類できるかは正式の窓で、AC02(4)(5)の標本の条件（busy・staleが無い）と、AC05(3)の比較元で分類が変わらず、取り逃しの未確定が無いことで確かめる（予備の対照は1つなので(3)は見られない）。(a)(b)(d)の前提が外れたら凍結せず作者へ報告する（計画§4.3のNO-GOの扱い）",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/run.mjs:1742 «adc008712a5092a6»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run3.json:137 «800e3564d6680905»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run3.json:404 «8ccedf5453507440»",
-          "reconstruction/test/eew-e01/run.mjs:1595 «18a541ffa699a1f9»"
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05y-P-run3.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-e05y-20261013/results/aux-e05-P-run3.json"
         ]
       }
     ],

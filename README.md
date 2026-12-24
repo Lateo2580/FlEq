@@ -96,6 +96,8 @@ fleq --display
 
 > 気象庁「防災情報 XML フォーマット 技術資料」 (https://xml.kishou.go.jp/tec_material.html) を加工して作成
 
+区域名の表と地図のデータ (`reconstruction/assets/gis/`) は、気象庁の個別コード表と GIS データを加工して作成しています。入手元・版・加工の道具は `reconstruction/assets/gis/manifest.json` に書いています。
+
 ## ライセンス
 
 MIT

@@ -1,9 +1,9 @@
 {
   "meta": {
     "draftedFromOid": "f130ed396687593783f92e10757ef9863dea0bc2",
-    "sha256": "1c56d567d909786e7f9dfd7762e61f0469bcb23384dc89257e4a833295c48c21",
+    "sha256": "0b15844a82d13df4d8a0f6eb588fd8018d45bd43984bd13709b0e71fa09c1f87",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
-    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-E05Y-FREQ",
@@ -218,102 +218,72 @@
         "id": "P3-E05Y-AC01",
         "requirement": "上乗せの負荷（windows.mjsの定数1つ）: replayLoad（frames.mjs、speedup 1）で作るReplayLoadで、eventsは76_01_01_200630_VPTA50・76_01_02_260531_VPTA50・76_01_03_260602_VPTA50の3通をこの順に、offsetは作者裁定P3-E05Y-PLACE=Aの300,121・302,121・304,121ms、windowMsは360,000ms（負荷PのdurationMsと同じ）。idは負荷Pと区別できる名前（例 P-typhoon）。投入はloadEventsとreplayPumpの既存の経路（sha256の照合、報告時刻を投入時点の壁時計へ平行移動、headTypeはfixtureの名前からVPTA50）で、fixtureのbytesを書き換える規則を足さない。送出は1本のpumpで行う: windows.mjsのreplayPumpに省略可の第5引数（上乗せのReplayLoad）を足し、あれば2つのloadEventsをoffsetの昇順に混ぜた1つの列（同じoffsetなら負荷Pを先）を1つのcursorで、負荷PのdurationMsの周期でくり返し送る。上乗せのdurationMsが負荷P（manifestのloads.P.durationMs）と違えば例外で止める（周期がずれると上乗せがPの別の位置に重なる）。引数が無いときの振る舞い（既存の呼び出し、run.mjsを含む）は変えない。2本のpumpを同じ起点で回す形は採らない（呼び出しが遅れると、Pの305,612msが上乗せの300,121〜304,121msより先に送られうる。独立レビューで再現）。結果に上乗せのReplayLoad（id・ordering・offsetsMs・durationMs・sha256）を写す。無いと: 負荷PにVPTA50が入らず、U-Yの確率の報の処理がE05の最大RSSに寄与するかを測れない（C14の残存リスク(21)）【P3-E05Y-CONTROLDT-001 で改訂: 上乗せの 3 通だけ、平行移動の後に Control/DateTime（最初の DateTime）を送った時刻の秒へ置き換える規則を windows.mjs の overlayFrame に足した。fixture の file・E05Y_LOAD・offset は変えない】",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/frames.mjs:84 «93505a8fdec09b3e»",
-          "reconstruction/test/eew-e01/frames.mjs:96 «f1f80a8f28c7eae4»",
-          "reconstruction/test/eew-e01/frames.mjs:99 «5e33372db55faf23»",
-          "reconstruction/test/eew-e01/frames.mjs:111 «f2449f595eb3794e»",
-          "reconstruction/test/eew-e01/windows.mjs:29 «01d3e3a519f9df42»",
-          "reconstruction/test/eew-e01/windows.mjs:36 «a33b4302cd5c4a7b»",
-          "reconstruction/test/eew-e01/draft.mjs:168 «533540ee64cbe7c1»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-wyl-e05p.json:160 «5b5169ee7d9ed3e8»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/initial-state.json:169 «6610a5da1ee5b6d7»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/initial-state.json:170 «9974ccaeff79f105»",
-          "reconstruction/tools/corpus/manifest.json:121 «310ce4d037ab461d»",
-          "reconstruction/tools/corpus/manifest.json:122 «d0e2bba4a981742a»",
-          "reconstruction/tools/corpus/manifest.json:123 «060d5a2a2261a1df»",
-          "reconstruction/src/runtime/unit-coverage.ts:104 «06e36402492e327e»",
-          "reconstruction/src/runtime/unit-coverage.ts:17 «edddd5a2cb786e2f»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:137 «ff1294857dea68be»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:357 «3ca4da5b4c8b2813»"
+          "reconstruction/test/eew-e01/frames.mjs",
+          "reconstruction/test/eew-e01/windows.mjs",
+          "reconstruction/test/eew-e01/draft.mjs",
+          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-wyl-e05p.json",
+          "reconstruction/test/eew-e01/evidence/p3-harness/initial-state.json",
+          "reconstruction/tools/corpus/manifest.json",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts"
         ]
       },
       {
         "id": "P3-E05Y-AC02",
         "requirement": "窓（windows.mjs）: (1) 窓のidはe05y-P-run<k>（k＝1〜3）。窓の数3はwindows.mjsの定数（manifestのhealth.runCountと同じ3だが、その値を読まない）。idはe02-で始めない（e02VerdictがE02の判定に入れない） (2) 中身はe02Window（load P）の経路を使い回す: 同じopenHost（mem行1秒）・fill leaveRoomForP（blockAtExpiry）・通知の静まり待ち・P負荷のreplayPump・E02のclient（manifestのhealthの件数、予備は--e02-count）・summarizeE05・expirySplitとcurrentsExpiredAtMeasure。足すのは、上乗せのReplayLoadを第5引数で渡したP負荷のreplayPump（AC01、測定の間に呼ぶpumpは1本）と結果だけで、e02Windowの関数を丸ごと複製しない。e02Windowの引数（323行）とpumpの呼び出し（336行）は分類の窓が引く行なので変えず、上乗せの窓の区別とpumpの差し替えはAC06の行の約束の書き方による (3) 判定: 2つを書き分ける。生のE05はsummarizeE05（load P、上限400MiB）のstatus（上限を越えればFail、欠測なら未確認、それ以外はPass）。runの判定は、(6)の確かめが通らなければ未確認、通れば生のE05のまま。結果のstatuses.E05は生のE05、窓のstatusはrunの判定。E02は報告だけで、statusesにはE05だけを入れる（予備は既存のoutcomeどおり未確認に倒し、判定はjudgedStatusesへ） (4) 結果: aux-e05y-P-run<k>.json（sealAux）に、e05（summarizeE05の値）、e02（summarizeHealthE02の値、報告だけ）、expirySplit、hostReports（ownerHeapのplaceごとの生涯の最大を含む。充填の山を拾いうる）、上乗せのReplayLoad（AC01）、上乗せで送った入力の行（inputId・fixture・周の番号・予定時刻〔startHr＋周×durationMs＋offset〕と送った時刻・遅れ・測定の窓の中か。時刻はどちらもhost.hostMs(injectedHrMs)の形でhostの時計にそろえる）と、その入力ごとの待ち・処理・decodeの時間を書く。待ちはT2−T1（enqueueからownerの開始まで、publisherの時計）、処理はprocessingの行の始まりから終わり（ownerの開始からpublisherが返信を反映し終えるまでで、返信の待ち・射影・publishを含み、deferredの中の処理だけではない）、decodeはそのinputIdのdecodeの行の始まりから終わり。ほかに、上乗せの束（周ごとの3通）ごとに充填の失効（expirySplitの失効の時刻）の前か後か、最大RSSのmem行の時刻（perfNowMs）と測定の開始（hostMsOf(start.hrtimeNs)）からの経過、AC05(2)の区間ごとの最大RSSとrunの最大RSSがどの区間にあるか（無ければ区間外）、測定の窓の中のdeferredのownerHeapの最大と区間ごとのdeferredのownerHeapの最大、(6)の確かめの結果を書く。これらの値はwindows.mjsの中で記録を1回なめて出す（aux-measures.mjsに新しい関数を足さない）。処理の行が無い入力（測定の終わりの後に送った等）はnullで残し、数えて出す。e02Windowのresult-e02・aux-e05のfileは書かない (5) 確率の報の入力ごとの値は報告だけで判定しない（C14の残存リスク(14)の観測。約160msの線の扱いはC14のP3-C14-INTERFERENCE-OVER=Aのまま、PiはC22）。処理に1.1〜1.3秒の値が出ても、deferredの中の同期の停止とは断定しない（decodeと並べて読む） (6) 未確認にする確かめ（期待の集合は予定から作る）: 予定時刻（startHr＋周×durationMs＋offset、hostの時計）が測定の窓（E02のclientのstart〜end。終わりは要求件数で決まり、厳密に1,000秒ではない）の中にある上乗せの各入力について、①送られている ②送った時刻が測定の窓の中 ③予定時刻からの遅れが1,000ms以下 ④hostの記録にgenerationRaisedの行（obs、inputIdが一致し、unitがU-Y。composition-root.tsのmeasuring.observe）があり、その時刻が測定の終わり以前 ⑤processingの行の終わりが測定の終わり以前、の全部を求める。1つでも欠ければ、その窓のrunの判定は生のE05によらず未確認にし、欠けたinputIdと欠けた項目を結果に並べる（U-Yの拒否は決定的なので、遅れや欠けも同じ扱いで、Blockedにして再実行させない。作者へ戻し、本契約の改訂と新しいmanifestIdで測り直す）。予定時刻が測定の窓の外の入力はこの確かめから外し、数を出す。無いと: 上乗せの窓をE05-Pと同じ条件で測れず、対照との差が上乗せの寄与と言えない【P3-E05Y-CONTROLDT-001 で改訂: (6)④ の generationRaised は採用の証拠にならない（構造的欠陥台帳 §102）。採用は、上乗せの inputId の typhoonRevisionConflict 0 件と、host の stderr の diagnosticQueueOverflow・diagnosticSinkFailed 0 行で見る（P3-E05YD-AC03 (2)）】",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/windows.mjs:323 «78045dc3d8f5cae9»",
-          "reconstruction/test/eew-e01/windows.mjs:326 «0bfe73367ddbae5f»",
-          "reconstruction/test/eew-e01/windows.mjs:331 «d2cc6f5204a03a4e»",
-          "reconstruction/test/eew-e01/windows.mjs:336 «2190bf92b86d7885»",
-          "reconstruction/test/eew-e01/windows.mjs:353 «68b6dac564e4c2e9»",
-          "reconstruction/test/eew-e01/windows.mjs:356 «08ebea73fd6bda8c»",
-          "reconstruction/test/eew-e01/windows.mjs:357 «fc95d83a4c62db73»",
-          "reconstruction/test/eew-e01/windows.mjs:360 «d76325cf3fe8f695»",
-          "reconstruction/test/eew-e01/windows.mjs:376 «68d53429d2b6b533»",
-          "reconstruction/test/eew-e01/windows.mjs:66 «af38932c183dd774»",
-          "reconstruction/test/eew-e01/run.mjs:187 «06aa343e02e70e4d»",
-          "reconstruction/src/host/host.ts:187 «8eccbc77af0cc99f»",
-          "reconstruction/src/host/host.ts:429 «ba91bbb19edb0fe5»",
-          "reconstruction/src/host/host.ts:344 «4e59b32fa47cec3d»",
-          "reconstruction/src/host/host.ts:166 «b747b81e2514721e»",
-          "reconstruction/src/host/host.ts:167 «e110b2548c865519»",
-          "reconstruction/src/runtime/composition-root.ts:2511 «89d351c384d4c301»",
-          "reconstruction/contracts/p3-typhoon-unit.json:433 «35816c13f4204db8»"
+          "reconstruction/test/eew-e01/windows.mjs",
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-typhoon-unit.json"
         ]
       },
       {
         "id": "P3-E05Y-AC03",
         "requirement": "窓を並べる条件（windows.mjsのauxWindows）: manifestのcontractSha256に本契約の鍵（P3-E05P-TYPHOON-001）があるときか、予備（ctx.preliminary）のときだけ、e05y-P-run1〜3（予備はctx.runsどおり）を並べる。窓の数3はwindows.mjsの定数（manifestのhealth.runCountと同じ3だが、その値を読まない）。今の凍結manifest（C4・C6・MH・分類の窓・木・若い世代の測り直し）の窓の並びは変わらない。並べる位置は分類の窓の後。無いと: 既存の凍結manifestで窓の並びが変わり、凍結した測定の再実行が別の窓を含む",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/windows.mjs:815 «d329605861c6b221»",
-          "reconstruction/test/eew-e01/windows.mjs:827 «be25f0b3dc3f8751»",
-          "reconstruction/contracts/p3-e05p-classify.json:305 «48235922807bffb2»"
+          "reconstruction/test/eew-e01/windows.mjs",
+          "reconstruction/contracts/p3-e05p-classify.json"
         ]
       },
       {
         "id": "P3-E05Y-AC04",
         "requirement": "凍結と窓の構成（統合担当）: (1) 新しいmanifestId（例 p3-e05y-<日付>）で凍結する。作り方は分類の窓（P3-E05C-AC05(1)）の型で、前回のE05-Pの凍結manifest（evidence/p3-harness/manifest-wyl-e05p.json、p3-wyl-e05p-20261012）を写し、変えるのはmanifestId、contractSha256（本契約の鍵を足し、全部の鍵の値を凍結の時点の各契約のmeta.sha256で取り直す。C13・C14の配送で契約のdigestが変わっていればrunnerの照合で止まるため）、auxiliary.E05.condition（上乗せの条件: 3通・offset・間隔・run数、上乗せのReplayLoadのsha256とfixture 3本のsha256〔上乗せはmanifestのloadsに入らないので、凍結に残す〕と、上乗せの窓のE02は報告だけ、を文で足す）、smokeConditionDifferences（p3-wyl-e05p-20261012からの差の1行）、機械の値（osVersionはos.release()とos.arch()を空白でつないだ値＝preflightと同じ式、device・nodeVersion・chrome.versionは同じ機械の予備のdraftから写す）だけで、sealSelfHashで封じる。置き場はevidence/p3-harness/manifest-e05y.json。frozen.ts・型・trial-setup・initial-stateは変えず、auxiliaryの鍵を増やさない (2) 窓の構成: --manifest <path> --windowsで、e02-P-run1・e05y-P-run1・e02-P-run2・e05y-P-run2・e02-P-run3・e05y-P-run3の順（交互、作者裁定P3-E05Y-CONTROL=A）。Mac mini（前回のE05-Pと同じ機械・独立checkout）、通知はreal backendで出力をミュート。E01・E02-N・E05-N・分類の窓・ownerHeapの窓は入れない (3) 所要の見込み: 1窓約18分、6窓で約2時間。build・予備（AC07）・起動を足す (4) 既存の凍結manifestと版付き結果は書き換えず、結果はwindows/p3-e05y-<日付>の下に置く。凍結から窓の終わりまで測るcheckoutのcommitを変えない。再実行はBlockedの窓だけ。無いと: 条件を決めない窓を結果の後に読むことになる",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-wyl-e05p.json:3 «1b6fbe8e6706ed16»"
+          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-wyl-e05p.json"
         ]
       },
       {
         "id": "P3-E05Y-AC05",
         "requirement": "判定と報告（統合担当、窓を走らせる前に固定し、結果を見てから変えない）: (1) 判定（生のE05はsummarizeE05の判定に従う〔欠測の条件を含む〕。E05-Pの3 runの扱いと同じ。集約はAC02(3)のrunの判定だけを使う）: ①上乗せの窓: e05y-P-run1〜3のrunの判定が1つでもFailならFail、Failが無く未確認（生のE05の欠測・AC02(6)）が残れば結論は保留で、作者へ戻す（未確認の窓はrunnerが再実行しない。本契約の改訂と新しいmanifestIdで測り直す）、全部PassならPass。生のE05がFailでrunの判定が未確認のrunは、『上限を越えたが成立の確かめが通らなかった』として別に報告する。Blockedは既存の規則で再実行する ②対照（e02-P-run1〜3、作者裁定P3-E05Y-CONTROL=A）: 3 runともPassなら、上乗せの寄与は差で読む。対照にFailがあれば、上乗せの窓の合否とは別に『C13・C14の後の素のE05-Pの後退』として作者へ報告し、次の手はまず素のE05-Pの山を見る（分類の窓の型）。対照に未確認が残れば、差での寄与の読みは保留（上乗せの窓の合否はそのまま） ③上乗せがPassで対照がFail: 上乗せのPassはそのまま（④の範囲）、対照の後退を別に報告する ④Passで言える範囲: 採った配置・頻度・fixture・機械（Mac mini）の条件でC14の残存リスク(21)を閉じる（他の頻度・Piには広げない、PiはC22） (2) 報告に並べるもの: runごとの最大RSSとその時刻（測定の開始からの経過）、上乗せの各入力の送った時刻、上乗せの後の山の区間ごとの最大RSSと、runの最大RSSがどの区間にあるか（無ければ区間外）。区間は周ごとに、その周の上乗せの1通目を送った時刻から、その周の305,612msのVPWS50のprocessingの終わり＋15秒まで。測定の窓の中のdeferredのownerHeapの最大と区間ごとのdeferredのownerHeapの最大（hostReportsの生涯の最大は充填の山を拾いうるので、別に出す）、確率の報の入力ごとの待ち・処理・decode（AC02(4)）、束ごとの充填の失効の前後。どのrunでも全部の束が失効の後だったときは、結論を『充填の失効の後の状態で測った』に限って報告する。対照（e02-P-run1〜3）のE05の最大RSSと、上乗せの窓との差（runごとの最大の差と、3 runの最大どうしの差） (3) Failのときの次の手の候補（どれを起こすかは作者裁定）: ①deferredのownerのheapを切り出す補助の窓（案B。既存のownerHeapの窓の入力ごとのheapに上乗せを足す）で、山がdeferredのU-Yか、重なったweatherCurrentかを分ける ②deferredのownerにも若い世代の上限（host.tsのresourceLimitsは今weatherCurrentだけ）③U-Yの確率の報のdecodeの確保を減らす製品の契約。上乗せの窓だけFailで対照がPassなら①から、どちらもFailなら上乗せと別にC13・C14の後のE05-Pの山を先に見る（分類の窓の型）。無いと: 結果を見てから合否と次の手の線を引くことになる",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run1.json:12 «ec68d67df4e0b646»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run2.json:12 «945c337dcad5e892»",
-          "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run3.json:12 «0364eb2db61367f9»",
-          "reconstruction/contracts/p3-typhoon-unit.json:440 «f64d9d1d8ff57f0e»",
-          "reconstruction/src/host/host.ts:160 «ad74a6b1612d26c0»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:330 «4fbc5b688efa9382»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:333 «eade375e6c78af85»",
-          "reconstruction/src/units/typhoon/typhoon-unit.ts:337 «c595a873948e788f»",
-          "reconstruction/test/typhoon-unit/typhoon-unit.test.ts:194 «8bcbf7e48fb4aded»",
-          "reconstruction/test/typhoon-unit/typhoon-unit.test.ts:206 «8b82d2ac7ac2977f»",
-          "reconstruction/test/typhoon-unit/typhoon-unit.test.ts:212 «0894e34cc4b5ac2e»",
-          "reconstruction/test/typhoon-unit/typhoon-unit.test.ts:218 «abcb3a20e3a68fd6»",
-          "reconstruction/tools/corpus/manifest.json:247 «340db825fd59dc68»"
+          "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run1.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run2.json",
+          "reconstruction/test/eew-e01/evidence/windows/p3-wyl-e05p-20261012/results/aux-e05-P-run3.json",
+          "reconstruction/contracts/p3-typhoon-unit.json",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/test/typhoon-unit/typhoon-unit.test.ts",
+          "reconstruction/tools/corpus/manifest.json"
         ]
       },
       {
         "id": "P3-E05Y-AC06",
-        "requirement": "最小実装・最小テスト・計算量: reconstructionのゲート一式（tsc 3本・vitest・shuffle・checker 3本）を通す。既存試験の期待値と入力は変えない（変える必要が出たら変えずに止め、試験名・旧の期待・理由を統合担当へ報告する）。追加する試験はtestMappingのT01・T02に限り、1つの振る舞いに1つ。足す仕組みはAC01の定数1つとreplayPumpの第5引数、AC02・AC03の窓の口と並べる条件だけで、新しい集計の関数（aux-measures.mjsへの追加）・設定file・新しいrunner・npm依存を作らない。AC02(4)の値をwindows.mjsの中で記録を1回なめて出す走査は、この禁止に当たらない。計算量はP3-E05Y-RES-02。行の約束（Q-E05Y-PRECHECK(3)）: check-contract.mjsは引いた行を行番号とanchorの両方で照合し、anchorの文面が1行だけに合うことも見る。windows.mjsの行は本契約のほかに分類の窓（P3-E05P-CLASSIFY-001、14行）・MH（P3-MEASURE-HARNESS-001、11行）・WL2（P3-WEATHER-LIGHT-STEP2-001、1行）が引き、その最後は824行で、これらの契約のdigestは凍結manifestに入っているので、そのanchorは書き換えない。そのため ①828行（auxWindowsの分類の窓の要素の終わり）までの行を足さない・消さない（824行までで行の数が変わると他の契約の行がずれる）。新しい定数・関数は829行以後（auxWindowsの配列の分類の窓の後の要素と、ファイルの末尾）に置く ②既存の行の中身を変えてよいのは、どの契約も引かない行と本契約だけが引く行（29・36・66・326・356・357・360・815・827。変える見込みは29と326）だけ。本契約のanchorの行を変えたら本契約のanchorを同期する。他の契約が引く行（e02Windowの中では323・330・331・336・353・355・376）は変えない ③anchorの行と同じ文面（前後の空白を除く）の行を足さない ④書き方: replayPumpの第5引数は29行に足し、2つの列を混ぜる処理（durationMsの違いの例外を含む）は30行（どの契約も引かない）から829行以後の関数を呼んで入れる。e02Windowは323行の引数を変えず、上乗せの窓は既存の第4引数に上乗せの印を渡して区別する（idは326行、hostの起動はopenE02Host〔829行以後、印のときはprobeを作らない〕、結果は358行〔どの契約も引かない〕の分岐でaux-e05y-P-run<k>.jsonを書いて返す）。336行のpumpの呼び出しは変えず、上乗せの窓では、どの契約も引かない行（例 337行）で、startHrを明示し上乗せを第5引数に渡したpumpを作り、342行の呼び出しをそのpumpに替える（336行のpumpは上乗せの窓では呼ばない。測定の間に呼ぶpumpは1本）。上乗せの入力のseqとinjectedHrMsは、そのpumpに渡すsend（host.sendを包み、返り値をそのまま返す）で拾う ⑤p3.test.tsの行はどの契約も引かない。①〜④で書けないと分かったら、行を動かさずに止めて統合担当へ報告する",
+        "requirement": "最小実装・最小テスト・計算量: reconstructionのゲート一式（tsc 3本・vitest・shuffle・checker 3本）を通す。既存試験の期待値と入力は変えない（変える必要が出たら変えずに止め、試験名・旧の期待・理由を統合担当へ報告する）。追加する試験はtestMappingのT01・T02に限り、1つの振る舞いに1つ。足す仕組みはAC01の定数1つとreplayPumpの第5引数、AC02・AC03の窓の口と並べる条件だけで、新しい集計の関数（aux-measures.mjsへの追加）・設定file・新しいrunner・npm依存を作らない。AC02(4)の値をwindows.mjsの中で記録を1回なめて出す走査は、この禁止に当たらない。計算量はP3-E05Y-RES-02。行の約束（Q-E05Y-PRECHECK(3)）: check-contract.mjsは引いた行を行番号とanchorの両方で照合し、anchorの文面が1行だけに合うことも見る。windows.mjsの行は本契約のほかに分類の窓（P3-E05P-CLASSIFY-001、14行）・MH（P3-MEASURE-HARNESS-001、11行）・WL2（P3-WEATHER-LIGHT-STEP2-001、1行）が引き、その最後は824行で、これらの契約のdigestは凍結manifestに入っているので、そのanchorは書き換えない。そのため ①828行（auxWindowsの分類の窓の要素の終わり）までの行を足さない・消さない（824行までで行の数が変わると他の契約の行がずれる）。新しい定数・関数は829行以後（auxWindowsの配列の分類の窓の後の要素と、ファイルの末尾）に置く ②既存の行の中身を変えてよいのは、どの契約も引かない行と本契約だけが引く行（29・36・66・326・356・357・360・815・827。変える見込みは29と326）だけ。本契約のanchorの行を変えたら本契約のanchorを同期する。他の契約が引く行（e02Windowの中では323・330・331・336・353・355・376）は変えない ③anchorの行と同じ文面（前後の空白を除く）の行を足さない ④書き方: replayPumpの第5引数は29行に足し、2つの列を混ぜる処理（durationMsの違いの例外を含む）は30行（どの契約も引かない）から829行以後の関数を呼んで入れる。e02Windowは323行の引数を変えず、上乗せの窓は既存の第4引数に上乗せの印を渡して区別する（idは326行、hostの起動はopenE02Host〔829行以後、印のときはprobeを作らない〕、結果は358行〔どの契約も引かない〕の分岐でaux-e05y-P-run<k>.jsonを書いて返す）。336行のpumpの呼び出しは変えず、上乗せの窓では、どの契約も引かない行（例 337行）で、startHrを明示し上乗せを第5引数に渡したpumpを作り、342行の呼び出しをそのpumpに替える（336行のpumpは上乗せの窓では呼ばない。測定の間に呼ぶpumpは1本）。上乗せの入力のseqとinjectedHrMsは、そのpumpに渡すsend（host.sendを包み、返り値をそのまま返す）で拾う ⑤p3.test.tsの行はどの契約も引かない。①〜④で書けないと分かったら、行を動かさずに止めて統合担当へ報告する。（配送と測定が済んだので、この「行の約束」は 2026-12-24 で終わり。行の引用は file の名前だけにした、P4-CONTRACT-UPKEEP-001 の P4-CU-AC02）",
         "evidenceRefs": [
-          "AGENTS.md:25 «c1288cfa5b0d16dc»",
-          "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
-          "AGENTS.md:27 «2c223bbb66635b53»"
+          "AGENTS.md"
         ]
       },
       {
         "id": "P3-E05Y-AC07",
         "requirement": "凍結の前の短い予備（統合担当、Mac mini。予備は未確認で、合否に使わない）: --preliminary --aux e05y-P-run1 --e02-count 330（測定の開始から330秒で、上乗せの3通〔300〜304秒〕と305,612msのVPWS50の山の平らを含む。既定の60では上乗せに届かない）で確かめる。(a) AC02(6)と同じ期待の集合（予定時刻が測定の窓の中にある上乗せの入力。1周目の3通）について、AC02(6)の①〜⑤が全部通り、診断のjsonl（hostのdirのdiagnostics/）にそのinputIdのWARNが無い (b) 確率の報の入力ごとの待ち・処理・decodeが結果に出る (c) 最大RSSとその時刻、上乗せの後の山の区間ごとの最大（AC05(2)）が結果に出る。前提が外れたら凍結せず作者へ報告する（計画§4.3のNO-GOの扱い）【P3-E05Y-CONTROLDT-001 で改訂: 10-21 の f47975f1（U-Y が Control/DateTime で版を比べ始めた）の後は、上乗せの 03 が held になり (a) が通らなかった（台帳 100 の AC10 の測定で e05y-P が 3 run とも overlayIncomplete）。直しの後の確かめは P3-E05YD-AC03】",
         "evidenceRefs": [
-          "reconstruction/test/eew-e01/windows.mjs:323 «78045dc3d8f5cae9»",
-          "reconstruction/src/host/host.ts:187 «8eccbc77af0cc99f»",
-          "reconstruction/src/runtime/composition-root.ts:2511 «89d351c384d4c301»",
-          "reconstruction/test/eew-e01/run.mjs:1742 «adc008712a5092a6»",
-          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-wyl-e05p.json:158 «b9e1362e4009ebe0»"
+          "reconstruction/test/eew-e01/windows.mjs",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/evidence/p3-harness/manifest-wyl-e05p.json"
         ]
       }
     ],

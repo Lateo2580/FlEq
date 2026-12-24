@@ -236,7 +236,7 @@ Wave 7: PI 発注 2（T0・S1 発注 2・M0 発注 2・C0・C2・R0）→ PM 発
 
 B1 の容量の設計＋B0、S0＋S1（状態機械）、E0＋T0、PM の測定準備一式（正式測定の前）、PM の結果、FG。
 ほかの契約（G0・M0・C0〜C2・R0・N0・W0・X0・PI・P4-EEW-NO-INTENSITY-001）は Claude のゲートで配送を進め、数本ずつまとめて Codex に渡す。
-節目以外では後続の着手が Codex を待たない（P3 の D-P3-10 と同じ）。配送の commit で、統合担当はその契約の meta.contractTypeRef・evidenceRefs・referenceIds の行の引用を path だけにし（frozen の前提を引く引用と、ほかの契約の meta.contractTypeRef・evidenceRefs・referenceIds か sequences.json の «» に引かれた行は残す）、同じ配列の重複を消し、残る «» を付け直して meta.sha256 を取り直す（P4-CONTRACT-PATH-REFS-001 の AC02〜AC04 と同じ。発注が残る契約は最後の発注の配送で当てる。測定の証拠として凍結する予定のある契約は、E05 と同じく配送の変換の対象から外す（配送が凍結より先に来ても行の引用を残す）。本契約の後に main に載せる起草中の契約は、meta の manifestSha256・sequencesSha256 の 2 行を消してから載せる）。
+節目以外では後続の着手が Codex を待たない（P3 の D-P3-10 と同じ）。配送の commit で、統合担当はその契約の meta.contractTypeRef・evidenceRefs・referenceIds の行の引用を path だけにし（frozen の前提を引く引用と、ほかの契約の meta.contractTypeRef・evidenceRefs・referenceIds か sequences.json の «» に引かれた行は残す）、同じ配列の重複を消し、残る «» を付け直して meta.sha256 を取り直す（P4-CONTRACT-PATH-REFS-001 の AC02〜AC04 と同じ。発注が残る契約は最後の発注の配送で当てる。測定の証拠として凍結する契約は、測っている間は字も行の引用も変えず、測り終えて結果を記録したら同じ変換を当てる（2026-12-24 作者「5 本も外す」、P4-CONTRACT-UPKEEP-001 の P4-CU-AC02）。本契約の後に main に載せる起草中の契約は、meta の manifestSha256・sequencesSha256 の 2 行を消してから載せる）。
 
 ## 4. 先に凍結する契約
 
@@ -957,3 +957,141 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | `P4-AC13-REST-001` | AC13 のウルトラコードの P3 の残り（R5・R6・R10） | 配送（記録 21a278d2） |
 | `P4-TERMINAL-EXTERNAL-TEXT-002` | 台帳 138・139・142（外から来た題名・区分・版の制御の字） | 配送（記録 c822b26f） |
 | `P4-PERSONA-WALK-TOOLS-001` | ペルソナ歩きの道具の直し（発注 1〜3）と評価の 1 巡（AC10） | 配送と評価の記録（ce57787d・b95b50fc）。残りは X0 |
+
+## 10. 契約の書き方（2026-12-24 から書く契約に当てる。配送済みの契約は、次に改める時まで変えない）
+
+作者の答え（2026-12-24）:「誤りを直し、軽くする」「小さな直しは作らない」。
+
+- 契約を作らない直し: 保存の形・通知・音・状態の移り方を変えず、作者に聞く分岐が残らず、前と後の 1 組で書ける物。commit の文に「何が変わるか・変わらない物・守る試験」の 3 行を書き、作者の答えがあれば原文を写す。同じ字を書いたほかの契約と仕様も同じ commit で改める。身を守る情報の字に触る直しは契約を作る。
+- ほかの契約の決まりを変える時: 変わる語で契約と仕様を検索し、契約の全部の欄（受入条件・試験の対応・上限・決めの記録・承認済みの残る差）の当たりを一覧に挙げる。一覧は 1 行ずつ。後の字は決まりの意味が変わる行だけ、前の字はその字そのものが決めの時だけ書く。配送の前に、一覧の番号が差分に全部出ているかを照らす。
+- 保存の版と大きさ: 受入条件に版の字と保存の大きさの数を写さない。版は「どの定数を見るか」だけを書く。大きさは、最後に変えた契約だけが数と式を持つ。件数の上限・消す順・画面へ送る大きさの上限のように、何が落ちるかを決める値は今までどおり書く。
+- 未決の問い: 答えが来た commit で questionResolutions へ移す。baseOid が決まっていない事だけの問いは書かない。割り当ての時に確かめる事は artifactRequirements に書く。
+- 試験の対応: 「全部の試験を通す」だけの行を書かない。新しい試験は題に同じ番号を入れる。期待を変える今ある試験は、その試験の今の番号か題の字で書く。
+- 命令と git: requiredCommands と allowedGitCommands は AGENTS.md の項を指す。
+- 使わない電文・電文の列・部品・公開の型の欄は空にする。
+
+## 11. 見直しの答えで改める仕様の節
+
+節の番号だけの物は、P0 spec（`docs/specs/reconstruction-p0-contracts.md`）の節。前の字と後の字は受け持つ契約の側が持ち、ここには写さない。
+
+| 受け持つ契約 | 改める所 | 当てた commit |
+|---|---|---|
+| P4-REPORT-FAULT-001 | §5.7 の表「保存後にview生成失敗」 | |
+| P4-REPORT-FAULT-001 | §7.8「worker が進まない間は」 | |
+| P4-REPORT-FAULT-001 | §7.8 の表「worker 生存」 | |
+| P4-REPORT-FAULT-001 | §7.8「worker 停止を main が検知した場合」 | |
+| P4-REPORT-FAULT-001 | §16.3 の（案）「止まった処理を自動でやり直し」 | |
+| P4-RECEIVE-QUEUE-001 | §7.2 の表「残り予約」 | |
+| P4-RECEIVE-QUEUE-001 | §7.3 の 2 | |
+| P4-RECEIVE-QUEUE-001 | §7.3 の 3 | |
+| P4-RECEIVE-QUEUE-001 | §7.3 の 4 | |
+| P4-RECEIVE-QUEUE-001 | §7.3 の 5 | |
+| P4-RECEIVE-QUEUE-001 | §7.4「緊急予約枠は」 | |
+| P4-RECEIVE-QUEUE-001 | §7.6「緊急予約枠の反復枯渇」 | |
+| P4-RECEIVE-QUEUE-001 | §7.8 の表「main→worker」 | |
+| P4-RECEIVE-QUEUE-001 | §7.8「有界 mailbox」（P4-REPORT-FAULT-001 の後の字に当てる） | |
+| P4-RECEIVE-QUEUE-001 | §9.9 の E07 | |
+| P4-RECEIVE-QUEUE-001 | §16.3 の（案）「気象が詰まっても」 | |
+| P4-CONNECTION-STATE-001 | §16.2.4「何度も切れるときは」 | |
+| P4-CONNECTION-STATE-001 | §16 の H24 | |
+| P4-RECOVERY-CONFIRM-001 | §7.2 の表「REST同時本文取得」 | |
+| P4-RECOVERY-CONFIRM-001 | §10.5 の 3 | |
+| P4-RECOVERY-CONFIRM-001 | §16.2.3「取り直しは 1 本にまとめる」 | |
+| P4-NOTICE-QUEUE-001 | §6.3 の 4 | |
+| P4-NOTICE-QUEUE-001 | §6.4「満杯時は」 | |
+| P4-NOTICE-QUEUE-001 | §16 の H08 | |
+| P4-NOTICE-MARK-001 | §3.4 の M04 の行 | |
+| P4-NOTICE-MARK-001 | §5.1 の recovery の段落 | |
+| P4-NOTICE-MARK-001 | §6.4 の、取り直しの最後に知らせる通知の文 | |
+| P4-NOTICE-MARK-001 | §9.9 の E22 | |
+| P4-NOTICE-MARK-001 | §10.5 の 4 の注 | |
+| P4-NOTICE-MARK-001 | §10.5 の 6 | |
+| P4-NOTICE-MARK-001 | §10.5「復元履歴から新しい通知期限を起こさない」 | |
+| P4-NOTICE-MARK-001 | §10.5 の受入の「新規履歴通知 0」 | |
+| P4-NOTICE-MARK-001 | §16 の H19 | |
+| P4-NOTICE-MARK-001 | §16 の H27 | |
+| P4-NOTICE-MARK-001 | 必須系列 O05（§9.3） | |
+| P4-NOTICE-COMMAND-001 | §6.2 の音の項 | |
+| P4-NOTICE-COMMAND-001 | §6.3 の 2 | |
+| P4-NOTICE-COMMAND-001 | §6.3「緊急 intent 到着時」 | |
+| P4-NOTICE-COMMAND-001 | §6.4 の表「abort 後の停止確認猶予」 | |
+| P4-CLOCK-MUTE-001 | §16.2.2「起動し直した後もミュートのまま続ける」 | |
+| P4-CLOCK-MUTE-001 | §16.5「追加の裁定（2026-10-20 夜）」 | |
+| P4-LANDSLIDE-48H-001 | §3.4 の M07 の行 | |
+| P4-LANDSLIDE-48H-001 | §4.5 の VPWW56 の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §3.4 の M06 の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.2 の U-W の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.3 の `weather` / VPWS50 の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.3 の `weather` / VPWW55〜61 の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.5 の VPWS50 の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.6 の I-U-W の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §5.5 の `restorePrevious` の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §5.5 の `clearCurrent` の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §5.5 の VPNO50 の行 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §9.8 の台帳の対応 ②-8 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §10.4 の「保存する意味」の「全国2／partial2の必要履歴」 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §10.4 の「保存する意味」の「partialの現象所有情報」 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §16.4 の、取消で戻すために持つ前の版の原文 | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | 必須系列 O06（§9.3） | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §3.4 の M06 の行 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.2 の U-W の行 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `ignore` の行（種類） | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `ignore` の行（理由） | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `legacyCounterpart` / VPNO50 の区域解除の行 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `legacyCounterpart` / その他VPNO50 の行 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.4 の横断の表の VPNO50 の行 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.6 の I-U-W の行 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §5.5 の VPNO50 の行 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §10.4 の「VPNO50終了記憶」 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §15.5 の「VPNO50→気象状態」 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | 必須系列 O03（§9.3） | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §3.4 の M06 の行 | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §3.4 の M07 の行 | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.2 の U-W の行（VPWW56 を足す） | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.2 の U-L の行 | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.3 の `weather` / VPWW56 の行 | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.5 の VPWS50 の行 | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.5 の VPWW56 の行 | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.6 の I-U-L の行 | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §16 の H11 | |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §16 の H27 | |
+| P4-VOLCANO-RECORD-001 | §4.2 の U-V の行 | |
+| P4-VOLCANO-RECORD-001 | §4.6「VFVO51 の複数火山報は」 | |
+| P4-QUAKE-RECORD-001 | §3.4 の M02 の行 | |
+| P4-QUAKE-RECORD-001 | §4.2 の U-Q の行 | |
+| P4-QUAKE-RECORD-001 | §4.3 の `earthquake` の行 | |
+| P4-QUAKE-RECORD-001 | §4.4 の「地震と地図・強震・日次履歴」の行 | |
+| P4-QUAKE-RECORD-001 | §4.5 の地震の行 | |
+| P4-QUAKE-RECORD-001 | §16 の H18 | |
+| P4-QUAKE-RECORD-001 | 必須系列 O07（§9.3） | |
+| P4-TSUNAMI-WIRE-001 | §4.3 の `tsunami` / VTSE51 の行 | |
+| P4-TSUNAMI-WIRE-001 | §8.3 の表「共通状態・構造」 | |
+| P4-TSUNAMI-WIRE-001 | §8.3 の表「分野の基準予算」 | |
+| P4-TSUNAMI-WIRE-001 | §8.3 の表「残余」 | |
+| P4-TSUNAMI-WIRE-001 | §8.3 の生成手順 2 | |
+| P4-TSUNAMI-WIRE-001 | §8.3 の生成手順 3 | |
+| P4-TSUNAMI-WIRE-001 | §8.3 の末尾「設計不合格」 | |
+| P4-TSUNAMI-WIRE-001 | §9.4.1 の D-AC19「予算内分野」 | |
+| P4-EEW-EXPIRY-001 | §3.4 の M01 の行 | |
+| P4-EEW-EXPIRY-001 | §4.2 の U-E の行 | |
+| P4-EEW-EXPIRY-001 | §4.3 の `eew` の行 | |
+| P4-EEW-EXPIRY-001 | §16.5「期限の評価は手元の時計のまま」 | |
+| P4-EEW-EXPIRY-001 | §16 の H20 | |
+| P4-TYPHOON-FORECAST-001 | §4.5 の台風解析の行 | |
+| P4-DECODE-PATH-001 | §3.3 の B15 の行 | |
+| P4-DECODE-PATH-001 | §7.9 の最後の段落 | |
+| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §11.3 の `notify` の行 | |
+| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H11 | |
+| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H19 | |
+| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H27 | |
+| P4-TERMINAL-OUTPUT-001 | §7.9「sink 失敗は」 | |
+| P4-CHECKPOINT-UNREADABLE-001 | §5.6 の起動時の文 | |
+| P4-CHECKPOINT-UNREADABLE-001 | §5.7 の保存の順 | |
+| P4-CHECKPOINT-UNREADABLE-001 | §5.7 の表「読込み結果が矛盾」 | |
+| P4-CHECKPOINT-UNREADABLE-001 | §5.7「古い世代へ退避した復旧」 | |
+| P4-CHECKPOINT-UNREADABLE-001 | 未決の Q-STARTUP（`p2-checkpoint-shutdown.json`） | |
+| P4-SCREEN-RECONNECT-001 | §7.8 の表「SSE 到達」 | |
+| MEASURE-UPKEEP（起草の前。予定の名） | §9.9 の E12 の行 | |
+| MEASURE-UPKEEP（起草の前。予定の名） | §9.9「E12 は allocation 観測を必須とする」 | |
+
+受け持つ契約は、配送の commit で、P0 spec の差分の全部の行をこの一覧と照らし、無い行を足して、自分の行に印を付ける。切替の前に、当てた commit の欄が空の行が 0 である事を見る。同じ時に、全部の契約の未決の欄を 1 回だけ読み分ける。

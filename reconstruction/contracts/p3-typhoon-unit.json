@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dcf8ea8c961e62549a537d72d5942394ebb2d6d2",
-    "sha256": "9bb6d14dfed08c014b98be578d484bfebc52e98a14513ec56d36fb11082b44f7",
+    "sha256": "ec6a1a135743c9068b247e4a98392fab16cdecd7484c156c5c330d410365e3a1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -425,7 +425,7 @@
           "【軽い】(6) 受信が12時間以上止まると生きている台風・確率が次の報（解析は最長3時間後、確率は最長6時間後）まで消える（P3-C14-EXPIRY=A、U-YはREST回復の対象外）",
           "【軽い】(7) 確率の3時間ごとの40の値は持たず、地域ごとの最大とその時間帯だけ（P3-C14-PROB-FACTS=A）。P4は時間帯ごとの地図を描けない",
           "【軽い】(8) 確率が1以上の地域が384を超えると5日積算の低い方から捨て、採ると府県予報区等が97個目になる地域も飛ばす（truncated、P3-C14-PROB-FACTS=A）。実配信の最大は273、報の地域は全部で375",
-          "【軽い】(9) 同じ版で事実の違う報（気象庁のサンプル10_04_03と10_04_04）と、同じ版の2通目の訂正（10_05_02と10_05_03）は後着がstale＋診断で捨てられる",
+          "【軽い】(9) 同じ版で事実の違う報（気象庁のサンプル10_04_03と10_04_04）と、同じ版の2通目の訂正（10_05_02と10_05_03）は後着がstale＋診断で捨てられる（P3-VM-AC03 で改めた。新旧は Control/DateTime で決まり、10_05_03 は新しい版として採る。Q-ENUM.revisionOrder、expected:O01:115）",
           "【軽い】(10) 期限・退去で終わった記録のまだ届けていない通知は取り消さない（最長180秒）",
           "【軽い】(11) 台風消滅の報を取消で打ち消しても、P3-C14-TERMINAL=Aで終えた確率の記録は戻らない（次の確率の報で戻る）",
           "【軽い】(12) 終了の入力は期限の処理をしないので、最後のcheckpointに期限切れの記録が残りうる。復元の最初のrestoreが処理する（C13の(23)と同じ）",
@@ -1015,7 +1015,7 @@
       },
       {
         "id": "P3-C14-AC05",
-        "requirement": "版・取消・遅着（Q-ENUM.revisionOrder・P3-C14-CANCEL-SCOPE・P3-C14-RETENTION）: (ReportDateTime, InfoType, Serial)の順（Serial欠落は最小）、同じ版の重複はduplicate・食い違いはstale＋typhoonRevisionConflict、訂正の採用、取消はそのsubjectだけをcancelledにし、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactivated。記憶の期限を過ぎた報はunchanged/stale（参照と保存世代を変えず退去を起こさない）。見える期限を過ぎ記憶の期限の内側の新しい版は記憶としてだけ採り、前のactiveを終わらせpendingを0にする（changed/semantic、通知0）。満杯のsliceに記録の無いsubjectの遅着はunchanged/stale",
+        "requirement": "版・取消・遅着（Q-ENUM.revisionOrder・P3-C14-CANCEL-SCOPE・P3-C14-RETENTION）: 版の比べと、同じ版の重複・食い違いは Q-ENUM.revisionOrder のとおり、訂正の採用、取消はそのsubjectだけをcancelledにし、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactivated。記憶の期限を過ぎた報はunchanged/stale（参照と保存世代を変えず退去を起こさない）。見える期限を過ぎ記憶の期限の内側の新しい版は記憶としてだけ採り、前のactiveを終わらせpendingを0にする（changed/semantic、通知0）。満杯のsliceに記録の無いsubjectの遅着はunchanged/stale",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-revision-order.json",
@@ -1035,7 +1035,7 @@
       },
       {
         "id": "P3-C14-AC07",
-        "requirement": "保存と復元とview: PersistedTyphoonUnitと唯一のcodec（p3-typhoon-unit-v6、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-Y.persisted・decodeの検査とunavailable。restore入力はI-U-Y.restore。TyphoonUnitView、subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-Y行、addedScopesのU-Yの空、snapshotのdomain typhoon（P3-C14-SNAPSHOT）を同じ採用結果から作り、ended・cancelled・zeroを載せない。実装後に、解析64・確率64 subjectの状態で(a) domainのbyteと65,536、(b) snapshot全体と1,048,576を分けて報告し、domainが65,536を超えるsubjectの数を作者とP4へ渡す",
+        "requirement": "保存と復元とview: PersistedTyphoonUnitと唯一のcodec（版は src/units/typhoon/typhoon-unit.ts の定数 SCHEMA）、I-U-Y.persisted・decodeの検査とunavailable。restore入力はI-U-Y.restore。TyphoonUnitView、subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-Y行、addedScopesのU-Yの空、snapshotのdomain typhoon（P3-C14-SNAPSHOT）を同じ採用結果から作り、ended・cancelled・zeroを載せない。実装後に、解析64・確率64 subjectの状態で(a) domainのbyteと65,536、(b) snapshot全体と1,048,576を分けて報告し、domainが65,536を超えるsubjectの数を作者とP4へ渡す",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/view-projector/view-projector.ts",
@@ -1063,7 +1063,7 @@
       },
       {
         "id": "P3-C14-AC10",
-        "requirement": "corpus: expectedDecisionsの22 step（確率: O02:19の非ゼロの採用、O02:20の見える記録からzero（info 1回）、O02:21の連続ゼロ（revisionOnly・通知0）、O02:22の地域の無い報の拒否、O02:58〜60の見える確率の後の低気圧化（P3-C14-TERMINAL）とその後の確率の報の記憶だけの採用、O01:121・122の発表→取消。解析: O01:113〜119のTC2001の発表→訂正→同じ版の2通目の訂正（stale＋typhoonRevisionConflict）→取消→取消の重複→取消の後の古い報→取消より新しい続報。保存: O07:72・75の保存→再起動→直後の訂正、O07:80・83の保存→再起動→直後の取消、O10:92・95の保存故障中の全ゼロの報）を履歴oracleで通し、制御step（O01:112・120、O02:18・57、O07:71・73・74・76〜79・81・82、O10:91・93・94・96〜98のrestart・save・advanceClock・injectFailure・recover。O07:77・78は見える期限の非延長）も同じ系列で確かめる（Q-C14-PRECHECKで足した）。E13: fixtureIdsの全正常fixture（17本から取消2本と拒否2本を除く13本）で、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。取消2本は記憶だけの取消として採り、拒否2本（synthetic_VPTA50_duplicate_areaとsynthetic_VPTA50_TC2606_noarea）は拒否。Q-LIMITの境界入力は試験内で作る。unmetを免除しない。1入力で複数subjectを変えるstep（O02:59）はsubjectごとにdecisionとrevisionを照合し、expected.effectiveも照合する（配送時に統合担当が補った、Q-C14-IMPL-AMEND）",
+        "requirement": "corpus: expectedDecisionsの22 step（確率: O02:19の非ゼロの採用、O02:20の見える記録からzero（info 1回）、O02:21の連続ゼロ（revisionOnly・通知0）、O02:22の地域の無い報の拒否、O02:58〜60の見える確率の後の低気圧化（P3-C14-TERMINAL）とその後の確率の報の記憶だけの採用、O01:121・122の発表→取消。解析: O01:113〜119のTC2001の発表→訂正→2通目の訂正→取消→取消の重複→古い報→新しい続報（どれを採るかは expected:O01:113〜119 の期待と Q-ENUM.revisionOrder のとおり）。保存: O07:72・75の保存→再起動→直後の訂正、O07:80・83の保存→再起動→直後の取消、O10:92・95の保存故障中の全ゼロの報）を履歴oracleで通し、制御step（O01:112・120、O02:18・57、O07:71・73・74・76〜79・81・82、O10:91・93・94・96〜98のrestart・save・advanceClock・injectFailure・recover。O07:77・78は見える期限の非延長）も同じ系列で確かめる（Q-C14-PRECHECKで足した）。E13: fixtureIdsの全正常fixture（17本から取消2本と拒否2本を除く13本）で、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。取消2本は記憶だけの取消として採り、拒否2本（synthetic_VPTA50_duplicate_areaとsynthetic_VPTA50_TC2606_noarea）は拒否。Q-LIMITの境界入力は試験内で作る。unmetを免除しない。1入力で複数subjectを変えるstep（O02:59）はsubjectごとにdecisionとrevisionを照合し、expected.effectiveも照合する（配送時に統合担当が補った、Q-C14-IMPL-AMEND）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md",
@@ -1163,7 +1163,7 @@
         "referenceIds": [
           "P3-C14-AC05"
         ],
-        "behavior": "同じ版の重複・食い違い（10_04_03と事実を変えた同じ版、試験内）・訂正の採用、Serial欠落と数の比較、取消先着（synthetic_VPTW60_cancelの後の10_05_01、synthetic_VPTA50_cancelの後の76_01_01）が記憶だけ・通知0で元の報がstale、取消より新しい報でactivated。遅着: 記憶の期限+1分の報がunchanged/stale、見える期限の後・7日の内側の新しい版で前のactiveがended・pending 0・通知0・changed/semantic、満杯のsliceに記録の無いsubjectの遅着がunchanged/stale"
+        "behavior": "同じ版の重複・食い違い（10_04_03と事実を変えた同じ版、試験内）・訂正の採用、Serialだけが違う・欠ける報（新旧に使わない、Q-ENUM.revisionOrder）、取消先着（synthetic_VPTW60_cancelの後の10_05_01、synthetic_VPTA50_cancelの後の76_01_01）が記憶だけ・通知0で元の報がstale、取消より新しい報でactivated。遅着: 記憶の期限+1分の報がunchanged/stale、見える期限の後・7日の内側の新しい版で前のactiveがended・pending 0・通知0・changed/semantic、満杯のsliceに記録の無いsubjectの遅着がunchanged/stale"
       },
       {
         "testId": "P3-C14-T06",

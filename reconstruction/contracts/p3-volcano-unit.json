@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b7c5999889d82f832b68f5bd579a8b2aa67a880f",
-    "sha256": "e0f7a9d4b2df863b4afdac3c1ad2a860089d549d1bd9840c11d46efb6d449ca9",
+    "sha256": "6ceb22d9ce6433f0ab5dcd28fbaaa1a6a97223d112c5ce892d9c7e7ea73a63e6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -86,7 +86,7 @@
         "B": "VFSVもVFVO50も事実を全面置換し、watermarkは1つ（source）、同じ版ではheadTypeで順を決める（VFVO50をVFSVより後とし、後着のVFSVはstale）",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "作者裁定A（2026-10-09夜、ご主人）、推奨どおり → VFVO50 の取消の効き方は 2026-10-11 朝の作者の再裁定（P3-AUTH-D-LAND-CANCEL=B、出典は進捗ノート）で陸の部分だけ、P3-UNIT-V-002 で実装。ほかは A のまま",
+        "ruling": "作者裁定A（2026-10-09夜、ご主人）、推奨どおり → VFVO50 の取消の効き方は 2026-10-11 朝の作者の再裁定（P3-AUTH-D-LAND-CANCEL=B、出典は進捗ノート）で陸の部分だけ、P3-UNIT-V-002 で実装。ほかは A のまま。同じ時刻で陸上と海上の kind が違う時の採り方は、Q-ENUM.revisionOrder と P3-VERSION-MATERIAL-001 の P3-VM-AC03 で改めた。A の本文は選んだ時の字のまま残す",
         "reason": "見え方の違い（corpusの45_xx（VFVO50）と46_01_01（VFSV、桜島、周辺海域警戒36、九州南方海上及び日向灘）を同じ火山に当てた場合。実際の対は無い）: VFSVは対象火山と対象海上予報区だけを持ち、VFVO50は海上予報区を持たない。Bでは、VFSVの後のVFVO50が海上予報区を消し、VFVO50の後のVFSVが対象市町村とHeadlineを消す。watermarkが1つなので、VFVO50(T)の後に遅れて届いたVFSV(T−1)はstaleで、消えた海上予報区が戻らない。どちらもSerialは空なので、同じReportDateTimeで両方が出ると片方が捨てられる。Aは両方の事実を保つ。Aの代償: (1) 警報の記録にReportRefが1つ増え、合法最大が1件562 byte増える（I-U-V.capacityReserve） (2) 対象火山のKindが2つの報で違うと、新しい版のKindを採り、VFVO50のHeadline・対象市町村は前のKindの説明のまま残る。旧築との差: 旧築のgateのfamily表はheadTypeの文字列「VFSVii」だけを持ち（revision-family-registry.ts:655）、配信されるVFSV50〜61はpolicyが無いのでraw（message-router.ts:1761〜:1765）へ落ち、見出しの表示だけで通知もstateも無い（:605〜:606）。旧築の試験はfile名から「VFSVii」を補って緑だった（test-samples.ts:116）。dmdataの電文一覧はVFSVii（ii=50〜61）"
       },
       {
@@ -95,7 +95,7 @@
         "B": "旧築どおり、火山コードを決められない取消は表示だけのfail-openにする",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "統合担当が起草で確定（spec:404の「空コード取消」と非対象「出典不明identityの推測」、spec:1777のO01「対象だけ取消」、C8のP3-C8-CANCEL-SCOPEと同じ向き）",
+        "ruling": "統合担当が起草で確定（spec:404の「空コード取消」と非対象「出典不明identityの推測」、spec:1777のO01「対象だけ取消」、C8のP3-C8-CANCEL-SCOPEと同じ向き）。(3) の対象が無い定時の降灰の取消は Q-C9-IMPL-AMEND の (4) と P3-C9-AC05、相手が 2 件以上の取消は P3-UNREADABLE-MARK-001 の P3-UM-AC19 で改めた。A の本文は選んだ時の字のまま残す",
         "reason": "火山コードをEventIDから推測しない（VFVO50・VFVO53〜55のEventIDは実例では火山コードと同じ文字列だが、規則として確かめられない）。保存した記録のeventIdとの一致だけで結び付ける。旧築の逆引き（volcano-route-handler.ts:564）も保存した対応だけを使う。(4)は旧築との差: 旧築はVFVO51の取消でentryの火山の警報subjectをclearCurrentした（revision-family-registry.ts:658〜:661）。解説の取消で警報（VFVO50が定めたレベル）を消す根拠は無い"
       },
       {
@@ -1035,7 +1035,7 @@
       },
       {
         "id": "P3-C9-AC07",
-        "requirement": "保存と復元: PersistedVolcanoUnitと唯一のcodec（schemaVersion p3-volcano-unit-v5、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-V.persisted・I-U-V.decodeの検査（上限を全部、復元境界でも効かせる）とunavailable。定時・batch・解説は保存せず、復元の後は空。新設schemaなのでC9に旧データ移行は無い（P3-C9-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報）は復元した三sliceとの差で決め、火山のidentityを名前から推測しない（O07）",
+        "requirement": "保存と復元: PersistedVolcanoUnitと唯一のcodec（schemaVersion は src/units/volcano/volcano-unit.ts の定数 SCHEMA）、I-U-V.persisted・I-U-V.decodeの検査（上限を全部、復元境界でも効かせる）とunavailable。定時・batch・解説は保存せず、復元の後は空。新設schemaなのでC9に旧データ移行は無い（P3-C9-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報）は復元した三sliceとの差で決め、火山のidentityを名前から推測しない（O07）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O07:14"
@@ -1108,7 +1108,7 @@
       },
       {
         "id": "P3-C9-AC15",
-        "requirement": "E22のU-V範囲を「VFVO50の警報とVFVO54/55の降灰の火山ごとの最新状態だけ、候補採用はC16」として固定し（P3-C9-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: 取り直しは VFVO50・VFVO54・VFVO55 だけを受け、ほかの型は noChange。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。取消の相手が 2 件以上〔P3-UM-AC19 の undecided〕も印を置かずに noChange、相手が 0 件の取消は手元に効く記録が無いので stale〔確認を止めない〕で、どちらも WARN を積まない〔4a の契約適合レビュー r0 の P2・P3〕。H27 は採用の step の recoveryNotices: 陸上の警報のレベル〔P3-C9-NOTICE-LEVELS=C の対応の後、active でない火山と記録の無い火山は 1〕が起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、いまも active な火山のうち最も高い 1 件に info を 1 回、降灰は鳴らさない〔P3-REC-D-N2-RAISE=A〕。payload の 2 欄は codec が対で読み、版は p3-volcano-unit-v7〔v6 は捨ててよい版〕。受入は P3-C9-T11・P3-REC-T15・P3-REC-T19。P3-REC-AC12 により統合担当が改訂）",
+        "requirement": "E22のU-V範囲を「VFVO50の警報とVFVO54/55の降灰の火山ごとの最新状態だけ、候補採用はC16」として固定し（P3-C9-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: 取り直しは VFVO50・VFVO54・VFVO55 だけを受け、ほかの型は noChange。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。取消の相手が 2 件以上〔P3-UM-AC19 の undecided〕も印を置かずに noChange、相手が 0 件の取消は手元に効く記録が無いので stale〔確認を止めない〕で、どちらも WARN を積まない〔4a の契約適合レビュー r0 の P2・P3〕。H27 は採用の step の recoveryNotices: 陸上の警報のレベル〔P3-C9-NOTICE-LEVELS=C の対応の後、active でない火山と記録の無い火山は 1〕が起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、いまも active な火山のうち最も高い 1 件に info を 1 回、降灰は鳴らさない〔P3-REC-D-N2-RAISE=A〕。payload の 2 欄は codec が対で読み、版は src/units/volcano/volcano-unit.ts の定数 SCHEMA。受入は P3-C9-T11・P3-REC-T15・P3-REC-T19。P3-REC-AC12 により統合担当が改訂）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md",

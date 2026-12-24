@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ff0a197f8cb78bb0961ef72226084ede64a43043",
-    "sha256": "b2359e4da25d0de26d13bd8d4632455958fad7ec1c19f4d648ca651c4bcc65f0",
+    "sha256": "8d203127d844d5f203b8f3859caa49ea181c77ef51819a688fb7a3f439435ee3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -27,7 +27,7 @@
         "recommended": "A",
         "provisional": "A",
         "status": "確定（統合担当、2026-12-11 発注前点検）",
-        "ruling": "A",
+        "ruling": "A→ 測定の契約 5 本を外す所は、2026-12-24 の作者の答え「5 本も外す」で改めた（P4-CONTRACT-UPKEEP-001 の P4-CU-AC02）",
         "reason": "B は P1・P2 の頃の commit の題に契約 ID が無いので、配送済みの P1-PARSER-BOUNDARY-001 などを外してしまう。A は新しい欄を足さない（作者裁定 A' の範囲）。E05 の 3 本は windows.mjs を行で引き、凍結 manifest に契約の hash を持たれるので、裁定の「凍結した測定の証拠」に入ると統合担当が読んだ（1 巡目のヘルツの指摘。P3-E05Y-SPLIT-001 の行の約束の AC は、分類の窓・上乗せの窓の契約の digest が凍結 manifest に入っているのでその windows.mjs の anchor を書き換えない、と書く）。本契約は baseOid を割り当てた後も ID で外す。凍結 manifest に入る P3-SEISMIC-PLACE-001・P3-LIFETIME-AND-EEW-GATE-001 は、自分の引用を守る条文が無いので対象のままにする（統合担当の読み。測定の証拠は adoption.mjs が測った commit の契約を読むので壊れない）",
         "affects": [
           "P4-CPR-AC02"
@@ -185,7 +185,7 @@
       },
       {
         "id": "P4-CPR-AC05",
-        "requirement": "これからの配送: reconstruction/contracts/p4-order-plan.md の §3.3 の「節目以外では後続の着手が Codex を待たない（P3 の D-P3-10 と同じ）。」の行（起草の時点で :239。この行を引く «» は無い）の末尾に次の 1 文を書き足す（行を足さない）。「配送の commit で、統合担当はその契約の meta.contractTypeRef・evidenceRefs・referenceIds の行の引用を path だけにし（frozen の前提を引く引用と、ほかの契約の meta.contractTypeRef・evidenceRefs・referenceIds か sequences.json の «» に引かれた行は残す）、同じ配列の重複を消し、残る «» を付け直して meta.sha256 を取り直す（P4-CONTRACT-PATH-REFS-001 の AC02〜AC04 と同じ。発注が残る契約は最後の発注の配送で当てる。測定の証拠として凍結する予定のある契約は、E05 と同じく配送の変換の対象から外す（配送が凍結より先に来ても行の引用を残す）。本契約の後に main に載せる起草中の契約は、meta の manifestSha256・sequencesSha256 の 2 行を消してから載せる）。」新しい checker・欄は作らない",
+        "requirement": "これからの配送: reconstruction/contracts/p4-order-plan.md の §3.3 の「節目以外では後続の着手が Codex を待たない（P3 の D-P3-10 と同じ）。」の行（起草の時点で :239。この行を引く «» は無い）の末尾に次の 1 文を書き足す（行を足さない）。「配送の commit で、統合担当はその契約の meta.contractTypeRef・evidenceRefs・referenceIds の行の引用を path だけにし（frozen の前提を引く引用と、ほかの契約の meta.contractTypeRef・evidenceRefs・referenceIds か sequences.json の «» に引かれた行は残す）、同じ配列の重複を消し、残る «» を付け直して meta.sha256 を取り直す（P4-CONTRACT-PATH-REFS-001 の AC02〜AC04 と同じ。発注が残る契約は最後の発注の配送で当てる。測定の証拠として凍結する予定のある契約は、E05 と同じく配送の変換の対象から外す（配送が凍結より先に来ても行の引用を残す）。本契約の後に main に載せる起草中の契約は、meta の manifestSha256・sequencesSha256 の 2 行を消してから載せる）。」新しい checker・欄は作らない（書き足した文のうち、測定の契約を外す所は 2026-12-24 に改めた、P4-CONTRACT-UPKEEP-001 の P4-CU-AC02）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md"
         ]

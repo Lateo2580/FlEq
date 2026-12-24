@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "9703cbb6337162558e622085c669dbeaf1103fd3b853cfeec2007084191370ac",
+    "sha256": "f8e7c8db4f5c9b0b10bbea703aa30999255abd2c955f419ff7da4e3f4ca7cf51",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -355,7 +355,7 @@
         "limit": 512,
         "unit": "subjects per family, normal/training/test combined",
         "source": "§4.5・作者裁定R14=A",
-        "rule": "familyごとのcurrent/gatesにある(operation, subject)の和集合を数え、同一subjectを二重計数しない。三区分合算512を維持し、区分別quota・予約枠は設けない。新規受理で超過する場合、同じfamilyの既存training/test subjectだけを最古順に必要数だけ退去候補とする。normal受理はtraining/test占有だけでは拒否せず、normalだけで上限を超える場合はcapacityExceeded。training/test受理も退去対象はtraining/testだけとし、normalを退去させず受理不能ならcapacityExceeded。最古は各subjectの最新採用報source（gateがあればgate、なければcurrent）のreportDateTimeRawの検証済み日時昇順、同時刻はoperation/subject/source.inputIdの文字列tuple昇順（各要素をUTF-16 code unit順で比較）とする。retainedPrediction.sourceや受信時刻は使わない。完全同順位は同一family/operation/subjectの同一候補として一件に数え、current/gateの重複や配列の列挙順を決着に使わない。退去と採用を原子的に適用し、いずれかの受理条件を満たせなければ候補退去を確定せず同じstateを返す。ここでcapacityExceededはAC06の専用decisionであり、構造不正や容量退去の診断reasonではない"
+        "rule": "familyごとのcurrent/gatesにある(operation, subject)の和集合を数え、同一subjectを二重計数しない。三区分合算512を維持し、区分別quota・予約枠は設けない。新規受理で超過する場合、同じfamilyの既存training/test subjectだけを最古順に必要数だけ退去候補とする。normal受理はtraining/test占有だけでは拒否せず、normalだけで上限を超える場合はcapacityExceeded。training/test受理も退去対象はtraining/testだけとし、normalを退去させず受理不能ならcapacityExceeded。最古は各subjectの最新採用報source（gateがあればgate、なければcurrent）のreportDateTimeRawの検証済み日時昇順、同時刻はoperation/subject/source.inputIdの文字列tuple昇順（各要素をUTF-16 code unit順で比較）とする。retainedPrediction.sourceや受信時刻は使わない。完全同順位は同一family/operation/subjectの同一候補として一件に数え、current/gateの重複や配列の列挙順を決着に使わない。退去と採用を原子的に適用し、いずれかの受理条件を満たせなければ候補退去を確定せず同じstateを返す。ここでcapacityExceededはAC06の専用decisionであり、構造不正や容量退去の診断reasonではない（normal の受理で足す退去の候補と、その時の順は P3-EEW-GATE-EVICT-001 の P3-EVICT-AC01 の (2)〜(4) で改めた）"
       }
     ],
     "workDeadline": null,
@@ -409,7 +409,7 @@
       },
       {
         "id": "P2-A4-AC04",
-        "requirement": "PersistedEewUnitとschemaVersion=p2-eew-unit-v4（P3-NOTICE-LEDGER-001で上げた版、P3-NL-AC15の(1)。v1〜v3は捨ててよい版）の唯一のcodecを用い、active current/gateをencodeせず（latchはEventIDごとの印noticesとして保存する、P3-NL-AC04）、2,162,688 byte境界（P3-NL-AC04の(8)、当初256KiB、P3-EEW-WARNING43-001 で上げた）を安全に拒否する（今の器は U-E 2,256,471 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げ、P3-EEW-WARNING43-001 で上げた）",
+        "requirement": "PersistedEewUnitとschemaVersion（src/units/eew/eew-unit.ts の定数 SCHEMA）の唯一のcodecを用い、active current/gateをencodeせず（latchはEventIDごとの印noticesとして保存する、P3-NL-AC04）、保存の上限（P2-A4-RES-01）を越える物を安全に拒否する",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -424,7 +424,7 @@
       },
       {
         "id": "P2-A4-AC06",
-        "requirement": "15秒の絶対TTL（印の回収と intent の壁時計の失効は入力の根拠が verified のときだけ、P3-EXPIRY-FORM-001 の P3-EF-AC04）、familyごと三区分合算512 subject、取消・終端・shutdownを適用し、取消済み/置換済み/期限切れintentを再生せず期限を延長しない（soundの1回の鳴らし直しを除く、P3-NOTICE-LEDGER-001のP3-NL-AC06の(2)）。合算上限でnormalを新規受理する際はRES-02のtraining/test最古subjectを必要数だけ先に退去候補とし、normalだけで上限を超える場合はcapacityExceeded（取消は採らずに取消のintentだけを作る、P3-NOTICE-LEDGER-001のP3-NL-AC04の(5)）。training/test流入でもnormalを保護する。容量退去そのものをunavailable・取消として扱わず、確定した退去だけをDiagnosticDetails.reason=eewCapacityEvictedと既存fieldのunit/count等で記録する。受理不能なら退去診断も確定せずstateを不変にする容量不受理はEewUnitStep.decisionsのA4専用{ decision: \"capacityExceeded\", subject, operation }で返し、reason/changeは追加しない（rejectionはP3-CURRENCY-COVERAGE-001で除いた。stateは不変のまま、confirmationEvidenceに負の証拠source=capacityExceeded〔U-E/operationのunit scope〕、diagnosticsにWARN capacityRejectedを1行返す。U-Eは印も失敗警報も持たない、P3-CC-AC02・AC07・Q-CC-UE、配送のcommitでP3-CC-AC09により統合担当が改訂）。構造不正のrejected、unchanged、changed、eewCapacityEvicted診断で代用しない。入力のsubject/operationを保持し、state参照とnextDeadlineを維持、intents/outcomesは空、退去診断は生成しない（容量の拒否の診断capacityRejectedだけを出す）。",
+        "requirement": "15秒の絶対TTL（印の回収と intent の壁時計の失効は入力の根拠が verified のときだけ、P3-EXPIRY-FORM-001 の P3-EF-AC04）、familyごと三区分合算512 subject、取消・終端・shutdownを適用し、取消済み/置換済み/期限切れintentを再生せず期限を延長しない（soundの1回の鳴らし直しを除く、P3-NOTICE-LEDGER-001のP3-NL-AC06の(2)）。合算上限でnormalを新規受理する際はRES-02のtraining/test最古subjectを必要数だけ先に退去候補とし、normalだけで上限を超える場合はcapacityExceeded（先に退去の候補へ足す normal の記録は P3-EEW-GATE-EVICT-001 の P3-EVICT-AC01 の (2)。取消は採らずに取消のintentだけを作る、P3-NOTICE-LEDGER-001のP3-NL-AC04の(5)）。training/test流入でもnormalを保護する。容量退去そのものをunavailable・取消として扱わず、確定した退去だけをDiagnosticDetails.reason=eewCapacityEvictedと既存fieldのunit/count等で記録する。受理不能なら退去診断も確定せずstateを不変にする容量不受理はEewUnitStep.decisionsのA4専用{ decision: \"capacityExceeded\", subject, operation }で返し、reason/changeは追加しない（rejectionはP3-CURRENCY-COVERAGE-001で除いた。stateは不変のまま、confirmationEvidenceに負の証拠source=capacityExceeded〔U-E/operationのunit scope〕、diagnosticsにWARN capacityRejectedを1行返す。U-Eは印も失敗警報も持たない、P3-CC-AC02・AC07・Q-CC-UE、配送のcommitでP3-CC-AC09により統合担当が改訂）。構造不正のrejected、unchanged、changed、eewCapacityEvicted診断で代用しない。入力のsubject/operationを保持し、state参照とnextDeadlineを維持、intents/outcomesは空、退去診断は生成しない（容量の拒否の診断capacityRejectedだけを出す）。",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]

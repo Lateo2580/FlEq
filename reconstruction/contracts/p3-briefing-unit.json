@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f219134a012165f26ceb71584a11a15146acb608",
-    "sha256": "ebd7f255959eb35278268badcbda161d1c85b362463a05b4c595d42492fcf427",
+    "sha256": "445d4b45ae9ab6e7129200e961071183902dfc9c2d7dc70eb8db65861d46b791",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -1001,7 +1001,7 @@
       },
       {
         "id": "P3-C12-AC03",
-        "requirement": "版・取消・期限（Q-ENUM.revisionOrder・P3-C12-CANCEL-SCOPE・P3-C12-RETENTION・P3-C12-TTL）: ReportDateTime→Serial→InfoTypeの優先の順、同じ版の重複はduplicate・食い違いはstale＋briefingRevisionConflict、取消はそのsubjectだけをcancelledにし前の事実を戻さない、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactiveに戻す。見える記録はretainUntil（P3-C12-TTL）で expired の記憶に移す（確かめる前は保留の印、P3-EF-AC05。記憶は元報＋9 時間で除く）。受理の時点でretainUntilを過ぎる報は、記録が無いか記憶だけならstateを変えない（unchanged/stale、view・通知・退去・保存世代の変化なし）。前の見える記録より新しい版の遅着はP3-C12-LATE-INVERSION=A（AC17）。期限は元報の時刻から数え、再起動・再受信で延ばさない。改訂1: 版の比較は遅着の判定より先で、stale・duplicateのreasonを保つ（K6のP3-LIFE-AC03(1)と同じ順）。change・currentEstablished・acceptedは最終の状態で決める（P3-C12-PARAMETERS.adoptionOutcome）: heldへの採用・記憶だけの取消はchanged/revisionOnly",
+        "requirement": "版・取消・期限（Q-ENUM.revisionOrder・P3-C12-CANCEL-SCOPE・P3-C12-RETENTION・P3-C12-TTL）: 版の比べと、同じ版の重複・食い違いは Q-ENUM.revisionOrder のとおり、取消はそのsubjectだけをcancelledにし前の事実を戻さない、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactiveに戻す。見える記録はretainUntil（P3-C12-TTL）で expired の記憶に移す（確かめる前は保留の印、P3-EF-AC05。記憶は元報＋9 時間で除く）。受理の時点でretainUntilを過ぎる報は、記録が無いか記憶だけならstateを変えない（unchanged/stale、view・通知・退去・保存世代の変化なし）。前の見える記録より新しい版の遅着はP3-C12-LATE-INVERSION=A（AC17）。期限は元報の時刻から数え、再起動・再受信で延ばさない。改訂1: 版の比較は遅着の判定より先で、stale・duplicateのreasonを保つ（K6のP3-LIFE-AC03(1)と同じ順）。change・currentEstablished・acceptedは最終の状態で決める（P3-C12-PARAMETERS.adoptionOutcome）: heldへの採用・記憶だけの取消はchanged/revisionOnly",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "src/engine/display/standby-registry.ts",
@@ -1033,7 +1033,7 @@
       },
       {
         "id": "P3-C12-AC06",
-        "requirement": "保存と復元とview: PersistedBriefingUnitと唯一のcodec（schemaVersion p3-briefing-unit-v6、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-B.persisted・I-U-B.decodeの検査（受理と同じ上限を全部、ReportRefの文字の形（Q-ENUM.identity、改訂1）を含め、復元境界でも効かせる）とunavailable。新設schemaなのでC12に旧データ移行は無い（P3-C12-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報・対応報）は復元した記録との差で決める。BriefingUnitView、subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-B行、addedScopesのU-Bの空（P3-C12-N2）、snapshotのdomain briefing（P3-C12-SNAPSHOT=A）を同じ採用結果から作り、held・aliased・replaced・cancelledを載せない。U-Bだけが変わった入力でもsnapshotが出し直される。実装後に、実配信の最大の日の状態と256 subjectの状態で、(a) domain briefingのUTF-8 byteと65,536の比較、(b) その時点のsnapshot全体のbyteと1,048,576の比較を分けて報告する（summaryは両方を超えたときだけ、view-projector.ts:831・:833）。実配信の最大の日の状態がsummaryに落ちたら配送の前に作者へ報告する。domain briefingが65,536を超えるsubjectの数（summaryの必要条件。概算約60: 65,536 byteを実配信の記録の平均約1.1 KBで割った値。実装のviewのbyteで測り直す）を作者とP4へ渡す",
+        "requirement": "保存と復元とview: PersistedBriefingUnitと唯一のcodec（schemaVersion は src/units/briefing/briefing-unit.ts の定数 SCHEMA）、I-U-B.persisted・I-U-B.decodeの検査（受理と同じ上限を全部、ReportRefの文字の形（Q-ENUM.identity、改訂1）を含め、復元境界でも効かせる）とunavailable。新設schemaなのでC12に旧データ移行は無い（P3-C12-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報・対応報）は復元した記録との差で決める。BriefingUnitView、subjectごとのSubjectOutcome、RuntimeDisplaySubjectのU-B行、addedScopesのU-Bの空（P3-C12-N2）、snapshotのdomain briefing（P3-C12-SNAPSHOT=A）を同じ採用結果から作り、held・aliased・replaced・cancelledを載せない。U-Bだけが変わった入力でもsnapshotが出し直される。実装後に、実配信の最大の日の状態と256 subjectの状態で、(a) domain briefingのUTF-8 byteと65,536の比較、(b) その時点のsnapshot全体のbyteと1,048,576の比較を分けて報告する（summaryは両方を超えたときだけ、view-projector.ts:831・:833）。実配信の最大の日の状態がsummaryに落ちたら配送の前に作者へ報告する。domain briefingが65,536を超えるsubjectの数（summaryの必要条件。概算約60: 65,536 byteを実配信の記録の平均約1.1 KBで割った値。実装のviewのbyteで測り直す）を作者とP4へ渡す",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/view-projector/view-projector.ts",

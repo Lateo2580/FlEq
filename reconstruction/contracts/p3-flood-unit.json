@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "04fd2fb12c1e0650bf0d50145c3ea465d3f1c38d",
-    "sha256": "bff0b6284b1beef03c509a5d0ad8c177e629eb52c219fe8cd770252e8de32e55",
+    "sha256": "a6285f292710e900a10ef17625eaa5a81d9d0851d7ffc6172ee02ec2b720ed49",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -813,7 +813,7 @@
       },
       {
         "id": "P3-C11-AC03",
-        "requirement": "版・取消・期限（Q-ENUM.revisionOrder・P3-C11-CANCEL-SCOPE・P3-C11-RETENTION・P3-C11-ACTIVE-EXPIRY）: ReportDateTime→Serial→InfoTypeの優先の順、同じ版の重複はduplicate・食い違いはstale＋floodRevisionConflict、取消はそのsubjectだけをcancelledにし前の事実を戻さない、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactiveに戻す、季節をまたいで使い回されたEventIDのSerial 1の新しい報は採用する。記録はretainUntil（sourceのReportDateTime+36時間）で除き（active は＋36 時間で expired の記憶に移し、記憶は元報＋42 時間で除く、P3-EF-AC05）、activeの回収ではdesktopだけで期限切れを1件知らせる（P3-C11-ACTIVE-EXPIRY=D）。受理の時点で+36時間を過ぎて届いた報は記録の有無によらずstateを変えない（unchanged/stale、view・通知・退去・保存世代の変化なし）。期限は元報の時刻から数え、再起動・再受信で延ばさない",
+        "requirement": "版・取消・期限（Q-ENUM.revisionOrder・P3-C11-CANCEL-SCOPE・P3-C11-RETENTION・P3-C11-ACTIVE-EXPIRY）: 版の比べと、同じ版の重複・食い違いは Q-ENUM.revisionOrder のとおり、取消はそのsubjectだけをcancelledにし前の事実を戻さない、記録の無いsubjectへの取消は記憶だけで鳴らない、取消以前の報はstaleで復活しない、取消より新しい報はactiveに戻す、季節をまたいで使い回されたEventIDのSerial 1の新しい報は採用する。記録はretainUntil（sourceのReportDateTime+36時間）で除き（active は＋36 時間で expired の記憶に移し、記憶は元報＋42 時間で除く、P3-EF-AC05）、activeの回収ではdesktopだけで期限切れを1件知らせる（P3-C11-ACTIVE-EXPIRY=D）。受理の時点で+36時間を過ぎて届いた報は記録の有無によらずstateを変えない（unchanged/stale、view・通知・退去・保存世代の変化なし）。期限は元報の時刻から数え、再起動・再受信で延ばさない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "src/engine/messages/revision-family-registry.ts",
@@ -832,7 +832,7 @@
       },
       {
         "id": "P3-C11-AC05",
-        "requirement": "保存と復元: PersistedFloodUnitと唯一のcodec（schemaVersion p3-flood-unit-v6、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-R.persisted・I-U-R.decodeの検査（受理と同じ上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC11に旧データ移行は無い（P3-C11-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報・読めない報）は復元した記録との差で決め、subjectを名前・受信時刻から推測しない（O07）",
+        "requirement": "保存と復元: PersistedFloodUnitと唯一のcodec（schemaVersion は src/units/flood/flood-unit.ts の定数 SCHEMA）、I-U-R.persisted・I-U-R.decodeの検査（受理と同じ上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC11に旧データ移行は無い（P3-C11-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る。復元直後の続報（訂正・取消・旧報・読めない報）は復元した記録との差で決め、subjectを名前・受信時刻から推測しない（O07）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -904,7 +904,7 @@
       },
       {
         "id": "P3-C11-AC13",
-        "requirement": "E22のU-R範囲をP3-C11-N2で固定し（VXKO・VXSU の型×EventID ごとの最新、窓 42 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: live の音の段が取り直しの起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、採用の時点で active な記録のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は p3-flood-unit-v9〔v8 は捨ててよい版〕。U-R の例外: 取り直しの候補の受信前の回収で、基点（開いた時の live、当て直しでは今の live）でその subject が見えていなかった記録の期限切れは intent を作らない（採用の step の期限も同じ。基点は採用の直前の live、P3-RECOVERY-001 の投影の直しの配送で統合担当が改訂）。基点で見えていた記録は落とさず generationConflict になり、live の tick が通知する（FloodInput の deadline の recoveryBase?: FloodUnitState、flood-unit.ts の collect）。受入は P3-C11-T10・P3-REC-T15・P3-REC-T19。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
+        "requirement": "E22のU-R範囲をP3-C11-N2で固定し（VXKO・VXSU の型×EventID ごとの最新、窓 42 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: live の音の段が取り直しの起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、採用の時点で active な記録のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は src/units/flood/flood-unit.ts の定数 SCHEMA。U-R の例外: 取り直しの候補の受信前の回収で、基点（開いた時の live、当て直しでは今の live）でその subject が見えていなかった記録の期限切れは intent を作らない（採用の step の期限も同じ。基点は採用の直前の live、P3-RECOVERY-001 の投影の直しの配送で統合担当が改訂）。基点で見えていた記録は落とさず generationConflict になり、live の tick が通知する（FloodInput の deadline の recoveryBase?: FloodUnitState、flood-unit.ts の collect）。受入は P3-C11-T10・P3-REC-T15・P3-REC-T19。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md"

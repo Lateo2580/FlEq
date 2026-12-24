@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "9bd1fc9bd317cd96f9bbb3972ea724470f7c6073bba207608c57f84fe6b0f3fd",
+    "sha256": "9587e544e4e0d92db8188b1fd6990c69db7d278b32a320ac54127bcf979885f8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -356,7 +356,7 @@
         "target": "VPWP50 subject state",
         "limit": 7,
         "unit": "days",
-        "source": "§4.5"
+        "source": "§4.5（今の長さは P3-LIFETIME-AND-EEW-GATE-001 の P3-LIFE-RET-02 の式。7 日はその下限）"
       }
     ],
     "resourceLimits": [
@@ -418,7 +418,7 @@
       },
       {
         "id": "P2-A6-AC04",
-        "requirement": "PersistedWeatherTimeseriesUnitとschemaVersion=p2-weather-timeseries-unit-v6（P3-EXPIRY-FORM-001で上げた版。subjectに期限切れの保留の印expiryPending?とlapsed?を足した、P3-EF-AC10の(1)。v5はP3-NOTICE-LEDGER-001でintentの型にlastAttempt・replayed・priorityGroupを足した版）の唯一のcodecを用い、7日retention・512 subject合計・32MiB境界を守る。storageRuleの配列行と共有表をstate・保存・lastKnownに共用し、区域CodeとSignificancy Codeは文字列のまま自己完結してdecodeする。全indexをsnapshot内で解決し、範囲外・未解決ならcodecが拒否する。lastKnownにも独立した辞書・時間表を持たせる。O02:14の全periodと値集合を欠落なく保持する（familyTableのlegalMissingOrEmptyの(a)(b)とinvalidの外の階層の規則〔P3-WEATHER-SHAPE-001〕で読み飛ばす要素はperiodにしない）。Q-PERIODはclosed。容量計量はQ-ENUM.capacityRule.byteAccountingに従い、受信時に変化したsubjectだけ再計量し、envelope込みの実checkpoint byteを過少判定しない P2-A7-AC04のpending上限128件/131072 UTF-8 byteはcodecのencode/decodeでも検証する。intent idは一意、dispositionはpending/delivered/expired/supersededに限る。終端Tに固定件数上限を追加せず保存世代byte予算に含め、全dispositionのexpiresAtをnextDeadlineへ予約し、期限・restoreで回収する（P3-NOTICE-LEDGER-001の後は終端のintentを残さず、保存するのはpendingだけ、P3-NL-AC05）。（今の器は U-F 36,851,287 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+        "requirement": "PersistedWeatherTimeseriesUnitとschemaVersion（src/units/weather-timeseries/weather-timeseries-unit.ts の定数 SCHEMA）の唯一のcodecを用い、7日retention・512 subject合計・保存の上限（P2-A6-RES-01）を守る。storageRuleの配列行と共有表をstate・保存・lastKnownに共用し、区域CodeとSignificancy Codeは文字列のまま自己完結してdecodeする。全indexをsnapshot内で解決し、範囲外・未解決ならcodecが拒否する。lastKnownにも独立した辞書・時間表を持たせる。O02:14の全periodと値集合を欠落なく保持する（familyTableのlegalMissingOrEmptyの(a)(b)とinvalidの外の階層の規則〔P3-WEATHER-SHAPE-001〕で読み飛ばす要素はperiodにしない）。Q-PERIODはclosed。容量計量はQ-ENUM.capacityRule.byteAccountingに従い、受信時に変化したsubjectだけ再計量し、envelope込みの実checkpoint byteを過少判定しない P2-A7-AC04のpending上限128件/131072 UTF-8 byteはcodecのencode/decodeでも検証する。intent idは一意、dispositionはpending/delivered/expired/supersededに限る。終端Tに固定件数上限を追加せず保存世代byte予算に含め、全dispositionのexpiresAtをnextDeadlineへ予約し、期限・restoreで回収する（P3-NOTICE-LEDGER-001の後は終端のintentを残さず、保存するのはpendingだけ、P3-NL-AC05）。（7日は P3-LIFE-RET-02 の式）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -432,7 +432,7 @@
       },
       {
         "id": "P2-A6-AC06",
-        "requirement": "O02 P2 subsetでnewer empty、unknown、gate-only、取消、容量直前/一致/+1、O02:14の件数と元XMLの値集合の保持を検収し、原報periodのactive期限・7日retention（validUntil の表示の期限は確かめる前は保留の印、記憶〔noActiveItems＋lapsed〕への移行と回収は verified のときだけ、P3-EXPIRY-FORM-001 の P3-EF-AC04・AC05 の (6)）とshutdownで期限延長・旧current復活を0にする。expected:O02:4（newer empty後の旧報で復活0）は前提のunmet:O02:3が未充足なのでP2のexpectedDecisionsから外し、O02:3の入力が充足したら戻す。expected:O02:10（VXSE51、route外でA1 T03が検収）とexpected:O02:12（VPTW60、P1がxmlInvalidで拒否）はU-Fの入力ではないので外す（2026-11-13 P3-TIMESERIES-NEWER-EMPTY-001 で unmet:O02:3 は expected:O02:3 になり、O02:3・O02:4 は C22 の T01 で確かめる）",
+        "requirement": "O02 P2 subsetでnewer empty、unknown、gate-only、取消、容量直前/一致/+1、O02:14の件数と元XMLの値集合の保持を検収し、原報periodのactive期限・7日retention（validUntil の表示の期限は確かめる前は保留の印、記憶〔noActiveItems＋lapsed〕への移行と回収は verified のときだけ、P3-EXPIRY-FORM-001 の P3-EF-AC04・AC05 の (6)）とshutdownで期限延長・旧current復活を0にする。expected:O02:4（newer empty後の旧報で復活0）は前提のunmet:O02:3が未充足なのでP2のexpectedDecisionsから外し、O02:3の入力が充足したら戻す。expected:O02:10（VXSE51、route外でA1 T03が検収）とexpected:O02:12（VPTW60、P1がxmlInvalidで拒否）はU-Fの入力ではないので外す（2026-11-13 P3-TIMESERIES-NEWER-EMPTY-001 で unmet:O02:3 は expected:O02:3 になり、O02:3・O02:4 は C22 の T01 で確かめる）（7日は P3-LIFE-RET-02 の式）",
         "evidenceRefs": [
           "reconstruction/contracts/p2-order-plan.md",
           "docs/specs/reconstruction-p0-contracts.md",

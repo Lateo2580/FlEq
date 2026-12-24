@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "15d5885c693d176979f1e3e60e3a63b3c7344240",
-    "sha256": "539deba5cadc6d2a6e38b80783b784ae8cde5e16da89f7cd2dccd4acec473422",
+    "sha256": "64e7fb90ac67753368ba6c4bc4cf47cdb56d7d5d1d44e29de0bde8c19b0b3070",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -842,7 +842,7 @@
       },
       {
         "id": "P3-C5-AC03",
-        "requirement": "VTSE51/52の意味: P3-C5-OBS-MERGE=AとP3-C5-OBS-LIFETIME=Aを実装する。family独立、station codeでの合成、同じrevisionのInfoType優先とfragmentの和集合（allowlistはVTSE51/52だけ）、食い違いで入力全体stale＋tsunamiRevisionConflict、同じstationの訂正は1点だけ更新、古いrevisionはstale、取消はそのsubjectだけ、forecastEndedはstationsを保ってviewから外す。VTSE51のForecast欄を状態に使わない。VTSE52のEstimationはrevisionごとに置き換える",
+        "requirement": "VTSE51/52の意味: P3-C5-OBS-MERGE=AとP3-C5-OBS-LIFETIME=Aを実装する。family独立、station codeでの合成、版の比べ・同じ報のfragmentの合成・食い違い・訂正は P3-C5-OBS-MERGE と Q-ENUM.revisionOrder のとおり、取消はそのsubjectだけ、forecastEndedはstationsを保ってviewから外す。VTSE51のForecast欄を状態に使わない。VTSE52のEstimationはrevisionごとに置き換える",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -857,7 +857,7 @@
       },
       {
         "id": "P3-C5-AC05",
-        "requirement": "保存と復元: PersistedTsunamiUnitと唯一のcodec（schemaVersion p3-tsunami-unit-v5、P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)）、I-U-T.persisted・I-U-T.decodeの検査（上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC5に旧データ移行は無い（P3-C5-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る",
+        "requirement": "保存と復元: PersistedTsunamiUnitと唯一のcodec（schemaVersion は src/units/tsunami/tsunami-unit.ts の定数 SCHEMA）、I-U-T.persisted・I-U-T.decodeの検査（上限を全部、復元境界でも効かせる）とunavailable。新設schemaなのでC5に旧データ移行は無い（P3-C5-MIGRATION）。復元でintentを新しく作らず、pendingは元の期限で戻る",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
