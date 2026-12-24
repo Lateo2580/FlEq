@@ -18,7 +18,8 @@ function fitPending<T extends NotificationIntent>(current: readonly T[], superse
   // 予約は配送の更新で伸びうる byte（P3-INTENT-UPDATE-RESERVE-001、式は写さない）。
   let count = pool.length, size = 2 + Math.max(count - 1, 0) + pool.reduce((sum, item) => sum + bytes(item) + deliveryGrowth(item), 0);
   if (count > PENDING_ITEMS || size > PENDING_BYTES)
-    for (const item of [...pool].sort(deliveryOrder).reverse()) {
+    // P4-NQ-AC03 (3): 候補は待機中の物だけ（P0 仕様 §6.4）。出し始めた物を外すと、publisher が置き換えと読んで鳴っている音を止める。
+    for (const item of pool.filter((item) => item.lastAttempt !== "started").sort(deliveryOrder).reverse()) {
       if (count <= PENDING_ITEMS && size <= PENDING_BYTES) break;
       out.add(item);
       count--;

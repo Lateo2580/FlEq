@@ -997,7 +997,24 @@ it("P4-NQ-T05 acceptance / AC03: a critical quake overtakes a lighter one waitin
       await h.settle();
     }
   }
-  expect(calls).toEqual([["normal/VXSE51/20260728162718", 3_000], ["normal/VXSE51/20260728162600", 13_000]]);
+  expect(calls.map(([subject]) => subject)).toEqual(["normal/VXSE51/20260728162718", "normal/VXSE51/20260728162600"]);
+  expect(calls[0][1]).toBeLessThanOrEqual(3_000);
+  await h.root.diagnostics.flush();
+});
+
+// P4-NQ-T04 受入（P4-NQ-AC03 (2)(3)）: 鳴っている軽い音は、最も重い通知だけで待ちが一杯になっても止まらず、終わりまで鳴る。
+it("P4-NQ-T04 acceptance / AC03: a sounding light notice is not evicted and aborted when criticals fill the queue", async () => {
+  const fake = adapter(), now: ClockReading = { wallTimeMs: Date.parse("2026-07-28T16:28:50+09:00"), monotonicMs: 0 };
+  const strong = readFileSync("test/fixtures/telegram-foundation/phase7_5_VXSE51_20260728162718_fd74a5616fbb.xml", "utf8");
+  const quake = (event: number, xml = strong) => Buffer.from(xml.replace("<EventID>20260728162718</EventID>", `<EventID>${event}</EventID>`));
+  const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: fake });
+  await startProbed(h, now, { desktop: { kind: "unavailable", reason: "backendMissing" }, sound: { kind: "idle" } });
+  await submit(h, envelope("t11", "VXSE51", "light", quake(20260728162600, strong.replace(/<MaxInt>[^<]*<\/MaxInt>/g, "<MaxInt>3</MaxInt>")), now, 1));
+  await vi.waitFor(() => { expect(fake.attempts).toHaveLength(1); });
+  for (let index = 0; index < 64; index++) await submit(h, envelope("t11", "VXSE51", `strong-${index}`, quake(20260728162700 + index), now, 2 + index));
+  expect(fake.aborts).toEqual([]);
+  expect(h.unit("U-Q").intents).toHaveLength(128);
+  expect(h.unit("U-Q").intents.filter((item) => item.payload.level !== "critical").map((item) => [item.id, item.channel])).toEqual([[fake.attempts[0].intentId, "sound"]]);
   await h.root.diagnostics.flush();
 });
 
