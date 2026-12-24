@@ -467,6 +467,13 @@ describe("P4-DW-T09 acceptance: values added to the EEW card and the quake rows"
     expect(recent.tsunamiComment).not.toBeNull();
     expect(row.ref.rev).not.toBeNull();
   });
+
+  // 再発防止 P4-QR-AC06 (4): 震度速報だけの地震の行は、最も強い地域（静岡県中部・静岡県西部）の番号を送る。
+  it("P4-QR-T03: sends the strongest areas of a VXSE51-only row", async () => {
+    const quake = receiveQuake(emptyQuake(), decodeFixture("32-35_07_01_100915_VXSE51"), clock(Date.parse("2009-08-11T05:09:01+09:00")));
+    expect(projected(await wire({ quake: quake.state }, quake.displayChanges, null)).snapshot.current.earthquake.wire.rows)
+      .toMatchObject([{ strongest: ["442", "443"], omittedStrongest: 0 }]);
+  });
 });
 
 // 契約の境界 P4-DW-AC16（U-Q の保存の版）。
