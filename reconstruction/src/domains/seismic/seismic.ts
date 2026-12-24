@@ -113,14 +113,14 @@ const UNREPORTED_CITY = "震度5弱以上未入電";
 function observationOf(observation: XmlElement, values: Values, absent: (node: XmlElement, code: string | null) => void):
   { observed: SeismicIntensityObservation; namesMissing: boolean } {
   const items: SeismicIntensityItem[] = [];
-  const codes: Record<Level, Set<string>> = { pref: new Set(), area: new Set(), city: new Set(), station: new Set() };
+  const codes: Record<Exclude<Level, "city">, Set<string>> = { pref: new Set(), area: new Set(), station: new Set() };
   let namesMissing = false;
   walk(observation, (node, level, parentCode) => {
     const code = blank(text(node, "Code"));
     const name = first(node, "Name");
     if (name == null) { namesMissing = true; absent(node, code); }
-    // Q-ENUM.invalid: 同じ階層の区域・観測点の code の重複。code の無い要素は鍵にしない。
-    if (code != null) {
+    // Q-ENUM.invalid: 同じ階層の区域・観測点の code の重複。同じ番号の市町が 2 つある報は実在するので、市町村は断らない（P4-QR-AC01）。code の無い要素は鍵にしない。
+    if (code != null && level !== "city") {
       if (codes[level].has(code)) invalid();
       codes[level].add(code);
     }

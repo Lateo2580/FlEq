@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "f1d4325936e0f42e623352afc43fa128c0b3a823e7af59917435c33fca1d95cc",
+    "sha256": "de8dadeaa91fcdc7817163c9717678d5239113318d13e81e2d3f0684607cdc87",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -130,8 +130,8 @@
         "at": "2026-12-24",
         "ref": "P4-QR-D-ONE-VERSION",
         "remaining": [
-          "入った物（2026-12-24）: P4-QR-AC03・AC04・AC06 と、AC05 (1)(2)（版は p3-seismic-unit-v13）。残る物: AC01・AC02・AC05 (3)(4)、試験の P4-QR-T01・T02 と T03 の 32-35_07_06 の分。AC01 が入るまで、同じ番号の市町が 2 つある報は今までどおり断られ、行も通知も出ない",
-          "まだ当てていない字（起草の記録 §3 のうち AC01・AC02 の動きを書く物。その配送の commit で当てる）: p3-seismic-unit.json の Q-ENUM.familyTable（VXSE53・VXSE62）・P3-C7-VALUE-UNKNOWN の A・I-U-Q.intensityScale・persistedFields の event（市町村の unreported）・I-U-Q.earthquakeSemantics・Q-NOTICE.generationTable（VXSE51・52・53・61 の発表の行）・P3-C7-T01、p3-unit-q-capacity.json の P3-QC-AC09 (4)・P3-QC-T06、p4-display-wire.json の P4-DW-AC02、p4-display-wire-max.mjs の重なりの注記"
+          "入った物（2026-12-24）: P4-QR-AC03・AC04・AC06 と、AC05 (1)(2)（版は p3-seismic-unit-v13）、AC01 と AC05 (3) の同じ番号の市町の分、試験の T01・T02 の AC01 の分と T03（保存の欄は増えないので、版は v13 のまま）。残る物: AC02・AC05 (3)(4) の未入電の印の分、試験の T01・T02 の未入電の印の分",
+          "まだ当てていない字（起草の記録 §3 のうち AC02 の動きを書く物。その配送の commit で当てる）: p3-seismic-unit.json の Q-ENUM.familyTable の VXSE53 の legalMissing・I-U-Q.intensityScale・persistedFields の event（市町村の unreported）・I-U-Q.earthquakeSemantics・Q-NOTICE.generationTable（VXSE51・52・53・61 の発表の行）"
         ]
       },
       {

@@ -102,6 +102,8 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
       // P3-QC-AC09 (4): Name の欠けは断らないので、同じ報の code の重複で断る。
       [quake({ city: city(station("9900101") + station("9900101") + "<IntensityStation><Code>9900102</Code><Int>1</Int></IntensityStation>") }),
         "VXSE53", "requiredStructureInvalid"],
+      // P4-QR-T02: 市町村の code の重複は受け、都道府県は今どおり断る（細分区域と観測点は上の行）。
+      [quake().replace("</Pref>", "</Pref><Pref><Name>別の県</Name><Code>99</Code></Pref>"), "VXSE53", "requiredStructureInvalid"],
       [fixtureXml("selected_xml/78_01_01_240613_VXSE62").replace("<MaxLgInt>3</MaxLgInt>", ""), "VXSE62", "requiredStructureMissing"],
       [quake().replace("<InfoType>発表</InfoType>", "<InfoType>不明</InfoType>"), "VXSE53", "requiredStructureInvalid"],
     ];
@@ -217,6 +219,20 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     expect(eventOf(training.state, "20091001134500")).toBe(eventOf(normalCopy.state, "20091001134500"));
     expect(training.state.daily.normal).toBe(normalCopy.state.daily.normal);
     expect(training.intents.map((item) => item.channel)).toEqual(["desktop"]);
+  });
+
+  // 受入条件 P4-QR-AC01: 2520300 を長浜市と余呉町の 2 つが持つ見本（駿河湾の地震、最大震度 6弱）。
+  it("P4-QR-T01 acceptance / P4-QR-AC01,AC05: a report with two cities under one code is adopted, notified and restored", () => {
+    const file = "32-35_07_06_240613_VXSE53", step = send(emptyState(), file);
+    expect([decision(step).decision, step.diagnostics, levels(step)]).toEqual(["changed", [], ["desktop:critical", "sound:critical"]]);
+    expect(step.state.daily.normal.recent).toMatchObject([{ eventId: "20090811050711", maxInt: { raw: "6-" } }]);
+    const view = viewOf(step.state, "20090811050711")!, cities = view.intensity!.items.filter((item) => item.level === "city");
+    expect(view.unreadableView ?? null).toBeNull();
+    expect(cities.map((item) => item.name)).toEqual([...fixtureXml(file).matchAll(/<City><Name>([^<]*)</g)].map((match) => match[1]));
+    expect(cities.filter((item) => item.code === "2520300").map((item) => [item.name, item.maxInt]))
+      .toMatchObject([["長浜市", { value: 3 }], ["余呉町", { value: 2 }]]);
+    const back = seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(step.state))));
+    expect(back.kind === "restored" ? back.state.earthquakes : back).toEqual(step.state.earthquakes);
   });
 
   // acceptance: I-U-Q.longPeriodSemantics（AC03）。
@@ -592,6 +608,15 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     expect(viewOf(infinite.state, "20100125161517")!.hypocenter).toMatchObject({ latitude: { kind: "unknown" }, longitude: { kind: "unknown" },
       depthKm: { kind: "unknown" } });
     expect(seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(infinite.state))) as JsonValue).kind).toBe("restored");
+
+    // P4-QR-T02: 保存の code の重複も受信と同じ線（市町村だけ通す、P4-QR-AC01 (3)）。
+    const doubled = (level: string) => {
+      const saved = JSON.parse(JSON.stringify(seismicUnitCodec.encode(send(emptyState(), F.s53a).state)));
+      const items: Row[] = saved.earthquakes[0].contributions[0].intensity.items;
+      items.push(items.find((item) => item.level === level)!);
+      return seismicUnitCodec.decode(saved).kind;
+    };
+    expect(["city", "pref", "area", "station"].map(doubled)).toEqual(["restored", "invalid", "invalid", "invalid"]);
 
     const restoredAt = Date.parse("2026-07-28T16:37:30+09:00");
     const restored = reduceSeismicUnit(emptyState(), { kind: "restore", persisted: seismicUnitCodec.encode(state), clock: clock(restoredAt) });
