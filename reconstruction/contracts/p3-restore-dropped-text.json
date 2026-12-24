@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "62100aa73e18ead2e116f1493e902317671d81a4",
-    "sha256": "f5f8012aa43e9c3c2c09341462dcc6d8a88f906d688b55c9cb4aac319962391e",
+    "sha256": "ca51e2ddfa0f88e9e6104d26a2218548c385cea45889df58d9d46b18dfd3b996",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -370,7 +370,7 @@
       },
       {
         "id": "P3-RDT-AC04",
-        "requirement": "洪水の欄（P3-RDT-D-Q3・D-RAW・D-F-SHAPE）: (1) p3-flood-unit.types.ts に FloodInundationArea（name・stationCode: string | null・prefecture・city・cityCode: string | null・subCities）と FloodInundationGroup（kindName・text・areas・omittedAreaCount）を足し、FloodCurrent の active の事実に inundation?: readonly FloodInundationGroup[] を足す。読めた group が 1 つ以上あるときだけ鍵を持つ (2) 読むのは Body/Warning/Item のうち Kind/Name か Kind/Property/Type（P4-URS-AC05）が「浸水想定地区」か「浸水想定地区（氾濫発生情報）」のものだけ（旧築の flood-inundation-parser.ts と同じ判定）で、主文の Item は読まない。雨量・氾濫水の予報は読まない (3) kindName は Kind/Name、text は Kind/Property/Text、Area は Name・Prefecture・City・SubCityList の字、cityCode は CityCode（空は null）、stationCode は codeType（Area か親の Areas）が水位観測所のときの Code（空は null）。どれも scalar の trim で、字を変えない。SubCityList は空白で分けず「-」も読み替えない。同じ内容の Area も除かない（16_11_02） (4) 観測所の軸の区域は (stationCode, name) が stations の (code, name) と同じ鍵で、河川は station の riverCodes から引く。氾濫発生情報の区域は stationCode が null で、name は「茨城県古河市」の形 (5) 読めない Area の欄（子要素を持つ・要素が無い）は空の字か null にして、報は断らず診断も足さない (6) 新しい読みは parseFlood の後ろの関数に置き、Body を読める所（取消でない報）から 1 回呼ぶ。VXSU も、地区の Item があれば同じ形で持つ（見本 91_01_01 は 3 地区、P4-URS-AC05） (7) toFloodView・viewed・view-projector・chrome-eew は変えない。factsOf に足さず、outcome の facts は今のまま。無いと: 02:40 に氾濫危険情報が出ても、自分の校区が想定に入るかが view に無く、P4 で画面を足しても出せない",
+        "requirement": "洪水の欄（P3-RDT-D-Q3・D-RAW・D-F-SHAPE）: (1) p3-flood-unit.types.ts に FloodInundationArea（name・stationCode: string | null・prefecture・city・cityCode: string | null・subCities）と FloodInundationGroup（kindName・text・areas・omittedAreaCount）を足し、FloodCurrent の active の事実に inundation?: readonly FloodInundationGroup[] を足す。読めた group が 1 つ以上あるときだけ鍵を持つ (2) 読むのは Body/Warning/Item のうち Kind/Name か Kind/Property/Type（P4-URS-AC05）が「浸水想定地区」か「浸水想定地区（氾濫発生情報）」のものだけ（Kind/Name の判定は旧築の flood-inundation-parser.ts と同じ）で、主文の Item は読まない。雨量・氾濫水の予報は読まない (3) kindName は (2) で当たった字、text は Kind/Property/Text（Type が (2) の字の Property、無ければ先頭の Property）、Area は Name・Prefecture・City・SubCityList の字、cityCode は CityCode（空は null）、stationCode は codeType（Area か親の Areas）が水位観測所のときの Code（空は null）。どれも scalar の trim で、字を変えない。SubCityList は空白で分けず「-」も読み替えない。同じ内容の Area も除かない（16_11_02） (4) 観測所の軸の区域は (stationCode, name) が stations の (code, name) と同じ鍵で、河川は station の riverCodes から引く。氾濫発生情報の区域は stationCode が null で、name は「茨城県古河市」の形 (5) 読めない Area の欄（子要素を持つ・要素が無い）は空の字か null にして、報は断らず診断も足さない (6) 新しい読みは parseFlood の後ろの関数に置き、Body を読める所（取消でない報）から 1 回呼ぶ。VXSU も、地区の Item があれば同じ形で持つ（見本 91_01_01 は 3 地区、P4-URS-AC05） (7) toFloodView・viewed・view-projector・chrome-eew は変えない。factsOf に足さず、outcome の facts は今のまま。無いと: 02:40 に氾濫危険情報が出ても、自分の校区が想定に入るかが view に無く、P4 で画面を足しても出せない",
         "evidenceRefs": [
           "src/dmdata/flood-inundation-parser.ts",
           "reconstruction/contracts/p3-flood-unit.json",

@@ -773,7 +773,11 @@ it.each([["the heading is unknown", renamedRivers, true], ["the section is absen
     const twice = (pattern: RegExp) => zonePart((part) => part.replace(pattern, (node) => node + node));
     const second = (xml: string) => zonePart((part) => part.replace("<Code>30</Code>", "<Code>10</Code>")
       + part.replace("（予報区域）", "（発表区間）").replace("<Code>30</Code>", "<Code>51</Code>"))(broken(xml));
-    for (const edit of [(xml: string) => twice(/<Item>[\s\S]*<\/Item>/)(broken(xml)), (xml: string) => twice(/<Kind>[\s\S]*?<\/Kind>/)(broken(xml)), unread("99"), second]) {
+    // Headline か Head が 2 つで、先頭の予報区域が解除（10）、次がレベル 5。
+    const doubled = (tag: string) => (xml: string) => broken(xml).replace(new RegExp(`<${tag}[ >][\\s\\S]*</${tag}>`),
+      (node) => zoneCode("10")(node) + zoneCode("51")(node));
+    for (const edit of [(xml: string) => twice(/<Item>[\s\S]*<\/Item>/)(broken(xml)), (xml: string) => twice(/<Kind>[\s\S]*?<\/Kind>/)(broken(xml)), unread("99"), second,
+      doubled("Headline"), doubled("Head")]) {
       const step = follow(fifth, edit, at40);
       expect([kindsOf(recordOf(step.state)), active(recordOf(step.state))?.basisReportDateTimeRaw, levels(step)])
         .toEqual([kindsOf(recordOf(fifth)), "2019-05-27T09:30:00+09:00", []]);

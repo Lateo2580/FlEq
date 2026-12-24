@@ -136,7 +136,8 @@ function parseFlood(material: DecodedMaterial): ParseResult {
     const typed = (suffix: string) => informations.filter((node) => attribute(node, "type")?.endsWith(suffix) === true);
 
     // P3-C11-FACTS=A: 「（予報区域）」か「（発表区間）」の最初の Information の最初の Area/Name。
-    const zone = informations.find((node) => /（(?:予報区域|発表区間)）$/.test(attribute(node, "type") ?? ""));
+    const isZone = (node: XmlElement) => /（(?:予報区域|発表区間)）$/.test(attribute(node, "type") ?? "");
+    const zone = informations.find(isZone);
     const zoneArea = children(children(children(zone ?? null, "Item")[0] ?? null, "Areas")[0] ?? null, "Area")[0] ?? null;
     const zoneName = children(zoneArea, "Name")[0];
     if (zoneName != null) {
@@ -181,10 +182,10 @@ function parseFlood(material: DecodedMaterial): ParseResult {
       }
       if (kindNodes.length === 1 && code != null) groups.push({ group: { code, name: bound(kindName ?? "", BOUNDS.name), level: levelOf(code), rivers }, order: groups.length });
     }
-    // P4-URS-AC01: 「（河川）」の節が無い報は、予報区域の節の段だけを河川の無い group 1 つで持つ。段を 1 つに決められない報（節・Item・Kind・Code の
-    // どれかが 1 つでないか、表に無い code）は使わない（前の記録の段を消さない）。
-    const zones = riverInfos.length === 0 ? [...typed("（予報区域）"), ...typed("（発表区間）")] : [];
+    // P4-URS-AC01: 「（河川）」の節が無い報は、予報区域の節の段だけを河川の無い group 1 つで持つ。段を 1 つに決められない報（Head から Code までの
+    // どれかが 1 つでないか、表に無い code）は使わない（先頭だけを読むと、後ろにあるレベル 5 を見ずに解除 10 で前の記録の段を消す）。
     const only = (nodes: readonly XmlElement[], tag: string): XmlElement[] => nodes.length === 1 ? children(nodes[0], tag) : [];
+    const zones = riverInfos.length === 0 ? only(only(children(material.xml, "Head"), "Headline"), "Information").filter(isZone) : [];
     const zoneKinds = only(only(zones, "Item"), "Kind"), zoneCodes = only(zoneKinds, "Code");
     const zoneCode = zoneCodes.length === 1 ? scalar(zoneCodes[0]) : null, zoneLevel = zoneCode == null ? null : levelOf(zoneCode);
     if (zoneCode != null && zoneLevel != null) {
@@ -363,7 +364,8 @@ function inundationOf(body: XmlElement | null): FloodInundationGroup[] {
   const groups: (FloodInundationGroup & { areas: FloodInundationArea[]; omittedAreaCount: number })[] = [];
   let used = 2, full = false;
   for (const item of children(body, "Warning").flatMap((warning) => children(warning, "Item"))) {
-    const kind = children(item, "Kind")[0] ?? null, property = children(kind, "Property")[0] ?? null;
+    const kind = children(item, "Kind")[0] ?? null, properties = children(kind, "Property");
+    const property = properties.find((node) => INUNDATION_KINDS.has(leafText(node, "Type"))) ?? properties[0] ?? null;
     const kindName = [leafText(kind, "Name"), leafText(property, "Type")].find((label) => INUNDATION_KINDS.has(label));
     if (kindName == null) continue;
     const text = leafText(property, "Text");
