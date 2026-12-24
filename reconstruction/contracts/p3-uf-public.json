@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "9b271fb63d6a827fff261c86bc14783aac8e0d7561938b06fcc1fbe6e115b6e6",
+    "sha256": "316a6a989fe50f2f77d048bfb831e38a44bd9c624fa84c4b5e73511eab9a0424",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -376,7 +376,7 @@
       },
       {
         "id": "P3-UFP-AC02",
-        "requirement": "同じ入力でownerのstateと保存内容が変わらない（Pro §7.4、Q-UFP-SCHEMA）: 試験の固定の入力列（U-Fのfixture 13本、validUntilの後の期限とrestoreの往復を挟む）で、各stepのcodecのencodeのsha256・decisions・outcomes・intents・nextDeadlineがbase（本契約のbaseOid）の値と一致する。同じ官署・報時刻・Serial・InfoTypeを持つfixture（high_severity・unknown_code・criteria_periodなど）は官署名か報時刻を替えて送り、各stepが狙った採否（changed・stale・duplicate・rejected）になったことを試験の前提として確かめる（同じ鍵でduplicateに落ちて比較が空振りするのを防ぐ）。baseの値は実装の前にbaseで同じ試験を走らせて試験に書く。reduceWeatherTimeseriesCore・collect・evict・replace・fits・measure・persisted・codec・withoutNormalとWeatherTimeseriesUnitState・PersistedWeatherTimeseriesUnit・schemaVersionはdiffで変えない（periodMeaningは返す値を変えない。戻り値の型の注記だけ可）。永続schemaを変える必要が出たら実装を止めてblockedを報告する",
+        "requirement": "同じ入力でownerのstateと保存内容が変わらない（Pro §7.4、Q-UFP-SCHEMA）: 試験の固定の入力列（U-Fのfixture 13本、validUntilの後の期限とrestoreの往復を挟む）で、各stepのcodecのencodeのsha256・decisions・outcomes・intents・nextDeadlineがbase（本契約のbaseOid）の値と一致する。（P4-TIMESERIES-GATES-001 の後: 読める値で比べる。保存の中身は比べず、保存の欄の名前を P4-TG-T03 で見る。gates を外したので replace・fits・measure・persisted・codec と型・schemaVersion を変えた）同じ官署・報時刻・Serial・InfoTypeを持つfixture（high_severity・unknown_code・criteria_periodなど）は官署名か報時刻を替えて送り、各stepが狙った採否（changed・stale・duplicate・rejected）になったことを試験の前提として確かめる（同じ鍵でduplicateに落ちて比較が空振りするのを防ぐ）。baseの値は実装の前にbaseで同じ試験を走らせて試験に書く。reduceWeatherTimeseriesCore・collect・evict・replace・fits・measure・persisted・codec・withoutNormalとWeatherTimeseriesUnitState・PersistedWeatherTimeseriesUnit・schemaVersionはdiffで変えない（periodMeaningは返す値を変えない。戻り値の型の注記だけ可）。永続schemaを変える必要が出たら実装を止めてblockedを報告する",
         "evidenceRefs": [
           "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
           "reconstruction/contracts/p2-weather-timeseries-unit.json",
@@ -397,7 +397,7 @@
       },
       {
         "id": "P3-UFP-AC04",
-        "requirement": "publisherの射影（view-projector.ts）はU-Fの公開形式だけを読み、要約とnoticeを変えない: timeseriesTallyはperiodを走査せず、effective・unavailableReason・source・areaCodes・knownCodes・unknownCodeから寄与を作る（knownCodesはTIMESERIES_SEVERITYで階級へ写す。階級の表はprojectorに残す）。normalの公開の制限の間の寄与（hidden: unknownCodeと時刻を残し、件数・階級・区域を0）も今と同じ（hiddenの枝はP3-CURRENCY-COVERAGE-001で制限ごと除いた）。tally.bytesは公開形式とSubjectOutcomeのJSONのbyte（要素ごと）。weatherState・weatherSource・fixedBytesは今の式のまま公開形式を読む。同じ入力でU-Fの要約のitems（3行）とU-Fのnotice（targetId・kind・source）がbaseの値と一致する（P2-A8-SUMMARY・P2-A8-NOTICEを変えない。照合の列はP3-UFP-T02）。projectorの内部のseverityRefsの件数はperiodの数からCodeの数に変わる（highestは有無だけを見るので公開の値は同じ）",
+        "requirement": "publisherの射影（view-projector.ts）はU-Fの公開形式だけを読み、要約とnoticeを変えない: timeseriesTallyはperiodを走査せず、effective・unavailableReason・source・areaCodes・knownCodes・unknownCodeから寄与を作る（knownCodesはTIMESERIES_SEVERITYで階級へ写す。階級の表はprojectorに残す）。normalの公開の制限の間の寄与（hidden: unknownCodeと時刻を残し、件数・階級・区域を0）も今と同じ（hiddenの枝はP3-CURRENCY-COVERAGE-001で制限ごと除いた）。tally.bytesは公開形式とSubjectOutcomeのJSONのbyte（要素ごと）。weatherState・weatherSource・fixedBytesは今の式のまま公開形式を読む。同じ入力でU-Fの要約のitems（3行）とU-Fのnotice（targetId・kind・source）がbaseの値と一致する（P2-A8-SUMMARY・P2-A8-NOTICEを変えない。照合は P4-TIMESERIES-GATES-001 の P4-TG-T02 の 4 段）。projectorの内部のseverityRefsの件数はperiodの数からCodeの数に変わる（highestは有無だけを見るので公開の値は同じ）",
         "evidenceRefs": [
           "reconstruction/src/view-projector/view-projector.ts",
           "reconstruction/contracts/p2-snapshot-sse.json"
@@ -471,7 +471,7 @@
         "referenceIds": [
           "P3-UFP-AC02"
         ],
-        "behavior": "U-Fのfixture 13本を、同じ鍵のものは官署名か報時刻を替えて受け、validUntilの後の期限とrestoreの往復を挟んだ各stepで、encodeのsha256・decisions・outcomes・intents・nextDeadlineがbaseで記録した値と一致する。各stepが狙った採否（changed・stale・duplicate・rejected）になったことを前提として確かめる"
+        "behavior": "U-Fのfixture 13本を、同じ鍵のものは官署名か報時刻を替えて受け、validUntilの後の期限とrestoreの往復を挟んだ各stepで、decisions・outcomes・intentsの件数・nextDeadlineが、読める値で書いた行と一致する（P4-TIMESERIES-GATES-001 の P4-TG-T01）。各stepが狙った採否（changed・stale・duplicate・rejected）になったことを前提として確かめる"
       },
       {
         "testId": "P3-UFP-T02",
@@ -479,7 +479,7 @@
         "referenceIds": [
           "P3-UFP-AC04"
         ],
-        "behavior": "T01の列の各stepで、U-Fの要約のitems（3行）がbaseで記録した値と一致する。noticeは既存の正のケース（test/snapshot-sse/corpus.test.tsのP2-A8-T05: active→unavailableで生成、理由の変更で置換、回復・削除で回収）を公開形式で組み直し、targetId・kind・sourceがbaseの値と一致する。（normalの公開の制限の間のstepはP3-CURRENCY-COVERAGE-001で制限ごと除いた。baseで記録した行は、今のitemsにadmission: {}を戻して照合する、P3-CC Q-CC-IMPL）"
+        "behavior": "T01の列の、続報・期限切れ・再起動・その後の1通の4段で、U-Fの要約の通常の行が、読める値で書いた行と一致する（P4-TIMESERIES-GATES-001 の P4-TG-T02）。noticeは既存の正のケース（test/snapshot-sse/corpus.test.tsのP2-A8-T05: active→unavailableで生成、理由の変更で置換、（P4-TIMESERIES-GATES-001 の後、U-F の理由は 1 つなので、理由の変更は U-W で見る）回復・削除で回収）を公開形式で組み直し、targetId・kind・sourceがbaseの値と一致する。（normalの公開の制限の間のstepはP3-CURRENCY-COVERAGE-001で制限ごと除いた。baseで記録した行は、今のitemsにadmission: {}を戻して照合する、P3-CC Q-CC-IMPL）"
       },
       {
         "testId": "P3-UFP-T03",

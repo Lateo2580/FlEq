@@ -390,8 +390,7 @@ describe("P3-UNREADABLE-MARK-001 order 1", () => {
       const subject = `normal/VPWP50/office${index}`;
       return { ...seed, subject, source: { ...seed.source!, subject }, unreadable: mark };
     });
-    const full: WeatherTimeseriesUnitState = { ...active.state, subjects,
-      gates: subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source! })) };
+    const full: WeatherTimeseriesUnitState = { ...active.state, subjects };
     expect(subjects.reduce((sum, item) => sum + rawBytes(item.unreadable), 0)).toBe(1_048_576);
     const material = () => ufMaterial(unknown, (xml) => xml.replaceAll("稚内地方気象台", "new-office").replace(/(<Body[^>]*>)/, "$1<Other>x</Other>"));
     for (const step of [ufReceive(material(), full), ufReceive(material(), full)])

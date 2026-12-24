@@ -319,7 +319,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
 });
 
 function emptyTimeseries() {
-  return { schemaVersion: "p2-weather-timeseries-unit-v8" as const, contentRevision: 0, subjects: [], gates: [], intents: [],
+  return { schemaVersion: "p2-weather-timeseries-unit-v9" as const, contentRevision: 0, subjects: [], intents: [],
     persistence: { kind: "saved" as const, currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } };
 }
 

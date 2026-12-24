@@ -63,7 +63,7 @@ function fixtureState(values: Partial<Record<RuntimeUnitId, Fixture | string>> =
         notices: [], unreadableNotices: [], persistence: progress("U-E") },
       "U-W": { ...payload("U-W"), schemaVersion: "p2-weather-current-unit-v8", contentRevision: 0, national: {}, partials: [],
         histories: [], ownership: {}, tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [], notices: [], persistence: progress("U-W") },
-      "U-F": { ...payload("U-F"), schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [], gates: [],
+      "U-F": { ...payload("U-F"), schemaVersion: "p2-weather-timeseries-unit-v9", contentRevision: 0, subjects: [],
         intents: [], persistence: progress("U-F") },
       "U-T": { ...payload("U-T"), schemaVersion: "p3-tsunami-unit-v9", contentRevision: 0, forecasts: [], observations: [],
         intents: [], failureMarks: [], unreadableNotices: [], persistence: progress("U-T") },

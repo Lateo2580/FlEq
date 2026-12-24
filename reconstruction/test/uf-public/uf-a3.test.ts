@@ -25,7 +25,7 @@ function naganoState(count: number): WeatherTimeseriesUnitState {
   if (entered.kind !== "accepted") throw new Error(entered.diagnostic.reason);
   const decoded = decodeMaterial(entered.item);
   if (decoded.kind !== "decoded") throw new Error(decoded.diagnostic.reason);
-  const empty: WeatherTimeseriesUnitState = { schemaVersion: "p2-weather-timeseries-unit-v8", contentRevision: 0, subjects: [], gates: [], intents: [],
+  const empty: WeatherTimeseriesUnitState = { schemaVersion: "p2-weather-timeseries-unit-v9", contentRevision: 0, subjects: [], intents: [],
     persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } };
   const seed = reduceWeatherTimeseriesUnit(empty, { kind: "receive", material: decoded.material, clock }).state.subjects[0];
   // 同じ保存内容を官署名だけ替えて並べる。長野の実物の大きさの series を官署の数だけ持つ。
@@ -33,7 +33,7 @@ function naganoState(count: number): WeatherTimeseriesUnitState {
     const subject = `normal/VPWP50/office-${String(index).padStart(3, "0")}`;
     return { ...seed, subject, source: { ...seed.source!, subject } };
   });
-  return { ...empty, subjects, gates: subjects.map((item) => ({ subject: item.subject, operation: item.operation, source: item.source! })) };
+  return { ...empty, subjects };
 }
 
 describe("P3-UFP-T05 regression (audit A3)", () => {

@@ -119,7 +119,7 @@ describe("P2-A8-T05 corpusHistory (AC07/AC09)", () => {
     const active = adopted.state.units["U-F"].subjects[0];
     const lostF = { ...active, effective: "unavailable" as const, unavailableReason: "capacityExceeded" as const,
       periods: [], validUntil: null, lastKnown: null };
-    const w = unavailableChange(adopted.state, "京都地方気象台"), f = timeseriesChange(active, lostF);
+    const w = unavailableChange(adopted.state, "京都地方気象台", "capacityExceeded"), f = timeseriesChange(active, lostF);
     const lost = projected(projectSnapshot(projectionInput({ ...adopted, outcomes: [w.outcome, f.outcome],
       displayChanges: [w.change, f.change] }, at), first.state));
     expect(lost.snapshot.notices.map((item) => [item.unit, item.kind, item.text, item.expiresAt, item.source?.office]).sort())
@@ -131,19 +131,20 @@ describe("P2-A8-T05 corpusHistory (AC07/AC09)", () => {
     expect(noticeF).toMatchObject({ kind: "unavailable", targetId: hash(["U-F", "normal", active.subject]) });
     expect(noticeF?.source).toEqual({ id: hash(["U-F", "normal", "VPWP50", active.subject, active.source!.inputId]), family: "VPWP50", office: "稚内地方気象台",
         officeTruncated: false, reportTime: Date.parse(active.source!.reportDateTimeRaw) });
-    const reason = timeseriesChange(lostF, { ...lostF, unavailableReason: "historyUnavailable" });
+    // 理由が 2 つあるのは U-W だけ（P4-TG-AC05 (4)）。
+    const reason = unavailableChange(adopted.state, "京都地方気象台", "historyUnavailable");
     const replaced = projected(projectSnapshot(projectionInput({ ...adopted, outcomes: [reason.outcome],
-      displayChanges: [reason.change] }, at + 10_000), lost.state));
+      displayChanges: [{ ...reason.change, before: w.change.after }] }, at + 10_000), lost.state));
     expect(replaced.snapshot.notices.map((item) => [item.unit, item.expiresAt]).sort())
       .toEqual([["U-F", at + 60_000], ["U-W", at + 60_000]]);
     // Branch 1: U-F normal adoption resolves its notice; U-W target removal (no outcome) reclaims its notice.
-    const recoveredF = timeseriesChange({ ...lostF, unavailableReason: "historyUnavailable" }, active);
-    const removedW = { ...w.change, before: w.change.after, after: null, removal: "unknown" as const };
+    const recoveredF = timeseriesChange(lostF, active);
+    const removedW = { ...w.change, before: reason.change.after, after: null, removal: "unknown" as const };
     const done = projected(projectSnapshot(projectionInput({ ...adopted, outcomes: [recoveredF.outcome],
       displayChanges: [recoveredF.change, removedW] }, at + 20_000), replaced.state));
     expect(done.snapshot.notices).toEqual([]);
     // Branch 2: U-W normal adoption (unavailable resolved, current kept) reclaims only the U-W notice.
-    const recoveredW: RuntimeDisplayChange = { unit: w.change.unit, operation: w.change.operation, subject: w.change.subject, before: w.change.after, ...(w.change.before == null ? { after: null, removal: "unknown" as const } : { after: w.change.before }) };
+    const recoveredW: RuntimeDisplayChange = { unit: w.change.unit, operation: w.change.operation, subject: w.change.subject, before: reason.change.after, ...(w.change.before == null ? { after: null, removal: "unknown" as const } : { after: w.change.before }) };
     const partly = projected(projectSnapshot(projectionInput({ ...adopted, outcomes: [w.outcome],
       displayChanges: [recoveredW] }, at + 20_000), replaced.state));
     expect(partly.snapshot.notices.map((item) => item.unit)).toEqual(["U-F"]);

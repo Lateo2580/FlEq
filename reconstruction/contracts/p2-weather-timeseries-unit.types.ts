@@ -18,10 +18,7 @@ import type {
   UnreadableMarkView,
 } from "./p2-shared-runtime.types";
 
-export type WeatherTimeseriesUnavailableReason =
-  | "capacityExceeded"
-  | "historyUnavailable"
-  | "coverageIncomplete";
+export type WeatherTimeseriesUnavailableReason = "capacityExceeded";
 
 export type WeatherTimeseriesCompoundField = Readonly<{
   name: string;
@@ -73,12 +70,12 @@ export type WeatherTimeseriesSnapshot = Readonly<{
 export type WeatherTimeseriesSubject = WeatherTimeseriesSnapshot & Readonly<{
   subject: string;
   operation: Operation;
-  source: ReportRef | null;
+  source: ReportRef;
+  // P3-VM-AC04: 未確認の印（後着の報）。取消の採用で外れ、印の無い subject は欄を書かない。
+  unconfirmed?: ReportRef;
   effective: "active" | "noActiveItems" | "cancelled" | "unavailable";
   unavailableReason: WeatherTimeseriesUnavailableReason | null;
   lastKnown: WeatherTimeseriesSnapshot | null;
-  // "subject" denotes this entire operation/subject; [] denotes no affected periods.
-  affectedScope: "subject" | readonly string[];
   // Active expiry follows the report periods; retention is a separate collection boundary.
   validUntil: number | null;
   retainUntil: number;
@@ -95,25 +92,17 @@ export type WeatherTimeseriesSubject = WeatherTimeseriesSnapshot & Readonly<{
 export type WeatherTimeseriesUnreadableSite = "Body" | "MeteorologicalInfos" | "TimeSeriesInfo" | "TimeDefines" | "TimeDefine" | "Item" | "Area"
   | "Kind" | "Property" | "Part" | "Significancy" | "skipped" | "duplicateValue" | "bodyOther" | "addition";
 
-export type WeatherTimeseriesGate = Readonly<{
-  subject: string;
-  operation: Operation;
-  source: ReportRef; unconfirmed?: ReportRef; // P3-VM-AC04: subject の門の未確認の印（取消の採用で外れる）
-}>;
-
 export type WeatherTimeseriesUnitState = Readonly<{
-  schemaVersion: "p2-weather-timeseries-unit-v8";
+  schemaVersion: "p2-weather-timeseries-unit-v9";
   contentRevision: number;
   subjects: readonly WeatherTimeseriesSubject[];
-  gates: readonly WeatherTimeseriesGate[];
   intents: readonly NotificationIntent[];
   persistence: PersistenceStatus;
 }>;
 
 export type PersistedWeatherTimeseriesUnit = Readonly<{
-  schemaVersion: "p2-weather-timeseries-unit-v8";
+  schemaVersion: "p2-weather-timeseries-unit-v9";
   subjects: readonly WeatherTimeseriesSubject[];
-  gates: readonly WeatherTimeseriesGate[];
   intents: readonly NotificationIntent[];
 }>;
 
@@ -215,5 +204,5 @@ export type WeatherTimeseriesUnitStep = Readonly<{
 }>;
 
 export type WeatherTimeseriesUnitCodec = UnitCodec<WeatherTimeseriesUnitState, PersistedWeatherTimeseriesUnit> & Readonly<{
-  schemaVersion: "p2-weather-timeseries-unit-v8";
+  schemaVersion: "p2-weather-timeseries-unit-v9";
 }>;
