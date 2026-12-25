@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "e1a5973cddaf5826ff538d8638154e304717353d72cbd12b34c65b011b58caba",
+    "sha256": "bd1d790560117ebc94ae376f5a1dcacc315a84af23db79daa7d845d12d295424",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -118,7 +118,7 @@
             "family": "VPWS50/VPWW55/57/58/59/60/61",
             "infoType": "取消",
             "required": "検証済み共通Head/ReportDateTime、office、InfoType=取消、Report/Body",
-            "legalMissingOrEmpty": "Bodyは空またはTextだけで合法。Warning自体の欠落、WarningのItem 0件、Kind/Property/Area/Code欠落を許し、family/officeの報単位を取消対象にする。存在するItemは発表行と同じidentity/構造検証を通す。取消は正常emptyではなく取消記憶・履歴復元の経路へ進む",
+            "legalMissingOrEmpty": "Bodyは空またはTextだけで合法。Warning自体の欠落、WarningのItem 0件、Kind/Property/Area/Code欠落を許し、family/officeの報単位を取消対象にする。存在するItemは発表行と同じidentity/構造検証を通す。取消は正常emptyではなく、取消記憶を残して今の値を外す（前の版へは戻さない、P4-WEATHER-HISTORY-001）",
             "missing": "Body欠落はrequiredStructureMissing。存在するItemの必須nodeは発表行の対応",
             "invalid": "InfoTypeは共通rowの許可値のみ。存在するItemの不正は発表行と同じ。空Warningに不正@typeが存在すればrequiredStructureInvalid"
           },

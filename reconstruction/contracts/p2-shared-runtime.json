@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "7393f16ba41a100f08a44d3fdf71f9989039dbf1309f4267b74b9dd7d2f30187",
+    "sha256": "86596a45fe3b87d4d6c098754b9972a0dc30584cfff3c20814c91ddf0beb8524",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -149,7 +149,7 @@
               "capacityExceeded",
               "historyUnavailable"
             ],
-            "meaning": "正当なnewer報または復元coverage評価を受理したが対象scopeを現在値として保持・確定できない。報告入力ならwatermark/gateを進め、古いcurrentを現行扱いせずlastKnownにだけ保存する"
+            "meaning": "正当なnewer報を受理したが対象scopeを現在値として保持・確定できない。watermark/gateを進め、古いcurrentを現行扱いせずlastKnownにだけ保存する"
           },
           {
             "result": "semantic unavailable U-F",
@@ -162,10 +162,10 @@
         ],
         "fieldSemantics": {
           "scope": "operation/family/subjectとfamily固有次元（U-Wはnational/partialとoffice、U-Fは報単位subjectとperiod識別子）を束縛し、その範囲外のcurrent・gate・freshness・intentを変えない",
-          "source": "unavailableを生じさせた検証済みReportRef。単一報に結び付かない復元・coverage評価だけnullを許し、報告入力ではnullにしない",
+          "source": "unavailableを生じさせた検証済みReportRef。単一報に結び付かない復元・coverage評価だけnullを許し、報告入力ではnullにしない（U-WはP4-WEATHER-HISTORY-001の後、nullの形を持たない）",
           "lastKnown": "同じscopeの直前の有効値を表示上の参考として保存する値。無ければnull。current/gate/watermarkでも通知根拠でもなく、activeとして再利用しない",
           "affectedScope": "保持・coverage不能なoffice/area/period等の有界な具体識別子だけを保存する。unit全体の暗黙wildcardにせず、同じoperation/family/subjectと同じまたは包含coverageの正常採用でだけ解除する",
-          "persistence": "source/lastKnown/affectedScopeをunit stateと唯一のcodecで保存・復元し、同scopeの後続正常採用または明示coverage確認で置換・解除する。別subject・別office・別operation・heartbeatでは解除しない"
+          "persistence": "source/lastKnown/affectedScopeをunit stateと唯一のcodecで保存・復元し、同scopeの後続正常採用で置換・解除する（明示coverage確認の入力はP4-WEATHER-HISTORY-001で外した）。別subject・別office・別operation・heartbeatでは解除しない"
         },
         "freshnessException": "rejectedでも§7.8の対象別監視は継続する。A1はroutedな入力を共通検証の成否にかかわらずA5の既存receive→reduceWeatherCurrentUnit経路へ渡し（A1-route）、A5がvalidateSemanticEnvelopeで確定した共通検証結果と、検証済みoperation/family/subject/影響範囲・候補出典で監視評価する。意味適用はせず、A5が返すfreshnessのみのstate参照交換は許す。対象不明ならdiagnosticのみ、新旧不明ならrevisionOrder=unknownとする。新reasonを選び直さず、current/gate/watermark/intent・意味revision・outcomeを進めない。A5のfreshness保存変更だけは既存checkpoint世代へ反映する"
       },

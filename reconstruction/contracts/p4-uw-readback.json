@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "5f7015152305feb36813a21f4dce41072bd58d589e24dec73e3b2522d0515e1e",
+    "sha256": "c3f622e1eeea92084146961a06b373c7696810cbb36391dba3eafe066ce8fe41",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -126,7 +126,7 @@
       "R6 の 4 欄（national・partials・histories・unconfirmed）の組み立てと 16 MiB の測り方（P4-AC13R-AC01 のまま）",
       "encodedValue の形（record を作り直さない。byte の cache の key を保つ、P3-WL1-AC05）。述語の定め方が reader に替わるだけ",
       "受理の器の計量（reservedGenerationBytes）・退去の順・encode の 16 MiB の守りの式",
-      "intents・notices・ownership の読み戻し（今の形のまま）",
+      "intents・notices の読み戻し（今の形のまま。ownership は P4-WEATHER-HISTORY-001 で外した）",
       "ほかの unit の codec、checkpoint の envelope の読み戻し",
       "型の外の欄を持つ保存を断ること（受理と拒否が変わる。AC01 (3)）"
     ],

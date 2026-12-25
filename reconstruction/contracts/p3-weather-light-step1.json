@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e02a413fc240931f1830e966ac94dde1e27aa5f5",
-    "sha256": "a8fdba4b53c105932d37206e183a0baed529b5e2c13bf1fb657bff0bdc72208a",
+    "sha256": "7153c502a0424c5c070d408efaad6b18b576c448b889a78991287da38c312a1c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -265,7 +265,7 @@
       },
       {
         "id": "P3-WL1-AC05",
-        "requirement": "S1（encode）: weatherCurrentUnitCodec.encodeから、payload全体のJSON.stringifyによるbyteの計量だけを除く（D-WL1-ENCODE-CHECKS=A、D-WL1-ENCODE-BOUND=A）。persistedValue（decodeと共用）は変えず、encode用の関数を別に置く。その関数は、persistedValueと同じ確かめを同じ順で残す: (1) 項目ごとの型の判定（既存のsnapshot・tombstone・freshness・unavailable・intent・nationalのkeyとoperationの一致。判定の関数は写さずに呼ぶ） (2) scopeの正規化（tombstone・freshness・unavailableのaffectedScopeとconfirmedScope）。出るpayloadのJSONは旧と同じにし、既に正規形のrecordは作り直さない（cacheのkeyを保つ） (3) P2-A5-AC04の件数・一意性の上限と、P2-A7-AC04のpending 128件・131072 byte (4) payloadのJSONのUTF-8 byteが16MiB以下であること。値は受理時と同じ要素ごとのcacheの和で正確に求め、旧のencoder.encode(JSON.stringify(result)).byteLengthと全ての状態で一致させる。(1)〜(4)のどれかに反すれば今と同じ文言（U-W checkpoint exceeds or violates its persisted boundary）で投げ、投げる条件の集合は旧と同じ（AC06(3)で比べる）。無いと: 保存のたびに（P3-UNIT-WRITE-RIGHT-001の後は受理のたびに）、payload全体（最大VPWS50を3回受けた状態で約3MB、16MiB付近で約16MB）をJSON化してUTF-8にする仕事が、sealEnvelopeの直列化とは別にもう1回走る（Macでencode 1回の約7割、Q-WL1-ENCODE-COST）（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+        "requirement": "S1（encode）: weatherCurrentUnitCodec.encodeから、payload全体のJSON.stringifyによるbyteの計量だけを除く（D-WL1-ENCODE-CHECKS=A、D-WL1-ENCODE-BOUND=A）。persistedValue（decodeと共用）は変えず、encode用の関数を別に置く。その関数は、persistedValueと同じ確かめを同じ順で残す: (1) 項目ごとの型の判定（既存のsnapshot・tombstone・freshness・unavailable・intent・nationalのkeyとoperationの一致。判定の関数は写さずに呼ぶ） (2) scopeの正規化（tombstone・freshness・unavailableのaffectedScope。confirmedScopeはP4-WEATHER-HISTORY-001で外した）。出るpayloadのJSONは旧と同じにし、既に正規形のrecordは作り直さない（cacheのkeyを保つ） (3) P2-A5-AC04の件数・一意性の上限と、P2-A7-AC04のpending 128件・131072 byte (4) payloadのJSONのUTF-8 byteが16MiB以下であること。値は受理時と同じ要素ごとのcacheの和で正確に求め、旧のencoder.encode(JSON.stringify(result)).byteLengthと全ての状態で一致させる。(1)〜(4)のどれかに反すれば今と同じ文言（U-W checkpoint exceeds or violates its persisted boundary）で投げ、投げる条件の集合は旧と同じ（AC06(3)で比べる）。無いと: 保存のたびに（P3-UNIT-WRITE-RIGHT-001の後は受理のたびに）、payload全体（最大VPWS50を3回受けた状態で約3MB、16MiB付近で約16MB）をJSON化してUTF-8にする仕事が、sealEnvelopeの直列化とは別にもう1回走る（Macでencode 1回の約7割、Q-WL1-ENCODE-COST）（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p2-weather-current-unit.json"

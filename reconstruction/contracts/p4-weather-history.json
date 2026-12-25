@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "644306065f22a038c28e3d35fe1e08d79d19e5ae85f5f6a501fb66560d7f3475",
+    "sha256": "c2fe004a2c34c62d2fdfeb81bb5153afb5dc7771b5f6007654ca7f87edfd84d1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -290,7 +290,7 @@
       },
       {
         "id": "P4-WH-AC04",
-        "requirement": "【発注 2】消す物と保存の形。(1) 記録と保存から、前の版（histories）と ownership を外す (2) freshness の記録から、いつも空の confirmedScope と、書くだけで読まない currentSemanticRevision を外す (3) 作る所の無い入力 coverageConfirmed と、作る所の無い「確かめられない」の理由 coverageIncomplete（この理由だけに許していた、出典の無い記録の形も）を、気象の型と読み戻しから消す。coverageConfirmed を消すと作る所が無くなる、消えた理由の語 markCleared も、型と、画面へ送る値を作る所の 2 つの分岐から消す (4) 上の物のためだけの型・計量・控え・確かめ・補助の関数も消し、代わりの仕組みを足さない (5) schemaVersion を p2-weather-current-unit-v9 にする。v8 の保存は読まず、読み替えも作らない (6) 新しい形の保存 → 読み戻し → 保存で、byte が同じになる。読み戻しは、確かめた項目から組み立てる（as を使わない）。型に無い欄は読み戻しで落とし、大きさの判定には数える（今と同じ） (7) 画面へ送る値の形と byte は変わらない。送る語の一覧にある coverageIncomplete は残す（今も 0 件で、送られない） (8) 受信 1 回の処理は、今より多くの記録を走査しない (9) 前の版の保存は、P4-CHECKPOINT-UNREADABLE-001 のとおり、名前を変えて残り、気象の保存は続く。配送の時に古い保存を消す手順は要らない",
+        "requirement": "【発注 2】消す物と保存の形。(1) 記録と保存から、前の版（histories）と ownership を外す (2) freshness の記録から、いつも空の confirmedScope と、書くだけで読まない currentSemanticRevision を外す (3) 作る所の無い入力 coverageConfirmed と、作る所の無い「確かめられない」の理由 coverageIncomplete（この理由だけに許していた、出典の無い記録の形も）を、気象の型と読み戻しから消す。coverageConfirmed を消すと作る所が無くなる、消えた理由の語 markCleared も、型と、画面へ送る値を作る所の 2 つの分岐から消す (4) 上の物のためだけの型・計量・控え・確かめ・補助の関数も消し、代わりの仕組みを足さない (5) schemaVersion を p2-weather-current-unit-v9 にする。v8 の保存は読まず、読み替えも作らない (6) 新しい形の保存 → 読み戻し → 保存で、byte が同じになる。読み戻しは、確かめた項目から組み立てる（as を使わない）。型に無い欄は読み戻しで落とす。大きさの判定に数える所は今と同じ（P4-AC13R-AC01 (6) と P4-UWRB-AC01 (4)。報・墓標・未確認の印・「確かめられない」・監視の記録の中の欄は数え、保存の直下に足した欄は数えない） (7) 画面へ送る値の形と byte は変わらない。送る語の一覧にある coverageIncomplete は残す（今も 0 件で、送られない） (8) 受信 1 回の処理に、新しい走査を足さない。前の版があった系列の取消は、今の「戻す版の無い取消」と同じ記録を走査する（前の版に戻していた時より、墓標と「確かめられない」の記録を読む回数は増え、前の版と ownership を読む分は無くなる） (9) 前の版の保存は、P4-CHECKPOINT-UNREADABLE-001 のとおり、名前を変えて残り、気象の保存は続く。配送の時に古い保存を消す手順は要らない",
         "evidenceRefs": [
           "reconstruction/contracts/p2-weather-current-unit.types.ts",
           "reconstruction/contracts/p2-shared-runtime.types.ts",
