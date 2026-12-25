@@ -203,7 +203,7 @@ const SUMMARY_FAILS: readonly RuntimeUnitId[] = ["U-E", "U-T", "U-Q"];
 const OPTIONS: readonly (readonly [string, string, string | null])[] = [
   ["U-Q.bytes", "P3-C7-CAPACITY-BUDGET の B（震度観測点を state に持たない）・C（16 MiB、urgent の encode が最大 4 倍）か新しい案", "U-Q の容量の新しい契約"],
   ["U-Q.events", "P3-C7-CAPACITY-BUDGET の RET-01（event 512）", "U-Q の容量の新しい契約"],
-  ["U-W.", "P3-UW-CANON-001 の上限（normal の partial 384・training/test 合算 64・取消の履歴 2・保存の器）", "P3-UW-CANON-001"],
+  ["U-W.", "P3-UW-CANON-001 の上限（normal の partial 384・training/test 合算 64・保存の器）", "P3-UW-CANON-001"],
   ["U-F.bytes", "U-F の state の持ち方（P3-UF-PUBLIC-001 は view だけで state を変えない）", "U-F の容量の新しい契約"],
   ["U-T.stations", "P3-C5-CAPACITY（p3-tsunami-unit.json）の観測点の上限", "P3-UNIT-T-CAPACITY-001"],
   ["U-N.information", "P3-C8-CAPACITY（p3-nankai-unit.json）の情報の深さ", "P3-C8-CAPACITY の行き先の契約"],

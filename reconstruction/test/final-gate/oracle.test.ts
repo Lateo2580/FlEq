@@ -489,18 +489,17 @@ describe("P3-FINAL-GATE-001 order 1 (TEST-PATH (2), 12 linked units)", () => {
     // AC01 (1): fixture の無い receive は unmet だけ（流す receive は全部 fixture を持つ）。
     expect(gate.flowed.filter((item) => item.action === "receive" && item.headType == null)).toEqual([]);
     // AC08（P3-WEATHER-OTHER-OFFICE-001、spec の O03）: T01 の欄は step の subject だけを比べるので、O03 の U-W の state で、全国 base の福井の特別警報が
-    // 区域終了（O03:11）で外れて戻らないこと、福井以外の区域と京都の partial の現象・所有が変わらないことを見る。3x は製品の endSnapshot と同じ字。
+    // 区域終了（O03:11）で外れて戻らないこと、福井以外の区域と京都の partial の現象が変わらないことを見る。3x は製品の endSnapshot と同じ字。
     const at = (position: number) => gate.weather.get(`expected:O03:${position}`) ?? expect.unreachable(`O03:${position} has no U-W state`);
     const areas = (position: number, fukui: boolean) => Object.fromEntries(Object.entries(at(position).national.normal?.phenomena ?? {})
       .filter(([token]) => { const parsed: unknown = JSON.parse(token); const code: unknown = Array.isArray(parsed) ? parsed[4] : null; return (typeof code === "string" && code.startsWith("18")) === fukui; }));
     const special = (position: number) => Object.values(areas(position, true))
       .some((rows) => Array.isArray(rows) && rows.some((row) => isRecord(row) && typeof row["code"] === "string" && /^3\d$/.test(row["code"])));
-    const kyoto = (position: number) => [at(position).partials.find((item) => item.subject === "normal/VPWW57/京都地方気象台")?.phenomena ?? {},
-      Object.entries(at(position).ownership).filter(([, subject]) => subject === "normal/VPWW57/京都地方気象台").map(([key]) => key).sort()];
+    const kyoto = (position: number) => at(position).partials.find((item) => item.subject === "normal/VPWW57/京都地方気象台")?.phenomena ?? {};
     expect([7, 8, 9, 10, 11, 12, 13, 14].map(special)).toEqual([true, true, true, true, false, false, false, false]);
     for (const position of [8, 9, 10, 11, 12, 13, 14]) expect(areas(position, false), `O03:${position} national outside Fukui`).toEqual(areas(7, false));
     for (const position of [10, 11, 12, 13, 14]) expect(kyoto(position), `O03:${position} Kyoto partial`).toEqual(kyoto(9));
-    expect([Object.keys(areas(7, false)).length, ...kyoto(9).map((part) => Object.keys(part).length)].every((size) => size > 0)).toBe(true);
+    expect([areas(7, false), kyoto(9)].every((part) => Object.keys(part).length > 0)).toBe(true);
     // P3-USD-AC04（台帳 125）: 20:04 の福井の解除（O03:14）の後、合わせ（スナップショットと詳細 API が読む値）に福井の active な区域が残らない。O03:13 の 16 は空回りを防ぐ。
     expect([13, 14].map((position) => weatherCurrentAreas(at(position)).filter((item) => item.prefecture === "18").map((item) => item.areas.length))).toEqual([[16], [0]]);
     // P3-SOO-AC03: T01 の欄は疑いの印を見ないので、O04 の U-W の state で、O04:4 の採用の失敗が全国 normal に疑いを付け、別官署の別 family（O04:5・6）と

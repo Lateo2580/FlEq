@@ -327,17 +327,16 @@ function receiveNotices(before: State, step: Step, input: Extract<WeatherCurrent
         fresh = intentsOf(step.state, source, outcome.transition, payload, loud, clock.wallTimeMs);
       }
     }
-  } else if (outcome != null && material.infoTypeRaw === "取消" && (outcome.transition === "cancelled" || outcome.transition === "unavailable"
+  } else if (outcome != null && material.infoTypeRaw === "取消" && outcome.transition === "unavailable"
     && step.state.unavailable.some((item) => item.subject === outcome.subject && item.operation === outcome.operation
-      && item.reason === "historyUnavailable" && item.source?.inputId === material.inputId))) {
+      && item.reason === "historyUnavailable" && item.source.inputId === material.inputId)) {
     const series = { subject: outcome.subject, operation: outcome.operation };
-    const current = (state: State) => state.national[series.operation]?.subject === series.subject ? state.national[series.operation]!
-      : state.partials.find((item) => item.subject === series.subject && item.operation === series.operation) ?? null;
+    const previous = before.national[series.operation]?.subject === series.subject ? before.national[series.operation]!
+      : before.partials.find((item) => item.subject === series.subject && item.operation === series.operation) ?? null;
     const source = step.state.tombstones.find((item) => item.subject === series.subject && item.operation === series.operation
       && item.source.inputId === material.inputId)?.source;
-    // P3-WN-D-CANCEL・CANCEL-HEARD=A: 取消の前の版（戻す前の current、履歴なしなら lastKnown と同じ）と後の版（戻した版）の段で読む。
-    const previous = current(before), restored = outcome.transition === "cancelled" ? current(step.state) : null;
-    const top = Math.max(snapshotLevel(previous), snapshotLevel(restored)), mark = markOf(step.state, series);
+    // P3-WN-D-CANCEL・CANCEL-HEARD=A: 取消の直前の版の段で読む（P4-WH-AC03 (5)）。
+    const top = snapshotLevel(previous), mark = markOf(step.state, series);
     if (source != null && (top >= 4 || heard(mark))) {
       version = versionDigest(source);
       kind = "cancel";

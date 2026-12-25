@@ -13,7 +13,6 @@ import type {
   SubjectOutcome, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
-  WeatherCurrentHistory,
   WeatherCurrentInput,
   WeatherCurrentSnapshot,
   WeatherCurrentTombstone,
@@ -341,8 +340,7 @@ function validateCandidate(material: DecodedMaterial, state: WeatherCurrentUnitS
   const result = validateMaterial(material);
   const candidate = result.kind === "accepted" ? result.candidate : result.target;
   if (candidate == null) return result;
-  const snapshot = [...Object.values(state.national), ...state.partials,
-    ...state.histories.flatMap((item) => item.reports)].find((item) =>
+  const snapshot = [...Object.values(state.national), ...state.partials].find((item) =>
     item?.operation === candidate.operation && item.source.family === candidate.family
     && item.scope === candidate.scope && item.office === candidate.office);
   const record = [...state.unavailable, ...state.tombstones].find((item) => {
@@ -356,16 +354,12 @@ function validateCandidate(material: DecodedMaterial, state: WeatherCurrentUnitS
   return result.kind === "accepted" ? { ...result, candidate: bound } : { ...result, target: bound };
 }
 
-function historyFor(state: WeatherCurrentUnitState, subject: string, operation: Operation): WeatherCurrentHistory | null {
-  return state.histories.find((item) => item.subject === subject && item.operation === operation) ?? null;
-}
-
 // P3-VM-AC03: 系列の版は current・墓標・unavailable の source のうち compareVersion で最も新しいもの。
 function latestSource(state: WeatherCurrentUnitState, candidate: Candidate): ReportRef | null {
   const sources = [currentFor(state, candidate)?.source,
     ...state.tombstones.filter((item) => item.subject === candidate.subject && item.operation === candidate.operation).map((item) => item.source),
-    ...state.unavailable.filter((item) => item.subject === candidate.subject && item.operation === candidate.operation && item.source != null)
-      .map((item) => item.source!)].filter((value): value is ReportRef => value != null);
+    ...state.unavailable.filter((item) => item.subject === candidate.subject && item.operation === candidate.operation)
+      .map((item) => item.source)].filter((value): value is ReportRef => value != null);
   return sources.reduce<ReportRef | null>((latest, item) => latest == null || compareVersion(latest, item) === "newer" ? item : latest, null);
 }
 // 同じ版の同じ報か（P3-VM-AC03 の duplicate）。版が current の報なら現象、墓標・unavailable の報なら範囲まで同じもの（再送を印にしない）。
@@ -379,13 +373,13 @@ function sameReport(state: WeatherCurrentUnitState, candidate: Candidate, latest
 function markOf(state: WeatherCurrentUnitState, candidate: Readonly<{ subject: string; operation: Operation }>): ReportRef | null {
   return state.unconfirmed.find((item) => item.subject === candidate.subject && item.operation === candidate.operation) ?? null;
 }
-// 系列が current・履歴・墓標・unavailable のどれかに残っているか（codec の印の確かめと同じ集合）。
-function seriesExists(state: Pick<WeatherCurrentUnitState, "national" | "partials" | "histories" | "tombstones" | "unavailable">,
+// 系列が current・墓標・unavailable のどれかに残っているか（codec の印の確かめと同じ集合）。
+function seriesExists(state: Pick<WeatherCurrentUnitState, "national" | "partials" | "tombstones" | "unavailable">,
   operation: Operation, subject: string): boolean {
   const same = (item: Readonly<{ subject: string; operation: Operation }>) => item.subject === subject && item.operation === operation;
-  return state.national[operation]?.subject === subject || [...state.partials, ...state.histories, ...state.tombstones, ...state.unavailable].some(same);
+  return state.national[operation]?.subject === subject || [...state.partials, ...state.tombstones, ...state.unavailable].some(same);
 }
-// 系列が state から消えたら印も消す。受信で消えうる系列（全国の入れ替え・履歴の退去）の印のある subject だけを確かめる。
+// 系列が state から消えたら印も消す。受信で消えうる系列（全国の入れ替え）の印のある subject だけを確かめる。
 function dropOrphanMark(state: WeatherCurrentUnitState, series: Readonly<{ subject: string; operation: Operation }> | null | undefined): WeatherCurrentUnitState {
   const mark = series == null ? null : markOf(state, series), notice = series == null ? undefined : state.notices.find((item) => item.subject === series.subject && item.operation === series.operation);
   return series == null || mark == null && notice == null || seriesExists(state, series.operation, series.subject) ? state : { ...state, unconfirmed: mark == null ? state.unconfirmed : state.unconfirmed.filter((item) => item !== mark), notices: notice == null ? state.notices : state.notices.filter((item) => item !== notice) }; // P3-WN-AC05 (5): 通知の印も同じ系列で消える
@@ -397,12 +391,12 @@ function withMark(state: WeatherCurrentUnitState, candidate: Candidate, mark: Re
   return { ...state, unconfirmed: mark == null ? rest : [...rest, mark] };
 }
 
-function outcome(candidate: Candidate, transition: string, source: ReportRef | null = candidate.source): SubjectOutcome {
+function outcome(candidate: Candidate, transition: string): SubjectOutcome {
   return { subject: candidate.subject, operation: candidate.operation,
-    informationType: candidate.source.infoTypeRaw, transition, severity: null, source,
+    informationType: candidate.source.infoTypeRaw, transition, severity: null, source: candidate.source,
     facts: { family: candidate.family, scope: candidate.scope, office: candidate.office,
       affectedScope: candidate.affectedScope, phenomena: candidate.phenomena },
-    changedFields: ["current", "histories", "ownership", "tombstones", "freshness", "unavailable"],
+    changedFields: ["current", "tombstones", "freshness", "unavailable"],
   };
 }
 
@@ -429,14 +423,12 @@ function monitor(state: WeatherCurrentUnitState, candidate: Candidate, decision:
     target: { operation: candidate.operation, family: candidate.family, subject: candidate.subject,
       affectedScope: candidate.affectedScope },
     candidateSource: candidate.source, currentSource: current?.source ?? null,
-    currentSemanticRevision: current == null ? null : `${current.source.reportDateTimeRaw}/${current.source.serialRaw}`,
     decision, reason, revisionOrder,
     freshnessSuspect: revisionOrder === "newer" || previous?.freshnessSuspect === true,
     // 疑義の上限は同じ target で後退させない（P3-AUTH-AC05(1)）。上限も版と同じ compareVersion で比べる（P3-VM-AC03）。
     suspectedSource: revisionOrder === "newer" && (previous?.suspectedSource == null
       || compareVersion(previous.suspectedSource, candidate.source) === "newer")
       ? candidate.source : previous?.suspectedSource ?? null,
-    confirmedScope: previous?.confirmedScope ?? [],
     clearCondition: "sameTargetScopeAcceptedOrCoverageConfirmed",
   };
   if (previous != null && isDeepStrictEqual(previous, record)) return state;
@@ -458,21 +450,11 @@ function clearMonitoring(state: WeatherCurrentUnitState, candidate: Candidate): 
     ? state : { ...state, freshness, unavailable };
 }
 
-function historyWith(state: WeatherCurrentUnitState, history: WeatherCurrentHistory | null,
-  reports: readonly WeatherCurrentSnapshot[]): readonly WeatherCurrentHistory[] {
-  const rest = state.histories.filter((item) => item !== history);
-  return reports.length === 0 ? rest : [...rest, { subject: history?.subject ?? reports[0].subject,
-    operation: history?.operation ?? reports[0].operation, reports }];
-}
-
 function removeSubjects(state: WeatherCurrentUnitState, subjects: ReadonlySet<string>, operation: Operation): WeatherCurrentUnitState {
   if (subjects.size === 0) return state;
   const national = { ...state.national };
   if (national[operation] != null && subjects.has(national[operation]!.subject)) delete national[operation];
   return { ...state, national, partials: state.partials.filter((item) => item.operation !== operation || !subjects.has(item.subject)),
-    histories: state.histories.filter((item) => item.operation !== operation || !subjects.has(item.subject)),
-    ownership: Object.fromEntries(Object.entries(state.ownership)
-      .filter(([key, subject]) => !key.startsWith(`${operation}\u0000`) || !subjects.has(subject))),
     intents: state.intents, // P3-WN-AC06 (2): pending は系列では外さない（通知の module が targets の規則で外す）
     unconfirmed: state.unconfirmed.filter((item) => item.operation !== operation || !subjects.has(item.subject)), notices: state.notices.filter((item) => item.operation !== operation || !subjects.has(item.subject)) };
 }
@@ -493,11 +475,7 @@ function addUnavailable(state: WeatherCurrentUnitState, candidate: Candidate, re
       { subject: candidate.subject, operation: candidate.operation, reason, source: candidate.source,
         lastKnown, affectedScope: candidate.affectedScope }],
   };
-  next = { ...next,
-    ownership: Object.fromEntries(Object.entries(next.ownership)
-      .filter(([key, subject]) => subject !== candidate.subject || !key.startsWith(`${candidate.operation}\u0000`))),
-    intents: next.intents }; // P3-WN-AC06 (2): 取消の履歴なし・容量の unavailable も pending を系列では外さない
-  next = { ...next, persistence: dirty(state.persistence, clockMs) };
+  next = { ...next, persistence: dirty(state.persistence, clockMs) }; // P3-WN-AC06 (2): 取消・容量の unavailable も pending を系列では外さない
   return { state: next, nextDeadline: nextWeatherCurrentDeadline(next),
     decisions: [{ subject: candidate.subject, operation: candidate.operation,
       decision: "changed", reason: null, change: "semantic", currentEstablished: null }], intents: [],
@@ -507,28 +485,13 @@ function addUnavailable(state: WeatherCurrentUnitState, candidate: Candidate, re
       inputId: candidate.source.inputId }] : [] };
 }
 
-function owned(snapshotValue: WeatherCurrentSnapshot): readonly string[] {
-  const result: string[] = [];
-  for (const [token, value] of Object.entries(snapshotValue.phenomena)) {
-    if (!Array.isArray(value)) continue;
-    for (const row of value) if (row != null && typeof row === "object" && !Array.isArray(row)) {
-      const status = row.status;
-      const code = row.code;
-      if (typeof code === "string" && code !== "00" && status !== "解除" && status !== "発表警報・注意報はなし")
-        result.push(`${snapshotValue.operation}\u0000${token}\u0000${code}`);
-    }
-  }
-  return result;
-}
-
 type CurrentChange = (before: WeatherCurrentSnapshot | null, after: WeatherCurrentSnapshot | null, operation: Operation, subject: string, cause?: DisplayRemoval) => void; // cause: 報の変化の原因（府県の行の消えた理由、P4-RL-AC02 (2)）
 
 function applyEnding(state: WeatherCurrentUnitState, candidate: Candidate,
   touched: CurrentChange = () => {}): WeatherCurrentUnitState {
   const codes = endingCodes([candidate.affectedScope]);
-  const ended = (snapshotValue: WeatherCurrentSnapshot) => endSnapshot(snapshotValue, candidate.operation, candidate.reportDateTimeMs!, codes);
   const currentEnded = (value: WeatherCurrentSnapshot) => {
-    const next = ended(value);
+    const next = endSnapshot(value, candidate.operation, candidate.reportDateTimeMs!, codes);
     if (next !== value) touched(value, next, value.operation, value.subject, "ended");
     return next;
   };
@@ -539,13 +502,7 @@ function applyEnding(state: WeatherCurrentUnitState, candidate: Candidate,
   // 通知の module（weather-current-notice.ts）が step の後に外す。片方の府県だけの終了で、
   // 別の府県の L5 を知らせる pending を消さない（Q-WN-PENDING-TARGETS の 3）。
   // 取消・容量の unavailable・training/test の退去・採用の filter も同じ規則に代えた。
-  return { ...state, national, partials,
-    intents: state.intents,
-    histories: state.histories.map((history) => ({ ...history, reports: history.reports.map(ended) })),
-    ownership: Object.fromEntries([
-      ...Object.values(national).filter((value): value is WeatherCurrentSnapshot => value != null), ...partials,
-    ].flatMap((value) => owned(value).map((key) => [key, value.subject]))),
-  };
+  return { ...state, national, partials };
 }
 
 // P3-UWC-AC09 (5): 終了の範囲の Code は完全一致の Set と末尾 0000 の Code の先頭 2 桁の Set に 1 回だけ集め、区域ごとに Set で引く（1 件ずつ当てても一度でも外す行は同じ）。
@@ -571,7 +528,7 @@ function endSnapshot(snapshotValue: WeatherCurrentSnapshot, operation: Operation
   return phenomena == null ? snapshotValue : { ...snapshotValue, phenomena };
 }
 
-// 当てる墓標（同じ operation の VPNO50 で、報時刻がその報以後）の範囲を 1 回の走査で集め、その報の行だけを 1 回で外す（履歴・intents・ownership を読まない）。
+// 当てる墓標（同じ operation の VPNO50 で、報時刻がその報以後）の範囲を 1 回の走査で集め、その報の行だけを 1 回で外す（intents を読まない）。
 function maskSnapshotWithTombstones(state: WeatherCurrentUnitState,
   snapshotValue: WeatherCurrentSnapshot): WeatherCurrentSnapshot {
   const at = Date.parse(snapshotValue.source.reportDateTimeRaw);
@@ -645,70 +602,17 @@ function adoptCandidate(state: WeatherCurrentUnitState, candidate: Candidate, pr
       outcomes: [{ kind: "accepted", change: "semantic", subjects: [outcome(candidate, "released")] }], diagnostics: [] };
   }
 
-  const history = historyFor(state, candidate.subject, candidate.operation);
-  if (candidate.cancelled) {
-    const reports = history?.reports ?? [];
-    if (previous == null || reports.length === 0)
-      return addUnavailable(state, candidate, "historyUnavailable", previous, input.clock.monotonicMs);
-    const restored = reports[reports.length - 1];
-    let next: WeatherCurrentUnitState = candidate.scope === "national"
-      ? { ...state, national: { ...state.national, [candidate.operation]: restored } }
-      : { ...state, partials: [...state.partials.filter((item) => item.subject !== candidate.subject || item.operation !== candidate.operation), restored] };
-    next = { ...next, histories: historyWith(next, history, reports.slice(0, -1)),
-      tombstones: [...next.tombstones.filter((item) => item.subject !== candidate.subject || item.operation !== candidate.operation),
-        { subject: candidate.subject, operation: candidate.operation, source: candidate.source, affectedScope: candidate.affectedScope }] };
-    const masked = maskSnapshotWithTombstones(next, restored);
-    touched(previous, masked, candidate.operation, candidate.subject, "cancelled");
-    next = candidate.scope === "national"
-      ? { ...next, national: { ...next.national, [candidate.operation]: masked } }
-      : { ...next, partials: [...next.partials.filter((item) => item.subject !== candidate.subject || item.operation !== candidate.operation), masked] };
-    const ownership = Object.fromEntries(Object.entries(next.ownership)
-      .filter(([key, subject]) => subject !== candidate.subject || !key.startsWith(`${candidate.operation}\u0000`)));
-    for (const key of owned(masked)) ownership[key] = candidate.subject;
-    next = { ...next, ownership, // P3-WN-AC06 (2): 取消は pending を系列では外さない
-      persistence: dirty(state.persistence, input.clock.monotonicMs) };
-    return { state: next, nextDeadline: nextWeatherCurrentDeadline(next),
-      decisions: [{ subject: candidate.subject, operation: candidate.operation,
-        decision: "changed", reason: null, change: "semantic", currentEstablished: null }], intents: [],
-      outcomes: [{ kind: "accepted", change: "semantic",
-        subjects: [outcome({ ...candidate, phenomena: masked.phenomena }, "cancelled", masked.source)] }], diagnostics: [] };
-  }
+  // P4-WH-AC03: 取消は今の値を外すだけで、前の版へ戻さない。
+  if (candidate.cancelled) return addUnavailable(state, candidate, "historyUnavailable", previous, input.clock.monotonicMs);
 
   let working = state;
-  let diagnostics: DiagnosticDetails[] = [];
+  const diagnostics: DiagnosticDetails[] = [];
   if (candidate.scope === "partial" && previous == null && state.partials.reduce((sum, item) => sum + ((item.operation === "normal") === (candidate.operation === "normal") ? 1 : 0), 0) >= (candidate.operation === "normal" ? 384 : 64)) {
     const eligible = candidate.operation === "normal" ? [] : [...state.partials].filter((item) => item.operation !== "normal").sort(compareEntry); // P3-UWC-AC01: normal は退去させず容量の unavailable、training・test は合算 64 件の中で最古を退去
     if (eligible.length === 0) return addUnavailable(state, candidate, "capacityExceeded", null, input.clock.monotonicMs);
     touched(eligible[0], null, eligible[0].operation, eligible[0].subject, "evicted");
     working = removeSubjects(state, new Set([eligible[0].subject]), eligible[0].operation);
     diagnostics.push({ level: "INFO", component: "weather-current", reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 });
-  }
-
-  // History limits are depths: a full scope pushes out its oldest report (non-normal first) instead of refusing.
-  let retained = currentFor(working, candidate), evictedReport: WeatherCurrentSnapshot | null = null;
-  if (retained != null) {
-    const scoped = working.histories.flatMap((item) => item.reports)
-      .filter((item) => item.scope === candidate.scope
-        && (candidate.scope === "national" || item.office === candidate.office && item.source.family === candidate.family))
-      .sort(compareEntry);
-    if (scoped.length >= 2) { // P3-UWC-AC02: 取消で戻せる深さは全国も partial（官署×family）も 2
-      const evicted = scoped.find((item) => item.operation !== "normal")
-        ?? (candidate.operation === "normal" ? scoped[0] : undefined);
-      // Normal protection: training/test over a normal-only history is adopted without keeping its previous version.
-      if (evicted == null) retained = null;
-      else {
-        evictedReport = evicted;
-        // Only the entry holding the evicted report is rebuilt; the others keep their references (and byte cache).
-        working = { ...working, histories: working.histories.flatMap((item) => {
-          if (!item.reports.includes(evicted)) return [item];
-          const reports = item.reports.filter((report) => report !== evicted);
-          return reports.length === 0 ? [] : [{ ...item, reports }];
-        }) };
-        // Rotating normal depth is silent like the old ring buffer; only a non-normal eviction is a capacity eviction.
-        if (evicted.operation !== "normal")
-          diagnostics.push({ level: "INFO", component: "weather-current", reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 });
-      }
-    }
   }
 
   const projected = maskSnapshotWithTombstones(working, snapshot(candidate));
@@ -719,17 +623,10 @@ function adoptCandidate(state: WeatherCurrentUnitState, candidate: Candidate, pr
   let next: WeatherCurrentUnitState = candidate.scope === "national"
     ? { ...working, national: { ...working.national, [candidate.operation]: projected } }
     : { ...working, partials: [...working.partials.filter((item) => item.subject !== candidate.subject || item.operation !== candidate.operation), projected] };
-  if (retained != null) {
-    const activeHistory = historyFor(next, candidate.subject, candidate.operation);
-    next = { ...next, histories: historyWith(next, activeHistory, [...(activeHistory?.reports ?? []), retained]) };
-  }
-  const ownership = Object.fromEntries(Object.entries(next.ownership)
-    .filter(([key, subject]) => subject !== candidate.subject || !key.startsWith(`${candidate.operation}\u0000`)));
-  for (const key of owned(projected)) ownership[key] = candidate.subject;
-  next = { ...next, ownership, // P3-WN-AC06 (2): 採用は pending を系列では外さない（P3-WN-D-REPLACE を読み替え）
+  next = { ...next, // P3-WN-AC06 (2): 採用は pending を系列では外さない（P3-WN-D-REPLACE を読み替え）
     tombstones: next.tombstones.filter((item) => item.subject !== candidate.subject || item.operation !== candidate.operation),
   };
-  next = dropOrphanMark(dropOrphanMark(clearMonitoring(next, candidate), displaced), evictedReport);
+  next = dropOrphanMark(clearMonitoring(next, candidate), displaced);
   next = { ...next, persistence: dirty(state.persistence, input.clock.monotonicMs) };
   const semantic = previous == null || !isDeepStrictEqual(previous.phenomena, projected.phenomena);
   const change = semantic ? "semantic" as const : "revisionOnly" as const;
@@ -742,7 +639,7 @@ function adoptCandidate(state: WeatherCurrentUnitState, candidate: Candidate, pr
 
 // 4b-2 r1（ヘルツ P2）: 取り直しの全国の報は、官署の違う今の全国の現況（版の比べの相手にならない）とも版を比べ、古い本文で置き換えない。無いと、
 // 候補の当て直しで基点に入った live の新しい全国の現況（別の官署）を、取り直しの古い VPWS50 が巻き戻す。live は今どおり別の官署の報で置き換える。
-// Q-REC-PRECHECK-10 N1（AC07・AC17）: 比べる相手は同じ運用区分の全国の記録（現況・墓標・source のある unavailable、官署を問わない）の最も新しい版。
+// Q-REC-PRECHECK-10 N1（AC07・AC17）: 比べる相手は同じ運用区分の全国の記録（現況・墓標・unavailable、官署を問わない）の最も新しい版。
 // 無いと、別の官署の live の全国報が取り消されて現況が空になった後、取り直しの古い全国報が初報として戻る。走査は latestSource と同じ 1 回の O(n)。
 function olderNational(state: WeatherCurrentUnitState, candidate: Candidate, origin: Candidate["source"]["origin"]): boolean {
   if (origin !== "recovery" || candidate.scope !== "national" || currentFor(state, candidate) != null) return false;
@@ -768,7 +665,6 @@ function expireIntents(state: WeatherCurrentUnitState, wallTimeMs: number, monot
 export {
   WEATHER_FAMILIES,
   WARNING_TYPES,
-  dropOrphanMark,
   markOf,
   seriesExists,
   withMark,

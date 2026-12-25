@@ -165,7 +165,8 @@ describe("P4-UAK-T02 acceptance: the kinds follow the winning rows through follo
       swapped.displayChanges.some((change) => change.subject === "normal/area/18"), kindsOf(swapped.state, "1820700"), kindsOf(swapped.state, "1820900")])
       .toEqual([false, false, before.area.source, before.area.areas, before.area.codes, before.area.names, true, "10 23", "03 20"]);
     const cancelled = receive(swapped.state, FUKUI, "VPWW55", cancel("2026-08-30T06:53:00+09:00"), "cancel");
-    expect([kindsOf(cancelled.state, "1820700"), kindsOf(cancelled.state, "1820900")]).toEqual(["03 23", "10 20"]);
+    // P4-WH-AC03 (2): 取り消された福井の報の行は消え、残るのは別の官署（福井X）の行だけ。
+    expect([kindsOf(cancelled.state, "1820700"), kindsOf(cancelled.state, "1820900")]).toEqual(["23", "20"]);
     for (const step of [first, correction, swapped, cancelled]) expect(areaEntry(step.state, "normal\u000026")).toBe(kyoto);
     // 保存して復元した直後は復元して未確認で空。続けて downgrade を受けると (ア) の値になり、京都の object は動かない。
     const restored = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: weatherCurrentUnitCodec.encode(cancelled.state), clock }).state;

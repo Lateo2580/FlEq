@@ -11,7 +11,6 @@ import type {
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
   PersistedWeatherCurrentUnit,
-  WeatherCurrentHistory,
   WeatherCurrentInput,
   WeatherCurrentSnapshot,
   WeatherCurrentTombstone,
@@ -23,13 +22,12 @@ import type {
 import {
   WEATHER_FAMILIES,
   capacityUnavailable,
-  dirty, dropOrphanMark, markOf, withMark,
+  dirty, markOf, withMark,
   expireIntents,
   nextWeatherCurrentDeadline,
   normalizeScopes,
   parseScopeToken,
   reduceWeatherCurrentMeaning,
-  scopeContains,
   validScopeSet,
   validateWeatherCandidate,
 } from "../../domains/weather-current/weather-current";
@@ -39,7 +37,7 @@ import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BY
 import type { RecoveryReport, UnitModule } from "../../../contracts/p3-unit-table.types";
 import { applyIntentUpdate, readIntentState, restoreStarted, updateEvidence } from "../notice-mark"; import { advanceAreas, areaCauses, areaEntry, areaKeys, areaOutcome, markUnavailable, publicUnavailable, weatherCurrentAreas } from "./weather-current-public"; import { noticeReserve, raiseNotices, readNotices, readPayload, receiveNotices, recoveryNotices as weatherRecoveryNotices, seriesKey } from "./weather-current-notice";
 
-const SCHEMA = "p2-weather-current-unit-v8" as const;
+const SCHEMA = "p2-weather-current-unit-v9" as const;
 type InternalStep = Omit<WeatherCurrentUnitStep, "displayChanges" | "confirmationEvidence">;
 // P3-UM-RES-09: 読めない報のカード 8 枚の分を足す（U-W の記録の印は ③。カードを envelope に書くのは発注 3）。
 const GENERATION_BYTES = 16 * 1024 * 1024 + UNREADABLE_CARDS_MAX_BYTES;
@@ -51,7 +49,7 @@ const restoredAt = Symbol("restoredAt");
 const recordByteCache = new WeakMap<object, number>();
 const mapByteCache = new WeakMap<object, number>();
 const emptyEnvelopeBytes = serializedEnvelope({ schemaVersion: SCHEMA, unit: "U-W", generation: 0,
-  capturedAt: 0, payload: { schemaVersion: SCHEMA, national: {}, partials: [], histories: [], ownership: {},
+  capturedAt: 0, payload: { schemaVersion: SCHEMA, national: {}, partials: [],
     tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [], notices: [] }, sha256: "0".repeat(64) }).byteLength + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES; // P3-VM-AC06・P3-NL-AC14 (7)・P3-UM-AC11 (10): envelope の inputBoundary・losses・カードの最大（器からは引かない）
 
 function recordBytes(value: object): number {
@@ -67,54 +65,14 @@ function arrayBytes<T extends object>(values: readonly T[], measure: (value: T) 
   return values.reduce((sum, value) => sum + measure(value), Math.max(values.length - 1, 0));
 }
 
-// P3-WL1-AC04: domain は受理のたびに history の object を作り直すが、reports の snapshot は前の受理で測ってある。
-// history 全体を文字列にせず、外側（reports を空にした形）と reports の cache の和で数える。値は JSON.stringify(history) と同じ。
-function historyBytes(value: WeatherCurrentHistory): number {
-  let bytes = recordByteCache.get(value);
-  if (bytes == null) {
-    bytes = encoder.encode(JSON.stringify({ ...value, reports: [] })).byteLength + arrayBytes(value.reports);
-    recordByteCache.set(value, bytes);
-  }
-  return bytes;
-}
-
-function mapBytes(values: Readonly<Record<string, object | string>>): number {
+function mapBytes(values: Readonly<Record<string, object>>): number {
   const cached = mapByteCache.get(values);
   if (cached != null) return cached;
   const entries = Object.entries(values);
-  const bytes = entries.reduce((sum, [key, value]) => sum + encoder.encode(JSON.stringify(key)).byteLength + 1
-    + (typeof value === "string" ? encoder.encode(JSON.stringify(value)).byteLength : recordBytes(value)),
+  const bytes = entries.reduce((sum, [key, value]) => sum + encoder.encode(JSON.stringify(key)).byteLength + 1 + recordBytes(value),
     Math.max(entries.length - 1, 0));
   mapByteCache.set(values, bytes);
   return bytes;
-}
-
-// A5 capacity / A10 AC15: the domain rebuilds ownership as a new map on every receive, so a
-// reference cache never hits. Measure it as a diff from the receive's input map (cached by reference),
-// so only the entries that changed are serialized.
-// ponytail: the diff still compares every key (no stringify); pass changed keys from the domain if that shows up.
-type Ownership = WeatherCurrentUnitState["ownership"];
-const NO_OWNERSHIP: Ownership = {};
-const ownershipCache = new WeakMap<Ownership, Readonly<{ sum: number; count: number }>>();
-
-function ownershipMeasure(values: Ownership, base: Ownership): Readonly<{ sum: number; count: number }> {
-  let measured = ownershipCache.get(values);
-  if (measured != null) return measured;
-  const from = base === values ? NO_OWNERSHIP : base;
-  const entry = (key: string, value: string) => encoder.encode(JSON.stringify(key)).byteLength + 1
-    + encoder.encode(JSON.stringify(value)).byteLength;
-  let sum = from === NO_OWNERSHIP ? 0 : ownershipMeasure(from, NO_OWNERSHIP).sum, count = 0;
-  for (const key of Object.keys(values)) {
-    count++;
-    const old = Object.hasOwn(from, key) ? from[key] : undefined;
-    if (old === values[key]) continue;
-    if (old != null) sum -= entry(key, old);
-    sum += entry(key, values[key]);
-  }
-  for (const key of Object.keys(from)) if (!Object.hasOwn(values, key)) sum -= entry(key, from[key]);
-  measured = { sum, count };
-  ownershipCache.set(values, measured);
-  return measured;
 }
 
 // 配送の更新で pending が伸びうる分の予約（P3-INTENT-UPDATE-RESERVE-001）。無いと上限ちょうどの pending が更新で伸び、encode が拒否する。
@@ -125,14 +83,12 @@ function reserve(intents: readonly NotificationIntent[]): number {
 // 世代の計量は intent の加算と同じ走査で予約を足す（P3-IUR-RES-03）。
 const intentBytes = (item: NotificationIntent) => recordBytes(item) + (item.disposition === "pending" ? deliveryGrowth(item) : 0);
 // P3-WN-AC06 (3): 受理の器の判定（reservedGenerationBytes）は intents を pending の上限 131,072 byte（予約込み、実の値以上）として数え、encode は実の byte。
-function reservedGenerationBytes(state: WeatherCurrentUnitState, capturedAt: number, base: Ownership): number {
-  const ownership = ownershipMeasure(state.ownership, base);
+function reservedGenerationBytes(state: WeatherCurrentUnitState, capturedAt: number): number {
   const generation = state.persistence.currentGeneration;
   if (!Number.isSafeInteger(generation) || generation < 0 || !Number.isFinite(capturedAt)
     || JSON.stringify(generation).length > 32 || JSON.stringify(capturedAt).length > 32)
     throw new RangeError("invalid checkpoint generation or capture time");
-  return emptyEnvelopeBytes + 62 + mapBytes(state.national) + arrayBytes(state.partials)
-    + arrayBytes(state.histories, historyBytes) + ownership.sum + Math.max(ownership.count - 1, 0) + arrayBytes(state.tombstones)
+  return emptyEnvelopeBytes + 62 + mapBytes(state.national) + arrayBytes(state.partials) + arrayBytes(state.tombstones)
     + arrayBytes(state.freshness) + arrayBytes(state.unavailable) + 131_072 + arrayBytes(state.unconfirmed) + arrayBytes(state.notices) + receiveReserve;
 }
 
@@ -159,7 +115,7 @@ function reportRef(value: unknown, unvalidatedTime = false): value is ReportRef 
     && (unvalidatedTime || Number.isFinite(Date.parse(ref.reportDateTimeRaw)));
 }
 
-// R6・AGENTS.md の読み戻し: 確かめた項目から組み立てる。述語の snapshot・history は同じ確かめで、encode は作り直さず述語だけを使う（P3-WL1-AC05）。
+// R6・AGENTS.md の読み戻し: 確かめた項目から組み立てる。述語の snapshot は同じ確かめで、encode は作り直さず述語だけを使う（P3-WL1-AC05）。
 function readSnapshot(value: unknown): WeatherCurrentSnapshot | null {
   const record = object(value);
   const phenomena = object(record?.phenomena), source = record != null && reportRef(record.source) ? readReportRef(record.source) : null;
@@ -170,12 +126,6 @@ function readSnapshot(value: unknown): WeatherCurrentSnapshot | null {
   return { subject: record.subject, operation: record.operation, scope: record.scope, office: record.office, source, phenomena };
 }
 const snapshot = (value: unknown): value is WeatherCurrentSnapshot => readSnapshot(value) != null;
-function readHistory(value: unknown): WeatherCurrentHistory | null {
-  const record = object(value), reports = readList(record?.reports, readSnapshot);
-  return record == null || typeof record.subject !== "string" || !operation(record.operation) || reports == null || reports.length === 0
-    || reports.some((item) => item.subject !== record.subject || item.operation !== record.operation) ? null : { subject: record.subject, operation: record.operation, reports };
-}
-const history = (value: unknown): value is WeatherCurrentHistory => readHistory(value) != null;
 
 function readTombstone(value: unknown): WeatherCurrentTombstone | null { // P4-UWRB-AC01: 確かめた項目から組み立てる。鍵の順は domain の墓標と同じ（違うと次の保存の byte が変わる）
   const record = object(value), source = record != null && reportRef(record.source) ? readReportRef(record.source) : null;
@@ -212,27 +162,23 @@ function readFreshness(value: unknown): FreshnessRecord | null { // P4-UWRB-AC01
     && typeof target.subject === "string" && Array.isArray(target.affectedScope)
     && target.affectedScope.every((item) => typeof item === "string") && validScopeSet(target.affectedScope)
     && (record.currentSource === null || reportRef(record.currentSource)) && record.clearCondition === "sameTargetScopeAcceptedOrCoverageConfirmed"
-    && (record.currentSemanticRevision === null || typeof record.currentSemanticRevision === "string") && targetTuple?.[0] === target.family
+    && targetTuple?.[0] === target.family
     && typeof record.decision === "string" && typeof record.reason === "string"
     && typeof record.freshnessSuspect === "boolean" && (record.suspectedSource === null || reportRef(record.suspectedSource))
-    && Array.isArray(record.confirmedScope) && record.confirmedScope.every((item) => typeof item === "string")
-    && (record.confirmedScope.length === 0 || validScopeSet(record.confirmedScope))
     && candidateSource.operation === target.operation && candidateSource.family === target.family && candidateSource.subject === target.subject
     && (record.currentSource === null || record.currentSource.operation === target.operation && record.currentSource.family === target.family && record.currentSource.subject === target.subject)
     && (record.suspectedSource === null || record.suspectedSource.operation === target.operation && record.suspectedSource.family === target.family && record.suspectedSource.subject === target.subject)
-    && (record.confirmedScope.length === 0 || parseScopeToken(record.confirmedScope[0])?.[0] === target.family
-      && parseScopeToken(record.confirmedScope[0])?.[2] === targetTuple[2])
     ? { target: { operation: target.operation, family: target.family, subject: target.subject, affectedScope: normalizeScopes(target.affectedScope) },
-      candidateSource, currentSource: readReportRef(record.currentSource), currentSemanticRevision: record.currentSemanticRevision, decision: record.decision, reason: record.reason,
-      revisionOrder, freshnessSuspect: record.freshnessSuspect, suspectedSource: readReportRef(record.suspectedSource), confirmedScope: normalizeScopes(record.confirmedScope),
+      candidateSource, currentSource: readReportRef(record.currentSource), decision: record.decision, reason: record.reason,
+      revisionOrder, freshnessSuspect: record.freshnessSuspect, suspectedSource: readReportRef(record.suspectedSource),
       clearCondition: record.clearCondition } : null;
 }
 const freshness = (value: unknown): value is FreshnessRecord => readFreshness(value) != null;
 
-// P3-VM-AC04: 今ある系列（current・履歴・墓標・unavailable）に無い印があるか。系列の鍵の Set を 1 回作って引く（印の数×系列の数で走査しない）。
+// P3-VM-AC04: 今ある系列（current・墓標・unavailable）に無い印があるか。系列の鍵の Set を 1 回作って引く（印の数×系列の数で走査しない）。
 function orphanMarks(value: PersistedWeatherCurrentUnit): boolean {
   const key = (item: Readonly<{ subject: string; operation: Operation }>) => `${item.operation}\u0000${item.subject}`;
-  const series = new Set([...Object.values(value.national), ...value.partials, ...value.histories, ...value.tombstones, ...value.unavailable]
+  const series = new Set([...Object.values(value.national), ...value.partials, ...value.tombstones, ...value.unavailable]
     .flatMap((item) => item == null ? [] : [key(item)]));
   return value.unconfirmed.some((item) => !series.has(key(item))) || value.notices.some((item) => !series.has(key(item))); // P3-WN-AC05 (6)
 }
@@ -242,15 +188,14 @@ const readMarks = (value: unknown): readonly ReportRef[] | null => { const list 
   return list != null && new Set(list.map((item) => `${item.operation}\u0000${item.subject}`)).size === list.length ? list : null; };
 
 function readUnavailable(value: unknown): WeatherCurrentUnitState["unavailable"][number] | null { // P4-UWRB-AC01: 確かめた項目から組み立てる。鍵の順は domain の addUnavailable と同じ（違うと次の保存の byte が変わる）
-  const record = object(value), reason = (["capacityExceeded", "historyUnavailable", "coverageIncomplete"] as const).find((item) => item === String(record?.reason)); // String は直す前の述語と同じ受け方
+  const record = object(value), reason = (["capacityExceeded", "historyUnavailable"] as const).find((item) => item === String(record?.reason)); // String は直す前の述語と同じ受け方
   const source = record != null && reportRef(record.source) ? readReportRef(record.source) : null, lastKnown = readSnapshot(record?.lastKnown);
   if (record == null || typeof record.subject !== "string" || !operation(record.operation) || reason == null
-    || record.reason !== "coverageIncomplete" && record.source === null
-    || !(record.source === null || source != null) || !(record.lastKnown === null || lastKnown != null)
+    || source == null || !(record.lastKnown === null || lastKnown != null)
     || !Array.isArray(record.affectedScope) || !record.affectedScope.every((item) => typeof item === "string")
     || !validScopeSet(record.affectedScope)) return null;
   const tuple = parseScopeToken(record.affectedScope[0]);
-  return tuple != null && (source == null || source.subject === record.subject && source.operation === record.operation && source.family === tuple[0])
+  return tuple != null && source.subject === record.subject && source.operation === record.operation && source.family === tuple[0]
     && (lastKnown == null || lastKnown.subject === record.subject
       && lastKnown.operation === record.operation && lastKnown.source.family === tuple[0]
       && lastKnown.scope === tuple[1] && lastKnown.office === tuple[2])
@@ -260,15 +205,13 @@ const unavailable = (value: unknown): value is WeatherCurrentUnitState["unavaila
 
 function persistedValue(value: unknown): PersistedWeatherCurrentUnit | null {
   const record = object(value);
-  const national = object(record?.national), partials = readList(record?.partials, readSnapshot), histories = readList(record?.histories, readHistory);
-  const ownership = object(record?.ownership), notices = readNotices(record?.notices), intents = readList(record?.intents, intent), unconfirmed = readMarks(record?.unconfirmed);
+  const national = object(record?.national), partials = readList(record?.partials, readSnapshot);
+  const notices = readNotices(record?.notices), intents = readList(record?.intents, intent), unconfirmed = readMarks(record?.unconfirmed);
   const tombstoneList = readList(record?.tombstones, readTombstone), freshnessList = readList(record?.freshness, readFreshness), unavailableList = readList(record?.unavailable, readUnavailable);
   if (record == null || record.schemaVersion !== SCHEMA || national == null
     || Object.keys(national).some((key) => !operation(key))
     || Object.entries(national).some(([key, item]) => !snapshot(item) || item.scope !== "national" || item.operation !== key)
-    || ownership == null || Object.values(ownership).some((item) => typeof item !== "string")
     || partials == null || partials.some((item) => item.scope !== "partial") || partialsOverLimit(partials)
-    || histories == null
     || !Array.isArray(record.tombstones) || !record.tombstones.every(tombstone) // P4-UWRB-AC01 (4): この 3 行は measured が元の record の要素の型を読むために残す（as を使わない）
     || !Array.isArray(record.freshness) || !record.freshness.every(freshness)
     || !Array.isArray(record.unavailable) || !record.unavailable.every(unavailable)
@@ -278,53 +221,39 @@ function persistedValue(value: unknown): PersistedWeatherCurrentUnit | null {
     schemaVersion: SCHEMA,
     national: Object.fromEntries(Object.entries(national).flatMap(([key, item]) => { const read = readSnapshot(item); return operation(key) && read != null ? [[key, read] as const] : []; })),
     partials,
-    histories,
-    ownership: Object.fromEntries(Object.entries(ownership).flatMap(([key, item]) => typeof item === "string" ? [[key, item] as const] : [])),
     tombstones: tombstoneList, freshness: freshnessList, unavailable: unavailableList,
     intents, unconfirmed, notices,
   };
-  const nationalHistory = result.histories.flatMap((item) => item.reports).filter((item) => item.scope === "national");
-  if (nationalHistory.length > 2 || new Set(result.partials.map((item) => item.subject)).size !== result.partials.length
-    || new Set(result.histories.map((item) => `${item.operation}\u0000${item.subject}`)).size !== result.histories.length
-    || result.histories.some((item) => new Set(item.reports.map((report) => report.source.inputId)).size !== item.reports.length)
-    || partialDepthOver(result.histories)
+  if (new Set(result.partials.map((item) => item.subject)).size !== result.partials.length
     || new Set(result.intents.map((item) => item.id)).size !== result.intents.length
-    // P3-VM-AC04: 印は今ある系列（current・履歴・墓標・unavailable）のもの。
+    // P3-VM-AC04: 印は今ある系列（current・墓標・unavailable）のもの。
     || orphanMarks(result)) return null;
   const pending = result.intents.filter((item) => item.disposition === "pending");
   if (pending.length > 128 || encoder.encode(JSON.stringify(pending)).byteLength + reserve(pending) > 131_072) return null;
   // P3-VM-AC06（修正波 3）: 受理と同じ予約込みの上界で見る。payload の外の envelope（generation と capturedAt の 62 byte と inputBoundary の最大を含む emptyEnvelopeBytes）を足す。
   // P4-AC13R-D-EXTRA・P4-UWRB-AC01 (4): 測るのは組み立てる前の確かめた元の値（墓標・freshness・unavailable は scope だけ正規化した元の record。型の外の欄も数え、直す前と encode と同じ受理と拒否にする）。返すのは組み立てた値。
-  const measured = { ...result, national, partials: record.partials, histories: record.histories, unconfirmed: record.unconfirmed,
+  const measured = { ...result, national, partials: record.partials, unconfirmed: record.unconfirmed,
     tombstones: record.tombstones.map((item) => ({ ...item, affectedScope: normalizeScopes(item.affectedScope) })),
-    freshness: record.freshness.map((item) => ({ ...item, target: { ...item.target, affectedScope: normalizeScopes(item.target.affectedScope) }, confirmedScope: normalizeScopes(item.confirmedScope) })),
+    freshness: record.freshness.map((item) => ({ ...item, target: { ...item.target, affectedScope: normalizeScopes(item.target.affectedScope) } })),
     unavailable: record.unavailable.map((item) => ({ ...item, affectedScope: normalizeScopes(item.affectedScope) })) };
   return encoder.encode(JSON.stringify(measured)).byteLength + reserve(pending) + emptyEnvelopeBytes + 62 - emptyPayloadBytes <= GENERATION_BYTES ? result : null;
 }
 
-const emptyPayloadBytes = encoder.encode(JSON.stringify({ schemaVersion: SCHEMA, national: {}, partials: [], histories: [],
-  ownership: {}, tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [], notices: [] })).byteLength;
-
-function partialDepthOver(histories: readonly WeatherCurrentHistory[]): boolean { // P3-WL1-AC05・R5: partial を持つ履歴の先頭の報の family と官署の組で、全履歴の partial の数を引く（運用区分は合算、2 まで）。数えは 1 回の走査
-  const depth = new Map<string, number>(), key = (report: WeatherCurrentSnapshot) => `${report.source.family}\u0000${report.office}`;
-  for (const item of histories) for (const report of item.reports) if (report.scope === "partial") depth.set(key(report), (depth.get(key(report)) ?? 0) + 1);
-  return histories.some((item) => item.reports.some((report) => report.scope === "partial") && (depth.get(key(item.reports[0])) ?? 0) > 2);
-}
+const emptyPayloadBytes = encoder.encode(JSON.stringify({ schemaVersion: SCHEMA, national: {}, partials: [],
+  tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [], notices: [] })).byteLength;
 
 // P3-WL1-AC05（D-WL1-ENCODE-CHECKS=A）: encode 用。persistedValue と同じ確かめを同じ順で並べ、最後の 16MiB の守りだけを
 // 受理時と同じ要素ごとの cache の和で数える（payload 全体を JSON.stringify しない）。persistedValue に確かめを足すときはここにも足す。
-// cache の鍵は object なので、測った後の snapshot・history を書き換えない約束に頼る（破ると encode を素通りし decode でだけ invalid になる）。
+// cache の鍵は object なので、測った後の snapshot を書き換えない約束に頼る（破ると encode を素通りし decode でだけ invalid になる）。
 function encodedValue(state: WeatherCurrentUnitState): PersistedWeatherCurrentUnit | null {
   const record = persistedFromState(state);
   const national = object(record.national);
-  const ownership = object(record.ownership), notices = readNotices(record.notices);
+  const notices = readNotices(record.notices);
   if (national == null
     || Object.keys(national).some((key) => !operation(key))
     || Object.entries(national).some(([key, item]) => !snapshot(item) || item.scope !== "national" || item.operation !== key)
-    || ownership == null || Object.values(ownership).some((item) => typeof item !== "string")
     || !Array.isArray(record.partials) || !record.partials.every(snapshot)
     || record.partials.some((item) => item.scope !== "partial") || partialsOverLimit(record.partials)
-    || !Array.isArray(record.histories) || !record.histories.every(history)
     || !Array.isArray(record.tombstones) || !record.tombstones.every(tombstone)
     || !Array.isArray(record.freshness) || !record.freshness.every(freshness)
     || !Array.isArray(record.unavailable) || !record.unavailable.every(unavailable)
@@ -339,16 +268,13 @@ function encodedValue(state: WeatherCurrentUnitState): PersistedWeatherCurrentUn
     schemaVersion: SCHEMA,
     national: record.national,
     partials: record.partials,
-    histories: record.histories,
-    ownership: record.ownership,
     tombstones: record.tombstones.map((item) => {
       const affectedScope = normalized(item.affectedScope);
       return affectedScope === item.affectedScope ? item : { ...item, affectedScope };
     }),
     freshness: record.freshness.map((item) => {
-      const affectedScope = normalized(item.target.affectedScope), confirmedScope = normalized(item.confirmedScope);
-      return affectedScope === item.target.affectedScope && confirmedScope === item.confirmedScope ? item
-        : { ...item, target: { ...item.target, affectedScope }, confirmedScope };
+      const affectedScope = normalized(item.target.affectedScope);
+      return affectedScope === item.target.affectedScope ? item : { ...item, target: { ...item.target, affectedScope } };
     }),
     unavailable: record.unavailable.map((item) => {
       const affectedScope = normalized(item.affectedScope);
@@ -356,27 +282,20 @@ function encodedValue(state: WeatherCurrentUnitState): PersistedWeatherCurrentUn
     }),
     intents: record.intents, unconfirmed: record.unconfirmed, notices: record.notices,
   };
-  const nationalHistory = result.histories.flatMap((item) => item.reports).filter((item) => item.scope === "national");
-  if (nationalHistory.length > 2 || new Set(result.partials.map((item) => item.subject)).size !== result.partials.length
-    || new Set(result.histories.map((item) => `${item.operation}\u0000${item.subject}`)).size !== result.histories.length
-    || result.histories.some((item) => new Set(item.reports.map((report) => report.source.inputId)).size !== item.reports.length)
-    || partialDepthOver(result.histories)
+  if (new Set(result.partials.map((item) => item.subject)).size !== result.partials.length
     || new Set(result.intents.map((item) => item.id)).size !== result.intents.length
-    // P3-VM-AC04: 印は今ある系列（current・履歴・墓標・unavailable）のもの。
+    // P3-VM-AC04: 印は今ある系列（current・墓標・unavailable）のもの。
     || orphanMarks(result)) return null;
   const pending = result.intents.filter((item) => item.disposition === "pending");
   if (pending.length > 128 || encoder.encode(JSON.stringify(pending)).byteLength + reserve(pending) > 131_072) return null;
-  const owned = ownershipMeasure(result.ownership, result.ownership);
   const bytes = emptyEnvelopeBytes + 62 + mapBytes(result.national) + arrayBytes(result.partials) // P3-VM-AC06: 受理（reservedGenerationBytes）と同じ式
-    + arrayBytes(result.histories, historyBytes) + owned.sum + Math.max(owned.count - 1, 0)
     + arrayBytes(result.tombstones) + arrayBytes(result.freshness) + arrayBytes(result.unavailable) + arrayBytes(result.intents, intentBytes)
     + arrayBytes(result.unconfirmed) + arrayBytes(result.notices);
   return bytes <= GENERATION_BYTES ? result : null;
 }
 
 function persistedFromState(state: WeatherCurrentUnitState): PersistedWeatherCurrentUnit {
-  return { schemaVersion: SCHEMA, national: state.national, partials: state.partials,
-    histories: state.histories, ownership: state.ownership, tombstones: state.tombstones,
+  return { schemaVersion: SCHEMA, national: state.national, partials: state.partials, tombstones: state.tombstones,
     freshness: state.freshness, unavailable: state.unavailable, intents: state.intents, unconfirmed: state.unconfirmed, notices: state.notices };
 }
 
@@ -410,9 +329,6 @@ function removeSubject(state: WeatherCurrentUnitState, subjectValue: string, ope
   if (national[operationValue]?.subject === subjectValue) delete national[operationValue];
   return { ...state, national,
     partials: state.partials.filter((item) => item.subject !== subjectValue || item.operation !== operationValue),
-    histories: state.histories.filter((item) => item.subject !== subjectValue || item.operation !== operationValue),
-    ownership: Object.fromEntries(Object.entries(state.ownership)
-      .filter(([key, value]) => value !== subjectValue || !key.startsWith(`${operationValue}\u0000`))),
     intents: state.intents, // P3-WN-AC06 (2): pending は系列では外さない（通知の module が targets の規則で外す）
     unconfirmed: state.unconfirmed.filter((item) => item.subject !== subjectValue || item.operation !== operationValue), notices: state.notices.filter((item) => item.subject !== subjectValue || item.operation !== operationValue) };
 }
@@ -420,28 +336,13 @@ function removeSubject(state: WeatherCurrentUnitState, subjectValue: string, ope
 function fitNormalByByte(state: WeatherCurrentUnitState, capturedAt: number, touched: CurrentChange): Readonly<{ state: WeatherCurrentUnitState; count: number }> {
   let next = state;
   let count = 0;
-  let measured = state.ownership, bytes = 0;
-  // Each eviction is measured as a diff from the previous (already measured) candidate.
-  while ((bytes = reservedGenerationBytes(next, capturedAt, measured)) > GENERATION_BYTES) {
-    measured = next.ownership;
-    const historyCandidates = next.histories.flatMap((entry) => entry.reports.map((report) => ({ entry, report })))
-      .filter(({ report }) => report.operation !== "normal").sort((a, b) => compareSnapshot(a.report, b.report));
-    if (historyCandidates.length !== 0) {
-      const evicted = historyCandidates[0];
-      next = dropOrphanMark({ ...next, histories: next.histories.flatMap((entry) => {
-        if (entry !== evicted.entry) return [entry];
-        const reports = entry.reports.filter((report) => report !== evicted.report);
-        return reports.length === 0 ? [] : [{ ...entry, reports }];
-      }) }, evicted.report);
-      count++;
-      continue;
-    }
+  while (reservedGenerationBytes(next, capturedAt) > GENERATION_BYTES) {
     const partial = next.partials.filter((item) => item.operation !== "normal").sort(compareSnapshot)[0];
     if (partial != null) { touched(partial, null, partial.operation, partial.subject, "evicted"); next = removeSubject(next, partial.subject, partial.operation); count++; continue; }
     const national = Object.values(next.national).filter((item): item is WeatherCurrentSnapshot => item != null && item.operation !== "normal")
       .sort(compareSnapshot)[0];
     if (national != null) { touched(national, null, national.operation, national.subject, "evicted"); next = removeSubject(next, national.subject, national.operation); count++; continue; }
-    const fitted = fitNormalHistories(next, capturedAt, bytes - GENERATION_BYTES); return { state: fitted.state, count: count + fitted.count }; // P3-UWC-AC03: training・test が尽きたら normal の履歴の古い版
+    break; // P4-WH-AC05 (1): 外せる training・test が尽きた。本番の値は大きさのために外さない（呼ぶ側が新しい報を断る）
   }
   return { state: next, count };
 }
@@ -456,7 +357,7 @@ function reduceWeatherCurrentCore(state: WeatherCurrentUnitState,
   };
   const step = reduceWeatherCurrentMeaning(state, input, collect); receiveReserve = noticeReserve(step.decisions[0]);
   const fits = (value: WeatherCurrentUnitState) =>
-    reservedGenerationBytes(value, input.clock.wallTimeMs, state.ownership) <= GENERATION_BYTES;
+    reservedGenerationBytes(value, input.clock.wallTimeMs) <= GENERATION_BYTES;
   if (step.state === state || fits(step.state)) return adopt(step);
   // P3-VM-AC04: 印を置いた state が収まらなければ、印を置かず unit/operation の未確認へ寄せる（U-F と同じ最終段の拒否、残存リスク (a)）。
   if (!step.decisions.some((item) => item.decision === "changed")) return step.state.unconfirmed !== state.unconfirmed ? { ...noChange(state),
@@ -469,8 +370,8 @@ function reduceWeatherCurrentCore(state: WeatherCurrentUnitState,
   const validated = validateWeatherCandidate(input.material, state);
   if (validated.kind === "rejected" || validated.candidate.ignored) return step;
   const produced = step.state.unavailable.find((item) => item.subject === validated.candidate.subject
-    && item.source?.inputId === input.material.inputId);
-  // normal の受理（採用・終了・取消。履歴の無い取消の historyUnavailable を含む）は同じ normal 保護の退去で収め、容量のために終了・取消を
+    && item.source.inputId === input.material.inputId);
+  // normal の受理（採用・終了・取消。取消の historyUnavailable を含む）は同じ normal 保護の退去で収め、容量のために終了・取消を
   // 拒んで active を残さない（P3-OPCAP-AC04）。件数で拒否した入力（capacityExceeded）は byte のために退去しない（P2-A5-T09 R1）。
   if (produced?.reason !== "capacityExceeded" && validated.candidate.operation === "normal") {
     const fitted = fitNormalByByte(step.state, input.clock.wallTimeMs, collect);
@@ -517,7 +418,6 @@ function restore(state: WeatherCurrentUnitState, value: PersistedWeatherCurrentU
     persistence: restored.started.length === 0 ? state.persistence : dirty(state.persistence, clock.monotonicMs),
     national: Object.fromEntries(Object.entries(decoded.state.national).map(([operation, item]) => [operation, previous(item)])),
     partials: decoded.state.partials.map(previous),
-    histories: decoded.state.histories.map((history) => ({ ...history, reports: history.reports.map(previous) })),
   };
   const applied = verified ? expireIntents(base, clock.wallTimeMs, clock.monotonicMs) : { state: base };
   const active = applied.state.intents.filter((item) => item.disposition === "pending" && (!verified || item.expiresAt > clock.wallTimeMs));
@@ -527,24 +427,6 @@ function restore(state: WeatherCurrentUnitState, value: PersistedWeatherCurrentU
         .filter((item): item is WeatherCurrentSnapshot => item != null).map((item) => item.subject),
       subjects: [] }], diagnostics: restored.started.length === 0 ? [] : [{ level: "INFO", component: "weather-current",
       reason: "notificationOutcomeUnknown", unit: "U-W", count: restored.started.length }] };
-}
-
-function coverageConfirmed(state: WeatherCurrentUnitState,
-  input: Extract<WeatherCurrentInput, { kind: "coverageConfirmed" }>): InternalStep {
-  if (!(WEATHER_FAMILIES as readonly string[]).includes(input.family) || !validScopeSet(input.affectedScope)
-    || parseScopeToken(input.affectedScope[0])?.[0] !== input.family) return noChange(state);
-  const freshness = state.freshness.filter((record) => !(record.target.operation === input.operation
-    && record.target.family === input.family && record.target.subject === input.subject
-    && scopeContains(input.affectedScope, record.target.affectedScope)));
-  const unavailable = state.unavailable.filter((record) => !(record.operation === input.operation
-    && record.subject === input.subject && scopeContains(input.affectedScope, record.affectedScope)));
-  if (freshness.length === state.freshness.length && unavailable.length === state.unavailable.length) return noChange(state);
-  const next = { ...state, freshness, unavailable, persistence: dirty(state.persistence, input.clock.monotonicMs) };
-  return { state: next, nextDeadline: nextWeatherCurrentDeadline(next),
-    decisions: [{ subject: input.subject, operation: input.operation,
-      decision: "changed", reason: null, change: "revisionOnly", currentEstablished: null }], intents: [],
-    outcomes: [{ kind: "recoveryApplied", scope: input.affectedScope,
-      coverage: input.affectedScope, subjects: [] }], diagnostics: [] };
 }
 
 function intentUpdate(state: WeatherCurrentUnitState,
@@ -577,7 +459,6 @@ function intentUpdate(state: WeatherCurrentUnitState,
 function reduceCore(state: WeatherCurrentUnitState, input: WeatherCurrentInput, touched: CurrentChange): InternalStep {
   if (input.kind === "receive") try { return reduceWeatherCurrentCore(state, input, touched); } finally { receiveReserve = 0; }
   if (input.kind === "restore") return restore(state, input.persisted, input.clock, (input.basis ?? "verified") === "verified");
-  if (input.kind === "coverageConfirmed") return coverageConfirmed(state, input);
   if (input.kind === "intentUpdate") return intentUpdate(state, input);
   const applied = (input.basis ?? "verified") === "verified" ? expireIntents(state, input.clock.wallTimeMs, input.clock.monotonicMs)
     : { state, expired: [] };
@@ -616,7 +497,7 @@ function restoredSnapshot(item: WeatherCurrentSnapshot): boolean {
 }
 function unavailableSubject(item: WeatherCurrentUnitState["unavailable"][number]): SubjectOutcome {
   return {
-    subject: item.subject, operation: item.operation, informationType: item.source?.infoTypeRaw ?? "",
+    subject: item.subject, operation: item.operation, informationType: item.source.infoTypeRaw,
     transition: "unavailable", severity: null, source: item.source,
     facts: { reason: item.reason, affectedScope: item.affectedScope }, changedFields: [],
   };
@@ -630,7 +511,7 @@ function toWeatherCurrentView(state: WeatherCurrentUnitState): WeatherCurrentUni
   return { unit: "U-W", semanticRevision: [
     ...currents.map((item) => `${item.subject}:${item.source.reportDateTimeRaw}:${item.source.serialRaw}`),
     ...state.tombstones.map((item) => `${item.subject}:t:${item.source.reportDateTimeRaw}`),
-    ...state.unavailable.map((item) => `${item.subject}:u:${item.reason}:${item.source?.reportDateTimeRaw ?? ""}`),
+    ...state.unavailable.map((item) => `${item.subject}:u:${item.reason}:${item.source.reportDateTimeRaw}`),
   ].sort().join("|"), contentRevision: String(state.contentRevision), subjects, areas,
   freshnessSuspectCount: state.freshness.filter((item) => item.freshnessSuspect).length };
 }
@@ -654,42 +535,6 @@ const weatherCurrentUnitCodec: WeatherCurrentUnitCodec = {
 function partialsOverLimit(partials: readonly WeatherCurrentSnapshot[]): boolean {
   const normal = partials.reduce((sum, item) => sum + (item.operation === "normal" ? 1 : 0), 0);
   return normal > 384 || partials.length - normal > 64;
-}
-
-// P3-UWC-AC03（D-BYTE-ORDER=A）: training・test を外しても器を over byte 越えるとき、normal の履歴の版を古い順（compareSnapshot）に外す。
-// 減りは保存の計量（arrayBytes・historyBytes）と同じ式で外す途中の数から足し、越えた分に届いたら止める。整列は 1 回、計量は外した後の 1 回
-// （数え違いで越えたままのときだけ、残りの候補で続け、続けるたびに 1 回）。normal の current は外さない。
-function fitNormalHistories(state: WeatherCurrentUnitState, capturedAt: number, over: number): Readonly<{ state: WeatherCurrentUnitState; count: number }> {
-  const key = (item: Readonly<{ subject: string; operation: Operation }>) => `${item.operation}\u0000${item.subject}`;
-  // (c) の「系列の最後の参照」: current・墓標・unavailable の系列と、系列ごとの履歴の版の数（seriesExists と同じ集合）。
-  const held = new Set([...Object.values(state.national), ...state.partials, ...state.tombstones, ...state.unavailable]
-    .flatMap((item) => item == null ? [] : [key(item)]));
-  const marks = new Map(state.unconfirmed.map((item) => [key(item), item])), notices = new Map(state.notices.map((item) => [key(item), item]));
-  const left = new Map(state.histories.map((entry) => [entry, entry.reports.length]));
-  const candidates = state.histories.flatMap((entry) => entry.operation !== "normal" ? []
-    : entry.reports.map((report) => ({ entry, report }))).sort((a, b) => compareSnapshot(a.report, b.report));
-  const removed = new Set<WeatherCurrentSnapshot>(), orphaned = new Set<ReportRef>(), dropped = new Set<WeatherCurrentUnitState["notices"][number]>();
-  const separator = (count: number) => count >= 2 ? 1 : 0; // 要素の数 count から count−1 への区切りの減り
-  let entries = state.histories.length, markCount = state.unconfirmed.length, noticeCount = state.notices.length, next = state, at = 0;
-  while (over > 0 && at < candidates.length) {
-    for (let freed = 0; freed < over && at < candidates.length; at++) {
-      const { entry, report } = candidates[at];
-      const versions = left.get(entry)!;
-      left.set(entry, versions - 1);
-      removed.add(report);
-      if (versions > 1) { freed += recordBytes(report) + separator(versions); continue; }
-      // (b) entry が空になる: 外枠＋最後の版と histories の区切り。(c) 系列の参照が無くなれば印も孤児として消える（系列で 1 回）。
-      freed += historyBytes(entry) - arrayBytes(entry.reports) + recordBytes(report) + separator(entries--);
-      const mark = held.has(key(entry)) ? undefined : marks.get(key(entry));
-      if (mark != null) { freed += recordBytes(mark) + separator(markCount--); orphaned.add(mark); } const notice = held.has(key(entry)) ? undefined : notices.get(key(entry)); if (notice != null) { freed += recordBytes(notice) + separator(noticeCount--); dropped.add(notice); }
-    }
-    next = { ...state, histories: state.histories.flatMap((entry) => {
-      const reports = entry.reports.filter((report) => !removed.has(report));
-      return reports.length === entry.reports.length ? [entry] : reports.length === 0 ? [] : [{ ...entry, reports }];
-    }), unconfirmed: orphaned.size === 0 ? state.unconfirmed : state.unconfirmed.filter((item) => !orphaned.has(item)), notices: dropped.size === 0 ? state.notices : state.notices.filter((item) => !dropped.has(item)) };
-    over = reservedGenerationBytes(next, capturedAt, state.ownership) - GENERATION_BYTES;
-  }
-  return { state: next, count: removed.size };
 }
 
 type DisplayRow = RuntimeDisplaySubject & { unit: "U-W" };
@@ -762,7 +607,7 @@ function reduceWeatherCurrentUnit(state: WeatherCurrentUnitState, input: Weather
         ? value.national[decision.operation]!
         : value.partials.find((item) => item.operation === decision.operation && item.subject === decision.subject) ?? null;
       const before = find(state), reason = step.state.unavailable.find((item) => item.operation === decision.operation && item.subject === decision.subject)?.reason;
-      currents.set(key, { before, after: currentChanged ? find(step.state) : before, cause: reason === "historyUnavailable" ? "cancelled" : reason === "capacityExceeded" ? "evicted" : undefined }); // 戻す版の無い取消は cancelled、容量の unavailable は evicted（P4-RL-AC02 (2)）
+      currents.set(key, { before, after: currentChanged ? find(step.state) : before, cause: reason === "historyUnavailable" ? "cancelled" : reason === "capacityExceeded" ? "evicted" : undefined }); // 取消は cancelled、容量の unavailable は evicted（P4-RL-AC02 (2)）
     }
     // touching: 府県（operation\0府県）→ その府県に区域を持つ、current が変わった報（府県の行の原因を areaCauses で決める、P4-RL-AC02 (2)・AC03 (5)）。
     const targets = new Set(currents.keys()), touching = new Map<string, { operation: Operation; prefecture: string; changes: { before: WeatherCurrentSnapshot | null; after: WeatherCurrentSnapshot | null; cause?: DisplayRemoval }[] }>();
@@ -788,7 +633,7 @@ function reduceWeatherCurrentUnit(state: WeatherCurrentUnitState, input: Weather
     rebuilt = areas; if (monitorChanged) { const old = new Set(state.unavailable); for (const record of step.state.unavailable) if (!old.has(record)) markUnavailable(record, revision); }
     const after = input.kind === "restore" ? displaySubjects(step.state)
       : displaySubjects(step.state, targets, [...currents.values()].flatMap((item) => item.after == null ? [] : [item.after]));
-    displayChanges.push(...rowChanges(before, after, departed, removed, (key) => currents.get(key)?.cause ?? (input.kind === "coverageConfirmed" ? "markCleared" : undefined)));
+    displayChanges.push(...rowChanges(before, after, departed, removed, (key) => currents.get(key)?.cause));
   }
   if (displayChanges.length !== 0 && !Number.isSafeInteger(state.contentRevision + 1))
     throw new RangeError("U-W content revision exhausted");
@@ -854,7 +699,7 @@ const weatherCurrentUnit = {
 function fittedRecoveryNotices(open: WeatherCurrentUnitState, adopted: WeatherCurrentUnitState, live: WeatherCurrentUnitState,
   clock: ClockReading): WeatherCurrentUnitState {
   const next = weatherRecoveryNotices(open, adopted, live, clock);
-  return next.notices === adopted.notices || reservedGenerationBytes(next, clock.wallTimeMs, adopted.ownership) <= GENERATION_BYTES ? next
+  return next.notices === adopted.notices || reservedGenerationBytes(next, clock.wallTimeMs) <= GENERATION_BYTES ? next
     : weatherRecoveryNotices(open, adopted, live, clock, false);
 }
 
@@ -862,7 +707,7 @@ function fittedRecoveryNotices(open: WeatherCurrentUnitState, adopted: WeatherCu
 function confirmRestored(state: WeatherCurrentUnitState, reports: readonly RecoveryReport[] | undefined): WeatherCurrentUnitState {
   if (reports == null || reports.some((report) => report.unavailable)) return state;
   // 前の回で容量に入らなかった報は、今回は墓標との重複になり断られない。取り直した系列にその墓標が残っていれば、現況に当たっていない報がある（AC02 (c)）。
-  const lost = new Set(state.unavailable.flatMap((item) => item.reason === "capacityExceeded" && item.source != null ? [item.source.inputId] : [])), series = new Set(reports.map(seriesKey));
+  const lost = new Set(state.unavailable.flatMap((item) => item.reason === "capacityExceeded" ? [item.source.inputId] : [])), series = new Set(reports.map(seriesKey));
   if (state.tombstones.some((item) => lost.has(item.source.inputId) && series.has(seriesKey(item)))) return state;
   const clean = new Set(operations.filter((value) => {
     const national = state.national[value];
@@ -870,8 +715,6 @@ function confirmRestored(state: WeatherCurrentUnitState, reports: readonly Recov
       && !state.tombstones.some((item) => item.operation === value && item.source.infoTypeRaw === "取消" && compareVersion(national.source, item.source) !== "older");
   }));
   const confirmed = new Set(reports.flatMap((report) => report.duplicate && !report.cancelled && clean.has(report.operation) ? [seriesKey(report)] : []));
-  // 同じだと確かめた後に取り消された系列の今の値は、取消で戻った前の報（P3-RECOVERY-001 の AC12 のまま印を残す）。
-  for (const item of state.tombstones) confirmed.delete(seriesKey(item));
   const before: WeatherCurrentSnapshot[] = [], after: WeatherCurrentSnapshot[] = [];
   // 印は spread で写るので、項目ごとに組み立てて落とす。
   const confirm = (item: WeatherCurrentSnapshot): WeatherCurrentSnapshot => {

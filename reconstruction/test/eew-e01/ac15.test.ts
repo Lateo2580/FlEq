@@ -12,13 +12,12 @@ const envelope = (unit: Unit, payload: Record<string, unknown>) =>
   ({ schemaVersion: "p2-checkpoint-v1", unit, generation: 1, capturedAt: 0, payload, sha256: "0".repeat(64) });
 const domain = (unit: Unit, view: Record<string, unknown>) => ({ unit, contentRevision: "1", items: [], delivery: "full", view });
 const wPartial = { subject: "s", operation: "normal", scope: "partial", office: "o", source: {}, phenomena: {} };
-const tableWith = (histories: unknown[]) => fingerprintTable([
+const table = fingerprintTable([
   envelope("U-E", { schemaVersion: "e", intents: [], deliveryRecords: [{ intentId: "i", disposition: "delivered", expiresAt: 0 }] }),
-  envelope("U-W", { schemaVersion: "w", national: {}, partials: [wPartial], histories, intents: [] }),
+  envelope("U-W", { schemaVersion: "w", national: {}, partials: [wPartial], intents: [] }),
   envelope("U-F", { schemaVersion: "f", subjects: [{ subject: "s", operation: "normal", periods: [], retainUntil: 0 }], gates: [], intents: [intent] }),
 ], { streamId: "x", sequence: 1, current: { eew: domain("U-E", { current: [{ eventId: "e", serial: 1, prediction: {} }] }),
   weatherCurrent: domain("U-W", { partials: [] }), weatherTimeseries: domain("U-F", { subjects: [] }) } });
-const table = tableWith([{ subject: "s", operation: "normal", reports: [wPartial] }]);
 
 const obs = (o: Record<string, unknown>): HostRecord => ({ t: "obs", o });
 const t0 = (inputId: string, monotonicMs: number) => obs({ kind: "marker", point: "T0", runId: "r", inputId, monotonicMs });
@@ -105,11 +104,6 @@ describe("P2-A10-T04 AC15 upstream full serialization per input (key-set fingerp
     expect(judged([shared("[2]"), shared("[512]", 10.5)]).status).toBe("Pass"); // 10.5 は U-W の保存 w2 の encode の中
   });
 
-  // 統合担当の再レビュー: 指紋表を作る時点の U-W に履歴が無いと、履歴 entry の直列化が「その他」に落ちて判定されない。
-  it("a fingerprint table built while U-W has no history entry is 未確認", () => {
-    expect(judged([], host, tableWith([])).missing).toEqual(["fingerprintTableLacksElements:U-W.histories"]);
-  });
-
   // 統合担当の再レビュー: 要素ごとの byte 計量が出す原始値（#string）は最上位の指紋では判定されない。予備の U-W は half 40,111・full 41,811（比 1.04）で、
   // 差 1,700 は ΔN 64 に対して保持 1 件あたり約 27 回の線形成分だった。
   it("retention control: a per-input count outside checkpoint windows that grows by more than 0.5 per retained item from half to full is Fail even under a large constant; rows inside a checkpoint window are not counted", () => {
@@ -135,7 +129,7 @@ describe("P2-A10-T04 AC15 upstream full serialization per input (key-set fingerp
   });
 
   it("a saved payload outside its unit's checkpoint windows, or a save caused by another unit's input even when it slips to the next interval, is Fail; a carried-over save is not", () => {
-    const wPayload = (at: number): ProbeRow => [at, 1, 5_000, "schemaVersion,national,partials,histories,intents"];
+    const wPayload = (at: number): ProbeRow => [at, 1, 5_000, "schemaVersion,national,partials,intents"];
     // 自 unit の encode・未計測区間（decode）・verify の中と、EEW 区間の持ち越し保存（w2、w4 の T0 より前の gap）の中は checkpoint 経路。
     expect(judged([wPayload(101.5), wPayload(103), wPayload(104.5), wPayload(11), wPayload(97)]).status).toBe("Pass");
     // w4 の gap は T0=100 で切れるので 100.5 は区間外。

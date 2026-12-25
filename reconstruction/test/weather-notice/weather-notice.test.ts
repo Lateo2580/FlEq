@@ -140,11 +140,13 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
   });
 
   // acceptance: AC03・AC04（P3-WN-D-CANCEL・CANCEL-HEARD=A）。
-  it("P3-WN-T04 acceptance / AC03・AC04: the cancel channel follows the L5 of the versions before and after, and an unheard non-L4 series is silent", () => {
-    const lowered = receive(receive(empty(), decode(L5, "VPWW55")).state, decode(DOWN, "VPWW55")).state;
-    const back = receive(lowered, decode(DOWN, "VPWW55", cancel, "down-cancel"));
-    expect(back.intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual(
-      ["desktop", "sound"].map((channel) => [channel, "cancel", "[取消] 福井県大雨警報・注意報（11:40 発表）"]));
+  it("P3-WN-T04 acceptance / AC03・AC04: the cancel channel follows the L5 of the version just before, and an unheard non-L4 series is silent", () => {
+    const special = receive(empty(), decode(L5, "VPWW55")).state;
+    expect(shape(receive(special, decode(L5, "VPWW55", cancel, "l5-cancel")).intents)).toEqual([["desktop", "cancel"], ["sound", "cancel"]]);
+    // P4-WH-AC03 (5): 読むのは直前の版の危険警報だけで、その前の特別警報には戻らず、読みもしない。
+    const back = receive(receive(special, decode(DOWN, "VPWW55")).state, decode(DOWN, "VPWW55", cancel, "down-cancel"));
+    expect([back.state.partials, back.intents.map((item) => [item.channel, item.payload.level, item.payload.title])]).toEqual(
+      [[], [["desktop", "cancel", "[取消] 福井県大雨警報・注意報（11:40 発表）"]]]);
     const downOnly = receive(empty(), decode(DOWN, "VPWW55")).state;
     expect(shape(receive(downOnly, decode(DOWN, "VPWW55", cancel, "down-cancel")).intents)).toEqual([["desktop", "cancel"]]);
     const plain = receive(empty(), decode(MATSUE, "VPWW55"));
@@ -193,20 +195,20 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
   it("P3-WN-T05 contractBoundary / AC06 (2): a pending with the same id is not added twice", () => {
     const issued = receive(empty(), decode(L5, "VPWW55", training, "p")), first = issued.state;
     expect([issued.intents.length, first.intents.length]).toEqual([1, 1]); // training の desktop の pending が 1 件ある（ヘルツ r0 の P3）
-    const lost: WeatherCurrentUnitState = { ...first, partials: [], histories: [], ownership: {}, unconfirmed: [], notices: [] };
+    const lost: WeatherCurrentUnitState = { ...first, partials: [], unconfirmed: [], notices: [] };
     const again = receive(lost, decode(L5, "VPWW55", training, "p"));
     expect([again.intents, again.state.intents.map((item) => item.id)]).toEqual([[], first.intents.map((item) => item.id)]);
     expect(() => weatherCurrentUnitCodec.encode(again.state)).not.toThrow();
   });
 
   // contractBoundary: AC05・AC07。
-  it("P3-WN-T06 contractBoundary / AC05・AC07: v8 round trip, v7 and broken marks are invalid, a started pending restores as unknown", () => {
+  it("P3-WN-T06 contractBoundary / AC05・AC07: a round trip, an earlier version and broken marks are invalid, a started pending restores as unknown", () => {
     const issued = receive(empty(), decode(L5, "VPWW55")).state;
     const encoded = weatherCurrentUnitCodec.encode(issued);
     expect(weatherCurrentUnitCodec.decode(JSON.parse(JSON.stringify(encoded)))).toMatchObject({ kind: "restored",
       state: { notices: issued.notices, intents: issued.intents, partials: issued.partials } });
     const [mark] = encoded.notices;
-    for (const broken of [{ ...encoded, schemaVersion: "p2-weather-current-unit-v7" }, { ...encoded, notices: [mark, mark] },
+    for (const broken of [{ ...encoded, schemaVersion: "p2-weather-current-unit-v8" }, { ...encoded, notices: [mark, mark] },
       { ...encoded, notices: [mark, { ...mark, subject: "normal/VPWW55/無い官署" }] }, { ...encoded, notices: [{ ...mark, notice: { ...mark.notice, evidence: "heard" } }] },
       // 型の 3 つの形のどれにも当たらない payload（targets の無い取消に取り直しの対）は invalid（契約適合 r0 の P3-3）。
       { ...encoded, intents: [{ ...encoded.intents[0], transition: "cancelled", payload: { domain: "weather", level: "cancel", title: "t", body: "b", reportDateTime: "x", recovered: true } }] }])
@@ -221,15 +223,14 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     expect(receive(restored.state, decode(L5, "VPWW55")).intents).toEqual([]);
   });
 
-  // contractBoundary: AC06 (3)（P3-UWC-T08 の形）。
-  it("P3-WN-T07 contractBoundary / AC06 (3): counting intents as 131,072 bytes evicts a normal history version and the L5 adoption still encodes", () => {
+  // contractBoundary: AC06 (3)。
+  it("P3-WN-T07 contractBoundary / AC06 (3): counting intents as 131,072 bytes evicts a training report and the L5 adoption still encodes", () => {
     const unused = (generation: number) => 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES
       - (JSON.stringify(generation).length - 1) - (JSON.stringify(NOW).length - 1);
     const actual = (value: WeatherCurrentUnitState) => serializedEnvelope({ schemaVersion: value.schemaVersion, unit: "U-W",
       generation: value.persistence.currentGeneration, capturedAt: NOW, payload: weatherCurrentUnitCodec.encode(value), sha256: "0".repeat(64) }).byteLength
       + unused(value.persistence.currentGeneration);
-    let state = empty();
-    for (const minute of ["00", "10", "20"]) state = receive(state, decode(KYOTO, "VPWW57", retime(`2020-06-22T23:${minute}:00+09:00`), `v${minute}`)).state;
+    const state = receive(receive(empty(), decode(KYOTO, "VPWW57")).state, decode(KYOTO, "VPWW57", training, "kyoto-training")).state;
     const padded = (length: number): WeatherCurrentUnitState => ({ ...state, partials: [...state.partials, { ...state.partials[0], subject: "normal/VPWW55/詰め物",
       office: "詰め物", source: { ...state.partials[0].source, subject: "normal/VPWW55/詰め物", inputId: "pad" }, phenomena: { padding: "x".repeat(length) } }] });
     const candidate = decode(L5, "VPWW55");

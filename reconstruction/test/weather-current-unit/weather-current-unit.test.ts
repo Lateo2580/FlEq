@@ -195,7 +195,6 @@ describe("P2 weather-current unit", () => {
       expect(rejected.decisions[0]).toMatchObject({ decision: "rejected", reason });
       expect(rejected.state.national).toBe(state.national);
       expect(rejected.state.partials).toBe(state.partials);
-      expect(rejected.state.histories).toBe(state.histories);
       expect(rejected.state.intents).toBe(state.intents);
       expect(rejected.intents).toEqual([]);
       expect(rejected.outcomes).toEqual([]);
@@ -279,24 +278,22 @@ describe("P2 weather-current unit", () => {
       const token = JSON.stringify(["VPWW55", "partial", "福井地方気象台", "気象警報・注意報（府県予報区等）", "180000"]);
       expect(step.decisions[0]).toMatchObject({ decision: "changed", reason: null });
       expect(step.state.partials[0].phenomena).toMatchObject({ [token]: [{ status, code, name }] });
-      expect(step.state.ownership[`normal\u0000${token}\u0000${code}`]).toBe("normal/VPWW55/福井地方気象台");
     }
   });
 
-  it("P2-A5-T02 acceptance / AC02-03: national, partial, ownership and VPNO50 ending share one generation", () => {
+  it("P2-A5-T02 acceptance / AC02-03: national, partial and VPNO50 ending share one generation", () => {
     const national = decodeFixture("weather-alert-kind-area/synthetic-vpws50-change-density-before", "VPWS50", bodyWarning);
     let state = receive(emptyState(), national).state;
     expect(state.national.normal?.subject).toBe("normal/VPWS50/気象庁");
     const partial = decodeFixture("18_00_01_260830_VPWW55_fukui_L5", "VPWW55");
     state = receive(state, partial).state;
     expect(state.partials[0].office).toBe("福井地方気象台");
-    expect(Object.keys(state.ownership).length).toBeGreaterThan(0);
     const ended = receive(state, decodeFixture("18_00_01_260830_VPNO50_switch", "VPNO50"));
     expect(ended.state.tombstones.some((item) => item.source.family === "VPNO50")).toBe(true);
     expect(JSON.stringify(ended.state.partials).includes('"code":"33"')).toBe(false);
     expect(ended.state.persistence.currentGeneration).toBe(state.persistence.currentGeneration + 1);
     // R7: an older partial accepted after ending cannot reappear in public facts.
-    const reapplied = receive({ ...ended.state, partials: [], histories: [], ownership: {} }, partial);
+    const reapplied = receive({ ...ended.state, partials: [] }, partial);
     expect(JSON.stringify(reapplied.state.partials)).not.toContain('"code":"33"');
     expect(JSON.stringify(reapplied.outcomes)).not.toContain('"code":"33"');
   });
@@ -304,24 +301,20 @@ describe("P2 weather-current unit", () => {
   it("P2-A5-T03 contractBoundary / AC04: codec enforces combined retention counts", async () => {
     const nationals = Object.fromEntries((['normal', 'training', 'test'] as const).map((operation, index) =>
       [operation, snapshot(operation, "VPWS50", "気象庁", `2026-09-06T10:0${index}:00+09:00`, `n${index}`)]));
-    const nationalHistory = [0, 1].map((index) => snapshot(index === 0 ? "training" : "test", "VPWS50", "気象庁",
-      `2026-09-05T10:0${index}:00+09:00`, `h${index}`));
-    // P3-UWC-T03（AC01・AC02・AC08）: v7 の境界は normal の partial 384・training/test の合算 64・同じ官署×family の partial の履歴 2。
+    // P3-UWC-T03（AC01・AC08）: 境界は normal の partial 384・training/test の合算 64。
     const partials = [...Array.from({ length: 384 }, (_, index) => snapshot("normal", "VPWW55", `office-${index}`, "2026-09-06T10:00:00+09:00", `p${index}`)),
       ...Array.from({ length: 64 }, (_, index) => snapshot(index % 2 ? "test" : "training", "VPWW58", `office-${index}`, "2026-09-06T10:00:00+09:00", `t${index}`))];
-    const partialHistory = Array.from({ length: 3 }, (_, index) => snapshot(index % 2 ? "test" : "training", "VPWW57", "京都地方気象台",
-      `2020-06-22T23:0${index}:00+09:00`, `ph${index}`));
-    const kyoto = (reports: readonly WeatherCurrentSnapshot[]) => (["training", "test"] as const).map((operation) => ({
-      subject: `${operation}/VPWW57/京都地方気象台`, operation, reports: reports.filter((item) => item.operation === operation) }));
-    const state: WeatherCurrentUnitState = { ...emptyState(), national: nationals, partials, histories: [
-        { subject: nationalHistory[0].subject, operation: nationalHistory[0].operation, reports: [nationalHistory[0]] },
-        { subject: nationalHistory[1].subject, operation: nationalHistory[1].operation, reports: [nationalHistory[1]] },
-        ...kyoto(partialHistory.slice(0, 2))] };
+    const state: WeatherCurrentUnitState = { ...emptyState(), national: nationals, partials };
     const encoded = weatherCurrentUnitCodec.encode(state);
-    expect(weatherCurrentUnitCodec.decode(encoded)).toMatchObject({ kind: "restored", state: { partials, histories: state.histories } });
+    expect(weatherCurrentUnitCodec.decode(encoded)).toMatchObject({ kind: "restored", state: { partials } });
     const overflow = (operation: Operation) => snapshot(operation, "VPWW59", "overflow", "2026-09-06T10:00:00+09:00", `overflow-${operation}`);
-    expect([{ ...encoded, partials: [...partials, overflow("normal")] }, { ...encoded, partials: [...partials, overflow("training")] }, { ...encoded, histories: [...encoded.histories.slice(0, 2), ...kyoto(partialHistory)] },
-      JSON.parse(JSON.stringify(encoded).replace('"p2-weather-current-unit-v8"', '"p2-weather-current-unit-v7"'))].map((value) => weatherCurrentUnitCodec.decode(value).kind)).toEqual(["invalid", "invalid", "invalid", "invalid"]);
+    expect([{ ...encoded, partials: [...partials, overflow("normal")] }, { ...encoded, partials: [...partials, overflow("training")] },
+      JSON.parse(JSON.stringify(encoded).replace('"p2-weather-current-unit-v9"', '"p2-weather-current-unit-v8"'))].map((value) => weatherCurrentUnitCodec.decode(value).kind)).toEqual(["invalid", "invalid", "invalid"]);
+    // P4-WH-T04（P4-WH-AC04 (1)(2)）: 保存に書く欄は、この一覧だけ。
+    expect(Object.keys(encoded)).toEqual(["schemaVersion", "national", "partials", "tombstones", "freshness", "unavailable", "intents", "unconfirmed", "notices"]);
+    const monitored = receive(receive(emptyState(), decodeFixture("15_16_02_251222_VPWW57", "VPWW57")).state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57", (xml) => atTime(xml, "2020-06-22T22:59:00+09:00"), "older")).state;
+    expect(weatherCurrentUnitCodec.encode(monitored).freshness.map((item) => Object.keys(item))).toEqual([["target", "candidateSource", "currentSource",
+      "decision", "reason", "revisionOrder", "freshnessSuspect", "suspectedSource", "clearCondition"]]);
 
     const intent = pendingIntent();
     const intentState = { ...emptyState(), intents: [intent] };
@@ -431,10 +424,6 @@ describe("P2 weather-current unit", () => {
     const training = receive(monitored.state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57",
       (xml) => withOperation(xml, "training"))).state;
     expect(training.freshness[0].freshnessSuspect).toBe(true);
-    const record = training.freshness[0];
-    const cleared = reduceWeatherCurrentUnit(training, { kind: "coverageConfirmed", operation: "normal",
-      family: "VPWW57", subject: record.target.subject, affectedScope: record.target.affectedScope, clock: clock(NOW, 2) });
-    expect(cleared.state.freshness).toEqual([]);
     // P4-WH-T02 (a)（P4-WH-AC02 (1)）: 福井に付いた疑いは、金沢の読めない新しい報の後も残る。
     const vpww55 = (office: string, time: string, inputId: string, status?: string) => decodeFixture("18_00_01_260830_VPWW55_fukui_L5", "VPWW55", (xml) => {
       const moved = atTime(xml, time).replace("<EditorialOffice>福井地方気象台<", `<EditorialOffice>${office}<`);
@@ -479,7 +468,7 @@ describe("P2 weather-current unit", () => {
       weatherCurrentUnitCodec.decode(orphan).kind]).toEqual([1, ["大阪管区気象台"], [], "invalid"]);
   });
 
-  // 実不具合の再発防止（K7 発注 2b のレビュー r2、P3-VM-AC04）: 訓練の全国 A に時刻の無い報の印を付け、上限まで残り 1,800 byte にした state で別の官署 B の
+  // 実不具合の再発防止（K7 発注 2b のレビュー r2、P3-VM-AC04）: 訓練の全国 A に時刻の無い報の印を付け、上限まで残り 1,200 byte にした state で別の官署 B の
   // 全国を受ける。採用は収まらず B の capacityExceeded の記録で収まるとき、仮の採用で外れた A の印は戻り、保存・復元の後も残る。
   it("P3-VM-T03 regression / AC04: a capacity fallback keeps the mark of the national series that only the discarded adoption displaced", () => {
     const vpws50 = "weather-alert-kind-area/synthetic-vpws50-change-density-before";
@@ -491,7 +480,7 @@ describe("P2 weather-current unit", () => {
     const size = (value: WeatherCurrentUnitState) => serializedEnvelope({ schemaVersion: value.schemaVersion, unit: "U-W", generation: value.persistence.currentGeneration,
       capturedAt: NOW, payload: weatherCurrentUnitCodec.encode(value), sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES;
     const padded = (length: number): WeatherCurrentUnitState => ({ ...marked, national: { ...marked.national, normal: { ...filler, phenomena: { padding: "x".repeat(length) } } } });
-    const full = padded(LIMIT - 1_800 - admissionExtra("training/VPWS50/官署B", "training") - size(padded(0)));
+    const full = padded(LIMIT - 1_200 - admissionExtra("training/VPWS50/官署B", "training") - size(padded(0)));
     const step = receive(full, decodeFixture(vpws50, "VPWS50", training("官署B", (xml) => atTime(xml, "2026-09-06T10:05:00+09:00", "2")), "other-office"));
     const restored = weatherCurrentUnitCodec.decode(JSON.parse(JSON.stringify(weatherCurrentUnitCodec.encode(step.state))));
     expect([marked.unconfirmed.map((item) => item.inputId), step.state.national.training?.subject, step.state.unavailable.map((item) => [item.subject, item.reason]),
@@ -539,32 +528,28 @@ describe("P2 weather-current unit", () => {
     }
   });
 
-  it("P2-A5-T05 corpusHistory / AC07-09: history plus A3 save failure, shutdown and E10", async () => {
+  it("P2-A5-T05 corpusHistory / AC07-09: cancels plus A3 save failure, shutdown and E10", async () => {
     const first = decodeFixture("15_16_02_251222_VPWW57", "VPWW57");
     const second = decodeFixture("15_16_02_251222_VPWW57", "VPWW57",
       (xml) => atTime(xml, "2020-06-22T23:01:00+09:00").replace(/<Code>48<\/Code>/g, "<Code>45</Code>"), "second");
     let state = receive(emptyState(), first).state;
-    const originalOwnership = state.ownership;
     state = receive(state, second).state;
     const secondSnapshot = state.partials[0];
     state = { ...state, intents: [{ ...pendingIntent(), subject: secondSnapshot.subject, source: secondSnapshot.source }] };
-    expect(state.histories.flatMap((item) => item.reports)).toHaveLength(1);
     const cancel = decodeFixture("15_16_02_251222_VPWW57", "VPWW57",
       (xml) => cancellation(xml, "2020-06-22T23:02:00+09:00"), "cancel");
-    const restored = receive(state, cancel);
-    expect(restored.state.partials[0].source.inputId).toBe(first.inputId);
-    expect(restored.state.tombstones[0].source.inputId).toBe("cancel");
-    // R7: restored meaning, ownership, old delivery and public facts agree.
-    expect(restored.state.ownership).toEqual(originalOwnership);
-    expect(restored.state.intents.map((item) => [item.id === "weather-intent" ? "seeded" : item.transition, item.channel])).toEqual([["seeded", "desktop"], ["cancelled", "desktop"]]); // P3-WN-AC06 (2): 取消は pending を系列では外さない。L4 の版との取消は desktop だけ（P3-WN-D-CANCEL-HEARD=A）
-    expect(JSON.stringify(restored.outcomes)).toContain('"code":"48"');
-    expect(JSON.stringify(restored.outcomes)).not.toContain('"code":"45"');
-    expect(receive(restored.state, second).decisions[0]).toMatchObject({ decision: "unchanged", reason: "stale" });
-    const again = receive(restored.state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57",
+    // P4-WH-AC03: 取消は今の値を外すだけで、前の版（first）へ戻さない。
+    const cancelled = receive(state, cancel);
+    const unavailable = (value: WeatherCurrentUnitState) => [value.partials, value.unavailable.map((item) => [item.subject, item.reason, item.lastKnown?.source.inputId])];
+    expect(unavailable(cancelled.state)).toEqual([[], [[secondSnapshot.subject, "historyUnavailable", "second"]]]);
+    expect(cancelled.state.tombstones[0].source.inputId).toBe("cancel");
+    expect(cancelled.state.intents.map((item) => [item.id === "weather-intent" ? "seeded" : item.transition, item.channel])).toEqual([["seeded", "desktop"], ["cancelled", "desktop"]]); // P3-WN-AC06 (2): 取消は pending を系列では外さない。L4 の版との取消は desktop だけ（P3-WN-D-CANCEL-HEARD=A）
+    expect(JSON.stringify(cancelled.outcomes)).not.toMatch(/"code":"4[58]"/);
+    expect(receive(cancelled.state, second).decisions[0]).toMatchObject({ decision: "unchanged", reason: "stale" });
+    const again = receive(cancelled.state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57",
       (xml) => cancellation(xml, "2020-06-22T23:03:00+09:00"), "cancel-again"));
     expect(again.state.unavailable[0]?.reason).toBe("historyUnavailable");
-    expect(again.state.ownership).toEqual({});
-    expect(again.state.intents.map((item) => [item.id === "weather-intent" ? "seeded" : item.transition, item.channel])).toEqual([["seeded", "desktop"], ["cancelled", "desktop"], ["cancelled", "desktop"]]);
+    expect(again.state.intents.map((item) => [item.id === "weather-intent" ? "seeded" : item.transition, item.channel])).toEqual([["seeded", "desktop"], ["cancelled", "desktop"]]); // 今の値の無い系列の 2 回目の取消は知らせない
 
     // R6: cancellation identity does not alias the operation's national slot.
     const national = receive(emptyState(), decodeFixture("weather-alert-kind-area/synthetic-vpws50-change-density-before",
@@ -578,7 +563,7 @@ describe("P2 weather-current unit", () => {
 
     // Restore-input continuation is a unit path, not a runtime receive integration claim.
     const recovered = reduceWeatherCurrentUnit(emptyState(), {
-      kind: "restore", persisted: weatherCurrentUnitCodec.encode(restored.state), clock: clock(),
+      kind: "restore", persisted: weatherCurrentUnitCodec.encode(cancelled.state), clock: clock(),
     });
     const resumed = receive(recovered.state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57",
       (xml) => atTime(xml, "2020-06-22T23:04:00+09:00"), "resumed"));
@@ -587,7 +572,7 @@ describe("P2 weather-current unit", () => {
       "corrected"));
     const recancelled = receive(corrected.state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57",
       (xml) => cancellation(xml, "2020-06-22T23:06:00+09:00"), "recancelled"));
-    expect(recancelled.state.partials[0].source.inputId).toBe("resumed");
+    expect(unavailable(recancelled.state)).toEqual([[], [[secondSnapshot.subject, "historyUnavailable", "corrected"]]]);
     expect(recancelled.state.tombstones[0].source.inputId).toBe("recancelled");
 
     // Third review R3: restore an opaque subject, update that stream, then cancel it.
@@ -598,11 +583,8 @@ describe("P2 weather-current unit", () => {
     const opaqueUpdate = receive(opaqueRestore.state, second);
     expect(opaqueUpdate.state.partials).toHaveLength(1);
     expect(opaqueUpdate.state.partials[0]).toMatchObject({ subject: "s", source: { subject: "s", inputId: "second" } });
-    expect(opaqueUpdate.state.histories).toMatchObject([{ subject: "s", reports: [{ subject: "s" }] }]);
     const opaqueCancel = receive(opaqueUpdate.state, cancel);
-    expect(opaqueCancel.state.partials).toHaveLength(1);
-    expect(opaqueCancel.state.partials[0]).toMatchObject({ subject: "s", source: { subject: "s", inputId: first.inputId } });
-    expect(opaqueCancel.state.unavailable).toEqual([]);
+    expect(unavailable(opaqueCancel.state)).toEqual([[], [["s", "historyUnavailable", "second"]]]);
     expect(opaqueCancel.state.tombstones[0].subject).toBe("s");
     expect(weatherCurrentUnitCodec.decode(weatherCurrentUnitCodec.encode(opaqueCancel.state)).kind).toBe("restored");
 
@@ -640,18 +622,18 @@ describe("P2 weather-current unit", () => {
     expect(running.root.state.mirror["U-W"].persistence.kind).toBe("failed");
 
     const shutdownFiles = new MemoryCheckpointFileSystem();
-    shutdownFiles.seed(restored.state, restored.state.persistence.currentGeneration, NOW);
+    shutdownFiles.seed(cancelled.state, cancelled.state.persistence.currentGeneration, NOW);
     const stopping = wired(shutdownFiles, clock(NOW + 2, NOW + 2), { "U-W": weatherCurrentUnitCodec });
     await startHarness(stopping, "weather-test", clock(NOW + 2, NOW + 2));
     const before = stopping.unit("U-W");
     await send(stopping, "15_16_02_251222_VPWW57", (xml) => xml, first.inputId, clock(NOW + 2, NOW + 2));
     // Wired route: the older redelivery reaches U-W as stale and records freshness only (AC06).
     const routedUnit = stopping.unit("U-W");
-    for (const field of ["national", "partials", "histories", "tombstones", "intents"] as const)
+    for (const field of ["national", "partials", "tombstones", "intents"] as const)
       expect(routedUnit[field]).toBe(before[field]);
-    expect(routedUnit.freshness.slice(restored.state.freshness.length)).toMatchObject([
+    expect(routedUnit.freshness.slice(cancelled.state.freshness.length)).toMatchObject([
       { candidateSource: { inputId: first.inputId }, decision: "unchanged", reason: "stale", revisionOrder: "older" }]);
-    const nextGeneration = restored.state.persistence.currentGeneration + 1;
+    const nextGeneration = cancelled.state.persistence.currentGeneration + 1;
     expect(routedUnit.persistence.currentGeneration).toBe(nextGeneration);
     expect(stopping.root.state.mirror["U-W"].persistence.currentGeneration).toBe(nextGeneration);
     const summary = await stopping.root.shutdownRuntime(1, clock(NOW + 2, NOW + 2));
@@ -724,13 +706,13 @@ describe("P2 weather-current unit", () => {
     const counted = receive({ ...emptyState(), partials: protectedPartials }, partialMaterial);
     expect(counted.state.unavailable[0]?.reason).toBe("capacityExceeded");
     expect(counted.diagnostics).toEqual(rejected(partialMaterial.inputId));
-    // P3-UWC-AC03: normal の履歴は器のために外れるので、byte の印は外せる物の無い場面で見る（normal の partial が器を占める）。
+    // byte の印は外せる物の無い場面で見る（normal の partial が器を占める）。
     const current = snapshot("normal", "VPWW55", "福井地方気象台", "2026-09-06T10:00:00+09:00", "current");
     const envelopeSize = (value: WeatherCurrentUnitState) => serializedEnvelope({ schemaVersion: value.schemaVersion, unit: "U-W", generation: value.persistence.currentGeneration, capturedAt: NOW, payload: weatherCurrentUnitCodec.encode(value), sha256: "0".repeat(64) }).byteLength;
     const filled = (value: WeatherCurrentUnitState, margin: number): WeatherCurrentUnitState => ({ ...value, partials: [{ ...current, phenomena: { padding: "x".repeat(LIMIT - envelopeSize(value) - margin) } }] });
     const base: WeatherCurrentUnitState = { ...emptyState(), partials: [{ ...current, phenomena: { padding: "" } }] };
     const full = filled(base, 100);
-    expect([full.histories, full.national]).toEqual([[], {}]); // 全国報は初報で、外せる normal の履歴も前の版も無い → 印も入らない最終段の拒否
+    expect(full.national).toEqual({}); // 全国報は初報で、前の版が無い → 印も入らない最終段の拒否
     const byBytes = receive(full, decodeFixture("weather-alert-kind-area/synthetic-vpws50-change-density-after", "VPWS50", (xml) => bodyWarning(xml), "byte-new"));
     expect([byBytes.state, byBytes.decisions, byBytes.diagnostics]).toEqual([full, [expect.objectContaining({ decision: "capacityExceeded" })], rejected("byte-new")]);
     // 容量の unavailable が器に入る場面: 前の版（約 2 KB）を lastKnown に持ったまま入り、capacityRejected は 1 行（unit の容量の unavailable の段）。
@@ -739,14 +721,9 @@ describe("P2 weather-current unit", () => {
     expect([byUnavailable.state.unavailable.map((item) => [item.reason, item.lastKnown?.source.inputId]), byUnavailable.diagnostics]).toEqual([[["capacityExceeded", "previous"]], rejected("15_18_01_250630_VPWS50")]);
   });
 
-  it("P2-A5-T09 contractBoundary / AC11: normal evicts oldest non-normal count entries atomically", () => {
+  it("P2-A5-T09 contractBoundary / AC11: a normal report evicts training and test reports before it is refused, and never another normal value", () => {
     const current = snapshot("normal", "VPWS50", "気象庁", "2026-09-06T10:00:00+09:00", "current");
-    const oldTraining = snapshot("training", "VPWS50", "気象庁", "2026-09-05T10:00:00+09:00", "old-training");
-    const oldTest = snapshot("test", "VPWS50", "気象庁", "2026-09-05T11:00:00+09:00", "old-test");
-    const state: WeatherCurrentUnitState = { ...emptyState(), national: { normal: current }, histories: [
-      { subject: oldTraining.subject, operation: "training", reports: [oldTraining] },
-      { subject: oldTest.subject, operation: "test", reports: [oldTest] },
-    ] };
+    const state: WeatherCurrentUnitState = { ...emptyState(), national: { normal: current } };
     const candidate = decodeFixture("weather-alert-kind-area/synthetic-vpws50-change-density-after", "VPWS50",
       (xml) => bodyWarning(xml), "normal-new");
     const accepted = receive(state, candidate);
@@ -755,28 +732,7 @@ describe("P2 weather-current unit", () => {
     expect(accepted.displayChanges.filter((change) => change.subject === current.subject)).toHaveLength(1);
     expect(accepted.displayChanges.filter((change) => change.subject !== current.subject).every((change) => change.after?.unit === "U-W"
       && change.after.current?.source === accepted.state.national.normal?.source)).toBe(true);
-    expect(accepted.state.histories.flatMap((item) => item.reports).map((item) => item.source.inputId))
-      .toEqual(["old-test", "current"]);
-    expect(accepted.diagnostics).toContainEqual({ level: "INFO", component: "weather-current",
-      reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 });
-    expect(accepted.state.unavailable).toEqual([]);
-
-    // National normal depth rotation is covered by the AC09 regression below.
-    const normalOnly = { ...state, histories: [{ subject: current.subject, operation: "normal" as const,
-      reports: [0, 1].map((index) => snapshot("normal", "VPWS50", "気象庁", `2026-09-05T1${index}:00:00+09:00`, `normal-h${index}`)) }] };
-    expect(weatherCurrentUnitCodec.decode(weatherCurrentUnitCodec.encode(normalOnly)).kind).not.toBe("invalid");
-    // Normal protection: training over a normal-only history is adopted without keeping its previous version.
-    const trainingCurrent = snapshot("training", "VPWS50", "気象庁", "2026-09-06T10:00:00+09:00", "training-current");
-    const trainingOverNormal = receive({ ...normalOnly, national: { ...normalOnly.national, training: trainingCurrent } },
-      decodeFixture("weather-alert-kind-area/synthetic-vpws50-change-density-after", "VPWS50",
-        (xml) => withOperation(bodyWarning(xml), "training"), "training-new"));
-    expect(trainingOverNormal.decisions[0]).toMatchObject({ decision: "changed", operation: "training" });
-    expect(trainingOverNormal.state.national.training?.source.inputId).toBe("training-new");
-    expect(trainingOverNormal.state.histories).toEqual(normalOnly.histories);
-    expect(trainingOverNormal.diagnostics).toEqual([]);
-    expect(receive(trainingOverNormal.state, decodeFixture("weather-alert-kind-area/synthetic-vpws50-change-density-after",
-      "VPWS50", (xml) => cancellation(withOperation(bodyWarning(xml), "training"), "2026-09-06T10:05:00+09:00"),
-      "training-cancel")).state.unavailable).toMatchObject([{ operation: "training", reason: "historyUnavailable" }]);
+    expect([accepted.diagnostics, accepted.state.unavailable]).toEqual([[], []]);
 
     const partialMaterial = decodeFixture("15_16_02_251222_VPWW57", "VPWW57");
     const fullPartials = Array.from({ length: 448 }, (_, index) => snapshot(index < 64 ? "training" : "normal",
@@ -792,28 +748,6 @@ describe("P2 weather-current unit", () => {
     expect(receive({ ...emptyState(), partials: protectedPartials }, partialMaterial).state.unavailable[0]?.reason)
       .toBe("capacityExceeded");
 
-    const partialCurrent = snapshot("normal", "VPWW57", "京都地方気象台", "2020-06-22T22:59:00+09:00", "partial-current");
-    const partialReports = Array.from({ length: 2 }, (_, index) => snapshot(index % 2 ? "test" : "training",
-      "VPWW57", "京都地方気象台", `2020-06-22T22:${String(40 + index).padStart(2, "0")}:00+09:00`, `partial-history-${index}`));
-    const partialHistoryState: WeatherCurrentUnitState = { ...emptyState(), partials: [partialCurrent], histories:
-      (["training", "test"] as const).map((operation) => ({ subject: `${operation}/VPWW57/京都地方気象台`, operation,
-        reports: partialReports.filter((item) => item.operation === operation) })) };
-    const partialHistoryAdmission = receive(partialHistoryState, partialMaterial);
-    expect(partialHistoryAdmission.state.histories.flatMap((item) => item.reports)).toHaveLength(2); // P3-UWC-AC02: 深さ 2
-    expect(partialHistoryAdmission.state.histories.flatMap((item) => item.reports)
-      .some((item) => item.source.inputId === "partial-history-0")).toBe(false);
-    expect(partialHistoryAdmission.state.unavailable).toEqual([]);
-    // Partial history depth 2 all normal: the oldest normal report rotates out silently.
-    const normalPartialReports = partialReports.map((item) => ({ ...item, operation: "normal" as const,
-      subject: partialCurrent.subject, source: { ...item.source, operation: "normal" as const, subject: partialCurrent.subject } }));
-    const normalPartialRotation = receive({ ...emptyState(), partials: [partialCurrent],
-      histories: [{ subject: partialCurrent.subject, operation: "normal", reports: normalPartialReports }] }, partialMaterial);
-    expect(normalPartialRotation.decisions[0].decision).toBe("changed");
-    expect(normalPartialRotation.state.histories.flatMap((item) => item.reports).map((item) => item.source.inputId))
-      .toEqual([...normalPartialReports.slice(1).map((item) => item.source.inputId), "partial-current"]);
-    expect(normalPartialRotation.diagnostics).toEqual([]);
-    expect(normalPartialRotation.state.unavailable).toEqual([]);
-
     const trainingBase = { ...snapshot("training", "VPWS50", "気象庁",
       "2018-01-01T00:00:00+09:00", "byte-training"), phenomena: { padding: "x".repeat(16_700_000) } };
     const byteState: WeatherCurrentUnitState = { ...emptyState(), national: { training: trainingBase } };
@@ -824,6 +758,24 @@ describe("P2 weather-current unit", () => {
     expect(byteAdmission.state.national.training).toBeUndefined();
     expect(byteAdmission.diagnostics).toContainEqual({ level: "INFO", component: "weather-current",
       reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 });
+
+    // P4-WH-T05（P4-WH-AC05 (1)(2)）: 器を越える量が増えるにつれ、訓練・試験の府県の報を古い順、訓練・試験の全国の報、の順に外し、それでも入らなければ新しい報を断る。
+    // ほかの系列の normal の値（kept）は 1 度も外さない。
+    const blank = snapshot("normal", "VPWW55", "福井地方気象台", "2026-09-06T09:00:00+09:00", "kept"), sized = (item: WeatherCurrentSnapshot) => ({ ...item, phenomena: { padding: "x".repeat(100_000) } });
+    const crowded = (padding: number): WeatherCurrentUnitState => ({ ...emptyState(), national: { training: sized(snapshot("training", "VPWS50", "気象庁", "2018-01-01T00:00:00+09:00", "training-national")) },
+      partials: [{ ...blank, phenomena: { padding: "x".repeat(padding) } }, sized(snapshot("test", "VPWW55", "官署A", "2020-01-02T00:00:00+09:00", "newer")), sized(snapshot("training", "VPWW55", "官署B", "2020-01-01T00:00:00+09:00", "older"))] });
+    const room = LIMIT - admissionExtra("normal/VPWS50/気象庁本庁") - Buffer.byteLength(JSON.stringify(weatherCurrentUnitCodec.encode(receive(crowded(0), largest).state)));
+    const held = (value: WeatherCurrentUnitState) => [...value.partials, ...Object.values(value.national)].map((item) => item?.source.inputId);
+    const crowding = [50_000, 150_000, 250_000, 350_000].map((over) => {
+      const step = receive(crowded(room - INPUT_BOUNDARY_MAX_BYTES - LOSS_TALLY_MAX_BYTES - UNREADABLE_CARDS_MAX_BYTES + over), largest);
+      return [held(step.state), step.state.unavailable.map((item) => item.reason), step.diagnostics.map((item) => [item.reason, item.count])];
+    });
+    expect(crowding).toEqual([
+      [["kept", "newer", "training-national", largest.inputId], [], [["weatherCurrentCapacityEvicted", 1]]],
+      [["kept", "training-national", largest.inputId], [], [["weatherCurrentCapacityEvicted", 2]]],
+      [["kept", largest.inputId], [], [["weatherCurrentCapacityEvicted", 3]]],
+      [["kept", "newer", "older", "training-national"], ["capacityExceeded"], [["capacityRejected", undefined]]],
+    ]);
 
     // R5 diagnostic state: non-adoption must never evict business state to store monitoring.
     const normal = snapshot("normal", "VPWS50", "気象庁", "2030-01-01T00:00:00+09:00", "newer-base");
@@ -845,11 +797,10 @@ describe("P2 weather-current unit", () => {
       expect(weatherCurrentUnitCodec.decode(weatherCurrentUnitCodec.encode(refusedMonitor.state)).kind).toBe("restored");
     }
 
-    // P3-UWC-AC03: normal の履歴は器のために外れるので、lastKnown を落とす場面は外せない normal の partial が器を占めるときに作る。
+    // lastKnown を落とす場面は、外せない normal の partial が器を占めるときに作る。
     const padded = snapshot("normal", "VPWW55", "福井地方気象台", "2026-09-06T09:00:00+09:00", "padded");
 
     // Third review R1: a count-refused input cannot evict a training base for byte space.
-    // History depth never refuses, so the count refusal left is the all-normal partial 384 subject limit.
     const refusedBase: WeatherCurrentUnitState = { ...emptyState(), national: {
       training: { ...trainingBase, phenomena: { padding: "" } } }, partials: protectedPartials };
     const refusedFull = { ...refusedBase, national: {
@@ -903,7 +854,6 @@ describe("P2 weather-current unit", () => {
     expect(admittedShared.decisions[0]).toMatchObject({ decision: "changed", operation: "normal", subject: "s" });
     expect(Object.keys(admittedShared.state.national)).toEqual(["normal"]);
     expect(admittedShared.state.national.normal?.source.inputId).toBe(candidate.inputId);
-    expect(admittedShared.state.histories).toMatchObject([{ subject: "s", operation: "normal", reports: [sharedNormal] }]);
     expect(admittedShared.state.unavailable).toEqual([]);
     expect(admittedShared.diagnostics).toContainEqual({ level: "INFO", component: "weather-current",
       reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 });
@@ -922,7 +872,7 @@ describe("P2 weather-current unit", () => {
     if (level5 == null) throw new Error("Code 33 absent");
     const training = { ...snapshot("training", "VPWS50", "気象庁", "2026-09-06T09:00:00+09:00", "F10-training"), phenomena: { padding: "" } };
     // fukui_L5 が作る L5 の pending は外す（器の際の state を実 byte で組むので、配送の更新の予約を持ち込まない、Q-WN-EXISTING-TESTS (7)）。
-    const base: WeatherCurrentUnitState = { ...first, intents: [], partials: [{ ...partial, phenomena: { [level5[0]]: level5[1] } }], ownership: {},
+    const base: WeatherCurrentUnitState = { ...first, intents: [], partials: [{ ...partial, phenomena: { [level5[0]]: level5[1] } }],
       national: { training } };
     const full = { ...base, national: { training: { ...training, phenomena: { padding: "x".repeat(LIMIT - 32 - envelopeSize(base)) } } } };
     expect([envelopeSize(full), weatherCurrentUnitCodec.decode(weatherCurrentUnitCodec.encode(full)).kind]).toEqual([LIMIT - 32, "restored"]);
@@ -931,7 +881,7 @@ describe("P2 weather-current unit", () => {
     expect([ended.state.national.training, ended.state.tombstones.length, ended.state.unavailable]).toEqual([undefined, 1, []]);
     expect(ended.diagnostics).toContainEqual({ level: "INFO", component: "weather-current", reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 });
     expect(weatherCurrentUnitCodec.decode(weatherCurrentUnitCodec.encode(ended.state)).kind).toBe("restored");
-    // 履歴の無い normal の取消（historyUnavailable）も同じ: training を退去し、警報 5 の active を残さない。
+    // normal の取消（historyUnavailable）も同じ: training を退去し、警報 5 の active を残さない。
     const cancelled = receive(full, decodeFixture("18_00_01_260830_VPWW55_fukui_L5", "VPWW55",
       (xml) => cancellation(xml, "2026-08-30T07:00:00+09:00"), "F10-cancel"));
     expect([cancelled.state.national.training, cancelled.state.partials, cancelled.state.unavailable.map((item) => [item.reason, item.lastKnown != null])])
@@ -949,40 +899,6 @@ describe("P2 weather-current unit", () => {
       state = step.state;
     }
     expect(state.national.normal?.source.inputId).toBe("vpws50-9");
-    expect(state.histories.flatMap((item) => item.reports).map((item) => item.source.inputId)).toEqual(["vpws50-7", "vpws50-8"]);
-  });
-
-  // A10 Hertz P1-1: pushing out one office's oldest report rebuilt every history entry and re-serialized all offices.
-  it("P2-A5-T11 regression / AC13: a full-depth push-out keeps other offices' history entries and their cached bytes", () => {
-    const offices = ["京都地方気象台", "office-b", "office-c"];
-    const state: WeatherCurrentUnitState = { ...emptyState(),
-      partials: offices.map((office) => snapshot("normal", "VPWW57", office, "2020-06-22T22:59:00+09:00", `${office}-current`)),
-      histories: offices.map((office) => ({ subject: `normal/VPWW57/${office}`, operation: "normal" as const,
-        reports: Array.from({ length: 8 }, (_, index) => snapshot("normal", "VPWW57", office,
-          `2020-06-22T22:${String(40 + index).padStart(2, "0")}:00+09:00`, `${office}-h${index}`)) })) };
-    const others = state.histories.filter((item) => item.subject !== "normal/VPWW57/京都地方気象台");
-    const next = receive(state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57"));
-    expect(next.decisions[0].decision).toBe("changed");
-    // The byte cache is keyed by entry identity, so the same entry object is a cache hit.
-    for (const entry of others) expect(next.state.histories).toContain(entry);
-  });
-
-  // A10 AC15: the domain rebuilds ownership on each receive; its bytes were re-serialized entry by entry.
-  it("P2-A5-T11 regression / A10 AC15: a receive's stringify count does not grow with retained ownership", () => {
-    const first = decodeFixture("15_16_02_251222_VPWW57", "VPWW57");
-    const second = decodeFixture("15_18_01_250630_VPWS50", "VPWS50");
-    const count = (entries: number) => {
-      const state = { ...emptyState(), ownership: Object.fromEntries(Array.from({ length: entries }, (_, index) =>
-        [`training\u0000token-${index}\u0000${index}`, "training/VPWW55/office"])) };
-      const primed = receive(state, first).state;
-      const stringify = vi.spyOn(JSON, "stringify");
-      let next: ReturnType<typeof receive>, serialized: number;
-      try { next = receive(primed, second); serialized = stringify.mock.calls.length; } finally { stringify.mockRestore(); }
-      expect(next.decisions[0].decision).toBe("changed");
-      expect(Object.keys(next.state.ownership).length).toBeGreaterThanOrEqual(entries);
-      return serialized;
-    };
-    expect(count(4_000)).toBe(count(2_000));
   });
 
   it("P2-A5-T11 contractBoundary / AC13: reserved envelope bytes set the receive boundary", () => {
@@ -1008,10 +924,9 @@ describe("P2 weather-current unit", () => {
     const over = receive(withPadding(padding + 1), candidate);
     expect(over.state.national.normal).toBeUndefined();
 
-    // The same exact boundary after evicting training history also exercises cached unchanged records.
+    // The same exact boundary after evicting a training report also exercises cached unchanged records.
     const retained = withPadding(padding - 1);
-    const training = snapshot("training", "VPWS50", "気象庁", "2020-01-01T00:00:00+09:00", '訓練"\\');
-    const occupied = { ...retained, histories: [{ subject: training.subject, operation: training.operation, reports: [training] }] };
+    const occupied = { ...retained, partials: [...retained.partials, snapshot("training", "VPWW55", "福井地方気象台", "2020-01-01T00:00:00+09:00", '訓練"\\')] };
     const stringify = vi.spyOn(JSON, "stringify");
     let evicted: ReturnType<typeof receive>;
     try {
@@ -1023,31 +938,28 @@ describe("P2 weather-current unit", () => {
       expect(stringify.mock.calls.filter(([value]) => value != null && typeof value === "object"
         && ("national" in value || "payload" in value))).toHaveLength(0);
     } finally { stringify.mockRestore(); }
-    expect(evicted.state.histories).toEqual([]);
+    expect(evicted.state.partials).toEqual(retained.partials);
     expect(evicted.diagnostics).toContainEqual({ level: "INFO", component: "weather-current",
       reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 });
     expect(actualBytes(evicted.state) + unused + admissionExtra("normal/VPWS50/気象庁本庁")).toBe(LIMIT - 1);
   });
 
-  it("P2-A5-T10 contractBoundary / AC12: canonical unavailable scope roundtrips and office containment is exact", () => {
+  it("P2-A5-T10 contractBoundary / AC12: canonical unavailable scope roundtrips", () => {
     const token = JSON.stringify(["VPWW55", "partial", "福井地方気象台", "all", ""]);
     const record = { subject: "s", operation: "normal" as const,
-      reason: "coverageIncomplete" as const, source: null, lastKnown: null, affectedScope: [token] };
+      reason: "historyUnavailable" as const, source: source("normal", "VPWW55", "s", "2026-09-06T10:00:00+09:00", "cancel"), lastKnown: null, affectedScope: [token] };
     const state: WeatherCurrentUnitState = { ...emptyState(), unavailable: [record] };
     const decoded = weatherCurrentUnitCodec.decode(weatherCurrentUnitCodec.encode(state));
     expect(decoded).toMatchObject({ kind: "restored", state: { unavailable: [record] } });
-    const other = JSON.stringify(["VPWW55", "partial", "松江地方気象台", "all", ""]);
-    expect(reduceWeatherCurrentUnit(state, { kind: "coverageConfirmed", operation: "normal", family: "VPWW55",
-      subject: record.subject, affectedScope: [other], clock: clock() }).state).toBe(state);
-    expect(reduceWeatherCurrentUnit(state, { kind: "coverageConfirmed", operation: "normal", family: "VPWW55",
-      subject: record.subject, affectedScope: [token], clock: clock() }).state.unavailable).toEqual([]);
     expect(weatherCurrentUnitCodec.decode({ ...weatherCurrentUnitCodec.encode(state), unavailable: [
       { ...record, affectedScope: ['["VPWW55", "partial", "福井地方気象台", "all", ""]'] },
     ] }).kind).toBe("invalid");
-    // R4: reason-specific source requirements do not infer subject from tuple text.
+    // P4-WH-AC04 (3): 作る所の無い理由は読まない。
+    expect(weatherCurrentUnitCodec.decode({ ...weatherCurrentUnitCodec.encode(state), unavailable: [{ ...record, reason: "coverageIncomplete" }] }).kind).toBe("invalid");
+    // R4: the source requirement does not infer subject from tuple text.
     for (const reason of ["capacityExceeded", "historyUnavailable"] as const) {
       expect(weatherCurrentUnitCodec.decode({ ...weatherCurrentUnitCodec.encode(state),
-        unavailable: [{ ...record, reason }] }).kind).toBe("invalid");
+        unavailable: [{ ...record, reason, source: null }] }).kind).toBe("invalid");
       const bound = { ...record, reason, source: source("normal", "VPWW55", "s", "2026-09-06T10:00:00+09:00", reason),
         lastKnown: { ...snapshot("normal", "VPWW55", "福井地方気象台", "2026-09-06T09:00:00+09:00", "previous"),
           subject: "s", source: source("normal", "VPWW55", "s", "2026-09-06T09:00:00+09:00", "previous") } };
@@ -1077,7 +989,7 @@ describe("P2 weather-current unit", () => {
     for (const [index, [reason, transform]] of rejected.entries()) {
       const step = receive(state, decodeFixture(file, "VPWW57", transform, `t03-${index}`));
       expect(step.decisions[0], `${index}`).toMatchObject({ decision: "rejected", reason });
-      for (const field of ["national", "partials", "histories", "intents", "tombstones"] as const)
+      for (const field of ["national", "partials", "intents", "tombstones"] as const)
         expect(step.state[field]).toBe(state[field]);
     }
     const token = JSON.stringify(["VPWW57", "partial", "京都地方気象台", "気象警報・注意報（府県予報区等）", "260000"]);
@@ -1091,47 +1003,6 @@ describe("P2 weather-current unit", () => {
       expect(step.decisions[0].decision).toBe("changed");
       expect(step.state.partials[0].phenomena[token]).toEqual([row]);
     }
-  });
-
-  it("P3-WL1-T04 regression / P3-WL1-AC04: a receive does not re-stringify the previous history or its reports", () => {
-    let state = emptyState();
-    for (let index = 0; index < 3; index++) state = receive(state, nationalSequel(index, "t04")).state;
-    const previous = new Set<unknown>(state.histories.flatMap((item) => item.reports));
-    expect(previous.size).toBe(2);
-    const material = nationalSequel(3, "t04");
-    let step: ReturnType<typeof receive> | null = null;
-    const calls = stringified(() => { step = receive(state, material); });
-    expect(step!.decisions[0].decision).toBe("changed");
-    // 外側の数え方 {...history, reports: []} は reports が空なので許す（AC04）。
-    expect(calls.filter((value) => value != null && typeof value === "object" && "reports" in value
-      && Array.isArray(value.reports) && value.reports.length > 0)).toHaveLength(0);
-    expect(calls.filter((value) => holdsAny(value, previous))).toHaveLength(0);
-  });
-
-  it("P3-WL1-T05 contractBoundary / P3-WL1-AC04: the reserved receive boundary is exact with a history entry", () => {
-    const largest = "15_18_01_250630_VPWS50";
-    const first = receive(emptyState(), decodeFixture(largest, "VPWS50",
-      (xml) => atTime(xml, "2019-01-01T00:00:00+09:00"), "t05-first")).state;
-    const candidate = decodeFixture(largest, "VPWS50");
-    const partial = snapshot("normal", "VPWW55", "福井地方気象台", "2026-09-06T09:00:00+09:00", "partial");
-    const paddingKey = '区域"\\\n';
-    const prefix = '日本語"\\\n';
-    const withPadding = (length: number): WeatherCurrentUnitState => ({ ...first,
-      partials: [{ ...partial, phenomena: { [paddingKey]: prefix + "x".repeat(length) } }] });
-    const actualBytes = (value: WeatherCurrentUnitState) => serializedEnvelope({
-      schemaVersion: value.schemaVersion, unit: "U-W", generation: value.persistence.currentGeneration,
-      capturedAt: NOW, payload: weatherCurrentUnitCodec.encode(value), sha256: "0".repeat(64),
-    }).byteLength;
-    const accepted = receive(withPadding(0), candidate);
-    expect(accepted.state.histories.flatMap((item) => item.reports)).toHaveLength(1);
-    const unused = 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES - (JSON.stringify(accepted.state.persistence.currentGeneration).length - 1)
-      - (JSON.stringify(NOW).length - 1);
-    const padding = LIMIT - actualBytes(accepted.state) - unused - admissionExtra("normal/VPWS50/気象庁本庁");
-    const exact = receive(withPadding(padding), candidate);
-    expect(exact.state.national.normal?.source.inputId).toBe(candidate.inputId);
-    expect(actualBytes(exact.state) + unused + admissionExtra("normal/VPWS50/気象庁本庁")).toBe(LIMIT);
-    const over = receive(withPadding(padding + 1), candidate); // P3-UWC-AC03: 1 byte 越えは normal の履歴の版を外して受ける
-    expect([over.state.national.normal?.source.inputId, over.state.histories, over.diagnostics]).toEqual([candidate.inputId, [], [{ level: "INFO", component: "weather-current", reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 }]]);
   });
 
   it("P3-WL1-T06 contractBoundary / P3-WL1-AC05: encode keeps the 16MiB payload and pending count and byte guards", () => {
@@ -1205,15 +1076,14 @@ describe("P2 weather-current unit", () => {
     expect(roundTrip(grown.state.units["U-W"]!).kind).toBe("restored");
   });
 
-  it("P3-WL1-T07 regression / P3-WL1-AC05: encode does not stringify the payload, histories or snapshots measured on receive", () => {
+  it("P3-WL1-T07 regression / P3-WL1-AC05: encode does not stringify the payload or snapshots measured on receive", () => {
     let state = emptyState();
     for (let index = 0; index < 2; index++) state = receive(state, nationalSequel(index, "t07")).state;
-    expect(state.histories.flatMap((item) => item.reports)).toHaveLength(1);
-    const measured = new Set<unknown>([...Object.values(state.national), ...state.histories.flatMap((item) => item.reports)]);
+    const measured = new Set<unknown>(Object.values(state.national));
     let payload: ReturnType<typeof weatherCurrentUnitCodec.encode> | null = null;
     const calls = stringified(() => { payload = weatherCurrentUnitCodec.encode(state); });
     const objects = calls.filter((value): value is object => value != null && typeof value === "object");
-    expect(objects.filter((value) => "national" in value || "reports" in value)).toHaveLength(0);
+    expect(objects.filter((value) => "national" in value)).toHaveLength(0);
     expect(calls.filter((value) => holdsAny(value, measured))).toHaveLength(0);
     expect(weatherCurrentUnitCodec.decode(payload!).kind).toBe("restored");
   });
@@ -1254,19 +1124,7 @@ function admissionExtra(subject: string, operation: Operation = "normal"): numbe
   return 131_072 + noticeReserve({ subject, operation });
 }
 
-// P3-FRF-T03（O1）: 履歴の並べの最後の決め手は inputId の番号を数で比べる。字で比べると "input-10" が "input-9" より前に並び、深さの退去が新しい版を外す（P3-FINAL-REVIEW-FIX-001）。
-describe("P3-FRF-T03 履歴の深さの退去の順", () => {
-  it("regression / AC04: 同じ報時刻の input-9 と、Control/DateTime の新しい input-10 が履歴に並ぶと、次の版の退去は input-9 を外す", () => {
-    const at = "2020-06-22T14:05:00Z", control = (xml: string) => xml.replace(/(<Control>[\s\S]*?<DateTime>)[^<]*(<\/DateTime>)/, `$1${at}$2`).replace(/<Code>48<\/Code>/g, "<Code>45</Code>");
-    const versions = [decodeFixture("15_16_02_251222_VPWW57", "VPWW57", (xml) => xml, "input-9"), decodeFixture("15_16_02_251222_VPWW57", "VPWW57", control, "input-10"),
-      decodeFixture("15_16_02_251222_VPWW57", "VPWW57", (xml) => atTime(xml, "2020-06-22T23:01:00+09:00"), "input-11"),
-      decodeFixture("15_16_02_251222_VPWW57", "VPWW57", (xml) => control(atTime(xml, "2020-06-22T23:02:00+09:00")), "input-12")];
-    let state = emptyState();
-    const decisions = versions.map((material) => { const step = receive(state, material); state = step.state; return step.decisions[0]?.decision; });
-    expect([decisions, state.histories.flatMap((item) => item.reports.map((report) => report.source.inputId))])
-      .toEqual([["changed", "changed", "changed", "changed"], ["input-10", "input-11"]]);
-  });
-
+describe("P3-FRF-T07 番号の並べの順", () => {
   it("P3-FRF-T07 contractBoundary / AC04: input-N の形とそれ以外が混ざっても、並べの順は並べる前の順によらず 1 つ（input-N の群が先、番号は先頭の 0 を除いた数）", async () => {
     const { compareInputId } = await import("../../src/contracts-revision/version");
     const ids = ["input-10", "input-1x", "input-2", "input-02", "x"];
@@ -1280,47 +1138,23 @@ describe("P3-FRF-T03 履歴の深さの退去の順", () => {
   });
 });
 
-// P4-AC13-REST-001 発注 1（R5・R6）: 保存の読み戻しは確かめた欄から組み立て、府県の報の履歴の深さは 1 回の走査で数える。保存の byte と受理・拒否の集合は変えない。
-describe("P4-AC13R 保存の読み戻しの組み立てと履歴の深さの数え", () => {
-  it("P4-AC13R-T01 acceptance / AC01 (2)(4): 実の報で組んだ national・partials・histories・unconfirmed の保存に型の外の欄を足して読み戻し、encode し直した byte が元の正規形と同じ", () => {
+// P4-AC13-REST-001 発注 1（R5・R6）: 保存の読み戻しは確かめた欄から組み立てる。保存の byte と受理・拒否の集合は変えない。
+describe("P4-AC13R 保存の読み戻しの組み立て", () => {
+  it("P4-AC13R-T01 acceptance / AC01 (2)(4): 実の報で組んだ national・partials・unconfirmed の保存に型の外の欄を足して読み戻し、encode し直した byte が元の正規形と同じ", () => {
     const vpws50 = "weather-alert-kind-area/synthetic-vpws50-change-density-before", vpww57 = "15_16_02_251222_VPWW57";
     let state = emptyState();
     for (const material of [decodeFixture(vpws50, "VPWS50", bodyWarning, "n1"),
       decodeFixture(vpws50, "VPWS50", (xml) => withOperation(bodyWarning(xml), "training"), "t1"), nationalSequel(5, "n"),
       decodeFixture(vpww57, "VPWW57", (xml) => xml, "p1"), decodeFixture(vpww57, "VPWW57", (xml) => atTime(xml, "2020-06-22T23:01:00+09:00"), "p2"),
       decodeFixture(vpww57, "VPWW57", (xml) => replaceBodyStatus(atTime(xml, "2020-06-22T23:01:00+09:00"), "解除"), "p3")]) state = receive(state, material).state;
-    expect([Object.keys(state.national), state.partials.length, state.histories.map((item) => item.reports.length), state.unconfirmed.map((item) => item.inputId)])
-      .toEqual([["normal", "training"], 1, [1, 1], ["p3"]]);
+    expect([Object.keys(state.national), state.partials.length, state.unconfirmed.map((item) => item.inputId)])
+      .toEqual([["normal", "training"], 1, ["p3"]]);
     const before = JSON.stringify(weatherCurrentUnitCodec.encode(state));
-    // 型の外の欄（R6 で読み戻しが落とす）を、全国の報・partial とその source・履歴とその報・印に 1 つずつ足す。
+    // 型の外の欄（R6 で読み戻しが落とす）を、全国の報・partial とその source・印に 1 つずつ足す。
     const wire = JSON.parse(before);
-    for (const item of [wire.national.normal, wire.partials[0], wire.partials[0].source, wire.histories[0], wire.histories[0].reports[0], wire.unconfirmed[0]]) item.note = "x";
+    for (const item of [wire.national.normal, wire.partials[0], wire.partials[0].source, wire.unconfirmed[0]]) item.note = "x";
     const decoded = weatherCurrentUnitCodec.decode(wire);
     expect(decoded.kind === "restored" && JSON.stringify(weatherCurrentUnitCodec.encode(decoded.state))).toBe(before);
-  });
-
-  it("P4-AC13R-T02 contractBoundary / AC01 (3): 府県の報の履歴は、partial を持つ履歴の先頭の報の官署と family の組で数え（運用区分は合算）、2 件まで受けて 3 件で断る。decode と encode で同じ", () => {
-    const at = (item: WeatherCurrentSnapshot, subject: string): WeatherCurrentSnapshot => ({ ...item, subject, source: { ...item.source, subject } });
-    const report = (operation: Operation, family: string, office: string, inputId: string) => snapshot(operation, family, office, "2020-06-22T23:00:00+09:00", inputId);
-    const history = (reports: readonly WeatherCurrentSnapshot[]) => ({ subject: reports[0].subject, operation: reports[0].operation, reports });
-    const kyoto = (operation: Operation, count: number, family = "VPWW57") => Array.from({ length: count }, (_, index) => report(operation, family, "京都地方気象台", `${operation}-${family}-${index}`));
-    const mixed = (head: WeatherCurrentSnapshot) => history([head, ...Array.from({ length: 3 }, (_, index) => report("training", "VPWW57", "大阪管区気象台", `o${index}`))].map((item) => at(item, "training/mixed")));
-    const cases: readonly (readonly ReturnType<typeof history>[])[] = [
-      [history(kyoto("training", 1)), history(kyoto("test", 1))], // 運用区分をまたいで 2 件
-      [history(kyoto("training", 2)), history(kyoto("test", 1))], // 運用区分をまたいで 3 件
-      [history(kyoto("training", 3))], // 1 つの履歴に 3 件
-      [history(kyoto("training", 2)), history(kyoto("training", 2).map((item) => at({ ...item, office: "大阪管区気象台" }, "training/osaka")))], // 官署が違えば別
-      [history(kyoto("training", 2)), history(kyoto("training", 2, "VPWW55"))], // family が違えば別
-      [mixed(report("training", "VPWW57", "京都地方気象台", "head"))], // 先頭の報の組（京都 1 件）で引き、残りの大阪 3 件は数えない
-      [mixed(report("training", "VPWS50", "気象庁", "head"))], // 先頭が全国の報なら引く組に partial は無い
-    ];
-    const outcome = (histories: readonly ReturnType<typeof history>[]) => {
-      let encoded = "encoded";
-      try { weatherCurrentUnitCodec.encode({ ...emptyState(), histories }); } catch { encoded = "refused"; }
-      return [weatherCurrentUnitCodec.decode({ ...weatherCurrentUnitCodec.encode(emptyState()), histories }).kind, encoded];
-    };
-    expect(cases.map(outcome)).toEqual([["restored", "encoded"], ["invalid", "refused"], ["invalid", "refused"], ["restored", "encoded"],
-      ["restored", "encoded"], ["restored", "encoded"], ["restored", "encoded"]]);
   });
 
   it("P4-AC13R-T03 contractBoundary / AC01 (6): 型の外の欄を持つ保存の 16 MiB の境目はその欄も数えて決める（上限ちょうどは受け、1 byte 越えは断る。decode と encode で同じ）", () => {
@@ -1339,7 +1173,7 @@ describe("P4-AC13R 保存の読み戻しの組み立てと履歴の深さの数�
   });
 });
 
-// 受入条件 P4-RL-T01（表 §1.2 の U-W の行、P4-RL-AC02 (2)）: 府県の行（operation/area/府県）は、府県から外れた報の原因の 1 語で消える。監視の行は報の原因か、印が解けた markCleared。
+// 受入条件 P4-RL-T01（表 §1.2 の U-W の行、P4-RL-AC02 (2)）: 府県の行（operation/area/府県）は、府県から外れた報の原因の 1 語で消える。監視の行は報の原因。
 // U-W の府県の行の ended は、VPNO50 の終了で府県の行が特別警報だけのときにしか起きない（Q-RL-MIXED-FREQUENCY (3)）ので、福井の L5 の府県予報区等の 1 行だけの報で作る。
 describe("P4-RL-T01 acceptance / P4-RL-AC02 (2): U-W rows", () => {
   const FUKUI = "18_00_01_260830_VPWW55_fukui_L5";
@@ -1350,27 +1184,23 @@ describe("P4-RL-T01 acceptance / P4-RL-AC02 (2): U-W rows", () => {
   const fukui = (edit: (xml: string) => string = (xml) => xml) => decodeFixture(FUKUI, "VPWW55", (xml) => edit(only(xml)), `rl-uw-${++serial}`);
   const removals = (step: ReturnType<typeof receive>) => step.displayChanges.flatMap((change) => change.after == null ? [[change.subject, change.removal, change.before?.current == null ? "monitor" : "area"]] : []);
 
-  it("removals are ended, cancelled (no version to restore, also P4-RL-T02 (b)), replaced, evicted and markCleared", () => {
+  it("removals are ended, cancelled (also P4-RL-T02 (b)), replaced and evicted", () => {
     const base = receive(emptyState(), fukui()).state;
     const cancelled = receive(base, fukui((xml) => shifted(1)(xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>").replace(/<Body[\s\S]*<\/Body>/, "<Body/>"))));
     const drill = (office: string, prefecture: string, minutes: number) => fukui((xml) => shifted(minutes)(xml.replace("<Status>通常</Status>", "<Status>訓練</Status>")
       .replace(/<EditorialOffice>[^<]*<\/EditorialOffice>/, `<EditorialOffice>${office}</EditorialOffice>`).replaceAll("<Code>180000</Code>", `<Code>${prefecture}0000</Code>`)));
     let full = receive(emptyState(), drill("官署00", "01", 0)).state;
     for (let index = 1; index < 64; index++) full = receive(full, drill(`官署${String(index).padStart(2, "0")}`, "18", index)).state;
-    const token = JSON.stringify(["VPWW55", "partial", "福井地方気象台", "all", ""]);
     expect([
       removals(receive(base, decodeFixture("18_00_01_260830_VPNO50_switch", "VPNO50", (xml) => xml, `rl-uw-${++serial}`))),
       removals(cancelled),
       removals(receive(base, fukui((xml) => shifted(10)(xml).replaceAll("<Code>180000</Code>", "<Code>170000</Code>")))),
       removals(receive(full, drill("官署99", "18", 100))),
-      removals(reduceWeatherCurrentUnit(cancelled.state, { kind: "coverageConfirmed", operation: "normal", family: "VPWW55",
-        subject: "normal/VPWW55/福井地方気象台", affectedScope: [token], clock: clock() })),
     ]).toEqual([
       [["normal/area/18", "ended", "area"]],
       [["normal/area/18", "cancelled", "area"]],
       [["normal/area/18", "replaced", "area"]],
       [["training/VPWW55/官署00", "evicted", "monitor"], ["training/area/01", "evicted", "area"]],
-      [["normal/VPWW55/福井地方気象台", "markCleared", "monitor"]],
     ]);
   });
 
@@ -1411,22 +1241,6 @@ describe("P4-RL-AC02 (2) contractBoundary: a U-W prefecture row is named from th
     const change = step.displayChanges.find((item) => item.subject === subject);
     return change == null ? null : change.after == null ? change.removal : change.departed ?? [];
   };
-  const switchVpno50 = () => decodeFixture("18_00_01_260830_VPNO50_switch", "VPNO50", (xml) => xml, `rl-uw3-${++serial}`);
-
-  it("cancel with a version to restore, outgoing: the restored national has no row in the prefecture → cancelled", () => {
-    expect(row(run(national(T("06:00"), [[PREF, "03", "170000"]]), national(T("06:10"), [[PREF, "03", "180000"]]), national(T("06:20"), [])))).toBe("cancelled");
-  });
-
-  // ヘルツの 2 巡目の (b): 全国報 B の取消で前の版 A に戻り、A の区域（VPNO50 の終了で 33 が外れて空）が府県の報の行を覆う。
-  it("cancel with a version to restore, covering (national, S4.5): the restored national covers the partial's last row → cancelled", () => {
-    expect(row(run(national(T("10:00"), [[PREF, "33", "180000"], [PREF, "03", "190000"]]), fukui(T("09:00"), [[PREF, "03", "180000"]]),
-      national(T("10:30"), [[PREF, "03", "190000"]]), switchVpno50(), national(T("10:40"), [])))).toBe("cancelled");
-  });
-
-  it("cancel with a version to restore, covering (prefectural, S5): the restored 'none' version drops the national row → cancelled", () => {
-    const steps = [national(T("06:00"), [[PREF, "03", "180000"]]), fukui(T("07:00"), [[PREF, null, "180000"]]), fukui(T("07:10"), [[PREF, "03", "170000"]]), fukui(T("07:20"), [])];
-    expect([row(run(...steps.slice(0, 2))), row(run(...steps))]).toEqual(["replaced", "cancelled"]);
-  });
 
   it("national replacement, outgoing: the displaced national's rows leave with it → replaced", () => {
     expect(row(run(national(T("06:00"), [[PREF, "03", "180000"]]), national(T("06:10"), [[PREF, "03", "190000"]], "大阪管区気象台")))).toBe("replaced");
