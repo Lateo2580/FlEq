@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b7c5999889d82f832b68f5bd579a8b2aa67a880f",
-    "sha256": "af27d9adb308ad14170cecba731a762b5798e6a8f8e443abe5696eb166add04b",
+    "sha256": "3f8d8c853fa52b102eee22c7907617a24788174bad68095bf1d9ca724d8b1cdd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -145,7 +145,7 @@
       },
       {
         "id": "P3-C9-REPLACEMENT",
-        "A": "新しいintentは、同じsubject・channelの古いpendingをsupersededにする。取消のintentは、取り消した対象のsubjectの全pending（両channel）をsupersededにする。batchの通知（`${operation}/VFVO53/batch`）は前のbatchの未配送の通知を置き換える。delivered・expiredは変えない",
+        "A": "新しいintentは、同じsubject・channelの古いpendingをsupersededにする（待っている critical は、P4-NOTICE-QUEUE-001 の P4-NQ-AC02 の時だけ外す）。取消のintentは、取り消した対象のsubjectの全pending（両channel）をsupersededにする。batchの通知（`${operation}/VFVO53/batch`）は前のbatchの未配送の通知を置き換える。delivered・expiredは変えない",
         "B": "置き換えずに全部残す",
         "recommended": "A",
         "provisional": "A",
@@ -1108,7 +1108,7 @@
       },
       {
         "id": "P3-C9-AC15",
-        "requirement": "E22のU-V範囲を「VFVO50の警報とVFVO54/55の降灰の火山ごとの最新状態だけ、候補採用はC16」として固定し（P3-C9-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: 取り直しは VFVO50・VFVO54・VFVO55 だけを受け、ほかの型は noChange。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。取消の相手が 2 件以上〔P3-UM-AC19 の undecided〕も印を置かずに noChange、相手が 0 件の取消は手元に効く記録が無いので stale〔確認を止めない〕〔P4-VOLCANO-RECORD-001 の AC08 で覚える降灰の取消は、stale でなく changed になる。確認が止まらないのは同じ〕で、どちらも WARN を積まない〔4a の契約適合レビュー r0 の P2・P3〕。H27 は採用の step の recoveryNotices: 陸上の警報のレベル〔P3-C9-NOTICE-LEVELS=C の対応の後、active でない火山と記録の無い火山は 1〕が起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、いまも active な火山のうち最も高い 1 件に info を 1 回、降灰は鳴らさない〔P3-REC-D-N2-RAISE=A〕。payload の 2 欄は codec が対で読み、版は src/units/volcano/volcano-unit.ts の定数 SCHEMA。受入は P3-C9-T11・P3-REC-T15・P3-REC-T19。P3-REC-AC12 により統合担当が改訂）",
+        "requirement": "E22のU-V範囲を「VFVO50の警報とVFVO54/55の降灰の火山ごとの最新状態だけ、候補採用はC16」として固定し（P3-C9-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: 取り直しは VFVO50・VFVO54・VFVO55 だけを受け、ほかの型は noChange。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02）。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。取消の相手が 2 件以上〔P3-UM-AC19 の undecided〕も印を置かずに noChange、相手が 0 件の取消は手元に効く記録が無いので stale〔確認を止めない〕〔P4-VOLCANO-RECORD-001 の AC08 で覚える降灰の取消は、stale でなく changed になる。確認が止まらないのは同じ〕で、どちらも WARN を積まない〔4a の契約適合レビュー r0 の P2・P3〕。H27 は採用の step の recoveryNotices: 陸上の警報のレベル〔P3-C9-NOTICE-LEVELS=C の対応の後、active でない火山と記録の無い火山は 1〕が起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、いまも active な火山のうち最も高い 1 件に info を 1 回、降灰は鳴らさない〔P3-REC-D-N2-RAISE=A〕。payload の 2 欄は codec が対で読み、版は src/units/volcano/volcano-unit.ts の定数 SCHEMA。受入は P3-C9-T11・P3-REC-T15・P3-REC-T19。P3-REC-AC12 により統合担当が改訂）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md",
@@ -1180,7 +1180,7 @@
         "referenceIds": [
           "P3-C9-AC09"
         ],
-        "behavior": "Q-NOTICEの各機会とlevelの表（P3-C9-NOTICE-LEVELS=Cの表。全国の定例の解説44_01_01と非数値の区分の引上げを含む）、revisionOnly・noChangeで作らない、訂正は事実が同じでも作る、記憶だけの取消で作らない、一入力1 intent/channel（VFVO51で複数火山が変わっても1件）、置換（同じsubject・channel、batchの置換）、title・bodyの組み方（batchの4件以上の「 +残り」、1件の単発の形）、満杯での扱い、intentUpdate（更新で終端にした記録を期限前の回収で消さない）、training/testのdesktopだけ、recovery の入口（P3-RECOVERY-001 の発注 4a: 意味を当てて intent を作らず、置き換える古い pending は外す。版の決まらない本文は noChange）、復元直後の続報"
+        "behavior": "Q-NOTICEの各機会とlevelの表（P3-C9-NOTICE-LEVELS=Cの表。全国の定例の解説44_01_01と非数値の区分の引上げを含む）、revisionOnly・noChangeで作らない、訂正は事実が同じでも作る、記憶だけの取消で作らない、一入力1 intent/channel（VFVO51で複数火山が変わっても1件）、置換（同じsubject・channel、batchの置換）、title・bodyの組み方（batchの4件以上の「 +残り」、1件の単発の形）、満杯での扱い、intentUpdate（更新で終端にした記録を期限前の回収で消さない）、training/testのdesktopだけ、recovery の入口（P3-RECOVERY-001 の発注 4a: 意味を当てて intent を作らず、置き換える古い pending は外す（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02）。版の決まらない本文は noChange）、復元直後の続報"
       },
       {
         "testId": "P3-C9-T08",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d271ae071a22e14a0a192b9f17320e9b44e3cbb",
-    "sha256": "20df259f35092c1a42c8d5e4c1145bb9e3cba66a67bda2f6de8aadbb5a455b4f",
+    "sha256": "7b2d1b0502a768da6ebb1fe5495dfc1c5f80982d90da91d862d4878094cfecc9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -110,7 +110,7 @@
       },
       {
         "id": "P3-C10-REPLACEMENT",
-        "A": "新しいintentは同じsubject・channelの古いpendingをsupersededにする。取消のintentは取り消した官署のsubjectの全pending（両channel）をsupersededにする。delivered・expiredは変えない",
+        "A": "新しいintentは同じsubject・channelの古いpendingをsupersededにする（待っている critical は、P4-NOTICE-QUEUE-001 の P4-NQ-AC02 の時だけ外す）。取消のintentは取り消した官署のsubjectの全pending（両channel）をsupersededにする。delivered・expiredは変えない",
         "B": "置き換えずに全部残す",
         "recommended": "A",
         "provisional": "A",
@@ -779,7 +779,7 @@
       },
       {
         "id": "P3-C10-AC13",
-        "requirement": "E22のU-L範囲をP3-C10-N2で固定し（VPWW56 の官署ごとの最新、窓 54 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: 区域ごとの段が取り直しの起点（P3-UNIT-L-002・P3-H27-LIVE-UNITS-001 で採用の直前の live、live に記録が無ければ起点）より上がった官署のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は src/units/landslide/landslide-unit.ts の定数 SCHEMA。受入は P3-C10-T10・P3-REC-T15。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
+        "requirement": "E22のU-L範囲をP3-C10-N2で固定し（VPWW56 の官署ごとの最新、窓 54 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02））。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: 区域ごとの段が取り直しの起点（P3-UNIT-L-002・P3-H27-LIVE-UNITS-001 で採用の直前の live、live に記録が無ければ起点）より上がった官署のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は src/units/landslide/landslide-unit.ts の定数 SCHEMA。受入は P3-C10-T10・P3-REC-T15。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md"
@@ -866,7 +866,7 @@
         "referenceIds": [
           "P3-C10-AC13"
         ],
-        "behavior": "origin=recoveryの土砂の入力はliveと同じ意味を当てる（区分を上げる続報で記録はliveと同じ、intentは0、置き換える保存待ちの古いpendingは外れる）。版の決まらない本文はunchanged/noChange・state同一参照・印もWARNも表示差分も無し（P3-RECOVERY-001の発注4b-1で期待を改めた。理由: 入口の置き換え、P3-REC-AC12）"
+        "behavior": "origin=recoveryの土砂の入力はliveと同じ意味を当てる（区分を上げる続報で記録はliveと同じ、intentは0、置き換える保存待ちの古いpendingは外れる（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02））。版の決まらない本文はunchanged/noChange・state同一参照・印もWARNも表示差分も無し（P3-RECOVERY-001の発注4b-1で期待を改めた。理由: 入口の置き換え、P3-REC-AC12）"
       }
     ],
     "requiredCommands": [
