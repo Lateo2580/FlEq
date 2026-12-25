@@ -28,7 +28,7 @@ import type { UpdateCheck } from "./update-check";
 
 // P3-TO-AC02（O02、D-WRITER・D-DROP）: main は材料と行を有界の列に積み、worker の手が空いたら頭からまとめて 1 回送るだけ。
 // 整形と fs.writeSync(1, …) は writer の worker が行う。無いと SSH の向こうの端末が止まったとき main の write(2) が止まり、受信と通知が止まる。
-// RES-01: 列は 1 本で上限は 1 MiB の 1 つ。worker への 1 回の送りは 64 KiB まで（1 単位がそれより大きければその 1 単位だけ）。
+// RES-01: 上限は落とす順の 2 つの組を合わせて 1 MiB の 1 つ（P4-TOUT-AC05）。worker への 1 回の送りは 64 KiB まで（1 単位がそれより大きければその 1 単位だけ）。
 // DLV-02: 停止の後は列の残りを最長 1 秒書かせる。
 const QUEUE_BYTES = 1024 * 1024, SEND_BYTES = 64 * 1024, CLOSE_MS = 1_000;
 // DLV-01: 回線の状態を 1 秒ごとに読む（変化を知らせる口は無い、P3-DC2-AC08 (7)）。要約の区切りと tips の待ちも同じ tick で見る。
