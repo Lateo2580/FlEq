@@ -33,7 +33,6 @@ const AREA_RANK: Readonly<Record<TsunamiAreaClass, number>> = {
 // Q-ENUM.revisionOrder の InfoType の優先（取消 > 訂正 > 発表）。
 const INFO_RANK: ReadonlyMap<string, number> = new Map([["発表", 1], ["訂正", 2], ["取消", 3]]);
 
-type Revision = Pick<ReportRef, "reportDateTimeRaw" | "serialRaw" | "infoTypeRaw">;
 // unreadable は読めなかった所の印（P3-UM-AC01）。
 type Common = Readonly<{ operation: Operation; eventId: string; subject: string; source: ReportRef; reportDateTimeMs: number;
   infoRank: number; cancelled: boolean; headline: string | null; title: string | null; unreadable: UnreadableMark | null }>;
@@ -148,7 +147,7 @@ function forecastBody(body: XmlElement, values: ReadonlyMap<XmlElement, Material
   return { areas, unkeyedAreas };
 }
 
-function station(item: XmlElement, node: XmlElement, revision: Revision,
+function station(item: XmlElement, node: XmlElement,
   values: ReadonlyMap<XmlElement, MaterialValue>, warn: Warn): TsunamiStation {
   const code = text(node, "Code");
   const name = text(node, "Name");
@@ -165,11 +164,10 @@ function station(item: XmlElement, node: XmlElement, revision: Revision,
       condition: soft(first, "Condition", warn, site, code) },
     maxHeight: { dateTimeRaw: soft(max, "DateTime", warn, site, code), condition: soft(max, "Condition", warn, site, code),
       height: height(one(max, "TsunamiHeight", warn, site, code), values, warn, site, code) },
-    revision,
   };
 }
 
-function observationBody(body: XmlElement, family: TsunamiObservationFamily, revision: Revision,
+function observationBody(body: XmlElement, family: TsunamiObservationFamily,
   values: ReadonlyMap<XmlElement, MaterialValue>, warn: Warn) {
   const tsunami = single(body, "Tsunami");
   const items = children(single(tsunami, "Observation"), "Item");
@@ -179,7 +177,7 @@ function observationBody(body: XmlElement, family: TsunamiObservationFamily, rev
   const stations: TsunamiStation[] = [];
   const codes = new Set<string>();
   for (const item of items) for (const node of children(item, "Station")) {
-    const value = station(item, node, revision, values, warn);
+    const value = station(item, node, values, warn);
     if (codes.has(value.code)) return invalid();
     codes.add(value.code);
     stations.push(value);
@@ -279,8 +277,7 @@ function parseTsunami(material: DecodedMaterial): ParseResult {
       return { kind: "accepted", diagnostics: report(), candidate: { ...base, headline, kind: "forecast", family, ...forecast, warningComment: readWarningComment(body),
         unreadable: notes.mark(material.xml) } };
     }
-    const revision = { reportDateTimeRaw: material.reportDateTimeRaw, serialRaw, infoTypeRaw: material.infoTypeRaw };
-    const observed = observationBody(body, family, revision, values, warn);
+    const observed = observationBody(body, family, values, warn);
     return { kind: "accepted", diagnostics: report(), candidate: { ...base, headline, kind: "observation", family, ...observed,
       arrivals: family === "VTSE51" ? informedArrivals(body) : [], unreadable: notes.mark(material.xml) } };
   } catch (error) {
@@ -289,10 +286,12 @@ function parseTsunami(material: DecodedMaterial): ParseResult {
   }
 }
 
-// 同じ station・同じ予想区域の比較では、出所の revision を除いた中身だけを見る（P3-C5-OBS-MERGE=A）。
-function sameStation(left: TsunamiStation, right: TsunamiStation): boolean {
-  return isDeepStrictEqual({ ...left, revision: null }, { ...right, revision: null });
+// P4-NMK-AC05 (2)(5): 観測点と推定の区域の中身が同じか。並びは中身ではないので番号で突き合わせる（前の版の保存は並びが電文と違いうる）。
+function sameObservation(left: Observed, right: Observed): boolean {
+  const keyed = ({ stations, estimations }: Observed) => [new Map(stations.map((item) => [item.code, item])), new Map(estimations.map((item) => [item.areaCode, item]))];
+  return isDeepStrictEqual(keyed(left), keyed(right));
 }
+type Observed = Pick<ObservationCandidate, "stations" | "estimations">;
 
-export { AREA_RANK, INFO_RANK, KIND_CLASS, kindCodeOf, parseTsunami, sameStation };
+export { AREA_RANK, INFO_RANK, KIND_CLASS, kindCodeOf, parseTsunami, sameObservation };
 export type { ForecastCandidate, ObservationCandidate, TsunamiCandidate };

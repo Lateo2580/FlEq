@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "331dbc2c9b33a2b30cafbd6f5fcc7cd08f6da504274a843fddb4deafd935a575",
+    "sha256": "64af7aa85f3f003da1f401614e689913e64141a730e4cd4806ca0d6b02119ea2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -254,7 +254,7 @@
           "expectedRef": "expected:O01:4",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03 same で中身が違えば先の版を残す",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03 same で中身が違えば先の版を残す",
             "L1: reconstruction/contracts/p2-eew-unit.json:465 «be91a5dcbb153d33» R37 発表→訂正を抑えるのは仮定震源の非表示 M 差だけ",
             "L2: test/fixtures/synthetic_VXSE43_same_version_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -361,7 +361,7 @@
           "expectedRef": "expected:O01:11",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03 same で中身が違えば先の版を残す",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03 same で中身が違えば先の版を残す",
             "L1: reconstruction/contracts/p2-eew-unit.json:465 «be91a5dcbb153d33» R37 発表→訂正を抑えるのは仮定震源の非表示 M 差だけ",
             "L2: test/fixtures/synthetic_VXSE45_same_version_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -1225,7 +1225,7 @@
           "expectedRef": "expected:O01:64",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:252 «43e68d72ff7c7e1b» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:252 «2d40c367863529ad» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:166 «7f25e429950cfac0» Q-NOTICE continuation",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VTSE41_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
@@ -1260,7 +1260,7 @@
           "expectedRef": "expected:O01:66",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:252 «43e68d72ff7c7e1b» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:252 «2d40c367863529ad» Q-ENUM revisionOrder",
             "L2: test/fixtures/synthetic_VTSE41_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -1276,7 +1276,7 @@
           "expectedRef": "expected:O01:67",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:252 «43e68d72ff7c7e1b» Q-ENUM revisionOrder",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:252 «2d40c367863529ad» Q-ENUM revisionOrder",
             "L2: test/fixtures/32-39_11_02_250206_VTSE41.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -2137,7 +2137,7 @@
           "expectedRef": "expected:O01:115",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:360 «68a26227b03eae9f» Q-ENUM diagnosticReasons",
             "L2: test/fixtures/10_05_03_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文（jmaxml_20260917_Samples.zipの同名ファイルと全bytes一致、manifest参照）"
@@ -2155,7 +2155,7 @@
           "expectedRef": "expected:O01:116",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:299 «ffb35451d9d33e16» Q-NOTICE cancellation",
@@ -2176,7 +2176,7 @@
           "expectedRef": "expected:O01:117",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L2: test/fixtures/synthetic_VPTW60_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -2193,7 +2193,7 @@
           "expectedRef": "expected:O01:118",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L2: test/fixtures/10_05_01_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -2211,7 +2211,7 @@
           "expectedRef": "expected:O01:119",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:222 «d28aed04f03f172c» Q-NOTICE analysisAppear",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:309 «bc2f44d718c8d613» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -2321,7 +2321,7 @@
           "expectedRef": "expected:O01:125",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:299 «ffb35451d9d33e16» Q-NOTICE cancellation",
@@ -2342,7 +2342,7 @@
           "expectedRef": "expected:O01:126",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:359 «3069dd7b8f4e8d87» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L2: test/fixtures/10_05_01_200826_VPTW60.xml:1 «12c29731e40adc0c» 気象庁のサンプル電文のControl/Head/Bodyを読解（実系列・原本確認の主張ではない）"
@@ -2360,7 +2360,7 @@
           "expectedRef": "expected:O01:127",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:143 «08213d300e2d6186» P3-C14-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:222 «d28aed04f03f172c» Q-NOTICE analysisAppear",
             "L1: reconstruction/contracts/p3-typhoon-unit.json:309 «bc2f44d718c8d613» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
@@ -3603,7 +3603,7 @@
           "expectedRef": "expected:O03:17",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:10 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:370 «697f0691ffef370d» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-briefing-unit.json:119 «c3b3689126578cd9» P3-C12-CANCEL-SCOPE=A",
@@ -3821,7 +3821,7 @@
           "expectedRef": "expected:O03:29",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
-            "L1: reconstruction/contracts/p3-version-material.json:443 «ec6dbcdc79094121» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
+            "L1: reconstruction/contracts/p3-version-material.json:443 «56ff5d2318160d9c» P3-VM-AC03（K7 の比べ方、同じ秒の取消の優先）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:10 «b70ca232917f4832» P3-C12-SUBJECTS=A（作者裁定）",
             "L1: reconstruction/contracts/p3-briefing-unit.json:370 «697f0691ffef370d» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-briefing-unit.json:119 «c3b3689126578cd9» P3-C12-CANCEL-SCOPE=A",
@@ -4055,7 +4055,7 @@
           "operationExpected": null,
           "expectedRef": "expected:O05:4",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»"
           ]
         },
@@ -4070,9 +4070,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:5",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_fragmentA.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4088,9 +4088,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:6",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_fragmentB.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4106,9 +4106,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:7",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4124,7 +4124,7 @@
           "operationExpected": null,
           "expectedRef": "expected:O05:8",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»"
           ]
         },
@@ -4139,9 +4139,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:9",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_fragmentB.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4157,9 +4157,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:10",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_fragmentA.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4175,9 +4175,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:11",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4193,7 +4193,7 @@
           "operationExpected": null,
           "expectedRef": "expected:O05:12",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»"
           ]
         },
@@ -4208,9 +4208,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:13",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_fragmentA.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4226,9 +4226,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:14",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_fragmentB.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4244,9 +4244,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:15",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4262,7 +4262,7 @@
           "operationExpected": null,
           "expectedRef": "expected:O05:16",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»"
           ]
         },
@@ -4277,9 +4277,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:17",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_fragmentB.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4295,9 +4295,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:18",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_fragmentA.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4313,9 +4313,9 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:19",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1781 «960b86e5ad7cdbb6»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «628143d6174d3863» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -14911,7 +14911,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "比較する二実行は同じ初期state/設定/時計。非重複stationだけが可換。"
+        "比較する二実行は同じ初期state/設定/時計。同じ時刻の二通は先に着いた報が残るので、着いた順で残る中身が違う（P4-NMK-AC05 (8)）。"
       ]
     },
     {
@@ -14938,8 +14938,8 @@
       "intents": true,
       "input": null,
       "checks": [
-        "到着済みfragmentのstation集合を合成。二片後は{20102,21001,21002,21003,22002}で値一致。VTSE51以外のfamily watermark不変。",
-        "一片目: 載ったstationだけを持つ観測subjectを作る（VTSE41 subjectが無いのでactive、P3-C5-OBS-LIFETIME=A）。",
+        "この報のstationだけを持つ（P4-NMK-AC05 (1)）。VTSE51以外のfamily watermark不変。",
+        "一通目: 載ったstationだけを持つ観測subjectを作る（VTSE41 subjectが無いのでactive、P3-C5-OBS-LIFETIME=A）。",
         "通知: 採用ごとにdesktop＋sound、level=info、緊急群に入らない（P3-C5-NOTICE-OBSERVATION=C）。題「津波観測に関する情報」。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -14949,8 +14949,8 @@
       "sequenceId": "O05",
       "position": 6,
       "decision": {
-        "kind": "changed",
-        "change": "semantic"
+        "kind": "unchanged",
+        "reason": "stale"
       },
       "effective": {
         "kind": "active"
@@ -14965,12 +14965,12 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
-        "到着済みfragmentのstation集合を合成。二片後は{20102,21001,21002,21003,22002}で値一致。VTSE51以外のfamily watermark不変。",
-        "二片目: 同じrevision・同じInfoTypeの非重複stationを和集合にする（P3-C5-OBS-MERGE=A）。一片目のpendingは同じsubject・同じchannel・同群（other）なのでsupersededにする（P3-C5-REPLACEMENT=A）。",
-        "通知: 採用ごとにdesktop＋sound、level=info、緊急群に入らない（P3-C5-NOTICE-OBSERVATION=C）。題「津波観測に関する情報」。",
+        "一通目のstationだけが残る（P4-NMK-AC05 (2)）。VTSE51以外のfamily watermark不変。",
+        "二通目: 一通目と Control/DateTime が同じで中身が違うので、先着を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出す（P3-C5-OBS-MERGE=B、P4-NMK-AC05 (2)）。一通目のpendingは変えない。",
+        "通知: この step は採らないので無い（採用のときの観測の通知は P3-C5-NOTICE-OBSERVATION=C）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -14998,8 +14998,8 @@
       "intents": false,
       "input": null,
       "checks": [
-        "同stationは追加点にせず1点だけ更新、他stationを落とさない。競合する同stationの順序交換は可換性保証の対象外。",
-        "P3-VERSION-MATERIAL-001（K7 発注 2a）: synthetic の訂正は元の報と Control/DateTime が同じで中身が違うので、同じ時刻の食い違いとして先着の発表を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出し、通知しない（P3-VM-D-SAMETIME=A。InfoType の順位を使わない）。station 21003 の点と Area.Code（210/岩手県）は先着のまま。",
+        "一通目のstationだけが残り、訂正の点は足さない。",
+        "P3-VERSION-MATERIAL-001（K7 発注 2a）: synthetic の訂正は元の報と Control/DateTime が同じで中身が違うので、同じ時刻の食い違いとして先着の発表を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出し、通知しない（P3-VM-D-SAMETIME=A。InfoType の順位を使わない）。一通目に無い station 21003 は足さない。",
         "通知: この step は採らないので無い（採用のときの観測の通知は P3-C5-NOTICE-OBSERVATION=C）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -15017,7 +15017,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "比較する二実行は同じ初期state/設定/時計。非重複stationだけが可換。"
+        "比較する二実行は同じ初期state/設定/時計。同じ時刻の二通は先に着いた報が残るので、着いた順で残る中身が違う（P4-NMK-AC05 (8)）。"
       ]
     },
     {
@@ -15044,8 +15044,8 @@
       "intents": true,
       "input": null,
       "checks": [
-        "到着済みfragmentのstation集合を合成。二片後は{20102,21001,21002,21003,22002}で値一致。VTSE51以外のfamily watermark不変。",
-        "一片目: 載ったstationだけを持つ観測subjectを作る（VTSE41 subjectが無いのでactive、P3-C5-OBS-LIFETIME=A）。",
+        "この報のstationだけを持つ（P4-NMK-AC05 (1)）。VTSE51以外のfamily watermark不変。",
+        "一通目: 載ったstationだけを持つ観測subjectを作る（VTSE41 subjectが無いのでactive、P3-C5-OBS-LIFETIME=A）。",
         "通知: 採用ごとにdesktop＋sound、level=info、緊急群に入らない（P3-C5-NOTICE-OBSERVATION=C）。題「津波観測に関する情報」。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -15055,8 +15055,8 @@
       "sequenceId": "O05",
       "position": 10,
       "decision": {
-        "kind": "changed",
-        "change": "semantic"
+        "kind": "unchanged",
+        "reason": "stale"
       },
       "effective": {
         "kind": "active"
@@ -15071,12 +15071,12 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
-        "到着済みfragmentのstation集合を合成。二片後は{20102,21001,21002,21003,22002}で値一致。VTSE51以外のfamily watermark不変。",
-        "二片目: 同じrevision・同じInfoTypeの非重複stationを和集合にする（P3-C5-OBS-MERGE=A）。一片目のpendingは同じsubject・同じchannel・同群（other）なのでsupersededにする（P3-C5-REPLACEMENT=A）。",
-        "通知: 採用ごとにdesktop＋sound、level=info、緊急群に入らない（P3-C5-NOTICE-OBSERVATION=C）。題「津波観測に関する情報」。",
+        "一通目のstationだけが残る（P4-NMK-AC05 (2)）。VTSE51以外のfamily watermark不変。",
+        "二通目: 一通目と Control/DateTime が同じで中身が違うので、先着を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出す（P3-C5-OBS-MERGE=B、P4-NMK-AC05 (2)）。一通目のpendingは変えない。",
+        "通知: この step は採らないので無い（採用のときの観測の通知は P3-C5-NOTICE-OBSERVATION=C）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -15104,7 +15104,7 @@
       "intents": false,
       "input": null,
       "checks": [
-        "同stationは追加点にせず1点だけ更新、他stationを落とさない。競合する同stationの順序交換は可換性保証の対象外。",
+        "一通目のstationだけが残り、訂正の点は足さない。",
         "P3-VERSION-MATERIAL-001（K7 発注 2a）: synthetic の訂正は元の報と Control/DateTime が同じで中身が違うので、同じ時刻の食い違いとして先着の発表を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出し、通知しない（P3-VM-D-SAMETIME=A。InfoType の順位を使わない）。station 21003 の点と Area.Code（210/岩手県）は先着のまま。",
         "通知: この step は採らないので無い（採用のときの観測の通知は P3-C5-NOTICE-OBSERVATION=C）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
@@ -15123,7 +15123,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "比較する二実行は同じ初期state/設定/時計。非重複stationだけが可換。"
+        "比較する二実行は同じ初期state/設定/時計。同じ時刻の二通は先に着いた報が残るので、着いた順で残る中身が違う（P4-NMK-AC05 (8)）。"
       ]
     },
     {
@@ -15150,8 +15150,8 @@
       "intents": true,
       "input": null,
       "checks": [
-        "到着済みfragmentのstation集合を合成。二片後は{21050,21090,21091}で値一致。VTSE52以外のfamily watermark不変。",
-        "一片目: 載ったstationだけを持つ観測subjectを作る（VTSE41 subjectが無いのでactive、P3-C5-OBS-LIFETIME=A）。",
+        "この報のstationだけを持つ（P4-NMK-AC05 (1)）。VTSE52以外のfamily watermark不変。",
+        "一通目: 載ったstationだけを持つ観測subjectを作る（VTSE41 subjectが無いのでactive、P3-C5-OBS-LIFETIME=A）。",
         "通知: 採用ごとにdesktop＋sound、level=info、緊急群に入らない（P3-C5-NOTICE-OBSERVATION=C）。題「沖合の津波観測に関する情報」。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -15161,8 +15161,8 @@
       "sequenceId": "O05",
       "position": 14,
       "decision": {
-        "kind": "changed",
-        "change": "semantic"
+        "kind": "unchanged",
+        "reason": "stale"
       },
       "effective": {
         "kind": "active"
@@ -15177,12 +15177,12 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
-        "到着済みfragmentのstation集合を合成。二片後は{21050,21090,21091}で値一致。VTSE52以外のfamily watermark不変。",
-        "二片目: 同じrevision・同じInfoTypeの非重複stationを和集合にする（P3-C5-OBS-MERGE=A）。一片目のpendingは同じsubject・同じchannel・同群（other）なのでsupersededにする（P3-C5-REPLACEMENT=A）。",
-        "通知: 採用ごとにdesktop＋sound、level=info、緊急群に入らない（P3-C5-NOTICE-OBSERVATION=C）。題「沖合の津波観測に関する情報」。",
+        "一通目のstationだけが残る（P4-NMK-AC05 (2)）。VTSE52以外のfamily watermark不変。",
+        "二通目: 一通目と Control/DateTime が同じで中身が違うので、先着を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出す（P3-C5-OBS-MERGE=B、P4-NMK-AC05 (2)）。一通目のpendingは変えない。",
+        "通知: この step は採らないので無い（採用のときの観測の通知は P3-C5-NOTICE-OBSERVATION=C）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -15210,7 +15210,7 @@
       "intents": false,
       "input": null,
       "checks": [
-        "同stationは追加点にせず1点だけ更新、他stationを落とさない。競合する同stationの順序交換は可換性保証の対象外。",
+        "一通目のstationだけが残り、訂正の点は足さない。",
         "P3-VERSION-MATERIAL-001（K7 発注 2a）: synthetic の訂正は元の報と Control/DateTime が同じで中身が違うので、同じ時刻の食い違いとして先着の発表を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出し、通知しない（P3-VM-D-SAMETIME=A。InfoType の順位を使わない）。station 21090 の点と Area.Code（空）は先着のまま。",
         "通知: この step は採らないので無い（採用のときの観測の通知は P3-C5-NOTICE-OBSERVATION=C）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
@@ -15229,7 +15229,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "比較する二実行は同じ初期state/設定/時計。非重複stationだけが可換。"
+        "比較する二実行は同じ初期state/設定/時計。同じ時刻の二通は先に着いた報が残るので、着いた順で残る中身が違う（P4-NMK-AC05 (8)）。"
       ]
     },
     {
@@ -15256,8 +15256,8 @@
       "intents": true,
       "input": null,
       "checks": [
-        "到着済みfragmentのstation集合を合成。二片後は{21050,21090,21091}で値一致。VTSE52以外のfamily watermark不変。",
-        "一片目: 載ったstationだけを持つ観測subjectを作る（VTSE41 subjectが無いのでactive、P3-C5-OBS-LIFETIME=A）。",
+        "この報のstationだけを持つ（P4-NMK-AC05 (1)）。VTSE52以外のfamily watermark不変。",
+        "一通目: 載ったstationだけを持つ観測subjectを作る（VTSE41 subjectが無いのでactive、P3-C5-OBS-LIFETIME=A）。",
         "通知: 採用ごとにdesktop＋sound、level=info、緊急群に入らない（P3-C5-NOTICE-OBSERVATION=C）。題「沖合の津波観測に関する情報」。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -15267,8 +15267,8 @@
       "sequenceId": "O05",
       "position": 18,
       "decision": {
-        "kind": "changed",
-        "change": "semantic"
+        "kind": "unchanged",
+        "reason": "stale"
       },
       "effective": {
         "kind": "active"
@@ -15283,12 +15283,12 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
-        "到着済みfragmentのstation集合を合成。二片後は{21050,21090,21091}で値一致。VTSE52以外のfamily watermark不変。",
-        "二片目: 同じrevision・同じInfoTypeの非重複stationを和集合にする（P3-C5-OBS-MERGE=A）。一片目のpendingは同じsubject・同じchannel・同群（other）なのでsupersededにする（P3-C5-REPLACEMENT=A）。",
-        "通知: 採用ごとにdesktop＋sound、level=info、緊急群に入らない（P3-C5-NOTICE-OBSERVATION=C）。題「沖合の津波観測に関する情報」。",
+        "一通目のstationだけが残る（P4-NMK-AC05 (2)）。VTSE52以外のfamily watermark不変。",
+        "二通目: 一通目と Control/DateTime が同じで中身が違うので、先着を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出す（P3-C5-OBS-MERGE=B、P4-NMK-AC05 (2)）。一通目のpendingは変えない。",
+        "通知: この step は採らないので無い（採用のときの観測の通知は P3-C5-NOTICE-OBSERVATION=C）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -15316,8 +15316,8 @@
       "intents": false,
       "input": null,
       "checks": [
-        "同stationは追加点にせず1点だけ更新、他stationを落とさない。競合する同stationの順序交換は可換性保証の対象外。",
-        "P3-VERSION-MATERIAL-001（K7 発注 2a）: synthetic の訂正は元の報と Control/DateTime が同じで中身が違うので、同じ時刻の食い違いとして先着の発表を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出し、通知しない（P3-VM-D-SAMETIME=A。InfoType の順位を使わない）。station 21090 の点と Area.Code（空）は先着のまま。",
+        "一通目のstationだけが残り、訂正の点は足さない。",
+        "P3-VERSION-MATERIAL-001（K7 発注 2a）: synthetic の訂正は元の報と Control/DateTime が同じで中身が違うので、同じ時刻の食い違いとして先着の発表を残して unchanged/stale にし、系列に未確認の印を付け、WARN tsunamiRevisionConflict を出し、通知しない（P3-VM-D-SAMETIME=A。InfoType の順位を使わない）。一通目に無い station 21090 は足さない。",
         "通知: この step は採らないので無い（採用のときの観測の通知は P3-C5-NOTICE-OBSERVATION=C）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]

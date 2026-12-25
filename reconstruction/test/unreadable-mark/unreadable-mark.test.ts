@@ -298,8 +298,8 @@ describe("P3-UNREADABLE-MARK-001 order 1", () => {
     expect(restored.kind === "restored" ? floodTotal(restored.state) : null).toBe(floodTotal(again.state));
   });
 
-  // contractBoundary: P3-UM-T03（AC01・AC16）。part の 16 件、欠片の 1,538 byte、codec の検査、観測点の引き継ぎの partsCut。
-  it("P3-UM-T03 contractBoundary / AC01,AC16: 16 parts, the 1,538-byte fragment, the codec checks and partsCut across U-T fragments", () => {
+  // contractBoundary: P3-UM-T03（AC01・AC16）。part の 16 件、欠片の 1,538 byte、codec の検査、観測の partsCut。
+  it("P3-UM-T03 contractBoundary / AC01,AC16: 16 parts, the 1,538-byte fragment, the codec checks and partsCut of the newest U-T report", () => {
     // 欠片の書き直しは boundedString で切る（ASCII 1,514 文字は切らず 1,516 byte、1,515 文字は印付きで 1,538 byte、日本語 504・505 文字）。
     const cut = (text: string) => [bytes(rewriteXml(text)), rewriteXml(text).endsWith("[truncated:fieldLimit]")];
     expect([cut("a".repeat(1_514)), cut("a".repeat(1_515)), cut("あ".repeat(504)), cut("あ".repeat(505))])
@@ -320,18 +320,9 @@ describe("P3-UNREADABLE-MARK-001 order 1", () => {
     const fragmentA = send(T.emptyState(), a(codes));
     const markA = fragmentA.observations[0].unreadable;
     expect([markA?.parts.length, markA?.partsCut, markA?.parts.map((part) => part.scope)]).toEqual([16, true, codes.slice(0, 16)]);
-    // 10:01 の同じ報の fragment B（x1〜x17 を Sensor を省いて含み、y を足す）: 前の x が残るので印の part と partsCut が残る（入力の code で
-    // 数えると外れる）。
-    const fragmentB = send(fragmentA, T.observation({ at, serial: 1, stations: [...codes, "99999"].map((code) => ({ code })) }));
-    const markB = fragmentB.observations[0].unreadable;
-    expect([fragmentB.observations[0].stations.length, markB?.parts.length, markB?.partsCut]).toEqual([18, 16, true]);
-    // 新しい版 C が x1 を更新すると x1 の part は外れて 15 件になり、partsCut は残る（前の観測点が残るので丸ごとの置き換えでない）。
-    const fragmentC = send(fragmentB, T.observation({ at: at2, serial: 2, stations: [{ code: codes[0], condition: "第１波到達" }] }));
-    const markC = fragmentC.observations[0].unreadable;
-    expect([markC?.parts.length, markC?.partsCut, markC?.parts.some((part) => part.scope === codes[0])]).toEqual([15, true, false]);
-    // 前の観測点を全部更新する新しい版は丸ごとの置き換えで、印と旗が外れる。
-    const replaced = send(send(T.emptyState(), a([codes[0]])), T.observation({ at: at2, serial: 2, stations: [{ code: codes[0], condition: "第１波到達" }] }));
-    expect(replaced.observations[0]).not.toHaveProperty("unreadable");
+    // 新しい報は丸ごとの置き換えで、印も旗も新しい報の物だけになる（P4-NMK-AC05 (5)）。
+    const replaced = send(fragmentA, T.observation({ at: at2, serial: 2, stations: [{ code: codes[0], condition: "第１波到達" }] }));
+    expect([replaced.observations[0].stations.length, "unreadable" in replaced.observations[0]]).toEqual([1, false]);
     // 保存→復元で 16 part と partsCut が戻る。
     const restored = tsunamiUnitCodec.decode(json(tsunamiUnitCodec.encode(fragmentA)));
     expect(restored.kind === "restored" ? restored.state.observations[0].unreadable : null).toEqual(markA);
@@ -420,25 +411,12 @@ describe("P3-UNREADABLE-MARK-001 order 1", () => {
       late.diagnostics.some((item) => item.reason === "unreadableDropped")]).toEqual(["changed", "expired", false, 131_072, false]);
   });
 
-  // regression: r1 ヘルツ P3-3（AC01 (4)(6)）。127 文字の観測点 code の印は scope が 126 文字に切れるので、引き継ぎも切った形で照合する。
-  // 先頭 126 文字が同じ観測点がこの版で更新されたら、その scope の part は引き継がない（発注 2、Q-UM-PRECHECK-2 (8)(f)）。
-  it("P3-UM-T03 regression / AC01: a 127-character station code keeps its mark when a newer version adds another station", () => {
-    const at = "2099-01-01T10:00:00+09:00", at2 = "2099-01-01T10:10:00+09:00", prefix = "1".repeat(126);
-    const send = (state: ReturnType<typeof T.emptyState>, xml: string) => {
-      const material = T.decodeXml(xml, "VTSE51");
-      return T.receive(state, material, T.clock(Date.parse(material.reportDateTimeRaw) + 1)).state;
-    };
-    const broken = (codes: readonly string[]) => send(T.emptyState(), T.observation({ at, serial: 1, stations: codes.map((code) => ({ code })) })
-      .replace(`<Code>${prefix}a</Code>`, `<Code>${prefix}a</Code><Sensor><x/></Sensor>`));
-    const first = broken([`${prefix}a`]);
-    const mark = first.observations[0].unreadable;
-    expect(mark?.parts.map((part) => [part.site, part.scope, part.raw])).toEqual([["station", prefix, "<Sensor><x></x></Sensor>"]]);
-    const added = send(first, T.observation({ at: at2, serial: 2, stations: [{ code: "99999" }] }));
-    expect(added.observations[0].unreadable).toEqual(mark);
-    // 先頭が同じ code b が残り a だけ更新された版では、a の古い欠片を残さない。
-    const pair = broken([`${prefix}a`, `${prefix}b`]);
-    const updated = send(pair, T.observation({ at: at2, serial: 2, stations: [{ code: `${prefix}a`, condition: "第１波到達" }] }));
-    expect(updated.observations[0].unreadable).toBeUndefined();
+  // regression: r1 ヘルツ P3-3（AC01 (4)）。127 文字の観測点 code の印は scope が 126 文字に切れる。
+  it("P3-UM-T03 regression / AC01: a 127-character station code cuts its mark's scope to 126 characters", () => {
+    const at = "2099-01-01T10:00:00+09:00", prefix = "1".repeat(126), code = `${prefix}a`;
+    const material = T.decodeXml(T.observation({ at, serial: 1, stations: [{ code }] }).replace(`<Code>${code}</Code>`, `<Code>${code}</Code><Sensor><x/></Sensor>`), "VTSE51");
+    expect(T.receive(T.emptyState(), material, T.clock(Date.parse(at) + 1)).state.observations[0].unreadable?.parts.map((part) => [part.site, part.scope, part.raw]))
+      .toEqual([["station", prefix, "<Sensor><x></x></Sensor>"]]);
   });
 
   // acceptance: P3-UM-T16（AC15、P3-UM-D-ADDITION-MARK）。付加事項は原文の part（site addition、scope は Type）で、view の一覧に出さない。

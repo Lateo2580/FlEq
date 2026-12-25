@@ -152,7 +152,7 @@ describe("P3-VERSION-MATERIAL-001 発注 2a", () => {
     expect([ended.state.forecasts[0].effective, ended.state.forecasts[0].unconfirmed]).toEqual(["cancelled", undefined]);
   });
 
-  // contractBoundary: 未確認の印の付け外し（U-Q を代表に。津波観測の fragment の食い違いは tsunami-unit.test.ts の P3-C5-T03）。
+  // contractBoundary: 未確認の印の付け外し（U-Q を代表に。津波観測の同じ時刻の食い違いは tsunami-unit.test.ts の P3-C5-T03）。
   it("P3-VM-T03 contractBoundary / AC03,AC04: a same-time conflict marks the series, survives save and restore and resends, and newer adoption clears it", () => {
     const S53 = "32-35_04_04_240613_VXSE53";
     const original = fixture(S53, "VXSE53");
@@ -182,7 +182,7 @@ describe("P3-VERSION-MATERIAL-001 発注 2a", () => {
       clock: { wallTimeMs: Date.parse("2099-01-01T09:00:00+09:00"), monotonicMs: 0 } });
     const at = "2099-01-01T09:00:00+09:00", stations = [{ code: "21001", height: "1.0" }];
     const first = tsunami(initialUnits["U-T"], decode(observation({ at, serial: 1, stations }), "VTSE51")).state;
-    const correction = decode(observation({ at, serial: 1, stations, infoType: "訂正", control: first.observations[0].controlDateTimeRaw }), "VTSE51");
+    const correction = decode(observation({ at, serial: 1, stations, infoType: "訂正", control: first.observations[0].source.controlDateTimeRaw }), "VTSE51");
     const marked = tsunami(first, correction);
     expect([outcome(marked.decisions[0]), marked.diagnostics.map((item) => item.reason), marked.state.observations[0].unconfirmed?.inputId])
       .toEqual(["stale", ["tsunamiRevisionConflict"], correction.inputId]);
@@ -203,39 +203,22 @@ describe("P3-VERSION-MATERIAL-001 発注 2a", () => {
     expect(nankai(restored, advisory).decisions.map(outcome)).toEqual(["duplicate", "duplicate"]);
   });
 
-  // corpusHistory: 同じ報の組の今の出方を保つ（P3-VM-D-SAME-REPORT=A）。降灰の速報と詳細は volcano-unit.test.ts の P3-ORDER-T02、
+  // corpusHistory: 津波の観測は Control/DateTime の最も新しい 1 通で丸ごと置き換える（P4-NMK-AC05、P4-NMK-T06）。同じ報の組の出方（P3-VM-D-SAME-REPORT=A）は、降灰の速報と詳細は volcano-unit.test.ts の P3-ORDER-T02、
   // 竜巻の対（U-M）は発注 2b。
-  it("P3-VM-T04 corpusHistory / AC03: fragments merge in either order, keep the largest Control/DateTime, and a correction is a new version", () => {
+  it("P3-VM-T04 corpusHistory / P4-NMK-AC05: the latest Control/DateTime wins in either order and replaces the observation whole", () => {
     const tsunami = (state: TsunamiUnitState, material: DecodedMaterial) => reduceTsunamiUnit(state, { kind: "receive", material,
       clock: { wallTimeMs: Date.parse("2011-03-11T15:02:30+09:00"), monotonicMs: 0 } });
-    const feed = (...materials: DecodedMaterial[]) => materials.reduce((state, material) => tsunami(state, material).state, initialUnits["U-T"]);
-    // 通知の印は着いた順の記録なので比べない（版が変われば fragments は新しい版の 1 件から始める、P3-NL-AC03 (2)）。
-    const strip = (state: TsunamiUnitState) => state.observations.map(({ source: _source, notice: _notice, ...rest }) => ({ ...rest,
-      stations: rest.stations.map((item) => ({ ...item, revision: null })).sort((left, right) => left.code.localeCompare(right.code)) }));
-    const between = (state: TsunamiUnitState) => outcome(tsunami(state, fixture("synthetic_VTSE51_fragmentA", "VTSE51",
-      (xml) => sentLater(5)(xml.replace("<Serial>4</Serial>", "<Serial>5</Serial>")))).decisions[0]);
-    // Control/DateTime の違う同じ報の fragment A（06:02:00）と B（06:02:10）は両順で同じ記録になり、比べる用の時刻は大きい方。
+    // 報番号・発表時刻・InfoType が同じ A（06:02:00）と B（06:02:10）でも足し合わせず、両順とも B だけが残る。
     const a = fixture("synthetic_VTSE51_fragmentA", "VTSE51"), b = fixture("synthetic_VTSE51_fragmentB", "VTSE51", sentLater(10));
-    const ab = feed(a, b), ba = feed(b, a);
-    expect(strip(ab)).toEqual(strip(ba));
-    expect(ab.observations[0].controlDateTimeRaw).toBe(b.controlDateTimeRaw);
-    // A と B の間の時刻（06:02:05）の別の報（Serial 5）は両順とも older。
-    expect([between(ab), between(ba)]).toEqual(["stale", "stale"]);
-    // 本文が同じで Control/DateTime だけが違う fragment: 後着は通知 0 で比べる用の時刻だけを進め、保存→復元の後も間の報は older。
-    const late = fixture("synthetic_VTSE51_fragmentA", "VTSE51", sentLater(10));
-    const second = tsunami(feed(a), late);
-    expect([second.intents, second.state.observations[0].controlDateTimeRaw]).toEqual([[], late.controlDateTimeRaw]);
-    for (const state of [second.state, feed(late, a)]) {
-      const decoded = tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(state))) as JsonValue);
-      if (decoded.kind !== "restored") throw new Error("the saved state does not decode");
-      expect(between(decoded.state)).toBe("stale");
-    }
-    // 同じ時刻・同じ報番号で InfoType の違う訂正は同じ報にしない。後の送信なら新しい版で、推定区域は訂正の分で丸ごと置き換わる。
-    const merged = feed(fixture("synthetic_VTSE52_fragmentA", "VTSE52"), fixture("synthetic_VTSE52_fragmentB", "VTSE52"));
+    const forward = tsunami(tsunami(initialUnits["U-T"], a).state, b), backward = tsunami(tsunami(initialUnits["U-T"], b).state, a);
+    for (const { state } of [forward, backward])
+      expect([state.observations[0].source.inputId, state.observations[0].stations.map((item) => item.code)]).toEqual([b.inputId, ["21002", "21003", "22002"]]);
+    expect([outcome(forward.decisions[0]), outcome(backward.decisions[0])]).toEqual(["changed", "stale"]);
+    // 後の送信の訂正は新しい版で、観測点も推定区域も訂正の分で丸ごと置き換わる。
     const correction = fixture("synthetic_VTSE52_correction", "VTSE52", sentLater(30));
-    const corrected = tsunami(merged, correction);
+    const corrected = tsunami(tsunami(initialUnits["U-T"], fixture("synthetic_VTSE52_fragmentB", "VTSE52")).state, correction);
     const parsed = tsunami(initialUnits["U-T"], correction).state.observations[0];
-    expect([outcome(corrected.decisions[0]), corrected.state.observations[0].estimations]).toEqual(["changed", parsed.estimations]);
+    expect([outcome(corrected.decisions[0]), corrected.state.observations[0].stations, corrected.state.observations[0].estimations]).toEqual(["changed", parsed.stations, parsed.estimations]);
     // Q-VM-FRAGMENT: 気象庁のサンプルの VTSE51 の取消（同じ秒の同じ報の部分）は、もう一度受けても値の食い違いにならない。
     const cancelPart = fixture("38-39_03_03_210805_VTSE51", "VTSE51");
     const twice = tsunami(tsunami(initialUnits["U-T"], cancelPart).state, fixture("38-39_03_03_210805_VTSE51", "VTSE51"));

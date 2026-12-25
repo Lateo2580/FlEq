@@ -96,8 +96,6 @@ export type TsunamiStation = Readonly<{
   sensor: string | null;
   firstHeight: Readonly<{ arrivalTimeRaw: string | null; initial: string | null; condition: string | null }>;
   maxHeight: Readonly<{ dateTimeRaw: string | null; condition: string | null; height: TsunamiHeight | null }>;
-  // Revision of the adopted report that last set this station (same-revision fragment and correction rules).
-  revision: Pick<ReportRef, "reportDateTimeRaw" | "serialRaw" | "infoTypeRaw">;
 }>;
 
 // VTSE52 Body/Tsunami/Estimation/Item; always [] for VTSE51.
@@ -108,22 +106,22 @@ export type TsunamiEstimation = Readonly<{
   maxHeight: Readonly<{ condition: string | null; height: TsunamiHeight | null }>;
 }>;
 
-// subject = `${operation}/tsunamiObservation:${family}/${eventId}`; source is the family watermark.
+// subject = `${operation}/tsunamiObservation:${family}/${eventId}`; source is the family watermark; stations and estimations are that one report's (P4-NMK-AC05).
 // forecastEnded keeps stations (only the view drops it); cancelled and expired keep the watermark only.
 export type TsunamiObservationSubject = Readonly<{
   subject: string;
   eventId: string;
   operation: Operation;
   family: TsunamiObservationFamily;
-  source: ReportRef; controlDateTimeRaw: string; // P3-VM-D-SAME-REPORT=A: 別の報と比べる Control/DateTime（採った同じ報の fragment の最大、読めなければ空）
+  source: ReportRef;
   effective: "active" | "cancelled" | "forecastEnded" | "expired";
   stations: readonly TsunamiStation[];
   estimations: readonly TsunamiEstimation[];
   validUntil: number | null;
   retainUntil: number | null; unconfirmed?: ReportRef; // P3-VM-AC04: 未確認の印。印のある記録だけが鍵を持つ
-  notice?: NoticeMark; // P3-NL-AC02・AC03: 通知の印（fragment の鍵を持つ）。表示には出さない
+  notice?: NoticeMark; // P3-NL-AC02: 通知の印。表示には出さない
   expiryPending?: true; // P3-EF-AC06 (1): 時計を確かめる前に validUntil が来た active の観測の印（観測点と推定区域は残し、view から外す）
-  // P3-UM-AC01 (3)(6): 読めなかった所の印。観測点・推定区域の part（scope はその code）は要素と一緒に次の版へ引き継ぐ。取消・期限切れは持たない。
+  // P3-UM-AC01 (6)・P4-NMK-AC05 (5): 読めなかった所の印。今の報の物だけ。取消・期限切れは持たない。
   unreadable?: UnreadableMark;
 }>;
 

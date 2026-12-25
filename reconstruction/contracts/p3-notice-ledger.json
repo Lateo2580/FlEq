@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "923d2a6e1db588f171b6da980f9b10958c5a64a2",
-    "sha256": "084aaee51857b24537b4fb70898e61d07505d013c85a84de04816516492fa16f",
+    "sha256": "849e0a6afccf75475e0d0295372220bea71896a7d452bc99308df96bf0a39f00",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -354,7 +354,7 @@
       },
       {
         "id": "P3-NL-RES-02",
-        "target": "U-T の観測の印の fragment の鍵",
+        "target": "U-T の観測の印の fragment の鍵（P4-NOTICE-MARK-001 の発注 2 でやめた。保存の上限の数には残す、P4-NMK-RES-02）",
         "limit": 16,
         "unit": "items（系列・版ごと）",
         "source": "設計メモ :129（置き値）"
@@ -426,7 +426,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-NL-AC01",
-        "requirement": "【発注 1】ID と照合の鍵（spec:939、設計メモ §2.4）: (1) intent の ID を JSON.stringify([unit, subject, 系列, 版の鍵, 遷移, channel]) にする（U-T の観測と U-M の竜巻の目撃（鍵 SIGHTED、P3-EXPIRY-FORM-001 の Q-EF-SIGHTING）だけ末尾に fragment の鍵、AC03）。系列は通知の識別を補う欄で、U-V の海上（marineUnconfirmed の系列）は \"marine\"、U-V の定時のまとめは火山の番号の並び（P4-VOLCANO-RECORD-001 の AC11）、U-B の VPBS50 は記録の EventID の全体（同じ親番で同じ版の時刻の別枝の報を区別する、P4-UB-SNOW-BRANCH-001 の Q-UBS-IMPL-1）、ほかは空文字（U-Q は subject が family を持つ）。照合（(2)）は記録の通知の印（AC02）で行い、ID の系列の欄は使わない。未確認の印（K7）と通知の印の置き場所は記録で、系列の欄とは別。版の鍵は K7 の versionKey(source)（P3-VM-AC02。EEW は Serial を含む）。保存の世代番号を ID から外す（tsunami-unit.ts:153・eew.ts:608 ほか 9 unit の intentsFor と U-T・U-Q の失敗警報）。区分（operation）は subject に入っている (2) 照合: unit は intent を作る前に、その系列の印（AC02）に同じ版の鍵と同じ種類があれば作らない。種類は遷移を 3 つにまとめたもの: 報（activated・updated・released）・取消（cancelled）・期限（expired）。channel は問わない。報の 3 つをまとめるのは、同じ版の報が再起動・取り直しの前後で activated と updated に分かれうるため（無いと: 再起動の後に受け直した同じ報が別の ID になって鳴る）。取消を分けるのは、同じ時刻の取消が発表に勝つ（K7、作者裁定 2026-10-21 昼）ので取消が元の報と同じ版の鍵を持ちうるため。期限を分けるのは U-R の期限の通知が元の報の版から出るため (3) 照合は origin（live・recovery・replay）によらず同じ (4) 失敗警報（P3-CC-D-FAILNOTICE、U-T・U-Q）の ID は JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel])（末尾に拒否の受信の時計の wallTimeMs を足す、P3-NOTICE-REGEN-001）（U-T の観測の報は拒否の時刻の後に観測の subject を足す、P3-UNIT-T-OVER-NOTICE-001） にし、段階の照合は AC02 の (6) の失敗の印で行う (5) 版の鍵が同じで中身の違う報は K7 が採らない（未確認の印、P3-VM-AC04）ので、照合で中身を比べない",
+        "requirement": "【発注 1】ID と照合の鍵（spec:939、設計メモ §2.4）: (1) intent の ID を JSON.stringify([unit, subject, 系列, 版の鍵, 遷移, channel]) にする（U-M の竜巻の目撃（鍵 SIGHTED、P3-EXPIRY-FORM-001 の Q-EF-SIGHTING）だけ末尾に fragment の鍵。U-T の観測の鍵は P4-NOTICE-MARK-001 の発注 2 でやめた）。系列は通知の識別を補う欄で、U-V の海上（marineUnconfirmed の系列）は \"marine\"、U-V の定時のまとめは火山の番号の並び（P4-VOLCANO-RECORD-001 の AC11）、U-B の VPBS50 は記録の EventID の全体（同じ親番で同じ版の時刻の別枝の報を区別する、P4-UB-SNOW-BRANCH-001 の Q-UBS-IMPL-1）、ほかは空文字（U-Q は subject が family を持つ）。照合（(2)）は記録の通知の印（AC02）で行い、ID の系列の欄は使わない。未確認の印（K7）と通知の印の置き場所は記録で、系列の欄とは別。版の鍵は K7 の versionKey(source)（P3-VM-AC02。EEW は Serial を含む）。保存の世代番号を ID から外す（tsunami-unit.ts:153・eew.ts:608 ほか 9 unit の intentsFor と U-T・U-Q の失敗警報）。区分（operation）は subject に入っている (2) 照合: unit は intent を作る前に、その系列の印（AC02）に同じ版の鍵と同じ種類があれば作らない。種類は遷移を 3 つにまとめたもの: 報（activated・updated・released）・取消（cancelled）・期限（expired）。channel は問わない。報の 3 つをまとめるのは、同じ版の報が再起動・取り直しの前後で activated と updated に分かれうるため（無いと: 再起動の後に受け直した同じ報が別の ID になって鳴る）。取消を分けるのは、同じ時刻の取消が発表に勝つ（K7、作者裁定 2026-10-21 昼）ので取消が元の報と同じ版の鍵を持ちうるため。期限を分けるのは U-R の期限の通知が元の報の版から出るため (3) 照合は origin（live・recovery・replay）によらず同じ (4) 失敗警報（P3-CC-D-FAILNOTICE、U-T・U-Q）の ID は JSON.stringify([unit, 失敗警報の subject, 拒否した報の版の鍵, channel])（末尾に拒否の受信の時計の wallTimeMs を足す、P3-NOTICE-REGEN-001）（U-T の観測の報は拒否の時刻の後に観測の subject を足す、P3-UNIT-T-OVER-NOTICE-001） にし、段階の照合は AC02 の (6) の失敗の印で行う (5) 版の鍵が同じで中身の違う報は K7 が採らない（未確認の印、P3-VM-AC04）ので、照合で中身を比べない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-persist-premises.md",
@@ -438,7 +438,7 @@
       },
       {
         "id": "P3-NL-AC02",
-        "requirement": "【発注 1】印の形・置き場・保持（設計メモ §2.4、§7 の 1(c)）: (1) 形: NoticeMark = { version: 版の鍵（versionKey）の sha256 の先頭 16 桁（16 進の小文字）, kinds: (\"report\"｜\"cancel\"｜\"expiry\")[]（その版で作った種類、重複なし、この順）, evidence: \"unattempted\"｜\"possible\"｜\"unknown\"（EewNotificationLatch.deliveryEvidence と同じ値域。その系列の通知が外へ出たかの証拠）, fragments?: string[]（U-T の観測と竜巻の目撃、AC03・P3-EXPIRY-FORM-001 の Q-EF-SIGHTING） }。p2-shared-runtime.types.ts に置く。版の鍵を digest にするのは上界を 16 文字に縛るため（無いと: 読めない時刻の生値を 2 つ持つ種類で 1 件の上界が 2 倍、Q-NL-BYTES） (2) 置き場: K7 の未確認の印（unconfirmed）と同じ系列の記録に notice?（U-V の海上は marineNotice?）を 1 項目足す。印が無ければ欄を書かない。U-N の情報系列は情報 subject の記録に持つ（P3-UNIT-N-SERIES-001 で全文を保存）。U-E は AC04。U-F は通知を作らないので持たない。U-W は系列ごとの notices に持つ（P3-WEATHER-NOTICE-001 の P3-WN-AC05） (3) 更新: intent を採用した（admit を通った）とき、その系列の印の version が新しい版なら {version: 新しい版, kinds: [種類]}、同じ版なら種類を足す。evidence は下げない（unattempted → possible・unknown の向きだけ）。試行の開始（AC06 の lastAttempt \"started\" の採用）と delivered の採用で possible、復元の started（AC08）で unknown。後から容量の退去で外れた intent の版と種類も印に残す（H39 に数える）。admit で全 channel が断られた版は印に入れない（その run の中では、同じ版の受け直しは重複で、通知を作り直さない（旧築と同じ。再起動の後や記録の退去の後は、記録で比べて採るので作られうる）） (4) 保持: 印は系列の記録と同じに生き、記録が期限・容量の退去・回収で消えると一緒に消える（作者裁定 §7 の 1(c)「その情報を覚えている間」）。記録の期限と回収の形は K10・K11・K13 の領分で、本契約は変えない (5) codec は印を項目ごとに確かめて組み立てる（version は 16 桁の 16 進、kinds は 1〜3 件の決まった順、fragments は U-T の観測と竜巻の目撃だけで 16 件以下の 16 桁の 16 進）。形の外は invalid (6) 失敗の印（U-T・U-Q、unit×operation ごと）: { operation, level, until }（最後に作った失敗警報の段階と expiresAt）。P3-CC-D-FAILNOTICE の「同じ unit×operation の失敗警報（pending か終端記録）が同じか重い段階なら鳴らさない」の終端記録の代わりに、until まで同じか軽い段階の失敗警報を作らない。until を過ぎた失敗の印は期限の入力で外す。無いと: 終端の intent を外したとき、鳴り終えた直後の同じ段階の拒否で失敗警報が鳴り直す",
+        "requirement": "【発注 1】印の形・置き場・保持（設計メモ §2.4、§7 の 1(c)）: (1) 形: NoticeMark = { version: 版の鍵（versionKey）の sha256 の先頭 16 桁（16 進の小文字）, kinds: (\"report\"｜\"cancel\"｜\"expiry\")[]（その版で作った種類、重複なし、この順）, evidence: \"unattempted\"｜\"possible\"｜\"unknown\"（EewNotificationLatch.deliveryEvidence と同じ値域。その系列の通知が外へ出たかの証拠）, fragments?: string[]（竜巻の目撃だけ、P3-EXPIRY-FORM-001 の Q-EF-SIGHTING） }。p2-shared-runtime.types.ts に置く。版の鍵を digest にするのは上界を 16 文字に縛るため（無いと: 読めない時刻の生値を 2 つ持つ種類で 1 件の上界が 2 倍、Q-NL-BYTES） (2) 置き場: K7 の未確認の印（unconfirmed）と同じ系列の記録に notice?（U-V の海上は marineNotice?）を 1 項目足す。印が無ければ欄を書かない。U-N の情報系列は情報 subject の記録に持つ（P3-UNIT-N-SERIES-001 で全文を保存）。U-E は AC04。U-F は通知を作らないので持たない。U-W は系列ごとの notices に持つ（P3-WEATHER-NOTICE-001 の P3-WN-AC05） (3) 更新: intent を採用した（admit を通った）とき、その系列の印の version が新しい版なら {version: 新しい版, kinds: [種類]}、同じ版なら種類を足す。evidence は下げない（unattempted → possible・unknown の向きだけ）。試行の開始（AC06 の lastAttempt \"started\" の採用）と delivered の採用で possible、復元の started（AC08）で unknown。後から容量の退去で外れた intent の版と種類も印に残す（H39 に数える）。admit で全 channel が断られた版は印に入れない（その run の中では、同じ版の受け直しは重複で、通知を作り直さない（旧築と同じ。再起動の後や記録の退去の後は、記録で比べて採るので作られうる）） (4) 保持: 印は系列の記録と同じに生き、記録が期限・容量の退去・回収で消えると一緒に消える（作者裁定 §7 の 1(c)「その情報を覚えている間」）。記録の期限と回収の形は K10・K11・K13 の領分で、本契約は変えない (5) codec は印を項目ごとに確かめて組み立てる（version は 16 桁の 16 進、kinds は 1〜3 件の決まった順、fragments は竜巻の目撃だけで 16 件以下の 16 桁の 16 進。U-T の観測の前の保存に在る鍵は読み捨てる、P4-NMK-AC06 (2)）。形の外は invalid (6) 失敗の印（U-T・U-Q、unit×operation ごと）: { operation, level, until }（最後に作った失敗警報の段階と expiresAt）。P3-CC-D-FAILNOTICE の「同じ unit×operation の失敗警報（pending か終端記録）が同じか重い段階なら鳴らさない」の終端記録の代わりに、until まで同じか軽い段階の失敗警報を作らない。until を過ぎた失敗の印は期限の入力で外す。無いと: 終端の intent を外したとき、鳴り終えた直後の同じ段階の拒否で失敗警報が鳴り直す",
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/contracts/p3-currency-coverage.json",
@@ -447,7 +447,7 @@
       },
       {
         "id": "P3-NL-AC03",
-        "requirement": "【発注 1】U-T の観測の fragment の鍵（設計メモ §2.4・§5、Q-NL-FRAGMENT-CORPUS）: (1) 観測（VTSE51/52）の intent の ID と照合に fragment の鍵を足す。鍵は受けた fragment そのものの中身から作る: 載った観測点を code の順に [code, 値]、推定区域を areaCode の順に [areaCode, 値] に並べた列の JSON の sha256 の先頭 16 桁。受ける直前の state との差分からは作らない（差分だと推定区域だけを足す 2 つの fragment がどちらも観測点の差分が空になり、後の通知を潰す）。観測点は revision を除いた形で鍵を作る（P3-UNREADABLE-MARK-001 の AC04 の (4)。鍵と、鍵を含む intent の ID が変わる） (2) 照合: 同じ版の鍵で、印の fragments に同じ鍵があれば作らない。新しい鍵なら作り、fragments に足す。版が変われば fragments は新しい版の 1 件から始める (3) fragments は系列ごと・版ごとに 16 件まで（置き値、設計メモ §2.4）。越えたら最古の鍵から捨てる。捨てた fragment を受け直しても、その観測点と推定区域が state に残っていれば値が同じなので変化が無く、通知は作られない（今の同じ版・同じ値の continue） (4) 同じ版の同じ code・areaCode に違う値が来たときの今の扱い（hold と未確認の印、tsunami-unit.ts:479・:498、K7）は変えない (5) 取消（観測の取消）は fragment の鍵を持たない",
+        "requirement": "（P4-NOTICE-MARK-001 の発注 2 で全部やめた。津波の観測は新しい報で丸ごと置き換え、知らせは採った報ごとに 1 回、P4-NMK-AC05。下は記録）【発注 1】U-T の観測の fragment の鍵（設計メモ §2.4・§5、Q-NL-FRAGMENT-CORPUS）: (1) 観測（VTSE51/52）の intent の ID と照合に fragment の鍵を足す。鍵は受けた fragment そのものの中身から作る: 載った観測点を code の順に [code, 値]、推定区域を areaCode の順に [areaCode, 値] に並べた列の JSON の sha256 の先頭 16 桁。受ける直前の state との差分からは作らない（差分だと推定区域だけを足す 2 つの fragment がどちらも観測点の差分が空になり、後の通知を潰す）。観測点は revision を除いた形で鍵を作る（P3-UNREADABLE-MARK-001 の AC04 の (4)。鍵と、鍵を含む intent の ID が変わる） (2) 照合: 同じ版の鍵で、印の fragments に同じ鍵があれば作らない。新しい鍵なら作り、fragments に足す。版が変われば fragments は新しい版の 1 件から始める (3) fragments は系列ごと・版ごとに 16 件まで（置き値、設計メモ §2.4）。越えたら最古の鍵から捨てる。捨てた fragment を受け直しても、その観測点と推定区域が state に残っていれば値が同じなので変化が無く、通知は作られない（今の同じ版・同じ値の continue） (4) 同じ版の同じ code・areaCode に違う値が来たときの今の扱い（hold と未確認の印、tsunami-unit.ts:479・:498、K7）は変えない (5) 取消（観測の取消）は fragment の鍵を持たない",
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/src/units/tsunami/tsunami-unit.ts",
@@ -701,7 +701,7 @@
         "referenceIds": [
           "P3-NL-AC03"
         ],
-        "behavior": "synthetic_VTSE51_fragmentA と fragmentB（同じ版の鍵）を受けると、それぞれ 1 回ずつ info の通知を作る。A を受け直しても作らない。推定区域だけの fragment が後の fragment の通知を潰さない（鍵は fragment の中身から作る）。17 件目の fragment で最古の鍵が捨てられ、その fragment を受け直しても state の値が同じなので作らない"
+        "behavior": "観測の知らせは採った報ごとに 1 回（P4-NMK-AC05 (2)(5)、P4-NOTICE-MARK-001 の発注 2 で fragment の鍵の期待から替えた）。synthetic_VTSE52_fragmentA の写しで、同じ報の受け直しは作らず、同じ時刻で推定の区域だけが違う報は採らず未確認の印だけ、中身が同じでも後の送信の報は info の通知を作る"
       },
       {
         "testId": "P3-NL-T03",

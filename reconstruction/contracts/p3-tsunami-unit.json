@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "15d5885c693d176979f1e3e60e3a63b3c7344240",
-    "sha256": "720c5cf977b504ca958eb9abef4336e2ae149a2d660c2e2afaae55d7db2ae02c",
+    "sha256": "b5f03cac36a32791e410c5655d9d2da1def08f9db31a90b4bbaf0dbcff82c095",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -63,10 +63,10 @@
       {
         "id": "P3-C5-OBS-MERGE",
         "A": "観測はstation codeで合成する。同じ報（Head/ReportDateTime・Serial・InfoTypeが同じで、Serialが読めた報どうし。P3-VM-D-SAME-REPORT=A、P3-EF-AC13 (5)）でない新しい版（P3-VERSION-MATERIAL-001のcompareVersion。記録の比べる用のControl/DateTimeで比べ、InfoTypeの順位とSerialは使わない）は載ったstationだけを上書きし、載らないstationを保つ。InfoTypeの違う組（発表と訂正・取消）は同じ報にせずcompareVersionで比べ、同じControl/DateTimeの取消は取消でない報より優先する（作者裁定2026-10-21昼、P3-VM-D-SAMETIMEを取消についてだけ改めた）。訂正は新しい版として採り、VTSE52のEstimationは訂正の分で丸ごと置き換える。同じ報の発表fragmentは非重複stationを和集合にする（allowlistはVTSE51/52だけ）。同じ報で同じstationの値が違うstationが一つでもあれば、入力全体をunchanged(stale)にし（部分合成しない）、WARN診断tsunamiRevisionConflictを残し、系列に未確認の印を付ける（P3-VM-AC03・AC04、Q-REV、可換性保証の外）。同じ報のfragmentの比較基準は採ったfragmentのControl/DateTimeの最大で、本文が同じか部分集合でも食い違いが無く大きいControl/DateTimeを持てばその値だけを更新して保存する（通知しない）。古い版はstale。VTSE52のEstimationは新しい版で丸ごと置き換え、同じ報のfragmentはArea/Codeで和集合（食い違いは同じ規則）。P3-VM-AC09(4)により統合担当が改訂",
-        "B": "新しいrevisionで全stationを置き換える",
+        "B": "新しいrevisionで全stationを置き換える。VTSE51とVTSE52のそれぞれで、Control/DateTimeの最も新しい1通の中身だけを持つ。新旧・重複・同じ時刻の取消はほかの種類と同じ比べ方（compareVersion）。同じControl/DateTimeで中身が違えば先着を残し、未確認の印とWARN診断tsunamiRevisionConflictを付ける（P4-NMK-AC05）",
         "recommended": "A",
-        "provisional": "A",
-        "ruling": "統合担当が発注前点検でAに確定（2026-10-06夜）",
+        "provisional": "B",
+        "ruling": "B（作者 2026-12-23「丸ごと置き換える」、P4-NOTICE-MARK-001 の発注 2）。前は統合担当が発注前点検でAに確定（2026-10-06夜）",
         "reason": "spec:1781（O05）の観測欠落防止とfamily独立に合わせる。旧築も観測をstation codeで合成していた（revision-family-registry.ts:736、fragmentMerge）。Bは一部stationだけを載せた報で他の観測を消す。食い違いで入力全体をstaleにするのは、decisionが入力に一つだから"
       },
       {
@@ -249,7 +249,7 @@
             "invalid": "VTSE51と同じ。Estimation/ItemがあればArea/Code（空でない、報の中で重複しない）を要する"
           }
         ],
-        "revisionOrder": "VTSE41はP3-VERSION-MATERIAL-001のcompareVersion（Control/DateTimeで比べ、InfoTypeの順位とSerialは使わない、P3-VM-AC02・AC03）で比べる。同じControl/DateTimeで内容（InfoTypeを含む）が同じならduplicate。同じControl/DateTimeの取消は取消でない報より優先する（作者裁定2026-10-21昼、P3-VM-D-SAMETIMEを取消についてだけ改めた）。それ以外で内容が違えば先着を保ってstale＋WARN診断tsunamiRevisionConflictとし、系列に未確認の印を付ける（P3-VM-AC04、Q-REV）。Control/DateTimeの欠けた報はP3-VM-D-MISSING=A。VTSE51/52は同じ報（Head/ReportDateTime・Serial・InfoType、Serialが読めた報どうし、P3-EF-AC13 (5)）をP3-C5-OBS-MERGEで合成し、同じ報でない組は採ったfragmentのControl/DateTimeの最大とcompareVersionで比べる。取消以前のrevisionはstaleで、取消したsubjectを戻さない（O01）。取消より新しいrevisionの発表・訂正は新しい報として採用し、直前を全区域none（観測はstationsなし）としてsubjectをactiveに戻す（気象庁が同じEventIDで出し直した報を捨てない）。P3-VM-AC09(4)により統合担当が改訂",
+        "revisionOrder": "VTSE41はP3-VERSION-MATERIAL-001のcompareVersion（Control/DateTimeで比べ、InfoTypeの順位とSerialは使わない、P3-VM-AC02・AC03）で比べる。同じControl/DateTimeで内容（InfoTypeを含む）が同じならduplicate。同じControl/DateTimeの取消は取消でない報より優先する（作者裁定2026-10-21昼、P3-VM-D-SAMETIMEを取消についてだけ改めた）。それ以外で内容が違えば先着を保ってstale＋WARN診断tsunamiRevisionConflictとし、系列に未確認の印を付ける（P3-VM-AC04、Q-REV）。Control/DateTimeの欠けた報はP3-VM-D-MISSING=A。VTSE51/52も同じ比べ方で、採った新しい1通で丸ごと置き換える（P3-C5-OBS-MERGE=B、P4-NMK-AC05）。取消以前のrevisionはstaleで、取消したsubjectを戻さない（O01）。取消より新しいrevisionの発表・訂正は新しい報として採用し、直前を全区域none（観測はstationsなし）としてsubjectをactiveに戻す（気象庁が同じEventIDで出し直した報を捨てない）。P3-VM-AC09(4)により統合担当が改訂",
         "diagnosticReasons": "既存のDiagnosticReason（p2-shared-runtime.types.ts:246〜:250）に同じrevisionの食い違いと津波の容量退去に当たるものが無いので、tsunamiRevisionConflictとtsunamiCapacityEvictedの2つだけを足す（persistent-diagnostic-sink.tsの一覧にも足す）"
       },
       {
@@ -257,9 +257,9 @@
         "status": "frozen",
         "subjects": "VTSE41は`${operation}/VTSE41/${eventId}`（O09:14の期待と同じ）。VTSE51/52は`${operation}/tsunamiObservation:${family}/${eventId}`（O05:2・3の期待と同じ）。eventId は Head/EventID の並びの先頭の番号（P4-TSUNAMI-MULTI-EVENT-001）。一入力は一subjectだけを変える（観測subjectのforecastEndedへの移行だけは、同じoperation・EventIDのVTSE41の採用と同じ一回の参照交換で行う）",
         "forecastSemantics": "VTSE41の発表・訂正はsubjectの区域集合を報の区域集合で置き換える（報に無い区域はnone）。effectiveは注意報以上（unknownを含む）の区域が一つでもあればactive、無ければreleased。releasedも報の区域（予報・解除）を保ち、areas=[]にするのはcancelledだけ。区域ごとの変化はTsunamiTransitionRecordで返す（P3-C5-TRANSITION-BASIS=A）。transitionは前がnone/releasedで後がforecast以上のとき、subjectが前にactiveでなければissued、activeならexpanded。両方forecast以上で順位が上がればupgraded、下がればdowngraded、前がforecast以上で後がnone/releasedならreleased（前も後もnone/releasedなら変化に数えない）。unkeyedAreasのkindCodeも表の区分（表外はunknown）でeffectiveと残った区分の段階には数えるが、TsunamiTransitionRecord・escalation・§7.5の系列の判定には入れない",
-        "observationSemantics": "P3-C5-OBS-MERGE=A・P3-C5-OBS-LIFETIME=A。VTSE51とVTSE52はwatermark・station・取消を互いに共有しない。観測の取消はそのsubjectだけをcancelled（stationsを捨ててwatermarkだけ）にする。VTSE51 の取消は、VTSE41 の記録の、取消と同じ時刻かそれより古い VTSE51 から受けた到達の字も外す（P4-TSUNAMI-WIRE-001 の AC04。作者 2026-12-25「警報の時刻に戻す」）。VTSE41の取消は観測を取り消さないが、P3-C5-OBS-LIFETIMEによりforecastEndedにする",
+        "observationSemantics": "P3-C5-OBS-MERGE=B・P3-C5-OBS-LIFETIME=A。VTSE51とVTSE52はwatermark・station・取消を互いに共有しない。観測の取消はそのsubjectだけをcancelled（stationsを捨ててwatermarkだけ）にする。VTSE51 の取消は、VTSE41 の記録の、取消と同じ時刻かそれより古い VTSE51 から受けた到達の字も外す（P4-TSUNAMI-WIRE-001 の AC04。作者 2026-12-25「警報の時刻に戻す」）。VTSE41の取消は観測を取り消さないが、P3-C5-OBS-LIFETIMEによりforecastEndedにする",
         "deadlines": "nextDeadlineは、activeの観測のvalidUntil、非activeのsubjectのretainUntil、intentのexpiresAtの最小。期限処理は到来分だけを回収し、到来していなければ同じstate参照と空の結果を返す",
-        "persisted": "PersistedTsunamiUnitはschemaVersion p3-tsunami-unit-v5（P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)。v1〜v4は捨ててよい版）、forecasts、observations、intents（pendingだけ、P3-NL-AC05）、failureMarks（失敗の印、P3-NL-AC02の(6)）。予報・観測の記録は印notice?を持つ（観測はfragmentの鍵16件まで、P3-NL-AC02・AC03）。contentRevision・persistenceは保存しない",
+        "persisted": "PersistedTsunamiUnitはschemaVersion p3-tsunami-unit-v5（P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)。v1〜v4は捨ててよい版）、forecasts、observations、intents（pendingだけ、P3-NL-AC05）、failureMarks（失敗の印、P3-NL-AC02の(6)）。予報・観測の記録は印notice?を持つ（P3-NL-AC02）。contentRevision・persistenceは保存しない",
         "decode": "codecは一つ（tsunamiUnitCodec）。decodeは次を全部確かめ、一つでも外れればunavailableで返してstateを推測で直さない: schemaVersion、VTSE41 subject≤512、観測subject familyごと≤512、station familyごと≤3,072（P3-UNIT-T-CAPACITY-001）（三区分合算）、pending≤128件かつ≤131072 byte、encode後の世代≤4 MiB、subjectの重複なし、区域code・station codeの重複なし、areaClassとkindCodeの一致（Q-ENUMの表）、effectiveとareas/stationsの形（cancelled・expiredは空）、intentのunitがU-TでsubjectがU-Tのsubject形式（I-U-T.subjects）であること（stateに残っているsubjectとの一致は求めない。容量退去の直後に再起動してもunavailableにしないため）（今の器は U-T 11,354,432 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "view": "TsunamiUnitViewはactiveのforecasts/observationsだけを載せ（forecastEnded・expiredの観測、releasedのVTSE41は載せない）、SubjectOutcome.factsにareaTransitions（TsunamiTransitionRecordの配列）とseries（TsunamiReportSeries）を載せる。RuntimeDisplaySubjectにunit U-Tの行（current: TsunamiForecastSubject | TsunamiObservationSubject | null）を足す",
         "confirmationScope": "ConfirmationScopeは新しい行を作らず、U-Eの行をunit: \"U-E\" | \"U-T\"、kind \"event\"、eventIdに広げて使う（shared-runtime.ts:89の検証も同じく広げる）。U-Tのscopeは常態を確立したVTSE41の採用からだけ出す（観測はREST回復の対象外でscopeにしない、P3-C5-N2）。confirmationScopeLimitは512（VTSE41の上限と一致）",
@@ -842,7 +842,7 @@
       },
       {
         "id": "P3-C5-AC03",
-        "requirement": "VTSE51/52の意味: P3-C5-OBS-MERGE=AとP3-C5-OBS-LIFETIME=Aを実装する。family独立、station codeでの合成、版の比べ・同じ報のfragmentの合成・食い違い・訂正は P3-C5-OBS-MERGE と Q-ENUM.revisionOrder のとおり、取消はそのsubjectだけ、forecastEndedはstationsを保ってviewから外す。VTSE51のForecast欄は、到達の時刻と状態だけを VTSE41 の記録に使う（P4-TSUNAMI-WIRE-001 の AC04）。VTSE52のEstimationはrevisionごとに置き換える",
+        "requirement": "VTSE51/52の意味: P3-C5-OBS-MERGE=B（P4-NOTICE-MARK-001 の発注 2 でAから替えた）とP3-C5-OBS-LIFETIME=Aを実装する。family独立、新しい1通での丸ごとの置き換え、版の比べ・同じ時刻の食い違い・訂正は P3-C5-OBS-MERGE と Q-ENUM.revisionOrder のとおり、取消はそのsubjectだけ、forecastEndedはstationsを保ってviewから外す。VTSE51のForecast欄は、到達の時刻と状態だけを VTSE41 の記録に使う（P4-TSUNAMI-WIRE-001 の AC04）。VTSE52のEstimationはrevisionごとに置き換える",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -971,7 +971,7 @@
           "P3-C5-AC03",
           "P3-C5-AC10"
         ],
-        "behavior": "O05の全step（:1〜:19、unmet 0）。fragmentのA→BとB→Aで同じstation集合と値、同stationの訂正、family独立、食い違いfragmentの入力全体stale"
+        "behavior": "O05の全step（:1〜:19、unmet 0）。同じ時刻で中身の違う2通は、A→BとB→Aのどちらでも先着のstationだけが残り、後の1通の入力全体がstaleで未確認の印。同stationの訂正（後の送信）は丸ごと置き換え、family独立（P4-NMK-AC05）"
       },
       {
         "testId": "P3-C5-T04",

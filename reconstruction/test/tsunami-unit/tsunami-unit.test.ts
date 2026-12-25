@@ -226,8 +226,8 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     }
   });
 
-  // corpusHistory: O05 の全 step と同じ revision の食い違い（AC03・AC10）。
-  it("P3-C5-T03 corpusHistory / AC03,AC10: O05 every step, fragment order, same-station correction and conflicting fragment", () => {
+  // corpusHistory: O05 の全 step と同じ時刻の食い違い（AC03・AC10、P4-NMK-T06）。
+  it("P3-C5-T03 corpusHistory / AC03,AC10: O05 every step, the first of two same-time reports stays in either order, and a later correction replaces it whole", () => {
     const results = replay("O05", 1, 19);
     const stations = (state: TsunamiUnitState, family: "VTSE51" | "VTSE52") => state.observations
       .find((item) => item.family === family)!.stations;
@@ -238,36 +238,65 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     expect(stations(results[2].state, "VTSE51").some((item) => item.code === "20101")).toBe(false);
     expect(stations(results[2].state, "VTSE51").find((item) => item.code === "21003")!.maxHeight)
       .toMatchObject({ condition: "重要", height: { value: { kind: "number", value: 3.2 }, condition: "上昇中" } });
-    for (const [aThenB, bThenA, family] of [[5, 9, "VTSE51"], [13, 17, "VTSE52"]] as const) {
-      const strip = (state: TsunamiUnitState) => stations(state, family).map((item) => ({ ...item, revision: null }))
-        .sort((left, right) => left.code.localeCompare(right.code));
-      expect(strip(results[bThenA].state)).toEqual(strip(results[aThenB].state));
-      // corpus の訂正（O05:7・:15）は元の報と Control/DateTime が同じで、手元の値を残して印を付ける（P3-VM-D-SAMETIME=A）。
-      const before = stations(results[aThenB].state, family);
-      expect(stations(results[aThenB + 1].state, family)).toEqual(before);
-      // 後の送信の訂正は新しい版で、同じ station を 1 点のまま更新し、他の station を落とさない。
-      const correction = family === "VTSE51" ? "synthetic_VTSE51_correction" : "synthetic_VTSE52_correction";
-      const after = stations(receive(results[aThenB].state, decodeFixture(correction, family, sentLater), clock(1_299_823_320_001)).state, family);
-      expect(after.map((item) => item.code).sort()).toEqual(before.map((item) => item.code).sort());
-      const target = family === "VTSE51" ? "21003" : "21090";
-      expect(after.find((item) => item.code === target)).toMatchObject(family === "VTSE51"
-        ? { areaCode: "220", areaName: "宮城県", revision: { infoTypeRaw: "訂正" } } : { areaCode: "210", areaName: "岩手県" });
-      expect(after.filter((item) => item.code !== target)).toEqual(before.filter((item) => item.code !== target));
+    // P4-NMK-AC05 (2)(8): 同じ時刻で中身の違う 2 通は、着いた順によらず先の報を残して未確認の印と WARN を付け、知らせない。後の訂正（O05:7・:15）も同じ時刻なので採らない。
+    const codes = (state: TsunamiUnitState, family: "VTSE51" | "VTSE52") => stations(state, family).map((item) => item.code).sort();
+    for (const [first, family, kept] of [[4, "VTSE51", ["20102", "21001"]], [8, "VTSE51", ["21002", "21003", "22002"]],
+      [12, "VTSE52", ["21090"]], [16, "VTSE52", ["21050", "21091"]]] as const) {
+      const [one, second, third] = results.slice(first, first + 3), found = (state: TsunamiUnitState) => state.observations.find((item) => item.family === family)!;
+      const { unconfirmed, ...rest } = found(second.state);
+      expect([codes(one.state, family), rest, unconfirmed?.subject]).toEqual([kept, found(one.state), rest.subject]);
+      expect([second.intents, second.diagnostics.map((item) => [item.level, item.reason])]).toEqual([[], [["WARN", "tsunamiRevisionConflict"]]]);
+      expect(stations(third.state, family)).toBe(stations(one.state, family));
+      // 後の送信の訂正は新しい版で、観測点と推定の区域を丸ごと置き換え、印を外す。
+      const correction = decodeFixture(family === "VTSE51" ? "synthetic_VTSE51_correction" : "synthetic_VTSE52_correction", family, sentLater);
+      const corrected = found(receive(third.state, correction, clock(1_299_823_320_001)).state);
+      expect([corrected.stations.map((item) => [item.code, item.areaCode]), corrected.unconfirmed]).toEqual([[family === "VTSE51" ? ["21003", "220"] : ["21090", "210"]], undefined]);
     }
-    // 同じ revision・同じ InfoType で同じ station の値が違えば入力全体を stale にして診断を残す（部分合成しない）。値は先の報のまま、
-    // 系列に未確認の印を付ける（P3-VM-AC03）。
-    const fragmentA = decodeFixture("synthetic_VTSE51_fragmentA", "VTSE51");
-    const merged = receive(emptyState(), fragmentA, clock(1_299_823_320_000)).state;
-    const fragmentB = decodeFixture("synthetic_VTSE51_fragmentB", "VTSE51", (xml) => xml
-      .replace("<Station><Name>大船渡</Name><Code>21002</Code>", "<Station><Name>宮古</Name><Code>21001</Code>"));
-    const conflicting = receive(merged, fragmentB, clock(1_299_823_320_001));
-    expect(changed(conflicting)).toMatchObject({ decision: "unchanged", reason: "stale" });
-    const { unconfirmed, ...kept } = conflicting.state.observations[0];
-    expect([kept, unconfirmed?.inputId]).toEqual([merged.observations[0], fragmentB.inputId]);
-    expect(conflicting.diagnostics).toMatchObject([{ level: "WARN", reason: "tsunamiRevisionConflict", unit: "U-T" }]);
     // family 独立: VTSE51 の採用は VTSE52 の watermark を変えない。
     const vtse52 = results[1].state.observations.find((item) => item.family === "VTSE52");
     expect(results[2].state.observations.find((item) => item.family === "VTSE52")).toBe(vtse52);
+  });
+
+  // corpusHistory: P4-NMK-T06（P4-NMK-AC05 (1)(4)(7)）。11_10 は釜石（21003、岩手県）の 3.2m だけが高さの値を持つ。
+  it("P4-NMK-T06 corpusHistory / P4-NMK-AC05: a newer report replaces the stations whole, and a left-out station takes its area maximum with it", async () => {
+    const take = (state: TsunamiUnitState, material: ReturnType<typeof decodeFixture>) => receive(state, material, clock(Date.parse(material.reportDateTimeRaw)));
+    const follow = decodeFixture("38-39_02_03_250206_VTSE51", "VTSE51");
+    const followed = take(take(emptyState(), decodeFixture("38-39_02_02_250206_VTSE51", "VTSE51")).state, follow).state;
+    expect(followed.observations.map((item) => [item.source.inputId, item.stations.map((value) => value.code)])).toEqual([[follow.inputId, ["77203"]]]);
+
+    const offshore = take(emptyState(), decodeFixture("61_11_01_250206_VTSE52", "VTSE52")).state;
+    const before = take(offshore, decodeFixture("32-39_11_10_250206_VTSE51", "VTSE51"));
+    const after = take(before.state, decodeFixture("32-39_11_10_250206_VTSE51", "VTSE51", (xml) => sentLater(xml)
+      .replace(/<Station>(?:(?!<\/Station>)[\s\S])*<Code>21003<\/Code>[\s\S]*?<\/Station>/, "")));
+    const seen = async (step: TsunamiUnitStep) => [step.state.observations.find((item) => item.family === "VTSE51")!.stations.map((item) => item.code),
+      projected(await wire({ tsunami: step.state }, step.displayChanges, null)).snapshot.current.tsunami.wire.composites[0].observed.map(([code, height]) => [code, height?.v])];
+    expect(await seen(before)).toEqual([["20102", "21001", "21002", "21003", "22002"], [["210", "3.2"]]]);
+    expect(await seen(after)).toEqual([["20102", "21001", "21002", "22002"], []]);
+    expect(after.state.observations.find((item) => item.family === "VTSE52")).toBe(offshore.observations[0]);
+  });
+
+  // contractBoundary: P4-NMK-T07 の観測の欄（P4-NMK-AC06 (1)(2)(4)）。前の版の保存の形は saved-slots/U-T-B.json（main a0156b68 の保存）と同じ欄。
+  it("P4-NMK-T07 contractBoundary / P4-NMK-AC06: a save with station revisions, the compared time and fragment keys reads back, and the next save drops them", () => {
+    expect(GENERATION).toBe(11_354_432); // P4-NMK-RES-02
+    const observedAt = clock(1_299_823_320_000);
+    const state = receive(receive(emptyState(), decodeFixture("32-39_11_09_250206_VTSE41", "VTSE41"), observedAt).state,
+      decodeFixture("synthetic_VTSE51_fragmentA", "VTSE51"), observedAt).state;
+    const old = (compared: string) => { const saved = tsunamiUnitCodec.encode(state);
+      return JSON.parse(JSON.stringify({ ...saved, observations: saved.observations.map((item) => ({ ...item, controlDateTimeRaw: compared,
+        notice: { ...item.notice, fragments: ["0".repeat(16), "f".repeat(16)] },
+        stations: item.stations.map((station) => ({ ...station, revision: { reportDateTimeRaw: item.source.reportDateTimeRaw, serialRaw: "4", infoTypeRaw: "発表" } })) })) })) as JsonValue; };
+    const read = (payload: JsonValue) => { const decoded = tsunamiUnitCodec.decode(payload); if (decoded.kind !== "restored") throw new Error(decoded.reason); return decoded.state; };
+    const [record] = state.observations, own = record.source.controlDateTimeRaw, merged = "2011-03-11T06:02:10Z";
+    // 比べる用の時刻が報の時刻と同じ・古い・読めないなら報の時刻のまま。新しければ引き継ぎ、間の時刻（06:02:05）の古い報を採らない。
+    for (const [compared, held, between] of [[own, own, "changed"], ["2011-03-11T06:01:00Z", own, "changed"], ["", own, "changed"], [merged, merged, "unchanged"]] as const) {
+      const restored = read(old(compared));
+      expect([restored.forecasts, restored.intents, restored.observations]).toEqual([state.forecasts, state.intents,
+        [{ ...record, source: { ...record.source, controlDateTimeRaw: held } }]]);
+      const saved = JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(restored))) as JsonValue;
+      expect([read(saved).observations, JSON.stringify(saved).match(/"revision"|"fragments"/)]).toEqual([restored.observations, null]);
+      expect((saved as unknown as TsunamiUnitState).observations[0]).not.toHaveProperty("controlDateTimeRaw");
+      expect([compared, changed(receive(restored, decodeFixture("synthetic_VTSE51_fragmentB", "VTSE51", (xml) => sentLater(xml, 5)), observedAt)).decision]).toEqual([compared, between]);
+    }
   });
 
   // contractBoundary: P3-C5-CAPACITY=A の 4 つの上限、退去の順、normal の保護、計算量（AC04）。
@@ -740,9 +769,10 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     expect(words(take(reopen(later(all([f02, o10])), wall + DAYS), f09, wall + DAYS))).toEqual([seen, seen]);
     // (b) 有効な VTSE41 の無い時に採った VTSE51 は数えない。
     expect(words(all([o10, f02, f09]))).toEqual([due, guessed]);
-    // (c) 同じ報の別の部分が、古い送信の時刻と古い字を持って後から着いても戻らない。
+    // (c) 古い送信の時刻と古い字を持つ報が後から着いても、採らず、字も戻らない。
     const old = vtse51Of("synthetic_VTSE51_fragmentB", (xml) => sentAt("2011-03-11T06:01:59Z")(forecastFirst("201", `<ArrivalTime>${due}</ArrivalTime>`)(xml)));
-    expect(words(all([f09, vtse51Of("synthetic_VTSE51_fragmentA"), old]))).toEqual([seen, seen]);
+    const stale = receive(all([f09, vtse51Of("synthetic_VTSE51_fragmentA")]), old, clock(wall));
+    expect([changed(stale).decision, words(stale.state)]).toEqual(["unchanged", [seen, seen]]);
     // (d) 同じ VTSE41 がもう 1 度届いても duplicate。到達の字だけの違う同じ時刻の VTSE41 には印が付く。
     const informed = all([f09, o10]);
     for (const origin of ["live", "recovery"] as const) {
@@ -887,8 +917,8 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     for (let index = 0; index < count; index++) full = receive(full, vtse52(index, 1, 1, span(index)), at(1)).state;
     return full;
   };
-  // 既存の 1 点の高さの更新と新しい 1 点を含む続報（観測点が 1 点増えて上限を越える）。
-  const grow = (serial: number, extra: string) => [{ code: "30000", height: `0.${serial}` }, { code: extra }];
+  // 前の報の 256 点（1 点は高さの更新）と新しい 1 点の続報（観測点が 1 点増えて上限を越える）。
+  const grow = (serial: number, extra: string) => [{ code: "30000", height: `0.${serial}` }, ...span(0).slice(1), { code: extra }];
   // P3-CC-T16 と同じ作り方で VTSE41 を 512 件にした予報を足す（予報の新しい報も件数で断られる）。
   const forecastsFull = (): TsunamiUnitState => {
     const plain = first(), seed = plain.forecasts[0];
@@ -918,7 +948,7 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     // 訓練: 詰め物は通常の運用の観測、対象は training の観測 1 件（training の受信は通常の記録を退去させず、対象は自分を退去させない）。
     const mixed = receive(observed(emptyState(), 11), vtse52(11, 1, 1, span(11), { operation: "training" }), at(1)).state;
     expect(mixed.observations.reduce((sum, item) => sum + item.stations.length, 0)).toBe(3_072);
-    const drill = receive(mixed, vtse52(11, 3, 2, [{ code: "39999" }], { operation: "training" }), at(3));
+    const drill = receive(mixed, vtse52(11, 3, 2, [...span(11), { code: "39999" }], { operation: "training" }), at(3));
     expect(changed(drill).decision).toBe("capacityExceeded");
     expect(drill.state.intents.filter((item) => item.subject === "training/capacityRejected").map((item) => [item.channel, item.payload.title]))
       .toEqual([["desktop", "【訓練】【処理できていません】沖合の津波観測に関する情報（09:03 発表）"]]);
@@ -1140,12 +1170,10 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
       restore: (state, clockAt) => run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(state), clock: clockAt }) });
   });
 
-  it("P3-CC-T19 regression / AC10(9): a same-revision observation fragment is still adopted with its info notice", () => {
+  it("P3-CC-T19 regression / AC08(13)・P4-NMK-AC05 (2): a second observation report of the same sent time is held without a notice", () => {
     const once = receive(emptyState(), decodeXml(observation({ at: raw(1), serial: 1, stations: [{ code: "21001" }] }), "VTSE51"), at(1));
-    const fragment = receive(once.state, decodeXml(observation({ at: raw(1), serial: 1, stations: [{ code: "21002" }] }), "VTSE51"), at(2));
-    expect(changed(fragment).decision).toBe("changed");
-    expect(fragment.intents.map((item) => [item.subject, item.payload.level])).toEqual([
-      ["normal/tsunamiObservation:VTSE51/20990101000011", "info"], ["normal/tsunamiObservation:VTSE51/20990101000011", "info"]]);
+    const second = receive(once.state, decodeXml(observation({ at: raw(1), serial: 1, stations: [{ code: "21002" }] }), "VTSE51"), at(2));
+    expect([changed(second), second.intents, second.state.intents]).toEqual([expect.objectContaining({ decision: "unchanged", reason: "stale" }), [], once.state.intents]);
   });
 
   it("P3-CC-T20 contractBoundary / AC10(9): a rejection that only adds a failure notice is attributed to the generation it raises", () => {
@@ -1335,34 +1363,16 @@ it("P3-NL-T05 acceptance / AC11: an advisory-only report sounds as a warning but
     .toEqual(["normalTsunamiEmergency", "normalTsunamiEmergency"]);
 });
 
-// P3-NL-T02（P3-NL-AC03）: 同じ版の fragment はそれぞれ 1 回ずつ通知し、受け直しても作らない。17 件目の fragment で最古の鍵が捨てられ、
-// その fragment を受け直しても state の値が同じなので作らない。
-it("P3-NL-T02 acceptance / AC03: each fragment of one version notifies once, a resent one does not, and the 17th drops the oldest key", () => {
-  const a = decodeFixture("synthetic_VTSE51_fragmentA", "VTSE51"), b = decodeFixture("synthetic_VTSE51_fragmentB", "VTSE51");
-  const at = clock(Date.parse(a.reportDateTimeRaw));
-  const one = receive(emptyState(), a, at), two = receive(one.state, b, at);
-  expect([one.intents.length, two.intents.length, receive(two.state, a, at).intents]).toEqual([2, 2, []]);
-  const AT = "2099-01-01T09:01:00+09:00";
-  const fragment = (code: string) => decodeXml(observation({ at: AT, serial: 1, stations: [{ code }] }), "VTSE51");
-  let state = emptyState();
-  for (let index = 0; index < 17; index++) {
-    const step = receive(state, fragment(String(21_001 + index)), clock(Date.parse(AT)));
-    expect([index, step.intents.length]).toEqual([index, 2]);
-    state = step.state;
-  }
-  expect(state.observations[0].notice?.fragments).toHaveLength(16);
-  expect(receive(state, fragment("21001"), clock(Date.parse(AT))).intents).toEqual([]);
-});
-
-// P3-NL-T02 の推定区域の行（P3-NL-AC03 (1)）: 推定区域だけの fragment 2 つは観測点の差分がどちらも空でも別の鍵になり、後の fragment の通知を潰さない。
-it("P3-NL-T02 acceptance / AC03: an estimation-only fragment does not suppress a later estimation-only fragment", () => {
+// P3-NL-T02（P4-NMK-AC05 (2)(5)）: 観測の知らせは採った報ごとに 1 回。同じ報の受け直しは作らず、中身が同じでも後の送信の報は作る。推定の区域だけの違いも中身の違い。
+it("P3-NL-T02 acceptance / P4-NMK-AC05: an adopted observation report notifies once, a resent one does not, and a later one does", () => {
   const estimationOnly = (xml: string) => xml.replace(/<Station>[\s\S]*?<\/Station>/g, "");
-  const first = decodeFixture("synthetic_VTSE52_fragmentA", "VTSE52", estimationOnly);
-  const second = decodeFixture("synthetic_VTSE52_fragmentA", "VTSE52", (xml) => estimationOnly(xml).replace("<Name>岩手県</Name><Code>210</Code>",
-    "<Name>宮城県</Name><Code>220</Code>"));
-  const at = clock(Date.parse(first.reportDateTimeRaw));
-  const one = receive(emptyState(), first, at);
-  expect([one.intents.length, receive(one.state, second, at).intents.length]).toEqual([2, 2]);
+  const first = decodeFixture("synthetic_VTSE52_fragmentA", "VTSE52", estimationOnly), at = clock(Date.parse(first.reportDateTimeRaw));
+  const one = receive(emptyState(), first, at), next = (edit: (xml: string) => string) => {
+    const step = receive(one.state, decodeFixture("synthetic_VTSE52_fragmentA", "VTSE52", (xml) => edit(estimationOnly(xml))), at);
+    return [step.intents.length, step.state.observations[0].unconfirmed != null];
+  };
+  expect([one.intents.length, next((xml) => xml), next((xml) => xml.replace("<Name>岩手県</Name><Code>210</Code>", "<Name>宮城県</Name><Code>220</Code>")), next((xml) => sentLater(xml))])
+    .toEqual([2, [0, false], [0, true], [2, false]]);
 });
 
 

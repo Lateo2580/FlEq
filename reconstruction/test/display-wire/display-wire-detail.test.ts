@@ -37,11 +37,10 @@ const bodyBytes = (response: object) => Buffer.byteLength(JSON.stringify({ strea
 describe("P4-DW-T06 acceptance: the detail parts", () => {
   it("keeps a page within 65,536 bytes with the wrapper and omits what does not fit as pageBudget", () => {
     const station = (index: number) => ({ code: String(10000 + index), name: "観".repeat(400), areaCode: "100", areaName: null, sensor: null,
-      firstHeight: { arrivalTimeRaw: null, initial: null, condition: null }, maxHeight: { dateTimeRaw: null, condition: null, height: null },
-      revision: { reportDateTimeRaw: AT, serialRaw: "1", infoTypeRaw: "発表" } });
+      firstHeight: { arrivalTimeRaw: null, initial: null, condition: null }, maxHeight: { dateTimeRaw: null, condition: null, height: null } });
     const observation: TsunamiObservationSubject = { subject: "normal/tsunamiObservation:VTSE51/E1", eventId: "E1", operation: "normal", family: "VTSE51",
       source: { inputId: "input-1", origin: "replay", operation: "normal", family: "VTSE51", subject: "normal/tsunamiObservation:VTSE51/E1", reportDateTimeRaw: AT,
-        controlDateTimeRaw: AT, serialRaw: "1", infoTypeRaw: "発表" }, controlDateTimeRaw: AT, effective: "active", stations: Array.from({ length: 300 }, (_, index) => station(index)),
+        controlDateTimeRaw: AT, serialRaw: "1", infoTypeRaw: "発表" }, effective: "active", stations: Array.from({ length: 300 }, (_, index) => station(index)),
       estimations: [], validUntil: Date.parse(AT) + 3_600_000, retainUntil: null };
     const base = empty("urgent"), unit = base.units["U-T"]!;
     const state: OwnerState = { ...base, units: { ...base.units, "U-T": { ...unit, contentRevision: 1, observations: [observation] } } };

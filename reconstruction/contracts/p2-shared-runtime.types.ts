@@ -140,7 +140,7 @@ export type NotificationIntentUpdate = Pick<NotificationIntent, "id" | "attempts
   & Readonly<{ lossReason: NotificationLossReason | null }>;
 
 // P3-NL-AC02: 系列の通知の印。version は版の鍵（versionKey）の sha256 の先頭 16 桁、kinds はその版で作った種類（この順・重複なし）、
-// evidence はその系列の通知が外へ出たかの証拠（下げない）、fragments は U-T の観測の fragment の鍵（版ごとに 16 件まで、P3-NL-AC03）。
+// evidence はその系列の通知が外へ出たかの証拠（下げない）、fragments は U-M の竜巻の目撃の鍵（P3-EF-AC07 (3)）。
 export type NoticeKind = "report" | "cancel" | "expiry";
 export type NoticeEvidence = "unattempted" | "possible" | "unknown";
 export type NoticeMark = Readonly<{ version: string; kinds: readonly NoticeKind[]; evidence: NoticeEvidence; fragments?: readonly string[] }>;

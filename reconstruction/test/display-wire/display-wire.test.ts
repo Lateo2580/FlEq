@@ -465,7 +465,7 @@ describe("P4-DW-T02 contractBoundary: the work per update", () => {
     let reads = 0;
     const counted = (index: number): TsunamiObservationSubject => {
       const record = { subject: `normal/tsunamiObservation:VTSE51/E${index}`, eventId: `E${index}`, operation: "normal" as const, family: "VTSE51" as const,
-        source: source(index), controlDateTimeRaw: AT, effective: "expired" as const, stations: [], estimations: [], validUntil: null, retainUntil: 0 };
+        source: source(index), effective: "expired" as const, stations: [], estimations: [], validUntil: null, retainUntil: 0 };
       // 閉じた時刻（retainUntil）を読むたびに数える。
       Object.defineProperty(record, "retainUntil", { get: () => { reads++; return Date.parse(AT) + 604_800_000 + index * 1000; }, enumerable: true });
       return record;
@@ -491,7 +491,7 @@ describe("P4-DW-T02 contractBoundary: the work per update", () => {
     const source = (index: number): ReportRef => ({ inputId: `input-${index}`, origin: "replay", operation: "normal", family: "VTSE51",
       subject: `normal/tsunamiObservation:VTSE51/E${index}`, reportDateTimeRaw: AT, controlDateTimeRaw: AT, serialRaw: "1", infoTypeRaw: "発表" });
     const expired = Array.from({ length: 50 }, (_, index): TsunamiObservationSubject => ({ subject: `normal/tsunamiObservation:VTSE51/E${index}`, eventId: `E${index}`,
-      operation: "normal", family: "VTSE51", source: source(index), controlDateTimeRaw: AT, effective: "expired", stations: [], estimations: [], validUntil: null,
+      operation: "normal", family: "VTSE51", source: source(index), effective: "expired", stations: [], estimations: [], validUntil: null,
       retainUntil: Date.parse(AT) + index * 1000 + 604_800_000 }));
     const result = projected(await wire({ tsunami: { ...emptyTsunami(), observations: expired } }, [], null));
     expect(result.snapshot.current.tsunami.wire.closed[0].items.map((item) => item.eventId)).toEqual(["E49", "E48", "E47", "E46"]);

@@ -390,7 +390,7 @@ nextDeadline(state): Deadline | null
 | M01 `eew` | VXSE43/45、報番号、終端、取消、予想震度（前の予測は持たない、`P4-EEW-EXPIRY-001`） | O01/O02/O09。重複抑制、unknown 続報で誤降格しない | U-E。current は N、intent は D | 地震観測、永続 EEW current |
 | M02 `earthquake` | EventID ごとの観測・訂正、24 時間の履歴（強震保持は P4-QUAKE-RECORD-001 で外した） | O01/O07。取消と復元後 unknown | U-Q。既存地震期限を明示移植 | 別 quake map store |
 | M03 `long-period` | VXSE62、長周期値・観測根拠 | O01/O02/O07 | U-Q。36時間の gate retention を基準 | 震度 rank との混同 |
-| M04 `tsunami` | VTSE41 警報、VTSE51/52 観測系列、区域・観測点取消 | O01/O05/O07 | U-T。family ごとの期限 | 全分野への fragment merge 一般化 |
+| M04 `tsunami` | VTSE41 警報、VTSE51/52 観測系列、区域・観測点取消 | O01/O05/O07 | U-T。family ごとの期限 | fragment の足し合わせ（しない） |
 | M05 `nankai` | 現況を変える情報と説明だけの情報を分離 | O01/O02/O07 | U-N。現況 D、情報系列 N | 全 VYSE を同じ current へ上書き |
 | M06 `weather-current` | 全国 base、官署 partial、code00、VPNO50 終了 | O03/O04/O06 | U-W | VPWW56、表示容量による受理拒否 |
 | M07 `landslide` | VPWW56 の官署別 current、解除、取消 | O01/O03/O07 | U-L。官署×type、解除・取消の記憶 48 時間（P4-LANDSLIDE-48H-001） | 他官署の一括消去 |
@@ -1778,7 +1778,7 @@ fixtureを現在時刻で流して全部失効させ、「空で一致」と判�
 | O02 | 正常newer empty／unknown／構造不正／容量超過 | inactive・unavailable・rejectedを区別。VPWP50/VPTA50 gate-only、洪水全unknown、特殊値0/missing/empty/rangeを含む |
 | O03 | 全国base＋複数官署partial＋code00＋VPNO50、VPOA50→VPBS50 | 所有現象を保持し、区域終了後に古いbaseを再露出しない。対応報置換で取消記憶を失わず、未確認相関を確定扱いしない |
 | O04 | 8日前の VPWS50 current＋新しい正常全国報、全国報不採用→別官署 partial 受理→全国確認 | stale lock から脱出し有効 partial を維持。故障注入で全国報が不採用の間、別官署・別 subject・別運用区分の正常受理では全国の `freshnessSuspect` を解除しない。同じ対象・影響範囲の正常採用または coverage 確認でだけ解除 |
-| O05 | VTSE51/52の同一revision fragment、順序交換、同station訂正 | allowlist内だけの可換性。family独立、station codeによる結合、観測欠落防止 |
+| O05 | VTSE51/52の続報と、同じ時刻で中身の違う 2 通、訂正 | family独立。新しい 1 通で丸ごと置き換える。同じ時刻で中身が違えば先の報を残し未確認の印（作者 2026-12-23「丸ごと置き換える」） |
 | O06 | 全国・partial の取消と連続取消 | 今の値を外し、前の版へ戻さず、確かめられない事を明示する。取消記憶をcurrent revisionと混同しない |
 | O07 | 保存→停止→復元→直後の訂正／取消／unknown | 復元単位の整合、期限非延長、地震の既知の震度と、容量から守る印の保持（強震保持は P4-QUAKE-RECORD-001 で外した）、火山identity、pending intentの再試行 |
 | O08 | 時計逆行、大幅補正、期限横断、入力停止 | 期限切れと解除を区別。失効・取消を復活させない。熱中症対象日、VFVO53 batch、相関holdbackを含む |
@@ -2209,7 +2209,7 @@ dmdataの同時接続の上限は契約の一覧から読む（P3-DMDATA-CONNECT
 1. 復旧対象の単位・subject・系列・取得範囲・必要な基点を固定する。
 2. 開始時の対象 UnitState 参照と記録用の版を控え、不変の基点から一つの候補状態を作る。候補は runtime の権威ある current ではない。
 3. REST 取得は既存 mailbox credit と本文上限を使う。候補は全体で一単位だけとし、入力本文を無期限に保存しない。
-4. 履歴は、取得順ではなく family 契約の revision・出典時刻・fragment 順で適用する。元の受信時刻が不明なら不明とし、REST 取得時刻で代用しない。
+4. 履歴は、取得順ではなく family 契約の revision・出典時刻・fragment 順（津波の観測は丸ごと置き換え、P4-NOTICE-MARK-001）で適用する。元の受信時刻が不明なら不明とし、REST 取得時刻で代用しない。
 5. 業務上の期限は元報の絶対時刻から計算する。履歴順の評価時計が必要な family は基準を統合契約に明記する。根拠が足りず結果が変わる場合は未充足にする。
 6. 途中の発表・訂正・取消・batch から、新規の音・desktop intent・受信演出・通常 outcome を公開しない。
 7. 最後に、接続先の時刻で直した現在時刻で期限を評価し、coverage と期待する取消・watermark の整合を確認する。（§16 で改定）
