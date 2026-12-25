@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a488476adc647a269c7359bbbace0654ccb83565",
-    "sha256": "aed9e8a12ad8d96acfde580840f64e182e0d29f7652d2a4ea58fc72073831201",
+    "sha256": "a15056a7bc1119b18381d3883c9211f5261eebd984f6c47a4f7bff9af148fe5f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -41,7 +41,7 @@
       {
         "id": "P4-UBS2-D-NOTICE-CAP",
         "kind": "統合担当",
-        "A": "直さない。取消の intent も U-B のほかの intent と同じく、通知の容量（pending 128 件・131,072 byte）を越えたら A7 の選択順の後ろから外す",
+        "A": "直さない。取消の intent も U-B のほかの intent と同じく、通知の容量（pending 128 件・131,072 byte）を越えたら P4-NQ-AC03 (3) の残す順の後ろから外す",
         "B": "取消の intent を A7 の順より先に残す（取消だけを容量の外し方の例外にする）",
         "recommended": "A",
         "provisional": "A",
@@ -302,7 +302,7 @@
         "requirement": "(1) 記録の容量（001 の表 §0 の G5）: C2 は比べる元 R があるので :437 の found == null に当たらず退去しない。R を外して全体に記憶を置くので件数は変わらない（256 件で取消を受けても 256 件、診断 briefingCapacityEvicted なし、T03）。C3 は今どおり G5（記録の無い取消の記憶を置くために退去しうる）。退去した記録が見えていれば差分 [→null evicted] が出る（:437〜:450、表 §1 の C3） (2) 通知の容量（P3-C12 の Q-NOTICE.capacity、p3-briefing-unit.json:327）: 取消の 2 つの intent（desktop の期限 180 秒、sound の期限 60 秒、:38）も、ほかの U-B の intent と同じく pending 128 件・131,072 byte（:33）の中で受ける。越えると A7 の選択順（通常運用の critical→期限→生成時刻→ID、`units/pending.ts`）の後ろから外す（:345）ので、期限の一番遅い取消の desktop が先に落ち、なお越えれば sound も落ちる。落ちた分は診断 notificationCapacityEvicted。列 4 の写しは reducer を直に呼び、04:49 から 05:00 の間に期限処理を当てていないので、期限の過ぎた pending 107 件が byte の上限に効いて desktop だけが落ちた（sound は受けた）。通常の入口（owner-runtime.ts:483〜:484）は受信の前に U-B の期限（intent の expiresAt を含む、:117）を回収し、verified なら期限の過ぎた pending を外す（:603）ので、この列では両方を受ける（写しで 05:00 の前に期限処理を当てて確かめた）。実際に落ちるのは、撤回の後の件数か予約込みの byte が、期限の過ぎていない pending で上限を越えるとき。直さない（P4-UBS2-D-NOTICE-CAP=A）",
         "evidenceRefs": [
           "reconstruction/src/units/briefing/briefing-unit.ts",
-          "reconstruction/contracts/p3-briefing-unit.json:325 «b669681af0ada8f6»",
+          "reconstruction/contracts/p3-briefing-unit.json:325 «2ff01b527f2383db»",
           "reconstruction/contracts/p4-ub-snow-branch-002-tables.md",
           "reconstruction/src/runtime/owner-runtime.ts"
         ]

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e0d3f0f1201414533b87ab91ededa7bf8bbf5459",
-    "sha256": "43f60320d5e450ddbe190e618a64be15fa9c99a5907f362ac906959adf754160",
+    "sha256": "6a14929055aac7fbf6c7ade726402abc495a62561f0eec07b4449b1813c7af74",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -298,7 +298,7 @@
         "requirement": "既存条文の読み替え（旧契約の本文は変えない）。(1) U-Q: P3-C7-RETENTIONのreasonと期限の試験の振る舞い（p3-seismic-unit.json:72・:1007）の「到着の時点で期限を過ぎた報は、採用してwatermarkを進め、同じreduceで回収する」は、記録の無いsubjectなら配列へ入れない（最終の状態は同じ、AC01(1)(4)）と読む。P3-C7-CAPACITY=A（:76）に「到着の時点で期限を過ぎた新しい記録は件数・byteの超過の判定に入れず、退去を起こさない」を足す。Q-NOTICE.capacity（:228）の「終端記録の合計が131,072 byteを超える分は…expiresAtの前に回収する」とI-U-Q.capacityReserve（:310）の終端記録の上限は、AC01(5)によりadmitが置換も新しいintentも無いとき元の配列を返すので、超過分の回収が次にintentsを変えるadmitかexpiresAtまで遅れると読む（U-Qのdecodeは終端記録の合計を検査しない。超過分も世代のbyte予算の計量に入る）。(2) U-N: P3-C8-RETENTION=A（p3-nankai-unit.json:84）・AC（:716）・T（:858）を(1)と同じに読む。P3-C8-CAPACITY=Aの情報系列の65件目の規則（:93）に同じ一文を足す。(3) U-V: P3-C9-RETENTION=A（p3-volcano-unit.json:105）を(1)と同じに読み、P3-C9-CAPACITY=A（:132）にAC01(1)(2)を足す。P3-C9-REPLACEMENT=A（:150）に「到着の時点で期限を過ぎた採用が前のactiveの記録を置き換えるとき、新しいintentを作らずそのsubjectの全pendingをsupersededにする」を足し、generationTableのexpiry（:248）の「通知しない」は新しい通知についての文と読む。(4) U-L: AC05。(5) 計画§9のP3-X-C3/C6の境界例（p3-order-plan.md:370）はAC02・AC04で満たす。(6) K2のAC01(5)（証拠だけの記録の退去・回収の順）は変えない。",
         "evidenceRefs": [
           "reconstruction/contracts/p3-seismic-unit.json",
-          "reconstruction/contracts/p3-seismic-unit.json:226 «f03c221a3a4f7d31»",
+          "reconstruction/contracts/p3-seismic-unit.json:226 «8aa761ef4676617f»",
           "reconstruction/contracts/p3-seismic-unit.json:308 «349934f6ae9588ef»",
           "reconstruction/contracts/p3-nankai-unit.json",
           "reconstruction/contracts/p3-volcano-unit.json",

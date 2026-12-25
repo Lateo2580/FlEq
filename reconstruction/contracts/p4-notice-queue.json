@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "0cdffc168aed0687ca0d13eb01bece11cdc4042083b2eb576474ac6c7bddaa00",
+    "sha256": "53bf8383de250ff7329940354916f0986546bfcf44365499b50b93cc40b58e7b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -105,13 +105,13 @@
         "id": "P4-NQ-D-EVICT",
         "kind": "統合担当",
         "question": "待ちが一杯の時に外す順",
-        "A": "待ちが一杯の時も、最も重い通知を最後まで残す（外す順は、出す順の逆）",
+        "A": "待ちが一杯の時も、最も重い通知を最後まで残す（残す順は AC03 (3)）",
         "B": "外す順は期限と作った時刻のまま",
         "recommended": "A",
         "provisional": "A",
         "status": "確定（統合担当の決め、2026-12-25）",
         "ruling": "A",
-        "reason": "P0 仕様 §6.4 は、満杯の時に §6.3 と同じ順を使うと書くので、§6.3 の順を改めれば外す順も同じになる。B は、一杯の時に最も重い通知の方が消える"
+        "reason": "P0 仕様 §6.4 は、満杯の時に §6.3 と同じ順を使うと書くので、§6.3 の順を改めれば外す順も同じになる。B は、一杯の時に最も重い通知の方が消える。出し始めた物の扱いは、2026-12-25 の配送 4 で AC03 (3) の順に改めた"
       },
       {
         "id": "P4-NQ-D-COMPARE",
