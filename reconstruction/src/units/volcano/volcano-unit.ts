@@ -19,7 +19,7 @@ import {
 import type { AlertFacts, VolcanoCandidate, VolcanoEntry } from "../../domains/volcano/volcano";
 import {
   applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, restoreStarted,
-  shown, updateEvidence, versionDigest,
+  shown, updateEvidence, versionDigest, withoutMemory,
 } from "../notice-mark";
 import { fitPending } from "../pending";
 import { cachedMin } from "../expiry";
@@ -66,12 +66,12 @@ const visible = (value: Shown | null): boolean => value != null && value.effecti
 const isAlert = (value: Shown): value is VolcanoAlert => "marineSource" in value;
 const isBulletin = (value: Shown): value is VolcanoBulletin => "family" in value;
 // 警報は source と marineSource の新しい方、ほかは source（P3-C9-MARINE=A）。
-const recordMs = (value: Shown): number => isAlert(value)
-  ? Math.max(value.source == null ? -Infinity : reportMs(value.source), value.marineSource == null ? -Infinity : reportMs(value.marineSource))
-  : reportMs(value.source);
-const latestSource = (value: Shown): ReportRef => isAlert(value)
-  ? value.source == null || value.marineSource != null && reportMs(value.marineSource) > reportMs(value.source) ? value.marineSource! : value.source
-  : value.source;
+const recordMs = (value: Shown): number => reportMs(latestSource(value));
+function latestSource(value: Shown): ReportRef {
+  if (!isAlert(value)) return value.source;
+  const { source, marineSource } = withoutMemory(value);
+  return source == null || marineSource != null && reportMs(marineSource) > reportMs(source) ? marineSource! : source;
+}
 
 // ---- byte の加算（I-U-V.computation。受信 1 回で state 全体を直列化しない） ----
 
@@ -307,12 +307,21 @@ const sameKindOf = (left: VolcanoKind | null, right: VolcanoKind | null): boolea
 // 読めない時刻は数えない（P4-VREC-AC04 (2)）。
 const laterOf = (floor: string | undefined, raw: string): string | undefined =>
   !Number.isFinite(Date.parse(raw)) || floor != null && Date.parse(floor) >= Date.parse(raw) ? floor : raw;
+// 覚えが無い時と同じに読むための記録（P4-VREC-AC04 (6)(ロ)）。海上の側が無ければ、記録の無い時と同じ。
+const known = (value: VolcanoAlert | null): VolcanoAlert | null => value == null || !remembered(value) ? value
+  : value.marineSource == null ? null : withoutMemory(value);
+// 海上の側の記録に、陸の取消の覚えを持たせる（表示は変わらない、withoutMemory）。
+const remember = (value: VolcanoAlert, memory: VolcanoAlert): VolcanoAlert => ({ ...value, source: memory.source, landEventId: memory.landEventId,
+  bodyDateTime: memory.bodyDateTime, retainUntil: Math.max(value.retainUntil, memory.retainUntil) });
+// 陸の印から、本文の所（見出しと市町村）を除く。VFVO50 の海上の区域は記録に入れないので、陸の印の区域の種別名は市町村の物だけ。
+function markWithoutBody(mark: UnreadableMark | undefined): UnreadableMark | undefined {
+  const parts = mark?.parts.filter((part) => !partOfField("municipalities", part)) ?? [];
+  return mark == null || parts.length === 0 ? undefined : inheritMark({ ...mark, headline: null }, parts, null);
+}
 // 警報の本文（見出し・市町村・避難の文）と、その読めない所の印を消す（P4-VREC-AC04 (5)・AC05）。
 function withoutBody(value: VolcanoAlert): VolcanoAlert {
   if (value.effective !== "active") return value;
-  const { unreadable, ...facts } = withoutPrevention(value);
-  const parts = unreadable?.parts.filter((part) => !partOfField("municipalities", part)) ?? [];
-  const mark = unreadable == null || parts.length === 0 ? undefined : inheritMark({ ...unreadable, headline: null }, parts, null);
+  const { unreadable, ...facts } = withoutPrevention(value), mark = markWithoutBody(unreadable);
   return { ...facts, headline: null, municipalities: [], ...mark == null ? {} : { unreadable: mark } };
 }
 // 当てない報が手元の記録に残す物: 未確認の印（P3-VM-AC04）・本文の下限・遅れた取消で消える本文。無ければ同じ参照。
@@ -349,17 +358,17 @@ function partOfField(field: string, part: UnreadablePart): boolean {
 // P3-UM-AC01 (5)(6): 採用した側（陸上か海上）の印はその報の印に置き換え、もう一方の側の印は保つ。active でない記録は印を持たない。
 // VFVO51 の火山 entry は前の記録の事実の一部を持ち越すので、持ち越した欄の part だけを前の陸の印から compare ごと引き継ぐ。置き換えた
 // kind・消した lastKind・headline・municipalities の part はこの報の印に任せる（r1 ヘルツ P2-4・Opus P2-1、r2 ヘルツ P2-A）。持ち越す欄は
-// judgeAlert の entry の組み立てのとおり: 同じ区分の継続（kind も前の記録のまま）は全部、区分の変化は火山名・海上の区域・座標だけ。市町村は、陸の区分が
-// 前と同じで一覧を持ち越した時だけ（P4-VREC-AC05）。
+// judgeAlert の entry の組み立てのとおり: 同じ区分の継続（kind も前の記録のまま）は全部、区分の変化は火山名・海上の区域・市町村・座標だけ。本文を
+// 消した時（市町村の一覧を持ち越さない）は、本文の所を除いた印から引き継ぐ（P4-VREC-AC05）。
 function alertUnreadable(next: VolcanoAlert, marine: boolean, own: UnreadableMark | null, existing: VolcanoAlert | null, entry = false): VolcanoAlert {
   if (next.effective !== "active") return next;
   const { unreadable: _land, marineUnreadable: _sea, ...rest } = next;
   const other = existing?.effective === "active" ? marine ? existing.unreadable : existing.marineUnreadable : undefined;
   const before = entry && existing?.effective === "active" ? existing : null;
-  const carried: readonly string[] = before == null ? [] : [...next.kind === before.kind ? ALERT_FIELDS.filter((field) => field !== "municipalities") : ["volcanoName", "marineAreas", "coordinate"],
-    ...next.municipalities === before.municipalities ? ["municipalities"] : []];
-  const parts = before?.unreadable?.parts.filter((part) => carried.some((field) => partOfField(field, part))) ?? [];
-  const kept = before?.unreadable == null || parts.length === 0 ? own ?? undefined : inheritMark(before.unreadable, parts, own);
+  const carried: readonly string[] = next.kind === before?.kind ? ALERT_FIELDS : ["volcanoName", "marineAreas", "municipalities", "coordinate"];
+  const previous = next.municipalities === before?.municipalities ? before.unreadable : markWithoutBody(before?.unreadable);
+  const parts = previous?.parts.filter((part) => carried.some((field) => partOfField(field, part))) ?? [];
+  const kept = previous == null || parts.length === 0 ? own ?? undefined : inheritMark(previous, parts, own);
   const land = marine ? other : kept, sea = marine ? own ?? undefined : other;
   return { ...rest, ...land == null ? {} : { unreadable: land }, ...sea == null ? {} : { marineUnreadable: sea } };
 }
@@ -405,9 +414,10 @@ function judgeAlert(candidate: VolcanoCandidate, existing: VolcanoAlert | null, 
   const before = existing?.effective === "active" ? existing : null;
   const kind = entry?.kind ?? facts?.kind ?? null;
   // VFVO51 の同じ区分の継続は表示の事実を変えない（VFVO50 の事実を保つ）。land 側の新しい版なので、表示はそのままに landKind（Condition
-  // を含む報の値）と source を常に進める（revisionOnly、通知しない。Q-C9-IMPL-AMEND(9)(k)）。同じ版の再送だけが duplicate。
+  // を含む報の値）と source を常に進める（revisionOnly、通知しない。Q-C9-IMPL-AMEND(9)(k)）。同じ版は、陸の区分が同じ
+  // 時だけ duplicate（表示の区分は海上の警報の物でありうる、P4-VREC-AC03 (3)）。
   if (entry != null && before != null && activeKind(entry.kind) && before.kind.code === entry.kind.code)
-    return settle({ ...before, ...alertBase(candidate, subject, code, existing, before.eventId, entry.kind) }, false, () => true);
+    return settle({ ...before, ...alertBase(candidate, subject, code, existing, before.eventId, entry.kind) }, false, () => keeps);
   // 陸上と海上の間の kind も compareVersion で比べ、Control/DateTime の後の方を採る。同じ ReportDateTime で kind が食い違えば
   // volcanoRevisionConflict を残す（P3-VM-AC03、残存リスク (2)）。
   const cross = other == null ? "newer" : compareVersion(other, ref);
@@ -454,7 +464,7 @@ function judgeAlert(candidate: VolcanoCandidate, existing: VolcanoAlert | null, 
       coordinate: facts!.coordinate, truncated: candidate.truncated, ...preventionKey(facts!.prevention) };
   }
   // 旧保存で分からない identity（null）は同じ版の再送で埋まっても食い違いにしない。分かっている identity どうしの違いは食い違い（P3-AUTH-AC06(2)）。
-  return settle(next, crossConflict, () => existing != null && own?.infoTypeRaw === ref.infoTypeRaw && isDeepStrictEqual(withoutSource(existing),
+  return settle(next, crossConflict, () => keeps || existing != null && own?.infoTypeRaw === ref.infoTypeRaw && isDeepStrictEqual(withoutSource(existing),
     withoutSource({ ...next, landEventId: existing.landEventId == null ? null : next.landEventId,
       marineEventId: existing.marineEventId == null ? null : next.marineEventId })));
 }
@@ -635,7 +645,7 @@ function factsOf(value: Shown): Readonly<Record<string, JsonValue>> {
   // 通知の印（P3-NL-AC02）は outcome の事実に出さない。
   // 読めない所の印（P3-UM-AC01）も出さない（原文の本文を outcome に載せない、P3-UM-D-VIEW）。
   if (isAlert(value)) { const { source: _source, marineSource: _marine, notice: _notice, marineNotice: _sea, unreadable: _land, marineUnreadable: _marineMark, prevention: _text,
-    bodyDateTime: _body, ...rest } = value; return rest; }
+    ...rest } = withoutMemory(value); return rest; }
   const { source: _source, notice: _notice, ...rest } = value;
   if (!("unreadable" in rest)) return rest;
   const { unreadable: _mark, ...facts } = rest;
@@ -662,6 +672,10 @@ function displaySubject(value: Shown): Extract<RuntimeDisplaySubject, Readonly<{
     : isBulletin(value) ? null : shown(value);
   return { unit: "U-V", operation: value.operation, subject: value.subject, office: null, current, subjects: [shownOutcome(value)] };
 }
+
+// 画面へ送る値が同じ警報か。本文の下限か覚えた取消だけが変わった記録は、表示の変化にしない（P4-VREC-AC04 (2)(5)(6)）。
+const sameShown = (before: Shown | null, after: Shown | null): boolean => before === after
+  || before != null && after != null && isAlert(before) && isAlert(after) && isDeepStrictEqual(shown(before), shown(after));
 
 // ---- 採用の材料 ----
 
@@ -713,7 +727,8 @@ function place<T extends Shown>(applied: Applied, values: readonly T[], store: (
     return false;
   }
   const fields = changed(before, after, [...fieldsOf(after), ...QUIET_FIELDS]);
-  const semantic = fields.length !== 0 || candidate.cancelled && before?.effective === "active";
+  // 海上の警報の記録に取消を覚えても、表示は変わらない（P4-VREC-AC04 (6)(ロ)）。
+  const semantic = fields.length !== 0 || candidate.cancelled && before?.effective === "active" && !(isAlert(after) && remembered(after));
   if (placed.evicted != null) applied.evicted++;
   applied.state = store(placed.values);
   if (placed.evicted != null) applied.changes.push([placed.evicted, null, "evicted"]);
@@ -752,35 +767,35 @@ function receiveAlert(state: VolcanoUnitState, candidate: Candidate<"alert">, no
   const subjectOf = (volcano: string) => `${candidate.operation}/volcano:alert/${volcano}`;
   const recordOf = (volcano: string) => state.alerts[indexOf(state.alerts, subjectOf(volcano)) ?? -1] ?? null;
   // 陸の版が別の EventID の VFVO50 の記録と、時刻の読めない取消では読まない（P4-VREC-AC04 (6)(ハ)）。
-  // 海上の警報だけの記録には、まだ覚えない。覚えると、画面へ送る項目の元の報が取消に替わる（詳細の項目を作る owner-runtime.ts と一緒に直す）。
   const code = codeOf(state.alerts, candidate, (inferred) => {
     const found = recordOf(inferred);
-    return candidate.family === "VFVO50" && versionTimed(candidate.source) && (found == null || found.source?.family === "VFVO51" || remembered(found));
+    return candidate.family === "VFVO50" && versionTimed(candidate.source) && (found?.source == null || found.source.family === "VFVO51" || remembered(found));
   });
   if (code == null) return noTarget(applied, candidate, { values: state.alerts, store });
-  const subject = subjectOf(code), record = recordOf(code), memo = record != null && remembered(record);
+  const subject = subjectOf(code), record = recordOf(code), existing = known(record), memo = record != null && remembered(record);
   // 覚えた取消は、それと同じか古い VFVO50 を断るためだけに使う。ほかの報は記録の無い時と同じに読む（P4-VREC-AC04 (6)(ロ)）。
   if (memo && candidate.family === "VFVO50" && ["older", "same"].includes(compareVersion(record.source, candidate.source))) {
     decide(applied, candidate, subject, { kind: "unchanged", reason: "stale" });
     return applied;
   }
-  if (candidate.cancelled && candidate.volcanoCode == null && (record == null || memo)) {
-    place(applied, state.alerts, store, record, { ...alertBase(candidate, subject, code, null, candidate.eventId, null), effective: "cancelled",
-      bodyDateTime: candidate.source.controlDateTimeRaw }, candidate, now);
+  if (candidate.family === "VFVO50" && candidate.cancelled && candidate.volcanoCode == null && (record?.source == null || memo)) {
+    const memory: VolcanoAlert = { ...alertBase(candidate, subject, code, null, candidate.eventId, null), effective: "cancelled",
+      bodyDateTime: candidate.source.controlDateTimeRaw };
+    place(applied, state.alerts, store, record, existing == null ? memory : remember(existing, memory), candidate, now);
     return applied;
   }
-  const existing = memo ? null : record;
   const verdict = judgeAlert(candidate, existing, subject, code, candidate.facts, null);
   if (verdict.kind === "unchanged") {
     const undecidable = verdict.held != null && candidate.source.origin === "recovery";
     decide(applied, candidate, subject, undecidable ? { kind: "unchanged", reason: "noChange" } : verdict);
-    if (undecidable || existing == null) return applied;
-    if (verdict.held != null) applied.diagnostics.push(verdict.held.missing ? missingDiagnostic(candidate) : conflictDiagnostic(candidate));
+    if (record == null || existing == null) return applied;
+    if (verdict.held != null && !undecidable) applied.diagnostics.push(verdict.held.missing ? missingDiagnostic(candidate) : conflictDiagnostic(candidate));
     if (verdict.cleared === true) applied.cancelled.add(`${subject}\n${LAND_PART}`);
-    const after = noted(existing, verdict, marine);
-    if (after !== existing) {
+    // 取り直しで版が決まらない本文は、印を置かず下限だけを進める（live と同じ下限にする、P4-VREC-AC04 (2)）。
+    const after = noted(record, undecidable ? { ...verdict, held: null } : verdict, marine);
+    if (after !== record) {
       applied.state = store(replaceAt(state.alerts, indexOf(state.alerts, subject), after));
-      applied.changes.push([existing, after]); // P3-UM-AC19 (1): 印も表示差分に積む（無いと再起動まで view に出ない）
+      applied.changes.push([record, after]); // P3-UM-AC19 (1): 印も表示差分に積む（無いと再起動まで view に出ない）
     }
     return applied;
   }
@@ -790,7 +805,7 @@ function receiveAlert(state: VolcanoUnitState, candidate: Candidate<"alert">, no
   const compared = noticeChange(existing, verdict.next, marine);
   const next = compared.after;
   const facts = candidate.facts;
-  const kept = place(applied, applied.state.alerts, store, existing, next, candidate, now, facts == null ? {}
+  const kept = place(applied, applied.state.alerts, store, existing, memo && marine ? remember(next, record) : next, candidate, now, facts == null ? {}
     : { volcanoActivity: facts.activity, volcanoPrevention: facts.prevention });
   const before = existing?.effective === "active" ? existing : null;
   if (!kept) return applied;
@@ -1037,7 +1052,7 @@ function applyEntries(applied: Applied, candidate: Candidate<"bulletin">, now: n
   const alerts = applied.state.alerts;
   const rows = candidate.entries.map((entry) => {
     const subject = `${candidate.operation}/volcano:alert/${entry.volcanoCode}`;
-    const record = alerts[indexOf(alerts, subject) ?? -1] ?? null, memo = record != null && remembered(record), existing = memo ? null : record;
+    const record = alerts[indexOf(alerts, subject) ?? -1] ?? null, memo = record != null && remembered(record), existing = known(record);
     const judged = judgeAlert(candidate, existing, subject, entry.volcanoCode, null, entry);
     // 覚えた取消の上に解説を当てた記録には、本文の下限だけが残る（P4-VREC-AC04 (6)(ロ)）。
     return { entry, subject, record, existing, verdict: memo && judged.kind === "adopt" ? { ...judged, next: { ...judged.next, bodyDateTime: record.bodyDateTime } } : judged };
@@ -1055,7 +1070,7 @@ function applyEntries(applied: Applied, candidate: Candidate<"bulletin">, now: n
     replaced.set(subject, next);
     if (verdict.kind === "adopt") kept.add(subject);
   }
-  const values = alerts.map((item) => replaced.get(item.subject) ?? item);
+  const values = replaced.size === 0 && added.length === 0 ? [] : alerts.map((item) => replaced.get(item.subject) ?? item);
   // 同じ解説に載っている火山の記録は、退去の候補にしない（P4-VREC-AC03 (6)）。
   const listed = new Set(rows.map(({ subject }) => subject));
   // ponytail: 足す entry ごとに満杯の警報を線形に走査して 1 件退去する（上限は entry 128 × 記録 128、I-U-V.computation）。
@@ -1364,7 +1379,7 @@ function reduceVolcanoUnit(state: VolcanoUnitState, input: VolcanoInput): Volcan
   const displayChanges: VolcanoUnitStep["displayChanges"][number][] = [];
   for (const [subject, { before, after, cause }] of merged) {
     const shownBefore = visible(before) ? before : null, shownAfter = visible(after) ? after : null;
-    if (shownBefore === shownAfter) continue;
+    if (sameShown(shownBefore, shownAfter)) continue;
     displayChanges.push({ unit: "U-V", operation: (after ?? before)!.operation, subject,
       before: shownBefore == null ? null : displaySubject(shownBefore), ...(shownAfter == null ? { after: null, removal: cause?.[0] ?? "unknown", ...cause?.[1] == null ? {} : { dueWallMs: cause[1] } } : { after: displaySubject(shownAfter) }) }); // P4-RL-AC02: 理由は消える所が付けた語（表 §1.2）
   }
@@ -1723,7 +1738,7 @@ function recoveryNotices(live: VolcanoUnitState, candidate: VolcanoUnitState, cl
   let best: Readonly<{ alert: ActiveAlert; source: ReportRef; level: number }> | null = null;
   for (const alert of candidate.alerts) {
     const level = raiseLevel(alert);
-    if (alert.effective !== "active" || alert.source == null || level <= raiseLevel(before.get(alert.subject))) continue;
+    if (alert.effective !== "active" || alert.source == null || remembered(alert) || level <= raiseLevel(before.get(alert.subject))) continue;
     const version = versionDigest(alert.source);
     if (noticed(alert.notice, version, noticeKind("updated")) || waiting.has(`${alert.subject}\n${version}`)) continue;
     if (best == null || level > best.level) best = { alert, source: alert.source, level };
@@ -1749,7 +1764,7 @@ function recoveryChanges(before: VolcanoUnitState, after: VolcanoUnitState): Vol
   const changes: VolcanoUnitStep["displayChanges"][number][] = [];
   const add = (was: Shown | null, now: Shown | null) => {
     const shownBefore = visible(was) ? was : null, shownAfter = visible(now) ? now : null;
-    if (shownBefore === shownAfter) return;
+    if (sameShown(shownBefore, shownAfter)) return;
     const value = (now ?? was)!;
     changes.push({ unit: "U-V", operation: value.operation, subject: value.subject,
       before: shownBefore == null ? null : displaySubject(shownBefore), ...(shownAfter == null ? { after: null, removal: "unknown" as const } : { after: displaySubject(shownAfter) }) }); // P4-RL-AC02 (4): 理由は発注 2 で消える所が付ける

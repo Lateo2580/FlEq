@@ -369,12 +369,13 @@ function parseVolcano(material: DecodedMaterial): ParseResult {
         const node = first(plume, name);
         return node == null || values == null ? { kind: "missing" } : boundValue(values.get(node) ?? { kind: "unknown", raw: "" }, bound);
       };
-      // P4-VREC-AC06: 電文の状態の字。範囲・不明と読めた高さは値の種類がもう言っているので持たない。
+      // P4-VREC-AC06: 電文の状態の字。範囲・不明と読めた高さは値の種類がもう言っているので持たない。切った字で truncated を立てると、欄の無い
+      // 古い保存との比べで同じ報が食い違いになるので、字の末尾で見せる（防災事項と同じ、AC06 (7)）。
       const conditionOf = (name: string, value: MaterialValue) => value.kind === "range" || value.kind === "unknown" ? null
-        : bound(blank(attribute(first(plume, name), "condition")), BOUNDS.plumeCondition);
+        : ellipsis(blank(attribute(first(plume, name), "condition")), BOUNDS.plumeCondition);
       const plumeAboveCrater = valueOf("PlumeHeightAboveCrater"), plumeAboveSeaLevel = valueOf("PlumeHeightAboveSeaLevel");
       const crater = conditionOf("PlumeHeightAboveCrater", plumeAboveCrater), seaLevel = conditionOf("PlumeHeightAboveSeaLevel", plumeAboveSeaLevel);
-      const dubious = bound(blank(attribute(first(first(item, "EventTime"), "EventDateTime"), "dubious")), BOUNDS.dubious);
+      const dubious = ellipsis(blank(attribute(first(first(item, "EventTime"), "EventDateTime"), "dubious")), BOUNDS.dubious);
       const municipalities = typed(body, "VolcanoInfo", "対象市町村等").flatMap((info) => children(info, "Item"))
         .flatMap((entry) => children(entry, "Areas")).flatMap((areas) => children(areas, "Area"))
         .flatMap((entry) => {
