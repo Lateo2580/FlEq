@@ -348,7 +348,7 @@ describe("P2 shared runtime", () => {
     expect(whole(first)).toEqual(["unreadableReport", { unreadableReport: 1 }]);
     expect(whole(verifyCoverage(first, table, "run", { kind: "coverageVerified", runId: "run", epoch: first.epoch, scopes: scope, clock })))
       .toEqual([null, {}]);
-    // 後から来た語が whole を取る: 鮮度の疑い・切断・scope の畳みと互いに。
+    // 後から来た語が whole を取る: 鮮度の疑い・切断と互いに。scope の畳みは unreadableReport のまま（P4-RCF-AC03 (2)）。
     expect(whole(unreadable(suspect(initialConfirmation())))).toEqual(["unreadableReport", { unreadableReport: 1 }]);
     expect(whole(suspect(first))).toEqual(["freshnessSuspect", { freshnessSuspect: 1 }]);
     const disconnected = lostConfirmation(first, table, 10);
@@ -417,24 +417,26 @@ describe("P2 shared runtime", () => {
   });
 
   it("P4-RCF-T04 acceptance / AC03 (1)(2): past the scope limit a confirmed unit stays confirmed, and a reason on the whole keeps its word", () => {
-    const table = { ...linkedUnitTable, "U-F": { ...linkedUnitTable["U-F"], confirmationScopeLimit: 2 } };
-    const scope = (office: string) => ({ unit: "U-F" as const, operation: "normal" as const, kind: "series" as const, subject: `normal/VPWP50/${office}`, office });
-    const whole = [{ unit: "U-F" as const, operation: "normal" as const, kind: "unit" as const }];
+    const table = { ...linkedUnitTable, "U-W": { ...linkedUnitTable["U-W"], confirmationScopeLimit: 2 } };
+    const token = (code: string) => JSON.stringify(["VPWW55", "partial", "office", "気象警報・注意報（市町村等）", code]);
+    const row = { unit: "U-W" as const, operation: "normal" as const, subject: "normal/VPWW55/office" };
+    const scope = (code: string) => ({ ...row, kind: "area" as const, token: token(code) });
+    const whole = [{ unit: "U-W" as const, operation: "normal" as const, kind: "unit" as const }];
     const output = (evidence: readonly CurrentConfirmationEvidence[], displayChanges: readonly RuntimeDisplayChange[] = []) =>
       ({ units: [], outcomes: [], diagnostics: [], retiredEvents: [], displayChanges, confirmationEvidence: evidence });
-    // 1 通の報: 出た区域（displayChanges）と、その報で確かめた区域（証拠）。確認の記録が読むのは subject・office と current の有無だけ。
-    const appeared = ["a", "b", "c"].map((office) => ({ unit: "U-F", operation: "normal", subject: `normal/VPWP50/${office}`, before: null,
-      after: { unit: "U-F", operation: "normal", subject: `normal/VPWP50/${office}`, office, subjects: [], current: {} } })) as unknown as RuntimeDisplayChange[];
+    // 1 通の報: 3 区域の出た監視の行（displayChanges）と、その報で確かめた区域（証拠）。
+    const appeared: readonly RuntimeDisplayChange[] = [{ ...row, before: null, after: { ...row, office: "office", subjects: [], current: null, areaKinds: null,
+      currentActive: true, currentScope: ["100", "200", "300"].map(token), unavailable: [], freshness: [] } }];
     const later = clock.wallTimeMs + 1;
     const report = (value: RuntimeConfirmation, confirmed: readonly string[], sequence: number | null = 5) => confirmOutput(value, table,
-      output([{ source: "acceptedReport", scopes: confirmed.map(scope) }], appeared), { ...clock, wallTimeMs: later }, sequence).units["U-F"].normal;
+      output([{ source: "acceptedReport", scopes: confirmed.map(scope) }], appeared), { ...clock, wallTimeMs: later }, sequence).units["U-W"].normal;
     const verified = verifyCoverage(initialConfirmation(), table, "run", { kind: "coverageVerified", runId: "run", epoch: 0, scopes: whole, clock });
-    expect(report(verified, ["a", "b", "c"])).toEqual({ whole: null, counts: {}, confirmedScopeCount: 0, scopeBytes: 2, scopes: [], confirmedAt: later });
+    expect(report(verified, ["100", "200", "300"])).toEqual({ whole: null, counts: {}, confirmedScopeCount: 0, scopeBytes: 2, scopes: [], confirmedAt: later });
     // 確かめていない区域が混ざる時と、切断の境界より前の報（証拠を当てない）は「記録をまとめた」。
-    for (const folded of [report(verified, ["a", "b"]), report(verified, ["a", "b", "c"], null)])
+    for (const folded of [report(verified, ["100", "200"]), report(verified, ["100", "200", "300"], null)])
       expect(folded).toMatchObject({ whole: "scopeCapacity", counts: { scopeCapacity: 1 }, scopes: [], confirmedAt: null });
     const unreadable = confirmOutput(initialConfirmation(), table, output([{ source: "unreadableReport", scopes: whole }]), clock, null);
-    expect([initialConfirmation(), lostConfirmation(verified, table, 0), unreadable].map((value) => { const slot = report(value, ["a", "b", "c"]); return [slot.whole, slot.counts, slot.scopes]; }))
+    expect([initialConfirmation(), lostConfirmation(verified, table, 0), unreadable].map((value) => { const slot = report(value, ["100", "200", "300"]); return [slot.whole, slot.counts, slot.scopes]; }))
       .toEqual([["startup", { startup: 1 }, []], ["disconnected", { disconnected: 1 }, []], ["unreadableReport", { unreadableReport: 1 }, []]]);
   });
 

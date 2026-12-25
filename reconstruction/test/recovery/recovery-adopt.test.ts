@@ -700,10 +700,16 @@ describe("P4-RCF-T02 acceptance: when a recovery confirms (P4-RCF-AC01 K1・K5, 
     // 繋がり直した時の頼みが 60 秒を待つ間に、もう 1 回切れる。
     cut(); t.h.root.recordConnected(t.now.wallTimeMs); cut();
     t.listed = listing(head("w1", E(41), T0 + MINUTE));
-    t.bodies.set("w1", xml(report(E(41), T0 + MINUTE, areas)));
+    const body = xml(report(E(41), T0 + MINUTE, areas));
+    let release = () => {};
+    t.bodies.set("w1", () => new Promise((done) => { release = () => done(body); }));
     await step(t, MINUTE);
-    expect([t.walks.length, shown(t), t.progress()?.state, t.whole("U-T")]).toEqual([1, [E(41)], "recovered", "disconnected"]);
+    // 本文を待つ間に繋がっても、切れている間に引いた一覧では確認しない（進み具合は、繋がった時に頼んだ次の回があるので running）。
     t.h.root.recordConnected(t.now.wallTimeMs);
+    t.bodies.set("w1", body);
+    release();
+    await t.drive();
+    expect([t.walks.length, shown(t), t.progress()?.state, t.whole("U-T")]).toEqual([1, [E(41)], "running", "disconnected"]);
     await step(t, MINUTE);
     expect([t.walks.length, t.progress()?.state, t.whole("U-T")]).toEqual([2, "recovered", null]);
   });
