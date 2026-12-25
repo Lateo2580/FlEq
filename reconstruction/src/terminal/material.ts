@@ -6,7 +6,7 @@ import type {
 import { attribute, children, first, localName, scalar, text } from "../decode-material/xml-read"; import { decodeMaterial } from "../decode-material/decode-material";
 import { cut, levelOf as floodLevel, validReportDateTime } from "../domains/flood/flood"; import { AREA_RANK, KIND_CLASS } from "../domains/tsunami/tsunami"; import { WARNING_TYPES } from "../domains/weather-current/weather-current";
 import { levelOf as landslideLevel } from "../domains/landslide/landslide"; import { BOUNDS, LIMITS, halfWidth } from "../domains/typhoon/typhoon";
-import { classifyHeadType } from "../runtime/unit-coverage"; import { controlDateTimeOf } from "../contracts-revision/version"; import { areaEntry, areaKeys } from "../units/weather-current/weather-current-public";
+import { kindOf } from "../domains/briefing/briefing"; import { classifyHeadType } from "../runtime/unit-coverage"; import { controlDateTimeOf } from "../contracts-revision/version"; import { areaEntry, areaKeys } from "../units/weather-current/weather-current-public";
 
 // P3-TO-AC01 (3)・RES-02: 端末の材料を owner の worker で 1 報に 1 回だけ作る。XML の生の文字を写すだけで、整形は端末の側。
 // 件数の上限は細分区域 188・津波予報区 66・観測点 1,024 の上に置く（RES-02）。無いと 1 報の材料が publisher の列を埋める。VPWP50 の riskRows はこの件数の上限の外で、十の位 4・5 の名前とどの段階の時間帯の帯も数で切らず（P3-TL19-D-CAP=A）、1 報の材料は電文の大きさに比例して ingress の 8 MiB で縛られ、端末の列の 1 単位の限りは QUEUE_BYTES の 1 MiB だけ（P3-TL19-AC04）。
@@ -232,6 +232,14 @@ const byLevel = (level: number | null): TerminalBandLevel => level === 5 ? "top"
 // 気象警報（2026 年の新しい区分）の Kind/Code: 十の位 3 が特別警報（L5）、4 が危険警報（L4）、0 が警報（L3、00 は解除）。1・2 は注意報で、レベルの付かないものも注意の段（Q-TO3-LEVEL）。
 // 全国の集約通報の表も同じ読み方で段にする（P3-TL8-AC01 (3)）。
 const weatherLevel = (code: string): TerminalBandLevel => /^3\d$/.test(code) ? "top" : /^4\d$/.test(code) ? "purple" : /^0[1-9]$/.test(code) ? "warning" : /^[12]\d$/.test(code) ? "caution" : "plain";
+// P4-TLT-AC05 (1)(2): 気象防災速報の段は情報タグで決める（在りかと表は briefing.ts の判定と同じ）。表に当たるタグが 1 つも無い報だけ EventID の頭の K も見る。無いとタグの欠けた記録的短時間大雨が色なしになる。
+function briefingLevel(material: DecodedMaterial, eventId: string | null): TerminalBandLevel {
+  if (material.headType === "VPOA50") return "purple";
+  const kinds = children(first(first(material.xml, "Head"), "Headline"), "Information").filter((node) => attribute(node, "type") === "情報タグ")
+    .flatMap((node) => children(node, "Item")).map((item) => kindOf(text(first(item, "Kind"), "Condition")));
+  if (kinds.includes("recordRain") || (kinds.every((kind) => kind === "unknown") && eventId?.startsWith("K") === true)) return "purple";
+  return kinds.includes("linearRainObserved") ? "warning" : "plain";
+}
 function shortLevel(unit: ShortUnit, material: DecodedMaterial, eventId: string | null, found: ReturnType<typeof scan>): Ranked {
   const { headType } = material;
   // 洪水予報の段は Head/Headline の「（河川）」の Information の Kind にある（flood.ts と同じ在りか。Body の Kind は文の種類）。
@@ -246,7 +254,8 @@ function shortLevel(unit: ShortUnit, material: DecodedMaterial, eventId: string 
     case "U-R": return ranked((code) => byLevel(floodLevel(code)));
     // 噴火警戒レベルの Kind/Code（11〜15 がレベル 1〜5）。噴火速報（VFVO56）は最も重い段で、段を電文の種類で決めるので理由の名前は無い。
     // レベルの無い火山は P3-TL6-D-CRATER=A・D-SOUND=A で 24・25 が top、23 が warning、22・36 が caution（P3-C9-NOTICE-LEVELS=C と同じ重さ）。
-    case "U-V": return headType === "VFVO56" ? { level: "top", name: null }
+    // 降灰予報（速報）は種類で注意の段（P4-TLT-AC05 (3)）。
+    case "U-V": return headType === "VFVO56" ? { level: "top", name: null } : headType === "VFVO54" ? { level: "caution", name: null }
       : ranked((code) => code === "15" || code === "14" || code === "24" || code === "25" ? "top" : code === "13" || code === "23" ? "warning" : code === "12" || code === "22" || code === "36" ? "caution" : "plain");
     // 南海トラフ地震臨時情報の InfoSerial/Name。解説情報（VYSE51・52）と調査終了は plain。
     // VYSE60 は InfoSerial の有無によらず警報の段で、段を電文の種類で決めるので理由の名前は無い（P3-TL6-D-VYSE60=A）。
@@ -255,8 +264,7 @@ function shortLevel(unit: ShortUnit, material: DecodedMaterial, eventId: string 
     // U-M の P3-C13-TORNADO-FACTS と同じ規則）。256 に届いた報は読まなかった Kind に発表がありうるので警報のまま。
     case "U-M": return { level: headType !== "VPHW50" && headType !== "VPHW51" ? "plain"
       : kinds.length > 0 && kinds.length < AREA_LIMIT && kinds.every(({ name, code }) => code === "0" || name === "なし") ? "plain" : "warning", name: null };
-    // 気象防災速報（記録的短時間大雨、VPOA50 と、その対応報で EventID が K の VPBS50。notification-gate の categoryOf と同じ読み）は紫。
-    case "U-B": return { level: headType === "VPOA50" || (headType === "VPBS50" && eventId?.startsWith("K") === true) ? "purple" : "plain", name: null };
+    case "U-B": return { level: briefingLevel(material, eventId), name: null };
     case "U-F": case "U-Y": return { level: "plain", name: null };
     default: { const unknown: never = unit; throw new Error(`unknown short unit ${String(unknown)}`); }
   }

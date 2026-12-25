@@ -345,7 +345,7 @@ function hypocenterLines(hypocenter: TerminalHypocenter, ctx: Ctx, extra: readon
 }
 
 // ---- 地震（AC06） ----
-// H08: 最大震度 5 弱以上か長周期地震動階級 2 以上は warning、4 は caution（通知の音の段と同じ境目）。
+// H08: 最大震度 5 弱以上か長周期地震動階級 2 以上は warning（通知の音の段と同じ境目）。最大震度 4 か階級 1 は caution（P4-TLT-AC05 (3)）。
 // 「5弱以上未入電」（値の字か、値が空で condition の字）は 5 弱に当てる（危ない側）。
 function seismicLevel(report: Extract<TerminalReport, { kind: "seismic" }>): TerminalBandLevel {
   if (report.head.infoType === "取消") return "cancel";
@@ -354,7 +354,7 @@ function seismicLevel(report: Extract<TerminalReport, { kind: "seismic" }>): Ter
   const lg = Number(nfkc(report.maxLgInt ?? ""));
   if (rank === INTENSITY_ORDER.indexOf("7")) return "top";
   if (rank >= INTENSITY_ORDER.indexOf("5弱") || lg >= 2) return "warning";
-  return rank === INTENSITY_ORDER.indexOf("4") ? "caution" : "plain";
+  return rank === INTENSITY_ORDER.indexOf("4") || lg === 1 ? "caution" : "plain";
 }
 // 区域の段の値（AC06 (3)）: 値が文字ならその字、値が空なら condition の字、要素も condition も無ければ「不明」。区域の行は落とさない。
 const areaIntensity = (maxInt: string | null, condition: string | null): string =>

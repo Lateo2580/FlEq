@@ -143,6 +143,17 @@ describe("P3-TL8-T04 前と同じ全国の集約通報を出さない", () => {
     await h.output.close();
   });
 
+  // P4-TLT-T07（今の決まりを守る、AC05 (5)）
+  it("予報区の数が同じで名前が 1 つ違う報と、名前が同じで種類だけ違う報は、もう 1 度出る", async () => {
+    const h = harness();
+    const send = (id: string, name: string, code: string, ...areas: string[]) => {
+      h.output.sink.inputDone(inputDoneOf(id, vpws50(layerOf(...areas.map((area) => item(area, kind(name, code)))))));
+      return shown(h.lines).length;
+    };
+    expect([send("a", "波浪警報", "07", "宗谷地方", "根室地方"), send("b", "波浪警報", "07", "宗谷地方", "釧路地方"), send("c", "暴風警報", "05", "宗谷地方", "釧路地方")]).toEqual([1, 2, 3]);
+    await h.output.close();
+  });
+
   it("その入力の通知の intent がある返信は前と同じでも出て、回線の切断と回復、取り直しの返信の後は前と同じ報が出ない", async () => {
     const h = harness();
     h.attach();

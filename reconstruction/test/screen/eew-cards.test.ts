@@ -178,6 +178,12 @@ describe("P4-EEW2-T04 AC09: the chips and texts of the area rows", () => {
     expect(areaOf(of("760")).slice(0, 2)).toEqual(["chip-small-i5m", "5弱以上"]);
   });
 
+  // P4-TLT-T07（今の決まりを守る、AC05 (5)）
+  it("弱い順に届いた区域を強い順に並べる", async () => {
+    const [card] = await cardsOf([synth(1, { areas: [["622", "3", "3"], ["632", "4", "4"], ["631", "5-", "5-"]] })]);
+    expect(areaRows(card).map((row) => areaOf(row)[1])).toEqual(["5弱", "4", "3"]);
+  });
+
   it("予想震度 0 ちょうどの区域は実線の枠の「0」、段が不明の区域は破線の「不明」", async () => {
     const [card] = await cardsOf([synth(1, { areas: [["622", "4", "4"], ["632", "0", "0"], ["631", "不明", "不明"]] })]);
     expect(areaRows(card).map((row) => areaOf(row).slice(0, 2))).toEqual([["chip-small-i4", "4"], ["chip-small-zero", "0"], ["chip-small-pending", "不明"]]);

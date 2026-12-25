@@ -75,7 +75,7 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
     ["U-N", "selected_xml/74_01_07_200512_VYSE50.xml", "plain"],
     ["U-M", "19_01_01_091210_VPHW50.xml", "warning"], ["U-M", "29_01_01_140129_VPZI50.xml", "plain"], ["U-M", "32-35_09_02_220316_VXSE56.xml", "cancel"],
     ["U-B", "phase6b_VPOA50_JPDE202608201757_202608201757.xml", "purple"], ["U-B", "phase6b_VPBS50_KJPDE202608201757_202608201757.xml", "purple"],
-    ["U-B", "82_01_01_260324_VPBS50.xml", "plain"],
+    ["U-B", "82_01_01_260324_VPBS50.xml", "warning"],
     ["U-F", "81_01_01_260129_VPWP50.xml", "plain"], ["U-Y", "10_04_03_170913_VPTW60.xml", "plain"],
   ];
   it("AC09 (2) の表の各行の例の fixture の帯の段が表のとおり", () => {
