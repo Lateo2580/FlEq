@@ -1749,12 +1749,13 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
     e.moveTo(T0 + 2 * MINUTE);
     expect(recoveredTitles(await e.recover([cancel]))).toEqual([`${title}（再取得）`]);
     expect(title).toContain(" 取消");
-    // (f) 段の下がり。その後の live の警報は、取り直しで出した報と比べて引き上げになる。
+    // (f) 段の下がり。その後の live の警報は、電文に前の区分が無いので引き上げの行を出さない（端末は取り直した報と比べない、P4-TLT-AC01 (1)）。
     const f = await trWorld(T0);
     await f.live(trForecast(A, T0, "51"));
     f.moveTo(T0 + 2 * MINUTE);
     expect(recoveredTitles(await f.recover([trForecast(A, T0 + MINUTE, "62")]))).toEqual([AGAIN]);
-    expect((await f.live(trForecast(A, f.t.now.wallTimeMs, "51"))).filter((line) => line.includes("津波警報に引き上げ"))).toHaveLength(1);
+    const raised = await f.live(trForecast(A, f.t.now.wallTimeMs, "51"));
+    expect([raised.filter((line) => line.includes("津波警報に引き上げ")), recoveredTitles(raised)]).toEqual([[], ["津波警報"]]);
     // (g) 地震 A の警報と「A B」の警報解除を同じ採用で採る。
     const g = await (await trWorld(T0 + 2 * MINUTE)).recover([trForecast(A, T0, "51"), trForecast(`${A} 20991231000802`, T0 + MINUTE, "50")]);
     expect([recoveredTitles(g), g.some((line) => line.includes("警報解除"))]).toEqual([[AGAIN], true]);
@@ -1807,13 +1808,13 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
       // 記録なしで 1
       { name: "大雨特別警報", texts: [L5], titles: [`${WEATHER}（再取得）`] },
       { name: "噴火警戒レベル 5", texts: [volcano], titles: ["噴火警報・予報 箱根山（再取得）"] },
-      { name: "洪水のレベル 5", texts: [flood], titles: ["指定河川洪水予報 最上川（再取得）"] },
+      { name: "洪水のレベル 5", texts: [flood], titles: ["最上川中流レベル５氾濫特別警報（再取得）"] },
       { name: "土砂のレベル 5", texts: [landslide], titles: ["宗谷地方土砂災害警報・注意報（再取得）"] },
-      { name: "巨大地震警戒", texts: [alert], titles: ["南海トラフ地震臨時情報（再取得）"] },
+      { name: "巨大地震警戒", texts: [alert], titles: ["南海トラフ地震臨時情報（巨大地震警戒）（再取得）"] },
       { name: "後発地震注意情報", texts: [nankaiXml("80_01_01_240821_VYSE60")], titles: ["北海道・三陸沖後発地震注意情報（再取得）"] },
       { name: "前の区分が特別警報の危険警報", texts: [LOWER], titles: [`${WEATHER}（再取得）`] },
       // live の後で 1
-      { name: "洪水 5 → 3", live: [flood], texts: [uwText("16_11_02_260312_VXKO50").replace(/<Code>51<\/Code>/g, "<Code>31</Code>")], titles: ["指定河川洪水予報 最上川（再取得）"] },
+      { name: "洪水 5 → 3", live: [flood], texts: [uwText("16_11_02_260312_VXKO50").replace(/<Code>51<\/Code>/g, "<Code>31</Code>")], titles: ["最上川中流レベル５氾濫特別警報（再取得）"] },
       { name: "噴火 5 → 3", live: [volcano], texts: [timed(volcano.replaceAll("<Code>15</Code>", "<Code>13</Code>"), "2020-05-22T14:26:00+09:00")], titles: ["噴火警報・予報 箱根山（再取得）"] },
       { name: "全国の報が下げる（端末の最後の表と同じ）", live: [lowered("06:40"), L5], texts: [lowered("07:00")], titles: [NATIONWIDE] },
       // P4-WH-T03 (c)（P4-WH-AC07 (7)）: 解除済みの特別警報が、全国の報の値から戻って 1 回知らせる。
@@ -1838,9 +1839,9 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
       { name: "下がった後の、古い全国の特別警報の表", live: [LOWER], texts: [BASE], titles: [] },
       { name: "対象の段の区域が全部負けた全国の表（AC02 の (iv)）", live: [L5, ishikawa], texts: [itemAt(lowered("07:00"), "170000", special)], titles: [] },
       // 南海トラフ
-      { name: "調査中と巨大地震警戒を同じ採用で", texts: [investigating, alert], titles: ["南海トラフ地震臨時情報（再取得）"] },
+      { name: "調査中と巨大地震警戒を同じ採用で", texts: [investigating, alert], titles: ["南海トラフ地震臨時情報（巨大地震警戒）（再取得）"] },
       { name: "期限の切れた巨大地震警戒", texts: [alert], at: atOf(alert) + 15 * DAY_MS, titles: [] },
-      { name: "live の警戒の翌日の注意", live: [alert], texts: [advisory], at: atOf(alert) + 2 * DAY_MS, titles: ["南海トラフ地震臨時情報（再取得）"] },
+      { name: "live の警戒の翌日の注意", live: [alert], texts: [advisory], at: atOf(alert) + 2 * DAY_MS, titles: ["南海トラフ地震臨時情報（巨大地震注意）（再取得）"] },
       { name: "live の警戒の翌日の、取り直す時には期限の切れた注意", live: [alert], texts: [advisory], at: atOf(alert) + 9 * DAY_MS, titles: [] },
     ];
     const results: [string, readonly string[], string | null][] = [];

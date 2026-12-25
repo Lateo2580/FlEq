@@ -4,30 +4,33 @@ import type {
   TerminalBandLevel, TerminalGist, TerminalHead, TerminalHypocenter, TerminalIntensityArea, TerminalReport, TerminalTsunamiArea, TerminalTsunamiStation, TerminalValue,
 } from "../../contracts/p3-terminal-output.types"; import type { TsunamiAreaClass } from "../../contracts/p3-tsunami-unit.types";
 import { attribute, children, first, localName, scalar, text } from "../decode-material/xml-read"; import { decodeMaterial } from "../decode-material/decode-material";
-import { cut, levelOf as floodLevel, validReportDateTime } from "../domains/flood/flood"; import { AREA_RANK, KIND_CLASS, kindCodeOf } from "../domains/tsunami/tsunami"; import { WARNING_TYPES } from "../domains/weather-current/weather-current";
-import { levelOf as landslideLevel } from "../domains/landslide/landslide"; import { BOUNDS, LIMITS, halfWidth } from "../domains/typhoon/typhoon";
-import { kindOf } from "../domains/briefing/briefing"; import { classifyHeadType } from "../runtime/unit-coverage"; import { controlDateTimeOf } from "../contracts-revision/version"; import { areaEntry, areaKeys } from "../units/weather-current/weather-current-public"; import { UNREAD_TEXT } from "../units/unreadable";
+import { cut, levelOf as floodLevel, parseFlood, validReportDateTime } from "../domains/flood/flood"; import { AREA_RANK, KIND_CLASS, kindCodeOf, parseTsunami } from "../domains/tsunami/tsunami"; import { WARNING_TYPES } from "../domains/weather-current/weather-current";
+import { levelOf as landslideLevel, parseLandslide } from "../domains/landslide/landslide"; import { BOUNDS, LIMITS, halfWidth, parseTyphoon } from "../domains/typhoon/typhoon";
+import { parseLocalBulletins } from "../domains/local-bulletins/local-bulletins"; import { parseNankai } from "../domains/nankai/nankai"; import { parseSeismic } from "../domains/seismic/seismic"; import { parseVolcano } from "../domains/volcano/volcano"; import { inspect } from "../domains/weather-timeseries/weather-timeseries";
+import { kindOf, parseBriefing } from "../domains/briefing/briefing"; import { classifyHeadType } from "../runtime/unit-coverage"; import { controlDateTimeOf } from "../contracts-revision/version"; import { areaEntry, areaKeys } from "../units/weather-current/weather-current-public"; import { ADDITION_SITE, UNREAD_TEXT } from "../units/unreadable";
 
 // P3-TO-AC01 (3)・RES-02: 端末の材料を owner の worker で 1 報に 1 回だけ作る。XML の生の文字を写すだけで、整形は端末の側。
 // 件数の上限は細分区域 188・津波予報区 66・観測点 1,024 の上に置く（RES-02）。無いと 1 報の材料が publisher の列を埋める。VPWP50 の riskRows はこの件数の上限の外で、十の位 4・5 の名前とどの段階の時間帯の帯も数で切らず（P3-TL19-D-CAP=A）、1 報の材料は電文の大きさに比例して ingress の 8 MiB で縛られ、端末の列の 1 単位の限りは QUEUE_BYTES の 1 MiB だけ（P3-TL19-AC04）。
 const AREA_LIMIT = 256, STATION_LIMIT = 1024, TEXT_LIMIT = 4096;
+// P4-TLT-RES-02: 列の見積もりに数えない値（uncounted）の字の長さと、1 報の地震の数。
+const UNCOUNTED_TEXT = 64, QUAKE_LIMIT = 4;
 
 type Budget = { left: number; omitted: number };
 
 // RES-02: 文字列は 4,096 字まで（越えた分は … にし、omitted には数えない）。
-function clip(value: string | null): string | null {
-  return value == null || value.length <= TEXT_LIMIT ? value : `${value.slice(0, TEXT_LIMIT - 1)}…`;
+function clip(value: string | null, limit = TEXT_LIMIT): string | null {
+  return value == null || value.length <= limit ? value : `${value.slice(0, limit - 1)}…`;
 }
-const read = (parent: XmlElement | null, name: string): string | null => clip(text(parent, name));
+const read = (parent: XmlElement | null, name: string, limit = TEXT_LIMIT): string | null => clip(text(parent, name), limit);
 const take = (budget: Budget): boolean => {
   if (budget.left > 0) { budget.left -= 1; return true; }
   budget.omitted += 1;
   return false;
 };
 
-function value(node: XmlElement | null): TerminalValue | null {
-  return node == null ? null : { raw: clip(scalar(node)) ?? "",
-    description: clip(attribute(node, "description")), condition: clip(attribute(node, "condition")) };
+function value(node: XmlElement | null, limit = TEXT_LIMIT): TerminalValue | null {
+  return node == null ? null : { raw: clip(scalar(node), limit) ?? "",
+    description: clip(attribute(node, "description"), limit), condition: clip(attribute(node, "condition"), limit) };
 }
 
 function head(material: DecodedMaterial): TerminalHead {
@@ -43,16 +46,15 @@ function head(material: DecodedMaterial): TerminalHead {
 }
 
 // 座標の選び方は U-E の facts.report と同じ（type が「震源位置（度分）」でないものを先に採る）。
-function hypocenter(earthquake: XmlElement | null): TerminalHypocenter | null {
-  if (earthquake == null) return null;
+function hypocenter(earthquake: XmlElement, limit = TEXT_LIMIT): TerminalHypocenter {
   const area = first(first(earthquake, "Hypocenter"), "Area");
   const coordinates = children(area, "Coordinate");
-  return { name: read(area, "Name"),
-    coordinate: value(coordinates.find((node) => attribute(node, "type") !== "震源位置（度分）") ?? coordinates[0] ?? null),
-    magnitude: value(first(earthquake, "Magnitude")) };
+  return { name: read(area, "Name", limit),
+    coordinate: value(coordinates.find((node) => attribute(node, "type") !== "震源位置（度分）") ?? coordinates[0] ?? null, limit),
+    magnitude: value(first(earthquake, "Magnitude"), limit) };
 }
 
-function seismic(material: DecodedMaterial, body: XmlElement | null): TerminalReport {
+function seismic(material: DecodedMaterial, body: XmlElement | null, unread: boolean): TerminalReport {
   const observation = first(first(body, "Intensity"), "Observation");
   const budget: Budget = { left: AREA_LIMIT, omitted: 0 };
   const areas: TerminalIntensityArea[] = [];
@@ -64,25 +66,36 @@ function seismic(material: DecodedMaterial, body: XmlElement | null): TerminalRe
   const heading = head(material), earthquake = first(body, "Earthquake");
   // P3-TL-AC06 (4): 発生の時刻。震源の情報は OriginTime、震度速報（VXSE51）には震源が無いので Head/TargetDateTime。
   const origin = read(earthquake, "OriginTime") ?? (material.headType === "VXSE51" ? read(first(material.xml, "Head"), "TargetDateTime") : null);
-  return { kind: "seismic", head: heading, hypocenter: hypocenter(earthquake),
+  return { kind: "seismic", head: heading, hypocenter: earthquake == null ? null : hypocenter(earthquake),
     maxInt: read(observation, "MaxInt"), maxIntCondition: clip(attribute(first(observation, "MaxInt"), "condition")),
     maxLgInt: read(observation, "MaxLgInt"), originDateTimeRaw: origin, areas, forecastComment: read(first(comments, "ForecastComment"), "Text"),
-    uri: read(comments, "URI"), text: read(body, "Text"), omitted: budget.omitted };
+    uri: read(comments, "URI"), text: read(body, "Text"), omitted: budget.omitted, ...unread ? { unread: true as const } : {} };
 }
 
+// P4-TLT-AC01 (5): 種別の番号から区分の名前を引く表。番号は判定と同じコード表から取り、ここに写さない。71〜73 は同じ名前（P4-TSR-D-KIND-TABLE）。
+const KIND_NAME: ReadonlyMap<string | null, string> = new Map(["津波なし", "警報解除", "津波警報", "大津波警報", "大津波警報：発表", "津波注意報解除", "津波注意報", "津波予報（若干の海面変動）"]
+  .map((name) => [kindCodeOf(null, name), name]));
+const kindNameOf = (kind: XmlElement | null): string | null => {
+  const code = text(kind, "Code");
+  return KIND_NAME.get(KIND_CLASS.get(code ?? "") === "forecast" ? "71" : code) ?? null;
+};
+
 function tsunamiArea(item: XmlElement, stations: Budget): TerminalTsunamiArea {
-  const firstHeight = first(item, "FirstHeight");
+  const firstHeight = first(item, "FirstHeight"), maxHeight = first(item, "MaxHeight"), category = first(item, "Category");
+  const kind = first(category, "Kind"), last = first(category, "LastKind"), kindName = read(kind, "Name");
   const tides: { name: string; highTideDateTimeRaw: string | null }[] = [];
   for (const station of children(item, "Station")) {
     const highTide = read(station, "HighTideDateTime");
     if (highTide != null && take(stations)) tides.push({ name: read(station, "Name") ?? "", highTideDateTimeRaw: highTide });
   }
-  return { kindName: read(first(first(item, "Category"), "Kind"), "Name"), name: read(first(item, "Area"), "Name") || UNREAD_TEXT, // P4-TSR-AC01 (5)
-    height: value(first(first(item, "MaxHeight"), "TsunamiHeight")), arrivalTimeRaw: read(firstHeight, "ArrivalTime"),
-    arrivalCondition: read(firstHeight, "Condition"), stations: tides };
+  return { kindName, name: read(first(item, "Area"), "Name") || UNREAD_TEXT, // P4-TSR-AC01 (5)
+    height: value(first(maxHeight, "TsunamiHeight")), arrivalTimeRaw: read(firstHeight, "ArrivalTime"),
+    arrivalCondition: read(firstHeight, "Condition"), stations: tides,
+    uncounted: { kindName: kindName ? null : kindNameOf(kind), lastKindName: read(last, "Name", UNCOUNTED_TEXT) || kindNameOf(last),
+      estimating: text(maxHeight, "Condition")?.includes("推定中") === true } };
 }
 
-function tsunami(material: DecodedMaterial, body: XmlElement | null): TerminalReport {
+function tsunami(material: DecodedMaterial, body: XmlElement | null, unread: boolean): TerminalReport {
   const root = first(body, "Tsunami");
   // RES-02 の観測点 1,024 は、観測した観測点（Observation）と満潮時刻を持つ観測点（Forecast と Estimation の Item/Station）で分け合う
   // （1 報の観測点の材料の合計を 1 つの上限で縛る）。観測した津波を先に残すので Observation から読む（P4-TOUT-AC08）。区域と推定区域はそれぞれ 256。
@@ -98,9 +111,12 @@ function tsunami(material: DecodedMaterial, body: XmlElement | null): TerminalRe
   }
   const areas = children(first(root, "Forecast"), "Item").flatMap((item) => take(areaBudget) ? [tsunamiArea(item, stationBudget)] : []);
   const estimations = children(first(root, "Estimation"), "Item").flatMap((item) => take(estimationBudget) ? [tsunamiArea(item, stationBudget)] : []);
-  return { kind: "tsunami", head: head(material), hypocenter: hypocenter(first(body, "Earthquake")), areas, stations, estimations,
+  const quakes = children(body, "Earthquake"), originTime = (quake: XmlElement | null): string | null => read(quake, "OriginTime", UNCOUNTED_TEXT);
+  return { kind: "tsunami", head: head(material), hypocenter: quakes.length === 0 ? null : hypocenter(quakes[0]), areas, stations, estimations,
+    uncounted: { originTimeRaw: originTime(quakes[0] ?? null),
+      hypocenters: quakes.slice(1, QUAKE_LIMIT).map((quake) => ({ ...hypocenter(quake, UNCOUNTED_TEXT), originTimeRaw: originTime(quake) })), ...unread ? { unread: true as const } : {} },
     warningComment: read(first(first(body, "Comments"), "WarningComment"), "Text"), text: read(body, "Text"),
-    omitted: areaBudget.omitted + stationBudget.omitted + estimationBudget.omitted };
+    omitted: areaBudget.omitted + stationBudget.omitted + estimationBudget.omitted + Math.max(0, quakes.length - QUAKE_LIMIT) };
 }
 
 // ---- 短い形（AC09、spec §5.4）----
@@ -127,14 +143,16 @@ const RELEASE_LAYER = "気象警報・注意報（市町村等をまとめた地
 const RELEASE_TOTAL = 512, RELEASE_NAME = 32;
 type ReleaseRows = { rows: Map<string, { label: string; areas: string[]; item: XmlElement }>; items: Budget; placed: number; others: number };
 const fits = (value: string | null): value is string => value != null && value !== "" && value.length <= RELEASE_NAME;
-// others は区域を全部は出せなかった Item の数で、Item ごとに 1 回だけ数える（AC02 (3)）。
-function release(item: XmlElement, found: ReleaseRows): void {
+// others は区域を全部は出せなかった Item の数で、Item ごとに 1 回だけ数える（AC02 (3)）。wanted は行にする Kind を選ぶ。kids は名前で子を選ぶ読み方。
+type Kids = (parent: XmlElement | null, name: string) => readonly XmlElement[];
+const childText = (kids: Kids, parent: XmlElement | null, name: string): string | null => { const node = kids(parent, name)[0]; return node == null ? null : clip(scalar(node)); };
+function collect(item: XmlElement, found: ReleaseRows, kids: Kids, wanted: (kind: XmlElement) => boolean): void {
   if (!take(found.items)) return;
-  const area = read(first(item, "Area"), "Name");
+  const area = childText(kids, kids(item, "Area")[0] ?? null, "Name");
   let lost = false;
-  for (const kind of children(item, "Kind")) {
-    if (read(kind, "Status") !== "解除") continue;
-    const code = read(kind, "Code"), label = read(kind, "Name");
+  for (const kind of kids(item, "Kind")) {
+    if (!wanted(kind)) continue;
+    const code = childText(kids, kind, "Code"), label = childText(kids, kind, "Name");
     if (!fits(area) || code == null || !/^[0-9]{2}$/.test(code) || !fits(label)) { lost = true; continue; }
     const row = found.rows.get(code);
     // 1 つの Item が同じ Code の Kind を 2 つ持っても区域は 1 回（P3-TL8-AC02 (2) と同じ）。
@@ -174,7 +192,7 @@ function scan(body: XmlElement | null, withRisks = false, withReleased = false):
     else if (name === "Kind" && found.kinds.length < AREA_LIMIT) found.kinds.push({ name: read(node, "Name"), code: read(node, "Code"), status: read(node, "Status") });
     else if (name === "InfoSerial" && found.serialName == null) found.serialName = read(node, "Name");
     else if (name === "TyphoonNamePart" && found.typhoon == null) found.typhoon = node;
-    else if (name === "Item" && found.released != null && layer === RELEASE_LAYER) release(node, found.released);
+    else if (name === "Item" && found.released != null && layer === RELEASE_LAYER) collect(node, found.released, children, (kind) => read(kind, "Status") === "解除");
     else if (name === "Significancy" && found.risks != null && (place === "base" || place === "local")) {
       // Code は並べるかと並べる順だけに使い、出す字は電文の type と Name（端末が Name を NFKC で半角に読み替える。P3-TL20-D-SERIES-SAME=A）。同じ Code なら電文で先の組を残す。
       const type = attribute(node, "type"), label = read(node, "Name"), code = read(node, "Code");
@@ -232,6 +250,37 @@ const byLevel = (level: number | null): TerminalBandLevel => level === 5 ? "top"
 // 気象警報（2026 年の新しい区分）の Kind/Code: 十の位 3 が特別警報（L5）、4 が危険警報（L4）、0 が警報（L3、00 は解除）。1・2 は注意報で、レベルの付かないものも注意の段（Q-TO3-LEVEL）。
 // 全国の集約通報の表も同じ読み方で段にする（P3-TL8-AC01 (3)）。
 const weatherLevel = (code: string): TerminalBandLevel => /^3\d$/.test(code) ? "top" : /^4\d$/.test(code) ? "purple" : /^0[1-9]$/.test(code) ? "warning" : /^[12]\d$/.test(code) ? "caution" : "plain";
+// 気象警報・注意報の判定（weather-current.ts の elements・attribute）は、接頭辞の無い要素だけを読み、属性の名前の大文字と小文字を分けない。同じ読み方にしないと、判定では解除の区域がレベル 4 の行に残る。土砂（VPWW56）の判定は xml-read.ts の children で読む。
+const plainChildren: Kids = (parent, name) => children(parent, name).filter((node) => node.name === name);
+// P4-TLT-AC04 (1): 市町村等の層で今出ているレベル 4・5 のうち、見出し文にも段の理由にも名前の無い種類の区域。無いと、レベル 5 の陰でレベル 4 になった市町村が端末のどこにも出ない。
+// 上限は区域の延べ 512 と名前の 32 字だけ（P4-TLT-RES-01）。told は空白を除いて比べる（見出し文の字は端末で空白を詰める）。
+const TOWN_LAYER = "気象警報・注意報（市町村等）", bare = (value: string | null): string => (value ?? "").replace(/\s+/g, "");
+function severeRows(root: XmlElement, kids: Kids, headline: string | null, reason: string | null): NonNullable<Extract<TerminalReport, { kind: "short" }>["severe"]> | null {
+  const found: ReleaseRows = { rows: new Map(), items: { left: Infinity, omitted: 0 }, placed: 0, others: 0 }, told = `${bare(headline)}\n${bare(reason)}`;
+  const layers = kids(kids(root, "Body")[0] ?? null, "Warning").filter((node) => node.attributes.some((item) => (kids === plainChildren ? item.name.toLowerCase() : item.name) === "type" && item.value.trim() === TOWN_LAYER));
+  for (const layer of layers) for (const item of kids(layer, "Item")) collect(item, found, kids, (kind) => {
+    const code = childText(kids, kind, "Code"), status = childText(kids, kind, "Status"), name = bare(childText(kids, kind, "Name"));
+    return code != null && /^[34]\d$/.test(code) && (status == null || !NOT_CURRENT.has(status)) && (name === "" || !told.includes(name));
+  });
+  return found.rows.size === 0 && found.others === 0 ? null
+    : { rows: [...found.rows].sort(([left], [right]) => left < right ? -1 : 1).map(([, { label, areas }]) => ({ label, areas })), others: found.others };
+}
+// P4-TLT-AC03 (2)(4): Head/Title を題にした報でも題の後ろに残す名前。洪水は、今の対象が見出しの河川の一覧に在り、題にも見出し文にも無い時だけ（観測所の名前は残さない、P4-TLT-D-FLOOD-RIVER）。熱中症は本文の「この情報は、○○を対象とした」の○○（32 字まで）。
+function besideOf(material: DecodedMaterial, heading: TerminalHead, target: string | null, body: XmlElement | null): string | null {
+  if (material.headType === "VPFT50") return heading.infoType === "取消" ? null : /この情報は、([^。\n]{1,32}?)を対象とした/.exec(text(first(body, "Comment"), "Text") ?? "")?.[1] ?? null;
+  if (!material.headType.startsWith("VXKO") || target == null || bare(target) === "" || `${bare(heading.title)}\n${bare(heading.headline)}`.includes(bare(target))) return null;
+  const rivers = children(first(first(material.xml, "Head"), "Headline"), "Information").filter((node) => attribute(node, "type")?.endsWith("（河川）") === true)
+    .flatMap((node) => children(node, "Item")).flatMap((item) => children(item, "Areas")).flatMap((areas) => children(areas, "Area"));
+  return rivers.some((area) => read(area, "Name") === target) ? target : null;
+}
+// P4-TLT-AC04 (2)・D-UNREAD-SOURCE=A: その報 1 通の本文を判定と同じ関数で読み、読めなかった所の印が付くか。記録の印は前の報から引き継ぐので使わない。時系列の付加事項だけの印は数えない（実配信の時系列の多くに付く）。
+// U-W と緊急地震速報の読みは印を持たない。
+const PARSERS = { "U-Q": parseSeismic, "U-T": parseTsunami, "U-F": inspect, "U-L": parseLandslide, "U-R": parseFlood, "U-B": parseBriefing, "U-M": parseLocalBulletins,
+  "U-Y": parseTyphoon, "U-V": parseVolcano, "U-N": parseNankai, "U-W": () => null } satisfies Record<Exclude<RuntimeUnitId, "U-E">, unknown>;
+function unreadIn(material: DecodedMaterial, unit: Exclude<RuntimeUnitId, "U-E">): boolean {
+  const parsed = PARSERS[unit](material);
+  return parsed?.kind === "accepted" && parsed.candidate.unreadable?.parts.some((part) => part.site !== ADDITION_SITE) === true;
+}
 // P4-TLT-AC05 (1)(2): 気象防災速報の段は情報タグで決める（在りかと表は briefing.ts の判定と同じ）。表に当たるタグが 1 つも無い報だけ EventID の頭の K も見る。無いとタグの欠けた記録的短時間大雨が色なしになる。
 function briefingLevel(material: DecodedMaterial, eventId: string | null): TerminalBandLevel {
   if (material.headType === "VPOA50") return "purple";
@@ -375,7 +424,7 @@ function gistOf(material: DecodedMaterial, body: XmlElement | null): TerminalGis
   }
   return null;
 }
-function short(material: DecodedMaterial, unit: ShortUnit, body: XmlElement | null): TerminalReport {
+function short(material: DecodedMaterial, unit: ShortUnit, body: XmlElement | null, unread: boolean): TerminalReport {
   const heading = head(material);
   const cancel = heading.infoType === "取消";
   // P3-TL8-AC01: 全国の集約通報は対象を「全国」にする（Body の最初の Area/Name は使わない）。府県予報区等の層がある取消でない報は、段と表を層だけから決めて scan を省く（AC05 (1)）。
@@ -385,12 +434,13 @@ function short(material: DecodedMaterial, unit: ShortUnit, body: XmlElement | nu
     const table = nationalTable(layer);
     return { kind: "short", unit, head: heading, target: "全国", level: table.level, reason: null, cancelText: null, monthly: null, flash: null, national: table.national, risks: null, riskRows: null, released: null, probability: null };
   }
-  const found = scan(body, unit === "U-F" && material.headType === "VPWP50" && !cancel, /^VPWW(5[5-9]|6[01])$/.test(material.headType) && !cancel);
+  const alerts = /^VPWW(5[5-9]|6[01])$/.test(material.headType) && !cancel, found = scan(body, unit === "U-F" && material.headType === "VPWP50" && !cancel, alerts);
   // Head の Title に全国の活火山を含む VFVO51。EventID 900 は「その他の火山」の番号でもあるので使わない（P3-TL3-D-DETECT）。
   const monthly = material.headType === "VFVO51" && heading.title?.includes("全国の活火山") === true;
   const { level, name } = cancel ? { level: "cancel" as const, name: null } : monthly ? { level: "plain" as const, name: null } : shortLevel(unit, material, heading.eventId, found);
-  const gist = cancel ? null : gistOf(material, body);
-  return { kind: "short", unit, head: heading, target: monthly ? "全国の活火山" : nationwide ? "全国" : unit === "U-N" ? null : (unit === "U-Y" ? typhoonLabel(found.typhoon) : null) ?? found.target, level, reason: RANK[level] >= RANK.warning ? name : null, ...gist == null ? {} : { gist },
+  const gist = cancel ? null : gistOf(material, body), reason = RANK[level] >= RANK.warning ? name : null;
+  const beside = besideOf(material, heading, found.target, body), severe = alerts ? severeRows(material.xml, unit === "U-W" ? plainChildren : children, heading.headline, reason) : null;
+  return { kind: "short", unit, head: heading, target: monthly ? "全国の活火山" : nationwide ? "全国" : unit === "U-N" ? null : (unit === "U-Y" ? typhoonLabel(found.typhoon) : null) ?? found.target, level, reason, ...gist == null ? {} : { gist }, ...beside == null ? {} : { beside }, ...severe == null ? {} : { severe }, ...unread ? { unread: true as const } : {},
     // 取消の文は取消の報だけ読む（P3-TL3-AC05 (4)）。read は Body の直下の子だけを見るので VolcanoInfo の中の Text は読まない。
     cancelText: cancel ? read(body, "Text") : null, monthly: monthly && !cancel ? monthlyTable(body) : null,
     flash: material.headType === "VFVO56" && !cancel ? flashBody(body) : null, national: null, risks: found.risks == null ? null : [...found.risks.values()].map(({ type, name, code }) => ({ type, name, code })),
@@ -401,12 +451,12 @@ function short(material: DecodedMaterial, unit: ShortUnit, body: XmlElement | nu
 // P3-TO-AC01 (2)・D-ORIGIN: 端末に出すのは live か replay の報と、採用の時に選んだ取り直しの報だけ（P4-TR-AC01）。U-E は facts.report を使うので作らない。
 function terminalReport(material: DecodedMaterial, unit: RuntimeUnitId, adopted = false): TerminalReport | null { // adopted: 採用の時に出すと決めた取り直しの報（P4-TR-D-PATH=A）
   if (material.origin === "recovery" && !adopted) return null;
-  const body = first(material.xml, "Body");
+  if (unit === "U-E") return null;
+  const body = first(material.xml, "Body"), unread = unreadIn(material, unit);
   switch (unit) {
-    case "U-E": return null;
-    case "U-Q": return seismic(material, body);
-    case "U-T": return tsunami(material, body);
-    default: return short(material, unit, body);
+    case "U-Q": return seismic(material, body, unread);
+    case "U-T": return tsunami(material, body, unread);
+    default: return short(material, unit, body, unread);
   }
 }
 

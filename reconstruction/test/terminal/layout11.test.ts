@@ -342,6 +342,25 @@ describe("P3-TL11 時系列情報の種類の材料と束の描画", () => {
     vi.useRealTimers();
     expect(s.lines.slice(2, -1)).toEqual(["風危険度（警報級）　波危険度（注意報級）"]);
   });
+  // P4-TLT-T05（受入条件、P4-TLT-AC04 (2)。合成）
+  it("P4-TLT-T05 読めなかった所のある別の官署の報を含む束は末尾の行のすぐ上に 1 行を出し、付加事項だけの報と、正常な報に替わった後の束には出ない", async () => {
+    const UNREAD = "内容の一部を処理できませんでした", addition = (xml: string) => xml.replace("</Significancy>", "</Significancy><Addition><Note>突風</Note></Addition>");
+    const broken = tsOf("宗谷", undefined, undefined, undefined, (xml) => xml.replace("<Kind>", "<Kind><X/>")), extra = tsOf("宗谷", undefined, undefined, undefined, addition);
+    expect(terminal()([reportUnit(broken)]).slice(-2)).toEqual([UNREAD, "VPWP50 ・ 宗谷地方気象台"]);
+    expect(terminal()([reportUnit(extra)])).toEqual(terminal()([reportUnit(tsOf("宗谷"))]));
+    const bundle = async (...reports: readonly Short[]): Promise<string[]> => {
+      vi.useFakeTimers();
+      vi.setSystemTime(at(11, 0, 0));
+      const s = sink();
+      reports.forEach((report, index) => { s.output.sink.inputDone(inputDoneOf(`u${index}`, report, [uf(`normal/VPWP50/${report.head.publishingOffice}`, `u${index}`)])); });
+      await s.output.close();
+      vi.useRealTimers();
+      return s.lines;
+    };
+    expect(await bundle(tsOf("上川"), broken)).toEqual(["", band(`${TS_TITLE} 2件`, "11:00:00"), KINDS_80, UNREAD, "VPWP50 ・ 2 官署"]);
+    expect(await bundle(tsOf("上川"), extra)).not.toContain(UNREAD);
+    expect(await bundle(tsOf("上川"), broken, tsOf("宗谷"))).not.toContain(UNREAD);
+  });
   it("T04 (b) どの報も risks が空なら帯と末尾の行だけ", () => {
     expect(terminal()([unit(2, 2, [])])).toEqual(["", band(`${TS_TITLE} 2件`, "11:00:00"), "VPWP50 ・ 2 官署"]);
   });

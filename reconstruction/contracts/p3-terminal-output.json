@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6c0fcf6019eca446611ae3df729d70b52ee5e298",
-    "sha256": "e0e3a9ebfb84e9552108278d3a774bbc765a91a9c7fc8933fc4cd3a3c7e6c5cf",
+    "sha256": "fe11dff65ad1c8c16d466b43156cc1f15e9ac72ea45c702b77a3c881f79f1c1b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -457,7 +457,7 @@
       {
         "id": "P3-TO-RES-01",
         "target": "書き出しの列（main の側）",
-        "limit": "書き出しの列は 1 本で、上限は byte の 1 つ: 1 MiB（1,048,576 bytes。積む時の見積もり、AC08 (1)）。越えたら軽い組から古い順に丸ごと落とす（P4-TOUT-AC05）。1 つの単位が 1 MiB より大きければ、その単位を積まずに落として数える（例: repl.ts の未知の題名の返事が入力を全文返して 1 MiB を越える場合。C18 の repl.ts の文字列は変えない）。worker への 1 回の送りは 64 KiB まで（1 単位がそれより大きければその 1 単位だけ）（P3-TERMINAL-OVERSIZE-001: 省いた件数は列が空なら次の出力を待たずに件数だけの書き出しで出す。時系列のまとまりは 1 MiB を越える報の材料を持たず、束の単位は報の riskRows を持たない）",
+        "limit": "書き出しの列は 1 本で、上限は byte の 1 つ: 1 MiB（1,048,576 bytes。積む時の見積もり、AC08 (1)。P4-TLT-RES-02 の津波の報に足した値は数えない）。越えたら軽い組から古い順に丸ごと落とす（P4-TOUT-AC05）。1 つの単位が 1 MiB より大きければ、その単位を積まずに落として数える（例: repl.ts の未知の題名の返事が入力を全文返して 1 MiB を越える場合。C18 の repl.ts の文字列は変えない）。worker への 1 回の送りは 64 KiB まで（1 単位がそれより大きければその 1 単位だけ）（P3-TERMINAL-OVERSIZE-001: 省いた件数は列が空なら次の出力を待たずに件数だけの書き出しで出す。時系列のまとまりは 1 MiB を越える報の材料を持たず、束の単位は報の riskRows を持たない）",
         "unit": "件・bytes",
         "scope": "端末の 1 run",
         "source": "O02（spec:382）。本物の fixture で最も大きい出力の見積もりは約 49 KiB（dmdataCaptured の phase7_5_VXSE53_…bf35e8ea1825、区域と観測点 84 行×160 byte＋名前と文の全 byte 37,000 の上界）、公開の最大は約 24 KiB（32-39_11_10 VTSE51、123 行）。RES-02 の件数の上限いっぱいの報（区域 256＋観測点 1,024＋推定 256 の行）でも約 250 KiB で 1 MiB の内。1 MiB は最大の本物の出力を約 20 件持てる"
@@ -468,7 +468,7 @@
         "limit": "地震の区域 256、津波の区域 256・観測点 1,024（観測した観測点を先に残し、残りを満潮時刻の観測点に使う、P4-TOUT-AC08）・推定区域 256、文字列は 1 つ 4,096 字（越えた分は … にして omitted に数えない）。越えた区域・観測点は omitted に数える。台風の暴風域に入る確率の府県の行（P3-TERMINAL-LAYOUT-016）は、5日積算と時系列の地域は全部見て（件数に比例。U-Y も全部辿る）、府県は 96・時間帯は 64 まで（U-Y の LIMITS と同じ）、行は 5 府県か最大の確率 70 以上の府県の数の多い方まで〔96 まで〕、府県名と地域名は 24 字まで",
         "unit": "件・字",
         "scope": "1 報",
-        "source": "細分区域 188・津波予報区 66・津波の観測点の端末独自の一報の上限 1,024（reconstruction/src/terminal/material.ts:13 «873d9bec9537fb51»。unit の合計の上限 spec:575 は P3-UNIT-T-CAPACITY-001 で 3,072 になった別の値）の上に置く"
+        "source": "細分区域 188・津波予報区 66・津波の観測点の端末独自の一報の上限 1,024（reconstruction/src/terminal/material.ts:14 «873d9bec9537fb51»。unit の合計の上限 spec:575 は P3-UNIT-T-CAPACITY-001 で 3,072 になった別の値）の上に置く"
       },
       {
         "id": "P3-TO-RES-03",
@@ -544,7 +544,7 @@
       },
       {
         "id": "P3-TO-AC05",
-        "requirement": "【発注 1】緊急地震速報（spec の §5.1、Q-TO-EEW-1〜8）: (1) 材料は U-E の outcome の facts（report・serial・terminal・warningClass・prediction）。帯の段は警報が warning、予報が caution、取消が cancel (2) 図の 5 つ（警報の第 2 報〔37_01_01 を 2 報目として〕・予報の第 1 報・取消・最終報・PLUM）の行と順に合わせる。InfoType が「訂正」の報は、帯の題名の末尾に「 訂正」を付ける（並びは訓練・試験の印、報の番号、最終報、訂正。P4-TERMINAL-WORDS-001）。見出し文が空の報は見出し文の行を出さず、震源の行を最大予測震度の行より先に出す。仮定震源の報は M と深さを出さず、到達予想時刻の欄に Condition を短くして出す。地域の一覧は予測震度の強い順に並べる（P4-TERMINAL-MARKS-001）。地域の一覧の無い報は表の見出しも出さない。長周期階級の無い報はその項目を出さない。最大予測震度の変化の理由が 9 の取消でない報は、仮定震源の報を除き、要点の震源の行の下に補足の薄い字で「PLUM法による予測震度変化」の 1 行を出す（P3-TL9-AC03） (3) 前の報の値と矢印（「4 →」）は、端末が EventID ごとに覚えた前の報の最大予測震度と違うときだけ出す（覚えは P3-TO-D-CANCEL-PHRASE と同じ 64 件の表） (4) 取消の 3 行目は P3-TO-D-CANCEL-PHRASE。文の形は旧築の eewCancelTargetPhrase に合わせる (5) 特殊値: M と深さは description・condition から旧築と同じ文字（例「M8を超える」「ごく浅い」「700km以上」）にし、全角の英数字は半角にする。値が読めないときは「不明」と出し、項目を落とさない（O02 の特殊値） (6) 設定した地域が一覧に無いときは何も足さない（Q-TO-EEW-5）。一覧に載るときの印は本契約で作らない（Q-TO-REGION-MARK）",
+        "requirement": "【発注 1】緊急地震速報（spec の §5.1、Q-TO-EEW-1〜8）: (1) 材料は U-E の outcome の facts（report・serial・terminal・warningClass・prediction）。帯の段は警報が warning、予報が caution、取消が cancel (2) 図の 5 つ（警報の第 2 報〔37_01_01 を 2 報目として〕・予報の第 1 報・取消・最終報・PLUM）の行と順に合わせる。InfoType が「訂正」の報は、帯の題名の末尾に「 訂正」を付ける（並びは訓練・試験の印、報の番号、最終報、訂正。P4-TERMINAL-WORDS-001）。見出し文が空の報は見出し文の行を出さず、震源の行を最大予測震度の行より先に出す。仮定震源の報は M と深さを出さず、到達予想時刻の欄に Condition を短くして出す。種別の番号の下の桁が 9 の区域は、時刻があっても「PLUM法で推定」と出す（P4-TLT-AC02）。地域の一覧は予測震度の強い順に並べる（P4-TERMINAL-MARKS-001）。地域の一覧の無い報は表の見出しも出さない。長周期階級の無い報はその項目を出さない。最大予測震度の変化の理由が 9 の取消でない報は、仮定震源の報を除き、要点の震源の行の下に補足の薄い字で「PLUM法による予測震度変化」の 1 行を出す（P3-TL9-AC03） (3) 前の報の値と矢印（「4 →」）は、端末が EventID ごとに覚えた前の報の最大予測震度と違うときだけ出す（覚えは P3-TO-D-CANCEL-PHRASE と同じ 64 件の表） (4) 取消の 3 行目は P3-TO-D-CANCEL-PHRASE。文の形は旧築の eewCancelTargetPhrase に合わせる (5) 特殊値: M と深さは description・condition から旧築と同じ文字（例「M8を超える」「ごく浅い」「700km以上」）にし、全角の英数字は半角にする。値が読めないときは「不明」と出し、項目を落とさない（O02 の特殊値） (6) 設定した地域が一覧に無いときは何も足さない（Q-TO-EEW-5）。一覧に載るときの印は本契約で作らない（Q-TO-REGION-MARK）",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md",
           "src/utils/cancel-target-phrase.ts",
@@ -562,7 +562,7 @@
       },
       {
         "id": "P3-TO-AC07",
-        "requirement": "【発注 1】津波（spec の §5.3、Q-TO-T-1〜4、監査 A1）: (1) 図の 3 つ（VTSE41・VTSE51・VTSE52）の行と順に合わせる。区分の名前はその区分の最初の行にだけ。到達予想時刻は時と分、発表の日と違う日だけ日を添える。津波予報（若干の海面変動）の地域は表の下に空白で区切って並べる。高さの無い行は欄を空ける。満潮時刻は地域ごとに観測点と時刻の組を並べる。観測した津波は観測点ごとに第 1 波とこれまでの最大波。沖合の観測は最大波の高さを、どの幅の形でも落とさない（60 桁未満の 2 行の形でも高さの欄を詰めない）。沿岸で推定される津波があれば観測点の表の下に津波警報の表と同じ形で出す (2) 帯の段（Q-TO-T-3）: 大津波警報を含む報は purple、津波警報を含む報は warning、津波注意報までは caution、津波予報だけと解除は plain、取消は cancel。区分は Kind の名前で見る (3) 観測の機器の種類（GPS波浪計、水圧計）は出さない",
+        "requirement": "【発注 1】津波（spec の §5.3、Q-TO-T-1〜4、監査 A1）: (1) 図の 3 つ（VTSE41・VTSE51・VTSE52）の行と順に合わせる。区分の名前はその区分の最初の行にだけ。到達予想時刻は時と分、発表の日と違う日だけ日を添える。津波予報（若干の海面変動）の地域は表の下に空白で区切って並べる。高さの無い行は欄を空ける。満潮時刻は地域ごとに観測点と時刻の組を並べる。観測した津波は観測点ごとに第 1 波とこれまでの最大波。沖合の観測は最大波の高さを、どの幅の形でも落とさない（60 桁未満の 2 行の形でも高さの欄を詰めない）。沿岸で推定される津波があれば観測点の表の下に津波警報の表と同じ形で出す (2) 帯の段（Q-TO-T-3）: 大津波警報を含む報は purple、津波警報を含む報は warning、津波注意報までは caution、津波予報だけと解除は plain、取消は cancel。区分は Kind の名前で見る (3) 観測の機器の種類（GPS波浪計、水圧計）は出さない (4) 到達予想時刻に文が一緒にあれば時刻の後ろに並べ、地震が 2 つ以上の報は震源の行を電文の順に 4 つまで発生の時刻つきで出し、取消は取り消した発表の時刻が分かる時だけ「取り消したのは 16:22 発表の情報です」の行を出す（P4-TLT-AC01）",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md"
         ]
@@ -578,7 +578,7 @@
       },
       {
         "id": "P3-TO-AC09",
-        "requirement": "【発注 2】短い形（spec の §5.4、Q-TO-S-1〜3）と処理できなかった報: (1) 9 unit（weather-current・weather-timeseries・landslide・flood・local-bulletins・typhoon・briefing・volcano・nankai）は帯の行・見出し文・末尾の行の 3 つ。帯は Control/Title から「（Ｒ」と全角数字と「）」の版の印を除いた題名と、対象（AC01 (3) の target）と発表時刻〔VPFT50・VPAW51・VPWP50・VPWW55〜61・VPBS50（P4-TERMINAL-MARKS-001。VPBS50 の取消だけは、「 取消」の後ろに最初の Area の名前を残す。Head/Title の無い VPBS50 は U-B が拒むので、この帯に来ない）は Head/Title から版の印を除いた題名で対象を付けない。Head/Title が無いか空なら今の形（VPWW55〜61 は Control/Title から版の印を除いた題名だけで対象を付けない）、P3-TL9-AC01・P3-TL12-AC01〕。末尾は種類のコードと PublishingOffice のままで、訓練・試験の報は最後に「 ・ 訓練」「 ・ 試験」を付ける（P4-TERMINAL-MARKS-001。電文の空白も電文のまま。VXKO70 は半角の空白で連名）。VPWP50 の同じ便の 2 件以上は P3-TL11-AC01・AC03 のまとめの形（帯は Control/Title から版の印を除いた題名と「 N件」、その下に種類の行、末尾は「VPWP50 ・ N 官署」）にする。見出し文が空の報は見出し文の行を出さない。取消でない VPWW55〜61 は、Kind の Status が「解除」のものを見出し文の行の下に「<Kind の Name> 解除」と区域の並びの解除の行で出す（P3-TL12-AC03）。EventID は出さない (2) 帯の段は Q-TO-S-2 の表を、owner の terminalReport が unit ごとの読み方で level にする（特別警報・警戒レベル 5 相当・噴火警戒レベル 4・5 と噴火速報・巨大地震警戒は purple、危険警報・警戒レベル 4 相当・土砂災害の危険警報・噴火警戒レベル 3・巨大地震注意と調査中は warning、警報・警戒レベル 3 相当・噴火警戒レベル 2・竜巻注意情報〔区域が全部なしの解除の報、Body の Kind が 1〜255 個で全部が Code「0」か Name「なし」の報は plain、P3-TL9-AC04〕・記録的短時間大雨情報・降灰予報（速報）（VFVO54、P4-TLT-AC05 (3)）は caution、注意報・解除・気象解説・台風・噴火予報・南海トラフ地震関連解説情報は plain、取消は cancel）。unit ごとに読む要素（Kind の Code・Name、噴火警戒レベルの Code、情報の種類）を表にして成果物に書き、表の各行に fixture の例を 1 つ当てる。purple の帯は罫線を紫、帯の文字を白の地に黒にする (3) 図の 4 つ（VPWW55 福井・VXKO70 古座川・VFVO50 浅間山・VYSE50）の行に合わせる (4) P3-TO-D-UNREADABLE（作者裁定 A）: 返信の unit の view の unreadableCards のうち inputId がその入力のカードを、帯「━ 処理できなかった電文 <種類のコード> ━…━ HH:MM:SS 発表 ━」（発表時刻が無ければ「受信」、帯は地の色なし）と「<題名> を処理できませんでした。」（題名が無ければ種類のコード）の 2 行で出す。unknownType のカード（unit の受け持ちの表に無い型と notPorted の型。owner が U-M の view に置く）は選ばず、端末に出さない（P3-TL13-AC02） (5) P3-TO-D-STATUS-MARK（作者裁定 A）: decode が確かめた運用区分が通常でない報（EEW は outcome の subject の operation、ほかは head.operation。Control/Status の生の字では見分けない、P4-TERMINAL-MARKS-001）の帯の題名の後ろに「（訓練）」「（試験）」を付ける",
+        "requirement": "【発注 2】短い形（spec の §5.4、Q-TO-S-1〜3）と処理できなかった報: (1) 9 unit（weather-current・weather-timeseries・landslide・flood・local-bulletins・typhoon・briefing・volcano・nankai）は帯の行・見出し文・末尾の行の 3 つ。帯は Control/Title から「（Ｒ」と全角数字と「）」の版の印を除いた題名と、対象（AC01 (3) の target）と発表時刻〔VPFT50・VPAW51・VPWP50・VPWW55〜61・VPHW50・VPHW51・VXKO・VYSE50〜52（P4-TLT-AC03。洪水の題に無い川と、熱中症の「○○を対象とした」の○○は題の後ろに残す）・VPBS50（P4-TERMINAL-MARKS-001。VPBS50 の取消だけは、「 取消」の後ろに最初の Area の名前を残す。Head/Title の無い VPBS50 は U-B が拒むので、この帯に来ない）は Head/Title から版の印を除いた題名で対象を付けない。Head/Title が無いか空なら今の形（VPWW55〜61 は Control/Title から版の印を除いた題名だけで対象を付けない）、P3-TL9-AC01・P3-TL12-AC01〕。訂正の報は、訓練・試験の印の後ろ、対象の前に「 訂正」を付ける（題の字に既にあれば足さない、P4-TLT-AC03 (6)(7)）。末尾は種類のコードと PublishingOffice のままで、訓練・試験の報は最後に「 ・ 訓練」「 ・ 試験」を付ける（P4-TERMINAL-MARKS-001。電文の空白も電文のまま。VXKO70 は半角の空白で連名）。VPWP50 の同じ便の 2 件以上は P3-TL11-AC01・AC03 のまとめの形（帯は Control/Title から版の印を除いた題名と「 N件」、その下に種類の行、末尾は「VPWP50 ・ N 官署」）にする。見出し文が空の報は見出し文の行を出さない。取消でない VPWW55〜61 は、Kind の Status が「解除」のものを見出し文の行の下に「<Kind の Name> 解除」と区域の並びの解除の行で出す（P3-TL12-AC03）。EventID は出さない (2) 帯の段は Q-TO-S-2 の表を、owner の terminalReport が unit ごとの読み方で level にする（特別警報・警戒レベル 5 相当・噴火警戒レベル 4・5 と噴火速報・巨大地震警戒は purple、危険警報・警戒レベル 4 相当・土砂災害の危険警報・噴火警戒レベル 3・巨大地震注意と調査中は warning、警報・警戒レベル 3 相当・噴火警戒レベル 2・竜巻注意情報〔区域が全部なしの解除の報、Body の Kind が 1〜255 個で全部が Code「0」か Name「なし」の報は plain、P3-TL9-AC04〕・記録的短時間大雨情報・降灰予報（速報）（VFVO54、P4-TLT-AC05 (3)）は caution、注意報・解除・気象解説・台風・噴火予報・南海トラフ地震関連解説情報は plain、取消は cancel）。unit ごとに読む要素（Kind の Code・Name、噴火警戒レベルの Code、情報の種類）を表にして成果物に書き、表の各行に fixture の例を 1 つ当てる。purple の帯は罫線を紫、帯の文字を白の地に黒にする (3) 図の 4 つ（VPWW55 福井・VXKO70 古座川・VFVO50 浅間山・VYSE50）の行に合わせる (4) P3-TO-D-UNREADABLE（作者裁定 A）: 返信の unit の view の unreadableCards のうち inputId がその入力のカードを、帯「━ 処理できなかった電文 <種類のコード> ━…━ HH:MM:SS 発表 ━」（発表時刻が無ければ「受信」、帯は地の色なし）と「<題名> を処理できませんでした。」（題名が無ければ種類のコード）の 2 行で出す。unknownType のカード（unit の受け持ちの表に無い型と notPorted の型。owner が U-M の view に置く）は選ばず、端末に出さない（P3-TL13-AC02） (5) P3-TO-D-STATUS-MARK（作者裁定 A）: decode が確かめた運用区分が通常でない報（EEW は outcome の subject の operation、ほかは head.operation。Control/Status の生の字では見分けない、P4-TERMINAL-MARKS-001）の帯の題名の後ろに「（訓練）」「（試験）」を付ける",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md"
         ]

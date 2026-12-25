@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "38831d5951781a669358c214cba6a506b60c28b3",
-    "sha256": "331a88bd8ff40a9411c6ac0b82996be0f64fb987b39216d2a7ca732937ce58a2",
+    "sha256": "c0d47d07142e90e86454e138dfb03e996aad2028ca314981f7349ba5b265c7c9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -234,7 +234,7 @@
       },
       {
         "id": "P4-TME-AC06",
-        "requirement": "端末の津波の続報（P3-TL2-AC09）: VTSE41 の続報の覚えを引く・消すキーは運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）と並びの先頭の番号（format.ts:482 の followKey の行の中だけ、分け方は AC01 (5) と同じ）。末尾の EventID（format.ts:480 の footer）は Head/EventID の字のまま。番号 1 つの報の覚えは今と同じ。A の注意報の後に「A B」の警報が来ると「津波警報に引き上げ」の行が出て、「A B」の VTSE41 の取消は A の覚えを消す。この項の Control/Status は、鍵・比べ・取消・割り込みの全部で運用区分（decode が確かめた Control/Status、P4-TERMINAL-MARKS-001）として読む",
+        "requirement": "端末の津波の続報（P3-TL2-AC09）: 引き上げの行は電文の前の区分で決まり、端末は前の報を覚えない（P4-TLT-AC01）。だから、番号 1 つの報と並びの報で同じ。A の注意報の後に「A B」の警報が来ると、電文の前の区分（津波注意報）で「津波警報に引き上げ」の行が出る。末尾の EventID（format.ts の footer）は Head/EventID の字のまま",
         "evidenceRefs": [
           "reconstruction/src/terminal/format.ts"
         ]
@@ -273,7 +273,7 @@
         "referenceIds": [
           "P4-TME-AC06"
         ],
-        "behavior": "契約境界。端末の整形だけを呼ぶ（reconstruction/test/terminal の terminal-fixture の decodeFixture・reportUnit・terminal と terminalReport、layout2.test.ts の P3-TL2-T09 と同じ形）。38-39_02_01（A の注意報）の後に、38-39_02_04 の区域を津波警報（Code 51・Name 津波警報）に替えた報（A B）を出すと「津波警報に引き上げ  」で始まる行が出て、末尾の EventID は「20151114055157 20151114061750」の字のまま。38-39_02_04 の InfoType を取消に替えた報（A B）を挟むと、その後の同じ警報の報に「引き上げ」の行が出ない"
+        "behavior": "契約境界。端末の整形だけを呼ぶ（reconstruction/test/terminal の terminal-fixture の decodeFixture・reportUnit・terminal と terminalReport、layout2.test.ts の P3-TL2-T09 と同じ形）。38-39_02_01（A の注意報）の後に、38-39_02_04 の区域を津波警報（Code 51・Name 津波警報）に替えた報（A B）を出すと「津波警報に引き上げ  」で始まる行が出て、末尾の EventID は「20151114055157 20151114061750」の字のまま。38-39_02_04 の InfoType を取消に替えた報（A B）を挟んでも、その後の同じ警報の報に、電文の前の区分（津波注意報）で「引き上げ」の行が出る（P4-TLT-AC01）"
       }
     ],
     "requiredCommands": [

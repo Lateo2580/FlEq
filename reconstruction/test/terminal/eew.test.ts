@@ -10,7 +10,7 @@ describe("P3-TL-T01 緊急地震速報（spec §5.1 の図）", () => {
     const [first, second, cancel] = eewUnits(["37_01_01_240613_VXSE43.xml", "37_01_02_240613_VXSE43.xml", "37_01_03_240613_VXSE43.xml"]);
     print(first);
     const lines = print(second);
-    expect(lines.slice(0, 11)).toEqual([
+    expect(lines.slice(0, 13)).toEqual([
       "",
       band("緊急地震速報（警報） 第2報", "23:15:10"),
       "最大予測震度 5弱 →  6弱  愛媛県南予",
@@ -19,10 +19,14 @@ describe("P3-TL-T01 緊急地震速報（spec §5.1 の図）", () => {
       "震源: 豊後水道 ・ M5.8 →  6.6 ・ 深さ30km →  40km ・ 長周期階級 1 →  2",
       rule(),
       "予測震度    地域              到達予想時刻  長周期階級",
-      "6弱         愛媛県南予        23:15:04      階級1",
-      "5強         高知県西部        23:15:05      階級1",
+      // P4-TLT-T03（受入条件、AC02）: 種別の番号の下の桁が 9 の区域は、時刻でなく「PLUM法で推定」。
+      "6弱         愛媛県南予        PLUM法で推定  階級1",
+      "5強         高知県西部        PLUM法で推定  階級1",
       "5弱         大分県南部        到達と推測    階級1",
+      "5弱         愛媛県中予        到達と推測",
+      "5弱         宮崎県北部平野部  PLUM法で推定  階級1",
     ]);
+    expect(terminal(80, 3)(second).filter((line) => / {2}PLUM法で推定 {2}/.test(line))).toHaveLength(3); // 普通の字の色（前の空白から続けて書く）
     expect(lines.slice(-4)).toEqual([rule(), "最大予測震度 6弱  愛媛県南予", "強い揺れに警戒してください。（23:15:10 発表）", "VXSE43 ・ ID 20240417231454"]);
     expect(print(cancel)).toEqual(["", band("緊急地震速報（警報） 取消", "23:17:00"), "緊急地震速報（警報）を取り消します。",
       "取り消したのは 23:15:10 発表の豊後水道の地震です", "VXSE43 ・ ID 20240417231454"]);
@@ -206,14 +210,14 @@ describe("P4-TERMINAL-WORDS-001 訂正の報の題名", () => {
     expect(colored(FOURTH, fifth)).toContain("\x1b[1m 緊急地震速報（警報） 第5報 訂正 ");
   });
 
-  it("P4-TW-T03 contractBoundary / AC04・AC02: VXSE45 の後の VXSE43 は訂正でも出ず、VXSE45 を受けていない端末では「訂正」が付いて出る。地震の訂正の題名には付かない", () => {
+  it("P4-TW-T03 contractBoundary / AC04・AC02: VXSE45 の後の VXSE43 は訂正でも出ず、VXSE45 を受けていない端末では「訂正」が付いて出る。地震の訂正の題名にも付く（P4-TLT-AC03 (6)）", () => {
     const print = terminal();
     const [fourth, warning] = eewUnits([FOURTH, { path: "37_01_02_240613_VXSE43.xml", transform: corrected }]);
     print(fourth);
     expect(warning).toHaveLength(1);
     expect(print(warning)).toEqual([""]);
     expect(terminal()(warning)[1]).toBe(band("緊急地震速報（警報） 第2報 訂正", "23:15:10"));
-    expect(terminal()([reportUnit(reportOf("synthetic_VXSE53_correction.xml", "U-Q"))])[1]).toBe(band("震源・震度に関する情報", "16:35:00"));
+    expect(terminal()([reportUnit(reportOf("synthetic_VXSE53_correction.xml", "U-Q"))])[1]).toBe(band("震源・震度に関する情報 訂正", "16:35:00"));
   });
 });
 
@@ -221,12 +225,12 @@ describe("P4-TERMINAL-MARKS-001 緊急地震速報の表の並び", () => {
   it("P4-TMK-T03 acceptance / AC03: 区域は予測震度の強い順で、同じ値は電文の順。行の中の組は変わらない", () => {
     const big = terminal()(eewUnits(["77_01_26_240613_VXSE45.xml"])[0]);
     expect.soft(big.slice(big.findIndex((text) => text.startsWith("予測震度 ")) + 1).slice(0, 10)).toEqual([
-      "6弱         愛媛県南予        23:15:04      階級1",
-      "5強         高知県西部        23:15:05      階級1",
+      "6弱         愛媛県南予        PLUM法で推定  階級1",
+      "5強         高知県西部        PLUM法で推定  階級1",
       "5弱〜5強    大分県南部        到達と推測    階級1",
       "5弱〜5強    愛媛県中予        到達と推測",
       "5弱         大分県中部        到達と推測    階級2",
-      "5弱         宮崎県北部平野部  23:15:10      階級1",
+      "5弱         宮崎県北部平野部  PLUM法で推定  階級1",
       "4〜5弱      大分県北部        到達と推測    階級1",
       "4〜5弱      愛媛県東予        到達と推測",
       "4〜5弱      山口県東部        到達と推測    階級1",

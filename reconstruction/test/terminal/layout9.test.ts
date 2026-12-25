@@ -55,6 +55,32 @@ describe("P3-TL9 1 報の字の欠け", () => {
     expect(bandLine(short("57_03_01_240401_VPFT50.xml", "U-M", changed("<Title>埼玉県熱中症警戒アラート</Title>", "")))).toBe(band("熱中症警戒アラート", "05:00:00"));
   });
 
+  // P4-TLT-T04（受入条件、P4-TLT-AC03。見本と合成）
+  it("P4-TLT-T04 竜巻・洪水・南海トラフの帯の題名は電文の題で、洪水の題に無い川・熱中症の対象・火山の「（臨時）」・「 訂正」が残る", () => {
+    const title = (path: string, unit: RuntimeUnitId, transform?: (xml: string) => string): string => /^━ (.*?) ━/.exec(bandLine(short(path, unit, transform)))![1];
+    const cases: readonly (readonly [string, RuntimeUnitId, string])[] = [["19_04_01_140425_VPHW51.xml", "U-M", "東京都竜巻注意情報"], ["19_01_01_091210_VPHW50.xml", "U-M", "東京都竜巻注意情報"],
+      ["16_00_01_260603_VXKO70_kozagawa_l5.xml", "U-R", "和歌山県古座川水系古座川レベル５氾濫特別警報"], ["synthetic_VXKO50_cancel.xml", "U-R", "○○川上流氾濫警戒情報の取消"],
+      ["selected_xml/74_01_01_200512_VYSE50.xml", "U-N", "南海トラフ地震臨時情報（調査中）"], ["selected_xml/74_01_07_200512_VYSE50.xml", "U-N", "南海トラフ地震臨時情報（調査終了）"],
+      ["selected_xml/75_01_01_200512_VYSE51.xml", "U-N", "南海トラフ地震関連解説情報（第１号）"], ["selected_xml/74_03_01_220318_VYSE50.xml", "U-N", "南海トラフ地震臨時情報（調査中） 取消"],
+      ["44_03_01_200731_VFVO51.xml", "U-V", "火山の状況に関する解説情報（臨時） 草津白根山（白根山（湯釜付近））"], ["44_02_01_200522_VFVO51.xml", "U-V", "火山の状況に関する解説情報 草津白根山（白根山（湯釜付近））"],
+      ["43_04_02_260807_VFVO52.xml", "U-V", "噴火に関する火山観測報 訂正 桜島"]];
+    for (const [path, unit, expected] of cases) expect(title(path, unit), path).toBe(expected);
+    expect(title("43_04_02_260807_VFVO52.xml", "U-V", changed("<Status>通常</Status>", "<Status>訓練</Status>"))).toBe("噴火に関する火山観測報（訓練） 訂正 桜島");
+    // 題が空なら今の形。
+    expect(title("19_04_01_140425_VPHW51.xml", "U-M", changed("<Title>東京都竜巻注意情報</Title>", "<Title/>"))).toBe("竜巻注意情報（目撃情報付き） 東京地方");
+    // 洪水: 今の対象（本文の最初の区域）が河川の一覧にある川で、題にも見出し文にも無い時だけ残る。観測所の名前は残さない。
+    const FLOOD = "16_02_01_220728_VXKO50.xml", target = (name: string) => (xml: string): string => { const at = xml.indexOf("<Body"); return xml.slice(0, at) + changed("<Name>○○川</Name>", `<Name>${name}</Name>`)(xml.slice(at)); };
+    expect(title(FLOOD, "U-R")).toBe("○○川上流氾濫警戒情報");
+    expect(title(FLOOD, "U-R", target("△△川"))).toBe("○○川上流氾濫警戒情報 △△川");
+    expect(title(FLOOD, "U-R", target("△△水位観測所"))).toBe("○○川上流氾濫警戒情報");
+    expect(title(FLOOD, "U-R", (xml) => changed("○○川上流では、", "○○川上流と△△川では、")(target("△△川")(xml)))).toBe("○○川上流氾濫警戒情報");
+    // 熱中症: 本文の「この情報は、○○を対象とした」の○○（32 字まで）。取消の報は今のまま。
+    const HEAT = "57_03_01_240401_VPFT50.xml", scope = (name: string) => changed('<Text type="本文">', `<Text type="本文">この情報は、${name}を対象とした熱中症警戒アラートです。\n\n`);
+    expect(title(HEAT, "U-M", scope("小笠原諸島"))).toBe("埼玉県熱中症警戒アラート 小笠原諸島");
+    expect(title(HEAT, "U-M", scope("島".repeat(33)))).toBe("埼玉県熱中症警戒アラート");
+    expect(title(HEAT, "U-M", (xml) => changed("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>")(scope("小笠原諸島")(xml)))).toBe("埼玉県熱中症警戒アラート 取消");
+  });
+
   // P3-TL9-T02 / AC02（実不具合: 地震の取消でどの地震の取消か読めない）
   it("T02 地震の取消の下に、同じ返信の U-Q の記録から取り消した地震の行が出る", () => {
     expect(cancelLines([BF35, CANCEL], "2026-07-28T16:40:00+09:00")).toEqual(["", band("震源・震度に関する情報 取消", "16:36:00"),

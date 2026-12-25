@@ -13,8 +13,9 @@ import type { BandRoles, ColorLevel, Paint, Role } from "./color";
 // main が列に積む単位（AC02 (3)）。prompt は電文のブロックを書いた後に書き直す prompt と入力中の文字（readline が無ければ null）。
 // line は数える出力（REPL の返事・起動の行）、echo は readline が書く echo と prompt（D-DROP で数えない）。
 // cancelled は地震の取消の報だけに sink が添える、同じ返信の U-Q の記録の震源名と発生時刻（P3-TL9-AC02 (2)。worker は U-Q の記録を読めない）。
+// uncounted は津波の取消の報だけに sink が添える、取り消した発表の時刻と、日を比べる取消の報の時刻（P4-TLT-AC01 (3)。列の見積もりに数えない、P4-TLT-RES-02）。
 type TerminalUnit =
-  | Readonly<{ kind: "report"; report: TerminalReport; prompt: string | null; cancelled?: Readonly<{ name: string | null; originTimeRaw: string | null }>; unrecorded?: true; recovered?: true }>
+  | Readonly<{ kind: "report"; report: TerminalReport; prompt: string | null; cancelled?: Readonly<{ name: string | null; originTimeRaw: string | null }>; uncounted?: Readonly<{ cancelledAt: string; reportedAt: string }>; unrecorded?: true; recovered?: true }>
   // nowMs は受信した時刻（wall の ms）。同時に進む EEW の 10 分の期限を電文の時刻でなく端末の時計で測る（P3-TL2-AC11）。
   | Readonly<{ kind: "eew"; subject: SubjectOutcome; prompt: string | null; nowMs: number }>
   | Readonly<{ kind: "line"; text: string; prompt?: string | null }> // prompt は診断の失敗の 1 行だけ（P4-TOUT-AC02 (2)）
@@ -23,9 +24,9 @@ type TerminalUnit =
   | Readonly<{ kind: "unreadable"; card: UnreadableCardView; prompt: string | null }>
   | Readonly<{ kind: "notice"; notice: TerminalNotice; prompt: string | null }>
   // P3-TL11-AC03 (1): 2 件以上の気象警報・注意報時系列情報の便の束。report は 1 報目、count は報の数（2〜64）、offices は PublishingOffice の異なる数（0〜64）、
-  // risks は束の報の risks を type ごとに最も重い 1 つへ合わせたもの（32 組まで。worker は XML を持たないので main が束を出す時に 1 回作る）。
+  // unread は、束の報のどれか 1 つに読めなかった所があるか（P4-TLT-AC04 (2)）。risks は束の報の risks を type ごとに最も重い 1 つへ合わせたもの（32 組まで。worker は XML を持たないので main が束を出す時に 1 回作る）。
   | Readonly<{ kind: "timeseries"; report: Extract<TerminalReport, { kind: "short" }>; count: number; offices: number;
-    risks: NonNullable<Extract<TerminalReport, { kind: "short" }>["risks"]>; prompt: string | null }>
+    risks: NonNullable<Extract<TerminalReport, { kind: "short" }>["risks"]>; unread?: boolean; prompt: string | null }>
   // P3-TL10-AC01 (5): 2 報以上の降灰予報（定時）のまとまり（並びの順、20 まで）。1 報だけのまとまりは kind report で積む。
   | Readonly<{ kind: "ashfall"; reports: readonly Extract<TerminalReport, { kind: "short" }>[]; prompt: string | null }>;
 // 定期要約の数（AC11 (3)）。
@@ -239,6 +240,8 @@ const textLines = (text: string | null, room: number, bold = false): Line[] => t
   .flatMap((part) => width(part) <= room ? [part] : part.split(/(?<=。)/).map((piece) => piece.trim()).filter((piece) => piece !== "")).map((part) => line(seg(part, null, bold)));
 // P3-TO-D-STATUS-MARK（作者裁定 A）: 通常でない報は帯の題名の後ろに印を付ける。
 const statusMark = (mark: string | null): string => mark == null ? "" : `（${mark}）`;
+// 題の後ろの「 取消」「 訂正」（P4-TLT-AC03 (6)(7)）。題の字に同じ語が既にあれば足さない。
+const revisionMark = (base: string, infoType: string | null): string => (infoType === "取消" || infoType === "訂正") && !base.includes(infoType) ? ` ${infoType}` : "";
 // 再掲の時刻の括弧（P3-TL-AC08）。訓練と試験の報は印を足す。
 const recapStamp = (time: string | null, mark: string | null): string =>
   time == null ? "" : `（${time} 発表${mark == null ? "" : `・${mark}`}）`;
@@ -285,7 +288,7 @@ function maxLine(label: string, value: string, was: string | null, names: readon
 }
 
 // ---- 組み立て（spec §5.0、P3-TL-AC01・AC08） ----
-type Parts = Readonly<{ summary: Line[]; tables: Line[][]; supplement: Line[]; tail: Line; recap: Line[] }>;
+type Parts = Readonly<{ summary: Line[]; tables: Line[][]; supplement: Line[]; tail: Line; recap: Line[]; unread?: boolean }>;
 // 書き出す時の 1 行（折り返しの後）。塗る帯と URL は折らない。
 function physical(item: Line, room: number): Seg[][] {
   if (item.fixed === true) return [[...item.segs]];
@@ -300,7 +303,7 @@ function compose(head: Line[], roles: BandRoles, parts: Parts, ctx: Ctx): Render
     const supplement = [...parts.supplement, ...extra];
     const groups = [parts.summary, ...tables, supplement].filter((group) => group.length > 0);
     return [...groups.flatMap((group, index) => index === 0 ? group : [separator(ctx), ...group]),
-      ...tables.length > 0 && supplement.length === 0 ? [separator(ctx)] : [], parts.tail];
+      ...tables.length > 0 && supplement.length === 0 ? [separator(ctx)] : [], ...parts.unread === true ? [line(seg("内容の一部を処理できませんでした"))] : [], parts.tail];
   };
   const plain = build([]);
   const shown = head.flatMap((item) => physical(item, ctx.total)).length + plain.flatMap((item) => physical(item, ctx.body)).length;
@@ -385,13 +388,13 @@ function quakeCancelPhrase(report: Extract<TerminalReport, { kind: "seismic" }>,
 
 function seismic(report: Extract<TerminalReport, { kind: "seismic" }>, ctx: Ctx, cancelled?: Extract<TerminalUnit, { kind: "report" }>["cancelled"]): Rendered {
   const { head } = report, cancel = head.infoType === "取消", level = seismicLevel(report), roles = BAND_ROLES[level], mark = operationMark(head.operation);
-  const title = `${head.controlTitle ?? head.title ?? head.headType}${statusMark(mark)}${cancel ? " 取消" : ""}`;
+  const base = head.controlTitle ?? head.title ?? head.headType, title = `${base}${statusMark(mark)}${revisionMark(base, head.infoType)}`;
   const time = clockOf(head.reportDateTimeRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId, mark);
   if (cancel) {
     const phrase = quakeCancelPhrase(report, cancelled);
     const summary = [...textLines(head.headline, ctx.body), ...head.headline == null || head.headline === "" ? textLines(report.text, ctx.body) : [],
       ...phrase == null ? [] : [line(seg(phrase))]];
-    return compose(bandLines, roles, { summary, tables: [], supplement: [], tail, recap: [] }, ctx);
+    return compose(bandLines, roles, { summary, tables: [], supplement: [], tail, recap: [], unread: report.unread }, ctx);
   }
   const longPeriod = head.headType === "VXSE62";
   const max = report.maxInt == null && report.maxIntCondition == null ? null : areaIntensity(report.maxInt, report.maxIntCondition);
@@ -428,14 +431,15 @@ function seismic(report: Extract<TerminalReport, { kind: "seismic" }>, ctx: Ctx,
   const supplement = [...textLines(head.headline, ctx.body),
     ...longPeriod && report.uri != null ? [line(seg("長周期地震動についての詳しい情報は、以下のURL（気象庁ホームページ）からご確認ください")), { segs: [seg(report.uri)], url: true as const }] : []];
   const recap = stamp === "" || first.length === 0 ? [] : [...lead([seg(stamp, "dim")]), ...longPeriod ? [] : comment];
-  return compose(bandLines, roles, { summary, tables, supplement, tail, recap }, ctx);
+  return compose(bandLines, roles, { summary, tables, supplement, tail, recap, unread: report.unread }, ctx);
 }
 
 // ---- 津波（AC07） ----
-const kindOf = (area: TerminalTsunamiArea): string => (area.kindName ?? "").split("：")[0];
-// 区分の重さ（P3-TL2-AC09）。解除と津波予報、前の報に無い地域は 0。
-const kindRank = (kind: string): number => kind.includes("解除") ? 0 : kind.includes("大津波警報") ? 3 : kind.startsWith("津波警報") ? 2 : kind.startsWith("津波注意報") ? 1 : 0;
+const kindNameOf = (area: TerminalTsunamiArea): string => area.kindName || area.uncounted.kindName || "";
+const kindOf = (area: TerminalTsunamiArea): string => kindNameOf(area).split("：")[0];
 const TSUNAMI_KINDS = [["大津波警報", 3], ["津波警報", 2], ["津波注意報", 1]] as const;
+// 区分の重さ（P4-TLT-AC01 (1)）。電文の名前の全部で引く。表に無い名前は決められない（0 にしたり「：」の前だけで引いたりすると、読めない区分を「解除」と書く）。
+const KIND_RANKS: ReadonlyMap<string, number> = new Map([...TSUNAMI_KINDS, ["大津波警報：発表", 3], ["津波予報（若干の海面変動）", 0], ["津波注意報解除", 0], ["警報解除", 0], ["津波なし", 0]]);
 // 文ごとの行（VTSE51 の行動の文、複数の文は文ごと、P3-TL2-AC04 (3)）。
 const sentenceLines = (text: string | null): Line[] => text == null ? [] : text.split(/\n+/).flatMap((part) => part.split(/(?<=。)/))
   .map((piece) => piece.trim()).filter((piece) => piece !== "").map((piece) => line(seg(piece, null, true)));
@@ -459,30 +463,48 @@ function arrivalText(raw: string | null, reportRaw: string | null): string | nul
   if (raw == null || minute == null) return null;
   return reportRaw != null && raw.slice(0, 10) !== reportRaw.slice(0, 10) ? `${Number(raw.slice(8, 10))}日 ${minute}` : minute;
 }
+// 電文が書く前の区分（LastKind）からの動き（P4-TLT-AC01 (1)）。引き上げ、引き下げ・解除の順で、それぞれ重い区分から。前の区分が全部「津波なし」か無い報（その津波の最初の報）には出さない。
+function movedLines(areas: readonly TerminalTsunamiArea[], room: number): Line[] {
+  if (areas.every(({ uncounted }) => uncounted.lastKindName == null || uncounted.lastKindName === "津波なし")) return [];
+  const moves = new Map<string, { order: number; names: string[] }>();
+  for (const area of areas) {
+    const lastName = area.uncounted.lastKindName ?? "", to = KIND_RANKS.get(kindNameOf(area)), from = KIND_RANKS.get(lastName);
+    if (to == null || from == null || to === from) continue;
+    const now = kindOf(area), last = lastName.split("：")[0];
+    const [label, order] = to > from ? [`${now}に引き上げ`, 100 + to] : [to > 0 ? `${last}から${now}に引き下げ` : `${last}を解除`, 10 * from + to];
+    const move = moves.get(label);
+    if (move == null) moves.set(label, { order, names: [area.name] }); else move.names.push(area.name);
+  }
+  return [...moves].sort(([, left], [, right]) => right.order - left.order)
+    .map(([label, { names }]) => line(seg(`${label}  ${fitAreas(names, room - width(`${label}  `)).text}`)));
+}
 // 区分の名前は全部の地域の行に出す（Q-TO2-T）。沿岸で推定される津波（Estimation）は区分を持たないので区分の列を外す。
-// 時刻の無い到達の文（第１波の到達を確認など）は警報の色の字にする（P3-TL-AC07 (3)）。
+// 到達の文（第１波の到達を確認など）のある欄は、時刻と並ぶ時も欄の全部を警報の色の字にする（P3-TL-AC07 (3)、P4-TLT-AC01 (2)）。
 function forecastTable(areas: readonly TerminalTsunamiArea[], reportRaw: string | null, cols: number, kinds: boolean): Line[] {
   const rows = areas.map((area): Cell[] => {
     const kind = kindOf(area);
-    const height = heightText(area.height), arrival = arrivalText(area.arrivalTimeRaw, reportRaw) ?? area.arrivalCondition;
+    // 到達の欄に「重要」は出さない（P4-TLT-AC01 (2)）。
+    const said = area.arrivalCondition?.replace(/(^|\s)重要(?=\s|$)/g, "").trim() ?? "";
+    const height = heightText(area.height) ?? (!kinds && area.uncounted.estimating ? "推定中" : null);
+    const arrival = [arrivalText(area.arrivalTimeRaw, reportRaw), said].filter((part) => part != null && part !== "").join(" ");
     return [...kinds ? [seg(kind, kind.includes("大津波警報") ? "rulePurple" : kind.startsWith("津波警報") ? "ruleWarning" : "ruleCaution")] : [],
-      seg(area.name), height == null ? null : seg(height), arrival == null ? null : seg(arrival, area.arrivalTimeRaw == null ? "arrived" : null)];
+      seg(area.name), height == null ? null : seg(height), arrival === "" ? null : seg(arrival, said === "" ? null : "arrived")];
   });
   const columns: Column[] = [{ header: "地域", min: 22 }, { header: "予想される高さ", short: "予想", min: 16 }, { header: "到達予想時刻", short: "到達", min: 0 }];
   return kinds ? rowTable([{ header: "区分", min: 12 }, ...columns], rows, 1, cols) : rowTable(columns, rows, 0, cols);
 }
 
-function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, memory: Memory, ctx: Ctx, suffix: string): Rendered {
+function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, ctx: Ctx, suffix: string, cancelled: Readonly<{ cancelledAt: string; reportedAt: string }> | null): Rendered {
   const { head } = report, cancel = head.infoType === "取消", reportRaw = head.reportDateTimeRaw, level = tsunamiLevel(report), roles = BAND_ROLES[level], mark = operationMark(head.operation);
   // 帯の題名: 大津波警報・津波警報…（VTSE41）は段を名前に持つ Head/Title、ほかは Control/Title（末尾の「a」は電文の版の印なので外す）。
-  const base = head.headType === "VTSE41" ? head.title ?? head.controlTitle : head.controlTitle?.replace(/a$/, "") ?? head.title;
-  const title = `${base ?? head.headType}${statusMark(mark)}${cancel ? " 取消" : ""}${suffix}`;
+  const base = (head.headType === "VTSE41" ? head.title ?? head.controlTitle : head.controlTitle?.replace(/a$/, "") ?? head.title) ?? head.headType;
+  const title = `${base}${statusMark(mark)}${revisionMark(base, head.infoType)}${suffix}`;
   const time = clockOf(reportRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId, mark);
-  // 区分の覚えは同じ運用区分・EventID の前の VTSE41 だけ（P3-TL2-AC09）。取消で消す。
-  const followKey = head.eventId == null ? null : `${head.operation}/${head.eventId.trim().split(/[ \t\n\r]+/)[0]}`; // P4-TME-AC06: 鍵は並びの先頭の番号
   if (cancel) {
-    if (head.headType === "VTSE41" && followKey != null) memory.tsunami.delete(followKey);
-    return compose(bandLines, roles, { summary: textLines(head.headline, ctx.body), tables: [], supplement: [], tail, recap: [] }, ctx);
+    // 通知（cancelText）と同じ日本時間にそろえる。字のまま出すと、時差の書き方が違う発表で通知と違う時刻になる。
+    const at = cancelled == null ? null : arrivalText(jst(cancelled.cancelledAt), jst(cancelled.reportedAt));
+    return compose(bandLines, roles, { summary: [...textLines(head.headline, ctx.body), ...at == null ? [] : [line(seg(`取り消したのは ${at} 発表の情報です`))]],
+      tables: [], supplement: [], tail, recap: [], unread: report.uncounted.unread }, ctx);
   }
   // 要点（P3-TL-AC07 (2)）: 「＊＊＊これは訓練です＊＊＊」、「避難」を含む文（太字）、区分ごとの地域数（太字）、残りの見出し文、震源。電文の文は言い換えない。
   const said = (head.headline ?? "").split(/\n+/).map((part) => part.trim()).filter((part) => part !== "");
@@ -500,17 +522,15 @@ function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, memory: M
     return [line(seg(label, null, true), seg("  ", null, true), seg(names.text, null, true), ...others.length === 0 ? suffix : []),
       ...others.length === 0 ? [] : [line(seg(others.map((item) => `${item.kind} ${item.names.length}地域`).join(" ・ "), null, true), ...suffix)]];
   };
-  // 前の VTSE41 より区分が上がった地域（VTSE41 だけ、覚えの無い報には出さない）。
-  const before = head.headType === "VTSE41" && followKey != null ? memory.tsunami.get(followKey) : undefined;
-  const raised = before == null ? [] : TSUNAMI_KINDS.flatMap(([kind, level]) => {
-    const names = report.areas.filter((area) => kindRank(kindOf(area)) === level && (before.get(area.name) ?? 0) < level).map((area) => area.name);
-    return names.length === 0 ? [] : [line(seg(`${kind}に引き上げ  ${fitAreas(names, ctx.body - width(`${kind}に引き上げ  `)).text}`))];
+  // 地震が 2 つ以上の報は、どの地震か分かるように発生の時刻を添える（P4-TLT-AC01 (4)）。
+  const quakes = report.hypocenter == null ? [] : [{ ...report.hypocenter, originTimeRaw: report.uncounted.originTimeRaw }, ...report.uncounted.hypocenters];
+  const hypocenters = quakes.flatMap((quake) => {
+    const origin = quakes.length > 1 ? arrivalText(quake.originTimeRaw, reportRaw) : null;
+    return hypocenterLines(quake, ctx, origin == null ? [] : [[seg(`発生 ${origin}ころ`)]], head.headType === "VTSE52");
   });
-  if (head.headType === "VTSE41" && followKey != null) remember(memory.tsunami, followKey, new Map(report.areas.map((area) => [area.name, kindRank(kindOf(area))])));
   // 深さは沖合の情報（VTSE52）だけ出す（spec §5.3 の図のとおり、作者裁定。VTSE41・VTSE51 の図は M までで止める）。
   const summary = [...notes.map((part) => line(seg(part))), ...acts.flatMap((part) => textLines(part, ctx.body, true)),
-    ...countLines([]), ...raised, ...rest.flatMap((part) => textLines(part, ctx.body)),
-    ...report.hypocenter == null ? [] : hypocenterLines(report.hypocenter, ctx, [], head.headType === "VTSE52")];
+    ...countLines([]), ...head.headType === "VTSE41" ? movedLines(report.areas, ctx.body) : [], ...rest.flatMap((part) => textLines(part, ctx.body)), ...hypocenters];
   const tables: Line[][] = [];
   const forecast = report.areas.filter((area) => kindOf(area) !== "津波なし" && !kindOf(area).startsWith("津波予報"));
   const slight = report.areas.filter((area) => kindOf(area).startsWith("津波予報"));
@@ -539,7 +559,7 @@ function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, memory: M
       const firstWave = station.arrivalTimeRaw == null ? station.arrivalCondition : `${minuteOf(station.arrivalTimeRaw) ?? ""}${station.initial == null ? "" : ` ${station.initial}`}`;
       const height = heightText(station.maxHeight), at = minuteOf(station.maxHeightDateTimeRaw);
       const max = height == null ? station.maxHeightCondition
-        : `${height}${station.maxHeight?.condition == null ? "" : ` ${station.maxHeight.condition}`}${at == null ? "" : `（${at}）`}`;
+        : `${height}${station.maxHeight?.condition == null ? "" : ` ${station.maxHeight.condition}`}${at == null ? "" : `（${at}）`}${station.maxHeightCondition?.includes("欠測") === true ? " 欠測" : ""}`;
       return [seg(station.name), firstWave == null ? null : seg(firstWave), max == null ? null : seg(max, height == null ? null : "strong")];
     });
     tables.push([...offshore ? [] : [line(seg("観測した津波"))],
@@ -553,7 +573,7 @@ function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, memory: M
   const stamp = recapStamp(time, mark);
   const recap = counts.length === 0 || stamp === "" ? [] : [...countLines(acts.length === 0 ? [seg(stamp, "dim")] : []),
     ...acts.map((part, index) => line(seg(part, null, true), ...index === acts.length - 1 ? [seg(stamp, "dim")] : []))];
-  return compose(bandLines, roles, { summary, tables, supplement, tail, recap }, ctx);
+  return compose(bandLines, roles, { summary, tables, supplement, tail, recap, unread: report.uncounted.unread }, ctx);
 }
 
 // ---- 緊急地震速報（AC05） ----
@@ -582,12 +602,12 @@ function lgLabel(value: Json): string | null {
   const low = nfkc(from), high = to == null ? low : nfkc(to);
   return to != null && high === "over" ? `${low}程度以上` : high === low ? low : `${low}〜${high}`; // To の無い報は従来の字（P3-TLO-AC01）
 }
-// 到達予想時刻の欄（Q-TO-EEW-6）: 主要動の到達と PLUM は Condition を短くして出す。
+// 到達予想時刻の欄（Q-TO-EEW-6）: 主要動の到達と PLUM は Condition を短くして出す。種別の番号の下の桁が 9（PLUM 法の予測）の区域の時刻は、揺れの届く時刻でないので出さない（P4-TLT-AC02。画面の display-wire.ts の arrival と同じ見分け）。
 // 電文の確かさを変えずに出す（Q-TO3-MEANING）。発表時刻より前の到達予想時刻は到達と推測と同じ警報の字（P3-TL2-AC07 (2)）。
-function eewArrival(condition: string | null, arrivalRaw: string | null, reportRaw: string | null): Seg | null {
+function eewArrival(condition: string | null, arrivalRaw: string | null, reportRaw: string | null, kindCodeRaw: string | null): Seg | null {
   const text = condition == null ? "" : condition.normalize("NFKC").replace(/\s+/g, "");
   if (text.includes("既に主要動到達")) return seg("到達と推測", "arrived");
-  if (text.includes("PLUM法")) return seg("PLUM法で推定");
+  if (text.includes("PLUM法") || /^\d9$/.test(kindCodeRaw?.trim() ?? "")) return seg("PLUM法で推定");
   const at = clockOf(arrivalRaw);
   return at != null ? seg(at, arrivalRaw != null && reportRaw != null && Date.parse(arrivalRaw) < Date.parse(reportRaw) ? "arrived" : null) : text === "" ? null : seg(text);
 }
@@ -605,8 +625,8 @@ type Remembered = Readonly<{ max: string; name: string | null; time: string | nu
 // 同じ地震の報の重なり（AC10）と同時に進む EEW（AC11）の覚え。鍵は operation・EventID（family をまたぐ）。
 // shade は同時に進む EEW の段の番号（P3-TL10-AC02 (2)。最初の報で決め、その地震の覚えが消えるまで変えない）。
 type Event = Readonly<{ seen45: boolean; cancelShown: boolean; ended: boolean; lastMs: number; name: string | null; shade: number }>;
-// follow は続報の比べ、events は EEW の重なりと同時進行、tsunami は VTSE41 の区分（地域名→区分の重さ）。どれも EventID ごとで 64 件まで。
-type Memory = Readonly<{ follow: Map<string, Remembered>; events: Map<string, Event>; tsunami: Map<string, ReadonlyMap<string, number>> }>;
+// follow は続報の比べ、events は EEW の重なりと同時進行。どちらも EventID ごとで 64 件まで。津波は前の報を覚えない（P4-TLT-D-NO-MEMORY=A）。
+type Memory = Readonly<{ follow: Map<string, Remembered>; events: Map<string, Event> }>;
 const ACTIVE_MS = 10 * 60_000;
 // P3-TO-RET-01: EventID ごとの覚えは 64 件、古い順に捨てる（保存しない）。
 // 鍵に operation を入れないと同じ EventID の訓練の報が通常の報の覚えを上書きする。family を入れないと VXSE43 と VXSE45 が別の番号で並走して比べ違える（P3-TL-D-FOLLOW-KEY）。
@@ -701,7 +721,7 @@ function eew(subject: SubjectOutcome, memory: Memory, ctx: Ctx, nowMs: number, s
     const area = record(areas[index]), intensity = record(record(predicted[index])?.intensity);
     const label = labels[index], areaLg = lgLabel(area?.lgInt);
     return [label == null ? null : seg(solid(label, ctx), intensityRole(label)), seg(string(area?.name) ?? string(area?.code) ?? ""),
-      eewArrival(string(intensity?.condition), string(area?.arrivalTimeRaw), subject.source?.reportDateTimeRaw ?? null), areaLg == null || areaLg === "0" ? null : seg(`階級${areaLg}`, lgRole(areaLg))];
+      eewArrival(string(intensity?.condition), string(area?.arrivalTimeRaw), subject.source?.reportDateTimeRaw ?? null, string(area?.kindCodeRaw)), areaLg == null || areaLg === "0" ? null : seg(`階級${areaLg}`, lgRole(areaLg))];
   });
   // 地域が 1 つで到達も長周期階級も無い報は、表が要点の行の繰り返しになるので出さない（P3-TL-AC04 (3)）。
   const repeated = rows.length === 1 && labels[0] === max && rows[0][2] == null && rows[0][3] == null;
@@ -759,17 +779,21 @@ function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx,
   // 気象警報・注意報（VPWW55〜61）と気象解説情報（VPZJ51・VPCJ51・VPFJ51、P3-TL15-AC01）も Head/Title を題名にする（P3-TL12-AC01 (1)・D-BAND-TITLE=A）。最初の Area は
   // VPWW では府県予報区等の層の最初の Item、気象解説では報の一部の区域で、どちらも報の対象でないので、Head/Title が空か無い報でも対象を付けない。
   const vpww = /^(VPWW(5[5-9]|6[01])|VP[ZCF]J51)$/.test(head.headType);
-  const own = (head.headType === "VPFT50" || head.headType === "VPAW51" || head.headType === "VPWP50" || head.headType === "VPBS50" || vpww) && head.title != null && head.title !== "" ? head.title : null;
-  const target = (own == null && !vpww) || (head.headType === "VPBS50" && (head.infoType === "取消" || (head.headline ?? "").trim() === "")) ? report.target : null; // 気象防災速報の取消の文と、見出し文の無い報には区域名が無く、同じ都県の別の報と見分けられない（P4-TMK-AC04）
+  // 竜巻（VPHW50・51）・洪水（VXKO）・南海トラフ（VYSE50〜52）も Head/Title を題名にする（P4-TLT-AC03 (1)）。空の報は今の形。
+  const own = (vpww || /^(VPFT50|VPAW51|VPWP50|VPBS50|VPHW5[01]|VXKO\d\d|VYSE5[0-2])$/.test(head.headType)) && head.title != null && head.title !== "" ? head.title : null;
+  const target = ((own == null && !vpww) || (head.headType === "VPBS50" && (head.infoType === "取消" || (head.headline ?? "").trim() === "")) ? report.target : null) ?? report.beside ?? null; // 気象防災速報の取消の文と、見出し文の無い報には区域名が無く、同じ都県の別の報と見分けられない（P4-TMK-AC04）
   // 版の印「（Ｒ０６）」「（Ｈ３０）」は題名から除く（Q-TO-S-1、P3-TL13-AC01）。
-  const base = (own ?? head.controlTitle ?? head.title ?? head.headType).replace(/（[ＲＨ][０-９]+）/g, "");
-  const title = `${base}${statusMark(mark)}${head.infoType === "取消" ? " 取消" : ""}${target == null || target === "" ? "" : ` ${target}`}${suffix}`;
+  // 火山の状況に関する解説情報は、Head/Title の末尾の「（臨時）」だけを題に残す（P4-TLT-AC03 (5)。Head/Title の全体は火山名を含み、対象と重なる）。
+  const named = (own ?? head.controlTitle ?? head.title ?? head.headType).replace(/（[ＲＨ][０-９]+）/g, "");
+  const base = head.headType === "VFVO51" && head.title?.endsWith("（臨時）") === true && !named.endsWith("（臨時）") ? `${named}（臨時）` : named;
+  const title = `${base}${statusMark(mark)}${revisionMark(base, head.infoType)}${target == null || target === "" ? "" : ` ${target}`}${suffix}`;
   const roles = BAND_ROLES[report.level];
   // 見出し文は省略しない（spec §5.4 の図）。取消の報は Body の取消の文を代わりに出す（Q-TO4-CANCEL。空は無いものとして見出し文）。
   const headline = shortSentence(report.cancelText == null || report.cancelText === "" ? head.headline : report.cancelText);
   // 警報以上の段を決めた Kind の名前（P3-TL2-AC08）。見出し文か帯の題名に同じ字があるときは出さない。
   // Head/Title を題名にした報は見出し文とだけ突き合わせる（P3-TL12-D-REASON-MATCH=A。「波浪警報・注意報」は種類の総称で、「波浪警報」が出ているとは言っていない）。
-  const reason = report.reason == null || headline.includes(report.reason) || (own == null && title.includes(report.reason)) ? [] : [line(seg(report.reason, null, true))];
+  // 洪水の題は段の名前そのものを含むので、題とも突き合わせる（P4-TLT-D-FLOOD-REASON）。南海トラフの行は題と同じ字でも残す（P4-TLT-AC03 (3)）。
+  const reason = report.reason == null || headline.includes(report.reason) || ((own == null || report.unit === "U-R") && title.includes(report.reason)) ? [] : [line(seg(report.reason, null, true))];
   const office = head.publishingOffice == null || head.publishingOffice === "" ? head.headType : `${head.headType} ・ ${head.publishingOffice}`;
   // 全国の月間火山概況（Q-TO4-MONTHLY）: 「以下」の指す火山の表（見出し無し）と、「参照ください」の行き先。URL は電文に無いので固定の字（無いと文だけが残り行き先が画面に無い）。
   const { monthly } = report;
@@ -786,10 +810,10 @@ function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx,
   const sentences = reason.length === 0 ? textLines(headline, ctx.body)
     : textLines(headline, ctx.body - 2).flatMap((item) => wrapChars([seg("  "), ...item.segs], ctx.body, "    ").map((segs) => ({ segs })));
   // 解除の行（P3-TL12-AC03）: 見出し文の下に全国の集約通報の表と同じ形で、左の列は「<Kind の Name> 解除」（Kind の Name だけだと発表の行と読める）。
-  // 理由の行がある報は見出し文と同じく 2 桁下げる（Q-TO7-REASON-INDENT）。
+  // 理由の行がある報は見出し文と同じく 2 桁下げる（Q-TO7-REASON-INDENT）。レベル 4・5 の区域名の行（P4-TLT-AC04 (1)）も同じ形で、解除の行の上に出す。
   const { released } = report, shift = reason.length === 0 ? "" : "  ";
-  const releases = released == null ? [] : [...listTable(null, released.rows.map((row) => ({ label: seg(`${row.label} 解除`), rest: seg(`${row.label} 解除`, "dim"),
-    items: row.areas.map((area) => [seg(area)]) })), 0, ctx.body - width(shift)), ...released.others === 0 ? [] : [line(seg(`ほか ${released.others} 区域は FlEq で処理していません`, "dim"))]]
+  const kindTable = (found: typeof released | undefined, word: string): Line[] => found == null ? [] : [...listTable(null, found.rows.map((row) => ({ label: seg(`${row.label}${word}`), rest: seg(`${row.label}${word}`, "dim"),
+    items: row.areas.map((area) => [seg(area)]) })), 0, ctx.body - width(shift)), ...found.others === 0 ? [] : [line(seg(`ほか ${found.others} 区域は FlEq で処理していません`, "dim"))]]
     .map((item) => shift === "" ? item : { ...item, segs: [seg(shift), ...item.segs] });
   // 全国の集約通報（P3-TL8-AC02・AC03）: 表は要点のまとまりに置き（罫線なし）、理由の行と見出し文の行は出さない。警報以上は Code ごとの行で折り返した行にも左の列を薄い字、
   // 注意報だけの報は Kind の名前の並び（続きの行は字下げしない）、今の Kind の無い報は行なし。読まなかった予報区は段によらず薄い字の 1 行。
@@ -798,7 +822,7 @@ function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx,
     : listTable(null, national.rows.map((row) => ({ label: seg(row.label), rest: seg(row.label, "dim"), items: row.areas.map((area) => [seg(area)]) })), 0, ctx.body),
     ...national.others === 0 ? [] : [line(seg(`ほか ${national.others} 予報区は FlEq で処理していません`, "dim"))]];
   return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles,
-    { summary: nationwide ?? [...reason, ...sentences, ...gistLines(report.gist, ctx.body), ...riskLines(report.riskRows, ctx.body), ...typhoonLines(report.probability, ctx.body), ...releases, ...activity], tables, supplement: [...supplement, ...towns], tail: footer(office, null, mark), recap: [] }, ctx);
+    { summary: nationwide ?? [...reason, ...sentences, ...gistLines(report.gist, ctx.body), ...riskLines(report.riskRows, ctx.body), ...typhoonLines(report.probability, ctx.body), ...kindTable(report.severe, ""), ...kindTable(released, " 解除"), ...activity], tables, supplement: [...supplement, ...towns], tail: footer(office, null, mark), recap: [], unread: report.unread }, ctx);
 }
 // P3-TL10-AC01 (5)・spec §5.4 の図: 降灰予報（定時）のまとまり。帯は 1 報目の題名と印と「 N火山」、段は最も重い段、帯の下に各報の対象を 1 行ずつと末尾の行。
 // 見出し文・段の理由の行・区切りの罫線は出さない。
@@ -810,7 +834,7 @@ function ashfall(reports: readonly Extract<TerminalReport, { kind: "short" }>[],
   const title = `${(head.controlTitle ?? head.title ?? head.headType).replace(/（Ｒ[０-９]+）/g, "")}${statusMark(mark)} ${reports.length}火山`;
   const office = head.publishingOffice == null || head.publishingOffice === "" ? head.headType : `${head.headType} ・ ${head.publishingOffice}`;
   const names = reports.map((report) => line(seg(report.target == null || report.target === "" ? report.head.title ?? report.head.headType : report.target)));
-  return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles, { summary: names, tables: [], supplement: [], tail: footer(office, null, mark), recap: [] }, ctx);
+  return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles, { summary: names, tables: [], supplement: [], tail: footer(office, null, mark), recap: [], unread: reports.some((report) => report.unread === true) }, ctx);
 }
 // P3-TL11-AC03・spec §5.4 の図: 気象警報・注意報時系列情報の便の束。帯は 1 報目の Control/Title と印と「 N件」で段は普通（D-TS-LEVEL=A）、
 // その下に種類の行（Code の大きい順、同じ Code は先に現れた順。sort は安定）を組の境で折り、末尾の行は官署の数（D-TS-FOOTER=B）。
@@ -821,7 +845,7 @@ function timeseries(unit: Extract<TerminalUnit, { kind: "timeseries" }>, ctx: Ct
   // 組が無ければ行を出さない（flow は空の並びでも空の 1 行を返す）。
   const summary = kinds.length === 0 ? [] : flow([], kinds.map((risk) => [riskHead(risk)]), ctx.body, 0);
   const office = unit.offices === 0 ? head.headType : `${head.headType} ・ ${unit.offices} 官署`;
-  return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles, { summary, tables: [], supplement: [], tail: footer(office, null, mark), recap: [] }, ctx);
+  return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles, { summary, tables: [], supplement: [], tail: footer(office, null, mark), recap: [], unread: unit.unread }, ctx);
 }
 const two = (value: number): string => String(value).padStart(2, "0");
 const localClock = (ms: number): string => { const at = new Date(ms); return `${two(at.getHours())}:${two(at.getMinutes())}:${two(at.getSeconds())}`; };
@@ -1130,7 +1154,7 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
   const paint = painter(level);
   // 畳んだ EEW の直後の debug の行は「出した」でなく「出さない・畳んだ」と書く。debug は次のバッチに回ることがあるので render をまたいで持つ。
   let folded = false;
-  let memory: Memory = { follow: new Map(), events: new Map(), tsunami: new Map() };
+  let memory: Memory = { follow: new Map(), events: new Map() };
   // prompt があれば、電文を書く前に入力の行を消し、書いた後に書き直す。
   const emit = (text: string, prompt: string | null): string => `${prompt == null ? "" : "\r\x1b[K"}${text}\n${prompt ?? ""}`;
   return {
@@ -1157,7 +1181,7 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
           }
           case "report": {
             const { report } = unit, suffix = unit.recovered === true ? "（再取得）" : ""; // P4-TR-D-MARK・D-MARK-PLACE=A: 題名の全体の一番後ろ
-            const block = report.kind === "seismic" ? seismic(report, ctx, unit.cancelled) : report.kind === "tsunami" ? tsunami(report, memory, ctx, suffix) : shortForm(report, ctx, suffix);
+            const block = report.kind === "seismic" ? seismic(report, ctx, unit.cancelled) : report.kind === "tsunami" ? tsunami(report, ctx, suffix, unit.uncounted ?? null) : shortForm(report, ctx, suffix);
             // P3-TCN-AC02・D-PLACE=B: 記録に入らなかった続報だけ、末尾の行の後に 1 行。compose の後に足すので末尾の再掲の数えに入らない。
             return emit(paintBlock(unit.unrecorded === true ? { ...block, body: [...block.body, line(seg("保持できる量の上限に達したため、この情報は FlEq の中に保持していません", "warn"))] } : block, ctx, paint), unit.prompt);
           }
@@ -1174,9 +1198,8 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
         }
       };
       for (const [index, unit] of batch.units.entries()) {
-        // P4-TOUT-AC03 (2): 整形は途中で覚えを書くので、投げたら前の覚えに戻す（値は書き換えないので、その種類の整形が書く Map だけを写す。どれも 64 件まで）。無いと次の報の矢印が、端末に出ていない報と比べる。
-        const before = unit.kind === "eew" ? { ...memory, follow: new Map(memory.follow), events: new Map(memory.events) }
-          : unit.kind === "report" && unit.report.kind === "tsunami" ? { ...memory, tsunami: new Map(memory.tsunami) } : memory;
+        // P4-TOUT-AC03 (2): 整形は途中で覚えを書くので、投げたら前の覚えに戻す（値は書き換えないので Map だけを写す。どちらも 64 件まで。覚えを書くのは緊急地震速報の整形だけ）。無いと次の報の矢印が、端末に出ていない報と比べる。
+        const before = unit.kind === "eew" ? { follow: new Map(memory.follow), events: new Map(memory.events) } : memory;
         try {
           const text = draw(unit);
           tellLost();
