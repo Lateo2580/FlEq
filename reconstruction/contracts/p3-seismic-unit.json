@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2d1696da9cea2ea624248e00c494637f5bc5846f",
-    "sha256": "f6854187277b4b5a90fda18cfe0757ba800a69321797b3ac5b3eb0ecac90a5bc",
+    "sha256": "cadbf866f5b8629ad2a97af40200d672210a8c2077922e3e188ad26f6f289d31",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -178,7 +178,7 @@
         "generationTable": [
           {
             "opportunity": "semanticAdoption",
-            "condition": "VXSE51/52/53/61の発表を採用し、eventの公開事実（I-U-Q.earthquakeSemanticsで導く発生時刻・震源・震度・津波の有無）が変わった（change=semantic）（市町村の未入電の印だけの差は、変わったと数えない、P4-QR-AC02 (4)）。VXSE62の発表を採用し、長周期subjectの事実が変わった（市町村の未入電の印だけの差は、変わったと数えない、P4-QR-AC02 (4)）。duplicate・stale・revisionOnlyでは作らない（VXSE53の後に送信されたVXSE51は、事実が変わらなくても作る、P4-NQ-AC05）",
+            "condition": "VXSE51/52/53/61の発表を採用し、eventの公開事実（I-U-Q.earthquakeSemanticsで導く発生時刻・震源・震度・津波の有無）が変わった（change=semantic）（市町村の未入電の印だけの差は、変わったと数えない、P4-QR-AC02 (4)）。VXSE62の発表を採用し、長周期subjectの事実が変わった（市町村の未入電の印だけの差は、変わったと数えない、P4-QR-AC02 (4)）。duplicate・stale・revisionOnlyでは作らない（VXSE53の後に送信されたVXSE51は、事実が変わらなくても作る。VXSE53より前か同じ時刻に送信され、VXSE53の後に届いたVXSE51は、発生時刻が埋まっても作らない、P4-NQ-AC05）",
             "normalChannels": [
               "desktop",
               "sound"
