@@ -788,11 +788,10 @@ function receiveAlert(state: VolcanoUnitState, candidate: Candidate<"alert">, no
   if (verdict.kind === "unchanged") {
     const undecidable = verdict.held != null && candidate.source.origin === "recovery";
     decide(applied, candidate, subject, undecidable ? { kind: "unchanged", reason: "noChange" } : verdict);
-    if (record == null || existing == null) return applied;
-    if (verdict.held != null && !undecidable) applied.diagnostics.push(verdict.held.missing ? missingDiagnostic(candidate) : conflictDiagnostic(candidate));
+    if (undecidable || record == null || existing == null) return applied;
+    if (verdict.held != null) applied.diagnostics.push(verdict.held.missing ? missingDiagnostic(candidate) : conflictDiagnostic(candidate));
     if (verdict.cleared === true) applied.cancelled.add(`${subject}\n${LAND_PART}`);
-    // 取り直しで版が決まらない本文は、印を置かず下限だけを進める（live と同じ下限にする、P4-VREC-AC04 (2)）。
-    const after = noted(record, undecidable ? { ...verdict, held: null } : verdict, marine);
+    const after = noted(record, verdict, marine);
     if (after !== record) {
       applied.state = store(replaceAt(state.alerts, indexOf(state.alerts, subject), after));
       applied.changes.push([record, after]); // P3-UM-AC19 (1): 印も表示差分に積む（無いと再起動まで view に出ない）

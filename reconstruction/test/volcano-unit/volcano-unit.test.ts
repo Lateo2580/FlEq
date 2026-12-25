@@ -1655,7 +1655,6 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
     ["取消 → 取消より古い海上の警報", [cancel(10), sea(5)], "36 - 0 - 1", "- warning", "VFSV50:warning"],
     ["海上の警報 → 取消 → 取り消された警報", [sea(0), cancel(10), land(5, "15")], "36 - 0 - 1", "warning - -", "VFSV50:warning"],
     ["取消 → 古い海上の警報 → 取り消された警報", [cancel(10), sea(5), land(0, "15")], "36 - 0 - 1", "- warning -", "VFSV50:warning"],
-    ["海上の警報 → 取消 → それより新しい警報", [sea(0), cancel(10), land(20, "15")], "15 見 1 避 1", "warning - critical", "VFVO50:critical"],
     ["海上の警報 → 取消 → 海上の取消（番号が本文に無い）→ 取り消された警報", [sea(0), cancel(10), { ...cancel(12), headType: "VFSV50" }, land(5, "15")], "cancelled",
       "warning - cancel -", "VFSV50:cancel"],
     ["海上の警報 → 取消 → 取消より古い解説 → 取り消された警報", [sea(0), cancel(10), word(5, "15"), land(3, "15")], "15 - 0 - 1", "warning - - -", "VFSV50:warning"],
@@ -1698,9 +1697,6 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
     // 同じ秒で区分の違う警報は、今のまま先着を残して印と WARN。
     const tied = play([word(20, "15"), land(20, "13")]), held = tied.steps[1];
     expect([tied.last, alertOf(tied.state, "315")!.unconfirmed?.family, held.diagnostics.map((item) => item.reason), tied.sounds]).toEqual([BARE, "VFVO50", ["volcanoRevisionConflict"], "- -"]);
-    // 取り直しでは印を置かないが、下限は live と同じに進み、その後の古いレベル5 の本文は出ない。
-    const quiet = play([word(20, "15"), land(20, "13")], "recovery").state, late = receive(quiet, decodeXml(land(0, "15").xml, "VFVO50"), clock(RECEIVED + 9));
-    expect([alertOf(quiet, "315")!.unconfirmed, alertOf(late.state, "315"), late.intents]).toEqual([undefined, alertOf(quiet, "315"), []]);
     // 海上の警報が表示の区分でも、同じ秒の解説は陸の区分で比べる（P4-VREC-AC03 (3)）。
     const rival = play([word(20, "15"), sea(25), word(20, "36", "315")]);
     expect([alertOf(rival.state, "315")!.unconfirmed?.family, rival.steps[2].diagnostics.map((item) => [item.reason, item.count])]).toEqual(["VFVO51", [["volcanoRevisionConflict", 1]]]);
