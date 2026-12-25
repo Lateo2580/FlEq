@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "39844d4d94050974f9ad08ad4951d8ea4a193696",
-    "sha256": "74594dea6e482877dfa3e7c3a777e89464fe76bdf5e8965e5d62b2db96297d6c",
+    "sha256": "c592dfc5902c2143d1996eace7ae2e88f2b73fa86db253e6e53fae863f83788d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -413,7 +413,7 @@
         "referenceIds": [
           "P3-TL2-AC08"
         ],
-        "behavior": "受入条件。44_01_01 VFVO51 に「レベル５（避難）」、45_01_01 VFVO50 に「レベル３（入山規制）」、VXKO70 に「レベル５氾濫特別警報」、VYSE50 に「調査中」の行が出る。見出し文か題名に同じ字のある報、VPHW50、VPOA50、注意以下の報に出ない"
+        "behavior": "受入条件。44_01_01 VFVO51 に「レベル５（避難）」、45_01_01 VFVO50 に「レベル３（入山規制）」、VYSE50 に「調査中」の行が出る。VXKO70 は題に同じ字があるので出ず、題から段の字を除いた合成に「レベル５氾濫特別警報」が出る（P4-TLT-AC03 (3)）。見出し文か題名に同じ字のある報、VPHW50、VPOA50、注意以下の報に出ない"
       },
       {
         "testId": "P3-TL2-T09",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "3625dfa602bc73a46748168b68c2b837a5dc748b51a1ab7426461e058db81ebe",
+    "sha256": "b0a86e53b1fbb2576e64e9eef7bfe329788daac7359ab727d34b7d2bbdc81178",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -331,7 +331,7 @@
         "referenceIds": [
           "P4-TSR-AC01"
         ],
-        "behavior": "受入条件。test/terminal/tsunami.test.ts に 1 本。32-39_11_02 の岩手県の名前の要素を消した合成で、端末の予報の表のその行が「（読めず）」になり、ほかの行は元の報と同じ"
+        "behavior": "受入条件。test/terminal/tsunami.test.ts に 1 本。32-39_11_02 の岩手県の名前の要素を消した合成で、端末の予報の表のその行が「（読めず）」になり、ほかの行は元の報と同じで、末尾の行のすぐ上に「内容の一部を処理できませんでした」が足される（P4-TLT-AC04 (2)）"
       },
       {
         "testId": "P4-TSR-T05",
