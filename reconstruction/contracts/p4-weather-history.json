@@ -1,0 +1,401 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "a56f179e3803efd1843cd5312603054e762063816bd878a7c1b74431450cc395",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-WH-D-HISTORY",
+        "kind": "作者",
+        "A": "気象の取消で 1 つ前の版へ戻す記録をやめる",
+        "B": "今のまま、2 つ前までの版を保存する",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "作者の答え: 「やめる」。問いの場所は、見直しパート 4 の問い 13（候補 33）",
+        "reason": "問いで見せた差は、AC07 の (1)・(2) の初めの文・(3) の「次の全国の報の後も」まで・(6) の音。(6) の、解除の報の取消で通知も出なくなる場合は見せていない。同じ仕組みで起きるので、残る差に書いた（統合担当の読み）。変わる前の決めは P3-UWC-D-DEPTH・P3-UWC-D-BYTE-ORDER・P3-REC-D-UW-CANCEL-HISTORY と、P3-WN-D-CANCEL・P3-WN-D-CANCEL-HEARD の「戻した版」を読む所、P2-A5-R11 の前の版の上限"
+      },
+      {
+        "id": "P4-WH-D-OWNERSHIP",
+        "kind": "作者",
+        "A": "誰も読まない表 ownership を保存から外す",
+        "B": "残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "作者の答え: 「まとめて採る」。問いの場所は、見直しパート 4 の問い 12（候補 34）",
+        "reason": "書く・数える・保存するだけで、読んで決める所が無い。保存が約 1.4 MB 減る"
+      },
+      {
+        "id": "P4-WH-D-DUP",
+        "kind": "作者",
+        "A": "同じ市町の 2 行は、違う種類は両方残し、同じ種類は発表中の行を残す",
+        "B": "今のまま、後の行が前の行を消す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "作者の答え: 「まとめて採る」。問いの場所は、見直しパート 4 の問い 11（候補 14）",
+        "reason": "特別警報の後に注意報の行が書かれていると、特別警報が消える（合成）"
+      },
+      {
+        "id": "P4-WH-D-UNREAD",
+        "kind": "作者",
+        "A": "読まれない値と、作る所の無い入力・理由（coverageConfirmed・coverageIncomplete）を、この契約で一緒に消す",
+        "B": "残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "作者の答え: 「同じ所を直す時だけ」。問いの場所は、見直しパート 5 の問い 10（候補 51）",
+        "reason": "気象の保存の形を変えるのはこの契約だけなので、版上げを 1 回で済ませる"
+      },
+      {
+        "id": "P4-WH-D-TESTS",
+        "kind": "作者",
+        "A": "ほかの記録に及ばない事を見る気象の試験を 2 つ足す",
+        "B": "足さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "作者の答え: 「全部足す」。問いの場所は、見直しパート 5 の問い 2（候補 32）",
+        "reason": "足す前に全部の試験へ流し、落ちる試験がもうあれば足さない。足した後に、その壊し方で落ちる事を 1 回見る"
+      },
+      {
+        "id": "P4-WH-D-MUTATE",
+        "kind": "作者",
+        "A": "わざと壊す道具を、この契約の配送の前に使う",
+        "B": "使わない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "作者の答え: 「大きい書き換えの時だけ」。問いの場所は、見直しパート 5 の問い 8（候補 53）",
+        "reason": "候補 53 が、使う例としてこの書き換えを挙げている"
+      },
+      {
+        "id": "P4-WH-D-RESIDUAL",
+        "kind": "作者",
+        "A": "全国の報の取消の後に同じ特別警報でもう 1 回鳴る事と、切断の間の取消で解除済みの特別警報が戻って 1 回知らせる事を、直さずに残す",
+        "B": "鳴らないように直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "問い 26 の答え「4 つともそのまま残す」（表の 3 と 4）",
+        "reason": "見せた場面は、AC07 (8) の福井の列と、(7) の福井の解除の報の取消。(7) の差が出るのは、解除の報が 2 通以上あり、代わりに出る全国の報でまだ知らせていない時だけ（解除の報が 1 通なら、今も全国の報の値が出る）。(7) の「古い府県の報の特別警報が戻る時」と (8) の危険警報・府県の報の出し直しは見せていない。同じ仕組みで起きる差なので、残る差に書いた（統合担当の読み）。B は、本当にもう一度出た特別警報や、解除の方が誤りだった特別警報も知らせなくなる"
+      },
+      {
+        "id": "P4-WH-D-CAPACITY",
+        "kind": "作者",
+        "A": "保存の上限の近くで、断る報が今と変わる差を、直さずに残す",
+        "B": "消した表の分も、大きさに数え続ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "追-ア の答え「そのまま残す」",
+        "reason": "見せた場面は AC07 (13) の例 1。例 2 と、外す訓練・試験の報が変わる事は見せていない。同じ仕組みで起きる差なので、残る差に書いた（統合担当の読み）"
+      },
+      {
+        "id": "P4-WH-D-DUP-TIE",
+        "kind": "統合担当",
+        "A": "同じ番号の行が両方とも発表中か、両方とも発表中でない時は、今の木で出る行と同じ行を残す（Item が分かれている時は後の Item の行、1 つの Item の中では先の行）",
+        "B": "Item の分かれ方によらず、先の行か後の行のどちらかに決める",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "答え「まとめて採る」の範囲は、違う番号の行と、発表中でない行の扱いだけ。それ以外を今と変えないので、利用者に出る差が増えない。B は、どちらに決めても、「発表」と「特別警報から危険警報」が並ぶ報の片方の並びで、危険警報の通知からその区域が落ちる"
+      },
+      {
+        "id": "P4-WH-D-CANCEL-SOUND",
+        "kind": "統合担当",
+        "A": "この契約では、取消に音を付ける条件を変えない。レベル 4 と 5 の後の取消に音を付けるのは P4-NOTICE-TEXT-SOUND-001 の発注 3（2026-12-25 に改めた P4-NTS-AC08 (2)）",
+        "B": "この契約でも付ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め〔案〕。音の中身は作者の答え、2026-12-25: 問い 9「取消の音」、問い 10「4 と 5 の両方で付ける」）",
+        "reason": "同じ条件を 2 つの契約に書かない。どちらが先に入っても、後の側が前の側の音を消さない"
+      },
+      {
+        "id": "P4-WH-D-ORDER",
+        "kind": "作者",
+        "A": "発注 1 と発注 2 を一緒に main へ入れる",
+        "B": "発注 1 だけ先に入れる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "問い 45 の答え「発注 2 と一緒に入れる」",
+        "reason": "先に入れると、版を上げる前の保存に同じ市町の行が 2 つある報が残っていた時、起動の後、保存から戻した気象の警報が全部の府県で画面に出ない。一緒なら、前の版の保存を読まないので起きない。発注 2 が済むまで、同じ市町の 2 行で特別警報が消える差は main に残る"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-WEATHER-HISTORY-001",
+    "mode": "implementation",
+    "objective": "気象の警報（U-W）の記録から、取消に備えた前の版（histories）と、誰も読まない表（ownership）をやめる。気象庁は気象の警報に取消を使わない。あわせて、1 通の中に同じ区域が 2 回出る報で特別警報が消える不具合を直し、読まれない値 2 つと、作る所の無い入力 1 つ・理由 1 つを消し、足りない試験を 2 つ足す。前提: 先に main に入っているのは P4-CHECKPOINT-UNREADABLE-001 の実装（無いと、前の版の保存が残る間、気象が 1 回も保存されない）。全国と府県の合わせを変える契約と、取り直しの確認を変える契約は、この契約の後の形の上に入る。発注は 2 つ: 発注 1 は AC01・AC02（実装済み。保存の形は変えない）、発注 2 は AC03〜AC06。2 つを一緒に main へ入れる。残る差は AC07 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p2-weather-current-unit.json",
+      "reconstruction/contracts/p2-weather-current-unit.types.ts",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p3-uw-canon.json",
+      "reconstruction/contracts/p3-weather-notice.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p4-weather-restart-confirm.json",
+      "reconstruction/contracts/p4-uw-readback.json",
+      "reconstruction/contracts/p4-ac13-rest.json",
+      "reconstruction/contracts/p4-removal-loss.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/src/domains/weather-current/weather-current.ts",
+      "reconstruction/src/units/weather-current/weather-current-unit.ts",
+      "reconstruction/src/units/weather-current/weather-current-public.ts",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/test/weather-current-unit/weather-current-unit.test.ts",
+      "reconstruction/test/uw-canon/uw-canon-unit.test.ts",
+      "reconstruction/test/weather-notice/weather-notice.test.ts",
+      "reconstruction/test/recovery/recovery-adopt.test.ts",
+      "reconstruction/contracts/p3-uw-stale-downgrade.json",
+      "reconstruction/contracts/p4-notice-text-sound.json",
+      "reconstruction/contracts/p4-weather-history.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/domains/weather-current/weather-current.ts（発注 1・2）",
+      "reconstruction/src/units/weather-current/weather-current-unit.ts（発注 2）",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts（発注 2。取消の通知の条件だけ）",
+      "reconstruction/src/units/weather-current/weather-current-public.ts（発注 2。型の名前の追随だけ。全国と府県の合わせの決まりは変えない）",
+      "reconstruction/src/runtime/owner-runtime.ts（発注 2。気象の最初の空の値だけ。行の数を変えない）",
+      "reconstruction/src/view-projector/display-wire.ts（発注 2。markCleared を見る 2 か所と注の字だけ。行の数を変えない）",
+      "reconstruction/contracts/p2-weather-current-unit.types.ts・reconstruction/contracts/p2-shared-runtime.types.ts・reconstruction/contracts/p4-display-wire.types.ts（発注 2。AC04 で消す欄・入力・語だけ）",
+      "reconstruction/test/uw-canon/uw-canon-unit.test.ts・reconstruction/test/weather-current-unit/weather-current-unit.test.ts・reconstruction/test/weather-notice/weather-notice.test.ts（発注 1 は試験 T01・T02 を足す所だけ。発注 2 は AC06 の一覧）",
+      "reconstruction/test/recovery/recovery-adopt.test.ts・reconstruction/test/final-gate/oracle.test.ts・reconstruction/test/shared-runtime/shared-runtime.test.ts・reconstruction/test/shared-runtime/type-contract.ts・reconstruction/test/snapshot-sse/startup.test.ts・reconstruction/test/snapshot-sse/boundaries.test.ts・reconstruction/test/snapshot-sse/projection-fixture.ts・reconstruction/test/uw-canon/uw-area-kind.test.ts・reconstruction/test/eew-e01/ac15.mjs・reconstruction/test/eew-e01/ac15.test.ts（発注 2。AC06 の一覧の所だけ）",
+      "reconstruction/test/disaster/runner.ts（発注 2。U-W の上限の説明の 1 行から「取消の履歴 2」を消すだけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: 既存の契約と docs/specs/reconstruction-p0-contracts.md の字の改め、reconstruction/tools/corpus/sequences.json の O03・O06 の確かめの字と 字の変わる spec の行の引用、sequences.json の meta.sha256 の取り直し、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M06",
+      "B02"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-WEATHER-CURRENT-UNIT-001",
+      "P3-UW-CANON-001",
+      "P3-WEATHER-NOTICE-001",
+      "P3-RECOVERY-001",
+      "P4-REMOVAL-LOSS-001",
+      "P4-WEATHER-RESTART-CONFIRM-001",
+      "P4-CHECKPOINT-UNREADABLE-001",
+      "P4-TEST-UPKEEP-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-weather-current-unit.types.ts#WeatherCurrentUnitState",
+      "reconstruction/contracts/p2-weather-current-unit.types.ts#PersistedWeatherCurrentUnit",
+      "reconstruction/contracts/p2-weather-current-unit.types.ts#WeatherCurrentInput",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#FreshnessRecord",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#DisplayRemoval"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_downgrade",
+      "test__fixtures__synthetic_VPWS50_fukui_base",
+      "test__fixtures__15_16_02_251222_VPWW57",
+      "test__fixtures__15_17_01_251222_VPWW55"
+    ],
+    "sequenceIds": [
+      "O03",
+      "O06"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-WH-RES-01",
+        "target": "U-W の保存 1 世代（予約を含めた計量）",
+        "limit": 16870999,
+        "unit": "UTF-8 bytes",
+        "scope": "今と同じ値。本番の府県の報 384 件、訓練・試験の府県の報 合わせて 64 件も今と同じ。前の版の上限（全国 2、府県の報は官署×型ごとに 2）は、前の版を持たなくなるので無くなる",
+        "source": "P2-A5-RES-01、P3-UWC-RES-01"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-W"
+    ],
+    "persistedFields": [
+      "PersistedWeatherCurrentUnit（schemaVersion p2-weather-current-unit-v9）: v8 から histories と ownership の 2 欄を外す",
+      "U-W の freshness の各記録: confirmedScope と currentSemanticRevision の 2 欄を外す"
+    ],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "特別警報の終了の報知（VPNO50）の扱い、全国と府県の合わせの決まり、土砂の統合",
+      "取り直しの本文の選び方（reconstruction/src/recovery/recovery.ts）と、復元の印を外す条件",
+      "取消で付いた「確かめられない」の印を、同じ官署の次の報で消すこと（構造的欠陥台帳 176。2026-12-11 に残る欠けとして閉じた）",
+      "画面へ送る語の一覧（historyUnavailable・coverageIncomplete。「確かめられない」の理由の語も替えない）と、freshness の clearCondition。coverageIncomplete は、気象の型はこの契約、時系列の型は P4-TIMESERIES-GATES-001 が外す。送る語の一覧から消すのは、送る値の形を変える契約が出た時",
+      "どの段の取消に音を付けるか（P4-NOTICE-TEXT-SOUND-001）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-WH-AC01",
+        "requirement": "【発注 1】1 通の報の中に、同じ層（府県予報区等・市町村等など）の同じ区域の行が 2 つ以上ある時も、発表中の警報を消さない。Item が分かれている時も、1 つの Item の中で種別の番号が重なる時も同じ。全国の報と府県の報の両方に当てる。(1) 種別の番号（Kind の Code）が違う行は、全部残す (2) 番号が同じ行は 1 つにする。発表中の行（Status が「解除」「発表警報・注意報はなし」のどちらでもなく、番号が 00 でない）があれば、発表中の行を残す。発表中が 2 つ以上ある時と、1 つも無い時は、今の木で画面と通知に出る行と同じ行を残す: Item が分かれている時は後の Item の行、1 つの Item の中では先に書かれた行 (3) 番号の無い「発表警報・注意報はなし」の行は、ほかの行を消さない (4) 入力と出力の表（同じ市町、書かれた順）: 33 発表と 15 発表 → 33 と 15 の両方。15 発表と 33 発表 → 両方。33 解除と 33 発表 → 33 が発表中。33 発表と 33 解除 → 33 が発表中。33 発表と「なし」→ 33 が発表中。「なし」と 33 発表 → 33 が発表中 (5) 今の値・画面の公開の値・通知・保存の読み戻しの 4 つで、同じ結果になる (6) 重なりの無い報の結果は、今と変わらない。同じ区域の「特別警報から危険警報」の Item の後に「発表」の Item が並ぶ今の試験（P3-WN-T01）の期待も変えない。行をただ足し合わせる形は使わない（33 解除と 33 発表の順で、特別警報が出なくなる）",
+        "evidenceRefs": [
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/src/units/weather-current/weather-current-public.ts",
+          "test/fixtures/18_00_01_260830_VPWW55_fukui_L5.xml",
+          "reconstruction/contracts/p3-uw-stale-downgrade.json",
+          "reconstruction/test/weather-notice/weather-notice.test.ts"
+        ]
+      },
+      {
+        "id": "P4-WH-AC02",
+        "requirement": "【発注 1】1 件に付けた印が、ほかの記録に及ばず、後の古い報で消えない。製品のコードは変えない。(1) 福井の読めない新しい報で福井に「鮮度の疑い」が付いた後、金沢の読めない新しい報を受けても、福井の疑いは残り、疑いは 2 件になる (2) 同じ報時刻で中身の違う報を受けて「未確認」の印が付いた後、その前の時刻の報が遅れて着いても、印は 1 件のまま残り、今の値も変わらない (3) 足した試験は、それぞれの壊し方（ほかの対象の疑いを落とす、古い報で印を外す）で落ちる。足す前の試験の全部は、どちらの壊し方でも落ちない事を確かめた（2026-12-25）",
+        "evidenceRefs": [
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/test/weather-current-unit/weather-current-unit.test.ts"
+        ]
+      },
+      {
+        "id": "P4-WH-AC03",
+        "requirement": "【発注 2】気象の警報の取消（InfoType が「取消」）は、その系列（運用区分×型×官署）の今の値を外し、前の版へは戻さない。前に何版受けていても、結果は、今の「戻す版の無い取消」と同じになる。(1) 全国の報の取消: 全国の報の値が外れる。府県の報が持つ行は、府県の報の値で出る。次の全国の報を受けると、全国の値が戻り、「確かめられない」の記録も消える (2) 府県の報の取消: その官署・型の値が外れる。全国の報が載せている区域は、直前の全国の報の値で出る (3) 残す記録は 2 つ: 取消より古い報を後から採らないための取消の記憶と、理由 historyUnavailable の「確かめられない」の記録 1 件。後の方は、取消の直前の値を持つ。上限に入らない時は、今と同じ決まりでその値を外す (4) 府県の行が消えた時の理由は「取消」（cancelled） (5) 取消の通知を出す条件は変えない。読む版が、取消の直前の版だけになる。音を付ける段は P4-NOTICE-TEXT-SOUND-001 が決める（P4-WH-D-CANCEL-SOUND）。訓練・試験は今と同じくデスクトップ通知だけ (6) 再起動の後と、取り直しで受けた取消も、値の動きは同じ。保存した前の版に戻ることは無い。取り直しの後の知らせは AC07 (7) (7) 取消を受けず、今の大きさの数え方で保存の上限に 1 度も達しない列では、発表・訂正・終了の報知の区域・種別・通知・音・消えた理由が今と変わらない（AC01 の場面と、AC07 の (9) を除く）。上限に達する列の差は AC07 (13)",
+        "evidenceRefs": [
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/contracts/p3-uw-canon.json",
+          "reconstruction/contracts/p3-weather-notice.json",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      },
+      {
+        "id": "P4-WH-AC04",
+        "requirement": "【発注 2】消す物と保存の形。(1) 記録と保存から、前の版（histories）と ownership を外す (2) freshness の記録から、いつも空の confirmedScope と、書くだけで読まない currentSemanticRevision を外す (3) 作る所の無い入力 coverageConfirmed と、作る所の無い「確かめられない」の理由 coverageIncomplete（この理由だけに許していた、出典の無い記録の形も）を、気象の型と読み戻しから消す。coverageConfirmed を消すと作る所が無くなる、消えた理由の語 markCleared も、型と、画面へ送る値を作る所の 2 つの分岐から消す (4) 上の物のためだけの型・計量・控え・確かめ・補助の関数も消し、代わりの仕組みを足さない (5) schemaVersion を p2-weather-current-unit-v9 にする。v8 の保存は読まず、読み替えも作らない (6) 新しい形の保存 → 読み戻し → 保存で、byte が同じになる。読み戻しは、確かめた項目から組み立てる（as を使わない）。型に無い欄は読み戻しで落とし、大きさの判定には数える（今と同じ） (7) 画面へ送る値の形と byte は変わらない。送る語の一覧にある coverageIncomplete は残す（今も 0 件で、送られない） (8) 受信 1 回の処理は、今より多くの記録を走査しない (9) 前の版の保存は、P4-CHECKPOINT-UNREADABLE-001 のとおり、名前を変えて残り、気象の保存は続く。配送の時に古い保存を消す手順は要らない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-weather-current-unit.types.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/test/checkpoint-shutdown/checkpoint.test.ts"
+        ]
+      },
+      {
+        "id": "P4-WH-AC05",
+        "requirement": "【発注 2】保存の上限（16,870,999 byte）に入らない時に、何が落ちるか。(1) 本番の報を受ける時は、訓練・試験の府県の報を古い順に、次に訓練・試験の全国の報を外して、入れる。それでも入らなければ、新しい本番の報を断る（理由 capacityExceeded の「処理できていない」）。前の版を外す段は、前の版を持たないので無くなる (2) 断った報と同じ系列の前の値は、今と同じく画面から外れ、「処理できていない」の記録の直前の値へ移る。直前の値を持つと入らなければ、直前の値を落とす。記録も入らなければ、何も変えず、前の値が画面に残る。ほかの系列の本番の値は、大きさのためには外さない (3) 訓練・試験の報は、本番の値を外して入ることは無い (4) 件数の上限（本番の府県の報 384 件、訓練・試験 64 件）と、件数で断る時の決まりは今と同じ (5) 外した件数を INFO weatherCurrentCapacityEvicted の count に出す決まりは今と同じ。数えるのは訓練・試験の報だけになる",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/contracts/p2-weather-current-unit.json"
+        ]
+      },
+      {
+        "id": "P4-WH-AC06",
+        "requirement": "【発注 2】試験の扱い。期待を変えてよいのは、この一覧の試験だけ。最初の作業は、型と記録を変えた後に、触った試験の file を名指しで流し、一覧に無い試験の期待が変わる所を、直す前に名前と理由で返すこと（大きさの境を使う試験は、消した欄の byte の分だけ境がずれる）。(1) 消す（見る物が無くなる）: P3-UWC-T02、P3-UWC-T08 の 3 本、P3-FRF-T03、P3-WL1-T04、P3-WL1-T05、P4-AC13R-T02、P2-A5-T11 のうち前の版の押し出しと ownership の量を見る 2 本、「P4-RL-AC02 (2)」の「cancel with a version to restore」3 本。P3-WL1-T05 は、上限ちょうどの境を P2-A5-T11 の残る 1 本（上限の境。訓練の前の版は、訓練の府県の報に替える）が見ている事を確かめてから消す (2) 前の版・ownership・消した欄と入力の所だけを直す: P2-A5-T01〜T04・T09・T10・T13、P2-A5-AC09 の 1 本、P3-CC-T11、P3-OPCAP-T06、P3-WL1-T03・T07、P3-UWC-T03・T15 (a)、P4-AC13R-T01・T03、P4-UWRB-T01、P3-WN-T05〜T07、理由 coverageIncomplete を気象の記録に使う P2-A8-T01（3 つの理由の行が 2 つになる）・P2-A8-T07 の「over 1 MiB」の 1 本・projection-fixture.ts の引数の型、P3-FG-T01 の京都の所有を比べる所。P3-VM-T03 の「入らなかった全国の報の後も、前の全国の報の印を残す」1 本は、境の位置だけを直す (3) 期待を新しい動きに直す: P3-WN-T04 の、特別警報 → 引下げ → 取消（直前の版の危険警報だけを読む。レベル 4 の取消の音が入る前の木ではデスクトップ通知だけ、後の木では音も付く）、P3-REC-T25 (c) の 2 本（X1 に戻らず historyUnavailable）、P2-A5-T05（1 回目の取消から、続報の後の取消も、復元した名前の違う系列の取消も historyUnavailable）、P4-UAK-T02 の 2 本目（取消で福井の行が消え、京都の object は動かない）、P4-URC-T02 の (b)（全国の報の取消の後は全国の値が無い。京都の報は今どおり採る）、P4-WRC-T03 (h)（取消された京都の府県の報は残らず、06:30 の報も戻らない）、P4-TR-T02 の「取消で特別警報に戻る」の行（出る行は 0）、P4-RL-T01 の markCleared の行（消す）。P3-FG-T01 の O06 の期待（sequences.json）は変わらない: 取消の段は入力が無く流れず、期待の決定も changed のまま (4) 版の字・空の値・FreshnessRecord から外す 2 欄だけを直す: shared-runtime.test.ts（P4-TEST-UPKEEP-001 の空の値の表と、P2-A1-CONFIRMATION.startup の freshness の記録）、type-contract.ts（FreshnessRecord の全欄の一致）、startup.test.ts（P2-A8-T01 の freshness の記録） (5) 測定の道具 ac15.mjs は、気象の保存に histories の要素がある事を求めている。求める欄の一覧からこれを外し、ac15.test.ts の、その欄が無いと「未確認」になる 1 本を消す。凍結した測定の証拠は変えない",
+        "evidenceRefs": [
+          "reconstruction/test/eew-e01/ac15.mjs",
+          "reconstruction/test/weather-current-unit/weather-current-unit.test.ts",
+          "reconstruction/test/uw-canon/uw-canon-unit.test.ts",
+          "reconstruction/test/weather-notice/weather-notice.test.ts",
+          "reconstruction/test/recovery/recovery-adopt.test.ts",
+          "reconstruction/test/final-gate/oracle.test.ts",
+          "reconstruction/test/shared-runtime/shared-runtime.test.ts",
+          "reconstruction/test/snapshot-sse/startup.test.ts",
+          "reconstruction/test/snapshot-sse/boundaries.test.ts",
+          "reconstruction/test/snapshot-sse/projection-fixture.ts"
+        ]
+      },
+      {
+        "id": "P4-WH-AC07",
+        "requirement": "残る差（ここだけに書く）。根拠の強さ: 気象庁の運用整理表と解説資料では、この種類の電文は「発表」か「訂正」で、取消は使わない。実配信でも 0 通。(12) のほかは、合成の電文だけで起きる。(1)〜(3) のうち、全国の値が消える事・直前の全国の報の値に戻る事・印が付く事は、判定に電文を直接流して見た。ほかはコードと今の試験を読んだ見込みで、動かしていない。(7) の福井の解除の報の取消と、(8) の福井の大雨特別警報は、作者が場面を見て、残すと決めた。(7)(8) のほかの場面は、同じ仕組みで起きる差として書いた（P4-WH-D-RESIDUAL）。(13) の、大きい全国の報が入り、後の福井の特別警報が入らなくなる場面は、作者が見て、残すと決めた（P4-WH-D-CAPACITY）。 見えなくなる物: (1) 07:00 の全国の報が 07:05 に取り消されると、全国の報だけが持つ警報・注意報が、次の全国の報（ふつう約 10 分以内。届かなければ、届くまで）まで全部の府県から消える。今は 06:50 の値に戻る。この間は、全国の報が終わりとしていた古い府県の報の行が、また出ることがある (2) 福井の 11:40 の報が 12:00 に取り消されると、福井のその型の行は直前の全国の報の値になる。今は 1 つ前の福井の報に戻る。全国の報の後に福井が特別警報を解除していた時は、解除済みの特別警報が、次の全国の報まで出る。全国の報に載らない高潮予報区間の行は、福井の次の報まで消える (3) 府県の報の取消で付いた「確かめられない」の印は、次の全国の報の後も、福井の次の報の後も、保存から再起動した後も残る。消す仕組みは無い。今も、戻す版の無い取消では同じ（構造的欠陥台帳 176） (4) 消えた府県の行は「消えた」の一覧に理由「取消」で入る。一覧は分野ごとに新しい 4 件までで、残りは件数だけになる。 違って見える物: (5) 発表中の警報を持つ系列の取消のたびに、P2 の確かめ用の画面（chrome-eew）に「気象警報の現況を確認できません」が 60 秒出る。同じ系列に印が残っている間の 2 回目は出ない。同じ画面の気象の「確認状態」は、府県の報の取消の後「確認済み」から「一部確認」（取り直しの後にまだ live の報を採っていなければ「未確認」）に変わり、福井の次の報でも戻らず、次の取り直しが済むまで残る。全国の報の取消で変わるのは、取り直しで確かめた後、まだ次の全国の報を受けていない時だけで、次の全国の報で戻る。今も、戻す版の無い取消では同じ。 音と通知: (6) 06:51 特別警報 → 11:40 危険警報へ引下げ → 12:00 に 11:40 の報の取消。今は特別警報に戻り、取消の通知と音が出る。直した後は特別警報に戻らず、取消のデスクトップ通知だけが出る。取消の音は、P4-NOTICE-TEXT-SOUND-001 の発注 3 が入るまで鳴らず、入った後は鳴る。11:40 が解除の報だった時は、福井の報の系列で前に知らせた記録があれば同じ。記録が無ければ（06:50 の全国の報で先に知らせていた時）、取消の通知も音も出ない (7) 切断の間に届いた取消を取り直しで受けた時、(6) の場面では、端末の「取消（再取得）」の行と、特別警報に上がった事の知らせが出なくなる。逆に、新しく出る場面がある: 06:50 と 07:00 の全国の報が福井に大雨特別警報を載せ、07:01 と 07:02 に福井の解除の報が続く。07:03 に切断し、その間に 07:02 の報が取り消され、07:05 に繋がり直す。今は 07:01 の解除に戻り、何も出ない。直した後は、解除済みの特別警報が次の全国の報まで画面に戻り、「大雨特別警報（07:00 発表）」のデスクトップ通知と軽い知らせの音が 1 回、端末に「取消（再取得）」の行が出る。全国の報が終わりとしていた古い府県の報の特別警報が、全国の報の取消で戻る時も同じ。どちらも、戻った報でもう知らせてあれば、通知と音は出ない。繋がったまま受けた取消では、画面に戻るだけで、この知らせは出ない (8) 06:50 と 07:00 の全国の報が福井に大雨特別警報を載せ、07:05 に 07:00 の報が取り消され、07:10 の報が同じ特別警報を載せる。今は 06:50 の値に戻っているので、07:10 には鳴らない。直した後は、新しく上がったと数え、最も重い音と通知がもう 1 回出る。府県の報が同じ特別警報を持っている区域は数えない。危険警報なら、その時の木のレベル 4 の知らせ方になる。府県の報の取消の後の出し直しも、全国の報が同じ段を載せていなければ同じ (9) 全国の報を出す官署が替わると、前の官署の「未確認」の印と「知らせた」の記録がその場で消え、前の官署の同じ報がもう一度着くと、また知らせることがある。控えの全国の報 865 通の官署は、全部気象庁本庁。 同じ区域が 2 回出る報（AC01）: (10) 同じ番号が「解除」と「発表」の両方で出た時は発表中とする。解除が正しかった時は、次の報まで警報が残る (11) Item が分かれていて、違う番号の行（33 と 43 など）が並ぶか、発表中の行の後に「なし」が並ぶ時、今は後の Item の行だけが出る。直した後は発表中の行が全部出て、33 と 43 のように同じ現象なら、重い方の段で通知と音が出る。後の行だけが正しかった時は、次の報まで残る。 版上げ: (12) v9 の最初の起動は、保存した気象の値が無い状態から始まる。取り直しか次の全国の報まで気象は出ず、続いている警報を 1 回知らせ直すことがある。前の版の保存は、P4-CHECKPOINT-UNREADABLE-001 のとおり名前を変えて残る。 保存の上限: (13) 今の大きさの数え方で上限に達した後は、どの報を断るか、どの訓練・試験の報を外すか、断った記録が残るかが今と変わり、その後に採る報も変わる。今は断る報が入り、その警報が画面と通知に出る事がある。逆に、今なら入る報が入らず、その報だけが持つ特別警報が、画面にもデスクトップ通知・音にも出ない事もある（例 1: 今は全国の報を断り、次の福井の報を入れる。直した後は全国の報を入れ、福井の報を断る。例 2: 福井の 12:00 の報を断った記録が、今は残らず、直した後は残る。その後に着いた福井の 11:40 の報を、今は採り、直した後は古い報として採らない）。例 1 は端末に報の字が出るが、断った記録も入らないほど一杯なら、それも出ない。例 2 の 11:40 の報は端末にも出ない。今の大きさの数え方は残さない。実配信の量（下の値。直した後は上限の約 10 分の 1）では、上限に届かない。 確かめの範囲: 前の版と ownership を外しても 6 日分 2,597 通で判定・表示の変化・通知・公開の値に差が無かったのは、判定に電文を直接流す道具の結果で、取り直し・保存の書き込み・通知の配送・画面の描画は通っていない。保存は 2026-06-26 の列で 5.37 MB から 1.68 MB になった（同じ道具の値）",
+        "evidenceRefs": [
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/test/recovery/recovery-adopt.test.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-WH-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-WH-AC01"
+        ],
+        "behavior": "受入条件（直す前は特別警報が消える合成の電文）。uw-canon-unit.test.ts に表の it 1 つ。福井の VPWW55（fukui_L5）の市町村等の層で、1 つの市町の Item を 2 つに分けて AC01 (4) の 6 行を作り、合わせの後の行・公開の種別・保存して読み戻した後の行を見る。33 発表と 15 発表 の行は、受けた時の通知が最も重い 1 組で、その targets に、重ねた市町がレベル 5 で入る事も見る（この見本はほかの区域にも 33 があり、組の数だけでは落ちない）。直す前の木で落ちるのは、6 行のうち、33 が先の 3 行と 15 が先の 1 行。1 つの Item の中で 33 解除と 33 発表が並ぶ 1 行と、全国の報（synthetic_VPWS50_fukui_base）で同じ重なりの 1 行を足す。もう 1 行、1 つの Item の中で 43「発表」の後に 43「特別警報から危険警報」が並ぶ報を空の状態から受けると、危険警報の通知の targets にその市町が入る事を見る（直す前の木でも通る。どの重なりでも後の行を残す形にすると落ちる）"
+      },
+      {
+        "testId": "P4-WH-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-WH-AC02"
+        ],
+        "behavior": "契約境界（ほかの記録に及ばない）。weather-current-unit.test.ts の P2-A5-T04 と P3-VM-T03 の it に、それぞれ数行を足す。(a) 福井と金沢の VPWW55 の読めない新しい報を続けて受け、疑いが 2 件。(b) 同じ時刻の食い違いの後に 1 分前の時刻の報を受け、未確認の印が 1 件のまま、今の値も同じ"
+      },
+      {
+        "testId": "P4-WH-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-WH-AC03"
+        ],
+        "behavior": "受入条件（取消は前の版へ戻さない）。uw-canon-unit.test.ts に it 1 つ。P3-UWC-T02 の代わり。(a) 福井の府県の報 2 版と、福井のほかの 1 府県にも特別警報を足した全国の報 2 版を受け、全国の報の取消 → 全国の値が無く、福井は府県の報の値、ほかの府県の行は理由「取消」で消え、「確かめられない」が 1 件。次の全国の報で全国の値が戻り、記録が 0 件。この時、足した府県の特別警報だけを対象に、最も重い音と通知がもう 1 回出る（AC07 (8)） (b) 同じ組で福井の報の取消 → 福井は直前の全国の報の値（全国の報の後に解除した特別警報も、また出る）、「確かめられない」が 1 件で、直前の値を持つ。取消より古い報を後から受けても採らない。(c) 取り直しで受けた取消で、解除済みの特別警報が全国の報の値から戻る AC07 (7) の場面を、P4-TR-T02 の表に 1 行足す（端末の行は 1。その行では、デスクトップ通知と音が 1 組出る事も見る）。繋がっている時の取消の通知と音は P3-WN-T04、ほかの取り直しは P3-REC-T25 と P4-TR-T02 を AC06 のとおり直した物で見る"
+      },
+      {
+        "testId": "P4-WH-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-WH-AC04"
+        ],
+        "behavior": "契約境界（保存の形）。it は足さず、P2-A5-T03 に、書いた保存の欄の名前の一覧と freshness の記録の欄の名前の一覧が、手で書いた一覧と同じ事を 1 行ずつ足す。P2-A5-T10 の、理由 coverageIncomplete の記録は、読めない例に替える。往復の byte は、直した P4-UWRB-T01・P4-AC13R-T01 が見る。前の版の保存を読まない事は、今ある P3-NL-T07（checkpoint.test.ts）が全分野で見る"
+      },
+      {
+        "testId": "P4-WH-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-WH-AC05"
+        ],
+        "behavior": "契約境界（落ちる順）。it は足さず、直した P2-A5-T09 で、本番の報が上限を越える時に、訓練・試験の府県の報 → 訓練・試験の全国の報 → 新しい報を断る、の順になる事と、ほかの系列の本番の値が 1 件も外れない事を見る。断った報と同じ系列の前の値は、今ある期待（直前の値へ移る、入らなければ落とす）のまま"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch（発注ごとに 1 つ）、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木か、壊した写しで、狙った理由で落ちるのを確かめて報告する。AC06 の一覧に無い試験の期待が変わる所が出たら、変えずに止めて報告する",
+      "発注 2 の製品のコードは差し引きで減る。足した仕組みがあれば、無いと何が壊れるかを 1 行で書く",
+      "わざと壊す道具（統合担当。発注 2 の patch を固定した後、配送の前に 1 回）: 変えた製品の file のうち weather-current.ts と weather-current-unit.ts だけに、抜き取りをやめて、書き込みと通信を限った場所の中で流す。落ちなかった所は、離れた dir の試験と、道具が外している試験にも流してから「抜け」と呼ぶ。見つけた割合を合否にしない。身を守る情報が隠れるか誤る抜けだけを、この契約で直すかを統合担当が決め、ほかは記録に残す"
+    ],
+    "unresolvedQuestions": []
+  }
+}
