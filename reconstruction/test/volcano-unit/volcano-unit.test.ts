@@ -1750,6 +1750,40 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
     }
   });
 
+  // 送信の順（Control/DateTime）と発表の順（ReportDateTime）が食い違う列。どの報の後も、30 日の期限の後も、保存から同じ記録と待ちが戻る。
+  const issued = (minute: number, sent: Sent): Sent => ({ ...sent, xml: retime(iso(at("2026-01-01T10:00:00+09:00") + minute * 60_000))(sent.xml) });
+  const seaCancel = (minute: number): Sent => ({ ...cancel(minute), headType: "VFSV50" });
+  const saved = (state: VolcanoUnitState) => {
+    const decoded = roundTrip(state);
+    expect(decoded.kind === "restored" ? [decoded.state.alerts, decoded.state.intents] : decoded).toEqual([state.alerts, state.intents]);
+  };
+  const crossed: readonly (readonly [name: string, reports: readonly Sent[]])[] = [
+    ["取消 → 海上の警報 → 発表の古い海上の警報", [cancel(0), sea(20), issued(15, sea(21))]],
+    ["海上の警報 → 取消 → 発表の古い海上の警報", [sea(20), cancel(0), issued(15, sea(21))]],
+    ["海上の警報 → 発表の古い取消 → 発表のさらに古い海上の警報", [issued(40, sea(10)), issued(5, cancel(20)), issued(2, sea(30))]],
+    ["取消 → 発表の古い取消 → 発表の古い海上の警報", [issued(30, cancel(10)), issued(5, cancel(20)), issued(1, sea(25))]],
+    ["取消 → 海上の警報 → 発表の古い解説 → 発表の古い海上の警報", [issued(30, cancel(0)), issued(40, sea(20)), issued(2, word(30, "15")), issued(1, sea(35))]],
+    ["取消 → 海上の警報 → 発表の古い海上の取消", [issued(5, cancel(0)), issued(40, sea(20)), issued(2, seaCancel(30))]],
+    ["取消 → 海上の警報 → 発表の古い海上の解除", [issued(30, cancel(0)), issued(40, sea(20)), issued(2, sea(30, "35", "解除"))]],
+    ["取消 → 海上の警報 → 発表の古い陸の警報 → 発表の古い海上の警報", [issued(30, cancel(0)), issued(40, sea(20)), issued(3, land(30, "15")), issued(2, sea(40))]],
+    ["解説 → 海上の警報 → 発表の新しい、遅れた陸の警報 → 発表の古い海上の警報", [issued(30, word(20, "15")), issued(40, sea(25)), issued(50, land(0, "15")), issued(5, sea(41))]],
+    ["陸の警報 → 発表の古い解説 → 発表の古い取消 → 発表の古い海上の警報", [issued(30, land(0, "15")), issued(5, word(10, "15")), issued(2, cancel(20)), issued(1, sea(30))]],
+  ];
+  it.each(crossed)("P4-VREC-T06 regression / P4-VREC-AC04 (6)(9): every saved step comes back the same: %s", (_name, reports) => {
+    const { steps, state } = play(reports);
+    for (const step of steps) saved(step.state);
+    for (const minute of [10, 60]) saved(tick(state, at("2026-01-31T10:00:00+09:00") + minute * 60_000).state);
+  });
+  // 保存の境界（合成。受信では作れない形）: 陸の通知の印がある記録の取消に、覚えの下限を足した保存。
+  it("P4-VREC-T06 contractBoundary / P4-VREC-AC04 (6): forgetting a cancel leaves no land mark behind", () => {
+    const { state } = play([land(0, "15"), sea(10), cancel(20)]), alerts = state.alerts.map((item) => ({ ...item, bodyDateTime: "2026-01-01T10:20:00+09:00" }));
+    expect(alerts[0].notice).toBeDefined();
+    saved({ ...state, alerts });
+    const { state: gone } = tick({ ...state, alerts }, at("2026-01-31T11:00:00+09:00"));
+    expect(gone.alerts[0].source).toBeNull();
+    saved(gone);
+  });
+
   it("P4-VREC-T06 acceptance / P4-VREC-AC04 (5)(6)(9): a remembered cancel adds one silent record, and the floor decodes only beside a commentary or a cancel", () => {
     const { state, steps: [first, second] } = play([cancel(10), cancel(20)]);
     expect([state.alerts.length, first.state.alerts.length, toVolcanoView(state).alerts, state.intents, [...first.diagnostics, ...second.diagnostics], first.displayChanges])

@@ -159,16 +159,21 @@ function readNoticeMark(value: unknown, fragmentsAllowed = false): NoticeMark | 
 type Shown<T> = T extends unknown ? MarkViewed<Omit<T, "notice" | "marineNotice" | "arrivals" | "bodyDateTime">> : never;
 type Marks = Readonly<{ notice?: NoticeMark; marineNotice?: NoticeMark; unreadable?: UnreadableMark; marineUnreadable?: UnreadableMark;
   forecast?: Readonly<{ expiryPending?: true }>; arrivals?: TsunamiForecastSubject["arrivals"] }> & AlertMemory;
-// 覚えた取消（下限を持つ VFVO50 の版）は、海上の側が無い記録では記録そのものなので残す。retainUntil は陸と海の新しい方の発表時刻から数えるので、
-// 取消の方が新しい分を戻す。
-type AlertMemory = Readonly<{ bodyDateTime?: string; source?: ReportRef | null; marineSource?: ReportRef | null; landEventId?: string | null; retainUntil?: number | null }>;
+// 覚えた取消（下限を持つ VFVO50 の版）は、海上の側が無い記録では記録そのものなので残す。覚えには陸の事実も印も無いので、外す時は陸の側を全部外す
+// （陸の版の無い記録に陸の印が残ると、保存を読み戻せない）。
+type AlertMemory = Readonly<{ bodyDateTime?: string; source?: ReportRef | null; marineSource?: ReportRef | null; landEventId?: string | null; landKind?: unknown;
+  retainUntil?: number | null; notice?: NoticeMark; unconfirmed?: ReportRef; unreadable?: UnreadableMark; prevention?: string }>;
+// 火山の警報の記録を残す期限。今の記録の陸と海の版だけから決め、前の期限は引き継がない（読み戻しも同じ式で確かめるので、ずれると火山の保存が丸ごと戻らない）。
+function alertRetainUntil(source: ReportRef | null, marineSource: ReportRef | null): number {
+  return Math.max(...[source, marineSource].map((ref) => ref == null ? -Infinity : Date.parse(ref.reportDateTimeRaw))) + 30 * 86_400_000;
+}
 function withoutMemory<T extends AlertMemory>(record: T): T;
 function withoutMemory(record: AlertMemory): AlertMemory {
   if (record.bodyDateTime == null) return record;
-  const { bodyDateTime: _body, ...rest } = record, { source, marineSource, retainUntil } = rest;
-  if (source?.family !== "VFVO50" || marineSource == null || retainUntil == null) return rest;
-  return { ...rest, source: null, landEventId: null,
-    retainUntil: retainUntil - Math.max(0, Date.parse(source.reportDateTimeRaw) - Date.parse(marineSource.reportDateTimeRaw)) };
+  const { bodyDateTime: _body, ...rest } = record, { source, marineSource } = rest;
+  if (source?.family !== "VFVO50" || marineSource == null) return rest;
+  const { notice: _notice, unconfirmed: _unconfirmed, unreadable: _unreadable, prevention: _prevention, ...sea } = rest;
+  return { ...sea, source: null, landKind: null, landEventId: null, retainUntil: alertRetainUntil(null, marineSource) };
 }
 function shown<T extends Marks>(record: T): Shown<T>;
 function shown(record: Marks & Readonly<{ areas?: TsunamiForecastSubject["areas"] }>): object {
@@ -250,6 +255,6 @@ function recoveredPayload(payload: Fields): Readonly<Record<never, never>> | Rea
 
 export {
   FAILURE_MARKS_MAX_BYTES, readFailureMarks, recoveredPayload, readUnreadableNotices, extendUnreadableNotices, unreadableBody, unreadableNoticeDue, unreadableSource, withUnreadableNotice,
-  applyIntentUpdate, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed,
+  alertRetainUntil, applyIntentUpdate, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed,
   priorityGroupOf, raiseEvidence, readIntentState, readNoticeMark, restoreStarted, shown, strongerEvidence, updateEvidence, versionDigest, withoutMemory,
 };

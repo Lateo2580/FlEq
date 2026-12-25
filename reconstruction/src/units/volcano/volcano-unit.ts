@@ -18,7 +18,7 @@ import {
 } from "../../domains/volcano/volcano";
 import type { AlertFacts, VolcanoCandidate, VolcanoEntry } from "../../domains/volcano/volcano";
 import {
-  applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, restoreStarted,
+  alertRetainUntil, applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, restoreStarted,
   shown, updateEvidence, versionDigest, withoutMemory,
 } from "../notice-mark";
 import { fitPending } from "../pending";
@@ -43,7 +43,7 @@ const GENERATION_LIMIT = 5_242_880 + SLICE_LIMIT * (unreadableMarkBytes("unreada
 const PENDING_ITEMS = 128, PENDING_BYTES = 131_072;
 // P3-C9-SEM-01〜07（元報の ReportDateTime からの絶対の長さ、P3-C9-RETENTION=A。batch は単調時計）。
 const DAY_MS = 86_400_000;
-const ALERT_RETAIN_MS = 30 * DAY_MS, ERUPTION_VALID_MS = DAY_MS, ERUPTION_RETAIN_MS = 2 * DAY_MS, ASHFALL_RETAIN_MS = 7 * DAY_MS,
+const ERUPTION_VALID_MS = DAY_MS, ERUPTION_RETAIN_MS = 2 * DAY_MS, ASHFALL_RETAIN_MS = 7 * DAY_MS,
   SHORT_RETAIN_MS = 36 * 3_600_000, QUIET_MS = 8_000, MAX_WAIT_MS = 90_000;
 const TTL = { desktop: 180_000, sound: 60_000 } as const;
 
@@ -107,7 +107,7 @@ function minOf<T extends object>(values: readonly T[], at: (value: T) => number)
 const alertDeadline = (value: VolcanoAlert) => value.effective === "active" ? Infinity : value.retainUntil;
 // 海上の側がある記録に覚えた陸の取消は、海上の側の期限によらず、取消の発表から 30 日で覚えだけが外れる（P4-VREC-AC04 (6)(ハ)）。表示の期限ではない。
 const memoryDeadline = (value: VolcanoAlert) => value.source != null && value.marineSource != null && remembered(value)
-  ? reportMs(value.source) + ALERT_RETAIN_MS : Infinity;
+  ? alertRetainUntil(value.source, null) : Infinity;
 const memoryMin = cachedMin<VolcanoAlert>(memoryDeadline);
 const eruptionDeadline = (value: VolcanoEruption) => value.effective === "active" ? value.validUntil : value.retainUntil;
 const ashfallDeadline = (value: VolcanoAshfall) => value.effective === "active" ? value.forecastEndsAt : value.retainUntil;
@@ -316,7 +316,7 @@ const known = (value: VolcanoAlert | null): VolcanoAlert | null => value == null
   : value.marineSource == null ? null : withoutMemory(value);
 // 海上の側の記録に、陸の取消の覚えを持たせる（表示は変わらない、withoutMemory）。
 const remember = (value: VolcanoAlert, memory: VolcanoAlert): VolcanoAlert => ({ ...value, source: memory.source, landEventId: memory.landEventId,
-  bodyDateTime: memory.bodyDateTime, retainUntil: Math.max(value.retainUntil, memory.retainUntil) });
+  bodyDateTime: memory.bodyDateTime, retainUntil: alertRetainUntil(memory.source, value.marineSource) });
 // 陸の印から、本文の所（見出しと市町村）を除く。VFVO50 の海上の区域は記録に入れないので、陸の印の区域の種別名は市町村の物だけ。
 function markWithoutBody(mark: UnreadableMark | undefined): UnreadableMark | undefined {
   const parts = mark?.parts.filter((part) => !partOfField("municipalities", part)) ?? [];
@@ -346,11 +346,9 @@ function alertBase(candidate: VolcanoCandidate, subject: string, code: string, e
   const landEventId = marine ? existing?.landEventId ?? null : candidate.family === "VFVO51" ? existing?.landEventId ?? candidate.eventId
     : candidate.eventId;
   const marineEventId = marine ? candidate.eventId : existing?.marineEventId ?? null;
-  const retainUntil = Math.max(source == null ? -Infinity : reportMs(source), marineSource == null ? -Infinity : reportMs(marineSource))
-    + ALERT_RETAIN_MS;
   // P3-NL-AC02 (2)(4): 陸上・海上の通知の印は記録へ引き継ぐ。
   return { subject, operation: candidate.operation, volcanoCode: code, eventId, source, marineSource, landKind, marineKind, landEventId, marineEventId,
-    retainUntil, ...existing?.notice == null ? {} : { notice: existing.notice },
+    retainUntil: alertRetainUntil(source, marineSource), ...existing?.notice == null ? {} : { notice: existing.notice },
     ...existing?.marineNotice == null ? {} : { marineNotice: existing.marineNotice } };
 }
 // 比べの欄（noticeChange の ONE・LIST・kind）の part か。一覧の欄は区域の種別名（scope「area:」）の part も含む。
@@ -429,7 +427,7 @@ function judgeAlert(candidate: VolcanoCandidate, existing: VolcanoAlert | null, 
   const takeKind = cross === "newer" || cross === "same" && sameKind && !late;
   const crossConflict = other != null && reportMs(other) === reportMs(ref) && !sameKind && !candidate.cancelled;
   const base = { ...alertBase(candidate, subject, code, existing, entry != null && existing != null ? existing.eventId : candidate.eventId, kind),
-    ...late && existing != null ? { source: own, landKind, retainUntil: existing.retainUntil } : {} };
+    ...late && existing != null ? { source: own, landKind, retainUntil: alertRetainUntil(own, existing.marineSource) } : {} };
   let next: VolcanoAlert; const support = marine ? existing?.landKind ?? null : existing?.marineSource == null ? null : existing.marineKind, held = support != null && activeKind(support) ? support : null, lifted = !candidate.cancelled && takeKind && (kind == null || !activeKind(kind)) && before != null && held != null; // もう一方の側の区分が active を支えるか（取消の分岐と同じ判定、P3-VL-D-KEEP=A）。lifted は解除の分岐でそれが記録を残す採用
   if (candidate.cancelled && marine && existing?.source != null) {
     // VFVO50 の source がある記録への VFSV の取消は海上の部分だけを取り消す（P3-C9-MARINE=A）。取消の後の active は、残る VFVO50・VFVO51 が
@@ -1507,8 +1505,7 @@ function alertRecord(value: unknown): VolcanoAlert | null {
   const marineSource = row.marineSource === null ? null : reportRef(row.marineSource, subject, isMarine);
   if (source == null && row.source !== null || marineSource == null && row.marineSource !== null || source == null && marineSource == null)
     return null;
-  const latest = Math.max(source == null ? -Infinity : reportMs(source), marineSource == null ? -Infinity : reportMs(marineSource));
-  if (row.retainUntil !== latest + ALERT_RETAIN_MS) return null;
+  if (row.retainUntil !== alertRetainUntil(source, marineSource)) return null;
   // landKind・marineKind は source・marineSource の family の区分で、その側が null なら null（値域と上限は kind と同じ、P3-UV2-AC03 (2)）。
   const landKind = row.landKind === null ? null : kindRecord(row.landKind), marineKind = row.marineKind === null ? null : kindRecord(row.marineKind);
   if (landKind == null && row.landKind !== null || source == null && landKind != null || marineKind == null && row.marineKind !== null || marineSource == null && marineKind != null) return null;
