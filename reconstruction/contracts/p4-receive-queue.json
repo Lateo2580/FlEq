@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "303a528c1d771b15080d5d9492eff2ba01399265a44aad4880a36fa211279743",
+    "sha256": "522b153eb671cf946d81dc42fd6b2aace8e61e7bcd80f9d23e4892cb1310a2ce",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -118,7 +118,7 @@
     "contractId": "P4-RECEIVE-QUEUE-001",
     "mode": "implementation",
     "objective": "受信の列が一杯になった時、接続を切らずに、入らない 1 件だけを断る。緊急の報だけの上限（8 件・2 MiB）を外し、処理中の電文を持つ所を 1 つにする。無いと何が起きるか: 緊急地震速報が 9 通まとめて届くと、8 通を処理して接続を切る（8 秒に 9 通の並びは実配信にある。切れたのは、その並びを溜めて 1 度に渡した確かめで、実配信で切れた記録は見ていない）。気象の報があふれると接続ごと切れ、その後の緊急地震速報も受からない（入れた故障）。発注は 2 つ: 発注 1 は処理中の記録、発注 2 は上限と断り方と、断った事の知らせ（緊急地震速報の時刻と、端末の 1 行）。前提: 発注 1 は、別の場所の返事と重なる順の試験（P5-39）が入った後の形、発注 2 は、取り直しと確認の契約 P4-RECOVERY-CONFIRM-001（以下 P4-RCF）の発注が全部入った後に始める。確認済みへの戻り方・取り直しの順と間隔・一覧との突き合わせは、その契約の決まりに従う。画面へ送る値の型と大きさ・保存の形は変えない。",
-    "baseOid": "unassigned",
+    "baseOid": "a1e8d2937323c267139539250dbb37582423c151",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

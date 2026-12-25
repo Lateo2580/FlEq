@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "c42fc3d625deb37ccdb3b3be301320d2ec49dd0f9ec2530346594131c5866b02",
+    "sha256": "30a8dcc7a2147c003e4298f06102c9f92d0b94132262ae195d65e2e2c7444b79",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -150,7 +150,7 @@
     "contractId": "P4-TERMINAL-OUTPUT-001",
     "mode": "implementation",
     "objective": "端末の書き出しと診断の記録で、1 つの失敗が後の物まで消すのをやめ、端末で残す順を直す。発注 1 は診断（AC01・AC02・AC09）: 診断の書き出しの失敗を、失敗した回だけに留める。診断の失敗の 1 行を、詰まった端末へ main が直に書かない。停止の時に接続を閉じられなかった事を、毎回 1 行出す。発注 2 は端末（AC03〜AC06・AC08）: 整形の失敗をその 1 つに留める。macOS・Linux でも、端末の書き手が消えた事を知らせる。詰まった時は、気象・返事などを緊急地震速報・津波・地震より先に落とす。定期の要約から最大震度を外す。観測した津波を満潮の時刻より先に残す。残る差は AC07。前提: 発注 2 は P4-REPORT-FAULT-001 の発注 2 (イ)（端末の出力の口を 1 つに置き換える）が入った後の木で書く。発注 1 は先に入れてよい。実配信で起きた記録があるのは AC06 だけで、ほかは試験か作り物の故障で見た",
-    "baseOid": "unassigned",
+    "baseOid": "a1e8d2937323c267139539250dbb37582423c151",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
