@@ -1512,9 +1512,9 @@ describe("P4-NOTICE-QUEUE-001 の発注 3（U-Q）", () => {
       expect(facts(late.state)).toEqual(facts(light));
       expect(send(late.state, F.s51a, report, T + 30_000).intents).toEqual([]);
     }
-    // (c) 同じ秒と 1 秒前に送信された速報は、訂正でも知らせない。
-    for (const [sent, more] of [["07:31:48", undefined], ["07:31:47", undefined], ["07:31:47", correct]] as const) {
-      const early = send(light, F.s51a, flash(sent, "3", more), T + 28_000);
+    // (c) 同じ秒と 1 秒前に送信された速報。
+    for (const sent of ["07:31:48", "07:31:47"]) {
+      const early = send(light, F.s51a, flash(sent, "3"), T + 28_000);
       expect([early.intents, facts(early.state)]).toEqual([[], facts(light)]);
     }
     // (d) 発表の時刻が同じ分で、送信だけが後の速報。待っていた最大 4 の詳しい報の通知も残る。

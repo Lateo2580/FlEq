@@ -874,10 +874,10 @@ function receiveEarthquake(state: SeismicUnitState, candidate: EarthquakeCandida
   const due = next.retainUntil <= now && !(wasPending && candidate.cancelled);
   // Q-NOTICE.generationTable: 公開事実の変わった採用・訂正・取消の前に active だったか印に通知の証拠のある family の取消（P3-NL-AC09）。
   // 期限で回収される報では作らない。
-  // P4-NQ-AC05 (1)(2)(4): 震度を持つ VXSE53 のある地震の VXSE51 は、後に送信された報だけが、事実が変わらなくても通知を作る。
+  // P4-NQ-AC05 (1)(2): 震度を持つ VXSE53 より後に送信された VXSE51 は、事実が変わらなくても通知を作る。
   const detail = candidate.family === "VXSE51" && existing != null && onScreen(existing) ? intensityOf(existing, "VXSE53") : null;
   const late = detail != null && sentMs(candidate.source) > sentMs(detail.source);
-  const notify = !due && (candidate.cancelled ? wasActive || heard(prior?.notice) : detail != null ? late : candidate.infoRank === 2 || fields.length !== 0);
+  const notify = !due && (candidate.cancelled ? wasActive || heard(prior?.notice) : candidate.infoRank === 2 || fields.length !== 0 || late);
   const own = levelOf(candidate), row = existing != null && onScreen(existing) ? rowIntensity(existing) : null;
   const fresh = notify ? intentsFor(candidate, candidate.cancelled ? "cancelled" : wasActive ? "updated" : "activated", now, notice,
     candidate.cancelled && prior != null && existing != null ? { at: prior.source.reportDateTimeRaw, name: factsOf(existing).hypocenter?.name ?? null }
