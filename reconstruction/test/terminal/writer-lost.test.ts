@@ -12,16 +12,18 @@ vi.mock("node:child_process", async (original) => ({ ...await original<typeof im
 
 const LOST = "端末へ表示する処理が止まったため、以後この端末には電文や返事を表示しません（受信と通知は続けます）\n";
 const told = [[process.execPath, ["-e", "process.stderr.write(process.argv[1])", LOST], { stdio: ["ignore", "ignore", "inherit"] }]];
+let opened: ReturnType<typeof createTerminalOutput> | null = null;
 // platform は createTerminalOutput の中で 1 回だけ読む。
 function start(worker: () => object) {
   const real = process.platform;
   fakes.worker = worker;
   Object.defineProperty(process, "platform", { value: "linux" });
-  try { return createTerminalOutput({ tipInterval: 0 }); } finally { Object.defineProperty(process, "platform", { value: real }); }
+  try { return opened = createTerminalOutput({ tipInterval: 0 }); } finally { Object.defineProperty(process, "platform", { value: real }); }
 }
 const fakeWorker = () => Object.assign(new EventEmitter(), { unref() {}, postMessage: vi.fn(), terminate: () => Promise.resolve(0) });
 
-afterEach(() => { fakes.spawned.length = 0; vi.restoreAllMocks(); });
+// 閉じないと stdout の resize の購読が次の試験に残る。
+afterEach(async () => { await opened?.close(); opened = null; fakes.spawned.length = 0; vi.restoreAllMocks(); });
 
 // P4-TOUT-T06 regression / P4-TOUT-AC04
 describe("P4-TOUT-T06 macOS・Linux の書き手が消えた知らせ", () => {

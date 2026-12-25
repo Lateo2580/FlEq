@@ -49,7 +49,7 @@ describe("P3-TO-T06 列の上限（O02、AC02 (3)・AC08 (1)）", () => {
         for (let from = 0; from !== writer.batches.length;) { from = writer.batches.length; writer.release(); }
         const [first, ...rest] = writer.batches, written = rest.flatMap((batch) => batch.units);
         expect(first.units).toEqual([{ kind: "line", text: "先頭" }]);
-        // 列の中身は 1 MiB を越えず、件数は次の書き出しの頭にだけ載る。落ちた枠と送り終えた枠は参照を残さない。
+        // 列の中身は 1 MiB を越えず、件数は次の書き出しの頭にだけ載る。落とした単位と送り終えた単位は参照を残さない。
         expect(written.reduce((total, unit) => total + estimate(unit), 0)).toBeLessThanOrEqual(MIB);
         expect(rest.slice(1).every((batch) => batch.dropped === 0)).toBe(true);
         expect(rest[0].dropped + written.length).toBe(pushed.length);
@@ -91,8 +91,10 @@ describe("P3-TO-T06 列の上限（O02、AC02 (3)・AC08 (1)）", () => {
     const card = (unit: "U-T" | "U-N", headType: string) => {
       const shown = { kind: "unreadable", inputId: unit, headType, operation: "normal", receivedAt: 0, reason: "requiredStructureInvalid", title: null, headline: null,
         reportDateTimeRaw: null, rawCut: false, count: 1, hasRaw: true } as const;
+      const shared = { semanticRevision: "", contentRevision: "", subjects: [], unreadableCards: [shown] }, none = { items: [], omitted: 0 };
+      const view = unit === "U-T" ? { ...shared, unit, forecasts: [], observations: [], closedObservations: { normal: none, training: none, test: none } } : { ...shared, unit, currents: [], information: [] };
       m.terminal.sink.inputDone(inputDoneOf(unit, null, [], [{ unit, persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null },
-        pendingIntents: null, losses: null, view: { unit, semanticRevision: "", contentRevision: "", subjects: [], currents: [], information: [], unreadableCards: [shown] } as never }]));
+        pendingIntents: null, losses: null, view }]));
       m.pushed.push({ kind: "unreadable", card: shown, prompt: null });
     };
     card("U-T", "VTSE41");

@@ -76,7 +76,7 @@ type TerminalOutput = Readonly<{
   attach(host: Pick<HostCommandPort, "status">): void;
   control: TerminalControl;
   close(): Promise<void>;
-  // 試験の口（T06）: 列の配列がまだ参照している単位の数。
+  // 試験の口（T06）: 列がまだ参照している単位の数。
   held(): number;
   // 試験の口（P3-TOV-AC03 (7)）: 時系列のまとまりが持つ報の estimate の合計（無ければ 0）。持つ報の数に比例するので試験だけが呼ぶ。
   seriesBytes(): number;
@@ -173,15 +173,16 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   const clock = options.clock ?? (() => ({ wallTimeMs: Date.now(), monotonicMs: performance.now() }));
   const level = colorLevel(process.env.NO_COLOR, tty, chalk.level);
   // P4-TOUT-AC05: 列は落とす順の組ごとに 1 本ずつ持ち、どちらも頭からだけ落とす。送る時は積んだ番号（order）の小さい頭から取るので、出る順は届いた順のまま。1 本だと途中の物を落とすたびに列を走査する。
-  // 送った・落とした枠は undefined にして単位の参照を残さない（残すと送り終えた材料が列の配列に溜まる）。
-  type Queue = { items: ({ unit: TerminalUnit; bytes: number; order: number } | undefined)[]; head: number; bytes: number };
-  const others: Queue = { items: [], head: 0, bytes: 0 }, kept: Queue = { items: [], head: 0, bytes: 0 };
+  // 前から次へつなぐ（配列だと、頭を外した後に詰める 1 回が残りの全部を移す、P4-TOUT-AC05 (5)）。
+  type Queued = { unit: TerminalUnit; bytes: number; order: number; next: Queued | null };
+  type Queue = { head: Queued | null; tail: Queued | null; bytes: number };
+  const others: Queue = { head: null, tail: null, bytes: 0 }, kept: Queue = { head: null, tail: null, bytes: 0 };
   let order = 0, dropped = 0, inFlight = false, failed = false;
   const first = (): Queue | null => {
-    const left = others.items[others.head], right = kept.items[kept.head];
+    const left = others.head, right = kept.head;
     return left == null ? right == null ? null : kept : right == null || left.order < right.order ? others : kept;
   };
-  const empty = (queue: Queue) => { queue.items.length = 0; queue.head = 0; queue.bytes = 0; };
+  const empty = (queue: Queue) => { queue.head = queue.tail = null; queue.bytes = 0; };
   let readline: Interface | null = null, idle: (() => void) | null = null, closing: Promise<void> | null = null;
   let pending: ((failed?: readonly number[]) => void) | null = null;
   let worker: Worker | null = null, child: ChildProcess | null = null;
@@ -203,7 +204,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     inFlight = false;
     pending = null;
     for (const queue of [others, kept]) {
-      for (const item of queue.items) if (item != null && counted(item.unit)) dropped += 1;
+      for (let item = queue.head; item != null; item = item.next) if (counted(item.unit)) dropped += 1;
       empty(queue);
     }
     idle?.();
@@ -254,14 +255,11 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     } catch { lostChild(); }
   }
   const write: TerminalWriter = options.write ?? ((batch, done) => { pending = done; post(batch); });
-  // 頭の index で読み、半分を越えて読んだら詰める（落とす・送るたびに配列の先頭を消すと全件の移し替えになる）。
-  const take = (queue: Queue): { unit: TerminalUnit; bytes: number } => {
-    const item = queue.items[queue.head]!;
-    queue.items[queue.head] = undefined;
-    queue.head += 1;
+  const take = (queue: Queue): Queued => {
+    const item = queue.head!;
+    queue.head = item.next;
+    if (queue.head == null) queue.tail = null;
     queue.bytes -= item.bytes;
-    if (queue.head === queue.items.length) empty(queue);
-    else if (queue.head > 1024 && queue.head * 2 > queue.items.length) { queue.items.splice(0, queue.head); queue.head = 0; }
     return item;
   };
   // 数える単位なら件数に足す。P3-TL8-AC04 (6)・P4-TOUT-AC05 (4): 覚えた全国の集約通報の単位なら覚えを消す（参照の比べ 1 回）。無いと画面に無い報と比べて次の同じ報を出さない。
@@ -278,7 +276,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     const echo: TerminalUnit = { kind: "echo", text: promptOf() ?? "" };
     if (first() == null && estimate(echo) <= QUEUE_BYTES) units.push(echo);
     let size = 0;
-    for (let queue = first(); queue != null && (units.length === 0 || size + queue.items[queue.head]!.bytes <= SEND_BYTES); queue = first()) {
+    for (let queue = first(); queue != null && (units.length === 0 || size + queue.head!.bytes <= SEND_BYTES); queue = first()) {
       const item = take(queue);
       units.push(item.unit);
       size += item.bytes;
@@ -300,7 +298,9 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     // P3-TOV-AC01 (2): 省いた件数を出す書き出しを作る（返事待ちなら kick は何もせず、次の書き出しの頭に載る）。
     if (failed || (queue === kept ? 0 : kept.bytes) + size > QUEUE_BYTES) { drop(unit); kick(); return; }
     while (others.bytes + kept.bytes + size > QUEUE_BYTES) drop(take(others.bytes > 0 ? others : kept).unit);
-    queue.items.push({ unit, bytes: size, order: order += 1 });
+    const item: Queued = { unit, bytes: size, order: order += 1, next: null };
+    if (queue.tail == null) queue.head = item; else queue.tail.next = item;
+    queue.tail = item;
     queue.bytes += size;
     kick();
   };
@@ -721,7 +721,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     output,
     control,
     line: (text) => { push({ kind: "line", text }); },
-    held: () => [...others.items, ...kept.items].filter((item) => item != null).length,
+    held: () => { let count = 0; for (const queue of [others, kept]) for (let item = queue.head; item != null; item = item.next) count += 1; return count; },
     seriesBytes: () => series == null ? 0 : [...series.reports.values()].reduce((total, report) => total + estimate(report), 0),
     drained: () => !inFlight && first() == null,
     bind(next) {

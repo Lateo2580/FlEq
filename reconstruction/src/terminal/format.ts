@@ -1174,8 +1174,9 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
         }
       };
       for (const [index, unit] of batch.units.entries()) {
-        // P4-TOUT-AC03 (2): 整形は途中で覚えを書くので、投げたら前の覚えに戻す（値は書き換えないので Map だけを写す。どれも 64 件まで）。無いと次の報の矢印が、端末に出ていない報と比べる。
-        const before = unit.kind === "eew" || unit.kind === "report" ? { follow: new Map(memory.follow), events: new Map(memory.events), tsunami: new Map(memory.tsunami) } : memory;
+        // P4-TOUT-AC03 (2): 整形は途中で覚えを書くので、投げたら前の覚えに戻す（値は書き換えないので、その種類の整形が書く Map だけを写す。どれも 64 件まで）。無いと次の報の矢印が、端末に出ていない報と比べる。
+        const before = unit.kind === "eew" ? { ...memory, follow: new Map(memory.follow), events: new Map(memory.events) }
+          : unit.kind === "report" && unit.report.kind === "tsunami" ? { ...memory, tsunami: new Map(memory.tsunami) } : memory;
         try {
           const text = draw(unit);
           tellLost();
