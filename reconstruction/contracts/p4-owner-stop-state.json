@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2b19e7dc1278adf410b40c1e0babb5b8e1dda5f3",
-    "sha256": "3aa4b2ddae0ae0eb7972033632f5a182038c791b137a938f80219ac87518949f",
+    "sha256": "81921fc49b897208c2c3e54c1306e4f520accf9748162047088de0ec33c3f9d9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -206,7 +206,7 @@
       "reconstruction/test/cli/repl.test.ts"
     ],
     "allowedPaths": [
-      "reconstruction/contracts/p3-cli-repl.types.ts（HostStatus の任意の欄 urgentStoppedWallMs 1 つ。dropCounts のある行の中に足し、行を足さない）",
+      "reconstruction/contracts/p3-cli-repl.types.ts（HostStatus の任意の欄 1 つ（P4-REPORT-FAULT-001 で、止まった場所と応答しない場所の一覧 ownerFaults に置き換えた）。dropCounts のある行の中に足し、行を足さない）",
       "reconstruction/src/host/host.ts（ownerFailed の中の、帯を端末へ渡す行と、status() の戻りの行と、変数の宣言を足す既存の宣言の行の中だけ。行を足さない）",
       "reconstruction/src/terminal/output.ts（promptLabel の中と、format.ts の width を使うための import だけ。import は既存の行の中に足す。行を足したら、足した位置と数を成果物に書く）",
       "reconstruction/src/terminal/prompt-current.ts（PromptForms のコメントの中だけ。promptFrame の動きは変えない）",
@@ -243,7 +243,7 @@
       "reconstruction/contracts/p3-cli-repl.types.ts#HostStatus"
     ],
     "publicFunctions": [
-      "HostStatus に任意の欄 urgentStoppedWallMs?: number を 1 つ足す。HostCommandPort・TerminalSink（ownerStopped を含む）・TerminalControl の promptLabel・PromptForms・runRepl の引数と戻りの形は変えない"
+      "HostStatus に任意の欄を 1 つ足す（P4-REPORT-FAULT-001 で、止まった場所と応答しない場所の一覧 ownerFaults に置き換えた）。HostCommandPort・TerminalSink（ownerStopped を含む）・TerminalControl の promptLabel・PromptForms・runRepl の引数と戻りの形は変えない"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -267,11 +267,11 @@
     "persistenceUnits": [],
     "persistedFields": [],
     "nonPersistedFields": [
-      "急ぐ側の owner が止まった時刻（1 回の起動の中だけ。state にも設定ファイルにも診断にも書き足さず、起動し直すと無い）"
+      "止まった場所と応答しない場所の一覧（急ぐ側の owner が止まった時刻を含む。P4-REPORT-FAULT-001。1 回の起動の中だけ。state にも設定ファイルにも診断にも書き足さず、起動し直すと無い）"
     ],
     "outOfScope": [
       "止まった owner の作り直し（P5）と、止まった後の電文を処理すること",
-      "急ぐ側でない owner（seismic・weatherCurrent・deferred）の停止と、応答が無いだけの owner の知らせ（P3-OWNER-STOP-NOTICE-001 の outOfScope のまま）",
+      "急ぐ側でない owner の停止と、応答が無い owner の字（P4-REPORT-FAULT-001 の AC05 (7)）",
       "帯・デスクトップ通知・音（P3-OSN-AC02）を変えること、出し直すこと",
       "止まった後に断った緊急地震速報を、--debug でないときに端末へ出すこと",
       "help の一覧の status の説明『接続とミュートの状態を表示』と help status の詳細の字（作者の答えに無い。P3-CLI-D-O3-STATUS のまま）",
@@ -284,7 +284,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-OSS-AC01",
-        "requirement": "止まったことは、起動し直すまで消えない 1 つの時刻として持つ。場面（台帳 204）: 全部をミュート中、21:12:00 に急ぐ側（urgent）の owner（緊急地震速報・津波・南海トラフ・火山）が落ちる → 帯が出力の列に積まれる（デスクトップ通知と音は P3-OSN-D-MUTE=A で出ない） → 先に渡した出力の書き出しが終わらず、その後ろで待つ帯に続けて 600 KiB の行が 2 つ積まれ、列の上限 1 MiB を越えて帯が落ち、『（表示が間に合わなかったため、2 件の表示を省きました）』が出る → 21:15 の緊急地震速報は断られ、端末に何も出ない（今のまま） → 21:16 に端末を見る。前: 入力の行は『FlEq [● 21:16:00 ミュート中]> 』（時計を clock の形にしたとき）、status は『状態: 接続中』だけ。後: 入力の行は『FlEq [21:12:00 から 緊急処理停止・ミュート中]> 』、status に停止の 2 行（AC04）。不変条件: (1) 帯の 2 行目・入力の行・status の停止の時刻は同じ値（ERROR ownerStopped と同じ読み、P3-OSN-AC01 (4)） (2) 入力の行と status に停止が出るのは、P3-OSN-AC01 が帯を端末へ渡す停止のときだけで、その停止では必ず出る (3) 出た後は、出力の省略・ミュートの開始と解除・切断と繋ぎ直し・後に続く error と exit・ほかの owner の停止のどれでも、消えず、時刻も変わらない。消えるのは FlEq を起動し直したときだけ（止まった owner は作り直さない、P3-C3B-AUTO-RESTART=A） (4) 境界: startRuntime が終わる前の停止は起動の失敗で、入力の行は出ない（今のまま）。起動が終わった後・端末が host に繋がる前の停止は、最初の入力の行から出る。停止を求めた後（quit・Ctrl+C）の停止と、急ぐ側でない owner（seismic・weatherCurrent・deferred）の停止と、応答が無いだけの owner では出ない（P3-OSN-AC01 (3) と同じ） (5) 画面に出る速さは切断の字と同じ（端末が host の状態を 1 秒ごとに読んだ後の、最初の書き直し。command が走っている間と書き出しが終わっていない間は見送り、終わった後に書く）。切断の字と違い、打ちかけの間に止まったときも書き直す（P4-OSS-D-TYPING=A）。場面: 21:11:59 に s を打って手を止める → 21:12:00 に止まる → 次の報や Enter を待たずに、入力の行が停止の字と s になり、カーソルは打っていた位置のまま。打ちかけの間の書き直しは、止まったことによる 1 回だけで、停止を反映した字を書いた時に、初めてその 1 回を使ったとする。止まった後でも、promptLabel の字がまだ止まる前のものなら見送りのままにする（端末が host を読む 1 秒と REPL の 1 秒は別の timer）。書いたと数えるのは、端末の書き出しの列が空の時に書いた停止の字だけ。空でない時に書いた分は、列の上限で落ちて画面に出ないことがあるので、command が走っていず列が空になった後の 1 秒ごとの回に、打ちかけがあっても 1 回だけ書き直す（統合担当の決め、2026-12-20 の総合レビュー。実不具合: 書き出しが詰まる間に status を打ち、600 KiB の行が 2 つ続くと、停止の字が戻らなかった）。停止していない時の書き直しは変えない。その後の切断・警報の切り替わり・ミュートの字は、今と同じく、打ちかけの字が空になるか次の報が出るまで待つ。無いと: 帯が流れるか落ちた後に端末を見た人は、緊急地震速報が出なくなったことを知れない",
+        "requirement": "止まったことは、起動し直すまで消えない 1 つの時刻として持つ。場面（台帳 204）: 全部をミュート中、21:12:00 に急ぐ側（urgent）の owner（緊急地震速報・津波・南海トラフ・火山）が落ちる → 帯が出力の列に積まれる（デスクトップ通知と音は P3-OSN-D-MUTE=A で出ない） → 先に渡した出力の書き出しが終わらず、その後ろで待つ帯に続けて 600 KiB の行が 2 つ積まれ、列の上限 1 MiB を越えて帯が落ち、『（表示が間に合わなかったため、2 件の表示を省きました）』が出る → 21:15 の緊急地震速報は断られ、端末に何も出ない（今のまま） → 21:16 に端末を見る。前: 入力の行は『FlEq [● 21:16:00 ミュート中]> 』（時計を clock の形にしたとき）、status は『状態: 接続中』だけ。後: 入力の行は『FlEq [21:12:00 から 緊急処理停止・ミュート中]> 』、status に停止の 2 行（AC04）。不変条件: (1) 帯の 2 行目・入力の行・status の停止の時刻は同じ値（ERROR ownerStopped と同じ読み、P3-OSN-AC01 (4)） (2) 入力の行と status に停止が出るのは、P3-OSN-AC01 が帯を端末へ渡す停止のときだけで、その停止では必ず出る (3) 出た後は、出力の省略・ミュートの開始と解除・切断と繋ぎ直し・後に続く error と exit・ほかの owner の停止のどれでも、消えず、時刻も変わらない。消えるのは FlEq を起動し直したときだけ（止まった owner は作り直さない、P3-C3B-AUTO-RESTART=A） (4) 境界: startRuntime が終わる前の停止は起動の失敗で、入力の行は出ない（今のまま）。起動が終わった後・端末が host に繋がる前の停止は、最初の入力の行から出る。停止を求めた後（quit・Ctrl+C）の停止では出ない（P3-OSN-AC01 (3) と同じ）。急ぐ側でない owner の停止と、応答が無い owner の字は P4-REPORT-FAULT-001 の AC05 (7) (5) 画面に出る速さは切断の字と同じ（端末が host の状態を 1 秒ごとに読んだ後の、最初の書き直し。command が走っている間と書き出しが終わっていない間は見送り、終わった後に書く）。切断の字と違い、打ちかけの間に止まったときも書き直す（P4-OSS-D-TYPING=A）。場面: 21:11:59 に s を打って手を止める → 21:12:00 に止まる → 次の報や Enter を待たずに、入力の行が停止の字と s になり、カーソルは打っていた位置のまま。打ちかけの間の書き直しは、入力の行に出す停止・無応答が、最後に書いた物から替わるたびに 1 回で（P4-REPORT-FAULT-001 の AC05 (7)）、それを反映した字を書いた時に、初めてその 1 回を使ったとする。止まった後でも、promptLabel の字がまだ止まる前のものなら見送りのままにする（端末が host を読む 1 秒と REPL の 1 秒は別の timer）。書いたと数えるのは、端末の書き出しの列が空の時に書いた停止の字だけ。空でない時に書いた分は、列の上限で落ちて画面に出ないことがあるので、command が走っていず列が空になった後の 1 秒ごとの回に、打ちかけがあっても 1 回だけ書き直す（統合担当の決め、2026-12-20 の総合レビュー。実不具合: 書き出しが詰まる間に status を打ち、600 KiB の行が 2 つ続くと、停止の字が戻らなかった）。停止していない時の書き直しは変えない。その後の切断・警報の切り替わり・ミュートの字は、今と同じく、打ちかけの字が空になるか次の報が出るまで待つ。無いと: 帯が流れるか落ちた後に端末を見た人は、緊急地震速報が出なくなったことを知れない",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts",
           "reconstruction/src/runtime/composition-root.ts",
@@ -352,7 +352,7 @@
       },
       {
         "id": "P4-OSS-AC08",
-        "requirement": "最小実装・最小テスト: 足す仕組みは 2 つ。HostStatus の任意の欄 urgentStoppedWallMs（急ぐ側の owner が止まった壁時計の時刻。止まっていなければ無い）と、REPL の中の「停止を反映した字をもう書いたか」の印（無いと: 打ちかけの間、毎秒書き直すか、1 度も書き直さない）。入力の行と status はどちらもこの欄を読む（無いと: 端末と REPL が別々に時刻を覚え、attach の前の停止を片方が落とす）。任意にするのは、HostStatus を組む既存の試験を変えないため（同じ型の dropCounts と同じ扱い）。新しい timer・設定・診断の reason・色の役目・export を足さない。試験は testMapping の 6 本だけで、既存の試験の期待は変えない",
+        "requirement": "最小実装・最小テスト: 足す仕組みは 2 つ。HostStatus の任意の欄 ownerFaults（止まった場所と応答しない場所の一覧。急ぐ側の owner の分は、止まった壁時計の時刻。P4-REPORT-FAULT-001 で 1 つの時刻から一覧にした）と、REPL の中の「停止を反映した字をもう書いたか」の印（無いと: 打ちかけの間、毎秒書き直すか、1 度も書き直さない）。入力の行と status はどちらもこの欄を読む（無いと: 端末と REPL が別々に時刻を覚え、attach の前の停止を片方が落とす）。任意にするのは、HostStatus を組む既存の試験を変えないため（同じ型の dropCounts と同じ扱い）。新しい timer・設定・診断の reason・色の役目・export を足さない。試験は testMapping の 6 本だけで、既存の試験の期待は変えない",
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/contracts/p3-cli-repl.types.ts"
@@ -384,7 +384,7 @@
         "referenceIds": [
           "P4-OSS-AC01"
         ],
-        "behavior": "host.test.ts の P3-OWNER-STOP-NOTICE-001 の describe の中（P3-OSN-T01 の後。stopHost と ownerStopLine をそのまま使う）。deferred を止めた後の host.status() に停止の時刻が無い → urgent に error、続けて terminate（2 回の呼び出し）→ host.status() の停止の時刻が、sink に 1 回渡った値・ERROR ownerStopped の timestamp と同じ。別の host で stop() を求めた後の error では時刻が無い。直す前の木で落ちる"
+        "behavior": "host.test.ts の P3-OWNER-STOP-NOTICE-001 の describe の中（P3-OSN-T01 の後。stopHost と ownerStopLine をそのまま使う）。deferred を止めた後の host.status() の一覧に、急ぐ側の停止が無い（deferred の停止は載る、P4-REPORT-FAULT-001） → urgent に error、続けて terminate（2 回の呼び出し）→ host.status() の停止の時刻が、sink に 1 回渡った値・ERROR ownerStopped の timestamp と同じ。別の host で stop() を求めた後の error では時刻が無い。直す前の木で落ちる"
       },
       {
         "testId": "P4-OSS-T02",

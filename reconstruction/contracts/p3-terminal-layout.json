@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8064e8f71becd8d692f698fab413e591aa5ca479",
-    "sha256": "b111d11096aacbbc182d004bb2296fffe7462f842ed6684f334fbd50101181d1",
+    "sha256": "df9834e14c8f081d4f7d34e1b8121f7d8fde66e87492e4cc5db236b3c3c62235",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -275,7 +275,7 @@
       },
       {
         "id": "P3-TL-AC10",
-        "requirement": "入力の行（Q-TO2-MUTE。急ぐ側の owner が止まっている間は、ここに書く期限・条件・切断中の字を使わず、P4-OWNER-STOP-STATE-001 の AC02・AC03 の字にする）: ミュート中は入力の行に「ミュート中」を出す。期限があれば「ミュート中 21:30 まで」、条件つきは「ミュート中（条件つき）」、両方なら「ミュート中（条件つき） 21:30 まで」、切断中は「HH:MM:SS から 切断中・ミュート中」（繋ぎ直しの回数と期限と条件を外す）。●・○・uptime の形も同じ後ろに足す。output.ts の promptLabel の中だけで作る（options.notification は REPL と同じ object で、muteActive は読み込み済み。期限は repl.ts の muteStartLine と同じ換算）。引数も型も repl.ts も変えない。ミュートが切れたら次の書き直しで消える。TTY でないときは今の『FlEq> 』のまま",
+        "requirement": "入力の行（Q-TO2-MUTE。場所が止まっているか応答しない間は、ここに書く期限・条件・切断中の字を使わず、P4-OWNER-STOP-STATE-001 の AC02・AC03、P4-REPORT-FAULT-001 の AC05 (7) の字にする）: ミュート中は入力の行に「ミュート中」を出す。期限があれば「ミュート中 21:30 まで」、条件つきは「ミュート中（条件つき）」、両方なら「ミュート中（条件つき） 21:30 まで」、切断中は「HH:MM:SS から 切断中・ミュート中」（繋ぎ直しの回数と期限と条件を外す）。●・○・uptime の形も同じ後ろに足す。output.ts の promptLabel の中だけで作る（options.notification は REPL と同じ object で、muteActive は読み込み済み。期限は repl.ts の muteStartLine と同じ換算）。引数も型も repl.ts も変えない。ミュートが切れたら次の書き直しで消える。TTY でないときは今の『FlEq> 』のまま",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md"
         ]

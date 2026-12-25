@@ -1,6 +1,6 @@
 import type { JsonValue, RuntimeUnitId, SubjectOutcome, UnreadableCardView } from "../../contracts/p2-shared-runtime.types";
 import type { DmdataConnectFailure } from "../../contracts/p3-dmdata-connect.types";
-import type { RecoveryDigestUnit, RecoveryDigestView } from "../../contracts/p3-recovery.types";
+import type { RecoveryDigestUnit, RecoveryDigestView } from "../../contracts/p3-recovery.types"; import type { OwnerFault, OwnerNotice } from "../../contracts/p3-cli-repl.types"; import type { ExecutionPlace } from "../../contracts/p3-execution-split.types"; import { executionPlaces, runtimeUnits } from "../runtime/unit-coverage";
 import type {
   TerminalBandLevel, TerminalGist, TerminalHypocenter, TerminalReport, TerminalTsunamiArea, TerminalValue,
 } from "../../contracts/p3-terminal-output.types";
@@ -41,7 +41,7 @@ type TerminalNotice =
   | Readonly<{ kind: "debug"; text: string }>
   // Q-TO8-BANNER（spec §6.7）: 起動の帯と、最初の接続の確立で 1 回の区分の行。missing は求めて start に無かった区分。
   | Readonly<{ kind: "banner"; appName: string; version: string }>
-  | Readonly<{ kind: "session"; socketId: number; classifications: readonly string[]; missing: readonly string[]; testMode: string }> | Readonly<{ kind: "ownerStopped"; fromWallMs: number }>; // P3-OSN-AC02 (2): 急ぐ側の owner が止まった時刻
+  | Readonly<{ kind: "session"; socketId: number; classifications: readonly string[]; missing: readonly string[]; testMode: string }> | Readonly<{ kind: "owner"; notice: OwnerNotice }>; // P4-RF-AC05: 場所の停止・無応答・戻り
 // worker への 1 回の送り。columns は送る時に読んだ端末の桁数（AC04 (1)）、dropped はその前に落とした単位の数（AC02 (3)）。
 type TerminalBatch = Readonly<{ columns: number; dropped: number; units: readonly TerminalUnit[] }>;
 
@@ -903,6 +903,21 @@ function summary(fromMs: number, toMs: number, counts: SummaryCounts): string {
   const shown = parts.filter(([, count]) => count > 0).map(([name, count, extra]) => `${name} ${count}件${extra}`);
   return `── ${localClock(fromMs).slice(0, 5)}〜${localClock(toMs).slice(0, 5)} の受信 ── ${shown.length === 0 ? "受信なし" : shown.join(" ・ ")}`;
 }
+// P4-RF-AC05 (1): 場所の名前と、続いている間に人がする事。帯・通知・status で同じ字を使う。
+const PLACE_NAMES: Readonly<Record<ExecutionPlace, string>> = { urgent: "緊急地震速報など", seismic: "地震", weatherCurrent: "気象警報", deferred: "洪水など" };
+const FAULT_ADVICE: Readonly<Record<OwnerFault["kind"], string>> = { stopped: "FlEq を起動し直してください。", unresponsive: "続く時は FlEq を起動し直してください。" };
+const faultTitle = ({ place, kind }: OwnerFault): string => `${PLACE_NAMES[place]}の処理が${kind === "stopped" ? "止まりました" : "応答していません"}`;
+// P3-OSN-D-COLOR=A: 停止と無応答は回線が切れた帯、戻りは回線が戻った帯の形と色。
+function ownerLines(item: OwnerNotice, ctx: Ctx): Line[] {
+  const from = localClock(item.fromWallMs);
+  if (item.kind === "responded") return [...band(`${PLACE_NAMES[item.place]}の処理の応答が戻りました`, CONN_RESTORED, null, ctx, ""),
+    line(seg(`${from} から ${localClock(item.toWallMs)} まで処理できていませんでした。その間に届いた情報は、出ないことがあります。`, "connRestored")),
+    line(seg("━".repeat(ctx.total), "connRestored"))];
+  const names = runtimeUnits.filter((unit) => executionPlaces[unit] === item.place).map((unit) => UNIT_NAMES[unit]).join("・");
+  return [...band(faultTitle(item), CONN_LOST, null, ctx, ""),
+    line(seg(`${from} から、${names}の情報を処理${item.kind === "stopped" ? "していません" : "できていません"}。`, "connLost")),
+    line(seg(FAULT_ADVICE[item.kind], "connLost")), line(seg("━".repeat(ctx.total), "connLost"))];
+}
 // 回線の行と起動時のまとめは線の上限と時刻の置き方だけ電文に合わせる（P3-TL-AC02 (8)。まとめの分野の名前の太字は Q-TO8-DIGEST）。縦線は足さず、空行は tips の前だけに置く（P3-TL13-AC03）。
 function notice(item: TerminalNotice, ctx: Ctx): Line[] {
   switch (item.kind) {
@@ -918,7 +933,7 @@ function notice(item: TerminalNotice, ctx: Ctx): Line[] {
       return [...band("回線が戻りました", CONN_RESTORED, null, ctx, ""),
         line(seg(`${from} から ${localClock(item.toWallMs)} まで（${span(item.fromWallMs, item.toWallMs)}）受信できていませんでした`, "connRestored")),
         line(seg("━".repeat(ctx.total), "connRestored"))];
-    } case "ownerStopped": return [...band("緊急地震速報などの処理が止まりました", CONN_LOST, null, ctx, ""), line(seg(`${localClock(item.fromWallMs)} から、緊急地震速報・津波・南海トラフ・火山の情報を処理していません。`, "connLost")), line(seg("FlEq を起動し直してください。", "connLost")), line(seg("━".repeat(ctx.total), "connLost"))]; // P3-OSN-AC02 (2)・D-COLOR=A: 起動し直すまで戻らないので、回線が切れた帯の形と色
+    } case "owner": return ownerLines(item.notice, ctx);
     case "failure": return [line(seg(FAILURE_TEXT[item.reason]))]; case "missing": return item.missing.map((name) => line(seg(`${name} は未契約のため受信できません`, "warn"))); // P3-NC2-AC09 (3): session の未契約の行と同じ字と色
     case "summary": return [line(seg(summary(item.fromWallMs, item.toWallMs, item.counts)))];
     case "tip": return [line(), ...tipLines(item.text, ctx.total)];
@@ -1163,7 +1178,7 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
 }
 
 export {
-  createRenderer, depthText, intensityLabel, intensityRank, list as jsonList, localClock, magnitudeText, rawValue, record as jsonRecord, seismicLevel,
+  createRenderer, depthText, FAULT_ADVICE, faultTitle, intensityLabel, intensityRank, list as jsonList, localClock, magnitudeText, PLACE_NAMES, rawValue, record as jsonRecord, seismicLevel,
   string as jsonString, tsunamiLevel, typeName, width,
 };
 export type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit };

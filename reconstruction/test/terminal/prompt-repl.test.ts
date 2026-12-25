@@ -131,7 +131,8 @@ describe("P4-OSS-T06 受入条件 停止と打ちかけの入力の行", () => {
       initial: { summaryMinutes: 0, tipMinutes: 0, clock: "clock", eewLog: false, eewLogFields: {} } });
     return { output, repl, screen, shown,
       type: (text: string) => { readline!.write(text); }, left: () => { readline!.write(null, { name: "left" }); },
-      stop: () => { status = { ...status, urgentStoppedWallMs: at(21, 12, 0) }; }, open: () => opened(),
+      stop: () => { status = { ...status, ownerFaults: [{ place: "urgent", kind: "stopped", fromWallMs: at(21, 12, 0) }] }; }, open: () => opened(),
+      faults: (ownerFaults: HostStatus["ownerFaults"]) => { status = { ...status, ownerFaults }; },
       release: () => { shown.held = false; while (waiting.length > 0) waiting.shift()!(); },
       // 端末の最後の行と、その行の中のカーソルの桁（最後の行に無ければ null）。
       last: () => { const lines = screen.lines(), { row, col } = screen.cursor(); return [lines.at(-1), row === lines.length - 1 ? col : null]; },
@@ -306,6 +307,84 @@ describe("P4-OSS-T06 受入条件 停止と打ちかけの入力の行", () => {
     expect([t.shown.raw.includes("件の表示を省きました"), t.shown.raw.includes("緊急地震速報などの処理"), times(t.shown.raw, STOPPED)]).toEqual([true, false, 0]);
     vi.advanceTimersByTime(10_000);
     expect([t.last(), times(t.shown.raw, STOPPED)]).toEqual([[`${STOPPED}${draft}`, width(STOPPED) + draft.length], 1]);
+    await t.end();
+  });
+
+  // P4-RF-T08 受入条件・実不具合（P4-RF-AC05 (7)、構造的欠陥台帳 236）: 打ちかけの間も、出す停止・無応答が替わるたびに 1 回書き直す。
+  const at12 = at(21, 12, 0), URGENT_HUNG = "FlEq [21:12:00 から 緊急無応答]> ", QUAKE = "FlEq [21:12:00 から 地震処理停止]> ";
+  it("P4-RF-T08 地震の停止・緊急の停止・無応答・戻りのそれぞれで 1 回だけ書き直し、打ちかけの字とカーソルが残る", async () => {
+    const t = start();
+    t.type("ab");
+    t.left();
+    // 替わってから 10 秒進め、書き直した回数と最後の行とカーソルを見る。
+    const step = (faults: HostStatus["ownerFaults"], label: string) => {
+      const before = t.shown.raw.length;
+      t.faults(faults);
+      vi.advanceTimersByTime(10_000);
+      expect([times(t.shown.raw.slice(before), "FlEq ["), t.last()]).toEqual([1, [`${label}ab`, width(label) + 1]]);
+    };
+    vi.advanceTimersByTime(1_500);
+    step([{ place: "seismic", kind: "stopped", fromWallMs: at12 }], QUAKE);
+    step([{ place: "urgent", kind: "stopped", fromWallMs: at12 }, { place: "seismic", kind: "stopped", fromWallMs: at12 }], STOPPED);
+    await t.end();
+    const hung = start();
+    hung.type("ab");
+    hung.left();
+    hung.faults([{ place: "urgent", kind: "unresponsive", fromWallMs: at12 }]);
+    vi.advanceTimersByTime(10_000);
+    expect([times(hung.shown.raw, URGENT_HUNG), hung.last()]).toEqual([1, [`${URGENT_HUNG}ab`, width(URGENT_HUNG) + 1]]);
+    const before = hung.shown.raw.length;
+    hung.faults([]);
+    vi.advanceTimersByTime(10_000);
+    expect(times(hung.shown.raw.slice(before), "FlEq [")).toBe(1);
+    const [line, col] = hung.last();
+    expect(line).toMatch(/^FlEq \[[●○] 21:12:\d\d\]> ab$/);
+    expect(col).toBe(width(BEFORE) + 1);
+    await hung.end();
+  });
+
+  it("P4-RF-T08 書き出しが詰まっている間に無応答から戻ると、流れた後に 1 回書き直す", async () => {
+    const t = start();
+    t.faults([{ place: "urgent", kind: "unresponsive", fromWallMs: at12 }]);
+    vi.advanceTimersByTime(2_000);
+    expect(t.last()).toEqual([URGENT_HUNG, width(URGENT_HUNG)]);
+    t.shown.held = true;
+    t.type("status\n");
+    await t.settle();
+    t.faults([]);
+    vi.advanceTimersByTime(2_000);
+    // 戻った後の字を、流れない列に 1 回積む（返事の後の入力の行）。
+    t.type("status\n");
+    await t.settle();
+    t.output.line("a".repeat(600 * 1024));
+    t.output.line("b".repeat(600 * 1024));
+    t.type("ab");
+    t.release();
+    expect(t.shown.raw).toContain("件の表示を省きました");
+    const before = t.shown.raw.length;
+    vi.advanceTimersByTime(10_000);
+    expect(times(t.shown.raw.slice(before), "FlEq [")).toBe(1);
+    expect(t.last()[0]).toMatch(/^FlEq \[[●○] 21:12:\d\d\]> ab$/);
+    await t.end();
+  });
+
+  it("P4-RF-T08 区域の名前に「停止」が入る津波の報の字を書いた後でも、緊急の停止で 1 回書き直し、その報の字では書き直さない", async () => {
+    const w = await world();
+    await w.send("32-39_11_02_250206_VTSE41", (xml: string) => xml.replaceAll("<Name>岩手県</Name>", "<Name>停止県</Name>"));
+    const tsunami = w.mirror();
+    await w.close();
+    const t = start();
+    t.output.sink.mirror(tsunami);
+    vi.advanceTimersByTime(20_000);
+    expect(t.shown.raw).toContain("大津波警報 停止県");
+    t.type("ab");
+    const typed = t.shown.raw.length;
+    vi.advanceTimersByTime(20_000);
+    expect(t.shown.raw.length).toBe(typed);
+    t.stop();
+    vi.advanceTimersByTime(20_000);
+    expect(times(t.shown.raw.slice(typed), "緊急処理停止")).toBe(1);
+    expect(String(t.last()[0])).toMatch(/^FlEq \[緊急処理停止 大津波警報 .*\]> ab$/);
     await t.end();
   });
 

@@ -14,7 +14,7 @@ vi.mock("../../src/host/dmdata-rest", () => ({ exchange: mocks.exchange }));
 // P3-TO-AC02 の移行: 端末の列（writer の worker）の代わりに、行を同期で process.stdout へ書く（この file の期待は標準出力の文字）。起動画面の行は本物の端末の出力が出す（P3-TL7、startup.test.ts）ので、渡した startup と attach の呼び出しだけを見る。
 vi.mock("../../src/terminal/output", () => ({ createTerminalOutput: (options: { startup?: unknown }) => { mocks.startup = options.startup; return {
   sink: { inputDone: () => {} }, output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {}, attach: () => { mocks.attached = true; }, close: async () => {}, drained: () => true,
-  control: { setSummaryInterval: () => {}, summaryNow: () => {}, setTipInterval: () => {}, setEewLog: () => {}, clear: () => {}, promptLabel: () => "FlEq> " } }; } }));
+  control: { setSummaryInterval: () => {}, summaryNow: () => {}, setTipInterval: () => {}, setEewLog: () => {}, clear: () => {}, promptLabel: () => "FlEq> ", promptFault: () => null } }; } }));
 // T07 の question の答え方はそのまま。REPL（T12）が使う on・setPrompt・prompt と、行と close を試験から起こす口を足した。
 vi.mock("node:readline", () => ({
   createInterface: () => {

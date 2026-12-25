@@ -50,7 +50,7 @@ function start(tty: boolean) {
   const host = { displayPort: null, stop: vi.fn(), reconnect: () => "connected" as const, closeDisplay: async () => "notOpen" as const, status: () => STATUS,
     openDisplay: () => new Promise<{ kind: "opened"; port: number }>((done) => { openDisplay = () => done({ kind: "opened", port: 7789 }); }) };
   const control = { setSummaryInterval: () => {}, summaryNow: () => {}, setTipInterval: () => {}, setEewLog: () => {}, clear: () => {},
-    promptLabel: (mode: "elapsed" | "clock" | "uptime") => { state.labels.push(mode); return state.label; } };
+    promptLabel: (mode: "elapsed" | "clock" | "uptime") => { state.labels.push(mode); return state.label; }, promptFault: () => null };
   const repl = runRepl({ host, settings: { notify: {}, sound: true, mute: null, version: 0 }, savedMute: undefined, displayPort: 7789,
     clock: () => ({ wallTimeMs: Date.now(), monotonicMs: Date.now() }), onClose: () => {},
     terminal: { output: Object.assign(new Writable({ write: (_chunk, _encoding, done) => { done(); } }), { isTTY: tty }), line: () => {}, bind: () => {} },

@@ -1,5 +1,7 @@
 # P4-OWNER-STOP-STATE-001 の表: 停止中の入力の行の全部の組
 
+緊急でない場所と無応答の字は p4-report-fault-tables.md。
+
 - 2026-12-19 r3。基点 2b19e7dc1278adf410b40c1e0babb5b8e1dda5f3。今の promptFrame と width（reconstruction/src/terminal/）に契約の AC02・AC03 の字を渡して出した出力を、そのまま並べた。main 467d0a20 でも promptFrame と width は同じ（契約の Q-OSS-MAIN-467D）。
 - 時刻と回数: 停止 21:12:00、切断 21:14:30、繋ぎ直し 3 回目。幅は括弧と最後の空白を含む。収まるのは幅が桁数より小さいとき（P3-TP-AC05 (1)）で、収まらない行は「折れる」と書いた。
 - 行が 2 つ以上の組は、上から 5 秒ごとに回る。「項目」は入力の行に出る現況（P3-TP-AC01・AC02）。

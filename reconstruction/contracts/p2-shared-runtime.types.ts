@@ -295,7 +295,8 @@ export type InfrastructureDiagnosticReason =
   | "dmdataSocketStartFailed" | "dmdataSocketStartUncertain" | "dmdataSocketCloseFailed" | "dmdataAuthRejected"
   | "dmdataErrorFrame" | "connectionLivenessExpired"
   // P3-EXECUTION-LIFECYCLE-001 (AC02): an owner stopped, and the inputs refused for a stopped or unresponsive owner.
-  | "ownerStopped";
+  // P4-REPORT-FAULT-001 (AC07): 無応答と判じた場所が正常に戻った。
+  | "ownerStopped" | "ownerResponded";
 
 export type DiagnosticReason = ParserDiagnosticReason | RejectionReason | InfrastructureDiagnosticReason
   | "weatherCurrentCapacityEvicted" | "eewCapacityEvicted" | "eewHorizonStale" | "hostClockAhead" | "hostClockBehind" | "hostClockUnverified"

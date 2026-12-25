@@ -7,17 +7,18 @@ import { Worker } from "node:worker_threads";
 import chalk from "chalk";
 
 import type { ClockReading, RuntimeUnitId, RuntimeUnitView, SubjectOutcome } from "../../contracts/p2-shared-runtime.types";
-import type { EewLogField, HostCommandPort, HostStatus } from "../../contracts/p3-cli-repl.types";
+import type { EewLogField, HostCommandPort, HostStatus, LegacyNotifyCategory, OwnerNotice } from "../../contracts/p3-cli-repl.types";
 import type { DmdataConnectFailure } from "../../contracts/p3-dmdata-connect.types";
-import type { OwnerReply } from "../../contracts/p3-execution-split.types";
+import type { ExecutionPlace, OwnerReply } from "../../contracts/p3-execution-split.types";
 import type { RecoveryDigestView } from "../../contracts/p3-recovery.types";
 import type { TerminalControl, TerminalReport } from "../../contracts/p3-terminal-output.types";
 import { muteActive } from "../cli/notification-gate";
 import type { NotificationSettings } from "../cli/notification-gate"; import { compareVersion } from "../contracts-revision/version";
 import { desktopNotice, resolveRepoPath, soundNotice } from "../notification-delivery/adapter";
+import { executionPlaces, runtimeUnits } from "../runtime/unit-coverage";
 import { colorLevel, painter } from "./color";
 import { createEewLog } from "./eew-log";
-import { intensityLabel, intensityRank, jsonRecord, jsonString, localClock, width } from "./format";
+import { FAULT_ADVICE, faultTitle, intensityLabel, intensityRank, jsonRecord, jsonString, localClock, width } from "./format";
 import type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit } from "./format";
 import { currentItems, promptFrame } from "./prompt-current";
 import type { PromptItem, PromptMirror } from "./prompt-current";
@@ -41,10 +42,26 @@ const SERIES_LIMIT = 64, RISK_LIMIT = 32, SERIES_MAX_MS = 180_000;
 // P3-TL10-AC03 (3): VPOA50 の待ち。60 秒は briefing-unit.ts の HOLD_MS と同じ値（T05 が結ぶ）。256 は端末自身の上限。
 const RAIN_HOLD_MS = 60_000, RAIN_LIMIT = 256;
 
+// P4-RF-AC05 (5): 分野ごとの通知の分類。通知の門（notification-gate.ts の UNIT_CATEGORIES・SUBJECT_CATEGORIES）の写しで、門は subject から 1 つを引くので、分野の全部を並べた物はここにだけある。
+const UNIT_NOTIFY: Readonly<Record<RuntimeUnitId, readonly LegacyNotifyCategory[]>> = {
+  "U-E": ["eew"], "U-T": ["tsunami"], "U-N": ["nankaiTrough"], "U-V": ["volcano"], "U-Q": ["earthquake", "lgObservation"], "U-W": ["weather"],
+  "U-F": ["weatherWarningTimeseries"], "U-L": ["weather"], "U-R": ["floodForecast"], "U-B": ["briefing", "weather"],
+  "U-M": ["tornado", "earlyWeather", "heatAlert", "seismicText", "climateInfo", "weatherExplanation"], "U-Y": ["typhoonAnalysis", "typhoonProbability"],
+};
+// 緊急の場所だけは、条件に緊急地震速報がある時だけ鳴らす（P4-RF-D-MUTE-URGENT、作者）。
+const placeNotify = (place: ExecutionPlace): readonly LegacyNotifyCategory[] => place === "urgent" ? UNIT_NOTIFY["U-E"]
+  : runtimeUnits.filter((unit) => executionPlaces[unit] === place).flatMap((unit) => UNIT_NOTIFY[unit]);
+// P4-RF-AC05 (7): 入力の行の、停止・無応答の長い字と短い字。
+const FAULT_WORDS: Readonly<Record<ExecutionPlace, Readonly<{ stopped: string; unresponsive: string }>>> = {
+  urgent: { stopped: "緊急処理停止", unresponsive: "緊急無応答" }, seismic: { stopped: "地震処理停止", unresponsive: "地震無応答" },
+  weatherCurrent: { stopped: "気象処理停止", unresponsive: "気象無応答" }, deferred: { stopped: "洪水等停止", unresponsive: "洪水等無応答" },
+};
+const FAULT_SHORT = { stopped: "停止中", unresponsive: "無応答" } as const;
+
 type InputDone = Extract<OwnerReply, { kind: "inputDone" }>;
 // AC01 (4): host の config の terminal。返信を受けて列に積むだけ（AC08 (1)）。digest は publishDisplay が snapshot ごとに渡す（AC14 (1)）。
 // mirror は参照を置き換えるだけ（P3-TP-AC06 (3)）。項目は promptLabel の中で作る。
-type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null): void; mirror(views: PromptMirror): void; ownerStopped(fromWallMs: number): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
+type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
 // AC02 (5): 試験で差し替える writer。done を呼ぶまで次を送らない。
 type TerminalWriter = (batch: TerminalBatch, done: () => void) => void;
 type TerminalOutput = Readonly<{
@@ -429,6 +446,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   };
 
   // ---- 入力の行の現況（P3-TERMINAL-PROMPT-001）: 最新の mirror の参照と、それから作った項目。受信の数によらず promptLabel の回数でだけ作り直す ----
+  let shownFault: ReturnType<TerminalControl["promptFault"]> = null; // promptLabel が最後に返した字の停止・無応答（P4-RF-AC05 (7)）
   let mirror: PromptMirror | null = null, itemsMirror: PromptMirror | null = null, items: readonly PromptItem[] = [];
   // Q-TO6-COLOR: 色の水準は writer と同じ。TTY でなければ字を変えない。
   const paint = painter(tty ? level : 0);
@@ -468,17 +486,22 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     // readline は prompt の幅を制御の字を除いて数えるので、色の符号でカーソルはずれない。
     // P3-TL-AC10: ミュート中は後ろに足す（期限は repl.ts の muteStartLine と同じ換算）。切断中は 56 桁に入るよう繋ぎ直しの回数と期限と条件を外す。
     promptLabel(mode) {
+      shownFault = null;
       if (status == null) return "FlEq> ";
       const now = clock(), mute = settings?.mute;
       const muted = settings != null && mute != null && muteActive(settings, now.monotonicMs);
       if (mirror != null && mirror !== itemsMirror) { itemsMirror = mirror; items = currentItems(mirror, itemMemo); }
       const columns = process.stdout.columns || 80;
       const from = lostFrom == null ? "--:--:--" : localClock(lostFrom), state = muted ? "ミュート中" : `繋ぎ直し ${status.failedAttempts} 回目`;
-      if (status.urgentStoppedWallMs != null) {
-        // P4-OSS-AC02・AC03: 停止は起動し直すまで直らないので、どの枠の頭にも出し、時刻だけの枠（spare）は足さない。
-        const stop = `${localClock(status.urgentStoppedWallMs)} から 緊急処理停止`, tail = muted ? "・ミュート中" : "", long = `${stop}・${from} から 切断中・${state}`;
-        const heads = !down ? { full: `${stop}${tail}`, narrow: muted ? "停止中・ミュート中" : "緊急処理停止", bare: "停止中" }
-          : { full: width(`FlEq [${long}]> `) < columns ? long : `${stop}・切断中${tail}`, narrow: muted ? "停止・切断・ミュート中" : "緊急処理停止・切断中", bare: "停止・切断" };
+      // P4-RF-AC05 (7): 停止を先に、場所の順で 1 つ目だけ（ownerFaults は場所の順）。
+      const fault = status.ownerFaults?.find((item) => item.kind === "stopped") ?? status.ownerFaults?.[0];
+      if (fault != null) {
+        shownFault = { place: fault.place, kind: fault.kind };
+        // P4-OSS-AC02・AC03: 停止は起動し直すまで直らないので、どの枠の頭にも出し、時刻だけの枠（spare）は足さない。無応答も同じ形。
+        const word = FAULT_WORDS[fault.place][fault.kind], brief = FAULT_SHORT[fault.kind];
+        const stop = `${localClock(fault.fromWallMs)} から ${word}`, tail = muted ? "・ミュート中" : "", long = `${stop}・${from} から 切断中・${state}`;
+        const heads = !down ? { full: `${stop}${tail}`, narrow: muted ? `${brief}・ミュート中` : word, bare: brief }
+          : { full: width(`FlEq [${long}]> `) < columns ? long : `${stop}・切断中${tail}`, narrow: muted ? "停止・切断・ミュート中" : `${word}・切断中`, bare: "停止・切断" };
         return promptFrame(items, { ...heads, spare: null, role: "connLost", mark: null }, columns, now.wallTimeMs, paint);
       }
       if (down) {
@@ -494,6 +517,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       const on = live && Math.floor(now.wallTimeMs / 1000) % 2 === 0, dot = on ? "●" : "○";
       return promptFrame(items, { full: `${dot} ${time}${mark}`, narrow: `${dot} ${time}`, spare: muted ? `${dot} ${time}${mark}` : null, bare: dot, role: null, mark: on ? "pulse" : "dim" }, columns, now.wallTimeMs, paint);
     },
+    promptFault: () => shownFault,
   };
 
   // P3-TL7-AC04 (1)(2): 帯は host を起こす前に出す（旧築も契約の確かめの前）。端末の題名は旧築 src/ui/terminal-title.ts の OSC 2 で、close で戻す。
@@ -645,7 +669,16 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       // P3-TDR-AC01: owner の返信が来ないので、断った・捨てた時点に行を出す（入力 ID の抜けの行き先）。unit は決まっていないので書かない。
       if (options.debug !== true) return;
       notice({ kind: "debug", text: `debug: ${headType == null ? "" : `${headType} `}${inputId}（出さない・${reason === "discarded" ? "捨てた" : `断った ${reason.refused}`}）` });
-    }, ownerStopped(fromWallMs) { notice({ kind: "ownerStopped", fromWallMs }); const now = clock(); if (settings != null && muteActive(settings, now.monotonicMs) && settings.mute?.rules.some((rule) => rule.category === "eew") !== true) return; try { notify("FlEq", "緊急地震速報などの処理が止まりました。FlEq を起動し直してください。").catch(() => {}); } catch { /* 投げない */ } if (settings?.sound === false) return; try { play("reconstruction/assets/sounds/weather-warning.wav").catch(() => {}); } catch { /* 投げない */ } }, digest(view) { // P3-OSN-AC02 (1)(3)・D-MUTE=A: host の worker の listener の中で同期に呼ばれるので投げない。帯はいつも出し、条件に eew の無い mute の間は desktop も音も出さず、sound off の間は音だけ出さない
+    }, ownerNotice(item) {
+      // P3-OSN-AC02 (1)(3)・P4-RF-AC05 (5)(6): host の worker の listener と毎秒の判定の中で同期に呼ばれるので投げない。帯は設定によらずいつも出し、戻りは帯だけ。
+      notice({ kind: "owner", notice: item });
+      if (item.kind === "responded") return;
+      const now = clock(), categories = placeNotify(item.place);
+      if (settings != null && muteActive(settings, now.monotonicMs) && settings.mute?.rules.some((rule) => categories.includes(rule.category)) !== true) return;
+      try { notify("FlEq", `${faultTitle(item)}。${FAULT_ADVICE[item.kind]}`).catch(() => {}); } catch { /* 投げない */ }
+      if (settings?.sound === false) return;
+      try { play("reconstruction/assets/sounds/weather-warning.wav").catch(() => {}); } catch { /* 投げない */ }
+    }, digest(view) {
       // P3-TO-D-DIGEST: null から値になった最初の 1 回だけ。
       if (digestShown || view == null) return;
       digestShown = true;

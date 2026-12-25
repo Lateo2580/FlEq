@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6f16239104aeaf667f3ab6ea26df459ebcf16dd3",
-    "sha256": "7fad1616f30f808eb3109a5762409862ec7a30dddd2c0b2813d5305f1a4ad5ac",
+    "sha256": "7c84a3e6e47281884e76288c9d5a45b6c8a4678563e64de5bda451f8ac22faa7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -43,7 +43,7 @@
       {
         "id": "P3-OSN-D-TRIGGER",
         "kind": "統合担当",
-        "A": "RuntimeCompositionRoot.ownerFailed の戻りを ClockReading | null にし、その place を初めて止めた呼び出しだけが止めた時の clock の読み（composition-root.ts:685）を返す。host は戻りが null でなく、place が urgent で、stage が running のときだけ端末へ渡す",
+        "A": "RuntimeCompositionRoot.ownerFailed の戻りを ClockReading | null にし、その place を初めて止めた呼び出しだけが止めた時の clock の読み（composition-root.ts:685）を返す。host は戻りが null でなく、place が urgent（ほかの場所の停止と、無応答は P4-REPORT-FAULT-001 の AC05）で、stage が running のときだけ端末へ渡す",
         "B": "host が自分の印（urgent を知らせたか）を持ち、root.ownerFailed を呼ぶ前に自分で clock を読む",
         "C": "CompositionOptions に止まった時の callback を足し、root が ownerFailed の中で呼ぶ",
         "recommended": "A",
@@ -248,8 +248,8 @@
     ],
     "outOfScope": [
       "urgent の owner の作り直し（P3-OWNER-REBUILD-001、C11。作者が 2026-11-13 19 時台に P5 へ送った。保留）。作り直しの帯・EEW の札・確認の戻しも P5",
-      "seismic・weatherCurrent・deferred の owner の停止の知らせ（作者の決めの字は urgent の 4 分野。今のまま Chrome の状態の行と診断の file だけ）",
-      "応答の無い（unresponsive・stalled）urgent の owner の知らせ（止まったと判じない。P3-C3B-AC01 のまま）",
+      "seismic・weatherCurrent・deferred の owner の停止の知らせ（作者の決めの字は urgent の 4 分野。今のまま Chrome の状態の行と診断の file だけ）→ P4-REPORT-FAULT-001 で入れた",
+      "応答の無い（unresponsive・stalled）urgent の owner の知らせ（止まったと判じない。P3-C3B-AC01 のまま）→ P4-REPORT-FAULT-001 で入れた",
       "chrome-eew と P4 の画面の表示（今の「worker: 停止（停止系）」と「更新未確認の最終情報」のまま、pure.ts:135・:149）",
       "止まった owner の未配送の通知と、止まった後に断る入力の扱い（P3-C3B-AC02 のまま）",
       "通知の門・REPL の notify の分野・設定ファイルの key（新しい分野や key を足さない）",
@@ -261,7 +261,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-OSN-AC01",
-        "requirement": "止まったことを 1 回だけ、止まった時刻で端末へ渡す（P3-OSN-D-TRIGGER=A・D-SHUTDOWN=A）: 場面: 21:12:00.000 に U-T の VTSE41 の処理で urgent の owner の thread が例外で落ちる。Node は worker の error（host.ts:171）を出し、続けて exit（:172）を出すので、host の ownerFailed（:119〜:123）は 2 回呼ばれる。(1) root: ownerFailed（composition-root.ts:677）の戻りを ClockReading | null にする。その place を初めて止めた呼び出し（:684 の monitor.stopped の門を通った呼び出し）だけが、:685 で読んだ clock を :712 の project の後で返す。startRuntime の前（:678〜:681）と、止まっている place の 2 回目以降（:684）は null を返す。止める処理の中身と順（:685〜:712）は変えない。676 行のコメントに戻りの意味を 1 句足す (2) host: 121 行で戻りを受け、122 行の started の分岐の中で、place が urgent、戻りが null でない、root.state.shutdown.stage が running（:233 と同じ読み）の 3 つが揃ったときだけ config.terminal?.ownerStopped(戻りの wallTimeMs) を 1 回呼ぶ。urgent の unit は U-E・U-T・U-N・U-V（unit-coverage.ts:16）。resumeIfDrained は今のまま呼ぶ (3) 呼ばないとき: startRuntime の前（startP2Host が reject する）、停止を求めた後（stop() の後の error。exit は endOwners の後は :172 で来ない）、urgent 以外の place（seismic・weatherCurrent・deferred）、同じ place の 2 回目 (4) 渡す wall は ERROR ownerStopped（composition-root.ts:707）の timestamp と同じ読み (6) 期待が変わる既存の試験（統合担当が起草で許した。理由は (1) の戻りの変更）: execution-split.test.ts:989 の P3-C3A-T10 は startHarness の後で weatherCurrent を初めて止めるので、戻りは undefined でなく :685 の読み（その試験の clock が返す now）になる。989 行の中の「.toBeUndefined()」を「.toEqual(now)」に書き換える（止めた place が urgent でなくても root は読みを返し、端末へ渡すかは host が決める）。これ以外が落ちたら、変える前に試験名・旧の期待・理由を報告して止める (5) 試験 T01 は直す前のコードで (2) の呼び出しが無く落ちる。無いと: 止まったことを端末・デスクトップ通知・音へ渡す道が無い（今は診断の file の ERROR ownerStopped と、Chrome の状態の行の「worker: 停止（停止系）」だけ）",
+        "requirement": "止まったことを 1 回だけ、止まった時刻で端末へ渡す（P3-OSN-D-TRIGGER=A・D-SHUTDOWN=A）: 場面: 21:12:00.000 に U-T の VTSE41 の処理で urgent の owner の thread が例外で落ちる。Node は worker の error（host.ts:171）を出し、続けて exit（:172）を出すので、host の ownerFailed（:119〜:123）は 2 回呼ばれる。(1) root: ownerFailed（composition-root.ts:677）の戻りを ClockReading | null にする。その place を初めて止めた呼び出し（:684 の monitor.stopped の門を通った呼び出し）だけが、:685 で読んだ clock を :712 の project の後で返す。startRuntime の前（:678〜:681）と、止まっている place の 2 回目以降（:684）は null を返す。止める処理の中身と順（:685〜:712）は変えない。676 行のコメントに戻りの意味を 1 句足す (2) host: 121 行で戻りを受け、122 行の started の分岐の中で、place が urgent（ほかの場所の停止と、無応答は P4-REPORT-FAULT-001 の AC05）、戻りが null でない、root.state.shutdown.stage が running（:233 と同じ読み）の 3 つが揃ったときだけ config.terminal?.ownerStopped(戻りの wallTimeMs) を 1 回呼ぶ。urgent の unit は U-E・U-T・U-N・U-V（unit-coverage.ts:16）。resumeIfDrained は今のまま呼ぶ (3) 呼ばないとき: startRuntime の前（startP2Host が reject する）、停止を求めた後（stop() の後の error。exit は endOwners の後は :172 で来ない）、urgent 以外の place（seismic・weatherCurrent・deferred）、同じ place の 2 回目 (4) 渡す wall は ERROR ownerStopped（composition-root.ts:707）の timestamp と同じ読み (6) 期待が変わる既存の試験（統合担当が起草で許した。理由は (1) の戻りの変更）: execution-split.test.ts:989 の P3-C3A-T10 は startHarness の後で weatherCurrent を初めて止めるので、戻りは undefined でなく :685 の読み（その試験の clock が返す now）になる。989 行の中の「.toBeUndefined()」を「.toEqual(now)」に書き換える（止めた place が urgent でなくても root は読みを返し、端末へ渡すかは host が決める）。これ以外が落ちたら、変える前に試験名・旧の期待・理由を報告して止める (5) 試験 T01 は直す前のコードで (2) の呼び出しが無く落ちる。無いと: 止まったことを端末・デスクトップ通知・音へ渡す道が無い（今は診断の file の ERROR ownerStopped と、Chrome の状態の行の「worker: 停止（停止系）」だけ）",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts",
           "reconstruction/src/runtime/composition-root.ts",

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ClockReading, NotificationIntent, PersistenceStatus, RuntimeUnitId } from "../../contracts/p2-shared-runtime.types";
 import type { NotificationAttempt, NotificationDeliveryState, NotificationSelection } from "../../contracts/p2-notification-delivery.types";
 import type { DisplaySnapshot, DisplayWorkerView } from "../../contracts/p2-snapshot-sse.types";
+import type { OwnerNotice } from "../../contracts/p3-cli-repl.types";
 import type { CheckpointFileSystem, CodecMap } from "../../src/checkpoint/checkpoint";
 import { linkedUnitCodecs, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
 import { initialUnits } from "../../src/runtime/owner-runtime";
@@ -151,6 +152,87 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
       expect(l.root.checkpoint.grantOf("U-W")?.unit).toBe("U-W");
       for (let second = 1; second <= 12; second += 1) expect(await l.tick(second * 1_000)).toBe(false);
       expect(l.shown.every((worker) => worker.state === "healthy")).toBe(true);
+      await l.root.diagnostics.flush();
+    }
+  });
+
+  // 知らせるまでの 25 秒は P4-RF-AC07 の仮の値。
+  it("P4-RF-T07 acceptance / P4-RF-AC05 (2)(3), AC07: one notice per unresponsive run, 25 s after the judgement, and one ownerResponded per run", async () => {
+    const watched = async () => {
+      const notices: OwnerNotice[] = [];
+      const l = await lifecycle({ onOwnerNotice: (notice) => { notices.push(notice); } });
+      // from の次の秒から to まで、host と同じ毎秒の判定。
+      const run = async (from: number, to: number) => { for (let second = from + 1; second <= to; second += 1) await l.tick(second * 1_000); };
+      const responded = () => l.events().filter((event) => event.reason === "ownerResponded")
+        .map(({ level, component, durationMs }) => ({ level, component, durationMs }));
+      await run(0, 1);
+      return { l, notices, run, responded };
+    };
+    const hung = (from: number): OwnerNotice => ({ place: "weatherCurrent", kind: "unresponsive", fromWallMs: at(from * 1_000).wallTimeMs });
+    const back = (from: number, to: number): OwnerNotice => ({ place: "weatherCurrent", kind: "responded", fromWallMs: at(from * 1_000).wallTimeMs, toWallMs: at(to * 1_000).wallTimeMs });
+    const quiet = (place: string) => place === "weatherCurrent";
+    {
+      // 最後の返信は 1 秒。2 秒の期限の要求に返らず、7 秒に無応答と判じ、32 秒に知らせる。
+      const { l, notices, run, responded } = await watched();
+      const stop = l.h.hold(quiet);
+      await run(1, 2);
+      await submit(l.h, envelope("run", "VPWS50", "held", fixture("15_18_01_250630_VPWS50"), l.now, 1));
+      await run(2, 31);
+      expect(l.shown.at(-1)?.state).toBe("unresponsive");
+      expect(notices).toEqual([]);
+      await run(31, 32);
+      expect(notices).toEqual([hung(1)]);
+      await run(32, 60);
+      expect(notices).toEqual([hung(1)]);
+      expect(l.root.refuseInput("refused-1", "VPWW57", l.now)).toBe(true);
+      // 期限の返信だけが来て滞留に下がる: 入力はまだ断り、戻ったとは知らせない。
+      stop();
+      const input = l.h.hold((place, reply) => quiet(place) && reply.kind === "inputDone");
+      l.h.release((_place, reply) => reply.kind !== "inputDone");
+      await l.h.settle();
+      await run(60, 62);
+      expect(l.shown.at(-1)?.state).toBe("stalled");
+      expect([l.root.refuseInput("refused-2", "VPWW57", l.now), notices, responded()]).toEqual([true, [hung(1)], []]);
+      input();
+      l.h.release();
+      await l.h.settle();
+      await run(62, 63);
+      expect(l.root.refuseInput("taken", "VPWW57", l.now)).toBe(false);
+      expect(notices).toEqual([hung(1), back(1, 63)]);
+      expect(responded()).toEqual([{ level: "INFO", component: "owner.weatherCurrent", durationMs: 62_000 }]);
+      // もう一度続けば 2 回目。知らせた後に止まったら、停止は ownerFailed が別に返し、戻りも 3 回目の無応答も出ない。
+      l.h.hold(quiet);
+      await run(63, 94);
+      expect(notices).toEqual([hung(1), back(1, 63), hung(63)]);
+      expect(l.root.ownerFailed("weatherCurrent", new Error("owner thread exited (code 1)"))).toEqual(l.now);
+      await run(94, 130);
+      expect([notices.length, responded().length]).toEqual([3, 1]);
+      await l.root.diagnostics.flush();
+    }
+    {
+      // 知らせる前に戻れば 0 回で、診断だけが残る。
+      const { l, notices, run, responded } = await watched();
+      const stop = l.h.hold(quiet);
+      await run(1, 20);
+      stop();
+      l.h.release();
+      await l.h.settle();
+      await run(20, 60);
+      expect([notices, responded()]).toEqual([[], [{ level: "INFO", component: "owner.weatherCurrent", durationMs: 20_000 }]]);
+      await l.root.diagnostics.flush();
+    }
+    // 親の時計が 1 回で 60 秒進んだ直後: 判じる前からでも、判じた後の途中でも 0 回。
+    for (const before of [3, 10]) {
+      const { l, notices, run } = await watched();
+      const stop = l.h.hold(quiet);
+      await run(1, before);
+      await l.tick((before + 60) * 1_000);
+      expect([l.shown.at(-1)?.state, notices]).toEqual(["unresponsive", []]);
+      stop();
+      l.h.release();
+      await l.h.settle();
+      await run(before + 60, before + 63);
+      expect([l.shown.at(-1)?.state, notices]).toEqual(["healthy", []]);
       await l.root.diagnostics.flush();
     }
   });

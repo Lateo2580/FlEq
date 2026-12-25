@@ -2,7 +2,7 @@
 // 旧築の key のうち互換必須の入口が使うものを、旧築と同じ名前・同じ値の形で持つ。効き先は【発注 2】【発注 3】（P3-CLI-D-KEYS）。
 import type { DmdataClassification, DmdataConnectFailure, DmdataTestMode } from "./p3-dmdata-connect.types";
 import type { NotificationAttempt } from "./p2-notification-delivery.types";
-import type { ShutdownSummary } from "./p2-shared-runtime.types";
+import type { ShutdownSummary } from "./p2-shared-runtime.types"; import type { ExecutionPlace } from "./p3-execution-split.types";
 
 // 旧築 src/types.ts の NotifyCategory の 18 個。値の形は旧築のまま運び、unit への読み替えと H11 の既定は【発注 2】が決める。
 export type LegacyNotifyCategory =
@@ -76,6 +76,11 @@ export type ReplParse = Readonly<{ kind: "empty" }> | Readonly<{ kind: "command"
 export type NotificationGateVerdict = Readonly<{ allow: true }> | Readonly<{ allow: false; stage: "sound" | "category" | "mute"; settingsVersion: number }>;
 export type NotificationGate = (attempt: Pick<NotificationAttempt, "unit" | "subject" | "channel" | "payload">) => NotificationGateVerdict;
 
+// P4-RF-AC05: 止まった場所か、応答しない場所。fromWallMs は、停止はその時刻、無応答は判じた時の最後の返信の時刻。
+export type OwnerFault = Readonly<{ place: ExecutionPlace; kind: "stopped" | "unresponsive"; fromWallMs: number }>;
+// 端末へ 1 回ずつ渡す知らせ。responded は、無応答を知らせた後に正常へ戻った時（toWallMs）。
+export type OwnerNotice = OwnerFault | Readonly<{ place: ExecutionPlace; kind: "responded"; fromWallMs: number; toWallMs: number }>;
+
 export type HostStatus = Readonly<{
   connection: "connected" | "connecting" | "disconnected";
   // host が今持つ自分の socket の id（P3-C2-OWNERSHIP の ownSocketId）。無ければ null。
@@ -90,7 +95,7 @@ export type HostStatus = Readonly<{
   lostConnections: number; lastLossFrameWallMs: number | null; // P3-TO-AC10 (2): 確立した接続を最後に失った時点の lastFrameWallMs（切断の後に上書きされない）
   display: Readonly<{ port: number; clients: number }> | null;
   // P3-TL7-AC04 (6): 今の接続で受理した start の区分（dmdata の順のまま）。新しい接続を張ると null に戻り、その接続の start の受理で入る（{ wsUrl } は start が無いので null のまま）。
-  classifications: readonly string[] | null; dropCounts?: Readonly<Record<string, number>>; urgentStoppedWallMs?: number; // P3-NC2-AC09 (1): 確立で前の確立の start から外れた区分ごとの数（run の間に増えるだけ）。P4-OSS-AC01: 急ぐ側の owner が止まった時刻（止まっていなければ無い。run の間は消えず変わらない）。任意の欄は HostStatus を組む既存の呼び手を変えないため
+  classifications: readonly string[] | null; dropCounts?: Readonly<Record<string, number>>; ownerFaults?: readonly OwnerFault[]; // P3-NC2-AC09 (1): 確立で前の確立の start から外れた区分ごとの数（run の間に増えるだけ）。P4-RF-AC05 (7): 止まった場所と、知らせた後の応答しない場所を、緊急・地震・気象・残りの順に（場所ごとに 1 つ。停止は run の間消えず、無応答は戻ると外れる）。任意の欄は HostStatus を組む既存の呼び手を変えないため
 }>;
 
 // 【発注 2】command port（P3-CLI-D-O2-COMMAND）。startP2Host の戻り値。domain の state を変える口は持たない。

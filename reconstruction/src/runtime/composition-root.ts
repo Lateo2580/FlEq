@@ -134,7 +134,7 @@ type CompositionOptions = Readonly<{
   shutdownHooks?: ShutdownHooks;
   reportFailure?: (event: DiagnosticEvent) => void;
   onMeasurements?: (measurements: readonly CheckpointMeasurement[]) => void;
-  onReceiving?: () => void; // P4-RCF-AC06 (1): 1 回の繋がりで受信中になった時に 1 回。繋がった後の取り直しを頼む直前に呼ぶ
+  onOwnerNotice?: (notice: import("../../contracts/p3-cli-repl.types").OwnerNotice) => void; onReceiving?: () => void; // onOwnerNotice は P4-RF-AC05: 応答しないまま決めた長さが過ぎた時と、それを知らせた後に戻った時に 1 回ずつ（停止は ownerFailed の戻り）。onReceiving は P4-RCF-AC06 (1): 1 回の繋がりで受信中になった時に 1 回。繋がった後の取り直しを頼む直前に呼ぶ
   // Each parser input once its owner answered and the mailbox settled it (the host's T2/decode/processing records).
   onInputDone?: (reply: InputDone) => void; onRecoveryDone?: (reply: RecoveryDone) => void; // P4-TR-D-GATE=A: 反映した取り直しの返信だけ（数えるだけにした遅い返信は渡さない）
   // P3-C4-AC04（E14・E15）の観測。測定の時（host の config.observe があるとき）だけ渡し、無ければ時刻取得・包み・記録を作らない。
@@ -172,10 +172,10 @@ type OwnerJudgement = DisplayWorkerView["state"];
 type OwnerMonitor = {
   sent: Record<MonitorSlot, number | null>;
   lastReplyAt: number | null;
-  // The last tick's judgement, and the WARNs given since the owner was last healthy (RES-04).
+  // The last tick's judgement, and the WARNs given since the owner was last healthy (RES-04). unresponsive は無応答と判じてから正常に戻るまでの 1 続き（P4-RF-AC05 (2)(3)。滞留に下がっただけでは終わらない）で、from は判じた時の最後の返信。
   judged: OwnerJudgement;
   stalledReported: boolean;
-  unresponsiveReported: boolean;
+  unresponsive: Readonly<{ judgedMs: number; fromMs: number; fromWallMs: number; noticed: boolean }> | null;
   stopped: boolean;
   // Items taken out of the mailbox when the owner stopped (counted as unprocessed by every later shutdown stage).
   removed: Readonly<{ pending: number; inFlight: number }>;
@@ -183,11 +183,11 @@ type OwnerMonitor = {
   refused: number | null;
 };
 const judgementRank: Readonly<Record<OwnerJudgement, number>> = { healthy: 0, stalled: 1, unresponsive: 2, stopped: 3 };
-const RESPONSE_MS = 5_000;
+const RESPONSE_MS = 5_000, UNRESPONSIVE_NOTICE_MS = 25_000; // 後者は P4-RF-AC07 の仮の値（無応答と判じてから知らせるまで。Q-RF-LENGTH で決める）
 const ownerMonitor = (): OwnerMonitor => ({
   sent: { deadline: null, shutdownInput: null, input: null, finalize: null, detail: null, "desktop:reservation": null,
     "desktop:update": null, "sound:reservation": null, "sound:update": null },
-  lastReplyAt: null, judged: "healthy", stalledReported: false, unresponsiveReported: false, stopped: false,
+  lastReplyAt: null, judged: "healthy", stalledReported: false, unresponsive: null, stopped: false,
   removed: { pending: 0, inFlight: 0 }, refused: null,
 });
 
@@ -392,7 +392,7 @@ class RuntimeCompositionRoot {
   private readonly soundBackend: SoundBackend = { index: 0 };
   private readonly onMeasurements: (measurements: readonly CheckpointMeasurement[]) => void;
   private readonly onReceiving: (() => void) | undefined; // 接続の層の無い root（試験）では無い
-  private readonly onInputDone: (reply: InputDone) => void; private readonly onRecoveryDone: (reply: RecoveryDone) => void;
+  private readonly onOwnerNotice: CompositionOptions["onOwnerNotice"]; private readonly onInputDone: (reply: InputDone) => void; private readonly onRecoveryDone: (reply: RecoveryDone) => void;
   private current: PublisherState | null = null;
   private runId: string | null = null;
   // An owner that stopped before startRuntime completed rejects it (P3-C3A-AC01); later stops are per owner (C3b AC02).
@@ -449,7 +449,7 @@ class RuntimeCompositionRoot {
     this.notificationAdapter = options.notificationAdapter ?? { run: runNotificationAttempt, abort: abortNotificationAttempt };
     this.onMeasurements = options.onMeasurements ?? (() => {});
     this.onReceiving = options.onReceiving;
-    this.onInputDone = options.onInputDone ?? (() => {}); this.onRecoveryDone = options.onRecoveryDone ?? (() => {});
+    this.onOwnerNotice = options.onOwnerNotice; this.onInputDone = options.onInputDone ?? (() => {}); this.onRecoveryDone = options.onRecoveryDone ?? (() => {});
     this.mailbox = options.mailbox ?? new Mailbox();
     this.display = options.display;
     this.measuring = options.measure == null ? null : { observe: options.measure, unsaved: unsavedMarks(),
@@ -722,7 +722,7 @@ class RuntimeCompositionRoot {
   // first (stopped > unresponsive > stalled > healthy). One WARN per state entry; nothing is judged after stop().
   monitorOwners(clock: ClockReading = this.clock()): DisplayWorkerView {
     if (this.state.shutdown.stage !== "running") return this.snapshotWorker;
-    const now = clock.monotonicMs;
+    const now = clock.monotonicMs, resumed = now - this.monitoredMs >= RESPONSE_MS; this.monitoredMs = now; // resumed: 親の側が止まって戻った直後（届いている返信をまだ読んでいない）
     let worst: OwnerJudgement = "healthy";
     for (const place of places) {
       const monitor = this.monitors[place];
@@ -733,14 +733,14 @@ class RuntimeCompositionRoot {
         const warn = (component: string, durationMs: number) => this.enqueueDiagnostic(completeDiagnostic({ level: "WARN",
           component, reason: "mailboxStalled", count: 1, durationMs }, clock, this.state.runId));
         if (stalledMs != null && !monitor.stalledReported) { monitor.stalledReported = true; warn(`owner.${place}`, stalledMs); }
-        if (unresponsiveMs != null && !monitor.unresponsiveReported) {
-          monitor.unresponsiveReported = true;
+        if (unresponsiveMs != null && monitor.unresponsive == null) {
+          const fromMs = monitor.lastReplyAt ?? now - unresponsiveMs; monitor.unresponsive = { judgedMs: now, fromMs, fromWallMs: clock.wallTimeMs - (now - fromMs), noticed: false };
           warn(`owner.${place}.response`, unresponsiveMs);
         }
         if (judged === "healthy") {
-          monitor.stalledReported = monitor.unresponsiveReported = false;
+          monitor.stalledReported = false; this.ownerResponded(place, clock);
           this.endRefusals(place, clock); if (place === executionPlaces["U-E"] && this.eewResumedMs === Infinity) this.eewResumedMs = now; // P3-ECF-AC03 (1)(b): 断りの後に戻った時
-        }
+        } else if (!resumed) this.noticeUnresponsive(place, now);
       }
       monitor.judged = judged;
       if (judgementRank[judged] > judgementRank[worst]) worst = judged;
@@ -2433,6 +2433,27 @@ class RuntimeCompositionRoot {
         generation: verdict.settingsVersion, count: stages[verdict.stage] }, clock, this.state.runId));
     }
     return ended.size === 0 ? state : { ...state, intents: state.intents.filter((intent) => !ended.has(intent)) };
+  }
+
+  // 前の判定の monotonic。毎秒の判定がこれより RESPONSE_MS 以上あいたら、親の側が止まっていた（端末の Ctrl+Z など）。
+  private monitoredMs = -Infinity;
+
+  // P4-RF-AC05 (2)(3): 無応答と判じてから決めた長さの間に正常へ戻らなければ、その 1 続きで 1 回だけ知らせる。
+  private noticeUnresponsive(place: ExecutionPlace, nowMonotonicMs: number): void {
+    const monitor = this.monitors[place], current = monitor.unresponsive;
+    if (current == null || current.noticed || nowMonotonicMs - current.judgedMs < UNRESPONSIVE_NOTICE_MS) return;
+    monitor.unresponsive = { ...current, noticed: true };
+    this.onOwnerNotice?.({ place, kind: "unresponsive", fromWallMs: current.fromWallMs });
+  }
+
+  // P4-RF-AC07: 知らせたかによらず、無応答と判じた回の長さを残す（知らせるまでの長さを Pi で決める材料）。
+  private ownerResponded(place: ExecutionPlace, clock: ClockReading): void {
+    const monitor = this.monitors[place], ended = monitor.unresponsive;
+    if (ended == null) return;
+    monitor.unresponsive = null;
+    this.enqueueDiagnostic(completeDiagnostic({ level: "INFO", component: `owner.${place}`, reason: "ownerResponded",
+      durationMs: clock.monotonicMs - ended.fromMs }, clock, this.state.runId));
+    if (ended.noticed) this.onOwnerNotice?.({ place, kind: "responded", fromWallMs: ended.fromWallMs, toWallMs: clock.wallTimeMs });
   }
 }
 
