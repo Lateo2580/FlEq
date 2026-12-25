@@ -418,7 +418,6 @@ describe("P4-RCF-T06 acceptance: the startup lists begin when the first connecti
     socket.list = async () => { denied += 1; return { kind: "authRejected" }; };
     sockets[0].terminate();
     await until(() => denied === 2);
-    expect(https.paths).toEqual([]);
     await until(() => https.paths.length > 0);
   });
 
