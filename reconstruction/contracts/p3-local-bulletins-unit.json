@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8a04189ea6a6bb3f46847a802869a6fc58569234",
-    "sha256": "928db5c3b2ed1e0973e2377f81f412ec213e4cbb8c4a1a01d63bdd8734d31c07",
+    "sha256": "2f26b79461a2b4aa0002dde81c2f77fc26142aa5524c17e247685e9ea5511899",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -13,7 +13,7 @@
         "recommended": "A",
         "provisional": "A",
         "ruling": "作者裁定A（2026-10-12朝、ご主人）、推奨どおり。採らなかったB・Cは分岐の記録として残すだけで、実装はAの形（全部U-Wに置き、U-Mは受けない）だけを読む",
-        "reason": "CoverageRowのreadyはunitを1つしか持てない（reconstruction/contracts/p3-unit-table.json:438 «30c440578f004e2d»）。一入力一保存単位（spec P3行）なので、区域解除と発表が同じ報に混ざると2つのunitへは送れない。Bはpublisherで解凍・XML parseをすることになり、R57（解凍とXML解析をpublisherのスレッドで行わない、計画:64）に反する。U-Wは区域解除以外のVPNO50を受理してignoredにする（reconstruction/src/domains/weather-current/weather-current.ts:260 «8dab50163cbe4336»、取消は:245 «b53b3a7a22d98968»）ので、Aはコードを変えずに済む。旧築は区域解除以外のVPNO50を見出しだけの短命の表示にし、通知はしなかった（unconfirmedの規則でseverityがhighにならない、src/engine/notification/notifier.ts:1116 «79238af2d4549ba6»。VPNO50の相関規則はunconfirmedで、VXWW50の規則src/engine/messages/legacy-counterpart-registry.ts:149 «06c3d3545c751ecf»と並ぶ）。Aの代償: 特別警報の発表を知らせる見出しだけの短い表示が無くなる。特別警報そのものはVPWW55〜61・VPWS50でU-Wが受ける。dmdataの電文一覧（2026-10-11、curl -s https://dmdata.jp/docs/telegrams/ の生HTML）でVPNO50は「2028年頃に終了予定」で、配信状況の欄が空。fixtureは2本（18_00_01_260830のissueとswitch）で、どちらもEventIDとSerialが空。実配信の採取（統合担当が2026-10-11に集計。~/dev/fleq-corpus-p0/20260923-capacity、採取日2025-08-10・09-05・2026-01-11・02-08・06-26・09-21、重複0、dmdataの非EEW電文）のVPNO50は20通（2026-09-21、東京都）で、EventID・Serialは空、区域解除（code 00）を含むのは1通、残りの19通はcode 33（特別警報の発表）で、U-Wがignoredで受ける形"
+        "reason": "CoverageRowのreadyはunitを1つしか持てない（reconstruction/contracts/p3-unit-table.json:438 «30c440578f004e2d»）。一入力一保存単位（spec P3行）なので、区域解除と発表が同じ報に混ざると2つのunitへは送れない。Bはpublisherで解凍・XML parseをすることになり、R57（解凍とXML解析をpublisherのスレッドで行わない、計画:64）に反する。U-Wは区域解除以外のVPNO50を受理してignoredにする（reconstruction/src/domains/weather-current/weather-current.ts:259 «8dab50163cbe4336»、取消は:245 «b53b3a7a22d98968»）ので、Aはコードを変えずに済む。旧築は区域解除以外のVPNO50を見出しだけの短命の表示にし、通知はしなかった（unconfirmedの規則でseverityがhighにならない、src/engine/notification/notifier.ts:1116 «79238af2d4549ba6»。VPNO50の相関規則はunconfirmedで、VXWW50の規則src/engine/messages/legacy-counterpart-registry.ts:149 «06c3d3545c751ecf»と並ぶ）。Aの代償: 特別警報の発表を知らせる見出しだけの短い表示が無くなる。特別警報そのものはVPWW55〜61・VPWS50でU-Wが受ける。dmdataの電文一覧（2026-10-11、curl -s https://dmdata.jp/docs/telegrams/ の生HTML）でVPNO50は「2028年頃に終了予定」で、配信状況の欄が空。fixtureは2本（18_00_01_260830のissueとswitch）で、どちらもEventIDとSerialが空。実配信の採取（統合担当が2026-10-11に集計。~/dev/fleq-corpus-p0/20260923-capacity、採取日2025-08-10・09-05・2026-01-11・02-08・06-26・09-21、重複0、dmdataの非EEW電文）のVPNO50は20通（2026-09-21、東京都）で、EventID・Serialは空、区域解除（code 00）を含むのは1通、残りの19通はcode 33（特別警報の発表）で、U-Wがignoredで受ける形"
       },
       {
         "id": "P3-C13-VXWW50",
@@ -63,7 +63,7 @@
         "recommended": "A",
         "provisional": "A",
         "ruling": "作者裁定A（2026-10-12朝、ご主人）、推奨どおり。採らなかったB・Cは分岐の記録として残すだけで、実装はAの形（受理の証拠だけを保存し、表示の事実は保存しない）だけを読む",
-        "reason": "横断不変条件P3-X-C1は将来の受理の証拠を表示から分ける（reconstruction/contracts/p3-order-plan.md:363 «8fe2a1f116ce15af»）。K2はU-Nの説明だけの情報系列（spec上はN）に最小の版・取消の証拠を保存させた（reconstruction/contracts/p3-authority-evidence.json:10 «ef4de939314c29a3»）。Aはそれと同じ形で、spec:482の「永続currentを作らない」を守る（事実は保存しない）。保存の量: 証拠1件は実際の形で357〜431 byte、合法最大844 byte（I-U-M.capacityReserve）。表示の事実は最大で1件5,221 byte、768件で4,009,728 byteになり、Cは4 MiBの予算を超えうる（spec:482の予算の改訂が要る）。Bは版・取消の記憶が再起動で消える（spec:536は地震・速報の取消記憶を捨てないとし、解説は名指ししていない）。Aの代償: 再起動の後、3時間の見える時間の残りの解説は見えなくなる（再受信しても重複で出し直さない）"
+        "reason": "横断不変条件P3-X-C1は将来の受理の証拠を表示から分ける（reconstruction/contracts/p3-order-plan.md:363 «8fe2a1f116ce15af»）。K2はU-Nの説明だけの情報系列（spec上はN）に最小の版・取消の証拠を保存させた（reconstruction/contracts/p3-authority-evidence.json:10 «61cf45d3fcbcd177»）。Aはそれと同じ形で、spec:482の「永続currentを作らない」を守る（事実は保存しない）。保存の量: 証拠1件は実際の形で357〜431 byte、合法最大844 byte（I-U-M.capacityReserve）。表示の事実は最大で1件5,221 byte、768件で4,009,728 byteになり、Cは4 MiBの予算を超えうる（spec:482の予算の改訂が要る）。Bは版・取消の記憶が再起動で消える（spec:536は地震・速報の取消記憶を捨てないとし、解説は名指ししていない）。Aの代償: 再起動の後、3時間の見える時間の残りの解説は見えなくなる（再受信しても重複で出し直さない）"
       },
       {
         "id": "P3-C13-NOTICE-LEVELS",

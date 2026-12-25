@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "0a33caa5c1a40608ec7cb65b7b58cf58c9a1de3a12aac537800879bcb80c6814",
+    "sha256": "ec5aaa31e0de2fece395d39b5be3f889903f3056c6a82c66cfe8dc49d86aa74b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -3445,7 +3445,7 @@
           "expectedRef": "expected:O03:7",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
-            "L1: docs/specs/reconstruction-p0-contracts.md:794 «fe4ee804270495ae» VPNO50 の区域終了で終了済みの特別警報を再露出させない",
+            "L1: docs/specs/reconstruction-p0-contracts.md:794 «e07dad368aa3117d» VPNO50 の区域終了で終了済みの特別警報を再露出させない",
             "L1: reconstruction/contracts/p3-weather-notice.json:610 «1415b3b52c81b648» P3-WN-AC02 上がった区域",
             "L2: test/fixtures/synthetic_VPWS50_fukui_base.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -3477,7 +3477,7 @@
           "expectedRef": "expected:O03:9",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1779 «739b40cc8a7f938f» O03",
-            "L1: reconstruction/contracts/p2-weather-current-unit.json:107 «02cd5774d58ba577» office は Control/EditorialOffice",
+            "L1: reconstruction/contracts/p2-weather-current-unit.json:99 «02cd5774d58ba577» office は Control/EditorialOffice",
             "L1: reconstruction/contracts/p3-weather-notice.json:610 «1415b3b52c81b648» P3-WN-AC02 上がった区域",
             "L2: test/fixtures/synthetic_VPWW57_kyoto_partial.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4351,7 +4351,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:2",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2» O06",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292» O06",
             "L2: test/fixtures/weather-alert-kind-area/synthetic-vpws50-change-density-before.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -4366,7 +4366,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:3",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2» O06",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292» O06",
             "L2: test/fixtures/weather-alert-kind-area/synthetic-vpws50-change-density-after.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -4381,7 +4381,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:4",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4395,7 +4395,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:5",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4409,8 +4409,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:6",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»"
           ]
         },
         {
@@ -4424,8 +4424,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:7",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»"
           ]
         },
         {
@@ -4439,8 +4439,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:8",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»"
           ]
         },
         {
@@ -4469,7 +4469,7 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O06:10",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2» O06",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292» O06",
             "L2: test/fixtures/15_16_02_251222_VPWW57.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },
@@ -4484,7 +4484,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:11",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4498,7 +4498,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:12",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4512,7 +4512,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:13",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4526,7 +4526,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:14",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4540,7 +4540,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:15",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4554,7 +4554,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:16",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4568,7 +4568,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:17",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4582,7 +4582,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:18",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4596,7 +4596,7 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:19",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4610,8 +4610,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:20",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4625,8 +4625,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:21",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4640,8 +4640,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:22",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4655,8 +4655,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:23",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4670,8 +4670,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:24",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4685,8 +4685,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:25",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4700,8 +4700,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:26",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4715,8 +4715,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:27",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4730,8 +4730,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O06:28",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»"
           ]
         },
         {
@@ -4745,7 +4745,7 @@
           "operationExpected": null,
           "expectedRef": "expected:O06:29",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
             "L1: docs/specs/reconstruction-p0-contracts.md:670 «ee40afa10067ef54»",
             "L2: test/fixtures/standby-persistence/operational-v2.json:2 «ab1fe1a5e05bf3c7» 旧形式入力の実体。移行後の新築出力を根拠にしない"
           ]
@@ -4761,7 +4761,7 @@
           "operationExpected": null,
           "expectedRef": "unmet:O06:30",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»",
             "L1: docs/specs/reconstruction-p0-contracts.md:670 «ee40afa10067ef54»"
           ]
         },
@@ -4776,8 +4776,8 @@
           "operationExpected": null,
           "expectedRef": "expected:O06:31",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:572 «707af6766cf5f2d2»",
-            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «233501e14a6d6ba2»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:572 «a69da92b7dd6221a»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1782 «982ff8bcc09d7292»"
           ]
         }
       ]
@@ -14036,7 +14036,7 @@
       "intents": null,
       "input": null,
       "checks": [
-        "2020年の別type/官署partialを採用。2019baseとの同時有効合成の証拠にはしない。所有現象台帳を他typeで全消去しない。",
+        "2020年の別type/官署partialを採用。2019baseとの同時有効合成の証拠にはしない。他typeの現象を全消去しない。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -14062,7 +14062,7 @@
       "intents": null,
       "input": null,
       "checks": [
-        "2020年の別type/官署partialを採用。2019baseとの同時有効合成の証拠にはしない。所有現象台帳を他typeで全消去しない。",
+        "2020年の別type/官署partialを採用。2019baseとの同時有効合成の証拠にはしない。他typeの現象を全消去しない。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -14088,7 +14088,7 @@
       "intents": null,
       "input": null,
       "checks": [
-        "2020年の別type/官署partialを採用。2019baseとの同時有効合成の証拠にはしない。所有現象台帳を他typeで全消去しない。",
+        "2020年の別type/官署partialを採用。2019baseとの同時有効合成の証拠にはしない。他typeの現象を全消去しない。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -14191,7 +14191,7 @@
       "input": null,
       "checks": [
         "各官署/typeの所有現象を保持。福井の終了で京都の所有外現象を全消去しない。",
-        "京都の区域（Code が 26 で始まる）だけの報。福井の区域とは Code も先頭 2 桁も重ならず、O03:11 の終了（180000）と O03:14 の解除で京都の行と所有は変わらない（T01 の O03 の state の assert、P3-WOO-AC08）。",
+        "京都の区域（Code が 26 で始まる）だけの報。福井の区域とは Code も先頭 2 桁も重ならず、O03:11 の終了（180000）と O03:14 の解除で京都の行は変わらない（T01 の O03 の state の assert、P3-WOO-AC08）。",
         "全国 base の京都の行より上がった高潮危険警報（L4）で desktop の 1 件（P3-WN-AC01・AC02）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -15331,7 +15331,7 @@
       "subjects": [],
       "intents": false,
       "input": {
-        "required": "新しい隔離 harness を空の全 UnitState・checkpoint なしで起動: 全国履歴2",
+        "required": "新しい隔離 harness を空の全 UnitState・checkpoint なしで起動",
         "acquisition": "synthetic"
       },
       "checks": [
@@ -15361,11 +15361,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "Body/Warning/Item を持つ実 VPWS50 の連続 2 版（同一 subject normal/VPWS50/気象庁、ReportDateTime 昇順、EventID/Serial は原報の合法値）。synthetic-vpws50-change-density-before/after は空 Body のため契約 familyTable で requiredStructureMissing になり、全国履歴 2 の始点に使えない（2026-09-20 R18=A）。",
+        "required": "Body/Warning/Item を持つ実 VPWS50 の連続 2 版（同一 subject normal/VPWS50/気象庁、ReportDateTime 昇順、EventID/Serial は原報の合法値）。synthetic-vpws50-change-density-before/after は空 Body のため契約 familyTable で requiredStructureMissing になり、全国の連続 2 版の始点に使えない（2026-09-20 R18=A）。",
         "acquisition": "REST（dmdata GD API）で実電文 2 版を取得する。synthetic は作らない"
       },
       "checks": [
-        "全国baseの連続2版。正常入力を保存し、履歴復元の始点にする。",
+        "全国baseの連続2版。正常入力を保存し、取消の始点にする。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -15392,11 +15392,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "Body/Warning/Item を持つ実 VPWS50 の連続 2 版（同一 subject normal/VPWS50/気象庁、ReportDateTime 昇順、EventID/Serial は原報の合法値）。synthetic-vpws50-change-density-before/after は空 Body のため契約 familyTable で requiredStructureMissing になり、全国履歴 2 の始点に使えない（2026-09-20 R18=A）。",
+        "required": "Body/Warning/Item を持つ実 VPWS50 の連続 2 版（同一 subject normal/VPWS50/気象庁、ReportDateTime 昇順、EventID/Serial は原報の合法値）。synthetic-vpws50-change-density-before/after は空 Body のため契約 familyTable で requiredStructureMissing になり、全国の連続 2 版の始点に使えない（2026-09-20 R18=A）。",
         "acquisition": "REST（dmdata GD API）で実電文 2 版を取得する。synthetic は作らない"
       },
       "checks": [
-        "全国baseの連続2版。正常入力を保存し、履歴復元の始点にする。",
+        "全国baseの連続2版。正常入力を保存し、取消の始点にする。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -15427,7 +15427,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "全国current1+履歴2を上限として古い順に回収。取消記憶は履歴/current revisionと別保持。"
+        "全国current1だけを持ち、前の版は残さない。取消記憶はcurrent revisionと別保持。"
       ]
     },
     {
@@ -15457,7 +15457,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "全国current1+履歴2を上限として古い順に回収。取消記憶は履歴/current revisionと別保持。"
+        "全国current1だけを持ち、前の版は残さない。取消記憶はcurrent revisionと別保持。"
       ]
     },
     {
@@ -15485,7 +15485,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "連続取消: 履歴内は前版復元、範囲外はunavailable（理由Q-ENUM）。古報の復活で穴埋めしない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない。古報の復活で穴埋めしない。"
       ]
     },
     {
@@ -15513,7 +15513,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "連続取消: 履歴内は前版復元、範囲外はunavailable（理由Q-ENUM）。古報の復活で穴埋めしない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない。古報の復活で穴埋めしない。"
       ]
     },
     {
@@ -15541,7 +15541,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "連続取消: 履歴内は前版復元、範囲外はunavailable（理由Q-ENUM）。古報の復活で穴埋めしない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない。古報の復活で穴埋めしない。"
       ]
     },
     {
@@ -15553,7 +15553,7 @@
       "subjects": [],
       "intents": false,
       "input": {
-        "required": "新しい隔離 harness を空の全 UnitState・checkpoint なしで起動: partial履歴2",
+        "required": "新しい隔離 harness を空の全 UnitState・checkpoint なしで起動",
         "acquisition": "synthetic"
       },
       "checks": [
@@ -15611,11 +15611,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:01:00+09:00。版2、所有現象に小さい合法差分。",
+        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:01:00+09:00。版2、現象に小さい合法差分。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "current1+partial履歴2。3版目で上限一致、4版目で最古履歴を回収。他官署に影響0。"
+        "current1。他官署に影響0。"
       ]
     },
     {
@@ -15641,11 +15641,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:02:00+09:00。版3、所有現象に小さい合法差分。",
+        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:02:00+09:00。版3、現象に小さい合法差分。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "current1+partial履歴2。3版目で上限一致、4版目で最古履歴を回収。他官署に影響0。"
+        "current1。他官署に影響0。"
       ]
     },
     {
@@ -15671,11 +15671,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:03:00+09:00。版4、所有現象に小さい合法差分。",
+        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:03:00+09:00。版4、現象に小さい合法差分。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "current1+partial履歴2。3版目で上限一致、4版目で最古履歴を回収。他官署に影響0。"
+        "current1。他官署に影響0。"
       ]
     },
     {
@@ -15701,11 +15701,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:04:00+09:00。版5、所有現象に小さい合法差分。",
+        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:04:00+09:00。版5、現象に小さい合法差分。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "current1+partial履歴2。3版目で上限一致、4版目で最古履歴を回収。他官署に影響0。"
+        "current1。他官署に影響0。"
       ]
     },
     {
@@ -15731,11 +15731,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:05:00+09:00。版6、所有現象に小さい合法差分。",
+        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:05:00+09:00。版6、現象に小さい合法差分。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "current1+partial履歴2。3版目で上限一致、4版目で最古履歴を回収。他官署に影響0。"
+        "current1。他官署に影響0。"
       ]
     },
     {
@@ -15761,11 +15761,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:06:00+09:00。版7、所有現象に小さい合法差分。",
+        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:06:00+09:00。版7、現象に小さい合法差分。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "current1+partial履歴2。3版目で上限一致、4版目で最古履歴を回収。他官署に影響0。"
+        "current1。他官署に影響0。"
       ]
     },
     {
@@ -15791,11 +15791,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:07:00+09:00。版8、所有現象に小さい合法差分。",
+        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:07:00+09:00。版8、現象に小さい合法差分。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "current1+partial履歴2。3版目で上限一致、4版目で最古履歴を回収。他官署に影響0。"
+        "current1。他官署に影響0。"
       ]
     },
     {
@@ -15821,11 +15821,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:08:00+09:00。版9、所有現象に小さい合法差分。",
+        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:08:00+09:00。版9、現象に小さい合法差分。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "current1+partial履歴2。3版目で上限一致、4版目で最古履歴を回収。他官署に影響0。"
+        "current1。他官署に影響0。"
       ]
     },
     {
@@ -15851,11 +15851,11 @@
       ],
       "intents": null,
       "input": {
-        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:09:00+09:00。版10、所有現象に小さい合法差分。",
+        "required": "VPWW57、初報と同じ京都官署、EventID/Serial空、ReportDateTime=2020-06-22T23:09:00+09:00。版10、現象に小さい合法差分。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "current1+partial履歴2。3版目で上限一致、4版目で最古履歴を回収。他官署に影響0。"
+        "current1。他官署に影響0。"
       ]
     },
     {
@@ -15883,7 +15883,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消は2回まで保存履歴内の復元（O06:20・21）、3回目のO06:22から戻す版が無く履歴不足（historyUnavailable）を明示（P3-UWC-D-DEPTH=A、partial履歴2）。取消watermarkを復元currentのrevisionに戻さない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない（P4-WEATHER-HISTORY-001）。"
       ]
     },
     {
@@ -15911,7 +15911,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消は2回まで保存履歴内の復元（O06:20・21）、3回目のO06:22から戻す版が無く履歴不足（historyUnavailable）を明示（P3-UWC-D-DEPTH=A、partial履歴2）。取消watermarkを復元currentのrevisionに戻さない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない（P4-WEATHER-HISTORY-001）。"
       ]
     },
     {
@@ -15939,7 +15939,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消は2回まで保存履歴内の復元（O06:20・21）、3回目のO06:22から戻す版が無く履歴不足（historyUnavailable）を明示（P3-UWC-D-DEPTH=A、partial履歴2）。取消watermarkを復元currentのrevisionに戻さない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない（P4-WEATHER-HISTORY-001）。"
       ]
     },
     {
@@ -15967,7 +15967,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消は2回まで保存履歴内の復元（O06:20・21）、3回目のO06:22から戻す版が無く履歴不足（historyUnavailable）を明示（P3-UWC-D-DEPTH=A、partial履歴2）。取消watermarkを復元currentのrevisionに戻さない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない（P4-WEATHER-HISTORY-001）。"
       ]
     },
     {
@@ -15995,7 +15995,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消は2回まで保存履歴内の復元（O06:20・21）、3回目のO06:22から戻す版が無く履歴不足（historyUnavailable）を明示（P3-UWC-D-DEPTH=A、partial履歴2）。取消watermarkを復元currentのrevisionに戻さない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない（P4-WEATHER-HISTORY-001）。"
       ]
     },
     {
@@ -16023,7 +16023,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消は2回まで保存履歴内の復元（O06:20・21）、3回目のO06:22から戻す版が無く履歴不足（historyUnavailable）を明示（P3-UWC-D-DEPTH=A、partial履歴2）。取消watermarkを復元currentのrevisionに戻さない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない（P4-WEATHER-HISTORY-001）。"
       ]
     },
     {
@@ -16051,7 +16051,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消は2回まで保存履歴内の復元（O06:20・21）、3回目のO06:22から戻す版が無く履歴不足（historyUnavailable）を明示（P3-UWC-D-DEPTH=A、partial履歴2）。取消watermarkを復元currentのrevisionに戻さない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない（P4-WEATHER-HISTORY-001）。"
       ]
     },
     {
@@ -16079,7 +16079,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消は2回まで保存履歴内の復元（O06:20・21）、3回目のO06:22から戻す版が無く履歴不足（historyUnavailable）を明示（P3-UWC-D-DEPTH=A、partial履歴2）。取消watermarkを復元currentのrevisionに戻さない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない（P4-WEATHER-HISTORY-001）。"
       ]
     },
     {
@@ -16107,7 +16107,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "取消は2回まで保存履歴内の復元（O06:20・21）、3回目のO06:22から戻す版が無く履歴不足（historyUnavailable）を明示（P3-UWC-D-DEPTH=A、partial履歴2）。取消watermarkを復元currentのrevisionに戻さない。"
+        "取消は今の値を外し、前の版へ戻さず historyUnavailable を明示。取消watermarkを巻き戻さない（P4-WEATHER-HISTORY-001）。"
       ]
     },
     {
@@ -16139,7 +16139,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "新全国履歴2へ移行、捨てた復元範囲を報告。曖昧な区分をnormalへ補完しない。"
+        "履歴を持たない今の形へ移行し、捨てた履歴を報告。曖昧な区分をnormalへ補完しない。"
       ]
     },
     {
@@ -16151,11 +16151,11 @@
       "subjects": [],
       "intents": false,
       "input": {
-        "required": "P2新築U-W stateを試験コードで生成する。全国base1/履歴2、partialはnormal 384以下・training/test合算64以下/各履歴2、所有現象、watermark、取消tombstone、operation、出典、固定時計を明示する。",
+        "required": "P2新築U-W stateを試験コードで生成する。全国base1、partialはnormal 384以下・training/test合算64以下、watermark、取消tombstone、operation、出典、固定時計を明示する。",
         "acquisition": "test harness state builder; fixture追加なし"
       },
       "checks": [
-        "expected:O06:29とunmet:O06:30の旧v2移行を置換し、履歴2/8の新築初期状態だけを検収する。",
+        "expected:O06:29とunmet:O06:30の旧v2移行を置換し、履歴を持たない新築初期状態だけを検収する。",
         "旧schema変換・operation補完・捨てた履歴範囲の報告はP3へ残す。"
       ]
     },

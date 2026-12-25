@@ -33,14 +33,14 @@
 | evicted | 容量で押し出された | 各 unit の容量の退去（U-W の容量の unavailable〔`weather-current-unit.ts:486`、domain の addUnavailable `weather-current.ts:465`〜`:472` が候補の報の今の current を外す〕で府県の行が消えたときも） | H17 の押し出しが出せない |
 | replaced | 別の系列の報・新しい版に置き換わった（U-B の replaced・aliased、U-W の全国報の入れ替え `weather-current.ts:700`〜`:702` と報の更新 `:703` で府県の行が消えたとき） | U-B の受理、U-W の府県の行 | 置き換えを ended か unknown に読み替えることになる（H51） |
 | expiredWhileStopped | 停止中に期限が来ていた復元版が、時計の確認待ちの後の最初の回収で消えた（§1.4 の 2）。一覧に載せない | owner の置き換え（unit は付けない） | 停止中の期限切れが起動の後に「期限切れ」として出る（P4-RL-D-RESTART=A と食い違う） |
-| markCleared | 情報を持たない行（before.current が null の U-W の監視の行）の印が解けた（coverageConfirmed） | U-W の監視の行 | 型が理由を必ず求めるので、監視の行に unknown を入れることになり、unknown の少なさを試験で見られない |
+| （P4-WEATHER-HISTORY-001 で廃止） | 気象の監視の行の印が解けた時の語。作る入力が無くなったので外した | — | — |
 | mixed | 取り直しの採用の正味の差分で、同じ府県の行に 2 つ以上の原因（P4-RL-D-MIXED=B） | 採用（§1.4 の 1 の (5)） | 置き換えも重なった行を 1 つの原因で出す（作者裁定 B と食い違う） |
 | unknown | unit にも分からない | §1.4 の 1 の残り、unit が分からない所 | 作者の裁定の「理由不明」 |
 
 - **型で強いる**: `after` が null の差分は removal を必ず持ち、null でない差分は持たない（判別共用体）。無いと: 12 unit のどれかの消える所が理由を付け忘れても、コンパイラが止めない。
 - **付ける所**: 各 unit の内側の変化（`Change` の組や `changed(before, after)` の呼び出し）を作る行で、消える原因を知っている所が付ける。表示差分にまとめる所（各 unit の merged の Map と push、下の表の「合流」）は理由を作らない。
 - **合流の規則（1 つ）**: 同じ subject の変化をまとめるときは、最初の before と最後の after を取り、removal は最後の変化が after を null にしたときのその変化の removal。owner の output（`owner-host.ts:408`〜`:424`）・publisher の wireChanges（`composition-root.ts:1601`）・display-wire の changesOf（`display-wire.ts`、最後が勝つ。P4-DISPLAY-VOCAB-001 の後は 9 分野の語彙と 12 分野の items を mergedByUnit でまとめ、before だけを最初の差分から取る）も同じ規則で、removal は差分と一緒に運ばれる。
-- **読み手の絞り**: wire の消えた理由の一覧に載せるのは、before.current が null でない差分だけ（owner-runtime の leaving と同じ見方、`owner-runtime.ts:361`〜`:362`）。markCleared の差分は値として運ぶが一覧に載せない。expiredWhileStopped も載せない。
+- **読み手の絞り**: wire の消えた理由の一覧に載せるのは、before.current が null でない差分だけ（owner-runtime の leaving と同じ見方、`owner-runtime.ts:361`〜`:362`）。expiredWhileStopped の差分は値として運ぶが一覧に載せない。
 
 ### 1.2 21 組（事実の表 §2.3・ヘルツの返事の 4）
 

@@ -392,7 +392,7 @@ nextDeadline(state): Deadline | null
 | M03 `long-period` | VXSE62、長周期値・観測根拠 | O01/O02/O07 | U-Q。36時間の gate retention を基準 | 震度 rank との混同 |
 | M04 `tsunami` | VTSE41 警報、VTSE51/52 観測系列、区域・観測点取消 | O01/O05/O07 | U-T。family ごとの期限 | 全分野への fragment merge 一般化 |
 | M05 `nankai` | 現況を変える情報と説明だけの情報を分離 | O01/O02/O07 | U-N。現況 D、情報系列 N | 全 VYSE を同じ current へ上書き |
-| M06 `weather-current` | 全国 base、官署 partial、code00、VPNO50 終了 | O03/O04/O06 | U-W。全国履歴2・partial2 | VPWW56、表示容量による受理拒否 |
+| M06 `weather-current` | 全国 base、官署 partial、code00、VPNO50 終了 | O03/O04/O06 | U-W | VPWW56、表示容量による受理拒否 |
 | M07 `landslide` | VPWW56 の官署別 current、解除、取消 | O01/O03/O07 | U-L。官署×type、解除・取消の記憶 48 時間（P4-LANDSLIDE-48H-001） | 他官署の一括消去 |
 | M08 `weather-timeseries` | VPWP50 の subject、period、正常 empty、容量不足 | O02/O09。194 period と gate-only | U-F。7日 retention | カードに合わせた state 削減探索 |
 | M09 `tornado` | 官署別区域、目撃、通常解除、有効期限 | O01/O02/O08 | U-M の tornado slice、36時間 retention | 名前からの地図区域推定 |
@@ -475,7 +475,7 @@ byte 予算は**開始値**だ。P1〜P3 で最大正常入力・同時最大状
 | U-Q `seismic` | 地震・長周期 | 有効観測、出典、取消記憶、必要な 24 時間の履歴、intent | 描画 path、カード配置、別地図 snapshot | 4 MiB（器は K7・K8 の作者裁定で広げた 5,374,354 byte、`P3-UNIT-Q-001` の P3-C7-RES-01） |
 | U-T `tsunami` | 津波警報・観測 | EventID 別警報、区域状態、VTSE51/52 の独立観測系列、station記憶、取消、intent | 表示用複製、復旧用 REST queue | 4 MiB（器は 2026-10-22 の作者裁定 P3-NL-D-CAPACITY=A で印の分を足し、`P3-EXPIRY-FORM-001` で期限の印の予約〔1,024×21〕を足した 4,698,345 byte、P3-C5-RES-01） |
 | U-N `nankai` | 南海トラフ | 現況、現況更新の出典・取消記憶、intent、情報系列（全文、`P3-UNIT-N-SERIES-001`） | 説明だけの報の永続 current | 2.5 MiB（`P3-UNIT-N-SERIES-001`、2,621,440 byte。前は 288 KiB〔2026-10-10 作者裁定 P3-AUTH-D-N-BUDGET=A、K2〕、当初 256 KiB） |
-| U-W `weather-current` | VPWS50、VPWW55/57–61、VPNO50終了 | 全国 base、partial、現象所有情報、履歴、watermark、区域終了 tombstone、intent | 別 standby／promotion current | 16 MiB |
+| U-W `weather-current` | VPWS50、VPWW55/57–61、VPNO50終了 | 全国 base、partial、watermark、区域終了 tombstone、intent | 別 standby／promotion current | 16 MiB |
 | U-L `landslide` | VPWW56 | 官署×type の current・gate・取消・期限・intent | 全国一括の権威ある union | 2 MiB |
 | U-F `weather-timeseries` | VPWP50 | period、subject revision、正常 empty、unavailable根拠、取消、期限、intent | カード幅に合わせた切捨て state | 32 MiB（器は `P3-EXPIRY-FORM-001` で期限の印の予約を足した 33,565,184 byte、P2-A6-RES-01） |
 | U-B `briefing` | VPBS50/VPOA50 | 復元が必要な速報 lifecycle、予測置換・取消・alias記憶、出典、intent | 相関待ち timer、raw原文、一般 holdback queue | 2 MiB |
@@ -510,8 +510,8 @@ RC には21 route がある。以下は全21 route を網羅し、意味の異�
 | `tsunami` / VTSE52 | M04 | U-T | D | VTSE52の独立family watermarkとstation item、訂正・取消 | RF:715–743 |
 | `nankaiTrough` / 現況を更新するVYSE50/51/52/60 | M05 | U-N | D | `nankai:current`、出典EventID、取消・終了、intent | RC:177、RF:451–460、PM:506–514 |
 | `nankaiTrough` / 説明だけの同型電文 | M05 | U-N | 情報系列D（`P3-UNIT-N-SERIES-001`）、intent D | 情報subjectだけ。現況を更新しない | RF:462–478、PM:516–520 |
-| `weather` / VPWS50 | M06 | U-W | D | 全国base、履歴2、gate、partialとの合成、取消復元、intent | RC:183、RF:769–790 |
-| `weather` / VPWW55/57/58/59/60/61 | M06 | U-W | D | type×官署partial、履歴2、所有現象、code00、取消復元 | `weather-stream-key.ts:5–28`、`vpws50-state.ts:997–1012` |
+| `weather` / VPWS50 | M06 | U-W | D | 全国base、gate、partialとの合成、取消の記憶、intent | RC:183、RF:769–790 |
+| `weather` / VPWW55/57/58/59/60/61 | M06 | U-W | D | type×官署partial、code00、取消の記憶 | `weather-stream-key.ts:5–28`、`vpws50-state.ts:997–1012` |
 | `weather` / VPWW56 | M07 | U-L | D | type×官署だけを clear、gate、期限。ほかの官署を維持 | RF:793–820 |
 | `tornado` / VPHW50/51 | M09 | U-M | D | 官署別区域、目撃、有効期限、取消、intent | RC:189、RF:398–408 |
 | `briefing` / VPBS50 | M17 | U-B | 復元対象lifecycle D、一般短命表示N | 予測→発生、意味subject、VPOA alias、取消、期限、intent | RC:199、PM:539–548、`standby-state-store.ts:3337` |
@@ -569,7 +569,7 @@ P3 の追加実装で新しい横断不変条件を発見した場合は、Q13 �
 | EEW | familyごと最大512 subject。再起動復元なし |
 | 地震 | 最大1024 EventIDを基準（P3-SEISMIC-EVENT-LIMIT-001 で 512 から改めた）。日次履歴は別の有限期限を明示（強震保持は P4-QUAKE-RECORD-001 で外した） |
 | 長周期 | 最大256 subject、gate retention36時間 |
-| VPWS50 | 全国base1、partial（normal 384・training/test 64）、全国履歴2、partial履歴2 |
+| VPWS50 | 全国base1、partial（normal 384・training/test 64） |
 | VPWW56 | 最大128 subject。active も解除・取消の記憶も発表から 48 時間（作者の答え 2026-12-23「先に 48 時間、後で統合」、P4-LANDSLIDE-48H-001） |
 | VPWP50 | 最大512 subject、7日 retention。194 periodの正常系列を必ず扱う |
 | 津波観測 | VTSE51/52それぞれstation最大3,072（P3-UNIT-T-CAPACITY-001）とfamily watermark |
@@ -595,7 +595,7 @@ P3 の追加実装で新しい横断不変条件を発見した場合は、Q13 �
 | I-U-Q | M02・M03 | 地震・長周期の関連付け、取消、保持根拠、履歴、intent |
 | I-U-T | M04 | 警報、独立した観測系列、station、取消・復元の coverage |
 | I-U-N | M05 | 現況と説明報の区別、現況取消、intent |
-| I-U-W | M06 | 全国 base、partial、所有現象、VPNO50 終了、履歴・watermark |
+| I-U-W | M06 | 全国 base、partial、VPNO50 終了、watermark |
 | I-U-L | M07 | 官署×type の更新・取消。他官署を消さない |
 | I-U-F | M08 | subject・period・gate-only・正常 empty・容量超過 |
 | I-U-B | M17 | VPOA50／VPBS50 の置換、alias、取消記憶、lifecycle |
@@ -789,9 +789,9 @@ type PersistenceStatus =
 
 保存故障中も、取消は通常と同じ reducer を通す。
 
-- `clearCurrent` は対象 current を除き、tombstone を残す。
-- `restorePrevious` は取消対象の現在報を取り除き、必要な履歴から復元する。取消記憶は維持する。
-- VPNO50 の区域終了は U-W 内で記録し、全国 base・partial・取消復元を通じて終了済みの特別警報を再露出させない。
+- `clearCurrent` は対象 current を除き、tombstone を残す。気象の取消もこれに当たる（P4-WEATHER-HISTORY-001）。
+- （P4-WEATHER-HISTORY-001 で廃止）
+- VPNO50 の区域終了は U-W 内で記録し、全国 base・partial を通じて終了済みの特別警報を再露出させない。
 - 取消された危険情報の未配送 intent を失効／置換する。同じ変更に取消通知の intent があれば同居させる。
 - 書込み中の古い世代が完了しても、取消後の current を上書きしない。その単位は最新世代が保存されるまで dirty のままだ。
 - tombstone を保存する前に、古い current だけを「復旧用の正常値」として保存し直さない。
@@ -1779,7 +1779,7 @@ fixtureを現在時刻で流して全部失効させ、「空で一致」と判�
 | O03 | 全国base＋複数官署partial＋code00＋VPNO50、VPOA50→VPBS50 | 所有現象を保持し、区域終了後に古いbaseを再露出しない。対応報置換で取消記憶を失わず、未確認相関を確定扱いしない |
 | O04 | 8日前の VPWS50 current＋新しい正常全国報、全国報不採用→別官署 partial 受理→全国確認 | stale lock から脱出し有効 partial を維持。故障注入で全国報が不採用の間、別官署・別 subject・別運用区分の正常受理では全国の `freshnessSuspect` を解除しない。同じ対象・影響範囲の正常採用または coverage 確認でだけ解除 |
 | O05 | VTSE51/52の同一revision fragment、順序交換、同station訂正 | allowlist内だけの可換性。family独立、station codeによる結合、観測欠落防止 |
-| O06 | 全国履歴2、partial履歴2の境界、連続取消 | 範囲内の復元、履歴不足の明示、旧8段からの移行。取消記憶をcurrent revisionと混同しない |
+| O06 | 全国・partial の取消と連続取消 | 今の値を外し、前の版へ戻さず、確かめられない事を明示する。取消記憶をcurrent revisionと混同しない |
 | O07 | 保存→停止→復元→直後の訂正／取消／unknown | 復元単位の整合、期限非延長、地震の既知の震度と、容量から守る印の保持（強震保持は P4-QUAKE-RECORD-001 で外した）、火山identity、pending intentの再試行 |
 | O08 | 時計逆行、大幅補正、期限横断、入力停止 | 期限切れと解除を区別。失効・取消を復活させない。熱中症対象日、VFVO53 batch、相関holdbackを含む |
 | O09 | 最大 XML／encode 開始→EEW・津波、通常 backlog、burst、EEW 同時、容量縮退、personal 有効 | §7.5・E01 の各母集団で実 paint p99 250ms。津波の発令・引上げ・区域拡大と解除・降格を分離。main health、queue 待ち、固定優先順、原因別 A/B 判定 |
@@ -2015,7 +2015,7 @@ insufficientEvidence
 | ②-5 | runtimeVersion 過剰 bump の権威 | §3.2・§5.2 の結果型と単一 runtime | 無変化で意味 revision を進めない。統合契約は F18 |
 | ②-6 | coordinator 外の holder 変異 | §3.2・§3.6 の私有状態と入口制限 | 公開 mutator・別所有の状態変異経路 0。F18 で共有単位契約補完 |
 | ②-7 | runtime 専用 restored の保存漏出 | §3.2 の runtime／persisted 型分離、§5.7 | §9.4 の runtime 専用 field 0、合法 persisted 入力の往復 |
-| ②-8 | VPWS50 history による肥大 | §4.5 の保持上限、§4.2 の U-W 分離 | 全国履歴 2・官署別 8 の境界と取消復元、無関係単位の encode 0。E10/E15 で履歴を含む同一単位の受理→通知完了／失効までの encode 回数・総 byte・worker 占有を計測する |
+| ②-8 | VPWS50 history による肥大 | §4.5 の保持上限、§4.2 の U-W 分離 | 履歴を持たない（P4-WEATHER-HISTORY-001）。無関係単位の encode 0。E10/E15 で同一単位の受理→通知完了／失効までの encode 回数・総 byte・worker 占有を計測する |
 | ③-1 | settle 107 pass の長時間 task | §8.5・§8.6 の宣言矩形 | D-AC06、D-AC24 |
 | ③-2 | 毎 pass の partition 再計算 | §3.5 D04、§8.5.5 の算術分割 | D-AC06。DOM・probe を介する再計算 0 |
 | ③-3 | metadata だけで全カード再計測 | §8.2 の意味・metadata・scene 分離 | D-AC12 |
@@ -2180,8 +2180,8 @@ dmdataの同時接続の上限は契約の一覧から読む（P3-DMDATA-CONNECT
 - gate/watermark。
 - cancellation tombstone。
 - currentの出典。
-- 全国2／partial2の必要履歴。
-- partialの現象所有情報。
+- （P4-WEATHER-HISTORY-001 で廃止）
+- （P4-WEATHER-HISTORY-001 で廃止）
 - VPNO50終了記憶。
 - 火山の三slice・identity・provenance不足。
 - 速報のalias・予測置換・取消記憶。
@@ -3204,7 +3204,7 @@ H51: 電文を黙って断らない。
 - 診断の 1 行だけを残して画面に何も残さない拒否は、この決まりに反する。
 - 原文の持ち方:
   - 持つのは、その電文の読めなかった部分と見出し文だけにする。報の全体が読めないときは全体を持つ。
-  - 持つ期間は、その情報の中身と同じにする（中身と一緒に生まれ、一緒に消える）。版が替われば、前の版の原文も消える。取消で戻すために持つ前の版は、その版の原文も一緒に持つ。
+  - 持つ期間は、その情報の中身と同じにする（中身と一緒に生まれ、一緒に消える）。版が替われば、前の版の原文も消える。
   - 器が足りないときは、原文を中身より先に消し、「原文は器の都合で消えた」の印を残す。消した件数は H39 のまとめに数える。
 - 置き換えるもの: `P3-WEATHER-SHAPE-001` の Q-WS-LEVELS の「値の階層より外の、表に無い要素は報ごと拒否する」と残存リスク (1)・(4)（`P3-WEATHER-SHAPE-001` は H51 に合わせて、外の階層の知らないものは読まずに受け取り WARN の診断を出す形と、外れた時間帯から後を読まず truncated にする形に書き直し、2026-10-21 に配送した。印の保存は K14）、K7（起草中）の P3-VM-D-MISSING の「比べる時刻を欠く報は拒否する」。
 - 入れる場所と順は `reconstruction/contracts/p3-order-plan.md` の末尾「読めない所と決められない所の扱い（H51、2026-10-20 作者裁定）」に書く。

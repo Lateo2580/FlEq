@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4fc85cc035a23b1d91f9eaa4542c5097491000bd",
-    "sha256": "185b692d9abda1d71a95e536b99cf6b48119c166fe359a847844b7bb213e6904",
+    "sha256": "2a6f4c07bc406034ce7acd68d299c68c12f9341999e29c7dcbd060f709265d87",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -34,7 +34,7 @@
         "C": "今の8つ前まで",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（作者裁定、2026-10-20）",
+        "status": "確定（作者裁定、2026-10-20）。2026-12-23 の作者の答え「やめる」で置き換え（P4-WEATHER-HISTORY-001）",
         "ruling": "作者裁定A（2026-10-20、p3-persist-premises.md §7の6、:363の『1〜8はすべて推奨どおり』）。聞き直さない",
         "reason": "p3-persist-premises.md:411〜:415。8つ前までは器（16 MiB）を越える見込みで、越えた分は新しい警報が『処理できていません』になる",
         "kind": "作者"
@@ -134,7 +134,7 @@
         "B": "今のまま: training・testを外しても足りなければ、新しいnormalの報を容量のunavailable（処理できていません）にする",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（作者裁定、2026-10-31 夜）",
+        "status": "確定（作者裁定、2026-10-31 夜）。2026-12-23 の作者の答え「やめる」で置き換え（P4-WEATHER-HISTORY-001）",
         "ruling": "作者裁定 A（2026-10-31 夜、Q-UWC-AUTHOR-2）",
         "ifNotChosen": "Aを採らないと、器の近くの日に新しい報（警報を含む）が『処理できていません』になり、取消のための古い版が残る。Bを採らないと、器の近くの日に取消で戻せる深さが黙って減る（INFOの診断だけ）",
         "reason": "場面（推測の大きさ）: 全58官署が6 familyとも大きな報（1通約16 KB）を10分ごとに出し続ける日の18:20に、U-Wの保存が器の16.87 MBに届き、宇都宮のVPWW55（大雨警報）の新しい版が来る。Aでは大雨警報は画面に出て、代わりに例えば函館のVPWW58の2つ前の版が外れる。その後に函館のVPWW58の取消が続けて2回来ると、2回目は戻せず『戻せない』の印になる。Bでは大雨警報が『処理できていません』になり、警報なのでunit単位の失敗の通知が1つ鳴る（P3-CC-D-FAILNOTICE=A）。落ちる順位はAが『取消で戻すための古い版→（最後に）新しい報』、Bが『新しい報』。W1の3日の終わりの見積もりは約11 MB（推測、深さ2・348鍵）で、どちらの規則でもふだんの日は器に届かない見込み。測りはP3-UWC-AC11",
@@ -242,7 +242,7 @@
         "status": "closed",
         "source": "作者裁定（2026-10-31 夜、「U-Wの器が満杯の時はAでお願いします」。統合担当が判断カードと fleq-board の帯〔uw-byte〕で聞いた）",
         "closed": "P3-UWC-D-BYTE-ORDER=A: byte の器（約 16.87 MB）が足りない normal の受理で、training・test の履歴→training・test の partial→training・test の全国のあと、新しい報を断る前に normal の履歴の最も古い版を 1 つずつ外す（取消で戻せる深さが減る）。場面（推測の大きさ）: 18:20 に保存が器に届き、宇都宮の VPWW55（大雨警報）の新しい版が来ると、大雨警報は画面に出て、代わりに例えば函館の VPWW58 の 2 つ前の版が外れ、その後に取消が続けて 2 回来ると 2 回目は『戻せない』の印になる。落ちる順位は『取消で戻すための古い版→（最後に）新しい報』",
-        "remaining": "なし",
+        "remaining": "なし。2026-12-23 の作者の答え「やめる」で、D-BYTE-ORDER の「normal の履歴を外す」は無くなった（P4-WEATHER-HISTORY-001）",
         "reason": "器の近くの落とす順位の作者の裁定（画面と通知の出方が変わる）"
       },
       {
@@ -446,7 +446,7 @@
         "target": "partialの履歴（同じ官署×family、operationの合算）",
         "limit": 2,
         "unit": "reports",
-        "scope": "全国の履歴2（合算）は今どおり。押し出しの順は今どおり",
+        "scope": "〔P4-WEATHER-HISTORY-001 で廃止〕全国の履歴2（合算）は今どおり。押し出しの順は今どおり",
         "source": "P3-UWC-D-DEPTH"
       },
       {
@@ -498,7 +498,7 @@
       },
       {
         "id": "P3-UWC-AC02",
-        "requirement": "取消で戻せる深さ（P3-UWC-D-DEPTH=A）。(1) partialの履歴の深さを官署×familyごとに2（operationの合算、今の8を置き換える）にする。全国は今の2のまま。押し出しの順（normal以外の最古、normalの候補ならnormalの最古、normalだけの履歴へのtraining・testは前の版を残さず受ける）は今どおり (2) 1回の取消で1段戻る（今どおり）。同じsubjectに続けて2回の取消で2つ前の版に戻り、3回目は履歴が無いのでhistoryUnavailableのunavailable（今の印） (3) codecのdecodeとencodeは、同じ官署×familyのpartialの履歴が3件以上の保存をinvalidにする（今の8件の守りを置き換える） (4) 行の制約: weather-current.tsの:679の中身だけを書き換える",
+        "requirement": "〔P4-WEATHER-HISTORY-001 で廃止。取消は前の版へ戻さない〕取消で戻せる深さ（P3-UWC-D-DEPTH=A）。(1) partialの履歴の深さを官署×familyごとに2（operationの合算、今の8を置き換える）にする。全国は今の2のまま。押し出しの順（normal以外の最古、normalの候補ならnormalの最古、normalだけの履歴へのtraining・testは前の版を残さず受ける）は今どおり (2) 1回の取消で1段戻る（今どおり）。同じsubjectに続けて2回の取消で2つ前の版に戻り、3回目は履歴が無いのでhistoryUnavailableのunavailable（今の印） (3) codecのdecodeとencodeは、同じ官署×familyのpartialの履歴が3件以上の保存をinvalidにする（今の8件の守りを置き換える） (4) 行の制約: weather-current.tsの:679の中身だけを書き換える",
         "evidenceRefs": [
           "reconstruction/src/domains/weather-current/weather-current.ts",
           "reconstruction/contracts/p3-persist-premises.md"
@@ -506,7 +506,7 @@
       },
       {
         "id": "P3-UWC-AC03",
-        "requirement": "byteの縮退の順（P3-UWC-D-BYTE-ORDER=A、作者裁定、Q-UWC-AUTHOR-2）。器（GENERATION_BYTES、約16.87 MB）は変えない。normalの受理が器に入らないとき、今の順（training・testの履歴→training・testのpartial→training・testの全国、weather-current-unit.ts:420〜:447）で外し、それでも入らなければ、新しい報を断る前にnormalの履歴（取消のための前の版）を最も古いもの（compareSnapshotの順）から1つずつ外す（外した数はINFO weatherCurrentCapacityEvictedのcountに足す）。費用（品質r1の証拠不足、AGENTS.mdの受信経路の計算量）: 今のfitNormalByByte（:425）は1件外すごとに全体を計り直し、全履歴を走って整列する。normalの段はこれを繰り返さない: 器を越えた分を1回計り、normalの履歴の版の候補を1回だけcompareSnapshotで整列し、古い順に外したときのbyteの減りを足して、越えた分に届いたところで止める。減りは保存の計量（weather-current-unit.ts:66〜:76のarrayBytes・historyBytes）と同じ式で、外す途中の数で数える: (a) 版を外してentryに版が残るとき、その版のbyte＋reportsの区切りの差分（版の数nからn−1へでmax(n−1,0)−max(n−2,0)） (b) 版を外してentryが空になるとき、(a)の代わりにentryのbyte（historyBytes、空の外枠を含む）＋historiesの区切りの差分（entryの数HからH−1へでmax(H−1,0)−max(H−2,0)） (c) その版でその系列（subject・operation）の最後の参照が消えるとき（current・ほかの履歴の版・墓標・unavailableのどれにも残らない。domainのseriesExistsと同じ集合）、その系列の印（unconfirmed）が孤児として消えるので、印のbyte＋unconfirmedの区切りの差分も、その系列で1回だけ足す。系列の参照の有無は、current・墓標・unavailableの系列のSetと系列ごとの履歴の版の数を段の初めに1回作って数える。(c)を数えないと、印の分で足りていたのに次の版まで外し、その版のsubjectの取消を戻せなくする（品質r2のP2-1）。外した版の集合で履歴の配列を1回作り直し、印の孤児（dropOrphanMark）も1回で除き、最後に1回だけ計り直す。計量の回数（reservedGenerationBytesの呼び出し）: normalの段の中は、越えた分を計る1回（training・testの段の最後の計量の値を使ってよく、そのときは0回）と外した後の1回の2回以下。外した後の計量で越えた分が残ったとき（数え違い）だけ、整列し直さずに残りの候補で同じ足し方を続け、続けるたびに計量を1回足す。(a)〜(c)が保存の計量と同じ式なら続けは起きない。呼び元の計量（:458〜:460の初回、:477の採用前の確かめ）はこの数に入れない（範囲の外で、今どおり）。費用は候補の整列1回＋外した数＋計量2回で、受信1回で全件×全件にならない。この段の手順は:533より後の補助の関数に置き、:420〜:447からはその関数を呼ぶだけにして行の数を保つ。training・testの3段（件数の上限で有界）は今の手順のまま。normalの履歴を全部外しても入らないときだけ、今どおり容量のunavailable→lastKnownを落とす→最後の拒否（:469〜:500）にする。normalのcurrent（全国とpartial）は器のために外さない。件数で断った入力はbyteのために退去しない（今どおり、:475）。版を外されたsubjectへの取消は残った版まで戻り、戻す版が無ければhistoryUnavailableのunavailable（P3-UWC-AC02(2)の印）になる。行の制約: :420〜:447の範囲で行の数を変えずに書き換える（:471以降は他の契約が引く）",
+        "requirement": "〔normal の履歴を外す段と (a)〜(c) は P4-WEATHER-HISTORY-001 で廃止。順は P4-WH-AC05〕byteの縮退の順（P3-UWC-D-BYTE-ORDER=A、作者裁定、Q-UWC-AUTHOR-2）。器（GENERATION_BYTES、約16.87 MB）は変えない。normalの受理が器に入らないとき、今の順（training・testの履歴→training・testのpartial→training・testの全国、weather-current-unit.ts:420〜:447）で外し、それでも入らなければ、新しい報を断る前にnormalの履歴（取消のための前の版）を最も古いもの（compareSnapshotの順）から1つずつ外す（外した数はINFO weatherCurrentCapacityEvictedのcountに足す）。費用（品質r1の証拠不足、AGENTS.mdの受信経路の計算量）: 今のfitNormalByByte（:425）は1件外すごとに全体を計り直し、全履歴を走って整列する。normalの段はこれを繰り返さない: 器を越えた分を1回計り、normalの履歴の版の候補を1回だけcompareSnapshotで整列し、古い順に外したときのbyteの減りを足して、越えた分に届いたところで止める。減りは保存の計量（weather-current-unit.ts:66〜:76のarrayBytes・historyBytes）と同じ式で、外す途中の数で数える: (a) 版を外してentryに版が残るとき、その版のbyte＋reportsの区切りの差分（版の数nからn−1へでmax(n−1,0)−max(n−2,0)） (b) 版を外してentryが空になるとき、(a)の代わりにentryのbyte（historyBytes、空の外枠を含む）＋historiesの区切りの差分（entryの数HからH−1へでmax(H−1,0)−max(H−2,0)） (c) その版でその系列（subject・operation）の最後の参照が消えるとき（current・ほかの履歴の版・墓標・unavailableのどれにも残らない。domainのseriesExistsと同じ集合）、その系列の印（unconfirmed）が孤児として消えるので、印のbyte＋unconfirmedの区切りの差分も、その系列で1回だけ足す。系列の参照の有無は、current・墓標・unavailableの系列のSetと系列ごとの履歴の版の数を段の初めに1回作って数える。(c)を数えないと、印の分で足りていたのに次の版まで外し、その版のsubjectの取消を戻せなくする（品質r2のP2-1）。外した版の集合で履歴の配列を1回作り直し、印の孤児（dropOrphanMark）も1回で除き、最後に1回だけ計り直す。計量の回数（reservedGenerationBytesの呼び出し）: normalの段の中は、越えた分を計る1回（training・testの段の最後の計量の値を使ってよく、そのときは0回）と外した後の1回の2回以下。外した後の計量で越えた分が残ったとき（数え違い）だけ、整列し直さずに残りの候補で同じ足し方を続け、続けるたびに計量を1回足す。(a)〜(c)が保存の計量と同じ式なら続けは起きない。呼び元の計量（:458〜:460の初回、:477の採用前の確かめ）はこの数に入れない（範囲の外で、今どおり）。費用は候補の整列1回＋外した数＋計量2回で、受信1回で全件×全件にならない。この段の手順は:533より後の補助の関数に置き、:420〜:447からはその関数を呼ぶだけにして行の数を保つ。training・testの3段（件数の上限で有界）は今の手順のまま。normalの履歴を全部外しても入らないときだけ、今どおり容量のunavailable→lastKnownを落とす→最後の拒否（:469〜:500）にする。normalのcurrent（全国とpartial）は器のために外さない。件数で断った入力はbyteのために退去しない（今どおり、:475）。版を外されたsubjectへの取消は残った版まで戻り、戻す版が無ければhistoryUnavailableのunavailable（P3-UWC-AC02(2)の印）になる。行の制約: :420〜:447の範囲で行の数を変えずに書き換える（:471以降は他の契約が引く）",
         "evidenceRefs": [
           "reconstruction/src/units/weather-current/weather-current-unit.ts"
         ]
@@ -556,7 +556,7 @@
       },
       {
         "id": "P3-UWC-AC08",
-        "requirement": "保存の形（P3-UWC-D-SCHEMA=A）。(1) schemaVersionをp2-weather-current-unit-v7にする（weather-current-unit.ts:42、p2-weather-current-unit.types.tsの3か所、owner-runtime.ts:80の初期state）。保存の欄は今と同じ（national・partials・histories・ownership・tombstones・freshness・unavailable・intents・unconfirmed） (2) v6の保存はinvalidとして読まず、新築の保存は初期化する（旧い版の読み方は作らない。codecの旧い版の一覧は持たない、P3-MIG-AC01・AC02のまま） (3) 新しい形の保存→復元の往復: normal 384件・training・test 64件のpartialと深さ2の履歴を持つstateがencode→decodeで同じstateに戻り、復元の後の合わせ（AC04）と公開形が復元前と同じ（復元の印を除く） (4) 府県の公開形・版・合わせの結果・詳細のページは保存しない",
+        "requirement": "〔今は p2-weather-current-unit-v9。histories・ownership と深さは無い（P4-WEATHER-HISTORY-001）〕保存の形（P3-UWC-D-SCHEMA=A）。(1) schemaVersionをp2-weather-current-unit-v7にする（weather-current-unit.ts:42、p2-weather-current-unit.types.tsの3か所、owner-runtime.ts:80の初期state）。保存の欄は今と同じ（national・partials・histories・ownership・tombstones・freshness・unavailable・intents・unconfirmed） (2) v6の保存はinvalidとして読まず、新築の保存は初期化する（旧い版の読み方は作らない。codecの旧い版の一覧は持たない、P3-MIG-AC01・AC02のまま） (3) 新しい形の保存→復元の往復: normal 384件・training・test 64件のpartialと深さ2の履歴を持つstateがencode→decodeで同じstateに戻り、復元の後の合わせ（AC04）と公開形が復元前と同じ（復元の印を除く） (4) 府県の公開形・版・合わせの結果・詳細のページは保存しない",
         "evidenceRefs": [
           "reconstruction/src/units/weather-current/weather-current-unit.ts",
           "reconstruction/contracts/p3-order-plan.md"
@@ -564,7 +564,7 @@
       },
       {
         "id": "P3-UWC-AC09",
-        "requirement": "受信経路の計算量（AGENTS.md）。(1) 受信1回で作り直す府県は、そのstepでcurrentが変わった全ての報のsubjectのbeforeとafter（weather-current-unit.ts:691を過ぎた後のcurrentsに集まるもの全部: touchedで集まる分〔:671〜:675〕と、touchedに来ないunavailableの置き換え〔domainのaddUnavailable、unitのcapacityUnavailable・lastKnownを落とした分、:680〜:691〕の両方。採用・件数の退去〔weather-current.ts:667〕・byteの退去〔weather-current-unit.ts:440・:443〕・取消の戻し〔weather-current.ts:646〕・全国報の置き換え〔:702〕・VPNO50の終了〔:528〕を含む）の区域が属する(operation, 府県)の和集合だけ。partialの受信1回では実配信で1府県（退去が起きたstepは退去された報の府県も）。和集合から漏れると、退去した報の行が実行中の公開形に残り、保存と復元の後の公開形と割れる（品質r0のP2: trainingが64件で最古のAが府県18のCode03を持つとき、府県26の新しい報でAが退去されても府県18を作り直さないとCode03が残る）。費用はその府県の全国報の行とpartialの行の数＋partialの件数（府県の判定は報のobjectごとのcache）に比例する (2) 全国報の受信（約10分に1通）とVPNO50の終了も(1)と同じく、currentが変わった報のbeforeとafterが載せる(operation, 府県)だけを作り直す（全国報に現れないpartialだけの府県は触らない、T09。字は「そのoperationの全府県」だったのを、実装とT09に合わせてP4-UW-AREA-KIND-001の配送で改めた。費用は全国報の行の数＋partialの行の数に比例。府県ごとにpartial全部を走り直さず、1回の走査で府県に振り分ける） (3) 受信1回でstateやview全体をJSON.stringifyしない。公開形のbyteはprojectorが行ごとに数える（今どおり） (4) 試験はT09（作り直す府県の範囲と退去の府県）とT15（tombstoneの走査量）で確かめる (5) tombstoneの当て直し（品質r0のP2、P3-UWC-D-TOMBSTONE）: maskSnapshotWithTombstones（weather-current.ts:547〜:566）は、今はtombstone 1件ごとにapplyEnding（:561）を呼び、その中で全履歴の版（:540）・intents（:539）・ownership（:541）を回り、区域ごとにCodeの集合を配列で走る（:519）ので、受信1回がtombstoneの件数N×履歴の版の数Rになる。これを、当てるtombstone（同じoperationのVPNO50で、報時刻がその報以後のもの。今の:553〜:554と同じ）の区域のCodeを1回の走査で集め（完全一致のCodeのSetと、末尾0000のCodeの先頭2桁のSet）、その報のsnapshotの3xの行だけを1回で外す形に書き換える。結果は今と同じ（外す行の集合は当てる順に依らず、1件ずつ当てても全部を一度に当てても同じ。外す行が無ければ同じobjectを返す）。費用は『tombstoneの数＋当てる範囲のCodeの総数＋その報の行の数』で、履歴・intents・ownershipを読まない。VPNO50の終了報の採用（applyEnding、:511〜:545、品質r1のP2）も同じ形にする: 今は区域ごとに[...codes].some(...)でCodeの配列を作って走る（:519）ので、保持の区域の数R（全国・partial・履歴の区域、:531・:532・:540）×終了報のCodeの数C（読み取りに件数の上限が無い、:261）になる。完全一致のCodeのSetと末尾0000のCodeの先頭2桁のSetを1回作り、区域ごとにSetで照合する。費用は『C＋全国・partial・履歴の行の数』で、採用1回に1回。上限と数（区別する）: tombstoneの数の上界はD-TOMBSTONEの推測で最大348件（VPNO50の終了）と、取消・容量のtombstoneがsubjectに1件。Cの上界は無く、Setにしたので費用はCに線形。W1の3日でVPNO50のCode 00の報が出たのは1通（出現の数、Q-UWC-NOTES）で、処理の量の計測値ではない。処理の量はT15で、tombstoneの数・保持の区域の数に対する照合の回数として確かめる（時間の計測値はP3-UWC-AC11の実測で記録する）。行の制約: :511〜:566の中で行の数を保つ（後ろの:577・:579・:593・:615・:636・:637・:664・:666を他の契約が引く）",
+        "requirement": "受信経路の計算量（AGENTS.md）。(1) 受信1回で作り直す府県は、そのstepでcurrentが変わった全ての報のsubjectのbeforeとafter（weather-current-unit.ts:691を過ぎた後のcurrentsに集まるもの全部: touchedで集まる分〔:671〜:675〕と、touchedに来ないunavailableの置き換え〔domainのaddUnavailable、unitのcapacityUnavailable・lastKnownを落とした分、:680〜:691〕の両方。採用・件数の退去〔weather-current.ts:667〕・byteの退去〔weather-current-unit.ts:440・:443〕・取消の戻し〔weather-current.ts:646〕・全国報の置き換え〔:702〕・VPNO50の終了〔:528〕を含む）の区域が属する(operation, 府県)の和集合だけ。partialの受信1回では実配信で1府県（退去が起きたstepは退去された報の府県も）。和集合から漏れると、退去した報の行が実行中の公開形に残り、保存と復元の後の公開形と割れる（品質r0のP2: trainingが64件で最古のAが府県18のCode03を持つとき、府県26の新しい報でAが退去されても府県18を作り直さないとCode03が残る）。費用はその府県の全国報の行とpartialの行の数＋partialの件数（府県の判定は報のobjectごとのcache）に比例する (2) 全国報の受信（約10分に1通）とVPNO50の終了も(1)と同じく、currentが変わった報のbeforeとafterが載せる(operation, 府県)だけを作り直す（全国報に現れないpartialだけの府県は触らない、T09。字は「そのoperationの全府県」だったのを、実装とT09に合わせてP4-UW-AREA-KIND-001の配送で改めた。費用は全国報の行の数＋partialの行の数に比例。府県ごとにpartial全部を走り直さず、1回の走査で府県に振り分ける） (3) 受信1回でstateやview全体をJSON.stringifyしない。公開形のbyteはprojectorが行ごとに数える（今どおり） (4) 試験はT09（作り直す府県の範囲と退去の府県）とT15（tombstoneの走査量）で確かめる (5) tombstoneの当て直し（品質r0のP2、P3-UWC-D-TOMBSTONE）: maskSnapshotWithTombstones（weather-current.ts:547〜:566）は、今はtombstone 1件ごとにapplyEnding（:561）を呼び、その中で全履歴の版（:540）・intents（:539）・ownership（:541）を回り、区域ごとにCodeの集合を配列で走る（:519）ので、受信1回がtombstoneの件数N×履歴の版の数Rになる。これを、当てるtombstone（同じoperationのVPNO50で、報時刻がその報以後のもの。今の:553〜:554と同じ）の区域のCodeを1回の走査で集め（完全一致のCodeのSetと、末尾0000のCodeの先頭2桁のSet）、その報のsnapshotの3xの行だけを1回で外す形に書き換える。結果は今と同じ（外す行の集合は当てる順に依らず、1件ずつ当てても全部を一度に当てても同じ。外す行が無ければ同じobjectを返す）。費用は『tombstoneの数＋当てる範囲のCodeの総数＋その報の行の数』で、intents を読まない。VPNO50の終了報の採用（applyEnding、:511〜:545、品質r1のP2）も同じ形にする: 今は区域ごとに[...codes].some(...)でCodeの配列を作って走る（:519）ので、保持の区域の数R（全国・partial・履歴の区域、:531・:532・:540）×終了報のCodeの数C（読み取りに件数の上限が無い、:261）になる。完全一致のCodeのSetと末尾0000のCodeの先頭2桁のSetを1回作り、区域ごとにSetで照合する。費用は『C＋全国・partial・履歴の行の数』で、採用1回に1回。上限と数（区別する）: tombstoneの数の上界はD-TOMBSTONEの推測で最大348件（VPNO50の終了）と、取消・容量のtombstoneがsubjectに1件。Cの上界は無く、Setにしたので費用はCに線形。W1の3日でVPNO50のCode 00の報が出たのは1通（出現の数、Q-UWC-NOTES）で、処理の量の計測値ではない。処理の量はT15で、tombstoneの数・保持の区域の数に対する照合の回数として確かめる（時間の計測値はP3-UWC-AC11の実測で記録する）。行の制約: :511〜:566の中で行の数を保つ（後ろの:577・:579・:593・:615・:636・:637・:664・:666を他の契約が引く）",
         "evidenceRefs": [
           "reconstruction/src/units/weather-current/weather-current-unit.ts",
           "reconstruction/src/domains/weather-current/weather-current.ts",
@@ -624,7 +624,7 @@
         "referenceIds": [
           "P3-UWC-AC02"
         ],
-        "behavior": "同じ官署×familyに報時刻を進めた4版を受けると履歴は2件。続けて取消を2回受けると2つ前の版に戻り、3回目の取消がhistoryUnavailableのunavailableになる（取消は本文のInfoTypeを書き換えて作る、Q-UWC-CANCEL-REAL）"
+        "behavior": "〔P4-WEATHER-HISTORY-001 で廃止。取消は前の版へ戻さない〕同じ官署×familyに報時刻を進めた4版を受けると履歴は2件。続けて取消を2回受けると2つ前の版に戻り、3回目の取消がhistoryUnavailableのunavailableになる（取消は本文のInfoTypeを書き換えて作る、Q-UWC-CANCEL-REAL）"
       },
       {
         "testId": "P3-UWC-T03",
@@ -634,7 +634,7 @@
           "P3-UWC-AC01",
           "P3-UWC-AC02"
         ],
-        "behavior": "v7の保存の往復（normal 384・training/test 64・深さ2）でstateが同じに戻り、復元の後の合わせの結果（公開形のareas・codes・cellCountと詳細のareasの行）が復元前と同じ（復元の印を除く）。同値・undecidableの勝者も復元の前後で同じ（Q-UWC-MERGE-TIE）。decodeの境界（normal 385件・training/test 65件・同じ官署×familyの履歴3件・schemaVersion v6がinvalid）は新しく作らず、既存のP2-A5-T03（weather-current-unit.test.ts:308〜）の境界値を書き換える"
+        "behavior": "〔今は v9 で見る。深さは無い（P4-WEATHER-HISTORY-001）〕v7の保存の往復（normal 384・training/test 64・深さ2）でstateが同じに戻り、復元の後の合わせの結果（公開形のareas・codes・cellCountと詳細のareasの行）が復元前と同じ（復元の印を除く）。同値・undecidableの勝者も復元の前後で同じ（Q-UWC-MERGE-TIE）。decodeの境界（normal 385件・training/test 65件・同じ官署×familyの履歴3件・schemaVersion v6がinvalid）は新しく作らず、既存のP2-A5-T03（weather-current-unit.test.ts:308〜）の境界値を書き換える"
       },
       {
         "testId": "P3-UWC-T04",
@@ -675,7 +675,7 @@
           "P3-UWC-AC03",
           "P3-UWC-AC02"
         ],
-        "behavior": "器ちょうどの境界（既存のP2-A5-T11 contractBoundary、weather-current-unit.test.ts:979の予約込みの計量で境界を作る形）で、normalの新しい報の受理が、training・testが無いとき最古のnormalの履歴の版を外して採用され（INFO weatherCurrentCapacityEvicted）、normalのcurrentが1件も外れない。続けて、版を外されたsubjectへ取消を受けると残った版に戻り、戻す版が無い取消はhistoryUnavailableのunavailableになる。孤児の印の場面（品質r2のP2-1）: currentの無いAに履歴1版と印、別のBにcurrentと履歴1版があり、Aの版が最古で、越えた分が『Aの履歴の分より大きく、Aの履歴＋印の分以下』のとき、Aの版だけが外れて印も消え、Bの版は残り、続くBの取消はBの前の版に戻る。計量の回数: normalの履歴を外す版が1の受理と100の受理で、受理全体のreservedGenerationBytesの呼び出しの回数（spyで数える）が同じ（normalの段の中は2回以下、続けは0回。呼び元の計量は両方に同じ数だけ入る）"
+        "behavior": "〔P4-WEATHER-HISTORY-001 で廃止。取消は前の版へ戻さない〕器ちょうどの境界（既存のP2-A5-T11 contractBoundary、weather-current-unit.test.ts:979の予約込みの計量で境界を作る形）で、normalの新しい報の受理が、training・testが無いとき最古のnormalの履歴の版を外して採用され（INFO weatherCurrentCapacityEvicted）、normalのcurrentが1件も外れない。続けて、版を外されたsubjectへ取消を受けると残った版に戻り、戻す版が無い取消はhistoryUnavailableのunavailableになる。孤児の印の場面（品質r2のP2-1）: currentの無いAに履歴1版と印、別のBにcurrentと履歴1版があり、Aの版が最古で、越えた分が『Aの履歴の分より大きく、Aの履歴＋印の分以下』のとき、Aの版だけが外れて印も消え、Bの版は残り、続くBの取消はBの前の版に戻る。計量の回数: normalの履歴を外す版が1の受理と100の受理で、受理全体のreservedGenerationBytesの呼び出しの回数（spyで数える）が同じ（normalの段の中は2回以下、続けは0回。呼び元の計量は両方に同じ数だけ入る）"
       },
       {
         "testId": "P3-UWC-T09",
@@ -731,7 +731,7 @@
         "referenceIds": [
           "P3-UWC-AC09"
         ],
-        "behavior": "(a) 同じoperationにVPNO50の終了のtombstoneがN件あるstateで、nationalが空のときにそれより古い全国報を受ける。外れる行が1件ずつ当てる今の結果と同じで、履歴の版の配列を読む回数（Proxyで数える）がN=1とN=64で同じ。(b) 保持の区域がR個のstateでVPNO50の終了報（Code C個）を受ける。外れる行が今の結果と同じで、Codeの集合を作る回数（Setの構築と展開をspyで数える。P2-A5-T11のstringifyの数え方と同じ形）がR=16とR=1,024で同じ"
+        "behavior": "(a) 同じoperationにVPNO50の終了のtombstoneがN件あるstateで、nationalが空のときにそれより古い全国報を受ける。外れる行が1件ずつ当てる今の結果と同じで、ほかの運用区分の報を読む回数（Proxyで数える）がN=1とN=64で同じ。(b) 保持の区域がR個のstateでVPNO50の終了報（Code C個）を受ける。外れる行が今の結果と同じで、Codeの集合を作る回数（Setの構築と展開をspyで数える。P2-A5-T11のstringifyの数え方と同じ形）がR=16とR=1,024で同じ"
       }
     ],
     "requiredCommands": [
