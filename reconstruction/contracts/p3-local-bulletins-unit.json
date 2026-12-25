@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8a04189ea6a6bb3f46847a802869a6fc58569234",
-    "sha256": "2f26b79461a2b4aa0002dde81c2f77fc26142aa5524c17e247685e9ea5511899",
+    "sha256": "1fe8abb1f7858185f26c005658c7d9cf11ac1ed39af5997127b83555ae701b26",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -447,7 +447,7 @@
           "【重い】(21) 【実装で追加、2026-10-12夜に作者承認】deferredのworkerで、最大のVPWP50（約150 ms）の後ろに並んだ竜巻注意情報（VPHW51）の待ち（投入→T2）はMacで最大161.0 ms・中央値140.5 ms（20試行、直しの後の再計測。直しの前は最大166.3 ms）で、約160 msの線に触れる。竜巻1件の処理そのものは最大約30〜34 msで、待ちの大部分は前に並んだVPWP50。EEW（urgent）の待ちは1,152記録の一括の期限でも最大4.26 msで40 msの線から遠い【P3-HOST-FOLLOWUP-001（2026-10-27）: この試験で 1,152 記録だったのは各回の 1 回目だけで、2 回目以降は 256 記録の回収だった。全回 1,152 記録に直した後の bulk 3 回（Mac（MacBook、--maxWorkers=1、既定の bulk runs）、値は max の幅）は 10/10、recordsAdopted 1152/1152、EEW の投入→T2 1.66〜4.50 ms、一括の期限回収 deadlineMs 7.19〜9.02 ms】。P3-C13-PLACE=Aのまま、Piでの確認はC22へ申し送る（U-Bの(18)と同じ形）",
           "【軽い】(22) 【実装で追加、2026-10-12夜に作者承認】受信1回は変えたslice（family）の配列1本の複写・subjectの索引の作り直し・期限の最小の再計算をする（各O(件数)、最大768）。全件×全件の走査とstate全体の直列化は0。768件の作り直しはMacで中央値約0.013 ms・最大約0.17 ms（統合担当が同じ形を手元で計った）で、受信1回の処理（最大約30〜46 ms、大部分はXMLの読み取り）の1%に届かない",
           "【軽い】(23) 【実装で追加、2026-10-12夜に作者承認】終了の入力は期限の処理をしない（state同一参照）ので、最後のcheckpointに期限切れの記録が残りうる。復元の最初のrestoreがretainUntil・見える期限を処理する（I-U-M.restore(1)(2)）ので表示には戻らない",
-          "【軽い】(24) 【実装で追加、2026-10-12夜に作者承認】pendingが満杯のとき外すのはA7の選択順の最後（期限の遅いdesktop）で、新しい報のintentとは限らず、古いsubjectの未配送のdesktopがsupersededになりうる（spec §6.4、C12と同じ）"
+          "【軽い】(24) 【実装で追加、2026-10-12夜に作者承認】pendingが満杯のとき外すのはA7の選択順の最後（通常運用のcriticalでない物のうち、期限の遅いdesktop。P4-NOTICE-QUEUE-001で改訂）で、新しい報のintentとは限らず、古いsubjectの未配送のdesktopがsupersededになりうる（spec §6.4、C12と同じ）"
         ]
       },
       {

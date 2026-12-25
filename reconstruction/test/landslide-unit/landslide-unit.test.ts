@@ -323,12 +323,13 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     const fits = send({ ...emptyState(), intents: seeded(126) }, F.soya, loud);
     expect([fits.intents.length, pending(fits.state).length, fits.diagnostics]).toEqual([2, 128, []]);
     const over = send({ ...emptyState(), intents: seeded(127) }, F.soya, loud);
-    expect([over.intents.map((item) => item.channel), over.diagnostics]).toMatchObject([["sound"], [{ reason: "notificationCapacityEvicted", count: 1 }]]);
+    expect([over.intents.map((item) => item.channel), over.diagnostics]).toMatchObject([["desktop", "sound"], [{ reason: "notificationCapacityEvicted", count: 1 }]]);
     const bytesOf = (values: readonly LandslideIntent[]) => Buffer.byteLength(JSON.stringify(values));
     const fresh = send(emptyState(), F.soya, loud).intents;
     const pad = 131_072 - bytesOf([...seeded(10), ...fresh]) - [...seeded(10), ...fresh].reduce((sum, item) => sum + deliveryGrowth(item), 0);
     expect(pending(send({ ...emptyState(), intents: seeded(10, pad) }, F.soya, loud).state)).toHaveLength(12);
-    expect(send({ ...emptyState(), intents: seeded(10, pad + 1) }, F.soya, loud).intents.map((item) => item.channel)).toEqual(["sound"]);
+    const heavier = send({ ...emptyState(), intents: seeded(10, pad + 1) }, F.soya, loud);
+    expect([heavier.intents.map((item) => item.channel), pending(heavier.state).length]).toEqual([["desktop", "sound"], 11]);
     // 新しい intent が容量で外れただけなら intent の配列を変えない（C9 の Q-C9-IMPL-AMEND(9)(e)）。
     const busy: LandslideUnitState = { ...emptyState(), intents: seeded(128) };
     const dropped = send(busy, F.soya, status("訓練"));

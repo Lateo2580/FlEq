@@ -7,10 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ClockReading, NotificationIntent, NotificationResult, RuntimeInput } from "../../contracts/p2-shared-runtime.types";
-import type { NotificationAttempt } from "../../contracts/p2-notification-delivery.types";
+import type { NotificationAttempt, NotificationDeliveryState, NotificationLevel } from "../../contracts/p2-notification-delivery.types";
 import { applyNotificationResult, resolveSoundAsset, selectNotificationAttempt } from "../../src/notification-delivery/notification-delivery";
 import { linkedUnitCodecs, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
 import type { PublisherState } from "../../src/runtime/shared-runtime";
+import { fitPending } from "../../src/units/pending";
 import { harnessedRoot, manualAdapter, park, seeded, startHarness, submit } from "../execution-split/owner-harness";
 import { at, background, calls, eewEnvelope, notice } from "./delivery-fixture";
 
@@ -345,4 +346,30 @@ it("P3-NL-T04 contractBoundary / AC06 (e): notStarted retries, a started sound r
     expect(unknown(end(replay, result))).toEqual(["expired", true]);
   }
   expect(unknown(end(desktop, (attempt) => ({ kind: "failed", reason: "adapterRejected", ...of(attempt) })))).toEqual(["expired", true]);
+});
+
+// P4-NQ-T03 契約境界（P4-NQ-AC03 (1)(2)）: 同じ群の中では通常運用の最も重い段が先。群の順・訓練の扱い・止めない事は変わらない。
+it("P4-NQ-T03 contractBoundary / AC03: a normal critical goes first inside its group, below the upper groups, and stops nothing", () => {
+  const item = (id: string, level: NotificationLevel, expires: number, patch: Partial<NotificationIntent> = {}): NotificationIntent => ({ ...notice(id),
+    payload: { domain: "weather", level, title: id, body: id }, expiresAt: at(expires).wallTimeMs, ...patch });
+  const select = (intents: readonly NotificationIntent[], desktop: NotificationDeliveryState["channels"]["desktop"] = { kind: "idle" }) =>
+    selectNotificationAttempt({ intents, channels: { desktop, sound: { kind: "idle" } }, deadlines: { sound: {},
+      desktop: Object.fromEntries(intents.map((intent) => [key(intent), { retryAtMonotonicMs: 0, expiresAtMonotonicMs: 1e9 }])) } }, at(0));
+  const order = (intents: readonly NotificationIntent[]): string[] => {
+    const picked = select(intents).attempts[0]?.intentId;
+    return picked == null ? [] : [picked, ...order(intents.filter((intent) => intent.id !== picked))];
+  };
+  const normal = item("normal", "normal", 100_000), critical = item("critical", "critical", 200_000);
+  expect(order([normal, item("cancel", "cancel", 150_000), item("training", "critical", 50_000, { operation: "training" }), critical]))
+    .toEqual(["critical", "training", "normal", "cancel"]);
+  expect(order([critical, item("tsunami", "warning", 300_000, { unit: "U-T", priorityGroup: "normalTsunamiEmergency" })])).toEqual(["tsunami", "critical"]);
+  const running = select([normal]).state;
+  expect(select([...running.intents, critical], running.channels.desktop)).toMatchObject({ attempts: [], abortRequests: [], state: { channels: running.channels } });
+  // 待ちが一杯の時（AC03 (3)、総合レビュー）: 出し始めた物の残りに入らない最も重い通知は入らず、軽い待ちはそのまま残る。
+  const bytes = (intent: NotificationIntent) => Buffer.byteLength(JSON.stringify(intent));
+  const sized = (id: string, level: NotificationLevel, size: number, patch: Partial<NotificationIntent> = {}) =>
+    item(id, level, 200_000, { payload: { domain: "weather", level, title: id, body: "x".repeat(size) }, ...patch });
+  const waiting = [sized("started", "normal", 75_000, { lastAttempt: "started" }), normal];
+  for (const size of [60_000, 150_000])
+    expect(fitPending(waiting, new Set(), [sized("a", "critical", size), sized("b", "critical", size)], bytes)).toEqual({ intents: waiting, admitted: [], dropped: 2 });
 });

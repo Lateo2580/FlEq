@@ -45,12 +45,12 @@ const training = (xml: string) => xml.replace("<Status>通常</Status>", "<Statu
 // 同じ ReportDateTime の取消（取消は同じ時刻の報に勝つ、P3-VM-AC03）。
 const cancel = (xml: string) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>").replace(/<Body[\s\S]*<\/Body>/, "<Body/>");
 const areaOf = (item: string) => /<Area>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/.exec(item)?.[1] ?? "";
-// 全国報（15_18_01_250630_VPWS50）の Item の Kind を、codeOf が区域 Code に返す code 1 つにした報（undefined の区域は元のまま）。
+// 全国報（15_18_01_250630_VPWS50）の Item の Kind を、codeOf が区域 Code に返す code（2 つ以上は空白で区切る）にした報（undefined の区域は元のまま）。
 function national(codeOf: (area: string) => string | undefined, time: string): string {
   const kind = (value: string) => `<Kind><Name>${NAMES[value] ?? value}</Name><Code>${value}</Code><Status>発表</Status></Kind>`;
   return retime(time)(text(NATIONAL)).replace(/<Item>([\s\S]*?)<\/Item>/g, (item: string, inner: string) => {
     const value = codeOf(areaOf(inner));
-    return value == null ? item : `<Item>${inner.replace(/<Kind>[\s\S]*?<\/Kind>\s*/g, "").replace("<Area>", `${kind(value)}<Area>`)}</Item>`;
+    return value == null ? item : `<Item>${inner.replace(/<Kind>[\s\S]*?<\/Kind>\s*/g, "").replace("<Area>", `${value.split(" ").map(kind).join("")}<Area>`)}</Item>`;
   });
 }
 const byPrefecture = (codes: Readonly<Record<string, string>>) => (area: string) => codes[area.slice(0, 2)];
@@ -89,7 +89,7 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     // P3-USD-AC01 (5): 同じ区域の Item が 2 つなら、受理が採った後の行で読む（嶺北の後に「発表」の 43 の Item を足すと嶺北が上がる）。
     // 本文は市町村だけなので（P4-ARN-AC05 (3)）、嶺北が上がった事は targets で見る。
     const raisedAreas = (change: (xml: string) => string, inputId: string) => receive(empty(), decode(DOWN, "VPWW55", change, inputId)).intents
-      .map((item) => Array.isArray(item.payload.targets) && item.payload.targets.some((target) => Array.isArray(target) && target[2] === "180010"));
+      .map((item) => Array.isArray(item.payload.targets) && item.payload.targets.some((target) => Array.isArray(target) && String(target[2]).split(" ").includes("180010")));
     expect(raisedAreas((xml) => xml, "cold-areas")).toEqual([false]);
     expect(raisedAreas((xml) => xml.replace(/(<Body[\s\S]*?<Code>180010<\/Code>[\s\S]*?<\/Item>)/, "$1<Item><Kind><Name>レベル４大雨危険警報</Name><Code>43</Code><Status>発表</Status></Kind><Area><Name>嶺北</Name><Code>180010</Code></Area></Item>"), "duplicate")).toEqual([true]);
     // P3-USD-AC01 (2): 外すのは L4 の行だけ。嶺北を 43 で受けた後、新しい版が同じ区域を Code 33（Status は引下げのまま）にすると L5 に上がって鳴る。
@@ -395,6 +395,42 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     // 受信中に同じ段を知らせた後の取り直しは 0 件のまま。
     const live = receive(empty(), decode(L5, "VPWW55")).state;
     expect(bodies(empty(), receive(live, decodeXml(national(asFukui("33"), "2026-08-30T08:00:00+09:00"), "VPWS50", "same", "recovery")).state, live)).toEqual([]);
+  });
+
+  // acceptance: P4-NQ-AC08（台帳 237）。
+  it("P4-NQ-T09 acceptance / P4-NQ-AC08: nationwide raises fit the pending list, and a notice still lives by every area it told", () => {
+    const report = (codeOf: (area: string) => string | undefined, minute: string) =>
+      decodeXml(national(codeOf, `2026-08-30T10:${minute}:00+09:00`), "VPWS50", `n-${minute}`);
+    const restore = (persisted: unknown) => reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: JSON.parse(JSON.stringify(persisted)), clock: clock() }).state;
+    const cities = [...new Set([...text(NATIONAL).matchAll(/<Code>(\d{7})<\/Code>/g)].map(([, code]) => code))].sort();
+    // (a) 暴風の市町村の数は、前の書き方（1 区域に 1 件）でもこの報だけなら入り、次の石川の通知が入らない数。
+    const windy = new Set(cities.slice(0, 180)), base = (area: string) => windy.has(area) ? "33 35" : "33";
+    const wide = receive(empty(), report(base, "00"));
+    expect([shape(wide.state.intents), wide.diagnostics]).toEqual([[["desktop", "critical"], ["sound", "critical"]], []]);
+    const tide = receive(wide.state, report((area) => /^17\d{5}$/.test(area) ? `${base(area)} 48` : base(area), "10"));
+    expect([shape(tide.state.intents), tide.intents.map((item) => item.payload.body), tide.diagnostics]).toEqual(
+      [[["desktop", "critical"], ["sound", "critical"], ["desktop", "warning"]], [expect.stringMatching(/^高潮危険警報 石川県 /)], []]);
+    // (b) 1 通で 1,500 市町村に 4 種類。
+    const many = new Set(cities.slice(0, 1_500));
+    const heavy = receive(empty(), report((area) => many.has(area) ? "33 35 36 38" : undefined, "00")).state;
+    expect([shape(heavy.intents), restore(weatherCurrentUnitCodec.encode(heavy)).intents]).toEqual([[["desktop", "critical"], ["sound", "critical"]], heavy.intents]);
+    // (c) 福井市のレベル 5 と坂井市のレベル 4 は、別の段の同じ現象では支えられない。
+    const only = (codes: Readonly<Record<string, string>>) => (area: string) => codes[area];
+    const mixed = receive(empty(), report(only({ "1820100": "33", "1821000": "43" }), "00")).state;
+    expect([mixed.intents.map((item) => item.payload.targets), receive(mixed, report(only({ "1820100": "43" }), "10")).state.intents]).toEqual(
+      [Array(2).fill([["18", 3, "1820100", "3", 5], ["18", 3, "1821000", "3", 4]]), []]);
+    // (d) 福井市と大野市で 1 件。前の書き方の保存でも、残った 1 市で支え、2 市とも終われば外れる。
+    const saved = weatherCurrentUnitCodec.encode(receive(empty(), report(only({ "1820100": "33", "1820500": "33" }), "00")).state);
+    const withTargets = (targets: readonly (readonly unknown[])[]) =>
+      ({ ...saved, intents: saved.intents.map((item) => ({ ...item, payload: { ...item.payload, targets } })) });
+    expect(saved.intents.map((item) => item.payload.targets)).toEqual(Array(2).fill([["18", 3, "1820100 1820500", "3", 5]]));
+    for (const persisted of [saved, withTargets([["18", 3, "1820100", "3", 5], ["18", 3, "1820500", "3", 5]])]) {
+      const left = receive(restore(persisted), report(only({ "1820500": "33" }), "10")).state;
+      expect([left.intents.map((item) => item.id), receive(left, report(() => undefined, "20")).state.intents]).toEqual([saved.intents.map((item) => item.id), []]);
+    }
+    // 重なりと、数字と 1 つずつの空白でない番号の欄は読めない（P4-NQ-AC08 (3)）。
+    for (const targets of [[["18", 3, "1820100 1820100", "3", 5]], [["18", 3, "1820100 1820500", "3", 5], ["18", 3, "1820500", "3", 4]], [["18", 3, "1820100  1820500", "3", 5]]])
+      expect(weatherCurrentUnitCodec.decode(JSON.parse(JSON.stringify(withTargets(targets)))).kind).toBe("invalid");
   });
 
   // contractBoundary: AC11（P3-C10-T07 の形。人工の intent の代わりに本物の電文から U-W が作った intent）。

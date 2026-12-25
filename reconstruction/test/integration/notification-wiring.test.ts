@@ -975,6 +975,51 @@ it("P4-CKU-T08 acceptance / AC08: a unit started from unreadable slots notifies 
   for (const { h, saves } of [r, beside]) { saves.release(); await h.settle(); }
 });
 
+// P4-NQ-T05 受入（P4-NQ-AC03 (1)(4)）: 保存が返らず軽い音が待つ間に、別の地震の最も重い音が来たら、重い音がその待ち始めから 1,000 ms で先に鳴り、軽い音は後で鳴る。
+it("P4-NQ-T05 acceptance / AC03: a critical quake overtakes a lighter one waiting for its save and does not inherit its 10 s wait", async () => {
+  const saves = savesControl(), fake = adapter(), calls: (readonly [string, number])[] = [];
+  const time = (ms: number): ClockReading => ({ wallTimeMs: Date.parse("2026-07-28T16:28:50+09:00") + ms, monotonicMs: ms });
+  const strong = readFileSync("test/fixtures/telegram-foundation/phase7_5_VXSE51_20260728162718_fd74a5616fbb.xml", "utf8");
+  const light = strong.replace("<EventID>20260728162718</EventID>", "<EventID>20260728162600</EventID>").replace(/<MaxInt>[^<]*<\/MaxInt>/g, "<MaxInt>3</MaxInt>");
+  let now = time(0);
+  saves.control.hold();
+  const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, checkpointFileSystem: saves.system });
+  await startProbed(h, now, { desktop: unavailable, sound: { kind: "idle" } });
+  await submit(h, envelope("t11", "VXSE51", "light", Buffer.from(light), now, 1));
+  now = time(2_000);
+  await submit(h, envelope("t11", "VXSE51", "strong", Buffer.from(strong), now, 2));
+  expect(h.unit("U-Q").intents.filter((item) => item.channel === "sound").map((item) => item.payload.level)).toEqual(["normal", "critical"]);
+  for (let ms = 2_500; ms <= 14_000; ms += 500) {
+    now = time(ms);
+    h.root.tick(now);
+    await h.settle();
+    for (const attempt of fake.attempts.slice(calls.length)) {
+      calls.push([attempt.subject, ms]);
+      fake.complete.get(attempt.attemptId)!(delivered(attempt, now));
+      await h.settle();
+    }
+  }
+  expect(calls.map(([subject]) => subject)).toEqual(["normal/VXSE51/20260728162718", "normal/VXSE51/20260728162600"]);
+  expect(calls[0][1]).toBeLessThanOrEqual(3_000);
+  await h.root.diagnostics.flush();
+});
+
+// P4-NQ-T04 受入（P4-NQ-AC03 (2)(3)）: 鳴っている軽い音は、最も重い通知だけで待ちが一杯になっても止まらず、終わりまで鳴る。
+it("P4-NQ-T04 acceptance / AC03: a sounding light notice is not evicted and aborted when criticals fill the queue", async () => {
+  const fake = adapter(), now: ClockReading = { wallTimeMs: Date.parse("2026-07-28T16:28:50+09:00"), monotonicMs: 0 };
+  const strong = readFileSync("test/fixtures/telegram-foundation/phase7_5_VXSE51_20260728162718_fd74a5616fbb.xml", "utf8");
+  const quake = (event: number, xml = strong) => Buffer.from(xml.replace("<EventID>20260728162718</EventID>", `<EventID>${event}</EventID>`));
+  const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: fake });
+  await startProbed(h, now, { desktop: { kind: "unavailable", reason: "backendMissing" }, sound: { kind: "idle" } });
+  await submit(h, envelope("t11", "VXSE51", "light", quake(20260728162600, strong.replace(/<MaxInt>[^<]*<\/MaxInt>/g, "<MaxInt>3</MaxInt>")), now, 1));
+  await vi.waitFor(() => { expect(fake.attempts).toHaveLength(1); });
+  for (let index = 0; index < 64; index++) await submit(h, envelope("t11", "VXSE51", `strong-${index}`, quake(20260728162700 + index), now, 2 + index));
+  expect(fake.aborts).toEqual([]);
+  expect(h.unit("U-Q").intents).toHaveLength(128);
+  expect(h.unit("U-Q").intents.filter((item) => item.payload.level !== "critical").map((item) => [item.id, item.channel])).toEqual([[fake.attempts[0].intentId, "sound"]]);
+  await h.root.diagnostics.flush();
+});
+
 // P3-NL-T06 の publisher の行（P3-NL-AC14 (4)）: reclaimExpired の失効は main の診断の行のままで owner は数えない。owner が数えるのは unit の
 // 診断か採用した更新の lossReason のどちらか一方（ここでは unit の期限が先に外し、publisher の失効の更新は採られない）なので、2 件は 2 件。
 it("P3-NL-T06 contractBoundary / AC14: the publisher's reclaim is not counted again by the owner", async () => {

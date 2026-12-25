@@ -1,5 +1,6 @@
 import type { NoticeEvidence, NotificationIntent, NotificationIntentUpdate } from "../../contracts/p2-shared-runtime.types";
 import { deliveryGrowth } from "../notification-delivery/delivery-growth";
+import { deliveryOrder } from "../notification-delivery/notification-delivery";
 import { applyIntentUpdate, updateEvidence } from "./notice-mark";
 
 // P4-NOTICE-SHARE-001: 分野ごとに持つ通知の待ち（intents）の、分野によらない処理。無いと落とす順を 1 つ変えるのに 9 分野を同じに直す事になる。
@@ -7,27 +8,24 @@ import { applyIntentUpdate, updateEvidence } from "./notice-mark";
 
 const PENDING_ITEMS = 128, PENDING_BYTES = 131_072;
 
-// A7 の選択順（期限 → 生成時刻 → ID）。使う分野の intent は全部 other の群なので、群は比べない。
-function a7Order(left: NotificationIntent, right: NotificationIntent): number {
-  return left.expiresAt - right.expiresAt || left.createdAt - right.createdAt || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
-}
-
-// Q-NOTICE.capacity: superseded を外して fresh を足し、上限を越えれば A7 の選択順の後ろから外す。新しい intent が外れることもある（channel ごとに全採用か未採用）。
+// Q-NOTICE.capacity: superseded を外して fresh を足し、上限を越えれば、A7 の選択順（deliveryOrder）で前から入る物だけを残す。新しい intent が外れることもある（channel ごとに全採用か未採用）。
 function fitPending<T extends NotificationIntent>(current: readonly T[], superseded: ReadonlySet<T>, fresh: readonly T[], bytes: (item: T) => number):
   Readonly<{ intents: readonly T[]; admitted: readonly T[]; dropped: number }> {
   // 置換も新しい intent も無ければ元の配列を返す（保存世代を進めない、P3-FINAL-AC01(5)）。
   if (superseded.size === 0 && fresh.length === 0) return { intents: current, admitted: [], dropped: 0 };
   const pool = [...current.filter((item) => !superseded.has(item)), ...fresh];
   const out = new Set<T>();
-  // 予約は配送の更新で伸びうる byte（P3-INTENT-UPDATE-RESERVE-001、式は写さない）。
-  let count = pool.length, size = 2 + Math.max(count - 1, 0) + pool.reduce((sum, item) => sum + bytes(item) + deliveryGrowth(item), 0);
-  if (count > PENDING_ITEMS || size > PENDING_BYTES)
-    for (const item of [...pool].sort(a7Order).reverse()) {
-      if (count <= PENDING_ITEMS && size <= PENDING_BYTES) break;
-      out.add(item);
-      count--;
-      size -= bytes(item) + 1 + deliveryGrowth(item);
+  // P4-NQ-AC03 (3): 出し始めた物、次に A7 の選択順で前から見て、入る物だけを残す（途中の大きい 1 件が入らなくても、後ろの小さい物は消えない）。
+  // 出し始めた物を外すと、publisher が置き換えと読んで鳴っている音を止める（P0 仕様 §6.4 の「待機中 intent」）。
+  // 予約は配送の更新で伸びうる byte（P3-INTENT-UPDATE-RESERVE-001、式は写さない）。1 件ごとの 1 は区切りのコンマ。
+  const room = (item: T) => bytes(item) + deliveryGrowth(item) + 1, waits = (item: T) => Number(item.lastAttempt !== "started");
+  if (pool.length > PENDING_ITEMS || pool.reduce((sum, item) => sum + room(item), 1) > PENDING_BYTES) {
+    let count = 0, size = 1;
+    for (const item of [...pool].sort((left, right) => waits(left) - waits(right) || deliveryOrder(left, right))) {
+      if (count === PENDING_ITEMS || size + room(item) > PENDING_BYTES) out.add(item);
+      else { count++; size += room(item); }
     }
+  }
   const admitted = fresh.filter((item) => !out.has(item));
   // 新しい intent が容量で外れただけなら、既存の intent は変わらないので元の配列を返す（C9 の Q-C9-IMPL-AMEND(9)(e)）。
   if (superseded.size === 0 && admitted.length === 0 && out.size === fresh.length)

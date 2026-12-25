@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "15d5885c693d176979f1e3e60e3a63b3c7344240",
-    "sha256": "9cbe6ea38cf4d35cb080335d3c458df81ad30fff440dfbfaa6ef8a41e42008be",
+    "sha256": "f63210454050056503e96a17f3d336d04f93f97914d4524553d18a71c7bd7cf2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -202,7 +202,7 @@
         "replacement": "P3-C5-REPLACEMENT=A（2026-10-29の作者の裁定で引き下げの置換を足した: 区分の最大が直前の記録より下がった報は、同じsubjectの緊急群（channelによらない）の終端でないpendingを新しいintentの収容によらず先に外す。ruling）。置換の単位はoperation＋subject＋channel（VTSE41と観測は別subjectなので互いを置き換えない）。容量の拒否（P3-CURRENCY-COVERAGE-001、P3-CC-AC03・AC04・AC10、配送のcommitでP3-CC-AC09により統合担当が改訂）: VTSE41の採用でfitがnullを返し、拒否した報のsubjectの記録がactiveなら印〔SubjectUnavailable〕を付けてchanged。失敗した系列〔拒否した報のsubject〕のまだ鳴っていないdesktopのpendingはtitleだけを『【HH:MM 発表】』付きに替え〔同じid・元の期限、soundは変えない〕、拒否した報のfreshのlevelの最大がwarning以上なら固定のsubject『operation/capacityRejected』の失敗警報をその段階で足す〔subjectのpendingは置き換えない、失敗警報どうしは重い方だけを残す〕。どれも追加の退去なしで収まるときだけ。印を付けない拒否〔観測を含む〕はunitの負の証拠と診断capacityRejected（置き換えの段の例外は P4-TSUNAMI-REPLACE-LEVEL-001 の P4-TRL-AC04 (1)(2)。live で受けた報の緊急群どうしの置き換えだけで、取り直しの採用で足す音には当てない）",
         "intentUpdate": "A1が照合済みのNotificationIntentUpdateを受け、既存idだけを更新する。未知id・同値の更新はno-op、変更があればdeliveryOnlyで保存世代を進める。所有配列は一括で索引化して反映し、更新件数分の全配列の再走査をしない（P2-A4の先例）",
         "payload": "typeRef reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiNotificationPayload。titleはoperationPrefix（normalは空、trainingは【訓練】、testは【試験】）＋本体。本体は到達後の最高区分の名（大津波警報・津波警報・津波注意報・津波予報。区分が無ければ「津波警報・注意報の解除」。effective=releasedの報で、直前の採用状態がactiveだったもの（intentのtransition=released）は、予報区域が残っていても「津波警報・注意報の解除」とする。直前がactiveでないreleasedの報（予報だけの初報、解除の後の予報だけの続報）は、予報区域があれば「津波予報」、無ければ「津波警報・注意報の解除」とする。最高区分がunknownならその区域のKind/Name）、取消は「[取消] 津波警報・注意報・予報」、訂正は「[訂正] 」＋本体、観測は「津波観測に関する情報」（VTSE52は「沖合の津波観測に関する情報」）。bodyは旧築notifier.ts:459〜471と同じく区分の和集合を「・」連結 / 先頭3区域名を「, 」連結 / Headline本文で組み、escalationでは上がった区域を先に並べる。取消は「この情報は取り消されました」。訂正はbody冒頭に「訂正: 」。training/testはbody冒頭に区分の注記行（P2-A4と同じ文）。title/bodyは空にしない",
-        "capacity": "採用前に新intent集合と置換を合わせた候補を作り、三区分・両channelのpendingを128件/131072 byte（JSON UTF-8、intent単位の加算）以内にする。満杯ならexpiresAtを過ぎた終端記録を先に回収し、なお足りなければ下位群をA7の選択順の逆で必要数だけ退去する。同群以上は退去しない。収容できない機会はchannelごとに全採用か未採用で、未採用なら既存pendingを保ち、診断notificationCapacityEvicted（count）を返す。終端記録は件数の上限を別に置かず、expiresAtで回収し、保存世代のbyte予算（RES-01）に含める（P2の各unitと同じ）（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）",
+        "capacity": "採用前に新intent集合と置換を合わせた候補を作り、三区分・両channelのpendingを128件/131072 byte（JSON UTF-8、intent単位の加算）以内にする。満杯ならexpiresAtを過ぎた終端記録を先に回収し、なお足りなければ下位群を期限・生成時刻・IDの遅い順（P0仕様 §6.4、P4-NOTICE-QUEUE-001）で必要数だけ退去する。同群以上は退去しない。収容できない機会はchannelごとに全採用か未採用で、未採用なら既存pendingを保ち、診断notificationCapacityEvicted（count）を返す。終端記録は件数の上限を別に置かず、expiresAtで回収し、保存世代のbyte予算（RES-01）に含める（P2の各unitと同じ）（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）",
         "recovery": "origin=recoveryの入力はC16（P3-RECOVERY-001）の候補採用までstate全体に適用しない。意味検証の後にstate同一参照、decision=unchanged/reason=noChange、intents/outcomes空を返す（P2-A4 Q-NOTICE.generationRuleと同じ）",
         "restart": "復元でintentを新しく作らない。pendingは元のcreatedAt/expiresAtで再試行対象に戻る。復元直後の続報の区分の差は復元したstateとの差で決める（同じ発令を再起動のたびに鳴らさない）（P3-NOTICE-LEDGER-001: lastAttemptがstartedのpendingは復元でintentsから外して通知したか不明にし、系列の印をunknownにしてnotificationOutcomeUnknownを出す。再試行しない、P3-NL-AC08）",
         "legacyDifference": "旧築との差の一覧は questionResolutions[P3-C5-LEGACY-DIFF]"
@@ -880,7 +880,7 @@
       },
       {
         "id": "P3-C5-AC08",
-        "requirement": "E21の津波緊急（IR03）: P3-C5-E21-LOAD-T-v1のT1・T3を公開試験で、T2を統合担当の実走で検収する。固定群はEEW→通常運用の津波緊急→その他、同群はexpiresAt→createdAt→intent ID。緊急到着（設定で外へ出る緊急の到着。P4-NOTIFY-GATE-ABORT-001）で下位の試行をabortし、遅い成功で書き換えない。各初回待ち≤暫定1秒、隔離・期限切れを成功に数えない",
+        "requirement": "E21の津波緊急（IR03）: P3-C5-E21-LOAD-T-v1のT1・T3を公開試験で、T2を統合担当の実走で検収する。固定群はEEW→通常運用の津波緊急→その他、同群は通常運用のcriticalを先に、続いてexpiresAt→createdAt→intent ID。緊急到着（設定で外へ出る緊急の到着。P4-NOTIFY-GATE-ABORT-001）で下位の試行をabortし、遅い成功で書き換えない。各初回待ち≤暫定1秒、隔離・期限切れを成功に数えない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/units/notice-mark.ts"

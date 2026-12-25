@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "235457ea9b1dcc379c7a2fcc71a33bdb4778d38e",
-    "sha256": "dad70655a3bbccbe799a89c2ff4f06bc247936b6634159c37f8f086fb76495a2",
+    "sha256": "075d3de052603ca3d7c049fe65ad893352866dc422586de442622ad8f0072d67",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -71,7 +71,7 @@
         "id": "Q-SP-ORDER",
         "status": "closed",
         "source": "起草の前の確かめ 1（U-T と U-Q をまたぐ順序の約束）",
-        "closed": "約束は無い。(1) mailbox の順序領域は headType ごと（mailbox.ts:66〜:75 の blockedByEarlier、P2-A2-CLASSIFICATION〔p2-mailbox.json:371〕）。VTSE41 と VXSE53 は今も互いを拘束しない (2) P3-C3A-AC08（p3-execution-split.json:674）は順序を『同じ順序領域の入力の順』『owner 内の適用順』『publisher の公開順＝返信を受けた順』に分け、owner の間の途中の snapshot の列を求めない (3) 版の比べ（P3-REVISION-ORDER-001・P3-VERSION-MATERIAL-001）は unit の中だけ (4) U-Q の津波の付加文は自分の報の中の値（seismic-unit.ts:237）で、U-T の state を読まない (5) 戸口で順が漏れる所は通知の選び（notification-delivery.ts）: 群の順（:23 の rank）→ expiresAt → createdAt で選び、同じ群の音は鳴っている音に割り込まない（:66 は上位の群だけ）。U-Q・U-N・U-V の intent は群 other、U-T は警報以上への発令・引上げ・区域拡大だけ normalTsunamiEmergency で、注意報などは other（notice-mark.ts:97〜:100）。U-Q・U-T とも音の TTL は 60 秒で、createdAt は処理した時刻。したがって場所を分けると、同じ群の音と画面の更新の順が『受信順』から『処理の終わった順』に変わりうる（P3-SP-D-PLACE の場面 2、作者へ）",
+        "closed": "約束は無い。(1) mailbox の順序領域は headType ごと（mailbox.ts:66〜:75 の blockedByEarlier、P2-A2-CLASSIFICATION〔p2-mailbox.json:371〕）。VTSE41 と VXSE53 は今も互いを拘束しない (2) P3-C3A-AC08（p3-execution-split.json:674）は順序を『同じ順序領域の入力の順』『owner 内の適用順』『publisher の公開順＝返信を受けた順』に分け、owner の間の途中の snapshot の列を求めない (3) 版の比べ（P3-REVISION-ORDER-001・P3-VERSION-MATERIAL-001）は unit の中だけ (4) U-Q の津波の付加文は自分の報の中の値（seismic-unit.ts:237）で、U-T の state を読まない (5) 戸口で順が漏れる所は通知の選び（notification-delivery.ts）: 群の順（:23 の rank）→ 通常運用の critical → expiresAt → createdAt で選び、同じ群の音は鳴っている音に割り込まない（:66 は上位の群だけ）。U-Q・U-N・U-V の intent は群 other、U-T は警報以上への発令・引上げ・区域拡大だけ normalTsunamiEmergency で、注意報などは other（notice-mark.ts:97〜:100）。U-Q・U-T とも音の TTL は 60 秒で、createdAt は処理した時刻。したがって場所を分けると、同じ群の音と画面の更新の順が『受信順』から『処理の終わった順』に変わりうる（P3-SP-D-PLACE の場面 2、作者へ）",
         "remaining": "なし",
         "reason": "画面と音の出る順が変わる選択だけを作者へ戻すため"
       },
