@@ -815,7 +815,7 @@ const VIEW_LEVELS: ReadonlySet<SeismicIntensityItem["level"]> = new Set(["pref",
 // seismic-unit の factsOf と eventView を合わせた形（欄の順も同じ）。
 function quakeView(event: EarthquakeEvent): EarthquakeEventView {
   const hypocenter = newestOf(event, ["VXSE61", "VXSE53", "VXSE52"], (item) => item.hypocenter != null)?.hypocenter ?? null;
-  const facts = newestOf(event, ["VXSE53", "VXSE51"], (item) => item.intensity != null)?.intensity ?? null;
+  const facts = (newestOf(event, ["VXSE53"], (item) => item.intensity != null) ?? newestOf(event, ["VXSE51"], (item) => item.intensity != null))?.intensity ?? null;
   const comment = newestOf(event, ["VXSE53", "VXSE52"], () => true) ?? newestOf(event, ["VXSE51"], () => true);
   const tsunamiFamily = comment?.tsunamiComment == null ? null : comment.family === "VXSE61" ? null : comment.family;
   const originTimeRaw = newestOf(event, ["VXSE61", "VXSE53", "VXSE52"], (item) => item.hypocenter?.originTimeRaw != null)?.hypocenter?.originTimeRaw

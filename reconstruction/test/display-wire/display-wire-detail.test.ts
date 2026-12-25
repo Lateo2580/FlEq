@@ -171,6 +171,19 @@ describe("P4-DW-T06 acceptance: the detail parts", () => {
     expect(opened).toMatchObject({ kind: "ok", part: "event", id: heading.ref.id, omittedFields: [] });
   });
 
+  // acceptance: P4-NQ-T07 (h)（P4-NQ-AC05 (3)）。詳しい報の後に、発表の時刻が新しい震度速報（最大 3）を採っても、行の版で詳細が開く。
+  it("P4-NQ-T07 (h) opens the detail of a quake by the row's revision after a later VXSE51", () => {
+    const seismic = empty("seismic"), at = clock(Date.parse("2026-07-28T16:33:00+09:00"));
+    const detail = receiveQuake(seismic.units["U-Q"]!, decodeFixture("telegram-foundation/phase7_5_VXSE53_20260728162718_99e82c812e72"), at);
+    const state = receiveQuake(detail.state, decodeFixture("telegram-foundation/phase7_5_VXSE51_20260728162718_fd74a5616fbb",
+      (xml) => xml.replaceAll("2026-07-28T16:28:00+09:00", "2026-07-28T16:33:00+09:00").replace("<MaxInt>7<", "<MaxInt>3<")), at).state;
+    const owner: OwnerState = { ...seismic, units: { ...seismic.units, "U-Q": state } };
+    const index = ask(owner, { unit: "U-Q", part: "index", revision: String(state.contentRevision), page: 0 });
+    if (index.kind !== "ok" || index.part !== "index" || !("omitted" in index)) throw new Error("index");
+    const revision = createHash("sha256").update(JSON.stringify(toSeismicView(state).earthquakes[0]), "utf8").digest("hex");
+    expect(ask(owner, { unit: "U-Q", part: "event", id: index.entries[0].id, revision, page: 0 })).toMatchObject({ kind: "ok", part: "event" });
+  });
+
   // acceptance: P4-TSW-T04（P4-TSW-AC04 (3)）。津波情報から到達の字を受けた後も、送った予報の値の ref で区域の詳細が開き、同じ字を返す。
   it("P4-TSW-T04 opens the areas of a forecast whose arrivals came from VTSE51, by the ref that was sent", async () => {
     const urgent = empty("urgent");

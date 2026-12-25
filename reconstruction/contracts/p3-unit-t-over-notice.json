@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "aca5c2cfd0731031090efca4296766b1fb8df23a",
-    "sha256": "8fb9abfecb70c3056f94ba6900a4984c43237123852faf8ec0e99a591ff20fae",
+    "sha256": "54776b094d135290e21120a41691847f66b7e8efbe58c680ee9ae5dbd10ff8a2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -192,7 +192,7 @@
       "reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiUnitState"
     ],
     "publicFunctions": [
-      "reduceTsunamiUnit・tsunamiUnitCodec の signature を変えない。export を足さない。notice-mark.ts の failureNoticeId は now の後に任意の引数を 1 つ足すだけ（U-Q の reconstruction/src/units/seismic/seismic-unit.ts:1071 «d434ecb208890b40» と U-T の予報の呼び出しは渡さず、今の 5 要素の id のまま）"
+      "reduceTsunamiUnit・tsunamiUnitCodec の signature を変えない。export を足さない。notice-mark.ts の failureNoticeId は now の後に任意の引数を 1 つ足すだけ（U-Q の reconstruction/src/units/seismic/seismic-unit.ts:1093 «d434ecb208890b40» と U-T の予報の呼び出しは渡さず、今の 5 要素の id のまま）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -259,7 +259,7 @@
       },
       {
         "id": "P3-UTON-AC04",
-        "requirement": "型と保存（D-LEVEL=A かつ D-REPEAT=A のときだけ。D-REPEAT=B では観測の拒否は印を付けず、D-LEVEL=B では印の段は warning なので、どちらも info の印は作られない）: FailureMark の level を \"info\" | \"warning\" | \"critical\" にし（p2-shared-runtime.types.ts:149）、readFailureMarks の受ける段に info を足す（notice-mark.ts:193、U-T と U-Q が共用。U-Q の作る条件は warning か critical だけなので、U-Q は info の印を作らない、reconstruction/src/units/seismic/seismic-unit.ts:1069 «f2fd98258357885a»）。normal と cancel の印は今どおり読み戻しで invalid。保存の版は上げない（P3-UTON-D-VERSION=A）。失敗の通知の intent の読み戻しは、観測の source と段 info を今も受ける（変えない）。D-LEVEL=B か D-REPEAT=B では型と読み戻しを変えない",
+        "requirement": "型と保存（D-LEVEL=A かつ D-REPEAT=A のときだけ。D-REPEAT=B では観測の拒否は印を付けず、D-LEVEL=B では印の段は warning なので、どちらも info の印は作られない）: FailureMark の level を \"info\" | \"warning\" | \"critical\" にし（p2-shared-runtime.types.ts:149）、readFailureMarks の受ける段に info を足す（notice-mark.ts:193、U-T と U-Q が共用。U-Q の作る条件は warning か critical だけなので、U-Q は info の印を作らない、reconstruction/src/units/seismic/seismic-unit.ts:1091 «f2fd98258357885a»）。normal と cancel の印は今どおり読み戻しで invalid。保存の版は上げない（P3-UTON-D-VERSION=A）。失敗の通知の intent の読み戻しは、観測の source と段 info を今も受ける（変えない）。D-LEVEL=B か D-REPEAT=B では型と読み戻しを変えない",
         "evidenceRefs": [
           "reconstruction/contracts/p2-shared-runtime.types.ts",
           "reconstruction/src/units/notice-mark.ts",

@@ -51,6 +51,15 @@ function chain(files: readonly string[], state = emptyState()): SeismicUnitStep[
   for (const file of files) { const step = send(state, file); steps.push(step); state = step.state; }
   return steps;
 }
+// 音の期限（60 秒）の内に続けて受ける（待ちが残る事を見る列）。
+function quick(files: readonly string[], delivered = false): SeismicUnitStep[] {
+  const steps: SeismicUnitStep[] = [];
+  for (const [index, file] of files.entries()) {
+    const state = steps.at(-1)?.state ?? emptyState();
+    steps.push(send(delivered ? { ...state, intents: [] } : state, file, undefined, Date.parse("2026-07-28T16:28:00+09:00") + index * 7_000));
+  }
+  return steps;
+}
 const facts = (state: SeismicUnitState) => {
   const view = viewOf(state);
   return view == null ? null : { origin: view.originTimeRaw, hypocenter: view.hypocenter, intensity: view.intensity,
@@ -709,8 +718,8 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
   // acceptance: Q-NOTICE の地震分（AC08）。
   it("P3-C7-T07 acceptance / AC08: opportunities, level formula, replacement, body, capacity, intentUpdate, training, recovery", () => {
     const series = chain([F.s51a, F.s51b, F.s51c, F.s51d, F.s53a, F.s53b, F.s62, F.s61]);
-    // 報自身の震度で決める: 震度 7 の震度速報・震源震度情報は critical（P3-QC-AC06）、20:30 の VXSE61 は normal、長周期階級 4 は critical。
-    expect(series.map((step) => levels(step)[0])).toEqual([...Array(7).fill("desktop:critical"), "desktop:normal"]);
+    // 震度 7 の報は、最初と、5 弱以上の区域が増えた 2 通目だけ critical（P3-QC-AC06、P4-NQ-AC04）。20:30 の VXSE61 は normal、長周期階級 4 は critical。
+    expect(series.map((step) => levels(step)[0])).toEqual(["critical", "critical", ...Array(4).fill("normal"), "critical", "normal"].map((level) => `desktop:${level}`));
     expect(series[7].intents.map((item) => [item.payload.title, item.payload.body]))
       .toEqual([["顕著な地震の震源要素更新のお知らせ", "熊本県熊本地方 / M7.1"], ["顕著な地震の震源要素更新のお知らせ", "熊本県熊本地方 / M7.1"]]);
     expect(series[5].intents[0].payload.body).toBe("熊本県熊本地方 / M7.1 / 最大震度7");
@@ -729,15 +738,16 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     const sameFacts = send(first53, F.s53a, (xml) => sentLater(xml.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")));
     expect(decision(sameFacts)).toMatchObject({ decision: "changed", change: "revisionOnly" });
     expect(sameFacts.intents.map((item) => [item.payload.level, item.payload.title, item.payload.body.startsWith("訂正: ")]))
-      .toEqual([["critical", "[訂正] 震源・震度情報", true], ["critical", "[訂正] 震源・震度情報", true]]);
+      .toEqual([["normal", "[訂正] 震源・震度情報", true], ["normal", "[訂正] 震源・震度情報", true]]);
     // 取消: active だった family だけ。未受信の取消は作らない。
     expect(send(emptyState(), "synthetic_VXSE53_cancel").intents).toEqual([]);
     const cancel = send(series[5].state, "synthetic_VXSE53_cancel");
     expect(cancel.intents.map((item) => [item.payload.level, item.payload.title, item.payload.body]))
       .toEqual([["cancel", "[取消] 震源・震度情報（熊本県熊本地方 16:35 発表）", "熊本県熊本地方 16:35 発表の震源・震度情報を取り消しました"], ["cancel", "[取消] 震源・震度情報（熊本県熊本地方 16:35 発表）", "熊本県熊本地方 16:35 発表の震源・震度情報を取り消しました"]]);
-    // 置換（P3-C7-REPLACEMENT=A）: 同じ event・系統・channel の古い pending を置き換える。長周期は別系統。
+    // 置換（P3-C7-REPLACEMENT=A）: 同じ event・系統・channel の古い pending を置き換える。長周期は別系統。待っている critical の音は残る（P4-NQ-AC02、音の期限の 60 秒の内に受ける）。
     const pendingOf = (state: SeismicUnitState) => pending(state).map((item) => `${item.subject.split("/")[1]}:${item.channel}`);
-    expect(pendingOf(series[6].state)).toEqual(["VXSE53:desktop", "VXSE53:sound", "VXSE62:desktop", "VXSE62:sound"]);
+    expect(pendingOf(quick([F.s51a, F.s51b, F.s51c, F.s51d, F.s53a, F.s53b, F.s62]).at(-1)!.state))
+      .toEqual(["VXSE51:sound", "VXSE53:desktop", "VXSE53:sound", "VXSE62:desktop", "VXSE62:sound"]);
     // VXSE53 の取消は pending の VXSE51 の震度 7 の通知を消さない。
     const with51 = send(first53, F.s51a, (xml) => xml.replace(/2026-07-28T16:28:00\+09:00/g, "2026-07-28T16:33:00+09:00")).state;
     const fresh51 = send(emptyState(), F.s51d).state;
@@ -785,15 +795,15 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     // 復元直後の続報は復元した state との差で決める（同じ報は duplicate で鳴らさない）。
     const restored = reduceSeismicUnit(emptyState(), { kind: "restore", persisted: seismicUnitCodec.encode(first53), clock: clock(reported + 1) }).state;
     expect(send(restored, F.s53a).intents).toEqual([]);
-    expect(levels(send(restored, F.s53b))).toEqual(["desktop:critical", "sound:critical"]);
+    expect(levels(send(restored, F.s53b))).toEqual(["desktop:normal", "sound:normal"]);
   });
 
   // corpusHistory: expectedDecisions の 14 step・O07:1〜4・E13（AC10）。
   it("P3-C7-T09 corpusHistory / AC10: O01:49-55, O02:26-38, O07:1-5 and the E13 population", () => {
     const o01 = replay("O01", 49, 55);
-    // :52 の震度 7 の訂正は critical（P3-QC-AC06）。:53 の取消は同じ subject の pending を両 channel とも置き換える。
-    expect(o01[3].intents.map((item) => [item.payload.level, item.payload.title])).toEqual([["critical", "[訂正] 震源・震度情報"],
-      ["critical", "[訂正] 震源・震度情報"]]);
+    // :52 の震度 7 の訂正は、:51 から強くも広くもなっていないので normal（P4-NQ-AC04）。:53 の取消は同じ subject の pending を両 channel とも置き換える。
+    expect(o01[3].intents.map((item) => [item.payload.level, item.payload.title])).toEqual([["normal", "[訂正] 震源・震度情報"],
+      ["normal", "[訂正] 震源・震度情報"]]);
     expect(pending(o01[4].state).map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);
     // P3-QC-AC07: 全部の寄与が取消になった地震は取消の印を付けて一覧に残り、24 時間の件数から引く。
     expect(toSeismicView(o01[4].state).earthquakes).toMatchObject([{ sources: [], cancelledSummary: { hypocenterName: "熊本県熊本地方" } }]);
@@ -1061,6 +1071,17 @@ describe("P3-CURRENCY-COVERAGE-001 U-Q", () => {
       expect(again.confirmationEvidence).toEqual([]);
       expect(again.state).toBe(refused.state);
     }
+  });
+
+  // 受入条件 P4-NQ-T06 (e)（P4-NQ-AC04 (3)）: 断った報の知らせは、続報として軽くする前の、その報自身の段。
+  it("P4-NQ-T06 (e) acceptance / P4-NQ-AC04 (3): a refused follow-up of the same strength still warns at the report's own level", () => {
+    const strong = (at: string, headline = "") => decodeFixture("32-35_04_04_240613_VXSE53", (xml) => replaceTag("MaxInt", "5-")(xml)
+      .replaceAll(T53, at).replace("<InfoType>発表<", at === T53 ? "<InfoType>発表<" : "<InfoType>訂正<").replace(/<Headline>\s*<Text>/, `<Headline><Text>${headline}`));
+    const first = receive(emptyState(), strong(T53), atOf(T53)).state, next = "2010-01-25T16:20:00+09:00";
+    expect(levels(receive(first, strong(next), atOf(next)))).toEqual(["desktop:normal", "sound:normal"]);
+    const refused = receive(crowd(first, 5_000, Date.parse(T53)), strong(next, "長".repeat(15_000)), atOf(next));
+    expect(refused.diagnostics.map((item) => item.reason)).toEqual(["capacityRejected"]);
+    expect(notices(refused.state).map((item) => item.payload.level)).toEqual(["critical", "critical"]);
   });
 
   // P3-NL-AC05 (2): 終端記録の予算（131,072）は無くなったので、昇格の失敗警報が軽い失敗警報を置き換えて入る行だけを残す。
@@ -1430,4 +1451,86 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting critical quake notice stays thr
   // 記録の期限の 10 秒前に届いた速報の重い通知は、記録の期限切れで両方とも外れる。
   const late = send(emptyState(), F.s51a, undefined, T + 24 * HOUR - 10_000);
   expect([queued(late), queued(reduceSeismicUnit(late.state, { kind: "deadline", clock: clock(T + 24 * HOUR) }))]).toEqual([["desktop:critical", "sound:critical"], []]);
+});
+
+describe("P4-NOTICE-QUEUE-001 の発注 3（U-Q）", () => {
+  const T = Date.parse("2026-07-28T16:31:00+09:00"), queued = (step: SeismicUnitStep) => pending(step.state).map((item) => `${item.channel}:${item.payload.level}`);
+  // s53a の送信は 07:31:48Z。震度速報の送信の時刻と最大震度（全体）を替える。
+  const flash = (sent: string, maxInt: string, more: (xml: string) => string = (xml) => xml) => (xml: string) =>
+    more(replaceTag("MaxInt", maxInt)(xml.replace(/<DateTime>[^<]*</, `<DateTime>2026-07-28T${sent}Z<`)));
+  const correct = (xml: string) => xml.replace("<InfoType>発表<", "<InfoType>訂正<");
+  const recovered = (state: SeismicUnitState, file: string, headType: string, transform: (xml: string) => string, at: number) =>
+    receive(state, decodeXml(transform(fixtureXml(file)), headType, undefined, "recovery"), clock(at));
+
+  // 受入条件 P4-NQ-T06（P4-NQ-AC04、(e) は容量の試験の組の中）。
+  it("P4-NQ-T06 acceptance / P4-NQ-AC04: only a stronger or wider quake report keeps the critical level", () => {
+    // (a) 熊本の 8 通。前の通知が待ったままでも、出し終えた後でも同じ。
+    for (const delivered of [false, true])
+      expect(quick([F.s51a, F.s51b, F.s51c, F.s51d, F.s53a, F.s53b, F.s62, F.s61], delivered).map((step) => step.intents[1].payload.level))
+        .toEqual(["critical", "critical", "normal", "normal", "normal", "normal", "critical", "normal"]);
+    // (b) 最大震度だけが上がった報と、4 だった区域が 5 弱になった報（区域の番号は増えない）。
+    const area740 = (xml: string) => xml.replace(/(<Code>740<[^>]*>\s*<MaxInt>)5-/, (_, head: string) => `${head}4`);
+    expect(area740(fixtureXml(F.s53a))).not.toBe(fixtureXml(F.s53a));
+    for (const lower of [replaceTag("MaxInt", "6+"), area740])
+      expect(levels(send(send(emptyState(), F.s53a, lower).state, F.s53a, sentLater))).toEqual(["desktop:critical", "sound:critical"]);
+    // (c) 取り直しで採った値とは比べない。詳しい報だけを取り消した後は、残った速報の値と比べる。
+    const missed = recovered(emptyState(), F.s51c, "VXSE51", (xml) => xml, T).state;
+    expect(levels(send(missed, F.s51d))).toEqual(["desktop:critical", "sound:critical"]);
+    const left = send(chain([F.s51d, F.s53a]).at(-1)!.state, "synthetic_VXSE53_cancel").state;
+    expect(levels(send(left, F.s53b, (xml) => xml.replaceAll("2026-07-28T16:35:00+09:00", "2026-07-28T16:40:00+09:00")))).toEqual(["desktop:normal", "sound:normal"]);
+    // (d) 最大 7 の待ちが残る間の、6 弱へ下がった報と、震源の名前を直した同じ強さの訂正: 重い音は残り、デスクトップ通知は新しい報の 1 件。
+    const first = send(emptyState(), F.s53a, undefined, T).state;
+    const weaker = (xml: string) => sentLater(replaceTag("MaxInt", "6-")(xml));
+    const renamed = (xml: string) => correct(sentLater(xml.replace("<Name>熊本県熊本地方</Name>", "<Name>別の震央</Name>")));
+    for (const [change, body] of [[weaker, "熊本県熊本地方 / M7.1 / 最大震度6弱"], [renamed, "訂正: 別の震央 / M7.1 / 最大震度7"]] as const) {
+      const after = send(first, F.s53a, change, T + 20_000);
+      expect(queued(after)).toEqual(["sound:critical", "desktop:normal", "sound:normal"]);
+      expect(pending(after.state).filter((item) => item.channel === "desktop").map((item) => item.payload.body)).toEqual([body]);
+    }
+    // 速報だけの取消で、速報の重い音は消える（詳しい報が 5 弱以上のまま残っていても）。
+    const both = send(send(emptyState(), F.s51d, undefined, T).state, F.s53a, undefined, T + 20_000);
+    expect(queued(both)).toEqual(["sound:critical", "desktop:normal", "sound:normal"]);
+    expect(queued(receive(both.state, decodeXml(fixtureXml("synthetic_VXSE53_cancel"), "VXSE51"), clock(T + 40_000))))
+      .toEqual(["desktop:normal", "sound:normal", "desktop:cancel", "sound:cancel"]);
+    // 記録が退去した後に、待っている重い音を作った版をもう一度採っても、同じ id の普通の音を足さず、保存を読み戻せる。
+    const again = send(send({ ...first, earthquakes: [] }, F.s51d, undefined, T + 10_000).state, F.s53a, undefined, T + 20_000);
+    expect(queued(again)).toEqual(["sound:critical", "sound:critical", "desktop:normal"]);
+    expect(seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(again.state))) as JsonValue).kind).toBe("restored");
+  });
+
+  // 受入条件 P4-NQ-T07（P4-NQ-AC05・AC04・AC02、(h) は display-wire-detail.test.ts）。
+  it("P4-NQ-T07 acceptance / P4-NQ-AC05: a VXSE51 sent after the VXSE53 notifies by its own value and leaves the row", () => {
+    const detail = (maxInt: string) => send(emptyState(), F.s53a, replaceTag("MaxInt", maxInt), T).state;
+    // (a) 28 秒後に送信された速報。発表の時刻は、詳しい報より古い字と新しい字の両方。(e) 同じ速報の受け直しでは知らせない。
+    const light = detail("2");
+    expect(facts(light)).toMatchObject({ intensity: { maxInt: { value: 2 } }, commentFamily: "VXSE53" });
+    for (const minute of ["28", "32"]) {
+      const report = flash("07:32:16", "3", (xml) => xml.replaceAll("2026-07-28T16:28:00+09:00", `2026-07-28T16:${minute}:00+09:00`));
+      const late = send(light, F.s51a, report, T + 28_000);
+      expect(late.intents.map((item) => [item.channel, item.payload.level, item.payload.body])).toEqual([["desktop", "normal", "最大震度3"], ["sound", "normal", "最大震度3"]]);
+      expect(decision(late)).toMatchObject({ decision: "changed", change: "revisionOnly" });
+      expect(facts(late.state)).toEqual(facts(light));
+      expect(send(late.state, F.s51a, report, T + 30_000).intents).toEqual([]);
+    }
+    // (c) 同じ秒と 1 秒前に送信された速報は、訂正でも知らせない。
+    for (const [sent, more] of [["07:31:48", undefined], ["07:31:47", undefined], ["07:31:47", correct]] as const) {
+      const early = send(light, F.s51a, flash(sent, "3", more), T + 28_000);
+      expect([early.intents, facts(early.state)]).toEqual([[], facts(light)]);
+    }
+    // (d) 発表の時刻が同じ分で、送信だけが後の速報。待っていた最大 4 の詳しい報の通知も残る。
+    const same = send(detail("4"), F.s51d, flash("07:32:16", "3"), T + 28_000);
+    expect(queued(same)).toEqual(["desktop:warning", "sound:warning", "desktop:normal", "sound:normal"]);
+    // (b)(f) 前の値より弱くても 5 弱以上なら重い。重い待ちは両方残り、速報の訂正は速報の待ちだけに、詳しい報は両方に効く。
+    const strong = send(detail("7"), F.s51a, flash("07:32:00", "5+"), T + 10_000);
+    expect(queued(strong)).toEqual(["desktop:critical", "sound:critical", "desktop:critical", "sound:critical"]);
+    const unknown = send(strong.state, F.s51a, flash("07:32:10", "不明", correct), T + 20_000);
+    expect(queued(unknown)).toEqual(["desktop:critical", "sound:critical", "sound:critical", "desktop:info", "sound:info"]);
+    expect(queued(send(unknown.state, F.s51a, flash("07:32:20", "3", correct), T + 30_000)))
+      .toEqual(["desktop:critical", "sound:critical", "desktop:normal", "sound:normal"]);
+    expect(queued(send(strong.state, F.s53b, replaceTag("MaxInt", "4"), T + 20_000))).toEqual(["desktop:warning", "sound:warning"]);
+    // (g) 取り直しで採った後の速報は知らせず、詳しい報を取り消すと行は速報の値になる。
+    const caught = recovered(light, F.s51a, "VXSE51", flash("07:32:16", "3"), T + 28_000);
+    expect([caught.intents, caught.state.intents, decision(caught).decision]).toEqual([[], light.intents, "changed"]);
+    expect(viewOf(send(caught.state, "synthetic_VXSE53_cancel", undefined, T + 40_000).state)!.intensity!.maxInt).toMatchObject({ value: 3 });
+  });
 });

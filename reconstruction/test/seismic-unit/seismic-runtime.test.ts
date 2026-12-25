@@ -266,7 +266,7 @@ describe("P3-UNIT-Q-001 U-Q through the composition root", () => {
     expect(second.unit("U-Q").intents.filter((item) => !known.has(item.id))).toEqual([]);
     await report(second, "synthetic_VXSE53_correction", tick(1_000));
     expect(second.unit("U-Q").intents.filter((item) => !known.has(item.id)).map((item) => [item.payload.level, item.payload.title]))
-      .toEqual([["critical", "[訂正] 震源・震度情報"], ["critical", "[訂正] 震源・震度情報"]]);
+      .toEqual([["normal", "[訂正] 震源・震度情報"], ["normal", "[訂正] 震源・震度情報"]]); // 復元の後の同じ値の訂正は普通の段（P4-NQ-AC04）
     expect(second.failures).toEqual([]);
 
     // U-E・U-T・U-Q の同時 dirty: urgent の 3 unit は別々の書込み権を持つ（P3-C7-WRITE-RIGHT、P3-UNIT-WRITE-RIGHT-001）。
