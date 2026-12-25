@@ -4,7 +4,7 @@
 // TerminalReport は owner が decode した報から作り、inputDone の返信と、取り直しの採用の返信（P4-TERMINAL-RECOVERED-WARNING-001）で publisher へ運ぶ（P3-TO-D-MATERIAL）。state・codec・view・診断・通知の payload に入れない。
 
 import type { Operation } from "./p1-parser-boundary.types";
-import type { EewLogField } from "./p3-cli-repl.types";
+import type { EewLogField, OwnerFault } from "./p3-cli-repl.types";
 import type { RuntimeUnitId } from "./p2-shared-runtime.types";
 
 // Control と Head の共通の欄（P3-TO-AC01 (3)）。controlTitle は Control/Title、title は Head/Title。
@@ -109,4 +109,6 @@ export type TerminalControl = Readonly<{
   setEewLog: (enabled: boolean, fields: Readonly<Partial<Record<EewLogField, boolean>>>) => void;
   clear: () => void;
   promptLabel: (clockMode: "elapsed" | "clock" | "uptime") => string;
+  // P4-RF-AC05 (7): promptLabel が最後に返した字に出ている停止・無応答。無ければ null。字の「停止」では電文の字と見分けられない（台帳 236）。
+  promptFault: () => Pick<OwnerFault, "place" | "kind"> | null;
 }>;

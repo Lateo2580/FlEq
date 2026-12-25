@@ -264,8 +264,6 @@ it("P2-A3-T11 contractBoundary / R34: unavailable desktop is skipped from first 
   expect(fake.attempts).toEqual([]);
   const expiresAt = h.unit("U-E").intents[0].expiresAt;
   now = at(expiresAt - at(0).wallTimeMs);
-  // As the host does on each tick: the tick is the liveness answer (P2-A10-AC13), so the mailbox reports no stall.
-  root.mailbox.recordWorkerResponse(now.monotonicMs);
   root.tick(now);
   await h.settle();
   expect(fake.attempts).toEqual([]);
@@ -529,7 +527,6 @@ it("P3-CC-T15 contractBoundary / AC04(2)・AC08(10): a stamped desktop keeps its
   expect(pendingOf(r.h.unit("U-T"), b, "sound")).toBe(waiting.sound);
   expect(r.h.root.state.notificationDeadlines.desktop[key]).toEqual(deadline);
   r.set({ wallTimeMs: r.now.wallTimeMs - 30_000, monotonicMs: deadline.expiresAtMonotonicMs });
-  r.h.root.mailbox.recordWorkerResponse(r.now.monotonicMs);
   r.h.root.tick(r.now);
   await r.h.settle();
   // P3-NL-AC05 (1): 期限切れの intent は intents から外れる。
@@ -592,7 +589,7 @@ async function restoredEew(config: Awaited<ReturnType<typeof settings>>, start: 
   await startHarness(h, "k9", now, false);
   expect(h.root.state.mirror["U-E"].pendingIntents).toHaveLength(2);
   const probe = async (clock = now) => { h.root.dispatch({ kind: "notificationProbeCompleted", channels: idleChannels, clock }); await h.settle(); };
-  const tick = async (clock: ClockReading) => { now = clock; h.root.mailbox.recordWorkerResponse(clock.monotonicMs); h.root.tick(clock); await h.settle(); };
+  const tick = async (clock: ClockReading) => { now = clock; h.root.tick(clock); await h.settle(); };
   const lines = async () => { await h.root.diagnostics.flush();
     return (await h.root.readDiagnostics({ limit: 100 })).records.filter((item) => item.reason === "notificationExpiredClockUnverified"); };
   return { h, fake, probe, tick, lines, set: (clock: ClockReading) => { now = clock; }, restoredIds: h.root.state.mirror["U-E"].pendingIntents.map((item) => item.id) };
@@ -1140,7 +1137,7 @@ describe("P4-EEW-T01 acceptance / P4-EEW-AC01 (7): a cancel at full notification
     await h.settle();
     const r = { h, fake, seeds, get now() { return now; }, set(time: ClockReading) { now = time; } };
     const tick = async (ms: number) => {
-      r.set({ wallTimeMs: report + ms, monotonicMs: ms }); r.h.root.mailbox.recordWorkerResponse(ms); r.h.root.tick(r.now); await r.h.settle();
+      r.set({ wallTimeMs: report + ms, monotonicMs: ms }); r.h.root.tick(r.now); await r.h.settle();
     };
     await submit(r.h, ccEnvelope(r.now, "VXSE43", live));
     const desktop = r.h.unit("U-E").intents.find((item) => item.channel === "desktop")!;

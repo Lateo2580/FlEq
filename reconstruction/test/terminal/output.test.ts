@@ -5,7 +5,7 @@ import type { OwnerReply } from "../../contracts/p3-execution-split.types";
 import { createRenderer } from "../../src/terminal/format";
 import type { TerminalBatch, TerminalUnit } from "../../src/terminal/format";
 import { createTerminalOutput, estimate } from "../../src/terminal/output";
-import { at, harness, reportOf } from "./terminal-fixture";
+import { at, eewOutcome, eewUnits, harness, inputDoneOf, reportOf } from "./terminal-fixture";
 
 const MIB = 1024 * 1024;
 // 返事を返さない writer。release で 1 回分ずつ返す（試験の writer は main で動く、AC02 (5)）。
@@ -24,43 +24,84 @@ const inputDone = (terminal: TerminalReport): Extract<OwnerReply, { kind: "input
 });
 
 describe("P3-TO-T06 列の上限（O02、AC02 (3)・AC08 (1)）", () => {
-  it("電文と REPL の返事を交互に 1 MiB を越えて積むと、古い単位から落とし、書き出しの頭に省いた件数が出る", async () => {
-    const writer = heldWriter();
-    const terminal = createTerminalOutput({ write: writer.write });
-    const quake = reportOf("32-35_01_03_240613_VXSE53.xml", "U-Q");
-    const reply = (index: number) => `  返事 ${index} ${"x".repeat(8 * 1024)}`;
-    const pushed: TerminalUnit[] = [];
-    let queued = 0;
-    for (let index = 0; queued <= 2 * MIB; index += 1) {
-      // 積む呼び出しは同期で戻る（Promise を返さない）。
-      expect(index % 2 === 0 ? terminal.sink.inputDone(inputDone(quake)) : terminal.line(reply(index))).toBeUndefined();
-      const unit: TerminalUnit = index % 2 === 0 ? { kind: "report", report: quake, prompt: null } : { kind: "line", text: reply(index) };
-      pushed.push(unit);
-      queued += estimate(unit);
-    }
-    // 最初の 1 単位だけが送られて返事待ち。残りは列に積まれたまま。
-    expect(writer.batches.map((batch) => batch.units.length)).toEqual([1]);
-    const held = terminal.held();
-    for (let round = 0; round < 1000 && writer.batches.length > 0; round += 1) {
-      const from = writer.batches.length;
-      writer.release();
-      if (writer.batches.length === from) break;
-    }
-    const [first, second, ...rest] = writer.batches;
-    const written = [first, second, ...rest].flatMap((batch) => batch.units);
-    const dropped = second.dropped;
-    // 列の中身は 1 MiB を越えない（送った後に積まれた分の見積もりの合計）。
-    expect([second, ...rest].flatMap((batch) => batch.units).reduce((total, unit) => total + estimate(unit), 0)).toBeLessThanOrEqual(MIB);
-    expect(rest.every((batch) => batch.dropped === 0)).toBe(true);
-    expect(dropped).toBeGreaterThan(0);
-    expect(dropped + written.length).toBe(pushed.length);
-    // 落ちたのは種類によらず古い順（最初の 1 単位は送り済み）。
-    expect(written).toEqual([pushed[0], ...pushed.slice(dropped + 1)]);
-    // 落とした枠は詰まっている間も参照を残さず（列が持つのは後で書いた単位だけ）、送り終えた後は何も持たない。
-    expect([held, terminal.held()]).toEqual([written.length - 1, 0]);
-    const text = createRenderer(0).render(second);
-    expect(text.split("\n")[0]).toBe(`（表示が間に合わなかったため、${dropped} 件の表示を省きました）`);
-    await terminal.close();
+  // P4-TOUT-T07 acceptance / P4-TOUT-AC05: 緊急地震速報・津波・地震と、気象・返事を混ぜて積む。先頭の 1 行だけが送られて返事待ち。
+  const [eew] = eewUnits(["77_01_01_240613_VXSE45.xml"])[0];
+  const quake = reportOf("32-35_01_03_240613_VXSE53.xml", "U-Q"), wave = reportOf("32-39_11_02_250206_VTSE41.xml", "U-T"), weather = reportOf("18_00_01_260830_VPWW55_fukui_L5.xml", "U-W");
+  const long = (report: TerminalReport, id: string): TerminalReport => ({ ...report, head: { ...report.head, headline: `${id}${"x".repeat(8 * 1024)}` } });
+  function mixed() {
+    const writer = heldWriter(), terminal = createTerminalOutput({ write: writer.write });
+    const kept: TerminalUnit[] = [], others: TerminalUnit[] = [], pushed: TerminalUnit[] = [];
+    const add = (to: TerminalUnit[], unit: TerminalUnit) => { to.push(unit); pushed.push(unit); };
+    const report = (to: TerminalUnit[], value: TerminalReport) => { terminal.sink.inputDone(inputDone(value)); add(to, { kind: "report", report: value, prompt: null }); };
+    terminal.line("先頭");
+    return { writer, terminal, kept, others, pushed,
+      wave: (id: string) => { report(kept, long(wave, id)); },
+      quake: (id: string) => { report(kept, long(quake, id)); },
+      weather: (id: string) => { report(others, long(weather, id)); },
+      reply: (id: string, size = 8 * 1024) => { const text = `${id}${"y".repeat(size)}`; expect(terminal.line(text)).toBeUndefined(); add(others, { kind: "line", text }); },
+      eew: () => {
+        if (eew.kind !== "eew") throw new Error(eew.kind);
+        terminal.sink.inputDone(inputDoneOf("eew", null, [eewOutcome(eew.subject)]));
+        add(kept, { ...eew, nowMs: expect.any(Number) as never });
+      },
+      // 返事を全部返し、先頭の 1 行の後に出た単位と省いた件数を返す。
+      flush: () => {
+        for (let from = 0; from !== writer.batches.length;) { from = writer.batches.length; writer.release(); }
+        const [first, ...rest] = writer.batches, written = rest.flatMap((batch) => batch.units);
+        expect(first.units).toEqual([{ kind: "line", text: "先頭" }]);
+        // 列の中身は 1 MiB を越えず、件数は次の書き出しの頭にだけ載る。落とした単位と送り終えた単位は参照を残さない。
+        expect(written.reduce((total, unit) => total + estimate(unit), 0)).toBeLessThanOrEqual(MIB);
+        expect(rest.slice(1).every((batch) => batch.dropped === 0)).toBe(true);
+        expect(rest[0].dropped + written.length).toBe(pushed.length);
+        expect(terminal.held()).toBe(0);
+        expect(createRenderer(0).render(rest[0]).split("\n")[0]).toBe(`（表示が間に合わなかったため、${rest[0].dropped} 件の表示を省きました）`);
+        return written;
+      } };
+  }
+
+  it("1 MiB を越えると気象の報と返事が種類によらず古い順に落ち、緊急地震速報・津波・地震は全部残って、届いた順に出る", async () => {
+    const m = mixed();
+    m.eew();
+    for (let index = 0; index < 40; index += 1) { m.weather(`w${index}`); if (index % 4 === 0) m.wave(`t${index}`); m.reply(`r${index}`); m.quake(`q${index}`); }
+    const held = m.terminal.held(), written = m.flush();
+    expect(held).toBe(written.length);
+    const left = written.length - m.kept.length;
+    expect(left).toBeGreaterThan(0);
+    expect(left).toBeLessThan(m.others.length);
+    const gone = new Set(m.others.slice(0, m.others.length - left));
+    expect(written).toEqual(m.pushed.filter((unit) => !gone.has(unit)));
+    await m.terminal.close();
+  });
+
+  it("「ほか」を全部落としても足りなければ 3 分野の古い順に落ち、3 分野で埋まった列に入れた返事はそれだけが落ちる", async () => {
+    const m = mixed();
+    m.eew();
+    m.weather("w");
+    for (let index = 0; index < 80; index += 1) { m.quake(`q${index}`); m.wave(`t${index}`); }
+    // 3 分野の 1 報より大きくして、残りの隙間に入らないようにする。
+    m.reply("r", 64 * 1024);
+    const written = m.flush();
+    expect(written.length).toBeGreaterThan(0);
+    expect(written).toEqual(m.kept.slice(-written.length));
+    await m.terminal.close();
+  });
+
+  it("津波の処理できなかった電文の表示は残り、南海トラフの処理できなかった電文の表示は先に落ちる", async () => {
+    const m = mixed();
+    const card = (unit: "U-T" | "U-N", headType: string) => {
+      const shown = { kind: "unreadable", inputId: unit, headType, operation: "normal", receivedAt: 0, reason: "requiredStructureInvalid", title: null, headline: null,
+        reportDateTimeRaw: null, rawCut: false, count: 1, hasRaw: true } as const;
+      const shared = { semanticRevision: "", contentRevision: "", subjects: [], unreadableCards: [shown] }, none = { items: [], omitted: 0 };
+      const view = unit === "U-T" ? { ...shared, unit, forecasts: [], observations: [], closedObservations: { normal: none, training: none, test: none } } : { ...shared, unit, currents: [], information: [] };
+      m.terminal.sink.inputDone(inputDoneOf(unit, null, [], [{ unit, persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null },
+        pendingIntents: null, losses: null, view }]));
+      m.pushed.push({ kind: "unreadable", card: shown, prompt: null });
+    };
+    card("U-T", "VTSE41");
+    card("U-N", "VYSE50");
+    for (let index = 0; index < 140; index += 1) m.reply(`r${index}`);
+    expect(m.flush().flatMap((unit) => unit.kind === "unreadable" ? [unit.card.headType] : [])).toEqual(["VTSE41"]);
+    await m.terminal.close();
   });
 
   it("1 MiB より大きい 1 つの返事は積まずに数え、前に積んだ単位は落とさない", async () => {
@@ -90,6 +131,23 @@ describe("P3-TL8-T04 列が覚えた全国の集約通報の単位を落とし�
     terminal.sink.inputDone(inputDone(report));
     writer.release();
     expect(writer.batches.map((batch) => [batch.dropped, batch.units.map((unit) => unit.kind)])).toEqual([[0, ["line"]], [1, ["line"]], [0, ["report"]]]);
+    await terminal.close();
+  });
+
+  it("P4-TOUT-T07 / P4-TOUT-AC05 (4): 列の途中から落ちた後も、次の同じ報は出る", async () => {
+    const writer = heldWriter();
+    const terminal = createTerminalOutput({ write: writer.write });
+    const report = reportOf("15_18_01_250630_VPWS50.xml", "U-W"), quake = reportOf("32-35_01_03_240613_VXSE53.xml", "U-Q");
+    terminal.line("a");
+    for (const next of [quake, report, quake]) terminal.sink.inputDone(inputDone(next));
+    // 地震の 2 報と合わせてちょうど 1 MiB の行（kind・text の鍵と入れ物で 20 byte）。
+    terminal.line("y".repeat(MIB - 20 - 2 * estimate({ kind: "report", report: quake, prompt: null })));
+    terminal.sink.inputDone(inputDone(report));
+    writer.release();
+    writer.release();
+    writer.release();
+    const sent = writer.batches.slice(1);
+    expect([sent[0].dropped, sent.flatMap((batch) => batch.units.map((unit) => unit.kind === "report" ? unit.report.head.headType : unit.kind))]).toEqual([2, ["VXSE53", "VXSE53", "VPWS50"]]);
     await terminal.close();
   });
 });

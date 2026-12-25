@@ -467,7 +467,6 @@ it("B03 contractBoundary / AC07: the 1-second tick completes silent mailbox diag
   expect(records.filter((event) => event.reason === "diagnosticQueueOverflow")).toHaveLength(1);
   expect(records.filter((event) => event.reason === "mailboxStalled")).toEqual([
     expect.objectContaining({ component: "mailbox", timestamp: 1_800_000_005_000, runId, durationMs: 5_000 }),
-    expect.objectContaining({ component: "mailbox.worker", timestamp: 1_800_000_005_000, runId, durationMs: 5_000 }),
   ]);
   expect(records.every((event) => event.runId === runId)).toBe(true);
 });
@@ -865,15 +864,15 @@ it("I04 contractBoundary / AC07: append, daily unlink and query read failures re
     await h.root.diagnostics.flush();
     if (stage === "readFile") await expect(h.root.readDiagnostics({ limit: 256 })).rejects.toThrow("diagnostic sink unavailable");
     expect(h.lines.get(path)!.startsWith(saved)).toBe(true);
-    expect(h.root.diagnostics.droppedCounts().ERROR).toBe(stage === "append" ? 1 : 0);
+    expect(h.root.diagnostics.droppedCounts().ERROR).toBe(stage === "readFile" ? 0 : 1); // P4-TOUT-AC01 (8)
     h.fault.appendError = null;
     h.fault.unlink = h.fault.logRead = false;
-    expect(h.root.enqueueDiagnostic(event).kind).toBe(stage === "append" ? "accepted" : "dropped"); await h.root.diagnostics.flush();
+    expect(h.root.enqueueDiagnostic(event).kind).toBe("accepted"); await h.root.diagnostics.flush();
     h.lines.set(path, h.lines.get(path)! + '{"timestamp":');
     const retained = h.lines.get(path);
     const restarted = new PersistentDiagnosticSink(h.config.diagnosticDirectory, h.logs, () => h.clock().wallTimeMs, () => {});
     const read = await restarted.readDiagnostics({ limit: 256 });
-    expect(read.records).toEqual([event, { ...event, count: 2 }, event]);
+    expect(read.records).toEqual([event, { ...event, count: 2 }, event, ...stage === "readFile" ? [event] : []]);
     expect(h.lines.get(path)).toBe(retained);
     restarted.enqueueDiagnostic({ ...event, runId: "after-restart" });
     await restarted.flush();

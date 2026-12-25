@@ -2,6 +2,7 @@ import chalk from "chalk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RuntimeUnitView, WallBasis } from "../../contracts/p2-shared-runtime.types";
+import type { HostStatus } from "../../contracts/p3-cli-repl.types";
 import type { BodyResult, ListHead, UnitWalk } from "../../contracts/p3-recovery.types";
 import type { NotificationSettings } from "../../src/cli/notification-gate";
 import { painter } from "../../src/terminal/color";
@@ -651,7 +652,8 @@ describe("P3-TP-T11 受入条件 取り直しの取消", () => {
 });
 
 // P4-OWNER-STOP-STATE-001: 停止 21:12:00、切断 21:14:30、繋ぎ直し 3 回目（契約の AC02・AC03 の字の表と同じ）。
-const STOP = { urgentStoppedWallMs: at(21, 12, 0) };
+type Faults = NonNullable<HostStatus["ownerFaults"]>;
+const STOP: Readonly<{ ownerFaults: Faults }> = { ownerFaults: [{ place: "urgent", kind: "stopped", fromWallMs: at(21, 12, 0) }] };
 const STOP_DOWN = { ...STOP, connection: "disconnected", lostConnections: 1, lastLossFrameWallMs: at(21, 14, 30), failedAttempts: 3 } as const;
 
 describe("P4-OSS-T02 受入条件 停止中の入力の行（項目なし、P4-OSS-AC02・AC05）", () => {
@@ -735,6 +737,51 @@ describe("P4-OSS-T03 受入条件 停止中の入力の行（項目あり、P4-O
     expect(await cycle(w.mirror(), 56, 4, STOP, muted())).toEqual(four("停止中"));
     expect(await cycle(w.mirror(), 56, 4, STOP_DOWN)).toEqual(four("停止・切断"));
     expect(await cycle(mega, 56, 1, STOP)).toEqual([`FlEq [停止中 ${MEGA}]> `]);
+  });
+});
+
+// 期待の字は p4-report-fault-tables.md と契約の AC05 (7) から。
+describe("P4-RF-T08 受入条件 停止・無応答の入力の行（P4-RF-AC05 (7)）", () => {
+  const fault = (place: Faults[number]["place"], kind: Faults[number]["kind"], minute = 12): Faults[number] => ({ place, kind, fromWallMs: at(21, minute, 0) });
+  const shown = async (mirror: RuntimeMirror, ownerFaults: Faults, size: number, down = false, settings?: NotificationSettings) => {
+    const t = fakeTerminal(mirror, settings, { ...down ? STOP_DOWN : {}, ownerFaults });
+    columns(size);
+    const label = t.mode("clock"), shownFault = t.h.output.control.promptFault();
+    await t.h.output.close();
+    return [label, shownFault];
+  };
+  it.each([
+    ["urgent", "stopped", "緊急処理停止"], ["seismic", "stopped", "地震処理停止"], ["weatherCurrent", "stopped", "気象処理停止"], ["deferred", "stopped", "洪水等停止"],
+    ["urgent", "unresponsive", "緊急無応答"], ["seismic", "unresponsive", "地震無応答"], ["weatherCurrent", "unresponsive", "気象無応答"], ["deferred", "unresponsive", "洪水等無応答"],
+  ] as const)("%s の %s は「%s」で、切断とミュートが重なった 4 組が 56 桁と 130 桁で表の字になる", async (place, kind, word) => {
+    // 報は偽の時計の前に通す。
+    const empty = await mirrorOf(), one = await mirrorOf(WARNING), faults = [fault(place, kind)], brief = kind === "stopped" ? "停止中" : "無応答", value = { place, kind };
+    expect(await shown(empty, faults, 56)).toEqual([`FlEq [21:12:00 から ${word}]> `, value]);
+    expect(await shown(empty, faults, 56, false, muted())).toEqual([`FlEq [21:12:00 から ${word}・ミュート中]> `, value]);
+    expect(await shown(empty, faults, 56, true)).toEqual([`FlEq [21:12:00 から ${word}・切断中]> `, value]);
+    const longest = await shown(empty, faults, 56, true, muted());
+    expect(longest).toEqual([`FlEq [21:12:00 から ${word}・切断中・ミュート中]> `, value]);
+    expect(width(String(longest[0]))).toBeLessThan(56);
+    expect(await shown(empty, faults, 130, true)).toEqual([`FlEq [21:12:00 から ${word}・21:14:30 から 切断中・繋ぎ直し 3 回目]> `, value]);
+    // 項目のある 56 桁: 短くなる順の 4 つの形。
+    expect((await shown(one, faults, 56))[0]).toBe(`FlEq [${brief} ${MEGA}]> `);
+    expect((await shown(one, faults, 66))[0]).toBe(`FlEq [${word} ${MEGA}]> `);
+    expect((await shown(one, faults, 66, false, muted()))[0]).toBe(`FlEq [${brief} ${MEGA}]> `);
+    expect((await shown(one, faults, 70, false, muted()))[0]).toBe(`FlEq [${brief}・ミュート中 ${MEGA}]> `);
+    expect((await shown(one, faults, 60, true))[0]).toBe(`FlEq [停止・切断 ${MEGA}]> `);
+  });
+  it("2 つ以上ある時は停止を先に、場所の順で 1 つ目だけを出し、無くなると null に戻る", async () => {
+    const empty = await mirrorOf();
+    expect(await shown(empty, [fault("urgent", "unresponsive"), fault("weatherCurrent", "stopped", 14), fault("deferred", "stopped")], 56))
+      .toEqual(["FlEq [21:14:00 から 気象処理停止]> ", { place: "weatherCurrent", kind: "stopped" }]);
+    expect(await shown(empty, [fault("seismic", "unresponsive"), fault("deferred", "unresponsive", 14)], 56))
+      .toEqual(["FlEq [21:12:00 から 地震無応答]> ", { place: "seismic", kind: "unresponsive" }]);
+    const t = fakeTerminal(empty, undefined, { ownerFaults: [fault("seismic", "unresponsive")] });
+    t.mode("clock");
+    t.h.set({ ownerFaults: [] });
+    vi.advanceTimersByTime(1_000);
+    expect([t.mode("clock"), t.h.output.control.promptFault()]).toEqual(["FlEq [○ 21:40:01]> ", null]);
+    await t.h.output.close();
   });
 });
 

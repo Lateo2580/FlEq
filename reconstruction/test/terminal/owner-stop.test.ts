@@ -20,7 +20,7 @@ it("P3-OSN-T02 acceptance / AC02: the owner-stop band always, desktop and sound 
   const stopped = async (mute: NotificationSettings["mute"], sound: boolean) => {
     const sounds: string[] = [];
     const h = harness({ notification: { notify: {}, sound, mute, version: 0 }, sound: async (asset) => { sounds.push(asset); } });
-    h.output.sink.ownerStopped(at(21, 12, 0));
+    h.output.sink.ownerNotice({ place: "urgent", kind: "stopped", fromWallMs: at(21, 12, 0) });
     until(at(21, 12, 1));
     await h.output.close();
     return { lines: h.lines, notices: h.notices, sounds };
@@ -46,8 +46,8 @@ it("P4-OSS-T04 regression / P4-OSS-AC01: the prompt keeps the stop even when the
   output.attach({ status: () => status });
   // 先の 1 行の書き出しを終わらせないので、帯は列で待つ。
   output.line("先の行");
-  output.sink.ownerStopped(at(21, 12, 0));
-  status = { ...status, urgentStoppedWallMs: at(21, 12, 0) };
+  output.sink.ownerNotice({ place: "urgent", kind: "stopped", fromWallMs: at(21, 12, 0) });
+  status = { ...status, ownerFaults: [{ place: "urgent", kind: "stopped", fromWallMs: at(21, 12, 0) }] };
   output.line("a".repeat(600 * 1024));
   output.line("b".repeat(600 * 1024));
   held = false;

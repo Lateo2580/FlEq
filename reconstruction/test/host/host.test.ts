@@ -744,7 +744,7 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
       rest.close = async () => ({ kind: "ok" });
       await turn();
       vi.advanceTimersByTime(60_000);
-      await until(() => rest.calls.includes("start"));
+      await until(() => request.signal != null);
       return { dirs, host, request };
     };
     const { dirs, host, request } = await pendingStart();
@@ -2158,18 +2158,19 @@ describe("P3-TERMINAL-DEBUG-REJECT-001 the --debug line of an input the host num
   });
 });
 
-// P3-OWNER-STOP-NOTICE-001: urgent の owner が止まった時に端末へ 1 回渡す。import を file の頭に足さないのは、他の契約の «» が引く本 file の行を動かさないため。
+// P3-OWNER-STOP-NOTICE-001・P4-REPORT-FAULT-001: owner が止まった時と応答しない時に端末へ 1 回渡す。import を file の頭に足さないのは、他の契約の «» が引く本 file の行を動かさないため。
 import { EventEmitter } from "node:events";
+import type { OwnerNotice } from "../../contracts/p3-cli-repl.types";
 import type { TerminalSink } from "../../src/terminal/output";
-describe("P3-OWNER-STOP-NOTICE-001 the host hands the urgent owner's stop to the terminal once", () => {
-  // 偽の sink は ownerStopped の値だけを積む。owner は workerData の place と live の並び（どちらも作った順）で起こした直後に控える。
+describe("P3-OWNER-STOP-NOTICE-001 the host hands an owner's stop to the terminal once", () => {
+  // 偽の sink は ownerNotice の値だけを積む。owner は workerData の place と live の並び（どちらも作った順）で起こした直後に控える。
   async function stopHost() {
     await until(() => owners.live.size === 0);
     owners.workerData.length = 0;
     const server = await localServer();
     const dirs = await directories();
-    const stopped: number[] = [];
-    const terminal: TerminalSink = { inputDone() {}, recoveryDone() {}, inputDropped() {}, digest() {}, mirror() {}, ownerStopped(fromWallMs) { stopped.push(fromWallMs); } };
+    const notices: OwnerNotice[] = [];
+    const terminal: TerminalSink = { inputDone() {}, recoveryDone() {}, inputDropped() {}, digest() {}, mirror() {}, ownerNotice(notice) { notices.push(notice); }, diagnosticFailed() {}, socketCloseFailed() {} };
     const host = await startP2Host({ wsUrl: server.url, ...dirs, displayPort: null, clock, observe: null, terminal });
     cleanups.push(() => host.stop().then(() => {}, () => {}));
     const live = [...owners.live];
@@ -2179,7 +2180,7 @@ describe("P3-OWNER-STOP-NOTICE-001 the host hands the urgent owner's stop to the
       return found;
     };
     await until(() => server.sockets.length === 1);
-    return { host, dirs, stopped, urgent: worker("urgent"), deferred: worker("deferred") };
+    return { host, dirs, notices, worker, urgent: worker("urgent") };
   }
   const ownerStopLine = async (dir: string, place: string) => {
     let found: { timestamp: number } | undefined;
@@ -2191,40 +2192,49 @@ describe("P3-OWNER-STOP-NOTICE-001 the host hands the urgent owner's stop to the
     return found!;
   };
 
-  it("P3-OSN-T01 acceptance / AC01: only the urgent owner's first stop reaches ownerStopped, with the ERROR ownerStopped time, and never after stop()", async () => {
+  it("P3-OSN-T01・P4-OSS-T01・P4-RF-T06 acceptance / P4-RF-AC05 (2)(4)(7): each owner's first stop reaches the terminal once with its ERROR ownerStopped time, status() keeps them all in the display order, and nothing after stop()", async () => {
     const first = await stopHost();
-    await first.deferred.terminate();
-    await ownerStopLine(first.dirs.diagnosticDirectory, "deferred");
-    expect(first.stopped).toEqual([]);
-    // Node の worker の例外は error と exit を続けて出す（host の ownerFailed が 2 回呼ばれる）。
-    first.urgent.emit("error", new Error("urgent owner failed"));
-    await first.urgent.terminate();
-    const line = await ownerStopLine(first.dirs.diagnosticDirectory, "urgent");
-    expect(first.stopped).toEqual([line.timestamp]);
+    expect(first.host.status().ownerFaults).toEqual([]);
+    const expected = new Map<string, OwnerNotice>();
+    for (const place of ["deferred", "weatherCurrent", "seismic", "urgent"] as const) {
+      // Node の worker の例外は error と exit を続けて出す（host の ownerFailed が 2 回呼ばれる）。
+      first.worker(place).emit("error", new Error(`${place} owner failed`));
+      await first.worker(place).terminate();
+      expected.set(place, { place, kind: "stopped", fromWallMs: (await ownerStopLine(first.dirs.diagnosticDirectory, place)).timestamp });
+      expect(first.notices).toEqual([...expected.values()]);
+    }
+    expect(first.host.status().ownerFaults).toEqual(["urgent", "seismic", "weatherCurrent", "deferred"].map((place) => expected.get(place)));
     await first.host.stop();
-    // 停止を求めた後の error は渡さない（AC01 (3)）。
+    // 停止を求めた後の error は渡さない（AC05 (4)）。
     const second = await stopHost();
     const stopping = second.host.stop();
     second.urgent.emit("error", new Error("urgent owner failed during stop"));
     await stopping;
-    expect(second.stopped).toEqual([]);
+    expect([second.notices, second.host.status().ownerFaults]).toEqual([[], []]);
   });
 
-  it("P4-OSS-T01 acceptance / P4-OSS-AC01: status() keeps the urgent owner's first stop time, the same value as the band and ERROR ownerStopped, and none for deferred or after stop()", async () => {
-    const first = await stopHost();
-    await first.deferred.terminate();
-    await ownerStopLine(first.dirs.diagnosticDirectory, "deferred");
-    expect(first.host.status().urgentStoppedWallMs).toBeUndefined();
-    first.urgent.emit("error", new Error("urgent owner failed"));
-    await first.urgent.terminate();
-    const line = await ownerStopLine(first.dirs.diagnosticDirectory, "urgent");
-    expect([first.host.status().urgentStoppedWallMs, first.stopped]).toEqual([line.timestamp, [line.timestamp]]);
-    await first.host.stop();
-    const second = await stopHost();
-    const stopping = second.host.stop();
-    second.urgent.emit("error", new Error("urgent owner failed during stop"));
-    await stopping;
-    expect(second.host.status().urgentStoppedWallMs).toBeUndefined();
+  it("P4-RF-T07 acceptance / P4-RF-AC05 (2)(3)(7): an unanswered owner reaches the terminal and status() once, and leaves status() when it responds", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const { host, dirs, notices } = await stopHost();
+    owners.hold = true;
+    const tick = (ms: number) => { skew.ms += ms; vi.advanceTimersByTime(1_000); };
+    tick(1_000);
+    tick(5_000);
+    for (let second = 1; second < 25; second++) tick(1_000);
+    expect([notices, host.status().ownerFaults]).toEqual([[], []]);
+    tick(1_000);
+    const places = ["urgent", "seismic", "weatherCurrent", "deferred"];
+    expect(notices.map(({ place, kind }) => [place, kind]).sort()).toEqual(places.map((place) => [place, "unresponsive"]).sort());
+    expect(host.status().ownerFaults?.map(({ place, kind }) => [place, kind])).toEqual(places.map((place) => [place, "unresponsive"]));
+    // 期限の要求 1 つずつの返信（この試験の判定の間は event loop に戻らないので、ここで初めて届く）。
+    await until(() => owners.held.length === 4);
+    owners.hold = false;
+    for (const deliver of owners.held.splice(0)) deliver();
+    tick(1_000);
+    expect(notices.slice(4).map(({ place, kind }) => [place, kind]).sort()).toEqual(places.map((place) => [place, "responded"]).sort());
+    expect(host.status().ownerFaults).toEqual([]);
+    // 測る材料の診断が file に残る（P4-RF-AC07）。
+    await until(async () => (await diagnostics(dirs.diagnosticDirectory)).split('"reason":"ownerResponded"').length === 5);
   });
 });
 
@@ -2845,4 +2855,23 @@ describe("P4-CLOCK-MUTE-001 host が dmdata の時刻を渡す（P4-CM-T02 accep
     await pause(300);
     expect([...deliveries.channels].sort()).toEqual(["desktop", "sound"]);
   });
+});
+
+// P4-TOUT-T03 acceptance (P4-TOUT-AC09 (1)): 診断が書ける起動でも、停止の時に接続を閉じられなければ端末の出力の口へ 1 回知らせる。
+it.each([["failed", 1], ["ok", 0]] as const)("P4-TOUT-T03: 停止の時の閉じる要求の答えが %s なら、端末の出力の口への知らせは %i 回", async (answer, expected) => {
+  const server = await localServer();
+  const dirs = await directories();
+  rest.list = listing([]);
+  rest.start = opened(server.url, 97);
+  rest.close = answer === "ok" ? async () => ({ kind: "ok" }) : failed;
+  const { output } = harness();
+  cleanups.push(() => output.close());
+  let told = 0;
+  const host = await startP2Host({ dmdata: subscription, ...dirs, displayPort: null, clock, observe: null, terminal: { ...output.sink, socketCloseFailed() { told += 1; } } });
+  cleanups.push(() => host.stop().then(() => {}, () => {}));
+  await until(() => server.sockets.length === 1);
+  await host.stop();
+  await host.flushDiagnostics();
+  expect(deletes()).toEqual(["delete:97"]);
+  expect([told, (await hostLines(dirs.diagnosticDirectory)).filter((line) => line.reason === "dmdataSocketCloseFailed").length]).toEqual([expected, expected]);
 });

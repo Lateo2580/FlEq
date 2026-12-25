@@ -1,0 +1,491 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "e0fe69bb0cba64fa576cb31172df4ea838a5d53bd75c9df76936cf78fbb16493",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TOUT-D-SINK",
+        "kind": "作者",
+        "question": "見直しパート 3 の問い 12: 前の決めに触れない 11 件（候補 14 を含む）",
+        "ruling": "「まとめて採る」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "候補 14 の説明で、失敗した回の行が残らない事、故障が続いても終了コードが 0 になりうる事、接続を閉じられない時の 1 行が毎回出る事を見せた。変える P3-DSR-D-PRUNE=B と D-READ=A は統合担当の決め。AC01"
+      },
+      {
+        "id": "P4-TOUT-D-TWELVE",
+        "kind": "作者",
+        "question": "見直しパート 6 の問い 17: 見え方がほとんど変わらない直し 12 件（候補 17・18・19 を含む）",
+        "ruling": "「12 件とも入れる」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "AC02〜AC04"
+      },
+      {
+        "id": "P4-TOUT-D-SUMMARY",
+        "kind": "作者",
+        "question": "見直しパート 6 の問い 16: 定期の要約の「最大震度」",
+        "ruling": "「最大震度を外す」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "AC06"
+      },
+      {
+        "id": "P4-TOUT-D-DROP",
+        "kind": "作者",
+        "question": "判断カード 2026-12-11「端末で身を守る情報が落ちる 3 つの所」の問い 1: 端末の出力が詰まったとき、何から落とすか",
+        "ruling": "「それについてはすべて推奨にして」。推奨は A（落とすときは緊急地震速報・津波・地震のブロックを後に回し、ほかの種類を古い順に先に落とす）",
+        "status": "確定（作者、2026-12-11）",
+        "reason": "3 つの中の順は P4-TOUT-D-ORDER。AC05"
+      },
+      {
+        "id": "P4-TOUT-D-STATIONS",
+        "kind": "作者",
+        "question": "同じ判断カード 2026-12-11 の問い 3: 津波の電文で観測点が多いとき、どれを先に残すか",
+        "ruling": "「それについてはすべて推奨にして」。推奨は A（観測した観測点を先に残し、満潮時刻の観測点を後に回す）",
+        "status": "確定（作者、2026-12-11）",
+        "reason": "AC08。先に P4-TSUNAMI-RECORD-001 の下書きに在った物を、端末の中で閉じるのでこの契約へ移した"
+      },
+      {
+        "id": "P4-TOUT-D-ORDER",
+        "kind": "作者",
+        "question": "直しの契約の問い（2026-12-24）の問い 22: 緊急地震速報・津波・地震だけで端末の表示待ちが一杯になった時、何を残すか",
+        "ruling": "問い 22 の答え「3 種類の中は古い順に落とす」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "先に落ちて出ない物は、場面で見せた（AC07 (13)）。AC05 (2)"
+      },
+      {
+        "id": "P4-TOUT-D-BANDS",
+        "kind": "統合担当",
+        "A": "処理が止まった帯は「ほか」の組に入れる",
+        "B": "帯だけを落とさない",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "場所が止まった事は入力の行と status に出続ける（P4-OSS-D-FIX=A）。1 つの分野の表示が止まった帯だけは、落ちると端末から分からなくなるが、通知が別に出る（AC07 (11)）。1 種類のために組を増やさない"
+      },
+      {
+        "id": "P4-TOUT-D-INCOMING",
+        "kind": "統合担当",
+        "A": "列の物を落としても入らない時は、新しい物だけを落とす",
+        "B": "軽い組を全部落としてから、新しい物も落とす",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "B では、入らない 1 つのために、ほかの報まで無くなる"
+      },
+      {
+        "id": "P4-TOUT-D-FAILED-LINE",
+        "kind": "作者",
+        "question": "直しの契約の問い（2026-12-24）の問い 25 の 21: 端末で 1 つの報だけ表示の字を作れない時の字",
+        "ruling": "問い 25 の端末と画面の字の答え「全部、案の字にする」。案は「（表示できなかった情報が 1 件あります）」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "AC03"
+      },
+      {
+        "id": "P4-TOUT-D-MAIN-CONSOLE",
+        "kind": "統合担当",
+        "A": "P3-TW-D-MAIN-CONSOLE（統合担当の決め。標準エラーへ main が直に書く行を残す）のうち、診断の失敗の行を、標準エラーが端末の時だけ端末の列へ替える",
+        "B": "失敗のたびに別の process に書かせる",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "前の決めが退けた理由は、別の process が失敗の数だけ増える事（溢れの行は 1 回の起動で何度も出うる）。A は今ある列を使うので増えない"
+      },
+      {
+        "id": "P4-TOUT-D-STDERR",
+        "kind": "統合担当",
+        "A": "診断の失敗の 1 行を列に通すかは、標準エラーが端末かだけで決める",
+        "B": "標準出力も端末の時だけ通す",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "作者が見た字は「その 1 行も端末の列を通す。標準エラーが端末の時だけ」（診断の記録に書けない時の行）。B では、標準出力を file へ向けた起動で、詰まった端末に main が止まる道が残る。A で、標準出力の先の読み手が終わった後に 1 行が消えるのは、残る差に書く（AC07 (5)）。受信は止まらない"
+      },
+      {
+        "id": "P4-TOUT-D-CLOSE-LINE",
+        "kind": "作者",
+        "question": "直しの契約の問い（2026-12-24）の問い 43: 終了の時に dmdata.jp との接続を閉じられなかった事を、端末に出すか",
+        "ruling": "問い 43 の答え「毎回 1 行出す」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "終わるまで最長 1 秒ほど待つ事と、端末が詰まっていると終わった後に出てシェルの入力の 1 行が乱れる事は、場面で見せた（AC07 (4)）。AC09"
+      },
+      {
+        "id": "P4-TOUT-D-CLOSE-WRITER",
+        "kind": "統合担当",
+        "A": "1 回限りの別の process に書かせ、今の終了の 1 秒の中で待つ",
+        "B": "端末の列を通すか、main が標準エラーへ直に書く",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "列を通すと、標準出力の先の読み手が終わった起動で消える。main が直に書くと、詰まった端末で終われず、標準エラーの先の読み手が終わった起動では FlEq が落ちうる。待たないと、Windows では書く前に一緒に終わらせられる。別の process に書かせる手は、書き手が消えた時の知らせに今ある物を使う"
+      },
+      {
+        "id": "P4-TOUT-D-FAILED-NATIONAL",
+        "kind": "統合担当",
+        "A": "整形に失敗したのが今覚えている全国の警報の表の時だけ、main は覚えを消す",
+        "B": "整形に失敗した物が 1 つでもあれば、覚えを消す",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "B では、ほかの報の失敗で、本来は省く同じ表が列に積まれ、詰まった端末で、もう積んであった返事や報を押し出す（AC05 (2)）。送りは同時に 1 回だけなので、A に報ごとの番号は要らない"
+      },
+      {
+        "id": "P4-TOUT-D-FAILED-UNIT",
+        "kind": "統合担当",
+        "A": "失敗を分ける単位は、端末の列に積む 1 つ（束は束で 1 つ）",
+        "B": "束が失敗したら、中の報を 1 通ずつ出し直す",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "時系列の束は、作る時に中の報の材料を手放している。B は、起きた記録の無い失敗のために、最大 64 通の材料を持ち続ける"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TERMINAL-OUTPUT-001",
+    "mode": "implementation",
+    "objective": "端末の書き出しと診断の記録で、1 つの失敗が後の物まで消すのをやめ、端末で残す順を直す。発注 1 は診断（AC01・AC02・AC09）: 診断の書き出しの失敗を、失敗した回だけに留める。診断の失敗の 1 行を、詰まった端末へ main が直に書かない。停止の時に接続を閉じられなかった事を、毎回 1 行出す。発注 2 は端末（AC03〜AC06・AC08）: 整形の失敗をその 1 つに留める。macOS・Linux でも、端末の書き手が消えた事を知らせる。詰まった時は、気象・返事などを緊急地震速報・津波・地震より先に落とす。定期の要約から最大震度を外す。観測した津波を満潮の時刻より先に残す。残る差は AC07。前提: 発注 2 は P4-REPORT-FAULT-001 の発注 2 (イ)（端末の出力の口を 1 つに置き換える）が入った後の木で書く。発注 1 は先に入れてよい。実配信で起きた記録があるのは AC06 だけで、ほかは試験か作り物の故障で見た",
+    "baseOid": "a1e8d2937323c267139539250dbb37582423c151",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/cli/cli.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/src/terminal/writer-worker.ts",
+      "reconstruction/src/terminal/writer-child.ts",
+      "reconstruction/src/terminal/material.ts",
+      "reconstruction/cli/fleq.mjs",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p3-terminal-output.types.ts",
+      "reconstruction/contracts/p3-terminal-output.json",
+      "reconstruction/contracts/p3-terminal-layout8.json",
+      "reconstruction/contracts/p3-terminal-oversize.json",
+      "reconstruction/contracts/p3-terminal-windows.json",
+      "reconstruction/contracts/p3-diag-sink-retry.json",
+      "reconstruction/contracts/p3-diag-exit-flush.json",
+      "reconstruction/contracts/p4-owner-stop-state.json",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/cli-terminal-output.md",
+      "reconstruction/test/terminal/terminal-fixture.ts",
+      "reconstruction/contracts/p4-terminal-output.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts（発注 1）",
+      "reconstruction/src/host/host.ts（発注 1。診断の失敗の 1 行と、接続を閉じられなかった 1 行の出し先だけ）",
+      "reconstruction/src/runtime/composition-root.ts（発注 1。診断の失敗の 1 行の出し先だけ）",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/src/terminal/writer-worker.ts（発注 2）",
+      "reconstruction/src/terminal/writer-child.ts（発注 2）",
+      "reconstruction/src/terminal/material.ts（発注 2。津波の観測点を読む順と、その注記だけ）",
+      "reconstruction/test/checkpoint-shutdown/diagnostic.test.ts（発注 1）",
+      "reconstruction/test/checkpoint-shutdown/review-regressions.test.ts（発注 1）",
+      "reconstruction/test/host/host.test.ts（発注 1。端末の出力の口の偽物に足す 2 つと、T03 の host の側だけ）",
+      "reconstruction/test/terminal/failure-line.test.ts（発注 1 で新設）",
+      "reconstruction/test/terminal/output.test.ts（発注 2）",
+      "reconstruction/test/terminal/render-fault.test.ts（発注 2 で新設）",
+      "reconstruction/test/terminal/writer-lost.test.ts（発注 2 で新設）",
+      "reconstruction/test/terminal/summary.test.ts（発注 2）",
+      "reconstruction/test/terminal/tsunami.test.ts（発注 2）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B12",
+      "B13",
+      "B15"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-TERMINAL-OUTPUT-001",
+      "P3-TERMINAL-LAYOUT-008",
+      "P3-TERMINAL-OVERSIZE-001",
+      "P3-TERMINAL-WINDOWS-001",
+      "P3-DIAG-SINK-RETRY-001",
+      "P3-DIAG-EXIT-FLUSH-001",
+      "P4-OWNER-STOP-STATE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#DiagnosticSinkResult",
+      "reconstruction/contracts/p3-terminal-output.types.ts#TerminalReport",
+      "reconstruction/contracts/p3-terminal-output.types.ts#TerminalControl"
+    ],
+    "publicFunctions": [
+      "host が受け取っている端末の出力の口（TerminalSink）に、診断の失敗の 1 行を受ける口と、接続を閉じられなかった事を受ける口を足す。cli.ts は変えない。無いと、main が標準エラーへ直に書き、詰まった端末で受信か終了が止まる",
+      "端末の書き手の返事に、全国の警報の表の整形に失敗した事を足す（main と書き手の間だけ。成功の時の返事は今のまま）。無いと、整形に失敗した表を main が「出した」と覚え、次の同じ表も出ない",
+      "保存の形、画面へ送る値、設定の key、診断の記録の行の形は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__32-35_01_03_240613_VXSE53",
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__15_18_01_250630_VPWS50",
+      "test__fixtures__32-39_11_10_250206_VTSE51"
+    ],
+    "sequenceIds": [
+      "O02",
+      "O10"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-TOUT-RES-01",
+        "target": "端末の書き出しの列",
+        "limit": 1048576,
+        "unit": "byte（P3-TO-RES-01 のまま。落とす順だけを AC05 に替える）",
+        "source": "P3-TO-RES-01"
+      },
+      {
+        "id": "P4-TOUT-RES-02",
+        "target": "診断の日別の file の合計（これから書く分を含む）",
+        "limit": 104857600,
+        "unit": "byte（7 日と合わせて P2-A3-RET-02 のまま）",
+        "source": "P2-A3-RET-02"
+      },
+      {
+        "id": "P4-TOUT-RES-03",
+        "target": "端末に出す、1 通の津波の報の観測点",
+        "limit": 1024,
+        "unit": "点（P3-TO-RES-02 のまま。残す順だけを AC08 に決める）",
+        "source": "P3-TO-RES-02"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "書き手が消えた事を知らせたかの印（1 回の起動で 1 回）"
+    ],
+    "outOfScope": [
+      "消えた書き手を作り直す事、書き先を閉じられた時（pipe の読み手が先に終わった時）に知らせる事",
+      "場所の中で端末の材料を作る計算の失敗（P4-REPORT-FAULT-001 の AC03）",
+      "定期の要約の間隔の変更を、すぐ効かせる事。次の区切りから効く形は作者の裁定（P3-CLI-D-O3-SUMMARY-OFF=A、2026-11-03）",
+      "設定の保存の失敗など、cli.ts が終了の後に標準エラーへ直に書く行",
+      "端末の色・全国の表の出し直し・入力の行の警報の表の試験（端末の字と色の契約）、読む所の無い診断の部品を外す事（復号の契約）",
+      "ほかの契約と仕様の字。統合担当が配送の commit で改める"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TOUT-AC01",
+        "requirement": "【発注 1】診断の書き出しは、失敗した回の分だけを失う（P3-14）。場面（入れた故障）: 09:00:00 の起動で診断の一覧の読みが 1 回失敗し、その後に診断が 5 件入り、18:00:00 に quit する。今: 5 件とも記録されず、終了の要約も書けず、終了コードは 4。後: 5 件とも記録され、要約も書け、終了コードはほかの段の結果のまま。(1) 一覧の読み・古い file の削除・追記・記録の読み出し・終了の要約の保存のどれが失敗しても、次の書き出しで試し直す。失敗した回で書けなかった行は、段ごとの件数に数えて捨てる。数える単位は、同じ日の行をまとめて 1 回で書く追記（まとまり）。書けたと数えるのは、追記が最後まで成功したまとまりの行だけ。途中まで書けて失敗したまとまりは、file に残った行も含めて全部を失った数に入れる（今と同じ数え方で、多い側に出る） (2) 不変条件: 古い file の回収が通るまで、1 行も追記しない。回収は、これから書く分を足した合計で、7 日と 100 MiB に収める。だから回収がずっと失敗しても、日別の file は増えない（P3-DSR-D-PRUNE が守ろうとした、記録が保存の場所を埋めない事を、止めずに守る） (3) 失敗が続く間も、標準エラーへの知らせは 1 回の起動で 1 行。時計で起こす試し直しは足さない。1 回の書き出しで一覧を読むのは 1 回 (4) 終了の段の期限で切られた要約の保存は、診断の故障に数えず、知らせの行も出さない（台帳 161） (5) 停止の時に接続を閉じられなかった事の WARN も、ほかの診断と同じに扱う（端末の 1 行は AC09） (6) 待ちの 256 件・1 MiB、1 行の 8,192 byte、押し出す順、記録の中身は変えない (7) 要約の保存そのものが失敗した時と、期限で切れた時の、停止の返し方と終了コードは変えない（P2-A3-AC06、作者の裁定 P3-C3B-CLOSE=A）。コードが 0 になりうるのは、要約が保存できた時だけ (8) 期待を書き換えてよい今の試験は 2 つ。P3-DSR-T04: 回収の失敗の後の診断を「断る」から「受け付けるが、回収が通るまで追記しない」へ。I04: 失った ERROR の数は、古い file の削除が失敗する回で 0 から 1 へ（追記の前に回収で止まるので）。故障が直った後の診断は、削除と読み出しの失敗の回でも「受け付ける」へ。起動し直した後に読める記録は、読み出しの失敗の回だけ 1 件増える。どちらも P3-DSR-D-PRUNE=B と D-READ=A（統合担当の決め）を写した期待。これ以外が落ちたら、変えずに止めて報告する",
+        "evidenceRefs": [
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/contracts/p3-diag-sink-retry.json",
+          "reconstruction/contracts/p3-diag-exit-flush.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/test/checkpoint-shutdown/review-regressions.test.ts"
+        ]
+      },
+      {
+        "id": "P4-TOUT-AC02",
+        "requirement": "【発注 1】診断の失敗の 1 行で、受信と終了を止めない（P6-19）。場面（擬似端末と入れた故障）: 14:46:00 に端末が読むのをやめ、14:46:05 に診断の追記が失敗し、14:46:06 に地震の報が届く。今: 1 行を書く所で main が止まり、端末を読み始めるまで、画面の値も通知も出ない（測った例は 21.1 秒）。後: 14:46:06 に画面の値に出る。(1) 診断の失敗の 1 行の出し先は、起動の時に決まる。標準エラーが端末で、端末の出力を持つ起動（fleq）なら、端末の書き出しの列。標準エラーが端末でない起動と、端末の出力を持たない起動は、今と同じ標準エラー (2) 列を通す時の見え方: 入力の行を消して 1 行を出し、打ちかけの字ごと入力の行を書き直す。落とす順では「ほか」の組（AC05）。端末の出力を閉じた後の 1 行は出ない（件数は終了の要約に間に合えば残る） (3) 行の字は今のまま（「診断ログに書けなかった記録: …」） (4) 終了: 端末が読まないまま quit した時も、端末の列の残りを待つのは今の最長 1 秒のまま。診断の失敗の 1 行のために延びない",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p3-terminal-windows.json",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-TOUT-AC09",
+        "requirement": "【発注 1】停止の時に dmdata.jp との接続を閉じられなかった事を、毎回 1 行出す（作者の答え、問い 43）。場面（合成）: 22:00:00 に quit し、dmdata.jp が閉じる要求に答えず、22:00:30 に打ち切る。今: 診断の書き出しが止まっていた起動の時だけ「終了時に dmdata.jp との接続を閉じられませんでした」が出る。後: 診断の書き出しによらず、この 1 行が出てから終わる（1 秒の内に書き終わらない時は AC07 (4)）。回線が切れたまま quit して、閉じる要求が届かない時も同じ。(1) 停止の時に、今、診断の WARN（dmdataSocketCloseFailed）を入れるのと同じ時に、標準エラーへ 1 回の停止で 1 回出す: 閉じる要求が断られた・通信に失敗した・打ち切った時。接続を始める要求が打ち切りまで終わらず、接続が在るか分からない時も入る。WARN を書けたかによらない。閉じられた時と、閉じる接続を持っていない時は出さない。字は今のまま (2) main は書かない。端末の書き手が消えた時の知らせと同じ、1 回限りの別の process に書かせる。端末の列も標準出力も通らないので、標準出力の先が終わっていても出る (3) 端末の出力を閉じる時、列の残りと緊急地震速報のログを待つ今の最長 1 秒の中で、その process の終わりも並べて待つ。1 秒を過ぎたら、待たずに終わり、その process も止めない。起動できない時と、途中で失敗した時は、そこで待つのをやめる (4) 終了コードと、停止の各段の期限は、この 1 行で変わらない (5) 端末の出力を持たない起動（試験だけ）は、診断の記録に残すだけ",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/cli/fleq.mjs",
+          "reconstruction/contracts/p3-terminal-windows.json"
+        ]
+      },
+      {
+        "id": "P4-TOUT-AC03",
+        "requirement": "【発注 2】整形の失敗は、その 1 つだけで止まる（P6-17）。場面（合成。材料の欠けた報）: 21:12:00 に、緊急地震速報・材料の欠けた気象の報・津波の報を 1 回で書く。今: 3 つとも出ず、前に省いた件数の行も消える。後: 緊急地震速報と津波は出て、気象の所に薄い字で「（表示できなかった情報が 1 件あります）」の 1 行が出る。(1) 1 つとは、端末の列に積む 1 つの事。報は 1 通で 1 つ、まとめて出す束（降灰予報の定時、気象警報・注意報の時系列）は束で 1 つと数える。1 つずつ整形し、投げた物だけを省く。前後の物の字・順・入力の行は、投げた物が無い時と同じ。1 回の書き出しで続けて失敗した物は、1 行にまとめて件数を書く。「間に合わなかったため」の件数には混ぜない (2) 不変条件: 整形に失敗した報は、続報の比べ・緊急地震速報の重なり・津波の前の区分のどの覚えも変えない。だから、緊急地震速報の第 2 報の整形に失敗した後、第 3 報の矢印は、最後に端末へ出せた第 1 報と比べる。全国の警報の表（VPWS50）の「前と同じ」の比べも同じで、整形に失敗したのが今覚えている表そのものの時に、その時だけ、覚えを消す。だから、失敗した表の次に届く同じ表は出る。ほかの物の失敗では、覚えは変わらない (3) macOS・Linux と Windows の書き手で同じ (4) 受信・通知・音・画面・保存は変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/writer-worker.ts",
+          "reconstruction/src/terminal/writer-child.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p3-terminal-windows.json",
+          "reconstruction/contracts/p3-terminal-layout8.json"
+        ]
+      },
+      {
+        "id": "P4-TOUT-AC04",
+        "requirement": "【発注 2】macOS・Linux でも、端末の書き手が消えたら 1 回知らせる（P6-18）。場面（入れた故障）: 21:12:00 に書き手の thread が落ちる。今: 端末は 21:12:00 の前の字のまま、後の報も返事も出ず、何も言わない。後: 標準エラーに、Windows と同じ字「端末へ表示する処理が止まったため、以後この端末には電文や返事を表示しません（受信と通知は続けます）」が 1 行出る。(1) 起動の失敗（file が無いなど）・例外・終了のどれでも、1 回の起動で 1 回。端末の出力を閉じ始めた後の終了では出さない (2) main は書かず、待たない。Windows と同じ、1 回限りの別の process に書かせる。書けなければ諦める (3) 書き手は作り直さない。受信・通知・コマンドの実行は続く。端末を書き込み用に開き直せない時の、今の別の 1 行（作者の裁定）は変えない",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/writer-worker.ts",
+          "reconstruction/contracts/p3-terminal-windows.json",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-TOUT-AC05",
+        "requirement": "【発注 2】端末が詰まって列が 1 MiB を越える時は、軽い組から古い順に落とす（追-7）。場面（作り物）: 14:46:00 に PowerShell で字を選択したまま離席し、14:46:05 に緊急地震速報、14:49:00 に大津波警報、その後に気象の報と地震の報が届いて 1 MiB を越える。15:10:00 に選択を解く。今: 緊急地震速報と大津波警報は出ず、「（表示が間に合わなかったため、N 件の表示を省きました）」と新しい報だけが出る。後: 気象の報が先に落ち、緊急地震速報・大津波警報・地震の報が届いた順に出る。(1) 組は 2 つ。後に回すのは、緊急地震速報・地震・津波の分野（U-E・U-Q・U-T）の報（取り直した報も含む）と、その 3 分野の処理できなかった電文の表示。先に落とす「ほか」は残りの全部: 気象・土砂・洪水・火山・南海トラフ・台風などの報、地震の解説など U-M の報、帯と知らせ、要約、tips、コマンドの返事、入力の行の字 (2) 入りきらない時は、「ほか」を古い順に、入るまで落とす。新しい物が 3 分野の報で、まだ入らなければ、3 分野の古い順に落とす。新しい物が「ほか」で、「ほか」を全部落としても入らない時は、新しい物だけを落とし、列の物は落とさない (3) 残った物は届いた順に出る。省いた件数の行の字・位置・数え方（入力の行の字は数えない）と、1 つで 1 MiB を越える物を積まない決まり、1 回に送る 64 KiB は変えない (4) 落ちた全国の気象の表は「前と同じ」の比べから外れ、次の同じ表は出る（P3-TL8-AC04 (6) のまま。列の途中から落ちた時も） (5) 受信 1 回の仕事は、その回に落とした数と、その報の大きさに比例する。列の全部を見る走査をしない (6) 期待を書き換えてよい今の試験: P3-TO-T06 の 1 つ目（種類によらず古い順）。これ以外が落ちたら、変えずに止めて報告する",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "reconstruction/contracts/p3-terminal-oversize.json",
+          "reconstruction/contracts/p4-owner-stop-state.json"
+        ]
+      },
+      {
+        "id": "P4-TOUT-AC06",
+        "requirement": "【発注 2】定期の要約から最大震度を外す（P6-31）。場面（実配信）: 2024-01-01 23:05 の震度速報「最大震度 7」は 23:13 に取り消されたが、60 分ごとの要約が 00:00 に「地震 10件（最大震度 7）」と書く。後: 「地震 10件」。(1) 外すのは括弧ごと。ほかの分野の件数、取消の報も 1 件に数える事、区切りの時刻、「受信なし」は変えない (2) 最大震度のためだけに持つ値も無くす (3) 期待を書き換えてよい今の試験: P3-TO-T12 の「（最大震度 5弱）」",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/format.ts",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-TOUT-AC07",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。診断: (1) 失敗した回の診断のうち、追記が成功しなかったまとまりの行は残らず、件数だけが残る。途中まで書けた行は file に残るのに、失った数にも入る (2) 追記か回収の失敗が起動の間ずっと続いても、最後に要約が保存できて、ほかの段も終われば、終了コードは 0 になる。知らせは標準エラーか端末の 1 行だけ (3) 一覧の読みがずっと失敗する間、書き出しのたびに一覧を読む (4) 接続を閉じられなかった 1 行（AC09）を待つので、終わるのが最長 1 秒ほど遅くなる事がある。端末が詰まっているなどで 1 秒の内に書き終わらなければ、macOS・Linux では fleq が終わった後に出て、シェルの入力の 1 行で矢印や補完が効かない事がある。Windows では fleq の終わりと一緒に消えて、出ない。別の process を起こせない時、標準エラーの先の読み手が終わっている時、待つ間にもう 1 回 Ctrl+C を押してその process が書く前に終わった時も出ない。出ない時は診断の記録にだけ残り、それも書けなければどこにも残らない。接続を始める要求の返事だけが停止の最中に失われると、dmdata.jp の側に接続が残っても、FlEq はその接続を知らないので、1 行も WARN も出ない（今と同じ）。端末: (5) 標準出力だけを file か pipe へ向けた起動では、診断の失敗の 1 行が、画面でなくその先に入る。pipe の読み手が先に終わっていれば、どこにも出ない (6) 書き手が消えた後、端末へ書けなくなった後（起動の時に端末を開き直せなかった時も）、端末の出力を閉じた後は、診断の失敗の 1 行は端末にも標準エラーにも出ない (7) 端末が詰まったまま 1 MiB を越えると、診断の失敗の 1 行も「ほか」として落ちうる (8) 整形に失敗した報は、件数の 1 行だけで、何の報かは分からない。束の整形に失敗すると、束の中の報が全部出ず、58 通の束でも 1 件と数える。--debug の行は「出した」のまま (9) 書き手が消えた知らせも、標準エラーの端末が詰まっていれば、読まれるまで出ない。標準エラーを見ていなければ気づけない。fleq が先に終わった時は (4) と同じ (10) 書き手が pipe の読み手の終了で書くのをやめた時は、今と同じく知らせが無い。落とす順: (11) 詰まっている間の大雨特別警報・土砂と洪水のレベル 5・噴火速報・南海トラフ・処理が止まった帯・回線の帯は「ほか」なので、震度 1 の地震の報より先に落ちる。今より早く落ちる場面がある。通知・音・画面には出る。3 分野の報だけで列が埋まっている間は、新しく届いた大雨特別警報も列に入らない。場所が止まった事は入力の行と status に残るが、1 つの分野の画面の表示が止まった帯（P4-REPORT-FAULT-001）は残らず、落ちた後は通知と画面の印でしか分からない (12) 詰まっている間に打ったコマンドの返事も先に落ちる。3 分野の報だけで列が埋まっている間に打った字は、詰まりが解けた後も、次の報が出るか Enter を押すまで、入力の行に出ない事がある（打った字は受け取っている） (13) 3 分野の報だけで越えれば、その中の古い物が落ちる（作者の答え、問い 22）。14:46 の緊急地震速報と大きな地震の報、14:49 の大津波警報が先に落ちて端末に出ず、後の小さい余震の報が多く残る事がある。通知・音・画面には出る (14) 途中の報が落ちると、続報の番号が飛んで見え、矢印は最後に端末へ出た報との比べになる (15) 省いた件数の行は、何の種類が落ちたかを言わない (16) 詰まった後、--debug の結果の行が、隣の報の結果に読める事がある (17) 標準エラーが端末でない起動では、診断の失敗の 1 行を今と同じく main が直に書く。標準エラーを受ける側が読まなければ受信が止まる事があり、受ける側が消えていれば FlEq が終わりうる。要約: (18) 要約だけでは、揺れの強さが分からない。震度は報ごとの表示と通知にだけ出る。整形の失敗の後: (19) 失敗した全国の警報の表は、次の報が届くまで端末に無い。失敗の返事が来る前に届いた同じ表は省かれ、その次の同じ表から出る (20) 緊急地震速報の取消か最終報の整形に失敗すると、その地震は最長 10 分、ほかの地震の速報の「ほかに N 件」に数えられたままになる。津波: (21) 観測点が 1,024 を越えた報では、満潮時刻が今より多く落ちる。落ちた数は「ほか N 件」に出るが、満潮時刻か観測かは言わない",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/terminal/material.ts"
+        ]
+      },
+      {
+        "id": "P4-TOUT-AC08",
+        "requirement": "【発注 2】1 通の津波の報で観測点が 1,024 を越える時は、観測した津波を先に残す（追-8）。場面（合成。見本で 1 通の最大は 77 点）: 満潮時刻の観測点 1,000 と、津波を観測した観測点 30 を持つ津波情報が届く。今: 観測した 30 点のうち 24 点だけが端末に出る。後: 観測した 30 点が全部出て、満潮時刻が 994 点になる。(1) 残す順: 観測した観測点 → 予報の区域の満潮時刻の観測点 → 沿岸の推定の区域の満潮時刻の観測点。それぞれの中は電文の順 (2) 観測した観測点だけで 1,024 を越えれば、電文の順で後ろの観測点から落ち、満潮時刻は 1 点も出ない (3) 1 通の上限 1,024 と、越えた数を「ほか N 件」に数える事は変えない。津波の記録が持つ上限 3,072 は別の値で、変えない (4) 1,024 以下の報では、端末の字がこの直しで 1 字も変わらない（空の区域名を「（読めず）」と出すのは P4-TSUNAMI-RECORD-001 の直し）。表を出す順も変えない",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/contracts/p3-terminal-output.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TOUT-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TOUT-AC01"
+        ],
+        "behavior": "diagnostic.test.ts。一覧の読みが 1 回だけ失敗する file の口で、後の 5 件が全部記録され、終了の要約も書け、失敗の知らせは 1 回。直す前は 0 件で落ちる"
+      },
+      {
+        "testId": "P4-TOUT-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TOUT-AC01"
+        ],
+        "behavior": "diagnostic.test.ts の P3-DSR-T04 を書き換える。回収が失敗する間は追記の呼び出しが増えず、回収が通った次の書き出しで古い file が消えて追記される。追記する時には、越える分の古い file がもう無い。足した合計がちょうど 100 MiB なら消さず、7 日を過ぎた日の行は書かれず新しい日の file を押し出さない。期限で切れた要約の保存では、失敗の知らせが 0 回。review-regressions.test.ts の I04 は、AC01 (8) に書いた期待だけを替える"
+      },
+      {
+        "testId": "P4-TOUT-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TOUT-AC09"
+        ],
+        "behavior": "host の側（host.test.ts）: 診断が書ける起動で、閉じる要求が失敗する停止は端末の出力の口へ 1 回知らせ、閉じられた停止は 0 回。端末の側（failure-line.test.ts、process の起動を差し替える）: main の標準エラーへの書き込みは 0 回で、別の process が 1 回起き（渡す字は「終了時に dmdata.jp との接続を閉じられませんでした」と改行、標準エラーは親の物を継ぐ）、それが終わるまで端末の出力の close が終わらない。終わらない process なら 1 秒で終わり、その process を止めない。起動が例外か error なら、1 秒を待たずに終わる"
+      },
+      {
+        "testId": "P4-TOUT-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TOUT-AC02"
+        ],
+        "behavior": "failure-line.test.ts。標準エラーが端末の起動で診断の追記が失敗すると、main は標準エラーへ書かず、書き手が返事をしない間も次の報が画面の値まで進む。書き手が返事をすると、1 行と、打ちかけの字を含む入力の行が出る"
+      },
+      {
+        "testId": "P4-TOUT-T05",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TOUT-AC03"
+        ],
+        "behavior": "render-fault.test.ts。材料の欠けた報を挟んだ 3 つで前後が出て、件数の 1 行が出る。VXSE45 の見本から、最大予測震度の違う 3 つの報を作り（合成）、第 2 報の整形に失敗した後、第 3 報の矢印の前の値が第 1 報の値になる。投げさせる所は、整形の始めと、覚えを書いた後の両方（始めだけだと、覚えを先に書く実装でも通る）。整形に失敗した全国の警報の表は、次に届いた同じ表が出る。ほかの報の失敗の後は、前と同じ全国の表が出ない（今と同じ）"
+      },
+      {
+        "testId": "P4-TOUT-T06",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TOUT-AC04"
+        ],
+        "behavior": "writer-lost.test.ts。macOS・Linux の経路で、書き手の例外と終了のそれぞれで知らせが 1 回、両方来ても 1 回、閉じ始めた後は 0 回。main の標準エラーへの書き込みは 0 回"
+      },
+      {
+        "testId": "P4-TOUT-T07",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TOUT-AC05"
+        ],
+        "behavior": "output.test.ts の P3-TO-T06 の 1 つ目を書き換える。返事を返さない書き手に、緊急地震速報・津波・地震・気象の報と返事を混ぜて積み、上限を越えさせる。気象と返事が古い順に先に落ち、足りなければ 3 分野の古い順に落ちる。3 分野だけで埋まった列に入れた返事は、それだけが落ちる。出た順は届いた順で、件数と出た数の合計は積んだ数。列の途中から落ちた全国の表の、次の同じ表が出る"
+      },
+      {
+        "testId": "P4-TOUT-T08",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TOUT-AC06"
+        ],
+        "behavior": "summary.test.ts の P3-TO-T12 の期待を「地震 3件」に書き換える"
+      },
+      {
+        "testId": "P4-TOUT-T09",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TOUT-AC08"
+        ],
+        "behavior": "tsunami.test.ts に 1 本。32-39_11_10 の満潮の観測点を 1,000、観測した観測点を 30 に増やした合成の報で、材料の観測が 30・満潮が 994・ほかの数が 6。1,024 以下の端末の字は、同じ file の今ある図の試験が見る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待を変えてよいのは、AC01 (8)・AC05 (6)・AC06 (3) に書いた所だけ。ほかで期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-TOUT-LIVE",
+        "owner": "integrator",
+        "blocks": [
+          "発注 1 の配送"
+        ],
+        "resolveBy": "発注 1 の配送の前",
+        "requiredEvidence": [
+          "擬似端末を 30 秒読まず、診断を書けない状態にした通しの起動で、地震と津波の報が画面の値に出るまでの秒と、quit から終了までの秒。前の回の値は、直す前が 21.1 秒・17.1 秒、1 行を列へ渡した試作が 0.0 秒"
+        ]
+      }
+    ]
+  }
+}

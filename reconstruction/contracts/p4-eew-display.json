@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "58aa670cc5358f23463b08a67e335168196d266b1646d556864f3771de79e665",
+    "sha256": "e11b3981381e0cdd7f70ff0ed6efcdbd7169ed28bafeb87ebb2e22b17f38dc49",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -1035,11 +1035,11 @@
           "reconstruction/src/domains/eew/eew.ts:519 «2857c45d7e19efc3»",
           "reconstruction/src/view-projector/view-projector.ts:626 «aa8ea7c206c1e0a5»",
           "reconstruction/src/runtime/owner-host.ts:397 «30b2a7f10c461283»",
-          "reconstruction/src/runtime/composition-root.ts:1238 «1366a8c4b4d16bcc»",
+          "reconstruction/src/runtime/composition-root.ts:1234 «1366a8c4b4d16bcc»",
           "reconstruction/src/notification-delivery/notification-delivery.ts:79 «b9b62c8d0f38e8db»",
-          "reconstruction/src/runtime/composition-root.ts:1120 «21478f3a1bd88031»",
-          "reconstruction/src/runtime/composition-root.ts:1202 «fbd11fd1af8bd6ec»",
-          "reconstruction/src/runtime/composition-root.ts:1351 «1b64bc661b7d9952»",
+          "reconstruction/src/runtime/composition-root.ts:1116 «21478f3a1bd88031»",
+          "reconstruction/src/runtime/composition-root.ts:1198 «fbd11fd1af8bd6ec»",
+          "reconstruction/src/runtime/composition-root.ts:1347 «1b64bc661b7d9952»",
           "reconstruction/src/units/eew/eew-unit.ts:285 «38da221ecff47ec9»",
           "reconstruction/src/view-projector/view-projector.ts:181 «c3ebfdcc16ad38dc»",
           "reconstruction/src/view-projector/view-projector.ts:185 «e47f89dc4a97fef3»",

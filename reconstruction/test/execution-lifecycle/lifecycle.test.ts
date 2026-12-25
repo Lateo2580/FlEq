@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ClockReading, NotificationIntent, PersistenceStatus, RuntimeUnitId } from "../../contracts/p2-shared-runtime.types";
 import type { NotificationAttempt, NotificationDeliveryState, NotificationSelection } from "../../contracts/p2-notification-delivery.types";
 import type { DisplaySnapshot, DisplayWorkerView } from "../../contracts/p2-snapshot-sse.types";
+import type { OwnerNotice } from "../../contracts/p3-cli-repl.types";
 import type { CheckpointFileSystem, CodecMap } from "../../src/checkpoint/checkpoint";
 import { linkedUnitCodecs, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
 import { initialUnits } from "../../src/runtime/owner-runtime";
@@ -151,6 +152,86 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
       expect(l.root.checkpoint.grantOf("U-W")?.unit).toBe("U-W");
       for (let second = 1; second <= 12; second += 1) expect(await l.tick(second * 1_000)).toBe(false);
       expect(l.shown.every((worker) => worker.state === "healthy")).toBe(true);
+      await l.root.diagnostics.flush();
+    }
+  });
+
+  // 知らせるまでの 25 秒は P4-RF-AC07 の仮の値。
+  it("P4-RF-T07 acceptance / P4-RF-AC05 (2)(3), AC07: one notice per unresponsive run, 25 s after the judgement, and one ownerResponded per run", async () => {
+    const watched = async () => {
+      const notices: OwnerNotice[] = [];
+      const l = await lifecycle({ onOwnerNotice: (notice) => { notices.push(notice); } });
+      // from の次の秒から to まで、host と同じ毎秒の判定。
+      const run = async (from: number, to: number) => { for (let second = from + 1; second <= to; second += 1) await l.tick(second * 1_000); };
+      const responded = () => l.events().filter((event) => event.reason === "ownerResponded")
+        .map(({ level, component, durationMs }) => ({ level, component, durationMs }));
+      await run(0, 1);
+      return { l, notices, run, responded };
+    };
+    const hung = (from: number): OwnerNotice => ({ place: "weatherCurrent", kind: "unresponsive", fromWallMs: at(from * 1_000).wallTimeMs });
+    const back = (from: number, to: number): OwnerNotice => ({ place: "weatherCurrent", kind: "responded", fromWallMs: at(from * 1_000).wallTimeMs, toWallMs: at(to * 1_000).wallTimeMs });
+    const quiet = (place: string) => place === "weatherCurrent";
+    {
+      // 最後の返信は 1 秒。2 秒の期限の要求に返らず、7 秒に無応答と判じ、32 秒に知らせる。
+      const { l, notices, run, responded } = await watched();
+      const stop = l.h.hold(quiet);
+      await run(1, 2);
+      await submit(l.h, envelope("run", "VPWS50", "held", fixture("15_18_01_250630_VPWS50"), l.now, 1));
+      await run(2, 31);
+      expect(l.shown.at(-1)?.state).toBe("unresponsive");
+      expect(notices).toEqual([]);
+      await run(31, 32);
+      expect(notices).toEqual([hung(1)]);
+      await run(32, 60);
+      expect(notices).toEqual([hung(1)]);
+      // 期限の返信だけが来て滞留に下がる: 無応答の間に断った入力が無くても、次の入力をまだ断り、戻ったとは知らせない。
+      stop();
+      const input = l.h.hold((place, reply) => quiet(place) && reply.kind === "inputDone");
+      l.h.release((_place, reply) => reply.kind !== "inputDone");
+      await l.h.settle();
+      await run(60, 62);
+      expect(l.shown.at(-1)?.state).toBe("stalled");
+      expect([l.root.refuseInput("refused", "VPWW57", l.now), notices, responded()]).toEqual([true, [hung(1)], []]);
+      input();
+      l.h.release();
+      await l.h.settle();
+      await run(62, 63);
+      expect(l.root.refuseInput("taken", "VPWW57", l.now)).toBe(false);
+      expect(notices).toEqual([hung(1), back(1, 63)]);
+      expect(responded()).toEqual([{ level: "INFO", component: "owner.weatherCurrent", durationMs: 62_000 }]);
+      // もう一度続けば 2 回目。知らせた後に止まったら、停止は ownerFailed が別に返し、戻りも 3 回目の無応答も出ない。
+      l.h.hold(quiet);
+      await run(63, 94);
+      expect(notices).toEqual([hung(1), back(1, 63), hung(63)]);
+      expect(l.root.ownerFailed("weatherCurrent", new Error("owner thread exited (code 1)"))).toEqual(l.now);
+      await run(94, 130);
+      expect([notices.length, responded().length]).toEqual([3, 1]);
+      await l.root.diagnostics.flush();
+    }
+    {
+      // 知らせる前に戻れば 0 回で、診断だけが残る。
+      const { l, notices, run, responded } = await watched();
+      const stop = l.h.hold(quiet);
+      await run(1, 20);
+      stop();
+      l.h.release();
+      await l.h.settle();
+      await run(20, 60);
+      expect([notices, responded()]).toEqual([[], [{ level: "INFO", component: "owner.weatherCurrent", durationMs: 20_000 }]]);
+      await l.root.diagnostics.flush();
+    }
+    // 親の時計が 1 回で 60 秒進んだ直後: 判じる前からでも、判じた後の途中でも 0 回。
+    for (const before of [3, 10]) {
+      const { l, notices, run } = await watched();
+      const stop = l.h.hold(quiet);
+      await run(1, before);
+      await l.tick((before + 60) * 1_000);
+      expect([l.shown.at(-1)?.state, notices]).toEqual(["unresponsive", []]);
+      stop();
+      l.h.release();
+      await l.h.settle();
+      await run(before + 60, before + 63);
+      expect([l.shown.at(-1)?.state, notices]).toEqual(["healthy", []]);
       await l.root.diagnostics.flush();
     }
   });
@@ -315,6 +396,38 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
         .toEqual([["WARN", "refused-1", null], ["WARN", null, 2]]);
       await l.root.diagnostics.flush();
     }
+  });
+
+  it("P4-RQ-T02 contractBoundary / AC01,AC02: a reply with another identity keeps the input in flight; an untaken queue is diagnosed only", async () => {
+    const other = { messageId: "other", runId: "other", inputId: "other", inputSequence: 99, encodedByteLength: 1 } as const;
+    for (const key of ["messageId", "runId", "inputId", "inputSequence", "encodedByteLength"] as const) {
+      const l = await lifecycle();
+      await l.tick(1_000);
+      const receive = l.root.receive.bind(l.root);
+      vi.spyOn(l.root, "receive").mockImplementation((place, reply) => receive(place, reply.kind !== "inputDone" ? reply
+        : { ...reply, settlement: { ...reply.settlement, [key]: other[key] } }));
+      const before = l.root.state.mirror["U-E"].view;
+      l.set(1_500);
+      await submit(l.h, ...[1, 2].map((sequence) => envelope("run", "VXSE43", `eew-${sequence}`, vxse43(), l.now, sequence)));
+      expect(l.root.mailbox.stats(l.now.monotonicMs), key).toMatchObject({ inFlightItems: 1, pendingItems: 1, completed: 0 });
+      expect(l.root.state.mirror["U-E"].view, key).toBe(before);
+      expect(l.events().filter((event) => event.level === "ERROR").map((event) => [event.component, event.reason, event.inputId]), key)
+        .toEqual([["owner.urgent", "ownerReplyLate", key === "inputId" ? "other" : "eew-1"]]);
+      for (const time of [2_000, 3_000, 4_000, 5_000, 6_000]) await l.tick(time);
+      expect(l.shown.at(-1)?.state, key).toBe("healthy");
+      await l.tick(6_500);
+      expect(l.shown.at(-1)?.state, key).toBe("stalled");
+      expect(l.stalls("owner.urgent"), key).toHaveLength(1);
+      await l.root.diagnostics.flush();
+    }
+    // 追-ク: every place is free and answers each second, but the queued input is never handed over.
+    const l = await lifecycle();
+    l.root.mailbox.enqueue(envelope("run", "VPWW57", "queued", fixture("15_16_02_251222_VPWW57"), l.now, 1));
+    for (let second = 1; second <= 8; second += 1) await l.tick(second * 1_000);
+    expect(l.events().filter((event) => event.reason === "mailboxStalled").map((event) => [event.level, event.component, event.durationMs]))
+      .toEqual([["WARN", "mailbox", 5_000]]);
+    expect(l.shown.every((worker) => worker.state === "healthy")).toBe(true);
+    await l.root.diagnostics.flush();
   });
 
   it("P3-C3B-T05 acceptance / AC03: shutdown with stopped and unresponsive owners (spec:2072)", async () => {

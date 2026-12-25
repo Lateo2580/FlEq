@@ -3,7 +3,7 @@ import { createInterface } from "node:readline";
 import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { EewLogField, FleqSettings, HostCommandPort, HostStatus, LegacyNotifyCategory, MuteRule, NotifyCategory, PersistedMute, ReplCommand, ReplParse, TerminalReplCommand } from "../../contracts/p3-cli-repl.types"; import type { TerminalControl } from "../../contracts/p3-terminal-output.types";
 import { dmdataNowMs, muteActive, notifyEnabled } from "./notification-gate";
-import type { NotificationSettings } from "./notification-gate"; import type { TerminalValues } from "./repl-terminal"; import { localClock } from "../terminal/format";
+import type { NotificationSettings } from "./notification-gate"; import type { TerminalValues } from "./repl-terminal"; import { FAULT_ADVICE, localClock, PLACE_NAMES } from "../terminal/format";
 import { createSettingsSaver, NOTIFY_CATEGORIES, NOTIFY_KEYS, rereadSettings, showLines } from "./settings"; import { CLOCK_LABELS, CLOCK_NEXT, eewFieldsLines, eewLogLines, fieldHead, fieldOn, onOff, parseTerminalArgs, SUMMARY_USAGE, TERMINAL_ENTRIES, terminalValueTexts, TIP_USAGE } from "./repl-terminal";
 
 // P3-CLI-AC12・AC14・AC15・AC18: 標準入力の REPL。1 行は parseReplLine の 1 か所で ReplCommand に変え（B12）、行き先は CLI の通知の設定と
@@ -246,7 +246,10 @@ function statusLines(status: HostStatus, mute: string | null, fakeDmdata: boolea
   const lines = ["", fakeDmdata ? "  偽の dmdata（npm run watch）との接続:" : "  dmdata.jp との接続:", `  状態: ${status.connection === "connected" ? "接続中" : "切断"}`];
   if (status.socketId != null) lines.push(`  socketId: ${status.socketId}`);
   if (status.failedAttempts > 0) lines.push(`  繋ぎ直しの試行: #${status.failedAttempts}`);
-  if (status.urgentStoppedWallMs != null) lines.push(`  緊急地震速報などの処理: ${localClock(status.urgentStoppedWallMs)} から停止中`, "  FlEq を起動し直してください。"); // P4-OSS-AC04
+  // P4-OSS-AC04・P4-RF-AC05 (7): 止まった場所と応答しない場所の全部と、最後にする事の 1 行。
+  const faults = status.ownerFaults ?? [];
+  for (const { place, kind, fromWallMs } of faults) lines.push(`  ${PLACE_NAMES[place]}の処理: ${localClock(fromWallMs)} から${kind === "stopped" ? "停止中" : "応答なし"}`);
+  if (faults.length > 0) lines.push(`  ${FAULT_ADVICE[faults.some(({ kind }) => kind === "stopped") ? "stopped" : "unresponsive"]}`);
   lines.push(`  ${mute ?? "ミュート: なし"}`, ""); // P3-CLI-D-O3-STATUS
   return lines;
 }
@@ -455,23 +458,24 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
   const tty = "isTTY" in options.terminal.output && options.terminal.output.isTTY === true;
   const label = () => tty ? control.promptLabel(values.clock) : "FlEq> ";
   // written は前に readline.prompt() で書いた文字、running は受けてから prompt を呼ぶまでの行の数（AC23 (3) の (a)(b)）。owed は字が変わったのに書き直しを見送った印（P3-TERMINAL-PROMPT-001）: 電文の後の入力の行が見送った字を画面に書くので、字が written へ戻っても消さない。
-  // stopShown は停止を反映した字をもう書いた印（P4-OSS-AC01 (5)）。host の状態でなく書いた字で決めるのは、端末が host を読む 1 秒と REPL の 1 秒が別で、止まった後もまだ前の字の回があるため。
-  let written = "", running = 0, owed = false, stopShown = false;
+  // writtenFault は入力の行に最後に書いた停止・無応答（P4-RF-AC05 (7)。null は無し、undefined は画面に出たか分からない）。host の状態でなく字を作った時の値で決めるのは、端末が host を読む 1 秒と REPL の 1 秒が別で、止まった後もまだ前の字の回があるため。
+  let written = "", running = 0, owed = false, writtenFault: string | null | undefined = null;
+  const faultNow = () => { const fault = control.promptFault(); return fault == null ? null : `${fault.place}:${fault.kind}`; };
   // prompt(true) は打ちかけの字とカーソルの位置を残す（P4-OSS-AC10 (1)）。
-  // 書き出しが詰まっている間に積んだ停止の字は、列の上限で落ちて画面に出ないことがあるので、書いたことに数えない（P4-OSS-AC01 (3)）。停止の字は毎秒変わらず、数えると戻らない。
+  // 書き出しが詰まっている間に積んだ停止の字は、列の上限で落ちて画面に出ないことがあるので、書いたことに数えない（P4-OSS-AC01 (3)）。停止の字は毎秒変わらず、数えると戻らない。無応答も、戻って無くなった字も同じ。
   const show = (text: string) => {
-    const stop = text.includes("停止"), kept = !stop || options.drained();
-    written = text; owed = !kept; if (stop) stopShown = kept;
+    const fault = faultNow(), kept = (fault === null && writtenFault === null) || options.drained();
+    written = text; owed = !kept; writtenFault = kept ? fault : undefined;
     readline.setPrompt(text); readline.prompt(true);
   };
   const prompt = () => show(label());
-  // AC23 (3)・P3-CLI-RES-05: 1 秒ごとに文字を当て、書き直しは文字が変わり・command が走っていず・入力中の文字が空で・書き出しが終わったときだけ。停止を初めて書く 1 回は、入力中の文字を待たない（P4-OSS-AC01 (5)）。
+  // AC23 (3)・P3-CLI-RES-05: 1 秒ごとに文字を当て、書き直しは文字が変わり・command が走っていず・入力中の文字が空で・書き出しが終わったときだけ。停止・無応答が前に書いた物から替わった 1 回は、入力中の文字を待たない（P4-OSS-AC01 (5)、P4-RF-AC05 (7)）。
   // setPrompt は入力中でも当てる（電文のブロックの後に端末が書き直す入力の行は getPrompt を読む）。unref して process の終わりを延ばさない。
   const ticker = tty ? setInterval(() => {
     if (closed) return;
-    const text = label();
-    readline.setPrompt(text); owed ||= text !== written;
-    if (owed && running === 0 && (readline.line === "" || (!stopShown && text.includes("停止"))) && options.drained()) show(text);
+    const text = label(), changed = faultNow() !== writtenFault;
+    readline.setPrompt(text); owed ||= changed || text !== written; if (changed) writtenFault = undefined; // 書き直しを見送っても、当てた字は次に列へ積む物（帯など）が画面に書く
+    if (owed && running === 0 && (readline.line === "" || changed) && options.drained()) show(text);
   }, 1_000) : null;
   ticker?.unref();
 

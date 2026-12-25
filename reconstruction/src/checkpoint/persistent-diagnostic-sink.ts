@@ -59,7 +59,7 @@ const diagnosticReasons = [
   "routeIgnored", "routeNotPorted", "routeUnlisted", "ownerReplyLate",
   "dmdataSocketStarted", "dmdataSubscriptionNarrowed", "dmdataSocketListFailed", "dmdataConnectionCapacityExceeded",
   "dmdataSocketStartFailed", "dmdataSocketStartUncertain", "dmdataSocketCloseFailed", "dmdataAuthRejected",
-  "dmdataErrorFrame", "connectionLivenessExpired", "ownerStopped",
+  "dmdataErrorFrame", "connectionLivenessExpired", "ownerStopped", "ownerResponded",
   "eewHorizonStale", "hostClockAhead", "hostClockBehind", "hostClockUnverified", "capacityRejected",
   "weatherTimeseriesElementSkipped", "weatherTimeseriesScopeUnclear", "unreadableDropped", "unreadableReport", "recoveryFetchFailed", "recoveryLimit", "recoveryAuthRejected", "eewWindowUnverified", "seriesCapacityEvicted",
   "recoveryGenerationConflict", "recoveryBaseMissing", "recoveryClockEvidenceMissing", "recoveryOwnerStopped", "recoveryNotAdopted",
@@ -126,7 +126,6 @@ class PersistentDiagnosticSink {
   private queuedBytes = 0;
   private inFlightBytes = 0;
   private flushing: Promise<void> | null = null;
-  private available = true;
   private reporting = false;
   private overflowPending = false; private failureReported = false;
   private readonly startup: Promise<void>;
@@ -141,13 +140,12 @@ class PersistentDiagnosticSink {
     // P3-C4-WRITE-COUNT（E15）: 測定の時だけ渡す。終了要約の一時 file を書く試行ごとに書く byte を受ける（包みと独立した書き手の記録）。
     private readonly onSummaryWrite?: (bytes: number) => void,
   ) {
-    this.startup = this.serial(() => this.prune(this.readWallTime())).catch(() => { this.fail(); });
+    this.startup = this.serial(() => this.prune(this.readWallTime())).then(() => {}, () => { this.report("diagnosticSinkFailed"); });
   }
 
   enqueueDiagnostic(event: DiagnosticEvent): DiagnosticSinkResult {
     // A failure callback may feed the event back: never enqueue or recursively report it.
     if (this.reporting) return { kind: "dropped", reason: "sinkUnavailable", level: event.level, count: this.dropped[event.level] };
-    if (!this.available) return this.drop(event.level, "sinkUnavailable");
     let entry = lineFor(event);
     const key = failureKey(entry.event);
     if (key != null && entry.event.count == null) {
@@ -192,7 +190,7 @@ class PersistentDiagnosticSink {
     await this.startup;
     if (this.flushing != null) { await this.flushing; return this.flush(); }
     this.reportOverflow();
-    if (!this.available || this.queue.length === 0) return;
+    if (this.queue.length === 0) return;
     const batch = this.queue.splice(0);
     this.inFlight = batch;
     this.inFlightBytes = batch.reduce((sum, entry) => sum + entry.bytes, 0);
@@ -208,28 +206,35 @@ class PersistentDiagnosticSink {
           entries.push(entry);
           grouped.set(date, entries);
         }
+        const incoming: { name: string; newline: string; content: string; entries: readonly QueueEntry[] }[] = [];
         for (const [date, entries] of grouped) {
-          const path = join(this.directory, `diagnostics-${date}.jsonl`);
-          const lastByte = await this.fileSystem.readLastByte(path);
-          const content = (lastByte == null || lastByte === 0x0a ? "" : "\n") + entries.map((entry) => entry.line).join("");
-          await this.fileSystem.appendFile(path, content);
+          const name = `diagnostics-${date}.jsonl`;
+          const lastByte = await this.fileSystem.readLastByte(join(this.directory, name));
+          const newline = lastByte == null || lastByte === 0x0a ? "" : "\n";
+          incoming.push({ name, newline, content: entries.map((entry) => entry.line).join(""), entries });
+        }
+        // P4-TOUT-AC01 (2): 回収が通るまで追記しない。無いと、回収が失敗し続ける間に日別の file が保存の場所を埋める。
+        const reclaimed = await this.prune(this.readWallTime(), incoming);
+        // 書いてもすぐ回収される日の行は書かない。書く失敗ではないので、失った数に入れず知らせない。ほかの日の追記の失敗に巻き込まれないよう、先に外す。
+        for (const { name, entries } of incoming)
+          if (reclaimed.get(name) === "incoming") entries.forEach((entry) => appended.add(entry));
+        for (const { name, newline, content, entries } of incoming) {
+          if (reclaimed.get(name) === "incoming") continue;
+          await this.fileSystem.appendFile(join(this.directory, name), reclaimed.has(name) ? content : newline + content);
           entries.forEach((entry) => appended.add(entry));
         }
-        await this.prune(this.readWallTime());
       } catch {
-        // A failed retention cleanup does not count successfully appended records as dropped.
+        // P4-TOUT-AC01 (1): 失うのはこの回に書けなかったまとまりだけ。次の書き出しで試し直す。
         for (const entry of batch)
           if (!appended.has(entry))
             this.dropped[entry.event.level] += entry.occurrences;
-        // 追記の失敗は列と sink を残し、回収を通してから次の書き出しで試し直す（P3-DSR-AC01・AC06）。全部書けた後の失敗は回収のもので、今どおり止める（P3-DSR-D-PRUNE=B）。
-        if (appended.size === batch.length) this.fail();
-        else { this.report("diagnosticSinkFailed"); await this.prune(this.readWallTime()).catch(() => { this.fail(); }); }
+        this.report("diagnosticSinkFailed");
       } finally {
         this.inFlight = [];
         this.inFlightBytes = 0;
         this.flushing = null;
         this.reportOverflow();
-        if (this.queue.length !== 0 && this.available) this.scheduleFlush();
+        if (this.queue.length !== 0) this.scheduleFlush();
       }
     });
     await this.flushing;
@@ -275,7 +280,7 @@ class PersistentDiagnosticSink {
           encodedByteLength += bytes;
         }
         return { records: Object.freeze(records), encodedByteLength, truncated };
-      } catch { this.fail(); throw new Error("diagnostic sink unavailable"); }
+      } catch { this.report("diagnosticSinkFailed"); throw new Error("diagnostic sink unavailable"); }
     });
   }
 
@@ -285,7 +290,6 @@ class PersistentDiagnosticSink {
 
   async persistShutdownSummary(summary: ShutdownSummary, active: () => boolean = () => true): Promise<void> {
     await this.flush();
-    if (!this.available) throw new Error("diagnostic sink unavailable");
     const persistence = Object.fromEntries((Object.entries(summary.persistence) as [UnitId,
       ShutdownSummary["persistence"][UnitId]][]).map(([unit, status]) => [unit, status?.kind === "failed"
       ? { ...status, reason: "checkpoint operation failed" } : status]));
@@ -298,7 +302,8 @@ class PersistentDiagnosticSink {
         await this.fileSystem.mkdir(this.directory);
         await this.replaceFile(join(this.directory, "shutdown-summary.json"), JSON.stringify(record), active);
       } catch {
-        this.fail();
+        // P4-TOUT-AC01 (4): 段の期限で切られた保存は診断の故障ではない。
+        if (active()) this.report("diagnosticSinkFailed");
         throw new Error("diagnostic sink unavailable");
       }
     });
@@ -325,12 +330,10 @@ class PersistentDiagnosticSink {
     }
   }
 
-  private drop(level: DiagnosticLevel, reason: "itemLimit" | "byteLimit" | "sinkUnavailable"): DiagnosticSinkResult {
+  private drop(level: DiagnosticLevel, reason: "itemLimit" | "byteLimit"): DiagnosticSinkResult {
     this.dropped[level] += 1;
-    if (reason !== "sinkUnavailable") {
-      this.overflowPending = true;
-      this.scheduleFlush();
-    }
+    this.overflowPending = true;
+    this.scheduleFlush();
     return { kind: "dropped", reason, level, count: this.dropped[level] };
   }
 
@@ -356,21 +359,15 @@ class PersistentDiagnosticSink {
     this.report("diagnosticQueueOverflow");
   }
 
-  private fail(): void {
-    if (!this.available) return;
-    this.available = false;
-    for (const entry of this.queue.splice(0)) this.dropped[entry.event.level] += entry.occurrences;
-    this.queuedBytes = 0;
-    this.report("diagnosticSinkFailed");
-  }
-
-  private async prune(now: number): Promise<void> {
+  // incoming はこれから書く分。file と同じ列に並べて古い日から外し、日ごとに最後に外した物を返す（P4-TOUT-AC01 (2)）。合計にだけ足すと、古い日の行のために新しい日の file が消える。
+  private async prune(now: number, incoming: readonly Readonly<{ name: string; newline: string; content: string }>[] = []): Promise<ReadonlyMap<string, "file" | "incoming">> {
     const candidates = (await this.fileSystem.files(this.directory))
       .filter((file) => /^diagnostics-\d{4}-\d{2}-\d{2}\.jsonl$/.test(file.name)
         || file.name === "shutdown-summary.json.tmp")
       .sort((left, right) => Number(right.name.endsWith(".tmp")) - Number(left.name.endsWith(".tmp"))
         || left.name.localeCompare(right.name));
-    const files: { name: string; size: number; timestamp: number }[] = [];
+    const dateOf = (name: string): number => Date.parse(name.slice(12, 22));
+    const files: { name: string; size: number; timestamp: number; incoming?: true }[] = [];
     let cleanupFailed = false;
     for (const file of candidates) {
       const path = join(this.directory, file.name);
@@ -383,17 +380,24 @@ class PersistentDiagnosticSink {
         }
         continue;
       }
-      files.push({ name: file.name, size: file.size, timestamp: Date.parse(file.name.slice(12, 22)) });
+      // 切れた行を閉じる改行は在る file の側に数える。file が消えれば要らなくなる。
+      const newline = incoming.find(({ name }) => name === file.name)?.newline ?? "";
+      files.push({ name: file.name, size: file.size + newline.length, timestamp: dateOf(file.name) });
     }
+    // 同じ日は、在る file が先（sort は安定）。file だけを外せば収まるなら、新しい行は残る。
+    for (const { name, content } of incoming) files.push({ name, size: Buffer.byteLength(content), timestamp: dateOf(name), incoming: true });
     files.sort((left, right) => left.timestamp - right.timestamp || left.name.localeCompare(right.name));
     let total = files.reduce((sum, file) => sum + file.size, 0);
+    const reclaimed = new Map<string, "file" | "incoming">();
     for (const file of files) {
       if (total <= RETENTION_BYTES && now - file.timestamp <= RETENTION_MS) continue;
       if (file.name.endsWith(".tmp")) continue; // Failed above; still counted, never treated as reclaimed.
-      await this.fileSystem.unlink(join(this.directory, file.name));
+      if (!file.incoming) await this.fileSystem.unlink(join(this.directory, file.name));
+      reclaimed.set(file.name, file.incoming ? "incoming" : "file");
       total -= file.size;
     }
     if (cleanupFailed) throw new Error("diagnostic temporary cleanup failed");
+    return reclaimed;
   }
 }
 

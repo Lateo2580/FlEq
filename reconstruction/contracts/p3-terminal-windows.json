@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "560a2d7708e895733eb23416d64d25c7a6268272",
-    "sha256": "8e177467bbcbdc4116a5377f9fb447c09e95d3b0dd1e5980f34ce7b7f618259e",
+    "sha256": "5e78644fc26444b27dc989ccf4b430f4e8956ba7d566b5e9e2f3dc9abb5f000c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -85,7 +85,7 @@
       {
         "id": "P3-TW-D-MAIN-CONSOLE",
         "kind": "統合担当",
-        "A": "親の main が端末の API に触る箇所を次の 3 つに分ける。【触らない】(a) 電文・返事・echo・prompt の書き出し（列と子を通す）(b) process.stdout.columns・rows の読み（tty.WriteStream が持つ値で API を呼ばない）(c) fleq.mjs の空 write（P3-TW-D-EXIT）(d) 子の失敗の知らせ（P3-TW-D-FAIL）。【順序を変える】無し。readline.close を terminal.close の後へ回しても、1 秒のタイマーを先に作っても、main が API の中で待てばタイマーの callback が動かないので効かない（W1 の 2）。【残存リスク】(e) 起動の時に 1 回: process.stdout の生成（uv_tty_init、getWindowSize）。受信の前 (f) 起動の時に 1 回: createInterface の setRawMode(true)（SetConsoleMode） (g) 端末の大きさが変わったとき: Node の内部の SIGWINCH→_refreshSize→GetConsoleScreenBufferInfo（resize の listener を外しても消えない） (h) キー入力の読み（ReadConsoleInputW） (i) 停止の時: readline.close の setRawMode(false)（SetConsoleMode）。(e)〜(i) は同じ process に書き手がいないので uv_tty_output_lock の待ちは起きない。残るのは ConPTY の読み手が止まったときの console の待ちで、確信度は中（Q-TW-DEVICE で確かめる） (j) 受信の最中の標準エラー: composition-root.ts の reportFailure の既定（診断の保存の失敗と溢れ）。字の選択中に当たると選択を解くまで main が止まり、受信も止まる (k) 停止の中と後の標準エラー: host.ts の dmdata socket close failed、cli.ts の保存を確かめられない行と、REPL が閉じた後に分かった保存の失敗の行（P3-REPL-CLOSED-001）。受信は止まっているが、字の選択中に当たると terminal.close の 1 秒の期限へ届かず、選択を解くまで終わらない (l) Node 自身の warning と捕まえていない例外の標準エラー。(j)(k) は spec §10 の受信と終わりの約束の例外で、標準エラーの pipe の読み手が消えていれば未処理の error event で親が終わる列も同じ",
+        "A": "親の main が端末の API に触る箇所を次の 3 つに分ける。【触らない】(a) 電文・返事・echo・prompt の書き出し（列と子を通す）(b) process.stdout.columns・rows の読み（tty.WriteStream が持つ値で API を呼ばない）(c) fleq.mjs の空 write（P3-TW-D-EXIT）(d) 子の失敗の知らせ（P3-TW-D-FAIL）。【順序を変える】無し。readline.close を terminal.close の後へ回しても、1 秒のタイマーを先に作っても、main が API の中で待てばタイマーの callback が動かないので効かない（W1 の 2）。【残存リスク】(e) 起動の時に 1 回: process.stdout の生成（uv_tty_init、getWindowSize）。受信の前 (f) 起動の時に 1 回: createInterface の setRawMode(true)（SetConsoleMode） (g) 端末の大きさが変わったとき: Node の内部の SIGWINCH→_refreshSize→GetConsoleScreenBufferInfo（resize の listener を外しても消えない） (h) キー入力の読み（ReadConsoleInputW） (i) 停止の時: readline.close の setRawMode(false)（SetConsoleMode）。(e)〜(i) は同じ process に書き手がいないので uv_tty_output_lock の待ちは起きない。残るのは ConPTY の読み手が止まったときの console の待ちで、確信度は中（Q-TW-DEVICE で確かめる） (j) 受信の最中の標準エラー: composition-root.ts の reportFailure の既定（診断の保存の失敗と溢れ）。字の選択中に当たると選択を解くまで main が止まり、受信も止まる (k) 停止の中と後の標準エラー: host.ts の dmdata socket close failed、cli.ts の保存を確かめられない行と、REPL が閉じた後に分かった保存の失敗の行（P3-REPL-CLOSED-001）。受信は止まっているが、字の選択中に当たると terminal.close の 1 秒の期限へ届かず、選択を解くまで終わらない (l) Node 自身の warning と捕まえていない例外の標準エラー。(j)(k) は spec §10 の受信と終わりの約束の例外で、標準エラーの pipe の読み手が消えていれば未処理の error event で親が終わる列も同じ (j) は標準エラーが端末の時だけ端末の列を通す（P4-TOUT-AC02）。(k) の接続の行は 1 回限りの別の process が書く（P4-TOUT-AC09）",
         "B": "(j) を host から reportFailure を渡して別の子に書かせる",
         "recommended": "A",
         "provisional": "A",
@@ -217,7 +217,7 @@
     "outOfScope": [
       "macOS と Linux の書き方（writer-worker.ts は変えない）",
       "Windows の通知: adapter.ts の commands と desktopNotice の win32 の backend は P3-NOTIFY-WINDOWS-001 で足す（それより前は、Windows では電文の通知も音も切断の通知も出なかった）。本契約では足さない",
-      "P3-TW-D-MAIN-CONSOLE の残存リスク (e)〜(l) の行（cli.ts・repl.ts・host.ts・composition-root.ts を変えない）",
+      "P3-TW-D-MAIN-CONSOLE の残存リスク (e)〜(l) の行（cli.ts・repl.ts・host.ts・composition-root.ts を変えない）（(j) と、(k) の接続の行は P4-TERMINAL-OUTPUT-001 が替えた）",
       "子の立て直し（P3-TW-D-FAIL）",
       "起動の前の出力、init、config の下位コマンドの main の直接の書き込み（P3-TO-D-WRITER の例外のまま）",
       "replay.mjs の空 write（開発者向けの道具）",
@@ -234,7 +234,7 @@
       },
       {
         "id": "P3-TW-AC02",
-        "requirement": "子（reconstruction/src/terminal/writer-child.ts、P3-TW-D-WRITER・D-SIGINT）: (1) 親から受けた TerminalBatch を argv の色の水準の createRenderer で整形し、process.stdout.write(text, callback) で書き、callback の中で process.send(\"done\") を返す。write の戻り値や drain で返事をしない (2) 文字が空か整形の例外のときは書かずに返事だけを返す（worker と同じ） (3) SIGINT に空の listener を付ける (4) process.stdout の error event と callback の error は process.exit(1) にする（AC04 の exit に畳む） (5) 親が消えて IPC が切れたら、disconnect を処理できた子は終わる。書き込みの中で止まった子は JS を実行できないので、親の死亡の時は libuv の Job Object（KILL_ON_JOB_CLOSE。detached を付けないので子が入る）が終わらせる (6) 標準入力を読まず、標準エラーへ書かない",
+        "requirement": "子（reconstruction/src/terminal/writer-child.ts、P3-TW-D-WRITER・D-SIGINT）: (1) 親から受けた TerminalBatch を argv の色の水準の createRenderer で整形し、process.stdout.write(text, callback) で書き、callback の中で process.send(\"done\") を返す。write の戻り値や drain で返事をしない (2) 文字が空のときは書かずに返事だけを返す。整形の例外は、投げた 1 つだけを省く（P4-TOUT-AC03） (3) SIGINT に空の listener を付ける (4) process.stdout の error event と callback の error は process.exit(1) にする（AC04 の exit に畳む） (5) 親が消えて IPC が切れたら、disconnect を処理できた子は終わる。書き込みの中で止まった子は JS を実行できないので、親の死亡の時は libuv の Job Object（KILL_ON_JOB_CLOSE。detached を付けないので子が入る）が終わらせる (6) 標準入力を読まず、標準エラーへ書かない",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md",
           "reconstruction/src/cli/cli.ts"
@@ -242,7 +242,7 @@
       },
       {
         "id": "P3-TW-AC03",
-        "requirement": "列（P3-TO-AC02 (3)(5)、D-DROP、RES-01 を win32 でも変えない）: (1) writer の既定を child.send(batch, callback) にする。列の頭からまとめて 1 回送り、\"done\" を受けて次を送る (2) 子が書き込みの中で止まっている間、main は積むだけで、上限を越えたら種類によらず古い単位から落とし、進み始めた最初に省いた件数の行を出す (3) 受信 1 回の main の仕事は増やさない。直列化は送り 1 回につき 1 回で、その大きさは RES-01 の範囲 (4) 桁数は今と同じく main が送る時に読む",
+        "requirement": "列（P3-TO-AC02 (3)(5)、D-DROP、RES-01 を win32 でも変えない）: (1) writer の既定を child.send(batch, callback) にする。列の頭からまとめて 1 回送り、\"done\" を受けて次を送る (2) 子が書き込みの中で止まっている間、main は積むだけで、上限を越えたら軽い組から古い順に落とし（P4-TOUT-AC05）、進み始めた最初に省いた件数の行を出す (3) 受信 1 回の main の仕事は増やさない。直列化は送り 1 回につき 1 回で、その大きさは RES-01 の範囲 (4) 桁数は今と同じく main が送る時に読む",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md"
         ]
@@ -263,7 +263,7 @@
       },
       {
         "id": "P3-TW-AC06",
-        "requirement": "親の main の端末の API（P3-TW-D-EXIT・D-MAIN-CONSOLE）: (1) reconstruction/cli/fleq.mjs は win32 なら空 write をせず process.exit(code) する（win32 の実行は Q-TW-WINDOWS-CI の P3-TO-T07 が通すので、試験を足さない） (2) 受信の開始の後に main が process.stdout と process.stderr へ書く行を新しく足さない (3) P3-TW-D-MAIN-CONSOLE の【残存リスク】(e)〜(l) の行は変えない",
+        "requirement": "親の main の端末の API（P3-TW-D-EXIT・D-MAIN-CONSOLE）: (1) reconstruction/cli/fleq.mjs は win32 なら空 write をせず process.exit(code) する（win32 の実行は Q-TW-WINDOWS-CI の P3-TO-T07 が通すので、試験を足さない） (2) 受信の開始の後に main が process.stdout と process.stderr へ書く行を新しく足さない (3) P3-TW-D-MAIN-CONSOLE の【残存リスク】(e)〜(l) の行は変えない（(j) と、(k) の接続の行は P4-TERMINAL-OUTPUT-001 が替えた）",
         "evidenceRefs": [
           "reconstruction/cli/fleq.mjs",
           "reconstruction/src/cli/repl.ts",

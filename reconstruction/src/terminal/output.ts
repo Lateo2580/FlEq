@@ -7,17 +7,18 @@ import { Worker } from "node:worker_threads";
 import chalk from "chalk";
 
 import type { ClockReading, RuntimeUnitId, RuntimeUnitView, SubjectOutcome } from "../../contracts/p2-shared-runtime.types";
-import type { EewLogField, HostCommandPort, HostStatus } from "../../contracts/p3-cli-repl.types";
+import type { EewLogField, HostCommandPort, HostStatus, LegacyNotifyCategory, OwnerNotice } from "../../contracts/p3-cli-repl.types";
 import type { DmdataConnectFailure } from "../../contracts/p3-dmdata-connect.types";
-import type { OwnerReply } from "../../contracts/p3-execution-split.types";
+import type { ExecutionPlace, OwnerReply } from "../../contracts/p3-execution-split.types";
 import type { RecoveryDigestView } from "../../contracts/p3-recovery.types";
 import type { TerminalControl, TerminalReport } from "../../contracts/p3-terminal-output.types";
 import { muteActive } from "../cli/notification-gate";
 import type { NotificationSettings } from "../cli/notification-gate"; import { compareVersion } from "../contracts-revision/version";
 import { desktopNotice, resolveRepoPath, soundNotice } from "../notification-delivery/adapter";
+import { executionPlaces, runtimeUnits } from "../runtime/unit-coverage";
 import { colorLevel, painter } from "./color";
 import { createEewLog } from "./eew-log";
-import { intensityLabel, intensityRank, jsonRecord, jsonString, localClock, width } from "./format";
+import { FAULT_ADVICE, faultTitle, jsonRecord, jsonString, localClock, width } from "./format";
 import type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit } from "./format";
 import { currentItems, promptFrame } from "./prompt-current";
 import type { PromptItem, PromptMirror } from "./prompt-current";
@@ -27,13 +28,13 @@ import type { UpdateCheck } from "./update-check";
 
 // P3-TO-AC02（O02、D-WRITER・D-DROP）: main は材料と行を有界の列に積み、worker の手が空いたら頭からまとめて 1 回送るだけ。
 // 整形と fs.writeSync(1, …) は writer の worker が行う。無いと SSH の向こうの端末が止まったとき main の write(2) が止まり、受信と通知が止まる。
-// RES-01: 列は 1 本で上限は 1 MiB の 1 つ。worker への 1 回の送りは 64 KiB まで（1 単位がそれより大きければその 1 単位だけ）。
+// RES-01: 上限は落とす順の 2 つの組を合わせて 1 MiB の 1 つ（P4-TOUT-AC05）。worker への 1 回の送りは 64 KiB まで（1 単位がそれより大きければその 1 単位だけ）。
 // DLV-02: 停止の後は列の残りを最長 1 秒書かせる。
 const QUEUE_BYTES = 1024 * 1024, SEND_BYTES = 64 * 1024, CLOSE_MS = 1_000;
 // DLV-01: 回線の状態を 1 秒ごとに読む（変化を知らせる口は無い、P3-DC2-AC08 (7)）。要約の区切りと tips の待ちも同じ tick で見る。
 // Q-TO-C-3: 30 分で 3 回切れたら「回線が不安定です」にまとめ、30 分続けて繋がるまで切断の通知を出さない。
 const TICK_MS = 1_000, UNSTABLE_MS = 30 * 60_000, DEFAULT_TIP_MINUTES = 30;
-const CHILD_LOST = "端末へ表示する処理が止まったため、以後この端末には電文や返事を表示しません（受信と通知は続けます）";
+const CHILD_LOST = "端末へ表示する処理が止まったため、以後この端末には電文や返事を表示しません（受信と通知は続けます）", CLOSE_FAILED = "終了時に dmdata.jp との接続を閉じられませんでした";
 // P3-TL10-AC01 (4): 降灰予報（定時）のまとまりの区切り（U-V の通知のまとめ P3-C9-BATCH と同じ数）。
 const ASH_QUIET_MS = 8_000, ASH_MAX_MS = 90_000, ASH_LIMIT = 20;
 // P3-TL11-AC01 (4)・D-TS-LIMIT=A: 気象警報・注意報時系列情報のまとまりの上限（全国 64 の府県予報区等）。最後の報から 8 秒は降灰と同じ。最初の報からは 180 秒（実測の 31 便の幅が 119〜144 秒で 90 秒では割れる、Q-TL15-TS-INTERVAL）。
@@ -41,12 +42,28 @@ const SERIES_LIMIT = 64, RISK_LIMIT = 32, SERIES_MAX_MS = 180_000;
 // P3-TL10-AC03 (3): VPOA50 の待ち。60 秒は briefing-unit.ts の HOLD_MS と同じ値（T05 が結ぶ）。256 は端末自身の上限。
 const RAIN_HOLD_MS = 60_000, RAIN_LIMIT = 256;
 
+// P4-RF-AC05 (5): 分野ごとの通知の分類。通知の門（notification-gate.ts の UNIT_CATEGORIES・SUBJECT_CATEGORIES）の写しで、門は subject から 1 つを引くので、分野の全部を並べた物はここにだけある。
+const UNIT_NOTIFY: Readonly<Record<RuntimeUnitId, readonly LegacyNotifyCategory[]>> = {
+  "U-E": ["eew"], "U-T": ["tsunami"], "U-N": ["nankaiTrough"], "U-V": ["volcano"], "U-Q": ["earthquake", "lgObservation"], "U-W": ["weather"],
+  "U-F": ["weatherWarningTimeseries"], "U-L": ["weather"], "U-R": ["floodForecast"], "U-B": ["briefing", "weather"],
+  "U-M": ["tornado", "earlyWeather", "heatAlert", "seismicText", "climateInfo", "weatherExplanation"], "U-Y": ["typhoonAnalysis", "typhoonProbability"],
+};
+// 緊急の場所だけは、条件に緊急地震速報がある時だけ鳴らす（P4-RF-D-MUTE-URGENT、作者）。
+const placeNotify = (place: ExecutionPlace): readonly LegacyNotifyCategory[] => place === "urgent" ? UNIT_NOTIFY["U-E"]
+  : runtimeUnits.filter((unit) => executionPlaces[unit] === place).flatMap((unit) => UNIT_NOTIFY[unit]);
+// P4-RF-AC05 (7): 入力の行の、停止・無応答の長い字と短い字。
+const FAULT_WORDS: Readonly<Record<ExecutionPlace, Readonly<{ stopped: string; unresponsive: string }>>> = {
+  urgent: { stopped: "緊急処理停止", unresponsive: "緊急無応答" }, seismic: { stopped: "地震処理停止", unresponsive: "地震無応答" },
+  weatherCurrent: { stopped: "気象処理停止", unresponsive: "気象無応答" }, deferred: { stopped: "洪水等停止", unresponsive: "洪水等無応答" },
+};
+const FAULT_SHORT = { stopped: "停止中", unresponsive: "無応答" } as const;
+
 type InputDone = Extract<OwnerReply, { kind: "inputDone" }>;
 // AC01 (4): host の config の terminal。返信を受けて列に積むだけ（AC08 (1)）。digest は publishDisplay が snapshot ごとに渡す（AC14 (1)）。
 // mirror は参照を置き換えるだけ（P3-TP-AC06 (3)）。項目は promptLabel の中で作る。
-type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null): void; mirror(views: PromptMirror): void; ownerStopped(fromWallMs: number): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
-// AC02 (5): 試験で差し替える writer。done を呼ぶまで次を送らない。
-type TerminalWriter = (batch: TerminalBatch, done: () => void) => void;
+type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void; diagnosticFailed(line: string): void; socketCloseFailed(): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
+// AC02 (5): 試験で差し替える writer。done を呼ぶまで次を送らない。failed は整形に失敗した単位の、batch の中の位置（P4-TOUT-AC03 (2)）。
+type TerminalWriter = (batch: TerminalBatch, done: (failed?: readonly number[]) => void) => void;
 type TerminalOutput = Readonly<{
   sink: TerminalSink;
   // readline の output（AC02 (4)）。write は readline の echo と prompt で、D-DROP で数えない。
@@ -59,7 +76,7 @@ type TerminalOutput = Readonly<{
   attach(host: Pick<HostCommandPort, "status">): void;
   control: TerminalControl;
   close(): Promise<void>;
-  // 試験の口（T06）: 列の配列がまだ参照している単位の数。
+  // 試験の口（T06）: 列がまだ参照している単位の数。
   held(): number;
   // 試験の口（P3-TOV-AC03 (7)）: 時系列のまとまりが持つ報の estimate の合計（無ければ 0）。持つ報の数に比例するので試験だけが呼ぶ。
   seriesBytes(): number;
@@ -155,11 +172,19 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   const tty = process.stdout.isTTY === true;
   const clock = options.clock ?? (() => ({ wallTimeMs: Date.now(), monotonicMs: performance.now() }));
   const level = colorLevel(process.env.NO_COLOR, tty, chalk.level);
-  // 送った・落とした枠は undefined にして単位の参照を残さない（残すと送り終えた材料が列の配列に溜まる）。
-  const queue: ({ unit: TerminalUnit; bytes: number } | undefined)[] = [];
-  let head = 0, bytes = 0, dropped = 0, inFlight = false, failed = false;
+  // P4-TOUT-AC05: 列は落とす順の組ごとに 1 本ずつ持ち、どちらも頭からだけ落とす。送る時は積んだ番号（order）の小さい頭から取るので、出る順は届いた順のまま。1 本だと途中の物を落とすたびに列を走査する。
+  // 前から次へつなぐ（配列だと、頭を外した後に詰める 1 回が残りの全部を移す、P4-TOUT-AC05 (5)）。
+  type Queued = { unit: TerminalUnit; bytes: number; order: number; next: Queued | null };
+  type Queue = { head: Queued | null; tail: Queued | null; bytes: number };
+  const others: Queue = { head: null, tail: null, bytes: 0 }, kept: Queue = { head: null, tail: null, bytes: 0 };
+  let order = 0, dropped = 0, inFlight = false, failed = false;
+  const first = (): Queue | null => {
+    const left = others.head, right = kept.head;
+    return left == null ? right == null ? null : kept : right == null || left.order < right.order ? others : kept;
+  };
+  const empty = (queue: Queue) => { queue.head = queue.tail = null; queue.bytes = 0; };
   let readline: Interface | null = null, idle: (() => void) | null = null, closing: Promise<void> | null = null;
-  let pending: (() => void) | null = null;
+  let pending: ((failed?: readonly number[]) => void) | null = null;
   let worker: Worker | null = null, child: ChildProcess | null = null;
   let post: (batch: TerminalBatch) => void = () => {};
   let lastOutputMs = clock().monotonicMs;
@@ -178,24 +203,30 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     failed = true;
     inFlight = false;
     pending = null;
-    for (let index = head; index < queue.length; index += 1) if (counted(queue[index]!.unit)) dropped += 1;
-    queue.length = 0;
-    head = 0;
-    bytes = 0;
+    for (const queue of [others, kept]) {
+      for (let item = queue.head; item != null; item = item.next) if (counted(item.unit)) dropped += 1;
+      empty(queue);
+    }
     idle?.();
   };
-  const reply = () => { const done = pending; pending = null; done?.(); };
-  // P3-TW-AC04: 起動の失敗・途中の消滅・IPC の切断をここに集める。知らせを main が書くと字の選択の WriteConsoleW で受信が止まり、
-  // 切れた pipe の error で main が落ちるので、1 回限りの別の子に書かせる。
+  // 書き手の返事は "done" か、整形に失敗した単位の位置の並び。
+  const reply = (answer: unknown) => { const done = pending; pending = null; done?.(Array.isArray(answer) ? answer : []); };
+  // 標準エラーへの知らせを main が書くと、字の選択の WriteConsoleW で受信が止まり、切れた pipe の error で main が落ちるので、1 回限りの別の子に書かせる。
+  // 返す Promise は子の終わりで、起動できない時も終わる。書けなければ諦める（知らせなしになる、P3-TW-D-FAIL）。
+  const tellApart = (text: string): Promise<void> => new Promise((resolve) => {
+    const done = () => { resolve(); };
+    try {
+      spawn(process.execPath, ["-e", "process.stderr.write(process.argv[1])", `${text}\n`], { stdio: ["ignore", "ignore", "inherit"] })
+        .on("error", done).on("exit", done).unref();
+    } catch { done(); }
+  });
+  let closeTold: Promise<void> = Promise.resolve();
+  // P3-TW-AC04・P4-TOUT-AC04: 起動の失敗・途中の消滅・IPC の切断をここに集める。
   const lostChild = () => {
     if (failed) return;
     fail();
     child?.kill();
-    if (closing != null) return;
-    try {
-      spawn(process.execPath, ["-e", "process.stderr.write(process.argv[1])", `${CHILD_LOST}\n`], { stdio: ["ignore", "ignore", "inherit"] })
-        .on("error", () => {}).unref();
-    } catch { /* 諦める。知らせなしになる（P3-TW-D-FAIL） */ }
+    if (closing == null) void tellApart(CHILD_LOST);
   };
   if (options.write == null && process.platform === "win32") {
     // P3-TW-D-WRITER・D-NONTTY: Windows は fd 1 が何でも子が書く（worker の fs.writeSync だと pipe で終われず、TTY は日本語が化ける）。
@@ -212,60 +243,65 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       post = (batch) => { started.send(batch, (error) => { if (error != null) lostChild(); }); };
     } catch { lostChild(); }
   } else if (options.write == null) {
-    const started = new Worker(resolveRepoPath("reconstruction/dist/src/terminal/writer-worker.js"),
-      { workerData: { level } });
-    worker = started;
-    started.unref();
-    started.on("message", reply);
-    started.on("error", fail);
-    started.on("exit", fail);
-    post = (batch) => { started.postMessage(batch); };
+    try {
+      const started = new Worker(resolveRepoPath("reconstruction/dist/src/terminal/writer-worker.js"),
+        { workerData: { level } });
+      worker = started;
+      started.unref();
+      started.on("message", reply);
+      started.on("error", lostChild);
+      started.on("exit", lostChild);
+      post = (batch) => { started.postMessage(batch); };
+    } catch { lostChild(); }
   }
   const write: TerminalWriter = options.write ?? ((batch, done) => { pending = done; post(batch); });
-  // 頭の index で読み、半分を越えて読んだら詰める（落とす・送るたびに配列の先頭を消すと全件の移し替えになる）。
-  const compact = () => {
-    if (head > 1024 && head * 2 > queue.length) { queue.splice(0, head); head = 0; }
-  };
-  const take = (): { unit: TerminalUnit; bytes: number } => {
-    const item = queue[head]!;
-    queue[head] = undefined;
-    head += 1;
-    bytes -= item.bytes;
-    if (head === queue.length) { queue.length = 0; head = 0; }
+  const take = (queue: Queue): Queued => {
+    const item = queue.head!;
+    queue.head = item.next;
+    if (queue.head == null) queue.tail = null;
+    queue.bytes -= item.bytes;
     return item;
   };
+  // 数える単位なら件数に足す。P3-TL8-AC04 (6)・P4-TOUT-AC05 (4): 覚えた全国の集約通報の単位なら覚えを消す（参照の比べ 1 回）。無いと画面に無い報と比べて次の同じ報を出さない。
+  const drop = (unit: TerminalUnit): void => {
+    if (counted(unit)) dropped += 1;
+    forget(unit);
+  };
+  const forget = (unit: TerminalUnit): void => { if (unit.kind === "report" && unit.report === national) national = null; };
   const kick = (): void => {
     if (inFlight) return;
-    if (failed || (head === queue.length && dropped === 0)) { idle?.(); return; }
+    if (failed || (first() == null && dropped === 0)) { idle?.(); return; }
     const units: TerminalUnit[] = [];
     // P3-TOV-AC01 (1)(5): 列が空でも省いた件数は次の出力を待たずに出す。入力の行は echo で書き直し、1 MiB を越えるなら載せない（push を通らない単位も列の限りに合わせる）。
     const echo: TerminalUnit = { kind: "echo", text: promptOf() ?? "" };
-    if (head === queue.length && estimate(echo) <= QUEUE_BYTES) units.push(echo);
+    if (first() == null && estimate(echo) <= QUEUE_BYTES) units.push(echo);
     let size = 0;
-    while (head < queue.length && (units.length === 0 || size + queue[head]!.bytes <= SEND_BYTES)) {
-      const item = take();
+    for (let queue = first(); queue != null && (units.length === 0 || size + queue.head!.bytes <= SEND_BYTES); queue = first()) {
+      const item = take(queue);
       units.push(item.unit);
       size += item.bytes;
     }
-    compact();
     // AC04 (1): 桁数は送る時に読む（無ければ 80）。途中で端末の大きさが変われば次の送りから合う。
     const batch: TerminalBatch = { columns: process.stdout.columns || 80, dropped, units };
     dropped = 0;
     inFlight = true;
-    write(batch, () => { inFlight = false; kick(); });
+    // P4-TOUT-AC03 (2): 整形に失敗した全国の集約通報が今の覚えなら消す。送っている間に積んだ新しい報の覚えは残す。
+    write(batch, (lost = []) => { inFlight = false; for (const index of lost) forget(units[index]); kick(); });
   };
-  // D-DROP: 越えたら種類によらず古い単位から丸ごと落とす。上限より大きい 1 単位は積まずに落とす。echo と prompt は数えない。
-  const push = (unit: TerminalUnit): void => {
+  // P4-TOUT-AC05 (1)(2): 越えたら「ほか」（others）の古い単位から丸ごと落とし、足りなければ緊急地震速報・地震・津波（kept）の古い単位を落とす。
+  // 上限より大きい 1 単位と、kept だけで入る所の無い「ほか」の 1 単位は、積まずに落とす。echo と prompt は数えない。from は処理できなかった電文のカードを出した分野。
+  const push = (unit: TerminalUnit, from: RuntimeUnitId | null = null): void => {
     // P3-CLI-AC27 (2)・P3-TDT-AC01: tips の待ちの起点は数える単位だけが動かす（入力の echo・入力の行の書き直し・--debug の行は「何かを出した」に数えない。観察用の行が画面の出方を変えないため）。
     if (counted(unit) && !(unit.kind === "notice" && unit.notice.kind === "debug")) lastOutputMs = clock().monotonicMs;
     const size = failed ? 0 : estimate(unit);
-    // P3-TL8-AC04 (6): 覚えた全国の集約通報の単位を落としたら覚えを消す（参照の比べ 1 回）。無いと画面に無い報と比べて次の同じ報を出さない。
+    const queue = unit.kind === "eew" || (unit.kind === "report" && unit.report.kind !== "short") || from === "U-E" || from === "U-Q" || from === "U-T" ? kept : others;
     // P3-TOV-AC01 (2): 省いた件数を出す書き出しを作る（返事待ちなら kick は何もせず、次の書き出しの頭に載る）。
-    if (failed || size > QUEUE_BYTES) { if (counted(unit)) dropped += 1; if (unit.kind === "report" && unit.report === national) national = null; kick(); return; }
-    while (bytes + size > QUEUE_BYTES) { const old = take().unit; if (counted(old)) dropped += 1; if (old.kind === "report" && old.report === national) national = null; }
-    queue.push({ unit, bytes: size });
-    bytes += size;
-    compact();
+    if (failed || (queue === kept ? 0 : kept.bytes) + size > QUEUE_BYTES) { drop(unit); kick(); return; }
+    while (others.bytes + kept.bytes + size > QUEUE_BYTES) drop(take(others.bytes > 0 ? others : kept).unit);
+    const item: Queued = { unit, bytes: size, order: order += 1, next: null };
+    if (queue.tail == null) queue.head = item; else queue.tail.next = item;
+    queue.tail = item;
+    queue.bytes += size;
     kick();
   };
   const promptOf = (): string | null => tty && readline != null ? readline.getPrompt() + readline.line : null;
@@ -279,15 +315,15 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   process.stdout.on("resize", resize);
   const notice = (item: TerminalNotice) => { push({ kind: "notice", notice: item, prompt: promptOf() }); };
 
-  // ---- 定期要約（AC11、P3-TO-D-SUMMARY）: 分野ごとの件数と最大震度の 7 つの数だけを持つ（受信 1 回で O(1)） ----
+  // ---- 定期要約（AC11、P3-TO-D-SUMMARY）: 分野ごとの件数の 6 つの数だけを持つ（受信 1 回で O(1)） ----
   const created = clock();
-  let counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0, maxInt: null as string | null };
+  let counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0 };
   let summaryMinutes = options.summaryInterval ?? 0, nextSummaryMinutes = summaryMinutes, periodStart = created.wallTimeMs;
   let boundary: number | null = summaryMinutes > 0 ? nextBoundary(periodStart, summaryMinutes) : null;
   const summarize = (toMs: number) => {
     const done: SummaryCounts = { ...counts };
     notice({ kind: "summary", fromWallMs: periodStart, toWallMs: toMs, counts: done });
-    counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0, maxInt: null };
+    counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0 };
     periodStart = toMs;
   };
   // 区切りを過ぎていたら前の時間の要約を出して区切りを進める（tick と数える前の両方で見る）。
@@ -300,11 +336,9 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     boundary = summaryMinutes > 0 ? nextBoundary(Math.max(ended, nowMs), summaryMinutes) : null;
   };
   // nowMs は受信 1 回で 1 回だけ読んだ時刻（読み直すと区切りの直前の受信が、報の後に区切りを越えて次の時間に数えられる）。
-  const count = (unit: RuntimeUnitId, headType: string, maxInt: string | null, nowMs: number) => {
+  const count = (unit: RuntimeUnitId, headType: string, nowMs: number) => {
     roll(nowMs);
     counts[summaryKind(unit, headType)] += 1;
-    const label = maxInt == null || maxInt === "" ? null : intensityLabel(maxInt);
-    if (unit === "U-Q" && label != null && intensityRank(label) > (counts.maxInt == null ? -1 : intensityRank(counts.maxInt))) counts.maxInt = label;
   };
 
   // ---- まとめて出す・待って出す（P3-TL10-AC01・AC03） ----
@@ -429,6 +463,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   };
 
   // ---- 入力の行の現況（P3-TERMINAL-PROMPT-001）: 最新の mirror の参照と、それから作った項目。受信の数によらず promptLabel の回数でだけ作り直す ----
+  let shownFault: ReturnType<TerminalControl["promptFault"]> = null; // promptLabel が最後に返した字の停止・無応答（P4-RF-AC05 (7)）
   let mirror: PromptMirror | null = null, itemsMirror: PromptMirror | null = null, items: readonly PromptItem[] = [];
   // Q-TO6-COLOR: 色の水準は writer と同じ。TTY でなければ字を変えない。
   const paint = painter(tty ? level : 0);
@@ -443,13 +478,13 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       if (minutes === 0) {
         summaryMinutes = 0;
         boundary = null;
-        counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0, maxInt: null };
+        counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0 };
         periodStart = clock().wallTimeMs;
         return;
       }
       if (boundary == null && minutes > 0) {
         const now = clock().wallTimeMs;
-        counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0, maxInt: null };
+        counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0 };
         summaryMinutes = minutes;
         periodStart = now;
         boundary = nextBoundary(now, minutes);
@@ -468,17 +503,22 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     // readline は prompt の幅を制御の字を除いて数えるので、色の符号でカーソルはずれない。
     // P3-TL-AC10: ミュート中は後ろに足す（期限は repl.ts の muteStartLine と同じ換算）。切断中は 56 桁に入るよう繋ぎ直しの回数と期限と条件を外す。
     promptLabel(mode) {
+      shownFault = null;
       if (status == null) return "FlEq> ";
       const now = clock(), mute = settings?.mute;
       const muted = settings != null && mute != null && muteActive(settings, now.monotonicMs);
       if (mirror != null && mirror !== itemsMirror) { itemsMirror = mirror; items = currentItems(mirror, itemMemo); }
       const columns = process.stdout.columns || 80;
       const from = lostFrom == null ? "--:--:--" : localClock(lostFrom), state = muted ? "ミュート中" : `繋ぎ直し ${status.failedAttempts} 回目`;
-      if (status.urgentStoppedWallMs != null) {
-        // P4-OSS-AC02・AC03: 停止は起動し直すまで直らないので、どの枠の頭にも出し、時刻だけの枠（spare）は足さない。
-        const stop = `${localClock(status.urgentStoppedWallMs)} から 緊急処理停止`, tail = muted ? "・ミュート中" : "", long = `${stop}・${from} から 切断中・${state}`;
-        const heads = !down ? { full: `${stop}${tail}`, narrow: muted ? "停止中・ミュート中" : "緊急処理停止", bare: "停止中" }
-          : { full: width(`FlEq [${long}]> `) < columns ? long : `${stop}・切断中${tail}`, narrow: muted ? "停止・切断・ミュート中" : "緊急処理停止・切断中", bare: "停止・切断" };
+      // P4-RF-AC05 (7): 停止を先に、場所の順で 1 つ目だけ（ownerFaults は場所の順）。
+      const fault = status.ownerFaults?.find((item) => item.kind === "stopped") ?? status.ownerFaults?.[0];
+      if (fault != null) {
+        shownFault = { place: fault.place, kind: fault.kind };
+        // P4-OSS-AC02・AC03: 停止は起動し直すまで直らないので、どの枠の頭にも出し、時刻だけの枠（spare）は足さない。無応答も同じ形。
+        const word = FAULT_WORDS[fault.place][fault.kind], brief = FAULT_SHORT[fault.kind];
+        const stop = `${localClock(fault.fromWallMs)} から ${word}`, tail = muted ? "・ミュート中" : "", long = `${stop}・${from} から 切断中・${state}`;
+        const heads = !down ? { full: `${stop}${tail}`, narrow: muted ? `${brief}・ミュート中` : word, bare: brief }
+          : { full: width(`FlEq [${long}]> `) < columns ? long : `${stop}・切断中${tail}`, narrow: muted ? "停止・切断・ミュート中" : `${word}・切断中`, bare: "停止・切断" };
         return promptFrame(items, { ...heads, spare: null, role: "connLost", mark: null }, columns, now.wallTimeMs, paint);
       }
       if (down) {
@@ -494,6 +534,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       const on = live && Math.floor(now.wallTimeMs / 1000) % 2 === 0, dot = on ? "●" : "○";
       return promptFrame(items, { full: `${dot} ${time}${mark}`, narrow: `${dot} ${time}`, spare: muted ? `${dot} ${time}${mark}` : null, bare: dot, role: null, mark: on ? "pulse" : "dim" }, columns, now.wallTimeMs, paint);
     },
+    promptFault: () => shownFault,
   };
 
   // P3-TL7-AC04 (1)(2): 帯は host を起こす前に出す（旧築も契約の確かめの前）。端末の題名は旧築 src/ui/terminal-title.ts の OSC 2 で、close で戻す。
@@ -613,7 +654,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           push({ kind: "report", report, prompt, ...cancelled == null ? {} : { cancelled }, ...unrecorded ? { unrecorded: true as const } : {} });
           shown = taken;
         }
-        count(taken.unit, taken.headType, report.kind === "seismic" ? report.maxInt ?? report.maxIntCondition : null, nowMs);
+        count(taken.unit, taken.headType, nowMs);
       }
       for (const { unit, outcome } of reply.output.outcomes) {
         if (unit !== "U-E" || outcome.kind !== "accepted" || outcome.change === "deliveryOnly") continue;
@@ -621,7 +662,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           if (subject.facts.report == null) continue;
           push({ kind: "eew", subject, prompt, nowMs });
           shown = { unit, headType: typeof subject.facts.family === "string" ? subject.facts.family : subject.source?.family ?? "VXSE" };
-          count(unit, shown.headType, null, nowMs);
+          count(unit, shown.headType, nowMs);
           eewLog?.record(subject);
         }
       }
@@ -630,7 +671,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       if (shown == null && repeated == null && held == null) {
         for (const delta of reply.output.units) {
           const found = delta.view?.unreadableCards?.find((item) => item.inputId === inputId && item.kind !== "unknownType");
-          if (found != null) { push({ kind: "unreadable", card: found, prompt }); card = { unit: delta.unit, headType: found.headType }; break; }
+          if (found != null) { push({ kind: "unreadable", card: found, prompt }, delta.unit); card = { unit: delta.unit, headType: found.headType }; break; }
         }
       }
       if (shown != null) lastReportWallMs = nowMs;
@@ -645,7 +686,16 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       // P3-TDR-AC01: owner の返信が来ないので、断った・捨てた時点に行を出す（入力 ID の抜けの行き先）。unit は決まっていないので書かない。
       if (options.debug !== true) return;
       notice({ kind: "debug", text: `debug: ${headType == null ? "" : `${headType} `}${inputId}（出さない・${reason === "discarded" ? "捨てた" : `断った ${reason.refused}`}）` });
-    }, ownerStopped(fromWallMs) { notice({ kind: "ownerStopped", fromWallMs }); const now = clock(); if (settings != null && muteActive(settings, now.monotonicMs) && settings.mute?.rules.some((rule) => rule.category === "eew") !== true) return; try { notify("FlEq", "緊急地震速報などの処理が止まりました。FlEq を起動し直してください。").catch(() => {}); } catch { /* 投げない */ } if (settings?.sound === false) return; try { play("reconstruction/assets/sounds/weather-warning.wav").catch(() => {}); } catch { /* 投げない */ } }, digest(view) { // P3-OSN-AC02 (1)(3)・D-MUTE=A: host の worker の listener の中で同期に呼ばれるので投げない。帯はいつも出し、条件に eew の無い mute の間は desktop も音も出さず、sound off の間は音だけ出さない
+    }, ownerNotice(item) {
+      // P3-OSN-AC02 (1)(3)・P4-RF-AC05 (5)(6): host の worker の listener と毎秒の判定の中で同期に呼ばれるので投げない。帯は設定によらずいつも出し、戻りは帯だけ。
+      notice({ kind: "owner", notice: item });
+      if (item.kind === "responded") return;
+      const now = clock(), categories = placeNotify(item.place);
+      if (settings != null && muteActive(settings, now.monotonicMs) && settings.mute?.rules.some((rule) => categories.includes(rule.category)) !== true) return;
+      try { notify("FlEq", `${faultTitle(item)}。${FAULT_ADVICE[item.kind]}`).catch(() => {}); } catch { /* 投げない */ }
+      if (settings?.sound === false) return;
+      try { play("reconstruction/assets/sounds/weather-warning.wav").catch(() => {}); } catch { /* 投げない */ }
+    }, digest(view) {
       // P3-TO-D-DIGEST: null から値になった最初の 1 回だけ。
       if (digestShown || view == null) return;
       digestShown = true;
@@ -664,13 +714,16 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         if (nationwide != null) national = nationwide.national == null ? null : nationwide;
         push({ kind: "report", report, prompt: promptOf(), recovered: true });
       }
-    } },
+    }, diagnosticFailed(text) {
+      // P4-TOUT-AC02 (2): 閉じた後の 1 行は出さない。
+      if (!closed) push({ kind: "line", text, prompt: promptOf() });
+    }, socketCloseFailed() { closeTold = tellApart(CLOSE_FAILED); } },
     output,
     control,
     line: (text) => { push({ kind: "line", text }); },
-    held: () => queue.filter((item) => item != null).length,
+    held: () => { let count = 0; for (const queue of [others, kept]) for (let item = queue.head; item != null; item = item.next) count += 1; return count; },
     seriesBytes: () => series == null ? 0 : [...series.reports.values()].reduce((total, report) => total + estimate(report), 0),
-    drained: () => !inFlight && head === queue.length,
+    drained: () => !inFlight && first() == null,
     bind(next) {
       readline = next;
       next.once("close", () => { if (readline === next) readline = null; });
@@ -707,13 +760,12 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           ended = true;
           clearTimeout(deadline);
           idle = null;
-          queue.length = 0;
-          head = 0;
-          bytes = 0;
+          empty(others);
+          empty(kept);
           // P3-TW-D-CLOSE: 子の消滅を待たない（Windows の仕様が時刻を保証しない）。
           if (child != null) { child.kill(); resolve(); return; }
           if (worker == null) { resolve(); return; }
-          worker.off("exit", fail);
+          worker.off("exit", lostChild);
           if (finished) { worker.terminate().then(() => resolve(), () => resolve()); return; }
           worker.unref();
           worker.terminate().catch(() => {});
@@ -721,9 +773,10 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         };
         const deadline = setTimeout(() => end(false), CLOSE_MS);
         const settle = () => { if (drained && logged) end(true); };
-        void logs.then(() => { logged = true; settle(); });
+        // P4-TOUT-AC09 (3): 接続を閉じられなかった 1 行を書く子も同じ 1 秒の中で待つ。待たないと Windows では書く前に一緒に終わる。
+        void Promise.all([logs, closeTold]).then(() => { logged = true; settle(); });
         idle = () => { drained = true; settle(); };
-        if (failed || (!inFlight && head === queue.length)) { drained = true; settle(); }
+        if (failed || (!inFlight && first() == null)) { drained = true; settle(); }
       });
       return closing;
     },

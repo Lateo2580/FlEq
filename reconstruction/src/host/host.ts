@@ -8,13 +8,13 @@ import type { RawData } from "ws";
 import type { P2HostObservation } from "../../contracts/p2-eew-e01.types";
 import type { ParserDiagnostic } from "../../contracts/p1-parser-boundary.types";
 import type { ClockReading, DiagnosticLevel, DiagnosticReason, MailboxEnvelope, ShutdownSummary, WallBasis } from "../../contracts/p2-shared-runtime.types";
-import type { DmdataClassification, DmdataSubscription } from "../../contracts/p3-dmdata-connect.types"; import type { HostCommandPort, HostStatus, NotificationGate, NotificationGateVerdict } from "../../contracts/p3-cli-repl.types";
+import type { DmdataClassification, DmdataSubscription } from "../../contracts/p3-dmdata-connect.types"; import type { HostCommandPort, HostStatus, OwnerFault, OwnerNotice, NotificationGate, NotificationGateVerdict } from "../../contracts/p3-cli-repl.types";
 import { startDisplayServer } from "../http-sse/http-sse"; import type { DisplaySnapshot, DisplayWorkerView } from "../../contracts/p2-snapshot-sse.types"; import type { TerminalSink } from "../terminal/output"; import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import { ingestXmlData } from "../ingress/ingress";
 import type { ParsedFrame } from "../ingress/ingress";
 import { abortNotificationAttempt, resolveRepoPath, runNotificationAttempt } from "../notification-delivery/adapter";
 import type { ExecutionPlace, OwnerReply, OwnerStartData } from "../../contracts/p3-execution-split.types";
-import { RuntimeCompositionRoot, linkedUnitCodecs, places } from "../runtime/composition-root";
+import { RuntimeCompositionRoot, diagnosticFailureLine, linkedUnitCodecs, places } from "../runtime/composition-root";
 import { completeDiagnostic } from "../runtime/runtime-diagnostic";
 import { closeSocket, listSockets, startSocket } from "./dmdata-rest"; import { ListRequestLane, pollClassification, startupPlan, walkList } from "../recovery/recovery";
 import { BodyRequestLane, fetchBody } from "../recovery/recovery";
@@ -25,12 +25,14 @@ const RECONNECT_MS = 5_000, BACKOFF_CAP_MS = 60_000;
 const CAPPED_RETRIES = 10, LONG_RETRY_MS = 120_000, TIMEOUT_MAX_MS = 2_147_483_647, STABLE_MS = 60_000;
 // P3-C2-RES-04 / DLV-02 (provisional; legacy ws-client.ts:54): handshake limit, and the current WS is cut 90 s after its last frame.
 const HANDSHAKE_MS = 15_000;
+// P4-RCF-RES-04（仮の値、Q-RCF-PI）: 起動の一覧が最初の接続を待つ上限。無いと、WebSocket だけ繋がらない起動で、止まっていた間の警報が出ない。
+const WALK_WAIT_MS = 15_000;
 const LIVENESS_MS = 90_000;
 // P3-DC3-AC02・D-NULL-LIMIT: 上限を読めないとき（契約の一覧の失敗・connectionCounts の不正・{ wsUrl }）の上限。今と同じ 4 本で数える。
 const SOCKET_LIMIT = 4;
 // P3-C2-RES-07 (spec:889): the stop request through the connection cleanup, inside the overall shutdown limit.
 const STOP_LIMIT_MS = 30_000;
-const TICK_MS = 1_000;
+const TICK_MS = 1_000; const FAULT_RANK: Readonly<Record<ExecutionPlace, number>> = { urgent: 0, seismic: 1, weatherCurrent: 2, deferred: 3 }; // P4-RF-AC05 (7): 端末に並べる順
 // dmdata control frames (start/ping/pong/error) are small: a small frame is decoded and parsed once here and the
 // result goes on to ingress. Larger frames go straight to ingress, which parses them once (P3-C3A-RES-04).
 const CONTROL_PEEK_BYTES = 16 * 1024;
@@ -72,7 +74,7 @@ function controlHead(value: unknown): ControlHead | null {
 
 const isStrings = (value: unknown): value is readonly string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
 
-/** The one P2 product host: WS frames in, mailbox, decode, runtime, display out. displayPort が number の起動は戻りの displayPort も number（{ wsUrl } の呼び手を変えない、P3-CLI-AC16 (1)）。flushDiagnostics は呼んだ時点で診断の列にある行と書き出し中の行を、file へ書き終えるか、書けずに数えて捨てるか、sink が使えなくなるまで待つ（上限は呼び手が持つ、P3-DXF-AC02）。 */ function startP2Host(config: P2HostConfig & Readonly<{ displayPort: number }>): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }> & Readonly<{ displayPort: number }>>; function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }>>;
+/** The one P2 product host: WS frames in, mailbox, decode, runtime, display out. displayPort が number の起動は戻りの displayPort も number（{ wsUrl } の呼び手を変えない、P3-CLI-AC16 (1)）。flushDiagnostics は呼んだ時点で診断の列にある行と書き出し中の行を、file へ書き終えるか、書けずに数えて捨てるまで待つ（上限は呼び手が持つ、P3-DXF-AC02）。 */ function startP2Host(config: P2HostConfig & Readonly<{ displayPort: number }>): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }> & Readonly<{ displayPort: number }>>; function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }>>;
 async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }>> {
   const { clock } = config;
   // P3-C2-AC01: checked before anything starts; the appName is validateAppConfig's (empty and "fleq" are refused there).
@@ -111,15 +113,15 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     ending ??= Promise.all([...workers.values()].map((worker) => worker.terminate())).then(() => {});
     return ending;
   };
-  let started = false, forecastGranted = false, startClassifications: readonly string[] | null = null, lastStart: readonly string[] | null = null, dropCounts: Readonly<Record<string, number>> = {}, urgentStoppedWallMs: number | undefined; // P3-ED43-AC01: 今の接続の start frame が eew.forecast を含み、dmdata の設定で起動した。P3-TL7-AC04 (6): 今の接続で受理した start の区分。P3-NC2-AC09: 端末が読み取りの間の確立を取りこぼさないよう、前の確立の start（替える前の字）から外れた区分を数で渡す
+  let started = false, forecastGranted = false, startClassifications: readonly string[] | null = null, lastStart: readonly string[] | null = null, dropCounts: Readonly<Record<string, number>> = {}; const ownerFaults = new Map<ExecutionPlace, OwnerFault>(); // P3-ED43-AC01: 今の接続の start frame が eew.forecast を含み、dmdata の設定で起動した。P3-TL7-AC04 (6): 今の接続で受理した start の区分。P3-NC2-AC09: 端末が読み取りの間の確立を取りこぼさないよう、前の確立の start（替える前の字）から外れた区分を数で渡す
   // P3-C3B-OWNER-STOP (A): an owner's error, or an exit before endOwners, stops that owner only; the process goes on.
   // Before the runtime has started, the recorded stop rejects startRuntime (and so startP2Host) instead.
-  // root is unassigned only if its constructor threw; the catch below then ends the owners.
-  // A stop can empty the mailbox (its items leave it) while the WS is cut for overload: that is a drain too.
+  // root is unassigned only if its constructor threw; the catch below then ends the owners. A stop can empty the mailbox (its items leave it) while the WS is cut for overload: that is a drain too.
+  const ownerNotice = (notice: OwnerNotice) => { if (notice.kind === "responded") ownerFaults.delete(notice.place); else ownerFaults.set(notice.place, notice); config.terminal?.ownerNotice(notice); }; // P4-RF-AC05 (7): 帯は 1 回で流れるので、続いている間は status() にも残す
   const ownerFailed = (place: ExecutionPlace, cause: unknown) => {
     if (root == null) return;
     const stoppedAt = root.ownerFailed(place, cause);
-    if (started) { resumeIfDrained(); if (place === "urgent" && stoppedAt != null && root.state.shutdown.stage === "running") { urgentStoppedWallMs = stoppedAt.wallTimeMs; config.terminal?.ownerStopped(stoppedAt.wallTimeMs); } } // P3-OSN-AC01: urgent の初めての停止だけを、停止を求める前に限って端末へ 1 回渡す。P4-OSS-AC01: 帯は 1 回で流れるので、同じ時刻を status() にも残す
+    if (started) { resumeIfDrained(); if (stoppedAt != null && root.state.shutdown.stage === "running") ownerNotice({ place, kind: "stopped", fromWallMs: stoppedAt.wallTimeMs }); } // P3-OSN-AC01・P4-RF-AC05: 場所の初めての停止だけを、停止を求める前に限って端末へ 1 回渡す
   };
   // P3-CK-AC01: 手元の時計の確かめ（作者裁定の案 1・案 A）。時計は差し替えず、接続先の時刻を受けたその場で比べるだけで、後の読みへ外挿しない。
   // 置き値: 起動から 30 秒の待ち（P3-CK-DLV-01）、幅と G の上限 5 秒（一番短い TTL の 3 分の 1）、R〜M の休止 1 秒（Q-CK-RULER）。
@@ -175,11 +177,11 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       legacyStateDirectory: `${resolve(config.stateDirectory)}.legacy`, diagnosticDirectory: config.diagnosticDirectory },
     linkedUnitCodecs, {
       send: (place, request) => workers.get(place)!.postMessage(request), clock, wallBasis: (at) => { const basis = wallBasis(at); return deadlineMissed ? "unverified" : basis; }, measure: config.observe == null ? undefined : emit,
-      contentBasis: wallBasis, // P3-EF-AC01: 締切の印を反映しない生の状態
+      contentBasis: wallBasis, reportFailure: config.terminal != null && process.stderr.isTTY ? (event) => { config.terminal?.diagnosticFailed(diagnosticFailureLine(event)); } : undefined, // P3-EF-AC01: 締切の印を反映しない生の状態。P4-TOUT-AC02: 標準エラーの端末が詰まると、main が直に書く 1 行で受信が止まる
       notificationAdapter: config.notificationGate == null ? undefined : gatedAdapter(config.notificationGate), notificationGate: config.notificationGate, display: { publish: publishDisplay, setWorker: setDisplayWorker,
         onMarker: (marker, displayVersion) => emit({ kind: "marker", point: "T3", runId, displayVersion, monotonicMs: marker.monotonicMs }), mirror: (mirror) => { config.terminal?.mirror(mirror); }, publishWire: (snapshot, urgent) => { latestWire = snapshot; server?.publishWire(snapshot, urgent); }, flushWire: () => server?.flushWire() }, // P3-TP-AC06 (2)
       onMeasurements: (measurements) => { for (const measurement of measurements) emit({ kind: "checkpoint", measurement }); },
-      onRecoveryDone: (reply) => { config.terminal?.recoveryDone(reply); }, onInputDone: (reply) => { // P4-TR-D-GATE=A: 取り直しの採用は root が反映した後に端末へ渡す
+      onOwnerNotice: ownerNotice, onReceiving: () => beginWalk(true), onRecoveryDone: (reply) => { config.terminal?.recoveryDone(reply); }, onInputDone: (reply) => { // P4-TR-D-GATE=A: 取り直しの採用は root が反映した後に端末へ渡す
         const { inputId } = reply.settlement;
         if (config.observe != null) {
           // A decoded input has its parse marks; a parser rejection has none (no processing record, as before).
@@ -222,6 +224,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   // P3-CK-AC01 (2): 応答待ちの時計の確かめの REST と、最後に尋ねた時の monotonic。
   let probing: Promise<void> | null = null;
   let probedAt: number | null = null;
+  let walkBy: number | null = null; // 接続を待たずに起動の一覧を引き始める monotonic（null は、辿らない起動か引き始めた後）
 
   const recordRejected = (diagnostic: ParserDiagnostic, wallTimeMs: number) =>
     root.enqueueDiagnostic(root.projectParserDiagnostic(diagnostic, runId, wallTimeMs).event);
@@ -365,8 +368,8 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       note("WARN", kind === "uncertain" ? "dmdataSocketStartUncertain" : reason);
       const failed = answers.flatMap((answer) => answer.kind === "failed" ? [answer] : []), hinted = Math.max(-1, ...failed.map((answer) => answer.retryAfterMs ?? -1)); return { kind: "retryLater", failure: kind === "uncertain" ? "startUncertain" : kind === "noContract" ? "noContract" : reason === "dmdataConnectionCapacityExceeded" ? "capacity" : failed.some((answer) => !answer.answered) ? "network" : "dmdata", retryAfterMs: hinted < 0 || kind === "noContract" ? null : hinted }; // P3-DC2-AC03 (3): 答えの無い failed が 1 つでもあれば network。AC01: 一覧 2 本の Retry-After は大きい方。noContract は待っても直らないので使わない（P3-NC-AC01 (4)）
     };
-    const asked = clock(), [open, waiting] = await Promise.all([listSockets(dmdata.apiKey, "open", halt.signal).then((listed) => { listedDateMs(listed, asked, clock()); return listed; }), // P4-CM-AC01 (3): waiting の答えを待たない
-      listSockets(dmdata.apiKey, "waiting", halt.signal)]);
+    const denial = new AbortController(), listing = AbortSignal.any([halt.signal, denial.signal]), settled = (listed: Awaited<ReturnType<typeof listSockets>>) => { if (listed.kind === "authRejected") denial.abort(); return listed; }; // P4-RCF-AC06 (3): 片方の断りで試みの答えは決まるので、もう片方の要求を打ち切り、決着させてから終える（P3-C2-RES-07）。答えを待つ間に 15 秒が来ると、起動が終わると決まった後に起動の一覧を引く。DELETE に使う halt は中止しない。host が残る試みでは 15 秒の始まりを消さない
+    const asked = clock(), [open, waiting] = await Promise.all([listSockets(dmdata.apiKey, "open", listing).then((listed) => { listedDateMs(listed, asked, clock()); return settled(listed); }), listSockets(dmdata.apiKey, "waiting", listing).then(settled)]); // P4-CM-AC01 (3): waiting の答えを待たない
     if (stopping != null) return "stopped";
     if (open.kind !== "ok" || waiting.kind !== "ok")
       return refused(open.kind === "authRejected" || waiting.kind === "authRejected" ? "authRejected" : open.kind === "noContract" || waiting.kind === "noContract" ? "noContract" : "failed", "dmdataSocketListFailed", [open, waiting]);
@@ -473,6 +476,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       note("WARN", "connectionLivenessExpired");
       current.terminate();
     }
+    if (walkBy != null && now.monotonicMs >= walkBy) beginWalk(false);
     root.tick(now);
     // P3-C3B-AC01: the owners' own answers decide the worker state, not the tick.
     if (root.setWorker(root.monitorOwners(now))) server?.heartbeat();
@@ -503,8 +507,8 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     const outcome = await Promise.race([released, expired]);
     clearTimeout(timer);
     if (outcome === "ok") return;
-    const recorded = note("WARN", "dmdataSocketCloseFailed");
-    if (recorded.kind === "dropped" && recorded.reason === "sinkUnavailable") process.stderr.write("終了時に dmdata.jp との接続を閉じられませんでした\n");
+    note("WARN", "dmdataSocketCloseFailed");
+    config.terminal?.socketCloseFailed(); // P4-TOUT-AC09: 診断に書けたかによらない
   }
 
   // P3-REC-AC03 (6): 一覧の歩きだけを停止の開始で打ち切る。halt は接続の後始末（DELETE）用で停止の開始では abort しないので、歩きには使わない。
@@ -549,7 +553,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   // P3-REC-AC13 (8): 鮮度の帳簿は辿りの完了を待たずに作り、mailbox に受け取らせた live の id を最初から集める。周期は辿りの後に付ける。
   if (config.dmdata != null) root.watchFreshness(config.dmdata.classifications.filter((item) => item.startsWith("telegram.")));
 
-  // P3-REC-AC15・AC02 (6): 起動時の一覧の辿り（穴 d）。接続を待たずに始める。{ wsUrl } と telegram.* の無い購読では辿らず digest は null。
+  // P3-REC-AC15・AC02 (6): 起動時の一覧の辿り（穴 d）。最初の接続で受信中になった時に始める（P4-RCF-AC06。先に引くと、一覧から接続までに出た報が一覧にも live にも無い）。{ wsUrl } と telegram.* の無い購読では辿らず digest は null。
   // 一覧の 401/403 は辿りの側だけで止まり、接続（dmdataAuthRejected）へは渡さない（P3-REC-AC03 (3)）。
   // P3-REC-AC13 (7): 取り直しの一覧の要求は run で 1 本の lane を通す（起動の辿りと H41 が待ちを共有し、引き継ぐ）。
   const lane = new ListRequestLane();
@@ -557,14 +561,17 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   // P3-REC-AC05: 取り直しの本文と範囲の終わりは受信の順の列（lastSequence）で数える。
   root.attachSequence(() => ++lastSequence, () => lastSequence);
   const walk = config.dmdata == null ? null : startupPlan(config.dmdata.classifications, root.restoredBoundaries, clock().wallTimeMs);
-  if (config.dmdata != null && walk != null && stopping == null) { // P3-CSTOP-AC02 (2): 止めた後は起動の辿りと取り直しを始めない
+  if (walk != null && stopping == null) { walkBy = now() + WALK_WAIT_MS; root.holdStartup(walk.starts); }
+  function beginWalk(confirmable: boolean): void {
+    if (config.dmdata == null || walk == null || walkBy == null || stopping != null) return; // P3-CSTOP-AC02 (2): 止めた後は起動の辿りと取り直しを始めない
+    walkBy = null;
     const { apiKey, classifications } = config.dmdata;
     // P3-REC-AC03 (9)・AC05【発注 3】: 本文の待ちは run に 1 つ。取り直しの口は apiKey と停止の signal を閉じて root へ渡し、起動の辿りがそのまま起動の取り直しになる。
     const bodyLane = new BodyRequestLane();
     const listed = walkList(lane, apiKey, walk.plan, walking.signal, now);
     root.attachRecovery({ classifications, walk: (plan) => walkList(lane, apiKey, plan, walking.signal, now),
       fetchBody: (head) => fetchBody(bodyLane, apiKey, head, walking.signal, now),
-      notBefore: () => Math.max(lane.notBeforeMonotonicMs, bodyLane.notBeforeMonotonicMs) }, walk.starts, listed);
+      notBefore: () => Math.max(lane.notBeforeMonotonicMs, bodyLane.notBeforeMonotonicMs) }, walk.starts, listed, confirmable);
     void listed.then((results) => {
       // 停止を始めた後に揃った結果は公開しない（P3-REC-AC03 (6)）。
       if (stopping != null) return;
@@ -652,7 +659,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   }
   function status(): HostStatus {
     return { connection: socket?.readyState === WebSocket.OPEN ? "connected" : attempting ? "connecting" : "disconnected", socketId: ownSocketId, failedAttempts: establishedAt == null ? retries : 0, lastFailure, lastFrameWallMs: root.lastReceivedWallMs, lostConnections, // P3-DC2-AC02 (2'): 確立している間は 0
-      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications, dropCounts, urgentStoppedWallMs };
+      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications, dropCounts, ownerFaults: [...ownerFaults.values()].sort((left, right) => FAULT_RANK[left.place] - FAULT_RANK[right.place]) };
   }
   // P3-DC2-AC01: { dmdata } は n ≤ 14 で min(5 秒×2^(n−1), 60 秒)、n ≥ 15 で 120 秒。Retry-After があれば式の代わりに 5 秒〜setTimeout の最大に収めて使う（recovery の lane と同じ上書き）。
   function reconnectDelay(n: number, retryAfterMs: number | null): number {

@@ -814,7 +814,7 @@ describe("P3-REC-T10 contractBoundary: the REST body lane and its slots (AC03 (2
     expect(mailbox.takeNext(0)?.messageId).toBe("input-4");
     // EEW が終わると、先に入った REST の VTSE41 より live の VTSE41 が先に出る。
     const { item } = eew.payload;
-    mailbox.complete({ kind: "parser", messageId: eew.messageId, runId: eew.runId, encodedByteLength: item.encodedByteLength, startedMonotonicMs: 0,
+    mailbox.complete("urgent", { kind: "parser", messageId: eew.messageId, runId: eew.runId, encodedByteLength: item.encodedByteLength, startedMonotonicMs: 0,
       completedMonotonicMs: 1, inputId: item.inputId, inputSequence: item.inputSequence });
     expect(mailbox.takeNext(1)?.messageId).toBe("input-6");
   });

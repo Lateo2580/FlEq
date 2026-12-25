@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "467d0a205a65bd638c42734e83f25d141e65e2c3",
-    "sha256": "cebf5bb89691bdbbcac776ea142b613f6d2c80d6fa02261db6dc11430c45f5fe",
+    "sha256": "13ddc98ef2901772447de53567f1b92508316e201ffe588ee4f213b4b0dd81c3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -180,7 +180,7 @@
       "気象のほかの分野の取り直し",
       "取消で戻った報の復元の印（P4-WEATHER-HISTORY-001 の後は、取消で戻る報が無い）",
       "live で同じ報が再送された時に印を外すこと。live の受信に走査を足さない",
-      "初めて繋がる前の一覧の隙間（P3-RB-D-GAP=A）を塞ぐこと"
+      "初めて繋がる前の一覧の隙間（P3-RB-D-GAP=A）（P4-RECOVERY-CONFIRM-001 の AC06 が塞いだ）を塞ぐこと"
     ],
     "acceptanceChecks": [
       {

@@ -134,6 +134,7 @@ type CompositionOptions = Readonly<{
   shutdownHooks?: ShutdownHooks;
   reportFailure?: (event: DiagnosticEvent) => void;
   onMeasurements?: (measurements: readonly CheckpointMeasurement[]) => void;
+  onOwnerNotice?: (notice: import("../../contracts/p3-cli-repl.types").OwnerNotice) => void; onReceiving?: () => void; // onOwnerNotice は P4-RF-AC05: 応答しないまま決めた長さが過ぎた時と、それを知らせた後に戻った時に 1 回ずつ（停止は ownerFailed の戻り）。onReceiving は P4-RCF-AC06 (1): 1 回の繋がりで受信中になった時に 1 回。繋がった後の取り直しを頼む直前に呼ぶ
   // Each parser input once its owner answered and the mailbox settled it (the host's T2/decode/processing records).
   onInputDone?: (reply: InputDone) => void; onRecoveryDone?: (reply: RecoveryDone) => void; // P4-TR-D-GATE=A: 反映した取り直しの返信だけ（数えるだけにした遅い返信は渡さない）
   // P3-C4-AC04（E14・E15）の観測。測定の時（host の config.observe があるとき）だけ渡し、無ければ時刻取得・包み・記録を作らない。
@@ -171,10 +172,10 @@ type OwnerJudgement = DisplayWorkerView["state"];
 type OwnerMonitor = {
   sent: Record<MonitorSlot, number | null>;
   lastReplyAt: number | null;
-  // The last tick's judgement, and the WARNs given since the owner was last healthy (RES-04).
+  // The last tick's judgement, and the WARNs given since the owner was last healthy (RES-04). unresponsive は無応答と判じてから正常に戻るまでの 1 続き（P4-RF-AC05 (2)(3)。滞留に下がっただけでは終わらない）で、from は判じた時の最後の返信。
   judged: OwnerJudgement;
   stalledReported: boolean;
-  unresponsiveReported: boolean;
+  unresponsive: Readonly<{ judgedMs: number; fromMs: number; fromWallMs: number; noticed: boolean }> | null;
   stopped: boolean;
   // Items taken out of the mailbox when the owner stopped (counted as unprocessed by every later shutdown stage).
   removed: Readonly<{ pending: number; inFlight: number }>;
@@ -182,11 +183,11 @@ type OwnerMonitor = {
   refused: number | null;
 };
 const judgementRank: Readonly<Record<OwnerJudgement, number>> = { healthy: 0, stalled: 1, unresponsive: 2, stopped: 3 };
-const RESPONSE_MS = 5_000;
+const RESPONSE_MS = 5_000, UNRESPONSIVE_NOTICE_MS = 25_000; // 後者は P4-RF-AC07 の仮の値（無応答と判じてから知らせるまで。Q-RF-LENGTH で決める）
 const ownerMonitor = (): OwnerMonitor => ({
   sent: { deadline: null, shutdownInput: null, input: null, finalize: null, detail: null, "desktop:reservation": null,
     "desktop:update": null, "sound:reservation": null, "sound:update": null },
-  lastReplyAt: null, judged: "healthy", stalledReported: false, unresponsiveReported: false, stopped: false,
+  lastReplyAt: null, judged: "healthy", stalledReported: false, unresponsive: null, stopped: false,
   removed: { pending: 0, inFlight: 0 }, refused: null,
 });
 
@@ -390,7 +391,8 @@ class RuntimeCompositionRoot {
   // P3-NL-D-SOUND-BACKEND=B: run の中だけの音の backend の位置（保存しない）。probe で鳴った backend から始める。
   private readonly soundBackend: SoundBackend = { index: 0 };
   private readonly onMeasurements: (measurements: readonly CheckpointMeasurement[]) => void;
-  private readonly onInputDone: (reply: InputDone) => void; private readonly onRecoveryDone: (reply: RecoveryDone) => void;
+  private readonly onReceiving: (() => void) | undefined; // 接続の層の無い root（試験）では無い
+  private readonly onOwnerNotice: CompositionOptions["onOwnerNotice"]; private readonly onInputDone: (reply: InputDone) => void; private readonly onRecoveryDone: (reply: RecoveryDone) => void;
   private current: PublisherState | null = null;
   private runId: string | null = null;
   // An owner that stopped before startRuntime completed rejects it (P3-C3A-AC01); later stops are per owner (C3b AC02).
@@ -406,19 +408,14 @@ class RuntimeCompositionRoot {
   private readonly holdSince = new Map<ExecutionPlace, number>();
   // P3-UWR-HOLD-REPEAT=A: 留保が満了した時に出ていた自分の権。その checkpointDone を反映するまで、その owner の入力を再び留保しない。
   private readonly holdSpent = new Map<ExecutionPlace, readonly string[]>();
-  // The latest owner reply already handed to the mailbox's worker-response record (once per tick, P3-C3B-AC07).
-  private recordedResponse = -Infinity;
   private readonly restored = new Map<ExecutionPlace, Extract<OwnerReply, { kind: "restored" }>>();
   private requestSequence = 0;
   // P3-C3A-RES-09: the requests each owner has not answered yet, by kind.
   private readonly outstanding: Record<ExecutionPlace, { deadline: boolean; shutdownInput: boolean }> = {
     urgent: { deadline: false, shutdownInput: false }, seismic: { deadline: false, shutdownInput: false },
     weatherCurrent: { deadline: false, shutdownInput: false }, deferred: { deadline: false, shutdownInput: false } };
-  private readonly inFlightInputs = new Map<ExecutionPlace, ParserEnvelope>();
   private readonly intentRequests = new Map<string, IntentRequest>();
   private readonly inFlightKeys = new Set<string>();
-  // The mailbox's completed count after this root's last complete(): a rise means the completion released its item.
-  private mailboxCompleted: number;
   private reservations: Partial<Record<NotificationChannel, Reservation>> = {};
   private readonly heldUpdates: HeldUpdate[] = [];
   // AC09 step 1: after the shutdown input, no deadline or intent update is sent any more.
@@ -451,16 +448,16 @@ class RuntimeCompositionRoot {
     this.notificationCalls = options.notificationCalls ?? { selectNotificationAttempt, applyNotificationResult }; this.notificationGate = options.notificationGate;
     this.notificationAdapter = options.notificationAdapter ?? { run: runNotificationAttempt, abort: abortNotificationAttempt };
     this.onMeasurements = options.onMeasurements ?? (() => {});
-    this.onInputDone = options.onInputDone ?? (() => {}); this.onRecoveryDone = options.onRecoveryDone ?? (() => {});
+    this.onReceiving = options.onReceiving;
+    this.onOwnerNotice = options.onOwnerNotice; this.onInputDone = options.onInputDone ?? (() => {}); this.onRecoveryDone = options.onRecoveryDone ?? (() => {});
     this.mailbox = options.mailbox ?? new Mailbox();
-    this.mailboxCompleted = this.mailbox.stats(0).completed;
     this.display = options.display;
     this.measuring = options.measure == null ? null : { observe: options.measure, unsaved: unsavedMarks(),
       grants: new Map(), owners: {}, publisher: writeCounters(), reservations: new Map() };
     const diagnosticFileSystem = options.diagnosticFileSystem ?? nodeDiagnosticFileSystem();
     this.diagnostics = new PersistentDiagnosticSink(config.diagnosticDirectory, this.measuring == null ? diagnosticFileSystem
       : countedDiagnosticFileSystem(diagnosticFileSystem, this.measuring.publisher), () => this.clock().wallTimeMs,
-      options.reportFailure ?? ((event) => { process.stderr.write(`診断ログに書けなかった記録: ${JSON.stringify(event)}\n`); }), this.measuring == null ? undefined : (bytes) => this.measureSummary(bytes));
+      options.reportFailure ?? ((event) => { process.stderr.write(`${diagnosticFailureLine(event)}\n`); }), this.measuring == null ? undefined : (bytes) => this.measureSummary(bytes));
     this.checkpoint = new CheckpointWriter((unit) => codecs[unit] != null, (event) => { this.diagnostics.enqueueDiagnostic(event); }, RECOVERABLE_UNITS);
   }
 
@@ -635,7 +632,6 @@ class RuntimeCompositionRoot {
         this.restored.set(place, reply);
         break;
       case "inputDone":
-        monitor.sent.input = null;
         this.inputDone(place, reply);
         break;
       case "deadlineDone":
@@ -685,7 +681,7 @@ class RuntimeCompositionRoot {
     this.endRefusals(place, clock);
     monitor.stopped = true; this.failDetails(place);
     const removed = monitor.removed = this.mailbox.removePlace(place);
-    this.inFlightInputs.delete(place);
+    monitor.sent.input = null;
     this.delayedInputs.delete(place);
     this.holdSince.delete(place);
     this.holdSpent.delete(place);
@@ -722,12 +718,12 @@ class RuntimeCompositionRoot {
     return { stalledMs: stalledMs >= RESPONSE_MS ? stalledMs : null, unresponsiveMs: unresponsiveMs >= RESPONSE_MS ? unresponsiveMs : null };
   }
 
-  // P3-C3B-AC01 / WORKER-VIEW (A): the tick's judgement of the owners and the mailbox as one worker view, worst
+  // P3-C3B-AC01 / WORKER-VIEW (A): the tick's judgement of the owners as one worker view, worst
   // first (stopped > unresponsive > stalled > healthy). One WARN per state entry; nothing is judged after stop().
   monitorOwners(clock: ClockReading = this.clock()): DisplayWorkerView {
     if (this.state.shutdown.stage !== "running") return this.snapshotWorker;
-    const now = clock.monotonicMs;
-    let worst: OwnerJudgement = this.mailbox.isStalled(now) ? "stalled" : "healthy";
+    const now = clock.monotonicMs, resumed = now - this.monitoredMs >= RESPONSE_MS; this.monitoredMs = now; // resumed: 親の側が止まって戻った直後（届いている返信をまだ読んでいない）
+    let worst: OwnerJudgement = "healthy";
     for (const place of places) {
       const monitor = this.monitors[place];
       const { stalledMs, unresponsiveMs } = this.judge(monitor, now);
@@ -737,14 +733,14 @@ class RuntimeCompositionRoot {
         const warn = (component: string, durationMs: number) => this.enqueueDiagnostic(completeDiagnostic({ level: "WARN",
           component, reason: "mailboxStalled", count: 1, durationMs }, clock, this.state.runId));
         if (stalledMs != null && !monitor.stalledReported) { monitor.stalledReported = true; warn(`owner.${place}`, stalledMs); }
-        if (unresponsiveMs != null && !monitor.unresponsiveReported) {
-          monitor.unresponsiveReported = true;
+        if (unresponsiveMs != null && monitor.unresponsive == null) {
+          const fromMs = monitor.lastReplyAt ?? now - unresponsiveMs; monitor.unresponsive = { judgedMs: now, fromMs, fromWallMs: clock.wallTimeMs - (now - fromMs), noticed: false };
           warn(`owner.${place}.response`, unresponsiveMs);
         }
         if (judged === "healthy") {
-          monitor.stalledReported = monitor.unresponsiveReported = false;
+          monitor.stalledReported = false; this.ownerResponded(place, clock);
           this.endRefusals(place, clock); if (place === executionPlaces["U-E"] && this.eewResumedMs === Infinity) this.eewResumedMs = now; // P3-ECF-AC03 (1)(b): 断りの後に戻った時
-        }
+        } else if (!resumed) this.noticeUnresponsive(place, now);
       }
       monitor.judged = judged;
       if (judgementRank[judged] > judgementRank[worst]) worst = judged;
@@ -765,7 +761,7 @@ class RuntimeCompositionRoot {
     if (this.state.shutdown.stage !== "running") return false;
     const place = placeOfHeadType(headType);
     const monitor = this.monitors[place];
-    if (!monitor.stopped && monitor.judged !== "unresponsive" && (monitor.refused == null || monitor.judged === "healthy")) return false;
+    if (!monitor.stopped && monitor.unresponsive == null) return false;
     if (monitor.refused != null) monitor.refused += 1;
     else {
       monitor.refused = 0;
@@ -846,7 +842,6 @@ class RuntimeCompositionRoot {
       if (envelope == null) return;
       if (!isParser(envelope)) throw new Error("the mailbox holds parser items only");
       const place = placeOfHeadType(envelope.payload.item.headType);
-      this.inFlightInputs.set(place, envelope);
       this.sendInput(place, envelope);
     }
   }
@@ -904,18 +899,20 @@ class RuntimeCompositionRoot {
     this.pump();
     await this.until(() => {
       const stats = this.mailbox.stats(this.clock().monotonicMs);
-      return stats.pendingItems === 0 && this.inFlightInputs.size === 0;
+      return stats.pendingItems === 0 && this.delayedInputs.size === 0 && places.every((place) => this.monitors[place].sent.input == null);
     }, active);
   }
 
   private inputDone(place: ExecutionPlace, reply: InputDone): void {
     const { settlement } = reply;
     // Only a completion the mailbox accepts (it released that place's in-flight item, P3-C3A-AC03) is adopted (Y4).
-    const { completed } = this.mailbox.complete(settlement);
-    const released = completed > this.mailboxCompleted;
-    this.mailboxCompleted = completed;
-    if (!released) return;
-    this.inFlightInputs.delete(place); this.checkpoint.boundaries.completed(settlement.inputSequence);
+    // P4-RQ-AC01 (2): 合わない返信では sent.input を残し、処理中のままの 1 件を owner の停滞の判定に掛ける。
+    if (!this.mailbox.complete(place, settlement)) {
+      this.enqueueDiagnostic(completeDiagnostic({ level: "ERROR", component: `owner.${place}`, reason: "ownerReplyLate",
+        inputId: settlement.inputId }, this.clock(), this.state.runId));
+      return;
+    }
+    this.monitors[place].sent.input = null; this.checkpoint.boundaries.completed(settlement.inputSequence);
     const state = this.state;
     this.settledSequence = Math.max(this.settledSequence, settlement.inputSequence);
     // P3-REC-AC05・RES-01: 取り直しの本文の終わり（枠を返す）。取り直しの本文は繋がり直しの印にも確認の証拠にもしない（output は空か WARN だけ）。
@@ -931,12 +928,14 @@ class RuntimeCompositionRoot {
     }
     let reconnected = false;
     // A1 ignores an old run's completion, so it cannot end reconnecting either.
-    if (this.lostThroughSequence != null && settlement.runId === state.runId && settlement.inputSequence > this.lostThroughSequence) {
+    const current = settlement.runId === state.runId && settlement.inputSequence > (this.lostThroughSequence ?? -1); // 切れる前の接続で受けた入力は数えない
+    if (current && this.lostThroughSequence != null) {
       this.lostThroughSequence = null;
       reconnected = true;
     }
     const reflectedAt = this.measuring == null ? null : performance.now(); // E14 の起点は反映の時点（通知の評価・射影の時間を含めない）
     const adopted = this.ownerOutput(place, reply.output, settlement.runId === state.runId ? settlement.inputSequence : null); if (!adopted && reconnected) this.project([], [], this.clock());
+    if (current && this.onReceiving != null && this.recovering()) this.receiving(); // 停止の始まりの後に終わった入力では始めない（P4-RCF-AC06 (3)）
     this.onInputDone(reply); if (this.measuring != null && adopted && reflectedAt != null) observeGenerationRaised(this.measuring, settlement.runId, reply, reflectedAt);
     // P3-UWR-AC02・AC03: 処理を終えた owner の unit へ、次の入力を送る前に権を出す。
     this.reevaluate();
@@ -948,15 +947,6 @@ class RuntimeCompositionRoot {
   // unanswered is not sent again; the next tick sends the latest clock (P3-C3A-AC15).
   tick(clock: ClockReading = this.clock()): void {
     const state = this.state;
-    // P2-A2-AC05 worker response before its predicate runs below: the latest reply of any owner, so the mailbox.worker
-    // WARN means none answered for 5 s. Recorded once per tick, not per reply (AC07).
-    let latest = -Infinity;
-    for (const place of places) latest = Math.max(latest, this.monitors[place].lastReplyAt ?? -Infinity);
-    // Never moved back: a response the mailbox already holds (recorded by another caller) is not overwritten by an older one.
-    if (latest > this.recordedResponse) {
-      this.recordedResponse = latest;
-      if (latest > (this.mailbox.stats(clock.monotonicMs).lastWorkerResponseMonotonicMs ?? -Infinity)) this.mailbox.recordWorkerResponse(latest);
-    }
     // P3-UWR-AC04: 満了した留保の入力は、同じ tick の期限要求より先に送る（owner は届いた順に適用する）。
     this.sendDelayedInputs(clock);
     if (!this.requestsStopped && state.shutdown.finalizationAt == null)
@@ -1024,19 +1014,25 @@ class RuntimeCompositionRoot {
   // P3-REC-AC14 (1): data の frame も札の終わりになる（start の無い WS。切れていない間は札を動かさない）。
   recordInput(wallTimeMs: number): void { this.lastInputAt = wallTimeMs; this.eewWindow?.connected(wallTimeMs, this.clock().monotonicMs); }
 
+  // P4-RCF-AC06 (1): 今の接続で受信中になった（形の正しい start か、この接続の電文 1 通の処理の終わりの早い方）。1 回の繋がりに 1 回。
+  private receiving(): void {
+    if (this.socketStarted) return;
+    this.lostThroughSequence = null;
+    this.onReceiving?.(); // 起動の一覧が先（attachRecovery が最初の接続の 2 巡目を頼む印を付ける、P3-RR-D-SECOND-ROUND=A）
+    this.socketStarted = true;
+    // P3-REC-AC02 (1): 切れた後の繋がり直し（穴 c）は取り直しのきっかけ。最初の接続も、一覧を引き始めた後に繋がるので 1 回辿る（firstConnectWanted、P3-RR-AC03）。
+    if (this.disconnectedAt != null || this.firstConnectWanted) this.requestRecovery(RECOVERABLE_UNITS, null);
+    this.firstConnectWanted = false;
+  }
+
   // P3-C2-AC06: a well-formed start on the current WS ends reconnecting without waiting for data; confirmation state stays.
   // P3-REC-AC14 (1)・AC13 (1): start の frame の wall が札の終わりの正本（inputDone の reconnected は処理の完了の時刻で遅い）。H41 の周期を許す。
   recordConnected(firstFrameWallMs: number, eew = true): void {
-    // P3-REC-AC02 (1): 切れた後の繋がり直し（穴 c）は取り直しのきっかけ。最初の接続も、一覧を引き始めた後に繋がるので 1 回辿る（firstConnectWanted、P3-RR-AC03）。
-    const reconnected = this.disconnectedAt != null && !this.socketStarted;
-    this.lostThroughSequence = null;
-    this.socketStarted = true;
     const now = this.clock().monotonicMs;
     this.eewWindow?.connected(firstFrameWallMs, now);
     // P3-REC-AC09 (4)・P3-ECF-AC01: U-E の確認の 10 分は EEW を受けられる接続の繋がりから数える（切断で外す）。eew は dmdata の起動で start の区分に EEW があるか（省くのは { wsUrl } の起動）。
     this.eewConfirm = this.eewWindow != null && eew ? { sinceMs: now, epoch: this.state.confirmation.epoch, afterSequence: this.currentSequence(), done: false } : null;
-    if (reconnected || this.firstConnectWanted) this.requestRecovery(RECOVERABLE_UNITS, null);
-    this.firstConnectWanted = false;
+    this.receiving();
   }
 
   private connectionView(state: PublisherState): DisplayConnectionView {
@@ -1496,7 +1492,7 @@ class RuntimeCompositionRoot {
   private reevaluate(clock: ClockReading = this.clock()): readonly CheckpointGrant[] {
     const state = this.state;
     if (state.shutdown.stage !== "running") return [];
-    const busy = (place: ExecutionPlace) => this.monitors[place].stopped || this.inFlightInputs.has(place) && !this.delayedInputs.has(place);
+    const busy = (place: ExecutionPlace) => this.monitors[place].stopped || this.monitors[place].sent.input != null;
     const grants = this.checkpoint.next(this.persistence(), clock, state.runId,
       { excluded: new Set(runtimeUnits.filter((unit) => busy(executionPlaces[unit]) || unit === this.adoptWaiting)) }); // adoptWaiting: P3-RB-AC02 (2)
     for (const grant of grants) this.postGrant(grant);
@@ -1604,7 +1600,7 @@ class RuntimeCompositionRoot {
   private quiet(): boolean {
     const live = (place: ExecutionPlace) => !this.shutdownExcluded(place);
     // A delayed input was never sent, so no reply will settle it; it stays in flight in the mailbox (remainingInputs).
-    for (const place of this.inFlightInputs.keys()) if (live(place) && !this.delayedInputs.has(place)) return false;
+    if (places.some((place) => live(place) && this.monitors[place].sent.input != null)) return false;
     for (const request of this.intentRequests.values()) if (live(request.place)) return false;
     return this.checkpoint.grants.every((grant) => !live(executionPlaces[grant.unit]))
       && places.every((place) => !live(place) || !this.outstanding[place].deadline && !this.outstanding[place].shutdownInput);
@@ -1897,7 +1893,7 @@ class RuntimeCompositionRoot {
     if (this.state.shutdown.stage !== "running") { this.failDetails(); return; }
     const head = this.detailWaiting[0]; // 行き先の place が止まっていれば、その要求だけを終わらせて次へ（P3-UWC-AC07 (2)）
     if (this.monitors[head.place].stopped) { this.detailWaiting.shift(); this.settleDetail(head, { kind: "error", reason: "unavailable", revision: null }); this.sendDetail(); return; }
-    this.pump(); if (this.inFlightInputs.has(head.place) || this.outstanding[head.place].deadline) return;
+    this.pump(); if (this.delayedInputs.has(head.place) || this.monitors[head.place].sent.input != null || this.outstanding[head.place].deadline) return;
     const entry = this.detailWaiting.shift()!;
     if (this.clock().monotonicMs >= entry.due) { this.settleDetail(entry, { kind: "error", reason: "timeout", revision: null }); this.sendDetail(); return; }
     this.detailInFlight = entry;
@@ -1927,7 +1923,7 @@ class RuntimeCompositionRoot {
   private startedWallMs = 0;
   // 実際に受けた最後の frame（ping・data・start）の wall。起動から 1 つも受けていなければ null（P3-REC-AC14 (1)）。
   private lastFrameWallMs: number | null = null;
-  // 今の WS で start を受けた。切断で下ろす。H41 の位置は繋がった後に作る（P3-REC-AC13 (1)）。
+  // 今の WS で受信中になった（P4-RCF-AC06 (1)）。切断で下ろす。H41 の位置は繋がった後に作る（P3-REC-AC13 (1)）。
   private socketStarted = false;
   private eewWindow: EewWindow | null = null;
   private freshness: Freshness | null = null;
@@ -1940,7 +1936,7 @@ class RuntimeCompositionRoot {
 
   /**
    * P3-REC-AC13 (5): 起動時の辿りの後に host が 1 回呼ぶ。poll は host の apiKey・lane・停止の signal を閉じた一覧の口。
-   * 周期は既存の 1 秒の tick で起こす（start を受けた WS で、位置が無いか 10 分たったとき。新しい timer は作らない）。
+   * 周期は既存の 1 秒の tick で起こす（受信中になった WS で、位置が無いか 10 分たったとき。新しい timer は作らない）。
    */
   startFreshness(poll: (classification: DmdataClassification, position: PoolPosition | null) => Promise<PollResult>): void {
     if (this.freshness != null) this.freshness.poll ??= poll;
@@ -2058,8 +2054,8 @@ class RuntimeCompositionRoot {
   // P3-ECF-AC03 (1)(b): 最後に U-E の入力を断った・停止で外した後に、急ぐ側の owner が healthy に戻った時（monotonic）。断りが無ければ -Infinity、
   // 戻るまでは Infinity（停止した owner は戻らない）。切断をまたいで持つ。
   private eewResumedMs = -Infinity;
-  // P3-REC-AC02（統合担当の決め、発注 3 の r0 Opus P2-1）: 起動の一覧を最初の接続より前に引き始めた run は、最初の start も取り直しのきっかけ
-  // （一覧を引き終えてから繋がるまでに出た報は、一覧にも live にも無い）。
+  // P3-REC-AC02・P3-RR-D-SECOND-ROUND=A: 起動の一覧を引き始めた run は、最初の接続で受信中になった時も取り直しのきっかけ
+  // （15 秒で先に引いた時の、繋がるまでの報を埋める。起動の取り直しを終えられなかった unit のやり直しにもなる）。
   private firstConnectWanted = false;
 
   /** P3-REC-AC05: host の受信の順の列から番号を 1 つ取る口と今の番号を読む口。取り直しの本文と範囲の終わりはこの列で数える。 */
@@ -2072,18 +2068,25 @@ class RuntimeCompositionRoot {
   /**
    * P3-REC-AC02・AC11: 起動の辿り（listed）をそのまま起動の取り直しにする。host が辿りを始める前に 1 回呼ぶ（範囲の終わりはこの時点の番号）。
    * starts は startupPlan の起点（辿る unit だけ）。本文を流す unit の外は「取り直していない」。
+   * confirmable: 受信中になった時に引き始めた一覧か。false（15 秒待って先に引いた）の回は値だけ出して確認しない（P4-RCF-AC06 (2)）。
    */
-  attachRecovery(io: RecoveryIo, starts: Readonly<Partial<Record<RuntimeUnitId, WalkStart>>>, listed: Promise<readonly UnitWalkResult[]>): void {
+  attachRecovery(io: RecoveryIo, starts: Readonly<Partial<Record<RuntimeUnitId, WalkStart>>>, listed: Promise<readonly UnitWalkResult[]>, confirmable = true): void {
     if (this.recoveryIo != null) throw new Error("recovery already attached");
     this.recoveryIo = io;
     this.firstConnectWanted = !this.socketStarted;
     this.progress = new Map(runtimeUnits.filter((unit) => starts[unit] != null).map((unit) => [unit, { unit, state: "notRecovered" }]));
     const units = RECOVERABLE_UNITS.filter((unit) => starts[unit] != null);
     for (const unit of units) this.uncovered.set(unit, starts[unit]!);
-    // P3-RB-AC05（D-FIRST=A）: 保存の無い unit にも、起動の取り直しが進めるまで before が null の穴を置く（unavailable の穴と同じ形）。無いと採用の前の
-    // live の入力で境界が受信末尾へ進み、その保存の後に止めると次の起動が N2 の窓と 7 日のまとめを辿らない。
-    for (const unit of units) if (this.state.restoration[unit].kind === "empty") this.checkpoint.boundaries.restarted(unit, "unavailable", null);
-    void this.conduct(units, listed, new Map());
+    this.holdStartup(starts);
+    void this.conduct(units, listed, new Map(), confirmable);
+  }
+
+  // P3-RB-AC05（D-FIRST=A）: 保存の無い unit にも、起動の取り直しが進めるまで before が null の穴を置く（unavailable の穴と同じ形）。無いと採用の前の
+  // live の入力で境界が受信末尾へ進み、その保存の後に止めると次の起動が N2 の窓と 7 日のまとめを辿らない。
+  // host は接続の前にも呼ぶ（P4-RCF-AC06: 辿りは受信中になるまで始まらない）。もう穴のある unit は変わらない。
+  holdStartup(starts: Readonly<Partial<Record<RuntimeUnitId, WalkStart>>>): void {
+    for (const unit of RECOVERABLE_UNITS)
+      if (starts[unit] != null && this.state.restoration[unit].kind === "empty") this.checkpoint.boundaries.restarted(unit, "unavailable", null);
   }
 
   /** P3-REC-AC02 (1): 接続中に host・mailbox が断った入力（穴 b）。繋がっていても取り直しを起こす。 */
@@ -2126,13 +2129,13 @@ class RuntimeCompositionRoot {
 
   /** 1 本の取り直し。listed は起動の辿りの結果（null なら計画を作って一覧を辿る）。unit は順に 1 つずつ候補を作る（AC05）。 */
   private async conduct(requested: readonly RuntimeUnitId[], listed: Promise<readonly UnitWalkResult[]> | null,
-    wanted: ReadonlyMap<RuntimeUnitId, Readonly<{ boundary: boolean; start: WalkStart | null }>>): Promise<void> {
+    wanted: ReadonlyMap<RuntimeUnitId, Readonly<{ boundary: boolean; start: WalkStart | null }>>, confirmable = this.socketStarted): Promise<void> {
     const io = this.recoveryIo!;
     this.runStopped = new Set();
     // recoveryId に結ぶ epoch と範囲の終わり（一覧を引き始めた時点の番号、AC07・AC09 (1)・AC19 (2)）。
-    // connected（P3-RB-AC07 (1)）: 一覧を引き始めた時に start を受けて切れていないか。false の回の一覧は一覧の終わりから接続までの報を覆わない。
-    // cut（P4-RCF-AC02 (1)）: 切れている間に始めた回。最初の接続より前の起動の回は入れない（発注 2 まで今のとおり確認する）。
-    const run = { epoch: this.state.confirmation.epoch, listSequence: this.currentSequence(), connected: this.socketStarted, cut: this.lostThroughSequence != null };
+    // connected（P3-RB-AC07 (1)）: 一覧を引き始めた時に受信中か。false の回は穴を残す。最初の接続で始めた起動の回も false で、穴は 2 巡目が解く。
+    // confirmable（P4-RCF-AC01 の K1）: 今の接続が受信中になった後に引く一覧か。違う回は値だけ出す。
+    const run = { epoch: this.state.confirmation.epoch, listSequence: this.currentSequence(), connected: this.socketStarted, confirmable };
     const units: RuntimeUnitId[] = []; let passed = 0; // passed は catch の帳簿（N3）: loop の 1 回分を正常に抜けた unit の数
     for (const unit of WALK_ORDER.filter((item) => requested.includes(item))) { // Q-REC-PRECHECK-8 N7: 本文と RES-03 を P3-REC-D-ORDER-AND-LIMIT=A の固定順で数える
       if (this.stoppedUnit(unit)) { this.recoveryUnsatisfied(unit, "ownerStopped"); continue; }
@@ -2321,8 +2324,8 @@ class RuntimeCompositionRoot {
       this.setProgress(unit, { unit, state: "recovered" });
     } else if (same) this.recoveryUnsatisfied(unit, "notAdopted", notAdopted); // P3-RR-AC04: 本文は取れたので取得の失敗の語にしない
     // 解決の後にも穴（取り直しの間に断った入力ほか）が残る unit には確認を出さない（統合担当の決め、r0 Opus (C)）。
-    // P4-RCF-AC02 (1)(2): 切れている間に引いた一覧は繋がるまでの報を覆わず、この回の途中で満了した疑い（やり直しの印の start）はこの一覧が見ていない。
-    const scopes = complete && same && !run.cut && this.wanted.get(unit)?.start == null && !this.checkpoint.boundaries.hasHole(unit)
+    // P4-RCF-AC01 の K1・AC02 (2): 受信中になる前に引いた一覧は繋がるまでの報を覆わず、この回の途中で満了した疑い（やり直しの印の start）はこの一覧が見ていない。
+    const scopes = complete && same && run.confirmable && this.wanted.get(unit)?.start == null && !this.checkpoint.boundaries.hasHole(unit)
       ? recoveredOperations.filter((operation) => (this.negatives.get(`${unit}/${operation}`) ?? -Infinity) <= run.listSequence)
         .map((operation) => ({ unit, kind: "unit" as const, operation })) : [];
     if (scopes.length !== 0) this.dispatch({ kind: "coverageVerified", runId: this.state.runId, epoch: run.epoch, scopes, clock });
@@ -2431,6 +2434,27 @@ class RuntimeCompositionRoot {
     }
     return ended.size === 0 ? state : { ...state, intents: state.intents.filter((intent) => !ended.has(intent)) };
   }
+
+  // 前の判定の monotonic。毎秒の判定がこれより RESPONSE_MS 以上あいたら、親の側が止まっていた（端末の Ctrl+Z など）。
+  private monitoredMs = -Infinity;
+
+  // P4-RF-AC05 (2)(3): 無応答と判じてから決めた長さの間に正常へ戻らなければ、その 1 続きで 1 回だけ知らせる。
+  private noticeUnresponsive(place: ExecutionPlace, nowMonotonicMs: number): void {
+    const monitor = this.monitors[place], current = monitor.unresponsive;
+    if (current == null || current.noticed || nowMonotonicMs - current.judgedMs < UNRESPONSIVE_NOTICE_MS) return;
+    monitor.unresponsive = { ...current, noticed: true };
+    this.onOwnerNotice?.({ place, kind: "unresponsive", fromWallMs: current.fromWallMs });
+  }
+
+  // P4-RF-AC07: 知らせたかによらず、無応答と判じた回の長さを残す（知らせるまでの長さを Pi で決める材料）。
+  private ownerResponded(place: ExecutionPlace, clock: ClockReading): void {
+    const monitor = this.monitors[place], ended = monitor.unresponsive;
+    if (ended == null) return;
+    monitor.unresponsive = null;
+    this.enqueueDiagnostic(completeDiagnostic({ level: "INFO", component: `owner.${place}`, reason: "ownerResponded",
+      durationMs: clock.monotonicMs - ended.fromMs }, clock, this.state.runId));
+    if (ended.noticed) this.onOwnerNotice?.({ place, kind: "responded", fromWallMs: ended.fromWallMs, toWallMs: clock.wallTimeMs });
+  }
 }
 
 const FRESHNESS_PERIOD_MS = 10 * 60_000; // P3-REC-D-FRESHNESS-PERIOD=A
@@ -2449,8 +2473,8 @@ const unsatisfiedWords: Readonly<Record<RecoveryUnsatisfiedReason, DiagnosticRea
   authRejected: "recoveryAuthRejected", generationConflict: "recoveryGenerationConflict", baseMissing: "recoveryBaseMissing",
   clockEvidenceMissing: "recoveryClockEvidenceMissing", ownerStopped: "recoveryOwnerStopped", notAdopted: "recoveryNotAdopted" };
 type RecoveryDone = Extract<OwnerReply, { kind: "recoveryDone" }>;
-// 1 回の取り直し: recoveryId に結ぶ epoch、範囲の終わり（一覧を引き始めた番号）、一覧を引き始めた時に接続があったか（P3-RB-AC07 (1)）・切れていたか（P4-RCF-AC02 (1)）。
-type RecoveryRun = Readonly<{ epoch: number; listSequence: number; connected: boolean; cut: boolean }>;
+// 1 回の取り直し: recoveryId に結ぶ epoch、範囲の終わり（一覧を引き始めた番号）、一覧を引き始めた時に接続があったか（P3-RB-AC07 (1)）、確認に使える一覧か（P4-RCF-AC01 の K1）。
+type RecoveryRun = Readonly<{ epoch: number; listSequence: number; connected: boolean; confirmable: boolean }>;
 type ResolvedPosition = Readonly<{ receivedAt: null; dmdataTime: number | null; dmdataId: string | null }>;
 type AdoptOutcome = Readonly<{ notAdopted: number; same: boolean }>;
 // P3-RB-AC03 (3)・D-ID=A: 取り直しの解決の位置。一覧の応答の時刻があればその時刻（共通の到達の時刻より新しい item の id は、次の辿りの束をまたぐ
@@ -2532,7 +2556,12 @@ function reflectUnsaved(measuring: Measuring, mirror: RuntimeMirror, deltas: rea
   }
 }
 
-export { RuntimeCompositionRoot, countedCheckpointFileSystem, linkedRuntimeCalls, linkedUnitCodecs, linkedUnitTable, nodeCheckpointFileSystem,
+// 標準エラーへ直に書く時と、host が端末の列へ渡す時（P4-TOUT-AC02）で同じ字にする。
+function diagnosticFailureLine(event: DiagnosticEvent): string {
+  return `診断ログに書けなかった記録: ${JSON.stringify(event)}`;
+}
+
+export { RuntimeCompositionRoot, countedCheckpointFileSystem, diagnosticFailureLine, linkedRuntimeCalls, linkedUnitCodecs, linkedUnitTable, nodeCheckpointFileSystem,
   nodeDiagnosticFileSystem, places, sharedClock, snapshotInput, writeCounters };
 export type { CompositionOptions, NotificationCalls, ProjectedStep, PublisherInput, RecoveryIo, ShutdownHooks, WriteCounters };
 
