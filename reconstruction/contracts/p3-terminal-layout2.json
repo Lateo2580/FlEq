@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "39844d4d94050974f9ad08ad4951d8ea4a193696",
-    "sha256": "fa058f2626596db5b6496f20dc569187596b6930db3a4871131de8f3e3cb8172",
+    "sha256": "fee8779b6b214ed1c80ebc5e5a274a0e86a53bb3b1d029df5293bcc5d5b3db50",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -244,7 +244,7 @@
     "retentionLimits": [
       {
         "id": "P3-TL2-RET-01",
-        "target": "EventID ごとの覚え（津波の区分、VXSE45 を受けた印、進んでいる EEW）",
+        "target": "EventID ごとの覚え（VXSE45 を受けた印、進んでいる EEW。津波の区分は P4-TERMINAL-TEXT-001 で外した）",
         "limit": "P3-TO-RET-01 の 64 件のまま。保存しない",
         "unit": "件",
         "scope": "端末の 1 run",
@@ -329,7 +329,7 @@
       },
       {
         "id": "P3-TL2-AC09",
-        "requirement": "津波の続報（Q-TO3-TSUNAMI-FOLLOW）: (1) 同じ operation・EventID（並びの報は先頭の番号、P4-TSUNAMI-MULTI-EVENT-001）の前の VTSE41 と比べ、区分が上がった地域を要点に「<区分>に引き上げ  <地域名>」の形で区分ごとに、重い順に出す。区分の順は大津波警報、津波警報、津波注意報、それ以外（津波予報、解除、前の報に無い地域）で、「それ以外」への変化は出さない (2) 入らない地域は「ほか n 地域」と書く (3) VTSE41 の報にだけ出し、覚えも VTSE41 でだけ更新する。覚えの無い報には出さない。取消で覚えを消す。覚えは保存しない",
+        "requirement": "津波の続報（Q-TO3-TSUNAMI-FOLLOW）: (1) 電文の前の区分（LastKind）と比べ、区分が上がった地域を要点に「<区分>に引き上げ  <地域名>」の形で区分ごとに、重い順に出す。区分の順は大津波警報、津波警報、津波注意報、それ以外（津波予報、解除）で、「それ以外」への変化は出さない (2) 入らない地域は「ほか n 地域」と書く (3) VTSE41 の報にだけ出し、端末は前の報の覚えを持たない（P4-TLT-AC01）。前の区分が全部「津波なし」か無い報には出さない。下がった地域と解除の地域の行は P4-TLT-AC01 (1)",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md"
         ]
@@ -421,7 +421,7 @@
         "referenceIds": [
           "P3-TL2-AC09"
         ],
-        "behavior": "受入条件。32-39_11_02 に続けて 32-39_11_11 を流すと「大津波警報に引き上げ」に青森県太平洋沿岸・茨城県・千葉県九十九里・外房が出る。VTSE51 に出ない。覚えの無い端末と取消の後に出ない"
+        "behavior": "受入条件。32-39_11_02 に続けて 32-39_11_11 を流すと「大津波警報に引き上げ」に茨城県・千葉県九十九里・外房が出る（青森県太平洋沿岸は、電文の前の区分が大津波警報なので出ない）。VTSE51 に出ない。起こした直後の端末と取消の後でも同じ字（P4-TLT-AC01）"
       },
       {
         "testId": "P3-TL2-T10",
