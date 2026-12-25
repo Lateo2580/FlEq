@@ -461,10 +461,10 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
     const remaining = next.effective === "active" ? "normal" : "info";
     const title = forecastTitle(next, wasActive);
     const entries = [...candidate.areas.map((area) => ({ name: area.name, kind: area.kindName, raised: rising.has(area.code) })),
-      ...candidate.unkeyedAreas.map((area) => ({ name: area.name, kind: area.kindName, raised: false }))].map((item) => ({ ...item, name: readable(item.name) }));
+      ...candidate.unkeyedAreas.map((area) => ({ name: area.name, kind: area.kindName, raised: false }))];
     // escalation では上がった区域を先に並べる（Q-NOTICE.payload）。
     const ordered = rising.size === 0 ? entries : [...entries.filter((item) => item.raised), ...entries.filter((item) => !item.raised)];
-    const parts = [[...new Set(ordered.map((item) => item.kind))].join("・"), ordered.slice(0, 3).map((item) => item.name).join(", "),
+    const parts = [[...new Set(ordered.map((item) => item.kind))].join("・"), ordered.slice(0, 3).map((item) => readable(item.name)).join(", "),
       candidate.headline ?? ""].filter((part) => part !== "");
     const transition = !wasActive && next.effective === "active" ? "activated" : wasActive && next.effective !== "active" ? "released" : "updated";
     fresh = intentsFor(candidate.source, transition, payloadOf(candidate.operation, maxLevel(change, remaining), title,
@@ -1023,7 +1023,7 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
   const marks = new Map(notices.admitted.map((item) => [item.subject, item.transition] as const)); // 引上げ（H27）と今の段の音（N4）の版と種類
   const forecasts = candidate.forecasts.map((item) => { const transition = item === raisedRecord || item === lowered?.subject ? marks.get(item.subject) : undefined;
     return transition == null ? item : { ...item, notice: markNotice(item.notice, versionDigest(item.source), noticeKind(transition)) }; });
-  return { ...candidate, forecasts, intents: notices.intents };
+  return generationBytes(forecasts, candidate.observations, notices.intents, candidate) > GENERATION_LIMIT ? candidate : { ...candidate, forecasts, intents: notices.intents }; // P4-TSR-AC03 (1): 器に収まらなければ鳴らさない（受信の読めない報の通知と同じ。無いと、読み戻せない世代を保存する）
 }
 
 // ---- codec（I-U-T.persisted・I-U-T.decode、唯一の TsunamiUnitCodec） ----

@@ -1564,11 +1564,21 @@ it("P4-TSR-T01 acceptance / P4-TSR-AC01・AC03: a report with one unnamed area k
   }
   // 取り直しで見つけた引上げの通知と、段が下がった時の通知も同じ字（AC01 (5)）。
   const nameless = (xml: string) => inBody(xml, (body) => body.replace(IWATE, "<Area><Code>210</Code></Area>"));
-  const recovered = (live: TsunamiUnitState, xml: string) => recoveryNotices(live, taken(live, xml, "recovery").state, "recovery", null, clock(Date.parse("2011-03-11T14:50:00+09:00")), live)
+  const adopted = (live: TsunamiUnitState, candidate: TsunamiUnitState, at: string) => recoveryNotices(live, candidate, "recovery", null, clock(Date.parse(at)), live);
+  const recovered = (live: TsunamiUnitState, xml: string) => adopted(live, taken(live, xml, "recovery").state, "2011-03-11T14:49:45+09:00")
     .intents.filter((item) => item.payload.recovered === true).map((item) => [item.payload.level, item.payload.body.includes("（読めず）")]);
   expect(recovered(before, nameless(whole))).toEqual([["critical", true], ["critical", true]]);
-  const lowered = inBody(shifted(nameless(whole), 5), (body) => body.replaceAll("<Name>大津波警報：発表</Name><Code>53</Code>", "<Name>津波注意報</Name><Code>62</Code>"));
+  // 続報は 30 秒後（元の通知の音の期限 60 秒の内）。
+  const lowered = inBody(shifted(nameless(whole), 0.5), (body) => body.replaceAll("<Name>大津波警報：発表</Name><Code>53</Code>", "<Name>津波注意報</Name><Code>62</Code>"));
   expect(recovered(expected.state, lowered)).toEqual([["normal", true], ["normal", true]]);
+  // AC03 (1)・AC06 (13): 候補が世代の上限ちょうどなら引上げの通知を足さず、採用した世代は読み戻せる。字は通知の本文に出ない最後の区域に足す。
+  const candidate = taken(before, nameless(whole), "recovery").state, [record] = candidate.forecasts;
+  const padded = (pad: number): TsunamiUnitState => ({ ...candidate, forecasts: [{ ...record, areas: record.areas.map((item, at) => at === record.areas.length - 1 ? { ...item, name: item.name + "x".repeat(pad) } : item) }] });
+  const decoded = (state: TsunamiUnitState) => tsunamiUnitCodec.decode(tsunamiUnitCodec.encode(state) as unknown as JsonValue).kind;
+  const room = GENERATION - (serializedEnvelope({ schemaVersion: tsunamiUnitCodec.schemaVersion, unit: "U-T", generation: 0, capturedAt: 0, payload: withoutArrivals(tsunamiUnitCodec.encode(candidate)), sha256: "0".repeat(64) }).byteLength
+    + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES + candidate.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0));
+  const full = padded(room), raised = adopted(before, full, "2011-03-11T14:49:45+09:00");
+  expect([decoded(padded(room + 1)), decoded(full), decoded(raised), raised.intents]).toEqual(["invalid", "restored", "restored", full.intents]);
 });
 
 it("P4-TSR-T02 acceptance / P4-TSR-AC02・AC03: an empty or absent kind code is read from the kind name, and no notice has an empty title", async () => {
