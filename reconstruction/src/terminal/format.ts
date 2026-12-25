@@ -736,13 +736,15 @@ function plumeHeight({ raw, description, condition }: TerminalValue): string {
   const height = halfAlnum(description || (measured ? `${raw}m` : condition || "不明")), state = halfAlnum(condition ?? "");
   return measured && !height.includes(state) ? `${height}（${state}）` : height;
 }
+// 対象日と有効期限は、記録と通知（local-bulletins）と同じく日本時間で出す。電文の時差の書き方で日や時刻が通知と食い違わないようにする（P4-TLT-AC06 (1)(2)）。
+const jst = (raw: string): string => new Date(Date.parse(raw) + 9 * 3_600_000).toISOString();
 // P4-TLT-AC06: 見出し文に要点の無い報の 1 行。
 function gistLines(gist: TerminalGist | undefined, reportRaw: string | null, room: number): Line[] {
   if (gist == null) return [];
   const row = (...items: string[]): Line[] => joined(items.map((item) => [seg(item)]), room);
   switch (gist.kind) {
-    case "heat": return row(`対象日 ${Number(gist.targetRaw.slice(5, 7))}月${Number(gist.targetRaw.slice(8, 10))}日`);
-    case "tornado": return row(gist.validRaw == null ? "有効期限（読めず）" : `有効期限 ${arrivalText(gist.validRaw, reportRaw)}`);
+    case "heat": { const target = jst(gist.targetRaw); return row(`対象日 ${Number(target.slice(5, 7))}月${Number(target.slice(8, 10))}日`); }
+    case "tornado": return row(gist.validRaw == null ? "有効期限（読めず）" : `有効期限 ${arrivalText(jst(gist.validRaw), reportRaw == null ? null : jst(reportRaw))}`);
     case "plume": {
       const direction = halfAlnum(gist.direction ?? "");
       return row(...gist.height == null ? [] : [`噴煙 ${plumeHeight(gist.height)}`], ...direction === "" ? [] : [direction.startsWith("流向") ? direction : `流向 ${direction}`]);

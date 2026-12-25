@@ -349,7 +349,7 @@ function gistOf(material: DecodedMaterial, body: XmlElement | null): TerminalGis
   const { headType } = material, heading = first(material.xml, "Head");
   if (headType === "VPFT50") {
     const targetRaw = read(heading, "TargetDateTime");
-    return targetRaw == null ? null : { kind: "heat", targetRaw };
+    return targetRaw == null || !validReportDateTime(targetRaw) ? null : { kind: "heat", targetRaw };
   }
   if (headType === "VPHW50" || headType === "VPHW51") {
     if (tornadoReleased(heading, body)) return null;

@@ -104,9 +104,14 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
   it("見出し文に要点の無い 4 種類の報に 1 行が出て、取消と竜巻の解除には出ない", () => {
     expect(print(HEAT, "U-M")).toEqual(["", band("埼玉県熱中症警戒アラート", "05:00:00"), "対象日 8月11日", "VPFT50 ・ 環境省 気象庁"]);
     expect(gist(HEAT, "U-M", swap(/<TargetDateTime>[^<]*/, "<TargetDateTime>2024-08-12T00:00:00+09:00"))).toEqual(["対象日 8月12日"]);
+    // 同じ瞬間を Z で書いた報も、記録と通知と同じ日本時間の日と時刻になる。
+    expect(gist(HEAT, "U-M", swap(/<TargetDateTime>[^<]*/, "<TargetDateTime>2024-08-10T20:00:00Z"))).toEqual(["対象日 8月11日"]);
 
     expect(gist(TORNADO, "U-M")).toEqual(["有効期限 14:30"]);
     expect(gist(TORNADO, "U-M", expiry("2014-02-13T00:10:00+09:00"))).toEqual(["有効期限 13日 00:10"]);
+    expect(gist(TORNADO, "U-M", expiry("2014-02-12T05:30:00Z"))).toEqual(["有効期限 14:30"]);
+    expect(gist(TORNADO, "U-M", expiry("2014-02-12T15:10:00Z"))).toEqual(["有効期限 13日 00:10"]);
+    expect(gist(TORNADO, "U-M", (xml) => swap(/<ReportDateTime>[^<]*/, "<ReportDateTime>2014-02-11T23:19:00Z")(expiry("2014-02-12T05:30:00Z")(xml)))).toEqual(["有効期限 14:30"]);
     for (const raw of ["不明", "2014-02-12T13:19:00+09:00"]) expect(gist(TORNADO, "U-M", expiry(raw)), raw).toEqual(["有効期限（読めず）"]);
     expect(gist(TORNADO, "U-M", swap(/<ValidDateTime>[^<]*<\/ValidDateTime>/, ""))).toEqual(["有効期限（読めず）"]);
     expect(gist("synthetic_VPHW50_tokyo_release.xml", "U-M")).toEqual([]);
