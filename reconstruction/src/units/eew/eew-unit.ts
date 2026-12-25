@@ -224,16 +224,26 @@ function intentUpdate(state: EewUnitState,
   };
 }
 
+// P4-EEX-AC03 (1): 戻らない時計の期限の後に届いた報は、期限の処理の前でも、カードが消えた後の報として扱う。owner の受信の前の回収は
+// 手元の時計の期限がある時だけ動くので、ここで回収する。表示の変化と outcome は期限の処理と同じ物を、報の物より前に出す。
+function receiveEew(state: EewUnitState, input: Extract<EewInput, { kind: "receive" }>, changed: Parameters<typeof reclaimEewLifetime>[2]): InternalStep {
+  if ((nextEewDeadline(state)?.monotonicMs ?? Infinity) > input.clock.monotonicMs) return reduceEewCore(state, input, changed);
+  const lifetime = reclaimEewLifetime(state, input.clock, changed);
+  const step = reduceEewCore(lifetime.state, input, changed);
+  return lifetime.expired.length === 0 ? step
+    : { ...step, outcomes: [{ kind: "deadlineApplied", subjects: lifetime.expired.map(expiredOutcome) }, ...step.outcomes] };
+}
+
 function reduceCore(state: EewUnitState, input: EewInput,
   changed: (before: EewUnitState["current"][number] | null, after: EewUnitState["current"][number] | null, removal?: DisplayRemoval) => void): InternalStep {
-  if (input.kind === "receive") return reduceEewCore(state, input, changed); if (input.kind === "unreadable") return unreadableNotice(state, input);
+  if (input.kind === "receive") return receiveEew(state, input, changed); if (input.kind === "unreadable") return unreadableNotice(state, input);
   if (input.kind === "restore") return restore(state, input.persisted, input.clock, (input.basis ?? "verified") === "verified");
   if (input.kind === "intentUpdate") return intentUpdate(state, input);
   const verified = (input.basis ?? "verified") === "verified";
   const applied = verified ? expire(state, input.clock) : { state, expired: [] };
   // P3-LIFE-AC01: current・gate の期限は deadline 入力でだけ回収する（shutdown では延長も回収もしない）。P3-NL-AC04 (6): retainUntil を
   // 過ぎた印も期限の入力で外す。
-  const lifetime = input.kind === "deadline" ? reclaimEewLifetime(applied.state, input.clock.wallTimeMs, changed)
+  const lifetime = input.kind === "deadline" ? reclaimEewLifetime(applied.state, input.clock, changed)
     : { state: applied.state, expired: [] };
   const notices = input.kind === "deadline" && verified && lifetime.state.notices.some((item) => item.retainUntil <= input.clock.wallTimeMs)
     ? lifetime.state.notices.filter((item) => item.retainUntil > input.clock.wallTimeMs) : lifetime.state.notices;

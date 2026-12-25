@@ -8,6 +8,7 @@ import type {
   XmlNode,
 } from "../../../contracts/p1-parser-boundary.types";
 import type {
+  ClockReading,
   DiagnosticDetails,
   JsonValue,
   NotificationIntent,
@@ -250,15 +251,22 @@ function isAssumedHypocenter(earthquake: XmlElement | null, forecast: XmlElement
 const CURRENT_MS = 600_000;
 const GATE_MS = 86_400_000;
 const HORIZON_MS = 600_000;
+const UNVERIFIED_GATE_MS = 600_000; // P4-EEX-SEM-03
 
 // gates 配列（不変）ごとの期限の最小。無いと記録の整理の後や期限回収の後に nextDeadline を出し直すたびに全 gate を読み直し、
 // 受信・期限処理 1 回で gates の線形 1 回を超える（P3-LIFE-RES-01）。
-const gateDeadlineCache = new WeakMap<EewUnitState["gates"], number>();
-function gateDeadline(gates: EewUnitState["gates"]): number {
+type GateDeadline = Readonly<{ wallTimeMs: number; monotonicMs: number }>;
+const gateDeadlineCache = new WeakMap<EewUnitState["gates"], GateDeadline>();
+// P4-EEX-AC03 (6): 戻らない時計の期限が残る gate は、その期限だけを返す（手元の時計の値は過ぎていることがあり、返すと毎回期限が来たことになる）。
+function earlier(at: GateDeadline, gate: EewGate): GateDeadline {
+  const { currentUntil, retainUntil, monotonicUntil: held } = gate;
+  return held == null ? { wallTimeMs: Math.min(at.wallTimeMs, currentUntil ?? Infinity, retainUntil), monotonicMs: at.monotonicMs }
+    : { wallTimeMs: at.wallTimeMs, monotonicMs: Math.min(at.monotonicMs, currentUntil == null ? held.gate : held.current) };
+}
+function gateDeadline(gates: EewUnitState["gates"]): GateDeadline {
   let at = gateDeadlineCache.get(gates);
   if (at == null) {
-    at = Infinity;
-    for (const gate of gates) at = Math.min(at, gate.currentUntil ?? Infinity, gate.retainUntil);
+    at = gates.reduce(earlier, { wallTimeMs: Infinity, monotonicMs: Infinity });
     gateDeadlineCache.set(gates, at);
   }
   return at;
@@ -276,8 +284,10 @@ function nextEewDeadline(state: EewUnitState): RuntimeUnitDeadline | null {
   let wallTimeMs = Infinity;
   for (const item of state.intents) wallTimeMs = Math.min(wallTimeMs, item.expiresAt);
   // current/gate が残る限り null にしない（P3-LIFE-AC01）。currentUntil は retainUntil より前なので両方を見る。印の期限も入れる（P3-NL-AC04 (6)）。
-  wallTimeMs = Math.min(wallTimeMs, gateDeadline(state.gates), noticeDeadline(state.notices));
-  return wallTimeMs === Infinity ? null : { wallTimeMs, monotonicMs: null };
+  const gates = gateDeadline(state.gates);
+  wallTimeMs = Math.min(wallTimeMs, gates.wallTimeMs, noticeDeadline(state.notices));
+  return wallTimeMs === Infinity && gates.monotonicMs === Infinity ? null
+    : { wallTimeMs: wallTimeMs === Infinity ? null : wallTimeMs, monotonicMs: gates.monotonicMs === Infinity ? null : gates.monotonicMs };
 }
 
 // ---- 通知の印（P3-NL-AC04。EventID ごとに保存し、gate の退去・期限に縛られない） ----
@@ -343,22 +353,31 @@ function placeNotice(notices: readonly EewNoticeMark[], mark: EewNoticeMark, at:
 
 // P3-LIFE-AC01: deadline 入力での current・gate の期限回収（期限ちょうどで失効）。失効は取消ではないので取消の表示・通知を作らない。
 // current・gate は非保存なので、ここでは保存世代を進めない。
-function reclaimEewLifetime(state: EewUnitState, wallTimeMs: number,
+function reclaimEewLifetime(state: EewUnitState, { wallTimeMs, monotonicMs }: ClockReading,
   changed: (before: EewCurrent | null, after: EewCurrent | null, removal?: DisplayRemoval) => void): Readonly<{ state: EewUnitState; expired: readonly EewCurrent[] }> {
   // 既知の最小がまだ先なら走査しない。走査するときは判定と残る gate の最小を同じ 1 回で求める。
-  if ((gateDeadlineCache.get(state.gates) ?? -Infinity) > wallTimeMs) return { state, expired: [] };
+  const known = gateDeadlineCache.get(state.gates);
+  if (known != null && known.wallTimeMs > wallTimeMs && known.monotonicMs > monotonicMs) return { state, expired: [] };
   const ending = new Set<string>();
-  let gateRemoved = false;
-  let next = Infinity;
+  let gatesChanged = false;
+  let next: GateDeadline = { wallTimeMs: Infinity, monotonicMs: Infinity };
   const gates = state.gates.flatMap((gate) => {
-    const { currentUntil, retainUntil } = gate;
-    const currentEnds = currentUntil != null && currentUntil <= wallTimeMs;
+    const held = gate.monotonicUntil;
+    const currentEnds = gate.currentUntil != null && (held == null ? gate.currentUntil <= wallTimeMs : held.current <= monotonicMs);
     if (currentEnds) ending.add(gate.subject);
-    if (retainUntil <= wallTimeMs) { gateRemoved = true; return []; }
-    next = Math.min(next, currentEnds ? Infinity : currentUntil ?? Infinity, retainUntil);
-    return currentEnds ? [{ ...gate, currentUntil: null }] : [gate];
+    // P4-EEX-AC04 (1): 受けてから 10 分は retainUntil で外さない。10 分たてば、過ぎていなければ retainUntil に戻す。
+    const holding = held != null && held.gate > monotonicMs;
+    if (!holding && gate.retainUntil <= wallTimeMs) { gatesChanged = true; return []; }
+    let kept = gate;
+    if (currentEnds || held != null && !holding) {
+      const { monotonicUntil, ...plain } = gate;
+      gatesChanged = true;
+      kept = { ...plain, currentUntil: currentEnds ? null : gate.currentUntil, ...holding ? { monotonicUntil } : {} };
+    }
+    next = earlier(next, kept);
+    return [kept];
   });
-  if (ending.size === 0 && !gateRemoved) { gateDeadlineCache.set(state.gates, next); return { state, expired: [] }; }
+  if (!gatesChanged) { gateDeadlineCache.set(state.gates, next); return { state, expired: [] }; }
   gateDeadlineCache.set(gates, next);
   const ended = state.current.filter((item) => ending.has(item.subject)), expired = ended.filter((item) => !item.terminal);
   ended.forEach((item) => changed(item, null, item.terminal ? endReason(item) : "expired")); // P4-RL-AC02 (5)。P4-EEW-AC01 (6): 終端の current は表示差分だけ（decisions・outcomes に足さない）
@@ -515,7 +534,8 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   // 既知は gate があるか、gate は無いがその EventID・family の印の記録があること（P3-NL-AC04 (5)）。
   // P3-EVICT-AC01(7): 退去した normal の gate の報時刻以下の新規 subject は時計によらず horizon 外と同じに捨てる（時計の後退での採り直し、B12）。
   const reportMs = Date.parse(candidate.source.reportDateTimeRaw);
-  const base = (input.basis ?? "verified") === "verified" ? Math.min(reportMs, input.clock.wallTimeMs) : input.clock.wallTimeMs; // P4-EEW-AC02: 時計未確認の間は受けた時刻から数える（horizon も当たらない）
+  const verified = (input.basis ?? "verified") === "verified";
+  const base = verified ? Math.min(reportMs, input.clock.wallTimeMs) : input.clock.wallTimeMs; // P4-EEW-AC02: 時計未確認の間は受けた時刻から数える（horizon も当たらない）
   if ((base + HORIZON_MS <= input.clock.wallTimeMs || gate == null && candidate.operation === "normal"
     && reportMs <= (state.evictedNormalReportMs?.[candidate.family] ?? -Infinity)) && !(candidate.cancelled && (gate != null || recorded != null))) return cancelOnly({
     state, nextDeadline: nextEewDeadline(state), decisions: [{ subject: candidate.subject, operation: candidate.operation,
@@ -575,10 +595,12 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   const shownCurrent = plan.own == null || version.mark == null ? plan.own : { ...plan.own, unconfirmed: version.mark }; if (standing !== shownCurrent) changed(standing ?? null, shownCurrent, candidate.cancelled ? "cancelled" : "ended"); for (const [subject, drop] of plan.drop) if (!evicted.has(subject)) changed(drop.item, null, drop.reason); // 遅れた終端の current は取消なら cancelled、最終報なら ended。作る差分を (c)(d) の消す差分より前に出す（P4-EEW-AC01 (4)、表 §9.1 (m) の 7）。P4-DW-D-EEW-UNCONFIRMED=A: 採用の版でも gate と同じ未確認の印を current に写す
   let gates = state.gates.filter((item) => item.subject !== candidate.subject && !evicted.has(item.subject));
   if (shownCurrent != null) currents = [...currents, shownCurrent]; if (plan.drop.size !== 0) gates = gates.map((item) => plan.drop.has(item.subject) ? { ...item, currentUntil: null } : item); // (c)(d): 消した subject の gate は期限を数えない
+  const currentMs = candidate.terminal && !candidate.cancelled ? FINAL_MS : CURRENT_MS;
   const nextGate: EewGate = {
     subject: candidate.subject, operation: candidate.operation, family: candidate.family,
     serial: candidate.serial, terminal: candidate.terminal, source: candidate.source, noticeSource,
-    currentUntil: shownCurrent == null ? null : base + (candidate.terminal && !candidate.cancelled ? FINAL_MS : CURRENT_MS), retainUntil: base + GATE_MS, predictionKey,
+    currentUntil: shownCurrent == null ? null : base + currentMs, retainUntil: base + GATE_MS, predictionKey,
+    ...verified ? {} : { monotonicUntil: { current: input.clock.monotonicMs + currentMs, gate: input.clock.monotonicMs + UNVERIFIED_GATE_MS } },
     ...version.mark == null ? {} : { unconfirmed: version.mark },
   };
   gates = [...gates, nextGate];

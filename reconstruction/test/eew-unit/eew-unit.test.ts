@@ -2344,3 +2344,111 @@ describe("P4-EEW-EXPIRY-001 発表・取消の別が読めない報", () => {
     expect(step.state.unreadable["U-E"]?.map((card) => [card.kind, card.reason])).toEqual([["unreadable", "requiredStructureInvalid"]]);
   });
 });
+
+describe("P4-EEW-EXPIRY-001 時計が合う前に受けた報", () => {
+  const DAY2 = 2 * 86_400;
+  type Basis = "verified" | "awaiting" | "unverified";
+  // real は本当の時刻（p4Report の報時刻と同じ数え方の秒）、mono は戻らない時計（ms）、behind は手元の時計の遅れ（秒）。
+  const take = (state: EewUnitState, material: DecodedMaterial, real: number, mono: number, behind = 0, basis: Basis = behind === 0 ? "verified" : "awaiting") =>
+    reduceEewUnit(state, { kind: "receive", material, clock: clock(p4At(real - behind), mono), basis });
+  const tick = (state: EewUnitState, real: number, mono: number) => {
+    const step = reduceEewUnit(state, { kind: "deadline", clock: clock(p4At(real), mono) });
+    // AC03 (6): カードか版の記録が残る間は必ず返し、過ぎた時刻を返さない。
+    const { wallTimeMs, monotonicMs } = step.nextDeadline ?? { wallTimeMs: null, monotonicMs: null };
+    expect([step.nextDeadline != null || step.state.gates.length + step.state.current.length === 0,
+      (wallTimeMs ?? Infinity) > p4At(real), (monotonicMs ?? Infinity) > mono]).toEqual([true, true, true]);
+    return step;
+  };
+  const cards = (state: EewUnitState) => state.current.map((item) => [item.subject, item.cancel != null ? "cancel" : item.terminal ? "final" : "live"]);
+
+  it("P4-EEX-T04 acceptance / AC03 (1)(4)(5): the card ends 10 minutes (final 2 minutes) after receipt, however the wall clock is corrected", () => {
+    for (const behind of [3_600, DAY2, -900]) for (const basis of ["awaiting", "unverified"] as const)
+      for (const [kind, limit, removal] of [["live", 600_000, "expired"], ["final", 120_000, "ended"], ["cancel", 600_000, "cancelled"]] as const) {
+        const live = take(emptyState(), p4Report("VXSE43", "live", 0), 1, 500, behind, basis);
+        const step = kind === "live" ? live : take(live.state, p4Report("VXSE43", kind, 1), 1, 500, behind, basis);
+        const last = 1 + limit / 1000, scene = JSON.stringify([behind, basis, kind]);
+        const corrected = tick(step.state, 11, 10_500);
+        const kept = tick(corrected.state, last, 499 + limit);
+        expect([cards(corrected.state), cards(kept.state), kept.nextDeadline?.monotonicMs], scene)
+          .toEqual([[[p4Subject("VXSE43"), kind]], [[p4Subject("VXSE43"), kind]], 500 + limit]);
+        const ended = tick(kept.state, last, 500 + limit);
+        expect([cards(ended.state), p4Diffs(ended), ended.intents, p4Gate(ended.state, "VXSE43") ?? null], scene)
+          .toEqual([[], [[p4Subject("VXSE43"), removal]], [], null]);
+        expect(JSON.stringify([toEewView(kept.state), step.displayChanges, eewUnitCodec.encode(kept.state)])).not.toContain("monotonic");
+      }
+  });
+
+  it("P4-EEX-T04 acceptance / AC03 (2)(3): a newer version restarts the count under its own basis, a duplicate does not, and a verified card stays on the wall clock", () => {
+    const live = take(emptyState(), p4Report("VXSE43", "live", 0), 1, 0, 3_600);
+    const again = take(live.state, p4Report("VXSE43", "live", 0), 301, 300_000, 3_600);
+    expect([again.state === live.state, again.nextDeadline?.monotonicMs]).toEqual([true, 600_000]);
+    // 確かめた後の続報は報時刻から手元の時計で数え、戻らない時計では消えない。
+    const verified = take(live.state, p4Report("VXSE43", "live", 60), 61, 60_000);
+    expect(verified.nextDeadline?.monotonicMs).toBeNull();
+    const kept = tick(verified.state, 659.999, 9_000_000);
+    expect([cards(kept.state).length, cards(tick(kept.state, 660, 9_000_001).state).length]).toEqual([1, 0]);
+    // 繋ぎ直しで確かめが合わなくなった間の続報は、また受けた時から数える。
+    const unverified = take(verified.state, p4Report("VXSE43", "live", 90), 91, 90_000, 0, "unverified");
+    const jumped = tick(unverified.state, 7_200, 689_999);
+    expect([cards(jumped.state).length, cards(tick(jumped.state, 7_200, 690_000).state).length]).toEqual([1, 0]);
+  });
+
+  it("P4-EEX-T04 acceptance / AC03 (1): a cancel after the end of the card rings once and makes no card even before the deadline step", () => {
+    const live = take(emptyState(), p4Report("VXSE43", "live", 0), 1, 0, DAY2);
+    const corrected = tick(p4Delivered(live, 1 - DAY2), 11, 10_000);
+    const cancel = take(corrected.state, p4Report("VXSE43", "cancel", 600), 601.001, 600_001);
+    expect([p4Sounds(cancel), cards(cancel.state), p4Diffs(cancel)]).toEqual([1, [], [[p4Subject("VXSE43"), "expired"]]]);
+    expect(cancel.outcomes).toMatchObject([{ kind: "deadlineApplied", subjects: [{ transition: "expired" }] }, { kind: "accepted" }]);
+  });
+
+  it("P4-EEX-T05 acceptance / AC04 (2)(a)(b): a late cancel still ends the warning, and the cancelled warning does not come back", () => {
+    const warned = take(emptyState(), p4Report("VXSE43", "live", 0), 720, 0, DAY2);
+    const corrected = tick(p4Delivered(warned, 720 - DAY2), 740, 20_000);
+    const late = take(corrected.state, p4Report("VXSE43", "cancel", 60), 760, 40_000);
+    expect([p4Sounds(late), cards(late.state)]).toEqual([1, []]);
+    for (const family of ["VXSE43", "VXSE45"] as const) {
+      const first = take(emptyState(), p4Report("VXSE43", "live", 0), 30, 0, DAY2);
+      const cancelled = take(p4Delivered(first, 30 - DAY2), p4Report(family, "cancel", 10), 40, 10_000, DAY2);
+      const after = tick(p4Delivered(cancelled, 40 - DAY2), 50, 20_000);
+      const resent = take(after.state, p4Report("VXSE43", "live", 0), 70, 40_000);
+      expect([family, resent.intents, cards(resent.state)]).toEqual([family, [], [[p4Subject(family), "cancel"]]]);
+    }
+    // 10 分の内の取消では、同じ 1 枚が取消のカードに替わる。
+    const live = take(emptyState(), p4Report("VXSE43", "live", 0), 30, 0, DAY2);
+    const cancel = take(tick(p4Delivered(live, 30 - DAY2), 40, 10_000).state, p4Report("VXSE43", "cancel", 50), 51, 21_000);
+    expect([p4Sounds(cancel), cards(cancel.state)]).toEqual([1, [[p4Subject("VXSE43"), "cancel"]]]);
+  });
+
+  it("P4-EEX-T05 acceptance / AC04 (2)(c)(d): a resent report is a silent duplicate, also after the final card is gone, and the next version rings once", () => {
+    for (const kind of ["live", "final"] as const) {
+      // 配送しない: 時計が合った時に通知が期限切れで消える（(d)）。
+      const corrected = tick(take(emptyState(), p4Report("VXSE43", kind, 0), 30, 0, DAY2).state, 40, 10_000);
+      expect([corrected.state.intents, corrected.state.notices]).toEqual([[], []]);
+      const resent = take(corrected.state, p4Report("VXSE43", kind, 0), 70, 40_000);
+      expect([resent.intents, resent.state === corrected.state, resent.nextDeadline]).toEqual([[], true, corrected.nextDeadline]);
+      expect(cards(resent.state)).toEqual([[p4Subject("VXSE43"), kind]]);
+      if (kind === "final") continue;
+      const next = take(resent.state, p4Report("VXSE43", "live", 60), 80, 50_000);
+      const later = take(p4Delivered(next, 80), p4Report("VXSE43", "live", 81), 82, 52_000);
+      expect([p4Sounds(next), p4Sounds(later)]).toEqual([1, 0]);
+    }
+    const live = take(emptyState(), p4Report("VXSE43", "live", 0), 30, 0, DAY2);
+    const final = take(p4Delivered(live, 30 - DAY2), p4Report("VXSE43", "final", 5), 31, 1_000, DAY2);
+    const gone = tick(tick(p4Delivered(final, 31 - DAY2), 40, 10_000).state, 151, 121_000);
+    expect(cards(gone.state)).toEqual([]);
+    for (const [kind, seconds] of [["final", 5], ["live", 0]] as const) {
+      const resent = take(gone.state, p4Report("VXSE43", kind, seconds), 160, 130_000);
+      expect([kind, resent.intents, cards(resent.state)]).toEqual([kind, [], []]);
+    }
+  });
+
+  it("P4-EEX-T05 acceptance / AC04 (1): a version record past its 24 hours leaves exactly 600,000 ms after receipt", () => {
+    const corrected = tick(take(emptyState(), p4Report("VXSE43", "final", 0), 1, 0, DAY2).state, 11, 10_000);
+    const kept = tick(corrected.state, 600, 599_999);
+    expect([kept.state.current.length, kept.state.gates.length, kept.nextDeadline]).toEqual([0, 1, { wallTimeMs: null, monotonicMs: 600_000 }]);
+    expect([tick(kept.state, 600, 600_000).state.gates, tick(kept.state, 600, 600_000).nextDeadline]).toEqual([[], null]);
+    // 24 時間をまだ過ぎていなければ、24 時間（受けた時の手元の時計から）のまま。
+    const hour = tick(take(emptyState(), p4Report("VXSE43", "live", 0), 1, 0, 3_600).state, 601, 600_000);
+    expect([hour.state.current.length, hour.state.gates.length, hour.nextDeadline]).toEqual([0, 1, { wallTimeMs: p4At(1 - 3_600) + 86_400_000, monotonicMs: null }]);
+  });
+});
