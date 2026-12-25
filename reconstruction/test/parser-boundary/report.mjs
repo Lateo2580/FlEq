@@ -10,7 +10,7 @@ const timings = await measurements();
 const responses = [
   '1: B03 checks the entire WS frame or REST/replay Uint8Array length before JSON parse/body allocation; body has a single Buffer allocation.',
   '2: Quote-aware bounded scan counts newline-containing attributes and accumulated direct text across comments/CDATA; rejects each structural excess before full parse.',
-  '3: XMLValidator checks well-formedness after the bounded scan. It produces no tree; the tree builder in decode-material.ts is the sole full tree parse (one on accepted input, zero on pre-rejection) and builds the XmlNode tree directly without an intermediate FXP tree. Inputs whose preprocessing and building could split differently fall back to XMLParser.parse plus xmlNode for that input only (P3-WL2-AC01). DTD is rejected.',
+  '3: XMLValidator checks well-formedness after the bounded scan. It produces no tree; the tree builder in decode-material.ts is the sole full tree parse (one on accepted input, zero on pre-rejection) and builds the XmlNode tree directly without an intermediate FXP tree. There is no second reading: XML declarations and processing instructions are skipped, and an input whose processing instruction could end in two places is rejected as xmlInvalid (P4-DP-AC01). DTD is rejected.',
   '4: Base64 uses Buffer decode plus canonical round-trip/length validation, without a recursive whole-input regex; decode exceptions return bodyDecodeFailed.',
   '5: The B03 discriminated ws/rest/replay input assigns WS evidence from the envelope, REST evidence from the listing item (head.test, control.status) and notProvided for replay; origin remains independent.',
   '6: leafValues converts NFKC numeric text, whitespace empty, and condition lower/upper ranges while keeping raw strings and XML attributes.',
@@ -41,10 +41,10 @@ const notes = `# P1 review corrections\n\n${responses.map(x => '- ' + x).join('\
   '- XML validity: A = existing XMLValidator after early bounded scan; B = implement a second XML grammar. Recommended/adopted A; validator is a validation scan, not a full tree parse.\n' +
   '- Measurement: decodeMaterial measures metadata extraction; the test helper adds one leafValues call to metadataSpecialValueMs and measures familyFor as domainExtractionMs, which stays null in the product. No M01-M18 semantic reducer/aggregation is implemented in P1.\n' +
   '- Node count is element count; text limit sums direct text within each element, ignoring comments and retaining CDATA characters.\n\n' +
-  '## Parser options\n\n' +
-  'The tree builder reproduces fast-xml-parser 5.5.8 parseXml with these options plus xmlNode (P3-WL2-AC01); the fallback path uses them directly. preserveOrder:true retains child order; ignoreAttributes:false and attributeNamePrefix:"" retain attribute names/values; textNodeName:"#text" preserves text; trimValues:false retains whitespace; parseTagValue:false and parseAttributeValue:false retain leading zeroes and fullwidth raw strings. XML tree is reused; no shadow parse.\n\n' +
-  '- Entity settings: processEntities:false prevents library-specific/double expansion; cdataPropName:"#cdata" distinguishes literal CDATA. The tree builder uses the same xmlValue decoder as the scan for normal text/attributes inside Report, never CDATA.\n' +
-  '- Counting: Unicode code points after one expansion of decimal/hex references and amp/lt/gt/apos/quot; XML 1.0 Char is enforced, unknown entities rejected, adjacent direct text accumulated across comments/CDATA, CDATA counted literally.\n\n' +
+  '## Tree builder\n\n' +
+  'fast-xml-parser is used only for XMLValidator. The tree builder keeps child order, whitespace, leading zeroes and fullwidth raw strings, and keeps element and attribute names as written (P4-DP-AC01). XML tree is reused; no shadow parse.\n\n' +
+  '- Entities: a CDATA section becomes one literal text node and is not joined with the text around it. The tree builder uses the same xmlValue decoder as the scan for normal text/attributes inside Report, never CDATA.\n' +
+  '- Counting: Unicode code points after one expansion of decimal/hex references and amp/lt/gt/apos/quot; XML 1.0 Char is enforced, unknown entities rejected, adjacent direct text accumulated across comments/processing instructions/CDATA, CDATA counted literally.\n\n' +
   '## Reasons\n\n' +
   'formatUnsupported, inputTooLarge, envelopeInvalid, encodingUnsupported, compressionUnsupported, bodyDecodeFailed, expandedBodyInvalid, expandedBodyTooLarge, xmlLimitExceeded, xmlInvalid; operationMissing, operationInvalid, operationMismatch, operationAmbiguous. Missing precedes invalid, then mismatch, then ambiguous; head.test alone cannot resolve operation.\n\n' +
   '## Remaining boundaries\n\n' +

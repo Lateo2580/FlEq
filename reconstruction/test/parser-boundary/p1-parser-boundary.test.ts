@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { readFileSync, readdirSync } from "node:fs";
 import { deflateSync, gunzipSync, unzipSync } from "node:zlib";
-import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { XMLValidator } from "fast-xml-parser";
 import { afterEach, expect, it, vi } from "vitest";
 import type { Operation, OperationSourceEvidence, XmlNode } from "../../contracts/p1-parser-boundary.types";
 import { ingestXmlData } from "../../src/ingress/ingress";
@@ -25,7 +25,7 @@ function ingress(body: string | Uint8Array, kind: "replay" | "rest" = "replay") 
   return ingestXmlData(kind === "rest" ? { ...context, kind, headType: "VPWS50", body: bytes, headTest: false, controlStatus: "通常", dmdataId: "test" }
     : { ...context, kind, headType: "VPWS50", body: bytes });
 }
-// P3-WL2-T03: 木を作ったかは parseTimes.endedMs で読む（受理で値、事前拒否で null。旧は XMLParser.parse の回数で数えた）。
+// P3-WL2-T03: 木を作ったかは parseTimes.endedMs で読む（受理で値、事前拒否で null）。
 function parseTimes(): { startedMs: number | null; endedMs: number | null } { return { startedMs: null, endedMs: null }; }
 function decode(body: string | Uint8Array, times = parseTimes()) {
   const entered = ingress(body);
@@ -54,8 +54,6 @@ it("P1-T01 corpusHistory / AC01: independently compares every XML and the explic
 });
 
 it("P1-T02 acceptance / AC02-04: spies count decode, expansion and full parse, including pre-rejection", () => {
-  // P3-WL2-T03: 普通の入力は FXP の木を作らず（XMLParser.parse 0 回＝旧の経路にも入らない、P3-WL2-RES-01）、validator は受理で 1 回。
-  const parse = vi.spyOn(XMLParser.prototype, "parse");
   const validate = vi.spyOn(XMLValidator, "validate");
   const frame = envelope(Buffer.from(base));
   const entered = ws(frame);
@@ -71,8 +69,6 @@ it("P1-T02 acceptance / AC02-04: spies count decode, expansion and full parse, i
   expect(unzipSync).toHaveBeenCalledTimes(0);
   expect(times.endedMs).not.toBeNull();
   expect(validate).toHaveBeenCalledTimes(1);
-  if (result.kind === "decoded") { leafValues(result.material); leafValues(result.material); }
-  expect(parse).not.toHaveBeenCalled();
   const zip = ws(envelope(Buffer.from(base), "VPWS50", { compression: "zip", body: deflateSync(Buffer.from(base)).toString("base64") }));
   if (zip.kind !== "accepted") throw Error("ingress");
   expect(decodeMaterial(zip.item).kind).toBe("decoded");
@@ -84,7 +80,6 @@ it("P1-T02 acceptance / AC02-04: spies count decode, expansion and full parse, i
   expect(decode(base.replace("<Body/>", `<Body>${"<n>".repeat(parserLimits.depth)}${"</n>".repeat(parserLimits.depth)}</Body>`), limited)).toMatchObject({ kind: "rejected", diagnostic: { reason: "xmlLimitExceeded" } });
   expect(limited.endedMs).toBeNull();
   expect(validate).not.toHaveBeenCalled();
-  expect(parse).not.toHaveBeenCalled();
 });
 
 it("P1-T03 acceptance / AC05-08: corpus special values and lossless raw metadata", () => {
@@ -304,10 +299,10 @@ it("P3-WL1-T02 contractBoundary / P3-WL1-AC02: raw non-BMP, CDATA non-BMP and CR
   }
 });
 
-// P3-WL2-T02: 速い経路（FXP 5.5.8 の parseXml と xmlNode の写し）が corpus に無い構文で旧と同じ結果になることと、通る経路を表で示す。
-// 期待は baseOid（b05f4a5d）の dist で取った値。path: fast＝旧の経路に入らない、fallback＝XMLParser.parse 1 回（旧の経路で処理し直す）、
-// pre＝組立てに入らない事前拒否。速い経路は実電文に出る形（要素・属性・text・コメント・実体参照・最上位の XML 宣言）だけを扱い、
-// PI（宣言以外）・CDATA・危険な名前と critical 名は旧の経路へ戻す（D5・D6・D4、Q-WL2-IMPL-AMEND）。fallback の行の木と理由は旧の挙動そのもの。木は Report の子を [名前, 属性, 子]（text は文字列）の形で、sort・trim・繋ぎ直しなしに比べる。
+// P3-WL2-T02: corpus に無い構文の結果を表で示す（P4-DP-AC01・AC03）。木は Report の子を [名前, 属性, 子]（text は文字列）の形で、sort・trim・繋ぎ直しなしに比べる。
+// ended は木を作り終えたか（組立てより前か途中で断れば false）。(イ)〜(ヘ) の行は P4-DECODE-PATH-001 で期待を改めた物で、分けは P4-DP-AC03。
+// (イ) 処理命令の要素が木から消える (ロ) 名前が書かれた字のまま残る (ハ) 名前だけで断っていた報を受ける (ニ) 処理命令の中身で断っていた報を受ける
+// (ホ) 受けていた報を断る (ヘ) 断る理由が変わる。
 type Shape = string | [string, [string, string][], Shape[]];
 const shapeOf = (node: XmlNode): Shape => node.kind === "text" ? node.value
   : [node.name, node.attributes.map((attribute): [string, string] => [attribute.name, attribute.value]), node.children.map(shapeOf)];
@@ -315,127 +310,102 @@ const R2 = (body: string, status = "通常") => `<Report><Control><Status>${stat
 const H: Shape[] = [["Control", [], [["Status", [], ["通常"]]]], ["Head", [], [["EventID", [], ["001"]]]]];
 const B = (children: Shape[], attributes: [string, string][] = []): Shape[] => [...H, ["Body", attributes, children]];
 const hide = (payload: string, quote = '"') => `<?p a=${quote}?> <!--${quote}?>${payload}-->`;
-const hiddenPi: Shape = ["?p", [["a", "?> <!--"]], [""]];
 type Expected = Shape[] | { reason: string; ended: boolean };
-const boundaryRows: Array<[string, string, "fast" | "fallback" | "pre", Expected]> = [
-  // D5: CDATA は旧の経路へ戻す。
-  ["cdataMixed", R2("<Body><![CDATA[a&b]]c<!--d\r\ne\rf]]></Body>"), "fallback", B(["a&b]]c<!--d\ne\nf"])],
-  ["cdataEmpty", R2("<Body><![CDATA[]]></Body>"), "fallback", B([""])],
-  ["cdataAdjacent", R2("<Body><![CDATA[a]]><![CDATA[b]]></Body>"), "fallback", B(["a", "b"])],
-  ["textCommentText", R2("<Body>a<!--c-->b</Body>"), "fast", B(["ab"])],
-  ["nestedCommentOpen", R2("<Body>a<!--x<!--y-->b</Body>"), "fast", B(["ab"])],
-  ["textCommentCdataText", R2("<Body>a<!--c-->b<![CDATA[d]]>e<!--f-->g</Body>"), "fallback", B(["ab", "d", "eg"])],
-  ["crAndCrlf", R2('<Body a="x\ry\r\nz">p\rq\r\nr</Body>'), "fast", B(["p\nq\nr"], [["a", "x\ny\nz"]])],
-  ["crOnly", R2("<Body>\r</Body>"), "fast", B(["\n"])],
-  ["characterReference13", R2('<Body a="&#13;">&#13;</Body>'), "fast", B(["\r"], [["a", "\r"]])],
-  ["attributeTabNewline", R2('<Body a="x\ty\nz"/>'), "fast", B([], [["a", "x\ty\nz"]])],
-  ["tabInTag", R2('<Body\ta="1"\t/>'), "fast", B([], [["a", "1"]])],
-  ["closeWithSpace", R2("<Body></Body >"), "fast", B([])],
-  ["multibyte", R2('<本文 属性="値">日本語😀</本文>'), "fast", [...H, ["本文", [["属性", "値"]], ["日本語😀"]]]],
-  ["references", R2('<Body a="&#0065;&#x1F600;&amp;">&#00065;&#x1F600;&lt;&gt;&quot;&apos;</Body>'), "fast", B(["A😀<>\"'"], [["a", "A😀&"]])],
-  ["attributeQuotes", R2(`<Body a = 'x"y' b="a>b<c"/>`), "fast", B([], [["a", 'x"y'], ["b", "a>b<c"]])],
-  ["attributeCase", R2('<Body a="1" A="2"/>'), "fast", B([], [["a", "1"], ["A", "2"]])],
-  ["prefixedNames", R2('<jmx:Body xmlns:jmx="urn:x" jmx:a="1"/>'), "fast", [...H, ["jmx:Body", [["xmlns:jmx", "urn:x"], ["jmx:a", "1"]], []]]],
-  ["emptyForms", R2("<Body><A/><A /><A></A></Body>"), "fast", B([["A", [], []], ["A", [], []], ["A", [], []]])],
-  ["whitespaceText", R2("<Body> \n\t </Body>"), "fast", B([" \n\t "])],
-  ["longCommentAndPi", R2(`<Body><!--${"x".repeat(200_000)}--><?p ${"y".repeat(70_000)}?></Body>`), "fallback", B([["?p", [], [""]]])],
-  ["textAtLimit", R2(`<Body>${"x".repeat(16_384)}</Body>`), "fast", B(["x".repeat(16_384)])],
-  ["secondReportSelf", `${R2("<Body/>")}<Report/>`, "fast", B([])],
-  ["leadingOtherRoot", `<X/>tail${R2("<Body/>")}`, "fast", B([])],
-  ["textWithCdataEnd", R2("<Body>a]]>b</Body>"), "fast", B(["a]]>b"])],
-  // 最上位の XML 宣言（実電文の形）とコメントは速い経路で読み飛ばす。宣言の形が違えば（タブ・単引用符）旧の経路へ戻す（D5）。
-  ["outsideDeclarationComment", `<?xml version="1.0" encoding="UTF-8" standalone="no" ?><!--c-->${R2("<Body/>")}<!--d-->`, "fast", B([])],
-  ["declarationTab", `<?xml\tversion="1.0"?>${R2("<Body/>")}`, "fallback", B([])],
-  ["declarationSingleQuote", `<?xml version='1.0'?>${R2("<Body/>")}`, "fallback", B([])],
-  ["outsideDeclarationPiComment", `<?xml version="1.0" encoding="UTF-8"?><!--c--><?p a="1"?>${R2("<Body/>")}<!--d--><?q?>`, "fallback", B([])],
-  // D5: 宣言以外の PI は Report の外でも旧の経路へ戻す。旧は Report の外の値を展開しないので、外の PI の不正な実体は拒否にならない。
-  ["outsidePiBogus", `<?p a="&bogus;"?>${R2("<Body/>")}`, "fallback", B([])],
-  // D5: 旧は Report の中の PI（XML 宣言を含む）を名前 "?name" の要素にし、擬似属性と値 "" の text を子に持たせる。
-  ["innerXmlDeclaration", R2('<Body><?xml version="1.0"?></Body>'), "fallback", B([["?xml", [["version", "1.0"]], [""]]])],
-  ["innerPi", R2(`<Body>a<?p?>b<?q a="1" b='2'?></Body>`), "fallback", B(["a", ["?p", [], [""]], "b", ["?q", [["a", "1"], ["b", "2"]], [""]]])],
-  ["piInHead", "<Report><Control><Status>通常</Status></Control><Head><EventID>001<?p?></EventID></Head><Body/></Report>", "fallback",
-    [H[0], ["Head", [], [["EventID", [], ["001", ["?p", [], [""]]]]]], ["Body", [], []]]],
-  // 旧の挙動を写す: 名前は \s（﻿ を含む）の前で切り、残りは値の無い属性として捨てる。
-  ["bomInName", R2("<Body><A﻿B/></Body>"), "fast", B([["A", [], []]])],
-  // Codex の反例（fast-xml-parser 5.12.1 の総合レビュー）: VXSE53 の Magnitude に ext<U+FEFF>type="Mw" を足す。5.12.1 の validator は XML の空白 4 字で
-  // 属性名を区切って受理し、旧は \s で区切るので type は後の値 1 つになる。速い経路は同じ名前を 2 つ残すので、引用符の外のほかの \s で旧の経路へ戻す。
-  ["bomInAttributeName", R2('<Body><jmx_eb:Magnitude type="Mj" ext﻿type="Mw" description="Ｍ４．５">4.5</jmx_eb:Magnitude></Body>'), "fallback",
-    B([["jmx_eb:Magnitude", [["type", "Mw"], ["description", "Ｍ４．５"]], ["4.5"]]])],
-  // D6: 旧は危険な名前に "__" を付けて改名し、改名先と衝突すると属性 1 つにまとめる（後の値が先の位置）。7 つと critical 名 3 つは
-  // 要素と属性の両方の形で旧の経路へ戻る（critical 名は旧が組立ての中で例外にする、D4）。
-  ["dangerousNames", R2('<Body><toString hasOwnProperty="1" valueOf="2">x</toString><__defineGetter__/><__defineSetter__/><__lookupGetter__/><__lookupSetter__/></Body>'), "fallback",
-    B([["__toString", [["__hasOwnProperty", "1"], ["__valueOf", "2"]], ["x"]], ["____defineGetter__", [], []], ["____defineSetter__", [], []], ["____lookupGetter__", [], []], ["____lookupSetter__", [], []]])],
-  ...(["hasOwnProperty", "toString", "valueOf", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__"]).flatMap((name): Array<[string, string, "fallback", Expected]> => [
-    [`nameElement:${name}`, R2(`<Body><${name}/></Body>`), "fallback", B([[`__${name}`, [], []]])],
-    [`nameAttribute:${name}`, R2(`<Body ${name}="1"/>`), "fallback", B([], [[`__${name}`, "1"]])]]),
-  ...(["__proto__", "constructor", "prototype"]).flatMap((name): Array<[string, string, "fallback", Expected]> => [
-    [`nameElement:${name}`, R2(`<Body><${name}/></Body>`), "fallback", { reason: "xmlInvalid", ended: false }],
-    [`nameAttribute:${name}`, R2(`<Body ${name}="1"/>`), "fallback", { reason: "xmlInvalid", ended: false }]]),
-  // Codex の反例（実装の品質レビュー 1 巡目）: 旧は PI の引用符の外のタブを空白にしてから擬似属性を読むので、値はタブでなく空白（D5）。
-  ["piTabsCodex", "<Report><Control><Status>通常</Status></Control><Head/><Body><?p '='\t''?></Body></Report>", "fallback",
-    [H[0], ["Head", [], []], ["Body", [], [["?p", [["'", " "]], [""]]]]]],
-  ["renameCollision", R2('<Body toString="1" __toString="2"/>'), "fallback", B([], [["__toString", "2"]])],
-  ["renameCollisionReversed", R2('<Body __toString="2" toString="1"/>'), "fallback", B([], [["__toString", "1"]])],
-  // 旧の挙動を写す: 閉じタグは名前を見ずに 1 段戻るので、</A/> の後の Body は最上位（Report の外）へ出る。
-  ["overPopOne", "<Report><Control><Status>通常</Status></Control></A/><Body/></Report>", "fast", [H[0]]],
-  ["duplicateAttribute", R2('<Body a="1" a="2"/>'), "pre", { reason: "xmlInvalid", ended: false }],
-  ["valuelessAttribute", R2("<Body a/>"), "pre", { reason: "xmlInvalid", ended: false }],
-  ["unquotedAttribute", R2("<Body a=1/>"), "pre", { reason: "xmlInvalid", ended: false }],
-  ["mismatchedClose", R2("<Body><x></y></Body>"), "pre", { reason: "xmlInvalid", ended: false }],
-  ["truncated", R2("<Body/>").slice(0, -5), "pre", { reason: "xmlInvalid", ended: false }],
-  ["outsideText", `x${R2("<Body/>")}`, "pre", { reason: "xmlInvalid", ended: false }],
-  ["doctype", `<!DOCTYPE Report>${R2("<Body/>")}`, "pre", { reason: "xmlInvalid", ended: false }],
-  ["secondReportPair", `${R2("<Body/>")}<Report></Report>`, "pre", { reason: "xmlInvalid", ended: false }],
-  ["noReportRoot", "<Foo/>", "fast", { reason: "xmlInvalid", ended: true }],
-  ["prefixedRoot", "<jmx:Report/>", "fast", { reason: "xmlInvalid", ended: true }],
-  // 以下も変な形で、検出の規則に当たり、旧の経路で処理し直す（作者裁定 2026-10-09 の 2 本目、P3-WL2-AC01）。
-  // D5: PI の引用符の中の ?> と <?>（limits・validator の PI の区切りと旧の組立ての区切りがずれる）。
-  ["piQuoteInStatus", '<Report><Control><Status>通<?p a="?>"?>常</Status></Control><Head/><Body/></Report>', "fallback",
-    [["Control", [], [["Status", [], ["通", ["?p", [["a", "?>"]], [""]], "常"]]]], ["Head", [], []], ["Body", [], []]]],
-  ["piQuoteSingle", "<Report><Control><Status>通<?p a='?>'?>常</Status></Control><Head/><Body/></Report>", "fallback",
-    [["Control", [], [["Status", [], ["通", ["?p", [["a", "?>"]], [""]], "常"]]]], ["Head", [], []], ["Body", [], []]]],
-  ["piQuoteWithTag", R2('<Body><?p a="?> <A/> "?></Body>'), "fallback", B([["?p", [["a", "?> <A/> "]], [""]]])],
-  ["emptyPi", "<Report><Control><Status>通常</Status></Control><Head/><Body><?><?p?></Body></Report>", "fallback",
-    [H[0], ["Head", [], []], ["Body", [], [["", [], [""]], ["?p", [], [""]]]]]],
-  ["emptyPiOutside", "<?><?p?><Report><Control><Status>通常</Status></Control><Head/><Body/></Report>", "fallback", [H[0], ["Head", [], []], ["Body", [], []]]],
-  // D5: 旧の区切りではコメントの中に隠した DOCTYPE・特殊名が組立てに届く（速い経路は最初の ?> で PI を終えるので届かない）。
-  ["hiddenDoctype", R2(`<Body>${hide("<!DOCTYPE Report>")}</Body>`), "fallback", B([hiddenPi, "-->"])],
-  ["hiddenInternalDtd", R2(`<Body>${hide("<!DOCTYPE Report [<!ELEMENT Report ANY>]>")}</Body>`), "fallback", B([hiddenPi, "-->"])],
-  ["hiddenTextKey", R2(`<Body>${hide("<#text/>")}</Body>`), "fallback", B([hiddenPi, "-->"])],
-  ["hiddenCdataKey", R2(`<Body>${hide("<#cdata/>")}</Body>`), "fallback", B([hiddenPi, "", "-->"])],
-  ["hiddenAttributeKey", R2(`<Body>${hide("<:@/>")}</Body>`), "fallback", B([hiddenPi, "-->"])],
-  ["hiddenXmlRootName", R2(`<Body>${hide("<!xml>before<A/>after</!xml>")}</Body>`), "fallback", B([hiddenPi, ["!xml", [], [["A", [], []], "after"]], "-->"])],
-  ["hiddenDiscardedSubtree", R2(`<Body>${hide('<:@><A a="&bogus;"/></:@>')}</Body>`), "fallback", B([hiddenPi, "-->"])],
-  // D5 で旧の経路へ戻り、組立ての後の運用区分の判定で拒否（endedMs あり）。
-  ["postOperationPi", '<Report><Control><Status>xxx</Status></Control><Head/><Body><?p a="?>"?></Body></Report>', "fallback", { reason: "operationInvalid", ended: true }],
-  // D4: 旧が組立ての中で例外にする（不正な実体・閉じない引用符・critical 名）。理由は旧の経路が決める。最後の行（棚が空の後の要素）も旧の経路へ戻すが、
-  // lock の 5.12.1 の旧は棚が空でも最上位に留まり、Body は Report の外へ出て受理する（5.5.8 は例外だった。作者裁定 2026-12-08 11:00、5.12.1 の dist で取った値）。
-  ["piBogusEntity", R2('<Body><?p a="&bogus;"?></Body>'), "fallback", { reason: "xmlInvalid", ended: false }],
-  ["piUnclosedQuote", R2('<Body><?p a="?></Body>'), "fallback", { reason: "xmlInvalid", ended: false }],
-  ["piCritical", R2('<Body><?p constructor="x"?></Body>'), "fallback", { reason: "xmlInvalid", ended: false }],
-  ["piCriticalOutside", `<?p constructor="x"?>${R2("<Body/>")}`, "fallback", { reason: "xmlInvalid", ended: false }],
-  ["criticalElement", R2("<Body><constructor/></Body>"), "fallback", { reason: "xmlInvalid", ended: false }],
-  ["criticalAttribute", R2('<Body prototype="1"/>'), "fallback", { reason: "xmlInvalid", ended: false }],
-  ["criticalElementOutside", `<constructor/>${R2("<Body/>")}`, "fallback", { reason: "xmlInvalid", ended: false }],
-  ["criticalAttributeOutside", `<X __proto__="1"/>${R2("<Body/>")}`, "fallback", { reason: "xmlInvalid", ended: false }],
-  ["criticalLaterElement", `${R2("<Body/>")}<prototype/>`, "fallback", { reason: "xmlInvalid", ended: false }],
-  ["bomCritical", R2("<Body><A﻿constructor/></Body>"), "fallback", { reason: "xmlInvalid", ended: false }],
-  ["overPopThenElement", "<Report><Control><Status>通常</Status></Control></A/></B/><Body/></Report>", "fallback", [H[0]]],
+const boundaryRows: Array<[string, string, Expected]> = [
+  // CDATA は、中の字をそのまま 1 つの text にする（空でも 1 つ。前後の字とはつなげない）。
+  ["cdataMixed", R2("<Body><![CDATA[a&b]]c<!--d\r\ne\rf]]></Body>"), B(["a&b]]c<!--d\ne\nf"])],
+  ["cdataEmpty", R2("<Body><![CDATA[]]></Body>"), B([""])],
+  ["cdataAdjacent", R2("<Body><![CDATA[a]]><![CDATA[b]]></Body>"), B(["a", "b"])],
+  ["textCommentText", R2("<Body>a<!--c-->b</Body>"), B(["ab"])],
+  ["nestedCommentOpen", R2("<Body>a<!--x<!--y-->b</Body>"), B(["ab"])],
+  ["textCommentCdataText", R2("<Body>a<!--c-->b<![CDATA[d]]>e<!--f-->g</Body>"), B(["ab", "d", "eg"])],
+  ["crAndCrlf", R2('<Body a="x\ry\r\nz">p\rq\r\nr</Body>'), B(["p\nq\nr"], [["a", "x\ny\nz"]])],
+  ["crOnly", R2("<Body>\r</Body>"), B(["\n"])],
+  ["characterReference13", R2('<Body a="&#13;">&#13;</Body>'), B(["\r"], [["a", "\r"]])],
+  ["attributeTabNewline", R2('<Body a="x\ty\nz"/>'), B([], [["a", "x\ty\nz"]])],
+  ["tabInTag", R2('<Body\ta="1"\t/>'), B([], [["a", "1"]])],
+  ["closeWithSpace", R2("<Body></Body >"), B([])],
+  ["multibyte", R2('<本文 属性="値">日本語😀</本文>'), [...H, ["本文", [["属性", "値"]], ["日本語😀"]]]],
+  ["references", R2('<Body a="&#0065;&#x1F600;&amp;">&#00065;&#x1F600;&lt;&gt;&quot;&apos;</Body>'), B(["A😀<>\"'"], [["a", "A😀&"]])],
+  ["attributeQuotes", R2(`<Body a = 'x"y' b="a>b<c"/>`), B([], [["a", 'x"y'], ["b", "a>b<c"]])],
+  ["attributeCase", R2('<Body a="1" A="2"/>'), B([], [["a", "1"], ["A", "2"]])],
+  ["prefixedNames", R2('<jmx:Body xmlns:jmx="urn:x" jmx:a="1"/>'), [...H, ["jmx:Body", [["xmlns:jmx", "urn:x"], ["jmx:a", "1"]], []]]],
+  ["emptyForms", R2("<Body><A/><A /><A></A></Body>"), B([["A", [], []], ["A", [], []], ["A", [], []]])],
+  ["whitespaceText", R2("<Body> \n\t </Body>"), B([" \n\t "])],
+  ["longCommentAndPi", R2(`<Body><!--${"x".repeat(200_000)}--><?p ${"y".repeat(70_000)}?></Body>`), B([])], // (イ) 長い処理命令も注釈も木に残らない
+  ["textAtLimit", R2(`<Body>${"x".repeat(16_384)}</Body>`), B(["x".repeat(16_384)])],
+  ["secondReportSelf", `${R2("<Body/>")}<Report/>`, B([])],
+  ["leadingOtherRoot", `<X/>tail${R2("<Body/>")}`, B([])],
+  ["textWithCdataEnd", R2("<Body>a]]>b</Body>"), B(["a]]>b"])],
+  // XML 宣言とコメントは読み飛ばす。単引用符の宣言は気象庁の見本 VPRN50（73_03_01）の形。
+  ["outsideDeclarationComment", `<?xml version="1.0" encoding="UTF-8" standalone="no" ?><!--c-->${R2("<Body/>")}<!--d-->`, B([])],
+  ["declarationTab", `<?xml\tversion="1.0"?>${R2("<Body/>")}`, B([])],
+  ["declarationSingleQuote", `<?xml version='1.0'?>${R2("<Body/>")}`, B([])],
+  ["outsideDeclarationPiComment", `<?xml version="1.0" encoding="UTF-8"?><!--c--><?p a="1"?>${R2("<Body/>")}<!--d--><?q?>`, B([])],
+  ["outsidePiBogus", `<?p a="&bogus;"?>${R2("<Body/>")}`, B([])],
+  ["innerXmlDeclaration", R2('<Body><?xml version="1.0"?></Body>'), B([])], // (イ) 要素の中の XML 宣言も処理命令と同じ
+  ["innerPi", R2(`<Body>a<?p?>b<?q a="1" b='2'?></Body>`), B(["ab"])], // (イ) 前後の字が、注釈と同じく 1 つにつながる
+  ["piInHead", "<Report><Control><Status>通常</Status></Control><Head><EventID>001<?p?></EventID></Head><Body/></Report>", B([])], // (イ) EventID の値の途中の処理命令は、値を分けない
+  // 名前は \s（U+FEFF を含む）の前で切り、残りは値の無い属性として捨てる。
+  ["bomInName", R2("<Body><A﻿B/></Body>"), B([["A", [], []]])],
+  // Codex の反例（fast-xml-parser 5.12.1 の総合レビュー）: VXSE53 の Magnitude に ext<U+FEFF>type="Mw" を足す。validator は U+FEFF を名前の一部として通す。
+  ["bomInAttributeName", R2('<Body><jmx_eb:Magnitude type="Mj" ext﻿type="Mw" description="Ｍ４．５">4.5</jmx_eb:Magnitude></Body>'), { reason: "xmlInvalid", ended: false }], // (ホ) 属性の並びの U+FEFF は、名前の切り方が 2 通りある
+  // JavaScript の決まった名前（P4-DP-AC01 (3)）。
+  ["dangerousNames", R2('<Body><toString hasOwnProperty="1" valueOf="2">x</toString><__defineGetter__/><__defineSetter__/><__lookupGetter__/><__lookupSetter__/></Body>'), B([["toString", [["hasOwnProperty", "1"], ["valueOf", "2"]], ["x"]], ["__defineGetter__", [], []], ["__defineSetter__", [], []], ["__lookupGetter__", [], []], ["__lookupSetter__", [], []]])], // (ロ) 改名しない
+  // (ロ) 前の 7 つは "__" を付けて改名されていた (ハ) 後の 3 つは報ごと断っていた。どれも書かれた字のまま木に入る。
+  ...(["hasOwnProperty", "toString", "valueOf", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__", "__proto__", "constructor", "prototype"])
+    .flatMap((name): Array<[string, string, Expected]> => [
+      [`nameElement:${name}`, R2(`<Body><${name}/></Body>`), B([[name, [], []]])],
+      [`nameAttribute:${name}`, R2(`<Body ${name}="1"/>`), B([], [[name, "1"]])]]),
+  ["piTabsCodex", "<Report><Control><Status>通常</Status></Control><Head/><Body><?p '='\t''?></Body></Report>", [H[0], ["Head", [], []], ["Body", [], []]]], // (イ) 引用符の外のタブがあっても、引用符が閉じていれば読み飛ばす
+  ["renameCollision", R2('<Body toString="1" __toString="2"/>'), B([], [["toString", "1"], ["__toString", "2"]])], // (ロ) 改名しないので、2 つの属性が 1 つにまとまらない
+  ["renameCollisionReversed", R2('<Body __toString="2" toString="1"/>'), B([], [["__toString", "2"], ["toString", "1"]])], // (ロ) 同じく。順は書かれた順
+  // 閉じタグは名前を見ずに 1 段戻るので、</A/> の後の Body は最上位（Report の外）へ出る。
+  ["overPopOne", "<Report><Control><Status>通常</Status></Control></A/><Body/></Report>", [H[0]]],
+  ["duplicateAttribute", R2('<Body a="1" a="2"/>'), { reason: "xmlInvalid", ended: false }],
+  ["valuelessAttribute", R2("<Body a/>"), { reason: "xmlInvalid", ended: false }],
+  ["unquotedAttribute", R2("<Body a=1/>"), { reason: "xmlInvalid", ended: false }],
+  ["mismatchedClose", R2("<Body><x></y></Body>"), { reason: "xmlInvalid", ended: false }],
+  ["truncated", R2("<Body/>").slice(0, -5), { reason: "xmlInvalid", ended: false }],
+  ["outsideText", `x${R2("<Body/>")}`, { reason: "xmlInvalid", ended: false }],
+  ["doctype", `<!DOCTYPE Report>${R2("<Body/>")}`, { reason: "xmlInvalid", ended: false }],
+  ["secondReportPair", `${R2("<Body/>")}<Report></Report>`, { reason: "xmlInvalid", ended: false }],
+  ["noReportRoot", "<Foo/>", { reason: "xmlInvalid", ended: true }],
+  ["prefixedRoot", "<jmx:Report/>", { reason: "xmlInvalid", ended: true }],
+  // 終わりが 2 通りに読める処理命令（P4-DP-AC01 (1)）。
+  ["piQuoteInStatus", '<Report><Control><Status>通<?p a="?>"?>常</Status></Control><Head/><Body/></Report>', { reason: "xmlInvalid", ended: false }], // (ホ) 最初の ?> で二重引用符が開いたまま
+  ["piQuoteSingle", "<Report><Control><Status>通<?p a='?>'?>常</Status></Control><Head/><Body/></Report>", { reason: "xmlInvalid", ended: false }], // (ホ) 最初の ?> で単引用符が開いたまま
+  ["piQuoteWithTag", R2('<Body><?p a="?> <A/> "?></Body>'), { reason: "xmlInvalid", ended: false }], // (ホ) 引用符の中の <A/> が、木に入るか読めるかで 2 通り
+  ["emptyPi", "<Report><Control><Status>通常</Status></Control><Head/><Body><?><?p?></Body></Report>", { reason: "xmlInvalid", ended: false }], // (ホ) <?> は、そこで終わるか次の ?> までかの 2 通り
+  ["emptyPiOutside", "<?><?p?><Report><Control><Status>通常</Status></Control><Head/><Body/></Report>", { reason: "xmlInvalid", ended: false }], // (ホ) Report の外の <?> も同じ
+  ["hiddenDoctype", R2(`<Body>${hide("<!DOCTYPE Report>")}</Body>`), { reason: "xmlInvalid", ended: false }], // (ホ) 引用符が開いたまま。後ろは注釈か DOCTYPE かの 2 通り
+  ["hiddenInternalDtd", R2(`<Body>${hide("<!DOCTYPE Report [<!ELEMENT Report ANY>]>")}</Body>`), { reason: "xmlInvalid", ended: false }], // (ホ) 同じく、注釈か内部 DTD か
+  ["hiddenTextKey", R2(`<Body>${hide("<#text/>")}</Body>`), { reason: "xmlInvalid", ended: false }], // (ホ) 同じく、注釈か要素 #text か
+  ["hiddenCdataKey", R2(`<Body>${hide("<#cdata/>")}</Body>`), { reason: "xmlInvalid", ended: false }], // (ホ) 同じく、注釈か要素 #cdata か
+  ["hiddenAttributeKey", R2(`<Body>${hide("<:@/>")}</Body>`), { reason: "xmlInvalid", ended: false }], // (ホ) 同じく、注釈か要素 :@ か
+  ["hiddenXmlRootName", R2(`<Body>${hide("<!xml>before<A/>after</!xml>")}</Body>`), { reason: "xmlInvalid", ended: false }], // (ホ) 同じく、注釈か要素 !xml か
+  ["hiddenDiscardedSubtree", R2(`<Body>${hide('<:@><A a="&bogus;"/></:@>')}</Body>`), { reason: "xmlInvalid", ended: false }], // (ホ) 同じく、注釈か要素 :@ とその中か
+  ["postOperationPi", '<Report><Control><Status>xxx</Status></Control><Head/><Body><?p a="?>"?></Body></Report>', { reason: "xmlInvalid", ended: false }], // (ヘ) 引用符が開いたままなので、運用区分を見る前に断る
+  ["piBogusEntity", R2('<Body><?p a="&bogus;"?></Body>'), B([])], // (ニ) 処理命令の中の字は読まないので、不正な実体があっても受ける
+  ["piUnclosedQuote", R2('<Body><?p a="?></Body>'), { reason: "xmlInvalid", ended: false }],
+  ["piCritical", R2('<Body><?p constructor="x"?></Body>'), B([])], // (ニ) 処理命令の中の constructor も読まない
+  ["piCriticalOutside", `<?p constructor="x"?>${R2("<Body/>")}`, B([])], // (ニ) Report の外でも同じ
+  ["criticalElement", R2("<Body><constructor/></Body>"), B([["constructor", [], []]])], // (ハ) 知らない名前の要素として受ける
+  ["criticalAttribute", R2('<Body prototype="1"/>'), B([], [["prototype", "1"]])], // (ハ) 知らない名前の属性として受ける
+  ["criticalElementOutside", `<constructor/>${R2("<Body/>")}`, B([])], // (ハ) Report の外の要素は、名前によらず木に入らない
+  ["criticalAttributeOutside", `<X __proto__="1"/>${R2("<Body/>")}`, B([])], // (ハ) Report の外の属性も同じ
+  ["criticalLaterElement", `${R2("<Body/>")}<prototype/>`, B([])], // (ハ) Report の後の要素も同じ
+  ["bomCritical", R2("<Body><A﻿constructor/></Body>"), B([["A", [], []]])], // (ハ) 名前は U+FEFF の前で切れ、残りの constructor は値の無い属性として捨てる
+  // 2 つ閉じすぎても最上位に留まり、Body は Report の外へ出る（作者裁定 2026-12-08 11:00）。
+  ["overPopThenElement", "<Report><Control><Status>通常</Status></Control></A/></B/><Body/></Report>", [H[0]]],
 ];
 
-it("P3-WL2-T02 contractBoundary / P3-WL2-AC03,AC04: corpus に無い構文で旧と同じ木・拒否と、通る経路", () => {
-  const parse = vi.spyOn(XMLParser.prototype, "parse");
-  for (const [label, xml, path, expected] of boundaryRows) {
-    parse.mockClear();
+it("P3-WL2-T02 contractBoundary / P4-DP-AC01,AC03: corpus に無い構文の木・断る理由・木を作り終えたか", () => {
+  for (const [label, xml, expected] of boundaryRows) {
     const times = parseTimes();
     const result = decode(xml, times);
-    expect(parse.mock.calls.length, label).toBe(path === "fallback" ? 1 : 0);
-    if (Array.isArray(expected)) {
-      if (result.kind !== "decoded") throw Error(`${label}: ${result.kind}`);
-      expect(result.material.xml.children.map(shapeOf), label).toEqual(expected);
-    } else {
-      expect({ reason: result.kind === "rejected" ? result.diagnostic.reason : result.kind, ended: times.endedMs != null }, label).toEqual(expected);
-    }
+    // soft: 落ちた行を全部出す（どの分けの行が落ちたかで、何を壊したかが分かる）。
+    expect.soft(result.kind === "decoded" ? result.material.xml.children.map(shapeOf) : { reason: result.diagnostic.reason, ended: times.endedMs != null }, label).toEqual(expected);
   }
 });
 

@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { gunzipSync, unzipSync } from "node:zlib";
-import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { XMLValidator } from "fast-xml-parser";
 
 import type {
   DecodedMaterial,
@@ -24,7 +24,6 @@ const MAX_INPUT_BYTES = 8 * 1024 * 1024;
 const MAX_EXPANDED_BYTES = 10 * 1024 * 1024;
 const limits = { nodes: 320_000, depth: 24, attributes: 16, attributeValue: 256, text: 16_384 } as const;
 
-type PreservedNode = Record<string, unknown>;
 type MutableMarks = { ingressJsonMs: number | null; base64DecodeMs: number | null; decompressionMs: number | null; fullXmlParseMs: number | null; metadataSpecialValueMs: number | null; domainExtractionMs: number | null; workerTransferMs: number | null };
 
 function marks(): MutableMarks {
@@ -160,65 +159,19 @@ function withinXmlLimits(xml: string): boolean {
   }
   return true;
 }
-function attributes(value: unknown): readonly XmlAttribute[] {
-  if (value == null || typeof value !== "object" || Array.isArray(value)) return [];
-  return Object.entries(value as Record<string, unknown>).map(([name, attribute]) => ({ name, value: xmlValue(String(attribute)) }));
-}
-
-function xmlNode(value: PreservedNode): XmlNode | null {
-  if (Array.isArray(value["#cdata"])) return { kind: "text", value: (value["#cdata"] as PreservedNode[]).map(node => String(node["#text"] ?? "")).join("") };
-  const entry = Object.entries(value).find(([name]) => name !== ":@" && name !== "#text");
-  if (entry == null) return typeof value["#text"] === "string" ? { kind: "text", value: xmlValue(value["#text"]) } : null;
-  const [name, nested] = entry;
-  if (!Array.isArray(nested)) return null;
-  const children = nested.flatMap((child) => {
-    if (child == null || typeof child !== "object" || Array.isArray(child)) return [];
-    const result = xmlNode(child as PreservedNode);
-    return result == null ? [] : [result];
-  });
-  return { kind: "element", name, attributes: attributes(value[":@"]), children };
-}
-
-// 旧の経路。速い経路が変な形を見つけたときだけ通る（P3-WL2-AC01、作者裁定 2026-10-09 の 2 本目）。
-function parseTree(xml: string): XmlElement | null {
-  // jPath:false は callback へ渡す path を文字列にしないだけで、木は同じ（P3-WL1-AC01）。path を読む callback を足すときは見直す。
-  const parsed = new XMLParser({ jPath: false, preserveOrder: true, ignoreAttributes: false, attributeNamePrefix: "", textNodeName: "#text", cdataPropName: "#cdata", processEntities: false, trimValues: false, parseTagValue: false, parseAttributeValue: false }).parse(xml);
-  const source = Array.isArray(parsed) ? parsed.find((node) => node != null && typeof node === "object" && "Report" in node) : null;
-  if (source == null) return null;
-  const root = xmlNode(source as PreservedNode);
-  return root != null && root.kind === "element" ? root : null;
-}
-
-// 速い経路が扱うのは実電文に出る形だけ（要素・属性・text・コメント・実体参照・最上位の XML 宣言）。ほかの形は写さずに旧の経路へ戻す
-// （作者裁定 2026-10-09 の 2 本目、統合担当の決定 Q-WL2-IMPL-AMEND）。
-// D4・D6: critical 名 3 つ（旧は例外）と危険な名前 7 つ（旧は "__" を付けて改名し、改名先と衝突すると 1 つにまとめる）。FXP 5.12.1 の
-// util.js の criticalProperties と DANGEROUS_PROPERTY_NAMES。D3: 旧の木で key として特別に扱われる名前（strictReservedNames の #text・#cdata を含む）。
-const OLD_PATH_NAMES = new Set(["__proto__", "constructor", "prototype", "hasOwnProperty", "toString", "valueOf", "__defineGetter__", "__defineSetter__",
-  "__lookupGetter__", "__lookupSetter__", "#text", "#cdata", ":@"]);
-// FXP 5.5.8 の attrsRegx の形（m は ^$ を使わないので落とした。5.12.1 は引用符ごとの枝に書き換えたが、取る名前と値は同じ）。名前と = の後の空白だけ XML の 4 字にし、後ろの枝で引用符の外のほかの \s を拾う。
+// FXP 5.5.8 の attrsRegx の形。名前と = の後の空白だけ XML の 4 字にし、後ろの枝で引用符の外のほかの \s を拾う。
 const ATTRIBUTE = /([^\s=]+)[ \t\n\r]*(=[ \t\n\r]*(['"])([\s\S]*?)\3)?|[^\S \t\n\r]/g;
 const WHITESPACE = /\s/;
-// D5 の例外: 実電文の XML 宣言の形（<?xml と最初の ?> の間）。タブ・単引用符・ほかの擬似属性は旧の経路へ戻す。
-const XML_DECLARATION = /^xml(?: +(?:version|encoding|standalone)="[^"]*")* *$/;
 
-function fallback(): never {
-  throw new Error("xmlTreeFallback");
-}
-
-function checkedName(name: string): string {
-  if (OLD_PATH_NAMES.has(name)) fallback();
-  return name;
-}
-
-// validator が通した属性の文字列は「XML の空白・名前・=・引用符の値」の並びで、名前は重複しない。引用符の外のほかの \s（U+FEFF など）は旧の経路へ戻す（P3-WL2-AC03。
-// 5.12.1 の validator は名前の一部とし、旧は \s で切るので、type="Mj" ext<U+FEFF>type="Mw" は旧で type="Mw" 1 つになる）。残りは FXP の buildAttributesMap（object の key）と同じ順と値を、表を作らずに配列で得られる。値は Report の部分木でだけ展開する（旧の xmlNode）。
+// validator が通した属性の文字列は「XML の空白・名前・=・引用符の値」の並びで、名前は重複しない。引用符の外のほかの \s（U+FEFF など）は断る（P4-DP-AC01 (5)）。
+// validator はそれを名前の一部とし、ここは \s で切るので、受けると type="Mj" ext<U+FEFF>type="Mw" が同じ名前の属性 2 つになる。値は Report の部分木でだけ展開する。
 function attributeList(source: string, expand: boolean, intern: (name: string) => string): readonly XmlAttribute[] {
   const list: XmlAttribute[] = [];
   ATTRIBUTE.lastIndex = 0;
   for (let match = ATTRIBUTE.exec(source); match != null; match = ATTRIBUTE.exec(source)) {
-    const name = checkedName(match[1] ?? fallback());
+    if (match[1] == null) throw new Error("xmlInvalid");
     const value: string | undefined = match[4];
-    if (expand && value !== undefined) list.push({ name: intern(name), value: xmlValue(value) });
+    if (expand && value !== undefined) list.push({ name: intern(match[1]), value: xmlValue(value) });
   }
   return list.length === 0 ? EMPTY_NODES : list.slice();
 }
@@ -232,7 +185,7 @@ const BLANK = /^[ \t\r\n]+$/;
 // 閉じるまで children を伸ばす作業中の要素（閉じるときに要素数ちょうどの配列へ置き換える）。
 type Building = { kind: "element"; name: string; attributes: readonly XmlAttribute[]; children: readonly XmlNode[] };
 
-// FXP の tagExpWithClosingIndex と同じく、引用符の中を飛ばして > を探す。
+// 引用符の中を飛ばして > を探す。
 function quotedEnd(xml: string, from: number): number {
   let quote = 0;
   for (let index = from; index < xml.length; index++) {
@@ -244,17 +197,15 @@ function quotedEnd(xml: string, from: number): number {
   return -1;
 }
 
-// 速い経路（P3-WL2-AC01、D-WL2-DEP=B）: FXP 5.12.1 の OrderedObjParser.parseXml（parseTree の options。写したのは 5.5.8）と xmlNode を合わせた結果を、
-// 中間の木を作らずに XmlNode で直接返す。limits と XMLValidator を通った文字列だけを受ける前提で、検出の規則（D2〜D6）に当たったら
-// fallback() で投げ、呼び手がその入力を旧の経路で処理し直す。旧が例外にする条件では必ず投げる（理由は写さない。拒否と理由は旧の経路が
-// 決める）。普通の入力で投げても遅くなるだけで結果は旧と同じ。
-function fastTree(input: string): XmlElement | null {
-  // 旧の FXP と同じく組立ての段の中で改行を正規化する。\r の無い文書は写しを作らない（P3-WL2-AC05）。
+// 木を XmlNode で直接、1 回だけ組み立てる（P4-DP-AC01）。limits と XMLValidator を通った文字列だけを受ける前提。組み立てられない形は投げ、呼び手が
+// xmlInvalid で断る。閉じタグは最初の > で終わるので、limits が属性の値として飛ばした字（閉じタグの属性の中）がここへ届くことがあり、終わりの無い形も断る。
+function buildTree(input: string): XmlElement | null {
+  // 改行を LF に揃える。\r の無い文書は写しを作らない（P3-WL2-AC05）。
   const xml = input.includes("\r") ? input.replace(/\r\n?/g, "\n") : input;
-  // 旧の棚を写す: "top" は FXP の最上位の node、"outside" は Report の部分木の外の要素（木に作らない）、配列は Report の部分木の要素の子。
-  // 閉じタグは名前を見ずに 1 段戻る。過剰な閉じで棚が空になると current は undefined にし（写した 5.5.8 の currentNode と同じ）、その後の要素・PI・text の保存は旧の経路へ戻す（5.12.1 の旧は最上位に留まる）。
+  // "top" は最上位、"outside" は Report の部分木の外の要素（木に作らない）、配列は Report の部分木の要素の子。
+  // 閉じタグは名前を見ずに 1 段戻り、閉じすぎは最上位に留まる（P4-DP-AC01 (4)、作者の 2026-12-08 の答え）。
   const parents: Array<XmlNode[] | "top" | "outside"> = [];
-  let current: XmlNode[] | "top" | "outside" | undefined = "top";
+  let current: XmlNode[] | "top" | "outside" = "top";
   let root: XmlElement | null = null;
   // 閉じるまで children を伸ばす要素の棚（parents と同じ段で積み降ろす）。Report の外の要素は null。
   let owner: Building | null = null;
@@ -276,17 +227,14 @@ function fastTree(input: string): XmlElement | null {
     if (node === undefined) { node = Object.freeze({ kind: "text", value }); blanks.set(value, node); }
     return node;
   };
-  // text はコメントをまたいで繋がり、タグで区切られる（旧の textData）。空の text は保存しない。
+  // text はコメントと処理命令をまたいで繋がり、タグと CDATA で区切られる。空の text は保存しない。
   let text = "";
   const saveText = (): void => {
-    if (text === "") return;
-    if (current === undefined) fallback();
-    if (Array.isArray(current)) current.push(textNode(xmlValue(text)));
+    if (text !== "" && Array.isArray(current)) current.push(textNode(xmlValue(text)));
     text = "";
   };
-  // 旧の parseTree は最上位で最初の "Report" を root にする。ほかの最上位の要素とその中は木に作らない。
+  // 最上位で最初の "Report" を root にする。ほかの最上位の要素とその中は木に作らない。
   const open = (name: string, attributes: string, selfClosing: boolean): XmlNode[] | "outside" => {
-    if (current === undefined) fallback();
     const inside = Array.isArray(current) || (current === "top" && root == null && name === "Report");
     const list = attributeList(attributes, inside, intern);
     opened = null;
@@ -306,43 +254,42 @@ function fastTree(input: string): XmlElement | null {
     const next = xml.charCodeAt(lt + 1);
     if (next === 47 /* / */) {
       const end = xml.indexOf(">", lt);
-      if (end < 0) fallback();
-      checkedName(xml.slice(lt + 2, end).trim());
-      if (current !== undefined) saveText();
-      text = "";
+      if (end < 0) throw new Error("xmlInvalid");
+      saveText();
       if (owner != null && Array.isArray(current)) owner.children = current.length === 0 ? EMPTY_NODES : current.slice();
-      current = parents.pop();
+      current = parents.pop() ?? "top";
       owner = owners.pop() ?? null;
       index = end + 1;
     } else if (next === 63 /* ? */) {
-      // D5: PI は最上位の XML 宣言だけを扱う（木に入らない）。ほかの PI は Report の中でも外でも旧の経路へ戻す（旧は "?name" の要素にし、
-      // 引用符を見て ?> を探して、引用符の外のタブを空白にしてから擬似属性を読む。limits・validator とは区切りがずれうる）。
+      // XML 宣言と処理命令は読み飛ばす。終わりは limits・validator と同じ最初の ?>。そこで引用符が開いたままの形と <?> は、終わりが 2 通りに
+      // 読めるので断る（P4-DP-AC01 (1)。どちらかを選ぶと、取消の InfoType の字が増えるか消えるかして、取消が警報になりうる）。
       const end = xml.indexOf("?>", lt + 2);
-      if (end < 0 || current !== "top" || !XML_DECLARATION.test(xml.slice(lt + 2, end))) fallback();
-      text = "";
+      if (end < 0 || xml[lt + 2] === ">" || /["']/.test(xml.slice(lt + 2, end).replace(/"[^"]*"|'[^']*'/g, ""))) throw new Error("xmlInvalid");
       index = end + 2;
     } else if (xml.startsWith("!--", lt + 1)) {
       const end = xml.indexOf("-->", lt + 4);
-      if (end < 0) fallback();
+      if (end < 0) throw new Error("xmlInvalid");
+      index = end + 3;
+    } else if (xml.startsWith("![CDATA[", lt + 1)) {
+      const end = xml.indexOf("]]>", lt + 9);
+      if (end < 0) throw new Error("xmlInvalid");
+      saveText();
+      if (Array.isArray(current)) current.push(textNode(xml.slice(lt + 9, end)));
       index = end + 3;
     } else if (next === 33 /* ! */) {
-      // D5: CDATA は実電文に無いので旧の経路へ戻す。D2: limits はコメントと CDATA 以外の <! を拒否するので、ここへ届くのは
-      // 前処理と区切りがずれた入力だけ（旧の DocTypeReader は写さない）。
-      fallback();
+      throw new Error("xmlInvalid");
     } else {
       const end = quotedEnd(xml, lt + 1);
-      if (end < 0) fallback();
-      // validator が通した開きタグでは、FXP の切り方（名前は \s の前、末尾の / で空要素、引用符の外のタブは空白）と同じになる。
+      if (end < 0) throw new Error("xmlInvalid");
       const selfClosing = xml.charCodeAt(end - 1) === 47;
       const body = xml.slice(lt + 1, selfClosing ? end - 1 : end);
       const separator = body.search(WHITESPACE);
-      const name = intern(checkedName(separator < 0 ? body : body.slice(0, separator)));
-      if (current !== "top") saveText();
-      text = "";
+      const name = intern(separator < 0 ? body : body.slice(0, separator));
+      saveText();
       if (selfClosing) open(name, separator < 0 ? "" : body.slice(separator + 1), true);
       else {
-        // 旧の maxNestedTags（既定 100）。
-        if (current === undefined || parents.length > 100) fallback();
+        // 閉じすぎの陰の要素は limits の深さで数えられないので、ここでも入れ子を限る（P4-DP-AC01 (6)）。
+        if (parents.length > 100) throw new Error("xmlInvalid");
         const children = open(name, separator < 0 ? "" : body.slice(separator + 1), false);
         parents.push(current);
         owners.push(owner);
@@ -353,11 +300,6 @@ function fastTree(input: string): XmlElement | null {
     }
   }
   return root;
-}
-
-// 普通の入力は速い経路の木 1 本だけを作り、変な形はその入力だけ旧の経路で処理し直す（P3-WL2-AC01、P3-WL2-RES-01）。
-function buildTree(xml: string): XmlElement | null {
-  try { return fastTree(xml); } catch { return parseTree(xml); }
 }
 
 function child(element: XmlElement, name: string): XmlElement | null {

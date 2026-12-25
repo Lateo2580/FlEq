@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "36ab3db6afedda033cb6f50b5da6217426a17d9c",
-    "sha256": "1bab8beaa78ae5c53a71e07480101b2018369317a48825c79d625a809742b019",
+    "sha256": "83c6b9b53fda1caaca080f50c790a3e5f4955eea231dce042f334678a943ac56",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -43,7 +43,7 @@
         "recommended": "A",
         "provisional": "A",
         "status": "確定（技術の分岐）",
-        "ruling": "起草時に推奨で確定（統合担当）",
+        "ruling": "起草時に推奨で確定（統合担当）（旧の経路・旧の経路へ戻す検出の規則 D2〜D6・tree-diff.mjs は P4-DECODE-PATH-001 で消した）",
         "reason": "corpusはfallbackに入らない（P3-WL2で0件）。旧の経路は変な形の結果を決める基準なので、触らずに残す"
       },
       {
@@ -178,7 +178,7 @@
     ],
     "publicFunctions": [
       "decodeMaterial(item, parseTimes?): ParserMailboxResult（signature・結果の値・marksのkey・parseTimesの位置を変えない）",
-      "classifyMaterial(material)・parserLimits（変えない）。公開の関数・型・exportは足さない"
+      "classifyMaterial(material)・parserLimits（変えない）。公開の関数・型・exportは足さない（classifyMaterial は P4-DECODE-PATH-001 で消した）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。新しいnpm依存は足さず、package.json・package-lock.jsonを変えない"
@@ -236,7 +236,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-XTC-AC01",
-        "requirement": "方式（D-XTC-SHARE=A）: decode-material.tsの速い経路（fastTree）の木の組立てで、(1) 要素のchildrenとattributesの配列を、要素数ちょうどの配列にする（閉じるときに写す、または数が決まってから作る。push で伸ばした配列をそのまま木に残さない） (2) 空のchildrenと空のattributesは、moduleで1つの凍結した空の配列（Object.freeze([])）を共有する (3) 要素名と属性名の文字列は、decode 1回の間だけの表で同じ値を1つに揃える (4) 空白だけ（XMLの空白の文字だけ）のtextのnodeは、decode 1回の間だけの表で同じ値のnodeを1つにし、そのnodeを凍結する（値\"\\n\"のnodeはmoduleの定数にしてよい）。要素（XmlElement）はどれも共有せず、木の中に同じ要素のobjectは1度しか出ない。空白でないtextのnodeと属性のobjectは共有しない。木の値（kind・name・value、attributesの順と名前と値、childrenの順、textの分割）は今と同じ。旧の経路（fallback）の木は変えない（D-XTC-FALLBACK=A）。新しいmodule・class・公開の型・公開APIは足さない（decode-material.tsの中の小さな関数と定数と、組立ての間だけ使う非公開の型だけ）。共有と凍結の理由（E05-PのJ1、作者裁定 D-XTC-SHARE、読み手は木を書き換えない）を、なぜのコメントで書く。無いと: 最大VPWS50の1入力で、木だけで70.6MiBがweatherCurrentのheapに載り、E05-Pの山（実質J1）の大部分が残る",
+        "requirement": "方式（D-XTC-SHARE=A）: decode-material.tsの速い経路（fastTree）の木の組立てで、(1) 要素のchildrenとattributesの配列を、要素数ちょうどの配列にする（閉じるときに写す、または数が決まってから作る。push で伸ばした配列をそのまま木に残さない） (2) 空のchildrenと空のattributesは、moduleで1つの凍結した空の配列（Object.freeze([])）を共有する (3) 要素名と属性名の文字列は、decode 1回の間だけの表で同じ値を1つに揃える (4) 空白だけ（XMLの空白の文字だけ）のtextのnodeは、decode 1回の間だけの表で同じ値のnodeを1つにし、そのnodeを凍結する（値\"\\n\"のnodeはmoduleの定数にしてよい）。要素（XmlElement）はどれも共有せず、木の中に同じ要素のobjectは1度しか出ない。空白でないtextのnodeと属性のobjectは共有しない。木の値（kind・name・value、attributesの順と名前と値、childrenの順、textの分割）は今と同じ。旧の経路（fallback）の木は変えない（D-XTC-FALLBACK=A）。新しいmodule・class・公開の型・公開APIは足さない（decode-material.tsの中の小さな関数と定数と、組立ての間だけ使う非公開の型だけ）。共有と凍結の理由（E05-PのJ1、作者裁定 D-XTC-SHARE、読み手は木を書き換えない）を、なぜのコメントで書く。無いと: 最大VPWS50の1入力で、木だけで70.6MiBがweatherCurrentのheapに載り、E05-Pの山（実質J1）の大部分が残る（旧の経路・旧の経路へ戻す検出の規則 D2〜D6・tree-diff.mjs は P4-DECODE-PATH-001 で消した）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-e05p-classify.json",
           "reconstruction/contracts/p1-parser-boundary.types.ts",
@@ -245,7 +245,7 @@
       },
       {
         "id": "P3-XTC-AC02",
-        "requirement": "同値（D-XTC-EQUIVALENCE=A）: reconstruction/tools/parse-diff/tree-diff.mjsで、(a) baseOidのdist（変更の前に別の場所へ写したもの）と変更後のdist、(b) 同じscriptの中の旧の組立てと変更後のdist、の両方を、corpus全件・P3-WL2-AC03の境界の入力・seed 20261009・1・2の各100,000件以上の変異で回し、失敗0・corpusのfallback 0件を示す。tree-diffの変更は(a)のbaseの側の入口だけ: baseOidのdistにbuildTreeがあればそれを組立ての入口として包み、parseTreeは旧の経路の回数として数える（段2の前のdistを渡したときの今の動きは残す）。比べ方・判定・出力・負の対照（nodetect・fastonly）は変えず、負の対照がどちらも失敗を表示してexit 1で終わることを示す。あわせてreconstruction/test/の全試験が、期待値を変えずに緑で通る。無いと: 配列の作り方や共有の入れ方の誤りで、textの分割・子の順・値が変わっても、木を値で比べる確かめが無く素通りする",
+        "requirement": "同値（D-XTC-EQUIVALENCE=A）: reconstruction/tools/parse-diff/tree-diff.mjsで、(a) baseOidのdist（変更の前に別の場所へ写したもの）と変更後のdist、(b) 同じscriptの中の旧の組立てと変更後のdist、の両方を、corpus全件・P3-WL2-AC03の境界の入力・seed 20261009・1・2の各100,000件以上の変異で回し、失敗0・corpusのfallback 0件を示す。tree-diffの変更は(a)のbaseの側の入口だけ: baseOidのdistにbuildTreeがあればそれを組立ての入口として包み、parseTreeは旧の経路の回数として数える（段2の前のdistを渡したときの今の動きは残す）。比べ方・判定・出力・負の対照（nodetect・fastonly）は変えず、負の対照がどちらも失敗を表示してexit 1で終わることを示す。あわせてreconstruction/test/の全試験が、期待値を変えずに緑で通る。無いと: 配列の作り方や共有の入れ方の誤りで、textの分割・子の順・値が変わっても、木を値で比べる確かめが無く素通りする（旧の経路・旧の経路へ戻す検出の規則 D2〜D6・tree-diff.mjs は P4-DECODE-PATH-001 で消した）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-weather-light-step2.json",
           "AGENTS.md"
@@ -269,7 +269,7 @@
       },
       {
         "id": "P3-XTC-AC05",
-        "requirement": "変えないもの: decodeMaterialのsignature・結果の値・拒否の理由と優先・marksのkeyとnullの別・parseTimesの開始と終了の位置、withinXmlLimitsとXMLValidator.validateの呼び方と順、全文の走査の回数（P3-WL2-RES-02の3段）、旧の経路への戻り方（検出の規則D2〜D6）、P1の契約の型と公開API。木はowner threadの1入力の処理の間だけ生きる（P1-RET-01）。共有の表はdecode 1回の間だけで、moduleの変数に入力の値を溜めない（moduleに足す値は、凍結した空の配列・\"\\n\"のnode・状態を持たない空白の判定の正規表現だけ）。無いと: 木を詰める変更が、拒否・段・運用区分の診断や、入力をまたいで伸びる表を持ち込んでも気づけない",
+        "requirement": "変えないもの: decodeMaterialのsignature・結果の値・拒否の理由と優先・marksのkeyとnullの別・parseTimesの開始と終了の位置、withinXmlLimitsとXMLValidator.validateの呼び方と順、全文の走査の回数（P3-WL2-RES-02の3段）、旧の経路への戻り方（検出の規則D2〜D6）、P1の契約の型と公開API。木はowner threadの1入力の処理の間だけ生きる（P1-RET-01）。共有の表はdecode 1回の間だけで、moduleの変数に入力の値を溜めない（moduleに足す値は、凍結した空の配列・\"\\n\"のnode・状態を持たない空白の判定の正規表現だけ）。無いと: 木を詰める変更が、拒否・段・運用区分の診断や、入力をまたいで伸びる表を持ち込んでも気づけない（旧の経路・旧の経路へ戻す検出の規則 D2〜D6・tree-diff.mjs は P4-DECODE-PATH-001 で消した）",
         "evidenceRefs": [
           "reconstruction/contracts/p1-parser-boundary.json",
           "reconstruction/contracts/p3-weather-light-step2.json",
