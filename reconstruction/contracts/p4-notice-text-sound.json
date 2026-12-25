@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "4a2d66fe4bf032651a5192ef155f79f16dbac18fcb3c6c492d1c3c33df5730c5",
+    "sha256": "d13f48d060f42f4a87c5f40e83a52260fed3aca6a8339f80297664ecd12856d3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -533,16 +533,16 @@
         "evidenceRefs": [
           "reconstruction/src/units/eew/eew-unit.ts:361 «38e27798ea46d61d»",
           "reconstruction/src/units/notice-mark.ts:227 «4cadb187e3f7c96e»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:927 «3f1a320637236f76»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1167 «c9dab632c2f2f76b»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:932 «3f1a320637236f76»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:1172 «c9dab632c2f2f76b»",
           "reconstruction/src/units/seismic/seismic-unit.ts:716 «b933af310765c893»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:180 «b933af310765c893»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1059 «ddede1bb863e59aa»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:648 «ddede1bb863e59aa»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:653 «ddede1bb863e59aa»",
           "reconstruction/src/units/briefing/briefing-unit.ts:41 «d36b89350e869a5e»",
           "reconstruction/src/units/briefing/briefing-unit.ts:260 «f60eaf7841e7b39d»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1069 «9d658001e2514672»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:657 «9d658001e2514672»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:662 «9d658001e2514672»",
           "reconstruction/src/units/flood/flood-unit.ts:424 «c8170031e8c53ce3»"
         ]
       },
@@ -589,7 +589,7 @@
           "reconstruction/src/units/tsunami/tsunami-unit.ts:461 «86eeba443ca06f60»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:475 «4bec270b7ca8d8c0»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:477 «a4d4d19d9299041d»",
-          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts:570 «c2dad0f1bb2894a4»"
+          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts:606 «c2dad0f1bb2894a4»"
         ]
       },
       {

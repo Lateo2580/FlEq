@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "881e2ad58c743b9371732f5c86bcf7e01978f01cfc34d9d35899a0ef0215bd72",
+    "sha256": "5859fe3ccafa88c75f6a61be362b3903da4c2d642cb8e262b5b938b3511cc2f9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -13,7 +13,7 @@
         "provisional": "A",
         "status": "確定",
         "ruling": "A（作者裁定 2026-10-15、ご主人）、推奨どおり。採らなかった案は分岐の記録として残すだけで、実装は A の形だけを読む",
-        "reason": "Pro §4.2「復帰は、対象を包含する正常採用や回復結果の証拠で行う。単なるheartbeat、別subjectの新報、再起動、一定時間経過では、未確認の穴が埋まったことにしない」。印を付けるのは、新しい版の採用が拒否した報の中身を包含する記録だけにした（VTSE41 は区域を丸ごと置き換え、U-Q は family ごとの寄与と長周期を丸ごと置き換える）。U-T の観測は新しい版でも載らない station を保つ（P3-C5-OBS-MERGE=A）ので包含を示せず、印にしないで unit の未確認へ寄せる（Q-CC-MARK）。印は報の ReportRef を丸ごと持つので、時刻だけでなく unit の既存の版の比較を使い、拒否した報そのものの再送の採用でも消える（Q-R20-CLEAR の『拒否報より新しい正常採用だけで解除』と同じ向き）。unit/operation の未確認は取りこぼした報の一覧を持たない（全対象の一覧を作らない、Pro §4.4）ので、包含するのは unit を覆う回復の証拠だけ。B の時刻が意味を持つのは U-E の 10 分のような寿命のある分野だけで、U-E の拒否は実配信では届かない（P3-EVICT の後は同じ family の新しい EventID が 10 分の内に 512 件要る）のに、slot の時刻と期限の配線を足す。A の代償: 回復の証拠を作る口（台帳 85）が入るまで、容量の未確認はその run の間ずっと残る。回復の契約には、照合が包含する入力の範囲を持たせる条件が要る（Q-CC-LEDGER85）。再起動では確認状態が startup から始まるので未確認のまま残るが、容量という理由の名前は消える（残存リスク(2)）"
+        "reason": "Pro §4.2「復帰は、対象を包含する正常採用や回復結果の証拠で行う。単なるheartbeat、別subjectの新報、再起動、一定時間経過では、未確認の穴が埋まったことにしない」。印を付けるのは、新しい版の採用が拒否した報の中身を包含する記録だけにした（VTSE41 は区域を丸ごと置き換え、U-Q は family ごとの寄与と長周期を丸ごと置き換える）。U-T の観測は新しい版でも載らない station を保つ（P3-C5-OBS-MERGE=A。P4-NOTICE-MARK-001 の発注 2で丸ごとの置き換えに替わったが、印にしない動きは変えていない）ので包含を示せず、印にしないで unit の未確認へ寄せる（Q-CC-MARK）。印は報の ReportRef を丸ごと持つので、時刻だけでなく unit の既存の版の比較を使い、拒否した報そのものの再送の採用でも消える（Q-R20-CLEAR の『拒否報より新しい正常採用だけで解除』と同じ向き）。unit/operation の未確認は取りこぼした報の一覧を持たない（全対象の一覧を作らない、Pro §4.4）ので、包含するのは unit を覆う回復の証拠だけ。B の時刻が意味を持つのは U-E の 10 分のような寿命のある分野だけで、U-E の拒否は実配信では届かない（P3-EVICT の後は同じ family の新しい EventID が 10 分の内に 512 件要る）のに、slot の時刻と期限の配線を足す。A の代償: 回復の証拠を作る口（台帳 85）が入るまで、容量の未確認はその run の間ずっと残る。回復の契約には、照合が包含する入力の範囲を持たせる条件が要る（Q-CC-LEDGER85）。再起動では確認状態が startup から始まるので未確認のまま残るが、容量という理由の名前は消える（残存リスク(2)）"
       },
       {
         "id": "P3-CC-D-PENDING",
@@ -69,7 +69,7 @@
         "id": "Q-CC-MARK",
         "status": "closed",
         "source": "起草（統合担当の判断、2026-10-15）。裏取りのメモ『既知の事実を前回情報として残すのは U-W/U-F には lastKnown 付きの印として既にある。足すのは U-E/U-T/U-Q と、印も入らない byte 超過の経路』",
-        "closed": "U-T・U-Q の印は記録に unavailable（reason・拒否した報の source）を足す形にし、U-W・U-F のように current を外して lastKnown へ写す形にしない。意味は同じ（最終確認の値＝その記録、処理できなかった報、理由）。写さない理由: (1) U-T の観測の生死は同じ EventID の予報の effective で決まる（P3-C5-OBS-LIFETIME=A）。予報を外すと観測まで終わる (2) U-Q の event は 4 family の寄与を束ねる（P3-C7-SUBJECT・CANCEL-SCOPE）。VXSE53 1 本の拒否で event を外すと有効な VXSE51・52 の寄与まで消える（Pro §10.5） (3) 写しを持たないので byte は ReportRef 1 つ分しか増えない。付ける記録は、新しい版の採用が拒否した報の中身を包含する記録に限る: U-T の VTSE41（区域を丸ごと置き換える）、U-Q の event（family ごとの寄与を丸ごと置き換える。印は family ごとに 1 つ、最大 4。拒否された family の寄与が無い event にも付く）と長周期。U-T の観測には付けない（P3-C5-OBS-MERGE=A で新しい版でも載らない station を保つので、印を消す条件で包含を示せない。観測の拒否は AC02 の unit の未確認へ寄せる。どちらにしたかの理由: 印を消す条件を版の比較 1 つに保ち、station の一覧を印に持たせない）。付けるのは view に出ている記録だけ（U-T active、U-Q visible）。引き継いだ先の記録が view に出ないとき（版の古い解除・取消の採用、U-Q の取消記憶だけの記録）は印を外して unit の未確認へ移す: 出ていない記録の印は画面に出ず、U-Q の取消記憶の予約 RESERVE_BYTES の式（event と長周期の両方、P3-C7-CAPACITY-BUDGET の予算の裁定）にも印を入れない。印を付けた state も既存の fit を通す（退去の適格性は採用と同じ（U-Q の印だけの fit は予約の外しに入らない、P3-SEISMIC-RESERVE-CLOSE-001））。outcome は U-W の addUnavailable と同じ accepted・semantic・transition unavailable。decode は印の source が親の記録に属すること（operation・subject・EventID・許可 family の一致、版の比較に使う Serial・InfoType）を確かめる（AC05）",
+        "closed": "U-T・U-Q の印は記録に unavailable（reason・拒否した報の source）を足す形にし、U-W・U-F のように current を外して lastKnown へ写す形にしない。意味は同じ（最終確認の値＝その記録、処理できなかった報、理由）。写さない理由: (1) U-T の観測の生死は同じ EventID の予報の effective で決まる（P3-C5-OBS-LIFETIME=A）。予報を外すと観測まで終わる (2) U-Q の event は 4 family の寄与を束ねる（P3-C7-SUBJECT・CANCEL-SCOPE）。VXSE53 1 本の拒否で event を外すと有効な VXSE51・52 の寄与まで消える（Pro §10.5） (3) 写しを持たないので byte は ReportRef 1 つ分しか増えない。付ける記録は、新しい版の採用が拒否した報の中身を包含する記録に限る: U-T の VTSE41（区域を丸ごと置き換える）、U-Q の event（family ごとの寄与を丸ごと置き換える。印は family ごとに 1 つ、最大 4。拒否された family の寄与が無い event にも付く）と長周期。U-T の観測には付けない（P3-C5-OBS-MERGE=A で新しい版でも載らない station を保つので、印を消す条件で包含を示せない〔P4-NOTICE-MARK-001 の発注 2で丸ごとの置き換えに替わったが、付けない動きは変えていない〕。観測の拒否は AC02 の unit の未確認へ寄せる。どちらにしたかの理由: 印を消す条件を版の比較 1 つに保ち、station の一覧を印に持たせない）。付けるのは view に出ている記録だけ（U-T active、U-Q visible）。引き継いだ先の記録が view に出ないとき（版の古い解除・取消の採用、U-Q の取消記憶だけの記録）は印を外して unit の未確認へ移す: 出ていない記録の印は画面に出ず、U-Q の取消記憶の予約 RESERVE_BYTES の式（event と長周期の両方、P3-C7-CAPACITY-BUDGET の予算の裁定）にも印を入れない。印を付けた state も既存の fit を通す（退去の適格性は採用と同じ（U-Q の印だけの fit は予約の外しに入らない、P3-SEISMIC-RESERVE-CLOSE-001））。outcome は U-W の addUnavailable と同じ accepted・semantic・transition unavailable。decode は印の source が親の記録に属すること（operation・subject・EventID・許可 family の一致、版の比較に使う Serial・InfoType）を確かめる（AC05）",
         "remaining": "なし",
         "reason": "Pro §4.2「更新失敗が既存の現況鍵に結び付くなら、その鍵が持つ出典・現在性の状態へ反映する」を、U-T・U-Q の意味（観測の寿命と合成、family の寄与）を壊さない最小の形で入れる。結び付けられない拒否は §4.2 の『網羅性を粗く未確認にする』へ寄せる"
       },

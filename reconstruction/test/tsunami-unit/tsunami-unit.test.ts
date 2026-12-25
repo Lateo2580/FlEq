@@ -268,11 +268,47 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     const before = take(offshore, decodeFixture("32-39_11_10_250206_VTSE51", "VTSE51"));
     const after = take(before.state, decodeFixture("32-39_11_10_250206_VTSE51", "VTSE51", (xml) => sentLater(xml)
       .replace(/<Station>(?:(?!<\/Station>)[\s\S])*<Code>21003<\/Code>[\s\S]*?<\/Station>/, "")));
-    const seen = async (step: TsunamiUnitStep) => [step.state.observations.find((item) => item.family === "VTSE51")!.stations.map((item) => item.code),
-      projected(await wire({ tsunami: step.state }, step.displayChanges, null)).snapshot.current.tsunami.wire.composites[0].observed.map(([code, height]) => [code, height?.v])];
-    expect(await seen(before)).toEqual([["20102", "21001", "21002", "21003", "22002"], [["210", "3.2"]]]);
-    expect(await seen(after)).toEqual([["20102", "21001", "21002", "22002"], []]);
+    // 後の射影は前の射影の結果へ差分で当てる（画面に出ていた最大が消える事を見る）。
+    const shown = projected(await wire({ tsunami: before.state }, before.displayChanges, null));
+    const seen = (step: TsunamiUnitStep, { snapshot }: typeof shown) => [step.state.observations.find((item) => item.family === "VTSE51")!.stations.map((item) => item.code),
+      snapshot.current.tsunami.wire.composites[0].observed.map(([code, height]) => [code, height?.v])];
+    expect(seen(before, shown)).toEqual([["20102", "21001", "21002", "21003", "22002"], [["210", "3.2"]]]);
+    expect(seen(after, projected(await wire({ tsunami: after.state }, after.displayChanges, shown.state)))).toEqual([["20102", "21001", "21002", "22002"], []]);
     expect(after.state.observations.find((item) => item.family === "VTSE52")).toBe(offshore.observations[0]);
+  });
+
+  // regression: P4-NMK-T06（P4-NMK-AC05 (2)）。時計を確かめられず画面から外した観測も中身は持つので、同じ時刻の食い違いに印と WARN を付け、画面へは戻さない。
+  it("P4-NMK-T06 regression / P4-NMK-AC05 (2): a same-time report that differs from a clock-pending observation leaves the mark, and stays out of view", () => {
+    const report = Date.parse("2099-01-01T09:01:00+09:00"), late = clock(report + 86_400_000), basis = "unverified" as const;
+    const of = (infoType: "発表" | "訂正", height: string) => decodeXml(observation({ at: "2099-01-01T09:01:00+09:00", serial: 1, infoType, control: "2099-01-01T00:01:00Z",
+      stations: [{ code: "21001", height }] }), "VTSE51");
+    const pending = run(receive(emptyState(), of("発表", "1.0"), clock(report)).state, { kind: "deadline", clock: late, basis }).state;
+    const [record] = pending.observations;
+    expect(record.expiryPending).toBe(true);
+    const second = (material: ReturnType<typeof of>) => run(pending, { kind: "receive", material, clock: late, basis });
+    for (const infoType of ["発表", "訂正"] as const) {
+      const material = of(infoType, "2.0"), held = second(material);
+      expect([held.state.observations, held.decisions, held.diagnostics.map((item) => [item.level, item.reason]), held.intents, toTsunamiView(held.state).observations]).toEqual([
+        [{ ...record, unconfirmed: expect.objectContaining({ inputId: material.inputId }) }], [expect.objectContaining({ decision: "unchanged", reason: "stale" })],
+        [["WARN", "tsunamiRevisionConflict"]], [], []]);
+    }
+    expect(second(of("発表", "1.0"))).toMatchObject({ state: { observations: [record] }, decisions: [{ decision: "unchanged", reason: "duplicate" }], diagnostics: [] });
+  });
+
+  // regression: P4-NMK-T06（P4-NMK-AC05 (6)）。同じ取消が後の送信の時刻でもう 1 度届いても、待っている取消の知らせは残り、知らせた後なら 2 回目を作らない。
+  it("P4-NMK-T06 regression / P4-NMK-AC05 (6): a resent cancellation advances the compared time only, whether its notice is waiting or delivered", () => {
+    const at = clock(Date.parse("2099-01-01T09:02:00+09:00"));
+    const cancel = (seconds: number) => decodeXml(observation({ at: "2099-01-01T09:02:00+09:00", serial: 2, infoType: "取消", control: `2099-01-01T00:02:0${seconds}Z` }), "VTSE51");
+    const active = receive(emptyState(), decodeXml(observation({ at: "2099-01-01T09:01:00+09:00", serial: 1, stations: [{ code: "21001" }] }), "VTSE51"), at).state;
+    const waiting = receive(active, cancel(0), at).state;
+    expect(waiting.intents.map((item) => [item.transition, item.channel])).toEqual([["cancelled", "desktop"], ["cancelled", "sound"]]);
+    const delivered = run(waiting, { kind: "intentUpdate", clock: at, intentUpdate: waiting.intents.map((item) => ({ ...item, attempts: 1, disposition: "delivered" as const, lossReason: null })) }).state;
+    // 間の時刻（00:02:03）の古い報は、送り直しの後には採らない。
+    const between = decodeXml(observation({ at: "2099-01-01T09:01:00+09:00", serial: 1, control: "2099-01-01T00:02:03Z", stations: [{ code: "21001" }] }), "VTSE51");
+    expect([waiting, delivered].map((state) => {
+      const resent = receive(state, cancel(5), at);
+      return [changed(resent).decision, resent.intents.length, resent.state.intents.map((item) => item.channel), changed(receive(resent.state, between, at)).decision];
+    })).toEqual([["changed", 0, ["desktop", "sound"], "unchanged"], ["changed", 0, [], "unchanged"]]);
   });
 
   // contractBoundary: P4-NMK-T07 の観測の欄（P4-NMK-AC06 (1)(2)(4)）。前の版の保存の形は saved-slots/U-T-B.json（main a0156b68 の保存）と同じ欄。
@@ -292,9 +328,9 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
       const restored = read(old(compared));
       expect([restored.forecasts, restored.intents, restored.observations]).toEqual([state.forecasts, state.intents,
         [{ ...record, source: { ...record.source, controlDateTimeRaw: held } }]]);
-      const saved = JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(restored))) as JsonValue;
+      const next = tsunamiUnitCodec.encode(restored), saved = JSON.parse(JSON.stringify(next)) as JsonValue;
       expect([read(saved).observations, JSON.stringify(saved).match(/"revision"|"fragments"/)]).toEqual([restored.observations, null]);
-      expect((saved as unknown as TsunamiUnitState).observations[0]).not.toHaveProperty("controlDateTimeRaw");
+      expect(next.observations[0]).not.toHaveProperty("controlDateTimeRaw");
       expect([compared, changed(receive(restored, decodeFixture("synthetic_VTSE51_fragmentB", "VTSE51", (xml) => sentLater(xml, 5)), observedAt)).decision]).toEqual([compared, between]);
     }
   });

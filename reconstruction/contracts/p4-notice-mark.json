@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "c6cc58fa4f0afc129537b81f7483d934065bd5309e269d1310edca711bc97e4f",
+    "sha256": "aaf40fa7a4684615832f40307c362ada039677d6fac2c4f9fe72c3637d130e78",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -411,7 +411,7 @@
         "referenceIds": [
           "P4-NMK-AC05"
         ],
-        "behavior": "tsunami-unit.test.ts の P3-C5-T03 を O05 の新しい期待で流す。38-39_02_02 → 38-39_02_03 で観測点が後の報と同じになる。写しで観測点を 1 つ外した後の報を流すと、その点と、予報区の最大が消える。VTSE52 は変わらない。fragment の足し合わせを確かめる試験（P3-NL-T02、P3-VM-T04、P3-CC-T19、P3-UM-T03 の該当の行）は、置き換えの期待に替えるか外す"
+        "behavior": "tsunami-unit.test.ts の P3-C5-T03 を O05 の新しい期待で流す。38-39_02_02 → 38-39_02_03 で観測点が後の報と同じになる。写しで観測点を 1 つ外した後の報を流すと、その点と、予報区の最大が消える。VTSE52 は変わらない。fragment の足し合わせを確かめる試験（P3-NL-T02、P3-VM-T04、P3-CC-T19、P3-UM-T03 の該当の行）は、置き換えの期待に替えるか外す。災害の筋書きの期待（disaster.test.ts の P3-DC-T06 (a) と scenario.ts の R2）は、後の報が落とした観測点が「残る」から「消える」に替える。時計を確かめられず画面から外した観測に同じ時刻で中身の違う報が来ると、印と WARN が付き、画面へは戻らない（AC05 (2)）。発表時刻と報番号が同じ取消が後の Control/DateTime でもう 1 度届いても、待っている取消の知らせは残り、届いた後なら 2 回目は無い（AC05 (6)）"
       },
       {
         "testId": "P4-NMK-T07",

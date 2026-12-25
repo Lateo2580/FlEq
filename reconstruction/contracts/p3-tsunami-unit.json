@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "15d5885c693d176979f1e3e60e3a63b3c7344240",
-    "sha256": "b5f03cac36a32791e410c5655d9d2da1def08f9db31a90b4bbaf0dbcff82c095",
+    "sha256": "87a23325195a9c61739a30b6edc1269b3406a8557ad3bb2173deb4387da24771",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -264,7 +264,7 @@
         "view": "TsunamiUnitViewはactiveのforecasts/observationsだけを載せ（forecastEnded・expiredの観測、releasedのVTSE41は載せない）、SubjectOutcome.factsにareaTransitions（TsunamiTransitionRecordの配列）とseries（TsunamiReportSeries）を載せる。RuntimeDisplaySubjectにunit U-Tの行（current: TsunamiForecastSubject | TsunamiObservationSubject | null）を足す",
         "confirmationScope": "ConfirmationScopeは新しい行を作らず、U-Eの行をunit: \"U-E\" | \"U-T\"、kind \"event\"、eventIdに広げて使う（shared-runtime.ts:89の検証も同じく広げる）。U-Tのscopeは常態を確立したVTSE41の採用からだけ出す（観測はREST回復の対象外でscopeにしない、P3-C5-N2）。confirmationScopeLimitは512（VTSE41の上限と一致）",
         "runtimeRows": "unit-coverage.tsのruntimeUnitsにU-T、executionPlacesにU-T=urgent（P3-C5-PLACE）、coverage表のVTSE41/51/52をready＋U-T。UnitModule<\"U-T\">はpersistence durable、terminalIntents kind intents（P3-NOTICE-LEDGER-001でUnitModuleから消した、P3-NL-AC05の(3)）、reclaimDeadlineBeforeReceive true",
-        "computation": "容量はsubject・station・intentごとのencode byteをWeakMapでその値に結び付けて加算する（weather-timeseries-unit.ts:15〜24・weather-current-unit.ts:48〜57の先例）。nextDeadlineの最小値もsubject配列に結び付けたcacheで持つ（同:16の先例）。stationの合成と区域の差は、受信1回につき既存のcode→要素のMapを1回作って引く（素朴なfindでは1 fragmentで3,072×3,072（P3-UNIT-T-CAPACITY-001）の走査になる）。受信1回でstate全体を直列化しない"
+        "computation": "容量はsubject・station・intentごとのencode byteをWeakMapでその値に結び付けて加算する（weather-timeseries-unit.ts:15〜24・weather-current-unit.ts:48〜57の先例）。nextDeadlineの最小値もsubject配列に結び付けたcacheで持つ（同:16の先例）。stationの中身の比べ（P4-NOTICE-MARK-001 の発注 2の前は合成）と区域の差は、受信1回につき既存のcode→要素のMapを1回作って引く（素朴なfindでは1 fragmentで3,072×3,072（P3-UNIT-T-CAPACITY-001）の走査になる）。受信1回でstate全体を直列化しない"
       },
       {
         "id": "P3-C5-E01-SERIES",

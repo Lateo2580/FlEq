@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "bf1a0069cf1a5b027e50527a8af24abf3a66687d422e5267777d6992e5342bfb",
+    "sha256": "d565a116b326a3de2e6ab2407b9b9ca11ae8ae7e3e8b689e0eb8dc75f6582a76",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -460,7 +460,7 @@
       },
       {
         "id": "P3-VM-AC04",
-        "requirement": "【発注 2a・2b、AC03 と同じ unit の分け方】未確認の印: AC03 の same・中身違い、undecidable（手元の版があるとき）、同じ報の fragment の食い違いで付ける印と、P3-VM-D-MISSING=A の (3) で時刻の無い版を時刻の読める報で置き換えたときに付ける印を、その系列の記録の 1 項目（後着の報か、置き換えられた時刻の無い版の ReportRef、無ければ null）として state に持ち、保存して復元する。受けた報はまず手元の版と compareVersion で比べ（U-E は AC03 の Serial の例外を当てた後の判定で、以下の newer・same もそれを指す）、newer なら印の有無や中身によらず採用を判定する。印の外し方は印の ReportRef で 2 つに分かれる: (a) 比べる時刻の読める印（同じ時刻の食い違い）は newer の採用で外す (b) 比べる時刻が空か読めない印（時刻の無い報の印。undecidable の報と、D-MISSING=A の (3) で置き換えられた時刻の無い版）は、その報と後の報との順をどの newer でも確かめられないので、newer を採っても外さない。(b) を外すのは、(i) 取り直し（C16）で dmdata の一覧から正しい順を確かめたとき (ii) その系列の情報が期限か取消で消えたとき、だけ（→ 2026-10-28 午後の作者裁定 P3-REC-D-LIST-FORCE で、取り直しは一覧の順による強制の採用をしない。印は取り直しでは外さず、ふつうの版の比べで取消が採られるまで残りうる〔P3-RECOVERY-001 の AC05 (a)・T14〕）。どちらの印も再送では外さない（再送でも未確認を保つ）。印のある系列に印を付ける報（same で中身違い・undecidable）が来たとき、印と同じ versionKey なら印を書き換えず unchanged、違えば印をその報の ReportRef に書き換える。ただし (b) の印は (a) の印で書き換えない（時刻の無い報の印を失わないため）。同じ報の追加の fragment の採用は、比べる用の Control/DateTime が大きくなっても印を外さない。印の報の中身は保存しないので、印の報の再送と同じ時刻の別の中身は見分けない（見分けるには中身の指紋が要り、無くて壊れるものが無い）。codec は印の ReportRef を AC01 の共有の関数で確かめ、印の source.subject と operation が系列と同じでなければ invalid。保存の byte に印を入れ、各 unit の上界の式に「系列の数×ReportRef 1 件」を足す（AC08）。印の理由の欄は足さない（印の ReportRef の比べる時刻が空か読めなければ時刻の無い報の印〔(b)〕、読めれば同じ時刻の食い違い〔(a)〕と読める。(a)(b) の外し方もこれで分けるので、欄が無くて壊れるものが無い。理由の型と原文の欠片は K14、メモ §10）。画面へ送る形（view・snapshot の欄）は本契約の外（段 4）。無いと: 再起動で印が消え、先着の版が確定した版として出る（H14「未確認」）。注（K14〔P3-UNREADABLE-MARK-001〕の発注 4 の配送）: U-V の印を付ける hold〔volcano-unit.ts〕は state を差し替えるだけで changes を積まず、印が同じ受信の view に載らず保存・再起動の後に初めて見えたので、印を変えた記録の [before, after] を applied.changes に積む形に直した（呼ぶ 5 か所は変えない。定時の降灰は view に載らないので表示差分にならない、P3-UM-AC19 の (1)）。U-T の hold〔tsunami-unit.ts〕も P3-TSUNAMI-HOLD-MARK-001 で [before, after] を積む形に直した（2026-11-08）。U-R・U-L・U-B・U-M・U-Y・U-N の hold も P3-HOLD-MARK-UNITS-001 で印を付けた記録の [before, after] を積む形に直した",
+        "requirement": "【発注 2a・2b、AC03 と同じ unit の分け方】未確認の印: AC03 の same・中身違い、undecidable（手元の版があるとき）、同じ報の fragment の食い違いで付ける印と、P3-VM-D-MISSING=A の (3) で時刻の無い版を時刻の読める報で置き換えたときに付ける印を、その系列の記録の 1 項目（後着の報か、置き換えられた時刻の無い版の ReportRef、無ければ null）として state に持ち、保存して復元する。受けた報はまず手元の版と compareVersion で比べ（U-E は AC03 の Serial の例外を当てた後の判定で、以下の newer・same もそれを指す）、newer なら印の有無や中身によらず採用を判定する。印の外し方は印の ReportRef で 2 つに分かれる: (a) 比べる時刻の読める印（同じ時刻の食い違い）は newer の採用で外す (b) 比べる時刻が空か読めない印（時刻の無い報の印。undecidable の報と、D-MISSING=A の (3) で置き換えられた時刻の無い版）は、その報と後の報との順をどの newer でも確かめられないので、newer を採っても外さない。(b) を外すのは、(i) 取り直し（C16）で dmdata の一覧から正しい順を確かめたとき (ii) その系列の情報が期限か取消で消えたとき、だけ（→ 2026-10-28 午後の作者裁定 P3-REC-D-LIST-FORCE で、取り直しは一覧の順による強制の採用をしない。印は取り直しでは外さず、ふつうの版の比べで取消が採られるまで残りうる〔P3-RECOVERY-001 の AC05 (a)・T14〕）。どちらの印も再送では外さない（再送でも未確認を保つ）。印のある系列に印を付ける報（same で中身違い・undecidable）が来たとき、印と同じ versionKey なら印を書き換えず unchanged、違えば印をその報の ReportRef に書き換える。ただし (b) の印は (a) の印で書き換えない（時刻の無い報の印を失わないため）。同じ報の追加の fragment の採用は、比べる用の Control/DateTime が大きくなっても印を外さない（津波の観測は P4-NOTICE-MARK-001 の発注 2でこの採用が無くなり、新しい報の採用で外れる）。印の報の中身は保存しないので、印の報の再送と同じ時刻の別の中身は見分けない（見分けるには中身の指紋が要り、無くて壊れるものが無い）。codec は印の ReportRef を AC01 の共有の関数で確かめ、印の source.subject と operation が系列と同じでなければ invalid。保存の byte に印を入れ、各 unit の上界の式に「系列の数×ReportRef 1 件」を足す（AC08）。印の理由の欄は足さない（印の ReportRef の比べる時刻が空か読めなければ時刻の無い報の印〔(b)〕、読めれば同じ時刻の食い違い〔(a)〕と読める。(a)(b) の外し方もこれで分けるので、欄が無くて壊れるものが無い。理由の型と原文の欠片は K14、メモ §10）。画面へ送る形（view・snapshot の欄）は本契約の外（段 4）。無いと: 再起動で印が消え、先着の版が確定した版として出る（H14「未確認」）。注（K14〔P3-UNREADABLE-MARK-001〕の発注 4 の配送）: U-V の印を付ける hold〔volcano-unit.ts〕は state を差し替えるだけで changes を積まず、印が同じ受信の view に載らず保存・再起動の後に初めて見えたので、印を変えた記録の [before, after] を applied.changes に積む形に直した（呼ぶ 5 か所は変えない。定時の降灰は view に載らないので表示差分にならない、P3-UM-AC19 の (1)）。U-T の hold〔tsunami-unit.ts〕も P3-TSUNAMI-HOLD-MARK-001 で [before, after] を積む形に直した（2026-11-08）。U-R・U-L・U-B・U-M・U-Y・U-N の hold も P3-HOLD-MARK-UNITS-001 で印を付けた記録の [before, after] を積む形に直した",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-persist-premises.md"
@@ -505,7 +505,7 @@
       },
       {
         "id": "P3-VM-AC08",
-        "requirement": "【発注 2a・2b】保存の形と上界: 発注 2a は全 12 unit の schemaVersion を 1 つ上げ（例 p3-seismic-unit-v1→v2）、旧い版を AC05 の一覧に入れる。発注 2b は未確認の印を足す 7 unit をもう 1 つ上げ、2a の版も一覧に入れる（発注 2a の印を足す 5 unit は 2a の 1 回で足りる）。旧い形を読む移行は作らない（作者裁定）。今ある旧い形の読み（移行A1: volcano-unit.ts:1200〜1220・:1350 と nankai-unit.ts:702 の鍵の無い保存、P3-CC-AC05 の tsunami・seismic の codec の鍵の無い保存）は、版を上げると読まれなくなるので消す。U-T の観測の記録には比べる用の Control/DateTime を足して保存する（P3-VM-D-SAME-REPORT=A）。各 unit の上界の式（例 U-Q の同時最大状態 3,979,110 byte、U-N の 258,489 byte、U-E の世代 256 KiB の検査）を ReportRef の約 45 byte と印の分で数え直し、予算を越える unit は報告して止める（予算を変えない。予算の見直しは K11〜K13・③）。新しい形の保存→復元の試験を unit ごとに残す（P3-X-C4）。無いと: 版を上げずに形を変えると、旧い slot を新しい codec が invalid として捨て、Q-VM-RESTORE-NOW と同じく保存されない",
+        "requirement": "【発注 2a・2b】保存の形と上界: 発注 2a は全 12 unit の schemaVersion を 1 つ上げ（例 p3-seismic-unit-v1→v2）、旧い版を AC05 の一覧に入れる。発注 2b は未確認の印を足す 7 unit をもう 1 つ上げ、2a の版も一覧に入れる（発注 2a の印を足す 5 unit は 2a の 1 回で足りる）。旧い形を読む移行は作らない（作者裁定）。今ある旧い形の読み（移行A1: volcano-unit.ts:1200〜1220・:1350 と nankai-unit.ts:702 の鍵の無い保存、P3-CC-AC05 の tsunami・seismic の codec の鍵の無い保存）は、版を上げると読まれなくなるので消す。U-T の観測の記録には比べる用の Control/DateTime を足して保存する（P3-VM-D-SAME-REPORT=A。P4-NOTICE-MARK-001 の発注 2でこの欄をやめた、P4-NMK-AC06 (2)）。各 unit の上界の式（例 U-Q の同時最大状態 3,979,110 byte、U-N の 258,489 byte、U-E の世代 256 KiB の検査）を ReportRef の約 45 byte と印の分で数え直し、予算を越える unit は報告して止める（予算を変えない。予算の見直しは K11〜K13・③）。新しい形の保存→復元の試験を unit ごとに残す（P3-X-C4）。無いと: 版を上げずに形を変えると、旧い slot を新しい codec が invalid として捨て、Q-VM-RESTORE-NOW と同じく保存されない",
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/contracts/p3-order-plan.md",
@@ -564,7 +564,7 @@
           "P3-VM-AC03",
           "P3-VM-AC04"
         ],
-        "behavior": "未確認の印: 比べる時刻と Control/DateTime が同じで中身の違う 2 通（取消と発表を含む）で、先の版が残り印が付き、印が encode→decode で戻り、同じ中身の再送では外れず、印と同じ versionKey の報では印が書き換わらず unchanged、newer の採用で外れる（比べる時刻の読める印。時刻の無い報の印は T02）。津波観測の同じ報の fragment で値が食い違う 2 通でも、先の値が残り印が付く（1 unit の代表と津波観測の fragment で確かめ、ほかの unit は AC08 の往復の試験の中で印の往復だけを見る）"
+        "behavior": "未確認の印: 比べる時刻と Control/DateTime が同じで中身の違う 2 通（取消と発表を含む）で、先の版が残り印が付き、印が encode→decode で戻り、同じ中身の再送では外れず、印と同じ versionKey の報では印が書き換わらず unchanged、newer の採用で外れる（比べる時刻の読める印。時刻の無い報の印は T02）。津波観測の同じ Control/DateTime で中身の違う 2 通でも、先の報が残り印が付く（P4-NOTICE-MARK-001 の発注 2で「同じ報の fragment で値が食い違う」から替えた。1 unit の代表と津波観測で確かめ、ほかの unit は AC08 の往復の試験の中で印の往復だけを見る）"
       },
       {
         "testId": "P3-VM-T04",

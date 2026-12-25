@@ -932,7 +932,7 @@ function r2(out: Out, small: boolean, seed: number): void {
   put41(Date.parse("2011-03-13T17:58:00+09:00"), second.filter((row) => row.grade !== "forecast").map(release));
   const zones = new Map(all.map((row) => [row.coast.code, row]));
   // VTSE51 は 15:21 から 3/12 12:00 まで 20 分ごと、沿岸の観測点を 18:00 までに 191〔上界〕へ増やす〔推測〕。
-  // 版 5 は版 4 の観測点 20102 を code で名指して落とす（観測点は到達の早い順なので先頭ではない）（P3-C5-OBS-MERGE で B が残ることを期待例で見る）。
+  // 版 5 は版 4 の観測点 20102 を code で名指して落とす（観測点は到達の早い順なので先頭ではない）（P3-C5-OBS-MERGE=B の丸ごとの置き換えで消えることを期待例で見る）。
   const coastal = gauges(COASTAL_TYPES, 191, zones, COASTS, 60, [R2_COASTAL_TYPE]);
   // Serial はサンプル（32-39_11_10 が 3）の続き。
   let serial = 4;

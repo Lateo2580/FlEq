@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "185f78ce1f1e32c7bbdda323ded0b352cfe655b8ab50370739e1b3d57ab51154",
+    "sha256": "cd9a7b81f26fe5bf5f193b125ff769f6790ab6dd7e9f7ce1c88bf48749b0e30c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -195,7 +195,7 @@
       },
       {
         "id": "P4-PWT4-AC03",
-        "requirement": "変わらないもの: (1) 報の件数・時刻・headType（P4-PWT-T06 の (atMs, headType) の hash は変わらない）、scenario.ts の R2・R2S の期待例（落とした 20102 が残る・66 区域・期限の格子）(2) byte の長さが変わらないので、P3-DC の容量の試験と AC09 の器の値は変わらない (3) R2 の筋書きの digest（scenario.ts の digestOf、本文の sha256 を含む）は 2 通の本文が変わるので変わる。AC09 の formal の run に前の R2 の digest を渡すと digestMismatch で blocked になる（p3-final-gate.json の formal の命令の purpose）。扱いは P4-PWT4-D-AC09-RETAKE（起草案 B: 本契約の配送では取り直さない）。003 への申し送り: 003 の AC02 (4) の取り直しでは、R2 の FLEQ_DISASTER_DIGEST に歩きの木の readScenario の digest を渡す（前の R2 の digest は合わない）。歩きの場面の run は、AC09 の筋書きで、AC09 の結果の gitHead から reconstruction/src・reconstruction/test/disaster に差分があれば blocked になる（persona-scenes.test.ts:427〜:431）ので、003 の AC02 (4) で取り直すまで AC09 の筋書きの歩きは blocked になる（本契約の配送の前から src の変更で同じ状態）",
+        "requirement": "変わらないもの: (1) 報の件数・時刻・headType（P4-PWT-T06 の (atMs, headType) の hash は変わらない）、scenario.ts の R2・R2S の期待例（落とした 20102 が残る〔P4-NOTICE-MARK-001 の発注 2で「消える」に替えた〕・66 区域・期限の格子）(2) byte の長さが変わらないので、P3-DC の容量の試験と AC09 の器の値は変わらない (3) R2 の筋書きの digest（scenario.ts の digestOf、本文の sha256 を含む）は 2 通の本文が変わるので変わる。AC09 の formal の run に前の R2 の digest を渡すと digestMismatch で blocked になる（p3-final-gate.json の formal の命令の purpose）。扱いは P4-PWT4-D-AC09-RETAKE（起草案 B: 本契約の配送では取り直さない）。003 への申し送り: 003 の AC02 (4) の取り直しでは、R2 の FLEQ_DISASTER_DIGEST に歩きの木の readScenario の digest を渡す（前の R2 の digest は合わない）。歩きの場面の run は、AC09 の筋書きで、AC09 の結果の gitHead から reconstruction/src・reconstruction/test/disaster に差分があれば blocked になる（persona-scenes.test.ts:427〜:431）ので、003 の AC02 (4) で取り直すまで AC09 の筋書きの歩きは blocked になる（本契約の配送の前から src の変更で同じ状態）",
         "evidenceRefs": [
           "reconstruction/test/disaster/scenario.ts",
           "reconstruction/test/final-gate/persona-scenes.test.ts",

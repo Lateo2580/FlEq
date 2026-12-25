@@ -489,16 +489,17 @@ function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandi
   const unchanged = (reason: "duplicate" | "stale", diagnostics: readonly DiagnosticDetails[] = []): Result => ({ changes: [],
     step: { ...idle(state), decisions: [{ subject: candidate.subject, operation: candidate.operation, decision: "unchanged", reason }],
       diagnostics } });
-  // 中身を捨てた記録（取消・失効）と保留の観測は、より新しい報から空の直前として始め直す。同じ時刻の報は比べる中身が無いので、印も付けずに
-  // 捨てる（保留の観測を見える状態に戻さない、P3-EF-AC06 (5)）。
-  const base = existing == null || existing.effective === "cancelled" || existing.effective === "expired" || existing.expiryPending === true
-    ? null : existing;
-  if (existing != null && base == null && !candidate.cancelled && compareVersion(existing.source, candidate.source) === "same") return unchanged("stale");
-  const same = base != null && !candidate.cancelled && sameObservation(base, candidate);
+  // 取消・期限切れの記録は中身を捨てているので、同じ時刻の報は比べられず、印も付けずに捨てる（P3-VM-AC04 の (b) の (ii)）。
+  const retained = existing == null || existing.effective === "cancelled" || existing.effective === "expired" ? null : existing;
+  if (existing != null && retained == null && !candidate.cancelled && compareVersion(existing.source, candidate.source) === "same") return unchanged("stale");
+  // 保留の観測は中身を持つので、同じ時刻の食い違いを比べる（P4-NMK-AC05 (2)）。画面から外れているので、より新しい報は空の直前から始め直す。
+  const matches = retained != null && !candidate.cancelled && sameObservation(retained, candidate);
+  const base = retained?.expiryPending === true ? null : retained;
+  const same = base != null && matches;
   // P4-NMK-AC05 (2): 予報と同じく Control/DateTime で比べ、採った 1 通で丸ごと置き換える。
   const version = stepVersion(existing == null ? null : { version: existing.source, source: existing.source, cancelled: existing.effective === "cancelled" },
     existing?.unconfirmed ?? null, candidate.source, () => candidate.cancelled ? existing?.effective === "cancelled"
-      : same && existing?.source.infoTypeRaw.trim() === candidate.source.infoTypeRaw.trim(), candidate.cancelled);
+      : matches && existing?.source.infoTypeRaw.trim() === candidate.source.infoTypeRaw.trim(), candidate.cancelled);
   if (version.kind === "older" || version.kind === "duplicate") return unchanged(version.kind === "older" ? "stale" : "duplicate");
   if (version.kind === "held") return hold(state, candidate, clock, basis, version.mark, version.missing);
   const now = clock.wallTimeMs;
@@ -510,6 +511,10 @@ function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandi
   // P3-UM-AC04 (4): Serial の読めない版の前後は、中身が同じなら通知しない（Serial だけ違う同じ中身の報）。報を 1 度も知らせていない系列は知らせる。
   const repeated = same && (hasPart(candidate.unreadable ?? undefined, "serial") || hasPart(base.unreadable, "serial"))
     && base.notice?.kinds.includes("report") === true;
+  // P4-NMK-AC05 (6): 発表時刻と報番号が同じ取消の送り直しは、比べる時刻だけを進める。待っている取消の知らせを外さず、もう 1 度は知らせない。
+  const resent = candidate.cancelled && existing?.effective === "cancelled" && candidate.source.serialRaw !== ""
+    && Number(existing.source.serialRaw) === Number(candidate.source.serialRaw)
+    && Date.parse(existing.source.reportDateTimeRaw) === Date.parse(candidate.source.reportDateTimeRaw);
   let next: TsunamiObservationSubject, late = false;
   if (candidate.cancelled) {
     next = { subject: candidate.subject, eventId: candidate.eventId, operation: candidate.operation, family: candidate.family,
@@ -528,7 +533,7 @@ function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandi
   }
   const title = OBSERVATION_TITLE[candidate.family];
   // P3-C5-NOTICE-OBSERVATION=C: 観測は info。forecastEnded のままの採用では作らない（P3-C5-OBS-LIFETIME=A の例外）。
-  const cancel = candidate.cancelled && existing != null && (wasActive || heard(existing.notice))
+  const cancel = candidate.cancelled && !resent && existing != null && (wasActive || heard(existing.notice))
     ? cancelText(candidate.title ?? title, existing.source.reportDateTimeRaw) : null;
   const fresh = candidate.cancelled
     ? cancel != null ? intentsFor(candidate.source, "cancelled", payloadOf(candidate.operation, "cancel", cancel.title, cancel.body, false),
@@ -541,7 +546,7 @@ function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandi
   const informed = forecast == null ? undefined : receiveArrivals(state.forecasts, forecast, candidate);
   const arrived = forecast != null && informed != null && !isDeepStrictEqual(shown(forecast).areas, shown(informed).areas);
   return adopt(state, candidate, clock, basis, { forecasts: informed == null ? state.forecasts : state.forecasts.map((item) => item === forecast ? informed : item), observations, fresh,
-    cancelSubject: candidate.cancelled ? candidate.subject : null,
+    cancelSubject: candidate.cancelled && !resent ? candidate.subject : null,
     semantic: !same || existing?.effective !== next.effective || arrived, changes: [[existing, next, candidate.cancelled ? "cancelled" : late ? "expired" : "ended"], ...arrived ? [[forecast, informed] as const] : []], target: next, facts: cancelledFact(candidate, existing), missing: version.missing, notice,
     emergency: false });
 }
