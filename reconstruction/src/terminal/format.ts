@@ -739,12 +739,12 @@ function plumeHeight({ raw, description, condition }: TerminalValue): string {
 // 対象日と有効期限は、記録と通知（local-bulletins）と同じく日本時間で出す。電文の時差の書き方で日や時刻が通知と食い違わないようにする（P4-TLT-AC06 (1)(2)）。
 const jst = (raw: string): string => new Date(Date.parse(raw) + 9 * 3_600_000).toISOString();
 // P4-TLT-AC06: 見出し文に要点の無い報の 1 行。
-function gistLines(gist: TerminalGist | undefined, reportRaw: string | null, room: number): Line[] {
+function gistLines(gist: TerminalGist | undefined, room: number): Line[] {
   if (gist == null) return [];
   const row = (...items: string[]): Line[] => joined(items.map((item) => [seg(item)]), room);
   switch (gist.kind) {
     case "heat": { const target = jst(gist.targetRaw); return row(`対象日 ${Number(target.slice(5, 7))}月${Number(target.slice(8, 10))}日`); }
-    case "tornado": return row(gist.validRaw == null ? "有効期限（読めず）" : `有効期限 ${arrivalText(jst(gist.validRaw), reportRaw == null ? null : jst(reportRaw))}`);
+    case "tornado": return row(gist.validRaw == null ? "有効期限（読めず）" : `有効期限 ${arrivalText(jst(gist.validRaw), jst(gist.reportRaw))}`);
     case "plume": {
       const direction = halfAlnum(gist.direction ?? "");
       return row(...gist.height == null ? [] : [`噴煙 ${plumeHeight(gist.height)}`], ...direction === "" ? [] : [direction.startsWith("流向") ? direction : `流向 ${direction}`]);
@@ -798,7 +798,7 @@ function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx,
     : listTable(null, national.rows.map((row) => ({ label: seg(row.label), rest: seg(row.label, "dim"), items: row.areas.map((area) => [seg(area)]) })), 0, ctx.body),
     ...national.others === 0 ? [] : [line(seg(`ほか ${national.others} 予報区は FlEq で処理していません`, "dim"))]];
   return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles,
-    { summary: nationwide ?? [...reason, ...sentences, ...gistLines(report.gist, head.reportDateTimeRaw, ctx.body), ...riskLines(report.riskRows, ctx.body), ...typhoonLines(report.probability, ctx.body), ...releases, ...activity], tables, supplement: [...supplement, ...towns], tail: footer(office, null, mark), recap: [] }, ctx);
+    { summary: nationwide ?? [...reason, ...sentences, ...gistLines(report.gist, ctx.body), ...riskLines(report.riskRows, ctx.body), ...typhoonLines(report.probability, ctx.body), ...releases, ...activity], tables, supplement: [...supplement, ...towns], tail: footer(office, null, mark), recap: [] }, ctx);
 }
 // P3-TL10-AC01 (5)・spec §5.4 の図: 降灰予報（定時）のまとまり。帯は 1 報目の題名と印と「 N火山」、段は最も重い段、帯の下に各報の対象を 1 行ずつと末尾の行。
 // 見出し文・段の理由の行・区切りの罫線は出さない。

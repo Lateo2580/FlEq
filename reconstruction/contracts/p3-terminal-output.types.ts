@@ -61,7 +61,7 @@ export type TerminalTsunamiStation = Readonly<{
 // plume は火口上の高さと流向（要素が無ければ null）。typhoon は実況の種類・大きさ・強さ・位置のうち在る物をこの順に。
 export type TerminalGist =
   | Readonly<{ kind: "heat"; targetRaw: string }>
-  | Readonly<{ kind: "tornado"; validRaw: string | null }>
+  | Readonly<{ kind: "tornado"; validRaw: string | null; reportRaw: string }>
   | Readonly<{ kind: "plume"; height: TerminalValue | null; direction: string | null }>
   | Readonly<{ kind: "typhoon"; parts: readonly string[] }>;
 

@@ -355,7 +355,8 @@ function gistOf(material: DecodedMaterial, body: XmlElement | null): TerminalGis
     if (tornadoReleased(heading, body)) return null;
     const nodes = children(heading, "ValidDateTime"), raw = nodes.length === 1 ? scalar(nodes[0]) : null;
     // 発表時刻より後でない期限は、記録（local-bulletins.ts）と同じく読めない期限にする。
-    return { kind: "tornado", validRaw: raw != null && validReportDateTime(raw) && Date.parse(raw) > Date.parse(material.reportDateTimeRaw) ? raw : null };
+    // 日をまたぐかは、確かめ済みの発表時刻と比べる。head の字は読めない事があり、端末の組み立てが止まる。
+    return { kind: "tornado", reportRaw: material.reportDateTimeRaw, validRaw: raw != null && validReportDateTime(raw) && Date.parse(raw) > Date.parse(material.reportDateTimeRaw) ? raw : null };
   }
   if (headType === "VFVO52") {
     const plume = first(first(body, "VolcanoObservation"), "ColorPlume"), height = value(first(plume, "PlumeHeightAboveCrater")), direction = read(plume, "PlumeDirection") || null;

@@ -112,6 +112,8 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
     expect(gist(TORNADO, "U-M", expiry("2014-02-12T05:30:00Z"))).toEqual(["有効期限 14:30"]);
     expect(gist(TORNADO, "U-M", expiry("2014-02-12T15:10:00Z"))).toEqual(["有効期限 13日 00:10"]);
     expect(gist(TORNADO, "U-M", (xml) => swap(/<ReportDateTime>[^<]*/, "<ReportDateTime>2014-02-11T23:19:00Z")(expiry("2014-02-12T05:30:00Z")(xml)))).toEqual(["有効期限 14:30"]);
+    // 実不具合の再発防止: 名前空間の違う、読めない発表時刻が前に在っても、1 行も同じ束の報も消えない。
+    expect(gist(TORNADO, "U-M", swap("<ReportDateTime>", '<x:ReportDateTime xmlns:x="urn:extension">不明</x:ReportDateTime><ReportDateTime>'))).toEqual(["有効期限 14:30"]);
     for (const raw of ["不明", "2014-02-12T13:19:00+09:00"]) expect(gist(TORNADO, "U-M", expiry(raw)), raw).toEqual(["有効期限（読めず）"]);
     expect(gist(TORNADO, "U-M", swap(/<ValidDateTime>[^<]*<\/ValidDateTime>/, ""))).toEqual(["有効期限（読めず）"]);
     expect(gist("synthetic_VPHW50_tokyo_release.xml", "U-M")).toEqual([]);
