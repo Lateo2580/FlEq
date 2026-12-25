@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "0ed6a64f1d42c38cb0e546ebd31f049cb53891fe16abceeb2c59a47a1004b53a",
+    "sha256": "1594fd8f9bed47ade590745856ea79190c2bc70a96169ad5c649cb4217fad027",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -148,7 +148,7 @@
     "contractId": "P4-NOTICE-COMMAND-001",
     "mode": "implementation",
     "objective": "音とデスクトップ通知の道具と、その前の待ちを直す。保存が遅い時に、続報が重なっても最初の音を 1 秒で出し、鳴らさない設定の通知を重い音の前に並べない。起動の時の音の確かめが失敗しても次の通知で試し、止まらない音の道具は 1 秒で強く止める。使えない道具は端末の notify の一覧に「使用不可」と出す。発注は 4 つで、この順に入れる。発注 1: 試験だけ（P5-45・P5-15、AC07）。発注 2: 道具（P6-14・P6-21・P6-22、AC03〜AC05）。P6-14 だけを先に入れない（止まらない道具が残る間、使えると書いたまま音が出ない）。発注 3: 待ち（P3-9・P6-16a、AC01・AC02）。発注 4: 動きを変えずに減らす（P6-43、AC06）。前提: P4-REPORT-FAULT-001 の発注 1（場所どうしの返事が重なる順の試験、P5-39）が入った後の木で書く。保存の形と、画面へ送る値の形は変えない。",
-    "baseOid": "unassigned",
+    "baseOid": "ec6192ea81ac359dc8bb5b957662a59e40caa9b2",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
