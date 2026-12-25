@@ -15,7 +15,7 @@ const responses = [
   '5: The B03 discriminated ws/rest/replay input assigns WS evidence from the envelope, REST evidence from the listing item (head.test, control.status) and notProvided for replay; origin remains independent.',
   '6: leafValues converts NFKC numeric text, whitespace empty, and condition lower/upper ranges while keeping raw strings and XML attributes.',
   '7: A rejected result carries three-source evidence, reason, inputId and byte counts; only the reason and input identity reach the diagnostic file (persistent-diagnostic-sink.ts). Line <=8192 bytes and queue <=256 entries/1MiB are tested in checkpoint-shutdown/diagnostic.test.ts.',
-  '8: Corpus expected and actual are independent, including document dates and headType; Evidence/WindSpeed expects xmlInvalid. An all-rejected stub must produce 305 differences.',
+  `8: Corpus expected and actual are independent, including document dates and headType; Evidence/WindSpeed expects xmlInvalid. An all-rejected stub must produce ${comparisons.length - 1} differences.`,
   '9: Test helper sends actual ParserMailboxItem and ParserMailboxResult through MessageChannel; records both deliveries. Metadata/SpecialValue includes actual extraction; routing has its own stage; null stages have explicit reasons.',
   '10: Spies count base64 Buffer decode and gunzip/unzip; parseTimes.endedMs shows whether the tree was built (P3-WL2-T03); every byte/structure boundary tests -1/exact/+1 and no tree on excess. All 180 source-value/presence combinations include resolved operation expectations; broken XML/expanded excess preserve unobserved-source omission.',
   '11: Status normalization uses Map allowlists, tested with toString/__proto__/constructor in envelope and document.',
@@ -42,7 +42,7 @@ const notes = `# P1 review corrections\n\n${responses.map(x => '- ' + x).join('\
   '- Measurement: decodeMaterial measures metadata extraction; the test helper adds one leafValues call to metadataSpecialValueMs and measures familyFor as domainExtractionMs, which stays null in the product. No M01-M18 semantic reducer/aggregation is implemented in P1.\n' +
   '- Node count is element count; text limit sums direct text within each element, ignoring comments and retaining CDATA characters.\n\n' +
   '## Tree builder\n\n' +
-  'fast-xml-parser is used only for XMLValidator. The tree builder keeps child order, whitespace, leading zeroes and fullwidth raw strings, and keeps element and attribute names as written (P4-DP-AC01). XML tree is reused; no shadow parse.\n\n' +
+  'fast-xml-parser is used only for XMLValidator. The tree builder keeps child order, whitespace, leading zeroes and fullwidth raw strings, and keeps element and attribute names as written, except that an element name ends at the first whitespace character of any kind, including non-XML whitespace such as U+FEFF; the same whitespace inside the attribute list is rejected as xmlInvalid (P4-DP-AC01). XML tree is reused; no shadow parse.\n\n' +
   '- Entities: a CDATA section becomes one literal text node and is not joined with the text around it. The tree builder uses the same xmlValue decoder as the scan for normal text/attributes inside Report, never CDATA.\n' +
   '- Counting: Unicode code points after one expansion of decimal/hex references and amp/lt/gt/apos/quot; XML 1.0 Char is enforced, unknown entities rejected, adjacent direct text accumulated across comments/processing instructions/CDATA, CDATA counted literally.\n\n' +
   '## Reasons\n\n' +
