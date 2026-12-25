@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6f16239104aeaf667f3ab6ea26df459ebcf16dd3",
-    "sha256": "7c84a3e6e47281884e76288c9d5a45b6c8a4678563e64de5bda451f8ac22faa7",
+    "sha256": "1eb7809339f7b7088dbcbc41526beef074caaf94b3f75550137b9fba1a6d0e1c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -200,9 +200,9 @@
     ],
     "publicFunctions": [
       "RuntimeCompositionRoot.ownerFailed の戻りを void から ClockReading | null にする（初めて止めた呼び出しだけが止めた時の読みを返す）。呼び手は host.ts:121 と試験で、試験は戻りを使わない",
-      "TerminalSink（output.ts）に ownerStopped(fromWallMs: number): void を足す",
+      "TerminalSink（output.ts）に ownerStopped(fromWallMs: number): void を足す（P4-REPORT-FAULT-001 で、停止・無応答・戻りを受ける ownerNotice(item) に置き換えた。下の AC・試験の ownerStopped の呼び出しも同じ）",
       "TerminalOptions（output.ts）に sound?: (asset: string) => Promise<void> を足す（試験で差し替える口、既定は soundNotice）",
-      "TerminalNotice（format.ts）に { kind: \"ownerStopped\"; fromWallMs: number } を足す",
+      "TerminalNotice（format.ts）に { kind: \"ownerStopped\"; fromWallMs: number } を足す（P4-REPORT-FAULT-001 で { kind: \"owner\"; notice } に置き換えた）",
       "adapter.ts に soundNotice(asset: string): Promise<void> を足し、末尾の export { soundNotice } で export する（export function・export const にしない。P1-T04 が数える）",
       "ほかの export・helper・定数・型・timer・設定・診断の reason は足さない。OwnerRequest・OwnerReply・DisplayWorkerView・NotificationResult・NotificationSettings・CompositionOptions の形は変えない"
     ],

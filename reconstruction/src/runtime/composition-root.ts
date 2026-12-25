@@ -761,7 +761,7 @@ class RuntimeCompositionRoot {
     if (this.state.shutdown.stage !== "running") return false;
     const place = placeOfHeadType(headType);
     const monitor = this.monitors[place];
-    if (!monitor.stopped && monitor.judged !== "unresponsive" && (monitor.refused == null || monitor.judged === "healthy")) return false;
+    if (!monitor.stopped && monitor.unresponsive == null) return false;
     if (monitor.refused != null) monitor.refused += 1;
     else {
       monitor.refused = 0;

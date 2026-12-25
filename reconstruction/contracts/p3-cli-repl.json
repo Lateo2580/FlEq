@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4f5e9d3076a9fea28f9dfcd04e682c9b9430cce",
-    "sha256": "f20024ae605843accdfc7cfa36cc29f46505ca1d3dac591f13f581cb37513d3a",
+    "sha256": "3c24cd22454ee6061daf878e666141f708e81c30bbfc5cd696f89e06ceec21a2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -419,13 +419,13 @@
       {
         "id": "P3-CLI-D-O3-PROMPT",
         "kind": "統合担当",
-        "A": "【発注 3】入力の行（readline の prompt）は、TTY なら TerminalControl.promptLabel（時計の形を渡す）の文字を当て、TTY でなければ『FlEq> 』のまま（旧築 src/ui/repl.ts:302）。prompt を呼ぶ前に必ず setPrompt で当てる。TTY のときだけ 1 秒ごとの timer で文字を作って setPrompt で当て、前に書いた文字と違い・command が走っていず・入力中の文字が空で・端末の書き出しの列が空のときだけ readline.prompt() で書き直す（急ぐ側の owner が止まったときの 1 回は、入力中の文字があっても書き直す。AC23）",
+        "A": "【発注 3】入力の行（readline の prompt）は、TTY なら TerminalControl.promptLabel（時計の形を渡す）の文字を当て、TTY でなければ『FlEq> 』のまま（旧築 src/ui/repl.ts:302）。prompt を呼ぶ前に必ず setPrompt で当てる。TTY のときだけ 1 秒ごとの timer で文字を作って setPrompt で当て、前に書いた文字と違い・command が走っていず・入力中の文字が空で・端末の書き出しの列が空のときだけ readline.prompt() で書き直す（入力の行に出す停止・無応答が替わったときの 1 回は、入力中の文字があっても書き直す。AC23）",
         "B": "書き直しは command の後と電文のブロックの後だけにする（1 秒ごとに書き直さない）",
         "recommended": "A",
         "provisional": "A",
         "status": "確定（統合担当、2026-11-03 発注 3 の起草）",
         "ruling": "起草時に推奨で確定（統合担当）",
-        "reason": "spec cli-terminal-output §6.1 は切れている間を入力の行で目立たせ、繋がり直したら元に戻すとし（:447）、時計の形 elapsed・clock は秒で進む（旧築も 1 秒ごとに書き直した、src/ui/repl.ts:127）。B は何も届かない間、切れた印も時計も変わらない。入力中の文字が空のときだけ（急ぐ側の owner が止まったときの 1 回を除く）にするのは旧築と同じで、打っている途中と日本語の変換の途中の行を崩さないため（:130）。列が空のときだけにするのは、詰まった端末で書き直しの行が 1 秒に 1 つ列に溜まり、P3-TO-D-DROP が古い電文の単位から押し出すのを避けるため。setPrompt は入力中でも当てるのは、電文のブロックの後に端末が書き直す入力の行が readline.getPrompt() を読むため（output.ts の promptOf）"
+        "reason": "spec cli-terminal-output §6.1 は切れている間を入力の行で目立たせ、繋がり直したら元に戻すとし（:447）、時計の形 elapsed・clock は秒で進む（旧築も 1 秒ごとに書き直した、src/ui/repl.ts:127）。B は何も届かない間、切れた印も時計も変わらない。入力中の文字が空のときだけ（入力の行に出す停止・無応答が替わったときの 1 回を除く）にするのは旧築と同じで、打っている途中と日本語の変換の途中の行を崩さないため（:130）。列が空のときだけにするのは、詰まった端末で書き直しの行が 1 秒に 1 つ列に溜まり、P3-TO-D-DROP が古い電文の単位から押し出すのを避けるため。setPrompt は入力中でも当てるのは、電文のブロックの後に端末が書き直す入力の行が readline.getPrompt() を読むため（output.ts の promptOf）"
       },
       {
         "id": "P3-CLI-D-O3-CONN",
@@ -1508,7 +1508,7 @@
       "【発注 3】新しい file（repl-terminal.ts）の export は末尾の export { … } にまとめる（P1-T04 が src の export function・export const を数える）。reconstruction の vitest は全件（reconstruction/test/parser-boundary を含む）を回し、--sequence.shuffle を付けた回も 1 回通す",
       "【発注 3】git diff --stat と git diff で、repl.ts の行の数が変わるのは :425 より後だけ、cli.ts・notification-gate.ts・p3-cli-repl.types.ts の行の数が変わらないこと、settings.ts の行の数が変わるのは :152 より後だけ、他の契約が引く行のうち中身が変わるのは cli.ts:362 だけであることを示す（P3-CLI-D-O3-LINES）",
       "【発注 3】作者の 3 分岐は裁定済み（2026-11-03 夜、Q-CLI-O3-AUTHOR の (4)〜(6)）: P3-CLI-D-O3-CLOCK=B（推奨と違う。ifNotChosen の直しは条文に当てた）、P3-CLI-D-O3-SUMMARY-OFF=A、P3-CLI-D-O3-SUMMARY-SAVE=A",
-      "【発注 3】残存リスク: (1) TTY でない起動（パイプ・systemd の標準出力）では、入力の行に時計も切断の印も出ない（旧築と同じ） (2) 入力中の文字がある間は入力の行を書き直さない（急ぐ側の owner が止まったときの 1 回を除く）ので、打ちかけのまま置くと時計と切断の印が止まって見える（次の電文のブロックの後か、Enter の後に新しい文字になる。旧築と同じ） (3) 端末が詰まっている間は入力の行を書き直さない (4) summary on の間隔の変更は次の区切りから効く（C19 の P3-TO-D-SUMMARY。旧築はその時から数え直した） (5) P3-CLI-D-O3-SUMMARY-SAVE=A で、REPL の summary on は再起動で消える（旧築と同じ） (6) 発注 2 の配送から本発注の配送までの間、tips の 1 つが『mute だけを入力すると、いまミュート中かどうかと残り時間を確認できます。』と案内し、従うと時間の制限なしの mute になる（AC27 (6) で直す）"
+      "【発注 3】残存リスク: (1) TTY でない起動（パイプ・systemd の標準出力）では、入力の行に時計も切断の印も出ない（旧築と同じ） (2) 入力中の文字がある間は入力の行を書き直さない（入力の行に出す停止・無応答が替わったときの 1 回を除く）ので、打ちかけのまま置くと時計と切断の印が止まって見える（次の電文のブロックの後か、Enter の後に新しい文字になる。旧築と同じ） (3) 端末が詰まっている間は入力の行を書き直さない (4) summary on の間隔の変更は次の区切りから効く（C19 の P3-TO-D-SUMMARY。旧築はその時から数え直した） (5) P3-CLI-D-O3-SUMMARY-SAVE=A で、REPL の summary on は再起動で消える（旧築と同じ） (6) 発注 2 の配送から本発注の配送までの間、tips の 1 つが『mute だけを入力すると、いまミュート中かどうかと残り時間を確認できます。』と案内し、従うと時間の制限なしの mute になる（AC27 (6) で直す）"
     ],
     "unresolvedQuestions": []
   }

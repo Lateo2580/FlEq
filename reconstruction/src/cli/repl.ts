@@ -474,7 +474,7 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
   const ticker = tty ? setInterval(() => {
     if (closed) return;
     const text = label(), changed = faultNow() !== writtenFault;
-    readline.setPrompt(text); owed ||= changed || text !== written;
+    readline.setPrompt(text); owed ||= changed || text !== written; if (changed) writtenFault = undefined; // 書き直しを見送っても、当てた字は次に列へ積む物（帯など）が画面に書く
     if (owed && running === 0 && (readline.line === "" || changed) && options.drained()) show(text);
   }, 1_000) : null;
   ticker?.unref();

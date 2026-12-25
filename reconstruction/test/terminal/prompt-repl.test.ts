@@ -71,7 +71,7 @@ describe("P3-TP-T12 受入条件 見送った書き直し", () => {
   });
 });
 
-// 出た字を端末の画面にする: readline の使う制御の列（CSI の G・A・B・C・D・J）と改行・折り返しだけを読む。全角は 2 つの升（後ろは空）。
+// 出た字を端末の画面にする: readline の使う制御の列（CSI の G・A・B・C・D・J・K）と改行・折り返しだけを読む。全角は 2 つの升（後ろは空）。
 function screenOf(columns: number) {
   const rows: string[][] = [[]];
   let row = 0, col = 0;
@@ -84,6 +84,7 @@ function screenOf(columns: number) {
         else if (code === "B") row += by;
         else if (code === "C") col += by;
         else if (code === "D") col = Math.max(0, col - by);
+        else if (code === "K") rows[row].length = Math.min(rows[row].length, col);
         else if (code === "J") { rows.length = row + 1; rows[row].length = Math.min(rows[row].length, col); }
         else if (code != null) throw new Error(`CSI ${code}`);
         else if (char === "\r") col = 0;
@@ -361,6 +362,28 @@ describe("P4-OSS-T06 受入条件 停止と打ちかけの入力の行", () => {
     t.type("ab");
     t.release();
     expect(t.shown.raw).toContain("件の表示を省きました");
+    const before = t.shown.raw.length;
+    vi.advanceTimersByTime(10_000);
+    expect(times(t.shown.raw.slice(before), "FlEq [")).toBe(1);
+    expect(t.last()[0]).toMatch(/^FlEq \[[●○] 21:12:\d\d\]> ab$/);
+    await t.end();
+  });
+
+  it("P4-RF-T08 書き出しが詰まっている間に無応答が出て戻っても、戻りの帯が書いた「緊急無応答」の行を、流れた後に 1 回書き直す", async () => {
+    const t = start();
+    t.type("ab");
+    vi.advanceTimersByTime(500);
+    t.shown.held = true;
+    t.output.line("待ちの行");
+    t.faults([{ place: "urgent", kind: "unresponsive", fromWallMs: at12 }]);
+    t.output.sink.ownerNotice({ place: "urgent", kind: "unresponsive", fromWallMs: at12 });
+    vi.advanceTimersByTime(2_000);
+    t.faults([]);
+    t.output.sink.ownerNotice({ place: "urgent", kind: "responded", fromWallMs: at12, toWallMs: at(21, 13, 30) });
+    vi.advanceTimersByTime(2_000);
+    t.release();
+    // 場面の確かめ: 戻りの帯の後の行は、帯を積んだ時の「緊急無応答」。
+    expect([t.shown.raw.includes("処理の応答が戻りました"), t.last()[0]]).toEqual([true, `${URGENT_HUNG}ab`]);
     const before = t.shown.raw.length;
     vi.advanceTimersByTime(10_000);
     expect(times(t.shown.raw.slice(before), "FlEq [")).toBe(1);

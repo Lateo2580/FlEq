@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2b19e7dc1278adf410b40c1e0babb5b8e1dda5f3",
-    "sha256": "67315e564b83cdf22afd357d0f2e26ee85c98f1fbfc9ecb3b1693199a08d5492",
+    "sha256": "4e5f2bbde211d44aa4b3f39f6e452bffb5c22213096a2023638a296be9ad9109",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -243,7 +243,7 @@
       "reconstruction/contracts/p3-cli-repl.types.ts#HostStatus"
     ],
     "publicFunctions": [
-      "HostStatus に任意の欄を 1 つ足す（P4-REPORT-FAULT-001 で、止まった場所と応答しない場所の一覧 ownerFaults に置き換えた）。HostCommandPort・TerminalSink（ownerStopped を含む）・TerminalControl の promptLabel・PromptForms・runRepl の引数と戻りの形は変えない"
+      "HostStatus に任意の欄を 1 つ足す（P4-REPORT-FAULT-001 で、止まった場所と応答しない場所の一覧 ownerFaults に置き換えた）。HostCommandPort・TerminalSink（ownerStopped を含む。P4-REPORT-FAULT-001 で ownerNotice に置き換えた）・TerminalControl の promptLabel・PromptForms・runRepl の引数と戻りの形は変えない"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -352,7 +352,7 @@
       },
       {
         "id": "P4-OSS-AC08",
-        "requirement": "最小実装・最小テスト: 足す仕組みは 2 つ。HostStatus の任意の欄 ownerFaults（止まった場所と応答しない場所の一覧。急ぐ側の owner の分は、止まった壁時計の時刻。P4-REPORT-FAULT-001 で 1 つの時刻から一覧にした）と、REPL の中の「停止を反映した字をもう書いたか」の印（無いと: 打ちかけの間、毎秒書き直すか、1 度も書き直さない）。入力の行と status はどちらもこの欄を読む（無いと: 端末と REPL が別々に時刻を覚え、attach の前の停止を片方が落とす）。任意にするのは、HostStatus を組む既存の試験を変えないため（同じ型の dropCounts と同じ扱い）。新しい timer・設定・診断の reason・色の役目・export を足さない。試験は testMapping の 6 本だけで、既存の試験の期待は変えない",
+        "requirement": "最小実装・最小テスト: 足す仕組みは 2 つ。HostStatus の任意の欄 ownerFaults（止まった場所と応答しない場所の一覧。急ぐ側の owner の分は、止まった壁時計の時刻。P4-REPORT-FAULT-001 で 1 つの時刻から一覧にした）と、REPL の中の「停止を反映した字をもう書いたか」の印（P4-REPORT-FAULT-001 で、入力の行に最後に書いた停止・無応答の値に置き換えた。無いと: 打ちかけの間、毎秒書き直すか、1 度も書き直さない）。入力の行と status はどちらもこの欄を読む（無いと: 端末と REPL が別々に時刻を覚え、attach の前の停止を片方が落とす）。任意にするのは、HostStatus を組む既存の試験を変えないため（同じ型の dropCounts と同じ扱い）。新しい timer・設定・診断の reason・色の役目・export を足さない。試験は testMapping の 6 本だけで、既存の試験の期待は変えない",
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/contracts/p3-cli-repl.types.ts"

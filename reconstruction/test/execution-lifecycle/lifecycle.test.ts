@@ -184,15 +184,14 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
       expect(notices).toEqual([hung(1)]);
       await run(32, 60);
       expect(notices).toEqual([hung(1)]);
-      expect(l.root.refuseInput("refused-1", "VPWW57", l.now)).toBe(true);
-      // 期限の返信だけが来て滞留に下がる: 入力はまだ断り、戻ったとは知らせない。
+      // 期限の返信だけが来て滞留に下がる: 無応答の間に断った入力が無くても、次の入力をまだ断り、戻ったとは知らせない。
       stop();
       const input = l.h.hold((place, reply) => quiet(place) && reply.kind === "inputDone");
       l.h.release((_place, reply) => reply.kind !== "inputDone");
       await l.h.settle();
       await run(60, 62);
       expect(l.shown.at(-1)?.state).toBe("stalled");
-      expect([l.root.refuseInput("refused-2", "VPWW57", l.now), notices, responded()]).toEqual([true, [hung(1)], []]);
+      expect([l.root.refuseInput("refused", "VPWW57", l.now), notices, responded()]).toEqual([true, [hung(1)], []]);
       input();
       l.h.release();
       await l.h.settle();
