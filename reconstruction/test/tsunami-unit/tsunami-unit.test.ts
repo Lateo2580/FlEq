@@ -979,7 +979,7 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
       station(refused.state, "39999")]).toEqual(["1", kept, undefined]);
     expect(notices(refused.state).map((item) => [item.channel, item.payload, item.priorityGroup, JSON.parse(item.id).at(4), JSON.parse(item.id).at(-1)]))
       .toEqual((["desktop", "sound"] as const).map((channel) => [channel, expect.objectContaining({ level: "info",
-        title: "【処理できていません】沖合の津波観測に関する情報（09:03 発表）", body: "容量の上限のため、この報を処理できていません。" }),
+        title: "【処理できず】沖合の津波観測に関する情報（09:03 発表）", body: "保持できる量の上限に達したため、この情報を処理できませんでした。" }),
       "other", at(3).wallTimeMs, OBS_SUBJECT]));
     // 訓練: 詰め物は通常の運用の観測、対象は training の観測 1 件（training の受信は通常の記録を退去させず、対象は自分を退去させない）。
     const mixed = receive(observed(emptyState(), 11), vtse52(11, 1, 1, span(11), { operation: "training" }), at(1)).state;
@@ -987,7 +987,7 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     const drill = receive(mixed, vtse52(11, 3, 2, [...span(11), { code: "39999" }], { operation: "training" }), at(3));
     expect(changed(drill).decision).toBe("capacityExceeded");
     expect(drill.state.intents.filter((item) => item.subject === "training/capacityRejected").map((item) => [item.channel, item.payload.title]))
-      .toEqual([["desktop", "【訓練】【処理できていません】沖合の津波観測に関する情報（09:03 発表）"]]);
+      .toEqual([["desktop", "【訓練】【処理できず】沖合の津波観測に関する情報（09:03 発表）"]]);
   });
 
   it("P3-UTON-T03 contractBoundary / AC02・AC03: observation and forecast rejections share one mark and keep separate ids", () => {
@@ -1004,11 +1004,11 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     // 1 件目と同じ bytes の報をもう一度断る。2 回は ReportDateTime も同じなので、5 つ目は各回の受信の時計の値でなければ一致してしまう。
     const resent = receive(lapsed.state, vtse52(0, 3, 2, grow(2, "39999")), at(7)).state;
     expect(notices(resent).map((item) => item.payload.title))
-      .toEqual(["【処理できていません】沖合の津波観測に関する情報（09:03 発表）", "【処理できていません】沖合の津波観測に関する情報（09:03 発表）"]);
+      .toEqual(["【処理できず】沖合の津波観測に関する情報（09:03 発表）", "【処理できず】沖合の津波観測に関する情報（09:03 発表）"]);
     const [once, twice] = [desktopId(refused), desktopId(resent)];
     expect(once.slice(0, 2).concat(once.slice(3))).toEqual(["U-T", FAIL, "desktop", at(3).wallTimeMs, OBS_SUBJECT]);
     expect(twice).toEqual([...once.slice(0, 4), at(7).wallTimeMs, OBS_SUBJECT]);
-    // (b) 予報の津波警報の【処理できていません】がある間の観測の拒否は作らず、warning の通知は残る。
+    // (b) 予報の津波警報の【処理できず】がある間の観測の拒否は作らず、warning の通知は残る。
     const warned = receive(full, warning(3), at(3)).state;
     expect(notices(warned).map((item) => item.payload.level)).toEqual(["warning", "warning"]);
     expect(notices(receive(warned, vtse52(0, 4, 2, grow(2, "39999")), at(4)).state)).toEqual(notices(warned));
@@ -1066,14 +1066,14 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
   it("P3-CC-T05 contractBoundary / AC03(2)・AC04(3): without room for the mark only the desktop title changes, without room for that nothing", () => {
     const pending = (state: TsunamiUnitState) => state.intents.filter((item) => item.disposition === "pending")
       .map((item) => [item.id, item.channel, item.payload.title, item.expiresAt]);
-    // 印（ReportRef 1 つ、約 300 byte）は入らず、title の『【09:00 発表】』（18 byte）は入る。
+    // 印（ReportRef 1 つ、約 300 byte）は入らず、title の『【09:00 発表・遅れて通知】』（36 byte）は入る。
     const tight = crowd(first(), 100);
     const step = receive(tight, report(3, areas(300)), at(3));
     expect(changed(step)).toEqual({ subject: CC, operation: "normal", decision: "capacityExceeded" });
     expect(step.state.forecasts).toBe(tight.forecasts);
     expect(step.confirmationEvidence).toEqual([{ source: "capacityExceeded", scopes: [{ unit: "U-T", operation: "normal", kind: "unit" }] }]);
     expect(pending(step.state)).toEqual(pending(tight).map(([id, channel, title, expiresAt]) =>
-      [id, channel, channel === "desktop" ? `【09:00 発表】${title}` : title, expiresAt]));
+      [id, channel, channel === "desktop" ? `【09:00 発表・遅れて通知】${title}` : title, expiresAt]));
     const full = crowd(first(), 5);
     expect(receive(full, report(3, areas(300)), at(3)).state).toBe(full);
   });

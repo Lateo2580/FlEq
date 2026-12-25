@@ -230,13 +230,13 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
       item.payload.body]);
     expect([expired.state.currents.map((item) => [item.subject, item.effective, item.retainUntil]), notice(expired),
       expired.displayChanges.map((item) => [item.subject, item.after])]).toEqual([[[SUBJECT, "expired", T0 + RETAIN + 6 * HOUR]],
-      [["desktop", "expired", "info", "[期限切れ] ○○川上流氾濫危険情報", "○○川上流の洪水予報は36時間続報がなく、現況を確認できません"]], [[SUBJECT, null]]]);
+      [["desktop", "expired", "info", "[続報なし] ○○川上流氾濫危険情報", "○○川上流の洪水予報は36時間続報がなく、現況を確認できません"]], [[SUBJECT, null]]]);
     expect(pending(expired.state)).toEqual(expired.intents);
     // areaName が空の本文、training/test の前置き、復元の後の期限切れの回収。
     const blank = send(emptyState(), F.level4, withoutZone).state;
     expect(notice(tick(blank, T0 + RETAIN))[0][4]).toBe("この洪水予報は36時間続報がなく、現況を確認できません");
     expect(["訓練", "試験"].map((mark) => notice(tick(send(emptyState(), F.level4, status(mark)).state, T0 + RETAIN))[0].slice(0, 4))).toEqual([
-      ["desktop", "expired", "info", "【訓練】[期限切れ] ○○川上流氾濫危険情報"], ["desktop", "expired", "info", "【試験】[期限切れ] ○○川上流氾濫危険情報"]]);
+      ["desktop", "expired", "info", "【訓練】[続報なし] ○○川上流氾濫危険情報"], ["desktop", "expired", "info", "【試験】[続報なし] ○○川上流氾濫危険情報"]]);
     const restored = reduceFloodUnit(emptyState(), { kind: "restore", persisted: floodUnitCodec.encode(first.state), clock: clock(T0 + RETAIN + 1) });
     expect([restored.intents, recordOf(restored.state)?.effective]).toEqual([[], "active"]);
     expect(notice(tick(restored.state, T0 + RETAIN + 2)).map((item) => item[1])).toEqual(["expired"]);

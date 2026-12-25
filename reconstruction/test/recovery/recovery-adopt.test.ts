@@ -156,7 +156,7 @@ describe("P3-REC-T15 acceptance: the adopt step (AC06 (a)(b), AC07, AC10)", () =
     expect(info.map((intent) => intent.id)).toEqual([`U-T:normal/unreadable:recovery:${adopted.recoveryId}:desktop`,
       `U-T:normal/unreadable:recovery:${adopted.recoveryId}:sound`]);
     expect(info.map((intent) => [intent.payload.level, intent.payload.title, intent.priorityGroup]))
-      .toEqual([["info", "津波の情報（読めない報）を受信", "other"], ["info", "津波の情報（読めない報）を受信", "other"]]);
+      .toEqual([["info", "津波の情報（処理できなかった情報）を受信", "other"], ["info", "津波の情報（処理できなかった情報）を受信", "other"]]);
     expect([t.whole("U-T"), t.progress()]).toEqual(["unreadableReport", { unit: "U-T", state: "unsatisfied", reason: "notAdopted" }]);
     expect(tsunamiUnitCodec.decode(tsunamiUnitCodec.encode(t.h.unit("U-T")))).toMatchObject({ kind: "restored",
       state: { intents: t.h.unit("U-T").intents } });

@@ -439,7 +439,7 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     expect(refused.state.earthquakes).toBe(full.earthquakes);
     // 最大震度 4 の訓練報なので、training の warning の失敗警報が desktop だけに 1 件入る。
     expect(refused.intents.map((item) => [item.subject, item.channel, item.payload.level])).toEqual([["training/capacityRejected", "desktop", "warning"]]);
-    expect(refused.intents[0].payload.title).toMatch(/^【訓練】【処理できていません】.+（\d{2}:\d{2} 発表）$/);
+    expect(refused.intents[0].payload.title).toMatch(/^【訓練】【処理できず】.+（\d{2}:\d{2} 発表）$/);
     expect([refused.outcomes, refused.displayChanges]).toEqual([[], []]);
     expect(refused.diagnostics.map((item) => item.reason)).toEqual(["capacityRejected"]);
     // 退去の順: (1) retainUntil を過ぎたもの → (2) training/test → (3) 最古の守らない normal。守る地震と取消記憶は件数の超過でも後回し
@@ -1038,11 +1038,11 @@ describe("P3-CURRENCY-COVERAGE-001 U-Q", () => {
     // 最大震度 4 の報なので warning の失敗警報（desktop と sound）。系統の VXSE52 の pending は置き換わらず、desktop の title にだけ時刻。
     expect(notices(refused.state).map((item) => [item.channel, item.payload.level, item.disposition, (JSON.parse(item.id) as unknown[]).at(-1)])).toEqual([
       ["desktop", "warning", "pending", atOf(T53).wallTimeMs], ["sound", "warning", "pending", atOf(T53).wallTimeMs]]);
-    expect(notices(refused.state)[0].payload.title).toMatch(/^【処理できていません】.+（16:19 発表）$/);
+    expect(notices(refused.state)[0].payload.title).toMatch(/^【処理できず】.+（16:19 発表）$/);
     const line = (state: SeismicUnitState) => pending(state).filter((item) => item.subject === `normal/VXSE52/${QUAKE}`)
       .map((item) => [item.id, item.channel, item.payload.title]);
     expect(line(refused.state)).toEqual(line(adopted).map(([id, channel, title]) => [id, channel,
-      channel === "desktop" ? `【16:18 発表】${title}` : title]));
+      channel === "desktop" ? `【16:18 発表・遅れて通知】${title}` : title]));
     expect(refused.diagnostics.map((item) => item.reason)).toEqual(["capacityRejected"]);
     expect(refused.outcomes).toEqual([{ kind: "accepted", change: "semantic", subjects: [expect.objectContaining({ transition: "unavailable", source: expect.objectContaining({ inputId: refused.diagnostics[0].inputId }) })] }]); // P3-TCN-T03
     // 同じ VXSE53 の採用（場所が空いた後）で印が消える。

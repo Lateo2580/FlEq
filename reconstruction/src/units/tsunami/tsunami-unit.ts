@@ -177,7 +177,7 @@ function payloadOf(operation: Operation, level: Level, title: string, body: stri
 function jstClock(raw: string): string {
   return new Date(Date.parse(raw) + 32_400_000).toISOString().slice(11, 16);
 }
-const FAIL_BODY = "容量の上限のため、この報を処理できていません。";
+const FAIL_BODY = "保持できる量の上限に達したため、この情報を処理できませんでした。";
 // P3-NL-AC01: ID は世代番号を含まない。系列の印に同じ版の鍵と種類があれば作らない。
 // emergency は報が警報以上（未知の区分を含む）への発令・引上げ・区域拡大を含むか（P3-NL-AC11 (2)）。
 function intentsFor(source: ReportRef, transition: TsunamiIntent["transition"], payload: TsunamiNotificationPayload,
@@ -650,7 +650,7 @@ function refuse(state: TsunamiUnitState, candidate: ForecastCandidate | Observat
     const at = jstClock(candidate.source.reportDateTimeRaw);
     const notices = fresh.map((item): TsunamiIntent => ({ ...item, id: failureNoticeId("U-T", failSubject, candidate.source, item.channel, now, candidate.kind === "observation" ? candidate.subject : undefined),
       subject: failSubject, payload: { ...item.payload, body: FAIL_BODY,
-        title: `${PREFIX[operation]}【処理できていません】${item.payload.title.slice(PREFIX[operation].length)}（${at} 発表）` } }));
+        title: `${PREFIX[operation]}【処理できず】${item.payload.title.slice(PREFIX[operation].length)}（${at} 発表）` } }));
     const next = [...intents.filter((item) => item.subject !== failSubject), ...notices];
     const marks = [...state.failureMarks.filter((item) => item.operation !== operation),
       { operation, level, until: Math.max(...notices.map((item) => item.expiresAt)) }];
@@ -659,7 +659,7 @@ function refuse(state: TsunamiUnitState, candidate: ForecastCandidate | Observat
   // D-PENDING=A: 失敗した subject のまだ鳴っていない desktop の title にだけ元の報の時刻を付ける（同じ id・期限のまま、音は変えない）。
   const rewritten = intents.map((item) => {
     if (item.subject !== candidate.subject || item.channel !== "desktop" || item.disposition !== "pending") return item;
-    const tag = `${PREFIX[item.operation]}【${jstClock(item.source.reportDateTimeRaw)} 発表】`;
+    const tag = `${PREFIX[item.operation]}【${jstClock(item.source.reportDateTimeRaw)} 発表・遅れて通知】`;
     return item.payload.title.startsWith(tag) ? item
       : { ...item, payload: { ...item.payload, title: tag + item.payload.title.slice(PREFIX[item.operation].length) } };
   });
@@ -929,7 +929,7 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
     const received = new Date(unreadable.receivedAt).toISOString();
     const source: ReportRef = { inputId: unreadable.inputId, origin: "recovery", operation, family: unreadable.headType, subject,
       reportDateTimeRaw: received, controlDateTimeRaw: "", serialRaw: "", infoTypeRaw: "発表" };
-    const payload = payloadOf(operation, "info", "津波の情報（読めない報）を受信", `受信 ${jstClock(received)}。内容を読めませんでした`, false);
+    const payload = payloadOf(operation, "info", "津波の情報（処理できなかった情報）を受信", `受信 ${jstClock(received)}。内容を処理できませんでした`, false);
     for (const channel of operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const)
       unread.push({ id: `U-T:${subject}:recovery:${recoveryId}:${channel}`, unit: "U-T", subject, operation, source, transition: "activated", channel,
         payload, createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
@@ -1171,7 +1171,7 @@ function unreadableNotice(state: TsunamiUnitState, input: Extract<TsunamiInput, 
   const now = input.clock.wallTimeMs;
   if (!unreadableNoticeDue(state.unreadableNotices, operation, level, now)) return { changes: [], step: idle(state) };
   const source = unreadableSource(input, operation);
-  const payload = payloadOf(operation, level, "津波の情報（読めない報）を受信", unreadableBody(input.receivedAt), false);
+  const payload = payloadOf(operation, level, "津波の情報（処理できなかった情報）を受信", unreadableBody(input.receivedAt), false);
   const fresh = (operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const).map((channel): TsunamiIntent => ({
     id: `U-T:${source.subject}:${input.inputId}:${channel}`, unit: "U-T", subject: source.subject, operation, source, transition: "activated", channel,
     payload, createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",

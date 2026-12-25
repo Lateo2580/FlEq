@@ -305,7 +305,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T through the composition root", () => {
   });
 });
 
-// P3-NOTICE-REGEN-001: 失敗の印の until の後に同じ報で作り直した【処理できていません】の desktop が、古い回の期限の表の行（列 A）や
+// P3-NOTICE-REGEN-001: 失敗の印の until の後に同じ報で作り直した【処理できず】の desktop が、古い回の期限の表の行（列 A）や
 // 古い回あての expired の更新（列 B）で試行されずに消えない（台帳 169）。列 C（回収が先に済む）は対照。
 describe("P3-NOTICE-REGEN-001 a failure notice remade for the same report after its mark", () => {
   const W0 = Date.parse("2099-01-01T09:03:00+09:00"), HOUR = 3_600_000;

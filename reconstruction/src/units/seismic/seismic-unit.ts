@@ -742,7 +742,7 @@ const longPeriodWithoutMarks = ({ unavailable: _mark, unconfirmed: _unconfirmed,
   unreadable: _unreadable, expiryPending: _pending, ...rest }: LongPeriodSubject): LongPeriodSubject => rest;
 // P3-CC-D-PENDING=A・D-FAILNOTICE=A の文面の時刻（報の ReportDateTime を JST の HH:MM に）。
 const jstClock = (raw: string): string => new Date(Date.parse(raw) + JST_MS).toISOString().slice(11, 16);
-const FAIL_BODY = "容量の上限のため、この報を処理できていません。";
+const FAIL_BODY = "保持できる量の上限に達したため、この情報を処理できませんでした。";
 const LEVEL_ORDER: readonly Level[] = ["info", "normal", "warning", "critical"];
 
 // 確定した案の表示の変化と診断（P3-QC-AC02 (5)）。event の畳みは view を変えないので表示の変化にしない（P3-QC-AC03 (4)）。
@@ -1090,7 +1090,7 @@ function refuse(state: SeismicUnitState, candidate: SeismicCandidate, clock: Clo
     const at = jstClock(candidate.source.reportDateTimeRaw);
     const notices = fresh.map((item): SeismicIntent => ({ ...item, id: failureNoticeId("U-Q", failSubject, candidate.source, item.channel, now),
       subject: failSubject, payload: { ...item.payload, level, body: FAIL_BODY,
-        title: `${PREFIX[operation]}【処理できていません】${item.payload.title.slice(PREFIX[operation].length)}（${at} 発表）` } }));
+        title: `${PREFIX[operation]}【処理できず】${item.payload.title.slice(PREFIX[operation].length)}（${at} 発表）` } }));
     const next = [...intents.filter((item) => item.subject !== failSubject), ...notices];
     const marks = [...state.failureMarks.filter((item) => item.operation !== operation),
       { operation, level, until: Math.max(...notices.map((item) => item.expiresAt)) }];
@@ -1100,7 +1100,7 @@ function refuse(state: SeismicUnitState, candidate: SeismicCandidate, clock: Clo
   const line = lineOf(candidate.subject);
   const rewritten = intents.map((item) => {
     if (item.channel !== "desktop" || lineOf(item.subject) !== line) return item;
-    const tag = `${PREFIX[item.operation]}【${jstClock(item.source.reportDateTimeRaw)} 発表】`;
+    const tag = `${PREFIX[item.operation]}【${jstClock(item.source.reportDateTimeRaw)} 発表・遅れて通知】`;
     return item.payload.title.startsWith(tag) ? item
       : { ...item, payload: { ...item.payload, title: tag + item.payload.title.slice(PREFIX[item.operation].length) } };
   });

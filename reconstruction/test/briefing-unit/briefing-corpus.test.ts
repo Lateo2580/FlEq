@@ -69,11 +69,11 @@ describe("P3-UNIT-B-001 U-B corpus history", () => {
     const o08 = replay("O08", 14, 21);
     expect(recordOf(o08[1].state, JPTK)).toMatchObject({ effective: "held", holdUntil: 1787386200001 });
     expect(recordOf(o08[5].state, JPTC)).toMatchObject({ effective: "held", holdUntil: 1787386200002 });
-    // :16・:18 の逆行は同じ参照、:17 の到来で release（「対応電文未確認」）、:20 は窓から 60 秒以後なので無音、:21 で 2 件とも期限切れの記憶
+    // :16・:18 の逆行は同じ参照、:17 の到来で release（「新しい形式の電文とは照合していません」）、:20 は窓から 60 秒以後なので無音、:21 で 2 件とも期限切れの記憶
     // （元報＋9 時間、P3-EF-AC05 (2)(3)）。
     expect(o08[2].state).toBe(o08[1].state);
     expect(o08[3].intents.map((item) => [item.channel, item.transition, item.payload.level, item.payload.title])).toEqual([
-      ["desktop", "activated", "normal", "東京都記録的短時間大雨情報（対応電文未確認）"], ["sound", "activated", "normal", "東京都記録的短時間大雨情報（対応電文未確認）"]]);
+      ["desktop", "activated", "normal", "東京都記録的短時間大雨情報（新しい形式の電文とは照合していません）"], ["sound", "activated", "normal", "東京都記録的短時間大雨情報（新しい形式の電文とは照合していません）"]]);
     expect(toBriefingView(o08[3].state).currents.map((item) => item.subject)).toEqual([JPTK]);
     expect(o08[4].state).toBe(o08[3].state);
     expect([recordOf(o08[6].state, JPTC)?.effective, o08[6].intents]).toEqual(["released", []]);

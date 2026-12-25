@@ -423,7 +423,7 @@ function receive(state: FloodUnitState, input: Extract<FloodInput, { kind: "rece
 // P3-C11-ACTIVE-EXPIRY=D: active の記録の回収では desktop だけの期限切れを 1 件作る（ended・cancelled の回収では作らない）。
 function expiryPayload(value: Active): FloodNotificationPayload {
   const prefix = PREFIX[value.operation];
-  return { domain: "weather", level: "info", title: cut(`${prefix}[期限切れ] ${value.title}`, NOTICE_BOUNDS.title),
+  return { domain: "weather", level: "info", title: cut(`${prefix}[続報なし] ${value.title}`, NOTICE_BOUNDS.title),
     body: cut(`${value.areaName === "" ? "この" : `${value.areaName}の`}洪水予報は36時間続報がなく、現況を確認できません`, NOTICE_BOUNDS.body) };
 }
 // 期限切れの記憶（P3-EF-AC05 (2)(3)）: 事実を捨て、識別・source・印を残す。
