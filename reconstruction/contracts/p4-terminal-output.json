@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "7845f5ab4c0fddabd821036fea9e91244311ecd75f98f5f05c396871bd9b8445",
+    "sha256": "781a1cd22d61c75a8b09a9e781ed7ee892c9c68cfba6d7e3b68eaf5d4cd456f4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -140,7 +140,15 @@
         "reason": "時系列の束は、作る時に中の報の材料を手放している。B は、起きた記録の無い失敗のために、最大 64 通の材料を持ち続ける"
       }
     ],
-    "questionResolutions": [],
+    "questionResolutions": [
+      {
+        "id": "Q-TOUT-LIVE",
+        "status": "closed",
+        "source": "通しの起動での測り（統合担当、2026-12-25 夜、Mac の擬似端末）。求めた物は、擬似端末を 30 秒読まず、診断を書けない状態にした起動で、地震と津波の報が画面の値に出るまでの秒と、quit から終了までの秒",
+        "closed": "合格。端末を 30 秒読まず、診断を書けない状態で、報が画面の値に出るまでの遅れは、地震 21.0 → 0.0 秒、津波 17.0 → 0.0 秒（前は 1 回、後は 3 回とも 0.0 秒）。端末が読まないままの quit から終了までは 40.77 → 1.02〜1.07 秒（前は 1 回、後は 3 回）。前は main の 8c612ba8、後は発注 1 の入った 96ca3376",
+        "remaining": "なし"
+      }
+    ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
       "rule": "運用区分の扱いを変えない"
@@ -474,18 +482,6 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
       "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待を変えてよいのは、AC01 (8)・AC05 (6)・AC06 (3) に書いた所だけ。ほかで期待が変わる所が出たら、変えずに止めて報告する"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-TOUT-LIVE",
-        "owner": "integrator",
-        "blocks": [
-          "発注 1 の配送"
-        ],
-        "resolveBy": "発注 1 の配送の前",
-        "requiredEvidence": [
-          "擬似端末を 30 秒読まず、診断を書けない状態にした通しの起動で、地震と津波の報が画面の値に出るまでの秒と、quit から終了までの秒。前の回の値は、直す前が 21.1 秒・17.1 秒、1 行を列へ渡した試作が 0.0 秒"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

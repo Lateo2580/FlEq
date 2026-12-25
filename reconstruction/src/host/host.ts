@@ -25,7 +25,7 @@ const RECONNECT_MS = 5_000, BACKOFF_CAP_MS = 60_000;
 const CAPPED_RETRIES = 10, LONG_RETRY_MS = 120_000, TIMEOUT_MAX_MS = 2_147_483_647, STABLE_MS = 60_000;
 // P3-C2-RES-04 / DLV-02 (provisional; legacy ws-client.ts:54): handshake limit, and the current WS is cut 90 s after its last frame.
 const HANDSHAKE_MS = 15_000;
-// P4-RCF-RES-04（仮の値、Q-RCF-PI）: 起動の一覧が最初の接続を待つ上限。無いと、WebSocket だけ繋がらない起動で、止まっていた間の警報が出ない。
+// P4-RCF-RES-04（Pi で確かめた値、Q-RCF-PI-START）: 起動の一覧が最初の接続を待つ上限。無いと、WebSocket だけ繋がらない起動で、止まっていた間の警報が出ない。
 const WALK_WAIT_MS = 15_000;
 const LIVENESS_MS = 90_000;
 // P3-DC3-AC02・D-NULL-LIMIT: 上限を読めないとき（契約の一覧の失敗・connectionCounts の不正・{ wsUrl }）の上限。今と同じ 4 本で数える。
