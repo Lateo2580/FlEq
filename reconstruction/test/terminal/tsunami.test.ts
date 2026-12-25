@@ -245,8 +245,9 @@ describe("P4-TLT-T01 電文が書く前の区分からの動き", () => {
   it("種別の名前が空で番号がある報は、帯の色も全部の行も、名前のある同じ報と同じ。名前があれば番号を見ない", () => {
     const nameless = (xml: string) => xml.replace(/(<(?:Last)?Kind>\s*<Name>)[^<]*/g, "$1");
     for (const path of [SWITCH, RELEASE]) {
-      expect(nameless(path)).toBe(path);
-      expect(terminal(100, 3)([unitOf(path, nameless)]), path).toEqual(terminal(100, 3)([unitOf(path)]));
+      const report = reportOf(path, "U-T", nameless);
+      expect(report.kind === "tsunami" && report.areas.every((area) => area.kindName === "")).toBe(true);
+      expect(terminal(100, 3)([reportUnit(report)]), path).toEqual(terminal(100, 3)([unitOf(path)]));
     }
     expect(terminal(100, 3)([unitOf(SWITCH, itemOf("茨城県", (item) => item.replace(/<Code>5[23]<\/Code>/, "<Code>62</Code>")))])).toEqual(terminal(100, 3)([unitOf(SWITCH)]));
   });
