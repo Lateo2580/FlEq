@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e893c1489f779a7dd3833dbaa6a62ff5002a91f9",
-    "sha256": "0beb74208de213b2c584bae2fd4121de3266caab1f3dad079130447615ca91d3",
+    "sha256": "378680a893004080d4b3f6ba812c24f6dc51e864f6b7d4c7d9f4d6853f4ff658",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -156,18 +156,18 @@
     "acceptanceChecks": [
       {
         "id": "P3-DSFT-AC01",
-        "requirement": "不要（2026-12-08 07:02 に D-PROMISE=B と裁定、実装しない）。D-PROMISE=A のとき（作者が A を選んだときだけ実装する）:(1) 236 行の条件を「if (this.queue.length !== 0 || this.flushing != null) await this.flush();」にする。行の中身は差分の照合で確かめる。236 行を無条件の「await this.flush();」にした直しは、空なら 195 行で戻るので T01 は通るが、この照合で落とす（ヘルツ r0） (2) 約束: flush は、最後に列と書き出し中を確かめた時点（195 行か 236 行の判定）で、列が空で書き出し中の flush も無くなるまで待つ。だから呼んだ時点の列の行と書き出し中の行（P3-DXF-AC02 (1)、今のまま）に加えて、呼んだ後に入った行も、その時点までに列か書き出しにあれば、書き終えるか、書けずに数えて捨てられる（P3-DIAG-SINK-RETRY-001）か、sink が使えなくなるまで待つ。その確かめの後、flush の promise が呼び手に決着するまでの microtask の間に入った行は約束の外（ヘルツ r0 が A で確かめた） (3) reject しないことは今のまま。やり直しは flushing が外れるのを 193 行で待つだけなので、sink が止まっても回り続けない (4) 試験 T01 は直す前のコードで「B の追記の途中で flush がまだ戻っていない」の期待で落ちる（Q-DSFT-CAUSE (2)）。無いと（A を選んだのに直さないと）: CLI の終わりの場面 iii の行 B が file に残らないことがある（切れるのは terminal.close と標準出力の終わりの待ちが B の追記の終わりより先に済んだときだけ。製品でこの形に届くかは確かめていない、AC03 (2)）",
+        "requirement": "不要（2026-12-08 07:02 に D-PROMISE=B と裁定、実装しない）。D-PROMISE=A のとき（作者が A を選んだときだけ実装する）:(1) 236 行の条件を「if (this.queue.length !== 0 || this.flushing != null) await this.flush();」にする。行の中身は差分の照合で確かめる。236 行を無条件の「await this.flush();」にした直しは、空なら 195 行で戻るので T01 は通るが、この照合で落とす（ヘルツ r0） (2) 約束: flush は、最後に列と書き出し中を確かめた時点（195 行か 236 行の判定）で、列が空で書き出し中の flush も無くなるまで待つ。だから呼んだ時点の列の行と書き出し中の行（P3-DXF-AC02 (1)、今のまま）に加えて、呼んだ後に入った行も、その時点までに列か書き出しにあれば、書き終えるか、書けずに数えて捨てられる（P3-DIAG-SINK-RETRY-001）まで待つ。その確かめの後、flush の promise が呼び手に決着するまでの microtask の間に入った行は約束の外（ヘルツ r0 が A で確かめた） (3) reject しないことは今のまま。やり直しは flushing が外れるのを 193 行で待つだけなので、sink が止まっても回り続けない (4) 試験 T01 は直す前のコードで「B の追記の途中で flush がまだ戻っていない」の期待で落ちる（Q-DSFT-CAUSE (2)）。無いと（A を選んだのに直さないと）: CLI の終わりの場面 iii の行 B が file に残らないことがある（切れるのは terminal.close と標準出力の終わりの待ちが B の追記の終わりより先に済んだときだけ。製品でこの形に届くかは確かめていない、AC03 (2)）",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:189 «0c6b0912e04aa9e1»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:191 «60fb0857b074485b»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:193 «d65c170f816e9d16»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:194 «ee90373f2ac6a3bb»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:234 «125be5ff3b697347»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:237 «71fc80ede182589f»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:238 «8504367131b84b34»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:338 «57e46220fcaac22a»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:339 «d3f0cfecdad3078b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:310 «b8afd451da3371c0»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:237 «125be5ff3b697347»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:240 «71fc80ede182589f»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:241 «8504367131b84b34»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:341 «57e46220fcaac22a»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:342 «d3f0cfecdad3078b»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:313 «b8afd451da3371c0»",
           "reconstruction/test/checkpoint-shutdown/diagnostic.test.ts:163 «90dec7b255b3df67»",
           "reconstruction/contracts/p3-diag-exit-flush.json:192 «f9bf1fc876397c07»"
         ]
@@ -194,8 +194,8 @@
           "reconstruction/src/runtime/composition-root.ts:1736 «1654f860eee11c8e»",
           "reconstruction/src/runtime/composition-root.ts:1792 «17b4b0581f62d32b»",
           "reconstruction/src/runtime/composition-root.ts:366 «b80fdb9e4866991b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:288 «e59015aa00aab88b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:298 «71ca92316df129be»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:291 «e59015aa00aab88b»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:301 «71ca92316df129be»",
           "reconstruction/src/runtime/composition-root.ts:460 «9544c9699690ba84»",
           "reconstruction/src/host/host.ts:538 «f2f542e8160951c6»",
           "reconstruction/src/runtime/composition-root.ts:808 «0d3614b4cf3e67e3»",

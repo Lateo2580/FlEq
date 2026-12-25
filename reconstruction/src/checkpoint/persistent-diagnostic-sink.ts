@@ -206,18 +206,21 @@ class PersistentDiagnosticSink {
           entries.push(entry);
           grouped.set(date, entries);
         }
-        const incoming: { name: string; content: string; entries: readonly QueueEntry[] }[] = [];
+        const incoming: { name: string; newline: string; content: string; entries: readonly QueueEntry[] }[] = [];
         for (const [date, entries] of grouped) {
           const name = `diagnostics-${date}.jsonl`;
           const lastByte = await this.fileSystem.readLastByte(join(this.directory, name));
-          const content = (lastByte == null || lastByte === 0x0a ? "" : "\n") + entries.map((entry) => entry.line).join("");
-          incoming.push({ name, content, entries });
+          const newline = lastByte == null || lastByte === 0x0a ? "" : "\n";
+          incoming.push({ name, newline, content: entries.map((entry) => entry.line).join(""), entries });
         }
         // P4-TOUT-AC01 (2): 回収が通るまで追記しない。無いと、回収が失敗し続ける間に日別の file が保存の場所を埋める。
         const reclaimed = await this.prune(this.readWallTime(), incoming);
-        for (const { name, content, entries } of incoming) {
-          // 書いてもすぐ回収される日の行は書かない。書く失敗ではないので、失った数に入れず知らせない。
-          if (!reclaimed.has(name)) await this.fileSystem.appendFile(join(this.directory, name), content);
+        // 書いてもすぐ回収される日の行は書かない。書く失敗ではないので、失った数に入れず知らせない。ほかの日の追記の失敗に巻き込まれないよう、先に外す。
+        for (const { name, entries } of incoming)
+          if (reclaimed.get(name) === "incoming") entries.forEach((entry) => appended.add(entry));
+        for (const { name, newline, content, entries } of incoming) {
+          if (reclaimed.get(name) === "incoming") continue;
+          await this.fileSystem.appendFile(join(this.directory, name), reclaimed.has(name) ? content : newline + content);
           entries.forEach((entry) => appended.add(entry));
         }
       } catch {
@@ -356,8 +359,8 @@ class PersistentDiagnosticSink {
     this.report("diagnosticQueueOverflow");
   }
 
-  // incoming はこれから書く分。file と同じ列に並べて古い日から外し、外した分の名前を返す（P4-TOUT-AC01 (2)）。合計にだけ足すと、古い日の行のために新しい日の file が消える。
-  private async prune(now: number, incoming: readonly Readonly<{ name: string; content: string }>[] = []): Promise<ReadonlySet<string>> {
+  // incoming はこれから書く分。file と同じ列に並べて古い日から外し、日ごとに最後に外した物を返す（P4-TOUT-AC01 (2)）。合計にだけ足すと、古い日の行のために新しい日の file が消える。
+  private async prune(now: number, incoming: readonly Readonly<{ name: string; newline: string; content: string }>[] = []): Promise<ReadonlyMap<string, "file" | "incoming">> {
     const candidates = (await this.fileSystem.files(this.directory))
       .filter((file) => /^diagnostics-\d{4}-\d{2}-\d{2}\.jsonl$/.test(file.name)
         || file.name === "shutdown-summary.json.tmp")
@@ -377,18 +380,20 @@ class PersistentDiagnosticSink {
         }
         continue;
       }
-      files.push({ name: file.name, size: file.size, timestamp: dateOf(file.name) });
+      // 切れた行を閉じる改行は在る file の側に数える。file が消えれば要らなくなる。
+      const newline = incoming.find(({ name }) => name === file.name)?.newline ?? "";
+      files.push({ name: file.name, size: file.size + newline.length, timestamp: dateOf(file.name) });
     }
     // 同じ日は、在る file が先（sort は安定）。file だけを外せば収まるなら、新しい行は残る。
     for (const { name, content } of incoming) files.push({ name, size: Buffer.byteLength(content), timestamp: dateOf(name), incoming: true });
     files.sort((left, right) => left.timestamp - right.timestamp || left.name.localeCompare(right.name));
     let total = files.reduce((sum, file) => sum + file.size, 0);
-    const reclaimed = new Set<string>();
+    const reclaimed = new Map<string, "file" | "incoming">();
     for (const file of files) {
       if (total <= RETENTION_BYTES && now - file.timestamp <= RETENTION_MS) continue;
       if (file.name.endsWith(".tmp")) continue; // Failed above; still counted, never treated as reclaimed.
-      if (file.incoming) reclaimed.add(file.name);
-      else await this.fileSystem.unlink(join(this.directory, file.name));
+      if (!file.incoming) await this.fileSystem.unlink(join(this.directory, file.name));
+      reclaimed.set(file.name, file.incoming ? "incoming" : "file");
       total -= file.size;
     }
     if (cleanupFailed) throw new Error("diagnostic temporary cleanup failed");

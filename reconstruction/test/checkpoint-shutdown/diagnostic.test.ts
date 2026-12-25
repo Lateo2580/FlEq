@@ -281,6 +281,23 @@ describe("P2 persistent diagnostic sink", () => {
     expect(atAppend).toEqual([["diagnostics-2026-11-12.jsonl"], ["diagnostics-2026-11-13.jsonl"]]);
     expect(await fileSystem.readFile(join(path, "diagnostics-2026-11-13.jsonl"), "utf8")).toBe(`${JSON.stringify(event)}\n`.repeat(2));
     expect(sink.droppedCounts()).toEqual({ DEBUG: 0, INFO: 0, WARN: 0, ERROR: 0 });
+    // 時計が戻った日の、改行の無い 1 byte の file: 消せば改行も要らず、行はちょうど 100 MiB に収まるので残る。
+    await fileSystem.unlink(join(path, "diagnostics-2026-11-13.jsonl"));
+    await fileSystem.writeFile(join(path, "diagnostics-2026-11-12.jsonl"), "{}\n");
+    await fileSystem.writeFile(join(path, "diagnostics-2026-11-11.jsonl"), "{");
+    oldSize = 100 * 1024 * 1024 - lineBytes;
+    const earlier = { ...event, timestamp: now - 2 * 24 * 60 * 60 * 1000 };
+    sink.enqueueDiagnostic(earlier);
+    await sink.flush();
+    expect((await fileSystem.readdir(path)).sort()).toEqual(["diagnostics-2026-11-11.jsonl", "diagnostics-2026-11-12.jsonl"]);
+    expect(await fileSystem.readFile(join(path, "diagnostics-2026-11-11.jsonl"), "utf8")).toBe(`${JSON.stringify(earlier)}\n`);
+    // 7 日を過ぎた日の行は、同じ回のほかの日の追記が失敗しても、入った順によらず失った数に入らない。
+    for (const days of [[0, 8], [8, 0]]) {
+      const failing = new PersistentDiagnosticSink(path, { ...node, async appendFile() { throw new Error("ENOSPC"); } }, () => now, () => {});
+      for (const day of days) failing.enqueueDiagnostic({ ...event, timestamp: now - day * 24 * 60 * 60 * 1000 });
+      await failing.flush();
+      expect(failing.droppedCounts().WARN).toBe(1);
+    }
 
     await expect(sink.persistShutdownSummary(shutdownSummary, () => active)).rejects.toThrow("diagnostic sink unavailable");
     expect(failures).toEqual([]);
