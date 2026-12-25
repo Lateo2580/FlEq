@@ -108,7 +108,9 @@ function runAttempt(attempt: NotificationAttempt, clock: () => ClockReading, pro
   // 起動した後の失敗と timeout は、その backend の次から始めさせる（上位群・期限・置換・停止の中断では backend は悪くないので進めない）。
   const advance = (index: number) => { if (sound != null) sound.index = (index + 1) % backends.length; };
   const stop = context.stop;
-  let launched: number | null = null;
+  let launched: number | null = null, ran = false; // ran: この試行で process を 1 つでも生成できた
+  // P4-NC-AC03: 確かめは起動した後の失敗でも次の道具へ進むので、残りが起動できずに終わっても、1 つでも起動していれば notStarted と返さない。
+  const notStarted = () => ran ? "adapterRejected" as const : "notStarted" as const;
   context.stop = (stopped, completedAt) => {
     if (context.stopObservation == null && context.cause === "timeout" && launched != null) advance(launched);
     stop(stopped, completedAt);
@@ -123,7 +125,8 @@ function runAttempt(attempt: NotificationAttempt, clock: () => ClockReading, pro
     // monotonic の TTL を含む）を先に当てる。
     const adapterCalledAt = clock();
     if (adapterCalledAt.wallTimeMs >= attempt.expiresAt || adapterCalledAt.monotonicMs >= attempt.timeoutAtMonotonicMs) {
-      finish({ ...base(adapterCalledAt), kind: "failed", reason: "notStarted" });
+      // 確かめでは、試していない道具が残るので「起動できない」とは返さない（P4-NC-AC03）。
+      finish({ ...base(adapterCalledAt), kind: "failed", reason: probeWav == null ? "notStarted" : "adapterRejected" });
       return;
     }
     const [executable, argv, options] = backends[index];
@@ -135,12 +138,13 @@ function runAttempt(attempt: NotificationAttempt, clock: () => ClockReading, pro
     catch {
       // spawn の同期の失敗は子が無いことの証拠で、close は来ない。
       if (next()) launch(offset + 1);
-      else finish({ ...base(clock()), kind: "failed", reason: "notStarted" });
+      else finish({ ...base(clock()), kind: "failed", reason: notStarted() });
       return;
     }
     context.child = child;
     context.noChild = false;
     launched = index;
+    ran ||= child.pid != null;
     if (sound != null) sound.index = index;
     let errored = false;
     child.once("error", () => {
@@ -160,7 +164,7 @@ function runAttempt(attempt: NotificationAttempt, clock: () => ClockReading, pro
       const started = !(errored && child.pid == null);
       if (next() && (!started || probeWav != null)) { launch(offset + 1); return; }
       if (started) advance(index);
-      finish({ ...base(completedAt), kind: "failed", reason: !started ? "notStarted" : errored ? "adapterError" : "adapterRejected" });
+      finish({ ...base(completedAt), kind: "failed", reason: !started ? notStarted() : errored ? "adapterError" : "adapterRejected" });
     });
   };
   launch(0);
@@ -181,6 +185,7 @@ function abortNotificationAttempt(request: NotificationAbortRequest, stopByMonot
   if (context.stopObservation != null) return Promise.resolve(context.stopObservation);
   const firstRequest = context.cause == null;
   context.cause ??= request.cause; context.onLateStop ??= onLateStop;
+  const kill = (signal: "SIGTERM" | "SIGKILL") => { try { context.child?.kill(signal); } catch { /* A failed kill is not stop evidence. */ } };
   const stopped = new Promise<StopObservation>((resolveStop) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     context.waiters.push((observation) => { clearTimeout(timer); resolveStop(observation); });
@@ -188,12 +193,10 @@ function abortNotificationAttempt(request: NotificationAbortRequest, stopByMonot
       const now = clock();
       const remaining = stopByMonotonicMs - now.monotonicMs;
       if (context.closed || context.noChild) context.stop(true, now);
-      else if (remaining <= 0) context.stop(false, now);
+      else if (remaining <= 0) { kill("SIGKILL"); context.stop(false, now); } // P4-NC-AC04: 送っても停止の証拠にはしない。出口は後の close で戻る
       else timer = setTimeout(waitUntilDeadline, remaining);
     };
-    if (firstRequest) {
-      try { context.child?.kill("SIGTERM"); } catch { /* A failed kill is not stop evidence. */ }
-    }
+    if (firstRequest) kill("SIGTERM");
     if (context.stopObservation == null) waitUntilDeadline();
   });
   return stopped;
@@ -209,7 +212,8 @@ function probeDesktopBackend(): Extract<NotificationChannelState, { kind: "idle"
 
 // AC06: 無音の WAV は呼ぶ側が os.tmpdir() に持つ。probe は配送と同じ有限の player と close の経路を使う。
 // P3-NL-D-SOUND-BACKEND=B: soundBackend には鳴った backend の位置が残る（delivery はそこから始める）。
-async function probeSoundBackend(silentWavPath: string, clock: () => ClockReading, soundBackend?: SoundBackend): Promise<NotificationResult> {
+async function probeSoundBackend(silentWavPath: string, clock: () => ClockReading, soundBackend?: SoundBackend,
+  onLateStop?: (observation: StopObservation) => void): Promise<NotificationResult> {
   const start = clock();
   const attempt: NotificationAttempt = { attemptId: "sound-probe", intentId: "sound-probe", unit: "U-W",
     subject: "sound-probe", operation: "normal", channel: "sound", priorityGroup: "other",
@@ -220,7 +224,7 @@ async function probeSoundBackend(silentWavPath: string, clock: () => ClockReadin
   // probe には業務の owner が無いので、自分の期限で止まった player も終わらせる。
   const timer = setTimeout(() => {
     const now = clock();
-    void abortNotificationAttempt({ attemptId: attempt.attemptId, cause: "timeout" }, now.monotonicMs + 1_000, clock);
+    void abortNotificationAttempt({ attemptId: attempt.attemptId, cause: "timeout" }, now.monotonicMs + 1_000, clock, onLateStop);
   }, Math.max(0, attempt.timeoutAtMonotonicMs - clock().monotonicMs));
   try { return await run; } finally { clearTimeout(timer); }
 }

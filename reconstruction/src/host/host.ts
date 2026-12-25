@@ -658,8 +658,9 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     return "started";
   }
   function status(): HostStatus {
+    const channels = root.state.notificationChannels, unavailableChannels = (["desktop", "sound"] as const).filter((name) => channels[name].kind === "unavailable"); // P4-NC-AC05
     return { connection: socket?.readyState === WebSocket.OPEN ? "connected" : attempting ? "connecting" : "disconnected", socketId: ownSocketId, failedAttempts: establishedAt == null ? retries : 0, lastFailure, lastFrameWallMs: root.lastReceivedWallMs, lostConnections, // P3-DC2-AC02 (2'): 確立している間は 0
-      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications, dropCounts, ownerFaults: [...ownerFaults.values()].sort((left, right) => FAULT_RANK[left.place] - FAULT_RANK[right.place]) };
+      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications, dropCounts, ownerFaults: [...ownerFaults.values()].sort((left, right) => FAULT_RANK[left.place] - FAULT_RANK[right.place]), ...unavailableChannels.length === 0 ? {} : { unavailableChannels } };
   }
   // P3-DC2-AC01: { dmdata } は n ≤ 14 で min(5 秒×2^(n−1), 60 秒)、n ≥ 15 で 120 秒。Retry-After があれば式の代わりに 5 秒〜setTimeout の最大に収めて使う（recovery の lane と同じ上書き）。
   function reconnectDelay(n: number, retryAfterMs: number | null): number {

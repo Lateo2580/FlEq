@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e893c1489f779a7dd3833dbaa6a62ff5002a91f9",
-    "sha256": "0759b46591b0d317d3f0bca8fbc3dd0213f2e381029bd9e279f950bfd7b1699a",
+    "sha256": "bd3b1c2cc0f511e482f06a4ffdac0a0662b74fd726492c844458f6d402f8a83d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -189,20 +189,20 @@
           "reconstruction/src/runtime/shared-runtime.ts:202 «8182f070ff89daae»",
           "reconstruction/src/runtime/shared-runtime.ts:181 «42e33b10b796c045»",
           "reconstruction/src/runtime/shared-runtime.ts:436 «c972aaa7e56e1623»",
-          "reconstruction/src/runtime/composition-root.ts:1771 «6f955b8d4e02bc48»",
-          "reconstruction/src/runtime/composition-root.ts:1712 «7bf50b60b999be15»",
-          "reconstruction/src/runtime/composition-root.ts:1737 «1654f860eee11c8e»",
-          "reconstruction/src/runtime/composition-root.ts:1793 «17b4b0581f62d32b»",
+          "reconstruction/src/runtime/composition-root.ts:1788 «6f955b8d4e02bc48»",
+          "reconstruction/src/runtime/composition-root.ts:1729 «7bf50b60b999be15»",
+          "reconstruction/src/runtime/composition-root.ts:1754 «1654f860eee11c8e»",
+          "reconstruction/src/runtime/composition-root.ts:1810 «17b4b0581f62d32b»",
           "reconstruction/src/runtime/composition-root.ts:366 «b80fdb9e4866991b»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:291 «e59015aa00aab88b»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:301 «71ca92316df129be»",
-          "reconstruction/src/runtime/composition-root.ts:460 «9544c9699690ba84»",
+          "reconstruction/src/runtime/composition-root.ts:462 «9544c9699690ba84»",
           "reconstruction/src/host/host.ts:538 «f2f542e8160951c6»",
-          "reconstruction/src/runtime/composition-root.ts:809 «0d3614b4cf3e67e3»",
+          "reconstruction/src/runtime/composition-root.ts:824 «0d3614b4cf3e67e3»",
           "reconstruction/src/host/host.ts:171 «b796d35648a66011»",
-          "reconstruction/src/runtime/composition-root.ts:1548 «96bbb0ffaca73a5f»",
+          "reconstruction/src/runtime/composition-root.ts:1563 «96bbb0ffaca73a5f»",
           "reconstruction/src/checkpoint/checkpoint.ts:625 «4deb479e07b71faf»",
-          "reconstruction/src/runtime/composition-root.ts:1790 «b0bec508dea0b777»",
+          "reconstruction/src/runtime/composition-root.ts:1807 «b0bec508dea0b777»",
           "reconstruction/cli/fleq.mjs:22 «35f85fde5f5d2ad4»",
           "reconstruction/src/cli/cli.ts:427 «e644ea41ec7c178a»"
         ]
@@ -215,9 +215,9 @@
           "reconstruction/contracts/p3-diag-exit-flush.json:192 «f9bf1fc876397c07»",
           "reconstruction/contracts/p3-diag-exit-flush.json:203 «cc2ce4d9bebd27e4»",
           "reconstruction/src/host/host.ts:77 «b7cb49a7d942f75d»",
-          "reconstruction/src/host/host.ts:671 «b40a72b18584486d»",
+          "reconstruction/src/host/host.ts:672 «b40a72b18584486d»",
           "reconstruction/src/host/host.ts:171 «b796d35648a66011»",
-          "reconstruction/src/runtime/composition-root.ts:1548 «96bbb0ffaca73a5f»",
+          "reconstruction/src/runtime/composition-root.ts:1563 «96bbb0ffaca73a5f»",
           "reconstruction/src/checkpoint/checkpoint.ts:625 «4deb479e07b71faf»"
         ]
       }

@@ -362,6 +362,7 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
     const now = clock(), active = settings.mute != null && muteActive(settings, now.monotonicMs) ? settings.mute : null;
     const lines = ["", "  通知設定:"];
     if (active != null) lines.push(`  (ミュート中: ${remaining(active, now)}${active.rules.length === 0 ? "" : `、条件: ${rulesText(active.rules)}`})`);
+    for (const channel of host.status().unavailableChannels ?? []) lines.push(`  ${channel === "desktop" ? "デスクトップ通知" : "音声通知"}: 使用不可`); // P4-NC-AC05
     lines.push("");
     for (const category of NOTIFY_KEYS) {
       const alias = [...CATEGORY_ALIASES].find(([, value]) => value === category)?.[0];

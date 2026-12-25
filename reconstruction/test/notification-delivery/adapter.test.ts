@@ -2,13 +2,15 @@ import { EventEmitter } from "node:events";
 import type { ChildProcess } from "node:child_process";
 import * as childProcess from "node:child_process";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, promises as fs, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { NotificationResult } from "../../contracts/p2-shared-runtime.types";
+import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+import * as rootAdapter from "../../src/notification-delivery/adapter";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
-import { harnessedRoot, seeded, startHarness } from "../execution-split/owner-harness";
-import { calls, notice } from "./delivery-fixture";
+import { harnessedRoot, seeded, startHarness, submit } from "../execution-split/owner-harness";
+import { at, calls, eewEnvelope, notice } from "./delivery-fixture";
 import type { NotificationAbortRequest, NotificationAttempt } from "../../contracts/p2-notification-delivery.types";
 
 vi.mock("node:child_process", () => ({ spawn: vi.fn(), execFile: vi.fn() }));
@@ -467,4 +469,211 @@ it("P3-OSN-T03 acceptance / AC03: soundNotice plays the WAV once through execFil
     vi.resetModules();
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+// P4-NC-T03 契約境界（P4-NC-AC03）: 確かめの結果が「1 つも起動していない」（notStarted）になるのは、linux の 3 つの道具が全部起動できなかった時だけ。
+it("P4-NC-T03 contractBoundary / AC03: the probe reports notStarted only when no sound tool ever launched", async () => {
+  vi.spyOn(process, "platform", "get").mockReturnValue("linux");
+  const { probeSoundBackend } = await import("../../src/notification-delivery/adapter");
+  const spawn = vi.mocked(childProcess.spawn);
+  const absent = () => Object.defineProperty(child(), "pid", { value: undefined });
+  const missing = (handle: ChildProcess) => { handle.emit("error", new Error("ENOENT")); handle.emit("close", null); };
+  const refuse = () => { throw new Error("EACCES"); };
+  let now = { wallTimeMs: 0, monotonicMs: 0 };
+  const probe = async (tools: readonly (() => ChildProcess)[], drive: (handles: readonly ChildProcess[]) => void | Promise<void>) => {
+    now = { wallTimeMs: 0, monotonicMs: 0 };
+    const handles: ChildProcess[] = [];
+    spawn.mockReset().mockImplementation(() => { const handle = tools[spawn.mock.calls.length - 1](); handles.push(handle); return handle; });
+    const run = probeSoundBackend("silent.wav", () => now);
+    await drive(handles);
+    const result = await run;
+    return [result.kind, result.kind === "failed" ? result.reason : null, spawn.mock.calls.length];
+  };
+  expect(await probe([absent, absent, absent], (handles) => { for (let i = 0; i < 3; i++) missing(handles[i]); })).toEqual(["failed", "notStarted", 3]);
+  expect(await probe([refuse, refuse, refuse], () => {})).toEqual(["failed", "notStarted", 3]);
+  // 1 つ目が起動して失敗した後、残りは見つからない・起動の例外・時間切れで試さない。
+  expect(await probe([child, absent, absent], (handles) => { handles[0].emit("close", 1); missing(handles[1]); missing(handles[2]); })).toEqual(["failed", "adapterRejected", 3]);
+  expect(await probe([child, refuse, refuse], (handles) => { handles[0].emit("close", 1); })).toEqual(["failed", "adapterRejected", 3]);
+  expect(await probe([child], (handles) => { now = { wallTimeMs: 5_000, monotonicMs: 5_000 }; handles[0].emit("close", 1); })).toEqual(["failed", "adapterRejected", 1]);
+  // 5 秒で止めた。
+  expect(await probe([child], async (handles) => { now = { wallTimeMs: 5_000, monotonicMs: 5_000 }; await vi.advanceTimersByTimeAsync(5_000); handles[0].emit("close", null); }))
+    .toEqual(["timeout", null, 1]);
+});
+
+// P4-NC-T04・T05 の組み立て: 実の root と、root が確かめに使うのと同じ module の adapter に、偽の道具だけを渡す。音の道具は players に起動の順に
+// 並び、試験が閉じる。デスクトップ通知の道具はすぐ成功する。timer は setTimeout だけを偽にする（settle は本物の setImmediate で回る）。
+async function toolScene(startTool: () => ChildProcess = child) {
+  vi.useRealTimers();
+  vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
+  const directory = mkdtempSync(join(tmpdir(), "fleq-nc-tool-"));
+  const clock = { now: at(0) };
+  const players: ChildProcess[] = [], shown: DisplayWireSnapshot[] = [];
+  const attempts = { sound: 0 }; // 確かめを含む、音の道具を起こそうとした回数
+  vi.mocked(childProcess.spawn).mockReset().mockImplementation((file) => {
+    if (file === "/usr/bin/afplay") { attempts.sound += 1; const player = startTool(); players.push(player); return player; }
+    const desktop = child();
+    setImmediate(() => desktop.emit("close", 0));
+    return desktop;
+  });
+  const h = harnessedRoot({ appName: "fleq-p2", legacyAppName: "fleq", stateDirectory: join(directory, "state"),
+    legacyStateDirectory: join(directory, "legacy"), diagnosticDirectory: join(directory, "diagnostics") }, linkedUnitCodecs, {
+    clock: () => clock.now, notificationAdapter: { run: rootAdapter.runNotificationAttempt, abort: rootAdapter.abortNotificationAttempt },
+    display: { publish: () => {}, publishWire: (snapshot) => { shown.push(snapshot); } } });
+  await startHarness(h, "a7", clock.now, false);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  return { h, clock, players, attempts,
+    // 時計と偽の timer を同じだけ進める。
+    async advance(ms: number) { clock.now = at(clock.now.monotonicMs + ms); await vi.advanceTimersByTimeAsync(ms); },
+    async launched(count: number) { for (let turn = 0; players.length < count && turn < 10_000; turn++) await new Promise((done) => setImmediate(done)); expect(players).toHaveLength(count); },
+    // host と同じく、確かめの結果をその場で渡す。試験の機械に osascript が無くても同じになるよう、デスクトップ通知は使える事にする。
+    async adopt(probing: ReturnType<typeof h.root.probeNotificationChannels>) {
+      const channels = await probing;
+      h.root.dispatch({ kind: "notificationProbeCompleted", channels: { ...channels, desktop: { kind: "idle" } }, clock: clock.now });
+      await h.settle();
+      return channels.sound.kind;
+    },
+    async eew(event?: "A" | "B") { await submit(h, eewEnvelope("a7", clock.now, event)); },
+    async close(player: ChildProcess, code: number | null) { player.emit("close", code); await h.settle(); },
+    sound: () => shown.at(-1)!.channels.sound,
+    async failures() { await h.root.diagnostics.flush(); return (await h.root.readDiagnostics({ limit: 256 })).records.filter((item) => item.reason === "notificationAttemptFailed").map((item) => [item.level, item.count]); },
+    // 失敗した試験の道具を残すと、module の持つ音の出口がふさがったまま次の試験へ漏れるので、全部閉じる。
+    async end() {
+      vi.useRealTimers();
+      vi.mocked(childProcess.spawn).mockImplementation(() => { throw new Error("the scene ended"); });
+      for (const player of players) player.emit("close", null);
+      await h.settle();
+      await h.root.diagnostics.flush();
+      rmSync(directory, { recursive: true, force: true });
+    } };
+}
+
+// P4-NC-T04 実不具合の再発防止（P4-NC-AC03、合成）: 起動の時の無音の確かめが 1 回失敗すると、その起動の間は緊急地震速報の音が 1 回も出なかった。
+it("P4-NC-T04 regression / AC03: a sound tool that failed the startup probe is tried again on the next EEW; only a tool that never launched is unavailable", async () => {
+  const failed = await toolScene();
+  try {
+    const probing = failed.h.root.probeNotificationChannels();
+    await failed.launched(1);
+    failed.players[0].emit("close", 1);
+    const adopted = [await failed.adopt(probing), failed.sound(), await failed.failures()];
+    await failed.eew();
+    expect(failed.players).toHaveLength(2); // 緊急地震速報の音が起きた事を先に見る（直す前は確かめの 1 回だけ）
+    expect([adopted, failed.sound()]).toEqual([["idle", "failing", [["WARN", 1]]], "failing"]);
+    await failed.close(failed.players[1], 0);
+    expect(failed.sound()).toBe("available");
+  } finally { await failed.end(); }
+  const none = await toolScene(() => { throw new Error("ENOENT"); });
+  try {
+    expect([await none.adopt(none.h.root.probeNotificationChannels()), none.sound(), await none.failures()]).toEqual(["unavailable", "unavailable", [["WARN", 1]]]);
+    await none.eew();
+    expect(none.attempts.sound).toBe(1); // 確かめの 1 回だけ
+  } finally { await none.end(); }
+  // 確かめ用の一時 file を作れない（道具は試していない）。
+  const full = await toolScene();
+  try {
+    vi.spyOn(fs, "mkdtemp").mockRejectedValueOnce(new Error("ENOSPC"));
+    expect([await full.adopt(full.h.root.probeNotificationChannels()), full.sound(), full.players.length]).toEqual(["idle", "failing", 0]);
+    await full.eew();
+    expect(full.players).toHaveLength(1);
+    await full.close(full.players[0], 0);
+  } finally { await full.end(); }
+});
+
+// P4-NC-T05 実不具合の再発防止（P4-NC-AC04、合成）: 止める合図で閉じない音の道具が、自分で終わるまで音の出口をふさいでいた。
+it("P4-NC-T05 regression / AC04: a tool that ignores the stop signal gets one SIGKILL at the stop deadline, and only its close frees the channel", async () => {
+  const t = await toolScene();
+  try {
+    const probing = t.h.root.probeNotificationChannels();
+    await t.launched(1);
+    t.players[0].emit("close", 0);
+    expect(await t.adopt(probing)).toBe("idle");
+    await t.eew("A");
+    await t.eew("B");
+    const [, stuck] = t.players;
+    expect(t.players).toHaveLength(2);
+    // 試行の期限（10 秒）で止める合図。停止の期限の直前までは強い信号を送らない。
+    await t.advance(10_000);
+    t.h.root.tick(t.clock.now);
+    await t.advance(999);
+    expect(vi.mocked(stuck.kill).mock.calls).toEqual([["SIGTERM"]]);
+    await t.advance(1);
+    await t.h.settle();
+    expect([vi.mocked(stuck.kill).mock.calls, t.sound(), t.players.length]).toEqual([[["SIGTERM"], ["SIGKILL"]], "isolated", 2]);
+    await t.close(stuck, null);
+    expect([t.players.length, vi.mocked(stuck.kill).mock.calls.length]).toEqual([3, 2]);
+    // 期限の前に閉じた道具には、強い信号が届かない。
+    const prompt = t.players[2];
+    await t.advance(10_000);
+    t.h.root.tick(t.clock.now);
+    await t.close(prompt, null);
+    await t.advance(1_000);
+    expect(vi.mocked(prompt.kill).mock.calls).toEqual([["SIGTERM"]]);
+  } finally { await t.end(); }
+});
+
+it.each([["結果を root が受け取る前", true], ["受け取った後", false]] as const)(
+  "P4-NC-T05 regression / AC04: the startup probe that does not stop holds the EEW sound until its close (%s に閉じる)", async (_name, early) => {
+    const t = await toolScene();
+    try {
+      let release = () => {};
+      const held = new Promise<void>((done) => { release = done; });
+      const remove = fs.rm;
+      const removing = vi.spyOn(fs, "rm").mockImplementationOnce(async (...args) => { await held; await remove(...args); });
+      const probing = t.h.root.probeNotificationChannels();
+      await t.launched(1);
+      const [stuck] = t.players;
+      await t.advance(4_000);
+      await t.eew("A");
+      await t.advance(1_000);
+      await t.advance(1_000);
+      expect([vi.mocked(stuck.kill).mock.calls, removing.mock.calls.length]).toEqual([[["SIGTERM"], ["SIGKILL"]], 1]);
+      if (early) stuck.emit("close", null);
+      release();
+      expect(await t.adopt(probing)).toBe(early ? "idle" : "isolated");
+      if (!early) {
+        expect([t.sound(), t.players.length]).toEqual(["isolated", 1]);
+        await t.close(stuck, null);
+      }
+      expect([t.sound(), t.players.length]).toEqual(["failing", 2]);
+      await t.close(t.players[1], 0);
+      expect([t.sound(), t.players.length, await t.failures()]).toEqual(["available", 2, [["WARN", 1]]]);
+    } finally { await t.end(); }
+  });
+
+// 終了処理は、起動の確かめの途中の道具も止め、閉じるのを待ち、閉じなければ数える。
+it.each([
+  ["止める合図で閉じる", 1_000, true, { code: 0, reasons: [] }],
+  ["確かめの時間切れの合図の後に終え、強い信号でも閉じない", 5_500, false, { code: 4, reasons: ["sideEffectFinalization:unconfirmedNotifications"] }],
+] as const)("P4-NC-T05 regression / AC04: shutting down during the startup probe stops its tool and accounts for it (%s)", async (_name, after, closes, summary) => {
+  const t = await toolScene();
+  try {
+    const probing = t.h.root.probeNotificationChannels();
+    await t.launched(1);
+    const [tool] = t.players;
+    for (let at = 0; at < after; at += 500) await t.advance(500);
+    if (closes) vi.mocked(tool.kill).mockImplementation(() => { setImmediate(() => tool.emit("close", null)); return true; });
+    const stopping = t.h.root.shutdownRuntime(0, t.clock.now);
+    await t.h.settle();
+    if (!closes) {
+      expect(t.h.root.state.shutdown.stage).toBe("sideEffectFinalization"); // 強い信号の前に終えると、道具が残る
+      await t.advance(500); // 時間切れの合図から 1 秒
+    }
+    expect(await stopping).toMatchObject(summary);
+    expect(vi.mocked(tool.kill).mock.calls).toEqual(closes ? [["SIGTERM"]] : [["SIGTERM"], ["SIGKILL"]]);
+    await probing;
+  } finally { await t.end(); }
+});
+
+it("P4-NC-T05 regression / AC04: a shutdown that begins while the startup probe is being prepared starts no tool", async () => {
+  const t = await toolScene(() => { throw new Error("ENOENT"); });
+  try {
+    let release = () => {};
+    const held = new Promise<void>((done) => { release = done; });
+    const make = fs.mkdtemp;
+    vi.spyOn(fs, "mkdtemp").mockImplementationOnce(async (prefix) => { await held; return make(prefix); });
+    const probing = t.h.root.probeNotificationChannels();
+    expect(await t.h.root.shutdownRuntime(0, t.clock.now)).toMatchObject({ code: 0 });
+    release();
+    await probing;
+    expect(t.attempts.sound).toBe(0);
+  } finally { await t.end(); }
 });

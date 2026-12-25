@@ -32,7 +32,7 @@ import type {
   ExecutionPlace, OwnerOutput, OwnerReply, OwnerRequest, OwnerUnitDelta, ParserEnvelope, WriteCounts,
 } from "../../contracts/p3-execution-split.types";
 import type {
-  NotificationAbortRequest, NotificationAttempt, NotificationChannel, NotificationChannelState, NotificationDeliveryState,
+  NotificationAbortRequest, NotificationAttempt, NotificationChannel, NotificationDeliveryState,
   NotificationDeliveryStep, NotificationSelection,
 } from "../../contracts/p2-notification-delivery.types";
 import type {
@@ -372,6 +372,8 @@ async function within(work: (active: () => boolean) => Promise<void>, deadline: 
   }
 }
 
+const soundProbeId = "sound-probe"; // probeSoundBackend（adapter）が確かめの試行に付ける id
+
 // P3-C3A publisher (Node main): connection-side state, mailbox, snapshot, notification adapter and the checkpoint write
 // right. Units live in the owners; this keeps their bounded mirror and talks to them only by OwnerRequest/OwnerReply.
 class RuntimeCompositionRoot {
@@ -471,10 +473,10 @@ class RuntimeCompositionRoot {
   // Replies an unfixed owner sent after the finalization deadline; counted, never adopted (P3-C3A-AC09).
   get lateReplyCount(): number { return this.lateReplies; }
 
-  async probeNotificationChannels(): Promise<Readonly<Record<NotificationChannel,
-    Extract<NotificationChannelState, { kind: "idle" | "unavailable" }>>>> {
+  // P4-NC-AC03: 音を使えないと決めるのは、道具を 1 つも起動できなかった時（notStarted）だけ。ほかの失敗は「直前に失敗」にして次の通知で試す。
+  async probeNotificationChannels(): Promise<Extract<RuntimeInput, { kind: "notificationProbeCompleted" }>["channels"]> {
     const desktop = probeDesktopBackend();
-    let sound: Extract<NotificationChannelState, { kind: "idle" | "unavailable" }> = { kind: "unavailable", reason: "backendMissing" };
+    let result: NotificationResult | null = null;
     let directory: string | null = null;
     try {
       directory = await fileSystem.mkdtemp(join(tmpdir(), "fleq-p2-probe-"));
@@ -482,11 +484,24 @@ class RuntimeCompositionRoot {
       silent.fill(0, 44);
       const path = join(directory, "silent.wav");
       await fileSystem.writeFile(path, silent);
-      if ((await probeSoundBackend(path, this.clock, this.soundBackend)).kind === "delivered") sound = { kind: "idle" };
-    } catch { /* A failed probe leaves the sound channel unavailable. */ }
+      // 準備の間に停止が始まっていれば道具を起こさない（止める相手が無い時に終了処理が通り過ぎている）。
+      if (this.state.shutdown.stage === "running") {
+        // P4-NC-AC04: ほかの試行と同じ欄に置くので、終了処理が待ち、閉じたのを見るまで数える。
+        const probing = probeSoundBackend(path, this.clock, this.soundBackend, this.soundProbeStopped);
+        this.notificationOperations.sound = { attemptId: soundProbeId, terminal: probing.then(() => {}, () => {}) };
+        result = await probing;
+        if (!("stopped" in result) || result.stopped) this.notificationOperations.sound = null;
+      }
+    } catch { this.notificationOperations.sound = null; /* P4-NC-D-PROBE-SETUP: 道具を試していないので、使えないとは決めない。 */ }
     finally { if (directory != null) await fileSystem.rm(directory, { recursive: true, force: true }).catch(() => {}); }
-    return { desktop, sound };
+    if (result?.kind === "failed" && result.reason === "notStarted") return { desktop, sound: { kind: "unavailable", reason: "backendMissing" } };
+    this.channelFailing.sound = result?.kind !== "delivered"; // P4-NC-D-PROBE-MARK=A
+    return { desktop, sound: result != null && this.notificationOperations.sound != null
+      ? { kind: "isolated", attemptId: result.attemptId, sinceMonotonicMs: result.completedAt.monotonicMs, reason: "stopUnconfirmed" } : { kind: "idle" } };
   }
+
+  // 一時 file を消している間に閉じても、隔離を採用した後に閉じても、ここで欄が空く（P4-NC-AC04）。
+  private readonly soundProbeStopped = (observation: StopObservation): void => { this.notificationOperations.sound = null; this.notificationStopped("sound", observation); };
 
   private post(place: ExecutionPlace, request: OwnerRequestBody, clock = this.clock()): void {
     const monitor = this.monitors[place];
@@ -609,7 +624,7 @@ class RuntimeCompositionRoot {
       case "notificationProbeCompleted": {
         if (state.notificationProbeComplete) break;
         this.current = { ...state, notificationChannels: input.channels, notificationProbeComplete: true };
-        const missing = channelNames.filter((name) => input.channels[name].kind === "unavailable").length;
+        const missing = channelNames.filter((name) => input.channels[name].kind !== "idle" || this.channelFailing[name]).length;
         if (missing > 0) this.enqueueDiagnostic(completeDiagnostic({ level: "WARN", component: "notification-delivery",
           reason: "notificationAttemptFailed", count: missing }, input.clock, state.runId));
         this.evaluateDelivery(input.clock);
@@ -1683,6 +1698,8 @@ class RuntimeCompositionRoot {
       }
       this.reservations = {};
       this.abortAttempts(requested.abortRequests);
+      // P4-NC-AC04・AC08 (12): 起動の確かめの間は channel が running でなく、上の abortRequests に入らない。
+      if (this.notificationOperations.sound?.attemptId === soundProbeId) void this.notificationAdapter.abort({ attemptId: soundProbeId, cause: "shutdown" }, clock.monotonicMs + 1_000, this.clock, this.soundProbeStopped).catch(() => {});
       for (const place of places) this.endRefusals(place, clock);
       for (const details of requested.diagnostics) this.enqueueDiagnostic(completeDiagnostic(details, clock, this.state.runId));
       // P3-REC-AC14 (5): 停止の開始で札が残っていれば 10 分を待たずに履歴へ出す（切れている間なら停止の開始までの窓）。

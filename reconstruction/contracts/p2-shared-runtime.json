@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "a626dc3f8cb391ef64a90302a9bc5fc37d2f88cfe54b5dfa124c1a8fa0213a2c",
+    "sha256": "4fc07271e4cd8ee724aa5c47de4a0e320b935aa9c68ea084c458af6d62d97ddc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -223,7 +223,7 @@
         "id": "P2-A1-PROBE",
         "status": "closed",
         "reason": "P2-A8-AC10/R41: 二段階入力が無いとcheckingの初期snapshotと未検証backendへの配送停止を両立できない。",
-        "rule": "RuntimeInput.startup.notificationChannelsは両方kind=idleのみ。A1はnotificationProbeComplete=falseで開始し、通知選択を止めて三初期viewを返す。A3が既存A7 probeを実行し、notificationProbeCompleted(channels:idle|unavailable,clock)を一度だけ返す。A1がtrueへ遷移してから選択を再開する。二回目の結果は状態不変。A7 unavailableの配送/元TTL回収/isolatedのアルゴリズムは変更しない。A8公開前の先行作業はこの入力経路と三viewの準備まで、実初期snapshotはA8配送後に結線する。"
+        "rule": "RuntimeInput.startup.notificationChannelsは両方kind=idleのみ。A1はnotificationProbeComplete=falseで開始し、通知選択を止めて三初期viewを返す。A3が既存A7 probeを実行し、notificationProbeCompleted(channels:idle|unavailable、soundは確かめの道具の停止を確かめられない間だけisolated,clock)を一度だけ返す（P4-NOTICE-COMMAND-001のAC04）。A1がtrueへ遷移してから選択を再開する。二回目の結果は状態不変。A7 unavailableの配送/元TTL回収/isolatedのアルゴリズムは変更しない。A8公開前の先行作業はこの入力経路と三viewの準備まで、実初期snapshotはA8配送後に結線する。"
       },
       {
         "id": "P2-A1-ADMISSION-COUNTS",
@@ -535,7 +535,7 @@
       },
       {
         "id": "P2-A1-AC08",
-        "requirement": "R21: reduceRuntime(null, startup)だけが初期RuntimeStateを構築する。A3から一度だけ受けたU-E/U-W/U-FのRestoreUnitResultをunit/schema/payloadまで検証し、restored gは先にpersistenceをcurrent=saved=g、savedCapturedAt=envelope.capturedAt、savedAckAt=nullへ設定してからunit restoreへ渡す。restoreの期限回収が保存内容を変えればcurrentのみg+1、dirtySinceは起動入力のclock.monotonicMs。restore後にpersistenceを上書きしない。emptyは世代0で確認済み無発令と扱わず、unavailableは理由をrestorationへ残す。slotの扱いはP2-A3-AC09。startup入力のnotificationChannelsはdesktop/soundそれぞれidleを必須とし、probe未完了の間は選択しない。A3のnotificationProbeCompletedでidleまたはunavailable(backendMissing)を採用してから選択する。unavailableが1以上ならprobe完了stepで{level:WARN,component:notification-delivery,reason:notificationAttemptFailed,count:unavailable channel数}を一件だけ記録し、後続選択では欠落診断を繰り返さない。起動前の通常入力と二度目のstartupを拒否する 起動probeの型・二段階化はP2-A1-PROBEを正本とする。",
+        "requirement": "R21: reduceRuntime(null, startup)だけが初期RuntimeStateを構築する。A3から一度だけ受けたU-E/U-W/U-FのRestoreUnitResultをunit/schema/payloadまで検証し、restored gは先にpersistenceをcurrent=saved=g、savedCapturedAt=envelope.capturedAt、savedAckAt=nullへ設定してからunit restoreへ渡す。restoreの期限回収が保存内容を変えればcurrentのみg+1、dirtySinceは起動入力のclock.monotonicMs。restore後にpersistenceを上書きしない。emptyは世代0で確認済み無発令と扱わず、unavailableは理由をrestorationへ残す。slotの扱いはP2-A3-AC09。startup入力のnotificationChannelsはdesktop/soundそれぞれidleを必須とし、probe未完了の間は選択しない。A3のnotificationProbeCompletedでidleかunavailable(backendMissing)か、soundだけisolated（確かめの道具の停止を確かめられない時、P4-NOTICE-COMMAND-001のAC04）を採用してから選択する。unavailableか、確かめに失敗したchannelが1以上ならprobe完了stepで{level:WARN,component:notification-delivery,reason:notificationAttemptFailed,count:その合計}を一件だけ記録し（P4-NOTICE-COMMAND-001のAC03）、後続選択では欠落診断を繰り返さない。起動前の通常入力と二度目のstartupを拒否する 起動probeの型・二段階化はP2-A1-PROBEを正本とする。",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]

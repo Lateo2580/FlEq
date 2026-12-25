@@ -92,7 +92,7 @@ vi.mock("../../src/decode-material/decode-material", async (importOriginal) => {
 vi.mock("../../src/notification-delivery/adapter", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../src/notification-delivery/adapter")>(),
   probeDesktopBackend: () => hook.channelsDown ? { kind: "unavailable", reason: "backendMissing" } : { kind: "idle" },
-  probeSoundBackend: async () => { await hook.probeGate; return { kind: hook.channelsDown ? "failed" : "delivered" }; },
+  probeSoundBackend: async () => { await hook.probeGate; return hook.channelsDown ? { kind: "failed", reason: "notStarted" } : { kind: "delivered" }; },
   runNotificationAttempt: async (attempt: { attemptId: string; intentId: string; channel: string }, clock: () => unknown) =>
     (deliveries.delivered += 1, deliveries.channels.push(attempt.channel), { kind: "delivered", attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: clock() }),
   abortNotificationAttempt: async () => ({ stopped: true }),
@@ -274,6 +274,19 @@ describe("P2-A10-T06 host wiring (AC12, AC13)", () => {
     // The termination signal reaches shutdownRuntime: the last published snapshot says stopped.
     process.emit("SIGTERM");
     await until(() => stream.snapshots.at(-1)?.connection.state === "stopped" && stream.snapshots.at(-1)?.worker.state === "stopped");
+  });
+
+  // P4-NC-T06 受入（P4-NC-AC05）: 確かめの前は欄が無く、道具の無い起動の後は使えない出口の名前が入る。
+  it("P4-NC-T06 status() names the channels the startup probe found unavailable", async () => {
+    const server = await localServer();
+    let releaseProbe = () => {};
+    hook.probeGate = new Promise<void>((done) => { releaseProbe = done; });
+    hook.channelsDown = true;
+    const host = await start(server.url, await directories());
+    expect(host.status()).not.toHaveProperty("unavailableChannels");
+    releaseProbe();
+    await until(() => host.status().unavailableChannels != null);
+    expect(host.status().unavailableChannels).toEqual(["desktop", "sound"]);
   });
 
   it("initial connection failure rejects without leaking the URL, and shutdownRuntime and the display server close", async () => {
