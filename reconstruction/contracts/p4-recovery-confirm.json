@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "03362d48f670c8e48b80be027efbd419012f3664f0c37359b24d1f61fc19ba61",
+    "sha256": "0c3c1077276ccc21cc530cafce669c68711ea27f11cd47f7d8ca3bc678c90f60",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -499,7 +499,7 @@
           "P4-RCF-AC01",
           "P4-RCF-AC06"
         ],
-        "behavior": "recovery-host.test.ts（足す）: 受信中になるまで一覧の要求が 0。繋がる直前に載った津波が最初の一覧で出る。15 秒で先に始めた時は値だけで確認しない。形の違う開始の知らせの接続は、最初の電文の処理が返った後に 1 回だけ始まる"
+        "behavior": "recovery-host.test.ts（足す）: 受信中になるまで一覧の要求が 0。繋がる直前に載った津波が最初の一覧で出る。15 秒で先に始めた時は値だけで確認しない。最初の試みで socket の一覧の片方が認証で断られた時は、もう片方の答えが 15 秒を越えても一覧の要求が 0。繋ぎ直しで断られた時は host が残るので、15 秒で始まる。形の違う開始の知らせの接続は、最初の電文の処理が返った後に 1 回だけ始まる"
       },
       {
         "testId": "P4-RCF-T07",

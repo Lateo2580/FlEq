@@ -40,10 +40,12 @@ vi.mock("node:https", async () => {
     return outgoing;
   } };
 });
-const socket = vi.hoisted(() => ({ url: "", starts: 0, deleteAborted: null as boolean | null }));
+type SocketList = Awaited<ReturnType<typeof import("../../src/host/dmdata-rest").listSockets>>;
+// list: socket の一覧の答えを試験が決める（null は空の一覧）。
+const socket = vi.hoisted(() => ({ url: "", starts: 0, deleteAborted: null as boolean | null, list: null as ((status: "open" | "waiting") => Promise<SocketList>) | null }));
 vi.mock("../../src/host/dmdata-rest", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../src/host/dmdata-rest")>(),
-  listSockets: async () => ({ kind: "ok", sockets: [], date: null }),
+  listSockets: async (_apiKey: string, status: "open" | "waiting") => socket.list?.(status) ?? { kind: "ok", sockets: [], date: null },
   closeSocket: async (_apiKey: string, _id: number, signal?: AbortSignal) => { socket.deleteAborted = signal?.aborted ?? false; return { kind: "ok" }; },
   startSocket: async () => { socket.starts += 1; return { kind: "ok", id: 7, url: socket.url, protocol: [] }; },
 }));
@@ -111,7 +113,7 @@ afterEach(async () => {
   https.paths.length = 0;
   https.urls.length = 0;
   Object.assign(https, { hold: false, held: [], destroyed: 0 });
-  Object.assign(socket, { url: "", starts: 0, deleteAborted: null });
+  Object.assign(socket, { url: "", starts: 0, deleteAborted: null, list: null });
 });
 
 async function until(condition: () => boolean | Promise<boolean>, milliseconds = 20_000): Promise<void> {
@@ -391,6 +393,33 @@ describe("P4-RCF-T06 acceptance: the startup lists begin when the first connecti
     await nextRound();
     await until(() => whole() === null);
     expect(tsunamiLists()).toBe(2);
+  });
+
+  it("a first attempt denied by one socket list asks for no list while the other is still pending past 15 seconds, and the start ends", async () => {
+    hurry();
+    dmdata();
+    let answer: (listed: SocketList) => void = () => {};
+    socket.list = async (status) => status === "open" ? { kind: "authRejected" } : new Promise((settle) => { answer = settle; });
+    const startedAt = clock().monotonicMs;
+    let error: unknown = null;
+    void start(["telegram.earthquake"]).catch((rejected: unknown) => { error = rejected; });
+    await until(() => clock().monotonicMs >= startedAt + 18_000);
+    expect([https.paths, error]).toEqual([[], null]);
+    answer({ kind: "ok", sockets: [], date: null });
+    await until(() => error != null);
+    expect([https.paths, error instanceof Error && error.message]).toEqual([[], "dmdata authentication rejected"]);
+  });
+
+  it("a denied reconnection leaves the host running, so 15 seconds still start the lists", async () => {
+    hurry();
+    dmdata();
+    const { sockets } = await start(["telegram.earthquake"], () => null);
+    let denied = 0;
+    socket.list = async () => { denied += 1; return { kind: "authRejected" }; };
+    sockets[0].terminate();
+    await until(() => denied === 2);
+    expect(https.paths).toEqual([]);
+    await until(() => https.paths.length > 0);
   });
 
   it("after a malformed start the first processed report starts them once; a later start adds nothing; a reconnection uses the same signal", async () => {
