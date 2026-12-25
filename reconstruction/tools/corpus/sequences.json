@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "ae62e0e6f4187e35cc1bec3c98c577fe94a30ff79e30c5a0a71076bfd846e7bd",
+    "sha256": "81cc513f8b7f8be6dae0609be420c1e4bf663c0a6bbdff875b8cb8be8c2fb117",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -1034,7 +1034,7 @@
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-seismic-unit.json:288 «804f1d1c60babb58» Q-ENUM revisionOrder",
             "L1: reconstruction/contracts/p3-seismic-unit.json:192 «95a9ce1b29076de8» Q-NOTICE correction",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:219 «ba6f1f15e5f1ad4b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VXSE53_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -1054,7 +1054,7 @@
             "L1: reconstruction/contracts/p3-seismic-unit.json:203 «7799442b4fd08340» Q-NOTICE cancellation",
             "L1: reconstruction/contracts/p3-seismic-unit.json:38 «efc3b64e956ff7f3» P3-C7-CANCEL-SCOPE=A",
             "L1: reconstruction/contracts/p3-seismic-unit.json:120 «143319da64cf6a30» P3-C7-REPLACEMENT=A",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:219 «ba6f1f15e5f1ad4b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VXSE53_cancel.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -2974,8 +2974,8 @@
             "L1: reconstruction/contracts/p3-seismic-unit.json:255 «6a870f9ac1d4615f» Q-ENUM identity",
             "L1: reconstruction/contracts/p3-seismic-unit.json:111 «9a78ca188491b42f» P3-C7-VALUE-UNKNOWN=A",
             "L1: reconstruction/contracts/p3-seismic-unit.json:295 «6a87d0405aad49b3» I-U-Q.intensityScale",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:181 «a5f7bf09ac193a27» Q-NOTICE semanticAdoption",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:181 «1b36ed283b0fb678» Q-NOTICE semanticAdoption",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:219 «ba6f1f15e5f1ad4b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VXSE53_station_values.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -4860,8 +4860,8 @@
             "L4: test/engine/telegram-foundation/phase7_5-end-to-end-production.test.ts:590 «aaa7e70817a4b0b7» 旧unknown変換試験",
             "L1: reconstruction/contracts/p4-quake-record.json:340 «f93384261a625b02» P4-QR-AC04（作者の答え 2026-12-23）",
             "L1: reconstruction/contracts/p3-seismic-unit.json:295 «6a87d0405aad49b3» I-U-Q.intensityScale",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:181 «a5f7bf09ac193a27» Q-NOTICE semanticAdoption",
-            "L1: reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:181 «1b36ed283b0fb678» Q-NOTICE semanticAdoption",
+            "L1: reconstruction/contracts/p3-seismic-unit.json:219 «ba6f1f15e5f1ad4b» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VXSE53_intensity_unknown.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
         },
@@ -12704,7 +12704,7 @@
       "input": null,
       "checks": [
         "同じrevision（16:35・Serial2）の訂正はInfoTypeの優先（取消>訂正>発表）で採用する（Q-ENUM.revisionOrder）。VXSE53の寄与を置き換え、宇城市不知火町＊の震度だけ6+→6-。全体の最大震度7は変わらない。",
-        "同revision訂正は受理・通知判定。通知: correction（事実が同じでも作る）、normalなのでdesktop＋sound、level=critical（H08: 報自身の全体MaxInt 7が5弱以上、P3-C7-NOTICE-LEVELS=AをP3-UNIT-Q-CAPACITY-001のP3-QC-AC06で改訂）。題は「[訂正] 震源・震度情報」。",
+        "同revision訂正は受理・通知判定。通知: correction（事実が同じでも作る）、normalなのでdesktop＋sound、level=normal（:51から最大震度7も5弱以上の11区域も変わらず。P4-NOTICE-QUEUE-001のP4-NQ-AC04）。題は「[訂正] 震源・震度情報」。",
         "当日履歴: 同じEventIDなので件数を足さない。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]

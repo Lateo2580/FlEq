@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "52798fbf18e528698e1de41c7dcf30631e0b258de2b50347beab2bfb81e4a36e",
+    "sha256": "3e6a959ad0b5418657b4ec4f3681964e98f56e0f143e36b89fb7bbe6f42ec9ad",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -398,11 +398,11 @@
       },
       {
         "id": "P3-QC-AC06",
-        "requirement": "H08（spec:3035）: (1) 地震の報（VXSE51/52/53/61）の level は次の順で最初に当たるもの（r1、D2）: 取消なら cancel → 報自身の全体 MaxInt の safety rank が 5 以上か報自身の全体 MaxLgInt の階級（lgRank）が 2 以上なら critical → 報自身の全体 MaxInt が unknown なら info → safety rank が 4 なら warning → それ以外 normal（P3-C7-NOTICE-LEVELS=A の「報自身の値」のまま）。全体 MaxInt が unknown で全体 MaxLgInt が 2 の VXSE53 は critical (2) 長周期（VXSE62）: 取消は cancel、全体 MaxLgInt の階級が 2 以上なら critical、1 なら warning、それ以外 normal (3) 群は今どおり other（P3-C7-NOTICE-GROUP=A）。critical の U-Q の通知は保存 ack の待ちが最長 1 秒（P3-NL-DLV-01）で、EEW・津波緊急を追い越さない (4) 容量の拒否の失敗警報の段（D-FAILNOTICE=A の「warning 以上」）は式を変えず、5 弱以上の拒否は critical の失敗警報になる 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】値の範囲は MaxInt 1〜7（manual/地震火山関連_解説資料.txt:5297）、MaxLgInt 0〜4（manual/地震火山関連_解説資料.txt:5938）。VXSE52 と VXSE61 の内容部は Earthquake・Text・Comments で Intensity を持たない（manual/地震火山関連_解説資料.txt:4978・:5076・:5082、:5664・:5737・:5743）。VXSE53 の MaxLgInt は資料に記述なし。どの段階をどの音にするかは資料に記述なし（H08）",
+        "requirement": "H08（spec:3035）: (1) 地震の報（VXSE51/52/53/61）の level は次の順で最初に当たるもの（r1、D2）: 取消なら cancel → 報自身の全体 MaxInt の safety rank が 5 以上か報自身の全体 MaxLgInt の階級（lgRank）が 2 以上なら critical（続報は強く・広くなった報だけ、P4-NQ-AC04） → 報自身の全体 MaxInt が unknown なら info → safety rank が 4 なら warning → それ以外 normal（P3-C7-NOTICE-LEVELS=A の「報自身の値」のまま）。全体 MaxInt が unknown で全体 MaxLgInt が 2 の VXSE53 は critical (2) 長周期（VXSE62）: 取消は cancel、全体 MaxLgInt の階級が 2 以上なら critical、1 なら warning、それ以外 normal (3) 群は今どおり other（P3-C7-NOTICE-GROUP=A）。critical の U-Q の通知は保存 ack の待ちが最長 1 秒（P3-NL-DLV-01）で、EEW・津波緊急を追い越さない (4) 容量の拒否の失敗警報の段（D-FAILNOTICE=A の「warning 以上」）は式を変えず、5 弱以上の拒否は critical の失敗警報になる 【気象庁の資料との照合（2026-10-25、Q-QC-JMA）】値の範囲は MaxInt 1〜7（manual/地震火山関連_解説資料.txt:5297）、MaxLgInt 0〜4（manual/地震火山関連_解説資料.txt:5938）。VXSE52 と VXSE61 の内容部は Earthquake・Text・Comments で Intensity を持たない（manual/地震火山関連_解説資料.txt:4978・:5076・:5082、:5664・:5737・:5743）。VXSE53 の MaxLgInt は資料に記述なし。どの段階をどの音にするかは資料に記述なし（H08）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-seismic-unit.json",
-          "reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b»",
+          "reconstruction/contracts/p3-seismic-unit.json:219 «ba6f1f15e5f1ad4b»",
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/contracts/p3-notice-ledger.json"
         ]
@@ -519,7 +519,7 @@
         "referenceIds": [
           "P3-QC-AC06"
         ],
-        "behavior": "level の式（H08、判定の順）: 最大震度 5-（32-35_01_03_240613_VXSE53）と 7（99e82c812e72）は critical、4（32-35_04_04_240613_VXSE53）は warning、3 以下と震度の無い VXSE52/61 は normal、全体 unknown（synthetic_VXSE53_intensity_unknown）は info、全体 MaxInt が unknown で全体 MaxLgInt が 2 の VXSE53（同じ fixture を試験の中で書き換え）は critical、5弱以上未入電の range lower 5 は critical、最大震度 4 で全体 MaxLgInt 2 の VXSE53 は critical、VXSE62 の階級 4（f9786edc27df）・3（78_01_01）・2 は critical、1 は warning、取消は cancel。U-Q の critical の intent の群は other"
+        "behavior": "level の式（H08、判定の順）: 最大震度 5-（32-35_01_03_240613_VXSE53）と 7（99e82c812e72）は critical（続報は強く・広くなった報だけ、P4-NQ-AC04）、4（32-35_04_04_240613_VXSE53）は warning、3 以下と震度の無い VXSE52/61 は normal、全体 unknown（synthetic_VXSE53_intensity_unknown）は info、全体 MaxInt が unknown で全体 MaxLgInt が 2 の VXSE53（同じ fixture を試験の中で書き換え）は critical、5弱以上未入電の range lower 5 は critical、最大震度 4 で全体 MaxLgInt 2 の VXSE53 は critical、VXSE62 の階級 4（f9786edc27df）・3（78_01_01）・2 は critical、1 は warning、取消は cancel。U-Q の critical の intent の群は other"
       },
       {
         "testId": "P3-QC-T04",
