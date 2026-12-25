@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "c83fefca4fb92f95309f3436c651ece9152a2c9771de88b54ce607b4d95d505e",
+    "sha256": "4bb5723c23b22a2b07ba7a0aae8047cc56d7923b6993f3df43cdc0c196f1dd1f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -599,7 +599,7 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:474 «517dc8015437704d»",
           "reconstruction/src/units/seismic/seismic-unit.ts:517 «e486e5fee5bc7418»",
           "reconstruction/contracts/p3-seismic-unit.types.ts:44 «74371dbd11975aab»",
-          "reconstruction/src/terminal/format.ts:328 «3c54fc05519ed1c0»",
+          "reconstruction/src/terminal/format.ts:329 «3c54fc05519ed1c0»",
           "reconstruction/src/domains/eew/eew.ts:437 «2b46943f689acf61»",
           "reconstruction/src/units/seismic/seismic-unit.ts:396 «62720b11a8c3c644»",
           "test/fixtures/33_12_01_240613_VXSE52.xml",

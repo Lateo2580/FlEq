@@ -86,11 +86,12 @@ type TerminalOutput = Readonly<{
 
 // AC08 (1): 積む時に 1 回だけ見積もる（JSON にしない）。文字列は UTF-8 の byte、ほかの値と入れ物は 8 byte。
 // TerminalReport は件数の上限（RES-02）があり、EEW の facts は 1 報分なので、1 単位の中を辿るだけで受信 1 回の仕事は有界。VPWP50 の riskRows はこの件数の上限の外で、十の位 4・5 の名前とどの段階の時間帯の帯も数で切らず、1 報の材料は電文の大きさに比例して ingress の 8 MiB で縛られ、列の 1 単位の限りは QUEUE_BYTES の 1 MiB だけ（P3-TL19-AC04・Q-TOV-BOUND）。
+// 津波の報の uncounted の欄は数えない（P4-TLT-RES-02。数えると、足した値のために警報の報が 1 MiB を越えて落ちうる。件数と字の長さは material.ts が限る）。
 function estimate(value: unknown): number {
   if (typeof value === "string") return Buffer.byteLength(value);
   if (value == null || typeof value !== "object") return 8;
   let total = 8;
-  for (const [key, item] of Object.entries(value)) total += Buffer.byteLength(key) + estimate(item);
+  for (const [key, item] of Object.entries(value)) if (key !== "uncounted") total += Buffer.byteLength(key) + estimate(item);
   return total;
 }
 const counted = (unit: TerminalUnit): boolean => unit.kind !== "echo";
@@ -125,6 +126,16 @@ function cancelledOf(reply: InputDone, report: TerminalReport): Cancelled {
       originTimeRaw: jsonString(summary?.originTimeRaw) ?? jsonString(facts.originTimeRaw) ?? jsonString(hypocenter?.originTimeRaw) };
   }
   return undefined;
+}
+
+// P4-TLT-AC01 (3): 津波の取消の報に添える、取り消した発表の時刻。U-T が渡さない時（手元に記録が無い取消など、P4-TSR-AC05）は添えない。
+function cancelledAtOf(reply: InputDone, report: TerminalReport): string | null {
+  if (report.kind !== "tsunami") return null;
+  for (const { unit, outcome } of reply.output.outcomes) {
+    if (unit !== "U-T" || outcome.kind !== "accepted") continue;
+    for (const { facts } of outcome.subjects) { const at = jsonString(facts.cancelledAt); if (at != null) return at.slice(0, 64); }
+  }
+  return null;
 }
 
 // 【発注 2】の口。どれも省けば出さない（試験と測定の起動）。cli.ts は起動の時に読んだ値を渡す。
@@ -650,8 +661,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         else if (refreshed) { lastOutputMs = now.monotonicMs; held = { ...taken, result: "対応報を待つ" }; }
         else {
           if (nationwide != null) national = nationwide.national == null ? null : nationwide;
-          const cancelled = cancelledOf(reply, report), unrecorded = (report.kind === "seismic" || report.kind === "tsunami") && reply.output.outcomes.some(({ unit, outcome }) => unit === taken.unit && outcome.kind === "accepted" && outcome.subjects.some((subject) => subject.transition === "unavailable" && subject.source?.inputId === inputId)); // P3-TCN-AC01: 容量で断られ印だけが付いた続報（P3-CC-AC03 (2) の形）は worker から見分けられない。short は U-W の履歴の無い取消と同じ形になるので入れない
-          push({ kind: "report", report, prompt, ...cancelled == null ? {} : { cancelled }, ...unrecorded ? { unrecorded: true as const } : {} });
+          const cancelled = cancelledOf(reply, report), cancelledAt = cancelledAtOf(reply, report), unrecorded = (report.kind === "seismic" || report.kind === "tsunami") && reply.output.outcomes.some(({ unit, outcome }) => unit === taken.unit && outcome.kind === "accepted" && outcome.subjects.some((subject) => subject.transition === "unavailable" && subject.source?.inputId === inputId)); // P3-TCN-AC01: 容量で断られ印だけが付いた続報（P3-CC-AC03 (2) の形）は worker から見分けられない。short は U-W の履歴の無い取消と同じ形になるので入れない
+          push({ kind: "report", report, prompt, ...cancelled == null ? {} : { cancelled }, ...cancelledAt == null ? {} : { uncounted: { cancelledAt } }, ...unrecorded ? { unrecorded: true as const } : {} });
           shown = taken;
         }
         count(taken.unit, taken.headType, nowMs);

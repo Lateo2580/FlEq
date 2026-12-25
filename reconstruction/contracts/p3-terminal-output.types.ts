@@ -37,6 +37,8 @@ export type TerminalHypocenter = Readonly<{
 export type TerminalIntensityArea = Readonly<{ name: string; maxInt: string | null; maxIntCondition: string | null; maxLgInt: string | null }>;
 
 // 津波予報・津波情報の区域 1 つ（Tsunami/Forecast/Item）。stations は VTSE51 の満潮時刻を持つ観測点だけ。
+// uncounted は端末の列の 1 MiB の見積もりに数えない値で、字は 64 字まで（P4-TLT-RES-02。区域・報・端末の単位で同じ欄の名前）。
+// kindName は種別の名前が空で番号がある区域だけの、番号の区分の名前。lastKindName は電文が書く前の区分の名前（空なら番号から）。estimating は高さが「推定中」か。
 export type TerminalTsunamiArea = Readonly<{
   kindName: string | null;
   name: string;
@@ -44,6 +46,7 @@ export type TerminalTsunamiArea = Readonly<{
   arrivalTimeRaw: string | null;
   arrivalCondition: string | null;
   stations: readonly Readonly<{ name: string; highTideDateTimeRaw: string | null }>[];
+  uncounted: Readonly<{ kindName: string | null; lastKindName: string | null; estimating: boolean }>;
 }>;
 
 // 観測点 1 つ（Tsunami/Observation/Item/Station）。VTSE52 の沖合の観測点も同じ形。
@@ -65,7 +68,8 @@ export type TerminalGist =
   | Readonly<{ kind: "plume"; height: TerminalValue | null; direction: string | null }>
   | Readonly<{ kind: "typhoon"; parts: readonly string[] }>;
 
-// 1 報分。EEW（U-E）は作らない（材料は facts.report、P3-EEW-FACTS-001）。omitted は件数の上限（P3-TO-RES-02）で外した区域・観測点の数。
+// 1 報分。EEW（U-E）は作らない（材料は facts.report、P3-EEW-FACTS-001）。omitted は件数の上限（P3-TO-RES-02・P4-TLT-RES-02）で外した区域・観測点・地震の数。
+// 津波の報の uncounted は、hypocenter の地震の発生の時刻と、電文の 2〜4 つ目の地震（P4-TLT-AC01 (4)）。
 export type TerminalReport =
   | Readonly<{
       kind: "seismic";
@@ -88,6 +92,7 @@ export type TerminalReport =
       areas: readonly TerminalTsunamiArea[];
       stations: readonly TerminalTsunamiStation[];
       estimations: readonly TerminalTsunamiArea[];
+      uncounted: Readonly<{ originTimeRaw: string | null; hypocenters: readonly Readonly<TerminalHypocenter & { originTimeRaw: string | null }>[] }>;
       warningComment: string | null;
       text: string | null;
       omitted: number;

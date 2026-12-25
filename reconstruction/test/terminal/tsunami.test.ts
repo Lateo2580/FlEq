@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import type { TerminalUnit } from "../../src/terminal/format";
 import { tsunamiLevel } from "../../src/terminal/format";
-import { band, reportOf, reportUnit, rule, terminal } from "./terminal-fixture";
+import { inputTerminal } from "../../src/terminal/material";
+import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
+import { placeUnits, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { band, decodeFixture, harness, inputDoneOf, reportOf, reportUnit, rule, terminal } from "./terminal-fixture";
 
 const tsunami = (path: string) => {
   const report = reportOf(path, "U-T");
@@ -187,11 +191,11 @@ describe("P3-TL-T04 津波（spec §5.3 の図、末尾の再掲）", () => {
       rule(),
       "沿岸で推定される津波",
       "地域                  予想される高さ  到達予想時刻",
-      "静岡県                巨大            07:17",
-      "三重県南部            巨大            07:14",
-      "和歌山県              巨大            07:15",
-      "徳島県                巨大            07:21",
-      "高知県                巨大            07:20",
+      "静岡県                巨大            07:17 早いところでは既に津波到達と推定",
+      "三重県南部            巨大            07:14 早いところでは既に津波到達と推定",
+      "和歌山県              巨大            07:15 早いところでは既に津波到達と推定",
+      "徳島県                巨大            07:21 早いところでは既に津波到達と推定",
+      "高知県                巨大            07:20 早いところでは既に津波到達と推定",
       rule(),
       "沖合での観測値であり、沿岸では津波はさらに高くなります。",
       "VTSE52 ・ ID 20160901071000 ・ 訓練",
@@ -205,6 +209,97 @@ describe("P4-TSR-T04 名前の無い予報区（P4-TSR-AC01 (5)）", () => {
     const lines = terminal()([reportUnit(nameless)]);
     expect(lines).toContain("大津波警報  （読めず）            巨大            津波到達中と推測");
     expect(lines).toEqual(print("32-39_11_02_250206_VTSE41.xml").map((line) => line.replace(/岩手県( {4})?/, "（読めず）")));
+  });
+});
+
+const unitOf = (path: string, transform?: (xml: string) => string): TerminalUnit => reportUnit(reportOf(path, "U-T", transform));
+const MOVED = /に引き上げ|に引き下げ|を解除 {2}/;
+const moved = (path: string, transform?: (xml: string) => string) => terminal(100)([unitOf(path, transform)]).filter((line) => MOVED.test(line));
+
+// 受入条件 P4-TLT-AC01 (1)(5)（見本と合成）
+describe("P4-TLT-T01 電文が書く前の区分からの動き", () => {
+  const SWITCH = "32-39_11_11_250206_VTSE41.xml", RELEASE = "32-39_13_07_250206_VTSE41.xml";
+  // 名前 name の区域の Item だけを書き換える。
+  const itemOf = (name: string, change: (item: string) => string) => (xml: string) => xml.replace(/<Item>(?:(?!<\/Item>)[\s\S])*<\/Item>/g,
+    (item) => item.includes("<Category>") && item.includes(`<Name>${name}</Name>`) ? change(item) : item);
+  const kind = (tag: "Kind" | "LastKind", name: string, code: string) => (item: string) =>
+    item.replace(new RegExp(`<${tag}>[\\s\\S]*?</${tag}>`), `<${tag}><Name>${name}</Name><Code>${code}</Code></${tag}>`);
+
+  it("1 通だけで、区分の数の行の下に、引き上げ、引き下げ・解除の順で重い区分から出る。最初の報と VTSE51 には出ない", () => {
+    const lines = terminal(100)([unitOf(SWITCH)]), at = lines.indexOf("津波警報 7地域 ・ 津波注意報 23地域");
+    expect(lines.slice(at + 1, at + 4)).toEqual(["大津波警報に引き上げ  茨城県　千葉県九十九里・外房",
+      "津波警報に引き上げ  北海道太平洋沿岸東部　北海道太平洋沿岸西部　青森県日本海沿岸　ほか 2 地域",
+      "津波注意報に引き上げ  北海道日本海沿岸南部　陸奥湾　東京湾内湾　伊勢・三河湾　ほか 9 地域"]);
+    expect(moved(SWITCH, (xml) => itemOf("青森県日本海沿岸", kind("LastKind", "大津波警報", "52"))(itemOf("徳島県", kind("LastKind", "大津波警報：発表", "53"))(
+      itemOf("陸奥湾", kind("LastKind", "津波警報", "51"))(xml)))).slice(3)).toEqual(["大津波警報から津波警報に引き下げ  青森県日本海沿岸",
+      "大津波警報から津波注意報に引き下げ  徳島県", "津波警報から津波注意報に引き下げ  陸奥湾"]);
+    expect(moved(RELEASE)).toEqual(["津波注意報を解除  千葉県内房　東京湾内湾　伊豆諸島　相模湾・三浦半島　静岡県"]);
+    expect([moved("38-39_02_01_250206_VTSE41.xml"), moved("32-39_11_10_250206_VTSE51.xml")]).toEqual([[], []]);
+  });
+  it("前か今の区分が読めない区域だけが行に入らず、解除とも書かない", () => {
+    const without = ["津波注意報を解除  千葉県内房　東京湾内湾　相模湾・三浦半島　静岡県"];
+    for (const [tag, name, code] of [["Kind", "", ""], ["Kind", "新しい区分", "60"], ["LastKind", "", ""], ["LastKind", "新しい区分", "62"]] as const)
+      expect(moved(RELEASE, itemOf("伊豆諸島", kind(tag, name, code))), `${tag} ${name}`).toEqual(without);
+    expect(moved(RELEASE, itemOf("伊豆諸島", (item) => item.replace(/<LastKind>[\s\S]*?<\/LastKind>/, "")))).toEqual(without);
+  });
+  it("種別の名前が空で番号がある報は、帯の色も全部の行も、名前のある同じ報と同じ。名前があれば番号を見ない", () => {
+    const nameless = (xml: string) => xml.replace(/(<(?:Last)?Kind>\s*<Name>)[^<]*/g, "$1");
+    for (const path of [SWITCH, RELEASE]) {
+      expect(nameless(path)).toBe(path);
+      expect(terminal(100, 3)([unitOf(path, nameless)]), path).toEqual(terminal(100, 3)([unitOf(path)]));
+    }
+    expect(terminal(100, 3)([unitOf(SWITCH, itemOf("茨城県", (item) => item.replace(/<Code>5[23]<\/Code>/, "<Code>62</Code>")))])).toEqual(terminal(100, 3)([unitOf(SWITCH)]));
+  });
+});
+
+// 受入条件 P4-TLT-AC01 (2)〜(4)（見本と合成）
+describe("P4-TLT-T02 時刻と一緒の文・取り消した発表・2 つの地震", () => {
+  const PAIR = "38-39_02_03_250206_VTSE51.xml", OFFSHORE = "32-39_12_05_250206_VTSE52.xml";
+  it("到達予想時刻と文を並べ、欄の全部を時刻の無い文と同じ警報の字にする", () => {
+    expect(print("32-39_12_02_250206_VTSE41.xml").filter((line) => line.includes("津波来襲と予測"))[0]).toBe("大津波警報  香川県                巨大            07:20 ただちに津波来襲と予測");
+    const row = terminal(80, 3)([unitOf("32-39_12_02_250206_VTSE41.xml")]).find((line) => line.includes("香川県") && line.includes("巨大"))!;
+    expect(row).toContain("\x1b[38;2;229;105;16m07:20 ただちに津波来襲と予測");
+  });
+  it("沿岸の推定の高さの「推定中」と、最大波の高さの後ろの「欠測」が出て、「重要」は出ない", () => {
+    const estimating = terminal()([unitOf(OFFSHORE, (xml) => xml.replace(/(<Name>静岡県<\/Name>[\s\S]*?<MaxHeight>)[\s\S]*?(<\/MaxHeight>)/, "$1<Condition>推定中</Condition>$2")
+      .replace(/(<Name>高知県<\/Name>[\s\S]*?<MaxHeight>)[\s\S]*?(<\/MaxHeight>)/, "$1<Condition>重要</Condition>$2"))]);
+    expect(estimating).toContain("静岡県                推定中          07:17 早いところでは既に津波到達と推定");
+    expect(estimating).toContain("高知県                                07:20 早いところでは既に津波到達と推定");
+    const missing = terminal()([unitOf(PAIR, (xml) => xml.replace("<DateTime>2015-11-14T06:45:00+09:00</DateTime>", "$&<Condition>重要　欠測</Condition>"))]);
+    expect(missing).toContain("中之島        06:26 押し     0.3m（06:45） 欠測");
+    expect([...estimating, ...missing].filter((line) => line.includes("重要"))).toEqual([]);
+  });
+  it("地震が 2 つの報は電文の順に震源の行が 2 つで発生の時刻が付き、5 つの報は 4 つと「ほか 1 件」で表が残る", () => {
+    const hypocenters = (lines: readonly string[]) => lines.filter((line) => line.startsWith("震源: "));
+    const two = ["震源: 薩摩半島西方沖 ・ M7.0 ・ 発生 05:51ころ", "震源: 薩摩半島西方沖 ・ M5.1 ・ 発生 06:17ころ"];
+    expect(hypocenters(print(PAIR))).toEqual(two);
+    const five = terminal()([unitOf(PAIR, (xml) => xml.replace(/([\s\S]*)(<Earthquake>[\s\S]*?<\/Earthquake>)/, "$1$2$2$2$2"))]); // 2 つ目を 4 つにする
+    expect(hypocenters(five)).toEqual([...two, two[1], two[1]]);
+    expect(five).toContain("ほか 1 件");
+    expect(five.filter((line) => line.startsWith("津波注意報  "))).toHaveLength(3);
+  });
+  it("取消は、前の発表を受けた後だけ、その発表の時刻の行が電文の文の下に出る。日が違えば日を添える", async () => {
+    // 実の owner に順に受けさせ、その返信を端末に渡す。
+    const received = async (...inputs: readonly (readonly [string, (xml: string) => string])[]) => {
+      const now = { wallTimeMs: Date.parse("2021-08-05T12:57:00+09:00"), monotonicMs: 0 }, h = harness();
+      let { state } = restoreOwner({ runId: "run", place: "urgent", clock: now,
+        restored: Object.fromEntries(placeUnits("urgent").map((unit) => [unit, { kind: "empty" }])) as never }, linkedUnitTable, linkedUnitCodecs);
+      for (const [path, transform] of inputs) {
+        const material = decodeFixture(path, "live", transform), result = { kind: "decoded", material } as const;
+        const step = receiveOwner(state, { runId: "run", inputId: material.inputId, result }, now, linkedUnitTable);
+        state = step.state;
+        h.output.sink.inputDone(inputDoneOf(material.inputId, inputTerminal(result, step.outcomes, false), step.outcomes));
+      }
+      await h.output.close();
+      return h.lines.slice(h.lines.findIndex((line) => line.includes("取消")));
+    };
+    const issued = (time: string) => ["38-39_02_01_250206_VTSE41.xml", (xml: string) => xml.replace("20151114055157", "20210805103531")
+      .replace(/<DateTime>[^<]*/, `<DateTime>${new Date(Date.parse(time)).toISOString().replace(".000", "")}`).replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>${time}`)] as const;
+    const cancel = ["38-39_03_01_210805_VTSE41.xml", (xml: string) => xml] as const;
+    const block = (...row: string[]) => ["津波注意報を取り消します。", ...row, "VTSE41 ・ ID 20210805103531"];
+    expect((await received(issued("2021-08-05T10:36:00+09:00"), cancel)).slice(1)).toEqual(block("取り消したのは 10:36 発表の情報です"));
+    expect((await received(issued("2021-08-04T23:50:00+09:00"), cancel)).slice(1)).toEqual(block("取り消したのは 4日 23:50 発表の情報です"));
+    expect((await received(cancel)).slice(1)).toEqual(block());
   });
 });
 

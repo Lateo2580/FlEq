@@ -13,8 +13,8 @@ import { placeUnits, receiveOwner, restoreOwner } from "../../src/runtime/owner-
 import { createRenderer } from "../../src/terminal/format";
 import type { TerminalBatch } from "../../src/terminal/format";
 import { inputTerminal } from "../../src/terminal/material";
-import { createTerminalOutput } from "../../src/terminal/output";
-import { inputDoneOf } from "./terminal-fixture";
+import { createTerminalOutput, estimate } from "../../src/terminal/output";
+import { inputDoneOf, reportOf } from "./terminal-fixture";
 
 // P3-TERMINAL-OVERSIZE-001 の試験（列の 1 単位の上限 1 MiB を越える単位と、その近くの大きさの報）。
 const NAGANO = "81_09_01_260605_VPWP50.xml", MIB = 1024 * 1024;
@@ -122,5 +122,29 @@ describe("P3-TOV 列の 1 単位の上限を越える単位", () => {
     expect(output.seriesBytes()).toBe(1_048_566);
     await output.close();
     expect(lines).toEqual([DROPPED]);
+  });
+});
+
+// 受入条件 P4-TLT-AC01 (4)(5)・RES-02（合成）
+describe("P4-TLT-T02 津波の報に足す値は、列の 1 MiB の見積もりに数えない", () => {
+  it("1 MiB の手前の津波警報の報に、名前の長い地震 4 つと番号だけの大津波警報を足しても、ブロックが大津波警報の色で出る", async () => {
+    const quake = (name: string) => `<Earthquake><OriginTime>2099-12-31T00:00:00+09:00</OriginTime><Hypocenter><Area><Name>${name}</Name></Area></Hypocenter></Earthquake>`;
+    const report = (stations: readonly number[]) => reportOf("synthetic_VTSE41_e01_311warning.xml", "U-T", (xml) => xml
+      .replace(/<Kind>\s*<Name>津波警報<\/Name>\s*<Code>51<\/Code>/, "<Kind><Name></Name><Code>52</Code>")
+      .replace(/(<Forecast>[\s\S]*?)<\/Item>/, `$1${stations.map((length) => `<Station><Name>${"a".repeat(length)}</Name><HighTideDateTime>2099-12-31T00:00:00+09:00</HighTideDateTime></Station>`).join("")}</Item>`)
+      .replace("</Earthquake>", `</Earthquake>${quake("震".repeat(4096)).repeat(4)}`));
+    // 足した値（uncounted）を外した写しで測る（この契約の前の見積もり）。
+    const bytes = (item: TerminalReport) => estimate({ kind: "report", report: JSON.parse(JSON.stringify(item, (key, value: unknown) => key === "uncounted" ? undefined : value)), prompt: null });
+    // 最後の観測点の名前の長さで、1 MiB の 200 byte 手前に合わせる。
+    const filled = (last: number) => report([...Array.from({ length: 252 }, () => 4096), last]);
+    const big = filled(1 + MIB - 200 - bytes(filled(1)));
+    expect(MIB - bytes(big)).toBeGreaterThan(0);
+    expect(MIB - bytes(big)).toBeLessThanOrEqual(500);
+    const { output, lines, batches } = sink();
+    output.sink.inputDone(inputDoneOf("tlt-big", big));
+    await output.close();
+    expect(lines.filter((text) => text.startsWith("震源: "))).toHaveLength(4);
+    expect(lines).toContain("ほか 1 件");
+    expect(createRenderer(3).render({ ...batches[0], columns: 100 }).split("\n")[1]).toContain("48;2;255;255;255m"); // 大津波警報の帯の地の色（白）
   });
 });

@@ -1749,12 +1749,13 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
     e.moveTo(T0 + 2 * MINUTE);
     expect(recoveredTitles(await e.recover([cancel]))).toEqual([`${title}（再取得）`]);
     expect(title).toContain(" 取消");
-    // (f) 段の下がり。その後の live の警報は、取り直しで出した報と比べて引き上げになる。
+    // (f) 段の下がり。その後の live の警報は、電文に前の区分が無いので引き上げの行を出さない（端末は取り直した報と比べない、P4-TLT-AC01 (1)）。
     const f = await trWorld(T0);
     await f.live(trForecast(A, T0, "51"));
     f.moveTo(T0 + 2 * MINUTE);
     expect(recoveredTitles(await f.recover([trForecast(A, T0 + MINUTE, "62")]))).toEqual([AGAIN]);
-    expect((await f.live(trForecast(A, f.t.now.wallTimeMs, "51"))).filter((line) => line.includes("津波警報に引き上げ"))).toHaveLength(1);
+    const raised = await f.live(trForecast(A, f.t.now.wallTimeMs, "51"));
+    expect([raised.filter((line) => line.includes("津波警報に引き上げ")), recoveredTitles(raised)]).toEqual([[], ["津波警報"]]);
     // (g) 地震 A の警報と「A B」の警報解除を同じ採用で採る。
     const g = await (await trWorld(T0 + 2 * MINUTE)).recover([trForecast(A, T0, "51"), trForecast(`${A} 20991231000802`, T0 + MINUTE, "50")]);
     expect([recoveredTitles(g), g.some((line) => line.includes("警報解除"))]).toEqual([[AGAIN], true]);

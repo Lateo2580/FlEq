@@ -96,8 +96,8 @@ describe("P4-TME-T03 並びの区切り", () => {
   });
 });
 
-// 契約境界 P4-TME-AC06: 端末の続報の覚えのキーも先頭の番号。
-describe("P4-TME-T04 端末の続報の覚え", () => {
+// 契約境界 P4-TME-AC06: 引き上げの行は電文の前の区分（津波注意報）で決まり、端末は前の報を覚えない（P4-TLT-AC01 (1)）。
+describe("P4-TME-T04 端末の続報の引き上げ", () => {
   const unit = (n: number, type: "VTSE41" | "VTSE51", transform?: (xml: string) => string) => {
     const report = terminalReport(decodeTerminal(`${file(n, type)}.xml`, "replay", transform), "U-T");
     if (report == null) throw new Error(file(n, type));
@@ -105,8 +105,7 @@ describe("P4-TME-T04 端末の続報の覚え", () => {
   };
   const raiseToWarning = (xml: string) => xml.replace(/<Name>津波注意報解除<\/Name>\s*<Code>60<\/Code>/g, "<Name>津波警報</Name><Code>51</Code>");
   const cancel = (xml: string) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>");
-  it("A の注意報の後の「A B」の警報に引き上げの行が出て末尾の EventID は字のまま、「A B」の取消の後は出ない", () => {
-    // 端末は 1 つ（覚えを持つ）で続けて出す。
+  it("A の注意報の後の「A B」の警報に引き上げの行が出て末尾の EventID は字のまま、「A B」の取消の後も同じ行が出る", () => {
     const print = terminal();
     print([unit(1, "VTSE41")]);
     const lines = print([unit(4, "VTSE41", raiseToWarning)]);
@@ -115,6 +114,6 @@ describe("P4-TME-T04 端末の続報の覚え", () => {
     const after = terminal();
     after([unit(1, "VTSE41")]);
     after([unit(4, "VTSE41", (xml) => cancel(raiseToWarning(xml)))]);
-    expect(after([unit(4, "VTSE41", raiseToWarning)]).some((line) => line.includes("引き上げ"))).toBe(false);
+    expect(after([unit(4, "VTSE41", raiseToWarning)])).toEqual(lines);
   });
 });

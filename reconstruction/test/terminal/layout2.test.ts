@@ -185,7 +185,9 @@ describe("P3-TL2-T06 折り返し", () => {
 
 describe("P3-TL2-T07 発表より前の到達予想時刻", () => {
   it("77_01_26 の発表時刻（23:15:38）より前の到達予想時刻だけが警報の字になる", () => {
-    const rows = terminal(80, 3)(eewUnits(["77_01_26_240613_VXSE45.xml"])[0]).filter((line) => /\d\d:\d\d:\d\d {2,}/.test(plain(line)) && !plain(line).includes("発表"));
+    // PLUM 法の区域は時刻を出さない（P4-TLT-AC02）ので、種別の番号の下の桁の 9 を 0 に替える。
+    const timed = (xml: string) => xml.replace(/<Code>(\d)9(?=<\/Code>\s*<\/Kind>)/g, (_, tens: string) => `<Code>${tens}0`);
+    const rows = terminal(80, 3)(eewUnits([{ path: "77_01_26_240613_VXSE45.xml", transform: timed }])[0]).filter((line) => /\d\d:\d\d:\d\d {2,}/.test(plain(line)) && !plain(line).includes("発表"));
     const early = rows.filter((line) => { const time = /(\d\d:\d\d:\d\d)/.exec(plain(line))![1]; return time < "23:15:38"; });
     expect(early.length).toBeGreaterThan(0);
     expect(early.every((line) => line.includes("\x1b[38;2;229;105;16m"))).toBe(true);
@@ -217,23 +219,18 @@ describe("P3-TL2-T09 津波の続報", () => {
     return units.map((one) => print(one));
   };
   const first = unitOf("32-39_11_02_250206_VTSE41.xml", "U-T"), later = unitOf("32-39_11_11_250206_VTSE41.xml", "U-T");
-  it("前の VTSE41 より区分が上がった地域が「大津波警報に引き上げ」に出る。VTSE51 と覚えの無い端末には出ない", () => {
+  // 前の区分は電文の字だけを見る（P4-TLT-AC01 (1)）。端末は前の報を覚えない。
+  it("電文の前の区分より上がった地域が「大津波警報に引き上げ」に出る。VTSE51 には出ない", () => {
     const [, after] = tsunamiLines([[first], [later]]);
-    const raised = after.find((line) => line.startsWith("大津波警報に引き上げ  "))!;
-    for (const name of ["青森県太平洋沿岸", "茨城県", "千葉県九十九里・外房"]) expect(raised).toContain(name);
-    expect(terminal()([later]).some((line) => line.includes("引き上げ"))).toBe(false);
+    expect(after.filter((line) => line.startsWith("大津波警報に引き上げ  "))).toEqual(["大津波警報に引き上げ  茨城県　千葉県九十九里・外房"]);
     const [, observed] = tsunamiLines([[first], [unitOf("32-39_11_10_250206_VTSE51.xml", "U-T")]]);
     expect(observed.some((line) => line.includes("引き上げ"))).toBe(false);
   });
-  it("VTSE51 の取消では覚えを消さない", () => {
-    const cancel = unitOf("32-39_11_10_250206_VTSE51.xml", "U-T", (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>"));
-    const [, , after] = tsunamiLines([[first], [cancel], [later]]);
-    expect(after.some((line) => line.startsWith("大津波警報に引き上げ  "))).toBe(true);
-  });
-  it("取消で覚えを消す", () => {
-    const cancel = unitOf("32-39_11_02_250206_VTSE41.xml", "U-T", (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>"));
-    const [, , after] = tsunamiLines([[first], [cancel], [later]]);
-    expect(after.some((line) => line.includes("引き上げ"))).toBe(false);
+  it("起こした直後の端末でも、VTSE51 か VTSE41 の取消の後でも、同じ字のブロックが出る", () => {
+    const cancel = (path: string) => unitOf(path, "U-T", (xml) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>"));
+    const [, whole] = tsunamiLines([[first], [later]]);
+    for (const before of [[], [[first], [cancel("32-39_11_10_250206_VTSE51.xml")]], [[first], [cancel("32-39_11_02_250206_VTSE41.xml")]]])
+      expect(tsunamiLines([...before, [later]]).at(-1)).toEqual(whole);
   });
 });
 
