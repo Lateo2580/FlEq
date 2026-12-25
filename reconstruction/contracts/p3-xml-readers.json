@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6b5714cdbce5c08845e905ff4fd66c90b53cb058",
-    "sha256": "3a55b170b576afbcb62e5608f2bc66e5357d2e67ed3c6d95c4567bb4c2c7fb67",
+    "sha256": "e6b88385f90e2f3ee2345a71db25aadf5a8fa41e8364f5720cac06287406b5ed",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -348,7 +348,7 @@
         "id": "P3-XR-AC03",
         "requirement": "前後の同値（D-EQUIVALENCE=A）: 変更の前にbaseOidでreconstruction/distを作ってrepoの外へ写し、変更後のdistと並べる使い捨てのscriptで、(1) manifestのtelegramXml全件（起草時292本）を1本ずつ、headTypeのplace（unit-coverage.tsのplaceOfHeadType）の初期のowner state（restoreOwnerの初期化、placeUnitsの分け方）から、同じ時計・同じrunIdでdecodeMaterial→receiveOwner（linkedUnitTable）へ通す (2) 全件をmanifestの順に、placeごとの1つのowner stateへ続けて通す（そのplaceのunitが受けるfixtureだけ）。各入力の後に、OwnerStep（state・changedUnits・generationInputIds・views・outcomes・displayChanges・confirmationEvidence・retiredEvents・diagnostics。decisionsと直接のintentsは持たない、owner-runtime.ts:56）と、unitの返したstep（decisions・intentsを含む。scriptの中でreceiveOwnerへ渡すunitの表の各unitの呼び出しを包み、返った値を採る）と、durableな各unitのcodecのencodeの結果と、そのdecodeの結果を比べ、差0を示す。encodeは文字列でなくobjectを返す（seismic-unit.ts:1617、tsunami-unit.ts:1229）ので、encodeの結果はJSON.stringifyした文字列で比べ（キーの順も比べる）、decodeにはその文字列をJSON.parseした値を渡し、前後の両側でdecodeの結果がkind \"restored\"であることも求める（両側がinvalidでも一致してしまうのを防ぐ）。比べ方: isDeepStrictEqualに加え、Mapは挿入順を保つためentriesの配列にして比べる。予期しない例外は前後のどちらで出ても即失敗（exit 1）とする。正の対照: baseとbaseで差0（同じdistで結果が決まることの確かめ）。負の対照: 変更後のdistの写しのxml-read.jsでscalarのtrimを外すと、差が1件以上出てexit 1になる。不正な保存データを拒む境界はAC03では確かめず、既存の試験に任せる（codecの検査の写しを寄せても、拒む入力はcorpusに無い）。あわせてreconstruction/test/の全試験が期待値を変えずに通常順と--sequence.shuffleの両方で緑。decode-material.tsは変えないのでtree-diffは回さない。無いと: 寄せた関数の字句の違い（trim・名前の比べ方・null）が出力を変えても、試験の件数の確かめだけでは素通りする",
         "evidenceRefs": [
-          "reconstruction/tools/parse-diff/tree-diff.mjs",
+          "reconstruction/contracts/p3-weather-light-step2.json",
           "reconstruction/src/runtime/owner-runtime.ts",
           "reconstruction/src/runtime/composition-root.ts",
           "test/fixtures/synthetic_phase4a_VXSE45_special.xml",

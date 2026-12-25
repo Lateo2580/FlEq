@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e02a413fc240931f1830e966ac94dde1e27aa5f5",
-    "sha256": "7153c502a0424c5c070d408efaad6b18b576c448b889a78991287da38c312a1c",
+    "sha256": "4d8029061e04d8ad8af3acf9c81a0802dca29ea16eedfad72f3bab358b0a32f6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -160,7 +160,7 @@
     ],
     "publicFunctions": [
       "decodeMaterial(item, parseTimes?): ParserMailboxResult（signature・結果・marksのkeyを変えない）",
-      "classifyMaterial(material)（変えない）",
+      "classifyMaterial(material)（変えない）（classifyMaterial は P4-DECODE-PATH-001 で消した）",
       "parserLimits（値を変えない）",
       "reduceWeatherCurrentUnit(state, input): WeatherCurrentUnitStep（signature・結果を変えない）",
       "weatherCurrentUnitCodec.encode(state): PersistedWeatherCurrentUnit（signature・出力のbyte・投げる条件の集合を変えない。型の確かめは残し、全量のJSON.stringifyによる計量だけをやめる、AC05）",
