@@ -117,7 +117,8 @@ describe("P4-OSS-T06 受入条件 停止と打ちかけの入力の行", () => {
     const renderer = createRenderer(0), waiting: (() => void)[] = [], screen = screenOf(56), shown = { raw: "", held: false };
     let status: HostStatus = { ...STATUS, connection }, readline: Interface | null = null, opened = () => {};
     const clock = () => ({ wallTimeMs: Date.now(), monotonicMs: Date.now() });
-    const output = createTerminalOutput({ tipInterval: 0, clock, write: (batch, done) => {
+    // 既定は本物の通知と音（osascript・afplay）なので、呼ばない物を渡す。
+    const output = createTerminalOutput({ tipInterval: 0, clock, notify: async () => {}, sound: async () => {}, write: (batch, done) => {
       const text = renderer.render(batch);
       shown.raw += text;
       screen.write(text);
