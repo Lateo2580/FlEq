@@ -53,8 +53,13 @@ const rows = [
     ["active", "normal/typhoonAnalysis/TC2001", "VPTW60", "2020-09-28T18:50:00+09:00", "2020-09-28T09:47:11Z", "4", "発表"]]),
 ];
 
-// 持ち主の契約が読み方を変える欄（P4-SMG-AC02 (3)）。通知の印の証拠と津波の観測の 3 つの欄は P4-NOTICE-MARK-001、「復旧不足」は P4-VOLCANO-RECORD-001。
-const movedKeys = new Set(["notice", "deliveryEvidence", "controlDateTimeRaw", "revision", "shortfalls"]);
+// 持ち主の契約が読み方を変える欄（P4-SMG-AC02 (3)）。津波の観測の 3 つの欄は P4-NOTICE-MARK-001、「復旧不足」は P4-VOLCANO-RECORD-001。
+// 津波の元の報の controlDateTimeRaw も同じ名で外れるので、表の期待で見る。
+const movedKeys: Partial<Record<RuntimeUnitId, readonly string[]>> = {
+  "U-T": ["controlDateTimeRaw", "revision", "fragments"], "U-V": ["shortfalls"],
+};
+// P4-NOTICE-MARK-001 は possible を unknown と読む。unattempted と読むと、取消を知らせなくなる。
+const evidenceKeys = ["evidence", "deliveryEvidence"];
 
 afterEach(async () => {
   for (const path of temporary.splice(0)) await fileSystem.rm(path, { recursive: true, force: true });
@@ -71,9 +76,10 @@ it.each(rows)("P4-SMG-T01 contractBoundary / P4-SMG-AC02・AC05: $unit still rea
     if (restored.kind !== "restored") throw new Error(`${unit} is ${restored.kind}`);
     const { state, facts } = decode(restored.envelope.payload);
     expect(facts).toEqual(expected);
-    // AC02 (1)(2): 電文の字を含むほかの欄は file のまま。足された欄は許す。
+    // AC02 (1)(2): 電文の字と通知の印を含むほかの欄は file のまま。足された欄は許す。
     const saved: Readonly<{ payload: object }> = JSON.parse(await fileSystem.readFile(join(samples, `${unit}-${slot}.json`), "utf8"),
-      (key, value: unknown) => movedKeys.has(key) ? undefined : value);
+      (key, value: unknown) => evidenceKeys.includes(key) ? expect.stringMatching(/^(possible|unknown)$/)
+        : movedKeys[unit]?.includes(key) ? undefined : value);
     expect(state).toMatchObject(saved.payload);
 
     const generation = restored.envelope.generation + 1;
