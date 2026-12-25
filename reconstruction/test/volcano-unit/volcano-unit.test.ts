@@ -1794,4 +1794,9 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays through a 
   const adopted = recoveryNotices(evicted, taken, clock(T + 40_000));
   expect([adopted.alerts.length, queued(adopted)]).toEqual([1, LOUD]);
   expect(roundTrip(adopted)).toMatchObject({ kind: "restored", state: { intents: raised.intents } });
+  // 退去の後に、同じ版で「継続」と書いた報を受けても、同じ ID の普通の通知を足さない（失った件数にも数えない）。
+  const gone: VolcanoUnitState = { ...first, alerts: [] };
+  const again = send(gone, F.a315, (xml) => xml.replaceAll("<Condition>引上げ</Condition>", "<Condition>継続</Condition>"), T + 40_000);
+  expect([again.state.alerts.length, again.intents, again.diagnostics, queued(again.state)]).toEqual([1, [], [], LOUD]);
+  expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: first.intents } });
 });

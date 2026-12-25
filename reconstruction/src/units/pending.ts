@@ -9,11 +9,15 @@ import { applyIntentUpdate, updateEvidence } from "./notice-mark";
 const PENDING_ITEMS = 128, PENDING_BYTES = 131_072;
 
 // Q-NOTICE.capacity: superseded を外して fresh を足し、上限を越えれば、A7 の選択順（deliveryOrder）で前から入る物だけを残す。新しい intent が外れることもある（channel ごとに全採用か未採用）。
-function fitPending<T extends NotificationIntent>(current: readonly T[], superseded: ReadonlySet<T>, fresh: readonly T[], bytes: (item: T) => number):
+// P4-NQ-AC02 (1): 残す待ちと同じ ID の新しい intent は足さない（記録の退去で印を失った版を受け直すと出る。無いと ID が重なり、保存を読み戻せない）。
+// 待っている通知がその版を知らせるので、admitted にも dropped にも数えない。
+function fitPending<T extends NotificationIntent>(current: readonly T[], superseded: ReadonlySet<T>, offered: readonly T[], bytes: (item: T) => number):
   Readonly<{ intents: readonly T[]; admitted: readonly T[]; dropped: number }> {
+  const kept = superseded.size === 0 ? current : current.filter((item) => !superseded.has(item));
+  const ids = new Set(offered.length === 0 ? [] : kept.map((item) => item.id)), fresh = offered.filter((item) => !ids.has(item.id));
   // 置換も新しい intent も無ければ元の配列を返す（保存世代を進めない、P3-FINAL-AC01(5)）。
   if (superseded.size === 0 && fresh.length === 0) return { intents: current, admitted: [], dropped: 0 };
-  const pool = [...current.filter((item) => !superseded.has(item)), ...fresh];
+  const pool = [...kept, ...fresh];
   const out = new Set<T>();
   // P4-NQ-AC03 (3): 出し始めた物、次に A7 の選択順で前から見て、入る物だけを残す（途中の大きい 1 件が入らなくても、後ろの小さい物は消えない）。
   // 出し始めた物を外すと、publisher が置き換えと読んで鳴っている音を止める（P0 仕様 §6.4 の「待機中 intent」）。
@@ -31,7 +35,7 @@ function fitPending<T extends NotificationIntent>(current: readonly T[], superse
   if (superseded.size === 0 && admitted.length === 0 && out.size === fresh.length)
     return { intents: current, admitted: [], dropped: fresh.length };
   // P3-NL-AC05 (1)(2): 置換・退去した intent は外す（結果は系列の印に残り、終端記録の予算と回収は無い）。
-  const intents = [...current.filter((item) => !superseded.has(item) && !out.has(item)), ...admitted];
+  const intents = [...kept.filter((item) => !out.has(item)), ...admitted];
   return { intents, admitted, dropped: out.size };
 }
 

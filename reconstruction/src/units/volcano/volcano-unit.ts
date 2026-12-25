@@ -1738,7 +1738,7 @@ const raiseLevel = (value: VolcanoAlert | undefined): number => value?.effective
  */
 function recoveryNotices(live: VolcanoUnitState, candidate: VolcanoUnitState, clock: ClockReading, open: VolcanoUnitState = live): VolcanoUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.alerts, ...live.alerts].map((item) => [item.subject, item]));
-  // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと同じ ID の通知が 2 件になり、保存を読み戻せない）。
+  // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと、待っている通知がもう知らせる版を選び、軽い知らせを重ねるか、ほかの引上げを知らせない）。
   const waiting = new Set(candidate.intents.filter((item) => item.payload.level === "critical").map((item) => `${item.subject}\n${versionDigest(item.source)}`));
   let best: Readonly<{ alert: ActiveAlert; source: ReportRef; level: number }> | null = null;
   for (const alert of candidate.alerts) {

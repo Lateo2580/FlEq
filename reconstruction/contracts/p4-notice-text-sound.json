@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "1ffc9ef4d0e024cb9f8584e1356406790b9cda8f55da5e5e6677f083f213e7a2",
+    "sha256": "32b2fc6fb8d7f5d8139b31c0159875d82d31b34ddcd50e19cbb3058b1f427f8b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -535,15 +535,15 @@
           "reconstruction/src/units/notice-mark.ts:246 «4cadb187e3f7c96e»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1013 «3f1a320637236f76»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1253 «c9dab632c2f2f76b»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:747 «b933af310765c893»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:745 «b933af310765c893»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:180 «b933af310765c893»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1095 «ddede1bb863e59aa»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1093 «ddede1bb863e59aa»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:734 «ddede1bb863e59aa»",
           "reconstruction/src/units/briefing/briefing-unit.ts:41 «d36b89350e869a5e»",
           "reconstruction/src/units/briefing/briefing-unit.ts:260 «f60eaf7841e7b39d»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1105 «9d658001e2514672»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1103 «9d658001e2514672»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:743 «9d658001e2514672»",
-          "reconstruction/src/units/flood/flood-unit.ts:431 «c8170031e8c53ce3»"
+          "reconstruction/src/units/flood/flood-unit.ts:429 «c8170031e8c53ce3»"
         ]
       },
       {
@@ -557,8 +557,8 @@
           "reconstruction/src/units/flood/flood-unit.ts:218 «5ab4fe26f3118882»",
           "reconstruction/src/units/flood/flood-unit.ts:231 «d0ad64d52d99a014»",
           "reconstruction/src/units/flood/flood-unit.ts:265 «910010fc84c524b7»",
-          "reconstruction/src/units/flood/flood-unit.ts:371 «6db1686ec416f4c1»",
-          "reconstruction/src/units/flood/flood-unit.ts:372 «51fc5ee0c300a65d»"
+          "reconstruction/src/units/flood/flood-unit.ts:369 «6db1686ec416f4c1»",
+          "reconstruction/src/units/flood/flood-unit.ts:370 «51fc5ee0c300a65d»"
         ]
       },
       {

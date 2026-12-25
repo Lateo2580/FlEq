@@ -273,9 +273,7 @@ function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], c
   const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current)
     if (item.subject === cancelled || (item.payload.level === "critical" ? loud.has(keyOf(item)) || lowered.has(item.subject) : replaced.has(keyOf(item)))) superseded.add(item);
-  // 残す待ちと同じ ID は足さない（記録の退去と逆順の取り直しで印を失った版を受け直すと出る。無いと ID が重なり、保存を読み戻せない）。
-  const ids = new Set(current.flatMap((item) => superseded.has(item) ? [] : [item.id]));
-  return fitPending(current, superseded, fresh.filter((item) => !ids.has(item.id)), bytes);
+  return fitPending(current, superseded, fresh, bytes);
 }
 
 // ---- outcome と view ----
@@ -747,7 +745,7 @@ const floodUnit = {
  */
 function recoveryNotices(live: FloodUnitState, candidate: FloodUnitState, clock: ClockReading, open: FloodUnitState = live): FloodUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.currents, ...live.currents].map((item) => [item.subject, item]));
-  // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと同じ ID の通知が 2 件になり、保存を読み戻せない）。
+  // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと、待っている通知がもう知らせる版を選び、軽い知らせを重ねるか、ほかの引上げを知らせない）。
   const waiting = new Set(candidate.intents.filter((item) => item.payload.level === "critical").map((item) => `${item.subject}\n${versionDigest(item.source)}`));
   let best: Readonly<{ current: Active; rank: number }> | null = null;
   for (const current of candidate.currents) {

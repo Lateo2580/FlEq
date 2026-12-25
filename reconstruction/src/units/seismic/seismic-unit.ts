@@ -564,9 +564,7 @@ function admit(current: readonly SeismicIntent[], candidate: SeismicCandidate, r
       && (lowered || fresh.some((intent) => intent.channel === item.channel && (item.channel === "desktop" || intent.payload.level === "critical")));
   };
   for (const item of current) if (replaces(item)) superseded.add(item);
-  // 残す待ちと同じ ID は足さない（記録の退去の後に、待っている critical を作った版を続報の普通の段で採り直すと出る。無いと ID が重なり、保存を読み戻せない）。
-  const ids = new Set(current.flatMap((item) => superseded.has(item) ? [] : [item.id]));
-  return fitPending(current, superseded, fresh.filter((item) => !ids.has(item.id)), bytes);
+  return fitPending(current, superseded, fresh, bytes);
 }
 
 // ---- 容量（P3-C7-CAPACITY=A、P3-C7-CAPACITY-BUDGET=A） ----
