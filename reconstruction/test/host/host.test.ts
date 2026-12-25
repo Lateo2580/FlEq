@@ -2220,7 +2220,7 @@ describe("P3-OWNER-STOP-NOTICE-001 the host hands an owner's stop to the termina
     const tick = (ms: number) => { skew.ms += ms; vi.advanceTimersByTime(1_000); };
     tick(1_000);
     tick(5_000);
-    for (let second = 1; second < 25; second++) tick(1_000);
+    for (let second = 1; second < 15; second++) tick(1_000);
     expect([notices, host.status().ownerFaults]).toEqual([[], []]);
     tick(1_000);
     const places = ["urgent", "seismic", "weatherCurrent", "deferred"];

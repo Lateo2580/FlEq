@@ -156,8 +156,8 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
     }
   });
 
-  // 知らせるまでの 25 秒は P4-RF-AC07 の仮の値。
-  it("P4-RF-T07 acceptance / P4-RF-AC05 (2)(3), AC07: one notice per unresponsive run, 25 s after the judgement, and one ownerResponded per run", async () => {
+  // 知らせるまでの 15 秒は P4-RF-AC07 の値。
+  it("P4-RF-T07 acceptance / P4-RF-AC05 (2)(3), AC07: one notice per unresponsive run, 15 s after the judgement, and one ownerResponded per run", async () => {
     const watched = async () => {
       const notices: OwnerNotice[] = [];
       const l = await lifecycle({ onOwnerNotice: (notice) => { notices.push(notice); } });
@@ -172,17 +172,17 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
     const back = (from: number, to: number): OwnerNotice => ({ place: "weatherCurrent", kind: "responded", fromWallMs: at(from * 1_000).wallTimeMs, toWallMs: at(to * 1_000).wallTimeMs });
     const quiet = (place: string) => place === "weatherCurrent";
     {
-      // 最後の返信は 1 秒。2 秒の期限の要求に返らず、7 秒に無応答と判じ、32 秒に知らせる。
+      // 最後の返信は 1 秒。2 秒の期限の要求に返らず、7 秒に無応答と判じ、22 秒に知らせる。
       const { l, notices, run, responded } = await watched();
       const stop = l.h.hold(quiet);
       await run(1, 2);
       await submit(l.h, envelope("run", "VPWS50", "held", fixture("15_18_01_250630_VPWS50"), l.now, 1));
-      await run(2, 31);
+      await run(2, 21);
       expect(l.shown.at(-1)?.state).toBe("unresponsive");
       expect(notices).toEqual([]);
-      await run(31, 32);
+      await run(21, 22);
       expect(notices).toEqual([hung(1)]);
-      await run(32, 60);
+      await run(22, 60);
       expect(notices).toEqual([hung(1)]);
       // 期限の返信だけが来て滞留に下がる: 戻ったとは知らせない。無応答の間に断った入力が無ければ、次の入力は受ける（配送 5 の総合レビューの P2。緊急地震速報は取り直しでは戻らない）。
       stop();
@@ -201,10 +201,10 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
       expect(responded()).toEqual([{ level: "INFO", component: "owner.weatherCurrent", durationMs: 62_000 }]);
       // もう一度続けば 2 回目。知らせた後に止まったら、停止は ownerFailed が別に返し、戻りも 3 回目の無応答も出ない。
       l.h.hold(quiet);
-      await run(63, 94);
+      await run(63, 84);
       expect(notices).toEqual([hung(1), back(1, 63), hung(63)]);
       expect(l.root.ownerFailed("weatherCurrent", new Error("owner thread exited (code 1)"))).toEqual(l.now);
-      await run(94, 130);
+      await run(84, 130);
       expect([notices.length, responded().length]).toEqual([3, 1]);
       await l.root.diagnostics.flush();
     }

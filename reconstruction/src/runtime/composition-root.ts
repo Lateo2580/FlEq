@@ -183,7 +183,7 @@ type OwnerMonitor = {
   refused: number | null;
 };
 const judgementRank: Readonly<Record<OwnerJudgement, number>> = { healthy: 0, stalled: 1, unresponsive: 2, stopped: 3 };
-const RESPONSE_MS = 5_000, UNRESPONSIVE_NOTICE_MS = 25_000; // 後者は P4-RF-AC07 の仮の値（無応答と判じてから知らせるまで。Q-RF-LENGTH で決める）
+const RESPONSE_MS = 5_000, UNRESPONSIVE_NOTICE_MS = 15_000; // 後者は P4-RF-AC07（無応答と判じてから知らせるまで。Pi で測って決めた、Q-RF-LENGTH）
 const ownerMonitor = (): OwnerMonitor => ({
   sent: { deadline: null, shutdownInput: null, input: null, finalize: null, detail: null, "desktop:reservation": null,
     "desktop:update": null, "sound:reservation": null, "sound:update": null },
