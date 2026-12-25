@@ -94,11 +94,11 @@
 | S9 | 6 枚とも通常の続報の途中。A・B は警報、C は予報で栃木県南部の行が無い。09:20:00 に警報の 7 件目 G | 09:20:00 に C を外して待ちに回し、C の列で詰めた後の一番下の段に G が札 C で出る。09:30:00 に D が 10 分で消えたら、C が空いた札の字でもう一度出る（2026-12-06 06:29、spec:892） |
 | S9b | 6 枚とも通常の警報で埋まり、09:21:00 に通常の予報 P、09:22:00 に通常の警報 Q が届いて、どちらも待つ。09:25:00 に 1 枚が消える | 空いた段には Q が出る（警報を先、同じなら届いた順。作者 2026-12-06 12:44 の問い 4、spec:892） |
 | S10 | S1 の 09:12:00 に再起動 | 取消のカードは戻らない（07:06 の問い 9 の A。current は保存しない） |
-| S11 | 起動直後で時計を確かめる前（wallBasis が verified でない）。手元の時計は 20 分進んでいる。手元の時計の 09:20:05（本当は 09:00:05）に報の時刻 09:00:00 の第 1 報 | 今は base＝09:00:00 で base＋10 分が手元の時計より前なので stale で捨てる（`eew.ts`:539〜:540）。本契約では horizon（10 分）を当てずに受け入れて鳴らす。古さは同じ subject の既知の報の時刻と evictedNormalReportMs だけで比べる（P3-CK-D-UNVERIFIED-EEW=A）。寿命の起点は手元の時計の 09:20:05 で、カードは手元の時計の 09:30:05 まで残る。同じ間に受けた最終報は 09:22:05、取消は 09:30:05、gate は 24 時間後まで（P4-EEW-D-UNVERIFIED-LIFE）。印の描画は発注 1b |
+| S11 | 起動直後で時計を確かめる前（wallBasis が verified でない）。手元の時計は 20 分進んでいる。手元の時計の 09:20:05（本当は 09:00:05）に報の時刻 09:00:00 の第 1 報 | 今は base＝09:00:00 で base＋10 分が手元の時計より前なので stale で捨てる（`eew.ts`:539〜:540）。本契約では horizon（10 分）を当てずに受け入れて鳴らす。古さは同じ subject の既知の報の時刻と evictedNormalReportMs だけで比べる（P3-CK-D-UNVERIFIED-EEW=A）。寿命の起点は手元の時計の 09:20:05 で、カードは受けてから 10 分、時計が合えば本当の 09:10:05 まで残る（P4-EEW-EXPIRY-001）。同じ間に受けた最終報は 09:22:05、取消は 09:30:05、gate は 24 時間後まで（P4-EEW-D-UNVERIFIED-LIFE）。印の描画は発注 1b |
 
 ## §3 終端の current（取消・最終報）の寿命と表示差分
 
-base は受けた時の basis が verified なら今の `eew.ts`:539 の min(報の時刻, 受けた時刻)、verified でなければ受けた時刻（P4-EEW-D-BASE・P4-EEW-D-UNVERIFIED-LIFE）。同じ base を続報・最終報・取消の currentUntil と gate の retainUntil に使う。
+base は受けた時の basis が verified なら今の `eew.ts`:539 の min(報の時刻, 受けた時刻)、verified でなければ受けた時刻（P4-EEW-D-BASE・P4-EEW-D-UNVERIFIED-LIFE）。verified でない受信のカードの期限だけは、戻らない時計で数える（P4-EEW-EXPIRY-001）。同じ base を続報・最終報・取消の currentUntil と gate の retainUntil に使う。
 
 | 受けた報・期限 | U-E の current | currentUntil | 表示差分 | decisions・outcomes |
 |---|---|---|---|---|

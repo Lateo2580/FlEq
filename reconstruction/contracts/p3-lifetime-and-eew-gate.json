@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "bf95b8a365fdc82ff297e0dc91fa79a2a7ea7815",
-    "sha256": "c8ac1f8c466d238a1ac4a59deaf399f25cf6a4fbfaf33517ea3b2fdedbb8f854",
+    "sha256": "b6ddb7f43b688267d17db4b2c11c291a20286411ea515a991bc58dceb6f1e09a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -221,7 +221,7 @@
         "id": "P3-LIFE-SEM-01",
         "target": "U-EのEEW current（生きているcurrent。終端のcurrentはP4-EEW-DISPLAY-001のP4-EEW-SEM-01〔最終報120,000、理由ended〕とP4-EEW-SEM-02〔取消600,000、理由cancelled〕）",
         "limit": 600000,
-        "unit": "ms（base起点。base＝min(検証済みReportDateTime, 採用時のclock.wallTimeMs)、P3-LIFE-D-SKEWの分岐による。例外: 受けた時のbasisがverifiedでないreceiveのbaseは受けた時刻〔P4-EEW-DISPLAY-001のP4-EEW-D-UNVERIFIED-LIFE〕。最終報のcurrentの2分と取消のcurrentの10分も同じbaseから数える）",
+        "unit": "ms（base起点。base＝min(検証済みReportDateTime, 採用時のclock.wallTimeMs)、P3-LIFE-D-SKEWの分岐による。例外: 受けた時のbasisがverifiedでないreceiveは、受けた時からの戻らない時計で数える〔P4-EEW-EXPIRY-001のP4-EEX-SEM-01・SEM-02〕。最終報のcurrentの2分と取消のcurrentの10分も同じbaseから数える）",
         "rule": "clock.wallTimeMs≧base＋600,000のdeadline入力で失効する（期限ちょうどで失効）。版の採用ごとにその版のbaseで置き直す。duplicate・stale・rejected・capacityExceeded・restore・shutdownでは延長しない。生きているcurrentの失効は取消ではない（取消のcurrentの期限の理由はcancelledだが、取消の通知・transition cancelledは作らない、P4-EEW-DISPLAY-001）",
         "source": "P3-LIFE-D-EEW=A"
       },
@@ -240,7 +240,7 @@
         "id": "P3-LIFE-RET-01",
         "target": "U-EのEEW gate（報番号・終端・取消の記憶、通知latchのowner）",
         "limit": 86400000,
-        "unit": "ms（最後に採用した版のbase起点。受けた時のbasisがverifiedでないreceiveのbaseは受けた時刻、P4-EEW-D-UNVERIFIED-LIFE）",
+        "unit": "ms（最後に採用した版のbase起点。受けた時のbasisがverifiedでないreceiveのbaseは受けた時刻、P4-EEW-D-UNVERIFIED-LIFE。そのgateは受けた時からの戻らない時計で600,000 msの間は外さない、P4-EEW-EXPIRY-001のAC04 (1)）",
         "source": "P3-LIFE-D-EEW=A"
       },
       {
@@ -292,7 +292,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-LIFE-AC01",
-        "requirement": "F01（U-Eの寿命）: 受理でgateを置くたびにretainUntil＝base＋86,400,000、currentを作る版はcurrentUntil＝base＋600,000とする。終端の版もcurrentを作る: 最終報はcurrentUntil＝base＋120,000、取消はEventIDにcurrentがあればbase＋600,000（P4-EEW-DISPLAY-001の表§3、AC01 (1)(2)）。currentUntilがnullなのは、currentを作らない版（currentの無いEventIDの取消、遅れた終端、OLDER-AFTER-TERMINALのB、REFINALのB）と、(c)(d)で消したsubject・期限でcurrentを除いたsubjectのgateとする。nextEewDeadlineは既存のpending intentのexpiresAtと印のretainUntil（P3-NOTICE-LEDGER-001でdeliveryRecordsを印に置き換えた、P3-NL-AC04）に加え、各gateのcurrentUntil（nullでない）とretainUntilの最小を返し、current/gateが残る限りnullにしない。deadline入力でclock.wallTimeMs≧currentUntilのcurrentを除き（gateは残しcurrentUntilをnull）、≧retainUntilのgateを除く。生きているcurrentの除去はdisplayChangesのbefore→null、decisionはchanged/semantic・currentEstablished=null、outcomeはdeadlineAppliedでtransition=\"expired\"とし、取消の表示・transition=\"cancelled\"・通知intentを作らない。終端のcurrentの期限は表示差分（before→null、理由は取消ならcancelled、最終報ならended）だけで、decision・outcomeを足さない（P4-EEW-DISPLAY-001の表§3の終端の期限の行、AC01 (6)）。gateの除去はdecision・outcomeを出さない。current・gateは非保存なので、これらの除去だけでは保存世代を進めない（intentの失効・記録の回収は従来どおり）。gateを除去しても印（latch）は消さず、evidenceUnknownUntilも延ばさない（P3-NOTICE-LEDGER-001のP3-NL-AC04の(6)。前はownerの無いlatchを解除・初期化しevidenceUnknownUntilを延ばした）。期限ちょうど（wall＝期限）で失効し、wall＝期限−1では残る。",
+        "requirement": "F01（U-Eの寿命）: 受理でgateを置くたびにretainUntil＝base＋86,400,000、currentを作る版はcurrentUntil＝base＋600,000とする。受けた時のbasisがverifiedでない版もcurrentUntilの値は同じに置くが、currentはP4-EEW-EXPIRY-001のAC03の時刻に除く。その版のgateは、受けた時からの戻らない時計で600,000 msの間、retainUntilでは除かない（同じAC04 (1)）。終端の版もcurrentを作る: 最終報はcurrentUntil＝base＋120,000、取消はEventIDにcurrentがあればbase＋600,000（P4-EEW-DISPLAY-001の表§3、AC01 (1)(2)）。currentUntilがnullなのは、currentを作らない版（currentの無いEventIDの取消、遅れた終端、OLDER-AFTER-TERMINALのB、REFINALのB）と、(c)(d)で消したsubject・期限でcurrentを除いたsubjectのgateとする。nextEewDeadlineは既存のpending intentのexpiresAtと印のretainUntil（P3-NOTICE-LEDGER-001でdeliveryRecordsを印に置き換えた、P3-NL-AC04）に加え、各gateのcurrentUntil（nullでない）とretainUntilの最小を返し、current/gateが残る限りnullにしない。deadline入力でclock.wallTimeMs≧currentUntilのcurrentを除き（gateは残しcurrentUntilをnull）、≧retainUntilのgateを除く。生きているcurrentの除去はdisplayChangesのbefore→null、decisionはchanged/semantic・currentEstablished=null、outcomeはdeadlineAppliedでtransition=\"expired\"とし、取消の表示・transition=\"cancelled\"・通知intentを作らない。終端のcurrentの期限は表示差分（before→null、理由は取消ならcancelled、最終報ならended）だけで、decision・outcomeを足さない（P4-EEW-DISPLAY-001の表§3の終端の期限の行、AC01 (6)）。gateの除去はdecision・outcomeを出さない。current・gateは非保存なので、これらの除去だけでは保存世代を進めない（intentの失効・記録の回収は従来どおり）。gateを除去しても印（latch）は消さず、evidenceUnknownUntilも延ばさない（P3-NOTICE-LEDGER-001のP3-NL-AC04の(6)。前はownerの無いlatchを解除・初期化しevidenceUnknownUntilを延ばした）。期限ちょうど（wall＝期限）で失効し、wall＝期限−1では残る。",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/src/units/eew/eew-unit.ts",
@@ -391,7 +391,7 @@
       },
       {
         "id": "P3-LIFE-AC12",
-        "requirement": "横断不変条件とパラメータ表: この契約が満たすのはP3-X-C2（E/Fのactive・記憶・再受理・配送の寿命の分離、起点・期限境界の固定、再送・復元で延命しない、未来skew）、P3-X-C1のうちF17（同版訂正の識別を表示から分けてgateに残す）、P3-X-C3のうち期限の時制（失効・horizonのstaleでcurrentEstablished=null）、P3-X-C4のうちU-F（新しい式のstateが受信・期限・復元の後も保存・再decodeできる）、P3-X-C6のうちF17（訂正で旧pendingを差し替え、自然失効で取消の通知を作らない）。P3-X-C5（退去の適格性）は扱わない（K4）。パラメータ表のLifetime行: U-E＝生きているcurrent 起点＋10分・最終報のcurrent 起点＋2分・取消のcurrent 起点＋10分（起点は受けた時のbasisがverifiedでないreceiveでは受けた時刻、P4-EEW-DISPLAY-001）・gate 最後の版の起点＋24時間・horizon 10分・起点はmin(ReportDateTime, 受信時刻)・再起動後はhorizonだけの限定保証・容量忘却（RES-02の退去）後は保証外。U-F＝retainUntil max(ReportDateTime＋7日, validUntil)・activeはvalidUntilで失効・未来skewは既存どおり・再起動は保存から復元（延長なし）。Notification行: U-Eの自然失効は通知を作らない、F17の同版訂正はQ-NOTICE correctionで差し替え。",
+        "requirement": "横断不変条件とパラメータ表: この契約が満たすのはP3-X-C2（E/Fのactive・記憶・再受理・配送の寿命の分離、起点・期限境界の固定、再送・復元で延命しない、未来skew）、P3-X-C1のうちF17（同版訂正の識別を表示から分けてgateに残す）、P3-X-C3のうち期限の時制（失効・horizonのstaleでcurrentEstablished=null）、P3-X-C4のうちU-F（新しい式のstateが受信・期限・復元の後も保存・再decodeできる）、P3-X-C6のうちF17（訂正で旧pendingを差し替え、自然失効で取消の通知を作らない）。P3-X-C5（退去の適格性）は扱わない（K4）。パラメータ表のLifetime行: U-E＝生きているcurrent 起点＋10分・最終報のcurrent 起点＋2分・取消のcurrent 起点＋10分（受けた時のbasisがverifiedでないreceiveのcurrentは、受けた時からの戻らない時計で数える、P4-EEW-EXPIRY-001。gateの起点は受けた時刻、P4-EEW-DISPLAY-001）・gate 最後の版の起点＋24時間・horizon 10分・起点はmin(ReportDateTime, 受信時刻)・再起動後はhorizonだけの限定保証・容量忘却（RES-02の退去）後は保証外。U-F＝retainUntil max(ReportDateTime＋7日, validUntil)・activeはvalidUntilで失効・未来skewは既存どおり・再起動は保存から復元（延長なし）。Notification行: U-Eの自然失効は通知を作らない、F17の同版訂正はQ-NOTICE correctionで差し替え。",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md"
         ]
