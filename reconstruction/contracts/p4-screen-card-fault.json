@@ -1,0 +1,346 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "f1bcc6a25c88f7c0666e6e15f739c5e09eb0de0763e535bc670d759054f15125",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SCF-D-ISOLATE",
+        "kind": "作者",
+        "A": "カード 1 枚ごとに例外を受け、返った形も確かめ、残りのカードと 1 行を出す",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-22）",
+        "ruling": "作者の答え: 「5件とも採るようにしてください。」。問いの場所は、見直しパート 1 の候補 1",
+        "reason": "候補 1 の案の字に、1 枚ごとの受け止め、形の確かめ、上の中央の 1 行の 3 つがある。1 行の字は P4-SCF-D-WORD"
+      },
+      {
+        "id": "P4-SCF-D-WORD",
+        "kind": "作者",
+        "A": "「表示できない情報があります（緊急地震速報）」",
+        "B": "「表示できない情報があります」か、「受け取った情報を表示できません」（版が合わない時の今の字）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "問い 25 の端末と画面の字の答え「全部、案の字にする」。作業ノート（repo 外）の「直しの契約の問い」（2026-12-24）の問い 25 の表の 22",
+        "reason": "見せた場面は、緊急地震速報 2 件のうち 1 件のカードだけ作れない時。見せた差は「種類が多いと長くなり、何件かは出ない」（AC06 (1)(8)）。かっこの中に名前を入れるので、登録に title を足す"
+      },
+      {
+        "id": "P4-SCF-D-UNIT",
+        "kind": "統合担当",
+        "A": "登録の関数は、カードを 1 枚ずつ作る関数の並びを返す",
+        "B": "登録の関数の中で、それぞれのカードの契約が例外を受ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A",
+        "reason": "B は、後のカードの契約が 1 つでも受け忘れると、その登録の全部が消える。反証の実行で、9 分野を 1 つの登録にまとめた試作は、火山の 1 件の不具合で気象の警報のカード 4 枚が 0 枚になった。A は型で決まるので、受け忘れない。代わりに、作り物の登録を持つ試験の書き方が変わる"
+      },
+      {
+        "id": "P4-SCF-D-TITLE",
+        "kind": "統合担当",
+        "A": "名前は登録ごとに 1 つ。利用者に見せる名前が違う情報（気象と火山など）は、登録を分ける",
+        "B": "名前を、カードを作る関数ごとに持つ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A",
+        "reason": "B は、登録の関数がカードを並べる前に例外を出すと、名前が分からない。A は、その時も名前が出て、止まる範囲もその情報だけになる。見直しパート 1 の候補 5（種別の表 1 つと共通の行の組み立てで作る）は、別々の登録から同じ関数を呼べばそのまま使える"
+      },
+      {
+        "id": "P4-SCF-D-KEEP-SHAPE",
+        "kind": "統合担当",
+        "A": "緊急地震速報の残りのカードは、全部作れた時の場所と大きさのまま。空いた場所は詰めない。6 件の時は時計と件数の箱も動かさず、箱の件数に作れなかった枚数を足す",
+        "B": "出せた枚数で場所と大きさを決め直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A",
+        "reason": "カードの行は、届いた件数の形の高さで作られる。B は、2 件用の行を 1 件用の高さ 1000 の枠に置く事になり、下の半分が空いた形になる。6 件の時は「ほか N 件」も消える。時計だけを今の決まりのまま動かすと、箱も付いて左の列へ動き、そこに見える列のカードに重なる。箱の件数は、表示設計の DS-LAYOUT-31 の「カードに出ていない緊急地震速報の件数」の字に合わせた"
+      },
+      {
+        "id": "P4-SCF-D-DROP",
+        "kind": "統合担当",
+        "A": "作れなかったカードは出さない",
+        "B": "前に作れたカードを残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A",
+        "reason": "候補 1 の「見える差」は「不具合の出たカードだけが消え、1 行が出る」。B は、取消や続報の後も古い警報を正常な見た目で残す。直す前の不具合と同じになる"
+      },
+      {
+        "id": "P4-SCF-D-LOG-ONCE",
+        "kind": "統合担当",
+        "A": "console には、登録と番目ごとに 1 回",
+        "B": "毎回出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A",
+        "reason": "今の cardSourceOverMax も、同じ物は 1 回だけ出す。毎回出すと、分の境目と受信のたびに増え続ける"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-SCREEN-CARD-FAULT-001",
+    "mode": "implementation",
+    "objective": "新しい画面（/display）で、カード 1 枚を作る時の不具合が、ほかのカードと取消の表示を止めないようにする。今は、カードを作る関数が 1 つ例外を投げると、その後に届いた物が何も描かれない。緊急地震速報の取消が届いても「警報 第1報」のカードが残り、時計は進むので、正常に見える（見直しの中で、作り物の故障で 3 回別々に再現した。実の電文で例外が起きる入力は見つかっていない）。直した後は、作れなかったカードだけが出ず、上の中央に 1 行が出る。取消と続報は、ほかのカードにそのまま効く。前提: 今の main（meta の draftedFromOid）の形の上に書く。この契約より先に要る契約は無い。自動のページ送り（S1）と、今日の地震・気象のカード（C0）より先に入れる。発注は 1 つ。残る差は AC06 だけに書く。この契約では、「登録」は cards.ts の CARD_SOURCES の 1 行、「作れなかったカード」は、作る時に例外が出たか、返った値が AC03 に合わないカードを言う。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-tables.md",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-shell-types.types.ts",
+      "reconstruction/contracts/p4-display-shell-002.json",
+      "reconstruction/contracts/p4-shell-types.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-front.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/src/display/screen/cards.ts",
+      "reconstruction/src/display/screen/client.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/shell-types.test.ts",
+      "reconstruction/test/screen/screen-fixture.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "reconstruction/test/map/smoke.mjs",
+      "reconstruction/test/display-wire/display-wire-fixture.ts",
+      "reconstruction/contracts/p4-screen-card-fault.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellCardSource・ShellCardEntry・ShellFrame の diagnostics と、その注の字。ShellFrame の status・more・eew は注の字だけ）",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/layout.ts（eewSlots と clockRect の注の字だけ）",
+      "reconstruction/src/display/screen/cards.ts（緊急地震速報の登録の 1 行と注の字だけ）",
+      "reconstruction/src/display/screen/eew-cards.ts（登録する関数 eewCards だけ。カードの行・字・高さは変えない）",
+      "reconstruction/src/display/screen/main.ts（診断を console へ出す所だけ）",
+      "reconstruction/test/screen/card-fault.test.ts（新しい file。T01〜T04）",
+      "reconstruction/test/screen/frame.test.ts・reconstruction/test/screen/eew-cards.test.ts・reconstruction/test/screen/shell-types.test.ts（登録と、カードの集め方の型に合わせる所だけ。期待は変えない）",
+      "reconstruction/test/screen/smoke.mjs・reconstruction/test/map/smoke.mjs（登録の型に合わせる所、手製のカードに足りない欄を足す所、T05 の場面 1 つだけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: 既存の契約・契約の表（*-tables.md）・p4-order-plan.md の字の改め、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D04",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-SHELL-TYPES-001",
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-FRONT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCard",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCardSource",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCardEntry",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame"
+    ],
+    "publicFunctions": [
+      "ShellCardSource は、カードの並びではなく、カードを 1 枚ずつ作る関数の並びを返す。引数（snapshot と時刻）は変えない。無いと、1 つの登録が複数のカードを返す時（緊急地震速報は最大 6 枚）に、1 枚の例外で全部が消える",
+      "ShellCardEntry に title（利用者に見せる情報の名前。緊急地震速報の登録は「緊急地震速報」）を足す。無いと、AC04 の 1 行に、何が出ていないかを書けない。利用者に見せる名前が違う情報は、登録を分ける（P4-SCF-D-TITLE）",
+      "ShellFrame の diagnostics に、作れなかったカードの診断（登録の番号・その登録の中の番目・例外か形の誤りかと、その中身）を足す。cardSourceOverMax は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43",
+      "test__fixtures__37_01_03_240613_VXSE43",
+      "test__fixtures__77_01_01_240613_VXSE45"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-SCF-RES-01",
+        "target": "作れなかったカードの診断を console に出す回数",
+        "limit": 7,
+        "unit": "lines per page load per 登録（max が 6 の時。一般には max＋1）",
+        "scope": "同じ登録の同じ番目は、画面を開いている間に 1 回だけ出す。例外の字は数の区別に使わない（字が毎回違うと、長時間の表示で記録が増え続ける）。落ちる物: 同じ番目で後から起きた、別の理由の不具合の字。画面の 1 行は、この上限と関係なく毎回出る",
+        "source": "P4-SCF-D-LOG-ONCE"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "作れなかったカードの診断（frame を組むたびに作り、次の frame へ持ち越さない。保存しない。画面の外へ送らない）"
+    ],
+    "outOfScope": [
+      "カードを全部作り終えた後の、列の割り・重なり・描画の処理そのものが投げる例外（AC06 (5)）。window の error を受けて字を出す処理は足さない",
+      "画面の自動の再接続と、値の形の版が違う時の読み直し（見直しパート 1 の候補 2。別の契約）",
+      "要約になった分野の共通のカード。今と同じく、分野の値は要約・取得待ちのまま登録の関数へ渡す",
+      "状態の表示の種類・並べ方・折り方・形・強さ（C2）。この契約は、今ある置き場に 1 行を足すだけ",
+      "カードの中の 1 行だけが作れない時に、残りの行を出す事。単位はカード 1 枚",
+      "不具合の起きたカードの代わりに、前の中身のカードを残す事",
+      "作れなかった事を、端末・通知・音・保存・画面へ送る値に出す事",
+      "地図の塗りと印の例外（今は空。地図をつなぐ契約が持つ）",
+      "名札の置き場を探す処理が終わらなくなる入力（例外ではないので、この契約では止まらない。地図をつなぐ契約が持つ）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SCF-AC01",
+        "requirement": "ほかのカードと取消を止めない。(1) ある登録の不具合が続いていても、ほかの登録のカードは、不具合の無い時と同じ中身で出る（場所は AC02 (2) と AC06 (7)）。続報・取消・期限切れも、受けた公開から効く (2) 例: 23:15 に緊急地震速報の警報が出ている。地震の登録が例外を出し始めた後、同じ地震の取消が届く → 取消のカードになり、「警報」のカードは残らない（今は残る） (3) 登録の全部が例外を出しても、時計と AC04 の 1 行は出る (4) 画面を受けた時に使うカードの集まりと、描く時に使う集まりは同じ。同じ入力なら、作れなかったカードはどちらにも入らない (5) 不具合が無い時の画面は、今と 1 か所も変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/cards.ts",
+          "reconstruction/contracts/p4-display-shell.json"
+        ]
+      },
+      {
+        "id": "P4-SCF-AC02",
+        "requirement": "単位はカード 1 枚。(1) 1 つの登録が n 枚を返し、そのうち 1 枚が作れない時、残りの n−1 枚は出る。緊急地震速報でも、後のカード（気象・火山など）を 1 つの登録にまとめても同じ (2) 緊急地震速報の n 件のうち 1 枚以上が出て、作れない物もある時、出たカードの場所・大きさ・行は、n 件とも作れた時と同じ。空いた場所は詰めない。例: 2 件（A と B）で A が作れない → B は 2 件の時の高さ 492 のまま、下の段に出る (3) 時計と件数の箱。5 件までは、時計の場所は今と同じく、出ているカードとの重なりだけで決まり、箱は出ない。6 件のうち 1 枚以上が出た時は、どれが作れなくても、時計は 6 件とも作れた時と同じ下の中央の時刻だけの形。箱が出るのは、6 件で、1 枚以上が出て、画面への値の omitted が 1 以上の時だけ。場所は今と同じ時計のすぐ上。箱の件数は、omitted に、作れなかった緊急地震速報の枚数を足した数（カードに出ていない件数）。例: 6 件と omitted 2 で、左の列の一番下の 1 枚が作れない → 5 枚が出て、時計は下の中央の時刻だけの形のまま、箱は (784.8, 863, 350.4, 80) に「緊急地震速報 ほか 3 件」 (4) 登録の関数が、カードを並べる前に例外を出すか、並びでない物を返した時は、その登録の分だけが 0 枚になる (5) max を越えた時の扱い（前から max 枚、診断 1 件）は今と同じ。作れなかった物も、その max 枚に数える",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/contracts/p4-eew-display-002.json"
+        ]
+      },
+      {
+        "id": "P4-SCF-AC03",
+        "requirement": "返ったカードの形を確かめる。(1) 型 ShellCard の全部の欄が型のとおりの物だけを出す。次は作れなかったカードとして扱う: カードか行か字が undefined か null（型が null を許す欄は除く）、字の並び（texts）が無い、行の種類が型に無い、高さ・場所・順の数が NaN か無限大、高さが負、slot が負か整数でない、id が空、開いた時の行か、カードの中のページの並びが型と違う、描く形が 1 つも無い（列のカードで forms が空、緊急地震速報の場所のカードで forms が空で inner が null） (2) 前に採ったカードと同じ id のカードは、後の物を作れなかったカードとして扱う（今は、同じ要素に 2 枚が重なり、片方が黙って消える） (3) 表に無い token は不具合にしない。今と同じく、色と形を付けずに字を出す (4) 形の誤りは、その場で分かる。同じ snapshot の 1 回目と 2 回目の frame で結果が違わない（字の並びが無い行は、今は 2 回目の比べで例外になる） (5) 費用は、カードの行と字の数に比例する。カードを作る回数は今と同じ（登録の関数の呼び出しは、上げたカードがある受信 1 回で 3 回まで）。snapshot の全体を直列化しない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-shell.types.ts",
+          "reconstruction/contracts/p4-shell-types.types.ts",
+          "reconstruction/src/display/screen/frame.ts"
+        ]
+      },
+      {
+        "id": "P4-SCF-AC04",
+        "requirement": "上の中央に 1 行を出す。(1) 作れなかったカードが 1 枚以上ある frame に、今ある状態の表示の置き場で 1 行「表示できない情報があります（緊急地震速報）」を出す。かっこの中は、作れなかったカードのある登録の名前（title）。2 つ以上なら登録の順に「・」でつなぎ、同じ名前は 1 回だけ書く (2) 何枚あっても 1 行。その登録のほかのカードが出ていても出す (3) 全部作れた次の frame で消える。自分では消えず、時間でも消えない (4) 並びは、版が合わない時の「受け取った情報を表示できません」、この 1 行、「詳細を表示できません」の順。版が合わない時はカードを作らないので、この 1 行は同時に出ない。後の契約が、画面に何も届いていない事の字を足す時は、この 1 行の前に置く (5) 字は作者の答えで決まっている（P4-SCF-D-WORD）。実装で変えない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/contracts/p4-display-shell.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SCF-AC05",
+        "requirement": "原因をたどれる。(1) 作れなかったカードごとに、frame の diagnostics へ 1 件残す。登録の番号、その登録の中で何番目か（並べる前に失敗した時は番目なし）、例外か形の誤りか、例外の中身か、合わなかった欄の名前が入る (2) main.ts は、それをブラウザの console に P4-SCF-RES-01 の回数だけ出す (3) 受信の処理と描く処理から、カードを作る時の例外が外へ出ない (4) 利用者に見える字は AC04 の 1 行だけ。例外の字・番号・欄の名前を画面に出さない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/frame.ts"
+        ]
+      },
+      {
+        "id": "P4-SCF-AC06",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。(1) 作れなかったカードの中身は、画面のどこにも出ない。緊急地震速報・津波・特別警報でも同じ。前に正常に出ていたカードも消える（今は、古い中身のまま残る）。分かるのは AC04 の 1 行だけで、その 1 行に枚数は出ない。訓練のカードでも同じ字で、訓練とは書かない。端末の行・通知・音は、画面のカードと別の処理なので変わらない (2) 緊急地震速報の全部が作れなければ、緊急地震速報のカードは 0 枚になり、上の中央の 1 行だけになる。件数の箱も出ない。時計は、緊急地震速報のカードが無い時と同じ左下の年月日つきになる (3) 緊急地震速報のカードが作れなくなった時と、また作れた時は、出ているカードの組が変わった扱いになる。開いたカード・手前に出したカードは元に戻り、緊急地震速報が手前になる。作れる・作れないが報ごとに替わる間は、押して手前に出しても、そのたびに戻る (4) 緊急地震速報の作れなかったカードの場所は、空いたまま残る。5 件までは、時計に重なるカードが出なければ、時計は左下の年月日つきになる。空いた場所に列のカードがあれば、隣の緊急地震速報のカードに重ならない限り、ずれず暗くならずに見える（今は列のカードが無いので起きない）。omitted が 0 の時は箱が出ないので、作れなかった枚数は画面に出ない (5) 全部のカードの形が正しくても、列の割り・重なり・描画の処理そのものに不具合があれば、今と同じく前の画面が残り、1 行も出ない (6) 値は型のとおりでも中身が誤っているカード（別の区域の名前など）は見つけられず、そのまま出る (7) 列のカード（今日の地震・気象など）が 1 枚出ないと、その列のほかのカードの場所とページの数が、無い分だけ変わる。今日の地震が作れない間は、その見出しに置く左の列のページの番号も出ない。開いたカード・手前に出した左の列のカードが 1 回でも作れないと、元に戻り、また作れても戻ったまま。手前に出した右の列は、右の列が 0 枚になった時に戻る (8) 多くの登録が同時に作れないと、1 行が長くなり、画面の幅を越えうる。今の登録は 1 つなので起きない。列のカードが入った後は、名前が 1 つでも、1 行の両端が、中央へずれた列のカードの端に数十 px 重なりうる（字数からの見積もり。測っていない）。並べ方と折り方は C2",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/contracts/p4-eew-front.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SCF-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-SCF-AC01",
+          "P4-SCF-AC04"
+        ],
+        "behavior": "見直しで見つけた不具合の再発防止。製品の緊急地震速報の登録と、2 回目の公開から例外を出す作り物の登録の 2 本で、見本の警報（37_01_02）→ 作り物の例外 → 見本の取消（37_01_03）を順に流す。受けるたびの状態の更新と描く値の組み立てが例外を出さず、最後は取消のカード 1 枚と 1 行が出る"
+      },
+      {
+        "testId": "P4-SCF-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SCF-AC02"
+        ],
+        "behavior": "受入条件。見本 2 件（37_01_02 と、EventID を替えた 77_01_01）の画面への値で、片方のカードの slot を null に替える（合成。カードを作る時に例外になる）。残りの 1 枚の行・場所・大きさが、2 件とも作れた時と同じ。A を壊す時と B を壊す時の 2 通り。続けて、6 件と omitted 2 で、左の列の一番下の 1 枚を壊す時と、右の列の一番上の 1 枚を壊す時。どちらも、5 枚の場所と時計が 6 件とも作れた時と同じで、箱は同じ場所に「緊急地震速報 ほか 3 件」"
+      },
+      {
+        "testId": "P4-SCF-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-SCF-AC02",
+          "P4-SCF-AC03",
+          "P4-SCF-AC05"
+        ],
+        "behavior": "契約の境界。表の it 1 つ。どの行も、同じ入力で frame を 2 回組み、2 回とも行の期待どおり。(a) 正しいカード 1 枚と、AC03 (1)(2) の誤りを 1 つずつ持つカード 1 枚: 正しい 1 枚が出て、診断 1 件、1 行が 1 つ (b) 登録が並びでない物を返す・登録の関数そのものが例外を出す: 0 枚、診断 1 件、1 行が 1 つ (c) 正しいカード 1 枚と、表に無い token のカード 1 枚: 2 枚とも出て、診断も 1 行も無い"
+      },
+      {
+        "testId": "P4-SCF-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SCF-AC04"
+        ],
+        "behavior": "受入条件。1 つの登録で 2 枚、別の登録で 1 枚が作れない時に 1 行で、名前が登録の順に 1 回ずつ。詳細を読めなかった時の字と同時なら、この 1 行が先。全部作れた次の frame で空"
+      },
+      {
+        "testId": "P4-SCF-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SCF-AC04",
+          "P4-SCF-AC05"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs の場面 1 つ。作れないカードと緊急地震速報のカードがある公開を 3 回流し、緊急地震速報が続報に替わり、上の中央に 1 行が見え、console の診断が 1 回、外へ出た例外が 0 件"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験が狙った理由で落ちるのを確かめて報告する。T01 と T02 は直す前の木（登録の型の違いで落ちるのは数えない）、T03 は直した後の木から形の確かめと登録の受け止めを外した写し、T04 は 1 行を足す所を外した写しで見る。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-SCF-FIRST",
+        "owner": "implementer",
+        "blocks": [
+          "実装の本体"
+        ],
+        "resolveBy": "実装の最初の作業",
+        "requiredEvidence": [
+          "1 枚ごとの受け止めと形の確かめは、まだ誰も動かしていない（動かしたのは、登録 1 つを丸ごと受ける形だけ）。先に T01 と T02 を書き、直す前の木で狙った理由で落ちるのを見る",
+          "既存の screen の試験の作り物のカードに、AC03 で作れなかった扱いになる物（同じ id の 2 枚、欄の足りないカード、描く形の無いカード）があるかの一覧。足りない欄を足すだけで済まず、期待が変わる物があれば、変えずに止めて報告する"
+        ]
+      }
+    ]
+  }
+}
