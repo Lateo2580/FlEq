@@ -1,0 +1,327 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "c748ec3d07f287e9512f43d52ccc920361f2eddbba1b6b1a687949da4553f8df",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SMG-D-BEFORE",
+        "kind": "統合担当",
+        "A": "見直しの版上げには読み替えを作らず、空から始める",
+        "B": "前の版の読み替えを作る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "p3-order-plan.md の節「新築の開発用の保存は P5 の前は初期化してよい（2026-10-20 作者裁定）」の記録に従う。版を上げる契約も、前の版を読まないと書いている。B の読み替えが当たるのは開発機と Mac mini だけ"
+      },
+      {
+        "id": "P4-SMG-D-AFTER",
+        "kind": "統合担当",
+        "A": "使い始めた後は、版を上げる契約が読み替えを一緒に入れる",
+        "B": "使い始めた後も、空から始めて取り直しに任せる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "B だと、更新しただけで、取り直しの範囲（火山は 30 日）より前に出て今も続く噴火警報が、次の報まで画面から消える。時系列は取り直さない。見直しの受け渡しの「保存の形が変わる契約は、配った後の移しを契約 1 本にまとめる」に合う。この行に作者の答えの字は無い"
+      },
+      {
+        "id": "P4-SMG-D-SKIP",
+        "kind": "統合担当",
+        "A": "使い始めた後に出した版は、間を飛ばしても読む",
+        "B": "1 つ前の版だけを読む",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "配る先で毎回の更新を入れるとは限らない。B だと、2 つ飛ばした人だけ保存が消える"
+      },
+      {
+        "id": "P4-SMG-D-SAMPLE",
+        "kind": "統合担当",
+        "A": "main a0156b68 の製品が書いた保存を repo に置き、1 本の試験で、版を上げない 10 分野を見る",
+        "B": "各契約の試験だけに任せる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "この後に保存の欄か読み方を変える契約が、津波に 3 本、火山・洪水・南海トラフ・U-B に 2 本ずつ重なる。各契約の試験は、自分の直しの分しか見ない。気象と土砂は、この後すぐ前の保存を読まなくなるので、見本を置いても見る物が無い（2026-12-25 に外した。版の違いを見分ける期待も要らなくなった）"
+      },
+      {
+        "id": "P4-SMG-D-NO-FRAMEWORK",
+        "kind": "統合担当",
+        "A": "読み替えの仕組みは、要る契約が出るまで作らない",
+        "B": "今、読み替えの入口と空の表を作る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "使い始めた後の版上げは、まだ 1 つも決まっていない。使う所の無い入口になる"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-STATE-MIGRATION-001",
+    "mode": "implementation",
+    "objective": "保存の形が変わる契約の、保存の移しを 1 か所で決める（見直しの追加の行 追-9「保存の形が変わる契約の、配った後の移し」）。決める事は 2 つ。(イ) 見直しの直しを入れた時に、どの分野の保存が空になり、どの分野がそのまま読めるか。(ロ) 新築を使い始めた後に保存の版を上げる時は、前の保存を読み替え、消さない。【発注 1】main a0156b68 の製品が書いた保存の見本を 10 分野ぶん置き（統合担当が発注の前に作る）、新しい製品がそのまま読む事を 1 本の試験で見る。気象と土砂は、今回の契約で保存が空になるか、無くなるので、見本を置かない。製品のコードは変えない。【発注 2】使い始める版が決まった時に、見本をその版の物に取り替え、気象の見本を足す。前提: 読めない保存を名前を変えて残す契約 P4-CHECKPOINT-UNREADABLE-001 の 2 つの発注が main に入った後の形で書く。P5 の並走検収より前なので、版を上げる契約に、前の版を読む処理を作らない（p3-order-plan.md の節「新築の開発用の保存は P5 の前は初期化してよい」）。発注 1 は、見本ができれば始めてよい。配送は P4-CHECKPOINT-UNREADABLE-001 と同時か、その後（統合担当が当てる字の改めが、その契約の後の形のため）。ほかの契約との順の縛りは無く、早いほど、版を上げない契約の読めない保存を早く見つけられる。この契約では「版」は分野ごとの保存の schemaVersion、「使い始める版」は P5 の並走検収を始める時の新築の版、「前の FlEq」は main a0156b68 の新築を言う。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p3-order-plan.md",
+      "reconstruction/contracts/p3-persist-premises.md",
+      "reconstruction/contracts/p3-migration.json",
+      "reconstruction/contracts/p3-version-material.json",
+      "reconstruction/contracts/p2-checkpoint-shutdown.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p4-checkpoint-unreadable.json",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/src/checkpoint/checkpoint.ts",
+      "reconstruction/src/recovery/recovery.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/cli/replay.mjs",
+      "reconstruction/test/checkpoint-shutdown/checkpoint.test.ts",
+      "reconstruction/test/unreadable-mark/unreadable-mark.test.ts",
+      "reconstruction/test/version-material/version-material.test.ts",
+      "reconstruction/src/units/eew/eew-unit.ts",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts",
+      "reconstruction/src/units/seismic/seismic-unit.ts",
+      "reconstruction/src/units/nankai/nankai-unit.ts",
+      "reconstruction/src/units/volcano/volcano-unit.ts",
+      "reconstruction/src/units/weather-current/weather-current-unit.ts",
+      "reconstruction/src/units/flood/flood-unit.ts",
+      "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+      "reconstruction/src/units/briefing/briefing-unit.ts",
+      "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+      "reconstruction/src/units/typhoon/typhoon-unit.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/contracts/p4-state-migration.json"
+    ],
+    "allowedPaths": [
+      "【発注 1・2】reconstruction/test/checkpoint-shutdown/saved-slots.test.ts（新しい file）",
+      "【発注 1・2】reconstruction/test/checkpoint-shutdown/saved-slots/（新しいフォルダ）は読むだけ",
+      "統合担当だけ（発注の前の commit）: reconstruction/test/checkpoint-shutdown/saved-slots/ に、製品が書いた保存の見本を 1 分野 1 file 置く。作った製品の commit と命令を commit の文に書く",
+      "統合担当だけ（配送の commit）: 起草の記録に挙げた、既存の契約・p3-order-plan.md・p3-persist-premises.md・P0 spec の字の改め"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B15"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-CHECKPOINT-SHUTDOWN-001",
+      "P2-SHARED-RUNTIME-001",
+      "P3-VERSION-MATERIAL-001",
+      "P3-MIGRATION-001",
+      "P4-CHECKPOINT-UNREADABLE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#UnitCodec",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#RestoreUnitResult"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__32-39_11_09_250206_VTSE41",
+      "test__fixtures__32-39_11_10_250206_VTSE51",
+      "test__fixtures__32-35_01_03_240613_VXSE53",
+      "test__fixtures__selected_xml__74_01_01_200512_VYSE50",
+      "test__fixtures__45_02_01_200522_VFVO50",
+      "test__fixtures__43_01_01_200522_VFVO52",
+      "test__fixtures__15_16_02_251222_VPWW57",
+      "test__fixtures__16_02_01_220728_VXKO50",
+      "test__fixtures__81_01_01_260129_VPWP50",
+      "test__fixtures__VPBS50_HJPNB202608270308",
+      "test__fixtures__19_04_01_140425_VPHW51",
+      "test__fixtures__10_05_04_200826_VPTW60"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-SMG-RES-01",
+        "target": "保存の見本の大きさ",
+        "limit": 1048576,
+        "unit": "bytes（置いた分野の合計）",
+        "scope": "越える時は、もっと小さい見本の電文に替える。見本の保存は切り詰めない。落ちる物は無い",
+        "source": "統合担当の決め（案）。全国の気象警報の電文 1 通は 4.5 MB あるので、発注 2 で足す気象の見本には府県の報だけを使う"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-E",
+      "U-T",
+      "U-Q",
+      "U-N",
+      "U-V",
+      "U-W",
+      "U-R",
+      "U-F",
+      "U-B",
+      "U-M",
+      "U-Y"
+    ],
+    "persistedFields": [
+      "この契約は、保存の欄も版も変えない。変えるのは AC01・AC02 に名前のある各契約",
+      "repo に置く見本: 製品が書いた <分野>-A.json か <分野>-B.json の写し（発注 1 は 10 分野、発注 2 は 11 分野）"
+    ],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "前の版を読む処理（気象の今の版 p2-weather-current-unit-v8 と、この後の 2 回の版上げの途中の版。main に入り済みの版上げより前の、地震 v12・v13、時系列 v8、土砂 v8）",
+      "読み替えの仕組みを先に作る事。初めて要る契約が、その分野の分だけを作る",
+      "旧築（今 Pi で動いている FlEq）の保存を新築へ移す事（P3-MIGRATION-001 の発注 2 以降。取り下げ済み）",
+      "土砂の単位の保存 U-L-A.json・U-L-B.json を、土砂の統合（P4-WARNING-UNION-001）の後に読む事と移す事。前の版の土砂の保存を読むと、終わったレベル 5 が端末の入力の行に残るため（見直しパート 7 の発見 C）",
+      "読めない保存の名前を変えて残す処理と、その分野の通知が保存を待たずに出る扱い（P4-CHECKPOINT-UNREADABLE-001）",
+      "設定ファイルと、ブラウザが持つ値の移し。更新する向きでは、どちらも前の値がそのまま読める。設定ファイルを前の FlEq へ戻す向きは AC06 (12)",
+      "各契約が自分で決めた、版を上げるか上げないかの変更"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SMG-AC01",
+        "requirement": "【保存の版を上げる契約のそれぞれの配送】保存が空になる分野（2026-12-25 の契約から写した。契約の側が変わればこの一覧も変える）。前の版の保存から起動すると、次のとおりになる。(1) 気象（U-W）: P4-WEATHER-HISTORY-001 の発注 2 と P4-WARNING-END-001 が、版を 1 つずつ上げる。P4-NOTICE-QUEUE-001 の発注 4 と P4-WARNING-UNION-001 は上げない (2) 土砂（U-L）: P4-WARNING-UNION-001 が土砂の保存をやめ、土砂は気象の保存に入る。前の土砂の保存は読まない (3) 地震（U-Q、v14）・時系列（U-F、v9）・土砂（U-L、v9）の版上げは、main に入り済み。空になるのは、それより古い保存がある機械を更新した時だけ。この後、地震と時系列の版を上げる契約は無い (4) 版の数字は、着手の時の版の次にする。版が上がった分野は、その分野の新しい保存が 1 回完了するまで、起動のたびに空から始まる（その間、分野の状態が変わらないまま終われば保存されず、次の起動も空）。完了した後の起動は、保存から戻る (5) 空になるのは、その分野だけ。同じフォルダのほかの分野は、保存から戻る (6) 空になった分野は、その分野の記録のほか、通知を知らせた印、待っている通知、受けた所までの位置、「読めなかった報」のカード、失った件数も持たない。取り直しは、位置の無い起動として始まる (7) 前の版の値を 1 つも読み替えない。前の版の file は、P4-CHECKPOINT-UNREADABLE-001 のとおり、その分野の新しい保存の時に名前を変えて残る。それまでは元の名前のまま在り、起動のたびに復元を断った診断が出る。土砂の 2 つの file だけは、P4-WARNING-UNION-001 の配送の手順で消す。消えて見える物は AC06 の表",
+        "evidenceRefs": [
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts",
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-migration.json",
+          "reconstruction/contracts/p4-checkpoint-unreadable.json"
+        ]
+      },
+      {
+        "id": "P4-SMG-AC02",
+        "requirement": "【発注 1】版を上げない 10 分野。緊急地震速報・津波・地震・南海トラフ・火山・洪水・時系列の予報・府県気象情報と気象防災速報（U-B）・竜巻などの速報（U-M）・台風は、見直しの契約を何本重ねた後も、main a0156b68 の製品が書いた保存から戻る。「戻る」は、期限の処理をする前の読み戻しの結果で言う。起動の時の期限の処理は今と同じで、期限を過ぎた記録は、正しく読めても消える (1) 記録の件数と、記録ごとの元の報・有効か解除かが、保存の file に書かれている物と同じ。電文の字は変わらない。今の製品が保存しない物（緊急地震速報の現況、地震・火山・気象の解説の本文、洪水の浸水の地区）は、今と同じく戻らない。緊急地震速報は、通知の印の件数と、印ごとの EventID・運用区分・知らせた段・電文の種類ごとの最後の報を見る (2) 前の保存に無い欄は「無い」と読む。新しい欄のために、記録・分野の全体を断らない (3) 読み方が変わる物は、持ち主の契約に書いた物だけ: P4-NOTICE-MARK-001（通知の印の証拠は AC02 (4)、「未通知」の印は AC04 (2)、津波の観測の 3 つの欄は AC06 (2)）と、P4-VOLCANO-RECORD-001（「復旧不足」の一覧は AC02 (3)） (4) 前の保存に無い事は、後から作れない。次の報を受けるまで無いままの物: 津波情報から受けた到達の字（P4-TSUNAMI-WIRE-001 の発注 2）、津波の名前と種別の番号の欠けの扱い（P4-TSUNAMI-RECORD-001）、番号の読めない臨時情報の印（P4-NANKAI-STATE-001）、火山の本文の下限と噴煙の状態の字（P4-VOLCANO-RECORD-001）、洪水の「氾濫発生」の印（P4-NOTICE-TEXT-SOUND-001 の発注 3） (5) 読み戻した状態を新しい製品で保存すると、結果は acknowledged で、その世代を読み戻すと同じ状態になる (6) 版を上げないと書いた契約を入れた木で、この受入が落ちたら、期待を変えずに止めて報告する。直し方は、前の保存を読める形にするか、AC01 の分野へ移して利用者に見える差を統合担当へ返すかのどちらか",
+        "evidenceRefs": [
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/contracts/p3-expiry-form.json",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/weather-timeseries/weather-timeseries-unit.ts"
+        ]
+      },
+      {
+        "id": "P4-SMG-AC03",
+        "requirement": "【発注 2 と、その後の全部の契約】使い始めた後の決まり。(1) 使い始める版から後に出した版の保存は、どれも、新しい製品がそのまま読むか、読み替えて読む。1 つ前の版だけでなく、間の版を飛ばして更新した時も同じ (2) 保存の版を上げる契約は、前の版の読み替えと、前の版の見本を読む試験を、同じ配送に入れる。無い契約は配送しない (3) 読み替えた後も、有効な警報・注意報と噴火警戒レベル、解除と取消の記憶、通知を知らせた印、待っている通知、受けた所までの位置、「読めなかった報」のカード、失った件数が残る。更新したためだけに、カードが消える、「確認済み」になる、同じ報の通知がもう 1 度鳴る、の 3 つが起きない (4) 新しい欄の値が前の保存から決まらない時は、値を作らず、「無い」か、その分野に今ある未確認の印にする。電文に無い値を埋めない (5) 残せない物がある時は、その契約の残る差に「何が、いつまで見えないか」を書き、作者に見せる (6) 使い始める版が決まる前の配送には、この受入を当てない。前の版を読まずに空から始めてよいのは、その時まで",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-order-plan.md",
+          "reconstruction/contracts/p3-persist-premises.md",
+          "reconstruction/contracts/p3-migration.json",
+          "reconstruction/contracts/p2-shared-runtime.types.ts"
+        ]
+      },
+      {
+        "id": "P4-SMG-AC04",
+        "requirement": "【使い始めた後に、初めて読み替えを足す契約から】読めない保存の扱いとの境。(1) 読み替えられる版の保存は、読めない保存に数えない。名前を変えて残す処理にも、読めない時の診断にも、通知が保存を待たずに出る扱い（P4-CKU-AC08 (1)）にも当たらない (2) 2 つある保存の版が違う時も、読める物のうち、世代の大きい方から戻る。版の新しさでは選ばない (3) 読み替えた状態は、次の保存で新しい版になる。その保存が書き切れるまでは、読み替えの元の file が元の中身で残る。途中で止まっても、次の起動は前の版か新しい版のどちらかから戻る (4) 前の版の中身が壊れていて読み替えられない時だけ、読めない保存として扱う（P4-CHECKPOINT-UNREADABLE-001 のとおり、名前を変えて残す） (5) 使い始める版より前の版上げで名前を変えて残った file は、読み替えの対象にしない。自動で読み戻さない",
+        "evidenceRefs": [
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/contracts/p2-checkpoint-shutdown.json",
+          "reconstruction/contracts/p3-version-material.json",
+          "reconstruction/contracts/p4-checkpoint-unreadable.json"
+        ]
+      },
+      {
+        "id": "P4-SMG-AC05",
+        "requirement": "【発注 1・2】見本と試験の持ち方。(1) 発注 1 の見本は、main a0156b68 の製品が書いた file を 1 byte も変えずに置く。試験の中で JSON を組んだ物や、版の字だけを書き替えた物を使わない (2) 見本を作るのは統合担当で、発注の前。その commit の木で、分野ごとに 1 回ずつ、fleq replay --out で fixtureIds の見本の電文を流し、その分野の有効な記録が 1 件以上、保存の file に入っている事を見る（分野どうしは見本の年が離れていて、1 回にまとめると時計が進んで前の物が期限切れになるため、分ける）。緊急地震速報は現況を保存しないので、通知の印が 1 件以上。火山は VFVO50 → VFVO52（同じ日の 13:26 と 14:49）の順に流し、有効な警報と有効な噴火が 1 件以上ずつ。津波は VTSE41 → VTSE51（2011-03-11 の 15:00 と 15:01）の順で、予報と観測が 1 件以上ずつ。できない分野があれば、別の見本の電文に替え、fixtureIds も直す。担い手は見本を読むだけ。実配信の緊急地震速報は使わない（気象庁の見本だけ） (3) 試験の期待は、分野ごとの表 1 つで、どの行も「戻る」。どれかの版が上がれば、その行が落ちる (4) 気象と土砂は、発注 1 の見本も行も置かない。気象の待ちの、前の書き方を読む約束は、P4-NOTICE-QUEUE-001 の試験（P4-NQ-T09 (d)）が見る。このため、見直しのどの契約も、この試験と見本に触らない (5) 発注 2 では、見本を使い始める版の製品が書いた物に全部取り替え、気象の行と見本を足して 11 分野にする。その後に出した版で保存の形が変われば、その版の見本を足し、前の見本は消さない",
+        "evidenceRefs": [
+          "reconstruction/cli/replay.mjs",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/test/checkpoint-shutdown/checkpoint.test.ts"
+        ]
+      },
+      {
+        "id": "P4-SMG-AC06",
+        "requirement": "残る差（消える・遅れる・違って見える物。ここだけに書く）。動かして確かめた物は無く、契約とコードの読み。 保存があった新築を更新した後、その分野の新しい保存が 1 回完了するまでの起動（新築は配布前なので、当たるのは開発機と Mac mini の新築だけ。Pi は旧築なので当たらない。多くは最初の 1 回だけ。続けて空になるのは、分野の状態が変わらないまま終わった時で、取り直しの無い時系列で起きやすい）: (1) 気象: 警報・注意報のカードと地図が空。取り直し（24 時間前まで。取り直しの時間は main a0156b68 の値）が終わるまで出ない。版を上げる 2 本の契約を別に配送すれば、配送ごとに起きる。1 回に減らすために配送を遅らせない (2) 土砂: 土砂の統合の配送で、土砂の保存を読まず、気象の取り直しで戻る。それまで土砂のカードが出ない (3) main に入り済みの版上げより古い保存がある機械だけ: 地震の行・24 時間の件数・長周期地震動は取り直し（42 時間前まで）、土砂のカードは取り直し（54 時間前まで。統合の後は気象と同じ 24 時間前まで）で戻る。時系列の予報は取り直さないので、官署ごとに次の報（多くは 6 時間おき）が届くまで出ない (4) 空になった分野に共通: 待っていた通知は出ない。知らせた印が無いので、続いている警報などは、取り直しの知らせがもう 1 回出る事がある。解除と取消の記憶、「読めなかった報」のカード（24 時間）、失った件数も消える (5) 版が違って空になった分野は、その起動の間、通知が保存を待たずに出る。鳴った直後に電源が落ちると、次の起動の後にもう 1 回出る事がある（P4-CKU-AC07 (8)。問い 33 で作者が受けた差） 版を上げない 10 分野: (6) AC02 (4) の物は、次の報まで古い見え方のまま。見える差は各契約の残る差に在る（洪水の「氾濫発生」の後の続報がもう 1 回鳴る、など） 前の FlEq に戻した時: (7) 気象は、版が違うので読めず、取り直しから始まる。土砂も、保存が無いので取り直しから始まる (8) 版を上げない分野でも、次の時は、前の FlEq がその分野の保存を読めない: 津波の観測を 1 件でも保存した後（観測点ごとの版が無くなるため）、津波の名前か種別の番号の印・南海トラフの報の番号の印が在る間、「未通知」の印が立っている間（津波・火山・洪水・南海トラフ） (9) (7)(8) で読めない時、前の FlEq は P4-CHECKPOINT-UNREADABLE-001 より前なので、人がその file を片付けるまで、その分野は保存されない事があり、起動のたびに空から始まる。2 つある保存の古い側だけが読める時は、1 つ前の保存から始まり、その間に受けた解除や取消が、取り直しまで画面に出ない (10) 前の FlEq で保存した後に新しい FlEq へ戻すと、最初の新しい保存は自動では読み戻さない事がある（P4-CKU-AC07 (1)） (11) 足しただけの欄（津波情報から受けた到達の字、火山・洪水の欄）は、前の FlEq が読まずに落とし、保存は読める。津波の到達は津波警報の字で出る (12) 時間つきのミュートの間に戻すと、設定ファイルが読めず起動を断る（P4-CM-AC05 (11)） 使い始めた後: (13) 前の FlEq に戻す時の読み替えは約束しない。(7)〜(12) と同じ事が起きうる (14) 使い始める版より前の保存は読み替えない",
+        "evidenceRefs": [
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/contracts/p4-checkpoint-unreadable.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SMG-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-SMG-AC02",
+          "P4-SMG-AC05"
+        ],
+        "behavior": "【発注 1】saved-slots.test.ts に表の it 1 つ。見本を試験ごとの一時のフォルダに写し、CheckpointCoordinator の restoreUnit と製品の codec で読む。時計で期限を当てる起動の経路は通さない（起動の経路は各契約の試験が見る）。どの分野も restored で、AC02 (1) の値が、見本の JSON から手で書いた期待と同じ。保存し直しは AC02 (5) を見る。使い捨ての写しで 1 つずつ壊して見る: 台風の読み戻しに「前の保存に無い欄は必ず要る」を足すと台風の行だけが落ちる。台風の版だけを上げても台風の行だけが落ちる"
+      },
+      {
+        "testId": "P4-SMG-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-SMG-AC03",
+          "P4-SMG-AC05"
+        ],
+        "behavior": "【発注 2】T01 と同じ it で、見本を使い始める版の物に替え、気象の行を足す。使い捨ての写しで気象の版だけを上げると、気象の行だけが落ちる。AC04 の境の試験は、初めて読み替えを足す契約が自分の試験に持つ"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch（発注ごとに 1 つ）、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "製品を変えないので、足した試験は今の製品で通る。T01・T02 に書いた壊した写しで、狙った行だけが落ちる事を確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-SMG-BASELINE",
+        "owner": "integrator",
+        "blocks": [
+          "P4-SMG-AC03 の開始",
+          "発注 2"
+        ],
+        "resolveBy": "P5 の並走検収を始める前",
+        "requiredEvidence": [
+          "並走検収で動かす新築の commit",
+          "その commit の 11 分野の版の一覧"
+        ]
+      }
+    ]
+  }
+}
