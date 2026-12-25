@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "c748ec3d07f287e9512f43d52ccc920361f2eddbba1b6b1a687949da4553f8df",
+    "sha256": "8a0c0467ce5b20de3d731dba0dca80584df63698f6d3744e9f9fd61c085a56fa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -71,7 +71,7 @@
     "contractId": "P4-STATE-MIGRATION-001",
     "mode": "implementation",
     "objective": "保存の形が変わる契約の、保存の移しを 1 か所で決める（見直しの追加の行 追-9「保存の形が変わる契約の、配った後の移し」）。決める事は 2 つ。(イ) 見直しの直しを入れた時に、どの分野の保存が空になり、どの分野がそのまま読めるか。(ロ) 新築を使い始めた後に保存の版を上げる時は、前の保存を読み替え、消さない。【発注 1】main a0156b68 の製品が書いた保存の見本を 10 分野ぶん置き（統合担当が発注の前に作る）、新しい製品がそのまま読む事を 1 本の試験で見る。気象と土砂は、今回の契約で保存が空になるか、無くなるので、見本を置かない。製品のコードは変えない。【発注 2】使い始める版が決まった時に、見本をその版の物に取り替え、気象の見本を足す。前提: 読めない保存を名前を変えて残す契約 P4-CHECKPOINT-UNREADABLE-001 の 2 つの発注が main に入った後の形で書く。P5 の並走検収より前なので、版を上げる契約に、前の版を読む処理を作らない（p3-order-plan.md の節「新築の開発用の保存は P5 の前は初期化してよい」）。発注 1 は、見本ができれば始めてよい。配送は P4-CHECKPOINT-UNREADABLE-001 と同時か、その後（統合担当が当てる字の改めが、その契約の後の形のため）。ほかの契約との順の縛りは無く、早いほど、版を上げない契約の読めない保存を早く見つけられる。この契約では「版」は分野ごとの保存の schemaVersion、「使い始める版」は P5 の並走検収を始める時の新築の版、「前の FlEq」は main a0156b68 の新築を言う。",
-    "baseOid": "unassigned",
+    "baseOid": "50343bfb98ebf72914c7113f04707c6455463611",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
