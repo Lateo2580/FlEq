@@ -185,7 +185,7 @@ describe("P3-DISASTER-CAPACITY-001 stage 1", () => {
   }, 180_000);
 
   it("P3-DC-T06 contractBoundary / AC05: correct transitions are not losses", async () => {
-    // (a) VTSE51 の版 2 が観測点 B を落としても B が残る。
+    // (a) VTSE51 の版 2 が観測点 B を落とすと B が消える（P4-NMK-AC05 (1)、丸ごとの置き換え）。
     const first = readFileSync("test/fixtures/32-39_11_10_250206_VTSE51.xml", "utf8");
     const at = Date.parse("2011-03-11T15:01:00+09:00");
     const stations = [...first.matchAll(/<Station><Name>[^<]*<\/Name><Code>([^<]*)<\/Code>[\s\S]*?<\/Station>/g)];
@@ -193,7 +193,7 @@ describe("P3-DISASTER-CAPACITY-001 stage 1", () => {
     expect(stations.map((item) => item[1])).toContain("21002");
     const coastal = "normal/tsunamiObservation:VTSE51/20110311144640";
     const { result: merged } = await runStage1(ready("T06a", [frame(at, "VTSE51", first), frame(at + 20 * MINUTE, "VTSE51", dropped)], at + HOUR, [
-      { atMs: at + HOUR, label: "B が残る", check: (h) => h.unit("U-T").observations.find((item) => item.subject === coastal)?.stations.some((item) => item.code === "21002") === true },
+      { atMs: at + HOUR, label: "B が消える", check: (h) => h.unit("U-T").observations.find((item) => item.subject === coastal)?.stations.some((item) => item.code === "21002") === false },
     ]));
     expect(merged["status"]).toBe("Pass");
     // (b) U-F の官署の subject が報時刻＋7 日で回収されても、容量の診断の無い step なので欠けにならない。

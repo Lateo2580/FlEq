@@ -1,0 +1,453 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "63efe9f7ba0a1d2ed6729229d5e5afe89183e1c18bc21d0e0074918991228400",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-NMK-D-CANCEL",
+        "kind": "作者",
+        "question": "見直しパート 6 の問い 14-1: 切断や停止の間に取り消された報の通知",
+        "ruling": "「地震も含めて通知」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "問いの選択肢の字は「地震も含めて、1 回知らせる: 通知を出した報の取消だけ」。噴火の取消はこの問いに入れておらず、12-19 の「今のまま待つ」のまま。陸の噴火警報と降灰予報の取消を対象に入れるのは統合担当の読み（12-19 の答えの場面は、取り直さない噴火速報と噴火観測報）"
+      },
+      {
+        "id": "P4-NMK-D-CANCEL-SOUND",
+        "kind": "作者",
+        "question": "見直しパート 7 の問い 11: 再接続の後に出す取消の通知に、音を付けるか",
+        "ruling": "「取消の音も付ける」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "問いの本文は「切れていない時に届いた取消には、今、取消の音が付いている」。気象と土砂のレベル 4 は、2026-12-25 の問い 9「取消の音」（切断の後の取消も同じ音）と問い 10「4 と 5 の両方で付ける」で音が付く。入れるのは P4-NOTICE-TEXT-SOUND-001 の発注 3"
+      },
+      {
+        "id": "P4-NMK-D-UNTOLD",
+        "kind": "作者",
+        "question": "見直しパート 7 の問い 1: 音が鳴る前に終了した時、続いている警報を再起動の後に知らせるか",
+        "ruling": "「再起動の後に 1 回知らせる」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "問いで示した対象は津波・土砂・洪水・火山・南海トラフ・気象。「火山」は、陸の噴火警報と、P4-NMK-D-FLASH の噴火速報。P3-REC-D-RAISE-BASIS（2026-10-20、画面に出ていた段と比べ、音が使えずに鳴らなかった注意報は鳴らさない）と P4-TRL-D-RECOVERY（2026-12-19、取り直しの知らせの段は今のまま）は、FlEq が終わった場面だけこの答えに替わる。切断だけの場面は、どちらも変わらない"
+      },
+      {
+        "id": "P4-NMK-D-FLASH",
+        "kind": "作者",
+        "question": "問い 12: 音が鳴る前に FlEq が終わった噴火速報を、再起動の後に知らせるか",
+        "ruling": "問い 12 の答え「1 回知らせる」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "問いで見せた差: 通知と軽い音が 1 回。発表から 24 時間以内なら何時間後の再起動でも鳴る。取り消された速報を知らせる事がある。通知が出ていた時は 2 回になる（AC07 (11)(12)(17)）。火山の取り直しの採用を待って知らせる事、噴火警報と別に数える事、題と本文の形（噴火警報の取り直しの知らせと同じ形）は、統合担当の決め（案）"
+      },
+      {
+        "id": "P4-NMK-D-TWICE",
+        "kind": "作者",
+        "question": "問い 44: 起こした後の知らせで、同じ警報の音が 2 回鳴る場面を残すか",
+        "ruling": "問い 44 の答え「そのまま残す」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "問いで見せた場面は、60 秒の内に 2 回起こし直した時だけ。選ばれなかった案は、大津波警報の最も重い音が 1 度も鳴らない場面を作る。AC07 (12) のほかの場面（重い音と軽い音の両方、3 回以上、鳴り直し）を同じ向きで残すのは、統合担当の読み"
+      },
+      {
+        "id": "P4-NMK-D-CANCEL-TEXT",
+        "kind": "作者",
+        "question": "問い 25 の 8: 切断の間に取り消された報を、後で知らせる通知の本文",
+        "ruling": "問い 25 の答え「全部、案の字にする」。8 の案の字は「23:05 発表の震度速報は、23:13 に取り消されました」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "問いで見せた差: 受信中の取消と違う字で、日付は書かない（AC01 (4)、AC07 (1)）。震源名・火山名を頭に付ける事、時刻が読めない時の字、どの報の時刻を書くかは、統合担当の決め（案）"
+      },
+      {
+        "id": "P4-NMK-D-KEEP",
+        "kind": "作者",
+        "question": "見直しパート 3 の候補 29: 時計を確かめている間に止めた時の通知を、次の起動へ残すか",
+        "ruling": "「残す」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "P3-CLOCK-CHECK-001 の残存リスク (3)「確かめる前に停止しても同じく捨てる」を改める"
+      },
+      {
+        "id": "P4-NMK-D-REPLACE",
+        "kind": "作者",
+        "question": "見直しパート 4 の問い 17: 津波の観測した高さを、新しい報で丸ごと置き換えるか",
+        "ruling": "「丸ごと置き換える」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "P0 spec の O05 と P3-C5-OBS-MERGE（統合担当の決め A）を改める"
+      },
+      {
+        "id": "P4-NMK-D-TWO",
+        "kind": "作者",
+        "question": "見直しパート 4 の発見の問い A（発見 1・6・8）",
+        "ruling": "「まとめて採る」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "発見 8 は候補 25 と一緒に入れる。保存の版は上げない"
+      },
+      {
+        "id": "P4-NMK-D-PER-VERSION",
+        "kind": "統合担当の決め（案）",
+        "ruling": "証拠は系列ごとのまま。別に「未通知」を系列に 1 つ持ち、起動の読み戻しの時に、残っていた待ちから立てる。気象だけは、知らせるかを運用区分で決める。版ごとの記録の表も、上がった報だけを選ぶ見分けも作らない",
+        "status": "起草の案（2026-12-24）",
+        "reason": "取消は「1 度でも出たか」を、鳴る前に終わった警報は「最後の知らせが鳴ったか」を見るので、事実が 2 つ要る。証拠だけで見る形（見直しの試作）は、前の版を知らせた後の引上げと、デスクトップ通知だけ出た場面を落とす。起動の後の知らせが鳴っても外さず、待ちが残っていても採用で作るのは、鳴らない場面を残さないため。気象は、同じ区域の行の出どころが全国の報と府県の報で替わるので、系列だけでは見られない"
+      },
+      {
+        "id": "P4-NMK-D-SCHEMA",
+        "kind": "統合担当の決め（案）",
+        "ruling": "津波の観測の欄を減らしても、保存の版を上げず、保存の上限も下げない。前の保存の欄は読み捨て、比べる用の時刻だけ引き継ぐ。通知の証拠の 2 つ目の字は unknown を残す",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "版を上げると、津波の警報・待っている通知・印が 1 回空になり、古い保存を片付けるまで津波が保存されない。証拠の字は AC02 (4)"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-NOTICE-MARK-001",
+    "mode": "implementation",
+    "objective": "「一度知らせた」の記録（通知の印）を直し、止まった・切れた後の通知の抜けを 3 つ埋める。今は次のようになる。(ア) 2024-01-01 23:05 に「最大震度7」を最も重い音で知らせ、23:10 に通信が切れ、23:13 に気象庁がその報を取り消し、23:20 に繋がり直すと、取消は通知にも音にも出ない（電文は実配信、切断の時刻は仮）。(イ) 16:12:00 に津波警報が届き、音が鳴る前に FlEq が終わる。16:15 に起こすと、津波警報は画面に出るが、通知も音も出ない。(ウ) 起動から時計を確かめるまで（最長 30 秒）に普通に終わらせると、前の回から残っていた通知を捨てる。直した後は、(ア) は取消を報ごとに 1 回、(イ) は続いている警報（噴火速報を含む）を 1 回知らせ、(ウ) は捨てずに次の起動へ残す。あわせて、証拠の段を 3 つから 2 つに減らし、津波の観測を新しい報で丸ごと置き換える。発注 1 は P6-発見2・P7-29・P4-発見8・P5-46・P3-29・P5-33・P7-1（受入 AC01〜AC04）、発注 2 は P4-25（AC05）。AC06 と AC07 は両方。前提: 通知の待ちの処理を 1 か所に寄せた契約（P4-NOTICE-SHARE-001。units/pending.ts）、待ちの選び方の契約（P4-NOTICE-QUEUE-001）の発注 2 まで（同じ置き換えの所を直す。無いと、止まっている間に出た軽い続報を取り直しで採った時に、火山・洪水・土砂の最も重い待ちが外れる）、気象の前の版をやめる契約（P4-WEATHER-HISTORY-001）が入った後の木で書く。発注 2 は、後の 2 つを待たない。画面へ送る値と保存の版は変わらない。",
+    "baseOid": "bfe79f1e3c665837f85cb22e8e06b40438450fe1",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      ".claude/rules/message-pipeline.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/contracts/p3-notice-regen.json",
+      "reconstruction/contracts/p3-clock-check.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p3-h27-live-units.json",
+      "reconstruction/contracts/p3-weather-notice.json",
+      "reconstruction/contracts/p3-tsunami-unit.json",
+      "reconstruction/contracts/p3-version-material.json",
+      "reconstruction/contracts/p3-unreadable-mark.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p4-tsunami-replace-level.json",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p2-eew-unit.types.ts",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts",
+      "reconstruction/contracts/p3-unit-table.types.ts",
+      "reconstruction/contracts/p4-notice-text-sound.json",
+      "reconstruction/contracts/p4-terminal-recovered-warning.json",
+      "reconstruction/src/**",
+      "reconstruction/tools/corpus/sequences.json",
+      "reconstruction/test/**",
+      "test/fixtures/**",
+      "reconstruction/contracts/p4-notice-mark.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p2-eew-unit.types.ts",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts",
+      "reconstruction/contracts/p3-unit-table.types.ts",
+      "reconstruction/contracts/p3-flood-unit.types.ts",
+      "reconstruction/contracts/p3-landslide-unit.types.ts",
+      "reconstruction/contracts/p3-nankai-unit.types.ts",
+      "reconstruction/contracts/p3-volcano-unit.types.ts",
+      "reconstruction/contracts/p2-weather-current-unit.types.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/src/units/unreadable.ts（無くなった関数の名前を引くコメントだけ）",
+      "reconstruction/src/units/pending.ts",
+      "reconstruction/src/domains/tsunami/tsunami.ts",
+      "reconstruction/src/domains/eew/eew.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts",
+      "reconstruction/src/units/seismic/seismic-unit.ts",
+      "reconstruction/src/units/nankai/nankai-unit.ts",
+      "reconstruction/src/units/volcano/volcano-unit.ts",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts",
+      "reconstruction/src/units/weather-current/weather-current-unit.ts",
+      "reconstruction/src/units/landslide/landslide-unit.ts",
+      "reconstruction/src/units/flood/flood-unit.ts",
+      "reconstruction/src/units/briefing/briefing-unit.ts",
+      "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+      "reconstruction/src/units/typhoon/typhoon-unit.ts",
+      "reconstruction/src/units/eew/eew-unit.ts",
+      "reconstruction/tools/corpus/sequences.json",
+      "reconstruction/test/**"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M04",
+      "B02",
+      "B09"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-NOTICE-LEDGER-001",
+      "P3-NOTICE-REGEN-001",
+      "P3-CLOCK-CHECK-001",
+      "P3-RECOVERY-001",
+      "P3-H27-LIVE-UNITS-001",
+      "P3-WEATHER-NOTICE-001",
+      "P3-TSUNAMI-UNIT-001",
+      "P3-VERSION-MATERIAL-001",
+      "P3-EXPIRY-FORM-001",
+      "P4-NOTICE-SHARE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#NoticeEvidence",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#NoticeMark",
+      "reconstruction/contracts/p2-eew-unit.types.ts#EewNotificationLatch",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiStation",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiObservationSubject"
+    ],
+    "publicFunctions": [
+      "UnitModule の行 recoveryNotices を、今は行の無い地震・府県気象情報・竜巻などの速報・台風にも足す（取消の知らせだけ。引上げの知らせは足さない）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__synthetic_VTSE41_cancel",
+      "test__fixtures__synthetic_VTSE41_e01_311major",
+      "test__fixtures__synthetic_VTSE41_e01_311warning_312advisory",
+      "test__fixtures__telegram-foundation__phase7_5_VXSE53_20260728162718_99e82c812e72",
+      "test__fixtures__synthetic_VXSE53_cancel",
+      "test__fixtures__45_01_01_200522_VFVO50",
+      "test__fixtures__synthetic_VFVO50_cancel",
+      "test__fixtures__15_16_01_241031_VPWW56",
+      "test__fixtures__synthetic_VPWW56_cancel",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__synthetic_VXKO50_cancel",
+      "test__fixtures__selected_xml__74_01_04_200512_VYSE50",
+      "test__fixtures__selected_xml__74_01_05_200512_VYSE50",
+      "test__fixtures__synthetic_VYSE50_cancel",
+      "test__fixtures__synthetic_VPBS50_KJPTK_cancel",
+      "test__fixtures__synthetic_VPHW50_tokyo_cancel",
+      "test__fixtures__synthetic_VPTW60_cancel",
+      "test__fixtures__32-39_11_10_250206_VTSE51",
+      "test__fixtures__38-39_02_02_250206_VTSE51",
+      "test__fixtures__38-39_02_03_250206_VTSE51",
+      "test__fixtures__38-39_03_03_210805_VTSE51",
+      "test__fixtures__61_11_01_250206_VTSE52",
+      "test__fixtures__synthetic_VTSE51_fragmentA",
+      "test__fixtures__synthetic_VTSE51_fragmentB",
+      "test__fixtures__synthetic_VTSE51_correction",
+      "test__fixtures__synthetic_VTSE52_fragmentA",
+      "test__fixtures__synthetic_VTSE52_fragmentB",
+      "test__fixtures__synthetic_VTSE52_correction",
+      "test__fixtures__67_01_01_140927_VFVO56"
+    ],
+    "sequenceIds": [
+      "O05"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-NMK-RES-01",
+        "target": "通知の印 1 件の上界（鍵 notice、JSON の UTF-8）",
+        "limit": 116,
+        "unit": "byte（今は 102。未通知の印 ,\"untold\":true の 14 byte を足す。AC04 の 6 分野だけ）",
+        "source": "起草の計算。気象の系列 1 件の予約にも足す。ほかの分野の印は 102 のまま"
+      },
+      {
+        "id": "P4-NMK-RES-02",
+        "target": "津波の保存 1 世代の上限",
+        "limit": 11354432,
+        "unit": "byte（今のまま。発注 1 で印に要る分は最悪 +7,168、発注 2 で観測の部分の鍵が消えて最悪 −325,632）",
+        "source": "下げると、観測の無い、上限の近くまで埋まった前の保存を断り、津波が空になって保存も止まる（コードの読み）"
+      },
+      {
+        "id": "P4-NMK-RES-03",
+        "target": "1 つの分野が待てる通知",
+        "limit": 128,
+        "unit": "件（131,072 byte。今のまま）",
+        "source": "取消の知らせも同じ器に入る。入らない取消は出ない（AC07 (5)）"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "通知の印を持つ 11 分野（緊急地震速報・津波・地震・南海トラフ・火山・気象・土砂・洪水・府県気象情報・竜巻などの速報・台風）。schemaVersion はどれも変えない"
+    ],
+    "persistedFields": [
+      "通知の印: evidence は unattempted と unknown の 2 つ。前の保存の possible は unknown と読む",
+      "通知の印: untold（true の時だけ書く。AC04 の 6 分野だけ）。前の保存に無ければ、無いと読む",
+      "緊急地震速報の印の deliveryEvidence も同じ 2 つ"
+    ],
+    "nonPersistedFields": [
+      "津波の観測点ごとの版（revision）、観測の比べる用の Control/DateTime（controlDateTimeRaw）、観測の印の部分の鍵（fragments）。前の保存に在れば、比べる用の時刻は AC06 (2) のとおり引き継ぎ、ほかは読み捨てる。竜巻の目撃の鍵は残す",
+      "前の回から残っていた待ちの ID の一覧（AC04 (4)）"
+    ],
+    "outOfScope": [
+      "噴火速報・噴火に関する火山観測報・火山の状況に関する解説情報・海上の噴火警報と、津波の観測（VTSE51・VTSE52）の取消。取り直しの対象の種類でないため、切断・停止の間の取消は今のまま知らせない（噴火は 2026-12-19 の答え「今のまま待つ」。海上と解説は、同じく取り直さない事から来る今の動き）",
+      "緊急地震速報の予報・警報。取り直しに出ない。鳴る前に終わった予報は記録だけ（2026-12-20 朝の答え）のまま",
+      "引上げの知らせを、地震・府県気象情報・竜巻などの速報・台風に足す事（P3-REC-D-N2-RAISE・4B の作者の裁定のまま）",
+      "解除・期限切れ・引下げの知らせと、「処理できていません」「読めない報を受信」の知らせの作り直し",
+      "取り直しの範囲・期間・何通取るか、確認の印（P4-RECOVERY-CONFIRM-001）。待ちの置き換え（AC04 (3) を除く）と選ぶ順（P4-NOTICE-QUEUE-001）。津波の観測の通知に高さを書く事（P4-NOTICE-TEXT-002、発注 2 の後）。起動のまとめに「取消」と書く事（P4-RECOVERY-DIGEST-001）",
+      "終了の表の土砂の行は、気象との統合の契約（P4-WARNING-UNION-001）で見直す",
+      "P0 spec と既存の契約の字を改める事（O05 の行、P3-CK-AC03 の停止の文を含む）。統合担当が配送の commit で当てる",
+      "繋がっている時の取消の本文と、どの段の取消に音を付けるか（P4-NOTICE-TEXT-SOUND-001 の発注 3）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-NMK-AC01",
+        "requirement": "【発注 1】切断・停止の間に取り消された報を知らせる（P6-発見2・P7-29）。(1) 取り直しを採用した時、その取り直しで採った取消が、その系列の最後の報になった物のうち、印の証拠が unknown（その系列の通知が 1 度は外へ出たかもしれない）の物について、取消の知らせを報ごとに 1 回作る。何件でも、取消の数だけ作る。1 通の取消が 2 つの記録に当たる分野（南海トラフの現況と情報など）は、繋がっている時と同じ 1 件にする (2) 対象は、取り直しで採る種類の全部: 津波警報（VTSE41）、地震（VXSE51・52・53・61・62）、南海トラフ、陸の噴火警報（VFVO50）と降灰予報（VFVO54・55）、気象警報、土砂、洪水、府県気象情報、竜巻などの速報、台風 (3) デスクトップ通知と音の有無は、繋がっている時に届いた同じ取消と同じ決まりで決める: 通常は通知と取消の音、訓練・試験は通知だけ。気象と土砂の音も、繋がっている時の決まりをそのまま使い、ここで別に持たない（どの段に付けるかは P4-NOTICE-TEXT-SOUND-001 の発注 3）。ミュートと分野の off も同じに効く (4) 題は繋がっている時の取消と同じ。本文は「23:05 発表の震度速報は、23:13 に取り消されました」。前の時刻は、採用の直前まで手元に在ったその系列の報（切断の間の続報は数えない）の、後の時刻は取消の報の発表時刻で、日付は書かない。震源名・火山名があれば、繋がっている時と同じく頭に付ける。取り消された報の時刻が読めなければ「震度速報は、23:13 に取り消されました」。繋がっている時に届いた取消の本文は変えない (5) 作らない場面: 通知が 1 度も外へ出ていない系列。切れる前に取消を受けていた系列。取消の後に出し直された報まで採れて、最後の報が取消でない系列。採用されなかった取り直し（次の取り直しで採れた時に作る） (6) 元の通知がまだ 1 度も試されずに待っていた時は、今のとおり待ちから外れ、取消も知らせない。気象だけは、待ちの区域と段がほかの報でまだ有効なら、今のとおり待ちを残す（P3-WN-AC06 (2)。府県の報が取り消されても、全国の報が同じ特別警報を載せていれば鳴る）。起こし直した後は、AC04 (5) の 1 回も作る (7) 知らせるのは採用の時だけで、候補を作る途中では作らない（P3-REC-AC06 のまま）。引上げの知らせは分野ごとに 1 件のままで、取消の数に入れない (8) もう 1 度切れて同じ取消を取り直しても、もう 1 度起こしても、2 回目は無い",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-recovery.json",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p3-weather-notice.json",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts"
+        ]
+      },
+      {
+        "id": "P4-NMK-AC02",
+        "requirement": "【発注 1】証拠を 2 段にする（P4-発見8・P5-46）。(1) 印の証拠は「外へ出ていない」（unattempted）と「出たかもしれない」（unknown。届いた物も含む）の 2 つ。前の possible と unknown は、取消を知らせるかの答えが同じだった (2) 証拠は系列ごとに持ち、版が替わっても下げない。取消を知らせる条件は「この系列の通知が 1 度でも出たか」なので、版ごとにしない (3) 緊急地震速報の印も同じ 2 つにする。記録の無い取消を知らせる動きは変えない (4) 前の保存の possible は unknown と読み、保存を断らない。残す字は、短い側の unknown にする（possible を残すと、読み替えで印 1 件につき 1 byte 増え、上限ちょうどの前の保存を断る） (5) 起動で通知を「知らせたか不明」として外した時の記録の行（notificationOutcomeUnknown）は残す (6) 「一度知らせた」の記録は、同じ中身の続報の後も、期限切れの後も残る。津波・洪水・地震で、「届いた」の結果を渡した状態から、続報 → 期限切れ → 取消と流すと、取消を 1 回知らせる。知らせた事の無い津波の観測が期限切れになった後の取消は鳴らない。有効な間に届いた取消は、知らせた事が無くても今のとおり鳴る",
+        "evidenceRefs": [
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p2-shared-runtime.types.ts"
+        ]
+      },
+      {
+        "id": "P4-NMK-AC03",
+        "requirement": "【発注 1】時計を確かめる前に終わっても、残っていた通知を捨てない（P3-29・P5-33）。(1) 起動から時計を確かめるまでの間に普通に終わらせた時、前の回から残っていた、まだ試していない通知を、待ちのまま最後の保存に残す。次の起動で時計を確かめ、その通知に保存してある期限の内なら試し、過ぎていれば今のとおり捨てる。期限は計算し直さず、延ばさない（ふつうは作った時から通知 180 秒・音 60 秒、緊急地震速報は両方 15 秒） (2) 終わる時に試していた通知の結果は、今のとおり保存に反映する。鳴らし始めた後に止めた物は、次の起動で鳴らし直さない (3) 起動から 30 秒の内に時計を確かめられなかった時に捨てる動き（P3-CK-AC03 (2)）と、その記録の行は変えない。止める時に出していた行（notificationExpiredClockUnverified の停止の分）は出なくなる (4) 終わる処理は、時計を確かめる前は、どの分野の期限切れも当てない。警報を期限切れとして保存しない。気象で待っている通知の数も減らない (5) 入れる順: AC01（取り消された報の知らせ）を、本項と同じ配送か先に入れる。本項だけを先に入れると、取り消された大津波警報の音が次の起動で鳴り、取消が何も出ない（見直しで起動して確かめた）。発注 1 は 1 回の配送にまとめ、commit を分ける時は AC02 → AC01 → AC03 → AC04 の順にする",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-clock-check.json",
+          "reconstruction/test/integration/notification-wiring.test.ts",
+          "reconstruction/test/expiry-form/expiry-form.test.ts"
+        ]
+      },
+      {
+        "id": "P4-NMK-AC04",
+        "requirement": "【発注 1】鳴る前に終わった警報を、起こした後に 1 回知らせる（P7-1）。(1) 対象は 7 つ: 引上げの知らせを持つ 6 つの警報（津波警報・注意報〔VTSE41〕、陸の噴火警報、南海トラフの現況、気象警報、土砂、洪水）と、噴火速報（VFVO56） (2) 印に「未通知」（untold）を 1 つ足す。立てるのは、起動で保存を読み戻した時だけ。対象の系列に、前の回から残っていた報の知らせ（取消と期限切れの知らせを除く）の待ちがあり、その音（音の無い知らせはデスクトップ通知。以下同じ）がまだ鳴り始めていなければ立てる。出た報か続報か、段の上下は見分けない。デスクトップ通知だけ出ていた時、音の失敗で出し直しを待っていた時、取り直しで作った知らせも同じ。立てない物は、鳴らし始めた後に終わった物（知らせたか不明）と、途中まで鳴って鳴らし直しを待っていた音 (3) 取り直しを採用した時、未通知の系列の警報がまだ有効なら（気象は (5)、噴火速報は (9)）、今出ている区域と段の全部を「新しく出た物」として、今ある引上げの知らせと同じ形・同じ音で 1 回作る。前の回の待ちがまだ残っていても作る（時計が遅れていると、残って見える待ちが、確かめた後に期限切れになる）。この知らせは、自分より重い段の待ちを外さない（鳴っている最中なら止めない）。同じ段か軽い段の待ちは、分野ごとの今の置き換えの決まりのまま（気象は置き換えない）。取り直しで採った新しい報・取消・段の引下げが待ちを外す動きは変えない。同じ版の報を取り直した時も、live で同じ段を先に受けていた時も作る。段が下がっていれば、今の段で知らせる。どの段から知らせるかは、分野ごとの今ある取り直しの知らせと同じ（洪水は、P4-NOTICE-TEXT-SOUND-001 の発注 3 が入れば、レベル 4・5 の川だけ）。音は、大津波警報が最も重い音、津波警報が警報の音、ほかは軽い音（津波注意報、土砂のレベル 5 も） (4) 未通知を外すのは次の 3 つだけ: 採用で作った時（同じ分野の選ばれなかった系列の分も外す）。採用の時に警報が有効でなかった時。その系列の、前の回から残っていた待ちの音が全部鳴り始めた時。起動の後に受けた報の知らせ（別の区域の警報、軽い続報）が鳴っても外さない。読み戻した保存で既に立っていた印は、3 つ目では外さない。前の回の待ちかどうかは、読み戻した時の待ちの ID で見分ける。その一覧は保存しない (5) 1 分野（土砂と気象は運用区分ごと）に 1 件で、段の最も重い物を選ぶ今の決まりのまま。待ちが一杯で入らない時は、未通知のまま残す。気象だけは、系列でなく運用区分で見る: その運用区分のどれかの系列に未通知があれば（止まっている間に取り消された報の系列も含む）、採用した後の合わせた値に出ているレベル 4・5 の区域と種類の全部を 1 組で知らせ、その運用区分の未通知を全部外す。1 つも出ていなければ、知らせずに外す。どの報の行が値になっているかは問わない (6) 作り直す通知の ID は、それまでに作ったどの通知とも（前の回の物とも、起動の後に受けた報の物とも）違う物にする。同じだと、もう一方の期限や結果が当たって鳴らない（P3-NOTICE-REGEN-001 と同じ理由） (7) 止まっている間に取り消された・解除された・期限が切れた警報は作らない（噴火速報の取消は (9)）。取り直しが採用されない間は未通知のまま残し、次の採用で作る (8) 立てた印は、起動の後の最初の保存に入る。その前にまた止まっても、前の保存から同じ印が立つ (9) 噴火速報は、火山の取り直しを採用した時に、手元の記録がまだ有効（発表から 24 時間の内で、起動の後に取消を受けていない）なら作る。噴火速報の本文は取り直さないので、止まっている間の取消は分からず、取り消されていても作る。記録 1 つに 1 件で、噴火警報の 1 件とは別に数え、(4) の「選ばれなかった系列」に入れない。軽い音（訓練・試験は通知だけ）、題は「噴火速報（14:00 発表）」、本文は受けた時と同じ並び（火山名・現象・噴煙）",
+        "evidenceRefs": [
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/contracts/p3-notice-regen.json",
+          "reconstruction/contracts/p3-h27-live-units.json"
+        ]
+      },
+      {
+        "id": "P4-NMK-AC05",
+        "requirement": "【発注 2】津波の観測を、新しい報で丸ごと置き換える（P4-25）。(1) 津波情報（VTSE51）と沖合の津波情報（VTSE52）は、それぞれ、Control/DateTime の最も新しい 1 通の中身だけを持つ。前の報に在って新しい報に無い観測点と推定の区域は消える。気象庁の運用指針 2.1.3.2 が、有効なのは DateTime の最も新しい 1 通だけとする (2) 新旧は、ほかの種類と同じ比べ方にする。古い報は捨てる。同じ Control/DateTime で中身も同じなら重複。同じ Control/DateTime で中身が違えば、先に採った報を残し、「未確認」の印と今の WARN を付ける。同じ Control/DateTime の取消は、取消を採る (3) 報番号・発表時刻・InfoType が同じ 2 通の観測点を足し合わせる動きと、観測点ごとの版は無くなる (4) 種類は互いに独立のまま。VTSE51 を受けても VTSE52 の観測は変わらない。観測の欄が無い VTSE51 は、今のとおり何も変えない (5) 知らせは採った報ごとに 1 回（段は info）のまま。報番号の読めない報の前後で中身が同じ時は知らせない（P3-UM-AC04 (4)）のまま。読めなかった所の印は、新しい報の物だけにする (6) 観測の期限（発表から 24 時間）・予報の解除に合わせて消える動き・容量の上限・取消の動きは変えない (7) 画面へ渡す値の形は、詳細の応答の観測点から「観測点ごとの版」の欄が無くなるほかは同じ（今の画面は、この欄を読まない）。予報区ごとの観測の最大は、残っている観測点だけで決まる。外れた観測点が最大だった予報区は、低い値になるか、値が無くなる (8) 見本の列 O05 の期待は、分けて届く 2 通目（位置 6・10・14・18）だけが「採らない・未確認の印」に変わる。2 通目が採られないので、着いた順で残る中身が違う。残りの位置の判定は同じ。変わる試験は、変える前に名前と旧い期待と理由を一覧にして報告する",
+        "evidenceRefs": [
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/contracts/p3-tsunami-unit.json",
+          "reconstruction/tools/corpus/sequences.json"
+        ]
+      },
+      {
+        "id": "P4-NMK-AC06",
+        "requirement": "【発注 1・2】保存。(1) 12 分野の schemaVersion を上げない。前の版の保存は、上限ちょうどまで埋まった物も含めて全部読め、津波の記録・待っている通知・印は消えない。読み替えで保存は大きくならず、次の保存も、その読み戻しも通る (2) 前の保存に在る possible・観測点の版・津波の観測の部分の鍵は、断らずに読み、次の保存で書かない。比べる用の Control/DateTime が、その記録の報の Control/DateTime より新しければ、新しい方を記録の Control/DateTime として引き継ぐ（無いと、起こした後に、間の時刻の古い報を採って観測点が消える）。製品を前の版へ戻すと、未通知の印が入った保存は読めない (3) 未通知の印を立てるのは AC04 (1) の 7 つの対象の印だけ（火山の海上の側・噴火観測報・降灰予報には立てない）。true 以外の値と、この 6 分野の外の印に在る時は、形の外として今のとおり断る。保存して読み戻した状態は、未通知の印を含めて同じになる (4) どの分野も、保存 1 世代の上限を今より下げない。津波は 11,354,432 byte のまま（観測の欄が減る分で、印の分は足りる）。気象は、受理の時の予約に 14 byte を足す。未通知の印を足すと上限を越える時は、印を足さない。印のために保存が失敗する事は無い。どの分野も、取り直しの採用で知らせ（取消を含む）を足した保存が、読み戻しと同じ数え方で上限を越えるなら、その回の知らせを 1 件も足さず、未通知は残す（気象は今ある動き） (5) 印は画面へ送る値にも、詳細の応答にも出ない",
+        "evidenceRefs": [
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/contracts/p3-notice-ledger.json"
+        ]
+      },
+      {
+        "id": "P4-NMK-AC07",
+        "requirement": "【発注 1・2】残る差（見えなくなる・遅れる・違って見える物の全部）。【取消】(1) 何時間も前の報の取消の通知と音が、朝に起こした時などに出る。本文は時刻だけで、日付は無い (2) 起動が前の通知の期限の内（音は 60 秒）なら、止まっている間に取り消された警報の音が先に 1 回鳴り、取り直しの後（見直しの起動では約 14 秒後）に取消が出る。時計を確かめる前に終わらせた通知も残すので、この場面は前より増える (3) 取り直しの対象でない種類の取消は知らせない: 噴火速報・噴火に関する火山観測報・火山の解説・海上の噴火警報・津波の観測。起動の後に受けた海上の噴火警報だけの取消も、その知らせが待つ間に、同じ火山の陸の噴火警報の採用の知らせを作ると出ない（引上げの知らせが今も持つ動き。合成） (4) 取消の後に出し直された報まで取れた時、取消は知らせない。出し直しの本文だけが取れなかった時は、知らせる（合成）。記録の保持の期限か取り直しの期間を過ぎた報の取消も知らせない (5) 待ちが 128 件か 131,072 byte で一杯の時、入らない取消の知らせは出ず、次の取り直しでも作らない (6) 取消の知らせが鳴る前に FlEq が終わり、期限（音 60 秒、通知 180 秒）を過ぎて起こすと、取消は出ない (7) 切断の間の取消が端末にも出るのは、P4-TERMINAL-RECOVERED-WARNING-001 の対象の段（津波警報以上・特別警報など）だけ。地震・台風などは通知と音だけで、端末の最後の報は「最大震度7」のまま残る。気象の知らせを採用で足した時は、端末に、前と同じ全国の表がもう 1 回出る事がある【起こした後の知らせ】(8) 取り直しを採用してから出る。繋がらない間も、その分野の本文が取れず採用されない間も出ない（津波は、最も新しい報の本文だけが取れない時も。作者 2026-12-25「出さない」、P4-RECOVERY-CONFIRM-001）。画面には前の保存から出る。採れた報だけを採用した時は、解除の本文だけが取れなかった、もう終わった警報を知らせる事がある（同「取れた報だけを出す」）。採用で作った知らせが、別の音か通知先の準備を待つ間に、遅れていた手元の時計が 60 秒以上進むと（停電の後の Pi など）、知らせは期限切れになって音が出ず、作り直さない（デスクトップ通知は 180 秒以上の時）。津波警報でも同じで、画面には出る。受信中に作った待ちと同じ動き（P3-CLOCK-CHECK-001 の残存リスク (5)、作者 2026-10-20 承認。合成） (9) 対象の外の種類は、鳴る前に終わると、起こした後も出ない: 噴火に関する火山観測報、火山の解説、海上の噴火警報、降灰予報、津波の観測、南海トラフの情報（現況でない方）、地震、府県気象情報、竜巻などの速報、台風、緊急地震速報、「処理できていません」「読めない報を受信」 (10) 同じ分野で 2 つ以上の警報が鳴らないまま終わった時、知らせるのは段の最も重い 1 つだけ。残りは画面にだけ出る（気象は、1 組に全部を数える。噴火速報は別に数える）。津波と火山などは運用区分を分けないので、訓練の大津波警報と通常の津波警報が重なると、訓練の側だけになる（合成） (11) 受けた時より軽い音になる物がある: 噴火速報（最も重い音 → 軽い音）、津波注意報（警報の音 → 軽い音）、津波のほかの 5 つの警報（気象の特別警報、土砂・洪水のレベル 5 を含む）。止まっている間に出た新しい報（段の引下げを含む）を取り直しで採り、それが元の待ちを今のとおり外した時は、期限の内でも、元の音は鳴らず、出るのは採用の知らせの音だけ (12) 同じ警報を 2 回知らせる事がある: 止めてから起こすまでが 60 秒を過ぎ 180 秒の内の時と、止める前にデスクトップ通知だけ出ていた時は、デスクトップ通知が 2 回目。60 秒の内に 2 回起こし直した時は、前の回の音が鳴った後に、採用でもう 1 回（合成。作者 2026-12-25「そのまま残す」）。採用の時にまだ鳴り終わっていない、AC04 (3) で残る重い待ち（気象は、どの段の待ちも）は、採用の知らせと両方が出る。その待ちが鳴らないうちに起こし直しを重ねると、その回数だけ増え、3 回以上になる（合成）。同じ段の待ちが鳴っている最中に採用すると、その音は途中で止まり、同じ音が初めから鳴り直す事がある。同じ形で、続報の知らせだけが鳴らずに終わった時と、起動の後、採用の前に続報や引上げを受けて鳴った時も、今の段の音でもう 1 回。気象で、鳴らなかった警報が止まっている間に終わり、知らせ済みの別のレベル 4・5 が続いている時は、続いている方をもう 1 回 (13) 津波は、本文に、終わる前から出ていた区域も入る。気象の本文の数は、出ているレベル 4・5 の全部になる。その知らせが待つ間（最長 180 秒）に一部の区域だけ終わっても、題と本文は作った時の字のまま出る（特別警報だけが終わっても、題は特別警報。受信中の引上げの知らせと同じ決まり、P3-WN-AC06 (2)。合成） (14) 大津波警報が鳴る前に止まり、その間に別の区域へ津波警報が広がった時、警報の音 1 回でなく、最も重い音 1 回になる。止まっている間に津波が 2 つとも下がった時は、続いている津波の知らせと解除の知らせの 2 つが出る（前は 1 つ） (15) 鳴らす準備を保存した直後（鳴り始める直前の短い間）と、鳴っている途中に電源が落ちた音は、知らせたか不明として出し直さない（2026-10-22 に承認済みの P3-NOTICE-LEDGER-001 の残存リスク (4)）。前の回の待ちが、その準備の保存を待つ間に期限（音 60 秒）を迎えた時も、鳴らないまま未通知が外れる（起動が作成の 50〜60 秒後の時だけ） (16) 保存が上限の近くまで埋まり、印か知らせを足せなかった時（津波は、読めない報と引下げの知らせも）と、気象の報が件数か大きさの上限で外れて印も消えた時は、起こした後の知らせが出ない。上限で足せなかった取消の知らせは、次の取り直しでも作らない (17) 噴火速報は、発表から 24 時間の内なら、何時間後の起動でも鳴る。題に日付は出ない。24 時間の直前に作った軽い知らせは、過ぎた後も自分の期限（最長 3 分）まで出る。止まっている間に取り消されていても、取り消された速報を知らせる（作者 2026-12-25 に見せて選ばれた差。合成）【記録】(18) 時計を確かめる前に終わらせた時に捨てた件数の行が、記録に出なくなる。ミュートや分野の off で外へ出さなかった通知も「出たかもしれない」と数えるので（今のまま）、解除した後なら、見ていない報の取消が通知される事がある【津波の観測】(19) 気象庁が一部の観測点だけの津波情報を出すと、残りの観測点の高さが消える。見本と実配信の続きの組 55 では 0 件 (20) 同じ時刻で 2 通に分けて届いた津波情報は、後の 1 通が採られず、「未確認」の印だけが付く。次の津波情報で直る。見本と実配信では 0 組（合成だけ） (21) 訂正の報で外れた観測点の高さも消える（合成）",
+        "evidenceRefs": [
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/contracts/p3-recovery.json",
+          "reconstruction/contracts/p4-terminal-recovered-warning.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-NMK-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NMK-AC01"
+        ],
+        "behavior": "recovery-adopt.test.ts に足す。(a) 地震: 20260728162718 の VXSE53 を受けて「届いた」を返し、切断の間の synthetic_VXSE53_cancel を取り直すと、通知と取消の音が 1 組で、本文に元の報と取消の報の両方の発表時刻が入る（繋がったまま受けた取消の本文は前と同じ）。同じ取り直しをもう 1 回しても、保存して起こし直しても 0 (b) 津波: 32-39_11_02 を届けた後に保存して起こし、synthetic_VTSE41_cancel を取り直すと 1 組。届ける前（待ちのまま）なら 0 で、待ちも消える (c) 地震と津波のほか、取消の見本のある分野の表: 届いた系列は 1 件、届いていない系列は 0 件、切れる前に取消を受けた系列は 0 件。(d) 気象（起こし直さない）: 府県の報のレベル 5 が待ちのまま、全国の報が同じレベル 5 を載せ、府県の報の取消を取り直すと、待ちは残る。見本の番号や時刻が合わない組は、写しで合わせる。直す前の木では (a) と (b) の 1 組が 0 で落ちる"
+      },
+      {
+        "testId": "P4-NMK-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NMK-AC02"
+        ],
+        "behavior": "P5-46。tsunami-unit・flood-unit・seismic-expiry-view の試験で、印を手で書いた所を「届いた」の結果を渡した状態に替え、同じ中身の続報 → 期限切れ → 取消で 1 回知らせる事を見る。届いていない津波の観測は、期限切れの後の取消が 0、有効な間の取消が 1 回。続報か期限切れで印を落とす壊し方で落ちる。前の保存の possible が unknown と読める事を 1 行。今ある試験と test/integration/private-eew.mjs が証拠の字 possible を見る所は、unknown に替える（意味は同じ。止めて報告する「期待の変更」に入れない）"
+      },
+      {
+        "testId": "P4-NMK-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NMK-AC03"
+        ],
+        "behavior": "notification-wiring.test.ts の (f) 3 本の期待を替える: 確かめを待つ間に止めると、待ちのまま保存に残り、次の起動で確かめた後に 2 件が試される。鳴らし始めた後に止めた物は 0 件。直す前の木では、2 件が期限切れになって落ちる"
+      },
+      {
+        "testId": "P4-NMK-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NMK-AC03"
+        ],
+        "behavior": "P5-33。expiry-form.test.ts の P3-EF-T02 の 12 分野の表に「終わる処理（時計を確かめる前）は何も変えない」の列を 1 つ足し、気象は待っている通知の数が起動の後も減らない事を 1 行足す。終わる処理だけ確かめ済みと扱う壊し方で落ちる。約 5 行"
+      },
+      {
+        "testId": "P4-NMK-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NMK-AC04"
+        ],
+        "behavior": "recovery-adopt.test.ts に足す（時計の列は notification-wiring.test.ts）。見本の時刻は写しで合わせる。(a) 津波警報のデスクトップ通知だけが届き、音が待ちのまま保存し、200 秒後に起こして同じ報を取り直すと、通知と警報の音が 1 組試される。もう 1 回の取り直しと、もう 1 回の起動で 0 (b) 注意報を届けた後の大津波警報で同じ列でも 1 組、最も重い音 (c) (a) の列で 20 秒後に起こし、採用の前に前の回の待ちが鳴れば、それだけで 1 組。鳴る前に採用すれば、採用の 1 組だけ (d) 津波警報で、時計が遅れて待ちが期限の内に見えるまま採用すると、採用の 1 組がすぐ試され、その後に時計が直って確かめると、前の回の待ちは 0 (e) 止まっている間に取消なら 0 で、取消が 1 組（通知だけ届いていたため） (f) 全国の気象の報で福井のレベル 5 が未通知 → 起動の後に別の県のレベル 4 を受けて鳴る → 採用で、福井を含む 1 組。福井の府県の報のレベル 5 が待ちのまま保存し、200 秒後に起こして、(i) 後の時刻の全国の報が同じレベル 5 → 1 組 (ii) それに府県の報の取消が加わる → 1 組 (iii) 全国の報がその区域を下げ、ほかにレベル 4・5 が無い → 0 件で、未通知も外れる。大津波警報が未通知 → 同じ段の続報の軽い音が鳴る → 採用で最も重い音が 1 組 (g) 残り 4 つの分野は、鳴らないまま起こした 1 件と、鳴らした後の 0 件の表。巨大地震警戒（74_01_04）と津波注意報は、元の音の待ちが期限の内に残ったまま採用すると、元の音と軽い音が 1 回ずつ。巨大地震注意（74_01_05）が未通知のまま、起動の後に巨大地震警戒を受け、その音が待ちか再生の間に採用しても、最も重い音と軽い音が 1 回ずつ。巨大地震警戒は、前の保存で既に未通知が立ち、元の音が鳴っている最中に採用しても、その音は止まらない (h) 噴火速報（67_01_01）が待ちのまま保存し、200 秒後に起こして、本文 0 通の火山の取り直しを採用すると、軽い音の 1 組。噴火警報も未通知なら、噴火警報の 1 組と合わせて 2 組。鳴らした後、発表から 24 時間の後、起動の後に取消を受けた後は 0。速報の最も重い待ちが残ったまま、時計を確かめる前に採用すると、待ちは残る: 確かめて期限の内なら最も重い音と軽い音が 1 回ずつ、期限切れなら軽い音だけ。直す前の木では (a)・(b)・(d)・(f)・(g)・(h) の採用の 1 組が無くて落ちる"
+      },
+      {
+        "testId": "P4-NMK-T06",
+        "purpose": "corpusHistory",
+        "referenceIds": [
+          "P4-NMK-AC05"
+        ],
+        "behavior": "tsunami-unit.test.ts の P3-C5-T03 を O05 の新しい期待で流す。38-39_02_02 → 38-39_02_03 で観測点が後の報と同じになる。写しで観測点を 1 つ外した後の報を流すと、その点と、予報区の最大が消える。VTSE52 は変わらない。fragment の足し合わせを確かめる試験（P3-NL-T02、P3-VM-T04、P3-CC-T19、P3-UM-T03 の該当の行）は、置き換えの期待に替えるか外す。災害の筋書きの期待（disaster.test.ts の P3-DC-T06 (a) と scenario.ts の R2）は、後の報が落とした観測点が「残る」から「消える」に替える。時計を確かめられず画面から外した観測に同じ時刻で中身の違う報が来ると、印と WARN が付き、画面へは戻らない（AC05 (2)）。発表時刻と報番号が同じ取消が後の Control/DateTime でもう 1 度届いても、待っている取消の知らせは残り、届いた後なら 2 回目は無い（AC05 (6)）"
+      },
+      {
+        "testId": "P4-NMK-T07",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NMK-AC06"
+        ],
+        "behavior": "前の版の津波の保存（観測点の版・比べる用の時刻・部分の鍵・possible と unknown の入った物）を読み戻し、津波の記録と待ちが残り、次の保存にその欄が無い。上限ちょうどまで予報だけで埋め、印の証拠が possible の物と unknown の物を 1 件ずつ入れた前の保存が読め、次の保存も、その読み戻しも通る（今ある tsunami-unit.test.ts の P3-VM-AC05 の作り方を使う）。どちらかを長い字へ読み替える壊し方で落ちる。未通知だけが残り、予報で上限の近くまで埋まった津波の保存で同じ警報を採用する: 知らせを足して上限の内なら、その保存も、音だけ期限切れになった後の保存も読み戻せる。越えるなら、知らせは 0 件で未通知が残り、保存は読み戻せる。地震の取消の知らせでも、越える側を 1 つ。足した後の大きさを見ない壊し方で落ちる。観測を 06:02:10 → 06:02:00 の順に足し合わせた前の保存を読み戻すと、06:02:05 の別の報を採らない（version-material.test.ts の逆順の列を、前の保存の形に替える）。未通知の印を入れた最長の印で、各分野の今ある最悪の大きさの試験（LONGEST_NOTICE を使う物）が通る。未通知が false や字の時と、地震の印に在る時は断る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-NMK-REAL-START",
+        "owner": "integrator",
+        "blocks": [
+          "発注 1 の配送"
+        ],
+        "resolveBy": "発注 1 の実装の後、配送の前",
+        "requiredEvidence": [
+          "製品を起動して流した記録 4 つ: 2024-01-01 の 23:05・23:13 の実の電文で切断と停止、津波警報の 0.1 秒後に終了して 200 秒後に起動、同じ列で途中の取消、時計を確かめる前の終了"
+        ]
+      }
+    ]
+  }
+}

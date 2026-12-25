@@ -1,0 +1,368 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "b54f3d2dcb62dd698f0cd1ad04f7aa0e95f467e98f30097cae092d48e1abe9f6",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TSR-D-NAME",
+        "kind": "作者",
+        "A": "津波の区域の名前だけの欠けは、受けて印を付ける。まず津波だけ",
+        "B": "今のまま、報を丸ごと断る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 11 の答え「まとめて採る」。問いで見せた字は「15・16: 津波の名前や種別の欠けで、大津波警報を隠さない。軽く知らせない。」",
+        "reason": "1 区域の名前が無いだけで、全部の予報区が出ず、大津波警報の音が普通の警報の音になる（合成だけ）"
+      },
+      {
+        "id": "P4-TSR-D-KIND",
+        "kind": "作者",
+        "A": "津波の種別の番号が空なら、名前から区分を引く。断る形は使わない",
+        "B": "番号が空の報を断る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-23）",
+        "ruling": "A。見直しのパート 4 の問い 11 の答え「まとめて採る」。問いで見せた字は「番号が空の時だけ名前で決め直す」",
+        "reason": "B は、別の 1 区域の番号が空なだけで、初めての大津波警報を隠す"
+      },
+      {
+        "id": "P4-TSR-D-KIND-MISSING",
+        "kind": "作者",
+        "A": "種別の番号が欄ごと無い時も、名前で受ける",
+        "B": "今のまま、読めない報にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "A。問い 7 の答え「名前で受ける」。番号の要素が無く、名前も表に無い報は、問いの場面に無い。今のまま断る（統合担当の決め。名前から区分を決められない。番号が空で名前も表に無い報は、今も受けているのでそのまま受ける）",
+        "reason": "B は、岩手県 1 つの欠けで、全部の予報区の警報・高さ・到達予想が次の報まで出ない（合成だけ）"
+      },
+      {
+        "id": "P4-TSR-D-CANCEL",
+        "kind": "作者",
+        "A": "津波の取消に「いつの発表の取消か」を足す。この契約は、その時刻を津波の処理から渡す所だけを受け持つ",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 8-2 で選んだ字「津波の取消」。端末の 1 行の字は P4-TERMINAL-TEXT-001 が決める",
+        "reason": "取消の報の本文だけでは、どの発表の取消か分からない"
+      },
+      {
+        "id": "P4-TSR-D-READBACK",
+        "kind": "作者",
+        "A": "受けた形の報を保存して読み戻す行と、推定の付いた沖合の観測を読み戻す行を試験に足す",
+        "B": "足さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 5 の答え「全部足す」（候補 34）",
+        "reason": "1 件の記録の形が違うだけで、津波の保存が全部使えなくなる"
+      },
+      {
+        "id": "P4-TSR-D-NAME-WORD",
+        "kind": "統合担当",
+        "A": "名前が空の区域は、通知の本文と端末の表で「（読めず）」と書く。状態には空の字のまま持つ",
+        "B": "番号から区域名を補う",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め）。字は P3-UNREADABLE-MARK-001 に写した作者の裁定 ② と同じ（その裁定は、津波の予報区の名前を名指ししていない）",
+        "reason": "B は区域名の表を持つ所が増える。新しい画面は番号で地図と名前を引くので、番号のある区域の名前はそこで出る"
+      },
+      {
+        "id": "P4-TSR-D-NO-ID",
+        "kind": "統合担当",
+        "A": "番号も名前も無い区域がある報も受ける。番号の無い区域と同じに、区分だけを数える",
+        "B": "番号も名前も無い時だけ、今のまま断る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め）。番号の無い区域を受けて区分の重さに数える決め（P3-C5-KIND-ENUM=B、2026-10-06）に合わせる",
+        "reason": "B は、1 区域のために残りの予報区の警報を隠す。今も、名前が空の要素で番号が無い形は受けている"
+      },
+      {
+        "id": "P4-TSR-D-KIND-TABLE",
+        "kind": "統合担当",
+        "A": "気象庁のコード表の 8 つの名前を全部引く。同じ名前に番号が 3 つある「津波予報（若干の海面変動）」は 71 にする",
+        "B": "大津波警報・津波警報・津波注意報の 4 つの名前だけを引く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め）。71・72・73 は区分が同じなので、見える差は無い",
+        "reason": "B は、番号が空の「津波注意報解除」が警報と同じ重さで残り、解除の報で津波警報の通知が鳴る"
+      },
+      {
+        "id": "P4-TSR-D-SITE",
+        "kind": "統合担当",
+        "A": "印の所の名前を 2 つ足す: areaName（区域の名前）と kindCode（種別の番号）",
+        "B": "今ある forecastHeight を使う",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "B は、同じ区域で高さも読めない時に 1 つの印にまとまり、詳細に出る所の名前も実際と合わない"
+      },
+      {
+        "id": "P4-TSR-D-VERSION",
+        "kind": "統合担当",
+        "A": "保存の版 p3-tsunami-unit-v9 を上げない",
+        "B": "v10 に上げる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め）。前の保存は全部そのまま読める。番号の空のまま保存された区域を読み替えると、有効かどうか・保持の期限・結び付いた観測まで作り直す事になる。P3-EXPIRY-FORM-001 の「型に値を足すときは版を上げる」は、その契約の発注 2 の決まりとして読む",
+        "reason": "B は、前の版の保存が残る間、津波の保存がその起動の間 1 回も行われない。A で困るのは、この契約の前の FlEq に戻した時だけ（AC06 (8)）"
+      },
+      {
+        "id": "P4-TSR-D-SAMETIME",
+        "kind": "作者",
+        "A": "名前の欠けた報にも、同じ時刻で中身の違う 2 通の今の決まり（先の報を残して「未確認」）をそのまま当てる",
+        "B": "先に採った報に名前の欠けがある時だけ、同じ時刻の後の報に置き換える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "A。問い 41 の答え「先の報を残す」。種別の番号の要素が無い報の後の同じ時刻の報は、問いの場面に無いが、同じ決まりのままにする（統合担当の読み）",
+        "reason": "同じ時刻の 2 通の決まり（P0 spec の H14）が、全部の分野で同じままになる。見えなくなる物は AC06 (10)"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TSUNAMI-RECORD-001",
+    "mode": "implementation",
+    "objective": "津波の報の一部が欠けていても、大津波警報を隠さず、軽く知らせない。区域の名前だけが無い警報の報を受けて印を付ける。種別の番号が空か、番号の要素が無ければ、種別の名前から区分を決める。津波の取消には、どの発表の取消かを後の契約が書けるように、取り消した発表の時刻を渡す。受けた形と、推定の付いた沖合の観測が、保存から戻る事を試験で見る。発注は 1 つ。前提: P4-TSUNAMI-WIRE-001 の発注 2（同じ 2 つの file に、津波情報から到達を受ける形を足す）の後に入れ、津波の通知の字（P4-NOTICE-TEXT-002）と端末の字（P4-TERMINAL-TEXT-001）の契約より先に入れる。",
+    "baseOid": "bfe79f1e3c665837f85cb22e8e06b40438450fe1",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p3-tsunami-unit.json",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts",
+      "reconstruction/contracts/p3-unreadable-mark.json",
+      "reconstruction/contracts/p3-expiry-form.json",
+      "reconstruction/contracts/p3-terminal-output.json",
+      "reconstruction/contracts/p3-terminal-output.types.ts",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/src/domains/tsunami/tsunami.ts",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts",
+      "reconstruction/src/units/unreadable.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/src/terminal/material.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/terminal/prompt-current.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/display/chrome-eew/pure.ts",
+      "reconstruction/test/tsunami-unit/tsunami-unit.test.ts",
+      "reconstruction/test/tsunami-unit/tsunami-fixture.ts",
+      "reconstruction/test/terminal/tsunami.test.ts",
+      "reconstruction/test/terminal/terminal-fixture.ts",
+      "reconstruction/contracts/p4-terminal-recovered-warning.json",
+      "reconstruction/src/contracts-revision/version.ts",
+      "reconstruction/test/recovery/recovery-adopt.test.ts",
+      "reconstruction/test/unreadable-mark/unreadable-card.test.ts",
+      "reconstruction/test/unreadable-mark/unreadable-order4.test.ts",
+      "reconstruction/test/expiry-form/expiry-form-h51.test.ts",
+      "reconstruction/contracts/p4-tsunami-record.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/domains/tsunami/tsunami.ts（名前と種別の番号の読み、印の所の名前）",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts（通知の本文の区域名と空の題、印の所の表、取消の事実、取り直しの通知を足した世代の大きさ）",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts（TsunamiUnreadableSite に areaName と kindCode）",
+      "reconstruction/src/terminal/material.ts（空の区域名と、取り直しの報の「警報解除」を見る所）",
+      "reconstruction/test/tsunami-unit/tsunami-unit.test.ts",
+      "reconstruction/test/terminal/tsunami.test.ts",
+      "reconstruction/test/recovery/recovery-adopt.test.ts（P4-TR-T01 の (d) に足すだけ）",
+      "reconstruction/test/unreadable-mark/unreadable-card.test.ts・reconstruction/test/unreadable-mark/unreadable-order4.test.ts・reconstruction/test/expiry-form/expiry-form-h51.test.ts（P4-TSR-T06 の入力の差し替えだけ）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M04",
+      "B13"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-TSUNAMI-UNIT-001",
+      "P3-UNREADABLE-MARK-001",
+      "P3-TERMINAL-OUTPUT-001",
+      "P4-TERMINAL-RECOVERED-WARNING-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiUnreadableSite"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__32-39_13_07_250206_VTSE41",
+      "test__fixtures__61_11_01_250206_VTSE52",
+      "test__fixtures__38-39_03_01_210805_VTSE41"
+    ],
+    "sequenceIds": [
+      "O05",
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-T（版 p3-tsunami-unit-v9 は変えない）"
+    ],
+    "persistedFields": [
+      "VTSE41 の記録の印の所の名前に areaName と kindCode が増える。欄は増えない",
+      "VTSE41 の区域の種別の番号に、番号が空か無かった時は名前から決めた番号が入る。電文の字は印の原文に残る"
+    ],
+    "nonPersistedFields": [
+      "取消の事実 cancelledAt"
+    ],
+    "outOfScope": [
+      "津波のほかの分野の名前の欠け（竜巻・防災速報・火山など。答えは「まず津波だけ」）",
+      "観測点（VTSE51・VTSE52）と、沿岸の推定の、名前か番号の欠けの受け方",
+      "種別の名前の要素が無い報と、番号の要素が無く名前も表に無い報を受ける事",
+      "津波情報（VTSE51）の予報の欄から到達を受ける事（P4-7）と、画面へ送る高さの字（P1-3）",
+      "観測を新しい報で丸ごと置き換える事（P4-25）",
+      "通知を区分ごとに分ける形、下がった区域と解除の区域、観測の最大（P6-2・P6-4・P6-5）",
+      "端末の取消の 1 行の字と、訂正の題（P6-25 の端末の分・P6-27）",
+      "端末で 1 通の観測点が上限を越える時の残す順（P4-TERMINAL-OUTPUT-001 が持つ）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TSR-AC01",
+        "requirement": "区域の名前の欠け（P4-15）。場面（見本 32-39_11_02 から岩手県の名前の要素を消した合成。前の報は津波注意報）: 14:49 に大津波警報の報が届く。今: 報を丸ごと断り、画面は津波注意報のまま、「津波の情報（読めない報）を受信」の通知が warning の音で 1 回出る。後: 岩手県・宮城県・福島県の大津波警報が critical の音で出る。(1) 入力: 警報の報（VTSE41）の予報区に、名前の要素が無いか、名前が空。番号の有無は問わない（P4-TSR-D-NO-ID） (2) 出力: 報を受ける。その区域の区分・高さ・到達、ほかの区域は、欠けの無い同じ報と同じ。引上げの判定と、通知の段も同じ (3) 記録に印 areaName を付ける。範囲は予報区の番号（番号が無ければ範囲なし）。理由は requiredStructureMissing（要素が空の時も。今の Serial の空と同じ）。診断の WARN は、報 1 通に、所の名前ごとに 1 件 (4) 名前の空の要素は、今も受けているが印が無い。これにも同じ印を付ける (5) 名前の空の区域は、通知の本文の区域の並びで「（読めず）」と書く。受信の通知・取り直しで見つけた引上げの通知・取り直しで段が下がった時の通知の 3 つとも。端末の津波の表（予報と、沿岸の推定）でも同じ字を出す。字は、印ではなく、空の名前を見て付ける（印は 16 件で切れる） (6) 名前の要素が 2 つある・中に要素がある形は、今のまま断る (7) 受けた報では「読めない報」のカードと通知を作らない",
+        "evidenceRefs": [
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/contracts/p3-tsunami-unit.types.ts",
+          "reconstruction/src/terminal/material.ts",
+          "test/fixtures/32-39_11_02_250206_VTSE41.xml"
+        ]
+      },
+      {
+        "id": "P4-TSR-AC02",
+        "requirement": "種別の番号が空か、無い（P4-16）。場面（見本 32-39_11_02 の合成）: 14:49 に岩手県・宮城県・福島県の大津波警報。14:54 の続報で、その 3 県の種別の番号だけが空。14:59 に欠けの無い報。今: 14:54 に題「津波警報」、14:59 に「大津波警報」が critical でもう 1 回鳴る。後: 14:54 も題は「大津波警報」で、14:59 に引上げの音は鳴らない。場面 2（同じ見本の合成、記録なし）: 14:49 に初めての大津波警報。岩手県だけ、種別の名前はあり、番号の要素が無い。今: 報を丸ごと断り、「津波の情報（読めない報）を受信」のカードと通知が出て、どの予報区も出ない。後: 3 県の大津波警報が critical の音で出て、岩手県に印が付く。(1) 入力: VTSE41 の予報区の種別の番号の要素が、空か、無い。出力: 種別の名前がコード表の名前と一致すれば、その番号の区分として扱う (2) 名前と番号: 津波なし 00、警報解除 50、津波警報 51、大津波警報 52、大津波警報：発表 53、津波注意報解除 60、津波注意報 62、津波予報（若干の海面変動） 71 (3) 番号が空で、名前も表に無ければ、今のまま「区分が分からない」（警報と同じ重さ）。空でない番号があれば、名前を見ない。表に無い番号（例 99）の扱いも変えない (4) 不変条件: 同じ区域の区分は、記録・保存して読み戻した記録・画面へ送る値・端末の入力の行・取り直しの判定で同じ。番号の無い予報区でも同じ。取り直した報の「警報解除」を見て端末に出すかを決める所（P4-TR-AC01）も同じ読みを使い、番号が空か無い「警報解除」だけを取り直した時に、番号のある同じ報と同じに端末へ出る。前の区分（LastKind）の読みは変えない (5) 番号が空か無い区域には、名前で決まったかどうかにかかわらず印 kindCode を付ける。範囲・理由・WARN の数は AC01 (3) と同じで、印の数の上限は今の決まりのまま（AC06 (9)）。原文は印に残る (6) 不変条件: 警報の報から作る通知の題と本文は、空にならない。区分の分からない区域の種別の名前を題にする時（今の決まり）、その名前が空なら「（読めず）」と書く。番号が空の時も、表に無い時（例 99）も、津波注意報の区域が混ざる時も同じ。受信と取り直しの通知で同じ。今は空の題の通知が保存に入り、次の起動で津波の保存が全部使えなくなる（コードの読み、合成だけ） (7) 種別の欠けのうち、今のまま断って「読めない報」のカードと通知を出すのは、種別の名前の要素が無い報、番号の要素が無く名前が表に無い（空を含む）報、番号か名前の要素が 2 つあるか中に要素がある報。受けた報では、そのカードと通知を作らない",
+        "evidenceRefs": [
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/terminal/prompt-current.ts",
+          "reconstruction/src/terminal/material.ts",
+          "test/fixtures/32-39_11_02_250206_VTSE41.xml",
+          "reconstruction/test/recovery/recovery-adopt.test.ts"
+        ]
+      },
+      {
+        "id": "P4-TSR-AC03",
+        "requirement": "保存と読み戻し（P5-34 の津波の分）。(1) AC01 と AC02 で受けた記録（番号の無い区域を含む）と、その通知を保存し、起動して読み戻すと、記録・印・待っている通知が保存の前と同じ (2) 推定の付いた沖合の観測（VTSE52、見本 61_11_01。推定の高さは「巨大」で数が無い）も、保存と読み戻しで同じ (3) この契約の前の保存は、そのまま読める。番号が空のまま保存された区域を、名前で読み替えない（残る差 AC06 (7)）。版は p3-tsunami-unit-v9 のまま（P4-TSR-D-VERSION） (4) 読み戻しは、表に無い所の名前を持つ印を、今のまま受けない (5) 保存の大きさの上限は変えない。取り直しの採用で足す通知と印は、引上げ・読めない報・段が下がった時の順に、この上限と、待っている通知の件数と大きさの上限の、全部に入る物だけを足す。通知と音は組で足し、組が入らない時だけ、音、通知の順に 1 件ずつ足す。警報以上の引上げは、入らなければ、待っている軽い通知（警報以上の発令・引上げでない物）を、受信の時と同じ順で要る数だけ外して入れる。警報以上の待ちは外さない（受信と同じ、P3-NL-AC11 (4)）。外しても入らない時は、軽い通知も残す。後の物が入らない事で、先の物が外れる事は無く、先の物が入らない時も、後の物が入れば足す（残る差 AC06 (13)）",
+        "evidenceRefs": [
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/unreadable.ts",
+          "test/fixtures/61_11_01_250206_VTSE52.xml"
+        ]
+      },
+      {
+        "id": "P4-TSR-AC05",
+        "requirement": "取消が、どの発表の取消かを渡す（P6-25 の津波の処理の分）。(1) 入力: 津波の取消（VTSE41・VTSE51・VTSE52）を採った時。出力: その受信の結果の、取り消した記録の事実に、取り消す前の記録の発表時刻（電文の ReportDateTime の字）を cancelledAt として載せる (2) 手元に記録が無い時と、手元の記録がもう取消の時は、載せない（後の取消で、前の取消の時刻を「取り消した発表」としない） (3) 同じ取消がもう 1 度届いた時・古い取消・容量で断った取消にも、載せない (4) 記録・保存・画面へ送る値には入れない。取消の通知の字と、通知する条件は変えない (5) この契約だけでは、端末の字は変わらない。端末の 1 行は P4-TERMINAL-TEXT-001 が出す (6) 端末の処理へ渡るのは、動いている間に受けた取消だけ。取り直しで受けた取消の時刻は、採用の返事に足さない（残る差 AC06 (11)）",
+        "evidenceRefs": [
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/terminal/output.ts",
+          "test/fixtures/38-39_03_01_210805_VTSE41.xml"
+        ]
+      },
+      {
+        "id": "P4-TSR-AC06",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。(1)〜(7)・(9)・(10)・(12)・(13) は、見本と実の電文では起きていない（合成だけ）。(1) 名前の欠けた区域は、通知と端末で「（読めず）」になり、どこの区域かはその字だけでは分からない。通知が名前を出す先頭の 3 つを「（読めず）」が使い、ほかの区域の名前が 1 つ押し出される事がある (2) 今の / の画面では、名前の所が番号と空白になる。新しい画面の、番号の無い区域の名前も空のまま渡る（字は津波のカードの契約が決める） (3) 端末の「引き上げ」の行は、地域の名前で前の報と比べる。名前の欠けた報と、その次の報では、上がっていない区域が「引き上げ」に出るか、上がった区域が出ない事がある（P4-TERMINAL-TEXT-001 が、電文の前の区分で比べる形に替えるまで） (4) 種別の名前の要素が無い報（番号が読めても）と、番号の要素が無く名前も表に無い報は、今のまま全部の予報区が出ず、「読めない報」のカードと warning の音だけになる。区域の番号が空か 3 桁でない報も同じ (5) 種別の番号が空で、名前も表に無い区域と、番号が表に無い区域は、大津波警報でも警報と同じ重さのまま。次の正しい報で critical がもう 1 回鳴りうる (6) 予報区の番号の無い区域は、引上げに数えない（今の決まり、P3-C5-KIND-ENUM=B）。その区域だけに大津波警報が出た報は、受信では題「大津波警報」の普通の重さの通知になり、取り直しでは画面と端末に出るだけで、通知も音も無い。種別の番号か区域の名前の要素も無い時は、今の「読めない報」の音（受信は warning、取り直しは info）より軽くなるか、無くなる。代わりに、今は出ない大津波警報が画面と端末に出る (7) この契約より前の新築が、番号の空の報を受けて保存していた時は、その区域は「区分が分からない」（警報と同じ重さ）のまま戻る。同じ報を取り直しても替わらず「未確認」のままで、その津波の次の報か取消で直る（次の報が大津波警報なら、critical がもう 1 回鳴りうる）。最後の報が番号の空の「警報解除」だった津波は、警報の色が出続ける（新築は配布前で、保存があるのは開発機と Mac mini だけ） (8) この契約を入れた後の保存に新しい印がある間に、前の FlEq へ戻すと、津波の保存が読めない。読める古い方の保存か、空の状態から始まり、取り直しが済むまで津波が出ない事がある (9) 印は、所の名前と予報区の番号の組ごとに 1 件、1 つの記録に先の 16 件まで（今の決まり）。名前と種別の番号が両方欠けた区域は 2 件を使う。番号の無い区域がいくつあっても、同じ所の印は 1 件にまとまる。17 件目から後の欠けは、件数の切れた印だけになる。区域の警報は全部出る (10) 名前か種別の番号が欠けた報を採った後に、発表の時刻（Control/DateTime）が同じで中身の違う報が届くと、欠けの無い 2 通の時と同じく、先に採った報が残る（後の報が取消なら取消を採る）。前は、名前か番号の要素の無い報を断ったので、後の報が採られた。例: 14:49:00 発表の、岩手県の名前だけが欠けた「警報解除」の後に、同じ津波の、秒まで同じ時刻の大津波警報が届くと、大津波警報は画面・通知・端末のどれにも出ない。取り直しでも替わらず、発表の時刻が新しい次の報まで続く。先の報には「未確認」の印が付くが、解除か予報だけの報なら、その印も見えない。違いが名前だけなら、名前が「（読めず）」のままになる。逆の順（欠けの無い報の後に、同じ時刻の欠けた報）では、先の正しい報が残って「未確認」の印が付き、今は出る「読めない報」のカードと通知が出ない（P4-TSR-D-SAMETIME） (11) 切断か停止の間に出て、取り直しで受けた取消には、端末の「取り消したのは…」の行が出ない（P4-TERMINAL-TEXT-001 の残る差と同じ）。取消の題と文が出る条件は変わらない (12) 受けるようになった報では、「津波の情報（読めない報）を受信」のカードと通知は出なくなる。代わりの印は、記録と画面へ送る値に付くだけで、今の / の画面には出ない。端末の「内容の一部を読めませんでした」は P4-TERMINAL-TEXT-001、新しい画面は津波のカードの契約の後に出る (13) 津波の保存か、待っている通知が上限の間際の時に取り直した報は、上限に入らない通知か音が出ない。残す順は、引上げ・読めない報・段が下がった時で、それぞれ通知と音の組、組が入らなければ音、次に通知。警報以上の引上げが入らない時は、待っている軽い通知（津波情報・取消・段が下がった時・訓練など）が外れて出なくなる（保存の大きさのために外すのは取り直しの時だけ。受信の時は、記録を外すか、その報を「処理できていません」と断る）。軽い通知のせいで警報以上の引上げの通知と音が出なくなる事は無いが、軽い通知を外しても入らない時は、大津波警報への引上げでも、通知が出ずに音だけになるか、両方が出ない（その時も、後の軽い通知は、入れば出る）。段が下がった時の分が入らない津波は、保存待ちだった前の重い音も出ない（今の決まり）ので、何も鳴らない。警報は画面に出て、保存からも戻る。前は、通知と音を出し、読み戻せない保存を書いたので、次の起動で津波が古い保存か空の状態に戻る事があった（コードの読み）",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/display/chrome-eew/pure.ts",
+          "reconstruction/src/units/unreadable.ts",
+          "reconstruction/src/contracts-revision/version.ts",
+          "reconstruction/src/terminal/material.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TSR-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TSR-AC01",
+          "P4-TSR-AC03"
+        ],
+        "behavior": "受入条件。tsunami-unit.test.ts に 1 本。32-39_11_02 の 3 県を津波注意報にした前の報の後に、岩手県の名前の要素を消した報を流す。大津波警報 3 区域・critical・本文が「（読めず）」を含む・印 areaName の範囲 210・WARN 1 件。名前が空の要素、予報区の番号も名前も無い区域の形でも受ける。どの形も、保存 → 読み戻しで記録と印が同じ。取り直しの採用で足す通知の表（保存の余り × 待っている通知の数・大きさ・重さ）を通す。どの行も読み戻せる。余りが無く待ちも無ければ足さない。余りが別の津波の大津波警報の分だけなら、段が下がった時の通知だけが外れる。軽い待ちが在れば、件数・大きさ・保存のどれが詰まっても、要る数だけ外して大津波警報の通知と音が出る。組が入らなければ音だけ。警報以上の待ちは外れない。今の木では断られて落ちる"
+      },
+      {
+        "testId": "P4-TSR-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TSR-AC02",
+          "P4-TSR-AC03"
+        ],
+        "behavior": "受入条件。tsunami-unit.test.ts に 1 本。32-39_11_02 → 大津波警報の番号を空にした 5 分後の報 → 欠けの無い 10 分後の報。2 通目の題は「大津波警報」、3 通目に critical の通知が無い。記録の無い所へ 32-39_11_02 の岩手県の種別の番号の要素だけを消した報を流すと、大津波警報 3 区域・critical・印 kindCode の範囲 210 で、読み戻しも同じ（今の木では断られて落ちる）。番号が空の「津波注意報解除」だけの報（32-39_13_07 の合成）は解除になり、注意報が消える。番号の無い区域で番号が空の大津波警報も、読み戻しの前後と画面へ送る値で同じ区分。番号も名前も空の区域だけの報と、番号 99 で名前が空の区域と津波注意報の区域が混ざる報は、題が「（読めず）」で、待っている通知ごと保存して読み戻せる。recovery-adopt.test.ts の P4-TR-T01 の (d) に、番号の要素が無い「警報解除」だけを取り直す形と、番号が空の形を足す（どちらも端末に 1 ブロック出る。要素が無い形は、直す前の木では報が断られて落ちる。空の形は今も出ているので、出なくならない事だけを見る）"
+      },
+      {
+        "testId": "P4-TSR-T03",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TSR-AC03"
+        ],
+        "behavior": "見直しのパート 5 で、壊しても気づかなかった形の再発防止。今ある P3-C5-T05 の往復の元の状態に、61_11_01 の沖合の観測（推定つき）を足す。推定の高さで「数が無い値」を断る形に壊すと落ちるのを 1 回見る。新しい it は作らない"
+      },
+      {
+        "testId": "P4-TSR-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TSR-AC01"
+        ],
+        "behavior": "受入条件。test/terminal/tsunami.test.ts に 1 本。32-39_11_02 の岩手県の名前の要素を消した合成で、端末の予報の表のその行が「（読めず）」になり、ほかの行は元の報と同じ"
+      },
+      {
+        "testId": "P4-TSR-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TSR-AC05"
+        ],
+        "behavior": "契約境界。tsunami-unit.test.ts の今ある取消の試験（P3-NL-T01 の取消の列）に行を足す。発表 → 取消では事実の cancelledAt が発表の ReportDateTime の字。記録の無い取消と、取消の後の新しい取消には載らない。観測の取消でも載る"
+      },
+      {
+        "testId": "P4-TSR-T06",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TSR-AC02"
+        ],
+        "behavior": "契約境界（AC02 (7) の断る報）。種別の番号の要素を消した VTSE41 を「断られる報」の例に使う今の 5 か所は、期待を変えず、入力だけを差し替える。P3-C5-T01 の拒否の表の 1 つ目（区域 311）は、番号の要素を消し、名前を表に無い「新しい区分」にする。同じ表の「存在が妥当性より先」の例、P3-EF-T08 の tKind、P3-UM-T10 の kindless、P3-UM-T12 の読めない VTSE41 は、番号でなく種別の名前の要素を消す。新しい it は作らない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。P4-TSR-T03 は直す前の木でも通るので、behavior に書いた壊し方で落ちるのを見る。P4-TSR-T06 は足す試験ではなく、当たらない。今の試験の、在る入力を差し替えてよいのは P4-TSR-T06 の 5 か所だけで、在る期待は変えない（T02・T03・T05 は、今の試験に入力と行を足す）。ほかに落ちる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": []
+  }
+}

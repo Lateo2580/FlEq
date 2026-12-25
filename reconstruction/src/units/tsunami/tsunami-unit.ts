@@ -12,17 +12,17 @@ import type {
   TsunamiUnitView, TsunamiUnkeyedArea, TsunamiUnreadableSite,
 } from "../../../contracts/p3-tsunami-unit.types";
 import type { UnitModule } from "../../../contracts/p3-unit-table.types";
-import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../checkpoint/checkpoint"; import { compareVersion, controlDateTimeOf, nextMark, readReportRef, stepVersion } from "../../contracts-revision/version";
+import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../checkpoint/checkpoint"; import { compareVersion, controlDateTimeOf, readReportRef, stepVersion } from "../../contracts-revision/version";
 import { deliveryGrowth } from "../../notification-delivery/delivery-growth"; import { finite, isText as text, list, operationOf, record } from "../codec-base";
-import { AREA_RANK, INFO_RANK, KIND_CLASS, parseTsunami, sameStation } from "../../domains/tsunami/tsunami";
+import { AREA_RANK, INFO_RANK, KIND_CLASS, parseTsunami, sameObservation } from "../../domains/tsunami/tsunami";
 import type { ForecastCandidate, ObservationCandidate } from "../../domains/tsunami/tsunami";
 import {
-  FAILURE_MARKS_MAX_BYTES, readFailureMarks, readUnreadableNotices, extendUnreadableNotices, unreadableBody, unreadableNoticeDue, unreadableSource, withUnreadableNotice, applyIntentUpdate, cancelText, failureNoticeId, fragmentKey, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed, raiseEvidence,
+  FAILURE_MARKS_MAX_BYTES, readFailureMarks, readUnreadableNotices, extendUnreadableNotices, unreadableBody, unreadableNoticeDue, unreadableSource, withUnreadableNotice, applyIntentUpdate, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed, raiseEvidence,
   readIntentState, readNoticeMark, restoreStarted, shown, updateEvidence, versionDigest,
 } from "../notice-mark";
 import { PENDING_MARK_BYTES, cachedMin } from "../expiry";
 import {
-  RAW_BUDGET, droppedIn, fitRawBudget, fitScope, inheritMark, hasPart, rawTotal, readUnreadableMark, stripAll,
+  RAW_BUDGET, UNREAD_TEXT, droppedIn, fitRawBudget, hasPart, rawTotal, readUnreadableMark, stripAll,
   unreadableMarkBytes,
 } from "../unreadable";
 
@@ -31,7 +31,7 @@ import {
 const SCHEMA = "p3-tsunami-unit-v9" as const;
 // P3-C5-CAPACITY=A と P3-C5-RES-01・RET-01〜03（RET-02 は P3-UNIT-T-CAPACITY-001 で 3,072）。
 const FORECAST_LIMIT = 512, OBSERVATION_LIMIT = 512, STATION_LIMIT = 3072;
-// P3-NL-D-CAPACITY=A: 4 MiB に印（予報 512・観測 512×2 family、観測は fragment の鍵 16 件）と失敗の印（operation 3 つ）の最悪の分を足す。
+// P3-NL-D-CAPACITY=A: 4 MiB に印（予報 512・観測 512×2 family、観測は fragment の鍵 16 件。鍵をやめた後も引かない。下げると上限の近くまで埋まった前の保存を断る、P4-NMK-RES-02）と失敗の印（operation 3 つ）の最悪の分を足す。
 // P3-EF-AC06 (3)・AC10 (5): 入力なしで起きる期限切れの保留の印の分（観測 512×2 family）も足す（4,698,345）。
 // P3-UM-RES-09: 読めない所の印（予報 512・観測 512×2 family）・原文の予算・カードの分も足す。
 const GENERATION_LIMIT = 4_194_304 + FORECAST_LIMIT * noticeMarkBytes("notice") + OBSERVATION_LIMIT * 2 * noticeMarkBytes("notice", true)
@@ -178,20 +178,20 @@ function jstClock(raw: string): string {
   return new Date(Date.parse(raw) + 32_400_000).toISOString().slice(11, 16);
 }
 const FAIL_BODY = "容量の上限のため、この報を処理できていません。";
-// P3-NL-AC01: ID は世代番号を含まない。系列の印に同じ版の鍵と種類（観測は fragment の鍵も）があれば作らない。
+// P3-NL-AC01: ID は世代番号を含まない。系列の印に同じ版の鍵と種類があれば作らない。
 // emergency は報が警報以上（未知の区分を含む）への発令・引上げ・区域拡大を含むか（P3-NL-AC11 (2)）。
 function intentsFor(source: ReportRef, transition: TsunamiIntent["transition"], payload: TsunamiNotificationPayload,
-  now: number, notice: Readonly<{ mark: NoticeMark | undefined; version: string; fragment?: string }>, emergency = false): TsunamiIntent[] {
-  if (noticed(notice.mark, notice.version, noticeKind(transition), notice.fragment)) return [];
+  now: number, notice: Readonly<{ mark: NoticeMark | undefined; version: string }>, emergency = false): TsunamiIntent[] {
+  if (noticed(notice.mark, notice.version, noticeKind(transition))) return [];
   // P3-C5-TRAINING=A: training/test は desktop だけ。
   const channels = source.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
-  return channels.map((channel) => ({ id: noticeId("U-T", source.subject, "", source, transition, channel, notice.fragment), unit: "U-T",
+  return channels.map((channel) => ({ id: noticeId("U-T", source.subject, "", source, transition, channel), unit: "U-T",
     subject: source.subject, operation: source.operation, source, transition, channel, payload, createdAt: now, expiresAt: now + TTL[channel],
     nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending", ...freshState("U-T", source.operation, emergency) }));
 }
 
 // P3-C5-REPLACEMENT=A と Q-NOTICE.capacity。置換は同じ subject・channel で同群以上の pending だけ、取消は subject の全 pending。lowered（区分の最大が直前の記録より下がった報の subject）は、新しい intent が容量で入るかによらず、その subject の緊急群の pending を外す（P3-C5-REPLACEMENT の ruling、作者の裁定 2026-10-29「保存待ちの古い音を残さない」。r1 の統合担当の決め）。
-function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[], cancelSubject: string | null, sounding = false, lowered: string | null = null):
+function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[], cancelSubject: string | null, sounding = false, lowered: string | null = null, room = Infinity):
   Readonly<{ intents: readonly TsunamiIntent[]; admitted: readonly TsunamiIntent[]; dropped: number }> {
   const pending = current;
   const superseded = new Set(cancelSubject == null ? [] : pending.filter((item) => item.subject === cancelSubject));
@@ -212,7 +212,7 @@ function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[
     const out: TsunamiIntent[] = [];
     // 予約込みの byte は初回に数え、退去のたびに 1 件分を引く（受理 1 回を O(pending) に保つ、P3-IUR-RES-03）。
     let count = values.length, size = listBytes(values) + reserve(values);
-    const fits = () => count <= PENDING_ITEMS && size <= PENDING_BYTES;
+    const fits = () => count <= PENDING_ITEMS && size <= Math.min(PENDING_BYTES, room);
     if (!fits()) {
       // 下位群だけを A7 の選択順の逆（期限・生成時刻・ID の遅い順）で必要数だけ退去する。同群以上は退去しない。
       const lower = kept.filter((item) => groupRank(item) > rank).sort((left, right) => right.expiresAt - left.expiresAt
@@ -328,7 +328,7 @@ function displaySubject(value: Subject): Extract<RuntimeDisplaySubject, Readonly
 
 // ---- VTSE41（I-U-T.forecastSemantics、Q-ENUM.revisionOrder） ----
 
-// P3-VM-AC03: 手元の版を残して系列に未確認の印を付ける（同じ時刻の食い違い・比べる時刻の欠け・同じ報の fragment の食い違い）。
+// P3-VM-AC03: 手元の版を残して系列に未確認の印を付ける（同じ時刻の食い違い・比べる時刻の欠け）。
 // 印は保存の byte に入るので採用と同じ fit を通す。収まらなければ印を置かず unit/operation の未確認へ寄せる（P3-CC-AC02 と同じ）。
 function hold(state: TsunamiUnitState, candidate: ForecastCandidate | ObservationCandidate, clock: ClockReading, basis: WallBasis, mark: ReportRef | null,
   missing: boolean): Result {
@@ -364,7 +364,7 @@ function forecastTitle(next: TsunamiForecastSubject, wasActive: boolean): string
   const named: readonly [TsunamiAreaClass, string][] = [["majorWarning", "大津波警報"], ["warning", "津波警報"]];
   for (const [value, name] of named) if (areas.some((area) => classOf(area) === value)) return name;
   const unknown = areas.find((area) => classOf(area) === "unknown");
-  if (unknown != null) return unknown.kindName;
+  if (unknown != null) return readable(unknown.kindName);
   return areas.some((area) => classOf(area) === "advisory") ? "津波注意報"
     : areas.some((area) => classOf(area) === "forecast") ? "津波予報" : "津波警報・注意報の解除";
 }
@@ -464,7 +464,7 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
       ...candidate.unkeyedAreas.map((area) => ({ name: area.name, kind: area.kindName, raised: false }))];
     // escalation では上がった区域を先に並べる（Q-NOTICE.payload）。
     const ordered = rising.size === 0 ? entries : [...entries.filter((item) => item.raised), ...entries.filter((item) => !item.raised)];
-    const parts = [[...new Set(ordered.map((item) => item.kind))].join("・"), ordered.slice(0, 3).map((item) => item.name).join(", "),
+    const parts = [[...new Set(ordered.map((item) => item.kind))].join("・"), ordered.slice(0, 3).map((item) => readable(item.name)).join(", "),
       candidate.headline ?? ""].filter((part) => part !== "");
     const transition = !wasActive && next.effective === "active" ? "activated" : wasActive && next.effective !== "active" ? "released" : "updated";
     fresh = intentsFor(candidate.source, transition, payloadOf(candidate.operation, maxLevel(change, remaining), title,
@@ -475,20 +475,13 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
   const semantic = existing == null || existing.effective !== next.effective || observationsChanged || existing.unavailable !== next.unavailable || existing.warningComment !== next.warningComment || !isDeepStrictEqual(existing.arrivals, next.arrivals)
     || !isDeepStrictEqual(existing.areas, next.areas) || !isDeepStrictEqual(existing.unkeyedAreas, next.unkeyedAreas);
   const result = adopt(state, candidate, clock, basis, { forecasts, observations, fresh, cancelSubject: candidate.cancelled ? candidate.subject : null,
-    semantic, changes, target: next, facts: { areaTransitions: transitions, series }, missing: version.missing, notice,
+    semantic, changes, target: next, facts: { areaTransitions: transitions, series, ...cancelledFact(candidate, existing) }, missing: version.missing, notice,
     emergency: raisedToWarning && !recovering, lowered: !candidate.cancelled && existing != null && existing.effective !== "cancelled" && topRank(next) < topRank(existing) ? candidate.subject : null });
   // uncovered があるのは拒否の結果だけ（refuse）。採用できたときだけ、外した印を unit の未確認へ移す。
   return lost && result.uncovered == null ? { ...result, uncovered: true } : result;
 }
 
-// ---- VTSE51/52（P3-C5-OBS-MERGE=A、P3-C5-OBS-LIFETIME=A） ----
-
-function sameRevision(left: TsunamiStation["revision"], right: TsunamiStation["revision"]): boolean {
-  // P3-EF-AC13 (5): 同じ版の足し合わせは Serial が読めた報どうしだけ（Number("") は 0 で、空どうしが一致してしまう）。
-  return Date.parse(left.reportDateTimeRaw) === Date.parse(right.reportDateTimeRaw) && left.serialRaw !== "" && right.serialRaw !== ""
-    && Number(left.serialRaw) === Number(right.serialRaw)
-    && left.infoTypeRaw.trim() === right.infoTypeRaw.trim();
-}
+// ---- VTSE51/52（P3-C5-OBS-MERGE=B、P3-C5-OBS-LIFETIME=A） ----
 
 function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandidate, clock: ClockReading, basis: WallBasis): Result {
   const index = state.observations.findIndex((item) => item.subject === candidate.subject);
@@ -496,103 +489,53 @@ function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandi
   const unchanged = (reason: "duplicate" | "stale", diagnostics: readonly DiagnosticDetails[] = []): Result => ({ changes: [],
     step: { ...idle(state), decisions: [{ subject: candidate.subject, operation: candidate.operation, decision: "unchanged", reason }],
       diagnostics } });
-  // stationsを捨てた subject（取消・失効）と保留の観測は、より新しい revision から空の直前として始め直す（保留の観測へ同じ報の fragment を
-  // 足して見える状態に戻さない、P3-EF-AC06 (5)）。
-  const base = existing == null || existing.effective === "cancelled" || existing.effective === "expired" || existing.expiryPending === true
-    ? null : existing;
-  const emptyBase = base == null;
-  // 受信 1 回につき既存の code → 要素の Map を 1 回作って引く（I-U-T.computation）。
-  const stations = new Map((base?.stations ?? []).map((item) => [item.code, item]));
-  // P3-VM-D-SAME-REPORT=A: Head/ReportDateTime・Serial・InfoType が同じ報は同じ報で fragment を合成する（Control/DateTime は見ない）。
-  // 同じ報でなければ記録の比べる用の Control/DateTime で compareVersion にかける（InfoType の順位と Serial は使わない）。
-  const equal = existing != null && sameRevision(existing.source, candidate.source);
-  let mark = existing?.unconfirmed ?? null, missing = false;
-  if (equal && emptyBase && !candidate.cancelled) return unchanged("stale");
-  if (!equal) {
-    const version = stepVersion(existing == null ? null : { version: { ...existing.source, controlDateTimeRaw: existing.controlDateTimeRaw },
-      source: existing.source, cancelled: existing.effective === "cancelled" }, mark, candidate.source, () => candidate.cancelled
-      ? existing?.effective === "cancelled" : existing?.source.infoTypeRaw.trim() === candidate.source.infoTypeRaw.trim() && base != null && candidate.stations.every((item) => { const old = stations.get(item.code); return old != null && sameStation(old, item); })
-        && isDeepStrictEqual(base.estimations, candidate.estimations), candidate.cancelled);
-    if (version.kind === "older" || version.kind === "duplicate") return unchanged(version.kind === "older" ? "stale" : "duplicate");
-    if (version.kind === "held") return hold(state, candidate, clock, basis, version.mark, version.missing);
-    ({ mark, missing } = version);
-  }
-  // 比べる用の Control/DateTime は採った同じ報の fragment の最大（着く順によらない、P3-VM-D-SAME-REPORT=A）。
-  const control = equal && existing != null && !(Date.parse(candidate.source.controlDateTimeRaw) > Date.parse(existing.controlDateTimeRaw))
-    && Number.isFinite(Date.parse(existing.controlDateTimeRaw)) ? existing.controlDateTimeRaw : candidate.source.controlDateTimeRaw;
+  // 取消・期限切れの記録は中身を捨てているので、同じ時刻の報は比べられず、印も付けずに捨てる（P3-VM-AC04 の (b) の (ii)）。
+  const retained = existing == null || existing.effective === "cancelled" || existing.effective === "expired" ? null : existing;
+  if (existing != null && retained == null && !candidate.cancelled && compareVersion(existing.source, candidate.source) === "same") return unchanged("stale");
+  // 保留の観測は中身を持つので、同じ時刻の食い違いを比べる（P4-NMK-AC05 (2)）。画面から外れているので、より新しい報は空の直前から始め直す。
+  const matches = retained != null && !candidate.cancelled && sameObservation(retained, candidate);
+  const base = retained?.expiryPending === true ? null : retained;
+  const same = base != null && matches;
+  // P4-NMK-AC05 (2): 予報と同じく Control/DateTime で比べ、採った 1 通で丸ごと置き換える。
+  const version = stepVersion(existing == null ? null : { version: existing.source, source: existing.source, cancelled: existing.effective === "cancelled" },
+    existing?.unconfirmed ?? null, candidate.source, () => candidate.cancelled ? existing?.effective === "cancelled"
+      : matches && existing?.source.infoTypeRaw.trim() === candidate.source.infoTypeRaw.trim(), candidate.cancelled);
+  if (version.kind === "older" || version.kind === "duplicate") return unchanged(version.kind === "older" ? "stale" : "duplicate");
+  if (version.kind === "held") return hold(state, candidate, clock, basis, version.mark, version.missing);
   const now = clock.wallTimeMs;
   const wasActive = visible(existing);
   const forecast = state.forecasts.find((item) => item.operation === candidate.operation && item.eventId === candidate.eventId);
-  // P3-NL-AC02 (2)(4)・AC03: 印は記録へ引き継ぐ。fragment の鍵は受けた fragment そのものの中身から作り、取消は持たない。
-  // 観測点は sameStation と同じく revision を除いた形で鍵にする（P3-UM-AC04 (4)）。
+  // P3-NL-AC02 (2)(4): 印は記録へ引き継ぐ。
   const kept = existing?.notice == null ? {} : { notice: existing.notice };
-  const notice = { mark: existing?.notice, version: versionDigest(candidate.source), ...candidate.cancelled ? {}
-    : { fragment: fragmentKey(candidate.stations.map((item) => [item.code, { ...item, revision: null }] as const),
-      candidate.estimations.map((item) => [item.areaCode, item] as const)) } };
-  // P3-UM-AC04 (4): Serial の読めない版の前後は、中身の鍵が前の版の印の鍵と同じなら通知しない（Serial だけ違う同じ中身の報）。
-  // 前の版が見える観測（base）のときだけ（取消・失効の後に印の鍵が残っていても、新しく見える観測は鳴らす）。
-  const repeated = base != null && (hasPart(candidate.unreadable ?? undefined, "serial") || hasPart(existing?.unreadable, "serial")) && notice.fragment != null
-    && existing?.notice?.fragments?.includes(notice.fragment) === true;
-  let next: TsunamiObservationSubject;
-  let touched = existing == null || existing.effective !== "active" && existing.effective !== "forecastEnded", late = false;
-  if (equal && existing?.effective === "cancelled") {
-    // 同じ取消の別の部分は中身を変えない。比べる用の Control/DateTime だけが進みうる。
-    if (control === existing.controlDateTimeRaw) return unchanged("duplicate");
-    next = { ...existing, controlDateTimeRaw: control };
-  } else if (candidate.cancelled) {
+  const notice = { mark: existing?.notice, version: versionDigest(candidate.source) };
+  // P3-UM-AC04 (4): Serial の読めない版の前後は、中身が同じなら通知しない（Serial だけ違う同じ中身の報）。報を 1 度も知らせていない系列は知らせる。
+  const repeated = same && (hasPart(candidate.unreadable ?? undefined, "serial") || hasPart(base.unreadable, "serial"))
+    && base.notice?.kinds.includes("report") === true;
+  // P4-NMK-AC05 (6): 発表時刻と報番号が同じ取消の送り直しは、比べる時刻だけを進める。待っている取消の知らせを外さず、もう 1 度は知らせない。
+  const resent = candidate.cancelled && existing?.effective === "cancelled" && candidate.source.serialRaw !== ""
+    && Number(existing.source.serialRaw) === Number(candidate.source.serialRaw)
+    && Date.parse(existing.source.reportDateTimeRaw) === Date.parse(candidate.source.reportDateTimeRaw);
+  let next: TsunamiObservationSubject, late = false;
+  if (candidate.cancelled) {
     next = { subject: candidate.subject, eventId: candidate.eventId, operation: candidate.operation, family: candidate.family,
-      source: candidate.source, controlDateTimeRaw: control, effective: "cancelled", stations: [], estimations: [], validUntil: null,
+      source: candidate.source, effective: "cancelled", stations: [], estimations: [], validUntil: null,
       retainUntil: existing != null && existing.effective !== "active" && existing.retainUntil != null ? existing.retainUntil : now + RETAIN_MS, ...kept };
-    touched = true;
   } else {
-    // 同じ報の中で値が食い違う fragment は手元の値を残して印を付ける（H51、P3-VM-AC03）。
-    const conflict = () => hold(state, candidate, clock, basis, nextMark(mark, candidate.source), false);
-    for (const item of candidate.stations) {
-      const old = stations.get(item.code);
-      if (equal && old != null && sameRevision(old.revision, item.revision)) {
-        if (!sameStation(old, item)) return conflict();
-        continue;
-      }
-      if (old == null || !sameStation(old, item)) touched = true;
-      stations.set(item.code, item);
-    }
-    let estimations: readonly TsunamiEstimation[];
-    if (!equal || base == null) {
-      estimations = candidate.estimations;
-      if (base != null && !isDeepStrictEqual(base.estimations, estimations)) touched = true;
-    } else {
-      const merged = new Map(base.estimations.map((item) => [item.areaCode, item]));
-      for (const item of candidate.estimations) {
-        const old = merged.get(item.areaCode);
-        if (old != null && isDeepStrictEqual(old, item)) continue;
-        if (old != null) return conflict();
-        touched = true;
-        merged.set(item.areaCode, item);
-      }
-      estimations = [...merged.values()];
-    }
     const validUntil = candidate.reportDateTimeMs + VALID_MS;
     const ended = forecast != null && forecast.effective !== "active";
-    // 中身の同じか部分集合の同じ報の fragment は、比べる用の Control/DateTime だけを進めて通知しない（P3-VM-AC03）。
-    if (equal && existing != null && !touched) {
-      if (control === existing.controlDateTimeRaw) return unchanged("duplicate");
-      next = { ...existing, controlDateTimeRaw: control };
-    } else {
-      const merged = [...stations.values()];
-      next = { subject: candidate.subject, eventId: candidate.eventId, operation: candidate.operation, family: candidate.family,
-        source: candidate.source, controlDateTimeRaw: control, effective: ended ? "forecastEnded" : "active", stations: merged,
-        estimations, validUntil, retainUntil: ended ? forecast.retainUntil : null, ...mark == null ? {} : { unconfirmed: mark }, ...kept,
-        ...observationUnreadable(base, merged, estimations, candidate.unreadable) };
-      // 表示の期限を過ぎてから採る観測は期限切れの形にし、鳴らさない（P3-EF-AC05 (5) と同じ形）。
-      late = !ended && validUntil <= now;
-      if (late) next = lapseObservation(next, now, basis);
-    }
+    next = { subject: candidate.subject, eventId: candidate.eventId, operation: candidate.operation, family: candidate.family,
+      source: candidate.source, effective: ended ? "forecastEnded" : "active", stations: candidate.stations,
+      estimations: candidate.estimations, validUntil, retainUntil: ended ? forecast.retainUntil : null,
+      ...version.mark == null ? {} : { unconfirmed: version.mark }, ...kept, ...candidate.unreadable == null ? {} : { unreadable: candidate.unreadable } };
+    // 表示の期限を過ぎてから採る観測は期限切れの形にし、鳴らさない（P3-EF-AC05 (5) と同じ形）。
+    late = !ended && validUntil <= now;
+    if (late) next = lapseObservation(next, now, basis);
   }
   const title = OBSERVATION_TITLE[candidate.family];
   // P3-C5-NOTICE-OBSERVATION=C: 観測は info。forecastEnded のままの採用では作らない（P3-C5-OBS-LIFETIME=A の例外）。
-  const cancel = candidate.cancelled && existing != null && (wasActive || heard(existing.notice))
+  const cancel = candidate.cancelled && !resent && existing != null && (wasActive || heard(existing.notice))
     ? cancelText(candidate.title ?? title, existing.source.reportDateTimeRaw) : null;
-  const fresh = next.source !== candidate.source ? [] : candidate.cancelled
+  const fresh = candidate.cancelled
     ? cancel != null ? intentsFor(candidate.source, "cancelled", payloadOf(candidate.operation, "cancel", cancel.title, cancel.body, false),
       now, notice) : []
     : visible(next) && !late && !repeated ? intentsFor(candidate.source, wasActive ? "updated" : "activated", payloadOf(candidate.operation,
@@ -603,47 +546,23 @@ function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandi
   const informed = forecast == null ? undefined : receiveArrivals(state.forecasts, forecast, candidate);
   const arrived = forecast != null && informed != null && !isDeepStrictEqual(shown(forecast).areas, shown(informed).areas);
   return adopt(state, candidate, clock, basis, { forecasts: informed == null ? state.forecasts : state.forecasts.map((item) => item === forecast ? informed : item), observations, fresh,
-    cancelSubject: candidate.cancelled && next.source === candidate.source ? candidate.subject : null,
-    semantic: touched || existing?.effective !== next.effective || arrived, changes: [[existing, next, candidate.cancelled ? "cancelled" : late ? "expired" : "ended"], ...arrived ? [[forecast, informed] as const] : []], target: next, facts: {}, missing, notice,
+    cancelSubject: candidate.cancelled && !resent ? candidate.subject : null,
+    semantic: !same || existing?.effective !== next.effective || arrived, changes: [[existing, next, candidate.cancelled ? "cancelled" : late ? "expired" : "ended"], ...arrived ? [[forecast, informed] as const] : []], target: next, facts: cancelledFact(candidate, existing), missing: version.missing, notice,
     emergency: false });
-}
-
-// P3-UM-AC01 (3)(6): 前の版から残した観測点・推定区域（同じ object のまま残った要素）の part は引き継ぎ、残した要素が 0 件の版は丸ごとの
-// 置き換えで、この版の印だけにする（旗も外れる）。入力の code の有無では数えない（同じ報の fragment が前の観測点を含んでも、前の要素が残れば旗は残る）。
-function observationUnreadable(base: TsunamiObservationSubject | null, stations: readonly TsunamiStation[], estimations: readonly TsunamiEstimation[],
-  incoming: UnreadableMark | null): Readonly<{ unreadable?: UnreadableMark }> {
-  const previous = base?.unreadable;
-  // scope は code を fitScope で切った形なので、照合も同じ形で引く（r1 ヘルツ P3-3: 127 文字の code の印が消えた）。同じ fitScope の値の
-  // 要素がこの版で更新・削除されたら、その scope は引き継がない（Q-UM-PRECHECK-2 (8)(f): 先頭が同じ別の code の交互の更新で古い欠片が残らない）。
-  const keptStations = keptScopes(base?.stations ?? [], stations, (item) => item.code);
-  const keptAreas = keptScopes(base?.estimations ?? [], estimations, (item) => item.areaCode);
-  if (previous == null || keptStations.size + keptAreas.size === 0) return incoming == null ? {} : { unreadable: incoming };
-  const inherited = previous.parts.filter((part) => part.scope != null
-    && (part.site === "station" ? keptStations.has(part.scope) : part.site === "estimation" && keptAreas.has(part.scope)));
-  const unreadable = inheritMark(previous, inherited, incoming);
-  return unreadable == null ? {} : { unreadable };
-}
-
-function keptScopes<T>(before: readonly T[], after: readonly T[], code: (item: T) => string): Set<string> {
-  const old = new Set(before), present = new Set(after), kept = new Set<string>(), touched = new Set<string>();
-  for (const item of after) (old.has(item) ? kept : touched).add(fitScope(code(item)));
-  for (const item of before) if (!present.has(item)) touched.add(fitScope(code(item)));
-  for (const scope of touched) kept.delete(scope);
-  return kept;
 }
 
 // 採用の共通部: 通知の収容、容量の退去、保存世代を一回の参照交換で確定する。
 function adopt(state: TsunamiUnitState, candidate: ForecastCandidate | ObservationCandidate, clock: ClockReading, basis: WallBasis, proposal: Readonly<{
   forecasts: readonly TsunamiForecastSubject[]; observations: readonly TsunamiObservationSubject[]; fresh: readonly TsunamiIntent[];
   cancelSubject: string | null; semantic: boolean; changes: readonly Change[]; target: Subject; facts: Readonly<Record<string, JsonValue>>;
-  missing: boolean; notice: Readonly<{ version: string; fragment?: string }>; emergency: boolean; lowered?: string | null;
+  missing: boolean; notice: Readonly<{ version: string }>; emergency: boolean; lowered?: string | null;
 }>): Result {
   const notices = admit(state.intents, proposal.fresh, proposal.cancelSubject, false, proposal.lowered ?? null);
   // P3-NL-AC02 (3): admit を通った版と種類を系列の印に足す（全 channel が断られた版は入れない）。
   let { forecasts, observations, changes } = proposal;
   if (notices.admitted.length !== 0) {
     const target = proposal.target, notice = markNotice(target.notice, proposal.notice.version,
-      noticeKind(notices.admitted[0].transition), proposal.notice.fragment);
+      noticeKind(notices.admitted[0].transition));
     if ("stations" in target) {
       const marked = { ...target, notice };
       observations = observations.map((item) => item === target ? marked : item);
@@ -988,20 +907,20 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
       const transition = transitionOf(from.get(area.code) ?? "none", area.areaClass, prior?.effective === "active");
       if (transition !== "issued" && transition !== "expanded" && transition !== "upgraded") continue;
       level = level == null ? raiseSound(area.areaClass) : maxLevel(level, raiseSound(area.areaClass));
-      names.push(area.name);
+      names.push(readable(area.name));
       if (!kinds.includes(area.kindName)) kinds.push(area.kindName);
     }
     // 通知済みの版（K8 の印）は選ぶ前に除く（除かないと、通知済みの系列が別の系列の未通知の引上げを消す）。
     if (level == null || noticed(subject.notice, versionDigest(subject.source), noticeKind("updated"))) continue;
     if (best == null || LEVELS.indexOf(level) > LEVELS.indexOf(best.level)) best = { subject, level, names, kinds };
   }
-  const raisedRecord: TsunamiForecastSubject | undefined = best?.subject, lowered = loweredNotice(live, candidate, raisedRecord?.subject, now), fresh: TsunamiIntent[] = [];
+  const raisedRecord: TsunamiForecastSubject | undefined = best?.subject, lowered = loweredNotice(live, candidate, raisedRecord?.subject, now), raised: TsunamiIntent[] = [], unread: TsunamiIntent[] = [];
   if (best != null) {
     const { subject, level } = best;
     const at = jstClock(subject.source.reportDateTimeRaw);
     const payload = payloadOf(subject.operation, level, `${forecastTitle(subject, true)}（${at} 発表）`,
       `${best.kinds.join("・")} / ${best.names.slice(0, 3).join(", ")}`, false);
-    fresh.push(...intentsFor(subject.source, "updated", { ...payload, reportDateTime: subject.source.reportDateTimeRaw, recovered: true }, now,
+    raised.push(...intentsFor(subject.source, "updated", { ...payload, reportDateTime: subject.source.reportDateTimeRaw, recovered: true }, now,
       { mark: subject.notice, version: versionDigest(subject.source) }, level === "warning" || level === "critical"));
   }
   if (unreadable != null) {
@@ -1012,18 +931,20 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
       reportDateTimeRaw: received, controlDateTimeRaw: "", serialRaw: "", infoTypeRaw: "発表" };
     const payload = payloadOf(operation, "info", "津波の情報（読めない報）を受信", `受信 ${jstClock(received)}。内容を読めませんでした`, false);
     for (const channel of operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const)
-      fresh.push({ id: `U-T:${subject}:recovery:${recoveryId}:${channel}`, unit: "U-T", subject, operation, source, transition: "activated", channel,
+      unread.push({ id: `U-T:${subject}:recovery:${recoveryId}:${channel}`, unit: "U-T", subject, operation, source, transition: "activated", channel,
         payload, createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
         ...freshState("U-T", operation) });
   }
-  if (lowered != null) fresh.push(...lowered.intents); if (fresh.length === 0) return candidate; // N4 は H27 と読めない報の後に収容する（枠の境で、先に足した N4 が H27 を拒ませない。r1）
-  const notices = admit(candidate.intents, fresh, null, true);
-  if (notices.admitted.length === 0) return candidate;
-  // P3-NL-AC02 (3): 引上げと今の段の音の版と種類を系列の印に足す（読めない報は系列の印を持たない）。
-  const marks = new Map(notices.admitted.map((item) => [item.subject, item.transition] as const)); // 引上げ（H27）と今の段の音（N4）の版と種類
-  const forecasts = candidate.forecasts.map((item) => { const transition = item === raisedRecord || item === lowered?.subject ? marks.get(item.subject) : undefined;
-    return transition == null ? item : { ...item, notice: markNotice(item.notice, versionDigest(item.source), noticeKind(transition)) }; });
-  return { ...candidate, forecasts, intents: notices.intents };
+  let adopted = candidate; // P4-TSR-AC03 (5)・AC06 (13): 候補はもう決まっていて断れないので、通知の側を上限に合わせる。live の受信と違い、世代の残りも admit の上限に渡す（渡さないと、世代だけが詰まった時に軽い待ちが退かず、大津波警報が鳴らない）。
+  for (const group of [raised, unread, lowered?.intents ?? []]) for (const batch of [group, ...group.map((item) => [item]).reverse()]) { // 引上げ・読めない報・今の段の順に、通知と音の組。組が入らない時だけ、音、通知の順に 1 件ずつ
+    if (batch.length === 0) break;
+    const forecasts = adopted.forecasts.map((value) => value.subject !== batch[0].subject ? value // P3-NL-AC02 (3): 版と種類を系列の印に足す（読めない報は系列の印を持たない）
+      : { ...value, notice: markNotice(value.notice, versionDigest(value.source), noticeKind(batch[0].transition)) });
+    const room = GENERATION_LIMIT - generationBytes(forecasts, adopted.observations, [], adopted) + 2; // 2: admit は配列の括弧も数える
+    const notices = admit(adopted.intents, batch, null, true, null, room);
+    if (notices.admitted.length === batch.length) { adopted = { ...adopted, forecasts, intents: notices.intents }; if (batch === group) break; }
+  }
+  return adopted;
 }
 
 // ---- codec（I-U-T.persisted・I-U-T.decode、唯一の TsunamiUnitCodec） ----
@@ -1086,7 +1007,7 @@ function unconfirmedOf(row: Fields, subject: string, operation: Operation): Repo
   return mark == null || mark.subject !== subject || mark.operation !== operation ? "invalid" : mark;
 }
 // P3-UM-AC01 (2)（TsunamiUnreadableSite）・(6): 印は事実を持つ記録だけが持つ（欄が無ければ {}、形の外は null）。
-const UNREADABLE_SITES: ReadonlySet<string> = new Set(["serial", "forecastHeight", "station", "estimation"] satisfies readonly TsunamiUnreadableSite[]);
+const UNREADABLE_SITES: ReadonlySet<string> = new Set(["serial", "forecastHeight", "station", "estimation", "areaName", "kindCode"] satisfies readonly TsunamiUnreadableSite[]);
 function unreadableOf(row: Fields, allowed: boolean): Readonly<{ unreadable?: UnreadableMark }> | null {
   if (!("unreadable" in row)) return {};
   const mark = allowed ? readUnreadableMark(row.unreadable, UNREADABLE_SITES) : null;
@@ -1126,18 +1047,16 @@ function forecastSubject(value: unknown): TsunamiForecastSubject | null {
     ...mark == null ? {} : { unavailable: mark }, ...unconfirmed == null ? {} : { unconfirmed }, ...notice == null ? {} : { notice }, ...unreadable, ...comment === undefined ? {} : { warningComment: comment }, ...arrivals == null ? {} : { arrivals } };
 }
 function station(value: unknown): TsunamiStation | null {
-  const row = record(value), first = record(row?.firstHeight), max = record(row?.maxHeight), revision = record(row?.revision);
+  const row = record(value), first = record(row?.firstHeight), max = record(row?.maxHeight);
   const maxHeight = heightOf(max?.height);
-  if (row == null || first == null || max == null || revision == null || maxHeight === "invalid" || !measured(maxHeight)
+  if (row == null || first == null || max == null || maxHeight === "invalid" || !measured(maxHeight)
     || !text(row.code) || row.code === ""
     || !text(row.name) || !textOrNull(row.areaCode) || !textOrNull(row.areaName) || !textOrNull(row.sensor)
     || !textOrNull(first.arrivalTimeRaw) || !textOrNull(first.initial) || !textOrNull(first.condition)
-    || !textOrNull(max.dateTimeRaw) || !textOrNull(max.condition) || !text(revision.reportDateTimeRaw)
-    || !text(revision.serialRaw) || !text(revision.infoTypeRaw)) return null;
+    || !textOrNull(max.dateTimeRaw) || !textOrNull(max.condition)) return null;
   return { code: row.code, name: row.name, areaCode: row.areaCode, areaName: row.areaName, sensor: row.sensor,
     firstHeight: { arrivalTimeRaw: first.arrivalTimeRaw, initial: first.initial, condition: first.condition },
-    maxHeight: { dateTimeRaw: max.dateTimeRaw, condition: max.condition, height: maxHeight },
-    revision: { reportDateTimeRaw: revision.reportDateTimeRaw, serialRaw: revision.serialRaw, infoTypeRaw: revision.infoTypeRaw } };
+    maxHeight: { dateTimeRaw: max.dateTimeRaw, condition: max.condition, height: maxHeight } };
 }
 function estimation(value: unknown): TsunamiEstimation | null {
   const row = record(value), first = record(row?.firstHeight), max = record(row?.maxHeight);
@@ -1156,8 +1075,7 @@ function observationSubject(value: unknown): TsunamiObservationSubject | null {
     || row?.effective === "expired" ? row.effective : null;
   // 観測は容量の印を持たない（P3-CC-AC03(1)）。
   if (row == null || "unavailable" in row || operation == null || source == null || family == null || stations == null || estimations == null
-    || effective == null || !text(row.eventId) || !/^\d{14}$/.test(row.eventId) || !text(row.controlDateTimeRaw)
-    || controlDateTimeOf(row.controlDateTimeRaw) !== row.controlDateTimeRaw
+    || effective == null || !text(row.eventId) || !/^\d{14}$/.test(row.eventId)
     // reducer は serialRaw を数として比べる（Q-ENUM.priorityRule の Serial: 正整数）。
     // 読めなかった Serial は空で保存する（P3-EF-AC13 (5)、Q-EF-PRECHECK-2 (a)）。
     || source.serialRaw !== "" && (!/^[1-9]\d*$/.test(source.serialRaw.trim()) || !Number.isSafeInteger(Number(source.serialRaw)))
@@ -1170,10 +1088,13 @@ function observationSubject(value: unknown): TsunamiObservationSubject | null {
     // 保留の印は active の観測にだけ置ける（P3-EF-AC06 (1)）。
     || "expiryPending" in row && (row.expiryPending !== true || effective !== "active")) return null;
   const unconfirmed = unconfirmedOf(row, row.subject, operation);
-  const notice = "notice" in row ? readNoticeMark(row.notice, true) : undefined;
+  const saved = "notice" in row ? readNoticeMark(row.notice, true) : undefined;
   const unreadable = unreadableOf(row, effective === "active" || effective === "forecastEnded");
-  if (unconfirmed === "invalid" || notice === null || unreadable == null) return null;
-  return { subject: row.subject, eventId: row.eventId, operation, family, source, controlDateTimeRaw: row.controlDateTimeRaw, effective, stations,
+  if (unconfirmed === "invalid" || saved === null || unreadable == null) return null;
+  // P4-NMK-AC06 (2): 前の版の保存の観測点の版と、印の部分の鍵は読み捨てる。比べる用の時刻は、報の時刻より新しければ引き継ぐ（無いと、間の時刻の古い報を採って観測点が消える）。
+  const notice = saved == null ? undefined : { version: saved.version, kinds: saved.kinds, evidence: saved.evidence };
+  const compared = { ...source, controlDateTimeRaw: text(row.controlDateTimeRaw) ? controlDateTimeOf(row.controlDateTimeRaw) : "" };
+  return { subject: row.subject, eventId: row.eventId, operation, family, source: compareVersion(source, compared) === "newer" ? compared : source, effective, stations,
     estimations, validUntil: row.validUntil, retainUntil: row.retainUntil, ...unconfirmed == null ? {} : { unconfirmed },
     ...notice == null ? {} : { notice }, ...row.expiryPending === true ? { expiryPending: true } : {}, ...unreadable };
 }
@@ -1321,7 +1242,7 @@ function loweredNotice(live: TsunamiUnitState, candidate: TsunamiUnitState, rais
   if (best == null) return null;
   const { next, transition } = best, areas = [...next.areas, ...next.unkeyedAreas];
   const title = `${forecastTitle(next, best.was.effective === "active")}（${jstClock(next.source.reportDateTimeRaw)} 発表）`;
-  const parts = [[...new Set(areas.map((area) => area.kindName))].join("・"), areas.slice(0, 3).map((area) => area.name).join(", ")].filter((part) => part !== "");
+  const parts = [[...new Set(areas.map((area) => area.kindName))].join("・"), areas.slice(0, 3).map((area) => readable(area.name)).join(", ")].filter((part) => part !== "");
   const payload = payloadOf(next.operation, next.effective === "active" ? "normal" : "info", title, parts.length === 0 ? title : parts.join(" / "), false);
   return { subject: next, intents: intentsFor(next.source, transition, { ...payload, reportDateTime: next.source.reportDateTimeRaw, recovered: true }, now,
     { mark: next.notice, version: versionDigest(next.source) }) };
@@ -1410,4 +1331,14 @@ function receiveArrivals(forecasts: readonly TsunamiForecastSubject[], forecast:
   const informed = { ...forecast, arrivals: [...next.values()] };
   // AC04 (8): 越える VTSE51 からは 1 区域も受けない（前に受けた字は残る）。
   return arrivalsTotal(forecasts, forecast.operation) - arrivalsReserved(forecast) + arrivalsReserved(informed) > ARRIVALS_LIMIT ? undefined : informed;
+}
+
+// ---- P4-TSUNAMI-RECORD-001 ----
+// P4-TSR-AC01 (5)・AC02 (6): 通知の字にだけ使う。記録の値は空のまま。印は 16 件で切れるので、印でなく空の字を見る。
+function readable(name: string): string {
+  return name === "" ? UNREAD_TEXT : name;
+}
+// P4-TSR-AC05: 取り消した発表の時刻。もう取消の記録からは載せない（前の取消の時刻を、取り消した発表と読ませない）。
+function cancelledFact(candidate: ForecastCandidate | ObservationCandidate, existing: Subject | null): Readonly<{ cancelledAt?: string }> {
+  return candidate.cancelled && existing != null && existing.effective !== "cancelled" ? { cancelledAt: existing.source.reportDateTimeRaw } : {};
 }

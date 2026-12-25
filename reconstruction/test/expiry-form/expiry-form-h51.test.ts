@@ -37,7 +37,7 @@ describe("P3-EXPIRY-FORM-001 reports with unreadable parts (H51)", () => {
     expect([shape(tSerial), tSerial.state.observations.map((item) => [item.source.serialRaw, item.stations.map((value) => value.code)])])
       .toEqual([[["changed"], [MISSING]], [["", ["21001"]]]]);
     const tKind = T.receive(T.emptyState(), T.decodeXml(T.vtse41({ at: tAt, areas: [{ code: "311", name: "区域311", kind: "51" }] })
-      .replace("<Code>51</Code></Kind>", "</Kind>"), "VTSE41"), tClock);
+      .replace("<Kind><Name>津波警報</Name>", "<Kind>"), "VTSE41"), tClock);
     expect(shape(tKind)).toEqual([[`rejected:${MISSING}`], [MISSING]]);
     const height = T.decodeFixture("32-39_11_09_250206_VTSE41", "VTSE41");
     const tHeight = T.receive(T.emptyState(), T.decodeXml(T.fixtureXml("32-39_11_09_250206_VTSE41")
@@ -45,7 +45,7 @@ describe("P3-EXPIRY-FORM-001 reports with unreadable parts (H51)", () => {
     expect([shape(tHeight), tHeight.state.forecasts[0].effective]).toEqual([[["changed"], [INVALID]], "active"]);
     expect(shape(T.receive(T.emptyState(), T.decodeXml(T.vtse41({ at: tAt, areas: [{ code: "31", name: "区域31", kind: "51" }] }), "VTSE41"), tClock)))
       .toEqual([[`rejected:${INVALID}`], [INVALID]]);
-    // AC13 (5): Serial の読めない同じ報の fragment は足し合わせない（P3-C5-OBS-MERGE は Serial が読めた報どうし）。
+    // AC13 (5): Serial の読めない報どうしも、新旧は Control/DateTime で決める（P3-C5-OBS-MERGE=B）。
     const tOther = T.receive(tSerial.state, T.decodeXml(station("21002"), "VTSE51"), tClock);
     // 同じ時刻の別の中身として印を付けて保留し、手元の観測点を残す（K7 の比べ方）。
     expect([shape(tOther), tOther.state.observations[0].stations.map((item) => item.code), tOther.state.observations[0].unconfirmed != null])

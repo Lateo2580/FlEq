@@ -187,8 +187,8 @@ function build(id: string, dataDir: string | null, seed: number): Built | "dataM
         .map((iso) => ({ atMs: at(iso), label: iso })),
       expectations: [
         { atMs: at("2011-03-13T07:00:00"), label: "3/12 03:20 の VTSE41（66 区域）が U-T にある", check: (h) => forecastAreas(h, forecast) === 66 },
-        // 合成の VTSE51 の版 5 は版 4 の観測点 20102 を落とすが、観測点は累積する（P3-C5-OBS-MERGE）。
-        { atMs: at("2011-03-11T16:00:00"), label: "落とした観測点 20102 が残る", check: (h) => observation(h, coastal)?.stations.some((item) => item.code === "20102") === true },
+        // 合成の VTSE51 の版 5 は版 4 の観測点 20102 を落とし、丸ごとの置き換えで消える（P3-C5-OBS-MERGE=B、P4-NMK-AC05 (1)）。
+        { atMs: at("2011-03-11T16:00:00"), label: "落とした観測点 20102 が消える", check: (h) => observation(h, coastal)?.stations.some((item) => item.code === "20102") === false },
       ] };
   }
   if (id === "N1" || id === "N2" || id === "N3") {

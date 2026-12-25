@@ -140,7 +140,7 @@ export type NotificationIntentUpdate = Pick<NotificationIntent, "id" | "attempts
   & Readonly<{ lossReason: NotificationLossReason | null }>;
 
 // P3-NL-AC02: 系列の通知の印。version は版の鍵（versionKey）の sha256 の先頭 16 桁、kinds はその版で作った種類（この順・重複なし）、
-// evidence はその系列の通知が外へ出たかの証拠（下げない）、fragments は U-T の観測の fragment の鍵（版ごとに 16 件まで、P3-NL-AC03）。
+// evidence はその系列の通知が外へ出たかの証拠（下げない）、fragments は U-M の竜巻の目撃の鍵（P3-EF-AC07 (3)）。
 export type NoticeKind = "report" | "cancel" | "expiry";
 export type NoticeEvidence = "unattempted" | "possible" | "unknown";
 export type NoticeMark = Readonly<{ version: string; kinds: readonly NoticeKind[]; evidence: NoticeEvidence; fragments?: readonly string[] }>;
@@ -641,7 +641,7 @@ export type InputBoundary = Readonly<{
 }>;
 
 // P3-UM-AC01（K14、H51）: 記録の中の読めなかった所の印。site は domain の warn の所の名（unit ごとの閉じた語）。compare は
-// 「比べから外す」1 つの値の欄の比べの値の digest（16 hex、fragmentKey と同じ作り、P3-UM-AC04）。compareKeys は一覧の欄の比べの
+// 「比べから外す」1 つの値の欄の比べの値の digest（16 hex、P3-UM-AC04）。compareKeys は一覧の欄の比べの
 // 要素の鍵の集合（128 件まで）。scope は印の効く範囲（U-F の区分不明の範囲、区域の code など。128 byte まで）。raw は欠片（boundedString）。
 export type UnreadablePart = Readonly<{
   site: string;

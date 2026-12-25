@@ -1738,8 +1738,9 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
     await c.live(trForecast(A, T0, "51"));
     c.moveTo(T0 + 2 * MINUTE);
     expect(recoveredTitles(await c.recover([trForecast(A, T0 + MINUTE, "60")]))).toEqual([AGAIN]);
-    // (d) 記録なし → 警報解除だけ。
-    expect(recoveredTitles(await (await trWorld(T0 + 2 * MINUTE)).recover([released]))).toEqual([AGAIN]);
+    // (d) 記録なし → 警報解除だけ。番号の要素が無い形と、空の形も同じ（P4-TSR-T02）。
+    for (const code of ["<Code>50</Code>", "", "<Code></Code>"])
+      expect(recoveredTitles(await (await trWorld(T0 + 2 * MINUTE)).recover([released.replace("<Code>50</Code></Kind>", `${code}</Kind>`)])), code).toEqual([AGAIN]);
     // (e) 取消。題名は live の取消の題名の全体の後に印。
     const cancel = trForecast(A, T0 + MINUTE, "51", "取消"), liveCancel = await trWorld(T0), e = await trWorld(T0);
     await liveCancel.live(trForecast(A, T0, "51"));

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "db66511f893e04b5e86938c02e9b0e45ae2cbc54ccd03b934a8d7243bb805297",
+    "sha256": "a62a03ab40ac4e479de14fe419bb35b959131e00830a443c6464574b4c16a575",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -510,7 +510,7 @@
         "referenceIds": [
           "P4-TLT-AC04"
         ],
-        "behavior": "受入条件（実配信の見本と合成）。short.test.ts・tsunami.test.ts・layout11.test.ts。18_00_01 の福井 L5 に「レベル４大雨危険警報  坂井市　永平寺町」が出て、福井 downgrade（理由の行に名前がある）の行は今と同じ。513 区域の合成で「ほか 1 区域は FlEq で処理していません」。45_01_01 の火山の名前の要素を 2 つにした合成（受けて印が付く形）を、受信の経路から流すと 1 行が出て、元の報には出ない。観測点 A の Sensor を読めなくした VTSE51 には出て、続けて受けた、観測点 B だけの正常な続報には出ない（記録には A の印が残る）。付加事項だけを足した VPWP50 には出ない。正常な報と、Kind を読めなくした別の官署の報を 1 つにまとめた時系列情報には 1 行出る"
+        "behavior": "受入条件（実配信の見本と合成）。short.test.ts・tsunami.test.ts・layout11.test.ts。18_00_01 の福井 L5 に「レベル４大雨危険警報  坂井市　永平寺町」が出て、福井 downgrade（理由の行に名前がある）の行は今と同じ。513 区域の合成で「ほか 1 区域は FlEq で処理していません」。45_01_01 の火山の名前の要素を 2 つにした合成（受けて印が付く形）を、受信の経路から流すと 1 行が出て、元の報には出ない。観測点 A の Sensor を読めなくした VTSE51 には出て、続けて受けた、観測点 B だけの正常な続報には出ない（P4-NOTICE-MARK-001 の発注 2の前は記録に A の印が残った。今は記録にも残らない）。付加事項だけを足した VPWP50 には出ない。正常な報と、Kind を読めなくした別の官署の報を 1 つにまとめた時系列情報には 1 行出る"
       },
       {
         "testId": "P4-TLT-T06",

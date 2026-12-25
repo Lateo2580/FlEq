@@ -17,6 +17,15 @@ const KIND_CLASS: ReadonlyMap<string, TsunamiAreaClass> = new Map([
   ["52", "majorWarning"], ["53", "majorWarning"], ["51", "warning"], ["62", "advisory"],
   ["71", "forecast"], ["72", "forecast"], ["73", "forecast"], ["50", "released"], ["60", "released"], ["00", "none"],
 ]);
+// P4-TSR-AC02 (2): 番号が空か無い種別を引く、コード表の名前。71〜73 は名前が同じなので 71（P4-TSR-D-KIND-TABLE）。
+const KIND_CODE: ReadonlyMap<string, string> = new Map([
+  ["津波なし", "00"], ["警報解除", "50"], ["津波警報", "51"], ["大津波警報", "52"], ["大津波警報：発表", "53"],
+  ["津波注意報解除", "60"], ["津波注意報", "62"], ["津波予報（若干の海面変動）", "71"],
+]);
+// 名前も表に無ければ電文のまま返す（番号の要素が無ければ null）。
+function kindCodeOf(code: string | null, name: string | null): string | null {
+  return blank(code) ?? KIND_CODE.get(name ?? "") ?? code;
+}
 // P3-C5-NOTICE-LEVELS=A の区域の順位。unknown は警報と同じ 3。
 const AREA_RANK: Readonly<Record<TsunamiAreaClass, number>> = {
   none: 0, released: 0, forecast: 1, advisory: 2, warning: 3, unknown: 3, majorWarning: 4,
@@ -24,7 +33,6 @@ const AREA_RANK: Readonly<Record<TsunamiAreaClass, number>> = {
 // Q-ENUM.revisionOrder の InfoType の優先（取消 > 訂正 > 発表）。
 const INFO_RANK: ReadonlyMap<string, number> = new Map([["発表", 1], ["訂正", 2], ["取消", 3]]);
 
-type Revision = Pick<ReportRef, "reportDateTimeRaw" | "serialRaw" | "infoTypeRaw">;
 // unreadable は読めなかった所の印（P3-UM-AC01）。
 type Common = Readonly<{ operation: Operation; eventId: string; subject: string; source: ReportRef; reportDateTimeMs: number;
   infoRank: number; cancelled: boolean; headline: string | null; title: string | null; unreadable: UnreadableMark | null }>;
@@ -91,16 +99,19 @@ function height(node: XmlElement | null, values: ReadonlyMap<XmlElement, Materia
 function forecastArea(item: XmlElement, values: ReadonlyMap<XmlElement, MaterialValue>, warn: Warn):
   Readonly<{ code: string | null; area: Omit<TsunamiForecastArea, "code"> }> {
   const area = single(item, "Area");
-  const name = text(area, "Name");
-  // 予報区の Kind と鍵は区域ごとの警報級の値で拒否のまま（H51 の C、設計メモ §13 の統合担当の読み）。unknown にして受けると、
+  const name = text(area, "Name") ?? "";
+  // 区分を決められない Kind と鍵の形の外は拒否のまま（H51 の C、P4-TSR-AC02 (7)）。unknown にして受けると、
   // 大津波警報 → 読めない報 → 大津波警報の列で次の正しい報を「引上げ」と読んで鳴らす。
   const kind = single(single(item, "Category"), "Kind");
-  const kindCode = text(kind, "Code");
+  const kindCodeRaw = text(kind, "Code");
   const kindName = text(kind, "Name");
-  if (name == null || kindCode == null || kindName == null) return missing();
+  const kindCode = kindCodeOf(kindCodeRaw, kindName);
+  if (kindCode == null || kindName == null) return missing();
   const code = text(area, "Code");
   if (code != null && !/^\d{3}$/.test(code)) return invalid();
   const scope = code ?? undefined;
+  if (name === "") warn("areaName", "requiredStructureMissing", children(area, "Name")[0] ?? area, scope);
+  if (blank(kindCodeRaw) == null) warn("kindCode", "requiredStructureMissing", children(kind, "Code")[0] ?? kind, scope);
   const first = one(item, "FirstHeight", warn, "forecastHeight", scope);
   const max = one(item, "MaxHeight", warn, "forecastHeight", scope);
   const node = one(max, "TsunamiHeight", warn, "forecastHeight", scope);
@@ -120,8 +131,8 @@ function forecastBody(body: XmlElement, values: ReadonlyMap<XmlElement, Material
   for (const item of items) {
     const area = children(item, "Area")[0];
     const kind = children(children(item, "Category")[0] ?? null, "Kind")[0] ?? null;
-    if (area == null || children(area, "Name").length === 0 || kind == null
-      || children(kind, "Code").length === 0 || children(kind, "Name").length === 0) return missing();
+    const kindName = optionalText(kind, "Name");
+    if (area == null || kindName == null || kindCodeOf(optionalText(kind, "Code"), kindName) == null) return missing();
   }
   const areas: TsunamiForecastArea[] = [];
   const unkeyedAreas: TsunamiUnkeyedArea[] = [];
@@ -136,7 +147,7 @@ function forecastBody(body: XmlElement, values: ReadonlyMap<XmlElement, Material
   return { areas, unkeyedAreas };
 }
 
-function station(item: XmlElement, node: XmlElement, revision: Revision,
+function station(item: XmlElement, node: XmlElement,
   values: ReadonlyMap<XmlElement, MaterialValue>, warn: Warn): TsunamiStation {
   const code = text(node, "Code");
   const name = text(node, "Name");
@@ -153,11 +164,10 @@ function station(item: XmlElement, node: XmlElement, revision: Revision,
       condition: soft(first, "Condition", warn, site, code) },
     maxHeight: { dateTimeRaw: soft(max, "DateTime", warn, site, code), condition: soft(max, "Condition", warn, site, code),
       height: height(one(max, "TsunamiHeight", warn, site, code), values, warn, site, code) },
-    revision,
   };
 }
 
-function observationBody(body: XmlElement, family: TsunamiObservationFamily, revision: Revision,
+function observationBody(body: XmlElement, family: TsunamiObservationFamily,
   values: ReadonlyMap<XmlElement, MaterialValue>, warn: Warn) {
   const tsunami = single(body, "Tsunami");
   const items = children(single(tsunami, "Observation"), "Item");
@@ -167,7 +177,7 @@ function observationBody(body: XmlElement, family: TsunamiObservationFamily, rev
   const stations: TsunamiStation[] = [];
   const codes = new Set<string>();
   for (const item of items) for (const node of children(item, "Station")) {
-    const value = station(item, node, revision, values, warn);
+    const value = station(item, node, values, warn);
     if (codes.has(value.code)) return invalid();
     codes.add(value.code);
     stations.push(value);
@@ -267,8 +277,7 @@ function parseTsunami(material: DecodedMaterial): ParseResult {
       return { kind: "accepted", diagnostics: report(), candidate: { ...base, headline, kind: "forecast", family, ...forecast, warningComment: readWarningComment(body),
         unreadable: notes.mark(material.xml) } };
     }
-    const revision = { reportDateTimeRaw: material.reportDateTimeRaw, serialRaw, infoTypeRaw: material.infoTypeRaw };
-    const observed = observationBody(body, family, revision, values, warn);
+    const observed = observationBody(body, family, values, warn);
     return { kind: "accepted", diagnostics: report(), candidate: { ...base, headline, kind: "observation", family, ...observed,
       arrivals: family === "VTSE51" ? informedArrivals(body) : [], unreadable: notes.mark(material.xml) } };
   } catch (error) {
@@ -277,10 +286,12 @@ function parseTsunami(material: DecodedMaterial): ParseResult {
   }
 }
 
-// 同じ station・同じ予想区域の比較では、出所の revision を除いた中身だけを見る（P3-C5-OBS-MERGE=A）。
-function sameStation(left: TsunamiStation, right: TsunamiStation): boolean {
-  return isDeepStrictEqual({ ...left, revision: null }, { ...right, revision: null });
+// P4-NMK-AC05 (2)(5): 観測点と推定の区域の中身が同じか。並びは中身ではないので番号で突き合わせる（前の版の保存は並びが電文と違いうる）。
+function sameObservation(left: Observed, right: Observed): boolean {
+  const keyed = ({ stations, estimations }: Observed) => [new Map(stations.map((item) => [item.code, item])), new Map(estimations.map((item) => [item.areaCode, item]))];
+  return isDeepStrictEqual(keyed(left), keyed(right));
 }
+type Observed = Pick<ObservationCandidate, "stations" | "estimations">;
 
-export { AREA_RANK, INFO_RANK, KIND_CLASS, parseTsunami, sameStation };
+export { AREA_RANK, INFO_RANK, KIND_CLASS, kindCodeOf, parseTsunami, sameObservation };
 export type { ForecastCandidate, ObservationCandidate, TsunamiCandidate };

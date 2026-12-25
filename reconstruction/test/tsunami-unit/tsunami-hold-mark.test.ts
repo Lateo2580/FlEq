@@ -37,7 +37,7 @@ describe("P3-TSUNAMI-HOLD-MARK-001", () => {
     // 予報: 10:00 の版に、同じ Control/DateTime で InfoType を訂正にした写しが届く。
     const forecastAt = Date.parse("2011-03-11T15:00:00+09:00");
     const forecastXml = xmlOf("32-39_11_09_250206_VTSE41");
-    // 観測: P3-C5-T03 の同じ報の fragment の食い違い（観測は late にならない fixture の時刻で受ける）。
+    // 観測: P3-C5-T03 の同じ時刻で中身の違う報（観測は late にならない fixture の時刻で受ける）。
     const observationAt = 1_299_823_320_000;
     const conflict = (xml: string) => xml.replace("<Station><Name>大船渡</Name><Code>21002</Code>", "<Station><Name>宮古</Name><Code>21001</Code>");
     for (const [kind, first, late, headType, now] of [

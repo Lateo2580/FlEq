@@ -15,7 +15,7 @@ import { markView } from "./unreadable";
 
 const KINDS: readonly NoticeKind[] = ["report", "cancel", "expiry"];
 const EVIDENCE_RANK: Readonly<Record<NoticeEvidence, number>> = { unattempted: 0, possible: 1, unknown: 2 };
-// P3-NL-RES-02（置き値）: U-T の観測の fragment の鍵は系列・版ごとに 16 件まで。
+// P3-NL-RES-02（置き値）: fragment の鍵は系列・版ごとに 16 件まで。今の印で持つのは U-M の竜巻の目撃だけで、U-T の観測は前の版の保存を読む時だけ（P4-NMK-AC06 (2)）。
 const FRAGMENT_LIMIT = 16;
 const HEX16 = /^[0-9a-f]{16}$/;
 
@@ -26,18 +26,12 @@ function versionDigest(ref: VersionRef): string {
   return digest(versionKey(ref));
 }
 
-// P3-NL-AC03 (1): fragment の鍵。受けた fragment そのものの中身（code の順の観測点と areaCode の順の推定区域）の JSON から作る。
-function fragmentKey(stations: readonly (readonly [string, unknown])[], estimations: readonly (readonly [string, unknown])[]): string {
-  const order = (left: readonly [string, unknown], right: readonly [string, unknown]) => left[0] < right[0] ? -1 : left[0] > right[0] ? 1 : 0;
-  return digest(JSON.stringify([[...stations].sort(order), [...estimations].sort(order)]));
-}
-
 // P3-NL-AC01 (2): 遷移を 3 つの種類にまとめる（報・取消・期限）。
 function noticeKind(transition: NotificationIntent["transition"]): NoticeKind {
   return transition === "cancelled" ? "cancel" : transition === "expired" ? "expiry" : "report";
 }
 
-// P3-NL-AC01 (1): 世代番号を含まない ID。series は通知の識別を補う欄で、U-V の海上は "marine"、U-V の定時のまとめは火山の番号を字の順に並べた物（P4-VREC-AC11）、U-B の VPBS50 は EventID の全体（P4-UB-SNOW-BRANCH-001）、ほかは空文字。照合（noticed）は記録の通知の印で行い series を使わない（未確認の印・通知の印の置き場所とは別）。fragment は U-T の観測だけ。
+// P3-NL-AC01 (1): 世代番号を含まない ID。series は通知の識別を補う欄で、U-V の海上は "marine"、U-V の定時のまとめは火山の番号を字の順に並べた物（P4-VREC-AC11）、U-B の VPBS50 は EventID の全体（P4-UB-SNOW-BRANCH-001）、ほかは空文字。照合（noticed）は記録の通知の印で行い series を使わない（未確認の印・通知の印の置き場所とは別）。fragment は U-M の竜巻の目撃だけ。
 function noticeId(unit: UnitId, subject: string, series: string, ref: VersionRef, transition: NotificationIntent["transition"],
   channel: NotificationIntent["channel"], fragment?: string): string {
   return JSON.stringify([unit, subject, series, versionKey(ref), transition, channel, ...fragment == null ? [] : [fragment]]);
@@ -48,13 +42,13 @@ function failureNoticeId(unit: UnitId, subject: string, rejected: VersionRef, ch
   return JSON.stringify([unit, subject, versionKey(rejected), channel, now, ...observed == null ? [] : [observed]]);
 }
 
-// P3-NL-AC01 (2)・AC03 (2): 系列の印に同じ版の鍵と同じ種類（観測は同じ fragment の鍵も）があれば、もう作らない。channel は問わない。
+// P3-NL-AC01 (2): 系列の印に同じ版の鍵と同じ種類（竜巻の目撃は同じ fragment の鍵も）があれば、もう作らない。channel は問わない。
 function noticed(mark: NoticeMark | undefined, version: string, kind: NoticeKind, fragment?: string): boolean {
   return mark != null && mark.version === version && mark.kinds.includes(kind)
     && (fragment == null || mark.fragments?.includes(fragment) === true);
 }
 
-// P3-NL-AC02 (3)・AC03 (2)(3): admit を通った版と種類を印に足す。版が変われば種類と fragment は新しい版から数え直し、evidence は下げない。
+// P3-NL-AC02 (3): admit を通った版と種類を印に足す。版が変われば種類と fragment は新しい版から数え直し、evidence は下げない。
 function markNotice(mark: NoticeMark | undefined, version: string, kind: NoticeKind, fragment?: string): NoticeMark {
   const same = mark?.version === version;
   const kinds = same ? KINDS.filter((item) => item === kind || mark.kinds.includes(item)) : [kind];
@@ -139,7 +133,7 @@ function readIntentState(row: Fields, unit: UnitId, operation: Operation, level:
   return { lastAttempt, replayed: row.replayed, priorityGroup };
 }
 
-// P3-NL-AC02 (5): 印の読み戻し。version は 16 桁の 16 進、kinds は 1〜3 件の決まった順、fragments は観測だけで 16 件以下。形の外は null。
+// P3-NL-AC02 (5): 印の読み戻し。version は 16 桁の 16 進、kinds は 1〜3 件の決まった順、fragments は竜巻の目撃と、前の版の U-T の観測の保存だけで 16 件以下。形の外は null。
 function readNoticeMark(value: unknown, fragmentsAllowed = false): NoticeMark | null {
   if (value == null || typeof value !== "object" || Array.isArray(value)) return null;
   const row: Fields = Object.fromEntries(Object.entries(value));
@@ -256,6 +250,6 @@ function recoveredPayload(payload: Fields): Readonly<Record<never, never>> | Rea
 
 export {
   FAILURE_MARKS_MAX_BYTES, readFailureMarks, recoveredPayload, readUnreadableNotices, extendUnreadableNotices, unreadableBody, unreadableNoticeDue, unreadableSource, withUnreadableNotice,
-  applyIntentUpdate, cancelText, failureNoticeId, fragmentKey, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed,
+  applyIntentUpdate, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed,
   priorityGroupOf, raiseEvidence, readIntentState, readNoticeMark, restoreStarted, shown, strongerEvidence, updateEvidence, versionDigest, withoutMemory,
 };
