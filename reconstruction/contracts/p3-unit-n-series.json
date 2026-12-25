@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "7154eb8e9185246f0e0e13bf75e79260c952c76a230ff7659c69bfdc0154438e",
+    "sha256": "c560dcc8ebfdf2dcf0959de00b36c1ecda28d05468232374f438c11eb8106ce6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -367,7 +367,7 @@
       },
       {
         "id": "P3-NS-AC06",
-        "requirement": "器・上界・受信の費用（設計メモ §4.6、AGENTS.md）: (1) U-N の 1 世代の上限（GENERATION_LIMIT と maxEnvelopeBytes）を 2,621,440 byte にする（P3-NS-RES-01）。件数（現況 6・情報 64・pending 128 件・131,072 byte）と文字列の上限（I-U-N.bounds）は変えない (2) 解析の上界（Q-NS-BYTES の式、6 byte の文字と ReportDateTime の予約を含む 2,334,223）が上限の内側であることを式で示し、試験は合法な大きな状態の保存→復元で確かめる（P3-NS-T04、P3-CODEC-T02 を置き換える）。解析の上界が上限を越えたら実装を止めて報告する (3) decode は今どおり、世代の byte を記録ごとの encode byte の加算で数えて上限と比べる (4) 受信 1 回の費用は P3-NS-RES-02（Q-NS-COST）。受信の経路で state 全体・情報 64 件の全体を直列化せず、全件×全件の走査をしない (5) 情報 64 件の 65 件目の退去の順（P3-C8-CAPACITY=A を改める。上ほど先に失う）: (i) retainUntil を過ぎた記録 (ii) training/test の記録（古い順） (iii) normal の expired の記憶（古い順） (iv) normal の記録の最古（統合担当の決定 D2、K11 の順と揃える）。最後まで残るのは normal の active の情報の新しいもの。受ける報が training/test なら normal の記録（記憶を含む）を候補にせず、training/test の記録だけから (i)(ii) の順で選び、候補が無ければ受けた記録を残さない（P3-OPCAP-N-AC01・AC02 のまま）。退去は nankaiCapacityEvicted と H39 の数え方（P3-NL-AC14）のまま。現況 6 件は退去しない。pending は今の A7 の順。世代の byte は静的上界が上限の内なので受信では断らない（今の器は U-N 3,139,385 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+        "requirement": "器・上界・受信の費用（設計メモ §4.6、AGENTS.md）: (1) U-N の 1 世代の上限（GENERATION_LIMIT と maxEnvelopeBytes）を 2,621,440 byte にする（P3-NS-RES-01）。件数（現況 6・情報 64・pending 128 件・131,072 byte）と文字列の上限（I-U-N.bounds）は変えない (2) 解析の上界（Q-NS-BYTES の式、6 byte の文字と ReportDateTime の予約を含む 2,334,223）が上限の内側であることを式で示し、試験は合法な大きな状態の保存→復元で確かめる（P3-NS-T04、P3-CODEC-T02 を置き換える）。解析の上界が上限を越えたら実装を止めて報告する (3) decode は今どおり、世代の byte を記録ごとの encode byte の加算で数えて上限と比べる (4) 受信 1 回の費用は P3-NS-RES-02（Q-NS-COST）。受信の経路で state 全体・情報 64 件の全体を直列化せず、全件×全件の走査をしない (5) 情報 64 件の 65 件目の退去の順（P3-C8-CAPACITY=A を改める。上ほど先に失う）: (i) retainUntil を過ぎた記録 (ii) training/test の記録（古い順） (iii) normal の expired の記憶（古い順） (iv) normal の記録の最古（統合担当の決定 D2、K11 の順と揃える）。最後まで残るのは normal の active の情報の新しいもの。受ける報が training/test なら normal の記録（記憶を含む）を候補にせず、training/test の記録だけから (i)(ii) の順で選び、候補が無ければ受けた記録を残さない（P3-OPCAP-N-AC01・AC02 のまま）。退去は nankaiCapacityEvicted と H39 の数え方（P3-NL-AC14）のまま。現況 6 件は退去しない。pending は P4-NQ-AC03 (3) の残す順。世代の byte は静的上界が上限の内なので受信では断らない（今の器は U-N 3,139,385 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/src/units/nankai/nankai-unit.ts",

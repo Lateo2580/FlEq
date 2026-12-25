@@ -754,7 +754,7 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     const mixed: SeismicUnitState = { ...with51, intents: [...with51.intents.filter((item) => item.disposition !== "pending"),
       ...pending(fresh51)] };
     expect(pendingOf(send(mixed, "synthetic_VXSE53_cancel").state)).toEqual(["VXSE51:desktop", "VXSE51:sound", "VXSE53:desktop", "VXSE53:sound"]);
-    // 満杯（128 件）: 同じ群の中で A7 の選択順の後ろのものを外す（新しい intent が外れることもある）。
+    // 満杯（128 件）: 同じ群の中で残す順（P4-NQ-AC03 (3)）の後ろのものを外す（新しい intent が外れることもある）。
     const seeded = (count: number, createdAt: number): SeismicIntent[] => Array.from({ length: count }, (_, index) => ({ ...series[0].intents[0],
       id: `seed-${index}`, subject: `normal/VXSE52/S${index}`, source: { ...series[0].intents[0].source, subject: `normal/VXSE52/S${index}`,
         family: "VXSE52" }, createdAt, expiresAt: createdAt + 180_000 }));

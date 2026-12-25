@@ -464,7 +464,7 @@ describe("P3-UNIT-M-001 U-M reducer", () => {
     expect(pending.intents.filter((item) => item.disposition === "pending")).toHaveLength(128);
     const over64 = send(pending, N50, tornadoN(64));
     expect(over64.diagnostics).toEqual([{ level: "INFO", component: "localBulletins", reason: "notificationCapacityEvicted", unit: "U-M", count: 2 }]);
-    // A7 の選択順の後ろから外すので、pending は 128 件のまま（外れた分は intents から外れる、P3-NL-AC05 (1)）。
+    // 残す順（P4-NQ-AC03 (3)）の後ろから外すので、pending は 128 件のまま（外れた分は intents から外れる、P3-NL-AC05 (1)）。
     expect(over64.state.intents.filter((item) => item.disposition === "pending")).toHaveLength(128);
     // Q-NOTICE.capacity（同じ群の中で A7 の選択順〔expiresAt→createdAt→ID〕の後ろから外す）: 130 件の後ろの 2 件は 064 と 063 の desktop（作成＋180 秒）で、
     // 064 の sound（＋60 秒）は残る。ID は JSON の配列で、2 番目が subject、6 番目が channel。

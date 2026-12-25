@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b117d77a234640203a68f72e9d090249ce6d14bb",
-    "sha256": "395ea5f6c78a2e1830924d4ef90f7a247e939978f69f0da7c8a81c38313c9c68",
+    "sha256": "be6aa74a199c59f9b34753355060dbc55132313f4ab04c112626eb6371d8f229",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -239,7 +239,7 @@
       "U-B（C12、未配送）のコードと契約（Q-OPCAP-C12、C12の再開条件へ送る）",
       "U-Q・U-N・U-E・U-Fの容量（normal/trainingの退去の同型の検査をしていない。残存リスク(6)）",
       "normalの受理の退去の順・normal同士の超過・D-HORIZONの忘却後の保証（変えない）",
-      "通知のpendingの容量（admitのA7の順の外し方）。取消・版・所有の証拠ではない",
+      "通知のpendingの容量（admitの外し方。P4-NQ-AC03 (3) の残す順）。取消・版・所有の証拠ではない",
       "U-Vで自身を退去したtraining/testの取消がそのsubjectのpendingを置き換えないこと（今のまま。残存リスク(4)）",
       "寿命・保持の値、版の比較、保存の形・上界・移行（K1・K2・K5・K6の範囲）",
       "実装担当によるspec本文・計画本文・旧契約本文の変更（計画§9のK4の行の状態の更新は統合担当）",

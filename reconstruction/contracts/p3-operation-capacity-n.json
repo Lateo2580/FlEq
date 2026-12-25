@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1d307989560e298199af040831df538ec9d75e24",
-    "sha256": "cdd3b9b4be79499dd422bbc6c9025d727956e31d1f13a4ccf39ff678486ae106",
+    "sha256": "f9cc12dcd76c41eb31ad34842cfadd05391af35e6051233c972ae0ee4e962b49",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -150,7 +150,7 @@
       "U-Nの現況（系統×運用区分の固定の枠で退去が無い）",
       "U-Q・U-E・U-F（Q-OPCAP-N-OTHERSでD-OPERATION=Aを満たすと確かめた）とK4のunit",
       "U-B（C12、未配送）のコードと契約（C12の再開条件へ送る）",
-      "通知のpendingの容量（admitのA7の順の外し方）と終端記録の回収（trimTerminal）。取消・版・所有の証拠ではない（P3-NOTICE-LEDGER-001で終端記録は無くなった）",
+      "通知のpendingの容量（admitの外し方。P4-NQ-AC03 (3) の残す順）と終端記録の回収（trimTerminal）。取消・版・所有の証拠ではない（P3-NOTICE-LEDGER-001で終端記録は無くなった）",
       "normalの受理の退去の順・normal同士の超過・D-HORIZONの忘却後の保証（変えない）",
       "実装担当によるspec本文・計画本文・旧契約本文の変更（計画§9の行の追加と状態の更新は統合担当）",
       "監査用の未追跡audit-verify/*と起草時の試作を製品・契約の成果物としてcommitすること"

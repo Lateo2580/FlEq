@@ -256,7 +256,7 @@ describe("P3-UNIT-N-001 U-N reducer", () => {
     expect(currentOf(send(emptyState(), F.advisory, (xml) => xml.replace("<Title>南海トラフ地震臨時情報（巨大地震注意）</Title>",
       `<Title>${"題".repeat(128)}</Title>`)).state)).toMatchObject({ truncated: false });
 
-    // pending 128/129 件と 131,072/131,073 byte（Q-NOTICE.capacity）。期限の遅い新しい desktop が A7 の選択順の後ろで外れる。
+    // pending 128/129 件と 131,072/131,073 byte（Q-NOTICE.capacity）。期限の遅い新しい desktop が残す順（P4-NQ-AC03 (3)）の後ろで外れる。
     const reported = at("2020-05-12T16:32:00+09:00");
     const template = send(emptyState(), F.advisory).intents[0];
     const seeded = (count: number, pad = 0): NankaiIntent[] => Array.from({ length: count }, (_, index) => ({ ...template,
