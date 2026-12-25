@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "0460e45e8caada3e55d93461b381fd5215184e2d47bbaa4135021fdd616182a8",
+    "sha256": "e2e57119a4a37e825d70be2795a14da45136fc85020f35f89a4ab786637b429f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -225,7 +225,7 @@
     "contractId": "P4-TERMINAL-TEXT-001",
     "mode": "implementation",
     "objective": "端末の字と色を、電文の字と、画面・通知の重さにそろえる。津波は、下がった区域・解除された区域・取り消した発表の時刻・2 つ目の地震・時刻と一緒の文を出す。緊急地震速報は、揺れの届く時刻でない時刻を到達予想時刻として出さない。竜巻・洪水・南海トラフの題は電文の題にし、訂正の報に「 訂正」を付ける。レベル 5 の陰のレベル 4 の区域名と、一部を読めなかった事を出す。色を 3 か所そろえる。見出し文に要点の無い 4 種類の報に 1 行を足す。発注は 5 つ: 1 津波と緊急地震速報、2 題と短い形、3 色と試験、4 足す 1 行、5 読まれない値を外す。前提: P4-NOTICE-SHARE-001・P4-UNREADABLE-SECTION-001・P4-TYPHOON-FORECAST-001 が入った木で書き、発注 1 は P4-TSUNAMI-RECORD-001（取り消した発表の時刻を渡す）、発注 2 はそれと P4-VOLCANO-RECORD-001（どちらも読めなかった印を増やす）の後に入れる。発注 3・4 は待つ契約が無い。発注 1〜4 は同じ file を触るので 1 つずつ入れる。発注 5 は、同じ単位の file を触る P4-NOTICE-QUEUE-001 の後に入れる。",
-    "baseOid": "unassigned",
+    "baseOid": "b7b58506eb675492e38723810cda5f608eb3b445",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
