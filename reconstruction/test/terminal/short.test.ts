@@ -20,14 +20,14 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
       band("福井県大雨警報・注意報", "06:51:00"),
       "【特別警報（大雨）】嶺北北部、奥越にレベル５大雨特別警報を発表しています。",
       "低い土地の浸水や河川の増水に最大級の警戒をしてください。",
+      "レベル４大雨危険警報  坂井市　永平寺町",
       "VPWW55 ・ 福井地方気象台",
     ]);
     expect(print("16_00_01_260603_VXKO70_kozagawa_l5.xml", "U-R")).toEqual([
       "",
-      band("指定河川洪水予報 古座川", "05:35:00"),
-      "レベル５氾濫特別警報",
-      "  【警戒レベル５相当情報［洪水］】〔警戒レベル４相当から５相当に切替〕和歌山県古",
-      "    座川水系古座川では、氾濫しているおそれ",
+      band("和歌山県古座川水系古座川レベル５氾濫特別警報", "05:35:00"),
+      "【警戒レベル５相当情報［洪水］】〔警戒レベル４相当から５相当に切替〕和歌山県古座",
+      "  川水系古座川では、氾濫しているおそれ",
       "VXKO70 ・ 和歌山県東牟婁振興局串本建設部 和歌山地方気象台",
     ]);
     expect(print("45_01_01_200522_VFVO50.xml", "U-V")).toEqual([
@@ -41,7 +41,7 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
     ]);
     expect(print("selected_xml/74_01_01_200512_VYSE50.xml", "U-N")).toEqual([
       "",
-      band("南海トラフ地震臨時情報", "16:20:00"),
+      band("南海トラフ地震臨時情報（調査中）", "16:20:00"),
       "調査中",
       "  ●月●日●●時●●分頃に発生した地震と南海トラフ地震との関連性についての調査を開始し",
       "    ました。",
@@ -87,7 +87,8 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
   const gist = (path: string, unit: RuntimeUnitId, transform?: (xml: string) => string, columns = 80): readonly string[] => {
     const report = terminalReport(decodeFixture(path, "replay", transform, /V[A-Z]{3}\d\d/.exec(path)?.[0] ?? "VFVO52"), unit)!; // 合成の噴煙の見本は名前に種類が無い
     if (report.kind !== "short") throw new Error(report.kind);
-    const lines = terminal(columns)([reportUnit(report)]), { gist: _gist, ...rest } = report;
+    // 読めなかった所の 1 行（P4-TLT-T05）は足す行の下に出るので、印は外して見る。
+    const { unread: _unread, ...marked } = report, { gist: _gist, ...rest } = marked, lines = terminal(columns)([reportUnit(marked)]);
     // 足す行の字で探すと頭の欠けた行を見落とすので、材料を外した同じ報の行との差を返す。
     const without = terminal(columns)([reportUnit(rest)]), at = without.length - 1;
     expect([...lines.slice(0, at), lines.at(-1)]).toEqual(without);
@@ -138,6 +139,38 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
 
     for (const [path, unit] of [["synthetic_VPFT50_cancel.xml", "U-M"], ["synthetic_VPHW50_tokyo_cancel.xml", "U-M"], ["43_03_01_200522_VFVO52.xml", "U-V"], ["synthetic_VPTW60_cancel.xml", "U-Y"]] as const)
       expect(short(path, unit), path).not.toHaveProperty("gist");
+  });
+
+  // P4-TLT-T05（受入条件、AC04 (1)。実配信の見本と合成）
+  it("見出し文にも理由の行にも名前の無いレベル 4 以上の種類が、番号の昇順に 1 行ずつ出る。512 区域を越えた分と名前の長い区域は数だけ出る", () => {
+    const FUKUI = "18_00_01_260830_VPWW55_fukui_L5.xml", ROW = "レベル４大雨危険警報  坂井市　永平寺町";
+    // Body の、名前 name の区域の Item だけを書き換える。
+    const town = (name: string, change: (item: string) => string) => (xml: string): string => {
+      const at = xml.indexOf("<Body"), next = xml.slice(at).replace(/<Item>(?:(?!<\/Item>)[\s\S])*<\/Item>/g, (item) => item.includes(`<Name>${name}</Name>`) ? change(item) : item);
+      expect(next).not.toBe(xml.slice(at));
+      return xml.slice(0, at) + next;
+    };
+    const rows = (transform?: (xml: string) => string) => terminal()([reportUnit(short(FUKUI, "U-W", transform))]).slice(4, -1);
+    expect(rows()).toEqual([ROW]);
+    expect(rows(town("坂井市", swap(/レベル４大雨危険警報(<\/Name>\s*<Code>)43/, "レベル４土砂災害危険警報$149")))).toEqual(["レベル４大雨危険警報      永平寺町", "レベル４土砂災害危険警報  坂井市"]);
+    expect(rows(town("坂井市", swap("<Status>継続</Status>", "<Status>解除</Status>")))).toEqual(["レベル４大雨危険警報  永平寺町"]);
+    const long = (size: number) => rows(town("坂井市", swap("坂井市", "市".repeat(size))));
+    expect([long(32).join("").includes("市".repeat(20)), long(32).some((line) => line.startsWith("ほか"))]).toEqual([true, false]);
+    expect(long(33)).toEqual(["レベル４大雨危険警報  永平寺町", "ほか 1 区域は FlEq で処理していません"]);
+    const many = rows(town("坂井市", (item) => Array.from({ length: 512 }, (_, index) => item.replace("坂井市", `第${index + 1}町`)).join("")));
+    expect([many.join("").includes("第512町"), many.join("").includes("永平寺町"), many.at(-1)]).toEqual([true, false, "ほか 1 区域は FlEq で処理していません"]);
+    // 理由の行に名前がある報と、取消の報には足さない。
+    expect(print("18_00_01_260830_VPWW55_fukui_downgrade.xml", "U-W").filter((line) => line.includes("レベル４大雨危険警報  "))).toEqual([]);
+    expect(short(FUKUI, "U-W", swap("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>"))).not.toHaveProperty("severe");
+  });
+
+  // P4-TLT-T05（受入条件、AC04 (2)）。1 報の形は tsunami.test.ts、時系列情報は layout11.test.ts。
+  it("降灰予報（定時）のまとめは、読めなかった所のある報が 1 つでもあれば、末尾の行のすぐ上に 1 行を出す", () => {
+    const ASH = "66_01_01_210517_VFVO53.xml", doubled = (xml: string): string => { const at = xml.indexOf("<Body"); return xml.slice(0, at) + swap(/<Area>\s*(<Name>[^<]*<\/Name>)/, "<Area>$1$1")(xml.slice(at)); };
+    const whole = short(ASH, "U-V"), broken = short(ASH, "U-V", doubled);
+    const ash = (...reports: (typeof whole)[]) => terminal()([{ kind: "ashfall", reports, prompt: null }]).slice(-2);
+    expect(ash(whole, whole)[0]).not.toBe("内容の一部を処理できませんでした");
+    expect(ash(whole, broken)).toEqual(["内容の一部を処理できませんでした", "VFVO53 ・ 気象庁"]);
   });
 
   it("処理できなかった報は帯と 1 行で出す（P3-TO-D-UNREADABLE、作者裁定 A）。発表時刻が無ければ受信の時刻と「受信」", () => {

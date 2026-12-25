@@ -70,6 +70,7 @@ export type TerminalGist =
 
 // 1 報分。EEW（U-E）は作らない（材料は facts.report、P3-EEW-FACTS-001）。omitted は件数の上限（P3-TO-RES-02・P4-TLT-RES-02）で外した区域・観測点・地震の数。
 // 津波の報の uncounted は、hypocenter の地震の発生の時刻と、電文の 2〜4 つ目の地震（P4-TLT-AC01 (4)）。
+// unread は、その報の本文に読めなかった所がある印（P4-TLT-AC04 (2)）。津波の報では uncounted に置く。
 export type TerminalReport =
   | Readonly<{
       kind: "seismic";
@@ -84,6 +85,7 @@ export type TerminalReport =
       uri: string | null;
       text: string | null;
       omitted: number;
+      unread?: true;
     }>
   | Readonly<{
       kind: "tsunami";
@@ -92,7 +94,7 @@ export type TerminalReport =
       areas: readonly TerminalTsunamiArea[];
       stations: readonly TerminalTsunamiStation[];
       estimations: readonly TerminalTsunamiArea[];
-      uncounted: Readonly<{ originTimeRaw: string | null; hypocenters: readonly Readonly<TerminalHypocenter & { originTimeRaw: string | null }>[] }>;
+      uncounted: Readonly<{ originTimeRaw: string | null; hypocenters: readonly Readonly<TerminalHypocenter & { originTimeRaw: string | null }>[]; unread?: true }>;
       warningComment: string | null;
       text: string | null;
       omitted: number;
@@ -101,7 +103,9 @@ export type TerminalReport =
   // probability は台風の暴風域に入る確率（VPTA50〜55）の府県の行（P3-TL16-AC01）で、5日積算の府県ごとの最大の確率（percent は電文の字）・最悪の地域・ピークの時刻の生の字を最大の降順・PrefectureCode の順に、70 以上の府県は全部・70 未満は合計 5 府県まで、others は残りの府県の数。取消でない VPTA50〜55 では必ず非 null（行が空のことも）、ほかの報は null。
   // riskRows は risks と同じ組・同じ並びに、最悪の段階の時間帯の帯（spans。TimeDefine の Name の生の字で、隣どうしの位置を 1 つの帯にした電文の順）と市町村等（areas。Item の Area/Name の生の字の電文の順、十の位 2・3 は 64 まで）と、areas に入れなかった数（others）を足したもの（P3-TL19-AC01）。risks が非 null の報だけ非 null で、1 件の形の種類の 2 行の材料。
   // gist は熱中症・竜巻・噴火観測報・台風解析の報の足す 1 行の材料で、行を出さない報（取消・竜巻の解除を含む）は欄を持たない（列の見積もりを増やさない。P4-TLT-AC06）。
-  | Readonly<{ kind: "short"; unit: RuntimeUnitId; head: TerminalHead; target: string | null; level: TerminalBandLevel; reason: string | null; gist?: TerminalGist; cancelText: string | null; monthly: Readonly<{ rows: readonly Readonly<{ label: string; areas: readonly string[] }>[]; others: number }> | null; flash: Readonly<{ activity: string | null; towns: readonly string[]; others: number }> | null; national: Readonly<{ rows: readonly Readonly<{ label: string; areas: readonly string[] }>[]; others: number }> | null; risks: readonly Readonly<{ type: string; name: string; code: string }>[] | null; riskRows: readonly Readonly<{ type: string; name: string; code: string; spans: readonly Readonly<{ from: string; to: string }>[]; areas: readonly string[]; others: number }>[] | null; released: Readonly<{ rows: readonly Readonly<{ label: string; areas: readonly string[] }>[]; others: number }> | null; probability: Readonly<{ rows: readonly Readonly<{ prefecture: string; area: string; percent: string; peakRaw: string | null }>[]; others: number }> | null }>;
+  // beside は Head/Title を題にした報でも題の後ろに残す名前（洪水の、題にも見出し文にも無い川と、熱中症の「○○を対象とした」の○○。P4-TLT-AC03 (2)(4)）。
+  // severe は気象警報・注意報（VPWW55〜61）の市町村等の層で今出ているレベル 4・5 のうち、見出し文にも理由にも名前の無い種類の行（P4-TLT-AC04 (1)、P4-TLT-RES-01）。形は released と同じで、並びは Code の昇順。どちらも無い報は欄を持たない。
+  | Readonly<{ kind: "short"; unit: RuntimeUnitId; head: TerminalHead; target: string | null; beside?: string; level: TerminalBandLevel; reason: string | null; gist?: TerminalGist; severe?: Readonly<{ rows: readonly Readonly<{ label: string; areas: readonly string[] }>[]; others: number }>; unread?: true; cancelText: string | null; monthly: Readonly<{ rows: readonly Readonly<{ label: string; areas: readonly string[] }>[]; others: number }> | null; flash: Readonly<{ activity: string | null; towns: readonly string[]; others: number }> | null; national: Readonly<{ rows: readonly Readonly<{ label: string; areas: readonly string[] }>[]; others: number }> | null; risks: readonly Readonly<{ type: string; name: string; code: string }>[] | null; riskRows: readonly Readonly<{ type: string; name: string; code: string; spans: readonly Readonly<{ from: string; to: string }>[]; areas: readonly string[]; others: number }>[] | null; released: Readonly<{ rows: readonly Readonly<{ label: string; areas: readonly string[] }>[]; others: number }> | null; probability: Readonly<{ rows: readonly Readonly<{ prefecture: string; area: string; percent: string; peakRaw: string | null }>[]; others: number }> | null }>;
 
 // 帯の段（spec §3、Q-TO-S-2、Q-TO3-TOP）。重い順に 最も重い・紫・警報・注意・普通と取消。
 export type TerminalBandLevel = "top" | "purple" | "warning" | "caution" | "plain" | "cancel";

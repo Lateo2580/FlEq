@@ -106,6 +106,17 @@ describe("P3-TL-T03 地震（spec §5.2 の図）", () => {
   });
 });
 
+// 受入条件 P4-TLT-AC03 (6)（合成）
+describe("P4-TLT-T04 訂正の報の題名", () => {
+  it("地震と津波の訂正は、訓練の印の後ろに「 訂正」が付く", () => {
+    const training = (xml: string): string => xml.replace("<Status>通常</Status>", "<Status>訓練</Status>");
+    const title = (path: string, unit: "U-Q" | "U-T", transform?: (xml: string) => string) => terminal()([reportUnit(reportOf(path, unit, transform))])[1];
+    expect(title("synthetic_VXSE53_correction.xml", "U-Q", training)).toBe(band("震源・震度に関する情報（訓練） 訂正", "16:35:00"));
+    expect(title("synthetic_VTSE41_correction.xml", "U-T")).toMatch(/^━ 大津波警報・津波警報・津波注意報・津波予報 訂正 ━/);
+    expect(title("synthetic_VTSE41_correction.xml", "U-T", training)).toMatch(/^━ 大津波警報・津波警報・津波注意報・津波予報（訓練） 訂正 ━/);
+  });
+});
+
 describe("P3-TO-T18 特殊値と取消を保持（spec:382 の B13）", () => {
   it("区域の段の特殊値・取消の帯・M と深さの特殊値", () => {
     const special = seismic("synthetic_phase4a_VXSE51_special.xml");

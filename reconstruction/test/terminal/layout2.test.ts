@@ -197,11 +197,12 @@ describe("P3-TL2-T07 発表より前の到達予想時刻", () => {
 
 describe("P3-TL2-T08 段の理由", () => {
   const second = (path: string, unit: RuntimeUnitId, transform?: (xml: string) => string) => terminal()([unitOf(path, unit, transform)])[2];
-  it("警報以上の VFVO51・VFVO50・VXKO70・VYSE50 に Kind か InfoSerial の名前が 1 行出る", () => {
+  it("警報以上の VFVO51・VFVO50・VYSE50 に Kind か InfoSerial の名前が 1 行出る。洪水は題に同じ字があれば出ない（P4-TLT-AC03 (3)）", () => {
     expect(second("45_01_01_200522_VFVO50.xml", "U-V", levelFive)).toBe("レベル５（避難）");
     expect(second("45_01_01_200522_VFVO50.xml", "U-V")).toBe("レベル３（入山規制）");
     expect(second("44_02_01_200522_VFVO51.xml", "U-V", (xml) => xml.replace(/<Code>12<\/Code>/g, "<Code>13</Code>").replace(/レベル２（火口周辺規制）/g, "レベル３（入山規制）").replace(/<Headline>[\s\S]*?<\/Headline>/, "<Headline><Text>見出し</Text></Headline>"))).toBe("レベル３（入山規制）");
-    expect(second("16_00_01_260603_VXKO70_kozagawa_l5.xml", "U-R")).toBe("レベル５氾濫特別警報");
+    expect(second("16_00_01_260603_VXKO70_kozagawa_l5.xml", "U-R")).toMatch(/^【警戒レベル５相当情報［洪水］】/);
+    expect(second("16_00_01_260603_VXKO70_kozagawa_l5.xml", "U-R", (xml) => xml.replace("<Title>和歌山県古座川水系古座川レベル５氾濫特別警報</Title>", "<Title>和歌山県古座川水系古座川</Title>"))).toBe("レベル５氾濫特別警報");
     expect(second("selected_xml/74_01_01_200512_VYSE50.xml", "U-N")).toBe("調査中");
   });
   it("見出し文に同じ字がある報、気象防災速報、注意以下の報には出ない", () => {

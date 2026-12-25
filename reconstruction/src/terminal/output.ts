@@ -382,7 +382,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       if (office != null && office !== "") offices.add(office);
     }
     // P3-TOV-AC02 (1): 束は report の head だけを使うので、reports[0] の大きな材料で束の単位が 1 MiB を越えて同じ便の報を巻き込まないよう riskRows を除く。
-    release({ kind: "timeseries", report: { ...reports[0], riskRows: null }, count: reports.length, offices: offices.size, risks: [...risks.values()], prompt: promptOf() });
+    release({ kind: "timeseries", report: { ...reports[0], riskRows: null }, count: reports.length, offices: offices.size, risks: [...risks.values()], unread: reports.some((report) => report.unread === true), prompt: promptOf() });
   };
   // tick と inputDone の初めに見る（U-V が入力の前に期限を当てる順と同じ、AC01 (4)・AC03 (4)）。表は先頭から期限の過ぎた分だけ。時系列のまとまりは降灰の後（P3-TL11-AC01 (4)）。
   const expire = (nowMono: number): void => {

@@ -7,6 +7,23 @@ import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition
 import { receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { band, decodeFixture, harness, inputDoneOf, reportOf, reportUnit, rule, terminal } from "./terminal-fixture";
 
+const UNREAD = "内容の一部を処理できませんでした";
+// 実の owner に順に受けさせ、その返信を端末に渡す。返すのは報ごとの行。
+type Input = readonly [path: string, transform: (xml: string) => string];
+async function receivedBlocks(at: string, ...inputs: readonly Input[]): Promise<string[][]> {
+  const now = { wallTimeMs: Date.parse(at), monotonicMs: 0 }, h = harness();
+  let { state } = restoreOwner({ runId: "run", place: "urgent", clock: now,
+    restored: { "U-E": { kind: "empty" }, "U-T": { kind: "empty" }, "U-Q": { kind: "empty" }, "U-N": { kind: "empty" }, "U-V": { kind: "empty" } } }, linkedUnitTable, linkedUnitCodecs);
+  const blocks = inputs.map(([path, transform]) => {
+    const material = decodeFixture(path, "live", transform), result = { kind: "decoded", material } as const, from = h.lines.length;
+    const step = receiveOwner(state, { runId: "run", inputId: material.inputId, result }, now, linkedUnitTable);
+    state = step.state;
+    h.output.sink.inputDone(inputDoneOf(material.inputId, inputTerminal(result, step.outcomes, false), step.outcomes));
+    return h.lines.slice(from);
+  });
+  await h.output.close();
+  return blocks;
+}
 const tsunami = (path: string) => {
   const report = reportOf(path, "U-T");
   if (report.kind !== "tsunami") throw new Error(report.kind);
@@ -204,11 +221,12 @@ describe("P3-TL-T04 津波（spec §5.3 の図、末尾の再掲）", () => {
 });
 
 describe("P4-TSR-T04 名前の無い予報区（P4-TSR-AC01 (5)）", () => {
-  it("32-39_11_02 の岩手県の名前の要素が無い報は、その区域の字だけが「（読めず）」になる", () => {
+  it("32-39_11_02 の岩手県の名前の要素が無い報は、その区域の字が「（読めず）」になり、末尾の行のすぐ上に読めなかった 1 行が足される（P4-TLT-AC04 (2)）", () => {
     const nameless = reportOf("32-39_11_02_250206_VTSE41.xml", "U-T", (xml) => xml.replace("<Area><Name>岩手県</Name><Code>210</Code></Area>", "<Area><Code>210</Code></Area>"));
     const lines = terminal()([reportUnit(nameless)]);
     expect(lines).toContain("大津波警報  （読めず）            巨大            津波到達中と推測");
-    expect(lines).toEqual(print("32-39_11_02_250206_VTSE41.xml").map((line) => line.replace(/岩手県( {4})?/, "（読めず）")));
+    const whole = print("32-39_11_02_250206_VTSE41.xml").map((line) => line.replace(/岩手県( {4})?/, "（読めず）"));
+    expect(lines).toEqual([...whole.slice(0, -1), UNREAD, ...whole.slice(-1)]);
   });
 });
 
@@ -284,20 +302,7 @@ describe("P4-TLT-T02 時刻と一緒の文・取り消した発表・2 つの地
     expect(five.filter((line) => line.startsWith("津波注意報  "))).toHaveLength(3);
   });
   it("取消は、前の発表を受けた後だけ、その発表の時刻の行が電文の文の下に出る。日が違えば日を添え、時差の書き方が違う発表も日本時間で出る", async () => {
-    // 実の owner に順に受けさせ、その返信を端末に渡す。
-    const received = async (...inputs: readonly (readonly [string, (xml: string) => string])[]) => {
-      const now = { wallTimeMs: Date.parse("2021-08-05T12:57:00+09:00"), monotonicMs: 0 }, h = harness();
-      let { state } = restoreOwner({ runId: "run", place: "urgent", clock: now,
-        restored: { "U-E": { kind: "empty" }, "U-T": { kind: "empty" }, "U-Q": { kind: "empty" }, "U-N": { kind: "empty" }, "U-V": { kind: "empty" } } }, linkedUnitTable, linkedUnitCodecs);
-      for (const [path, transform] of inputs) {
-        const material = decodeFixture(path, "live", transform), result = { kind: "decoded", material } as const;
-        const step = receiveOwner(state, { runId: "run", inputId: material.inputId, result }, now, linkedUnitTable);
-        state = step.state;
-        h.output.sink.inputDone(inputDoneOf(material.inputId, inputTerminal(result, step.outcomes, false), step.outcomes));
-      }
-      await h.output.close();
-      return h.lines.slice(h.lines.findIndex((line) => line.includes("取消")));
-    };
+    const received = async (...inputs: readonly Input[]) => { const lines = (await receivedBlocks("2021-08-05T12:57:00+09:00", ...inputs)).flat(); return lines.slice(lines.findIndex((line) => line.includes("取消"))); };
     const issued = (time: string) => ["38-39_02_01_250206_VTSE41.xml", (xml: string) => xml.replace("20151114055157", "20210805103531")
       .replace(/<DateTime>[^<]*/, `<DateTime>${new Date(Date.parse(time)).toISOString().replace(".000", "")}`).replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>${time}`)] as const;
     const cancel = ["38-39_03_01_210805_VTSE41.xml", (xml: string) => xml] as const;
@@ -306,6 +311,25 @@ describe("P4-TLT-T02 時刻と一緒の文・取り消した発表・2 つの地
     expect((await received(issued("2021-08-04T23:50:00+09:00"), cancel)).slice(1)).toEqual(block("取り消したのは 4日 23:50 発表の情報です"));
     for (const utc of ["2021-08-04T16:00:00Z", `2021-08-04T16:00:00.${"0".repeat(44)}Z`]) expect((await received(issued(utc), cancel)).slice(1)).toEqual(block("取り消したのは 01:00 発表の情報です")); // 後ろは 65 字
     expect((await received(cancel)).slice(1)).toEqual(block());
+  });
+});
+
+// 受入条件 P4-TLT-AC04 (2)（合成）。まとめて出す形は short.test.ts と layout11.test.ts。
+describe("P4-TLT-T05 一部を読めなかった報の 1 行", () => {
+  const same = (xml: string) => xml;
+  it("火山の名前の要素が 2 つある噴火警報は末尾の行のすぐ上に 1 行が出て、元の報には出ない", async () => {
+    const VOLCANO = "45_01_01_200522_VFVO50.xml", twice = (xml: string) => { const at = xml.indexOf("<Body"); return xml.slice(0, at) + xml.slice(at).replace("<Name>浅間山</Name>", "$&$&"); };
+    const [[broken], [whole]] = [await receivedBlocks("2020-05-22T14:25:00+09:00", [VOLCANO, twice]), await receivedBlocks("2020-05-22T14:25:00+09:00", [VOLCANO, same])];
+    expect(broken.slice(-2)).toEqual([UNREAD, "VFVO50 ・ 気象庁"]);
+    expect(whole.at(-1)).toBe("VFVO50 ・ 気象庁");
+    expect(whole).not.toContain(UNREAD);
+  });
+  it("観測点 A の Sensor が読めない津波情報には出て、続けて受けた観測点 B だけの正常な続報には出ない", async () => {
+    const next = (xml: string) => xml.replace("<Serial>4</Serial>", "<Serial>5</Serial>").replace("2011-03-11T06:02:00Z", "2011-03-11T06:05:00Z").replace("<ReportDateTime>2011-03-11T15:02:00", "<ReportDateTime>2011-03-11T15:05:00");
+    const [first, second] = await receivedBlocks("2011-03-11T15:06:00+09:00", ["synthetic_VTSE51_fragmentA.xml", (xml) => xml.replace("<Code>20102</Code>", "$&<Sensor><x/></Sensor>")], ["synthetic_VTSE51_fragmentB.xml", next]);
+    expect(first.slice(-2)).toEqual([UNREAD, "VTSE51 ・ ID 20110311144640"]);
+    expect(second.at(-1)).toBe("VTSE51 ・ ID 20110311144640");
+    expect(second).not.toContain(UNREAD);
   });
 });
 

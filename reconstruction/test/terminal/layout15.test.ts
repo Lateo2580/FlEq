@@ -112,8 +112,8 @@ describe("P4-TERMINAL-MARKS-001 気象防災速報の帯", () => {
     expect(bandLine(reportOf("82_01_03_241031_VPBS50.xml", "U-B"))).toBe(band("滋賀県気象防災速報（短時間大雪）", "06:13:13"));
     expect(bandLine(reportOf("82_01_01_260324_VPBS50.xml", "U-B"))).toBe(band("千葉県気象防災速報（線状降水帯発生）", "10:19:00"));
     expect(bandLine(reportOf("synthetic_VPBS50_KJPTK_cancel.xml", "U-B"))).toBe(band("東京都気象防災速報（記録的短時間大雨） 取消 豊島区", "17:27:00"));
-    expect(bandLine(reportOf("synthetic_VPBS50_KJPTK_correction.xml", "U-B"))).toBe(band("東京都気象防災速報（記録的短時間大雨）", "17:27:00"));
+    expect(bandLine(reportOf("synthetic_VPBS50_KJPTK_correction.xml", "U-B"))).toBe(band("東京都気象防災速報（記録的短時間大雨） 訂正", "17:27:00")); // P4-TLT-AC03 (6)
     // 見出し文が空の報は、区域の名前が帯にしか出ない（P4-TMK-D-VPBS-EMPTY）
-    expect(bandLine(reportOf("synthetic_VPBS50_KJPTK_correction.xml", "U-B", (xml) => xml.replace(/<Headline>\s*<Text>[\s\S]*?<\/Text>/, "<Headline><Text></Text>")))).toBe(band("東京都気象防災速報（記録的短時間大雨） 豊島区", "17:27:00"));
+    expect(bandLine(reportOf("synthetic_VPBS50_KJPTK_correction.xml", "U-B", (xml) => xml.replace(/<Headline>\s*<Text>[\s\S]*?<\/Text>/, "<Headline><Text></Text>")))).toBe(band("東京都気象防災速報（記録的短時間大雨） 訂正 豊島区", "17:27:00"));
   });
 });

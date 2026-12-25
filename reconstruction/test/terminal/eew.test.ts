@@ -210,14 +210,14 @@ describe("P4-TERMINAL-WORDS-001 訂正の報の題名", () => {
     expect(colored(FOURTH, fifth)).toContain("\x1b[1m 緊急地震速報（警報） 第5報 訂正 ");
   });
 
-  it("P4-TW-T03 contractBoundary / AC04・AC02: VXSE45 の後の VXSE43 は訂正でも出ず、VXSE45 を受けていない端末では「訂正」が付いて出る。地震の訂正の題名には付かない", () => {
+  it("P4-TW-T03 contractBoundary / AC04・AC02: VXSE45 の後の VXSE43 は訂正でも出ず、VXSE45 を受けていない端末では「訂正」が付いて出る。地震の訂正の題名にも付く（P4-TLT-AC03 (6)）", () => {
     const print = terminal();
     const [fourth, warning] = eewUnits([FOURTH, { path: "37_01_02_240613_VXSE43.xml", transform: corrected }]);
     print(fourth);
     expect(warning).toHaveLength(1);
     expect(print(warning)).toEqual([""]);
     expect(terminal()(warning)[1]).toBe(band("緊急地震速報（警報） 第2報 訂正", "23:15:10"));
-    expect(terminal()([reportUnit(reportOf("synthetic_VXSE53_correction.xml", "U-Q"))])[1]).toBe(band("震源・震度に関する情報", "16:35:00"));
+    expect(terminal()([reportUnit(reportOf("synthetic_VXSE53_correction.xml", "U-Q"))])[1]).toBe(band("震源・震度に関する情報 訂正", "16:35:00"));
   });
 });
 
