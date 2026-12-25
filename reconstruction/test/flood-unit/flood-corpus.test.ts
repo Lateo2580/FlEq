@@ -53,15 +53,16 @@ describe("P3-UNIT-R-001 U-R corpus history", () => {
     expect(o07[9].state).toBe(o07[8].state);
 
     // E13: fixtureIds の全正常 fixture を各 fixture の時刻の時計で受け、期限処理の後も残る恒常的な unavailable は U-R に無い。
-    const rejected: string[] = [];
+    const rejected: string[] = [], unread: string[] = [];
     for (const id of contract.contract.fixtureIds) {
       const fixture = manifest.fixtures.find((item) => item.fixtureId === id)!;
       const material = decodeFixture(fixture.path);
       const step = receive(emptyState(), material, clock(Date.parse(material.reportDateTimeRaw)));
       const after = reduceFloodUnit(step.state, { kind: "deadline", clock: clock(Date.parse(material.reportDateTimeRaw) + 1) }).state;
       rejected.push(...step.decisions.filter((item) => item.decision === "rejected").map(() => id));
+      unread.push(...toFloodView(step.state).currents.filter((item) => item.unreadableView != null).map(() => id)); // P4-TSW-AC05 (5): 読めた報に「読めず」を付けない
     }
-    expect(rejected).toEqual([]);
+    expect([rejected, unread]).toEqual([[], []]);
   });
 });
 

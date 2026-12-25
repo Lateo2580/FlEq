@@ -174,6 +174,19 @@ describe("P4-DV-T01 acceptance: the vocabulary of the nine domains", () => {
           expect([fixtureId, item.k, item.rev]).toEqual([fixtureId, element.k, ids.rev]);
           expect([fixtureId, element.k, uncovered(element, item)]).toEqual([fixtureId, element.k, []]);
           expect([element.k, EXPIRY[element.k].filter((label) => !item.facts.some(([name]) => name === label))]).toEqual([element.k, []]);
+          // P4-TSW-AC05 (3): 名前が同じで値が 1 つの欄は、分野の値と等しい。土砂と洪水の段と火山の区分は、一覧と 2 段の名前の欄で見る。
+          const single = (value: unknown) => value === null || typeof value !== "object";
+          const sent = item.facts.flatMap(([label, value]) => label in element.value && single(element.value[label])
+            ? [[label, value != null && typeof value === "object" && "text" in value ? value.text : value, element.value[label]]] : []);
+          expect([fixtureId, element.k, sent.filter(([, value, own]) => value !== own)]).toEqual([fixtureId, element.k, []]);
+          if (view.unit === "U-L" || view.unit === "U-R") {
+            const levels = view.currents.flatMap((current) => current.subject === element.subject && "kinds" in current ? current.kinds.map((group) => group.level) : []);
+            expect([fixtureId, item.lists.flatMap((list) => list.role === "kinds" ? [list.facts.find(([label]) => label === "level")?.[1]] : [])]).toEqual([fixtureId, levels]);
+          }
+          if (item.k === "volcano.alert" && view.unit === "U-V") {
+            const alert = view.alerts.find((entry) => entry.subject === element.subject);
+            expect([fact(item, "kind.code"), fact(item, "kind.name"), fact(item, "kind.condition")]).toEqual([alert?.kind.code, alert?.kind.name, alert?.kind.condition]);
+          }
           const mark = element.value.unreadableView;
           if (mark != null && typeof mark === "object" && "parts" in mark && Array.isArray(mark.parts))
             expect([item.unread, item.lists.find((list) => list.role === "unreadable")?.rows.length]).toEqual([true, mark.parts.length]);
@@ -199,6 +212,9 @@ describe("P4-DV-T01 acceptance: the vocabulary of the nine domains", () => {
     expect([...seen].sort()).toEqual(["briefing.current", "flood.event", "landslide.office", "localBulletins.heat", "localBulletins.tornado", "localBulletins.transient",
       "nankai.current", "nankai.information", "typhoon.analysis", "typhoon.probability", "volcano.alert", "volcano.ashfall", "volcano.bulletin", "volcano.eruption",
       "weatherCurrent.area", "weatherTimeseries.subject"]);
+    // P4-TSW-AC05 (6): 土砂の要約の特別警報（実の報の区分だけをレベル５に替えた手製。10 市町村）。
+    const special = await onePublication("test__fixtures__15_16_01_241031_VPWW56", (xml) => xml.replaceAll("<Code>49</Code>", "<Code>39</Code>"));
+    expect(special.snapshot.current.landslide.items[0]).toMatchObject({ activeCount: 1, highestSeverity: "specialWarning", areaCounts: { municipality: 10 } });
   });
 
   it("keeps a shortfall's id apart from a record whose subject is the shortfall id, and fixes labels and roles per kind", async () => {

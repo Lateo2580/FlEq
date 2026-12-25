@@ -5,6 +5,7 @@ import type { NotificationPriorityGroup } from "../../contracts/p2-notification-
 import type {
   FailureMark, NoticeEvidence, NoticeKind, NoticeMark, NotificationIntent, NotificationIntentUpdate, MarkViewed, ReportRef, UnitId, UnreadableMark, UnreadableNoticeMark,
 } from "../../contracts/p2-shared-runtime.types";
+import type { TsunamiForecastSubject } from "../../contracts/p3-tsunami-unit.types";
 import { versionKey } from "../contracts-revision/version";
 import type { VersionRef } from "../contracts-revision/version";
 import { markView } from "./unreadable";
@@ -159,11 +160,16 @@ function readNoticeMark(value: unknown, fragmentsAllowed = false): NoticeMark | 
 // 判別共用体の記録（U-N の現況など）でも型を保つよう、印の鍵を外した形を共用体の各型ごとに返す（実装はその鍵だけを外す）。
 // 読めない所の印（P3-UM-AC10）は原文の本文を外した view の形（鍵 unreadableView）に置き換える（原文は snapshot の予算に入らない、P3-UM-D-VIEW）。
 // 台風の残した予報は、期限切れの保留の印が付いたら欄ごと外す（P4-TF-AC05 (1)。無いと索引と詳細にだけ期限切れの予報が残る）。
-type Shown<T> = T extends unknown ? MarkViewed<Omit<T, "notice" | "marineNotice">> : never;
+// 津波の予報は、VTSE51 から受けた到達の字を区域に重ね、別の欄を外す（P4-TSW-AC04 (3)。view・表示の変化・詳細の rev がどれもここを通る）。
+type Shown<T> = T extends unknown ? MarkViewed<Omit<T, "notice" | "marineNotice" | "arrivals">> : never;
 type Marks = Readonly<{ notice?: NoticeMark; marineNotice?: NoticeMark; unreadable?: UnreadableMark; marineUnreadable?: UnreadableMark;
-  forecast?: Readonly<{ expiryPending?: true }> }>;
+  forecast?: Readonly<{ expiryPending?: true }>; arrivals?: TsunamiForecastSubject["arrivals"] }>;
 function shown<T extends Marks>(record: T): Shown<T>;
-function shown(record: Marks): object {
+function shown(record: Marks & Readonly<{ areas?: TsunamiForecastSubject["areas"] }>): object {
+  if (record.arrivals != null) {
+    const { arrivals, ...kept } = record, informed = new Map(arrivals.map((item) => [item.code, item.firstHeight]));
+    return shown({ ...kept, areas: kept.areas?.map((area) => ({ ...area, firstHeight: informed.get(area.code) ?? area.firstHeight })) });
+  }
   if (record.forecast?.expiryPending === true) { const { forecast: _forecast, ...kept } = record; return shown(kept); }
   if (record.notice == null && record.marineNotice == null && record.unreadable == null && record.marineUnreadable == null) return record;
   const { notice: _notice, marineNotice: _marine, unreadable, marineUnreadable, ...rest } = record;

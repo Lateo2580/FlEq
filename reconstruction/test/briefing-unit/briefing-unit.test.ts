@@ -134,6 +134,9 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
       item.unit, item.approximation, item.time])).toEqual(["北西部", "北東部", "南部"].map((name) => ["event", name, "線状降水帯発生", null, null,
       "unknown", "2023-09-08T10:10:00+09:00"]));
     // 記録雨の観測（値 120・以上・前１時間解析雨量）。系列の続報（Serial 1→2→3）は同じ記録を置き換える。
+    const about = send(emptyState(), "82_01_02_250630_VPBS50").state.currents[0]; // P4-TSW-AC05 (4): 「約１００ミリ」
+    expect(about.effective === "active" && about.observations.find((item) => item.areaName === "美幌町")).toEqual({ part: "precipitation", areaCode: "0154300", areaName: "美幌町",
+      label: "前１時間解析雨量", value: 100, unit: "mm", approximation: "approx", time: "2023-07-13T13:10:00+09:00" });
     let state = send(emptyState(), F.k1).state;
     state = send(state, F.k2).state;
     const second = recordOf(state);

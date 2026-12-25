@@ -6,7 +6,7 @@ import type {
   RuntimeDisplaySubject, RuntimeUnitDeadline, SubjectOutcome, SubjectUnavailable, UnreadableMark, WallBasis, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
-  PersistedTsunamiUnit, TsunamiAreaClass, TsunamiEstimation, TsunamiForecastArea, TsunamiForecastSubject, TsunamiHeight,
+  PersistedTsunamiUnit, TsunamiAreaClass, TsunamiEstimation, TsunamiForecastArea, TsunamiForecastSubject, TsunamiHeight, TsunamiInformedArrival,
   TsunamiInput, TsunamiIntent, TsunamiNotificationPayload, TsunamiObservationFamily, TsunamiObservationSubject,
   TsunamiReportSeries, TsunamiStation, TsunamiTransitionRecord, TsunamiUnitCodec, TsunamiUnitState, TsunamiUnitStep,
   TsunamiUnitView, TsunamiUnkeyedArea, TsunamiUnreadableSite,
@@ -37,6 +37,8 @@ const FORECAST_LIMIT = 512, OBSERVATION_LIMIT = 512, STATION_LIMIT = 3072;
 const GENERATION_LIMIT = 4_194_304 + FORECAST_LIMIT * noticeMarkBytes("notice") + OBSERVATION_LIMIT * 2 * noticeMarkBytes("notice", true)
   + FAILURE_MARKS_MAX_BYTES + OBSERVATION_LIMIT * 2 * PENDING_MARK_BYTES
   + (FORECAST_LIMIT + OBSERVATION_LIMIT * 2) * unreadableMarkBytes("unreadable") + RAW_BUDGET + UNREADABLE_CARDS_MAX_BYTES;
+// P4-TSW-RES-03: VTSE51 から受けた到達の字は世代の上限に数えず、運用区分ごとの自分の上限だけを持つ（ほかの報の採否・退去・通知を変えない）。
+const ARRIVALS_LIMIT = 65_536;
 const PENDING_ITEMS = 128, PENDING_BYTES = 131_072;
 // P3-C5-SEM-01（観測 24 時間）・SEM-02（非 active 7 日）・SEM-03/04（sound 60 秒・desktop 180 秒）。
 const VALID_MS = 86_400_000, RETAIN_MS = 604_800_000;
@@ -68,7 +70,7 @@ function reserve(values: readonly TsunamiIntent[]): number {
 // 観測 subject は station・推定ごとの加算（station 1 点の更新で 1024 点を直列化し直さない）。印の無い active の観測は、入力なしで付く
 // 期限切れの保留の印の分を予約に含める（P3-EF-AC10 (5)。受理の fit と decode の上限の両方がこの和を使い、退去は予約ごと差し引く）。
 function subjectBytes(value: Subject): number {
-  if (!("stations" in value)) return bytes(value);
+  if (!("stations" in value)) return bytes(value) - arrivalsBytes(value);
   let size = byteCache.get(value);
   if (size == null) {
     size = encoder.encode(JSON.stringify({ ...value, stations: [], estimations: [] })).byteLength - 4
@@ -415,7 +417,7 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
     const active = [...candidate.areas, ...candidate.unkeyedAreas].some((area) => AREA_RANK[classOf(area)] >= 2);
     next = { subject: candidate.subject, eventId: candidate.eventId, operation: candidate.operation, source: candidate.source,
       effective: active ? "active" : "released", areas: candidate.areas, unkeyedAreas: candidate.unkeyedAreas,
-      retainUntil: active ? null : existing?.effective === "released" && existing.retainUntil != null ? existing.retainUntil : now + RETAIN_MS, ...kept,
+      retainUntil: active ? null : existing?.effective === "released" && existing.retainUntil != null ? existing.retainUntil : now + RETAIN_MS, ...kept, ...active ? keptArrivals(existing, candidate.source) : {},
       ...candidate.unreadable == null ? {} : { unreadable: candidate.unreadable }, ...active && candidate.warningComment != null ? { warningComment: candidate.warningComment } : {} };
   }
   // P3-CC-AC03(3)(4): 印は印の版以上の採用で消える。古い報の採用では active の記録へ引き継ぎ、active でなければ外して unit の未確認へ移す。
@@ -470,7 +472,7 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
   }
   changes.push([existing, next, candidate.cancelled ? "cancelled" : "ended"]);
   const forecasts = index < 0 ? [...state.forecasts, next] : state.forecasts.map((item, at) => at === index ? next : item);
-  const semantic = existing == null || existing.effective !== next.effective || observationsChanged || existing.unavailable !== next.unavailable || existing.warningComment !== next.warningComment
+  const semantic = existing == null || existing.effective !== next.effective || observationsChanged || existing.unavailable !== next.unavailable || existing.warningComment !== next.warningComment || !isDeepStrictEqual(existing.arrivals, next.arrivals)
     || !isDeepStrictEqual(existing.areas, next.areas) || !isDeepStrictEqual(existing.unkeyedAreas, next.unkeyedAreas);
   const result = adopt(state, candidate, clock, basis, { forecasts, observations, fresh, cancelSubject: candidate.cancelled ? candidate.subject : null,
     semantic, changes, target: next, facts: { areaTransitions: transitions, series }, missing: version.missing, notice,
@@ -597,9 +599,12 @@ function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandi
       "info", title, [candidate.stations.slice(0, 3).map((item) => item.name).join(", "), candidate.headline ?? ""]
         .filter((part) => part !== "").join(" / ") || title, candidate.infoRank === 2), now, notice) : [];
   const observations = index < 0 ? [...state.observations, next] : state.observations.map((item, at) => at === index ? next : item);
-  return adopt(state, candidate, clock, basis, { forecasts: state.forecasts, observations, fresh,
+  // P4-TSW-AC04 (7): 予報区に見える字が変わった時だけ、予報の表示の変化に積む。
+  const informed = forecast == null ? undefined : receiveArrivals(state.forecasts, forecast, candidate);
+  const arrived = forecast != null && informed != null && !isDeepStrictEqual(shown(forecast).areas, shown(informed).areas);
+  return adopt(state, candidate, clock, basis, { forecasts: informed == null ? state.forecasts : state.forecasts.map((item) => item === forecast ? informed : item), observations, fresh,
     cancelSubject: candidate.cancelled && next.source === candidate.source ? candidate.subject : null,
-    semantic: touched || existing?.effective !== next.effective, changes: [[existing, next, candidate.cancelled ? "cancelled" : late ? "expired" : "ended"]], target: next, facts: {}, missing, notice,
+    semantic: touched || existing?.effective !== next.effective || arrived, changes: [[existing, next, candidate.cancelled ? "cancelled" : late ? "expired" : "ended"], ...arrived ? [[forecast, informed] as const] : []], target: next, facts: {}, missing, notice,
     emergency: false });
 }
 
@@ -1087,6 +1092,13 @@ function unreadableOf(row: Fields, allowed: boolean): Readonly<{ unreadable?: Un
   const mark = allowed ? readUnreadableMark(row.unreadable, UNREADABLE_SITES) : null;
   return mark == null ? null : { unreadable: mark };
 }
+function informedArrival(value: unknown): TsunamiInformedArrival | null {
+  const row = record(value), first = record(row?.firstHeight);
+  if (row == null || !text(row.code) || !/^\d{3}$/.test(row.code) || !finite(row.controlDateTimeMs) || new Date(row.controlDateTimeMs).getTime() !== row.controlDateTimeMs) return null; // Date の値だけ（P4-TSW-RES-03 の 17 桁の前提）
+  if (row.firstHeight === null) return { code: row.code, controlDateTimeMs: row.controlDateTimeMs, firstHeight: null };
+  return first == null || !textOrNull(first.arrivalTimeRaw) || !textOrNull(first.condition) ? null
+    : { code: row.code, controlDateTimeMs: row.controlDateTimeMs, firstHeight: { arrivalTimeRaw: first.arrivalTimeRaw, condition: first.condition } };
+}
 function forecastSubject(value: unknown): TsunamiForecastSubject | null {
   const row = record(value);
   const operation = operationOf(row?.operation), source = reportRef(row?.source);
@@ -1106,9 +1118,12 @@ function forecastSubject(value: unknown): TsunamiForecastSubject | null {
   const unconfirmed = unconfirmedOf(row, row.subject, operation);
   const notice = "notice" in row ? readNoticeMark(row.notice) : undefined;
   const unreadable = unreadableOf(row, effective !== "cancelled"), comment = row.warningComment;
+  // P4-TSW-AC04 (8): VTSE51 から受けた到達の字は有効な記録だけが持つ。欄の無い前の保存はそのまま読む。
+  const arrivals = "arrivals" in row ? list(row.arrivals, informedArrival) : undefined;
+  if (arrivals === null || arrivals != null && (effective !== "active" || !unique(arrivals.map((item) => item.code)))) return null;
   if (unconfirmed === "invalid" || notice === null || unreadable == null || comment !== undefined && (typeof comment !== "string" || comment === "" || comment.length > 4096 || effective !== "active")) return null;
   return { subject: row.subject, eventId: row.eventId, operation, source, effective, areas, unkeyedAreas, retainUntil: row.retainUntil,
-    ...mark == null ? {} : { unavailable: mark }, ...unconfirmed == null ? {} : { unconfirmed }, ...notice == null ? {} : { notice }, ...unreadable, ...comment === undefined ? {} : { warningComment: comment } };
+    ...mark == null ? {} : { unavailable: mark }, ...unconfirmed == null ? {} : { unconfirmed }, ...notice == null ? {} : { notice }, ...unreadable, ...comment === undefined ? {} : { warningComment: comment }, ...arrivals == null ? {} : { arrivals } };
 }
 function station(value: unknown): TsunamiStation | null {
   const row = record(value), first = record(row?.firstHeight), max = record(row?.maxHeight), revision = record(row?.revision);
@@ -1208,6 +1223,7 @@ function persisted(value: unknown): PersistedTsunamiUnit | null {
   }
   // P3-UM-AC16 (3)(c)（AC03 (1) の数え方）。
   if (intents.length > PENDING_ITEMS || listBytes(intents) + reserve(intents) > PENDING_BYTES
+    || (["normal", "training", "test"] as const).some((operation) => arrivalsTotal(forecasts, operation) > ARRIVALS_LIMIT)
     || generationBytes(forecasts, observations, intents, { failureMarks, unreadableNotices }) > GENERATION_LIMIT || rawTotal(forecasts, observations) > RAW_BUDGET) return null;
   return { schemaVersion: SCHEMA, forecasts, observations, intents, failureMarks, unreadableNotices };
 }
@@ -1215,7 +1231,7 @@ function persisted(value: unknown): PersistedTsunamiUnit | null {
 const cleanPersistence: PersistenceStatus = { kind: "saved", currentGeneration: 0, savedGeneration: 0,
   savedCapturedAt: null, savedAckAt: null, dirtySince: null };
 const tsunamiUnitCodec: TsunamiUnitCodec = {
-  schemaVersion: SCHEMA, maxEnvelopeBytes: GENERATION_LIMIT, // P3-VM-AC05・AC06（修正波 3）: 保存 1 世代の上限。旧い版の一覧は持たない（P3-MIG-AC01・AC02: 前の版の保存は名前を変えて残る、P4-CHECKPOINT-UNREADABLE-001）
+  schemaVersion: SCHEMA, maxEnvelopeBytes: GENERATION_LIMIT + 3 * ARRIVALS_LIMIT, // P4-TSW-RES-03: 3 つの運用区分の到達の字の分は、保存を書く所の最後の守りにだけ足す。 P3-VM-AC05・AC06（修正波 3）: 保存 1 世代の上限。旧い版の一覧は持たない（P3-MIG-AC01・AC02: 前の版の保存は名前を変えて残る、P4-CHECKPOINT-UNREADABLE-001）
   // state は reducer が上限の内側で作るので、encode は保存 field だけを並べる（contentRevision・persistence は保存しない）。
   encode: (state) => ({ schemaVersion: SCHEMA, forecasts: state.forecasts, observations: state.observations, intents: state.intents,
     failureMarks: state.failureMarks, unreadableNotices: state.unreadableNotices }),
@@ -1358,4 +1374,40 @@ function closedView(observations: readonly TsunamiObservationSubject[]): Tsunami
   const of = (operation: Operation) => ({ items: all[operation].slice(0, 4).map(({ eventId, family, closedAt }) => ({ eventId, family, closedAt })),
     omitted: Math.max(0, all[operation].length - 4) });
   return { normal: of("normal"), training: of("training"), test: of("test") };
+}
+
+// ---- P4-TSUNAMI-WIRE-001（発注 2）: VTSE51 から受けた到達の字（P4-TSW-AC04） ----
+function arrivalsBytes(value: TsunamiForecastSubject): number {
+  return value.arrivals == null ? 0 : ',"arrivals":'.length + bytes(value.arrivals);
+}
+// P4-TSW-RES-03: 上限に数える量。取消は残した時刻を書き換えるので、時刻は Date.parse の値の最長 17 桁で数える（実の桁で数えると、上限ちょうどの記録が取消で伸びて読み戻せない）。
+function arrivalsReserved(value: TsunamiForecastSubject): number {
+  return (value.arrivals ?? []).reduce((sum, item) => sum + 17 - String(item.controlDateTimeMs).length, arrivalsBytes(value));
+}
+function arrivalsTotal(forecasts: readonly TsunamiForecastSubject[], operation: Operation): number {
+  return forecasts.reduce((sum, item) => item.operation === operation ? sum + arrivalsReserved(item) : sum, 0);
+}
+// 採った VTSE41 より新しい VTSE51 の字だけを引き継ぐ（同じ時刻なら VTSE41 の字、AC04 (1)）。区域の集まりは問わない（後の VTSE41 にまた出うる）。
+function keptArrivals(existing: TsunamiForecastSubject | null, source: ReportRef): Pick<TsunamiForecastSubject, "arrivals"> {
+  const arrivals = (existing?.arrivals ?? []).filter((item) => item.controlDateTimeMs > Date.parse(source.controlDateTimeRaw));
+  return arrivals.length === 0 ? {} : { arrivals };
+}
+// 採った VTSE51 の到達の字か取消を、有効な予報の記録に当てる。変わらなければ undefined。読めない時刻は NaN で、どの比べも false になり字を受けない。
+function receiveArrivals(forecasts: readonly TsunamiForecastSubject[], forecast: TsunamiForecastSubject, candidate: ObservationCandidate): TsunamiForecastSubject | undefined {
+  if (candidate.family !== "VTSE51" || forecast.effective !== "active") return undefined;
+  const at = Date.parse(candidate.source.controlDateTimeRaw), held = forecast.arrivals ?? [];
+  if (candidate.cancelled) {
+    // AC04 (5): 取消の時刻を残し、取消の記録の回収の後に取り消した報がまた届いても数えない。時刻の読めない取消は全部を外し、外した字の時刻を残す。
+    const arrivals = held.map((item) => item.controlDateTimeMs > at ? item
+      : { code: item.code, controlDateTimeMs: Number.isNaN(at) ? item.controlDateTimeMs : at, firstHeight: null });
+    return held.length === 0 ? undefined : { ...forecast, arrivals };
+  }
+  const issued = Date.parse(forecast.source.controlDateTimeRaw), codes = new Set(forecast.areas.map((area) => area.code));
+  const next = new Map(held.map((item) => [item.code, item]));
+  for (const { code, firstHeight } of candidate.arrivals)
+    if (codes.has(code) && at > (next.get(code)?.controlDateTimeMs ?? issued)) next.set(code, { code, controlDateTimeMs: at, firstHeight });
+  if (next.size === 0 || held.length === next.size && held.every((item) => next.get(item.code) === item)) return undefined;
+  const informed = { ...forecast, arrivals: [...next.values()] };
+  // AC04 (8): 越える VTSE51 からは 1 区域も受けない（前に受けた字は残る）。
+  return arrivalsTotal(forecasts, forecast.operation) - arrivalsReserved(forecast) + arrivalsReserved(informed) > ARRIVALS_LIMIT ? undefined : informed;
 }

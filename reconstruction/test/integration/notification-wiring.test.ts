@@ -309,8 +309,9 @@ function crowdTsunami(state: TsunamiUnitState, slack: number): TsunamiUnitState 
   const subject = "normal/VTSE41/20990101009999";
   const pad = (name: string): TsunamiUnitState => ({ ...state, forecasts: [...state.forecasts, { ...template, subject, eventId: "20990101009999",
     source: { ...template.source, subject }, areas: template.areas.map((area) => ({ ...area, name: area.name + name })) }] });
-  const crowded = pad("x".repeat(tsunamiUnitCodec.maxEnvelopeBytes! - slack - size(pad(""))));
-  expect(size(crowded)).toBe(tsunamiUnitCodec.maxEnvelopeBytes! - slack);
+  const limit = tsunamiUnitCodec.maxEnvelopeBytes! - 196_608; // 津波情報から受けた到達の字の分は、受理の上限に入らない（P4-TSW-RES-03）
+  const crowded = pad("x".repeat(limit - slack - size(pad(""))));
+  expect(size(crowded)).toBe(limit - slack);
   return crowded;
 }
 async function ccRuntime(channels: Channels, start: ClockReading, config?: Awaited<ReturnType<typeof settings>>) {

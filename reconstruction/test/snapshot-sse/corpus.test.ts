@@ -28,6 +28,10 @@ const cases = [
   { ref: "expected:O09:12", file: "77_01_01_240613_VXSE45", type: "VXSE45", at: 1713363297001,
     key: "eew", subject: "normal/VXSE45/20240417231454", time: "2024-04-17T23:14:57+09:00",
     severity: "forecast", areas: { eewArea: 0 } },
+  // P4-TSW-AC05 (6): 気象の要約の特別警報（sequences.json に無い 1 通。土砂は P4-DV-T01 が見る）。
+  { ref: "P4-TSW-AC05 大雨特別警報", file: "18_00_01_260830_VPWW55_fukui_L5", type: "VPWW55", at: 1788040261000,
+    key: "weatherCurrent", subject: "normal/area/18", time: "2026-08-30T06:51:00+09:00",
+    severity: "specialWarning", areas: { prefecture: 1, primary: 1, municipalityGroup: 3, municipality: 9 } },
 ] as const;
 
 async function begin(at: number) {

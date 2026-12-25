@@ -152,6 +152,9 @@ describe("P4-DW-T03 acceptance: the area rule", () => {
     expect(result.snapshot.current.tsunami.wire.composites[0].forecast).toEqual([["100", "warning"]]);
     const composite = result.snapshot.current.earthquake.wire.composites[0];
     expect(composite).toEqual({ areas: [["0110100", 5]], unknownAreas: 1 });
+    // P4-TSW-AC05 (6): 「6弱以上」（To が over）の区域は、下の値の段 7 で塗る（震度 7 の区域は P4-EEW2-T01 の並びが見る）。
+    const openEnded = eewStep(emptyEew(), eewXml({ eventId: eewId(2), at: AT, areas: [["632", "6-", "over"]] }));
+    expect(projected(await wire({ eew: openEnded.state }, openEnded.displayChanges, null)).snapshot.current.eew.wire.composites).toEqual([[["632", 7]]]);
     // 復元の後の view からも同じ結果（保存の中身から作り直した state を、起動の追加として渡す）。
     const restored = (payload: JsonValue) => { const value = tsunamiUnitCodec.decode(payload); if (value.kind !== "restored") throw new Error("restore"); return value.state; };
     const tsunamiBack = reduceTsunamiUnit(emptyTsunami(), { kind: "restore", persisted: (() => { const r = restored(JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(tsunami.state)))); return tsunamiUnitCodec.encode(r); })(), clock: clock(Date.parse(AT) + 2000) });
@@ -220,6 +223,36 @@ describe("P4-TSW-T03 acceptance: the tsunami heights keep the wording of the tel
     const attributes = ['condition="1.2m以上"', 'description="１．２ｍ以上"'];
     const mixed = observation({ at: AT, serial: 1, stations: ["21001", "21002"].map((code) => ({ code, height: "1.2" })) }).replace(/unit="m">/g, () => `unit="m" ${attributes.shift()}>`);
     expect((await observed(receiveTsunami(emptyTsunami(), decodeXml(mixed, "VTSE51"), clock(Date.parse(AT) + 1000)), null)).iwate).toEqual({ v: "1.2", desc: "１．２ｍ以上", ...no });
+  });
+});
+
+// 受入条件 P4-TSW-AC04・AC05 (2)（津波の到達を津波情報からも受ける。続けて届いた時に前の報の値が残らない）。
+describe("P4-TSW-T04 acceptance: the arrivals follow VTSE51 while the rest stays with VTSE41", () => {
+  it("updates only the arrivals at 11_10 and every value at 11_11, on one projection state", async () => {
+    let unit = emptyTsunami(), state: Parameters<typeof wire>[2] = null;
+    const publish = async (file: string, family: "VTSE41" | "VTSE51", time: string) => {
+      const step = receiveTsunami(unit, decodeTsunami(file, family), clock(Date.parse(time)));
+      const result = projected(await wire({ tsunami: step.state }, step.displayChanges, state));
+      unit = step.state;
+      state = result.state;
+      const { forecasts: [sent], composites } = result.snapshot.current.tsunami.wire, rows = new Map(sent.rows.map((row) => [row.c, row]));
+      const change = step.displayChanges.find((item) => item.subject === "normal/VTSE41/20110311144640")?.after;
+      return { sent, forecastPaint: composites[0].forecast, first: ["201", "220"].map((code) => rows.get(code)?.first.cond?.text ?? rows.get(code)?.first.raw), notices: step.intents.map((item) => item.subject),
+        rest: sent.rows.map(({ first: _first, ...row }) => row), names: [Object.keys(sent), change?.unit === "U-T" && change.current != null ? Object.keys(change.current) : null, Object.keys(toTsunamiView(unit).forecasts[0])], height: rows.get("210")?.h?.desc };
+    };
+    const first = await publish("32-39_11_09_250206_VTSE41", "VTSE41", "2011-03-11T15:00:01+09:00");
+    expect([first.first, first.height, first.sent.unread]).toEqual([["2011-03-11T15:30:00+09:00", "津波到達中と推測"], "５ｍ", false]); // 読めた報に「読めず」を付けない（P4-TSW-AC05 (5)）
+    const second = await publish("32-39_11_10_250206_VTSE51", "VTSE51", "2011-03-11T15:01:56+09:00");
+    expect(second.first).toEqual(["第１波の到達を確認", "第１波の到達を確認"]);
+    expect([second.rest, second.sent.reportTime, second.forecastPaint, second.names]).toEqual([first.rest, "2011-03-11T15:00:00+09:00", first.forecastPaint, first.names]);
+    expect(new Set(second.notices)).toEqual(new Set(["normal/tsunamiObservation:VTSE51/20110311144640"]));
+    const third = await publish("32-39_11_11_250206_VTSE41", "VTSE41", "2011-03-11T15:12:01+09:00");
+    // 期待は 11_11 だけを初めて公開した時の値（前の 2 通を受けていない）。行の数と岩手県の高さは電文の字。
+    unit = emptyTsunami();
+    state = null;
+    const alone = await publish("32-39_11_11_250206_VTSE41", "VTSE41", "2011-03-11T15:12:01+09:00");
+    expect([third.sent.rows, third.sent.reportTime, third.forecastPaint, third.height]).toEqual([alone.sent.rows, "2011-03-11T15:12:00+09:00", alone.forecastPaint, "１０ｍ超"]);
+    expect(third.sent.rows).toHaveLength((fixture("32-39_11_11_250206_VTSE41").match(/<LastKind>/g) ?? []).length);
   });
 });
 
@@ -315,6 +348,18 @@ describe("P4-DW-T04 acceptance: one card per EventID, refill, expiry and evictio
     const wired = projected(await wire({ eew: warning.state }, [...forecast.displayChanges, ...warning.displayChanges], null)).snapshot.current.eew.wire;
     expect(wired.cards.map((card) => [card.letter, card.warning, "rows" in card ? card.rows.length : -1])).toEqual([["A", true, 2]]);
     expect(wired.omitted).toBe(0);
+    // P4-TSW-AC05 (1): 予報 → 5強の警報 → 6強の続報を 1 通ずつ公開する。3 通目でカードの震度・発表時刻・塗りが 3 通目の値になる（合成）。
+    const seen: unknown[] = [];
+    let unit = emptyEew(), previous: Parameters<typeof wire>[2] = null;
+    for (const [seconds, family, level] of [[1, "VXSE45", "4"], [3, "VXSE43", "5+"], [6, "VXSE45", "6+"]] as const) {
+      const step = eewStep(unit, eewXml({ eventId: eewId(1), at: at(seconds), serial: seconds, family, areas: [["622", level, level]] }), family);
+      const result = projected(await wire({ eew: step.state }, step.displayChanges, previous));
+      unit = step.state;
+      previous = result.state;
+      const { cards: [card], composites } = result.snapshot.current.eew.wire;
+      seen.push(["rows" in card ? card.rows.map((row) => [row.c, row.f, row.t]) : null, Date.parse(card.reportTime ?? ""), composites[0]]);
+    }
+    expect(seen).toEqual(([[1, 4], [3, 6], [6, 8]] as const).map(([seconds, level]) => [[["622", level, level]], Date.parse(at(seconds)), [["622", level]]]));
   });
 
   it("keeps a cancel card on its slot, so the waiting reports keep waiting", async () => {

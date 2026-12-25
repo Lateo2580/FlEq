@@ -140,6 +140,7 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     expect("headline" in JSON.parse(JSON.stringify(floodUnitCodec.encode(first.state))).currents[0]).toBe(false);
     // 流量の観測所は discharge。VXSU は series を持たず times・values が空、基準水位は旧称の段で引く。
     expect(active(recordOf(send(emptyState(), F.discharge).state))!.stations.map((item) => item.measurement)).toEqual(["discharge", "discharge", "discharge"]);
+    expect(active(recordOf(send(emptyState(), F.discharge).state))!.stations[0]).toMatchObject({ values: [143, 144.8, 145, 144.8, 144.9, 144.8, 144.8], levels: [2, 3, 4, 3, 4, 3, 3] }); // P4-TSW-AC05 (4)
     const vxsu = recordOf(send(emptyState(), F.vxsu).state, "normal/VXSU50/8201813100");
     expect([kindsOf(vxsu), active(vxsu)?.areaName, active(vxsu)?.times, active(vxsu)?.stations]).toEqual([[["21", 2, ["82018131"]]], "善川", [], [{
       code: "820181310000081", name: "塩浪", riverCodes: ["82018131"], measurement: "waterLevel", values: [], levels: [],

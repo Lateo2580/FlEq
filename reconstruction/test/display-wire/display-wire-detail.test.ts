@@ -22,7 +22,7 @@ import { toTsunamiView } from "../../src/units/tsunami/tsunami-unit";
 import { toTyphoonView } from "../../src/units/typhoon/typhoon-unit";
 import { eewStep, eewXml, emptyEew, material, projected, wire } from "./display-wire-fixture";
 import { decodeFixture, receive as receiveQuake } from "../seismic-unit/seismic-fixture";
-import { clock } from "../tsunami-unit/tsunami-fixture";
+import { clock, decodeFixture as decodeTsunami, receive as receiveTsunami } from "../tsunami-unit/tsunami-fixture";
 import { emptyState as emptyBriefing, eventId, replaceTag, retime, send as sendBriefing, serial, tick } from "../briefing-unit/briefing-fixture";
 import { vocabItem } from "../../src/view-projector/display-vocab";
 
@@ -169,6 +169,18 @@ describe("P4-DW-T06 acceptance: the detail parts", () => {
     const heading = projected(await wire({ quake: lp.state }, lp.displayChanges, null)).snapshot.current.earthquake.wire.longPeriods[0];
     const opened = ask({ ...seismic, units: { ...seismic.units, "U-Q": lp.state } }, { unit: "U-Q", part: "event", id: heading.ref.id, revision: heading.ref.rev, page: 0 });
     expect(opened).toMatchObject({ kind: "ok", part: "event", id: heading.ref.id, omittedFields: [] });
+  });
+
+  // acceptance: P4-TSW-T04（P4-TSW-AC04 (3)）。津波情報から到達の字を受けた後も、送った予報の値の ref で区域の詳細が開き、同じ字を返す。
+  it("P4-TSW-T04 opens the areas of a forecast whose arrivals came from VTSE51, by the ref that was sent", async () => {
+    const urgent = empty("urgent");
+    const first = receiveTsunami(urgent.units["U-T"]!, decodeTsunami("32-39_11_09_250206_VTSE41", "VTSE41"), clock(Date.parse("2011-03-11T15:00:01+09:00")));
+    const second = receiveTsunami(first.state, decodeTsunami("32-39_11_10_250206_VTSE51", "VTSE51"), clock(Date.parse("2011-03-11T15:01:56+09:00")));
+    const { state } = projected(await wire({ tsunami: first.state }, first.displayChanges, null));
+    const { ref } = projected(await wire({ tsunami: second.state }, second.displayChanges, state)).snapshot.current.tsunami.wire.forecasts[0];
+    const opened = ask({ ...urgent, units: { ...urgent.units, "U-T": second.state } }, { unit: "U-T", part: "areas", id: ref.id, revision: ref.rev, page: 0 });
+    if (opened.kind !== "ok" || opened.part !== "areas" || !("items" in opened)) throw new Error(JSON.stringify(opened));
+    expect(opened.items.map((item) => item.item)).toContainEqual(expect.objectContaining({ code: "201", name: "青森県太平洋沿岸", firstHeight: { arrivalTimeRaw: null, condition: "第１波の到達を確認" } }));
   });
 
   // contractBoundary: P4-BF-T04（P4-BF-AC04 (1)(2)）。発生に隠れた予測の区域は、一覧にも詳細にも画面へ送る値にも無い。

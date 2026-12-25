@@ -506,7 +506,7 @@ RC には21 route がある。以下は全21 route を網羅し、意味の異�
 | `lgObservation` / VXSE62 | M03 | U-Q | D | 長周期の観測、特殊値、EventID、取消、保持期限、intent | RC:155、RF:496–507 |
 | `earthquake` / VXSE51/52/53/61 | M02 | U-Q | 復元対象D、受信cache N | EventIDの観測寄与、取消、24 時間の履歴、地図表示根拠、intent | RC:165、PM:481、`display-sink.ts:268–270` |
 | `tsunami` / VTSE41 | M04 | U-T | D | EventIDごとの警報・区域・種別、取消・解除、出典、intent | RC:171、RF:824–844 |
-| `tsunami` / VTSE51 | M04 | U-T | D | VTSE51のfamily watermarkとstation item、訂正・取消、観測値 | RF:715–743 |
+| `tsunami` / VTSE51 | M04 | U-T | D | VTSE51のfamily watermarkとstation item、訂正・取消、観測値。予報の欄の到達の状態は VTSE41 の記録へ | RF:715–743 |
 | `tsunami` / VTSE52 | M04 | U-T | D | VTSE52の独立family watermarkとstation item、訂正・取消 | RF:715–743 |
 | `nankaiTrough` / 現況を更新するVYSE50/51/52/60 | M05 | U-N | D | `nankai:current`、出典EventID、取消・終了、intent | RC:177、RF:451–460、PM:506–514 |
 | `nankaiTrough` / 説明だけの同型電文 | M05 | U-N | 情報系列D（`P3-UNIT-N-SERIES-001`）、intent D | 情報subjectだけ。現況を更新しない | RF:462–478、PM:516–520 |
