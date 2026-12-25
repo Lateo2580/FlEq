@@ -1617,23 +1617,43 @@ it("P4-TSR-T01 acceptance / P4-TSR-AC01・AC03: a report with one unnamed area k
   // 続報は 30 秒後（元の通知の音の期限 60 秒の内）。
   const lowered = inBody(shifted(nameless(whole), 0.5), (body) => body.replaceAll("<Name>大津波警報：発表</Name><Code>53</Code>", "<Name>津波注意報</Name><Code>62</Code>"));
   expect(recovered(expected.state, lowered)).toEqual([["normal", true], ["normal", true]]);
-  // AC03 (1)・AC06 (13): 候補が世代の上限ちょうどなら引上げの通知を足さず、採用した世代は読み戻せる。字は通知の本文に出ない最後の区域に足す。
-  const candidate = taken(before, nameless(whole), "recovery").state, [record] = candidate.forecasts;
-  const stretched = (item: TsunamiUnitState["forecasts"][number], pad: number) => ({ ...item, areas: item.areas.map((area, at) => at === item.areas.length - 1 ? { ...area, name: area.name + "x".repeat(pad) } : area) });
-  const padded = (pad: number): TsunamiUnitState => ({ ...candidate, forecasts: [stretched(record, pad)] });
+  // AC03 (5)・AC06 (13): 取り直しの採用で足す通知の収め方の表。津波 A の引下げと別の津波 B の大津波警報を一緒に取り直す（引下げ「無」の行は live に待ちが無く、足すのは B だけ）。
+  const other = shifted(whole, 0.5).replaceAll(/<EventID>[^<]*</g, "<EventID>20110311999999<");
+  const both = taken(taken(expected.state, lowered, "recovery").state, other, "recovery").state, last = both.forecasts.length - 1, B = both.forecasts[last].subject;
   const decoded = (state: TsunamiUnitState) => tsunamiUnitCodec.decode(tsunamiUnitCodec.encode(state) as unknown as JsonValue).kind;
   const roomOf = (state: TsunamiUnitState) => GENERATION - (serializedEnvelope({ schemaVersion: tsunamiUnitCodec.schemaVersion, unit: "U-T", generation: 0, capturedAt: 0, payload: withoutArrivals(tsunamiUnitCodec.encode(state)), sha256: "0".repeat(64) }).byteLength
     + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES + state.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0));
-  const room = roomOf(candidate), full = padded(room), raised = adopted(before, full, "2011-03-11T14:49:45+09:00");
-  expect([decoded(padded(room + 1)), decoded(full), decoded(raised), raised.intents]).toEqual(["invalid", "restored", "restored", full.intents]);
-  // AC03 (5)・AC06 (13): 津波 A の引下げと別の津波 B の大津波警報を一緒に取り直し、上限の余りが B の通知の分だけなら、外すのは A の軽い通知だけで、B は鳴る。1 byte 足りなければ B の音から外れる。
-  const other = shifted(whole, 0.5).replaceAll(/<EventID>[^<]*</g, "<EventID>20110311999999<");
-  const both = taken(taken(expected.state, lowered, "recovery").state, other, "recovery").state, last = both.forecasts.length - 1;
-  const told = (pad: number, live = expected.state) => adopted(live, { ...both, forecasts: both.forecasts.map((item, at) => at === last ? stretched(item, pad) : item) }, "2011-03-11T14:49:45+09:00");
-  const levels = (state: TsunamiUnitState) => [decoded(state), ...state.intents.map((item) => [item.subject === both.forecasts[last].subject, item.channel, item.payload.level])];
-  const B = [[true, "desktop", "critical"], [true, "sound", "critical"]], exact = roomOf(told(0, { ...expected.state, intents: [] })); // live に待ちの通知が無ければ、足すのは B の 2 件だけ
-  expect([told(0), told(exact)].map(levels)).toEqual([["restored", ...B, [false, "desktop", "normal"], [false, "sound", "normal"]], ["restored", ...B]]);
-  expect(levels(told(exact + 1)).filter((item) => item === "restored" || item[0] === true)).toEqual(["restored", B[0]]);
+  // 待ちの通知を持つ候補の、世代の余りを spare byte にする。字は通知の本文に出ない最後の区域に足す。
+  const candidate = (intents: readonly TsunamiIntent[], spare: number): TsunamiUnitState => {
+    const pad = "x".repeat(roomOf({ ...both, intents }) - spare);
+    return { ...both, intents, forecasts: both.forecasts.map((item, at) => at !== last ? item
+      : { ...item, areas: item.areas.map((area, index) => index === item.areas.length - 1 ? { ...area, name: area.name + pad } : area) }) };
+  };
+  const quiet: TsunamiUnitState = { ...expected.state, intents: [] };
+  const told = (live: TsunamiUnitState, intents: readonly TsunamiIntent[], spare: number) => adopted(live, candidate(intents, spare), "2011-03-11T14:49:45+09:00");
+  const waiting = Date.parse("2011-03-11T14:49:40+09:00"), WIDE = 100_000;
+  const heavy = (count: number) => intentsOf("normal/VTSE41/20110311000001", count, "critical", waiting);
+  const light = (count: number, length: number) => intentsOf("normal/tsunamiObservation:VTSE51/20110311000001", count, "info", waiting).map((item) => ({ ...item, payload: { ...item.payload, body: "x".repeat(length) } }));
+  const exact = WIDE - roomOf(told(quiet, [], WIDE)); // B の通知・音・印の分
+  const rows: readonly (readonly [string, TsunamiUnitState, readonly TsunamiIntent[], number, readonly unknown[]])[] = [
+    // [列, live, 候補の待ち, 世代の余り, [B, A, 残る警報以上の待ち, 残る軽い待ち]]
+    ["余りが有れば全部", expected.state, [], WIDE, [["desktop:critical", "sound:critical"], ["desktop:normal", "sound:normal"], 0, 0]],
+    ["余り 0（1 巡目）", quiet, [], 0, [[], [], 0, 0]],
+    ["余りが B の分だけ（2 巡目）", expected.state, [], exact, [["desktop:critical", "sound:critical"], [], 0, 0]],
+    ["B の組に 1 byte 足りない", quiet, [], exact - 1, [["sound:critical"], [], 0, 0]],
+    ["件数と世代が重なる（3 巡目）", quiet, [...heavy(126), ...light(1, 4_096)], 0, [["desktop:critical", "sound:critical"], [], 126, 0]],
+    ["世代だけが詰まる。退くのは要る数だけ", quiet, [...heavy(9), ...light(2, 4_096)], 0, [["desktop:critical", "sound:critical"], [], 9, 1]],
+    ["軽い待ちが退いても音だけ", quiet, light(1, 600), 0, [["sound:critical"], [], 0, 0]],
+    ["待ちの byte が詰まる", quiet, light(1, 130_000), WIDE, [["desktop:critical", "sound:critical"], [], 0, 0]],
+    ["警報以上の待ちは退かない（世代）", quiet, heavy(10), 0, [[], [], 10, 0]],
+    ["警報以上の待ちは退かない（件数）", quiet, heavy(127), WIDE, [["sound:critical"], [], 127, 0]],
+    ["入らない時は軽い待ちも残す", quiet, [...heavy(9), ...light(1, 1)], 0, [[], [], 9, 1]],
+  ];
+  expect(decoded(candidate([], -1))).toBe("invalid");
+  for (const [name, live, intents, spare, wanted] of rows) {
+    const state = told(live, intents, spare), of = (subject: string) => state.intents.filter((item) => item.subject === subject).map((item) => `${item.channel}:${item.payload.level}`);
+    expect.soft([decoded(candidate(intents, spare)), decoded(state), [of(B), of(SUBJECT), of(heavy(1)[0].subject).length, of(light(1, 1)[0].subject).length]], name).toEqual(["restored", "restored", wanted]);
+  }
 });
 
 it("P4-TSR-T02 acceptance / P4-TSR-AC02・AC03: an empty or absent kind code is read from the kind name, and no notice has an empty title", async () => {

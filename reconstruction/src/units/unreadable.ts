@@ -258,7 +258,7 @@ function readUnreadableMark(value: unknown, sites: ReadonlySet<string>, listSite
 
 // ---- 比べから外す（AC04、P3-UM-D-COMPARE=A。使うのは通知を作るかの判定だけ、Q-UM-PRECHECK-2 (8)(d)） ----
 
-// 欄の値の digest（notice-mark.ts の fragmentKey と同じ作り、AC04 (1)）。
+// 欄の値の digest（AC04 (1)）。
 const valueKey = (value: unknown): string => createHash("sha256").update(JSON.stringify(value) ?? "null").digest("hex").slice(0, 16);
 // (i) 1 つの値の欄は keys のどれかの part が今の版の印にあれば読めない欄。(ii) 一覧の欄は list の site の part があれば読めない要素のある版。
 type CompareColumn = Readonly<{ keys: readonly (readonly [site: string, scope?: string])[]; before: unknown; after: unknown }>

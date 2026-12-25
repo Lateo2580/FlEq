@@ -191,7 +191,7 @@ function intentsFor(source: ReportRef, transition: TsunamiIntent["transition"], 
 }
 
 // P3-C5-REPLACEMENT=A と Q-NOTICE.capacity。置換は同じ subject・channel で同群以上の pending だけ、取消は subject の全 pending。lowered（区分の最大が直前の記録より下がった報の subject）は、新しい intent が容量で入るかによらず、その subject の緊急群の pending を外す（P3-C5-REPLACEMENT の ruling、作者の裁定 2026-10-29「保存待ちの古い音を残さない」。r1 の統合担当の決め）。
-function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[], cancelSubject: string | null, sounding = false, lowered: string | null = null):
+function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[], cancelSubject: string | null, sounding = false, lowered: string | null = null, room = Infinity):
   Readonly<{ intents: readonly TsunamiIntent[]; admitted: readonly TsunamiIntent[]; dropped: number }> {
   const pending = current;
   const superseded = new Set(cancelSubject == null ? [] : pending.filter((item) => item.subject === cancelSubject));
@@ -212,7 +212,7 @@ function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[
     const out: TsunamiIntent[] = [];
     // 予約込みの byte は初回に数え、退去のたびに 1 件分を引く（受理 1 回を O(pending) に保つ、P3-IUR-RES-03）。
     let count = values.length, size = listBytes(values) + reserve(values);
-    const fits = () => count <= PENDING_ITEMS && size <= PENDING_BYTES;
+    const fits = () => count <= PENDING_ITEMS && size <= Math.min(PENDING_BYTES, room);
     if (!fits()) {
       // 下位群だけを A7 の選択順の逆（期限・生成時刻・ID の遅い順）で必要数だけ退去する。同群以上は退去しない。
       const lower = kept.filter((item) => groupRank(item) > rank).sort((left, right) => right.expiresAt - left.expiresAt
@@ -914,13 +914,13 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
     if (level == null || noticed(subject.notice, versionDigest(subject.source), noticeKind("updated"))) continue;
     if (best == null || LEVELS.indexOf(level) > LEVELS.indexOf(best.level)) best = { subject, level, names, kinds };
   }
-  const raisedRecord: TsunamiForecastSubject | undefined = best?.subject, lowered = loweredNotice(live, candidate, raisedRecord?.subject, now), fresh: TsunamiIntent[] = [];
+  const raisedRecord: TsunamiForecastSubject | undefined = best?.subject, lowered = loweredNotice(live, candidate, raisedRecord?.subject, now), raised: TsunamiIntent[] = [], unread: TsunamiIntent[] = [];
   if (best != null) {
     const { subject, level } = best;
     const at = jstClock(subject.source.reportDateTimeRaw);
     const payload = payloadOf(subject.operation, level, `${forecastTitle(subject, true)}（${at} 発表）`,
       `${best.kinds.join("・")} / ${best.names.slice(0, 3).join(", ")}`, false);
-    fresh.push(...intentsFor(subject.source, "updated", { ...payload, reportDateTime: subject.source.reportDateTimeRaw, recovered: true }, now,
+    raised.push(...intentsFor(subject.source, "updated", { ...payload, reportDateTime: subject.source.reportDateTimeRaw, recovered: true }, now,
       { mark: subject.notice, version: versionDigest(subject.source) }, level === "warning" || level === "critical"));
   }
   if (unreadable != null) {
@@ -931,18 +931,20 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
       reportDateTimeRaw: received, controlDateTimeRaw: "", serialRaw: "", infoTypeRaw: "発表" };
     const payload = payloadOf(operation, "info", "津波の情報（読めない報）を受信", `受信 ${jstClock(received)}。内容を読めませんでした`, false);
     for (const channel of operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const)
-      fresh.push({ id: `U-T:${subject}:recovery:${recoveryId}:${channel}`, unit: "U-T", subject, operation, source, transition: "activated", channel,
+      unread.push({ id: `U-T:${subject}:recovery:${recoveryId}:${channel}`, unit: "U-T", subject, operation, source, transition: "activated", channel,
         payload, createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
         ...freshState("U-T", operation) });
   }
-  if (lowered != null) fresh.push(...lowered.intents); let adopted = candidate; const taken: TsunamiIntent[] = []; // N4 は H27 と読めない報の後に収容する（枠の境で、先に足した N4 が H27 を拒ませない。r1）
-  // P4-TSR-AC03 (5)・AC06 (13): 先の物（引上げ・読めない報・今の段の順）から 1 件ずつ量り、世代の上限を越える物だけを外す。まとめて外すと、軽い通知のせいで大津波警報の引上げが鳴らない。量らないと、読み戻せない世代を保存する。
-  for (const item of fresh) { const notices = admit(candidate.intents, [...taken, item], null, true);
-    const marks = new Map(notices.admitted.map((entry) => [entry.subject, entry.transition] as const)); // P3-NL-AC02 (3): 引上げ（H27）と今の段の音（N4）の版と種類を系列の印に足す（読めない報は系列の印を持たない）
-    const forecasts = candidate.forecasts.map((value) => { const transition = value === raisedRecord || value === lowered?.subject ? marks.get(value.subject) : undefined;
-      return transition == null ? value : { ...value, notice: markNotice(value.notice, versionDigest(value.source), noticeKind(transition)) }; });
-    if (notices.admitted.length > taken.length && generationBytes(forecasts, candidate.observations, notices.intents, candidate) <= GENERATION_LIMIT) { adopted = { ...candidate, forecasts, intents: notices.intents }; taken.push(item); }
-  } return adopted;
+  let adopted = candidate; // P4-TSR-AC03 (5)・AC06 (13): 候補はもう決まっていて断れないので、通知の側を上限に合わせる。live の受信と違い、世代の残りも admit の上限に渡す（渡さないと、世代だけが詰まった時に軽い待ちが退かず、大津波警報が鳴らない）。
+  for (const group of [raised, unread, lowered?.intents ?? []]) for (const batch of [group, ...group.map((item) => [item]).reverse()]) { // 引上げ・読めない報・今の段の順に、通知と音の組。組が入らない時だけ、音、通知の順に 1 件ずつ
+    if (batch.length === 0) break;
+    const forecasts = adopted.forecasts.map((value) => value.subject !== batch[0].subject ? value // P3-NL-AC02 (3): 版と種類を系列の印に足す（読めない報は系列の印を持たない）
+      : { ...value, notice: markNotice(value.notice, versionDigest(value.source), noticeKind(batch[0].transition)) });
+    const room = GENERATION_LIMIT - generationBytes(forecasts, adopted.observations, [], adopted) + 2; // 2: admit は配列の括弧も数える
+    const notices = admit(adopted.intents, batch, null, true, null, room);
+    if (notices.admitted.length === batch.length) { adopted = { ...adopted, forecasts, intents: notices.intents }; if (batch === group) break; }
+  }
+  return adopted;
 }
 
 // ---- codec（I-U-T.persisted・I-U-T.decode、唯一の TsunamiUnitCodec） ----

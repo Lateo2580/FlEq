@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "aaf40fa7a4684615832f40307c362ada039677d6fac2c4f9fe72c3637d130e78",
+    "sha256": "63efe9f7ba0a1d2ed6729229d5e5afe89183e1c18bc21d0e0074918991228400",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -142,6 +142,7 @@
       "reconstruction/contracts/p3-volcano-unit.types.ts",
       "reconstruction/contracts/p2-weather-current-unit.types.ts",
       "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/src/units/unreadable.ts（無くなった関数の名前を引くコメントだけ）",
       "reconstruction/src/units/pending.ts",
       "reconstruction/src/domains/tsunami/tsunami.ts",
       "reconstruction/src/domains/eew/eew.ts",
