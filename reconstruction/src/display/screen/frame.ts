@@ -1,9 +1,9 @@
 // P4-DISPLAY-SHELL-001（S0）描く値を返す純粋な関数（Q-PWT3-ROWS-FN）。DOM はこの値だけを描く（P4-DS-AC08）。
 
 import type {
-  ShellCard, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMiddle, ShellRect, ShellRow, ShellState,
+  ShellCard, ShellCardForm, ShellCardSource, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMiddle, ShellRect, ShellRow, ShellState, ShellText,
 } from "../../../contracts/p4-display-shell.types";
-import type { ShellPart } from "../../../contracts/p4-shell-types.types";
+import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell } from "./layout.js";
 import { clockText } from "./time.js";
@@ -12,20 +12,73 @@ import { LAYOUT } from "./tokens.js";
 const EEW_LIMIT = 6;
 const STATUS_UNSUPPORTED = "受け取った情報を表示できません";
 const STATUS_DETAIL_FAILED = "詳細を表示できません";
+const statusCardFailed = (titles: readonly string[]): string => `表示できない情報があります（${titles.join("・")}）`; // P4-SCF-D-WORD
+
+// ---- 返ったカードの形の確かめ（P4-SCF-AC03）。合わない最初の欄の名前を返し、型のとおりなら null。形の誤りを後の比べや描画の例外にしない ----
+// 欄の表は型の欄の全部を持つ（型に欄を足して確かめを足し忘れると、コンパイラが止める）。費用はカードの行と字の数に比例
+type Check = (value: unknown) => string | null;
+const is = (ok: (value: unknown) => boolean): Check => (value) => (ok(value) ? null : "");
+const oneOf = (...values: readonly unknown[]): Check => is((value) => values.includes(value));
+const orNull = (check: Check): Check => (value) => (value === null ? null : check(value));
+function fields<T>(checks: Readonly<Record<keyof T, Check>>): Check {
+  const entries = Object.entries<Check>(checks);
+  return (value) => {
+    if (typeof value !== "object" || value === null) return "";
+    for (const [name, check] of entries) { const wrong = check(Reflect.get(value, name)); if (wrong != null) return `.${name}${wrong}`; }
+    return null;
+  };
+}
+// 型の絞り込みにしない（登録の返り値の型を any の並びに替えないため）
+const isList = (value: unknown): boolean => Array.isArray(value);
+const list = (check: Check, min = 0): Check => (value) => {
+  if (!Array.isArray(value) || value.length < min) return "";
+  for (const [i, item] of value.entries()) { const wrong = check(item); if (wrong != null) return `[${i}]${wrong}`; }
+  return null;
+};
+const isString = is((value) => typeof value === "string"), isNumber = is(Number.isFinite), isHeight = is((value) => typeof value === "number" && Number.isFinite(value) && value >= 0);
+const isText = fields<ShellText>({ kind: oneOf("text"), text: isString, token: orNull(isString) });
+const isGroup = fields<ShellGroup>({ kind: oneOf("group"), token: orNull(isString), texts: list(isText) });
+const isPart: Check = (value) => (typeof value === "object" && value !== null && Reflect.get(value, "kind") === "group" ? isGroup : isText)(value);
+const isRow: Check = fields<ShellRow>({ id: orNull(isString), height: isHeight, token: orNull(isString), texts: list(isPart), continuation: (value) => isRows(value) });
+const isRows = list(isRow);
+const isCard = fields<ShellCard>({
+  id: is((value) => typeof value === "string" && value !== ""), column: oneOf("left", "right"), place: isNumber, take: isNumber,
+  slot: orNull(is((value) => typeof value === "number" && Number.isInteger(value) && value >= 0)), mayHide: oneOf(true, false), token: orNull(isString),
+  inner: orNull(list(isRows, 1)), report: oneOf(null, "forecast", "warning", "cancel"), cancelHeight: orNull(isHeight),
+  forms: list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber })),
+  opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })),
+});
+// 描く形が 1 つも無いカードと、前に採ったカードと同じ id のカードも作れなかったカードにする（AC03 (1)(2)。drawCards は id ごとに要素が 1 つ）
+const cardFault = (card: ShellCard, ids: ReadonlySet<string>): string | null =>
+  isCard(card) ?? (card.forms.length === 0 && (card.slot == null || card.inner == null) ? ".forms" : ids.has(card.id) ? ".id (duplicate)" : null);
 
 // 集め方（screenFrame と shellSync が同じく使う、AC08 (3)）。snapshot が無いか unsupported ならカード無し。
 // source が max を越えて返したら前から max 枚だけを使い、診断を残す（黙って落とさない）。
-function collect(state: ShellClientState, nowMs: number): { cards: ShellCard[]; diagnostics: ShellFrame["diagnostics"] } {
+// 作れなかったカードは出さず、診断を残す（P4-SCF-AC01・AC02）。lostEew は、場所つきのカードを出した登録の作れなかった枚数（場所つきのカードを返す登録は緊急地震速報の 1 つだけ）
+function collect(state: ShellClientState, nowMs: number): { cards: ShellCard[]; lostEew: number; diagnostics: ShellFrame["diagnostics"] } {
   const cards: ShellCard[] = [];
+  const ids = new Set<string>();
+  let lostEew = 0;
   const diagnostics: ShellFrame["diagnostics"][number][] = [];
   const snapshot = state.snapshot;
-  if (snapshot == null || state.unsupported) return { cards, diagnostics };
+  if (snapshot == null || state.unsupported) return { cards, lostEew, diagnostics };
   CARD_SOURCES.forEach((entry, index) => {
-    const returned = entry.source(snapshot, nowMs);
+    let returned: ReturnType<ShellCardSource>;
+    try { returned = entry.source(snapshot, nowMs); } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: null, error }); return; }
+    if (!isList(returned)) { diagnostics.push({ reason: "cardInvalid", entry: index, index: null, field: "source" }); return; }
     if (returned.length > entry.max) diagnostics.push({ reason: "cardSourceOverMax", entry: index, returned: returned.length, max: entry.max });
-    cards.push(...returned.slice(0, entry.max));
+    let lost = 0, slotted = false;
+    for (const [at, make] of returned.slice(0, entry.max).entries()) {
+      try {
+        const card = make(), field = cardFault(card, ids);
+        if (field == null) { cards.push(card); ids.add(card.id); slotted ||= card.slot != null; continue; }
+        diagnostics.push({ reason: "cardInvalid", entry: index, index: at, field });
+      } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: at, error }); }
+      lost++;
+    }
+    if (slotted) lostEew += lost;
   });
-  return { cards, diagnostics };
+  return { cards, lostEew, diagnostics };
 }
 
 const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
@@ -91,10 +144,12 @@ function paginateMemo(column: ShellColumn, cards: readonly ShellCard[]): ShellCo
 
 function screenFrame(input: ShellFrameInput): ShellFrame {
   const { state, nowMs, shell } = input;
-  const { cards, diagnostics } = collect(state, nowMs);
+  const { cards, lostEew, diagnostics } = collect(state, nowMs);
   const slotted = slotCards(cards);
   const slotNumbers = slotted.map((card) => card.slot ?? 0);
-  const slots = eewSlots(slotted.length, slotNumbers);
+  // 形は作れなかったカードも数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）
+  const eewCount = slotted.length === 0 ? 0 : slotted.length + lostEew;
+  const slots = eewSlots(eewCount, slotNumbers);
   // 場所の列は slot だけで決まり、取消のカードの高さは中身の高さ（P4-EEW2-AC04 (1)）
   const eew: ShellMiddle[] = slotted.map((card, i) => ({ id: card.id, column: slotNumbers[i] < 3 ? "right" : "left", rect: { ...slots[i], h: card.cancelHeight ?? slots[i].h } }));
   const opener = shell.open ? cards.find((card) => card.opened != null) ?? null : null;
@@ -145,12 +200,14 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
       openable: card?.opened != null, under: placement.under, rows, mark: slice?.mark ?? null, token: card?.token ?? null, column: placement.column };
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
-  const status = [...(state.unsupported ? [STATUS_UNSUPPORTED] : []), ...(state.detail?.status === "failed" ? [STATUS_DETAIL_FAILED] : [])];
-  const clock = clockRect(eew.map((slot) => slot.rect));
-  // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）。slot のカードがあるなら snapshot はある
-  const omitted = slotted.length === EEW_LIMIT && state.snapshot != null ? state.snapshot.current.eew.wire.omitted : 0;
+  const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [CARD_SOURCES[item.entry].title])))];
+  const status = [...(state.unsupported ? [STATUS_UNSUPPORTED] : []), ...(failedTitles.length > 0 ? [statusCardFailed(failedTitles)] : []), ...(state.detail?.status === "failed" ? [STATUS_DETAIL_FAILED] : [])];
+  // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
+  const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT) : eew.map((slot) => slot.rect));
+  // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある
+  const omitted = eewCount >= EEW_LIMIT && state.snapshot != null ? state.snapshot.current.eew.wire.omitted : 0;
   return {
-    shell, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, status, more: omitted >= 1 ? moreBox(clock, omitted) : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
+    shell, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, status, more: omitted >= 1 ? moreBox(clock, omitted + lostEew) : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
     pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id), mapTitle: null,

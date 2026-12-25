@@ -16,7 +16,7 @@ const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCar
 const NOW = Date.UTC(2026, 10, 25, 12, 34);
 const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, ...extra });
 const use = (...sources: ShellCardEntry[]) => { registry.list = sources; };
-const cards = (list: readonly ShellCard[], max = list.length): ShellCardEntry => ({ source: () => list, max });
+const from = (source: (snapshot: DisplayWireSnapshot) => readonly ShellCard[], max: number): ShellCardEntry => ({ source: (snap) => source(snap).map((item) => () => item), max, title: "試験" }); const cards = (list: readonly ShellCard[], max = list.length): ShellCardEntry => from(() => list, max);
 const find = (frame: ReturnType<typeof screenFrame>, id: string) => frame.cards.find((item) => item.id === id);
 
 // T06 受入条件（P4-DS-AC03・AC04・AC05・AC08・AC10・AC16）: CARD_SOURCES を作り物に差し替えた screenFrame と shellSync。
@@ -33,13 +33,13 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
   it("(c)(f) ページの番号が多ければ最後のページ、要約の形の分野の包みはそのまま（無発令に替えず）関数へ渡り、カードは関数が返したものだけ", () => {
     const long = card("long", "right", { forms: [form(90, rows(30))] });
     const seen: unknown[] = [];
-    use({ source: (snap) => { seen.push(snap.current.weatherCurrent); return [long]; }, max: 1 });
+    use(from((snap) => { seen.push(snap.current.weatherCurrent); return [long]; }, 1));
     const last = screenFrame(input(live, { page: { left: 0, right: 99 } }));
     expect(last.pageCount.right).toBe(4);
     expect(textOf(find(last, "long")?.rows.at(-1))).toBe("r30");
     expect(seen[0]).toBe(snapshot.current.weatherCurrent);
     expect(seen[0]).toMatchObject({ delivery: "summary" });
-    use({ source: () => [], max: 1 });
+    use(from(() => [], 1));
     expect(screenFrame(input(live)).cards).toEqual([]);
   });
 
@@ -47,7 +47,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     const long = card("long", "right", { place: 0, take: 0, forms: [form(90, rows(30))] });
     const side = card("side", "left", { forms: [form(90, [])] });
     const second = { ...snapshot, sequence: 2 } as DisplayWireSnapshot;
-    use({ source: (snap) => (snap === snapshot ? [long, side] : [side]), max: 2 });
+    use(from((snap) => (snap === snapshot ? [long, side] : [side]), 2));
     const before = screenFrame(input(live, { page: { left: 0, right: 2 } }));
     expect(before.cards.map((item) => item.id).sort()).toEqual(["long", "side"]);
     const after = screenFrame(input({ ...live, snapshot: second }, { page: { left: 0, right: 2 } }));
@@ -57,7 +57,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     // 1 ページ目だけに出るカード（本文の行を持つ形）は、2 ページ目を見ている間に消えても、1 ページ目からも消える
     const first = card("first", "right", { place: 0, take: 0, forms: [form(90, rows(2, 100, "f"))] });
     const flowing = card("flowing", "right", { place: 1, take: 1, forms: [form(90, rows(30))] });
-    use({ source: (snap) => (snap === snapshot ? [first, flowing] : [flowing]), max: 2 });
+    use(from((snap) => (snap === snapshot ? [first, flowing] : [flowing]), 2));
     const viewing = screenFrame(input(live, { page: { left: 0, right: 1 } }));
     expect(viewing.cards.map((item) => item.id)).toEqual(["flowing"]);
     expect(screenFrame(input(live, { page: { left: 0, right: 0 } })).cards.map((item) => item.id).sort()).toEqual(["first", "flowing"]);
@@ -107,7 +107,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
       card("A", "right", { place: placeA, take: placeA, forms: [form(100, rows(2))] }),
       card("B", "right", { place: placeB, take: placeB, forms: [form(100, rows(2))] })];
     let list = make(0, 1);
-    use({ source: () => list, max: 2 });
+    use(from(() => list, 2));
     const first = screenFrame(input(live)), second = screenFrame(input(live));
     expect(find(second, "A")?.rows).toBe(find(first, "A")?.rows);
     expect(find(first, "A")?.rect.y).toBeLessThan(find(first, "B")?.rect.y ?? 0);
@@ -118,7 +118,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
 
   it("(i) max を越えて返す source は前から max 枚だけが描かれ、診断が 1 件残る", () => {
     const three = ["a", "b", "c"].map((id, i) => card(id, "right", { place: i, take: i, forms: [form(100, [])] }));
-    use({ source: () => three, max: 2 });
+    use(from(() => three, 2));
     const frame = screenFrame(input(live));
     expect(frame.cards.map((item) => item.id)).toEqual(["a", "b"]);
     expect(frame.diagnostics).toEqual([{ reason: "cardSourceOverMax", entry: 0, returned: 3, max: 2 }]);
@@ -266,7 +266,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
   const run = (list: () => readonly ShellCard[]) => {
     let shell: ShellState = IDLE;
     let frame = screenFrame(input(live, { shell }));
-    use({ source: () => list(), max: 12 });
+    use(from(() => list(), 12));
     // 受けて描く（main.ts の snapshot の受けと描く 1 回）
     const sync = () => { shell = receiveShell(input(live, { shell })); frame = screenFrame(input(live, { shell })); return shell; };
     // 描く 1 回だけ（状態を変えない）

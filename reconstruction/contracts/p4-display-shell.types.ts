@@ -28,10 +28,10 @@ export type ShellCard = Readonly<{
   report: ShellEewReport | null; cancelHeight: number | null;
   forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null;
 }>;
-// カードの契約が cards.ts に 1 行で登録する関数（計画:227）。分野の包みは要約・取得待ちのまま渡す。
-export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number) => readonly ShellCard[];
-// 登録の 1 行。max はその関数が返すカードの最大の枚数（列のカードの数の上限 K は max の和、P4-DS-D-CARD-BOUND）。
-export type ShellCardEntry = Readonly<{ source: ShellCardSource; max: number }>;
+// カードの契約が cards.ts に 1 行で登録する関数（計画:227）。分野の包みは要約・取得待ちのまま渡す。カードを 1 枚ずつ作る関数の並びを返し、1 枚の例外で同じ登録のほかのカードを止めない（P4-SCF-AC02）。
+export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number) => readonly (() => ShellCard)[];
+// 登録の 1 行。max はその関数が返すカードの最大の枚数（列のカードの数の上限 K は max の和、P4-DS-D-CARD-BOUND）。title は作れなかった時の 1 行に出す、利用者に見せる情報の名前。名前が違う情報は登録を分ける（P4-SCF-D-TITLE）。
+export type ShellCardEntry = Readonly<{ source: ShellCardSource; max: number; title: string }>;
 
 // 列の割りの結果。mark はページの表示（2 ページ以上の列だけ。dots は 7 ページまで、DS-PAGE-11・14）。右の列は cardId のカードの最後の行として、カードの下端に置く（表 §4.4 の c）。
 export type ShellCardSlice = Readonly<{ id: string; rect: ShellRect; form: number; rows: readonly ShellRow[] }>;
@@ -85,17 +85,19 @@ export type ShellDrawCard = Readonly<{
   mark: ShellDrawMark | null; column: ShellColumn;
 }>;
 export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState }>;
-// DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は札の字の並び（unsupported の札、詳細が failed の札の順。AC10 (3)）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
+// DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は札の字の並び（unsupported の札、作れなかったカードがある時の 1 行〔P4-SCF-AC04〕、詳細が failed の札の順。AC10 (3)）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
 export type ShellFrame = Readonly<{
   shell: ShellState;
   clock: Readonly<{ rect: ShellRect; date: string; time: string; sec: string }>; status: readonly string[];
-  // eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで）。時計の件数は eew.length（clockRect の入力）。
+  // eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで。作れなかったカードは入らない、P4-SCF-AC02）。
   cards: readonly ShellDrawCard[]; cover: readonly ShellRect[]; pageCount: Readonly<Record<ShellColumn, number>>; innerPageCount: Readonly<Partial<Record<string, number>>>; eew: readonly string[];
   map: readonly ShellMapPaint[]; marks: readonly ShellMapMark[]; mapTitle: string | null; // P4-MAP-AC07: 札「予測震度」（無ければ null）
-  // 件数の箱（「緊急地震速報 ほか N 件」、DS-LAYOUT-31）。カードが 6 枚で omitted が 1 以上の間だけ、ほかは null（P4-EEW2-AC08 (2)）
+  // 件数の箱（「緊急地震速報 ほか N 件」、DS-LAYOUT-31）。カードが 6 枚（作れなかったカードを含む）で 1 枚以上が出て、omitted が 1 以上の間だけ、ほかは null。N は omitted に作れなかった枚数を足した数（P4-EEW2-AC08 (2)、P4-SCF-AC02 (3)）
   more: Readonly<{ text: string; rect: ShellRect }> | null;
   // 開けるカードを開いた時の矩形（無ければ null）。開く押下で、開いたカードに覆われて新しく下がるカードだけの基準を採る（P4-EEW2-AC07 (2)）
   opened: ShellRect | null;
-  // source が max を越えて返したときの診断（越えるのは source の実装の誤り。前から max 枚を使う、P4-DS-D-CARD-BOUND）。
-  diagnostics: readonly Readonly<{ reason: "cardSourceOverMax"; entry: number; returned: number; max: number }>[];
+  // cardSourceOverMax は source が max を越えて返したとき（越えるのは source の実装の誤り。前から max 枚を使う、P4-DS-D-CARD-BOUND）。
+  // cardThrew と cardInvalid は作れなかったカード（P4-SCF-AC05）。index はその登録の中の番目で、カードを並べる前に失敗した時は null。error は例外の中身、field は型に合わなかった欄の名前
+  diagnostics: readonly (Readonly<{ reason: "cardSourceOverMax"; entry: number; returned: number; max: number }>
+    | Readonly<{ reason: "cardThrew"; entry: number; index: number | null; error: unknown }> | Readonly<{ reason: "cardInvalid"; entry: number; index: number | null; field: string }>)[];
 }>;

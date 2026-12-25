@@ -22,9 +22,9 @@ cpSync(join(repo, "reconstruction/dist/screen/src/display/screen"), modules, { r
 // 右の列のカードの枚数を snapshot の smokeRight から取る
 writeFileSync(join(modules, "cards.js"), `
 const head = (text) => ({ id: null, height: 90, token: null, texts: [{ kind: "text", text, token: "ink" }], continuation: [] });
-const source = (snapshot) => Array.from({ length: snapshot.smokeRight ?? 0 }, (_, i) => ({ id: "r" + i, column: "right", place: i, take: i, slot: null, mayHide: false, opened: null, token: null, inner: null,
+const source = (snapshot) => Array.from({ length: snapshot.smokeRight ?? 0 }, (_, i) => () => ({ id: "r" + i, column: "right", place: i, take: i, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
   forms: [{ head: [head("カード " + i)], body: [], maxPages: null, minBodyRows: 0 }] }));
-const CARD_SOURCES = [{ source, max: 4 }];
+const CARD_SOURCES = [{ source, max: 4, title: "試験" }];
 export { CARD_SOURCES };
 `);
 let main = readFileSync(join(modules, "main.js"), "utf8");
