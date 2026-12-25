@@ -603,7 +603,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     const pending = (state: TsunamiUnitState) => state.intents.filter((item) => item.disposition === "pending")
       .map((item) => `${item.channel}:${item.payload.level}`);
     const continued = send(issued.state, 1, [{ code: "311", kind: "51" }, { code: "312", kind: "51" }]);
-    expect(pending(continued.state)).toEqual(["desktop:warning", "sound:warning"]); // 同じ中身の続報は作らない（P4-NTS-AC10）
+    expect(pending(continued.state)).toEqual(["desktop:warning", "sound:warning", "desktop:normal", "sound:normal"]);
     const raised = send(continued.state, 2, [{ code: "311", kind: "52" }, { code: "312", kind: "51" }]);
     expect(pending(raised.state)).toEqual(["desktop:critical", "sound:critical"]);
     // P3-NL-AC05 (1): 置き換えた pending は intents から外れる（結果は印に残る）。
@@ -1661,8 +1661,8 @@ it("P4-TSR-T02 acceptance / P4-TSR-AC02・AC03: an empty or absent kind code is 
   const first = taken(emptyState(), whole);
   const second = taken(first.state, shifted(inBody(whole, (body) => body.replaceAll("<Code>53</Code>", "<Code></Code>")), 5));
   const third = taken(second.state, shifted(whole, 10));
-  // 番号の空の報も同じ大津波警報と読むので、同じ中身の続報として知らせない（P4-NTS-AC10）。
-  expect([second, third].map((step) => [majors(step), step.intents])).toEqual([[3, []], [3, []]]);
+  expect([second, third].map((step) => step.intents.map((item) => [item.payload.title, item.payload.level])))
+    .toEqual([[["大津波警報", "normal"], ["大津波警報", "normal"]], [["大津波警報", "normal"], ["大津波警報", "normal"]]]);
   expect(parts(second)).toEqual(["210", "220", "250"].map((code) => ["kindCode", "requiredStructureMissing", code]));
 
   const absent = taken(emptyState(), inBody(whole, (body) => body.replace("<Code>53</Code>", "")));
@@ -1690,17 +1690,15 @@ it("P4-TSR-T02 acceptance / P4-TSR-AC02・AC03: an empty or absent kind code is 
   }
 });
 
-// 実不具合の再発防止 P4-NTS-T07（P4-NTS-AC10、2 回目の歩きの通知の量）: 何も変わらない続報が、毎回デスクトップ通知と音になっていた。
-it("P4-NTS-T07 regression / P4-NTS-AC10: a follow-up with the same areas and kinds is silent, and a raise or a lowering still notifies", () => {
-  const send = (state: TsunamiUnitState, minute: number, kind: string) => taken(state, vtse41({ at: `2099-01-01T09:0${minute}:00+09:00`, areas: [{ code: "311", name: "千葉県内房", kind }] }));
-  const first = send(emptyState(), 0, "51").state;
-  expect(["51", "52", "62"].map((kind) => send(first, 1, kind).intents.map((item) => `${item.channel}:${item.payload.level}`)))
-    .toEqual([[], ["desktop:critical", "sound:critical"], ["desktop:normal", "sound:normal"]]);
-  // 間に観測の報（VTSE51）から到達の字を受けた後の、同じ中身の続報（P4-TSW-AC04 (6)(8)）。
-  const wall = clock(Date.parse("2011-03-11T15:10:00+09:00"));
-  const informed = [decodeFixture("32-39_11_09_250206_VTSE41", "VTSE41"), decodeFixture("32-39_11_10_250206_VTSE51", "VTSE51")]
-    .reduce((state, material) => receive(state, material, wall).state, emptyState());
-  const repeat = receive(informed, decodeFixture("32-39_11_09_250206_VTSE41", "VTSE41", (xml) => xml.replace(/<DateTime>[^<]*/, "<DateTime>2011-03-11T06:10:00Z")
-    .replace(/<ReportDateTime>[^<]*/, "<ReportDateTime>2011-03-11T15:10:00+09:00")), wall);
-  expect([forecast(informed)?.arrivals != null, changed(repeat), repeat.intents]).toMatchObject([true, { decision: "changed", change: "semantic" }, []]);
+// 実不具合の再発防止 P4-NTS-T11（P4-NTS-AC10、配送 4 の総合レビューの P1-1）: 最初の大津波警報の通知と音が 1 度も出ないまま期限で消えた後は、同じ中身の続報が知らせる。
+it("P4-NTS-T11 regression / P4-NTS-AC10: a same-content follow-up notifies after the first major warning never got out", () => {
+  const report = (minute: number) => vtse41({ at: `2099-01-01T09:0${minute}:00+09:00`, areas: [{ code: "311", name: "千葉県内房", kind: "52" }] });
+  const end = (state: TsunamiUnitState, minute: number, disposition: "pending" | "expired") => run(state, { kind: "intentUpdate", clock: clock(Date.parse(`2099-01-01T09:0${minute}:00+09:00`)),
+    intentUpdate: state.intents.map((item) => ({ id: item.id, attempts: item.attempts + 1, nextAttemptAt: item.nextAttemptAt + 1_000, disposition, lastAttempt: "failed" as const,
+      replayed: false, expiresAt: item.expiresAt, lossReason: disposition === "expired" ? "notificationExpired" as const : null })) }).state;
+  const first = taken(emptyState(), report(0));
+  expect(first.intents.map((item) => `${item.channel}:${item.payload.level}`)).toEqual(["desktop:critical", "sound:critical"]);
+  const gone = end(end(first.state, 0, "pending"), 3, "expired");
+  expect([gone.intents, gone.forecasts[0].effective]).toEqual([[], "active"]);
+  expect(taken(gone, report(4)).intents.map((item) => `${item.channel}:${item.payload.level}`)).toEqual(["desktop:normal", "sound:normal"]);
 });
