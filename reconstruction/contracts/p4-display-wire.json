@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "dc805187ce91949a66f62c9deaf60096b988bc20",
-  "sha256": "9177a9659f4ab629880a0a5ab7aa7385a9bdc670e5583991d859907ab1e781ab",
+  "sha256": "8521ba6102be5dc818a666c97b423b670e2a047dfe8c030e20ac0eae42e7d7d1",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
   "decisionBranches": [
@@ -211,7 +211,7 @@
     "recommended": "A",
     "provisional": "A",
     "status": "確定（統合担当の決め 2026-11-21、実装の契約適合レビューの後）",
-    "ruling": "A（仮。E0-1 の板・津波と長周期の板で決め直す。統合担当、2026-11-21）。EEW の分は P4-EEW-DISPLAY-001 の表 §4.2 で決めた（段が空いたら待ちから 1 件ずつ、通常を訓練・試験より先、通常の中は警報を先、同じなら初めて受けた順。P4-EEW-D-WAIT-ORDER、2026-12-10 配送）",
+    "ruling": "A（仮。E0-1 の板・津波と長周期の板で決め直す。統合担当、2026-11-21）。EEW の分は P4-EEW-DISPLAY-001 の表 §4.2 で決めた（段が空いたら待ちから 1 件ずつ、通常を訓練・試験より先、通常の中は警報を先、同じなら初めて受けた順。P4-EEW-D-WAIT-ORDER、2026-12-10 配送。取消と警報の最終報の順は P4-EEW-RETURN-001 の AC01 (4)）",
     "reason": "spec:1636（通常運用の緊急表示を訓練側で隠さない）の向き。実装で決めた形を写す"
    },
    {
@@ -233,7 +233,7 @@
     "recommended": "A",
     "provisional": "A",
     "status": "確定（統合担当の決め 2026-11-21、実装の契約適合レビューの後）",
-    "ruling": "A（仮。E0-1 の板・津波と長周期の板で決め直す。統合担当、2026-11-21）。EEW の分は P4-EEW-DISPLAY-001 の表 §4.2 で決めた（7 件目で外した訓練・試験・取消・最終報のカードは戻さず件数の箱に数える。訓練・試験の 7 件目は何も外さず待ちに入り、段が空いたら出る〔段 0〕。2026-12-10 配送）",
+    "ruling": "A（仮。E0-1 の板・津波と長周期の板で決め直す。統合担当、2026-11-21）。EEW の分は P4-EEW-DISPLAY-001 の表 §4.2 で決めた（7 件目で外した訓練・試験・取消・最終報のカードは戻さず件数の箱に数える（通常の地震は、続きの報が届けば戻る。P4-EEW-RETURN-001）。訓練・試験の 7 件目は何も外さず待ちに入り、段が空いたら出る〔段 0〕。2026-12-10 配送）",
     "reason": "P4-DW-D-SEVENTH-OPERATION で E0-1 へ渡した項。実装は戻さない形にした"
    },
    {

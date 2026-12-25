@@ -1,0 +1,313 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "ce253147e817e5c6fc5ac2b5c57120c33981e37e967667f0834dcc2faefdabab",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-ER-D-FINAL",
+        "kind": "作者",
+        "A": "外れた地震が警報で戻る時は、最終報が出た地震のカードを外す",
+        "B": "予報のいちばん古い地震のカードを外す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 22:21）",
+        "ruling": "A。作者の答え「案 A: 最終報が出た地震を外す」。問いの字（統合担当）:「7 件目で画面から外れた地震が、警報になって戻ります。代わりに画面から外すのはどちらの地震ですか？」",
+        "reason": "作者が見た図は、最終報のカード 1 枚と予報のカード 5 枚の所へ、警報の 1 件が戻る場面（AC02 の場面 1）"
+      },
+      {
+        "id": "P4-ER-D-FORECAST",
+        "kind": "作者",
+        "A": "外れた地震が予報で戻ったら、空きを待って出す。何も外さない",
+        "B": "今のまま出さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝）",
+        "ruling": "A。作者の答え「空きを待って出す」。作業ノート（repo 外）の「朝の問いの一覧」（2026-12-20）の「警報で画面に戻す時の外し方」の 1",
+        "reason": "最終報のカードとすぐ入れ替える形は、待っている警報を予報が追い越すので、問いに入れなかった"
+      },
+      {
+        "id": "P4-ER-D-CANCEL",
+        "kind": "作者",
+        "A": "警報で戻った時、取消のカードと最終報のカードの両方があれば、取消のカードを外す",
+        "B": "最終報のカードを外す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝）",
+        "ruling": "A。作者の答え「取消を外す」。作業ノート（repo 外）の「朝の問いの一覧」（2026-12-20）の「警報で画面に戻す時の外し方」の 2",
+        "reason": "今の 7 件目の順（取消のカード → 最終報のカード、作者 2026-12-04）と同じ"
+      },
+      {
+        "id": "P4-ER-D-WAIT-FINAL",
+        "kind": "作者",
+        "A": "待つ警報があり、画面に最終報のカードがある時は、すぐ入れ替える",
+        "B": "最終報のカードが閉じるまで待つ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝）",
+        "ruling": "A。作者の答え「すぐ入れ替える」。作業ノート（repo 外）の「朝の問いの一覧」（2026-12-20）の「警報で画面に戻す時の外し方」の 3",
+        "reason": "構造的欠陥台帳 217 の (1)"
+      },
+      {
+        "id": "P4-ER-D-REST",
+        "kind": "統合担当",
+        "A": "取消のカードも最終報のカードも無い所へ警報で戻った時と、待っていた予報が警報になった時は、新しく届いた警報の 7 件目と同じ順（取消 → 最終報 → 取消でない訓練・試験 → いちばん古い予報）で 1 枚外す。外せるカードが無ければ待つ",
+        "B": "今のまま（戻った警報は出さない。待っていた予報が警報になった時は、最終報のカードを残して予報を外す）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A",
+        "reason": "無いと、警報の地震がカードに出ない列が残る。順は作者が新しく届いた地震で決めた物（2026-12-04、2026-12-06 06:29、2026-12-10）で、戻る地震で見せたのは最終報を外す図だけ"
+      },
+      {
+        "id": "P4-ER-D-OVERTAKE",
+        "kind": "統合担当",
+        "A": "警報が空きを待つ間は、予報のカードと、取消でない訓練・試験のカードも、待つ警報に場所を譲る",
+        "B": "最終報と取消のカードだけが譲る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A",
+        "reason": "構造的欠陥台帳 217 の (2)。最終報と取消だけにすると、1 枚が期限で消えるのと新しい予報が 1 回の公開に入った時に、予報が空いた所へ入り、待つ警報が残る。空いた段へ警報を先に入れる決まり（作者 2026-12-06 12:44、DS-LAYOUT-30）と同じ向き"
+      },
+      {
+        "id": "P4-ER-D-CANCEL-WAIT",
+        "kind": "作者",
+        "A": "警報が空きを待つ間に、出ているカードが取り消されたら、すぐ待つ警報に入れ替える",
+        "B": "取消のカードを、同じ場所に 10 分残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "A。問い 37 の答え「すぐ H の警報に入れ替える」。作業ノート（repo 外）の「直しの契約の問い」（2026-12-24）の問い 37",
+        "reason": "作者が見た場面は AC02 の場面 4。取消のカードが 1 回も出ず「ほか 1 件」に数えるだけになる事も、同じ所で見せた。2026-12-04 に選ばれた案の字「カードの場所に残す」「取消の瞬間にはどのカードも動かさない」（DS-LAYOUT-12・DS-EEWS-16、統合担当の字）の例外で、警報が待っていない時は前の決めのまま"
+      },
+      {
+        "id": "P4-ER-D-WARN-FINAL",
+        "kind": "統合担当",
+        "A": "外れた地震と待つ地震が、警報でない報から警報の最終報に替わった時も、すぐ出す。空いた場所が無ければ、続いている警報を全部入れた後に 1 枚外して入れる",
+        "B": "最終報なので数えない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A",
+        "reason": "VXSE45 の報を採った後の VXSE43 の最終報は、音と通知の候補に入らない（eew.ts の eligibleNotice と firstSwitch の読み）。入れないと、警報がカードにも音にも出ないことがある。待つ地震は今もこの形。続いている警報より先に入れると、同じ公開でその最終報のカードがまた外れ、1 回も出ずに待ちにも残らない"
+      },
+      {
+        "id": "P4-ER-D-ORDER",
+        "kind": "統合担当",
+        "A": "空きを待つ順は、続いている警報 → 警報の最終報 → ほか（予報と取消）。同じ組の中は、戻った地震も、その地震を初めて受けた順",
+        "B": "今のまま（取消と最終報も、元の報が警報なら警報と同じ順位）。戻った地震は戻った時の順",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A",
+        "reason": "初めて受けた順は、待ちに回した地震の順（作者 2026-12-10「X（初めて届いた順）」）と同じ。外れたまま戻った地震の場面は作者に見せていない。作者の「警報を先」（2026-12-06 12:44）の場面に、取消と最終報は無い。今のままだと、待つ間に取り消された地震が空きを取り、続いている警報が最長 10 分カードに出ない"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-RETURN-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報のカードが 6 枚ある時に、画面から外れた地震と、空きを待つ地震の警報を出す（構造的欠陥台帳 206・217）。(1) 別の地震のために外れた地震に続きの報が届いたら、空きを待って出す。今は、後で場所が空いても出ない (2) 続いている警報は、取消 → 最終報 → 訓練・試験 → 予報のカードの順に 1 枚外して、すぐ出す。外れた地震が警報で戻った時も、警報が空きを待つ間に出ているカードが最終報か取消になった時も同じ。今は、そのカードが閉じるまで待つ。変えるのは、どのカードを出すかだけ。音・デスクトップ通知・端末・地図の塗り・保存の形・画面へ送る値の形は変えない。前提: P4-EEW-EXPIRY-001（緊急地震速報の期限）が先に入る。触る file は重ならない",
+    "baseOid": "95e3c5ba6ef697642a95e6e4b6204bb0912a8fee",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-eew-display.json",
+      "reconstruction/contracts/p4-eew-display-tables.md",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-display-wire.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/domains/eew/eew.ts",
+      "reconstruction/test/display-wire/display-wire.test.ts",
+      "reconstruction/test/display-wire/display-wire-fixture.ts",
+      "reconstruction/contracts/p4-eew-return.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/view-projector/display-wire.ts（緊急地震速報のカードを選ぶ projectEew・placeEew と、待ちの順の waitOrder と、その説明のコメントだけ）",
+      "reconstruction/test/display-wire/display-wire.test.ts（P4-ER-T01〜T04 を足すのと、取消のカードの試験 1 件の名前と期待を P4-ER-D-CANCEL-WAIT に合わせるだけ。artifactRequirements の 3 つ目）",
+      "統合担当だけ（配送の commit）: P4-ER-AC07 の字の改めと、行がずれた引用の付け直しと、その契約の meta.sha256"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B08"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-WIRE-001",
+      "P4-EEW-DISPLAY-001",
+      "P4-EEW-DISPLAY-002"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#EewCardHeader"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_33_240613_VXSE45"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "6 枚とも最終報でない警報の時に、古い警報と新しい警報のどちらを残すか（構造的欠陥台帳 219）",
+      "カードの期限（P4-EEW-EXPIRY-001）",
+      "新しく届いた予報の 7 件目が最終報のカードと入れ替わる決まり",
+      "6 枚より少ない時にも「ほか N 件」を出す事",
+      "訓練・試験の報を戻す事",
+      "設定した地域に予測がある報を警報と同じに扱う事（P4-EEW-D-AREA-HALF のまま）",
+      "fixtureIds・sequenceIds は、欄を空にできないので置く。場面は合成で、見本に 7 つの地震が重なる物は無い"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-ER-AC01",
+        "requirement": "外れた地震は、続きの報が届いたら空きを待つ。本契約の「続いている警報」は、通常の地震の警報で、取消でも最終報でもない物。(1) 「外れた地震」は、カードが 6 枚ある時に別の地震を入れるために外した通常の地震で、カードにも空きを待つ列にも無く、震度速報・地震情報で閉じてもいない物。外れた時は最終報か取消だった (2) 公開の終わりの報が最終報でも取消でもなければ、その地震は空きを待つ。予報のためには何も外さない (3) 空きがあれば、その公開のうちにカードに出る (4) 空きを待つ通常の地震が出る順は、続いている警報 → 警報の最終報 → ほか（予報と取消）。同じ組の中は初めて受けた順（P4-ER-D-ORDER）。訓練・試験は今のまま、その後。どの公開の後も、通常で、閉じておらず、最終報でも取消でもない地震は、カードに出ているか、空きを待っている。場面: 09:00:00〜09:00:05 に A〜F の予報の第 1 報が届き、A は 09:00:04、B は 09:00:05 に最終報になる。09:00:06 に G の予報で A が外れる。画面は右の列が B・C・G、左の列が D・E・F、「緊急地震速報 ほか 1 件」。09:00:10 に A の予報が届く → カードは変わらない。09:00:35 に B が震度速報で閉じる → 右の列が C・G・A になる。前: 09:00:35 から 5 枚で、「ほか 1 件」も消え、A の予報は画面のどこにも出ない",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-eew-display-tables.md",
+          "reconstruction/contracts/p4-eew-display.json"
+        ]
+      },
+      {
+        "id": "P4-ER-AC02",
+        "requirement": "続いている警報は、カードの場所を先に取る。(1) どの公開の後も、続いている警報が空きを待っているなら、出ている 6 枚は全部、続いている警報 (2) 崩れる時は、その公開のうちに 1 枚ずつ外し、続いている警報を AC01 (4) の順に入れる。外す順は、新しく届いた警報の 7 件目と同じ: 取消のカード（早く取消になった物から）→ 最終報のカード（最終報を早く受けた物から）→ 取消でない訓練・試験のカード → いちばん古い予報のカード (3) 外した予報は空きを待つ。外した取消・最終報・訓練・試験は待たない (4) 出る段と札の字は、新しく届いた 7 件目と同じ決まり。外れた地震が警報で戻る場面: 場面 1（作者が見た図）: AC01 の 09:00:06 の画面で、09:00:10 に A の第 4 報が警報で届く → 最終報の B が外れ、右の列が C・G・A（札 B）、「ほか 1 件」。09:00:35 に B が閉じる → 6 枚のまま、「ほか」の箱が消える。前: 警報の A がどこにも出ない。場面 2: 場面 1 の 09:00:07 に C が取り消されていた → 取消の C が外れ、右の列が B（最終報）・G・A（札 C）。場面 3: 場面 1 の後、09:00:12 に B の警報が届く → いちばん古い予報の C が外れて待ち、B が出る。警報が空きを待つ場面（6 枚とも警報で、09:00:10 に 7 つ目の H の警報が待つ）: 場面 4（作者が答えた問い 37）: 09:00:30 に A が取り消される → 09:00:30 に A が外れ、H の警報が出る。「ほか 1 件」。前: A の取消のカードが 09:10:30 ごろまで残る。場面 5: 09:00:11 に A が最終報になる → A が外れ、H が出る。前: A が閉じるまで H は出ない（構造的欠陥台帳 217 の例では 09:00:35）。場面 6: A が期限で消えるのと、新しい地震 X の予報の第 1 報が 1 回の公開に入る → H が出て、X が待つ。前: X が出て、H が残る。場面 7: A の続報が警報から予報に下がる → A が待ちに回り、H が出る。待っていた予報が警報になる場面 8: 最終報のカードがあれば、それを外す（前は、最終報のカードを残して予報を外した）",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-eew-display-tables.md",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-ER-AC03",
+        "requirement": "音の出ない警報の最終報も、カードに出す。(1) 外れた地震と、空きを待つ地震で、公開の始まりの報が警報でなく、終わりの報が警報の最終報なら、すぐ出す。空いた場所が無ければ、AC02 (2) の順で 1 枚外す。始まりの報が取消なら、元の報が警報でも、警報でないと数える (2) 外せるカードが無ければ（6 枚とも続いている警報なら）空きを待つ (3) 同じ公開で入れた警報の最終報どうしは、外し合わない。場面: 6 枚のうち 5 枚が警報、1 枚が予報 P で、予報の最終報で外れた X に、VXSE43 の警報の最終報が届く → P が外れて待ち、X の最終報のカードが出る。前: X はカードに出ず、VXSE45 の報を採った後なら音も鳴らない",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p4-eew-display-tables.md"
+        ]
+      },
+      {
+        "id": "P4-ER-AC04",
+        "requirement": "1 回の公開に 2 つ以上の報が入る時の順と、処理の量。(1) 初めに、新しく届いた地震と、待っていた予報から続いている警報に替わった地震を、今と同じく差分の列のその報の所で入れる (2) 次に、空いた場所を、空きを待つ地震と AC03 の地震で、AC01 (4) の順に埋める (3) 場所が無くなった後も残る続いている警報を AC02 の順で入れ、その後に、残る AC03 の地震を入れる。例 1: 最終報のカードが B と C。A の警報と B の閉じが 1 回の公開に入る → 差分の順によらず、B が消え、A が出て、C は残る。例 2: 最終報のカードが B だけ。A の予報・新しい警報 H・A の警報が 1 回の公開に入る → 差分の順によらず H が B の所に入り、A はいちばん古い予報と入れ替わる。予報のカードが無ければ A は待つ。例 3: H の警報が待つ所で、A の取消と、外れた X の警報の最終報が 1 回の公開に入る → 差分の順によらず H が出て、X は待つ。例 4: 最終報のカードが B と C、残る 4 枚と待つ W が予報。B の閉じ・外れた A の予報・W の警報の最終報が 1 回の公開に入る → 差分の順によらず W が B の所に入り、C は残り、A は待つ (4) 公開の途中だけ警報だった地震は、警報になったと数えない (5) 空いた段が無く、どの地震も警報・予報・最終報・取消の別が変わらず、新しい地震も無い公開では、待ちを 1 件も読まない（今の計数 waitReads が 0）。閉じるか期限で消えるだけの地震は、別が変わった地震に数えない。ほかの公開で待ちの全件を見る回数は、空いた段の数と入れ替えの数の和に 1 を足した数まで。waitReads は読んだ件数なので、この回数に待ちの件数を掛けた数まで",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-eew-display-tables.md",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/test/display-wire/display-wire.test.ts"
+        ]
+      },
+      {
+        "id": "P4-ER-AC05",
+        "requirement": "変えない物。(1) 新しく届いた地震の 7 件目の順と、訓練・試験の 7 件目の待ち (2) 空きを待つ予報は、最終報や取消のカードがあっても入れ替わらない。取消のカードは、7 件目・AC02・AC03 で外れる時のほかは、同じ場所に 10 分残る (3) 外れた地震に予報の最終報か取消が届いた時は、外れたまま。警報の最終報で外れた地震に新しい版の警報の最終報が届いた時も同じ (4) 震度速報・地震情報で閉じた地震が後の報で戻る時は、今と同じく新しい地震として扱う (5) 外した訓練・試験の報は戻さない (6) 外した時は、消えたカードの一覧に載せない。その地震が閉じるか期限が来た時に 1 件載る (7) 「ほか N 件」の数え方と、6 枚の間だけ出る決まり (8) 地図の塗り、音、デスクトップ通知、端末の字 (9) 画面へ送る値の形、保存する値、関数の引数と戻り",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/src/display/screen/frame.ts"
+        ]
+      },
+      {
+        "id": "P4-ER-AC06",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。(1) 続いている警報が待つ間は、出ているカードが最終報か取消になると、その公開で消える。最終報のカードも「取消」のカードも 1 回も出ず、「ほか N 件」に数えるだけになる。初めての報が最終報の地震も、その間はカードに出ない。前は、最終報のカードが最長 2 分、取消のカードが最長 10 分残った。音とデスクトップ通知は、今の決まりのまま (2) 外れた地震が警報で戻った時と、待っていた予報が警報になった時も（警報の最終報でも）、取消か最終報のカードが 1 枚消え、残りの時間は出ない (3) 1 回の公開に、カードの取消・最終報・期限と、新しい地震の警報（か、待っていた予報から替わった警報）が入ると、そちらが先に出て、前から待つ警報は待ち続けることがある。カードが空く報が差分の列の後ろにある時と、新しい地震が空いた場所へ先に入った時は、取消か最終報のカードが余分に 1 枚消えることもある (4) 予報で戻った地震と、警報のために外れた予報は、空きが出るまで「ほか N 件」の数だけ。予報で戻った地震は、取消・最終報・訓練のカードがあっても待つ (5) 6 枚とも続いている警報の時は、戻った警報も空きが出るまで待つ。音の候補に入らない報で戻った警報は、その間カードにも音にも出ない（構造的欠陥台帳 219 と同じ待ち。直さない） (6) 警報から予報に下がった地震のカードは、続いている警報が待っていればすぐ消えて待ちに回る (7) 警報のために外れた訓練・試験のカードは戻らない (8) 空きを待つ警報の最終報は、続いている警報の後に出て、後からカードが最終報や取消になっても入れ替わらない。待つ間に最終報の期限（最長 2 分）が来れば、カードには 1 回も出ない。音の候補に入らない報なら、音も鳴らない (9) 入れ替わると同じ列の下のカードが上へ詰まり、開いたカード・上げたカードは元に戻る（7 件目が届いた時と同じ） (10) 新しい予報の 7 件目は、取消・最終報のカードとすぐ入れ替わる。戻った予報は待つ。同じ予報でも、初めての地震のほうが先に出ることがある (11) 空きを待つ間に取り消された警報の取消のカードは、続いている警報が全部カードに出た後になり、期限までに空きが無ければ出ない。前は、先に受けた地震なら、取消のカードのほうが先に出た。どの場面も合成で、実配信と見本では確かめていない",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/contracts/p4-eew-display-tables.md"
+        ]
+      },
+      {
+        "id": "P4-ER-AC07",
+        "requirement": "【統合担当】配送の commit で、逆になる字を改める。(1) 表示設計 spec の DS-LAYOUT-41 と DS-OPEN-153 に、2026-12-20 朝の 3 つの答えと問い 37 の答えと本契約の番号を足す。DS-LAYOUT-12・DS-EEWS-16 は契約が引く行なので字を変えず、DS-MAP-111 の一覧で DS-LAYOUT-41 を優先させる。作者の答えの前の字は消さない (2) P4-EEW-DISPLAY-001 の表の §4.2（待つ予報が警報になった時の順、待ちの順、待ちからの補充の後の入れ替え）と、§9.1 (h) の §4.2 の引用と (4a)（区切り方で違う場面が無くなる）と、§5 の待ちの 7 の行 (3) P4-EEW-DISPLAY-001 の AC05 (2)(5)(6)。AC07 と resourceLimits の P4-EEW-RES-02 の「空いた段の無い公開で待ちの読みが 0」には、AC04 (5) の条件を足す (4) P4-DISPLAY-WIRE-001 の P4-DW-D-NO-RETURN に、通常の地震の続きの報は戻る事を、P4-DW-D-FREED-SLOT に、待ちの順は AC01 (4) と足す (5) 行がずれた引用を付け直し、改めた契約の meta.sha256 を取り直す。直した後に、確かめの道具 3 本が通る",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-eew-display-tables.md",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/contracts/p4-display-wire.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-ER-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-ER-AC02",
+          "P4-ER-AC03"
+        ],
+        "behavior": "台帳 206。display-wire.test.ts の it.each で 1 手ずつ公開し、カードの地震・札・段・警報か・最終報か・取消かと、omitted を見る。行: AC02 の場面 1（B が閉じた後まで。消えたカードの一覧は、外した時に 0 件、閉じた時に 1 件増える）／場面 2／場面 3（C が次の空きで戻る）／場面 8／外れた時が警報の最終報で、続いている警報で戻る／AC03 の場面／外した訓練の報に警報が届いても出ない。最後の行のほかは、直す前の木で落ちる"
+      },
+      {
+        "testId": "P4-ER-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-ER-AC01",
+          "P4-ER-AC02"
+        ],
+        "behavior": "予報で戻る。行: AC01 の場面（最終報のカードがあっても 09:00:10 のカードと omitted が同じで、B が閉じると A が出る）／5 枚の所へ戻るとすぐ出る／7 つ目の警報が待つ所へ戻ると、2 枚が期限で消えた時に警報・予報の順で出る／6 枚とも警報の所へ警報で戻った X が待ち、後から H の警報も待つ。X が取り消された後に 1 枚が期限で消えると、H が出て X は待つ"
+      },
+      {
+        "testId": "P4-ER-T03",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-ER-AC02",
+          "P4-ER-AC01"
+        ],
+        "behavior": "台帳 217 と問い 37。行: AC02 の場面 4（A の取消のカードが出ず、omitted は 1。次に 1 枚が期限で消えても A は出ない）／場面 5（続けて新しい予報が届いても、カードは変わらない）／場面 6／場面 7／警報が H・I の順に待ち、1 枚が最終報になると H が出る。その前に H が取り消されていれば I が出て、H は待つ"
+      },
+      {
+        "testId": "P4-ER-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-ER-AC04",
+          "P4-ER-AC03"
+        ],
+        "behavior": "AC04 の例 1〜4 を、差分の順を入れ替えて 2 通りずつ流し、出ている地震と待つ地震が同じ事を見る。例 2 は予報のカードがある形と無い形。6 枚とも予報の時に、待つ予報 2 件の警報の最終報を 1 回の公開に入れると、2 件とも出る。警報 6 枚で警報が待つ所に、出ている 1 枚の続報（警報のまま）が届く公開と、外れた最終報の地震が閉じるだけの公開で、待ちの読みが 0"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。直す前から通る行は、その行の名前を書く",
+      "今ある試験で期待が変わるのは、display-wire.test.ts の「keeps a cancel card on its slot, so the waiting reports keep waiting」の 1 件の見込み（読みで数えた。動かしていない）。待つ 2 件が警報なので、取消の 02 が外れ、待つ 07 が札 B で出て、omitted は 2 のまま。名前も合わせて直す。ほかに変わる所が出たら、変えずに止めて、試験の名前・今の期待・実の値を報告する",
+      "外れたかどうかを覚える欄を足さない（無くても、カード・待ち・閉じた印のどれにも無い事で分かる）"
+    ],
+    "unresolvedQuestions": []
+  }
+}

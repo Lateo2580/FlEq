@@ -362,7 +362,7 @@ describe("P4-DW-T04 acceptance: one card per EventID, refill, expiry and evictio
     expect(seen).toEqual(([[1, 4], [3, 6], [6, 8]] as const).map(([seconds, level]) => [[["622", level, level]], Date.parse(at(seconds)), [["622", level]]]));
   });
 
-  it("keeps a cancel card on its slot, so the waiting reports keep waiting", async () => {
+  it("gives the slot of a cancel card to the waiting warning (P4-ER-D-CANCEL-WAIT)", async () => {
     let state = emptyEew();
     const changes: RuntimeDisplayChange[] = [];
     for (const index of [1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -374,8 +374,8 @@ describe("P4-DW-T04 acceptance: one card per EventID, refill, expiry and evictio
     expect([result.snapshot.current.eew.wire.cards.length, result.snapshot.current.eew.wire.omitted]).toEqual([6, 2]);
     const cancel = eewStep(state, eewXml({ eventId: eewId(2), at: at(20), serial: 2, cancel: true }));
     result = projected(await wire({ eew: cancel.state }, cancel.displayChanges, result.state));
-    expect(result.snapshot.current.eew.wire.cards.map((card) => [card.eventId, card.letter])).toEqual([[eewId(1), "A"], [eewId(2), "B"], [eewId(3), "C"], [eewId(4), "D"],
-      [eewId(5), "E"], [eewId(6), "F"]]);
+    expect(result.snapshot.current.eew.wire.cards.map((card) => [card.eventId, card.letter])).toEqual([[eewId(1), "A"], [eewId(3), "C"], [eewId(4), "D"],
+      [eewId(5), "E"], [eewId(6), "F"], [eewId(7), "B"]]);
     expect(result.snapshot.current.eew.wire.omitted).toBe(2);
   });
 
@@ -1436,5 +1436,126 @@ describe("P4-EEW2-T01 acceptance: the Condition text, the two-card rows and the 
     expect(cardsOf(await screen.publish(screen.eew(cancelOf(1, 10))))).toEqual([["01", "A", "cancel-one", "right0"]]);
     expect(cardsOf(await screen.publish(screen.eew(live(2, 20))))[0]).toEqual(["01", "A", "cancel-one", "right0"]);
     expect(cardsOf(await screen.publish(screen.eew(live(3, 30))))[0]).toEqual(["01", "A", "cancel-small", "right0"]);
+  });
+});
+
+// ---- P4-EEW-RETURN-001: 外れた地震と待つ警報をカードに出す（構造的欠陥台帳 206・217）。場面はどれも合成 ----
+// 予報・予報の最終報・警報・警報の最終報・取消・震度速報・期限。通し番号、報時刻の秒、版の順。
+const fc = (index: number, seconds: number, serial = 1): Scene => (screen) => screen.eew(forecastOf(index, seconds, { serial }), "VXSE45");
+const fcFinal = (index: number, seconds: number, serial = 2): Scene => (screen) => screen.eew(forecastFinal(index, seconds, serial), "VXSE45");
+const warn = (index: number, seconds: number, serial = 1): Scene => (screen) => screen.eew(live(index, seconds, { family: "VXSE45", serial }), "VXSE45");
+const warnFinal = (index: number, seconds: number, serial = 2): Scene => (screen) => screen.eew(finalOf(index, seconds, { family: "VXSE45", serial }), "VXSE45");
+const cancelled = (index: number, seconds: number): Scene => (screen) => screen.eew(cancelOf(index, seconds));
+const closing = (index: number, seconds: number): Scene => (screen) => screen.quake(eewId(index), seconds, false, "VXSE51");
+const expiring = (seconds: number): Scene => (screen) => screen.tick(seconds);
+// 1 枚を「地震 札 段 報の別」の字にし、カード・ほか N 件・消えたカードの件数を並べる。
+type Board = readonly [cards: readonly string[], omitted: number, removals: number];
+const boardOf = (result: Shown): Board => [result.snapshot.current.eew.wire.cards.map((card) => [card.eventId.slice(-1), card.letter, `${card.slot.column}${card.slot.row}`,
+  card.cancel != null ? "cancel" : `${card.warning ? "warning" : "forecast"}${card.final ? "-final" : ""}`].join(" ")).sort(), result.snapshot.current.eew.wire.omitted, removalCount(result)];
+type ReturnRow = readonly [name: string, setup: readonly Scene[], steps: readonly (readonly [Scene, Board])[]];
+async function follow(setup: readonly Scene[], steps: ReturnRow[2]): Promise<void> {
+  const screen = await eewScreen();
+  for (const scene of setup) await screen.publish(scene(screen));
+  for (const [scene, expected] of steps) expect(boardOf(await screen.publish(scene(screen)))).toEqual(expected);
+}
+// AC01 の場面の 09:00:06: 予報の最終報の 1 が 7 の予報で外れ、最終報の 2 が残る。
+const pushedOut: readonly Scene[] = [fc(1, 0), fc(2, 1), fc(3, 2), fc(4, 2), fc(5, 3), fc(6, 3), fcFinal(1, 4), fcFinal(2, 5), fc(7, 6)];
+const LEFT = ["4 D left0 forecast", "5 E left1 forecast", "6 F left2 forecast"] as const;
+
+describe("P4-ER-T01 regression / P4-ER-AC02・AC03: a report taken off its card comes back as a warning", () => {
+  const scene1: ReturnRow[2][number] = [warn(1, 10, 4), [["1 B right2 warning", "3 C right0 forecast", ...LEFT, "7 A right1 forecast"], 1, 0]];
+  it.each<ReturnRow>([
+    ["場面 1: takes the final card, and the removals grow only when that quake closes", pushedOut,
+      [scene1, [closing(2, 35), [["1 B right2 warning", "3 C right0 forecast", ...LEFT, "7 A right1 forecast"], 0, 1]]]],
+    ["場面 2: takes the cancel card before the final card", [...pushedOut, cancelled(3, 7)],
+      [[warn(1, 10, 4), [["1 C right2 warning", "2 B right0 forecast-final", ...LEFT, "7 A right1 forecast"], 1, 0]]]],
+    ["場面 3: the final taken off for it comes back too, and the oldest forecast 3 waits for the next free slot", pushedOut, [scene1,
+      [warn(2, 12, 3), [["1 B right1 warning", "2 C right2 warning", ...LEFT, "7 A right0 forecast"], 1, 0]],
+      [fcFinal(4, 20), [["1 B right1 warning", "2 C right2 warning", "4 D left0 forecast-final", LEFT[1], LEFT[2], "7 A right0 forecast"], 1, 0]],
+      [closing(4, 30), [["1 B right1 warning", "2 C right2 warning", "3 D left2 forecast", "5 E left0 forecast", "6 F left1 forecast", "7 A right0 forecast"], 0, 1]]]],
+    ["場面 8: a waiting forecast that turns into a warning takes the final card, not the oldest forecast",
+      [fc(1, 0), fc(2, 1), fc(3, 2), fc(4, 2), fc(5, 3), fc(6, 3), fc(7, 6), fcFinal(2, 8)],
+      [[warn(7, 10, 2), [["1 A right0 forecast", "3 C right1 forecast", ...LEFT, "7 B right2 warning"], 1, 0]]]],
+    ["a warning final taken off comes back as a continuing warning",
+      [warn(1, 0), fc(2, 1), fc(3, 2), fc(4, 2), fc(5, 3), fc(6, 3), warnFinal(1, 4), fc(7, 6)],
+      [[warn(1, 10, 3), [["1 B right2 warning", "3 C right0 forecast", ...LEFT, "7 A right1 forecast"], 1, 0]]]],
+    ["AC03: a forecast final taken off turns into a VXSE43 warning final, and the forecast 6 waits",
+      [fc(1, 0), warn(2, 1), warn(3, 1), warn(4, 2), warn(5, 2), fc(6, 3), fcFinal(1, 4), warn(7, 6)],
+      [[(screen) => screen.eew(finalOf(1, 10, { serial: 3 })), [["1 F left2 warning-final", "2 B right0 warning", "3 C right1 warning", "4 D left0 warning", "5 E left1 warning", "7 A right2 warning"], 1, 0]],
+        [closing(1, 20), [["2 B right0 warning", "3 C right1 warning", "4 D left0 warning", "5 E left1 warning", "6 F left2 forecast", "7 A right2 warning"], 0, 1]]]],
+    ["a training report taken off does not come back", [(screen) => screen.eew(live(1, 0, { status: "訓練" })), fc(2, 1), fc(3, 2), fc(4, 2), fc(5, 3), fc(6, 3), fc(7, 6)],
+      [[(screen) => screen.eew(live(1, 10, { status: "訓練", serial: 2 })), [["2 B right0 forecast", "3 C right1 forecast", ...LEFT, "7 A right2 forecast"], 1, 0]]]],
+  ])("%s", async (_name, setup, steps) => follow(setup, steps));
+});
+
+describe("P4-ER-T02 acceptance / P4-ER-AC01・AC02: a report taken off its card comes back as a forecast", () => {
+  // 1 が外れて、2〜7 が続いている警報。
+  const allWarnings = (second: number): readonly Scene[] => [warn(2, 0), warn(3, second), warn(4, 100), warn(5, 100), warn(6, 100), fc(1, 100), fcFinal(1, 101), warn(7, 102)];
+  const six = ["2 A right0 warning", "3 B right1 warning", "4 C right2 warning", "5 D left0 warning", "6 E left1 warning", "7 F left2 warning"];
+  it.each<ReturnRow>([
+    ["waits while the final card 2 stays, and comes out when 2 closes", pushedOut,
+      [[fc(1, 10, 3), [["2 B right0 forecast-final", "3 C right1 forecast", ...LEFT, "7 A right2 forecast"], 1, 0]],
+        [closing(2, 35), [["1 B right2 forecast", "3 C right0 forecast", ...LEFT, "7 A right1 forecast"], 0, 1]]]],
+    ["comes out at once with five cards", [...pushedOut, closing(2, 8)],
+      [[fc(1, 10, 3), [["1 B right2 forecast", "3 C right0 forecast", ...LEFT, "7 A right1 forecast"], 0, 1]]]],
+    ["comes out after the waiting warning 8 when two cards expire", [...allWarnings(0), warn(8, 103)],
+      [[fc(1, 110, 3), [six, 2, 0]],
+        [expiring(601), [["1 B right2 forecast", "4 C right0 warning", "5 D left0 warning", "6 E left1 warning", "7 F left2 warning", "8 A right1 warning"], 0, 2]]]],
+    ["waits as a warning behind six warnings, and as a cancel comes out after the later warning 8", allWarnings(50),
+      [[warn(1, 110, 3), [six, 1, 0]], [warn(8, 111), [six, 2, 0]], [cancelled(1, 120), [six, 2, 0]],
+        [expiring(601), [["3 B right0 warning", "4 C right1 warning", "5 D left0 warning", "6 E left1 warning", "7 F left2 warning", "8 A right2 warning"], 1, 1]],
+        [expiring(651), [["1 B right2 cancel", "4 C right0 warning", "5 D left0 warning", "6 E left1 warning", "7 F left2 warning", "8 A right1 warning"], 0, 2]]]],
+  ])("%s", async (_name, setup, steps) => follow(setup, steps));
+});
+
+describe("P4-ER-T03 regression / P4-ER-AC02・AC01: a waiting warning takes the slot of a card that is no longer a continuing warning", () => {
+  // 1〜6 が続いている警報で、7 の警報が待つ。first・second は 1・2 の報時刻（期限で消す行だけ早くする）。
+  const waiting = (first: number, second: number): readonly Scene[] => [warn(1, first), warn(2, second), warn(3, 100), warn(4, 100), warn(5, 100), warn(6, 100), warn(7, 110)];
+  const rest = ["2 B right0 warning", "3 C right1 warning", "4 D left0 warning", "5 E left1 warning", "6 F left2 warning"];
+  const swapped = [...rest, "7 A right2 warning"];
+  it.each<ReturnRow>([
+    ["場面 4: 1 is cancelled, its cancel card never shows, not even at the next free slot", waiting(100, 0),
+      [[cancelled(1, 130), [swapped, 1, 0]], [expiring(601), [["3 C right0 warning", "4 D left0 warning", "5 E left1 warning", "6 F left2 warning", "7 A right1 warning"], 1, 1]]]],
+    ["場面 5: 1 turns final, and a new forecast after it changes no card", waiting(100, 100), [[warnFinal(1, 111), [swapped, 1, 0]], [fc(8, 112), [swapped, 2, 0]]]],
+    // screen.eew は受信の前に期限を回収し、同じ公開に並べる。
+    ["場面 6: 1 expires as the new forecast 8 arrives in one publish", waiting(0, 100), [[fc(8, 602), [swapped, 1, 1]]]],
+    ["場面 7: 1 falls to a forecast", waiting(100, 100), [[fc(1, 120, 2), [swapped, 1, 0]]]],
+    ["the warnings 7 and 8 wait, and 7 comes out first", [...waiting(100, 100), warn(8, 111)], [[warnFinal(1, 120), [swapped, 2, 0]]]],
+    ["the warnings 7 and 8 wait, 7 is cancelled, and 8 comes out while 7 waits for the next free slot (the expiries of 1 and 2 are listed)", [...waiting(100, 0), warn(8, 111), cancelled(7, 115)],
+      [[warnFinal(1, 120), [[...rest, "8 A right2 warning"], 2, 0]],
+        [expiring(601), [["3 C right0 warning", "4 D left0 warning", "5 E left1 warning", "6 F left2 warning", "7 B right2 cancel", "8 A right1 warning"], 0, 2]]]],
+  ])("%s", async (_name, setup, steps) => follow(setup, steps));
+});
+
+describe("P4-ER-T04 contractBoundary / P4-ER-AC04・AC03: several reports in one publish", () => {
+  const forecasts = [fc(1, 0), fc(2, 1), fc(3, 2), fc(4, 2), fc(5, 3), fc(6, 3)];
+  it.each<readonly [name: string, setup: readonly Scene[], orders: readonly (readonly Scene[])[], shown: string, waiting: string]>([
+    ["例 1: 2 closes and 1 comes back as a warning, 3 stays final", [...pushedOut, fcFinal(3, 7)], [[warn(1, 10, 3), closing(2, 10)], [closing(2, 10), warn(1, 10, 3)]], "134567", ""],
+    ["例 2: the new warning 8 takes the final 2, 1 takes the oldest forecast 3", pushedOut,
+      [[fc(1, 10, 3), warn(8, 11), warn(1, 12, 4)], [warn(8, 11), fc(1, 11, 3), warn(1, 12, 4)], [fc(1, 10, 3), warn(1, 11, 4), warn(8, 12)]], "145678", "3"],
+    ["例 2 without a forecast card: 1 waits", [fc(1, 0), fc(2, 1), warn(3, 2), warn(4, 2), warn(5, 3), warn(6, 3), fcFinal(1, 4), fcFinal(2, 5), warn(7, 6)],
+      [[fc(1, 10, 3), warn(8, 11), warn(1, 12, 4)], [fc(1, 10, 3), warn(1, 11, 4), warn(8, 12)]], "345678", "1"],
+    ["例 3: the waiting warning 7 takes the slot of the cancelled 1, the warning final 9 waits", [fc(9, 0), ...[1, 2, 3, 4, 5].map((index) => warn(index, 1)), fcFinal(9, 2), warn(6, 3), warn(7, 4)],
+      [[cancelled(1, 10), warnFinal(9, 11, 3)], [warnFinal(9, 11, 3), cancelled(1, 12)]], "234567", "9"],
+    ["例 4: the warning final 8 takes the slot of 2, the final 3 stays, the forecast 1 waits", [...forecasts, fcFinal(1, 4), fc(7, 5), fc(8, 6), fcFinal(2, 7), fcFinal(3, 8)],
+      [[closing(2, 10), fc(1, 11, 3), warnFinal(8, 12)], [warnFinal(8, 12), fc(1, 13, 3), closing(2, 14)]], "345678", "1"],
+    ["two waiting forecasts turned warning finals do not take each other's slot", [...forecasts, fc(7, 5), fc(8, 6)],
+      [[warnFinal(7, 10), warnFinal(8, 11)], [warnFinal(8, 11), warnFinal(7, 12)]], "345678", "12"],
+  ])("%s", async (_name, setup, orders, shown, waiting) => {
+    const ids = (keys: Iterable<string>) => [...keys].map((key) => key.slice(-1)).sort().join("");
+    for (const order of orders) {
+      const screen = await eewScreen();
+      for (const scene of setup) await screen.publish(scene(screen));
+      const eew = (await screen.publish(order.flatMap((scene) => scene(screen)))).state.eew!;
+      expect([ids(eew.shown), ids(eew.waiting.keys())]).toEqual([shown, waiting]);
+    }
+  });
+
+  it.each<readonly [name: string, scenes: readonly Scene[]]>([
+    ["one of six warnings gets an update", [...[1, 2, 3, 4, 5, 6, 7].map((index) => warn(index, index)), warn(3, 20, 2)]],
+    ["a final taken off its card closes", [...forecasts, fcFinal(1, 4), ...[2, 3, 4, 5, 6].map((index) => warn(index, 5, 2)), warn(7, 6), warn(8, 7), closing(1, 20)]],
+  ])("reads no waiting entry while a warning waits behind six warnings: %s", async (_name, scenes) => {
+    const result = await play(scenes, true);
+    expect([result.state.eew?.costs.waitReads, result.snapshot.current.eew.wire.omitted]).toEqual([0, 1]);
   });
 });
