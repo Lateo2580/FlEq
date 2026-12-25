@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "152ba7fb4d12aa22fb750a4b1e3fa90906571abf",
-    "sha256": "e621d9c75f5799184403ddc12b006ac1f0588d687a148e9b3ddf996a382c0003",
+    "sha256": "dd15a113f2bb1357af2d68369fb2ab098da9ada2c5df2a1bfca44d18facbcb8e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -466,7 +466,7 @@
     "outOfScope": [
       "U-E の移行（P3-MIG-D-UE=A）",
       "旧 schema へ戻す tool（spec:2201）",
-      "新築の旧い形の保存を読む移行（作者裁定 2026-10-20 により作らない）",
+      "新築の旧い形の保存を読む移行（作者裁定 2026-10-20 により作らない）。使い始めた後の分は P4-STATE-MIGRATION-001",
       "REST での取り直し（C16。P3-MIG-D-REST=A）",
       "未確認の印の画面での見せ方（段 4・P4）",
       "volcanorepair の入口の結線（C18）",

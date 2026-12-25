@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "b63ea07159700563ab12057da5d516d704403d984fe978c3e64b15be13f3212f",
+    "sha256": "50e11d5d397308d46e6b28134f9436c0d581c80c33643be0f42255866845454c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -281,7 +281,7 @@
     ],
     "outOfScope": [
       "保存の「成否不明」（uncertain）と照合（reconcile）の専用の処理を消す事（見直しパート 3 の候補 16。作者の答えで後に回した）",
-      "前の版の保存を読んで、新しい版へ移す事。配った後の移しは別の契約（P7 の渡す事）で決める。その契約が前の版を読めるようにした分野では、その版の file は読めるので、この契約の退避に当たらない",
+      "前の版の保存を読んで、新しい版へ移す事。配った後の移しは P4-STATE-MIGRATION-001 で決める。その契約が前の版を読めるようにした分野では、その版の file は読めるので、この契約の退避に当たらない",
       "保存から戻した分野を画面・端末・通知で知らせる事。診断だけに出す",
       "退避の file を自動で読み戻す事、数や日数で消す事、消すための命令",
       "保存の欄を 1 つずつ誤った形にして断るのを見る試験（P5-49 で足さないと決めた）。断る確かめのコードは消さない",
