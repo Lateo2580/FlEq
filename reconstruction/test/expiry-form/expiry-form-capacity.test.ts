@@ -22,7 +22,7 @@ const json = (value: unknown) => JSON.parse(JSON.stringify(value)) as JsonValue;
 // ＋pending の配送の予約＋印の無い見える記録ごとの 21 byte。
 const envelopeOf = (unit: "U-T" | "U-F", schemaVersion: string, payload: JsonValue) => serializedEnvelope({ schemaVersion, unit, generation: 0,
   capturedAt: 0, payload, sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES;
-const tsunamiSize = (state: TsunamiUnitState) => envelopeOf("U-T", state.schemaVersion, json(tsunamiUnitCodec.encode(state)))
+const tsunamiSize = (state: TsunamiUnitState) => envelopeOf("U-T", state.schemaVersion, json({ ...tsunamiUnitCodec.encode(state), forecasts: state.forecasts.map(({ arrivals: _arrivals, ...item }) => item) }))
   + state.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0)
   + PENDING_MARK_BYTES * state.observations.filter((item) => item.effective === "active" && item.expiryPending !== true).length;
 // U-F の encode は器を越える状態で throw するので、保存の形（encode が返すのと同じ 3 項目）を直接作って数える。
@@ -52,7 +52,7 @@ const roundTrips = <S, P>(codec: Readonly<{ encode: (state: S) => P; decode: (pa
 
 describe("P3-EF-T09 contractBoundary / AC04,AC06,AC10: the 21-byte reserve at the U-T and U-F boundaries", () => {
   it("U-T: at 4,698,345 bytes the observation goes pending and expired without a receive, saves and restores; one eviction frees its reserve", () => {
-    const LIMIT = tsunamiUnitCodec.maxEnvelopeBytes!;
+    const LIMIT = tsunamiUnitCodec.maxEnvelopeBytes! - 196_608; // 津波情報から受けた到達の字の分は、受理と読み戻しの世代の上限に入らない（P4-TSW-RES-03）
     // P3-UM-RES-09: 前の器＋記録の上限（予報 512・観測 512×2）×印 1 件＋原文の予算＋カード。
     expect(LIMIT).toBe(4_698_345 + 1536 * unreadableMarkBytes("unreadable") + 131_072 + UNREADABLE_CARDS_MAX_BYTES);
     const forecastAt = Date.parse("2011-03-11T14:49:00+09:00"), observedAt = Date.parse("2011-03-11T15:01:00+09:00");

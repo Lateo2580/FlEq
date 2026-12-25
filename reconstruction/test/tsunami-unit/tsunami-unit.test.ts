@@ -32,6 +32,9 @@ import { versionKey } from "../../src/contracts-revision/version";
 import { clock, decodeFixture, decodeXml, emptyState, fixtureXml, observation, receive, run, sentLater, vtse41 } from "./tsunami-fixture";
 
 const EVENT = "20110311144640";
+// P4-TSW-RES-03: 受理と読み戻しの世代の上限。maxEnvelopeBytes は 3 つの運用区分の到達の字の分（65,536 ずつ）だけ広い。計量からも到達の字を除く。
+const GENERATION = tsunamiUnitCodec.maxEnvelopeBytes! - 196_608;
+const withoutArrivals = (value: unknown) => JSON.parse(JSON.stringify(value, (key, item: unknown) => key === "arrivals" ? undefined : item)) as JsonValue;
 const SUBJECT = `normal/VTSE41/${EVENT}`;
 const changed = (step: TsunamiUnitStep) => step.decisions[0];
 const facts = (step: TsunamiUnitStep) => {
@@ -358,7 +361,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
       areas: Array.from({ length: 1000 }, (_, code) => ({ ...seed.areas[0], code: String(code).padStart(3, "0"), name: "区".repeat(40) })) });
     // P3-UM-AC11 (10): 記録が使えるのは器からカードの予約を除いた分。新しい報を足すと越え、training を 1 件外せば収まる件数にする
     // （8,192 は envelope の残りの計量と新しい報の分の見積もり。予約を引いた器が wide の倍数に近く、ceil だと 1 件外しても越えた）。
-    const count = Math.floor((tsunamiUnitCodec.maxEnvelopeBytes! - UNREADABLE_CARDS_MAX_BYTES - 8_192) / Buffer.byteLength(JSON.stringify(wide(0, "normal")))) + 1;
+    const count = Math.floor((GENERATION - UNREADABLE_CARDS_MAX_BYTES - 8_192) / Buffer.byteLength(JSON.stringify(wide(0, "normal")))) + 1;
     const pressed = receive(withForecasts(Array.from({ length: count }, (_, index) => wide(index, index === 0 ? "training" : "normal"))),
       report("20990101000010"), at);
     expect(pressed.diagnostics).toMatchObject([{ reason: "tsunamiCapacityEvicted", count: 1 }]);
@@ -385,7 +388,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     const allObservations = (["VTSE51", "VTSE52"] as const).flatMap((family) => Array.from({ length: 512 }, (_, index) => obsClone(index, family)));
     const padded = (length: number, forecasts = records, observations = allObservations): TsunamiUnitState => ({ ...emptyState(), observations,
       forecasts: [{ ...forecasts[0], areas: [{ ...forecasts[0].areas[0], name: "x".repeat(length) }] }, ...forecasts.slice(1)] });
-    const limit = tsunamiUnitCodec.maxEnvelopeBytes!, atLimit = limit - gen(padded(0));
+    const limit = GENERATION, atLimit = limit - gen(padded(0));
     const decodeOf = (state: TsunamiUnitState) => tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(state))) as JsonValue).kind;
     expect([gen(padded(atLimit)), decodeOf(padded(atLimit)), decodeOf(padded(atLimit + 1))]).toEqual([limit, "restored", "invalid"]);
     const before = atLimit - (512 + 512 * 2) * unreadableMarkBytes("unreadable") - 131_072;
@@ -411,9 +414,9 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     const withPad = (pad: number) => ({ ...value, intents: [value.intents[0]], forecasts: [{ ...value.forecasts[0],
       areas: [{ ...area0, name: `${String(area0.name)}${"x".repeat(pad)}` }, ...(value.forecasts[0].areas as unknown[]).slice(1)] }, ...value.forecasts.slice(1)] });
     const generation = (pad: number) => serializedEnvelope({ schemaVersion: "p3-tsunami-unit-v9", unit: "U-T", generation: 0, capturedAt: 0,
-      payload: withPad(pad) as JsonValue, sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES;
-    const generationPad = tsunamiUnitCodec.maxEnvelopeBytes! - generation(0);
-    expect(generation(generationPad)).toBe(tsunamiUnitCodec.maxEnvelopeBytes!);
+      payload: withoutArrivals(withPad(pad)), sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES;
+    const generationPad = GENERATION - generation(0);
+    expect(generation(generationPad)).toBe(GENERATION);
     // 印の無い active の観測ごとの期限切れの保留の印の予約（P3-EF-AC10 (5)）も上限に数える。
     const marks = PENDING_MARK_BYTES * value.observations.filter((item) => item.effective === "active").length;
     expect(tsunamiUnitCodec.decode(withPad(generationPad - deliveryGrowth(value.intents[0] as unknown as TsunamiIntent) - marks) as JsonValue).kind).toBe("restored");
@@ -690,17 +693,18 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
   const report = (minute: number, list = areas(1), options: { infoType?: "発表" | "訂正" | "取消"; eventId?: string } = {}) =>
     decodeXml(vtse41({ at: raw(minute), areas: list, ...options }), "VTSE41");
   const generation = (state: TsunamiUnitState) => serializedEnvelope({ schemaVersion: "p3-tsunami-unit-v9", unit: "U-T", generation: 0,
-    capturedAt: 0, payload: tsunamiUnitCodec.encode(state) as JsonValue, sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES
-    + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES + state.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0);
+    capturedAt: 0, payload: withoutArrivals(tsunamiUnitCodec.encode(state)), sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES
+    + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES + state.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0)
+    + PENDING_MARK_BYTES * state.observations.filter((item) => item.effective === "active").length;
   // 世代を器 − slack にする別の EventID の normal の active な予報。normal の active は退去の候補にならないので、slack を越える増分は
   // 拒否になる（P3-NL-AC05 で終端記録は無くなったので、詰め物は予報に置く。器は印の分だけ 4 MiB より大きい、P3-NL-AC15）。
   const PAD = "normal/VTSE41/20990101009999";
   const crowd = (state: TsunamiUnitState, slack: number): TsunamiUnitState => {
-    const { notice: _notice, ...template } = state.forecasts[0];
+    const { notice: _notice, arrivals: _arrivals, ...template } = state.forecasts[0];
     const pad = (name: string): TsunamiUnitState => ({ ...state, forecasts: [...state.forecasts, { ...template, subject: PAD,
-      eventId: "20990101009999", source: { ...template.source, subject: PAD }, areas: template.areas.map((area) => ({ ...area, name: area.name + name })) }] });
-    const crowded = pad("x".repeat(tsunamiUnitCodec.maxEnvelopeBytes! - slack - generation(pad(""))));
-    expect(generation(crowded)).toBe(tsunamiUnitCodec.maxEnvelopeBytes! - slack);
+      eventId: "20990101009999", source: { ...template.source, subject: PAD }, areas: template.areas.slice(0, 1).map((area) => ({ ...area, name: area.name + name })) }] });
+    const crowded = pad("x".repeat(GENERATION - slack - generation(pad(""))));
+    expect(generation(crowded)).toBe(GENERATION - slack);
     return crowded;
   };
   const free = (state: TsunamiUnitState): TsunamiUnitState => ({ ...state, forecasts: state.forecasts.filter((item) => item.subject !== PAD) });
@@ -709,6 +713,95 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
   const first = () => receive(emptyState(), report(0), at(0)).state;
   // 新しい subject の 300 区域の報（拒否される大きさ）。kind 51 は warning、52 は critical。
   const big = (minute: number, eventId: string, kind = "51") => report(minute, areas(300, kind), { eventId });
+
+  // 契約境界 P4-TSW-T05（P4-TSW-AC04）。字は青森県太平洋沿岸（201）と宮城県（220）。時刻は Control/DateTime（11_02 は 05:49:59、11_09 は 06:00:00、
+  // 11_10 は 06:01:55、fragment は 06:02:00）。
+  it("P4-TSW-T05 contractBoundary / P4-TSW-AC04: the newest arrival wins in any order, a cancel returns to VTSE41, and the arrivals take no room from the others", () => {
+    const wall = Date.parse("2011-03-11T15:01:56+09:00"), DAYS = 8 * 86_400_000, seen = "第１波の到達を確認", guessed = "津波到達中と推測", due = "2011-03-11T15:30:00+09:00";
+    const vtse41Of = (file: string, edit?: (xml: string) => string) => decodeFixture(file, "VTSE41", edit), vtse51Of = (file: string, edit?: (xml: string) => string) => decodeFixture(file, "VTSE51", edit);
+    const f02 = vtse41Of("32-39_11_02_250206_VTSE41"), f09 = vtse41Of("32-39_11_09_250206_VTSE41"), o10 = vtse51Of("32-39_11_10_250206_VTSE51");
+    const sentAt = (time: string) => (xml: string) => xml.replace(/<DateTime>[^<]*<\/DateTime>/, `<DateTime>${time}</DateTime>`);
+    // 予報の欄（Tsunami/Forecast）の 1 つの予報区の FirstHeight を替える（手製）。
+    const forecastFirst = (code: string, first: string) => (xml: string) => {
+      const cut = xml.indexOf("<Forecast>"), edited = xml.slice(cut).replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?)<FirstHeight>[\\s\\S]*?</FirstHeight>`), `$1<FirstHeight>${first}</FirstHeight>`);
+      expect(edited).not.toBe(xml.slice(cut));
+      return xml.slice(0, cut) + edited;
+    };
+    const cancelAt = (control: string) => decodeXml(observation({ eventId: EVENT, at: "2011-03-11T15:02:00+09:00", serial: 9, infoType: "取消", control }), "VTSE51");
+    const words = (state: TsunamiUnitState, subject = SUBJECT) => { const shown = toTsunamiView(state).forecasts.find((item) => item.subject === subject);
+      return ["201", "220"].map((code) => { const first = shown?.areas.find((area) => area.code === code)?.firstHeight; return first?.condition ?? first?.arrivalTimeRaw; }); };
+    const take = (state: TsunamiUnitState, material: Parameters<typeof receive>[1], time = wall) => { const step = receive(state, material, clock(time)); expect(changed(step).decision).toBe("changed"); return step.state; };
+    const all = (materials: readonly Parameters<typeof receive>[1][]) => materials.reduce((state, material) => take(state, material), emptyState());
+    const reopen = (state: TsunamiUnitState, time = wall) => run(emptyState(), { kind: "restore", persisted: JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(state))) as ReturnType<typeof tsunamiUnitCodec.encode>, clock: clock(time) }).state;
+    const later = (state: TsunamiUnitState) => { const next = run(state, { kind: "deadline", clock: clock(wall + DAYS) }).state; expect(next.observations).toEqual([]); return next; };
+
+    // (a) 警報の報が遅れて着く。間に観測の記録の回収・保存・起こし直しがあっても同じ。
+    expect(words(all([f02, o10, f09]))).toEqual([seen, seen]);
+    expect(words(take(reopen(later(all([f02, o10])), wall + DAYS), f09, wall + DAYS))).toEqual([seen, seen]);
+    // (b) 有効な VTSE41 の無い時に採った VTSE51 は数えない。
+    expect(words(all([o10, f02, f09]))).toEqual([due, guessed]);
+    // (c) 同じ報の別の部分が、古い送信の時刻と古い字を持って後から着いても戻らない。
+    const old = vtse51Of("synthetic_VTSE51_fragmentB", (xml) => sentAt("2011-03-11T06:01:59Z")(forecastFirst("201", `<ArrivalTime>${due}</ArrivalTime>`)(xml)));
+    expect(words(all([f09, vtse51Of("synthetic_VTSE51_fragmentA"), old]))).toEqual([seen, seen]);
+    // (d) 同じ VTSE41 がもう 1 度届いても duplicate。到達の字だけの違う同じ時刻の VTSE41 には印が付く。
+    const informed = all([f09, o10]);
+    for (const origin of ["live", "recovery"] as const) {
+      const again = receive(informed, decodeXml(fixtureXml("32-39_11_09_250206_VTSE41"), "VTSE41", undefined, origin), clock(wall));
+      expect([changed(again), again.state === informed]).toMatchObject([{ decision: "unchanged", reason: "duplicate" }, true]);
+    }
+    const conflict = receive(informed, vtse41Of("32-39_11_09_250206_VTSE41", forecastFirst("201", "<ArrivalTime>2011-03-11T15:40:00+09:00</ArrivalTime>")), clock(wall)).state;
+    expect([forecast(conflict)?.unconfirmed != null, words(conflict)]).toEqual([true, [seen, seen]]);
+    // (e) 取消で VTSE41 の字に戻る。11_10 より前の取消は、記録の回収の後に採られても外さない。取消の記録の回収の後に、取消より前に送られた同じ中身の報が
+    // 着いても、取り消した字は戻らない。
+    expect(words(take(informed, cancelAt("2011-03-11T06:02:00Z")))).toEqual([due, guessed]);
+    expect(words(take(later(informed), cancelAt("2011-03-11T06:00:55Z"), wall + DAYS))).toEqual([seen, seen]);
+    const cancelled = later(reopen(take(informed, cancelAt("2011-03-11T06:02:00Z"))));
+    expect(words(take(cancelled, vtse51Of("32-39_11_10_250206_VTSE51", sentAt("2011-03-11T06:01:56Z")), wall + DAYS))).toEqual([due, guessed]);
+    // (f) 同じ時刻なら VTSE41 の字。読めない到達の欄は、その予報区だけを数えず、印も WARN も付かない。
+    const same = take(all([f09]), vtse51Of("32-39_11_10_250206_VTSE51", sentAt("2011-03-11T06:00:00Z")));
+    expect([same.observations.length, words(same)]).toEqual([1, [due, guessed]]);
+    const broken = receive(all([f09]), vtse51Of("32-39_11_10_250206_VTSE51", forecastFirst("201", "<Condition><Name>壊れた欄</Name></Condition>")), clock(wall));
+    expect([words(broken.state), broken.diagnostics, broken.state.observations[0].unreadable]).toEqual([[due, seen], [], undefined]);
+
+    // (g) 世代の上限の近くで、到達の字を持つ記録と持たない記録（予報の欄だけを除いた 11_10）に同じ報を流すと、採否・退去・通知・失敗警報が同じ。
+    const bare = all([f02, vtse51Of("32-39_11_10_250206_VTSE51", (xml) => xml.replace(/<Forecast>[\s\S]*<\/Forecast>/, ""))]), full = all([f02, o10]);
+    expect([forecast(bare)?.arrivals, words(bare), words(full)]).toEqual([undefined, [due, "2011-03-11T15:00:00+09:00"], [seen, seen]]);
+    const warning = (eventId: string, count: number, operation: "normal" | "training" = "normal") => decodeXml(vtse41({ eventId, operation, at: "2011-03-11T15:02:00+09:00", areas: areas(count, "51") }), "VTSE41");
+    const next = warning("20110311150200", 1), wide = warning("20110311150300", 300), training = warning("20110311150400", 1, "training");
+    const growth = generation(receive(bare, next, clock(wall)).state) - generation(bare);
+    const kinds: string[][] = [];
+    for (const slack of [growth, growth - 1, 5_000]) {
+      const outcomes = [bare, full].map((state) => {
+        let current = crowd(state, slack);
+        const steps = [slack === 5_000 ? wide : next, training, f09].map((material) => { const step = receive(current, material, clock(wall)); current = step.state; return step; });
+        expect(reopen(current).forecasts.map((item) => item.subject)).toEqual(current.forecasts.map((item) => item.subject));
+        return { decisions: steps.map((step) => changed(step).decision), at: generation(current), words: words(current), rest: withoutArrivals(steps.map((step) => [step.decisions, step.diagnostics, step.intents,
+          step.state.intents, step.state.failureMarks, step.state.forecasts.map((item) => [item.subject, item.effective, item.unavailable ?? null]), step.state.observations.map((item) => item.subject)])) };
+      });
+      expect(outcomes[1].rest).toEqual(outcomes[0].rest);
+      expect([outcomes[1].at, outcomes[1].words]).toEqual([outcomes[0].at, [seen, seen]]);
+      kinds.push([outcomes[1].decisions[0], String(outcomes[1].at <= GENERATION)]);
+    }
+    expect(kinds).toEqual([["changed", "true"], ["capacityExceeded", "true"], ["capacityExceeded", "true"]]);
+    // 1 世代の上限ちょうどで採る（到達の字は数えない）。
+    expect(generation(receive(crowd(full, growth), next, clock(wall)).state)).toBe(GENERATION);
+
+    // (h) 到達の字は運用区分ごとに 65,536 byte まで。越える VTSE51 からは字を受けず、観測と通知は今どおり。訓練の字は通常の字の場所を使わない。
+    const sizeOf = (state: TsunamiUnitState) => state.forecasts.reduce((sum, item) => sum + (item.arrivals == null ? 0 : Buffer.byteLength(`,"arrivals":${JSON.stringify(item.arrivals)}`)), 0);
+    const filled = (operation: "normal" | "training", target: number): TsunamiUnitState => {
+      const base = all([f09]), { notice: _notice, ...template } = base.forecasts[0], eventId = "20990101009999", subject = `${operation}/VTSE41/${eventId}`;
+      const fill = (length: number): TsunamiUnitState => ({ ...base, forecasts: [...base.forecasts, { ...template, eventId, operation, subject, source: { ...template.source, operation, subject },
+        arrivals: [{ code: "201", controlDateTimeMs: wall, firstHeight: { arrivalTimeRaw: null, condition: "x".repeat(length) } }] }] });
+      return fill(target - sizeOf(fill(0)));
+    };
+    const own = sizeOf(informed), plain = receive(all([f09]), o10, clock(wall));
+    for (const [operation, target, expected] of [["normal", 65_536 - own, [seen, seen]], ["normal", 65_536 - own + 1, [due, guessed]], ["training", 65_536, [seen, seen]]] as const) {
+      const step = receive(filled(operation, target), o10, clock(wall));
+      expect([changed(step).decision, words(step.state), step.state.observations, step.intents]).toEqual(["changed", expected, plain.state.observations, plain.intents]);
+      expect(reopen(step.state).forecasts).toHaveLength(2);
+    }
+    expect(tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(filled("normal", 65_537)))) as JsonValue).kind).toBe("invalid");
+  });
 
   it("P3-CC-T04 contractBoundary / AC03(3): a mark stays on an older adoption and leaves on the same, a newer or a cancelling one", () => {
     const wide = report(3, areas(300));
@@ -1336,7 +1429,7 @@ it("P3-VM-AC05 regression: old-version slots read as unknownSchema and save noth
     const coordinator = new CheckpointCoordinator(directory, { "U-T": tsunamiUnitCodec }, files, () => ({ wallTimeMs: 5_000, monotonicMs: 5 }), () => {});
     expect(coordinator.restoreUnit("U-T")).toEqual({ kind: "empty" });
     // The next save: the largest state the unit admits now, with the longest input boundary.
-    const limit = tsunamiUnitCodec.maxEnvelopeBytes!;
+    const limit = GENERATION;
     const decoded = tsunamiUnitCodec.decode(withPad(limit - size(0, INPUT_BOUNDARY_MAX_BYTES)));
     if (decoded.kind !== "restored") throw new Error("the reserved limit must restore");
     expect(tsunamiUnitCodec.decode(withPad(limit - size(0, INPUT_BOUNDARY_MAX_BYTES) + 1)).kind).toBe("invalid");

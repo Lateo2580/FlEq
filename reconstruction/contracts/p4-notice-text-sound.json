@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "e45ec9e210d990f866691c8594bb393330381a4b14e9b94bfca7d5f9cd56267c",
+    "sha256": "b2697d82ed85a0394c00989a59060be7948fcace8b47d2963e9e6629b5ba2c5f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -512,9 +512,9 @@
         "id": "P4-NTS-AC02",
         "requirement": "発注 2。U-T の予報の通知の本文の区域の並び（R3）: (1) 受信の予報の通知で、entries を区分の重い順（majorWarning → warning → unknown → advisory → forecast、classOf の区分）に並べ、同じ区分の中は引き上がった区域を先に、その中は電文の順にする（安定な並べ替え）。先頭 3 区域と区分の名の並び（Set の順も同じ並べ替えの後の順）と headline は今どおり (2) 書き換えるのは :456〜:459 の行の中だけ（行を足さない。区分は :456 の candidate.areas から entries を組む時に classOf で持たせる。:456〜:459 を引く «» は無い）。P3-TSUNAMI-UNIT-001 の Q-NOTICE.payload の「escalation では上がった区域を先に並べる」は、統合担当が配送で「区分の重い順、同じ区分の中で上がった区域を先」に改める（AC12） (3) 計算量: 並べ替えは報 1 つの区域の数（電文の Item の数）の n log n で、全件×全件の走査をしない (4) 取り直しの引下げの通知（loweredNotice）の並びは変えない（outOfScope）",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:461 «23d4b33e0315d0ed»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:464 «d2f577bc573c48c8»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:465 «0063b3352dd7a687»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:463 «23d4b33e0315d0ed»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:466 «d2f577bc573c48c8»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:467 «0063b3352dd7a687»"
         ]
       },
       {
@@ -532,17 +532,17 @@
         "requirement": "発注 2。監査カード §2 の 5 件（R9〜R13）: (1) R9: eew-unit.ts:349 と tsunami-unit.ts:1008・:1237 の題、notice-mark.ts:224 と tsunami-unit.ts:1008 の本文 (2) R10: seismic-unit.ts:774 と tsunami-unit.ts:178 の FAIL_BODY、seismic-unit.ts:1119 と tsunami-unit.ts:729 の題の頭 (3) R11: briefing-unit.ts:40 の UNCONFIRMED（題と本文の両方の末尾に付く、:298〜:299）と、:285・:287 のコメントの字 (4) R12: seismic-unit.ts:1129 と tsunami-unit.ts:738 の tag（tag の照合〔startsWith〕は同じ字を見続ける） (5) R13: flood-unit.ts:436 の題の頭 (6) どれも行の中の字の置き換えだけで行を足さない。題・本文の byte が変わるので、各 unit の器の最悪の計算（failure の通知・読めない報の通知・NOTICE_BOUNDS の cut）が今の字の長さを前提にしていないかを grep で確かめ、前提にしている所は止めて報告する（字が長くなる R9・R10・R11・R12 が対象） (7) 保存の読み戻し（codec）がこれらの字を照合しているなら、照合を新しい字に揃える。新築は P5 の前なので、古い字の保存の読み戻しは作らない（作者裁定 2026-10-20、保存の初期化は可） (8) 既存の試験の期待の書き換えを許す: 作者が案に裁定した行の旧い字を照合する expect は、新しい字への置き換えに限って書き換えてよい（AC11 (5) の「報告して止まる」の例外）。起草の grep で当たった file と理由: flood-corpus.test.ts・flood-unit.test.ts・expiry-form.test.ts（R13 の題「[期限切れ]」）、briefing-unit.test.ts・briefing-corpus.test.ts（R11 の「（対応電文未確認）」）、eew-unit.test.ts（R9 の EEW の読めない報の題と本文、R6 の「仮定震源」の本文）、unreadable-order4.test.ts・unreadable-mark.test.ts・unreadable-compare.test.ts・recovery-adopt.test.ts・chrome-eew/tsunami.test.ts（R9 の読めない報の題と本文）、seismic-unit.test.ts・seismic-capacity.test.ts（R10・R12 の題の頭と FAIL_BODY）、tsunami-unit.test.ts（R9・R10・R12）、integration/notification-wiring.test.ts（R9〜R13 の題）、nankai-unit.test.ts（照合の行があれば R12）。数は照合の行で 11 file・34 行、コメントを含めると 16 file・46 行（起草レビュー r0 の数え方）。実装者は実際に書き換えた file と件数と行ごとの R の番号を成果物に書く。期待の意味が変わるもの（件数・段・channel・intent の有無）は今どおり止めて報告する",
         "evidenceRefs": [
           "reconstruction/src/units/eew/eew-unit.ts:349 «38e27798ea46d61d»",
-          "reconstruction/src/units/notice-mark.ts:227 «4cadb187e3f7c96e»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1008 «3f1a320637236f76»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1237 «c9dab632c2f2f76b»",
+          "reconstruction/src/units/notice-mark.ts:233 «4cadb187e3f7c96e»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:1013 «3f1a320637236f76»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:1253 «c9dab632c2f2f76b»",
           "reconstruction/src/units/seismic/seismic-unit.ts:716 «b933af310765c893»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:178 «b933af310765c893»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:180 «b933af310765c893»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1059 «ddede1bb863e59aa»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:729 «ddede1bb863e59aa»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:734 «ddede1bb863e59aa»",
           "reconstruction/src/units/briefing/briefing-unit.ts:41 «d36b89350e869a5e»",
           "reconstruction/src/units/briefing/briefing-unit.ts:260 «f60eaf7841e7b39d»",
           "reconstruction/src/units/seismic/seismic-unit.ts:1069 «9d658001e2514672»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:738 «9d658001e2514672»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:743 «9d658001e2514672»",
           "reconstruction/src/units/flood/flood-unit.ts:424 «c8170031e8c53ce3»"
         ]
       },
@@ -586,10 +586,10 @@
         "id": "P4-NTS-AC10",
         "requirement": "発注 3。通知の量（P4-NTS-D-VOLUME=A、作者裁定 2026-11-21 07:57）: (1) U-T の受信の予報で、今の採用の semantic が偽（effective・観測の変化・unavailable・warningComment・areas・unkeyedAreas が前の記録と同じ）で、引き上がった区域が無く（raised が空）、前の記録も次の記録も active で、訂正（infoRank 2）でも取消でもない報は intent を作らない。これは remaining（予報が active なら normal）の経路で、何も上がらない続報が毎回 normal の desktop＋音になっていた所 (2) 残るもの: 引き下げ（区分の最大が下がる報は areas が変わるので semantic が真）、区域の増減、発令・解除・取消・訂正、観測（VTSE51・VTSE52、別の経路の info）、余震の新しい EventID の注意報の発令 (3) 書き換えるのは adopt に渡す行（semantic を計算した次の行）の中だけで、fresh の欄を上の条件のとき空の配列にする（wasActive・raised・semantic はどれも関数の範囲で読める）。:462〜:469 は変えない（:462 は p3-currency-coverage.json:464 が «» で引く）。行を足さない (4) 既存の試験 tsunami-unit.test.ts の continued の期待（desktop:normal・sound:normal の pending）は、この裁定で意味が変わる期待なので、変える前に試験名・旧の期待・理由を報告し、統合担当の承認の後に書き換える (5) 効きの見込み: 統合担当の数え（repo の外の ~/dev/p4-n0-volume-count.md）で、N2 の全区間の同じ中身の大津波警報の続報 14 件（desktop 14・音 14）が消え、引き下げの 2 件は残る。2 回目の歩きの 60 秒 32 件は全部 U-E なので減らない（Q-NTS-VOLUME-COUNT）",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:459 «86eeba443ca06f60»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:473 «1fc8359a2cccd4c2»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:475 «a4d4d19d9299041d»",
-          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts:538 «c2dad0f1bb2894a4»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:461 «86eeba443ca06f60»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:475 «4bec270b7ca8d8c0»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:477 «a4d4d19d9299041d»",
+          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts:541 «c2dad0f1bb2894a4»"
         ]
       },
       {

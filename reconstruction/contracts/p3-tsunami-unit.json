@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "15d5885c693d176979f1e3e60e3a63b3c7344240",
-    "sha256": "64e7fb90ac67753368ba6c4bc4cf47cdb56d7d5d1d44e29de0bde8c19b0b3070",
+    "sha256": "9cbe6ea38cf4d35cb080335d3c458df81ad30fff440dfbfaa6ef8a41e42008be",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -238,7 +238,7 @@
           },
           {
             "family": "VTSE51",
-            "legalMissing": "取消はBodyがTextだけでよい（38-39_03_03）。Body/Tsunami/Forecastは読まない（警報の区分の出典はVTSE41だけ）。各StationのFirstHeight・MaxHeightの子は欠落可（観測中など）。非取消で Body/Tsunami/Observation の無い報は合法とし、state・watermark を変えず unchanged（reason=noChange）で返す。intent・outcomeは出さない（診断は読めなかった所のWARNだけ、P3-EF-AC13 (2)）。区分の出典は VTSE41 だけ（統合担当の決定 2026-10-08。32-39_11_03・38-39_02_02 の「各地の満潮時刻・津波到達予想時刻に関する情報」）",
+            "legalMissing": "取消はBodyがTextだけでよい（38-39_03_03）。Body/Tsunami/Forecastは区域の番号と FirstHeight だけを読む（区分と高さの出典は VTSE41 だけ。読めなくても報を断らず、印も付けない）。各StationのFirstHeight・MaxHeightの子は欠落可（観測中など）。非取消で Body/Tsunami/Observation の無い報は合法とし、state・watermark を変えず unchanged（reason=noChange）で返す。intent・outcomeは出さない（診断は読めなかった所のWARNだけ、P3-EF-AC13 (2)）。区分の出典は VTSE41 だけ（統合担当の決定 2026-10-08。32-39_11_03・38-39_02_02 の「各地の満潮時刻・津波到達予想時刻に関する情報」）",
             "required": "非取消ではBody/Tsunamiがあり、Observationがあれば Item が1件以上、各Item/StationにCode（空でない）とName",
             "invalid": "報の中で同じStation/Codeが二度出る。存在するTsunamiHeightの値が射影できない・Station/Areaや高さの子が2個以上・値が文字列として読めない報と、VTSE51/52のSerialの欠け・正整数でない報は、その値をnull（Serialは空）にしてWARNを1件出して受け取る（P3-EF-AC13、H51のB）"
           },
@@ -257,7 +257,7 @@
         "status": "frozen",
         "subjects": "VTSE41は`${operation}/VTSE41/${eventId}`（O09:14の期待と同じ）。VTSE51/52は`${operation}/tsunamiObservation:${family}/${eventId}`（O05:2・3の期待と同じ）。eventId は Head/EventID の並びの先頭の番号（P4-TSUNAMI-MULTI-EVENT-001）。一入力は一subjectだけを変える（観測subjectのforecastEndedへの移行だけは、同じoperation・EventIDのVTSE41の採用と同じ一回の参照交換で行う）",
         "forecastSemantics": "VTSE41の発表・訂正はsubjectの区域集合を報の区域集合で置き換える（報に無い区域はnone）。effectiveは注意報以上（unknownを含む）の区域が一つでもあればactive、無ければreleased。releasedも報の区域（予報・解除）を保ち、areas=[]にするのはcancelledだけ。区域ごとの変化はTsunamiTransitionRecordで返す（P3-C5-TRANSITION-BASIS=A）。transitionは前がnone/releasedで後がforecast以上のとき、subjectが前にactiveでなければissued、activeならexpanded。両方forecast以上で順位が上がればupgraded、下がればdowngraded、前がforecast以上で後がnone/releasedならreleased（前も後もnone/releasedなら変化に数えない）。unkeyedAreasのkindCodeも表の区分（表外はunknown）でeffectiveと残った区分の段階には数えるが、TsunamiTransitionRecord・escalation・§7.5の系列の判定には入れない",
-        "observationSemantics": "P3-C5-OBS-MERGE=A・P3-C5-OBS-LIFETIME=A。VTSE51とVTSE52はwatermark・station・取消を互いに共有しない。観測の取消はそのsubjectだけをcancelled（stationsを捨ててwatermarkだけ）にする。VTSE41の取消は観測を取り消さないが、P3-C5-OBS-LIFETIMEによりforecastEndedにする",
+        "observationSemantics": "P3-C5-OBS-MERGE=A・P3-C5-OBS-LIFETIME=A。VTSE51とVTSE52はwatermark・station・取消を互いに共有しない。観測の取消はそのsubjectだけをcancelled（stationsを捨ててwatermarkだけ）にする。VTSE51 の取消は、VTSE41 の記録の、取消と同じ時刻かそれより古い VTSE51 から受けた到達の字も外す（P4-TSUNAMI-WIRE-001 の AC04。作者 2026-12-25「警報の時刻に戻す」）。VTSE41の取消は観測を取り消さないが、P3-C5-OBS-LIFETIMEによりforecastEndedにする",
         "deadlines": "nextDeadlineは、activeの観測のvalidUntil、非activeのsubjectのretainUntil、intentのexpiresAtの最小。期限処理は到来分だけを回収し、到来していなければ同じstate参照と空の結果を返す",
         "persisted": "PersistedTsunamiUnitはschemaVersion p3-tsunami-unit-v5（P3-EXPIRY-FORM-001で上げた版、P3-EF-AC10の(1)。v1〜v4は捨ててよい版）、forecasts、observations、intents（pendingだけ、P3-NL-AC05）、failureMarks（失敗の印、P3-NL-AC02の(6)）。予報・観測の記録は印notice?を持つ（観測はfragmentの鍵16件まで、P3-NL-AC02・AC03）。contentRevision・persistenceは保存しない",
         "decode": "codecは一つ（tsunamiUnitCodec）。decodeは次を全部確かめ、一つでも外れればunavailableで返してstateを推測で直さない: schemaVersion、VTSE41 subject≤512、観測subject familyごと≤512、station familyごと≤3,072（P3-UNIT-T-CAPACITY-001）（三区分合算）、pending≤128件かつ≤131072 byte、encode後の世代≤4 MiB、subjectの重複なし、区域code・station codeの重複なし、areaClassとkindCodeの一致（Q-ENUMの表）、effectiveとareas/stationsの形（cancelled・expiredは空）、intentのunitがU-TでsubjectがU-Tのsubject形式（I-U-T.subjects）であること（stateに残っているsubjectとの一致は求めない。容量退去の直後に再起動してもunavailableにしないため）（今の器は U-T 11,354,432 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
@@ -375,7 +375,7 @@
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "normal/training/testをsubject、watermark、current、取消、intent、outcome、viewへ必須伝播し、同一EventIDでも区分間の意味上の更新・取消・置換・重複抑制・観測の合成をしない。保存単位・ファイルを区分ごとに増やさず、件数・byte上限はnormal/training/testの合計に適用する。容量退去はP3-C5-CAPACITYの規則に限り、training/test受理でnormalを退去させない"
+      "rule": "normal/training/testをsubject、watermark、current、取消、intent、outcome、viewへ必須伝播し、同一EventIDでも区分間の意味上の更新・取消・置換・重複抑制・観測の合成をしない。保存単位・ファイルを区分ごとに増やさず、件数・byte上限はnormal/training/testの合計に適用する（津波情報から受けた到達の字だけは区分ごとに 65,536 byte。P4-TSUNAMI-WIRE-001 の RES-03）。容量退去はP3-C5-CAPACITYの規則に限り、training/test受理でnormalを退去させない"
     }
   },
   "contract": {
@@ -786,7 +786,7 @@
         "id": "P3-C5-RES-01",
         "target": "U-T encoded generation",
         "limit": 11354432,
-        "unit": "UTF-8 bytes; after P3-NOTICE-LEDGER-001 the limit adds the worst-case notice marks (forecasts 512×102, observations 1,024×420 with 16 fragment keys) and the failure marks (233 bytes), P3-NL-D-CAPACITY=A; P3-EXPIRY-FORM-001 adds 21 bytes per visible observation reserved for the expiry-pending mark (1,024×21, P3-EF-AC10 (5)); 4,698,345 から、P3-UNREADABLE-MARK-001 の RES-09 で広げた（記録の上限×読めない所の印 1 件＋原文の予算＋カード、P3-UM-AC03 の (6)）",
+        "unit": "UTF-8 bytes; after P3-NOTICE-LEDGER-001 the limit adds the worst-case notice marks (forecasts 512×102, observations 1,024×420 with 16 fragment keys) and the failure marks (233 bytes), P3-NL-D-CAPACITY=A; P3-EXPIRY-FORM-001 adds 21 bytes per visible observation reserved for the expiry-pending mark (1,024×21, P3-EF-AC10 (5)); 4,698,345 から、P3-UNREADABLE-MARK-001 の RES-09 で広げた（記録の上限×読めない所の印 1 件＋原文の予算＋カード、P3-UM-AC03 の (6)）。津波情報から受けた到達の字は、この数に入れない（P4-TSUNAMI-WIRE-001 の RES-03 で別に 65,536 byte ずつ。保存を書く所の最後の守りは 11,551,040）",
         "scope": "forecasts, observations and intents; counted as a sum of per-subject and per-intent encodings",
         "source": "spec:476"
       },
@@ -803,7 +803,7 @@
       "U-T"
     ],
     "persistedFields": [
-      "VTSE41 subject: subject・eventId・operation・source・effective・areas（cancelled以外）・unkeyedAreas・retainUntil",
+      "VTSE41 subject: subject・eventId・operation・source・effective・areas（cancelled以外）・unkeyedAreas・retainUntil。VTSE51 から受けた到達の字と、その VTSE51 の Control/DateTime を予報区の番号ごとに持つ任意の欄 1 つ（取消で字が外れた後は、P4-TSUNAMI-WIRE-001 の AC04 (5) で残す時刻だけ）",
       "観測subject: subject・eventId・operation・family・source（family watermark）・effective・stations（activeとforecastEnded）・estimations・validUntil・retainUntil",
       "intent: pendingの全fieldと元のcreatedAt/expiresAt、系列の印（P3-NL-AC02。終端のintentは残さない、P3-NOTICE-LEDGER-001）"
     ],
@@ -811,7 +811,7 @@
       "contentRevision、persistence（RuntimeState側のmetadata）",
       "subject・station・intentごとのencode byteの加算値（容量判定用。復元時に再計算）",
       "DecodedMaterial/XML tree、単調時計、UnitView、PublishedOutcome、TsunamiTransitionRecord（outcomeでだけ返す）",
-      "VTSE51のForecast欄とVTSE41のLastKind（状態に使わない）"
+      "VTSE51のForecast欄の区分・高さとVTSE41のLastKind（状態に使わない）"
     ],
     "outOfScope": [
       "E01の測定と津波の最小実描画（C6）",
@@ -842,7 +842,7 @@
       },
       {
         "id": "P3-C5-AC03",
-        "requirement": "VTSE51/52の意味: P3-C5-OBS-MERGE=AとP3-C5-OBS-LIFETIME=Aを実装する。family独立、station codeでの合成、版の比べ・同じ報のfragmentの合成・食い違い・訂正は P3-C5-OBS-MERGE と Q-ENUM.revisionOrder のとおり、取消はそのsubjectだけ、forecastEndedはstationsを保ってviewから外す。VTSE51のForecast欄を状態に使わない。VTSE52のEstimationはrevisionごとに置き換える",
+        "requirement": "VTSE51/52の意味: P3-C5-OBS-MERGE=AとP3-C5-OBS-LIFETIME=Aを実装する。family独立、station codeでの合成、版の比べ・同じ報のfragmentの合成・食い違い・訂正は P3-C5-OBS-MERGE と Q-ENUM.revisionOrder のとおり、取消はそのsubjectだけ、forecastEndedはstationsを保ってviewから外す。VTSE51のForecast欄は、到達の時刻と状態だけを VTSE41 の記録に使う（P4-TSUNAMI-WIRE-001 の AC04）。VTSE52のEstimationはrevisionごとに置き換える",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]

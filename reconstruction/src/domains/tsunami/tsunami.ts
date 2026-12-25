@@ -31,7 +31,8 @@ type Common = Readonly<{ operation: Operation; eventId: string; subject: string;
 type ForecastCandidate = Common & Readonly<{ kind: "forecast"; family: "VTSE41";
   areas: readonly TsunamiForecastArea[]; unkeyedAreas: readonly TsunamiUnkeyedArea[]; warningComment: string | null }>;
 type ObservationCandidate = Common & Readonly<{ kind: "observation"; family: TsunamiObservationFamily;
-  stations: readonly TsunamiStation[]; estimations: readonly TsunamiEstimation[] }>;
+  stations: readonly TsunamiStation[]; estimations: readonly TsunamiEstimation[]; arrivals: readonly Arrival[] }>;
+type Arrival = Pick<TsunamiForecastArea, "code" | "firstHeight">; // P4-TSW-AC04: VTSE51 の予報の欄から受ける到達の字（VTSE52 と取消は空）
 type TsunamiCandidate = ForecastCandidate | ObservationCandidate;
 // diagnostics は受けた報の読めなかった所（P3-EF-AC13、H51 の B）。
 type ParseResult = Readonly<{ kind: "accepted"; candidate: TsunamiCandidate; diagnostics: readonly DiagnosticDetails[] }>
@@ -191,6 +192,18 @@ function observationBody(body: XmlElement, family: TsunamiObservationFamily, rev
   return { stations, estimations };
 }
 
+// P4-TSW-AC04 (2): 区域の番号と到達の欄だけを読む。読めない予報区はその区域だけを飛ばし、報を断らず、印も WARN も残さない（区分と高さの出典は VTSE41 だけ）。
+function informedArrivals(body: XmlElement): Arrival[] {
+  return children(first(body, "Tsunami"), "Forecast").flatMap((forecast) => children(forecast, "Item")).flatMap((item) => {
+    const areas = children(item, "Area"), heights = children(item, "FirstHeight");
+    if (areas.length !== 1 || heights.length !== 1) return [];
+    const code = optionalText(areas[0], "Code"), arrivalTime = optionalText(heights[0], "ArrivalTime"), condition = optionalText(heights[0], "Condition");
+    if (code == null || !/^\d{3}$/.test(code) || arrivalTime === "invalid" || condition === "invalid") return [];
+    const firstHeight = { arrivalTimeRaw: blank(arrivalTime), condition: blank(condition) };
+    return firstHeight.arrivalTimeRaw == null && firstHeight.condition == null ? [] : [{ code, firstHeight }];
+  });
+}
+
 function diagnostic(material: DecodedMaterial, reason: RejectionReason): DiagnosticDetails {
   return { level: "WARN", component: "tsunami", reason, inputId: material.inputId, unit: "U-T" };
 }
@@ -244,7 +257,7 @@ function parseTsunami(material: DecodedMaterial): ParseResult {
     const body = single(material.xml, "Body");
     if (cancelled) return { kind: "accepted", diagnostics: report(), candidate: family === "VTSE41"
       ? { ...base, headline, kind: "forecast", family, areas: [], unkeyedAreas: [], warningComment: null, unreadable: notes.mark(material.xml) }
-      : { ...base, headline, kind: "observation", family, stations: [], estimations: [], unreadable: notes.mark(material.xml) } };
+      : { ...base, headline, kind: "observation", family, stations: [], estimations: [], arrivals: [], unreadable: notes.mark(material.xml) } };
     // Q-ENUM の VTSE51.legalMissing: Observation の無い報（満潮時刻・到達予想時刻の情報）は合法で、state を変えない。
     if (family === "VTSE51" && children(single(body, "Tsunami"), "Observation").length === 0)
       return { kind: "noObservation", subject, operation: material.operation, diagnostics: report() };
@@ -257,7 +270,7 @@ function parseTsunami(material: DecodedMaterial): ParseResult {
     const revision = { reportDateTimeRaw: material.reportDateTimeRaw, serialRaw, infoTypeRaw: material.infoTypeRaw };
     const observed = observationBody(body, family, revision, values, warn);
     return { kind: "accepted", diagnostics: report(), candidate: { ...base, headline, kind: "observation", family, ...observed,
-      unreadable: notes.mark(material.xml) } };
+      arrivals: family === "VTSE51" ? informedArrivals(body) : [], unreadable: notes.mark(material.xml) } };
   } catch (error) {
     if (error instanceof Rejected) return reject(error.reason, subject);
     throw error;

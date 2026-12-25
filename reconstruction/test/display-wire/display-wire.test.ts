@@ -223,6 +223,36 @@ describe("P4-TSW-T03 acceptance: the tsunami heights keep the wording of the tel
   });
 });
 
+// 受入条件 P4-TSW-AC04・AC05 (2)（津波の到達を津波情報からも受ける。続けて届いた時に前の報の値が残らない）。
+describe("P4-TSW-T04 acceptance: the arrivals follow VTSE51 while the rest stays with VTSE41", () => {
+  it("updates only the arrivals at 11_10 and every value at 11_11, on one projection state", async () => {
+    let unit = emptyTsunami(), state: Parameters<typeof wire>[2] = null;
+    const publish = async (file: string, family: "VTSE41" | "VTSE51", time: string) => {
+      const step = receiveTsunami(unit, decodeTsunami(file, family), clock(Date.parse(time)));
+      const result = projected(await wire({ tsunami: step.state }, step.displayChanges, state));
+      unit = step.state;
+      state = result.state;
+      const { forecasts: [sent], composites } = result.snapshot.current.tsunami.wire, rows = new Map(sent.rows.map((row) => [row.c, row]));
+      const change = step.displayChanges.find((item) => item.subject === "normal/VTSE41/20110311144640")?.after;
+      return { sent, forecastPaint: composites[0].forecast, first: ["201", "220"].map((code) => rows.get(code)?.first.cond?.text ?? rows.get(code)?.first.raw), notices: step.intents.map((item) => item.subject),
+        rest: sent.rows.map(({ first: _first, ...row }) => row), names: [Object.keys(sent), change?.unit === "U-T" && change.current != null ? Object.keys(change.current) : null, Object.keys(toTsunamiView(unit).forecasts[0])], height: rows.get("210")?.h?.desc };
+    };
+    const first = await publish("32-39_11_09_250206_VTSE41", "VTSE41", "2011-03-11T15:00:01+09:00");
+    expect([first.first, first.height]).toEqual([["2011-03-11T15:30:00+09:00", "津波到達中と推測"], "５ｍ"]);
+    const second = await publish("32-39_11_10_250206_VTSE51", "VTSE51", "2011-03-11T15:01:56+09:00");
+    expect(second.first).toEqual(["第１波の到達を確認", "第１波の到達を確認"]);
+    expect([second.rest, second.sent.reportTime, second.forecastPaint, second.names]).toEqual([first.rest, "2011-03-11T15:00:00+09:00", first.forecastPaint, first.names]);
+    expect(new Set(second.notices)).toEqual(new Set(["normal/tsunamiObservation:VTSE51/20110311144640"]));
+    const third = await publish("32-39_11_11_250206_VTSE41", "VTSE41", "2011-03-11T15:12:01+09:00");
+    // 期待は 11_11 だけを初めて公開した時の値（前の 2 通を受けていない）。行の数と岩手県の高さは電文の字。
+    unit = emptyTsunami();
+    state = null;
+    const alone = await publish("32-39_11_11_250206_VTSE41", "VTSE41", "2011-03-11T15:12:01+09:00");
+    expect([third.sent.rows, third.sent.reportTime, third.forecastPaint, third.height]).toEqual([alone.sent.rows, "2011-03-11T15:12:00+09:00", alone.forecastPaint, "１０ｍ超"]);
+    expect(third.sent.rows).toHaveLength((fixture("32-39_11_11_250206_VTSE41").match(/<LastKind>/g) ?? []).length);
+  });
+});
+
 // 受入条件 P4-DW-AC10・AC03（合成の引き直しと札の字・7 件目の通常の報）。
 describe("P4-DW-T04 acceptance: recomputing the composite and the card letters", () => {
   it("falls back to the next level, keeps −1 apart from no paint, and assigns letters in order", async () => {

@@ -4038,7 +4038,7 @@
           "operationExpected": "normal",
           "expectedRef": "expected:O05:3",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:509 «13c4f83676b58064»",
+            "L1: docs/specs/reconstruction-p0-contracts.md:509 «0d64f275c06d8da2»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/32-39_11_10_250206_VTSE51.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
@@ -4072,7 +4072,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_fragmentA.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4090,7 +4090,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_fragmentB.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4108,7 +4108,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4141,7 +4141,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_fragmentB.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4159,7 +4159,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_fragmentA.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4177,7 +4177,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE51_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4210,7 +4210,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_fragmentA.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4228,7 +4228,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_fragmentB.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4246,7 +4246,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4279,7 +4279,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_fragmentB.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4297,7 +4297,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_fragmentA.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -4315,7 +4315,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1781 «281dabfe783ca67a»",
             "L1: docs/specs/reconstruction-p0-contracts.md:1789 «4857755b6c184d37»",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «3bb56bb1732834ff» I-U-T observationSemantics",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:260 «7834454640c38838» I-U-T observationSemantics",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:188 «f2710b8ce571e078» Q-NOTICE 観測（作者裁定 NOTICE-OBSERVATION=C・OBS-LIFETIME=A）",
             "L2: test/fixtures/synthetic_VTSE52_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]

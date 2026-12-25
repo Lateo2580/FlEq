@@ -75,7 +75,12 @@ export type TsunamiForecastSubject = Readonly<{
   notice?: NoticeMark; // P3-NL-AC02: 通知の印（記録と同じに生きる）。印のある記録だけが鍵を持ち、表示には出さない
   unreadable?: UnreadableMark; // P3-UM-AC01: 読めなかった所の印（site は TsunamiUnreadableSite）。取消の記録は持たない
   warningComment?: string; // P3-VAT-AC04: 最新の報の Comments/WarningComment/Text。文のある active の記録だけが鍵を持つ
+  arrivals?: readonly TsunamiInformedArrival[]; // P4-TSW-AC04: VTSE51 から受けた到達の字。areas は VTSE41 の字のままで、shown が重ねる。字のある active の記録だけが鍵を持つ
 }>;
+
+// P4-TSW-AC04 (3)(5): 1 予報区の到達の字と、それを知らせた VTSE51 の Control/DateTime。firstHeight の null は取消で外した印で、時刻は採った取消の Control/DateTime
+// （読めない取消なら外した字の報の時刻）。この時刻と同じか古い VTSE51 の字は数えない。
+export type TsunamiInformedArrival = Readonly<{ code: string; controlDateTimeMs: number; firstHeight: TsunamiForecastArea["firstHeight"] | null }>;
 
 // P3-UM-AC01 (2): 印の site の表（domain の warn の所の名）。codec は表の外の site を読まない。
 export type TsunamiUnreadableSite = "serial" | "forecastHeight" | "station" | "estimation";
