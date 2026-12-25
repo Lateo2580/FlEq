@@ -273,7 +273,9 @@ function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], c
   const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current)
     if (item.subject === cancelled || (item.payload.level === "critical" ? loud.has(keyOf(item)) || lowered.has(item.subject) : replaced.has(keyOf(item)))) superseded.add(item);
-  return fitPending(current, superseded, fresh, bytes);
+  // 残す待ちと同じ ID は足さない（記録の退去と逆順の取り直しで印を失った版を受け直すと出る。無いと ID が重なり、保存を読み戻せない）。
+  const ids = new Set(current.flatMap((item) => superseded.has(item) ? [] : [item.id]));
+  return fitPending(current, superseded, fresh.filter((item) => !ids.has(item.id)), bytes);
 }
 
 // ---- outcome と view ----

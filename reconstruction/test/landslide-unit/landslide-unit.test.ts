@@ -844,4 +844,13 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays when anoth
   const adopted = recoveryNotices(live, taken, clock(T0 + 40_000));
   expect([recordOf(live), recordOf(adopted)?.effective, queued(adopted)]).toEqual([undefined, "active", ["desktop:critical", "sound:critical"]]);
   expect(roundTrip(adopted)).toMatchObject({ kind: "restored", state: { intents: raised.intents } });
+  // 1 つ前の版を取り直した後に、待っている重い通知を作った報をもう一度受けると、上がった区域がレベル 4 だけでも同じ ID の通知を足さない。
+  const older = (xml: string) => retime("2020-06-22T23:00:10+09:00")(areas(soya(["39", ...ORIGINAL.slice(1)]))(xml));
+  const newer = (xml: string) => retime("2020-06-22T23:00:20+09:00")(areas(soya(["39", "49", ...ORIGINAL.slice(2)]))(xml));
+  const loud = send(send(emptyState(), F.soya).state, F.soya, newer).state, gone: LandslideUnitState = { ...loud, currents: others };
+  const back = recoveryNotices(gone, receive(gone, decodeXml(older(fixtureXml(F.soya)), "rec-older", "recovery"), clock(T0 + 40_000)).state, clock(T0 + 40_000));
+  const again = send(back, F.soya, newer, T0 + 50_000);
+  expect([queued(back), again.intents, queued(again.state)]).toEqual([["desktop:critical", "sound:critical", "desktop:info", "sound:info"], [],
+    ["desktop:critical", "sound:critical", "sound:info"]]);
+  expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: again.state.intents } });
 });

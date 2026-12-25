@@ -818,4 +818,12 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays while a ri
   const adopted = recoveryNotices(evicted, taken, clock(T0 + 40_000));
   expect([adopted.currents.length, queued(adopted)]).toEqual([1, LOUD]);
   expect(roundTrip(adopted)).toMatchObject({ kind: "restored", state: { intents: raised.intents } });
+  // 1 つ前の版を取り直した後に、待っている重い通知を作った報をもう一度受けると、上がった川がレベル 4 だけでも同じ ID の通知を足さない。
+  const older = (xml: string) => rivers([group("51", [a]), group("30", [b])])(retime("2019-05-27T09:00:10+09:00")(xml));
+  const newer = (xml: string) => rivers([group("51", [a]), group("40", [b])])(retime("2019-05-27T09:00:20+09:00")(xml));
+  const loud = send(send(emptyState(), F.sample).state, F.sample, newer).state, gone: FloodUnitState = { ...loud, currents: [] };
+  const back = recoveryNotices(gone, receive(gone, decodeXml(older(fixtureXml(F.sample)), "VXKO50", "rec-older", "recovery"), clock(T0 + 40_000)).state, clock(T0 + 40_000));
+  const again = send(back, F.sample, newer, T0 + 50_000);
+  expect([queued(back), again.intents, queued(again.state)]).toEqual([[...LOUD, "desktop:info", "sound:info"], [], LOUD]);
+  expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: loud.intents } });
 });
