@@ -304,7 +304,7 @@ describe("P4-TLT-T02 時刻と一緒の文・取り消した発表・2 つの地
     const block = (...row: string[]) => ["津波注意報を取り消します。", ...row, "VTSE41 ・ ID 20210805103531"];
     expect((await received(issued("2021-08-05T10:36:00+09:00"), cancel)).slice(1)).toEqual(block("取り消したのは 10:36 発表の情報です"));
     expect((await received(issued("2021-08-04T23:50:00+09:00"), cancel)).slice(1)).toEqual(block("取り消したのは 4日 23:50 発表の情報です"));
-    expect((await received(issued("2021-08-04T16:00:00Z"), cancel)).slice(1)).toEqual(block("取り消したのは 01:00 発表の情報です"));
+    for (const utc of ["2021-08-04T16:00:00Z", `2021-08-04T16:00:00.${"0".repeat(44)}Z`]) expect((await received(issued(utc), cancel)).slice(1)).toEqual(block("取り消したのは 01:00 発表の情報です")); // 後ろは 65 字
     expect((await received(cancel)).slice(1)).toEqual(block());
   });
 });

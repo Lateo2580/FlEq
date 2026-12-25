@@ -128,12 +128,12 @@ function cancelledOf(reply: InputDone, report: TerminalReport): Cancelled {
   return undefined;
 }
 
-// P4-TLT-AC01 (3): 津波の取消の報に添える、取り消した発表の時刻。U-T が渡さない時（手元に記録が無い取消など、P4-TSR-AC05）は添えない。
+// P4-TLT-AC01 (3): 津波の取消の報に添える、取り消した発表の時刻。U-T が渡さない時（手元に記録が無い取消など、P4-TSR-AC05）は添えない。字を 64 字で切ると末尾の時差が落ちて違う時刻に読めるので、読んだ時刻を UTC の決まった長さの字に直して渡す（P4-TLT-RES-02）。
 function cancelledAtOf(reply: InputDone, report: TerminalReport): string | null {
   if (report.kind !== "tsunami") return null;
   for (const { unit, outcome } of reply.output.outcomes) {
     if (unit !== "U-T" || outcome.kind !== "accepted") continue;
-    for (const { facts } of outcome.subjects) { const at = jsonString(facts.cancelledAt); if (at != null) return at.slice(0, 64); }
+    for (const { facts } of outcome.subjects) { const ms = Date.parse(jsonString(facts.cancelledAt) ?? ""); if (Number.isFinite(ms)) return new Date(ms).toISOString(); }
   }
   return null;
 }
