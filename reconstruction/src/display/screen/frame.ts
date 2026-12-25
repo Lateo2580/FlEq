@@ -11,6 +11,7 @@ import { LAYOUT } from "./tokens.js";
 
 const EEW_LIMIT = 6;
 const STATUS_UNSUPPORTED = "受け取った情報を表示できません";
+const STATUS_SILENT = "画面の更新が止まっています"; // P4-SR-D-WORD
 const STATUS_DETAIL_FAILED = "詳細を表示できません";
 const statusCardFailed = (titles: readonly string[]): string => `表示できない情報があります（${titles.join("・")}）`; // P4-SCF-D-WORD
 
@@ -201,7 +202,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [CARD_SOURCES[item.entry].title])))];
-  const status = [...(state.unsupported ? [STATUS_UNSUPPORTED] : []), ...(failedTitles.length > 0 ? [statusCardFailed(failedTitles)] : []), ...(state.detail?.status === "failed" ? [STATUS_DETAIL_FAILED] : [])];
+  const status = [...(state.unsupported ? [STATUS_UNSUPPORTED] : []), ...(input.silent ? [STATUS_SILENT] : []), ...(failedTitles.length > 0 ? [statusCardFailed(failedTitles)] : []), ...(state.detail?.status === "failed" ? [STATUS_DETAIL_FAILED] : [])];
   // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
   const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT) : eew.map((slot) => slot.rect));
   // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある

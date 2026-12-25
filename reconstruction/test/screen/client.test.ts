@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { WireDetailRequest } from "../../contracts/p4-display-wire.types";
 import type { ShellClientState, ShellDetail } from "../../contracts/p4-display-shell.types";
-import { acceptSnapshot, detailAnswered, detailRequested } from "../../src/display/screen/client";
+import { acceptSnapshot, checkLink, detailAnswered, detailRequested, heartbeatCounts } from "../../src/display/screen/client";
 
 const UNITS = { eew: "U-E", tsunami: "U-T", earthquake: "U-Q", weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N",
   volcano: "U-V", landslide: "U-L", flood: "U-R", briefing: "U-B", localBulletins: "U-M", typhoon: "U-Y" };
@@ -92,5 +92,25 @@ describe("P4-DS-T05 snapshot client", () => {
 
     const moved = acceptSnapshot(loading, wire("b", 1));
     expect(detailAnswered(moved, asked, { kind: "ok", part: "comment", id: "i", revision: "1", text: "t" })).toBe(moved);
+  });
+});
+
+// P4-SR-T01 契約境界（P4-SR-AC01・AC02）: 45 秒と 15 秒の境界、数える heartbeat
+describe("P4-SR-T01 silence and relink", () => {
+  it.each([
+    [44_999, 15_000, false, { silent: false, relink: false }],
+    [45_000, 14_999, false, { silent: true, relink: false }],
+    [45_000, 15_000, false, { silent: true, relink: true }],
+    // 閉じられた時は 45 秒を待たない
+    [0, 14_999, true, { silent: false, relink: false }],
+    [44_999, 15_000, true, { silent: false, relink: true }],
+  ])("届いてから %i ms・張ってから %i ms・閉じている %s", (sinceHeard, sinceLinked, closed, want) => {
+    expect(checkLink(sinceHeard, sinceLinked, closed)).toEqual(want);
+  });
+
+  it("latestVersion に値がある heartbeat だけを数える", () => {
+    const beat = (latestVersion: unknown) => JSON.stringify({ worker: { state: "healthy" }, latestVersion, emittedAt: 1 });
+    expect(heartbeatCounts(beat({ streamId: "a", sequence: 1, semanticRevision: "s" }))).toBe(true);
+    for (const data of [beat(null), "{}", "null", "{not json", undefined]) expect(heartbeatCounts(data)).toBe(false);
   });
 });

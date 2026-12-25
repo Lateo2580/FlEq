@@ -36,7 +36,7 @@ const OTHER: Input = [fixture("77_01_01_240613_VXSE45").replace(/<EventID>[^<]*<
 
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const input = (snapshot: DisplayWireSnapshot, extra: Partial<ShellClientState> = {}, shell: ShellState = IDLE): ShellFrameInput =>
-  ({ state: { snapshot, unsupported: false, changed: [], detail: null, ...extra }, nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell });
+  ({ state: { snapshot, unsupported: false, changed: [], detail: null, ...extra }, nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell, silent: false });
 const LINE = "表示できない情報があります（緊急地震速報）";
 
 // P4-SCF-T01 実不具合の再発防止（P4-SCF-AC01・AC04）: カードを作る時の例外の後に、取消が画面に届かなかった

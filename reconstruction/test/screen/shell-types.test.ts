@@ -22,7 +22,7 @@ const live: ShellClientState = acceptSnapshot({ snapshot: null, unsupported: fal
 const assets = (name: string): Readonly<Record<string, unknown>> => JSON.parse(readFileSync(join(__dirname, "../../assets/gis", name), "utf8"));
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const input = (extra: Partial<ShellFrameInput> = {}): ShellFrameInput =>
-  ({ state: live, nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, ...extra });
+  ({ state: live, nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, ...extra });
 // source が呼ばれるたびに今の list を返す（snapshot ごとに替わるカードを表す）
 let list: readonly ShellCard[] = [];
 registry.list = [{ source: () => list.map((item) => () => item), max: 8, title: "試験" }];

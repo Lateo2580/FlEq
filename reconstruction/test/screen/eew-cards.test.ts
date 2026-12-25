@@ -122,7 +122,7 @@ describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
   it("件数の箱（screenFrame）: 6 枚で omitted 1・10 の矩形、omitted 0 と 5 枚以下で null", async () => {
     const shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
     const moreOf = async (count: number) => screenFrame({ state: { snapshot: await play(Array.from({ length: count }, (_, i) => synth(i + 1))), unsupported: false, changed: [], detail: null },
-      nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell }).more;
+      nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell, silent: false }).more;
     expect(await moreOf(7)).toEqual({ text: "緊急地震速報 ほか 1 件", rect: { x: 784.8, y: 863, w: 350.4, h: 80 } });
     const ten = await moreOf(16);
     expect([ten?.text, ten?.rect.x, ten?.rect.y, ten?.rect.w, ten?.rect.h].map((value) => (typeof value === "number" ? Math.round(value * 10) / 10 : value)))

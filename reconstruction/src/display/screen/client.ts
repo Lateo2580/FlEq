@@ -55,4 +55,22 @@ function detailAnswered(state: ShellClientState, asked: ShellDetail, answer: She
   return { ...state, detail: { ...asked, status: refetch ? "refetch" : "failed", response: null } };
 }
 
-export { acceptSnapshot, detailAnswered, detailRequested };
+// ---- 無受信と張り直し（P4-SR-RES-01・02）----
+const SILENT_MS = 45_000, RELINK_MS = 15_000;
+
+// 引数は、最後に届いてから・最後に接続を張ってからの ms と、接続が閉じられているか
+function checkLink(sinceHeard: number, sinceLinked: number, closed: boolean): Readonly<{ silent: boolean; relink: boolean }> {
+  const silent = sinceHeard >= SILENT_MS;
+  return { silent, relink: (silent || closed) && sinceLinked >= RELINK_MS };
+}
+
+// 送れる snapshot がまだ無い heartbeat は数えない。数えると、FlEq が保存を読み戻す間、前の起動のカードが札の無いまま残る（P4-SR-D-ARRIVED）
+function heartbeatCounts(data: unknown): boolean {
+  if (typeof data !== "string") return false;
+  try {
+    const parsed: unknown = JSON.parse(data);
+    return isRecord(parsed) && isRecord(parsed.latestVersion);
+  } catch { return false; }
+}
+
+export { acceptSnapshot, checkLink, detailAnswered, detailRequested, heartbeatCounts };

@@ -92,7 +92,7 @@
 ### 2.4 frame.ts（Q-PWT3-ROWS-FN、reconstruction/contracts/p4-persona-walk-tools3.json:380 «210bdb0a83dd3b3c»）
 
 - `screenFrame(input: ShellFrameInput): ShellFrame`。
-  - input: client の状態、時刻（epoch ms）、列ごとのページの番号、カードの中のページの番号 innerPage（カードの id をキーとする辞書で、指定が無ければ {} を渡す。必須の欄、main.ts は S1 発注 1 まで {}、P4-SHELL-TYPES-001）、ShellState。
+  - input: client の状態、時刻（epoch ms）、列ごとのページの番号、カードの中のページの番号 innerPage（カードの id をキーとする辞書で、指定が無ければ {} を渡す。必須の欄、main.ts は S1 発注 1 まで {}、P4-SHELL-TYPES-001）、ShellState、無受信の印 silent（P4-SCREEN-RECONNECT-001）。
   - カード: `cards.ts` の `CARD_SOURCES`（ShellCardEntry〔source と max と title〕の配列）を順に呼んで集める。S0 の登録は 0 本。各カードの契約が 1 行ずつ足す（reconstruction/contracts/p4-order-plan.md:227 «46dcf235570bb3f4»）。
   - 中間の層: 列ごとに `paginateColumn` の結果のうち、ページの番号のページ。番号がページの数以上なら最後のページ（自動の送りと番号の引継ぎは S1）。
   - 最上層: slot のあるカードを slot の小さい順に並べ、その順で `eewSlots`（枚数、6 まで）（作れなかったカードがある時は、全部作れた時の枚数）の場所に置く。7 枚目からは置かない（7 件目は E0、DS-LAYOUT-07）。置いたカードの id を frame の eew に返す。開いているときは opened のあるカードの opened を open として placeLayers に渡す。上がったカードと下げる緊急地震速報のカードは placeLayers が決める（§3.1・§5.2）。
@@ -105,7 +105,7 @@
   - ページの表示: 列のページに mark があれば、右の列は mark.cardId のカードの ShellDrawCard の mark に、at を "last"・dots を mark.dots にして入れる。左の列は、そのページの mayHide のカード（今日の地震）の mark に、at を "head"・dots を偽にして入れる（DS-QROW-21）。text は「ページの番号＋1/ページの数」の字（例「2/4」）。右の列の at "last" は、そのページで一番下のカードの最後の行として、カードの下端に置く形（表 §4.4 の c）。左の列の 2 ページ以上の各ページには mayHide のカードがある（AC05 (7)(d)、表 §4.4 の d）（R4）。
   - 描く行: 列の割りに参加したカード（押して上がった後も）は割りのページの行（head・continuation・本文）。slot のカード（最上層でも、上がったカードに重なって中間の層へ下がっても）は forms[0] の head と本文を場所の矩形へ描く。開いたカードは opened.rows を opened.rect へ描く。どちらも inner があれば、forms[0]・opened.rows の代わりに innerPage の番号のページの行を描く（番号の持ち主は S1 発注 1、ページの割り方は E0 発注 1b・C0〔DS-OPEN-65〕、ページの表示の形と押す相手は S1 発注 1・E0 発注 1b・C0、P4-SHELL-TYPES-001 の AC04）。
   - 時計: `clockRect`（frame に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）。7 枚目からは置かないので数えない）と `clockText(nowMs)`。6 件の字は formatJstTime(nowMs, "minute")（時と分だけ。P4-DISPLAY-SHELL-003）。P4-DISPLAY-SHELL-004 で clockText(nowMs, 6 件か) の { date, time, sec }。
-  - status: 次の順に札を入れる。(1) unsupported のとき、版が合わないときの札「受け取った情報を表示できません」、作れなかったカードがある時の 1 行（P4-SCREEN-CARD-FAULT-001） (2) state.detail.status が failed のとき、詳細を読めなかったときの札「詳細を表示できません」。両方なら版が合わない方を先に置く。どちらも無ければ空（中身は C2）。failed の札は detailRequested で loading になるか、置き換えで refetch になれば次の frame で消える。字は作者の裁定 2026-11-25 19:09（ヘルツの指摘 19）。
+  - status: 次の順に札を入れる。(1) unsupported のとき、版が合わないときの札「受け取った情報を表示できません」、作れなかったカードがある時の 1 行（P4-SCREEN-CARD-FAULT-001） (2) state.detail.status が failed のとき、詳細を読めなかったときの札「詳細を表示できません」。両方なら版が合わない方を先に置く。無受信の札は、版が合わない札の次（P4-SCREEN-RECONNECT-001 の P4-SR-AC01 (6)）。どちらも無ければ空（中身は C2）。failed の札は detailRequested で loading になるか、置き換えで refetch になれば次の frame で消える。字は作者の裁定 2026-11-25 19:09（ヘルツの指摘 19）。
   - map・marks: 空の配列（M0 が埋める）。pageCount: 列ごとのページの数（S1 が読む）。開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は S1 が決める（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
   - snapshot が無いか unsupported なら、カードを出さず時計と status だけ。
 - 開いている間は、中間の層に開いたカード（opened のあるカード）を渡さない（DS-LAYER-16、docs/specs/reconstruction-display-design.md:662 «7a349ded311fd8b3»。統合担当の決め・読み（作者の裁定 2026-11-25 07:0x（「判断事項については、全て推奨で進めてください。」）、P4-DS-D-SECOND-GROUP=A で凍結））。
@@ -123,7 +123,7 @@
 - native EventSource で `/api/display/wire/events` を読み、`addEventListener("snapshot", …)` で受ける（server は名前つきの `event: snapshot` で送る、reconstruction/src/http-sse/http-sse.ts:161 «4510bdbbc4904e3e»。既存の画面も同じ名前、reconstruction/src/display/chrome-eew/client.ts:17 «ead7de0311c4c83a»。`message` では受からない、ヘルツの指摘 5）（reconstruction/src/http-sse/http-sse.ts:209 «4262a13fd737862f»）。受けた字を acceptSnapshot に渡し、採るたびに reduceShell に shellSync の sync を当てる（合流しない。ヘルツの指摘 4）。描くのは animation frame ごとに最新の 1 枚だけで、描く前にも同じ nowMs で sync を当ててから screenFrame を作る。
 - カードの DOM の比べ先は最後に描いた版（各分野の contentRevision と各カードの行）。最後に描いた版から変わらないカードの DOM を作り直さない。acceptSnapshot の changed は直前に採った版との差で、詳細の refetch にだけ使う（合流した間の変化を落とさないため、ヘルツの指摘 4）。
 - 字は text node だけ。token は tokens.ts の表で class へ写す（reconstruction/contracts/p2-chrome-eew.json:467 «886068cfc48e425c»）。
-- 購読（EventSource、addEventListener、setTimeout・setInterval、requestAnimationFrame）は 1 つの破棄の表に登録して張る。張り直すときは先に表から外す。
+- 購読（EventSource、addEventListener、setTimeout・setInterval、requestAnimationFrame）は 1 つの破棄の表に登録して張る。張り直すときは先に表から外す。45 秒の無受信と、閉じられた接続の張り直しは P4-SCREEN-RECONNECT-001。
 - 時計は分の変わり目に 1 回だけ字を替える（timer 1 本）。P4-DISPLAY-SHELL-004 で、毎秒 時計の字だけを書き替え、年月日か時分が変わる tick で全体を描き直す形に改めた（timer 1 本のまま）。画面の大きさは起動の時と resize の handler でだけ読む。
 - 押した点は画面の倍率（DS-SCREEN-02）で割って 1920×1080 の座標にし、そのとき描いている ShellFrame と一緒に reduceShell に press で渡す。相手は reduceShell が §5.1 の決まりで決める。
 - E04 の mark: 受けた時と、描いた後の最初の paint（§8）。

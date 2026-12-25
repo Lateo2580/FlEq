@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "4d653e17536b66993c618eed424641cffc6510940e08cafd6b335689d26fadb6",
+    "sha256": "5c5bb52809a5200f4b96fd450062cf04aedf4da212289eb6a6545eb22fc9abef",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -510,8 +510,8 @@
           "docs/specs/reconstruction-display-design.md:902 «30068eafed8f3511»",
           "docs/specs/reconstruction-display-design.md:905 «912ba6112316c6b0»",
           "reconstruction/src/display/screen/layout.ts:29 «36f52d504f2811f1»",
-          "reconstruction/src/display/screen/frame.ts:152 «a77fe0473c4b8978»",
-          "reconstruction/src/display/screen/frame.ts:206 «c224df8340971617»",
+          "reconstruction/src/display/screen/frame.ts:153 «a77fe0473c4b8978»",
+          "reconstruction/src/display/screen/frame.ts:207 «c224df8340971617»",
           "reconstruction/src/view-projector/display-wire.ts:377 «0dffba90880041d1»",
           "reconstruction/src/view-projector/display-wire.ts:477 «e78f2a9c6217054f»",
           "reconstruction/contracts/p4-display-shell-004.json:380 «04bc85d8f5c25b29»"
@@ -547,7 +547,7 @@
           "reconstruction/src/display/screen/layout.ts:303 «848381c58e0b7077»",
           "reconstruction/src/display/screen/layout.ts:349 «4647671bda060789»",
           "reconstruction/src/display/screen/layout.ts:385 «9c462a98fb7ca2a1»",
-          "reconstruction/src/display/screen/main.ts:445 «e813fd663dd5ca30»",
+          "reconstruction/src/display/screen/main.ts:452 «e813fd663dd5ca30»",
           "reconstruction/test/screen/layers.test.ts:117 «2598a422b77fc7e4»",
           "reconstruction/test/screen/layers.test.ts:156 «8371e8acbbb0b498»"
         ]
@@ -592,7 +592,7 @@
           "docs/specs/reconstruction-display-design.md:359 «ddbb9ffce14cb51b»",
           "docs/specs/reconstruction-display-design.md:343 «0a9db43d4af7f827»",
           "docs/specs/reconstruction-display-design.md:917 «3916b4415915d478»",
-          "reconstruction/src/display/screen/main.ts:53 «1708cb05cc38a26b»"
+          "reconstruction/src/display/screen/main.ts:56 «1708cb05cc38a26b»"
         ]
       },
       {
@@ -617,7 +617,7 @@
           "AGENTS.md:25 «c1288cfa5b0d16dc»",
           "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:27 «2c223bbb66635b53»",
-          "reconstruction/src/display/screen/frame.ts:58 «c95b7f5a44097916»"
+          "reconstruction/src/display/screen/frame.ts:59 «c95b7f5a44097916»"
         ]
       }
     ],
