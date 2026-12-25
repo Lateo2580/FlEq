@@ -1,0 +1,503 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "303a528c1d771b15080d5d9492eff2ba01399265a44aad4880a36fa211279743",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-RQ-D-REFUSE",
+        "kind": "作者",
+        "question": "見直しパート 3 の問い 3（2026-12-23）: 処理を待つ電文が上限に達した時",
+        "ruling": "「入らない電文だけ断る」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "P0 spec §7.3 の「入力接続を停止／切断」を変える。固まった場所がほかの分野の取り直しを止めない直し（P3-発見1）と一緒に入れる、と問いで見せた。取り直しが本文を取らない種類の分は P4-RQ-D-NOT-REFETCHED。AC04・AC05"
+      },
+      {
+        "id": "P4-RQ-D-EEW-REFUSED",
+        "kind": "作者",
+        "question": "同じ日の 2 回目、「3 の境目」: 緊急地震速報そのもの（最終報や取消を含む）が断られた時も切らないままでよいか",
+        "ruling": "「はい、切らない」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "AC04 の (1)、AC08 の (1)"
+      },
+      {
+        "id": "P4-RQ-D-RESERVED",
+        "kind": "作者",
+        "question": "見直しパート 3 の問い 2（2026-12-23）: 緊急の報だけにある上限 8 件を外すか",
+        "ruling": "「外す」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "構造的欠陥台帳 75 の「予約枠は A 維持」（2026-10-10）を変える。10 月の比べでは、9 通がまとめて届く形を流していなかった。AC03"
+      },
+      {
+        "id": "P4-RQ-D-RECORD",
+        "kind": "作者",
+        "question": "見直しパート 3 の問い 12（2026-12-23）: 前の決めに触れない 11 件（候補 15「処理中の電文の記録が 3 か所にある → 1 か所」を含む）",
+        "ruling": "「まとめて採る」",
+        "status": "確定（作者、2026-12-23）",
+        "reason": "見えなくなる物は「診断 2 種類」と書いて見せた。そのうち 1 種類は、後の答え（P4-RQ-D-UNSENT）で残す。AC01・AC02"
+      },
+      {
+        "id": "P4-RQ-D-EEW-TIME",
+        "kind": "作者",
+        "question": "問い 13（資料/2026-12-24-直しの契約の問い.md）: 緊急地震速報を受け取れなかった時、画面にその時刻も出すか",
+        "ruling": "問い 13 の答え「時刻も出す」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "見せた形は「緊急地震速報 21:10 は未確認」が 10 分、その後はまとめる所に 24 時間。P3-ECF-D-A1（統合担当の読み、2026-12-19）が採らなかった B「断った区間を H28 の表示に出す」に変わる。AC09 の (1)"
+      },
+      {
+        "id": "P4-RQ-D-TERMINAL",
+        "kind": "作者",
+        "question": "問い 14（資料/2026-12-24-直しの契約の問い.md）: 電文があふれて一部を受け取れなかった時、端末で知らせるか",
+        "ruling": "問い 14 の答え「端末に 1 行出す」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "行の字、取り直さない種類では「取り直します。」を書かない事、通知と音が出ない事を見せた。AC09 の (2)"
+      },
+      {
+        "id": "P4-RQ-D-NOT-REFETCHED",
+        "kind": "作者",
+        "question": "問い 15（資料/2026-12-24-直しの契約の問い.md）: 噴火速報や津波の観測を受け取れなかった後、「未確認」をいつまで残すか",
+        "ruling": "問い 15 の答え「ほかの報の取り直しで消す」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "見えなくなる物（噴火速報を受け取れなかった事が画面から分からなくなる）を見せて選ばれた。読めなかった報の「次の報か 24 時間まで」（P4-RCF-AC12 の (4)）は、断りには付けない。AC05 の (2)、AC08 の (13)"
+      },
+      {
+        "id": "P4-RQ-D-UNSENT",
+        "kind": "作者",
+        "question": "問い 追-ク（資料/2026-12-24-直しの契約の問い.md の末尾）: 待っている電文が処理へ送られない FlEq 自身の故障が、列が一杯になるまで分からない",
+        "ruling": "問い 追-ク の答え「診断の記録だけ残す」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "一定の時間送られなければ診断の記録に 1 行残り、画面には出ない、と見せた。今ある mailbox の停滞の行を残すだけで足り、足す仕組みは無い。AC02、AC08 の (10)"
+      },
+      {
+        "id": "P4-RQ-D-BOTH-REFUSALS",
+        "kind": "統合担当",
+        "A": "応答しない・止まった場所への断りでも、その分野の確認済みを外す",
+        "B": "列に入らなかった断りだけ外す",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "見直しの確かめで、応答しない場所への報を断った後に最長 741 秒「確認済み」が残った（入れた故障）。答えの元の案は「断った分野は未確認にする」で、断り方を分けていない。緊急地震速報は、10 月から応答しない場所の断りで外している"
+      },
+      {
+        "id": "P4-RQ-D-SHOW-SHAPE",
+        "kind": "統合担当",
+        "question": "問い 13・14 の答えの、見せていない細部",
+        "ruling": "統合担当の決め（案）: 緊急地震速報の時刻は、応答しない・止まった場所への断りでも出す。端末の分野の名前は、定期の要約の 6 つの分け方。同じ字の行は 10 分に 1 回。test の印の報では行を出さない",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "問い 13 の場面はあふれた時だけだったが、どちらも受け取れなかった緊急地震速報で、「未確認」も同じに付く。1 件空いてはまた断る状態が続くと、断りの続きごとの 1 行では端末が埋まる。test の印の報は取り直さないので「取り直します。」が事実と違う。AC09"
+      },
+      {
+        "id": "P4-RQ-D-NO-EVICT",
+        "kind": "統合担当",
+        "A": "着いた 1 件を断る。待っている物は押し出さない",
+        "B": "緊急の報が入らない時、待っている普通の報を 1 件捨てる",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "作者の答えの字は「入らない電文だけ断る」。B は、受けたと記録した電文を後から捨てるので、穴の位置と処理の順を数え直す事になる"
+      },
+      {
+        "id": "P4-RQ-D-ORDER",
+        "kind": "統合担当",
+        "A": "発注 1（AC01・AC02）と発注 2（AC03〜AC06・AC09）に分ける。発注 2 の中は同じ配送に入れる",
+        "B": "1 つの発注",
+        "recommended": "A",
+        "ruling": "統合担当の決め（案）: A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "発注 1 は取り直しの契約を待たない。AC03 だけを先に入れると、129 通目で接続を切る今の動きが残る。知らせ（AC09）を後にすると、切断の帯と通知だけが先に無くなる。並行の処理に触れるので、2 つの発注とも品質のレビューは Codex"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-RECEIVE-QUEUE-001",
+    "mode": "implementation",
+    "objective": "受信の列が一杯になった時、接続を切らずに、入らない 1 件だけを断る。緊急の報だけの上限（8 件・2 MiB）を外し、処理中の電文を持つ所を 1 つにする。無いと何が起きるか: 緊急地震速報が 9 通まとめて届くと、8 通を処理して接続を切る（8 秒に 9 通の並びは実配信にある。切れたのは、その並びを溜めて 1 度に渡した確かめで、実配信で切れた記録は見ていない）。気象の報があふれると接続ごと切れ、その後の緊急地震速報も受からない（入れた故障）。発注は 2 つ: 発注 1 は処理中の記録、発注 2 は上限と断り方と、断った事の知らせ（緊急地震速報の時刻と、端末の 1 行）。前提: 発注 1 は、別の場所の返事と重なる順の試験（P5-39）が入った後の形、発注 2 は、取り直しと確認の契約 P4-RECOVERY-CONFIRM-001（以下 P4-RCF）の発注が全部入った後に始める。確認済みへの戻り方・取り直しの順と間隔・一覧との突き合わせは、その契約の決まりに従う。画面へ送る値の型と大きさ・保存の形は変えない。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/src/mailbox/mailbox.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/runtime/shared-runtime.ts",
+      "reconstruction/src/runtime/unit-coverage.ts",
+      "reconstruction/src/checkpoint/checkpoint.ts",
+      "reconstruction/src/recovery/recovery.ts",
+      "reconstruction/src/recovery/watch.ts",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/contracts/p2-mailbox.json",
+      "reconstruction/contracts/p3-execution-split.json",
+      "reconstruction/contracts/p3-execution-lifecycle.json",
+      "reconstruction/contracts/p3-eew-confirm.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p3-recovery-boundary.json",
+      "reconstruction/contracts/p3-pi-measure-blocked-test.json",
+      "reconstruction/test/disaster/pi-measure.mjs",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/contracts/p4-recovery-confirm.json",
+      "reconstruction/test/eew-e01/run.mjs",
+      "reconstruction/contracts/p4-receive-queue.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/mailbox/mailbox.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/host/host.ts（発注 2）",
+      "reconstruction/src/recovery/watch.ts（発注 2。緊急地震速報の区間に、断った時刻を入れる所だけ）",
+      "reconstruction/src/recovery/recovery.ts（発注 2。取り直しが本文を取る種類かを読む口を外へ出すだけ）",
+      "reconstruction/src/terminal/output.ts（発注 2。端末の 1 行だけ）",
+      "reconstruction/src/terminal/format.ts（同じ）",
+      "reconstruction/src/cli/repl.ts（発注 2。retry の返事の 1 つを消すだけ）",
+      "reconstruction/contracts/p2-shared-runtime.types.ts（発注 1。MailboxStats の 2 欄を消すだけ）",
+      "reconstruction/contracts/p3-cli-repl.types.ts（発注 2。reconnect の戻りの draining を消すだけ）",
+      "reconstruction/test/mailbox/mailbox.test.ts",
+      "reconstruction/test/execution-split/execution-split.test.ts（発注 1）",
+      "reconstruction/test/execution-lifecycle/lifecycle.test.ts（発注 1）",
+      "reconstruction/test/checkpoint-shutdown/review-regressions.test.ts（発注 1。B03 だけ）",
+      "reconstruction/test/integration/notification-wiring.test.ts（発注 1。補助の行を消すだけ）",
+      "reconstruction/test/seismic-unit/seismic-runtime.test.ts（同じ）",
+      "reconstruction/test/expiry-form/expiry-form-runtime.test.ts（同じ）",
+      "reconstruction/test/display-wire/removal-loss.test.ts（同じ）",
+      "reconstruction/test/notification-delivery/gate-abort.test.ts（同じ）",
+      "reconstruction/test/terminal/prompt-fixture.ts（同じ）",
+      "reconstruction/test/host/host.test.ts（発注 2）",
+      "reconstruction/test/execution-lifecycle/owners.test.ts（発注 2）",
+      "reconstruction/test/recovery/recovery-adopt.test.ts",
+      "reconstruction/test/recovery/eew-confirm.test.ts（発注 2）",
+      "reconstruction/test/recovery/watch.test.ts（発注 2）",
+      "reconstruction/test/terminal/connection.test.ts（発注 2）",
+      "reconstruction/test/tsunami-unit/tsunami-host.test.ts（発注 2）",
+      "reconstruction/test/disaster-blocked/pi-measure-blocked.test.ts（発注 2）",
+      "reconstruction/test/eew-e01/aux-measures.mjs（発注 2。字 1 か所だけ）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B03",
+      "B05",
+      "B12"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-MAILBOX-001",
+      "P3-EXECUTION-SPLIT-001",
+      "P3-EXECUTION-LIFECYCLE-001",
+      "P3-RECOVERY-001",
+      "P3-EEW-CONFIRM-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#MailboxStats",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#MailboxEnqueueResult",
+      "reconstruction/contracts/p3-execution-split.types.ts#ParserSettlement",
+      "reconstruction/contracts/p3-cli-repl.types.ts#HostCommandPort"
+    ],
+    "publicFunctions": [
+      "受信の列の終わりの口は、場所と返信の入力の識別子を受け、枠を外したかを返す。停滞を読む口と、応答の時刻を書く口は無くす。ParserSettlement の型と場所の返信の形は変えない",
+      "MailboxStats から inFlightMessageIds と lastWorkerResponseMonotonicMs を消す",
+      "HostCommandPort の reconnect の戻りから draining を消す",
+      "発注 2 で足す口は 2 つ: 緊急地震速報の区間に断った時刻を入れる口（watch.ts）と、取り直しが本文を取る種類かを答える口（recovery.ts、今ある判定を外へ出すだけ）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__15_18_01_250630_VPWS50",
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__77_01_04_240613_VXSE45",
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__32-39_12_02_250206_VTSE41",
+      "test__fixtures__81_02_01_260605_VPWP50_high_severity"
+    ],
+    "sequenceIds": [
+      "O01",
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-RQ-RES-01",
+        "target": "受信の列の全体（待ちと処理中。取り直しの本文を除く）",
+        "limit": 128,
+        "unit": "件、かつ 16,777,216 byte。越える 1 件を断る",
+        "source": "P0 spec §7.2（変えない）"
+      },
+      {
+        "id": "P4-RQ-RES-02",
+        "target": "普通の報",
+        "limit": 120,
+        "unit": "件、かつ 14,680,064 byte。越える 1 件を断る",
+        "source": "P0 spec §7.2（変えない）"
+      },
+      {
+        "id": "P4-RQ-RES-03",
+        "target": "緊急の報だけの上限",
+        "limit": 0,
+        "unit": "置かない（今の 8 件・2,097,152 byte を外す）",
+        "source": "作者の答え 2026-12-23「外す」"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "受信の列・断った数・続けて断っている印は、今と同じく保存しない。断った位置の穴は、今ある保存の欄（境界の穴の種類 refused）に入る",
+      "端末の行を最後に出した時刻（字ごと）は、起動の間だけ持つ。緊急地震速報の区間も、今と同じく保存しない"
+    ],
+    "outOfScope": [
+      "緊急地震速報の時刻の行を画面に描く事（状態の表示の契約 C2）と、24 時間残る分を画面に描く事。この契約は、今ある 2 つの値に時刻を入れて送るまで。値の型は変えない",
+      "応答しない場所を端末・通知・音で知らせる事（P6-11・P7-6 の契約）",
+      "取り直しの始まる時刻・失敗した時の間隔・分野の順・打ち切り・一覧との突き合わせ（P4-RCF）",
+      "取り直しが本文を取る種類を広げる事（P3-REC-AC12 のまま。津波の観測と噴火速報は取り直さない）",
+      "401・403 の後の繋ぎ直しと、切断の知らせの字（P3-1・P6-13 の契約）",
+      "場所ごとに待ちの上限を分ける事、普通の報の上限の変更、緊急の報のために待っている報を捨てる事",
+      "製品が呼ばない Mailbox の cancel と parser-boundary.ts の上限の表。残っても動きは変わらない",
+      "保存の世代と入力の番号の対応の記録を外す事（見直しの反証で外した）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-RQ-AC01",
+        "requirement": "【発注 1】処理中の電文を持つ所を 1 つにする（P3-15）。入力と出力: (1) 場所からの返信は、その場所が処理中の 1 件と、返信が持つ入力の識別子の全部（messageId・runId・inputId・inputSequence・encodedByteLength。今と同じ）が合えば、その 1 件の終わりとして採る。今の照合から外すのは時刻だけで、返信に書かれた開始と終了の時刻は照合に使わない（最後に進んだ時刻の材料だけに使い、有限でない時刻では進めない）。場面（時計のずれは作った物）: 緊急の場所の時計だけが 1 ミリ秒遅れていて、21:10 に緊急地震速報が 3 通続けて届く。3 通とも処理し、場所の状態は普通のまま（今は 1 通も処理されない） (2) 識別子が 1 つでも合わない返信と、同じ返信の 2 回目は採らない。処理中の 1 件は処理中のまま残し、その返信の中身も状態に入れない。診断に ERROR を 1 行（owner.<場所>、ownerReplyLate、返信の入力の番号つき）書く。その場所は、処理中の 1 件を送ってから 5 秒で「停滞」と判定され、画面の処理の状態にも出る。停滞と判定されないまま待ち続ける事が無い (3) 不変条件: 1 つの場所の処理中は 1 件まで。処理中の 1 件（取り直しの本文を除く）は、待っている件数と byte の合計に入れ続ける。場所が止まったら、その場所の処理中と待ちの電文を今と同じく 1 回で外し、後から来た返信では何も変わらない (4) 保存のために送るのを待たせている電文（1 秒まで）は、処理中として数える。終了の時は、送っていないので返信を待たず、今と同じく「残った入力」に数える。画面からの詳細の要求は、その場所に処理中か待たせている電文がある間は送らない（今と同じ）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/mailbox/mailbox.ts",
+          "reconstruction/contracts/p3-execution-split.json",
+          "reconstruction/contracts/p3-execution-lifecycle.json",
+          "reconstruction/contracts/p3-uf-public.json",
+          "reconstruction/contracts/p3-unit-write-right.json"
+        ]
+      },
+      {
+        "id": "P4-RQ-AC02",
+        "requirement": "【発注 1】受信の列そのものの停滞の見張りは、診断の 1 行だけを残す（P3-15、追-ク）。画面へ送る停滞と応答なしの判定は、場所ごとの見張りだけが持つ。(1) component が mailbox の mailboxStalled（WARN）は、今の物をそのまま残す: 列に電文があるのに、5 秒の間、どの電文も場所へ渡らず、終わりもしなければ 1 行。1 件進んでからまた止まれば、もう 1 行。無くなるのは component が mailbox.worker の mailboxStalled だけ。owner.<場所> と owner.<場所>.response の mailboxStalled は、出る条件も秒数も変えない (2) 画面と /healthz の処理の状態（止まった・応答なし・停滞・普通）は、場所の判定の一番悪い物だけで決まる。気象の場所が返事を 5 秒しなければ、今と同じく画面の状態が変わる。(1) の行だけが出る時（場所が空いているのに電文が渡らない故障）は、普通のまま (3) 拒否の診断 3 種・上限を越えた時の診断・あふれた診断の件数の行（64 件まで）と、待ちの件数・byte・一番多かった時の値・受けた数・終わった数・断った数・上限を越えた数は残す。上限を越えた数は 0 に固定しない（測定の道具 aux-measures.mjs が合否に使う）",
+        "evidenceRefs": [
+          "reconstruction/src/mailbox/mailbox.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p2-mailbox.json",
+          "reconstruction/test/eew-e01/aux-measures.mjs"
+        ]
+      },
+      {
+        "id": "P4-RQ-AC03",
+        "requirement": "【発注 2】緊急の報だけの上限（8 件・2 MiB）を外す（P3-22）。緊急の報は、運用の区分が通常か未確認の VXSE43・VXSE45・VTSE41。数え方は今と同じで、待ちと処理中を合わせて数える。残る上限は、全体 128 件・16 MiB、普通の報 120 件・14 MiB（訓練・試験と確かめられた緊急地震速報と津波も、普通の報に数える）、取り直しの本文の上限（全体の外。この契約では変えず、値は P4-RECOVERY-CONFIRM-001 の後の物）。境界: (1) 列が空の時に、緊急地震速報が 9・12・20 通、間を置かずに届くと、全部受けて全部処理する（今は 8 通だけ） (2) 128 通は全部受け、129 通目を断る。byte は、合計が 16 MiB ちょうどまで受け、越える 1 件を断る (3) 普通の報 120 件が待っている時は、緊急の報を 8 件まで受け、9 件目を断る。普通の報が 14 MiB を占めている時は、緊急の報は合わせて 2 MiB まで (4) 普通の報の 121 件目は、緊急の報が 0 件でも断る。緊急の報が 20 件待っている時は、普通の報は 108 件まで。処理する順（緊急地震速報、津波、その他、取り直しの本文）と、同じ種類の先後の守りは変えない",
+        "evidenceRefs": [
+          "reconstruction/src/mailbox/mailbox.ts",
+          "reconstruction/contracts/p2-mailbox.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/tools/corpus/sequences.json"
+        ]
+      },
+      {
+        "id": "P4-RQ-AC04",
+        "requirement": "【発注 2】列に入らない時も接続を切らない（P3-21）。(1) 着いた電文が上限に入らない時は、その 1 件だけを断る。緊急地震速報・津波・最終報・取消でも同じ。待っている電文は押し出さない (2) 断った後も接続はそのまま続け、次に着いた電文を同じ決まりで受けるか断る。1 件分空けば、次の 1 件から受ける（列が空になるのを待たない） (3) 断った事だけでは変わらない物: 接続の状態、切断の数、繋ぎ直しの試み、ほかの分野の確認の印 (4) 停止を始めた後に着いた電文の扱い、90 秒の無受信で切る見張り、dmdata の側からの切断は変えない (5) 端末の retry は、繋がっている間はいつも「既に接続中です。」と答える。「受信した情報の処理を終えてから繋ぎ直します。」の返事は無くなる。場面（入れた故障）: 21:00:00 に気象の場所が返事をしなくなり、4 秒の間に気象の報が 130 通届く。120 件（処理中の 1 件を含む）を受け、10 件を断る。21:00:04 に届いた緊急地震速報は処理され、カードが出る。接続は 1 本のままで、切断の知らせは出ない（今は 121 通目で接続を切り、列が空くまで繋ぎ直さない）",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/mailbox/mailbox.ts",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-dmdata-connect-002.json",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      },
+      {
+        "id": "P4-RQ-AC05",
+        "requirement": "【発注 2】断った分野を「確認済み」のままにしない（P3-21）。対象の断りは、列に入らなかった物と、応答しない・止まった場所への物の両方（停止を始めた後の断りは除く）。断りで外すのは分野の全体の印だけで、対象ごとに確かめた記録（津波の地震ごと、気象の区域ごとなど）は残る。画面へ送る語は今の決まりのまま、全体が未確認で、その記録がある間は「一部確認」、無ければ「未確認」。(1) 取り直す分野（緊急地震速報と気象の時系列の外）は、断った時に、通常と訓練の全体の印をすぐ未確認（鮮度の疑い）にし、取り直しを頼み、断った位置を「まだ覆っていない範囲」として残す。戻るのは、P4-RCF-AC01 の表がそろった採用の時だけ（別の報を受けると、その対象の確認は付くが、全体の印は戻らない。取り直しの途中で断った回でも戻らない）。理由の語の順も P4-RCF-AC01 のまま。同じ語がもう付いていれば、断るたびに画面の値を組み直さない (2) 取り直しが本文を取らない種類（噴火速報・津波の観測など、AC08 の (13)）を断った時も (1) と同じ。別の印は残さず、同じ分野のほかの報の取り直しが済めば、確認済みに戻る（作者の答え「ほかの報の取り直しで消す」） (3) 緊急地震速報は取り直せない。列に入らなかった断りも、応答しない場所への断り（P3-ECF-AC02）と同じに数える。P3-ECF-AC03 の (viii) のうち「mailbox が満ちた時の断りは数えない」だけを外し、戻る時刻、戻らない場合、理由の付け方は、P3-ECF-AC03 のまま。例: 7:11:00 に断り、次の 1 秒ごとの見張りで緊急の場所が普通なら、そこから 10 分、切断も次の断りも無ければ確認済みに戻る (4) 止まった場所の分野は取り直せないので、断った分野は、その起動の間は確認済みに戻らない (5) 気象の時系列は取り直さず、分野の全体が確認済みになる事も今は無いので、印は変わらない（AC08 の (5)）。場面: 津波が確認済みの 21:00:00 に、列が一杯で VTSE41 を断る。津波の全体の印は 21:00:00 に未確認へ変わる。一覧から同じ報を取って採ったら、カードが出て確認済みに戻る",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/shared-runtime.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p4-recovery-confirm.json",
+          "reconstruction/contracts/p3-eew-confirm.json",
+          "reconstruction/contracts/p3-recovery-boundary.json"
+        ]
+      },
+      {
+        "id": "P4-RQ-AC06",
+        "requirement": "【発注 2】断った記録（P0 spec §7.3 の 3 の代わり）。(1) host の WARN（mailboxRejectedItemLimit か mailboxRejectedByteLimit、component は host）は、続けて断る間に 1 行。最初に断った電文の入力の番号と、その受信時刻を持つ。直前に受けた入力の位置（今の count）は書かない (2) 1 件受けた後にまた断れば、また 1 行書く (3) 受信の列の拒否の診断は今のまま、断った 1 件につき 1 件で、たまる数は 64 件まで、越えた分は件数の行になる (4) 端末の --debug の行は、断った 1 件につき 1 行を端末の出力の列に渡す（列の上限で省く決まりは今のまま。AC08 の (15)）。断った frame にも入力の番号が付くので、列が一杯の間に着いた電文の数だけ行が出る（今は最初の 1 行だけ）",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/mailbox/mailbox.ts",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
+          "reconstruction/contracts/p3-terminal-debug-reject.json"
+        ]
+      },
+      {
+        "id": "P4-RQ-AC07",
+        "requirement": "今ある試験で、期待を変えてよい物の全部。ここに無い試験が落ちたら、変えずに止めて報告する。発注 1: mailbox.test.ts の P2-A2-T05 のうち、送る前の時刻の返信で枠を外さない 1 本は消す（AC01 で無くなる動き）。同じ file のほかの試験と recovery-adopt.test.ts の 1 か所は、終わりの口の引数、処理中の番号の一覧、mailbox.worker の診断、応答の時刻を見る所だけを替える（識別子の違う返信と 2 回目の返信が枠を外さない期待と、component が mailbox の停滞の行の期待は変えない）。review-regressions.test.ts の B03 は停止の 2 件が、component が mailbox の 1 件だけになる。応答の時刻を書く補助の行（notification-wiring・seismic-runtime・expiry-form-runtime・removal-loss・gate-abort・prompt-fixture）は消すだけ。発注 2: mailbox.test.ts の P2-A2-T01 は緊急の上限の境を全体の上限の境に替え、P2-A2-T03-ORDER は断る理由が全体の 128 件になる事だけを確かめ直す。host.test.ts の「capacity rejection…」・P3-VM-T06・P3-TDR-T04、owners.test.ts の「P3-C3B-T03 regression / AC02: overload cut…」、tsunami-host.test.ts の訓練の VTSE41、eew-confirm.test.ts の (viii) は、切れない形に書き直す。host.test.ts の P3-DC2-T08 の (3)(4) は、あふれの代わりに確立した後の切断で数える。P3-DE-T05 は消す（あふれで自分から切る場面が無くなる）。緊急地震速報を断る場面では、時刻の値が付く事と、WARN eewWindowUnverified が 1 行増える事だけは変えてよい。aux-measures.mjs は「overload 中は消費しない」の字だけを直す。pi-measure-blocked.test.ts の P3-PMB-T01 は、host を 4 秒止めて緊急の 8 件をあふれさせ、切断で blocked にしているが、この手は使えなくなる。測定の道具（test/disaster/）は変えず、投入が始まった後に、試験から道具の投入側（launch-0/host-config.json の wsUrl）へ 2 本目の接続を張る形に替える。道具は 2 本目が来ると結合不能として blocked にし、host へ stop を頼む前に後始末の SIGTERM へ進む。確かめる値は blocked・hostFailed・hostExit の code 0・terminatedBy SIGTERM のままで、hostReasons は欄がある事だけを見る。コードの読みで立てた形で、動かしていないので、発注 2 の最初の作業で確かめ（Q-RQ-PMB）、出なければ止めて報告する",
+        "evidenceRefs": [
+          "reconstruction/test/mailbox/mailbox.test.ts",
+          "reconstruction/test/host/host.test.ts",
+          "reconstruction/test/recovery/eew-confirm.test.ts",
+          "reconstruction/test/execution-lifecycle/owners.test.ts",
+          "reconstruction/test/tsunami-unit/tsunami-host.test.ts",
+          "reconstruction/test/checkpoint-shutdown/review-regressions.test.ts",
+          "reconstruction/test/disaster-blocked/pi-measure-blocked.test.ts",
+          "reconstruction/test/disaster/pi-measure.mjs",
+          "reconstruction/contracts/p3-pi-measure-blocked-test.json",
+          "reconstruction/test/eew-e01/run.mjs"
+        ]
+      },
+      {
+        "id": "P4-RQ-AC08",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。落ちる物と残る物の順: 着いた順に受け、入らない 1 件を種類によらず断る。普通の報は 120 件で止まるので、緊急の報には、件数で 8 件分、byte で 2 MiB 分が残る（1 件で 2 MiB を越える報は、普通の報が byte の上限まで待っている時は 1 件目でも断る）。(1) 断った緊急地震速報は戻らない。普通の報が 120 件待つ間に緊急地震速報と津波が 9 通以上まとめて届くと、9 通目から断る。最終報や取消のこともあり、取消を断ると、カードは最後に受けた報から 10 分（最終報の後は 2 分）で消えるまで残る (2) 断った緊急地震速報の分野は、約 10 分「未確認」か「一部確認」（AC05）になり、その後「確認済み」に戻る（その接続の間に読めない緊急地震速報もあった運用の区分は、次の接続まで戻らない）。時刻（AC09 の (1)）は、契約 C2 が描くまで画面に見えない。それまで時刻が分かるのは、列に入らなかった時の端末の行だけで、応答しない・止まった場所への断りでは診断にしか無い。区間は 1 つなので、10 分以内に続く断りと切断は 1 つにつながり、受けられていた間も未確認と言う。24 時間残るのは件数と最後の区間だけで、起こし直すと消える（今と同じ）。応答しない場所への断りでは、時刻が 10 分で先に外れ、「未確認」は応答が戻って 10 分まで続く。訓練の緊急地震速報を断った時も出る。受けた後に場所の停止で外した緊急地震速報の時刻は入らない（端末の帯が、いつから処理していないかを言う） (3) あふれた時の「回線が切れました」の帯と通知、「再接続中」の表示が出なくなる。代わりは端末の 1 行（AC09 の (2)）だけ。端末を見ていない人が気づけるのは、画面の確認の印が変わる断りだけで、(5) の報では画面から何も分からない。同じ字の行は 10 分に 1 回なので、断った数と、2 件目から後の時刻は分からない。「気象」は土砂・洪水・台風などを含み、どの種類かは書かない。「取り直します。」は頼んだ事だけを言い、取れたかは言わない。応答しない・止まった場所への断りでは、行は出ない (4) 取り直しが本文を取る種類（P3-REC-AC12。津波は VTSE41、火山は VFVO50・54・55、緊急地震速報と気象の時系列を除くほかの分野は受ける種類の全部）は、断ると、取り直しで出るまで遅れる（いつ始まるかは P4-RCF-AC05・AC08）。同じ対象の報を続けて断った時は、最新の 1 件だけが出る（南海トラフは全部）。その間は最後に採った情報が未確認で残り、知らせ方は今の取り直しの決まりに従うので、受けた時の音が鳴らない報がある (5) 気象の時系列は取り直さない。断った 1 件は、その官署の次の報まで出ず、画面の印も欠けの欄も変わらない。残るのは診断と、列に入らなかった時の端末の行（AC09 の (2)。「取り直します。」の無い形）だけ (6) 1 つの場所が遅れて普通の報 120 件を占めると、地震・火山・気象などほかの普通の報も断る。緊急地震速報と津波は残りの 8 件で受ける。その場所の返事が戻るか、FlEq を起こし直すまで続き、その間の普通の報は、種類ごとに (4)・(5)・(13) の形で欠ける（今は接続ごと切れて、全部の報が受からない） (7) 緊急の報が 8 件を越えて待つ間は、普通の報が今より早く断られる (8) 大きい気象の報の処理が 5 秒を越えて、その間の報を断った時も、その分野が未確認になる（今は確認済みのまま残る事がある）。訓練の報を断った時も、通常の側が未確認になる (9) 端末の retry の返事が 1 つ無くなる (10) 診断から、mailbox.worker の停滞の行と、直前に受けた入力の位置の行が無くなる。どの場所も手が空いているのに、待っている電文が場所へ送られない故障（FlEq の誤り。起きた記録は無い）は、診断に 1 行残るだけで、列が一杯で断るまで画面にも端末にも出ない（作者が選んだ差。今は画面の処理の状態が「停滞」になる）。ほかの電文が 5 秒を空けずに進む間と、取り直しの本文だけが残った時は、その 1 行も出ない（今と同じ）。保存のために送るのを待たせた電文（1 秒まで）の後に場所が止まった時は、画面の「停滞」が今より最長 1 秒ほど遅く出うる (11) 識別子の合わない返信が来た場所は、起こし直すまで次の電文を処理しない（今と同じ。実配信でも試験でも、入れた故障の外では見ていない） (12) 測定で受信があふれた時、道具は接続の切れでなく、採られた割合の不足（probeNotAdopted・dirtyNotAdopted）で blocked になる。1 割までの欠けは採られなかった数だけに出る (13) 取り直しが本文を取らない種類（津波の観測 VTSE51・VTSE52、噴火速報 VFVO56、火山の VFVO51・52・53・60、VFSV50〜61、VZVO40）と、dmdata が test と印を付けた訓練・試験の報は、断ると中身が画面・端末・通知のどこにも出ない。観測の取消を断ると、前に受けた観測の値が、新しい観測の報で置き換わるか表示の期限が来るまで残る。分野の印は、同じ分野のほかの報の取り直しが済むと、早ければ 1 分ほどで、その報が出ないまま確認済みに戻り、受け取れなかった事は画面から分からなくなる（作者が選んだ差）。応答しない場所への断りでも同じ。端末の行は、あふれた時だけ「取り直します。」の無い形で出て、test の印の報では出ない (14) 断った報は「受けた報」に数えないので、取り直しが済んだ後の一覧との突き合わせ（P4-RCF-AC13）では、受け損ねた報と同じ扱いになる。その分野がもう 1 度未確認になり、取り直しがもう 1 回走る事がある（カードと値は変わらない）。断った報が取り直しの一覧にまだ載っていなければ、その報が出ないまま確認済みに戻る。その後いつ見つけて出すか、見つけられず確認済みが残る場合は、P4-RCF の AC13・AC15 のとおりで、この契約は見つける事を約束しない (15) --debug で起動していて断りが多く続くと、断った行で端末の出力の列（1 MiB）が一杯になり、待っていた情報の行が、「ほか」の組（緊急地震速報・地震・津波のほか）から先に、古い順に省かれる（P4-TOUT-AC05 (2)）。省いた件数は、今と同じ行に出る。AC09 の (2) の 1 行も、端末が詰まっていれば省かれる",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-eew-confirm.json",
+          "reconstruction/contracts/p3-recovery.json",
+          "reconstruction/contracts/p3-tsunami-unit.json",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p4-removal-loss-tables.md",
+          "reconstruction/test/disaster/pi-measure.mjs",
+          "reconstruction/contracts/p4-recovery-confirm.json"
+        ]
+      },
+      {
+        "id": "P4-RQ-AC09",
+        "requirement": "【発注 2】断った事を知らせる（P3-21 の表示）。(1) 緊急地震速報の時刻: 緊急地震速報を断ったら（AC05 の断りの両方）、今ある「緊急地震速報 HH:MM–HH:MM は未確認」の値（P3-REC-AC14）に、断った報の受信の時刻を入れる。値が無ければ両端をその時刻にし、もう在れば終わりをその時刻まで延ばす（始まりは動かさない。1 つだけの決まりは P3-REC-D-EEW-WINDOW-OVERLAP=A のまま）。外すのは、最後に断った時と最後に繋がり直した時の遅い方から 10 分後で、外した後は今と同じく、件数と最後の区間がまとめの値（P4-RL-AC07）に 24 時間残り、診断に WARN が 1 行出る。続けて断る間、その場で画面の値を組み直すのは今と同じ 1 回で、延びた終わりは 1 秒ごとの見張りで送る。緊急地震速報を購読していない起動では作らない。場面（合成）: 21:10:02 に緊急地震速報を断る。値は 21:10〜21:10（画面の行は「緊急地震速報 21:10 は未確認」）になり、21:20:02 に外れて、まとめの値に 1 件、21:10 が残る (2) 端末の 1 行: 列に入らず断ったら、端末に「21:00 に電文が集中し、気象の情報を受け取れませんでした。取り直します。」を出す。時刻は断った電文の受信の時刻。分野の名前は、定期の要約と同じ 6 つの分け方で、緊急地震速報・地震・津波・南海トラフ・火山・気象。取り直しが本文を取らない種類（AC08 の (13)、緊急地震速報、気象の時系列）では「取り直します。」を書かない。時刻のほかが同じ字の行は、前に出してから 10 分は出さない。通知と音は出さず、ミュートの間も行は出す。行を出さない断り: 応答しない・止まった場所への物（知らせは P4-REPORT-FAULT-001）、停止を始めた後の物、dmdata が test と印を付けた報、FlEq が使わない種類。場面（入れた故障）: 21:00:00 から 4 秒の間に気象の報が 130 通届き、10 通を断る。上の行が 1 回だけ出る。21:00:04 に噴火速報も断ると「21:00 に電文が集中し、火山の情報を受け取れませんでした。」が別に 1 行出る",
+        "evidenceRefs": [
+          "reconstruction/src/recovery/watch.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/contracts/p3-recovery.json",
+          "reconstruction/contracts/p4-removal-loss.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-RQ-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-RQ-AC01"
+        ],
+        "behavior": "execution-split.test.ts（足す）: 場所の返信の時計だけを 1 ミリ秒遅らせて VXSE45 を 3 通流すと、3 通とも採られ、処理の状態は普通のまま。時刻で照合する今の形では 0 通で落ちる"
+      },
+      {
+        "testId": "P4-RQ-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RQ-AC01",
+          "P4-RQ-AC02"
+        ],
+        "behavior": "lifecycle.test.ts（足す）: 入力の識別子の 1 つだけを替えた返信を渡すと、枠は残り、ERROR ownerReplyLate が 1 行、5 秒後に owner.urgent の停滞の WARN 1 件と画面の状態「停滞」。処理中の印を先に消す実装では、普通のまま次の電文が待ち続けて落ちる。もう 1 つ（追-ク）: 電文を列に入れるだけで場所へ渡さず、場所は毎秒返事をすると、5 秒後に component が mailbox の WARN が 1 件、画面の状態は普通のまま。画面も「停滞」になる今の形で落ちる"
+      },
+      {
+        "testId": "P4-RQ-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RQ-AC02",
+          "P4-RQ-AC03"
+        ],
+        "behavior": "mailbox.test.ts（P2-A2-T01・T04・T05・T05-OVERFLOW・T03-ORDER・P3-C3A-T01 を直す）: 全体と普通の報の上限の直前・一致・1 つ越えを件数と byte で見る。緊急の報 20 件の時に普通の報 108 件まで、普通の報 120 件の時に緊急の報 8 件まで。場所か識別子の違う返信と 2 回目の返信は枠を外さない。mailbox.worker の診断は出ない"
+      },
+      {
+        "testId": "P4-RQ-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RQ-AC04",
+          "P4-RQ-AC06",
+          "P4-RQ-AC09"
+        ],
+        "behavior": "host.test.ts の「capacity rejection…」を書き直す: 気象の返信を止めて VPWW57 を 130 通送る。接続は開いたままで、VXSE45（77_01_04）の activeCount が 1 になる。端末に「気象の情報を受け取れませんでした」の行が 1 回。host の WARN は 1 行で、番号は最初に断った入力。返信を流した後に送った次の報を受ける。切る今の形で落ちる"
+      },
+      {
+        "testId": "P4-RQ-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RQ-AC03",
+          "P4-RQ-AC04"
+        ],
+        "behavior": "host.test.ts（足す）: 本物の host と worker に、VXSE45 を 9 通と 20 通、1 度の書き込みで送る。どちらも全部処理し、接続は 1 本のまま。形の出どころは、実配信の 8 秒に 9 通の並び（原本は公開しないので、見本 77_01_04 の番号と時刻を替えて作る）。今の形では 8 通で切れて落ちる"
+      },
+      {
+        "testId": "P4-RQ-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RQ-AC05"
+        ],
+        "behavior": "recovery-adopt.test.ts（足す）: 津波が確認済みの後に VTSE41 を断ると、すぐ全体の印が未確認（鮮度の疑い）。別の津波の報を受けても全体の印は未確認のまま（その津波の確認が付いて「一部確認」になるのはよい）。断った報を取り直しで採ると、カードが出て確認済み。取り直しの途中に断った時は、その回で確認済みにならない。VTSE51 を断った時は、VTSE41 の取り直しが済むと確認済みに戻る。応答しない場所への断りでも同じ。気象の時系列の印は変わらない"
+      },
+      {
+        "testId": "P4-RQ-T07",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-RQ-AC05",
+          "P4-RQ-AC09"
+        ],
+        "behavior": "eew-confirm.test.ts の P3-ECF-T07 (viii) を書き直す: 確認済みの 7:11:00 に列が一杯で VXSE45 を断ると、通常と訓練が未確認になり、切断が無くても次の見張りから 10 分で確認済みに戻る。断りの前に、同じ接続で読めない通常の緊急地震速報があれば、訓練だけが戻る。時刻の値は両端とも 7:11:00 で、7:21:00 に外れ、まとめの値が 1 件、WARN が 1 行。応答しない場所への断りでも同じ値が付く。断りだけでは外れない今の形で落ちる。watch.test.ts（足す）: 切断の区間が出ている間に断ると、始まりはそのままで終わりが延び、10 分を数え直す"
+      },
+      {
+        "testId": "P4-RQ-T08",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RQ-AC07"
+        ],
+        "behavior": "pi-measure-blocked.test.ts の P3-PMB-T01 を、あふれに頼らない形に替える: 投入の途中で道具の投入側へ 2 本目の接続を張ると、結果は blocked・hostFailed・hostExit の code 0・terminatedBy SIGTERM。後始末から SIGTERM を外した時と、送る所だけを外した時の両方で落ちる事を、写しで確かめる（Q-RQ-PMB）"
+      },
+      {
+        "testId": "P4-RQ-T09",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-RQ-AC04",
+          "P4-RQ-AC06",
+          "P4-RQ-AC07"
+        ],
+        "behavior": "host.test.ts の P3-VM-T06（保存の境界は断った入力の前で止まり、次の起動でも進まない）・P3-TDR-T04（断った 10 件に --debug の行が 1 行ずつ）・P3-DC2-T08（切断の数）と、tsunami-host.test.ts（普通の報 120 件の時、訓練の VTSE41 だけを断り、次の通常の VTSE41 を受ける）を、切れない形で確かめる"
+      },
+      {
+        "testId": "P4-RQ-T10",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RQ-AC09"
+        ],
+        "behavior": "connection.test.ts（足す）: 気象の警報を続けて 10 件断ると AC09 の (2) の字の行が 1 回、10 分を過ぎてまた断るともう 1 回。噴火速報と緊急地震速報は「取り直します。」の無い行。応答しない場所への断りと test の印の報では出ない。通知と音は 0 回"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-RQ-PMB",
+        "owner": "implementer",
+        "blocks": [
+          "AC07 の P3-PMB-T01"
+        ],
+        "resolveBy": "発注 2 の最初の作業",
+        "requiredEvidence": [
+          "2 本目の接続を張る形で、道具の終了 code 0 と 4 つの値が 2 回とも同じに出た記録と、かかった秒数",
+          "写しで、後始末の組から SIGTERM を外した時と、signal を送る 1 行だけを外した時の、どちらでも試験が落ちた記録"
+        ]
+      }
+    ]
+  }
+}
