@@ -346,7 +346,7 @@ export type DiagnosticEvent = DiagnosticDetails & Readonly<{ timestamp: number; 
 export type RuntimeInput =
   | Readonly<{ kind: "startup"; runId: string; clock: ClockReading; restored: Readonly<Record<RuntimeUnitId, RestoreUnitResult>>;
       notificationChannels: Readonly<Record<"desktop" | "sound", Extract<NotificationDeliveryState["channels"]["desktop"], { kind: "idle" }>>> }>
-  | Readonly<{ kind: "notificationProbeCompleted"; channels: Readonly<Record<"desktop" | "sound", Extract<NotificationDeliveryState["channels"]["desktop"], { kind: "idle" | "unavailable" }>>>; clock: ClockReading }>
+  | Readonly<{ kind: "notificationProbeCompleted"; channels: Readonly<{ desktop: Extract<NotificationDeliveryState["channels"]["desktop"], { kind: "idle" | "unavailable" }>; sound: Extract<NotificationDeliveryState["channels"]["sound"], { kind: "idle" | "unavailable" | "isolated" }> }>; clock: ClockReading }>
   | Readonly<{ kind: "connectionLost"; acceptedThroughSequence: number; clock: ClockReading }>
   | Readonly<{ kind: "coverageVerified"; runId: string; epoch: number; scopes: readonly ConfirmationScope[]; clock: ClockReading }>
   // P3-REC-AC13 (3): 鮮度の疑い（H41）。epoch は突き合わせの周期を始めた時点の confirmation.epoch で、合わなければ捨てる。

@@ -941,7 +941,7 @@ interface NotificationIntent {
 - 同一 revision の異なる受理済み訂正を区別する。
 - 意図的な再通知は、業務上の再通知機会を識別する情報を含める。
 - raw XML、巨大な parsed object、formatter の可変状態を保存しない。
-- desktop と sound の成否を別々に記録する。`channel:"sound"` の音源は、保存単位の分野（気象／火山／地震・EEW／津波）× 段階で選ぶ。分野別根音表（`docs/specs/sound-design-system.md` §分野別根音表 v1、2026-09-17 統合済み）は新築で実装し、旧築の 5 段階 `playSound(level)` には入れない（2026-09-15 ご主人裁定 B）。Linux の再生列は旧築と同じ `ffplay → paplay → aplay` を使い、起動時 probe も同じ列を辿る（Issue #20）。 同じ試行の中で次の backend へ進むのは前の backend が何も出していない（notStarted）ときだけで、起動した後の失敗・timeout の試行の後は、次の試行を列の次の backend から始める。delivery は probe で鳴った backend から始める（2026-10-22 作者裁定、`P3-NOTICE-LEDGER-001` の P3-NL-AC06 の (3)・分岐 P3-NL-D-SOUND-BACKEND=B）。
+- desktop と sound の成否を別々に記録する。`channel:"sound"` の音源は、保存単位の分野（気象／火山／地震・EEW／津波）× 段階で選ぶ。分野別根音表（`docs/specs/sound-design-system.md` §分野別根音表 v1、2026-09-17 統合済み）は新築で実装し、旧築の 5 段階 `playSound(level)` には入れない（2026-09-15 ご主人裁定 B）。Linux の再生列は旧築と同じ `ffplay → paplay → aplay` を使い、起動時 probe も同じ列を辿る（Issue #20）。probe で音を使えないと決めるのは、道具を 1 つも起動できなかった時だけで、ほかの失敗は次の通知で試す（2026-12-24 作者、`P4-NOTICE-COMMAND-001`）。 同じ試行の中で次の backend へ進むのは前の backend が何も出していない（notStarted）ときだけで、起動した後の失敗・timeout の試行の後は、次の試行を列の次の backend から始める。delivery は probe で鳴った backend から始める（2026-10-22 作者裁定、`P3-NOTICE-LEDGER-001` の P3-NL-AC06 の (3)・分岐 P3-NL-D-SOUND-BACKEND=B）。
 
 ### 6.3 試行・選択順・保存順序（保存と再試行の順序は §16 の H48）（§16 で改定）
 
@@ -975,7 +975,7 @@ Q7 で採用される training／test 通知は区分を明示し、通常運用
 | sound の一試行 timeout | 暫定 10 秒。緊急到着による下位群の中断は §6.3 |
 | desktop の一試行 timeout | 暫定 5 秒。緊急到着による下位群の中断は §6.3 |
 | 実際の試行期限 | channel timeout と intent 残存期限の短い方。取消・置換・優先中断は先に適用 |
-| abort 後の停止確認猶予 | 暫定 1 秒。未確認なら adapter を隔離・無効化 |
+| abort 後の停止確認猶予 | 暫定 1 秒。未確認なら強く止める信号を 1 回送り（`P4-NOTICE-COMMAND-001`）、adapter を隔離・無効化 |
 | 緊急群の初回試行待ち | 生成から呼出しまで暫定 1 秒以内。停止・dispatch の費用も含む。設定で外へ出ない緊急 intent は選択の前に終わり、数えない（`P4-NOTIFY-GATE-ABORT-001`） |
 | 再試行間隔 | 失敗確定から 1、2、4、8 秒、その後最大 10 秒。元の期限を延長しない（sound の 1 回の鳴らし直しを除く、`P3-NOTICE-LEDGER-001` の P3-NL-AC06 の (2)） |
 | pending intent | 保存単位ごと最大 128 件かつ 128 KiB。運用区分・channel を合算 |

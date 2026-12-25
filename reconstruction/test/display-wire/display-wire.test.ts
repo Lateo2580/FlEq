@@ -19,10 +19,10 @@ import { reduceSeismicUnit, seismicUnitCodec, toSeismicView } from "../../src/un
 import { reduceTsunamiUnit, toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { deadlineOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
-import { NEW_PATH_FIXED_BOUND, WIRE_COUNTS, WIRE_LIMITS } from "../../src/view-projector/display-wire";
+import { NEW_PATH_FIXED_BOUND, projectDisplayWire, WIRE_COUNTS, WIRE_LIMITS } from "../../src/view-projector/display-wire";
 import { decodeFixture, receive as receiveQuake, vxse53 } from "../seismic-unit/seismic-fixture";
 import { clock, decodeFixture as decodeTsunami, decodeXml, observation, receive as receiveTsunami, vtse41 } from "../tsunami-unit/tsunami-fixture";
-import { eewStep, eewXml, emptyEew, emptyQuake, emptyTsunami, fixture, projected, wire } from "./display-wire-fixture";
+import { baseInput, eewStep, eewXml, emptyEew, emptyQuake, emptyTsunami, fixture, projected, quietLosses, wire } from "./display-wire-fixture";
 
 const table: KnownCodeTable = known;
 const AT = "2099-01-01T09:00:00+09:00";
@@ -1558,4 +1558,13 @@ describe("P4-ER-T04 contractBoundary / P4-ER-AC04・AC03: several reports in one
     const result = await play(scenes, true);
     expect([result.state.eew?.costs.waitReads, result.snapshot.current.eew.wire.omitted]).toEqual([0, 1]);
   });
+});
+
+// P4-NC-T10 契約境界（P4-NC-AC07 (1)）: 使えない・隔離中の出口は、画面の値にそのまま出る（隔離中を使用可と出さない）。
+it("P4-NC-T10 contractBoundary / AC07 (1): an unavailable and an isolated channel reach the new wire as they are", async () => {
+  const { input, old } = await baseInput();
+  const shown = projected(projectDisplayWire({ projection: { ...input, channelProbeComplete: true, notificationChannels: {
+    desktop: { kind: "unavailable", reason: "backendMissing" }, sound: { kind: "isolated", attemptId: "a", sinceMonotonicMs: 0, reason: "stopUnconfirmed" } } },
+  views: input, confirmation: input.confirmation, notices: old.notices, removalLoss: quietLosses }, null));
+  expect(shown.snapshot.channels).toEqual({ desktop: "unavailable", sound: "isolated" });
 });

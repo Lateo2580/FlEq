@@ -353,6 +353,28 @@ describe("P3-CLI-REPL-001 発注 3 の 5 入口と一覧・状態の表示", () 
     repl.close();
   });
 
+  // P4-NC-T06 受入（P4-NC-AC05）: 使えない道具の行は、ミュートの行の位置のすぐ下で、分野の行の前。無ければ出さない。
+  it("P4-NC-T06 notify の一覧に、使えない通知の道具を 1 行ずつ出す", async () => {
+    const { clock } = fakeClock(), control = fakeControl().control;
+    const head = async (unavailableChannels: HostStatus["unavailableChannels"], muted: boolean) => {
+      const settings: NotificationSettings = { ...settingsOf(), mute: muted ? { endsAtMonotonicMs: null, until: null, rules: [] } : null };
+      const repl = runRepl({ host: fakeHost({ unavailableChannels }), settings, savedMute: undefined, displayPort: 7789, clock, onClose: () => {},
+        terminal: { output: process.stdout, line: (text: string) => { process.stdout.write(`${text}\n`); }, bind: () => {} }, ...terminalOptions(control) });
+      stdout = "";
+      await type("notify");
+      const all = stdout;
+      stdout = "";
+      await type("notify all");
+      expect(stdout).toBe(all);
+      await repl.idle();
+      repl.close();
+      return all.slice(0, all.indexOf("  eew "));
+    };
+    expect(await head(undefined, false)).toBe("\n  通知設定:\n\n");
+    expect(await head(["desktop"], false)).toBe("\n  通知設定:\n  デスクトップ通知: 使用不可\n\n");
+    expect(await head(["desktop", "sound"], true)).toMatch(/^\n {2}通知設定:\n {2}\(ミュート中: [^\n]+\n {2}デスクトップ通知: 使用不可\n {2}音声通知: 使用不可\n\n$/);
+  });
+
   // P3-CLI-T16 acceptance (AC22・AC25・AC26・AC24)。1 振る舞い 1 it。初めの値は 定期要約 0・tips 30・elapsed・EEW ログ off・項目 {}。
   // 返事を出し終えてから保存の終わりを待って閉じる（保存を残すと、片付けの後に利用者の設定の場所へ書く）。
   const t16 = () => {

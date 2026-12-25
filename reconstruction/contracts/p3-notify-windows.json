@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4241a02dd87ac72b6a8b51fdf23899b12d49fc49",
-    "sha256": "369a877e01aa15a8d381d88060acd592427e44223c96485c43db8a5e71c85c87",
+    "sha256": "e4d82c35531c1b6069dcdae6917148867a9aafa1428175cd756c3bef0854eec7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -305,7 +305,7 @@
       },
       {
         "id": "P3-NW-AC03",
-        "requirement": "結果の読み替えを足さない（P2-A7-ADAPTER）: (1) 2 本の script は最初に $ErrorActionPreference='Stop' を置く。.NET の例外を script を止める error にして exit 1 にする。無いと: 失敗しても exit 0 の delivered になりうる (2) exit 0 は delivered、exit 0 以外は failed/adapterRejected、spawn の ENOENT は failed/notStarted で、今の分岐のまま (3) 中断は今の child.kill(\"SIGTERM\") で、Windows では強制終了になり、close を停止の証拠にする規則も今のまま。投稿した toast は取り消さない (4) 試行の期限（desktop 5 秒、sound 10 秒、probe 5 秒）を win32 で延ばさない。PowerShell の起動が期限を越える PC では timeout になる（Q-NW-DEVICE で測る）。起動の時の音の probe（Windows では最初の powershell.exe）が 5 秒を越えると sound は unavailable になり、R34 で run の間やり直さないので、その run の間ずっと音が出ない。この状態は 表示の画面（chrome-eew）にしか出ず、端末だけで使う人には見えない。冷えた runner の時間で判断する線は Q-NW-WINDOWS-CI に置く (5) OS の設定で通知が切られている、応答不可の設定で toast が通知センターへ直に入るときは検知しない（macOS の通知の許可・集中モードと同じ）",
+        "requirement": "結果の読み替えを足さない（P2-A7-ADAPTER）: (1) 2 本の script は最初に $ErrorActionPreference='Stop' を置く。.NET の例外を script を止める error にして exit 1 にする。無いと: 失敗しても exit 0 の delivered になりうる (2) exit 0 は delivered、exit 0 以外は failed/adapterRejected、spawn の ENOENT は failed/notStarted で、今の分岐のまま (3) 中断は今の child.kill(\"SIGTERM\") で、Windows では強制終了になり、close を停止の証拠にする規則も今のまま。投稿した toast は取り消さない (4) 試行の期限（desktop 5 秒、sound 10 秒、probe 5 秒）を win32 で延ばさない。PowerShell の起動が期限を越える PC では timeout になる（Q-NW-DEVICE で測る）。起動の時の音の probe（Windows では最初の powershell.exe）が 5 秒を越えると sound は「直前に失敗」になり、次の通知で試す（P4-NOTICE-COMMAND-001 の AC03）。この状態は 表示の画面（chrome-eew）にしか出ず、端末だけで使う人には見えない。冷えた runner の時間で判断する線は Q-NW-WINDOWS-CI に置く (5) OS の設定で通知が切られている、応答不可の設定で toast が通知センターへ直に入るときは検知しない（macOS の通知の許可・集中モードと同じ）",
         "evidenceRefs": [
           "reconstruction/src/notification-delivery/adapter.ts"
         ]
@@ -471,7 +471,7 @@
           "本物の host を起こす試験（prompt-host.test.ts は startP2Host に notificationGate を渡さず、本物の adapter と probe が走る。Q-NW-DRAFT の「host の試験は probe と run を差し替えている」は全部ではない）が win32 で powershell.exe を起こしても、結果が変わらず時間が延びない（file ごとの時間を本契約の前の run 42459791315 と比べる）",
           "toast の script の exit code と標準エラー。Show が session の理由で失敗したら、型の読み込みまで届いたかを標準エラーから読み、AC を変えずに Q-NW-DEVICE へ送る",
           "音の script の kind。音声デバイスの無い runner で failed なら、P3-NW-D-NO-DEVICE の前提（鳴らずに delivered）が .NET Framework では違うので、作者へ報告し直す",
-          "spawn から close までの ms（T03 の中での最初の 1 回と 2 回目。vitest は file を並べて走らせ、本物の host を起こす試験も win32 で powershell.exe を起こすので、runner の冷えた最初とは限らず、緩い側へずれうる）。T03 の中での最初の 1 回が 2.5 秒を越えたら配送を閉じずに作者へ戻す（win32 の probe の期限を延ばす別の契約の候補。probe の期限は 5 秒で、越えると run の間ずっと音が出ない、AC03 (4)）",
+          "spawn から close までの ms（T03 の中での最初の 1 回と 2 回目。vitest は file を並べて走らせ、本物の host を起こす試験も win32 で powershell.exe を起こすので、runner の冷えた最初とは限らず、緩い側へずれうる）。T03 の中での最初の 1 回が 2.5 秒を越えたら配送を閉じずに作者へ戻す（win32 の probe の期限を延ばす別の契約の候補。probe の期限は 5 秒で、越えると「直前に失敗」になり、次の通知で試す、AC03 (4)）",
           "品質レビュー r0（Opus）の GO の条件: 配送の後に test-windows.yml を手で回し、T03 の行（ParserError が無い・(d) の marker が無い・probe の ms・(e) の exit 0）を確かめて run の ID を記録する"
         ]
       },

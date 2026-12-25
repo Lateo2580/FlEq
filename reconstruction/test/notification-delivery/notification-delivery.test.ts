@@ -6,11 +6,13 @@ import { probeDesktopBackend } from "../../src/notification-delivery/adapter";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ClockReading, NotificationIntent, NotificationResult, RuntimeInput } from "../../contracts/p2-shared-runtime.types";
-import type { NotificationAttempt, NotificationDeliveryState, NotificationLevel } from "../../contracts/p2-notification-delivery.types";
+import type { ClockReading, NotificationIntent, NotificationResult, RuntimeInput, RuntimeUnitId } from "../../contracts/p2-shared-runtime.types";
+import type { NotificationAttempt, NotificationDeliveryState, NotificationDomain, NotificationLevel, NotificationPriorityGroup } from "../../contracts/p2-notification-delivery.types";
 import { applyNotificationResult, resolveSoundAsset, selectNotificationAttempt } from "../../src/notification-delivery/notification-delivery";
 import { linkedUnitCodecs, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
 import type { PublisherState } from "../../src/runtime/shared-runtime";
+import { runtimeUnits } from "../../src/runtime/unit-coverage";
+import { freshState } from "../../src/units/notice-mark";
 import { fitPending } from "../../src/units/pending";
 import { harnessedRoot, manualAdapter, park, seeded, startHarness, submit } from "../execution-split/owner-harness";
 import { at, background, calls, eewEnvelope, notice } from "./delivery-fixture";
@@ -376,4 +378,21 @@ it("P4-NQ-T03 contractBoundary / AC03: a normal critical goes first inside its g
   // 出し始めた最も重い物は、期限の早い最も重い物が来ても外さない。
   const sounding = sized("started", "critical", 75_000, { lastAttempt: "started" }), early = pair(60_000).map((intent) => ({ ...intent, expiresAt: at(1_000).wallTimeMs }));
   expect(fitPending([sounding], new Set(), early, bytes)).toEqual({ intents: [sounding], admitted: [], dropped: 2 });
+});
+
+// P4-NC-T09 契約境界（P4-NC-AC07 (2)）: 全部の分野を緊急の印つき・最も重い段・その分野の音の種類の名前で渡しても、上の群は通常の緊急地震速報と津波だけ。
+// 地震と南海トラフは音の種類の名前が緊急地震速報と同じで、前は地震の通知が緊急地震速報の群に入り、鳴っている津波の緊急を止めた。
+it("P4-NC-T09 contractBoundary / AC07 (2): only normal U-E and U-T reach the upper groups, whatever the unit, the sound domain or the training", () => {
+  const rows: Readonly<Record<RuntimeUnitId, readonly [NotificationDomain, NotificationPriorityGroup]>> = {
+    "U-E": ["earthquake-eew", "normalEew"], "U-W": ["weather", "other"], "U-F": ["weather", "other"], "U-T": ["tsunami", "normalTsunamiEmergency"],
+    "U-Q": ["earthquake-eew", "other"], "U-N": ["earthquake-eew", "other"], "U-V": ["volcano", "other"], "U-L": ["weather", "other"],
+    "U-R": ["weather", "other"], "U-B": ["weather", "other"], "U-M": ["weather", "other"], "U-Y": ["weather", "other"] };
+  const picked = (unit: RuntimeUnitId, operation: NotificationIntent["operation"]) => {
+    const item: NotificationIntent = { ...notice(unit), unit, operation, payload: { domain: rows[unit][0], level: "critical", title: unit, body: unit },
+      ...freshState(unit, operation, true) };
+    return selectNotificationAttempt({ intents: [item], channels: { desktop: { kind: "idle" }, sound: { kind: "idle" } },
+      deadlines: { desktop: { [key(item)]: { retryAtMonotonicMs: 0, expiresAtMonotonicMs: 1e9 } }, sound: {} } }, at(0)).attempts.map((attempt) => attempt.priorityGroup);
+  };
+  expect(runtimeUnits.map((unit) => [unit, picked(unit, "normal"), picked(unit, "training")]))
+    .toEqual(runtimeUnits.map((unit) => [unit, [rows[unit][1]], ["other"]]));
 });

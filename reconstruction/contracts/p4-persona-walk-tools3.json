@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "781ce204a8a2d496c548d5284e8ebe6b3e943f7124a4fa733272a73fa9b9065e",
+    "sha256": "da91e6719746426679b38a14f7e4ef3877e7e2d230b2bb76f8040f614c7b9dc7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -241,8 +241,8 @@
           "reconstruction/contracts/p4-display-shell.types.ts:87 «cb99245437b0a217»",
           "reconstruction/test/disaster/runner.ts:392 «1df95ae4ab29d48f»",
           "reconstruction/src/runtime/composition-root.ts:144 «85f8cd15e6437efe»",
-          "reconstruction/src/runtime/composition-root.ts:976 «3e5312191be08784»",
-          "reconstruction/src/runtime/composition-root.ts:982 «bc426f3e1ac45869»",
+          "reconstruction/src/runtime/composition-root.ts:991 «3e5312191be08784»",
+          "reconstruction/src/runtime/composition-root.ts:997 «bc426f3e1ac45869»",
           "reconstruction/test/execution-split/owner-harness.ts:107 «14a7548207071313»",
           "reconstruction/src/http-sse/http-sse.ts:264 «e3f539c48ff4fc49»",
           "reconstruction/src/http-sse/http-sse.ts:161 «4510bdbbc4904e3e»",

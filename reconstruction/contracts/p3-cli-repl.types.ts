@@ -96,6 +96,8 @@ export type HostStatus = Readonly<{
   display: Readonly<{ port: number; clients: number }> | null;
   // P3-TL7-AC04 (6): 今の接続で受理した start の区分（dmdata の順のまま）。新しい接続を張ると null に戻り、その接続の start の受理で入る（{ wsUrl } は start が無いので null のまま）。
   classifications: readonly string[] | null; dropCounts?: Readonly<Record<string, number>>; ownerFaults?: readonly OwnerFault[]; // P3-NC2-AC09 (1): 確立で前の確立の start から外れた区分ごとの数（run の間に増えるだけ）。P4-RF-AC05 (7): 止まった場所と、知らせた後の応答しない場所を、緊急・地震・気象・残りの順に（場所ごとに 1 つ。停止は run の間消えず、無応答は戻ると外れる）。任意の欄は HostStatus を組む既存の呼び手を変えないため
+  // P4-NC-AC05: 使えないと決めた通知の出口（デスクトップ通知・音の順）。確かめの前と、使えない出口が無い時は欄が無い。
+  unavailableChannels?: readonly NotificationAttempt["channel"][];
 }>;
 
 // 【発注 2】command port（P3-CLI-D-O2-COMMAND）。startP2Host の戻り値。domain の state を変える口は持たない。
