@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "80e0f8e021ac575b6705a1d216b2c1d8b504679315f9111a5c04591662f69d30",
+    "sha256": "da11a006b571d4971abcfd1586d785aa5d2ea14bab8672474196ade783d94cf6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -159,7 +159,7 @@
     "contractId": "P4-CHECKPOINT-UNREADABLE-001",
     "mode": "implementation",
     "objective": "読めない保存の file（前の版で書いた物、壊れた物）があっても、その分野の保存を続ける。今は、人が file を消すまで、その分野は 1 回も保存されず、起動のたびに空から始まる。2026-12-20 に、版を上げた後の開発機で、火山と地震の分野で実際に起きた。直した後は、読めない file の名前を変えて残し、新しい保存を書く。2 つある保存の片方だけが読めずに、もう片方から戻した時は、診断に 1 件出す。前提: この契約より先に入る契約は無い（「今」は main a0156b68 の動き）。発注は 2 つ。発注 1 は保存の所（AC01〜AC07、T01〜T07）、発注 2 は通知が保存を待つかの所（AC08、T08）で、発注 1 の後に当てる。main へは 2 つ一緒に入れる。発注 1 だけでは、作者の答え（問い 33）と逆に、通知が保存を待つ。残る差は AC07 だけに書く。この契約では「保存の file」は <分野>-A.json と <分野>-B.json の 2 つ、「退避」は、その file の名前を変えて同じフォルダに残す事を言う。",
-    "baseOid": "unassigned",
+    "baseOid": "a6c9d0fdf222be45cc7cf895e2b800e8625d5a1b",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
