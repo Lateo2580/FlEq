@@ -115,11 +115,14 @@ function appNameProblem(value: string, context: Context): string | null {
   return appNameShape(value) ?? (value === legacyAppName(context) ? "旧版の fleq と同じ接続名は使えません（旧版を起動すると、同じ接続名の接続が切れるため）" : null);
 }
 
-/** 設定ファイルの mute の欄を確かめて組み立てる（P3-CLI-AC17 (1)）。外れたら null。 */
+const isWallMs = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+/** 設定ファイルの mute の欄を確かめて組み立てる（P3-CLI-AC17 (1)、dmdataUntil は P4-CM-AC03 (4)）。外れたら null。 */
 function persistedMute(value: unknown): PersistedMute | null {
-  if (!isRecord(value) || Object.keys(value).length !== 2 || !Object.hasOwn(value, "until") || !Object.hasOwn(value, "rules")) return null;
-  const { until, rules } = value;
-  if (until !== null && !(typeof until === "number" && Number.isSafeInteger(until) && until >= 0)) return null;
+  if (!isRecord(value) || !Object.hasOwn(value, "until") || !Object.hasOwn(value, "rules")) return null;
+  const { until, dmdataUntil, rules } = value;
+  if (Object.keys(value).length !== (dmdataUntil === undefined ? 2 : 3)) return null;
+  if (until !== null && !isWallMs(until)) return null;
+  if (dmdataUntil !== undefined && (until === null || !isWallMs(dmdataUntil))) return null;
   if (!Array.isArray(rules) || rules.length > MUTE_RULE_LIMIT) return null;
   const checked: MuteRule[] = [];
   for (const rule of rules) {
@@ -128,7 +131,7 @@ function persistedMute(value: unknown): PersistedMute | null {
     if (category == null || level == null || checked.some((item) => item.category === category && item.level === level)) return null;
     checked.push({ category, level });
   }
-  return { until, rules: checked };
+  return { until, ...(dmdataUntil === undefined ? {} : { dmdataUntil }), rules: checked };
 }
 
 type Field = Readonly<{ kind: "number" | "bool" | "list" | "string" | "map"; description: string; reason: string;

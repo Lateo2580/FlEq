@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "a912bd0cb91f9979d49e568e5fb364380618e243cf9033dbfd800dbde5311f4b",
+    "sha256": "51032ff77bc02eae57acb74db10c398a574e6583c2a1fa3c2a75fd76d26f6cc3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -318,7 +318,7 @@
       },
       {
         "id": "P3-DC3-AC02",
-        "requirement": "数え方（P3-DC3-D-WAITING-AGE=C〔統合担当の確定 2026-12-07〕・P3-DC3-D-NULL-LIMIT=A）: host の startDmdataSocket の容量の確かめ（:384）を次に改める。上限＝dmdata.connectionLimit、無ければ SOCKET_LIMIT（:30 の 4 のまま、コメント :29 を『上限を読めないとき』に改める）。数え＝open の一覧（:368 の open）の項目の全部から released（:379）を除いた本数。waiting は数えない（dmdata は waiting を上限に数えない。2026-12-07 の 2 つの窓、Q-DC3-LIVE-RESULTS）。waiting の一覧は今どおり :368〜:369 で取り、一覧の失敗の扱い（:371〜:372）と、自分の前の id を探す所（:376 の listed は open と waiting の両方）は変えない（自分の socket は waiting でも DELETE する、P3-C2-OWNERSHIP）。waiting の一覧の取得をやめるかは別に決める（P3-DC3-D-WAITING-AGE の reason）。数え＋1 ＞ 上限なら今と同じ refused(\"failed\", \"dmdataConnectionCapacityExceeded\")。DELETE の 404 は今どおり成功（dmdata-rest.ts:113、P3-C2 の RES-02）: waiting への 404 は一覧に残るが dmdata は数えず、既に閉じた接続への 404 は一覧から消えている（V4）。どちらも成功と同じ扱い。閉じた接続への 404 に当たるのは、停止の DELETE（:499）と、試行の一覧に自分の id が出た後、DELETE（:377）の前にその接続が閉じたとき（動きは今のまま）。Date ヘッダと項目の start は読まない。timer・REST の呼び出し・await を足さず、受信経路（onFrame）にも何も足さない。比べは試行ごとに open の項目を数える 1 回（一覧は 100 件まで、P3-DC3-AC04）",
+        "requirement": "数え方（P3-DC3-D-WAITING-AGE=C〔統合担当の確定 2026-12-07〕・P3-DC3-D-NULL-LIMIT=A）: host の startDmdataSocket の容量の確かめ（:384）を次に改める。上限＝dmdata.connectionLimit、無ければ SOCKET_LIMIT（:30 の 4 のまま、コメント :29 を『上限を読めないとき』に改める）。数え＝open の一覧（:368 の open）の項目の全部から released（:379）を除いた本数。waiting は数えない（dmdata は waiting を上限に数えない。2026-12-07 の 2 つの窓、Q-DC3-LIVE-RESULTS）。waiting の一覧は今どおり :368〜:369 で取り、一覧の失敗の扱い（:371〜:372）と、自分の前の id を探す所（:376 の listed は open と waiting の両方）は変えない（自分の socket は waiting でも DELETE する、P3-C2-OWNERSHIP）。waiting の一覧の取得をやめるかは別に決める（P3-DC3-D-WAITING-AGE の reason）。数え＋1 ＞ 上限なら今と同じ refused(\"failed\", \"dmdataConnectionCapacityExceeded\")。DELETE の 404 は今どおり成功（dmdata-rest.ts:113、P3-C2 の RES-02）: waiting への 404 は一覧に残るが dmdata は数えず、既に閉じた接続への 404 は一覧から消えている（V4）。どちらも成功と同じ扱い。閉じた接続への 404 に当たるのは、停止の DELETE（:499）と、試行の一覧に自分の id が出た後、DELETE（:377）の前にその接続が閉じたとき（動きは今のまま）。本数の判定では Date ヘッダと項目の start を読まない（Date はミュートの計り直しだけが読む、P4-CLOCK-MUTE-001）。timer・REST の呼び出し・await を足さず、受信経路（onFrame）にも何も足さない。比べは試行ごとに open の項目を数える 1 回（一覧は 100 件まで、P3-DC3-AC04）",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts",
           "reconstruction/src/host/dmdata-rest.ts",

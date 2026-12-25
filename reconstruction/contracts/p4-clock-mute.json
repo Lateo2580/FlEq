@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "4fe1d1f625ef9700de53514149da9066b3d8473d176b720c1e68d94ee785341c",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-CM-D-ENDED",
+        "kind": "作者",
+        "question": "見直しパート 7 の問い 14「前の決めに触れる直しのうち、入れる物（複数可、通知と津波）」の、発見 B（P7-B）",
+        "ruling": "「終わったミュートで止めない」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "問いの字は「停電の後に時計が遅れて起動した時、ミュートの終わりより後に発表された報は鳴らす。「時計がずれるとミュートが遅く解ける」と承認済みの差を小さくする。続いているミュートは変えない。形は試していない」。AC01（終わったミュート）と AC03（続いているミュート）。2026-10-31 に作者が承認した残る差（P3-CLI-D-O2-MUTE-PERSIST=B、P3-CLI-REPL-001 の【発注 2】残存リスク (6)）のうち、遅く解ける側を小さくする"
+      },
+      {
+        "id": "P4-CM-D-REMEASURE",
+        "kind": "作者",
+        "question": "見直しパート 6 の問い 17「見え方がほとんど変わらない直し 12 件」の候補 15（P6-15）を入れるか",
+        "ruling": "「12 件とも入れる」",
+        "status": "確定（作者、2026-12-24）",
+        "reason": "候補の字は「時計が遅れたまま起動すると、ミュートが打った長さより延びる（朝 7 時までが 17 時まで）」と「時計が合った時に、残りを計り直す」。この契約は、手元の時計が合うのを待たず、dmdata の時刻が分かった時に計り直す。AC01・AC04"
+      },
+      {
+        "id": "P4-CM-D-FORM",
+        "kind": "統合担当の決め",
+        "A": "dmdata の時刻で、ミュートの残りを計り直す",
+        "B": "報ごとに、報の時刻とミュートの終わりを比べる（見直しのノートの「直す方向」）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "準備で両方を作り、製品の入口から通した（合成）。B は、ミュートの間に発表され、終わりの後に取り直した大津波警報を止めたままにした。正しい時計なら鳴る報である。発表時刻が発信より後になる種類もあり（実配信 17,539 通で、早期天候情報は最大 1335 秒後）、時計が正しくても、続いているミュートが早く破れうる。A は 1 つの仕組みで P7-B と P6-15 の両方に効く。作者に見せた字より鳴る報が広がる所は AC05 (9)"
+      },
+      {
+        "id": "P4-CM-D-WHICH-TIME",
+        "kind": "統合担当の決め",
+        "A": "host が dmdata の時刻を受けるたびに、出どころによらず計り直す（接続の試みの open の一覧の Date、時計の確かめの問い合わせの Date、受信の開始の知らせの time）",
+        "B": "接続の試みの open の一覧の Date だけ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "C は、接続の申し込みだけが断られている間に取り直した大津波警報を止めた（準備で流した。合成）。B は、試みの答えにだけ Date が無い時、手元の時計が合ったと確かめた後も、終わったミュートが津波警報を止め続け、P6-15 の「時計が合った時に、残りを計り直す」に届かない（合成。2026-12-07 に見た実の一覧の答えには Date が在った）。A は、もう受けている時刻を使うだけで、問い合わせを増やさない。A は動かしていない",
+        "C": "受信の開始の知らせの time だけ"
+      },
+      {
+        "id": "P4-CM-D-SAVE-END",
+        "kind": "統合担当の決め",
+        "A": "until は今のままにし、dmdata の時刻で数えた終わりを別の欄（dmdataUntil）に持つ。計り直しはこの欄だけを読む",
+        "B": "until そのものを、手元の時計と dmdata の時刻の進んだ方で数える（欄は増えない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "until は起動の時に手元の時計と比べる値で、dmdata の時刻と比べる値と物差しが違う。1 つの値を両方に使うと、どちらかの場面が今より悪くなる。B は、遅れた時計で打って遅れたまま起動し直し、dmdata の時刻が分からない間、終わったミュートが今より時計のずれの分だけ長く津波警報を止める。C は、同じ起動し直しで、続いているミュートが解ける（準備の関数の表。合成）。A はどちらも起きず、計り直しができない時は今と同じ動きになる。手元の時計と比べて進んだ方を取るのは、正しい時計で打ったミュートを、休止で早く解かないため。欄を足す事は、「P5 の前は新築の設定を作り直してよい」（P3-CLI-D-KEYS）の内。A は動かしていない（条文を写した計算の表だけ）",
+        "C": "保存の側は変えず、until を dmdata の時刻と比べる（準備の試作の形）"
+      },
+      {
+        "id": "P4-CM-D-ELAPSED",
+        "kind": "作者",
+        "question": "問い 36「手元の時計が遅れるパソコンで起動し直した時、ミュートの終わりを、dmdata から受けた時刻でどう数えますか？」（場面は、作業ノート〔repo 外〕の「直しの契約の問い」〔2026-12-24〕の問い 36）",
+        "A": "受けた時刻を、打つ時まで進めて使う",
+        "B": "受けた時に測った時計の遅れを足す",
+        "ruling": "A。問い 36 の答え「受けた時刻を進めて使う」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "AC03 (2)。2026-10-20 夜の裁定「受けた時刻を戻らない時計で先へ延ばして比べ続けることはしない（端末の休止で物差しが狂うため）」（P0 spec §16.5）の、ミュートの終わりだけの例外。失う物（休止した長さだけ早く鳴る。AC05 (7)）を見せて選ばれた"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-CLOCK-MUTE-001",
+    "mode": "implementation",
+    "objective": "手元の時計が遅れたまま起動しても、終わったミュートで通知と音を止めない（P7-B）。遅れた時計のせいで延びたミュートを、打った長さで終える（P6-15）。dmdata から受けた時刻（socket の一覧の答えの Date と、受信の開始の知らせの time）で、設定ファイルから戻したミュートの終わりを、早い方へだけ計り直す。続いているミュートを解かないように、計り直しに使う終わりは、dmdata の時刻で数えた物を until と別の欄に保存する。受けた時刻は、ミュートを打つ時まで進めて使う（作者、問い 36）。計り直しができない時は、どの場面も今と同じ動きになる。設定ファイルの mute の欄に、省略できる欄を 1 つ足す。電文の保存・画面へ送る値・門の判定・注意文の字は変えない。発注は 1 つ。前提: 必ず先に要る契約は無い。P4-REPORT-FAULT-001・P4-CONNECTION-STATE-001・P4-NOTICE-COMMAND-001 が先に入っていれば、その後の host.ts・repl.ts・cli.ts で書く。場面はどれも合成で、実際に起きた記録は無い。",
+    "baseOid": "085cf11a62dfdd7edc7041d7c52f72ca9e7681d2",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p3-cli-repl.types.ts",
+      "reconstruction/contracts/p3-clock-check.json",
+      "reconstruction/contracts/p3-lifetime-and-eew-gate.json",
+      "reconstruction/contracts/p3-dmdata-connect.json",
+      "reconstruction/contracts/p3-dmdata-connect-003.json",
+      "reconstruction/contracts/p4-mute-note.json",
+      "reconstruction/contracts/p4-notify-gate-abort.json",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/src/cli/notification-gate.ts",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/src/cli/cli.ts",
+      "reconstruction/src/cli/settings.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/host/dmdata-rest.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/contracts/p4-clock-mute.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/cli/notification-gate.ts（計り直しと、設定の型。NotificationSettings に足す欄は省略できる形にし、allowedPaths の外の試験の組み立てを変えない）",
+      "reconstruction/src/cli/repl.ts（設定からミュートを戻す所と、ミュートを打った時の保存の所だけ）",
+      "reconstruction/src/cli/settings.ts（mute の欄の確かめだけ。断りの字と config show の字は変えない）",
+      "reconstruction/src/cli/cli.ts（host を起こす所の配線だけ）",
+      "reconstruction/src/host/host.ts（dmdata の時刻を受ける 3 か所〔接続の試みの open の一覧、時計の確かめの問い合わせ、受信の開始の知らせ〕と、設定の欄 1 つだけ。時計の確かめの判定と問い合わせの回数は変えない）",
+      "reconstruction/contracts/p3-cli-repl.types.ts（PersistedMute に省略できる欄を 1 つと、その上のコメントだけ。行は増やさない）",
+      "reconstruction/test/cli/repl.test.ts",
+      "reconstruction/test/cli/cli.test.ts",
+      "reconstruction/test/host/host.test.ts",
+      "統合担当だけ（配送の commit）: artifactRequirements の「改める字」に挙げた契約と仕様、その meta.sha256、行がずれた引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B12"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-CLI-REPL-001",
+      "P3-CLOCK-CHECK-001",
+      "P3-DMDATA-CONNECT-001",
+      "P3-DMDATA-CONNECT-003",
+      "P4-MUTE-NOTE-001",
+      "P4-NOTIFY-GATE-ABORT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-cli-repl.types.ts#PersistedMute",
+      "reconstruction/contracts/p3-cli-repl.types.ts#NotificationGate",
+      "reconstruction/contracts/p2-shared-runtime.types.ts#ClockReading"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__synthetic_VTSE41_e01_311warning"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "設定ファイル（電文の保存単位の外）の mute に、省略できる欄 dmdataUntil を 1 つ足す。dmdata の時刻で数えたミュートの終わり（ms の整数）で、計り直しだけが読む。until と rules の形・意味・入る値は変えない。今の版が書いた、欄の無い設定はそのまま読めて、計り直しをしない（今と同じ動き）。移行は要らない。前の版へ戻す時の差は AC05 の (11)"
+    ],
+    "nonPersistedFields": [
+      "この起動で覚えている dmdata の時刻 1 つ（AC03 の (5)）と、それを求める要求（受信の開始の知らせでは、接続の申し込み）を送る直前の手元の読み（手元の時計と単調な時計）。起動し直すと消える"
+    ],
+    "outOfScope": [
+      "時計の差し替えと補正。「時計を確かめたか」の判定と、復元した通知の保留（P3-CLOCK-CHECK-001）",
+      "門の判定・段の順・条件の当たり方・注意文の字（P3-CLI-AC13、P4-MUTE-NOTE-001）。門に報の時刻を渡さない",
+      "時間なしのミュート（mute off まで続く）",
+      "手元の時計が進んでいる起動で続いているミュートが早く解ける事と、進んだ時計で打ったミュートが長く続く事（今のまま。AC05 の (3)(4)）",
+      "切断が続いた時の通知（P4-CONNECTION-STATE-001）。初期設定・起動の引数と、保存したミュートを読める事の試験（P5-48、P4-TEST-UPKEEP-001）",
+      "起動の一覧を最初の接続の後に引く事（P3-発見7。取り直しと確認の契約）",
+      "画面のミュートの印（H47）。旧築（src/）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-CM-AC01",
+        "requirement": "設定ファイルから戻した、終わりのあるミュートの残りを、dmdata の時刻で計り直す。場面 1（合成）: dmdata に繋がっている間に打った、23:00 までのミュートの間に停電し、23:02 に起動する。手元の時計は 1 時間遅れて 22:02。今: 時計が合った後も、受けた報の通知と音が 1 つも出ない（残りを 58 分と数えて始めるので、本当の 00:00 まで止まる）。後: 23:02 に受けた津波警報から、通知と音が出る。22:50 に発表され、計り直しの後に取り直した大津波警報も出る（正しい時計で起動した時と同じ）。場面 2（合成）: 同じ時計で、ミュートは 23:30 まで。今: 本当の 00:30 まで止まる。後: 23:30 まで止まり、23:30 から出る（数秒の遅れは AC05 の (6)）。(1) 入力は 3 つ: 設定ファイルの dmdataUntil（E）、dmdata の時刻（S）、S を受けた時の手元の読み (2) 出力: ミュートの終わりは、今の終わりと「S を受けた時から E − S だけ後」の早い方。E − S が 0 以下なら、その時に終わっている。S が E ちょうどの時も終わり（今の門と同じ境） (3) いつ: dmdata に繋ぐ起動で、host が dmdata の時刻を受けるたびに 1 回。出どころは 3 つで、どれも同じ決まりで扱う: 接続の試みの中の open の一覧の Date、時計の確かめの問い合わせ（P3-CK-AC01 の (2)）の答えの Date、受信の開始の知らせ（start）の time。時計の確かめの結果（合う・合わない・確かめにならない）によらない。問い合わせの回数は増やさない。接続の試みの open の一覧は、waiting の一覧の答えもその成否も待たずに読む。接続を申し込む前なので、計り直しは、その接続で受ける報より必ず先になる。start が 402 の後に取り直した一覧と、接続の数の上限で断られた試みの一覧も同じ (4) 一覧の失敗、時刻が無い・読めない時、host が止まり始めた後の答えでは、何も変えない。診断も足さない (5) dmdataUntil の無いミュートは計り直さず、until だけで今と同じに決まる。until を S と比べない (6) 1 回の計り直しは、件数によらない決まった手間で終わる。受信ごとの処理は増やさない",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/host/dmdata-rest.ts",
+          "reconstruction/src/cli/notification-gate.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p3-clock-check.json",
+          "reconstruction/contracts/p3-lifetime-and-eew-gate.json"
+        ]
+      },
+      {
+        "id": "P4-CM-AC02",
+        "requirement": "変わらない物。(1) 計り直しはミュートを延ばさない。何度繋ぎ直しても、終わりは早くなるか同じ (2) 続いているミュートは、計り直しで解けない。dmdataUntil は本当の終わりより前にならず、dmdata の時刻は本当の時刻より先にならないので、差は遅い側だけに出る（例外は AC05 の (7) だけ） (3) この起動で打ったミュートと、時間なしのミュートは、計り直しで変わらない。長さが分かっているので、時計によらず打った長さで終わる (4) 計り直しの後に mute・mute off を打てば、今どおりそれが置き換える (5) 手元の時計を差し替えず、「時計を確かめたか」の状態も、通知の期限も動かさない（P3-CK-AC01 の (4) のまま） (6) 条件つきのミュートの条件は変わらない。終わりだけが変わる",
+        "evidenceRefs": [
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/contracts/p3-clock-check.json",
+          "reconstruction/contracts/p3-cli-repl.json"
+        ]
+      },
+      {
+        "id": "P4-CM-AC03",
+        "requirement": "続いているミュートを、計り直しで解かない。計り直しに使う終わりは、打った時の dmdata の時刻で数えて、until と別に保存する。場面 1（合成）: 本当の時刻 23:02、手元の時計 22:02 で mute 1h を打つ。設定ファイルには until 23:02（今と同じ）と dmdataUntil 00:02（(2) の余裕の分だけ後ろ）が入る。時計が遅れたまま 23:12 に起動し直すと、後も今と同じく 00:02 まで止まる（until を S と比べる形だと、23:12 に解けて鳴る）。同じ起動し直しで dmdata の時刻が分からない時も、今と同じく 00:02 まで止まる。場面 2（作者が答えた問い 36、合成）: 23:00 に 1 時間遅れの時計で起動し、23:01 に時計が合い、23:05 に mute 1h を打つ。23:22 に停電で、また 1 時間遅れの時計で起動する。今: 01:05 まで止まる。後: 00:05 に終わり、00:30 の津波警報は通知と音が出る。(1) until と rules に入る値は、今と同じ（until は手元の時計＋長さ） (2) 時間つきのミュートを打った時、この起動で S が 1 度でも分かっていれば dmdataUntil を書く。値は「今」＋長さで、本当の終わりより前にならない（例外は AC05 の (7) だけ）。「今」は、手元の時計と、覚えている S から数えた「今」（S ＋ それを求める要求を送る直前からの経過〔単調な時計〕＋ 1 秒）の、進んだ方。受信の開始の知らせの time では、接続の申し込み（socket の start）の要求を送る直前の読みで、時計の確かめが今使っている物と同じ。要求の直前から数えるのは、答えが何秒遅れても早く解けないようにするため。1 秒は、Date が秒までの切り捨てである分 (3) S がまだ 1 度も分かっていない時と、時間なしのミュートでは、dmdataUntil の欄を書かない (4) dmdataUntil は 0 以上の安全な整数（端数は切り捨て）で、until が数の時だけ在る。外れた値は、今の mute の欄の外れた値と同じ字で断る (5) 覚える S は 1 つ。ミュートの有無と出どころによらず、AC01 の (3) のたびに新しい物に替える。前の物を残すのは、受けた時に次の 2 つが揃う時だけ: 前の物から数えた「今」が、新しい S 以後で、新しい物から数えた「今」以前。前の要求の直前からの、手元の時計と単調な時計の進みの差が 1 秒以内。先に得た速い答えを遅い答えに替えて、終わりを後ろへずらさないため (6) 動いている間のミュートの長さ・返事の字・fleq config show の字は変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/contracts/p3-cli-repl.types.ts",
+          "reconstruction/contracts/p3-cli-repl.json"
+        ]
+      },
+      {
+        "id": "P4-CM-AC04",
+        "requirement": "ミュートの終わりを読む所は、全部同じ 1 つの終わりを読む。計り直した後は、次の所が一緒に変わる: 通知と音の門、入力の行、status・notify・commands の表示、ミュート中の注意文、回線の切断の通知、処理の停止の知らせ。場面（合成、時計は 1 時間遅れのまま）: 23:30 までのミュート（dmdataUntil つき）で 23:02 に起動し、23:02:30 に status を打つ。今は「残り 1時間27分」、後は「残り 27分32秒」のように、30 分から経った分を引いた値（数秒の幅は AC05 の (6)）。(1) 起動の 1 行「ミュート中です（…）」は、最初の接続の試みの後に書くので、それまでに dmdata の時刻が分かっていれば、計り直した終わりで書く。もう終わっていれば、この行は出ない (2) その時は、設定ファイルの mute の欄も起動の直後に消える（今の「終わったら欄を消す」のまま。起動の直後に quit しても消える） (3) 前の回から残っていた通知は、今どおり、時計を確かめた後に、その時のミュートで判じる",
+        "evidenceRefs": [
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p4-mute-note.json"
+        ]
+      },
+      {
+        "id": "P4-CM-AC05",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部。配送の後も残る）。今より早く解けるのは (7) だけで、今より長く止まる場面は無い。(1) dmdata の時刻が 1 つも分からない間は、今と同じく、遅れた時計の終わりで止まる。例: 23:02 に起動し、socket の一覧だけが失敗して、電文の一覧と本文は取れる時、その間に取り直した大津波警報は、通知も音も出ないまま終わる（画面と端末の行は出る）。起動の取り直しは接続を待たずに始まるので、socket の一覧の答えだけが遅い時も同じ。手元の時計が NTP で合っただけでは計り直さず、次に dmdata の時刻を受けるまで続く（次の接続の試みか、時計の確かめの問い合わせ〔時計を確かめていない間だけ。起動の 15 秒後に 1 回、起動の 30 秒の後は 10 分に 1 回まで〕が答えを得た時）。起動の一覧を最初の接続の後に引く契約（P3-発見7）が入ると、待つ上限の内ではこの順が決まる (2) dmdataUntil の無いミュートは計り直さないので、終わった後も、今と同じく遅れた時計の終わりまで止まる。この欄が無いのは、起動してから dmdata の時刻を 1 度も受けないうちに打った物と、今の版が書いた設定。例: 22:00 に回線の無いまま起動して mute 1h を打ち、停電の後、23:02 に 1 時間遅れの時計で起動すると、本当の 00:00 まで止まる (3) 続いているミュートが早く解ける場面（今と同じ）: 時計が進んでいる起動（1 時間進んでいれば、23:30 までのミュートは 23:02 の起動で解け、時計が合っても戻らない）と、遅れた時計で打ち、時計が合った後に起動し直した時（本当の 23:02 に手元 22:02 で mute 1h を打ち、合った後の 23:12 に起動し直すと、その時に解ける） (4) 進んだ時計で打ち、時計が合った後に起動し直すと、進んでいた分だけ長く止まる（今と同じ）。例: 本当の 23:02 に手元 00:02 で mute 1h を打ち、合った後の 23:12 に起動し直すと、00:02 でなく 01:02 まで止まり、00:30 の津波警報の通知と音が出ない。S が分かっても縮まらない (5) 計り直した後、入力の行と起動の 1 行の「何時まで」の字が変わる。数え方は今と同じ（手元の時計＋残り）で、残りが短くなるため。1 時間遅れの時計では、23:30 までのミュートが、今の「23:30 まで」（本当は 00:30 まで止まる）から「22:30 まで」（本当の 23:30 に解ける）になる。fleq config show は「23:30 まで」のままで、2 つの字が違う。時計が合うと、入力の行も 23:30 に戻る (6) 解けるのは、本当の終わりより少し遅れる。幅は、最大 2 秒と、打つ前と起動の後の、dmdata の時刻を求めた 2 つの要求にかかった時間の和（答えが速ければ 2 秒ほど。受信の開始の知らせでは、接続の申し込みから知らせが届くまでの時間）。例: 打つ前に受けた答えがどれも 11 秒かかったか、速い答えの後に休止か時計の直しがあって次の答えに 11 秒かかった時に mute 1m を打ち、終わりの直後に 1 時間遅れの時計で起動し直すと、終わりから 12 秒ほどの間の津波警報は、通知も音も出ない（画面と端末の行は出る。今は 1 時間ほど、通知も音も出ない）。起動の直後、最初の時刻が分かるまでは、終わったミュートのまま止まる (7) 休止の間は単調な時計が進まない機械で、時計が遅れたまま、覚えている dmdata の時刻の要求を送ってからミュートを打つまでの間に休止し、時計が遅れたまま起動し直すと、休止した長さだけ早く解ける（合成。消える報は無い。作者が答えた問い 36）。例: 1 時間遅れの時計のまま 23:05 から 23:15 まで休止し、23:16 に mute 1h を打ち、23:30 に起動し直すと、00:16 でなく 00:06 から鳴る。同じ起動し直しでは、一覧の答えと受信の開始の知らせの時計が 1 秒を越えて違う分と、単調な時計が本当より遅く進んだ分と、1 秒までの休止の分も、早く解けうる（推し量り。実の値は見ていない）。正しい時計と進んだ時計で打った時は起きない (8) 起動の時に繋がらず、後で繋がって終わりが早まった時、設定ファイルの mute の欄は、前に数えた終わりまで残る。fleq config show には過ぎた時刻のミュートが出る。通知と音は止まらず、その前に起動し直しても、もう 1 度計り直す (9) ミュートの間に発表され、終わりの後に受けた・取り直した報は鳴る。問いで見せた字は「ミュートの終わりより後に発表された報は鳴らす」で、それより広い（正しい時計で起動した時と同じ動き） (10) 電文を流し直す起動と、偽の dmdata の起動（fleq watch）は、dmdata に繋がらないので計り直さない（今と同じ）。時間なしのミュートは、停電の後も mute off まで続く（今と同じ） (11) dmdataUntil の入った設定ファイルは、この契約より前の版では読めない。時間つきのミュートの間に止めて前の版に戻すと、「mute が読めません」の字で起動を断る。mute off を打ってから戻すか、mute の欄を消せば起動する",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-cli-repl.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-CM-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-CM-AC01",
+          "P4-CM-AC02"
+        ],
+        "behavior": "契約境界。repl.test.ts。設定から戻したミュート（dmdataUntil つき）と本物の門に、偽の時計と S を渡す表。S が終わりの 1 ms 前なら 1 ms 後に解け、ちょうど・後ならその場で通る。1 時間遅れの時計で残り 58 分が 28 分になる。2 回目の S が前の終わりより遅い答えになっても延びない。時計が正しい時・dmdataUntil の無いミュート・この起動で打った mute 1h・時間なし・条件つきの条件は変わらない"
+      },
+      {
+        "testId": "P4-CM-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CM-AC01"
+        ],
+        "behavior": "受入条件。host.test.ts。dmdata への接続で、open の一覧の Date の時刻が、接続の申し込み（start）を呼ぶ前に 1 回渡り、受信の開始の知らせの time でもう 1 回渡る。上限で断られた試み、waiting の一覧だけが失敗した試み、start が 402 で区分を絞って取り直した一覧でも渡る。一緒に渡る要求の直前の読みは、答えが 10 秒遅れても、要求の前の値のまま（受信の開始の知らせでは、接続の申し込みの直前の値）。Date が null・暦に無い日・open の一覧の失敗では渡らず、Date が null のまま繋がった時は受信の開始の知らせで、繋がらない間は 15 秒の時計の確かめの答えで渡る。手元の時計が 1 時間遅れていて確かめが合わない時も渡る。{ wsUrl } の起動では渡らない。続けて、1 時間遅れの時計・10 分前に終わったミュート（dmdataUntil つき）・本物の門で、見本の津波警報を 1 通流すと、通知と音が 1 回ずつ出る（直す前の木では 0 回）"
+      },
+      {
+        "testId": "P4-CM-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-CM-AC03"
+        ],
+        "behavior": "契約境界。repl.test.ts。S が手元の時計より 1 時間進んでいる時に mute 1h を打つと、保存の until は手元の時計＋1 時間のまま、dmdataUntil は「S ＋ 要求の直前からの経過 ＋ 1 秒」の 1 時間後の整数になり、設定の確かめを通る（単調な時計の読みに端数を入れておく）。10 分後に、遅れたままの時計でその設定から起こし直すと、S を渡しても渡さなくても、残り 50 分で門が止める。答えが 10 秒遅れて届いた後に mute 1m を打ち、残り 8 秒で起こし直して S を渡しても、本当の終わりまで門が止める。すぐ返った S の後に、答えに 11 秒かかり、S の刻が要求の 10 秒後の物を受けて mute 1m を打つと、dmdataUntil は速い方で数えた値になる（いつも後の S に替える実装では、10 秒ほど後ろの値になって落ちる）。2 つの間に 5 秒の休止（単調な時計だけが止まる。後の S の刻は要求の直後）を挟んだ時と、休止は無く、前の S から数えた「今」が後の S より前になる時は、後の S で数えた値になる。AC03 の場面 2（時計が合った後に打ち、また 1 時間遅れで起こし直す）では、S を渡すと打った長さで解ける。手元の時計が進んでいる時の dmdataUntil は until と同じ。S が分からない時と時間なしの時は欄が無い。dmdataUntil が端数・字・until が null の設定は断られ、欄の無い設定は読める"
+      },
+      {
+        "testId": "P4-CM-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CM-AC01",
+          "P4-CM-AC04"
+        ],
+        "behavior": "受入条件。cli.test.ts。終わりが 5 分後の mute（dmdataUntil つき）を持つ設定で起動し、cli.ts が host に渡した 2 つ（門と、時刻を受ける関数）を取り出す。初めは門が止め、終わりの後の S を渡すと同じ門が通す。host が戻る前に S を渡した起動では、起動の 1 行「ミュート中です」が出ず、設定ファイルの mute の欄が消える（REPL が起きた直後に quit しても消える）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する（計り直しの関数が無い事だけで落ちる試験は、関数の中身を空にした形で、終わりの値の違いで落ちるのを見る）。今の試験の期待が変わる所が出たら、変えずに止めて報告する",
+      "手元で流す試験: cli/repl、cli/cli、host/host。統合担当が合わせて見る物: notification-delivery/gate-abort、terminal/prompt-current・connection・owner-stop（どれもミュートの終わりを読む）",
+      "改める字（統合担当が配送の commit で当てる。前と後の字は起草の記録 k09 の §4 の 14 行）: P3-CLI-REPL-001 の 8 か所、P3-C2-AC01、P3-DC3-AC02、P3-CK-AC01 の (2)、P3-LIFE-AC13 の (4)、P0 spec の §16.2.2 と §16.5"
+    ],
+    "unresolvedQuestions": []
+  }
+}

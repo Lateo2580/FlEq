@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NotificationAttempt } from "../../contracts/p2-notification-delivery.types";
 import type { ClockReading, UnitId } from "../../contracts/p2-shared-runtime.types";
 import type { HostCommandPort, HostStatus, LegacyNotifyCategory, ReplCommand } from "../../contracts/p3-cli-repl.types";
-import { categoryOf, createNotificationGate } from "../../src/cli/notification-gate";
+import { categoryOf, createNotificationGate, receiveDmdataTime } from "../../src/cli/notification-gate";
 import type { NotificationSettings } from "../../src/cli/notification-gate";
 import { notificationSettingsFrom, parseReplLine, runRepl } from "../../src/cli/repl";
 import { checkSettings } from "../../src/cli/settings";
@@ -824,5 +824,151 @@ describe("P4-OWNER-STOP-STATE-001 status の停止の行", () => {
     const stop = ["  緊急地震速報などの処理: 21:12:00 から停止中", "  FlEq を起動し直してください。", "  ミュート: なし", "", ""];
     expect(await shown({ socketId: 25031 })).toEqual(["", "  dmdata.jp との接続:", "  状態: 接続中", "  socketId: 25031", ...stop]);
     expect(await shown({ connection: "disconnected", socketId: null, failedAttempts: 2 })).toEqual(["", "  dmdata.jp との接続:", "  状態: 切断", "  繋ぎ直しの試行: #2", ...stop]);
+  });
+});
+
+describe("P4-CLOCK-MUTE-001 dmdata の時刻で数えるミュートの終わり", () => {
+  const SECOND = 1_000, MINUTE = 60_000, HOUR = 3_600_000;
+  // truth は本当の時刻、behindMs は手元の時計の遅れ。単調な時計の読みには端数がある（AC03 (4)）。
+  const machine = (behindMs: number) => {
+    const at = { truthMs: Date.parse("2026-01-10T14:02:00Z"), behindMs, monotonicMs: 1_000_000.25 };
+    const clock = (): ClockReading => ({ wallTimeMs: at.truthMs - at.behindMs, monotonicMs: at.monotonicMs });
+    const advance = (ms: number, monotonicMs = ms) => { at.truthMs += ms; at.monotonicMs += monotonicMs; };
+    // 答えに tookMs かかり、S の刻は要求の stampedMs 後（Date と同じ秒までの切り捨て）の要求を 1 回。
+    const ask = (settings: NotificationSettings, tookMs = 0, stampedMs = 0) => {
+      const asked = clock(), serverMs = Math.floor((at.truthMs + stampedMs) / SECOND) * SECOND;
+      advance(tookMs);
+      receiveDmdataTime(settings, asked, clock(), serverMs);
+    };
+    return { at, clock, advance, ask };
+  };
+  type Machine = ReturnType<typeof machine>;
+  const allowed = (settings: NotificationSettings, clock: () => ClockReading, level = "critical") => createNotificationGate(settings, clock)(quake(level)).allow;
+  const run = (settings: NotificationSettings, clock: () => ClockReading) => runRepl({ host: fakeHost(), settings, savedMute: undefined, displayPort: 7789, clock, onClose: () => {},
+    terminal: { output: process.stdout, line: () => {}, bind: () => {} }, ...terminalOptions() });
+  // 1 行を打ち、設定の確かめを通した保存の mute を返す。
+  const typed = async (settings: NotificationSettings, clock: () => ClockReading, line: string) => {
+    const repl = run(settings, clock);
+    await type(line);
+    await repl.idle();
+    repl.close();
+    const checked = checkSettings(readConfig());
+    if (!checked.ok) throw new Error(checked.reason);
+    return checked.settings.mute!;
+  };
+  // 門が止め続ける長さが、ちょうど leftMs であること。
+  const expectLeft = ({ clock, advance }: Machine, settings: NotificationSettings, leftMs: number) => {
+    if (leftMs > 0) { advance(leftMs - 1); expect(allowed(settings, clock)).toBe(false); advance(1); }
+    expect(allowed(settings, clock)).toBe(true);
+  };
+
+  // P4-CM-T01 contractBoundary (AC01・AC02)。until は手元の時計から、dmdataUntil（E）と S は本当の時刻から数えた長さ。
+  it.each<readonly [name: string, behindMs: number, saved: readonly [until: number, dmdataUntil: number | null], times: readonly number[], leftMs: number]>([
+    ["S が終わりの 1 ms 前なら 1 ms 後に解ける", HOUR, [58 * MINUTE, -2 * MINUTE], [-2 * MINUTE - 1], 1],
+    ["S が終わりちょうどならその場で通る", HOUR, [58 * MINUTE, 0], [0], 0],
+    ["S が終わりの後ならその場で通る", HOUR, [58 * MINUTE, -2 * MINUTE], [0], 0],
+    ["1 時間遅れの時計の残り 58 分が 28 分になる", HOUR, [58 * MINUTE, 28 * MINUTE], [0], 28 * MINUTE],
+    ["2 回目の S が遅い答えになっても延びない", HOUR, [58 * MINUTE, 28 * MINUTE], [0, -10 * MINUTE], 28 * MINUTE],
+    ["時計が正しい時は変わらない", 0, [28 * MINUTE, 28 * MINUTE], [0], 28 * MINUTE],
+    ["dmdataUntil の無いミュートは until を S と比べない", HOUR, [58 * MINUTE, null], [0], 58 * MINUTE],
+  ])("P4-CM-T01 %s", (_name, behindMs, [until, dmdataUntil], times, leftMs) => {
+    const pc = machine(behindMs), { at, clock } = pc, now = clock();
+    const settings = notificationSettingsFrom({ mute: { until: now.wallTimeMs + until, ...(dmdataUntil == null ? {} : { dmdataUntil: at.truthMs + dmdataUntil }), rules: [] } }, clock);
+    for (const time of times) receiveDmdataTime(settings, now, now, at.truthMs + time);
+    expectLeft(pc, settings, leftMs);
+  });
+
+  it("P4-CM-T01 この起動で打った mute 1h と時間なしのミュートは変わらず、条件つきは終わりだけが変わる", async () => {
+    let pc = machine(HOUR), settings = settingsOf();
+    pc.ask(settings); // S を知っている時だけ、保存に dmdataUntil が入る
+    expect(await typed(settings, pc.clock, "mute 1h")).toHaveProperty("dmdataUntil");
+    receiveDmdataTime(settings, pc.clock(), pc.clock(), pc.at.truthMs + 5 * HOUR);
+    expectLeft(pc, settings, HOUR);
+    pc = machine(HOUR);
+    settings = notificationSettingsFrom({ mute: { until: null, rules: [] } }, pc.clock);
+    pc.ask(settings);
+    pc.advance(48 * HOUR);
+    expect(allowed(settings, pc.clock)).toBe(false);
+    pc = machine(HOUR);
+    settings = notificationSettingsFrom({ mute: { until: pc.clock().wallTimeMs + 58 * MINUTE, dmdataUntil: pc.at.truthMs + 28 * MINUTE, rules: [{ category: "earthquake", level: "critical" }] } }, pc.clock);
+    pc.ask(settings);
+    expect([allowed(settings, pc.clock), allowed(settings, pc.clock, "warning")]).toEqual([true, false]);
+    pc.advance(28 * MINUTE);
+    expect(allowed(settings, pc.clock, "warning")).toBe(true);
+  });
+
+  // P4-CM-T03 contractBoundary (AC03)
+  it("P4-CM-T03 1 時間遅れの時計で打った mute 1h は、起動し直しても S の有無によらず続く", async () => {
+    const pc = machine(HOUR), { at, clock, advance, ask } = pc, settings = settingsOf();
+    const serverMs = at.truthMs;
+    ask(settings);
+    advance(2_000, 2_000.5);
+    const wallTimeMs = clock().wallTimeMs, endMs = at.truthMs + HOUR;
+    const mute = await typed(settings, clock, "mute 1h");
+    expect(mute).toEqual({ until: wallTimeMs + HOUR, dmdataUntil: serverMs + 2_000 + SECOND + HOUR, rules: [] });
+    advance(10 * MINUTE);
+    const without = notificationSettingsFrom({ mute }, clock), withTime = notificationSettingsFrom({ mute }, clock);
+    ask(withTime);
+    advance(endMs - at.truthMs - 1);
+    expect([allowed(without, clock), allowed(withTime, clock)]).toEqual([false, false]);
+    advance(1);
+    expect([allowed(without, clock), allowed(withTime, clock)]).toEqual([true, true]);
+  });
+
+  it("P4-CM-T03 答えが 10 秒遅れて届いた後に打っても、起動し直しの計り直しで本当の終わりより早く解けない", async () => {
+    const pc = machine(HOUR), { clock, advance, ask } = pc, settings = settingsOf();
+    ask(settings, 10 * SECOND);
+    const mute = await typed(settings, clock, "mute 1m");
+    advance(52 * SECOND);
+    const restarted = notificationSettingsFrom({ mute }, clock);
+    ask(restarted);
+    expectLeft(pc, restarted, 8 * SECOND);
+  });
+
+  it("P4-CM-T03 覚える S は 1 つで、休止も矛盾も無い時だけ、先に得た速い答えを残す", async () => {
+    // 2 つ目の S を受けた時に mute 1m を打つ。余りは、dmdataUntil が本当の終わりより後ろにある長さ。
+    const slack = async (between: (pc: Machine, settings: NotificationSettings) => void) => {
+      const pc = machine(HOUR), settings = settingsOf();
+      pc.ask(settings);
+      between(pc, settings);
+      return (await typed(settings, pc.clock, "mute 1m")).dmdataUntil! - (pc.at.truthMs + MINUTE);
+    };
+    // 後の答えに 11 秒かかり、S の刻が要求の 10 秒後: 後の S で数えると余りは 11 秒、速い方なら 1 秒。
+    expect(await slack((pc, settings) => { pc.advance(SECOND); pc.ask(settings, 11 * SECOND, 10 * SECOND); })).toBe(SECOND);
+    // 5 秒の休止（単調な時計だけが止まる）を挟むと、後の S で数える。
+    expect(await slack((pc, settings) => { pc.advance(5 * SECOND, 0); pc.ask(settings, 11 * SECOND); })).toBe(SECOND);
+    // 前の S から数えた「今」（本当の今 ＋ 1 秒）が、後の S より前。
+    expect(await slack((pc, settings) => { pc.advance(SECOND); pc.ask(settings, 0, 3 * SECOND); })).toBe(4 * SECOND);
+  });
+
+  it("P4-CM-T03 時計が合った後に打ち、また 1 時間遅れで起こし直しても、打った長さで解ける（AC03 の場面 2）", async () => {
+    const pc = machine(HOUR), { at, clock, advance, ask } = pc, settings = settingsOf();
+    ask(settings);
+    advance(5 * MINUTE);
+    at.behindMs = 0;
+    const mute = await typed(settings, clock, "mute 1h");
+    advance(17 * MINUTE);
+    at.behindMs = HOUR;
+    const restarted = notificationSettingsFrom({ mute }, clock);
+    ask(restarted);
+    expectLeft(pc, restarted, 43 * MINUTE + SECOND);
+  });
+
+  it("P4-CM-T03 dmdataUntil は、時計が進んでいれば until と同じで、S が無い時と時間なしの時は欄が無い", async () => {
+    const ahead = machine(-HOUR), settings = settingsOf();
+    ahead.ask(settings);
+    const mute = await typed(settings, ahead.clock, "mute 1h");
+    expect(mute.dmdataUntil).toBe(mute.until);
+    expect(await typed(settings, ahead.clock, "mute")).toEqual({ until: null, rules: [] });
+    expect(Object.keys(await typed(settingsOf(), ahead.clock, "mute 1h"))).toEqual(["until", "rules"]);
+  });
+
+  it("P4-CM-T03 dmdataUntil の外れた設定は今の mute の欄と同じ字で断り、欄の無い設定は読める", () => {
+    const refusedText = checkSettings({ mute: { until: "x", rules: [] } });
+    expect(refusedText.ok).toBe(false);
+    for (const mute of [{ until: 1, dmdataUntil: 1.5, rules: [] }, { until: 1, dmdataUntil: "1", rules: [] }, { until: 1, dmdataUntil: null, rules: [] }, { until: 1, dmdataUntil: -1, rules: [] }, { until: null, dmdataUntil: 1, rules: [] }])
+      expect(checkSettings({ mute }), JSON.stringify(mute)).toEqual(refusedText);
+    expect(checkSettings({ mute: { until: 1, rules: [] } })).toMatchObject({ ok: true, settings: { mute: { until: 1, rules: [] } } });
+    expect(checkSettings({ mute: { until: 1, dmdataUntil: 2, rules: [] } })).toMatchObject({ ok: true, settings: { mute: { until: 1, dmdataUntil: 2, rules: [] } } });
   });
 });

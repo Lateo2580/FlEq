@@ -43,7 +43,7 @@ type P2HostConfig = Readonly<({ wsUrl: string; origin?: "replay"; dmdata?: never
   stateDirectory: string; contracts?: (apiKey: string, signal: AbortSignal) => Promise<Readonly<{ classifications: readonly string[] }> | null>; // P3-NC2-AC01 (1): 402 の後に読み直す契約の一覧（dmdata の起動だけが呼ぶ）。null は一覧の失敗
   diagnosticDirectory: string; terminal?: TerminalSink; // P3-TO-AC01 (4): 端末の列（無ければ端末に出さない）
   displayPort: number | null; notificationGate?: NotificationGate; // P3-CLI-AC16 (1): null は起動で表示の server を開かない。門が無ければ adapter の既定のまま
-  clock: () => ClockReading; stopRequest?: AbortSignal; // P3-CSTOP-AC01 (1): CLI の終了の要求。host が SIGINT・SIGTERM を聞き始める前の要求と SIGHUP も stop() へ届ける
+  clock: () => ClockReading; onDmdataTime?: (asked: ClockReading, received: ClockReading, serverMs: number) => void; stopRequest?: AbortSignal; // P3-CSTOP-AC01 (1): CLI の終了の要求。host が SIGINT・SIGTERM を聞き始める前の要求と SIGHUP も stop() へ届ける。onDmdataTime は P4-CM-AC01 (3): { dmdata } の起動で dmdata の時刻を受けるたびに、要求の直前の読み・受けた時の読みと渡す
   observe: ((observation: P2HostObservation) => void) | null; measureInputHeap?: boolean; displayBind?: Readonly<{ measurementAddress: string }>;
 }>;
 
@@ -354,7 +354,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     if (parts == null || !Number.isFinite(serverMs)) { note("WARN", "hostClockUnverified"); return; }
     const skew = entry.wallTimeMs - serverMs;
     if (Math.abs(skew) >= 60_000) note(Math.abs(skew) >= 300_000 ? "ERROR" : "WARN", skew > 0 ? "hostClockAhead" : "hostClockBehind");
-    if (startAsked != null) verifyClock(startAsked, entry, serverMs, parts[7] != null);
+    if (startAsked != null) { if (config.dmdata != null) config.onDmdataTime?.(startAsked, entry, serverMs); verifyClock(startAsked, entry, serverMs, parts[7] != null); }
   }
 
   // spec §10.1 / P3-C2-AC02: list, release the own previous socket, check capacity, start. A failure leaves the WS closed.
@@ -365,7 +365,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       note("WARN", kind === "uncertain" ? "dmdataSocketStartUncertain" : reason);
       const failed = answers.flatMap((answer) => answer.kind === "failed" ? [answer] : []), hinted = Math.max(-1, ...failed.map((answer) => answer.retryAfterMs ?? -1)); return { kind: "retryLater", failure: kind === "uncertain" ? "startUncertain" : kind === "noContract" ? "noContract" : reason === "dmdataConnectionCapacityExceeded" ? "capacity" : failed.some((answer) => !answer.answered) ? "network" : "dmdata", retryAfterMs: hinted < 0 || kind === "noContract" ? null : hinted }; // P3-DC2-AC03 (3): 答えの無い failed が 1 つでもあれば network。AC01: 一覧 2 本の Retry-After は大きい方。noContract は待っても直らないので使わない（P3-NC-AC01 (4)）
     };
-    const [open, waiting] = await Promise.all([listSockets(dmdata.apiKey, "open", halt.signal),
+    const asked = clock(), [open, waiting] = await Promise.all([listSockets(dmdata.apiKey, "open", halt.signal).then((listed) => { listedDateMs(listed, asked, clock()); return listed; }), // P4-CM-AC01 (3): waiting の答えを待たない
       listSockets(dmdata.apiKey, "waiting", halt.signal)]);
     if (stopping != null) return "stopped";
     if (open.kind !== "ok" || waiting.kind !== "ok")
@@ -446,13 +446,13 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     if (verified || probing != null || asked.monotonicMs < due) return;
     probedAt = asked.monotonicMs;
     probing = listSockets(apiKey, "open", halt.signal).then((listed) => {
-      const received = clock();
-      const date = listed.kind === "ok" ? httpDateMs(listed.date) : NaN;
+      const received = clock(), date = listedDateMs(listed, asked, received);
       // 停止を始めた後の応答は確かめに数えない（ヘルツ r7 の P2）。
       if (stopping == null && Number.isFinite(date)) verifyClock(asked, received, date, false);
     }).finally(() => { probing = null; });
   }
 
+  /** 一覧の答えの Date。読めれば、止まり始める前に限って onDmdataTime へも渡す（P4-CM-AC01 (3)(4)）。 */ function listedDateMs(listed: Awaited<ReturnType<typeof listSockets>>, asked: ClockReading, received: ClockReading): number { const date = listed.kind === "ok" ? httpDateMs(listed.date) : NaN; if (stopping == null && Number.isFinite(date)) config.onDmdataTime?.(asked, received, date); return date; }
   // RFC 7231 の IMF-fixdate（秒まで）だけを読む。曜日と月名は名前の表で、日付は暦の上の実在で、曜日はその日付との一致で確かめる。
   function httpDateMs(text: string | null): number {
     const parts = text == null ? null : /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\d{2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$/.exec(text);

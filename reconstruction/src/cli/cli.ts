@@ -9,7 +9,7 @@ import type { FleqSettings } from "../../contracts/p3-cli-repl.types";
 import type { DmdataClassification, DmdataTestMode } from "../../contracts/p3-dmdata-connect.types";
 import { exchange } from "../host/dmdata-rest";
 import { startP2Host } from "../host/host";
-import { createNotificationGate } from "./notification-gate";
+import { createNotificationGate, receiveDmdataTime } from "./notification-gate";
 import { muteStartLine, notificationSettingsFrom, runRepl } from "./repl"; import { createTerminalOutput } from "../terminal/output";
 import {
   appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, fieldOf, loadSettings, mask, parseClassifications,
@@ -387,7 +387,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
         ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) }, contracts: contractedClassifications, stopRequest: stopRequest.signal }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
         stateDirectory: paths.state, diagnosticDirectory: paths.diag,
         displayPort: resolved.display ? resolved.port : null, notificationGate: createNotificationGate(notification, clock),
-        clock, observe: null, terminal: terminal.sink,
+        clock, observe: null, terminal: terminal.sink, onDmdataTime: (asked, received, serverMs) => receiveDmdataTime(notification, asked, received, serverMs),
       });
     } catch (error) {
       if (error instanceof Refusal) throw error; // 守りの Refusal を「起動に失敗しました」にしない

@@ -9,10 +9,10 @@ type NotificationSettings = {
   // 欄の無い分野は既定（AC13 (2)）。REPL で変えた分野と、設定ファイルから読んだ分野だけを持つ。
   notify: Partial<Record<import("../../contracts/p3-cli-repl.types").NotifyCategory, boolean>>;
   sound: boolean;
-  // 実行中の終わりは monotonic（null は mute off まで）、until は保存する wall の時刻（P3-CLI-D-O2-MUTE-PERSIST=B）。rules が空なら完全 mute。
-  mute: Readonly<{ endsAtMonotonicMs: number | null; until: number | null; rules: readonly MuteRule[] }> | null;
+  // 実行中の終わりは monotonic（null は mute off まで）、until は保存する wall の時刻（P3-CLI-D-O2-MUTE-PERSIST=B）。rules が空なら完全 mute。dmdataUntil は設定から戻した mute だけが持つ（この起動で打った mute は計り直さない、P4-CM-AC02 (3)）。
+  mute: Readonly<{ endsAtMonotonicMs: number | null; until: number | null; dmdataUntil?: number; rules: readonly MuteRule[] }> | null;
   // 起動から REPL で通知の設定を変えた回数（P3-CLI-D-O2-SETTINGS-VERSION）。
-  version: number;
+  version: number; dmdataTime?: DmdataTime; // dmdataTime: この起動で覚えている dmdata の時刻 1 つ（P4-CM-AC03 (5)）
 };
 
 // unit で決まる分野。U-F は intent を作らない（P3-WN-D-UF=A）ので weatherWarningTimeseries の switch は何も止めない。
@@ -70,5 +70,27 @@ function createNotificationGate(settings: Readonly<NotificationSettings>, clock:
   };
 }
 
-export { categoryOf, createNotificationGate, muteActive, notifyEnabled };
+// dmdata の時刻と、それを求める要求を送る直前の手元の読み。
+type DmdataTime = Readonly<{ serverMs: number; asked: ClockReading }>;
+// 前の時刻を残してよい、手元の時計と単調な時計の進みの差（休止・時計の直しの見分け）。host.ts の CLOCK_PAUSE_MS と同じ値。
+const HELD_TIME_DRIFT_MS = 1_000;
+
+/** 覚えた時刻から数えた「今」。要求の直前から数えるので答えが遅れても本当の今より前にならない。1 秒は Date が秒までの切り捨てである分（P4-CM-AC03 (2)）。 */
+const dmdataNowMs = ({ serverMs, asked }: DmdataTime, monotonicMs: number): number => serverMs + (monotonicMs - asked.monotonicMs) + 1_000;
+
+/** dmdata の時刻を受けるたびに、設定から戻した mute の終わりを早い方へだけ計り直し（P4-CM-AC01 (2)・AC02 (1)）、覚える時刻を決める（AC03 (5)）。 */
+function receiveDmdataTime(settings: NotificationSettings, asked: ClockReading, received: ClockReading, serverMs: number): void {
+  const { mute, dmdataTime: held } = settings, next: DmdataTime = { serverMs, asked };
+  if (mute?.dmdataUntil != null && mute.endsAtMonotonicMs != null)
+    settings.mute = { ...mute, endsAtMonotonicMs: Math.min(mute.endsAtMonotonicMs, received.monotonicMs + (mute.dmdataUntil - serverMs)) };
+  if (held != null) {
+    const heldNowMs = dmdataNowMs(held, received.monotonicMs);
+    const driftMs = (received.wallTimeMs - held.asked.wallTimeMs) - (received.monotonicMs - held.asked.monotonicMs);
+    // 先に得た速い答えを遅い答えに替えると、次に打つ mute の終わりが後ろへずれる。
+    if (heldNowMs >= serverMs && heldNowMs <= dmdataNowMs(next, received.monotonicMs) && Math.abs(driftMs) <= HELD_TIME_DRIFT_MS) return;
+  }
+  settings.dmdataTime = next;
+}
+
+export { categoryOf, createNotificationGate, dmdataNowMs, muteActive, notifyEnabled, receiveDmdataTime };
 export type { NotificationSettings };
