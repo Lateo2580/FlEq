@@ -50,7 +50,7 @@ const isCard = fields<ShellCard>({
 });
 // 描く形が 1 つも無いカードと、前に採ったカードと同じ id のカードも作れなかったカードにする（AC03 (1)(2)。drawCards は id ごとに要素が 1 つ）
 const cardFault = (card: ShellCard, ids: ReadonlySet<string>): string | null =>
-  isCard(card) ?? (card.forms.length === 0 && (card.slot == null || card.inner == null) ? ".forms" : ids.has(card.id) ? ".id (duplicate)" : null);
+  typeof card !== "object" || card === null ? "card" : isCard(card) ?? (card.forms.length === 0 && (card.slot == null || card.inner == null) ? ".forms" : ids.has(card.id) ? ".id (duplicate)" : null);
 
 // 集め方（screenFrame と shellSync が同じく使う、AC08 (3)）。snapshot が無いか unsupported ならカード無し。
 // source が max を越えて返したら前から max 枚だけを使い、診断を残す（黙って落とさない）。

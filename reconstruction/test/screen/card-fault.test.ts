@@ -105,7 +105,7 @@ describe("P4-SCF-T03 the shape of the returned cards", () => {
     const table: readonly (readonly [name: string, entry: ShellCardEntry, cards: readonly string[], diagnostics: readonly unknown[]])[] = [
       // (a) 正しい 1 枚と、誤りを 1 つ持つ 1 枚
       ...([
-        ["カードが undefined", nothing(undefined), ""], ["カードが null", nothing(null), ""], ["行が undefined", bad({ forms: [form(90, rows(1)), { ...form(90, []), body: [undefined] }] }), ".forms[1].body[0]"],
+        ["カードが undefined", nothing(undefined), "card"], ["カードが null", nothing(null), "card"], ["行が undefined", bad({ forms: [form(90, rows(1)), { ...form(90, []), body: [undefined] }] }), ".forms[1].body[0]"],
         ["字が null", withRow({ texts: [null] }), ".forms[0].body[0].texts[0]"], ["字の値が無い", withRow({ texts: [{ kind: "text", token: null }] }), ".forms[0].body[0].texts[0].text"],
         ["束の中の字が無い", withRow({ texts: [{ kind: "group", token: null, texts: [undefined] }] }), ".forms[0].body[0].texts[0].texts[0]"],
         ["字の並びが無い", withRow({ texts: undefined }), ".forms[0].body[0].texts"], ["行の種類が型に無い", withRow({ texts: [{ kind: "chip", text: "x", token: null }] }), ".forms[0].body[0].texts[0].kind"],
