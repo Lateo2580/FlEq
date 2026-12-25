@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "f1bcc6a25c88f7c0666e6e15f739c5e09eb0de0763e535bc670d759054f15125",
+    "sha256": "75800781d9a43cdd33aac84593c17ad44accf5e71b3398bdde055eafd9d38190",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -93,7 +93,7 @@
     "contractId": "P4-SCREEN-CARD-FAULT-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）で、カード 1 枚を作る時の不具合が、ほかのカードと取消の表示を止めないようにする。今は、カードを作る関数が 1 つ例外を投げると、その後に届いた物が何も描かれない。緊急地震速報の取消が届いても「警報 第1報」のカードが残り、時計は進むので、正常に見える（見直しの中で、作り物の故障で 3 回別々に再現した。実の電文で例外が起きる入力は見つかっていない）。直した後は、作れなかったカードだけが出ず、上の中央に 1 行が出る。取消と続報は、ほかのカードにそのまま効く。前提: 今の main（meta の draftedFromOid）の形の上に書く。この契約より先に要る契約は無い。自動のページ送り（S1）と、今日の地震・気象のカード（C0）より先に入れる。発注は 1 つ。残る差は AC06 だけに書く。この契約では、「登録」は cards.ts の CARD_SOURCES の 1 行、「作れなかったカード」は、作る時に例外が出たか、返った値が AC03 に合わないカードを言う。",
-    "baseOid": "unassigned",
+    "baseOid": "e7d9af3b5856b8473bc6cee7dec7ba038f62485a",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
