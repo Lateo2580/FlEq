@@ -177,6 +177,9 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     // VFVO50(T) の後に届いた VFSV(T−1) も marineSource より新しければ採用し、新しい版の kind を保つ。
     const early = send(a306.state, F.marine, (xml) => asMarine(xml).replace("13:03:00", "13:02:00"));
     expect(alertOf(early.state, "306")).toMatchObject({ kind: { code: "13" }, marineAreas: [{ codes: ["5200"] }] });
+    // P4-TSW-AC05 (4): レベル 4 の警報（実の電文は corpus に無いので手製）と、降灰の市町村の名前。
+    expect(alertOf(send(emptyState(), F.a306, (xml) => xml.replaceAll("<Code>13</Code>", "<Code>14</Code>")).state, "306")).toMatchObject({ effective: "active", level: 4 });
+    expect(send(emptyState(), F.rapid).state.ashfalls[0]).toMatchObject({ groups: [{ topAreas: [{ code: "4620100", name: "鹿児島県鹿児島市" }] }, { topAreas: [{ code: "4620100", name: "鹿児島県鹿児島市" }] }] });
     // 表に無い code は active（level null）。訓練は別の subject で通常と交差しない。
     expect(alertOf(send(emptyState(), F.a306, (xml) => xml.replaceAll("<Code>13</Code>", "<Code>99</Code>")).state, "306"))
       .toMatchObject({ effective: "active", level: null });

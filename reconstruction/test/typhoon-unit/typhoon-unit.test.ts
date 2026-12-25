@@ -143,6 +143,7 @@ describe("P3-UNIT-Y-001 U-Y reducer", () => {
     expect(talim.frames[0]).toMatchObject({ kind: "analysis", hours: 0, validTime: ms("2017-09-13T21:00:00+09:00"), category: "台風(TY)", intensity: "非常に強い",
       center: { latitude: 25.5, longitude: 125.5 }, circleRadiusKm: null, location: "宮古島の北約80km", moveDirection: "北北西", moveSpeedKmh: 10, pressureHpa: 950,
       maxWindMs: 45, maxGustMs: 60, storm: { thresholdMs: 25, axes: [{ direction: null, radiusKm: 150 }] }, gale: { thresholdMs: 15, axes: [{ direction: null, radiusKm: 390 }] }, stormWarning: null });
+    expect(talim.frames[1]).toMatchObject({ kind: "estimate", hours: 1, center: { latitude: 25.6, longitude: 125.4 }, location: "宮古島の北約90km" }); // P4-TSW-AC05 (4)
     expect(talim.frames[2]).toMatchObject({ kind: "forecast", hours: 3, center: { latitude: 25.7, longitude: 125.1 }, circleRadiusKm: 30, storm: null });
     expect(talim.frames[2].stormWarning).not.toBeNull();
     expect(talim.frames[3]).toMatchObject({ moveCondition: "ゆっくり", moveSpeedKmh: null });
