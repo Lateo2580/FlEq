@@ -1,7 +1,7 @@
 import type { DecodedMaterial, ParserMailboxItem, ParserMailboxResult, XmlElement } from "../../contracts/p1-parser-boundary.types";
 import type { RuntimePublishedOutcome, RuntimeUnitId, RuntimeUnitStates } from "../../contracts/p2-shared-runtime.types";
 import type {
-  TerminalBandLevel, TerminalHead, TerminalHypocenter, TerminalIntensityArea, TerminalReport, TerminalTsunamiArea, TerminalTsunamiStation, TerminalValue,
+  TerminalBandLevel, TerminalGist, TerminalHead, TerminalHypocenter, TerminalIntensityArea, TerminalReport, TerminalTsunamiArea, TerminalTsunamiStation, TerminalValue,
 } from "../../contracts/p3-terminal-output.types"; import type { TsunamiAreaClass } from "../../contracts/p3-tsunami-unit.types";
 import { attribute, children, first, localName, scalar, text } from "../decode-material/xml-read"; import { decodeMaterial } from "../decode-material/decode-material";
 import { cut, levelOf as floodLevel, validReportDateTime } from "../domains/flood/flood"; import { AREA_RANK, KIND_CLASS } from "../domains/tsunami/tsunami"; import { WARNING_TYPES } from "../domains/weather-current/weather-current";
@@ -336,6 +336,33 @@ function typhoonLabel(part: XmlElement | null): string | null {
   if (number != null && /^[0-9]{4}$/.test(number)) return `台風第${Number(number.slice(-2))}号${name == null || name === "" ? "" : `（${name}）`}`;
   return remark == null || remark === "" ? null : remark;
 }
+// P4-TLT-AC06: 見出し文に要点の無い報の 1 行の材料。取り直しの報も同じ字になるように、受信の結果でなく電文から作る（P4-TLT-D-LINE-SOURCE=A）。
+function gistOf(material: DecodedMaterial, body: XmlElement | null, level: TerminalBandLevel): TerminalGist | null {
+  const { headType } = material, heading = first(material.xml, "Head");
+  if (headType === "VPFT50") {
+    const targetRaw = read(heading, "TargetDateTime");
+    return targetRaw == null ? null : { kind: "heat", targetRaw };
+  }
+  if (headType === "VPHW50" || headType === "VPHW51") {
+    if (level === "plain") return null; // 区域が全部なしの解除の報
+    const nodes = children(heading, "ValidDateTime"), raw = nodes.length === 1 ? scalar(nodes[0]) : null;
+    // 発表時刻より後でない期限は、記録（local-bulletins.ts）と同じく読めない期限にする。
+    return { kind: "tornado", validRaw: raw != null && validReportDateTime(raw) && Date.parse(raw) > Date.parse(material.reportDateTimeRaw) ? raw : null };
+  }
+  if (headType === "VFVO52") {
+    const plume = first(first(body, "VolcanoObservation"), "ColorPlume"), height = value(first(plume, "PlumeHeightAboveCrater")), direction = read(plume, "PlumeDirection") || null;
+    return height == null && direction == null ? null : { kind: "plume", height, direction };
+  }
+  if (/^VPTW6[0-5]$/.test(headType)) {
+    const now = children(first(body, "MeteorologicalInfos"), "MeteorologicalInfo").find((info) => halfWidth(attribute(first(info, "DateTime"), "type") ?? "") === "実況") ?? null;
+    const properties = children(first(now, "Item"), "Kind").flatMap((kind) => children(kind, "Property"));
+    const part = (name: string): XmlElement | null => properties.map((property) => first(property, name)).find((node) => node != null) ?? null;
+    const grade = part("ClassPart"), parts = [read(grade, "TyphoonClass"), read(grade, "AreaClass"), read(grade, "IntensityClass"), read(part("CenterPart"), "Location")]
+      .filter((item): item is string => item != null && item !== "");
+    return parts.length === 0 ? null : { kind: "typhoon", parts };
+  }
+  return null;
+}
 function short(material: DecodedMaterial, unit: ShortUnit, body: XmlElement | null): TerminalReport {
   const heading = head(material);
   const cancel = heading.infoType === "取消";
@@ -350,7 +377,8 @@ function short(material: DecodedMaterial, unit: ShortUnit, body: XmlElement | nu
   // Head の Title に全国の活火山を含む VFVO51。EventID 900 は「その他の火山」の番号でもあるので使わない（P3-TL3-D-DETECT）。
   const monthly = material.headType === "VFVO51" && heading.title?.includes("全国の活火山") === true;
   const { level, name } = cancel ? { level: "cancel" as const, name: null } : monthly ? { level: "plain" as const, name: null } : shortLevel(unit, material, heading.eventId, found);
-  return { kind: "short", unit, head: heading, target: monthly ? "全国の活火山" : nationwide ? "全国" : unit === "U-N" ? null : (unit === "U-Y" ? typhoonLabel(found.typhoon) : null) ?? found.target, level, reason: RANK[level] >= RANK.warning ? name : null,
+  const gist = cancel ? null : gistOf(material, body, level);
+  return { kind: "short", unit, head: heading, target: monthly ? "全国の活火山" : nationwide ? "全国" : unit === "U-N" ? null : (unit === "U-Y" ? typhoonLabel(found.typhoon) : null) ?? found.target, level, reason: RANK[level] >= RANK.warning ? name : null, ...gist == null ? {} : { gist },
     // 取消の文は取消の報だけ読む（P3-TL3-AC05 (4)）。read は Body の直下の子だけを見るので VolcanoInfo の中の Text は読まない。
     cancelText: cancel ? read(body, "Text") : null, monthly: monthly && !cancel ? monthlyTable(body) : null,
     flash: material.headType === "VFVO56" && !cancel ? flashBody(body) : null, national: null, risks: found.risks == null ? null : [...found.risks.values()].map(({ type, name, code }) => ({ type, name, code })),

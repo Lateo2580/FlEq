@@ -2,7 +2,7 @@ import type { JsonValue, RuntimeUnitId, SubjectOutcome, UnreadableCardView } fro
 import type { DmdataConnectFailure } from "../../contracts/p3-dmdata-connect.types";
 import type { RecoveryDigestUnit, RecoveryDigestView } from "../../contracts/p3-recovery.types";
 import type {
-  TerminalBandLevel, TerminalHypocenter, TerminalReport, TerminalTsunamiArea, TerminalValue,
+  TerminalBandLevel, TerminalGist, TerminalHypocenter, TerminalReport, TerminalTsunamiArea, TerminalValue,
 } from "../../contracts/p3-terminal-output.types";
 import { BAND_ROLES, EEW_SHADES, INTENSITY_ROLES, LG_ROLES, painter } from "./color";
 import type { BandRoles, ColorLevel, Paint, Role } from "./color";
@@ -728,6 +728,28 @@ function shortSentence(raw: string | null): string {
   return rows.reduce((sentence, row, index) => row === "" ? sentence : sentence === "" ? row : `${sentence}${SENTENCE_JOIN.test(rows[index - 1]) && !SENTENCE_ITEM.test(row) ? "" : " "}${row}`, "")
     .replace(/(?<![ 　])[ 　]+(?=[、。])/g, "");
 }
+// P4-TLT-AC06 (5): 足す 1 行は電文の字のままで、全角の英数字だけ半角にする。nfkc だと括弧なども変わる。
+const halfAlnum = (text: string): string => text.replace(/[０-９Ａ-Ｚａ-ｚ]/g, (char) => char.normalize("NFKC"));
+// 高さの字は description、無ければ値に m。状態の字（雲に入る）は、高さが数で、高さの字に無い時だけ括弧で足す（P4-TLT-D-PLUME-CLOUD=A）。
+function plumeHeight({ raw, description, condition }: TerminalValue): string {
+  const measured = raw.trim() !== "" && Number.isFinite(Number(raw));
+  const height = halfAlnum(description || (measured ? `${raw}m` : condition || "不明")), state = halfAlnum(condition ?? "");
+  return measured && !height.includes(state) ? `${height}（${state}）` : height;
+}
+// P4-TLT-AC06: 見出し文に要点の無い報の 1 行。
+function gistLines(gist: TerminalGist | undefined, reportRaw: string | null, room: number): Line[] {
+  if (gist == null) return [];
+  const row = (...items: string[]): Line[] => joined(items.map((item) => [seg(item)]), room);
+  switch (gist.kind) {
+    case "heat": return row(`対象日 ${Number(gist.targetRaw.slice(5, 7))}月${Number(gist.targetRaw.slice(8, 10))}日`);
+    case "tornado": return row(gist.validRaw == null ? "有効期限（読めず）" : `有効期限 ${arrivalText(gist.validRaw, reportRaw)}`);
+    case "plume": {
+      const direction = halfAlnum(gist.direction ?? "");
+      return row(...gist.height == null ? [] : [`噴煙 ${plumeHeight(gist.height)}`], ...direction === "" ? [] : [direction.startsWith("流向") ? direction : `流向 ${direction}`]);
+    }
+    case "typhoon": return row(...gist.parts.map(halfAlnum));
+  }
+}
 function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx, suffix: string): Rendered {
   const { head } = report, mark = operationMark(head.operation);
   // P3-TL9-AC01・D-HEAD-TITLE: 熱中症警戒アラート・早期天候情報・気象警報・注意報時系列情報・気象防災速報（P4-TMK-AC04）は、県・現象・地方を持つ Head/Title を題名にして対象を付けない
@@ -774,7 +796,7 @@ function shortForm(report: Extract<TerminalReport, { kind: "short" }>, ctx: Ctx,
     : listTable(null, national.rows.map((row) => ({ label: seg(row.label), rest: seg(row.label, "dim"), items: row.areas.map((area) => [seg(area)]) })), 0, ctx.body),
     ...national.others === 0 ? [] : [line(seg(`ほか ${national.others} 予報区は FlEq で処理していません`, "dim"))]];
   return compose(band(title, roles, clockOf(head.reportDateTimeRaw), ctx), roles,
-    { summary: nationwide ?? [...reason, ...sentences, ...riskLines(report.riskRows, ctx.body), ...typhoonLines(report.probability, ctx.body), ...releases, ...activity], tables, supplement: [...supplement, ...towns], tail: footer(office, null, mark), recap: [] }, ctx);
+    { summary: nationwide ?? [...reason, ...sentences, ...gistLines(report.gist, head.reportDateTimeRaw, ctx.body), ...riskLines(report.riskRows, ctx.body), ...typhoonLines(report.probability, ctx.body), ...releases, ...activity], tables, supplement: [...supplement, ...towns], tail: footer(office, null, mark), recap: [] }, ctx);
 }
 // P3-TL10-AC01 (5)・spec §5.4 の図: 降灰予報（定時）のまとまり。帯は 1 報目の題名と印と「 N火山」、段は最も重い段、帯の下に各報の対象を 1 行ずつと末尾の行。
 // 見出し文・段の理由の行・区切りの罫線は出さない。
