@@ -310,6 +310,11 @@ describe("P4-TLT-T02 時刻と一緒の文・取り消した発表・2 つの地
     expect((await received(issued("2021-08-05T10:36:00+09:00"), cancel)).slice(1)).toEqual(block("取り消したのは 10:36 発表の情報です"));
     expect((await received(issued("2021-08-04T23:50:00+09:00"), cancel)).slice(1)).toEqual(block("取り消したのは 4日 23:50 発表の情報です"));
     for (const utc of ["2021-08-04T16:00:00Z", `2021-08-04T16:00:00.${"0".repeat(44)}Z`]) expect((await received(issued(utc), cancel)).slice(1)).toEqual(block("取り消したのは 01:00 発表の情報です")); // 後ろは 65 字
+    // 取消の報の側: 4,097 字の時刻でも行が残り、接頭辞の付いた別の日の時刻が先に在っても日を添えない。
+    for (const time of [`<ReportDateTime>2021-08-05T03:56:00.${"0".repeat(4_076)}Z<`, "<jmx:ReportDateTime>2021-08-06T12:56:00+09:00</jmx:ReportDateTime>$&"]) {
+      const lines = await received(issued("2021-08-05T10:36:00+09:00"), [cancel[0], (xml) => xml.replace(/<ReportDateTime>[^<]*</, time)]);
+      expect(lines.slice(1)).toEqual(block("取り消したのは 10:36 発表の情報です"));
+    }
     expect((await received(cancel)).slice(1)).toEqual(block());
   });
 });

@@ -128,12 +128,12 @@ function cancelledOf(reply: InputDone, report: TerminalReport): Cancelled {
   return undefined;
 }
 
-// P4-TLT-AC01 (3): 津波の取消の報に添える、取り消した発表の時刻。U-T が渡さない時（手元に記録が無い取消など、P4-TSR-AC05）は添えない。字を 64 字で切ると末尾の時差が落ちて違う時刻に読めるので、読んだ時刻を UTC の決まった長さの字に直して渡す（P4-TLT-RES-02）。
-function cancelledAtOf(reply: InputDone, report: TerminalReport): string | null {
+// P4-TLT-AC01 (3): 津波の取消の報に添える、取り消した発表の時刻。U-T が渡さない時（手元に記録が無い取消など、P4-TSR-AC05）は添えない。字を 64 字で切ると末尾の時差が落ちて違う時刻に読めるので、読んだ時刻を UTC の決まった長さの字に直して渡す（P4-TLT-RES-02）。日を比べる取消の報の時刻も、判定が読んだ字から取る（表示用の head は 4,096 字で切れ、接頭辞の付いた同名の要素も拾う）。
+function cancelledAtOf(reply: InputDone, report: TerminalReport): Readonly<{ cancelledAt: string; reportedAt: string }> | null {
   if (report.kind !== "tsunami") return null;
   for (const { unit, outcome } of reply.output.outcomes) {
     if (unit !== "U-T" || outcome.kind !== "accepted") continue;
-    for (const { facts } of outcome.subjects) { const ms = Date.parse(jsonString(facts.cancelledAt) ?? ""); if (Number.isFinite(ms)) return new Date(ms).toISOString(); }
+    for (const { facts, source } of outcome.subjects) { const ms = Date.parse(jsonString(facts.cancelledAt) ?? ""), reportMs = Date.parse(source?.reportDateTimeRaw ?? ""); if (Number.isFinite(ms) && Number.isFinite(reportMs)) return { cancelledAt: new Date(ms).toISOString(), reportedAt: new Date(reportMs).toISOString() }; }
   }
   return null;
 }
@@ -663,8 +663,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         else if (refreshed) { lastOutputMs = now.monotonicMs; held = { ...taken, result: "対応報を待つ" }; }
         else {
           if (nationwide != null) national = nationwide.national == null ? null : nationwide;
-          const cancelled = cancelledOf(reply, report), cancelledAt = cancelledAtOf(reply, report), unrecorded = (report.kind === "seismic" || report.kind === "tsunami") && reply.output.outcomes.some(({ unit, outcome }) => unit === taken.unit && outcome.kind === "accepted" && outcome.subjects.some((subject) => subject.transition === "unavailable" && subject.source?.inputId === inputId)); // P3-TCN-AC01: 容量で断られ印だけが付いた続報（P3-CC-AC03 (2) の形）は worker から見分けられない。short は U-W の履歴の無い取消と同じ形になるので入れない
-          push({ kind: "report", report, prompt, ...cancelled == null ? {} : { cancelled }, ...cancelledAt == null ? {} : { uncounted: { cancelledAt } }, ...unrecorded ? { unrecorded: true as const } : {} });
+          const cancelled = cancelledOf(reply, report), uncounted = cancelledAtOf(reply, report), unrecorded = (report.kind === "seismic" || report.kind === "tsunami") && reply.output.outcomes.some(({ unit, outcome }) => unit === taken.unit && outcome.kind === "accepted" && outcome.subjects.some((subject) => subject.transition === "unavailable" && subject.source?.inputId === inputId)); // P3-TCN-AC01: 容量で断られ印だけが付いた続報（P3-CC-AC03 (2) の形）は worker から見分けられない。short は U-W の履歴の無い取消と同じ形になるので入れない
+          push({ kind: "report", report, prompt, ...cancelled == null ? {} : { cancelled }, ...uncounted == null ? {} : { uncounted }, ...unrecorded ? { unrecorded: true as const } : {} });
           shown = taken;
         }
         count(taken.unit, taken.headType, nowMs);

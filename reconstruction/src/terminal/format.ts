@@ -13,9 +13,9 @@ import type { BandRoles, ColorLevel, Paint, Role } from "./color";
 // main が列に積む単位（AC02 (3)）。prompt は電文のブロックを書いた後に書き直す prompt と入力中の文字（readline が無ければ null）。
 // line は数える出力（REPL の返事・起動の行）、echo は readline が書く echo と prompt（D-DROP で数えない）。
 // cancelled は地震の取消の報だけに sink が添える、同じ返信の U-Q の記録の震源名と発生時刻（P3-TL9-AC02 (2)。worker は U-Q の記録を読めない）。
-// uncounted は津波の取消の報だけに sink が添える、取り消した発表の時刻（P4-TLT-AC01 (3)。列の見積もりに数えない、P4-TLT-RES-02）。
+// uncounted は津波の取消の報だけに sink が添える、取り消した発表の時刻と、日を比べる取消の報の時刻（P4-TLT-AC01 (3)。列の見積もりに数えない、P4-TLT-RES-02）。
 type TerminalUnit =
-  | Readonly<{ kind: "report"; report: TerminalReport; prompt: string | null; cancelled?: Readonly<{ name: string | null; originTimeRaw: string | null }>; uncounted?: Readonly<{ cancelledAt: string }>; unrecorded?: true; recovered?: true }>
+  | Readonly<{ kind: "report"; report: TerminalReport; prompt: string | null; cancelled?: Readonly<{ name: string | null; originTimeRaw: string | null }>; uncounted?: Readonly<{ cancelledAt: string; reportedAt: string }>; unrecorded?: true; recovered?: true }>
   // nowMs は受信した時刻（wall の ms）。同時に進む EEW の 10 分の期限を電文の時刻でなく端末の時計で測る（P3-TL2-AC11）。
   | Readonly<{ kind: "eew"; subject: SubjectOutcome; prompt: string | null; nowMs: number }>
   | Readonly<{ kind: "line"; text: string; prompt?: string | null }> // prompt は診断の失敗の 1 行だけ（P4-TOUT-AC02 (2)）
@@ -494,15 +494,15 @@ function forecastTable(areas: readonly TerminalTsunamiArea[], reportRaw: string 
   return kinds ? rowTable([{ header: "区分", min: 12 }, ...columns], rows, 1, cols) : rowTable(columns, rows, 0, cols);
 }
 
-function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, ctx: Ctx, suffix: string, cancelledAt: string | null): Rendered {
+function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, ctx: Ctx, suffix: string, cancelled: Readonly<{ cancelledAt: string; reportedAt: string }> | null): Rendered {
   const { head } = report, cancel = head.infoType === "取消", reportRaw = head.reportDateTimeRaw, level = tsunamiLevel(report), roles = BAND_ROLES[level], mark = operationMark(head.operation);
   // 帯の題名: 大津波警報・津波警報…（VTSE41）は段を名前に持つ Head/Title、ほかは Control/Title（末尾の「a」は電文の版の印なので外す）。
   const base = (head.headType === "VTSE41" ? head.title ?? head.controlTitle : head.controlTitle?.replace(/a$/, "") ?? head.title) ?? head.headType;
   const title = `${base}${statusMark(mark)}${revisionMark(base, head.infoType)}${suffix}`;
   const time = clockOf(reportRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId, mark);
   if (cancel) {
-    // 通知（cancelText）と同じ日本時間にそろえる。字のまま出すと、時差の書き方が違う発表で通知と違う時刻になる。読めない字なら行を出さない（jst は投げ、取消のブロックが丸ごと失われる）。
-    const at = cancelledAt == null || reportRaw == null || Number.isNaN(Date.parse(cancelledAt) + Date.parse(reportRaw)) ? null : arrivalText(jst(cancelledAt), jst(reportRaw));
+    // 通知（cancelText）と同じ日本時間にそろえる。字のまま出すと、時差の書き方が違う発表で通知と違う時刻になる。
+    const at = cancelled == null ? null : arrivalText(jst(cancelled.cancelledAt), jst(cancelled.reportedAt));
     return compose(bandLines, roles, { summary: [...textLines(head.headline, ctx.body), ...at == null ? [] : [line(seg(`取り消したのは ${at} 発表の情報です`))]],
       tables: [], supplement: [], tail, recap: [], unread: report.uncounted.unread }, ctx);
   }
@@ -1181,7 +1181,7 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
           }
           case "report": {
             const { report } = unit, suffix = unit.recovered === true ? "（再取得）" : ""; // P4-TR-D-MARK・D-MARK-PLACE=A: 題名の全体の一番後ろ
-            const block = report.kind === "seismic" ? seismic(report, ctx, unit.cancelled) : report.kind === "tsunami" ? tsunami(report, ctx, suffix, unit.uncounted?.cancelledAt ?? null) : shortForm(report, ctx, suffix);
+            const block = report.kind === "seismic" ? seismic(report, ctx, unit.cancelled) : report.kind === "tsunami" ? tsunami(report, ctx, suffix, unit.uncounted ?? null) : shortForm(report, ctx, suffix);
             // P3-TCN-AC02・D-PLACE=B: 記録に入らなかった続報だけ、末尾の行の後に 1 行。compose の後に足すので末尾の再掲の数えに入らない。
             return emit(paintBlock(unit.unrecorded === true ? { ...block, body: [...block.body, line(seg("保持できる量の上限に達したため、この情報は FlEq の中に保持していません", "warn"))] } : block, ctx, paint), unit.prompt);
           }
