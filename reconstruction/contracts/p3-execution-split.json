@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "d07d5ac73a2453c4f8475e39cf76afc98ba2c2d0",
-    "sha256": "cd3eee858331b859a955c1ffe776b08efc9f865d0915e396af9327a032642c3b",
+    "sha256": "cfe2ce0a39f9bb05c282b02d07e9b80dd55ff5e728fd75e18f73ca94d2f42131",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -205,7 +205,7 @@
           {
             "clause": "P2-A2-AC05（p2-mailbox.json:391、停止判定の述語）",
             "replacedBy": "置換しない（ownerごとの監視はC3b）",
-            "keeps": "stalled／unresponsiveの述語と発報規則",
+            "keeps": "stalled／unresponsiveの述語と発報規則（P4-RECEIVE-QUEUE-001 で改める: 残るのは stalled の述語と component mailbox の行だけ。unresponsive〔component mailbox.worker〕は無くなる）",
             "reaccept": "既存P2-A2-T05",
             "revisedBy": "なし"
           },
