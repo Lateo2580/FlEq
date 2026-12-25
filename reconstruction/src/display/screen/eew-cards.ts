@@ -256,7 +256,7 @@ const cardId = (card: EewCard): string => `eew:${card.operation}:${card.eventId}
 const eewCards: ShellCardSource = (snapshot) => {
   const cards = snapshot.current.eew.wire.cards;
   const shape = cards.length === 1 ? 1 : cards.length === 2 ? 2 : 3;
-  return cards.map((card): ShellCard => {
+  return cards.map((card) => (): ShellCard => {
     const slot = card.slot.column === "right" ? card.slot.row : 3 + card.slot.row;
     const base = { id: cardId(card), column: card.slot.column, place: 0, take: 0, slot, mayHide: false, report: reportOf(card), forms: [], opened: null };
     const height = shape === 1 ? LAYOUT.eew.one.h : shape === 2 ? LAYOUT.eew.two.h : LAYOUT.eew.small.h;

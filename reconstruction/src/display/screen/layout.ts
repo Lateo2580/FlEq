@@ -23,7 +23,7 @@ function covered(r: ShellRect, rects: readonly ShellRect[]): boolean {
   return true;
 }
 
-// slot の番号（0〜2 が右の列の段、3〜5 が左の列の段）の場所。省くと 0 から count−1。上端は形（出ているカードの数、1・2・3 以上）と列と段だけで決まる（P4-EEW2-AC04 (1)(2)）。
+// slot の番号（0〜2 が右の列の段、3〜5 が左の列の段）の場所。省くと 0 から count−1。上端は形（カードの数 count、1・2・3 以上。作れなかったカードも数える、P4-SCF-AC02 (2)）と列と段だけで決まる（P4-EEW2-AC04 (1)(2)）。
 // 高さは取消でないカードの形の高さで、取消のカードの中身の高さは frame.ts が当てる。
 const firstSlots = (count: number): number[] => Array.from({ length: count }, (_, i) => i);
 function eewSlots(count: number, slots: readonly number[] = firstSlots(count)): readonly ShellRect[] {
@@ -38,7 +38,7 @@ function eewSlots(count: number, slots: readonly number[] = firstSlots(count)): 
 }
 
 // 緊急地震速報のカード（取消は中身の高さ）のどれかが左下の時計と面で重なる間は、下の中央の時刻だけの形（P4-EEW2-AC04 (5)、DS-CLOCK-12、
-// 面の重なりで読むのは作者の裁定 2026-12-16 問い 3 A〔2026-12-15 夜 e0-left-clock の問い 1 A の字は左の列のカード〕。3 件以上の左の列の段 2、2 件の段 1、1 件の左の列のカード〔取消から生きた報に戻ったときなど〕が当たる。表示スケール 100% だけ）
+// 面の重なりで読むのは作者の裁定 2026-12-16 問い 3 A〔2026-12-15 夜 e0-left-clock の問い 1 A の字は左の列のカード〕。3 件以上の左の列の段 2、2 件の段 1、1 件の左の列のカード〔取消から生きた報に戻ったときなど〕が当たる。表示スケール 100% だけ）。6 件の時は、frame.ts が 6 件とも作れた時の場所を渡す（P4-SCF-AC02 (3)）
 function clockRect(eew: readonly ShellRect[]): ShellRect {
   const { clock } = LAYOUT;
   const corner = rect(clock.x, clock.y, clock.w, clock.h);

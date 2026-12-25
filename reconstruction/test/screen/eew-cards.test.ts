@@ -26,7 +26,7 @@ async function play(...publishes: readonly (readonly Input[])[]): Promise<Displa
   if (snapshot == null) throw new Error("no projected snapshot");
   return snapshot;
 }
-const cardsOf = async (...publishes: readonly (readonly Input[])[]) => eewCards(await play(...publishes), 0);
+const cardsOf = async (...publishes: readonly (readonly Input[])[]) => eewCards(await play(...publishes), 0).map((make) => make());
 
 const PREFIX = "2099010100";
 const AT = (seconds: number) => new Date(Date.parse("2099-01-01T00:00:00+09:00") + seconds * 1000).toISOString().replace(".000Z", "+00:00");

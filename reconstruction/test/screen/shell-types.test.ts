@@ -25,7 +25,7 @@ const input = (extra: Partial<ShellFrameInput> = {}): ShellFrameInput =>
   ({ state: live, nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, ...extra });
 // source が呼ばれるたびに今の list を返す（snapshot ごとに替わるカードを表す）
 let list: readonly ShellCard[] = [];
-registry.list = [{ source: () => list, max: 8 }];
+registry.list = [{ source: () => list.map((item) => () => item), max: 8, title: "試験" }];
 const find = (frame: ReturnType<typeof screenFrame>, id: string) => frame.cards.find((item) => item.id === id);
 const idRow = (id: string, text: string): ShellRow => ({ ...row(100, text), id });
 const groupRow = (token: string): ShellRow => ({ ...row(100), id: "g", texts: [{ kind: "group", token, texts: [{ kind: "text", text: "5弱", token: null }] }] });

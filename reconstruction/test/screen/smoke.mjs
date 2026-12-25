@@ -30,23 +30,25 @@ const head = (text) => ({ id: null, height: 90, token: null, texts: [{ kind: "te
 const text = (value) => ({ kind: "text", text: value, token: "ink" });
 // T04（P4-ST-AC03）: 束（表にある token と無い token）、カードの token（表にある物と無い物）、鍵の衝突の行。字は snapshot の smokeT04 から取る
 const t04 = ({ groups, collide }) => [
-  { id: "g1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: "ink", inner: null,
+  { id: "g1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: "ink", inner: null, report: null, cancelHeight: null,
     forms: [{ head: [head("束")], body: [
       { id: "b1", height: 100, token: null, texts: [{ kind: "group", token: "ink", texts: groups.slice(0, 2).map(text) }, { kind: "group", token: "bogus-group", texts: groups.slice(2, 4).map(text) }], continuation: [] },
       // 鍵の衝突は token が全部 null のときに起きた形なので、この行の字は token を持たない
       { id: "b2", height: 100, token: null, texts: collide.map((value) => ({ kind: "text", text: value, token: null })), continuation: [] },
     ], maxPages: null, minBodyRows: 1 }] },
-  { id: "g2", column: "right", place: 1, take: 1, slot: null, mayHide: false, opened: null, token: "bogus-card", inner: null,
+  { id: "g2", column: "right", place: 1, take: 1, slot: null, mayHide: false, opened: null, token: "bogus-card", inner: null, report: null, cancelHeight: null,
     forms: [{ head: [head("札")], body: [], maxPages: null, minBodyRows: 0 }] },
 ];
 // 本文の字と slot のカードの数は snapshot の欄から取る（同じ構造・同じ件数で字だけを替える、AC09 (2)）
-const source = (snapshot) => snapshot.smokeEew === true ? eewCards(snapshot, 0) /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
-  { id: "t1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null,
+const source = (snapshot) => snapshot.smokeEew === true ? eewCards(snapshot, 0) /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
+  { id: "t1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
     forms: [{ head: [head("見出し")], body: (snapshot.smokeTexts ?? []).map((text, i) => row(100, text, i % 2 === 0 ? "ink" : "bogus-token")), maxPages: null, minBodyRows: 1 }] },
-  ...Array.from({ length: snapshot.smokeSlots ?? 0 }, (_, i) => ({ id: "e" + i, column: "right", place: 0, take: 0, slot: i, mayHide: false, opened: null, token: null, inner: null,
+  ...Array.from({ length: snapshot.smokeSlots ?? 0 }, (_, i) => ({ id: "e" + i, column: "right", place: 0, take: 0, slot: i, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
     forms: [{ head: [head("緊急 " + i)], body: [], maxPages: null, minBodyRows: 0 }] })),
-];
-const CARD_SOURCES = [{ source, max: 10 }];
+]).map((card) => () => card);
+// P4-SCF-T05: smokeFault の公開だけ、カードを作る時に例外を投げる別の登録
+const fault = (snapshot) => snapshot.smokeFault === true ? [() => { throw new Error("smoke fault"); }] : [];
+const CARD_SOURCES = [{ source, max: 10, title: "緊急地震速報" }, { source: fault, max: 1, title: "試験の情報" }];
 export { CARD_SOURCES };
 `);
 const mainPath = join(modules, "main.js");
@@ -538,6 +540,24 @@ async function run() {
       drawnLines.every(({ expected, drawn }) => drawn != null && JSON.stringify(drawn.map(({ line }) => line)) === JSON.stringify(expected) && drawn.every(({ ok }) => ok)), JSON.stringify(drawnLines));
     check(`P4-EEWL-T02 ${name}: 長さの変わる字だけが white-space: pre`, read != null && read.length === cards.length && read.every((card) => card.wrong.length === 0), JSON.stringify(read));
   }
+
+  // P4-SCF-T05（P4-SCF-AC04・AC05）: 作れないカードと緊急地震速報のカードがある公開を 3 回。緊急地震速報は続報に替わり、上の中央に 1 行、console の診断は 1 回、外へ出た例外は 0 件
+  const warned = [], thrown = [];
+  socket.on("message", (raw) => { const { method, params } = JSON.parse(raw.toString());
+    if (method === "Runtime.consoleAPICalled" && String(params.args[0]?.value).startsWith("card")) warned.push(params.args[0].value);
+    if (method === "Runtime.exceptionThrown") thrown.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text); });
+  await send("Runtime.enable");
+  const faulty = [];
+  for (const serial of [4, 5, 6]) {
+    sequence += 1;
+    server.publishWire({ ...eewSnapshot(sequence, [eewCard(0, { serial })], 0), smokeFault: true }, true);
+    faulty.push(await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`) && await probe(`(() => { const s = document.getElementById("status"); if (s == null) return null; const r = s.getBoundingClientRect();
+      return { eew: [...document.querySelectorAll(".fx-eew")].map((c) => /第\\d+報/.exec(c.textContent)?.[0]), text: [...s.children].map((c) => c.textContent), center: Math.abs(r.left + r.width / 2 - 960) < 1, top: r.top, seen: s.contains(document.elementFromPoint(960, r.top + r.height / 2)) }; })()`));
+  }
+  await send("Runtime.disable");
+  check("P4-SCF-T05 作れないカードがあっても緊急地震速報は続報に替わり、上の中央に 1 行、console の診断は 1 回、外へ出た例外は 0 件",
+    JSON.stringify(faulty) === JSON.stringify([4, 5, 6].map((serial) => ({ eew: [`第${serial}報`], text: ["表示できない情報があります（試験の情報）"], center: true, top: 40, seen: true })))
+      && JSON.stringify(warned) === JSON.stringify(["cardThrew"]) && thrown.length === 0, JSON.stringify({ faulty, warned, thrown }));
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る
   server.publishWire(snapshot(sequence + 1, ["一"]), true);

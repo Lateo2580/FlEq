@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "1988f4d15396b11c68e70563050ade4ca3ad374a429e5abbc26dbef81302c8d7",
+    "sha256": "90bc70fdc73b72e3bd0363dbdd8b013bc2a409448582e72619c48241cc4b5121",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -505,7 +505,7 @@
         "id": "P4-MAP-AC07",
         "requirement": "型の足し分（S0 の所有の file。統合担当が直列に合流する、計画:227）: (1) p4-display-shell.types.ts の ShellMapPaint に label: { text: string; x: number; y: number; token: string } | null（token は字の色）・hatch: boolean（AC04 (1)）・int7Edge: \"inside\" | \"outside\" | null（AC06 (2)）、ShellMapMark に kind: \"eewEpicenter\"・letter: EewCardLetter | null・label: { text: string; x: number; y: number; training: boolean } | null（training は札「訓練」、AC05 (6)）、ShellFrame に mapTitle: string | null を、行の中で足す。x・y は 1920×1080 の画面の px。ほかの欄は変えない (2) frame.ts は :129 の行の中で mapTitle: null を返し（:130 は動かさない）、map・marks は空のまま (3) S0 の試験と screen-fixture.ts は、frame の literal と期待の object に mapTitle: null を足す所のほかは変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:227 «bf70d2880e7bbf80»",
+          "reconstruction/contracts/p4-order-plan.md:227 «46dcf235570bb3f4»",
           "reconstruction/contracts/p4-display-shell.types.ts",
           "reconstruction/test/screen/screen-fixture.ts"
         ]

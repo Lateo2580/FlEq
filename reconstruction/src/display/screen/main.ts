@@ -197,7 +197,8 @@ function render(): void {
   drawStatus(next.status); drawMore(next.more);
   drawMap(next);
   for (const item of next.diagnostics) {
-    const key = `${item.reason}:${item.entry}:${item.returned}:${item.max}`;
+    // 作れなかったカードは登録と番目ごとに 1 回。例外の字や理由を鍵に入れると、長時間の表示で増え続ける（P4-SCF-RES-01）
+    const key = item.reason === "cardSourceOverMax" ? `${item.reason}:${item.entry}:${item.returned}:${item.max}` : `card:${item.entry}:${item.index}`;
     if (!loggedDiagnostics.has(key)) { loggedDiagnostics.add(key); console.warn(item.reason, item); }
   }
   frame = next;
