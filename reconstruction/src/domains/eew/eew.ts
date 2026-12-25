@@ -834,7 +834,7 @@ function withReport(subject: SubjectOutcome, report: EewReportFacts): SubjectOut
   return { ...subject, facts: { ...subject.facts, report } };
 }
 
-export { reduceEew, nextEewDeadline, reclaimEewLifetime, expiredOutcome, dirty, notificationArrayBytes, noticeAt };
+export { reduceEew, gateDeadline, nextEewDeadline, reclaimEewLifetime, expiredOutcome, dirty, notificationArrayBytes, noticeAt };
 
 // P4-DW-AC09: 区域の Category/Kind（到達の状況は Kind/Code の下 1 桁、地震火山関連コード表）。Category が無ければ null。
 function categoryKind(area: XmlElement): XmlElement | null {

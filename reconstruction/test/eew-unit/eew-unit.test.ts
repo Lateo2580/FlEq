@@ -2399,6 +2399,7 @@ describe("P4-EEW-EXPIRY-001 時計が合う前に受けた報", () => {
     const cancel = take(corrected.state, p4Report("VXSE43", "cancel", 600), 601.001, 600_001);
     expect([p4Sounds(cancel), cards(cancel.state), p4Diffs(cancel)]).toEqual([1, [], [[p4Subject("VXSE43"), "expired"]]]);
     expect(cancel.outcomes).toMatchObject([{ kind: "deadlineApplied", subjects: [{ transition: "expired" }] }, { kind: "accepted" }]);
+    expect(cancel.decisions).toMatchObject([{ currentEstablished: { family: "VXSE43" } }, { subject: p4Subject("VXSE43"), decision: "changed", change: "semantic", currentEstablished: null }]);
   });
 
   it("P4-EEX-T05 acceptance / AC04 (2)(a)(b): a late cancel still ends the warning, and the cancelled warning does not come back", () => {

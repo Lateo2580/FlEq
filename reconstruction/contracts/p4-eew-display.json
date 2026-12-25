@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "8383073fd82b06c7a7c6fe41f9d40b3e6863be91c341fc45b6c489319220d6db",
+    "sha256": "18fdaf3c05ab3256b6d54e3631d33b1c75834367e46f5276d58fa12789970566",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -1040,7 +1040,7 @@
           "reconstruction/src/runtime/composition-root.ts:1121 «21478f3a1bd88031»",
           "reconstruction/src/runtime/composition-root.ts:1203 «fbd11fd1af8bd6ec»",
           "reconstruction/src/runtime/composition-root.ts:1352 «1b64bc661b7d9952»",
-          "reconstruction/src/units/eew/eew-unit.ts:283 «38da221ecff47ec9»",
+          "reconstruction/src/units/eew/eew-unit.ts:285 «38da221ecff47ec9»",
           "reconstruction/src/view-projector/view-projector.ts:181 «c3ebfdcc16ad38dc»",
           "reconstruction/src/view-projector/view-projector.ts:185 «e47f89dc4a97fef3»",
           "reconstruction/test/final-gate/oracle.test.ts:149 «020ab9dc4cf30b49»",
@@ -1067,7 +1067,7 @@
           "reconstruction/src/domains/eew/eew.ts:538 «52df7beef0774e87»",
           "reconstruction/src/domains/eew/eew.ts:539 «533bdccc801402bd»",
           "reconstruction/contracts/p3-clock-check.json:64 «a9b67eeadaa6e427»",
-          "reconstruction/contracts/p4-eew-display-tables.md:97 «6f214ebf7878a476»",
+          "reconstruction/contracts/p4-eew-display-tables.md:97 «f7f4ae507c217db7»",
           "reconstruction/contracts/p4-eew-display-tables.md:101 «0539b56fe6d178aa»"
         ]
       },
@@ -1094,7 +1094,7 @@
           "reconstruction/src/view-projector/display-wire.ts:363 «07e6245f82ea8d1f»",
           "reconstruction/src/view-projector/display-wire.ts:902 «0c5ba24c8c2220ce»",
           "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
-          "reconstruction/src/units/eew/eew-unit.ts:348 «973323028dc564f5»",
+          "reconstruction/src/units/eew/eew-unit.ts:350 «973323028dc564f5»",
           "reconstruction/contracts/p4-eew-display-tables.md:152 «d05a81d6350c6878»",
           "reconstruction/contracts/p4-eew-display-tables.md:89 «d84e9fab84a6a163»",
           "reconstruction/contracts/p4-eew-display-tables.md:314 «f633f753a11b0cc1»",
