@@ -547,8 +547,8 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     const updated = reduceFloodUnit(first.state, { kind: "intentUpdate", clock: clock(desktop.createdAt), intentUpdate: [{ ...desktop,
       attempts: 1, nextAttemptAt: desktop.createdAt + 1_000, disposition: "pending", lossReason: null }, { id: "unknown", attempts: 1, nextAttemptAt: 0,
       disposition: "delivered", lastAttempt: null, replayed: false, expiresAt: 0, lossReason: null }] });
-    expect([updated.state.persistence.currentGeneration, updated.decisions]).toMatchObject([first.state.persistence.currentGeneration + 1,
-      [{ decision: "changed", change: "deliveryOnly" }]]);
+    expect([updated.state.persistence.currentGeneration, updated.decisions, updated.outcomes]).toMatchObject([first.state.persistence.currentGeneration + 1,
+      [{ decision: "changed", change: "deliveryOnly" }], [{ subjects: [{ facts: { intentId: desktop.id, channel: "desktop" } }] }]]);
     expect(reduceFloodUnit(updated.state, { kind: "intentUpdate", clock: clock(desktop.createdAt), intentUpdate: { ...desktop, attempts: 1,
       nextAttemptAt: desktop.createdAt + 1_000, disposition: "pending", lossReason: null } }).state).toBe(updated.state);
     // 復元直後の続報は復元した記録との差で決める（同じ報は duplicate で鳴らさない、観測の最大の上昇は鳴る）。訓練は desktop だけ。
