@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "923d2a6e1db588f171b6da980f9b10958c5a64a2",
-    "sha256": "4ef63298f0198ec97c0ce98a9a3e0f97fa0f9766e131cdf434f10203a9b3b2c0",
+    "sha256": "1a8653ed96e6b97c1a79e69193687fc5c57a4d0ad5409abebe2c0969c06f29e1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -527,7 +527,7 @@
       },
       {
         "id": "P3-NL-AC09",
-        "requirement": "【発注 2】H19 取消の条件（spec:3046、設計メモ :131）: (1) 通知のある 11 unit（U-E・U-T・U-Q・U-N・U-V・U-L・U-R・U-B・U-M・U-Y と、P3-WEATHER-NOTICE-001 の U-W）で、取消の通知を「取消の直前に active だった（U-W・U-L は P3-WEATHER-NOTICE-001 で、取消の前か後の版に L4・L5 があった。L2・L3 だけの記録の取消は作らないので、P2 の実装で鳴った U-L のレベル 2・3 の取消は鳴らなくなる）、またはその系列の印の evidence が possible か unknown」のときに作る。P2 の実装の条件（active だった、例 tsunami-unit.ts:414・:538）を含むので、P2 の実装で鳴る取消は鳴らなくならない（U-L のレベル 2・3 だけの記録の取消を除く、P3-WEATHER-NOTICE-001） (2) 新しく鳴るのは、解除・期限切れの表示の後もまだ記録（印）を覚えている系列の取消（例: 解除した津波警報の取消、期限を過ぎて記憶になった地域の警報の取消）と、U-E の再起動・gate の退去の後に印のある EventID へ届いた遅い取消（AC04 の (5)）。記録の無い系列（未受信・退去・回収の後）の取消は P2 の実装どおり鳴らない。ただし U-E は、gate も印も無い EventID・family への取消を、採るか（horizon の内で枠がある）によらず通知する（AC04 の (5)、2026-10-22 作者裁定、旧築 notifier.ts:389） (3) U-E は今の latch の証拠（eew.ts:608）が保存の印になり、条件は変えない (4) 取消の音は今どおり cancel。（U-W・U-L は P3-WEATHER-NOTICE-001 で取消の前か後の版の段で読む: 特別警報〔L5〕があれば取消の音、無ければ desktop だけ。U-L は取消の前の記録だけ。作者裁定 2026-11-01、P3-WN-D-CANCEL・P3-WN-D-CANCEL-HEARD）群は AC11 に従う（通常運用の U-E の取消は normalEew、ほかの unit の取消は other。今の A7 の group() と同じ、ヘルツ r1 の 8）",
+        "requirement": "【発注 2】H19 取消の条件（spec:3046、設計メモ :131）: (1) 通知のある 11 unit（U-E・U-T・U-Q・U-N・U-V・U-L・U-R・U-B・U-M・U-Y と、P3-WEATHER-NOTICE-001 の U-W）で、取消の通知を「取消の直前に active だった（U-W・U-L は P3-WEATHER-NOTICE-001 で、取消の前か後の版に L4・L5 があった。L2・L3 だけの記録の取消は作らないので、P2 の実装で鳴った U-L のレベル 2・3 の取消は鳴らなくなる）、またはその系列の印の evidence が possible か unknown」のときに作る。P2 の実装の条件（active だった、例 tsunami-unit.ts:414・:538）を含むので、P2 の実装で鳴る取消は鳴らなくならない（U-L のレベル 2・3 だけの記録の取消を除く、P3-WEATHER-NOTICE-001） (2) 新しく鳴るのは、解除・期限切れの表示の後もまだ記録（印）を覚えている系列の取消（例: 解除した津波警報の取消、期限を過ぎて記憶になった地域の警報の取消）と、U-E の再起動・gate の退去の後に印のある EventID へ届いた遅い取消（AC04 の (5)）。記録の無い系列（未受信・退去・回収の後）の取消は P2 の実装どおり鳴らない。ただし U-E は、gate も印も無い EventID・family への取消を、採るか（horizon の内で枠がある）によらず通知する（AC04 の (5)、2026-10-22 作者裁定、旧築 notifier.ts:389） (3) U-E は今の latch の証拠（eew.ts:608）が保存の印になり、条件は変えない (4) 取消の音は今どおり cancel。（U-W・U-L は P3-WEATHER-NOTICE-001 で取消の前か後の版の段で読む: いつも取消の音〔P4-NTS-AC08 (2)〕。U-L は取消の前の記録だけ。作者裁定 2026-11-01、P3-WN-D-CANCEL・P3-WN-D-CANCEL-HEARD）群は AC11 に従う（通常運用の U-E の取消は normalEew、ほかの unit の取消は other。今の A7 の group() と同じ、ヘルツ r1 の 8）（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: (1) の「取消の直前に active だった」は、U-R では「前に通知を作った記録がある」と読む（P4-NTS-AC14））",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-persist-premises.md",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8431c525e18379f9239f38447ebce4d1573c43aa",
-    "sha256": "6626e09fdbaa6b6f5a5122734ca2076d84f8179927becb388d53e697927b77c0",
+    "sha256": "0df52de1f1dea83b5d9335c6fbb00e5eb4213c1f23bd6c839e22ebb9531f4c18",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -1080,7 +1080,7 @@
       },
       {
         "id": "P3-REC-AC10",
-        "requirement": "【発注 3】取り直しで拾った引上げ（H27）: 採用のときに、取り直しの起点の状態（再起動なら復元した状態、切断なら切断の時点の状態）の区域ごとの区分と候補を比べ、いまも有効な引上げだけを unit が 1 件の intent にする（段 2 のメモ §2.4、比べ方は P3-REC-D-RAISE-BASIS）。intent の ID と照合は K8 の印（系列＋版の鍵＋遷移＋channel）で行い（P3-NOTICE-LEDGER-001で2つに分けて読む: intentのIDはP3-NL-AC01の(1)の形〔遷移・channelを含む〕、重複を抑える照合はP3-NL-AC01の(2)の印の種類〔報・取消・期限。channelを問わない〕による）、その系列の印にすでにある鍵なら作らない。取り直しで受け直した同じ報は鳴らない。印の保持は P3-REC-D-RAISE-RECORD-PERIOD。音は P3-REC-D-RAISE-SOUND、大津波警報への引上げは critical・津波警報は warning。payload に発表時刻と「取り直しで拾った」印を持つ。配送は K8 の H48 の規則に従う: 平時はこの intent も試行の開始を記録した世代の保存 ack を待ってから外へ出し、保存の障害の間と待ちが 1 秒（置き値）を越えたときだけ、津波警報以上と critical が待たずに出る（メモ §2.4・§7 の 7、作者裁定 2026-10-20（段 2 のメモ §7、推奨どおり。main e68cd434））。本書は配送の順を足さない。途中の報は鳴らさない",
+        "requirement": "【発注 3】取り直しで拾った引上げ（H27）: 採用のときに、取り直しの起点の状態（再起動なら復元した状態、切断なら切断の時点の状態）の区域ごとの区分と候補を比べ、いまも有効な引上げだけを unit が 1 件の intent にする（段 2 のメモ §2.4、比べ方は P3-REC-D-RAISE-BASIS）。intent の ID と照合は K8 の印（系列＋版の鍵＋遷移＋channel）で行い（P3-NOTICE-LEDGER-001で2つに分けて読む: intentのIDはP3-NL-AC01の(1)の形〔遷移・channelを含む〕、重複を抑える照合はP3-NL-AC01の(2)の印の種類〔報・取消・期限。channelを問わない〕による）、その系列の印にすでにある鍵なら作らない。取り直しで受け直した同じ報は鳴らない。印の保持は P3-REC-D-RAISE-RECORD-PERIOD。音は P3-REC-D-RAISE-SOUND、大津波警報への引上げは critical・津波警報は warning。payload に発表時刻と「取り直しで拾った」印を持つ。配送は K8 の H48 の規則に従う: 平時はこの intent も試行の開始を記録した世代の保存 ack を待ってから外へ出し、保存の障害の間と待ちが 1 秒（置き値）を越えたときだけ、津波警報以上と critical が待たずに出る（メモ §2.4・§7 の 7、作者裁定 2026-10-20（段 2 のメモ §7、推奨どおり。main e68cd434））。本書は配送の順を足さない。途中の報は鳴らさない（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: 洪水は、レベル 4・5 へ上がった予報と「氾濫発生」に変わった予報だけを引上げに数える（P4-NTS-AC13））",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "62100aa73e18ead2e116f1493e902317671d81a4",
-    "sha256": "0168361cfe58643b54c98c898782415a72d10949e8b9e8ebf8a37e6b32bc4d27",
+    "sha256": "e4884aea1ebb20233a79bae00432e1efbcfd0c0abbd34847d5da15cfc9c5aaf5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -31,7 +31,7 @@
       {
         "id": "P3-RDT-D-NOTICE",
         "kind": "統合担当",
-        "A": "防災事項の字だけ、または浸水想定地区だけが違う通常の発表の続報では通知を作らない。訂正の報は今の規則（採用した訂正は通知を作る）のまま。今の動きのまま",
+        "A": "防災事項の字だけ、または浸水想定地区だけが違う通常の発表の続報では通知を作らない。訂正の報は今の規則（採用した訂正は通知を作る）のまま。今の動きのまま（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: 洪水は、地区の違いでは作らない。「氾濫発生」に変わった時だけは、発表でも訂正でも作る（P4-NTS-AC15））",
         "B": "発表の続報でも字だけの違いで通知を作る",
         "recommended": "A",
         "provisional": "A",
@@ -387,7 +387,7 @@
       },
       {
         "id": "P3-RDT-AC06",
-        "requirement": "洪水の置き換わりと消え方: (1) 採った続報で事実と一緒に全部置き換わる。地区の無い続報では鍵が無くなる（前の報の地区を残さない。報は EventID の全河川を載せる、I-U-R.currentSemantics (1)） (2) 河川の段階を読めない報（kinds が空、P3-C11-UNKNOWN=A）は手元の鍵を保つ (3) 全河川が解除（ended）・取消（cancelled）・期限切れ（expired）は事実ごと消える。16_14_01 の解除の報は地区 5 区域を持つが ended の記録には残らない。VXKO の解除の報の字を残さない (4) 地区だけが違う続報は semantic（FIELDS に足す）。FACTS には足さず、同じ版の比べには入れない。同じ版で地区だけが違う報は今のまま duplicate (5) 通知の判断は河川の段階と観測の最大のままで、発表の続報は地区の違いで通知を作らない。採用した訂正の報は今の規則のまま通知を作る（P3-RDT-D-NOTICE=A）。無いと: 解除した河川の地区が残るか、地区の差で版の判断が変わる",
+        "requirement": "洪水の置き換わりと消え方: (1) 採った続報で事実と一緒に全部置き換わる。地区の無い続報では鍵が無くなる（前の報の地区を残さない。報は EventID の全河川を載せる、I-U-R.currentSemantics (1)） (2) 河川の段階を読めない報（kinds が空、P3-C11-UNKNOWN=A）は手元の鍵を保つ (3) 全河川が解除（ended）・取消（cancelled）・期限切れ（expired）は事実ごと消える。16_14_01 の解除の報は地区 5 区域を持つが ended の記録には残らない。VXKO の解除の報の字を残さない (4) 地区だけが違う続報は semantic（FIELDS に足す）。FACTS には足さず、同じ版の比べには入れない。同じ版で地区だけが違う報は今のまま duplicate (5) 通知の判断は河川の段階と観測の最大のままで、発表の続報は地区の違いで通知を作らない。採用した訂正の報は今の規則のまま通知を作る（P3-RDT-D-NOTICE=A）。無いと: 解除した河川の地区が残るか、地区の差で版の判断が変わる（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: (5) は「地区の違いでは作らない。「氾濫発生」に変わった時だけは、発表でも訂正でも作る（P4-NTS-AC15）」に替える）",
         "evidenceRefs": [
           "reconstruction/src/units/flood/flood-unit.ts"
         ]
@@ -481,7 +481,7 @@
         "referenceIds": [
           "P3-RDT-AC06"
         ],
-        "behavior": "受入条件。地区を替えた次の発表の報で置き換わり change が semantic、displayChanges が 1 件で contentRevision が進み、intent が増えない。地区を替えた訂正の報は今どおり intent ができる。地区の無い次の報で鍵が無くなる。河川の段階の無い報は鍵を保つ。全河川の解除と synthetic_VXKO50_cancel の取消の記録に鍵が無い。同じ版で地区だけが違う報は duplicate"
+        "behavior": "受入条件。地区を替えた次の発表の報で置き換わり change が semantic、displayChanges が 1 件で contentRevision が進み、intent が増えない。地区を替えた訂正の報は今どおり intent ができる。地区の無い次の報で鍵が無くなる。河川の段階の無い報は鍵を保つ。全河川の解除と synthetic_VXKO50_cancel の取消の記録に鍵が無い。同じ版で地区だけが違う報は duplicate（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: 地区を替えただけの訂正の報では intent ができない（P4-NTS-AC07 (3)））"
       },
       {
         "testId": "P3-RDT-T07",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d271ae071a22e14a0a192b9f17320e9b44e3cbb",
-    "sha256": "2982e1eb51a73f852f11638b913272e85ae41ecb8c224e7f8695b3905c124bf0",
+    "sha256": "6f31030703e147bbecd150dffae90fd75e874c4d1426772c1467851d3be73919",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -153,7 +153,7 @@
         "generationTable": [
           {
             "opportunity": "semanticAdoption",
-            "condition": "新しい官署のactiveの採用、取消・解除の後のactiveへの再採用、activeの記録への公開事実（title・kinds）の変わった新しいrevisionの採用。duplicate・stale・revisionOnly・noChangeでは作らない（P3-WEATHER-NOTICE-001 で改訂: 上がった区域がレベル 4・5 のときだけ作る。normalChannels の sound はレベル 5 のときだけで、レベル 4 は desktop だけ。表に無い code は十の位が 3・4 なら 5・4、ほかは今どおり warning の desktop＋sound）",
+            "condition": "新しい官署のactiveの採用、取消・解除の後のactiveへの再採用、activeの記録への公開事実（title・kinds）の変わった新しいrevisionの採用。duplicate・stale・revisionOnly・noChangeでは作らない（P3-WEATHER-NOTICE-001 で改訂: 上がった区域がレベル 4・5 のときだけ作る。normalChannels の sound はレベル 5 のときだけで、レベル 4 は desktop だけ。表に無い code は十の位が 3・4 なら 5・4、ほかは今どおり warning の desktop＋sound）（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: レベル 4 も desktop＋sound（P4-NTS-AC08 (1)））",
             "normalChannels": [
               "desktop",
               "sound"
@@ -197,7 +197,7 @@
           },
           {
             "opportunity": "cancellation",
-            "condition": "取消を採用し、取消の前に記録がactiveだった。記憶だけの取消（P3-C10-CANCEL-SCOPE）は通知しない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknownなら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）（P3-WEATHER-NOTICE-001 で改訂: 取消の直前の記録がレベル 4・5 の区域を持っていたか、印の evidence が possible か unknown のとき。レベル 2・3 だけの記録の取消は作らない。channel は取消の前の記録の段で読み、レベル 5 があれば desktop＋sound、レベル 4 だけか印だけなら desktop だけ）",
+            "condition": "取消を採用し、取消の前に記録がactiveだった。記憶だけの取消（P3-C10-CANCEL-SCOPE）は通知しない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknownなら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）（P3-WEATHER-NOTICE-001 で改訂: 取消の直前の記録がレベル 4・5 の区域を持っていたか、印の evidence が possible か unknown のとき。レベル 2・3 だけの記録の取消は作らない。channel はいつも desktop＋sound〔P4-NTS-AC08 (2)〕）",
             "normalChannels": [
               "desktop",
               "sound"
@@ -213,7 +213,7 @@
             "trainingTestChannels": []
           }
         ],
-        "level": "P3-WEATHER-NOTICE-001（H11、作者裁定 2026-11-01）で P3-C10-NOTICE-LEVELS=B を置き換えた: 取消は cancel。レベル 5（39）は critical で desktop＋sound、レベル 4（49）は warning で desktop だけ、レベル 3（09）・2（29）は作らない。表に無い code（level null）は十の位が 3 なら 5、4 なら 4、ほかは今どおり warning の desktop＋sound（順位 3）。採用前の記録より上がった区域の段の最大で決め、上がった区域が無い報・release・inactiveAdoption は作らない。訂正も同じ規則",
+        "level": "P3-WEATHER-NOTICE-001（H11、作者裁定 2026-11-01）で P3-C10-NOTICE-LEVELS=B を置き換えた: 取消は cancel。レベル 5（39）は critical で desktop＋sound、レベル 4（49）は warning で desktop だけ、レベル 3（09）・2（29）は作らない。表に無い code（level null）は十の位が 3 なら 5、4 なら 4、ほかは今どおり warning の desktop＋sound（順位 3）。採用前の記録より上がった区域の段の最大で決め、上がった区域が無い報・release・inactiveAdoption は作らない。訂正も同じ規則（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: レベル 4 も desktop＋sound（P4-NTS-AC08 (1)））",
         "overlap": "一つの採用報は各channel最大1 intent。intentのsubjectは官署のsubject",
         "transition": "新しい官署のactiveへの採用と、取消・解除の後のactiveへの再採用はactivated、activeの記録の新しいrevisionと訂正はupdated、release・inactiveAdoptionはreleased、取消はcancelled",
         "emergencyGroup": "U-Lのintentは全部A7の群other（P3-C10-NOTICE-GROUP=A）。レベル5でもEEW・津波緊急を追い越さない",
@@ -234,7 +234,7 @@
           "事実の読み方: 旧築はHead/Headline/Informationの市町村等の層（無ければ粗い層）から区域の名前とKindを持ち、Bodyは不足の区域を足すだけ（vpww56-state.ts:332、weather-parser.tsのmergeBodyWarningStatuses）。新築はU-Wと同じくBody/Warningの市町村等だけを読み、区域はcodeだけを持つ（P3-C10-AREAS・P3-C10-ACTIVE-STATUS）",
           "activeの期限: 旧築はactiveの記録も受信から6時間で黙って消す（revision-family-registry.ts:817、telegram-revision-gate.ts:1612、standby-persistence-admission.ts:1306）。新築はP3-C10-ACTIVE-EXPIRY=C（作者裁定）で解除・取消まで残し、元報の時刻から48時間で黙って打ち切る。期限の起点は受信時刻でなく元報の時刻（P3-C10-RETENTION）。解除・取消の記憶と、遅れて届いた報の境も 48 時間（旧築は 6 時間、P4-LANDSLIDE-48H-001）",
           "通知の機会: 旧築は受理した報ごとに鳴らす（message-router.ts:537〜:552。VPWW56にはweatherDiffが無いので変化なしの抑止も効かない）。新築は事実の変わった採用・解除・訂正・取消の前にactiveだった記録の取消・記録の無い官署への解除だけ（Q-NOTICE.generationTable）（P3-NOTICE-LEDGER-001で改訂: と、印の証拠のある系列の取消〔解除・期限切れの後も記録を覚えている系列、H19、P3-NL-AC09〕も鳴らす）",
-          "段階: 旧築は報の全区域の最大で、レベル4は表示critical・音warning（weather-warning-level.ts:225〜:231、.claude/rules/message-pipeline.md:143の2026-06-12の決定）、解除だけの報はinfo（level-helpers.ts:343）、取消はcancel、表に無いcodeは名前の推測かinfo。新築はP3-C10-NOTICE-LEVELS=B（作者裁定）で上がった区域で決め、引下げ・解除はnormal、表に無いcodeはwarning。音源は旧築の5段階でなく分野別根音表の気象（C4）（P3-WEATHER-NOTICE-001 で H11: レベル 4 は desktop だけ、5 は desktop＋音、2・3 と解除は作らない）",
+          "段階: 旧築は報の全区域の最大で、レベル4は表示critical・音warning（weather-warning-level.ts:225〜:231、.claude/rules/message-pipeline.md:143の2026-06-12の決定）、解除だけの報はinfo（level-helpers.ts:343）、取消はcancel、表に無いcodeは名前の推測かinfo。新築はP3-C10-NOTICE-LEVELS=B（作者裁定）で上がった区域で決め、引下げ・解除はnormal、表に無いcodeはwarning。音源は旧築の5段階でなく分野別根音表の気象（C4）（P3-WEATHER-NOTICE-001 で H11: レベル 4 は desktop だけ、5 は desktop＋音、2・3 と解除は作らない）（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: レベル 4 も desktop＋音（P4-NTS-AC08 (1)））",
           "通知の文面: 旧築はbodyを「警報 N地域 / 注意報 M地域 / headline」（notifier.ts:585）。新築はKindの名前ごとの区域の数（Q-NOTICE.payload）",
           "容量: 旧築は128件で非activeを退去し、全部activeならgateが不変条件の違反で受理を拒む（telegram-revision-gate.tsのmakeRoomForNewSubject）。新築は退去の順で受け、capacityExceededを返さない（P3-C10-CAPACITY）",
           "取消: 旧築も新築も官署のsubjectだけを消す（clearCurrent）。新築は記録の無い官署への取消を記憶だけにして鳴らさない（P3-C10-CANCEL-SCOPE）",

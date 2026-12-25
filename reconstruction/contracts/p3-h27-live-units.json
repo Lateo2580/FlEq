@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6b2fb21d6a5ae06de4e24ff038a26b3146227ff0",
-    "sha256": "1685948492989eff0ee2ac8bb5c01073214b395eb2abf7ff787a7857772b36a4",
+    "sha256": "8512990c097a379a675067d89a88a146cfd3bf29d818f213e4dc04ddaa5019fa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -254,7 +254,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-H27L-AC01",
-        "requirement": "H27 の比べの基準（P3-H27L-D-BASIS=A・P3-H27L-D-EVICT=A）: U-R・U-N・U-V・U-T・U-L の採用の step で、候補の記録ごとに採用の直前の live（at.live）の同じ subject の記録と段を比べ、上がったものだけを今どおり選ぶ（段の読み・通知済みの版〔K8 の印〕の除外・unit に 1 件〔U-L は operation ごと〕・payload・channel は変えない）。open は、live に subject の記録が無いときだけ比べに使う（(4)、U-N を除く）。場面ごとの基準: (1) 候補の間に live が動かない: sameBase が通り、live の state は open と同じ欄を持つので結果は今と同じ (2) live が動いた（受信・期限・取消のどれか）: owner-host が候補の本文を最新の live に当て直してから採用し、当て直した候補と live を比べる。live の同じ subject の記録より上がる区域・河川・段が無い報は作らない（live で知らせた〔配った・配る途中の pending・容量で落とした のどれでも〕引上げと同じ段の報は、本文が新しくても古くても作らない。U-T は区域ごと、U-R は河川ごとに比べるので、新しい区域・河川を足した報は上がる） (3) live が open より下げた（引下げ・取消・期限）後に、それより新しい引上げの本文を拾ったら、下げた live と比べて 1 組作る (4) live の記録が見えない（取消・期限・終わり）なら、候補の引上げは全部上がった扱い。live に記録が無い（容量の退去・回収で消えた）なら、U-R・U-V・U-T・U-L は open の記録と比べ（P3-H27L-D-EVICT=A、今の振る舞いと同じ）、open にも無ければ全部上がった扱い。U-N は at.live だけ（現況が退去しない） (5) U-T では live で受けなかった同じ区分の続報は鳴らない（Q-H27L-UT-NORMAL）",
+        "requirement": "H27 の比べの基準（P3-H27L-D-BASIS=A・P3-H27L-D-EVICT=A）: U-R・U-N・U-V・U-T・U-L の採用の step で、候補の記録ごとに採用の直前の live（at.live）の同じ subject の記録と段を比べ、上がったものだけを今どおり選ぶ（段の読み・通知済みの版〔K8 の印〕の除外・unit に 1 件〔U-L は operation ごと〕・payload・channel は変えない）。open は、live に subject の記録が無いときだけ比べに使う（(4)、U-N を除く）。場面ごとの基準: (1) 候補の間に live が動かない: sameBase が通り、live の state は open と同じ欄を持つので結果は今と同じ (2) live が動いた（受信・期限・取消のどれか）: owner-host が候補の本文を最新の live に当て直してから採用し、当て直した候補と live を比べる。live の同じ subject の記録より上がる区域・河川・段が無い報は作らない（live で知らせた〔配った・配る途中の pending・容量で落とした のどれでも〕引上げと同じ段の報は、本文が新しくても古くても作らない。U-T は区域ごと、U-R は河川ごとに比べるので、新しい区域・河川を足した報は上がる） (3) live が open より下げた（引下げ・取消・期限）後に、それより新しい引上げの本文を拾ったら、下げた live と比べて 1 組作る (4) live の記録が見えない（取消・期限・終わり）なら、候補の引上げは全部上がった扱い。live に記録が無い（容量の退去・回収で消えた）なら、U-R・U-V・U-T・U-L は open の記録と比べ（P3-H27L-D-EVICT=A、今の振る舞いと同じ）、open にも無ければ全部上がった扱い。U-N は at.live だけ（現況が退去しない） (5) U-T では live で受けなかった同じ区分の続報は鳴らない（Q-H27L-UT-NORMAL）（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: U-R の段の読みは、河川の段か観測所の現況の最大のレベル 4・5 と「氾濫発生」だけ。レベル 5 をレベル 4 より先に選ぶ。比べる相手は変えない（P4-NTS-AC13））",
         "evidenceRefs": [
           "reconstruction/src/units/flood/flood-unit.ts",
           "reconstruction/src/units/nankai/nankai-unit.ts",

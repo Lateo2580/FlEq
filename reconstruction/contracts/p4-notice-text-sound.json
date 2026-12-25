@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "dc35a64daa3c7c0805ba7f7c6e8a47d55683722b538be88ca5e5f307aeda6e76",
+    "sha256": "488f6bdb4247dc82587c1c79998f06a62bca4ac24caa0ce1fab2847d367a7753",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -650,10 +650,10 @@
         "requirement": "発注 3。気象の critical の音（P4-NTS-D-SOUND-CLASH の裁定のとおり。以下は推奨 B の形）: (1) render-sounds.mjs で weather の critical だけ、和音を作者が聞き比べで選んだ候補 B の D♭5-E5-A♭5 にする（短三和音 [0, 3, 7] に足す半音を 12 から 13 へ。地震・EEW の warning の C5-E♭5-G5 と 3 音とも重ならない。Q-NTS-AUTHOR-RULINGS） (2) 生成器は weather-critical.wav の 1 本だけが変わり、ほかの 19 本の sha256 が変わらないことを生成の前後で比べて成果物に書く（共通ピークの正規化は 20 本の最大〔今は tsunami-critical の 0.9238〕で決まる。新しい音のピークがそれを越えて 19 本が変わるなら止めて報告する） (3) sound-design-system.md の分野別根音表 v1 の段階表に、気象の critical の例外を書く (4) 試験は足さない（音の高さは生成器の式と聞き比べで決まり、試験で守る振る舞いが無い）。代わりに 20 本の sha256 と生成器の sha256 を成果物に書く（P2-NOTIFICATION-DELIVERY-001 の配送証拠と同じ形）",
         "evidenceRefs": [
           "reconstruction/src/notification-delivery/render-sounds.mjs:6 «5f1397552200fb4e»",
-          "reconstruction/src/notification-delivery/render-sounds.mjs:15 «c9fe30bf9c6548ed»",
+          "reconstruction/src/notification-delivery/render-sounds.mjs:15 «dbcf585d5368f308»",
           "docs/specs/sound-design-system.md:44 «a365a81cf291faec»",
           "docs/specs/sound-design-system.md:46 «cbd92a61248d4886»",
-          "docs/specs/sound-design-system.md:56 «719883924cf13057»"
+          "docs/specs/sound-design-system.md:56 «e7aeed2d339e98df»"
         ]
       },
       {
@@ -676,7 +676,7 @@
         "id": "P4-NTS-AC12",
         "requirement": "統合担当だけ（配送の commit）: (1) 各発注の配送で、作者の裁定のとおりに P4-NTS-D-TEXT の rows の表を作者へ見せた記録（日時・選んだ行）を questionResolutions に書く (2) 原文の改訂（裁定された行と分岐ごと。改訂した契約の meta.sha256 を取り直す）: R9 は p3-unreadable-mark.json・p3-recovery.json・p3-final-review-fix.json の字。R10 は p3-currency-coverage.json。R11 は p3-briefing-unit.json・p3-notice-ledger.json・p3-weather-notice.json・p3-terminal-layout10.json・p3-terminal-rain-evict.json。R12 は p3-currency-coverage.json・p3-seismic-unit.json・p3-tsunami-unit.json。R13 は p3-flood-unit.json（P3-C11-ACTIVE-EXPIRY=D の題の字）・p3-expiry-form.json。R7 を案にしたときは P3-NOTICE-LEDGER-001 の P3-NL-D-FINAL-OVERLAP。発注 3 の洪水の分岐は P3-UNIT-R-001（通知を作る条件・段・取消・期限切れ・再起動）・P3-H27-LIVE-UNITS-001・P3-RECOVERY-001・P3-RESTORE-DROPPED-TEXT-001・P3-CLI-REPL-001（既定の分野と [9/19 ON]）・P4-PERSONA-WALK-TOOLS-001・P3-WEATHER-NOTICE-001 の「洪水は触らない」・P4-NOTICE-QUEUE-001 の「洪水の解除は、普通の段の通知を作る」と、P0 spec の notify の行・§16 の H11・H19・H27。D-L4-SOUND=B と D-CANCEL-L4-SOUND は P3-WEATHER-NOTICE-001（P3-WN-D-H11-SCOPE・P3-WN-D-CANCEL・P3-WN-D-CANCEL-HEARD とそれを引く受入・試験）・P3-NOTICE-LEDGER-001 の AC09・P3-UNIT-L-001 と、spec §16 の H11・H19。D-SOUND-CLASH=B は sound-design-system.md（AC09）。sequences.json は P4-NTS-D-SEQUENCES=A のとおり expected:O08:17（R11）と expected:O07:62（R13）の字を改め、sequences.json の meta.sha256 と、字を改めた契約の meta.sha256 を取り直す (3) «» の付け直し: (a) 他の契約の行: 0 件（main 88d681ee。起草の時の notification-gate.ts:34・:36、landslide-unit.ts:168、flood-unit.ts:221・:379、eew.ts:687 を引く ref は P4-CONTRACT-PATH-REFS-001 で path だけになった）。配送の木で、他の契約の meta.contractTypeRef・evidenceRefs・referenceIds に残っている行の引用だけを照合する (b) 本契約自身の evidenceRefs: 発注 1 の後は seismic-unit.ts:507・:538。発注 2 の後は tsunami-unit.ts:178・:729・:738・:1008・:1237、seismic-unit.ts:774・:1119・:1129、eew-unit.ts:349、notice-mark.ts:224、briefing-unit.ts:40・:298、flood-unit.ts:436。発注 3 の後は render-sounds.mjs:15、sound-design-system.md:56（ほかの受入は path だけ）。発注 3 は製品の file の行を動かすので、この契約・ほかの契約・sequences.json の basisRefs で、発注 3 が触る file・契約・spec の行を引く «» も、行か字が変わった分を付け直す。reconstruction 外の道具 reanchor-target.py で anchor の中身から付け直し、付け直した契約の meta.sha256 も取り直して check-contract・check-sequences を回す。発注 1・2 は列挙の外の FAIL、発注 3 は触った file を引かない FAIL を、想定外として止める (4) バックログ: 「通知音の分野別化」を完了へ（Q-NTS-SOUND-DOMAIN）。「通知の出し直しと新しい報を文面で見分けられるようにする」は前提の訂正と講義の質問への答えを書いて完了へ（Q-NTS-R1-REMOVED の (a)）。「U-Q の通知の M」「洪水予報の既定」の項に配送の commit を刻む (5) 計画 p4-order-plan.md §2.1 の N0 の行に、監査カード §2 の 5 件を N0 で拾ったこと（W0 の行の外）を書き足す",
         "evidenceRefs": [
-          "docs/specs/sound-design-system.md:56 «719883924cf13057»",
+          "docs/specs/sound-design-system.md:56 «e7aeed2d339e98df»",
           "reconstruction/src/cli/notification-gate.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts:130 «9a4c13af22c9edd9»",
           "docs/specs/reconstruction-p0-contracts.md:966 «17a8cabae704311a»",
