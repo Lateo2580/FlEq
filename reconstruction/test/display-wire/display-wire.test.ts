@@ -1501,9 +1501,10 @@ describe("P4-ER-T02 acceptance / P4-ER-AC01・AC02: a report taken off its card 
     ["comes out after the waiting warning 8 when two cards expire", [...allWarnings(0), warn(8, 103)],
       [[fc(1, 110, 3), [six, 2, 0]],
         [expiring(601), [["1 B right2 forecast", "4 C right0 warning", "5 D left0 warning", "6 E left1 warning", "7 F left2 warning", "8 A right1 warning"], 0, 2]]]],
-    ["waits as a warning behind six warnings, and as a cancel lets the later warning 8 out first", allWarnings(100),
+    ["waits as a warning behind six warnings, and as a cancel comes out after the later warning 8", allWarnings(50),
       [[warn(1, 110, 3), [six, 1, 0]], [warn(8, 111), [six, 2, 0]], [cancelled(1, 120), [six, 2, 0]],
-        [expiring(601), [["3 B right0 warning", "4 C right1 warning", "5 D left0 warning", "6 E left1 warning", "7 F left2 warning", "8 A right2 warning"], 1, 1]]]],
+        [expiring(601), [["3 B right0 warning", "4 C right1 warning", "5 D left0 warning", "6 E left1 warning", "7 F left2 warning", "8 A right2 warning"], 1, 1]],
+        [expiring(651), [["1 B right2 cancel", "4 C right0 warning", "5 D left0 warning", "6 E left1 warning", "7 F left2 warning", "8 A right1 warning"], 0, 2]]]],
   ])("%s", async (_name, setup, steps) => follow(setup, steps));
 });
 
