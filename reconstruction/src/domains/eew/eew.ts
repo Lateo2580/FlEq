@@ -487,7 +487,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
     // 印は gate の項目（非保存）なので保存世代を進めない。
     const unconfirmed = version.kind === "held" ? version.mark : null;
     const gates = unconfirmed != null && unconfirmed !== gate?.unconfirmed
-      ? state.gates.map((item) => item === gate ? { ...item, unconfirmed } : item) : state.gates;
+      ? state.gates.map((item) => item === gate ? { ...item, unconfirmed } : item) : state.gates; if (gates !== state.gates) gateDeadlineCache.set(gates, gateDeadline(state.gates)); // P4-EEX-RES-01: 印は期限を変えない。引き継がないと、次の受信が全 gate を 2 回読む
     const marked = standing != null && unconfirmed != null && standing.unconfirmed !== unconfirmed ? { ...standing, unconfirmed } : null; if (marked != null && standing != null) changed(standing, marked); // P4-DW-D-EEW-UNCONFIRMED=A: 版は前のまま、印だけを current に写して表示差分を出す
     return { state: gates === state.gates && marked == null ? state : { ...state, gates, ...marked == null ? {} : { current: state.current.map((item) => item === standing ? marked : item) } }, nextDeadline: nextEewDeadline(state), decisions: [{ subject: candidate.subject, operation: candidate.operation, decision: "unchanged",
         reason: version.kind === "duplicate" ? "duplicate" : "stale" }], intents: [], outcomes: [], diagnostics: missing };

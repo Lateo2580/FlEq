@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "572368bf1bf6c537af0b2f7f864071e99fb3d7ab5f33a5867ca781b64cb122c6",
+    "sha256": "434d4313716558ff15c1c719845fd151c33b43911227e47d44ee38c657b7d360",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -389,7 +389,7 @@
       },
       {
         "id": "P4-EEX-AC08",
-        "requirement": "【統合担当】逆になる字を、(1)(2) は発注 3、(3)(4) は発注 2 の配送の commit で改める。(1) P0 spec の §16.5: 「期限の評価は手元の時計のまま行い」の後に、時計を確かめる前に受けた緊急地震速報のカードだけは受けてからの戻らない時計で数える、と足す。§16 の H20 にカードの数え方を、H48 に AC04 (2)(d) の例外を足す (2) P3-CLOCK-CHECK-001 の objective・P3-CK-AC01 (6)・Q-CK-RULING (3)・残存リスク (5)、P3-LIFETIME-AND-EEW-GATE-001 の P3-LIFE-SEM-01・AC01・AC12、P4-EEW-DISPLAY-001 の SEM-01・SEM-02・AC02・P4-EEW-D-UNVERIFIED-LIFE と表の S11・§3 に、カードの期限の新しい決まりの番号を足す。P3-LIFE-AC01 と P4-EEW-AC02 の、版の記録の 24 時間の字と、P3-LIFE-RET-01 に、時計を確かめる前に受けた報は受けてから 10 分は外さない事（AC04 (1)）を足す。作者の答えの前の字は消さない (3) P2-EEW-UNIT-001 の Q-ENUM と P4-ENI-AC01 (1) に、別が読めない報を断る条件を足す (4) 前の予測と区域があるかの欄を書いた契約 8 本・表 1 本と、P0 spec の M01・U-E・電文の振り分けの表の緊急地震速報の行の「保持」の字を改める。凍結した測定の記録（reconstruction/test/eew-e01/evidence の下）は 1 byte も変えない (5) どちらの commit でも、行がずれた引用を付け直し、meta.sha256 を取り直す。直した後に、確かめの道具 3 本が通る",
+        "requirement": "【統合担当】逆になる字を、(1)(2) は発注 3、(3)(4) は発注 2 の配送の commit で改める。(1) P0 spec の §16.5: 「期限の評価は手元の時計のまま行い」の後に、時計を確かめる前に受けた緊急地震速報のカードだけは受けてからの戻らない時計で数える、と足す。§16 の H20 にカードの数え方を、H48 に AC04 (2)(d) の例外を足す (2) P3-CLOCK-CHECK-001 の objective・P3-CK-AC01 (6)・Q-CK-RULING (3)・残存リスク (5)、P3-LIFETIME-AND-EEW-GATE-001 の P3-LIFE-SEM-01・AC01・AC12、P4-EEW-DISPLAY-001 の SEM-01・SEM-02・AC02・P4-EEW-D-UNVERIFIED-LIFE と表の S11・§3 に、カードの期限の新しい決まりの番号を足す。P3-LIFE-AC01 と P4-EEW-AC02 の、版の記録の 24 時間の字と、P3-LIFE-RET-01 に、時計を確かめる前に受けた報は受けてから 10 分は外さない事（AC04 (1)）を足す。P3-LIFE-RES-01 に、受信の中で回収する例外（P4-EEX-RES-01）を足す。作者の答えの前の字は消さない (3) P2-EEW-UNIT-001 の Q-ENUM と P4-ENI-AC01 (1) に、別が読めない報を断る条件を足す (4) 前の予測と区域があるかの欄を書いた契約 8 本・表 1 本と、P0 spec の M01・U-E・電文の振り分けの表の緊急地震速報の行の「保持」の字を改める。凍結した測定の記録（reconstruction/test/eew-e01/evidence の下）は 1 byte も変えない (5) どちらの commit でも、行がずれた引用を付け直し、meta.sha256 を取り直す。直した後に、確かめの道具 3 本が通る",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-clock-check.json",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "bf95b8a365fdc82ff297e0dc91fa79a2a7ea7815",
-    "sha256": "b6ddb7f43b688267d17db4b2c11c291a20286411ea515a991bc58dceb6f1e09a",
+    "sha256": "fdff64fd96cc142fc4e75723365ee014dfe1947311c572d89fe3af7d7b948f2f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -257,7 +257,7 @@
         "target": "U-E・U-Fの受信hot path",
         "limit": "1受信・1期限処理あたり保持要素（gates＋intents＋印（P3-NOTICE-LEDGER-001でdeliveryRecordsを置き換えた。印の退去は越えた採用だけO(2,048)、P3-NL-RES-05）、またはsubjects＋intents）の線形1回まで。全件×全件0、state全体の直列化0",
         "unit": "1受信・選択・結果照合",
-        "scope": "期限の回収はnextDeadlineとdeadline入力（U-EはP3-UNIT-TABLE-001のreclaimDeadlineBeforeReceive）で行い、receiveの中で全gateの期限を走査して回収しない。nextDeadlineの最小値の計算はgatesの線形1回を許す（既存のreceiveが同じ次数でgatesをfilterしている）。U-FのsubjectDeadlineCacheと同じWeakMapの再利用は任意。予測の比較材料の計算は今回報の予測のJSON化1回だけ",
+        "scope": "期限の回収はnextDeadlineとdeadline入力（U-EはP3-UNIT-TABLE-001のreclaimDeadlineBeforeReceive）で行い、receiveの中で全gateの期限を走査して回収しない（例外: 受けた時からの戻らない時計の期限が来ている受信。P4-EEW-EXPIRY-001のP4-EEX-RES-01）。nextDeadlineの最小値の計算はgatesの線形1回を許す（既存のreceiveが同じ次数でgatesをfilterしている）。U-FのsubjectDeadlineCacheと同じWeakMapの再利用は任意。予測の比較材料の計算は今回報の予測のJSON化1回だけ",
         "source": "AGENTS.md 受信経路の計算量・P3-X-C2"
       },
       {
