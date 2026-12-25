@@ -119,20 +119,19 @@ describe("P4-TOUT-T04 診断の失敗の 1 行（P4-TOUT-AC02）", () => {
     cleanups.push(() => { readline.close(); });
     output.bind(readline);
     readline.write("sta");
-    const diagnosticDirectory = join(path, "diagnostics");
     const host = await startP2Host({ wsUrl: `ws://127.0.0.1:${(wss.address() as AddressInfo).port}/`, stateDirectory: join(path, "state"),
-      diagnosticDirectory, displayPort: 0, clock, observe: null, terminal: output.sink });
+      diagnosticDirectory: join(path, "diagnostics"), displayPort: 0, clock, observe: null, terminal: output.sink });
     cleanups.push(() => host.stop().then(() => {}, () => {}));
     await until(() => sockets.length === 1);
     const snapshot = async (): Promise<string> => (await fetch(`http://127.0.0.1:${host.displayPort}/snapshot`)).text();
     expect(await snapshot()).not.toContain("大津波警報");
     output.line("書き手を詰まらせる 1 行");
-    // 置き場を file に替えて、次の書き出しを失敗させる。
+    // 次の追記だけを失敗させる。
     await host.flushDiagnostics();
-    await fileSystem.rm(diagnosticDirectory, { recursive: true, force: true });
-    await fileSystem.writeFile(diagnosticDirectory, "");
+    const append = vi.spyOn(fileSystem, "appendFile").mockRejectedValueOnce(Object.assign(new Error("no space left on device"), { code: "ENOSPC" }));
     sockets[0].send("not json");
     await until(() => output.held() > 0 || written.length > 0);
+    expect(append.mock.calls[0]?.[0]).toMatch(/diagnostics-\d{4}-\d{2}-\d{2}\.jsonl$/);
     expect(written).toEqual([]);
 
     sockets[0].send(JSON.stringify({ type: "data", version: "2.0", classification: "telegram.earthquake", id: "id", format: "xml", encoding: "utf-8", compression: null,

@@ -140,7 +140,7 @@ class PersistentDiagnosticSink {
     // P3-C4-WRITE-COUNT（E15）: 測定の時だけ渡す。終了要約の一時 file を書く試行ごとに書く byte を受ける（包みと独立した書き手の記録）。
     private readonly onSummaryWrite?: (bytes: number) => void,
   ) {
-    this.startup = this.serial(() => this.prune(this.readWallTime())).catch(() => { this.report("diagnosticSinkFailed"); });
+    this.startup = this.serial(() => this.prune(this.readWallTime())).then(() => {}, () => { this.report("diagnosticSinkFailed"); });
   }
 
   enqueueDiagnostic(event: DiagnosticEvent): DiagnosticSinkResult {
@@ -206,13 +206,18 @@ class PersistentDiagnosticSink {
           entries.push(entry);
           grouped.set(date, entries);
         }
-        // P4-TOUT-AC01 (2): 回収が通るまで追記しない。無いと、回収が失敗し続ける間に日別の file が保存の場所を埋める。日ごとに足しうる先頭の改行 1 つも合計に入れる。
-        await this.prune(this.readWallTime(), this.inFlightBytes + grouped.size);
+        const incoming: { name: string; content: string; entries: readonly QueueEntry[] }[] = [];
         for (const [date, entries] of grouped) {
-          const path = join(this.directory, `diagnostics-${date}.jsonl`);
-          const lastByte = await this.fileSystem.readLastByte(path);
+          const name = `diagnostics-${date}.jsonl`;
+          const lastByte = await this.fileSystem.readLastByte(join(this.directory, name));
           const content = (lastByte == null || lastByte === 0x0a ? "" : "\n") + entries.map((entry) => entry.line).join("");
-          await this.fileSystem.appendFile(path, content);
+          incoming.push({ name, content, entries });
+        }
+        // P4-TOUT-AC01 (2): 回収が通るまで追記しない。無いと、回収が失敗し続ける間に日別の file が保存の場所を埋める。
+        const reclaimed = await this.prune(this.readWallTime(), incoming);
+        for (const { name, content, entries } of incoming) {
+          // 書いてもすぐ回収される日の行は書かない。書く失敗ではないので、失った数に入れず知らせない。
+          if (!reclaimed.has(name)) await this.fileSystem.appendFile(join(this.directory, name), content);
           entries.forEach((entry) => appended.add(entry));
         }
       } catch {
@@ -351,13 +356,15 @@ class PersistentDiagnosticSink {
     this.report("diagnosticQueueOverflow");
   }
 
-  private async prune(now: number, incoming = 0): Promise<void> {
+  // incoming はこれから書く分。file と同じ列に並べて古い日から外し、外した分の名前を返す（P4-TOUT-AC01 (2)）。合計にだけ足すと、古い日の行のために新しい日の file が消える。
+  private async prune(now: number, incoming: readonly Readonly<{ name: string; content: string }>[] = []): Promise<ReadonlySet<string>> {
     const candidates = (await this.fileSystem.files(this.directory))
       .filter((file) => /^diagnostics-\d{4}-\d{2}-\d{2}\.jsonl$/.test(file.name)
         || file.name === "shutdown-summary.json.tmp")
       .sort((left, right) => Number(right.name.endsWith(".tmp")) - Number(left.name.endsWith(".tmp"))
         || left.name.localeCompare(right.name));
-    const files: { name: string; size: number; timestamp: number }[] = [];
+    const dateOf = (name: string): number => Date.parse(name.slice(12, 22));
+    const files: { name: string; size: number; timestamp: number; incoming?: true }[] = [];
     let cleanupFailed = false;
     for (const file of candidates) {
       const path = join(this.directory, file.name);
@@ -370,17 +377,22 @@ class PersistentDiagnosticSink {
         }
         continue;
       }
-      files.push({ name: file.name, size: file.size, timestamp: Date.parse(file.name.slice(12, 22)) });
+      files.push({ name: file.name, size: file.size, timestamp: dateOf(file.name) });
     }
+    // 同じ日は、在る file が先（sort は安定）。file だけを外せば収まるなら、新しい行は残る。
+    for (const { name, content } of incoming) files.push({ name, size: Buffer.byteLength(content), timestamp: dateOf(name), incoming: true });
     files.sort((left, right) => left.timestamp - right.timestamp || left.name.localeCompare(right.name));
-    let total = files.reduce((sum, file) => sum + file.size, incoming);
+    let total = files.reduce((sum, file) => sum + file.size, 0);
+    const reclaimed = new Set<string>();
     for (const file of files) {
       if (total <= RETENTION_BYTES && now - file.timestamp <= RETENTION_MS) continue;
       if (file.name.endsWith(".tmp")) continue; // Failed above; still counted, never treated as reclaimed.
-      await this.fileSystem.unlink(join(this.directory, file.name));
+      if (file.incoming) reclaimed.add(file.name);
+      else await this.fileSystem.unlink(join(this.directory, file.name));
       total -= file.size;
     }
     if (cleanupFailed) throw new Error("diagnostic temporary cleanup failed");
+    return reclaimed;
   }
 }
 

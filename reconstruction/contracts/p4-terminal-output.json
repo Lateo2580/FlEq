@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "30a8dcc7a2147c003e4298f06102c9f92d0b94132262ae195d65e2e2c7444b79",
+    "sha256": "319862d5307cfaefc368e845b6056e580be50915c0e1638478361123fe0b19e3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -402,7 +402,7 @@
         "referenceIds": [
           "P4-TOUT-AC01"
         ],
-        "behavior": "diagnostic.test.ts の P3-DSR-T04 を書き換える。回収が失敗する間は追記の呼び出しが増えず、回収が通った次の書き出しで古い file が消えて追記される。期限で切れた要約の保存では、失敗の知らせが 0 回。review-regressions.test.ts の I04 は、AC01 (8) に書いた期待だけを替える"
+        "behavior": "diagnostic.test.ts の P3-DSR-T04 を書き換える。回収が失敗する間は追記の呼び出しが増えず、回収が通った次の書き出しで古い file が消えて追記される。追記する時には、越える分の古い file がもう無い。足した合計がちょうど 100 MiB なら消さず、7 日を過ぎた日の行は書かれず新しい日の file を押し出さない。期限で切れた要約の保存では、失敗の知らせが 0 回。review-regressions.test.ts の I04 は、AC01 (8) に書いた期待だけを替える"
       },
       {
         "testId": "P4-TOUT-T03",

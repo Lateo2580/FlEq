@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e893c1489f779a7dd3833dbaa6a62ff5002a91f9",
-    "sha256": "612efc3999f30d05ba37cc06c09a7e28383720595f767548e6f338c07baf66f6",
+    "sha256": "0beb74208de213b2c584bae2fd4121de3266caab1f3dad079130447615ca91d3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -162,12 +162,12 @@
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:191 «60fb0857b074485b»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:193 «d65c170f816e9d16»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:194 «ee90373f2ac6a3bb»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:229 «125be5ff3b697347»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:232 «71fc80ede182589f»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:233 «8504367131b84b34»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:333 «57e46220fcaac22a»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:334 «d3f0cfecdad3078b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:305 «b8afd451da3371c0»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:234 «125be5ff3b697347»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:237 «71fc80ede182589f»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:238 «8504367131b84b34»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:338 «57e46220fcaac22a»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:339 «d3f0cfecdad3078b»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:310 «b8afd451da3371c0»",
           "reconstruction/test/checkpoint-shutdown/diagnostic.test.ts:163 «90dec7b255b3df67»",
           "reconstruction/contracts/p3-diag-exit-flush.json:192 «f9bf1fc876397c07»"
         ]
@@ -194,8 +194,8 @@
           "reconstruction/src/runtime/composition-root.ts:1736 «1654f860eee11c8e»",
           "reconstruction/src/runtime/composition-root.ts:1792 «17b4b0581f62d32b»",
           "reconstruction/src/runtime/composition-root.ts:366 «b80fdb9e4866991b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:283 «e59015aa00aab88b»",
-          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:293 «71ca92316df129be»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:288 «e59015aa00aab88b»",
+          "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:298 «71ca92316df129be»",
           "reconstruction/src/runtime/composition-root.ts:460 «9544c9699690ba84»",
           "reconstruction/src/host/host.ts:538 «f2f542e8160951c6»",
           "reconstruction/src/runtime/composition-root.ts:808 «0d3614b4cf3e67e3»",

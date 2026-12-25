@@ -249,22 +249,38 @@ describe("P2 persistent diagnostic sink", () => {
     expect(failures).toEqual([expect.objectContaining({ reason: "diagnosticSinkFailed" })]);
   });
 
-  it("P4-TOUT-T02 contractBoundary / P4-TOUT-AC01 (2)(4): the reclaim counts the bytes about to be written, and a summary cut by its deadline is not a sink failure", async () => {
+  it("P4-TOUT-T02 contractBoundary / P4-TOUT-AC01 (2)(4): the reclaim counts exactly the bytes about to be written, takes the oldest day first, and a summary cut by its deadline is not a sink failure", async () => {
     const path = await directory();
     const node = nodeDiagnosticFileSystem();
     const now = Date.parse("2026-11-13T12:00:00Z");
     const failures: DiagnosticEvent[] = [];
     let active = true;
+    const event: DiagnosticEvent = { timestamp: now, level: "WARN", component: "parser", reason: "xmlInvalid", runId: "run" };
+    const lineBytes = Buffer.byteLength(`${JSON.stringify(event)}\n`);
+    let oldSize = 100 * 1024 * 1024 - lineBytes;
+    const atAppend: string[][] = [];
     const sink = new PersistentDiagnosticSink(path, { ...node,
-      async files(directory) { return (await node.files(directory)).map((file) => file.name === "diagnostics-2026-11-12.jsonl" ? { ...file, size: 100 * 1024 * 1024 } : file); },
+      async files(directory) { return (await node.files(directory)).map((file) => file.name === "diagnostics-2026-11-12.jsonl" ? { ...file, size: oldSize } : file); },
+      async appendFile(file, data) { atAppend.push((await fileSystem.readdir(path)).sort()); await node.appendFile(file, data); },
       async writeFile(file, data) { await node.writeFile(file, data); active = false; },
     }, () => now, (event) => failures.push(event));
     await fileSystem.writeFile(join(path, "diagnostics-2026-11-12.jsonl"), "{}\n");
     await sink.flush();
-    expect(await fileSystem.readdir(path)).toEqual(["diagnostics-2026-11-12.jsonl"]);
-    sink.enqueueDiagnostic({ timestamp: now, level: "WARN", component: "parser", reason: "xmlInvalid", runId: "run" });
+    // 8 日前の行は書かれず、上限いっぱいの前の日の file を押し出さない。
+    sink.enqueueDiagnostic({ ...event, timestamp: now - 8 * 24 * 60 * 60 * 1000 });
     await sink.flush();
-    expect(await fileSystem.readdir(path)).toEqual(["diagnostics-2026-11-13.jsonl"]);
+    expect(await fileSystem.readdir(path)).toEqual(["diagnostics-2026-11-12.jsonl"]);
+    // 足してちょうど 100 MiB なら消さない。
+    sink.enqueueDiagnostic(event);
+    await sink.flush();
+    expect((await fileSystem.readdir(path)).sort()).toEqual(["diagnostics-2026-11-12.jsonl", "diagnostics-2026-11-13.jsonl"]);
+    // 越えるなら、追記の前に消えている。
+    oldSize -= lineBytes - 1;
+    sink.enqueueDiagnostic(event);
+    await sink.flush();
+    expect(atAppend).toEqual([["diagnostics-2026-11-12.jsonl"], ["diagnostics-2026-11-13.jsonl"]]);
+    expect(await fileSystem.readFile(join(path, "diagnostics-2026-11-13.jsonl"), "utf8")).toBe(`${JSON.stringify(event)}\n`.repeat(2));
+    expect(sink.droppedCounts()).toEqual({ DEBUG: 0, INFO: 0, WARN: 0, ERROR: 0 });
 
     await expect(sink.persistShutdownSummary(shutdownSummary, () => active)).rejects.toThrow("diagnostic sink unavailable");
     expect(failures).toEqual([]);
