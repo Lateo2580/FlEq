@@ -207,9 +207,8 @@ const lapsedTransient = (unit: RuntimeUnitId, head: ListHead, nowWallMs: number)
 /**
  * N2 の型の頭を、最新だけで足りる型は subject（運用区分と bodyKey の鍵）ごとに最新の 1 件に絞り、古い順に並べる（P3-REC-AC12・RES-03）。
  * 鍵の無い頭と、最新だけで足りない unit（U-N）の頭は絞らない。本文を流す unit の外は空。
- * shortcut: nowWallMs の既定は Date.now()（呼び手の composition-root は 4b-1 の allowedPaths の外）。root の時計を渡すのは次に root を触る発注で。
  */
-function bodiesFor(unit: RuntimeUnitId, heads: readonly ListHead[], nowWallMs = Date.now()): readonly ListHead[] {
+function bodiesFor(unit: RuntimeUnitId, heads: readonly ListHead[], nowWallMs: number): readonly ListHead[] {
   if (!recoverable(unit)) return [];
   // P3-REC-D-UW-PARTIALS=A: U-W の partial は同じ運用区分の窓の中の最新の取消でない VPWS50 より後に受けたものだけ（その区分に無ければ切らない）。
   // 取消で切ると、1 つ前の VPWS50 から取消までの partial を取らないまま確認済みになる（4b-2 r1、統合担当の決め）。報時刻が基点と同じか新しいか読めない partial は落とさない（P4-URC-AC01）。

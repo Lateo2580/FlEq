@@ -74,9 +74,13 @@ function isEmptyOutput(output: OwnerOutput): boolean {
 function confirmOutput(confirmation: RuntimeConfirmation, units: UnitTable, output: OwnerOutput,
   clock: ClockReading, evidenceSequence: number | null): RuntimeConfirmation {
   let next = retireConfirmation(confirmation, units, output.displayChanges, output.retiredEvents);
-  next = updateScopes(next, units, addedScopes(output.displayChanges), null);
+  const added = addedScopes(output.displayChanges);
+  next = updateScopes(next, units, added, null, false);
   if (evidenceSequence != null && evidenceSequence > next.afterInputSequence)
     next = applyConfirmationEvidence(next, units, output.confirmationEvidence, clock.wallTimeMs);
+  // P4-RCF-AC03 (1): 足した区域の上限は、同じ報の証拠を当てた後に見る（先に見ると、この報で確かめた区域まで「未確認」のまま畳む）。
+  for (const place of new Map(added.map((scope) => [`${scope.unit}/${scope.operation}`, scope])).values())
+    next = updateConfirmation(next, units, place.unit, place.operation, (slot) => slot);
   // 容量の取りこぼしは切断の境界によらず採る（切断の前の入力でも取りこぼし、P3-CC-AC02(2)）。
   // P3-UM-AC13 (2): 読めずに断った報も capacityExceeded と同じく境界によらず採る（Q-CC-SLOT の (2)(3)(5) の形）。
   for (const evidence of output.confirmationEvidence) if (evidence.source === "capacityExceeded" || evidence.source === "unreadableReport")
@@ -86,7 +90,7 @@ function confirmOutput(confirmation: RuntimeConfirmation, units: UnitTable, outp
 }
 
 // whole の 1 を reason に付け替える。scopes は走査しない（P3-CC-AC02(5)）。重ねても whole の 1 は増えない。capacityExceeded は上書きしない
-// （chrome-eew が容量の印として読む）。鮮度の疑い・読めずに断った報は、切断・scope の畳みとも互いに後から来た語が whole を取る
+// （chrome-eew が容量の印として読む）。鮮度の疑い・読めずに断った報・切断は互いに後から来た語が whole を取り、scope の畳みの語はどれにも譲る
 // （P3-REC-D-SUSPECT-RANK=A、P3-UM-AC13 (2)）。
 const wholeLost = (reason: "capacityExceeded" | "freshnessSuspect" | "unreadableReport") => (slot: ConfirmationSlot): ConfirmationSlot => {
   if (slot.whole === "capacityExceeded" || slot.whole === reason) return slot;
@@ -102,16 +106,6 @@ const wholeLost = (reason: "capacityExceeded" | "freshnessSuspect" | "unreadable
 function verifyCoverage(confirmation: RuntimeConfirmation, units: UnitTable, runId: string,
   input: Extract<RuntimeInput, { kind: "coverageVerified" }>): RuntimeConfirmation {
   if (input.runId !== runId || input.epoch !== confirmation.epoch) return confirmation;
-  for (const scope of input.scopes) {
-    if (!runtimeUnits.includes(scope.unit) || !operations.includes(scope.operation)
-      || scope.kind === "event" && (scope.unit !== "U-E" && scope.unit !== "U-T" || !/^\d{14}$/.test(scope.eventId))
-      || scope.kind === "area" && (scope.unit !== "U-W" || !scope.subject
-        || (() => { const tuple = parseScopeToken(scope.token); return tuple == null
-          || scope.subject !== `${scope.operation}/${tuple[0]}/${tuple[2]}`; })())
-      || scope.kind === "series" && (scope.unit !== "U-F" || !scope.subject.startsWith(`${scope.operation}/VPWP50/`)
-        || scope.office !== scope.subject.slice(`${scope.operation}/VPWP50/`.length)))
-      throw new RangeError("invalid verified scope");
-  }
   let next = confirmation;
   const specific: Exclude<ConfirmationScope, { kind: "unit" }>[] = [];
   for (const scope of input.scopes) if (scope.kind === "unit") {
@@ -209,13 +203,6 @@ function observeStage(state: PublisherState, input: Extract<RuntimeInput, { kind
   return { state: next, effects, summary, diagnostics };
 }
 
-function validateProbe(channels: Extract<RuntimeInput, { kind: "notificationProbeCompleted" }>["channels"]): void {
-  if (Object.keys(channels).length !== 2 || (["desktop", "sound"] as const).some((name) => {
-    const channel = channels[name];
-    return channel?.kind !== "idle" && (channel?.kind !== "unavailable" || channel.reason !== "backendMissing");
-  })) throw new RangeError("invalid notification probe result");
-}
-
 function initialConfirmation(): RuntimeConfirmation {
   const slot = () => ({ whole: "startup" as const, counts: { startup: 1 }, confirmedScopeCount: 0,
     scopeBytes: 2, scopes: [], confirmedAt: null });
@@ -255,24 +242,25 @@ const scopeKey = (scope: ConfirmationScope) => {
 };
 
 function updateConfirmation(confirmation: RuntimeConfirmation, units: UnitTable, unit: RuntimeUnitId, operation: Operation,
-  update: (slot: ConfirmationSlot, unitBytes: number, unitCount: number) => ConfirmationSlot): RuntimeConfirmation {
+  update: (slot: ConfirmationSlot, unitBytes: number, unitCount: number) => ConfirmationSlot, bounded = true): RuntimeConfirmation {
   const current = confirmation.units[unit][operation];
   const unitBytes = operations.reduce((sum, name) => sum + confirmation.units[unit][name].scopeBytes, 0);
   const unitCount = operations.reduce((sum, name) => sum + confirmation.units[unit][name].scopes.length, 0);
   let slot = update(current, unitBytes, unitCount);
-  // 畳んでも容量の取りこぼしの名前は上書きしない（畳んだことは whole の未確認に含まれる、P3-CC-AC02(3)）。
-  if (unitBytes - current.scopeBytes + slot.scopeBytes > 1_048_576
-    || unitCount - current.scopes.length + slot.scopes.length > units[unit].confirmationScopeLimit) {
-    const kept = slot.whole === "capacityExceeded";
-    slot = { whole: kept ? "capacityExceeded" : "scopeCapacity", counts: kept ? { capacityExceeded: 1 } : { scopeCapacity: 1 },
-      confirmedScopeCount: 0, scopeBytes: 2, scopes: [], confirmedAt: null };
+  // 畳んでも全体の未確認の理由は上書きせず、全体も記録も確認済みなら確認済みのままにする（P4-RCF-AC03 (1)(2)、P3-CC-AC02 (3)）。
+  if (bounded && (unitBytes - current.scopeBytes + slot.scopeBytes > 1_048_576
+    || unitCount - current.scopes.length + slot.scopes.length > units[unit].confirmationScopeLimit)) {
+    const whole = slot.whole ?? (slot.confirmedScopeCount === slot.scopes.length ? null : "scopeCapacity");
+    slot = { whole, counts: whole == null ? {} : { [whole]: 1 }, confirmedScopeCount: 0, scopeBytes: 2, scopes: [],
+      confirmedAt: whole == null ? slot.confirmedAt : null };
   }
   if (slot === current) return confirmation;
   return { ...confirmation, units: { ...confirmation.units,
     [unit]: { ...confirmation.units[unit], [operation]: slot } } };
 }
 
-function updateScopes(confirmation: RuntimeConfirmation, units: UnitTable, incoming: readonly ConfirmationScope[], at: number | null): RuntimeConfirmation {
+function updateScopes(confirmation: RuntimeConfirmation, units: UnitTable, incoming: readonly ConfirmationScope[], at: number | null,
+  bounded = true): RuntimeConfirmation {
   const groups = new Map<string, { unit: RuntimeUnitId; operation: Operation; scopes: ConfirmationScope[] }>();
   for (const scope of incoming) {
     const key = JSON.stringify([scope.unit, scope.operation]);
@@ -338,7 +326,7 @@ function updateScopes(confirmation: RuntimeConfirmation, units: UnitTable, incom
     }
     return { ...slot, scopes: [...records.values()], scopeBytes: bytes, counts, confirmedScopeCount: confirmed,
       confirmedAt: slot.whole == null && confirmed === records.size ? at ?? slot.confirmedAt : null };
-  });
+  }, bounded);
   return next;
 }
 
@@ -490,6 +478,6 @@ function suspectFreshness(confirmation: RuntimeConfirmation, units: UnitTable, r
 
 export {
   addedScopes, applyDeltas, confirmOutput, initialConfirmation, isEmptyOutput, lostConfirmation, observeStage, requestShutdown,
-  shutdownSummary, suspectFreshness, unsavedUnits, validateProbe, verifyCoverage,
+  shutdownSummary, suspectFreshness, unsavedUnits, verifyCoverage,
 };
 export type { MirrorUnit, PublisherState, RuntimeMirror };

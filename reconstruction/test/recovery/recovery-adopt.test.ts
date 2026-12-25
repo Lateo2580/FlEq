@@ -683,6 +683,59 @@ describe("P3-REC-T17 acceptance: freshness starts a recovery (AC13 (4), AC02 (7)
   });
 });
 
+describe("P4-RCF-T02 acceptance: when a recovery confirms (P4-RCF-AC01 K1・K5, AC02 (1)(2))", () => {
+  const E = (n: number) => `209912310004${n}`;
+  const areas: readonly Area[] = [{ code: "311", name: "a", kind: "51" }];
+  const shown = (t: Awaited<ReturnType<typeof setup>>) => t.h.unit("U-T").forecasts.map((item) => item.eventId).sort();
+  const step = async (t: Awaited<ReturnType<typeof setup>>, ms: number) => { t.advance(ms); t.h.root.tick(t.now); await t.drive(); };
+  const listing = (...heads: readonly ListHead[]) => (plan: readonly UnitWalk[]): readonly UnitWalkResult[] => plan.map(({ unit, fetchFromMs }) =>
+    ({ unit, kind: "listed", heads: unit === "U-T" ? heads.filter((item) => item.receivedAtMs >= fetchFromMs) : [] }));
+
+  it("a run that lists while the connection is cut shows its values but confirms nothing; the run after the reconnection confirms", async () => {
+    const t = await setup();
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    await t.startup([]);
+    expect(t.whole("U-T")).toBeNull();
+    const cut = () => t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: t.sequence, clock: t.now });
+    // 繋がり直した時の頼みが 60 秒を待つ間に、もう 1 回切れる。
+    cut(); t.h.root.recordConnected(t.now.wallTimeMs); cut();
+    t.listed = listing(head("w1", E(41), T0 + MINUTE));
+    const body = xml(report(E(41), T0 + MINUTE, areas));
+    let release = () => {};
+    t.bodies.set("w1", () => new Promise((done) => { release = () => done(body); }));
+    await step(t, MINUTE);
+    // 本文を待つ間に繋がっても、切れている間に引いた一覧では確認しない（進み具合は、繋がった時に頼んだ次の回があるので running）。
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    t.bodies.set("w1", body);
+    release();
+    await t.drive();
+    expect([t.walks.length, shown(t), t.progress()?.state, t.whole("U-T")]).toEqual([1, [E(41)], "running", "disconnected"]);
+    await step(t, MINUTE);
+    expect([t.walks.length, t.progress()?.state, t.whole("U-T")]).toEqual([2, "recovered", null]);
+  });
+
+  it("a suspicion that expires during a run stays through that run's adoption; the next adoption confirms", async () => {
+    const t = await setup(), missed = head("missed", E(42), T0 - 20 * MINUTE), fresh = head("fresh", E(43), T0);
+    t.h.root.watchFreshness(["telegram.earthquake"]);
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    await t.startup([]);
+    t.h.root["freshness"]!.ledger.compare("telegram.earthquake", [missed], t.h.root.state.confirmation.epoch, t.now.monotonicMs, t.now.monotonicMs);
+    let release = () => {};
+    t.bodies.set("fresh", () => new Promise((done) => { release = () => done(xml(report(E(43), T0, areas))); }));
+    t.bodies.set("missed", xml(report(E(42), T0 - 20 * MINUTE, areas)));
+    t.listed = (plan) => plan.map(({ unit }) => ({ unit, kind: "listed", heads: unit === "U-T" ? [t.walks.length === 1 ? fresh : missed] : [] }));
+    t.h.root.recoveryRefused("VTSE41");
+    await step(t, MINUTE);
+    await step(t, MINUTE);
+    expect([t.walks.length, t.whole("U-T")]).toEqual([1, "freshnessSuspect"]);
+    release();
+    await t.drive();
+    expect([shown(t), t.whole("U-T")]).toEqual([[E(43)], "freshnessSuspect"]);
+    await step(t, MINUTE);
+    expect([shown(t), t.progress()?.state, t.whole("U-T")]).toEqual([[E(42), E(43)], "recovered", null]);
+  });
+});
+
 describe("P3-REC-T18 acceptance: the U-E confirmation (AC09 (4), P3-REC-D-EEW-CONFIRM=B)", () => {
   it("10 minutes after the start frame U-E normal and training are confirmed once; a cut within the 10 minutes gives none", async () => {
     const t = await setup();

@@ -58,6 +58,9 @@ describe("P3-C2-T08 dmdata REST boundary (AC01, AC08)", () => {
     answer(200, json({ status: "ok", items: [listed] }));
     expect(await listSockets(API_KEY, "waiting")).toEqual({ kind: "ok",
       sockets: [{ id: 5, appName: "fleq", status: "open", classifications: ["eew.forecast"] }], date: null });
+    // P4-RCF-T01: 同じ契約の、名前を付けないほかのソフトの接続が 1 件あっても一覧を読む（読めないと接続を頼まない）。
+    answer(200, json({ status: "ok", items: [listed, { ...listed, id: 6, appName: null }] }));
+    expect(await listSockets(API_KEY, "waiting")).toMatchObject({ kind: "ok", sockets: [{ id: 5, appName: "fleq" }, { id: 6, appName: null }] });
     // P3-CK-T01 (g): 応答の Date ヘッダは ok の date に載る（時計の確かめの材料、P3-CK-AC02）。
     answer(200, json({ status: "ok", items: [] }), "end", { date: "Wed, 21 Oct 2026 00:00:01 GMT" });
     expect(await listSockets(API_KEY, "open")).toEqual({ kind: "ok", sockets: [], date: "Wed, 21 Oct 2026 00:00:01 GMT" });
