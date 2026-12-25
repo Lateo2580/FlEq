@@ -170,7 +170,8 @@ function areaGroups(body: XmlElement | null, part: "対象市町村等" | "対�
     const at = String(groups.length);
     for (const area of children(item, "Areas").flatMap((areas) => children(areas, "Area"))) {
       const code = blank(softLeaf(area, "Code", warn, part, at));
-      if (code == null) continue;
+      // 番号の欠けも印と WARN を残す（P4-VREC-AC07）。softLeaf が先に付けた印は、同じ所の先着なので替わらない。
+      if (code == null) { warn(part, "requiredStructureMissing", area, at); continue; }
       if (!asciiCode(code, LIMITS.areaCode)) { warn(part, "requiredStructureInvalid", area, at); continue; }
       if (total >= codeLimit) { mark(); continue; }
       codes.push(code);

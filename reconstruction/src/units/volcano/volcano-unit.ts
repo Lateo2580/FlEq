@@ -175,11 +175,12 @@ function replaceAt<T>(values: readonly T[], index: number | undefined, value: T)
 // それぞれ ReportDateTime の古い順で退去する。受ける報が training/test なら normal の記録は (1)〜(4) とも候補にせず、候補が無ければ
 // 受けた記録自身を退去する（null）。
 // ponytail: 満杯の slice の素朴な線形の走査（1 入力の上限は VFVO51 の entry 128 × 記録 128、上限は保持と decode で効く）。
+// normal の active の噴火は、噴火速報を観測報より後に退去する（P4-VREC-AC09）。
 // 第 1 段は受けた入力の根拠が verified のときだけ。保留の印のある記録は inactive の段に入る（P3-EF-AC03）。
 function evictOne<T extends Shown>(values: readonly T[], now: number, incoming: Operation, verified: boolean,
   skip: ReadonlyMap<string, unknown> = new Map()): T | null {
   const tier = (item: T) => verified && item.retainUntil <= now && !(isAlert(item) && item.effective === "active") ? 0
-    : item.effective !== "active" || pending(item) ? 1 : item.operation !== "normal" ? 2 : 3;
+    : item.effective !== "active" || pending(item) ? 1 : item.operation !== "normal" ? 2 : "flash" in item && item.flash ? 4 : 3;
   let worst: T | null = null;
   for (const item of values) {
     if (item.operation === "normal" && incoming !== "normal" || skip.has(item.subject)) continue;
@@ -494,8 +495,8 @@ function hold<T extends Shown>(applied: Applied, candidate: VolcanoCandidate, va
 // ---- 通知（questionResolutions[Q-NOTICE]） ----
 
 const PREFIX: Readonly<Record<Operation, string>> = { normal: "", training: "【訓練】", test: "【試験】" };
-// series は通知の系列（警報の海上の側だけ "marine"、P3-NL-AC01 (1)）。
-type Notice = Readonly<{ subject: string; series: "" | "marine"; operation: Operation; source: ReportRef; transition: VolcanoIntent["transition"];
+// series は通知の系列（警報の海上の側は "marine"、P3-NL-AC01 (1)。定時のまとめは火山コードの並び、P4-VREC-AC11）。
+type Notice = Readonly<{ subject: string; series: string; operation: Operation; source: ReportRef; transition: VolcanoIntent["transition"];
   payload: VolcanoNotificationPayload }>;
 // 取り消した記録の ReportDateTime と火山名（P3-NL-AC10 (2)）。kind は海上の部分だけの取消の種類。
 type Cancelled = Readonly<{ at: string | null; name: string | null; kind?: string }>;
@@ -687,18 +688,24 @@ function place<T extends Shown>(applied: Applied, values: readonly T[], store: (
 
 // ---- 受信（P3-C9-SUBJECTS=A。一入力の変更は一回の参照交換で確定する） ----
 
-// P3-EF-AC13 (6): 結び付く相手が 0 件か 2 件以上の取消は受け取り、手元の記録を変えずに WARN を出す（H51 の B）。2 件以上は印（P3-UM-AC19、undecided）。取り直し（P3-REC-AC05 の (a)）では WARN も印も置かず、2 件以上は版が決まらない本文として noChange（owner が held）、0 件は手元に効く記録が無いので stale（確認を止めない）。
+// P3-EF-AC13 (6): 結び付く相手が 0 件か 2 件以上の取消は受け取り、手元の記録を変えずに WARN を出す（H51 の B）。2 件以上は印（P3-UM-AC19、undecided）。取り直し（P3-REC-AC05 の (a)）では WARN も印も置かず、2 件以上は版が決まらない本文として noChange（owner が held）、0 件は手元に効く記録が無いので stale（確認を止めない）。EventID が 3 桁の降灰の取消は、その火山の記録が無ければ 0 件でも覚えるので、ここへ来ない（P4-VREC-AC08）。
 function noTarget<T extends VolcanoAlert | VolcanoAshfall>(applied: Applied, candidate: VolcanoCandidate, target?: Readonly<{ values: readonly T[]; store: (values: readonly T[]) => VolcanoUnitState }>): Applied {
   const found = target == null ? [] : eventMatches(target.values, candidate.operation, eventKey(candidate)), recovering = candidate.source.origin === "recovery";
   if (recovering || target == null || found.length < 2) applied.decisions.push({ subject: "", operation: candidate.operation, decision: "unchanged", reason: recovering && found.length < 2 ? "stale" : "noChange" }); else undecided(applied, candidate, target, found);
   if (!recovering) applied.diagnostics.push(missingDiagnostic(candidate)); return applied;
 }
+const codeLike = (eventId: string) => /^\d{3}$/.test(eventId);
 // 火山コードの無い取消は、その slice の記録のうち eventId が一致する記録が一つだけのとき結び付く（P3-C9-CANCEL-SCOPE=A の (2)）。
 // 警報は VFVO50 の取消を landEventId、VFSV の取消を marineEventId と照らす（P3-AUTH-AC03(3)）。
-function codeOf(values: readonly (VolcanoAlert | VolcanoAshfall | VolcanoScheduledAshfall)[], candidate: VolcanoCandidate): string | null {
+// 降灰の取消（ashSubject を渡す側）は、相手が 0 件なら 3 桁の EventID を火山コードとして読み、後から届く取り消された予報を断る記録を残す。
+// その火山の記録が別の EventID で在れば読まない（その予報を消さない、P4-VREC-AC08 (6)）。
+function codeOf(values: readonly (VolcanoAlert | VolcanoAshfall | VolcanoScheduledAshfall)[], candidate: VolcanoCandidate,
+  ashSubject?: (code: string) => string): string | null {
   if (candidate.volcanoCode != null) return candidate.volcanoCode;
   const key = eventKey(candidate);
   const found = eventMatches(values, candidate.operation, key);
+  if (found.length === 0 && ashSubject != null && codeLike(candidate.eventId) && indexOf(values, ashSubject(candidate.eventId)) == null)
+    return candidate.eventId;
   return found.length === 1 ? values[found[0]].volcanoCode : null;
 }
 const dueAt = (value: Shown, now: number) => shownDeadline(value) <= now;
@@ -808,7 +815,7 @@ function receiveEruption(state: VolcanoUnitState, candidate: Candidate<"eruption
 function receiveAshfall(state: VolcanoUnitState, candidate: Candidate<"ashfall">, clock: ClockReading, verified: boolean): Applied {
   const applied = emptyApplied(state, verified);
   const now = clock.wallTimeMs;
-  const code = codeOf(state.ashfalls, candidate);
+  const code = codeOf(state.ashfalls, candidate, (inferred) => ashfallSubject(candidate, inferred));
   if (code == null) return noTarget(applied, candidate, { values: state.ashfalls, store: (ashfalls) => ({ ...applied.state, ashfalls }) });
   const subject = ashfallSubject(candidate, code);
   const index = indexOf(state.ashfalls, subject);
@@ -823,8 +830,12 @@ function receiveAshfall(state: VolcanoUnitState, candidate: Candidate<"ashfall">
   const next = compared.after;
   if (verdict.missing) applied.diagnostics.push(missingDiagnostic(candidate));
   // P3-C9-BATCH=A: 採用した VFVO54/55 の前に、同じ運用区分の待機中の batch を通知無しで flush する（interrupted）。stale・duplicate の
-  // 再送では flush しない（古い再送で新しい定時の通知を消さない、Q-C9-IMPL-AMEND(6)）。
-  if (state.batch != null && state.batch.operation === candidate.operation) {
+  // 再送では flush しない（古い再送で新しい定時の通知を消さない、Q-C9-IMPL-AMEND(6)）。覚える形（火山コードが無く
+  // EventID が 3 桁）の取消は、取り消す予報が無ければ flush しない（P4-VREC-AC08 (5)）。覚えた取消と普通の取消の記録は区別できないので、
+  // 取り消し済みの予報への次の取消も同じ（P4-VREC-AC10 (29)）。
+  const untargeted = candidate.cancelled && candidate.volcanoCode == null && codeLike(candidate.eventId)
+    && (existing == null || existing.effective === "cancelled");
+  if (!untargeted && state.batch != null && state.batch.operation === candidate.operation) {
     const interrupted = flushBatch(state, "interrupted");
     applied.state = interrupted.state;
     applied.outcomes.push(interrupted.outcome);
@@ -851,9 +862,10 @@ function receiveAshfall(state: VolcanoUnitState, candidate: Candidate<"ashfall">
 function receiveScheduled(state: VolcanoUnitState, candidate: Candidate<"scheduled">, clock: ClockReading, verified: boolean): Applied {
   const applied = emptyApplied(state, verified);
   const now = clock.wallTimeMs;
-  const code = codeOf(state.scheduledAshfalls, candidate);
+  const subjectOf = (volcano: string) => `${candidate.operation}/VFVO53/${volcano}`;
+  const code = codeOf(state.scheduledAshfalls, candidate, subjectOf);
   if (code == null) return noTarget(applied, candidate);
-  const subject = `${candidate.operation}/VFVO53/${code}`;
+  const subject = subjectOf(code);
   const index = indexOf(state.scheduledAshfalls, subject);
   const existing = index == null ? null : state.scheduledAshfalls[index];
   const verdict = judge(candidate, existing, scheduledOf(candidate, subject, code, existing));
@@ -924,7 +936,7 @@ function flushBatch(state: VolcanoUnitState, reason: "deadline" | "interrupted" 
   const names = items.map((item) => named(item.volcanoName, item.unreadable ?? null, "volcano"));
   const body = items.length === 1 ? join([names[0], "降灰予報（定時）", last.topAshName])
     : `${items.length}火山: ${names.slice(0, 3).join("、")}${items.length > 3 ? ` +${items.length - 3}` : ""}`;
-  return { state: next, outcome, notice: { subject, series: "", operation: batch.operation, source: { ...last.source, subject }, transition: "activated",
+  return { state: next, outcome, notice: { subject, series: items.map((item) => item.volcanoCode).sort().join(" "), operation: batch.operation, source: { ...last.source, subject }, transition: "activated",
     payload: { domain: "volcano", level: "info", title: `${PREFIX[batch.operation]}降灰予報（定時）`, body } } };
 }
 

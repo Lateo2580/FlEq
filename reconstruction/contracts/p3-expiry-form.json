@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "90e51ce23c44a00a8e00199ee25b663946ea762a5e672c3ea6f4c004757dac9c",
+    "sha256": "e4bc9c94c45c1235e8dc2f94c670e2a37f98b4f44e94bc8177ad8a8b2b0a38c2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -596,7 +596,7 @@
       },
       {
         "id": "P3-EF-AC13",
-        "requirement": "【発注 2】H51 の受け取り（設計メモ §13 の :510、統合担当の読み :516、Q-EF-H51-SITES）: (1) Q-EF-H51-SITES の各所を、報を丸ごと断る（rejected）から受け取りに変える。受け取った報は読めた所を使い、読めない所は型に既にある値（unknown・null・空・truncated）で表す。型に値を足すときは無いと何が壊れるかを 1 行書き、その unit の版を上げる（前の保存がそのまま読める任意の値なら、版を上げない。P4-STATE-MIGRATION-001 の AC02） (2) 読めない所ごとに WARN の診断を 1 件出す（理由は既存の requiredStructureMissing・requiredStructureInvalid、decision は受け取りの側） (3) 読めない所の印と原文の欠片は保存しない（K14、設計メモ §10 の :479） (4) 音は読めた値の今の規則で決め、新しい音の規則を作らない。読めない値の扱いは既存の先例に従う（U-R の表に無い code は warning〔P3-C11-NOTICE-LEVELS=E〕、U-L の null は 3 の直後。U-T の予報区の Kind の読めない報は (8) の C で拒否のままで、unknown の先例は使わない） (5) Serial（版）が欠ける・形の外の報は受け取る（新旧に Serial を使わない、K7）。U-T の観測の同じ版の fragment の足し合わせ（P3-C5-OBS-MERGE）は Serial が読めた報どうしに限る (6) U-V の取消で相手が 0 件か 2 件以上（volcano-unit.ts の noTarget）は手元の記録を変えず、WARN を出す (7) ValidDateTime の読めない値（竜巻 local-bulletins.ts :204・:250）は、WARN を出して ValidDateTime が無い報と同じに受け取る（H51） (8) 区域ごとに警報級の値を持つ欄（:516 の C）に当たる所は拒否のまま残し、K14 の「読めなかった電文」のカード（H43）へ送る。各所の扱い（B で受け取った／C で拒否のまま）を表で返す 【気象庁の資料との照合（2026-10-25、Q-EF-JMA）】VPWW56 は EventID と Serial が常に空（manual/気象警報・注意報（Ｒ０６）_解説資料.txt:146〜:156）で、版の新旧は Serial でなく Control/DateTime の最も新しいもので決める（jma-2013-xml-guide.txt:402〜:406）ので、Serial を使わない受け取りは資料と合う。火山の電文の EventID は訂正・取消のための索引（jma-2026-head-control-list.txt:103・:106・:135・:155）。読めない所のある報を受け取る規則と、竜巻の ValidDateTime の読めない値の扱いは資料に記述なし（H51 の作者裁定）",
+        "requirement": "【発注 2】H51 の受け取り（設計メモ §13 の :510、統合担当の読み :516、Q-EF-H51-SITES）: (1) Q-EF-H51-SITES の各所を、報を丸ごと断る（rejected）から受け取りに変える。受け取った報は読めた所を使い、読めない所は型に既にある値（unknown・null・空・truncated）で表す。型に値を足すときは無いと何が壊れるかを 1 行書き、その unit の版を上げる（前の保存がそのまま読める任意の値なら、版を上げない。P4-STATE-MIGRATION-001 の AC02） (2) 読めない所ごとに WARN の診断を 1 件出す（理由は既存の requiredStructureMissing・requiredStructureInvalid、decision は受け取りの側） (3) 読めない所の印と原文の欠片は保存しない（K14、設計メモ §10 の :479） (4) 音は読めた値の今の規則で決め、新しい音の規則を作らない。読めない値の扱いは既存の先例に従う（U-R の表に無い code は warning〔P3-C11-NOTICE-LEVELS=E〕、U-L の null は 3 の直後。U-T の予報区の Kind の読めない報は (8) の C で拒否のままで、unknown の先例は使わない） (5) Serial（版）が欠ける・形の外の報は受け取る（新旧に Serial を使わない、K7）。U-T の観測の同じ版の fragment の足し合わせ（P3-C5-OBS-MERGE）は Serial が読めた報どうしに限る (6) U-V の取消で相手が 0 件か 2 件以上（volcano-unit.ts の noTarget）は手元の記録を変えず、WARN を出す（P4-VOLCANO-RECORD-001 の AC08 で覚える降灰の取消は除く） (7) ValidDateTime の読めない値（竜巻 local-bulletins.ts :204・:250）は、WARN を出して ValidDateTime が無い報と同じに受け取る（H51） (8) 区域ごとに警報級の値を持つ欄（:516 の C）に当たる所は拒否のまま残し、K14 の「読めなかった電文」のカード（H43）へ送る。各所の扱い（B で受け取った／C で拒否のまま）を表で返す 【気象庁の資料との照合（2026-10-25、Q-EF-JMA）】VPWW56 は EventID と Serial が常に空（manual/気象警報・注意報（Ｒ０６）_解説資料.txt:146〜:156）で、版の新旧は Serial でなく Control/DateTime の最も新しいもので決める（jma-2013-xml-guide.txt:402〜:406）ので、Serial を使わない受け取りは資料と合う。火山の電文の EventID は訂正・取消のための索引（jma-2026-head-control-list.txt:103・:106・:135・:155）。読めない所のある報を受け取る規則と、竜巻の ValidDateTime の読めない値の扱いは資料に記述なし（H51 の作者裁定）",
         "evidenceRefs": [
           "reconstruction/contracts/p3-persist-premises.md",
           "reconstruction/src/domains/tsunami/tsunami.ts",
